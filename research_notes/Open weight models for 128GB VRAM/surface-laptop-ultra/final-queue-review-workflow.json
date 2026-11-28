@@ -1,0 +1,815 @@
+{
+  "summary": "Adversarially verify the final Surface Laptop Ultra download queue (DeepSeek additions, budget, coverage, the Ling cut) and review the hfmirror space-accounting fix",
+  "agentCount": 8,
+  "logs": [
+    "verified 4/4 DeepSeek picks; audit budget_ok=true; latest confirmed=true; code review safe=false"
+  ],
+  "result": {
+    "final": {
+      "queue": [
+        {
+          "repo": "ISTA-DASLab/DeepSeek-V4.1-Flash-1017-GSQ-RCO-Coder-GGUF",
+          "include": [
+            "IQ2_XXS/*",
+            "DeepSeek-V4.1-Flash-Engram-IQ4_NL.gguf",
+            "mmproj-DeepSeek-V4.1-Flash-1017-BF16.gguf",
+            "chat_template.jinja",
+            "expert-selection/*",
+            "README.md",
+            ".gitattributes"
+          ],
+          "exclude": [],
+          "revision": "54229d38d588a66d1c6cff08af7b281b9326c656",
+          "size_gb": 183.691,
+          "note": "DeepSeek-V4.1-Flash-1017, the newest DeepSeek (2026-10-17; nothing newer on 2026-11-28), as ISTA's GSQ-RCO Coder IQ2_XXS: 192 of 384 experts kept for code, agentic tool use, long context and vision, 1.05 bpw against the original. MIT, vision (deepseek41v mmproj). 11 files. Resident is 73.8 GB at 128K with -np 1 (74.7 with the mmproj). The 110.6 GB Engram stays on disk ONLY with -lzm on, because on this iGPU auto resolves to off. Required flags: --ple <Engram> (or mklink /H as shard 6), -np 1, an explicit -c, and --reasoning-effort 50. ~80 GB dedicated keeps it all in the carveout; 64 works with the page file. Quality is disputed: ISTA reports SWE-bench Verified 77.0 vs 81.2, while Unsloth measures much lower agentic scores. Use it as a coding model, run from the local NVMe. Not for Ollama."
+        },
+        {
+          "repo": "moonbox-dev/DeepSeek-OCR-2-GGUF",
+          "include": [
+            "deepseek-ocr-2-BF16.gguf",
+            "mmproj-deepseek-ocr-2-F16.gguf",
+            "README.md",
+            "LICENSE.txt",
+            ".gitattributes"
+          ],
+          "exclude": [],
+          "revision": "cd260e6152ba062ca518adff60438f529c92ef69",
+          "size_gb": 6.804,
+          "note": "DeepSeek-OCR-2 (2026-01-27) as a ready GGUF: BF16 text model (lossless) plus F16 mmproj, converted from deepseek-ai/DeepSeek-OCR-2 @aaa02f38 with mainline llama.cpp b12621. It replaces the official safetensors, which llama.cpp cannot load. Headers match b12835's own conversion. Five sampled text tensors are byte-identical to the official ones; the projector is within F16 rounding. Apache-2.0 (LICENSE.txt included). Run llama-mtmd-cli --chat-template deepseek-ocr -c 8192 --temp 0 -fa off with the DRY flags; llama-server needs --no-jinja. Use the CUDA build, not Vulkan. ~11 GB peak."
+        },
+        {
+          "repo": "unsloth/DeepSeek-R1-0528-Qwen3-8B-GGUF",
+          "include": [
+            "DeepSeek-R1-0528-Qwen3-8B-Q8_0.gguf",
+            "README.md",
+            ".gitattributes"
+          ],
+          "exclude": [],
+          "revision": "eb48357c179d34dbf515983f798dfb8752a0f261",
+          "size_gb": 8.71,
+          "note": "DeepSeek-R1-0528-Qwen3-8B Q8_0, the newest small DeepSeek reasoning model (no V4/V4.1 distill exists). MIT, near-lossless. ~13 GB at 32K, ~28 GB at 128K. The GGUF has no sampling keys, so pass --temp 0.6 --top-p 0.95 --top-k 20 --min-p 0 and an explicit -c. Optional: --override-kv qwen3.rope.scaling.attn_factor=float:0.8782489. Chat and reasoning only, no tool calls. ~25-28 tok/s (estimate)."
+        },
+        {
+          "repo": "unsloth/Qwen3.8-Flash-Next-GGUF",
+          "include": [
+            "UD-IQ4_XS/*",
+            "mmproj-BF16.gguf",
+            "mtp-Qwen3.8-Flash-Next-Q8_0.gguf",
+            "README.md",
+            "MTP/README.md",
+            "engram/README.md",
+            ".gitattributes"
+          ],
+          "exclude": [],
+          "revision": "f5d175de2cf7f720d45d6064019a81fcf056e986",
+          "size_gb": 98.717,
+          "note": "Qwen3.8-Flash-Next UD-IQ4_XS + mmproj-BF16 + Q8_0 MTP head: NVIDIA's recommended 128 GB RTX Spark recipe, 36.6 tok/s with MTP. ~70 GB resident because shard 4 (the 28.8 GB n-gram table) is read from disk. -lzm on is mandatory; never run it in Ollama. Keep it on the NVMe. Qwen Community 1.0 licence: commercial model-as-a-service, assistant and coding businesses need a separate licence."
+        },
+        {
+          "repo": "unsloth/Qwen3.8-27B-GGUF",
+          "include": [
+            "Qwen3.8-27B-UD-Q4_K_XL.gguf",
+            "mmproj-F16.gguf",
+            "README.md",
+            ".gitattributes"
+          ],
+          "exclude": [],
+          "revision": "4af51b3542f775b0a8e4b310bfb3f17e01c306c9",
+          "size_gb": 18.587,
+          "note": "Qwen3.8-27B UD-Q4_K_XL + mmproj-F16, Apache-2.0. The anchor (AA 20), with vision and computer use. ~38-40 GB at 262K, inside a 64 GB carveout. ~15 tok/s plain, ~35 with the DFlash2 draft (estimates)."
+        },
+        {
+          "repo": "incoai/Qwen3.8-27B-DFlash2-GGUF",
+          "include": [
+            "Qwen3.8-27B-DFlash2-Q4_K_M.gguf",
+            "README.md",
+            ".gitattributes"
+          ],
+          "exclude": [],
+          "revision": "144eb06583b4fb0b6e54bc814b16a206a240f4d2",
+          "size_gb": 1.143,
+          "note": "The DFlash2 draft that NVIDIA's optimized RTX Spark recipes load for Qwen3.8-27B (37-40 tok/s on N1X). Apache-2.0. Use --spec-type draft-dflash --spec-draft-n-max 7 -np 1; text prompts only."
+        },
+        {
+          "repo": "lmstudio-community/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-GGUF",
+          "include": [
+            "NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-Q4_K_M-*",
+            "README.md",
+            ".gitattributes"
+          ],
+          "exclude": [],
+          "revision": "716398014e94528b38bf58871dbd6eb996bd7ad9",
+          "size_gb": 70.103,
+          "note": "Nemotron 3.5 Super VL Q4_K_M, the target of NVIDIA's validated RTX Spark Windows recipe: 45.7 tok/s with LiLiCorr at 262K, 79 GB minimum. OpenMDW-1.1, vision, 1M context. Set the page file first; about 12 GB spills to shared memory at the 64 GB carveout."
+        },
+        {
+          "repo": "unsloth/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-GGUF",
+          "include": [
+            "mmproj-BF16.gguf",
+            "LiLiCorr/*",
+            "README.md",
+            ".gitattributes"
+          ],
+          "exclude": [],
+          "revision": "75a5829055f69a0359085ae6bbd0a81b60bc05c6",
+          "size_gb": 3.025,
+          "note": "The recipe's own mmproj-BF16 and LiLiCorr NVFP4 draft for the Nemotron Q4_K_M. Fetch both or neither. OpenMDW-1.1. CUDA build only."
+        },
+        {
+          "repo": "unsloth/Qwen3-Coder-Next-GGUF",
+          "include": [
+            "UD-Q6_K/*",
+            "README.md",
+            ".gitattributes"
+          ],
+          "exclude": [],
+          "revision": "ce09c67b53bc8739eef83fe67b2f5d293c270632",
+          "size_gb": 65.789,
+          "note": "Qwen3-Coder-Next UD-Q6_K, Apache-2.0: an 80B/3B-active coder with no thinking phase. ~73.7 GB at 262K, so treat it as a large load. ~35-45 tok/s (DGX Spark proxy). Flags: -np 1 --jinja --temp 1.0 --top-p 0.95 --top-k 40 --min-p 0.01."
+        },
+        {
+          "repo": "bartowski/Ling-3.2-air-GGUF",
+          "include": [
+            "Ling-3.2-air-Q4_K_M/*",
+            "mmproj-Ling-3.2-air-f16.gguf",
+            "README.md",
+            ".gitattributes"
+          ],
+          "exclude": [],
+          "revision": "2073edb5da4296cb37b334584b858aa6141e352f",
+          "size_gb": 81.269,
+          "note": "Ling-3.2-air Q4_K_M + f16 mmproj, MIT, AA Intelligence Index v5 23; the strongest permissive general model here. Ceiling band: 78.7-81.3 GB resident, ~82.5-88 GB total. Raise the carveout to 82-88 GB, then set it back to 64. llama.cpp #33079 is still open with no fix PR on 2026-11-28: output loops after ~5-15K tokens until bytes 2507-2522 of shard 1 are zeroed in the laptop's copy, after the SHA-256 check (never the NAS copy). With that patch, images lose their 2D positions. ~30-38 tok/s (estimate)."
+        },
+        {
+          "repo": "thinkingmachines/Inkling-2-Mini",
+          "include": [],
+          "exclude": [],
+          "revision": "c9d028302cd0f035fdf8e7e91f089a4ce94d2195",
+          "size_gb": 20.192,
+          "note": "Inkling 2 Mini NVFP4/MXFP8 checkpoint, with the vision tower and DSpark drafter inside. Apache-2.0. AA 20.1; leads on documents and screen grounding. Runs as published in vLLM/SGLang under WSL2 (46 tok/s on a 128 GB MSI N1X), or natively after a lossless b12835 host conversion to GGUF."
+        },
+        {
+          "repo": "bartowski/Nanbeige_Nanbeige4.3-33B-GGUF",
+          "include": [
+            "Nanbeige_Nanbeige4.3-33B-Q4_K_M.gguf",
+            "README.md",
+            ".gitattributes"
+          ],
+          "exclude": [],
+          "revision": "9beb68421fdf7be095093a6888325fa2c83ddd38",
+          "size_gb": 20.789,
+          "note": "Nanbeige4.3-33B Q4_K_M, Apache-2.0, AA 20. Dense and verbose, ~11-13 tok/s. Pass --jinja and --ctx-size; 512K needs q8_0 KV."
+        },
+        {
+          "repo": "unsloth/gemma-4-31B-it-qat-GGUF",
+          "include": [
+            "gemma-4-31B-it-qat-UD-Q4_K_XL.gguf",
+            "mmproj-F16.gguf",
+            "mtp-gemma-4-31B-it.gguf",
+            "README.md",
+            ".gitattributes"
+          ],
+          "exclude": [],
+          "revision": "43cc1aeb31adf47ec06a854507ce552cd9862e6f",
+          "size_gb": 18.767,
+          "note": "Gemma 4 31B from Google's QAT checkpoint on its own Q4_0 grid (KLD 0.014), with the QAT mmproj and QAT MTP drafter. Apache-2.0. -np 1 is required because of #31482."
+        },
+        {
+          "repo": "bartowski/K2-Horizon-32B-GGUF",
+          "include": [
+            "K2-Horizon-32B-Q6_K.gguf",
+            "README.md",
+            ".gitattributes",
+            "layouts/K2-Horizon-32B-Q6_K.*"
+          ],
+          "exclude": [],
+          "revision": "664ac5353c5063e9d8fc227d93a5c4bc9155afb8",
+          "size_gb": 30.481,
+          "note": "K2-Horizon-32B Q6_K from the final weights, the only fully open pick (data, code and checkpoints). Apache-2.0. ~9 tok/s. Tool calls need llama.cpp b12830 or later."
+        }
+      ],
+      "dropped": [
+        {
+          "repo": "AtomicChat/DeepSeek-V4-Flash-0731-GGUF",
+          "why": "The audit's better_cut, adopted. Only one ~80 GB general MoE fits (all 15 candidates total 706.58 GB against 638.59), and Ling-3.2-air beats this 0731 build on every axis the proposal used to cut Ling.\n- Fit is a tie: both are ceiling-band loads needing the carveout raised. 0731 puts 78.1 GB on the GPU (~84 GB carveout); Ling is 78.7-81.3 GB resident (82-88 GB).\n- Quality: 0731's 2.06 bpw rung measures KLD 0.454 / top-1 77.5%, and AtomicChat's own sizing table recommends it for no memory size. Ling's Q4_K_M is a 4-bit build of a model scoring 23 on the AA Index v5.\n- Speed: ~17-20 tok/s for 2-bit V4-Flash on a DGX Spark, against 44.2 for Ling 3.0 Flash Q4_K_M. 0731 is also text-only.\n- 'Least proven' fits 0731 better: Ling's architecture completed AgentPerf-local on a 128 GB Surface prototype, and no V4 run on an N1X exists.\n- The DeepSeek role is still covered by the newer V4.1-Flash-1017: on DeepSeek's cards the full models score Terminal-Bench 4.0 42.3 vs 7.0 and DeepSWE 77.0 vs 54.4.\n- Its one unique value is being the only unpruned general-purpose DeepSeek LLM. It is a one-for-one swap with Ling at 17eb08debccb00a8d4dba11642ed1997f85c9d1c (78.532 GB, 7 files), giving a 625.33 GB total."
+        },
+        {
+          "repo": "deepseek-ai/DeepSeek-OCR-2",
+          "why": "Replaced by moonbox-dev/DeepSeek-OCR-2-GGUF, which converts this same commit (aaa02f38) to a ready-to-run BF16 GGUF + F16 mmproj at the same size (6.804 vs 6.789 GB). llama.cpp cannot load the official safetensors; they needed two host-side conversions, and the verification's text conversion never finished. The safetensors stay on Hugging Face as the master, as with every other master this Surface queue swapped for a GGUF."
+        }
+      ],
+      "total_gb": 628.067,
+      "slack_gb": 20.524,
+      "changes_from_proposal": [
+        "Adopted the audit's better_cut: bartowski/Ling-3.2-air-GGUF is back (Q4_K_M + f16 mmproj @2073edb5da4296cb37b334584b858aa6141e352f, 6 files, 81.269 GB) and AtomicChat/DeepSeek-V4-Flash-0731-GGUF is dropped. The proposal's three reasons for cutting Ling do not hold against the measured data. Fit is a tie (both ceiling-band, same carveout procedure). The 'role covered by 0731' argument runs the other way: 0731 is KLD 0.454, publisher-unrecommended, text-only and ~2x slower, against Ling at AA 23 with vision and MTP. 'Least proven' fits 0731 better, since bailingmoe3 completed AgentPerf on a 128 GB Surface prototype and no V4 run on an N1X exists. The newest DeepSeek, V4.1-Flash-1017, still covers the DeepSeek ask. I re-checked Ling's one real cost, #33079: still open, no fix PR, on 2026-11-28.",
+        "Replaced deepseek-ai/DeepSeek-OCR-2 (official safetensors, 16 files, 6.789 GB) with the skeptic's ready mainline GGUF, moonbox-dev/DeepSeek-OCR-2-GGUF @cd260e6152ba062ca518adff60438f529c92ef69. Kept: deepseek-ocr-2-BF16.gguf, mmproj-deepseek-ocr-2-F16.gguf, README.md, LICENSE.txt, .gitattributes (5 files, 6.804 GB). Verified independently: it was made from the same commit aaa02f38 with b12621. Its headers match b12835's conversion (deepseek2-ocr, 155 tensors, ctx 8192; deepseekocr2 projector, 473 tensors). Five sampled text tensors are byte-identical to the official safetensors (attention, routed experts, token embedding), and the norms are value-identical. The F16 projector differs in 8 of 65,536 sampled values, all F16-subnormal, max 3e-8. It runs directly in llama.cpp, which removes the verification's 'not runnable as archived' problem.",
+        "Applied the verification corrections: every item now carries its full 40-character pinned revision, and its size comes from a fresh hfmirror plan at that pin (2026-11-28; every pin is still its repo's HEAD). Examples: ISTA 183.691, R1 8.710, Flash-Next 98.717.",
+        "Rewrote the ISTA V4.1 note per its 'corrected' verification. '110.6 GB Engram read lazily' holds only with -lzm on, because b12835 types the N1X as an iGPU and resolves -lzm auto to off. It also needs --ple <Engram> or mklink /H (the shards declare 6), -np 1 (the server's auto mode is 4 full-length DSV4 streams), an explicit -c and --reasoning-effort 50. I confirmed the flags and the template's numeric effort parsing in b12835 source and ISTA's template. Resident is 73.8 GB at 128K (74.7 with mmproj), with ~80 GB dedicated recommended. Quality is marked disputed (ISTA 77.0/81.2 SWE-bench Verified vs Unsloth's agentic measurements).",
+        "Order: the DeepSeek picks first, newest first (V4.1 Coder, OCR-2, R1-0528-Qwen3-8B). Then by value for this machine: Flash-Next, Qwen3.8-27B, DFlash2, Nemotron Q4_K_M, Nemotron companion, Qwen3-Coder-Next, Ling, Inkling, Nanbeige, Gemma, K2.",
+        "Skeptic finds not added: nace-ai's V4.1 IQ1_S-200E (thinner evidence, a malformed-output report); the V4.1 DSpark drafters (~7.9 GB; no measured llama.cpp speed-up with the pruned Coder); and the prometheusAIR / AD-IQ2_XS builds at the 85 GB ceiling.",
+        "Totals: 14 repos, 83 files, 628.067 GB (584.9 GiB), 20.524 GB above the 500 GB floor; NAS free space re-read at 1,148,591,071,232 B, unchanged. The proposal was 14 repos, 95 files, 625.314 GB with 23.277 GB of slack. The net +2.753 GB is Ling minus 0731 plus the OCR format swap.",
+        "Replaced the earlier Surface addendum (v1) with a final version. It adds a DeepSeek section with launch lines and memory, disk, speed and quality notes for each model. It keeps Ling and moves 0731 to Dropped with the swap recipe. It updates disk space (~713 GiB with the page file), Steps 3-4 (the V4.1 Coder as a large, raised-carveout load), the per-model flags table, and the Ollama/LM Studio table (the V4.1 Coder cannot run in Ollama). It adds 19 sources (41-59)."
+      ],
+      "issues_for_user": [
+        "Choice to confirm: only one ~80 GB general MoE fits, and the queue keeps Ling-3.2-air rather than DeepSeek-V4-Flash-0731. If an unpruned, general-purpose DeepSeek V4 matters more to you than Ling, swap them one-for-one: AtomicChat/DeepSeek-V4-Flash-0731-GGUF, include AD-IQ2_XXS/*, chat_template.jinja, README.md, .gitattributes, revision 17eb08debccb00a8d4dba11642ed1997f85c9d1c, 78.532 GB. The total becomes 625.33 GB.",
+        "The newest DeepSeek (V4.1-Flash-1017) fits this laptop only as an expert-pruned coding build. Its agentic quality is disputed: ISTA reports SWE-bench Verified 77.0 vs 81.2, while Unsloth measured far lower agentic scores. Use it as a coding model, not as a general DeepSeek chat model.",
+        "Before running this queue, land the hfmirror space-accounting fix, but not as it stands in the worktree. At HEAD 0fbc67d3, a file on the share but not yet read back is counted twice. With only 20.5 GB of slack, smaller than several single files (110.6, 50.0, 49.6, 39.8 GB), the run can halt at the 500 GB floor near the end and leave a repo without SHA256SUMS. The uncommitted fix closes that, but the code review found that a re-put after a failed read-back writes bytes no reservation covers and can silently cross the floor. Give each re-put its own space check and reservation, and add a pipeline-level test (plus the tests/README.md row).",
+        "Start the mirror run promptly. Other writers take ~2.5 GB/day from the NAS, so the 10 GB margin is gone if free space drops more than ~10.5 GB before the run.",
+        "The DeepSeek V4.1 Coder and Qwen3.8-Flash-Next need -lzm on, which Ollama cannot set. Run them in the official llama.cpp build, which is unsigned, so Smart App Control must be turned off, and that may be irreversible short of a reset. LM Studio 0.4.29 might work but is untested for these layouts. Decide on Smart App Control before the first run.",
+        "Laptop SSD: the full set (584.9 GiB) plus the 128 GiB page-file maximum is ~713 GiB of a ~931 GiB 1 TB drive. Copy only the models you will run; the V4.1 Coder alone is 183.7 GB. Keep its 110.6 GB Engram and Flash-Next's 28.8 GB shard 4 on the local NVMe, never on the share."
+      ],
+      "addendum_markdown": "# Addendum: The 128 GB Set and the Latest DeepSeek Models on a Microsoft Surface Laptop Ultra (RTX Spark N1X)\n\n*2026-11-28, final. Supplements \"Qwen3.8 Leads a Rebuilt 128 GB Field\". Every size is the exact byte count from the Hugging Face API at the pinned commit, re-measured on 2026-11-28, when every pin was still its repo's HEAD (GB = 10^9 bytes). Nothing here has been measured on this unit.*\n\n**The final queue is 14 repos, 83 files and 628.07 GB: three DeepSeek models first, then the report's nine large models in formats that run natively in Windows-on-Arm llama.cpp, with their drafts and projectors.** It leaves 20.52 GB above the NAS's 500 GB floor (1,148.59 GB free on 2026-11-28).\n- **DeepSeek.** Nothing newer than DeepSeek-V4.1-Flash-1017 (2026-10-17) had been published as of 2026-11-28 [41]. Every build of it that fits this machine is expert-pruned for coding; the queue takes ISTA's GSQ-RCO Coder, which **only runs with two non-default flags** [42][43]. DeepSeek-OCR-2 (as a ready-made GGUF) and DeepSeek-R1-0528-Qwen3-8B fit easily.\n- **One cut.** There is room for one ~80 GB general MoE, not two. The queue keeps Ling-3.2-air and drops DeepSeek-V4-Flash-0731; see Dropped. Swapping them is a one-for-one change.\n- **Licences.** Only Qwen3.8-Flash-Next is restrictive. Four repos hold the files NVIDIA's RTX Spark recipes load; Flash-Next's MTP head is unsloth's copy, with weights identical to the recipe's.\n- **Before the first run,** work through \"Settings and runtime\": driver and firmware floors, a memory-split check, a page file and local copies.\n\n## The machine\n\n- **\"Surface Ultra\" is almost certainly the Surface Laptop Ultra, 1st Edition (15-inch).** Its only 128 GB configuration uses NVIDIA's RTX Spark N1X: a 20-core Arm CPU and a 6,144-core Blackwell GPU (compute capability 12.1, the same silicon as DGX Spark). They share 128 GB of LPDDR5X-9400 at 300 GB/s theoretical, about 260–270 GB/s in practice [1][2][5]. The only other 128 GB Surface is the screenless RTX Spark Dev Box; step 1 tells them apart [3]. The unit has not reported to the fleet inventory.\n- **Read the memory split on the machine; do not assume it.** Reviewers and one owner saw 64 GB given to the GPU: 62.5 GB dedicated and 48 GB shared in Task Manager, and about 109.7 GiB in CUDA [4][5]. No Microsoft source states the factory value [37].\n- **Spill and commit.** llama.cpp spills whatever does not fit the carveout into Windows-managed shared memory, which reads 13–15% slower; gpt-oss-120b kept 92% of its decode speed with almost all its weights there [6][17]. Windows charges every GPU allocation to commit [7][8], and NVIDIA warns that taking the whole GPU budget can make the system unresponsive [2].\n- **Budget resident weights, not download size: about 70 GB is comfortable and 85 GB is the ceiling.** The largest load measured on a Surface is an 86.9 GB file at an ~82 GB carveout [6]. Two queued models keep a large table on disk and read it on demand: Flash-Next (28.8 GB; 98.7 GB download, ~70 GB resident) [9] and the DeepSeek V4.1 Coder (110.6 GB; 183.7 GB download, ~74 GB resident) [42][43].\n\n## Final queue: DeepSeek first, then most valuable for this machine\n\n| # | Repo @ commit | Files | GB | Why |\n|---|---|---|---|---|\n| 1 | `ISTA-DASLab/DeepSeek-V4.1-Flash-1017-GSQ-RCO-Coder-GGUF` @54229d38 | `IQ2_XXS/*` (5 shards), `DeepSeek-V4.1-Flash-Engram-IQ4_NL.gguf`, `mmproj-DeepSeek-V4.1-Flash-1017-BF16.gguf`, `chat_template.jinja`, `expert-selection/*`, README, `.gitattributes` (11) | 183.691 | The newest DeepSeek, MIT, with vision. Keeps 192 of 384 experts, chosen for code, agentic tool use, long context and vision: 1.05 bits per original parameter. ~74 GB resident; the 110.6 GB Engram table stays on the SSD. **A coding model with a disputed agentic loss** (see below) [42][47]. |\n| 2 | `moonbox-dev/DeepSeek-OCR-2-GGUF` @cd260e61 | `deepseek-ocr-2-BF16.gguf`, `mmproj-deepseek-ocr-2-F16.gguf`, README, `LICENSE.txt`, `.gitattributes` (5) | 6.804 | DeepSeek-OCR-2 (2026-01-27), Apache-2.0: document OCR and document-to-markdown, 8K context. Converted from the official commit aaa02f38 with mainline llama.cpp b12621. The text weights were byte-identical in every tensor sampled, and the projector matches within F16 rounding. ~11 GB peak [49]. |\n| 3 | `unsloth/DeepSeek-R1-0528-Qwen3-8B-GGUF` @eb48357c | `DeepSeek-R1-0528-Qwen3-8B-Q8_0.gguf`, README, `.gitattributes` (3) | 8.710 | The newest small DeepSeek model, MIT: a dense 8B reasoner (AIME24 86.0, GPQA-Diamond 61.1 on DeepSeek's card) at near-lossless Q8_0. ~13 GB at 32K, ~28 GB at 128K [53]. |\n| 4 | `unsloth/Qwen3.8-Flash-Next-GGUF` @f5d175de | `UD-IQ4_XS/*`, `mmproj-BF16.gguf`, `mtp-Qwen3.8-Flash-Next-Q8_0.gguf`, 3 READMEs, `.gitattributes` (10) | 98.717 | The strongest model that fits (AA 28). NVIDIA's recommended 128 GB RTX Spark recipe: ~70 GB resident, 36.6 tok/s with MTP [9][25]. **Restrictive licence: under Qwen Community 1.0, model-as-a-service, AI-assistant and AI-coding businesses need a separate commercial licence; internal use is exempt** [22]. |\n| 5 | `unsloth/Qwen3.8-27B-GGUF` @4af51b35 | `Qwen3.8-27B-UD-Q4_K_XL.gguf`, `mmproj-F16.gguf`, README, `.gitattributes` (4) | 18.587 | The Apache-2.0 anchor (AA 20), with vision and computer use. Unsloth Dynamic 3.1 [11]. ~38–40 GB at 262K, inside a 64 GB carveout. |\n| 6 | `incoai/Qwen3.8-27B-DFlash2-GGUF` @144eb065 | `Qwen3.8-27B-DFlash2-Q4_K_M.gguf`, README, `.gitattributes` (3) | 1.143 | The draft NVIDIA's optimized RTX Spark recipes use for #5: 37–40 tok/s on N1X, against 16.5 tok/s plain on a Surface [10][6]. |\n| 7 | `lmstudio-community/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-GGUF` @71639801 | `…-Q4_K_M-*` (2 shards), README, `.gitattributes` (4) | 70.103 | The target of NVIDIA's validated Windows-on-Arm recipe: 45.7 tok/s with the LiLiCorr draft at 262K, 79 GB minimum [12]. OpenMDW-1.1, vision, 1M context. |\n| 8 | `unsloth/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-GGUF` @75a58290 | `mmproj-BF16.gguf`, `LiLiCorr/*`, README, `.gitattributes` (4) | 3.025 | The recipe's projector and LiLiCorr draft. Fetch with #7 or not at all. |\n| 9 | `unsloth/Qwen3-Coder-Next-GGUF` @ce09c67b | `UD-Q6_K/*`, README, `.gitattributes` (5) | 65.789 | Apache-2.0 coder, 3B active, no thinking phase; ~35–45 tok/s projected. Replaces the FP8: as a GGUF it sits at the 85 GB ceiling, and llama.cpp has no FP8 MoE prefill kernel yet [24]. |\n| 10 | `bartowski/Ling-3.2-air-GGUF` @2073edb5 | `Ling-3.2-air-Q4_K_M/*`, `mmproj-Ling-3.2-air-f16.gguf`, README, `.gitattributes` (6) | 81.269 | MIT, AA 23, 5.5B active, vision and MTP [56]. A ceiling-band load: 78.7–81.3 GB resident. **The open llama.cpp bug #33079 (still open on 2026-11-28, no fix PR) makes it loop after ~5–15K tokens until patched** [14]. |\n| 11 | `thinkingmachines/Inkling-2-Mini` @c9d02830 | whole repo (15) | 20.192 | AA 20.1 with 3.4B active; leads on documents and screen grounding; 1M context; Apache-2.0. Runs as published in vLLM or SGLang under WSL2 (46 tok/s on a 128 GB MSI N1X), or natively after a lossless host conversion [13]. |\n| 12 | `bartowski/Nanbeige_Nanbeige4.3-33B-GGUF` @9beb6842 | `Nanbeige_Nanbeige4.3-33B-Q4_K_M.gguf`, README, `.gitattributes` (3) | 20.789 | AA 20, which AA calls Pareto-optimal for its size; Apache-2.0. Dense: ~11–13 tok/s. |\n| 13 | `unsloth/gemma-4-31B-it-qat-GGUF` @43cc1aeb | `gemma-4-31B-it-qat-UD-Q4_K_XL.gguf`, `mmproj-F16.gguf`, `mtp-gemma-4-31B-it.gguf`, README, `.gitattributes` (5) | 18.767 | Multilingual and vision, Apache-2.0. Google's QAT weights on their own Q4_0 grid (KLD 0.014, against 0.093 for a naive Q4_0), with the matching QAT drafter [15]. |\n| 14 | `bartowski/K2-Horizon-32B-GGUF` @664ac535 | `K2-Horizon-32B-Q6_K.gguf`, `layouts/K2-Horizon-32B-Q6_K.*`, README, `.gitattributes` (5) | 30.481 | The fully open pick (data, code and checkpoints), Apache-2.0; ~9 tok/s. Built from the final weights. |\n| | **Total** | **83 files** | **628.067** | |\n\nEach category has at least one permissively licensed model:\n- **Reasoning and agentic:** Ling, Qwen3.8-27B, Nemotron and Nanbeige behind Flash-Next; R1-0528-Qwen3-8B when a small model is enough.\n- **Coding:** Qwen3-Coder-Next, the DeepSeek V4.1 Coder and Qwen3.8-27B.\n- **Vision and documents:** Qwen3.8-27B, Inkling, Gemma, Nemotron and DeepSeek-OCR-2. PaddleOCR-VL-1.6 is already archived.\n- **Small, fast and fully open:** Inkling, R1-0528-Qwen3-8B and K2-Horizon. MiniCPM5-2B is already archived.\n\n## The DeepSeek models on this machine\n\n### 1. DeepSeek-V4.1-Flash-1017, GSQ-RCO Coder IQ2_XXS\n\n**Two flags are mandatory.** With either one missing it will not start, or not fit.\n- **`-lzm on`.** The N1X GPU reports itself as integrated, so b12835 types it as an iGPU, turns mmap off, and resolves the default `-lzm auto` to off [2][43][44]. llama.cpp would then try to hold the 110.6 GB Engram table in RAM beside the 72 GB backbone, which cannot fit. With `-lzm on`, the table is mapped from the file and read row by row.\n- **`--ple <path to DeepSeek-V4.1-Flash-Engram-IQ4_NL.gguf>`.** The five shards in `IQ2_XXS\\` declare six, and the sixth, the Engram, sits at the repo root.\n  - Without `--ple`, b12835 stops with \"failed to load GGUF split …-00006-of-00006.gguf\". With it, all 1,043 tensors load (tested on header-only copies with the b12835 loader) [45].\n  - The alternative is ISTA's hard link, on the same NTFS volume only: `mklink /H IQ2_XXS\\DeepSeek-V4.1-Flash-1017-GSQ-RCO-Coder-IQ2_XXS-00006-of-00006.gguf DeepSeek-V4.1-Flash-Engram-IQ4_NL.gguf` [42].\n- **Also:** `-np 1`, because the server's default runs 4 slots, each holding a full-length DSV4 cache stream; and an explicit `-c` [43].\n\n```\nllama-server -m IQ2_XXS\\DeepSeek-V4.1-Flash-1017-GSQ-RCO-Coder-IQ2_XXS-00001-of-00006.gguf --ple DeepSeek-V4.1-Flash-Engram-IQ4_NL.gguf -lzm on -ngl 999 -fa on -c 131072 -np 1 --mmproj mmproj-DeepSeek-V4.1-Flash-1017-BF16.gguf --reasoning on --reasoning-effort 50\n```\n\n- **Reasoning effort 50** is ISTA's evaluation setting; the template's default, `high`, is 75. The template accepts `50` or `low` [42]. A DGX Spark user found it over-thinks at the default [46].\n- **Memory.** 71.66 GB of weights go on the GPU, plus 0.97 GB of projector; the 0.46 GB token embedding stays in host RAM. The KV cache is tiny (430 MiB at 128K).\n  - Totals with `-np 1 -ub 512`: 72.4 GB at 32K, 73.8 GB at 128K, and 74.7 GB at 128K with the projector. With `-ub 2048`: 77.7 GB.\n  - At the 64 GB default carveout, 4.9–7.1 GiB spills into shared memory, so the page file is mandatory.\n  - About **80 GB dedicated** keeps everything in the carveout and leaves Windows ~48 GB, which also caches Engram rows. 96 GB is not needed.\n- **Disk.** Keep the whole folder on the NVMe. A cold 512-token prompt batch reads about 24,600 scattered 4 KB pages (~100 MB) from the Engram. b12835's Windows path maps the whole file read-only and prefetches per batch. It is proven on an N1X only for Flash-Next's 28.8 GB table, never for this 110.6 GB one.\n- **Speed.** About 27–31 tok/s decode on a DGX Spark (GB10, the same silicon; runtime not stated) [46]. Expect slow prefill: the IQ1_M experts, 29.7 GB across 30 of 40 layers, have no CUDA MMQ kernel, so prompt batches fall back to per-expert dequantize plus cuBLAS. That is read from source, not measured on N1X.\n- **Quality is disputed.**\n  - ISTA reports SWE-bench Verified 77.00 against 81.20 for the base model, and LiveCodeBench v6 88.57 against 89.71, at effort 50. ISTA states that degradation outside code, agentic tool use, long context and vision is an accepted cost, and points general use to its unpruned builds, whose 138 GB backbone does not fit here [42].\n  - Unsloth, a competing quantiser, found the Coder \"does much worse on Agentic tasks\": 47.6% on Aider Polyglot against 78.2%, for a build it is \"only 20% smaller\" than. On its chart, DeepSWE, Terminal Bench 2.1 and Automation Bench score 38.1, 56.9 and 26.0, against 71.4, 72.6 and 52.7 for an 8-bit reference [47].\n  - No neutral evaluation exists, and DeepSeek's own DeepSWE 77.0 belongs to the full model [41]. **Use it as a coding model, not for general chat.**\n- **Known issues.**\n  - If experts are ever moved to the CPU (`--n-cpu-moe`, `-ot`), add `--no-op-offload` (#32367).\n  - If `common_fit_params` asserts at load, use `--fit off` (#31385).\n  - The prompt-cache bug #30944 is fixed in b12375 and later [48].\n\n### 2. DeepSeek-OCR-2\n\n```\nllama-mtmd-cli -m deepseek-ocr-2-BF16.gguf --mmproj mmproj-deepseek-ocr-2-F16.gguf -ngl 999 -fa off -c 8192 --image page.png -p \"<|grounding|>Convert the document to markdown.\" --chat-template deepseek-ocr --temp 0 -n 2048 --dry-multiplier 0.8 --dry-base 1.75 --dry-allowed-length 2 --dry-penalty-last-n 64 --dry-sequence-breaker none\n```\n- **Prompts.** Use `Free OCR.` for plain text. The trained context is 8,192 tokens, and one page costs at most ~1,121 image tokens.\n- **`-fa off`** is the tested recipe (PR #20975 and the moonbox card), and it sidesteps #28112; output matched with `-fa on` [49][51].\n- **DRY settings** stand in for the original's `no_repeat_ngram_size`. The paper still reports repetition on 4.17% of images [50][51].\n- **For `llama-server`,** add `--chat-template deepseek-ocr --no-jinja`. With jinja on, that template fails with \"number of bitmaps (1) does not match number of markers (0)\" (#21022) [51].\n- **Use the CUDA build, not Vulkan.** On Vulkan the SAM rel-pos F32 matmuls fall back to the CPU (#30771) [51].\n- **Footprint.** About 11.4 GB with flash attention off (the tested recipe) and 10.5 GB with it on, at 8K on a 6-tile page. That is inside the default carveout.\n- **Quality.** OmniDocBench v1.5 overall is 91.09, against 87.36 for DeepSeek-OCR v1 and 92.86 for PaddleOCR-VL, which is already archived as 1.6 [50]. Keep the text model at BF16 or Q8_0. On the same decoder family, Q4_K_M rose to 15.64% CER from 0.78% [52].\n\n### 3. DeepSeek-R1-0528-Qwen3-8B\n\n```\nllama-server -m DeepSeek-R1-0528-Qwen3-8B-Q8_0.gguf -ngl 999 -fa on -c 65536 --temp 0.6 --top-p 0.95 --top-k 20 --min-p 0\n```\n- **Pass the sampling flags.** The GGUF carries no sampling keys, so llama-server would otherwise use temp 0.8 and top_k 40.\n- **Context.** Use 64K–128K for hard maths; DeepSeek's scores used up to 64K tokens of generation. At 128K the f16 KV makes the total ~28 GB, still inside the default carveout [53].\n- **Optional attention-scale fix.** `--override-kv qwen3.rope.scaling.attn_factor=float:0.8782489` restores the scale DeepSeek added in its \"Small fix\" commit 6e8885a6. The GGUF lacks the key, so llama.cpp scales attention logits ×1.30. The effect is unmeasured; A/B it with `llama-perplexity` [53].\n- **Chat and reasoning only.** R1's tool-call markers are not tokens in this vocabulary. Raw `/completion` prompts must start with `<｜begin▁of▁sentence｜>`, because add_bos is false.\n- **Speed.** ~25–28 tok/s estimated, from a 7B Q8_0 at 29.4 tok/s on a DGX Spark [54]. Long or looping reasoning is reported at every precision, BF16 included.\n\n## Settings and runtime\n\n**Step 0: before you start (once).**\n- **Driver.** Read the version in `nvidia-smi`, or in Device Manager > Display adapters > NVIDIA RTX Spark N1X > Driver; the last five digits give it (32.0.16.2114 = 621.14).\n  - The minimum is **616.41**, CUDA 13.5's RTX Spark floor [33]. Use **620.91 or later**: NVIDIA's RTX Spark Qwen3.8 recipes were measured on it [9][10], and no public test has run a CUDA 13.5 build on an older driver.\n  - Surface update 200.0.9.0 installs 621.14 [34].\n- **Firmware.** Install \"Microsoft Corporation System Hardware Update (200.0.7.0)\" or later from Windows Update, then restart. It fixes extended reboot times, flicker and unexpected restarts; the newest, 200.0.9.0, includes it [34]. A Dev Box numbers its updates differently [35].\n- **NVIDIA app 11.0.9.565 or later.** It is the first release with RTX Spark support and the slider at System > Advanced (GPU Settings) > \"Dedicated GPU memory (GB)\", 4–96 GB. Each change needs a restart [18][6].\n- **Known issue #28112.** About 3 in 10 starts on an N1X aborted with CUDA \"shared object initialization failed\" in fattn-mma-f16. The issue was closed as stale, and b12835 has the same code [36]. Retry. If it keeps failing, run once with `-fa off` and a short `--ctx-size`; `-fa auto` fails the same way.\n\n**Step 1: read the machine before trusting any memory figure.**\n- Settings > System > About should say **Surface Laptop Ultra** and **128 GB (64 GB usable)**.\n- Device Manager > Display adapters > NVIDIA > Properties > Details > Hardware Ids should show `PCI\\VEN_10DE&DEV_2E03` [3].\n- Task Manager > Performance > GPU should show about **62.5 GB dedicated and 48 GB shared** [4].\n- If a memory figure differs, set Dedicated GPU memory to **64**, restart and read again; at 96/32 Windows keeps only about 30.5 GB [6].\n- If About says **Surface RTX Spark Dev Box**, or the ID is `DEV_2E13`, its carveout default and range are unpublished. Record both before using any memory figure here, all of which assume 62.5 GiB dedicated.\n\n**Step 2: disk, page file and local copies.**\n- **Free space.** The set is 628.1 GB (584.9 GiB), and the page file can grow to 128 GiB. Explorer counts in GiB, so together they need about 713 \"GB\", out of the ~931 a 1 TB SSD shows before Windows and apps. **Copy only the models you will run;** the DeepSeek V4.1 Coder alone is 183.7 GB.\n- **Page file.** In SystemPropertiesPerformance.exe > Advanced > Virtual memory > Change, untick automatic management. Choose Custom size, 98,304 MB initial and 131,072 MB maximum, click Set, and restart [7].\n- **Copy, verify, then run.** Copy each model folder from the NAS to the NVMe, signed in with your NAS account; a robocopy exit code of 8 or above is a failure. Then run the check below in the copied folder; it must print `bad=0`.\n  - It reads the `SHA256SUMS` file that `scripts/models/hfmirror.py` writes in every folder.\n  - Verify before patching anything, because the Ling workaround changes shard 1's hash.\n  - The dev host reads this NAS at ~59 MB/s, so the whole set takes about 3 hours. Windows is unmeasured.\n\n```\nrobocopy \"\\\\192.168.1.122\\files\\Files\\AI-Models\\<org>\\<repo>\" \"C:\\models\\<org>\\<repo>\" /E /J /R:2 /W:5\n$b=0; gc SHA256SUMS | % { $h,$f = $_ -split '  ',2; if ((Get-FileHash -A SHA256 -LiteralPath $f).Hash -ne $h) { \"BAD $f\"; $b++ } }; \"bad=$b\"\n```\n\n- **Run from the local copy.** Point `-m`, `--mmproj`, `--ple` and `-md` at local files, never at a UNC path or a mapped drive. NVIDIA's recipes use `-hf`, `-hff`, `--mmproj-url` and `-hfrd`, which download from Hugging Face; replace them with local paths.\n- **Keep the two on-disk tables on the NVMe:** Flash-Next's shard 4 (28.8 GB) and the V4.1 Engram (110.6 GB).\n  - Over SMB every row read is a network round trip.\n  - If the share drops, a fault on the mapped file (EXCEPTION_IN_PAGE_ERROR) crashes llama-server [38].\n  - Copy every shard. Flash-Next without `--ple` stops if shard 4 is missing [39].\n\n**Step 3: before any load of 75 GB or more.**\n- **Which loads.** Flash-Next (~80 GB at 262K), Nemotron (~79 GB), Ling (~82.5 GB text-only, 85–88 GB with MTP and images at 262K) and the V4.1 Coder (~74–78 GB). Coder-Next at 262K (~74 GB) is close enough to treat the same way.\n- **What to do.** Close browsers, IDEs, Docker/WSL and other model servers. After the load, and again after the first long prompt, check Task Manager > Memory: it should show at least 16 GB Available, with Committed below its limit. If either gets close, stop and lower `--ctx-size`.\n- **Why.** Windows sizes the GPU budget from available memory, llama.cpp ignores NVIDIA's over-budget notifications, and a full budget can make the system unresponsive [2].\n- **Measured on a Surface** running a model, 10 browser tabs and a 16 GB script, commit peaked at [6]:\n  - 103.1 of 134.2 GB at 64 GB dedicated;\n  - 108.0 of 108.8 GB at 82 GB;\n  - 101.8 of 102.9 GB at 96 GB.\n\n**Step 4: after a session at a raised carveout** (Ling at 82–88 GB, the V4.1 Coder at ~80 GB): set Dedicated GPU memory back to 64, restart, and repeat step 1. At 82 GB Windows keeps only 44.5 GB, and the same test left 0.8 GB of commit headroom, against 31 GB at 64 [6].\n\n**Step 5: runtime.** Use llama.cpp b12835 or newer [16].\n- Unzip `llama-bNNNNN-bin-win-cuda-13.5-arm64.zip` and `cudart-llama-bin-win-cuda-13.5-arm64.zip` into one folder.\n- Builds are GitHub pre-releases; the \"Latest\" badge points at a release with no binaries.\n- Run natively, not in WSL2, where llama.cpp and Ollama size the GPU from the VM's RAM [17].\n\n**Step 6: every run.**\n- Pass `-ngl 999 -fa on` and an explicit `--ctx-size`. Left to `--fit`, llama.cpp chose a 1M context on an N1X and left 8.5 GiB of commit [8].\n- Add `--parallel 1` (`-np 1`) whenever a draft model is loaded, and always for the V4.1 Coder.\n- Run plugged in, on Best performance; battery mode costs 14–25% [19][20].\n\nAll paths in the flags below point to local copies. The DFlash2 draft, and Nemotron's projector and draft, sit in their own repos' folders.\n\n| Model | Extra flags | Decode, tok/s |\n|---|---|---|\n| DeepSeek V4.1 Coder | `--ple DeepSeek-V4.1-Flash-Engram-IQ4_NL.gguf -lzm on -np 1 -c 131072 --mmproj mmproj-DeepSeek-V4.1-Flash-1017-BF16.gguf --reasoning on --reasoning-effort 50`; ~80 GB carveout, or 64 with spill (full command above) | 27–31 measured (DGX Spark) |\n| DeepSeek-OCR-2 | `llama-mtmd-cli`, `--mmproj mmproj-deepseek-ocr-2-F16.gguf -c 8192 --chat-template deepseek-ocr --temp 0` plus the DRY flags (above) | not measured |\n| R1-0528-Qwen3-8B | `-c 65536 --temp 0.6 --top-p 0.95 --top-k 20 --min-p 0` | ~25–28 (estimate) |\n| Flash-Next | `--mmproj mmproj-BF16.gguf -md mtp-Qwen3.8-Flash-Next-Q8_0.gguf --spec-type draft-mtp --spec-draft-n-max 3 -lzm on --ctx-size 262144`. `-lzm on` is mandatory: on this iGPU `auto` resolves to off and loads the 28.8 GB table into RAM [32] | 36.6 measured (NVIDIA, N1X, earlier upload) |\n| Qwen3.8-27B | `--mmproj mmproj-F16.gguf -md <incoai folder>\\Qwen3.8-27B-DFlash2-Q4_K_M.gguf --spec-type draft-dflash --spec-draft-n-max 7 --ctx-size 262144`. For image prompts use `--spec-type draft-mtp`, the built-in head | ~35 with the draft, ~15 plain (estimates; 37.1 and 16.5 measured on the earlier Q4_K_M) |\n| Nemotron 3.5 Super VL | `--mmproj <unsloth folder>\\mmproj-BF16.gguf -md <unsloth folder>\\LiLiCorr\\lilicorr-…-NVFP4.gguf --spec-type draft-lilicorr --spec-draft-n-max 5 --spec-draft-ngl 999 --fit off --ctx-size 262144 -b 4096 -ub 4096` | 45.7 measured (NVIDIA, N1X) |\n| Qwen3-Coder-Next | `--jinja --ctx-size 262144 --temp 1.0 --top-p 0.95 --top-k 40 --min-p 0.01` | ~35–45 (DGX Spark proxy) |\n| Ling-3.2-air | Carveout ~82–88 GB, then back to 64; `--spec-type draft-mtp`. Until #33079 is fixed, for text work zero bytes 2507–2522 of shard 1 in the laptop's copy, after its SHA-256 check; images then lose their 2D positions. Never patch the NAS copy [14] | ~30–38 (estimate; Ling 3.0 Flash Q4_K_M: 44.2 on DGX Spark [57]) |\n| Inkling 2 Mini | Either `vllm/vllm-openai:inkling-2-mini` in WSL2 with a capped KV pool, or convert with b12835 (`convert_hf_to_gguf.py --outtype auto --fp8-as-q8`, NVFP4 overrides on the layer 0–19 experts, `--mmproj`, `--dspark`) and run with `-ngl 999` and no CPU expert offload | 46 (vLLM) or 36–38 (llama.cpp b12608), measured on an MSI N1X |\n| Nanbeige4.3-33B | `--jinja --ctx-size 131072`; 512K needs `-ctk q8_0 -ctv q8_0` | ~11–13 (estimate) |\n| Gemma 4 31B QAT | `--mmproj mmproj-F16.gguf -md mtp-gemma-4-31B-it.gguf --spec-type draft-mtp --spec-draft-n-max 3 -np 1 --ctx-size 131072`. `-np 1` avoids an open startup abort [23]; add `-b 2048 -ub 2048` for 1120-token images | ~11–16 plain, about 2x with MTP (projected) |\n| K2-Horizon-32B | b12830 or newer; `--jinja --temp 1.0 --top-p 0.95 --ctx-size 65536` (131072 with `-ctk q8_0 -ctv q8_0`) | ~9 (estimate) |\n\n### If Smart App Control blocks llama.cpp\n\n**Why it blocks.** The official llama.cpp zip is unsigned: `llama-server.exe` and `ggml.dll` in b12835 carry no Authenticode certificate. Smart App Control (SAC) runs only apps that Microsoft's cloud service vouches for or that carry a valid signature, and it has no per-app exception [26].\n- A 128 GB Surface showed \"Bad Image\" [4].\n- On RTX Spark laptops, XDA saw llama.cpp blocked while Ollama ran [29].\n- **The DeepSeek V4.1 Coder and Flash-Next have no proven signed route** (table below).\n\n**Assume turning SAC off is permanent.**\n- Microsoft says recent updates let SAC be turned back on without a clean install [26]. For 26H1, KB5083806 (build 28000.1896) says so too, but it is \"now beginning to roll out\" [27].\n- No N1X or Surface owner has reported turning it back on, and Microsoft Q&A answers still point to Reset this PC [28].\n- Check that `winver` shows 28000.1896 or later before deciding.\n- Developer Mode also switches SAC off. With optional diagnostic data off, SAC can only return through a reset [26].\n\n**Signed routes that keep SAC on.** Signatures were checked on 2026-11-28; neither app has been tested on a Surface.\n- **Ollama v0.40.19**, signed by Ollama Inc., runs llama.cpp b12734 as its own `llama-server` [30].\n- **LM Studio 0.4.29 build 2**, signed by Element Labs, runs \"CUDA 13 llama.cpp (Windows ARM)\" engine 2.83.0, which is b12720 [31].\n- **Foundry Local** runs with SAC on, but only its own ONNX catalog [4].\n\nWhat each front end can set at its bundled build [30][31][32]:\n- **Lazy mode (`-lzm on`).** LM Studio: set \"On-Demand Tensor Loading\" to On. Ollama has no setting; the only route is the user environment variable `LLAMA_ARG_LAZY_MODE=on`, which is untested.\n- **The V4.1 Engram.** Both engines include external PLE loading (PR #31185, b12233) [45]. LM Studio can pass `--ple` through its llama.cpp argument override (0.4.24+), or load the `mklink` layout as a normal six-shard model.\n- **Separate draft GGUF.** Ollama: add a `DRAFT ./draft.gguf` line and `PARAMETER draft_num_predict N`; the draft type is read from the file. LM Studio: Draft MTP, MTP Sidecar or DFlash Sidecar; the latter also runs DFlash2 and LiLiCorr heads.\n- **Local projector.** Ollama: add a second `FROM ./mmproj….gguf` line. LM Studio: keep the mmproj in the model's folder.\n- **One slot.** Ollama defaults to 1. LM Studio's Max Concurrent Predictions defaults to 4 with a unified KV cache; set it to 1.\n- **Fixes.** Both builds have qwen4exp MTP, inkling2_loop, gemma4-assistant MTP, the pixtral tokenizer fix (#30960) and K2 #30335. Both lack K2's tool-call fix #32993 (b12830) and Inkling's GB10 decode speed-up #33186 (b12828).\n\n| # | Queued item | Ollama v0.40.19 | LM Studio 0.4.29 |\n|---|---|---|---|\n| 1 | DeepSeek V4.1 Coder | **No**: needs `-lzm on` | Untested: On-Demand Tensor Loading = On, `--ple` override or the `mklink` layout, Max Concurrent Predictions = 1 |\n| 2 | DeepSeek-OCR-2 | Untested; use `llama-mtmd-cli` | Untested; use `llama-mtmd-cli` |\n| 3 | R1-0528-Qwen3-8B | Yes; set `num_ctx` and temperature 0.6 | Yes |\n| 4 | Qwen3.8-Flash-Next | **No**: needs `-lzm on` | Yes: On-Demand Tensor Loading = On; MTP head as MTP Sidecar |\n| 5 | Qwen3.8-27B | Yes; set `draft_num_predict` for the built-in MTP head | Yes (Draft MTP) |\n| 6 | DFlash2 draft for #5 | Yes, auto-detected (`DRAFT`, `draft_num_predict 7`) | Yes: DFlash Sidecar, Max Concurrent Predictions = 1 (#31656 [40]) |\n| 7 | Nemotron Q4_K_M | Yes | Yes |\n| 8 | Nemotron projector + LiLiCorr | Yes, auto-detected; `--spec-draft-ngl 999` and `--fit off` only through global llama-server environment variables (untested) | Yes: DFlash Sidecar, or the override `--spec-type draft-lilicorr --spec-draft-ngl 999` |\n| 9 | Qwen3-Coder-Next | Yes | Yes, with Max Concurrent Predictions = 1 |\n| 10 | Ling-3.2-air | Yes, with the #33079 loop bug | Yes, with the #33079 loop bug |\n| 11 | Inkling 2 Mini | No as queued: safetensors need Ollama's MLX runner, which the Windows ARM64 build lacks; yes after GGUF conversion, without #33186 | No as queued (GGUF only); yes after conversion, without #33186 |\n| 12 | Nanbeige4.3-33B | Yes; set `num_ctx` | Yes |\n| 13 | Gemma 4 31B QAT | Yes: `DRAFT` gives draft-mtp, and the default single slot avoids #31482 | Only with Max Concurrent Predictions = 1 (#31482) |\n| 14 | K2-Horizon-32B | Text only: tool calls need b12830 | Text only: needs an engine at b12830 or later |\n\n**Never load Flash-Next or the DeepSeek V4.1 Coder where lazy mode cannot be set to on, and that includes Ollama.** With `auto` on this iGPU, their tables (28.8 GB and 110.6 GB) would go into RAM on top of ~70–74 GB of GPU weights. That is past the commit headroom measured on N1X machines; for the V4.1 table it is past physical memory.\n\n## Dropped\n\n- **DeepSeek-V4-Flash-0731** (`AtomicChat/DeepSeek-V4-Flash-0731-GGUF` AD-IQ2_XXS @17eb08de, 7 files, 78.532 GB, MIT). There is room for one ~80 GB general MoE, and Ling-3.2-air is the better one for this machine.\n  - **Fit does not decide it.** Both are ceiling-band loads. 0731 puts 78.1 GB on the GPU and wants an ~84 GB carveout; Ling is 78.7–81.3 GB resident and wants 82–88 GB.\n  - **Quality at the quant that fits.** 0731's 2.06-bpw rung measures KLD 0.454 and 77.5% top-1 against AtomicChat's lossless build, and AtomicChat's own sizing table recommends it for no memory size [55]. Ling's Q4_K_M is a 4-bit build of a model scoring 23 on AA's Intelligence Index v5 [56].\n  - **Speed, modality and platform evidence.** On a DGX Spark, 2-bit V4-Flash-0731 decodes at ~17–20 tok/s [59] and Ling 3.0 Flash Q4_K_M at 44.2 [57]. Ling has vision and MTP; 0731 is text-only. Ling 3.0 Flash (same architecture) completed AgentPerf-local on a 128 GB Surface prototype [21]; no DeepSeek V4 run on an N1X has been published.\n  - **DeepSeek is still covered.** The full V4.1-Flash-1017 scores 42.3 on Terminal-Bench 4.0 and 77.0 on DeepSWE, against 7.0 and 54.4 for 0731 [41].\n  - **What 0731 alone offers:** the only unpruned, general-purpose DeepSeek chat model, with no patch needed. Ling needs the #33079 workaround.\n  - **To prefer 0731, swap it for Ling.** It takes the same slot, for a 625.33 GB total. Run it with `-ngl 999 -fa on -np 1 -c 131072`, the default f16 KV cache and an ~84 GB carveout.\n    - Ignore the card's `-fa off`, which is stale (#26509).\n    - `-np 1` also avoids #25259.\n    - Before trusting tool calls, run an exact-echo canary at temp 0 (#28132) [58].\n- **`deepseek-ai/DeepSeek-OCR-2` @aaa02f38** (16 files, 6.789 GB). llama.cpp cannot load these safetensors; #2 is a conversion of this same commit. They stay on Hugging Face as the master.\n- **DeepSeek builds not taken.**\n  - `nace-ai/DeepSeek-V4.1-Flash-Coding-GGUF` (71.8 GB resident) has thinner evidence than ISTA's build, and one malformed-output report.\n  - The V4.1 DSpark drafters (~7.9 GB) have no measured llama.cpp speed-up with the pruned Coder.\n  - Builds of 84.65–85.6 GB sit at the ceiling: prometheusAIR's 0731 and Vision-Exp IQ2_XXS, and AtomicChat's AD-IQ2_XS. Every unpruned V4.1 build is 120.7 GB or more.\n- **Swapped out in the first Surface pass,** all still on Hugging Face. The BF16 masters of Qwen3.8-27B, Nanbeige4.3-33B, K2-Horizon-32B and Gemma 4 31B would decode at ~4–5 tok/s here. Nemotron's NVFP4 checkpoint runs only in vLLM, SGLang or TRT-LLM; for Qwen3-Coder-Next-FP8, see #9; and the non-QAT Gemma drafter cannot drive a QAT target.\n- **Alternatives not taken.**\n  - unsloth's earlier Qwen3.8-27B UD-Q4_K_M at `4ca72078`, the file NVIDIA validated [10][21]: hfmirror pins one commit per repo.\n  - Qwen's static Coder-Next Q6_K, which uses a legacy layout.\n  - ggml-org's plain Gemma Q4_0, which has the non-QAT projector.\n\n## Already on the NAS, and the spare room\n\n- **Already archived.**\n  - `openai/gpt-oss-120b` converts losslessly on the Linux host into the 63.4 GB MXFP4 GGUF that ran at 63.9–64.2 tok/s on 128 GB Surfaces [6].\n  - PaddleOCR-VL-1.6 and MiniCPM5-2B have official GGUFs; Apriel-1.5-15B-Thinker converts on the host.\n  - Llama-3.3-Nemotron-Super-49B needs quantizing to ~30–41 GB first.\n  - Mistral Small 3.2's vision projector cannot be built from the archived files.\n  - Qwen3-235B and GLM-4.6 have no usable build under 85 GB. GLM-5.1, Kimi-K2 and DeepSeek-V4-Pro-0813 (whose smallest GGUF is 464.6 GB) are far over it.\n- **Spare room.** 20.5 GB remains above the floor, so nothing else fits with a 10 GB margin. ggml-org's Inkling 2 Mini NVFP4 GGUF (18.3 GB) could replace #11 once verified.\n- **Licence texts.** For #4 and #14 they exist only in `Qwen/Qwen3.8-Flash-Next` and `IFM/K2-Horizon-32B` (3 KB and 11 KB).\n\n## Sources\n\n1. Microsoft, Surface Laptop Ultra 1st Edition tech specs: https://learn.microsoft.com/en-us/surface/tech-specs/surface-laptop-ultra-1stedition\n2. NVIDIA RTX Spark porting guide, overview and unified memory (CU_DEVICE_ATTRIBUTE_INTEGRATED): https://docs.nvidia.com/rtx-spark/rtx-spark-porting-guide/latest/overview.html ; https://docs.nvidia.com/rtx-spark/rtx-spark-porting-guide/latest/uma/index.html ; https://docs.nvidia.com/rtx-spark/rtx-spark-porting-guide/latest/uma/umacuda.html\n3. NVIDIA, RTX Spark GPU identification: https://docs.nvidia.com/rtx-spark/rtx-spark-porting-guide/latest/gpu-identification.html\n4. Owner of a 128 GB Surface (64 GB usable, 112,350 MiB in CUDA, Smart App Control): https://dev.to/holgerimbery/windows-ml-and-foundry-local-on-nvidia-rtx-spark-laptops-48m7\n5. Windows Central, RTX Spark review: https://www.windowscentral.com/hardware/nvidia/rtx-spark-review-benchmarks-2026\n6. Surface Laptop Ultra 128 GB benchmarks and dedicated-memory sweep: https://dev.to/maruhana/a-120b-model-ran-about-4x-faster-than-a-27b-one-8-local-llms-on-a-surface-laptop-ultra-5cpg ; https://dev.to/maruhana/i-cut-dedicated-gpu-memory-to-4gb-and-a-local-llm-still-ran-at-90-speed-4h64\n7. NVIDIA developer forum, commit and page file: https://forums.developer.nvidia.com/t/rtx-spark-on-windows-cuda-allocations-consume-system-commit-even-with-96-gib-dedicated-gpu-memory/386453 ; https://forums.developer.nvidia.com/t/native-vllm-for-rtx-spark-on-windows-arm64-w-qwen3-8-flash-next-fp4-local/387069\n8. Unsloth PR #20086 (commit at idle; --fit chose a 1M context): https://github.com/unslothai/unsloth/pull/20086\n9. NVIDIA recipe and performance record, Qwen3.8-Flash-Next for 128 GB RTX Spark: https://github.com/NVIDIA/local-ai-inference-recipes/blob/main/models/qwen/qwen3.8-flash-next/rtx-spark/windows/llama-cpp/78gb/iq4-xs/vision-mtp/recipe.yaml ; https://github.com/NVIDIA/local-ai-inference-recipes/blob/main/models/qwen/qwen3.8-flash-next/rtx-spark/windows/llama-cpp/78gb/iq4-xs/vision-mtp/performance.yaml\n10. NVIDIA recipes, Qwen3.8-27B on RTX Spark: https://github.com/NVIDIA/local-ai-inference-recipes/tree/main/models/qwen/qwen3.8-27b/rtx-spark/windows/llama-cpp\n11. Unsloth, Qwen3.8 guide (Dynamic V3.1): https://unsloth.ai/docs/models/qwen3.8\n12. NVIDIA recipe, Nemotron 3.5 Super VL Q4_K_M on RTX Spark: https://github.com/NVIDIA/local-ai-inference-recipes/blob/main/models/nvidia/nemotron-3.5-super-vl-120b-a12b/rtx-spark/windows/llama-cpp/q4-k-m/recipe.yaml\n13. Inkling 2 Mini on a 128 GB MSI N1X: https://github.com/GumbiiDigital/inkling-2-fleet-bench/blob/HEAD/reports/rtx-spark-vllm-sglang-h2h.md\n14. llama.cpp issue #33079 (Ling 3.x RoPE; open, 2026-11-28): https://github.com/ggml-org/llama.cpp/issues/33079\n15. Unsloth, Gemma 4 QAT analysis: https://unsloth.ai/docs/models/gemma-4/qat\n16. llama.cpp release b12835: https://github.com/ggml-org/llama.cpp/releases/tag/b12835\n17. llama.cpp issue #31670 (WSL2 sizing; shared-memory penalty): https://github.com/ggml-org/llama.cpp/issues/31670\n18. NVIDIA app release highlights (11.0.9.565): https://www.nvidia.com/en-us/software/nvidia-app/release-highlights/\n19. NVIDIA, RTX Spark power guidance: https://docs.nvidia.com/rtx-spark/rtx-spark-porting-guide/latest/power/index.html\n20. Battery penalty: https://www.theneuron.ai/guides/microsoft-surface-laptop-ultra-review-the-local-ai-performance-is-remarkable/ ; https://thenewstack.io/surface-ultra-local-ai/\n21. Artificial Analysis, AgentPerf-local on RTX Spark: https://artificialanalysis.ai/articles/nvidia-rtx-spark-agentperf-local\n22. Qwen3.8-Flash-Next LICENSE: https://huggingface.co/Qwen/Qwen3.8-Flash-Next/blob/main/LICENSE\n23. llama.cpp issue #31482 (MTP startup abort): https://github.com/ggml-org/llama.cpp/issues/31482\n24. llama.cpp PR #28413 (CUDA FP8; MoE kernels deferred): https://github.com/ggml-org/llama.cpp/pull/28413\n25. NVIDIA recommended recipe catalog: https://github.com/NVIDIA/local-ai-inference-recipes/blob/main/recommended_catalog.json\n26. Microsoft, Smart App Control FAQ: https://support.microsoft.com/kb/5008908\n27. Microsoft, KB5083806 (OS Build 28000.1896): https://support.microsoft.com/en-us/topic/april-30-2026-kb5083806-os-build-28000-1896-preview-f56e03d6-ea3a-4fe4-a028-c7b9dbf0c441\n28. Microsoft Q&A, turning Smart App Control back on: https://learn.microsoft.com/en-us/answers/questions/5744414/how-to-turn-smart-app-control-back-on\n29. XDA, buying an RTX Spark laptop: https://www.xda-developers.com/things-nobody-tells-you-before-buying-an-rtx-spark-laptop/\n30. Ollama v0.40.19 (release, llama.cpp pin b12734, launcher, Modelfile docs): https://github.com/ollama/ollama/releases/tag/v0.40.19 ; https://github.com/ollama/ollama/blob/v0.40.19/LLAMA_CPP_VERSION ; https://github.com/ollama/ollama/blob/v0.40.19/llm/llama_server.go ; https://github.com/ollama/ollama/blob/v0.40.19/docs/modelfile.mdx\n31. LM Studio (changelog, installer, load settings, parallel requests): https://lmstudio.ai/changelog/lmstudio ; https://lmstudio.ai/download/latest/win32/arm64 ; https://github.com/lmstudio-ai/lmstudio-js/blob/main/packages/lms-kv-config/src/schema.ts ; https://lmstudio.ai/docs/app/advanced/parallel-requests\n32. llama.cpp b12734 source (an iGPU disables mmap, so lazy auto resolves to off; draft type read from the GGUF): https://github.com/ggml-org/llama.cpp/blob/b12734/src/llama-model.cpp ; https://github.com/ggml-org/llama.cpp/blob/b12734/ggml/src/ggml-cuda/ggml-cuda.cu ; https://github.com/ggml-org/llama.cpp/blob/b12734/common/speculative.cpp\n33. NVIDIA, CUDA 13.5 release notes (RTX Spark driver 616.41): https://docs.nvidia.com/cuda/cuda-toolkit-release-notes/index.html\n34. Microsoft, Surface Laptop Ultra update history: https://support.microsoft.com/en-us/surface/updates/surface-laptop-ultra-update-history\n35. Microsoft, Surface RTX Spark Dev Box update history: https://support.microsoft.com/en-us/surface/updates/surface-rtx-spark-dev-box-update-history\n36. llama.cpp issue #28112 (intermittent fattn-mma-f16 init failure on Windows arm64 sm_121): https://github.com/ggml-org/llama.cpp/issues/28112\n37. StorageReview, Surface Laptop Ultra for Business review: https://www.storagereview.com/review/microsoft-surface-laptop-ultra-for-business-review-rtx-spark-n1x\n38. Microsoft, reading from a file view: https://learn.microsoft.com/en-us/windows/win32/memory/reading-and-writing-from-a-file-view\n39. Unsloth, Flash-Next n-gram table README at the pinned commit: https://huggingface.co/unsloth/Qwen3.8-Flash-Next-GGUF/blob/f5d175de2cf7f720d45d6064019a81fcf056e986/engram/README.md\n40. llama.cpp issue #31656 (DFlash2 abort at --parallel 8): https://github.com/ggml-org/llama.cpp/issues/31656\n41. DeepSeek on Hugging Face: repositories by creation date (read 2026-11-28), and the V4.1-Flash-1017 and V4.1-Flash cards (benchmarks against V4-Flash-0731): https://huggingface.co/api/models?author=deepseek-ai&sort=createdAt&direction=-1 ; https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017 ; https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash\n42. ISTA-DASLab, GSQ-RCO Coder GGUF card and chat template at 54229d38: https://huggingface.co/ISTA-DASLab/DeepSeek-V4.1-Flash-1017-GSQ-RCO-Coder-GGUF\n43. llama.cpp b12835 source: lazy-mode resolution on an iGPU (src/llama-model.cpp:1844-1863; ggml/src/ggml-cuda/ggml-cuda.cu:407 and :4130); the `--ple`, `-lzm`, `-np` and `--reasoning-effort` options (common/arg.cpp); the server's `-np` auto (tools/server/server.cpp); deepseek41's lazily read Engram (src/models/deepseek41.cpp): https://github.com/ggml-org/llama.cpp/tree/b12835\n44. llama.cpp issues #28160 and #31943 (lazy auto resolves to off on iGPUs): https://github.com/ggml-org/llama.cpp/issues/28160 ; https://github.com/ggml-org/llama.cpp/issues/31943\n45. llama.cpp PR #31185 (external PLE file loading, b12233 and later): https://github.com/ggml-org/llama.cpp/pull/31185\n46. ISTA Coder discussion #5 (DGX Spark: 4/5 tasks, 27–31 tok/s, over-thinking): https://huggingface.co/ISTA-DASLab/DeepSeek-V4.1-Flash-1017-GSQ-RCO-Coder-GGUF/discussions/5\n47. Unsloth, DeepSeek-V4.1-Flash guide (agentic benchmarks of the Coder): https://unsloth.ai/docs/models/deepseek-v4.1-flash\n48. llama.cpp issues #30944, #32367 and #31385: https://github.com/ggml-org/llama.cpp/issues/30944 ; https://github.com/ggml-org/llama.cpp/issues/32367 ; https://github.com/ggml-org/llama.cpp/issues/31385\n49. moonbox-dev, DeepSeek-OCR-2 GGUF at cd260e61: https://huggingface.co/moonbox-dev/DeepSeek-OCR-2-GGUF\n50. DeepSeek-OCR 2 paper (OmniDocBench v1.5, Table 1; repetition rates, Table 4): https://arxiv.org/abs/2601.20552\n51. llama.cpp PR #20975 (DeepSeek-OCR 2 support) and issues #21022 and #30771: https://github.com/ggml-org/llama.cpp/pull/20975 ; https://github.com/ggml-org/llama.cpp/issues/21022 ; https://github.com/ggml-org/llama.cpp/issues/30771\n52. Quantizing the same OCR decoder family in llama.cpp: https://dev.to/vimal_nakrani/i-tested-quantized-unlimited-ocr-on-mac-4-bit-was-not-the-sweet-spot-f2k\n53. DeepSeek-R1-0528-Qwen3-8B: the unsloth GGUF at eb48357c, and DeepSeek's card and commit 6e8885a6: https://huggingface.co/unsloth/DeepSeek-R1-0528-Qwen3-8B-GGUF ; https://huggingface.co/deepseek-ai/DeepSeek-R1-0528-Qwen3-8B\n54. llama.cpp DGX Spark benchmarks (Qwen2.5-Coder-7B Q8_0): https://github.com/ggml-org/llama.cpp/blob/b12835/benches/dgx-spark/dgx-spark.md\n55. AtomicChat, DeepSeek-V4-Flash-0731 GGUF card and evaluation artifacts: https://huggingface.co/AtomicChat/DeepSeek-V4-Flash-0731-GGUF ; https://huggingface.co/datasets/AtomicChat/dsv4-eval-artifacts\n56. Artificial Analysis, Ling-3.2-air: https://artificialanalysis.ai/models/ling-3-2-air\n57. llama.cpp PR #27508 (Ling 3.0 Flash Q4_K_M on DGX Spark): https://github.com/ggml-org/llama.cpp/pull/27508\n58. llama.cpp issues #25259, #26509 and #28132 (deepseek4): https://github.com/ggml-org/llama.cpp/issues/25259 ; https://github.com/ggml-org/llama.cpp/issues/26509 ; https://github.com/ggml-org/llama.cpp/issues/28132\n59. Single-DGX-Spark llama.cpp runs of V4-Flash-0731: https://dev.classmethod.jp/en/articles/dgx-spark-deepseek-v4-flash-0731-llama-cpp/ ; https://forums.developer.nvidia.com/t/1x-dgx-spark-deepseek-v4-flash-0731-on-llama-cpp-131k-ctx-slot-19-7-tok-s-single-stream-52-tok-s-4-concurrent/379129\n"
+    },
+    "verified": [
+      {
+        "q": {
+          "repo": "ISTA-DASLab/DeepSeek-V4.1-Flash-1017-GSQ-RCO-Coder-GGUF",
+          "include": [
+            "IQ2_XXS/*",
+            "DeepSeek-V4.1-Flash-Engram-IQ4_NL.gguf",
+            "mmproj-DeepSeek-V4.1-Flash-1017-BF16.gguf",
+            "chat_template.jinja",
+            "expert-selection/*",
+            "README.md",
+            ".gitattributes"
+          ],
+          "exclude": [],
+          "revision": "54229d38d588",
+          "size_gb": 183.69,
+          "note": "DeepSeek V4.1-Flash-1017 (newest DeepSeek), expert-pruned 192/384 Coder build, IQ2_XXS; ~73 GB resident, 110.6 GB Engram read lazily from disk; MIT"
+        },
+        "v": {
+          "repo": "ISTA-DASLab/DeepSeek-V4.1-Flash-1017-GSQ-RCO-Coder-GGUF",
+          "verdict": "corrected",
+          "resident_gb": 73.8,
+          "carveout_needed": "The 64 GB default works if the 98,304 MB page file is set: 4.9-7.1 GiB spills into shared memory (13-15% slower reads on that part), and WDDM charges all ~73-75 GB to commit. Set 'Dedicated GPU memory' to about 80 GB to keep everything in dedicated memory; that leaves Windows ~48 GB, which also caches Engram rows. 96 GB is not needed. Budget check: 71.66 GB of weights plus 0.97 GB mmproj sits just above the 70 GB comfortable line and well under the 85 GB ceiling. The total footprint is small because the KV cache is tiny.",
+          "runtime_support": "It runs on the official b12835 llama-b12835-bin-win-cuda-13.5-arm64.zip, but only with non-default flags. The arm64 CUDA job builds ggml-cuda.dll and takes llama.dll/llama-server from the windows-cpu arm64 job at the same commit, dc8e7eb.\n\nSupport in b12835:\n- deepseek41 has been upstream since b11870.\n- CUDA has kernels for every DSV4 op: HC comb/pre/post, LIGHTNING_INDEXER, TOP_K_MASK, TOP_K, POOL_1D, ROPE_BACK.\n- mtmd supports the deepseek41v projector.\n\nQuant types on CUDA:\n- IQ2_XXS, IQ2_XS, Q5_K and Q8_0 have MMQ and MMVQ.\n- IQ1_M (29.7 GB, present in 30 of 40 layers) has only MMVQ. Decode is fine, but prompt batches drop to the synchronising per-expert dequant + cuBLAS fallback, with no CUDA graphs, so prefill will be slow. This is not measured on N1X.\n- BF16 runs through cuBLAS/MMVF.\n- The IQ4_NL Engram rows are gathered on the CPU. CUDA never op-offloads GET_ROWS (batch size 0).\n\nRequired flags:\n1. `--ple <dir>\\DeepSeek-V4.1-Flash-Engram-IQ4_NL.gguf`, or `mklink /H` shard 6 on the same NTFS volume. Checked with the b12835 loader on header-only copies of the mirrored layout:\n   - without it: 'failed to load GGUF split ...-00006-of-00006.gguf';\n   - with it: 'split 00006 not found, assuming it only holds the per-layer embedding table', and 1042+1=1043 tensors accepted.\n2. `-lzm on`. NVIDIA's RTX Spark guide says CU_DEVICE_ATTRIBUTE_INTEGRATED=1 marks a Windows iGPU system, and llama.cpp then types the device IGPU (ggml-cuda.cu:407) with mmap_support=false (:4130).\n   - Defaults: -lm auto turns mmap off and -lzm auto then resolves to OFF (llama-model.cpp:1844-1863; #28160, #31943). llama.cpp would try to hold the whole 110.6 GB table in host memory, which cannot fit beside the 72 GB backbone.\n   - With -lzm on, lazy.any() still maps the files and the table stays on disk. NVIDIA's own N1X Windows recipe passes -lzm on (-lm mmap also works).\n3. `-np 1`: the server's auto mode keeps 4 full-length DSV4 streams.\n4. An explicit `-c`.\n\nSuggested launch: `llama-server -m IQ2_XXS\\...-00001-of-00006.gguf --ple <Engram> -lzm on -ngl 999 -fa on -c 131072 -np 1 [--mmproj mmproj-...-BF16.gguf] --reasoning on --reasoning-effort 50`.\n\nWindows lazy path at b12835:\n- CreateFileMappingA(PAGE_READONLY) + MapViewOfFile(FILE_MAP_READ) maps the whole file, read-only and file-backed, so there is no commit charge and a 110.6 GB view is fine on 64-bit.\n- There is no load-time readahead of the table.\n- Each ubatch gets a batched PrefetchVirtualMemory call. This is compiled in, because MSVC defaults _WIN32_WINNT to 0x0A00.\n- Proven on N1X only for a 28.8 GB table (NVIDIA's recipe, driver 620.91). Nobody has published this 110.6 GB table on Windows.\n- A cold 512-token ubatch costs about 24.6K random 4 KB reads (~100 MB).\n\nField reports:\n- DGX Spark (GB10, Linux): ~27-31 tok/s decode, runtime unstated (HF discussion #5).\n- Single RTX PRO 6000 on b12375: 34/34 checks with default op offload (#30944).\n\nOpen issues:\n- #30944: fixed by #31292 per that tester.\n- #32367: only bites when experts are in host memory; then add --no-op-offload.\n- #31385: if common_fit_params asserts, use --fit off.\n- Smart App Control blocks the unsigned DLLs.",
+          "quality": "The evidence is contested, and the only independent numbers are bad for agentic work.\n\nISTA's own numbers, at reasoning effort 50 with no harness or sample counts given:\n- SWE-bench Verified: 77.00 vs 81.20 (94.8% retained).\n- LiveCodeBench v6: 88.57 vs 89.71 (98.7%, about 2 problems).\n- ISTA says outright that knowledge outside code, agentic tool use, long context and vision degrades by design. Half the experts are removed; it is 1.05 bpw against the original transformer and 2.06 bpw over the kept parameters.\n\nUnsloth's chart (a competing quantiser, so not neutral; mini-swe-agent with official graders, 3 runs, 512K context; error bars on the Coder do not overlap the other builds):\n\n| Benchmark | Coder | 8-bit reference |\n|---|---|---|\n| DeepSWE v1.1 | 38.1 | 71.4 |\n| Terminal Bench 2.1 | 56.9 | 72.6 |\n| Automation Bench v1.0.6 | 26.0 | 52.7 |\n| Aider Polyglot (128K) | 47.6 | 85.8 |\n\nUnpruned GSQ-RCO IQ2_XXS scored 54.7, 65.1, 43.3 and 76.0 on the same four, but its backbone is 138 GB and does not fit this machine.\n\nISTA answered Unsloth only on LiveCodeBench for the unpruned quants and never addressed the Coder's agentic numbers. A CoderPlus240 card finds the kept experts get only 59-62% of the unpruned router's picks on coding-agent traffic (unreplicated). A DGX Spark user passed 4/5 custom coding tasks but reports heavy over-thinking.\n\nNet: the newest DeepSeek runs here, but as a narrow coding model with an unresolved, possibly large agentic loss. DeepSeek's DeepSWE 77.0 belongs to the full model and must not be attributed to this build.",
+          "problems": [
+            "1. BLOCKER WITH DEFAULT FLAGS: the note's '110.6 GB Engram read lazily from disk' holds on this machine only with -lzm on (or -lm mmap). RTX Spark reports CU_DEVICE_ATTRIBUTE_INTEGRATED=1 per NVIDIA's porting guide, so llama.cpp b12835 types the GPU as IGPU with mmap_support=false. -lm auto then disables mmap and -lzm auto resolves to OFF (llama-model.cpp:1844-1863, issues #28160/#31943), and llama.cpp tries to hold the whole 110.6 GB table in host memory, which cannot fit beside the 72 GB backbone. NVIDIA's validated N1X recipe for the lazily read qwen4exp table passes -lzm on. The surface profile's 'leave -lzm at auto (or on)' is wrong for this device.",
+            "2. The mirrored layout does not load as-is. The five IQ2_XXS shards declare split.count 6, and the Engram (split.no 5) sits at the repo root. b12835's loader on header-only copies fails with 'failed to load GGUF split ...-00006-of-00006.gguf' and loads with --ple <Engram>. A hard link via mklink /H also works, on the same NTFS volume only.",
+            "3. llama-server's default -np auto means 4 slots with kv_unified. The DSV4 cache keeps per-sequence streams of full n_ctx, so KV is 4x and compute grows too. Pass -np 1.",
+            "4. Quality is contested. ISTA's own numbers (SWE-bench Verified 94.8% retained, LCB v6 98.7%) conflict with Unsloth's independent (competitor) agentic measurements of this exact Coder: DeepSWE 38.1 vs 71.4, Terminal Bench 2.1 56.9 vs 72.6, Automation Bench 26.0 vs 52.7, Aider Polyglot 47.6 vs 85.8. There is no neutral third-party evaluation.",
+            "5. IQ1_M experts (29.7 GB, in 30 of 40 layers) have no CUDA MMQ or few-row MMQ in b12835. Prompt processing falls to the synchronising per-expert dequant + cuBLAS path with CUDA graphs off, so expect slow prefill; decode uses MMVQ. 'IQ2_XXS' is ISTA's label for a mix: experts IQ1_M 29.7, IQ2_XXS 24.5 and IQ2_XS 11.8 GB; dense tensors Q5_K/Q8_0/BF16.",
+            "6. Resident size (-np 1, -ub 512, f16 KV) is 72.38 GB at 32K and 73.76 GB at 128K, or 74.73 GB at 128K with the mmproj; -ub 2048 at 128K gives 77.67 GB. That is above the 70 GB comfortable line, so at the 64 GB default 4.9-7.1 GiB lands in shared memory and the 98,304 MB page file is mandatory. Use ~80 GB dedicated to keep it all in the carveout.",
+            "7. Lazy reading of a 110.6 GB table on Windows is implemented but unproven at this size. NVIDIA validated -lzm on for a 28.8 GB table on N1X; no published run of this Engram on Windows exists. Cold prefill costs ~24.6K random 4 KB page reads per 512-token ubatch.",
+            "8. A DGX Spark user reports heavy over-thinking (4/5 tasks pass, ~27-31 tok/s). Use ISTA's evaluation setting --reasoning-effort 50 rather than DeepSeek's default 75.",
+            "9. If any experts are ever moved to the CPU (--n-cpu-moe or -ot), add --no-op-offload (#32367). Fully offloaded it is not needed: GET_ROWS is never op-offloaded, and a fully offloaded run with default op offload passed 34/34 (#30944).",
+            "10. Minor: chat_template.jinja (embedded in shard 1), expert-selection/*, README.md and .gitattributes are not needed to run (~0.06 MB of provenance), so harmless. assets/* (2.2 MB) is correctly excluded. Nothing needed is missing: no MTP or DSpark heads exist in this GGUF, layers are 0-39 only, and a DSpark drafter would be a separate repo."
+          ],
+          "evidence": [
+            "HF API, revision 54229d38d588a66d1c6cff08af7b281b9326c656 (still main; last commit 2026-11-02 'Update model card'): the include globs select 11 files, 183.691 GB; ungated, MIT, 627,990 downloads. Shards 00001-00005: 0.006 / 19.776 / 19.940 / 19.683 / 12.719 GB. Engram 110,595,290,816 B. mmproj 972,208,096 B.",
+            "GGUF headers parsed by range request: arch deepseek41, 40 blocks, expert_count 192, split.count 6, split.tensors.count 1043. Shards 2-5 hold 307/294/277/164 tensors. The Engram file is split.no 5 with one tensor, per_layer_token_embd.weight IQ4_NL [256, 768022850]. Backbone tensors total 72.118 GB; token_embd is 0.455 GB Q5_K. The mmproj declares clip.projector_type deepseek41v.",
+            "src/models/deepseek41.cpp:163 at b12835 (dc8e7eb) creates per_layer_tok_embd with TENSOR_READ_LAZY. lazy_read::buft() is the CPU buffer type. llama-model.cpp:1937 puts token_embd on the CPU input device.",
+            "Runtime checks: ggml-cuda.cu:407 sets type=IGPU when prop.integrated, and :4130 sets mmap_support = type != IGPU. llama-model.cpp:1844-1863 handles auto load and lazy resolution. llama-model-loader.cpp:1591 init_mappings maps when use_mmap || lazy.any(). llama-mmap.cpp:812-860 and :1064-1126 are the Windows CreateFileMappingA/MapViewOfFile/PrefetchVirtualMemory paths.",
+            "NVIDIA RTX Spark porting guide, umacuda page: 'If CU_DEVICE_ATTRIBUTE_INTEGRATED is set to 1, the application is running on a Windows iGPU system.' NVIDIA recipe qwen/qwen3.8-flash-next/rtx-spark/windows/llama-cpp/78gb (b11901, measured on N1X with driver 620.91) passes -lzm on with the default load mode.",
+            "Built llama-fit-params at b12835 (CPU-only, 23 s) and ran it on header-only sparse copies with --ple -fa on -lm none -lzm off --fit-print. All fused DSV4 ops were enabled. Results by context: 32K/ub512: KV 130 MiB, compute 554. 64K: 230/819. 128K: 430/1571. 256K: 830/2907. 1M: 3230/11035. ub2048: 32K 190/1849; 128K 490/5235. -np 4 non-unified at 128K: 520/655. KV log at 128K: SWA 30 MiB (768 cells x 40 layers), CSA 240 MiB (65536 cells x 3 layers), HCA 160 MiB (131072 x 1). Outputs are in scratchpad/final-review/ds-v41-flash-gsq/fit_*.out|err.",
+            "CUDA quant paths: mmq.cu ggml_cuda_should_use_mmq lists IQ1_S, IQ2_XXS and IQ2_XS but not IQ1_M. mmq-few.cu has no IQ1_M. mmvq.cu has vec_dot_iq1_m_q8_1. ggml-cuda.cu:2332-2395 is the mul_mat_id fallback with host sync. get_op_batch_size returns 0 for GET_ROWS, so it is never op-offloaded.",
+            "Unsloth DeepSeek-V4.1-Flash guide, 'Coder benchmark.png' (Unsloth Dynamic v3.1 vs GSQ-RCO agentic benchmarks): Coder DeepSWE 38.1, TB2.1 56.9, Automation Bench 26.0, Aider 47.6; 8-bit baselines 71.4 / 72.6 / 52.7 / 85.8. HF ISTA-DASLab/...-GSQ-RCO-GGUF discussion #29 has ISTA's reply, about LCB on the unpruned quants only.",
+            "HF Coder discussions: #5, DGX Spark (cloudyu), 4/5 PASS at 27-31 tok/s with 'thinking took too much tokens'. #4, users hit the missing shard 6. #7, RTX 5070 on Windows 11 with Strata at ~14 tok/s.",
+            "llama.cpp issues: #30944 (krim404, 2026-11-14: b12375, ISTA Coder IQ2_XXS on a single RTX PRO 6000, -np 4 -c 1048576, 34/34). #32367 (garbage with op offload and host-resident experts, CUDA). #31385. #28160/#31943 (lazy auto resolves to OFF on iGPU). PR #32795.",
+            "release.yml at b12835: the windows-cuda 13.5 arm64 job uses cmake/arm64-windows-msvc-cuda.cmake and builds only ggml-cuda.dll; llama-server comes from the windows-cpu arm64 zip. Release b12835 (2026-11-28 17:07 UTC) lists llama-b12835-bin-win-cuda-13.5-arm64.zip (219,958,447 B) and cudart-llama-bin-win-cuda-13.5-arm64.zip."
+          ],
+          "kv_note": "The DSV4 cache in b12835 (llama_kv_cache_dsv4) stores keys only, in f16:\n- a 128-token raw SWA window for all 40 layers (768 cells at -ub 512);\n- compressed rows, 640 wide (512 latent + 128 index K), only for the KV-source layers 2, 8 and 14 (ratio 2, n_ctx/2 cells) and 20 (ratio 1, n_ctx cells). The other layers read those rows.\n\nMeasured with b12835's own code, per sequence:\n\n| Context | KV (MiB) | Compute at ub512, fa on (MiB) |\n|---|---|---|\n| 32K | 130 | 554 |\n| 128K | 430 | 1,571 |\n| 1M | 3,230 | 11,035 |\n\nCompute scales roughly as 215 MiB + 10.3 KiB per token. At -ub 2048 it rises to 1,849 MiB (32K) and 5,235 MiB (128K). These come from a CPU build with all fused ops on; the CUDA figure should be close plus ~0.3-0.5 GB of runtime overhead.\n\nServer auto mode (4 unified slots) keeps 4 full-length streams, so pass -np 1. Even at 128K the KV is under 0.5 GB, so compute buffers and the weights decide the fit.",
+          "final": {
+            "repo": "ISTA-DASLab/DeepSeek-V4.1-Flash-1017-GSQ-RCO-Coder-GGUF",
+            "include": [
+              "IQ2_XXS/*",
+              "DeepSeek-V4.1-Flash-Engram-IQ4_NL.gguf",
+              "mmproj-DeepSeek-V4.1-Flash-1017-BF16.gguf",
+              "chat_template.jinja",
+              "expert-selection/*",
+              "README.md",
+              ".gitattributes"
+            ],
+            "exclude": [],
+            "revision": "54229d38d588a66d1c6cff08af7b281b9326c656",
+            "size_gb": 183.691,
+            "files": 11
+          }
+        }
+      },
+      {
+        "q": {
+          "repo": "AtomicChat/DeepSeek-V4-Flash-0731-GGUF",
+          "include": [
+            "AD-IQ2_XXS/*",
+            "chat_template.jinja",
+            "README.md",
+            ".gitattributes"
+          ],
+          "exclude": [],
+          "revision": "17eb08debccb",
+          "size_gb": 78.53,
+          "note": "DeepSeek V4-Flash-0731 (newest unpruned text V4-Flash), AD-IQ2_XXS 2.06 bpw; MIT"
+        },
+        "v": {
+          "repo": "AtomicChat/DeepSeek-V4-Flash-0731-GGUF",
+          "verdict": "confirmed",
+          "resident_gb": 78.1,
+          "carveout_needed": "The build fits, but only in the ceiling band, not at the comfortable default. Resident GPU weights are 78.09 GB: the 78.53 GB file minus the 0.43 GB Q6_K token_embd, which llama.cpp always keeps in host memory. deepseek4 has no lazily read tensors to subtract. Total CUDA footprint with -np 1, f16 KV and -fa on: about 79.2 GB at 32K and about 79.9 GB at 128K (-ub 512); about 81.2 GB at 128K with -ub 2048; about 81 GB at 256K. These include about 0.5 GB of CUDA context and pool, which was not measured. That is above the 70 GB comfortable budget and under the 85 GB ceiling. Settings: first set a fixed 98,304 MB page file (WDDM charges all ~75 GiB of CUDA allocations to commit), then raise Dedicated GPU memory to about 84 GB (the measured 82-88 GB band; 80 GB is the floor that still holds everything), close heavy apps, and set it back to 64 GB afterwards. At the 64 GB default (62.5 GiB) it would still load once the page file is set, but about 11-12 GiB would spill into slower shared memory. With llama-server's default -np auto (4 slots, unified KV) the footprint at 128K rises to about 82.8 GB.",
+          "runtime_support": "Supported by source; nobody has published a run on N1X/Windows. The release b12835 (dc8e7ebf, 2026-11-28) ships llama-b12835-bin-win-cuda-13.5-arm64.zip (220 MB) plus cudart-llama-bin-win-cuda-13.5-arm64.zip. It is built with CUDA 13.5 and the default arch list, which includes 121a-real. src/models/deepseek4.cpp handles every tensor in this file, and CUDA supports every op: DSV4_HC_PRE/COMB/POST, LIGHTNING_INDEXER (head size 128, 64 heads), FLASH_ATTN_EXT at D=512 with the GQA path, I32 GET_ROWS for the hash-routing table. Quant types: IQ2_XXS, IQ2_XS, MXFP4 (native Blackwell FP4 on sm_121), Q8_0 and Q6_K use MMVQ for decode and MMQ for prefill. IQ1_M is the exception, and it covers gate/up experts on 25 of 43 layers (50 tensors): it has MMVQ (decode is fine) but no MMQ kernel (mmq.cu:394-432). For batches over 8 tokens it takes the per-expert dequantize + cuBLAS fallback with host syncs (ggml-cuda.cu:2332-2392). On GB10/N1X (cc 1210) that fallback uses BF16 inputs with FP32 accumulation (should_use_fp32_acc), so the fp16 overflow in open issue #30951 does not apply, but prefill will be slower than the ~400-460 tok/s that UD-IQ2_M measured on a single DGX Spark. Lazy mmap does not apply: TENSOR_READ_LAZY appears only in qwen4exp, gemma4, deepseek41 and hy-v4-flash. deepseek4.cpp sets none, so -lzm has no effect, and no file here is over 22.5 GB. Windows mmap (CreateFileMapping/MapViewOfFile) is the normal load path, and the template triggers llama.cpp's DeepSeek V3.2/V4 DSML tool-call parser. Run llama-server -ngl 999 -fa on -np 1 -c 131072 (always explicit; the GGUF declares 1,048,576) with the default f16 KV cache.",
+          "quality": "Heavily compressed and clearly degraded. Every number comes from the publisher, and there is no task-level eval of this rung. On AtomicChat's harness (wikitext-2, ctx 5632, 8x RTX 5090, i.e. the same native-FP4 path the N1X uses; llama.cpp f180ae8b2; reference AD-BF16), AD-IQ2_XXS scores PPL 5.788 against 4.529 lossless (+28%), mean KLD 0.4544, top-1 77.46%, Δp RMS 22.4%. Same harness for comparison: experts left untouched (AD-MXFP4) 0.156 / 87.4%; AD-IQ2_XS (85.1 GB) 0.395 / 79.2%; AD-IQ1_M_XL (72.8 GB) 0.535 / 75.2%; unsloth UD-IQ1_S (82.5 GB) 0.486 / 76.2%; UD-IQ1_M (86.9 GB) 0.431 / 77.8%; antirez's 0731 Q2 (86.7 GB) 0.408 / 79.0%. So it is the best-measured build of 82 GB or less, but AtomicChat's own sizing table does not recommend it for any memory size (80 GB -> AD-IQ1_M_XL, 96 GB -> AD-IQ2_XS). The closest task-level data points are on less-compressed recipes. antirez's ds4 Q2 of the preview model (about 81 GB): SWE-bench Verified estimated at about 76% on a 100-case subset (95% lower bound 68.8%) against 79.0% official; MMLU-Pro 78.1 against 86.2 at temp 1.0; Aider polyglot (64-question subset) 70.3%. These figures come from one person's gist. Single-DGX-Spark llama.cpp runs of the larger 0731 UD-IQ2_M (KLD 0.370) passed 5/5 mechanical and 6/6 tool-call checks (Classmethod) and 96% on a five-category custom eval (NVIDIA forum). Expect noticeably weaker long agentic chains than the full model's Terminal Bench 2.1 82.7 / DeepSWE 54.4.",
+          "problems": [
+            "It needs the ceiling-band setup, not the defaults. 78.1 GB of resident weights is 8 GB over the 70 GB comfortable budget: set a 98,304 MB fixed page file and raise the carveout to about 84 GB (80 minimum). At the 64 GB default about 11-12 GiB spills to shared memory, and without the page file the allocation fails on commit.",
+            "IQ1_M (gate/up on 25 of 43 layers) has no CUDA MMQ kernel in b12835. Prefill of 50 expert tensors goes through the per-expert dequantize + cuBLAS fallback with host syncs, so prompt processing will be slower than other rungs (not measured). Decode uses MMVQ and is unaffected. On GB10 the fallback uses BF16/FP32 accumulation, so the fp16 overflow in open issue #30951 does not hit this machine.",
+            "llama-server's default -np auto means 4 slots plus unified KV. The DSV4 cache forces per-sequence streams, each sized to the full n_ctx (llama-kv-cache-dsv4.cpp:1260; llama-context.cpp:426), which quadruples the KV cache (about 3.6 GB at 128K, matching the +2,784 MiB measured on a DGX Spark) and triggers open bug #25259, where the model forgets its context. Always use -np 1.",
+            "The README's run advice is stale and harmful. '-fa off' cites #26509, which was closed on 2026-08-06 as a faulty RTX 5090, and the non-FA path tried a 234,712 MiB allocation at -c 131072. Keep flash attention on and the KV cache at f16 (a q8_0 KV cache was reported garbled on a GB10 in August).",
+            "Context must be explicit. The GGUF declares 1,048,576 tokens, and 1M at -np 1 adds about 7.2 GB of KV, which pushes the total to about 86 GB, over the ceiling. Use 256K or less.",
+            "No DeepSeek V4 run on an N1X or on Windows has been published. NVIDIA's RTX Spark recipe catalog (local-ai-inference-recipes bb515086) has DeepSeek only as multi-node vLLM. #28112 (an intermittent ~30% FA-kernel init crash on GB10, Windows arm64) was closed as stale without a fix: relaunch if it happens.",
+            "#28132 (DeepSeek-V4-Flash deterministic character-level output corruption on GB10 sm_121, two-node RPC, b10454/b10726) was closed as stale and never root-caused. Single-node GB10 runs reported correct output, but run an exact-echo canary at temp 0 before relying on it for tool calls.",
+            "#32871: a register spill in the D=512 flash-attention kernel cuts long-context prefill since b12285 and names DeepSeek-V4-Flash-0731. It was measured on sm_86, and its effect on sm_121 is unknown. The fix, PR #33161, is still open, so b12835 does not have it.",
+            "The label hides the mix: 'AD-IQ2_XXS' is IQ1_M or IQ2_XXS for gate/up, IQ2_XS or MXFP4 for down, and Q8_0/Q6_K for everything else. general.file_type=23 makes tools display it as IQ3_XXS, and 2.06 bpw is the expert average; the whole file averages 2.21 bpw.",
+            "There is no DSpark/MTP drafter in this GGUF. The unsloth drafter is a separate 10.9 GB file and would push the total past the 85 GB ceiling.",
+            "All quality figures come from the publisher; the raw logs in dsv4-eval-artifacts cover only rival quants. The publisher does not recommend this rung for any memory size."
+          ],
+          "evidence": [
+            "HF API AtomicChat/DeepSeek-V4-Flash-0731-GGUF at 17eb08debccb00a8d4dba11642ed1997f85c9d1c (main == pinned, lastModified 2026-10-28, gated False, license mit). The include set matches 7 files, 78.532 GB: shards 20.298 / 20.451 / 22.465 / 15.317 GB (-0000N-of-00004, all 4 present; LFS sha256 71343da9 / ae3fafd6 / e9a6e9f1 / 730cb91d) plus README.md, chat_template.jinja and .gitattributes. Not needed: imatrix.dat (0.47 GB) and the PNGs.",
+            "GGUF headers read by range request: arch deepseek4, 43 blocks, split.count 4, split.tensors.count 1328 = 42+39+39+1208. Each shard's end-of-tensor-data equals its file size. No engram, per_layer_token_embd, nextn or vision tensors. Experts total 71.153 GB (gate/up: IQ1_M x25, IQ2_XXS x18; down: IQ2_XS x41, MXFP4 x2). token_embd and output are Q6_K, 0.434 GB each. The embedded tokenizer.chat_template is byte-identical to chat_template.jinja (sha256 1fa0927691223c8b...).",
+            "deepseek-ai listing (2026-11-28): V4-Flash-0731 (2026-07-31) is the newest text-generation V4-Flash. Vision-Exp (2026-08-31) and V4.1-Flash/-1017 are image-text-to-text. The official 0731 (7872f01b) is MIT, 166.9 GB.",
+            "llama.cpp b12835 source (git tag, dc8e7ebf): grep finds TENSOR_READ_LAZY only in qwen4exp.cpp, hy-v4-flash.cpp, gemma4.cpp and deepseek41.cpp. llama-model.cpp:1936-1937 keeps the input layer on the CPU. llama-kv-cache-dsv4.cpp:1226-1423 builds a K-only SWA cache plus CSA (ratio 4, 21 layers), HCA (ratio 128, 20 layers) and lightning-indexer (128-dim) caches, non-unified. tools/server/server.cpp:130-134 sets -np auto to 4 with kv_unified. mmq.cu:394-432 has no IQ1_M. ggml-cuda.cu:349-351 and 2133-2136: GB10 prefers BF16/FP32 accumulation for quantized cuBLAS. ggml-cuda/CMakeLists.txt adds 121a-real for CUDA 12.9 and later.",
+            "GitHub release b12835 (published 2026-11-28 17:07 UTC, prerelease) includes llama-b12835-bin-win-cuda-13.5-arm64.zip (220.0 MB) and cudart-llama-bin-win-cuda-13.5-arm64.zip (278.8 MB). release.yml builds the windows-cuda 13.5 arm64 job with cmake/arm64-windows-msvc-cuda.cmake.",
+            "Memory projection: llama-fit-params built from b12835 (CPU only) and run on sparse shards that carry the real headers. Model 74,888 MiB. KV / compute at np 1, f16: 32K ub512 260 / 341 MiB; 32K ub2048 324 / 1,372; 128K ub512 905 / 370; 128K ub2048 969 / 1,485; 256K ub512 1,765 / 563. Cross-check against the CUDA log in issue #27680 (c 64000, ub 4096, bf16): estimate 619 / 2,886 MiB against logged KV 617.8 MiB and compute 2,366 + 418 MiB. Raw output: /tmp/claude-1000/-home-voidsstr-development-retro-agent/f5985be5-2833-40de-a686-2a4a0f4553c3/scratchpad/final-review/deepseek-v4flash-0731-iq2xxs/fit_sweep_b12835_cpu.txt",
+            "Issues: #25259 open (the -np 1 workaround, per fairydreaming); #26509 closed 2026-08-06 as hardware; #28112 closed as stale (not planned); #28132 closed as stale; #30951 open and #31345 merged 2026-11-20 (default precision unchanged); #32871 open, fix PR #33161 open; #28581: the IQ1_S/IQ2_S/IQ3_S miscompile happens only with CUDA 13.2.0/13.2.1, not 13.5, and IQ1_M passed there.",
+            "Quality: AtomicChat README at 17eb08d and dsv4-eval-artifacts@68a63efe (RESULTS-0731.jsonl, RIVALS-B1/B2/B3.jsonl). antirez Q2 gist: https://gist.github.com/Farenheith/c7c6c75b2918d7074af96ec06672ff07 . Single-Spark llama.cpp runs: https://dev.classmethod.jp/en/articles/dgx-spark-deepseek-v4-flash-0731-llama-cpp/ (b10216, UD-IQ2_M 17.35 tg / 448 pp tok/s, +2,784 MiB from 32K to 128K) and https://forums.developer.nvidia.com/t/1x-dgx-spark-deepseek-v4-flash-0731-on-llama-cpp-131k-ctx-slot-19-7-tok-s-single-stream-52-tok-s-4-concurrent/379129 (b10235, 19.1-19.7 tg tok/s).",
+            "NVIDIA/local-ai-inference-recipes at bb515086 (2026-11-18): the only DeepSeek recipes are deepseek-v4-flash-0731 dgx-spark-2gpu/4gpu, dgx-station and rtx-pro-2gpu, all vLLM; there is none for rtx-spark. Artificial Analysis's N1X Surface article tested no DeepSeek model.",
+            "Scratch evidence (API JSON, parsed headers, issue texts, eval artifacts, the llama.cpp clone and fit logs): /tmp/claude-1000/-home-voidsstr-development-retro-agent/f5985be5-2833-40de-a686-2a4a0f4553c3/scratchpad/final-review/deepseek-v4flash-0731-iq2xxs/"
+          ],
+          "kv_note": "This comes from the b12835 code, cross-checked against the #27680 CUDA log and run through llama-fit-params. DSV4 caches K only. SWA covers all 43 layers: pad(128 + n_ubatch, 256) cells x 512 dims per stream, which is 768 cells (34 MB) at -ub 512. CSA covers 21 layers at ctx/4 cells x 512 dims, HCA 20 layers at ctx/128 x 512, and the lightning indexer 21 layers at ctx/4 x 128, plus about 12 MB of compressor state. With f16 at -np 1 that totals 260 MiB at 32K, 905 MiB at 128K, 1,765 MiB at 256K, and about 7.2 GB at 1M. Compute buffers are 341 MiB at 32K and 370 MiB at 128K (-ub 512), or 1,372 / 1,485 MiB at -ub 2048. With llama-server's default -np auto, each of the 4 slots gets a full-length stream, so the KV cache is about 4x larger: about 3.6 GB at 128K.",
+          "final": {
+            "repo": "AtomicChat/DeepSeek-V4-Flash-0731-GGUF",
+            "include": [
+              "AD-IQ2_XXS/*",
+              "chat_template.jinja",
+              "README.md",
+              ".gitattributes"
+            ],
+            "exclude": [],
+            "revision": "17eb08debccb00a8d4dba11642ed1997f85c9d1c",
+            "size_gb": 78.532,
+            "files": 7
+          }
+        }
+      },
+      {
+        "q": {
+          "repo": "deepseek-ai/DeepSeek-OCR-2",
+          "include": [],
+          "exclude": [],
+          "revision": "aaa02f381194",
+          "size_gb": 6.79,
+          "note": "DeepSeek-OCR-2 document OCR, official safetensors (convert to GGUF for llama.cpp); Apache-2.0"
+        },
+        "v": {
+          "repo": "deepseek-ai/DeepSeek-OCR-2",
+          "verdict": "confirmed",
+          "resident_gb": 11.4,
+          "carveout_needed": "None. The default 64 GB dedicated carveout holds the whole working set with room to spare. Projected peak for BF16 text + BF16 mmproj at -c 8192 on a worst-case 6-tile page: about 11.4 GB with flash attention off (the PR recipe), 10.5 GB with it on. Q8_0 text is about 2.5 GB less. No slider change is needed. The load stays far below the ~55 GB point where the profile says to set the large page file.",
+          "runtime_support": "Supported, with one stand-in for the Surface. Support arrived in llama.cpp PR #20975 ('mtmd: Add DeepSeekOCR 2 Support', merged 2026-05-29; tag b9414 is that merge commit). b12835 (dc8e7ebf, 3,421 commits later) carries:\n- the converter classes (conversion/deepseek.py: DeepseekOCR2VisionModel for the mmproj; DeepseekV2Model, which switches to MODEL_ARCH.DEEPSEEK2OCR);\n- the text arch 'deepseek2-ocr' (src/models/deepseek2ocr.cpp; MHA, NEOX RoPE over all 128 head dims, MoE);\n- the mtmd projector 'deepseekocr2' (SAM, then a Qwen2 encoder with 256/144 learned queries, then a linear projector).\n\nThe official llama-b12835-bin-win-cuda-13.5-arm64.zip is ARM64 (PE machine 0xAA64). It ships llama-mtmd-cli.exe and llama-server.exe. Its mtmd.dll contains the deepseekocr2 projector, llama.dll the deepseek2-ocr arch and the 'deepseek-ocr' chat template, and ggml-cuda.dll sm_121a code.\n\nCUDA supports_op accepts BF16, Q8_0 and K-quants for both MUL_MAT and the MoE MUL_MAT_ID, and F32 matmuls with contiguous rows. That covers the SAM rel-pos matmuls that Vulkan cannot run (#30771). Measured with the same b12835 CUDA 13.5 code on an RTX 5090 (CC 12.0): the vision graph ran in one CUDA split ('graph splits = 1', no CPU fallback), 13/13 text layers were offloaded, and output was correct with flash attention both on and off.\n\nLazy mmap does not arise here: deepseek2-ocr marks no tensor TENSOR_READ_LAZY (only deepseek41, gemma4, hy-v4-flash and qwen4exp do), and the whole model is 6.8 GB. For those other archs, Windows maps the whole file (CreateFileMappingA(...,0,0) + MapViewOfFile(...,0,0,0) on a 64-bit build) and keeps lazy ranges out of PrefetchVirtualMemory; -lzm auto makes only marked tensors over 4 GiB lazy. That is code-read only for >100 GB files.\n\nNot yet run on a Surface/GB10 or on the Windows build itself. Use the CUDA build, not the Vulkan ARM64 one.",
+          "quality": "This is the lossless BF16 original.\n\nPaper (arXiv 2601.20552, Table 1, OmniDocBench v1.5): overall 91.09 vs 87.36 for DeepSeek-OCR v1 (+3.73). Text edit 0.048, formula CDM 90.31, table TEDS 87.75 (TEDS-s 92.06), reading-order edit 0.057, at no more than 1,120 visual tokens. In the same table PaddleOCR-VL scores 92.86 (higher), MinerU2.5 90.67, Gemini-2.5 Pro 88.03 and Qwen3-VL-235B 89.15. Table 4 gives production repetition rates of 4.17% for images and 2.88% for PDFs (v1: 6.25% / 3.69%), so a no-repeat mechanism (DRY in llama.cpp) is required.\n\nllama.cpp parity (PR #20975): the BF16 GGUF scored CER 0.6944 / chrF 23.01 against HF's 0.7761 / 28.70 on the hard low-quality scan. The multi-tile test gate is HF CER 0.0236 plus 0.03 tolerance.\n\nMy b12835 CUDA runs used the Q4_K_M text GGUF with the BF16 mmproj. They scored CER 0.0177 on the upstream multi-tile test image and 0.0244 on a 6-tile page, with no loops and identical output with flash attention on and off. Small Q4 misreads showed up ('HOUSION', 'advanced' for 'awed').\n\nBit width: keep the text model at BF16 (lossless) or Q8_0. On the same decoder family (Unlimited-OCR, llama.cpp, 24 pages), BF16, Q8_0 and Q6_K all gave 0.78% CER and Q5_K_M 0.74%. Q4_K_M rose to 15.64% with 1/24 pages looping, and Q4_0 to 44.02%. No direct OCR-2 quant study was found.\n\nThis is a specialist OCR / document-to-markdown model with an 8K context, not a chat model.",
+          "problems": [
+            "Not runnable as archived. llama.cpp needs two GGUFs built on the Linux host with b12835's converter: `python convert_hf_to_gguf.py <archived dir> --outtype bf16 --outfile deepseek-ocr-2-bf16.gguf` (or `--outtype q8_0`), and `python convert_hf_to_gguf.py <archived dir> --mmproj --outtype bf16 --outfile mmproj-deepseek-ocr-2-bf16.gguf`. Expect 155 tensors / 5.88 GB for the BF16 text model (3.13 GB at Q8_0) and 473 tensors / 0.929 GB for the mmproj. The 'contains custom code ... Trying to load config.json instead' warnings and the 'Duplicated key general.architecture' warning are the converter's normal fallback; trust_remote_code is not needed.",
+            "The trained context is 8,192 tokens (context_length 8192, no RoPE scaling), so the 32K/128K KV figures are hypothetical. Run with -c 8192. One page costs at most 6x144+257 = 1,121 image tokens; a 6-tile page measured 1,126 prompt tokens.",
+            "It needs the OCR recipe, not chat defaults. For llama-mtmd-cli use --chat-template deepseek-ocr. For llama-server use --chat-template deepseek-ocr --no-jinja; that is the PR author's tested recipe, and with jinja on, that template name failed for DeepSeek-OCR with 'number of bitmaps (1) does not match number of markers (0)' (#21022). Add --temp 0, DRY (--dry-multiplier 0.8 --dry-base 1.75 --dry-allowed-length 2 --dry-sequence-breaker none) to stand in for HF's no_repeat_ngram_size, and -n 2048 or more. The two prompts are '<image>\\n<|grounding|>Convert the document to markdown.' and '<image>\\nFree OCR.'.",
+            "Keep the text model at BF16 or Q8_0; do not quantize it to Q4. On the same decoder family Q4_K_M gave 15.64% CER against 0.78% at BF16/Q8_0, and Q4_K_M produced small misreads in my runs too.",
+            "Use the CUDA build, not win-vulkan-arm64. On Vulkan the SAM rel-pos F32 matmuls are unsupported and fall back to the CPU (llama.cpp #30771, open).",
+            "Convert from the archived copy, not with --remote. Remote mode reads 'main' instead of a pinned commit, and its range reader (gguf.utility.SafetensorRemote.get_data_by_range) has no HTTP timeout; it hung at 207 MB here.",
+            "No official GGUF exists; ggml-org publishes one only for DeepSeek-OCR v1. The ready-made option is sabafallah/DeepSeek-OCR-2-GGUF @ d08e5af400c64fa8a9b89b04ba373b600b02e05d, the PR author's files: bf16 5.877, q8_0 3.126, Q4_K_M 1.950, mmproj-bf16 0.929, mmproj-q8_0 0.513 GB. Its card has no licence field (the base is Apache-2.0), and its 'only compatible with the PR branch' note is stale: its headers match b12835 and it ran on b12835. It would be optional; the archived safetensors plus conversion are sufficient.",
+            "It is not the strongest OCR model on the NAS. PaddleOCR-VL scores 92.86 against 91.09 in the paper's own OmniDocBench v1.5 table, and PaddleOCR-VL-1.6 is already archived. It is still the right pick for 'latest DeepSeek model that fits' (released 2026-01-27; every newer DeepSeek release is a 100 GB+ V4/V4.1 build).",
+            "Verification gaps. Nothing ran on a Surface/GB10: the measurements come from an RTX 5090 (sm_120) with the official b12835 Linux CUDA 13.5 build, using Ollama's CUDA 13.0 runtime libraries. The end-to-end run used the community Q4_K_M text GGUF with the BF16 mmproj. My own b12835 text conversion got through all tensor mapping, hparams and the tokenizer, but the 5.9 GB write was stopped by the scratch disk quota; the mmproj converted fully. BF16/Q8_0 peaks are projected by adding the exact weight-size difference to the measured Q4_K_M peak."
+          ],
+          "evidence": [
+            "HF API at aaa02f3811945a91062062994c5c4a3f4c0af2b0: 16 files, 6.789 GB, gated=False, license apache-2.0. main resolves to the same sha; every commit after the 2026-01-27 initial upload only edits README.md (last one 2026-02-03).",
+            "Weights: a single shard model-00001-of-000001.safetensors (6,778,573,880 bytes; the 1-of-1 shard is present), and the index maps all 2,707 tensors to it, all BF16 (read from the safetensors header). Text model 5.870 GB in 2,234 tensors (untied lm_head 0.331, embed_tokens 0.331, routed experts 4.844). Vision 0.909 GB (SAM 0.190, Qwen2 encoder 0.717, projector 0.002). The tokenizer.json/tokenizer_config.json/special_tokens_map.json and config.json the converter needs are present; nothing is missing. Extras are ~0.2 MB (custom .py for transformers, a figure PNG, README, LICENSE).",
+            "config.json language_config: DeepseekV2, 12 layers, hidden 1280, 10 heads / 10 KV heads, use_mla false, 64 routed + 2 shared experts, 6 active, first_k_dense_replace 1, max_position_embeddings 8192, vocab 129280. vision_config: SAM ViT-B (12 layers, width 768) + qwen2-0-5b (dim 896); projector linear 896 to 1280.",
+            "llama.cpp b12835 source (commit dc8e7ebf5b42dc2bd82c8614a9e63d5541332f46): conversion/deepseek.py (DeepseekOCR2VisionModel; DeepseekV2Model switching on origin arch DeepseekOCR2ForCausalLM). src/models/deepseek2ocr.cpp creates every tensor with flag 0, so nothing is lazy; grep finds TENSOR_READ_LAZY only in deepseek41, gemma4, hy-v4-flash and qwen4exp. src/llama-model.cpp:1936 keeps the input layer (token_embd) on the CPU. tools/mtmd/models/deepseekocr2.cpp is the vision graph.",
+            "The tokenizer pre-hash computed the converter's way is 877081d19cf6996e2c4ff0e1236341e9b7bde288f5311a56a937f0afbbb3aeb5, which is the converter's 'deepseek-v3' entry, so _set_vocab_gpt2 succeeds (128,827 tokens padded to 129,280).",
+            "My b12835 conversion at the pinned commit: the mmproj completed (473 tensors, 929,037,728 bytes, clip.projector_type deepseekocr2, head_count_kv 2, 24+12 blocks, preproc tiles 2-6). The text model mapped all 155 tensors (5.9 GB) and wrote context 8192, heads 10/10, experts 64/6 and the gpt2 tokenizer before the scratch quota stopped the write. Logs: /tmp/claude-1000/-home-voidsstr-development-retro-agent/f5985be5-2833-40de-a686-2a4a0f4553c3/scratchpad/final-review/deepseek-ocr2/convert-mmproj.log and /tmp/claude-1000/-home-voidsstr-development-retro-agent/f5985be5-2833-40de-a686-2a4a0f4553c3/scratchpad/final-review/deepseek-ocr2/convert-lm-bf16.log",
+            "PR https://github.com/ggml-org/llama.cpp/pull/20975 by sfallah merged 2026-05-29T14:13:52Z, merge commit da3f990a. The GitHub compare API shows b9414 'identical' to it, b9413 'behind', and b12835 3,421 commits ahead. The PR body gives the run recipe and the server caveat '--chat-template deepseek-ocr --no-jinja'.",
+            "Windows ARM64 asset llama-b12835-bin-win-cuda-13.5-arm64.zip: 219,958,447 bytes, sha256 c4dd6afdb3be0982189e011b3eef72902481a332ab6fe7e6a8d2bb5f12ee7a39, published 2026-11-28T17:07:40Z (pre-release), with cudart-llama-bin-win-cuda-13.5-arm64.zip alongside. Byte search: mtmd.dll contains 'deepseekocr2' 12 times plus 'v.resample_query_%d.%s'; llama.dll contains 'deepseek2-ocr' and 'deepseek-ocr'; ggml-cuda.dll contains sm_121a (also sm_120a, sm_103, sm_86, sm_89, compute_61); PE machine 0xAA64.",
+            "CUDA measurement with the official llama-b12835-bin-ubuntu-cuda-13.5-x64.tar.gz (sha256 272e0ee08c665f66da2fb79b3f92389659548e6420e4924128b72f791ce6e6e7) on an RTX 5090, CC 12.0. Models: community deepseek-ocr-2-Q4_K_M.gguf (sha256 2b5625a1d649670fa4300a1ca139869850a86e9f3ad5b8e389e2133a210b139d) + mmproj-deepseek-ocr-2-bf16.gguf (sha256 b65e8460acc82dd4e8546206c5abd1abed9c5c582223731ce1585689d95f5cdb). Offloaded 13/13 layers; CUDA0 model buffer 1,766.23 MiB; CPU_Mapped 88.77 MiB (exactly token_embd at Q4_K); KV 480.00 MiB for 8,192 cells (f16, K 240 + V 240); LM compute 283.51 MiB (FA off) / 270.52 MiB (FA on); mtmd 'graph splits = 1'; mtmd compute 1,609.14 MiB (FA off) / 1,213.64 MiB (FA on) at warmup. Logs: /tmp/claude-1000/-home-voidsstr-development-retro-agent/f5985be5-2833-40de-a686-2a4a0f4553c3/scratchpad/final-review/deepseek-ocr2/run2.err",
+            "Worst-case 6-tile page (1716x2574, a 2x3 grid): 6 tiles of 144 tokens + a 257-token global view = 1,126 prompt tokens. Peak VRAM above the 1,810 MiB baseline was 7,328 MiB with FA off and 6,538 MiB with FA on (nvidia-smi sampled every 100 ms). Prompt processing 2,420 / 2,718 tok/s, decode 1,074 / 1,164 tok/s on the 5090. CER 0.0244 with output identical between FA on and off; CER 0.0177 on the upstream multi-tile test image. Files: /tmp/claude-1000/-home-voidsstr-development-retro-agent/f5985be5-2833-40de-a686-2a4a0f4553c3/scratchpad/final-review/deepseek-ocr2/run3.err, /tmp/claude-1000/-home-voidsstr-development-retro-agent/f5985be5-2833-40de-a686-2a4a0f4553c3/scratchpad/final-review/deepseek-ocr2/run4.err, /tmp/claude-1000/-home-voidsstr-development-retro-agent/f5985be5-2833-40de-a686-2a4a0f4553c3/scratchpad/final-review/deepseek-ocr2/vram-run3.csv",
+            "Projection for the Surface from that measurement, adding the exact weight differences to the Q4_K_M peak: BF16 text on GPU is 5,876.6 MB minus 331.0 MB token_embd = 5,288.7 MiB (+3,522.5 MiB), giving about 10,851 MiB = 11.4 GB with FA off and 10.5 GB with FA on. Q8_0 text is 2,813.6 MiB on GPU, giving about 8.8 GB. GPU-resident weights alone are 6.47 GB for BF16 text + BF16 mmproj.",
+            "Community GGUF headers, read by range request at sabafallah/DeepSeek-OCR-2-GGUF @ d08e5af400c64fa8a9b89b04ba373b600b02e05d. Text: deepseek2-ocr, context_length 8192, head_count 10/10, experts 64/6, tokenizer.ggml.pre deepseek-v3, chat_template '{% for m in messages %}{{m['content']}}{% endfor %}'. mmproj: projector deepseekocr2, head_count_kv 2, 473 tensors. It lacks only the optional preproc-tile keys, which b12835 defaults to 2-6.",
+            "Paper https://arxiv.org/html/2601.20552v1 (submitted 2026-01-28). Table 1, OmniDocBench v1.5: DeepSeek-OCR 2 overall 91.09 / text edit 0.048 / CDM 90.31 / TEDS 87.75 / reading-order edit 0.057 at ≤1,120 V-tokens; DeepSeek-OCR 87.36; PaddleOCR-VL 92.86; MinerU2.5 90.67. Table 4 repetition rates: 4.17% / 2.88% vs 6.25% / 3.69% for v1.",
+            "Quantization study on the same decoder family (Unlimited-OCR, llama.cpp, 24 pages): https://dev.to/vimal_nakrani/i-tested-quantized-unlimited-ocr-on-mac-4-bit-was-not-the-sweet-spot-f2k. BF16 / Q8_0 / Q6_K 0.78% CER, Q5_K_M 0.74%, Q4_K_M 15.64% with 1/24 loops, Q4_0 44.02%.",
+            "Issues: https://github.com/ggml-org/llama.cpp/issues/30771 (open; Vulkan lacks the OCR-2 SAM F32 MUL_MAT ops) and https://github.com/ggml-org/llama.cpp/issues/21022 (with --chat-template deepseek-ocr and jinja on, llama-server reports 'number of bitmaps (1) does not match number of markers (0)').",
+            "Windows mmap code in b12835: src/llama-mmap.cpp maps the whole file with CreateFileMappingA(hFile,NULL,PAGE_READONLY,0,0,NULL) + MapViewOfFile(...,0,0,0) and prefetches only ranges_complement(lazy_ranges) through PrefetchVirtualMemory. common/arg.cpp '-lzm auto' means 'on, but only for tensors larger than 4 GiB'."
+          ],
+          "kv_note": "The KV cache is plain MHA in f16: 12 layers x 10 KV heads x 128 dims x 2 (K and V) x 2 bytes = 61,440 bytes per token.\n- 8,192 tokens: 480 MiB, measured.\n- 32,768 tokens: 2.01 GB.\n- 131,072 tokens: 8.05 GB.\n\nWith flash attention off, the KQ scratch adds about 0.5 GB at 32K and about 2.5 GB at 128K. The trained context is 8,192 tokens with no RoPE scaling, though, so 32K and 128K are outside what the model was trained for. Run with -c 8192.\n\nCompute buffers measured on CUDA at b12835:\n- Text model: 283.5 MiB (flash attention off) or 270.5 MiB (on).\n- Vision: 1.6 GiB (off) or 1.2 GiB (on) reserved at warmup, growing to roughly 3-4 GiB for a 6-tile page.\n\nPeaks for BF16 text + BF16 mmproj:\n- 8K: about 11.4 GB with flash attention off, 10.5 GB with it on.\n- 32K: about 12.1-12.9 GB (hypothetical).\n- 128K: about 18-21 GB (hypothetical).\n\nA Q8_0 text model is about 2.5 GB lower at each point. The token embedding (0.33 GB at BF16) stays in CPU-mapped memory. All of this is far under the 70 GB comfortable budget.",
+          "final": {
+            "repo": "deepseek-ai/DeepSeek-OCR-2",
+            "include": [],
+            "exclude": [],
+            "revision": "aaa02f3811945a91062062994c5c4a3f4c0af2b0",
+            "size_gb": 6.789,
+            "files": 16
+          }
+        }
+      },
+      {
+        "q": {
+          "repo": "unsloth/DeepSeek-R1-0528-Qwen3-8B-GGUF",
+          "include": [
+            "DeepSeek-R1-0528-Qwen3-8B-Q8_0.gguf",
+            "README.md",
+            ".gitattributes"
+          ],
+          "exclude": [],
+          "revision": "eb48357c179d",
+          "size_gb": 8.71,
+          "note": "DeepSeek-R1-0528-Qwen3-8B Q8_0, small reasoning model; MIT"
+        },
+        "v": {
+          "repo": "unsloth/DeepSeek-R1-0528-Qwen3-8B-GGUF",
+          "verdict": "confirmed",
+          "resident_gb": 8.71,
+          "carveout_needed": "None. Keep the default 64 GB carveout (62.5 GiB dedicated). The whole footprint fits in dedicated memory, nothing spills to shared memory, and no page-file change is needed for this model alone. Measured with llama-fit-params at b12835, flash attention on, f16 KV, ubatch 512: weights on the GPU 8.04 GB (the 0.66 GB token_embd stays in host RAM). Totals (weights + KV + compute): 13.3 GB at 32K (8.04 + 4.83 KV + 0.39 compute) and 27.9 GB at 128K (8.04 + 19.33 + 0.49). On top of that: about 0.5-1 GB of CUDA context and pools (not measured), the 0.66 GB host-side embedding, and up to 8 GiB of host-RAM prompt cache (llama-server default --cache-ram 8192). With q8_0 KV: 11.0 GB at 32K, 18.8 GB at 128K. With flash attention off (the fallback below): 15.1 GB / 36.3 GB. Every case is far under the 70 GB comfortable budget.",
+          "runtime_support": "Yes, by source and by how the release is built. It has not been run on a Surface.\n- Architecture: qwen3 is a first-class architecture at b12835 (commit dc8e7ebf, src/models/qwen3.cpp). Every tensor is created with flags 0, so none is TENSOR_READ_LAZY.\n- Quant types: Q8_0 runs through the CUDA MMVQ and MMQ paths (ggml-cuda/mmq.cu:408). The output norms are F32.\n- Release assets: llama-b12835-bin-win-cuda-13.5-arm64.zip (219,958,447 B) and the cudart zip exist. The windows-cuda arm64 job sets no CMAKE_CUDA_ARCHITECTURES, and cmake/arm64-windows-msvc-cuda.cmake leaves it alone too, so CUDA 13.5 uses the default list, which includes 121a-real (ggml-cuda/CMakeLists.txt:68).\n- Chat template: tested on a CPU build of the same commit with a tiny GGUF carrying this file's tokenizer and template.\n  - Single turn renders as '<｜begin▁of▁sentence｜><｜User｜>What is 1+1?<｜Assistant｜>'.\n  - Reasoning is split into reasoning_content via the autoparser's 'old Qwen/Deepseek thinking template' patch (chat-diff-analyzer.cpp:36-50).\n  - Tool prompts render.\n  - --jinja is the default (common.h use_jinja=true).\n- Lazy mmap: does not apply. There are no lazy tensors, the largest tensor is 0.66 GB (the auto lazy threshold is 4 GiB), and it is one 8.7 GB file. Normal Windows loading goes through CreateFileMappingA / MapViewOfFile / PrefetchVirtualMemory (llama-mmap.cpp:815-860), and llama_mmap::SUPPORTED is true on _WIN32.\n- Known risk: llama.cpp #28112, an intermittent (about 30%) 'shared object initialization failed' in fattn-mma-f16 on GB10 / Windows arm64. It was seen at b10488 and b10655 and closed as stale with no fix; I did not check it at b12835. If it hits, relaunch or use -fa off, which this model can afford.\n- Suggested launch: llama-server -m DeepSeek-R1-0528-Qwen3-8B-Q8_0.gguf -ngl 999 -c 65536 (or 131072) --temp 0.6 --top-p 0.95 --top-k 20 --min-p 0. Optionally add --override-kv qwen3.rope.scaling.attn_factor=float:0.8782489 (see problems).",
+          "quality": "At 8 bits the quantization is near-lossless; how good the model is depends on the model itself, not on the quant.\n- Q8_0 is plain round-to-nearest with 32-element blocks; Unsloth's imatrix is ignored for this type (ggml-quants.c:2306, '(void)quant_weights; // not used').\n- llama.cpp's own CUDA scoreboard (tools/perplexity/README.md), on the dense LLaMA-3-8B: Q8_0 against FP16 has KLD 0.001355, PPL ratio 1.000425, and the same top token 97.67% of the time.\n- Zheng et al., 'An Empirical Study of Qwen3 Quantization' (arXiv 2505.02214): 'At 8 bits, Qwen3 consistently maintains near lossless performance'. Qwen3-8B-Base with W8 RTN scores Wiki2 9.69 vs 9.71 and MMLU 74.6 vs 74.7 against FP16.\n- Liu et al., 'Quantization Hurts Reasoning?' (arXiv 2504.04823, COLM 2025), testing R1-distilled Qwen/Llama and Qwen3-8B: 'lossless quantization can be achieved with W8A8 or W4A16'. llama.cpp's CUDA path quantizes activations to q8_1, so in practice it runs W8A8.\n- No KLD has been published for this exact file.\n- Model level: DeepSeek's card reports AIME24 86.0, AIME25 76.3, HMMT Feb 25 61.5, GPQA-Diamond 61.1 and LiveCodeBench 60.5 at BF16 with up to 64K tokens of generation. One community reproduction got about 81 on AIME24 (DeepSeek HF discussion #18).\n- There are repeated reports of very long or looping reasoning at every precision, BF16 included (DeepSeek #4, Unsloth #5); this is the model, not the quant.\n- MakoBench ranked the Q4_K_M 20th of 21.\n- Unmeasured: llama.cpp applies a different attention scale than DeepSeek's config intends (problem 1).",
+          "problems": [
+            "1. llama.cpp's attention scale differs from what DeepSeek intended, with no warning. DeepSeek's 'Small fix' commit 6e8885a6 (2025-05-29, two hours after upload) added rope_scaling attn_factor 0.8782488562869419 = 1/(1+0.1 ln 4), which cancels YaRN's mscale. This GGUF has no qwen3.rope.scaling.attn_factor key, so b12835 multiplies both q and k by 1.1386 (logits x1.30) at every context length (llama-context.cpp:297-308, ggml-cuda/rope.cu:34). --override-kv qwen3.rope.scaling.attn_factor=float:0.8782489 restores net 1.0: llama-model.cpp:1728 reads it, and overrides apply even when the key is absent (llama-model-loader.cpp:257-262). transformers also ignores the key; the effect on quality is unmeasured. A/B it with llama-perplexity on the Surface.",
+            "2. The GGUF carries no general.sampling.* keys, so llama-server falls back to its own defaults (temp 0.8, top_k 40, min_p 0.05). Pass --temp 0.6 --top-p 0.95 (Unsloth's params file adds --top-k 20 --min-p 0).",
+            "3. The README's advice for llama.cpp ('skip the BOS since it'll auto add it') is wrong for this file. GGUF add_bos_token=false, and /tokenize with add_special=true added no BOS (tested at b12835). The chat endpoint is fine because the template emits bos_token, but raw /completion prompts must include <｜begin▁of▁sentence｜> themselves.",
+            "4. Treat tool calling as unsupported. Unsloth's template injects an R1 tool prompt, but none of the R1 tool markers (<｜tool▁calls▁begin｜> etc.) is a token in this vocab (DeepSeek discussion #13). A June-2025 llama.cpp grammar crash on '<｜tool▁calls▁begin｜>' was reported in Unsloth discussion #7. The template also has a stray literal '}' in the content-is-none tool-call branch; it did not show when llama-server rendered a null-content tool call. Use the model for chat and reasoning.",
+            "5. Possible runtime flake on this machine: llama.cpp #28112, intermittent fattn-mma-f16 'shared object initialization failed' on GB10 / Windows arm64. It was closed as stale, not fixed, and I did not check it at b12835. If it appears, relaunch or run -fa off (15.1 GB at 32K, 36.3 GB at 128K).",
+            "6. History risk, already covered by the pin. Between 2025-06-09 and 06-16 the repo's Q8_0 was a truncated ~4 GB file that would not load (Unsloth discussion #8). The current blob, from commit d1291635 (2025-06-16), is 8,709,519,872 B with sha256 8d6f3bdd...4856, which hfmirror verifies. I sampled 30,000 blocks each from output.weight, blk.14.ffn_gate and the file's last tensor, blk.35.ffn_up: all scales are finite, every block has |q|=127, and there are no zero blocks.",
+            "7. The candidate's min_gpu_budget_gb of 15 only holds at 32K or less. 128K with f16 KV needs about 28-29 GB, still far inside budget. llama-server's default -c 0 means the trained 131072, so pass -c explicitly. For hard math use 64K-128K: the card's scores used up to 64K tokens of generation, and 32K can cut a long chain of thought short.",
+            "8. Minor. ProtectAI's PAIT-GGUF-100 flag is informational ('GGUF Model Contains a Jinja Template', low severity), and the JFrog and VirusTotal scans are clean. The repo's extra files (params, template, config.json, imatrix_unsloth.dat, the other quants) are not needed by llama.cpp and are correctly left out."
+          ],
+          "evidence": [
+            "Re-measured at the pin: the HF API resolved eb48357c179d to eb48357c179d34dbf515983f798dfb8752a0f261, which is also current main (lastModified 2025-06-16). 3 files, 8.71 GB: DeepSeek-R1-0528-Qwen3-8B-Q8_0.gguf 8,709,519,872 B (LFS sha256 8d6f3bdd8853aa5af98412f2d001c4cc4d33e1ffb85a8361963e79b5573f4856), README.md 16,931 B, .gitattributes 3,525 B. gated=False, license=mit.",
+            "Parsed the GGUF header (first 16 MiB) with a range request: GGUF v3, 399 tensors, 37 KV, arch qwen3, 36 blocks, n_embd 4096, n_ff 12288, 32 heads / 8 KV heads, head_dim 128, context_length 131072, rope yarn factor 4 with orig ctx 32768, no attn_factor key. Tokenizer: gpt2/qwen2 pre, 151,936 tokens, bos 151643 <｜begin▁of▁sentence｜>, eos 151645 <｜end▁of▁sentence｜>, add_bos false. Chat template 5,033 chars. No split.* keys, and the tensor table ends exactly at the file size, so it is a single-file model with nothing missing. Types: 254 Q8_0 (including untied token_embd and output, 661,225,472 B each) and 145 F32. 8,190,735,360 params. Parse: /tmp/claude-1000/-home-voidsstr-development-retro-agent/f5985be5-2833-40de-a686-2a4a0f4553c3/scratchpad/final-review/ds-r1-0528-qwen3-8b-q8/q8_meta.json",
+            "Text-only model: no mmproj, no separate Engram or embedding file, no draft model needed. src/models/qwen3.cpp at b12835 creates every tensor with flags 0, so nothing is lazily read. llama-model.cpp:1935-1937 ('always keep [the input layer] on the CPU') puts token_embd (0.66 GB) in host memory, so the CUDA0 model buffer is 8,042,336,256 B (7,669.8 MiB).",
+            "llama-fit-params built from b12835 (dc8e7ebf), run CPU-only on the dev host against a sparse copy of the real header, values in MiB: model 8300; KV 4608 / 9216 / 18432 at 32K / 64K / 128K (f16; 147,456 B per token); KV 2450 / 9794 with q8_0 at 32K / 128K; compute 376 @32K and 464 @128K (flash attention on, ubatch 512), 1507 with ubatch 2048 @32K, 2164 / 8500 with flash attention off.",
+            "llama.cpp release b12835 (2026-11-28 17:07Z, commit dc8e7ebf): llama-b12835-bin-win-cuda-13.5-arm64.zip sha256 c4dd6afd... and cudart-llama-bin-win-cuda-13.5-arm64.zip are present. release.yml windows-cuda arm64 uses -DCMAKE_TOOLCHAIN_FILE=cmake/arm64-windows-msvc-cuda.cmake with no arch override. ggml-cuda/CMakeLists.txt:63-68 adds 120a-real, 103-real and 121a-real for CUDA >= 12.9. mmq.cu:408 lists Q8_0 as MMQ-supported.",
+            "Template test on b12835 (llama-server CPU build, tiny GGUF with this file's tokenizer and template): /apply-template rendered single-turn, system plus multi-turn (old reasoning stripped), tools and tool history. A grammar-forced output '<think>...</think> answer' came back as content '\\n\\nThe answer is 2.' with reasoning_content '\\nOne plus one.\\n'. Results: /tmp/claude-1000/-home-voidsstr-development-retro-agent/f5985be5-2833-40de-a686-2a4a0f4553c3/scratchpad/final-review/ds-r1-0528-qwen3-8b-q8/tiny/tmpl_results.json and .../tiny/reason_results.json",
+            "YaRN code path at b12835: llama-context.cpp:267-308 sets yarn_attn_factor = get_mscale(4) * 1/(1+0.1 ln 4) = 1.0, then multiplies by hparams.rope_attn_factor (from %s.rope.scaling.attn_factor, llama-model.cpp:1728, default 1.0). ggml-cuda/rope.cu:29-37 then multiplies mscale by 1+0.1 ln(1/freq_scale) = 1.1386 and applies it to cos/sin for Q and K. DeepSeek repo commits: 767459076260 config has no attn_factor; 6e8885a6ff5c 'Small fix' adds attn_factor 0.8782488562869419.",
+            "Lazy mmap on Windows: lazy reading applies only to tensors flagged TENSOR_READ_LAZY (llama-model-loader.cpp:1500), and in auto mode only above 4 GiB. The Windows mmap is CreateFileMappingA + MapViewOfFile + PrefetchVirtualMemory (llama-mmap.cpp:815-860), and SUPPORTED=true on _WIN32 (:914-915). Neither matters for this file.",
+            "HF discussions. Unsloth #8: the Q8_0 was corrupt (~4 GB) and was re-uploaded and fixed on 2025-06-16. Unsloth #7: tool-calling and template update of 2025-06-09/10 (use --jinja, now the default). DeepSeek #13: the tool markers are not in the vocab. DeepSeek #18: AIME24 reproduced at about 81 vs the card's 86.0. DeepSeek #4 / Unsloth #5: reports of long, looping reasoning, also at BF16.",
+            "Content sanity check: 3 x 30,000 Q8_0 blocks from output.weight (offset 110.8 MB), blk.14.ffn_gate (4.31 GB) and blk.35.ffn_up (ending at byte 8,709,519,872). 0 non-finite scales, 0 all-zero blocks, q range [-127,127] in 100% of blocks, scale median about 5e-4.",
+            "Newest-first deepseek-ai listing on HF (2026-11-28): nothing small has been published since 2025-05-29 except the DSpark/DFlash/EAGLE3 draft heads and DeepSeek-OCR-2, so R1-0528-Qwen3-8B is still the newest small DeepSeek chat model.",
+            "Speed proxy on the same silicon, llama.cpp benches/dgx-spark/dgx-spark.md (build 7941): Qwen2.5-Coder-7B Q8_0 (7.54 GiB) tg32 29.43 t/s, 22.51 t/s at 32K depth, pp2048 2,250 t/s. Expect roughly 25-28 tok/s decode for this file (not measured on a Surface).",
+            "Quality sources: llama.cpp tools/perplexity/README.md (LLaMA-3-8B Q8_0 KLD 0.001355, same top token 97.674%); https://arxiv.org/abs/2505.02214; https://arxiv.org/abs/2504.04823; PAIT-GGUF-100 at https://insights-db.paloaltonetworks.com/knowledge-base/deserialization-threats/PAIT-GGUF-100; https://github.com/ggml-org/llama.cpp/issues/28112; https://huggingface.co/unsloth/DeepSeek-R1-0528-Qwen3-8B-GGUF/discussions/8"
+          ],
+          "kv_note": "qwen3 uses full attention on all 36 layers (no sliding window) with 8 KV heads of 128 dims, so f16 KV costs 147,456 B per token: 4.83 GB at 32K, 9.66 GB at 64K, 19.33 GB at 128K (llama-fit-params b12835: 4608 / 9216 / 18432 MiB). With -ctk q8_0 -ctv q8_0 it is 2.57 GB at 32K and 10.27 GB at 128K; that needs flash attention. Compute buffer with flash attention on and ubatch 512 is 376 MiB at 32K and 464 MiB at 128K. llama-server's default -c 0 means the trained 131072 context, which fits here (about 28 GB on the GPU), but pass -c explicitly.",
+          "final": {
+            "repo": "unsloth/DeepSeek-R1-0528-Qwen3-8B-GGUF",
+            "include": [
+              "DeepSeek-R1-0528-Qwen3-8B-Q8_0.gguf",
+              "README.md",
+              ".gitattributes"
+            ],
+            "exclude": [],
+            "revision": "eb48357c179d34dbf515983f798dfb8752a0f261",
+            "size_gb": 8.71,
+            "files": 3
+          }
+        }
+      }
+    ],
+    "audit": {
+      "budget_ok": true,
+      "total_gb": 625.31,
+      "slack_gb": 23.28,
+      "coverage": [
+        {
+          "role": "reasoning",
+          "models": [
+            "Qwen3.8-Flash-Next UD-IQ4_XS (AA v5.0.2 28; Qwen Community licence)",
+            "DeepSeek-V4.1-Flash-1017 GSQ-RCO Coder IQ2_XXS (full model AA v5.0.2 32; this pruned 192/384-expert build has no general score)",
+            "DeepSeek-V4-Flash-0731 AD-IQ2_XXS (no v5 score; 50 on v4.1)",
+            "Qwen3.8-27B UD-Q4_K_XL (AA 20)",
+            "Nanbeige4.3-33B Q4_K_M (AA 20)",
+            "Nemotron 3.5 Super VL Q4_K_M (AA v5.0.2 14)",
+            "Gemma 4 31B QAT",
+            "K2-Horizon-32B Q6_K",
+            "DeepSeek-R1-0528-Qwen3-8B Q8_0"
+          ]
+        },
+        {
+          "role": "agentic/tool use",
+          "models": [
+            "DeepSeek-V4.1-Flash-1017 Coder (base model: Terminal-Bench 4.0 42.3, DeepSWE 77.0; ISTA reports SWE-bench Verified 77.0 vs 81.2 for the pruned build)",
+            "Qwen3.8-Flash-Next",
+            "Nemotron 3.5 Super VL",
+            "Qwen3.8-27B (computer use)",
+            "Qwen3-Coder-Next",
+            "Inkling 2 Mini (screen grounding)",
+            "DeepSeek-V4-Flash-0731 (base model: Terminal-Bench 4.0 7.0, DeepSWE 54.4)",
+            "Nanbeige4.3-33B",
+            "K2-Horizon-32B (tool calls need b12830+)"
+          ]
+        },
+        {
+          "role": "coding",
+          "models": [
+            "DeepSeek-V4.1-Flash-1017 GSQ-RCO Coder IQ2_XXS",
+            "Qwen3-Coder-Next UD-Q6_K",
+            "Qwen3.8-27B + DFlash2 draft",
+            "DeepSeek-R1-0528-Qwen3-8B (small)"
+          ]
+        },
+        {
+          "role": "vision",
+          "models": [
+            "Qwen3.8-Flash-Next (mmproj-BF16)",
+            "Qwen3.8-27B (mmproj-F16)",
+            "Nemotron 3.5 Super VL (mmproj-BF16)",
+            "Gemma 4 31B QAT (mmproj-F16)",
+            "Inkling 2 Mini (vision tower in checkpoint)",
+            "DeepSeek-V4.1-Flash-1017 Coder (mmproj-BF16, deepseek41v)"
+          ]
+        },
+        {
+          "role": "document OCR",
+          "models": [
+            "DeepSeek-OCR-2 (safetensors; b12835 conversion/deepseek.py registers DeepseekOCR2ForCausalLM)",
+            "Inkling 2 Mini (documents)",
+            "PaddleOCR-VL-1.6 (already archived)"
+          ]
+        },
+        {
+          "role": "small/fast",
+          "models": [
+            "DeepSeek-R1-0528-Qwen3-8B Q8_0 (8.71 GB)",
+            "DeepSeek-OCR-2 (3.4B)",
+            "Inkling 2 Mini (3.4B active, 20 GB)",
+            "Qwen3.8-27B + DFlash2 (~35 tok/s est.)",
+            "MiniCPM5-2B (already archived)"
+          ]
+        },
+        {
+          "role": "fully open",
+          "models": [
+            "K2-Horizon-32B Q6_K (the only fully-open pick)"
+          ]
+        },
+        {
+          "role": "permissive licence",
+          "models": [
+            "MIT: DeepSeek-V4.1-Flash-1017 Coder, DeepSeek-V4-Flash-0731, DeepSeek-R1-0528-Qwen3-8B",
+            "Apache-2.0: DeepSeek-OCR-2, Qwen3.8-27B, DFlash2 draft, Qwen3-Coder-Next, Inkling 2 Mini, Nanbeige4.3-33B, Gemma 4 31B QAT, K2-Horizon-32B",
+            "OpenMDW-1.1: Nemotron 3.5 Super VL + projector/LiLiCorr",
+            "(only Qwen3.8-Flash-Next is restrictive: qwen-community-1.0)"
+          ]
+        },
+        {
+          "role": "DeepSeek",
+          "models": [
+            "DeepSeek-V4.1-Flash-1017 GSQ-RCO Coder IQ2_XXS (newest DeepSeek; 183.69 GB, ~73 GB resident with -lzm on)",
+            "DeepSeek-V4-Flash-0731 AD-IQ2_XXS (78.53 GB)",
+            "DeepSeek-OCR-2 (6.79 GB)",
+            "DeepSeek-R1-0528-Qwen3-8B Q8_0 (8.71 GB)"
+          ]
+        }
+      ],
+      "cut_assessment": "Ling is not the least-loss cut. DeepSeek-V4-Flash-0731 AD-IQ2_XXS is. With every pick queued the total is 706.58 GB against 648.59 GB of room, so a cut must free 57.99 GB. Ling (81.27 GB) and 0731 (78.53 GB) are the two single-model cuts of that size, and they tie on fit and licence:\n- FIT: tie. Ling Q4_K_M is 78.66 GB resident text-only (80.39 with MTP, 81.27 with vision), with ~2.1 GB of KV at 262K. 0731 is 78.53 GB with an 84 GB minimum GPU budget. Both need the carveout raised to ~82-88 GB, so \"tightest fit\" does not separate them.\n- LICENCE: both MIT.\n- QUALITY AT THE QUANT THAT FITS: Ling wins. Ling-3.2-air scores 23 on the Artificial Analysis (AA) Intelligence Index v5.0.2, the strongest permissive general model here. Flash-Next's 28 is under a restrictive licence; Qwen3.8-27B and Nanbeige score 20, Nemotron 3.5 Super VL 14. bartowski's Q4_K_M layout measured KLD 0.092 on the sister model. 0731 has no v5 score. This 2.06 bpw rung measures KLD 0.454 and 77.5% top-1 (publisher-only, no task evals). AtomicChat's own sizing table recommends it for no RAM size (AD-IQ2_XS is \"usable, noticeable drift\"). At full precision 0731 scores 7.0 on Terminal-Bench 4.0 in DeepSeek's own V4.1 table; Ling's card claims 27 (different harnesses).\n- SPEED AND MODALITY: Ling wins. Ling-3.0-flash Q4_K_M decodes at ~44 tok/s on GB10 (llama.cpp #27508); 3.2-air is estimated at 30-38. 2-3-bit V4-Flash measures ~14-18 tok/s there, and its 10.9 GB DSpark drafter does not fit. Ling has MTP and vision; 0731 is text-only.\n- OVERLAP: 0731's DeepSeek role is covered by the newer V4.1-Flash-1017 build (base model 42.3 on Terminal-Bench 4.0 and 77.0 on DeepSWE, against 0731's 7.0 and 54.4), plus OCR-2 and R1-0528-Qwen3-8B. Its general-MoE role is covered better by Ling. 0731 does not cover Ling's role at equal quality.\n- EVIDENCE ON THIS MACHINE: \"least-proven\" fits the DeepSeek builds better than Ling. The same bailingmoe3 architecture (Ling 3.0 Flash Q4_K_M, 77 GB) completed AA's AgentPerf-local on a 128 GB RTX Spark laptop (15.3 min, vs 14.9 on DGX Spark). No V4 or V4.1 run on an N1X or Surface exists.\n- LING'S REAL COSTS: it was released 2026-11-23. llama.cpp #33079 is still open with no fix PR: output loops after 5-15K tokens until a 16-byte rope.dimension_sections patch is applied to the laptop copy. The patch is exact for text, but vision loses its 2D positions.\n- OTHER CUTS LOSE MORE: Coder-Next alone leaves only 7.80 GB of slack. Coder-Next plus Nanbeige (86.58 GB, 28.59 GB slack) drops two earlier picks and leaves coding to an experimental pruned build. Nemotron (73.12 GB) is the platform's NVIDIA-validated recipe and leaves 15.13 GB. Smaller quants cannot free 58 GB: Coder-Next UD-Q4_K_XL, K2 Q4_K_M, Ling IQ4_XS and 0731 AD-IQ1_M_XL together save 39.67 GB. The ISTA V4.1 build is the costliest item, but it is the user's explicit \"latest DeepSeek\" ask.\n- RESULT: cutting 0731 instead gives 628.05 GB and 20.54 GB of slack (~8 days at 2.5 GB/day). Keep the proposal's cut only if an unpruned general-purpose DeepSeek V4 matters more than the better general model.",
+      "better_cut": "AtomicChat/DeepSeek-V4-Flash-0731-GGUF (AD-IQ2_XXS, 78.53 GB): cut it and keep bartowski/Ling-3.2-air-GGUF (81.27 GB). New total 628.05 GB, slack 20.54 GB.",
+      "issues": [
+        "Budget check, re-measured live. All 14 include sets were re-planned with hfmirror.py plan at their pinned commits: 81 files, 625.313 GB, every stated size matches. Live /mnt/retro-share free space is 1,148,591,071,232 B, so room = 648.59 GB and slack = 23.28 GB (3.6%). At the last run's measured placement rate (2,153.6 GB between 2026-11-27 14:52 and 2026-11-28 12:16, ~100 GB/h) the run takes ~6.2 h and uses ~0.65 GB of slack. At 2.5 GB/day the slack lasts ~9 days, so start promptly. None of these repos is on the NAS or in staging yet.",
+        "Run with the reservation fix that is still uncommitted in this worktree (scripts/models/hfmirror.py and tests/python/test_hfmirror.py). At HEAD 0fbc67d3, space_ok() counts a file twice once it is on the share but not yet read back. Near the end of this run the slack (20-23 GB) is smaller than many single files (Ling 39.8, Flash-Next 49.6, Coder-Next 50.0, K2 30.5 GB). If such a file is still verifying when the next file is requested, the run halts at the 500 GB floor and leaves that repo without SHA256SUMS. The diff's own comment records a 110 GB file doing exactly that. Land and test the fix first, or queue the largest repos first.",
+        "-lzm on is mandatory for the ISTA V4.1 build, not only for Flash-Next. In b12835, ggml-cuda sets mmap_support = (type != IGPU), and llama-model.cpp then resolves lazy auto to OFF ('resolve AUTO on systems without mmap support (e.g. iGPUs)'). Without -lzm on, the 110.6 GB Engram table is loaded into RAM and the model cannot run. The queue note's '~73 GB resident' holds only with -lzm on. Ollama has no lazy-mode setting, and no LM Studio path is confirmed for this layout.",
+        "Laptop SSD. The queue is 625.3 GB (582 GiB). With the 128 GiB page-file maximum that is ~710 GiB of a ~931 GiB 1 TB drive, so the earlier preflight figure of 'about 530 GB free' is stale. The ISTA build alone needs 183.7 GB locally. Copy only the models that will run.",
+        "If Ling is kept (recommended): llama.cpp #33079 is still open (last update 2026-11-26) with no fix PR. b12835's bailingmoe3.cpp is unpatched. Zero the 16 bytes of rope.dimension_sections in shard 1 of the laptop copy only, after its SHA-256 check. That is exact for text, but images lose their 2D positions until upstream fixes it.",
+        "If 0731 is kept instead: AtomicChat's README pairs AD-IQ1_M_XL with 80 GB ('last rung that stays coherent') and AD-IQ2_XS with 96 GB ('usable, noticeable drift'); it recommends AD-IQ2_XXS for no RAM size. Its '-fa off' advice is stale: -fa off attempted a 234,712 MiB allocation at 128K. Run it with -np 1 (#25259 is open) and an explicit -c.",
+        "Benchmark caveats. AA v5.0.2 has no score for V4-Flash-0731 (its 50 is on v4.1) or for Qwen3-Coder-Next. The 32 for V4.1-Flash-1017 belongs to the full model; the pruned 192/384-expert IQ2_XXS build has only ISTA's own coding numbers at reasoning effort 50, and its general-knowledge loss is unmeasured.",
+        "DeepSeek-OCR-2: no ggml-org or unsloth GGUF exists (HF API 401); only an unvetted community one (sabafallah). Mirroring the official safetensors is right. Its config.json architecture is DeepseekOCR2ForCausalLM, which b12835's conversion/deepseek.py registers, so the host conversion produces the GGUF and mmproj.",
+        "Format, optional: Inkling 2 Mini is queued as safetensors. Native llama.cpp, the recommended runtime, cannot load them without a host conversion; otherwise it needs vLLM/SGLang in WSL2, which has not been tested on a Surface. ggml-org/Inkling-2-Mini-GGUF offers NVFP4 (17.63 GB) plus a BF16 mmproj (0.64 GB), 18.27 GB in a native format. It is unverified: neither its source checkpoint nor whether it carries the DSpark drafter has been checked."
+      ]
+    },
+    "skeptic": {
+      "confirmed_latest": true,
+      "missed": [],
+      "notes": [
+        "No newer DeepSeek release (checked 2026-11-28). Sorted by createdAt and lastModified, the live HF API for deepseek-ai still lists DeepSeek-V4.1-Flash-1017 as the newest repo. It was created 2026-10-17; its latest commit, 08c8657f on 2026-11-10, only adds chat_template.jinja. DeepSeek's api-docs updates page has nothing newer than 2026-11-13, an application-API bundle (search, OCR, ASR, TTS) with no new weights; a CSDN news roundup confirms 'DeepSeek 这一轮没有发新模型' (no new model this round). There is no V4.1-Pro, no public V4.1-Base and no V4/V4.1 distill or Lite. The deepseek-ai GitHub repos created since September are infrastructure only (DeepInfer, DeepSelect, DeepJIT, harness).",
+        "All 4 picks were re-measured with the template script at their pinned revisions, and each pin is still the repo HEAD: ISTA Coder @54229d38d588 = 183.691 GB, 11 files, MIT (last commit 2026-11-02); AtomicChat @17eb08debccb = 78.532 GB, 7 files, MIT (the 2026-10-28 commit that repacked the chat template into every rung); OCR-2 @aaa02f381194 = 6.789 GB, Apache-2.0; unsloth R1-0528-Qwen3-8B Q8_0 @eb48357c179d = 8.710 GB, MIT.",
+        "Only two DeepSeek-V4.1 GGUFs fit under 85 GB resident (the Engram table read lazily) and load in mainline llama.cpp: ISTA GSQ-RCO Coder IQ2_XXS (72.12 GB + 0.97 mmproj) and nace-ai/DeepSeek-V4.1-Flash-Coding-GGUF IQ1_S-200E (71.81 GB). nace-ai claims parity with ISTA (37/38 LiveCodeBench v6 problems on the same seeds), but its evidence is thinner and one user reported malformed output. I scanned all 249 base_model:quantized derivatives of V4.1-Flash-1017 and every other build is over the ceiling: darrellbest CoderPlus240 is 88.65 GB (Strata-only, its card says it was not tested on llama.cpp); zephel01 JA256, the only general-purpose pruned build, is 96.5 GB resident; patrickbdevaney REAP192-L3 is 91.86 GB; cliecy's codezh-192 is about 88.6 GB; the smallest unpruned build, ISTA IQ1_M, is 120.72 GB. The many Uncensored/abliterated copies are the same sizes as these. So the ISTA Coder pick is correct.",
+        "Verified in b12835 source: deepseek41.cpp creates per_layer_token_embd (all the Engram tables) with TENSOR_READ_LAZY, and deepseek4.cpp (V4-Flash) has no lazily read tensor, so the 78.53 GB AtomicChat build is fully resident. The loader keeps lazy reads working even when --load-mode is not mmap. A header read shows ISTA's Engram file is a PLE-only shard: 1 tensor (per_layer_token_embd.weight, IQ4_NL), split.no=5, split.tensors.count=1043. b12835's PLE-only split handling (PR #31185) should therefore accept `-m IQ2_XXS\\...-00001-of-00006.gguf --ple DeepSeek-V4.1-Flash-Engram-IQ4_NL.gguf`; that comes from reading the source and was not tested. The fallback is the README's `mklink /H IQ2_XXS\\DeepSeek-V4.1-Flash-1017-GSQ-RCO-Coder-IQ2_XXS-00006-of-00006.gguf DeepSeek-V4.1-Flash-Engram-IQ4_NL.gguf`. Either is needed because the mirror keeps the Engram at the repo root.",
+        "Usage caveats for the ISTA Coder: a DGX Spark (GB10, the same silicon) user measured about 27-31 tok/s, passed 4/5 coding tasks, and reported heavy overthinking. ISTA's own evaluations used --reasoning-effort 50, so use that. zephel01 measured the Coder's general-text KL at 0.582 and found it answered Japanese prompts in Chinese. It is a code, agent and vision build, not a general chat model.",
+        "The V4-Flash pick holds. On AtomicChat's own KLD harness (dsv4-eval-artifacts @68a63efe): AD-IQ2_XXS (78.53 GB) scores KLD 0.454 / top-1 77.5%, better than the larger unsloth UD-IQ1_S (82.54 GB, 0.486 / 76.2%) and better than AD-IQ1_M_XL (72.76 GB, 0.535). The only better builds sit right at the 85 GB ceiling and were already considered upstream: prometheusAIR 0731 IQ2_XXS-slim (84.653 GB, 0.398 / 79.1%), AD-IQ2_XS (85.14 GB, 0.395), and prometheusAIR Vision-Exp IQ2_XXS @eca443662a65, which uses the same recipe on the newer vision base (84.65 GB + 0.93 mmproj = 85.586 GB). Community builds of 0731 that are newer and smaller are either not better or need a patched llama.cpp: zephel01 L72 (72.0 GB; its KL works out to roughly AD-IQ1_M_XL's), Synchopate MaxQ-v4 (62.27 GB, KLD 0.649, needs llama-modchip), takanori-ishikawa Pruned-155B (patched loader; its vanilla-compatible ZP256 file is 97 GiB), and mmnga-o REAP-W (needs a fork branch).",
+        "Optional and not proven: b12835 implements V4.1 DSpark drafting (src/models/dspark.cpp, used as `-md <dspark gguf> --spec-type draft-dspark`). Drafter candidates are ggml-org/DeepSeek-V4.1-Flash-1017-GGUF @6bc1f89d4b7a `dspark-DeepSeek-V4.1-Flash-1017-MXFP4.gguf` (7.906 GB, made by the official converter from source 08c8657f) or unsloth `dspark-DeepSeek-V4.1-Flash-1017-Q8_0.gguf` (7.977 GB). Added to the Coder it comes to about 80 GB resident text-only, 81 GB with mmproj, which is still under the ceiling. But there is no llama.cpp speed measurement with the pruned Coder, and llama.cpp issue #28939 reported that DSpark gave no speed-up on V4-Flash Vision-Exp. Treat it as an experiment, not a pick.",
+        "OCR-2: the safetensors pick converts on the host. b12835's conversion/deepseek.py registers DeepseekOCR2ForCausalLM, and mtmd support merged 2026-05-29 (PR #20975). If you want to skip the conversion, a ready mainline GGUF exists: moonbox-dev/DeepSeek-OCR-2-GGUF @cd260e6152ba, `deepseek-ocr-2-BF16.gguf` + `mmproj-deepseek-ocr-2-F16.gguf` = 6.804 GB, Apache-2.0, character error rate (CER) measured, needs b12621 or later. Avoid sabafallah/DeepSeek-OCR-2-GGUF: its card says it was made for the PR branch before the merge.",
+        "Small models: DeepSeek has published no small chat model newer than R1-0528-Qwen3-8B. The 2026-06-28 DSpark/DFlash/Eagle3 repos are drafters for Qwen3 and Gemma targets, not standalone models. ahpah 'DeepSeek-V4.1-4B' and Jackrong 'V4.1-Flash-1017-Distill-Qwen-9B' are Qwen3.5 fine-tunes, not DeepSeek releases. NVIDIA's local-ai-inference-recipes has no DeepSeek RTX Spark recipe; its DeepSeek recipes are multi-GPU vLLM only."
+      ]
+    },
+    "review": {
+      "safe": false,
+      "bugs": [
+        {
+          "where": "scripts/models/hfmirror.py:574 (uploader now releases as soon as the put returns), together with the verifier's re-put loop at :598-606, which now has no reservation",
+          "issue": "(a) The share can fall below the floor, silently. The change assumes that once a put returns, nas_free() counts the file. That is false exactly when the read-back fails, which is the only time the verifier re-puts. Either the put said OK but nothing, or a short file, landed (verify: 'absent on the share' / wrong size), so neither nas_free() nor inflight counts the file. Or a full-size bad copy is on the share, and the re-put rewrites it from offset 0: Samba's client.c opens a plain put O_TRUNC, unlike reput. That is from the source, not measured here; no local smbd. Either way, the re-put writes bytes no reservation covers. Every downloader space_ok() between the uploader's release and the re-put landing counts those bytes as free. That window is minutes for a big file, and the downloader keeps admitting files while the uploader drains upq; nas_turn() does not block space_ok() even with NAS_SERIAL=1. HEAD kept the reservation until after the re-put, so it was covered. The overshoot is up to the re-put file's size. By the same mechanism it can reach the sum of several files if the NAS dropped a run of puts (up to ~4: vq depth 3 plus the one being verified). No halt and no banner fire, although the module promises to STOP loudly rather than cross the floor.",
+          "scenario": "Measured with the real uploader() and verifier() of both HEAD and the change, against a simulated share whose free space is what is on it: /tmp/claude-1000/-home-voidsstr-development-retro-agent/f5985be5-2833-40de-a686-2a4a0f4553c3/scratchpad/harness_reput.py. Setup: 160 GB above the 500 GB floor, A = 100 GB, B = 150 GB. A's first read-back fails, and the downloader's space_ok(B) runs during A's re-put. HEAD: B refused, run STOPPED, 60 GB left above the floor. The change: B admitted, no stop, the share ends 90 GB BELOW the floor. The 'dropped' and 'corrupt' variants give identical results. In practice this is rare: ~/.retro-fleet/hfmirror/hfmirror.log has 0 'verify FAILED' among 632 verified files. But it is the path that exists because this NAS has been seen to lose writes.",
+          "fix": "Keep the early release for the normal path, but give the re-put its own reservation and floor check. In the verifier's retry loop, before each self.nas.put(local, dest): `if not self.space_ok(f['size']): break` (halts loudly), then `self.reserve(f['size'])`, then the put in `try: ... finally: self.release(f['size'])`. Reserve the full size even when a full-size bad copy is on the share, because the put's open truncates it. This also closes the 'dropped' window: files admitted after the uploader's release are in inflight by then, so the re-put is refused rather than crossing the floor. An alternative for the dropped/short case is to release in the uploader only once os.path.getsize(mnt_path(dest)) == f['size']; the re-put still needs its own reservation for the truncation window."
+        },
+        {
+          "where": "tests/python/test_hfmirror.py:157-182 (test_space_is_reserved_until_the_put_lands_then_counted_once)",
+          "issue": "(Test coverage, not a runtime bug.) The new test only checks reserve()/release()/space_ok() arithmetic by calling them by hand. It never runs uploader() or verifier(), so it does not pin WHERE the release happens, and that placement is the whole change. Moving a release is exactly what produces a leak or a double release, and neither one fails the test. A double release is the dangerous one: inflight goes negative and space_ok() then admits more than the floor allows.",
+          "scenario": "Two mutants in a scratch copy of the layout: /tmp/claude-1000/-home-voidsstr-development-retro-agent/f5985be5-2833-40de-a686-2a4a0f4553c3/scratchpad/mut_leak (the uploader's release removed) and .../scratchpad/mut_double (done_with releasing again, as before the change). Both pass all 21 tests. Run through the real three-thread Runner.run() harness, they end with inflight = +113 and -113 respectively; the change as written ends at 0.",
+          "fix": "Add a pipeline-level test, along the lines of /tmp/claude-1000/-home-voidsstr-development-retro-agent/f5985be5-2833-40de-a686-2a4a0f4553c3/scratchpad/harness_accounting.py. It needs a fake Nas (put lands/fails/drops), a fake Nas.verify over a dict-backed share, stubbed Runner.download/prepare, and nas_free derived from the share. Run Runner.run(), or uploader()+verifier() on pre-filled queues, and assert inflight == 0 at the end and never below 0. Add one case where a read-back fails and the next file's space_ok lands inside the re-put, asserting it is refused. Per CLAUDE.md, also add the row to tests/README.md's fix->test table."
+        }
+      ],
+      "notes": [
+        "Tests: `cd tests && python3 -m pytest -q python/test_hfmirror.py` gives 21 passed.",
+        "(b) No leak or double release on any path, verified by running the real Runner.run() (downloader + uploader + verifier threads, iterate_repos with the drain barrier and both retry passes) with distinct sizes per file, so every release is matched to its reserve. Paths covered: normal; download failing 3x then succeeding on retry; put failing 3x then succeeding on retry; put dropped -> verify fail -> re-put; corrupt on put + both re-puts -> FILE FAILED -> retry-pass verify-only fail -> delete -> second retry pass re-download; verify-only good and bad copies already on the share; halt mid-download (download() returns None); floor refusal; DISK FULL put. Results: reserves == releases (9/9, 2/2, 2/2, 3/3), inflight 0 at the end, never negative. AST check: the new uploader release is inside `if kind == 'file'`, so 'end'/'barrier' jobs (f=None) never touch it. Verify-only jobs (local=None) go straight to vq: never reserved, never released.",
+        "Keep this ordering in space_ok(): it reads inflight (under the lock) BEFORE calling nas_free(). Because the uploader releases only after the put has returned, the race with a landing put is benign: the file is counted once or twice, never zero times. Swapping those two reads would let a just-landed file be counted zero times.",
+        "The release-at-put premise also needs the NAS's statfs to count acknowledged writes at once. That holds for ext4/XFS-style accounting. Linux CIFS does not cache statfs client-side, and Samba's dfree cache time defaults to 0. On btrfs/ZFS-style lazy accounting only the NAS's unflushed tail lags, bounded by its RAM, which is negligible against a 500 GB floor. Not reported as a bug. The read-back mount is vers=2.0, cache=strict, actimeo=1, so Nas.verify's 60 s size wait is not a source of false verify failures.",
+        "Pre-existing, not caused by this change (code reading only, not run): an OSError from hash_file() during read-back is not caught in verifier(). Examples: EIO/EHOSTDOWN on the CIFS mount, or the file vanishing between getsize and open. The verifier thread then dies, the uploader blocks on the full vq, the downloader on upq, and run()/drain() hang forever.",
+        "Nothing in the real state dir was touched. All harness state lived in the scratchpad, and ~/.retro-fleet/hfmirror/hfmirror.log was last written at 15:36, before the harnesses ran. No hfmirror run was in progress. No repo files were edited. To re-run the evidence: `python3 -I <harness> /home/voidsstr/development/retro-agent/.claude/worktrees/hfmirror /tmp/claude-1000/-home-voidsstr-development-retro-agent/f5985be5-2833-40de-a686-2a4a0f4553c3/scratchpad` with harness_reput.py or harness_accounting.py from that scratchpad. The HEAD copy used for comparison is /tmp/claude-1000/-home-voidsstr-development-retro-agent/f5985be5-2833-40de-a686-2a4a0f4553c3/scratchpad/hfmirror_head.py."
+      ]
+    }
+  },
+  "workflowProgress": [
+    {
+      "type": "workflow_phase",
+      "index": 1,
+      "title": "Verify"
+    },
+    {
+      "type": "workflow_phase",
+      "index": 2,
+      "title": "Audit"
+    },
+    {
+      "type": "workflow_phase",
+      "index": 3,
+      "title": "Synthesize"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 1,
+      "label": "audit:plan",
+      "phaseIndex": 2,
+      "phaseTitle": "Audit",
+      "agentId": "a9e60e6387a8b3ffd",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1795898313919,
+      "queuedAt": 1795898313886,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "lastToolSummary": "Ling is not the least-loss cut. DeepSeek-V4-Flash-0731 AD-I…",
+      "promptPreview": "Today is 2026-11-28. The target machine is a Microsoft Surface Laptop Ultra (NVIDIA RTX Spark N1X: 6,144-core Blackwell GPU, CUDA 12.1 / sm_121, 128 GB LPDDR5X shared at ~300 GB/s, Windows 11 on Arm). Its device profile (researched and adversarially checked earlier today) is in /tmp/claude-1000/-home-voidsstr-development-retro-agent/f5985be5-2833-40de-a686-2a4a0f4553c3/scratchpad/surface_profile_c…",
+      "promptFramed": true,
+      "lastProgressAt": 1795899325999,
+      "tokens": 343453,
+      "toolCalls": 75,
+      "durationMs": 1012080,
+      "resultPreview": "{\"budget_ok\":true,\"total_gb\":625.31,\"slack_gb\":23.28,\"coverage\":[{\"role\":\"reasoning\",\"models\":[\"Qwen3.8-Flash-Next UD-IQ4_XS (AA v5.0.2 28; Qwen Community licence)\",\"DeepSeek-V4.1-Flash-1017 GSQ-RCO Coder IQ2_XXS (full model AA v5.0.2 32; this pruned 192/384-expert build has no general score)\",\"DeepSeek-V4-Flash-0731 AD-IQ2_XXS (no v5 score; 50 on v4.1)\",\"Qwen3.8-27B UD-Q4_K_XL (AA 20)\",\"Nanbeige4…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 2,
+      "label": "audit:latest-deepseek",
+      "phaseIndex": 2,
+      "phaseTitle": "Audit",
+      "agentId": "af0d9d7aca3fcf20a",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1795898313919,
+      "queuedAt": 1795898313886,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "promptPreview": "Today is 2026-11-28. The target machine is a Microsoft Surface Laptop Ultra (NVIDIA RTX Spark N1X: 6,144-core Blackwell GPU, CUDA 12.1 / sm_121, 128 GB LPDDR5X shared at ~300 GB/s, Windows 11 on Arm). Its device profile (researched and adversarially checked earlier today) is in /tmp/claude-1000/-home-voidsstr-development-retro-agent/f5985be5-2833-40de-a686-2a4a0f4553c3/scratchpad/surface_profile_c…",
+      "promptFramed": true,
+      "lastProgressAt": 1795899687441,
+      "tokens": 437672,
+      "toolCalls": 71,
+      "durationMs": 1373519,
+      "resultPreview": "{\"confirmed_latest\":true,\"missed\":[],\"notes\":[\"No newer DeepSeek release (checked 2026-11-28). Sorted by createdAt and lastModified, the live HF API for deepseek-ai still lists DeepSeek-V4.1-Flash-1017 as the newest repo. It was created 2026-10-17; its latest commit, 08c8657f on 2026-11-10, only adds chat_template.jinja. DeepSeek's api-docs updates page has nothing newer than 2026-11-13, an applic…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 3,
+      "label": "audit:code-review",
+      "phaseIndex": 2,
+      "phaseTitle": "Audit",
+      "agentId": "a085e77b08b3fab7b",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1795898313919,
+      "queuedAt": 1795898313886,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "promptPreview": "Review this change to scripts/models/hfmirror.py (diff at /tmp/claude-1000/-home-voidsstr-development-retro-agent/f5985be5-2833-40de-a686-2a4a0f4553c3/scratchpad/space_fix.diff; the file is /home/voidsstr/development/retro-agent/.claude/worktrees/hfmirror/scripts/models/hfmirror.py and its tests are /home/voidsstr/development/retro-agent/.claude/worktrees/hfmirror/tests/python/test_hfmirror.py). C…",
+      "promptFramed": true,
+      "lastProgressAt": 1795899046237,
+      "tokens": 232309,
+      "toolCalls": 17,
+      "durationMs": 732314,
+      "resultPreview": "{\"safe\":false,\"bugs\":[{\"where\":\"scripts/models/hfmirror.py:574 (uploader now releases as soon as the put returns), together with the verifier's re-put loop at :598-606, which now has no reservation\",\"issue\":\"(a) The share can fall below the floor, silently. The change assumes that once a put returns, nas_free() counts the file. That is false exactly when the read-back fails, which is the only time…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 4,
+      "label": "verify:1-DeepSeek-V4.1-Flash-1017-GSQ-RCO-Coder-GGUF",
+      "phaseIndex": 1,
+      "phaseTitle": "Verify",
+      "agentId": "a60519f939ba55fd1",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1795898313988,
+      "queuedAt": 1795898313975,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "lastToolSummary": "ISTA-DASLab/DeepSeek-V4.1-Flash-1017-GSQ-RCO-Coder-GGUF",
+      "promptPreview": "Today is 2026-11-28. The target machine is a Microsoft Surface Laptop Ultra (NVIDIA RTX Spark N1X: 6,144-core Blackwell GPU, CUDA 12.1 / sm_121, 128 GB LPDDR5X shared at ~300 GB/s, Windows 11 on Arm). Its device profile (researched and adversarially checked earlier today) is in /tmp/claude-1000/-home-voidsstr-development-retro-agent/f5985be5-2833-40de-a686-2a4a0f4553c3/scratchpad/surface_profile_c…",
+      "promptFramed": true,
+      "lastProgressAt": 1795899915994,
+      "tokens": 454845,
+      "toolCalls": 109,
+      "durationMs": 1602006,
+      "resultPreview": "{\"repo\":\"ISTA-DASLab/DeepSeek-V4.1-Flash-1017-GSQ-RCO-Coder-GGUF\",\"verdict\":\"corrected\",\"resident_gb\":73.8,\"carveout_needed\":\"The 64 GB default works if the 98,304 MB page file is set: 4.9-7.1 GiB spills into shared memory (13-15% slower reads on that part), and WDDM charges all ~73-75 GB to commit. Set 'Dedicated GPU memory' to about 80 GB to keep everything in dedicated memory; that leaves Windo…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 5,
+      "label": "verify:2-DeepSeek-V4-Flash-0731-GGUF",
+      "phaseIndex": 1,
+      "phaseTitle": "Verify",
+      "agentId": "ab40d29daf72c6467",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1795898313988,
+      "queuedAt": 1795898313975,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "lastToolSummary": "AtomicChat/DeepSeek-V4-Flash-0731-GGUF",
+      "promptPreview": "Today is 2026-11-28. The target machine is a Microsoft Surface Laptop Ultra (NVIDIA RTX Spark N1X: 6,144-core Blackwell GPU, CUDA 12.1 / sm_121, 128 GB LPDDR5X shared at ~300 GB/s, Windows 11 on Arm). Its device profile (researched and adversarially checked earlier today) is in /tmp/claude-1000/-home-voidsstr-development-retro-agent/f5985be5-2833-40de-a686-2a4a0f4553c3/scratchpad/surface_profile_c…",
+      "promptFramed": true,
+      "lastProgressAt": 1795899787776,
+      "tokens": 453757,
+      "toolCalls": 132,
+      "durationMs": 1470078,
+      "resultPreview": "{\"repo\":\"AtomicChat/DeepSeek-V4-Flash-0731-GGUF\",\"verdict\":\"confirmed\",\"resident_gb\":78.1,\"carveout_needed\":\"The build fits, but only in the ceiling band, not at the comfortable default. Resident GPU weights are 78.09 GB: the 78.53 GB file minus the 0.43 GB Q6_K token_embd, which llama.cpp always keeps in host memory. deepseek4 has no lazily read tensors to subtract. Total CUDA footprint with -np …"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 6,
+      "label": "verify:3-DeepSeek-OCR-2",
+      "phaseIndex": 1,
+      "phaseTitle": "Verify",
+      "agentId": "a29a8c0fb29e86a6f",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1795898313988,
+      "queuedAt": 1795898313975,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "lastToolSummary": "deepseek-ai/DeepSeek-OCR-2",
+      "promptPreview": "Today is 2026-11-28. The target machine is a Microsoft Surface Laptop Ultra (NVIDIA RTX Spark N1X: 6,144-core Blackwell GPU, CUDA 12.1 / sm_121, 128 GB LPDDR5X shared at ~300 GB/s, Windows 11 on Arm). Its device profile (researched and adversarially checked earlier today) is in /tmp/claude-1000/-home-voidsstr-development-retro-agent/f5985be5-2833-40de-a686-2a4a0f4553c3/scratchpad/surface_profile_c…",
+      "promptFramed": true,
+      "lastProgressAt": 1795900679498,
+      "tokens": 395318,
+      "toolCalls": 103,
+      "durationMs": 2361798,
+      "resultPreview": "{\"repo\":\"deepseek-ai/DeepSeek-OCR-2\",\"verdict\":\"confirmed\",\"resident_gb\":11.4,\"carveout_needed\":\"None. The default 64 GB dedicated carveout holds the whole working set with room to spare. Projected peak for BF16 text + BF16 mmproj at -c 8192 on a worst-case 6-tile page: about 11.4 GB with flash attention off (the PR recipe), 10.5 GB with it on. Q8_0 text is about 2.5 GB less. No slider change is n…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 7,
+      "label": "verify:4-DeepSeek-R1-0528-Qwen3-8B-GGUF",
+      "phaseIndex": 1,
+      "phaseTitle": "Verify",
+      "agentId": "a1ce717ee3888ad04",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1795898313988,
+      "queuedAt": 1795898313975,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "lastToolSummary": "unsloth/DeepSeek-R1-0528-Qwen3-8B-GGUF",
+      "promptPreview": "Today is 2026-11-28. The target machine is a Microsoft Surface Laptop Ultra (NVIDIA RTX Spark N1X: 6,144-core Blackwell GPU, CUDA 12.1 / sm_121, 128 GB LPDDR5X shared at ~300 GB/s, Windows 11 on Arm). Its device profile (researched and adversarially checked earlier today) is in /tmp/claude-1000/-home-voidsstr-development-retro-agent/f5985be5-2833-40de-a686-2a4a0f4553c3/scratchpad/surface_profile_c…",
+      "promptFramed": true,
+      "lastProgressAt": 1795899669548,
+      "tokens": 380579,
+      "toolCalls": 103,
+      "durationMs": 1351847,
+      "resultPreview": "{\"repo\":\"unsloth/DeepSeek-R1-0528-Qwen3-8B-GGUF\",\"verdict\":\"confirmed\",\"resident_gb\":8.71,\"carveout_needed\":\"None. Keep the default 64 GB carveout (62.5 GiB dedicated). The whole footprint fits in dedicated memory, nothing spills to shared memory, and no page-file change is needed for this model alone. Measured with llama-fit-params at b12835, flash attention on, f16 KV, ubatch 512: weights on the…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 8,
+      "label": "synthesize",
+      "phaseIndex": 3,
+      "phaseTitle": "Synthesize",
+      "agentId": "a13b52e5142dbea94",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1795900679525,
+      "queuedAt": 1795900679508,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "lastToolSummary": "# Addendum: The 128 GB Set and the Latest DeepSeek Models o…",
+      "promptPreview": "Today is 2026-11-28. The target machine is a Microsoft Surface Laptop Ultra (NVIDIA RTX Spark N1X: 6,144-core Blackwell GPU, CUDA 12.1 / sm_121, 128 GB LPDDR5X shared at ~300 GB/s, Windows 11 on Arm). Its device profile (researched and adversarially checked earlier today) is in /tmp/claude-1000/-home-voidsstr-development-retro-agent/f5985be5-2833-40de-a686-2a4a0f4553c3/scratchpad/surface_profile_c…",
+      "promptFramed": true,
+      "lastProgressAt": 1795902133464,
+      "tokens": 425806,
+      "toolCalls": 52,
+      "durationMs": 1453939,
+      "resultPreview": "{\"queue\":[{\"repo\":\"ISTA-DASLab/DeepSeek-V4.1-Flash-1017-GSQ-RCO-Coder-GGUF\",\"include\":[\"IQ2_XXS/*\",\"DeepSeek-V4.1-Flash-Engram-IQ4_NL.gguf\",\"mmproj-DeepSeek-V4.1-Flash-1017-BF16.gguf\",\"chat_template.jinja\",\"expert-selection/*\",\"README.md\",\".gitattributes\"],\"exclude\":[],\"revision\":\"54229d38d588a66d1c6cff08af7b281b9326c656\",\"size_gb\":183.691,\"note\":\"DeepSeek-V4.1-Flash-1017, the newest DeepSeek (202…"
+    }
+  ],
+  "totalTokens": 3123739,
+  "totalToolCalls": 662
+}
