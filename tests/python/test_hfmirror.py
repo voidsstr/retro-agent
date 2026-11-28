@@ -152,3 +152,31 @@ def test_add_refuses_filters_that_keep_nothing(hm, tmp_path, monkeypatch):
     with pytest.raises(SystemExit):
         hm.cmd_add(A())
     assert hm.load_queue()["items"] == []
+
+
+def test_space_is_reserved_until_the_put_lands_then_counted_once(hm, tmp_path, monkeypatch):
+    # 10 GB of real room above the floor; a 60 GB file is downloaded and written.
+    # Log and state go to tmp_path: a refusal banners, and it must not land in the
+    # real ~/.retro-fleet/hfmirror log, where it would read as a stopped run.
+    monkeypatch.setattr(hm, "STATE_DIR", str(tmp_path))
+    monkeypatch.setattr(hm, "LOG", str(tmp_path / "hfmirror.log"))
+    GBn = 10 ** 9
+    free = {"nas": hm.NAS_FLOOR + 70 * GBn}
+    monkeypatch.setattr(hm, "nas_free", lambda: free["nas"])
+    monkeypatch.setattr(hm, "local_free", lambda: 10 ** 15)
+
+    r = hm.Runner(store=None, nas=None)
+    assert r.space_ok(60 * GBn)
+    r.reserve(60 * GBn)                    # downloading: the share does not have it yet
+    free["nas"] -= 60 * GBn                # the put landed: the share counts it now
+    r.release(60 * GBn)
+    assert r.inflight == 0
+    assert r.space_ok(5 * GBn)             # 10 GB really left. The old code kept the 60 GB
+    assert not r.stop.is_set()             # reserved until read-back and stopped right here
+
+    still = hm.Runner(store=None, nas=None)
+    free["nas"] = hm.NAS_FLOOR + 70 * GBn
+    still.reserve(60 * GBn)                # NOT yet written: it must still count
+    assert not still.space_ok(20 * GBn)    # 70 - 60 - 20 < 0: refused...
+    assert still.stop.is_set()             # ...and a refusal ends the run, loudly
+    assert "STOPPED" in (tmp_path / "hfmirror.log").read_text()

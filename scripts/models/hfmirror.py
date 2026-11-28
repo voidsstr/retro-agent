@@ -386,7 +386,12 @@ class Runner:
         self.vq = queue.Queue(maxsize=STAGE_DEPTH)
         self.stop = threading.Event()
         self.stop_reason = None
-        self.inflight = 0              # bytes downloaded or downloading, not yet on the share
+        # Bytes RESERVED for files that are downloading or waiting to be written - not
+        # yet on the share. Released the moment the put returns: from then on the
+        # share's own free space already counts them, and keeping them reserved until
+        # the read-back finished counted every big file twice (a 110 GB file waiting
+        # for its hash stopped a run with plenty of real room).
+        self.inflight = 0
         self.lock = threading.Lock()
         self.rates = {"download": Rate(), "upload": Rate(), "verify": Rate()}
         self.current = {"download": None, "upload": None, "verify": None}
@@ -407,6 +412,14 @@ class Runner:
 
     def staging_path(self, repo, name):
         return os.path.join(STAGING, *repo.split("/"), *name.split("/"))
+
+    def reserve(self, size):
+        with self.lock:
+            self.inflight += size
+
+    def release(self, size):
+        with self.lock:
+            self.inflight -= size
 
     def space_ok(self, size):
         with self.lock:
@@ -510,8 +523,7 @@ class Runner:
                         continue
                     if not self.space_ok(f["size"]):
                         break
-                    with self.lock:
-                        self.inflight += f["size"]
+                    self.reserve(f["size"])
                     self.current["download"] = "%s/%s" % (repo, f["name"])
                     local = None
                     for attempt in range(1, MAX_TRIES + 1):
@@ -523,8 +535,7 @@ class Runner:
                                 % (attempt, MAX_TRIES, repo, f["name"], e))
                     self.current["download"] = None
                     if not local:
-                        with self.lock:
-                            self.inflight -= f["size"]
+                        self.release(f["size"])
                         if not self.stop.is_set():
                             self.store.fail(repo, f["name"], "download failed %d times" % MAX_TRIES)
                         continue
@@ -558,6 +569,9 @@ class Runner:
                         break
                     time.sleep(10)
                 self.current["upload"] = None
+                # landed (now counted by the share's free space) or failed (never will
+                # be): either way it no longer needs a reservation
+                self.release(f["size"])
                 if not ok:
                     self.store.fail(repo, f["name"], "smbclient put failed")
                     self.done_with(local, f)
@@ -583,8 +597,18 @@ class Runner:
             tries = 1
             while not ok and local and tries < MAX_TRIES:
                 log("verify FAILED (%s): %s - writing it again" % (why, dest))
-                with self.nas_turn():
-                    put_ok, out = self.nas.put(local, dest)
+                # The failed copy may not be counted by the share at all (a put that
+                # said OK and landed nothing, or a short file), so a re-put is a NEW
+                # write: check the floor and reserve it like any download. Its first
+                # reservation was released when the first put returned.
+                if not self.space_ok(f["size"]):
+                    break
+                self.reserve(f["size"])
+                try:
+                    with self.nas_turn():
+                        put_ok, out = self.nas.put(local, dest)
+                finally:
+                    self.release(f["size"])
                 if not put_ok:
                     log(out[-800:])
                 with self.nas_turn():
@@ -604,13 +628,13 @@ class Runner:
             self.done_with(local, f)
 
     def done_with(self, local, f):
+        """Delete the staging copy. Space accounting is NOT touched here: the
+        reservation was released when the put returned."""
         if local:
             try:
                 os.unlink(local)
             except OSError:
                 pass
-            with self.lock:
-                self.inflight -= f["size"]
 
     # ---- queue walking
     def iterate_repos(self):
