@@ -413,6 +413,26 @@ class Runner:
     def staging_path(self, repo, name):
         return os.path.join(STAGING, *repo.split("/"), *name.split("/"))
 
+    def drop_stale_staging(self, repo, f):
+        """Delete the staging copy (and any .part) of a file the share already holds
+        VERIFIED. A run stopped between a file's put and its read-back leaves its staging
+        copy; the next run proves the share copy with no local file and, before this,
+        never removed the staged one: three shards (39 GB) sat in staging for days after
+        two restarts (2026-11-24, 2026-11-27). Only ever called once the share copy is
+        recorded verified, so the staged bytes are redundant."""
+        p = self.staging_path(repo, f["name"])
+        for q in (p, p + ".part"):
+            try:
+                n = os.path.getsize(q)
+                os.unlink(q)
+            except FileNotFoundError:
+                continue
+            except OSError as e:
+                log("could not remove a stale staging copy %s: %s" % (q, e))
+                continue
+            log("removed a stale staging copy (%.2f GB; the share copy is verified): %s"
+                % (n / GB, q))
+
     def reserve(self, size):
         with self.lock:
             self.inflight += size
@@ -511,6 +531,7 @@ class Runner:
                     if self.stop.is_set():
                         break
                     if self.store.verified(repo, f["name"]):
+                        self.drop_stale_staging(repo, f)
                         continue
                     dest = dest_path(repo, f["name"])
                     try:
@@ -618,6 +639,10 @@ class Runner:
             if ok:
                 self.store.mark(repo, f["name"], why, f["size"])
                 log("verified %s (%.2f GB)" % (dest, f["size"] / GB))
+                if local is None:
+                    # proven on the share after a restart: the run that put it may
+                    # have left its staging copy behind
+                    self.drop_stale_staging(repo, f)
             else:
                 banner("FILE FAILED VERIFICATION: %s - %s" % (dest, why))
                 if local is None:

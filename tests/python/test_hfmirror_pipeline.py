@@ -228,3 +228,29 @@ def test_a_reput_after_a_lost_write_never_crosses_the_floor(hm):
     assert h.counts["put:big"] == 1                     # the unsafe re-put never happened
     assert "floor" in (h.r.stop_reason or "")
     assert "big" in st["failed"] and "big" not in st["files"]
+
+
+def test_a_resumed_run_leaves_no_staging_copy_behind(hm):
+    # A run stopped between a file's put and its read-back leaves the staging copy. The
+    # next run proves the share copy with NO local file, and before the fix never removed
+    # the staged one: three shards, 39 GB, sat in staging for days after two restarts
+    # (found 2026-11-28). r1 = on the share at full size but never recorded; r2 = recorded
+    # verified by an earlier run, with its staged copy and a half download left; r3 = an
+    # ordinary file this run downloads, which must still be cleaned up as before.
+    files = [F("r1", 51), F("r2", 52), F("r3", 53)]
+    h = build(hm, files, {}, floor=1000, room=10 ** 5, preshare=[("r1", True), ("r2", True)])
+    h.r.store.mark("o/r", "r2", "x" * 64, 52)
+    stale = [h.r.staging_path("o/r", "r1"), h.r.staging_path("o/r", "r2"),
+             h.r.staging_path("o/r", "r2") + ".part"]
+    for p, n in zip(stale, (51, 52, 7)):
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        with open(p, "wb") as fh:
+            fh.write(b"\0" * n)
+    st, leaks = run(h)
+    assert not h.problems and not leaks and h.r.inflight == 0
+    assert set(st["files"]) == {"r1", "r2", "r3"} and h.r.stop_reason is None
+    assert [p for p in stale if os.path.exists(p)] == []       # the fix
+    assert not os.path.exists(h.r.staging_path("o/r", "r3"))   # the ordinary path, unchanged
+    # proven where they lie, never fetched or written again
+    assert h.counts["dl:r1"] == h.counts["dl:r2"] == 0
+    assert h.counts["put:r1"] == h.counts["put:r2"] == 0
