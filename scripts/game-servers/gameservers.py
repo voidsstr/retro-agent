@@ -706,6 +706,30 @@ C2_HOST_IP = os.environ.get("RETRO_C2_HOST_IP", "192.168.1.132")
 C2_IPX_SOCKET = 0x2FFE      # the IPX socket Carma2 binds (IPXWrapper log: /12286)
 
 
+_LOOPBACK = ("127.0.0.1", "localhost")
+
+
+def _lan_bind_ip():
+    """The address a LAN-only server (srcds) binds: the same rule as
+    scripts/game-servers/css/run-css-server.sh - the fleet IP when this host
+    holds it, else the source address of the route to the gateway."""
+    try:
+        out = subprocess.run(["ip", "-4", "-o", "addr", "show"],
+                             capture_output=True, text=True, timeout=3).stdout
+        held = {f.split("/")[0] for line in out.splitlines()
+                for f in line.split()[3:4]}
+        if C2_HOST_IP in held:
+            return C2_HOST_IP
+        out = subprocess.run(["ip", "-4", "route", "get", "192.168.1.1"],
+                             capture_output=True, text=True, timeout=3).stdout
+        parts = out.split()
+        if "src" in parts:
+            return parts[parts.index("src") + 1]
+    except Exception:
+        pass
+    return None
+
+
 def _iface_of(ip):
     """(interface, broadcast address) of the NIC that carries `ip`, or None."""
     try:
@@ -871,7 +895,11 @@ SERVERS = [
     # NO FLEET BOX CAN JOIN THIS: a CS:S client needs Steam, and Valve dropped
     # XP/Vista in 2019 and Win7/8.1 in 2024. It is for a modern client on the LAN.
     {"unit": "css-server",         "label": "CS: Source",      "engine": "source",
-     "probe": "a2s", "port": 27025, "join": 27025, "slow_start_sec": 120},
+     "probe": "a2s", "port": 27025, "join": 27025, "slow_start_sec": 120,
+     # srcds binds ONLY the LAN address (run-css-server.sh -ip), never 0.0.0.0,
+     # so the watchdog's loopback probe (RETRO_GAMESERVER_HOST=127.0.0.1) never
+     # got an answer and restarted a healthy server ~96x/day (11-07..11-30).
+     "bind": "lan"},
     # Half-Life Deathmatch. The QUERY port is 27021 and the JOIN port is
     # 27020 (the proxy), same split as the CS units. NOTE the staged
     # HalfLife1 tree CANNOT reach this - it is the WON build, protocol 45,
@@ -1252,8 +1280,11 @@ def collect(servers=None, proxies=None, timeout=DEFAULT_TIMEOUT, host=None):
             rows.append(rec)
             continue
         rec["installed"] = True
+        probe_host = host
+        if spec.get("bind") == "lan" and (host or HOST) in _LOOPBACK:
+            probe_host = _lan_bind_ip() or host
         try:
-            info = PROBES[spec["probe"]](spec["port"], timeout, host)
+            info = PROBES[spec["probe"]](spec["port"], timeout, probe_host)
         except Exception:
             info = None
         if info:
