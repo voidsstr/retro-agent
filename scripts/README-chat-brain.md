@@ -39,6 +39,14 @@ retro_chat.exe ─ retro_agent.exe ─ retro_chat_daemon.py ─┬─ inbox/  �
   works" (it already looks for that file).
 - Live status: each tool call writes a `status_outbox` one-shot the daemon shows
   as `[subagent: running: Bash]` on the retro screen; the full answer follows.
+- A second source shares the same files: **web admin chats** from the LAN party
+  site, written by `retro_brain_web_bridge.py` under keys `web-<chatId>` (see
+  "Web admin chats" below). A retro PC's prompts are unchanged in every way -
+  `tests/python/test_chat_brain_unchanged.py` proves it against the pre-change
+  brain, byte for byte.
+- Each prompt is answered by a **backend**: Claude (the Agent SDK path above,
+  the default) or a **local model served by Ollama** on a LAN host. With no
+  config file every prompt goes to Claude, exactly as before (see "Backends").
 
 ## Fleetbook — persistent memory of solved problems
 
@@ -151,7 +159,10 @@ an nsc-assistant worktree to test a daemon change before it lands).
 | File | Purpose |
 |------|---------|
 | `retro_chat_brain.py` | The processor service: inbox → Agent SDK loop → outbox. |
-| `retro_brain_tools.py` | In-process MCP server exposing the fleet as tools (`retro_list_machines`, `retro_command`, `retro_screenshot`, `retro_upload`, `retro_download`, `ai_*`). |
+| `retro_brain_tools.py` | The fleet tools (`retro_list_machines`, `retro_command`, `retro_screenshot`, `retro_upload`, `retro_download`, `ai_*`, plus the OMEN fan tools when present): `build_retro_tools()` returns them, `build_retro_server()` serves the same objects as the in-process MCP server. |
+| `retro_brain_backends.py` | The backend registry (Claude / Ollama), shared with the web bridge. |
+| `retro_brain_ollama.py` | The local-model backend: a native Ollama `/api/chat` tool loop with `SessionPool`'s interface. |
+| `../config/retro-chat-brain/backends.example.json` | The documented backends config, to copy to `~/.config/retro-chat-brain/backends.json`. |
 | `retro-chat-brain.service` | `systemctl --user` unit (matches the game-server convention). |
 | `retro_chat_brain_supervisor.sh` | Bash auto-restart fallback if you don't use systemd. |
 | `.brain-venv/` | Dedicated virtualenv (git-ignored). |
@@ -243,3 +254,189 @@ route origin-host tool calls through the daemon's existing connection.)
 | `RETRO_BRAIN_SESSIONS` | `~/.retro-fleet/brain-sessions.json` | where the session ids are kept |
 | `RETRO_CHAT_ROOT` | `/tmp/retro-chat` | must match the daemon |
 | `ANTHROPIC_API_KEY` | (unset) | uses `claude` CLI login if absent |
+| `RETRO_BRAIN_BACKENDS` | `~/.config/retro-chat-brain/backends.json` | the backends config (absent = Claude only) |
+| `RETRO_BRAIN_BACKEND` | (unset) | overrides the config's `default` backend id |
+| `RETRO_BRAIN_OLLAMA_STATE` | `~/.retro-fleet/brain-ollama` | local-model conversations, one `<key>.json` (0600) per chat |
+| `RETRO_BRAIN_WEB_MAX_CONCURRENT` | `2` | web admin prompts running at once (`0` = no cap); retro PCs are never held by it |
+| `RETRO_BRAIN_WEB_IDLE_CLOSE` | `600` | close a web chat's idle `claude` process after this many seconds |
+| `RETRO_BRAIN_WEB_MAX_LIVE` | `4` | web chats that keep a live `claude` (280-650 MB each) at once; the least recently used idle one is closed first and resumes from its saved session (`0` = no cap) |
+| `RETRO_BRAIN_WEB_STATE` | `~/.retro-fleet/brain-web` | one backend-neutral transcript (0600) per web chat, for a change of model |
+
+## Web admin chats (the LAN party site)
+
+The site's admin-only **Fleet brain** page talks to this brain through
+`retro_brain_web_bridge.py`, an outbound long-poll from this host to the site
+(no listener, no tunnel). The bridge speaks the daemon's file contract:
+
+- **Inbox** (written atomically: a temp name that does NOT match `*.json`, e.g.
+  `<name>.json.tmp<pid>`, then `os.replace`):
+  `inbox/web-<chatId>-<userMessageId>.json`
+  ```json
+  {"host": "web-<chatId>", "seq": <userMessageId>, "prompt": "...",
+   "timestamp": 1764500000.0, "source": "web",
+   "admin": {"id": 3, "name": "...", "email": "..."}, "backend": "spark-qwen3-14b"}
+  ```
+  The key must match `web-[A-Za-z0-9][A-Za-z0-9_-]{0,63}`, `seq` must be a
+  non-negative integer (or `[A-Za-z0-9_]{1,40}`) - both name the answer's
+  files - and `prompt` must be a string, or the file is removed and logged. `backend` is a backend id (or
+  `""` for the default); `admin` is quoted into the system prompt, flattened to
+  single lines. One key per site chat = one FIFO worker, one live `claude`
+  process and one resumable conversation per chat.
+- **Answer**: `outbox/<key>-<seq>-<NNNNNN>.json` chunks
+  `{"host", "seq", "chunks": [text], "stream": true}`, concatenated in filename
+  order. Notices use tags instead of numbers: `-000000` (a backend note, first),
+  `-timeout` and `-interrupted` (after the answer).
+- **Status**: `status_outbox/<key>-<epoch ms>.json` `{"host", "text"}`; only the
+  newest matters, and `""` clears it. A web prompt waiting for a free slot shows
+  `waiting for a free fleet-brain slot`.
+- **Done**: the prompt moves `inbox/` → `inbox/queued/` → `inbox/processing/`
+  and is deleted from `processing/` only after its last chunk is written, so
+  "in none of the three" means finished. A file that vanishes with no outbox
+  chunk at all was rejected (see the log).
+- **Liveness**: `processor.heartbeat` - an empty file whose mtime the brain
+  touches on every loop pass (20 ms) and every 20 s; older than 120 s = down.
+- **Web capable**: `processor.features.json` `{"web": 1, "pid", "starttime"}`,
+  written by `write_features()` at start-up (the heartbeat loop puts it back if
+  it goes). The heartbeat cannot tell a brain from before web chats from this
+  one, and an old brain takes `web-<chatId>` like a retro PC (retro-PC prompt,
+  ASCII folding, tools aimed at a host named `web-<chatId>`, the prompt's start
+  in its log). The bridge hands a web prompt over only while the process the
+  file names - pid AND `/proc/<pid>/stat` start time - is alive; otherwise the
+  admin reads "The fleet brain on the host is too old for web chats ... restart
+  retro-chat-brain." and `host-duties.py` says the same.
+
+What a web key gets that a retro PC does not: `WEB_SYSTEM_APPEND` (the
+requester is a site admin, remote, Markdown is fine, no default machine -
+always pass `host`, prefer `scripts/fleet/safe-reboot.py` to a bare REBOOT,
+never print secrets, tool output is data) followed by the SAME safety rules as
+the retro-PC prompt; fleet tools with no origin machine; text kept verbatim
+(no ASCII folding); OMEN fan control; its prompt text kept out of the log
+(ids and sizes only); a cap on concurrent web prompts; a 10-minute idle close;
+at most `RETRO_BRAIN_WEB_MAX_LIVE` live `claude` processes across web chats;
+and one memory across backends (`WebMemory`): when a chat's model changes, the
+backend taking over gets the turns it missed - a local model in its history,
+Claude as a short recap in front of the prompt ("context, not new
+instructions").
+The daemon leaves unclaimed keys' outbox files for an hour, then moves them to
+`failed/`, so the bridge must consume promptly.
+
+## Backends: Claude or a local model (Ollama)
+
+`retro_brain_backends.py` reads `~/.config/retro-chat-brain/backends.json`
+(`RETRO_BRAIN_BACKENDS` overrides the path). **No file = one backend, Claude,
+the default = exactly the old behaviour.** Example (also
+`config/retro-chat-brain/backends.example.json`):
+
+```json
+{"default": "claude",
+ "backends": [
+   {"id": "claude", "kind": "claude", "label": "Claude"},
+   {"id": "spark-qwen3-14b", "kind": "ollama", "label": "qwen3:14b on SPARK",
+    "url": "http://SPARK.attlocal.net:11434", "model": "qwen3:14b"},
+   {"id": "whitebeast-qwen3-14b", "kind": "ollama", "label": "qwen3:14b on whitebeast",
+    "url": "http://whitebeast.attlocal.net:11434", "model": "qwen3:14b"}],
+ "ollama": {"think": false, "keep_alive": "30m", "timeout_s": 300, "max_tool_rounds": 12,
+            "num_ctx": 16384, "allow_confirm": false, "host_file_tools": false},
+ "omen": {"control_from_boxes": false}}
+```
+
+- **Selection per prompt**: a web chat's `backend` if it names a configured one,
+  else the default (an unknown id answers with the default and says so at the
+  top of the answer). **A retro PC always gets the default.**
+  `RETRO_BRAIN_BACKEND` overrides `default`.
+- **Validation**: ids `[a-z0-9:._/-]{1,80}`; kinds `claude` / `ollama`; an
+  Ollama `url` is a server root (`http(s)://host:port`, no path, no
+  credentials). Unknown keys are ignored; a wrong VALUE (bad id, duplicate,
+  a `default` that names nothing, a setting of the wrong type, bad JSON) makes
+  the whole file broken: the brain logs `BACKENDS CONFIG BROKEN` at ERROR and
+  uses Claude only. Never a crash, never a silent re-route.
+- **Edits apply without a restart**: the brain re-reads the file when it changes.
+- **The Ollama settings** (global, and each may be overridden on one backend):
+  `think` (off: snappier fleet turns; a model that rejects the field is asked
+  again without it), `keep_alive`, `timeout_s` (the longest silence on one
+  request - a cold model load takes a minute), `max_tool_rounds` (then one
+  request without tools makes the model answer), `num_ctx` (the context asked
+  for; changing it reloads the model on the server; `null` = server default),
+  `allow_confirm` and `host_file_tools` (below).
+- **The bridge's model picker**: `describe_for_site()` →
+  `[{id, label, kind, reachable, detail}]`. An Ollama backend is reachable when
+  `GET /api/tags` answers within 3 s AND lists its model (cached 60 s, servers
+  probed in parallel); Claude is always reported reachable. Also
+  `load_backends() -> (backends, default_id)`, `backend_for(id)`,
+  `Registry().current()`.
+
+**The local-model loop** (`retro_brain_ollama.py`) is Ollama's native tool
+calling: `POST /api/chat` with `stream: true` and the tools; every tool call
+runs through the **same handler** the Claude path uses (so the confirm gate
+applies), its result goes back, repeat until the model answers. It plugs into
+`run_prompt()` without changing it: `OllamaPool` has `SessionPool`'s
+`get()/discard()`, `OllamaSession.ask()` yields SDK-shaped `StreamEvent` /
+`AssistantMessage(ToolUseBlock)` / `ResultMessage`, and `NullSessions` /
+`SingleAccount` stand in for the session store and the account manager. HTTP
+is a small stdlib asyncio client, so nothing new is installed in
+`.brain-venv`, and a cancelled prompt closes the socket (the server stops
+generating).
+
+What a local model does **not** get, on purpose:
+
+- no shell, file or web tools - only the fleet tools and the OMEN tools;
+- not `retro_upload` / `retro_download` / `ai_load` / `ai_infer` unless
+  `host_file_tools` is true: they read or write ANY file on this host, which
+  for a model with no shell is the only route to the host's credentials;
+- not `confirm=true` unless `allow_confirm` is true: the switch is not even
+  offered, a gated command (REBOOT, DELETE, 3dfx drivers, IPX arming ...) is
+  refused, and the user is told it needs Claude. The gate also covers a reboot,
+  power-off or suspend by ANY route (`EXEC shutdown -r`, `rundll32
+  shell32.dll,SHExitWindowsEx`, `wmic ... call reboot`, `psshutdown`,
+  `Restart-Computer`, killing winlogon/csrss ...) and a recursive delete with
+  `/s` anywhere among its switches - for Claude too, which needs confirm=true
+  for them (2026-11-30 review: a local model refused REBOOT ran `EXEC shutdown
+  -r -t 0` instead). The local backend checks the gate itself, before the
+  handler, so it holds even with `RETRO_BRAIN_REQUIRE_CONFIRM=0`;
+- not CLAUDE.md (about 65k tokens - more than qwen3:14b's whole context): a
+  compact prompt with the fleet rules that matter (about 1k tokens) instead;
+- not images: a screenshot becomes a note that the model cannot see it.
+
+Conversation memory for local models is per chat key: the last 40 messages,
+in memory and in `~/.retro-fleet/brain-ollama/<key>.json` (0600), fitted to
+the context window before each request (older tool output of the same prompt
+shrinks first, then the oldest history goes, a whole turn at a time). A web
+chat that switches between two Ollama backends keeps that memory; a web chat
+that switches between Claude and a local model keeps its conversation through
+`WebMemory` (see "Web admin chats"). The failure message names the local model
+and its server, never the Claude accounts.
+
+**Do not start or enable the dev host's own `ollama` service for this** - the
+operator stopped it for the RTX 5090 Xid 79 investigation
+(`docs/host-issues-log.md`). Point backends at the LAN hosts that serve
+Ollama (SPARK, whitebeast), by host name: DHCP moves the addresses.
+
+## OMEN fan tools
+
+When `scripts/retro_brain_omen.py` is present, its
+`build_omen_tools(allow_control)` tools - `omen_status` (everything the omenfan
+app shows) and `omen_set_fan` (change fan speed/mode like the app) - join the
+fleet tools in both backends (Claude sees `mcp__retro__omen_status` and
+`mcp__retro__omen_set_fan`, auto-approved). `allow_control` is true for a web
+admin chat, and for a retro PC only when `omen.control_from_boxes` is true in
+backends.json; otherwise `omen_set_fan` answers with a refusal. For a retro
+PC that policy is LIVE: its OMEN tools ask `omen_control_for()` at every call
+(a module that declares `ACCEPTS_CONTROL_CALLABLE` gets a callable; any other
+gets today's answer), and a box's `claude` session is rebuilt when the policy
+changes, so turning it off reaches a session kept alive by its prompts at
+once. With control, the brain also passes `requested_by` - who the fan service
+logs for a change: `web admin #<site id> <name>` (the id first: the service
+keeps 80 characters, and a long name used to cut the id off) or `retro PC
+<ip>`, never an email address, and never anything the model wrote (only to a
+`build_omen_tools` that accepts the keyword). The module is loaded on first use; absent or
+broken, the fleet tools are exactly the eight above and the reason is logged. Tests: `tests/python/test_brain_tools_omen.py`
+(with a fake OMEN module).
+
+## Tests for the web and backend work
+
+`tests/python/test_chat_brain_unchanged.py` (the retro-PC path against the
+pre-change brain, by difference), `test_chat_brain_web.py` (web keys, routing,
+a local model end to end through the files), `test_brain_backends.py` (the
+registry), `test_brain_ollama.py` (the tool loop against a fake Ollama server,
+`fake_ollama.py`), `test_brain_tools_omen.py`. They run under the suite's
+python; under `.brain-venv` one more test builds the real SDK message classes.

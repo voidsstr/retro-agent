@@ -57,6 +57,9 @@ USER_UNITS = [
     # Dead or not enabled, nothing else notices - the library grows and the
     # boxes silently stop following it.
     ("retro-autodeploy",        "carries library changes to each box as it comes online"),
+    # 2026-11-30: the LAN party site's admin "Fleet brain" chats reach the brain
+    # only through this outbound long-poller. Dead, the site just says "offline".
+    ("retro-brain-web-bridge",  "relays the LAN party site's admin chats to the chat brain"),
 ]
 # GAME SERVERS ARE NOT LISTED HERE. They are read from
 # `scripts/game-servers/gameservers.py`, which is the one place that declares
@@ -85,6 +88,10 @@ SYSTEM_UNITS = [
     ("retro-pxe",                 "proxyDHCP + TFTP for network-installing the fleet"),
     ("retro-dashboard-collector", "gathers everything into /run/retro-dashboard/state.json"),
     ("ollama",                    "the 5090 inference engine the capability gate calls"),
+    # 2026-11-30: root owner of the OMEN 45L's case fans; the brain's omen_status /
+    # omen_set_fan reach it only through /run/retro-omen-fan/omen.sock. A system
+    # unit, installed with sudo by scripts/omen/install-omen-fan-service.sh.
+    ("retro-omen-fan",            "root owner of the host's OMEN case fans (the brain's omen tools)"),
 ]
 # Tribes 2 needs a 2001 userland, so it is a container, not a unit.  Anything
 # enumerating the game servers via systemd alone silently drops it.
@@ -188,6 +195,69 @@ def check_linger():
             "state": "ok" if val == "yes" else ("unknown" if val == "?" else "down")}
 
 
+# The web bridge rewrites this file every few seconds (scripts/retro_brain_web_bridge.py,
+# status_payload()). `siteOkAt` is the last request the SITE answered - polls and
+# replies alike - so "active" with a wrong token or an unreachable site still
+# reads as the outage it is.
+BRIDGE_STATUS = os.path.join(os.environ.get("RETRO_CHAT_ROOT", "/tmp/retro-chat"),
+                             "web-bridge.status.json")
+BRIDGE_STALE_S = 120
+
+
+def check_web_bridge(path=None, now=None):
+    """Is the web bridge actually reaching the site?  Three states, never two:
+    `down` (no status, a stale one, a stopped bridge, or no answer from the
+    site), `unknown` (cannot read it, or just started), `ok`."""
+    path = path or BRIDGE_STATUS
+    now = time.time() if now is None else now
+    probe = "fleet brain web bridge reaches the site"
+    try:
+        with open(path, encoding="utf-8") as fh:
+            st = json.load(fh)
+    except FileNotFoundError:
+        return {"probe": probe, "state": "down",
+                "detail": "no status file at %s - the bridge is not running" % path}
+    except OSError as e:
+        return {"probe": probe, "state": "unknown", "detail": "cannot read %s: %s" % (path, e)}
+    except ValueError:
+        return {"probe": probe, "state": "unknown", "detail": "%s is not valid JSON" % path}
+    if not isinstance(st, dict) or not isinstance(st.get("updatedAt"), (int, float)):
+        return {"probe": probe, "state": "unknown", "detail": "%s has no updatedAt" % path}
+    site = st.get("site") or "the site"
+    if st.get("state") == "stopped":
+        return {"probe": probe, "state": "down", "detail": "the bridge for %s is stopped" % site}
+    age = now - st["updatedAt"]
+    if age > BRIDGE_STALE_S:
+        return {"probe": probe, "state": "down",
+                "detail": "status not updated for %.0fs - the bridge is hung or dead" % age}
+    ok_at = st.get("siteOkAt")
+    if not isinstance(ok_at, (int, float)):
+        started = st.get("startedAt")
+        # "just started" only for a start time in the last minute - one in the
+        # FUTURE (the clock moved back) must not read as starting up forever
+        if not st.get("lastError") and isinstance(started, (int, float)) \
+                and 0 <= now - started < 60:
+            return {"probe": probe, "state": "unknown",
+                    "detail": "started %.0fs ago, no answer from %s yet" % (now - started, site)}
+        return {"probe": probe, "state": "down", "detail": "never reached %s: %s"
+                % (site, st.get("detail") or st.get("state") or "no request answered")}
+    if now - ok_at > BRIDGE_STALE_S:
+        return {"probe": probe, "state": "down", "detail": "no answer from %s for %.0fs: %s"
+                % (site, now - ok_at, st.get("detail") or st.get("lastError") or "?")}
+    jobs = st.get("jobs") if isinstance(st.get("jobs"), dict) else {}
+    hb = st.get("brainHeartbeatAgeS")
+    brain = "" if isinstance(hb, (int, float)) and hb <= BRIDGE_STALE_S else \
+        " - BUT the chat brain's heartbeat is stale, so admin chats fail"
+    too_old = st.get("brainWebProblem")
+    if not brain and isinstance(too_old, str) and too_old:
+        # alive but from before web chats: the bridge refuses every admin chat
+        brain = (" - BUT the running chat brain cannot take web chats (%s): restart "
+                 "retro-chat-brain" % too_old[:120])
+    return {"probe": probe, "state": "ok",
+            "detail": "polling %s (last answer %.0fs ago), %s job(s) running%s"
+                      % (site, now - ok_at, jobs.get("running", 0), brain)}
+
+
 def probe_outputs():
     """Post-conditions.  An `active` unit is a promise; these are the evidence."""
     out = []
@@ -246,6 +316,9 @@ def probe_outputs():
     except OSError:
         out.append({"probe": "chat brain heartbeat",
                     "detail": "no heartbeat file at %s" % hb, "state": "down"})
+
+    # The web bridge: `active` says nothing about the token or the site.
+    out.append(check_web_bridge())
     return out
 
 

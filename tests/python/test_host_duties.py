@@ -269,3 +269,126 @@ def test_game_servers_come_from_gameservers_py_not_a_second_hand_kept_list():
     src = open(SRC).read()
     assert "GAME_UNITS = [" not in src, (
         "the hand-kept game-server list is back; it is the thing that rotted")
+
+
+# --- the fleet brain's web bridge (2026-11-30) ----------------------------------
+# scripts/retro_brain_web_bridge.py carries the LAN party site's admin chats to
+# the chat brain. Its unit being `active` says nothing about whether its token
+# works or the site answers, so it is checked through the status file it
+# rewrites every few seconds - and, as everywhere here, mostly on the NO path.
+
+def _unit_text(rel):
+    with open(os.path.join(REPO, rel)) as fh:
+        return fh.read()
+
+
+def test_the_web_bridge_is_a_user_duty_and_the_omen_fan_service_a_system_one():
+    """Both units ship with this change; once committed, the repo-unit check
+    above demands each be a checked duty - and in the right manager."""
+    user = {u for u, _ in hd.USER_UNITS}
+    system = {u for u, _ in hd.SYSTEM_UNITS}
+    assert "retro-brain-web-bridge" in user and "retro-brain-web-bridge" not in system
+    assert "retro-omen-fan" in system and "retro-omen-fan" not in user
+    assert "WantedBy=default.target" in _unit_text("scripts/retro-brain-web-bridge.service")
+    assert "WantedBy=multi-user.target" in _unit_text("scripts/omen/retro-omen-fan.service")
+    # a dead bridge unit is DOWN, a never-installed one is MISSING - neither is "absent"
+    assert "retro-brain-web-bridge" not in hd.NEVER_INSTALLED_HERE
+    hd._systemctl = _stub_systemctl({})
+    assert hd.check_unit("retro-brain-web-bridge", True, "b", "why")["state"] == "missing"
+    hd._systemctl = _stub_systemctl({("retro-brain-web-bridge", "is-active"): "failed",
+                                     ("retro-brain-web-bridge", "is-enabled"): "enabled"})
+    assert hd.check_unit("retro-brain-web-bridge", True, "b", "why")["state"] == "down"
+
+
+def _status(tmp_path, **fields):
+    import time as _time
+    now = _time.time()          # probe_outputs() reads the real clock
+    st = {"pid": 1, "version": "1.0.0", "site": "https://retrogamecrew.com",
+          "startedAt": now - 3600, "updatedAt": now - 3, "state": "ok", "detail": "polling",
+          "siteOkAt": now - 10, "lastError": None, "jobs": {"running": 1},
+          "brainHeartbeatAgeS": 4.0}
+    st.update(fields)
+    p = tmp_path / "web-bridge.status.json"
+    p.write_text(__import__("json").dumps(st))
+    return str(p), now
+
+
+def test_a_healthy_web_bridge_is_ok(tmp_path):
+    path, now = _status(tmp_path)
+    r = hd.check_web_bridge(path, now)
+    assert r["state"] == "ok", r
+    assert "retrogamecrew.com" in r["detail"] and "1 job(s)" in r["detail"]
+
+
+def test_a_bridge_facing_a_brain_from_before_web_chats_says_so(tmp_path):
+    """The bridge refuses every admin chat while the running brain has not
+    declared web chats (2026-11-30 review) - it still reaches the site, so the
+    probe stays ok, but the operator must read why chats fail and what to do."""
+    path, now = _status(tmp_path, brainWebProblem="no processor.features.json: the "
+                                                  "running brain predates web chats")
+    r = hd.check_web_bridge(path, now)
+    assert r["state"] == "ok"
+    assert "cannot take web chats (no processor.features.json" in r["detail"]
+    assert "restart retro-chat-brain" in r["detail"]
+    path, now = _status(tmp_path, brainWebProblem=None)
+    assert "cannot take web chats" not in hd.check_web_bridge(path, now)["detail"]
+
+
+def test_a_web_bridge_that_cannot_reach_the_site_is_DOWN_while_its_unit_is_active(tmp_path):
+    """No token, a wrong one, or no network: the unit is happily `active` and
+    the admins' page says "offline". The probe must say DOWN, with the reason."""
+    path, now = _status(tmp_path, siteOkAt=None, state="refused",
+                        detail="the site answered 404: the token is wrong",
+                        lastError="the site answered 404")
+    r = hd.check_web_bridge(path, now)
+    assert r["state"] == "down" and "404" in r["detail"], r
+    path, now = _status(tmp_path, siteOkAt=now - 900, state="network",
+                        detail="cannot reach the site: timed out")
+    r = hd.check_web_bridge(path, now)
+    assert r["state"] == "down" and "900" in r["detail"], r
+    path, now = _status(tmp_path, siteOkAt=None, state="no_token",
+                        detail="no LANPARTY_BRAIN_BRIDGE_TOKEN in the environment",
+                        lastError="no LANPARTY_BRAIN_BRIDGE_TOKEN", startedAt=now - 5)
+    assert hd.check_web_bridge(path, now)["state"] == "down", \
+        "a missing token is a fault at once, not 'still starting'"
+
+
+def test_a_web_bridge_that_stopped_or_hung_is_DOWN(tmp_path):
+    path, now = _status(tmp_path, state="stopped")
+    assert hd.check_web_bridge(path, now)["state"] == "down"
+    path, now = _status(tmp_path)
+    path, now = _status(tmp_path, updatedAt=now - 600)
+    r = hd.check_web_bridge(path, now)
+    assert r["state"] == "down" and "hung or dead" in r["detail"], r
+    r = hd.check_web_bridge(str(tmp_path / "no-such-file.json"), now)
+    assert r["state"] == "down" and "not running" in r["detail"], r
+
+
+def test_cannot_read_the_web_bridge_status_is_unknown_not_down(tmp_path):
+    """Three states, never two."""
+    bad = tmp_path / "bad.json"
+    bad.write_text("{not json")
+    assert hd.check_web_bridge(str(bad), 1.0)["state"] == "unknown"
+    assert hd.check_web_bridge(str(tmp_path), 1.0)["state"] == "unknown"     # a directory
+    path, now = _status(tmp_path, updatedAt="yesterday")
+    assert hd.check_web_bridge(path, now)["state"] == "unknown"
+    path, now = _status(tmp_path)
+    path, now = _status(tmp_path, siteOkAt=None, startedAt=now - 10,
+                        state="starting", detail="not polled yet")
+    assert hd.check_web_bridge(path, now)["state"] == "unknown"           # just started
+    path, now = _status(tmp_path, siteOkAt=None, startedAt=now + 86400,
+                        state="starting", detail="not polled yet")
+    assert hd.check_web_bridge(path, now)["state"] == "down", \
+        "a start time in the future (clock moved back) is not 'just started'"
+
+
+def test_the_web_bridge_probe_is_one_of_the_post_conditions_and_counts_as_a_fault(
+        tmp_path, monkeypatch):
+    monkeypatch.setattr(hd, "_run", lambda cmd, timeout=15: (1, "", ""))
+    path, now = _status(tmp_path, siteOkAt=None, state="refused", detail="404")
+    monkeypatch.setattr(hd, "BRIDGE_STATUS", path)
+    probes = hd.probe_outputs()
+    bridge = [p for p in probes if p["probe"] == "fleet brain web bridge reaches the site"]
+    assert len(bridge) == 1 and bridge[0]["state"] == "down"
+    src = open(SRC).read()
+    assert 'faults += [p for p in probes if p["state"] == "down"]' in src

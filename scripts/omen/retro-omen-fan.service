@@ -1,0 +1,67 @@
+# retro-omen-fan: the single root owner of the HP OMEN 45L (board 8D2C) case fans.
+#
+# A SYSTEM unit running as root, because the EC window (/dev/mem) and the BIOS
+# WMI path (/proc/acpi/call) are root-only; the fleet brain (a --user unit)
+# reaches it only through /run/retro-omen-fan/omen.sock (root:<group> 0660),
+# which offers "status" and a bounded "set auto|max" - nothing else.
+#
+# It runs the ROOT-OWNED copy in /opt/retro-omen-fan, never the user-writable
+# checkout, and refuses to start as root from a path a non-root user could
+# change. Install, upgrade and remove it ONLY with:
+#   sudo bash scripts/omen/install-omen-fan-service.sh [--group NAME]
+#   sudo bash scripts/omen/install-omen-fan-service.sh --uninstall
+# (the installer checks that the ExecStart line below is exactly this one).
+[Unit]
+Description=Retro fleet OMEN fan service (root owner of the case-fan WMI control)
+Documentation=https://github.com/voidsstr/retro-agent/blob/master/scripts/omen/README.md
+# Never give up restarting: a dead service cannot hold MAX, and the restart's
+# start-up path is what sends AUTO after a crash.
+StartLimitIntervalSec=0
+
+[Service]
+Type=notify
+NotifyAccess=main
+ExecStart=/usr/bin/python3 -I -S -B /opt/retro-omen-fan/omen_fan_service.py
+# RETRO_OMEN_FAN_GROUP=<group allowed on the socket>, written by the installer.
+EnvironmentFile=-/etc/retro-omen-fan/omen-fan.env
+Restart=always
+RestartSec=2
+# The hold loop pings the watchdog every 5 s: if it ever hangs, systemd kills
+# the service and the restart sends AUTO.
+WatchdogSec=30
+TimeoutStopSec=20
+# Swap on this host runs nearly full; the OOM killer should pick almost anything
+# else (a SIGKILL skips the failsafe; the restart then sends AUTO).
+OOMScoreAdjust=-900
+User=root
+UMask=0077
+RuntimeDirectory=retro-omen-fan
+RuntimeDirectoryMode=0755
+
+# What it needs, and only that:
+#   /dev/mem read-only (EC window)        -> CAP_SYS_RAWIO, DeviceAllow=/dev/mem r
+#   /proc/acpi/call write (WMI)           -> /proc must stay writable: no ProtectKernelTunables
+#   modprobe acpi_call on first control   -> CAP_SYS_MODULE, @module: no ProtectKernelModules
+#   socket group ownership                -> CAP_CHOWN
+#   reading every /proc/<pid>/cmdline     -> no ProtectProc / ProcSubset (TUI detection)
+CapabilityBoundingSet=CAP_SYS_RAWIO CAP_SYS_MODULE CAP_CHOWN
+DevicePolicy=closed
+DeviceAllow=/dev/mem r
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateNetwork=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service @module
+SystemCallErrorNumber=EPERM
+
+[Install]
+WantedBy=multi-user.target

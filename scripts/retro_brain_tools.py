@@ -14,7 +14,26 @@ Origin host: the machine a chat is coming from is baked into the MCP server at
 construction time — ``build_retro_server(origin_host)`` returns a server whose
 tools default to that host when ``host`` is omitted. This is per-query state
 captured in a closure (NOT a module global), so many machines can be served
-concurrently without their origins clobbering each other.
+concurrently without their origins clobbering each other. A web admin chat
+(the LAN party site) has no origin machine: it gets ``origin_host=None``.
+
+Two builders share ONE set of tool definitions:
+  - ``build_retro_tools(origin, omen_control=False, omen_requested_by=None)``
+    -> the SdkMcpTool objects (name, description, input_schema, handler). The
+    local-model backend (retro_brain_ollama.py) turns these into Ollama
+    function tools and calls the SAME handlers, so the confirm gate below
+    applies to every backend.
+  - ``build_retro_server(origin, omen_control=False, omen_requested_by=None)``
+    -> the in-process MCP server the Claude path hands to the Agent SDK.
+
+OMEN fan tools: when scripts/retro_brain_omen.py is present, its
+``build_omen_tools(allow_control)`` tools (omen_status, omen_set_fan) join the
+fleet tools in both builders. ``omen_control`` is passed through as
+allow_control: True for a web admin chat, False for a retro PC unless the
+backends config says otherwise (the brain decides), and ``omen_requested_by``
+as requested_by - who the fan service logs for a change (the brain's words,
+never the model's). With the module absent the tool set is exactly the eight
+below.
 
 ⚠️ Single-connection caveat: the chat daemon holds a persistent connection to the
 originating machine for the chat channel. Operating that *same* machine through
@@ -25,8 +44,12 @@ the one being fixed. Targeting a different IP than the origin is always safe.
 """
 
 import base64
+import importlib
+import inspect
 import io
+import logging
 import os
+import re
 import sys
 
 # Make `client.retro_protocol` importable regardless of CWD.
@@ -71,6 +94,56 @@ _GATED_SHELL_PATTERNS = (
     "format ", "fdisk", "diskpart", "deltree", "rd /s", "rmdir /s",
     "del /f /s", "del /s /f", "cipher /w", "reg delete", "rd/s",
 )
+
+# The commands that run a program on the box (a shell line or a visible app).
+_SHELL_VERBS = {"EXEC", "EXECW", "LAUNCH"}
+
+# A reboot, power-off or suspend by any route other than the gated REBOOT /
+# SHUTDOWN verbs (2026-11-30 review). Every fleet box network-boots first, so
+# a reboot that skips scripts/fleet/safe-reboot.py (its PXE hold and its
+# activation check) can wipe a disk or strand a box at a lockout screen - the
+# verbs were gated and `EXEC shutdown -r -t 0` was not. Matched as words, in
+# any case, anywhere in a shell payload: a false positive costs one confirm.
+_SHUTDOWN_RE = re.compile(r"(?<![\w.-])shutdown(?:\.exe)?(?![\w.-])(?P<args>[^&|\r\n]*)", re.I)
+_SHUTDOWN_ABORT_RE = re.compile(r"""\s*["']?\s*[-/]a\s*["']?\s*""", re.I)   # shutdown -a
+_POWER_PATTERNS = (
+    (re.compile(r"exitwindows|exitkernel", re.I),
+     "ExitWindows (rundll32 shell32.dll,SHExitWindowsEx / user.exe,ExitWindows)"),
+    (re.compile(r"setsuspendstate", re.I), "SetSuspendState (suspend or hibernate)"),
+    (re.compile(r"win32shutdown", re.I), "Win32Shutdown"),
+    (re.compile(r"(?<![\w.-])(?:tsshutdn|psshutdown(?:64)?)(?![\w-])", re.I),
+     "tsshutdn / psshutdown"),
+    (re.compile(r"(?<![\w-])(?:restart|stop)-computer(?![\w-])", re.I), "Restart-/Stop-Computer"),
+    (re.compile(r"\bwmic\b[^&|\r\n]*\b(?:reboot|shutdown)\b", re.I), "wmic ... reboot/shutdown"),
+    (re.compile(r"(?<![\w.-])(?:taskkill|tskill|pskill)(?:\.exe)?(?![\w.-])[^&|\r\n]*"
+                r"\b(?:winlogon|csrss|smss|wininit|lsass|services)\b", re.I),
+     "killing a critical Windows process (the box blue-screens and restarts)"),
+)
+# A recursive delete with its /s anywhere among the switches (the literal
+# patterns above only knew "del /f /s" and "del /s /f"; "del /q /s" ran).
+_MASS_DELETE_PATTERNS = (
+    (re.compile(r"(?<![\w.-])(?:del|erase)(?:\.exe)?(?=[\s/])[^&|\r\n]*?/s(?!\w)", re.I), "del /s"),
+    (re.compile(r"(?<![\w.-])(?:rd|rmdir)(?:\.exe)?(?=[\s/])[^&|\r\n]*?/s(?!\w)", re.I), "rd /s"),
+    (re.compile(r"(?<![\w-])remove-item(?![\w-])[^&|\r\n]*\s-r(?:ecurse)?(?![\w-])", re.I),
+     "Remove-Item -Recurse"),
+)
+
+
+_REBOOT_HINT = "a reboot goes through scripts/fleet/safe-reboot.py <ip> (PXE hold, activation check)"
+
+
+def _shell_gate_reason(command):
+    """Why a shell payload reboots, powers off or mass-deletes, else None."""
+    for m in _SHUTDOWN_RE.finditer(command):
+        if not _SHUTDOWN_ABORT_RE.fullmatch(m.group("args")):   # `shutdown -a` only aborts one
+            return f"reboots or powers off the box (shutdown); {_REBOOT_HINT}"
+    for rx, what in _POWER_PATTERNS:
+        if rx.search(command):
+            return f"reboots or powers off the box ({what}); {_REBOOT_HINT}"
+    for rx, what in _MASS_DELETE_PATTERNS:
+        if rx.search(command):
+            return f"deletes recursively ({what})"
+    return None
 
 
 # 3dfx drivers are changed only when the user explicitly asks for a 3dfx
@@ -134,7 +207,16 @@ def _gate_reason(command):
     for pat in _GATED_SHELL_PATTERNS:
         if pat in low:
             return f"command contains a destructive pattern ('{pat.strip()}')"
+    if verb in _SHELL_VERBS:
+        shell = _shell_gate_reason(command.split(None, 1)[1] if " " in command.strip() else "")
+        if shell:
+            return f"{verb} {shell}"
     return None
+
+
+# The gate, for callers that check a command before running a tool (the local
+# model backend refuses gated commands even if RETRO_BRAIN_REQUIRE_CONFIRM=0).
+gate_reason = _gate_reason
 
 
 def _text(s):
@@ -165,6 +247,8 @@ async def _with_conn(host, fn):
 
 
 # Fully-qualified tool names for allowed_tools (stable regardless of origin).
+# The OMEN tools, when present, are listed by omen_tool_names() instead: this
+# list is evaluated at import, and the OMEN module is only ever loaded lazily.
 TOOL_NAMES = [
     "mcp__retro__retro_list_machines",
     "mcp__retro__retro_command",
@@ -176,12 +260,109 @@ TOOL_NAMES = [
     "mcp__retro__ai_infer",
 ]
 
+_log = logging.getLogger("retro_brain_tools")
 
-def build_retro_server(origin_host=None):
-    """Return an SDK MCP server whose tools default to `origin_host`.
+# ---------------------------------------------------------------------------
+# OMEN fan tools (scripts/retro_brain_omen.py, written separately) - optional
+# ---------------------------------------------------------------------------
+# Loaded on first use, never at import: tests load this module with a stub SDK
+# whose @tool returns the bare function, and an import-time build would break
+# them; a broken OMEN module must also never stop the fleet tools loading.
+_OMEN_UNSET = object()
+_omen_builder = _OMEN_UNSET
+_omen_takes_policy = False      # the builder evaluates a callable allow_control per call
+
+
+def _load_omen_builder():
+    """retro_brain_omen.build_omen_tools, or None when the module is absent or broken."""
+    global _omen_builder, _omen_takes_policy
+    if _omen_builder is not _OMEN_UNSET:
+        return _omen_builder
+    builder = None
+    for modname in ("scripts.retro_brain_omen", "retro_brain_omen"):
+        try:
+            mod = importlib.import_module(modname)
+        except ModuleNotFoundError as e:
+            if e.name in (modname, "scripts"):
+                continue                      # simply not installed under this name
+            _log.warning("OMEN tools unavailable: %s needs a missing module (%s)", modname, e)
+            break
+        except Exception as e:  # noqa: BLE001 - a broken optional module is reported, not fatal
+            _log.warning("OMEN tools unavailable: %s failed to import (%s)", modname, e)
+            break
+        builder = getattr(mod, "build_omen_tools", None)
+        if not callable(builder):
+            _log.warning("OMEN tools unavailable: %s has no build_omen_tools()", modname)
+            builder = None
+        _omen_takes_policy = builder is not None and \
+            getattr(mod, "ACCEPTS_CONTROL_CALLABLE", False) is True
+        break
+    _omen_builder = builder
+    return builder
+
+
+def _policy_now(policy):
+    """A callable allow_control's answer right now; one that raises is False."""
+    try:
+        return bool(policy())
+    except Exception as e:  # noqa: BLE001 - an unreadable policy never grants control
+        _log.warning("OMEN fan-control policy check failed (%s) - no control", e)
+        return False
+
+
+def _takes_requested_by(fn):
+    try:
+        params = inspect.signature(fn).parameters
+    except (TypeError, ValueError):
+        return False
+    return "requested_by" in params or any(p.kind is p.VAR_KEYWORD for p in params.values())
+
+
+def omen_tools(allow_control=False, requested_by=None):
+    """The OMEN tools (SdkMcpTool objects), or [] when the module is absent/broken.
+
+    allow_control=False still lists omen_set_fan; the OMEN module makes it
+    answer with a refusal instead of changing the fans. allow_control may be a
+    zero-argument callable (the brain's live policy): it reaches only a builder
+    that declares ACCEPTS_CONTROL_CALLABLE - which asks it at every call - and
+    any other builder gets its answer now, as a bool (a function handed to
+    `if allow_control:` would read as True). `requested_by` (who the fan
+    service logs for a change - set by the brain, never by the model) is
+    passed only to a build_omen_tools() that accepts it."""
+    builder = _load_omen_builder()
+    if builder is None:
+        return []
+    if callable(allow_control):
+        control = allow_control if _omen_takes_policy else _policy_now(allow_control)
+    else:
+        control = bool(allow_control)
+    try:
+        if requested_by and _takes_requested_by(builder):
+            tools = list(builder(control, requested_by=requested_by) or [])
+        else:
+            tools = list(builder(control) or [])
+    except Exception as e:  # noqa: BLE001
+        _log.warning("OMEN tools unavailable: build_omen_tools(%s) failed (%s)",
+                     "policy" if callable(control) else control, e)
+        return []
+    return [t for t in tools
+            if isinstance(getattr(t, "name", None), str) and callable(getattr(t, "handler", None))]
+
+
+def omen_tool_names():
+    """mcp__retro__ names of the OMEN tools, for the Claude path's allowed_tools."""
+    return [f"mcp__retro__{t.name}" for t in omen_tools(False)]
+
+
+def build_retro_tools(origin_host=None, omen_control=False, omen_requested_by=None):
+    """Return the fleet tools (SdkMcpTool objects) whose `host` defaults to `origin_host`.
 
     The origin is captured in a closure so concurrent per-machine chats each
     get their own correctly-scoped tool set — no shared mutable module state.
+    `origin_host=None` (a web admin chat) means every call must name its host.
+    The OMEN tools are appended when available, with allow_control=omen_control
+    (a bool, or a callable the OMEN module asks at every call - see
+    omen_tools()) and requested_by=omen_requested_by.
     """
 
     def _resolve_host(args):
@@ -237,7 +418,8 @@ def build_retro_server(origin_host=None):
                     "type": "boolean",
                     "description": "Set true ONLY when the user has explicitly asked for a "
                     "destructive/irreversible action (REBOOT, SHUTDOWN, DELETE, REGDELETE, "
-                    "PROCKILL, disk-wiping EXEC). Non-destructive commands ignore this.",
+                    "PROCKILL, disk-wiping EXEC, an EXEC that reboots, powers off or deletes "
+                    "recursively). Non-destructive commands ignore this.",
                 },
             },
             "required": ["command"],
@@ -567,10 +749,26 @@ def build_retro_server(origin_host=None):
 
         return await _with_conn(host, run)
 
+    tools = [retro_list_machines, retro_command, retro_screenshot,
+             retro_upload, retro_download,
+             ai_list, ai_load, ai_infer]
+    taken = {t.name for t in tools}
+    for t in omen_tools(omen_control, omen_requested_by):
+        if t.name in taken:
+            _log.warning("OMEN tool %r collides with a fleet tool - skipped", t.name)
+            continue
+        taken.add(t.name)
+        tools.append(t)
+    return tools
+
+
+def build_retro_server(origin_host=None, omen_control=False, omen_requested_by=None):
+    """Return an SDK MCP server whose tools default to `origin_host`.
+
+    The same tools build_retro_tools() returns, served in-process to the Claude
+    Agent SDK (the model sees them as mcp__retro__<name>)."""
     return create_sdk_mcp_server(
         "retro",
         version="1.0.0",
-        tools=[retro_list_machines, retro_command, retro_screenshot,
-               retro_upload, retro_download,
-               ai_list, ai_load, ai_infer],
+        tools=build_retro_tools(origin_host, omen_control, omen_requested_by),
     )

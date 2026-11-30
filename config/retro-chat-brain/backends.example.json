@@ -1,0 +1,21 @@
+{
+  "_about": "Which models the retro chat brain can answer with. Copy to ~/.config/retro-chat-brain/backends.json (or point RETRO_BRAIN_BACKENDS at a file). With no file the brain uses Claude only, exactly as before. Retro PCs always get 'default'; a web admin chat may pick any backend listed here. Keys starting with _ (and any key not documented) are ignored. Docs: scripts/README-chat-brain.md.",
+  "default": "claude",
+  "backends": [
+    {"id": "claude", "kind": "claude", "label": "Claude"},
+    {"id": "spark-qwen3-14b", "kind": "ollama", "label": "qwen3:14b on SPARK",
+     "url": "http://SPARK.attlocal.net:11434", "model": "qwen3:14b"},
+    {"id": "whitebeast-qwen3-14b", "kind": "ollama", "label": "qwen3:14b on whitebeast",
+     "url": "http://whitebeast.attlocal.net:11434", "model": "qwen3:14b"}
+  ],
+  "ollama": {
+    "think": false,
+    "keep_alive": "30m",
+    "timeout_s": 300,
+    "max_tool_rounds": 12,
+    "num_ctx": 16384,
+    "allow_confirm": false,
+    "host_file_tools": false
+  },
+  "omen": {"control_from_boxes": false}
+}

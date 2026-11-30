@@ -1,0 +1,53 @@
+# Retro Brain Web Bridge - systemd --user unit.
+#
+# Carries the LAN party site's admin-only "Fleet brain" chats to the retro chat
+# brain (scripts/retro_brain_web_bridge.py). It connects OUT to the site and
+# long-polls it - nothing listens on this host - and speaks the brain's file
+# contract under /tmp/retro-chat (inbox/, outbox/, status_outbox/).
+#
+# Install (enables it; starts it ONLY with --start):
+#   bash scripts/install-brain-web-bridge.sh [--start]
+#   journalctl --user -u retro-brain-web-bridge -f
+#   python3 -I scripts/retro_brain_web_bridge.py --check    # config; is the token there?
+#   python3 -I scripts/retro_brain_web_bridge.py --probe    # ...and does the site take it?
+#   python3 scripts/fleet/host-duties.py                    # is it reaching the site?
+#
+# Start it AFTER retro-chat-brain runs the web-aware brain code: an older brain
+# would answer a web chat as if it were a retro PC.
+#
+# Token: LANPARTY_BRAIN_BRIDGE_TOKEN, which the bridge itself reads from
+# ~/.reusable-agents/secrets.env (vault: fleet-lanparty-brain-bridge-token; the
+# site's Container App secret brain-bridge-token holds the same value). Never
+# put it in this file or a drop-in: unit files are world-readable and
+# `systemctl show` prints every Environment= value.
+#
+# Backends: the bridge tells the site which models exist from
+# ~/.config/retro-chat-brain/backends.json, read exactly as the brain reads it.
+# If the brain's unit has a drop-in setting RETRO_BRAIN_BACKENDS or
+# RETRO_BRAIN_BACKEND, give this unit the same drop-in.
+
+[Unit]
+Description=Retro Brain Web Bridge (LAN party site admin chats -> retro chat brain)
+After=network-online.target retro-chat-brain.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/voidsstr/development/retro-agent
+# -I: ignore PYTHON* variables and user site-packages; the bridge is stdlib only.
+ExecStart=/usr/bin/python3 -I /home/voidsstr/development/retro-agent/scripts/retro_brain_web_bridge.py
+Restart=always
+RestartSec=5
+# 2 = a configuration error (a bad LANPARTY_URL or MAX_JOBS), 3 = another bridge
+# already holds the state dir: restarting changes neither, so the unit stays
+# failed - visibly, in host-duties - instead of restart-looping every 5 s.
+RestartPreventExitStatus=2 3
+# On SIGTERM the bridge saves its in-flight jobs and the next start picks them up.
+TimeoutStopSec=30
+NoNewPrivileges=yes
+UMask=0077
+# Environment=LANPARTY_URL=https://retrogamecrew.com   (the default)
+# Environment=MAX_JOBS=2                               (the default)
+
+[Install]
+WantedBy=default.target
