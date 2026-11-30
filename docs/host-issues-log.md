@@ -141,6 +141,13 @@ Decode each line, concatenate the bytes, then gunzip. Joining the lines first fa
 
 ## Incident log (newest first)
 
+### 2026-11-30 11:44-14:29: GPU load test, 2 runs at the 400 W cap: 0 Xid / 0 AER / 0 NVRM lines (not an incident)
+- **Boot:** `40bf3f7c…` (up since 11-22 15:08; 0 Xid this boot). Driver 595.99.02, kernel 7.0.0-43, cap 400 W + 210-2400 MHz lock, link Gen5 x16. ollama and local-image-gen still disabled.
+- **Load:** bf16 8192² matmuls in a loop plus a 256 MB pinned host<->device copy each iteration (PCIe traffic, as model loads do), 10 min at ~half duty then full. Watchdog on `journalctl -k -f` stopped the run at the first `NVRM: Xid` / `AER:` / `fallen off` line. Script and logs: `~/gpu-loadtest/20261130/` (`run.sh`, `load.py`, `run1-*.log`, `load.log`).
+- **Run 1 (11:44:53-12:28:55):** 34 min full load, 371 W avg / 380 W max (limiter: `sw_power_cap`), 69 °C max, 2362-2377 MHz, Gen5 x16 every sample, ~9.3 TB copied. Ended by a **SIGSEGV in the test's own Python process** (apport.log 12:28:53.917, signal 11, Python 3.14.4 + torch 2.11.0+cu128) with **0 NVRM kernel lines**; the GPU stayed healthy. The kernel's `segfault at` line is missing, most likely printk-ratelimited by a flood of AppArmor denials from the `mission-center` snap. Cause of the segfault unknown (userspace).
+- **Run 2 (12:29:21-14:29:21):** the full 7,200 s, `DONE: completed without error`, 371 W avg / 378 W max, 64 °C max, 2370 MHz, Gen5 x16, ~26.5 TB copied, 0 NVRM/AER lines, no faulthandler output.
+- **Reading:** 2 h 44 min of clean full load at the cap is the longest load test on record, but **weak evidence**: on 09-23 a 9-min test passed and the card dropped 3 h later, and the 11-18 Xid came at idle. It does argue against PSU capacity at 400 W as the main cause. Open items unchanged (Gen4 pin, 12V-2x6 at both ends, PSU label/wattage, UPS). The host is a Feb-2026 OMEN 45L, so still under HP warranty: open a case before swapping parts.
+
 ### 2026-11-22 15:03:13: MAINS POWER LOSS ended the 11-18 Xid boot after ~3 d 18 h without the GPU; GPU back
 
 - **Boot ID:** `d74eb0df…` (19:10:22 11-13 → 15:03:13 11-22) → `40bf3f7c…` (15:08:48).
