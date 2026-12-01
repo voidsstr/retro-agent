@@ -15,8 +15,15 @@ Usage:
   python3 scripts/models/llm_chat.py --health         server + model check
 
 Options:
-  --think / --effort N     let the model reason first (slow: often 60-90 s on
-                           SPARK); default is OFF, a plain chat answer in seconds
+  --effort N               reasoning effort 1-100 (default: the server's, 50 -
+                           the level DeepSeek's makers benchmarked). Thinking is
+                           ON by default because code, tool use and multi-step
+                           answers need it. It does NOT fix missing facts: this
+                           build kept the code/agentic experts, and on 2026-12-01
+                           it named the wrong maker of Descent at effort 50, 75
+                           and 100 alike (more effort = more time, same miss).
+                           Check trivia elsewhere.
+  --no-think / --fast      skip reasoning: answers in seconds, least reliable
   --show-thinking          print the reasoning (dimmed) as it streams
   --system TEXT            system prompt (--system-file PATH reads one)
   --max-tokens N           cap the answer length
@@ -211,7 +218,7 @@ class Session:
     def __init__(self, client, args):
         self.client = client
         self.model = args.model
-        self.think = args.think or args.effort is not None
+        self.think = args.think
         self.effort = args.effort
         self.max_tokens = args.max_tokens
         self.system = args.system
@@ -309,7 +316,8 @@ def main(argv=None):
     ap.add_argument("--url", default=os.environ.get("RETRO_LLM_URL", DEFAULT_URL))
     ap.add_argument("--key-file", default=os.environ.get("RETRO_LLM_KEY_FILE"))
     ap.add_argument("--model")
-    ap.add_argument("--think", action="store_true")
+    ap.add_argument("--no-think", "--fast", dest="think", action="store_false",
+                    help="skip reasoning (fast, unreliable)")
     ap.add_argument("--effort", type=int, choices=range(1, 101), metavar="1-100")
     ap.add_argument("--show-thinking", action="store_true")
     ap.add_argument("--system")

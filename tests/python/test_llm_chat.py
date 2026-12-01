@@ -90,9 +90,9 @@ def keyfile(tmp_path):
     return str(p)
 
 
-def test_one_shot_streams_answer_with_thinking_off_by_default(keyfile, capsys):
+def test_one_shot_streams_answer_with_fast_mode(keyfile, capsys):
     with FakeLlama("Hel|lo|.") as fake:
-        rc = llm_chat.main(["--url", fake.url, "--key-file", keyfile, "say", "hi"])
+        rc = llm_chat.main(["--url", fake.url, "--key-file", keyfile, "--fast", "say", "hi"])
     assert rc == 0
     out = capsys.readouterr().out
     assert "Hello." in out and "24.0 tok/s" in out
@@ -103,7 +103,14 @@ def test_one_shot_streams_answer_with_thinking_off_by_default(keyfile, capsys):
     assert body["stream"] is True
 
 
-def test_effort_turns_thinking_on_and_reasoning_is_hidden(keyfile, capsys):
+def test_thinking_is_on_by_default_without_forcing_an_effort(keyfile):
+    # accuracy first: the pruned model invents facts with thinking off
+    with FakeLlama("ok") as fake:
+        llm_chat.main(["--url", fake.url, "--key-file", keyfile, "q"])
+    assert fake.requests[0]["chat_template_kwargs"] == {"enable_thinking": True}
+
+
+def test_effort_is_passed_and_reasoning_is_hidden(keyfile, capsys):
     with FakeLlama("42", reasoning="let me|think") as fake:
         llm_chat.main(["--url", fake.url, "--key-file", keyfile, "--effort", "30", "q"])
     kw = fake.requests[0]["chat_template_kwargs"]
@@ -115,7 +122,7 @@ def test_effort_turns_thinking_on_and_reasoning_is_hidden(keyfile, capsys):
 
 def test_show_thinking_prints_reasoning(keyfile, capsys):
     with FakeLlama("42", reasoning="let me|think") as fake:
-        llm_chat.main(["--url", fake.url, "--key-file", keyfile, "--think",
+        llm_chat.main(["--url", fake.url, "--key-file", keyfile,
                        "--show-thinking", "q"])
     assert "let methink" in capsys.readouterr().out
 
@@ -123,7 +130,7 @@ def test_show_thinking_prints_reasoning(keyfile, capsys):
 def test_session_keeps_history_and_system_prompt(keyfile):
     with FakeLlama("A1") as fake:
         args = llm_chat.main.__globals__["argparse"].Namespace(
-            model=None, think=False, effort=None, max_tokens=None,
+            model=None, think=True, effort=None, max_tokens=None,
             system="be brief", show_thinking=False)
         s = llm_chat.Session(llm_chat.Client(fake.url, KEY), args)
         s.printer.out = io.StringIO()
@@ -137,7 +144,7 @@ def test_session_keeps_history_and_system_prompt(keyfile):
 def test_failed_request_does_not_leave_a_dangling_user_turn():
     with FakeLlama() as fake:
         args = llm_chat.main.__globals__["argparse"].Namespace(
-            model=None, think=False, effort=None, max_tokens=None,
+            model=None, think=True, effort=None, max_tokens=None,
             system=None, show_thinking=False)
         s = llm_chat.Session(llm_chat.Client(fake.url, "wrong-key"), args)
         with pytest.raises(urllib.error.HTTPError) as e:
