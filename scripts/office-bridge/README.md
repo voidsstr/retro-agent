@@ -49,10 +49,15 @@ In the **retro** tailnet:
   `<box-ip>:9898`.
 
 On the **XP box** (once):
-1. The NIC driver. The ML350 G5's NC373i is a Broadcom BCM5708C
-   (`PCI\VEN_14E4&DEV_164C`). Retail XP has no driver for it; use `b06nd.inf` +
-   `b06nd51x.sys` (the PXE image's `I386` has them) from a USB stick: Device
-   Manager → Update Driver → that folder.
+1. The NIC driver. The ML350 G5's NC373i is a Broadcom BCM5708C NetXtreme II
+   (`PCI\VEN_14E4&DEV_164C&SUBSYS_7038103C`, read from the box's own PXE/BINL
+   request). Retail XP has no driver for it. The PXE image's `I386` carries
+   `b06nd.inf` + `b06nd51x.sys` (the same driver text-mode setup ran), but
+   **XP refuses that INF as shipped**: it is Broadcom's RIS INF, with
+   `[controlflags] excludefromselect = *`, which hides every model from Have
+   Disk / Add Hardware. Delete that section (and the `catalogfile` line, since no
+   `.cat` ships) and install through Update Driver → "Search for the best driver
+   in these locations" → that folder → Continue Anyway.
 2. `xp-setup.bat`, with `retro_agent.exe` beside it. It turns the firewall off
    (retail XP ships it on), applies fleet auto-login, installs the agent plus
    its Run key, and prints the box's IP.
