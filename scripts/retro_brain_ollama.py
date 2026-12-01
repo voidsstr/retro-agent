@@ -125,15 +125,23 @@ class OllamaError(Exception):
                  whole timeout: hung, or every slot busy (llama-server QUEUES a
                  request it has no slot for - it never answers 429/503 for that).
                  Its probes still answer, so the brain holds such a server down
-                 for longer than a refused one (retro_brain_backends)."""
+                 for longer than a refused one (retro_brain_backends).
+    unreachable  the SERVER could not be reached at all: the connection was
+                 refused or timed out, the host name did not resolve, or the
+                 connection dropped - as opposed to a server that answered and
+                 failed THIS request (an HTTP status, an error in the stream, a
+                 silence). The brain then holds every model on that server down;
+                 for one model's own failure it holds only that model (an Ollama
+                 serves many - retro_brain_backends.mark_unavailable)."""
 
     def __init__(self, message, *, status=None, unavailable=False, retry_after=None,
-                 silent=False):
+                 silent=False, unreachable=False):
         super().__init__(message)
         self.status = status
         self.unavailable = unavailable
         self.retry_after = retry_after
         self.silent = silent
+        self.unreachable = unreachable
 
 
 class BackendUnavailable(OllamaError):
@@ -143,8 +151,9 @@ class BackendUnavailable(OllamaError):
     answers with its fallback backend, or reports the error as before when it
     has none."""
 
-    def __init__(self, message, *, reason, status=None, silent=False):
-        super().__init__(message, status=status, unavailable=True, silent=silent)
+    def __init__(self, message, *, reason, status=None, silent=False, unreachable=False):
+        super().__init__(message, status=status, unavailable=True, silent=silent,
+                         unreachable=unreachable)
         self.fallback_reason = reason
 
 
@@ -313,9 +322,10 @@ async def _connect_stream(u, connect_timeout):
             connect_timeout)
     except TimeoutError:
         raise OllamaError(f"no answer from {u.netloc} within {connect_timeout:.0f} s",
-                          unavailable=True) from None
+                          unavailable=True, unreachable=True) from None
     except OSError as e:
-        raise OllamaError(f"cannot reach {u.netloc}: {e}", unavailable=True) from None
+        raise OllamaError(f"cannot reach {u.netloc}: {e}", unavailable=True,
+                          unreachable=True) from None
 
 
 async def http_stream(base_url, path, payload, *, headers=None, accept="application/x-ndjson",
@@ -363,7 +373,7 @@ async def http_stream(base_url, path, payload, *, headers=None, accept="applicat
                           unavailable=True, silent=True) from None
     except (ConnectionError, EOFError) as e:
         raise OllamaError(_scrub(f"the connection to {u.netloc} dropped ({e})", secret),
-                          unavailable=True) from None
+                          unavailable=True, unreachable=True) from None
     finally:
         # No await here: closing the transport is enough to make the server stop
         # generating, and awaiting during a cancellation could swallow it.
@@ -1297,7 +1307,8 @@ class OllamaSession:
         except OllamaError as e:
             if e.unavailable and not self.acted:
                 raise BackendUnavailable(str(e), reason=short_reason(e), status=e.status,
-                                         silent=e.silent) from None
+                                         silent=e.silent,
+                                         unreachable=getattr(e, "unreachable", False)) from None
             raise
 
     async def _loop(self, prompt):

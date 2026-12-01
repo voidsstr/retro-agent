@@ -523,6 +523,28 @@ def test_a_silent_server_times_out(M, B):
             asyncio.run(ask(pool_for(M, backend(B, hung.url, timeout_s=0.3)), "q"))
 
 
+def test_only_a_server_that_cannot_be_reached_is_flagged_unreachable(M, B):
+    """retro_brain_backends holds ONE model of an auto entry ("models": "auto" - the
+    RTX 5090's Ollama serves many) down for its own failure, and the whole server
+    only for this flag (2026-12-01 review): refused = the server; an HTTP status,
+    an error in the stream or a silence = the server answered, so the model's."""
+    def flags(url, **settings):
+        with pytest.raises(M.BackendUnavailable) as got:
+            asyncio.run(ask(pool_for(M, backend(B, url, **settings)), "q"))
+        e = got.value
+        return e.unreachable, e.silent, e.status
+
+    assert flags(refused_url()) == (True, False, None)
+    with FakeOllama([{"status": 500, "body": {"error": "llama runner process has terminated"}},
+                     {"status": 404, "body": {"error": "model 'qwen3:14b' not found"}},
+                     [{"error": "out of memory"}]]) as fake:
+        assert flags(fake.url) == (False, False, 500)
+        assert flags(fake.url) == (False, False, 404)
+        assert flags(fake.url) == (False, False, None)
+    with SilentServer() as hung:
+        assert flags(hung.url, timeout_s=0.3) == (False, True, None)
+
+
 def test_a_cancelled_prompt_stops_at_once(M, B):
     slow = [chunk("start"), ("sleep", 3.0), chunk("late"), done()]
     with FakeOllama([slow]) as fake:

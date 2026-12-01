@@ -17,9 +17,14 @@ The file contract is the one the LAN daemon already uses for a retro PC, so one
 site chat is one brain key: one FIFO worker and one resumable conversation.
 The backends the site may offer (and which local ones answer) come from the
 shared registry, retro_brain_backends - Claude, Ollama and OpenAI-compatible
-servers alike. A reply names the backend that answers it: the one the chat
-asked for (or the default), unless a chunk from the brain says otherwise
-("backend": "<id>" - the brain's note when its automatic fallback answered).
+servers alike, grouped for the site's switch (SPARK | RTX 5090 with a model
+picker | Claude): each row carries its group, groupLabel, model and available,
+an "models": "auto" entry's rows are its server's tool-capable models read live
+(one offline placeholder when it is down), and site_backends() sanitizes every
+row so the site - which refuses the WHOLE poll for one bad row - never can. A
+reply names the backend that answers it: the one the chat asked for (or the
+default), unless a chunk from the brain says otherwise ("backend": "<id>" - the
+brain's note when its automatic fallback answered).
 
 The rules that matter, each of which is a way this can go wrong:
 
@@ -124,13 +129,15 @@ MIN_TOKEN_LEN = 32                  # the site turns the feature off below this
 SITE_ID_RE = re.compile(r"[a-z0-9:._/-]{1,80}")
 SITE_BACKEND_RE = re.compile(r"[a-z0-9:._/-]{0,80}")
 SITE_KIND_RE = re.compile(r"[a-z0-9_-]{1,20}")
-SITE_MAX_BACKENDS = 20
+SITE_GROUP_RE = re.compile(r"[a-z0-9_-]{1,40}")
+SITE_MAX_BACKENDS = 40
 SITE_MAX_LABEL = 80
+SITE_MAX_GROUP_LABEL = 40
+SITE_MAX_MODEL = 80
 SITE_MAX_POLL_WAIT = 25
 MAX_REPLY = 100_000                 # characters (code points) the site keeps
 MAX_STATUS = 400
 CUT_NOTE = "\n\n[... the reply was cut here: the site keeps at most 100000 characters]"
-UNREACHABLE = " (unreachable)"
 CLAUDE_ROW = {"id": "claude", "label": "Claude", "kind": "claude"}
 
 # What the admin reads when something other than the brain ends a reply.
@@ -643,30 +650,101 @@ def site_error_code(data):
 # backends the site may offer (the shared registry)
 # ---------------------------------------------------------------------------
 
+def _site_line(value, limit):
+    """One line of text the site's lineOf() accepts as it is: no control
+    characters, no lone surrogate, whitespace runs collapsed, at most `limit`
+    UTF-16 units (its own normalisation can only shorten it further). '' when
+    `value` is not text."""
+    if not isinstance(value, str):
+        return ""
+    text = one_line(clean_text(value))
+    if len(text) > limit // 2 and len(text.encode("utf-16-le")) // 2 > limit:
+        text = cut_utf16(text, limit - 1).rstrip() + "\u2026"
+    return text.strip()
+
+
+def _site_group(row):
+    """The row's group key as the site keys it (its group, else its id)."""
+    return row.get("group") or row["id"]
+
+
+def _trim_rows(out, default_id, limit):
+    """At most `limit` rows, taken from the END of the biggest group first (an auto
+    entry's long model list), never a group's last row and never the default -
+    a blunt cut at `limit` could drop Claude, listed last, entirely."""
+    dropped = 0
+    while len(out) > limit:
+        sizes = {}
+        for r in out:
+            sizes[_site_group(r)] = sizes.get(_site_group(r), 0) + 1
+        victim = None
+        for g in sorted(sizes, key=lambda g: -sizes[g]):
+            if sizes[g] < 2:
+                break
+            idx = [i for i, r in enumerate(out) if _site_group(r) == g and r["id"] != default_id]
+            if idx:
+                victim = idx[-1]
+                break
+        if victim is None:                 # every group is one row: the last that is not the default
+            idx = [i for i, r in enumerate(out) if r["id"] != default_id]
+            victim = idx[-1]
+        del out[victim]
+        dropped += 1
+    if dropped:
+        log.warning("%d backend row(s) left out: the site shows at most %d", dropped, limit)
+    return out
+
+
 def site_backends(rows, default_id):
-    """The poll's {backends, defaultBackend}, sanitized to what the site accepts:
-    ids/kinds by its regexes, labels one line and <= 80 UTF-16 units (with
-    " (unreachable)" on a local model that does not answer), at most 20."""
-    out = []
+    """The poll's {backends, defaultBackend}, sanitized to exactly what the site
+    accepts (src/brain.ts backendsOf - it refuses the WHOLE poll for one bad row):
+    id 1-80 of [a-z0-9:._/-], kind 1-20 of [a-z0-9_-], label one line <= 80 UTF-16
+    units; group [a-z0-9_-]{1,40} (default: the id, when it fits - otherwise none,
+    which the site reads as the same thing); groupLabel one line <= 40 (default:
+    the label); model one line <= 80 (display only); available a real boolean
+    (from `reachable`; absent when unknown). A row whose id or kind cannot be sent
+    is left out. Rows come grouped, groups in first-appearance order, at most 40."""
+    out, seen = [], set()
     for r in rows or []:
-        if len(out) >= SITE_MAX_BACKENDS or not isinstance(r, dict):
+        if not isinstance(r, dict):
             continue
         bid, kind = r.get("id"), r.get("kind")
         if not (isinstance(bid, str) and SITE_ID_RE.fullmatch(bid)
                 and isinstance(kind, str) and SITE_KIND_RE.fullmatch(kind)):
-            log.warning("backend %r cannot be offered to the site (id or kind)", bid)
+            log.warning("backend %r cannot be offered to the site (id or kind)",
+                        bid if isinstance(bid, str) and len(bid) <= 100 else type(bid).__name__)
             continue
-        if any(b["id"] == bid for b in out):
+        if bid in seen:
             continue
-        label = one_line(r.get("label") or bid) or bid
-        if r.get("reachable") is False:
-            label = cut_utf16(label, SITE_MAX_LABEL - len(UNREACHABLE)).rstrip() + UNREACHABLE
-        out.append({"id": bid, "label": cut_utf16(label, SITE_MAX_LABEL).strip() or bid,
-                    "kind": kind})
+        seen.add(bid)
+        label = _site_line(r.get("label"), SITE_MAX_LABEL) or bid
+        row = {"id": bid, "label": label, "kind": kind}
+        group = r.get("group")
+        if not (isinstance(group, str) and SITE_GROUP_RE.fullmatch(group)):
+            group = bid if SITE_GROUP_RE.fullmatch(bid) else None
+        if group is not None:
+            row["group"] = group
+        group_label = (_site_line(r.get("groupLabel"), SITE_MAX_GROUP_LABEL)
+                       or _site_line(label, SITE_MAX_GROUP_LABEL))
+        if group_label:
+            row["groupLabel"] = group_label
+        model = _site_line(r.get("model"), SITE_MAX_MODEL)
+        if model:
+            row["model"] = model
+        available = r.get("available", r.get("reachable"))
+        if isinstance(available, bool):
+            row["available"] = available
+        out.append(row)
     if not out:
         out = [dict(CLAUDE_ROW)]
+    first = {}
+    for i, row in enumerate(out):
+        first.setdefault(_site_group(row), i)
+    out.sort(key=lambda row: first[_site_group(row)])      # stable: a group's rows keep their order
     ids = [b["id"] for b in out]
-    return out, (default_id if default_id in ids else ids[0])
+    default = default_id if default_id in ids else ids[0]
+    out = _trim_rows(out, default, SITE_MAX_BACKENDS)
+    return out, default
 
 
 _DEFAULT_REGISTRY = object()
@@ -674,8 +752,9 @@ _DEFAULT_REGISTRY = object()
 
 class BackendsView:
     """What the poll advertises, refreshed in the background (the registry
-    caches reachability per server for 60 s; a probe costs at most ~3 s).
-    registry=None means none at all: Claude only."""
+    caches reachability - and an auto entry's model list - per server for 60 s;
+    a probe costs at most ~3 s, plus ~2 s of /api/show the first time a model is
+    seen). registry=None means none at all: Claude only."""
 
     def __init__(self, registry=_DEFAULT_REGISTRY, probe=True, env=None):
         self.probe = probe
@@ -712,15 +791,32 @@ class BackendsView:
             log.warning(msg)
 
     def effective(self, requested):
-        """The backend that will answer a chat asking for `requested`."""
+        """The backend that will answer a chat asking for `requested` - the first
+        label the reply gets. The brain's note relabels it whenever ANOTHER backend
+        answers (the fallback, or the default for a model that is not configured)
+        and says nothing when the requested one does - so a guess of the default
+        here would stand on a reply the requested model gave.
+
+        An id naming an auto entry - one of its models, or its placeholder - is
+        therefore its own label whenever its SHAPE could be one of the entry's
+        rows, whatever this view holds: the bridge is another process with its
+        own cache, which may still say the RTX 5090 is down a minute after the
+        operator started it while the brain sees it up and answers (2026-12-01
+        review), or may predate a model pulled since. Nothing here reads a model
+        list or the network (this runs on the event loop)."""
+        want = requested.strip() if isinstance(requested, str) else ""
+        ids = [r["id"] for r in self.rows]
         try:
             cfg = self._config()
             if cfg is not None:
-                return cfg.select(requested).id
+                if want and cfg.get(want) is None:
+                    names_auto = getattr(cfg, "names_auto", None)
+                    if want in ids or (names_auto is not None and names_auto(want)):
+                        return want
+                return cfg.select(want).id
         except Exception:  # noqa: BLE001
             pass
-        ids = [r["id"] for r in self.rows]
-        return requested if requested in ids else self.default_id
+        return want if want in ids else self.default_id
 
 
 # ---------------------------------------------------------------------------
@@ -1226,6 +1322,7 @@ class Bridge:
             "brainHeartbeatAgeS": None if hb == float("inf") else round(hb, 1),
             "brainWebProblem": self._brain_problem,
             "backends": [r["id"] for r in self.backends.rows],
+            "offlineBackends": [r["id"] for r in self.backends.rows if r.get("available") is False],
             "defaultBackend": self.backends.default_id,
         }
 

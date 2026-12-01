@@ -65,6 +65,9 @@ Real-time + resilient design (LAN, multiple machines, multiple accounts):
     may be a local model. With "fallback" set, a prompt for a local model that
     is not available (unreachable, refusing its key, failing before it said or
     did anything) is answered by the fallback (Claude) with a note saying so.
+    An entry with "models": "auto" (the RTX 5090's Ollama) offers each of its
+    server's tool-capable models as "<entry>:<model>"; a web chat's request
+    reaches only a model on that list (BackendRouter.pick_async).
 
 Run:  scripts/.brain-venv/bin/python scripts/retro_chat_brain.py
 (usually via the systemd unit or supervisor — see scripts/README-chat-brain.md)
@@ -960,12 +963,15 @@ class LocalUnavailable:
     many outbox chunks the attempt wrote (the fallback's numbering goes on
     after them, so no file name is ever written twice). `silent`: the server
     took the request and said nothing for its whole timeout (held down longer:
-    retro_brain_backends.mark_unavailable)."""
+    retro_brain_backends.mark_unavailable). `unreachable`: the server itself
+    could not be reached (refused, timed out, dropped) - every model on it is
+    down, not just this one (an Ollama with "models": "auto" serves many)."""
 
-    def __init__(self, reason, chunks=0, silent=False):
+    def __init__(self, reason, chunks=0, silent=False, unreachable=False):
         self.reason = reason
         self.chunks = chunks
         self.silent = silent
+        self.unreachable = unreachable
 
 
 def _fallback_reason(st):
@@ -1112,8 +1118,10 @@ async def run_prompt(host, seq, prompt, sessions, accounts, pool=None, collect=N
             st = await attempt(account_home)
             gone = _fallback_reason(st) if fallback_ok else None
             if gone:                        # a local model that is not available:
-                return LocalUnavailable(gone, idx["n"],     # the caller's fallback answers
-                                        silent=bool(getattr(st.get("exc"), "silent", False)))
+                exc = st.get("exc")         # the caller's fallback answers
+                return LocalUnavailable(gone, idx["n"],
+                                        silent=bool(getattr(exc, "silent", False)),
+                                        unreachable=bool(getattr(exc, "unreachable", False)))
             if not st["authed"] and not st["text"] and (st["err"] or not st["result"]):
                 # Before blaming the account: a live session from an earlier
                 # prompt can simply have died, and a persisted session id can
@@ -1405,6 +1413,16 @@ def local_model_tools(host):
     return build(host)
 
 
+class _NotConfigured:
+    """What BackendRouter._resolve answers for a request it cannot resolve."""
+    backend = None
+    entry = None
+    reason = ""
+
+
+_NOT_CONFIGURED = _NotConfigured()
+
+
 class BackendRouter:
     """Which backend answers a prompt, as run_prompt's (sessions, accounts, pool).
 
@@ -1417,7 +1435,10 @@ class BackendRouter:
     Local models are kind "ollama" and "openai": one pool per backend, all of
     them sharing ONE conversation store (OllamaHistory), so a chat that moves
     between two local models keeps its memory. Nothing assumes the default is
-    Claude: a local default answers retro PCs too.
+    Claude: a local default answers retro PCs too. Each model of an entry with
+    "models": "auto" (the RTX 5090's Ollama) is its own backend, id
+    "<entry>:<model>", with that entry's settings - the same local-model safety
+    cut as any ollama backend.
 
     The automatic fallback (backends.json "fallback": "claude"): for a prompt
     routed to a local backend, fallback_for() names what answers instead and
@@ -1468,7 +1489,15 @@ class BackendRouter:
 
     def pick(self, host, requested=None):
         """-> (backend, (sessions, accounts, pool), note or None). Only a web chat's
-        request is honoured; a retro PC always gets the default."""
+        request is honoured; a retro PC always gets the default.
+
+        A request for one of an auto entry's models ("rtx5090:qwen3:14b") is that
+        model only if it is on the entry's list as last read (pick_async reads it
+        first, off the event loop; this never touches the network). The entry's
+        own id (its offline placeholder), or a model that cannot be checked while
+        its server is down, never reaches the server: the fallback - else the
+        default - answers, with a note saying why. Anything else is "not
+        configured": the default, with a note."""
         if self.registry is None:
             return None, self.claude_route, None
         cfg = self.registry.current()
@@ -1476,11 +1505,20 @@ class BackendRouter:
         chosen = cfg.get(want) if want else None
         note = None
         if want and chosen is None:
-            note = (f"[The model '{want}' is not configured on the fleet brain - "
-                    f"answering with {cfg.default.label}.]\n")
-            chosen = cfg.default
+            res = self._resolve(cfg, want)
+            if res.backend is not None:
+                chosen = res.backend
+            elif res.entry is not None:
+                return self._entry_offline(cfg, host, res)
+            else:
+                note = (f"[The model '{want}' is not configured on the fleet brain - "
+                        f"answering with {cfg.default.label}.]\n")
+                chosen = cfg.default
         elif chosen is None:
             chosen = cfg.default
+        return self._route_chosen(cfg, chosen, note)
+
+    def _route_chosen(self, cfg, chosen, note):
         if getattr(chosen, "is_local", False):
             route = self._ollama_route(chosen)
             if route is not None:
@@ -1489,6 +1527,50 @@ class BackendRouter:
             return claude, self.claude_route, (f"[The local model {chosen.label} cannot be "
                                                f"used right now - answering with Claude.]\n")
         return chosen, self.claude_route, note
+
+    @staticmethod
+    def _resolve(cfg, want, refresh=False):
+        """cfg.resolve(), or "not configured" for a registry that cannot resolve."""
+        resolve = getattr(cfg, "resolve", None)
+        if resolve is not None:
+            try:
+                return resolve(want, refresh=refresh)
+            except Exception:  # noqa: BLE001 - routing must never cost a prompt its answer
+                log.exception("resolving backend %r failed", want)
+        return _NOT_CONFIGURED
+
+    def _entry_offline(self, cfg, host, res):
+        """An auto entry asked for when none of its models may answer: the fallback
+        (else the default) answers, with a note naming the entry and why."""
+        stand_in = res.entry.stand_in()
+        why = " ".join(str(res.reason or "no model was picked").split())[:160]
+        fb = self.fallback_for(stand_in)
+        if fb is not None:
+            log.warning("host=%s: %s has no model that can answer (%s) - answering with %s",
+                        host, stand_in.id, why, fb[0].id)
+            return fb[0], fb[1], self.fallback_note(stand_in, fb[0], why)
+        chosen, route, _ = self._route_chosen(cfg, cfg.default, None)
+        log.warning("host=%s: %s has no model that can answer (%s) - answering with %s "
+                    "(no fallback configured)", host, stand_in.id, why, chosen.id)
+        return chosen, route, (f"[{stand_in.label} is not answering right now ({why}) - "
+                               f"answering with {chosen.label}.]\n")
+
+    async def pick_async(self, host, requested=None):
+        """pick(), after reading an auto entry's model list when the request names
+        one of its models that the cached list does not hold - in a thread, so a
+        slow model server never stalls the event loop (and every other chat)."""
+        if (self.registry is not None and backends is not None and is_web_key(host)
+                and isinstance(requested, str) and requested.strip()):
+            want = requested.strip()
+            try:
+                cfg = self.registry.current()
+                if (cfg.get(want) is None and getattr(cfg, "auto_entry_for", None) is not None
+                        and cfg.auto_entry_for(want)[0] is not None
+                        and self._resolve(cfg, want).backend is None):
+                    await asyncio.to_thread(self._resolve, cfg, want, True)
+            except Exception:  # noqa: BLE001 - pick() still answers from what is cached
+                log.exception("reading the model list for %r failed", want)
+        return self.pick(host, requested)
 
     def fallback_for(self, backend):
         """-> (fallback backend, its route) for a LOCAL `backend` when backends.json
@@ -1530,16 +1612,18 @@ class BackendRouter:
                 f"{fallback.label}.]\n")
 
     @staticmethod
-    def mark_down(backend, reason, silent=False):
+    def mark_down(backend, reason, silent=False, unreachable=False):
         """A request just failed as unavailable: the next prompts skip it at once
         for the reachability cache's 60 s instead of each waiting for that failure.
         silent=True (it took the request and said nothing for its whole timeout):
         skipped for 5 minutes, doubling to 30 on each silence in a row, and then
         it must answer a 1-token request before it gets a prompt - its health
-        check answers even while it cannot serve one."""
+        check answers even while it cannot serve one. For one of an auto entry's
+        models only that model is skipped, unless the server itself could not be
+        reached (unreachable=True): then every model on it is."""
         if backends is not None:
             try:
-                backends.mark_unavailable(backend, reason, silent=silent)
+                backends.mark_unavailable(backend, reason, silent=silent, server=unreachable)
             except Exception:  # noqa: BLE001
                 log.exception("could not record %s as unavailable", backend.id)
 
@@ -1845,12 +1929,16 @@ class Brain:
         self.tasks = {}        # host -> worker Task
         self.busy = {}         # host -> a prompt is running
 
-    def route_for(self, host, meta):
+    async def route_for(self, host, meta):
         """-> (backend or None, (sessions, accounts, pool), note or None)."""
         if self.router is None:
             return None, (self.sessions, self.accounts, self.pool), None
         try:
-            return self.router.pick(host, (meta or {}).get("backend"))
+            requested = (meta or {}).get("backend")
+            pick_async = getattr(self.router, "pick_async", None)
+            if pick_async is not None:            # reads an auto entry's model list off the loop
+                return await pick_async(host, requested)
+            return self.router.pick(host, requested)
         except Exception:  # noqa: BLE001 - routing must never cost a prompt its answer
             log.exception("backend routing failed for host=%s - answering with Claude", host)
             return None, (self.sessions, self.accounts, self.pool), None
@@ -1872,7 +1960,7 @@ class Brain:
         except OSError:
             running = None
         try:
-            backend, route, note = self.route_for(host, meta)
+            backend, route, note = await self.route_for(host, meta)
             local, fallback, reason = (backend, route), None, None
             if self.router is not None and getattr(backend, "is_local", False):
                 # The automatic fallback: a local model known to be down (the
@@ -1942,7 +2030,8 @@ class Brain:
                     # Not available at run time, before it said or did anything.
                     log.warning("host=%s seq=%s: %s is not available (%s) - answering with %s",
                                 host, seq, backend.id, out.reason, fallback[0].id)
-                    self.router.mark_down(backend, out.reason, silent=out.silent)
+                    self.router.mark_down(backend, out.reason, silent=out.silent,
+                                          unreachable=getattr(out, "unreachable", False))
                     if web:
                         self.web_memory.mark_seen(host, WebMemory.store_of(backend))
                     await answer(*fallback, preface=self.router.fallback_note(

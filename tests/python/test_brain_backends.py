@@ -84,9 +84,20 @@ def test_no_file_means_claude_only_exactly_as_before(B, tmp_path):
 
 
 def test_the_documented_example_parses(B):
+    """The example is the site's three groups (2026-12-01): SPARK | RTX 5090 (its
+    Ollama's models, live) | Claude - see test_brain_model_groups.py."""
     cfg = B.load_config(EXAMPLE)
     assert cfg.error == "" and cfg.warnings == (), (cfg.error, cfg.warnings)
-    assert [b.id for b in cfg.backends] == ["spark-deepseek", "claude", "whitebeast-qwen3-14b"]
+    assert [b.id for b in cfg.backends] == ["spark-deepseek", "claude"]
+    assert [e.id for e in cfg.all_entries] == ["spark-deepseek", "rtx5090", "claude"]
+    assert [(e.group_id, e.group_name) for e in cfg.all_entries] == [
+        ("spark", "SPARK"), ("rtx5090", "RTX 5090"), ("claude", "Claude")]
+    gpu = cfg.auto_entry("rtx5090")
+    assert (gpu.url, gpu.max_models, gpu.include, gpu.exclude) == ("http://127.0.0.1:11434", 30,
+                                                                   (), ())
+    w = gpu.settings
+    assert (w.think, w.keep_alive, w.timeout_s, w.max_tool_rounds) == (False, "30m", 300.0, 12)
+    assert w.allow_confirm is False and w.host_file_tools is False
     assert cfg.default_id == "spark-deepseek" and cfg.fallback_id == "claude"
     spark = cfg.get("spark-deepseek")
     assert (spark.kind, spark.url, spark.model, spark.server, spark.label) == (
@@ -98,12 +109,7 @@ def test_the_documented_example_parses(B):
                                                                                16384)
     assert s.allow_confirm is False and s.host_file_tools is False
     assert cfg.fallback_for(spark).id == "claude"
-    white = cfg.get("whitebeast-qwen3-14b")
-    assert (white.kind, white.url, white.model) == ("ollama", "http://whitebeast.attlocal.net:11434",
-                                                    "qwen3:14b")
-    w = white.settings
-    assert (w.think, w.keep_alive, w.timeout_s, w.max_tool_rounds) == (False, "30m", 300.0, 12)
-    assert w.allow_confirm is False and w.host_file_tools is False
+    assert cfg.fallback_for(gpu.backend_for("qwen3:14b")).id == "claude"
     assert cfg.omen_control_from_boxes is False
     assert "spark-qwen3-14b" not in EXAMPLE.read_text(), "SPARK no longer runs Ollama"
 

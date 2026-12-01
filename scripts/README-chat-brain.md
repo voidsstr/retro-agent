@@ -59,7 +59,11 @@ retro_chat.exe ─ retro_agent.exe ─ retro_chat_daemon.py ─┬─ inbox/  �
   **OpenAI-compatible** server such as llama.cpp's llama-server. With no config
   file every prompt goes to Claude, exactly as before. The live setup
   (2026-12-01) makes **DeepSeek V4.1 Flash on SPARK the default, with an
-  automatic fallback to Claude** (see "Backends").
+  automatic fallback to Claude** (see "Backends"). The site's Chat tab switches
+  a web chat between **SPARK | RTX 5090 (a model picker) | Claude**: backends
+  carry a group, and an Ollama entry with `"models": "auto"` offers its
+  server's tool-capable models, listed live (see "Groups and the RTX 5090's
+  models" under "Backends").
 
 ## Fleetbook — persistent memory of solved problems
 
@@ -345,18 +349,23 @@ The daemon leaves unclaimed keys' outbox files for an hour, then moves them to
 the default = exactly the old behaviour.** The example
 (`config/retro-chat-brain/backends.example.json`) is the live setup - DeepSeek
 on SPARK as the default with the fallback to Claude, the user's decision of
-2026-12-01 - plus whitebeast's Ollama as one more choice for web chats:
+2026-12-01 - in the three groups the site's Chat tab switches between, SPARK |
+RTX 5090 | Claude (the RTX 5090's models listed live, see "Groups and the RTX
+5090's models" below):
 
 ```json
 {"default": "spark-deepseek",
  "fallback": "claude",
  "backends": [
    {"id": "spark-deepseek", "kind": "openai", "label": "DeepSeek V4.1 Flash on SPARK",
+    "group": "spark", "groupLabel": "SPARK",
     "url": "http://SPARK.attlocal.net:9931", "model": "deepseek-v4.1-flash",
     "key_file": "~/.config/retro-chat-brain/spark-llm.key"},
-   {"id": "claude", "kind": "claude", "label": "Claude"},
-   {"id": "whitebeast-qwen3-14b", "kind": "ollama", "label": "qwen3:14b on whitebeast",
-    "url": "http://whitebeast.attlocal.net:11434", "model": "qwen3:14b"}],
+   {"id": "rtx5090", "kind": "ollama", "label": "RTX 5090",
+    "group": "rtx5090", "groupLabel": "RTX 5090",
+    "url": "http://127.0.0.1:11434", "models": "auto", "max_models": 30},
+   {"id": "claude", "kind": "claude", "label": "Claude",
+    "group": "claude", "groupLabel": "Claude"}],
  "openai": {"timeout_s": 300, "max_tool_rounds": 12, "max_tokens": 4096,
             "context_tokens": 16384, "allow_confirm": false, "host_file_tools": false},
  "ollama": {"think": false, "keep_alive": "30m", "timeout_s": 300, "max_tool_rounds": 12,
@@ -372,16 +381,26 @@ on SPARK as the default with the fallback to Claude, the user's decision of
   404 there): it runs llama-server with DeepSeek, so it is an `openai` backend.
 - **Selection per prompt**: a web chat's `backend` if it names a configured one,
   else the default (an unknown id answers with the default and says so at the
-  top of the answer). **A retro PC always gets the default** - with the live
-  setup, DeepSeek. `RETRO_BRAIN_BACKEND` overrides `default`.
+  top of the answer). An entry with `"models": "auto"` is asked for by
+  `<entry id>:<model>`: that model when the server lists it, else "not
+  configured" (the default, with the note); its placeholder (the entry's own
+  id), or one of its models while its server is down, is answered by the
+  FALLBACK when one is configured, with a note - see "Groups and the RTX
+  5090's models" below. **A
+  retro PC always gets the default** - with the live setup, DeepSeek.
+  `RETRO_BRAIN_BACKEND` overrides `default`.
 - **Validation**: ids `[a-z0-9:._/-]{1,80}`; kinds `claude` / `ollama` /
   `openai`; a local backend's `url` is a server root (`http(s)://host:port`, no
-  path, no credentials) and `model` is required; `key_file` is absolute or
-  starts with `~/`. Unknown keys are ignored; a wrong VALUE (bad id, duplicate,
-  a `default` that names nothing, a setting of the wrong type, a `fallback`
-  that is not a string, bad JSON) makes the whole file broken: the brain logs
-  `BACKENDS CONFIG BROKEN` at ERROR and uses Claude only. Never a crash, never
-  a silent re-route.
+  path, no credentials) and `model` is required - **except on an `ollama`
+  entry with `"models": "auto"`, where `model` must be ABSENT** (giving both
+  breaks the file); `models` may only be `"auto"`, only on an `ollama` entry;
+  `group` matches `[a-z0-9_-]{1,40}`; `key_file` is absolute or starts with
+  `~/`. Unknown keys are ignored; a wrong VALUE (bad id, duplicate, a
+  `default` that names nothing or an auto entry, a setting of the wrong type,
+  a `fallback` that is not a string, bad JSON) makes the whole file broken:
+  the brain logs `BACKENDS CONFIG BROKEN` at ERROR and uses Claude only - for
+  EVERY prompt, retro PCs included, within ~2 s of the edit (the file is
+  re-read). Never a crash, never a silent re-route.
 - **Edits apply without a restart**: the brain re-reads the file when it changes.
 - **The Ollama settings** (`"ollama"`, global, and each may be overridden on
   one backend): `think` (off: snappier fleet turns; a model that rejects the
@@ -409,14 +428,115 @@ on SPARK as the default with the fallback to Claude, the user's decision of
   the key in a server's error text is scrubbed (`[key]`) before it can reach a
   log, a chat or an exception.
 - **The bridge's model picker**: `describe_for_site()` →
-  `[{id, label, kind, reachable, detail}]`. An Ollama backend is reachable when
-  `GET /api/tags` answers within 3 s AND lists its model; an openai backend
-  when its key file is usable, `GET /health` answers (no key; 503 = still
-  loading; 404 = no such endpoint, `/v1/models` decides) and `GET /v1/models`
-  accepts the key AND lists its model (`data[].id`/aliases). Cached 60 s,
-  servers probed in parallel; Claude is always reported reachable. Also
-  `load_backends() -> (backends, default_id)`, `backend_for(id)`,
-  `backend_available(backend)`, `Registry().current()`.
+  `[{id, label, kind, reachable, detail}]` (+ `group`/`groupLabel` when the
+  config names them, and an auto entry's rows - below). An Ollama backend is
+  reachable when `GET /api/tags` answers within 3 s AND lists its model; an
+  openai backend when its key file is usable, `GET /health` answers (no key;
+  503 = still loading; 404 = no such endpoint, `/v1/models` decides) and
+  `GET /v1/models` accepts the key AND lists its model (`data[].id`/aliases).
+  Cached 60 s, servers probed in parallel; Claude is always reported
+  reachable. Also `load_backends() -> (backends, default_id)` (the fixed
+  backends), `backend_for(id)`, `cfg.resolve(id)`, `cfg.names_auto(id)` (the
+  bridge's reply label), `auto_models(entry)`, `backend_available(backend)`,
+  `mark_unavailable(backend, why, silent=, server=)`, `Registry().current()`.
+
+**Groups and the RTX 5090's models** (2026-12-01, the user: "allow the user to
+switch between using the spark, using the 5090 with a specific model or using
+claude"). The site's Chat tab (lanparty `8f9b5da`) shows one segment per
+GROUP of the rows the bridge sends, in first-appearance order, a model select
+for a group with several rows, and a status dot from each row's `available`:
+
+- **`group` / `groupLabel`** on any entry: the site's segment and its name.
+  `group` must match `[a-z0-9_-]{1,40}` - the site's own rule - or the file is
+  broken (Claude only, `BACKENDS CONFIG BROKEN`); `""`/absent = the default,
+  the entry's id. `groupLabel` is one line, cut at 40; default: the entry's
+  label. A config without either behaves exactly as before.
+- **`"models": "auto"`** on an `ollama` entry, instead of `"model"`: its rows
+  are the server's models, read LIVE - `GET /api/tags`, then `POST /api/show
+  {"model": name}` for each model not seen before (cached per name AND digest,
+  so a re-pulled build is asked again). Only a model whose `capabilities`
+  include **`tools`** and not **`embedding`** is offered: the brain needs tool
+  calls. An Ollama older than 0.6 reports no capabilities: every model is kept
+  and that is logged once; a model whose `/api/show` fails is left out until it
+  answers (asked again after 60 s). Optional **`include`** / **`exclude`**:
+  lists of fnmatch patterns on the model name - a model must match one include
+  and no exclude, and include also ORDERS the rows (by the first pattern a model
+  matches, then by name, `qwen3:8b` before `qwen3:14b`); without include the
+  rows are in that name order. **`max_models`** caps the rows (default 30, at
+  most 40 - the site takes 40 rows in all). The list is cached like the
+  reachability check (60 s); one bridge pass reads `/api/tags` once per server.
+- **A row** is `{id: "<entry id>:<model>", label: <model>, model: <model>, kind:
+  "ollama", group, groupLabel}` - e.g. `rtx5090:qwen3:14b`,
+  `rtx5090:openbmb/minicpm-v4.5:latest`. A model whose name cannot form a valid
+  id (upper case - `qwen3:4b-instruct-2507-q4_K_M`, `openbmb/minicpm5-2b:q4_K_M`
+  on the host today - or too long, or other characters) is **skipped with one
+  log line, never mangled** into a different id. The entry's own id must leave
+  room (at most 60 characters) and, without a `group`, be a valid group itself;
+  no other entry's id may start with `<entry id>:`.
+- **The placeholder**: a server that does not answer, or offers no tool-capable
+  model, is ONE row `{id: "<entry id>", label: <groupLabel>, kind: "ollama",
+  group, groupLabel}` with `reachable: false` and the reason in `detail`
+  (`unreachable: connection refused`, `none of the models on 127.0.0.1 can use
+  tools ...`). The site shows the group offline ("Ollama is not running on the
+  host") and still lets it be picked: the brain then answers with the fallback.
+- **Routing a request by id** (`cfg.resolve()`, `BackendRouter.pick_async()`): a
+  web chat's `rtx5090:<model>` is that model - an ordinary `ollama` backend on
+  the entry's `url` with the entry's settings - ONLY when `<model>` is on the
+  entry's current list; a miss reads the list again once (at most every 5 s
+  per server), so a model pulled a minute ago works. Anything else - not on the
+  list, not tool-capable, excluded, or no such shape - is **"not configured"**:
+  the default answers, with the usual note. **A requested id can never select a
+  model name, URL or path the server did not list.** The list is read in a
+  thread (`pick_async`), never on the event loop; `pick()` alone uses only what
+  is cached.
+- **While the server is down**, a model on its LAST list still resolves, and
+  the fallback rules apply (`[qwen3:14b is not answering right now
+  (unreachable: connection refused) - answering with Claude.]`). The entry's
+  own id (its placeholder), or a model it never listed, never reaches the
+  server at all: the fallback - with no fallback, the default - answers, with
+  `[RTX 5090 is not answering right now (<why>) - answering with Claude.]`
+  (the GROUP's label: `groupLabel`, else the entry's label).
+  Never a crash, never a silent swap: every note's chunk carries `"backend"`,
+  so the site labels the reply with who answered, and a 5090 reply carries its
+  full `rtx5090:<model>` id.
+- **The reply's label** (2026-12-01 review): the bridge labels a reply with the
+  id the chat asked for, and the brain's note relabels it whenever ANOTHER
+  backend answers - it says nothing when the requested one does. So the
+  bridge never guesses the default for an id naming an auto entry (one of its
+  models, or its placeholder) whose shape could be a row, even when its own
+  view does not hold it: the bridge is another process with its own 60 s
+  cache, which can still show the RTX 5090 offline a minute after the
+  operator started Ollama while the brain sees it up and answers with
+  `rtx5090:qwen3:14b` (that reply used to be labelled SPARK). A malformed id
+  (`rtx5090:`, `rtx5090:-x`) gets the default, as the brain answers it.
+- **One model's failure is that model's** (2026-12-01 review): an auto entry's
+  models share ONE server, so what failed decides what is held. The server
+  answered and THIS model's request failed - HTTP 404/500 (`/api/show` reads a
+  model's metadata without loading it, so a model the installed Ollama cannot
+  load can still report `tools`), an error in the stream, or a silence - holds that model
+  alone, with its own reason in the note; the entry's other models stay
+  available, its silence record and canary are its own, and another model's
+  answer does not clear it. A server that cannot be reached at all (refused,
+  timed out, dropped, a name that does not resolve) holds every model on it.
+  A fixed backend is one model on its server and is held as a whole, as before.
+- **An auto entry cannot be the default** (nor `RETRO_BRAIN_BACKEND`, which then
+  warns) - the default is one fixed backend, and retro PCs always get it. Nor
+  the fallback (a local model; a warning, no fallback). Its models get the
+  same local-model safety cut as any ollama backend: fleet tools only, no
+  shell, no host files, no `confirm=true` (unless the entry sets
+  `allow_confirm`/`host_file_tools`, exactly like any other ollama entry).
+- **The bridge sends** (`site_backends()`) at most 40 rows, grouped, each
+  `{id, label, kind}` plus `group` (the row's, else its id when that fits the
+  site's rule - otherwise none, which the site reads the same way), `groupLabel`
+  (else the label, cut at 40), `model` (the auto rows; display only) and
+  `available` (a real boolean, from `reachable`; left out when unknown). The
+  old ` (unreachable)` label suffix is gone (the site strips it from an older
+  bridge). Every field is made safe for the site's strict validator - which
+  refuses the WHOLE poll for one bad row and would take the Chat tab's list
+  down: control characters, lone surrogates and over-long text are cleaned up,
+  an unsendable id or kind drops only its row, and past 40 rows the biggest
+  group loses its last rows first (never the default, never a group's last
+  row). The status file lists `offlineBackends` too.
 
 **The automatic fallback** (`"fallback": "claude"`; absent = no fallback =
 the old behaviour). A prompt routed to a LOCAL backend (kind `ollama` or
@@ -438,7 +558,9 @@ a note at the start of the reply, built from the labels:
 - **A down server costs nothing per prompt**: the check is the 60 s cache
   (`backend_available`; an uncached check runs in a thread, at most a few
   seconds - a closed port measured 1.5 s), and a request that fails marks the
-  backend down for that window (`mark_unavailable`).
+  backend down for that window (`mark_unavailable`) - for one of an auto
+  entry's models, that MODEL unless the server itself could not be reached
+  (see "One model's failure is that model's" above).
 - **A server that goes SILENT costs its `timeout_s` once** (2026-12-01
   review). llama-server answers `/health` and `/v1/models` from its HTTP
   thread even when it cannot serve a request: with every slot taken it
@@ -451,7 +573,10 @@ a note at the start of the reply, built from the labels:
   model is not reloaded) within **15 s**. One that does not is held again,
   twice as long; the first real answer clears the record. A server stuck for
   an hour costs one prompt its 300 s and later prompts at most 15 s each, once
-  per hold; the rest go straight to Claude.
+  per hold; the rest go straight to Claude. For one of an auto entry's models
+  (the RTX 5090's) the hold, the canary and the record are that model's own:
+  the server's other models are not held, and only that model's own answer
+  clears it.
 - It applies to retro PCs and web chats alike, whether the local backend was
   the default or picked. **One hop only**: the fallback must name a configured
   Claude backend; one that names nothing, or a local model, is logged as a
@@ -566,9 +691,19 @@ model and its server, never the Claude accounts.
 
 **Do not start or enable the dev host's own `ollama` service for this** - the
 operator stopped it for the RTX 5090 Xid 79 investigation
-(`docs/host-issues-log.md`). Point backends at the LAN hosts that serve
-models - SPARK (llama-server, kind `openai`, port 9931; 192.168.1.217 on
-2026-12-01) and whitebeast (Ollama) - by host name: DHCP moves the addresses.
+(`docs/host-issues-log.md`). LISTING the `rtx5090` entry's models only reads
+`/api/tags` and `/api/show` (no model is loaded); while the service is off the
+site shows the RTX 5090 offline and the brain falls back to Claude for it.
+**Once the operator runs it, a web chat set to one of its models RUNS ON THE
+5090**: `POST /api/chat` loads that model onto the GPU and Ollama keeps it
+resident for the `ollama` block's `keep_alive` (`30m` in the example), with up
+to `OLLAMA_MAX_LOADED_MODELS` of them at once; the silence canary is a 1-token
+`/api/chat` too. Count the brain as a source of GPU load in any crash triage.
+Whether the service runs is the operator's call.
+Point other backends at the LAN hosts that serve models - SPARK (llama-server,
+kind `openai`, port 9931; 192.168.1.217 on 2026-12-01) and whitebeast (Ollama:
+a fixed `"model"` entry, or `"models": "auto"`) - by host name: DHCP moves the
+addresses.
 
 ## OMEN fan tools
 
@@ -603,6 +738,11 @@ llama-server, `fake_openai.py`, shaped by a real SPARK stream),
 `test_chat_brain_fallback.py` (a local default and the automatic fallback to
 Claude end to end through the brain - both local kinds, a server that goes
 silent, the hand-over to Claude for a retro PC and the consent rule, a key
-quoted back across a cut), `test_brain_tools_omen.py`. They run
+quoted back across a cut), `test_brain_model_groups.py` (groups,
+`"models": "auto"` - the tool filter, include/exclude/cap, names that cannot be
+ids, the caches, the placeholder - and routing `rtx5090:<model>` through the
+brain), `test_brain_web_bridge.py` (also: every poll checked against a port of
+the site's strict validator, `site_contract.py`; hostile rows; the 40-row cap;
+a 5090 reply labelled with its full id), `test_brain_tools_omen.py`. They run
 under the suite's python; under `.brain-venv` two more tests build the real SDK
 message classes.

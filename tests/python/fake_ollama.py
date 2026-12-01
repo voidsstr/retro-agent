@@ -10,13 +10,23 @@ POST /api/chat answers with the next scripted reply:
     [..., ("sleep", 1.5), ...]      a pause in the middle of the stream
     {"status": 404, "body": {...}}  an error reply
     callable(body) -> any of these
-GET /api/tags lists `models`.
+GET /api/tags lists `models` (each with a digest: `digests[name]`, else one made
+from the name - change it to model a re-pulled build).
+POST /api/show {"model": name} answers like Ollama >= 0.6, with "capabilities":
+    capabilities[name] = [...]                 that list
+    capabilities[name] = None                  no "capabilities" field (an Ollama < 0.6)
+    capabilities[name] = {"status": 500, ...}  an error reply
+    capabilities[name] = ("sleep", s, caps)    caps, after s seconds
+    absent                                     `default_caps` (["completion", "tools"])
+  and 404 for a model it does not list; `shows` records every name asked
+  (`show_bodies` every request body).
 
 `mode` picks the framing, because a real server may use any of them:
     "chunked" (Ollama's own), "split" (every line cut across two chunks),
     "length" (Content-Length), "close" (read until the server closes).
 """
 
+import hashlib
 import json
 import socket
 import threading
@@ -46,12 +56,18 @@ def answer(text):
 
 
 class FakeOllama:
-    def __init__(self, replies=(), models=("qwen3:14b",), mode="chunked"):
+    def __init__(self, replies=(), models=("qwen3:14b",), mode="chunked", capabilities=None,
+                 default_caps=("completion", "tools")):
         self.replies = list(replies)
         self.models = list(models)
         self.mode = mode
         self.requests = []
         self.tag_hits = 0
+        self.capabilities = dict(capabilities or {})
+        self.default_caps = list(default_caps)
+        self.digests = {}
+        self.shows = []
+        self.show_bodies = []
         self.lock = threading.Lock()
         fake = self
 
@@ -79,11 +95,36 @@ class FakeOllama:
                     return self._send(404, {"error": "not found"})
                 with fake.lock:
                     fake.tag_hits += 1
-                self._send(200, {"models": [{"name": m, "model": m} for m in fake.models]})
+                    listed = [{"name": m, "model": m, "digest": fake.digest(m), "size": 1}
+                              for m in fake.models]
+                self._send(200, {"models": listed})
+
+            def _show(self, body):
+                name = body.get("model") if isinstance(body, dict) else None
+                with fake.lock:
+                    fake.shows.append(name)
+                    fake.show_bodies.append(body)
+                    known = name in fake.models
+                    spec = fake.capabilities.get(name, fake.default_caps)
+                if not known:
+                    return self._send(404, {"error": f"model '{name}' not found"})
+                if isinstance(spec, tuple) and spec and spec[0] == "sleep":
+                    time.sleep(spec[1])
+                    spec = spec[2]
+                if isinstance(spec, dict):
+                    return self._send(spec.get("status", 500), spec.get("body", {}))
+                reply = {"modelfile": f"FROM {name}", "parameters": "",
+                         "template": "{{ .Prompt }}",
+                         "details": {"format": "gguf", "family": "test"}, "model_info": {}}
+                if spec is not None:
+                    reply["capabilities"] = list(spec)
+                self._send(200, reply)
 
             def do_POST(self):
                 n = int(self.headers.get("Content-Length") or 0)
                 body = json.loads(self.rfile.read(n) or b"{}")
+                if self.path == "/api/show":
+                    return self._show(body)
                 with fake.lock:
                     fake.requests.append(body)
                     reply = fake.replies.pop(0) if fake.replies else [done("(no reply scripted)")]
@@ -129,10 +170,21 @@ class FakeOllama:
                 except (BrokenPipeError, ConnectionResetError):
                     pass                  # the client hung up (a cancelled prompt)
 
-        self.server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
-        self.server.daemon_threads = True
+        class Server(ThreadingHTTPServer):
+            daemon_threads = True
+            request_queue_size = 64     # Ollama's own listen backlog is the system's; the
+                                        # default 5 dropped SYNs of parallel /api/show calls
+
+        self.server = Server(("127.0.0.1", 0), Handler)
         self.url = f"http://127.0.0.1:{self.server.server_address[1]}"
         self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
+
+    def digest(self, name):
+        return self.digests.get(name) or "sha256:" + hashlib.sha256(name.encode()).hexdigest()
+
+    def show_count(self, name):
+        with self.lock:
+            return self.shows.count(name)
 
     def __enter__(self):
         self.thread.start()

@@ -53,8 +53,10 @@ import pytest
 _HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(_HERE))
 
-from brain_test_support import answer, load_brain, run, until  # noqa: E402
+import site_contract  # noqa: E402
+from brain_test_support import answer, load_brain, load_module, run, until  # noqa: E402
 from fake_ollama import FakeOllama, refused_url  # noqa: E402
+from fake_ollama import answer as ollama_answer  # noqa: E402
 
 REPO = _HERE.parent.parent
 SCRIPT = REPO / "scripts" / "retro_brain_web_bridge.py"
@@ -84,12 +86,17 @@ class FakeSite:
     no longer has (a deleted chat) answers the SAME 404 body as a wrong token.
 
     `before(path)` runs as each request arrives, before the token check (a test
-    rotates `token` there); `refused` lists the paths answered 404 for it."""
+    rotates `token` there); `refused` lists the paths answered 404 for it.
+
+    A poll whose backend list the REAL site would refuse (site_contract, a port of
+    its strict validator) is answered 400 like the real one, and kept in `bad_polls`
+    - every test that polls checks the bridge never sends one."""
 
     def __init__(self, token=TOKEN):
         self.token = token
         self.jobs, self.polls, self.posts, self.auth = [], [], [], []
         self.refused = []
+        self.bad_polls = []
         self.before = None
         self.final = {}
         self.rule = {}                 # reply id -> fn(n, body) -> HTTP status
@@ -137,6 +144,11 @@ class FakeSite:
                 self._send(404, {"error": "not_found"})
 
             def _poll(self, body):
+                problem = site_contract.problem(body)
+                if problem:
+                    with site.cv:
+                        site.bad_polls.append((problem, body))
+                    return self._send(400, {"error": "bad_input", "message": problem})
                 with site.cv:
                     site.polls.append(body)
                     job = None
@@ -201,6 +213,9 @@ class FakeSite:
             self.cv.notify_all()
         self.server.shutdown()
         self.server.server_close()
+        if exc[0] is None:              # never mask the failure already in flight
+            assert not self.bad_polls, \
+                f"the site would have refused a poll: {self.bad_polls[0][0]}"
 
 
 # --- a fake brain (the real one: scripts/retro_chat_brain.py) ----------------
@@ -409,8 +424,11 @@ def test_the_poll_payload_is_one_the_sites_validator_accepts(tmp_path):
             assert isinstance(p["bridgeId"], str) and 0 < len(p["bridgeId"]) <= 80
             assert "\n" not in p["bridgeId"]
             assert p["version"] == wb.VERSION and len(p["version"]) <= 40
-            assert p["backends"] == [{"id": "claude", "label": "Claude", "kind": "claude"}]
+            assert p["backends"] == [{"id": "claude", "label": "Claude", "kind": "claude",
+                                      "group": "claude", "groupLabel": "Claude",
+                                      "available": True}]
             assert p["defaultBackend"] == "claude"
+            assert site_contract.problem(p) == ""
             assert p["capacity"] == 2 and p["waitSeconds"] == 1
 
 
@@ -903,6 +921,9 @@ def test_a_refused_token_backs_off_far_below_the_sites_lockout(tmp_path):
 # --- what the site is told about backends ------------------------------------------
 
 def test_the_backend_list_fits_the_sites_rules_and_marks_unreachable_models():
+    """The site's contract since its model switch (8f9b5da): at most 40 rows; a
+    local model that does not answer is `available: false` - the label is no
+    longer suffixed " (unreachable)" (the site strips that from an older bridge)."""
     rows = [{"id": "claude", "label": "Claude", "kind": "claude", "reachable": True},
             {"id": "spark-qwen3-14b", "label": "qwen3:14b on SPARK", "kind": "ollama",
              "reachable": False},
@@ -911,13 +932,22 @@ def test_the_backend_list_fits_the_sites_rules_and_marks_unreachable_models():
             {"id": "claude", "label": "dup", "kind": "claude"}]
     rows += [{"id": f"m{i}", "label": f"m{i}", "kind": "ollama"} for i in range(30)]
     out, default = wb.site_backends(rows, "spark-qwen3-14b")
-    assert len(out) == 20 and default == "spark-qwen3-14b"
-    assert out[1]["label"] == "qwen3:14b on SPARK (unreachable)"
+    assert len(out) == 33 and default == "spark-qwen3-14b"
+    assert out[1] == {"id": "spark-qwen3-14b", "label": "qwen3:14b on SPARK", "kind": "ollama",
+                      "group": "spark-qwen3-14b", "groupLabel": "qwen3:14b on SPARK",
+                      "available": False}
+    assert out[0]["available"] is True and "available" not in out[2], "unknown: left out"
     assert "Bad Id" not in [b["id"] for b in out]
     assert len(out[2]["label"].encode("utf-16-le")) // 2 <= 80          # an emoji counts 2
+    assert out[2]["label"].endswith("\u2026")
+    assert len(out[2]["groupLabel"].encode("utf-16-le")) // 2 <= 40
     assert [b["id"] for b in out].count("claude") == 1
     for b in out:
         assert wb.SITE_ID_RE.fullmatch(b["id"]) and wb.SITE_KIND_RE.fullmatch(b["kind"])
+    assert site_contract.problem({"backends": out, "defaultBackend": default}) == ""
+    out, _ = wb.site_backends(rows + [{"id": f"x{i}", "label": "x", "kind": "ollama"}
+                                      for i in range(30)], "claude")
+    assert len(out) == wb.SITE_MAX_BACKENDS == 40
     assert wb.site_backends([], "x") == ([wb.CLAUDE_ROW], "claude")
 
 
@@ -934,8 +964,8 @@ def test_the_backend_view_reads_the_shared_registry_and_probes_local_models(tmp_
         wb.backends.clear_probe_cache()
         view = wb.BackendsView(registry=wb.backends.Registry(path=path), probe=True)
         run(view.refresh())
-    assert [r["label"] for r in view.rows] == ["Claude", "qwen3:14b up",
-                                               "qwen3:14b down (unreachable)"]
+    assert [(r["label"], r["available"]) for r in view.rows] == [
+        ("Claude", True), ("qwen3:14b up", True), ("qwen3:14b down", False)]
     assert view.default_id == "claude"
     assert view.effective("") == "claude"
     assert view.effective("down-qwen") == "down-qwen"
@@ -988,6 +1018,304 @@ def test_a_reply_answered_by_the_brains_fallback_is_labelled_with_it(tmp_path):
     assert site.final[7]["backend"] == "claude" and site.final[8]["backend"] == "claude"
     assert site.final[9]["backend"] == "spark-ds"
     assert site.final[7]["content"].startswith(note.strip())
+
+
+# --- the site's model switch: SPARK | RTX 5090 (model picker) | Claude (8f9b5da) ----------
+
+_HOSTILE_IDS = ["claude", "spark", "rtx5090", "rtx5090:qwen3:14b", "rtx5090:qwen3:8b", "Bad Id",
+                "", "x" * 81, "x" * 80, "a:b.c/d-e_f", "\u00fcmlaut", "tab\tid", "line\nid", 7,
+                None, "UPPER", "-", "::", "a" * 41, "openbmb/minicpm-v4.5:latest"]
+_HOSTILE_KINDS = ["claude", "ollama", "openai", "spark", "", "K", "x" * 21, "x" * 20, None, 3,
+                  "a-b_c", "oll ama"]
+_HOSTILE_TEXT = ["Claude", "", "  spaced   out  ", "line\nbreak", "\x00nul\x01ctl\x7f",
+                 "\U0001F680" * 41, "\U0001F680" * 40, "e\u0301" * 50, "\ud800lone", "\udfff",
+                 "x" * 200, "\u2028\u2029sep", "\ufeffbom\ufeff", "\u00a0nbsp\u00a0", "\x85nel",
+                 None, 5, ["list"], {"d": 1}, "a" * 80, "a" * 81, "a" * 40, "a" * 41, " ",
+                 "RTX 5090", "qwen3:14b", "\u200b\u200bzero-width", "\t\t", "\u3000full\u3000width"]
+_HOSTILE_GROUPS = ["spark", "rtx5090", "claude", "", "UPPER", "a.b", "a:b", "g" * 40, "g" * 41,
+                   None, 5, "ok-group_1", " spark", "spark\n", True]
+_HOSTILE_AVAILABLE = [True, False, None, 0, 1, "yes", "false", [], 1.0]
+_ROW_KEYS = {"id", "label", "kind", "group", "groupLabel", "model", "available"}
+
+
+def _hostile_rows(rnd, n):
+    rows = []
+    pools = (("id", _HOSTILE_IDS), ("kind", _HOSTILE_KINDS), ("label", _HOSTILE_TEXT),
+             ("group", _HOSTILE_GROUPS), ("groupLabel", _HOSTILE_TEXT), ("model", _HOSTILE_TEXT),
+             ("available", _HOSTILE_AVAILABLE), ("reachable", _HOSTILE_AVAILABLE),
+             ("detail", _HOSTILE_TEXT))
+    for _ in range(n):
+        if rnd.random() < 0.05:
+            rows.append(rnd.choice([None, "row", 5, [], ["id", "claude"]]))
+            continue
+        row = {k: rnd.choice(pool) for k, pool in pools if rnd.random() < 0.8}
+        if rnd.random() < 0.6:                 # mostly sendable ids, so most rows survive
+            row["id"] = f"m{rnd.randint(0, 60)}" if rnd.random() < 0.5 else rnd.choice(
+                ["claude", "rtx5090:qwen3:14b", "spark-deepseek", "a:b.c/d-e_f"])
+            row["kind"] = rnd.choice(["claude", "ollama", "openai"])
+        rows.append(row)
+    return rows
+
+
+def test_the_bridge_never_sends_a_backend_row_the_site_would_refuse():
+    """The site answers 400 to the WHOLE poll for one row that breaks its rules -
+    which would take the Chat tab's model list down. Whatever the registry hands
+    over (a hostile model name, label, group or flag), every row the bridge sends
+    passes the site's own validator (site_contract, a port of brain.ts), there are
+    at most 40, ids are unique, the default is one of them, and a group's rows
+    come together, groups in first-appearance order."""
+    import random
+    rnd = random.Random(8_0_9_5)
+    for trial in range(400):
+        rows = _hostile_rows(rnd, rnd.choice([0, 1, 5, 20, 39, 40, 41, 80, 150]))
+        default = rnd.choice(["claude", "spark-deepseek", "m3", "", "nope", "Bad Id", None])
+        out, chosen = wb.site_backends(rows, default)
+        body = {"backends": out, "defaultBackend": chosen}
+        assert site_contract.problem(body) == "", (trial, site_contract.problem(body))
+        assert 1 <= len(out) <= 40
+        ids = [r["id"] for r in out]
+        assert len(set(ids)) == len(ids) and chosen in ids
+        if default in ids:
+            assert chosen == default, "the configured default is never trimmed away"
+        for r in out:
+            assert set(r) <= _ROW_KEYS and set(r) >= {"id", "label", "kind"}
+            assert "available" not in r or isinstance(r["available"], bool)
+            assert r["label"] and r["label"] == r["label"].strip()
+            assert "\n" not in r["label"] and "\ud800" not in r["label"]
+        keys = [r.get("group") or r["id"] for r in out]
+        started = set()
+        for i, k in enumerate(keys):
+            if i == 0 or keys[i - 1] != k:
+                assert k not in started, (trial, keys)
+                started.add(k)
+        sendable = []
+        for r in rows:
+            if (isinstance(r, dict) and isinstance(r.get("id"), str)
+                    and wb.SITE_ID_RE.fullmatch(r["id"]) and isinstance(r.get("kind"), str)
+                    and wb.SITE_KIND_RE.fullmatch(r["kind"]) and r["id"] not in sendable):
+                sendable.append(r["id"])
+        if len(sendable) <= 40:
+            assert sorted(ids) == sorted(sendable or ["claude"]), "nothing sendable is dropped"
+
+
+def test_rows_come_grouped_and_the_cap_never_drops_claude_or_the_default():
+    rows = [{"id": "spark-deepseek", "label": "DeepSeek", "kind": "openai", "group": "spark",
+             "groupLabel": "SPARK", "reachable": False}]
+    rows += [{"id": f"rtx5090:m{i}", "label": f"m{i}", "kind": "ollama", "group": "rtx5090",
+              "groupLabel": "RTX 5090", "model": f"m{i}", "reachable": True} for i in range(45)]
+    rows += [{"id": "claude", "label": "Claude", "kind": "claude", "group": "claude",
+              "groupLabel": "Claude", "reachable": True}]
+    rows.insert(2, {"id": "spark-qwen", "label": "Qwen on SPARK", "kind": "openai",
+                    "group": "spark", "reachable": True})
+    out, default = wb.site_backends(rows, "spark-deepseek")
+    assert len(out) == 40 and default == "spark-deepseek"
+    assert [g for g, _ in site_contract.groups(out)] == ["spark", "rtx5090", "claude"]
+    assert [r["id"] for r in out[:2]] == ["spark-deepseek", "spark-qwen"], \
+        "a group's rows come together, in their own order"
+    assert out[-1]["id"] == "claude", "a blunt cut at 40 would have dropped Claude"
+    assert [r["id"] for r in out[2:-1]] == [f"rtx5090:m{i}" for i in range(37)], \
+        "rows come off the end of the biggest group"
+    assert site_contract.problem({"backends": out, "defaultBackend": default}) == ""
+    out, default = wb.site_backends(rows, "rtx5090:m44")
+    assert "rtx5090:m44" in [r["id"] for r in out] and default == "rtx5090:m44"
+
+
+def _three_groups(gpu_url):
+    return {"default": "spark-deepseek", "fallback": "claude", "backends": [
+        {"id": "spark-deepseek", "kind": "openai", "label": "DeepSeek V4.1 Flash on SPARK",
+         "group": "spark", "groupLabel": "SPARK", "url": refused_url(),
+         "model": "deepseek-v4.1-flash"},
+        {"id": "rtx5090", "kind": "ollama", "label": "RTX 5090", "group": "rtx5090",
+         "groupLabel": "RTX 5090", "url": gpu_url, "models": "auto"},
+        {"id": "claude", "kind": "claude", "label": "Claude", "group": "claude",
+         "groupLabel": "Claude"}]}
+
+
+def test_the_backend_view_offers_spark_the_5090s_models_live_and_claude(tmp_path):
+    path = tmp_path / "backends.json"
+    with FakeOllama([], models=["qwen3:14b", "qwen3:8b", "nomic-embed-text:latest", "llava:7b"],
+                    capabilities={"nomic-embed-text:latest": ["embedding"],
+                                  "llava:7b": ["completion", "vision"]}) as gpu:
+        path.write_text(json.dumps(_three_groups(gpu.url)))
+        gpu_url = gpu.url
+        wb.backends.clear_probe_cache()
+        view = wb.BackendsView(registry=wb.backends.Registry(path=path), probe=True)
+        run(view.refresh())
+    group5090 = {"kind": "ollama", "group": "rtx5090", "groupLabel": "RTX 5090", "available": True}
+    assert view.rows == [
+        {"id": "spark-deepseek", "label": "DeepSeek V4.1 Flash on SPARK", "kind": "openai",
+         "group": "spark", "groupLabel": "SPARK", "available": False},
+        {"id": "rtx5090:qwen3:8b", "label": "qwen3:8b", "model": "qwen3:8b", **group5090},
+        {"id": "rtx5090:qwen3:14b", "label": "qwen3:14b", "model": "qwen3:14b", **group5090},
+        {"id": "claude", "label": "Claude", "kind": "claude", "group": "claude",
+         "groupLabel": "Claude", "available": True}]
+    assert view.default_id == "spark-deepseek"
+    assert site_contract.problem({"backends": view.rows, "defaultBackend": view.default_id}) == ""
+    assert view.effective("rtx5090:qwen3:14b") == "rtx5090:qwen3:14b", "a 5090 reply's label"
+    assert view.effective("rtx5090:llava:7b") == "rtx5090:llava:7b", \
+        "not offered here - but this view is another process's cache: the brain's " \
+        "'not configured' note relabels it with the default, and if the brain DOES list it " \
+        "(pulled since) it answers with no note, so the default would be a wrong label"
+    for bad in ("rtx5090:", "rtx5090:-x", "rtx5090::qwen3:14b"):
+        assert view.effective(bad) == "spark-deepseek", f"{bad!r} cannot be a row: the default"
+    assert view.effective("claude") == "claude"
+    bridge = make_bridge(tmp_path, "http://127.0.0.1:9", backends_json=path)
+    bridge.backends = view
+    st = bridge.status_payload()                  # what host-duties and the operator read
+    assert st["offlineBackends"] == ["spark-deepseek"]
+    assert st["backends"] == ["spark-deepseek", "rtx5090:qwen3:8b", "rtx5090:qwen3:14b", "claude"]
+    # the 5090's Ollama goes away (the server above is closed): ONE offline placeholder
+    with wb.backends._probe_lock:
+        wb.backends._probe_cache.pop(gpu_url, None)       # its 60 s window passes
+    run(view.refresh())
+    assert view.rows[1] == {"id": "rtx5090", "label": "RTX 5090", "kind": "ollama",
+                            "group": "rtx5090", "groupLabel": "RTX 5090", "available": False}
+    assert [r["id"] for r in view.rows] == ["spark-deepseek", "rtx5090", "claude"]
+    assert bridge.status_payload()["offlineBackends"] == ["spark-deepseek", "rtx5090"], \
+        "the status file names the 5090 offline too"
+    assert view.effective("rtx5090") == "rtx5090", "the brain's note relabels it (Claude)"
+    assert view.effective("rtx5090:qwen3:14b") == "rtx5090:qwen3:14b", \
+        "a chat still set to a model of the last list keeps its label until the brain says"
+    assert view.effective("rtx5090:llava:7b") == "rtx5090:llava:7b"
+
+
+def test_a_5090_reply_carries_its_full_id_and_the_placeholders_carries_claude(tmp_path,
+                                                                             monkeypatch):
+    """The real brain (stub SDK) and the real bridge, the 5090 a fake Ollama, the
+    installed shape (default SPARK - down here - fallback Claude): a chat set to one
+    of its models is answered by that model and labelled with the full
+    "rtx5090:<model>" id; a chat still set to the group itself is answered by the
+    fallback, with the note, and labelled "claude" BY THAT NOTE - the bridge's own
+    first label is the chat's id, so the final one proves the brain relabelled it."""
+    async def behave(account, prompt, client):
+        return answer(mod.sdk, "claude here\n")
+
+    mod = load_brain(tmp_path, monkeypatch, behave, tag="realbrain5090")
+    assert mod.write_features()
+    monkeypatch.setenv("RETRO_BRAIN_OLLAMA_STATE", str(tmp_path / "ollama-state"))
+    monkeypatch.setenv("RETRO_BRAIN_WEB_STATE", str(tmp_path / "web-state"))
+    ollama_mod = load_module(monkeypatch, "retro_brain_ollama_bridge5090_t",
+                             REPO / "scripts" / "retro_brain_ollama.py")
+    path = tmp_path / "backends.json"
+
+    async def go(site, gpu):
+        cfg = _three_groups(gpu.url)
+        path.write_text(json.dumps(cfg))
+        reg = mod.backends.Registry(path, check_every_s=0)
+        mod.BACKENDS = reg
+        mod.backends.clear_probe_cache()
+        sessions, accounts, pool = (mod.SessionStore(mod.SESSIONS_FILE), mod.AccountManager(),
+                                    mod.SessionPool())
+        router = mod.BackendRouter(reg, (sessions, accounts, pool), ollama_module=ollama_mod)
+        brain = mod.Brain(accounts, sessions, pool, router=router)
+
+        async def brain_loop():
+            while True:
+                mod.beat()
+                brain.dispatch()
+                await asyncio.sleep(0.01)
+        loop_task = asyncio.create_task(brain_loop())
+        wb.backends.clear_probe_cache()
+        bridge = make_bridge(tmp_path, site.url, root=mod.ROOT, backends_json=path,
+                             probe_backends=True)
+        try:
+            return await drive(bridge, None, lambda: {7, 8} <= set(site.final), timeout=30)
+        finally:
+            loop_task.cancel()
+            for t in brain.tasks.values():
+                t.cancel()
+
+    with FakeOllama([ollama_answer("The 5090 answered.")], models=["qwen3:14b"]) as gpu, \
+            FakeSite() as site:
+        site.add(backend="rtx5090:qwen3:14b")
+        site.add(replyId=8, userMessageId=1002, chatId=43, backend="rtx5090")
+        assert run(go(site, gpu), timeout=60)
+        (req,) = gpu.requests
+        offered = [r["id"] for r in site.polls[-1]["backends"]]
+    assert req["model"] == "qwen3:14b"
+    assert offered == ["spark-deepseek", "rtx5090:qwen3:14b", "claude"]
+    assert site.final[7] == {"state": "done", "backend": "rtx5090:qwen3:14b",
+                             "content": "The 5090 answered.", "statusLine": ""}
+    assert site.replies(8)[0]["backend"] == "rtx5090", "the bridge's own first label"
+    assert site.final[8]["backend"] == "claude", "relabelled by the brain's note"
+    assert site.final[8]["content"] == (
+        "[RTX 5090 is not answering right now (no model was picked - choose one of its models) "
+        "- answering with Claude.]\nclaude here\n")
+
+
+def test_a_5090_reply_keeps_its_model_label_while_the_bridge_still_sees_the_5090_down(
+        tmp_path, monkeypatch):
+    """2026-12-01 review: the bridge and the brain are two processes, each with its
+    own 60 s cache. The operator starts the host's Ollama after the bridge last
+    probed it (the bridge still offers the offline placeholder and has no last
+    list); the brain's cache is cold, so it reads the list, finds qwen3:14b and
+    answers a chat set to rtx5090:qwen3:14b on an earlier day WITH that model -
+    sending no note, as for any reply from the requested backend. The bridge
+    labelled that reply with the DEFAULT (SPARK) and nothing corrected it. Now an
+    id naming one of an auto entry's models is its own label whatever the bridge's
+    cache says; whenever something else answers, the brain's note relabels it."""
+    async def behave(account, prompt, client):
+        return answer(mod.sdk, "claude here\n")
+
+    mod = load_brain(tmp_path, monkeypatch, behave, tag="twoprocs5090")
+    assert mod.write_features()
+    assert mod.backends is not wb.backends, "two module copies: two caches, as two processes"
+    monkeypatch.setenv("RETRO_BRAIN_OLLAMA_STATE", str(tmp_path / "ollama-state"))
+    monkeypatch.setenv("RETRO_BRAIN_WEB_STATE", str(tmp_path / "web-state"))
+    ollama_mod = load_module(monkeypatch, "retro_brain_ollama_twoprocs5090_t",
+                             REPO / "scripts" / "retro_brain_ollama.py")
+    path = tmp_path / "backends.json"
+    gpu = FakeOllama([ollama_answer("The 5090 answered.")], models=["qwen3:14b"])
+    # bound but not serving yet: the host's Ollama before the operator starts it
+    serving = []
+
+    async def go(site):
+        path.write_text(json.dumps(_three_groups(gpu.url)))      # the installed shape
+        reg = mod.backends.Registry(path, check_every_s=0)
+        mod.BACKENDS = reg
+        mod.backends.clear_probe_cache()
+        wb.backends.clear_probe_cache()
+        bridge = make_bridge(tmp_path, site.url, root=mod.ROOT, backends_json=path,
+                             probe_backends=True)
+        await bridge.backends.refresh()     # its probe gets no answer: the 5090 is "down"
+        assert [r["id"] for r in bridge.backends.rows] == ["spark-deepseek", "rtx5090", "claude"]
+        gpu.__enter__()                     # the operator starts Ollama
+        serving.append(True)
+        sessions, accounts, pool = (mod.SessionStore(mod.SESSIONS_FILE), mod.AccountManager(),
+                                    mod.SessionPool())
+        router = mod.BackendRouter(reg, (sessions, accounts, pool), ollama_module=ollama_mod)
+        brain = mod.Brain(accounts, sessions, pool, router=router)
+
+        async def brain_loop():
+            while True:
+                mod.beat()
+                brain.dispatch()
+                await asyncio.sleep(0.01)
+        loop_task = asyncio.create_task(brain_loop())
+        try:
+            return await drive(bridge, None, lambda: 7 in site.final, timeout=30)
+        finally:
+            loop_task.cancel()
+            for t in brain.tasks.values():
+                t.cancel()
+
+    try:
+        with FakeSite() as site:
+            site.add(backend="rtx5090:qwen3:14b")
+            assert run(go(site), timeout=60)
+            offered = {tuple(r["id"] for r in p["backends"]) for p in site.polls}
+    finally:
+        if serving:
+            gpu.__exit__(None, None, None)
+        else:                               # shutdown() would wait for a loop never started
+            gpu.server.server_close()
+    assert offered == {("spark-deepseek", "rtx5090", "claude")}, \
+        "the bridge offered only the placeholder the whole time"
+    assert [r["model"] for r in gpu.requests] == ["qwen3:14b"], "the 5090 answered"
+    assert site.final[7] == {"state": "done", "backend": "rtx5090:qwen3:14b",
+                             "content": "The 5090 answered.", "statusLine": ""}
+    assert all(p["backend"] == "rtx5090:qwen3:14b" for p in site.replies(7)), \
+        "never labelled with the default (SPARK), not even for a moment"
 
 
 # --- one brain conversation per site chat -----------------------------------------
