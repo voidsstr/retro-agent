@@ -13,6 +13,14 @@ The site's model picker also asks which local backends answer: GET /api/tags
 with a 3 s timeout, cached for 60 s, probed in parallel - and a backend counts
 as reachable only when its server answers AND lists its model.
 
+Kind "openai" (2026-12-01, DeepSeek on SPARK): an OpenAI-compatible server,
+reachable when its key file is usable (0600, present), GET /health answers and
+GET /v1/models accepts the key AND lists the model - cached the same way. The
+key file is read when asked, never at config load, and a bad one makes that
+backend unavailable, never the file broken. "fallback" names the backend that
+answers when a local one cannot: it must be a configured Claude backend - one
+naming nothing or a local model is a warning and no fallback, never a chain.
+
 Run: pytest tests/python/test_brain_backends.py
 """
 
@@ -31,6 +39,7 @@ sys.path.insert(0, str(_HERE))
 
 from brain_test_support import REPO, SCRIPTS, load_module  # noqa: E402
 from fake_ollama import FakeOllama, SilentServer, refused_url  # noqa: E402
+from fake_openai import FakeOpenAI  # noqa: E402
 
 EXAMPLE = REPO / "config" / "retro-chat-brain" / "backends.example.json"
 
@@ -76,16 +85,27 @@ def test_no_file_means_claude_only_exactly_as_before(B, tmp_path):
 
 def test_the_documented_example_parses(B):
     cfg = B.load_config(EXAMPLE)
-    assert cfg.error == "", cfg.error
-    assert [b.id for b in cfg.backends] == ["claude", "spark-qwen3-14b", "whitebeast-qwen3-14b"]
-    assert cfg.default_id == "claude"
-    spark = cfg.get("spark-qwen3-14b")
-    assert (spark.kind, spark.url, spark.model, spark.server) == (
-        "ollama", "http://SPARK.attlocal.net:11434", "qwen3:14b", "SPARK.attlocal.net")
+    assert cfg.error == "" and cfg.warnings == (), (cfg.error, cfg.warnings)
+    assert [b.id for b in cfg.backends] == ["spark-deepseek", "claude", "whitebeast-qwen3-14b"]
+    assert cfg.default_id == "spark-deepseek" and cfg.fallback_id == "claude"
+    spark = cfg.get("spark-deepseek")
+    assert (spark.kind, spark.url, spark.model, spark.server, spark.label) == (
+        "openai", "http://SPARK.attlocal.net:9931", "deepseek-v4.1-flash", "SPARK.attlocal.net",
+        "DeepSeek V4.1 Flash on SPARK")
+    assert spark.key_file == str(Path.home() / ".config" / "retro-chat-brain" / "spark-llm.key")
     s = spark.settings
-    assert (s.think, s.keep_alive, s.timeout_s, s.max_tool_rounds) == (False, "30m", 300.0, 12)
+    assert (s.timeout_s, s.max_tool_rounds, s.max_tokens, s.context_tokens) == (300.0, 12, 4096,
+                                                                               16384)
     assert s.allow_confirm is False and s.host_file_tools is False
+    assert cfg.fallback_for(spark).id == "claude"
+    white = cfg.get("whitebeast-qwen3-14b")
+    assert (white.kind, white.url, white.model) == ("ollama", "http://whitebeast.attlocal.net:11434",
+                                                    "qwen3:14b")
+    w = white.settings
+    assert (w.think, w.keep_alive, w.timeout_s, w.max_tool_rounds) == (False, "30m", 300.0, 12)
+    assert w.allow_confirm is False and w.host_file_tools is False
     assert cfg.omen_control_from_boxes is False
+    assert "spark-qwen3-14b" not in EXAMPLE.read_text(), "SPARK no longer runs Ollama"
 
 
 def test_the_path_can_be_overridden(B, tmp_path, monkeypatch):
@@ -103,7 +123,7 @@ BROKEN = {
     "empty backend list": {"backends": []},
     "bad id": {"backends": [{"id": "Bad Id", "kind": "claude"}]},
     "id too long": {"backends": [{"id": "x" * 81, "kind": "claude"}]},
-    "unknown kind": {"backends": [{"id": "gpt", "kind": "openai"}]},
+    "unknown kind": {"backends": [{"id": "gpt", "kind": "gpt"}]},
     "duplicate id": {"backends": [CLAUDE, dict(CLAUDE)]},
     "default names nothing": {"default": "spark", "backends": [CLAUDE]},
     "ollama without url": {"backends": [{"id": "x", "kind": "ollama", "model": "qwen3:14b"}]},
@@ -121,6 +141,24 @@ BROKEN = {
     "per-backend override wrong": {"backends": [ollama(num_ctx="big")]},
     "omen flag a string": {"omen": {"control_from_boxes": "yes"}},
     "omen not an object": {"omen": True},
+    "openai without model": {"backends": [{"id": "x", "kind": "openai",
+                                           "url": "http://h:9931"}]},
+    "openai without url": {"backends": [{"id": "x", "kind": "openai", "model": "m"}]},
+    "openai url with a path": {"backends": [{"id": "x", "kind": "openai", "model": "m",
+                                             "url": "http://h:9931/v1"}]},
+    "openai url with credentials": {"backends": [{"id": "x", "kind": "openai", "model": "m",
+                                                  "url": "http://k:secret@h:9931"}]},
+    "openai key_file relative": {"backends": [{"id": "x", "kind": "openai", "model": "m",
+                                               "url": "http://h:9931", "key_file": "spark.key"}]},
+    "openai key_file not a string": {"backends": [{"id": "x", "kind": "openai", "model": "m",
+                                                   "url": "http://h:9931", "key_file": 5}]},
+    "openai max_tokens a string": {"openai": {"max_tokens": "lots"}},
+    "openai context too small": {"openai": {"context_tokens": 100}},
+    "openai allow_confirm a string": {"backends": [{"id": "x", "kind": "openai", "model": "m",
+                                                    "url": "http://h:9931",
+                                                    "allow_confirm": "yes"}]},
+    "openai not an object": {"openai": []},
+    "fallback not a string": {"backends": [CLAUDE], "fallback": True},
 }
 
 
@@ -330,3 +368,307 @@ def test_the_probe_reaches_an_ipv4_server_behind_ipv6_first_dns(B, tmp_path, mon
         took = time.monotonic() - t0
     assert rows[0]["reachable"] is True, rows
     assert took < 1.0, f"took {took:.1f}s - the IPv6 address was tried first"
+
+
+# --- kind "openai" (2026-12-01: DeepSeek on SPARK's llama-server) ------------------
+
+KEY = "sk-spark-TESTKEY-77aa01"
+
+
+def openai(bid="spark-ds", url="http://SPARK.attlocal.net:9931", model="deepseek-v4.1-flash",
+           **kw):
+    return {"id": bid, "kind": "openai", "url": url, "model": model, **kw}
+
+
+def keyfile(tmp_path, key=KEY, mode=0o600, name="spark.key"):
+    p = tmp_path / name
+    p.write_text(key + "\n")
+    os.chmod(p, mode)
+    return p
+
+
+def test_an_openai_backend_parses_with_its_own_settings(B, tmp_path, monkeypatch):
+    p = write(tmp_path, {"default": "spark-ds", "backends": [
+        CLAUDE,
+        openai(key_file="~/.config/retro-chat-brain/spark-llm.key", max_tokens=2048),
+        openai("open", url="https://lmstudio.lan:1234/", model="qwen/qwen3-14b", max_tokens=None)],
+        "openai": {"timeout_s": 600, "context_tokens": 32768, "max_tool_rounds": 6}})
+    cfg = B.load_config(p)
+    assert cfg.error == "", cfg.error
+    ds, op = cfg.get("spark-ds"), cfg.get("open")
+    assert ds.kind == "openai" and ds.is_local and not cfg.get("claude").is_local
+    assert ds.key_file == str(tmp_path / "home" / ".config" / "retro-chat-brain" / "spark-llm.key"), \
+        "~ is expanded, the file is NOT read at load"
+    assert (ds.settings.timeout_s, ds.settings.max_tool_rounds, ds.settings.max_tokens,
+            ds.settings.context_tokens) == (600.0, 6, 2048, 32768)
+    assert op.url == "https://lmstudio.lan:1234" and op.key_file == "" and op.settings.max_tokens == 0
+    assert ds.settings.allow_confirm is False and ds.settings.host_file_tools is False
+    assert op.label == "qwen/qwen3-14b on lmstudio.lan"
+    assert "openai deepseek-v4.1-flash @ http://SPARK.attlocal.net:9931" in cfg.summary()
+    assert cfg.ollama == B.DEFAULT_OLLAMA, "the ollama block is untouched by an openai one"
+
+
+@pytest.mark.parametrize("mode,why", [(0o644, "open to other users (mode 644)"),
+                                      (0o640, "open to other users (mode 640)"),
+                                      (0o604, "open to other users (mode 604)")])
+def test_a_loose_key_file_makes_the_backend_unavailable_not_the_file_broken(B, tmp_path, mode,
+                                                                         why):
+    kf = keyfile(tmp_path, mode=mode)
+    cfg = B.load_config(write(tmp_path, {"backends": [CLAUDE, openai(key_file=str(kf))]}))
+    assert cfg.error == "", "a key file problem never breaks the config"
+    ok, detail = B.backend_available(cfg.get("spark-ds"))
+    assert ok is False and why in detail and f"chmod 600 {kf}" in detail
+    assert KEY not in detail
+    row = B.describe_for_site(cfg)[1]
+    assert row["reachable"] is False and why in row["detail"]
+
+
+def test_read_key_file_says_what_is_wrong_and_never_quotes_the_key(B, tmp_path):
+    assert B.read_key_file("") == ("", "")
+    good = keyfile(tmp_path)
+    assert B.read_key_file(str(good)) == (KEY, "")
+    missing, _ = str(tmp_path / "nope.key"), None
+    cases = {missing: "does not exist"}
+    two = keyfile(tmp_path, "line-one\nline-two", name="two.key")
+    cases[str(two)] = "single-line key"
+    spaced = keyfile(tmp_path, "has a space", name="space.key")
+    cases[str(spaced)] = "single-line key"
+    empty = keyfile(tmp_path, "", name="empty.key")
+    cases[str(empty)] = "is empty"
+    d = tmp_path / "dir.key"
+    d.mkdir()
+    cases[str(d)] = "not a regular file"
+    for path, why in cases.items():
+        key, problem = B.read_key_file(path)
+        assert key == "" and why in problem, (path, problem)
+        assert "line-one" not in problem and "has a space" not in problem
+
+
+def test_the_key_file_is_read_when_asked_not_at_load(B, tmp_path):
+    kf = tmp_path / "later.key"
+    cfg = B.load_config(write(tmp_path, {"backends": [CLAUDE, openai(key_file=str(kf))]}))
+    b = cfg.get("spark-ds")
+    assert b.load_key() == ("", f"the key file {kf} does not exist")
+    keyfile(tmp_path, name="later.key")
+    assert b.load_key() == (KEY, "")
+
+
+def test_openai_reachability_needs_health_the_key_and_the_model(B, tmp_path):
+    kf = keyfile(tmp_path)
+    wrong = keyfile(tmp_path, "sk-wrong-0000", name="wrong.key")
+    with FakeOpenAI(key=KEY, models=["deepseek-v4.1-flash"]) as fake:
+        cfg = B.load_config(write(tmp_path, {"backends": [
+            CLAUDE,
+            openai("a", url=fake.url, key_file=str(kf)),
+            openai("b", url=fake.url, key_file=str(kf), model="gpt-4o"),
+            openai("c", url=fake.url, key_file=str(wrong)),
+            openai("d", url=refused_url(), key_file=str(kf))]}))
+        rows = {r["id"]: r for r in B.describe_for_site(cfg, timeout=2.0)}
+        assert rows["a"]["reachable"] is True and rows["a"]["detail"] == "ok"
+        assert rows["b"]["reachable"] is False
+        assert rows["b"]["detail"].startswith("gpt-4o is not served by 127.0.0.1 (it serves: "
+                                              "deepseek-v4.1-flash")
+        assert rows["c"]["reachable"] is False
+        assert rows["c"]["detail"] == "the model server refused the key (HTTP 401)"
+        assert rows["d"]["reachable"] is False and rows["d"]["detail"].startswith("unreachable")
+        assert set(rows["a"]) == {"id", "label", "kind", "reachable", "detail"}
+        assert (fake.health_hits, fake.models_hits) == (2, 2), \
+            "one probe per (server, key file): a and b share theirs"
+        B.describe_for_site(cfg)
+        assert (fake.health_hits, fake.models_hits) == (2, 2), "probes are cached (60 s)"
+        assert B.openai_reachable(fake.url, "deepseek-v4.1-flash", str(kf))
+        assert not B.openai_reachable(fake.url, "gpt-4o", str(kf))
+        assert B.backend_available(cfg.get("a")) == (True, "")
+        assert B.backend_available(cfg.get("c")) == (False, "the model server refused the "
+                                                            "key (HTTP 401)")
+
+
+def test_a_server_still_loading_or_without_a_health_endpoint(B, tmp_path):
+    kf = keyfile(tmp_path)
+    with FakeOpenAI(key=KEY, health_status=503) as loading:
+        b = B.load_config(write(tmp_path, {"backends": [
+            openai(url=loading.url, key_file=str(kf))]})).get("spark-ds")
+        assert B.backend_available(b) == (False, "the model server is still loading its model "
+                                                 "(HTTP 503)")
+        assert loading.models_hits == 0, "a server that is loading is not asked for its models"
+    B.clear_probe_cache()
+    with FakeOpenAI(key=KEY, health_status=404) as lmstudio:     # no /health at all
+        b = B.load_config(write(tmp_path, {"backends": [
+            openai(url=lmstudio.url, key_file=str(kf))]}, "b.json")).get("spark-ds")
+        assert B.backend_available(b) == (True, ""), "/v1/models decides"
+
+
+def test_the_brains_check_is_cached_and_a_failure_marks_a_backend_down(B, tmp_path):
+    kf = keyfile(tmp_path)
+    with FakeOpenAI(key=KEY) as fake:
+        b = B.load_config(write(tmp_path, {"backends": [
+            openai(url=fake.url, key_file=str(kf))]})).get("spark-ds")
+        assert B.backend_available(b, cached_only=True) is None, "nothing cached: nothing sent"
+        assert fake.health_hits == 0
+        assert B.backend_available(b) == (True, "")
+        assert B.backend_available(b, cached_only=True) == (True, "")
+        B.mark_unavailable(b, "connection refused at 127.0.0.1:1")
+        assert B.backend_available(b, cached_only=True) == (False,
+                                                            "connection refused at 127.0.0.1:1")
+        assert B.backend_available(b) == (False, "connection refused at 127.0.0.1:1")
+        assert fake.health_hits == 1, "a backend marked down is not probed inside the window"
+        B.mark_unavailable(b, "x", ttl=0.05)
+        time.sleep(0.1)
+        assert B.backend_available(b) == (True, "") and fake.health_hits == 2
+
+
+def test_an_unusable_key_file_is_never_cached(B, tmp_path):
+    kf = tmp_path / "spark.key"
+    with FakeOpenAI(key=KEY) as fake:
+        b = B.load_config(write(tmp_path, {"backends": [
+            openai(url=fake.url, key_file=str(kf))]})).get("spark-ds")
+        assert B.backend_available(b)[0] is False and fake.health_hits == 0
+        keyfile(tmp_path)
+        assert B.backend_available(b) == (True, ""), "fixing the key file takes effect at once"
+
+
+# --- the fallback ------------------------------------------------------------------
+
+def test_the_fallback_names_a_claude_backend_for_local_ones(B, tmp_path):
+    cfg = B.load_config(write(tmp_path, {"default": "spark-ds", "fallback": "claude",
+                                         "backends": [openai(), CLAUDE, ollama()]}))
+    assert cfg.error == "" and cfg.warnings == ()
+    assert cfg.fallback_id == "claude" and cfg.fallback is cfg.get("claude")
+    assert cfg.fallback_for(cfg.get("spark-ds")).id == "claude"
+    assert cfg.fallback_for(cfg.get("spark")).id == "claude", "an Ollama backend falls back too"
+    assert cfg.fallback_for(cfg.get("claude")) is None, "one hop: Claude never falls back"
+    assert cfg.fallback_for(None) is None
+    assert "falls back to claude" in cfg.summary()
+
+
+@pytest.mark.parametrize("fallback", [None, ""])
+def test_no_fallback_key_means_no_fallback(B, tmp_path, fallback):
+    raw = {"default": "spark-ds", "backends": [openai(), CLAUDE]}
+    if fallback is not None:
+        raw["fallback"] = fallback
+    cfg = B.load_config(write(tmp_path, raw))
+    assert cfg.error == "" and cfg.fallback_id == "" and cfg.fallback is None
+    assert cfg.fallback_for(cfg.get("spark-ds")) is None and cfg.warnings == ()
+
+
+@pytest.mark.parametrize("target,why", [("gpt-5", "names no configured backend"),
+                                        ("spark", "is a local model (ollama)"),
+                                        ("spark-ds", "is a local model (openai)")])
+def test_a_fallback_to_nothing_or_to_a_local_model_is_a_warning_and_no_fallback(B, tmp_path,
+                                                                            caplog, target,
+                                                                            why):
+    raw = {"default": "spark-ds", "fallback": target, "backends": [openai(), CLAUDE, ollama()]}
+    with caplog.at_level(logging.WARNING):
+        cfg = B.load_config(write(tmp_path, raw))
+    assert cfg.error == "", "the rest of the file stays in force"
+    assert cfg.default_id == "spark-ds" and cfg.fallback_id == ""
+    assert cfg.fallback_for(cfg.get("spark-ds")) is None
+    assert any(why in w and "will NOT fall back" in w for w in cfg.warnings), cfg.warnings
+    assert any(why in r.getMessage() for r in caplog.records)
+
+
+# --- an Ollama backend through the same checks (2026-12-01 review) -----------------
+
+def test_an_ollama_backends_availability_is_cached_and_can_be_marked_down(B, tmp_path):
+    with FakeOllama(models=["qwen3:14b"]) as fake:
+        cfg = B.load_config(write(tmp_path, {"backends": [
+            CLAUDE, ollama("wb", url=fake.url), ollama("other", url=fake.url, model="llama3:8b")]}))
+        wb, other = cfg.get("wb"), cfg.get("other")
+        assert B.backend_available(wb, cached_only=True) is None, "nothing cached: nothing sent"
+        assert fake.tag_hits == 0
+        assert B.backend_available(wb) == (True, "")
+        assert B.backend_available(wb, cached_only=True) == (True, "") and fake.tag_hits == 1
+        assert B.backend_available(other) == (False, f"llama3:8b is not on 127.0.0.1"), \
+            "a server that does not list the model: no request is sent to it"
+        assert fake.tag_hits == 1, "one probe per server"
+        B.mark_unavailable(wb, "HTTP 502 from 127.0.0.1: bad gateway")
+        assert B.backend_available(wb, cached_only=True) == (
+            False, "unreachable: HTTP 502 from 127.0.0.1: bad gateway")
+        assert not B.ollama_reachable(fake.url), \
+            "marked under the key the probe uses: the site's picker sees it down too"
+        assert fake.tag_hits == 1
+        B.mark_unavailable(wb, "x", ttl=0.05)
+        time.sleep(0.1)
+        assert B.backend_available(wb) == (True, "") and fake.tag_hits == 2
+
+
+# --- a backend that went SILENT (2026-12-01 review) ------------------------------
+
+class Clock:
+    """backends' monotonic clock, movable."""
+
+    def __init__(self, B, monkeypatch):
+        import types
+        self.offset = 0.0
+        real = time.monotonic
+        ns = types.SimpleNamespace(**{k: getattr(time, k) for k in dir(time)
+                                      if not k.startswith("_")})
+        ns.monotonic = lambda: real() + self.offset
+        monkeypatch.setattr(B, "time", ns)
+
+
+def test_a_silent_openai_backend_is_held_down_then_a_canary_decides(B, tmp_path, monkeypatch):
+    """Its /health and /v1/models answer while it cannot serve a request (llama-server
+    queues one it has no slot for), so a silence holds it down for 5 minutes,
+    doubling to 30, and then ONE 1-token request must answer before it is used."""
+    from fake_openai import completion, hang, is_canary
+    monkeypatch.setattr(B, "CANARY_TIMEOUT_S", 0.3)
+    clock = Clock(B, monkeypatch)
+    kf = keyfile(tmp_path)
+    with FakeOpenAI([hang(1.5), completion()], key=KEY) as fake:
+        b = B.load_config(write(tmp_path, {"backends": [
+            openai(url=fake.url, key_file=str(kf))]})).get("spark-ds")
+        B.mark_unavailable(b, "127.0.0.1:9931 went silent for 300 s", silent=True)
+        assert B.silent_level(b) == 1
+        assert B.backend_available(b, cached_only=True) == (
+            False, "127.0.0.1:9931 went silent for 300 s")
+        clock.offset = 299
+        assert B.backend_available(b) == (False, "127.0.0.1:9931 went silent for 300 s")
+        assert fake.health_hits == 0 and fake.requests == [], "held: nothing is sent"
+        clock.offset = 301
+        assert B.backend_available(b, cached_only=True) is None, "the canary is not cached"
+        ok, why = B.backend_available(b)
+        assert ok is False and why.startswith("it answers its health check but not a request")
+        assert (fake.health_hits, fake.models_hits, len(fake.requests)) == (1, 1, 1)
+        assert is_canary(fake.requests[0]) and fake.headers[0]["authorization"] == f"Bearer {KEY}"
+        assert fake.requests[0]["model"] == "deepseek-v4.1-flash"
+        assert B.silent_level(b) == 2
+        clock.offset = 301 + 590
+        assert B.backend_available(b) == (False, why), "held again, twice as long (600 s)"
+        clock.offset = 301 + 610
+        assert B.backend_available(b) == (True, ""), "the canary answered"
+        assert len(fake.requests) == 2 and B.silent_level(b) == 2, "on probation"
+        assert B.backend_available(b) == (True, "") and len(fake.requests) == 2, \
+            "a passed canary is not asked again inside the probe window"
+        B.mark_answered(b)
+        assert B.silent_level(b) == 0, "a real answer clears the record"
+    for n, hold in [(1, 300), (2, 600), (3, 1200), (4, 1800), (5, 1800), (9, 1800)]:
+        assert B._silent_hold(n) == hold
+
+
+def test_a_silent_ollama_backends_canary_keeps_its_context_size(B, tmp_path):
+    """Another num_ctx would make Ollama reload the model just to answer the canary."""
+    with FakeOllama([[{"model": "qwen3:14b", "done": True, "done_reason": "length",
+                       "message": {"role": "assistant", "content": "ok"}}]]) as fake:
+        b = B.load_config(write(tmp_path, {"backends": [ollama("wb", url=fake.url)],
+                                           "ollama": {"num_ctx": 16384, "keep_alive": "30m"}})
+                          ).get("wb")
+        B.mark_unavailable(b, "went silent", silent=True, ttl=0)
+        B.mark_unavailable(b, "went silent", ttl=0)            # the probe window passes
+        assert B.backend_available(b) == (True, "")
+        (canary,) = fake.requests
+    assert canary["stream"] is False and canary["model"] == "qwen3:14b"
+    assert canary["options"] == {"num_predict": 1, "num_ctx": 16384}
+    assert canary["keep_alive"] == "30m" and "think" not in canary
+
+
+def test_a_refused_or_failed_request_is_not_held_like_a_silent_one(B, tmp_path):
+    kf = keyfile(tmp_path)
+    with FakeOpenAI(key=KEY) as fake:
+        b = B.load_config(write(tmp_path, {"backends": [
+            openai(url=fake.url, key_file=str(kf))]})).get("spark-ds")
+        B.mark_unavailable(b, "HTTP 502 from 127.0.0.1: bad gateway", ttl=0.05)
+        assert B.silent_level(b) == 0
+        time.sleep(0.1)
+        assert B.backend_available(b) == (True, "") and fake.requests == [], \
+            "no canary for a server that answered with an error"

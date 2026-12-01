@@ -15,6 +15,11 @@ never connects here - this bridge connects OUT to the site and long-polls it:
 
 The file contract is the one the LAN daemon already uses for a retro PC, so one
 site chat is one brain key: one FIFO worker and one resumable conversation.
+The backends the site may offer (and which local ones answer) come from the
+shared registry, retro_brain_backends - Claude, Ollama and OpenAI-compatible
+servers alike. A reply names the backend that answers it: the one the chat
+asked for (or the default), unless a chunk from the brain says otherwise
+("backend": "<id>" - the brain's note when its automatic fallback answered).
 
 The rules that matter, each of which is a way this can go wrong:
 
@@ -1726,6 +1731,12 @@ class Bridge:
                 else str(data.get("response") or "")
             job.add_text(clean_text(text))
             job.chunks += 1
+            answered_by = data.get("backend")   # the brain's note when another backend answers
+            if (isinstance(answered_by, str) and answered_by and SITE_BACKEND_RE.fullmatch(answered_by)
+                    and answered_by != job.backend_eff):
+                log.info("job reply=%s: answered by backend %s, not %s", job.reply_id,
+                         answered_by, job.backend_eff or "-")
+                job.backend_eff = answered_by
             if tag in ("interrupted", "timeout") and tag not in job.flags:
                 job.flags.append(tag)
             self._mark_consumed(job, tag)

@@ -1,9 +1,12 @@
 """retro_brain_backends.py - which model answers a chat prompt (the shared registry).
 
 The chat brain has always answered with Claude, through the Claude Agent SDK.
-This module lets it ALSO answer with a local model served by Ollama on any LAN
-host, chosen per web admin chat. **The default is exactly today's behaviour:**
-with no config file there is one backend, Claude, and it is the default.
+This module lets it ALSO answer with a local model, chosen per web admin chat:
+one served by Ollama on any LAN host (kind "ollama"), or by any server that
+speaks the OpenAI chat-completions API - llama.cpp's llama-server, vLLM,
+SGLang, LM Studio (kind "openai"; DeepSeek on SPARK is one). **The default is
+exactly today's behaviour:** with no config file there is one backend, Claude,
+and it is the default.
 
 Two processes import it:
   * scripts/retro_chat_brain.py        - picks the backend for each prompt;
@@ -14,35 +17,65 @@ API (stdlib only; nothing here raises on a bad config file - a broken file is
 logged at ERROR and the Claude-only default is used instead):
 
     load_backends(path=None)          -> (backends, default_id)
-    load_config(path=None)            -> BackendConfig  (+ ollama / omen settings)
+    load_config(path=None)            -> BackendConfig  (+ ollama / openai / omen settings)
     backend_for(requested_id, cfg)    -> Backend        (requested if configured,
                                                          else the default)
     default_backend_id(cfg=None)      -> str
     describe_for_site(cfg=None)       -> [{id, label, kind, reachable, detail}]
     describe_for_site_async(...)      -> the same, off the event loop
     ollama_reachable(url, model=None) -> bool           (GET /api/tags, 3 s, cached 60 s)
+    openai_reachable(url, model=None, key_file="")
+                                      -> bool           (GET /health + /v1/models, cached 60 s)
+    backend_available(backend)        -> (ok, why)      (the same checks for ONE backend,
+                                                         as the brain's fallback asks them)
+    mark_unavailable(backend, why)    -> None           (a failed request: down for 60 s;
+                                                         silent=True: 5 min, doubling to 30,
+                                                         then a 1-token canary must answer)
+    mark_answered(backend)            -> None           (it answered: forget the silence)
+    read_key_file(path)               -> (key, problem) (an openai backend's bearer key)
     Registry(path=None).current()     -> BackendConfig  (re-reads the file when it changes)
 
 The file: ~/.config/retro-chat-brain/backends.json (RETRO_BRAIN_BACKENDS
 overrides the path; RETRO_BRAIN_BACKEND overrides "default"). The documented
 example is config/retro-chat-brain/backends.example.json:
 
-    {"default": "claude",
+    {"default": "spark-deepseek",
+     "fallback": "claude",
      "backends": [
+       {"id": "spark-deepseek", "kind": "openai", "label": "DeepSeek V4.1 Flash on SPARK",
+        "url": "http://SPARK.attlocal.net:9931", "model": "deepseek-v4.1-flash",
+        "key_file": "~/.config/retro-chat-brain/spark-llm.key"},
        {"id": "claude", "kind": "claude", "label": "Claude"},
-       {"id": "spark-qwen3-14b", "kind": "ollama", "label": "qwen3:14b on SPARK",
-        "url": "http://SPARK.attlocal.net:11434", "model": "qwen3:14b"}],
+       {"id": "whitebeast-qwen3-14b", "kind": "ollama", "label": "qwen3:14b on whitebeast",
+        "url": "http://whitebeast.attlocal.net:11434", "model": "qwen3:14b"}],
      "ollama": {"think": false, "keep_alive": "30m", "timeout_s": 300,
                 "max_tool_rounds": 12, "num_ctx": 16384,
                 "allow_confirm": false, "host_file_tools": false},
+     "openai": {"timeout_s": 300, "max_tool_rounds": 12, "max_tokens": 4096,
+                "context_tokens": 16384, "allow_confirm": false, "host_file_tools": false},
      "omen": {"control_from_boxes": false}}
+
+"ollama" holds the settings of every ollama backend and "openai" those of
+every openai backend; a backend entry may override any of its kind's
+settings. An openai backend's key_file is a 0600 file holding the server's
+bearer key. It is read when a request is made, never when the config loads,
+and never logged; a missing or group/world-readable key file makes that one
+backend unavailable, with the reason, and touches nothing else.
+
+"fallback" names the backend that answers instead when a LOCAL backend (kind
+ollama or openai) is not available - unreachable, refusing the key, a key
+file that is missing or too open, busy, or failing before it said or did
+anything (the brain decides; see retro_chat_brain.BackendRouter). Absent = no
+fallback, exactly as before. It must name a configured, non-local backend
+(Claude): one that names nothing, or a local model, is a WARNING and means no
+fallback - never a chain of fallbacks.
 
 Validation is strict about VALUES and lenient about KEYS: an id outside
 [a-z0-9:._/-]{1,80}, an unknown kind, a duplicate id, a default that names no
-backend, an Ollama URL with a path or credentials, or a setting of the wrong
-type makes the whole file "broken" (Claude only, logged loudly) - a typo must
-never silently send prompts somewhere else. Keys this module does not know are
-ignored.
+backend, a URL with a path or credentials, a relative key_file, a fallback
+that is not a string, or a setting of the wrong type makes the whole file
+"broken" (Claude only, logged loudly) - a typo must never silently send
+prompts somewhere else. Keys this module does not know are ignored.
 """
 
 import asyncio
@@ -55,6 +88,7 @@ import os
 import re
 import socket
 import ssl
+import stat
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -68,13 +102,26 @@ ENV_PATH = "RETRO_BRAIN_BACKENDS"      # path of backends.json
 ENV_DEFAULT = "RETRO_BRAIN_BACKEND"    # overrides "default"
 
 ID_RE = re.compile(r"[a-z0-9:._/-]{1,80}")
-KINDS = ("claude", "ollama")
+KINDS = ("claude", "ollama", "openai")
+LOCAL_KINDS = ("ollama", "openai")     # answered by retro_brain_ollama.py, not the Agent SDK
 _MODEL_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:/@+-]{0,159}")
 _KEEP_ALIVE_RE = re.compile(r"-?\d+(\.\d+)?(ms|s|m|h)?")
 _CONTROL_RE = re.compile(r"[\x00-\x1f\x7f]+")
+_KEY_RE = re.compile(r"[\x21-\x7e]{1,4096}")    # one line of printable ASCII, no spaces
+KEY_FILE_MAX_BYTES = 16384
 
 PROBE_TIMEOUT_S = 3.0
 PROBE_TTL_S = 60.0
+# A server that took a request and then said nothing for the whole timeout
+# (hung, or every slot busy: llama-server queues such a request rather than
+# answering 429/503) still answers /health and /v1/models from its HTTP thread,
+# so the 60 s probe window would hand it the next prompt - and its full timeout
+# again - every time (2026-12-01 review). It is held down longer instead,
+# doubling on each silence in a row, and before it gets a prompt again it must
+# answer a 1-token request within CANARY_TIMEOUT_S.
+SILENT_HOLD_S = 300.0
+SILENT_HOLD_MAX_S = 1800.0
+CANARY_TIMEOUT_S = 15.0
 
 
 class ConfigError(ValueError):
@@ -111,18 +158,61 @@ DEFAULT_OLLAMA = OllamaSettings()
 
 
 @dataclass(frozen=True)
+class OpenAISettings:
+    """How the brain talks to an OpenAI-compatible server (global defaults in the
+    config's "openai" block, per-backend overrides).
+
+    timeout_s        - longest silence tolerated on one request. The server says
+                       nothing while it reads the prompt: SPARK's DeepSeek reads
+                       100-260 tokens/s, so an 18k-token prompt is ~70 s of
+                       silence before the first token.
+    max_tool_rounds  - tool-calling rounds per prompt before the model must answer
+    max_tokens       - the most tokens one request may generate, reasoning
+                       included (0 = no cap: the server's own default)
+    context_tokens   - the context budget: system prompt + tools + history + this
+                       prompt are fitted into this many tokens before each request
+                       (the server may allow far more - SPARK 128k - but every
+                       token sent is read before the answer starts)
+    allow_confirm    - as for Ollama: may this model pass confirm=true? Off.
+    host_file_tools  - as for Ollama: retro_upload / retro_download / ai_load /
+                       ai_infer. Off.
+    """
+    timeout_s: float = 300.0
+    max_tool_rounds: int = 12
+    max_tokens: int = 4096
+    context_tokens: int = 16384
+    allow_confirm: bool = False
+    host_file_tools: bool = False
+
+
+DEFAULT_OPENAI = OpenAISettings()
+
+
+@dataclass(frozen=True)
 class Backend:
     id: str
-    kind: str                 # "claude" | "ollama"
+    kind: str                 # "claude" | "ollama" | "openai"
     label: str
-    url: str = ""             # ollama: server root, e.g. http://SPARK.attlocal.net:11434
-    model: str = ""           # ollama: model name, e.g. qwen3:14b
-    settings: OllamaSettings = DEFAULT_OLLAMA   # ollama only
+    url: str = ""             # ollama/openai: server root, e.g. http://SPARK.attlocal.net:9931
+    model: str = ""           # ollama/openai: model name, e.g. qwen3:14b, deepseek-v4.1-flash
+    settings: object = DEFAULT_OLLAMA   # OllamaSettings (ollama) / OpenAISettings (openai)
+    key_file: str = ""        # openai: absolute path of the bearer key file ("" = no key)
 
     @property
     def server(self):
-        """The Ollama server's host name as written in the config ('' for Claude)."""
+        """The model server's host name as written in the config ('' for Claude)."""
         return host_of(self.url)
+
+    @property
+    def is_local(self):
+        """Answered by a local-model loop (retro_brain_ollama), not the Agent SDK."""
+        return self.kind in LOCAL_KINDS
+
+    def load_key(self):
+        """-> (key, problem): the bearer key, read from key_file NOW (never cached).
+        ("", "") when the backend has no key_file. The problem text never holds
+        the key."""
+        return read_key_file(self.key_file)
 
     def as_site(self):
         """The {id, label, kind} the site's poll payload carries."""
@@ -148,10 +238,12 @@ class BackendConfig:
     backends: tuple = (CLAUDE,)
     default_id: str = "claude"
     ollama: OllamaSettings = DEFAULT_OLLAMA
+    openai: OpenAISettings = DEFAULT_OPENAI
     omen_control_from_boxes: bool = False
     path: str = ""
     error: str = ""            # non-empty: the file was broken and this is the fallback
     warnings: tuple = ()
+    fallback_id: str = ""      # answers when a local backend is not available ("" = none)
 
     def get(self, backend_id):
         for b in self.backends:
@@ -171,14 +263,34 @@ class BackendConfig:
                 return b
         return self.default
 
+    @property
+    def fallback(self):
+        """The configured fallback backend (always a non-local one), or None."""
+        b = self.get(self.fallback_id) if self.fallback_id else None
+        return b if b is not None and not b.is_local else None
+
+    def fallback_for(self, backend):
+        """The backend that answers instead when `backend` - a LOCAL one - is not
+        available, or None: no fallback configured, or `backend` is not local
+        (one hop only: the fallback itself never falls back)."""
+        fb = self.fallback
+        if fb is None or backend is None or not getattr(backend, "is_local", False):
+            return None
+        return fb if fb.id != backend.id else None
+
     def summary(self):
-        """One log line: every backend, the default marked."""
+        """One log line: every backend, the default (and the fallback) marked."""
         parts = []
         for b in self.backends:
-            what = b.kind if b.kind == "claude" else f"ollama {b.model} @ {b.url}"
+            what = b.kind if b.kind == "claude" else f"{b.kind} {b.model} @ {b.url}"
+            if b.kind == "openai":
+                what += f", key file {b.key_file}" if b.key_file else ", no key"
             star = " (default)" if b.id == self.default_id else ""
             parts.append(f"{b.id} [{what}]{star}")
-        return "; ".join(parts)
+        line = "; ".join(parts)
+        if self.fallback is not None:
+            line += f" - a local model that is not available falls back to {self.fallback_id}"
+        return line
 
 
 def claude_only(path="", error="", warnings=()):
@@ -258,16 +370,43 @@ def _settings(raw, base, where):
     return dataclasses.replace(base, **changes) if changes else base
 
 
-def _url(value, where):
+def _openai_settings(raw, base, where):
+    """OpenAISettings from `raw` (a dict that may hold any of its fields)."""
+    changes = {}
+    if "timeout_s" in raw:
+        changes["timeout_s"] = _number(raw["timeout_s"], 5, 3600, f"{where}.timeout_s")
+    if "max_tool_rounds" in raw:
+        changes["max_tool_rounds"] = _number(raw["max_tool_rounds"], 1, 50,
+                                             f"{where}.max_tool_rounds", integer=True)
+    if "max_tokens" in raw:
+        if raw["max_tokens"] in (None, 0):
+            changes["max_tokens"] = 0
+        else:
+            changes["max_tokens"] = _number(raw["max_tokens"], 64, 1048576,
+                                            f"{where}.max_tokens", integer=True)
+    if "context_tokens" in raw:
+        changes["context_tokens"] = _number(raw["context_tokens"], 4096, 1048576,
+                                            f"{where}.context_tokens", integer=True)
+    if "allow_confirm" in raw:
+        changes["allow_confirm"] = _bool(raw["allow_confirm"], f"{where}.allow_confirm")
+    if "host_file_tools" in raw:
+        changes["host_file_tools"] = _bool(raw["host_file_tools"], f"{where}.host_file_tools")
+    return dataclasses.replace(base, **changes) if changes else base
+
+
+_URL_EXAMPLE = {"ollama": "http://host:11434", "openai": "http://host:8080"}
+
+
+def _url(value, where, kind="ollama"):
     if not isinstance(value, str) or not value.strip():
-        raise ConfigError(f"{where} is required for an ollama backend")
+        raise ConfigError(f"{where} is required for an {kind} backend")
     try:
         u = urlsplit(value.strip())
         _ = u.port               # raises ValueError on a bad port
     except ValueError as e:
         raise ConfigError(f"{where} is not a valid URL ({e})") from None
     if u.scheme not in ("http", "https") or not u.hostname:
-        raise ConfigError(f"{where} must look like http://host:11434")
+        raise ConfigError(f"{where} must look like {_URL_EXAMPLE.get(kind, _URL_EXAMPLE['ollama'])}")
     if u.username or u.password:
         raise ConfigError(f"{where} must not carry credentials")
     if u.path not in ("", "/") or u.query or u.fragment:
@@ -275,7 +414,29 @@ def _url(value, where):
     return f"{u.scheme}://{u.netloc}"
 
 
-def _backend(raw, index, base_settings):
+def _key_file(value, where):
+    """An openai backend's key_file: absent/null/"" = no key; otherwise an absolute
+    path (~ expanded). The file itself is NOT read here (see read_key_file)."""
+    if value is None:
+        return ""
+    if not isinstance(value, str):
+        raise ConfigError(f"{where} must be a path (a string)")
+    text = value.strip()
+    if not text:
+        return ""
+    if _CONTROL_RE.search(text):
+        raise ConfigError(f"{where} must not contain control characters")
+    path = os.path.expanduser(text)
+    if not os.path.isabs(path):
+        raise ConfigError(f"{where} must be an absolute path or start with ~/")
+    return os.path.normpath(path)
+
+
+_MODEL_EXAMPLE = {"ollama": "an Ollama model, e.g. qwen3:14b",
+                  "openai": "the model the server serves, e.g. deepseek-v4.1-flash"}
+
+
+def _backend(raw, index, base_settings, base_openai=DEFAULT_OPENAI):
     where = f"backends[{index}]"
     if not isinstance(raw, dict):
         raise ConfigError(f"{where} must be an object")
@@ -287,16 +448,72 @@ def _backend(raw, index, base_settings):
         raise ConfigError(f"{where} ({bid}): kind must be one of {', '.join(KINDS)}")
     if kind == "claude":
         return Backend(id=bid, kind="claude", label=_label(raw.get("label"), "Claude"))
-    url = _url(raw.get("url"), f"{where} ({bid}).url")
+    url = _url(raw.get("url"), f"{where} ({bid}).url", kind)
     model = raw.get("model")
     if not isinstance(model, str) or not _MODEL_RE.fullmatch(model.strip()):
-        raise ConfigError(f"{where} ({bid}).model must name an Ollama model, e.g. qwen3:14b")
+        raise ConfigError(f"{where} ({bid}).model must name {_MODEL_EXAMPLE[kind]}")
     model = model.strip()
     host = host_of(url) or url
-    return Backend(id=bid, kind="ollama",
-                   label=_label(raw.get("label"), f"{model} on {host}"),
-                   url=url, model=model,
+    label = _label(raw.get("label"), f"{model} on {host}")
+    if kind == "openai":
+        return Backend(id=bid, kind="openai", label=label, url=url, model=model,
+                       settings=_openai_settings(raw, base_openai, f"{where} ({bid})"),
+                       key_file=_key_file(raw.get("key_file"), f"{where} ({bid}).key_file"))
+    return Backend(id=bid, kind="ollama", label=label, url=url, model=model,
                    settings=_settings(raw, base_settings, f"{where} ({bid})"))
+
+
+def read_key_file(path):
+    """-> (key, problem). Read an openai backend's bearer key from `path`.
+
+    ("", "") when no key file is configured. Otherwise exactly one of the two is
+    non-empty: the key (one line of printable ASCII, surrounding whitespace
+    removed), or why it cannot be used - missing, not a regular file, readable or
+    writable by other users (like ssh with a private key: such a key is treated
+    as leaked, not used), empty, too large, or not a single-line key. NEVER
+    raises, and the problem text names the path only, never anything read from
+    the file."""
+    if not path:
+        return "", ""
+    path = str(path)
+    try:
+        fd = os.open(path, os.O_RDONLY | getattr(os, "O_CLOEXEC", 0) | getattr(os, "O_NOCTTY", 0))
+    except FileNotFoundError:
+        return "", f"the key file {path} does not exist"
+    except PermissionError:
+        return "", f"the key file {path} cannot be read (permission denied)"
+    except OSError as e:
+        return "", f"the key file {path} cannot be read ({e.strerror or type(e).__name__})"
+    try:
+        st = os.fstat(fd)
+        if not stat.S_ISREG(st.st_mode):
+            return "", f"the key file {path} is not a regular file"
+        if st.st_mode & 0o077:
+            return "", (f"the key file {path} is open to other users (mode "
+                        f"{st.st_mode & 0o777:03o}) - run: chmod 600 {path}")
+        if st.st_size > KEY_FILE_MAX_BYTES:
+            return "", f"the key file {path} is too large to hold a key"
+        data = b""
+        while len(data) <= KEY_FILE_MAX_BYTES:
+            part = os.read(fd, 4096)
+            if not part:
+                break
+            data += part
+    except OSError as e:
+        return "", f"the key file {path} cannot be read ({e.strerror or type(e).__name__})"
+    finally:
+        os.close(fd)
+    if len(data) > KEY_FILE_MAX_BYTES:
+        return "", f"the key file {path} is too large to hold a key"
+    try:
+        key = data.decode("ascii").strip()
+    except UnicodeDecodeError:
+        return "", f"the key file {path} does not hold a single-line key"
+    if not key:
+        return "", f"the key file {path} is empty"
+    if not _KEY_RE.fullmatch(key):
+        return "", f"the key file {path} does not hold a single-line key"
+    return key, ""
 
 
 def parse_config(raw, path="", env=None):
@@ -311,6 +528,13 @@ def parse_config(raw, path="", env=None):
         ollama = _settings(ollama_raw, DEFAULT_OLLAMA, "ollama")
     else:
         raise ConfigError("ollama must be an object")
+    openai_raw = raw.get("openai")
+    if openai_raw is None:
+        openai = DEFAULT_OPENAI
+    elif isinstance(openai_raw, dict):
+        openai = _openai_settings(openai_raw, DEFAULT_OPENAI, "openai")
+    else:
+        raise ConfigError("openai must be an object")
     omen_raw = raw.get("omen")
     control = False
     if omen_raw is not None:
@@ -324,7 +548,7 @@ def parse_config(raw, path="", env=None):
             raise ConfigError("backends must be a non-empty list")
         found = []
         for i, item in enumerate(items):
-            b = _backend(item, i, ollama)
+            b = _backend(item, i, ollama, openai)
             if any(x.id == b.id for x in found):
                 raise ConfigError(f"backend id {b.id!r} is listed twice")
             found.append(b)
@@ -345,9 +569,36 @@ def parse_config(raw, path="", env=None):
         else:
             warnings.append(f"{ENV_DEFAULT}={override!r} names no configured backend "
                             f"- keeping default {default!r}")
-    return BackendConfig(backends=backends, default_id=default, ollama=ollama,
+    fallback = _fallback(raw.get("fallback"), backends, warnings)
+    return BackendConfig(backends=backends, default_id=default, ollama=ollama, openai=openai,
                          omen_control_from_boxes=control, path=str(path),
-                         warnings=tuple(warnings))
+                         warnings=tuple(warnings), fallback_id=fallback)
+
+
+def _fallback(value, backends, warnings):
+    """The top-level "fallback": a backend id, or "" for none.
+
+    Not a string -> the file is broken (strict about values). A string naming no
+    configured backend, or naming a local one (a fallback answers when a LOCAL
+    model cannot, so it must be Claude - and one hop only) -> a WARNING and no
+    fallback, leaving everything else in the file in force."""
+    if value is None:
+        return ""
+    if not isinstance(value, str):
+        raise ConfigError("fallback must be a backend id (a string), e.g. \"claude\"")
+    fb = value.strip()
+    if not fb:
+        return ""
+    target = next((b for b in backends if b.id == fb), None)
+    if target is None:
+        warnings.append(f"fallback {fb!r} names no configured backend - a local model that is "
+                        "not available will NOT fall back")
+        return ""
+    if target.is_local:
+        warnings.append(f"fallback {fb!r} is a local model ({target.kind}); a fallback must be "
+                        "Claude - a local model that is not available will NOT fall back")
+        return ""
+    return fb
 
 
 def load_config(path=None, env=None, log=None):
@@ -450,16 +701,28 @@ class Registry:
 
 
 # ---------------------------------------------------------------------------
-# Reachability (for the site's model picker)
+# Reachability (for the site's model picker, and the brain's fallback)
 # ---------------------------------------------------------------------------
 
-_probe_cache = {}               # url -> (expires_monotonic, ok, models-or-error)
+_probe_cache = {}               # probe key -> (expires_monotonic, ok, models-or-error)
+_silent = {}                    # probe key -> {"level", "why", "canary_ok_until"} (went silent)
 _probe_lock = threading.Lock()
 
 
 def clear_probe_cache():
+    """Forget every probe answer and every "went silent" hold."""
     with _probe_lock:
         _probe_cache.clear()
+        _silent.clear()
+
+
+def _cache_key(backend):
+    """The probe cache's key for a local backend (None for Claude)."""
+    if backend.kind == "ollama":
+        return backend.url
+    if backend.kind == "openai":
+        return ("openai", backend.url, backend.key_file)
+    return None
 
 
 def _connect(host, port, timeout):
@@ -490,8 +753,17 @@ def _connect(host, port, timeout):
     raise last or TimeoutError(f"no address of {host} answered within {timeout:.0f} s")
 
 
-def _http_get(url, path, timeout):
-    """GET <url><path> -> body bytes (HTTP 200 only), all within about `timeout`."""
+class HTTPStatusError(OSError):
+    """A reply other than HTTP 200 ('HTTP <status> from <host:port>')."""
+
+    def __init__(self, status, netloc):
+        super().__init__(f"HTTP {status} from {netloc}")
+        self.status = status
+
+
+def _http_get(url, path, timeout, headers=None, method="GET", body=None):
+    """GET <url><path> -> body bytes (HTTP 200 only), all within about `timeout`.
+    method="POST" with `body` (bytes, JSON) is the canary's request."""
     u = urlsplit(url)
     https = u.scheme == "https"
     port = u.port or (443 if https else 80)
@@ -501,15 +773,35 @@ def _http_get(url, path, timeout):
     conn = http.client.HTTPConnection(u.hostname, port, timeout=timeout)
     conn.sock = sock
     try:
-        conn.request("GET", path, headers={"User-Agent": "retro-chat-brain",
-                                           "Host": u.netloc})
+        hdrs = {"User-Agent": "retro-chat-brain", "Host": u.netloc, **(headers or {})}
+        if body is not None:
+            hdrs["Content-Type"] = "application/json"
+        conn.request(method, path, body=body, headers=hdrs)
         resp = conn.getresponse()
-        body = resp.read(4 * 1024 * 1024)
+        data = resp.read(4 * 1024 * 1024)
         if resp.status != 200:
-            raise OSError(f"HTTP {resp.status} from {u.netloc}")
-        return body
+            raise HTTPStatusError(resp.status, u.netloc)
+        return data
     finally:
         conn.close()
+
+
+def _scrub(text, secret):
+    """`text` with every copy of `secret` replaced - an error message may quote a
+    request back, and a key must never reach a log line, a chat or an exception."""
+    text = str(text)
+    return text.replace(secret, "[key]") if secret else text
+
+
+def _net_reason(e, elapsed):
+    """A short, plain reason for a failed probe (`elapsed`: how long it took)."""
+    if isinstance(e, ConnectionRefusedError):
+        return "connection refused"
+    if isinstance(e, (TimeoutError, socket.timeout)):
+        return f"no answer after {elapsed:.1f} s"
+    if isinstance(e, socket.gaierror):
+        return "the host name does not resolve"
+    return (str(e) or type(e).__name__)[:160]
 
 
 def _probe_tags(url, timeout=PROBE_TIMEOUT_S, ttl=PROBE_TTL_S):
@@ -550,22 +842,258 @@ def ollama_reachable(url, model=None, timeout=PROBE_TIMEOUT_S, ttl=PROBE_TTL_S):
     return bool(ok and (model is None or _model_listed(model, info)))
 
 
+def _served_models(data):
+    """The model names an OpenAI-compatible GET /v1/models lists: data[].id and
+    its aliases, plus the Ollama-style models[] list llama-server adds."""
+    names = set()
+    if not isinstance(data, dict):
+        return names
+    for m in data.get("data") or []:
+        if isinstance(m, dict):
+            if isinstance(m.get("id"), str):
+                names.add(m["id"])
+            names.update(a for a in m.get("aliases") or [] if isinstance(a, str))
+    for m in data.get("models") or []:
+        if isinstance(m, dict):
+            names.update(m[k] for k in ("name", "model", "id") if isinstance(m.get(k), str))
+    return names
+
+
+def _openai_probe_once(url, key, timeout):
+    """-> (ok, served model names | why not). GET /health (no key), then
+    GET /v1/models with the key. Nothing returned or raised ever holds the key."""
+    t0 = time.monotonic()
+    try:
+        try:
+            _http_get(url, "/health", timeout)
+        except HTTPStatusError as e:
+            if e.status == 503:
+                return False, "the model server is still loading its model (HTTP 503)"
+            if e.status != 404:          # 404: a server with no /health - /v1/models decides
+                return False, f"its /health answered HTTP {e.status}"
+        try:
+            body = _http_get(url, "/v1/models", timeout,
+                             {"Authorization": f"Bearer {key}"} if key else None)
+        except HTTPStatusError as e:
+            if e.status in (401, 403):
+                return False, f"the model server refused the key (HTTP {e.status})"
+            return False, f"its /v1/models answered HTTP {e.status}"
+        return True, _served_models(json.loads(body.decode("utf-8", "replace")))
+    except (OSError, ValueError, http.client.HTTPException) as e:
+        return False, _scrub(f"unreachable: {_net_reason(e, time.monotonic() - t0)}", key)
+
+
+def _probe_openai(url, key_file="", timeout=PROBE_TIMEOUT_S, ttl=PROBE_TTL_S, cached_only=False):
+    """-> (ok, served model names | why not), or None (cached_only, nothing cached).
+
+    The key file is read on EVERY call (a fixed chmod or a rotated key takes
+    effect at once; a key-file problem is never cached); what the server said
+    is cached for `ttl` seconds per (server, key file)."""
+    key, problem = read_key_file(key_file)
+    if problem:
+        return False, problem
+    cache_key = ("openai", url, key_file)
+    now = time.monotonic()
+    with _probe_lock:
+        hit = _probe_cache.get(cache_key)
+        if hit and hit[0] > now:
+            return hit[1], hit[2]
+    if cached_only:
+        return None
+    result = _openai_probe_once(url, key, timeout)
+    with _probe_lock:
+        _probe_cache[cache_key] = (time.monotonic() + ttl, result[0], result[1])
+    return result
+
+
+def openai_reachable(url, model=None, key_file="", timeout=PROBE_TIMEOUT_S, ttl=PROBE_TTL_S):
+    """True when the server answers, accepts the key and serves `model` (if given)."""
+    ok, info = _probe_openai(url, key_file, timeout, ttl)
+    return bool(ok and (model is None or model in info))
+
+
+def _not_served(b, names):
+    listed = ", ".join(sorted(names)[:4]) or "nothing"
+    return f"{b.model} is not served by {b.server} (it serves: {listed})"[:200]
+
+
+def backend_available(backend, timeout=PROBE_TIMEOUT_S, ttl=PROBE_TTL_S, cached_only=False):
+    """-> (True, "") or (False, why): can this backend take a prompt right now?
+
+    The brain's fallback asks this before it hands a prompt to a local model,
+    so a server that is known to be down costs nothing per prompt. Claude is
+    always available here (its accounts are the brain's own business). An
+    Ollama backend: GET /api/tags answers and lists the model. An openai
+    backend: the key file is usable, GET /health answers, GET /v1/models
+    accepts the key and lists the model. Answers are cached for `ttl` seconds
+    (shared with describe_for_site and mark_unavailable). A backend that went
+    silent on a real request (mark_unavailable(silent=True)) must also answer
+    a 1-token request (the canary) before it is available again.
+    cached_only=True -> None when the answer is not cached (nothing is sent)."""
+    if backend.kind == "ollama":
+        if cached_only:
+            with _probe_lock:
+                hit = _probe_cache.get(backend.url)
+            if not hit or hit[0] <= time.monotonic():
+                return None
+        ok, info = _probe_tags(backend.url, timeout, ttl)
+        if not ok:
+            return False, f"unreachable: {info}"
+        if not _model_listed(backend.model, info):
+            return False, f"{backend.model} is not on {backend.server}"
+        return _after_silence(backend, cached_only)
+    if backend.kind == "openai":
+        got = _probe_openai(backend.url, backend.key_file, timeout, ttl, cached_only)
+        if got is None:
+            return None
+        ok, info = got
+        if not ok:
+            return False, info
+        if backend.model not in info:
+            return False, _not_served(backend, info)
+        return _after_silence(backend, cached_only)
+    return True, ""
+
+
+def _silent_hold(level):
+    """How long a backend that went silent `level` times in a row is skipped."""
+    return min(SILENT_HOLD_S * 2 ** max(level - 1, 0), SILENT_HOLD_MAX_S)
+
+
+def _after_silence(backend, cached_only=False, timeout=None):
+    """(True, "") unless `backend` went silent on a real request and has not
+    answered one since: then the canary - ONE request for one token - must
+    answer within CANARY_TIMEOUT_S. A canary that passes lets prompts through
+    for PROBE_TTL_S (the next real answer clears the record: mark_answered); one
+    that fails holds the backend down again, for twice as long."""
+    key = _cache_key(backend)
+    with _probe_lock:
+        rec = _silent.get(key)
+        if rec is None or rec.get("canary_ok_until", 0.0) > time.monotonic():
+            return True, ""
+    if cached_only:
+        return None
+    ok, why = _canary(backend, CANARY_TIMEOUT_S if timeout is None else timeout)
+    with _probe_lock:
+        rec = _silent.get(key)
+        if rec is None:                    # a real answer arrived meanwhile
+            return True, ""
+        if ok:
+            rec["canary_ok_until"] = time.monotonic() + PROBE_TTL_S
+            return True, ""
+    mark_unavailable(backend, why, silent=True)
+    return False, why
+
+
+def _canary(backend, timeout):
+    """-> (ok, why not). One real request through the completion path - a
+    one-word prompt, at most ONE token back, not streamed - all within about
+    `timeout` seconds. /health and the model list are served by a thread that
+    answers even while every slot is taken or the model loop has hung; this is
+    not. Nothing returned ever holds the key."""
+    key = ""
+    if backend.kind == "openai":
+        key, problem = read_key_file(backend.key_file)
+        if problem:
+            return False, problem
+        path = "/v1/chat/completions"
+        payload = {"model": backend.model, "max_tokens": 1, "stream": False,
+                   "messages": [{"role": "user", "content": "Say ok."}]}
+        headers = {"Authorization": f"Bearer {key}"} if key else None
+    else:
+        s = backend.settings
+        options = {"num_predict": 1}
+        if getattr(s, "num_ctx", 0):
+            options["num_ctx"] = s.num_ctx      # another num_ctx would make Ollama reload the model
+        path = "/api/chat"
+        payload = {"model": backend.model, "stream": False, "options": options,
+                   "keep_alive": getattr(s, "keep_alive", "30m"),
+                   "messages": [{"role": "user", "content": "Say ok."}]}
+        headers = None
+    t0 = time.monotonic()
+    try:
+        _http_get(backend.url, path, timeout, headers, method="POST",
+                  body=json.dumps(payload).encode("utf-8"))
+        return True, ""
+    except HTTPStatusError as e:
+        if e.status in (429, 503):
+            return False, f"busy: a 1-token test request got HTTP {e.status}"
+        if e.status in (401, 403):
+            return False, f"the model server refused the key (HTTP {e.status})"
+        return False, f"a 1-token test request got HTTP {e.status}"
+    except (TimeoutError, socket.timeout):
+        return False, (f"it answers its health check but not a request: a 1-token test "
+                       f"request got nothing back in {time.monotonic() - t0:.1f} s")
+    except (OSError, ValueError, http.client.HTTPException) as e:
+        return False, _scrub(f"unreachable: {_net_reason(e, time.monotonic() - t0)}", key)
+
+
+def mark_unavailable(backend, why, ttl=PROBE_TTL_S, silent=False):
+    """Record that a request to `backend` just failed as unavailable, so the next
+    prompts (and the site's picker in this process) see it as down for `ttl`
+    seconds instead of each waiting for the same failure.
+
+    silent=True: the request got nothing back for its whole timeout. Such a
+    server's probes still answer, so it is held down for SILENT_HOLD_S - twice
+    that for each silence in a row, at most SILENT_HOLD_MAX_S - and must pass
+    the canary before it gets a prompt again."""
+    key = _cache_key(backend)
+    if key is None:
+        return
+    why = " ".join(str(why).split())[:160]
+    with _probe_lock:
+        if silent:
+            rec = _silent.setdefault(key, {"level": 0})
+            rec["level"] += 1
+            rec["why"] = why
+            rec.pop("canary_ok_until", None)
+            ttl = max(ttl, _silent_hold(rec["level"]))
+        _probe_cache[key] = (time.monotonic() + ttl, False, why)
+
+
+def mark_answered(backend):
+    """A request to `backend` got an answer back: forget that it went silent."""
+    key = _cache_key(backend)
+    if key is not None:
+        with _probe_lock:
+            _silent.pop(key, None)
+
+
+def silent_level(backend):
+    """How many times in a row `backend` went silent (0: it is answering)."""
+    key = _cache_key(backend)
+    with _probe_lock:
+        rec = _silent.get(key) if key is not None else None
+        return rec["level"] if rec else 0
+
+
 def describe_for_site(cfg=None, probe=True, timeout=PROBE_TIMEOUT_S, ttl=PROBE_TTL_S):
     """[{id, label, kind, reachable, detail}] in config order.
 
     Claude is always reported reachable (the brain's own accounts decide; it is
     not probed). An Ollama backend is reachable when its server answers
-    GET /api/tags within `timeout` AND lists the backend's model. Results are
-    cached per server for `ttl` seconds, and the servers are probed in
-    parallel, so a call costs at most `timeout` seconds. probe=False reports
-    reachable=None for every Ollama backend without touching the network."""
+    GET /api/tags within `timeout` AND lists the backend's model; an openai
+    backend when its key file is usable, its server answers GET /health and
+    GET /v1/models accepts the key AND lists the model. Results are cached per
+    server for `ttl` seconds, and the servers are probed in parallel, so a call
+    costs at most about `timeout` seconds (two for an openai server that is up
+    but slow). probe=False reports reachable=None for every local backend
+    without touching the network."""
     cfg = cfg or load_config()
-    urls = sorted({b.url for b in cfg.backends if b.kind == "ollama"}) if probe else []
+    jobs = {}
+    if probe:
+        for b in cfg.backends:
+            if b.kind == "ollama":
+                jobs.setdefault(("ollama", b.url), (_probe_tags, (b.url, timeout, ttl)))
+            elif b.kind == "openai":
+                jobs.setdefault(("openai", b.url, b.key_file),
+                                (_probe_openai, (b.url, b.key_file, timeout, ttl)))
     results = {}
-    if urls:
-        with ThreadPoolExecutor(max_workers=min(8, len(urls))) as ex:
-            for u, r in zip(urls, ex.map(lambda u: _probe_tags(u, timeout, ttl), urls)):
-                results[u] = r
+    if jobs:
+        keys = sorted(jobs, key=repr)
+        with ThreadPoolExecutor(max_workers=min(8, len(keys))) as ex:
+            for k, r in zip(keys, ex.map(lambda k: jobs[k][0](*jobs[k][1]), keys)):
+                results[k] = r
     out = []
     for b in cfg.backends:
         row = b.as_site()
@@ -573,14 +1101,22 @@ def describe_for_site(cfg=None, probe=True, timeout=PROBE_TIMEOUT_S, ttl=PROBE_T
             row.update(reachable=True, detail="answered by the brain's Claude accounts")
         elif not probe:
             row.update(reachable=None, detail="not probed")
-        else:
-            ok, info = results[b.url]
+        elif b.kind == "ollama":
+            ok, info = results[("ollama", b.url)]
             if not ok:
                 row.update(reachable=False, detail=f"unreachable: {info}")
             elif _model_listed(b.model, info):
                 row.update(reachable=True, detail="ok")
             else:
                 row.update(reachable=False, detail=f"{b.model} is not on {b.server}")
+        else:
+            ok, info = results[("openai", b.url, b.key_file)]
+            if not ok:
+                row.update(reachable=False, detail=info)
+            elif b.model in info:
+                row.update(reachable=True, detail="ok")
+            else:
+                row.update(reachable=False, detail=_not_served(b, info))
         out.append(row)
     return out
 
@@ -592,10 +1128,12 @@ async def describe_for_site_async(cfg=None, probe=True, timeout=PROBE_TIMEOUT_S,
 
 
 __all__ = [
-    "Backend", "BackendConfig", "OllamaSettings", "Registry", "ConfigError",
-    "CLAUDE", "DEFAULT_OLLAMA", "ENV_PATH", "ENV_DEFAULT", "ID_RE",
-    "config_path", "load_config", "load_backends", "parse_config", "backend_for",
+    "Backend", "BackendConfig", "OllamaSettings", "OpenAISettings", "Registry", "ConfigError",
+    "CLAUDE", "DEFAULT_OLLAMA", "DEFAULT_OPENAI", "ENV_PATH", "ENV_DEFAULT", "ID_RE", "KINDS",
+    "LOCAL_KINDS", "config_path", "load_config", "load_backends", "parse_config", "backend_for",
     "default_backend_id", "describe_for_site", "describe_for_site_async",
-    "ollama_reachable", "clear_probe_cache", "claude_only", "host_of",
+    "ollama_reachable", "openai_reachable", "backend_available", "mark_unavailable",
+    "mark_answered", "silent_level", "read_key_file", "clear_probe_cache", "claude_only",
+    "host_of",
 ]
 

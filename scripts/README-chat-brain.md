@@ -4,7 +4,11 @@ The chat brain turns the retro chat into a full agentic assistant **without
 needing an interactive Claude Code session open on this machine**. It's meant to
 be used in lieu of having Claude on the box: a user on a Win98/2K/XP machine can
 chat and get a Claude-Code-equivalent agent that can read/edit files, run
-commands, search the web — and **operate the retro fleet directly**.
+commands, search the web — and **operate the retro fleet directly**. That is
+what a prompt answered by **Claude** gets. With a **local model as the default**
+(the live setup since 2026-12-01: DeepSeek on SPARK), a retro PC's prompts go to
+that model instead, which has the fleet tools only - see "What a local default
+means for a retro-PC user" under "Backends".
 
 It's built on the official **[Claude Agent SDK](https://code.claude.com/docs/en/agent-sdk/overview)**
 (`claude-agent-sdk`), the same engine Claude Code runs on. (Claude Code itself is
@@ -28,10 +32,13 @@ retro_chat.exe ─ retro_agent.exe ─ retro_chat_daemon.py ─┬─ inbox/  �
 ```
 
 - Per retro machine, a **resumable Agent SDK session** → each PC has a continuous
-  conversation. The latest session id per machine is saved in
+  conversation with Claude. The latest session id per machine is saved in
   `~/.retro-fleet/brain-sessions.json` (`RETRO_BRAIN_SESSIONS`), and the
   transcript is copied into whichever account resumes it, so a brain restart
-  or an account failover keeps it.
+  or an account failover keeps it. (With a local default, a box's ongoing
+  conversation is the local model's history in `~/.retro-fleet/brain-ollama/`;
+  its Claude session is used only for the turns Claude answers - the
+  fallback - and is handed the turns it missed: see "Backends".)
 - Per (machine, account), **one live `claude` process** (`ClaudeSDKClient`),
   created on the first prompt and reused, instead of a fresh CLI per prompt.
   Closed after 30 min idle, recreated on any error or account failover.
@@ -41,12 +48,18 @@ retro_chat.exe ─ retro_agent.exe ─ retro_chat_daemon.py ─┬─ inbox/  �
   as `[subagent: running: Bash]` on the retro screen; the full answer follows.
 - A second source shares the same files: **web admin chats** from the LAN party
   site, written by `retro_brain_web_bridge.py` under keys `web-<chatId>` (see
-  "Web admin chats" below). A retro PC's prompts are unchanged in every way -
+  "Web admin chats" below). With no `backends.json`, or one whose default is
+  Claude, a retro PC's prompts are unchanged in every way -
   `tests/python/test_chat_brain_unchanged.py` proves it against the pre-change
-  brain, byte for byte.
-- Each prompt is answered by a **backend**: Claude (the Agent SDK path above,
-  the default) or a **local model served by Ollama** on a LAN host. With no
-  config file every prompt goes to Claude, exactly as before (see "Backends").
+  brain, byte for byte. With a local default they are NOT: a retro PC then
+  talks to the local model (fleet tools only, no shell, no confirms - "What a
+  local default means for a retro-PC user" under "Backends").
+- Each prompt is answered by a **backend**: Claude (the Agent SDK path above)
+  or a **local model** on a LAN host - served by **Ollama**, or by an
+  **OpenAI-compatible** server such as llama.cpp's llama-server. With no config
+  file every prompt goes to Claude, exactly as before. The live setup
+  (2026-12-01) makes **DeepSeek V4.1 Flash on SPARK the default, with an
+  automatic fallback to Claude** (see "Backends").
 
 ## Fleetbook — persistent memory of solved problems
 
@@ -160,8 +173,8 @@ an nsc-assistant worktree to test a daemon change before it lands).
 |------|---------|
 | `retro_chat_brain.py` | The processor service: inbox → Agent SDK loop → outbox. |
 | `retro_brain_tools.py` | The fleet tools (`retro_list_machines`, `retro_command`, `retro_screenshot`, `retro_upload`, `retro_download`, `ai_*`, plus the OMEN fan tools when present): `build_retro_tools()` returns them, `build_retro_server()` serves the same objects as the in-process MCP server. |
-| `retro_brain_backends.py` | The backend registry (Claude / Ollama), shared with the web bridge. |
-| `retro_brain_ollama.py` | The local-model backend: a native Ollama `/api/chat` tool loop with `SessionPool`'s interface. |
+| `retro_brain_backends.py` | The backend registry (Claude / Ollama / OpenAI-compatible, the fallback, reachability), shared with the web bridge. |
+| `retro_brain_ollama.py` | The local-model backends: one tool loop with `SessionPool`'s interface, over Ollama `/api/chat` (NDJSON) or OpenAI `/v1/chat/completions` (SSE, bearer key). |
 | `../config/retro-chat-brain/backends.example.json` | The documented backends config, to copy to `~/.config/retro-chat-brain/backends.json`. |
 | `retro-chat-brain.service` | `systemctl --user` unit (matches the game-server convention). |
 | `retro_chat_brain_supervisor.sh` | Bash auto-restart fallback if you don't use systemd. |
@@ -256,11 +269,12 @@ route origin-host tool calls through the daemon's existing connection.)
 | `ANTHROPIC_API_KEY` | (unset) | uses `claude` CLI login if absent |
 | `RETRO_BRAIN_BACKENDS` | `~/.config/retro-chat-brain/backends.json` | the backends config (absent = Claude only) |
 | `RETRO_BRAIN_BACKEND` | (unset) | overrides the config's `default` backend id |
-| `RETRO_BRAIN_OLLAMA_STATE` | `~/.retro-fleet/brain-ollama` | local-model conversations, one `<key>.json` (0600) per chat |
+| `RETRO_BRAIN_OLLAMA_STATE` | `~/.retro-fleet/brain-ollama` | local-model conversations (every local backend, both kinds), one `<key>.json` (0600) per chat |
 | `RETRO_BRAIN_WEB_MAX_CONCURRENT` | `2` | web admin prompts running at once (`0` = no cap); retro PCs are never held by it |
 | `RETRO_BRAIN_WEB_IDLE_CLOSE` | `600` | close a web chat's idle `claude` process after this many seconds |
 | `RETRO_BRAIN_WEB_MAX_LIVE` | `4` | web chats that keep a live `claude` (280-650 MB each) at once; the least recently used idle one is closed first and resumes from its saved session (`0` = no cap) |
 | `RETRO_BRAIN_WEB_STATE` | `~/.retro-fleet/brain-web` | one backend-neutral transcript (0600) per web chat, for a change of model |
+| `RETRO_BRAIN_BOX_STATE` | `~/.retro-fleet/brain-handover` | a retro PC's local-model turns (0600, last 12), handed to Claude when it answers that box (the fallback); a box that only talks to Claude never writes one |
 
 ## Web admin chats (the LAN party site)
 
@@ -274,7 +288,7 @@ The site's admin-only **Fleet brain** page talks to this brain through
   ```json
   {"host": "web-<chatId>", "seq": <userMessageId>, "prompt": "...",
    "timestamp": 1764500000.0, "source": "web",
-   "admin": {"id": 3, "name": "...", "email": "..."}, "backend": "spark-qwen3-14b"}
+   "admin": {"id": 3, "name": "...", "email": "..."}, "backend": "spark-deepseek"}
   ```
   The key must match `web-[A-Za-z0-9][A-Za-z0-9_-]{0,63}`, `seq` must be a
   non-negative integer (or `[A-Za-z0-9_]{1,40}`) - both name the answer's
@@ -285,7 +299,11 @@ The site's admin-only **Fleet brain** page talks to this brain through
 - **Answer**: `outbox/<key>-<seq>-<NNNNNN>.json` chunks
   `{"host", "seq", "chunks": [text], "stream": true}`, concatenated in filename
   order. Notices use tags instead of numbers: `-000000` (a backend note, first),
-  `-timeout` and `-interrupted` (after the answer).
+  `-timeout` and `-interrupted` (after the answer). A backend note - `-000000`,
+  or the automatic fallback's note, which is the answer's first numbered chunk
+  - also carries `"backend": "<id>"`, the backend that answers; the bridge
+  labels the reply with it, so a reply Claude wrote for a chat set to DeepSeek
+  shows as Claude's.
 - **Status**: `status_outbox/<key>-<epoch ms>.json` `{"host", "text"}`; only the
   newest matters, and `""` clears it. A web prompt waiting for a free slot shows
   `waiting for a free fleet-brain slot`.
@@ -316,68 +334,201 @@ at most `RETRO_BRAIN_WEB_MAX_LIVE` live `claude` processes across web chats;
 and one memory across backends (`WebMemory`): when a chat's model changes, the
 backend taking over gets the turns it missed - a local model in its history,
 Claude as a short recap in front of the prompt ("context, not new
-instructions").
+instructions", and consent does not carry across it - see "Backends").
 The daemon leaves unclaimed keys' outbox files for an hour, then moves them to
 `failed/`, so the bridge must consume promptly.
 
-## Backends: Claude or a local model (Ollama)
+## Backends: Claude, or a local model (Ollama or OpenAI-compatible), with a fallback
 
 `retro_brain_backends.py` reads `~/.config/retro-chat-brain/backends.json`
 (`RETRO_BRAIN_BACKENDS` overrides the path). **No file = one backend, Claude,
-the default = exactly the old behaviour.** Example (also
-`config/retro-chat-brain/backends.example.json`):
+the default = exactly the old behaviour.** The example
+(`config/retro-chat-brain/backends.example.json`) is the live setup - DeepSeek
+on SPARK as the default with the fallback to Claude, the user's decision of
+2026-12-01 - plus whitebeast's Ollama as one more choice for web chats:
 
 ```json
-{"default": "claude",
+{"default": "spark-deepseek",
+ "fallback": "claude",
  "backends": [
+   {"id": "spark-deepseek", "kind": "openai", "label": "DeepSeek V4.1 Flash on SPARK",
+    "url": "http://SPARK.attlocal.net:9931", "model": "deepseek-v4.1-flash",
+    "key_file": "~/.config/retro-chat-brain/spark-llm.key"},
    {"id": "claude", "kind": "claude", "label": "Claude"},
-   {"id": "spark-qwen3-14b", "kind": "ollama", "label": "qwen3:14b on SPARK",
-    "url": "http://SPARK.attlocal.net:11434", "model": "qwen3:14b"},
    {"id": "whitebeast-qwen3-14b", "kind": "ollama", "label": "qwen3:14b on whitebeast",
     "url": "http://whitebeast.attlocal.net:11434", "model": "qwen3:14b"}],
+ "openai": {"timeout_s": 300, "max_tool_rounds": 12, "max_tokens": 4096,
+            "context_tokens": 16384, "allow_confirm": false, "host_file_tools": false},
  "ollama": {"think": false, "keep_alive": "30m", "timeout_s": 300, "max_tool_rounds": 12,
             "num_ctx": 16384, "allow_confirm": false, "host_file_tools": false},
  "omen": {"control_from_boxes": false}}
 ```
 
+- **Three kinds**: `claude` (the Agent SDK path, full toolset); `ollama`
+  (Ollama's native `POST /api/chat`); `openai` (any server speaking the OpenAI
+  chat-completions API - llama.cpp's llama-server, vLLM, SGLang, LM Studio:
+  `POST {url}/v1/chat/completions`, `stream: true`, Server-Sent Events, an
+  `Authorization: Bearer` key). SPARK no longer runs Ollama (its `/api/*` are
+  404 there): it runs llama-server with DeepSeek, so it is an `openai` backend.
 - **Selection per prompt**: a web chat's `backend` if it names a configured one,
   else the default (an unknown id answers with the default and says so at the
-  top of the answer). **A retro PC always gets the default.**
-  `RETRO_BRAIN_BACKEND` overrides `default`.
-- **Validation**: ids `[a-z0-9:._/-]{1,80}`; kinds `claude` / `ollama`; an
-  Ollama `url` is a server root (`http(s)://host:port`, no path, no
-  credentials). Unknown keys are ignored; a wrong VALUE (bad id, duplicate,
-  a `default` that names nothing, a setting of the wrong type, bad JSON) makes
-  the whole file broken: the brain logs `BACKENDS CONFIG BROKEN` at ERROR and
-  uses Claude only. Never a crash, never a silent re-route.
+  top of the answer). **A retro PC always gets the default** - with the live
+  setup, DeepSeek. `RETRO_BRAIN_BACKEND` overrides `default`.
+- **Validation**: ids `[a-z0-9:._/-]{1,80}`; kinds `claude` / `ollama` /
+  `openai`; a local backend's `url` is a server root (`http(s)://host:port`, no
+  path, no credentials) and `model` is required; `key_file` is absolute or
+  starts with `~/`. Unknown keys are ignored; a wrong VALUE (bad id, duplicate,
+  a `default` that names nothing, a setting of the wrong type, a `fallback`
+  that is not a string, bad JSON) makes the whole file broken: the brain logs
+  `BACKENDS CONFIG BROKEN` at ERROR and uses Claude only. Never a crash, never
+  a silent re-route.
 - **Edits apply without a restart**: the brain re-reads the file when it changes.
-- **The Ollama settings** (global, and each may be overridden on one backend):
-  `think` (off: snappier fleet turns; a model that rejects the field is asked
-  again without it), `keep_alive`, `timeout_s` (the longest silence on one
-  request - a cold model load takes a minute), `max_tool_rounds` (then one
-  request without tools makes the model answer), `num_ctx` (the context asked
-  for; changing it reloads the model on the server; `null` = server default),
-  `allow_confirm` and `host_file_tools` (below).
+- **The Ollama settings** (`"ollama"`, global, and each may be overridden on
+  one backend): `think` (off: snappier fleet turns; a model that rejects the
+  field is asked again without it), `keep_alive`, `timeout_s` (the longest
+  silence on one request - a cold model load takes a minute), `max_tool_rounds`
+  (then one request without tools makes the model answer), `num_ctx` (the
+  context asked for; changing it reloads the model on the server; `null` =
+  server default), `allow_confirm` and `host_file_tools` (below).
+- **The openai settings** (`"openai"`, global, each overridable per backend):
+  `timeout_s` (the longest silence: the server says nothing while it reads the
+  prompt - see the speed note), `max_tool_rounds`, `max_tokens` (the most one
+  request may generate, **reasoning included**; `0`/`null` = the server's
+  default; a reply that spends it all reasoning is an error that says to raise
+  it), `context_tokens` (the prompt budget: system prompt + tools + history +
+  this prompt are fitted into it before each request; the server may allow far
+  more - SPARK 128k - but every token sent is read before the answer starts),
+  `allow_confirm` and `host_file_tools` (below, the same as Ollama's).
+- **`key_file`** (openai): a `chmod 600` file holding the server's bearer key
+  (SPARK's is `~/.config/retro-chat-brain/spark-llm.key`). It is read for every
+  request - never at config load, never cached, never logged - so a rotated key
+  or a fixed chmod takes effect at once. A key file that is missing, empty,
+  not one line, or readable/writable by group or others (like ssh with a
+  private key) makes that ONE backend unavailable with the reason (and, with a
+  fallback, Claude answers) - never a broken config, never a crash. Any copy of
+  the key in a server's error text is scrubbed (`[key]`) before it can reach a
+  log, a chat or an exception.
 - **The bridge's model picker**: `describe_for_site()` →
   `[{id, label, kind, reachable, detail}]`. An Ollama backend is reachable when
-  `GET /api/tags` answers within 3 s AND lists its model (cached 60 s, servers
-  probed in parallel); Claude is always reported reachable. Also
+  `GET /api/tags` answers within 3 s AND lists its model; an openai backend
+  when its key file is usable, `GET /health` answers (no key; 503 = still
+  loading; 404 = no such endpoint, `/v1/models` decides) and `GET /v1/models`
+  accepts the key AND lists its model (`data[].id`/aliases). Cached 60 s,
+  servers probed in parallel; Claude is always reported reachable. Also
   `load_backends() -> (backends, default_id)`, `backend_for(id)`,
-  `Registry().current()`.
+  `backend_available(backend)`, `Registry().current()`.
 
-**The local-model loop** (`retro_brain_ollama.py`) is Ollama's native tool
-calling: `POST /api/chat` with `stream: true` and the tools; every tool call
-runs through the **same handler** the Claude path uses (so the confirm gate
-applies), its result goes back, repeat until the model answers. It plugs into
-`run_prompt()` without changing it: `OllamaPool` has `SessionPool`'s
-`get()/discard()`, `OllamaSession.ask()` yields SDK-shaped `StreamEvent` /
-`AssistantMessage(ToolUseBlock)` / `ResultMessage`, and `NullSessions` /
-`SingleAccount` stand in for the session store and the account manager. HTTP
-is a small stdlib asyncio client, so nothing new is installed in
-`.brain-venv`, and a cancelled prompt closes the socket (the server stops
-generating).
+**The automatic fallback** (`"fallback": "claude"`; absent = no fallback =
+the old behaviour). A prompt routed to a LOCAL backend (kind `ollama` or
+`openai`) that is **not available** is answered by the fallback instead, with
+a note at the start of the reply, built from the labels:
 
-What a local model does **not** get, on purpose:
+    [DeepSeek V4.1 Flash on SPARK is not answering right now (connection refused at
+    SPARK.attlocal.net:9931) - answering with Claude.]
+
+- **Not available** = the cached reachability check fails (unreachable,
+  refused key, model not served, still loading), the key file is missing or
+  too open, or the request itself fails - connection refused, DNS failure,
+  timeout or a dropped stream, HTTP 401/403/404/5xx, or 429/503 after its one
+  retry - **before** the model streamed any answer text and before it ran any
+  tool. Reasoning alone does not count as an answer, nor does whitespace.
+- **Once answer text went out or a tool ran, there is no fallback**: the
+  prompt is never re-run on Claude (no double actions, no double answers); the
+  error is reported exactly as before.
+- **A down server costs nothing per prompt**: the check is the 60 s cache
+  (`backend_available`; an uncached check runs in a thread, at most a few
+  seconds - a closed port measured 1.5 s), and a request that fails marks the
+  backend down for that window (`mark_unavailable`).
+- **A server that goes SILENT costs its `timeout_s` once** (2026-12-01
+  review). llama-server answers `/health` and `/v1/models` from its HTTP
+  thread even when it cannot serve a request: with every slot taken it
+  **queues** the request - no 429/503, it says nothing at all - and a hung
+  inference loop looks the same. So a request that got nothing back for its
+  whole `timeout_s` holds the backend down for **5 minutes**, doubling on each
+  silence in a row up to **30**; after the hold, before it gets a prompt, it
+  must answer a **1-token test request** (openai `max_tokens: 1`, not
+  streamed; Ollama `num_predict: 1` with the backend's own `num_ctx`, so the
+  model is not reloaded) within **15 s**. One that does not is held again,
+  twice as long; the first real answer clears the record. A server stuck for
+  an hour costs one prompt its 300 s and later prompts at most 15 s each, once
+  per hold; the rest go straight to Claude.
+- It applies to retro PCs and web chats alike, whether the local backend was
+  the default or picked. **One hop only**: the fallback must name a configured
+  Claude backend; one that names nothing, or a local model, is logged as a
+  WARNING at load and means no fallback. Every fallback is logged at WARNING
+  with its reason (`host=... seq=...: spark-deepseek is not available (...) -
+  answering with claude`).
+- **Memory across a fallback**: a web chat's `WebMemory` records the turn as
+  Claude's, so the local model gets it handed over next time (and the turns it
+  was handed before it failed are not handed over twice). For a retro PC the
+  fallback's prompt and answer are appended to the local model's history, so
+  when DeepSeek is back it knows what was said; and Claude, which answers from
+  its own resumed session for that box, gets the turns the local model
+  answered since Claude last answered there - the same recap a web chat gets,
+  in front of the prompt (`Brain.box_memory`: the last 12 turns, each clipped,
+  in `~/.retro-fleet/brain-handover/<ip>.json`, 0600, `RETRO_BRAIN_BOX_STATE`;
+  a box that only ever talks to Claude never writes one).
+- **Consent does not carry across a recap** (2026-12-01 review). Claude's
+  session for a box can END on its own "shall I reboot .124? reply yes"; the
+  user declined that to DeepSeek; a later fallback "yes" then reached Claude
+  alone - its own question, answered. The recap now shows the decline and says
+  that a yes to a question asked in or before those turns - by Claude or by
+  the other model - is not confirmation of a gated action (`confirm=true`):
+  Claude asks again. With no local turn in between, Claude's own question IS
+  the last turn and a yes answers it, as always, so the confirm flow still
+  works through an outage.
+
+**What a local default means for a retro-PC user.** With DeepSeek as the
+default, a retro PC chats with a model that has the **fleet tools only** - no
+shell, no host files, no web, no skills, no CLAUDE.md - and **cannot confirm
+a gated action** (REBOOT, DELETE, 3dfx drivers, an EXEC that reboots ...): it
+tells the user that needs Claude (or the operator). A web admin can pick
+Claude for such work; a retro PC gets Claude only through the fallback.
+
+**Speed (SPARK, measured 2026-12-01).** About 25 tokens/s generating and
+100-260 tokens/s reading the prompt: an 18k-token prompt waits ~70 s for its
+first token, which is why `timeout_s` is 300 and the prompt is the compact
+one (~1k tokens). llama-server keeps the last prompt in its cache and reads
+again only what follows the first message that changed, so the openai kind
+keeps the start of the prompt still: tool-call ids are numbered (`call_N`),
+each tool round repeats the previous request and adds to it (the live smoke
+test's second round read 45 new tokens with 768 cached), and cuts are made in
+steps (2026-12-01 review) - the history drops to half its 40-message bound in
+one go instead of one turn per prompt, and once a prompt is over its budget
+every older tool output of that prompt is shrunk at once and stays shrunk, so
+a round changes only the output the round before showed in full. (Cutting a
+little on every request had SPARK re-reading ~7k tokens on every prompt once a
+chat's history was full, and ~14k on every round of a long tool loop.) What
+is still read again: on each new prompt, the previous turn from its first
+long tool output on (history keeps tool output at 1500 characters, the live
+prompt showed up to 6000); the whole history once per halving; the forced
+final round after `max_tool_rounds` (it offers no tools, and the tool list is
+part of the prompt's start); and everything on the first prompt after
+llama-server dropped the chat from its cache - which is why `context_tokens`
+stays 16384 although SPARK takes 128k. "Is the fleet up?" took 11.6 s with one tool
+round (first answer token at 9.8 s). Reasoning is on and arrives as
+`reasoning_content`: it is counted (logged as a size) and the status line says
+the model is thinking - it is never part of the answer.
+
+**The local-model loop** (`retro_brain_ollama.py`) is the same for both local
+kinds: send the conversation and the tools; every tool call runs through the
+**same handler** the Claude path uses (so the confirm gate applies), its
+result goes back, repeat until the model answers. Ollama speaks NDJSON; an
+openai server speaks SSE (`data: [DONE]`, `:` keep-alive comments, CRLF,
+events split across reads, an `error` event mid-stream - all handled), its
+tool calls assembled from fragments by index (arguments cut mid-JSON), a 429/503
+retried once after a short wait (Retry-After honoured up to 10 s). It plugs
+into `run_prompt()` without changing it for Claude: `OllamaPool` has
+`SessionPool`'s `get()/discard()`, the session's `ask()` yields SDK-shaped
+`StreamEvent` / `AssistantMessage(ToolUseBlock)` / `ResultMessage`, and
+`NullSessions` / `SingleAccount` stand in for the session store and the
+account manager. HTTP is a small stdlib asyncio client, so nothing new is
+installed in `.brain-venv`, and a cancelled prompt (the 15-minute cap) closes
+the socket at once (the server stops generating). There is no cancel signal
+from the site to the brain: a reply the site no longer wants stops being
+forwarded by the bridge, and the brain finishes it (or the cap stops it).
+
+What a local model does **not** get, on purpose (both kinds, exactly the same):
 
 - no shell, file or web tools - only the fleet tools and the OMEN tools;
 - not `retro_upload` / `retro_download` / `ai_load` / `ai_infer` unless
@@ -393,23 +544,31 @@ What a local model does **not** get, on purpose:
   for them (2026-11-30 review: a local model refused REBOOT ran `EXEC shutdown
   -r -t 0` instead). The local backend checks the gate itself, before the
   handler, so it holds even with `RETRO_BRAIN_REQUIRE_CONFIRM=0`;
-- not CLAUDE.md (about 65k tokens - more than qwen3:14b's whole context): a
-  compact prompt with the fleet rules that matter (about 1k tokens) instead;
+- tool arguments are validated against the tool's schema (a malformed or
+  incomplete call is told to the model and never run), and tool output is
+  clipped (6000 characters live, 1500 kept in history);
+- not CLAUDE.md (about 65k tokens - more than qwen3:14b's whole context, and
+  about 4 minutes of prompt reading for SPARK's DeepSeek): a compact prompt
+  with the fleet rules that matter (about 1k tokens) instead;
 - not images: a screenshot becomes a note that the model cannot see it.
 
-Conversation memory for local models is per chat key: the last 40 messages,
-in memory and in `~/.retro-fleet/brain-ollama/<key>.json` (0600), fitted to
-the context window before each request (older tool output of the same prompt
-shrinks first, then the oldest history goes, a whole turn at a time). A web
-chat that switches between two Ollama backends keeps that memory; a web chat
-that switches between Claude and a local model keeps its conversation through
-`WebMemory` (see "Web admin chats"). The failure message names the local model
-and its server, never the Claude accounts.
+Conversation memory for local models is per chat key and shared by every local
+backend (both kinds): the last 40 messages, in memory and in
+`~/.retro-fleet/brain-ollama/<key>.json` (0600, Ollama's message shape; an
+openai request gets it converted, with tool-call ids), fitted to the context
+budget before each request (older tool output of the same prompt shrinks
+first, then the oldest history goes, a whole turn at a time - the openai kind
+makes both cuts in steps, see the speed note). A web chat that
+switches between two local backends keeps that memory; a web chat that
+switches between Claude and a local model keeps its conversation through
+`WebMemory` (see "Web admin chats"). The failure message names the local
+model and its server, never the Claude accounts.
 
 **Do not start or enable the dev host's own `ollama` service for this** - the
 operator stopped it for the RTX 5090 Xid 79 investigation
 (`docs/host-issues-log.md`). Point backends at the LAN hosts that serve
-Ollama (SPARK, whitebeast), by host name: DHCP moves the addresses.
+models - SPARK (llama-server, kind `openai`, port 9931; 192.168.1.217 on
+2026-12-01) and whitebeast (Ollama) - by host name: DHCP moves the addresses.
 
 ## OMEN fan tools
 
@@ -437,6 +596,13 @@ broken, the fleet tools are exactly the eight above and the reason is logged. Te
 `tests/python/test_chat_brain_unchanged.py` (the retro-PC path against the
 pre-change brain, by difference), `test_chat_brain_web.py` (web keys, routing,
 a local model end to end through the files), `test_brain_backends.py` (the
-registry), `test_brain_ollama.py` (the tool loop against a fake Ollama server,
-`fake_ollama.py`), `test_brain_tools_omen.py`. They run under the suite's
-python; under `.brain-venv` one more test builds the real SDK message classes.
+registry, the openai kind's config, key files, probes and the fallback's
+validation), `test_brain_ollama.py` (the tool loop against a fake Ollama server,
+`fake_ollama.py`), `test_brain_openai.py` (the openai kind against a fake
+llama-server, `fake_openai.py`, shaped by a real SPARK stream),
+`test_chat_brain_fallback.py` (a local default and the automatic fallback to
+Claude end to end through the brain - both local kinds, a server that goes
+silent, the hand-over to Claude for a retro PC and the consent rule, a key
+quoted back across a cut), `test_brain_tools_omen.py`. They run
+under the suite's python; under `.brain-venv` two more tests build the real SDK
+message classes.

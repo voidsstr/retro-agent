@@ -225,6 +225,8 @@ class FakeBrain:
     of steps, then deletes the processing file - the bridge's DONE signal.
 
     steps: ("status", text) ("chunk", text) ("tag", tag, text) ("sleep", s)
+           ("by", backend, text) a numbered chunk naming the backend answering
+                                 (the brain's fallback note)
            ("interrupt",) moves the file to interrupted/ and stops
            ("vanish",)    deletes the inbox file unread (a rejected prompt)
            ("hang",)      never finishes
@@ -256,9 +258,11 @@ class FakeBrain:
         tmp.write_text(json.dumps(obj))
         os.replace(tmp, path)
 
-    def chunk(self, host, seq, tag, text):
-        self.write(self.outbox / f"{host}-{seq}-{tag}.json",
-                   {"host": host, "seq": seq, "chunks": [text], "stream": True})
+    def chunk(self, host, seq, tag, text, backend=None):
+        body = {"host": host, "seq": seq, "chunks": [text], "stream": True}
+        if backend is not None:
+            body["backend"] = backend
+        self.write(self.outbox / f"{host}-{seq}-{tag}.json", body)
 
     def status(self, host, text):
         self.last_ms = max(int(time.time() * 1000), self.last_ms + 1)
@@ -291,6 +295,9 @@ class FakeBrain:
             elif step[0] == "chunk":
                 n += 1
                 self.chunk(host, seq, f"{n:06d}", step[1])
+            elif step[0] == "by":
+                n += 1
+                self.chunk(host, seq, f"{n:06d}", step[2], backend=step[1])
             elif step[0] == "tag":
                 self.chunk(host, seq, step[1], step[2])
             elif step[0] == "interrupt":
@@ -954,6 +961,33 @@ def test_a_reply_names_the_backend_that_answers(tmp_path):
                                                                 "web-43": "gone-model"}
     assert site.final[7]["backend"] == "local-q"
     assert site.final[8]["backend"] == "claude"
+
+
+def test_a_reply_answered_by_the_brains_fallback_is_labelled_with_it(tmp_path):
+    """The chat asked for (or defaulted to) a local model that was not available;
+    the brain's note chunk names the backend that answered instead, and the site
+    must label the reply with THAT one - not the model the chat asked for."""
+    path = tmp_path / "backends.json"
+    path.write_text(json.dumps({"default": "spark-ds", "fallback": "claude", "backends": [
+        {"id": "spark-ds", "kind": "openai", "url": "http://127.0.0.1:9", "model": "m"},
+        {"id": "claude", "kind": "claude"}]}))
+    with FakeSite() as site:
+        site.add()                                            # the default
+        site.add(replyId=8, userMessageId=1002, chatId=43, backend="spark-ds")
+        site.add(replyId=9, userMessageId=1003, chatId=44, backend="spark-ds")
+        note = "[DeepSeek is not answering right now (connection refused) - answering with Claude.]\n"
+
+        def plan(entry):
+            if entry["host"] == "web-44":
+                return [("chunk", "DeepSeek answered")]       # no note: no change
+            return [("by", "claude", note), ("chunk", "Claude answered"),
+                    ("by", "Not An Id!", "x")]                # an unusable id is ignored
+        brain = FakeBrain(tmp_path / "chat", plan)
+        bridge = make_bridge(tmp_path, site.url, backends_json=path)
+        assert run(drive(bridge, brain, lambda: {7, 8, 9} <= set(site.final)))
+    assert site.final[7]["backend"] == "claude" and site.final[8]["backend"] == "claude"
+    assert site.final[9]["backend"] == "spark-ds"
+    assert site.final[7]["content"].startswith(note.strip())
 
 
 # --- one brain conversation per site chat -----------------------------------------

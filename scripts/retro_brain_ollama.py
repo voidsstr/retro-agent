@@ -1,11 +1,19 @@
-"""retro_brain_ollama.py - the chat brain's local-model backend (Ollama /api/chat).
+"""retro_brain_ollama.py - the chat brain's local-model backends.
 
 The brain answers with Claude through the Agent SDK. This module lets a prompt
-be answered by a model served by Ollama on a LAN host instead (which backend is
-decided by scripts/retro_brain_backends.py). It plugs into the brain WITHOUT
-touching its streaming or failover code: OllamaPool has SessionPool's
-interface (get()/discard()) and OllamaSession.ask() yields the same
-SDK-shaped messages a live `claude` process does -
+be answered by a model on a LAN host instead (which backend is decided by
+scripts/retro_brain_backends.py), over either of two wire protocols:
+
+  * kind "ollama" - Ollama's native POST /api/chat (NDJSON stream);
+  * kind "openai" - the OpenAI chat-completions API, POST /v1/chat/completions
+    with stream=true (Server-Sent Events) and a bearer key, as served by
+    llama.cpp's llama-server, vLLM, SGLang and LM Studio. DeepSeek on SPARK is
+    one (llama-server; reasoning arrives as `reasoning_content`, kept out of
+    the answer).
+
+It plugs into the brain WITHOUT touching its streaming or failover code:
+OllamaPool has SessionPool's interface (get()/discard()) and the session's
+ask() yields the same SDK-shaped messages a live `claude` process does -
 
     StreamEvent(content_block_delta / text_delta | thinking_delta)
     AssistantMessage([ToolUseBlock(...)])       one per tool call (status line)
@@ -16,13 +24,13 @@ work unchanged. NullSessions and SingleAccount stand in for the SessionStore
 and the AccountManager: a local model has no Claude session to resume and no
 accounts to fail over between, so run_prompt makes exactly one attempt.
 
-The loop is Ollama's native tool calling: POST /api/chat with stream=true and
-the tools, run every tool call the model makes through the SAME handler the
-Claude path uses (retro_brain_tools - so the confirm gate applies), send the
-results back, and repeat until the model answers in text, at most
-max_tool_rounds times (then one last request without tools makes it answer).
+The loop is the same for both kinds: send the conversation and the tools, run
+every tool call the model makes through the SAME handler the Claude path uses
+(retro_brain_tools - so the confirm gate applies), send the results back, and
+repeat until the model answers in text, at most max_tool_rounds times (then
+one last request without tools makes it answer).
 
-What a local model does NOT get, on purpose:
+What a local model does NOT get, on purpose (both kinds, exactly the same):
   * no shell, file or web tools - only the fleet tools (and the OMEN fan tools);
   * not retro_upload / retro_download / ai_load / ai_infer unless the backend
     sets host_file_tools: they read or write ANY file on this host, which for
@@ -30,18 +38,36 @@ What a local model does NOT get, on purpose:
   * not confirm=true unless the backend sets allow_confirm: a gated command
     (REBOOT, DELETE, 3dfx drivers ...) is refused and the user is told to use
     Claude for it - a small model's "the user explicitly asked" is not trusted;
-  * not CLAUDE.md (about 65k tokens - more than qwen3:14b's whole context):
-    compact_system_prompt() carries the fleet rules that matter instead;
+  * not CLAUDE.md (about 65k tokens - more than qwen3:14b's whole context, and
+    about 4 minutes of reading for SPARK's DeepSeek): compact_system_prompt()
+    carries the fleet rules that matter instead;
   * not images: a screenshot becomes a note saying the model cannot see it.
 
-Conversation memory is per chat key: the last MAX_HISTORY messages, kept in
-memory and in ~/.retro-fleet/brain-ollama/<key>.json (RETRO_BRAIN_OLLAMA_STATE
-overrides the directory; files are 0600). It is fitted into the model's
-context window before every request.
+When the model server cannot be used at all - unreachable, refusing the key,
+an HTTP 401/403/404/5xx, busy after one retry, silent or dropped before it
+answered - and the model has not yet streamed answer text or run a tool in
+this prompt, ask() raises BackendUnavailable: the brain's cue to answer with
+its configured fallback (Claude) instead. Once text went out or a tool ran,
+the error is reported as before, so nothing is ever done or said twice. A
+server that took the request and then said nothing for the whole timeout is
+flagged `silent`: its health check still answers (llama-server queues a request
+it has no slot for), so the brain holds it down for longer and tests it with a
+1-token request before using it again (retro_brain_backends.mark_unavailable).
+
+Conversation memory is per chat key and shared by every local backend: the
+last MAX_HISTORY messages, kept in memory and in
+~/.retro-fleet/brain-ollama/<key>.json (RETRO_BRAIN_OLLAMA_STATE overrides the
+directory; files are 0600), in Ollama's message shape (an openai request gets
+it converted, with tool-call ids). It is fitted into the model's context
+budget before every request. An openai session cuts both in steps (history
+down to half its bound at once; a prompt's older tool output all shrunk at
+once and kept shrunk), because llama-server re-reads everything after the
+first message that changed - cutting a little on every request made it read
+the whole prompt again each time.
 
 HTTP is a small stdlib asyncio client: no new dependency, nothing to install
 in the brain's venv, and a cancelled prompt (the brain's 15-minute cap) closes
-the socket at once, which makes the Ollama server stop generating.
+the socket at once, which makes the server stop generating.
 """
 
 import asyncio
@@ -79,8 +105,47 @@ FINAL_NUDGE = ("You have used all the tool calls this request allows. Answer now
                "you have found, without calling any tool.")
 
 
+BUSY_STATUSES = (429, 503)        # all slots in use / still loading the model
+BUSY_RETRY_S = 3.0               # the one short wait before asking a busy server again
+BUSY_RETRY_MAX_S = 10.0          # longest Retry-After honoured
+FALLBACK_REASON_CHARS = 160
+
+
 class OllamaError(Exception):
-    """The Ollama server could not be reached, refused, or answered nonsense."""
+    """The local model server could not be reached, refused, or answered nonsense.
+
+    status       the HTTP status, when the server answered with one
+    unavailable  the server could not be used at all (unreachable, refused the
+                 key, 401/403/404/408/429/5xx, silent, dropped, or not speaking
+                 the protocol) - as opposed to a model that answered badly. The
+                 session decides whether that still allows a fallback (only if
+                 nothing was said or done yet in this prompt).
+    retry_after  seconds, from a Retry-After header (a busy server)
+    silent       the server took the connection and then said nothing for the
+                 whole timeout: hung, or every slot busy (llama-server QUEUES a
+                 request it has no slot for - it never answers 429/503 for that).
+                 Its probes still answer, so the brain holds such a server down
+                 for longer than a refused one (retro_brain_backends)."""
+
+    def __init__(self, message, *, status=None, unavailable=False, retry_after=None,
+                 silent=False):
+        super().__init__(message)
+        self.status = status
+        self.unavailable = unavailable
+        self.retry_after = retry_after
+        self.silent = silent
+
+
+class BackendUnavailable(OllamaError):
+    """A local model that could not be used for this prompt at all, BEFORE it
+    streamed any answer text or ran any tool. `fallback_reason` (short, one
+    line, never a key) is what the brain's note to the user says; the brain
+    answers with its fallback backend, or reports the error as before when it
+    has none."""
+
+    def __init__(self, message, *, reason, status=None, silent=False):
+        super().__init__(message, status=status, unavailable=True, silent=silent)
+        self.fallback_reason = reason
 
 
 def state_dir():
@@ -102,19 +167,20 @@ def sdk_types():
 # A minimal streaming HTTP client (stdlib asyncio)
 # ---------------------------------------------------------------------------
 
-async def _read_head(reader, idle):
+async def _read_head(reader, idle, secret=""):
     line = await asyncio.wait_for(reader.readline(), idle)
     if not line:
-        raise OllamaError("the server closed the connection without answering")
+        raise OllamaError("the server closed the connection without answering", unavailable=True)
     parts = line.decode("latin-1").split(None, 2)
     if len(parts) < 2 or not parts[0].startswith("HTTP/") or not parts[1].isdigit():
-        raise OllamaError(f"not an HTTP reply: {line[:60]!r}")
+        shown = _scrub(line.decode("latin-1"), secret)[:60]       # scrubbed BEFORE it is cut
+        raise OllamaError(f"not an HTTP reply: {shown!r}", unavailable=True)
     headers, size = {}, 0
     while True:
         h = await asyncio.wait_for(reader.readline(), idle)
         size += len(h)
         if size > 65536:
-            raise OllamaError("the reply's headers are too large")
+            raise OllamaError("the reply's headers are too large", unavailable=True)
         if h in (b"\r\n", b"\n", b""):
             break
         k, _, v = h.decode("latin-1").partition(":")
@@ -122,17 +188,18 @@ async def _read_head(reader, idle):
     return int(parts[1]), headers
 
 
-async def _body(reader, headers, idle):
+async def _body(reader, headers, idle, secret=""):
     """Yield the body's bytes as they arrive: chunked, sized, or until close."""
     if "chunked" in headers.get("transfer-encoding", "").lower():
         while True:
             size_line = await asyncio.wait_for(reader.readline(), idle)
             if not size_line:
-                raise OllamaError("the reply ended mid-stream")
+                raise OllamaError("the reply ended mid-stream", unavailable=True)
             try:
                 size = int(size_line.split(b";", 1)[0].strip(), 16)
             except ValueError:
-                raise OllamaError(f"bad chunk size {size_line[:20]!r}") from None
+                shown = _scrub(size_line.decode("latin-1"), secret)[:20]
+                raise OllamaError(f"bad chunk size {shown!r}", unavailable=True) from None
             if size == 0:
                 while True:                                   # trailers
                     t = await asyncio.wait_for(reader.readline(), idle)
@@ -145,11 +212,11 @@ async def _body(reader, headers, idle):
         try:
             remaining = int(headers["content-length"])
         except ValueError:
-            raise OllamaError("bad Content-Length") from None
+            raise OllamaError("bad Content-Length", unavailable=True) from None
         while remaining > 0:
             data = await asyncio.wait_for(reader.read(min(65536, remaining)), idle)
             if not data:
-                raise OllamaError("the reply ended early")
+                raise OllamaError("the reply ended early", unavailable=True)
             remaining -= len(data)
             yield data
     else:
@@ -164,31 +231,71 @@ def _json_line(line):
     try:
         obj = json.loads(line.decode("utf-8", "replace"))
     except ValueError:
-        raise OllamaError(f"the server sent a line that is not JSON: {line[:80]!r}") from None
+        raise OllamaError(f"the server sent a line that is not JSON: {line[:80]!r}",
+                          unavailable=True) from None
     if not isinstance(obj, dict):
-        raise OllamaError("the server sent a JSON value that is not an object")
+        raise OllamaError("the server sent a JSON value that is not an object", unavailable=True)
     return obj
 
 
-def _error_text(raw):
-    text = raw.decode("utf-8", "replace").strip()
+ERROR_TEXT_CHARS = 300
+
+
+def _error_text(raw, secret=""):
+    """The server's reason from an error body, at most ERROR_TEXT_CHARS long.
+
+    Every copy of `secret` is replaced BEFORE anything is cut: a key that a
+    server quotes back across the cut would otherwise survive as a prefix that
+    no longer matches the key (2026-12-01 review)."""
+    text = _scrub(raw.decode("utf-8", "replace").strip(), secret)
+    msg = None
     try:
         obj = json.loads(text)
         if isinstance(obj, dict) and obj.get("error"):
-            return str(obj["error"])[:300]
+            err = obj["error"]
+            if isinstance(err, dict) and err.get("message"):     # OpenAI-shaped
+                msg = err["message"]
+            else:
+                msg = err
+        elif isinstance(obj, dict) and obj.get("object") == "error" and obj.get("message"):
+            msg = obj["message"]                                   # vLLM-shaped
     except ValueError:
         pass
-    return text[:300] or "(no body)"
+    if msg is None:
+        return text[:ERROR_TEXT_CHARS] or "(no body)"
+    return _scrub(str(msg), secret)[:ERROR_TEXT_CHARS]       # JSON escapes are undone by now
 
 
-async def stream_chat(base_url, payload, *, path="/api/chat", connect_timeout=10.0,
-                      idle_timeout=300.0):
-    """POST `payload` as JSON to <base_url><path>; yield each NDJSON object of the
-    reply as it arrives. Raises OllamaError on anything but a clean 200 stream.
+def _scrub(text, secret):
+    """`text` with every copy of `secret` replaced: a server's error may quote the
+    request back, and a key must never reach a log, a chat or an exception.
 
-    `idle_timeout` bounds each silence, not the whole reply: a cold model load
-    can take a minute before the first byte, and a long answer can take many."""
-    u = urlsplit(base_url)
+    The key's JSON- and repr-escaped spellings are replaced too (a key holding
+    a quote or a backslash is printable ASCII, and an echo in a JSON body or a
+    repr() would not match it otherwise). Callers scrub BEFORE they cut text:
+    a cut can split a key into a prefix this cannot recognise."""
+    text = str(text)
+    if not secret:
+        return text
+    forms = {secret, json.dumps(secret)[1:-1], repr(secret)[1:-1]}
+    for form in sorted((f for f in forms if f), key=len, reverse=True):
+        text = text.replace(form, "[key]")
+    return text
+
+
+def _status_unavailable(status):
+    """Does this HTTP status mean the server cannot be used (vs. a bad request)?"""
+    return status in (401, 403, 404, 408, 429) or status >= 500
+
+
+def _retry_after(headers):
+    try:
+        return max(0.0, float(headers.get("retry-after", "")))
+    except ValueError:
+        return None                                    # absent, or an HTTP date
+
+
+async def _connect_stream(u, connect_timeout):
     https = u.scheme == "https"
     host = u.hostname
     port = u.port or (443 if https else 80)
@@ -199,58 +306,93 @@ async def stream_chat(base_url, payload, *, path="/api/chat", connect_timeout=10
         # the first IPv6 address alone ate the whole connect timeout (measured
         # against SPARK.attlocal.net, 2026-11-30). Staggered attempts across
         # both families let the IPv4 address win in milliseconds.
-        reader, writer = await asyncio.wait_for(
+        return await asyncio.wait_for(
             asyncio.open_connection(host, port, ssl=ssl.create_default_context() if https else None,
                                     server_hostname=host if https else None, limit=1 << 20,
                                     happy_eyeballs_delay=0.25, interleave=1),
             connect_timeout)
     except TimeoutError:
-        raise OllamaError(f"no answer from {u.netloc} within {connect_timeout:.0f} s") from None
+        raise OllamaError(f"no answer from {u.netloc} within {connect_timeout:.0f} s",
+                          unavailable=True) from None
     except OSError as e:
-        raise OllamaError(f"cannot reach {u.netloc}: {e}") from None
+        raise OllamaError(f"cannot reach {u.netloc}: {e}", unavailable=True) from None
+
+
+async def http_stream(base_url, path, payload, *, headers=None, accept="application/x-ndjson",
+                      connect_timeout=10.0, idle_timeout=300.0, info=None, secret=""):
+    """POST `payload` as JSON to <base_url><path>; yield the body of a 200 reply as
+    it arrives. Anything else raises OllamaError, with the HTTP status and the
+    server's reason (any copy of `secret` in it scrubbed). `info`, a dict, gets
+    {"status", "headers"} once the reply's head is read. `idle_timeout` bounds
+    each silence, not the whole reply: a server reading a long prompt says
+    nothing for a minute, and a long answer can take many."""
+    u = urlsplit(base_url)
+    reader, writer = await _connect_stream(u, connect_timeout)
     try:
         body = json.dumps(payload).encode("utf-8")
+        extra = "".join(f"{k}: {v}\r\n" for k, v in (headers or {}).items())
         head = (f"POST {path} HTTP/1.1\r\n"
                 f"Host: {u.netloc}\r\n"
                 "User-Agent: retro-chat-brain\r\n"
                 "Content-Type: application/json\r\n"
-                "Accept: application/x-ndjson\r\n"
+                f"Accept: {accept}\r\n"
+                f"{extra}"
                 f"Content-Length: {len(body)}\r\n"
                 "Connection: close\r\n\r\n").encode("latin-1")
         writer.write(head + body)
         await asyncio.wait_for(writer.drain(), idle_timeout)
-        status, headers = await _read_head(reader, idle_timeout)
+        status, rheaders = await _read_head(reader, idle_timeout, secret)
+        if info is not None:
+            info.update(status=status, headers=rheaders)
         if status != 200:
             raw = b""
-            async with aclosing(_body(reader, headers, idle_timeout)) as parts:
+            async with aclosing(_body(reader, rheaders, idle_timeout, secret)) as parts:
                 async for part in parts:
                     raw += part
                     if len(raw) > 16384:
                         break
-            raise OllamaError(f"HTTP {status} from {u.netloc}: {_error_text(raw)}")
-        pending = b""
-        async with aclosing(_body(reader, headers, idle_timeout)) as parts:
+            raise OllamaError(_scrub(f"HTTP {status} from {u.netloc}: "
+                                     f"{_error_text(raw, secret)}", secret),
+                              status=status, unavailable=_status_unavailable(status),
+                              retry_after=_retry_after(rheaders))
+        async with aclosing(_body(reader, rheaders, idle_timeout, secret)) as parts:
             async for part in parts:
-                pending += part
-                while True:
-                    nl = pending.find(b"\n")
-                    if nl < 0:
-                        break
-                    line, pending = pending[:nl].strip(), pending[nl + 1:]
-                    if line:
-                        yield _json_line(line)
-                if len(pending) > MAX_LINE_BYTES:
-                    raise OllamaError("a reply line exceeded 8 MB")
-        if pending.strip():
-            yield _json_line(pending.strip())
+                yield part
     except TimeoutError:
-        raise OllamaError(f"{u.netloc} went silent for {idle_timeout:.0f} s") from None
+        raise OllamaError(f"{u.netloc} went silent for {idle_timeout:.0f} s",
+                          unavailable=True, silent=True) from None
     except (ConnectionError, EOFError) as e:
-        raise OllamaError(f"the connection to {u.netloc} dropped ({e})") from None
+        raise OllamaError(_scrub(f"the connection to {u.netloc} dropped ({e})", secret),
+                          unavailable=True) from None
     finally:
         # No await here: closing the transport is enough to make the server stop
         # generating, and awaiting during a cancellation could swallow it.
         writer.close()
+
+
+async def stream_chat(base_url, payload, *, path="/api/chat", connect_timeout=10.0,
+                      idle_timeout=300.0):
+    """POST `payload` as JSON to <base_url><path>; yield each NDJSON object of the
+    reply as it arrives. Raises OllamaError on anything but a clean 200 stream.
+
+    `idle_timeout` bounds each silence, not the whole reply: a cold model load
+    can take a minute before the first byte, and a long answer can take many."""
+    pending = b""
+    async with aclosing(http_stream(base_url, path, payload, connect_timeout=connect_timeout,
+                                    idle_timeout=idle_timeout)) as parts:
+        async for part in parts:
+            pending += part
+            while True:
+                nl = pending.find(b"\n")
+                if nl < 0:
+                    break
+                line, pending = pending[:nl].strip(), pending[nl + 1:]
+                if line:
+                    yield _json_line(line)
+            if len(pending) > MAX_LINE_BYTES:
+                raise OllamaError("a reply line exceeded 8 MB", unavailable=True)
+    if pending.strip():
+        yield _json_line(pending.strip())
 
 
 async def chat_events(base_url, payload, *, idle_timeout=300.0, connect_timeout=10.0):
@@ -261,7 +403,7 @@ async def chat_events(base_url, payload, *, idle_timeout=300.0, connect_timeout=
                                     connect_timeout=connect_timeout)) as lines:
         async for obj in lines:
             if obj.get("error"):
-                raise OllamaError(str(obj["error"])[:300])
+                raise OllamaError(str(obj["error"])[:300], unavailable=True)
             msg = obj.get("message")
             msg = msg if isinstance(msg, dict) else {}
             thinking = msg.get("thinking")
@@ -276,7 +418,290 @@ async def chat_events(base_url, payload, *, idle_timeout=300.0, connect_timeout=
             if obj.get("done"):
                 yield ("done", obj.get("done_reason") or "stop")
                 return
-    raise OllamaError("the reply ended before the model finished")
+    raise OllamaError("the reply ended before the model finished", unavailable=True)
+
+
+# ---------------------------------------------------------------------------
+# OpenAI-compatible chat completions (Server-Sent Events)
+# ---------------------------------------------------------------------------
+
+class SSEParser:
+    """An incremental text/event-stream reader (the WHATWG rules): feed() it bytes
+    as they arrive, get back complete events as (event type, data).
+
+    Lines end in CRLF, LF or CR - a CR at the very end of what has arrived is
+    held until the next bytes say whether an LF follows - so an event split
+    anywhere across reads, even inside a CRLF, comes out whole. ":" lines are
+    comments (keep-alives); several data: lines join with newlines; a blank
+    line ends an event. llama-server's older "error: {...}" line (not a field
+    the standard knows) is kept as an "error" event rather than dropped."""
+
+    def __init__(self, limit=MAX_LINE_BYTES):
+        self._buf = b""
+        self._scan = 0               # bytes of _buf already known to hold no line end
+        self._data = []
+        self._event = ""
+        self._limit = limit
+
+    def feed(self, chunk):
+        self._buf += chunk
+        out = []
+        buf, start, pos = self._buf, 0, self._scan
+        cr, lf = buf.find(b"\r", pos), buf.find(b"\n", pos)
+        while True:
+            if 0 <= cr < pos:
+                cr = buf.find(b"\r", pos)
+            if 0 <= lf < pos:
+                lf = buf.find(b"\n", pos)
+            ends = [x for x in (cr, lf) if x >= 0]
+            if not ends:
+                resume = len(buf)                # no line end in what has arrived
+                break
+            i = min(ends)
+            if buf[i] == 0x0D:
+                if i + 1 == len(buf):            # a CR at the very end: an LF may follow
+                    resume = i
+                    break
+                nxt = i + 2 if buf[i + 1] == 0x0A else i + 1
+            else:
+                nxt = i + 1
+            ev = self._line(buf[start:i])
+            if ev is not None:
+                out.append(ev)
+            start = pos = nxt
+        self._buf = buf[start:]
+        self._scan = resume - start
+        if len(self._buf) > self._limit:
+            raise OllamaError("a reply line exceeded 8 MB", unavailable=True)
+        return out
+
+    def close(self):
+        """At the end of the stream: a last line with no line end, and an event
+        with no blank line after it, are taken rather than dropped."""
+        out = []
+        if self._buf:
+            ev = self._line(self._buf.rstrip(b"\r"))
+            self._buf = b""
+            if ev is not None:
+                out.append(ev)
+        ev = self._line(b"")
+        if ev is not None:
+            out.append(ev)
+        return out
+
+    def _line(self, raw):
+        if not raw:
+            if not self._data:
+                self._event = ""
+                return None
+            ev = (self._event or "message", "\n".join(self._data))
+            self._data, self._event = [], ""
+            return ev
+        text = raw.decode("utf-8", "replace")
+        if text.startswith(":"):
+            return None                          # a comment: a keep-alive
+        field, sep, value = text.partition(":")
+        if sep and value.startswith(" "):
+            value = value[1:]
+        if field == "data":
+            self._data.append(value)
+        elif field == "event":
+            self._event = value
+        elif field == "error":                   # llama-server's pre-2025 error line
+            self._event = "error"
+            self._data.append(value)
+        return None                              # id:, retry: and anything else
+
+
+def _stream_error(obj, secret=""):
+    """An OllamaError for an error object sent instead of (or in the middle of) a
+    completion: {"error": {...}} (OpenAI, llama-server) or {"object": "error"}."""
+    err = obj.get("error", obj) if isinstance(obj, dict) else obj
+    code = None
+    if isinstance(err, dict):
+        msg = err.get("message") or err.get("type") or json.dumps(err)
+        code = err.get("code")
+    else:
+        msg = str(err)
+    status = code if isinstance(code, int) and 100 <= code <= 599 else None
+    shown = _scrub(str(msg), secret)[:ERROR_TEXT_CHARS]      # scrubbed BEFORE it is cut
+    return OllamaError(_scrub(f"the server reported an error: {shown}", secret),
+                       status=status, unavailable=True)
+
+
+def _event_json(data, secret=""):
+    try:
+        obj = json.loads(data)
+    except ValueError:
+        shown = _scrub(data, secret)[:80]                     # scrubbed BEFORE the cut and repr
+        raise OllamaError(_scrub(f"the server sent an event that is not JSON: {shown!r}",
+                                 secret), unavailable=True) from None
+    if not isinstance(obj, dict):
+        raise OllamaError("the server sent an event that is not a JSON object", unavailable=True)
+    return obj
+
+
+class _CallAssembler:
+    """Tool calls arrive in fragments, keyed by index: the first carries the id
+    and the name, the arguments come as pieces of one JSON string (split
+    anywhere, even mid-token). Names and arguments are joined in order; the
+    first id seen for an index is kept."""
+
+    def __init__(self):
+        self.calls = {}
+
+    def add(self, fragments):
+        for pos, frag in enumerate(fragments):
+            if not isinstance(frag, dict):
+                continue
+            idx = frag.get("index", pos)
+            idx = idx if isinstance(idx, int) else pos
+            c = self.calls.setdefault(idx, {"id": "", "type": "function",
+                                            "function": {"name": "", "arguments": ""}})
+            if isinstance(frag.get("id"), str) and frag["id"] and not c["id"]:
+                c["id"] = frag["id"]
+            fn = frag.get("function") if isinstance(frag.get("function"), dict) else {}
+            if isinstance(fn.get("name"), str):
+                c["function"]["name"] += fn["name"]
+            args = fn.get("arguments")
+            if isinstance(args, str):
+                c["function"]["arguments"] += args
+            elif isinstance(args, dict):             # a server that sends an object
+                c["function"]["arguments"] += json.dumps(args)
+
+    def result(self):
+        return [self.calls[i] for i in sorted(self.calls)]
+
+
+def _choice_events(obj, calls, state):
+    """The events in one chat.completion(.chunk) object: ("reasoning", text),
+    ("text", text); tool-call fragments go to `calls`, the finish reason and
+    the server's timings/usage to `state`."""
+    for k in ("timings", "usage"):
+        if isinstance(obj.get(k), dict):
+            state[k] = obj[k]
+    out = []
+    for ch in obj.get("choices") or []:
+        if not isinstance(ch, dict) or ch.get("index", 0) != 0:
+            continue
+        delta = ch.get("delta")
+        if not isinstance(delta, dict):
+            delta = ch.get("message") if isinstance(ch.get("message"), dict) else {}
+        for rk in ("reasoning_content", "reasoning"):
+            r = delta.get(rk)
+            if isinstance(r, str) and r:
+                out.append(("reasoning", r))
+                break
+        content = delta.get("content")
+        if isinstance(content, str) and content:
+            out.append(("text", content))
+        if isinstance(delta.get("tool_calls"), list):
+            calls.add(delta["tool_calls"])
+        if isinstance(ch.get("finish_reason"), str) and ch["finish_reason"]:
+            state["finish"] = ch["finish_reason"]
+    return out
+
+
+def _is_error(event, obj):
+    return event == "error" or bool(obj.get("error")) or obj.get("object") == "error"
+
+
+def _sse_items(event, data, calls, state, key):
+    """-> (done, events) for one SSE event of a chat-completions stream."""
+    if data.strip() == "[DONE]":
+        return True, []
+    obj = _event_json(data, key)
+    if _is_error(event, obj):
+        raise _stream_error(obj, key)
+    return False, _choice_events(obj, calls, state)
+
+
+async def openai_chat_events(base_url, payload, *, key="", path="/v1/chat/completions",
+                             idle_timeout=300.0, connect_timeout=10.0, state=None):
+    """One chat-completions request as events:
+        ("reasoning", text) / ("text", text) / ("tool_calls", [call, ...]) / ("done", reason)
+    Tool calls are handed over once, whole, after the stream ends. `state`, a
+    dict, gets the finish reason and the server's timings/usage. Raises
+    OllamaError for an error reply, an error event, or a stream that ends
+    before the model finished. A server that answers with one JSON object
+    instead of a stream is read too."""
+    state = {} if state is None else state
+    headers = {"Authorization": f"Bearer {key}"} if key else None
+    info, calls, parser = {}, _CallAssembler(), SSEParser()
+    whole, done = None, False
+    async with aclosing(http_stream(base_url, path, payload, headers=headers,
+                                    accept="text/event-stream", connect_timeout=connect_timeout,
+                                    idle_timeout=idle_timeout, info=info,
+                                    secret=key)) as parts:
+        async for part in parts:
+            if whole is not None or "json" in info.get("headers", {}).get("content-type", ""):
+                whole = (whole or b"") + part
+                if len(whole) > MAX_LINE_BYTES:
+                    raise OllamaError("the reply exceeded 8 MB", unavailable=True)
+                continue
+            for event, data in parser.feed(part):
+                done, items = _sse_items(event, data, calls, state, key)
+                for item in items:
+                    yield item
+                if done:
+                    break
+            if done:
+                break                    # [DONE]: whatever the server sends after it is not read
+        if not done and whole is None:
+            for event, data in parser.close():
+                done, items = _sse_items(event, data, calls, state, key)
+                for item in items:
+                    yield item
+                if done:
+                    break
+    if whole is not None:
+        obj = _event_json(whole.decode("utf-8", "replace"), key)
+        if _is_error("message", obj):
+            raise _stream_error(obj, key)
+        for item in _choice_events(obj, calls, state):
+            yield item
+        done = True
+    found = calls.result()
+    if found:
+        yield ("tool_calls", found)
+    if not done and not state.get("finish"):
+        raise OllamaError("the reply ended before the model finished", unavailable=True)
+    yield ("done", state.get("finish") or "stop")
+
+
+def to_openai_messages(msgs):
+    """The conversation (in the shape OllamaHistory keeps) as chat-completions
+    messages: an assistant's tool calls get ids and their arguments as a JSON
+    string, and each tool result names the call it answers - in order, as the
+    calls were made. Ids are numbered from the start of the list, so the same
+    conversation always gets the same ids (a server's prompt cache sees one
+    unchanged prefix from round to round). A tool result with no call left to
+    answer (a history cut mid-turn) is dropped."""
+    out, pending, n = [], [], 0
+    for m in msgs:
+        role = m.get("role")
+        if role == "assistant" and m.get("tool_calls"):
+            calls = []
+            for c in m["tool_calls"]:
+                fn = c.get("function") if isinstance(c, dict) else None
+                fn = fn if isinstance(fn, dict) else {}
+                n += 1
+                args = fn.get("arguments")
+                calls.append({"id": f"call_{n}", "type": "function",
+                              "function": {"name": str(fn.get("name") or ""),
+                                           "arguments": json.dumps(args if isinstance(args, dict)
+                                                                   else {})}})
+            pending = [c["id"] for c in calls]
+            out.append({"role": "assistant", "content": m.get("content") or "",
+                        "tool_calls": calls})
+        elif role == "tool":
+            if pending:
+                out.append({"role": "tool", "tool_call_id": pending.pop(0),
+                            "content": m.get("content") or ""})
+        else:
+            pending = []
+            out.append({"role": role, "content": m.get("content") or ""})
+    return out
 
 
 # ---------------------------------------------------------------------------
@@ -445,6 +870,21 @@ def bound_history(msgs, limit=MAX_HISTORY):
     return _from_first_user(list(msgs)[-limit:] if limit > 0 else [])
 
 
+def step_history(msgs, limit=MAX_HISTORY, low_water=MAX_HISTORY // 2):
+    """bound_history() for a server with a prompt cache: within `limit` nothing is
+    cut; past it the history goes down to about `low_water` messages in ONE step
+    (from a user message), so the next prompts append to an unchanged prefix
+    instead of each dropping the oldest turn - which changed the message right
+    after the system prompt on every prompt and made llama-server read the whole
+    history again each time (2026-12-01 review). A last turn longer than
+    `low_water` falls back to bound_history()."""
+    msgs = list(msgs)
+    if len(msgs) <= limit:
+        return _from_first_user(msgs)
+    kept = _from_first_user(msgs[-low_water:]) if low_water > 0 else []
+    return kept or bound_history(msgs, limit)
+
+
 class OllamaHistory:
     """Per-chat-key conversation for local models: memory + one JSON file per key."""
 
@@ -474,8 +914,15 @@ class OllamaHistory:
             self._mem[key] = msgs
         return [dict(m) for m in self._mem[key]]
 
-    def save(self, key, messages):
-        msgs = bound_history([m for m in (_stored(x) for x in messages) if m], self.max)
+    def save(self, key, messages, low_water=None):
+        """Keep `messages` as `key`'s conversation. low_water (an openai session's):
+        past max_messages, cut down to about that many in one step (step_history)
+        rather than sliding by one turn (bound_history, everyone else)."""
+        msgs = [m for m in (_stored(x) for x in messages) if m]
+        if low_water is None:
+            msgs = bound_history(msgs, self.max)
+        else:
+            msgs = step_history(msgs, self.max, low_water)
         self._mem[key] = msgs
         path = self.path(key)
         tmp = path.with_name(f"{path.name}.tmp{os.getpid()}")
@@ -504,16 +951,28 @@ def _msg_size(m):
     return n
 
 
-def fit_messages(system, api_tools, history, turn, num_ctx, log=None):
+FIT_LOW_WATER = 0.75             # history dropped (stepped fit) down to this share of the budget
+
+
+def fit_messages(system, api_tools, history, turn, num_ctx, log=None,
+                 reserve=OUTPUT_RESERVE_TOKENS, what="ollama request", state=None):
     """[system] + as much history as fits + this prompt's messages.
 
     The budget is the context window in characters, less the system prompt, the
-    tool definitions and room for the answer. Over budget, the older tool output
-    of THIS prompt shrinks first (never the newest round's), then the oldest
-    history goes, whole turns at a time."""
+    tool definitions and `reserve` tokens of room for the answer (an openai
+    backend's context_tokens budgets the prompt alone, so it passes 0). Over
+    budget, the older tool output of THIS prompt shrinks first (never the newest
+    round's), then the oldest history goes, whole turns at a time.
+
+    `state` - a dict the caller keeps for ONE prompt (an openai session) - makes
+    those cuts in steps that the prompt's later requests keep (_fit_in_steps),
+    so consecutive requests share their prefix for the server's prompt cache.
+    None (kind ollama) is exactly the cut-just-enough behaviour above."""
     ctx = num_ctx or ASSUMED_CTX
-    budget = ((ctx - OUTPUT_RESERVE_TOKENS) * CHARS_PER_TOKEN
+    budget = ((ctx - reserve) * CHARS_PER_TOKEN
               - len(system) - len(json.dumps(api_tools)))
+    if state is not None:
+        return _fit_in_steps(system, history, turn, budget, ctx, state, log, what)
     hist = [dict(m) for m in history]
     cur = [dict(m) for m in turn]
     total = sum(_msg_size(m) for m in hist) + sum(_msg_size(m) for m in cur)
@@ -532,8 +991,53 @@ def fit_messages(system, api_tools, history, turn, num_ctx, log=None):
         total -= sum(_msg_size(m) for m in hist[:len(hist) - len(kept)])
         hist = kept
         if total > budget and log is not None:
-            log.warning("ollama request is ~%d chars over its %d-token context; the server "
-                        "will truncate it", total - budget, ctx)
+            log.warning("%s is ~%d chars over its %d-token context; the server "
+                        "will truncate it", what, total - budget, ctx)
+    return [{"role": "system", "content": system}] + hist + cur
+
+
+def _fit_in_steps(system, history, turn, budget, ctx, state, log, what):
+    """fit_messages() for a server that keeps the last prompt in a cache
+    (llama-server): the same cuts, made so that the next request starts with the
+    same messages. A server re-reads everything after the first message that
+    changed, and SPARK reads only 100-260 tokens/s, so a cut near the start of
+    the prompt costs a minute. Cutting just enough on every request did exactly
+    that (2026-12-01 review): one more tool output shrank per round, each further
+    in, and ~14k tokens were read again on every round past the budget.
+
+    `state` lives for one prompt (its history does not change meanwhile):
+      shrink  set the first time the prompt is over budget; from then on EVERY
+              older tool output of the prompt is shrunk, in every request - so
+              a round changes only the output the round before showed in full;
+      start   how many history messages an earlier round dropped. A drop goes
+              down to FIT_LOW_WATER of the budget, so the rounds after it fit as
+              they are instead of each dropping one more turn."""
+    start = min(int(state.get("start", 0)), len(history))
+    hist = [dict(m) for m in history[start:]]
+    cur = [dict(m) for m in turn]
+    total = sum(_msg_size(m) for m in hist) + sum(_msg_size(m) for m in cur)
+    if state.get("shrink") or total > budget:
+        state["shrink"] = True
+        newest_call = max((i for i, m in enumerate(cur) if m.get("tool_calls")), default=-1)
+        for i, m in enumerate(cur):
+            if m.get("role") == "tool" and i < newest_call and len(m["content"]) > SHRUNK_TOOL_CHARS:
+                before = _msg_size(m)
+                m["content"] = clip(m["content"], SHRUNK_TOOL_CHARS)
+                total -= before - _msg_size(m)
+    if total > budget and hist:
+        target = int(budget * FIT_LOW_WATER)
+        drop = 0
+        while drop < len(hist) and total > target:
+            total -= _msg_size(hist[drop])
+            drop += 1
+        while drop < len(hist) and hist[drop].get("role") != "user":   # never mid-turn
+            total -= _msg_size(hist[drop])
+            drop += 1
+        hist = hist[drop:]
+        state["start"] = start + drop
+    if total > budget and log is not None:
+        log.warning("%s is ~%d chars over its %d-token context; the server "
+                    "will truncate it", what, total - budget, ctx)
     return [{"role": "system", "content": system}] + hist + cur
 
 
@@ -651,13 +1155,39 @@ class SingleAccount:
         pass
 
 
+def short_reason(e):
+    """A short, one-line, key-free reason for the brain's fallback note, from an
+    OllamaError (whose messages never hold a key)."""
+    msg = " ".join(str(e).split())
+    low = msg.lower()
+    if getattr(e, "status", None) is None and low.startswith("cannot reach"):
+        m = re.match(r"cannot reach (\S+?): ", msg)       # host:port, [v6]:port included
+        where = m.group(1) if m else ""
+        if "refused" in low or "connect call failed" in low:
+            return f"connection refused at {where}" if where else "connection refused"
+        if "name or service not known" in low or "nodename nor servname" in low \
+                or "temporary failure in name resolution" in low:
+            return "its host name does not resolve"
+        if "no route to host" in low or "unreachable" in low:
+            return f"no route to {where}" if where else "no route to the host"
+    return msg[:FALLBACK_REASON_CHARS]
+
+
 class OllamaSession:
-    """One chat key's conversation with a local model (the LiveSession stand-in)."""
+    """One chat key's conversation with a local model (the LiveSession stand-in).
+
+    The loop in ask() is shared by both kinds; _payload() and _events() are the
+    wire protocol (Ollama's here, OpenAISession's for kind "openai")."""
+
+    history_low_water = None       # OllamaHistory.save's: None = slide one turn at a time
 
     def __init__(self, pool, host):
         self.pool = pool
         self.host = host
         self.served = 0
+        self.reasoning_chars = 0   # reasoning the last prompt streamed (counted, never shown)
+        self.acted = False         # the current prompt streamed answer text or ran a tool
+        self.fit_state = None      # OpenAISession: fit_messages' state for the current prompt
 
     def _delta(self, kind, **fields):
         event = {"type": "content_block_delta", "index": 0, "delta": {"type": kind, **fields}}
@@ -705,8 +1235,14 @@ class OllamaSession:
             async for item in events:
                 yield item
 
+    def _length_without_answer(self):
+        """The error for a reply cut off by the length limit before any answer text
+        (None: today's note-and-carry-on behaviour)."""
+        return None
+
     async def _run_tool(self, by_name, name, args):
         s = self.pool.backend.settings
+        kind = self.pool.backend.kind
         tool = by_name.get(name)
         if tool is None:
             return (f"ERROR: there is no tool named '{name}'. Available tools: "
@@ -727,7 +1263,7 @@ class OllamaSession:
             except Exception as e:  # noqa: BLE001 - an unreadable verdict is a refusal
                 reason = f"the fleet-safety check failed ({type(e).__name__})"
             if reason:
-                self.pool.log.info("host=%s ollama tool %s refused by the gate", self.host, name)
+                self.pool.log.info("host=%s %s tool %s refused by the gate", self.host, kind, name)
                 return f"ERROR: {GATE_MARK}: {reason}. {LOCAL_GATE_NOTE}"
         started = time.monotonic()
         try:
@@ -735,17 +1271,36 @@ class OllamaSession:
         except asyncio.CancelledError:
             raise
         except Exception as e:  # noqa: BLE001 - the model is told, as the SDK would tell Claude
-            self.pool.log.warning("host=%s ollama tool %s raised %s", self.host, name,
+            self.pool.log.warning("host=%s %s tool %s raised %s", self.host, kind, name,
                                   type(e).__name__)
             return f"ERROR: {name} failed: {e}"
         text = tool_result_text(result, LIVE_TOOL_RESULT_CHARS)
         if name == CONFIRM_TOOL and not s.allow_confirm and GATE_MARK in text:
             text = text.split(" This is not run automatically.", 1)[0].rstrip() + " " + LOCAL_GATE_NOTE
-        self.pool.log.info("host=%s ollama tool %s (%.1fs, %d chars)", self.host, name,
+        self.pool.log.info("host=%s %s tool %s (%.1fs, %d chars)", self.host, kind, name,
                            time.monotonic() - started, len(text))
         return text
 
     async def ask(self, prompt):
+        """The prompt through the tool loop, as SDK-shaped messages.
+
+        Raises BackendUnavailable when the server could not be used at all before
+        any answer text was streamed or any tool was run in this prompt (the
+        brain may then answer with its fallback); any later failure - or one that
+        is the model's, not the server's - raises the OllamaError as before."""
+        self.acted = False         # answer text streamed or a tool run in THIS prompt
+        self.fit_state = {}        # fit_messages' steps last for one prompt
+        try:
+            async with aclosing(self._loop(prompt)) as msgs:
+                async for msg in msgs:
+                    yield msg
+        except OllamaError as e:
+            if e.unavailable and not self.acted:
+                raise BackendUnavailable(str(e), reason=short_reason(e), status=e.status,
+                                         silent=e.silent) from None
+            raise
+
+    async def _loop(self, prompt):
         pool = self.pool
         b = pool.backend
         s = b.settings
@@ -763,17 +1318,30 @@ class OllamaSession:
         said = []                  # every text delta of this prompt, across rounds
         rounds = 0
         need_break = False
+        alive = False              # the server sent something back in this prompt
+        self.reasoning_chars = 0
         while True:
             final = rounds >= s.max_tool_rounds
             payload = self._payload(system, api_tools, history, turn, final)
             pool.say(self.host, f"asking {b.model} on {b.server}..." if rounds == 0
                      else f"{b.model} is reading the results...")
-            text, calls, reason = [], [], None
+            text, calls, reason, thinking = [], [], None, False
             async with aclosing(self._events(payload)) as events:
                 async for kind, value in events:
+                    if not alive:
+                        alive = True
+                        pool.alive()       # it answers requests again (clears a "silent" hold)
                     if kind == "thinking":
                         yield self._delta("thinking_delta", thinking=value)
+                    elif kind == "reasoning":
+                        # Counted, never shown: it is not part of the answer.
+                        self.reasoning_chars += len(value)
+                        if not thinking:
+                            thinking = True
+                            pool.say(self.host, f"{b.model} is thinking...")
                     elif kind == "text":
+                        if value.strip():
+                            self.acted = True
                         if need_break:
                             need_break = False
                             said.append("\n")
@@ -790,6 +1358,9 @@ class OllamaSession:
                 calls = []         # no tools were offered; a stray call is ignored
             if not calls:
                 if reason == "length":
+                    problem = None if "".join(said).strip() else self._length_without_answer()
+                    if problem:
+                        raise OllamaError(problem)
                     note = "\n[note: the answer hit the model's length limit and was cut off]\n"
                     said.append(note)
                     yield self._delta("text_delta", text=note)
@@ -797,11 +1368,15 @@ class OllamaSession:
                 if not answer.strip():
                     raise OllamaError(f"{b.model} returned an empty reply")
                 turn.append({"role": "assistant", "content": content})
-                pool.history.save(self.host, history + turn)
+                if self.history_low_water is None:
+                    pool.history.save(self.host, history + turn)
+                else:
+                    pool.history.save(self.host, history + turn, low_water=self.history_low_water)
                 self.served += 1
                 secs = time.monotonic() - started
-                pool.log.info("host=%s ollama %s answered in %.1fs (%d tool round(s), %d chars)",
-                              self.host, b.id, secs, rounds, len(answer))
+                extra = f", reasoning {self.reasoning_chars} chars" if self.reasoning_chars else ""
+                pool.log.info("host=%s %s %s answered in %.1fs (%d tool round(s), %d chars%s)",
+                              self.host, b.kind, b.id, secs, rounds, len(answer), extra)
                 yield T.ResultMessage(subtype="success", duration_ms=int(secs * 1000),
                                       duration_api_ms=int(secs * 1000), is_error=False,
                                       num_turns=rounds + 1, session_id="", result=answer)
@@ -815,6 +1390,7 @@ class OllamaSession:
             if content and not content.endswith("\n"):
                 need_break = True
             for cid, name, args in parsed:
+                self.acted = True  # announced, then run: never re-run on a fallback
                 yield T.AssistantMessage(
                     content=[T.ToolUseBlock(id=cid, name=TOOL_PREFIX + name,
                                             input=args if isinstance(args, dict) else {})],
@@ -826,26 +1402,132 @@ class OllamaSession:
         pass
 
 
+class OpenAISession(OllamaSession):
+    """The same loop over an OpenAI-compatible POST /v1/chat/completions (SSE).
+
+    The bearer key is read from the backend's key_file for every request (a
+    rotated key or a fixed chmod takes effect at once) and never logged; any
+    copy of it in a server's error text is scrubbed. Reasoning
+    (reasoning_content) is counted for the log and the status line says the
+    model is thinking - it is never part of the answer. A busy server (HTTP 429
+    or 503: every slot in use, or the model still loading) is asked once more
+    after a short wait; still busy is an unavailable error (the fallback cue).
+
+    llama-server keeps the last prompt in its cache and reads again only what
+    follows the first changed message, so this session cuts in steps the next
+    request keeps (history_low_water, fit_messages' state): consecutive
+    requests share their prefix instead of differing right after the system
+    prompt."""
+
+    history_low_water = MAX_HISTORY // 2
+
+    def _payload(self, system, api_tools, history, turn, final):
+        b = self.pool.backend
+        s = b.settings
+        if self.fit_state is None:
+            self.fit_state = {}
+        messages = fit_messages(system, [] if final else api_tools, history, turn,
+                                s.context_tokens, self.pool.log, reserve=0,
+                                what="openai request", state=self.fit_state)
+        if final:
+            messages.append({"role": "user", "content": FINAL_NUDGE})
+        payload = {"model": b.model, "messages": to_openai_messages(messages), "stream": True}
+        if api_tools and not final:
+            payload["tools"] = api_tools
+        if s.max_tokens:
+            payload["max_tokens"] = s.max_tokens
+        return payload
+
+    def _length_without_answer(self):
+        b = self.pool.backend
+        return (f"{b.model} used its whole reply budget (max_tokens "
+                f"{b.settings.max_tokens or 'default'}) reasoning and wrote no answer - "
+                f"raise openai.max_tokens in backends.json")
+
+    def _refused(self, e, netloc):
+        if e.status in (401, 403):
+            return OllamaError(f"the model server on {netloc} refused the key (HTTP {e.status})",
+                               status=e.status, unavailable=True)
+        return e
+
+    async def _events(self, payload):
+        pool = self.pool
+        b = pool.backend
+        s = b.settings
+        netloc = urlsplit(b.url).netloc
+        key, problem = b.load_key()
+        if problem:
+            raise OllamaError(problem, unavailable=True)
+        for attempt in (1, 2):
+            streamed, state, reasoned = False, {}, 0
+            t0 = time.monotonic()
+            first = None
+            try:
+                async with aclosing(openai_chat_events(b.url, payload, key=key,
+                                                       idle_timeout=s.timeout_s,
+                                                       state=state)) as events:
+                    async for item in events:
+                        if first is None:
+                            first = time.monotonic() - t0
+                        if item[0] == "reasoning":
+                            reasoned += len(item[1])
+                        streamed = True
+                        yield item
+            except OllamaError as e:
+                e = self._refused(e, netloc)
+                if streamed or e.status not in BUSY_STATUSES:
+                    raise e from None
+                if attempt == 2:
+                    raise OllamaError(f"{netloc} is busy (HTTP {e.status}: every slot is in use or "
+                                      "the model is loading) - it was asked twice",
+                                      status=e.status, unavailable=True) from None
+                wait = min(BUSY_RETRY_MAX_S, e.retry_after if e.retry_after else BUSY_RETRY_S)
+                pool.log.info("host=%s openai %s busy (HTTP %s) - asking again in %.1fs",
+                              self.host, b.id, e.status, wait)
+                pool.say(self.host, f"{b.model} on {b.server} is busy - asking again in "
+                                    f"{wait:.0f} s")
+                await asyncio.sleep(wait)
+                continue
+            t = state.get("timings") or {}
+            u = state.get("usage") or {}
+            prompt_n = t.get("prompt_n", u.get("prompt_tokens"))
+            pool.log.info("host=%s openai %s: first byte %.1fs, done %.1fs, prompt %s tokens "
+                          "(%s cached), %s generated, reasoning %d chars, finish %s",
+                          self.host, b.id, first if first is not None else -1,
+                          time.monotonic() - t0, prompt_n, t.get("cache_n", "-"),
+                          t.get("predicted_n", u.get("completion_tokens")), reasoned,
+                          state.get("finish"))
+            return
+
+
 class OllamaPool:
-    """SessionPool's interface for ONE Ollama backend.
+    """SessionPool's interface for ONE local backend (kind "ollama" or "openai").
 
     tools_for(host)   -> the fleet tool objects for that chat key (SdkMcpTool-like:
                          name, description, input_schema, async handler(args))
     context_for(host) -> {"web": bool, "origin": ip or None, "requester": str}
     history           -> an OllamaHistory (share one between pools: a chat that
-                         switches between two Ollama backends keeps its memory)
+                         switches between two local backends keeps its memory)
     status(host, text)-> the brain's write_status
     types             -> the Agent SDK message classes the brain's handle() checks
     gate(command)     -> retro_brain_tools.gate_reason: why a retro_command is a
                          gated action, or None. With allow_confirm off a gated
-                         command is refused before its handler runs."""
+                         command is refused before its handler runs.
+
+    on_alive(backend) -> called once per prompt when the server sends anything
+                         back (the brain clears a "went silent" hold with it).
+
+    retry_fresh is False for an openai backend: run_prompt's "retry once on a
+    fresh session" exists for a dead `claude` process, and here it would only
+    send the same failing request (a silent server: the same wait) again."""
 
     def __init__(self, backend, *, tools_for, context_for=None, history=None, status=None,
-                 log=None, types=None, gate=None):
+                 log=None, types=None, gate=None, on_alive=None):
         self.backend = backend
         self._tools_for = tools_for
         self._context_for = context_for
         self.gate = gate if callable(gate) else None
+        self._on_alive = on_alive if callable(on_alive) else None
         self.log = log or _log
         self.history = history if history is not None else OllamaHistory(log=self.log)
         self._status = status
@@ -853,6 +1535,8 @@ class OllamaPool:
             types = sdk_types()
         self.types = SimpleNamespace(**types) if isinstance(types, dict) else types
         self.omit_think = False
+        self.session_class = OpenAISession if backend.kind == "openai" else OllamaSession
+        self.retry_fresh = backend.kind != "openai"
         self._sessions = {}
 
     async def get(self, host, account_home=None, resume=None, fresh=False):
@@ -863,7 +1547,7 @@ class OllamaPool:
             s = None
         if s is not None:
             return s, True
-        s = OllamaSession(self, host)
+        s = self.session_class(self, host)
         self._sessions[host] = s
         return s, False
 
@@ -887,18 +1571,30 @@ class OllamaPool:
             except Exception:  # noqa: BLE001 - a status line must never stop an answer
                 pass
 
+    def alive(self):
+        if self._on_alive is not None:
+            try:
+                self._on_alive(self.backend)
+            except Exception:  # noqa: BLE001 - bookkeeping must never stop an answer
+                self.log.exception("on_alive for %s failed", self.backend.id)
+
     def all_failed_message(self, last_err):
         """What the chat shows when the local model did not answer at all (the
         brain's own text blames Claude accounts, which would be wrong here)."""
         b = self.backend
         err = str(last_err or "no response")[:160]
+        if b.kind == "openai":
+            return (f"[The local model {b.label} did not answer: {err}. Check that the model "
+                    f"server on {b.server} is up and serving {b.model}, or use Claude.]\n")
         return (f"[The local model {b.label} did not answer: {err}. Check that Ollama is "
                 f"running on {b.server} with {b.model}, or use Claude.]\n")
 
 
 __all__ = [
-    "OllamaPool", "OllamaSession", "OllamaHistory", "OllamaError", "NullSessions",
-    "SingleAccount", "chat_events", "stream_chat", "compact_system_prompt", "fit_messages",
-    "to_ollama_tool", "tool_result_text", "tool_schema", "validate_args", "bound_history",
-    "clip", "state_dir", "HOST_FILE_TOOLS", "MAX_HISTORY",
+    "OllamaPool", "OllamaSession", "OpenAISession", "OllamaHistory", "OllamaError",
+    "BackendUnavailable", "NullSessions", "SingleAccount", "chat_events", "stream_chat",
+    "http_stream", "openai_chat_events", "SSEParser", "to_openai_messages",
+    "compact_system_prompt", "fit_messages", "to_ollama_tool", "tool_result_text", "tool_schema",
+    "validate_args", "bound_history", "step_history", "clip", "short_reason", "state_dir",
+    "HOST_FILE_TOOLS", "MAX_HISTORY",
 ]
