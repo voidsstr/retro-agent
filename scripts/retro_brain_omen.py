@@ -1193,7 +1193,16 @@ def _service_lines(fs):
                      + (f" - {_clean(st['unsupported'])}" if st.get("unsupported") else ""))
     mode = str(ctrl.get("mode") or "?").lower()
     what = {"max": "MAX - all six case fans at 100%", "auto": "AUTO - the BIOS fan curve"}
-    line = f"  Control: {what.get(mode, mode.upper())}"
+    tui_on = bool(ctrl.get("tui_running"))
+    if tui_on:
+        # While the omenfan TUI runs it drives the fans itself, so the service's own mode is
+        # only what it last set or still owes - not what the fans are doing. Seen live
+        # 2026-12-01: a headline "Control: AUTO" while the TUI held all six fans at 100%.
+        tui = _clean(ctrl.get("tui") or "")
+        lines.append("  Control: the omenfan TUI is running" + (f" ({tui})" if tui else "")
+                     + " and drives the fans itself; the service will not change the fans "
+                     "until it quits. The case-fan readings below are live.")
+    line = f"  {'Service setting' if tui_on else 'Control'}: {what.get(mode, mode.upper())}"
     if ctrl.get("since"):
         line += f", since {_fmt_when(ctrl['since'])}"
     if mode == "max":
@@ -1217,12 +1226,13 @@ def _service_lines(fs):
         lines.append("  Firmware fan-max (WMI 0x27, read through hp-wmi): "
                      + ("ON" if ctrl["firmware_fan_max"] else "off"))
     if ctrl.get("auto_owed"):
-        lines.append("  WARNING: a hand-back to BIOS auto is owed and not yet delivered; the "
-                     "service keeps retrying it.")
-    if ctrl.get("tui_running"):
-        tui = _clean(ctrl.get("tui") or "")
-        lines.append("  The omenfan TUI is running" + (f" ({tui})" if tui else "")
-                     + ": the service will not change the fans until it quits.")
+        if tui_on and not ctrl.get("last_error"):
+            # The service's start-up AUTO waits for the TUI by design; nothing is failing.
+            lines.append("  Owed: a hand-back to BIOS auto, sent once the omenfan TUI quits (the "
+                         "TUI normally hands the fans back to BIOS auto itself when it exits).")
+        else:
+            lines.append("  WARNING: a hand-back to BIOS auto is owed and not yet delivered; the "
+                         "service keeps retrying it.")
     if ctrl.get("last_error"):
         lines.append(f"  Last error: {_clean(ctrl['last_error'])}")
     ec = st.get("ec") if isinstance(st.get("ec"), dict) else None

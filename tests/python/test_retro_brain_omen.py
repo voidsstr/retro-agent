@@ -691,13 +691,50 @@ def test_status_shows_the_tui_an_owed_hand_back_and_a_pending_check(omen):
                          verified={"ok": None, "detail": "verifying (up to 10 s)"},
                          last_error="2026-11-30T12:40:00-05:00 AUTO not delivered (EIO)")
     text = "\n".join(omen._service_lines({"socket": "/s", "status": reply}))
-    for want in ("The omenfan TUI is running (pid 3281298 on pts/7): the service will not "
-                 "change the fans until it quits.",
+    for want in ("Control: the omenfan TUI is running (pid 3281298 on pts/7) and drives the "
+                 "fans itself; the service will not change the fans until it quits.",
+                 # a delivery error is a real failure even with the TUI up: keep the WARNING
                  "WARNING: a hand-back to BIOS auto is owed and not yet delivered",
                  "Last change verified: pending - verifying (up to 10 s)",
                  "Last error: 2026-11-30T12:40:00-05:00 AUTO not delivered (EIO)",
                  "Firmware fan-max (WMI 0x27, read through hp-wmi): off"):
         assert want in text, want
+
+
+def test_status_with_the_tui_holding_the_fans_does_not_headline_the_services_auto(omen):
+    """Seen live 2026-12-01, minutes after the install: the service's start-up AUTO was
+    deferred because the omenfan TUI was up and held all six fans at 100%, and the status
+    led with "Control: AUTO - the BIOS fan curve" plus a WARNING that it "keeps retrying"
+    - both untrue for what the fans were doing. The TUI must be the headline, the
+    service's mode is only its setting, and a deferral by design is not a warning."""
+    reply = status_reply(mode="auto", fans=FANS_MAX, tui_running=True,
+                         tui="pid 3281298 on pts/7 (+2 more)",
+                         auto_owed=True, last_error=None,
+                         requested_by="service start",
+                         reason="start-up: hand the fans to BIOS auto",
+                         verified={"ok": None,
+                                   "detail": "no fan command sent since the service started"})
+    lines = omen._service_lines({"socket": "/s", "status": reply})
+    text = "\n".join(lines)
+    control = [ln for ln in lines if ln.strip().startswith("Control:")]
+    assert control == ["  Control: the omenfan TUI is running (pid 3281298 on pts/7 (+2 more)) "
+                       "and drives the fans itself; the service will not change the fans until "
+                       "it quits. The case-fan readings below are live."], control
+    assert "Control: AUTO" not in text
+    assert "  Service setting: AUTO - the BIOS fan curve" in text
+    assert "Owed: a hand-back to BIOS auto, sent once the omenfan TUI quits" in text
+    assert "WARNING" not in text and "keeps retrying" not in text
+    # the old separate TUI line is folded into the headline, not repeated
+    assert text.count("omenfan TUI is running") == 1
+
+
+def test_status_without_the_tui_still_headlines_control(omen):
+    reply = status_reply(mode="auto", tui_running=False, auto_owed=True, last_error=None)
+    text = "\n".join(omen._service_lines({"socket": "/s", "status": reply}))
+    assert "  Control: AUTO - the BIOS fan curve" in text
+    assert "Service setting" not in text
+    # with no TUI in the way an owed AUTO that has not gone out IS the retry loop
+    assert "WARNING: a hand-back to BIOS auto is owed and not yet delivered" in text
 
 
 def test_status_on_another_board_says_there_is_no_fan_control(omen):
