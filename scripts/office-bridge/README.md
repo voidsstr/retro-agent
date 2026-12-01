@@ -51,13 +51,22 @@ In the **retro** tailnet:
 On the **XP box** (once):
 1. The NIC driver. The ML350 G5's NC373i is a Broadcom BCM5708C NetXtreme II
    (`PCI\VEN_14E4&DEV_164C&SUBSYS_7038103C`, read from the box's own PXE/BINL
-   request). Retail XP has no driver for it. The PXE image's `I386` carries
-   `b06nd.inf` + `b06nd51x.sys` (the same driver text-mode setup ran), but
-   **XP refuses that INF as shipped**: it is Broadcom's RIS INF, with
-   `[controlflags] excludefromselect = *`, which hides every model from Have
-   Disk / Add Hardware. Delete that section (and the `catalogfile` line, since no
-   `.cat` ships) and install through Update Driver → "Search for the best driver
-   in these locations" → that folder → Continue Anyway.
+   request). Retail XP has no driver for it, and **the `b06nd` "Monolithic
+   Driver" the PXE image carries is NOT the answer**: it is Broadcom's RIS
+   driver. It works in text-mode setup, but XP refuses its INF
+   (`excludefromselect`), and once forced on it fails with **Code 10**. Use
+   Broadcom's two-part driver from IBM's package
+   `brcm_dd_nic_5.2.17.0c_windows_32-64.exe`
+   (https://download4.boulder.ibm.com/sar/CMA/XSA/, SHA-256 `4191153b...`,
+   unzips on macOS), taking the **`W2K3_W2K8`** folders, which carry the XP
+   sections:
+   - `b06bdrv\` (bus driver `bxvbdx.sys` 5.2.22, `ntx86.5.1` → `bcm5708c_x86wxp`):
+     Update Driver → Have Disk on the PCI device.
+   - `l4nd_w2k3\` (`bxnd52x.sys` 5.2.17; its `ntx86.5.1.1` section disables
+     TOE for XP): installed on the `B06BDRV\L2ND&PCI_164C14E4` child the bus
+     driver creates, through "Search ... include this location". Its INF has
+     `excludefromselect`, so Have Disk will not offer it.
+   The `W2K` folder's `bxnd.inf` is the same INF but lacks `bxnd52x.sys`.
 2. `xp-setup.bat`, with `retro_agent.exe` beside it. It turns the firewall off
    (retail XP ships it on), applies fleet auto-login, installs the agent plus
    its Run key, and prints the box's IP.
