@@ -26,7 +26,10 @@ def test_every_cli_call_pins_the_bridge_socket():
     # The only place the CLI binary is run without ts() is `install`'s version
     # print, which needs no daemon. Anything else would reach the WORK tailnet.
     assert 'ts()  { "$BIN/tailscale" --socket="$SOCK" "$@"; }' in SRC
-    bare = [l for l in CODE.splitlines()
+    # Text inside an echo is advice to the operator (status tells them to fix
+    # the APP with `tailscale set ...`), not a call - strip it before matching.
+    calls = [re.sub(r'echo\s+".*"', '', l) for l in CODE.splitlines()]
+    bare = [l for l in calls
             if re.search(r'(^|[\s;(])(\$BIN/)?tailscale\s', l)
             and '--socket' not in l and 'version' not in l]
     assert bare == [], bare

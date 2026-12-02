@@ -147,6 +147,13 @@ print("this node:", s.get("HostName"), (s.get("TailscaleIPs") or ["-"])[0])
     local r ip ok=0
     for r in $adv; do
         ip=${r%/32}
+        # The Tailscale APP on this Mac accepts subnet routes by default. If it
+        # is on the same tailnet it pulls the bridge's own route into a utun,
+        # and the bridge's connection to the box loops back into the tailnet:
+        # nothing reaches the box, from home or from here.
+        if route -n get "$ip" 2>/dev/null | grep -q 'interface: utun'; then
+            echo "  $r  LOOP: this Mac routes $ip into Tailscale - run: tailscale set --accept-routes=false"; ok=1; continue
+        fi
         if [[ " $primary " == *" $r "* ]]; then state="APPROVED"; else
             state="NOT APPROVED - approve it in the retro tailnet admin console (Machines > $TS_HOSTNAME > Edit route settings)"; ok=1; fi
         if nc -z -G 2 "$ip" "$AGENT_PORT" 2>/dev/null; then agent="agent :$AGENT_PORT answers"; else

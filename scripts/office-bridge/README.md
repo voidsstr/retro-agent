@@ -71,6 +71,13 @@ On the **XP box** (once):
    (retail XP ships it on), applies fleet auto-login, installs the agent plus
    its Run key, and prints the box's IP.
 
+**If the Mac's Tailscale APP is on the retro tailnet too** (fine, it is a
+separate node), it must NOT accept routes: `tailscale set --accept-routes=false`.
+The app accepts them by default. It then routes the box's IP into its utun, and
+the bridge's own connection to the box loops back into the tailnet, so the box
+becomes unreachable from home and from the Mac (measured 2026-12-01). `status`
+reports this as `LOOP`.
+
 ## Every office visit
 
 ```bash
