@@ -47,18 +47,18 @@ cell scores `runs` while nothing was ever drawn. UnrealTournament 469e on `.124`
 and `.133` does exactly this. That is what `desktopcheck.py` is for; skipping it
 is how a false `verified` gets into the database.
 
-**`fleetlib.py` hard-codes a worktree path.**
+**A sweep's output is untracked until you commit it.** `measure.py` writes
+its frames to `<checkout>/evidence/`, and the matrix goes wherever you point
+`sweep.py`. Neither path is tracked. The 2026-08-31 sweep left both in its
+worktree, `.claude/worktrees/perbox/`, and nothing committed them, while 268
+`compat_evidence` rows and a dozen notes cited them there. They now live in
+[`.claude/evidence-perbox-2026-08-31/`](../../.claude/evidence-perbox-2026-08-31/README.md),
+whose README maps the old paths to the new ones. Commit each new sweep's frames
+and matrix the same way, in a new `.claude/evidence-perbox-<date>/`.
 
-```python
-sys.path.insert(0, '/home/voidsstr/development/retro-agent/.claude/worktrees/perbox')
-```
-
-It needs `client/retro_protocol.py`, and it names the worktree the sweep was
-written in rather than the one you are running from. If that worktree is ever
-removed the import dies with `ModuleNotFoundError: client`, which reads like a
-missing dependency and is not. Point it at your own checkout, or export
-`PYTHONPATH` to a tree that has `client/`. It is left as-is rather than
-"fixed" blind because the recorded sweeps were taken with it.
+`fleetlib.py` finds `client/` from its own location. Until 2026-12-02 it
+hard-coded that worktree, and every script here died with
+`ModuleNotFoundError: client` once the worktree was gone.
 
 ## Testing must be fullscreen
 

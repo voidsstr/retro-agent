@@ -1,12 +1,15 @@
 """Shared helpers for the per-box verification matrix sweep."""
 import asyncio, json, os, sys, time
-sys.path.insert(0, '/home/voidsstr/development/retro-agent/.claude/worktrees/perbox')
+# The checkout this file lives in (scripts/perbox/fleetlib.py -> repo root),
+# for client/. It used to name the sweep's own worktree, which was removed.
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, ROOT)
 from client.retro_protocol import RetroConnection
 
 SECRET = 'retro-agent-secret'
 BOXES = ['192.168.1.123','192.168.1.124','192.168.1.133','192.168.1.143',
          '192.168.1.171','192.168.1.240','192.168.1.246','192.168.1.243']
-SHOTDIR = '/home/voidsstr/development/retro-agent/.claude/worktrees/perbox/evidence'
+SHOTDIR = os.path.join(ROOT, 'evidence')   # = measure.py's EVID
 
 class Box:
     def __init__(self, ip, timeout=20.0):
