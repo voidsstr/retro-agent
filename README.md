@@ -76,6 +76,14 @@ The **brain** (`scripts/retro_chat_brain.py`) and the **daemon** both run as
 `systemctl --user` services that auto‑start on boot — install once with
 `bash scripts/install-chat-services.sh`. Full details: [`scripts/README-chat-brain.md`](scripts/README-chat-brain.md).
 
+**Who answers** (0.17.0+): at start-up `retro_chat.exe` asks for **SPARK**
+(DeepSeek, the default), the **RTX 5090** (a local model on the host's GPU) or
+**Claude**, the same choice the LAN party site's Chat tab offers; `:model`
+changes it, `:model <id>` picks one backend by id. The pick rides on each
+prompt as `[[backend:...]]`, which the daemon turns into the inbox file's
+`"backend"` - see "A retro PC's pick" in
+[`scripts/README-chat-brain.md`](scripts/README-chat-brain.md).
+
 Three threads run inside `retro_chat.exe`, each on its own socket:
 - **`LOG_WAIT`** long-poller — streams response chunks with sub-100ms latency
 - **`STATUS_WAIT`** long-poller — shows `[subagent: ...]` live activity in green

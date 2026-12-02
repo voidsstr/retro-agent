@@ -263,15 +263,18 @@ def test_without_a_config_every_prompt_takes_todays_claude_path(tmp_path, monkey
     r = mod.BackendRouter(registry(mod, tmp_path), triple)
     b, route, note = r.pick(BOX)
     assert (b.id, route, note) == ("claude", triple, None) and route is triple
-    b, route, note = r.pick(BOX, "spark")
-    assert (b.id, route, note) == ("claude", triple, None), "a retro PC's request is ignored"
+    # retro_chat 0.17.0+ sends a pick; with no config only Claude exists
+    b, route, note = r.pick(BOX, "@claude")
+    assert (b.id, route, note) == ("claude", triple, None)
+    b, route, note = r.pick(BOX, "@spark")
+    assert (b.id, route) == ("claude", triple) and "not configured" in note
     b, route, note = r.pick(WEB, "spark")
     assert (b.id, route) == ("claude", triple)
     assert note == "[The model 'spark' is not configured on the fleet brain - answering with Claude.]\n"
     assert r.pick(WEB, "")[2] is None
 
 
-def test_a_web_chat_can_pick_a_local_model_and_a_retro_pc_cannot(tmp_path, monkeypatch, ollama_mod):
+def test_a_web_chat_and_a_retro_pc_can_pick_a_local_model(tmp_path, monkeypatch, ollama_mod):
     mod = load_brain(tmp_path, monkeypatch, None)
     triple = ("s", "a", "p")
     r = mod.BackendRouter(registry(mod, tmp_path, {"backends": [CLAUDE, ollama_backend("http://h:1")]}),
@@ -281,7 +284,8 @@ def test_a_web_chat_can_pick_a_local_model_and_a_retro_pc_cannot(tmp_path, monke
     assert isinstance(pool, ollama_mod.OllamaPool) and isinstance(sessions, ollama_mod.NullSessions)
     assert accounts.order_for(WEB) == [None]
     assert r.pick("web-99", "local")[1][2] is pool, "one pool per backend, shared by chats"
-    assert r.pick(BOX, "local")[1] is triple
+    assert r.pick(BOX, "local")[1][2] is pool, "a retro_chat 0.17.0+ pick is honoured"
+    assert r.pick(BOX)[1] is triple, "no pick: the default (Claude here)"
 
 
 def test_a_local_default_answers_retro_pcs_too(tmp_path, monkeypatch, ollama_mod):

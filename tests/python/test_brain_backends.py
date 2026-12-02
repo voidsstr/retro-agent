@@ -93,8 +93,11 @@ def test_the_documented_example_parses(B):
     assert [(e.group_id, e.group_name) for e in cfg.all_entries] == [
         ("spark", "SPARK"), ("rtx5090", "RTX 5090"), ("claude", "Claude")]
     gpu = cfg.auto_entry("rtx5090")
-    assert (gpu.url, gpu.max_models, gpu.include, gpu.exclude) == ("http://127.0.0.1:11434", 30,
-                                                                   (), ())
+    # include orders the rows: retro_chat's "RTX 5090" pick is the first listed
+    # model, the one the site agents keep loaded (2026-12-02)
+    assert (gpu.url, gpu.max_models, gpu.include, gpu.exclude) == (
+        "http://127.0.0.1:11434", 30, ("qwen3.8:27b", "qwen3:14b", "*"), ())
+    assert gpu.settings.num_ctx == 0, "num_ctx null: the server's own context, no reload"
     w = gpu.settings
     assert (w.think, w.keep_alive, w.timeout_s, w.max_tool_rounds) == (False, "30m", 300.0, 12)
     assert w.allow_confirm is False and w.host_file_tools is False

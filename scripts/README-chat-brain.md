@@ -469,8 +469,9 @@ RTX 5090 | Claude (the RTX 5090's models listed live, see "Groups and the RTX
   configured" (the default, with the note); its placeholder (the entry's own
   id), or one of its models while its server is down, is answered by the
   FALLBACK when one is configured, with a note - see "Groups and the RTX
-  5090's models" below. **A
-  retro PC always gets the default** - with the live setup, DeepSeek.
+  5090's models" below. **A retro PC gets the default** - with the live
+  setup, DeepSeek - **unless its retro_chat (0.17.0+) sent a pick**: see "A
+  retro PC's pick" below.
   `RETRO_BRAIN_BACKEND` overrides `default`.
 - **Validation**: ids `[a-z0-9:._/-]{1,80}`; kinds `claude` / `ollama` /
   `openai`; a local backend's `url` is a server root (`http(s)://host:port`, no
@@ -603,7 +604,7 @@ for a group with several rows, and a status dot from each row's `available`:
   timed out, dropped, a name that does not resolve) holds every model on it.
   A fixed backend is one model on its server and is held as a whole, as before.
 - **An auto entry cannot be the default** (nor `RETRO_BRAIN_BACKEND`, which then
-  warns) - the default is one fixed backend, and retro PCs always get it. Nor
+  warns) - the default is one fixed backend, and a retro PC with no pick gets it. Nor
   the fallback (a local model; a warning, no fallback). Its models get the
   same local-model safety cut as any ollama backend: fleet tools only, no
   shell, no host files, no `confirm=true` (unless the entry sets
@@ -787,6 +788,44 @@ Point other backends at the LAN hosts that serve models - SPARK (llama-server,
 kind `openai`, port 9931; 192.168.1.217 on 2026-12-01) and whitebeast (Ollama:
 a fixed `"model"` entry, or `"models": "auto"`) - by host name: DHCP moves the
 addresses.
+
+## A retro PC's pick (retro_chat 0.17.0, 2026-12-02)
+
+The user (2026-12-02): "update the retro chat console program to support the
+spark, the 5090 or claude as options to select upon startup. follow the same
+path as the retro lan website". So a retro PC's choice travels exactly like a
+site chat's - as the inbox file's `"backend"`:
+
+1. **retro_chat.exe** asks at start-up - `1) SPARK  2) RTX 5090  3) Claude`,
+   Enter = SPARK - and again on `:model`; `:model <id>` picks one backend by id
+   (`:model rtx5090:qwen3:14b`). Every prompt then goes out as
+   `PROMPT_PUSH [[backend:@spark]] <prompt>` (`@rtx5090`, `@claude`, or the id).
+2. **The daemon** (`split_backend_tag`) cuts a leading
+   `[[backend:(@?[a-z0-9:._/-]{1,80})]] ` off the prompt - inbox and history
+   both - and writes it as `"backend"`. A prompt without it (any older client)
+   is saved exactly as before, with no `"backend"` key.
+3. **The brain** reads `"backend"` for a retro key as `meta` (`source:
+   "retro"`) and routes it with the same `pick()` as a web chat.
+   **`"@<group>"`** is the group's first entry in config order
+   (`BackendConfig.for_group`): a fixed entry is its id; an auto entry is its
+   FIRST LISTED model - the `include` order - or, with none listed, its
+   placeholder (the fallback answers, with a note). An unknown group is "not
+   configured": the default, with the note.
+
+What "RTX 5090" means is therefore config: the live entry has
+`"include": ["qwen3.8:27b", "qwen3:14b", "*"]` and `"num_ctx": null`, so the
+5090 pick is **qwen3.8:27b at the server's own context (65536)** - the model
+and context the SpecPicks agents load (`FLEET_LOCAL_MODEL`), so a chat does not
+make Ollama swap models (one swap = 1-2 min of `llama-server` start-up here).
+Ollama runs ONE request at a time (`OLLAMA_NUM_PARALLEL=1`): while those
+agents are sending work, a 5090 chat waits its turn (measured 2026-12-02:
+115-170 s in the queue for ~2 s of model work).
+
+A box's conversation keeps one memory across picks, as before (the local
+history, and a Claude recap of turns it missed). Tests:
+`test_chat_daemon_backend_tag.py` (daemon), `test_retro_chat_backend_pick.py`
+(the client's true source compiled natively; what it sends is run through the
+real daemon parser), and the retro-PC cases in `test_brain_model_groups.py`.
 
 ## OMEN fan tools
 

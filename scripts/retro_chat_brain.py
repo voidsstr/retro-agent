@@ -61,8 +61,10 @@ Real-time + resilient design (LAN, multiple machines, multiple accounts):
     llama.cpp's llama-server (retro_brain_ollama.py) - configured in
     ~/.config/retro-chat-brain/backends.json (retro_brain_backends.py). With no
     file every prompt goes to Claude exactly as before. A web chat may name a
-    configured backend per prompt; a retro PC always gets the default, which
-    may be a local model. With "fallback" set, a prompt for a local model that
+    configured backend per prompt; so may a retro PC running retro_chat 0.17.0+
+    (its start-up pick, "@spark" / "@rtx5090" / "@claude", which the daemon puts
+    in the inbox file's "backend"); with no pick a retro PC gets the default,
+    which may be a local model. With "fallback" set, a prompt for a local model that
     is not available (unreachable, refusing its key, failing before it said or
     did anything) is answered by the fallback (Claude) with a note saying so.
     An entry with "models": "auto" (the RTX 5090's Ollama) offers each of its
@@ -1488,8 +1490,14 @@ class BackendRouter:
         return self._ollama_route(b) if getattr(b, "is_local", False) else self.claude_route
 
     def pick(self, host, requested=None):
-        """-> (backend, (sessions, accounts, pool), note or None). Only a web chat's
-        request is honoured; a retro PC always gets the default.
+        """-> (backend, (sessions, accounts, pool), note or None). `requested` is a
+        web chat's pick, or a retro PC's when retro_chat 0.17.0+ sent one (the
+        daemon reads it off the prompt into the inbox file's "backend"); with
+        none - any older client - a retro PC gets the default, as before.
+
+        "@<group>" (retro_chat's start-up menu: SPARK, RTX 5090 or Claude) is
+        that group's first backend - for an auto entry its first listed model
+        (cfg.for_group); a group with no entry is "not configured".
 
         A request for one of an auto entry's models ("rtx5090:qwen3:14b") is that
         model only if it is on the entry's list as last read (pick_async reads it
@@ -1501,7 +1509,8 @@ class BackendRouter:
         if self.registry is None:
             return None, self.claude_route, None
         cfg = self.registry.current()
-        want = requested.strip() if is_web_key(host) and isinstance(requested, str) else ""
+        want = requested.strip() if isinstance(requested, str) else ""
+        want = self._group_choice(cfg, want, refresh=False)
         chosen = cfg.get(want) if want else None
         note = None
         if want and chosen is None:
@@ -1527,6 +1536,21 @@ class BackendRouter:
             return claude, self.claude_route, (f"[The local model {chosen.label} cannot be "
                                                f"used right now - answering with Claude.]\n")
         return chosen, self.claude_route, note
+
+    @staticmethod
+    def _group_choice(cfg, want, refresh=False):
+        """"@<group>" -> the id answering for that group (cfg.for_group), else
+        `want` unchanged - an unknown group stays "@..." and is "not configured"."""
+        if not want.startswith("@"):
+            return want
+        for_group = getattr(cfg, "for_group", None)
+        if for_group is None:
+            return want
+        try:
+            return for_group(want[1:], refresh=refresh) or want
+        except Exception:  # noqa: BLE001 - routing must never cost a prompt its answer
+            log.exception("resolving group %r failed", want)
+            return want
 
     @staticmethod
     def _resolve(cfg, want, refresh=False):
@@ -1559,11 +1583,14 @@ class BackendRouter:
         """pick(), after reading an auto entry's model list when the request names
         one of its models that the cached list does not hold - in a thread, so a
         slow model server never stalls the event loop (and every other chat)."""
-        if (self.registry is not None and backends is not None and is_web_key(host)
+        if (self.registry is not None and backends is not None
                 and isinstance(requested, str) and requested.strip()):
             want = requested.strip()
             try:
                 cfg = self.registry.current()
+                if want.startswith("@"):          # a group: may read an auto entry's list
+                    want = await asyncio.to_thread(self._group_choice, cfg, want, True)
+                    requested = want
                 if (cfg.get(want) is None and getattr(cfg, "auto_entry_for", None) is not None
                         and cfg.auto_entry_for(want)[0] is not None
                         and self._resolve(cfg, want).backend is None):
@@ -2137,6 +2164,10 @@ class Brain:
                 meta = {"backend": backend if isinstance(backend, str) else "",
                         "source": "web"}
                 WEB_ADMINS[host] = web_admin(data)
+            elif isinstance(data.get("backend"), str) and data["backend"].strip():
+                # retro_chat 0.17.0+: the model the user picked at start-up (the
+                # daemon cut it off the prompt). No field = the default, as before.
+                meta = {"backend": data["backend"].strip(), "source": "retro"}
             qpath = QUEUED / f.name
             try:
                 os.replace(f, qpath)   # consumed from the inbox, but not yet lost

@@ -897,22 +897,77 @@ def test_without_a_fallback_the_placeholder_is_answered_by_the_default_with_a_no
                                    "refused) - answering with Claude.]\nclaude answered\n")
 
 
-def test_a_retro_pc_always_gets_the_default(tmp_path, monkeypatch, local_mod):
+def test_a_retro_pc_without_a_pick_gets_the_default(tmp_path, monkeypatch, local_mod):
+    """An older retro_chat sends no pick (no "backend" in the inbox file): the
+    default answers and nothing else is even looked up."""
     with FakeOpenAI([ds_answer("DeepSeek for the box.")], key=KEY) as ds, \
             FakeOllama([], models=["qwen3:14b"]) as fake:
         mod, b = make_brain(tmp_path, monkeypatch, local_mod, grouped(fake.url, ds.url))
-        r = b.router
-        assert r.pick(BOX, "rtx5090:qwen3:14b")[0].id == "spark-deepseek"
-        assert run(r.pick_async(BOX, "rtx5090:qwen3:14b"))[0].id == "spark-deepseek"
-        assert fake.tag_hits == 0, "a retro PC's request is never even looked up"
 
         async def go():
             ask_box(mod, b, 1, "is the fleet up?")
             assert await answered(mod, BOX, "DeepSeek for the box.")
 
         run(go())
-        assert fake.requests == [] and ds.requests[0]["model"] == DS_MODEL
+        assert fake.requests == [] and fake.tag_hits == 0
+        assert ds.requests[0]["model"] == DS_MODEL
 
+
+def ask_box_with(mod, b, seq, text, backend):
+    """A retro_chat 0.17.0+ prompt: the daemon put the start-up pick in "backend"."""
+    put_prompt(mod, BOX, seq, text, backend=backend)
+    b.dispatch()
+
+
+def test_a_retro_pc_picking_the_5090_group_gets_its_first_listed_model(
+        tmp_path, monkeypatch, local_mod):
+    with FakeOpenAI([], key=KEY) as ds, \
+            FakeOllama([qwen_answer("5090 for the box.")],
+                       models=["qwen3:8b", "qwen3:14b"]) as fake:
+        mod, b = make_brain(tmp_path, monkeypatch, local_mod,
+                            grouped(fake.url, ds.url, include=["qwen3:14b", "*"]))
+        r = b.router
+        got = run(r.pick_async(BOX, "@rtx5090"))[0]
+        assert (got.id, got.model) == ("rtx5090:qwen3:14b", "qwen3:14b")
+
+        async def go():
+            ask_box_with(mod, b, 1, "hi", "@rtx5090")
+            assert await answered(mod, BOX, "5090 for the box.")
+
+        run(go())
+        assert ds.requests == [] and fake.requests[0]["model"] == "qwen3:14b"
+
+
+def test_a_retro_pc_picking_claude_or_a_model_id_gets_it(tmp_path, monkeypatch, local_mod):
+    with FakeOpenAI([], key=KEY) as ds, FakeOllama([], models=["qwen3:14b"]) as fake:
+        mod, b = make_brain(tmp_path, monkeypatch, local_mod, grouped(fake.url, ds.url))
+        r = b.router
+        assert r.pick(BOX, "@claude")[1] == r.claude_route
+        assert run(r.pick_async(BOX, "@spark"))[0].id == "spark-deepseek"
+        assert run(r.pick_async(BOX, "rtx5090:qwen3:14b"))[0].id == "rtx5090:qwen3:14b"
+        chosen, _, note = r.pick(BOX, "@nosuchgroup")
+        assert chosen.id == "spark-deepseek" and "not configured" in note
+
+        async def go():
+            ask_box_with(mod, b, 1, "hello", "@claude")
+            assert await answered(mod, BOX, "claude answered\n")
+
+        run(go())
+        assert ds.requests == [] and fake.requests == []
+
+
+def test_a_retro_pc_picking_the_5090_while_it_is_down_gets_the_fallback_with_a_note(
+        tmp_path, monkeypatch, local_mod):
+    with FakeOpenAI([], key=KEY) as ds:
+        mod, b = make_brain(tmp_path, monkeypatch, local_mod, grouped(refused_url(), ds.url))
+
+        async def go():
+            ask_box_with(mod, b, 1, "hi", "@rtx5090")
+            assert await answered(mod, BOX, "claude answered\n")
+
+        run(go())
+        text = chat_text(mod, BOX)
+        assert "RTX 5090" in text and "answering with Claude" in text
 
 def test_the_router_reads_the_list_off_the_event_loop_and_pick_alone_never_does(
         tmp_path, monkeypatch, local_mod):

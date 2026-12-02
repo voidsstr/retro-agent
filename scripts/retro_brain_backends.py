@@ -487,6 +487,34 @@ class BackendConfig:
             return Resolution(entry=entry, reason=f"its model list could not be read "
                                                   f"({type(e).__name__})")
 
+    def for_group(self, group, refresh=True, timeout=None, ttl=None):
+        """The backend id that answers for a GROUP (retro_chat 0.17.0+ asks for one
+        by "@<group>": the user picks SPARK, RTX 5090 or Claude at start-up, the
+        site's Chat tab segments), or "" when no entry is in that group.
+
+        The first entry of the group, in config order. A fixed entry is its id;
+        an auto entry is its first listed model (the list's order: "include"
+        patterns, then name) - or, with no model listed, the entry's own id, its
+        placeholder, which resolve() turns into the fallback with a note.
+        refresh=False never touches the network. Never raises."""
+        if not isinstance(group, str) or not group:
+            return ""
+        for e in self.all_entries:
+            if e.group_id != group:
+                continue
+            if isinstance(e, AutoModels):
+                try:
+                    al = auto_models(e, PROBE_TIMEOUT_S if timeout is None else timeout,
+                                     PROBE_TTL_S if ttl is None else ttl,
+                                     cached_only=not refresh)
+                except Exception:  # noqa: BLE001 - routing must never cost a prompt its answer
+                    _log.exception("listing %s's models for group %r failed", e.id, group)
+                    al = None
+                if al is not None and al.models:
+                    return e.row_id(al.models[0])
+            return e.id
+        return ""
+
     @property
     def fallback(self):
         """The configured fallback backend (always a non-local one), or None."""

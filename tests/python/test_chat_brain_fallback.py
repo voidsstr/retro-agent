@@ -158,7 +158,8 @@ def test_an_openai_default_answers_retro_pcs_and_a_web_chat_may_pick_claude(tmp_
         chosen, (sessions, accounts, pool), n = r.pick(BOX)
         assert (chosen.id, chosen.kind, n) == ("spark", "openai", None)
         assert pool.session_class is local_mod.OpenAISession and accounts.order_for(BOX) == [None]
-        assert r.pick(BOX, "claude")[0].id == "spark", "a retro PC always gets the default"
+        # retro_chat 0.17.0+ may pick at start-up; with no pick (above) the default answers
+        assert r.pick(BOX, "claude")[1] == r.claude_route
         assert r.pick(WEB, "claude")[1] == r.claude_route
 
         async def go():

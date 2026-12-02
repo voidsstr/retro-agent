@@ -1,6 +1,9 @@
 /*
  * retro_chat.c - Claude Code-style chat client for Win98/XP
  *
+ * 0.17.0: at start-up (and with :model) the user picks who answers - SPARK,
+ * the RTX 5090 or Claude - the same choice the LAN party site's Chat tab gives.
+ *
  * Connects to the local retro_agent (127.0.0.1:9898), authenticates,
  * and presents a Claude Code-like console UI:
  *
@@ -82,6 +85,26 @@ static char g_hist_live[INPUT_MAX];     /* the in-progress line saved while brow
 static char g_status_text[STATUS_MAX] = {0};
 static volatile DWORD g_status_seq = 0;
 static CRITICAL_SECTION g_status_cs;
+
+/* ---- who answers (0.17.0+) ----
+ * Picked at start-up (and again with :model): SPARK, the RTX 5090 or Claude -
+ * the same three groups the LAN party site's Chat tab offers. Every prompt
+ * goes out as "[[backend:<choice>]] <prompt>"; the host's chat daemon cuts the
+ * tag off into the inbox file's "backend" field (exactly what the site's web
+ * bridge writes) and the brain routes by it. "@<group>" names a group of the
+ * brain's backends.json, anything else one backend id ("rtx5090:qwen3:14b").
+ * An older daemon would pass the tag through as text, so the client and the
+ * daemon ship together. */
+#define BACKEND_MAX 80
+typedef struct { const char *key; const char *tag; const char *name; const char *what; } BackendChoice;
+static const BackendChoice BACKENDS[] = {
+    { "1", "@spark",   "SPARK",    "DeepSeek on the SPARK laptop (the default)" },
+    { "2", "@rtx5090", "RTX 5090", "a local model on the host's GPU" },
+    { "3", "@claude",  "Claude",   "Claude (full coding/ops agent)" },
+};
+#define N_BACKENDS ((int)(sizeof(BACKENDS) / sizeof(BACKENDS[0])))
+static char g_backend[BACKEND_MAX + 1] = "@spark";
+static char g_backend_name[BACKEND_MAX + 1] = "SPARK";
 
 /* ---- frame I/O ---- */
 
@@ -868,11 +891,11 @@ static void show_push_reply(const char *reply)
  * the prompt was silently dropped with the spinner turning forever. */
 static void push_prompt(SOCKET *ps, const char *prompt)
 {
-    char cmd[INPUT_MAX + 64];
+    char cmd[INPUT_MAX + BACKEND_MAX + 64];
     char *reply = NULL;
     int rc;
 
-    _snprintf(cmd, sizeof(cmd), "PROMPT_PUSH %s", prompt);
+    _snprintf(cmd, sizeof(cmd), "PROMPT_PUSH [[backend:%s]] %s", g_backend, prompt);
     cmd[sizeof(cmd) - 1] = '\0';
     rc = agent_command(*ps, cmd, &reply, NULL, CMD_TIMEOUT_MS);
     if (rc == -1) {
@@ -906,21 +929,113 @@ static void push_prompt(SOCKET *ps, const char *prompt)
     free(reply);
 }
 
+/* ---- backend choice ---- */
+
+static void console_write(const char *text, WORD color)
+{
+    DWORD w;
+    set_color(color);
+    WriteConsoleA(g_hOut, text, (DWORD)strlen(text), &w, NULL);
+    set_color(COLOR_DEFAULT);
+}
+
+/* A backend id the brain could accept: [a-z0-9:._/-]{1,80}. */
+static int backend_id_ok(const char *id)
+{
+    size_t i, n = strlen(id);
+    if (n == 0 || n > BACKEND_MAX) return 0;
+    for (i = 0; i < n; i++) {
+        char c = id[i];
+        if (!((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') ||
+              c == ':' || c == '.' || c == '_' || c == '/' || c == '-'))
+            return 0;
+    }
+    return 1;
+}
+
+static void set_backend(const char *tag, const char *name)
+{
+    strncpy(g_backend, tag, BACKEND_MAX);
+    g_backend[BACKEND_MAX] = '\0';
+    strncpy(g_backend_name, name, BACKEND_MAX);
+    g_backend_name[BACKEND_MAX] = '\0';
+}
+
+/* Show the menu and wait for 1/2/3. Enter keeps the current choice (SPARK at
+ * start-up); Esc too. The caller owns the console (start-up: no thread yet;
+ * :model: under g_console_cs, so a reply chunk cannot land mid-menu). */
+static void choose_backend(void)
+{
+    INPUT_RECORD ir;
+    DWORD nread;
+    char line[160];
+    int i, picked = -1;
+
+    console_write("Who should answer?\n", COLOR_BANNER);
+    for (i = 0; i < N_BACKENDS; i++) {
+        _snprintf(line, sizeof(line), "  %s) %-9s %s\n",
+                  BACKENDS[i].key, BACKENDS[i].name, BACKENDS[i].what);
+        line[sizeof(line) - 1] = '\0';
+        console_write(line, COLOR_BANNER);
+    }
+    _snprintf(line, sizeof(line), "Press 1, 2 or 3 (Enter = %s): ", g_backend_name);
+    line[sizeof(line) - 1] = '\0';
+    console_write(line, COLOR_SPINNER);
+
+    while (g_running) {
+        if (!ReadConsoleInputA(g_hIn, &ir, 1, &nread)) break;
+        if (ir.EventType != KEY_EVENT || !ir.Event.KeyEvent.bKeyDown) continue;
+        if (ir.Event.KeyEvent.wVirtualKeyCode == VK_RETURN ||
+            ir.Event.KeyEvent.wVirtualKeyCode == VK_ESCAPE)
+            break;
+        for (i = 0; i < N_BACKENDS; i++)
+            if (ir.Event.KeyEvent.uChar.AsciiChar == BACKENDS[i].key[0]) picked = i;
+        if (picked >= 0) break;
+    }
+    if (picked >= 0) set_backend(BACKENDS[picked].tag, BACKENDS[picked].name);
+    _snprintf(line, sizeof(line), "%s\nAnswers from: %s\n",
+              picked >= 0 ? BACKENDS[picked].key : "", g_backend_name);
+    line[sizeof(line) - 1] = '\0';
+    console_write(line, COLOR_BANNER);
+}
+
+/* :model [id] from the input loop. */
+static void model_command(const char *arg)
+{
+    char note[200];
+    EnterCriticalSection(&g_console_cs);
+    erase_input_area();
+    if (*arg == '\0') {
+        choose_backend();
+    } else if (backend_id_ok(arg)) {
+        set_backend(arg, arg);
+        _snprintf(note, sizeof(note), "Answers from: %s\n", g_backend_name);
+        note[sizeof(note) - 1] = '\0';
+        console_write(note, COLOR_BANNER);
+    } else {
+        console_write("[:model takes no argument (pick from the menu) or a backend id: "
+                      "a-z 0-9 : . _ / - only, at most 80 characters]\n", COLOR_SPINNER);
+    }
+    draw_input_area();
+    LeaveCriticalSection(&g_console_cs);
+}
+
 /* ---- main ---- */
 
 static void print_banner(void)
 {
     DWORD written;
-    char banner[640];
+    char banner[760];
     set_color(COLOR_BANNER);
     _snprintf(banner, sizeof(banner),
         "Retro Chat v%s - talk to a full Claude coding/ops agent\n"
         "Connected to the local retro agent. Type a prompt and press Enter.\n"
         "Replies stream live; the status line shows what the agent is doing.\n"
         "Arrows move the caret; Up/Down recall history; Home/End jump.\n"
-        "Commands: :help  :clear  :quit\n"
+        "Commands: :help  :model  :clear  :quit\n"
+        "Answers from: %s  (:model to change)\n"
         "----------------------------------------\n",
-        RETRO_CHAT_VERSION);
+        RETRO_CHAT_VERSION, g_backend_name);
     WriteConsoleA(g_hOut, banner, (DWORD)strlen(banner), &written, NULL);
     set_color(COLOR_DEFAULT);
 }
@@ -937,6 +1052,8 @@ static void print_help(void)
         "  Backspace    delete the char before the caret\n"
         "  Delete       delete the char at the caret\n"
         "  :help        show this help\n"
+        "  :model       choose who answers: SPARK, RTX 5090 or Claude\n"
+        "  :model <id>  one model by id, e.g. :model rtx5090:qwen3:14b\n"
         "  :clear       clear the conversation log\n"
         "  :quit        exit the chat\n"
         "The agent can read/edit files, run commands, search the web, and\n"
@@ -1003,6 +1120,9 @@ int main(void)
      * log buffer. Resume functionality can be added later. */
     agent_command(s, "LOG_CLEAR", NULL, NULL, CMD_TIMEOUT_MS);
     g_log_offset = 0;
+
+    /* Who answers. No thread exists yet, so the console is ours. */
+    choose_backend();
 
     /* DO NOT DRAW THE PROMPT YET.
      *
@@ -1118,6 +1238,16 @@ int main(void)
                         g_input_len = 0;
                         g_input_cursor = 0;
                         print_help();
+                        g_hist_nav = g_hist_count;
+                        continue;
+                    }
+                    if (strcmp(g_input_buf, ":model") == 0 ||
+                        strncmp(g_input_buf, ":model ", 7) == 0) {
+                        const char *arg = g_input_buf + 6;
+                        while (*arg == ' ') arg++;
+                        g_input_len = 0;
+                        g_input_cursor = 0;
+                        model_command(arg);
                         g_hist_nav = g_hist_count;
                         continue;
                     }

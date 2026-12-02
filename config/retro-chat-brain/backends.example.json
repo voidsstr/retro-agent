@@ -9,7 +9,8 @@
      "key_file": "~/.config/retro-chat-brain/spark-llm.key"},
     {"id": "rtx5090", "kind": "ollama", "label": "RTX 5090",
      "group": "rtx5090", "groupLabel": "RTX 5090",
-     "url": "http://127.0.0.1:11434", "models": "auto", "max_models": 30},
+     "url": "http://127.0.0.1:11434", "models": "auto", "max_models": 30,
+     "include": ["qwen3.8:27b", "qwen3:14b", "*"], "num_ctx": null},
     {"id": "claude", "kind": "claude", "label": "Claude",
      "group": "claude", "groupLabel": "Claude"}
   ],
