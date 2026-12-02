@@ -87,10 +87,22 @@ Output: `results/<host>_<card>_<stamp>/` with `results.csv`, `summary.txt`
 
 3DMark batch flags and some log formats vary by build; first run on a machine
 may show `parsed-empty(see raw)` rows. Open the `*.raw.txt`, then tune the
-parser regex or launch flags in `benchmarks.json`. Fix any MISSING install paths
-the dry-run reports (Q3 is double-nested under `...\Quake III Arena\Quake3\`; UT
-is `C:\UT\` or `C:\UnrealTournament\`). On Win98, spaces in paths can break
-LAUNCH - use 8.3 short paths in the manifest if needed.
+parser regex or launch flags in `benchmarks.json`. Each title is found through
+its `roots` list - the dedicated bench-box folders (Q3 is double-nested under
+`...\Quake III Arena\Quake3\`; UT is `C:\UT\` or `C:\UnrealTournament\`) and
+the GAMESYNC library folders (`C:\Games\<Title>`); the dry run prints the root it
+chose, and each row in `meta.json` records it. A title the dry run reports MISSING
+lives somewhere else on that box: add that folder to the title's `roots` - do not
+edit the `{root}` paths, which every box shares. UT lists `UnrealTournament436`
+before `UnrealTournament` on purpose: the OldUnreal 469e tree dies without SSE2,
+and GAMESYNC never deletes, so non-SSE2 boxes can still hold it. Roots are fixed
+`C:\` paths, so a box whose games live on another drive (a `GamesDir` box such
+as `.243`) is not found until its folder is added. On Win98, spaces in paths can
+break LAUNCH - use 8.3 short paths in the manifest if needed.
+
+Every run is a fullscreen mode switch. On a CRT box, limit `--resolutions` to
+modes the monitor offers (`GAMERES` lists them) and keep the plan short, rather
+than running the default plan.
 
 ## FSAA application
 

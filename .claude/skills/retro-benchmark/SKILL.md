@@ -102,9 +102,14 @@ Exact 3DMark batch flags and some log formats vary by build. On the very first
 run on a given machine, expect a few `parsed-empty(see raw)` rows - open the
 matching `*.raw.txt` to see what the tool actually wrote, then tune the parser
 regex / launch flags in `benchmarks.json`. After that the machine is calibrated
-and runs clean. Paths in `benchmarks.json` are per-machine (Q3 is under
-`C:\Quake III Arena\Quake3\`, UT may be `C:\UT\` or `C:\UnrealTournament\`) -
-fix any that the dry-run reports as MISSING and they stick.
+and runs clean. Each title in `benchmarks.json` is found through its `roots`
+list (the bench-box folders such as `C:\Quake III Arena\Quake3\` or `C:\UT\`,
+and the GAMESYNC library's `C:\Games\<Title>`); the dry run prints the root it
+chose. If the dry run reports a title MISSING on a box that has it, add that
+box's folder to the title's `roots` - never edit the `{root}` paths, which every
+box shares. Every run is a fullscreen mode switch: on a CRT box, pass
+`--resolutions` with only the modes the monitor offers (GAMERES lists them) and
+keep the plan short instead of running the default plan.
 
 See `scripts/benchmarks/README.md` for the article's benchmark plan and the full
 manifest schema.
