@@ -93,7 +93,11 @@ actually reach the box does not read as healthy. Give the box a DHCP
 reservation on the office router, or re-run `start` with the new IP.
 
 **Broadcast discovery (UDP 9899) does not cross a subnet route.** The fleet tools
-must address the box by IP: `RetroConnection('192.168.4.NN', 9898)`.
+must address the box by IP: `RetroConnection('192.168.4.NN', 9898)`. The chat
+daemon claims the box once its IP is a line in `~/.retro-fleet/extra-hosts.txt`
+on the daemon's host. It re-reads that file when it changes, and between
+visits the box is simply unclaimed (see "Hosts outside 192.168.1.0/24" in
+[`../README-chat-brain.md`](../README-chat-brain.md)).
 
 **Inbound only.** The bridge carries tailnet traffic TO the box. The box cannot
 reach home addresses (the NAS share, game servers) through it, so agent

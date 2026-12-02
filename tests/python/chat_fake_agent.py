@@ -209,6 +209,12 @@ def load_daemon(tmp_path):
     mod.PID_FILE = root / "daemon.pid"
     mod.TASKS = Path(tmp_path) / "fleet-state" / "chat-tasks"
     mod.LEGACY_TASKS = root / "tasks"
+    # Hosts outside the /24: never the operator's real extra-hosts.txt or
+    # RETRO_CHAT_EXTRA_HOSTS, so no real off-site box (192.168.4.138 behind
+    # the office bridge) can be probed from a test. Harmless on an older
+    # daemon, which has no such attributes to read.
+    mod.EXTRA_HOSTS_FILE = Path(tmp_path) / "fleet-state" / "extra-hosts.txt"
+    mod.EXTRA_HOSTS_FROM_ENV = ""
     for d in (mod.INBOX, mod.OUTBOX, mod.STATUS_OUTBOX, mod.HISTORY, mod.FAILED, mod.TASKS):
         d.mkdir(parents=True, exist_ok=True)
     mod.WAIT_TIMEOUT_MS = 200

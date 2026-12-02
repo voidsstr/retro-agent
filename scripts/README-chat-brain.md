@@ -150,10 +150,12 @@ Each of these was a failure in the journals before it was a rule.
 - A host is released only after **120 s without any reply** — never because a
   discovery sweep missed it, never while a command of ours is in flight. Its
   held answer text stays on disk for when it is claimed again.
-- Discovery probes only unclaimed addresses: every 15 s while nothing is
-  claimed or a sweep finished in under 1 s (the network is not up yet — the
-  first scan after boot), every 60 s otherwise. The daemon also listens for the
+- Discovery probes only unclaimed addresses: every 15 s while nothing on the
+  /24 is claimed or a sweep finished in under 1 s (the network is not up yet —
+  the first scan after boot), every 60 s otherwise. The daemon also listens for the
   agents' own UDP announcements on 9899 and claims a box within one of them.
+  Boxes outside the /24 are listed by address (see "Hosts outside
+  192.168.1.0/24" below).
 - Timeouts are longer for single-threaded agents (Win9x `Win4.x`, DOS): 30 s
   per command, poll + 15 s for `PROMPT_WAIT`. A connection to such an agent is
   half-closed and **drained in the background** (up to 90 s) instead of closed,
@@ -166,10 +168,91 @@ says `queued behind your previous request` on the status line, and a prompt is
 stopped after `RETRO_BRAIN_PROMPT_TIMEOUT` (default 15 min) of wall clock with a
 message saying so; its `claude` process (and any tool it was running) is ended.
 
-Tests: `tests/python/test_chat_daemon_{delivery,liveness,tasks,conn_safety,reap_survival}.py`,
+Tests: `tests/python/test_chat_daemon_{delivery,liveness,tasks,conn_safety,reap_survival,extra_hosts}.py`,
 `tests/python/test_chat_brain_resilience.py`,
 `tests/python/test_protocol_connection_state.py` (point `NSC_ASSISTANT_DIR` at
 an nsc-assistant worktree to test a daemon change before it lands).
+
+## Hosts outside 192.168.1.0/24 (the daemon's extra hosts, 2026-12-02)
+
+The daemon finds boxes two ways: by sweeping `192.168.1.1-254`, and by hearing
+the agents' UDP announcements on 9899. Neither reaches a box behind a routed
+hop, because a broadcast never crosses a subnet route. A box somewhere else
+must therefore be **listed by address**. The first such box is the office
+ML350 `192.168.4.138`, which sits behind the operator's Mac
+([`office-bridge`](office-bridge/README.md), a Tailscale `/32` subnet route).
+
+```bash
+echo '192.168.4.138   # NSC-C575328353D, office ML350 via office-bridge' >> ~/.retro-fleet/extra-hosts.txt
+```
+
+- **The list** is `~/.retro-fleet/extra-hosts.txt`, plus `RETRO_CHAT_EXTRA_HOSTS`
+  from the daemon's environment (comma- or whitespace-separated). Set
+  `RETRO_CHAT_EXTRA_HOSTS_FILE` to use another file. The file takes one IPv4
+  address per line, with `#` comments and blank lines allowed.
+- **Only IPv4 literals are accepted.** The daemon keys its queues, inbox files
+  and state by the address string. A name, an IPv6 address, a CIDR or a
+  leading zero is ignored, with one warning per entry, and the daemon never
+  stops for it. A duplicate is probed once, and an address inside the /24 is
+  left to the normal sweep. A missing file means no extra hosts and logs
+  nothing.
+- **No restart is needed.** The daemon stats the file on every sweep and
+  re-reads it when it changes. The effective list is logged at startup (when
+  there is one) and on every change.
+- **Probing:** every sweep starts one background probe per unclaimed extra
+  host, with a 12 s timeout (`EXTRA_PROBE_TIMEOUT_S`, against 8 s on the LAN).
+  The path is long: tailnet → the Mac's userspace netstack → wifi extender →
+  XP. A claimed extra host's wait and send connections get the same 12 s
+  (`connect_timeout()`; LAN boxes keep 10 s). The probe runs outside the /24
+  sweep, so a refusing or hung extra host never delays a LAN claim. It also
+  never changes the sweep time that the "is the network up?" guard reads.
+  While one probe of a host is in flight, no second one starts.
+- **The LAN's rescan cadence ignores extra hosts.** "Every 15 s while nothing
+  is claimed" means nothing on the /24. With only the office box claimed and
+  every LAN box off, which is the fleet's resting state, the sweep still runs
+  every 15 s, not 60 s. The sweep is how a box whose broadcast never arrives
+  gets claimed.
+- **Offline is normal for these boxes.** An absent extra host is simply
+  unclaimed and is probed again on the next sweep. Nothing is logged per sweep,
+  nothing counts as an error, and there is no backoff. A claimed one can drop
+  when the Mac sleeps or leaves the office. It is then released after 120 s
+  without a reply, exactly like a powered-off fleet box, and the log gets info
+  lines rather than warnings. The daemon claims it again when the bridge is back.
+- **Ownership:** a box whose `PROXY_GET` owner (`ProxyHost`) is **any** of this
+  host's own addresses counts as ours. That includes the tailnet `100.65.2.71`,
+  which is the address an off-site box knows this host by. The list is read
+  at startup from `ip -o -4 addr show`; loopback and link-local addresses
+  are excluded, and `192.168.1.132` is always included. A user unit has no
+  `network-online.target`, so the daemon can start before `tailscale0` has its
+  address. For that reason, an owner that matches none of the addresses makes
+  the daemon read them again, at most once a minute. A box owned by another
+  host (whitebeast's stack) is still skipped.
+- **`--status`** lists the extra hosts and shows which ones are claimed. It
+  reads `/tmp/retro-chat/discovery.json`, which the running daemon publishes:
+
+  ```
+  extra hosts (outside 192.168.1.0/24; /home/voidsstr/.retro-fleet/extra-hosts.txt):
+    192.168.4.138    not claimed - probed every sweep (offline is normal for it)
+  ```
+
+- **Prerequisites (outside the daemon):** the route must be approved in the
+  retro tailnet, and this host must run with `--accept-routes`. With both in
+  place, `ip route get 192.168.4.138` shows `dev tailscale0`, and
+  `RetroConnection('192.168.4.138', 9898)` works whenever the bridge is up.
+  The box's hand-off note is
+  [`docs/machines/192.168.4.138-NSC-C575328353D.md`](../docs/machines/192.168.4.138-NSC-C575328353D.md).
+  The note tracks whether the daemon has actually been seen claiming the box,
+  and lists what to check when it does not.
+
+Tests: `tests/python/test_chat_daemon_extra_hosts.py`. The `load_daemon()`
+helper in `chat_fake_agent.py` points the list at a temporary file, so no test
+ever reads the real list or reaches a real box.
+The env names and the default path are pinned separately, on a daemon
+imported the way the service imports it.
+That module skips only against an nsc-assistant checkout whose git history
+never contained the feature, and it says so in the default `-q` summary.
+Once a commit that added the feature is in the history, a daemon without the
+feature makes the tests FAIL rather than skip.
 
 ## Files
 
