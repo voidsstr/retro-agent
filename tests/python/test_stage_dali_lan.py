@@ -6,6 +6,8 @@ game through DALI. These tests pin what made that work and the traps around it.
 import hashlib
 import os
 import re
+import shutil
+import subprocess
 import sys
 
 import pytest
@@ -129,3 +131,66 @@ def test_wboot_flushes_dos_buffers_before_it_resets():
     body = src[src.index('static void flush_and_settle(void)'):src.index('int main(void)')]
     assert 'r.h.ah = 0x0D;' in body and 'intdos(&r, &r);' in body
     assert 'volatile unsigned long far *tick' in body       # or the wait is optimised away
+
+
+def test_sbchk_reports_the_sb16s_irq_and_dma():
+    """SBCHK also prints the IRQ/DMA the SB16 is really using (mixer 80h/81h):
+    on .243's ISA PnP SB16 that is whatever the BIOS or Windows assigned, and a
+    game's own config (BLASTER, DESCENT.CFG) must match it. Only a DSP 4.x card
+    has those registers. Exercised in DOSBox 0.74: sb16 I5 D1 H5 printed
+    '80h=02h 81h=22h -> IRQ 5, DMA 1 5', I7 D3 H7 and I10 D0 H6 likewise;
+    sbpro2 (3.02), sb2 (2.01) and no card printed no mixer line."""
+    dali = os.path.join(REPO, 'scripts', 'dosgames', 'dali')
+    src = open(os.path.join(dali, 'sbchk.c')).read()
+    # Creative's SB16 mixer: 80h bits 0-3 = IRQ 2/5/7/10; 81h bit n = DMA n, bits 2 and 4 reserved
+    assert 'irqs[4] = {2, 5, 7, 10};' in src
+    assert 'dmas[8] = {0, 1, -1, 3, -1, 5, 6, 7};' in src
+    main = src[src.index('int main(void)'):]
+    assert main.index('if (dsp && (ver >> 8) >= 4)') < main.index('sb16_irq_dma(0x220);')
+    # the shipped .COM is the build of this source, not the pre-mixer one
+    assert b'SBCHK: mixer 80h=%02Xh 81h=%02Xh' in open(os.path.join(dali, 'SBCHK.COM'), 'rb').read()
+
+
+WATCOM = os.environ.get('WATCOM', os.path.expanduser('~/development/toolchain-dos/watcom'))
+WCL = os.path.join(WATCOM, 'binl64', 'wcl')
+
+
+@pytest.mark.skipif(not os.path.exists(WCL), reason='Open Watcom not installed (toolchain-dos/watcom)')
+def test_the_committed_sbchk_com_is_its_source(tmp_path):
+    """SBCHK.COM is what `wcl -bt=com -mt -os` makes of sbchk.c, byte for byte -
+    so a source edit cannot ship with a stale binary, or the reverse."""
+    dali = os.path.join(REPO, 'scripts', 'dosgames', 'dali')
+    shutil.copy(os.path.join(dali, 'sbchk.c'), str(tmp_path / 'sbchk.c'))
+    env = dict(os.environ, WATCOM=WATCOM, INCLUDE=os.path.join(WATCOM, 'h'),
+               PATH=os.path.join(WATCOM, 'binl64') + os.pathsep + os.environ.get('PATH', ''))
+    subprocess.run([WCL, '-q', '-bt=com', '-mt', '-os', '-fe=SBCHK.COM', 'sbchk.c'],
+                   cwd=str(tmp_path), env=env, check=True, capture_output=True)
+    assert (tmp_path / 'SBCHK.COM').read_bytes() == open(os.path.join(dali, 'SBCHK.COM'), 'rb').read()
+
+
+@pytest.mark.skipif(not shutil.which('dosbox'), reason='dosbox not installed')
+@pytest.mark.parametrize('sb,want_el,want_mixer', [
+    ('sbtype=sb16\nirq=5\ndma=1\nhdma=5', '0', 'SBCHK: mixer 80h=02h 81h=22h -> IRQ 5, DMA 1 5'),
+    ('sbtype=sb16\nirq=10\ndma=0\nhdma=6', '0', 'SBCHK: mixer 80h=08h 81h=41h -> IRQ 10, DMA 0 6'),
+    ('sbtype=sbpro2\nirq=7\ndma=1', '0', None),        # DSP 3.02 has no 80h/81h: no line
+    ('sbtype=none', '1', None),
+], ids=['sb16-I5-D1-H5', 'sb16-I10-D0-H6', 'sbpro2', 'no-card'])
+def test_sbchk_in_dosbox(tmp_path, sb, want_el, want_mixer):
+    c = tmp_path / 'c'
+    c.mkdir()
+    shutil.copy(os.path.join(REPO, 'scripts', 'dosgames', 'dali', 'SBCHK.COM'), str(c / 'SBCHK.COM'))
+    # one file per outcome: COMMAND.COM opens an IF's redirect even when it is false
+    (c / 'T.BAT').write_bytes(b'@echo off\r\nSBCHK > OUT.TXT\r\nif errorlevel 1 echo y > E1.TXT\r\n'
+                              b'if not errorlevel 1 echo y > E0.TXT\r\n')
+    conf = tmp_path / 'd.conf'
+    conf.write_text('[sdl]\noutput=surface\n[dosbox]\nmemsize=16\n[cpu]\ncycles=max\n[mixer]\n'
+                    'nosound=true\n[sblaster]\nsbbase=220\n%s\n[autoexec]\nMOUNT C "%s"\nC:\n'
+                    'call T.BAT\nexit\n' % (sb, c))
+    env = dict(os.environ, SDL_VIDEODRIVER='dummy', SDL_AUDIODRIVER='dummy', HOME=str(tmp_path))
+    subprocess.run(['timeout', '-s', 'KILL', '60', 'dosbox', '-conf', str(conf), '-userconf-skip'],
+                   env=env, capture_output=True)
+    out = (c / 'OUT.TXT').read_bytes().decode('ascii').replace('\r\n', '\n')
+    el = '1' if (c / 'E1.TXT').exists() and (c / 'E1.TXT').stat().st_size else \
+         '0' if (c / 'E0.TXT').exists() and (c / 'E0.TXT').stat().st_size else '?'
+    assert el == want_el, out
+    assert [l for l in out.split('\n') if 'mixer' in l] == ([want_mixer] if want_mixer else []), out
