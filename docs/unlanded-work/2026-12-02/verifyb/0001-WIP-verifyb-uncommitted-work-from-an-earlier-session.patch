@@ -1,0 +1,125 @@
+From 9495561f1fd3f9fea5b5517fea99e7f90e9df3a2 Mon Sep 17 00:00:00 2001
+From: voidsstr <voidsstr@users.noreply.github.com>
+Date: Thu, 12 Nov 2026 11:06:18 -0500
+Subject: [PATCH] WIP (verifyb): uncommitted work from an earlier session,
+ preserved as-is - NOT tested, NOT on master
+
+Committed on its own worktree branch during the 2026-11-12 'commit and push
+every repo' sweep so it is no longer only on one disk. Review and test before
+landing any of it on master.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ scripts/fleet/compat.py           | 23 +++++++++++
+ tests/python/test_fleet_compat.py | 67 +++++++++++++++++++++++++++++++
+ 2 files changed, 90 insertions(+)
+
+diff --git a/scripts/fleet/compat.py b/scripts/fleet/compat.py
+index 57893d15..9068646c 100755
+--- a/scripts/fleet/compat.py
++++ b/scripts/fleet/compat.py
+@@ -1091,6 +1091,29 @@ def cmd_record(con, a):
+         # comes to mean "somebody thought so".
+         print("WARNING: recorded `verified` with NO evidence. A verified row "
+               "with no evidence is an opinion; pass --evidence.", file=sys.stderr)
++    if a.runs and a.shortcut and not con.execute(
++            "SELECT 1 FROM compat_render WHERE ip=? AND title=? AND shortcut=''",
++            (ip, a.title)).fetchone():
++        # THE CELL IS STILL `untested` AND `record` HAS JUST SAID "recorded".
++        #
++        # `v_compat_matrix` joins the render table with `AND r.shortcut=''`,
++        # because a title's several shortcuts need different machines (BF1942's
++        # host launcher checks no disc while its Play launcher does), so the
++        # per-shortcut rows are DETAIL hanging off the title-level cell. That
++        # model is right - but it means `record --shortcut ...` writes a row
++        # nothing displays: `matrix`, `status` and `gaps` all still read
++        # `untested`, and the only thing claiming otherwise is this command's
++        # own success line. Three verifications were lost exactly that way on
++        # 2026-08-31 and had to be measured a second time.
++        #
++        # So say it, at the moment it happens, and name the command that fixes
++        # it. Tolerating the shape is fine; concealing it is not.
++        print("WARNING: --shortcut %r records a PER-SHORTCUT row ONLY. The "
++              "title-level cell for %s on %s is STILL `untested` in "
++              "matrix/status/gaps, which show the shortcut='' row.\n"
++              "         To close the cell, record it again WITHOUT --shortcut "
++              "(name the shortcut in --detail instead)."
++              % (a.shortcut, a.title, ip), file=sys.stderr)
+     print("recorded %s %s: %s (measured, %s)" % (ip, a.title,
+                                                  ", ".join(wrote), when))
+     return 0
+diff --git a/tests/python/test_fleet_compat.py b/tests/python/test_fleet_compat.py
+index d79ef153..0acd14e3 100644
+--- a/tests/python/test_fleet_compat.py
++++ b/tests/python/test_fleet_compat.py
+@@ -392,3 +392,70 @@ class TestSchemaCoexistsWithFleetbook(Base):
+ 
+ if __name__ == "__main__":
+     unittest.main(verbosity=2)
++
++
++class TestShortcutScopedRecordIsNotSilent(Base):
++    r"""A `record --shortcut ...` writes a row the matrix does not show.
++
++    `v_compat_matrix` joins the render table with `AND r.shortcut=''`, so a
++    per-shortcut row leaves the title's cell reading `untested` - while
++    `record` prints "recorded ... runs=verified". On 2026-08-31 three real
++    verifications (.133/.143 Quake3Arena, HalfLife-Deathmatch,
++    HalfLife-BlueShift) were lost that way and had to be measured again.
++
++    The model is deliberate and stays: a title's shortcuts need different
++    machines, so they are detail hanging off the cell. What must not stay is
++    the SILENCE. These tests pin both halves.
++    """
++
++    def test_shortcut_row_does_not_close_the_cell(self):
++        self.seed()
++        rc = compat.main(["--db", self.path, "record", "--box", ".143",
++                          "--title", "Quake1", "--runs", "verified",
++                          "--shortcut", "Play Quake.bat"])
++        self.assertEqual(rc, 0)
++        row = compat._matrix_rows(self.con, box=".143", title="Quake1")[0]
++        self.assertEqual(row["runs"], "untested",
++                         "the matrix shows the title-level row; if this ever "
++                         "changes, drop the warning too")
++
++    def test_it_warns_when_the_cell_is_left_untested(self):
++        self.seed()
++        import io
++        import contextlib
++        err = io.StringIO()
++        with contextlib.redirect_stderr(err):
++            compat.main(["--db", self.path, "record", "--box", ".143",
++                         "--title", "Quake1", "--runs", "verified",
++                         "--shortcut", "Play Quake.bat",
++                         "--evidence", "/tmp/a.png"])
++        msg = err.getvalue()
++        self.assertIn("--shortcut", msg)
++        self.assertIn("untested", msg)
++        self.assertIn("WITHOUT --shortcut", msg)
++
++    def test_no_warning_once_the_title_level_row_exists(self):
++        self.seed()
++        import io
++        import contextlib
++        compat.main(["--db", self.path, "record", "--box", ".143",
++                     "--title", "Quake1", "--runs", "verified",
++                     "--evidence", "/tmp/a.png"])
++        err = io.StringIO()
++        with contextlib.redirect_stderr(err):
++            compat.main(["--db", self.path, "record", "--box", ".143",
++                         "--title", "Quake1", "--runs", "verified",
++                         "--shortcut", "Play Quake.bat",
++                         "--evidence", "/tmp/a.png"])
++        self.assertNotIn("PER-SHORTCUT", err.getvalue())
++
++    def test_no_warning_for_a_plain_title_level_record(self):
++        self.seed()
++        import io
++        import contextlib
++        err = io.StringIO()
++        with contextlib.redirect_stderr(err):
++            compat.main(["--db", self.path, "record", "--box", ".143",
++                         "--title", "Quake1", "--runs", "verified",
++                         "--evidence", "/tmp/a.png"])
++        self.assertNotIn("PER-SHORTCUT", err.getvalue())

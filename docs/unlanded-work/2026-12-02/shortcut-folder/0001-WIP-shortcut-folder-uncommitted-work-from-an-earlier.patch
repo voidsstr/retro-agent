@@ -1,0 +1,1069 @@
+From e5d5948115521d98a076a18bb7bbf41bb35fa2ce Mon Sep 17 00:00:00 2001
+From: voidsstr <voidsstr@users.noreply.github.com>
+Date: Thu, 12 Nov 2026 11:06:16 -0500
+Subject: [PATCH] WIP (shortcut-folder): uncommitted work from an earlier
+ session, preserved as-is - NOT tested, NOT on master
+
+Committed on its own worktree branch during the 2026-11-12 'commit and push
+every repo' sweep so it is no longer only on one disk. Review and test before
+landing any of it on master.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ CLAUDE.md                            |  47 ++++++++
+ agent/shared/shortcutdir.h           | 119 ++++++++++++++++++++
+ agent/src/gamesync.c                 | 114 ++++++++++++++++++-
+ agent/src/handlers.c                 |  24 +++-
+ agent/src/hostpolicy.c               |  35 +++++-
+ agent/src/hostpolicy.h               |  32 ++++++
+ agent/src/qbinds.c                   |   6 +-
+ scripts/gamegate/overrides.txt       |  23 ++++
+ tests/README.md                      |   1 +
+ tests/native/test_shortcutdir.c      | 162 +++++++++++++++++++++++++++
+ tests/python/test_hostpolicy.py      |  82 +++++++++++++-
+ tests/python/test_shortcut_folder.py | 141 +++++++++++++++++++++++
+ 12 files changed, 767 insertions(+), 19 deletions(-)
+ create mode 100644 agent/shared/shortcutdir.h
+ create mode 100644 tests/native/test_shortcutdir.c
+ create mode 100644 tests/python/test_shortcut_folder.py
+
+diff --git a/CLAUDE.md b/CLAUDE.md
+index 8a72e60c..0a393d89 100644
+--- a/CLAUDE.md
++++ b/CLAUDE.md
+@@ -2966,6 +2966,53 @@ no driver or setting, so this is outside the rule below. Verified on `.124`:
+ files removed, restart -> both copied, logo on the desktop; second restart ->
+ nothing copied, shortcut untouched.
+ 
++## The GAMES LANE: a modern box may hold the library and nothing else (agent 1.99.0)
++
++**"Put the retro games on my Windows 11 PC" must not cost the operator their
++theme, their wallpaper and their own desktop shortcuts.** The section above is
++all-or-nothing: `ManageModernWindows=1` turns the whole fleet treatment on,
++including the desktop **sweep**, which MOVES every `.lnk`/`.pif`/`.url` it does
++not recognise into `C:\retro-desktop-backup`. Two narrow settings replace that
++blunt choice. Both default to absent = today's behaviour exactly.
++
++| `HKLM\Software\RetroAgent\...` | effect |
++|---|---|
++| **`ManageGamesOnly`** (DWORD 1) | on a modern box, permits **only** the games: the `GAMESYNC` and `GAMERES` commands, the library copy, each title's own `install.reg`, its resolution and its `FLEETKEY.CFG`. No theme, wallpaper, screensaver, desktop sweep, icon arrange, autologon or driver install - and **no startup pass runs at all**, so a reboot changes nothing and the sync is on demand only. |
++| **`ShortcutFolder`** (REG_SZ) | a folder **NAME** on the desktop that every shortcut GAMESYNC writes goes into - the games AND the agent/chat/3dfx tools. Works on any box, modern or not. |
++
++- **The command table's `reconfigures_host` now has a THIRD value**: `2` = the
++  games lane, allowed when `host_games_allowed()`. Only `GAMESYNC` and
++  `GAMERES` carry it. Anything that touches the theme, the wallpaper, the
++  desktop layout, how the box boots or its drivers stays `1`.
++  `tests/python/test_hostpolicy.py` pins **both** sets in both directions, and
++  asserts that no other startup path accepts the narrow flag.
++- **`ShortcutFolder` is a NAME, not a path** (`agent/shared/shortcutdir.h`,
++  `tests/native/test_shortcutdir.c`). A path is refused, because the sweep
++  follows wherever this points and it deletes: one registry value must not be
++  able to aim it at `C:\Windows\System32` by typo. A **trailing space or dot**
++  is refused too - Windows silently strips those when it creates the directory,
++  so the folder we then sweep is not the folder we made and every run re-adds
++  every shortcut to a directory it cannot see.
++- **A folder means the DESKTOP IS NOT OURS.** `gs_desk_snapshot()` samples the
++  **folder** instead of either desktop (so the sweep's stale-shortcut cleanup
++  still works, inside it, and cannot reach a real desktop), and the auto-arrange
++  pass is skipped - re-packing somebody's desktop because we added one folder to
++  it is a change nobody asked for. Pinned by
++  `tests/python/test_shortcut_folder.py`.
++- **A refused or absent value falls back to the desktop LOUDLY**, with a log
++  line naming the value. Silently meaning "the desktop" is how 150 icons come
++  back on the box that asked for a folder.
++- **The flags are cached per process**, like `host_manages_this_box()`, so
++  setting one needs an agent `RESTART` - deliberate: the flag decides what a
++  whole run may do.
++
++**Live on `.139`** (DESKTOP-CH9EU7O, Win11, the copier host) since 2026-11-08,
++at the user's request: `ManageGamesOnly=1`, `ShortcutFolder=Retro Games`. Its
++one disk has ~32 GB free against a 59 GB library, so the 18 largest titles are
++`no` in `scripts/gamegate/overrides.txt` under profile hash
++`a5d9dc4bc339847e` - an explicit, reversible skip list rather than whatever the
++per-title fit check happened to drop.
++
+ ## 3dfx DRIVERS ARE NEVER CHANGED AUTOMATICALLY (agent 1.87.0+) (REQUIRED)
+ 
+ **User directive, 2026-09-27: the agent keeps a box's drivers correct "except
+diff --git a/agent/shared/shortcutdir.h b/agent/shared/shortcutdir.h
+new file mode 100644
+index 00000000..44299dec
+--- /dev/null
++++ b/agent/shared/shortcutdir.h
+@@ -0,0 +1,119 @@
++/*
++ * shortcutdir.h - ONE FOLDER ON THE DESKTOP, not 150 loose icons (agent 1.99.0)
++ *
++ * HKLM\Software\RetroAgent\ShortcutFolder (REG_SZ) names a folder on the
++ * desktop that GAMESYNC writes every shortcut into - the games AND the
++ * operator's tools - instead of dropping them on the desktop itself. Absent or
++ * empty = the desktop, exactly as every version before this one.
++ *
++ * WHY THIS IS MORE THAN A PATH CHANGE. Three other mechanisms are about the
++ * DESKTOP, and with our icons no longer on it they must not act on it:
++ *
++ *   - THE SWEEP (deskset.h) moves every .lnk/.pif/.url that a run did not put
++ *     back into C:\retro-desktop-backup. That is right on a fleet box, whose
++ *     desktop is ours to curate, and it is vandalism on a machine where the
++ *     desktop belongs to somebody - which is exactly the kind of machine that
++ *     asks for a folder. So when a folder is set, the run samples and sweeps
++ *     THE FOLDER and never looks at either desktop.
++ *   - AUTO ARRANGE packs the desktop's icons. A folder's window has its own
++ *     view, and re-arranging the user's desktop because we added a folder is
++ *     a change nobody asked for. Skipped.
++ *   - THE ICON BAY places icons in cells the fleet wallpaper draws. Also moot.
++ *
++ * NAME, NOT PATH. The value is a single folder NAME, validated here, and the
++ * folder is created beside the shortcuts' usual home. A path would let one
++ * registry value redirect the whole shortcut set anywhere on the disk - a
++ * "C:\Windows\System32" in that value must not be reachable by typo, and the
++ * sweep, which DELETES, follows wherever this leads.
++ *
++ * Win32-free so tests/native/test_shortcutdir.c compiles THIS file.
++ */
++#ifndef RETRO_SHORTCUTDIR_H
++#define RETRO_SHORTCUTDIR_H
++
++#ifdef __GNUC__
++#define SCD_UNUSED __attribute__((unused))
++#else
++#define SCD_UNUSED
++#endif
++
++#define SCD_NAME_MAX 64         /* a desktop folder name; not a path          */
++#define SCD_PATH_MAX 260        /* MAX_PATH                                   */
++
++/*
++ * Is `name` a folder name this may create on the desktop?
++ *
++ * Refused, each for a reason that has cost somebody time somewhere:
++ *   - empty, or longer than SCD_NAME_MAX                  (nothing to create)
++ *   - any of \ / : * ? " < > |                   (a path, or an illegal name)
++ *   - "." or ".."                                      (that IS the desktop)
++ *   - a control character                      (unprintable in the shell, and
++ *                                               unmatchable by the sweep)
++ *   - a leading or trailing space, or a trailing dot - WINDOWS SILENTLY STRIPS
++ *     THOSE when it creates the directory, so the folder we then look for and
++ *     sweep is not the folder we made, and every run re-adds the shortcuts
++ *     into a directory it cannot see.
++ *
++ * Returns 1 = usable, 0 = refused (caller falls back to the desktop and says
++ * so; a refusal must never silently mean "the desktop", which is how 150 icons
++ * reappear on a machine that asked for a folder).
++ */
++SCD_UNUSED static int scd_name_ok(const char *name)
++{
++    int i, n = 0;
++
++    if (!name || !name[0])
++        return 0;
++    while (name[n])
++        n++;
++    if (n > SCD_NAME_MAX)
++        return 0;
++    if (name[0] == ' ' || name[n - 1] == ' ' || name[n - 1] == '.')
++        return 0;
++    for (i = 0; i < n; i++) {
++        unsigned char c = (unsigned char)name[i];
++        if (c < 0x20)
++            return 0;
++        if (c == '\\' || c == '/' || c == ':' || c == '*' || c == '?' ||
++            c == '"'  || c == '<' || c == '>' || c == '|')
++            return 0;
++    }
++    if (name[0] == '.' && (n == 1 || (n == 2 && name[1] == '.')))
++        return 0;
++    return 1;
++}
++
++/*
++ * Build "<parent>\<name>". Returns 1 on success, 0 if the name is refused, the
++ * parent is empty, or the result would not fit in `cap` - never a truncated
++ * path. A truncated directory path is the one failure mode that could have the
++ * sweep delete files from somewhere else entirely.
++ */
++SCD_UNUSED static int scd_join(const char *parent, const char *name,
++                               char *out, int cap)
++{
++    int p = 0, n = 0, i;
++
++    if (out && cap > 0)
++        out[0] = 0;
++    if (!out || cap <= 0 || !parent || !parent[0] || !scd_name_ok(name))
++        return 0;
++    while (parent[p])
++        p++;
++    while (name[n])
++        n++;
++    /* one '\' between them, unless the parent already ends in one */
++    if (parent[p - 1] == '\\')
++        p--;
++    if (p + 1 + n + 1 > cap)
++        return 0;
++    for (i = 0; i < p; i++)
++        out[i] = parent[i];
++    out[p] = '\\';
++    for (i = 0; i < n; i++)
++        out[p + 1 + i] = name[i];
++    out[p + 1 + n] = 0;
++    return 1;
++}
++
++#endif /* RETRO_SHORTCUTDIR_H */
+diff --git a/agent/src/gamesync.c b/agent/src/gamesync.c
+index dcefe20f..c70fe55d 100644
+--- a/agent/src/gamesync.c
++++ b/agent/src/gamesync.c
+@@ -54,6 +54,7 @@
+ #include "../shared/deskset.h"
+ #include "../shared/gsstall.h"
+ #include "../shared/piffull.h"
++#include "../shared/shortcutdir.h"
+ 
+ #include <windows.h>
+ #include <string.h>
+@@ -2976,6 +2977,78 @@ static int gs_desktop_dir(char *out, DWORD cch)
+     return 0;
+ }
+ 
++/* ---- ShortcutFolder: one folder on the desktop, not 150 loose icons -------
++ * HKLM\Software\RetroAgent\ShortcutFolder (REG_SZ) names a folder on the
++ * desktop that every shortcut this module writes goes into - the games AND the
++ * operator's tools. Absent or empty = the desktop itself, as before. The name
++ * is validated by agent/shared/shortcutdir.h, which refuses a PATH: one
++ * registry value must not be able to aim the end-of-run sweep (which deletes)
++ * at a system directory.
++ *
++ * A configured value that is REFUSED falls back to the desktop and SAYS SO.
++ * Silently meaning "the desktop" is how 150 icons come back on a box that
++ * asked for a folder - the complaint this answers. */
++static int gs_shortcut_folder(char *out, DWORD cch)
++{
++    HKEY  h;
++    char  v[SCD_NAME_MAX + 8];
++    DWORD type = 0, sz = sizeof(v) - 1;
++    int   have = 0;
++
++    out[0] = 0;
++    memset(v, 0, sizeof(v));
++    if (RegOpenKeyExA(HKEY_LOCAL_MACHINE, "Software\\RetroAgent", 0, KEY_READ,
++                      &h) == ERROR_SUCCESS) {
++        have = RegQueryValueExA(h, "ShortcutFolder", NULL, &type, (LPBYTE)v,
++                                &sz) == ERROR_SUCCESS && type == REG_SZ;
++        RegCloseKey(h);
++    }
++    v[sizeof(v) - 1] = 0;
++    if (!have || !v[0])
++        return 0;                         /* not configured - the desktop */
++    if (!scd_name_ok(v)) {
++        log_msg(LOG_GS, "ShortcutFolder \"%.70s\" is not a usable folder NAME "
++                        "(a path, an illegal character, or a trailing space or "
++                        "dot Windows would strip) - shortcuts go on the desktop",
++                v);
++        return 0;
++    }
++    lstrcpynA(out, v, (int)cch);
++    return 1;
++}
++
++/* Where a shortcut goes: the ShortcutFolder when one is configured (created if
++ * it is not there yet), otherwise the desktop exactly as before. */
++static int gs_link_dir(char *out, DWORD cch)
++{
++    char desk[MAX_PATH], name[SCD_NAME_MAX + 8], dir[MAX_PATH];
++
++    if (!gs_desktop_dir(desk, sizeof(desk)))
++        return 0;
++    if (!gs_shortcut_folder(name, sizeof(name)) ||
++        !scd_join(desk, name, dir, sizeof(dir))) {
++        lstrcpynA(out, desk, (int)cch);
++        return 1;
++    }
++    if (!gs_file_exists(dir) && !CreateDirectoryA(dir, NULL) &&
++        GetLastError() != ERROR_ALREADY_EXISTS) {
++        log_msg(LOG_GS, "ShortcutFolder: could not create %s (%lu) - shortcuts "
++                        "go on the desktop", dir, GetLastError());
++        lstrcpynA(out, desk, (int)cch);
++        return 1;
++    }
++    lstrcpynA(out, dir, (int)cch);
++    return 1;
++}
++
++/* 1 when the shortcuts live in a folder rather than on the desktop. Then the
++ * desktop is NOT ours: it is neither sampled, nor swept, nor re-arranged. */
++static int gs_links_in_folder(void)
++{
++    char name[SCD_NAME_MAX + 8];
++    return gs_shortcut_folder(name, sizeof(name));
++}
++
+ /* Find real icon artwork for a shortcut whose target may be a .bat.
+  *
+  * A .bat has no icon resources at all, so a shortcut pointing its icon at one
+@@ -3418,7 +3491,7 @@ static void gs_tool_shortcut(const char *exe, const char *name, const char *icon
+         log_msg(LOG_GS, "%s: no shell link support - no shortcut", name);
+         return;
+     }
+-    if (!gs_desktop_dir(desktop, sizeof(desktop))) {
++    if (!gs_link_dir(desktop, sizeof(desktop))) {
+         log_msg(LOG_GS, "%s: cannot locate the desktop - no shortcut", name);
+         return;
+     }
+@@ -3533,6 +3606,21 @@ static void gs_desk_snapshot(void)
+ {
+     char desk[MAX_PATH], userdesk[MAX_PATH];
+ 
++    /* SHORTCUTS IN A FOLDER: SAMPLE AND SWEEP THE FOLDER, NEVER THE DESKTOP.
++     * The sweep moves every .lnk/.pif/.url this run did not put back into
++     * C:\retro-desktop-backup. That is right on a fleet box, whose desktop is
++     * ours to curate, and it is vandalism on a machine where the desktop
++     * belongs to somebody - which is precisely the kind of machine that asks
++     * for a folder (.139, the Win11 copier host, 2026-11-08). Scoping the
++     * sample to the folder keeps the stale-shortcut cleanup working inside it
++     * and makes touching either desktop impossible rather than unlikely. */
++    if (gs_links_in_folder()) {
++        if (gs_link_dir(desk, sizeof(desk))) {
++            lstrcpynA(g_gs_desk_common, desk, sizeof(g_gs_desk_common));
++            gs_desk_scan_dir(desk, DS_COMMON);
++        }
++        return;                       /* g_gs_desk_user stays empty on purpose */
++    }
+     if (gs_desktop_dir(desk, sizeof(desk))) {
+         lstrcpynA(g_gs_desk_common, desk, sizeof(g_gs_desk_common));
+         gs_desk_scan_dir(desk, DS_COMMON);
+@@ -4245,7 +4333,7 @@ static void gs_shortcut_from_line(const char *dst_dir, const char *title,
+         slash--;
+     *slash = 0;
+ 
+-    if (!gs_ole_load() || !gs_desktop_dir(desktop, sizeof(desktop)))
++    if (!gs_ole_load() || !gs_link_dir(desktop, sizeof(desktop)))
+         return;
+     _snprintf(lnk, sizeof(lnk) - 1, "%s\\%s.lnk", desktop, disp);
+     lnk[sizeof(lnk) - 1] = 0;
+@@ -5679,7 +5767,12 @@ static void gs_run(const char *library)
+     /* The operator's own tools: rewritten in place if they moved, otherwise
+      * claimed as they are - either way the end-of-run sweep keeps them. */
+     gs_place_tool_shortcuts();
+-    gs_stage_wallpapers(library);
++    /* The fleet wallpapers (26 MB into C:\retro-wall) are COSMETIC, and the
++     * games lane (ManageGamesOnly, hostpolicy.h) exists for a modern box that
++     * wants the library and nothing else. retrowall never applies them there,
++     * so staging them would only spend the disk the library needs. */
++    if (host_manages_this_box())
++        gs_stage_wallpapers(library);
+ 
+     EnterCriticalSection(&g_gs_lock);
+     memset(&g_gs, 0, sizeof(g_gs));
+@@ -6158,7 +6251,15 @@ static void gs_run(const char *library)
+      * the counter: icons added, plus icons that were there and really went. */
+     gs_desk_settle_lnks();
+ 
+-    if (gs_desk_changed()) {
++    if (gs_desk_changed() && gs_links_in_folder()) {
++        /* The icons went into a FOLDER, so the desktop's layout is not ours to
++         * re-pack - and auto-arranging somebody's desktop because we added one
++         * folder to it is a change nobody asked for. The folder's own window
++         * keeps whatever view the shell gives it. */
++        log_msg(LOG_GS, "shortcut folder changed (%ld file(s) written, %ld "
++                        "new/removed shortcut(s)) - the desktop layout is left "
++                        "alone", gs_desk_files(), gs_desk_lnks());
++    } else if (gs_desk_changed()) {
+         log_msg(LOG_GS, "desktop changed (%ld file(s) written, %ld new/removed "
+                         "shortcut(s)) - arranging icons",
+                 gs_desk_files(), gs_desk_lnks());
+@@ -6270,9 +6371,10 @@ static int gs_start(const char *library)
+     /* Never copy the retro library onto a modern Windows host (see
+      * gamesync_thread). The GAMESYNC command is already refused there by the
+      * command table; this covers every other caller. */
+-    if (!host_manages_this_box()) {
++    if (!host_games_allowed()) {
+         log_msg(LOG_GS, "not starting: modern Windows host is not managed "
+-                "(HKLM\\Software\\RetroAgent\\ManageModernWindows=1 overrides)");
++                "(HKLM\\Software\\RetroAgent\\ManageModernWindows=1 manages it "
++                "fully; ManageGamesOnly=1 allows the games and nothing else)");
+         return 0;
+     }
+ 
+diff --git a/agent/src/handlers.c b/agent/src/handlers.c
+index 1f0ae20b..3fad4b1c 100644
+--- a/agent/src/handlers.c
++++ b/agent/src/handlers.c
+@@ -32,6 +32,14 @@ typedef struct {
+      * Rows that omit this field get 0 from C's initializer rules, so a NEW
+      * command defaults to ALLOWED. If you add one that reconfigures the host,
+      * set this to 1 - tests/python/test_hostpolicy.py pins the current set.
++     *
++     * 2 = THE GAMES LANE. The command stages or configures the GAME LIBRARY
++     * and nothing else about the host, so it is also allowed on a modern box
++     * carrying ManageGamesOnly=1 (hostpolicy.h). Only GAMESYNC and GAMERES
++     * qualify: both write inside the games folder, each title's own registry
++     * keys and its resolution - which is the whole of "put the retro games on
++     * my modern PC". Anything that touches the THEME, the WALLPAPER, the
++     * DESKTOP LAYOUT, how the box BOOTS or its DRIVERS stays 1.
+      */
+     int         reconfigures_host;
+ } cmd_entry_t;
+@@ -75,9 +83,9 @@ static const cmd_entry_t commands[] = {
+     { "SERVICE",   1, NULL,              handle_service, 0 },
+     { "SMARTINFO",  0, handle_smartinfo,  NULL, 0 },
+     { "GAMEINDEX",  1, NULL,              handle_gameindex, 0 },
+-    { "GAMESYNC",   1, NULL,              handle_gamesync, 1 },
++    { "GAMESYNC",   1, NULL,              handle_gamesync, 2 },
+     { "ICONARRANGE",1, NULL,           handle_iconarrange, 1 },
+-    { "GAMERES",    1, NULL,               handle_gameres, 1 },
++    { "GAMERES",    1, NULL,               handle_gameres, 2 },
+     { "DRVUPDATE",  1, NULL,             handle_drvupdate, 1 },
+     { "HWPROFILE",  1, NULL,             handle_hwprofile, 0 },
+     { "HWPUBLISH",  1, NULL,             handle_hwpublish, 0 },
+@@ -189,14 +197,20 @@ void handle_command(SOCKET sock, const char *cmd, DWORD cmd_len)
+              * each has a genuinely read-only mode worth keeping, so they carry
+              * the same guard on their modifying branch instead.)
+              */
+-            if (entry->reconfigures_host && !host_manages_this_box()) {
++            if (entry->reconfigures_host &&
++                !(entry->reconfigures_host == 2 ? host_games_allowed()
++                                                : host_manages_this_box())) {
+                 char why[256];
+                 _snprintf(why, sizeof(why) - 1,
+                           "%s refused: this is modern Windows and the retro agent "
+                           "does not reconfigure it. Set HKLM\\%s\\%s (DWORD) to 1 "
+-                          "to manage this box anyway.",
++                          "to manage this box anyway%s.",
+                           entry->name, HOSTPOLICY_OVERRIDE_KEY,
+-                          HOSTPOLICY_OVERRIDE_VALUE);
++                          HOSTPOLICY_OVERRIDE_VALUE,
++                          entry->reconfigures_host == 2
++                              ? ", or " HOSTPOLICY_GAMES_VALUE "=1 to allow the "
++                                "games and nothing else"
++                              : "");
+                 why[sizeof(why) - 1] = 0;
+                 log_msg(LOG_MAIN, "%s", why);
+                 send_error_response(sock, why);
+diff --git a/agent/src/hostpolicy.c b/agent/src/hostpolicy.c
+index 9953df0a..df4efcd5 100644
+--- a/agent/src/hostpolicy.c
++++ b/agent/src/hostpolicy.c
+@@ -31,6 +31,7 @@ typedef LONG (WINAPI *RtlGetVersion_t)(HP_RTL_OSVERSIONINFOW *);
+ /* -1 = not yet computed. */
+ static int  g_modern    = -1;
+ static int  g_managed   = -1;
++static int  g_games    = -1;   /* games lane (ManageGamesOnly) */
+ static DWORD g_major    = 0;
+ static DWORD g_minor    = 0;
+ static DWORD g_build    = 0;
+@@ -111,8 +112,8 @@ int host_is_modern_windows(void)
+     return g_modern;
+ }
+ 
+-/* HKLM\Software\RetroAgent\ManageModernWindows == 1 */
+-static int override_set(void)
++/* HKLM\Software\RetroAgent\<name> == 1 */
++static int flag_set(const char *name)
+ {
+     HKEY  k;
+     DWORD val = 0, sz = sizeof(val), type = 0;
+@@ -121,7 +122,7 @@ static int override_set(void)
+     if (RegOpenKeyExA(HKEY_LOCAL_MACHINE, HOSTPOLICY_OVERRIDE_KEY, 0,
+                       KEY_QUERY_VALUE, &k) != ERROR_SUCCESS)
+         return 0;
+-    if (RegQueryValueExA(k, HOSTPOLICY_OVERRIDE_VALUE, NULL, &type,
++    if (RegQueryValueExA(k, name, NULL, &type,
+                          (LPBYTE)&val, &sz) == ERROR_SUCCESS &&
+         type == REG_DWORD && val == 1)
+         on = 1;
+@@ -129,6 +130,11 @@ static int override_set(void)
+     return on;
+ }
+ 
++static int override_set(void)
++{
++    return flag_set(HOSTPOLICY_OVERRIDE_VALUE);
++}
++
+ int host_manages_this_box(void)
+ {
+     if (g_managed >= 0)
+@@ -155,6 +161,29 @@ int host_manages_this_box(void)
+     return g_managed;
+ }
+ 
++int host_games_allowed(void)
++{
++    if (g_games >= 0)
++        return g_games;
++
++    if (host_manages_this_box()) {
++        g_games = 1;                      /* fully managed: everything is on */
++    } else if (flag_set(HOSTPOLICY_GAMES_VALUE)) {
++        log_msg(LOG_POLICY, "modern Windows (%lu.%lu build %lu) with HKLM\\%s\\%s=1 "
++                            "- the GAMES may be deployed here; nothing else about "
++                            "this host is touched (no theme, wallpaper, "
++                            "screensaver, desktop sweep, icon arrange, autologon "
++                            "or driver install)",
++                (unsigned long)g_major, (unsigned long)g_minor,
++                (unsigned long)g_build,
++                HOSTPOLICY_OVERRIDE_KEY, HOSTPOLICY_GAMES_VALUE);
++        g_games = 1;
++    } else {
++        g_games = 0;
++    }
++    return g_games;
++}
++
+ /*
+  * Log each distinct `what` once. The wallpaper keep-loop asks every 5 minutes
+  * and command handlers ask on every request; without this the log becomes the
+diff --git a/agent/src/hostpolicy.h b/agent/src/hostpolicy.h
+index e97a51e8..09ed5b4d 100644
+--- a/agent/src/hostpolicy.h
++++ b/agent/src/hostpolicy.h
+@@ -51,6 +51,24 @@
+ #define HOSTPOLICY_OVERRIDE_KEY   "Software\\RetroAgent"
+ #define HOSTPOLICY_OVERRIDE_VALUE "ManageModernWindows"
+ 
++/* HKLM\Software\RetroAgent\ManageGamesOnly (DWORD) - THE NARROW LANE.
++ *
++ * 1 = on a modern box, permit the GAMES and nothing else: the GAMESYNC and
++ * GAMERES commands, the library copy, each title's install.reg and its
++ * per-monitor resolution. Everything that changes the HOST stays refused -
++ * no theme, no wallpaper, no screensaver, no desktop sweep, no icon
++ * re-arrange, no autologon, no driver installs - and no startup pass runs
++ * at all, so a reboot changes nothing and the sync is on demand only.
++ *
++ * It exists because the full override is all-or-nothing, and "put the retro
++ * games on my Windows 11 desktop machine" is a reasonable ask that must not
++ * cost the operator their theme, their wallpaper and their own desktop
++ * shortcuts (the sweep MOVES those). Pair it with ShortcutFolder
++ * (agent/shared/shortcutdir.h) so the icons land in one folder.
++ *
++ * Absent or 0 (the default) = hands off, as before. */
++#define HOSTPOLICY_GAMES_VALUE    "ManageGamesOnly"
++
+ /* The first Windows major version treated as "modern". 10 covers Windows 10
+  * and 11 (Windows 11 still reports major 10; it is identified by build >=
+  * 22000, which does not matter here - both are modern). Windows 7 is 6.1 and
+@@ -75,6 +93,20 @@ int host_is_modern_windows(void);
+  */
+ int host_manages_this_box(void);
+ 
++/*
++ * 1 = the GAMES may be deployed here: either this box is fully managed, or it
++ * is a modern box with ManageGamesOnly=1. NEVER a licence to change anything
++ * else about the host - every other caller must keep asking
++ * host_manages_this_box().
++ *
++ * Cached like the rest, so the registry is read once per process. A box whose
++ * flag is set while the agent is running therefore needs a RESTART, which is
++ * deliberate: the flag decides what a whole run of the agent may do, and
++ * re-reading it mid-run would let a GAMESYNC start under one policy and finish
++ * under another.
++ */
++int host_games_allowed(void);
++
+ /*
+  * Guard for a named piece of host-changing work.
+  *
+diff --git a/agent/src/qbinds.c b/agent/src/qbinds.c
+index 84ef9b5e..40210676 100644
+--- a/agent/src/qbinds.c
++++ b/agent/src/qbinds.c
+@@ -452,7 +452,11 @@ int qbinds_apply_title(const char *dst_dir, const char *title, int *not_executed
+ 
+     if (not_executed)
+         *not_executed = 0;
+-    if (!t || !host_manages_this_box())
++    /* The games lane (ManageGamesOnly) covers this: FLEETKEY.CFG is written
++     * inside the title's own gamedir, like the resolution pass beside it, and
++     * is part of what makes a staged Quake work as the fleet expects. Nothing
++     * about the HOST changes. */
++    if (!t || !host_games_allowed())
+         return 0;
+     qbinds_init();
+     mode = qb_switch(&present, &raw);
+diff --git a/scripts/gamegate/overrides.txt b/scripts/gamegate/overrides.txt
+index 9eeaacdd..e7e61125 100644
+--- a/scripts/gamegate/overrides.txt
++++ b/scripts/gamegate/overrides.txt
+@@ -75,3 +75,26 @@ d931bfe6c33fae5e	DOS-Screamer2	no	broken build: its cracked STARTH.EXE hangs in
+ d931bfe6c33fae5e	Flight-BlueAngels	no	WRONG GAME: the staged zip is Magic Bytes' Blue Angel 69 (a strip board game), not Accolade's Blue Angels flight sim - the only copy on the share (VM sweep review, 2026-09-30)
+ d931bfe6c33fae5e	Flight-Retribution	no	does not run yet: in a Win98 DOS box MEMCHECK sees 2 MB of XMS and refuses (RET8 run directly page-faults near 2 GB under DOS/4GW 1.92); in real DOS in the Win98 build VM RET8 and RET4 hang after the DOS/4GW banner, with DOS16M=:8M too (2026-09-30) - try once on the real P166 with someone there
+ d931bfe6c33fae5e	Flight-MSFS51	no	FRENCH Flight Simulator 5.1 - it stops at a fatal "unable to lock XMS memory" in the Win98 build VM; the English 5.0 is Flight-MSFS50 (2026-09-30)
++#
++# .139 (DESKTOP-CH9EU7O, i5-8400 + GTX 1070 Ti, Windows 11 - the copier host).
++# It is a MODERN box, run in the games lane (ManageGamesOnly + ShortcutFolder,
++# agent 1.99.0): the games only, every icon in one desktop folder, nothing else
++# about the host touched. .139 does not fit the library: ONE disk, 31.9 GB free, and the staged library is 59 GB (2026-11-08, the user asked for the retro games on this Win11 box). These are the 18 largest titles; dropping them lands 98 titles in 22.7 GB and leaves 9 GB free. Free ~40 GB on C: and delete these lines to get them.
++a5d9dc4bc339847e	BF1942	no	.139 does not fit the library: ONE disk, 31.9 GB free, and the staged library is 59 GB (2026-11-08, the user asked for the retro games on this Win11 box). These are the 18 largest titles; dropping them lands 98 titles in 22.7 GB and leaves 9 GB free. Free ~40 GB on C: and delete these lines to get them.
++a5d9dc4bc339847e	Descent3	no	.139 does not fit the library: ONE disk, 31.9 GB free, and the staged library is 59 GB (2026-11-08, the user asked for the retro games on this Win11 box). These are the 18 largest titles; dropping them lands 98 titles in 22.7 GB and leaves 9 GB free. Free ~40 GB on C: and delete these lines to get them.
++a5d9dc4bc339847e	Doom3	no	.139 does not fit the library: ONE disk, 31.9 GB free, and the staged library is 59 GB (2026-11-08, the user asked for the retro games on this Win11 box). These are the 18 largest titles; dropping them lands 98 titles in 22.7 GB and leaves 9 GB free. Free ~40 GB on C: and delete these lines to get them.
++a5d9dc4bc339847e	FarCry	no	.139 does not fit the library: ONE disk, 31.9 GB free, and the staged library is 59 GB (2026-11-08, the user asked for the retro games on this Win11 box). These are the 18 largest titles; dropping them lands 98 titles in 22.7 GB and leaves 9 GB free. Free ~40 GB on C: and delete these lines to get them.
++a5d9dc4bc339847e	Halo	no	.139 does not fit the library: ONE disk, 31.9 GB free, and the staged library is 59 GB (2026-11-08, the user asked for the retro games on this Win11 box). These are the 18 largest titles; dropping them lands 98 titles in 22.7 GB and leaves 9 GB free. Free ~40 GB on C: and delete these lines to get them.
++a5d9dc4bc339847e	Halo2	no	.139 does not fit the library: ONE disk, 31.9 GB free, and the staged library is 59 GB (2026-11-08, the user asked for the retro games on this Win11 box). These are the 18 largest titles; dropping them lands 98 titles in 22.7 GB and leaves 9 GB free. Free ~40 GB on C: and delete these lines to get them.
++a5d9dc4bc339847e	JediAcademy	no	.139 does not fit the library: ONE disk, 31.9 GB free, and the staged library is 59 GB (2026-11-08, the user asked for the retro games on this Win11 box). These are the 18 largest titles; dropping them lands 98 titles in 22.7 GB and leaves 9 GB free. Free ~40 GB on C: and delete these lines to get them.
++a5d9dc4bc339847e	MaxPayne	no	.139 does not fit the library: ONE disk, 31.9 GB free, and the staged library is 59 GB (2026-11-08, the user asked for the retro games on this Win11 box). These are the 18 largest titles; dropping them lands 98 titles in 22.7 GB and leaves 9 GB free. Free ~40 GB on C: and delete these lines to get them.
++a5d9dc4bc339847e	RedAlert2	no	.139 does not fit the library: ONE disk, 31.9 GB free, and the staged library is 59 GB (2026-11-08, the user asked for the retro games on this Win11 box). These are the 18 largest titles; dropping them lands 98 titles in 22.7 GB and leaves 9 GB free. Free ~40 GB on C: and delete these lines to get them.
++a5d9dc4bc339847e	RedFaction	no	.139 does not fit the library: ONE disk, 31.9 GB free, and the staged library is 59 GB (2026-11-08, the user asked for the retro games on this Win11 box). These are the 18 largest titles; dropping them lands 98 titles in 22.7 GB and leaves 9 GB free. Free ~40 GB on C: and delete these lines to get them.
++a5d9dc4bc339847e	Shogo	no	.139 does not fit the library: ONE disk, 31.9 GB free, and the staged library is 59 GB (2026-11-08, the user asked for the retro games on this Win11 box). These are the 18 largest titles; dropping them lands 98 titles in 22.7 GB and leaves 9 GB free. Free ~40 GB on C: and delete these lines to get them.
++a5d9dc4bc339847e	SoldierOfFortune2	no	.139 does not fit the library: ONE disk, 31.9 GB free, and the staged library is 59 GB (2026-11-08, the user asked for the retro games on this Win11 box). These are the 18 largest titles; dropping them lands 98 titles in 22.7 GB and leaves 9 GB free. Free ~40 GB on C: and delete these lines to get them.
++a5d9dc4bc339847e	StarCraft	no	.139 does not fit the library: ONE disk, 31.9 GB free, and the staged library is 59 GB (2026-11-08, the user asked for the retro games on this Win11 box). These are the 18 largest titles; dropping them lands 98 titles in 22.7 GB and leaves 9 GB free. Free ~40 GB on C: and delete these lines to get them.
++a5d9dc4bc339847e	SystemShock2	no	.139 does not fit the library: ONE disk, 31.9 GB free, and the staged library is 59 GB (2026-11-08, the user asked for the retro games on this Win11 box). These are the 18 largest titles; dropping them lands 98 titles in 22.7 GB and leaves 9 GB free. Free ~40 GB on C: and delete these lines to get them.
++a5d9dc4bc339847e	TiberianSun	no	.139 does not fit the library: ONE disk, 31.9 GB free, and the staged library is 59 GB (2026-11-08, the user asked for the retro games on this Win11 box). These are the 18 largest titles; dropping them lands 98 titles in 22.7 GB and leaves 9 GB free. Free ~40 GB on C: and delete these lines to get them.
++a5d9dc4bc339847e	UT2003	no	.139 does not fit the library: ONE disk, 31.9 GB free, and the staged library is 59 GB (2026-11-08, the user asked for the retro games on this Win11 box). These are the 18 largest titles; dropping them lands 98 titles in 22.7 GB and leaves 9 GB free. Free ~40 GB on C: and delete these lines to get them.
++a5d9dc4bc339847e	UT2004	no	.139 does not fit the library: ONE disk, 31.9 GB free, and the staged library is 59 GB (2026-11-08, the user asked for the retro games on this Win11 box). These are the 18 largest titles; dropping them lands 98 titles in 22.7 GB and leaves 9 GB free. Free ~40 GB on C: and delete these lines to get them.
++a5d9dc4bc339847e	WCProphecy	no	.139 does not fit the library: ONE disk, 31.9 GB free, and the staged library is 59 GB (2026-11-08, the user asked for the retro games on this Win11 box). These are the 18 largest titles; dropping them lands 98 titles in 22.7 GB and leaves 9 GB free. Free ~40 GB on C: and delete these lines to get them.
+diff --git a/tests/README.md b/tests/README.md
+index 536d413a..6ae7dc27 100644
+--- a/tests/README.md
++++ b/tests/README.md
+@@ -827,3 +827,4 @@ value the stack never reads is not offered, and nothing needs a reboot.
+ | **ICD 0.1.84: Glide opens on the drawable's top-level window** (2026-10-03, clean-room lane) - DirectDraw exclusive mode refuses a WS_CHILD (SetCooperativeLevel -> 0x80070057), so a game drawing into a child of its own window (Serious Sam TFE, ogl_bExclusive=0, style 0x56000000) got no context; wglCreateContext hands Glide GetAncestor(hWnd, GA_ROOT) for a child and keeps the drawable for size, subclassing and bookkeeping. TFE on a child canvas: 79.1 fps on .124 | clean-room lane | `python/test_icd_child_window_source.py` |
+ | **Hexen II's 1024x768 cap is per box** (2026-10-02, staged library) - the share's launchers cap glh2 at 1024x768 because .240's ATI driver refused every larger mode; on .124 our driver's mode list has 1280x960 and glh2 ran it (ICD board open at 1280x960x32@85 in SLI, menu rendered, clean quit). `h2_uncap` re-runs FLEETRES without the cap only where the 3dfx card drives the screen; .124 now builds 1280x960, .123 still 1024x768 | staged library | `python/test_hexen2_uncap.py` |
+ | **ICD 0.1.83: the build tag lives in GL_VERSION, never GL_RENDERER** (2026-10-03, clean-room lane) - id Tech 3 (`r_lastValidRenderer`) and Torque remember the renderer string and drop to their low preset when it changes, so a build number there reset Quake III, RtCW, SoF II, JKA and Tribes 2 after every update; GL_VERSION is Mesa's answer + `[voodoo-cleanroom 0.1.N]` (re-entry guarded), the build refuses a tag in the renderer; the bench reads the tag from either line and stages THIS checkout's ICD (it had staged the main tree's 0.1.76 over .124's system ICD) | clean-room lane / bench tooling | `python/test_icd_build_tag_source.py`, `python/test_v56k_bench.py`, `python/test_v56k_tune.py` |
++| **150 loose game icons on somebody's Windows 11 desktop, or none at all** (2026-11-08, agent 1.99.0) - the user asked for the retro library on `.139` (the Win11 copier host) "with all the shortcuts in a directory on the desktop". `ManageModernWindows=1` was the only way in and it turns on everything, including the sweep, which MOVES the operator's own desktop `.lnk`s into `C:\retro-desktop-backup`. Two narrow settings instead: `ManageGamesOnly` (a third `reconfigures_host` value, `2` - GAMESYNC and GAMERES only, no startup pass, nothing cosmetic) and `ShortcutFolder` (a folder NAME, validated: a path is refused because the sweep follows it and deletes; a trailing space or dot is refused because Windows strips it, so the folder we sweep would not be the folder we made). A folder also scopes the snapshot to the folder and skips the desktop arrange | agent | `native/test_shortcutdir.c`, `python/test_shortcut_folder.py`, `python/test_hostpolicy.py` |
+diff --git a/tests/native/test_shortcutdir.c b/tests/native/test_shortcutdir.c
+new file mode 100644
+index 00000000..06b6daf2
+--- /dev/null
++++ b/tests/native/test_shortcutdir.c
+@@ -0,0 +1,162 @@
++/* test_shortcutdir.c - TRUE-SOURCE: compiles the REAL
++ * agent/shared/shortcutdir.h (HKLM\Software\RetroAgent\ShortcutFolder - one
++ * folder on the desktop instead of 150 loose game icons). agent 1.99.0.
++ *
++ * WHY EACH REFUSAL IS A TEST AND NOT A STYLE RULE. The sweep (deskset.h)
++ * DELETES - it moves every .lnk/.pif/.url a run did not put back into
++ * C:\retro-desktop-backup - and with a folder configured the sweep follows
++ * wherever this module points. So:
++ *
++ *   - a value holding a PATH must be refused, not joined: "..\..\Windows" or
++ *     "C:\Windows\System32" in one registry value would otherwise aim the
++ *     sweep at a system directory, reachable by typo;
++ *   - a TRAILING SPACE OR DOT must be refused, because Windows silently strips
++ *     those when it creates the directory - the folder we then look in and
++ *     sweep is not the folder we made, so every run re-adds every shortcut to
++ *     a directory it cannot see and the icon-change gate never settles at 0;
++ *   - a path that does not FIT must fail, never truncate: a truncated
++ *     directory path is the one failure mode that has the sweep delete files
++ *     from somewhere else entirely.
++ *
++ * Also asserts the fallback contract: a refused name returns 0 and writes no
++ * path, so the caller falls back to the desktop LOUDLY. A refusal that quietly
++ * meant "the desktop" is how 150 icons reappear on a machine that asked for a
++ * folder - the exact complaint this feature answers.
++ */
++#include "munit.h"
++#include <string.h>
++#include <stdio.h>
++
++#include "../../agent/shared/shortcutdir.h"
++
++#define DESK "C:\\Documents and Settings\\All Users\\Desktop"
++
++TEST(t_an_ordinary_folder_name_is_taken)
++{
++    char out[SCD_PATH_MAX];
++
++    CHECK_EQ_I(scd_name_ok("Retro Games"), 1);
++    CHECK_EQ_I(scd_name_ok("Games"), 1);
++    CHECK_EQ_I(scd_name_ok("Games (retro)"), 1);   /* parens are fine in a DIR */
++    CHECK_EQ_I(scd_join(DESK, "Retro Games", out, sizeof(out)), 1);
++    CHECK(strcmp(out, DESK "\\Retro Games") == 0, "joined path");
++}
++
++TEST(t_a_path_is_not_a_folder_name)
++{
++    char out[SCD_PATH_MAX];
++
++    /* Each of these would redirect the whole shortcut set - and the sweep. */
++    CHECK_EQ_I(scd_name_ok("..\\..\\Windows"), 0);
++    CHECK_EQ_I(scd_name_ok("C:\\Windows\\System32"), 0);
++    CHECK_EQ_I(scd_name_ok("Games\\Retro"), 0);
++    CHECK_EQ_I(scd_name_ok("Games/Retro"), 0);
++    CHECK_EQ_I(scd_name_ok(".."), 0);
++    CHECK_EQ_I(scd_name_ok("."), 0);
++    CHECK_EQ_I(scd_name_ok("C:"), 0);
++
++    /* ...and a refused name produces NO path at all. */
++    CHECK_EQ_I(scd_join(DESK, "..\\..\\Windows", out, sizeof(out)), 0);
++    CHECK_EQ_I((int)out[0], 0);
++    CHECK_EQ_I(scd_join(DESK, "C:\\Windows\\System32", out, sizeof(out)), 0);
++    CHECK_EQ_I((int)out[0], 0);
++}
++
++TEST(t_names_windows_would_silently_rewrite_are_refused)
++{
++    /* CreateDirectory("Games ") makes "Games"; we would then sweep "Games " -
++     * which does not exist - and re-add every shortcut on every run. */
++    CHECK_EQ_I(scd_name_ok("Games "), 0);
++    CHECK_EQ_I(scd_name_ok("Games."), 0);
++    CHECK_EQ_I(scd_name_ok(" Games"), 0);
++    /* An inner space or dot is kept by Windows and is allowed. */
++    CHECK_EQ_I(scd_name_ok("Retro Games"), 1);
++    CHECK_EQ_I(scd_name_ok("Games.v2"), 1);
++}
++
++TEST(t_illegal_and_unmatchable_characters_are_refused)
++{
++    char bad[8];
++
++    CHECK_EQ_I(scd_name_ok("Game*s"), 0);
++    CHECK_EQ_I(scd_name_ok("Game?s"), 0);
++    CHECK_EQ_I(scd_name_ok("Game\"s"), 0);
++    CHECK_EQ_I(scd_name_ok("Game<s"), 0);
++    CHECK_EQ_I(scd_name_ok("Game>s"), 0);
++    CHECK_EQ_I(scd_name_ok("Game|s"), 0);
++    /* A control character cannot be typed in the shell and the sweep's
++     * case-insensitive name compare would never match it back. */
++    snprintf(bad, sizeof(bad), "Ga%ces", 7);
++    CHECK_EQ_I(scd_name_ok(bad), 0);
++}
++
++TEST(t_empty_means_the_desktop_as_before)
++{
++    char out[SCD_PATH_MAX];
++
++    CHECK_EQ_I(scd_name_ok(""), 0);
++    CHECK_EQ_I(scd_name_ok(NULL), 0);
++    CHECK_EQ_I(scd_join(DESK, "", out, sizeof(out)), 0);
++}
++
++TEST(t_a_name_too_long_is_refused_not_truncated)
++{
++    char long_name[SCD_NAME_MAX + 8];
++    char ok_name[SCD_NAME_MAX + 1];
++    char out[SCD_PATH_MAX];
++
++    memset(long_name, 'G', sizeof(long_name) - 1);
++    long_name[sizeof(long_name) - 1] = 0;
++    CHECK_EQ_I(scd_name_ok(long_name), 0);
++
++    memset(ok_name, 'G', SCD_NAME_MAX);
++    ok_name[SCD_NAME_MAX] = 0;
++    CHECK_EQ_I(scd_name_ok(ok_name), 1);          /* exactly at the limit */
++    CHECK_EQ_I(scd_join(DESK, ok_name, out, sizeof(out)), 1);
++}
++
++TEST(t_a_path_that_does_not_fit_fails_rather_than_truncating)
++{
++    char out[24];
++    char deep[SCD_PATH_MAX];
++    char tiny[4];
++
++    /* The joined path is longer than the buffer: 0, and NOTHING written. */
++    CHECK_EQ_I(scd_join(DESK, "Retro Games", out, sizeof(out)), 0);
++    CHECK_EQ_I((int)out[0], 0);
++
++    /* A near-MAX_PATH desktop plus a folder name: still refused, not cut. */
++    memset(deep, 'd', sizeof(deep) - 1);
++    deep[0] = 'C'; deep[1] = ':'; deep[2] = '\\';
++    deep[sizeof(deep) - 1] = 0;
++    CHECK_EQ_I(scd_join(deep, "Retro Games", out, sizeof(out)), 0);
++
++    /* Degenerate buffers must not be written through. */
++    CHECK_EQ_I(scd_join(DESK, "Games", tiny, sizeof(tiny)), 0);
++    CHECK_EQ_I(scd_join(DESK, "Games", out, 0), 0);
++    CHECK_EQ_I(scd_join(DESK, "Games", NULL, sizeof(out)), 0);
++}
++
++TEST(t_a_parent_ending_in_a_backslash_does_not_double_it)
++{
++    char out[SCD_PATH_MAX];
++
++    /* SHGetFolderPath does not return a trailing slash, but a root does:
++     * "C:\" + "Games" must be "C:\Games", not "C:\\Games", or the sweep's
++     * name compare and the shell disagree about the directory. */
++    CHECK_EQ_I(scd_join("C:\\", "Games", out, sizeof(out)), 1);
++    CHECK(strcmp(out, "C:\\Games") == 0, "no doubled separator");
++    CHECK_EQ_I(scd_join("", "Games", out, sizeof(out)), 0);
++    CHECK_EQ_I(scd_join(NULL, "Games", out, sizeof(out)), 0);
++}
++
++MUNIT_MAIN("shortcutdir (ShortcutFolder: one folder, not 150 icons)", {
++    RUN(t_an_ordinary_folder_name_is_taken);
++    RUN(t_a_path_is_not_a_folder_name);
++    RUN(t_names_windows_would_silently_rewrite_are_refused);
++    RUN(t_illegal_and_unmatchable_characters_are_refused);
++    RUN(t_empty_means_the_desktop_as_before);
++    RUN(t_a_name_too_long_is_refused_not_truncated);
++    RUN(t_a_path_that_does_not_fit_fails_rather_than_truncating);
++    RUN(t_a_parent_ending_in_a_backslash_does_not_double_it);
++})
+diff --git a/tests/python/test_hostpolicy.py b/tests/python/test_hostpolicy.py
+index 0f4e04f4..557b7f7d 100644
+--- a/tests/python/test_hostpolicy.py
++++ b/tests/python/test_hostpolicy.py
+@@ -130,12 +130,66 @@ def test_startup_appliers_are_guarded(path, func, what):
+     s = read(SRC / path)
+     body = _function_body(s, func)
+     assert body is not None, f"{func} not found in {path}"
+-    assert "host_policy_skip" in body or "host_manages_this_box" in body, (
++    assert ("host_policy_skip" in body or "host_manages_this_box" in body
++            or "host_games_allowed" in body), (
+         f"{func} ({what}) runs without consulting hostpolicy - it would apply "
+         f"on a Windows 11 box"
+     )
+ 
+ 
++# The GAMES LANE (ManageGamesOnly, agent 1.99.0). These entry points may settle
++# for host_games_allowed() instead of host_manages_this_box(), because all they
++# touch is the game library: the copy, each title's own install.reg, its
++# resolution and its key binds. EVERY OTHER PATH ABOVE MUST STILL DEMAND FULL
++# MANAGEMENT - the lane exists so "put the retro games on my Windows 11 box"
++# does not cost the operator their theme, their wallpaper and their own desktop
++# shortcuts (the sweep MOVES those), and a path that quietly joined this list
++# would give all of that away again.
++GAMES_LANE_OK = {
++    ("gamesync.c", "gs_start"),
++    ("qbinds.c", "qbinds_apply_title"),
++}
++
++
++@pytest.mark.parametrize(
++    "path,func",
++    [(p, f) for p, f, _ in [
++        ("retrowall.c", "retrowall_apply_startup", ""),
++        ("retrowall.c", "retrowall_thread", ""),
++        ("sysfix.c", "sysfix_apply_startup", ""),
++        ("gamesync.c", "gamesync_thread", ""),
++        ("watchdog.c", "watchdog_thread", ""),
++        ("autoupdate.c", "update_retro_chat", ""),
++        ("clockfix.c", "clockfix_thread", ""),
++        ("monpower.c", "monpower_apply_startup", ""),
++        ("qbinds.c", "qbinds_startup", ""),
++        ("ipxsetup.c", "ipxsetup_thread", ""),
++    ]],
++)
++def test_only_the_games_lane_may_settle_for_host_games_allowed(path, func):
++    """A host-changing path must not accept the narrow games flag."""
++    assert (path, func) not in GAMES_LANE_OK
++    body = _function_body(read(SRC / path), func)
++    assert body is not None, f"{func} not found in {path}"
++    if "host_games_allowed" in body:
++        raise AssertionError(
++            f"{func} ({path}) accepts ManageGamesOnly. That flag means 'the "
++            f"games and nothing else' - this path changes the HOST, so it must "
++            f"ask host_manages_this_box()/host_policy_skip()."
++        )
++
++
++def test_the_games_lane_paths_really_use_it():
++    """...and the two that are supposed to be in the lane actually are."""
++    for path, func in sorted(GAMES_LANE_OK):
++        body = _function_body(read(SRC / path), func)
++        assert body is not None, f"{func} not found in {path}"
++        assert "host_games_allowed" in body, (
++            f"{func} ({path}) is meant to work on a ManageGamesOnly box and "
++            f"does not consult host_games_allowed()"
++        )
++
++
+ # Commands that RECONFIGURE THE HOST as a fleet box. Deliberately NOT the
+ # general remote-control primitives (EXEC, UPLOAD, REGWRITE, NETMAP, SERVICE,
+ # REBOOT...): those are the operator's own hands on their own machine, and
+@@ -151,18 +205,31 @@ EXPECTED_RECONFIGURING = {
+ }
+ 
+ 
+-def _flagged_commands():
++# Of those, the ones whose whole effect is the GAME LIBRARY, so they are also
++# allowed on a modern box carrying ManageGamesOnly=1 (flag 2, agent 1.99.0).
++EXPECTED_GAMES_LANE = {"GAMESYNC", "GAMERES"}
++
++
++def _flagged_commands(flags=("1", "2")):
+     s = read(HANDLERS_C)
+     start = s.index("static const cmd_entry_t commands[] = {")
+     end = s.index("};", start)
+     found = set()
+     for line in s[start:end].split("\n"):
+         m = re.match(r'\s*\{\s*"([A-Z_]+)"\s*,.*,\s*(\d)\s*\}\s*,?\s*$', line)
+-        if m and m.group(2) == "1":
++        if m and m.group(2) in flags:
+             found.add(m.group(1))
+     return found
+ 
+ 
++def test_the_games_lane_is_exactly_gamesync_and_gameres():
++    """Both directions. An EXTRA lane-2 row hands a modern box something that
++    changes it for a flag that promises only the games; a MISSING one means
++    'put the retro games on my Win11 PC' needs the all-or-nothing override,
++    which also skins the box."""
++    assert _flagged_commands(flags=("2",)) == EXPECTED_GAMES_LANE
++
++
+ def test_reconfiguring_commands_are_flagged():
+     """The flagged set is exactly what we decided - no more, no less.
+ 
+@@ -180,6 +247,10 @@ def test_dispatch_enforces_the_flag():
+     assert "reconfigures_host" in body and "host_manages_this_box" in body, (
+         "handle_command does not check the flag; every flagged command would run"
+     )
++    assert "host_games_allowed" in body, (
++        "handle_command does not act on the lane-2 flag, so GAMESYNC and "
++        "GAMERES are refused on a ManageGamesOnly box the setting exists for"
++    )
+ 
+ 
+ @pytest.mark.parametrize(
+@@ -275,9 +346,12 @@ def test_gamesync_thread_asks_the_policy_before_doing_anything():
+ 
+ 
+ def test_gs_start_asks_the_policy_before_starting_a_worker():
++    """gs_start is in the GAMES LANE (1.99.0) - a modern box with
++    ManageGamesOnly=1 may sync the library - but it must still ask BEFORE it
++    spawns the worker, or a refused box copies 59 GB and is told afterwards."""
+     body = _function_body(read(SRC / "gamesync.c"), "gs_start")
+     assert body is not None
+-    assert body.index("host_manages_this_box") < body.index("CreateThread(")
++    assert body.index("host_games_allowed") < body.index("CreateThread(")
+ 
+ 
+ def test_hwprofile_reports_the_host_policy():
+diff --git a/tests/python/test_shortcut_folder.py b/tests/python/test_shortcut_folder.py
+new file mode 100644
+index 00000000..265d40e7
+--- /dev/null
++++ b/tests/python/test_shortcut_folder.py
+@@ -0,0 +1,141 @@
++"""ShortcutFolder: one folder on the desktop, not 150 loose icons (agent 1.99.0).
++
++THE ASK (2026-11-08). "Have gamesync run for all the retro games to this
++computer and place all the shortcuts into a directory on the desktop as opposed
++to all of the shortcuts to the games themselves" - sent from ``.139``, the
++Windows 11 copier host. A fleet box's desktop IS the game menu, so 150 loose
++icons are correct there; somebody's daily-driver desktop is not ours to fill.
++
++WHY THIS IS MORE THAN A PATH CHANGE, which is what this file pins. Three other
++mechanisms in ``gs_run()`` are about the DESKTOP, and once our icons are not on
++it they must not act on it:
++
++* **the sweep** (``agent/shared/deskset.h``) MOVES every .lnk/.pif/.url a run
++  did not put back into ``C:\\retro-desktop-backup``. On a machine whose desktop
++  belongs to a person - exactly the kind that asks for a folder - that is
++  vandalism, and it is silent: the files are in a folder, not deleted, so
++  nobody notices until they look for a shortcut. So with a folder configured
++  the run samples and sweeps THE FOLDER, and ``g_gs_desk_user`` is never set.
++* **auto arrange** re-packs the desktop. Not ours to re-pack either.
++* **the wallpapers** (26 MB into ``C:\\retro-wall``) are cosmetic and
++  ``retrowall`` never applies them in the games lane, so staging them would
++  only spend the disk the library needs.
++
++The name validation itself is compiled for real by
++``tests/native/test_shortcutdir.c``. What a unit test cannot see is WHERE in
++``gs_run()`` each of these is decided - which is the part that would break
++quietly - so that is what this file asserts.
++"""
++
++import re
++from pathlib import Path
++
++REPO = Path(__file__).resolve().parents[2]
++SRC = REPO / "agent" / "src"
++GAMESYNC = SRC / "gamesync.c"
++SHORTCUTDIR = REPO / "agent" / "shared" / "shortcutdir.h"
++
++
++def _code() -> str:
++    src = GAMESYNC.read_text(errors="replace")
++    src = re.sub(r"/\*.*?\*/", " ", src, flags=re.S)
++    return re.sub(r"//[^\n]*", " ", src)
++
++
++def _body(code: str, signature: str) -> str:
++    start = code.index(signature)
++    while True:
++        brace, semi = code.find("{", start), code.find(";", start)
++        if brace != -1 and (semi == -1 or brace < semi):
++            break
++        start = code.index(signature, start + 1)
++    depth = 0
++    for j in range(brace, len(code)):
++        if code[j] == "{":
++            depth += 1
++        elif code[j] == "}":
++            depth -= 1
++            if depth == 0:
++                return code[brace:j + 1]
++    raise AssertionError(signature)
++
++
++def test_the_decision_module_is_the_one_that_is_compiled():
++    """gamesync.c uses shortcutdir.h rather than its own copy of the rules."""
++    code = _code()
++    assert '#include "../shared/shortcutdir.h"' in GAMESYNC.read_text(errors="replace")
++    assert "scd_name_ok" in code and "scd_join" in code
++
++
++def test_every_shortcut_writer_asks_for_the_link_dir():
++    """BOTH writers - the games and the operator's tools.
++
++    "all the shortcuts" was the ask, and a tools-only exception would leave
++    Retro Agent and Retro Chat icons on a Windows 11 desktop, which is the same
++    complaint in miniature.
++    """
++    code = _code()
++    for sig in ("static void gs_tool_shortcut(const char *exe",
++                "static void gs_shortcut_from_line("):
++        body = _body(code, sig)
++        assert "gs_link_dir(" in body, f"{sig} does not use gs_link_dir()"
++        assert "gs_desktop_dir(" not in body, (
++            f"{sig} still builds its path from the desktop directly, so a "
++            f"configured ShortcutFolder would not hold its shortcuts"
++        )
++
++
++def test_a_folder_scopes_the_sample_to_the_folder():
++    """The sweep can only remove what the snapshot sampled, so scoping the
++    snapshot is what makes touching either desktop impossible."""
++    body = _body(_code(), "static void gs_desk_snapshot(void)")
++    assert "gs_links_in_folder()" in body, (
++        "gs_desk_snapshot() does not ask whether the shortcuts live in a "
++        "folder, so it samples the user's desktop and the end-of-run sweep "
++        "moves their own shortcuts into C:\\retro-desktop-backup"
++    )
++    # The folder branch must RETURN before the two desktop scans.
++    folder_at = body.index("gs_links_in_folder()")
++    user_at = body.index("gs_user_desktop_dir(")
++    assert folder_at < user_at
++    assert "return" in body[folder_at:user_at]
++
++
++def test_the_desktop_layout_is_left_alone_when_the_icons_are_in_a_folder():
++    body = _body(_code(), "static void gs_run(const char *library)")
++    m = re.search(r"if \(gs_desk_changed\(\)[^)]*\)", body)
++    assert m, "the icon-rebuild gate moved - re-check this assertion"
++    assert "gs_links_in_folder()" in m.group(0), (
++        "gs_run() auto-arranges the desktop even when every shortcut it wrote "
++        "went into a folder"
++    )
++
++
++def test_the_wallpapers_are_not_staged_outside_full_management():
++    body = _body(_code(), "static void gs_run(const char *library)")
++    m = re.search(r"if \(host_manages_this_box\(\)\)\s*gs_stage_wallpapers\(", body)
++    assert m, (
++        "gs_run() stages 26 MB of fleet wallpapers unconditionally - on a "
++        "games-lane box retrowall never applies them, so that is pure disk"
++    )
++
++
++def test_a_path_in_the_value_cannot_reach_the_sweep():
++    """The sweep DELETES, and it follows gs_link_dir(). A value holding a path
++    must be refused by the module gamesync.c actually calls - this is the
++    source-side half of tests/native/test_shortcutdir.c."""
++    h = SHORTCUTDIR.read_text(errors="replace")
++    for ch in ("'\\\\'", "'/'", "':'"):
++        assert ch in h, f"shortcutdir.h does not refuse {ch} in a folder name"
++    body = _body(_code(), "static int gs_link_dir(char *out, DWORD cch)")
++    assert "scd_join(" in body, "gs_link_dir() builds its path without scd_join()"
++
++
++def test_a_refused_or_absent_value_falls_back_to_the_desktop():
++    """...and loudly. A refusal that quietly meant "the desktop" is how 150
++    icons reappear on the box that asked for a folder."""
++    body = _body(_code(), "static int gs_shortcut_folder(char *out, DWORD cch)")
++    assert "ShortcutFolder" in body and "REG_SZ" in body
++    assert "log_msg" in body, "a refused ShortcutFolder value says nothing"
++    link = _body(_code(), "static int gs_link_dir(char *out, DWORD cch)")
++    assert link.count("gs_desktop_dir(") >= 1, "no desktop fallback"

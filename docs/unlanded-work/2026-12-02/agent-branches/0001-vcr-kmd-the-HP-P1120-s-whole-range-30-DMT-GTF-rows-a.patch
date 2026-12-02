@@ -1,0 +1,1286 @@
+From c74147d710b7fb3a896d7e3e22f43a51391401d4 Mon Sep 17 00:00:00 2001
+From: voidsstr <voidsstr@users.noreply.github.com>
+Date: Sun, 27 Sep 2026 23:37:31 -0400
+Subject: [PATCH] vcr-kmd: the HP P1120's whole range - 30 DMT/GTF rows, a 2X
+ width guard, its monitor INF (clean-room lane)
+
+The HP P1120 now on .124 (EDID HWP22D3, HP part D8915) states H 30-121 kHz,
+V 48-160 Hz, under 300 MHz - its EDID range descriptor, HP's manual (max
+1800x1440@80, recommended 1600x1200@85) and XP's own monitor3.inf (D8915,
+Mode1 30.0-121.0,48.0-160.0) agree. 160 Hz is its ceiling, not "above 200".
+
+The table stopped well short of that: 640x480/800x600 at 120 Hz, 1024x768 at
+100, 1280x1024 at 85, nothing past 1920x1440. Thirty rows appended (no older
+index moves), VESA DMT where the standard has the mode (1400x1050@60/75/85,
+1792x1344@60/75, 1856x1392@60/75), else VESA GTF default parameters:
+640x480 and 800x600 @70/140/150/160, 1024x768@120/140, 1152x864@120,
+1280x960 and 1280x1024 @70/100, 1400x1050@70/100, 1792x1344@70/85,
+1856x1392@70, 1920x1440@70, 2048x1536@60/65. tools/vesa_timings.py is the
+generator (GTF step for step, equal to X.org's gtf); the suite holds every
+row of the section to it.
+
+Every one of the P1120's 300 modes programs - the PLL's real clock, and in
+2X the CRTC's own line - inside 30-121 kHz / 48-160 Hz / 300 MHz with no
+slack. GTF's 640x480@160 clock put the PLL at 160.085 Hz, so that row
+carries the PLL step inside (72784 kHz, 159.85 Hz).
+
+vcr_mode_check refuses a 2X timing whose width is not whole 16-px
+characters: 2X halves the CRTC, so 1800x1440 (HP's rated maximum, 2X at
+every rate the tube accepts) would show 1792 columns, and 1400x1050@85 on a
+Voodoo 3, 1392. Every older row is in 16s, so no list changes but those.
+
+The Sony, Dell and default gain only rows inside their ranges (each P1120
+row pinned offered/refused per monitor); the Gateway VX1120 (same range,
+360 MHz) gets exactly the P1120's list. Flip test: the 2X short-line count
++1 on each chip (DMT 1792x1344@75, htotal 2456).
+
+inf/vcrp1120.inf: the EDID's ranges with MaxResolution 2048,1536 (monitor3.inf
+caps at 1800,1440, which XP's mode pruning applies to 1856x1392 and up).
+Registry only; prepared, NOT installed - the box is the main session's.
+
+Offline only: nothing switched or deployed on .124 (read-only REGREADs of the
+monitor's Enum/Class keys). No 2X mode has run on the VSA-100 on record; the
+paced live test is next, with the user present.
+
+Tests: native test_vcr_kmd_edid.c (k_hp_p1120 fixture, serials blanked),
+test_vcr_kmd_modes.c, test_vcr_kmd_flip.c; python test_vcr_kmd_p1120_modes.py.
+golden_compare: 123/123 vendor modes still identical.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ tests/README.md                               |   1 +
+ tests/native/test_vcr_kmd_edid.c              | 259 +++++++++++++++++-
+ tests/native/test_vcr_kmd_flip.c              |   8 +-
+ tests/native/test_vcr_kmd_modes.c             | 103 ++++++-
+ tests/python/test_vcr_kmd_p1120_modes.py      | 229 ++++++++++++++++
+ voodoo-cleanroom/vcr-kmd/README.md            |  64 ++++-
+ voodoo-cleanroom/vcr-kmd/common/vcr_modes.c   |  75 ++++-
+ voodoo-cleanroom/vcr-kmd/inf/vcrp1120.inf     |  68 +++++
+ .../vcr-kmd/tools/vesa_timings.py             | 251 +++++++++++++++++
+ 9 files changed, 1044 insertions(+), 14 deletions(-)
+ create mode 100644 tests/python/test_vcr_kmd_p1120_modes.py
+ create mode 100644 voodoo-cleanroom/vcr-kmd/inf/vcrp1120.inf
+ create mode 100644 voodoo-cleanroom/vcr-kmd/tools/vesa_timings.py
+
+diff --git a/tests/README.md b/tests/README.md
+index 2c6d31da..281ad8a3 100644
+--- a/tests/README.md
++++ b/tests/README.md
+@@ -236,6 +236,7 @@ Fixes in **OUR stack** (MesaFX ICD `retro3dfx-gl` 0.1.x, agent, client):
+ | vcr-kmd text on the 2D engine (2026-09-27, clean-room lane; 86Box Voodoo3 bed, not yet on silicon). DrvTextOut used to hand every call to EngTextOut; a call `vcr_text_gate` accepts (R2_COPYPEN both ways, solid brushes, no anti-aliased/ClearType glyphs, 8/16/32 bpp, engine usable, and `Diag\Accel2DText = 1` - OPT-IN, default off: on the bed the engine path drew fewer glyphs/s than the software path it replaces, ~100-115k vs ~138k at 16 bpp, and the in-box driver ~275k) is drawn by the engine: the opaque rectangle as a fill, the visible parts of every glyph OR-ed on the CPU into ONE 1 bpp mask per clip rectangle (per band of rows that fits 16 KB) and sent as a host-to-screen blit (HOST_BLT \| TRANSPARENT \| ROP 0xCC, no GO; srcFormat 1 bpp + SRC_PACK_8, no swizzle = 0x00400000; exactly ceil(ceil(w/8)*h/4) launch dwords, the first byte lowest), then underline/strike-out as fills; clipping done by cutting and shifting rows on the CPU, never by the clip registers; anything else, or a glyph without bits, or an engine that gave up, redrawn whole by EngTextOut (correct because every accepted call is COPYPEN). Native: every glyph 1..40 x 1..9 clipped every way, random padding, the bitmap and the mask against PROT_NONE pages (a read or a write past either faults), the exact dword count, the naive whole-glyph stream proven wrong, strings through complex clips and through the mask with buffers from one row up, the gate's reasons in order, the command/format words. Glue: the switch -> VCR_INFO_F_NO_TEXT2D (0x40, read at every IOCTL_VCR_INFO) -> text_off; command after size/place and before data; bounded FIFO credit (`text_fifo_waits`); GDI's order opaque/glyphs/extras; VCR_ESC_2D_STATS read-only; gdilab's text test (28 cases vs GDI's software rendering, engine counters around each) and bench. Bed: 0 bad at 8/16/32 bpp, every case on the engine; Accel2DText=0 -> 0 engine calls; glyphs/s BELOW the CPU path there (86Box wakes its FIFO thread 100 us after a full 31-entry PCI FIFO: ~3 waits a call, the whole cost) | vcr-kmd | `native/test_vcr_kmd_text.c`, `python/test_vcr_kmd_text.py` |
+ | vcr-kmd and the V5 6000's 256 MB VBIOS mode (64 MB a chip, 2026-09-27; offline, not yet on silicon in that mode): memBase1 decodes TWICE a chip's memory (linear half + tiled half). The boot path narrowed it to a fixed 64 MB - dos_mode.c's value for 32 MB chips - BEFORE sizing the memory, so at 64 MB/chip the tiled half was cut off and the slaves' shared memBase1 (master + mb1) landed on the master's upper 64 MB. Now the memory is sized first and memBase1 = 2 x it (`vcr_pcidec_index`, vcr_regs.h: 32 MB/chip -> 64 MB index 4, 64 MB/chip -> 128 MB index 0); `vcr_sli_map_slaves` gets the size through `vcr_sli_io.fb_bytes` (0 = the 32 MB board, byte-identical to before), widens a decode narrowed for 32 MB, refuses a size the field cannot express before any write; the LFB window must hold 4 x the memory. 32 MB/chip boards: the same 0x45 / 0x00011445 decodes as before | vcr-kmd | `native/test_vcr_kmd_sli.c` (decode table, 64 MB/chip placement at +128 MB with 0x05 / 0x00001405, widening, refusal, explicit 32 MB = legacy), `python/test_vcr_kmd_sli_glue.py::test_memBase1_follows_the_chips_memory_for_the_256mb_vbios_mode` |
+ | vcr-kmd: an idle V5 6000 slave keeps its DAC syncs tristated (2026-09-27, found on .124). Glide's close writes 0 to every chip's cfgVideoCtrl0 through HWCEXT_PCI_OP, and the guard lets a zero through - so the three slaves (video processor and DAC off) drove HSYNC/VSYNC against the master and the monitor lost sync: a dark screen while the PC ran on. Restored on the box by the kernel's own SLI-off (`vcrctl sliaa 4 1 0 0 1` then `sliaa off`: slaves back to 0x03000000, the picture back). Now `vcr_sli_poke_adjust` forces both tristate bits into any PCI_OP write to an idle slave's cfgVideoCtrl0 (byte/word writes covering bits 24-25 too; the master, a live slave and other registers unchanged), and every mode set with no SLI session re-tristates a slave found driving (reads only otherwise) | vcr-kmd | `native/test_vcr_kmd_sli.c` (`an_idle_slave_keeps_its_syncs_tristated_whatever_a_pci_op_writes`, the cfg 0 close replay: slaves end 0x03000000, 097b1f7 left 0), `python/test_vcr_kmd_sli_glue.py::test_idle_slaves_keep_their_syncs_tristated` |
++| vcr-kmd and the HP P1120 21" CRT (HWP22D3, 2026-09-27, clean-room lane; offline, the live test is the main session's, paced, with the user present). The monitor states H 30-121 kHz / V 48-160 Hz / 300 MHz (its EDID, HP's manual, XP's own monitor3.inf) - 160 Hz is its ceiling, not "above 200". The table stopped well short (640x480/800x600 at 120 Hz, 1024x768 at 100, 1280x1024 at 85, nothing past 1920x1440); 30 rows appended (no older index moves), VESA DMT where it has the mode (1400x1050@60/75/85, 1792x1344@60/75, 1856x1392@60/75) else VESA GTF default parameters (`tools/vesa_timings.py`, equal to X.org's `gtf`): 640x480 and 800x600 @70/140/150/160, 1024x768@120/140, 1152x864@120, 1280x960 and 1280x1024 @70/100, 1400x1050@70/100, 1792x1344@70/85, 1856x1392@70, 1920x1440@70, 2048x1536@60/65. Every mode the P1120 is offered programs (PLL clock, and the CRTC's own line in 2X) inside 30-121 kHz / 48-160 Hz / 300 MHz with NO slack - GTF's 640x480@160 clock put the PLL at 160.085 Hz, so that row runs the PLL step inside (72784 kHz, 159.85 Hz). A 2X timing whose width is not whole 16-px characters is refused (`vcr_mode_check`): 2X halves the CRTC, so 1800x1440 - HP's rated maximum, 2X at every rate it accepts - would show 1792 columns, and 1400x1050@85 on a Voodoo 3 1392. The Sony CPD-G200, Dell E2414H and the default gain only rows inside their ranges (each P1120 row offered exactly where the range takes it); the Gateway VX1120 (same range, 360 MHz) gets exactly the P1120's list. `inf/vcrp1120.inf`: the EDID's ranges, MaxResolution 2048,1536 (monitor3.inf caps at 1800,1440, which XP's pruning would apply to 1856x1392 and up) | vcr-kmd | `native/test_vcr_kmd_edid.c` (`the_hp_p1120_parses`, `the_hp_p1120_gets_its_whole_range`, `the_p1120_rows_stay_off_every_narrower_monitor`; fixture `k_hp_p1120`, serials blanked), `native/test_vcr_kmd_modes.c` (`two_x_needs_a_width_in_whole_16_pixel_characters`, `the_p1120_rows_on_the_v5_6000`), `native/test_vcr_kmd_flip.c` (2X short-line count +1 each chip: DMT 1792x1344@75), `python/test_vcr_kmd_p1120_modes.py` (the section = the generator, GTF = X.org `gtf`, the host gate, the INF) |
+ | h5 Glide AA-TRACE (fork voidsstr/retro3dfx-glide 0b21976 + e767d89, 2026-09-27, clean-room lane): opt-in `FX_GLIDE_TRACE=<level>` step trace of the SLI/AA open, the AA LFB read and the close, each line flushed to the disk before the hardware access it names (level 1 = file writes only; 2 = plus a bounded grFinish after each FIFO step, only inside grSstWinOpen; `FX_GLIDE_TRACE_CFG=1` = the PCI_OP config dumps; `FX_GLIDE_NO_PLUGIN=1` = no 3dfxspl3.dll), read from the process environment only. The first edit did not compile (two extra ')' in glfb.c), pushed the SLI/AA escape out of test_h5_sli_aa_result_is_recorded's window, read the registry, and traced inside the MMX loop with live MMX state | Glide h5 | `python/test_h5_glide_trace.py` (i686 -fsyntax-only of glfb.c/gsst.c/minihwc.c, every hardware step of the open bracketed, EMMS before the MMX loop's trace call) |
+ | h5 Glide SLIAA-GUARD (fork 631221b + 7736039 + e767d89, 2026-09-27): cfg 1 on the 4-chip V5 6000 sent {4 chips, no SLI, 2-sample AA, analog}, a shape no kernel has a video-mux branch for, and froze .124 on AmigaMerlin's kernel and on vcr-kmd. Now unprogrammable tuples are refused before the mode set and again just before the escape; the kernel's refusal is honoured and the display GIVEN BACK (HWCRLSEXCLUSIVE + hwcResetVideo) after a 3 s hold (the vcr_pace floor); a READ lock in multi-chip AA is refused unless `RETRO_GLIDE_AA_LFB_READ=1`; no master reset on a busy multi-chip SLI/AA board; cfg 0/2/5 requests byte-identical | Glide h5 + vcr-kmd | `native/test_h5_sliaa_tuple.c` (every request for numChips {1,2,4} x cfg 0-8 is one vcr_sli_combo_ok accepts; old cfg 1 = {4,0,1,0,1}), `python/test_h5_sliaa_guards.py` (where each guard sits) |
+ | glidelab `--trace N` / `--trace-cfg`, the effective SLI/AA config as our Glide reads it (env/HKCU/HKLM), refusal of an AA open on a Glide without RETRO3DFX_SLIAA_GUARD (rc 13); glidelab_run `--trace` (old trace deleted before, downloaded after), `--collect` for after a power cycle (downloads, reads every Glide registry location, banners an armed AA value, `--restore-cfg 0\|2\|5`), the staged DLL's md5/markers in the plan line, an AA `--cfg` put back after the session; glide_env no longer truncates at 96 bytes (2026-09-27) | vcr-kmd tools | `python/test_glidelab_trace.py` |
+diff --git a/tests/native/test_vcr_kmd_edid.c b/tests/native/test_vcr_kmd_edid.c
+index 64d97041..13af4e2a 100644
+--- a/tests/native/test_vcr_kmd_edid.c
++++ b/tests/native/test_vcr_kmd_edid.c
+@@ -7,7 +7,9 @@
+  * the vendor ran 60 - measured 4-5 % slower at fill-bound resolutions on the
+  * V5 6000 (2026-09-26) - and a monitor whose range stops short of a listed
+  * rate is driven out of range. Fixtures: the three monitors .124's registry
+- * holds EDIDs for (serials blanked).
++ * held EDIDs for, and the HP P1120 read live from it on 2026-09-27 (serials
++ * blanked) - whose 121 kHz / 160 Hz range the table's P1120 section fills
++ * without handing any of it to the narrower three.
+  *
+  * And the fallback (vcr_mon_select / vcr_mon_boot, miniport/vcrmp_ddc.c
+  * VcrMonitorInit): the list used to be UNFILTERED whenever the EDID could not
+@@ -74,6 +76,21 @@ static const vcr_u8 k_sony_cpd_g200[128] = {
+     0x00, 0x30, 0x0a, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x00, 0xd1,
+ };
+ 
++/* HP P1120 (HWP22D3), the 21" FD Trinitron on .124 since 2026-09-27: read
++ * live by `vcrctl info`, serial numbers blanked (the ID serial and the 0xFF
++ * descriptor) and the checksum recomputed. EDID 1.2, range descriptor
++ * H 30-121 kHz / V 48-160 Hz / 300 MHz - what HP's manual states too. */
++static const vcr_u8 k_hp_p1120[128] = {
++    0x00, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0x00, 0x22, 0xf0, 0xd3, 0x22, 0x00, 0x00, 0x00, 0x00,
++    0x07, 0x0b, 0x01, 0x02, 0x0e, 0x28, 0x1e, 0x96, 0xe8, 0x0c, 0xc9, 0xa0, 0x57, 0x47, 0x9b, 0x27,
++    0x12, 0x48, 0x4c, 0x24, 0x43, 0x00, 0xc2, 0x94, 0xa9, 0x4f, 0x81, 0x99, 0x61, 0x59, 0x45, 0x59,
++    0x31, 0x59, 0x01, 0x01, 0x01, 0x01, 0xa6, 0x59, 0x40, 0x30, 0x62, 0xb0, 0x32, 0x40, 0x40, 0xc0,
++    0x13, 0x00, 0x84, 0x23, 0x11, 0x00, 0x00, 0x1e, 0x00, 0x00, 0x00, 0xfc, 0x00, 0x48, 0x50, 0x20,
++    0x50, 0x31, 0x31, 0x32, 0x30, 0x0a, 0x20, 0x20, 0x20, 0x20, 0x00, 0x00, 0x00, 0xff, 0x00, 0x30,
++    0x0a, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x00, 0x00, 0x00, 0xfd,
++    0x00, 0x30, 0xa0, 0x1e, 0x79, 0x1e, 0x00, 0x0a, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x00, 0xd5,
++};
++
+ static const vcr_hwcaps k_v5 = { VCR_DEV_VSA100, 350000, 262000, 261, 32u << 20, 0x118000, 0,
+                                  0, 0, 0, 0, 0 };
+ 
+@@ -691,6 +708,243 @@ TEST(vcr_info_reports_the_source_at_its_end) {
+     CHECK_EQ_U(VCR_MON_SRC_DEFAULT, 4);
+ }
+ 
++/* ---- the HP P1120 (2026-09-27) --------------------------------------------------- */
++
++/* The rows the P1120 section of vcr_timings[] adds: VESA DMT where the
++ * standard has the mode, else GTF (tools/vesa_timings.py). */
++static const unsigned k_p1120_rows[][3] = {
++    { 640, 480, 70 }, { 640, 480, 140 }, { 640, 480, 150 }, { 640, 480, 160 },
++    { 800, 600, 70 }, { 800, 600, 140 }, { 800, 600, 150 }, { 800, 600, 160 },
++    { 1024, 768, 120 }, { 1024, 768, 140 }, { 1152, 864, 120 },
++    { 1280, 960, 70 }, { 1280, 960, 100 }, { 1280, 1024, 70 }, { 1280, 1024, 100 },
++    { 1400, 1050, 60 }, { 1400, 1050, 70 }, { 1400, 1050, 75 }, { 1400, 1050, 85 },
++    { 1400, 1050, 100 },
++    { 1792, 1344, 60 }, { 1792, 1344, 70 }, { 1792, 1344, 75 }, { 1792, 1344, 85 },
++    { 1856, 1392, 60 }, { 1856, 1392, 70 }, { 1856, 1392, 75 },
++    { 1920, 1440, 70 }, { 2048, 1536, 60 }, { 2048, 1536, 65 },
++};
++#define N_P1120_ROWS (sizeof k_p1120_rows / sizeof k_p1120_rows[0])
++
++/* .124 as it runs now: the V5 6000 in its 256 MB mode, 64 MB a chip */
++static vcr_hwcaps v5_256(void)
++{
++    vcr_hwcaps h = k_v5;
++    h.fb_bytes = 64u << 20;
++    return h;
++}
++
++static vcr_hwcaps with_monitor(const vcr_u8 *edid)
++{
++    vcr_edid_info e;
++    vcr_hwcaps h = v5_256();
++    vcr_edid_parse(edid, 128, &e);
++    vcr_hwcaps_set_monitor(&h, &e);
++    return h;
++}
++
++static unsigned top_refresh(const vcr_hwcaps *h, unsigned w, unsigned hh)
++{
++    vcr_mode m[400];
++    vcr_u32 n = vcr_modes_build(h, m, 400), i;
++    unsigned top = 0;
++    for (i = 0; i < n; i++) {
++        const vcr_timing *t = &vcr_timings[m[i].timing];
++        if (t->w == w && t->h == hh && t->refresh > top)
++            top = t->refresh;
++    }
++    return top;
++}
++
++TEST(the_hp_p1120_parses) {
++    vcr_edid_info p, s, d, g;
++    CHECK(vcr_edid_parse(k_hp_p1120, 128, &p), "HP P1120");
++    CHECK(!strcmp(p.pnpid, "HWP") && p.product == 0x22d3, "HWP22D3 - XP's MONITOR\\HWP22D3");
++    CHECK(!strcmp(p.name, "HP P1120"), "name");
++    CHECK_EQ_U(p.version, 1); CHECK_EQ_U(p.revision, 2);
++    CHECK(!p.digital, "analog");
++    CHECK_EQ_U(p.width_cm, 40); CHECK_EQ_U(p.height_cm, 30);
++    /* the range descriptor - and HP's manual: 30-121 kHz, 48-160 Hz, < 300 MHz */
++    CHECK(p.has_range, "declares ranges");
++    CHECK_EQ_U(p.vmin_hz, 48); CHECK_EQ_U(p.vmax_hz, 160);
++    CHECK_EQ_U(p.hmin_khz, 30); CHECK_EQ_U(p.hmax_khz, 121);
++    CHECK_EQ_U(p.max_pixclk_khz, 300000);
++    /* its preferred timing: DMT 1600x1200@85, 229.5 MHz, 106.25 kHz */
++    CHECK_EQ_U(p.pref_w, 1600); CHECK_EQ_U(p.pref_h, 1200);
++    CHECK_EQ_U(p.pref_pixclk_khz, 229500);
++    CHECK_EQ_U(p.pref_hfreq_hz, 106250);
++    CHECK(p.pref_refresh_mhz > 84990 && p.pref_refresh_mhz < 85010, "85 Hz");
++    /* the fixture carries no serial number: the ID serial and the 0xFF text */
++    CHECK(!k_hp_p1120[12] && !k_hp_p1120[13] && !k_hp_p1120[14] && !k_hp_p1120[15], "ID serial");
++    CHECK(k_hp_p1120[90 + 3] == 0xff && k_hp_p1120[90 + 5] == '0' && k_hp_p1120[90 + 6] == 0x0a,
++          "0xFF descriptor blanked as the other fixtures");
++    /* a monitor of its own, not one the envelope has met */
++    vcr_edid_parse(k_sony_cpd_g200, 128, &s);
++    vcr_edid_parse(k_dell_e2414h, 128, &d);
++    vcr_edid_parse(k_gateway_vx1120, 128, &g);
++    CHECK_EQ_U(vcr_mon_id(&p), (0x22f0u & 0x7fff) | (0x22d3u << 16));
++    CHECK(vcr_mon_id(&p) != vcr_mon_id(&s) && vcr_mon_id(&p) != vcr_mon_id(&d) &&
++          vcr_mon_id(&p) != vcr_mon_id(&g), "distinct");
++    {
++        vcr_mon_range r;
++        CHECK_EQ_U(vcr_mon_select(&p, NULL, 0, &r), VCR_MON_SRC_EDID);   /* mon_src 1 */
++        CHECK(r.hmax_khz == 121 && r.vmax_hz == 160 && r.max_pixclk_khz == 300000, "in force");
++    }
++}
++
++TEST(the_hp_p1120_gets_its_whole_range) {
++    vcr_hwcaps h = with_monitor(k_hp_p1120);
++    vcr_mode m[400];
++    vcr_u32 n = vcr_modes_build(&h, m, 400), i;
++    unsigned b, k;
++    static const unsigned depths[3] = { 8, 16, 32 };
++    CHECK_EQ_U(h.mon_hmax_khz, 121);
++    CHECK_EQ_U(h.mon_vmax_hz, 160);
++    /* every row the section adds, at every depth */
++    for (k = 0; k < N_P1120_ROWS; k++) {
++        CHECK(vcr_timing_find(k_p1120_rows[k][0], k_p1120_rows[k][1], k_p1120_rows[k][2]) >= 0,
++              "the row is in the table");
++        for (b = 0; b < 3; b++)
++            if (!offered(&h, k_p1120_rows[k][0], k_p1120_rows[k][1], k_p1120_rows[k][2],
++                         depths[b])) {
++                fprintf(stderr, "    %ux%ux%u@%u not offered to the P1120\n",
++                        k_p1120_rows[k][0], k_p1120_rows[k][1], depths[b], k_p1120_rows[k][2]);
++                munit_fails++;
++            }
++    }
++    /* the top of each resolution: fixed. Old (the table before this section):
++     * 640x480 and 800x600 stopped at 120 Hz, 1024x768 at 100, 1280x1024 at
++     * 85, and nothing past 1920x1440 */
++    CHECK_EQ_U(top_refresh(&h, 640, 480), 160);
++    CHECK_EQ_U(top_refresh(&h, 800, 600), 160);
++    CHECK_EQ_U(top_refresh(&h, 1024, 768), 140);        /* 150 Hz is 125.7 kHz */
++    CHECK_EQ_U(top_refresh(&h, 1152, 864), 120);
++    CHECK_EQ_U(top_refresh(&h, 1280, 960), 100);
++    CHECK_EQ_U(top_refresh(&h, 1280, 1024), 100);       /* 120 Hz is 131 kHz */
++    CHECK_EQ_U(top_refresh(&h, 1400, 1050), 100);
++    CHECK_EQ_U(top_refresh(&h, 1600, 1200), 85);        /* its recommended mode */
++    CHECK_EQ_U(top_refresh(&h, 1792, 1344), 85);
++    CHECK_EQ_U(top_refresh(&h, 1856, 1392), 75);
++    CHECK_EQ_U(top_refresh(&h, 1920, 1440), 75);
++    CHECK_EQ_U(top_refresh(&h, 2048, 1536), 65);        /* 70 Hz is 315 MHz */
++    /* no 1800x1440 (HP's rated maximum): 2X at every rate, and 1800 px is not
++     * whole 2X characters (test_vcr_kmd_modes.c) */
++    CHECK_EQ_I(vcr_timing_find(1800, 1440, 0), -1);
++    /* 32 bpp at 2048x1536 on a 64 MB chip */
++    CHECK(offered(&h, 2048, 1536, 65, 32), "12 MB of desktop");
++    /* This tube accepts every row the table has, at every depth. */
++    CHECK_EQ_U(n, vcr_ntimings * 3);
++    /* And by what the chip will PROGRAM - the PLL's clock, and the CRTC's own
++     * line, which in 2X can be a character shorter than the table's - every
++     * mode is inside the monitor's word with NO slack: the driver's half-unit
++     * allowance for EDID rounding is not needed on this monitor anywhere. */
++    for (i = 0; i < n; i++) {
++        const vcr_timing *t = &vcr_timings[m[i].timing];
++        vcr_modeset s;
++        vcr_u32 chars, px, vtot, hscan, vscan;
++        CHECK_EQ_I(vcr_mode_compute(&h, t, m[i].bpp, &s), 0);
++        chars = (s.crtc[0] | ((vcr_u32)(s.crtc_ext[0] & 1) << 8)) + 5;
++        px = chars * (s.twox ? 16 : 8);
++        vtot = (vcr_u32)t->h * ((t->flags & VCR_T_DBLSCAN) ? 2 : 1) + t->vfp + t->vsync + t->vbp;
++        hscan = s.pix_khz_actual * 1000u / px;
++        vscan = (vcr_u32)((unsigned long long)hscan * 1000u / vtot);
++        if (s.pix_khz_actual > 300000 || s.hfreq_hz > 121000 || s.hfreq_hz < 30000 ||
++            s.refresh_mhz > 160000 || s.refresh_mhz < 48000 || hscan > 121000 ||
++            vscan > 160000) {
++            fprintf(stderr, "    %ux%u@%u programs %u kHz / %u Hz H / %u mHz (scan %u / %u)\n",
++                    t->w, t->h, t->refresh, s.pix_khz_actual, s.hfreq_hz, s.refresh_mhz, hscan,
++                    vscan);
++            munit_fails++;
++        }
++    }
++}
++
++TEST(the_p1120_rows_stay_off_every_narrower_monitor) {
++    /* the Sony CPD-G200 (96 kHz / 120 Hz / 260 MHz) and the Dell E2414H
++     * (83 kHz / 76 Hz / 170 MHz) gain only rows inside their own ranges */
++    static const unsigned sony_yes[][3] = {
++        { 640, 480, 70 }, { 800, 600, 70 }, { 1280, 960, 70 }, { 1280, 1024, 70 },
++        { 1400, 1050, 60 }, { 1400, 1050, 70 }, { 1400, 1050, 75 }, { 1400, 1050, 85 },
++        { 1792, 1344, 60 }, { 1856, 1392, 60 },
++    };
++    static const unsigned dell_yes[][3] = {
++        { 640, 480, 70 }, { 800, 600, 70 }, { 1280, 960, 70 }, { 1280, 1024, 70 },
++        { 1400, 1050, 60 }, { 1400, 1050, 70 }, { 1400, 1050, 75 },
++    };
++    static const unsigned default_yes[][3] = { { 640, 480, 70 }, { 800, 600, 70 } };
++    static const struct {
++        const char *name;
++        const vcr_u8 *edid;
++        const unsigned (*yes)[3];
++        unsigned nyes;
++        vcr_u32 hmin, hmax, vmin, vmax, pix;
++    } mon[] = {
++        { "Sony CPD-G200", k_sony_cpd_g200, sony_yes, sizeof sony_yes / sizeof sony_yes[0],
++          30, 96, 48, 120, 260000 },
++        { "Dell E2414H", k_dell_e2414h, dell_yes, sizeof dell_yes / sizeof dell_yes[0],
++          30, 83, 56, 76, 170000 },
++        { "default", NULL, default_yes, sizeof default_yes / sizeof default_yes[0],
++          VCR_MON_DEF_HMIN_KHZ, VCR_MON_DEF_HMAX_KHZ, VCR_MON_DEF_VMIN_HZ,
++          VCR_MON_DEF_VMAX_HZ, VCR_MON_DEF_PIXCLK_KHZ },
++    };
++    unsigned k, j, x;
++    for (k = 0; k < sizeof mon / sizeof mon[0]; k++) {
++        vcr_hwcaps h;
++        vcr_mode m[400];
++        vcr_u32 n, i;
++        if (mon[k].edid) {
++            h = with_monitor(mon[k].edid);
++        } else {
++            vcr_mon_range r;
++            vcr_mon_select(NULL, NULL, 0, &r);
++            h = v5_256();
++            vcr_hwcaps_set_range(&h, &r);
++        }
++        CHECK_EQ_U(h.mon_hmax_khz, mon[k].hmax);
++        /* each P1120 row: offered exactly where this monitor's range takes it */
++        for (j = 0; j < N_P1120_ROWS; j++) {
++            int yes = 0, got = offered(&h, k_p1120_rows[j][0], k_p1120_rows[j][1],
++                                       k_p1120_rows[j][2], 16);
++            for (x = 0; x < mon[k].nyes; x++)
++                if (mon[k].yes[x][0] == k_p1120_rows[j][0] &&
++                    mon[k].yes[x][1] == k_p1120_rows[j][1] &&
++                    mon[k].yes[x][2] == k_p1120_rows[j][2])
++                    yes = 1;
++            if (got != yes) {
++                fprintf(stderr, "    %s: %ux%u@%u %s\n", mon[k].name, k_p1120_rows[j][0],
++                        k_p1120_rows[j][1], k_p1120_rows[j][2],
++                        got ? "offered, outside its range" : "refused, inside its range");
++                munit_fails++;
++            }
++            if (!yes)
++                CHECK(refused_by_monitor(&h, k_p1120_rows[j][0], k_p1120_rows[j][1],
++                                         k_p1120_rows[j][2]), "refused as the MONITOR's limit");
++        }
++        /* and nothing in its list, old row or new, is outside its range */
++        n = vcr_modes_build(&h, m, 400);
++        for (i = 0; i < n; i++) {
++            const vcr_timing *t = &vcr_timings[m[i].timing];
++            vcr_u32 hf = vcr_timing_hfreq_hz(t), vf = vcr_timing_vfreq_mhz(t);
++            if (hf > mon[k].hmax * 1000 + 500 || hf + 500 < mon[k].hmin * 1000 ||
++                vf > mon[k].vmax * 1000 + 500 || vf + 500 < mon[k].vmin * 1000 ||
++                t->pixclk_khz > mon[k].pix) {
++                fprintf(stderr, "    %s: %ux%u@%u outside its range\n", mon[k].name, t->w, t->h,
++                        t->refresh);
++                munit_fails++;
++            }
++        }
++    }
++    /* The Gateway VX1120 - the same range as the P1120 but a 360 MHz dot
++     * clock and a 50 Hz floor - gets exactly the P1120's list. */
++    {
++        vcr_hwcaps hp = with_monitor(k_hp_p1120), gw = with_monitor(k_gateway_vx1120);
++        vcr_mode a[400], b[400];
++        vcr_u32 na = vcr_modes_build(&hp, a, 400), nb = vcr_modes_build(&gw, b, 400), i;
++        CHECK_EQ_U(na, nb);
++        for (i = 0; i < na && i < nb; i++)
++            CHECK(a[i].timing == b[i].timing && a[i].bpp == b[i].bpp, "same list");
++    }
++}
++
+ MUNIT_MAIN("vcr-kmd EDID + monitor mode filter", {
+     RUN(the_three_monitors_parse);
+     RUN(a_broken_edid_gives_no_limits_of_its_own);
+@@ -711,4 +965,7 @@ MUNIT_MAIN("vcr-kmd EDID + monitor mode filter", {
+     RUN(the_dell_panel_stops_at_76_hz_and_170_mhz);
+     RUN(a_75_hz_timing_at_75_03_is_not_refused_by_rounding);
+     RUN(vcr_info_reports_the_source_at_its_end);
++    RUN(the_hp_p1120_parses);
++    RUN(the_hp_p1120_gets_its_whole_range);
++    RUN(the_p1120_rows_stay_off_every_narrower_monitor);
+ })
+diff --git a/tests/native/test_vcr_kmd_flip.c b/tests/native/test_vcr_kmd_flip.c
+index 45663631..16508f76 100644
+--- a/tests/native/test_vcr_kmd_flip.c
++++ b/tests/native/test_vcr_kmd_flip.c
+@@ -865,9 +865,11 @@ TEST(the_rate_sent_is_never_above_the_rate_the_chip_scans) {
+     }
+     CHECK(checked > 300, "the whole table, both chips, three depths");
+     /* today: 1920x1440@60 and 1920x1080@60 on the VSA-100; 1600x1200@65-85,
+-     * 1600x1024@76/85 and 1920x1440@60 on the Voodoo 3 */
+-    CHECK_EQ_U(shorter[0], 2);
+-    CHECK_EQ_U(shorter[1], 7);
++     * 1600x1024@76/85 and 1920x1440@60 on the Voodoo 3; and on both, DMT's
++     * 1792x1344@75 (htotal 2456, the HP P1120 rows 2026-09-27 - every GTF row
++     * there is whole 2X characters, DMT's own numbers are kept as they are) */
++    CHECK_EQ_U(shorter[0], 3);
++    CHECK_EQ_U(shorter[1], 8);
+     /* the case in point, both values: V3 1600x1200@75 is 2X, the table says
+      * 2088 px (261 characters), the CRTC scans 2080 (CR00 = 125); on the
+      * VSA-100 the same timing is 1X and exact */
+diff --git a/tests/native/test_vcr_kmd_modes.c b/tests/native/test_vcr_kmd_modes.c
+index 23fa4fa6..6c4c29d4 100644
+--- a/tests/native/test_vcr_kmd_modes.c
++++ b/tests/native/test_vcr_kmd_modes.c
+@@ -170,8 +170,8 @@ TEST(limits_refuse_what_the_hardware_cannot_show) {
+ 
+ TEST(the_mode_list_and_lookup) {
+     vcr_hwcaps h = v5();
+-    vcr_mode list[256];
+-    vcr_u32 n = vcr_modes_build(&h, list, 256), i, got8 = 0, got32 = 0;
++    vcr_mode list[400];               /* the miniport's VCR_MAX_MODES */
++    vcr_u32 n = vcr_modes_build(&h, list, 400), i, got8 = 0, got32 = 0;
+     CHECK(n > 60, "a full list on a 32 MB chip");
+     for (i = 0; i < n; i++) {
+         const vcr_timing *t = &vcr_timings[list[i].timing];
+@@ -321,6 +321,103 @@ TEST(the_desktop_sits_at_the_top_clear_of_glides_fifo) {
+     CHECK_EQ_U(vcr_desktop_offset(fb, 8192 * 4, 2048), 0);        /* does not fit */
+ }
+ 
++/* 2X halves every horizontal CRTC value (vcr_mode_compute), so a 2X character
++ * is 16 pixels: the display end CR01 of a width that is not whole 16-pixel
++ * characters falls on the character below, and the blank starts there. GTF's
++ * 1800x1440 - HP's rated maximum for the P1120 - is 2X at every rate the tube
++ * accepts (htotal > 261 characters) and would show 1792 columns; DMT's
++ * 1400x1050@85 is 2X on a Voodoo 3 (179.5 MHz > 160) and would show 1392.
++ * vcr_mode_check refuses both (2026-09-27); every older row is in 16s. */
++TEST(two_x_needs_a_width_in_whole_16_pixel_characters) {
++    vcr_hwcaps h = v5();
++    vcr_modeset m;
++    /* GTF 1800x1440@60 (tools/vesa_timings.py gtf 1800 1440 60) */
++    const vcr_timing gtf1800 = { 1800, 1440, 60, 219570, 128, 200, 328, 1, 3, 46, VCR_T_HNEG };
++    vcr_timing t = gtf1800;
++    unsigned dev, d, i;
++    static const unsigned depths[3] = { 8, 16, 32 };
++    CHECK_EQ_I(vcr_mode_check(&h, &gtf1800, 16), VCR_MODE_E_RANGE);
++    /* old: it computed, with the display end one character short */
++    h.twox_htotal_chars = 0;                        /* force 1X: it is only 2X's problem */
++    CHECK_EQ_I(vcr_mode_check(&h, &gtf1800, 16), 0);
++    h = v5();
++    CHECK_EQ_U(((1800u >> 1) >> 3) * 16, 1792);     /* what 2X would have shown */
++    /* the same porches at 1792 are whole characters: listed, full width */
++    t.w = 1792;
++    CHECK_EQ_I(vcr_mode_compute(&h, &t, 16, &m), 0);
++    CHECK_EQ_U(m.twox, 1);
++    CHECK_EQ_U(m.crtc[0x01], 1792 / 16 - 1);
++    /* 1400x1050@85: 1X on the VSA-100 (239 characters, 179.5 MHz), 2X on a
++     * Voodoo 3 */
++    CHECK_EQ_I(vcr_mode_compute(&h, T(1400, 1050, 85), 16, &m), 0);
++    CHECK_EQ_U(m.twox, 0);
++    CHECK_EQ_U(m.crtc[0x01], 1400 / 8 - 1);
++    h.device_id = VCR_DEV_VOODOO3;
++    h.max_pixclk_khz = 300000;
++    h.twox_above_khz = 160000;
++    h.twox_htotal_chars = 0;
++    CHECK_EQ_I(vcr_mode_check(&h, T(1400, 1050, 85), 16), VCR_MODE_E_RANGE);
++    CHECK_EQ_I(vcr_mode_check(&h, T(1400, 1050, 75), 16), 0);  /* 156 MHz: 1X there too */
++    /* every timing the table lists, on both chips, at every depth: a 2X mode
++     * shows its whole width */
++    for (dev = 0; dev < 2; dev++) {
++        h = v5();
++        h.fb_bytes = 64u << 20;
++        if (dev) {
++            h.device_id = VCR_DEV_VOODOO3;
++            h.max_pixclk_khz = 300000;
++            h.twox_above_khz = 160000;
++            h.twox_htotal_chars = 0;
++        }
++        for (d = 0; d < 3; d++)
++            for (i = 0; i < vcr_ntimings; i++) {
++                if (vcr_mode_compute(&h, &vcr_timings[i], depths[d], &m) || !m.twox)
++                    continue;
++                CHECK_EQ_U(vcr_timings[i].w % 16, 0);
++                CHECK_EQ_U(m.crtc[0x01] + 1u, vcr_timings[i].w / 16u);
++            }
++    }
++}
++
++/* The HP P1120's rows (vcr_modes.c, 2026-09-27) on the V5 6000 as .124 runs
++ * it now - 64 MB a chip: the big ones are 2X and scan the table's own line
++ * (every GTF row there is whole 2X characters), and the desktop still sits
++ * above Glide's command FIFO at 2048x1536x32. */
++TEST(the_p1120_rows_on_the_v5_6000) {
++    vcr_hwcaps h = v5();
++    vcr_modeset m;
++    h.fb_bytes = 64u << 20;
++    CHECK_EQ_I(vcr_mode_compute(&h, T(2048, 1536, 65), 32, &m), 0);
++    CHECK_EQ_U(m.twox, 1);
++    CHECK(m.dacmode & VCR_DAC_MODE_2X, "dacMode 2X");
++    CHECK_EQ_U(m.crtc[0x00], 2816 / 16 - 5);         /* the whole line, halved */
++    CHECK_EQ_U(m.crtc[0x01], 2048 / 16 - 1);
++    CHECK_EQ_U(m.stride, 8192);
++    CHECK_EQ_U(m.vidscreensize, 2048u | (1536u << 12));
++    CHECK(m.pix_khz_actual <= 300000, "under the P1120's 300 MHz");
++    CHECK(vcr_desktop_offset(h.fb_bytes, m.stride, 1536) >= 96u * 1024 + 0xff000,
++          "above Glide's FIFO");
++    /* 1024x768@140: 1X, 164 MHz, 116.5 kHz as programmed */
++    CHECK_EQ_I(vcr_mode_compute(&h, T(1024, 768, 140), 16, &m), 0);
++    CHECK_EQ_U(m.twox, 0);
++    CHECK(m.hfreq_hz > 116000 && m.hfreq_hz <= 121000, "under 121 kHz");
++    /* 640x480@160: the clock is the PLL step inside 160 Hz (GTF's 72852 kHz
++     * programs 160.085) */
++    CHECK_EQ_I(vcr_mode_compute(&h, T(640, 480, 160), 16, &m), 0);
++    CHECK_EQ_U(m.pix_khz_actual, 72784);
++    CHECK(m.refresh_mhz <= 160000 && m.refresh_mhz > 159500, "159.85 Hz");
++    {
++        vcr_u32 got;
++        vcr_pll_calc(72852, &got);
++        CHECK_EQ_U(got, 72892);                     /* old: GTF's own clock */
++    }
++    /* 1600x1200 keeps its vendor-shaped 1X rows; 1792x1344@85 is the fastest
++     * 2X row the P1120 takes */
++    CHECK_EQ_I(vcr_mode_compute(&h, T(1792, 1344, 85), 32, &m), 0);
++    CHECK_EQ_U(m.twox, 1);
++    CHECK(m.hfreq_hz <= 121000 && m.pix_khz_actual <= 300000, "inside the P1120");
++}
++
+ MUNIT_MAIN("vcr-kmd modes", {
+     RUN(the_desktop_sits_at_the_top_clear_of_glides_fifo);
+     RUN(the_mode_list_fits_the_miniport_array);
+@@ -335,4 +432,6 @@ MUNIT_MAIN("vcr-kmd modes", {
+     RUN(doublescan_modes_use_half_mode_and_double_the_lines);
+     RUN(limits_refuse_what_the_hardware_cannot_show);
+     RUN(the_mode_list_and_lookup);
++    RUN(two_x_needs_a_width_in_whole_16_pixel_characters);
++    RUN(the_p1120_rows_on_the_v5_6000);
+ })
+diff --git a/tests/python/test_vcr_kmd_p1120_modes.py b/tests/python/test_vcr_kmd_p1120_modes.py
+new file mode 100644
+index 00000000..2b870221
+--- /dev/null
++++ b/tests/python/test_vcr_kmd_p1120_modes.py
+@@ -0,0 +1,229 @@
++"""The HP P1120 rows of vcr-kmd's timing table (2026-09-27), and its monitor INF.
++
++The HP P1120 on .124 (EDID HWP22D3: H 30-121 kHz, V 48-160 Hz, 300 MHz - what
++HP's manual and XP's own monitor3.inf say too) accepted far more than the table
++offered: 640x480 and 800x600 stopped at 120 Hz, 1024x768 at 100, 1280x1024 at
++85, nothing past 1920x1440. common/vcr_modes.c now carries a section of
++standard timings for it - VESA DMT where the standard has the mode, else VESA
++GTF - and tools/vesa_timings.py is the generator. This pins:
++
++  * every row of that section IS what the generator computes (a hand-edited
++    number cannot slip in and still claim to be GTF or DMT),
++  * the generator's GTF is the VESA formula (X.org's `gtf` utility, the same
++    formula, agrees - checked live when the utility is installed, and against
++    modelines captured from it otherwise),
++  * the host-side gate (tools/mode_sweep.py, the driver's own mode math via
++    tools/modecalc.c) passes every mode for the P1120 and still refuses the
++    rows the Sony cannot take,
++  * inf/vcrp1120.inf states the EDID's ranges and the largest mode the table
++    offers the monitor.
++
++The native suites hold the rest: tests/native/test_vcr_kmd_edid.c (the mode
++list per monitor, programmed rates without slack) and test_vcr_kmd_modes.c
++(the 2X width rule that keeps 1800x1440 out).
++"""
++import re
++import shutil
++import subprocess
++import sys
++from pathlib import Path
++
++import pytest
++
++REPO = Path(__file__).resolve().parents[2]
++KMD = REPO / "voodoo-cleanroom" / "vcr-kmd"
++TOOLS = KMD / "tools"
++EDID_NATIVE = REPO / "tests" / "native" / "test_vcr_kmd_edid.c"
++INF = KMD / "inf" / "vcrp1120.inf"
++sys.path.insert(0, str(TOOLS))
++
++import mode_sweep  # noqa: E402
++import vesa_timings as vt  # noqa: E402
++
++
++def _c_array(src, name):
++    m = re.search(rf"\b{name}\s*\[\s*\d*\s*\]\s*=\s*\{{(.*?)\}};", src, re.S)
++    assert m, name
++    return bytes(int(x, 16) for x in re.findall(r"0x([0-9a-fA-F]{2})", m.group(1)))
++
++
++P1120_EDID = _c_array(EDID_NATIVE.read_text(), "k_hp_p1120")
++
++# the section as the native suite lists it (test_vcr_kmd_edid.c k_p1120_rows)
++ADDED = {(640, 480, 70), (640, 480, 140), (640, 480, 150), (640, 480, 160),
++         (800, 600, 70), (800, 600, 140), (800, 600, 150), (800, 600, 160),
++         (1024, 768, 120), (1024, 768, 140), (1152, 864, 120),
++         (1280, 960, 70), (1280, 960, 100), (1280, 1024, 70), (1280, 1024, 100),
++         (1400, 1050, 60), (1400, 1050, 70), (1400, 1050, 75), (1400, 1050, 85),
++         (1400, 1050, 100),
++         (1792, 1344, 60), (1792, 1344, 70), (1792, 1344, 75), (1792, 1344, 85),
++         (1856, 1392, 60), (1856, 1392, 70), (1856, 1392, 75),
++         (1920, 1440, 70), (2048, 1536, 60), (2048, 1536, 65)}
++
++
++def key(r):
++    return r["w"], r["h"], r["refresh"]
++
++
++def test_the_section_is_exactly_what_the_generator_computes():
++    old, section = vt.table_rows()
++    assert len(old) == 70, "the rows before the section keep their indices"
++    plan = vt.p1120_candidates()
++    assert [key(r) for r in section] == [key(r) for r, _ in plan]
++    for got, (want, src) in zip(section, plan):
++        assert got == want, (src, got, want)
++    assert {key(r) for r in section} == ADDED
++    # no row is in the table twice: vcr_timing_find returns the first match
++    keys = [key(r) for r in old + section]
++    assert len(keys) == len(set(keys))
++
++
++def test_the_sources_are_dmt_where_the_standard_has_the_mode():
++    srcs = {key(r): s for r, s in vt.p1120_candidates()}
++    dmt = {k for k, s in srcs.items() if s.startswith("DMT")}
++    assert dmt == set(vt.DMT)
++    # one row was lowered to the PLL step inside 160 Hz; nothing else moved
++    moved = {k for k, s in srcs.items() if "PLL" in s}
++    assert moved == {(640, 480, 160)}
++    r = next(r for r, _ in vt.p1120_candidates() if key(r) == (640, 480, 160))
++    assert vt.gtf(640, 480, 160)["pixclk_khz"] == 72852 and r["pixclk_khz"] == 72784
++    assert vt.pll_calc(72852) == 72892 and vt.pll_calc(72784) == 72784
++    assert vt.rates(r, vt.pll_calc(72852))[1] > 160.0         # GTF's own clock: 160.085 Hz
++    assert vt.rates(r, vt.pll_calc(r["pixclk_khz"]))[1] <= 160.0
++    # nothing past the monitor, by the numbers the chip will run
++    for r, _ in vt.p1120_candidates():
++        hk, vz = vt.rates(r, vt.pll_calc(r["pixclk_khz"]))
++        assert 30 <= hk <= 121 and 48 <= vz <= 160 and vt.pll_calc(r["pixclk_khz"]) <= 300000
++
++
++def test_no_1800x1440_it_is_not_whole_2x_characters():
++    """HP rates the P1120 to 1800x1440@80. Every 1800x1440 timing inside its
++    range has htotal > 261 characters (2X on the VSA-100), and 1800 px is
++    112.5 two-X characters: the CRTC would show 1792 columns."""
++    for hz in (60, 70, 75, 80):
++        r = vt.gtf(1800, 1440, hz)
++        assert sum((r["w"], r["hfp"], r["hsync"], r["hbp"])) // 8 > 261
++        assert r["w"] % 16 == 8
++    assert not any(r["w"] == 1800 for r in vt.table_rows()[1])
++
++
++# `gtf W H HZ` from X.org (the VESA formula), captured 2026-09-27 on the dev host
++XORG_GTF = {
++    (2048, 1536, 60): (266.95, 2048, 2200, 2424, 2800, 1536, 1537, 1540, 1589),
++    (2048, 1536, 65): (291.77, 2048, 2208, 2432, 2816, 1536, 1537, 1540, 1594),
++    (1024, 768, 120): (139.05, 1024, 1104, 1216, 1408, 768, 769, 772, 823),
++    (1024, 768, 140): (164.20, 1024, 1104, 1216, 1408, 768, 769, 772, 833),
++    (800, 600, 160): (116.41, 800, 864, 952, 1104, 600, 601, 604, 659),
++    (640, 480, 160): (72.85, 640, 680, 752, 864, 480, 481, 484, 527),
++    (1792, 1344, 85): (295.52, 1792, 1928, 2128, 2464, 1344, 1345, 1348, 1411),
++    (1920, 1440, 70): (277.02, 1920, 2072, 2280, 2640, 1440, 1441, 1444, 1499),
++    (1280, 1024, 100): (190.96, 1280, 1376, 1520, 1760, 1024, 1025, 1028, 1085),
++    (1152, 864, 120): (176.01, 1152, 1240, 1368, 1584, 864, 865, 868, 926),
++    (1800, 1440, 80): (299.95, 1800, 1944, 2144, 2488, 1440, 1441, 1444, 1507),
++}
++
++
++def modeline(r):
++    return (round(r["pixclk_khz"] / 1000.0, 2), r["w"], r["w"] + r["hfp"],
++            r["w"] + r["hfp"] + r["hsync"], r["w"] + r["hfp"] + r["hsync"] + r["hbp"],
++            r["h"], r["h"] + r["vfp"], r["h"] + r["vfp"] + r["vsync"],
++            r["h"] + r["vfp"] + r["vsync"] + r["vbp"])
++
++
++def test_gtf_is_the_vesa_formula():
++    for (w, h, hz), want in XORG_GTF.items():
++        got = modeline(vt.gtf(w, h, hz))
++        assert abs(got[0] - want[0]) < 0.011 and got[1:] == want[1:], (w, h, hz, got, want)
++
++
++def test_gtf_agrees_with_xorg_gtf_on_every_gtf_row():
++    exe = shutil.which("gtf")
++    if not exe:
++        pytest.skip("X.org `gtf` not installed - checked against the captured modelines only")
++    for r, src in vt.p1120_candidates():
++        if not src.startswith("GTF"):
++            continue
++        out = subprocess.run([exe, str(r["w"]), str(r["h"]), str(r["refresh"])],
++                             capture_output=True, text=True, check=True).stdout
++        m = re.search(r'Modeline "\S+"\s+([\d.]+)\s+([\d ]+?)\s+-HSync', out)
++        assert m, out
++        nums = tuple(int(x) for x in m.group(2).split())
++        want = (float(m.group(1)),) + nums
++        got = modeline(vt.gtf(r["w"], r["h"], r["refresh"]))
++        assert abs(got[0] - want[0]) < 0.011 and got[1:] == want[1:], (key(r), got, want)
++
++
++P1120_INFO = {"cmd": "info", "ok": True, "edid_ok": 1, "mon_filter": 1, "mon_src": 1,
++              "monitor": "HWP22D3 HP P1120", "mon_h_khz": [30, 121], "mon_v_hz": [48, 160],
++              "mon_max_pixclk_khz": 300000, "edid": P1120_EDID.hex()}
++
++
++@pytest.fixture(scope="module")
++def real_calc():
++    if not (shutil.which("gcc") or shutil.which("cc")):
++        pytest.skip("no host C compiler: tools/modecalc.c not built - the real-mode-math "
++                    "check did NOT run")
++    import golden_compare
++    return golden_compare.ours()
++
++
++def test_the_host_gate_passes_every_mode_for_the_p1120(real_calc):
++    rng, why = mode_sweep.monitor_gate(P1120_INFO)
++    assert why is None and rng["h_khz"] == (30, 121) and rng["v_hz"] == (48, 160)
++    assert not mode_sweep.out_of_range(list(real_calc), rng, real_calc)
++    # the new rows are there at every depth
++    for w, h, hz in ADDED:
++        for b in (8, 16, 32):
++            assert f"{w}x{h}x{b}@{hz}" in real_calc
++
++
++def test_the_host_gate_still_refuses_the_sonys_out_of_range_rows(real_calc):
++    sony_edid = _c_array(EDID_NATIVE.read_text(), "k_sony_cpd_g200")
++    sony = dict(P1120_INFO, monitor="SNY1270 CPD-G200", mon_h_khz=[30, 96], mon_v_hz=[48, 120],
++                mon_max_pixclk_khz=260000, edid=sony_edid.hex())
++    rng, why = mode_sweep.monitor_gate(sony)
++    assert why is None
++    out = mode_sweep.out_of_range([f"{w}x{h}x16@{hz}" for w, h, hz in ADDED], rng, real_calc)
++    inside = {(640, 480, 70), (800, 600, 70), (1280, 960, 70), (1280, 1024, 70),
++              (1400, 1050, 60), (1400, 1050, 70), (1400, 1050, 75), (1400, 1050, 85),
++              (1792, 1344, 60), (1856, 1392, 60)}
++    assert set(out) == {f"{w}x{h}x16@{hz}" for w, h, hz in ADDED - inside}
++
++
++def _inf():
++    return INF.read_text()
++
++
++def test_the_inf_is_a_monitor_inf_for_hwp22d3():
++    s = _inf()
++    assert re.search(r"^Class\s*=\s*Monitor\s*$", s, re.M)
++    assert "{4D36E96E-E325-11CE-BFC1-08002BE10318}" in s
++    assert re.search(r"=\s*HWP22D3\.Install,\s*Monitor\\HWP22D3\s*$", s, re.M)
++    # the identity the EDID carries: bytes 8-11 -> HWP / 0x22D3
++    i = (P1120_EDID[8] << 8) | P1120_EDID[9]
++    pnp = "".join(chr(64 + ((i >> s_) & 31)) for s_ in (10, 5, 0))
++    assert f"{pnp}{P1120_EDID[11]:02X}{P1120_EDID[10]:02X}" == "HWP22D3"
++    # registry only: nothing to copy, nothing a reboot would be needed for
++    assert "CopyFiles" not in s and "SourceDisksFiles" not in s
++    assert s.isascii()
++
++
++def test_the_inf_states_the_edids_range_and_the_largest_mode_offered():
++    s = _inf()
++    fd = P1120_EDID.index(bytes([0, 0, 0, 0xfd]))
++    vmin, vmax, hmin, hmax = P1120_EDID[fd + 5:fd + 9]
++    assert (vmin, vmax, hmin, hmax) == (48, 160, 30, 121)
++    m = re.search(r'^HKR,"MODES\\(\d+),(\d+)",Mode1,,"([\d.]+)-([\d.]+),([\d.]+)-([\d.]+),\+,\+"',
++                  s, re.M)
++    assert m
++    w, h = int(m.group(1)), int(m.group(2))
++    assert (float(m.group(3)), float(m.group(4))) == (hmin, hmax)
++    assert (float(m.group(5)), float(m.group(6))) == (vmin, vmax)
++    assert re.search(rf'^HKR,,MaxResolution,,"{w},{h}"\s*$', s, re.M)
++    # the cap is the largest mode the table offers inside the monitor's range
++    rows = vt.table_rows()[0] + vt.table_rows()[1]
++    fits = [r for r in rows if "D" not in r["flags"] and vt.inside(r)]
++    biggest = max(fits, key=lambda r: r["w"] * r["h"])
++    assert (w, h) == (biggest["w"], biggest["h"]) == (2048, 1536)
++    # and it wipes what XP's monitor3.inf left (MaxResolution 1800,1440)
++    assert re.search(r"^HKR,MODES\s*$", s, re.M) and re.search(r"^HKR,,MaxResolution\s*$", s, re.M)
+diff --git a/voodoo-cleanroom/vcr-kmd/README.md b/voodoo-cleanroom/vcr-kmd/README.md
+index b91d1e40..a37d5834 100644
+--- a/voodoo-cleanroom/vcr-kmd/README.md
++++ b/voodoo-cleanroom/vcr-kmd/README.md
+@@ -18,6 +18,7 @@ at boot costs a reboot, not a trip to the box.
+ | `common/` | code shared by kernel, DLL and host tests: log ring, formatter, mode math, mini CRT |
+ | `include/` | the contracts: registers, IOCTLs/escapes, HWCEXT ABI, event codes, log format |
+ | `inf/vcrkmd.inf` | install (DRVUPDATE) |
++| `inf/vcrp1120.inf` | the HP P1120 monitor, its full range (see THE MONITOR) |
+ | `tools/` | the harness — see below |
+ | `golden/` | register captures from the vendor driver, the reference our math is checked against |
+ | `docs/` | surveys of the vendor driver, our Glide's contract, toolchain research |
+@@ -138,6 +139,7 @@ GetScanLine never returns an unset line.
+ | `tools/golden_capture.py` | register dumps from the vendor driver per mode (through its own HWCEXT mapping; with `--probe`, the VGA register file and PCI config of every chip) |
+ | `tools/golden_compare.py` | our mode math (the driver's own `vcr_modes.c`, host-built) against a capture, register by register |
+ | `tools/golden_timings.py` | timing-table rows decoded from a capture's CRTC - modes the monitor is known to accept |
++| `tools/vesa_timings.py` | the other source of rows: VESA DMT, else VESA GTF (default parameters, equal to X.org's `gtf`); `p1120` prints the HP P1120 section of `common/vcr_modes.c`, which the suite holds to it |
+ | `probe/vcrprobe.sys` | a read-mostly NT driver loaded on the fly (`sc start vcrprobe`): VGA file, PCI config (incl. raw 0xCF8 cycles), physical memory read |
+ | `tools/deploy_box.py` | install / rollback / status on a real box: preflight (activation, kernel dumps, a complete rollback package), DRVUPDATE + read-back, safe-reboot, evidence; `--port 19910 --reboot-cmd ...` for the VM test bed |
+ | `tools/mode_sweep.py` | every mode: switch, current-mode read-back, GDI draw/read-back, no WARN/ERROR in the recorder |
+@@ -335,6 +337,64 @@ logs the swap at WARN. And a bugcheck or shutdown in 4-chip SLI first gives
+ the master back its own video clock (cfgVideoCtrl0, raw config cycles legal
+ at any IRQL), so the HAL's text screen is not scanned from the SLI clock.
+ 
++**THE HP P1120 (2026-09-27; offline - the rows are not yet shown on the
++tube).** `.124` now has an HP P1120 21" FD Trinitron (EDID `HWP22D3`, HP part
++D8915). Its range is **H 30-121 kHz, V 48-160 Hz, under 300 MHz** - the EDID's
++range descriptor, HP's manual (maximum resolution 1800x1440@80, recommended
++1600x1200@85) and XP's own `monitor3.inf` (section D8915, Mode1
++`30.0-121.0,48.0-160.0`) all say so. **160 Hz is the ceiling; nothing about
++this tube reaches 200 Hz**, and the driver will not exceed what its EDID
++states (`mon_src` 1). The table stopped far below that range - 640x480 and
++800x600 at 120 Hz, 1024x768 at 100, 1280x1024 at 85, nothing past 1920x1440 -
++so `common/vcr_modes.c` gained a section of 30 standard timings, appended so
++no older row's index moves: VESA DMT where the standard has the mode, else
++VESA GTF (`tools/vesa_timings.py`; the suite holds every row to it and GTF to
++X.org's `gtf`):
++
++| resolution | added | top rate on the P1120 |
++|---|---|---|
++| 640x480, 800x600 | 70, 140, 150, 160 Hz (GTF) | 160 Hz (84.2 / 105.4 kHz) |
++| 1024x768 | 120, 140 (GTF) | 140 Hz, 116.5 kHz (150 would be 125.7) |
++| 1152x864 | 120 (GTF) | 120 Hz, 111.2 kHz |
++| 1280x960, 1280x1024 | 70, 100 (GTF) | 100 Hz, 101.7 / 108.5 kHz (120 would be 131) |
++| 1400x1050 | 60, 75, 85 (DMT); 70, 100 (GTF) | 100 Hz, 111.4 kHz |
++| 1600x1200 | - (the vendor-shaped 1X rows, 60-85) | 85 Hz, its recommended mode |
++| 1792x1344 | 60, 75 (DMT); 70, 85 (GTF) | 85 Hz, 119.9 kHz, 295.3 MHz |
++| 1856x1392 | 60, 75 (DMT); 70 (GTF) | 75 Hz, 112.6 kHz |
++| 1920x1440 | 70 (GTF); 60, 75 were there (DMT) | 75 Hz, 297.1 MHz |
++| 2048x1536 | 60, 65 (GTF) | 65 Hz, 291.7 MHz (70 would be 315) |
++
++Every one of the P1120's 300 modes PROGRAMS inside 30-121 kHz / 48-160 Hz /
++300 MHz with no slack - the PLL's real clock, and in 2X the CRTC's own line
++(`test_vcr_kmd_edid.c`). GTF's 640x480@160 put the PLL at 160.085 Hz, so that
++row carries the PLL step inside instead (72784 kHz, 159.85 Hz). **No
++1800x1440**, HP's rated maximum: every timing for it inside the range is 2X,
++2X halves the horizontal CRTC, and 1800 px is 112.5 two-X characters - the
++display end would fall at 1792. `vcr_mode_check` now refuses any 2X timing
++whose width is not whole 16-pixel characters (every older row is; it also
++keeps 1400x1050@85 off a Voodoo 3, where it is 2X). The narrower monitors are
++untouched outside their ranges: the Sony gains 640x480/800x600/1280x960/
++1280x1024@70, 1400x1050@60-85, 1792x1344@60 and 1856x1392@60, the Dell
++640x480/800x600/1280x960/1280x1024@70 and 1400x1050@60-75, the default only
++640x480@70 and 800x600@70.
++
++Two cautions. **No 2X mode has run on the VSA-100 on record** - the vendor
++never offered one on `.124` (its golden and our 123-mode sweep are all 1X),
++and nothing in `evidence/` switched to 1920x1440, 1680x1050 or 1920x1080 (in
++the list since 2026-09-26) - so those and every new mode of 1792 px and up
++are an untested register path until the paced live test. And **our ICD asks for the highest refresh listed**
++at a game's resolution: with this monitor that is 160 Hz at 640x480 and
++800x600, 140 Hz at 1024x768 - pin the refresh for benchmarks, as before.
++
++`inf/vcrp1120.inf` is the monitor INF for it: the same ranges as XP's
++`monitor3.inf` but MaxResolution `2048,1536` instead of HP's `1800,1440`, so
++XP's mode pruning ("Hide modes that this monitor cannot display") keeps
++1856x1392, 1920x1440 and 2048x1536. Registry only, no files. Unsigned, so
++install it forced: `UPLOAD C:\vcr\vcrp1120.inf`, then `DRVUPDATE
++MONITOR\HWP22D3 C:\vcr\vcrp1120.inf`, and read back
++`Class\{4D36E96E-...}\NNNN` `MaxResolution`; roll back with `DRVUPDATE
++MONITOR\HWP22D3 C:\WINDOWS\inf\monitor3.inf`. Not installed yet.
++
+ **DIRECTDRAW (2026-09-26, proven in the VM test bed; on the V5 6000 next).**
+ The display DLL carries a DirectDraw HAL (`display/vcrdd_ddraw.c`, built
+ against Microsoft's public DDK headers from a local copy - `Makefile`
+@@ -593,7 +653,9 @@ probably reads 0 through the blank.
+   vendor's blank-end value), not of `htotal - 1` as both open drivers write it
+   - they disagree with the vendor in 37 of 51 modes.
+ - **2X mode (VSA-100): above 262 MHz at width >= 1280, OR htotal > 261
+-  characters** (blank end is only 6 bits). The vendor's 1600x1200 is not DMT:
++  characters** (blank end is only 6 bits). A 2X character is 16 pixels, so a
++  2X width must be a multiple of 16 or the display end is cut to the one below
++  (1800 -> 1792); `vcr_mode_check` refuses such a timing (2026-09-27). The vendor's 1600x1200 is not DMT:
+   DMT porches with the back porch cut to htotal 2088 = 261 chars (156.6 MHz at
+   60 Hz), which keeps it in 1X.
+ - Misc is `0x0F | polarity` (no page bit), CR13 0x28, CR17 0x80; doublescan
+diff --git a/voodoo-cleanroom/vcr-kmd/common/vcr_modes.c b/voodoo-cleanroom/vcr-kmd/common/vcr_modes.c
+index 918df64c..31ac682b 100644
+--- a/voodoo-cleanroom/vcr-kmd/common/vcr_modes.c
++++ b/voodoo-cleanroom/vcr-kmd/common/vcr_modes.c
+@@ -6,7 +6,8 @@
+ #include "../include/vcr_regs.h"
+ 
+ /*
+- * VESA DMT (and CEA-861 / CVT where DMT has no entry) timings.
++ * VESA DMT (and CEA-861 / CVT where DMT has no entry) timings, the vendor's
++ * decoded from its CRTC, and GTF in the HP P1120 section at the end.
+  *   w, h, Hz, pixclk kHz, hfp, hsync, hbp, vfp, vsync, vbp, flags
+  * Doublescan rows: `h` is LOGICAL rows (each scanned twice), but vfp/vsync/vbp
+  * are PHYSICAL lines - the vendor's 320x200 has an odd 449-line total.
+@@ -97,6 +98,51 @@ const vcr_timing vcr_timings[] = {
+     { 1680,1050, 60, 146250, 104, 176, 280,  3, 6, 30, N },
+     { 1920,1080, 60, 148500,  88,  44, 148,  4, 5, 36, 0 },
+     { 1920,1200, 60, 154000,  48,  32,  80,  3, 6, 26, V },
++    /* HP P1120 (HWP22D3), the 21" tube on .124 since 2026-09-27: H 30-121 kHz,
++     * V 48-160 Hz, under 300 MHz - its EDID and HP's manual agree. The rest
++     * of its range at the 4:3 / 5:4 resolutions of a 21" tube and the rates
++     * a mode list offers (60/70/75/85/100/120/140/150/160; 2048x1536 also 65).
++     * Only from the standards: VESA DMT where it has the mode, else VESA GTF
++     * (default parameters) - tools/vesa_timings.py prints this section and
++     * tests/python/test_vcr_kmd_p1120_modes.py holds every row to it. The
++     * rows are filtered like any other by the EDID in force, so a monitor
++     * whose range stops short never sees them (tests/native/
++     * test_vcr_kmd_edid.c). Appended, so no older row's index moves. No
++     * 1800x1440 (HP's rated maximum): it needs 2X, and 1800 px is not whole
++     * 2X characters (vcr_mode_check). */
++    {  640, 480,  70,  28560,  24,  64,  88,  1, 3,  16, N },   /* GTF  35.00 kHz */
++    {  640, 480, 140,  63020,  40,  72, 112,  1, 3,  37, N },   /* GTF  72.94 kHz */
++    {  640, 480, 150,  67910,  40,  72, 112,  1, 3,  40, N },   /* GTF  78.60 kHz */
++    {  640, 480, 160,  72784,  40,  72, 112,  1, 3,  43, N },   /* GTF  84.24 kHz, 159.85 Hz:
++                                                                 * GTF's 72852 kHz lands the PLL
++                                                                 * at 160.085 Hz, so the clock is
++                                                                 * the PLL step inside 160 */
++    {  800, 600,  70,  45500,  40,  80, 120,  1, 3,  21, N },   /* GTF  43.75 kHz */
++    {  800, 600, 140,  99160,  56,  88, 144,  1, 3,  47, N },   /* GTF  91.14 kHz */
++    {  800, 600, 150, 106896,  56,  88, 144,  1, 3,  51, N },   /* GTF  98.25 kHz */
++    {  800, 600, 160, 116406,  64,  88, 152,  1, 3,  55, N },   /* GTF 105.44 kHz */
++    { 1024, 768, 120, 139054,  80, 112, 192,  1, 3,  51, N },   /* GTF  98.76 kHz */
++    { 1024, 768, 140, 164201,  80, 112, 192,  1, 3,  61, N },   /* GTF 116.62 kHz */
++    { 1152, 864, 120, 176014,  88, 128, 216,  1, 3,  58, N },   /* GTF 111.12 kHz */
++    { 1280, 960,  70, 120839,  88, 136, 224,  1, 3,  35, N },   /* GTF  69.93 kHz */
++    { 1280, 960, 100, 178992,  96, 144, 240,  1, 3,  53, N },   /* GTF 101.70 kHz */
++    { 1280,1024,  70, 128943,  88, 136, 224,  1, 3,  38, N },   /* GTF  74.62 kHz */
++    { 1280,1024, 100, 190960,  96, 144, 240,  1, 3,  57, N },   /* GTF 108.50 kHz */
++    { 1400,1050,  60, 121750,  88, 144, 232,  3, 4,  32, N },   /* DMT  65.32 kHz */
++    { 1400,1050,  70, 145063,  96, 152, 248,  1, 3,  39, N },   /* GTF  76.51 kHz */
++    { 1400,1050,  75, 156000, 104, 144, 248,  3, 4,  42, N },   /* DMT  82.28 kHz */
++    { 1400,1050,  85, 179500, 104, 152, 256,  3, 4,  48, N },   /* DMT  93.88 kHz */
++    { 1400,1050, 100, 214394, 112, 152, 264,  1, 3,  58, N },   /* GTF 111.20 kHz */
++    { 1792,1344,  60, 204750, 128, 200, 328,  1, 3,  46, N },   /* DMT  83.64 kHz */
++    { 1792,1344,  70, 239733, 136, 192, 328,  1, 3,  51, N },   /* GTF  97.93 kHz */
++    { 1792,1344,  75, 261000,  96, 216, 352,  1, 3,  69, N },   /* DMT 106.27 kHz */
++    { 1792,1344,  85, 295520, 136, 200, 336,  1, 3,  63, N },   /* GTF 119.94 kHz */
++    { 1856,1392,  60, 218250,  96, 224, 352,  1, 3,  43, N },   /* DMT  86.33 kHz */
++    { 1856,1392,  70, 258038, 144, 200, 344,  1, 3,  53, N },   /* GTF 101.43 kHz */
++    { 1856,1392,  75, 288000, 128, 224, 352,  1, 3, 104, N },   /* DMT 112.50 kHz */
++    { 1920,1440,  70, 277015, 152, 208, 360,  1, 3,  55, N },   /* GTF 104.93 kHz */
++    { 2048,1536,  60, 266952, 152, 224, 376,  1, 3,  49, N },   /* GTF  95.34 kHz */
++    { 2048,1536,  65, 291766, 160, 224, 384,  1, 3,  54, N },   /* GTF 103.61 kHz */
+ };
+ #undef N
+ #undef V
+@@ -159,6 +205,17 @@ vcr_u32 vcr_pll_calc(vcr_u32 khz, vcr_u32 *actual)
+ 
+ /* ------------------------------------------------------------------------ */
+ 
++/* 2X exactly as the vendor decides it (H5 h3modeset.c): VSA-100 above
++ * 262 MHz at width >= 1280, OR when htotal exceeds 261 characters, because
++ * horizontal blank end is only 6 bits; older chips above 160 MHz at width
++ * >= 1280. */
++static int vcr_twox(const vcr_hwcaps *hw, const vcr_timing *t)
++{
++    vcr_u32 htot = (vcr_u32)t->w + t->hfp + t->hsync + t->hbp;
++    return (t->pixclk_khz > hw->twox_above_khz && t->w >= 1280) ||
++           (hw->twox_htotal_chars && (htot >> 3) > hw->twox_htotal_chars);
++}
++
+ int vcr_mode_check(const vcr_hwcaps *hw, const vcr_timing *t, unsigned bpp)
+ {
+     vcr_u32 need;
+@@ -173,6 +230,14 @@ int vcr_mode_check(const vcr_hwcaps *hw, const vcr_timing *t, unsigned bpp)
+     if (t->w + t->hfp + t->hsync + t->hbp > 4096 ||
+         (vcr_u32)t->h * ((t->flags & VCR_T_DBLSCAN) ? 2 : 1) + t->vfp + t->vsync + t->vbp > 2048)
+         return VCR_MODE_E_RANGE;
++    /* 2X halves every horizontal CRTC value, so its character is 16 pixels:
++     * a width that is not whole 16-pixel characters is cut to the character
++     * below by the display end (CR01) and the blank start with it - 1800 px
++     * would show 1792 columns, 1400 px 1392. Every row before the P1120's
++     * has a width in 16s; 1800x1440 would need 2X at every rate the P1120
++     * accepts, and 1400x1050@85 is 2X on a Voodoo 3. */
++    if ((t->w & 15) && vcr_twox(hw, t))
++        return VCR_MODE_E_RANGE;
+     need = (vcr_u32)t->w * t->h * (bpp / 8);
+     if (need + hw->fb_reserved > hw->fb_bytes)
+         return VCR_MODE_E_MEMORY;
+@@ -232,12 +297,8 @@ int vcr_mode_compute(const vcr_hwcaps *hw, const vcr_timing *t, unsigned bpp,
+     hss = hdisp + t->hfp;
+     hse = hss + t->hsync;
+     htot = hse + t->hbp;
+-    /* 2X exactly as the vendor decides it (H5 h3modeset.c): VSA-100 above
+-     * 262 MHz at width >= 1280, OR when htotal exceeds 261 characters,
+-     * because horizontal blank end is only 6 bits; older chips above 160 MHz
+-     * at width >= 1280. */
+-    if ((t->pixclk_khz > hw->twox_above_khz && t->w >= 1280) ||
+-        (hw->twox_htotal_chars && (htot >> 3) > hw->twox_htotal_chars)) {
++    /* 2X (vcr_twox): two pixels per CRTC clock, horizontal values halved */
++    if (vcr_twox(hw, t)) {
+         o->twox = 1;
+         o->dacmode |= VCR_DAC_MODE_2X;
+         o->vidproccfg |= VCR_VPC_2X_MODE_EN;
+diff --git a/voodoo-cleanroom/vcr-kmd/inf/vcrp1120.inf b/voodoo-cleanroom/vcr-kmd/inf/vcrp1120.inf
+new file mode 100644
+index 00000000..93a669ba
+--- /dev/null
++++ b/voodoo-cleanroom/vcr-kmd/inf/vcrp1120.inf
+@@ -0,0 +1,68 @@
++; vcrp1120.inf - the HP P1120 21" CRT (EDID HWP22D3, HP part D8915) as a
++; Windows XP monitor, for the vcr-kmd display driver on .124. Our own file.
++;
++; WHAT IT CHANGES. XP already matches this monitor: its own monitor3.inf
++; (section D8915, "HP D8915 HP P1120 21-inch Monitor", Microsoft, 2001) is
++; what .124 runs, with MaxResolution 1800,1440 and MODES\1800,1440 Mode1
++; "30.0-121.0,48.0-160.0,+,+". The scan ranges below are the same ones - they
++; are the monitor's own (EDID range descriptor H 30-121 kHz, V 48-160 Hz,
++; 300 MHz; HP's manual: 30-121 kHz, 48-160 Hz, < 300 MHz). Only the
++; resolution cap differs: 2048,1536 instead of HP's rated 1800,1440, so XP's
++; mode pruning ("Hide modes that this monitor cannot display") keeps
++; 1856x1392, 1920x1440 and 2048x1536, which vcr-kmd offers inside those ranges
++; (common/vcr_modes.c, the HP P1120 section). Past ~1600 columns the 0.24 mm
++; aperture grille (about 1617 stripes across the 388 mm image) cannot resolve
++; every pixel - the tube syncs and draws them, softly. The driver's own mode
++; list does not depend on this file: it filters by the EDID it reads (mon_src 1).
++;
++; No files are copied (no colour profile): registry values only, no reboot
++; expected for a monitor-class driver - but the installer's answer is the
++; word; read DRVUPDATE's reboot flag.
++;
++; Unsigned: XP ranks it below the signed monitor3.inf match, so install it
++; forced with the agent's DRVUPDATE (UpdateDriverForPlugAndPlayDevices +
++; INSTALLFLAG_FORCE):
++;   UPLOAD C:\vcr\vcrp1120.inf, then  DRVUPDATE MONITOR\HWP22D3 C:\vcr\vcrp1120.inf
++; Roll back to XP's own the same way:
++;   DRVUPDATE MONITOR\HWP22D3 C:\WINDOWS\inf\monitor3.inf
++; Verify: REGREAD HKLM SYSTEM\CurrentControlSet\Enum\DISPLAY\HWP22D3\<instance>
++; -> Driver, then that Class\{4D36E96E-...}\NNNN key: MaxResolution "2048,1536",
++; InfPath oemNN.inf. tests/python/test_vcr_kmd_p1120_modes.py holds this file
++; to the EDID fixture and to the driver's table.
++
++[Version]
++Signature   = "$Windows NT$"
++Class       = Monitor
++ClassGUID   = {4D36E96E-E325-11CE-BFC1-08002BE10318}
++Provider    = %Provider%
++DriverVer   = 09/27/2026,0.1.0.0
++
++[DestinationDirs]
++DefaultDestDir = 23
++
++[Manufacturer]
++%Mfg% = vcr.Monitors
++
++[vcr.Monitors]
++%HWP22D3.Desc% = HWP22D3.Install, Monitor\HWP22D3
++
++[HWP22D3.Install]
++DelReg = HWP22D3.DelReg
++AddReg = HWP22D3.AddReg
++
++[HWP22D3.DelReg]
++HKR,MODES
++HKR,,MaxResolution
++HKR,,DPMS
++HKR,,ICMProfile
++
++; DPMS: the EDID's feature byte (0xE8) declares standby, suspend and active-off
++[HWP22D3.AddReg]
++HKR,,MaxResolution,,"2048,1536"
++HKR,,DPMS,,1
++HKR,"MODES\2048,1536",Mode1,,"30.0-121.0,48.0-160.0,+,+"
++
++[Strings]
++Provider     = "retro-agent vcr-kmd"
++Mfg          = "Hewlett-Packard"
++HWP22D3.Desc = "HP P1120 21-inch Monitor (vcr-kmd, to 2048x1536)"
+diff --git a/voodoo-cleanroom/vcr-kmd/tools/vesa_timings.py b/voodoo-cleanroom/vcr-kmd/tools/vesa_timings.py
+new file mode 100644
+index 00000000..97c8efe6
+--- /dev/null
++++ b/voodoo-cleanroom/vcr-kmd/tools/vesa_timings.py
+@@ -0,0 +1,251 @@
++#!/usr/bin/env python3
++"""vesa_timings.py - where the table's standard timings come from.
++
++Two sources, and nothing else, for a timing the table did not decode from a
++vendor capture (tools/golden_timings.py does those):
++
++  * VESA DMT (Display Monitor Timing standard 1.0 r13): DMT below holds the
++    rows the P1120 section uses, copied from the standard's own tables. A DMT
++    row wins wherever the standard has the mode.
++  * VESA GTF (Generalized Timing Formula 1.1), default parameters
++    (C = 40 %, M = 600 %/kHz, K = 128, J = 20 %: C' = 30, M' = 300), non-
++    interlaced, no margins - gtf() below, step for step. GTF is the formula a
++    CRT of 1998-2001 is built to: the P1120's EDID (1.2) lists 1800x1440@80 as
++    a standard timing, which EDID 1.2 defines as the GTF timing, and HP's
++    manual says the monitor is GTF compliant. Cross-checked against X.org's
++    `gtf` utility (the same formula): tests/python/test_vcr_kmd_p1120_modes.py.
++
++CVT is deliberately not used: its reduced-blanking variant is for flat panels
++(a CRT needs its horizontal flyback time), and for the rest the monitor states
++GTF.
++
++    vesa_timings.py gtf 2048 1536 60        # one GTF row
++    vesa_timings.py dmt 1792 1344 75        # one DMT row
++    vesa_timings.py p1120                   # the rows common/vcr_modes.c's
++                                            # HP P1120 section must carry
++"""
++import re
++import sys
++from pathlib import Path
++
++# ---- VESA GTF 1.1 -----------------------------------------------------------------
++
++CELL = 8                # character cell, pixels
++MIN_PORCH = 1           # lines
++V_SYNC = 3              # lines
++H_SYNC_PCT = 8.0        # of the total line
++MIN_VSYNC_BP_US = 550.0
++C_PRIME = 30.0          # (C - J) * K / 256 + J, C = 40, J = 20, K = 128
++M_PRIME = 300.0         # K / 256 * M, M = 600
++
++
++def gtf(w, h, hz):
++    """The GTF timing for w x h at hz (vertical refresh specified), as a
++    vcr_timings[] row: dict with w, h, refresh, pixclk_khz (to the nearest
++    kHz), hfp, hsync, hbp, vfp, vsync, vbp, flags ("N": -hsync +vsync, GTF's
++    polarity)."""
++    w = int(round(w / CELL)) * CELL
++    h_period_est = (1.0 / hz - MIN_VSYNC_BP_US / 1e6) / (h + MIN_PORCH) * 1e6   # us
++    v_sync_bp = int(round(MIN_VSYNC_BP_US / h_period_est))
++    total_lines = h + v_sync_bp + MIN_PORCH
++    v_field_est = 1.0 / h_period_est / total_lines * 1e6
++    h_period = h_period_est / (hz / v_field_est)
++    duty = C_PRIME - M_PRIME * h_period / 1000.0
++    h_blank = int(round(w * duty / (100.0 - duty) / (2 * CELL))) * 2 * CELL
++    total = w + h_blank
++    h_sync = int(round(H_SYNC_PCT / 100.0 * total / CELL)) * CELL
++    return {"w": w, "h": h, "refresh": hz,
++            "pixclk_khz": int(round(total / h_period * 1000)),
++            "hfp": h_blank // 2 - h_sync, "hsync": h_sync, "hbp": h_blank // 2,
++            "vfp": MIN_PORCH, "vsync": V_SYNC, "vbp": v_sync_bp - V_SYNC, "flags": "N"}
++
++
++# ---- VESA DMT 1.0 r13 (the rows the P1120 section uses) ---------------------------
++# (w, h, Hz): (pixel clock kHz, hfp, hsync, hbp, vfp, vsync, vbp, flags)
++# flags: "N" hsync negative, "V" vsync negative (DMT's sync polarities)
++DMT = {
++    (1400, 1050, 60): (121750, 88, 144, 232, 3, 4, 32, "N"),
++    (1400, 1050, 75): (156000, 104, 144, 248, 3, 4, 42, "N"),
++    (1400, 1050, 85): (179500, 104, 152, 256, 3, 4, 48, "N"),
++    (1792, 1344, 60): (204750, 128, 200, 328, 1, 3, 46, "N"),
++    (1792, 1344, 75): (261000, 96, 216, 352, 1, 3, 69, "N"),
++    (1856, 1392, 60): (218250, 96, 224, 352, 1, 3, 43, "N"),
++    (1856, 1392, 75): (288000, 128, 224, 352, 1, 3, 104, "N"),
++}
++
++
++def dmt(w, h, hz):
++    r = DMT.get((w, h, hz))
++    if r is None:
++        return None
++    k, hfp, hs, hbp, vfp, vs, vbp, fl = r
++    return {"w": w, "h": h, "refresh": hz, "pixclk_khz": k, "hfp": hfp, "hsync": hs,
++            "hbp": hbp, "vfp": vfp, "vsync": vs, "vbp": vbp, "flags": fl}
++
++
++def standard(w, h, hz):
++    """DMT where the standard has the mode, else GTF: (row, "DMT" | "GTF")."""
++    r = dmt(w, h, hz)
++    return (r, "DMT") if r else (gtf(w, h, hz), "GTF")
++
++
++def totals(r):
++    return (r["w"] + r["hfp"] + r["hsync"] + r["hbp"],
++            r["h"] * (2 if "D" in r["flags"] else 1) + r["vfp"] + r["vsync"] + r["vbp"])
++
++
++def rates(r, khz=None):
++    """(H kHz, V Hz) from a row's own numbers (or at the dot clock khz)."""
++    ht, vt = totals(r)
++    hk = (r["pixclk_khz"] if khz is None else khz) / ht
++    return hk, hk * 1000.0 / vt
++
++
++# ---- the clock the driver will program: common/vcr_modes.c vcr_pll_calc ----------
++
++FREF_X100 = 1431818     # 14.31818 MHz, in units of 10 Hz
++
++
++def pll_khz(n, m, k):
++    return (FREF_X100 * (n + 2) // ((m + 2) * 100)) >> k
++
++
++def pll_calc(khz):
++    """vcr_pll_calc, line for line: the frequency (kHz) the PLL will run for a
++    table clock of khz."""
++    k = 1 if khz > 150000 else 2 if khz > 65000 else 3
++    best, best_err = None, None
++    for m in range(1, 64):
++        if khz > 36000 and m > 10:
++            break
++        if khz > 200000 and m > 5:
++            break
++        np2 = (khz * (m + 2) * (1 << k) * 100 + FREF_X100 // 2) // FREF_X100
++        if np2 > 257 or np2 < 2:
++            continue
++        div = (m + 2) * 100 * (1 << k)
++        f = (FREF_X100 * np2 + div // 2) // div
++        err = abs(f - khz)
++        if best_err is None or err < best_err:
++            best, best_err = (np2 - 2, m, k), err
++    return pll_khz(*best)
++
++
++def fit_pll(r, rng):
++    """r, with its clock lowered - if and only if the clock the PLL would run
++    puts the PROGRAMMED rates past rng - to the highest PLL frequency that
++    keeps them inside. A formula lands ON a limit (GTF's 640x480@160 is
++    160.000 Hz) and the PLL's step then lands a hair past it (160.085 Hz);
++    the driver's half-unit slack would pass that, the monitor's word does
++    not. Returns (row, lowered?)."""
++    ht, vt = totals(r)
++    cap = min(rng["pixclk_khz"], rng["h_khz"][1] * ht, rng["v_hz"][1] * ht * vt / 1000.0)
++    if pll_calc(r["pixclk_khz"]) <= cap:
++        return r, False
++    t = int(cap)
++    while pll_calc(t) > cap:
++        t -= 1
++    return dict(r, pixclk_khz=pll_calc(t)), True
++
++
++# ---- the HP P1120 section of common/vcr_modes.c -----------------------------------
++# What the monitor states - its EDID (read from .124 on 2026-09-27) and HP's
++# manual agree: H 30-121 kHz, V 48-160 Hz, a dot clock under 300 MHz.
++P1120 = {"h_khz": (30, 121), "v_hz": (48, 160), "pixclk_khz": 300000}
++
++# The refreshes a mode list offers - VESA's 60/70/75/85 and the high rates a
++# 121 kHz / 160 Hz tube reaches (72 Hz is VESA's for 640x480 and 800x600 only,
++# which the table already has) - at the 4:3 and 5:4 resolutions of a 21-inch
++# tube. 1800x1440 (HP's rated maximum) is NOT here: every 1800x1440 timing
++# inside the range needs the VSA-100's 2X mode, 2X halves the horizontal CRTC,
++# and 1800 is 112.5 sixteen-pixel characters - the CRTC would blank the last 8
++# columns (vcr_mode_check refuses a 2X timing whose width is not whole 2X
++# characters).
++P1120_HZ = (60, 70, 75, 85, 100, 120, 140, 150, 160)
++P1120_RES = ((640, 480), (800, 600), (1024, 768), (1152, 864), (1280, 960), (1280, 1024),
++             (1400, 1050), (1600, 1200), (1792, 1344), (1856, 1392), (1920, 1440),
++             (2048, 1536))
++# 2048x1536 stops below 70 Hz at 300 MHz; DMT's own 1600x1200 series steps
++# through 65 Hz, and so does this one
++P1120_EXTRA = ((2048, 1536, 65),)
++# the comment that opens the section of common/vcr_modes.c holding these rows
++P1120_MARKER = "HP P1120 (HWP22D3)"
++
++TABLE = Path(__file__).resolve().parent.parent / "common" / "vcr_modes.c"
++ROW = re.compile(r"\{\s*(\d+),\s*(\d+),\s*(\d+),\s*(\d+),\s*(\d+),\s*(\d+),\s*(\d+),"
++                 r"\s*(\d+),\s*(\d+),\s*(\d+),\s*([^}]*)\}")
++FIELDS = ("w", "h", "refresh", "pixclk_khz", "hfp", "hsync", "hbp", "vfp", "vsync", "vbp")
++
++
++def table_rows(path=TABLE):
++    """vcr_timings[] as (the rows before the P1120 section, the rows in it)."""
++    src = Path(path).read_text()
++    start = src.index("const vcr_timing vcr_timings[] = {")
++    body = src[start:src.index("};", start)]
++    cut = body.find(P1120_MARKER)
++    parts = (body, "") if cut < 0 else (body[:cut], body[cut:])
++    out = []
++    for part in parts:
++        rows = []
++        for m in ROW.finditer(part):
++            fl = "".join(f for f in ("N", "V", "D") if re.search(r"\b" + f + r"\b", m.group(11)))
++            rows.append(dict(zip(FIELDS, map(int, m.groups()[:10])), flags=fl))
++        out.append(rows)
++    return out[0], out[1]
++
++
++def inside(r, rng=P1120):
++    hk, vz = rates(r)
++    e = 1e-3                            # a clock to the kHz lands a hair either side of 160 Hz
++    return (rng["h_khz"][0] - e <= hk <= rng["h_khz"][1] + e
++            and rng["v_hz"][0] - e <= vz <= rng["v_hz"][1] + e
++            and r["pixclk_khz"] <= rng["pixclk_khz"])
++
++
++def p1120_candidates(path=TABLE):
++    """Every (w, h, Hz) of the sets above that is a standard timing inside the
++    P1120's range by the formula's own numbers, and that the table does not
++    already carry from another source (its DMT rows, the vendor's 1600x1200
++    shape that stays 1X). The driver's own PROGRAMMED clock is checked against
++    the EDID by tests/native/test_vcr_kmd_edid.c."""
++    have = {(r["w"], r["h"], r["refresh"]) for r in table_rows(path)[0]}
++    want = [(w, h, hz) for w, h in P1120_RES for hz in P1120_HZ] + list(P1120_EXTRA)
++    out = []
++    for w, h, hz in sorted(want):
++        if (w, h, hz) in have:
++            continue
++        r, src = standard(w, h, hz)
++        if inside(r):
++            r, lowered = fit_pll(r, P1120)
++            out.append((r, src + (", clock to the PLL step inside the range" if lowered else "")))
++    return out
++
++
++def row_text(r, note=""):
++    return ("    {{ {w:4d},{h:4d}, {refresh:3d}, {pixclk_khz:6d}, {hfp:3d}, {hsync:3d}, {hbp:3d}, "
++            "{vfp:2d}, {vsync:d}, {vbp:3d}, {fl} }},".format(
++                fl=" | ".join(r["flags"]) or "0", **r)
++            + (f"   /* {note} */" if note else ""))
++
++
++def main(argv):
++    if len(argv) >= 5 and argv[1] in ("gtf", "dmt", "std"):
++        w, h, hz = map(int, argv[2:5])
++        r = {"gtf": gtf, "dmt": dmt, "std": lambda *a: standard(*a)[0]}[argv[1]](w, h, hz)
++        if r is None:
++            print("no such DMT mode", file=sys.stderr)
++            return 1
++        hk, vz = rates(r)
++        print(row_text(r, f"{hk:.2f} kHz {vz:.2f} Hz"))
++        return 0
++    if len(argv) == 2 and argv[1] == "p1120":
++        for r, src in p1120_candidates():
++            hk, vz = rates(r)
++            print(row_text(r, f"{src} {hk:.2f} kHz {vz:.2f} Hz"))
++        return 0
++    print(__doc__, file=sys.stderr)
++    return 2
++
++
++if __name__ == "__main__":
++    sys.exit(main(sys.argv))

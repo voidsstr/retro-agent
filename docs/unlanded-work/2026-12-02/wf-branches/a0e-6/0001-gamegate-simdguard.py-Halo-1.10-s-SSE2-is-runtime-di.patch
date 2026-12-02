@@ -1,0 +1,1071 @@
+From 96c2c79494ea5f386f2e047b9eaa67016e6944aa Mon Sep 17 00:00:00 2001
+From: voidsstr <voidsstr@users.noreply.github.com>
+Date: Mon, 28 Sep 2026 10:01:39 -0400
+Subject: [PATCH] gamegate: simdguard.py - Halo 1.10's SSE2 is
+ runtime-dispatched, not a floor
+
+Games-Library/Halo/requires.json declared cpu_features [mmx, sse, sse2] from
+an instruction count: halo.exe 1.10 (md5 b7aa8f68829a33a9f0b87ec81425f5db)
+carries ~500 SSE2 instructions (scalar-double mulsd/addsd/movlpd) and 19 cpuid
+sites, read as an /arch:SSE2 build. That withheld Halo from every SSE-only box,
+.124's Athlon XP 2400+ among them.
+
+Traced by hand, every way into that code is behind a CPU decision:
+- the MSVC 7.1 CRT SSE2 libm: each entry opens with cmp [_sse2_mathfcns],0/je
+  (halo.exe 0x623e40, 0x6267f0, 0x628380, 0x6283c0, 0x628d00, 0x628d3c); the
+  flag is set at 0x62a74b only after cpuid EDX bit 26 and an SEH probe;
+- D3DX9's SSE2 function table (filler 0x5bf9d3) is installed at 0x592dc4 only
+  after IsProcessorFeaturePresent(PF_3DNOW) said no (an Athlon XP takes the
+  3DNow! table) and a cpuid helper returned the SSE2 bit;
+- Halo's own feature probe (0x5402a0 case 31): cpuid bit 26, then xorpd in
+  __try.
+Keystone.dll, binkw32.dll, ksimeui.dll, msvcr71.dll and retail 1.00 read the
+same.
+
+scripts/gamegate/simdguard.py makes the trace a tool: for each SIMD region it
+classifies every way in (flag_gate, cpu_decision, dispatch_only, seh_probe,
+ignored, unreferenced, UNGUARDED) and exits 1 on an unguarded way. It is
+conservative towards UNGUARDED (vtables, exports and the entry point count
+against the title); UT99 469e Core.dll/Engine.dll still read FLOOR, StarCraft
+and quake3.exe read DISPATCHED, matching SCHEMA.md's hand analysis.
+
+tests/python/test_simdguard_halo.py pins the rules on synthetic code (a raw
+count cannot tell a gated routine from a direct call; the new analysis can),
+the answer on the real binaries (share-backed, skips loudly), the UT99 floor
+control, and fails until the staged Halo/requires.json drops "sse2" - that
+share edit is for the orchestrator (the share is read-only here). Run: 16
+passed, 1 failing as intended (requires.json not yet edited); it passes against
+the proposed file.
+
+Not a clean-room/vintage driver change; gamegate tooling only.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ scripts/gamegate/SCHEMA.md          |  26 ++
+ scripts/gamegate/isascan.py         |   5 +
+ scripts/gamegate/simdguard.py       | 678 ++++++++++++++++++++++++++++
+ tests/README.md                     |   1 +
+ tests/python/test_simdguard_halo.py | 264 +++++++++++
+ 5 files changed, 974 insertions(+)
+ create mode 100644 scripts/gamegate/simdguard.py
+ create mode 100644 tests/python/test_simdguard_halo.py
+
+diff --git a/scripts/gamegate/SCHEMA.md b/scripts/gamegate/SCHEMA.md
+index 3100ce7a..c5ab82c0 100644
+--- a/scripts/gamegate/SCHEMA.md
++++ b/scripts/gamegate/SCHEMA.md
+@@ -200,6 +200,32 @@ gated on `GIsMMX`), GoldSrc's (`hl.exe` carries five `cpuid` sites), id Tech 3's
+ `jamp.exe` and `quake3.exe`, and StarCraft's SSE2 double math, which begins
+ 0x4e bytes after the two `cpuid` instructions that select it.
+ 
++**Ask how control gets IN, not how many instructions there are:
++`scripts/gamegate/simdguard.py` (2026-09-28).** Halo 1.10 is the case that
++made this a tool. `halo.exe` carries ~500 SSE2 instructions — scalar-double
++`mulsd`/`addsd`/`movlpd`, which *look* like an `/arch:SSE2` build — and 19
++`cpuid` sites; the conservative reading won and `requires.json` refused Halo on
++every SSE-only box (`.124`'s Athlon XP). Traced, every one of them is behind a
++CPU decision: the MSVC 7.1 CRT's SSE2 libm opens each entry with
++`cmp [_sse2_mathfcns],0 / je <x87>` (a flag set only beside a `cpuid` that
++tested EDX bit 26), D3DX9 installs its SSE2 table only after
++`IsProcessorFeaturePresent(PF_3DNOW)` said no, and the rest are SEH probes.
++The same holds for `Keystone.dll`, `binkw32.dll`, `ksimeui.dll` and
++`msvcr71.dll`, and for retail 1.00 — the engine that shipped for 733 MHz
++Pentium IIIs. So `sse2` is **not** a Halo floor.
++
++`simdguard.py <pe>... [--class sse2|sse] [-v]` classifies every way into SIMD
++code — `flag_gate`, `cpu_decision`, `dispatch_only` (a caller itself reached
++only under a decision, e.g. a per-CPU table filler), `seh_probe`, `ignored`
++(jump-table data, ASCII, a branch into an x87 tail), `unreferenced` (a caller
++nothing reaches) — and exits 1 on any `UNGUARDED` way: a direct call from
++ordinary code, a vtable/callback pointer, an export, the entry point. It is
++conservative in that direction on purpose: UT99 469e's `Core.dll` (hundreds of
++unguarded ways) still reads FLOOR, and StarCraft and `quake3.exe` read
++DISPATCHED, matching the hand analysis above. It is a disassembly heuristic,
++not a proof — read the ways it prints (`-v`) before changing a floor, as the
++paragraph above says of any count. Tests: `tests/python/test_simdguard_halo.py`.
++
+ **Side finding worth not re-deriving, CORRECTED 2026-08-30:** DXX-Rebirth is a
+ real CMOV floor, and *not* where the first version of this note said. The
+ launcher binaries themselves are clean — `d1x-rebirth.exe` and
+diff --git a/scripts/gamegate/isascan.py b/scripts/gamegate/isascan.py
+index 208dcdd7..eb726d72 100644
+--- a/scripts/gamegate/isascan.py
++++ b/scripts/gamegate/isascan.py
+@@ -10,6 +10,11 @@ count, look for dispatch symbols (GIsMMX, Sys_GetProcessorFeatures), and READ
+ THE ACTUAL LINES before declaring a floor - refusing a title on a machine
+ that runs it is as damaging as approving one that crashes.
+ 
++A non-zero sse/sse2 count here is a QUESTION for simdguard.py (same
++directory), which asks how control reaches that code: Halo 1.10's ~500 SSE2
++instructions were read as a floor from this count and are all runtime-
++dispatched (2026-09-28).
++
+ 
+ A Pentium 1 has FPU and, on a P55C, MMX. It has NO CMOV (Pentium Pro and
+ later), no SSE, no SSE2. Any of those in ordinary compiler-generated code is
+diff --git a/scripts/gamegate/simdguard.py b/scripts/gamegate/simdguard.py
+new file mode 100644
+index 00000000..1d7114c9
+--- /dev/null
++++ b/scripts/gamegate/simdguard.py
+@@ -0,0 +1,678 @@
++#!/usr/bin/env python3
++"""Is a binary's SSE2 (or SSE) a FLOOR, or a runtime-dispatched fast path?
++
++    python3 scripts/gamegate/simdguard.py <pe> [<pe> ...] [--class sse2|sse] [--json] [-v]
++
++exit 0  every way into SIMD code is behind a CPU-feature decision (or there is
++        no SIMD at all) - NOT a floor
++exit 1  at least one UNGUARDED way in: ordinary code calls SIMD code directly -
++        a floor, declare it in requires.json
++exit 2  could not analyse (missing pefile/capstone, not a PE)
++
++WHY THIS EXISTS. isascan.py counts instructions, and SCHEMA.md says a count is
++"the start of the answer, never the end". Halo 1.10 is what happens when the
++start is taken for the end: halo.exe carries 501 SSE2 instructions (scalar
++double mulsd/addsd/movlpd, the look of an /arch:SSE2 build) and 19 cpuid sites,
++the conservative reading won, and requires.json refused Halo on every box
++without SSE2 (.124's Athlon XP, a Pentium III). Traced by hand (2026-09-28)
++every one of those 501 sits behind a CPU decision:
++
++  * the MSVC 7.1 CRT's SSE2 libm (pow/exp/log/sin/cos...) - each entry point
++    opens with `cmp dword ptr [_sse2_mathfcns], 0 / je <x87 path>`, and that
++    flag is written only next to a `cpuid` that tested EDX bit 26;
++  * D3DX9's per-CPU function tables - the SSE2 table is filled only after
++    IsProcessorFeaturePresent(PF_3DNOW) said no and a cpuid helper said SSE2;
++  * one-instruction SEH probes ("does the OS save XMM state?").
++
++So this answers the question isascan cannot: for each region of SIMD code, HOW
++DOES CONTROL GET IN? Every external way in is classified:
++
++  flag_gate     the path passes a `cmp [G], 0 / jcc` on a global G that is
++                written beside a cpuid (the CRT _sse2_mathfcns shape)
++  cpu_decision  the way in is taken within a few dozen instructions after a
++                cpuid, a call to a cpuid helper, or IsProcessorFeaturePresent
++  dispatch_only the calling code is itself reached only through guarded ways
++                (a per-CPU table filler, a wrapper stored in such a table)
++  seh_probe     a data pointer into the body of a <=2-instruction SIMD region:
++                an SEH scope table of an OS-support probe
++  ignored       linear-sweep artefacts: jump-table data decoded as code, ASCII
++                or a mid-instruction value that happens to look like an
++                address, a branch that lands past the SIMD in its block
++  unreferenced  the caller is code nothing reaches: no call, jump, pointer,
++                export or entry point names it (statically linked library
++                code the linker kept - Keystone.dll has three such routines)
++  UNGUARDED     everything else - a direct call from ordinary code, a
++                function pointer (vtable, callback) that no CPU decision chose,
++                an export, the image entry point
++
++It is deliberately conservative in the UNGUARDED direction: a vtable pointer to
++SIMD code counts against the title, so a C++ build compiled /arch:SSE2 still
++reads as a floor (UT99 469e's Core.dll is the regression control). A SIMD
++region it finds no way into at all is listed as `no_entry` (with -v) - usually
++the inside of a routine entered elsewhere, never proof of anything. It is a
++disassembly heuristic, not a proof: READ THE WAYS it prints (-v) before
++changing a requires.json in either direction.
++
++The analysis core (analyse()) takes plain instruction tuples, so the rules are
++unit-tested without a PE: tests/python/test_simdguard_halo.py.
++"""
++import bisect
++import collections
++import json
++import re
++import struct
++import sys
++
++# --------------------------------------------------------------------------
++# instruction classes
++# --------------------------------------------------------------------------
++_DOUBLE_FP = set("""addpd addsd subpd subsd mulpd mulsd divpd divsd sqrtpd sqrtsd
++maxpd maxsd minpd minsd andpd andnpd orpd xorpd cmppd cmpsd comisd ucomisd movapd
++movupd movhpd movlpd movsd movmskpd shufpd unpckhpd unpcklpd cmpeqsd cmpltsd
++cmplesd cmpunordsd cmpneqsd cmpnltsd cmpnlesd cmpordsd cmpeqpd cmpltpd cmplepd
++cmpunordpd cmpneqpd cmpnltpd cmpnlepd cmpordpd""".split())
++_CONV2 = set("""cvtdq2pd cvtdq2ps cvtpd2dq cvtpd2pi cvtpd2ps cvtpi2pd cvtps2dq
++cvtps2pd cvtsd2si cvtsd2ss cvtsi2sd cvtss2sd cvttpd2dq cvttpd2pi cvttps2dq
++cvttsd2si""".split())
++_INT2 = set("""movdqa movdqu movq2dq movdq2q maskmovdqu movntdq movntpd movnti
++lfence mfence clflush pshufd pshufhw pshuflw pslldq psrldq punpckhqdq punpcklqdq
++paddq psubq pmuludq""".split())
++_SSE1_XMM = set("""addps addss subps subss mulps mulss divps divss sqrtps sqrtss
++rsqrtps rsqrtss rcpps rcpss maxps maxss minps minss andps andnps orps xorps cmpps
++cmpss comiss ucomiss movaps movups movhps movlps movhlps movlhps movss movmskps
++shufps unpckhps unpcklps cvtpi2ps cvtps2pi cvtsi2ss cvtss2si cvttps2pi cvttss2si
++movntps ldmxcsr stmxcsr""".split())
++_SSE1_MMX = set("""pshufw pmaxsw pminsw pmaxub pminub pavgb pavgw pmovmskb
++pmulhuw psadbw pextrw pinsrw maskmovq movntq sfence prefetchnta prefetcht0
++prefetcht1 prefetcht2""".split())
++
++
++def simd_class(mnemonic, op_str):
++    """'sse2' | 'sse' | None for one decoded instruction (Intel syntax).
++    The MMX/SSE2 shared integer mnemonics are told apart by their OPERANDS:
++    pxor mm0 is MMX, pxor xmm0 is SSE2. movsd/cmpsd without an xmm operand are
++    the string instructions."""
++    m = mnemonic
++    xmm = "xmm" in op_str
++    if m in _DOUBLE_FP:
++        return "sse2" if xmm else None
++    if m in _CONV2 or m in _INT2:
++        return "sse2"
++    if m.startswith("p") and xmm:
++        return "sse2"
++    if m in ("movd", "movq") and xmm:
++        return "sse2"
++    if m in _SSE1_XMM or m in _SSE1_MMX:
++        return "sse"
++    return None
++
++
++# --------------------------------------------------------------------------
++# analysis core - pure logic over instruction tuples
++# --------------------------------------------------------------------------
++_HEX = re.compile(r"0x[0-9a-f]+")
++_JCC = re.compile(r"^j(?!mp$)[a-z]+$")
++_FLAG_CMP = re.compile(r"^dword ptr \[(0x[0-9a-f]+)\], 0$")
++_FLAG_WRITE = re.compile(r"^dword ptr \[(0x[0-9a-f]+)\], ")
++_JUMPTABLE = re.compile(r"^dword ptr \[e[a-z]{2}\*4 \+ 0x[0-9a-f]+\]$")
++
++WINDOW = 48          # instructions a cpu decision may precede the way in by
++OUTSIDE = ("data", "entry", "export")   # ways in with no source instruction
++MAX_DEPTH = 8        # callers walked back for dispatch_only
++
++
++class Image:
++    """What the analysis needs from a PE, without the PE.
++
++    ins        [(addr, size, mnemonic, op_str)] in address order (code only)
++    data       [(va, dword_value, raw4)] every aligned dword of the non-code
++               sections (for pointers stored in tables)
++    ipfp_slots IAT slots of kernel32!IsProcessorFeaturePresent
++    roots      [(va, kind)] ways in that no instruction or pointer shows: the
++               entry point, TLS callbacks, exports ('entry' / 'export').
++               These are called from OUTSIDE, so they are never guarded.
++    code       [(va, bytes)] the raw executable sections, to find the switch
++               jump tables MSVC puts in .text (optional)
++    """
++
++    def __init__(self, ins, data=(), ipfp_slots=(), roots=(), code=()):
++        self.roots = list(roots)
++        self.code = list(code)
++        self.ins = sorted(ins)
++        self.addrs = [i[0] for i in self.ins]
++        self.index = {a: k for k, a in enumerate(self.addrs)}
++        self.data = list(data)
++        self.ipfp_slots = set(ipfp_slots)
++        if self.ins:
++            self.lo = self.ins[0][0]
++            self.hi = self.ins[-1][0] + self.ins[-1][1]
++        else:
++            self.lo = self.hi = 0
++
++
++def _blocks(img):
++    """Split code at padding: a new block starts after ret/int3."""
++    starts = [img.ins[0][0]] if img.ins else []
++    for k in range(1, len(img.ins)):
++        if img.ins[k - 1][2] in ("ret", "int3") and img.ins[k][2] != "int3":
++            starts.append(img.ins[k][0])
++    return starts
++
++
++def analyse(img, cls="sse2", debug=None):
++    """Return a report dict; report['unguarded'] is the list that makes a floor."""
++    ins = img.ins
++    if not ins:
++        return {"class": cls, "count": 0, "regions": 0, "entries": {},
++                "unguarded": [], "no_entry": [], "ways": [], "cpuid_sites": 0,
++                "verdict": "none"}
++    starts = _blocks(img)
++
++    def block_of(a):
++        return starts[bisect.bisect_right(starts, a) - 1]
++
++    def block_end(b):
++        j = bisect.bisect_right(starts, b)
++        return starts[j] if j < len(starts) else img.hi
++
++    # --- switch tables MSVC keeps in .text are DATA, not SIMD -----------
++    # `jmp dword ptr [reg*4 + T]` names a table of code addresses at T; the
++    # `movzx reg, byte ptr [reg + I]` before it names a byte index table.
++    # Linear sweep decodes both as instructions - Keystone.dll's "movups
++    # [edx], xmm4" is the address 0x1022110f - so SIMD found there is dropped.
++    def code_byte(va):
++        for base_va, blob in img.code:
++            if base_va <= va < base_va + len(blob):
++                return blob[va - base_va]
++        return None
++
++    def code_dword(va):
++        bs = [code_byte(va + i) for i in range(4)]
++        return None if None in bs else bs[0] | bs[1] << 8 | bs[2] << 16 | bs[3] << 24
++
++    table_ranges = []
++    if img.code:
++        tstarts = set()
++        for a, _s, m, o in ins:
++            mm = _JUMPTABLE.match(o or "")
++            if m == "jmp" and mm:
++                tstarts.add(int(_HEX.findall(o)[-1], 16))
++        idx_starts = set()
++        for a, _s, m, o in ins:
++            if m == "movzx" and "byte ptr [" in (o or ""):
++                for h in _HEX.findall(o):
++                    v = int(h, 16)
++                    if img.lo <= v < img.hi:
++                        idx_starts.add(v)
++        bounds = sorted(tstarts | idx_starts | set(starts))
++        for t in tstarts:
++            e = t
++            while True:
++                v = code_dword(e)
++                if v is None or not (img.lo <= v < img.hi):
++                    break
++                e += 4
++            if e > t:
++                table_ranges.append((t, e))
++        for t in idx_starts:
++            j = bisect.bisect_right(bounds, t)
++            nxt = bounds[j] if j < len(bounds) else t + 256
++            e = t
++            while e < min(nxt, t + 256):
++                c = code_byte(e)
++                if c is None or c == 0xCC:
++                    break
++                e += 1
++            if e > t:
++                table_ranges.append((t, e))
++        table_ranges.sort()
++
++    def in_table(a):
++        j = bisect.bisect_right(table_ranges, (a, float("inf"))) - 1
++        return j >= 0 and table_ranges[j][0] <= a < table_ranges[j][1]
++
++    # --- SIMD blocks ----------------------------------------------------
++    simd_at = set()
++    simd_blocks = collections.Counter()
++    for a, _sz, m, o in ins:
++        if simd_class(m, o) == cls and not in_table(a):
++            simd_at.add(a)
++            simd_blocks[block_of(a)] += 1
++    cpuid_at = [a for a, _s, m, _o in ins if m == "cpuid"]
++
++    # --- functions that detect the CPU (cpuid inside, or call one) --------
++    # A function's body runs from its start to the next int3 padding (MSVC
++    # pads between functions); prefix sums keep this linear.
++    n = len(ins)
++    next_pad = [n] * (n + 1)
++    for k in range(n - 1, -1, -1):
++        next_pad[k] = k if ins[k][2] == "int3" else next_pad[k + 1]
++
++    def body_end(k):
++        return next_pad[k + 1] if k + 1 <= n else n
++
++    def prefix(flags):
++        p = [0] * (n + 1)
++        for k in range(n):
++            p[k + 1] = p[k] + flags[k]
++        return p
++
++    call_to = [None] * n
++    call_targets = set()
++    for k, (a, _s, m, o) in enumerate(ins):
++        if m == "call" and _HEX.fullmatch(o or ""):
++            call_to[k] = int(o, 16)
++            call_targets.add(call_to[k])
++    cp = prefix([1 if i[2] == "cpuid" else 0 for i in ins])
++    detect = set()
++    for f in call_targets:
++        k = img.index.get(f)
++        if k is not None and cp[body_end(k)] - cp[k] > 0:
++            detect.add(f)
++    for _ in range(2):              # callers of detectors, two levels up
++        dp = prefix([1 if call_to[k] in detect else 0 for k in range(n)])
++        more = set()
++        for f in call_targets - detect:
++            k = img.index.get(f)
++            if k is not None and dp[body_end(k)] - dp[k] > 0:
++                more.add(f)
++        if not more:
++            break
++        detect |= more
++
++    def is_cpu_decision_ins(m, o):
++        if m == "cpuid":
++            return True
++        if m == "call" and _HEX.fullmatch(o or "") and int(o, 16) in detect:
++            return True
++        for h in _HEX.findall(o or ""):
++            if int(h, 16) in img.ipfp_slots:
++                return True
++        return False
++
++    # globals written next to a cpu decision = CPU feature flags
++    cpu_flags = set()
++    for k, (a, _s, m, o) in enumerate(ins):
++        if not is_cpu_decision_ins(m, o):
++            continue
++        b = block_of(a)
++        for j in range(k, min(k + 80, len(ins))):
++            aj, _sj, mj, oj = ins[j]
++            if block_of(aj) != b:
++                break
++            if mj in ("mov", "and", "or") and _FLAG_WRITE.match(oj or ""):
++                cpu_flags.add(_FLAG_WRITE.match(oj).group(1))
++
++    def gate_before(site):
++        """flag_gate / cpu_decision evidence for code at `site`, or None."""
++        k = img.index.get(site)
++        if k is None:
++            return None
++        b = block_of(site)
++        seen_jcc = False
++        for j in range(k - 1, max(-1, k - WINDOW - 1), -1):
++            aj, _sj, mj, oj = ins[j]
++            if aj < b:
++                break
++            if _JCC.match(mj):
++                seen_jcc = True
++            if mj == "cmp" and seen_jcc:
++                mm = _FLAG_CMP.match(oj or "")
++                if mm and mm.group(1) in cpu_flags:
++                    return "flag_gate"
++            if is_cpu_decision_ins(mj, oj) and seen_jcc:
++                return "cpu_decision"   # a CPU decision, then a branch on it
++        return None
++
++    def target_opens_with_gate(t):
++        """the way in lands ON a `cmp [flag],0 / jcc` and the SIMD is past it"""
++        k = img.index.get(t)
++        if k is None or k + 1 >= len(ins):
++            return False
++        m0, o0 = ins[k][2], ins[k][3]
++        mm = _FLAG_CMP.match(o0 or "")
++        return (m0 == "cmp" and mm is not None and mm.group(1) in cpu_flags
++                and _JCC.match(ins[k + 1][2]) is not None)
++
++    reach_memo = {}
++
++    def reach_from(t):
++        """Instruction addresses control entering at t can reach inside t's own
++        block: fall-through and direct branches that stay in the block (a
++        branch out is some other block's way in, judged there); stops at ret
++        and at indirect jumps. None when t is not an instruction boundary."""
++        if t in reach_memo:
++            return reach_memo[t]
++        if img.index.get(t) is None:
++            reach_memo[t] = None
++            return None
++        b = block_of(t)
++        end = block_end(b)
++        seen = set()
++        todo = [img.index[t]]
++        while todo:
++            k = todo.pop()
++            while k < len(ins) and ins[k][0] not in seen:
++                aj, _s, mj, oj = ins[k]
++                if aj >= end or aj < b:
++                    break
++                seen.add(aj)
++                if mj == "ret":
++                    break
++                if (mj == "jmp" or _JCC.match(mj)) and _HEX.fullmatch(oj or ""):
++                    tk = img.index.get(int(oj, 16))
++                    if tk is not None:
++                        todo.append(tk)
++                    if mj == "jmp":
++                        break
++                elif mj == "jmp":
++                    break           # indirect: not followed
++                k += 1
++        reach_memo[t] = seen
++        return seen
++
++    def reaches_simd(t):
++        """Can control entering at t reach a SIMD instruction of its block?
++        Drops ways that only touch the x87 tail of a block whose SIMD sits
++        elsewhere in it."""
++        r = reach_from(t)
++        return True if r is None else any(a in simd_at for a in r)
++
++    def reaches(t, site):
++        r = reach_from(t)
++        return True if r is None else site in r
++
++    # --- every reference into the image, by target block ---------------
++    refs = collections.defaultdict(list)     # block -> [(target, src, kind, text)]
++    for a, _s, m, o in ins:
++        for h in _HEX.findall(o or ""):
++            v = int(h, 16)
++            if not (img.lo <= v < img.hi):
++                continue
++            if _JUMPTABLE.match(o or "") or (m == "movzx" and "byte ptr [" in o):
++                kind = "jumptable"
++            elif (m == "call" or m == "jmp" or _JCC.match(m)) and o == h:
++                kind = "branch"
++            else:
++                kind = "pointer"
++            refs[block_of(v)].append((v, a, kind, "%s %s" % (m, o)))
++    for va, v, raw in img.data:
++        if img.lo <= v < img.hi:
++            refs[block_of(v)].append((v, va, "data", raw))
++    for va, kind in img.roots:
++        if img.lo <= va < img.hi:
++            refs[block_of(va)].append((va, va, kind, kind))
++
++    def ways_into(b):
++        """references into block b from outside it (data pointers, exports and
++        the entry point always count - they have no source block)"""
++        return [r for r in refs.get(b, ())
++                if r[2] in OUTSIDE or block_of(r[1]) != b]
++
++    def ways_to_site(site):
++        """the ways into site's block that can actually reach site - a block
++        split only at ret/int3 can hold the tail of one function and the whole
++        of the next, and a way into the first says nothing about the second"""
++        return [r for r in ways_into(block_of(site)) if reaches(r[0], site)]
++
++    def direct_way(t, src, kind, text, into):
++        """Classify one way into `into` without looking further back. Returns
++        (verdict, why); verdict 'NEEDS' means 'guarded only if the calling
++        block is itself reached only under a CPU decision'."""
++        is_simd = into in simd_blocks
++        if kind == "jumptable":
++            return ("ignored", "jump table")
++        if kind in ("entry", "export"):
++            if is_simd and not reaches_simd(t):
++                return ("ignored", "lands past the SIMD")
++            if target_opens_with_gate(t):
++                return ("flag_gate", "lands on the flag test")
++            return ("UNGUARDED", "called from outside the image (%s)" % kind)
++        if kind == "data":
++            raw = text
++            if isinstance(raw, (bytes, bytearray)) and all(
++                    0x20 <= c < 0x7f or c == 0 for c in raw) and any(raw):
++                return ("ignored", "ascii")
++            if img.index.get(t) is None:
++                # a function pointer points at an instruction; a dword that
++                # lands mid-instruction is a number that looks like an address
++                return ("ignored", "not an instruction boundary")
++            if is_simd and not reaches_simd(t):
++                return ("ignored", "lands past the SIMD")
++            if is_simd and t != into and simd_blocks[into] <= 2:
++                return ("seh_probe", "pointer into a probe body")
++            return ("UNGUARDED", "data pointer")
++        if is_simd and not reaches_simd(t):
++            return ("ignored", "lands past the SIMD")
++        if target_opens_with_gate(t):
++            return ("flag_gate", "lands on the flag test")
++        g = gate_before(src)
++        if g:
++            return (g, "")
++        if block_of(src) in simd_blocks:
++            return ("internal", "")
++        return ("NEEDS", src)
++
++    # --- is the calling code reached only under a CPU decision? ---------
++    # Nodes are SITES (the instruction that makes a way into SIMD code, then
++    # the instructions making ways into THAT code, ...), walked back at most
++    # MAX_DEPTH callers. Solved as fixed points:
++    #   dead          every way to it comes from dead code (or there is none)
++    #   G (greatest)  no way to it is UNGUARDED (a cycle alone does not taint)
++    #   R (least)     some chain of ways reaches a real CPU decision
++    # dispatch_only = in G and in R and not dead, so code that only calls
++    # itself, or a chain that ran past the depth limit, is never "guarded".
++    GUARDS = ("flag_gate", "cpu_decision", "seh_probe")
++
++    def solve(roots):
++        """-> (dispatched, dead) sets of sites. 'dead': no call, jump,
++        pointer, export or entry point leads to it - statically linked code
++        the linker kept anyway (Keystone.dll carries three such D3DX SSE2
++        routines, and a call from them is no way in at all)."""
++        depth = {r: 0 for r in roots}
++        todo = list(roots)
++        graph = {}
++        while todo:
++            site = todo.pop()
++            res = []
++            into = block_of(site)
++            for (t, src, kind, text) in ways_to_site(site):
++                v, why = direct_way(t, src, kind, text, into)
++                if v == "NEEDS":
++                    if depth[site] >= MAX_DEPTH:
++                        res.append(("bad", None))
++                        continue
++                    if why not in depth:
++                        depth[why] = depth[site] + 1
++                        todo.append(why)
++                    res.append(("dep", why))
++                elif v == "UNGUARDED":
++                    res.append(("bad", None))
++                elif v in GUARDS:
++                    res.append(("root", None))
++                else:
++                    res.append(("neutral", None))
++            graph[site] = res
++        dead = {b for b, res in graph.items() if all(k == "dep" for k, _ in res)}
++        changed = True
++        while changed:
++            changed = False
++            for b in list(dead):
++                if any(d not in dead for _k, d in graph[b]):
++                    dead.discard(b)
++                    changed = True
++        for b, res in graph.items():         # a dead caller neither taints nor guards
++            graph[b] = [("neutral", None) if (k == "dep" and d in dead) else (k, d)
++                        for k, d in res]
++        if debug is not None:
++            debug["graph"] = graph
++            debug["depth"] = depth
++            debug["dead"] = dead
++        good = {b for b, res in graph.items()
++                if res and not any(k == "bad" for k, _ in res)}
++        changed = True
++        while changed:                                   # greatest fixed point
++            changed = False
++            for b in list(good):
++                if any(k == "dep" and d not in good for k, d in graph[b]):
++                    good.discard(b)
++                    changed = True
++        reach = {b for b, res in graph.items() if any(k == "root" for k, _ in res)}
++        changed = True
++        while changed:                                   # least fixed point
++            changed = False
++            for b, res in graph.items():
++                if b not in reach and any(k == "dep" and d in reach for k, d in res):
++                    reach.add(b)
++                    changed = True
++        return (good & reach) - dead, dead
++
++    pending = set()
++    for b in simd_blocks:
++        for (t, src, kind, text) in ways_into(b):
++            if block_of(src) in simd_blocks and kind not in OUTSIDE:
++                continue
++            v, why = direct_way(t, src, kind, text, b)
++            if v == "NEEDS":
++                pending.add(why)
++    dispatched_sites, dead_sites = solve(pending)
++
++    def classify_way(t, src, kind, text, into):
++        v, why = direct_way(t, src, kind, text, into)
++        if v != "NEEDS":
++            return (v, why)
++        if why in dispatched_sites:
++            return ("dispatch_only", "every way to %#x is guarded" % why)
++        if why in dead_sites:
++            return ("unreferenced", "nothing leads to %#x" % why)
++        return ("UNGUARDED", "")
++
++    entries = collections.Counter()
++    unguarded = []
++    no_entry = []
++    all_ways = []
++    for b in sorted(simd_blocks):
++        ways = [r for r in refs.get(b, ())
++                if r[2] in OUTSIDE or block_of(r[1]) not in simd_blocks]
++        if not ways:
++            no_entry.append(b)
++            continue
++        for (t, src, kind, text) in ways:
++            verdict, why = classify_way(t, src, kind, text, b)
++            entries[verdict] += 1
++            way = {"region": b, "target": t, "from": src, "kind": kind,
++                   "text": text if isinstance(text, str) else repr(text),
++                   "verdict": verdict, "why": why}
++            all_ways.append(way)
++            if verdict == "UNGUARDED":
++                unguarded.append(way)
++    return {
++        "class": cls,
++        "count": sum(simd_blocks.values()),
++        "regions": len(simd_blocks),
++        "cpuid_sites": len(cpuid_at),
++        "entries": dict(entries),
++        "unguarded": unguarded,
++        "no_entry": no_entry,
++        "ways": all_ways,
++        "verdict": ("none" if not simd_blocks
++                    else "floor" if unguarded else "dispatched"),
++    }
++
++
++# --------------------------------------------------------------------------
++# PE loading
++# --------------------------------------------------------------------------
++def load_image(path):
++    import capstone          # noqa: deferred so the core imports without them
++    import pefile
++    pe = pefile.PE(path)
++    base = pe.OPTIONAL_HEADER.ImageBase
++    md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
++    md.skipdata = True
++    ins, data, code = [], [], []
++    for s in pe.sections:
++        blob = s.get_data()
++        va = base + s.VirtualAddress
++        if s.Characteristics & 0x20000000:            # IMAGE_SCN_MEM_EXECUTE
++            code.append((va, blob))
++            for i in md.disasm(blob, va):
++                ins.append((i.address, i.size, i.mnemonic, i.op_str))
++        elif s.Characteristics & 0x02000000 or s.Name.rstrip(b"\0") == b".rsrc":
++            continue      # .reloc (discardable) and resources hold no pointers
++        else:
++            for off in range(0, len(blob) - 3, 4):
++                raw = blob[off:off + 4]
++                data.append((va + off, struct.unpack("<I", raw)[0], raw))
++    slots = []
++    for e in getattr(pe, "DIRECTORY_ENTRY_IMPORT", []) or []:
++        for imp in e.imports:
++            if imp.name == b"IsProcessorFeaturePresent":
++                slots.append(imp.address)
++    roots = [(base + pe.OPTIONAL_HEADER.AddressOfEntryPoint, "entry")]
++    exp = getattr(pe, "DIRECTORY_ENTRY_EXPORT", None)
++    for sym in (exp.symbols if exp else ()):
++        if sym.address:
++            roots.append((base + sym.address, "export"))
++    tls = getattr(pe, "DIRECTORY_ENTRY_TLS", None)
++    if tls is not None and tls.struct.AddressOfCallBacks:
++        cb = tls.struct.AddressOfCallBacks
++        for k in range(64):
++            try:
++                v = pe.get_dword_at_rva(cb - base + 4 * k)
++            except Exception:
++                break
++            if not v:
++                break
++            roots.append((v, "entry"))
++    return Image(ins, data, slots, roots, code)
++
++
++def main(argv):
++    import argparse
++    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
++    ap.add_argument("pe", nargs="+")
++    ap.add_argument("--class", dest="cls", default="sse2", choices=("sse2", "sse"))
++    ap.add_argument("--json", action="store_true")
++    ap.add_argument("-v", "--verbose", action="store_true")
++    a = ap.parse_args(argv)
++    rc = 0
++    out = {}
++    for p in a.pe:
++        try:
++            rep = analyse(load_image(p), a.cls)
++        except ImportError as exc:
++            print("simdguard: needs pefile and capstone (%s)" % exc, file=sys.stderr)
++            return 2
++        except Exception as exc:                      # not a PE, unreadable
++            print("simdguard: %s: %s" % (p, exc), file=sys.stderr)
++            rc = max(rc, 2)
++            continue
++        out[p] = rep
++        if rep["verdict"] == "floor":
++            rc = max(rc, 1)
++        if not a.json:
++            print("%s: %s %d instr in %d region(s), %d cpuid site(s) -> %s"
++                  % (p, a.cls, rep["count"], rep["regions"], rep["cpuid_sites"],
++                     rep["verdict"].upper()))
++            print("    ways in: %s" % ", ".join(
++                "%s=%d" % kv for kv in sorted(rep["entries"].items())) or "none")
++            if a.verbose:
++                for w in rep["ways"]:
++                    if w["verdict"] != "UNGUARDED":
++                        print("    %-13s %#x <- %#x [%s] %s %s" % (
++                            w["verdict"], w["target"], w["from"], w["kind"],
++                            w["text"], w["why"]))
++            for u in rep["unguarded"][: (None if a.verbose else 12)]:
++                print("    UNGUARDED %#x <- %#x [%s] %s %s" % (
++                    u["target"], u["from"], u["kind"], u["text"], u["why"]))
++            if rep["no_entry"] and a.verbose:
++                print("    no way in found (not proof of anything): %s" % ", ".join(
++                    "%#x" % b for b in rep["no_entry"]))
++    if a.json:
++        print(json.dumps(out, indent=1, default=str))
++    return rc
++
++
++if __name__ == "__main__":
++    sys.exit(main(sys.argv[1:]))
+diff --git a/tests/README.md b/tests/README.md
+index 3ebfd97c..c645262e 100644
+--- a/tests/README.md
++++ b/tests/README.md
+@@ -480,6 +480,7 @@ staged title's own config at the end of that title's sync.
+ | on WINDOWS 98 the GPU's PCI ids come from `HKLM\Enum\PCI` via the instance's `Driver`=`Display\NNNN` binding — EnumDisplayDevices' DeviceID is often empty there and the 9x class key has no `MatchingDeviceId`, so without this the weakest box in the fleet reports `gpu_ven=0`, reads as UNKNOWN and is the one box never gated | `python/test_hwprofile_win9x_gpu.py` |
+ | per-shortcut requirements overlay the title and do not leak upward (BF1942's LAN half) | `native/test_gamegate.c::per_shortcut_requirements_override_the_title` |
+ | the C gate and the Python gate give the SAME answer — compiled and compared over the whole GPU table and a grid of fleet profiles | `python/test_gamegate_mirror.py` |
++| **a SIMD instruction COUNT is not a floor - ask how control gets in** — Halo 1.10's ~500 SSE2 instructions (scalar-double, 19 `cpuid` sites) were read as an `/arch:SSE2` build and the gate refused Halo on every SSE-only box (`.124` Athlon XP). All of them sit behind CPU decisions: the MSVC 7.1 CRT libm gate `cmp [_sse2_mathfcns],0/je`, D3DX9's per-CPU table (3DNow! first on AMD), SEH probes; same for Keystone/binkw32/ksimeui/msvcr71. `scripts/gamegate/simdguard.py` classifies every way in; UT99 469e `Core.dll` stays FLOOR as the control; the staged `Halo/requires.json` must not declare `sse2` (2026-09-28) | `python/test_simdguard_halo.py` |
+ | the verdict cache hits on the same hardware and misses on a corrected `requirements_version` | `python/test_gamegate_host.py` |
+ | a malformed LLM reply NEVER becomes "run"; the rule verdict stands | `python/test_gamegate_host.py::test_a_malformed_reply_never_becomes_a_verdict` |
+ | only MARGINAL escalates to the model | `python/test_gamegate_host.py::test_only_marginal_reaches_the_model` |
+diff --git a/tests/python/test_simdguard_halo.py b/tests/python/test_simdguard_halo.py
+new file mode 100644
+index 00000000..ebd895f5
+--- /dev/null
++++ b/tests/python/test_simdguard_halo.py
+@@ -0,0 +1,264 @@
++"""Halo 1.10 does NOT need SSE2 - and the tool that says why.
++
++FIX BEING GUARDED (2026-09-28). Games-Library/Halo/requires.json declared
++cpu_features [mmx, sse, sse2] from an instruction COUNT: halo.exe 1.10 (md5
++b7aa8f68829a33a9f0b87ec81425f5db, file version 01.00.10.0621) carries ~500 SSE2
++instructions, scalar-double mulsd/addsd/movlpd among them, "the signature of an
++/arch:SSE2 build". The gate therefore withheld Halo from every box without
++SSE2 - .124's Athlon XP 2400+ (SSE, 3DNow!, no SSE2) is the one that mattered.
++
++Traced by hand, every one of those instructions is behind a CPU decision:
++  * the MSVC 7.1 CRT's SSE2 libm (pow/exp/log/...): each entry opens with
++    `cmp dword ptr [_sse2_mathfcns], 0 / je <x87>` (halo.exe 0x623e40,
++    0x6267f0, 0x628380, 0x6283c0, 0x628d00, 0x628d3c), and that flag is set at
++    0x62a74b only after cpuid EDX bit 26 AND an SEH probe (0x62a65c);
++  * D3DX9's per-CPU tables: the SSE2 table (filler 0x5bf9d3) is installed at
++    0x592dc4 only after IsProcessorFeaturePresent(PF_3DNOW) said no - an
++    Athlon XP takes the 3DNow! table - and a cpuid helper returned bit 8;
++  * Halo's own feature probe (case 31 of 0x5402a0): cpuid bit 26, then one
++    xorpd inside __try.
++The same holds for everything halo.exe loads (Keystone.dll, binkw32.dll,
++ksimeui.dll, msvcr71.dll), and the retail 1.00 binary has the SAME profile -
++this is the engine that shipped for 733 MHz Pentium IIIs.
++
++scripts/gamegate/simdguard.py turns that trace into a tool: for every region
++of SIMD code it asks HOW CONTROL GETS IN. The unit tests below pin its rules
++on synthetic code (the OLD reading - a raw count - cannot tell a guarded
++program from an unguarded one; the new one can). The share tests pin the
++answer on the real binaries, keep UT99 469e's Core.dll (a genuine /arch:SSE2
++build that killed three boxes) reading as a floor, and fail until the staged
++requires.json stops declaring sse2.
++"""
++import hashlib
++import json
++import os
++import struct
++import sys
++
++import pytest
++
++REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
++sys.path.insert(0, os.path.join(REPO, "scripts", "gamegate"))
++
++import simdguard as sg  # noqa: E402  (pure core; pefile/capstone load lazily)
++
++LIB = "/mnt/retro-share/Files/Games-Library"
++HALO = os.path.join(LIB, "Halo")
++HALO_110_MD5 = "b7aa8f68829a33a9f0b87ec81425f5db"
++
++
++# ---------------------------------------------------------------------------
++# a tiny assembler for synthetic programs: every instruction is 4 bytes,
++# "label:" lines name addresses, {label} in an operand is replaced by it
++# ---------------------------------------------------------------------------
++def assemble(lines, base=0x1000):
++    labels, addr = {}, base
++    for ln in lines:
++        if ln.endswith(":"):
++            labels[ln[:-1]] = addr
++        else:
++            addr += 4
++    ins, addr = [], base
++    for ln in lines:
++        if ln.endswith(":"):
++            continue
++        m, _, o = ln.partition(" ")
++        o = o.strip()
++        for k, v in labels.items():
++            o = o.replace("{%s}" % k, "%#x" % v)
++        ins.append((addr, 4, m, o))
++        addr += 4
++    return ins, labels
++
++
++DETECT = [
++    "detect:",
++    "push ebx",
++    "mov eax, 1",
++    "cpuid",
++    "test edx, 0x4000000",
++    "je {d_out}",
++    "mov dword ptr [0x9000], 1",       # the CRT's _sse2_mathfcns
++    "d_out:",
++    "pop ebx",
++    "ret",
++    "int3",
++]
++X87 = ["pow_x87:", "fld qword ptr [esp + 4]", "ret", "int3"]
++INIT = ["init:", "call {detect}", "ret", "int3"]
++
++
++def _image(ins, lab, start, **kw):
++    """a program is live only from its entry point - the analysis treats code
++    nothing reaches as dead, so every synthetic program names one"""
++    return sg.Image(ins, roots=[(lab[start], "entry")], **kw)
++
++
++def _crt_program(gated):
++    body = ["pow:"]
++    if gated:
++        body += ["cmp dword ptr [0x9000], 0", "je {pow_x87}"]
++    body += ["movsd xmm0, qword ptr [esp + 4]", "mulsd xmm0, xmm0", "ret", "int3"]
++    game = ["game:", "call {pow}", "ret"]
++    return assemble(DETECT + body + X87 + INIT + game)
++
++
++def test_a_flag_gated_crt_routine_is_not_a_floor():
++    ins, lab = _crt_program(gated=True)
++    rep = sg.analyse(_image(ins, lab, "game"), "sse2")
++    assert rep["count"] == 2, "the OLD reading: two SSE2 instructions exist"
++    assert rep["verdict"] == "dispatched", rep
++    assert rep["entries"] == {"flag_gate": 1}
++
++
++def test_the_same_routine_called_directly_is_a_floor():
++    ins, lab = _crt_program(gated=False)
++    rep = sg.analyse(_image(ins, lab, "game"), "sse2")
++    # identical count - which is exactly why a count cannot decide a floor
++    assert rep["count"] == 2
++    assert rep["verdict"] == "floor", rep
++    assert [u["from"] for u in rep["unguarded"]] == [lab["game"]]
++
++
++def _table_program(decided):
++    init = ["init:"]
++    if decided:
++        init += ["call {detect}", "test eax, eax", "je {skip}"]
++    init += ["call {fill}", "skip:", "ret", "int3"]
++    fill = ["fill:", "mov dword ptr [eax + 8], {sse2_fn}", "ret", "int3"]
++    fn = ["sse2_fn:", "movapd xmm0, xmm1", "addpd xmm0, xmm0", "ret", "int3"]
++    return assemble(DETECT + init + fill + fn)
++
++
++def test_a_table_filled_after_a_cpu_decision_is_dispatched():
++    """D3DX9's shape: detect, branch, then fill the SSE2 function table"""
++    ins, lab = _table_program(decided=True)
++    rep = sg.analyse(_image(ins, lab, "init"), "sse2")
++    assert rep["verdict"] == "dispatched", rep
++    assert rep["entries"] == {"dispatch_only": 1}
++
++
++def test_a_table_filled_unconditionally_is_a_floor():
++    """a function pointer nobody chose by CPU (a vtable, a callback)"""
++    ins, lab = _table_program(decided=False)
++    rep = sg.analyse(_image(ins, lab, "init"), "sse2")
++    assert rep["verdict"] == "floor", rep
++
++
++def test_a_pointer_in_data_is_never_taken_as_a_guard():
++    """a vtable in .rdata: conservative, it counts against the title"""
++    ins, lab = assemble(["sse2_fn:", "movapd xmm0, xmm1", "ret", "int3",
++                         "other:", "nop", "ret"])
++    raw = struct.pack("<I", lab["sse2_fn"])
++    rep = sg.analyse(sg.Image(ins, data=[(0x8000, lab["sse2_fn"], raw)]), "sse2")
++    assert rep["verdict"] == "floor", rep
++    assert rep["unguarded"][0]["kind"] == "data"
++
++
++def test_switch_table_data_in_text_is_not_simd():
++    """MSVC keeps jump tables in .text; linear sweep decodes their bytes as
++    instructions. Keystone.dll's 'movups [edx], xmm4' at 0x102218c0 is the
++    code address 0x1022110f. Without the raw bytes the fake counts."""
++    ins, lab = assemble(["sw:", "jmp dword ptr [eax*4 + {tbl}]", "int3",
++                         "case0:", "nop", "ret", "int3",
++                         "tbl:", "movdqa xmm0, xmmword ptr [eax]", "nop"])
++    lo = ins[0][0]
++    blob = bytearray(ins[-1][0] + 4 - lo)
++    struct.pack_into("<I", blob, lab["tbl"] - lo, lab["case0"])
++    old = sg.analyse(sg.Image(ins), "sse2")
++    new = sg.analyse(sg.Image(ins, code=[(lo, bytes(blob))]), "sse2")
++    assert old["count"] == 1
++    assert new["count"] == 0 and new["verdict"] == "none", new
++
++
++def test_a_caller_nothing_reaches_is_not_a_floor_but_the_entry_point_is():
++    """Keystone.dll keeps three D3DX SSE2 routines no call, pointer or export
++    names; a call FROM dead code is no way in. The image entry point has no
++    reference either - and must still count."""
++    ins, lab = assemble(["dead:", "call {sse2_fn}", "ret", "int3",
++                         "sse2_fn:", "movapd xmm0, xmm1", "ret"])
++    dead = sg.analyse(sg.Image(ins), "sse2")
++    assert dead["verdict"] == "dispatched", dead
++    assert dead["entries"] == {"unreferenced": 1}
++    entry = sg.analyse(sg.Image(ins, roots=[(lab["dead"], "entry")]), "sse2")
++    assert entry["verdict"] == "floor", entry
++
++
++def test_a_branch_that_only_touches_the_x87_tail_is_ignored():
++    """libm blocks mix SSE2 and x87; a jne into the x87 tail is not a way in"""
++    ins, lab = assemble(["f:", "movapd xmm0, xmm1", "ret",
++                         "tail:", "fld qword ptr [esp + 4]", "ret", "int3",
++                         "g:", "jne {tail}", "ret"])
++    rep = sg.analyse(_image(ins, lab, "g"), "sse2")
++    assert rep["entries"].get("UNGUARDED", 0) == 0, rep
++
++
++# ---------------------------------------------------------------------------
++# the real binaries (share-backed; SKIP LOUDLY without the share)
++# ---------------------------------------------------------------------------
++def _need_share_and_tools():
++    if not os.path.isdir(HALO):
++        pytest.skip("SKIPPED LOUDLY: %s not mounted - Halo's SSE2 dispatch was "
++                    "NOT re-verified" % HALO)
++    pytest.importorskip("pefile")
++    pytest.importorskip("capstone")
++
++
++def _md5(path):
++    h = hashlib.md5()
++    with open(path, "rb") as fh:
++        for chunk in iter(lambda: fh.read(1 << 20), b""):
++            h.update(chunk)
++    return h.hexdigest()
++
++
++def test_the_staged_halo_exe_is_the_one_that_was_traced():
++    """if the exe changes, the trace below is about a different binary"""
++    _need_share_and_tools()
++    assert _md5(os.path.join(HALO, "halo.exe")) == HALO_110_MD5, (
++        "Games-Library/Halo/halo.exe is no longer the 1.10 build that was "
++        "traced - re-run scripts/gamegate/simdguard.py on it and re-decide "
++        "requires.json before updating this pin")
++
++
++@pytest.mark.parametrize("name", ["halo.exe", "Keystone.dll", "binkw32.dll",
++                                  "ksimeui.dll", "msvcr71.dll"])
++def test_halo_110_sse2_is_all_runtime_dispatched(name):
++    _need_share_and_tools()
++    rep = sg.analyse(sg.load_image(os.path.join(HALO, name)), "sse2")
++    assert rep["count"] > 0, "%s has no SSE2 at all - the premise changed" % name
++    assert rep["unguarded"] == [], (
++        "%s: an UNGUARDED way into SSE2 code - Halo would #UD on an SSE-only "
++        "CPU (.124): %r" % (name, rep["unguarded"][:5]))
++    assert rep["verdict"] == "dispatched"
++
++
++def test_halo_exe_carries_the_count_that_misled_the_first_reading():
++    _need_share_and_tools()
++    rep = sg.analyse(sg.load_image(os.path.join(HALO, "halo.exe")), "sse2")
++    assert rep["count"] >= 298 and rep["cpuid_sites"] == 19
++
++
++def test_ut99_469e_core_still_reads_as_a_floor():
++    """the positive control: a real /arch:SSE2 build must not be explained away"""
++    core = os.path.join(LIB, "UnrealTournament", "System", "Core.dll")
++    if not os.path.isfile(core):
++        pytest.skip("SKIPPED LOUDLY: %s absent - the floor control was NOT run" % core)
++    _need_share_and_tools()
++    rep = sg.analyse(sg.load_image(core), "sse2")
++    assert rep["verdict"] == "floor"
++    assert len(rep["unguarded"]) > 100
++
++
++def test_staged_halo_requires_json_does_not_declare_sse2():
++    """The FIX. Fails until Games-Library/Halo/requires.json drops "sse2".
++    Its SSE2 floor was the only thing refusing Halo on .124 / .133 by
++    instruction set (.143 lacks SSE entirely and stays refused by "sse")."""
++    path = os.path.join(HALO, "requires.json")
++    if not os.path.isfile(path):
++        pytest.skip("SKIPPED LOUDLY: %s not mounted - requires.json NOT checked" % path)
++    with open(path) as fh:
++        req = json.load(fh)
++    assert "sse2" not in [f.lower() for f in req.get("cpu_features", [])], (
++        "Games-Library/Halo/requires.json still declares sse2; halo.exe 1.10 and "
++        "every DLL it loads dispatch SSE2 at run time (simdguard.py)")

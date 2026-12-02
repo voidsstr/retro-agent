@@ -1,0 +1,855 @@
+From baffd6875806bb17bc29730c340411baa9416dbe Mon Sep 17 00:00:00 2001
+From: voidsstr <voidsstr@users.noreply.github.com>
+Date: Thu, 12 Nov 2026 11:06:07 -0500
+Subject: [PATCH] WIP (aioff): uncommitted work from an earlier session,
+ preserved as-is - NOT tested, NOT on master
+
+Committed on its own worktree branch during the 2026-11-12 'commit and push
+every repo' sweep so it is no longer only on one disk. Review and test before
+landing any of it on master.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ agent/shared/aigate.h             | 116 +++++++++++++
+ agent/src/ai.c                    | 266 +++++++++++++++++++++++++-----
+ tests/native/test_aigate.c        | 103 ++++++++++++
+ tests/python/test_aigate_agent.py | 254 ++++++++++++++++++++++++++++
+ 4 files changed, 699 insertions(+), 40 deletions(-)
+ create mode 100644 agent/shared/aigate.h
+ create mode 100644 tests/native/test_aigate.c
+ create mode 100644 tests/python/test_aigate_agent.py
+
+diff --git a/agent/shared/aigate.h b/agent/shared/aigate.h
+new file mode 100644
+index 00000000..6814cee3
+--- /dev/null
++++ b/agent/shared/aigate.h
+@@ -0,0 +1,116 @@
++/*
++ * aigate.h - the decision half of the Fleet AI engine gate (agent 1.99.0),
++ * Win32-free so tests/native/test_aigate.c compiles the exact code the agent
++ * runs.
++ *
++ * WHY THIS EXISTS AT ALL. The AI engine (retro-infer.exe) has been opt-in
++ * since 1.17.0: HKLM\Software\RetroAgent\AIEngine absent or 0 meant the
++ * startup thread would not probe it and infer_ensure() would not spawn it.
++ * That is a DEFAULT, and a default is not an off switch - anything that could
++ * speak the protocol could issue AI_ENABLE, which set the flag, pulled
++ * retro-infer.exe from the share and spawned it, permanently, across reboots.
++ * On a single-core vintage box that engine steals cycles from games and skews
++ * every benchmark, and nothing on the box said why.
++ *
++ * User directive 2026-11-08: the fleet AI is off, its files are removed, and
++ * the agent must not turn it back on. So the gate is now two values, not one:
++ *
++ *   AIEngineAllowed  (DWORD)  may this box run the AI engine AT ALL?
++ *                             ABSENT or 0 => NO. This is the shipped default,
++ *                             so a freshly imaged or freshly updated box is
++ *                             locked without anyone having to set anything.
++ *   AIEngine         (DWORD)  the old opt-in flag: is it switched on now?
++ *                             Only consulted when AIEngineAllowed permits.
++ *
++ * Three consequences, all deliberate:
++ *   - AI_ENABLE REFUSES while the lock is in force. It does not set the flag
++ *     and return OK, because a command that reports success and changes
++ *     nothing is this project's signature failure shape.
++ *   - The engine is never staged from the share and never spawned.
++ *   - Every agent start PURGES: a stray AIEngine=1 left over from an earlier
++ *     enable is cleared and a staged retro-infer.exe is deleted. "Off by
++ *     default" that leaves yesterday's enable in place is not off, and the
++ *     binary is what makes re-enabling instant.
++ *
++ * To deliberately allow AI on one box (the only route - there is no command
++ * for it, on purpose):
++ *     REGWRITE HKLM Software\RetroAgent AIEngineAllowed REG_DWORD 1
++ *     AI_ENABLE
++ * A persisted "allow" is exactly the automatic behaviour the directive
++ * forbids, so no code path ever WRITES AIEngineAllowed - only reads it. The
++ * same reasoning as drvsafe.h's deliberate absence of an ALLOW3DFX registry
++ * switch.
++ *
++ * NOT guarded by hostpolicy, and that is the point: the purge must run on a
++ * modern Windows box too. .139 (the Win10/11 copier host) and .145 were the
++ * two machines actually carrying a staged retro-infer.exe on 2026-11-08, and
++ * a hostpolicy guard would have skipped the one box with the most disk and
++ * the fewest reasons to host an inference engine. Deleting a file the agent
++ * itself staged into its OWN directory is agent self-maintenance, like
++ * auto-update - it does not reconfigure the host as a fleet box.
++ * tests/python/test_aigate_agent.py pins that choice in both directions.
++ */
++#ifndef RETRO_AIGATE_H
++#define RETRO_AIGATE_H
++
++/* A registry DWORD the agent may or may not have found. `present` is 0 when
++ * the value is absent OR was not a REG_DWORD - a value of the wrong type is
++ * not a permission. */
++typedef struct {
++    int   present;
++    unsigned long value;
++} ai_regflag_t;
++
++/* Reasons, for the log line and the AI_ENABLE error text. Stable strings:
++ * the tests match on them, and an operator greps for them. */
++#define AI_WHY_LOCKED_ABSENT "AI is off on this box: AIEngineAllowed is not set"
++#define AI_WHY_LOCKED_ZERO   "AI is off on this box: AIEngineAllowed is 0"
++#define AI_WHY_NOT_ENABLED   "AI is allowed on this box but not enabled (AI_ENABLE)"
++#define AI_WHY_RUNNABLE      "AI is allowed and enabled"
++
++/* May this box run the engine at all? The lock. */
++static int ai_gate_allowed(ai_regflag_t allowed)
++{
++    return allowed.present && allowed.value != 0;
++}
++
++/* May AI_ENABLE do anything? Identical to the lock - stated separately
++ * because they are different questions and a later change could reasonably
++ * move one without the other. */
++static int ai_gate_may_enable(ai_regflag_t allowed)
++{
++    return ai_gate_allowed(allowed);
++}
++
++/* Should the engine be staged / probed / spawned right now? Requires BOTH:
++ * the box is allowed, and the opt-in flag is on. */
++static int ai_gate_may_run(ai_regflag_t allowed, ai_regflag_t enabled)
++{
++    if (!ai_gate_allowed(allowed))
++        return 0;
++    return enabled.present && enabled.value != 0;
++}
++
++/* Should this start clear a stray AIEngine flag and delete a staged engine
++ * binary? Whenever the lock is in force. Note this is true even when
++ * AIEngine is already absent - the BINARY still wants deleting, and asking
++ * "is there anything to undo" is the caller's job (it reports what it
++ * actually removed, not what it intended to). */
++static int ai_gate_should_purge(ai_regflag_t allowed)
++{
++    return !ai_gate_allowed(allowed);
++}
++
++/* One-line explanation of the current state, for the log and the console. */
++static const char *ai_gate_why(ai_regflag_t allowed, ai_regflag_t enabled)
++{
++    if (!allowed.present)
++        return AI_WHY_LOCKED_ABSENT;
++    if (allowed.value == 0)
++        return AI_WHY_LOCKED_ZERO;
++    if (!(enabled.present && enabled.value != 0))
++        return AI_WHY_NOT_ENABLED;
++    return AI_WHY_RUNNABLE;
++}
++
++#endif /* RETRO_AIGATE_H */
+diff --git a/agent/src/ai.c b/agent/src/ai.c
+index db6047e5..7ce44b9e 100644
+--- a/agent/src/ai.c
++++ b/agent/src/ai.c
+@@ -15,6 +15,7 @@
+ #include "protocol.h"
+ #include "util.h"
+ #include "log.h"
++#include "../shared/aigate.h"
+ #include <stdio.h>
+ #include <string.h>
+ 
+@@ -22,30 +23,80 @@
+ #define INFER_SPAWN_WAIT_MS 400
+ #define INFER_SPAWN_TRIES 8
+ 
+-/* Opt-in gate (2026-07-23): the AI engine (retro-infer.exe) must NOT run by
+- * default — on the single-core vintage fleet boxes it steals cycles from games/
+- * benchmarks. It is enabled explicitly via the AI_ENABLE command (which the
+- * retro chat interaction issues) and persisted in the registry so it survives
+- * reboots. Absent/0 => disabled; infer_ensure() refuses to spawn. */
++/* Opt-in gate (2026-07-23), hard-locked 2026-11-08 (1.99.0). The AI engine
++ * (retro-infer.exe) must NOT run by default - on the single-core vintage fleet
++ * boxes it steals cycles from games/benchmarks. Since 1.99.0 the opt-in flag
++ * is no longer sufficient on its own: the box must ALSO be allowed, and
++ * nothing in the agent ever writes that permission. Decisions and the full
++ * rationale live in agent/shared/aigate.h. */
+ #define AI_ENABLE_KEY   "Software\\RetroAgent"
+ #define AI_ENABLE_VALUE "AIEngine"
++#define AI_ALLOW_VALUE  "AIEngineAllowed"
+ 
+ static SOCKET g_infer_sock = INVALID_SOCKET;
+ 
+-/* Is the AI engine enabled? Reads HKLM\Software\RetroAgent\AIEngine (REG_DWORD);
+- * default 0 (disabled) when the value is absent. */
+-int ai_engine_enabled(void)
++/* Read one HKLM\Software\RetroAgent DWORD. A value that is absent, or that
++ * is present with the WRONG TYPE, reads as not present - a REG_SZ "1" is not
++ * a permission. */
++static ai_regflag_t ai_read_flag(const char *name)
+ {
++    ai_regflag_t f;
+     HKEY h;
+-    DWORD type, val = 0, size = sizeof(val);
++    DWORD type = 0, val = 0, size = sizeof(val);
++
++    f.present = 0;
++    f.value = 0;
+     if (RegOpenKeyExA(HKEY_LOCAL_MACHINE, AI_ENABLE_KEY, 0, KEY_QUERY_VALUE, &h)
+             == ERROR_SUCCESS) {
+-        if (RegQueryValueExA(h, AI_ENABLE_VALUE, NULL, &type, (BYTE *)&val, &size)
+-                != ERROR_SUCCESS || type != REG_DWORD)
+-            val = 0;
++        if (RegQueryValueExA(h, name, NULL, &type, (BYTE *)&val, &size)
++                == ERROR_SUCCESS && type == REG_DWORD) {
++            f.present = 1;
++            f.value = (unsigned long)val;
++        }
++        RegCloseKey(h);
++    }
++    return f;
++}
++
++/* Is this box ALLOWED to run the AI engine at all? Absent/0 => no. Shipped
++ * default, so a freshly imaged or freshly updated box is locked with nobody
++ * having to set anything. NOTHING in the agent writes this value. */
++static int ai_engine_allowed(void)
++{
++    return ai_gate_allowed(ai_read_flag(AI_ALLOW_VALUE));
++}
++
++/* Is the AI engine runnable right now? Requires BOTH the permission and the
++ * opt-in flag. Callers (infer_ensure, the status thread) use this one. */
++int ai_engine_enabled(void)
++{
++    return ai_gate_may_run(ai_read_flag(AI_ALLOW_VALUE),
++                           ai_read_flag(AI_ENABLE_VALUE));
++}
++
++/* Why the engine is in the state it is - one stable line for the log, the
++ * console and the AI_ENABLE error text. */
++static const char *ai_engine_why(void)
++{
++    return ai_gate_why(ai_read_flag(AI_ALLOW_VALUE),
++                       ai_read_flag(AI_ENABLE_VALUE));
++}
++
++/* Record what this start's AI pass decided, so the post-condition can be READ
++ * off the box (REGREAD HKLM Software\RetroAgent) instead of inferred from a
++ * log that rotates. Same convention as PostSkipBoot / GameResBoot /
++ * MonitorPowerBoot. */
++#define AI_BOOT_VALUE "AIEngineBoot"
++
++static void ai_engine_note_boot(const char *what)
++{
++    HKEY h;
++    if (RegCreateKeyExA(HKEY_LOCAL_MACHINE, AI_ENABLE_KEY, 0, NULL, 0,
++                        KEY_SET_VALUE, NULL, &h, NULL) == ERROR_SUCCESS) {
++        RegSetValueExA(h, AI_BOOT_VALUE, 0, REG_SZ, (const BYTE *)what,
++                       (DWORD)strlen(what) + 1);
+         RegCloseKey(h);
+     }
+-    return val != 0;
+ }
+ 
+ /* Persist the enable flag. */
+@@ -127,6 +178,14 @@ static int stage_engine_from_share(void)
+     DWORD lsz, rsz;
+     HKEY hk;
+ 
++    /* Never pull the engine onto a box that is not allowed to run it. The
++     * callers already check, but this is the one function that puts the
++     * binary on disk, so it refuses on its own account too. */
++    if (!ai_engine_allowed()) {
++        log_msg(LOG_FILE, "AI: not staging the engine - %s", ai_engine_why());
++        return 0;
++    }
++
+     agent_dir(local, MAX_PATH);
+     strcat(local, "retro-infer.exe");
+ 
+@@ -189,6 +248,91 @@ static int stage_engine_from_share(void)
+     return 1;
+ }
+ 
++/* Best-effort kill of any retro-infer.exe, however it was started (a stray
++ * instance from an earlier enable no longer answers its socket). Ignores the
++ * result: there is usually nothing to kill, and that is the healthy case. */
++static void ai_taskkill_engine(void)
++{
++    STARTUPINFOA si;
++    PROCESS_INFORMATION pi;
++    char cmd[] = "taskkill /f /im retro-infer.exe";
++    memset(&si, 0, sizeof(si));
++    si.cb = sizeof(si);
++    memset(&pi, 0, sizeof(pi));
++    if (CreateProcessA(NULL, cmd, NULL, NULL, FALSE, CREATE_NO_WINDOW,
++                       NULL, NULL, &si, &pi)) {
++        WaitForSingleObject(pi.hProcess, 3000);
++        CloseHandle(pi.hProcess);
++        CloseHandle(pi.hThread);
++    }
++}
++
++/* Undo a previous enable: stop the engine, clear the AIEngine flag and DELETE
++ * the staged retro-infer.exe. Called at every start while the lock is in
++ * force, and by AI_DISABLE.
++ *
++ * It reports what it ACTUALLY removed, not what it meant to - `detail` is
++ * written for the log and for AI_DISABLE's reply, and a failed delete says so
++ * with its error code rather than being folded into a reassuring summary.
++ * Returns the number of things removed (0 on a box that was already clean,
++ * which is what a settled box must read). */
++static int ai_engine_purge(char *detail, int cap)
++{
++    char exe[MAX_PATH + 32];
++    HKEY h;
++    int removed = 0;
++    int flag_cleared = 0, exe_deleted = 0;
++    DWORD exe_err = 0;
++    int had_exe = 0;
++
++    if (g_infer_sock != INVALID_SOCKET) {
++        frame_send(g_infer_sock, "SHUTDOWN", 8);
++        infer_disconnect();
++    }
++    ai_taskkill_engine();
++
++    /* the opt-in flag: delete it outright rather than writing 0, so the
++     * steady state is "absent" - the shipped default */
++    if (ai_read_flag(AI_ENABLE_VALUE).present) {
++        if (RegOpenKeyExA(HKEY_LOCAL_MACHINE, AI_ENABLE_KEY, 0, KEY_SET_VALUE,
++                          &h) == ERROR_SUCCESS) {
++            if (RegDeleteValueA(h, AI_ENABLE_VALUE) == ERROR_SUCCESS) {
++                flag_cleared = 1;
++                removed++;
++            }
++            RegCloseKey(h);
++        }
++    }
++
++    /* the binary: this is what makes re-enabling instant, so it goes */
++    agent_dir(exe, MAX_PATH);
++    strcat(exe, "retro-infer.exe");
++    if (GetFileAttributesA(exe) != 0xFFFFFFFF) {
++        had_exe = 1;
++        SetFileAttributesA(exe, FILE_ATTRIBUTE_NORMAL);
++        if (DeleteFileA(exe)) {
++            exe_deleted = 1;
++            removed++;
++        } else {
++            exe_err = GetLastError();
++        }
++    }
++
++    if (detail && cap > 0) {
++        _snprintf(detail, cap,
++                  "AIEngine flag %s, retro-infer.exe %s%s",
++                  flag_cleared ? "cleared" : "already absent",
++                  exe_deleted ? "deleted" :
++                      (had_exe ? "DELETE FAILED" : "not present"),
++                  had_exe && !exe_deleted ? " (see error below)" : "");
++        detail[cap - 1] = '\0';
++    }
++    if (had_exe && !exe_deleted)
++        log_msg(LOG_FILE, "AI: could NOT delete %s: error %lu", exe,
++                (unsigned long)exe_err);
++    return removed;
++}
++
+ static int infer_try_connect(void)
+ {
+     struct sockaddr_in addr;
+@@ -302,6 +446,13 @@ static void infer_proxy(SOCKET sock, const char *cmd,
+ {
+     char *reply = NULL;
+     DWORD reply_len = 0;
++    /* Say WHY. "AI engine unavailable" is true of a locked box, a box with no
++     * binary staged and a crashed engine alike, and they need different
++     * answers from the operator. */
++    if (!ai_engine_enabled()) {
++        send_error_response(sock, ai_engine_why());
++        return;
++    }
+     if (infer_roundtrip(cmd, payload, payload_len, &reply, &reply_len) != 0) {
+         send_error_response(sock, "AI engine unavailable");
+         return;
+@@ -388,6 +539,10 @@ void handle_ai_hello(SOCKET sock)
+     char *merged;
+     DWORD i, jend = 0;
+ 
++    if (!ai_engine_enabled()) {
++        send_error_response(sock, ai_engine_why());
++        return;
++    }
+     if (infer_roundtrip("HELLO", NULL, 0, &reply, &reply_len) != 0) {
+         send_error_response(sock, "AI engine unavailable");
+         return;
+@@ -424,12 +579,35 @@ DWORD WINAPI ai_status_thread(LPVOID param)
+     char gpu[512];
+     (void)param;
+     Sleep(3000);   /* let listeners + shell settle */
+-    /* Opt-in gate: do NOT stage or probe (which would spawn) the engine at boot
+-     * unless it has been explicitly enabled. Keeps the vintage boxes idle. */
++
++    /* HARD LOCK (1.99.0). While this box is not allowed to run the engine we
++     * do not merely decline to start it - we UNDO any earlier enable: stop a
++     * stray instance, clear the AIEngine flag and delete the staged binary.
++     * "Off by default" that leaves yesterday's enable and yesterday's
++     * executable in place is not off.
++     *
++     * Deliberately NOT hostpolicy-guarded: the two boxes actually carrying a
++     * staged retro-infer.exe on 2026-11-08 were .145 and .139, and .139 is a
++     * modern Windows host. Deleting a file the agent staged into its own
++     * directory is self-maintenance, not reconfiguring someone's PC.
++     * tests/python/test_aigate_agent.py pins that both ways. */
++    if (ai_gate_should_purge(ai_read_flag(AI_ALLOW_VALUE))) {
++        char detail[256];
++        int removed = ai_engine_purge(detail, sizeof(detail));
++        char note[400];
++        _snprintf(note, sizeof(note), "%s: %d removed (%s)",
++                  ai_engine_why(), removed, detail);
++        note[sizeof(note) - 1] = '\0';
++        con_printf("AI: %s\n", note);
++        log_msg(LOG_MAIN, "AI: %s", note);
++        ai_engine_note_boot(note);
++        return 0;
++    }
++    /* Allowed, but not switched on. */
+     if (!ai_engine_enabled()) {
+-        con_printf("AI: engine disabled by default - enable via AI_ENABLE "
+-                   "(retro chat)\n");
+-        log_msg(LOG_MAIN, "AI: engine disabled by default (AIEngine reg flag 0)");
++        con_printf("AI: %s\n", ai_engine_why());
++        log_msg(LOG_MAIN, "AI: %s", ai_engine_why());
++        ai_engine_note_boot(ai_engine_why());
+         return 0;
+     }
+     /* self-heal: pull the engine binary from the share if it isn't staged */
+@@ -639,6 +817,23 @@ void handle_ai_restart(SOCKET sock)
+  * by the retro chat interaction; the engine is OFF until this is called. */
+ void handle_ai_enable(SOCKET sock)
+ {
++    /* REFUSE, loudly. Setting the flag and answering OK on a locked box would
++     * report success and change nothing - the exact shape this project keeps
++     * paying for. The only way in is to set the permission by hand:
++     *   REGWRITE HKLM Software\\RetroAgent AIEngineAllowed REG_DWORD 1
++     * There is no command for it on purpose (cf. drvsafe.h / ALLOW3DFX). */
++    if (!ai_gate_may_enable(ai_read_flag(AI_ALLOW_VALUE))) {
++        char msg[320];
++        _snprintf(msg, sizeof(msg),
++                  "%s - refusing. The engine stays off and its binary stays "
++                  "removed. To allow it on this box: REGWRITE HKLM "
++                  "Software\\RetroAgent AIEngineAllowed REG_DWORD 1, then "
++                  "AI_ENABLE again.", ai_engine_why());
++        msg[sizeof(msg) - 1] = '\0';
++        log_msg(LOG_FILE, "AI: AI_ENABLE refused - %s", ai_engine_why());
++        send_error_response(sock, msg);
++        return;
++    }
+     ai_engine_set_flag(1);
+     log_msg(LOG_FILE, "AI: engine ENABLED via AI_ENABLE");
+     if (infer_ensure() == 0)
+@@ -652,26 +847,17 @@ void handle_ai_enable(SOCKET sock)
+  * The default state; call this to reclaim CPU on the vintage boxes. */
+ void handle_ai_disable(SOCKET sock)
+ {
+-    ai_engine_set_flag(0);
+-    if (g_infer_sock != INVALID_SOCKET) {
+-        frame_send(g_infer_sock, "SHUTDOWN", 8);
+-        infer_disconnect();
+-    }
+-    {
+-        /* best-effort taskkill of any stray engine (ignore result) */
+-        STARTUPINFOA si;
+-        PROCESS_INFORMATION pi;
+-        char cmd[] = "taskkill /f /im retro-infer.exe";
+-        memset(&si, 0, sizeof(si));
+-        si.cb = sizeof(si);
+-        memset(&pi, 0, sizeof(pi));
+-        if (CreateProcessA(NULL, cmd, NULL, NULL, FALSE, CREATE_NO_WINDOW,
+-                           NULL, NULL, &si, &pi)) {
+-            WaitForSingleObject(pi.hProcess, 3000);
+-            CloseHandle(pi.hProcess);
+-            CloseHandle(pi.hThread);
+-        }
+-    }
+-    log_msg(LOG_FILE, "AI: engine DISABLED via AI_DISABLE");
+-    send_text_response(sock, "OK AI engine disabled and stopped");
++    char detail[256];
++    char msg[320];
++    int removed;
++
++    /* 1.99.0: disabling also REMOVES - the flag and the staged binary - so a
++     * box that has been turned off cannot be turned back on in one command.
++     * Reports the post-condition, not "OK". */
++    removed = ai_engine_purge(detail, sizeof(detail));
++    _snprintf(msg, sizeof(msg), "OK AI engine disabled and stopped; %d "
++              "removed (%s)", removed, detail);
++    msg[sizeof(msg) - 1] = '\0';
++    log_msg(LOG_FILE, "AI: engine DISABLED via AI_DISABLE - %s", detail);
++    send_text_response(sock, msg);
+ }
+diff --git a/tests/native/test_aigate.c b/tests/native/test_aigate.c
+new file mode 100644
+index 00000000..2743f27b
+--- /dev/null
++++ b/tests/native/test_aigate.c
+@@ -0,0 +1,103 @@
++/* agent/shared/aigate.h - the Fleet AI engine hard lock (agent 1.99.0).
++ *
++ * User directive 2026-11-08: the fleet AI is off, its files are removed, and
++ * the agent must not turn it back on. Before this release the ONLY gate was
++ * HKLM\Software\RetroAgent\AIEngine, which AI_ENABLE set - so "off by
++ * default" survived exactly until something issued one command, and then
++ * survived reboots in the wrong direction. Every test below asserts BOTH the
++ * new answer and the old 1.17.0-1.98.0 answer, so the regression is visible.
++ */
++#include "munit.h"
++#include "../../agent/shared/aigate.h"
++#include <string.h>
++
++#define CHECK_WHY(got, want) \
++    CHECK(strcmp((got), (want)) == 0, "reason is \"" want "\"")
++
++static ai_regflag_t absent(void)        { ai_regflag_t f; f.present = 0; f.value = 0; return f; }
++static ai_regflag_t dword(unsigned long v) { ai_regflag_t f; f.present = 1; f.value = v; return f; }
++
++/* What 1.17.0-1.98.0 did: one flag, nothing else consulted. */
++static int old_may_run(ai_regflag_t enabled)
++{
++    return enabled.present && enabled.value != 0;
++}
++
++TEST(a_fresh_box_is_locked_with_nobody_setting_anything)
++{
++    /* Both values absent - a freshly imaged or freshly auto-updated box. */
++    CHECK(!ai_gate_allowed(absent()), "absent AIEngineAllowed is not a permission");
++    CHECK(!ai_gate_may_run(absent(), absent()), "cannot run");
++    CHECK(ai_gate_should_purge(absent()), "and the start purges");
++    CHECK_WHY(ai_gate_why(absent(), absent()), AI_WHY_LOCKED_ABSENT);
++}
++
++TEST(the_old_single_flag_is_no_longer_enough)
++{
++    /* The exact state a pre-1.99.0 AI_ENABLE left behind: AIEngine=1, no
++     * permission. THIS is the regression - the old gate ran, the new one
++     * refuses and undoes it. */
++    ai_regflag_t enabled = dword(1);
++    CHECK(old_may_run(enabled), "1.17.0-1.98.0 would have run the engine here");
++    CHECK(!ai_gate_may_run(absent(), enabled), "1.99.0 does not");
++    CHECK(ai_gate_should_purge(absent()), "it purges the stray flag + binary");
++    CHECK(!ai_gate_may_enable(absent()), "and AI_ENABLE refuses");
++}
++
++TEST(an_explicit_zero_permission_is_also_locked)
++{
++    CHECK(!ai_gate_allowed(dword(0)), "AIEngineAllowed=0 is not a permission");
++    CHECK(!ai_gate_may_run(dword(0), dword(1)), "even with AIEngine=1");
++    CHECK(ai_gate_should_purge(dword(0)), "purges");
++    CHECK_WHY(ai_gate_why(dword(0), dword(1)), AI_WHY_LOCKED_ZERO);
++}
++
++TEST(permission_alone_does_not_start_anything)
++{
++    /* The old opt-in behaviour is preserved INSIDE the permission: allowing a
++     * box must not be the same as switching the engine on, or allowing one
++     * box would silently start burning its CPU. */
++    CHECK(ai_gate_allowed(dword(1)), "allowed");
++    CHECK(ai_gate_may_enable(dword(1)), "AI_ENABLE would be accepted");
++    CHECK(!ai_gate_may_run(dword(1), absent()), "but nothing runs yet");
++    CHECK(!ai_gate_may_run(dword(1), dword(0)), "nor with AIEngine=0");
++    CHECK(!ai_gate_should_purge(dword(1)), "and an allowed box is NOT purged");
++    CHECK_WHY(ai_gate_why(dword(1), absent()), AI_WHY_NOT_ENABLED);
++}
++
++TEST(the_deliberate_route_in_still_works)
++{
++    /* AIEngineAllowed=1 then AI_ENABLE - the only way, and it must work or
++     * the three fleet-ai-* skills are dead rather than dormant. */
++    CHECK(ai_gate_may_run(dword(1), dword(1)), "allowed + enabled runs");
++    CHECK(!ai_gate_should_purge(dword(1)), "never purged while allowed");
++    CHECK_WHY(ai_gate_why(dword(1), dword(1)), AI_WHY_RUNNABLE);
++}
++
++TEST(a_nonzero_permission_other_than_one_counts)
++{
++    /* REGWRITE ... REG_DWORD 2 by a fat finger should not read as locked
++     * while ALSO not reading as some third state. Any non-zero allows. */
++    CHECK(ai_gate_allowed(dword(2)), "non-zero allows");
++    CHECK(ai_gate_may_run(dword(0xFFFFFFFFul), dword(7)), "and runs when enabled");
++}
++
++TEST(a_wrong_type_value_is_not_a_permission)
++{
++    /* ai_read_flag() reports present=0 for a non-REG_DWORD, so a REG_SZ "1"
++     * written by hand must land here as locked, not as allowed. The struct is
++     * the contract: present means "found, and it was a DWORD". */
++    ai_regflag_t wrong_type = absent();     /* what ai_read_flag returns for REG_SZ */
++    CHECK(!ai_gate_allowed(wrong_type), "a REG_SZ \"1\" does not unlock the box");
++    CHECK(ai_gate_should_purge(wrong_type), "it purges, like any locked box");
++}
++
++MUNIT_MAIN("aigate (the AI engine cannot turn itself back on)",
++    RUN(a_fresh_box_is_locked_with_nobody_setting_anything);
++    RUN(the_old_single_flag_is_no_longer_enough);
++    RUN(an_explicit_zero_permission_is_also_locked);
++    RUN(permission_alone_does_not_start_anything);
++    RUN(the_deliberate_route_in_still_works);
++    RUN(a_nonzero_permission_other_than_one_counts);
++    RUN(a_wrong_type_value_is_not_a_permission);
++)
+diff --git a/tests/python/test_aigate_agent.py b/tests/python/test_aigate_agent.py
+new file mode 100644
+index 00000000..169e2cc6
+--- /dev/null
++++ b/tests/python/test_aigate_agent.py
+@@ -0,0 +1,254 @@
++"""The Fleet AI engine cannot turn itself back on (agent 1.99.0).
++
++WHY THIS TEST EXISTS
++--------------------
++The AI engine (retro-infer.exe) has been "opt-in" since 1.17.0, and that word
++was doing more work than the code was. The only gate was
++HKLM\\Software\\RetroAgent\\AIEngine; `AI_ENABLE` set it, pulled the binary
++from the share, spawned the engine, and the flag then survived every reboot.
++So the documented "OFF by default" lasted until something issued one command -
++after which a single-core vintage box quietly spent cycles on inference,
++skewing every benchmark taken on it, with nothing on the box saying why.
++
++User directive 2026-11-08: the fleet AI is off, its files are removed, and the
++agent must not turn it back on. That makes four properties load-bearing, and
++every one of them is invisible when it breaks - hence this file:
++
++1. **The permission is a SECOND value**, `AIEngineAllowed`, absent by default.
++2. **Nothing in the agent ever WRITES it.** This is the whole directive. A
++   persisted "allow" that the agent can grant itself is exactly the automatic
++   behaviour that was forbidden (same reasoning as drvsafe.h's deliberate
++   absence of an ALLOW3DFX registry switch).
++3. **`AI_ENABLE` refuses** rather than setting the flag and answering OK. A
++   command that reports success and changes nothing is this project's
++   signature failure shape.
++4. **The purge is deliberately NOT hostpolicy-guarded.** On 2026-11-08 the two
++   boxes actually carrying a staged retro-infer.exe were .145 and .139 - and
++   .139 is the modern Windows copier host. A hostpolicy guard would have
++   skipped the one box that most needed cleaning. Pinned in both directions so
++   nobody "fixes" it by adding a guard, and nobody adds a host-reconfiguring
++   step to this pass by mistake.
++"""
++
++import pathlib
++import re
++
++REPO = pathlib.Path(__file__).resolve().parents[2]
++AI_C = REPO / "agent" / "src" / "ai.c"
++AIGATE_H = REPO / "agent" / "shared" / "aigate.h"
++
++
++def read(p):
++    return p.read_text(encoding="utf-8", errors="replace")
++
++
++def _function_body(src, name):
++    """Body of a C function, brace-matched."""
++    m = re.search(r"^[A-Za-z_][\w \t\*]*\b" + re.escape(name) + r"\s*\([^;{]*\)\s*\{",
++                  src, re.M)
++    if not m:
++        return None
++    i = src.index("{", m.start())
++    depth = 0
++    for j in range(i, len(src)):
++        if src[j] == "{":
++            depth += 1
++        elif src[j] == "}":
++            depth -= 1
++            if depth == 0:
++                return src[i:j + 1]
++    return None
++
++
++# --- 1. the permission exists and is a separate value ---------------------
++
++def test_the_permission_is_its_own_registry_value():
++    s = read(AI_C)
++    assert '#define AI_ALLOW_VALUE  "AIEngineAllowed"' in s, \
++        "the AI permission must be its own registry value, not the old flag"
++    assert '#define AI_ENABLE_VALUE "AIEngine"' in s, \
++        "the old opt-in flag stays - it is the second half of the gate"
++
++
++def test_runnable_requires_both_values():
++    body = _function_body(read(AI_C), "ai_engine_enabled")
++    assert body is not None
++    assert "ai_gate_may_run" in body, \
++        "ai_engine_enabled must go through the shared decision, not re-derive it"
++    assert "AI_ALLOW_VALUE" in body and "AI_ENABLE_VALUE" in body, \
++        "both the permission and the opt-in flag must be read"
++
++
++def test_a_wrong_typed_value_is_not_a_permission():
++    """A REG_SZ "1" written by hand must not unlock the box."""
++    body = _function_body(read(AI_C), "ai_read_flag")
++    assert body is not None
++    assert "REG_DWORD" in body and "type ==" in body, \
++        "ai_read_flag must require the value really be a REG_DWORD"
++
++
++# --- 2. THE DIRECTIVE: the agent never grants itself permission ----------
++
++def test_nothing_in_the_agent_ever_writes_the_permission():
++    """The heart of the 2026-11-08 directive.
++
++    Any RegSetValueEx / RegCreateKey write naming AIEngineAllowed, anywhere in
++    the agent, would let the agent re-arm its own AI. There must be exactly
++    one mention of the value in a writing context: none.
++    """
++    src_dir = REPO / "agent"
++    offenders = []
++    for path in sorted(src_dir.rglob("*.c")) + sorted(src_dir.rglob("*.h")):
++        if "shared/aigate.h" in path.as_posix():
++            continue   # the decision header only ever reads
++        text = read(path)
++        if "AIEngineAllowed" not in text and "AI_ALLOW_VALUE" not in text:
++            continue
++        for m in re.finditer(r"(AIEngineAllowed|AI_ALLOW_VALUE)", text):
++            # look at the enclosing statement for a write
++            start = text.rfind(";", 0, m.start()) + 1
++            end = text.find(";", m.end())
++            stmt = text[start:end if end != -1 else len(text)]
++            if re.search(r"RegSetValue|RegCreateKeyEx\w*\([^)]*KEY_SET_VALUE|"
++                         r"RegDeleteValue", stmt):
++                offenders.append(f"{path.relative_to(REPO)}: {stmt.strip()[:120]}")
++    assert not offenders, (
++        "the agent must never write AIEngineAllowed - it would be granting "
++        "itself the AI permission:\n  " + "\n  ".join(offenders)
++    )
++
++
++def test_there_is_no_command_to_grant_the_permission():
++    """Granting is a deliberate REGWRITE by an operator, not an AI command."""
++    handlers = read(REPO / "agent" / "src" / "handlers.c")
++    table = handlers[handlers.index("AI_HELLO"):]
++    table = table[:table.index("\n};") if "\n};" in table else len(table)]
++    assert "AI_ALLOW" not in table and "AI_PERMIT" not in table, \
++        "no agent command may grant the AI permission"
++
++
++# --- 3. AI_ENABLE refuses, and says why ----------------------------------
++
++def test_ai_enable_refuses_before_it_sets_anything():
++    body = _function_body(read(AI_C), "handle_ai_enable")
++    assert body is not None
++    assert "ai_gate_may_enable" in body, "AI_ENABLE must consult the gate"
++    gate = body.index("ai_gate_may_enable")
++    setflag = body.index("ai_engine_set_flag")
++    assert gate < setflag, \
++        "the gate check must come BEFORE the flag is written, or a locked box " \
++        "still gets AIEngine=1 on disk"
++    assert "send_error_response" in body, \
++        "a refusal must be an ERROR, not an OK that changed nothing"
++    assert "AIEngineAllowed" in body, \
++        "the refusal must name the value an operator has to set"
++
++
++def test_every_ai_command_reports_the_reason():
++    """"AI engine unavailable" is true of a locked box, an unstaged box and a
++    crashed engine alike - three different actions for the operator."""
++    s = read(AI_C)
++    for func in ("infer_proxy", "handle_ai_hello"):
++        body = _function_body(s, func)
++        assert body is not None, func
++        assert "ai_engine_why" in body, \
++            f"{func} must answer with the gate reason, not a generic string"
++
++
++# --- 4. the purge: it undoes an earlier enable, on EVERY box -------------
++
++def test_the_startup_pass_purges_while_locked():
++    body = _function_body(read(AI_C), "ai_status_thread")
++    assert body is not None
++    assert "ai_gate_should_purge" in body, \
++        "a locked box must UNDO an earlier enable at startup, not merely " \
++        "decline to start the engine"
++    assert "ai_engine_purge" in body
++    assert "ai_engine_note_boot" in body, \
++        "the post-condition must be readable off the box (AIEngineBoot), not " \
++        "only from a log that rotates"
++    # and it must not probe/stage on the locked path
++    purge_at = body.index("ai_gate_should_purge")
++    tail = body[purge_at:]
++    first_return = tail.index("return 0;")
++    assert "infer_roundtrip" not in tail[:first_return], \
++        "the locked path must never probe the engine - probing spawns it"
++    assert "stage_engine_from_share" not in tail[:first_return], \
++        "the locked path must never stage the engine binary"
++
++
++def test_the_purge_removes_the_flag_and_the_binary():
++    body = _function_body(read(AI_C), "ai_engine_purge")
++    assert body is not None
++    assert "RegDeleteValueA" in body and "AI_ENABLE_VALUE" in body, \
++        "the stray opt-in flag must be DELETED (steady state = absent)"
++    assert "DeleteFileA" in body, \
++        "the staged retro-infer.exe must go - it is what makes re-enabling " \
++        "instant"
++    assert "ai_taskkill_engine" in body, "a stray running engine must be killed"
++
++
++def test_a_failed_delete_is_reported_not_concealed():
++    body = _function_body(read(AI_C), "ai_engine_purge")
++    assert "DELETE FAILED" in body, \
++        "a tolerated failure must SAY it failed - every serious defect in this " \
++        "project reported success and was believed"
++    assert "GetLastError" in body, "and name the error code"
++
++
++def test_the_purge_is_deliberately_not_hostpolicy_guarded():
++    """Pinned in BOTH directions.
++
++    .139 (Windows 10/11, the copier host) was one of only two boxes carrying a
++    staged retro-infer.exe, so a hostpolicy guard here would skip the machine
++    that most needed cleaning. Deleting a file the agent staged into its own
++    directory is self-maintenance, like auto-update - not reconfiguring
++    somebody's PC. If that judgement is ever revisited, this test is the place
++    to argue it.
++    """
++    body = _function_body(read(AI_C), "ai_engine_purge")
++    assert "host_policy_skip" not in body and "host_manages_this_box" not in body, \
++        "the purge must run on modern Windows too (.139 carried the binary)"
++    # ...and it must stay confined to the agent's own directory + its own key
++    assert "agent_dir" in body, "the binary it deletes must be the one next to the agent"
++    for forbidden in ("C:\\\\Games", "SystemRoot", "Desktop", "GAMESYNC"):
++        assert forbidden not in body, \
++            f"the purge touches only the agent's own files - found {forbidden!r}"
++
++
++def test_disable_also_removes_so_off_cannot_be_undone_in_one_command():
++    body = _function_body(read(AI_C), "handle_ai_disable")
++    assert body is not None
++    assert "ai_engine_purge" in body, \
++        "AI_DISABLE must remove the binary too, or 'off' is one AI_ENABLE away"
++    assert "removed" in body, "and report the post-condition, not OK"
++
++
++def test_staging_refuses_on_a_locked_box():
++    body = _function_body(read(AI_C), "stage_engine_from_share")
++    assert body is not None
++    assert "ai_engine_allowed" in body, \
++        "the one function that puts the binary on disk must refuse on its own " \
++        "account, not rely on its callers"
++    allow_at = body.index("ai_engine_allowed")
++    assert "CopyFileA" in body
++    assert allow_at < body.index("CopyFileA"), \
++        "the refusal must precede the copy"
++
++
++def _strip_c_comments(s):
++    return re.sub(r"/\*.*?\*/", " ", s, flags=re.S)
++
++
++def test_the_decision_header_is_win32_free():
++    """So tests/native/test_aigate.c compiles the exact code the agent runs.
++
++    Checked against the CODE, not the prose: the header's rationale names
++    DWORD and the registry freely, and a naive substring test over the whole
++    file fails on its own documentation.
++    """
++    code = _strip_c_comments(read(AIGATE_H))
++    for tok in ("windows.h", "HKEY", "RegOpenKey", "DWORD", "WINAPI", "MAX_PATH"):
++        assert tok not in code, f"aigate.h must stay Win32-free - found {tok}"
++    assert "unsigned long" in code, \
++        "the flag struct uses plain C types so the native test can compile it"

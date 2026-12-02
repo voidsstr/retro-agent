@@ -1,0 +1,598 @@
+From e7a6c26020baa79d9e72597f4a23f3194b32d4f7 Mon Sep 17 00:00:00 2001
+From: voidsstr <voidsstr@users.noreply.github.com>
+Date: Fri, 27 Nov 2026 20:19:13 -0500
+Subject: [PATCH] WIP snapshot of uncommitted work in glidesee (2026-11-27) -
+ preserved for the host move; not reviewed, not merged
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ provisioning/fleetres/FLEETRES.EXE          | Bin 33280 -> 33792 bytes
+ provisioning/fleetres/fleetres.c            | 100 ++++++++++++++---
+ scripts/fleet/stage-fleetres.py             |  17 ++-
+ tests/README.md                             |   1 +
+ tests/python/test_fleetres_glide_visible.py | 112 ++++++++++++++++++++
+ 5 files changed, 210 insertions(+), 20 deletions(-)
+ create mode 100644 tests/python/test_fleetres_glide_visible.py
+
+diff --git a/provisioning/fleetres/FLEETRES.EXE b/provisioning/fleetres/FLEETRES.EXE
+index d70e059bffaa07ecefe54740d602a94556240f53..3dd2c306dd22e7bb916837ab8d2c42eadf9adfb9 100755
+GIT binary patch
+delta 9276
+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
+
+delta 8279
+zcmaJ`3w#q*)}IVXDW#AKZLLtCE$IX0k#{nAwO~Qe@>~R#MFD{-iqMu8p|Yl!juK;}
+zaOt`#MNn{cWqlR3B50vtK~b<iwpa@2qE4i`h`JO+^Zn1AMDW}1_vQDSnLFp6bMCq4
+zeJ3?*#hO~NZf$z;g*WdMV!u;D-yXd+;s{~V`pvE$pFAb3@0cJS)vnJTpgUbH2pQ|M
+z`?Fb^f~2|<5TxLm#2(UIH*8v*UVRn`Li5Oqh4U-t3xa{L%5e3=HJzQ%4CuSEH->e%
+zl5v%?1aY#ag3S=~HP!4saX{arT7XkDf{=jc>c(e8MT41j+N@sHMM9t}S@9LHCT+I3
+zU>NJrj_<W<fFQJL4f95^;kt~Tv+@N&`9lu7NmrL`qOk$DP}(M?NC>7Vdj3+YzTBVA
+zF6oB#sVO3IEgs5_TxL%2h?{d+S;7D@C!al>U@tzGCkWClM=Mu^v`+@L1|<hP!eyGE
+z)u0@~RA}PILG5F5bJYQGNrc48FhJ`@hIis22*I%*D_MCgp{H5=IG4G48v3d0UGihS
+zmRz8Jm&(d|n)>&~II`l`XcTP9hGFudfox~bkx4GVY1xWg*3~mt9GctMKe1ACGgNW%
+z)aDfvI(1GA+mGSpo`uKLrd)>4`VC%rJZ)YKE_Lee!0-g&uNc|%93*TBzea){Pb;cs
+z$9p-T>eQq;$(Q-uQO#B-Nv2Ul1tGA1_@8c_drQmlv@&)6o~g&vjIm)kaZsiDTc>V(
+zHTx=QXhuhlAe{MoXM1Z;liek~bAwhmv#C?JvYKW0z7{K$^qwY;%W2%wJGTek-sw9O
+z_iy_CL#!Iy_?UjNruQG#bQ$3YP{~gA?NwK6-eS6bEu*kXXQn~9d7vO1TWuKJ-mHJU
+z7>_<1F;Ut_NG=T)8#0gE{)*Rj-NV(5=li)dn#0VTdRTLWMN`u?#~Rbq&WoDktZ&AA
+z+{-fls5##FZpMvb@~R?1I^%bRJO^r5v8;h5eE<k)f2zSl+5R0{HE;n(Y4=YI4S(OT
+ziYWtci=ku@O6#|5W@bR+XC0Z>Tm=gU&S<KBg!EhTF{v=!AOq&E9n>@kPO#?ZEZi%<
+z39k@BJ>=#}F?ux6q9rJc4w{t#;R9V$LSqv{iQ%cyz(w6XJwuuG8LQc{!4}QE?CHVd
+zHLDxD2A60wtC^H_ZQ5!$c(FmN%!dmFD-Bw#TC$q0%qqPGa*R+&nC_nUJsarmtzTz=
+zPTy4g?0nWR$djF2f&0enO4FZXJa%7-M#GhPLdZ*Wa<r;%Xiyi8I`p-ZR9ccB9Hg8Q
+z&_0m!I_|!q*L#8V=8uGVNMC!$FVQGgDH0;fF$#@6+B)_$c^V|U6qk13&yW^k19otA
+z<6A=;duvXzicuxv+vTizlttWM&VCv-R6JD91{gENwsPjg<I{3B!|0|tX1tyr?Z)@S
+z<K=9-$v~K=EQ6S0%A;Y5`E`w!9W?vJDHUvjB|mY0Igj>}Y^7!B*h8_GGT2xax}(wP
+z(NO)R^U<i>tgqcqlFC2g?Ih++%|W>f<Dh(&?i{NXazmn1mT@Flfpwf%R>8`wHcbJ0
+z#(I;uzJmQ=Ef$}wV3IALWG1=%wth5ZHc8xF!9K7}aCBEd=~hEr09txp8kPq0Uw%Io
+z+}8x%*T`*p`N08flD))ezFI|`wVZZ9k|R@G!Abrh9mylpU^)~mF(d{{*t_=OJ(`2X
+z?1DXCGmT|ChNRB}DW#WW5WflbLgdtiXp~*$&AAzS)*7}xd=46eFwhQmPiw$WyOOzz
+z`Xl|xDZmfPr!WzcQ~CHfA1CwiZa&WB<DD22XZCN$)$XHsiSZfr8y{~WM9@D_0YFez
+zIH}6A{R%cm*=XktNv3FUx<MOUZAfMtoWmA<2+_v`E+$qz1!0q~5kw&@r@*A94!Bp!
+z*0tYbn{y0_w3D^iGW<=1E`##NU`!iIr42oSf)tihK^Bw`W5N`L4!lL}pxtvC?`()P
+zDD_Zjt9%eBn<(BA!BiVeW>ch*Srd;!1!3B%QgJdGJ@aU=o`_6`AZl3K9c7!PAzb^-
+zk_U<C7byoxDa)0qS;xGttHl?Vvl*_uq$3}4|C3)xXAigr`_mE50WLz1pu7X@{PRp$
+zrJEQxo7#e@n&5PeHqe~teHN;#__kG65K=UT=+Hz+CRC_NOVV<aM$^{9rh%>$B%S{M
+zksn5|YxHs>NNxy3p}<hRYCtlnr2Opz>}n6!e*;-0crn<nY#<;<GaU+X+bb`2((cKs
+z9AgWc;~wUJ>$0jtzgP7y+~#UXHGwFk29|sf<9FmDC=ss3ZO|4sDD2JccbZ%lMvd7p
+z&NwJHgI2Yqyq?&5t+g;aJYWyBk4=y!TIGcp3vvBqf>8#pRALzBbF9ddchw2Flm0ci
+z=wdWl+gz1&CX3a0h7U`q#L6CnGUXiEsIq^}9xkZ9wi$&V5b(b~G7S#JdU@wv^S8sK
+z5$+F%JIEhGT#m?x?0#>q`wG?2+T2=+@x8?SamH0J<Dp>qCE6JGKtW%7CYkAdX&K|;
+ztAXwk{klRL>@i|jUi~_AGV}Nb-e||ta&vI6UN-g>gstP@!6EL9L3uy%>K23b<oWtX
+zwqv6mGU*4-R8P+i9^|IB6W@30wp6pNKC6EZg}uI^MLME?vbnaU@*0{!ac$v!g#N*C
+zDX8)Zo$Y7D&h`*rVT`n|>aostdZieU52=x+uMPJRgkYHXg}AMu#+*=?JU~8FnIZAD
+z_3LVZB~i>o_3Kvl`2(^X&%UR~Y=>I8tJENVgYShrou^jDlb_V;H-%C=PjdhfOZ)s;
+z!EWW^yQGb(UV%NddC{L7tnXsm3v=>zzITOQ*CxSb>W70Y9A1cfNG`x#se6xoTe!40
+zcWfjOgaRuq8rrkpN0cP?v$~?JBJ$!;{aL;z@-gMJHUj)_=T??~1{(07XbdHz!+_wa
+z2WnQavqc%B*cCL-a#qAp>H0m5L8Zy!G<{1z6W~sTbh(Y)GWzO%GY`QJsIAl28sHcq
+zxr;q8I^Vzf7>P^473l7zuU!iL>K}ZIcAR|Rw94}o9>`QksG)}VZUbk`A-Nq?a8YfD
+zXJlSs_%0turV8@(LRobnVk5-s<?m`xuvIVrMSB;yC^?+a^aHACrLO5T9>2NtWJp@G
+zrx@xM!u9m1((QV+oJV<bSe_05&-F-Pi1}AxUS(YuY1oOGrYPrRC1UVBU&b27jP)BR
+zQX!R+M~Lw)AigMtfyt8id;*`R%0y8ZlBr%{guF>f5F^k~A_PrcoTlvz@g!*Qdo>Fx
+zqYeTTCQwrX1oul}avptcI>L{-F=7N3O<<vHB=T3uKVvofoU;B%Z2d5$JP@E*lMECm
+zAZw1V{6`|?j-}>HWqdmTsRyX}488+fa{rLe`iV>ZkGRL&Fih=@@~3|Sz=vR;5#k6~
+zEQK}<4X1{}+-K1%sO+)y+4#~YzX9!K51I_$(Ld-S4@y-%NPB=hNG(llLUCU|c^f#4
+zuZo#sBXOut<oiy>T{`+_F?cl4t<l#mz=;q^Y1eho9c-UXwx4c5E3=I@Qf$Zy$rKY9
+zWx}J?QAVs}AbE#mN+6hp0ZFg4pOBwx4?}E*;vS-u#YIViD9YIPqtP`#*CSR|B(=)q
+z@*a!>-Mae{Q8Rc9DA~YKs~X6U5;-+e<XEkdX!H#Uf(G`y1XB3k8%F*{RRGa<|7hqY
+zTu%j}sfhMdf{F#X2C94GOu#c`1w3Lkc=03+fCB)&!0i!sWbA<4;`sX*AW2?I<^E5A
+z2kt0siWShv9@cl<HLhDQd`EtpN@rvMgiseZHHW-Z27_EPvF_$0wZA#zpvXnzF@M~U
+zq=oNLmek8X>exf$=K9|}NA`|6;7xHMYzje1#}Hw596E$UDRcl`9EbJ-^uP71CKupU
+z6CS!J<@2v$j7&<!-8z3luwe)Iz<Trm+Cy=6ZvyQ%OE$!z+c}iX58M~x&~+S2E(2(D
+z9J-1_$)x~oi$fQ1C}lK2PsgGDi3I+?y|oM<DE`}9=?rrb<Vt_e@UY6T&pk17{_+(Z
+zfs$V=5h7QWk}JRfAj}4u@)=O#IniJHO%KEtuR)l%#@W0MoRCaaDn@xDQEuhXSZ<pa
+z#|?34yDCU!99qSpv7ELx4xP)Pl=HCKrhAI~suNBiFfach-W;HsjzcvC&P#F1JVI%p
+zVg=}4f|5~F2>L38DxhryMHW;pehInHp@B4^a$(|MaVDQ*A{35gjPro{5ieThy*U0p
+z;D<B)AnA?t&*S4oBH^z127PvU?EHlg?-+nH1UO;sTB!x?ivG1`j$Q-wrV42Mvi|S9
+ztbY>~m0JkqUXF5_)!dZsr*TZp6A0ltzT|0jQ?uiOq!F}%!rs)3#g_n%gL1vPZ1-tI
+zRYwygw#tMsZ){^6{lxJYrkghNC1Y8nDG*!K)G-L$>IrKnup(pORycYrgy{=~$eN$n
+znQ@lM=)&krj;T}k5;bJ}Gf;7-t||Vaf3PY+5IS|u0K}TL*#J<Z*1>(NgZt8n3-m$d
+z<lF4-8wO-jvP3(oW>Vg@OJRcPANfpVPv0=ozv^vRkvCy#WtCdhx~hMY=L@d(Bz4HU
+zB7Hr7Q9)HnYLhFq_!CA)R-su|+w;-E25Jx@w*wL@zPxP53N0_(k$<6DxB6u&*OaSU
+zdAZKwBXV5<A=AnWvw#qd6au@6j(L$LUc3k;_+LzEtCajB5As$Z78t(;-1}d|<%wK{
+zlhUrta{8iCk3$xYz7&R9Lo{vm_eH`KQ%6XqjwCpUPK>R*@kPTbM0$UVQbE1zE^1mM
+zqkke=@*=e<=9yn@%p<FK)}@eD^&jiGxc(w@Fp2Iw53~I2$DwNTu413Kpe9IZpFSL5
+z_f8q<CqMY+*rE0hPoC;Lwt0m|t(0UiiZ%V_7HO}3b8}XEsNoXcrDOUhTWZ^X>+ko)
+zTqYmdjQ96rBFkW*&h`M$3W8pK_j}q7W#G8T#9IASFf{TH%&y_6{+{R<9y$C2y;A{k
+zfT{kG-9NAwC#TPUX*VxEwVN=F<24xcg67_E0%unZ2qPb3LUkNEsBfi@TzvavJ?=L>
+zu@F9WD1$%8bB<bTN&7_zx70{B8#HmG-$*A%tpTYeS($hWCikFZ?jp-HamyTlWp>e;
+zO?=JQ@Cxc=6v@Qr5QkJOpQmT637rNO|6gxu=JVvN;DXlV_TB36%I1>yj9|!{OG<ga
+zo&-~Vv_^BO9<Bcb<up;>5Rra_CtX&`qug64^#(7f%8$JGZ=62wo|L1}v${!{{y<j-
+zPFQL9GIOP?PK`|dj!F%ED$rJa5o(~M62obrJoKAW%N;ZIwbydwSYMNdmq-R~yGWv@
+z86;LU=`E8+PeDL32_Z*b`j$0JG>UD@*^!Aucst0&sVa@H3`J0Xq#jIK`Dq)<r&CBJ
+zPUO=`XH=JQCgBJF&(woIs7PLt@gsGALoP#jC{Bx9k4Bl~AWu58oz^R*t-{Y~!5Df2
+zciMRTPK_T(^|cA0rf;3UQrZZUe(8H=BA^JDM-)IKKjXHG&RLNIVA$Ed>qey2$Qu{f
+zebx*%Vw&EsjR~vx@nIxVK&}v`1SEy2c<beM_-mvNA4b*mH%2`aM~Yz*^=lP(>np!T
+zMYiK>MBSCY$P=&s4gzuFzs8d3i#4OVk*g4`{D+W<BK`39Q;s4b#aSfO;o5@hC0s|H
+zMUCb6zOUIZV<+1)V>R0`Gf%&CS(asC>B_9-i<c~3uxu&&aOM<NHY>mJud}Wd2hJEf
+zX|Bm^8ZF$gWbwj9(-tjVxTr!Hv3P0eGNJLy+23k3LgUwS{w%WUxr59jgaYsyTRfq7
+zm{2x<>7pfB{O8KbU7nRywzSMk&)ntI)W!sE?3k+)`yDMP0%SDO`Dmd=fzUOL=jP{Y
+z((Wx1X5y;EwGr20TxaiX9J%1F9%9WL_FZXCPok_Vpe;o-uiVir_L>JqwFq@5>vh-M
+z1O=mQ53!|prR%iNN+Jv1bzOoLqk|!~>n>lyN(>j)v0v|+ozRZq>GkZ^C9Z@F6qtn@
+z*ybg!q*)kl+a8Tta@ZG3W{cZ4FyGyS#g8|zTkp=(WwK~=2>bAkA#6)oq9%pCeD`(Y
+zj~m#DyYn>3Ot;jcxr0EO61He*;oygXd?SPtM)ysW#W8(!qXRvL<JF0)nX!FKM~Y`R
+zvU5vkh{~hv#$|&w8Eo+~helvqm))S5#UjhD6L&nu(#!JjsoPtYFD`kUm6nasIiH9|
+zdvF=%EKSs8vQNtLH3s$z?j<a@e3ZER2{xlVFD-Qw_CTxSSAeS>R}ouZeqH)T%$Ny`
+zpAlCERMxzSwUwK}O;<5j+}*%RD}3UP2KG#aFTJZF8bu87UncHEqBO9J6?U<?fti>4
+z#4Qc1V!2C~x;GltvAyEDS1Pqhq>uYP_a}S%c@18Zceyv<ect=ESMcE*m+y98rSEay
+zZr=f4#CP5|wNS`{CBSyD(PkWBnPpjLiCCsv7g(9~aqDjDKI=cN7p%Q)`L+=@i*1(e
+zR@*|`O4|drr)|&KUbMB^zObd+Eq0%MmVLfGWZz&vY5&=t;3#mI9E<&qGRIa&i{psn
+zf}_84h;zJizO%x4-1((bBlVO9Nh_qVv{y=UO?1t6ZFTK&9d`-t0{8XqDejr>GWY%N
+zzqp@w?{h2eZuc*4(UayW^vv<R;@R&x;`zjL-jnZjd5gVMy)(Vl-Wu;V?+f1D-hJNh
+zy*+$$e0Tb`__q7}ulNr7j$@BE749u0%@sq}$)<j$3{$SjXPRTW&9uh!w&{TB1Jg0n
+zDbrUbjd_4M%baUoU|wv#-~62Ub@Qj@i20oPl6jcLV)0puEz2#dEG5?4tan(etTon$
+zprf~}pIA>?zqI~f?P2R@8(_<}-E5m{TVz{qyU%aiWP8T8!`5Q^!1kH#b6c8yh&>m|
+za@lXT&$TbIFSiGvu*dCN?cdqE?Z4XlI|e~<R)^QI%CW_<-ubNaob#enl#--=(f}z(
+zx>hnvE@_N(qclyLE!`&FDOE_-(*4py(gx{q=_%>&(ks#~X`l42)Fyo<eIc<|YEu2{
+zT`#*%xca-D?iub%_sj18xW{^Scv?IW&q!~p_fvSqTzJG<U!Ct!-<!UDzAt>g`o<OB
+zQ}{^X3xx*?g(CGo<*SU7jWdlk#+Qws7`u!P(=^kIrhTS7v&%fiJkPw@yw`Hkl3=x4
+zM_Vsht8DMt2H2m0ALKfA`yET10cV;tNt!9$Dm^M?xlFFVx}S8PbbsZp_N?(Vd%pI3
+z=h1r$yiV^pZ`k_}@8{k`-%#Id-@U$C-^acSKA~_(;Z23p3ZE-f3NIE4Q;<yHtck`f
+z<8Y(fIM!HVyw$kaSPtP18NW8(WxCI_(e!syo2lE>*K9ERNy1X|2J>U)ZRXd^`^|0U
+zPS`WuQUH5Sx7=w7Tb{POVQI4{7Ok}a@=vzTwl1`;u|90wY<<o8p7n%PvHl0Poot(J
+zyB(hYGB@Q{_9)Di<CyB$;b?Sx<mlt9c1E28r5V`dB595Es`RNe)a7wayT-NJwF%z+
+zyz3*^zg^SZ_rRxho=ndy4?B2&_E6Vpm*VPjopogZmgO;c3OvI-U4=r8`Zs=xG1b_(
+IS2Sw=2VS1F>Hq)$
+
+diff --git a/provisioning/fleetres/fleetres.c b/provisioning/fleetres/fleetres.c
+index 501eae55..c5b1274d 100644
+--- a/provisioning/fleetres/fleetres.c
++++ b/provisioning/fleetres/fleetres.c
+@@ -420,7 +420,43 @@ static int q3_mode_for(int w, int h)
+  * alike; a match is case-insensitive because the key spelling is not ours. */
+ static int g_glide_dev[64];
+ 
+-static int glide_probe(char *devout, int devcap)
++/* Is the 3dfx card a 3D-ONLY passthrough board (Voodoo Graphics / Voodoo 2)?
++ * Those have no 2D core at all: the VGA card's output runs through them on a
++ * loopback cable, so Glide draws onto the monitor that is already there and
++ * "is it attached to the desktop" is not a question that can be asked of them
++ * (they are Class=MEDIA and appear in no display enumeration).  A Banshee or
++ * Voodoo 3/4/5 IS a display adapter, and then the question is real - see
++ * glide_on_desktop(). */
++static int glide_dev_is_passthrough(const char *upname)
++{
++    return strstr(upname, "DEV_0001") != NULL    /* Voodoo Graphics */
++        || strstr(upname, "DEV_0002") != NULL;   /* Voodoo 2        */
++}
++
++/* Is a 3dfx DISPLAY adapter the one driving the screen?  EnumDisplayDevices
++ * answers for the display class only, which is why the passthrough boards
++ * above are decided before this is called. */
++static int glide_on_desktop(void)
++{
++    DISPLAY_DEVICEA ad;
++    DWORD a;
++    for (a = 0; a < 16; a++) {
++        memset(&ad, 0, sizeof(ad)); ad.cb = sizeof(ad);
++        if (!EnumDisplayDevicesA(NULL, a, &ad, 0)) break;
++        if (!(ad.StateFlags & DISPLAY_DEVICE_ATTACHED_TO_DESKTOP)) continue;
++        {
++            char up[256]; int k;
++            for (k = 0; ad.DeviceID[k] && k < 255; k++)
++                up[k] = (char)((ad.DeviceID[k] >= 'a' && ad.DeviceID[k] <= 'z')
++                               ? ad.DeviceID[k] - 32 : ad.DeviceID[k]);
++            up[k] = 0;
++            if (strstr(up, "VEN_121A")) return 1;
++        }
++    }
++    return 0;
++}
++
++static int glide_probe(char *devout, int devcap, int *passthru)
+ {
+     static const char *ENUM = "SYSTEM\\CurrentControlSet\\Enum\\PCI";
+     HKEY hk;
+@@ -429,6 +465,7 @@ static int glide_probe(char *devout, int devcap)
+     int found = 0;
+ 
+     if (devout && devcap) devout[0] = 0;
++    if (passthru) *passthru = 0;
+     if (RegOpenKeyExA(HKEY_LOCAL_MACHINE, ENUM, 0, KEY_READ, &hk) != ERROR_SUCCESS)
+         return 0;
+     for (;; i++) {
+@@ -445,6 +482,7 @@ static int glide_probe(char *devout, int devcap)
+             up[k] = 0;
+             if (strstr(up, "VEN_121A")) {
+                 found++;
++                if (passthru && glide_dev_is_passthrough(up)) *passthru = 1;
+                 if (devout && devcap && !devout[0]) {
+                     strncpy(devout, name, devcap - 1);
+                     devout[devcap - 1] = 0;
+@@ -629,7 +667,7 @@ int main(int argc, char **argv)
+     int t43_w, t43_h;
+     int lcd, native_ok;
+     int cap_w = 0, cap_h = 0;
+-    int glide_n = 0, glide_render = 0;
++    int glide_n = 0, glide_render = 0, glide_pass = 0, glide_see = 0;
+     char glide_dev[128];
+     static gr_modes_t rl;              /* the same list gameres.c builds, WITH rates */
+     gr_panel_t gp;
+@@ -788,19 +826,38 @@ int main(int argc, char **argv)
+ 
+     /* Real Glide silicon, and whether this box should RENDER on it.
+      *
+-     * These are two different questions and conflating them would be wrong on
+-     * .143: it has a Voodoo5 5500 fitted, but the monitor is on a GeForce 6800
+-     * and the V5 is a second adapter, so rendering through Glide would draw to
+-     * a port nobody is looking at.  So:
+-     *   FR_GLIDE  = the silicon is present  -> move the game-local nGlide
+-     *               wrapper aside so it stops shadowing the real system32
+-     *               glide2x.dll.  Measured, and right on every box.
+-     *   FR_UE1DEV = which UE1 render device to write.  Glide only when the
+-     *               box says its 3dfx card is the one driving the screen:
+-     *               HKLM\Software\RetroAgent  GlideRender (REG_DWORD) 1.
+-     *               Default is D3D, which is a working renderer on every
+-     *               fleet GPU including .171's Intel 865G. */
+-    glide_n = glide_probe(glide_dev, sizeof(glide_dev));
++     * These are two different questions and conflating them is wrong on .143:
++     * it has a Voodoo5 5500 fitted, but the monitor is on a GeForce 6800 and
++     * the V5 is a second adapter, so rendering through Glide would draw to a
++     * port nobody is looking at.  So:
++     *   FR_GLIDEFIT = the silicon is PRESENT at all (the PCI enum).
++     *   FR_GLIDE    = the silicon is present AND this box can SEE what Glide
++     *                 draws -> move the game-local nGlide wrapper aside so it
++     *                 stops shadowing the real system32 glide2x.dll.
++     *   FR_UE1DEV   = which UE1 device to write.  Glide only when the box says
++     *                 its 3dfx card is the one driving the screen:
++     *                 HKLM\Software\RetroAgent  GlideRender (REG_DWORD) 1.
++     *                 Default is D3D, which works on every fleet GPU
++     *                 including .171's Intel 865G.
++     *
++     * FR_GLIDE USED TO BE "the silicon is present", and that cost Carmageddon 2
++     * on .143 (2026-11-23): the launcher moved nGlide aside, CARMA2_HW.EXE
++     * loaded the real system32 glide2x.dll, Glide opened the V5 - which is not
++     * the adapter the monitor is on - and BRender stopped with "Unable to
++     * allocate Main Front Screen".  The title has no usable D3D path
++     * (install.reg records Driver=3 crashing), so moving the wrapper aside
++     * left it with no way to draw at all.  With nGlide in place it runs.
++     *
++     * "Can see it" is measured, never assumed, and the two card classes differ:
++     *   Voodoo 1 / Voodoo 2 - 3D-only passthrough, Class=MEDIA, in no display
++     *       enumeration: present IS visible (.243's Voodoo 2, .171's before it).
++     *   Banshee / Voodoo 3 / 4 / 5 - a display adapter: visible only when it
++     *       is ATTACHED_TO_DESKTOP (.124's V5 6000 drives its screen and keeps
++     *       FR_GLIDE=1; .143's V5 5500 does not and now reads 0).
++     * An operator GlideRender=1 forces it on - that flag already means "the
++     * 3dfx card is the one driving the screen", so it answers this question
++     * too, and it is how a box is told about a loopback we cannot see. */
++    glide_n = glide_probe(glide_dev, sizeof(glide_dev), &glide_pass);
+     {
+         HKEY hk; DWORD v, n2, t;
+         if (RegOpenKeyExA(HKEY_LOCAL_MACHINE, "Software\\RetroAgent", 0, KEY_READ, &hk)
+@@ -812,6 +869,8 @@ int main(int argc, char **argv)
+         }
+     }
+     if (glide_render && !glide_n) glide_render = 0;   /* asked for, not fitted */
++    if (glide_n)
++        glide_see = glide_pass || glide_render || glide_on_desktop();
+ 
+     /* LCD test, validated against all eight fleet panels 2026-08-29:
+      *   digital input bit, OR (vertical refresh capped at <=76 Hz AND the
+@@ -961,6 +1020,14 @@ int main(int argc, char **argv)
+                hzq2, hzq3, gr_hz_src_name(src_w > src_43 ? src_w : src_43));
+         printf("windows    : NT major %d  Serious Engine gfx_iRefreshRate %d\n",
+                os_major(), gr_se1_hz(gr_fr_hz(reg_hz), os_major()));
++        printf("glide seen : %s (%s)\n",
++               glide_see ? "YES - Glide draws where the monitor is"
++                         : "no - the wrapper stays in place",
++               !glide_n ? "no 3dfx silicon"
++                        : glide_pass ? "3D-only passthrough board"
++                        : glide_render ? "GlideRender=1"
++                        : glide_on_desktop() ? "3dfx adapter drives the desktop"
++                        : "3dfx adapter is NOT attached to the desktop");
+         printf("glide      : %s%s%s  render device %s\n",
+                glide_n ? "3dfx silicon PRESENT " : "no 3dfx silicon",
+                glide_n ? glide_dev : "",
+@@ -1046,7 +1113,8 @@ int main(int argc, char **argv)
+      * inference from the persisted desktop mode plus a 4:3 assumption. Two
+      * different confidences should not look identical to a reader. */
+     printf("set \"FR_EDID=%d\"\n",    native_ok ? 1 : 0);
+-    printf("set \"FR_GLIDE=%d\"\n",   glide_n ? 1 : 0);
++    printf("set \"FR_GLIDE=%d\"\n",   glide_see ? 1 : 0);
++    printf("set \"FR_GLIDEFIT=%d\"\n", glide_n ? 1 : 0);
+     printf("set \"FR_GLIDEDEV=%s\"\n", glide_n ? glide_dev : "none");
+     printf("set \"FR_UE1DEV=%s\"\n",
+            glide_render ? "GlideDrv.GlideRenderDevice" : "D3DDrv.D3DRenderDevice");
+diff --git a/scripts/fleet/stage-fleetres.py b/scripts/fleet/stage-fleetres.py
+index 8549aff7..184e195d 100644
+--- a/scripts/fleet/stage-fleetres.py
++++ b/scripts/fleet/stage-fleetres.py
+@@ -128,12 +128,19 @@ rem                    16:9 panel for a squashed picture
+ rem  FR_FOV            hor+ FOV preserving the 4:3 vertical FOV (90 at 4:3)
+ rem  FR_DOSFULLRES     DOSBox [sdl] fullresolution: desktop on an LCD,
+ rem                    original on a CRT
+-rem  FR_GLIDE          1 when this box has REAL 3dfx silicon (VEN_121A in the
+-rem                    PCI enum - a Voodoo 2 is Class=MEDIA and never shows up
+-rem                    as a display adapter, so nothing else can see it). The
++rem  FR_GLIDEFIT       1 when this box has REAL 3dfx silicon at all (VEN_121A
++rem                    in the PCI enum - a Voodoo 2 is Class=MEDIA and never
++rem                    shows up as a display adapter, so nothing else sees it)
++rem  FR_GLIDE          1 when that silicon is also the thing the MONITOR shows:
++rem                    a Voodoo 1/2 always (3D-only passthrough board), a
++rem                    Banshee/Voodoo 3/4/5 only while it is attached to the
++rem                    desktop, or any card when GlideRender=1 says so. The
+ rem                    launcher moves the game-local nGlide glide2x.dll aside
+ rem                    when this is 1, because game-local shadows system32 and
+ rem                    the wrapper then blocks the card it is standing in for.
++rem                    FITTED BUT NOT SEEN IS NOT 1: .143's V5 5500 sits behind
++rem                    a GeForce 6800, and moving the wrapper aside there left
++rem                    Carmageddon 2 with nothing that can draw (2026-11-23).
+ rem  FR_UE1DEV         the UE1 render device to write into the game's .ini
+ rem ==========================================================================
+ set FR_W=
+@@ -150,6 +157,7 @@ set FR_HZ=
+ set FR_SE1HZ=
+ set FR_EDID=
+ set FR_GLIDE=
++set FR_GLIDEFIT=
+ set FR_UE1DEV=
+ if not defined TEMP set TEMP=%SystemRoot%\\Temp
+ if exist "%~dp0FLEETRES.EXE" "%~dp0FLEETRES.EXE" -cmd %1 %2 %3 > "%TEMP%\\fleetres.cmd"
+@@ -170,10 +178,11 @@ rem working FLEETRES.EXE can say a box is old enough for a rate to be safe.
+ if not defined FR_SE1HZ set FR_SE1HZ=0
+ if not defined FR_EDID set FR_EDID=0
+ if not defined FR_DOSFULLRES set FR_DOSFULLRES=original
+-rem FR_GLIDE defaults to 0 - "no 3dfx silicon" - deliberately. The wrong way
++rem FR_GLIDE defaults to 0 - "no Glide we can see" - deliberately. The wrong way
+ rem round would move the nGlide wrapper aside on a box that has nothing else,
+ rem costing six machines a working renderer to help two.
+ if not defined FR_GLIDE set FR_GLIDE=0
++if not defined FR_GLIDEFIT set FR_GLIDEFIT=%FR_GLIDE%
+ if not defined FR_UE1DEV set FR_UE1DEV=D3DDrv.D3DRenderDevice
+ """
+ 
+diff --git a/tests/README.md b/tests/README.md
+index 7824c4f6..d3a63579 100644
+--- a/tests/README.md
++++ b/tests/README.md
+@@ -462,6 +462,7 @@ Fixes in **OUR stack** (MesaFX ICD `retro3dfx-gl` 0.1.x, agent, client):
+ | CS 1.6 OpenGL crashed on the Voodoo 5 6000 ("hl.exe - Application Error ... 0x035e8fa0"): the Mesa-based AmigaMerlin ICD's SSE-exception probe (a deliberate `divps` by zero) is caught by GoldSrc's own handler, which shuts the engine down; `MESA_FORCE_SSE=1` skips the probe (.124, 2026-09-23) | staged `CounterStrike16\Play Counter-Strike.bat` / `Play Half-Life Deathmatch.bat`, `scripts/benchmarks/v56k_bench.py::CS16.launch_bat` | `python/test_goldsrc_mesa_sse.py`, `python/test_v56k_bench.py::test_cs16_is_a_title_and_plays_its_demo_through_timedemo` |
+ | GLQuake really does refuse 1920x1080 AND 1600x1200 and tops out at 1280x960, while Hexen II's `glh2.exe` — same family — takes 1920x1080 on the same box (.145, 2026-08-30) | `scripts/fleet/stage-fleetres.py` Quake1/HexenII recipes | `python/test_fleetres_staging.py::test_glquake_cap_is_the_measured_ceiling_not_the_old_guess` |
+ | a game-local nGlide `glide2x.dll` SHADOWS the real system32 Glide on the two boxes that have 3dfx silicon, so UE1 falls to the software rasterizer at 100% CPU and it looks like a crash (.171, 2026-08-30) | `scripts/fleet/stage-fleetres.py::glide_swap`, `provisioning/fleetres/fleetres.c::glide_probe` | `python/test_fleetres_staging.py::test_glide_swap_renames_in_both_directions` |
++| **and the inverse: FR_GLIDE meant "a 3dfx card is FITTED", on a box where that card is not the one the monitor shows** (.143, 2026-11-23) - the V5 5500 sits behind the GeForce 6800 that drives the screen, so the launcher moved the game-local nGlide aside, CARMA2_HW.EXE loaded the real system32 `glide2x.dll` and BRender stopped with a modal *Unable to allocate Main Front Screen*; the title's Direct3D path crashes (install.reg, Driver=3), so it had nothing left that could draw. FR_GLIDE is now "Glide draws where the monitor is": a Voodoo 1/2 passthrough board always, a Banshee/Voodoo 3/4/5 only while ATTACHED_TO_DESKTOP, or `GlideRender`=1; FR_GLIDEFIT keeps the fitted fact | `provisioning/fleetres/fleetres.c::glide_on_desktop`, `::glide_dev_is_passthrough`; `scripts/fleet/stage-fleetres.py` | `python/test_fleetres_glide_visible.py` |
+ | `%%` outside a FOR loop is a silent no-op — cmd.exe compares the literal text `%FR_GLIDE%`, so the block reads correctly and never runs (2026-08-30) | `scripts/validate-staged-library.py` `fleetres-percent` | `python/test_fleetres_staging.py::test_validator_rejects_a_doubled_percent_in_a_launcher` |
+ | Thief II (NewDark 1.26) refused on vcr-kmd, D3D32 off AND on: "Your video hardware is not supported or no supported video mode was found". Static analysis of `Thief2.exe`: the Direct3D 9 display (`use_d3d_display`, in `cam_ext.cfg`) is 32 bpp only and puts its 2D layer in ONE pow2(screen)-sized X8R8G8B8/A8R8G8B8 texture at every mode set; vcr-kmd's HAL has 16-bit textures of at most 256x256, so CreateTexture fails and StartMode returns 0. Where the vcrmp miniport is RUNNING the launcher moves `cam_ext.cfg` aside and NewDark runs its DX6 display at 16 bpp, two-way; a failed move writes `nd_dx6-error.txt`. Seen in mission on .124 (2026-09-28) | `scripts/fleet/stage-fleetres.py::newdark_display_swap`, evidence `voodoo-cleanroom/vcr-kmd/evidence/newdark_thief2/` | `python/test_newdark_display.py` |
+ | Quake III rendered on the Intel 865G on the box with the Voodoo 2 pair, fullscreen and at the right resolution, because a Voodoo 2 is `Class=MEDIA` and registers NO OpenGL ICD — and ioquake3 cannot be pointed at it by ANY route: `r_glDriver` was dropped, `opengl32` is in XP's KnownDLLs, and the bundled SDL hardcodes `OPENGL32.DLL` (.171, 2026-09-01) | staged `Games-Library/Quake3-TeamArena/FLEETGL.BAT` + the three `Play ....bat` launchers | `python/test_q3_voodoo2_gl.py` |
+diff --git a/tests/python/test_fleetres_glide_visible.py b/tests/python/test_fleetres_glide_visible.py
+new file mode 100644
+index 00000000..3eef4a52
+--- /dev/null
++++ b/tests/python/test_fleetres_glide_visible.py
+@@ -0,0 +1,112 @@
++#!/usr/bin/env python3
++"""FR_GLIDE means "Glide draws where the monitor is", not "a 3dfx card is fitted".
++
++WHY THIS EXISTS (measured on .143, 2026-11-23). The box has a Voodoo5 5500
++fitted, but its monitor is on a GeForce 6800 and the V5 is a second adapter
++that is not attached to the desktop. FLEETRES set FR_GLIDE=1 from the PCI enum
++alone, so "Play Carmageddon 2.bat" moved the game-local nGlide glide2x.dll
++aside, CARMA2_HW.EXE loaded the real system32 glide2x.dll, and BRender stopped
++with a modal "Failure: Unable to allocate Main Front Screen". The title has no
++usable Direct3D path either (its install.reg records Driver=3 crashing inside
++ntdll), so moving the wrapper aside left the game with nothing that can draw.
++Copying the nGlide wrapper back in ran it to the menu on the same box.
++
++The invariant, which is cheap to undo by accident because "is the card there?"
++is the obvious question to ask:
++
++  * a Voodoo 1 / Voodoo 2 is a 3D-ONLY PASSTHROUGH board (Class=MEDIA, absent
++    from every display enumeration) - the VGA card's output runs through it, so
++    present IS visible and FR_GLIDE stays 1 (.243's Voodoo 2);
++  * a Banshee / Voodoo 3 / 4 / 5 IS a display adapter, so it counts only while
++    it is ATTACHED_TO_DESKTOP (.124's V5 6000 drives its own screen and keeps
++    FR_GLIDE=1; .143's V5 5500 does not and reads 0);
++  * HKLM\\Software\\RetroAgent GlideRender=1 forces it on, for a loopback the
++    box cannot report;
++  * FR_GLIDEFIT keeps the old "silicon is fitted" fact for anything that wants
++    it, so the two questions stay separable instead of one overwriting the
++    other.
++
++This reads the SOURCE, not a box: fleetres.c is Win32-only and cannot be
++compiled or run on the dev host, so the assertions are on the code that ships.
++"""
++import os
++import re
++
++import pytest
++
++HERE = os.path.dirname(os.path.abspath(__file__))
++ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
++SRC = os.path.join(ROOT, "provisioning", "fleetres", "fleetres.c")
++STAGER = os.path.join(ROOT, "scripts", "fleet", "stage-fleetres.py")
++
++
++@pytest.fixture(scope="module")
++def src():
++    with open(SRC, encoding="utf-8", errors="replace") as fh:
++        return fh.read()
++
++
++def test_fr_glide_is_emitted_from_the_visibility_answer(src):
++    """FR_GLIDE must come from glide_see, and FR_GLIDEFIT from the PCI count.
++
++    The old line was `FR_GLIDE=%d", glide_n ? 1 : 0` - "a card is fitted" - and
++    that is the bug this test pins. Both variables are checked, because the
++    cheap way to "restore" the old behaviour is to emit the fitted count under
++    the FR_GLIDE name again.
++    """
++    glide = re.search(r'printf\("set \\"FR_GLIDE=%d\\"\\n",\s*([a-z_]+)', src)
++    assert glide, "fleetres.c no longer emits FR_GLIDE"
++    assert glide.group(1) == "glide_see", (
++        "FR_GLIDE is emitted from %r; it must be the visibility answer "
++        "(glide_see), not the fitted count" % glide.group(1))
++
++    fit = re.search(r'printf\("set \\"FR_GLIDEFIT=%d\\"\\n",\s*([a-z_]+)', src)
++    assert fit, "FR_GLIDEFIT is gone - the 'is one fitted' fact must stay available"
++    assert fit.group(1) == "glide_n"
++
++
++def test_visibility_is_passthrough_or_operator_flag_or_attached_adapter(src):
++    """glide_see has exactly the three ways to be true, and needs silicon first."""
++    m = re.search(r"if \(glide_n\)\s*\n\s*glide_see = ([^;]+);", src)
++    assert m, "the glide_see decision is not where this test can read it"
++    expr = " ".join(m.group(1).split())
++    assert expr == "glide_pass || glide_render || glide_on_desktop()", expr
++
++
++def test_only_the_3d_only_boards_count_as_passthrough(src):
++    """Voodoo 1 (DEV_0001) and Voodoo 2 (DEV_0002) - and nothing else.
++
++    DEV_0003 (Banshee), DEV_0005 (Voodoo 3) and DEV_0009 (Voodoo 4/5) have a 2D
++    core and drive a monitor themselves, so they must go through the
++    attached-to-desktop test instead of being waved past it.
++    """
++    body = re.search(r"static int glide_dev_is_passthrough\(.*?\n\}", src, re.S)
++    assert body, "glide_dev_is_passthrough is gone"
++    devs = set(re.findall(r"DEV_[0-9A-Fa-f]{4}", body.group(0)))
++    assert devs == {"DEV_0001", "DEV_0002"}, devs
++
++
++def test_the_desktop_probe_tests_both_attachment_and_the_vendor(src):
++    body = re.search(r"static int glide_on_desktop\(void\).*?\n\}", src, re.S)
++    assert body, "glide_on_desktop is gone"
++    body = body.group(0)
++    assert "DISPLAY_DEVICE_ATTACHED_TO_DESKTOP" in body, (
++        "an adapter that is merely enumerated is not the one the monitor shows")
++    assert "VEN_121A" in body
++    # DeviceID, not DeviceString: a driver's marketing name is not an id, and
++    # .143's reads "AMIGAMERLIN 3.1-R11 For Voodoo 5 5500 AGP".
++    assert "DeviceID" in body
++
++
++def test_the_launcher_preamble_defines_both_variables():
++    """A stale FR_GLIDEFIT from an earlier launcher must not leak into the next."""
++    with open(STAGER, encoding="utf-8", errors="replace") as fh:
++        s = fh.read()
++    assert "\nset FR_GLIDEFIT=\n" in s, "FLEETRES.BAT does not clear FR_GLIDEFIT"
++    assert "if not defined FR_GLIDEFIT set FR_GLIDEFIT=" in s, (
++        "FLEETRES.BAT gives FR_GLIDEFIT no fallback, so a box whose "
++        "FLEETRES.EXE is missing leaves it undefined")
++
++
++if __name__ == "__main__":
++    raise SystemExit(pytest.main([__file__, "-v"]))
