@@ -47,7 +47,18 @@ def test_daemon_is_userspace_with_its_own_state_socket_and_port():
 
 def test_only_single_hosts_are_advertised():
     assert 'routes="${routes:+$routes,}$ip/32"' in SRC
-    assert '--accept-routes=false' in SRC and '--accept-dns=false' in SRC
+    assert '--accept-dns=false' in SRC
+
+
+def test_bridge_accepts_routes_only_because_it_is_userspace():
+    # Accepting the home NAS route is safe for the bridge ONLY because a
+    # userspace tailscaled installs no OS routes. If the launch ever loses
+    # --tun=userspace-networking, the same flag recreates the LOOP the
+    # Tailscale app caused on 2026-12-01.
+    assert '--accept-routes=true' in SRC
+    for launch in re.findall(r'"\$BIN/tailscaled"(.*?)(?:>>|&\n)', CODE, re.S):
+        assert '--tun=userspace-networking' in launch
+        assert '--socks5-server="localhost:$SOCKS_PORT"' in launch
 
 
 def _check(ip):
@@ -103,3 +114,36 @@ def test_stop_uses_bootout_not_kill_when_launchd_owns_it():
 def test_always_on_service_only_holds_the_mac_awake_on_ac():
     service = SRC[SRC.index('cmd_service() {'):SRC.index('cmd_enable() {')]
     assert 'caffeinate -s -w' in service and 'caffeinate -i' not in service
+
+
+PF = (SCRIPT.parent / 'install-pf.sh').read_text()
+RELAY = (SCRIPT.parent / 'share-relay.py').read_text()
+
+
+def test_pf_redirect_matches_only_office_sources():
+    # At home 192.168.1.122 is the REAL NAS: a rule matching any source would
+    # hijack this Mac's own traffic to it. Every rdr must name the office subnet.
+    rdr = [l for l in PF.splitlines() if l.lstrip().startswith('rdr ')]
+    assert len(rdr) == 2
+    for l in rdr:
+        assert 'from $OFFICE to $NAS' in l and 'from any' not in l
+    assert 'OFFICE=192.168.4.0/22' in PF
+    assert '/etc/pf.conf' not in [w for l in PF.splitlines() if not l.startswith('#') for w in l.split()]
+
+
+def test_relay_refuses_outsiders_and_works_only_in_the_office():
+    assert "ipaddress.ip_address(peer) not in OFFICE" in RELAY
+    assert "office_ip() is None" in RELAY            # Mac elsewhere: accept nothing
+    keeper = RELAY[RELAY.index('async def route_keeper'):RELAY.index('async def main')]
+    assert 'if mac_ip:' in keeper                       # no route pushes off-site
+
+
+def test_relay_verifies_the_route_it_pushes():
+    push = RELAY[RELAY.index('async def push_route'):RELAY.index('async def route_keeper')]
+    assert "command_text('EXEC route print'" in push    # post-condition, not the EXEC's OK
+    assert "[NAS, '255.255.255.255', mac_ip]" in push
+
+
+def test_relay_ports_match_the_pf_redirect():
+    assert 'PORTS = {14450: 445, 11390: 139}' in RELAY
+    assert 'port 445 -> (en0) port 14450' in PF and 'port 139 -> (en0) port 11390' in PF

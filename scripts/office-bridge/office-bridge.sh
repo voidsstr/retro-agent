@@ -44,6 +44,9 @@ TS_VERSION="${TS_VERSION:-v1.102.4}"
 TS_PORT="${OFFICE_BRIDGE_PORT:-41642}"
 TS_HOSTNAME="${OFFICE_BRIDGE_HOSTNAME:-office-bridge}"
 AGENT_PORT=9898
+# Local-only SOCKS5 into the tailnet; share-relay.py reaches the home NAS through it.
+SOCKS_PORT="${OFFICE_SOCKS_PORT:-1055}"
+NAS="${OFFICE_SHARE_NAS:-192.168.1.122}"
 BOXES="$STATE/boxes"            # the IPs `start` was last given, one per line
 LABEL="com.retrofleet.office-bridge"
 PLIST="$HOME/Library/LaunchAgents/$LABEL.plist"
@@ -134,7 +137,7 @@ start_daemon() {
     mkdir -p "$STATE/state"
     nohup "$BIN/tailscaled" --tun=userspace-networking --no-logs-no-support \
         --statedir="$STATE/state" --socket="$SOCK" --port="$TS_PORT" \
-        >>"$LOG" 2>&1 &
+        --socks5-server="localhost:$SOCKS_PORT" >>"$LOG" 2>&1 &
     echo $! >"$PIDF"
     # A laptop that idles to sleep drops the bridge mid-session; hold it awake
     # for exactly as long as tailscaled lives (-w), so stop needs no extra step.
@@ -149,7 +152,10 @@ cmd_start() {
     for ip in "$@"; do check_ip "$ip" || exit 1; done
     mkdir -p "$STATE"; printf '%s\n' "$@" >"$BOXES"
     start_daemon
-    ts set --advertise-routes="$(saved_routes)"
+    # --accept-routes is safe HERE and only here: a userspace tailscaled installs
+    # no OS routes, so accepting the home NAS route only lets the SOCKS5 port
+    # reach it. (On the Tailscale APP the same flag causes the LOOP below.)
+    ts set --advertise-routes="$(saved_routes)" --accept-routes=true
     cmd_status
 }
 
@@ -159,7 +165,8 @@ cmd_service() {
     [[ -x "$BIN/tailscaled" ]] || die "not installed - run: $0 install"
     mkdir -p "$STATE/state"
     "$BIN/tailscaled" --tun=userspace-networking --no-logs-no-support \
-        --statedir="$STATE/state" --socket="$SOCK" --port="$TS_PORT" &
+        --statedir="$STATE/state" --socket="$SOCK" --port="$TS_PORT" \
+        --socks5-server="localhost:$SOCKS_PORT" &
     local pid=$!
     echo "$pid" >"$PIDF"
     trap 'kill "$pid" 2>/dev/null; rm -f "$PIDF"' TERM INT
@@ -169,8 +176,16 @@ cmd_service() {
     for _ in $(seq 1 50); do [[ -S "$SOCK" ]] && break; sleep 0.2; done
     # Re-advertise the remembered boxes. Never blocks on a login prompt: a
     # logged-out bridge just runs unauthenticated until `login`.
-    ts set --advertise-routes="$(saved_routes)" \
+    ts set --advertise-routes="$(saved_routes)" --accept-routes=true \
         || echo "office-bridge: could not set routes (logged out? run: office-bridge.sh login)" >&2
+    # The NAS relay for the office box, restarted if it dies, for as long as
+    # tailscaled lives. Its own log says when the NAS is unreachable.
+    if [[ -f "$STATE/share-relay.py" ]]; then
+        ( while kill -0 "$pid" 2>/dev/null; do
+              python3 "$STATE/share-relay.py" >>"$STATE/share-relay.log" 2>&1
+              sleep 10
+          done ) &
+    fi
     wait "$pid"
 }
 
@@ -179,6 +194,10 @@ cmd_enable() {
     # Stop a hand-started (nohup) copy first: two daemons on one state dir.
     if running && ! loaded; then kill "$(cat "$PIDF")"; rm -f "$PIDF"; sleep 1; fi
     cp "$0" "$SVC_SCRIPT"; chmod +x "$SVC_SCRIPT"
+    local here; here="$(cd "$(dirname "$0")" && pwd)"
+    cp "$here/share-relay.py" "$STATE/share-relay.py"
+    cp "$here/../../client/retro_protocol.py" "$STATE/retro_protocol.py"
+    command -v python3 >/dev/null || die "python3 not found - the share relay needs it"
     mkdir -p "$(dirname "$PLIST")"
     cat >"$PLIST" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
@@ -189,7 +208,8 @@ cmd_enable() {
     <key>ProgramArguments</key>
     <array><string>/bin/bash</string><string>$SVC_SCRIPT</string><string>service</string></array>
     <key>EnvironmentVariables</key>
-    <dict><key>OFFICE_BRIDGE_STATE</key><string>$STATE</string></dict>
+    <dict><key>OFFICE_BRIDGE_STATE</key><string>$STATE</string>
+          <key>PATH</key><string>$(dirname "$(command -v python3)"):/usr/bin:/bin:/usr/sbin:/sbin</string></dict>
     <key>RunAtLoad</key><true/>
     <key>KeepAlive</key><true/>
     <key>ThrottleInterval</key><integer>30</integer>
@@ -210,7 +230,7 @@ EOF
 
 cmd_disable() {
     if loaded; then launchctl bootout "$DOMAIN/$LABEL" 2>/dev/null || true; fi
-    rm -f "$PLIST" "$SVC_SCRIPT"
+    rm -f "$PLIST" "$SVC_SCRIPT" "$STATE/share-relay.py" "$STATE/retro_protocol.py"
     cmd_stop
     echo "disabled: no login item"
 }
@@ -218,7 +238,7 @@ cmd_disable() {
 cmd_login() {
     start_daemon
     echo "Open the URL below and log in with the RETRO tailnet's account (not the work one)."
-    ts up --hostname="$TS_HOSTNAME" --accept-routes=false --accept-dns=false
+    ts up --hostname="$TS_HOSTNAME" --accept-routes=true --accept-dns=false
     cmd_status || true
 }
 
@@ -251,6 +271,12 @@ print("this node:", s.get("HostName"), (s.get("TailscaleIPs") or ["-"])[0])
         echo "  $r  route $state; $agent"
     done
     [[ -n "$adv" ]] || { echo "  no routes advertised"; ok=1; }
+    # The home share, for the office box's GAMESYNC (share-relay.py + install-pf.sh).
+    if lsof -nP -iTCP:14450 -sTCP:LISTEN >/dev/null 2>&1; then relay="relay listening"; else
+        relay="relay NOT listening (see $STATE/share-relay.log)"; ok=1; fi
+    if nc -z -G 8 -X 5 -x "localhost:$SOCKS_PORT" "$NAS" 445 >/dev/null 2>&1; then nas="NAS $NAS:445 reachable via tailnet"; else
+        nas="NAS $NAS:445 NOT reachable via tailnet (needs a home node advertising $NAS/32, approved)"; ok=1; fi
+    echo "  share: $relay; $nas"
     return $ok
 }
 

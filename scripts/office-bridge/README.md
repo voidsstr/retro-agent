@@ -114,6 +114,36 @@ on the daemon's host. It re-reads that file when it changes, and between
 visits the box is simply unclaimed (see "Hosts outside 192.168.1.0/24" in
 [`../README-chat-brain.md`](../README-chat-brain.md)).
 
-**Inbound only.** The bridge carries tailnet traffic TO the box. The box cannot
-reach home addresses (the NAS share, game servers) through it, so agent
-auto-update and `GAMESYNC` from `\\192.168.1.122` do not work there.
+## The home share for the office box (GAMESYNC, auto-update)
+
+The agent has `\\192.168.1.122\files` compiled in, and the office box sends
+`192.168.1.x` to the office router. Three pieces make that address work from the
+office, without changing anything on the box but one route:
+
+```
+XP box --(route 192.168.1.122 -> Mac)--> Mac en0 --pf rdr 445/139--> share-relay.py
+       --SOCKS5 localhost:1055--> office-bridge (userspace) --tailnet--> home node
+       advertising 192.168.1.122/32 --> NAS
+```
+
+1. **Home, once (sudo on the dev host):**
+   `echo 'net.ipv4.ip_forward = 1' | sudo tee /etc/sysctl.d/99-tailscale.conf && sudo sysctl -p /etc/sysctl.d/99-tailscale.conf`
+   then `sudo tailscale set --advertise-routes=192.168.1.122/32`, and approve that
+   route in the admin console. Only the NAS is advertised, not the home /24.
+2. **This Mac, once:** `sudo scripts/office-bridge/install-pf.sh`. It adds a pf
+   sub-anchor of Apple's `com.apple/*` (no `/etc/pf.conf` edit) plus a boot-time
+   LaunchDaemon. The rules match **office-subnet sources only**: at home
+   192.168.1.122 is the real NAS and must never be intercepted. Undo with `--remove`.
+3. **The box's route is automatic.** `share-relay.py` (run by the login item)
+   sets `route -p add 192.168.1.122 mask 255.255.255.255 <Mac office IP>` through
+   the agent and reads `route print` back. It does this again whenever the Mac's
+   DHCP address changes, and never while the Mac is off-site.
+
+`status` prints a `share:` line (relay listening, NAS reachable through the
+tailnet). The relay logs to `~/.retro-fleet/office-bridge/share-relay.log`.
+The traffic crosses the office internet both ways: a full GAMESYNC of a fresh
+box is many GB.
+
+**Everything else is inbound only.** Apart from the NAS (above), the box cannot
+reach home addresses: game servers, other fleet boxes and the tailnet are off
+limits to anything the box itself starts.
