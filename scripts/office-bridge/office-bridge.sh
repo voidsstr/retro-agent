@@ -25,9 +25,11 @@
 #
 #   office-bridge.sh install                # build tailscale+tailscaled into the state dir
 #   office-bridge.sh login                  # one-time: log the bridge into the RETRO tailnet
-#   office-bridge.sh start <ip> [<ip>...]   # run the bridge, advertise <ip>/32
+#   office-bridge.sh enable                 # run at every login under launchd (restarted if it dies)
+#   office-bridge.sh disable                # remove the login item and stop the bridge
+#   office-bridge.sh start <ip> [<ip>...]   # advertise <ip>/32 (remembered for the next login)
 #   office-bridge.sh status                 # tailnet state + route approval + agent probe
-#   office-bridge.sh stop                   # stop the bridge (login is kept)
+#   office-bridge.sh stop                   # stop the bridge until the next login (login kept)
 #   office-bridge.sh logout                 # forget the retro-tailnet login
 #   office-bridge.sh check-ip <ip>          # validate an address (used by tests)
 set -euo pipefail
@@ -42,6 +44,11 @@ TS_VERSION="${TS_VERSION:-v1.102.4}"
 TS_PORT="${OFFICE_BRIDGE_PORT:-41642}"
 TS_HOSTNAME="${OFFICE_BRIDGE_HOSTNAME:-office-bridge}"
 AGENT_PORT=9898
+BOXES="$STATE/boxes"            # the IPs `start` was last given, one per line
+LABEL="com.retrofleet.office-bridge"
+PLIST="$HOME/Library/LaunchAgents/$LABEL.plist"
+SVC_SCRIPT="$STATE/office-bridge.sh"   # launchd runs this COPY, not a git checkout
+DOMAIN="gui/$(id -u)"
 
 die() { echo "office-bridge: $*" >&2; exit 1; }
 ts()  { "$BIN/tailscale" --socket="$SOCK" "$@"; }
@@ -99,8 +106,30 @@ cmd_install() {
     "$BIN/tailscale" version | head -1
 }
 
+loaded() { launchctl print "$DOMAIN/$LABEL" >/dev/null 2>&1; }
+
+# The advertised set is ALWAYS the saved box list, so a login restart and a
+# manual `start` can never disagree about what the retro tailnet sees.
+saved_routes() {
+    local ip routes=""
+    [[ -f "$BOXES" ]] || { echo ""; return; }
+    while read -r ip; do
+        [[ -n "$ip" ]] || continue
+        check_ip "$ip" >/dev/null 2>&1 || continue
+        routes="${routes:+$routes,}$ip/32"
+    done <"$BOXES"
+    echo "$routes"
+}
+
 start_daemon() {
     running && return 0
+    if [[ -f "$PLIST" ]]; then
+        # Installed as a login item: launchd owns the process. A nohup copy
+        # beside a KeepAlive one would fight it over one state dir and socket.
+        loaded || launchctl bootstrap "$DOMAIN" "$PLIST"
+        for _ in $(seq 1 75); do running && [[ -S "$SOCK" ]] && return 0; sleep 0.2; done
+        die "launchd did not bring tailscaled up - see $STATE/service.log"
+    fi
     [[ -x "$BIN/tailscaled" ]] || die "not installed - run: $0 install"
     mkdir -p "$STATE/state"
     nohup "$BIN/tailscaled" --tun=userspace-networking --no-logs-no-support \
@@ -116,13 +145,74 @@ start_daemon() {
 
 cmd_start() {
     (( $# >= 1 )) || die "usage: $0 start <retro-box-ip> [<ip>...]"
-    local routes="" ip
-    for ip in "$@"; do check_ip "$ip" || exit 1; routes="${routes:+$routes,}$ip/32"; done
+    local ip
+    for ip in "$@"; do check_ip "$ip" || exit 1; done
+    mkdir -p "$STATE"; printf '%s\n' "$@" >"$BOXES"
     start_daemon
-    # First run prints a login URL: log in with the RETRO tailnet's account.
-    ts up --hostname="$TS_HOSTNAME" --advertise-routes="$routes" \
-          --accept-routes=false --accept-dns=false
+    ts set --advertise-routes="$(saved_routes)"
     cmd_status
+}
+
+# launchd's entry point (the plist's ProgramArguments). Runs in the FOREGROUND
+# so launchd supervises it; KeepAlive restarts it if tailscaled dies.
+cmd_service() {
+    [[ -x "$BIN/tailscaled" ]] || die "not installed - run: $0 install"
+    mkdir -p "$STATE/state"
+    "$BIN/tailscaled" --tun=userspace-networking --no-logs-no-support \
+        --statedir="$STATE/state" --socket="$SOCK" --port="$TS_PORT" &
+    local pid=$!
+    echo "$pid" >"$PIDF"
+    trap 'kill "$pid" 2>/dev/null; rm -f "$PIDF"' TERM INT
+    # Keep the Mac awake only on AC power (-s): an always-on login item must not
+    # stop a laptop on battery from sleeping.
+    caffeinate -s -w "$pid" >/dev/null 2>&1 &
+    for _ in $(seq 1 50); do [[ -S "$SOCK" ]] && break; sleep 0.2; done
+    # Re-advertise the remembered boxes. Never blocks on a login prompt: a
+    # logged-out bridge just runs unauthenticated until `login`.
+    ts set --advertise-routes="$(saved_routes)" \
+        || echo "office-bridge: could not set routes (logged out? run: office-bridge.sh login)" >&2
+    wait "$pid"
+}
+
+cmd_enable() {
+    [[ -x "$BIN/tailscaled" ]] || die "not installed - run: $0 install"
+    # Stop a hand-started (nohup) copy first: two daemons on one state dir.
+    if running && ! loaded; then kill "$(cat "$PIDF")"; rm -f "$PIDF"; sleep 1; fi
+    cp "$0" "$SVC_SCRIPT"; chmod +x "$SVC_SCRIPT"
+    mkdir -p "$(dirname "$PLIST")"
+    cat >"$PLIST" <<EOF
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key><string>$LABEL</string>
+    <key>ProgramArguments</key>
+    <array><string>/bin/bash</string><string>$SVC_SCRIPT</string><string>service</string></array>
+    <key>EnvironmentVariables</key>
+    <dict><key>OFFICE_BRIDGE_STATE</key><string>$STATE</string></dict>
+    <key>RunAtLoad</key><true/>
+    <key>KeepAlive</key><true/>
+    <key>ThrottleInterval</key><integer>30</integer>
+    <key>ProcessType</key><string>Background</string>
+    <key>StandardOutPath</key><string>$STATE/service.log</string>
+    <key>StandardErrorPath</key><string>$STATE/service.log</string>
+</dict>
+</plist>
+EOF
+    plutil -lint "$PLIST" >/dev/null || die "generated plist is invalid: $PLIST"
+    if loaded; then launchctl bootout "$DOMAIN/$LABEL" 2>/dev/null || true; sleep 1; fi
+    launchctl bootstrap "$DOMAIN" "$PLIST"
+    for _ in $(seq 1 75); do running && [[ -S "$SOCK" ]] && break; sleep 0.2; done
+    running || die "login item installed but tailscaled is not running - see $STATE/service.log"
+    echo "enabled: $PLIST (starts at every login; launchd restarts it if it exits)"
+    cmd_status || true
+}
+
+cmd_disable() {
+    if loaded; then launchctl bootout "$DOMAIN/$LABEL" 2>/dev/null || true; fi
+    rm -f "$PLIST" "$SVC_SCRIPT"
+    cmd_stop
+    echo "disabled: no login item"
 }
 
 cmd_login() {
@@ -165,6 +255,12 @@ print("this node:", s.get("HostName"), (s.get("TailscaleIPs") or ["-"])[0])
 }
 
 cmd_stop() {
+    if loaded; then
+        # bootout, not kill: KeepAlive would restart a killed daemon at once.
+        launchctl bootout "$DOMAIN/$LABEL" 2>/dev/null || true
+        rm -f "$PIDF"; echo "bridge stopped until the next login (or: $0 start <ip>)"
+        return 0
+    fi
     if running; then kill "$(cat "$PIDF")"; rm -f "$PIDF"; echo "bridge stopped (login kept)"
     else rm -f "$PIDF"; echo "bridge was not running"; fi
 }
@@ -173,9 +269,12 @@ case "${1:-}" in
     install)  cmd_install ;;
     login)    cmd_login ;;
     start)    shift; cmd_start "$@" ;;
+    service)  cmd_service ;;
+    enable)   cmd_enable ;;
+    disable)  cmd_disable ;;
     status)   cmd_status ;;
     stop)     cmd_stop ;;
     logout)   start_daemon; ts logout; cmd_stop ;;
     check-ip) shift; check_ip "${1:-}" ;;
-    *) sed -n '2,33p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+    *) sed -n '2,35p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac

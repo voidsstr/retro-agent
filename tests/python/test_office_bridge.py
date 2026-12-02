@@ -71,3 +71,35 @@ def test_caffeinate_follows_the_daemon_pid():
     # caffeinate wrapping the command would leave the pidfile naming caffeinate,
     # and killing it does not stop tailscaled.
     assert 'caffeinate -i -w "$(cat "$PIDF")"' in SRC
+
+
+def test_login_item_survives_a_logout_and_runs_a_stable_copy():
+    # launchd must start it at login and restart it if it dies...
+    assert '<key>RunAtLoad</key><true/>' in SRC and '<key>KeepAlive</key><true/>' in SRC
+    # ...from a copy in the state dir, never from a git worktree that may be
+    # removed or switched to another branch.
+    assert '<string>$SVC_SCRIPT</string><string>service</string>' in SRC
+    assert 'SVC_SCRIPT="$STATE/office-bridge.sh"' in SRC
+
+
+def test_login_run_readvertises_what_start_saved():
+    # `start` saves the box list BEFORE touching the daemon, and both `start`
+    # and the login-time service advertise exactly that list - otherwise a
+    # reboot would silently drop (or change) the route home relies on.
+    start = SRC[SRC.index('cmd_start() {'):SRC.index('cmd_service() {')]
+    assert start.index('>"$BOXES"') < start.index('start_daemon')
+    service = SRC[SRC.index('cmd_service() {'):SRC.index('cmd_enable() {')]
+    assert 'ts set --advertise-routes="$(saved_routes)"' in start
+    assert 'ts set --advertise-routes="$(saved_routes)"' in service
+
+
+def test_stop_uses_bootout_not_kill_when_launchd_owns_it():
+    # KeepAlive restarts a killed daemon within ThrottleInterval, so a `stop`
+    # that only kills would be undone 30 s later (checked on the Mac).
+    stop = SRC[SRC.index('cmd_stop() {'):]
+    assert stop.index('launchctl bootout') < stop.index('kill ')
+
+
+def test_always_on_service_only_holds_the_mac_awake_on_ac():
+    service = SRC[SRC.index('cmd_service() {'):SRC.index('cmd_enable() {')]
+    assert 'caffeinate -s -w' in service and 'caffeinate -i' not in service

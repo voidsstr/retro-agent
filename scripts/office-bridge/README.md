@@ -78,14 +78,29 @@ the bridge's own connection to the box loops back into the tailnet, so the box
 becomes unreachable from home and from the Mac (measured 2026-12-01). `status`
 reports this as `LOOP`.
 
-## Every office visit
+## Every office visit — nothing to do (login item)
 
 ```bash
-scripts/office-bridge/office-bridge.sh start 192.168.4.NN   # the XP box's IP
-scripts/office-bridge/office-bridge.sh status               # route approved? agent answering?
-# ... use the box from the fleet ...
-scripts/office-bridge/office-bridge.sh stop
+scripts/office-bridge/office-bridge.sh start 192.168.4.138   # once: saves the box list
+scripts/office-bridge/office-bridge.sh enable                # once: login item
 ```
+
+`enable` installs `~/Library/LaunchAgents/com.retrofleet.office-bridge.plist`.
+launchd starts the bridge at every login and restarts it within ~30 s if it
+dies (both verified 2026-12-02). It runs a copy of this script kept in the
+state dir, so removing or switching a git worktree cannot break it. At login it
+re-advertises whatever `start` last saved (`~/.retro-fleet/office-bridge/boxes`).
+It holds the Mac awake **only on AC power** (`caffeinate -s`); on battery the
+Mac sleeps normally and the box drops off until it wakes.
+
+```bash
+scripts/office-bridge/office-bridge.sh status    # route approved? agent answering? LOOP?
+scripts/office-bridge/office-bridge.sh stop      # off until the next login (launchd bootout)
+scripts/office-bridge/office-bridge.sh disable   # remove the login item entirely
+```
+
+Right after a restart `status` can show `NOT APPROVED` for a few seconds, until
+the control server sends the approved routes. Re-run it before acting.
 
 `status` exits non-zero unless every advertised route is approved **and** the
 agent answers on `:9898` from the Mac, so a "running" bridge that cannot
