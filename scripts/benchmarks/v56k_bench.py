@@ -2286,14 +2286,17 @@ async def quiesce(box):
 
     These boxes are single core; CLAUDE.md records that a bench with
     retro-infer.exe live reads several fps low.  3dfxMan.exe is the 3dfx Tools
-    tray app and belongs in the list on this card.
+    tray app and belongs in the list on this card. ssstars.scr is XP's
+    Starfield screensaver: an unattended box falls into it between titles
+    (seen on .124, 2026-12-04), and a screensaver that holds the screen when
+    a fullscreen title starts steals its focus and photographs as stars.
     """
     try:
         await box.cmd("AI_DISABLE")
     except Exception:
         pass
     for p in ("retro-infer.exe", "rotate_wall.exe", "wuauclt.exe", "3dfxMan.exe",
-              "daemon.exe", "wmiprvse.exe", "dwwin.exe", "dumprep.exe"):
+              "daemon.exe", "wmiprvse.exe", "dwwin.exe", "dumprep.exe", "ssstars.scr"):
         try:
             await box.exec_(f'cmd /c taskkill /f /im "{p}"', timeout=30)
         except Exception:

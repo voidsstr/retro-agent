@@ -1,0 +1,776 @@
+[
+ {
+  "name": "3dfx Control Panel",
+  "target": "C:\\RETRO_AGENT\\3dfxctl.exe",
+  "args": "",
+  "wd": "C:\\RETRO_AGENT"
+ },
+ {
+  "name": "Aliens vs Predator",
+  "target": "C:\\Games\\AliensVsPredator\\avp.exe",
+  "args": "",
+  "wd": "C:\\Games\\AliensVsPredator"
+ },
+ {
+  "name": "Battlefield 1942 - Host LAN Server",
+  "target": "C:\\Games\\BF1942\\Host Battlefield 1942 - LAN.bat",
+  "args": "",
+  "wd": "C:\\Games\\BF1942"
+ },
+ {
+  "name": "Battlefield 1942 - Join LAN Game",
+  "target": "C:\\Games\\BF1942\\Join Battlefield 1942 - LAN.bat",
+  "args": "",
+  "wd": "C:\\Games\\BF1942"
+ },
+ {
+  "name": "Battlefield 1942",
+  "target": "C:\\Games\\BF1942\\Play Battlefield 1942.bat",
+  "args": "",
+  "wd": "C:\\Games\\BF1942"
+ },
+ {
+  "name": "Carmageddon - Host LAN Game",
+  "target": "C:\\Games\\Carmageddon1\\Host Carmageddon - LAN.bat",
+  "args": "",
+  "wd": "C:\\Games\\Carmageddon1"
+ },
+ {
+  "name": "Carmageddon - Join LAN Game",
+  "target": "C:\\Games\\Carmageddon1\\Join Carmageddon - LAN.bat",
+  "args": "",
+  "wd": "C:\\Games\\Carmageddon1"
+ },
+ {
+  "name": "Carmageddon - Sound Setup",
+  "target": "C:\\Games\\Carmageddon1\\Carmageddon Sound Setup.bat",
+  "args": "",
+  "wd": "C:\\Games\\Carmageddon1"
+ },
+ {
+  "name": "Carmageddon 2",
+  "target": "C:\\Games\\Carmageddon2\\Play Carmageddon 2.bat",
+  "args": "",
+  "wd": "C:\\Games\\Carmageddon2"
+ },
+ {
+  "name": "Carmageddon",
+  "target": "C:\\Games\\Carmageddon1\\Play Carmageddon.bat",
+  "args": "",
+  "wd": "C:\\Games\\Carmageddon1"
+ },
+ {
+  "name": "Command and Conquer - Red Alert 2",
+  "target": "C:\\Games\\RedAlert2\\Launch Red Alert 2.bat",
+  "args": "",
+  "wd": "C:\\Games\\RedAlert2"
+ },
+ {
+  "name": "Command and Conquer - Tiberian Sun",
+  "target": "C:\\Games\\TiberianSun\\Play Tiberian Sun.bat",
+  "args": "",
+  "wd": "C:\\Games\\TiberianSun"
+ },
+ {
+  "name": "Counter-Strike 1.6",
+  "target": "C:\\Games\\CounterStrike16\\Play Counter-Strike.bat",
+  "args": "",
+  "wd": "C:\\Games\\CounterStrike16"
+ },
+ {
+  "name": "Deathmatch Classic",
+  "target": "C:\\Games\\HalfLife1\\Deathmatch Classic.bat",
+  "args": "",
+  "wd": "C:\\Games\\HalfLife1"
+ },
+ {
+  "name": "Descent - Host LAN Game",
+  "target": "C:\\Games\\Descent1\\Host Descent - LAN.bat",
+  "args": "",
+  "wd": "C:\\Games\\Descent1"
+ },
+ {
+  "name": "Descent - Join LAN Game",
+  "target": "C:\\Games\\Descent1\\Join Descent - LAN.bat",
+  "args": "",
+  "wd": "C:\\Games\\Descent1"
+ },
+ {
+  "name": "Descent - Rebirth engine",
+  "target": "C:\\Games\\Descent1\\Play Descent - Rebirth.bat",
+  "args": "",
+  "wd": "C:\\Games\\Descent1"
+ },
+ {
+  "name": "Descent - Rebirth Host LAN Game",
+  "target": "C:\\Games\\Descent1\\Host Descent - Rebirth LAN.bat",
+  "args": "",
+  "wd": "C:\\Games\\Descent1"
+ },
+ {
+  "name": "Descent - Rebirth Join LAN Game",
+  "target": "C:\\Games\\Descent1\\Join Descent - Rebirth LAN.bat",
+  "args": "",
+  "wd": "C:\\Games\\Descent1"
+ },
+ {
+  "name": "Descent - Sound Setup",
+  "target": "C:\\Games\\Descent1\\Descent Sound Setup.bat",
+  "args": "",
+  "wd": "C:\\Games\\Descent1"
+ },
+ {
+  "name": "Descent 3 - Dedicated Server - no play",
+  "target": "C:\\Games\\Descent3\\Host Descent 3 - LAN.bat",
+  "args": "",
+  "wd": "C:\\Games\\Descent3"
+ },
+ {
+  "name": "Descent 3 - Join LAN Game",
+  "target": "C:\\Games\\Descent3\\Join Descent 3 - LAN.bat",
+  "args": "",
+  "wd": "C:\\Games\\Descent3"
+ },
+ {
+  "name": "Descent 3",
+  "target": "C:\\Games\\Descent3\\Play Descent 3.bat",
+  "args": "",
+  "wd": "C:\\Games\\Descent3"
+ },
+ {
+  "name": "Descent II - DOSBox Host LAN Game",
+  "target": "C:\\Games\\Descent2\\Host Descent 2 - DOSBox LAN.bat",
+  "args": "",
+  "wd": "C:\\Games\\Descent2"
+ },
+ {
+  "name": "Descent II - DOSBox Join LAN Game",
+  "target": "C:\\Games\\Descent2\\Join Descent 2 - DOSBox LAN.bat",
+  "args": "",
+  "wd": "C:\\Games\\Descent2"
+ },
+ {
+  "name": "Descent II - DOSBox",
+  "target": "C:\\Games\\Descent2\\Play Descent 2 - DOSBox.bat",
+  "args": "",
+  "wd": "C:\\Games\\Descent2"
+ },
+ {
+  "name": "Descent II - Host LAN Game",
+  "target": "C:\\Games\\Descent2\\Host Descent 2 - LAN.bat",
+  "args": "",
+  "wd": "C:\\Games\\Descent2"
+ },
+ {
+  "name": "Descent II - Join LAN Game",
+  "target": "C:\\Games\\Descent2\\Join Descent 2 - LAN.bat",
+  "args": "",
+  "wd": "C:\\Games\\Descent2"
+ },
+ {
+  "name": "Descent II - original Win95 engine",
+  "target": "C:\\Games\\Descent2\\Play Descent 2 - original Win95.bat",
+  "args": "",
+  "wd": "C:\\Games\\Descent2"
+ },
+ {
+  "name": "Descent II",
+  "target": "C:\\Games\\Descent2\\Play Descent 2.bat",
+  "args": "",
+  "wd": "C:\\Games\\Descent2"
+ },
+ {
+  "name": "Descent",
+  "target": "C:\\Games\\Descent1\\Play Descent.bat",
+  "args": "",
+  "wd": "C:\\Games\\Descent1"
+ },
+ {
+  "name": "Deus Ex - Host Multiplayer Server",
+  "target": "C:\\Games\\DeusEx\\Host Deus Ex Multiplayer.bat",
+  "args": "",
+  "wd": "C:\\Games\\DeusEx"
+ },
+ {
+  "name": "Deus Ex",
+  "target": "C:\\Games\\DeusEx\\Play Deus Ex.bat",
+  "args": "",
+  "wd": "C:\\Games\\DeusEx"
+ },
+ {
+  "name": "Half-Life - Blue Shift",
+  "target": "C:\\Games\\HalfLife1\\Blue Shift.bat",
+  "args": "",
+  "wd": "C:\\Games\\HalfLife1"
+ },
+ {
+  "name": "Half-Life - Opposing Force",
+  "target": "C:\\Games\\HalfLife1\\Opposing Force.bat",
+  "args": "",
+  "wd": "C:\\Games\\HalfLife1"
+ },
+ {
+  "name": "Half-Life Deathmatch - Fleet Server",
+  "target": "C:\\Games\\CounterStrike16\\Play Half-Life Deathmatch.bat",
+  "args": "",
+  "wd": "C:\\Games\\CounterStrike16"
+ },
+ {
+  "name": "Half-Life",
+  "target": "C:\\Games\\HalfLife1\\Half-Life.bat",
+  "args": "",
+  "wd": "C:\\Games\\HalfLife1"
+ },
+ {
+  "name": "Hexen II - 3dfx Voodoo",
+  "target": "C:\\Games\\HexenII\\Play Hexen II - Voodoo.bat",
+  "args": "",
+  "wd": "C:\\Games\\HexenII"
+ },
+ {
+  "name": "Hexen II - Host LAN Game",
+  "target": "C:\\Games\\HexenII\\Host Hexen II - LAN.bat",
+  "args": "",
+  "wd": "C:\\Games\\HexenII"
+ },
+ {
+  "name": "Hexen II - Join LAN Game",
+  "target": "C:\\Games\\HexenII\\Join Hexen II - LAN.bat",
+  "args": "",
+  "wd": "C:\\Games\\HexenII"
+ },
+ {
+  "name": "Hexen II - Software Renderer",
+  "target": "C:\\Games\\HexenII\\Play Hexen II - Software.bat",
+  "args": "",
+  "wd": "C:\\Games\\HexenII"
+ },
+ {
+  "name": "Hexen II",
+  "target": "C:\\Games\\HexenII\\Play Hexen II.bat",
+  "args": "",
+  "wd": "C:\\Games\\HexenII"
+ },
+ {
+  "name": "Hidden and Dangerous - Host LAN Game",
+  "target": "C:\\Games\\HiddenAndDangerous\\Host Hidden and Dangerous - LAN.bat",
+  "args": "",
+  "wd": "C:\\Games\\HiddenAndDangerous"
+ },
+ {
+  "name": "Hidden and Dangerous - Join LAN Game",
+  "target": "C:\\Games\\HiddenAndDangerous\\Join Hidden and Dangerous - LAN.bat",
+  "args": "",
+  "wd": "C:\\Games\\HiddenAndDangerous"
+ },
+ {
+  "name": "Hidden and Dangerous Deluxe",
+  "target": "C:\\Games\\HiddenAndDangerous\\Play Hidden and Dangerous Deluxe.bat",
+  "args": "",
+  "wd": "C:\\Games\\HiddenAndDangerous"
+ },
+ {
+  "name": "Jedi Academy - Multiplayer",
+  "target": "C:\\Games\\JediAcademy\\Play Jedi Academy - Multiplayer.bat",
+  "args": "",
+  "wd": "C:\\Games\\JediAcademy"
+ },
+ {
+  "name": "Jedi Academy",
+  "target": "C:\\Games\\JediAcademy\\Play Jedi Academy.bat",
+  "args": "",
+  "wd": "C:\\Games\\JediAcademy"
+ },
+ {
+  "name": "Jedi Knight - Dark Forces II",
+  "target": "C:\\Games\\JediKnightDF2\\JK.EXE",
+  "args": "",
+  "wd": "C:\\Games\\JediKnightDF2"
+ },
+ {
+  "name": "Jedi Knight - Mysteries of the Sith",
+  "target": "C:\\Games\\JediKnightMotS\\JKM.EXE",
+  "args": "",
+  "wd": "C:\\Games\\JediKnightMotS"
+ },
+ {
+  "name": "Master of Orion II - Battle at Antares",
+  "target": "C:\\Games\\MasterOfOrionII\\Play Master of Orion II.bat",
+  "args": "",
+  "wd": "C:\\Games\\MasterOfOrionII"
+ },
+ {
+  "name": "Master of Orion II - Host LAN Game",
+  "target": "C:\\Games\\MasterOfOrionII\\Host Master of Orion II - LAN.bat",
+  "args": "",
+  "wd": "C:\\Games\\MasterOfOrionII"
+ },
+ {
+  "name": "Master of Orion II - Join LAN Game",
+  "target": "C:\\Games\\MasterOfOrionII\\Join Master of Orion II - LAN.bat",
+  "args": "",
+  "wd": "C:\\Games\\MasterOfOrionII"
+ },
+ {
+  "name": "Max Payne",
+  "target": "C:\\Games\\MaxPayne\\Play Max Payne.bat",
+  "args": "",
+  "wd": "C:\\Games\\MaxPayne"
+ },
+ {
+  "name": "Medal of Honor Allied Assault",
+  "target": "C:\\Games\\MOHAA\\Play Medal of Honor.bat",
+  "args": "",
+  "wd": "C:\\Games\\MOHAA"
+ },
+ {
+  "name": "Quake - 3dfx Voodoo",
+  "target": "C:\\Games\\Quake1\\Q1V640.BAT",
+  "args": "",
+  "wd": "C:\\Games\\Quake1"
+ },
+ {
+  "name": "Quake - Dissolution of Eternity",
+  "target": "C:\\Games\\Quake1\\Play Quake - Dissolution of Eternity.bat",
+  "args": "",
+  "wd": "C:\\Games\\Quake1"
+ },
+ {
+  "name": "Quake - Scourge of Armagon",
+  "target": "C:\\Games\\Quake1\\Play Quake - Scourge of Armagon.bat",
+  "args": "",
+  "wd": "C:\\Games\\Quake1"
+ },
+ {
+  "name": "Quake - Software Renderer",
+  "target": "C:\\Games\\Quake1\\Play Quake - Software.bat",
+  "args": "",
+  "wd": "C:\\Games\\Quake1"
+ },
+ {
+  "name": "Quake II - Ground Zero",
+  "target": "C:\\Games\\Quake2Complete\\Quake II - Ground Zero.bat",
+  "args": "",
+  "wd": "C:\\Games\\Quake2Complete"
+ },
+ {
+  "name": "Quake II - The Reckoning",
+  "target": "C:\\Games\\Quake2Complete\\Quake II - The Reckoning.bat",
+  "args": "",
+  "wd": "C:\\Games\\Quake2Complete"
+ },
+ {
+  "name": "Quake II - ThreeWave CTF",
+  "target": "C:\\Games\\Quake2Complete\\Quake II - ThreeWave CTF.bat",
+  "args": "",
+  "wd": "C:\\Games\\Quake2Complete"
+ },
+ {
+  "name": "Quake II",
+  "target": "C:\\Games\\Quake2Complete\\Quake II.bat",
+  "args": "",
+  "wd": "C:\\Games\\Quake2Complete"
+ },
+ {
+  "name": "Quake III - Team Arena",
+  "target": "C:\\Games\\Quake3-TeamArena\\Play Team Arena.bat",
+  "args": "",
+  "wd": "C:\\Games\\Quake3-TeamArena"
+ },
+ {
+  "name": "Quake III Arena (retail 1.32c)",
+  "target": "C:\\Games\\Quake3-TeamArena\\Play Quake III Arena - retail 1.32c.bat",
+  "args": "",
+  "wd": "C:\\Games\\Quake3-TeamArena"
+ },
+ {
+  "name": "Quake III Arena",
+  "target": "C:\\Games\\Quake3-TeamArena\\Play Quake III Arena.bat",
+  "args": "",
+  "wd": "C:\\Games\\Quake3-TeamArena"
+ },
+ {
+  "name": "Quake",
+  "target": "C:\\Games\\Quake1\\Play Quake.bat",
+  "args": "",
+  "wd": "C:\\Games\\Quake1"
+ },
+ {
+  "name": "Red Alert 2 - Yuri's Revenge",
+  "target": "C:\\Games\\RedAlert2\\Launch Yuri's Revenge.bat",
+  "args": "",
+  "wd": "C:\\Games\\RedAlert2"
+ },
+ {
+  "name": "Red Faction",
+  "target": "C:\\Games\\RedFaction\\Play Red Faction.bat",
+  "args": "",
+  "wd": "C:\\Games\\RedFaction"
+ },
+ {
+  "name": "Redneck Rampage - Collection Menu",
+  "target": "C:\\Games\\RedneckRampage\\Play Redneck Rampage.bat",
+  "args": "",
+  "wd": "C:\\Games\\RedneckRampage"
+ },
+ {
+  "name": "Redneck Rampage - Host LAN Game",
+  "target": "C:\\Games\\RedneckRampage\\Host Redneck Rampage - LAN.bat",
+  "args": "",
+  "wd": "C:\\Games\\RedneckRampage"
+ },
+ {
+  "name": "Redneck Rampage - Join LAN Game",
+  "target": "C:\\Games\\RedneckRampage\\Join Redneck Rampage - LAN.bat",
+  "args": "",
+  "wd": "C:\\Games\\RedneckRampage"
+ },
+ {
+  "name": "Redneck Rampage - Rides Again",
+  "target": "C:\\Games\\RedneckRampage\\Play Rides Again.bat",
+  "args": "",
+  "wd": "C:\\Games\\RedneckRampage"
+ },
+ {
+  "name": "Redneck Rampage - Route 66",
+  "target": "C:\\Games\\RedneckRampage\\Play Route 66.bat",
+  "args": "",
+  "wd": "C:\\Games\\RedneckRampage"
+ },
+ {
+  "name": "Redneck Rampage - Setup - Network Config",
+  "target": "C:\\Games\\RedneckRampage\\Redneck Rampage Setup.bat",
+  "args": "",
+  "wd": "C:\\Games\\RedneckRampage"
+ },
+ {
+  "name": "Redneck Rampage",
+  "target": "C:\\Games\\RedneckRampage\\Play Redneck Rampage - Game.bat",
+  "args": "",
+  "wd": "C:\\Games\\RedneckRampage"
+ },
+ {
+  "name": "Retro Agent",
+  "target": "C:\\RETRO_AGENT\\retro_agent.exe",
+  "args": "",
+  "wd": "C:\\RETRO_AGENT"
+ },
+ {
+  "name": "Retro Chat",
+  "target": "C:\\RETRO_AGENT\\retro_chat.exe",
+  "args": "",
+  "wd": "C:\\RETRO_AGENT"
+ },
+ {
+  "name": "Return to Castle Wolfenstein",
+  "target": "C:\\Games\\ReturnToCastleWolfenstein\\Play Return to Castle Wolfenstein.bat",
+  "args": "",
+  "wd": "C:\\Games\\ReturnToCastleWolfenstein"
+ },
+ {
+  "name": "RTCW - Host LAN Game",
+  "target": "C:\\Games\\ReturnToCastleWolfenstein\\Host RTCW - LAN.bat",
+  "args": "",
+  "wd": "C:\\Games\\ReturnToCastleWolfenstein"
+ },
+ {
+  "name": "RTCW - Join LAN Game",
+  "target": "C:\\Games\\ReturnToCastleWolfenstein\\Join RTCW - LAN.bat",
+  "args": "",
+  "wd": "C:\\Games\\ReturnToCastleWolfenstein"
+ },
+ {
+  "name": "RTCW Multiplayer",
+  "target": "C:\\Games\\ReturnToCastleWolfenstein\\Play RTCW Multiplayer.bat",
+  "args": "",
+  "wd": "C:\\Games\\ReturnToCastleWolfenstein"
+ },
+ {
+  "name": "Serious Sam - The First Encounter - Host LAN Game",
+  "target": "C:\\Games\\SeriousSamFirstEncounter\\Host Serious Sam TFE - LAN.bat",
+  "args": "",
+  "wd": "C:\\Games\\SeriousSamFirstEncounter"
+ },
+ {
+  "name": "Serious Sam - The First Encounter - Join LAN Game",
+  "target": "C:\\Games\\SeriousSamFirstEncounter\\Join Serious Sam TFE - LAN.bat",
+  "args": "",
+  "wd": "C:\\Games\\SeriousSamFirstEncounter"
+ },
+ {
+  "name": "Serious Sam - The First Encounter",
+  "target": "C:\\Games\\SeriousSamFirstEncounter\\Play Serious Sam - The First Encounter.bat",
+  "args": "",
+  "wd": "C:\\Games\\SeriousSamFirstEncounter"
+ },
+ {
+  "name": "Serious Sam - The Second Encounter - Host LAN Game",
+  "target": "C:\\Games\\SeriousSamSecondEncounter\\Host Serious Sam TSE - LAN.bat",
+  "args": "",
+  "wd": "C:\\Games\\SeriousSamSecondEncounter"
+ },
+ {
+  "name": "Serious Sam - The Second Encounter - Join LAN Game",
+  "target": "C:\\Games\\SeriousSamSecondEncounter\\Join Serious Sam TSE - LAN.bat",
+  "args": "",
+  "wd": "C:\\Games\\SeriousSamSecondEncounter"
+ },
+ {
+  "name": "Serious Sam - The Second Encounter",
+  "target": "C:\\Games\\SeriousSamSecondEncounter\\Play Serious Sam - The Second Encounter.bat",
+  "args": "",
+  "wd": "C:\\Games\\SeriousSamSecondEncounter"
+ },
+ {
+  "name": "Shadow Warrior - Host LAN Game",
+  "target": "C:\\Games\\ShadowWarrior\\Host Shadow Warrior - LAN.bat",
+  "args": "",
+  "wd": "C:\\Games\\ShadowWarrior"
+ },
+ {
+  "name": "Shadow Warrior - Join LAN Game",
+  "target": "C:\\Games\\ShadowWarrior\\Join Shadow Warrior - LAN.bat",
+  "args": "",
+  "wd": "C:\\Games\\ShadowWarrior"
+ },
+ {
+  "name": "Shadow Warrior - Twin Dragon",
+  "target": "C:\\Games\\ShadowWarrior\\Play Twin Dragon.bat",
+  "args": "",
+  "wd": "C:\\Games\\ShadowWarrior"
+ },
+ {
+  "name": "Shadow Warrior - Wanton Destruction",
+  "target": "C:\\Games\\ShadowWarrior\\Play Wanton Destruction.bat",
+  "args": "",
+  "wd": "C:\\Games\\ShadowWarrior"
+ },
+ {
+  "name": "Shadow Warrior",
+  "target": "C:\\Games\\ShadowWarrior\\Play Shadow Warrior.bat",
+  "args": "",
+  "wd": "C:\\Games\\ShadowWarrior"
+ },
+ {
+  "name": "Shogo - Mobile Armor Division",
+  "target": "C:\\Games\\Shogo\\Play Shogo - direct engine.bat",
+  "args": "",
+  "wd": "C:\\Games\\Shogo"
+ },
+ {
+  "name": "Shogo - via launcher (fallback)",
+  "target": "C:\\Games\\Shogo\\Play Shogo.bat",
+  "args": "",
+  "wd": "C:\\Games\\Shogo"
+ },
+ {
+  "name": "SiN - software mode for newer cards",
+  "target": "C:\\Games\\SiNGold\\Play SiN - software renderer.bat",
+  "args": "",
+  "wd": "C:\\Games\\SiNGold"
+ },
+ {
+  "name": "SiN - Wages of SiN",
+  "target": "C:\\Games\\SiNGold\\Play Wages of SiN.bat",
+  "args": "",
+  "wd": "C:\\Games\\SiNGold"
+ },
+ {
+  "name": "SiN",
+  "target": "C:\\Games\\SiNGold\\Play SiN Gold.bat",
+  "args": "",
+  "wd": "C:\\Games\\SiNGold"
+ },
+ {
+  "name": "Soldier of Fortune - Host LAN",
+  "target": "C:\\Games\\SoldierOfFortune\\Host Soldier of Fortune - LAN.bat",
+  "args": "",
+  "wd": "C:\\Games\\SoldierOfFortune"
+ },
+ {
+  "name": "Soldier of Fortune - Join LAN",
+  "target": "C:\\Games\\SoldierOfFortune\\Join Soldier of Fortune - LAN.bat",
+  "args": "",
+  "wd": "C:\\Games\\SoldierOfFortune"
+ },
+ {
+  "name": "Soldier of Fortune II - Multiplayer",
+  "target": "C:\\Games\\SoldierOfFortune2\\Play Soldier of Fortune II - Multiplayer.bat",
+  "args": "",
+  "wd": "C:\\Games\\SoldierOfFortune2"
+ },
+ {
+  "name": "Soldier of Fortune II",
+  "target": "C:\\Games\\SoldierOfFortune2\\Play Soldier of Fortune II.bat",
+  "args": "",
+  "wd": "C:\\Games\\SoldierOfFortune2"
+ },
+ {
+  "name": "Soldier of Fortune",
+  "target": "C:\\Games\\SoldierOfFortune\\Play Soldier of Fortune.bat",
+  "args": "",
+  "wd": "C:\\Games\\SoldierOfFortune"
+ },
+ {
+  "name": "StarCraft - Brood War",
+  "target": "C:\\Games\\StarCraft\\BroodWar\\Play Brood War.bat",
+  "args": "",
+  "wd": "C:\\Games\\StarCraft\\BroodWar"
+ },
+ {
+  "name": "StarCraft",
+  "target": "C:\\Games\\StarCraft\\Play StarCraft.bat",
+  "args": "",
+  "wd": "C:\\Games\\StarCraft"
+ },
+ {
+  "name": "System Shock 2",
+  "target": "C:\\Games\\SystemShock2\\Play System Shock 2.bat",
+  "args": "",
+  "wd": "C:\\Games\\SystemShock2"
+ },
+ {
+  "name": "Team Fortress Classic",
+  "target": "C:\\Games\\HalfLife1\\Team Fortress Classic.bat",
+  "args": "",
+  "wd": "C:\\Games\\HalfLife1"
+ },
+ {
+  "name": "The Elder Scrolls II - Daggerfall",
+  "target": "C:\\Games\\Daggerfall\\Play Daggerfall.bat",
+  "args": "",
+  "wd": "C:\\Games\\Daggerfall"
+ },
+ {
+  "name": "The Specialists - Fleet Server",
+  "target": "C:\\Games\\CounterStrike16\\Play The Specialists - Fleet Server.bat",
+  "args": "",
+  "wd": "C:\\Games\\CounterStrike16"
+ },
+ {
+  "name": "The Specialists",
+  "target": "C:\\Games\\CounterStrike16\\Play The Specialists.bat",
+  "args": "",
+  "wd": "C:\\Games\\CounterStrike16"
+ },
+ {
+  "name": "Thief Gold",
+  "target": "C:\\Games\\ThiefGold\\Play Thief Gold.bat",
+  "args": "",
+  "wd": "C:\\Games\\ThiefGold"
+ },
+ {
+  "name": "Thief II - The Metal Age",
+  "target": "C:\\Games\\Thief2\\Play Thief 2.bat",
+  "args": "",
+  "wd": "C:\\Games\\Thief2"
+ },
+ {
+  "name": "Tom Clancy's Rainbow Six",
+  "target": "C:\\Games\\RainbowSix\\Play Rainbow Six.bat",
+  "args": "",
+  "wd": "C:\\Games\\RainbowSix"
+ },
+ {
+  "name": "Tribes 2 Online",
+  "target": "C:\\Games\\Tribes2\\Play Tribes 2 Online.bat",
+  "args": "",
+  "wd": "C:\\Games\\Tribes2"
+ },
+ {
+  "name": "Tribes 2 Solo and LAN",
+  "target": "C:\\Games\\Tribes2\\Play Tribes 2 Solo and LAN.bat",
+  "args": "",
+  "wd": "C:\\Games\\Tribes2"
+ },
+ {
+  "name": "Turok 2 - Join LAN Game",
+  "target": "C:\\Games\\Turok2\\Join Turok 2 - LAN.bat",
+  "args": "",
+  "wd": "C:\\Games\\Turok2"
+ },
+ {
+  "name": "Turok 2 - Multiplayer",
+  "target": "C:\\Games\\Turok2\\Play Turok 2 - Multiplayer.bat",
+  "args": "",
+  "wd": "C:\\Games\\Turok2"
+ },
+ {
+  "name": "Turok 2 - Seeds of Evil",
+  "target": "C:\\Games\\Turok2\\Play Turok 2.bat",
+  "args": "",
+  "wd": "C:\\Games\\Turok2"
+ },
+ {
+  "name": "Unreal Gold - Host LAN Server",
+  "target": "C:\\Games\\UnrealGold\\Host Unreal Gold LAN.bat",
+  "args": "",
+  "wd": "C:\\Games\\UnrealGold"
+ },
+ {
+  "name": "Unreal Gold",
+  "target": "C:\\Games\\UnrealGold\\Play Unreal Gold.bat",
+  "args": "",
+  "wd": "C:\\Games\\UnrealGold"
+ },
+ {
+  "name": "Unreal Tournament - 3dfx Voodoo",
+  "target": "C:\\Games\\UnrealTournament436\\Play Unreal Tournament 436 - Voodoo.bat",
+  "args": "",
+  "wd": "C:\\Games\\UnrealTournament436"
+ },
+ {
+  "name": "Unreal Tournament 2003",
+  "target": "C:\\Games\\UT2003\\Play UT2003.bat",
+  "args": "",
+  "wd": "C:\\Games\\UT2003"
+ },
+ {
+  "name": "Unreal Tournament 2004",
+  "target": "C:\\Games\\UT2004\\Play UT2004.bat",
+  "args": "",
+  "wd": "C:\\Games\\UT2004"
+ },
+ {
+  "name": "Unreal Tournament 436",
+  "target": "C:\\Games\\UnrealTournament436\\Play Unreal Tournament 436.bat",
+  "args": "",
+  "wd": "C:\\Games\\UnrealTournament436"
+ },
+ {
+  "name": "UT2004 - Join the fleet server",
+  "target": "C:\\Games\\UT2004\\Join fleet UT2004 server.bat",
+  "args": "",
+  "wd": "C:\\Games\\UT2004"
+ },
+ {
+  "name": "UT99 436 - Join Fleet Server",
+  "target": "C:\\Games\\UnrealTournament436\\Join fleet UT99 server - 436.bat",
+  "args": "",
+  "wd": "C:\\Games\\UnrealTournament436"
+ },
+ {
+  "name": "Warcraft - Orcs and Humans",
+  "target": "C:\\Games\\WarcraftOrcsAndHumans\\Play Warcraft - Orcs and Humans.bat",
+  "args": "",
+  "wd": "C:\\Games\\WarcraftOrcsAndHumans"
+ },
+ {
+  "name": "Warcraft 1 - Host LAN Game",
+  "target": "C:\\Games\\WarcraftOrcsAndHumans\\Host Warcraft 1 - LAN.bat",
+  "args": "",
+  "wd": "C:\\Games\\WarcraftOrcsAndHumans"
+ },
+ {
+  "name": "Warcraft 1 - Join LAN Game",
+  "target": "C:\\Games\\WarcraftOrcsAndHumans\\Join Warcraft 1 - LAN.bat",
+  "args": "",
+  "wd": "C:\\Games\\WarcraftOrcsAndHumans"
+ },
+ {
+  "name": "Warcraft II - Battle.net Edition",
+  "target": "C:\\Games\\WarcraftII\\Play Warcraft II.bat",
+  "args": "",
+  "wd": "C:\\Games\\WarcraftII"
+ }
+]

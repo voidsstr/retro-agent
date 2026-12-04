@@ -1,0 +1,4869 @@
+{
+ "campaign": "v56k stability 2026-12-04",
+ "host": "192.168.1.124",
+ "desktop_mode": "1280x1024x32@85",
+ "recover_2d_modeseq": "5000 1024 768 32 85",
+ "stack": {
+  "vcrmp.sys": "fda1b8c9",
+  "vcrdd.dll": "95678704",
+  "glide3x.dll": "07c96fd9",
+  "retroicd.dll": "be518e43 (MesaFX 0.1.84, system ICD)",
+  "glide2x.dll": "a0d0841a (AmigaMerlin GlideXP wrapper over our glide3x)",
+  "glide_cfg": "5 (4-chip SLI)",
+  "vsync": "FX_GLIDE_SWAPINTERVAL=1",
+  "diag": "D3D32=1 D3DBigTex=7 SliAA=0, campaign: LogLevel=2 LogEntries=16384",
+  "cpu": "Athlon XP 2400+ at 1503 MHz (BIOS FSB back to 100 - it was 2004 MHz)"
+ },
+ "not_run": [
+  "Aliens vs Predator",
+  "Battlefield 1942",
+  "Descent 3 - Dedicated Server - no play",
+  "Max Payne"
+ ],
+ "covered_by_lan_check": [
+  "Command and Conquer - Red Alert 2",
+  "Counter-Strike 1.6",
+  "Deathmatch Classic",
+  "Jedi Academy - Multiplayer",
+  "Quake",
+  "Quake II",
+  "Quake III Arena",
+  "RTCW Multiplayer",
+  "Soldier of Fortune",
+  "Soldier of Fortune II - Multiplayer",
+  "Team Fortress Classic",
+  "Turok 2 - Seeds of Evil",
+  "Unreal Tournament 436"
+ ],
+ "steps": [
+  {
+   "id": "d3d_render_full_1024x768x32",
+   "kind": "tool",
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "the HAL on a clean FIFO: expect 40/0 (11-12: 40/0)"
+  },
+  {
+   "id": "d3d_render_windowed",
+   "kind": "tool",
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "windowed on the 32 bpp desktop, no mode switch: expect 42/0"
+  },
+  {
+   "id": "sw_hidden_and_dangerous_deluxe",
+   "kind": "lan_sweep",
+   "only": "^Hidden\\ and\\ Dangerous\\ Deluxe$",
+   "shots": "30,60",
+   "timeout": 1500,
+   "note": "Hidden and Dangerous Deluxe"
+  },
+  {
+   "id": "recover_sw_hidden_and_dangerous_deluxe",
+   "kind": "recover",
+   "require_stale": true,
+   "note": "vcrctl reset-engine on a stale FIFO (the G01 guard's cure), registers read back"
+  },
+  {
+   "id": "sw_jedi_knight_dark_forces_ii",
+   "kind": "lan_sweep",
+   "only": "^Jedi\\ Knight\\ \\-\\ Dark\\ Forces\\ II$",
+   "shots": "30,60",
+   "timeout": 1500,
+   "note": "Jedi Knight - Dark Forces II"
+  },
+  {
+   "id": "recover_sw_jedi_knight_dark_forces_ii",
+   "kind": "recover",
+   "require_stale": true,
+   "note": "vcrctl reset-engine on a stale FIFO (the G01 guard's cure), registers read back"
+  },
+  {
+   "id": "sw_jedi_knight_mysteries_of_the_sith",
+   "kind": "lan_sweep",
+   "only": "^Jedi\\ Knight\\ \\-\\ Mysteries\\ of\\ the\\ Sith$",
+   "shots": "30,60",
+   "timeout": 1500,
+   "note": "Jedi Knight - Mysteries of the Sith"
+  },
+  {
+   "id": "recover_sw_jedi_knight_mysteries_of_the_sith",
+   "kind": "recover",
+   "require_stale": true,
+   "note": "vcrctl reset-engine on a stale FIFO (the G01 guard's cure), registers read back"
+  },
+  {
+   "id": "sw_red_faction",
+   "kind": "lan_sweep",
+   "only": "^Red\\ Faction$",
+   "shots": "30,60",
+   "timeout": 1500,
+   "note": "Red Faction"
+  },
+  {
+   "id": "recover_sw_red_faction",
+   "kind": "recover",
+   "require_stale": true,
+   "note": "vcrctl reset-engine on a stale FIFO (the G01 guard's cure), registers read back"
+  },
+  {
+   "id": "sw_system_shock_2",
+   "kind": "lan_sweep",
+   "only": "^System\\ Shock\\ 2$",
+   "shots": "30,60",
+   "timeout": 1500,
+   "note": "System Shock 2"
+  },
+  {
+   "id": "recover_sw_system_shock_2",
+   "kind": "recover",
+   "require_stale": true,
+   "note": "vcrctl reset-engine on a stale FIFO (the G01 guard's cure), registers read back"
+  },
+  {
+   "id": "sw_thief_gold",
+   "kind": "lan_sweep",
+   "only": "^Thief\\ Gold$",
+   "shots": "30,60",
+   "timeout": 1500,
+   "note": "Thief Gold"
+  },
+  {
+   "id": "recover_sw_thief_gold",
+   "kind": "recover",
+   "require_stale": true,
+   "note": "vcrctl reset-engine on a stale FIFO (the G01 guard's cure), registers read back"
+  },
+  {
+   "id": "sw_thief_ii_the_metal_age",
+   "kind": "lan_sweep",
+   "only": "^Thief\\ II\\ \\-\\ The\\ Metal\\ Age$",
+   "shots": "30,60",
+   "timeout": 1500,
+   "note": "Thief II - The Metal Age"
+  },
+  {
+   "id": "recover_sw_thief_ii_the_metal_age",
+   "kind": "recover",
+   "require_stale": true,
+   "note": "vcrctl reset-engine on a stale FIFO (the G01 guard's cure), registers read back"
+  },
+  {
+   "id": "sw_tom_clancy_s_rainbow_six",
+   "kind": "lan_sweep",
+   "only": "^Tom\\ Clancy's\\ Rainbow\\ Six$",
+   "shots": "30,60",
+   "timeout": 1500,
+   "note": "Tom Clancy's Rainbow Six"
+  },
+  {
+   "id": "recover_sw_tom_clancy_s_rainbow_six",
+   "kind": "recover",
+   "require_stale": true,
+   "note": "vcrctl reset-engine on a stale FIFO (the G01 guard's cure), registers read back"
+  },
+  {
+   "id": "sw_unreal_tournament_2003",
+   "kind": "lan_sweep",
+   "only": "^Unreal\\ Tournament\\ 2003$",
+   "shots": "30,60",
+   "timeout": 1500,
+   "note": "Unreal Tournament 2003"
+  },
+  {
+   "id": "recover_sw_unreal_tournament_2003",
+   "kind": "recover",
+   "require_stale": true,
+   "note": "vcrctl reset-engine on a stale FIFO (the G01 guard's cure), registers read back"
+  },
+  {
+   "id": "sw_unreal_tournament_2004",
+   "kind": "lan_sweep",
+   "only": "^Unreal\\ Tournament\\ 2004$",
+   "shots": "30,60",
+   "timeout": 1500,
+   "note": "Unreal Tournament 2004"
+  },
+  {
+   "id": "recover_sw_unreal_tournament_2004",
+   "kind": "recover",
+   "require_stale": true,
+   "note": "vcrctl reset-engine on a stale FIFO (the G01 guard's cure), registers read back"
+  },
+  {
+   "id": "sw_shogo_mobile_armor_division",
+   "kind": "lan_sweep",
+   "only": "^Shogo\\ \\-\\ Mobile\\ Armor\\ Division$",
+   "shots": "30,60",
+   "timeout": 1500,
+   "note": "Shogo - Mobile Armor Division"
+  },
+  {
+   "id": "recover_sw_shogo_mobile_armor_division",
+   "kind": "recover",
+   "require_stale": true,
+   "note": "vcrctl reset-engine on a stale FIFO (the G01 guard's cure), registers read back"
+  },
+  {
+   "id": "sw_shogo_via_launcher_fallback",
+   "kind": "lan_sweep",
+   "only": "^Shogo\\ \\-\\ via\\ launcher\\ \\(fallback\\)$",
+   "shots": "30,60",
+   "timeout": 1500,
+   "note": "Shogo - via launcher (fallback)"
+  },
+  {
+   "id": "recover_sw_shogo_via_launcher_fallback",
+   "kind": "recover",
+   "require_stale": true,
+   "note": "vcrctl reset-engine on a stale FIFO (the G01 guard's cure), registers read back"
+  },
+  {
+   "id": "gl_turok2_smoke",
+   "kind": "lan_check",
+   "titles": "turok2",
+   "phases": "smoke",
+   "timeout": 900,
+   "note": "Turok 2 is Direct3D, Red Alert 2 DirectDraw: on the clean FIFO"
+  },
+  {
+   "id": "recover_gl_turok2",
+   "kind": "recover",
+   "require_stale": true,
+   "note": "vcrctl reset-engine on a stale FIFO (the G01 guard's cure), registers read back"
+  },
+  {
+   "id": "gl_ra2_smoke",
+   "kind": "lan_check",
+   "titles": "ra2",
+   "phases": "smoke",
+   "timeout": 900,
+   "note": "Turok 2 is Direct3D, Red Alert 2 DirectDraw: on the clean FIFO"
+  },
+  {
+   "id": "recover_gl_ra2",
+   "kind": "recover",
+   "require_stale": true,
+   "note": "vcrctl reset-engine on a stale FIFO (the G01 guard's cure), registers read back"
+  },
+  {
+   "id": "d3d_ut2003_flyby",
+   "kind": "tool",
+   "timeout": 900,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/gamerun.py",
+    "--name",
+    "UT2003_flyby",
+    "--dir",
+    "C:\\Games\\UT2003\\Benchmark",
+    "--exe",
+    "..\\System\\ut2003.exe",
+    "--args",
+    "dm-antalus?game=engine.gameinfo exec=..\\Benchmark\\Stuff\\flybyexec.txt -benchmark -seconds=77 -nosound",
+    "--shots",
+    "30,60,90",
+    "--wait-exit",
+    "150",
+    "--console-exit",
+    "--outdir",
+    "{sdir}/out"
+   ],
+   "note": "the deterministic D3D benchmark run of 11-12"
+  },
+  {
+   "id": "d3d_halo_timedemo",
+   "kind": "tool",
+   "timeout": 900,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/gamerun.py",
+    "--name",
+    "Halo_timedemo",
+    "--dir",
+    "C:\\Games\\Halo",
+    "--exe",
+    "halo.exe",
+    "--args",
+    "-novideo -vidmode 1280,960,85 -timedemo",
+    "--shots",
+    "30,60,120,180",
+    "--wait-exit",
+    "240",
+    "--outdir",
+    "{sdir}/out"
+   ],
+   "note": "Halo's shortcut is gated off this boot (the 1503 MHz clock changed the profile hash) - run directly"
+  },
+  {
+   "id": "gl_q3_timedemo",
+   "kind": "lan_check",
+   "titles": "q3",
+   "phases": "timedemo",
+   "soak": 300,
+   "timeout": 2400
+  },
+  {
+   "id": "g01_confirm_gl_q3_timedemo",
+   "kind": "tool",
+   "require_stale": true,
+   "group": "g01_confirm",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "G01 on the deployed build: cmdFifo0 left on - expect missing triangles (11-12: 9/31)"
+  },
+  {
+   "id": "recover_gl_q3_timedemo",
+   "kind": "recover",
+   "require_stale": true,
+   "note": "vcrctl reset-engine on a stale FIFO (the G01 guard's cure), registers read back"
+  },
+  {
+   "id": "g01_cured_gl_q3_timedemo",
+   "kind": "tool",
+   "require_prev_ran": true,
+   "group": "g01_cured",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "after reset-engine, no mode set in between: expect 40/0 (never measured before)"
+  },
+  {
+   "id": "gl_q3_shot",
+   "kind": "lan_check",
+   "titles": "q3",
+   "phases": "shot",
+   "soak": 300,
+   "timeout": 2400
+  },
+  {
+   "id": "g01_confirm_gl_q3_shot",
+   "kind": "tool",
+   "require_stale": true,
+   "group": "g01_confirm",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "G01 on the deployed build: cmdFifo0 left on - expect missing triangles (11-12: 9/31)"
+  },
+  {
+   "id": "recover_gl_q3_shot",
+   "kind": "recover",
+   "require_stale": true,
+   "note": "vcrctl reset-engine on a stale FIFO (the G01 guard's cure), registers read back"
+  },
+  {
+   "id": "g01_cured_gl_q3_shot",
+   "kind": "tool",
+   "require_prev_ran": true,
+   "group": "g01_cured",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "after reset-engine, no mode set in between: expect 40/0 (never measured before)"
+  },
+  {
+   "id": "gl_q3_soak",
+   "kind": "lan_check",
+   "titles": "q3",
+   "phases": "soak",
+   "soak": 300,
+   "timeout": 2400
+  },
+  {
+   "id": "postgl_d3d_q3",
+   "kind": "tool",
+   "require_stale": false,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "windowed D3D after this GL engine, FIFO clean: expect 42/0 (G03 leftover 3D state)"
+  },
+  {
+   "id": "g01_confirm_gl_q3",
+   "kind": "tool",
+   "require_stale": true,
+   "group": "g01_confirm",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "G01 on the deployed build: cmdFifo0 left on - expect missing triangles (11-12: 9/31)"
+  },
+  {
+   "id": "recover_gl_q3",
+   "kind": "recover",
+   "require_stale": true,
+   "note": "vcrctl reset-engine on a stale FIFO (the G01 guard's cure), registers read back"
+  },
+  {
+   "id": "g01_cured_gl_q3",
+   "kind": "tool",
+   "require_prev_ran": true,
+   "group": "g01_cured",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "after reset-engine, no mode set in between: expect 40/0 (never measured before)"
+  },
+  {
+   "id": "gl_q2_timedemo",
+   "kind": "lan_check",
+   "titles": "q2",
+   "phases": "timedemo",
+   "soak": 300,
+   "timeout": 2400
+  },
+  {
+   "id": "g01_confirm_gl_q2_timedemo",
+   "kind": "tool",
+   "require_stale": true,
+   "group": "g01_confirm",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "G01 on the deployed build: cmdFifo0 left on - expect missing triangles (11-12: 9/31)"
+  },
+  {
+   "id": "recover_gl_q2_timedemo",
+   "kind": "recover",
+   "require_stale": true,
+   "note": "vcrctl reset-engine on a stale FIFO (the G01 guard's cure), registers read back"
+  },
+  {
+   "id": "g01_cured_gl_q2_timedemo",
+   "kind": "tool",
+   "require_prev_ran": true,
+   "group": "g01_cured",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "after reset-engine, no mode set in between: expect 40/0 (never measured before)"
+  },
+  {
+   "id": "gl_q2_shot",
+   "kind": "lan_check",
+   "titles": "q2",
+   "phases": "shot",
+   "soak": 300,
+   "timeout": 2400
+  },
+  {
+   "id": "g01_confirm_gl_q2_shot",
+   "kind": "tool",
+   "require_stale": true,
+   "group": "g01_confirm",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "G01 on the deployed build: cmdFifo0 left on - expect missing triangles (11-12: 9/31)"
+  },
+  {
+   "id": "recover_gl_q2_shot",
+   "kind": "recover",
+   "require_stale": true,
+   "note": "vcrctl reset-engine on a stale FIFO (the G01 guard's cure), registers read back"
+  },
+  {
+   "id": "g01_cured_gl_q2_shot",
+   "kind": "tool",
+   "require_prev_ran": true,
+   "group": "g01_cured",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "after reset-engine, no mode set in between: expect 40/0 (never measured before)"
+  },
+  {
+   "id": "gl_q2_soak",
+   "kind": "lan_check",
+   "titles": "q2",
+   "phases": "soak",
+   "soak": 300,
+   "timeout": 2400
+  },
+  {
+   "id": "postgl_d3d_q2",
+   "kind": "tool",
+   "require_stale": false,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "windowed D3D after this GL engine, FIFO clean: expect 42/0 (G03 leftover 3D state)"
+  },
+  {
+   "id": "g01_confirm_gl_q2",
+   "kind": "tool",
+   "require_stale": true,
+   "group": "g01_confirm",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "G01 on the deployed build: cmdFifo0 left on - expect missing triangles (11-12: 9/31)"
+  },
+  {
+   "id": "recover_gl_q2",
+   "kind": "recover",
+   "require_stale": true,
+   "note": "vcrctl reset-engine on a stale FIFO (the G01 guard's cure), registers read back"
+  },
+  {
+   "id": "g01_cured_gl_q2",
+   "kind": "tool",
+   "require_prev_ran": true,
+   "group": "g01_cured",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "after reset-engine, no mode set in between: expect 40/0 (never measured before)"
+  },
+  {
+   "id": "gl_cs16_timedemo",
+   "kind": "lan_check",
+   "titles": "cs16",
+   "phases": "timedemo",
+   "soak": 300,
+   "timeout": 2400
+  },
+  {
+   "id": "g01_confirm_gl_cs16_timedemo",
+   "kind": "tool",
+   "require_stale": true,
+   "group": "g01_confirm",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "G01 on the deployed build: cmdFifo0 left on - expect missing triangles (11-12: 9/31)"
+  },
+  {
+   "id": "recover_gl_cs16_timedemo",
+   "kind": "recover",
+   "require_stale": true,
+   "note": "vcrctl reset-engine on a stale FIFO (the G01 guard's cure), registers read back"
+  },
+  {
+   "id": "g01_cured_gl_cs16_timedemo",
+   "kind": "tool",
+   "require_prev_ran": true,
+   "group": "g01_cured",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "after reset-engine, no mode set in between: expect 40/0 (never measured before)"
+  },
+  {
+   "id": "gl_cs16_shot",
+   "kind": "lan_check",
+   "titles": "cs16",
+   "phases": "shot",
+   "soak": 300,
+   "timeout": 2400
+  },
+  {
+   "id": "g01_confirm_gl_cs16_shot",
+   "kind": "tool",
+   "require_stale": true,
+   "group": "g01_confirm",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "G01 on the deployed build: cmdFifo0 left on - expect missing triangles (11-12: 9/31)"
+  },
+  {
+   "id": "recover_gl_cs16_shot",
+   "kind": "recover",
+   "require_stale": true,
+   "note": "vcrctl reset-engine on a stale FIFO (the G01 guard's cure), registers read back"
+  },
+  {
+   "id": "g01_cured_gl_cs16_shot",
+   "kind": "tool",
+   "require_prev_ran": true,
+   "group": "g01_cured",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "after reset-engine, no mode set in between: expect 40/0 (never measured before)"
+  },
+  {
+   "id": "gl_cs16_soak",
+   "kind": "lan_check",
+   "titles": "cs16",
+   "phases": "soak",
+   "soak": 300,
+   "timeout": 2400
+  },
+  {
+   "id": "postgl_d3d_cs16",
+   "kind": "tool",
+   "require_stale": false,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "windowed D3D after this GL engine, FIFO clean: expect 42/0 (G03 leftover 3D state)"
+  },
+  {
+   "id": "g01_confirm_gl_cs16",
+   "kind": "tool",
+   "require_stale": true,
+   "group": "g01_confirm",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "G01 on the deployed build: cmdFifo0 left on - expect missing triangles (11-12: 9/31)"
+  },
+  {
+   "id": "recover_gl_cs16",
+   "kind": "recover",
+   "require_stale": true,
+   "note": "vcrctl reset-engine on a stale FIFO (the G01 guard's cure), registers read back"
+  },
+  {
+   "id": "g01_cured_gl_cs16",
+   "kind": "tool",
+   "require_prev_ran": true,
+   "group": "g01_cured",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "after reset-engine, no mode set in between: expect 40/0 (never measured before)"
+  },
+  {
+   "id": "gl_ut99_shot",
+   "kind": "lan_check",
+   "titles": "ut99",
+   "phases": "shot",
+   "soak": 300,
+   "timeout": 2400
+  },
+  {
+   "id": "g01_confirm_gl_ut99_shot",
+   "kind": "tool",
+   "require_stale": true,
+   "group": "g01_confirm",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "G01 on the deployed build: cmdFifo0 left on - expect missing triangles (11-12: 9/31)"
+  },
+  {
+   "id": "recover_gl_ut99_shot",
+   "kind": "recover",
+   "require_stale": true,
+   "note": "vcrctl reset-engine on a stale FIFO (the G01 guard's cure), registers read back"
+  },
+  {
+   "id": "g01_cured_gl_ut99_shot",
+   "kind": "tool",
+   "require_prev_ran": true,
+   "group": "g01_cured",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "after reset-engine, no mode set in between: expect 40/0 (never measured before)"
+  },
+  {
+   "id": "gl_ut99_soak",
+   "kind": "lan_check",
+   "titles": "ut99",
+   "phases": "soak",
+   "soak": 300,
+   "timeout": 2400
+  },
+  {
+   "id": "postgl_d3d_ut99",
+   "kind": "tool",
+   "require_stale": false,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "windowed D3D after this GL engine, FIFO clean: expect 42/0 (G03 leftover 3D state)"
+  },
+  {
+   "id": "g01_confirm_gl_ut99",
+   "kind": "tool",
+   "require_stale": true,
+   "group": "g01_confirm",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "G01 on the deployed build: cmdFifo0 left on - expect missing triangles (11-12: 9/31)"
+  },
+  {
+   "id": "recover_gl_ut99",
+   "kind": "recover",
+   "require_stale": true,
+   "note": "vcrctl reset-engine on a stale FIFO (the G01 guard's cure), registers read back"
+  },
+  {
+   "id": "g01_cured_gl_ut99",
+   "kind": "tool",
+   "require_prev_ran": true,
+   "group": "g01_cured",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "after reset-engine, no mode set in between: expect 40/0 (never measured before)"
+  },
+  {
+   "id": "gl_rtcw_soak",
+   "kind": "lan_check",
+   "titles": "rtcw",
+   "phases": "soak",
+   "soak": 300,
+   "timeout": 2400
+  },
+  {
+   "id": "postgl_d3d_rtcw",
+   "kind": "tool",
+   "require_stale": false,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "windowed D3D after this GL engine, FIFO clean: expect 42/0 (G03 leftover 3D state)"
+  },
+  {
+   "id": "g01_confirm_gl_rtcw",
+   "kind": "tool",
+   "require_stale": true,
+   "group": "g01_confirm",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "G01 on the deployed build: cmdFifo0 left on - expect missing triangles (11-12: 9/31)"
+  },
+  {
+   "id": "recover_gl_rtcw",
+   "kind": "recover",
+   "require_stale": true,
+   "note": "vcrctl reset-engine on a stale FIFO (the G01 guard's cure), registers read back"
+  },
+  {
+   "id": "g01_cured_gl_rtcw",
+   "kind": "tool",
+   "require_prev_ran": true,
+   "group": "g01_cured",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "after reset-engine, no mode set in between: expect 40/0 (never measured before)"
+  },
+  {
+   "id": "gl_sof2_soak",
+   "kind": "lan_check",
+   "titles": "sof2",
+   "phases": "soak",
+   "soak": 300,
+   "timeout": 2400
+  },
+  {
+   "id": "postgl_d3d_sof2",
+   "kind": "tool",
+   "require_stale": false,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "windowed D3D after this GL engine, FIFO clean: expect 42/0 (G03 leftover 3D state)"
+  },
+  {
+   "id": "g01_confirm_gl_sof2",
+   "kind": "tool",
+   "require_stale": true,
+   "group": "g01_confirm",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "G01 on the deployed build: cmdFifo0 left on - expect missing triangles (11-12: 9/31)"
+  },
+  {
+   "id": "recover_gl_sof2",
+   "kind": "recover",
+   "require_stale": true,
+   "note": "vcrctl reset-engine on a stale FIFO (the G01 guard's cure), registers read back"
+  },
+  {
+   "id": "g01_cured_gl_sof2",
+   "kind": "tool",
+   "require_prev_ran": true,
+   "group": "g01_cured",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "after reset-engine, no mode set in between: expect 40/0 (never measured before)"
+  },
+  {
+   "id": "gl_jka_soak",
+   "kind": "lan_check",
+   "titles": "jka",
+   "phases": "soak",
+   "soak": 300,
+   "timeout": 2400
+  },
+  {
+   "id": "postgl_d3d_jka",
+   "kind": "tool",
+   "require_stale": false,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "windowed D3D after this GL engine, FIFO clean: expect 42/0 (G03 leftover 3D state)"
+  },
+  {
+   "id": "g01_confirm_gl_jka",
+   "kind": "tool",
+   "require_stale": true,
+   "group": "g01_confirm",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "G01 on the deployed build: cmdFifo0 left on - expect missing triangles (11-12: 9/31)"
+  },
+  {
+   "id": "recover_gl_jka",
+   "kind": "recover",
+   "require_stale": true,
+   "note": "vcrctl reset-engine on a stale FIFO (the G01 guard's cure), registers read back"
+  },
+  {
+   "id": "g01_cured_gl_jka",
+   "kind": "tool",
+   "require_prev_ran": true,
+   "group": "g01_cured",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "after reset-engine, no mode set in between: expect 40/0 (never measured before)"
+  },
+  {
+   "id": "gl_q1_timedemo",
+   "kind": "lan_check",
+   "titles": "q1",
+   "phases": "timedemo",
+   "soak": 300,
+   "timeout": 2400
+  },
+  {
+   "id": "g01_confirm_gl_q1_timedemo",
+   "kind": "tool",
+   "require_stale": true,
+   "group": "g01_confirm",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "G01 on the deployed build: cmdFifo0 left on - expect missing triangles (11-12: 9/31)"
+  },
+  {
+   "id": "recover_gl_q1_timedemo",
+   "kind": "recover",
+   "require_stale": true,
+   "note": "vcrctl reset-engine on a stale FIFO (the G01 guard's cure), registers read back"
+  },
+  {
+   "id": "g01_cured_gl_q1_timedemo",
+   "kind": "tool",
+   "require_prev_ran": true,
+   "group": "g01_cured",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "after reset-engine, no mode set in between: expect 40/0 (never measured before)"
+  },
+  {
+   "id": "gl_q1_shot",
+   "kind": "lan_check",
+   "titles": "q1",
+   "phases": "shot",
+   "soak": 300,
+   "timeout": 2400
+  },
+  {
+   "id": "postgl_d3d_q1",
+   "kind": "tool",
+   "require_stale": false,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "windowed D3D after this GL engine, FIFO clean: expect 42/0 (G03 leftover 3D state)"
+  },
+  {
+   "id": "g01_confirm_gl_q1",
+   "kind": "tool",
+   "require_stale": true,
+   "group": "g01_confirm",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "G01 on the deployed build: cmdFifo0 left on - expect missing triangles (11-12: 9/31)"
+  },
+  {
+   "id": "recover_gl_q1",
+   "kind": "recover",
+   "require_stale": true,
+   "note": "vcrctl reset-engine on a stale FIFO (the G01 guard's cure), registers read back"
+  },
+  {
+   "id": "g01_cured_gl_q1",
+   "kind": "tool",
+   "require_prev_ran": true,
+   "group": "g01_cured",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "after reset-engine, no mode set in between: expect 40/0 (never measured before)"
+  },
+  {
+   "id": "gl_sof_soak",
+   "kind": "lan_check",
+   "titles": "sof",
+   "phases": "soak",
+   "soak": 240,
+   "timeout": 2400
+  },
+  {
+   "id": "postgl_d3d_sof",
+   "kind": "tool",
+   "require_stale": false,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "windowed D3D after this GL engine, FIFO clean: expect 42/0 (G03 leftover 3D state)"
+  },
+  {
+   "id": "g01_confirm_gl_sof",
+   "kind": "tool",
+   "require_stale": true,
+   "group": "g01_confirm",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "G01 on the deployed build: cmdFifo0 left on - expect missing triangles (11-12: 9/31)"
+  },
+  {
+   "id": "recover_gl_sof",
+   "kind": "recover",
+   "require_stale": true,
+   "note": "vcrctl reset-engine on a stale FIFO (the G01 guard's cure), registers read back"
+  },
+  {
+   "id": "g01_cured_gl_sof",
+   "kind": "tool",
+   "require_prev_ran": true,
+   "group": "g01_cured",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "after reset-engine, no mode set in between: expect 40/0 (never measured before)"
+  },
+  {
+   "id": "gl_tfc_soak",
+   "kind": "lan_check",
+   "titles": "tfc",
+   "phases": "soak",
+   "soak": 240,
+   "timeout": 2400
+  },
+  {
+   "id": "postgl_d3d_tfc",
+   "kind": "tool",
+   "require_stale": false,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "windowed D3D after this GL engine, FIFO clean: expect 42/0 (G03 leftover 3D state)"
+  },
+  {
+   "id": "g01_confirm_gl_tfc",
+   "kind": "tool",
+   "require_stale": true,
+   "group": "g01_confirm",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "G01 on the deployed build: cmdFifo0 left on - expect missing triangles (11-12: 9/31)"
+  },
+  {
+   "id": "recover_gl_tfc",
+   "kind": "recover",
+   "require_stale": true,
+   "note": "vcrctl reset-engine on a stale FIFO (the G01 guard's cure), registers read back"
+  },
+  {
+   "id": "g01_cured_gl_tfc",
+   "kind": "tool",
+   "require_prev_ran": true,
+   "group": "g01_cured",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "after reset-engine, no mode set in between: expect 40/0 (never measured before)"
+  },
+  {
+   "id": "gl_dmc_soak",
+   "kind": "lan_check",
+   "titles": "dmc",
+   "phases": "soak",
+   "soak": 240,
+   "timeout": 2400
+  },
+  {
+   "id": "postgl_d3d_dmc",
+   "kind": "tool",
+   "require_stale": false,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "windowed D3D after this GL engine, FIFO clean: expect 42/0 (G03 leftover 3D state)"
+  },
+  {
+   "id": "g01_confirm_gl_dmc",
+   "kind": "tool",
+   "require_stale": true,
+   "group": "g01_confirm",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "G01 on the deployed build: cmdFifo0 left on - expect missing triangles (11-12: 9/31)"
+  },
+  {
+   "id": "recover_gl_dmc",
+   "kind": "recover",
+   "require_stale": true,
+   "note": "vcrctl reset-engine on a stale FIFO (the G01 guard's cure), registers read back"
+  },
+  {
+   "id": "g01_cured_gl_dmc",
+   "kind": "tool",
+   "require_prev_ran": true,
+   "group": "g01_cured",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "after reset-engine, no mode set in between: expect 40/0 (never measured before)"
+  },
+  {
+   "id": "sw_carmageddon_2",
+   "kind": "lan_sweep",
+   "only": "^Carmageddon\\ 2$",
+   "shots": "30,60",
+   "timeout": 1500,
+   "note": "Carmageddon 2"
+  },
+  {
+   "id": "g01_confirm_sw_carmageddon_2",
+   "kind": "tool",
+   "require_stale": true,
+   "group": "g01_confirm",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "G01 on the deployed build: cmdFifo0 left on - expect missing triangles (11-12: 9/31)"
+  },
+  {
+   "id": "recover_sw_carmageddon_2",
+   "kind": "recover",
+   "require_stale": true,
+   "note": "vcrctl reset-engine on a stale FIFO (the G01 guard's cure), registers read back"
+  },
+  {
+   "id": "g01_cured_sw_carmageddon_2",
+   "kind": "tool",
+   "require_prev_ran": true,
+   "group": "g01_cured",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "after reset-engine, no mode set in between: expect 40/0 (never measured before)"
+  },
+  {
+   "id": "sw_carmageddon",
+   "kind": "lan_sweep",
+   "only": "^Carmageddon$",
+   "shots": "30,60",
+   "timeout": 1500,
+   "note": "Carmageddon"
+  },
+  {
+   "id": "g01_confirm_sw_carmageddon",
+   "kind": "tool",
+   "require_stale": true,
+   "group": "g01_confirm",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "G01 on the deployed build: cmdFifo0 left on - expect missing triangles (11-12: 9/31)"
+  },
+  {
+   "id": "recover_sw_carmageddon",
+   "kind": "recover",
+   "require_stale": true,
+   "note": "vcrctl reset-engine on a stale FIFO (the G01 guard's cure), registers read back"
+  },
+  {
+   "id": "g01_cured_sw_carmageddon",
+   "kind": "tool",
+   "require_prev_ran": true,
+   "group": "g01_cured",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "after reset-engine, no mode set in between: expect 40/0 (never measured before)"
+  },
+  {
+   "id": "sw_command_and_conquer_tiberian_sun",
+   "kind": "lan_sweep",
+   "only": "^Command\\ and\\ Conquer\\ \\-\\ Tiberian\\ Sun$",
+   "shots": "30,60",
+   "timeout": 1500,
+   "note": "Command and Conquer - Tiberian Sun"
+  },
+  {
+   "id": "g01_confirm_sw_command_and_conquer_tiberian_sun",
+   "kind": "tool",
+   "require_stale": true,
+   "group": "g01_confirm",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "G01 on the deployed build: cmdFifo0 left on - expect missing triangles (11-12: 9/31)"
+  },
+  {
+   "id": "recover_sw_command_and_conquer_tiberian_sun",
+   "kind": "recover",
+   "require_stale": true,
+   "note": "vcrctl reset-engine on a stale FIFO (the G01 guard's cure), registers read back"
+  },
+  {
+   "id": "g01_cured_sw_command_and_conquer_tiberian_sun",
+   "kind": "tool",
+   "require_prev_ran": true,
+   "group": "g01_cured",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "after reset-engine, no mode set in between: expect 40/0 (never measured before)"
+  },
+  {
+   "id": "sw_descent_rebirth_engine",
+   "kind": "lan_sweep",
+   "only": "^Descent\\ \\-\\ Rebirth\\ engine$",
+   "shots": "30,60",
+   "timeout": 1500,
+   "note": "Descent - Rebirth engine"
+  },
+  {
+   "id": "postgl_d3d_sw_descent_rebirth_engine",
+   "kind": "tool",
+   "require_stale": false,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "windowed D3D after this GL engine, FIFO clean: expect 42/0 (G03 leftover 3D state)"
+  },
+  {
+   "id": "g01_confirm_sw_descent_rebirth_engine",
+   "kind": "tool",
+   "require_stale": true,
+   "group": "g01_confirm",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "G01 on the deployed build: cmdFifo0 left on - expect missing triangles (11-12: 9/31)"
+  },
+  {
+   "id": "recover_sw_descent_rebirth_engine",
+   "kind": "recover",
+   "require_stale": true,
+   "note": "vcrctl reset-engine on a stale FIFO (the G01 guard's cure), registers read back"
+  },
+  {
+   "id": "g01_cured_sw_descent_rebirth_engine",
+   "kind": "tool",
+   "require_prev_ran": true,
+   "group": "g01_cured",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "after reset-engine, no mode set in between: expect 40/0 (never measured before)"
+  },
+  {
+   "id": "sw_descent_3",
+   "kind": "lan_sweep",
+   "only": "^Descent\\ 3$",
+   "shots": "30,60",
+   "timeout": 1500,
+   "note": "Descent 3"
+  },
+  {
+   "id": "postgl_d3d_sw_descent_3",
+   "kind": "tool",
+   "require_stale": false,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "windowed D3D after this GL engine, FIFO clean: expect 42/0 (G03 leftover 3D state)"
+  },
+  {
+   "id": "g01_confirm_sw_descent_3",
+   "kind": "tool",
+   "require_stale": true,
+   "group": "g01_confirm",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "G01 on the deployed build: cmdFifo0 left on - expect missing triangles (11-12: 9/31)"
+  },
+  {
+   "id": "recover_sw_descent_3",
+   "kind": "recover",
+   "require_stale": true,
+   "note": "vcrctl reset-engine on a stale FIFO (the G01 guard's cure), registers read back"
+  },
+  {
+   "id": "g01_cured_sw_descent_3",
+   "kind": "tool",
+   "require_prev_ran": true,
+   "group": "g01_cured",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "after reset-engine, no mode set in between: expect 40/0 (never measured before)"
+  },
+  {
+   "id": "sw_descent_ii_dosbox",
+   "kind": "lan_sweep",
+   "only": "^Descent\\ II\\ \\-\\ DOSBox$",
+   "shots": "30,60",
+   "timeout": 1500,
+   "note": "Descent II - DOSBox"
+  },
+  {
+   "id": "g01_confirm_sw_descent_ii_dosbox",
+   "kind": "tool",
+   "require_stale": true,
+   "group": "g01_confirm",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "G01 on the deployed build: cmdFifo0 left on - expect missing triangles (11-12: 9/31)"
+  },
+  {
+   "id": "recover_sw_descent_ii_dosbox",
+   "kind": "recover",
+   "require_stale": true,
+   "note": "vcrctl reset-engine on a stale FIFO (the G01 guard's cure), registers read back"
+  },
+  {
+   "id": "g01_cured_sw_descent_ii_dosbox",
+   "kind": "tool",
+   "require_prev_ran": true,
+   "group": "g01_cured",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "after reset-engine, no mode set in between: expect 40/0 (never measured before)"
+  },
+  {
+   "id": "sw_descent_ii_original_win95_engine",
+   "kind": "lan_sweep",
+   "only": "^Descent\\ II\\ \\-\\ original\\ Win95\\ engine$",
+   "shots": "30,60",
+   "timeout": 1500,
+   "note": "Descent II - original Win95 engine"
+  },
+  {
+   "id": "g01_confirm_sw_descent_ii_original_win95_engine",
+   "kind": "tool",
+   "require_stale": true,
+   "group": "g01_confirm",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "G01 on the deployed build: cmdFifo0 left on - expect missing triangles (11-12: 9/31)"
+  },
+  {
+   "id": "recover_sw_descent_ii_original_win95_engine",
+   "kind": "recover",
+   "require_stale": true,
+   "note": "vcrctl reset-engine on a stale FIFO (the G01 guard's cure), registers read back"
+  },
+  {
+   "id": "g01_cured_sw_descent_ii_original_win95_engine",
+   "kind": "tool",
+   "require_prev_ran": true,
+   "group": "g01_cured",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "after reset-engine, no mode set in between: expect 40/0 (never measured before)"
+  },
+  {
+   "id": "sw_descent_ii",
+   "kind": "lan_sweep",
+   "only": "^Descent\\ II$",
+   "shots": "30,60",
+   "timeout": 1500,
+   "note": "Descent II"
+  },
+  {
+   "id": "g01_confirm_sw_descent_ii",
+   "kind": "tool",
+   "require_stale": true,
+   "group": "g01_confirm",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "G01 on the deployed build: cmdFifo0 left on - expect missing triangles (11-12: 9/31)"
+  },
+  {
+   "id": "recover_sw_descent_ii",
+   "kind": "recover",
+   "require_stale": true,
+   "note": "vcrctl reset-engine on a stale FIFO (the G01 guard's cure), registers read back"
+  },
+  {
+   "id": "g01_cured_sw_descent_ii",
+   "kind": "tool",
+   "require_prev_ran": true,
+   "group": "g01_cured",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "after reset-engine, no mode set in between: expect 40/0 (never measured before)"
+  },
+  {
+   "id": "sw_descent",
+   "kind": "lan_sweep",
+   "only": "^Descent$",
+   "shots": "30,60",
+   "timeout": 1500,
+   "note": "Descent"
+  },
+  {
+   "id": "g01_confirm_sw_descent",
+   "kind": "tool",
+   "require_stale": true,
+   "group": "g01_confirm",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "G01 on the deployed build: cmdFifo0 left on - expect missing triangles (11-12: 9/31)"
+  },
+  {
+   "id": "recover_sw_descent",
+   "kind": "recover",
+   "require_stale": true,
+   "note": "vcrctl reset-engine on a stale FIFO (the G01 guard's cure), registers read back"
+  },
+  {
+   "id": "g01_cured_sw_descent",
+   "kind": "tool",
+   "require_prev_ran": true,
+   "group": "g01_cured",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "after reset-engine, no mode set in between: expect 40/0 (never measured before)"
+  },
+  {
+   "id": "sw_deus_ex",
+   "kind": "lan_sweep",
+   "only": "^Deus\\ Ex$",
+   "shots": "30,60",
+   "timeout": 1500,
+   "note": "Deus Ex"
+  },
+  {
+   "id": "postgl_d3d_sw_deus_ex",
+   "kind": "tool",
+   "require_stale": false,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "windowed D3D after this GL engine, FIFO clean: expect 42/0 (G03 leftover 3D state)"
+  },
+  {
+   "id": "g01_confirm_sw_deus_ex",
+   "kind": "tool",
+   "require_stale": true,
+   "group": "g01_confirm",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "G01 on the deployed build: cmdFifo0 left on - expect missing triangles (11-12: 9/31)"
+  },
+  {
+   "id": "recover_sw_deus_ex",
+   "kind": "recover",
+   "require_stale": true,
+   "note": "vcrctl reset-engine on a stale FIFO (the G01 guard's cure), registers read back"
+  },
+  {
+   "id": "g01_cured_sw_deus_ex",
+   "kind": "tool",
+   "require_prev_ran": true,
+   "group": "g01_cured",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "after reset-engine, no mode set in between: expect 40/0 (never measured before)"
+  },
+  {
+   "id": "sw_half_life_blue_shift",
+   "kind": "lan_sweep",
+   "only": "^Half\\-Life\\ \\-\\ Blue\\ Shift$",
+   "shots": "30,60",
+   "timeout": 1500,
+   "note": "Half-Life - Blue Shift"
+  },
+  {
+   "id": "g01_confirm_sw_half_life_blue_shift",
+   "kind": "tool",
+   "require_stale": true,
+   "group": "g01_confirm",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "G01 on the deployed build: cmdFifo0 left on - expect missing triangles (11-12: 9/31)"
+  },
+  {
+   "id": "recover_sw_half_life_blue_shift",
+   "kind": "recover",
+   "require_stale": true,
+   "note": "vcrctl reset-engine on a stale FIFO (the G01 guard's cure), registers read back"
+  },
+  {
+   "id": "g01_cured_sw_half_life_blue_shift",
+   "kind": "tool",
+   "require_prev_ran": true,
+   "group": "g01_cured",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "after reset-engine, no mode set in between: expect 40/0 (never measured before)"
+  },
+  {
+   "id": "sw_half_life_opposing_force",
+   "kind": "lan_sweep",
+   "only": "^Half\\-Life\\ \\-\\ Opposing\\ Force$",
+   "shots": "30,60",
+   "timeout": 1500,
+   "note": "Half-Life - Opposing Force"
+  },
+  {
+   "id": "g01_confirm_sw_half_life_opposing_force",
+   "kind": "tool",
+   "require_stale": true,
+   "group": "g01_confirm",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "G01 on the deployed build: cmdFifo0 left on - expect missing triangles (11-12: 9/31)"
+  },
+  {
+   "id": "recover_sw_half_life_opposing_force",
+   "kind": "recover",
+   "require_stale": true,
+   "note": "vcrctl reset-engine on a stale FIFO (the G01 guard's cure), registers read back"
+  },
+  {
+   "id": "g01_cured_sw_half_life_opposing_force",
+   "kind": "tool",
+   "require_prev_ran": true,
+   "group": "g01_cured",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "after reset-engine, no mode set in between: expect 40/0 (never measured before)"
+  },
+  {
+   "id": "sw_half_life",
+   "kind": "lan_sweep",
+   "only": "^Half\\-Life$",
+   "shots": "30,60",
+   "timeout": 1500,
+   "note": "Half-Life"
+  },
+  {
+   "id": "postgl_d3d_sw_half_life",
+   "kind": "tool",
+   "require_stale": false,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "windowed D3D after this GL engine, FIFO clean: expect 42/0 (G03 leftover 3D state)"
+  },
+  {
+   "id": "g01_confirm_sw_half_life",
+   "kind": "tool",
+   "require_stale": true,
+   "group": "g01_confirm",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "G01 on the deployed build: cmdFifo0 left on - expect missing triangles (11-12: 9/31)"
+  },
+  {
+   "id": "recover_sw_half_life",
+   "kind": "recover",
+   "require_stale": true,
+   "note": "vcrctl reset-engine on a stale FIFO (the G01 guard's cure), registers read back"
+  },
+  {
+   "id": "g01_cured_sw_half_life",
+   "kind": "tool",
+   "require_prev_ran": true,
+   "group": "g01_cured",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "after reset-engine, no mode set in between: expect 40/0 (never measured before)"
+  },
+  {
+   "id": "sw_hexen_ii_3dfx_voodoo",
+   "kind": "lan_sweep",
+   "only": "^Hexen\\ II\\ \\-\\ 3dfx\\ Voodoo$",
+   "shots": "30,60",
+   "timeout": 1500,
+   "note": "Hexen II - 3dfx Voodoo"
+  },
+  {
+   "id": "postgl_d3d_sw_hexen_ii_3dfx_voodoo",
+   "kind": "tool",
+   "require_stale": false,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "windowed D3D after this GL engine, FIFO clean: expect 42/0 (G03 leftover 3D state)"
+  },
+  {
+   "id": "g01_confirm_sw_hexen_ii_3dfx_voodoo",
+   "kind": "tool",
+   "require_stale": true,
+   "group": "g01_confirm",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "G01 on the deployed build: cmdFifo0 left on - expect missing triangles (11-12: 9/31)"
+  },
+  {
+   "id": "recover_sw_hexen_ii_3dfx_voodoo",
+   "kind": "recover",
+   "require_stale": true,
+   "note": "vcrctl reset-engine on a stale FIFO (the G01 guard's cure), registers read back"
+  },
+  {
+   "id": "g01_cured_sw_hexen_ii_3dfx_voodoo",
+   "kind": "tool",
+   "require_prev_ran": true,
+   "group": "g01_cured",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "after reset-engine, no mode set in between: expect 40/0 (never measured before)"
+  },
+  {
+   "id": "sw_hexen_ii_software_renderer",
+   "kind": "lan_sweep",
+   "only": "^Hexen\\ II\\ \\-\\ Software\\ Renderer$",
+   "shots": "30,60",
+   "timeout": 1500,
+   "note": "Hexen II - Software Renderer"
+  },
+  {
+   "id": "g01_confirm_sw_hexen_ii_software_renderer",
+   "kind": "tool",
+   "require_stale": true,
+   "group": "g01_confirm",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "G01 on the deployed build: cmdFifo0 left on - expect missing triangles (11-12: 9/31)"
+  },
+  {
+   "id": "recover_sw_hexen_ii_software_renderer",
+   "kind": "recover",
+   "require_stale": true,
+   "note": "vcrctl reset-engine on a stale FIFO (the G01 guard's cure), registers read back"
+  },
+  {
+   "id": "g01_cured_sw_hexen_ii_software_renderer",
+   "kind": "tool",
+   "require_prev_ran": true,
+   "group": "g01_cured",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "after reset-engine, no mode set in between: expect 40/0 (never measured before)"
+  },
+  {
+   "id": "sw_hexen_ii",
+   "kind": "lan_sweep",
+   "only": "^Hexen\\ II$",
+   "shots": "30,60",
+   "timeout": 1500,
+   "note": "Hexen II"
+  },
+  {
+   "id": "postgl_d3d_sw_hexen_ii",
+   "kind": "tool",
+   "require_stale": false,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "windowed D3D after this GL engine, FIFO clean: expect 42/0 (G03 leftover 3D state)"
+  },
+  {
+   "id": "g01_confirm_sw_hexen_ii",
+   "kind": "tool",
+   "require_stale": true,
+   "group": "g01_confirm",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "G01 on the deployed build: cmdFifo0 left on - expect missing triangles (11-12: 9/31)"
+  },
+  {
+   "id": "recover_sw_hexen_ii",
+   "kind": "recover",
+   "require_stale": true,
+   "note": "vcrctl reset-engine on a stale FIFO (the G01 guard's cure), registers read back"
+  },
+  {
+   "id": "g01_cured_sw_hexen_ii",
+   "kind": "tool",
+   "require_prev_ran": true,
+   "group": "g01_cured",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "after reset-engine, no mode set in between: expect 40/0 (never measured before)"
+  },
+  {
+   "id": "sw_jedi_academy",
+   "kind": "lan_sweep",
+   "only": "^Jedi\\ Academy$",
+   "shots": "30,60",
+   "timeout": 1500,
+   "note": "Jedi Academy"
+  },
+  {
+   "id": "postgl_d3d_sw_jedi_academy",
+   "kind": "tool",
+   "require_stale": false,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "windowed D3D after this GL engine, FIFO clean: expect 42/0 (G03 leftover 3D state)"
+  },
+  {
+   "id": "g01_confirm_sw_jedi_academy",
+   "kind": "tool",
+   "require_stale": true,
+   "group": "g01_confirm",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "G01 on the deployed build: cmdFifo0 left on - expect missing triangles (11-12: 9/31)"
+  },
+  {
+   "id": "recover_sw_jedi_academy",
+   "kind": "recover",
+   "require_stale": true,
+   "note": "vcrctl reset-engine on a stale FIFO (the G01 guard's cure), registers read back"
+  },
+  {
+   "id": "g01_cured_sw_jedi_academy",
+   "kind": "tool",
+   "require_prev_ran": true,
+   "group": "g01_cured",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "after reset-engine, no mode set in between: expect 40/0 (never measured before)"
+  },
+  {
+   "id": "sw_master_of_orion_ii_battle_at_antares",
+   "kind": "lan_sweep",
+   "only": "^Master\\ of\\ Orion\\ II\\ \\-\\ Battle\\ at\\ Antares$",
+   "shots": "30,60",
+   "timeout": 1500,
+   "note": "Master of Orion II - Battle at Antares"
+  },
+  {
+   "id": "g01_confirm_sw_master_of_orion_ii_battle_at_antares",
+   "kind": "tool",
+   "require_stale": true,
+   "group": "g01_confirm",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "G01 on the deployed build: cmdFifo0 left on - expect missing triangles (11-12: 9/31)"
+  },
+  {
+   "id": "recover_sw_master_of_orion_ii_battle_at_antares",
+   "kind": "recover",
+   "require_stale": true,
+   "note": "vcrctl reset-engine on a stale FIFO (the G01 guard's cure), registers read back"
+  },
+  {
+   "id": "g01_cured_sw_master_of_orion_ii_battle_at_antares",
+   "kind": "tool",
+   "require_prev_ran": true,
+   "group": "g01_cured",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "after reset-engine, no mode set in between: expect 40/0 (never measured before)"
+  },
+  {
+   "id": "sw_medal_of_honor_allied_assault",
+   "kind": "lan_sweep",
+   "only": "^Medal\\ of\\ Honor\\ Allied\\ Assault$",
+   "shots": "30,60",
+   "timeout": 1500,
+   "note": "Medal of Honor Allied Assault"
+  },
+  {
+   "id": "postgl_d3d_sw_medal_of_honor_allied_assault",
+   "kind": "tool",
+   "require_stale": false,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "windowed D3D after this GL engine, FIFO clean: expect 42/0 (G03 leftover 3D state)"
+  },
+  {
+   "id": "g01_confirm_sw_medal_of_honor_allied_assault",
+   "kind": "tool",
+   "require_stale": true,
+   "group": "g01_confirm",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "G01 on the deployed build: cmdFifo0 left on - expect missing triangles (11-12: 9/31)"
+  },
+  {
+   "id": "recover_sw_medal_of_honor_allied_assault",
+   "kind": "recover",
+   "require_stale": true,
+   "note": "vcrctl reset-engine on a stale FIFO (the G01 guard's cure), registers read back"
+  },
+  {
+   "id": "g01_cured_sw_medal_of_honor_allied_assault",
+   "kind": "tool",
+   "require_prev_ran": true,
+   "group": "g01_cured",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "after reset-engine, no mode set in between: expect 40/0 (never measured before)"
+  },
+  {
+   "id": "sw_quake_3dfx_voodoo",
+   "kind": "lan_sweep",
+   "only": "^Quake\\ \\-\\ 3dfx\\ Voodoo$",
+   "shots": "30,60",
+   "timeout": 1500,
+   "note": "Quake - 3dfx Voodoo"
+  },
+  {
+   "id": "postgl_d3d_sw_quake_3dfx_voodoo",
+   "kind": "tool",
+   "require_stale": false,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "windowed D3D after this GL engine, FIFO clean: expect 42/0 (G03 leftover 3D state)"
+  },
+  {
+   "id": "g01_confirm_sw_quake_3dfx_voodoo",
+   "kind": "tool",
+   "require_stale": true,
+   "group": "g01_confirm",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "G01 on the deployed build: cmdFifo0 left on - expect missing triangles (11-12: 9/31)"
+  },
+  {
+   "id": "recover_sw_quake_3dfx_voodoo",
+   "kind": "recover",
+   "require_stale": true,
+   "note": "vcrctl reset-engine on a stale FIFO (the G01 guard's cure), registers read back"
+  },
+  {
+   "id": "g01_cured_sw_quake_3dfx_voodoo",
+   "kind": "tool",
+   "require_prev_ran": true,
+   "group": "g01_cured",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "after reset-engine, no mode set in between: expect 40/0 (never measured before)"
+  },
+  {
+   "id": "sw_quake_dissolution_of_eternity",
+   "kind": "lan_sweep",
+   "only": "^Quake\\ \\-\\ Dissolution\\ of\\ Eternity$",
+   "shots": "30,60",
+   "timeout": 1500,
+   "note": "Quake - Dissolution of Eternity"
+  },
+  {
+   "id": "g01_confirm_sw_quake_dissolution_of_eternity",
+   "kind": "tool",
+   "require_stale": true,
+   "group": "g01_confirm",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "G01 on the deployed build: cmdFifo0 left on - expect missing triangles (11-12: 9/31)"
+  },
+  {
+   "id": "recover_sw_quake_dissolution_of_eternity",
+   "kind": "recover",
+   "require_stale": true,
+   "note": "vcrctl reset-engine on a stale FIFO (the G01 guard's cure), registers read back"
+  },
+  {
+   "id": "g01_cured_sw_quake_dissolution_of_eternity",
+   "kind": "tool",
+   "require_prev_ran": true,
+   "group": "g01_cured",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "after reset-engine, no mode set in between: expect 40/0 (never measured before)"
+  },
+  {
+   "id": "sw_quake_scourge_of_armagon",
+   "kind": "lan_sweep",
+   "only": "^Quake\\ \\-\\ Scourge\\ of\\ Armagon$",
+   "shots": "30,60",
+   "timeout": 1500,
+   "note": "Quake - Scourge of Armagon"
+  },
+  {
+   "id": "g01_confirm_sw_quake_scourge_of_armagon",
+   "kind": "tool",
+   "require_stale": true,
+   "group": "g01_confirm",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "G01 on the deployed build: cmdFifo0 left on - expect missing triangles (11-12: 9/31)"
+  },
+  {
+   "id": "recover_sw_quake_scourge_of_armagon",
+   "kind": "recover",
+   "require_stale": true,
+   "note": "vcrctl reset-engine on a stale FIFO (the G01 guard's cure), registers read back"
+  },
+  {
+   "id": "g01_cured_sw_quake_scourge_of_armagon",
+   "kind": "tool",
+   "require_prev_ran": true,
+   "group": "g01_cured",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "after reset-engine, no mode set in between: expect 40/0 (never measured before)"
+  },
+  {
+   "id": "sw_quake_software_renderer",
+   "kind": "lan_sweep",
+   "only": "^Quake\\ \\-\\ Software\\ Renderer$",
+   "shots": "30,60",
+   "timeout": 1500,
+   "note": "Quake - Software Renderer"
+  },
+  {
+   "id": "g01_confirm_sw_quake_software_renderer",
+   "kind": "tool",
+   "require_stale": true,
+   "group": "g01_confirm",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "G01 on the deployed build: cmdFifo0 left on - expect missing triangles (11-12: 9/31)"
+  },
+  {
+   "id": "recover_sw_quake_software_renderer",
+   "kind": "recover",
+   "require_stale": true,
+   "note": "vcrctl reset-engine on a stale FIFO (the G01 guard's cure), registers read back"
+  },
+  {
+   "id": "g01_cured_sw_quake_software_renderer",
+   "kind": "tool",
+   "require_prev_ran": true,
+   "group": "g01_cured",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "after reset-engine, no mode set in between: expect 40/0 (never measured before)"
+  },
+  {
+   "id": "sw_quake_ii_ground_zero",
+   "kind": "lan_sweep",
+   "only": "^Quake\\ II\\ \\-\\ Ground\\ Zero$",
+   "shots": "30,60",
+   "timeout": 1500,
+   "note": "Quake II - Ground Zero"
+  },
+  {
+   "id": "g01_confirm_sw_quake_ii_ground_zero",
+   "kind": "tool",
+   "require_stale": true,
+   "group": "g01_confirm",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "G01 on the deployed build: cmdFifo0 left on - expect missing triangles (11-12: 9/31)"
+  },
+  {
+   "id": "recover_sw_quake_ii_ground_zero",
+   "kind": "recover",
+   "require_stale": true,
+   "note": "vcrctl reset-engine on a stale FIFO (the G01 guard's cure), registers read back"
+  },
+  {
+   "id": "g01_cured_sw_quake_ii_ground_zero",
+   "kind": "tool",
+   "require_prev_ran": true,
+   "group": "g01_cured",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "after reset-engine, no mode set in between: expect 40/0 (never measured before)"
+  },
+  {
+   "id": "sw_quake_ii_the_reckoning",
+   "kind": "lan_sweep",
+   "only": "^Quake\\ II\\ \\-\\ The\\ Reckoning$",
+   "shots": "30,60",
+   "timeout": 1500,
+   "note": "Quake II - The Reckoning"
+  },
+  {
+   "id": "g01_confirm_sw_quake_ii_the_reckoning",
+   "kind": "tool",
+   "require_stale": true,
+   "group": "g01_confirm",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "G01 on the deployed build: cmdFifo0 left on - expect missing triangles (11-12: 9/31)"
+  },
+  {
+   "id": "recover_sw_quake_ii_the_reckoning",
+   "kind": "recover",
+   "require_stale": true,
+   "note": "vcrctl reset-engine on a stale FIFO (the G01 guard's cure), registers read back"
+  },
+  {
+   "id": "g01_cured_sw_quake_ii_the_reckoning",
+   "kind": "tool",
+   "require_prev_ran": true,
+   "group": "g01_cured",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "after reset-engine, no mode set in between: expect 40/0 (never measured before)"
+  },
+  {
+   "id": "sw_quake_ii_threewave_ctf",
+   "kind": "lan_sweep",
+   "only": "^Quake\\ II\\ \\-\\ ThreeWave\\ CTF$",
+   "shots": "30,60",
+   "timeout": 1500,
+   "note": "Quake II - ThreeWave CTF"
+  },
+  {
+   "id": "g01_confirm_sw_quake_ii_threewave_ctf",
+   "kind": "tool",
+   "require_stale": true,
+   "group": "g01_confirm",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "G01 on the deployed build: cmdFifo0 left on - expect missing triangles (11-12: 9/31)"
+  },
+  {
+   "id": "recover_sw_quake_ii_threewave_ctf",
+   "kind": "recover",
+   "require_stale": true,
+   "note": "vcrctl reset-engine on a stale FIFO (the G01 guard's cure), registers read back"
+  },
+  {
+   "id": "g01_cured_sw_quake_ii_threewave_ctf",
+   "kind": "tool",
+   "require_prev_ran": true,
+   "group": "g01_cured",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "after reset-engine, no mode set in between: expect 40/0 (never measured before)"
+  },
+  {
+   "id": "sw_quake_iii_team_arena",
+   "kind": "lan_sweep",
+   "only": "^Quake\\ III\\ \\-\\ Team\\ Arena$",
+   "shots": "30,60",
+   "timeout": 1500,
+   "note": "Quake III - Team Arena"
+  },
+  {
+   "id": "postgl_d3d_sw_quake_iii_team_arena",
+   "kind": "tool",
+   "require_stale": false,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "windowed D3D after this GL engine, FIFO clean: expect 42/0 (G03 leftover 3D state)"
+  },
+  {
+   "id": "g01_confirm_sw_quake_iii_team_arena",
+   "kind": "tool",
+   "require_stale": true,
+   "group": "g01_confirm",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "G01 on the deployed build: cmdFifo0 left on - expect missing triangles (11-12: 9/31)"
+  },
+  {
+   "id": "recover_sw_quake_iii_team_arena",
+   "kind": "recover",
+   "require_stale": true,
+   "note": "vcrctl reset-engine on a stale FIFO (the G01 guard's cure), registers read back"
+  },
+  {
+   "id": "g01_cured_sw_quake_iii_team_arena",
+   "kind": "tool",
+   "require_prev_ran": true,
+   "group": "g01_cured",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "after reset-engine, no mode set in between: expect 40/0 (never measured before)"
+  },
+  {
+   "id": "sw_quake_iii_arena_retail_1_32c",
+   "kind": "lan_sweep",
+   "only": "^Quake\\ III\\ Arena\\ \\(retail\\ 1\\.32c\\)$",
+   "shots": "30,60",
+   "timeout": 1500,
+   "note": "Quake III Arena (retail 1.32c)"
+  },
+  {
+   "id": "g01_confirm_sw_quake_iii_arena_retail_1_32c",
+   "kind": "tool",
+   "require_stale": true,
+   "group": "g01_confirm",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "G01 on the deployed build: cmdFifo0 left on - expect missing triangles (11-12: 9/31)"
+  },
+  {
+   "id": "recover_sw_quake_iii_arena_retail_1_32c",
+   "kind": "recover",
+   "require_stale": true,
+   "note": "vcrctl reset-engine on a stale FIFO (the G01 guard's cure), registers read back"
+  },
+  {
+   "id": "g01_cured_sw_quake_iii_arena_retail_1_32c",
+   "kind": "tool",
+   "require_prev_ran": true,
+   "group": "g01_cured",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "after reset-engine, no mode set in between: expect 40/0 (never measured before)"
+  },
+  {
+   "id": "sw_red_alert_2_yuri_s_revenge",
+   "kind": "lan_sweep",
+   "only": "^Red\\ Alert\\ 2\\ \\-\\ Yuri's\\ Revenge$",
+   "shots": "30,60",
+   "timeout": 1500,
+   "note": "Red Alert 2 - Yuri's Revenge"
+  },
+  {
+   "id": "g01_confirm_sw_red_alert_2_yuri_s_revenge",
+   "kind": "tool",
+   "require_stale": true,
+   "group": "g01_confirm",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "G01 on the deployed build: cmdFifo0 left on - expect missing triangles (11-12: 9/31)"
+  },
+  {
+   "id": "recover_sw_red_alert_2_yuri_s_revenge",
+   "kind": "recover",
+   "require_stale": true,
+   "note": "vcrctl reset-engine on a stale FIFO (the G01 guard's cure), registers read back"
+  },
+  {
+   "id": "g01_cured_sw_red_alert_2_yuri_s_revenge",
+   "kind": "tool",
+   "require_prev_ran": true,
+   "group": "g01_cured",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "after reset-engine, no mode set in between: expect 40/0 (never measured before)"
+  },
+  {
+   "id": "sw_redneck_rampage_rides_again",
+   "kind": "lan_sweep",
+   "only": "^Redneck\\ Rampage\\ \\-\\ Rides\\ Again$",
+   "shots": "30,60",
+   "timeout": 1500,
+   "note": "Redneck Rampage - Rides Again"
+  },
+  {
+   "id": "g01_confirm_sw_redneck_rampage_rides_again",
+   "kind": "tool",
+   "require_stale": true,
+   "group": "g01_confirm",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "G01 on the deployed build: cmdFifo0 left on - expect missing triangles (11-12: 9/31)"
+  },
+  {
+   "id": "recover_sw_redneck_rampage_rides_again",
+   "kind": "recover",
+   "require_stale": true,
+   "note": "vcrctl reset-engine on a stale FIFO (the G01 guard's cure), registers read back"
+  },
+  {
+   "id": "g01_cured_sw_redneck_rampage_rides_again",
+   "kind": "tool",
+   "require_prev_ran": true,
+   "group": "g01_cured",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "after reset-engine, no mode set in between: expect 40/0 (never measured before)"
+  },
+  {
+   "id": "sw_redneck_rampage_route_66",
+   "kind": "lan_sweep",
+   "only": "^Redneck\\ Rampage\\ \\-\\ Route\\ 66$",
+   "shots": "30,60",
+   "timeout": 1500,
+   "note": "Redneck Rampage - Route 66"
+  },
+  {
+   "id": "g01_confirm_sw_redneck_rampage_route_66",
+   "kind": "tool",
+   "require_stale": true,
+   "group": "g01_confirm",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "G01 on the deployed build: cmdFifo0 left on - expect missing triangles (11-12: 9/31)"
+  },
+  {
+   "id": "recover_sw_redneck_rampage_route_66",
+   "kind": "recover",
+   "require_stale": true,
+   "note": "vcrctl reset-engine on a stale FIFO (the G01 guard's cure), registers read back"
+  },
+  {
+   "id": "g01_cured_sw_redneck_rampage_route_66",
+   "kind": "tool",
+   "require_prev_ran": true,
+   "group": "g01_cured",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "after reset-engine, no mode set in between: expect 40/0 (never measured before)"
+  },
+  {
+   "id": "sw_redneck_rampage",
+   "kind": "lan_sweep",
+   "only": "^Redneck\\ Rampage$",
+   "shots": "30,60",
+   "timeout": 1500,
+   "note": "Redneck Rampage"
+  },
+  {
+   "id": "g01_confirm_sw_redneck_rampage",
+   "kind": "tool",
+   "require_stale": true,
+   "group": "g01_confirm",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "G01 on the deployed build: cmdFifo0 left on - expect missing triangles (11-12: 9/31)"
+  },
+  {
+   "id": "recover_sw_redneck_rampage",
+   "kind": "recover",
+   "require_stale": true,
+   "note": "vcrctl reset-engine on a stale FIFO (the G01 guard's cure), registers read back"
+  },
+  {
+   "id": "g01_cured_sw_redneck_rampage",
+   "kind": "tool",
+   "require_prev_ran": true,
+   "group": "g01_cured",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "after reset-engine, no mode set in between: expect 40/0 (never measured before)"
+  },
+  {
+   "id": "sw_return_to_castle_wolfenstein",
+   "kind": "lan_sweep",
+   "only": "^Return\\ to\\ Castle\\ Wolfenstein$",
+   "shots": "30,60",
+   "timeout": 1500,
+   "note": "Return to Castle Wolfenstein"
+  },
+  {
+   "id": "postgl_d3d_sw_return_to_castle_wolfenstein",
+   "kind": "tool",
+   "require_stale": false,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "windowed D3D after this GL engine, FIFO clean: expect 42/0 (G03 leftover 3D state)"
+  },
+  {
+   "id": "g01_confirm_sw_return_to_castle_wolfenstein",
+   "kind": "tool",
+   "require_stale": true,
+   "group": "g01_confirm",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "G01 on the deployed build: cmdFifo0 left on - expect missing triangles (11-12: 9/31)"
+  },
+  {
+   "id": "recover_sw_return_to_castle_wolfenstein",
+   "kind": "recover",
+   "require_stale": true,
+   "note": "vcrctl reset-engine on a stale FIFO (the G01 guard's cure), registers read back"
+  },
+  {
+   "id": "g01_cured_sw_return_to_castle_wolfenstein",
+   "kind": "tool",
+   "require_prev_ran": true,
+   "group": "g01_cured",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "after reset-engine, no mode set in between: expect 40/0 (never measured before)"
+  },
+  {
+   "id": "sw_serious_sam_the_first_encounter",
+   "kind": "lan_sweep",
+   "only": "^Serious\\ Sam\\ \\-\\ The\\ First\\ Encounter$",
+   "shots": "30,60",
+   "timeout": 1500,
+   "note": "Serious Sam - The First Encounter"
+  },
+  {
+   "id": "postgl_d3d_sw_serious_sam_the_first_encounter",
+   "kind": "tool",
+   "require_stale": false,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "windowed D3D after this GL engine, FIFO clean: expect 42/0 (G03 leftover 3D state)"
+  },
+  {
+   "id": "g01_confirm_sw_serious_sam_the_first_encounter",
+   "kind": "tool",
+   "require_stale": true,
+   "group": "g01_confirm",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "G01 on the deployed build: cmdFifo0 left on - expect missing triangles (11-12: 9/31)"
+  },
+  {
+   "id": "recover_sw_serious_sam_the_first_encounter",
+   "kind": "recover",
+   "require_stale": true,
+   "note": "vcrctl reset-engine on a stale FIFO (the G01 guard's cure), registers read back"
+  },
+  {
+   "id": "g01_cured_sw_serious_sam_the_first_encounter",
+   "kind": "tool",
+   "require_prev_ran": true,
+   "group": "g01_cured",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "after reset-engine, no mode set in between: expect 40/0 (never measured before)"
+  },
+  {
+   "id": "sw_serious_sam_the_second_encounter",
+   "kind": "lan_sweep",
+   "only": "^Serious\\ Sam\\ \\-\\ The\\ Second\\ Encounter$",
+   "shots": "30,60",
+   "timeout": 1500,
+   "note": "Serious Sam - The Second Encounter"
+  },
+  {
+   "id": "postgl_d3d_sw_serious_sam_the_second_encounter",
+   "kind": "tool",
+   "require_stale": false,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "windowed D3D after this GL engine, FIFO clean: expect 42/0 (G03 leftover 3D state)"
+  },
+  {
+   "id": "g01_confirm_sw_serious_sam_the_second_encounter",
+   "kind": "tool",
+   "require_stale": true,
+   "group": "g01_confirm",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "G01 on the deployed build: cmdFifo0 left on - expect missing triangles (11-12: 9/31)"
+  },
+  {
+   "id": "recover_sw_serious_sam_the_second_encounter",
+   "kind": "recover",
+   "require_stale": true,
+   "note": "vcrctl reset-engine on a stale FIFO (the G01 guard's cure), registers read back"
+  },
+  {
+   "id": "g01_cured_sw_serious_sam_the_second_encounter",
+   "kind": "tool",
+   "require_prev_ran": true,
+   "group": "g01_cured",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "after reset-engine, no mode set in between: expect 40/0 (never measured before)"
+  },
+  {
+   "id": "sw_shadow_warrior_twin_dragon",
+   "kind": "lan_sweep",
+   "only": "^Shadow\\ Warrior\\ \\-\\ Twin\\ Dragon$",
+   "shots": "30,60",
+   "timeout": 1500,
+   "note": "Shadow Warrior - Twin Dragon"
+  },
+  {
+   "id": "g01_confirm_sw_shadow_warrior_twin_dragon",
+   "kind": "tool",
+   "require_stale": true,
+   "group": "g01_confirm",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "G01 on the deployed build: cmdFifo0 left on - expect missing triangles (11-12: 9/31)"
+  },
+  {
+   "id": "recover_sw_shadow_warrior_twin_dragon",
+   "kind": "recover",
+   "require_stale": true,
+   "note": "vcrctl reset-engine on a stale FIFO (the G01 guard's cure), registers read back"
+  },
+  {
+   "id": "g01_cured_sw_shadow_warrior_twin_dragon",
+   "kind": "tool",
+   "require_prev_ran": true,
+   "group": "g01_cured",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "after reset-engine, no mode set in between: expect 40/0 (never measured before)"
+  },
+  {
+   "id": "sw_shadow_warrior_wanton_destruction",
+   "kind": "lan_sweep",
+   "only": "^Shadow\\ Warrior\\ \\-\\ Wanton\\ Destruction$",
+   "shots": "30,60",
+   "timeout": 1500,
+   "note": "Shadow Warrior - Wanton Destruction"
+  },
+  {
+   "id": "g01_confirm_sw_shadow_warrior_wanton_destruction",
+   "kind": "tool",
+   "require_stale": true,
+   "group": "g01_confirm",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "G01 on the deployed build: cmdFifo0 left on - expect missing triangles (11-12: 9/31)"
+  },
+  {
+   "id": "recover_sw_shadow_warrior_wanton_destruction",
+   "kind": "recover",
+   "require_stale": true,
+   "note": "vcrctl reset-engine on a stale FIFO (the G01 guard's cure), registers read back"
+  },
+  {
+   "id": "g01_cured_sw_shadow_warrior_wanton_destruction",
+   "kind": "tool",
+   "require_prev_ran": true,
+   "group": "g01_cured",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "after reset-engine, no mode set in between: expect 40/0 (never measured before)"
+  },
+  {
+   "id": "sw_shadow_warrior",
+   "kind": "lan_sweep",
+   "only": "^Shadow\\ Warrior$",
+   "shots": "30,60",
+   "timeout": 1500,
+   "note": "Shadow Warrior"
+  },
+  {
+   "id": "g01_confirm_sw_shadow_warrior",
+   "kind": "tool",
+   "require_stale": true,
+   "group": "g01_confirm",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "G01 on the deployed build: cmdFifo0 left on - expect missing triangles (11-12: 9/31)"
+  },
+  {
+   "id": "recover_sw_shadow_warrior",
+   "kind": "recover",
+   "require_stale": true,
+   "note": "vcrctl reset-engine on a stale FIFO (the G01 guard's cure), registers read back"
+  },
+  {
+   "id": "g01_cured_sw_shadow_warrior",
+   "kind": "tool",
+   "require_prev_ran": true,
+   "group": "g01_cured",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "after reset-engine, no mode set in between: expect 40/0 (never measured before)"
+  },
+  {
+   "id": "sw_sin_software_mode_for_newer_cards",
+   "kind": "lan_sweep",
+   "only": "^SiN\\ \\-\\ software\\ mode\\ for\\ newer\\ cards$",
+   "shots": "30,60",
+   "timeout": 1500,
+   "note": "SiN - software mode for newer cards"
+  },
+  {
+   "id": "g01_confirm_sw_sin_software_mode_for_newer_cards",
+   "kind": "tool",
+   "require_stale": true,
+   "group": "g01_confirm",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "G01 on the deployed build: cmdFifo0 left on - expect missing triangles (11-12: 9/31)"
+  },
+  {
+   "id": "recover_sw_sin_software_mode_for_newer_cards",
+   "kind": "recover",
+   "require_stale": true,
+   "note": "vcrctl reset-engine on a stale FIFO (the G01 guard's cure), registers read back"
+  },
+  {
+   "id": "g01_cured_sw_sin_software_mode_for_newer_cards",
+   "kind": "tool",
+   "require_prev_ran": true,
+   "group": "g01_cured",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "after reset-engine, no mode set in between: expect 40/0 (never measured before)"
+  },
+  {
+   "id": "sw_sin_wages_of_sin",
+   "kind": "lan_sweep",
+   "only": "^SiN\\ \\-\\ Wages\\ of\\ SiN$",
+   "shots": "30,60",
+   "timeout": 1500,
+   "note": "SiN - Wages of SiN"
+  },
+  {
+   "id": "g01_confirm_sw_sin_wages_of_sin",
+   "kind": "tool",
+   "require_stale": true,
+   "group": "g01_confirm",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "G01 on the deployed build: cmdFifo0 left on - expect missing triangles (11-12: 9/31)"
+  },
+  {
+   "id": "recover_sw_sin_wages_of_sin",
+   "kind": "recover",
+   "require_stale": true,
+   "note": "vcrctl reset-engine on a stale FIFO (the G01 guard's cure), registers read back"
+  },
+  {
+   "id": "g01_cured_sw_sin_wages_of_sin",
+   "kind": "tool",
+   "require_prev_ran": true,
+   "group": "g01_cured",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "after reset-engine, no mode set in between: expect 40/0 (never measured before)"
+  },
+  {
+   "id": "sw_sin",
+   "kind": "lan_sweep",
+   "only": "^SiN$",
+   "shots": "30,60",
+   "timeout": 1500,
+   "note": "SiN"
+  },
+  {
+   "id": "postgl_d3d_sw_sin",
+   "kind": "tool",
+   "require_stale": false,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "windowed D3D after this GL engine, FIFO clean: expect 42/0 (G03 leftover 3D state)"
+  },
+  {
+   "id": "g01_confirm_sw_sin",
+   "kind": "tool",
+   "require_stale": true,
+   "group": "g01_confirm",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "G01 on the deployed build: cmdFifo0 left on - expect missing triangles (11-12: 9/31)"
+  },
+  {
+   "id": "recover_sw_sin",
+   "kind": "recover",
+   "require_stale": true,
+   "note": "vcrctl reset-engine on a stale FIFO (the G01 guard's cure), registers read back"
+  },
+  {
+   "id": "g01_cured_sw_sin",
+   "kind": "tool",
+   "require_prev_ran": true,
+   "group": "g01_cured",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "after reset-engine, no mode set in between: expect 40/0 (never measured before)"
+  },
+  {
+   "id": "sw_soldier_of_fortune_ii",
+   "kind": "lan_sweep",
+   "only": "^Soldier\\ of\\ Fortune\\ II$",
+   "shots": "30,60",
+   "timeout": 1500,
+   "note": "Soldier of Fortune II"
+  },
+  {
+   "id": "postgl_d3d_sw_soldier_of_fortune_ii",
+   "kind": "tool",
+   "require_stale": false,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "windowed D3D after this GL engine, FIFO clean: expect 42/0 (G03 leftover 3D state)"
+  },
+  {
+   "id": "g01_confirm_sw_soldier_of_fortune_ii",
+   "kind": "tool",
+   "require_stale": true,
+   "group": "g01_confirm",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "G01 on the deployed build: cmdFifo0 left on - expect missing triangles (11-12: 9/31)"
+  },
+  {
+   "id": "recover_sw_soldier_of_fortune_ii",
+   "kind": "recover",
+   "require_stale": true,
+   "note": "vcrctl reset-engine on a stale FIFO (the G01 guard's cure), registers read back"
+  },
+  {
+   "id": "g01_cured_sw_soldier_of_fortune_ii",
+   "kind": "tool",
+   "require_prev_ran": true,
+   "group": "g01_cured",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "after reset-engine, no mode set in between: expect 40/0 (never measured before)"
+  },
+  {
+   "id": "sw_starcraft_brood_war",
+   "kind": "lan_sweep",
+   "only": "^StarCraft\\ \\-\\ Brood\\ War$",
+   "shots": "30,60",
+   "timeout": 1500,
+   "note": "StarCraft - Brood War"
+  },
+  {
+   "id": "g01_confirm_sw_starcraft_brood_war",
+   "kind": "tool",
+   "require_stale": true,
+   "group": "g01_confirm",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "G01 on the deployed build: cmdFifo0 left on - expect missing triangles (11-12: 9/31)"
+  },
+  {
+   "id": "recover_sw_starcraft_brood_war",
+   "kind": "recover",
+   "require_stale": true,
+   "note": "vcrctl reset-engine on a stale FIFO (the G01 guard's cure), registers read back"
+  },
+  {
+   "id": "g01_cured_sw_starcraft_brood_war",
+   "kind": "tool",
+   "require_prev_ran": true,
+   "group": "g01_cured",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "after reset-engine, no mode set in between: expect 40/0 (never measured before)"
+  },
+  {
+   "id": "sw_starcraft",
+   "kind": "lan_sweep",
+   "only": "^StarCraft$",
+   "shots": "30,60",
+   "timeout": 1500,
+   "note": "StarCraft"
+  },
+  {
+   "id": "g01_confirm_sw_starcraft",
+   "kind": "tool",
+   "require_stale": true,
+   "group": "g01_confirm",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "G01 on the deployed build: cmdFifo0 left on - expect missing triangles (11-12: 9/31)"
+  },
+  {
+   "id": "recover_sw_starcraft",
+   "kind": "recover",
+   "require_stale": true,
+   "note": "vcrctl reset-engine on a stale FIFO (the G01 guard's cure), registers read back"
+  },
+  {
+   "id": "g01_cured_sw_starcraft",
+   "kind": "tool",
+   "require_prev_ran": true,
+   "group": "g01_cured",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "after reset-engine, no mode set in between: expect 40/0 (never measured before)"
+  },
+  {
+   "id": "sw_the_elder_scrolls_ii_daggerfall",
+   "kind": "lan_sweep",
+   "only": "^The\\ Elder\\ Scrolls\\ II\\ \\-\\ Daggerfall$",
+   "shots": "30,60",
+   "timeout": 1500,
+   "note": "The Elder Scrolls II - Daggerfall"
+  },
+  {
+   "id": "g01_confirm_sw_the_elder_scrolls_ii_daggerfall",
+   "kind": "tool",
+   "require_stale": true,
+   "group": "g01_confirm",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "G01 on the deployed build: cmdFifo0 left on - expect missing triangles (11-12: 9/31)"
+  },
+  {
+   "id": "recover_sw_the_elder_scrolls_ii_daggerfall",
+   "kind": "recover",
+   "require_stale": true,
+   "note": "vcrctl reset-engine on a stale FIFO (the G01 guard's cure), registers read back"
+  },
+  {
+   "id": "g01_cured_sw_the_elder_scrolls_ii_daggerfall",
+   "kind": "tool",
+   "require_prev_ran": true,
+   "group": "g01_cured",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "after reset-engine, no mode set in between: expect 40/0 (never measured before)"
+  },
+  {
+   "id": "sw_the_specialists",
+   "kind": "lan_sweep",
+   "only": "^The\\ Specialists$",
+   "shots": "30,60",
+   "timeout": 1500,
+   "note": "The Specialists"
+  },
+  {
+   "id": "g01_confirm_sw_the_specialists",
+   "kind": "tool",
+   "require_stale": true,
+   "group": "g01_confirm",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "G01 on the deployed build: cmdFifo0 left on - expect missing triangles (11-12: 9/31)"
+  },
+  {
+   "id": "recover_sw_the_specialists",
+   "kind": "recover",
+   "require_stale": true,
+   "note": "vcrctl reset-engine on a stale FIFO (the G01 guard's cure), registers read back"
+  },
+  {
+   "id": "g01_cured_sw_the_specialists",
+   "kind": "tool",
+   "require_prev_ran": true,
+   "group": "g01_cured",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "after reset-engine, no mode set in between: expect 40/0 (never measured before)"
+  },
+  {
+   "id": "sw_tribes_2_solo_and_lan",
+   "kind": "lan_sweep",
+   "only": "^Tribes\\ 2\\ Solo\\ and\\ LAN$",
+   "shots": "30,60",
+   "timeout": 1500,
+   "note": "Tribes 2 Solo and LAN"
+  },
+  {
+   "id": "postgl_d3d_sw_tribes_2_solo_and_lan",
+   "kind": "tool",
+   "require_stale": false,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "windowed D3D after this GL engine, FIFO clean: expect 42/0 (G03 leftover 3D state)"
+  },
+  {
+   "id": "g01_confirm_sw_tribes_2_solo_and_lan",
+   "kind": "tool",
+   "require_stale": true,
+   "group": "g01_confirm",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "G01 on the deployed build: cmdFifo0 left on - expect missing triangles (11-12: 9/31)"
+  },
+  {
+   "id": "recover_sw_tribes_2_solo_and_lan",
+   "kind": "recover",
+   "require_stale": true,
+   "note": "vcrctl reset-engine on a stale FIFO (the G01 guard's cure), registers read back"
+  },
+  {
+   "id": "g01_cured_sw_tribes_2_solo_and_lan",
+   "kind": "tool",
+   "require_prev_ran": true,
+   "group": "g01_cured",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "after reset-engine, no mode set in between: expect 40/0 (never measured before)"
+  },
+  {
+   "id": "sw_turok_2_multiplayer",
+   "kind": "lan_sweep",
+   "only": "^Turok\\ 2\\ \\-\\ Multiplayer$",
+   "shots": "30,60",
+   "timeout": 1500,
+   "note": "Turok 2 - Multiplayer"
+  },
+  {
+   "id": "g01_confirm_sw_turok_2_multiplayer",
+   "kind": "tool",
+   "require_stale": true,
+   "group": "g01_confirm",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "G01 on the deployed build: cmdFifo0 left on - expect missing triangles (11-12: 9/31)"
+  },
+  {
+   "id": "recover_sw_turok_2_multiplayer",
+   "kind": "recover",
+   "require_stale": true,
+   "note": "vcrctl reset-engine on a stale FIFO (the G01 guard's cure), registers read back"
+  },
+  {
+   "id": "g01_cured_sw_turok_2_multiplayer",
+   "kind": "tool",
+   "require_prev_ran": true,
+   "group": "g01_cured",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "after reset-engine, no mode set in between: expect 40/0 (never measured before)"
+  },
+  {
+   "id": "sw_unreal_gold",
+   "kind": "lan_sweep",
+   "only": "^Unreal\\ Gold$",
+   "shots": "30,60",
+   "timeout": 1500,
+   "note": "Unreal Gold"
+  },
+  {
+   "id": "postgl_d3d_sw_unreal_gold",
+   "kind": "tool",
+   "require_stale": false,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "windowed D3D after this GL engine, FIFO clean: expect 42/0 (G03 leftover 3D state)"
+  },
+  {
+   "id": "g01_confirm_sw_unreal_gold",
+   "kind": "tool",
+   "require_stale": true,
+   "group": "g01_confirm",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "G01 on the deployed build: cmdFifo0 left on - expect missing triangles (11-12: 9/31)"
+  },
+  {
+   "id": "recover_sw_unreal_gold",
+   "kind": "recover",
+   "require_stale": true,
+   "note": "vcrctl reset-engine on a stale FIFO (the G01 guard's cure), registers read back"
+  },
+  {
+   "id": "g01_cured_sw_unreal_gold",
+   "kind": "tool",
+   "require_prev_ran": true,
+   "group": "g01_cured",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "after reset-engine, no mode set in between: expect 40/0 (never measured before)"
+  },
+  {
+   "id": "sw_unreal_tournament_3dfx_voodoo",
+   "kind": "lan_sweep",
+   "only": "^Unreal\\ Tournament\\ \\-\\ 3dfx\\ Voodoo$",
+   "shots": "30,60",
+   "timeout": 1500,
+   "note": "Unreal Tournament - 3dfx Voodoo"
+  },
+  {
+   "id": "postgl_d3d_sw_unreal_tournament_3dfx_voodoo",
+   "kind": "tool",
+   "require_stale": false,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "windowed D3D after this GL engine, FIFO clean: expect 42/0 (G03 leftover 3D state)"
+  },
+  {
+   "id": "g01_confirm_sw_unreal_tournament_3dfx_voodoo",
+   "kind": "tool",
+   "require_stale": true,
+   "group": "g01_confirm",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "G01 on the deployed build: cmdFifo0 left on - expect missing triangles (11-12: 9/31)"
+  },
+  {
+   "id": "recover_sw_unreal_tournament_3dfx_voodoo",
+   "kind": "recover",
+   "require_stale": true,
+   "note": "vcrctl reset-engine on a stale FIFO (the G01 guard's cure), registers read back"
+  },
+  {
+   "id": "g01_cured_sw_unreal_tournament_3dfx_voodoo",
+   "kind": "tool",
+   "require_prev_ran": true,
+   "group": "g01_cured",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "after reset-engine, no mode set in between: expect 40/0 (never measured before)"
+  },
+  {
+   "id": "sw_warcraft_orcs_and_humans",
+   "kind": "lan_sweep",
+   "only": "^Warcraft\\ \\-\\ Orcs\\ and\\ Humans$",
+   "shots": "30,60",
+   "timeout": 1500,
+   "note": "Warcraft - Orcs and Humans"
+  },
+  {
+   "id": "g01_confirm_sw_warcraft_orcs_and_humans",
+   "kind": "tool",
+   "require_stale": true,
+   "group": "g01_confirm",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "G01 on the deployed build: cmdFifo0 left on - expect missing triangles (11-12: 9/31)"
+  },
+  {
+   "id": "recover_sw_warcraft_orcs_and_humans",
+   "kind": "recover",
+   "require_stale": true,
+   "note": "vcrctl reset-engine on a stale FIFO (the G01 guard's cure), registers read back"
+  },
+  {
+   "id": "g01_cured_sw_warcraft_orcs_and_humans",
+   "kind": "tool",
+   "require_prev_ran": true,
+   "group": "g01_cured",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "after reset-engine, no mode set in between: expect 40/0 (never measured before)"
+  },
+  {
+   "id": "sw_warcraft_ii_battle_net_edition",
+   "kind": "lan_sweep",
+   "only": "^Warcraft\\ II\\ \\-\\ Battle\\.net\\ Edition$",
+   "shots": "30,60",
+   "timeout": 1500,
+   "note": "Warcraft II - Battle.net Edition"
+  },
+  {
+   "id": "g01_confirm_sw_warcraft_ii_battle_net_edition",
+   "kind": "tool",
+   "require_stale": true,
+   "group": "g01_confirm",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "G01 on the deployed build: cmdFifo0 left on - expect missing triangles (11-12: 9/31)"
+  },
+  {
+   "id": "recover_sw_warcraft_ii_battle_net_edition",
+   "kind": "recover",
+   "require_stale": true,
+   "note": "vcrctl reset-engine on a stale FIFO (the G01 guard's cure), registers read back"
+  },
+  {
+   "id": "g01_cured_sw_warcraft_ii_battle_net_edition",
+   "kind": "tool",
+   "require_prev_ran": true,
+   "group": "g01_cured",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "after reset-engine, no mode set in between: expect 40/0 (never measured before)"
+  },
+  {
+   "id": "soak_q3_1200",
+   "kind": "lan_check",
+   "titles": "q3",
+   "phases": "soak",
+   "soak": 1200,
+   "timeout": 2400,
+   "note": ""
+  },
+  {
+   "id": "g01_confirm_soak_q3_1200",
+   "kind": "tool",
+   "require_stale": true,
+   "group": "g01_confirm",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "G01 on the deployed build: cmdFifo0 left on - expect missing triangles (11-12: 9/31)"
+  },
+  {
+   "id": "recover_soak_q3_1200",
+   "kind": "recover",
+   "require_stale": true,
+   "note": "vcrctl reset-engine on a stale FIFO (the G01 guard's cure), registers read back"
+  },
+  {
+   "id": "g01_cured_soak_q3_1200",
+   "kind": "tool",
+   "require_prev_ran": true,
+   "group": "g01_cured",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "after reset-engine, no mode set in between: expect 40/0 (never measured before)"
+  },
+  {
+   "id": "soak_cs16_1800",
+   "kind": "lan_check",
+   "titles": "cs16",
+   "phases": "soak",
+   "soak": 1800,
+   "timeout": 3000,
+   "note": "long multiplayer soak (the CS server changes map every 20 min)"
+  },
+  {
+   "id": "g01_confirm_soak_cs16_1800",
+   "kind": "tool",
+   "require_stale": true,
+   "group": "g01_confirm",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "G01 on the deployed build: cmdFifo0 left on - expect missing triangles (11-12: 9/31)"
+  },
+  {
+   "id": "recover_soak_cs16_1800",
+   "kind": "recover",
+   "require_stale": true,
+   "note": "vcrctl reset-engine on a stale FIFO (the G01 guard's cure), registers read back"
+  },
+  {
+   "id": "g01_cured_soak_cs16_1800",
+   "kind": "tool",
+   "require_prev_ran": true,
+   "group": "g01_cured",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "after reset-engine, no mode set in between: expect 40/0 (never measured before)"
+  },
+  {
+   "id": "soak_ut99_1500",
+   "kind": "lan_check",
+   "titles": "ut99",
+   "phases": "soak",
+   "soak": 1500,
+   "timeout": 2700,
+   "note": ""
+  },
+  {
+   "id": "g01_confirm_soak_ut99_1500",
+   "kind": "tool",
+   "require_stale": true,
+   "group": "g01_confirm",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "G01 on the deployed build: cmdFifo0 left on - expect missing triangles (11-12: 9/31)"
+  },
+  {
+   "id": "recover_soak_ut99_1500",
+   "kind": "recover",
+   "require_stale": true,
+   "note": "vcrctl reset-engine on a stale FIFO (the G01 guard's cure), registers read back"
+  },
+  {
+   "id": "g01_cured_soak_ut99_1500",
+   "kind": "tool",
+   "require_prev_ran": true,
+   "group": "g01_cured",
+   "once": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "--full",
+    "--res",
+    "1024x768",
+    "--bpp",
+    "32",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "after reset-engine, no mode set in between: expect 40/0 (never measured before)"
+  }
+ ]
+}
