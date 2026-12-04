@@ -139,13 +139,20 @@ def _quake_family(port, payload, host_key, map_key, timeout, host, info_line=1,
     Player lines are `<score> <ping> "<name>"`, and **ping 0 means a bot** --
     the only way to tell a bot-filled arena from a busy one on an engine that,
     unlike GoldSrc, has no bot count of its own.
+
+    **Ping 999 means a client that is not in the game YET.** id Tech 3's
+    SV_CalcPings gives 999 to any client that is not CS_ACTIVE, and SVC_Status
+    lists every client from CS_CONNECTED on - so a client still loading the map
+    is listed, at 999, until its first usercmd after the load (OpenJK
+    codemp/server/sv_main.cpp, the same in Q3 1.32). `loading` counts those;
+    they are humans, just not playing yet. QuakeWorld lines never match here.
     """
     data, rtt = _ask(port, payload, timeout, host)
     if not data:
         return None
     lines = data[4:].decode("latin-1", "replace").split("\n")
     info = _infostring(lines[info_line]) if len(lines) > info_line else {}
-    players = bots = 0
+    players = bots = loading = 0
     for line in lines[info_line + 1:]:
         line = line.strip().strip("\x00").strip()
         if not line:
@@ -158,11 +165,14 @@ def _quake_family(port, payload, host_key, map_key, timeout, host, info_line=1,
         match = _PLAYER_RE.match(line)
         if match and int(match.group(2)) == 0:
             bots += 1
+        elif match and int(match.group(2)) == 999:
+            loading += 1
     out = {
         "name": info.get(host_key, "?"),
         "map": info.get(map_key, "?"),
         "players": players,
         "bots": bots,
+        "loading": loading,
         "rtt_ms": rtt,
     }
     for key in ("sv_maxclients", "maxclients"):

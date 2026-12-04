@@ -75,6 +75,60 @@ def server_humans(t, server):
     except Exception:
         return None
     return None if not r else max(0, r.get("players", 0) - r.get("bots", 0))
+def server_active_humans(t, server):
+    """Humans the fleet server has IN the game, or None: id Tech 3 lists a
+    client from the moment it connects but reports ping 999 until it is
+    CS_ACTIVE (its first usercmd after the map load), so a loading client is
+    `loading`, not active. Only meaningful for server_probe "q3"."""
+    if getattr(t, "server_probe", None) != "q3" or not server:
+        return None
+    try:
+        r = _load_gameservers().probe_q3(t.port, timeout=2.0, host=server)
+    except Exception:
+        return None
+    if not r:
+        return None
+    return max(0, r.get("players", 0) - r.get("bots", 0) - r.get("loading", 0))
+
+
+# A host key may carry a gate: (at, key, "active") is sent no earlier than `at`
+# AND only once the server has the client in the game, GATE_SETTLE s after it
+# first did. A fixed-time key into a game that is still loading is not a key
+# for the game: JKA's ESC at 58 s landed in the map load and disconnected the
+# client (12-04, notes.json gl_jka_soak).
+GATE_SETTLE = 5       # s after the server first has the client active
+GATE_MAX = 120        # s past its time before a gated key is given up
+
+
+def due_keys(keys, el, active_at, settle=GATE_SETTLE, give_up=GATE_MAX):
+    """The host keys due at `el` seconds into the run.
+
+    keys: [(at, key) or (at, key, gate)], in time order. active_at: when the
+    server first had the client active (None = not yet). Returns (due, left):
+    due is [(key, note)] in order (note None = send it, else why it was
+    dropped). Every key after a gated one moves by the gate's delay, so the
+    shots keep their spacing and the quit still comes `soak - at` after it."""
+    due, left = [], list(keys)
+    while left and el >= left[0][0]:
+        at, key, *gate = left[0]
+        if gate:
+            if active_at is None:
+                if el - at > give_up:
+                    left.pop(0)
+                    due.append((key, "skipped, the server never had the client in the game"))
+                    continue
+                break
+            if el < active_at + settle:
+                break
+            shift = el - at
+            left = [(a + shift, k, *g) for a, k, *g in left[1:]]
+            due.append((key, None))
+            continue
+        left.pop(0)
+        due.append((key, None))
+    return due, left
+
+
 Box = bench.Box
 DRWTSN = r"C:\Documents and Settings\All Users\Application Data\Microsoft\Dr Watson\drwtsn32.log"
 
@@ -427,9 +481,13 @@ class JediAcademyMP(SoF2MP):
     def host_keys(self, phase, soak, shots):
         # JA opens its Player Configuration menu on joining (measured on .124:
         # the first map-cycle shot shows it), and a menu takes the keys - F10
-        # and F9 did nothing for a whole soak. Escape closes it first.
+        # and F9 did nothing for a whole soak. Escape closes it first - but
+        # only once the client is IN: an ESC during the map load is
+        # CL_Disconnect_f, and at a fixed 55 s it landed in a slower load
+        # (12-04: 'ERROR: Disconnected from server', the server lost the
+        # player). So it waits for the server's own word (ping no longer 999).
         keys = super().host_keys(phase, soak, shots)
-        return [(55, "ESC")] + keys if keys else keys
+        return [(30, "ESC", "active")] + keys if keys else keys
 
     def launcher_args(self, env):
         return (f"+set r_mode -1 +set r_customwidth {env['FR_W']} +set r_customheight {env['FR_H']} "
@@ -984,6 +1042,7 @@ async def run_phase(box, t, env, phase, args, outdir):
     rec["keys_sent"] = []
     done_re = getattr(t, "done_re", {}).get(phase)
     polled = 0.0
+    active_at, active_polled = None, -99.0
     while True:
         await asyncio.sleep(5)
         if phase == "soak" and time.time() - polled >= 30:
@@ -999,8 +1058,19 @@ async def run_phase(box, t, env, phase, args, outdir):
                 rec["keys_sent"].append(f"{t.quit_key}@done:{out.strip()[:20]}")
                 done_re = None
         el0 = time.time() - started
-        while keys and el0 >= keys[0][0]:
-            at, k = keys.pop(0)
+        if (keys and len(keys[0]) > 2 and el0 >= keys[0][0] and active_at is None
+                and el0 - active_polled >= 5):
+            # a gated key is due: ask the server whether the client is in yet
+            active_polled = el0
+            a = await asyncio.to_thread(server_active_humans, t, args.server)
+            rec.setdefault("server_active", []).append(f"{int(el0)}s:{a}")
+            if a:
+                active_at = el0
+        due, keys = due_keys(keys, el0, active_at)
+        for k, note in due:
+            if note:
+                rec["keys_sent"].append(f"{k}@{int(el0)}s:{note}")
+                continue
             if k.startswith("?"):
                 # only into a live game: a key that misses it lands on the desktop
                 k = k[1:]

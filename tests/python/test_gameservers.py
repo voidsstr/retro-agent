@@ -132,6 +132,28 @@ def test_q3_counts_players_and_separates_bots_by_ping_zero(canned):
     assert info["bots"] == 2      # the two rows with ping 0
 
 
+def test_q3_counts_a_client_still_loading_as_loading_not_as_a_bot(canned):
+    """id Tech 3 lists a client from CS_CONNECTED on but reports ping 999
+    until it is CS_ACTIVE (SV_CalcPings), i.e. while it loads the map. That
+    is how lan_check knows a JKA client is in the game before it presses ESC:
+    an ESC during the load disconnects it (12-04)."""
+    canned(b"\xff\xff\xff\xffstatusResponse\n"
+           b"\\sv_hostname\\JKA\\mapname\\mp/ffa1\\sv_maxclients\\16\n"
+           b'0 999 "Player"\n'
+           b'3 0 "Kyle"\n'
+           b'1 0 "Jan"\n')
+    info = gameservers.probe_q3(29070)
+    assert info["players"] == 3
+    assert info["bots"] == 2
+    assert info["loading"] == 1
+    canned(b"\xff\xff\xff\xffstatusResponse\n"
+           b"\\sv_hostname\\JKA\\mapname\\mp/ffa1\\sv_maxclients\\16\n"
+           b'0 12 "Player"\n'
+           b'3 0 "Kyle"\n')
+    info = gameservers.probe_q3(29070)
+    assert (info["players"], info["bots"], info["loading"]) == (2, 1, 0)
+
+
 def test_q2_uses_its_own_keys(canned):
     canned(Q2)
     info = gameservers.probe_q2(27910)
