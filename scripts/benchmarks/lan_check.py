@@ -222,6 +222,46 @@ async def file_size(box, path):
         return 0
 
 
+DISC_MOUNTERS = (r"C:\Program Files\WinCDEmu\batchmnt.exe",)
+
+
+async def disc_drive(box, marker):
+    """The drive holding a title's disc, or None. The MARKER file decides, as
+    the last resort of the launcher's own :finddisc does - not the volume
+    label: the launcher's first test is `vol | find /i "<VOLID>"`, a
+    substring, and SoF 2's disc label 'sofii_1' contains SoF's VOLID 'SOF', so
+    a mounted SoF 2 disc passes for SoF's (read from the images' PVDs
+    2026-12-04; JKA's label is 'JEDIACAD_1', not its VOLID 'JEDIACAD')."""
+    out = await box.exec_(
+        'cmd /c for %d in (D E F G H I J K L M N O P Q R S T U V W X Y Z) do '
+        f'@if exist "%d:\\{marker}" echo DISC %d:', timeout=60)
+    m = re.search(r"^DISC (\w):", out, re.M)
+    return m.group(1) if m else None
+
+
+async def mount_disc(box, image, marker, mounters=DISC_MOUNTERS):
+    """Mount a title's staged disc image the way its launcher does, and wait
+    for the disc to appear. None when it is there, else why not - and then the
+    phase is not run, because the game would only stop at its CD check."""
+    if await disc_drive(box, marker):
+        return None
+    for m in mounters:
+        if await file_size(box, m) <= 0:
+            continue
+        # cmd /c strips the OUTER pair of quotes when the line holds more
+        # than two, so two quoted paths need one more pair around the lot:
+        # without it cmd ran `C:\Program`, the mounter never started, and
+        # jamp.exe sat at its "insert the disc" prompt (2026-09-28)
+        out = await box.exec_(f'cmd /c ""{m}" "{image}" /wait"', timeout=60)
+        log(f"    mount: {out.strip()[:120]}")
+        for _ in range(15):
+            await asyncio.sleep(2)
+            if await disc_drive(box, marker):
+                return None
+        return f"disc image not mounted - {m} ran and no drive carries {marker}"
+    return f"no disc mounter on the box (looked for {', '.join(mounters)})"
+
+
 async def error_windows(box):
     """Visible windows whose title says a program failed."""
     try:
@@ -469,6 +509,7 @@ class JediAcademyMP(SoF2MP):
     map_cycle = ["mp/ffa1", "mp/ffa3", "mp/ffa5", "mp/ffa1", "mp/ffa3", "mp/ffa5"]
     shot_cmd = "screenshot"
     image = r"C:\Games\JediAcademy\_disc\JediAcademy_CD1.iso"
+    disc_marker = r"GameData\GameData\jamp.exe"     # the launcher's MARKER
     mounter = r"C:\Program Files\WinCDEmu\batchmnt.exe"
     server_probe = "q3"     # the client log never says "entered the game"
 
@@ -499,22 +540,8 @@ class JediAcademyMP(SoF2MP):
             "// written by the launcher at every start - do not edit",
             f'seta r_customwidth "{env["FR_W"]}"', f'seta r_customheight "{env["FR_H"]}"',
             f'seta r_displayRefresh "{env.get("FR_HZ", "0")}"', f'seta cg_fov "{env.get("FR_FOV", "90")}"', ""]))
-        # the disc, as the launcher mounts it; the label decides it is mounted
-        vol = await box.exec_('cmd /c for %d in (D E F G H I J K L M N O P) do @vol %d: 2>nul | find "JEDIACAD"', timeout=60)
-        if "JEDIACAD" not in vol:
-            # cmd /c strips the OUTER pair of quotes when the line holds more
-            # than two, so two quoted paths need one more pair around the lot:
-            # without it cmd ran `C:\Program`, the mounter never started, and
-            # jamp.exe sat at its "insert the disc" prompt (2026-09-28)
-            out = await box.exec_(f'cmd /c ""{self.mounter}" "{self.image}" /wait"', timeout=60)
-            log(f"    mount: {out.strip()[:120]}")
-            for _ in range(15):
-                await asyncio.sleep(2)
-                vol = await box.exec_('cmd /c for %d in (D E F G H I J K L M N O P) do @vol %d: 2>nul | find "JEDIACAD"', timeout=60)
-                if "JEDIACAD" in vol:
-                    break
-        if "JEDIACAD" not in vol:
-            return f"disc image not mounted - no JEDIACAD volume after {self.mounter}"
+        # the disc, as the launcher mounts it
+        return await mount_disc(box, self.image, self.disc_marker, (self.mounter,))
 
 
 def wait_chain(frames):
@@ -601,6 +628,16 @@ class SoF(IdTech2):
     port = 28910
     shot_dir = "scrnshot"
     shot_ext = "tga"
+    image = r"C:\Games\SoldierOfFortune\_disc\sof.cue"
+    disc_marker = r"BIN\SOF.DBD"     # the launcher's MARKER
+
+    async def prepare(self, box, env):
+        # No SoF level loads, single player included, unless its CD check
+        # passes: FFC11.DLL beside SoF.exe (staged) AND the retail disc
+        # mounted (requires.json, proven 2026-11-12). Every SoF launcher
+        # mounts _disc\sof.cue; without it the 12-04 soak stopped at
+        # "Please insert the SOF CD and try again." and photographed black.
+        return await mount_disc(box, self.image, self.disc_marker)
 
     async def paths(self, box):
         # SoF writes its log and screenshots under user\, not base\ - the
