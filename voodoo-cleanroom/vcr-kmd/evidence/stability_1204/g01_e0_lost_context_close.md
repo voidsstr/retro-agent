@@ -1,0 +1,139 @@
+# G01 E0 on silicon: which game closes leave the command FIFO on, and why (2026-12-04)
+
+Clean-room lane: `.124`, V5 6000, 4-chip SLI. Stack:
+
+| component | build |
+|---|---|
+| `vcrmp.sys` | fda1b8c9 |
+| `vcrdd.dll` | 95678704 |
+| `glide3x.dll` (retro3dfx-glide h5) | 07c96fd9 |
+| `retroicd.dll` | 0.1.84 be518e43 |
+
+This answers G01 open question 3 (`d3dplan_1112/designs/G01.md` section 11), "Which Glide path does it?". The evidence came from the stability campaign's own reads. No extra experiment was run.
+
+## 1. What was counted
+
+After each GL title, the runner reads `vcrctl fifo` with nothing on screen.
+
+| title | engine path | closes | cmdFifo0 left on |
+|---|---|---|---|
+| Quake III Team Arena | ioquake3 (SDL2) -> system ICD | 4 (timedemo, shot, soak, soak re-run) | **4** (baseSize0 0x1fe, status 0x1f) |
+| Quake II | Quake2Complete (own Win32 GL code) -> system ICD | 3 (timedemo, shot, soak) | 0 |
+| Counter-Strike 1.6 | hl.exe -gl -> system ICD | 2 so far | 0 |
+
+Every Quake III close was the game's own `quit`: `nextdemo "quit"`, or a scripted `quit`. The harness logged no "still running - WM_CLOSE" line. So none of the four was a kill.
+
+## 2. Why: the lost-context close
+
+The evidence is in three places:
+- `ring_q3_vs_q2_close.txt`: the ring's Glide-session events for every run;
+- `retrogl_q3_q2_closes.txt`: the ICD's own trace;
+- the Glide source.
+
+**Quake II's close (clean).** It runs while still in its mode:
+- `SLI_AA_REQUEST disable` -> `SLI/AA off: Glide asked`;
+- `VGA_RESTORE` -> `HWCRLSEXCLUSIVE`;
+- the desktop mode set;
+- `released 14 views`.
+
+This is `hwcRestoreVideo`'s idle branch (`minihwc.c:5980`), which writes `cmdFifo0.baseSize = 0` before the SLI/AA escape.
+
+**Quake III's close (stale).** The probe session closes normally (see section 4). The real session's close, in all four runs:
+- `SLI/AA off: display reset`: a mode set arrives while the Glide session is still open;
+- the desktop mode set;
+- `DirectDraw exclusive 0`;
+- `released 14 views` at process exit.
+
+There is no Glide-initiated SLI disable, no `VGA_RESTORE` and no `HWCRLSEXCLUSIVE`.
+
+The ICD did its part. For pid 1036 (ring pid 0x40c) `retrogl.log` shows:
+- `wglDeleteContext` -> `fxMesaDestroyContext: board closed`;
+- at process exit, `cleangraphics: process exit -> grGlideShutdown()`.
+
+So the close happened below the ICD, in the order SDL chose.
+
+1. **SDL restores the desktop first.** It sets the desktop mode while the GL context still exists. The kernel turns SLI off for that mode set, and the session's lost-context word is set.
+2. **The context is deleted afterwards.** `wglDeleteContext` -> `grSstWinClose` (`glide3/src/gsst.c`, the `GLIDE_CHECK_CONTEXT` block) finds `*gc->lostContext` set. It takes the WIN32 `else` branch, `hwcResetVideo` -> `resetVideo` (`minihwc/win_mode.c:372`). That branch does only DirectDraw work: RestoreDisplayMode, SetCooperativeLevel(NORMAL) (the ring's `DirectDraw exclusive 0`) and Release. It sends **no HWC escape**, and it **never writes cmdFifo0**.
+3. **The process exits.** Its views are released with the fetcher still enabled. Every later D3D triangle is dropped (G01).
+
+*Inferred:* the desktop restore comes from SDL's video shutdown. The mode set is not the ICD's, because its close took the lost-context branch. The harness and the agent set no modes. No other program was running.
+
+**Where "lost" comes from on this stack.** At open, `hwcShareContextData` (`minihwc.c`, the NT branch) asks the kernel for the shared context word with HWCEXT 0x17 (`VCR_HWC_CONTEXT_DWORD_NT`).
+- vcr-kmd does not implement 0x17. It falls into `vcrdd_escape.c`'s `default:` branch and answers FAIL.
+- That is the `hwcext 17` WRN logged twice in **every** GL session. It accounts for most of each step's "ERR/WRN in the ring" count. It is the designed fallback, not a fault.
+- Glide then uses its own `dummyContextDWORD`. Only Glide's `WINXP_ALT_TAB_FIX` window hook (`_XPAltTabProc`, `minihwc.c:9612`) writes that word. It sets it on:
+  - **`WM_DISPLAYCHANGE`** (unconditional);
+  - `WM_ACTIVATEAPP(FALSE)` (unconditional);
+  - minimize, hide, iconic or disabled, but only in a `WINXP_SAFER_ALT_TAB_FIX` build.
+
+So on vcr-kmd, "context lost" means **"this process's window saw a display change, or lost the foreground"**. It never means "another program took the board", because nothing reports that. SDL's shutdown restores the desktop mode before deleting the context. The resulting `WM_DISPLAYCHANGE` reaches the hooked window first, and that alone sends the close down the lost branch.
+
+*Predicted by the same rule, not yet measured on hardware:* the close also takes the lost branch, leaving the FIFO on, after any of these during a fullscreen Glide session:
+- alt-tab out;
+- a screensaver;
+- a popup that takes the foreground;
+- any program's mode set;
+- a game's own in-session `ChangeDisplaySettings` (the GLQuake video-menu case in `retro-3dfx/FINDINGS.md`, 2026-10-15).
+
+*Candidate Glide-side complement to the kernel guard (not made):* in the lost-context branch, ask the kernel whether this process is still the exclusive owner and the only one mapped (`HWCEXT_QUERYCONTEXT`, or a new query). If it is, write `cmdFifo0.baseSize = 0` and release exclusive as the idle path does. Today the lost-context close never releases exclusive either; the release happens only when the views are torn down at process exit.
+
+## 3. What it means for the fix
+
+- **Glide is right not to touch the hardware on a lost context.** The context may have been lost to another live Glide owner, and disabling the FIFO then would kill that owner's command stream. Only the kernel knows whether a live owner remains. This supports G01's choice of a kernel guard over a Glide change.
+- **The mode set that loses the context is NOT where the guard may reset.** The owner (pid 1036) is still alive at the desktop restore. It holds the board mapped, its context is open and it is still exclusive. That is G01's OWNED case.
+- **The cure point is the unmap at process exit** (`released 14 views` with cmdFifo0 on and no other mapping). G01 session-2 step 2 expects exactly this: event 309 "unmap: reset". Today's data shows that a plain Quake III quit takes that path every time, not only a killed client.
+- *Prediction, to be checked by the rest of this campaign:*
+  - engines that restore the desktop before deleting their context leave the FIFO on, as Quake III does. SDL-based ports are the likely candidates: ioquake3, and possibly the ioRTCW / OpenJK builds if those are what is staged;
+  - engines with their own Win32 GL code that delete first close clean (Quake II, GoldSrc, and probably the Raven / id Tech 3 retail executables).
+
+  Each title's `vcrctl fifo` read after its close will confirm or refute this.
+- A process that loses its context and then lives on would keep the FIFO on until it exits. The guard's OWNED rule refuses D3D in that same process (open question 4). Examples:
+  - a game that falls back from GL to D3D in-process;
+  - a menu that returns to 2D after a GL session.
+
+## 4. Side finding: SDL's WGL probe window costs three CRT mode sets per launch
+
+SDL creates a 10x10 window and a context to read the WGL extensions. Our ICD maps 10x10 to Glide resolution 0, so it opens the board at **320x200x16**. The kernel sets mode 97.
+
+About 5 s later the probe closes:
+- `VGA_RESTORE` re-programs mode 97;
+- the desktop mode 159 follows **46 ms** later;
+- the game's 1280x960 mode follows **650 ms** after that.
+
+This happens at every ioquake3 start. It is harmless so far (the probe closes properly and enables no SLI), but it puts a 1998 CRT through mode changes 46 ms apart.
+
+*Candidate ICD change, not made:* serve a tiny, hidden context without opening the board at a real mode.
+
+## 5. Also seen: G03 confirmed with a real game (FIFO clean, D3D still broken)
+
+On this boot, before any GL title, d3dprobe passed:
+- 40/0 fullscreen 1024x768x32;
+- 42/0 windowed.
+
+Quake II then closed clean (`cmdBaseSize0 0`, status 0x1f). Afterwards a **windowed d3dprobe passed 10 of 42 checks**. Every drawing check failed:
+- flat, gouraud, tex, modulate, blend, ztest, bigtex, present, fog, tex2.
+
+That is G03 ("the HAL relies on 3D state Glide leaves behind"), separate from G01.
+
+## 6. G03 measured: a mode set does NOT cure it, an engine reset does
+
+The campaign's PAUSE file stopped the runner right after the next clean-FIFO probe, `postgl_d3d_cs16`. That froze the state Counter-Strike 1.6 had left. `g03_followup_after_cs16/` holds the logs and the script that was run (`g03_followup.py`).
+
+| step (12:37-12:38, FIFO off throughout) | d3dprobe | what failed |
+|---|---|---|
+| CS 1.6 closes clean (campaign step 067, windowed) | 26/16 | every textured check: tex, modulate, bigtex, tex2mod, tex2add |
+| fullscreen 1024x768x32: a real mode set, no reset | **24/16** | the same 16 textured checks |
+| `vcrctl reset-engine` (ok), then the same fullscreen probe | **40/0** | - |
+| windowed, no mode set | **42/0** | - |
+
+After Quake II (step 054, windowed) the residue was **worse**: 10/32. Every drawn primitive failed, untextured flat and gouraud included. So what a clean Glide close leaves behind depends on what the session did last.
+
+What this decides:
+- **A fullscreen D3D game started after a GL game is broken today**, not only a windowed one. The mode set leaves the residue in place.
+- **`VcrHwResetEngine`, the primitive the G01 guard calls, also cures G03**, at least the CS 1.6 residue. So one mechanism could serve both: reset the engine once after **any** Glide session ends, not only when its FIFO was left on. The reset could run at the owner's release or unmap, or lazily at the next D3D context or mode set.
+- **`Diag\Reset3D` as built is narrower.** It clears chip 0's chip mask, SLI compare, AA, combine and stencil, only at the owner's own HWCRLSEXCLUSIVE, so:
+  - it never runs for the Quake III lost-context close, which sends no release;
+  - it is not shown to cover the TMU state behind CS 1.6's textured failures. G03's design (`d3dplan_1112/designs/G03.md`, verdict item 1) already calls the TMU side "worse than the gap says".
+
+  Reset3D has still never run on silicon.
+- **Not measured:** whether the Quake II residue (all primitives) also yields to `reset-engine`. Expected, since the reset is a full engine reset, but not seen. The next clean-FIFO `postgl_d3d_*` failure is the chance to see it.

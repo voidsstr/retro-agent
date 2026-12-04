@@ -1,0 +1,307 @@
+# C:\retrogl.log on .124 (ICD 0.1.84, rgl_log - unconditional), read 2026-12-04 12:30. Lines 2137-2440 of the file:
+# three ioquake3 runs (pids 1144 1720 1036 = the timedemo, shot and soak of the stability campaign) and two Quake II runs.
+# The ring's pid 0x40c = 1036 is the third ioquake3 run (the orphaned soak was 0x6b8 = 1720).
+### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quake3-TeamArena\ioquake3.x86.exe' (pid=1144) ###
+ICD: DrvValidateVersion(0x1) -> TRUE (loaded as the system ICD)
+==================================================================
+retrogl ICD attached: first entry via wglDescribePixelFormat (pid=1144)
+  host process : C:\Games\Quake3-TeamArena\ioquake3.x86.exe
+  glide3x.dll  : C:\WINDOWS\system32\glide3x.dll (module=69300000)
+fxQueryHardware: FIRST init -> calling grGlideInit() ...
+fxQueryHardware: grGlideInit() RETURNED (0 fatal Glide error(s)); calling FX_grSstQueryHardware() ...
+fxQueryHardware: FX_grSstQueryHardware -> present=1 num_sst=1 type0=7
+wglSetPixelFormat: iPixelFormat=2 (valid range 1..6, ppfd=NULL)
+wglSetPixelFormat: OK -> TRUE (curPFD=2; this arms wglCreateContext)
+ICD: DrvSetPixelFormat(2) -> 1
+wglCreateContext(hdc=da0101c3) enter [curPFD=2]
+wglCreateContext: activation pump dispatched=1 paints-validated=1 quit=0
+wglCreateContext: hWnd=00370094 GetClientRect=10x10 curPFD=2 pfd.cColorBits=16 mesaColDepth=16 (this WxH feeds the resolution snapper)
+wglCreateContext: -> fxMesaCreateBestContext(win=00370094, 10x10, mesaAttr[colDepth=16])
+fxBestResolution: request 10x10 -> res enum 0 (320x200), 252 supported modes queried
+fxBestRefresh: 10x10 max 0 Hz (EnumDisplaySettings) -> GR_REFRESH enum 0
+fxMesaCreateBestContext: win=3604628 10x10 -> res enum 0, ref enum 0
+fxMesaCreateContext: ENTER win=3604628 res=0 (320x200) ref=0
+fxMesaCreateContext: colDepth=16 fsaa=1 -> pixFmt=3 (RGB_565=3 ARGB_1555=4 ARGB_8888=5)
+fxMesaCreateContext: about to open board: win=3604628 res=0 (320x200) ref=0 HavePixExt=1 pixFmt=3 aux=1 fxWinReq=0
+grSstWinOpenExt: win=3604628 res=0 (320x200) ref=0 colorformat=1(ABGR) origin=1(LOWER_LEFT) pixFmt=3 nColBuffers=2 nAuxBuffers=1  [Napalm PIXEXT path]
+grSstWinOpenExt: returned glideContext=1765160308 (0 == FAILED)
+fxMesaCreateContext: board-open complete: glideContext=1765160308 windowed=0 (0 == open FAILED)
+fxMesaCreateContext: SUCCESS glideContext=1765160308 screen=320x200 colDepth=16 windowed=0
+wglCreateContext: fxMesaCreateBestContext returned ctx=07e51068 (error=0)
+wglCreateContext: SUCCESS -> HGLRC 1 (ctx=07e51068)
+wglDeleteContext: enter
+fxMesaDestroyContext: closing board (windowed=0)
+fxMesaDestroyContext: board closed; fxCloseHardware
+fxMesaDestroyContext: done
+wglDeleteContext: done
+wglSetPixelFormat: iPixelFormat=2 (valid range 1..6, ppfd=NULL)
+wglSetPixelFormat: OK -> TRUE (curPFD=2; this arms wglCreateContext)
+ICD: DrvSetPixelFormat(2) -> 1
+wglCreateContext(hdc=bf01021c) enter [curPFD=2]
+wglCreateContext: activation pump dispatched=1 paints-validated=1 quit=0
+wglCreateContext: hWnd=00bd0140 GetClientRect=1280x960 curPFD=2 pfd.cColorBits=16 mesaColDepth=16 (this WxH feeds the resolution snapper)
+wglCreateContext: -> fxMesaCreateBestContext(win=00bd0140, 1280x960, mesaAttr[colDepth=16])
+fxBestResolution: request 1280x960 -> res enum 17 (1280x960), 252 supported modes queried
+fxBestRefresh: 1280x960 max 85 Hz (EnumDisplaySettings) -> GR_REFRESH enum 7
+fxMesaCreateBestContext: win=12386624 1280x960 -> res enum 17, ref enum 7
+fxMesaCreateContext: ENTER win=12386624 res=17 (1280x960) ref=7
+fxMesaCreateContext: colDepth=16 fsaa=1 -> pixFmt=3 (RGB_565=3 ARGB_1555=4 ARGB_8888=5)
+fxMesaCreateContext: about to open board: win=12386624 res=17 (1280x960) ref=7 HavePixExt=1 pixFmt=3 aux=1 fxWinReq=0
+grSstWinOpenExt: win=12386624 res=17 (1280x960) ref=7 colorformat=1(ABGR) origin=1(LOWER_LEFT) pixFmt=3 nColBuffers=2 nAuxBuffers=1  [Napalm PIXEXT path]
+grSstWinOpenExt: returned glideContext=1765160308 (0 == FAILED)
+fxMesaCreateContext: board-open complete: glideContext=1765160308 windowed=0 (0 == open FAILED)
+fxMesaCreateContext: SUCCESS glideContext=1765160308 screen=1280x960 colDepth=16 windowed=0
+wglCreateContext: fxMesaCreateBestContext returned ctx=07e51068 (error=0)
+wglCreateContext: SUCCESS -> HGLRC 1 (ctx=07e51068)
+wglDeleteContext: enter
+fxMesaDestroyContext: closing board (windowed=0)
+fxMesaDestroyContext: board closed; fxCloseHardware
+fxMesaDestroyContext: done
+wglDeleteContext: done
+### DllMain PROCESS_DETACH: retrogl process exit (pid=1144) ###
+cleangraphics: process exit -> grGlideShutdown()
+cleangraphics: grGlideShutdown returned
+### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quake3-TeamArena\ioquake3.x86.exe' (pid=1720) ###
+ICD: DrvValidateVersion(0x1) -> TRUE (loaded as the system ICD)
+==================================================================
+retrogl ICD attached: first entry via wglDescribePixelFormat (pid=1720)
+  host process : C:\Games\Quake3-TeamArena\ioquake3.x86.exe
+  glide3x.dll  : C:\WINDOWS\system32\glide3x.dll (module=69300000)
+fxQueryHardware: FIRST init -> calling grGlideInit() ...
+fxQueryHardware: grGlideInit() RETURNED (0 fatal Glide error(s)); calling FX_grSstQueryHardware() ...
+fxQueryHardware: FX_grSstQueryHardware -> present=1 num_sst=1 type0=7
+wglSetPixelFormat: iPixelFormat=2 (valid range 1..6, ppfd=NULL)
+wglSetPixelFormat: OK -> TRUE (curPFD=2; this arms wglCreateContext)
+ICD: DrvSetPixelFormat(2) -> 1
+wglCreateContext(hdc=bc010207) enter [curPFD=2]
+wglCreateContext: activation pump dispatched=2 paints-validated=1 quit=0
+wglCreateContext: hWnd=004d0094 GetClientRect=10x10 curPFD=2 pfd.cColorBits=16 mesaColDepth=16 (this WxH feeds the resolution snapper)
+wglCreateContext: -> fxMesaCreateBestContext(win=004d0094, 10x10, mesaAttr[colDepth=16])
+fxBestResolution: request 10x10 -> res enum 0 (320x200), 252 supported modes queried
+fxBestRefresh: 10x10 max 0 Hz (EnumDisplaySettings) -> GR_REFRESH enum 0
+fxMesaCreateBestContext: win=5046420 10x10 -> res enum 0, ref enum 0
+fxMesaCreateContext: ENTER win=5046420 res=0 (320x200) ref=0
+fxMesaCreateContext: colDepth=16 fsaa=1 -> pixFmt=3 (RGB_565=3 ARGB_1555=4 ARGB_8888=5)
+fxMesaCreateContext: about to open board: win=5046420 res=0 (320x200) ref=0 HavePixExt=1 pixFmt=3 aux=1 fxWinReq=0
+grSstWinOpenExt: win=5046420 res=0 (320x200) ref=0 colorformat=1(ABGR) origin=1(LOWER_LEFT) pixFmt=3 nColBuffers=2 nAuxBuffers=1  [Napalm PIXEXT path]
+grSstWinOpenExt: returned glideContext=1765160308 (0 == FAILED)
+fxMesaCreateContext: board-open complete: glideContext=1765160308 windowed=0 (0 == open FAILED)
+fxMesaCreateContext: SUCCESS glideContext=1765160308 screen=320x200 colDepth=16 windowed=0
+wglCreateContext: fxMesaCreateBestContext returned ctx=07e51068 (error=0)
+wglCreateContext: SUCCESS -> HGLRC 1 (ctx=07e51068)
+wglDeleteContext: enter
+fxMesaDestroyContext: closing board (windowed=0)
+fxMesaDestroyContext: board closed; fxCloseHardware
+fxMesaDestroyContext: done
+wglDeleteContext: done
+wglSetPixelFormat: iPixelFormat=2 (valid range 1..6, ppfd=NULL)
+wglSetPixelFormat: OK -> TRUE (curPFD=2; this arms wglCreateContext)
+ICD: DrvSetPixelFormat(2) -> 1
+wglCreateContext(hdc=810101b7) enter [curPFD=2]
+wglCreateContext: activation pump dispatched=2 paints-validated=1 quit=0
+wglCreateContext: hWnd=007200d2 GetClientRect=1280x960 curPFD=2 pfd.cColorBits=16 mesaColDepth=16 (this WxH feeds the resolution snapper)
+wglCreateContext: -> fxMesaCreateBestContext(win=007200d2, 1280x960, mesaAttr[colDepth=16])
+fxBestResolution: request 1280x960 -> res enum 17 (1280x960), 252 supported modes queried
+fxBestRefresh: 1280x960 max 85 Hz (EnumDisplaySettings) -> GR_REFRESH enum 7
+fxMesaCreateBestContext: win=7471314 1280x960 -> res enum 17, ref enum 7
+fxMesaCreateContext: ENTER win=7471314 res=17 (1280x960) ref=7
+fxMesaCreateContext: colDepth=16 fsaa=1 -> pixFmt=3 (RGB_565=3 ARGB_1555=4 ARGB_8888=5)
+fxMesaCreateContext: about to open board: win=7471314 res=17 (1280x960) ref=7 HavePixExt=1 pixFmt=3 aux=1 fxWinReq=0
+grSstWinOpenExt: win=7471314 res=17 (1280x960) ref=7 colorformat=1(ABGR) origin=1(LOWER_LEFT) pixFmt=3 nColBuffers=2 nAuxBuffers=1  [Napalm PIXEXT path]
+grSstWinOpenExt: returned glideContext=1765160308 (0 == FAILED)
+fxMesaCreateContext: board-open complete: glideContext=1765160308 windowed=0 (0 == open FAILED)
+fxMesaCreateContext: SUCCESS glideContext=1765160308 screen=1280x960 colDepth=16 windowed=0
+wglCreateContext: fxMesaCreateBestContext returned ctx=07e51068 (error=0)
+wglCreateContext: SUCCESS -> HGLRC 1 (ctx=07e51068)
+wglDeleteContext: enter
+fxMesaDestroyContext: closing board (windowed=0)
+fxMesaDestroyContext: board closed; fxCloseHardware
+fxMesaDestroyContext: done
+wglDeleteContext: done
+### DllMain PROCESS_DETACH: retrogl process exit (pid=1720) ###
+cleangraphics: process exit -> grGlideShutdown()
+cleangraphics: grGlideShutdown returned
+### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quake3-TeamArena\ioquake3.x86.exe' (pid=1036) ###
+ICD: DrvValidateVersion(0x1) -> TRUE (loaded as the system ICD)
+==================================================================
+retrogl ICD attached: first entry via wglDescribePixelFormat (pid=1036)
+  host process : C:\Games\Quake3-TeamArena\ioquake3.x86.exe
+  glide3x.dll  : C:\WINDOWS\system32\glide3x.dll (module=69300000)
+fxQueryHardware: FIRST init -> calling grGlideInit() ...
+fxQueryHardware: grGlideInit() RETURNED (0 fatal Glide error(s)); calling FX_grSstQueryHardware() ...
+fxQueryHardware: FX_grSstQueryHardware -> present=1 num_sst=1 type0=7
+wglSetPixelFormat: iPixelFormat=2 (valid range 1..6, ppfd=NULL)
+wglSetPixelFormat: OK -> TRUE (curPFD=2; this arms wglCreateContext)
+ICD: DrvSetPixelFormat(2) -> 1
+wglCreateContext(hdc=6e010155) enter [curPFD=2]
+wglCreateContext: activation pump dispatched=1 paints-validated=1 quit=0
+wglCreateContext: hWnd=00470090 GetClientRect=10x10 curPFD=2 pfd.cColorBits=16 mesaColDepth=16 (this WxH feeds the resolution snapper)
+wglCreateContext: -> fxMesaCreateBestContext(win=00470090, 10x10, mesaAttr[colDepth=16])
+fxBestResolution: request 10x10 -> res enum 0 (320x200), 252 supported modes queried
+fxBestRefresh: 10x10 max 0 Hz (EnumDisplaySettings) -> GR_REFRESH enum 0
+fxMesaCreateBestContext: win=4653200 10x10 -> res enum 0, ref enum 0
+fxMesaCreateContext: ENTER win=4653200 res=0 (320x200) ref=0
+fxMesaCreateContext: colDepth=16 fsaa=1 -> pixFmt=3 (RGB_565=3 ARGB_1555=4 ARGB_8888=5)
+fxMesaCreateContext: about to open board: win=4653200 res=0 (320x200) ref=0 HavePixExt=1 pixFmt=3 aux=1 fxWinReq=0
+grSstWinOpenExt: win=4653200 res=0 (320x200) ref=0 colorformat=1(ABGR) origin=1(LOWER_LEFT) pixFmt=3 nColBuffers=2 nAuxBuffers=1  [Napalm PIXEXT path]
+grSstWinOpenExt: returned glideContext=1765160308 (0 == FAILED)
+fxMesaCreateContext: board-open complete: glideContext=1765160308 windowed=0 (0 == open FAILED)
+fxMesaCreateContext: SUCCESS glideContext=1765160308 screen=320x200 colDepth=16 windowed=0
+wglCreateContext: fxMesaCreateBestContext returned ctx=07e51068 (error=0)
+wglCreateContext: SUCCESS -> HGLRC 1 (ctx=07e51068)
+wglDeleteContext: enter
+fxMesaDestroyContext: closing board (windowed=0)
+fxMesaDestroyContext: board closed; fxCloseHardware
+fxMesaDestroyContext: done
+wglDeleteContext: done
+wglSetPixelFormat: iPixelFormat=2 (valid range 1..6, ppfd=NULL)
+wglSetPixelFormat: OK -> TRUE (curPFD=2; this arms wglCreateContext)
+ICD: DrvSetPixelFormat(2) -> 1
+wglCreateContext(hdc=60010270) enter [curPFD=2]
+wglCreateContext: activation pump dispatched=1 paints-validated=1 quit=0
+wglCreateContext: hWnd=00860094 GetClientRect=1280x960 curPFD=2 pfd.cColorBits=16 mesaColDepth=16 (this WxH feeds the resolution snapper)
+wglCreateContext: -> fxMesaCreateBestContext(win=00860094, 1280x960, mesaAttr[colDepth=16])
+fxBestResolution: request 1280x960 -> res enum 17 (1280x960), 252 supported modes queried
+fxBestRefresh: 1280x960 max 85 Hz (EnumDisplaySettings) -> GR_REFRESH enum 7
+fxMesaCreateBestContext: win=8781972 1280x960 -> res enum 17, ref enum 7
+fxMesaCreateContext: ENTER win=8781972 res=17 (1280x960) ref=7
+fxMesaCreateContext: colDepth=16 fsaa=1 -> pixFmt=3 (RGB_565=3 ARGB_1555=4 ARGB_8888=5)
+fxMesaCreateContext: about to open board: win=8781972 res=17 (1280x960) ref=7 HavePixExt=1 pixFmt=3 aux=1 fxWinReq=0
+grSstWinOpenExt: win=8781972 res=17 (1280x960) ref=7 colorformat=1(ABGR) origin=1(LOWER_LEFT) pixFmt=3 nColBuffers=2 nAuxBuffers=1  [Napalm PIXEXT path]
+grSstWinOpenExt: returned glideContext=1765160308 (0 == FAILED)
+fxMesaCreateContext: board-open complete: glideContext=1765160308 windowed=0 (0 == open FAILED)
+fxMesaCreateContext: SUCCESS glideContext=1765160308 screen=1280x960 colDepth=16 windowed=0
+wglCreateContext: fxMesaCreateBestContext returned ctx=07e51068 (error=0)
+wglCreateContext: SUCCESS -> HGLRC 1 (ctx=07e51068)
+wglDeleteContext: enter
+fxMesaDestroyContext: closing board (windowed=0)
+fxMesaDestroyContext: board closed; fxCloseHardware
+fxMesaDestroyContext: done
+wglDeleteContext: done
+### DllMain PROCESS_DETACH: retrogl process exit (pid=1036) ###
+cleangraphics: process exit -> grGlideShutdown()
+cleangraphics: grGlideShutdown returned
+### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quake2Complete\quake2.exe' (pid=1176) ###
+ICD: DrvValidateVersion(0x1) -> TRUE (loaded as the system ICD)
+==================================================================
+retrogl ICD attached: first entry via wglDescribePixelFormat (pid=1176)
+  host process : C:\Games\Quake2Complete\quake2.exe
+  glide3x.dll  : C:\WINDOWS\system32\glide3x.dll (module=69300000)
+fxQueryHardware: FIRST init -> calling grGlideInit() ...
+fxQueryHardware: grGlideInit() RETURNED (0 fatal Glide error(s)); calling FX_grSstQueryHardware() ...
+fxQueryHardware: FX_grSstQueryHardware -> present=1 num_sst=1 type0=7
+ICD: DrvValidateVersion(0x1) -> TRUE (loaded as the system ICD)
+wglSetPixelFormat: iPixelFormat=6 (valid range 1..6, ppfd=NULL)
+wglSetPixelFormat: OK -> TRUE (curPFD=6; this arms wglCreateContext)
+ICD: DrvSetPixelFormat(6) -> 1
+wglCreateContext(hdc=eb0103e2) enter [curPFD=6]
+wglCreateContext: activation pump dispatched=2 paints-validated=0 quit=0
+wglCreateContext: hWnd=004c0090 GetClientRect=1280x960 curPFD=6 pfd.cColorBits=32 mesaColDepth=32 (this WxH feeds the resolution snapper)
+wglCreateContext: -> fxMesaCreateBestContext(win=004c0090, 1280x960, mesaAttr[colDepth=32])
+fxBestResolution: request 1280x960 -> res enum 17 (1280x960), 252 supported modes queried
+fxBestRefresh: 1280x960 max 85 Hz (EnumDisplaySettings) -> GR_REFRESH enum 7
+fxMesaCreateBestContext: win=4980880 1280x960 -> res enum 17, ref enum 7
+fxMesaCreateContext: ENTER win=4980880 res=17 (1280x960) ref=7
+fxMesaCreateContext: colDepth=32 fsaa=1 -> pixFmt=5 (RGB_565=3 ARGB_1555=4 ARGB_8888=5)
+fxMesaCreateContext: about to open board: win=4980880 res=17 (1280x960) ref=7 HavePixExt=1 pixFmt=5 aux=1 fxWinReq=0
+grSstWinOpenExt: win=4980880 res=17 (1280x960) ref=7 colorformat=1(ABGR) origin=1(LOWER_LEFT) pixFmt=5 nColBuffers=2 nAuxBuffers=1  [Napalm PIXEXT path]
+grSstWinOpenExt: returned glideContext=1765160308 (0 == FAILED)
+fxMesaCreateContext: board-open complete: glideContext=1765160308 windowed=0 (0 == open FAILED)
+fxMesaCreateContext: SUCCESS glideContext=1765160308 screen=1280x960 colDepth=32 windowed=0
+wglCreateContext: fxMesaCreateBestContext returned ctx=00c643f8 (error=0)
+wglCreateContext: SUCCESS -> HGLRC 1 (ctx=00c643f8)
+wglDeleteContext: enter
+fxMesaDestroyContext: closing board (windowed=0)
+fxMesaDestroyContext: board closed; fxCloseHardware
+fxMesaDestroyContext: done
+wglDeleteContext: done
+ICD: DrvValidateVersion(0x1) -> TRUE (loaded as the system ICD)
+wglSetPixelFormat: iPixelFormat=6 (valid range 1..6, ppfd=NULL)
+wglSetPixelFormat: OK -> TRUE (curPFD=6; this arms wglCreateContext)
+ICD: DrvSetPixelFormat(6) -> 1
+wglCreateContext(hdc=eb0103e2) enter [curPFD=6]
+wglCreateContext: activation pump dispatched=2 paints-validated=0 quit=0
+wglCreateContext: hWnd=00970096 GetClientRect=1280x960 curPFD=6 pfd.cColorBits=32 mesaColDepth=32 (this WxH feeds the resolution snapper)
+wglCreateContext: -> fxMesaCreateBestContext(win=00970096, 1280x960, mesaAttr[colDepth=32])
+fxBestResolution: request 1280x960 -> res enum 17 (1280x960), 252 supported modes queried
+fxBestRefresh: 1280x960 max 85 Hz (EnumDisplaySettings) -> GR_REFRESH enum 7
+fxMesaCreateBestContext: win=9896086 1280x960 -> res enum 17, ref enum 7
+fxMesaCreateContext: ENTER win=9896086 res=17 (1280x960) ref=7
+fxMesaCreateContext: colDepth=32 fsaa=1 -> pixFmt=5 (RGB_565=3 ARGB_1555=4 ARGB_8888=5)
+fxMesaCreateContext: about to open board: win=9896086 res=17 (1280x960) ref=7 HavePixExt=1 pixFmt=5 aux=1 fxWinReq=0
+grSstWinOpenExt: win=9896086 res=17 (1280x960) ref=7 colorformat=1(ABGR) origin=1(LOWER_LEFT) pixFmt=5 nColBuffers=2 nAuxBuffers=1  [Napalm PIXEXT path]
+grSstWinOpenExt: returned glideContext=1765160308 (0 == FAILED)
+fxMesaCreateContext: board-open complete: glideContext=1765160308 windowed=0 (0 == open FAILED)
+fxMesaCreateContext: SUCCESS glideContext=1765160308 screen=1280x960 colDepth=32 windowed=0
+wglCreateContext: fxMesaCreateBestContext returned ctx=00c643f8 (error=0)
+wglCreateContext: SUCCESS -> HGLRC 1 (ctx=00c643f8)
+wglDeleteContext: enter
+fxMesaDestroyContext: closing board (windowed=0)
+fxMesaDestroyContext: board closed; fxCloseHardware
+fxMesaDestroyContext: done
+wglDeleteContext: done
+### DllMain PROCESS_DETACH: retrogl process exit (pid=1176) ###
+cleangraphics: process exit -> grGlideShutdown()
+cleangraphics: grGlideShutdown returned
+### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quake2Complete\quake2.exe' (pid=840) ###
+ICD: DrvValidateVersion(0x1) -> TRUE (loaded as the system ICD)
+==================================================================
+retrogl ICD attached: first entry via wglDescribePixelFormat (pid=840)
+  host process : C:\Games\Quake2Complete\quake2.exe
+  glide3x.dll  : C:\WINDOWS\system32\glide3x.dll (module=69300000)
+fxQueryHardware: FIRST init -> calling grGlideInit() ...
+fxQueryHardware: grGlideInit() RETURNED (0 fatal Glide error(s)); calling FX_grSstQueryHardware() ...
+fxQueryHardware: FX_grSstQueryHardware -> present=1 num_sst=1 type0=7
+ICD: DrvValidateVersion(0x1) -> TRUE (loaded as the system ICD)
+wglSetPixelFormat: iPixelFormat=6 (valid range 1..6, ppfd=NULL)
+wglSetPixelFormat: OK -> TRUE (curPFD=6; this arms wglCreateContext)
+ICD: DrvSetPixelFormat(6) -> 1
+wglCreateContext(hdc=9a0103ef) enter [curPFD=6]
+wglCreateContext: activation pump dispatched=3 paints-validated=0 quit=0
+wglCreateContext: hWnd=00990096 GetClientRect=1280x960 curPFD=6 pfd.cColorBits=32 mesaColDepth=32 (this WxH feeds the resolution snapper)
+wglCreateContext: -> fxMesaCreateBestContext(win=00990096, 1280x960, mesaAttr[colDepth=32])
+fxBestResolution: request 1280x960 -> res enum 17 (1280x960), 252 supported modes queried
+fxBestRefresh: 1280x960 max 85 Hz (EnumDisplaySettings) -> GR_REFRESH enum 7
+fxMesaCreateBestContext: win=10027158 1280x960 -> res enum 17, ref enum 7
+fxMesaCreateContext: ENTER win=10027158 res=17 (1280x960) ref=7
+fxMesaCreateContext: colDepth=32 fsaa=1 -> pixFmt=5 (RGB_565=3 ARGB_1555=4 ARGB_8888=5)
+fxMesaCreateContext: about to open board: win=10027158 res=17 (1280x960) ref=7 HavePixExt=1 pixFmt=5 aux=1 fxWinReq=0
+grSstWinOpenExt: win=10027158 res=17 (1280x960) ref=7 colorformat=1(ABGR) origin=1(LOWER_LEFT) pixFmt=5 nColBuffers=2 nAuxBuffers=1  [Napalm PIXEXT path]
+grSstWinOpenExt: returned glideContext=1765160308 (0 == FAILED)
+fxMesaCreateContext: board-open complete: glideContext=1765160308 windowed=0 (0 == open FAILED)
+fxMesaCreateContext: SUCCESS glideContext=1765160308 screen=1280x960 colDepth=32 windowed=0
+wglCreateContext: fxMesaCreateBestContext returned ctx=00c643f8 (error=0)
+wglCreateContext: SUCCESS -> HGLRC 1 (ctx=00c643f8)
+wglDeleteContext: enter
+fxMesaDestroyContext: closing board (windowed=0)
+fxMesaDestroyContext: board closed; fxCloseHardware
+fxMesaDestroyContext: done
+wglDeleteContext: done
+ICD: DrvValidateVersion(0x1) -> TRUE (loaded as the system ICD)
+wglSetPixelFormat: iPixelFormat=6 (valid range 1..6, ppfd=NULL)
+wglSetPixelFormat: OK -> TRUE (curPFD=6; this arms wglCreateContext)
+ICD: DrvSetPixelFormat(6) -> 1
+wglCreateContext(hdc=a5010273) enter [curPFD=6]
+wglCreateContext: activation pump dispatched=2 paints-validated=0 quit=0
+wglCreateContext: hWnd=00b90094 GetClientRect=1280x960 curPFD=6 pfd.cColorBits=32 mesaColDepth=32 (this WxH feeds the resolution snapper)
+wglCreateContext: -> fxMesaCreateBestContext(win=00b90094, 1280x960, mesaAttr[colDepth=32])
+fxBestResolution: request 1280x960 -> res enum 17 (1280x960), 252 supported modes queried
+fxBestRefresh: 1280x960 max 85 Hz (EnumDisplaySettings) -> GR_REFRESH enum 7
+fxMesaCreateBestContext: win=12124308 1280x960 -> res enum 17, ref enum 7
+fxMesaCreateContext: ENTER win=12124308 res=17 (1280x960) ref=7
+fxMesaCreateContext: colDepth=32 fsaa=1 -> pixFmt=5 (RGB_565=3 ARGB_1555=4 ARGB_8888=5)
+fxMesaCreateContext: about to open board: win=12124308 res=17 (1280x960) ref=7 HavePixExt=1 pixFmt=5 aux=1 fxWinReq=0
+grSstWinOpenExt: win=12124308 res=17 (1280x960) ref=7 colorformat=1(ABGR) origin=1(LOWER_LEFT) pixFmt=5 nColBuffers=2 nAuxBuffers=1  [Napalm PIXEXT path]
+grSstWinOpenExt: returned glideContext=1765160308 (0 == FAILED)
+fxMesaCreateContext: board-open complete: glideContext=1765160308 windowed=0 (0 == open FAILED)
+fxMesaCreateContext: SUCCESS glideContext=1765160308 screen=1280x960 colDepth=32 windowed=0
+wglCreateContext: fxMesaCreateBestContext returned ctx=00c643f8 (error=0)
+wglCreateContext: SUCCESS -> HGLRC 1 (ctx=00c643f8)
+wglDeleteContext: enter
+fxMesaDestroyContext: closing board (windowed=0)
+fxMesaDestroyContext: board closed; fxCloseHardware
+fxMesaDestroyContext: done
+wglDeleteContext: done
+### DllMain PROCESS_DETACH: retrogl process exit (pid=840) ###
+cleangraphics: process exit -> grGlideShutdown()
+cleangraphics: grGlideShutdown returned

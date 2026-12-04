@@ -1,0 +1,12 @@
+[12:37:47] PROCLIST: alg.exe, cmd.exe, csrss.exe, explorer.exe, lsass.exe, nvmixertray.exe, ping.exe, retro_agent.exe, services.exe, smss.exe, spoolsv.exe, svchost.exe, winlogon.exe, wmiprvse.exe, wscntfy.exe
+[12:37:47] fifo 0_start: {"cmd":"fifo","ok":false,"error":"unknown command or missing arguments"}
+[12:37:54] 1_full_1024x768x32: rc=1 window=fullscreen pass=24 fail=16 fails=['tex@cell (0,0)', 'tex@cell (1,0)', 'tex@cell (1,1)', 'tex@last cell', 'modulate@cell (0,0)', 'modulate@cell (1,0)', 'modulate@cell (1,1)', 'modulate@last cell', 'bigtex@cell (0,0)', 'bigtex@cell (1,0)', 'bigtex@cell (1,1)', 'bigtex@last cell', 'tex2mod@red cell', 'tex2mod@blue cell', 'tex2add@red cell', 'tex2add@blue cell']
+[12:37:54] fifo 1_after_full: {"cmd":"fifo","ok":false,"error":"unknown command or missing arguments"}
+[12:37:54] the mode set did NOT cure it -> vcrctl reset-engine, then the same fullscreen probe
+[12:37:54] reset-engine: {"cmd":"reset-engine","ok":true}
+[12:37:54] fifo 2_after_reset: {"cmd":"fifo","ok":false,"error":"unknown command or missing arguments"}
+[12:38:04] 3_full_after_reset: rc=0 window=fullscreen pass=40 fail=0
+[12:38:04] fifo 3_after_full2: {"cmd":"fifo","ok":false,"error":"unknown command or missing arguments"}
+[12:38:06] 4_windowed: rc=0 window=windowed pass=42 fail=0
+[12:38:06] fifo 4_end: {"cmd":"fifo","ok":false,"error":"unknown command or missing arguments"}
+[12:38:06] done
