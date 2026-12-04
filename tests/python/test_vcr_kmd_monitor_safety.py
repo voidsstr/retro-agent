@@ -1602,7 +1602,10 @@ def test_whose_limits_are_in_force_is_appended_to_vcr_info_and_filled():
     s = info.index("typedef struct vcr_info {")
     blk = _block_after(info, s)
     fields = [ln.strip() for ln in blk.strip("{}").split(";") if ln.strip()]
-    assert fields[-1] == "vcr_u32 mon_src" and re.match(r"vcr_u8\s+edid\[128\]", fields[-2])
+    # right after edid[128]; the Direct3D switch words (M0.1, 2026-12-04) were
+    # appended after mon_src in turn - later fields go after it, never before
+    at = fields.index("vcr_u32 mon_src")
+    assert re.match(r"vcr_u8\s+edid\[128\]", fields[at - 1])
     for name, val in (("NONE", 0), ("EDID", 1), ("SAME", 2), ("ENVELOPE", 3), ("DEFAULT", 4)):
         assert _define(EDID_H, f"VCR_MON_SRC_{name}") == val, name
     # the host reads it by those numbers

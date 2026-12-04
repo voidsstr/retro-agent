@@ -51,6 +51,7 @@
     VCR_EVENT(VCR_EV_VGA_RESTORE,   306, "a=result") \
     VCR_EVENT(VCR_EV_IDLE_WAIT,     307, "a=status b=loops c=timed out") \
     VCR_EVENT(VCR_EV_ENGINE_RESET,  308, "a=status before b=status after c=idle d=chip") \
+    VCR_EVENT(VCR_EV_FIFO_GUARD,    309, "a=where|result<<8 (VCR_FG_AT_* and VCR_FG_* of vcr_fifoguard.h) b=cmdFifo0 baseSize|cmdFifo1 baseSize<<16 c=cmdFifo0 readPtrL d=first live owner pid (0 none) - the stale command FIFO guard (G01)") \
     /* 4xx IOCTL */ \
     VCR_EVENT(VCR_EV_IOCTL,         400, "a=ioctl b=in len c=out len d=status") \
     VCR_EVENT(VCR_EV_IOCTL_UNKNOWN, 401, "a=ioctl") \
@@ -58,6 +59,7 @@
     VCR_EVENT(VCR_EV_USER_UNMAP,    403, "a=user va b=status") \
     VCR_EVENT(VCR_EV_PCI_OP,        404, "a=function b=offset c=value d=write") \
     VCR_EVENT(VCR_EV_POKE,          405, "a=offset b=value c=chip d=write") \
+    VCR_EVENT(VCR_EV_GLIDE_GONE,    406, "a=pid b=views c=why (VCR_PROC_GONE_*: 1 no such process 2 pid reused 3 exited, a zombie) - the mapping slot of a dead Glide owner forgotten, never unmapped - its views died with it (G01)") \
     /* 5xx display DLL */ \
     VCR_EVENT(VCR_EV_DD_ENABLE_PDEV,   500, "a=width b=height c=bpp d=refresh") \
     VCR_EVENT(VCR_EV_DD_COMPLETE_PDEV, 501, "") \
@@ -73,6 +75,7 @@
     VCR_EVENT(VCR_EV_DD_DDRAW,         511, "a=what (1 info 2 map 3 flip 4 excl 5 togdi 6 enable 12 flip stats: b=flips c=by retrace d=by deadline 13 flip timing: b=longest read us c=longest wait us d=deadline us 14 DestroyDDLocal: b=pid c=flip owner d=1 when the counters were logged) b..d=values") \
     VCR_EVENT(VCR_EV_DD_2D,            512, "a=what (1 init 2 term 3 gdi stats 9 gave up) b..d=values") \
     VCR_EVENT(VCR_EV_DD_D3D,           513, "a=what (1 ctx 2 ctx gone 3 surface handle 5 unparsed 6 short 9 table full 12 target refused: b=rt bpp c=z bits d=napalm; 15 target Z refused: b=why (2 not in video memory 3 pitch 4 size) c=z pitch d=z offset; 16 armed: b=32 bpp D3D c=Glide 3D reset d=flags; 17 target pitch refused: b=pitch c=width d=bpp; 18 armed D3DBigTex: b=to 2048 c=DXT d=A8R8G8B8; 19 compressed texture sized: b=fourcc c=w<<16|h d=bytes; 20 VSA-100 mip chain: b=base c=w<<16|h d=kind<<16|levels) b..d=values") \
+    VCR_EVENT(VCR_EV_DD_ENGINE,        514, "a=what (1 armed: b=D3DSafe c=D3DFeat - shared by every D3DSafe and D3DFeat bit; 2 stale command FIFO guard asked, once per where and result per PDEV: b=where|result<<8 c=cmdFifo0 baseSize|cmdFifo1 baseSize<<16 d=first live owner pid; 3 ContextCreate refused, a Glide command FIFO is on: b=result c=cmdFifo0 baseSize|cmdFifo1 baseSize<<16 d=owner pid; 4 batch skipped, once per context: b=where (4 DP2 7 Clear2 8 SETRENDERTARGET) c=result d=context; 5 context gone after skipped batches: b=batches skipped c=context; 6 2D stall recovered by the guard: b=status c=recoveries this PDEV d=guard resets) b..d=values - the display DLL engine events, d3d-plan 2.0") \
     /* 6xx HWCEXT (Glide) */ \
     VCR_EVENT(VCR_EV_HWC_REQUEST,   600, "a=which b=pid c=resStatus d=return") \
     VCR_EVENT(VCR_EV_HWC_DEVCONFIG, 601, "a=device b=fbRam c=numChips") \

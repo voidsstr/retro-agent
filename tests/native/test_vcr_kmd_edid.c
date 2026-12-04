@@ -681,8 +681,10 @@ TEST(vcr_info_reports_the_source_at_its_end) {
     CHECK_EQ_U(offsetof(vcr_info, mon_name), 296);
     CHECK_EQ_U(offsetof(vcr_info, edid), 312);
     CHECK_EQ_U(offsetof(vcr_info, mon_src), 312 + 128);
-    CHECK_EQ_U(sizeof(vcr_info), 444);          /* was 440, ending at edid[127] */
-    CHECK_EQ_U(offsetof(vcr_info, mon_src) + sizeof(vcr_u32), sizeof(vcr_info));
+    /* it was the end (444; 440 before it, ending at edid[127]) until the
+     * Direct3D switch words were appended after it (M0.1, 2026-12-04 -
+     * test_vcr_kmd_abi.c pins them): later fields go after, never before */
+    CHECK_EQ_U(offsetof(vcr_info, d3dsafe), offsetof(vcr_info, mon_src) + sizeof(vcr_u32));
     /* the values it carries are vcr_edid.h's, which the host reads by number */
     CHECK_EQ_U(VCR_MON_SRC_NONE, 0);
     CHECK_EQ_U(VCR_MON_SRC_EDID, 1);
