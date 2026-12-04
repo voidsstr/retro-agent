@@ -1,0 +1,92 @@
+# install-agent-watchdog.py 192.168.1.124 --simulate --verbose (2026-12-04 12:10:32, agent 1.101.0, XP SP3)
+# The new WATCHDOG text, kill/start replaced by SIM-KILL/SIM-START, run in a real minimized console on the box.
+  PASS  healthy                  
+        SIMEND 
+  PASS  gone                     
+        Fri 12/04/2026 12:11:31.62 first look: gone, second look: gone - starting it 
+        INFO: No tasks running with the specified criteria.
+        SIM-START 
+        SIMEND 
+  PASS  notlistening             
+        Fri 12/04/2026 12:11:34.12 listed but not listening on two looks 20 s apart - killing it 
+        
+        Active Connections
+        
+          Proto  Local Address          Foreign Address        State
+          TCP    0.0.0.0:135            0.0.0.0:0              LISTENING
+          TCP    0.0.0.0:445            0.0.0.0:0              LISTENING
+          TCP    0.0.0.0:9897           0.0.0.0:0              LISTENING
+          TCP    0.0.0.0:9898           0.0.0.0:0              LISTENING
+          TCP    127.0.0.1:1026         0.0.0.0:0              LISTENING
+          TCP    192.168.1.124:139      0.0.0.0:0              LISTENING
+          TCP    192.168.1.124:1025     192.168.1.122:445      ESTABLISHED
+          TCP    192.168.1.124:1036     192.168.1.145:139      TIME_WAIT
+          TCP    192.168.1.124:9898     192.168.1.132:43054    ESTABLISHED
+          UDP    0.0.0.0:445            *:*                    
+          UDP    0.0.0.0:500            *:*                    
+          UDP    0.0.0.0:4500           *:*                    
+          UDP    0.0.0.0:9899           *:*                    
+          UDP    127.0.0.1:123          *:*                    
+          UDP    127.0.0.1:1900         *:*                    
+          UDP    192.168.1.124:123      *:*                    
+          UDP    192.168.1.124:137      *:*                    
+          UDP    192.168.1.124:138      *:*                    
+          UDP    192.168.1.124:1900     *:*                    
+        SIM-KILL 
+        Fri 12/04/2026 12:11:37.54 the killed agent is still listed after 60 s - starting one anyway 
+        SIM-START 
+        SIMEND 
+  PASS  tasklist_fails           
+        Fri 12/04/2026 12:11:39.73 first look: unknown, second look: no usable answer - left alone 
+        'wdsim_notool' is not recognized as an internal or external command,
+        operable program or batch file.
+        SIMEND 
+  PASS  netstat_fails            
+        Fri 12/04/2026 12:11:42.09 first look: unknown, second look: no usable answer - left alone 
+        
+        retro_agent.exe              552 Console                 0      4,152 K
+        'wdsim_notool' is not recognized as an internal or external command,
+        operable program or batch file.
+        SIMEND 
+  PASS  false_alarm_gone         
+        Fri 12/04/2026 12:11:44.51 first look: gone, second look 20 s later: serving - left alone 
+        INFO: No tasks running with the specified criteria.
+        SIMEND 
+  PASS  false_alarm_listen       
+        Fri 12/04/2026 12:11:47.01 first look: notlistening, second look 20 s later: serving - left alone 
+        
+        retro_agent.exe              552 Console                 0      4,152 K
+        
+        Active Connections
+        
+          Proto  Local Address          Foreign Address        State
+          TCP    0.0.0.0:135            0.0.0.0:0              LISTENING
+          TCP    0.0.0.0:445            0.0.0.0:0              LISTENING
+          TCP    0.0.0.0:9897           0.0.0.0:0              LISTENING
+          TCP    0.0.0.0:9898           0.0.0.0:0              LISTENING
+          TCP    127.0.0.1:1026         0.0.0.0:0              LISTENING
+          TCP    192.168.1.124:139      0.0.0.0:0              LISTENING
+          TCP    192.168.1.124:1025     192.168.1.122:445      ESTABLISHED
+          TCP    192.168.1.124:1036     192.168.1.145:139      TIME_WAIT
+          TCP    192.168.1.124:9898     192.168.1.132:43054    ESTABLISHED
+          UDP    0.0.0.0:445            *:*                    
+          UDP    0.0.0.0:500            *:*                    
+          UDP    0.0.0.0:4500           *:*                    
+          UDP    0.0.0.0:9899           *:*                    
+          UDP    127.0.0.1:123          *:*                    
+          UDP    127.0.0.1:1900         *:*                    
+          UDP    192.168.1.124:123      *:*                    
+          UDP    192.168.1.124:137      *:*                    
+          UDP    192.168.1.124:138      *:*                    
+          UDP    192.168.1.124:1900     *:*                    
+        SIMEND 
+  PASS  gone_then_notlistening   
+        Fri 12/04/2026 12:11:49.43 first look: gone, second look: notlistening - not the same verdict twice, left alone 
+        SIMEND 
+  PASS  notlistening_then_gone   
+        Fri 12/04/2026 12:11:51.85 first look: notlistening, second look: gone - starting it 
+        INFO: No tasks running with the specified criteria.
+        SIM-START 
+        SIMEND 
+  9/9 simulation cases decided correctly
+exit=0

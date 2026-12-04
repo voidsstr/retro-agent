@@ -50,6 +50,11 @@ paths are their own (lan_sweep forces only after a grace, and reports it).
     python3 scripts/benchmarks/v56k_stability.py --host 192.168.1.124 \\
         --plan voodoo-cleanroom/vcr-kmd/evidence/stability_1204/plan.json \\
         --outdir scripts/benchmarks/results/v56k_stability_1204
+
+To stop it cleanly, `touch <outdir>/PAUSE`: it finishes the step on screen,
+reads the driver's health, and exits before the next one. Run it again to
+continue. Every health read keeps the flight recorder's whole dump (ring.tsv
+in the step's directory; start_<time>_ring.tsv for the start's own read).
 """
 import argparse
 import asyncio
@@ -156,12 +161,16 @@ async def fifo(ip):
     return out
 
 
-async def ring_since(ip, after):
+async def ring_since(ip, after, save_to=None):
     """ERR/WRN entries with seq > after (and the close-path INFO ones), the
     next seq, whether the 2D engine gave up, and whether the ring already
-    overwrote entries we never read."""
+    overwrote entries we never read. `save_to` keeps the whole dump: the
+    lists returned here are capped (done.json stays readable), the dump is
+    not."""
     await text(ip, f"EXEC cmd /c {VCRCTL} log {after} > {RINGFILE}", timeout=90)
     st, d = await call(ip, f"DOWNLOAD {RINGFILE}", timeout=120)
+    if save_to is not None:
+        Path(save_to).write_bytes(d)
     hdr, ents = vcrlog.parse_tsv(d.decode("ascii", "replace"))
     ents = [e for e in ents if e["seq"] > after]
     nxt = int(hdr.get("next_seq", after) or after)
@@ -191,7 +200,7 @@ async def display(ip):
         return {"error": f"{type(e).__name__}: {e}"}
 
 
-async def health(ip, after, baseline):
+async def health(ip, after, baseline, ring_file=None):
     h = {"t": time.strftime("%Y-%m-%d %H:%M:%S"), "agent": await alive(ip, tries=3)}
     if not h["agent"]:
         # an XP agent that died is relaunched by its watchdog; give it time
@@ -210,7 +219,7 @@ async def health(ip, after, baseline):
     h["display"] = await display(ip)
     h["mode"] = mode_of(h["display"])
     h["fifo"] = await fifo(ip)
-    h["ring"] = await ring_since(ip, after)
+    h["ring"] = await ring_since(ip, after, save_to=ring_file)
     return h
 
 
@@ -308,16 +317,29 @@ async def amain(a):
     baseline = set(summary.setdefault("baseline_processes", sorted(fresh)))
     if fresh - baseline:
         log(f"running now but not in the campaign's baseline: {sorted(fresh - baseline)}")
-    last = await health(a.host, seq, baseline)
+    stamp = time.strftime("%H%M%S")
+    last = await health(a.host, seq, baseline, ring_file=out / f"start_{stamp}_ring.tsv")
     if not last.get("agent"):
         log("agent not answering - nothing run")
         return 3
     if last.get("leftovers"):
         log(f"leftover processes at start: {last['leftovers']} - nothing run")
         return 3
+    # The start's own read is evidence, not a preamble: after a STOPPED, the
+    # step that stopped never had its post-read, so everything it put in the
+    # ring is in THIS read and nowhere else. On 2026-12-04 Halo's 262 ERR/WRN
+    # entries were logged here as a count and then lost.
+    start_rec = {"t": time.strftime("%Y-%m-%d %H:%M:%S"), "after": seq, "mode": last.get("mode"),
+                 "fifo": last.get("fifo"), "ring": last.get("ring"),
+                 "ring_dump": f"start_{stamp}_ring.tsv"}
+    (out / f"start_{stamp}.json").write_text(json.dumps(start_rec, indent=1))
+    summary.setdefault("starts", []).append(
+        {"t": start_rec["t"], "after": seq, "next_seq": last["ring"]["next_seq"],
+         "err_wrn_count": last["ring"]["err_wrn_count"], "file": f"start_{stamp}.json"})
+    sumf.write_text(json.dumps(summary, indent=1))
     seq = last["ring"]["next_seq"]
     log(f"start: mode {last['mode']}, fifo stale={last['fifo'].get('stale')}, ring next {seq}, "
-        f"ERR/WRN before start {last['ring']['err_wrn_count']}")
+        f"ERR/WRN before start {last['ring']['err_wrn_count']} (kept in start_{stamp}.json + its .tsv)")
 
     for step in steps:
         i = pidx[step["id"]]
@@ -326,6 +348,21 @@ async def amain(a):
         sdir = out / f"{i:03d}_{step['id']}"
         if (sdir / "done.json").exists() and not a.redo:
             continue
+        # A conditional step that was SKIPPED was judged against the state of
+        # its own moment. Re-judging it on a resume, against whatever the box
+        # is doing now, runs it out of order and pins today's state on it: on
+        # 2026-12-04 a resume ran recover_sw_hidden_and_dangerous_deluxe
+        # (skipped at 11:11, FIFO clean) at 12:20 against the stale FIFO that
+        # Quake III had just left - "Hidden & Dangerous left the FIFO stale".
+        if not a.redo and any(s.get("id") == step["id"] and s.get("skipped") for s in summary["steps"]):
+            continue
+        # PAUSE: the only clean way to stop a campaign - between two steps,
+        # after the previous one's health read, with nothing on screen. A
+        # killed runner leaves its step running unsupervised; this does not.
+        if (out / "PAUSE").exists():
+            (out / "PAUSE").unlink(missing_ok=True)
+            log(f"PAUSED before {step['id']} (the PAUSE file was consumed) - run again to continue")
+            return 0
         ran = {s["id"]: not s.get("skipped") for s in summary["steps"]}
         why = None
         if step.get("require_stale") is not None and last.get("fifo", {}).get("stale") != step["require_stale"]:
@@ -358,7 +395,7 @@ async def amain(a):
         rec["verdicts"] = sub_verdicts(sdir)
         if step["kind"] == "tool":
             rec["tool_lines"] = tool_lines(sdir)
-        post = await health(a.host, seq, baseline)
+        post = await health(a.host, seq, baseline, ring_file=sdir / "ring.tsv")
         rec["post"] = post
         if post.get("ring"):
             seq = post["ring"]["next_seq"]

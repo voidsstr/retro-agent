@@ -1,0 +1,35 @@
+# vcr-kmd flight recorder, seq 2119-4794 (.124, 2026-12-04), read with `vcrctl log 2118` at 12:19 with nothing on screen.
+# Recovered by hand: the Halo step stopped before its post-read, and the runner's start read kept only a count
+# (fixed the same day - start_<time>.json + ring dumps). Header: boot_count=73 version=1 entries=16384 next_seq=4795 created=01dd8408cebf1bfe
+
+## d3d_halo_timedemo (Halo 10+ min, D3D) + the agent restart + Halo's WM_CLOSE: seq 2119-3177, 1059 entries, 262 ERR/WRN
+  131 x    dd WRN DD_D3D             00000007 00000094 10405000 08000080  texture N refused: surf N caps 10405000 2048x128 pitch 131072 flags 2000 bpp 0 rmask 0
+  131 x    dd WRN DD_D3D             00000007 000000ba 10405000 04000020  texture N refused: surf N caps 10405000 1024x32 pitch 16384 flags 2000 bpp 0 rmask 0
+
+## gl_q3_timedemo: seq 3178-3640, 463 entries, 5 ERR/WRN
+    2 x    dd WRN HWC_REQUEST        00000017 00000540 00000000 00000001  hwcext 17
+    1 x    mp WRN PCI_OP             00000001 00000080 03000000 00000000  idle slave 1 keeps its syncs tristated: cfg 80 <- 03000000 (asked 00000000)
+    1 x    mp WRN PCI_OP             00000002 00000080 03000000 00000000  idle slave 2 keeps its syncs tristated: cfg 80 <- 03000000 (asked 00000000)
+    1 x    mp WRN PCI_OP             00000003 00000080 03000000 00000000  idle slave 3 keeps its syncs tristated: cfg 80 <- 03000000 (asked 00000000)
+
+## g01_confirm_gl_q3_timedemo (fullscreen d3dprobe on the stale FIFO: 9/31): seq 3641-3749, 109 entries, 0 ERR/WRN
+
+## recover_gl_q3_timedemo (vcrctl reset-engine): seq 3750-3750, 1 entries, 0 ERR/WRN
+
+## g01_cured_gl_q3_timedemo (same probe after the reset: 40/0): seq 3751-3859, 109 entries, 1 ERR/WRN
+    1 x    mp WRN ENGINE_RESET       0000001f 0000001f 00000001 00000000  engine reset (requested): idle again
+
+## gl_q3_shot: seq 3860-4326, 467 entries, 5 ERR/WRN
+    2 x    dd WRN HWC_REQUEST        00000017 00000478 00000000 00000001  hwcext 17
+    1 x    mp WRN PCI_OP             00000001 00000080 03000000 00000000  idle slave 1 keeps its syncs tristated: cfg 80 <- 03000000 (asked 00000000)
+    1 x    mp WRN PCI_OP             00000002 00000080 03000000 00000000  idle slave 2 keeps its syncs tristated: cfg 80 <- 03000000 (asked 00000000)
+    1 x    mp WRN PCI_OP             00000003 00000080 03000000 00000000  idle slave 3 keeps its syncs tristated: cfg 80 <- 03000000 (asked 00000000)
+
+## recover_gl_q3_shot: seq 4327-4327, 1 entries, 0 ERR/WRN
+
+## gl_q3_soak - the run orphaned when the runner was stopped by hand; PASS: seq 4328-4794, 467 entries, 6 ERR/WRN
+    2 x    dd WRN HWC_REQUEST        00000017 000006b8 00000000 00000001  hwcext 17
+    1 x    mp WRN ENGINE_RESET       0000001f 0000001f 00000001 00000000  engine reset (requested): idle again
+    1 x    mp WRN PCI_OP             00000001 00000080 03000000 00000000  idle slave 1 keeps its syncs tristated: cfg 80 <- 03000000 (asked 00000000)
+    1 x    mp WRN PCI_OP             00000002 00000080 03000000 00000000  idle slave 2 keeps its syncs tristated: cfg 80 <- 03000000 (asked 00000000)
+    1 x    mp WRN PCI_OP             00000003 00000080 03000000 00000000  idle slave 3 keeps its syncs tristated: cfg 80 <- 03000000 (asked 00000000)

@@ -42,6 +42,9 @@ def d3dprobe_results(sdir):
 def main():
     res = Path(sys.argv[1])
     summ = json.loads((res / "summary.json").read_text())
+    # notes.json beside this script: {step id: what the record alone does not
+    # say} - an operator action, a misattribution, a cause found afterwards.
+    notes = json.loads((HERE / "notes.json").read_text()) if (HERE / "notes.json").exists() else {}
     rows, skipped = [], []
     for s in summ["steps"]:
         if s.get("skipped"):
@@ -62,7 +65,7 @@ def main():
                "close_path_info": ring.get("close_path_info", [])[-12:],
                "gave_up_2d": ring.get("gave_up_2d", []), "mode": post.get("mode"),
                "leftovers": post.get("leftovers"), "recover_result": rec.get("result"),
-               "modeseq": rec.get("modeseq")}
+               "modeseq": rec.get("modeseq"), "note": notes.get(s["id"], "")}
         if rec.get("kind") == "tool" and d:
             row["d3dprobe"] = d3dprobe_results(d)
             row["tool_lines"] = rec.get("tool_lines", [])[-8:]
@@ -93,8 +96,13 @@ def main():
         fifo = "STALE " + f"{r['baseSize0']}/{r['baseSize1']} st {r['status']}" if r["fifo_stale"] else \
             ("clean" if r["fifo_stale"] is False else "unread")
         f = "; ".join(r["findings"]).replace("|", "/")
-        lines.append(f"| {i} | `{r['id']}` | {verdict_text(r).replace('|', '/')[:220]} | {fifo} | "
+        mark = " (note)" if r["note"] else ""
+        lines.append(f"| {i} | `{r['id']}`{mark} | {verdict_text(r).replace('|', '/')[:220]} | {fifo} | "
                      f"{r['err_wrn_count']} | {f[:200]} |")
+    if notes:
+        lines += ["", "## Notes - what the per-step record alone does not say", ""]
+        for sid, text in notes.items():
+            lines.append(f"- `{sid}`: {text}")
     lines += ["", f"## Skipped conditional steps ({len(skipped)})", ""]
     reasons = {}
     for s in skipped:

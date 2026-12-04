@@ -1,0 +1,101 @@
+[10:58:23][MAIN ] handle_client: starting auth on socket 1688
+[10:58:23][PROTO] AUTH: success
+[10:58:23][MAIN ] Client authenticated
+[10:58:23][MAIN ] CMD: "REBOOT" (6 bytes)
+[10:58:23][MAIN ] REBOOT: initiating
+[10:58:23][MAIN ] Shutdown: killing cmd.exe (PID 1612)
+[10:58:24][MAIN ] Shutdown: running "shutdown.exe /r /t 0 /f"
+[10:58:24][MAIN ] console control event 5 (power_pending=1)
+--- log opened (raw win32) ---
+[11:02:31][MAIN ] log: console echo on its own thread (8192-byte ring, idle priority) - a console that stops accepting output drops echo lines and cannot stall the agent
+[11:02:31][MAIN ] ==================================================
+[11:02:31][MAIN ] retro_agent v1.101.0: main() entered
+[11:02:31][MAIN ] log file: C:\RETRO_AGENT\agent.log (rotating, ~512KB x2)
+[11:02:31][MAIN ] platform: 5.1 build 2600, platformId=2 (NT)
+[11:02:31][MAIN ] META agent=1.101.0 host=NSC-C543575F526
+[11:02:31][MAIN ] META os=5.1.2600 platformId=2 (NT) csd="Service Pack 3"
+[11:02:31][MAIN ] META cpu arch=0 family=6 model=8 stepping=1 ncpu=1 type=586
+[11:02:31][MAIN ] META ram_total=255MB ram_avail=144MB
+[11:02:31][MAIN ] META gpu="vcr-kmd Voodoo 5 6000 (open driver)" id="PCI\VEN_121A&DEV_0009&SUBSYS_0001121A&REV_01"
+[11:02:31][MAIN ] startup: calling try_service_start()
+[11:02:31][MAIN ] console: QuickEdit off (input mode 0x00b7 -> 0x00b7) - a click in the agent's window cannot start a selection
+--- log opened (raw win32) ---
+[11:02:34][MAIN ] log: console echo on its own thread (8192-byte ring, idle priority) - a console that stops accepting output drops echo lines and cannot stall the agent
+[11:02:34][MAIN ] console: QuickEdit off (input mode 0x00b7 -> 0x00b7) - a click in the agent's window cannot start a selection
+[11:02:34][MAIN ] ==================================================
+[11:02:34][MAIN ] retro_agent v1.101.0: main() entered
+[11:02:35][MAIN ] log file: C:\RETRO_AGENT\agent.log (rotating, ~512KB x2)
+[11:02:35][MAIN ] platform: 5.1 build 2600, platformId=2 (NT)
+[11:02:35][MAIN ] META agent=1.101.0 host=NSC-C543575F526
+[11:02:35][MAIN ] META os=5.1.2600 platformId=2 (NT) csd="Service Pack 3"
+[11:02:35][MAIN ] META cpu arch=0 family=6 model=8 stepping=1 ncpu=1 type=586
+[11:02:35][MAIN ] META ram_total=255MB ram_avail=133MB
+[11:02:35][MAIN ] META gpu="vcr-kmd Voodoo 5 6000 (open driver)" id="PCI\VEN_121A&DEV_0009&SUBSYS_0001121A&REV_01"
+[11:02:35][MAIN ] startup: calling try_service_start()
+[11:02:50][MAIN ] startup: console mode, entering agent_run()
+[11:02:50][MAIN ] Retro Remote Agent Version 1.101.0 starting (mode=console)
+[11:02:50][MAIN ] Process priority raised to HIGH
+[11:02:50][CONSOLE] console window class=ConsoleWindowClass: minimizing it to the taskbar so it cannot cover the desktop icons or be closed by a stray click
+[11:02:50][MAIN ] startup: cache_system_info()
+[11:02:50][MAIN ] Hostname=NSC-C543575F526 IP=192.168.1.124 OS=Win5.1.2600 RAM=255MB
+[11:02:50][MAIN ] Listening on TCP :9898+:9897, discovery on UDP :9899, client_mode=threaded
+[11:02:50][MAIN ] startup: sysfix_apply_startup()
+[...]
+[11:43:49][MAIN ] Connection from 192.168.1.132:53466
+[11:43:49][MAIN ] handle_client: starting auth on socket 1776
+[11:43:49][PROTO] AUTH: success
+[11:43:49][MAIN ] Client authenticated
+[11:43:49][MAIN ] CMD: "PROCLIST" (8 bytes)
+[11:43:49][PROTO] frame_send: 1373 bytes
+[11:43:49][MAIN ] Client disconnected
+[11:43:50][MAIN ] Connection from 192.168.1.132:53480
+[11:43:50][MAIN ] handle_client: starting auth on socket 1400
+[11:43:50][MAIN ] Auth failed, closing connection
+[11:43:51][MAIN ] Connection from 192.168.1.132:53486
+[11:43:51][MAIN ] handle_client: starting auth on socket 1356
+[11:43:51][PROTO] AUTH: success
+[11:43:51][MAIN ] Client authenticated
+[11:43:51][MAIN ] Client disconnected
+[11:43:53][MAIN ] Connection from 192.168.1.132:53502
+[11:43:53][MAIN ] handle_client: starting auth on socket 1776
+[11:43:53][PROTO] AUTH: success
+[11:43:53][MAIN ] Client authenticated
+[11:43:53][MAIN ] CMD: "GAMEINDEX HASH" (14 bytes)
+[11:43:53][MAIN ] Client disconnected
+[11:43:53][MAIN ] Connection from 192.168.1.132:53512
+[11:43:53][MAIN ] handle_client: starting auth on socket 1400
+[11:43:53][PROTO] AUTH: success
+[11:43:53][MAIN ] Client authenticated
+[11:43:53][MAIN ] CMD: "PROCLIST" (8 bytes)
+[11:43:53][PROTO] frame_send: 1373 bytes
+[11:43:53][MAIN ] Client disconnected
+--- log opened (raw win32) ---
+[11:44:11][MAIN ] log: console echo on its own thread (8192-byte ring, idle priority) - a console that stops accepting output drops echo lines and cannot stall the agent
+[11:44:11][MAIN ] another retro_agent is already running - exiting rather than fighting it for the ports
+[11:44:11][MAIN ] console: QuickEdit off (input mode 0x00b7 -> 0x00b7) - a click in the agent's window cannot start a selection
+--- log closed (clean shutdown) ---
+--- log opened (raw win32) ---
+[11:45:48][MAIN ] log: console echo on its own thread (8192-byte ring, idle priority) - a console that stops accepting output drops echo lines and cannot stall the agent
+[11:45:48][MAIN ] ==================================================
+[11:45:48][MAIN ] retro_agent v1.101.0: main() entered
+[11:45:48][MAIN ] log file: C:\RETRO_AGENT\agent.log (rotating, ~512KB x2)
+[11:45:48][MAIN ] platform: 5.1 build 2600, platformId=2 (NT)
+[11:45:48][MAIN ] META agent=1.101.0 host=NSC-C543575F526
+[11:45:48][MAIN ] META os=5.1.2600 platformId=2 (NT) csd="Service Pack 3"
+[11:45:48][MAIN ] META cpu arch=0 family=6 model=8 stepping=1 ncpu=1 type=586
+[11:45:48][MAIN ] META ram_total=255MB ram_avail=75MB
+[11:45:48][MAIN ] META gpu="vcr-kmd Voodoo 5 6000 (open driver)" id="PCI\VEN_121A&DEV_0009&SUBSYS_0001121A&REV_01"
+[11:45:48][MAIN ] startup: calling try_service_start()
+[11:45:49][MAIN ] console: QuickEdit off (input mode 0x00b7 -> 0x00b7) - a click in the agent's window cannot start a selection
+[11:46:03][MAIN ] startup: console mode, entering agent_run()
+[11:46:03][MAIN ] Retro Remote Agent Version 1.101.0 starting (mode=console)
+[11:46:03][MAIN ] Process priority raised to HIGH
+[11:46:03][CONSOLE] console window class=ConsoleWindowClass: minimizing it to the taskbar so it cannot cover the desktop icons or be closed by a stray click
+[11:46:03][MAIN ] startup: cache_system_info()
+[11:46:03][CONSOLE] console window minimized to the taskbar (IsIconic=1) - it no longer covers the desktop icons; click its taskbar button to see it, or set HKLM\Software\RetroAgent\ConsoleVisible=1 to keep it open
+[11:46:04][MAIN ] Hostname=NSC-C543575F526 IP=192.168.1.124 OS=Win5.1.2600 RAM=255MB
+[11:46:04][NET  ] discovery thread started
+[11:46:04][MAIN ] discovery: subnet broadcast = 192.168.1.255
+[11:46:04][MAIN ] Listening on TCP :9898+:9897, discovery on UDP :9899, client_mode=threaded
+[11:46:04][MAIN ] startup: sysfix_apply_startup()
+[11:46:04][SYSFIX] Startup auto-apply running
