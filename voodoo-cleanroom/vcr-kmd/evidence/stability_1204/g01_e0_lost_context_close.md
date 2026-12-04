@@ -25,6 +25,7 @@ After each GL title, the runner reads `vcrctl fifo` with nothing on screen.
 | Soldier of Fortune II MP | retail `SoF2MP.exe` -> system ICD | 1 (soak) | 0 |
 | Jedi Academy MP | retail `jamp.exe` -> system ICD | 1 (soak), closed by the harness's WM_CLOSE: its ESC at 58 s landed during the map load and disconnected it (`notes.json`) | **1**, not counted with the own-quit closes |
 | Quake (GLQuake) | `GLQUAKE.EXE` -> system ICD | 1 (timedemo): its scripted `quit` opened the quit menu, the harness's WM_CLOSE raised WinQuake's "Confirm Exit" box, and the close came three hours later when it was answered (section 2a) | **1**, the measured popup trigger |
+| Team Fortress Classic | WON `hl.exe -gl` -> system ICD | 2: the soak (16:23), where the harness's F10 was the stock `quit prompt` and the close came when its box was answered (section 2b); then a hand-run `~` quit (16:45) | **1** (the `quit prompt` close); the console quit closed clean |
 
 The campaign continues past these titles. Each later title's read is in its step's `done.json` (`post.fifo`) and in `REPORT.md`.
 
@@ -102,7 +103,7 @@ So on vcr-kmd, "context lost" means **"this process's window saw a display chang
 - a screensaver;
 - a popup that takes the foreground - **measured since, section 2a**;
 - any program's mode set;
-- a game's own in-session `ChangeDisplaySettings` (the GLQuake video-menu case in `retro-3dfx/FINDINGS.md`, 2026-10-15).
+- a game's own in-session `ChangeDisplaySettings` (the GLQuake video-menu case in `retro-3dfx/FINDINGS.md`, 2026-10-15) - **measured since, section 2b**.
 
 *Candidate Glide-side complement to the kernel guard (not made):* in the lost-context branch, ask the kernel whether this process is still the exclusive owner and the only one mapped (`HWCEXT_QUERYCONTEXT`, or a new query). If it is, write `cmdFifo0.baseSize = 0` and release exclusive as the idle path does. Today the lost-context close never releases exclusive either; the release happens only when the views are torn down at process exit.
 
@@ -125,6 +126,32 @@ Read with nothing on screen afterwards: cmdFifo0 baseSize 0x1fe, status 0x1f, re
 Two more facts from the same three hours:
 - **An idle orphaned FIFO does not stall the 2D engine.** The screensaver drew through the 2D engine for three hours with cmdFifo0 on and idle (0x1f): `2D engine released after 15752278 ops`, no give-up. The 11-12 give-up came from a BUSY FIFO (0xa1f).
 - **Every user close of a WinQuake-derived window takes this path.** A person closing GLQuake's window (Alt+F4 or the taskbar's Close) gets the same "Confirm Exit" box, which deactivates the game before it quits. This is inferred from the WM_CLOSE handler, not measured separately.
+
+## 2b. Measured: a game's own mode set before its quit box (WON TFC, 12-04 16:23 - 16:45)
+
+Campaign step 113 (`gl_tfc_soak`) left `hl.exe` running. WON 1.1.0.8 runs config.cfg after the command line, so the harness's F10 was the stock bind `quit prompt` (its harness defect: `notes.json` `gl_tfc_soak`, fixed in `lan_check.py`). The box was answered by hand, and the same command line was then run by hand and quit through the console, for comparison. Evidence: `tfc_stuck/` (`ring_after_ok.tsv` - the soak's whole session; `health_after_ok.json`; `winlist.json`; the two screens), `tfc_console_quit/` (`ring_reset.tsv`, `ring_session.tsv`, `f5_snapshot_2fort0000_half.png`, `tilde_console_open_2fort0001_half.png`, `steps.md`).
+
+| ring tick | what happened |
+|---|---|
+| 19254603 - 19255431 | `hl.exe` starts: DirectDraw exclusive, its own mode sets 76 (640x480x16@85), 159, 87 (1280x960x16@60) |
+| 19256525 - 19257353 | Glide opens: mode 156 1280x960x32@85, `HWCSETEXCLUSIVE`, 4-chip SLI on |
+| 19340900 | ~88 s after the launch, the first F10: `quit prompt`. Before showing its Win32 "Are you sure you want to quit?" box, HL sets its OWN modes while Glide still owns the board: `SLI/AA off: display reset`, then mode 78 800x600x16@60 and mode 73 640x480x16@60. The session is now lost |
+| 19688994 | 16:30:38, right after the phase: pid 456 maps and releases its own 14 views while `hl.exe` holds its 14 - lan_check's `board_alive` (`glideprobe --noopen`), G01's OWNED case, harmless (as in 2a) |
+| 19773478 - 19773759 | 16:33, the box answered OK by hand (foreground checked first): mode 159, `2D engine released after 76 ops`, `DirectDraw exclusive 0`, `released 14 views` (pid 1056). No `HWCRLSEXCLUSIVE`, no "Glide asked" - the lost branch |
+
+Read with nothing on screen afterwards: cmdFifo0 baseSize 0x1fe, status 0x1f (**stale**). `vcrctl reset-engine` cured it at 16:41 (ring seq 11499, `engine reset (requested): idle again`).
+
+The same command line at 16:43, quit by typing `~`, `quit`, RETURN into the console (`ring_session.tsv`):
+
+| ring tick | what happened |
+|---|---|
+| 20455509 - 20456275 | Glide opens as above (mode 156, `HWCSETEXCLUSIVE`, SLI on) |
+| 20574025 - 20574228 | the console `quit`: `SLI/AA off: Glide asked`, mode 156 re-programmed after the exclusive owner, **`HWCRLSEXCLUSIVE`**, mode 159, `DirectDraw exclusive 0`, `released 14 views` |
+| 20574322 - 20574697 | THEN HL's same two mode sets (78 800x600x16@60, 73 640x480x16@60) and the desktop mode again |
+
+Read afterwards: cmdFifo0 baseSize 0 (**off**), readPtr 0xdc71c.
+
+So WON Half-Life sets 800x600 and 640x480 at every exit. On the console quit it sets them after Glide has closed. On `quit prompt` it sets them for its box while Glide still owns the board, and that mode set loses the session. This is the "game's own in-session `ChangeDisplaySettings`" trigger, measured. **It is a stock user path:** F10 is `quit prompt` in every WON mod's staged config.cfg, so a player who quits with F10 and answers OK leaves the FIFO on. A G01 verification should include a WON F10 quit.
 
 ## 3. What it means for the fix
 

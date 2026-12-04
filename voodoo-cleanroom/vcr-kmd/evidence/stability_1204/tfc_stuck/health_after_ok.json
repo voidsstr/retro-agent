@@ -1,0 +1,62 @@
+{
+ "t": "2026-12-04 16:32:30",
+ "agent": true,
+ "leftovers": [],
+ "display": {
+  "width": 1280,
+  "height": 1024,
+  "bpp": 32,
+  "refresh": 85
+ },
+ "mode": "1280x1024x32@85",
+ "fifo": {
+  "status": "0000001f",
+  "cmdBaseAddr0": "00000018",
+  "cmdBaseSize0": "000001fe",
+  "cmdRdPtrL0": "00034f38",
+  "cmdAMin0": "00034f44",
+  "cmdAMax0": "00034f44",
+  "cmdFifoDepth0": "00000000",
+  "cmdHoleCnt0": "00000000",
+  "cmdBaseSize1": "00000000",
+  "stale": true
+ },
+ "ring": {
+  "after": 11067,
+  "next_seq": 11498,
+  "entries_read": 431,
+  "wrapped_past_last_read": false,
+  "err_wrn": [
+   " 11360 19257.369s   dd WRN HWC_REQUEST        00000017 00000420 00000000 00000001  hwcext 17"
+  ],
+  "err_wrn_count": 1,
+  "close_path_info": [
+   " 11085 19254.650s   dd inf DD_2D              00000001 0000001f efa8b000 00000001  2D engine on (registers at efa8b000, FIFO free when empty 31)",
+   " 11086 19254.650s   dd inf DD_2D              0000000b 00000000 00000010 00000000  text on the engine: off (Diag\\Accel2DText not 1, the default) - EngTextOut",
+   " 11108 19254.681s   dd inf DD_2D              00000002 00000b44 00000000 00000000  2D engine released after 2884 ops",
+   " 11121 19255.306s   dd inf DD_2D              00000001 0000001f efa8b000 00000001  2D engine on (registers at efa8b000, FIFO free when empty 31)",
+   " 11122 19255.306s   dd inf DD_2D              0000000b 00000000 00000020 00000000  text on the engine: off (Diag\\Accel2DText not 1, the default) - EngTextOut",
+   " 11144 19255.337s   dd inf DD_2D              00000002 0000003a 00000000 00000000  2D engine released after 58 ops",
+   " 11158 19255.447s   dd inf DD_2D              00000001 0000001f efa8b000 00000001  2D engine on (registers at efa8b000, FIFO free when empty 31)",
+   " 11159 19255.447s   dd inf DD_2D              0000000b 00000000 00000010 00000000  text on the engine: off (Diag\\Accel2DText not 1, the default) - EngTextOut",
+   " 11181 19255.447s   dd inf DD_2D              00000002 00000000 00000000 00000000  2D engine released after 0 ops",
+   " 11267 19256.572s   dd inf DD_2D              00000001 0000001f efa8b000 00000001  2D engine on (registers at efa8b000, FIFO free when empty 31)",
+   " 11268 19256.572s   dd inf DD_2D              0000000b 00000000 00000020 00000000  text on the engine: off (Diag\\Accel2DText not 1, the default) - EngTextOut",
+   " 11290 19256.572s   dd inf DD_2D              00000002 00000001 00000000 00000000  2D engine released after 1 ops",
+   " 11292 19256.634s   dd inf HWC_EXCLUSIVE      00000001 00000420 00000001 00000000  HWCSETEXCLUSIVE",
+   " 11358 19257.353s   mp inf SLI_DONE           00000001 00000004 00000000 0236ad73  SLI/AA on: 4 chips -> 0, clock 37137779 Hz",
+   " 11361 19340.900s   mp inf SLI_DONE           00000000 00000004 00000000 00000000  SLI/AA off: display reset",
+   " 11366 19340.978s   mp inf SLI_DONE           00000000 00000004 00000000 00000000  SLI/AA off -> 0",
+   " 11378 19341.072s   dd inf DD_2D              00000001 0000001f efa8b000 00000001  2D engine on (registers at efa8b000, FIFO free when empty 31)",
+   " 11379 19341.072s   dd inf DD_2D              0000000b 00000000 00000010 00000000  text on the engine: off (Diag\\Accel2DText not 1, the default) - EngTextOut",
+   " 11401 19341.072s   dd inf DD_2D              00000002 00000000 00000000 00000000  2D engine released after 0 ops",
+   " 11413 19341.337s   dd inf DD_2D              00000001 0000001f efa8b000 00000001  2D engine on (registers at efa8b000, FIFO free when empty 31)",
+   " 11414 19341.337s   dd inf DD_2D              0000000b 00000000 00000010 00000000  text on the engine: off (Diag\\Accel2DText not 1, the default) - EngTextOut",
+   " 11436 19341.337s   dd inf DD_2D              00000002 00000023 00000000 00000000  2D engine released after 35 ops",
+   " 11472 19773.525s   dd inf DD_2D              00000001 0000001f efa8b000 00000001  2D engine on (registers at efa8b000, FIFO free when empty 31)",
+   " 11473 19773.525s   dd inf DD_2D              0000000b 00000000 00000020 00000000  text on the engine: off (Diag\\Accel2DText not 1, the default) - EngTextOut",
+   " 11495 19773.541s   dd inf DD_2D              00000002 0000004c 00000000 00000000  2D engine released after 76 ops"
+  ],
+  "gave_up_2d": []
+ }
+}

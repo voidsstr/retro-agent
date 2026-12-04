@@ -92,8 +92,9 @@ def server_active_humans(t, server):
 
 
 # A host key may carry a gate: (at, key, "active") is sent no earlier than `at`
-# AND only once the server has the client in the game, GATE_SETTLE s after it
-# first did. A fixed-time key into a game that is still loading is not a key
+# AND only once the client is in the game, GATE_SETTLE s after it first was -
+# by the server's word, or by the title's own `in_game` evidence where it has
+# one (a WON listen server: a snapshot named after the map). A fixed-time key into a game that is still loading is not a key
 # for the game: JKA's ESC at 58 s landed in the map load and disconnected the
 # client (12-04, notes.json gl_jka_soak).
 GATE_SETTLE = 5       # s after the server first has the client active
@@ -115,7 +116,7 @@ def due_keys(keys, el, active_at, settle=GATE_SETTLE, give_up=GATE_MAX):
             if active_at is None:
                 if el - at > give_up:
                     left.pop(0)
-                    due.append((key, "skipped, the server never had the client in the game"))
+                    due.append((key, "skipped, the client was never seen in the game"))
                     continue
                 break
             if el < active_at + settle:
@@ -165,6 +166,29 @@ async def appdata(box):
 async def running(box, image):
     out = await box.exec_(f'cmd /c tasklist /fi "imagename eq {image}" /nh', timeout=30)
     return image.lower() in out.lower()
+
+
+async def game_owns_foreground(box, image):
+    """(ok, why): does a running `image` own the foreground window? UIKEY
+    types into the FOCUSED window, not the one meant. An agent older than
+    1.91 has no `foreground` in WINLIST; there a running game is all we know."""
+    try:
+        st, out = await box.cmd("PROCLIST", timeout=30)
+        rows = json.loads(out)
+        rows = rows if isinstance(rows, list) else rows.get("processes", [])
+        pids = {r.get("pid") for r in rows if (r.get("name") or "").lower() == image.lower()}
+        st, out = await box.cmd("WINLIST", timeout=30)
+        w = json.loads(out)
+    except Exception as e:                                  # noqa: BLE001
+        return False, f"foreground unknown ({type(e).__name__})"
+    if not pids:
+        return False, "game gone"
+    fg = w.get("foreground") if isinstance(w, dict) else None
+    if not fg:
+        return True, "no foreground in WINLIST (agent < 1.91): running only"
+    if fg.get("pid") in pids:
+        return True, ""
+    return False, f"foreground is {fg.get('title') or fg.get('class') or '?'} (pid {fg.get('pid')})"
 
 
 async def drwatson_settle(box, limit=60):
@@ -742,10 +766,27 @@ class WonHLMod(GoldSrc):
     r"""A WON Half-Life mod as its shortcut runs it (HalfLife1\<Mod>.bat):
     hl.exe -nosierra -full -gl -w/-h from FLEETRES' 4:3 pair -game <mod>. The
     fleet has no dedicated server for these, so it is a LOCAL listen server on
-    a stock map: `+map` on the command line and a cfg that only binds keys -
-    in GoldSrc anything still pending in the one command buffer sits in front
-    of the listen server's own `connect local` and holds it at "Loading..."
-    (the CS 1.6 finding). The host presses F10 (snapshot) and F9 (quit)."""
+    a stock map, `+map` on the command line (and nothing else queued: in
+    GoldSrc anything still pending in the one command buffer sits in front of
+    the listen server's own `connect local` - the CS 1.6 finding).
+
+    WON 1.1.0.8 is not the Steam GoldSrc the CS 1.6 class was written for, in
+    three ways, each measured on .124 (2026-12-04, notes.json gl_tfc_soak):
+    - its valve.rc runs language.cfg, joystick.cfg, autoexec.cfg and
+      `stuffcmds`, and config.cfg runs AFTER the command line - its
+      `unbindall` wiped the binds `+exec lancheck.cfg` made (config.cfg saved
+      at exit still read F10 "quit prompt", no F9). So every soak's first
+      F10 was the stock `quit prompt`: a Win32 "Are you sure you want to
+      quit?" box that deactivated the game (Glide's context lost) and held it
+      until the harness gave up - TFC and DMC 09-28, TFC 12-04, whose close
+      then left Glide's command FIFO on (G01). Nothing is bound now: F5 is
+      the staged config.cfg's own `snapshot`, and the quit is TYPED into the
+      console - `~`, quit, RETURN, which this build accepts in fullscreen and
+      which closed Glide cleanly (HWCRLSEXCLUSIVE, FIFO off);
+    - `snapshot` writes <map>NNNN.bmp to the ROOT, not the mod directory;
+    - -condebug writes <mod>\qconsole.log, and only "Using secondary sound
+      buffer" ever reaches it. So the proof of the map is the shot: the
+      engine names a snapshot after the map it has loaded."""
     root = r"C:\Games\HalfLife1"
     port = 0
     start_map = ""
@@ -758,23 +799,42 @@ class WonHLMod(GoldSrc):
     def env_lines(self):
         return []
 
+    async def paths(self, box):
+        # no "cfg": a cfg on the command line runs before config.cfg (above)
+        return {"log": rf"{self.root}\{self.mod}\qconsole.log", "shots": self.root}
+
     def command(self, env, phase, server):
-        return f'{self.exe} {self.launcher_args(env)} +exec lancheck.cfg +map {self.start_map}'
+        return f'{self.exe} {self.launcher_args(env)} +map {self.start_map}'
 
     def script(self, phase, soak_frames, shots, server=None):
-        if phase != "soak":
-            return []
-        return ['bind F10 "snapshot"', 'bind F9 "quit"']
+        # written nowhere (paths() has no cfg): it only says the soak runs
+        return ["// WON: no cfg - F5 is the staged snapshot bind, the quit is typed"] \
+            if phase == "soak" else []
 
     def host_keys(self, phase, soak, shots):
         if phase != "soak":
             return []
-        keys = [(45 + (i + 1) * max(10, (soak - 45) // (shots + 1)), "F10") for i in range(shots)]
-        return keys + [(soak, "F9")]
+        keys = [(45 + (i + 1) * max(10, (soak - 45) // (shots + 1)), "F5") for i in range(shots)]
+        # the console quit only once a shot of the map exists - typed into a
+        # menu instead, `~` would open the main menu and RETURN choose from it -
+        # and '?': only into hl.exe's own window (a RETURN that misses the
+        # game lands on whatever has the focus)
+        return keys + [(soak, "?TILDE", "map"), (soak + 2, "?TEXT:quit", "map"),
+                       (soak + 3, "?RETURN", "map")]
+
+    def shot_proves_map(self, name):
+        """A snapshot named after the start map: the engine had loaded it."""
+        return re.fullmatch(re.escape(self.start_map) + r"\d{4}\.bmp", name, re.I) is not None
+
+    async def in_game(self, box, paths, shots_before):
+        """The gate for "map" keys: a NEW shot that proves the map."""
+        now = await dir_stamps(box, paths["shots"], self.shot_ext)
+        return any(self.shot_proves_map(n) and shots_before.get(n) != st for n, st in now.items())
 
     def parse(self, raw):
         r = super().parse(raw)
-        # a listen server: the map is in once its serverinfo arrives
+        # the log never gets this far on WON (above); run_phase sets
+        # "connected" from a shot that proves the map
         r["connected"] = r.get("maps_loaded", 0) > 0 or r.get("connected", False)
         return r
 
@@ -1097,10 +1157,16 @@ async def run_phase(box, t, env, phase, args, outdir):
         el0 = time.time() - started
         if (keys and len(keys[0]) > 2 and el0 >= keys[0][0] and active_at is None
                 and el0 - active_polled >= 5):
-            # a gated key is due: ask the server whether the client is in yet
+            # a gated key is due: is the client in the game yet? The title's
+            # own evidence where it has one (a WON listen server: a shot of
+            # the map), else ask the server
             active_polled = el0
-            a = await asyncio.to_thread(server_active_humans, t, args.server)
-            rec.setdefault("server_active", []).append(f"{int(el0)}s:{a}")
+            if hasattr(t, "in_game"):
+                a = await t.in_game(box, p, shots_before)
+                rec.setdefault("in_game", []).append(f"{int(el0)}s:{a}")
+            else:
+                a = await asyncio.to_thread(server_active_humans, t, args.server)
+                rec.setdefault("server_active", []).append(f"{int(el0)}s:{a}")
             if a:
                 active_at = el0
         due, keys = due_keys(keys, el0, active_at)
@@ -1109,10 +1175,12 @@ async def run_phase(box, t, env, phase, args, outdir):
                 rec["keys_sent"].append(f"{k}@{int(el0)}s:{note}")
                 continue
             if k.startswith("?"):
-                # only into a live game: a key that misses it lands on the desktop
+                # only into the game's own window: a key goes to whatever has
+                # the focus, and a RETURN that misses the game can open an icon
                 k = k[1:]
-                if not await running(box, img):
-                    rec["keys_sent"].append(f"{k}@{int(el0)}s:skipped, game gone")
+                ok, why = await game_owns_foreground(box, img)
+                if not ok:
+                    rec["keys_sent"].append(f"{k}@{int(el0)}s:skipped, {why}")
                     continue
             try:
                 st, out = await box.cmd(f"UIKEY {k}", timeout=30)
@@ -1162,6 +1230,8 @@ async def run_phase(box, t, env, phase, args, outdir):
             await asyncio.sleep(5)
     after = await dir_stamps(box, p["shots"], ext)
     new = sorted(n for n, st in after.items() if shots_before.get(n) != st)
+    if hasattr(t, "shot_proves_map") and any(t.shot_proves_map(n) for n in new):
+        rec["connected"] = True     # the engine named a shot after the map it had loaded
     rec["shots"] = []
     for s in new:
         data = await box.download(rf"{p['shots']}\{s}")
