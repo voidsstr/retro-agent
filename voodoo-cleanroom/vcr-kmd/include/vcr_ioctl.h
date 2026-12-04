@@ -38,6 +38,7 @@
 #define IOCTL_VCR_DDFLIP        VCR_CTL(0xa0d)
 #define IOCTL_VCR_VBLANK        VCR_CTL(0xa0e)
 #define IOCTL_VCR_CLOCK         VCR_CTL(0xa0f)  /* vcr_clock_req -> vcr_clock_res (include/vcr_clock.h) */
+#define IOCTL_VCR_FIFO_GUARD    VCR_CTL(0xa10)  /* vcr_fifo_guard_req -> vcr_fifo_guard_res (include/vcr_fifoguard.h) */
 
 #define VCR_ESC_BASE            0x56430000u     /* 'VC' */
 #define VCR_ESC_INFO            (VCR_ESC_BASE + 1)
@@ -51,6 +52,31 @@
 #define VCR_ESC_RESET_ENGINE    (VCR_ESC_BASE + 9)
 #define VCR_ESC_2D_STATS        (VCR_ESC_BASE + 10)  /* vcr_2d_stats: the display driver's 2D counters */
 #define VCR_ESC_CLOCK           (VCR_ESC_BASE + 11)  /* IOCTL_VCR_CLOCK: the core clock, live */
+#define VCR_ESC_FIFO            (VCR_ESC_BASE + 12)  /* IOCTL_VCR_FIFO_GUARD: Glide's command FIFOs, the guard */
+
+/* ---- M0.1: the Direct3D plan's allocation table (docs/d3d-plan.md 2.0) --------------
+ * Every switch bit, vcr_info field, IOCTL, escape and event code a d3d-plan
+ * item takes is allocated HERE, once, before its code is written: the
+ * independent designs collided (eight claimed vcr_info flag 0x8000, about
+ * seven display event 513/24-25, two IOCTL 0xa10). Pinned by
+ * tests/native/test_vcr_kmd_abi.c.
+ *
+ *   Diag\D3DSafe    ONE DWORD for stability (M1), read at boot, absent = 0 =
+ *                   every bit off; reported to the display DLL in vcr_info.d3dsafe
+ *     bit 0         VCR_D3DSAFE_FIFO - the stale command FIFO guard (G01, M1.1)
+ *     bits 1-31     free
+ *   Diag\D3DFeat    ONE DWORD for features (M2/M3), absent = 0. No bit is
+ *                   allocated yet; vcr_info.d3dfeat is its reserved slot and reads 0
+ *   vcr_info        grows by appended FIELDS (d3dsafe, d3dfeat), never by more
+ *                   VCR_INFO_F_* bits for these words; read through VCR_INFO_HAS
+ *   IOCTL 0xa10     IOCTL_VCR_FIFO_GUARD (G01) - next free 0xa11
+ *   escape +12      VCR_ESC_FIFO (G01) - next free VCR_ESC_BASE + 13
+ *   events          (vcr_events.h) 309 VCR_EV_FIFO_GUARD, 406 VCR_EV_GLIDE_GONE
+ *                   (G01, miniport); 514 VCR_EV_DD_ENGINE - the display DLL's
+ *                   engine events, one id, by 'what': 1 armed (shared by every
+ *                   D3DSafe/D3DFeat bit), 2-6 G01 - next free what 7
+ * ------------------------------------------------------------------------------------- */
+#define VCR_D3DSAFE_FIFO        0x1u    /* Diag\D3DSafe bit 0: the stale command FIFO guard (G01) */
 
 /* backends */
 #define VCR_HW_NONE             0
@@ -105,7 +131,16 @@ typedef struct vcr_info {
      * or a virtual display). edid_ok alone cannot tell a same-monitor range
      * from the envelope or the default, and the host gate must. */
     vcr_u32 mon_src;
+    /* the Direct3D plan's switch words (appended, M0.1 - the allocation table
+     * above): Diag\D3DSafe and Diag\D3DFeat as the miniport read them at boot,
+     * 0 = every bit off. A miniport that predates them answers a shorter
+     * struct, so read them through VCR_INFO_HAS: absent reads as off. */
+    vcr_u32 d3dsafe;
+    vcr_u32 d3dfeat;            /* reserved: no D3DFeat bit is allocated yet, always 0 */
 } vcr_info;
+/* did the miniport that answered fill `field`? It sets size to ITS
+ * sizeof(vcr_info), so an appended field is told apart from a real 0. */
+#define VCR_INFO_HAS(v, field)  ((v).size >= __builtin_offsetof(vcr_info, field) + sizeof((v).field))
 #define VCR_INFO_F_ALLOW_POKE   0x1
 #define VCR_INFO_F_NO_TEXPORT   0x8     /* Diag\\TexPortFlush = 0: no texture-port write in the flush */
 #define VCR_INFO_F_NO_D3D       0x4     /* Diag\\D3D = 0: no Direct3D HAL */
@@ -332,5 +367,53 @@ typedef struct vcr_clock_res {
     vcr_u32 boot_pll[VCR_MAX_CHIPS];
     vcr_u32 cur_pll[VCR_MAX_CHIPS];
 } vcr_clock_res;
+
+/* IOCTL_VCR_FIFO_GUARD / VCR_ESC_FIFO: chip 0's command FIFOs, and the stale
+ * command FIFO guard (G01, d3d-plan M1.1; the decision and the VCR_FG_*
+ * codes are include/vcr_fifoguard.h). QUERY reads and changes nothing. GUARD
+ * turns cmdFifo0 AND cmdFifo1 off with the engine reset, only on
+ * vcr_fifo_guard's VCR_FG_RESET: Diag\D3DSafe bit 0 set (or where =
+ * VCR_FG_AT_TOOL, an operator's vcrctl fifo --guard), no live process holding
+ * a Glide mapping, SLI/AA off, fewer than VCR_FG_MAX_FAILS failed resets in a
+ * row. Every other answer writes nothing. Chip 0 only: the slaves are read,
+ * never reset. Next free op: 2. */
+#define VCR_FG_OP_QUERY         0
+#define VCR_FG_OP_GUARD         1
+typedef struct vcr_fifo_guard_req {
+    vcr_u32 size;               /* sizeof(vcr_fifo_guard_req) */
+    vcr_u32 op;                 /* VCR_FG_OP_* */
+    vcr_u32 where;              /* VCR_FG_AT_*: the asking site, for the log */
+    vcr_u32 pid;                /* the process the request is made in (the display DLL fills it) */
+    vcr_u32 excl_pid;           /* the display DLL's Glide exclusive owner, 0 = none - for the
+                                 * log; the decision counts live mappings, never this */
+} vcr_fifo_guard_req;
+typedef struct vcr_cmdfifo_regs {   /* one CmdFifo block of chip 0, as read */
+    vcr_u32 baseaddr;           /* baseAddrL: base >> 12 */
+    vcr_u32 basesize;           /* [7:0] pages - 1, bit 8 on, 9 AGP, 10 hole count off */
+    vcr_u32 readptr;            /* readPtrL */
+    vcr_u32 amin, amax;
+    vcr_u32 depth;
+    vcr_u32 holes;              /* holeCount */
+} vcr_cmdfifo_regs;
+typedef struct vcr_fifo_guard_res {
+    vcr_u32 size;               /* sizeof(vcr_fifo_guard_res) */
+    vcr_u32 result;             /* VCR_FG_* */
+    vcr_cmdfifo_regs fifo[2];   /* cmdFifo0, cmdFifo1 - BEFORE anything was written */
+    vcr_u32 basesize_after[2];  /* both baseSize words at the end (= before when nothing was written) */
+    vcr_u32 status_before;      /* chip 0 status at the start ... */
+    vcr_u32 status_after;       /* ... and at the end */
+    vcr_u32 owners;             /* live processes holding Glide mappings */
+    vcr_u32 owner_pid;          /* the first of them, 0 = none */
+    vcr_u32 forgotten;          /* dead owners' slots this request dropped (event 406 each) */
+    vcr_u32 sli_chips;          /* chips in the live SLI/AA session, 0 = off */
+    vcr_u32 nchips;             /* chips on the board: slave_basesize[0 .. nchips - 2] are real */
+    vcr_u32 slave_basesize[VCR_MAX_CHIPS - 1];  /* chips 1-3: cmdFifo0.baseSize, read only */
+    vcr_u32 resets;             /* guard resets since boot */
+    vcr_u32 fails;              /* failed guard resets in a row (VCR_FG_MAX_FAILS stops them) */
+    vcr_u32 refusals;           /* GUARD requests since boot that found a FIFO on and wrote nothing */
+} vcr_fifo_guard_res;
+VCR_STATIC_ASSERT(fifo_guard_req_size, sizeof(vcr_fifo_guard_req) == 20);
+VCR_STATIC_ASSERT(cmdfifo_regs_size, sizeof(vcr_cmdfifo_regs) == 28);
+VCR_STATIC_ASSERT(fifo_guard_res_size, sizeof(vcr_fifo_guard_res) == 124);
 
 #endif /* VCR_IOCTL_H */

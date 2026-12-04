@@ -9,9 +9,11 @@
  * wrong register - on silicon that answers every mistake with a hang.
  */
 #include <stddef.h>
+#include <string.h>
 #include "munit.h"
 #include "../../voodoo-cleanroom/vcr-kmd/include/vcr_hwcext.h"
 #include "../../voodoo-cleanroom/vcr-kmd/include/vcr_ioctl.h"
+#include "../../voodoo-cleanroom/vcr-kmd/include/vcr_events.h"
 
 #define OFF(type, member) ((unsigned)offsetof(type, member))
 
@@ -137,6 +139,110 @@ TEST(every_vcr_info_flag_owns_one_bit) {
     CHECK_EQ_U(seen, 0x7fffu);
 }
 
+/* 2026-12-04, M0.1 (docs/d3d-plan.md 2.0): the Direct3D plan's switch words
+ * travel as appended vcr_info FIELDS, not as more flag bits - the flag map
+ * above stays full at 0x7fff and nothing takes 0x8000. vcr_info only ever
+ * grows at its end: every older field keeps its offset, and a miniport that
+ * predates the words answers the 444 bytes it knows (size 444), which
+ * VCR_INFO_HAS reads as absent - i.e. off - never as stale buffer bytes. */
+TEST(the_d3d_switch_words_are_appended_to_vcr_info) {
+    vcr_info v;
+    CHECK_EQ_U(OFF(vcr_info, flags), 152);
+    CHECK_EQ_U(OFF(vcr_info, glide_chips), 228);
+    CHECK_EQ_U(OFF(vcr_info, edid), 312);
+    CHECK_EQ_U(OFF(vcr_info, mon_src), 440);
+    CHECK_EQ_U(OFF(vcr_info, d3dsafe), 444);    /* right where mon_src ended */
+    CHECK_EQ_U(OFF(vcr_info, d3dfeat), 448);
+    CHECK_EQ_U(sizeof(vcr_info), 452);          /* was 444, ending at mon_src */
+    CHECK_EQ_U(VCR_D3DSAFE_FIFO, 0x1u);         /* Diag\D3DSafe bit 0: G01 */
+    memset(&v, 0xa5, sizeof v);                 /* a reader's buffer, not zeroed */
+    v.size = 444;                               /* the answer of a miniport before M0.1 */
+    CHECK(VCR_INFO_HAS(v, mon_src), "mon_src was there");
+    CHECK(!VCR_INFO_HAS(v, d3dsafe), "an older miniport's answer has no D3DSafe word");
+    CHECK(!VCR_INFO_HAS(v, d3dfeat), "nor a D3DFeat word");
+    v.size = 440;                               /* before mon_src */
+    CHECK(!VCR_INFO_HAS(v, mon_src), "the field before is judged the same way");
+    v.size = sizeof v;
+    CHECK(VCR_INFO_HAS(v, d3dsafe) && VCR_INFO_HAS(v, d3dfeat), "a new miniport fills both");
+}
+
+/* the stale command FIFO guard's IOCTL and escape (G01): the next free codes,
+ * and requests that never move once a tool is built against them */
+TEST(the_fifo_guard_ioctl_escape_and_structs) {
+    static const unsigned ioctls[] = {
+        IOCTL_VCR_INFO, IOCTL_VCR_LOG_WRITE, IOCTL_VCR_LOG_READ, IOCTL_VCR_MAP_GLIDE,
+        IOCTL_VCR_UNMAP_GLIDE, IOCTL_VCR_PCI_OP, IOCTL_VCR_REG, IOCTL_VCR_SLI, IOCTL_VCR_BOOT_OK,
+        IOCTL_VCR_SNAPSHOT, IOCTL_VCR_CTX_DWORD, IOCTL_VCR_RESTORE_MODE, IOCTL_VCR_RESET_ENGINE,
+        IOCTL_VCR_DDFLIP, IOCTL_VCR_VBLANK, IOCTL_VCR_CLOCK,
+    };
+    unsigned i;
+    CHECK_EQ_U(IOCTL_VCR_FIFO_GUARD, (0x23u << 16) | (0xa10u << 2));
+    CHECK_EQ_U(IOCTL_VCR_FIFO_GUARD, 0x232840u);
+    CHECK_EQ_U(IOCTL_VCR_CLOCK, (0x23u << 16) | (0xa0fu << 2));    /* the last one before it */
+    for (i = 0; i < sizeof ioctls / sizeof ioctls[0]; i++)
+        CHECK(ioctls[i] != IOCTL_VCR_FIFO_GUARD, "an IOCTL code of its own");
+    CHECK_EQ_U(VCR_ESC_FIFO, VCR_ESC_BASE + 12);
+    CHECK_EQ_U(VCR_ESC_FIFO, 0x5643000cu);
+    CHECK_EQ_U(VCR_ESC_CLOCK + 1, VCR_ESC_FIFO);
+    CHECK_EQ_U(VCR_FG_OP_QUERY, 0);
+    CHECK_EQ_U(VCR_FG_OP_GUARD, 1);
+    CHECK_EQ_U(sizeof(vcr_fifo_guard_req), 20);
+    CHECK_EQ_U(OFF(vcr_fifo_guard_req, op), 4);
+    CHECK_EQ_U(OFF(vcr_fifo_guard_req, where), 8);
+    CHECK_EQ_U(OFF(vcr_fifo_guard_req, pid), 12);
+    CHECK_EQ_U(OFF(vcr_fifo_guard_req, excl_pid), 16);
+    CHECK_EQ_U(sizeof(vcr_cmdfifo_regs), 28);
+    CHECK_EQ_U(OFF(vcr_cmdfifo_regs, basesize), 4);
+    CHECK_EQ_U(OFF(vcr_cmdfifo_regs, readptr), 8);
+    CHECK_EQ_U(OFF(vcr_cmdfifo_regs, amin), 12);
+    CHECK_EQ_U(OFF(vcr_cmdfifo_regs, amax), 16);
+    CHECK_EQ_U(OFF(vcr_cmdfifo_regs, depth), 20);
+    CHECK_EQ_U(OFF(vcr_cmdfifo_regs, holes), 24);
+    CHECK_EQ_U(sizeof(vcr_fifo_guard_res), 124);
+    CHECK_EQ_U(OFF(vcr_fifo_guard_res, result), 4);
+    CHECK_EQ_U(OFF(vcr_fifo_guard_res, fifo[0].basesize), 12);
+    CHECK_EQ_U(OFF(vcr_fifo_guard_res, fifo[1].basesize), 40);     /* cmdFifo1, whole */
+    CHECK_EQ_U(OFF(vcr_fifo_guard_res, fifo[1].holes), 60);
+    CHECK_EQ_U(OFF(vcr_fifo_guard_res, basesize_after), 64);
+    CHECK_EQ_U(OFF(vcr_fifo_guard_res, status_before), 72);
+    CHECK_EQ_U(OFF(vcr_fifo_guard_res, status_after), 76);
+    CHECK_EQ_U(OFF(vcr_fifo_guard_res, owners), 80);
+    CHECK_EQ_U(OFF(vcr_fifo_guard_res, owner_pid), 84);
+    CHECK_EQ_U(OFF(vcr_fifo_guard_res, forgotten), 88);
+    CHECK_EQ_U(OFF(vcr_fifo_guard_res, sli_chips), 92);
+    CHECK_EQ_U(OFF(vcr_fifo_guard_res, nchips), 96);
+    CHECK_EQ_U(OFF(vcr_fifo_guard_res, slave_basesize), 100);
+    CHECK_EQ_U(OFF(vcr_fifo_guard_res, resets), 112);
+    CHECK_EQ_U(OFF(vcr_fifo_guard_res, fails), 116);
+    CHECK_EQ_U(OFF(vcr_fifo_guard_res, refusals), 120);
+}
+
+/* the allocation table's event ids (vcr_events.h): G01's three, and one
+ * case per id - two entries sharing a code are a "duplicate case value"
+ * compile error here, so a colliding design cannot land unnoticed (the
+ * enum alone would accept the duplicate silently) */
+static unsigned event_id_known(unsigned code)
+{
+    switch (code) {
+#define VCR_EVENT(name, code, desc) case code:
+    VCR_EVENT_TABLE
+#undef VCR_EVENT
+        return 1;
+    }
+    return 0;
+}
+
+TEST(the_d3d_plan_event_ids_are_allocated_once) {
+    CHECK_EQ_U(VCR_EV_FIFO_GUARD, 309);        /* miniport, HW range */
+    CHECK_EQ_U(VCR_EV_GLIDE_GONE, 406);        /* miniport, IOCTL range */
+    CHECK_EQ_U(VCR_EV_DD_ENGINE, 514);         /* display DLL engine events, by 'what' */
+    CHECK_EQ_U(VCR_EV_ENGINE_RESET, 308);      /* the neighbours stay where they were */
+    CHECK_EQ_U(VCR_EV_POKE, 405);
+    CHECK_EQ_U(VCR_EV_DD_D3D, 513);
+    CHECK(event_id_known(309) && event_id_known(406) && event_id_known(514), "in the table");
+    CHECK(!event_id_known(310) && !event_id_known(407) && !event_id_known(515), "the next ids are free");
+}
+
 MUNIT_MAIN("vcr-kmd HWCEXT ABI", {
     RUN(request_and_result_sizes);
     RUN(request_offsets_match_glide);
@@ -145,4 +251,7 @@ MUNIT_MAIN("vcr-kmd HWCEXT ABI", {
     RUN(the_2d_stats_struct_only_ever_grows_at_the_end);
     RUN(the_clut_read_kind_leaves_the_reg_op_as_it_was);
     RUN(every_vcr_info_flag_owns_one_bit);
+    RUN(the_d3d_switch_words_are_appended_to_vcr_info);
+    RUN(the_fifo_guard_ioctl_escape_and_structs);
+    RUN(the_d3d_plan_event_ids_are_allocated_once);
 })

@@ -582,7 +582,10 @@ def test_the_glide_release_resets_3d_state_and_keeps_the_owner_on_failure():
 def test_the_register_offsets_are_computed_from_the_gpl_header():
     """Every offset the new writes use, re-computed with offsetof() over the
     GPL h5 h3regs.h SstRegs - the rule vcr_3dregs.h states. Skips LOUDLY when
-    the retro3dfx-glide clone is absent (run build-stack.sh)."""
+    the retro3dfx-glide clone is absent (run build-stack.sh). Since
+    2026-12-04 also every command FIFO register and status bit the stale
+    FIFO guard reads or writes (vcr_fifoguard.h, G01): both CmdFifo blocks of
+    SstCRegs, the baseSize bits and CMD0/CMD1_BUSY."""
     import shutil, subprocess, tempfile
     import pytest
     main_cr = Path("/home/voidsstr/development/retro-agent/voodoo-cleanroom")
@@ -598,6 +601,7 @@ def test_the_register_offsets_are_computed_from_the_gpl_header():
 #include "h3regs.h"
 #include "h3defs.h"
 #include "vcr_3dseq.h"
+#include "vcr_fifoguard.h"
 #define P(f, v) printf("%s %d\n", #f, (int)(offsetof(SstRegs, f) == (v)))
 #define Q(n, e) printf("%s %d\n", n, (int)(e))
 int main(void) {
@@ -611,6 +615,31 @@ int main(void) {
     Q("SST_BUSY", SST_BUSY == VCR_STATUS_BUSY);
     Q("SST_PCIFIFO_FREE", SST_PCIFIFO_FREE == VCR_STATUS_FIFOLEVEL_MASK);
     Q("SST_CHIP_MASK_ALL_CHIPS", SST_CHIP_MASK_ALL_CHIPS == VCR_3D_CHIPMASK_ALL);
+    /* the stale command FIFO guard (vcr_fifoguard.h, G01): both CmdFifo blocks */
+    Q("sizeof(CmdFifo)", sizeof(CmdFifo) == VCR_CMDFIFO_STRIDE);
+    Q("cmdFifo0.baseAddrL", offsetof(SstCRegs, cmdFifo0.baseAddrL) + VCR_MB0_CMDAGP == VCR_CMD_BASEADDR(0));
+    Q("cmdFifo0.baseSize(n)", offsetof(SstCRegs, cmdFifo0.baseSize) + VCR_MB0_CMDAGP == VCR_CMD_BASESIZE(0));
+    Q("cmdFifo0.readPtrL", offsetof(SstCRegs, cmdFifo0.readPtrL) + VCR_MB0_CMDAGP == VCR_CMD_READPTRL0);
+    Q("cmdFifo0.aMin", offsetof(SstCRegs, cmdFifo0.aMin) + VCR_MB0_CMDAGP == VCR_CMD_AMIN0);
+    Q("cmdFifo0.aMax", offsetof(SstCRegs, cmdFifo0.aMax) + VCR_MB0_CMDAGP == VCR_CMD_AMAX0);
+    Q("cmdFifo0.depth", offsetof(SstCRegs, cmdFifo0.depth) + VCR_MB0_CMDAGP == VCR_CMD_DEPTH0);
+    Q("cmdFifo0.holeCount", offsetof(SstCRegs, cmdFifo0.holeCount) + VCR_MB0_CMDAGP == VCR_CMD_HOLES0);
+    Q("cmdFifo1.baseAddrL", offsetof(SstCRegs, cmdFifo1.baseAddrL) + VCR_MB0_CMDAGP == VCR_CMD_BASEADDR(1));
+    Q("cmdFifo1.baseSize", offsetof(SstCRegs, cmdFifo1.baseSize) + VCR_MB0_CMDAGP == VCR_CMD_BASESIZE1);
+    Q("cmdFifo1.readPtrL", offsetof(SstCRegs, cmdFifo1.readPtrL) + VCR_MB0_CMDAGP == VCR_CMD_READPTRL(1));
+    Q("cmdFifo1.aMin", offsetof(SstCRegs, cmdFifo1.aMin) + VCR_MB0_CMDAGP == VCR_CMD_AMIN(1));
+    Q("cmdFifo1.aMax", offsetof(SstCRegs, cmdFifo1.aMax) + VCR_MB0_CMDAGP == VCR_CMD_AMAX(1));
+    Q("cmdFifo1.depth", offsetof(SstCRegs, cmdFifo1.depth) + VCR_MB0_CMDAGP == VCR_CMD_DEPTH(1));
+    Q("cmdFifo1.holeCount", offsetof(SstCRegs, cmdFifo1.holeCount) + VCR_MB0_CMDAGP == VCR_CMD_HOLES(1));
+    Q("SST_CMDFIFOAGP", SST_CMDFIFOAGP == VCR_CMDFIFO_AGP);
+    Q("SST_HOLECNTDISABLE", SST_HOLECNTDISABLE == VCR_CMDFIFO_HOLES_OFF);
+    Q("SST_BASEADDRL", SST_BASEADDRL == VCR_CMDFIFO_ADDR_MASK);
+    Q("SST_BASESIZE inside the 8-bit pages field", (SST_BASESIZE & ~VCR_CMDFIFO_PAGES_MASK) == 0);
+    Q("SST_FBI_BUSY", SST_FBI_BUSY == VCR_STATUS_FBI_BUSY);
+    Q("SST_TMU_BUSY", SST_TMU_BUSY == VCR_STATUS_TMU_BUSY);
+    Q("SST_GUI_BUSY", SST_GUI_BUSY == VCR_STATUS_GUI_BUSY);
+    Q("SST_CMD0_BUSY", SST_CMD0_BUSY == VCR_STATUS_CMD0_BUSY);
+    Q("SST_CMD1_BUSY", SST_CMD1_BUSY == VCR_STATUS_CMD1_BUSY);
     return 0;
 }
 """
