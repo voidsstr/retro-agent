@@ -21,6 +21,7 @@ After each GL title, the runner reads `vcrctl fifo` with nothing on screen.
 | Quake II | Quake2Complete (own Win32 GL code) -> system ICD | 3 (timedemo, shot, soak) | 0 |
 | Counter-Strike 1.6 | hl.exe -gl -> system ICD | 3 (timedemo, shot, soak) | 0 |
 | Unreal Tournament 436 | Epic's `OpenGLDrv.dll` -> system ICD | 2 (shot, soak) | **2** (baseSize0 0x1fe, status 0x1f) |
+| RtCW MP | retail `WolfMP.exe` -> system ICD | 1 (soak), closed by the harness's WM_CLOSE when its frame budget ran out (`notes.json`) | **1**, not counted with the own-quit closes |
 
 The campaign continues past these four titles. Each later title's read is in its step's `done.json` (`post.fifo`) and in `REPORT.md`.
 
@@ -109,6 +110,7 @@ So on vcr-kmd, "context lost" means **"this process's window saw a display chang
 - **The cure point is the unmap at process exit** (`released 14 views` with cmdFifo0 on and no other mapping). G01 session-2 step 2 expects exactly this: event 309 "unmap: reset". Today's data shows that a plain Quake III quit takes that path every time, not only a killed client.
 - *Prediction, to be checked by the rest of this campaign:* the close leaves the FIFO on whenever the engine tears down its window or fullscreen state before it deletes its GL context. That is SDL ports (ioquake3; ioRTCW / OpenJK if those are what is staged) **and** engines like UE1, whose window belongs to a different subsystem from the renderer. Engines that delete the context first close clean (Quake II, GoldSrc). The first version of this prediction split the engines into SDL and native Win32; UT99 refuted that split at its first close. Each title's `vcrctl fifo` read after its close confirms or refutes the prediction.
 - **For the driver, the trigger does not matter.** The kernel guard's unmap reset covers every one of these closes, whichever message marked the session lost.
+- **A process leaves the process list before it leaves the board.** In RtCW's soak the runner saw no leftover process at 12:53:51. It read the FIFO with `vcrctl` (ring pid 620, the same 14-view mapping every health read makes) 6.6 s before `WolfMP.exe` released its own 14 views, in its own context (ring seq 9104). So a guard must judge "who still has the board" from the miniport's mapping table, never from a process list. The runner's "no vcrctl under a live title" check did not see this; it was harmless here only because the session had already closed.
 - A process that loses its context and then lives on would keep the FIFO on until it exits. The guard's OWNED rule refuses D3D in that same process (open question 4). Examples:
   - a game that falls back from GL to D3D in-process;
   - a menu that returns to 2D after a GL session.
