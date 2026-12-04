@@ -300,9 +300,14 @@ async def amain(a):
         steps = [s for s in steps if s["id"] in want]
     start = pidx[a.start] if a.start else 0
 
-    base_procs = await procs(a.host)
-    baseline = {n.lower() for n in base_procs.values()}
-    summary.setdefault("baseline_processes", sorted(baseline))
+    fresh = {n.lower() for n in (await procs(a.host)).values()}
+    # The FIRST start's process list is the baseline for the whole campaign. A
+    # resume after a STOPPED must not absorb the leftover that stopped it: a
+    # baseline re-taken here would count a still-running game as normal and
+    # every later step would be judged against it, silently.
+    baseline = set(summary.setdefault("baseline_processes", sorted(fresh)))
+    if fresh - baseline:
+        log(f"running now but not in the campaign's baseline: {sorted(fresh - baseline)}")
     last = await health(a.host, seq, baseline)
     if not last.get("agent"):
         log("agent not answering - nothing run")
