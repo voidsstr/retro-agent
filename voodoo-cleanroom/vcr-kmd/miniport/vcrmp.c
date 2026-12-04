@@ -248,6 +248,16 @@ static VP_STATUS NTAPI VcrFindAdapter(PVOID ext, PVOID ctx, PWSTR args,
      * (vcrctl fbshot / clut); with it off vcrctl falls back to the AllowPoke
      * MMIO path, which is itself refused unless Diag\AllowPoke = 1 */
     x->clut_read = VcrDiagGet(L"ClutRead", 0);
+    /* OFF unless set, not yet run on silicon: the Direct3D plan's ONE
+     * stability word (include/vcr_ioctl.h, the M0.1 allocation table). Bit 0
+     * = the stale command FIFO guard (G01, vcr_fifoguard.h): the mode set's
+     * check on an idle chip (vcrmp_hw.c voodoo_program) and the GUARD of
+     * IOCTL_VCR_FIFO_GUARD. At boot, like D3D32; the display driver reads it
+     * from vcr_info.d3dsafe and logs the "armed" line (event 514 what 1 -
+     * a 5xx display-DLL code, so not from here, like every other switch the
+     * display driver reports). Diag\D3DFeat has no bit yet and is not read
+     * (vcr_info.d3dfeat stays 0) */
+    x->d3dsafe = VcrDiagGet(L"D3DSafe", 0);
     hwinfo(x);
 
     /* no VDM (full-screen DOS) support: the VGA driver keeps that role */
@@ -429,6 +439,9 @@ static void fill_info(VCR_EXT *x, vcr_info *v)
      * says a real EDID was read; mon_src says whose limits these are. */
     v->edid_ok = x->edid_ok;
     v->mon_src = x->mon_src;
+    /* the Direct3D plan's switch words, as read at boot - appended FIELDS, not
+     * VCR_INFO_F_* bits (vcr_ioctl.h M0.1); d3dfeat has no bit yet: stays 0 */
+    v->d3dsafe = x->d3dsafe;
     v->mon_filter = x->caps.mon_hmax_khz != 0;
     v->mon_hmin_khz = x->caps.mon_hmin_khz;
     v->mon_hmax_khz = x->caps.mon_hmax_khz;
@@ -876,6 +889,22 @@ static BOOLEAN NTAPI VcrStartIO(PVOID ext, PVIDEO_REQUEST_PACKET rp)
             VideoPortMoveMemory(&rq, rp->InputBuffer, inlen < sizeof rq ? inlen : sizeof rq);
         st = VcrCoreClock(x, &rq, inlen, (vcr_clock_res *)rp->OutputBuffer);
         info = sizeof(vcr_clock_res);
+        break;
+    }
+    case IOCTL_VCR_FIFO_GUARD: {
+        /* the stale command FIFO guard (G01, vcrmp_hw.c VcrFifoGuard). As
+         * IOCTL_VCR_CLOCK: one buffer for request and answer, so the request
+         * is copied out first, and a short one goes through as it came for
+         * the answer to say VCR_FG_BAD_REQUEST - only a short answer buffer
+         * fails the IOCTL itself */
+        vcr_fifo_guard_req rq;
+        ULONG inlen = rp->InputBufferLength;
+        NEED_OUT(sizeof(vcr_fifo_guard_res));
+        VideoPortZeroMemory(&rq, sizeof rq);
+        if (rp->InputBuffer && inlen)
+            VideoPortMoveMemory(&rq, rp->InputBuffer, inlen < sizeof rq ? inlen : sizeof rq);
+        st = VcrFifoGuard(x, &rq, inlen, (vcr_fifo_guard_res *)rp->OutputBuffer);
+        info = sizeof(vcr_fifo_guard_res);
         break;
     }
     default:

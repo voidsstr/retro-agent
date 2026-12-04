@@ -69,6 +69,22 @@
  * when the HAL does not offer its size or format; the RESULT counts
  * "skipped" and gives "max_texture".
  *
+ * Glide's command FIFOs (vcr-kmd only; the stale command FIFO guard, G01):
+ * VCR_ESC_FIFO is read - a QUERY, reads only - before the device is created
+ * and again after it is released, and every RESULT carries them as
+ * "cmdfifo":{"before":..,"after":..} (baseSize words, on, status, the guard's
+ * answer and counters). A FIFO a Glide program left ON drops every Direct3D
+ * triangle while clears still work: a banner says so before the run, and
+ * d3dprobe_run.py fails a run whose FIFO was on before AND still on after
+ * ("STALE COMMAND FIFO (G01) - not a HAL result"). On another driver the
+ * escape is not answered, nothing is read and no "cmdfifo" is written.
+ * fifo (explicit, never in the default list): a blue clear, the flat quad,
+ * then a 64x64 R5G6B5 2x2 checker created after the device (low in the heap
+ * on a windowed device - inside Glide's default FIFO window), read back; and,
+ * after the release, both FIFOs off, the 2D engine still on (VCR_ESC_2D_STATS)
+ * and, when a FIFO was on before, the guard's reset counted. The bug it names:
+ * flat 0000ff (the clear), checker 000000, cmdFifo0 baseSize 1fe after.
+ *
  * Every step is flushed to the log before the next, so a driver that hangs
  * the machine leaves the step it hung in. The final line is `RESULT {json}`;
  * the host reads the LAST one.
@@ -81,6 +97,9 @@
 #include <string.h>
 
 #include "vcr_pace.h"
+#include "vcr_ioctl.h"      /* VCR_ESC_FIFO, VCR_ESC_2D_STATS: vcr-kmd's escapes (another driver
+                             * answers neither: skipped, nothing written to the RESULT) */
+#include "vcr_fifoguard.h"  /* vcr_fifo_on, VCR_FG_*: the stale command FIFO guard (G01) */
 
 static FILE *g_log;
 static char g_logpath[MAX_PATH] = "C:\\d3dprobe.log";
@@ -152,6 +171,96 @@ static void js(const char *fmt, ...)
     va_start(ap, fmt);
     g_jn += _vsnprintf(g_json + g_jn, sizeof g_json - g_jn - 1, fmt, ap);
     va_end(ap);
+}
+
+/* ---- Glide's command FIFOs (vcr-kmd VCR_ESC_FIFO; the stale FIFO guard, G01) ---- */
+static int g_fifo_ok;           /* the "before" read was answered: vcr-kmd with the escape */
+static int g_fifo_after_read, g_fifo_after_ok;
+static vcr_fifo_guard_res g_fifo_before, g_fifo_after;
+static int g_fifo_test;         /* the fifo test ran: its after-release checks are due */
+
+/* one QUERY - reads only, the driver writes nothing; 0 = not answered (another
+ * driver, or a vcr-kmd older than the guard: the escape is not supported) */
+static int fifo_query(vcr_fifo_guard_res *rs)
+{
+    vcr_fifo_guard_req rq;
+    HDC dc = GetDC(NULL);
+    int esc = VCR_ESC_FIFO, n = 0;
+    memset(rs, 0, sizeof *rs);
+    if (!dc)
+        return 0;
+    if (ExtEscape(dc, QUERYESCSUPPORT, sizeof esc, (LPCSTR)&esc, 0, NULL) > 0) {
+        memset(&rq, 0, sizeof rq);
+        rq.size = sizeof rq;
+        rq.op = VCR_FG_OP_QUERY;
+        rq.where = VCR_FG_AT_TOOL;
+        n = ExtEscape(dc, VCR_ESC_FIFO, sizeof rq, (LPCSTR)&rq, sizeof *rs, (LPSTR)rs);
+    }
+    ReleaseDC(NULL, dc);
+    return n >= (int)sizeof *rs && rs->size >= sizeof *rs;
+}
+
+/* baseSize bit 8 of either FIFO */
+static int fifo_any_on(const vcr_fifo_guard_res *rs)
+{
+    return vcr_fifo_on(rs->fifo[0].basesize) || vcr_fifo_on(rs->fifo[1].basesize);
+}
+
+/* the "after" read: once, after the device is released, where the RESULT is made */
+static int fifo_after(void)
+{
+    if (!g_fifo_after_read) {
+        g_fifo_after_read = 1;
+        g_fifo_after_ok = g_fifo_ok && fifo_query(&g_fifo_after);
+    }
+    return g_fifo_after_ok;
+}
+
+static int fifo_obj(char *b, int n, const vcr_fifo_guard_res *rs)
+{
+    int k = _snprintf(b, n, "{\"size0\":\"%x\",\"size1\":\"%x\",\"on\":%d,"
+                      "\"status\":\"%08x\",\"readptr0\":\"%08x\",\"result\":%u,"
+                      "\"owners\":%u,\"owner_pid\":%u,\"resets\":%u,\"fails\":%u,"
+                      "\"refusals\":%u}", rs->fifo[0].basesize, rs->fifo[1].basesize,
+                      fifo_any_on(rs), rs->status_before, rs->fifo[0].readptr, rs->result,
+                      rs->owners, rs->owner_pid, rs->resets, rs->fails, rs->refusals);
+    return k < 0 ? 0 : k;
+}
+
+/* ,"cmdfifo":{"before":{..},"after":{..}} for a RESULT - "" on a driver that
+ * did not answer the "before" read */
+static const char *cmdfifo_json(void)
+{
+    static char b[1024];
+    int n;
+    if (!g_fifo_ok)
+        return "";
+    n = _snprintf(b, sizeof b, ",\"cmdfifo\":{\"before\":");
+    n += fifo_obj(b + n, (int)sizeof b - n, &g_fifo_before);
+    if (fifo_after()) {
+        n += _snprintf(b + n, sizeof b - n, ",\"after\":");
+        n += fifo_obj(b + n, (int)sizeof b - n, &g_fifo_after);
+        _snprintf(b + n, sizeof b - n, "}");
+    } else {
+        _snprintf(b + n, sizeof b - n, ",\"after\":null}");
+    }
+    b[sizeof b - 1] = 0;
+    return b;
+}
+
+/* the run is about to start over a FIFO that is on */
+static void fifo_banner(void)
+{
+    say("************************************************************************");
+    say("* STALE COMMAND FIFO? Glide's command FIFO is ON before this run:");
+    say("*   cmdFifo0 baseSize %x, cmdFifo1 baseSize %x, status %08x, live owners %u",
+        g_fifo_before.fifo[0].basesize, g_fifo_before.fifo[1].basesize,
+        g_fifo_before.status_before, g_fifo_before.owners);
+    say("* While it is on, every Direct3D triangle is dropped and clears still");
+    say("* work. vcr-kmd's guard (Diag\\D3DSafe bit 0) turns it off when no live");
+    say("* process owns it; if it is still on after the run, the run measured");
+    say("* the FIFO, not the HAL (G01).");
+    say("************************************************************************");
 }
 
 /* ---- the scene ------------------------------------------------------------ */
@@ -393,8 +502,8 @@ static void untextured(void)
     IDirect3DDevice8_SetTextureStageState(g_dev, 0, D3DTSS_ALPHAARG1, D3DTA_DIFFUSE);
 }
 
-/* a size x size R5G6B5 checker of 8x8 cells, c0 at cell (0,0) */
-static IDirect3DTexture8 *checker(int size, DWORD c0, DWORD c1)
+/* a size x size R5G6B5 checker of (1 << shift)-texel cells, c0 at cell (0,0) */
+static IDirect3DTexture8 *checker_n(int size, int shift, DWORD c0, DWORD c1)
 {
     IDirect3DTexture8 *t = NULL;
     D3DLOCKED_RECT lr;
@@ -414,12 +523,18 @@ static IDirect3DTexture8 *checker(int size, DWORD c0, DWORD c1)
     for (y = 0; y < size; y++) {
         WORD *row = (WORD *)((char *)lr.pBits + y * lr.Pitch);
         for (x = 0; x < size; x++) {
-            DWORD c = ((x >> 3) + (y >> 3)) & 1 ? c1 : c0;
+            DWORD c = ((x >> shift) + (y >> shift)) & 1 ? c1 : c0;
             row[x] = (WORD)(((c >> 19 & 31) << 11) | ((c >> 10 & 63) << 5) | (c >> 3 & 31));
         }
     }
     IDirect3DTexture8_UnlockRect(t, 0);
     return t;
+}
+
+/* a size x size R5G6B5 checker of 8x8 cells, c0 at cell (0,0) */
+static IDirect3DTexture8 *checker(int size, DWORD c0, DWORD c1)
+{
+    return checker_n(size, 3, c0, c1);
 }
 
 /* perf --fill L: L quads a frame, each covering the w x h back buffer exactly
@@ -1028,6 +1143,53 @@ static void test_texhigh(const char *t)
         IDirect3DTexture8_Release(fill[i]);
 }
 
+/* one check of the fifo test made after the release (no pixel: what was read) */
+static void fifo_check(const char *what, const char *got, int ok)
+{
+    say("  fifo %s: %s -> %s", what, got, ok ? "ok" : "FAIL");
+    js("%s{\"test\":\"fifo\",\"at\":\"%s\",\"got\":\"%s\",\"ok\":%d}", sep(), what, got, ok);
+    if (ok) g_pass++; else g_fail++;
+}
+
+/* the fifo test's checks that need the device gone (G01 design 5), into the
+ * same checks list: both FIFOs off after the run, the 2D engine still on, and
+ * - when a FIFO was on before - the guard's reset counted. On a driver that
+ * does not answer the escapes they are SKIPPED, never passed. */
+static void fifo_after_checks(void)
+{
+    vcr_2d_stats st;
+    char got[64];
+    HDC dc;
+    int n;
+    if (!fifo_after()) {
+        skipped("fifo", "vcr-kmd VCR_ESC_FIFO did not answer: the command FIFO checks need it");
+        return;
+    }
+    _snprintf(got, sizeof got, "cmdFifo0 baseSize %x, cmdFifo1 %x", g_fifo_after.fifo[0].basesize,
+              g_fifo_after.fifo[1].basesize);
+    got[sizeof got - 1] = 0;
+    fifo_check("after: both command FIFOs off", got, !fifo_any_on(&g_fifo_after));
+    memset(&st, 0, sizeof st);
+    dc = GetDC(NULL);
+    n = dc ? ExtEscape(dc, VCR_ESC_2D_STATS, 0, NULL, sizeof st, (LPSTR)&st) : 0;
+    if (dc)
+        ReleaseDC(NULL, dc);
+    if (n < (int)sizeof st || st.size < sizeof st) {
+        skipped("fifo", "VCR_ESC_2D_STATS did not answer: the 2D engine check needs it");
+    } else {
+        _snprintf(got, sizeof got, "flags %x", st.flags);
+        got[sizeof got - 1] = 0;
+        fifo_check("after: 2D engine still on", got, (st.flags & VCR_2DS_F_ENGINE) != 0);
+    }
+    if (fifo_any_on(&g_fifo_before)) {
+        _snprintf(got, sizeof got, "guard resets %u -> %u", g_fifo_before.resets,
+                  g_fifo_after.resets);
+        got[sizeof got - 1] = 0;
+        fifo_check("on before: the guard reset it", got,
+                   g_fifo_after.resets >= g_fifo_before.resets + 1);
+    }
+}
+
 static void run_test(const char *t)
 {
     int i;
@@ -1049,6 +1211,45 @@ static void run_test(const char *t)
         expect(t, "outside", 8, 8, 0x000000, 8);
         expect(t, "left edge in", Q0 + 1, 128, 0x00ff00, 8);
         expect(t, "right edge out", Q1 + 1, 128, 0x000000, 8);
+    } else if (!strcmp(t, "fifo")) {
+        /* the stale command FIFO guard (G01; explicit, never in the default
+         * list): over a FIFO Glide left on, every triangle is dropped and the
+         * clears still draw - flat reads 0000ff, the checker 000000. A blue
+         * clear, the flat quad; then a 64x64 2x2 checker created NOW, after
+         * the device, drawn over a BLACK clear and read (a blue clear there
+         * would let a dropped quad pass the blue cell). The rest is checked
+         * after the release (fifo_after_checks). */
+        IDirect3DTexture8 *tx;
+        g_fifo_test = 1;
+        if (!frame_begin(0x000000ff)) return;
+        untextured();
+        quad_c(Q0, Q0, Q1, Q1, 0.5f, 0xff00ff00, 0xff00ff00, 0xff00ff00, 0xff00ff00);
+        frame_end();
+        expect(t, "flat centre", 128, 128, 0x00ff00, 8);
+        expect(t, "clear outside", 8, 8, 0x0000ff, 8);
+        tx = checker_n(64, 5, 0xffff0000, 0xff0000ff);
+        if (!tx) {
+            js("%s{\"test\":\"%s\",\"error\":\"texture\",\"ok\":0}", sep(), t);
+            g_fail++;
+            return;
+        }
+        if (!frame_begin(0)) {
+            IDirect3DTexture8_Release(tx);
+            return;
+        }
+        IDirect3DDevice8_SetTexture(g_dev, 0, (IDirect3DBaseTexture8 *)tx);
+        IDirect3DDevice8_SetTextureStageState(g_dev, 0, D3DTSS_COLOROP, D3DTOP_MODULATE);
+        IDirect3DDevice8_SetTextureStageState(g_dev, 0, D3DTSS_COLORARG1, D3DTA_TEXTURE);
+        IDirect3DDevice8_SetTextureStageState(g_dev, 0, D3DTSS_COLORARG2, D3DTA_DIFFUSE);
+        IDirect3DDevice8_SetTextureStageState(g_dev, 0, D3DTSS_MINFILTER, D3DTEXF_POINT);
+        IDirect3DDevice8_SetTextureStageState(g_dev, 0, D3DTSS_MAGFILTER, D3DTEXF_POINT);
+        IDirect3DDevice8_SetTextureStageState(g_dev, 0, D3DTSS_MIPFILTER, D3DTEXF_NONE);
+        quad_t(Q0, Q0, Q1, Q1, 0xffffffff, 1.0f);
+        frame_end();
+        IDirect3DDevice8_SetTexture(g_dev, 0, NULL);
+        IDirect3DTexture8_Release(tx);
+        expect(t, "checker cell (0,0)", tpx(16, 64), tpx(16, 64), 0xff0000, 12);
+        expect(t, "checker cell (1,0)", tpx(48, 64), tpx(16, 64), 0x0000ff, 12);
     } else if (!strcmp(t, "gouraud")) {
         if (!frame_begin(0)) return;
         untextured();
@@ -1440,9 +1641,15 @@ int main(int argc, char **argv)
         return 2;
     }
 
+    /* Glide's command FIFOs before anything is created (vcr-kmd; a QUERY,
+     * reads only - another driver answers nothing and nothing is written) */
+    g_fifo_ok = fifo_query(&g_fifo_before);
+    if (g_fifo_ok && fifo_any_on(&g_fifo_before))
+        fifo_banner();
+
     d3d = Direct3DCreate8(D3D_SDK_VERSION);
     if (!d3d) {
-        say("RESULT {\"mode\":\"%s\",\"error\":\"Direct3DCreate8\"}", mode);
+        say("RESULT {\"mode\":\"%s\",\"error\":\"Direct3DCreate8\"%s}", mode, cmdfifo_json());
         return 3;
     }
     memset(&id, 0, sizeof id);
@@ -1532,7 +1739,7 @@ int main(int argc, char **argv)
             }
             js("}");
         }
-        js("}}");
+        js("}%s}", cmdfifo_json());
         say("RESULT %s", g_json);
         return 0;
     }
@@ -1598,8 +1805,8 @@ int main(int argc, char **argv)
      * covers the revert XP makes as the process ends. Refused by the gate,
      * no device is created and the run ends here. */
     if (g_full && !vcr_pace_before_switch()) {
-        say("RESULT {\"mode\":\"%s\",\"error\":\"CreateDevice not made: %s\",\"adapter\":\"%s\"}",
-            mode, g_vcr_pace_why, id.Description);
+        say("RESULT {\"mode\":\"%s\",\"error\":\"CreateDevice not made: %s\",\"adapter\":\"%s\"%s}",
+            mode, g_vcr_pace_why, id.Description, cmdfifo_json());
         return 2;
     }
     hr = IDirect3D8_CreateDevice(d3d, 0, D3DDEVTYPE_HAL, hwnd, D3DCREATE_SOFTWARE_VERTEXPROCESSING,
@@ -1612,8 +1819,8 @@ int main(int argc, char **argv)
         vcr_pace_after_switch();
     if (FAILED(hr)) {
         say("RESULT {\"mode\":\"%s\",\"error\":\"CreateDevice %08lx\",\"adapter\":\"%s\","
-            "\"fmt\":%u,\"zfmt\":%u}", mode, hr, id.Description, (unsigned)pp.BackBufferFormat,
-            g_noz ? 0u : (unsigned)pp.AutoDepthStencilFormat);
+            "\"fmt\":%u,\"zfmt\":%u%s}", mode, hr, id.Description, (unsigned)pp.BackBufferFormat,
+            g_noz ? 0u : (unsigned)pp.AutoDepthStencilFormat, cmdfifo_json());
         return 2;
     }
     g_held = g_full;
@@ -1665,13 +1872,16 @@ int main(int argc, char **argv)
             IDirect3DDevice8_Present(g_dev, NULL, NULL, NULL, NULL);
         }
         dt = now_s() - t0;
-        say("RESULT {\"mode\":\"perf\",\"adapter\":\"%s\",\"frames\":%d,\"frames_run\":%d,"
-            "\"tris_per_frame\":%d,\"fps\":%.1f,\"tris_s\":%.0f%s}", id.Description, g_frames,
-            f, N, dt > 0 ? f / dt : 0.0, dt > 0 ? f * N / dt : 0.0, focus_json());
+        js("{\"mode\":\"perf\",\"adapter\":\"%s\",\"frames\":%d,\"frames_run\":%d,"
+           "\"tris_per_frame\":%d,\"fps\":%.1f,\"tris_s\":%.0f%s", id.Description, g_frames,
+           f, N, dt > 0 ? f / dt : 0.0, dt > 0 ? f * N / dt : 0.0, focus_json());
         if (!release_device()) {
-            say_not_released("perf");
+            say("RESULT %s}", g_json);      /* the numbers as they stood ... */
+            say_not_released("perf");       /* ... and, last, why the run failed */
             return 4;
         }
+        /* the FIFO's "after" is read once the device is gone */
+        say("RESULT %s%s}", g_json, cmdfifo_json());
         return g_focus_lost ? 5 : 0;
     }
 
@@ -1687,14 +1897,20 @@ int main(int argc, char **argv)
             run_test(p);
     }
     pump();                             /* a deactivation still queued is seen now */
-    js("],\"readback\":\"%s\",\"pass\":%d,\"fail\":%d,\"skipped\":%d,\"max_texture\":%lu%s}",
-       g_readvia, g_pass, g_fail, g_skip, g_caps.MaxTextureWidth, focus_json());
     if (!release_device()) {
+        js("],\"readback\":\"%s\",\"pass\":%d,\"fail\":%d,\"skipped\":%d,\"max_texture\":%lu%s}",
+           g_readvia, g_pass, g_fail, g_skip, g_caps.MaxTextureWidth, focus_json());
         say("RESULT %s", g_json);       /* the checks as they stood ... */
         say_not_released("render");     /* ... and, last, why the run failed */
         return 4;
     }
     IDirect3D8_Release(d3d);
+    /* the device is gone: the fifo test's last checks (G01), then the FIFO's
+     * "after" into the RESULT */
+    if (g_fifo_test)
+        fifo_after_checks();
+    js("],\"readback\":\"%s\",\"pass\":%d,\"fail\":%d,\"skipped\":%d,\"max_texture\":%lu%s%s}",
+       g_readvia, g_pass, g_fail, g_skip, g_caps.MaxTextureWidth, focus_json(), cmdfifo_json());
     say("RESULT %s", g_json);
     return g_fail || g_focus_lost ? 1 : 0;
 }

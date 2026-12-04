@@ -18,6 +18,18 @@
  *   mark <text>            our driver: write a mark into the recorder
  *   bootok                 our driver: clear the boot-attempt counter
  *   reset-engine           our driver: reset a hung 3D engine / command stream
+ *                          (unconditional - see fifo --guard)
+ *   fifo [--guard]         our driver: Glide's command FIFOs on chip 0 (cmdFifo0/1
+ *                          base, size, window, readPtr, aMin, aMax, depth, holes),
+ *                          the status decoded (CMD0_BUSY ...), the slaves'
+ *                          baseSize, the Glide owner slots (live / dead) and the
+ *                          stale command FIFO guard's counters (G01,
+ *                          include/vcr_fifoguard.h). Reads only. --guard asks for
+ *                          the guarded reset instead: cmdFifo1 off + the engine
+ *                          reset, ONLY for a FIFO no live process owns, with
+ *                          SLI/AA off, and not while a Glide program holds the
+ *                          board - whatever Diag\D3DSafe says (an operator's
+ *                          request); every other answer writes nothing
  *   snapshot               our driver: every register of every chip
  *   reg <hexoff>           our driver: read one memBase0 register
  *   crtc <hexidx>          our driver: read one CRTC register
@@ -153,6 +165,7 @@
 #include "vcr_pace.h"
 #include "vcr_sliaa.h"          /* `sliaa`: parser, the at-the-box gate, Glide's request */
 #include "vcr_clock.h"          /* `clock`: decode the pllCtrl1 words */
+#include "vcr_fifoguard.h"      /* `fifo`: VCR_FG_*, VCR_PROC_*, the window and status bits */
 
 static HDC g_dc;
 
@@ -214,6 +227,12 @@ static int cmd_info(void)
         printf("\",\"mon_src\":%u", v.mon_src);
     else
         printf("\",\"mon_src\":null");
+    /* the Direct3D plan's switch words (Diag\D3DSafe, D3DFeat; vcr_ioctl.h
+     * M0.1), appended fields: null from a miniport older than them */
+    if (VCR_INFO_HAS(v, d3dsafe) && VCR_INFO_HAS(v, d3dfeat))
+        printf(",\"d3dsafe\":%u,\"d3dfeat\":%u", v.d3dsafe, v.d3dfeat);
+    else
+        printf(",\"d3dsafe\":null,\"d3dfeat\":null");
     /* The Glide exclusive owner lives in the DISPLAY driver (the screen's
      * PDEV, vcrdd_escape.c) - vcr_info.exclusive_pid is the miniport's and
      * nothing fills it - so it is asked for separately (VCR_ESC_DD_STATS):
@@ -2081,6 +2100,124 @@ static int cmd_clock(int argc, char **argv)
     return rs.result == VCR_CLOCK_R_OK ? 0 : 2;
 }
 
+/* ---- fifo: Glide's command FIFOs and the stale command FIFO guard (G01) ------ */
+
+/* VCR_FG_* (include/vcr_fifoguard.h); a QUERY's RESET is what a GUARD would do */
+static const char *fifo_answer(ULONG r, int guard)
+{
+    switch (r) {
+    case VCR_FG_NOTHING:      return "both FIFOs off";
+    case VCR_FG_RESET:        return guard ? "reset: both FIFOs off and the chip idle again"
+                                           : "on and owned by no live process: fifo --guard would reset it";
+    case VCR_FG_OWNED:        return "on, and a live process holds Glide mappings (or the board): nothing written";
+    case VCR_FG_SLI:          return "on, and SLI/AA is live: nothing written";
+    case VCR_FG_UNARMED:      return "on, the guard is not armed: nothing written";
+    case VCR_FG_RESET_FAILED: return "RESET FAILED: a FIFO stayed on or the chip stayed busy";
+    case VCR_FG_GAVE_UP:      return "on, and the guard gave up after failed resets: nothing written";
+    case VCR_FG_NO_BUS:       return "a baseSize read all-ones (no chip answered): nothing written";
+    case VCR_FG_BAD_REQUEST:  return "bad request";
+    case VCR_FG_NOT_VOODOO:   return "not a Voodoo backend: no command FIFO";
+    }
+    return "?";
+}
+
+/* a slot's verdict (VCR_PROC_*) */
+static const char *fifo_proc_why(ULONG v)
+{
+    switch (v) {
+    case VCR_PROC_ALIVE:       return "alive";
+    case VCR_PROC_GONE_NONE:   return "no such process";
+    case VCR_PROC_GONE_REUSED: return "pid reused";
+    case VCR_PROC_GONE_EXITED: return "exited - a zombie";
+    }
+    return "?";
+}
+
+static void fifo_status_json(const char *name, ULONG s)
+{
+    printf(",\"%s\":{\"raw\":\"%08lx\",\"pci_fifo_free\":%lu,\"busy\":%d,\"fbi_busy\":%d,"
+           "\"tmu_busy\":%d,\"gui_busy\":%d,\"cmd0_busy\":%d,\"cmd1_busy\":%d}", name, s,
+           s & VCR_STATUS_FIFOLEVEL_MASK, (s & VCR_STATUS_BUSY) != 0, (s & VCR_STATUS_FBI_BUSY) != 0,
+           (s & VCR_STATUS_TMU_BUSY) != 0, (s & VCR_STATUS_GUI_BUSY) != 0,
+           (s & VCR_STATUS_CMD0_BUSY) != 0, (s & VCR_STATUS_CMD1_BUSY) != 0);
+}
+
+/* one CmdFifo block as read: the window is the video memory its ring covers
+ * (vcr_fifo_window - empty for an AGP FIFO) */
+static void fifo_regs_json(int n, const vcr_cmdfifo_regs *f)
+{
+    unsigned lo, hi, pages = (f->basesize & VCR_CMDFIFO_PAGES_MASK) + 1;
+    vcr_fifo_window(f->baseaddr, f->basesize, &lo, &hi);
+    printf("%s{\"fifo\":%d,\"on\":%s,\"basesize\":\"%x\",\"pages\":%u,\"bytes\":%u,"
+           "\"agp\":%d,\"holes_off\":%d,\"baseaddr\":\"%x\",", n ? "," : "", n,
+           vcr_fifo_on(f->basesize) ? "true" : "false", f->basesize, pages, pages << 12,
+           (f->basesize & VCR_CMDFIFO_AGP) != 0, (f->basesize & VCR_CMDFIFO_HOLES_OFF) != 0,
+           f->baseaddr);
+    if (lo < hi)
+        printf("\"window\":[\"%08x\",\"%08x\"],", lo, hi);
+    else
+        printf("\"window\":null,");
+    printf("\"readptr\":\"%08x\",\"amin\":\"%08x\",\"amax\":\"%08x\",\"depth\":%u,"
+           "\"holes\":%u}", f->readptr, f->amin, f->amax, f->depth, f->holes);
+}
+
+/* `fifo` (QUERY: reads only) / `fifo --guard` (GUARD: the guarded reset).
+ * Exit 0 when the driver answered with a decision, 2 for RESET FAILED or a
+ * request it could not take, 1 when the escape is refused (not vcr-kmd, or a
+ * vcr-kmd older than the guard). */
+static int cmd_fifo(int argc, char **argv)
+{
+    vcr_fifo_guard_req rq;
+    vcr_fifo_guard_res rs;
+    int n, guard = 0, i;
+    ULONG c;
+
+    for (i = 2; i < argc; i++) {
+        if (!strcmp(argv[i], "--guard"))
+            guard = 1;
+        else
+            return fail("fifo", "usage: fifo [--guard]");
+    }
+    memset(&rq, 0, sizeof rq);
+    memset(&rs, 0, sizeof rs);
+    rq.size = sizeof rq;
+    rq.op = guard ? VCR_FG_OP_GUARD : VCR_FG_OP_QUERY;
+    rq.where = VCR_FG_AT_TOOL;          /* the display driver sets it again, and the pids */
+    n = esc(VCR_ESC_FIFO, &rq, sizeof rq, &rs, sizeof rs);
+    if (n < (int)sizeof rs || rs.size < sizeof rs)
+        return fail("fifo", "VCR_ESC_FIFO refused - not vcr-kmd, or one older than the "
+                    "stale command FIFO guard?");
+    printf("{\"cmd\":\"fifo\",\"ok\":%s,\"op\":\"%s\",\"result\":%u,\"answer\":\"%s\","
+           "\"on_before\":%s,\"on_after\":%s,\"nchips\":%u,\"sli_chips\":%u",
+           rs.result == VCR_FG_RESET_FAILED || rs.result == VCR_FG_BAD_REQUEST ? "false" : "true",
+           guard ? "guard" : "query", rs.result, fifo_answer(rs.result, guard),
+           vcr_fifo_on(rs.fifo[0].basesize) || vcr_fifo_on(rs.fifo[1].basesize) ? "true" : "false",
+           vcr_fifo_on(rs.basesize_after[0]) || vcr_fifo_on(rs.basesize_after[1]) ? "true" : "false",
+           rs.nchips, rs.sli_chips);
+    fifo_status_json("status_before", rs.status_before);
+    fifo_status_json("status_after", rs.status_after);
+    printf(",\"cmdfifo\":[");
+    fifo_regs_json(0, &rs.fifo[0]);
+    fifo_regs_json(1, &rs.fifo[1]);
+    printf("],\"basesize_after\":[\"%x\",\"%x\"],\"slaves\":[", rs.basesize_after[0],
+           rs.basesize_after[1]);
+    for (c = 1; c < rs.nchips && c < VCR_MAX_CHIPS; c++)
+        printf("%s{\"chip\":%lu,\"basesize\":\"%x\",\"on\":%s}", c > 1 ? "," : "", c,
+               rs.slave_basesize[c - 1], vcr_fifo_on(rs.slave_basesize[c - 1]) ? "true" : "false");
+    printf("],\"owners\":%u,\"owner_pid\":%u,\"forgotten\":%u,\"slots\":[", rs.owners,
+           rs.owner_pid, rs.forgotten);
+    for (c = 0; c < rs.nslots && c < VCR_FG_MAX_SLOTS; c++) {
+        const vcr_fifo_slot *sl = &rs.slot[c];
+        printf("%s{\"pid\":%u,\"views\":%u,\"state\":\"%s\",\"why\":\"%s\",\"forgotten\":%s}",
+               c ? "," : "", sl->pid, sl->views,
+               !sl->views ? "no views" : sl->verdict == VCR_PROC_ALIVE ? "live" : "dead",
+               fifo_proc_why(sl->verdict), sl->forgotten ? "true" : "false");
+    }
+    printf("],\"resets\":%u,\"fails\":%u,\"refusals\":%u}\n", rs.resets, rs.fails,
+           rs.refusals);
+    return rs.result == VCR_FG_RESET_FAILED || rs.result == VCR_FG_BAD_REQUEST ? 2 : 0;
+}
+
 int main(int argc, char **argv)
 {
     const char *cmd = argc > 1 ? argv[1] : "info";
@@ -2117,6 +2254,8 @@ int main(int argc, char **argv)
         rc = cmd_snapshot();
     else if (!strcmp(cmd, "clock"))
         rc = cmd_clock(argc, argv);
+    else if (!strcmp(cmd, "fifo"))
+        rc = cmd_fifo(argc, argv);
     else if (!strcmp(cmd, "reg") && argc > 2)
         rc = cmd_regop("reg", VCR_REG_MMIO32, strtoul(argv[2], NULL, 16), 0);
     else if (!strcmp(cmd, "clut"))

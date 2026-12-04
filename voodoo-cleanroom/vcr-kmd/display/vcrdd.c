@@ -589,6 +589,16 @@ BOOL APIENTRY DrvAssertMode(DHPDEV dhpdev, BOOL bEnable)
         pd->exclusive_pid = 0;
         pd->restore_failed = 0;
         ok = VcrDdSetMode(pd);
+        /* Diag\\D3DSafe bit 0: that mode set may have run the miniport's
+         * stale command FIFO guard (G01, vcrmp_hw.c voodoo_program), whose
+         * cure is an engine reset this PDEV is not told about - so the fog
+         * table cache is not trusted after it, and the next fogged triangle
+         * loads the table again. No register is read or written here, armed
+         * or not, and the guard itself never runs here: an alt-tab back to
+         * the desktop from a LIVE fullscreen Glide game comes this way too
+         * (vcrdd_2d.c). */
+        if (pd->fifo_guard)
+            pd->fog_valid = 0;
         /* The Glide 3D reset (Diag\\Reset3D) does NOT run here. A display
          * driver cannot tell a killed owner from a live one: an alt-tabbed
          * DirectDraw-exclusive Glide game re-asserts its PDEV while its

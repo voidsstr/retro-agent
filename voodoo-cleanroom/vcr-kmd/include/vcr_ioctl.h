@@ -395,6 +395,16 @@ typedef struct vcr_cmdfifo_regs {   /* one CmdFifo block of chip 0, as read */
     vcr_u32 depth;
     vcr_u32 holes;              /* holeCount */
 } vcr_cmdfifo_regs;
+/* one slot of the miniport's Glide owner table (x->procs, keyed by pid +
+ * EPROCESS + create time), as this request found it - vcrctl fifo's
+ * live/dead table. Only slots naming a process are reported, in table order. */
+#define VCR_FG_MAX_SLOTS        8       /* = the miniport's VCR_MAX_PROCS (asserted there) */
+typedef struct vcr_fifo_slot {
+    vcr_u32 pid;
+    vcr_u32 views;              /* views mapped into it; a slot with none is never an owner */
+    vcr_u32 verdict;            /* VCR_PROC_* (vcr_fifoguard.h): 0 alive, else why it is gone */
+    vcr_u32 forgotten;          /* 1 = this GUARD dropped the slot (event 406); a QUERY keeps it */
+} vcr_fifo_slot;
 typedef struct vcr_fifo_guard_res {
     vcr_u32 size;               /* sizeof(vcr_fifo_guard_res) */
     vcr_u32 result;             /* VCR_FG_* */
@@ -411,9 +421,13 @@ typedef struct vcr_fifo_guard_res {
     vcr_u32 resets;             /* guard resets since boot */
     vcr_u32 fails;              /* failed guard resets in a row (VCR_FG_MAX_FAILS stops them) */
     vcr_u32 refusals;           /* GUARD requests since boot that found a FIFO on and wrote nothing */
+    vcr_u32 nslots;             /* slot[0 .. nslots - 1] are filled (appended before any build
+                                 * shipped: every field above kept its offset) */
+    vcr_fifo_slot slot[VCR_FG_MAX_SLOTS];
 } vcr_fifo_guard_res;
 VCR_STATIC_ASSERT(fifo_guard_req_size, sizeof(vcr_fifo_guard_req) == 20);
 VCR_STATIC_ASSERT(cmdfifo_regs_size, sizeof(vcr_cmdfifo_regs) == 28);
-VCR_STATIC_ASSERT(fifo_guard_res_size, sizeof(vcr_fifo_guard_res) == 124);
+VCR_STATIC_ASSERT(fifo_slot_size, sizeof(vcr_fifo_slot) == 16);
+VCR_STATIC_ASSERT(fifo_guard_res_size, sizeof(vcr_fifo_guard_res) == 256);
 
 #endif /* VCR_IOCTL_H */

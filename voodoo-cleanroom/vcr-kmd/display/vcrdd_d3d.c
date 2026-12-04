@@ -37,6 +37,7 @@
 #include "vcrdd_3d.h"
 #include "../include/vcr_texlod.h"
 #include "../include/vcr_fog.h"
+#include "../include/vcr_fifoguard.h"  /* the stale command FIFO guard (G01) */
 
 /* the DX5 execute buffer's last instruction (d3dtypes.h D3DOP_EXIT) */
 #define VCR_D3DOP_EXIT 11
@@ -71,6 +72,10 @@ typedef struct vcr_d3dctx {
     PVOID               fpu;            /* EngSaveFloatingPointState buffer */
     ULONG               tris, clears, dp2s, unparsed, tex_flushes;
     ULONG               combo_seen[64], combos;     /* log_combo: what was logged */
+    /* the stale command FIFO guard (G01): the engine resets this context has
+     * re-sent its state after (g_vcr_eng_resets), the calls it skipped
+     * because a Glide command FIFO stayed on, and whether that was logged */
+    ULONG               eng_resets_seen, fifo_skipped, fifo_logged;
 } vcr_d3dctx;
 
 typedef struct handle_ent {
@@ -1164,7 +1169,23 @@ static DWORD APIENTRY D3d_ContextCreate(LPD3DNTHAL_CONTEXTCREATEDATA p)
 {
     PDD_DIRECTDRAW_LOCAL l = p->lpDDLcl;
     VCR_PDEV *pd = (VCR_PDEV *)l->lpGbl->dhpdev;
-    ULONG i, bits;
+    ULONG i, bits, fg;
+    /* the stale command FIFO guard (G01, vcrdd_2d.c): with a Glide command
+     * FIFO on, every triangle is dropped. One the guard could not clear - a
+     * live owner, SLI/AA, a reset that failed - refuses the context,
+     * visibly, rather than handing out one that draws nothing. Diag\\D3DSafe
+     * bit 0 only: unarmed, no call and no register read */
+    if (pd->fifo_guard) {
+        fg = VcrDdFifoGuard(pd, VCR_FG_AT_CONTEXT);
+        if (vcr_fifo_blocked(fg)) {
+            VcrDd(VCR_LV_WARN, VCR_EV_DD_ENGINE, 3, fg, pd->fg_bs, pd->fg_owner,
+                  "ContextCreate refused (DDERR_SURFACEBUSY), pid %u: a Glide command FIFO is "
+                  "on - %s (owner %u, cmdFifo0 baseSize %x, cmdFifo1 %x)", p->dwPID,
+                  VcrDdFifoAnswer(fg), pd->fg_owner, pd->fg_bs & 0xffff, pd->fg_bs >> 16);
+            p->ddrval = DDERR_SURFACEBUSY;
+            return DDHAL_DRIVER_HANDLED;
+        }
+    }
     for (i = 0; i < MAX_CTX && g_ctx[i].in_use; i++)
         ;
     if (i == MAX_CTX) {
@@ -1185,6 +1206,7 @@ static DWORD APIENTRY D3d_ContextCreate(LPD3DNTHAL_CONTEXTCREATEDATA p)
     g_ctx[i].pid = p->dwPID;
     g_ctx[i].rt = p->lpDDSLcl;
     g_ctx[i].zb = p->lpDDSZLcl;
+    g_ctx[i].eng_resets_seen = g_vcr_eng_resets;    /* nothing sent yet to re-send */
     ctx_defaults(&g_ctx[i]);
     bits = target_of(&g_ctx[i]);
     if (in_vidmem(g_ctx[i].rt) && !g_ctx[i].target.fmt) {
@@ -1213,6 +1235,10 @@ static void ctx_free(vcr_d3dctx *c)
           "context %u gone: %u DrawPrimitives2, %u triangles, %u clears, %u unparsed, "
           "%u texture flushes", (ULONG)(c - g_ctx) + 1, c->dp2s, c->tris, c->clears,
           c->unparsed, c->tex_flushes);
+    if (c->fifo_skipped)        /* the stale command FIFO guard (G01); 0 when unarmed */
+        VcrDd(VCR_LV_WARN, VCR_EV_DD_ENGINE, 5, c->fifo_skipped, (ULONG)(c - g_ctx) + 1, 0,
+              "context %u gone after %u call(s) skipped: a Glide command FIFO was on",
+              (ULONG)(c - g_ctx) + 1, c->fifo_skipped);
     if (c->pd)
         VcrDd2dSync(c->pd);
     if (c->fpu)
@@ -1249,6 +1275,7 @@ typedef struct dp2walk {
     int           drawable;     /* a target, pre-transformed vertices, the engine */
     int           prepared;     /* target + state sent since the last change */
     ULONG         set_off[8], nsets;    /* texture coordinate sets in a vertex */
+    int           fifo_checked, fifo_skip;  /* this call's stale-FIFO answer (fifo_blocked) */
 } dp2walk;
 
 static BOOL fvf_layout(DWORD fvf, ULONG *stride, ULONG *diff, ULONG *tex, ULONG *spec,
@@ -1319,11 +1346,48 @@ static void flush_written(vcr_d3dctx *c, PDD_SURFACE_LOCAL s)
     c->tex_flushes++;
 }
 
+/* The stale command FIFO guard (G01, vcrdd_2d.c VcrDdFifoGuard) at a
+ * drawable decision - DrawPrimitives2, Clear2, SETRENDERTARGET: a Glide
+ * command FIFO that is on drops every triangle sent through the setup unit,
+ * so a call the guard could not clear is skipped, as exclusive_pid's always
+ * was. ONE check per call, never per triangle: the first decision that gets
+ * this far asks, and a SETRENDERTARGET later in the same call keeps that
+ * answer. Diag\\D3DSafe bit 0 only: unarmed it answers 0 before any read. */
+static int fifo_blocked(dp2walk *w, ULONG where)
+{
+    vcr_d3dctx *c = w->c;
+    ULONG r;
+    if (!c->pd->fifo_guard)
+        return 0;
+    if (w->fifo_checked)
+        return w->fifo_skip;
+    w->fifo_checked = 1;
+    r = VcrDdFifoGuard(c->pd, where);
+    w->fifo_skip = vcr_fifo_blocked(r) ? 1 : 0;
+    if (w->fifo_skip) {
+        c->fifo_skipped++;
+        if (!c->fifo_logged) {
+            c->fifo_logged = 1;
+            VcrDd(VCR_LV_WARN, VCR_EV_DD_ENGINE, 4, where, r, (ULONG)(c - g_ctx) + 1,
+                  "context %u: %s skipped, a Glide command FIFO is on - %s (owner %u, "
+                  "cmdFifo0 baseSize %x, cmdFifo1 %x); once per context", (ULONG)(c - g_ctx) + 1,
+                  where == VCR_FG_AT_CLEAR2 ? "Clear2" : where == VCR_FG_AT_SETRT ?
+                  "SETRENDERTARGET" : "DrawPrimitives2", VcrDdFifoAnswer(r), c->pd->fg_owner,
+                  c->pd->fg_bs & 0xffff, c->pd->fg_bs >> 16);
+        }
+    }
+    return w->fifo_skip;
+}
+
 static BOOL prepare(dp2walk *w)
 {
     vcr_d3dctx *c = w->c;
     if (!w->drawable)
         return FALSE;
+    if (g_vcr_eng_resets != c->eng_resets_seen) {   /* G01: the guard reset the engine */
+        c->eng_resets_seen = g_vcr_eng_resets;
+        w->prepared = 0;                            /* target + state are not the chip's now */
+    }
     if (g_tex_writes != c->tex_writes_seen) {       /* one compare per triangle */
         c->tex_writes_seen = g_tex_writes;
         if (c->dirty)
@@ -1747,6 +1811,7 @@ static HRESULT walk(dp2walk *w, const UCHAR *cmds, ULONG len, LPDWORD rstates, D
                      * starts there (vcrdd_3d.h) */
                     w->drawable = c->pd->g2d_ok && !c->pd->exclusive_pid &&
                                   c->target.fmt && (c->target.rt_pitch & 0xf) == 0;
+                    w->drawable = w->drawable && !fifo_blocked(w, VCR_FG_AT_SETRT);
                 }
             }
             p += n * 8;
@@ -1858,6 +1923,7 @@ static DWORD APIENTRY D3d_DrawPrimitives2(LPD3DNTHAL_DRAWPRIMITIVES2DATA p)
      * the heap starts at 0 (vcrdd_3d.h) */
     w.drawable = c->pd->g2d_ok && !c->pd->exclusive_pid && c->target.fmt &&
                  (c->target.rt_pitch & 0xf) == 0;
+    w.drawable = w.drawable && !fifo_blocked(&w, VCR_FG_AT_DP2);  /* G01; unarmed: 0, no read */
     EngSaveFloatingPointState(c->fpu, g_fpu_size);
     VcrDd3dDrawInit(&w.d, &c->target);
     w.d.diff_off = diff;
@@ -1886,6 +1952,7 @@ static DWORD APIENTRY D3d_Clear2(LPD3DNTHAL_CLEAR2DATA p)
      * whose pitch the engine cannot take, and this says so here as well */
     w.drawable = c->pd->g2d_ok && !c->pd->exclusive_pid && c->target.fmt &&
                  (c->target.rt_pitch & 0xf) == 0;
+    w.drawable = w.drawable && !fifo_blocked(&w, VCR_FG_AT_CLEAR2);   /* G01; unarmed: 0 */
     EngSaveFloatingPointState(c->fpu, g_fpu_size);
     for (i = 0; i < p->dwNumRects; i++) {
         RECTL r;

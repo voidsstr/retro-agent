@@ -1,0 +1,924 @@
+"""vcr-kmd: the stale command FIFO guard (G01, d3d-plan M1.1) - default OFF, not
+yet run on silicon.
+
+The failure, measured on .124: a Glide close that skips Glide's own "disable the
+CMD fifo" (minihwc.c hwcRestoreVideo's idle branch) - a close on a chip that is
+not idle, or after the context was lost (the 2026-12-04 stability campaign:
+every Quake III Team Arena and UT 436 close, GLQuake's quit menu) - or a killed
+game leaves Glide's command FIFO ON and merely parked (cmdFifo0 baseSize 0x1fe,
+status 0x1f: idle). From then on every Direct3D triangle, sent PIO through the
+setup unit, is dropped while clears still draw (d3dprobe 9/40, 2026-11-12), and
+a mode set does not cure it - it resets the engine only when the chip is BUSY;
+`vcrctl reset-engine` does.
+
+The decision is include/vcr_fifoguard.h (tests/native/test_vcr_kmd_fifoguard.c).
+The allocation - Diag\\D3DSafe bit 0, vcr_info.d3dsafe, IOCTL 0xa10, VCR_ESC_FIFO,
+events 309/406/514 - is include/vcr_ioctl.h M0.1 (tests/native/test_vcr_kmd_abi.c).
+This file pins the halves around them:
+
+- OFF MEANS OFF: with Diag\\D3DSafe absent or 0 the drivers' register traffic is
+  the proven driver's. Every site tests the switch, and the display DLL's check
+  returns before its first register read - run below: no read, no IOCTL, at
+  every site.
+- The trigger is the OWNER'S EXIT - its own unmap, and the miniport's liveness
+  check of every Glide mapping slot - never the display reset, DrvAssertMode,
+  the timer or HwResetHw: an alt-tab away from a LIVE fullscreen Glide game
+  makes those too.
+- The cure writes chip 0 only, and only on VCR_FG_RESET: cmdFifo1 off (the
+  engine reset stops only cmdFifo0), then the proven engine reset, read back.
+- A live owner, SLI/AA or failed resets refuse, and Direct3D then refuses or
+  skips VISIBLY (ContextCreate, DP2, Clear2, SETRENDERTARGET) rather than draw
+  nothing.
+
+The miniport's and the display DLL's guard functions are compiled from their
+TRUE source on the host - copied out of vcrmp_hw.c, vcrmp_map.c and vcrdd_2d.c at
+test time, with the registers, the kernel and the IOCTL faked - and run. They
+skip LOUDLY without a host C compiler.
+"""
+import json
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+REPO = Path(__file__).resolve().parents[2]
+KMD = REPO / "voodoo-cleanroom" / "vcr-kmd"
+INC = KMD / "include"
+TOOLS = KMD / "tools"
+sys.path.insert(0, str(TOOLS))
+
+import d3dprobe_run  # noqa: E402  (imports the client; nothing here connects anywhere)
+
+
+def _read(rel):
+    return (KMD / rel).read_text(encoding="latin-1")
+
+
+def _code(src):
+    """the C without its comments - a pin must hold in the code, not in prose -
+    and without the blanks a trailing comment leaves at the end of its line"""
+    src = re.sub(r"/\*.*?\*/", "", src, flags=re.S)
+    src = re.sub(r"//[^\n]*", "", src)
+    return re.sub(r"[ \t]+\n", "\n", src)
+
+
+def _fn(src, sig):
+    """the function DEFINED by sig - a line that starts with it - through its
+    closing brace in column 0"""
+    m = re.search(r"^" + re.escape(sig), src, re.M)
+    assert m, f"no definition starting with {sig!r}"
+    j = src.index("\n}\n", m.start())
+    return src[m.start():j + 3]
+
+
+def _case(src, label):
+    """one `case X:` of a switch, up to the next case or default label"""
+    i = src.index(label)
+    m = re.compile(r"\n\s*(case \w+:|default:)").search(src, i + len(label))
+    return src[i:m.start() if m else len(src)]
+
+
+MPC = _read("miniport/vcrmp.c")
+MPH = _read("miniport/vcrmp.h")
+HW = _read("miniport/vcrmp_hw.c")
+MAP = _read("miniport/vcrmp_map.c")
+DDC = _read("display/vcrdd.c")
+DDH = _read("display/vcrdd.h")
+E2D = _read("display/vcrdd_2d.c")
+ESC = _read("display/vcrdd_escape.c")
+D3D = _read("display/vcrdd_d3d.c")
+IOC = _read("include/vcr_ioctl.h")
+FG = _read("include/vcr_fifoguard.h")
+CTL = _read("tools/vcrctl.c")
+PROBE = _read("tools/d3dprobe.c")
+
+# the guard's entry points: none may appear where a LIVE game's alt-tab arrives
+GUARD_CALLS = ("VcrFifoGuard", "VcrFifoGuardKernel", "IOCTL_VCR_FIFO_GUARD", "VcrGlideLiveOwners",
+               "VcrDdFifoGuard", "VcrDdEngineWasReset", "fifo_quiesce")
+
+
+# ---- the switch -------------------------------------------------------------------------
+
+def test_the_switch_is_one_boot_time_word_off_by_default():
+    """Diag\\D3DSafe is read once at boot, default 0, and reaches the display DLL
+    as an appended vcr_info FIELD - not the design's flag 0x8000, which eight
+    designs claimed (d3d-plan note a). D3DFeat has no bit yet and is not read."""
+    assert 'x->d3dsafe = VcrDiagGet(L"D3DSafe", 0);' in MPC
+    assert MPC.count('VcrDiagGet(L"D3DSafe"') == 1
+    for f in (KMD / "miniport").glob("*.c"):
+        assert 'L"D3DFeat"' not in _code(f.read_text(encoding="latin-1")), f.name
+    integ = (REPO / "tests" / "python" / "test_vcr_kmd_integration.py").read_text()
+    assert re.search(r'^NEW_DIAG = \{[^}\n]*"D3DSafe": "0"', integ, re.M)   # a NEW switch, off
+    fill = _code(_fn(MPC, "static void fill_info("))
+    assert "v->d3dsafe = x->d3dsafe;" in fill and "v->d3dfeat" not in fill
+    assert re.search(r"#define VCR_D3DSAFE_FIFO\s+0x1u\b", IOC)
+    info = IOC[IOC.index("typedef struct vcr_info {"):IOC.index("} vcr_info;")]
+    assert "vcr_u32 d3dsafe;" in info and "vcr_u32 d3dfeat;" in info
+    assert "D3DSAFE" not in re.sub(r"VCR_D3DSAFE_FIFO", "", "".join(
+        re.findall(r"#define VCR_INFO_F_\w+[^\n]*", IOC)))              # no flag bit for it
+    # the display DLL arms from that field only, through VCR_INFO_HAS (an older
+    # miniport's shorter vcr_info arms nothing), and starts every PDEV disarmed
+    init = _code(_fn(E2D, "void VcrDd2dInit("))
+    assert "safe = VCR_INFO_HAS(info, d3dsafe) ? info.d3dsafe : 0;" in init
+    assert "pd->fifo_guard = (safe & VCR_D3DSAFE_FIFO) ? 1 : 0;" in init
+    assert init.index("pd->fifo_guard = 0;") < init.index("IOCTL_VCR_INFO")
+    for f in (KMD / "display").glob("*.c"):
+        sets = re.findall(r"fifo_guard\s*=[^=]", _code(f.read_text(encoding="latin-1")))
+        assert len(sets) == (2 if f.name == "vcrdd_2d.c" else 0), f.name
+    # the miniport's own switch test: the decision's armed, and the mode set's else-if
+    fg = _code(_fn(HW, "VP_STATUS VcrFifoGuard("))
+    assert "armed = (x->d3dsafe & VCR_D3DSAFE_FIFO) || rq->where == VCR_FG_AT_TOOL;" in fg
+    # a request the kernel builds itself can never arm itself as the operator's
+    kern = _code(_fn(HW, "ULONG VcrFifoGuardKernel("))
+    assert "rq.where = where == VCR_FG_AT_TOOL ? 0 : where;" in kern
+
+
+def test_the_mode_set_keeps_its_busy_reset_and_checks_only_on_its_else():
+    """The proven line - reset a chip that is still busy - is untouched; the
+    guard is the else of it, so it only ever sees an idle chip, and only with
+    the bit set."""
+    vp = _code(_fn(HW, "static VP_STATUS voodoo_program("))
+    assert ('    if (!VcrHwWaitIdle(x, 0, 200000))\n'
+            '        VcrHwResetEngine(x, 0, "busy at mode set");\n'
+            '    else if (x->d3dsafe & VCR_D3DSAFE_FIFO)\n'
+            '        VcrFifoGuardKernel(x, VCR_FG_AT_MODESET);\n') in vp
+    calls = []
+    for f in (KMD / "miniport").glob("*.c"):
+        calls += [(f.name, m) for m in re.findall(r"VcrFifoGuardKernel\([^;{]*\);",
+                                                 _code(f.read_text(encoding="latin-1")))]
+    assert calls == [("vcrmp_hw.c", "VcrFifoGuardKernel(x, VCR_FG_AT_MODESET);")]
+    # the caller's VcrSliOff ran before it: the decision sees SLI/AA as the mode
+    # set left it
+    sm = _code(_fn(HW, "VP_STATUS VcrHwSetMode("))
+    assert sm.index('VcrSliOff(x, "mode set");') < sm.index("voodoo_program(x, &m)")
+
+
+def test_no_guard_where_an_alt_tab_from_a_live_game_arrives():
+    """The display reset, DrvAssertMode, the timer and HwResetHw all run while
+    a fullscreen Glide game is ALIVE (alt-tab away, then back) - a reset there
+    would cut a live game's command stream. The trigger is the owner's exit."""
+    places = {
+        "IOCTL_VIDEO_RESET_DEVICE": _code(_case(MPC, "case IOCTL_VIDEO_RESET_DEVICE:")),
+        "VcrTimer": _code(_fn(MPC, "static VOID NTAPI VcrTimer(PVOID ext)")),
+        "HwResetHw": _code(_fn(MPC, "static BOOLEAN NTAPI VcrResetHw(")),
+        "VcrHwResetToVga": _code(_fn(HW, "void VcrHwResetToVga(")),
+        "DrvAssertMode": _code(_fn(DDC, "BOOL APIENTRY DrvAssertMode(")),
+    }
+    for where, body in places.items():
+        for call in GUARD_CALLS:
+            assert call not in body, (where, call)
+    # what DrvAssertMode(TRUE) does do when armed: forget the fog table (the
+    # mode set may have reset the engine) - no register read or write
+    am = places["DrvAssertMode"]
+    armed = am[am.index("if (pd->fifo_guard)"):]
+    assert armed.startswith("if (pd->fifo_guard)\n            pd->fog_valid = 0;")
+    assert am.index("ok = VcrDdSetMode(pd);") < am.index("if (pd->fifo_guard)")
+
+
+# ---- the miniport -----------------------------------------------------------------------
+
+def test_the_liveness_check_never_trusts_the_stored_eprocess():
+    """A slot's EPROCESS may be freed pool by now: it is only ever COMPARED.
+    The process is looked up again by pid, judged by object, create time and
+    exit status, and the lookup's reference is dropped on every path."""
+    alive = _code(_fn(MAP, "static ULONG vcr_proc_alive("))
+    order = [alive.index(s) for s in (
+        "if (KeGetCurrentIrql() != VCR_PASSIVE_LEVEL)\n        return VCR_PROC_ALIVE;",
+        "PsLookupProcessByProcessId((HANDLE)(ULONG_PTR)p->pid, &ep) >= 0 && ep;",
+        "if (found) {",
+        "same_object = ep == p->eprocess;",
+        "same_ctime = PsGetProcessCreateTimeQuadPart(ep) == p->created;",
+        "exit_pending = PsGetProcessExitStatus(ep) == VCR_STATUS_PENDING;",
+        "ObfDereferenceObject(ep);",
+        "return vcr_proc_verdict(found, same_object, same_ctime, exit_pending);")]
+    assert order == sorted(order)
+    assert alive.count("ObfDereferenceObject(") == 1
+    # no kernel call is ever handed a stored EPROCESS, anywhere in the miniport
+    for f in (KMD / "miniport").glob("*.c"):
+        src = _code(f.read_text(encoding="latin-1"))
+        assert not re.search(r"\b(?:Ps|Ob|Ke|Mm)\w*\([^;]*->eprocess", src), f.name
+        assert "PsGetProcessCreateTimeQuadPart(p->eprocess)" not in src
+    assert re.search(r"#define VCR_STATUS_PENDING\s+\(\(NTSTATUS\)0x00000103L\)", MPH)
+    assert "LONG_PTR __attribute__((fastcall)) ObfDereferenceObject(PVOID Object);" in MPH
+    # the three new imports exist on XP SP3 (check_imports.py reads this list)
+    exports = (TOOLS / "xp_exports" / "ntoskrnl.exe.txt").read_text().split()
+    for name in ("PsLookupProcessByProcessId", "PsGetProcessExitStatus", "ObfDereferenceObject",
+                 "PsGetProcessCreateTimeQuadPart"):
+        assert name in exports, name
+    # the slot table the answer carries covers every slot there is
+    assert "VCR_STATIC_ASSERT(fg_slots_cover_procs, VCR_MAX_PROCS <= VCR_FG_MAX_SLOTS);" in MAP
+    # a GUARD forgets dead slots, a QUERY forgets nothing
+    assert "rs->owners = VcrGlideLiveOwners(x, guard, rs);" in _code(_fn(HW, "VP_STATUS VcrFifoGuard("))
+
+
+def test_the_miniport_writes_only_on_a_reset_decision_and_only_chip_0():
+    fg = _code(_fn(HW, "VP_STATUS VcrFifoGuard("))
+    cure = fg[fg.index("if (guard && r == VCR_FG_RESET) {"):fg.index("} else if (guard && r == VCR_FG_NOTHING) {")]
+    # every write is in the cure, to chip 0: cmdFifo1 off FIRST, then the reset
+    assert re.findall(r"VcrWr\([^;]*;", fg) == ["VcrWr(x, 0, VCR_CMD_BASESIZE1, 0);"]
+    assert re.findall(r"VcrHwResetEngine\([^;]*;", fg) == [
+        'VcrHwResetEngine(x, 0, "stale command FIFO");']
+    order = [cure.index(s) for s in (
+        "if (vcr_fifo_on(bs1))", "VcrWr(x, 0, VCR_CMD_BASESIZE1, 0);",
+        'idle = VcrHwResetEngine(x, 0, "stale command FIFO");',
+        "rs->basesize_after[0] = VcrRd(x, 0, VCR_CMD_BASESIZE0);",
+        "rs->basesize_after[1] = VcrRd(x, 0, VCR_CMD_BASESIZE1);",
+        "r = vcr_fifo_after_reset(rs->basesize_after[0], rs->basesize_after[1], idle);")]
+    assert order == sorted(order)
+    # the slaves are read, never written; nothing is read off a non-Voodoo backend
+    assert "rs->slave_basesize[c - 1] = VcrRd(x, c, VCR_CMD_BASESIZE0);" in fg
+    assert fg.index("x->backend != VCR_HW_VOODOO") < fg.index("VcrRd(")
+    # StartIO: the request copied out of the shared buffer first; only a short
+    # ANSWER buffer fails the IOCTL itself
+    io = _code(_case(MPC, "case IOCTL_VCR_FIFO_GUARD:"))
+    assert io.index("NEED_OUT(sizeof(vcr_fifo_guard_res));") < io.index("VideoPortMoveMemory(&rq,") < \
+        io.index("st = VcrFifoGuard(x, &rq, inlen, (vcr_fifo_guard_res *)rp->OutputBuffer);")
+    assert "inlen < sizeof rq ? inlen : sizeof rq" in io
+
+
+# ---- the display DLL --------------------------------------------------------------------
+
+def test_off_returns_before_the_first_register_read():
+    g = _code(_fn(E2D, "ULONG VcrDdFifoGuard("))
+    assert re.match(r"ULONG VcrDdFifoGuard\(VCR_PDEV \*pd, ULONG where\)\n\{\n"
+                    r"(?:    (?:vcr_fifo_guard_req|vcr_fifo_guard_res|ULONG) [^;\n]*;\n)*"
+                    r"    if \(!pd->fifo_guard \|\| !pd->pjRegs\)\n"
+                    r"        return VCR_FG_NOTHING;\n", g), "the switch is not the first statement"
+    assert g.index("return VCR_FG_NOTHING;") < re.search(r"\brd\(", g).start()
+    fb = _code(_fn(D3D, "static int fifo_blocked("))
+    assert re.match(r"static int fifo_blocked\(dp2walk \*w, ULONG where\)\n\{\n"
+                    r"(?:    [^\n;]*;\n)*?"
+                    r"    if \(!c->pd->fifo_guard\)\n        return 0;\n", fb)
+    # EVERY call into the check, so a new one cannot slip in unswitched
+    sites = []
+    for f in (KMD / "display").glob("*.c"):
+        for m in re.finditer(r"VcrDdFifoGuard\((\w+(?:->pd)?), (\w+)\)", _code(f.read_text(encoding="latin-1"))):
+            sites.append((f.name, m.group(2)))
+    assert sorted(sites) == sorted([("vcrdd_escape.c", "VCR_FG_AT_UNMAP"),
+                                    ("vcrdd_d3d.c", "VCR_FG_AT_CONTEXT"),
+                                    ("vcrdd_d3d.c", "where"),            # fifo_blocked
+                                    ("vcrdd_2d.c", "VCR_FG_AT_STALL")]), sites
+    assert "if (pd->fifo_guard)\n            VcrDdFifoGuard(pd, VCR_FG_AT_UNMAP);" in _code(ESC)
+    assert "if (pd->fifo_guard) {\n        fg = VcrDdFifoGuard(pd, VCR_FG_AT_CONTEXT);" in _code(D3D)
+    gu = _code(_fn(E2D, "static void give_up("))
+    assert gu.index("vcr_fifo_stall_recoverable(pd->fifo_guard, status, pd->fifo_recoveries) &&") < \
+        gu.index("VcrDdFifoGuard(pd, VCR_FG_AT_STALL) == VCR_FG_RESET")
+    sr = _code(FG[FG.index("static __inline unsigned vcr_fifo_stall_recoverable("):])
+    sr = sr[:sr.index("\n}\n")]
+    assert "if (!armed || status == 0xffffffffu || n >= VCR_FG_MAX_RECOVERIES)\n        return 0;" in sr
+    assert "fg_logged[16];" in DDH                        # the harness below fakes the same size
+
+
+def test_the_owner_s_own_unmap_is_the_trigger_and_a_query_comes_first():
+    """Site A (the 12-04 lost-context close): Glide's views are released at
+    process exit with cmdFifo0 on. The owner's own UNMAP_MEMORY is the one
+    request that may pass its own exclusive ownership; the miniport then
+    counts what else is alive."""
+    un = _code(_case(ESC, "case VCR_HWC_UNMAP_MEMORY:"))
+    assert un.index("IOCTL_VCR_UNMAP_GLIDE") < un.index("VcrDdFifoGuard(pd, VCR_FG_AT_UNMAP);")
+    g = _code(_fn(E2D, "ULONG VcrDdFifoGuard("))
+    assert "if (pd->exclusive_pid && !(where == VCR_FG_AT_UNMAP && pid == pd->exclusive_pid)) {" in g
+    order = [g.index(s) for s in (
+        "r = vcr_fifo_guard(1, bs0, bs1, 0, 0, 0);", "if (pd->exclusive_pid &&",
+        "rq.op = VCR_FG_OP_QUERY;", "if (!fg_ask(pd, &rq, &rs, bs0, bs1))",
+        "if (rs.result == VCR_FG_RESET) {", "fifo_quiesce(pd);", "rq.op = VCR_FG_OP_GUARD;",
+        "VcrDdEngineWasReset(pd, rs.result == VCR_FG_RESET);")]
+    assert order == sorted(order)
+    assert "if (where != VCR_FG_AT_STALL)\n            fifo_quiesce(pd);" in g
+    # Glide's other requests never ask: the exclusive grab and release are the
+    # live session's own
+    for case in ("case VCR_HWC_HWCSETEXCLUSIVE:", "case VCR_HWC_HWCRLSEXCLUSIVE:"):
+        assert "VcrDdFifoGuard" not in _code(_case(ESC, case)), case
+
+
+def test_contextcreate_refuses_visibly_before_it_takes_a_slot():
+    cc = _code(_fn(D3D, "static DWORD APIENTRY D3d_ContextCreate("))
+    order = [cc.index(s) for s in (
+        "if (pd->fifo_guard) {", "fg = VcrDdFifoGuard(pd, VCR_FG_AT_CONTEXT);",
+        "if (vcr_fifo_blocked(fg)) {", "VCR_EV_DD_ENGINE, 3, fg,",
+        "p->ddrval = DDERR_SURFACEBUSY;", "return DDHAL_DRIVER_HANDLED;",
+        "for (i = 0; i < MAX_CTX && g_ctx[i].in_use; i++)",
+        "g_ctx[i].eng_resets_seen = g_vcr_eng_resets;")]
+    assert order == sorted(order)
+
+
+def test_every_drawable_decision_checks_the_fifo_once_per_call():
+    """d3d-plan note c: once per DrawPrimitives2 call and per Clear2 call, and
+    at all THREE drawable decisions - SETRENDERTARGET included, which can make
+    a call drawable that began undrawable. Never per triangle."""
+    d3d = _code(D3D)
+    for orig, new in (
+        ("w.drawable = c->pd->g2d_ok && !c->pd->exclusive_pid && c->target.fmt &&\n"
+         "                 (c->target.rt_pitch & 0xf) == 0;\n",
+         "    w.drawable = w.drawable && !fifo_blocked(&w, VCR_FG_AT_DP2);"),
+        ("w.drawable = c->pd->g2d_ok && !c->pd->exclusive_pid && c->target.fmt &&\n"
+         "                 (c->target.rt_pitch & 0xf) == 0;\n",
+         "    w.drawable = w.drawable && !fifo_blocked(&w, VCR_FG_AT_CLEAR2);"),
+        ("w->drawable = c->pd->g2d_ok && !c->pd->exclusive_pid &&\n"
+         "                                  c->target.fmt && (c->target.rt_pitch & 0xf) == 0;\n",
+         "                    w->drawable = w->drawable && !fifo_blocked(w, VCR_FG_AT_SETRT);")):
+        assert d3d.count(new) == 1, new
+        assert d3d.count(orig + new) == 1, new       # right after the decision it narrows
+    # the existing drawable pins (test_vcr_kmd_d3d.py) still hold: one
+    # SETRENDERTARGET decision, two DP2/Clear2 ones - the check is a new line
+    assert d3d.count("c->target.fmt && (c->target.rt_pitch & 0xf) == 0;") == 1
+    assert d3d.count("!c->pd->exclusive_pid && c->target.fmt &&") == 2
+    assert len(re.findall(r"\bfifo_blocked\(", d3d)) == 4          # 3 decisions + the definition
+    fb = _code(_fn(D3D, "static int fifo_blocked("))
+    assert fb.index("if (w->fifo_checked)\n        return w->fifo_skip;") < \
+        fb.index("w->fifo_checked = 1;") < fb.index("r = VcrDdFifoGuard(c->pd, where);")
+    for fn in ("static DWORD APIENTRY D3d_DrawPrimitives2(", "static DWORD APIENTRY D3d_Clear2("):
+        body = _code(_fn(D3D, fn))
+        assert body.index("memset(&w, 0, sizeof w);") < body.index("fifo_blocked(&w,"), fn
+    assert "fifo_blocked" not in _code(_fn(D3D, "static BOOL prepare("))
+
+
+def test_after_a_reset_every_context_sends_its_state_again():
+    pr = _code(_fn(D3D, "static BOOL prepare("))
+    assert pr.index("if (g_vcr_eng_resets != c->eng_resets_seen) {") < \
+        pr.index("c->eng_resets_seen = g_vcr_eng_resets;") < pr.index("w->prepared = 0;") < \
+        pr.index("if (w->prepared && !c->dirty)")
+    ew = _code(_fn(E2D, "void VcrDdEngineWasReset("))
+    for s in ("pd->fog_valid = 0;", "pd->g2d_busy = 0;", "g_vcr_eng_resets++;",
+              "if (idle && pd->pjRegs) {"):
+        assert s in ew, s
+
+
+def test_the_2d_stall_recovery_is_guarded_capped_and_otherwise_todays_give_up():
+    gu = _code(_fn(E2D, "static void give_up("))
+    rec = gu[:gu.index("VcrDd(VCR_LV_ERROR, VCR_EV_DD_2D, 9,")]
+    assert "pd->fifo_recoveries++;" in rec and "return;" in rec and "g2d_ok" not in rec
+    tail = gu[gu.index("VcrDd(VCR_LV_ERROR, VCR_EV_DD_2D, 9,"):]
+    assert '"2D engine %s (status %08x) - acceleration off for this PDEV"' in tail
+    assert "pd->g2d_ok = 0;" in tail
+    assert re.search(r"#define VCR_FG_MAX_RECOVERIES\s+3u?\b", FG)
+
+
+def test_the_escape_and_the_tools():
+    """vcrctl fifo / fifo --guard and d3dprobe reach the guard through
+    VCR_ESC_FIFO only. While a Glide program holds the board a GUARD becomes a
+    QUERY, and both answer OWNED where a GUARD would reset."""
+    assert re.search(r"case VCR_ESC_FIFO:[^\n]*\n\s*return TRUE;", _fn(ESC, "static BOOL supported("))
+    assert "return VcrDdFifoEscape(pd, cjIn, pvIn, cjOut, pvOut);" in _code(ESC)
+    ex = _code(_fn(E2D, "ULONG VcrDdFifoEscape("))
+    for s in ("rq.where = VCR_FG_AT_TOOL;", "held = pd->exclusive_pid != 0;",
+              "if (rq.op == VCR_FG_OP_GUARD && held)\n            rq.op = VCR_FG_OP_QUERY;",
+              "if (held && rs->result == VCR_FG_RESET) {", "rs->result = VCR_FG_OWNED;"):
+        assert s in ex, s
+    # vcrctl
+    main = _code(_fn(CTL, "int main("))
+    assert 'else if (!strcmp(cmd, "fifo"))\n        rc = cmd_fifo(argc, argv);' in main
+    fifo = _code(_fn(CTL, "static int cmd_fifo("))
+    assert 'rq.op = guard ? VCR_FG_OP_GUARD : VCR_FG_OP_QUERY;' in fifo
+    assert "n = esc(VCR_ESC_FIFO, &rq, sizeof rq, &rs, sizeof rs);" in fifo
+    printed = fifo + _fn(CTL, "static void fifo_status_json(") + _fn(CTL, "static void fifo_regs_json(")
+    for key in ("cmdfifo", "slaves", "slots", "owners", "resets", "fails", "refusals",
+                "cmd0_busy", "cmd1_busy", "window", "readptr", "amin", "amax", "depth", "holes"):
+        assert f'\\"{key}\\"' in printed, key
+    assert "fifo [--guard]" in CTL[:CTL.index("#include")]                # the usage block
+    # d3dprobe: read before the device and after its release, skipped silently
+    # on a driver that does not answer; the fifo test is never a default
+    q = _code(_fn(PROBE, "static int fifo_query("))
+    assert q.index("QUERYESCSUPPORT") < q.index("ExtEscape(dc, VCR_ESC_FIFO,")
+    assert "rq.op = VCR_FG_OP_QUERY;" in q and "VCR_FG_OP_GUARD" not in q
+    pm = _code(_fn(PROBE, "int main("))
+    assert pm.index("g_fifo_ok = fifo_query(&g_fifo_before);") < pm.index("Direct3DCreate8(")
+    assert pm.rindex("release_device()") < pm.rindex("fifo_after_checks();") < \
+        pm.rindex("cmdfifo_json()")
+    default = re.search(r'\*tests = "([^"]+)"', PROBE).group(1).split(",")
+    assert "fifo" not in default and "clear" in default
+    assert '!strcmp(t, "fifo")' in PROBE
+
+
+# ---- d3dprobe_run: a stale FIFO is a failure that names itself ----------------------------
+
+def _side(s0, s1="0", on=None, owners=0):
+    """one side of d3dprobe's "cmdfifo", as fifo_obj() prints it"""
+    if on is None:
+        on = int(bool(int(s0, 16) & 0x100 or int(s1, 16) & 0x100))
+    return {"size0": s0, "size1": s1, "on": on, "status": "0000001f", "readptr0": "0002f624",
+            "result": 0, "owners": owners, "owner_pid": 0, "resets": 0, "fails": 0, "refusals": 0}
+
+
+def test_d3dprobe_run_reports_a_fifo_still_on_as_not_a_hal_result():
+    on, off = _side("1fe"), _side("0")
+    stale = d3dprobe_run.stale_cmdfifo({"cmdfifo": {"before": on, "after": on}})
+    assert stale.startswith("STALE COMMAND FIFO (G01) - not a HAL result")
+    assert "1fe" in stale
+    assert d3dprobe_run.stale_cmdfifo({"cmdfifo": {"before": on, "after": None}})   # not read after
+    assert d3dprobe_run.stale_cmdfifo({"cmdfifo": {"before": _side("0", "1fe"), "after": _side("0", "1fe")}})
+    assert d3dprobe_run.stale_cmdfifo({"cmdfifo": {"before": on, "after": _side("zz", on=0)}})  # unreadable = on
+    # on before and cleared by the guard: a HAL result; never on: nothing to say;
+    # no "cmdfifo" (another driver, an older vcr-kmd): judged as before
+    assert d3dprobe_run.stale_cmdfifo({"cmdfifo": {"before": on, "after": off}}) is None
+    assert d3dprobe_run.stale_cmdfifo({"cmdfifo": {"before": off, "after": on}}) is None
+    assert d3dprobe_run.stale_cmdfifo({"pass": 40}) is None
+    assert d3dprobe_run.stale_cmdfifo("not a dict") is None
+    a = type("A", (), {"mode": "render", "tests": "", "full": False})()
+    assert d3dprobe_run.exit_code(a, {"pass": 40, "fail": 0,
+                                      "cmdfifo": {"before": on, "after": on}}) == 1
+    assert d3dprobe_run.exit_code(a, {"pass": 40, "fail": 0,
+                                      "cmdfifo": {"before": on, "after": off}}) == 0
+
+
+def test_d3dprobe_run_fails_the_run_end_to_end(monkeypatch, tmp_path, capsys):
+    """Through the runner's own main path, against the monitor-safety suite's
+    fake agent (nothing connects): the banner, the error and exit 1."""
+    from test_vcr_kmd_monitor_safety import _lab
+    import argparse
+    ns = argparse.Namespace(host="h", port=9898, mode="render", res="800x600", bpp=16, frames=10,
+                            full=False, novsync=False, tests="", timeout=180,
+                            tool=r"C:\vcr\vcrctl.exe", verbose=False)
+    fifo = {"before": {"size0": "1fe", "size1": "0", "on": 1, "owners": 0},
+            "after": {"size0": "1fe", "size1": "0", "on": 1, "owners": 0}}
+    log = "RESULT " + json.dumps({"mode": "render", "pass": 9, "fail": 31, "cmdfifo": fifo}) + "\n"
+    rc, box, res = _lab(monkeypatch, tmp_path / "stale", capsys, "d3dprobe_run", "", log,
+                        info={"ok": False}, ns=ns)
+    assert rc == 1 and res["stale_cmdfifo"].startswith("STALE COMMAND FIFO (G01)")
+    assert res["error"].startswith("STALE COMMAND FIFO (G01) - not a HAL result")
+    fifo["after"] = {"size0": "0", "size1": "0", "on": 0, "owners": 0}
+    log = "RESULT " + json.dumps({"mode": "render", "pass": 40, "fail": 0, "cmdfifo": fifo}) + "\n"
+    rc, box, res = _lab(monkeypatch, tmp_path / "cured", capsys, "d3dprobe_run", "", log,
+                        info={"ok": False}, ns=ns)
+    assert rc == 0 and "stale_cmdfifo" not in res and "error" not in res
+
+
+# ---- the true source, run on the host -----------------------------------------------------
+
+def _compile_and_run(tmp_path, name, program):
+    cc = shutil.which("gcc") or shutil.which("cc")
+    if not cc:
+        pytest.skip("no host C compiler - the G01 guard's true source was NOT run")
+    src = tmp_path / f"{name}.c"
+    src.write_text(program)
+    exe = tmp_path / name
+    r = subprocess.run([cc, "-std=c11", "-O0", "-g", "-Wall", "-I", str(INC), str(src), "-o", str(exe)],
+                       capture_output=True, text=True)
+    assert r.returncode == 0, f"{name} did not build:\n{r.stderr}"
+    r = subprocess.run([str(exe)], capture_output=True, text=True, timeout=60)
+    out = r.stdout + r.stderr
+    assert r.returncode == 0 and "PASSED" in out and "FAIL" not in out.replace("RESET_FAILED", ""), out
+    return out
+
+
+MP_FUNCS = (("miniport/vcrmp_map.c", ("static ULONG vcr_proc_alive(", "static const char *proc_gone_why(",
+                                      "ULONG VcrGlideLiveOwners(")),
+            ("miniport/vcrmp_hw.c", ("static void fg_read(", "static const char *fg_what(",
+                                     "VP_STATUS VcrFifoGuard(", "ULONG VcrFifoGuardKernel(")))
+
+MP_HARNESS = r'''
+/* the miniport half of the stale command FIFO guard, from its TRUE source
+ * (vcrmp_map.c, vcrmp_hw.c - pasted in below by the test), with chip
+ * registers, processes and the log faked */
+#include <stdio.h>
+#include <string.h>
+#include <stdarg.h>
+#include <stdint.h>
+#include "vcr_ioctl.h"
+#include "vcr_events.h"
+#include "vcr_fifoguard.h"
+
+typedef unsigned int ULONG;
+typedef void *PVOID;
+typedef void *HANDLE;
+typedef int NTSTATUS;
+typedef long long LONGLONG;
+typedef intptr_t LONG_PTR;
+typedef uintptr_t ULONG_PTR;
+typedef unsigned char UCHAR;
+typedef ULONG VP_STATUS;
+#define NO_ERROR 0
+/*@CONSTS@*/
+#define VCR_STATIC_ASSERT(n, e) typedef char vcr_sa_##n[(e) ? 1 : -1]
+
+typedef struct { ULONG pid; PVOID eprocess; LONGLONG created; ULONG nva; } VCR_PROC;
+typedef struct {
+    ULONG backend, nchips, sli_chips, d3dsafe;
+    ULONG fg_resets, fg_fails, fg_refusals, fg_memo[4];
+    VCR_PROC procs[VCR_MAX_PROCS];
+} VCR_EXT;
+
+static void VideoPortZeroMemory(void *p, ULONG n) { memset(p, 0, n); }
+
+/* chip registers: a sparse file per chip, every access counted */
+typedef struct { ULONG off, val; } REG;
+static REG regf[4][32];
+static int nreg[4], nreads, nwrites, sim_idle, sim_reset_clears0;
+static char wlog[256];
+static ULONG getr(ULONG c, ULONG off)
+{ for (int i = 0; i < nreg[c]; i++) if (regf[c][i].off == off) return regf[c][i].val; return 0; }
+static void setr(ULONG c, ULONG off, ULONG v)
+{ for (int i = 0; i < nreg[c]; i++) if (regf[c][i].off == off) { regf[c][i].val = v; return; }
+  regf[c][nreg[c]].off = off; regf[c][nreg[c]++].val = v; }
+static ULONG VcrRd(VCR_EXT *x, ULONG chip, ULONG off)
+{ if (chip >= x->nchips) return 0xffffffffu; nreads++; return getr(chip, off); }
+static void VcrWr(VCR_EXT *x, ULONG chip, ULONG off, ULONG v)
+{ char t[48]; if (chip >= x->nchips) return; nwrites++; setr(chip, off, v);
+  snprintf(t, sizeof t, "W%u:%x=%x;", chip, off, v); strcat(wlog, t); }
+static ULONG VcrHwResetEngine(VCR_EXT *x, ULONG chip, const char *why)
+{ char t[16]; (void)x; (void)why; snprintf(t, sizeof t, "RESET%u;", chip); strcat(wlog, t); nwrites++;
+  if (sim_reset_clears0) setr(chip, VCR_CMD_BASESIZE0, 0);
+  return sim_idle; }
+
+/* the log */
+static int last_lv, last_code, n406;
+static ULONG last_a, last_b, last_c, last_d;
+static char last_msg[256];
+#define VLOG(lv, code, a, b, c, d, ...) hlog((lv), (code), (ULONG)(a), (ULONG)(b), (ULONG)(c), (ULONG)(d), __VA_ARGS__)
+static void hlog(int lv, int code, ULONG a, ULONG b, ULONG c, ULONG d, const char *fmt, ...)
+{ va_list ap; va_start(ap, fmt); vsnprintf(last_msg, sizeof last_msg, fmt, ap); va_end(ap);
+  last_lv = lv; last_code = code; last_a = a; last_b = b; last_c = c; last_d = d;
+  if (code == VCR_EV_GLIDE_GONE) n406++; }
+
+/* processes: a stored EPROCESS that is not one of these objects is a pointer
+ * nobody may follow - of() then dereferences NULL and the run dies */
+typedef struct { ULONG pid; int exists; char obj; LONGLONG ctime; NTSTATUS exit; int refs; } SIMP;
+static SIMP simp[8];
+static int nlookups;
+static UCHAR sim_irql;
+static NTSTATUS PsLookupProcessByProcessId(HANDLE pid, PVOID *out)
+{ nlookups++; for (int i = 0; i < 8; i++) if (simp[i].exists && simp[i].pid == (ULONG)(ULONG_PTR)pid)
+  { simp[i].refs++; *out = &simp[i].obj; return 0; } return (NTSTATUS)0xC000000D; }
+static SIMP *of(PVOID ep) { for (int i = 0; i < 8; i++) if (ep == &simp[i].obj) return &simp[i]; return NULL; }
+static LONGLONG PsGetProcessCreateTimeQuadPart(PVOID ep) { return of(ep)->ctime; }
+static NTSTATUS PsGetProcessExitStatus(PVOID ep) { return of(ep)->exit; }
+static LONG_PTR ObfDereferenceObject(PVOID ep) { return --of(ep)->refs; }
+static HANDLE PsGetCurrentProcessId(void) { return (HANDLE)(ULONG_PTR)777; }
+static UCHAR KeGetCurrentIrql(void) { return sim_irql; }
+static char freed_pool;                     /* a stored EPROCESS of a process long gone */
+
+/*@FUNCS@*/
+
+static int fails;
+#define CHECK(c) do { if (!(c)) { printf("  FAIL line %d: %s\n", __LINE__, #c); fails++; } } while (0)
+static VCR_EXT X;
+static void world(void)
+{ memset(&X, 0, sizeof X); memset(regf, 0, sizeof regf); memset(nreg, 0, sizeof nreg); memset(simp, 0, sizeof simp);
+  X.backend = VCR_HW_VOODOO; X.nchips = 1; sim_idle = 1; sim_reset_clears0 = 1; sim_irql = 0;
+  nlookups = 0; n406 = 0; setr(0, VCR_R_STATUS, 0x1f); }
+static void fifo(ULONG bs0, ULONG bs1)
+{ setr(0, VCR_CMD_BASESIZE0, bs0); setr(0, VCR_CMD_BASESIZE1, bs1); setr(0, VCR_CMD_READPTRL(0), 0x2f624); }
+static vcr_fifo_guard_res call(ULONG op, ULONG where, ULONG rqlen)
+{ vcr_fifo_guard_req rq; vcr_fifo_guard_res rs; VP_STATUS st;
+  memset(&rq, 0, sizeof rq); rq.size = sizeof rq; rq.op = op; rq.where = where; rq.pid = 100;
+  nreads = nwrites = 0; wlog[0] = 0; last_lv = -1; memset(&rs, 0xcc, sizeof rs);
+  st = VcrFifoGuard(&X, &rq, rqlen, &rs); CHECK(st == NO_ERROR); CHECK(rs.size == sizeof rs); return rs; }
+static void proc(int s, ULONG pid, LONGLONG ct, NTSTATUS ex)
+{ simp[s].exists = 1; simp[s].pid = pid; simp[s].ctime = ct; simp[s].exit = ex; }
+static void slot(int i, ULONG pid, PVOID ep, LONGLONG ct, ULONG nva)
+{ X.procs[i].pid = pid; X.procs[i].eprocess = ep; X.procs[i].created = ct; X.procs[i].nva = nva; }
+
+int main(void)
+{
+    vcr_fifo_guard_res r;
+    const ULONG Q = VCR_FG_OP_QUERY, G = VCR_FG_OP_GUARD, RQ = sizeof(vcr_fifo_guard_req);
+    char want[64];
+
+    /* a short request, an unknown op, another backend: not one register */
+    world(); fifo(0x1fe, 0);
+    r = call(G, VCR_FG_AT_DP2, RQ - 1); CHECK(r.result == VCR_FG_BAD_REQUEST && nreads == 0 && nwrites == 0);
+    r = call(2, VCR_FG_AT_DP2, RQ); CHECK(r.result == VCR_FG_BAD_REQUEST && nreads == 0 && nwrites == 0);
+    world(); X.backend = VCR_HW_BOCHS; r = call(G, VCR_FG_AT_TOOL, RQ);
+    CHECK(r.result == VCR_FG_NOT_VOODOO && nreads == 0 && nwrites == 0);
+
+    /* unarmed: on and ownerless, and still nothing written - a refusal */
+    world(); fifo(0x1fe, 0); r = call(G, VCR_FG_AT_DP2, RQ);
+    CHECK(r.result == VCR_FG_UNARMED && nwrites == 0 && X.fg_refusals == 1 && r.refusals == 1);
+    CHECK(r.fifo[0].basesize == 0x1fe && r.fifo[0].readptr == 0x2f624 && r.basesize_after[0] == 0x1fe);
+    /* ... and the mode set's own request cannot arm itself as the operator's */
+    world(); fifo(0x1fe, 0); CHECK(VcrFifoGuardKernel(&X, VCR_FG_AT_TOOL) == VCR_FG_UNARMED && nwrites == 0);
+
+    /* armed QUERY over a dead owner's slot: "a GUARD would reset" - nothing
+     * written, nothing forgotten, no counter moved, the slot reported dead */
+    world(); X.d3dsafe = VCR_D3DSAFE_FIFO; fifo(0x1fe, 0x1fe); slot(0, 42, &freed_pool, 5, 3);
+    r = call(Q, VCR_FG_AT_TOOL, RQ);
+    CHECK(r.result == VCR_FG_RESET && nwrites == 0 && X.procs[0].pid == 42 && r.forgotten == 0 && n406 == 0);
+    CHECK(X.fg_resets == 0 && X.fg_fails == 0 && X.fg_refusals == 0);
+    CHECK(r.nslots == 1 && r.slot[0].pid == 42 && r.slot[0].views == 3 &&
+          r.slot[0].verdict == VCR_PROC_GONE_NONE && r.slot[0].forgotten == 0);
+    CHECK(strstr(last_msg, "would reset") != NULL);
+
+    /* armed GUARD: cmdFifo0 on only - the engine reset alone, on chip 0 */
+    world(); X.d3dsafe = VCR_D3DSAFE_FIFO; fifo(0x1fe, 0); r = call(G, VCR_FG_AT_MODESET, RQ);
+    CHECK(r.result == VCR_FG_RESET && strcmp(wlog, "RESET0;") == 0 && X.fg_resets == 1 && X.fg_fails == 0);
+    CHECK(r.basesize_after[0] == 0 && r.basesize_after[1] == 0 && r.fifo[0].basesize == 0x1fe);
+    CHECK(last_lv == VCR_LV_WARN && last_code == VCR_EV_FIFO_GUARD);
+    /* both on: cmdFifo1 off FIRST, then the reset (d3d-plan note d) */
+    world(); X.d3dsafe = VCR_D3DSAFE_FIFO; fifo(0x1fe, 0x1fe); r = call(G, VCR_FG_AT_DP2, RQ);
+    snprintf(want, sizeof want, "W0:%x=0;RESET0;", (unsigned)VCR_CMD_BASESIZE1);
+    CHECK(r.result == VCR_FG_RESET && strcmp(wlog, want) == 0);
+    /* cmdFifo1 alone on: the same cure */
+    world(); X.d3dsafe = VCR_D3DSAFE_FIFO; fifo(0x0fe, 0x100); r = call(G, VCR_FG_AT_DP2, RQ);
+    CHECK(r.result == VCR_FG_RESET && strcmp(wlog, want) == 0);
+
+    /* resets that do not take: RESET_FAILED twice, then GAVE_UP with nothing
+     * written - the operator's TOOL included - until a GUARD finds both off */
+    world(); X.d3dsafe = VCR_D3DSAFE_FIFO; fifo(0x1fe, 0); sim_idle = 0;
+    r = call(G, VCR_FG_AT_DP2, RQ); CHECK(r.result == VCR_FG_RESET_FAILED && X.fg_fails == 1 && last_lv == VCR_LV_ERROR);
+    fifo(0x1fe, 0); r = call(G, VCR_FG_AT_DP2, RQ); CHECK(r.result == VCR_FG_RESET_FAILED && X.fg_fails == 2);
+    fifo(0x1fe, 0); r = call(G, VCR_FG_AT_DP2, RQ); CHECK(r.result == VCR_FG_GAVE_UP && nwrites == 0);
+    r = call(G, VCR_FG_AT_TOOL, RQ); CHECK(r.result == VCR_FG_GAVE_UP && nwrites == 0);
+    r = call(Q, VCR_FG_AT_TOOL, RQ); CHECK(X.fg_fails == 2);                 /* a QUERY clears nothing */
+    fifo(0, 0); r = call(G, VCR_FG_AT_DP2, RQ); CHECK(r.result == VCR_FG_NOTHING && X.fg_fails == 0 && nwrites == 0);
+    /* a reset whose read-back still shows cmdFifo0 on */
+    world(); X.d3dsafe = VCR_D3DSAFE_FIFO; fifo(0x1fe, 0); sim_reset_clears0 = 0;
+    r = call(G, VCR_FG_AT_UNMAP, RQ); CHECK(r.result == VCR_FG_RESET_FAILED && r.basesize_after[0] == 0x1fe);
+
+    /* a LIVE owner: OWNED, nothing written, its slot kept, the reference dropped */
+    world(); X.d3dsafe = VCR_D3DSAFE_FIFO; fifo(0x1fe, 0);
+    proc(0, 500, 1111, VCR_STATUS_PENDING); slot(0, 500, &simp[0].obj, 1111, 3);
+    r = call(G, VCR_FG_AT_DP2, RQ);
+    CHECK(r.result == VCR_FG_OWNED && nwrites == 0 && r.owners == 1 && r.owner_pid == 500);
+    CHECK(simp[0].refs == 0 && X.procs[0].pid == 500 && r.nslots == 1 && r.slot[0].verdict == VCR_PROC_ALIVE);
+    CHECK(last_code == VCR_EV_FIFO_GUARD && last_a == (VCR_FG_AT_DP2 | VCR_FG_OWNED << 8) &&
+          last_b == 0x1fe && last_c == 0x2f624 && last_d == 500);
+
+    /* four dead owners - no such process, its pid reused by another object, a
+     * zombie, the same object under another create time - and a slot with no
+     * view: a GUARD forgets the four (event 406 each), keeps the viewless one,
+     * balances every reference, then resets */
+    world(); X.d3dsafe = VCR_D3DSAFE_FIFO; fifo(0x1fe, 0);
+    slot(0, 42, &freed_pool, 7, 3);                                         /* no such process */
+    proc(1, 600, 2222, VCR_STATUS_PENDING); slot(1, 600, &freed_pool, 2222, 3);  /* pid reused */
+    proc(3, 700, 3333, 0); slot(2, 700, &simp[3].obj, 3333, 5);             /* exited: a zombie */
+    proc(4, 800, 4444, VCR_STATUS_PENDING); slot(3, 800, &simp[4].obj, 1, 2);  /* other create time */
+    proc(5, 900, 5555, VCR_STATUS_PENDING); slot(4, 900, &simp[5].obj, 5555, 0);  /* no view: no owner */
+    r = call(G, VCR_FG_AT_UNMAP, RQ);
+    CHECK(r.result == VCR_FG_RESET && r.owners == 0 && r.forgotten == 4 && n406 == 4);
+    CHECK(X.procs[0].pid == 0 && X.procs[1].pid == 0 && X.procs[2].pid == 0 && X.procs[3].pid == 0);
+    CHECK(X.procs[4].pid == 900);
+    CHECK(simp[1].refs == 0 && simp[3].refs == 0 && simp[4].refs == 0 && simp[5].refs == 0);
+    CHECK(r.nslots == 5 && r.slot[0].verdict == VCR_PROC_GONE_NONE && r.slot[1].verdict == VCR_PROC_GONE_REUSED &&
+          r.slot[2].verdict == VCR_PROC_GONE_EXITED && r.slot[3].verdict == VCR_PROC_GONE_REUSED &&
+          r.slot[4].views == 0 && r.slot[4].forgotten == 0);
+    CHECK(r.slot[0].forgotten && r.slot[1].forgotten && r.slot[2].forgotten && r.slot[3].forgotten);
+
+    /* above PASSIVE_LEVEL nothing is looked up: every slot with a view is an owner */
+    world(); X.d3dsafe = VCR_D3DSAFE_FIFO; fifo(0x1fe, 0); slot(0, 42, &freed_pool, 7, 3); sim_irql = 2;
+    r = call(G, VCR_FG_AT_DP2, RQ);
+    CHECK(r.result == VCR_FG_OWNED && nlookups == 0 && X.procs[0].pid == 42 && nwrites == 0 && r.forgotten == 0);
+
+    /* SLI/AA live: SLI, nothing written; the slaves are read, never written */
+    world(); X.d3dsafe = VCR_D3DSAFE_FIFO; X.nchips = 4; X.sli_chips = 4; fifo(0x1fe, 0);
+    setr(1, VCR_CMD_BASESIZE0, 0x11); setr(3, VCR_CMD_BASESIZE0, 0x33);
+    r = call(G, VCR_FG_AT_DP2, RQ);
+    CHECK(r.result == VCR_FG_SLI && nwrites == 0 && r.nchips == 4 && r.sli_chips == 4);
+    CHECK(r.slave_basesize[0] == 0x11 && r.slave_basesize[1] == 0 && r.slave_basesize[2] == 0x33);
+    X.sli_chips = 0; r = call(G, VCR_FG_AT_DP2, RQ);
+    CHECK(r.result == VCR_FG_RESET && strcmp(wlog, "RESET0;") == 0);      /* chip 0 only */
+
+    /* a dead read: NO_BUS, nothing written, not a refusal */
+    world(); X.d3dsafe = VCR_D3DSAFE_FIFO; fifo(0xffffffffu, 0); r = call(G, VCR_FG_AT_DP2, RQ);
+    CHECK(r.result == VCR_FG_NO_BUS && nwrites == 0 && X.fg_refusals == 0);
+
+    /* the operator's TOOL arms without D3DSafe; the mode set's request with it */
+    world(); fifo(0x1fe, 0); r = call(G, VCR_FG_AT_TOOL, RQ); CHECK(r.result == VCR_FG_RESET);
+    world(); X.d3dsafe = VCR_D3DSAFE_FIFO; fifo(0x1fe, 0);
+    CHECK(VcrFifoGuardKernel(&X, VCR_FG_AT_MODESET) == VCR_FG_RESET && (last_a & 0xff) == VCR_FG_AT_MODESET);
+
+    /* the log: a repeat - or the same answer at another site - drops to TRACE */
+    world(); X.d3dsafe = VCR_D3DSAFE_FIFO; fifo(0x1fe, 0);
+    proc(0, 500, 1111, VCR_STATUS_PENDING); slot(0, 500, &simp[0].obj, 1111, 3);
+    r = call(G, VCR_FG_AT_DP2, RQ); CHECK(last_lv == VCR_LV_INFO);
+    r = call(G, VCR_FG_AT_DP2, RQ); CHECK(last_lv == VCR_LV_TRACE);
+    r = call(G, VCR_FG_AT_CLEAR2, RQ); CHECK(last_lv == VCR_LV_TRACE);
+    r = call(G, VCR_FG_AT_TOOL, RQ); CHECK(last_lv == VCR_LV_INFO);         /* the operator's: never */
+
+    /* both off: the normal case - reads only, nothing else */
+    world(); X.d3dsafe = VCR_D3DSAFE_FIFO; fifo(0, 0); r = call(G, VCR_FG_AT_DP2, RQ);
+    CHECK(r.result == VCR_FG_NOTHING && nwrites == 0 && r.status_before == 0x1f && r.status_after == 0x1f);
+
+    printf("%s: %d failure(s)\n", fails ? "FAILED" : "PASSED", fails);
+    return fails != 0;
+}
+'''
+
+
+def _mp_program():
+    funcs = []
+    for rel, sigs in MP_FUNCS:
+        src = _read(rel)
+        funcs += [f"/* ---- {rel}: {sig.strip('(')} */\n" + _fn(src, sig) for sig in sigs]
+    consts = "\n".join(re.search(rf"#define {name}\s+[^\n]+", MPH).group(0)
+                       for name in ("VCR_PASSIVE_LEVEL", "VCR_MAX_PROCS", "VCR_STATUS_PENDING"))
+    return MP_HARNESS.replace("/*@CONSTS@*/", consts).replace("/*@FUNCS@*/", "\n".join(funcs))
+
+
+def test_the_miniport_half_runs_on_the_host(tmp_path):
+    out = _compile_and_run(tmp_path, "fg_miniport", _mp_program())
+    assert "PASSED: 0 failure(s)" in out
+
+
+DD_FUNCS = ("static void give_up(", "static ULONG fifo_free_when_empty(", "static void fifo_quiesce(",
+            "void VcrDdEngineWasReset(", "static const char *fg_where(", "const char *VcrDdFifoAnswer(",
+            "static void fg_log(", "static int fg_ask(", "ULONG VcrDdFifoGuard(",
+            "ULONG VcrDdFifoEscape(")
+
+DD_HARNESS = r'''
+/* the display DLL half of the stale command FIFO guard, from its TRUE source
+ * (vcrdd_2d.c - pasted in below by the test), with the registers, the
+ * miniport's IOCTL and the log faked */
+#include <stdio.h>
+#include <string.h>
+#include <stdarg.h>
+#include <stdint.h>
+#include "vcr_ioctl.h"
+#include "vcr_events.h"
+#include "vcr_fifoguard.h"
+
+typedef unsigned int ULONG;
+typedef unsigned int DWORD;
+typedef void *PVOID;
+typedef void *HANDLE;
+typedef unsigned char *PUCHAR;
+typedef uintptr_t ULONG_PTR;
+/*@CONSTS@*/
+
+typedef struct VCR_PDEV {
+    HANDLE hDriver;
+    PUCHAR pjRegs;
+    ULONG  exclusive_pid;
+    ULONG  g2d_ok, g2d_busy, g2d_fifo_full, g2d_ops;
+    ULONG  fog_valid;
+    ULONG  fifo_guard, fifo_recoveries, fg_bs, fg_owner, fg_logged[16];
+} VCR_PDEV;
+ULONG g_vcr_eng_resets;
+ULONG VcrDdFifoGuard(VCR_PDEV *pd, ULONG where);
+
+/* chip 0's registers: status, both baseSize words; every read counted */
+static ULONG reg_status, reg_bs0, reg_bs1;
+static int nreads;
+static unsigned char regs_window[16];
+static ULONG rd(VCR_PDEV *pd, ULONG off)
+{ (void)pd; nreads++;
+  if (off == VCR_CMD_BASESIZE(0)) return reg_bs0;
+  if (off == VCR_CMD_BASESIZE(1)) return reg_bs1;
+  return off == 0 ? reg_status : 0; }
+
+/* the log */
+static int nlogs, last_lv, last_code;
+static ULONG last_a, last_b;
+static void VcrDd(ULONG lv, ULONG code, ULONG a, ULONG b, ULONG c, ULONG d, const char *fmt, ...)
+{ char m[512]; va_list ap; (void)c; (void)d; va_start(ap, fmt); vsnprintf(m, sizeof m, fmt, ap); va_end(ap);
+  nlogs++; last_lv = (int)lv; last_code = (int)code; last_a = a; last_b = b; }
+
+/* the miniport, as IOCTL_VCR_FIFO_GUARD answers: what each op says, and every
+ * request kept */
+static int nioctl, mp_fail;
+static ULONG mp_query, mp_guard, mp_owner;
+static vcr_fifo_guard_req asked[8];
+static DWORD VcrIoctl(HANDLE h, DWORD code, PVOID in, DWORD cin, PVOID out, DWORD cout, DWORD *got)
+{ vcr_fifo_guard_res *rs = (vcr_fifo_guard_res *)out; vcr_fifo_guard_req rq;
+  (void)h; memset(&rq, 0, sizeof rq);
+  if (code != IOCTL_VCR_FIFO_GUARD) return 87;
+  if (in) memcpy(&rq, in, cin < sizeof rq ? cin : sizeof rq);
+  if (nioctl < 8) asked[nioctl] = rq;
+  nioctl++;
+  if (mp_fail) return 31;
+  memset(rs, 0, cout);
+  rs->size = sizeof *rs;
+  rs->result = cin < sizeof rq ? VCR_FG_BAD_REQUEST : rq.op == VCR_FG_OP_GUARD ? mp_guard : mp_query;
+  rs->owner_pid = mp_owner;
+  rs->fifo[0].basesize = reg_bs0;
+  rs->fifo[1].basesize = reg_bs1;
+  if (got) *got = sizeof *rs;
+  return 0; }
+static ULONG cur_pid;
+static HANDLE EngGetCurrentProcessId(void) { return (HANDLE)(ULONG_PTR)cur_pid; }
+
+/*@FUNCS@*/
+
+static int fails;
+#define CHECK(c) do { if (!(c)) { printf("  FAIL line %d: %s\n", __LINE__, #c); fails++; } } while (0)
+static VCR_PDEV P;
+static void world(ULONG armed, ULONG bs0, ULONG bs1)
+{ memset(&P, 0, sizeof P); P.pjRegs = regs_window; P.fifo_guard = armed; P.g2d_ok = 1; P.g2d_fifo_full = 31;
+  P.fog_valid = 1; P.g2d_busy = 1; reg_status = 0x1f; reg_bs0 = bs0; reg_bs1 = bs1;
+  nreads = 0; nioctl = 0; mp_fail = 0; mp_query = mp_guard = VCR_FG_RESET; mp_owner = 0; cur_pid = 100;
+  nlogs = 0; g_vcr_eng_resets = 0; memset(asked, 0, sizeof asked); }
+
+static const ULONG SITES[] = { VCR_FG_AT_UNMAP, VCR_FG_AT_MODESET, VCR_FG_AT_CONTEXT, VCR_FG_AT_DP2,
+                               VCR_FG_AT_STALL, VCR_FG_AT_CLEAR2, VCR_FG_AT_SETRT };
+
+int main(void)
+{
+    vcr_fifo_guard_req rq;
+    vcr_fifo_guard_res rs;
+    ULONG i, n;
+
+    /* OFF MEANS OFF: a stale FIFO on, and at every site not one register read,
+     * no IOCTL, no log - the proven driver's traffic */
+    for (i = 0; i < sizeof SITES / sizeof SITES[0]; i++) {
+        world(0, 0x1fe, 0x1fe);
+        CHECK(VcrDdFifoGuard(&P, SITES[i]) == VCR_FG_NOTHING);
+        CHECK(nreads == 0 && nioctl == 0 && nlogs == 0 && P.fog_valid == 1 && g_vcr_eng_resets == 0);
+    }
+    /* and the 2D give-up is today's: engine off, nothing read, nothing asked */
+    world(0, 0x1fe, 0); give_up(&P, 2, 0xa1f);
+    CHECK(P.g2d_ok == 0 && nreads == 0 && nioctl == 0 && P.fifo_recoveries == 0);
+    /* no register window: nothing either */
+    world(1, 0x1fe, 0); P.pjRegs = NULL;
+    CHECK(VcrDdFifoGuard(&P, VCR_FG_AT_DP2) == VCR_FG_NOTHING && nreads == 0 && nioctl == 0);
+
+    /* armed, both off - the normal case: two reads, nothing else */
+    world(1, 0, 0);
+    CHECK(VcrDdFifoGuard(&P, VCR_FG_AT_DP2) == VCR_FG_NOTHING && nreads == 2 && nioctl == 0 && nlogs == 0);
+    /* a dead read is not an enabled FIFO: nothing asked */
+    world(1, 0xffffffffu, 0);
+    CHECK(VcrDdFifoGuard(&P, VCR_FG_AT_DP2) == VCR_FG_NO_BUS && nioctl == 0);
+
+    /* a Glide program holds the board: OWNED with no IOCTL - except at that
+     * program's OWN unmap, which asks: QUERY, then GUARD, then forgets */
+    world(1, 0x1fe, 0); P.exclusive_pid = 555;
+    CHECK(VcrDdFifoGuard(&P, VCR_FG_AT_DP2) == VCR_FG_OWNED && nioctl == 0 && P.fg_owner == 555);
+    CHECK(nlogs == 1 && last_code == VCR_EV_DD_ENGINE && last_a == 2 && last_b == (VCR_FG_AT_DP2 | VCR_FG_OWNED << 8));
+    CHECK(VcrDdFifoGuard(&P, VCR_FG_AT_DP2) == VCR_FG_OWNED && nlogs == 1);  /* once per site and answer */
+    CHECK(VcrDdFifoGuard(&P, VCR_FG_AT_UNMAP) == VCR_FG_OWNED && nioctl == 0);  /* another process's unmap */
+    cur_pid = 555;
+    CHECK(VcrDdFifoGuard(&P, VCR_FG_AT_UNMAP) == VCR_FG_RESET);
+    CHECK(nioctl == 2 && asked[0].op == VCR_FG_OP_QUERY && asked[1].op == VCR_FG_OP_GUARD);
+    CHECK(asked[0].where == VCR_FG_AT_UNMAP && asked[0].pid == 555 && asked[0].excl_pid == 555);
+    CHECK(P.fog_valid == 0 && P.g2d_busy == 0 && g_vcr_eng_resets == 1);
+
+    /* the miniport's QUERY says a live mapping owns it: no GUARD, no quiesce, no reset */
+    world(1, 0x1fe, 0); mp_query = VCR_FG_OWNED; mp_owner = 600;
+    CHECK(VcrDdFifoGuard(&P, VCR_FG_AT_CLEAR2) == VCR_FG_OWNED);
+    CHECK(nioctl == 1 && nreads == 2 && P.fg_owner == 600 && P.fog_valid == 1 && g_vcr_eng_resets == 0);
+    /* ownerless: the QUERY's RESET is followed by our own drain, then the GUARD */
+    world(1, 0x1fe, 0x1fe); reg_status = 0x1f;
+    CHECK(VcrDdFifoGuard(&P, VCR_FG_AT_DP2) == VCR_FG_RESET && nioctl == 2 && nreads > 2);
+    CHECK(g_vcr_eng_resets == 1 && P.fog_valid == 0);
+    /* at a 2D stall that wait has just run out: no drain before the GUARD */
+    world(1, 0x1fe, 0); n = 0;
+    CHECK(VcrDdFifoGuard(&P, VCR_FG_AT_STALL) == VCR_FG_RESET && nioctl == 2);
+    n = nreads;
+    CHECK(n == 2 + 64);                         /* the two baseSize reads + the free count relearnt */
+    /* a reset that ran and failed still forgets what the PDEV knew, but
+     * learns no free count off a chip that did not go idle */
+    world(1, 0x1fe, 0); mp_guard = VCR_FG_RESET_FAILED; P.g2d_fifo_full = 7; reg_status = 0x1f;
+    CHECK(VcrDdFifoGuard(&P, VCR_FG_AT_DP2) == VCR_FG_RESET_FAILED && P.fog_valid == 0 && g_vcr_eng_resets == 1);
+    CHECK(P.g2d_fifo_full == 7);
+    /* no answer from the miniport with a FIFO on is a blocking answer, logged once */
+    world(1, 0x1fe, 0); mp_fail = 1;
+    CHECK(VcrDdFifoGuard(&P, VCR_FG_AT_DP2) == VCR_FG_RESET_FAILED && nlogs == 1 && P.fg_logged[0]);
+    CHECK(VcrDdFifoGuard(&P, VCR_FG_AT_CLEAR2) == VCR_FG_RESET_FAILED && nlogs == 1 && g_vcr_eng_resets == 0);
+    CHECK(vcr_fifo_blocked(VCR_FG_RESET_FAILED) && vcr_fifo_blocked(VCR_FG_OWNED) && !vcr_fifo_blocked(VCR_FG_RESET));
+
+    /* the 2D stall: a command-stream stall the guard cures keeps the engine,
+     * three times per PDEV; the fourth - or one the guard refuses, or a stall
+     * that is not the command stream's - is today's give-up */
+    world(1, 0x1fe, 0);
+    for (i = 0; i < 3; i++) {
+        nioctl = 0; give_up(&P, 2, 0xa1f);
+        CHECK(P.g2d_ok == 1 && P.fifo_recoveries == i + 1 && nioctl == 2);
+    }
+    nioctl = 0; give_up(&P, 2, 0xa1f); CHECK(P.g2d_ok == 0 && nioctl == 0);
+    world(1, 0x1fe, 0); give_up(&P, 1, 0x21f); CHECK(P.g2d_ok == 0 && nioctl == 0);   /* busy, not CMD */
+    world(1, 0x1fe, 0); mp_query = VCR_FG_OWNED; give_up(&P, 2, 0xa1f);
+    CHECK(P.g2d_ok == 0 && P.fifo_recoveries == 0);
+
+    /* VCR_ESC_FIFO: every request is the operator's (TOOL), with the pids */
+    world(0, 0x1fe, 0); memset(&rq, 0, sizeof rq); rq.size = sizeof rq; rq.op = VCR_FG_OP_QUERY;
+    rq.where = VCR_FG_AT_DP2;
+    CHECK(VcrDdFifoEscape(&P, sizeof rq, &rq, sizeof rs, &rs) == sizeof rs);
+    CHECK(asked[0].where == VCR_FG_AT_TOOL && asked[0].pid == 100 && rs.result == VCR_FG_RESET);
+    CHECK(g_vcr_eng_resets == 0 && nlogs == 0);         /* a QUERY: nothing to note */
+    /* a GUARD, unarmed, nobody holding the board: drained, asked, and the PDEV
+     * forgets what it knew - armed or not, the chip WAS reset */
+    world(0, 0x1fe, 0); rq.op = VCR_FG_OP_GUARD;
+    CHECK(VcrDdFifoEscape(&P, sizeof rq, &rq, sizeof rs, &rs) == sizeof rs);
+    CHECK(asked[0].op == VCR_FG_OP_GUARD && rs.result == VCR_FG_RESET && g_vcr_eng_resets == 1 && P.fog_valid == 0);
+    /* a Glide program holds the board: a GUARD goes as a QUERY, and both
+     * answer OWNED where a GUARD would have reset */
+    world(0, 0x1fe, 0); P.exclusive_pid = 555; rq.op = VCR_FG_OP_GUARD;
+    CHECK(VcrDdFifoEscape(&P, sizeof rq, &rq, sizeof rs, &rs) == sizeof rs);
+    CHECK(asked[0].op == VCR_FG_OP_QUERY && asked[0].excl_pid == 555 && rs.result == VCR_FG_OWNED);
+    CHECK(rs.owner_pid == 555 && g_vcr_eng_resets == 0 && P.fog_valid == 1);
+    world(0, 0x1fe, 0); P.exclusive_pid = 555; rq.op = VCR_FG_OP_QUERY;
+    CHECK(VcrDdFifoEscape(&P, sizeof rq, &rq, sizeof rs, &rs) == sizeof rs && rs.result == VCR_FG_OWNED);
+    /* a short request goes through as it came, for the miniport to refuse;
+     * a short answer buffer never reaches it */
+    world(0, 0x1fe, 0);
+    CHECK(VcrDdFifoEscape(&P, 4, &rq, sizeof rs, &rs) == sizeof rs && rs.result == VCR_FG_BAD_REQUEST);
+    world(0, 0x1fe, 0);
+    CHECK(VcrDdFifoEscape(&P, sizeof rq, &rq, sizeof rs - 1, &rs) == 0 && nioctl == 0);
+
+    printf("%s: %d failure(s)\n", fails ? "FAILED" : "PASSED", fails);
+    return fails != 0;
+}
+'''
+
+
+def _dd_program():
+    funcs = [f"/* ---- vcrdd_2d.c: {sig.strip('(')} */\n" + _fn(E2D, sig) for sig in DD_FUNCS]
+    consts = "\n".join(re.search(rf"#define {name}\s+[^\n]+", E2D).group(0)
+                       for name in ("ST_FIFO_FREE", "SPIN_CAP"))
+    return DD_HARNESS.replace("/*@CONSTS@*/", consts).replace("/*@FUNCS@*/", "\n".join(funcs))
+
+
+def test_the_display_half_runs_on_the_host(tmp_path):
+    out = _compile_and_run(tmp_path, "fg_display", _dd_program())
+    assert "PASSED: 0 failure(s)" in out

@@ -26,6 +26,14 @@ used once the box's registry says that monitor is the one on it, or with
 gate's worst case for the two switches (a busy switch lock, then the floor)
 to --timeout, and a budget past the agent's clamp is refused.
 
+On vcr-kmd every RESULT carries "cmdfifo" (d3dprobe's read of Glide's command
+FIFOs before the device and after its release, G01). A run whose FIFO was ON
+before and is still on after - the stale command FIFO guard did not clear it,
+or is not armed - is reported as `STALE COMMAND FIFO (G01) - not a HAL result`
+and fails: while that FIFO is on every Direct3D triangle is dropped and clears
+still draw, so its checks measure the FIFO, not the HAL (9/40 on .124,
+2026-11-12). A RESULT without "cmdfifo" (another driver) is judged as before.
+
 A run that does not end civilly - the EXECW's timeout marker in the reply, no
 reply at all, or no RESULT line (a crash skips the lab's exit hold) - is
 cleaned up before this returns, and fails: PROCLIST, a d3dprobe.exe that was
@@ -228,6 +236,12 @@ async def main_async(a):
     skip_note = named_skips(a, res)
     if skip_note:
         res["skipped_named"] = skip_note
+    stale = stale_cmdfifo(res)
+    if stale:
+        # a failure that shows up as itself, not as 9/40
+        ms.banner("STALE COMMAND FIFO (G01)", stale)
+        res["stale_cmdfifo"] = stale
+        res["error"] = stale + (f" (and: {res['error']})" if "error" in res else "")
     print(json.dumps(res))
     if a.verbose:
         print(text)
@@ -253,9 +267,46 @@ def named_skips(a, res):
             "is Diag\\D3DBigTex armed on a VSA-100?")
 
 
+def _fifo_on(side):
+    """baseSize bit 8 (VCR_CMDFIFO_EN) of either command FIFO in one side of
+    d3dprobe's "cmdfifo" ({"size0": hex, "size1": hex, "on": 0/1, ...}). A
+    word that does not parse counts as ON: an unreadable FIFO is not a clean
+    one."""
+    for key in ("size0", "size1"):
+        try:
+            if int(str(side.get(key, "0")), 16) & 0x100:
+                return True
+        except ValueError:
+            return True
+    return bool(side.get("on"))
+
+
+def stale_cmdfifo(res):
+    """None, or why the run is not a HAL result: Glide's command FIFO was ON
+    before it (cmdfifo.before) and the guard did not clear it - still on after
+    the release, or the after-read missing. A RESULT with no "cmdfifo" -
+    another driver, a vcr-kmd before the guard - says nothing either way."""
+    fifo = res.get("cmdfifo") if isinstance(res, dict) else None
+    if not isinstance(fifo, dict):
+        return None
+    before, after = fifo.get("before"), fifo.get("after")
+    if not isinstance(before, dict) or not _fifo_on(before):
+        return None
+    if isinstance(after, dict) and not _fifo_on(after):
+        return None                     # on before, cleared by the guard: a HAL result
+    still = (f"still on after it (baseSize {after.get('size0')}/{after.get('size1')})"
+             if isinstance(after, dict) else "not read after it")
+    return (f"STALE COMMAND FIFO (G01) - not a HAL result: Glide's command FIFO was on before "
+            f"the run (baseSize {before.get('size0')}/{before.get('size1')}, live owners "
+            f"{before.get('owners')}) and {still} - every Direct3D triangle was dropped. "
+            "Clear it first (vcrctl fifo --guard, or Diag\\D3DSafe bit 0) and run again")
+
+
 def exit_code(a, res):
     if "error" in res or res.get("fail"):
         return 1
+    if stale_cmdfifo(res):
+        return 1                        # even if a caller dropped the "error" it was given
     return 1 if named_skips(a, res) else 0
 
 

@@ -19,6 +19,7 @@
 #include "vcrmp.h"
 #include "../include/vcr_pciraw.h"
 #include "../include/vcr_sli.h"
+#include "../include/vcr_fifoguard.h"   /* the stale command FIFO guard (G01) */
 
 /* ---- register access ----------------------------------------------------------- */
 
@@ -198,6 +199,170 @@ ULONG VcrHwResetEngine(VCR_EXT *x, ULONG chip, const char *why)
          VcrRd(x, chip, VCR_R_STATUS), idle, chip, "engine reset (%s): %s", why,
          idle ? "idle again" : "STILL BUSY");
     return idle;
+}
+
+/* ---- the stale command FIFO guard (G01) ----------------------------------------------
+ * include/vcr_fifoguard.h has the failure (measured on .124, 2026-11-12), the
+ * rules and the decision; this is the hardware half. One function answers
+ * IOCTL_VCR_FIFO_GUARD (the display DLL's sites, vcrctl fifo) and the mode
+ * set's own check on an idle chip (VcrFifoGuardKernel, Diag\D3DSafe bit 0 only):
+ *  - read: chip 0's status and both CmdFifo blocks, and each slave's
+ *    cmdFifo0.baseSize - the slaves are read, never reset (an SLI enable
+ *    resets each slave's command stream itself);
+ *  - who owns it: VcrGlideLiveOwners - a GUARD forgets the slots of dead
+ *    processes (event 406 each), a QUERY forgets nothing;
+ *  - decide: vcr_fifo_guard. Only its VCR_FG_RESET, and only for a GUARD,
+ *    writes: cmdFifo1.baseSize = 0 when it is on (VcrHwResetEngine stops only
+ *    cmdFifo0, and a FIFO the decision counts must go off too, or it reads
+ *    stale again at every check), then the proven engine reset, then both
+ *    baseSize words and the status are read back and judged
+ *    (vcr_fifo_after_reset). VCR_FG_MAX_FAILS failed resets in a row stop the
+ *    writes (GAVE_UP) until a GUARD finds both FIFOs off.
+ * A QUERY writes nothing and forgets nothing; its result is the decision a
+ * GUARD would take now, so VCR_FG_RESET there means "a GUARD would reset".
+ * StartIO only: videoprt's device lock serialises it with every other IOCTL,
+ * MAP/UNMAP_GLIDE and the mode set included, so no slot appears between the
+ * owner count and the reset, and x->procs and the fg_* counters need no lock
+ * of their own. PASSIVE_LEVEL (the liveness lookup checks for itself). Never
+ * from VcrTimer, HwResetHw or the display reset - an alt-tab away from a LIVE
+ * fullscreen Glide game makes that reset too. */
+static void fg_read(VCR_EXT *x, ULONG n, vcr_cmdfifo_regs *f)
+{
+    f->baseaddr = VcrRd(x, 0, VCR_CMD_BASEADDR(n));
+    f->basesize = VcrRd(x, 0, VCR_CMD_BASESIZE(n));
+    f->readptr = VcrRd(x, 0, VCR_CMD_READPTRL(n));
+    f->amin = VcrRd(x, 0, VCR_CMD_AMIN(n));
+    f->amax = VcrRd(x, 0, VCR_CMD_AMAX(n));
+    f->depth = VcrRd(x, 0, VCR_CMD_DEPTH(n));
+    f->holes = VcrRd(x, 0, VCR_CMD_HOLES(n));
+}
+
+static const char *fg_what(ULONG r)
+{
+    switch (r) {
+    case VCR_FG_NOTHING:        return "both FIFOs off";
+    case VCR_FG_RESET:          return "reset";
+    case VCR_FG_OWNED:          return "live owner, not touched";
+    case VCR_FG_SLI:            return "SLI/AA live, not touched";
+    case VCR_FG_UNARMED:        return "on, unarmed, not touched";
+    case VCR_FG_RESET_FAILED:   return "RESET FAILED";
+    case VCR_FG_GAVE_UP:        return "GAVE UP, not touched";
+    case VCR_FG_NO_BUS:         return "no bus, not touched";
+    case VCR_FG_BAD_REQUEST:    return "bad request";
+    case VCR_FG_NOT_VOODOO:     return "not a Voodoo";
+    }
+    return "?";
+}
+
+VP_STATUS VcrFifoGuard(VCR_EXT *x, const vcr_fifo_guard_req *rq, ULONG rqlen,
+                       vcr_fifo_guard_res *rs)
+{
+    ULONG ok = rqlen >= sizeof *rq && rq->op <= VCR_FG_OP_GUARD;
+    ULONG guard = ok && rq->op == VCR_FG_OP_GUARD;
+    ULONG c, r, armed, idle, bs0 = 0, bs1 = 0, wrote = 0, lv, key;
+
+    VideoPortZeroMemory(rs, sizeof *rs);
+    rs->size = sizeof *rs;
+    rs->nchips = x->nchips;
+    rs->sli_chips = x->sli_chips;
+    if (!ok) {
+        r = VCR_FG_BAD_REQUEST;             /* short, or an op this kernel does not know */
+    } else if (x->backend != VCR_HW_VOODOO) {
+        r = VCR_FG_NOT_VOODOO;              /* the QEMU bed: no command FIFO, nothing read */
+    } else {
+        rs->status_before = VcrRd(x, 0, VCR_R_STATUS);
+        fg_read(x, 0, &rs->fifo[0]);
+        fg_read(x, 1, &rs->fifo[1]);
+        for (c = 1; c < x->nchips && c < VCR_MAX_CHIPS; c++)
+            rs->slave_basesize[c - 1] = VcrRd(x, c, VCR_CMD_BASESIZE0);
+        bs0 = rs->fifo[0].basesize;
+        bs1 = rs->fifo[1].basesize;
+        rs->owners = VcrGlideLiveOwners(x, guard, rs);    /* + owner_pid, forgotten, slot[] */
+        armed = (x->d3dsafe & VCR_D3DSAFE_FIFO) || rq->where == VCR_FG_AT_TOOL;
+        r = vcr_fifo_guard(armed, bs0, bs1, rs->owners, x->sli_chips, x->fg_fails);
+        rs->basesize_after[0] = bs0;        /* = before unless the cure runs */
+        rs->basesize_after[1] = bs1;
+        if (guard && r == VCR_FG_RESET) {
+            if (vcr_fifo_on(bs1))
+                VcrWr(x, 0, VCR_CMD_BASESIZE1, 0);  /* cmdFifo1 off: the reset stops only 0 */
+            idle = VcrHwResetEngine(x, 0, "stale command FIFO");
+            wrote = 1;
+            x->fg_resets++;
+            rs->basesize_after[0] = VcrRd(x, 0, VCR_CMD_BASESIZE0);
+            rs->basesize_after[1] = VcrRd(x, 0, VCR_CMD_BASESIZE1);
+            r = vcr_fifo_after_reset(rs->basesize_after[0], rs->basesize_after[1], idle);
+            x->fg_fails = r == VCR_FG_RESET ? 0 : x->fg_fails + 1;
+        } else if (guard && r == VCR_FG_NOTHING) {
+            x->fg_fails = 0;                /* both off: a give-up ends here */
+        } else if (guard && r != VCR_FG_NO_BUS) {
+            x->fg_refusals++;               /* OWNED, SLI, UNARMED, GAVE_UP: on, nothing written */
+        }
+        rs->status_after = VcrRd(x, 0, VCR_R_STATUS);
+    }
+    rs->result = r;
+    rs->resets = x->fg_resets;
+    rs->fails = x->fg_fails;
+    rs->refusals = x->fg_refusals;
+
+    /* The log: every write at its own level; any other answer once per
+     * distinct (op, result, baseSize words, owner), a repeat at TRACE - below
+     * the default Diag\LogLevel - because the display DLL may ask at every
+     * DrawPrimitives2 and Clear2 call, and the ring is 1024 entries by
+     * default. The site is in the line but not in the key: an application
+     * alternating Clear2 and DP2 would otherwise log every call. An
+     * operator's VCR_FG_AT_TOOL request always logs at its own level. */
+    if (r == VCR_FG_RESET_FAILED)
+        lv = VCR_LV_ERROR;
+    else if (wrote || r == VCR_FG_BAD_REQUEST)
+        lv = VCR_LV_WARN;
+    else if (!guard || r == VCR_FG_NOTHING || r == VCR_FG_NOT_VOODOO)
+        lv = VCR_LV_DEBUG;
+    else if (r == VCR_FG_GAVE_UP || r == VCR_FG_NO_BUS)
+        lv = VCR_LV_WARN;
+    else
+        lv = VCR_LV_INFO;                   /* OWNED, SLI, UNARMED */
+    key = 0x80000000u | (rq->op & 0xff) << 16 | (r & 0xff);
+    if (!wrote && rq->where != VCR_FG_AT_TOOL && x->fg_memo[0] == key &&
+        x->fg_memo[1] == bs0 && x->fg_memo[2] == bs1 && x->fg_memo[3] == rs->owner_pid) {
+        lv = VCR_LV_TRACE;
+    } else {
+        x->fg_memo[0] = key;
+        x->fg_memo[1] = bs0;
+        x->fg_memo[2] = bs1;
+        x->fg_memo[3] = rs->owner_pid;
+    }
+    if (wrote)
+        VLOG(lv, VCR_EV_FIFO_GUARD, (rq->where & 0xff) | (r & 0xff) << 8,
+             (bs0 & 0xffff) | (bs1 & 0xffff) << 16, rs->fifo[0].readptr, rs->owner_pid,
+             "stale command FIFO %s @%u: baseSize %x/%x -> %x/%x, status %x -> %x",
+             fg_what(r), rq->where, bs0, bs1, rs->basesize_after[0], rs->basesize_after[1],
+             rs->status_before, rs->status_after);
+    else
+        VLOG(lv, VCR_EV_FIFO_GUARD, (rq->where & 0xff) | (r & 0xff) << 8,
+             (bs0 & 0xffff) | (bs1 & 0xffff) << 16, rs->fifo[0].readptr, rs->owner_pid,
+             "FIFO %s @%u: %s (owners %u sli %u fails %u pid %u/%u)",
+             !ok ? "request" : guard ? "guard" : "query", rq->where,
+             r == VCR_FG_RESET ? "a GUARD would reset" : fg_what(r), rs->owners,
+             x->sli_chips, x->fg_fails, rq->pid, rq->excl_pid);
+    return NO_ERROR;
+}
+
+/* the mode set's own GUARD (voodoo_program, on an idle chip, armed only): a
+ * request built here, in the context of whoever asked for the mode. It can
+ * never arm itself: only VCR_FG_AT_TOOL arms without Diag\D3DSafe, and that
+ * is an operator's request, never the kernel's. */
+ULONG VcrFifoGuardKernel(VCR_EXT *x, ULONG where)
+{
+    vcr_fifo_guard_req rq;
+    vcr_fifo_guard_res rs;
+
+    VideoPortZeroMemory(&rq, sizeof rq);
+    rq.size = sizeof rq;
+    rq.op = VCR_FG_OP_GUARD;
+    rq.where = where == VCR_FG_AT_TOOL ? 0 : where;
+    rq.pid = (ULONG)(ULONG_PTR)PsGetCurrentProcessId();
+    VcrFifoGuard(x, &rq, sizeof rq, &rs);
+    return rs.result;
 }
 
 /* ---- discovery --------------------------------------------------------------------- */
@@ -567,9 +732,19 @@ static VP_STATUS voodoo_program(VCR_EXT *x, const vcr_modeset *m)
 
     /* Still busy here means a 3D client died mid-stream (a Glide program -
      * the display DLL's own 2D/D3D work is synced before every mode change):
-     * reset it, or no later Glide program can open the board. */
+     * reset it, or no later Glide program can open the board.
+     * Idle is not proof of clean, though: a Glide program that closed while
+     * the chip was not idle leaves its command FIFO ON and merely parked
+     * (status 0x1f, idle), and every later Direct3D triangle is lost (G01,
+     * vcr_fifoguard.h). With Diag\D3DSafe bit 0 the guard looks: reads only,
+     * unless a FIFO is on, no live process holds a Glide mapping (a Glide
+     * program's own opening and closing mode sets see its live mapping) and
+     * SLI/AA is off (VcrSliOff ran before this). With the bit clear this
+     * branch reads nothing - the mode set's traffic is exactly what it was. */
     if (!VcrHwWaitIdle(x, 0, 200000))
         VcrHwResetEngine(x, 0, "busy at mode set");
+    else if (x->d3dsafe & VCR_D3DSAFE_FIFO)
+        VcrFifoGuardKernel(x, VCR_FG_AT_MODESET);
 
     VcrWr(x, 0, VCR_R_MISCINIT1, VcrRd(x, 0, VCR_R_MISCINIT1) | VCR_MI1_CLUT_INVERT);
     /* keep VGA decode and the VGA base-address bits; set the extension bits */

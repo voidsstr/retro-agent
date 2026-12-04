@@ -73,6 +73,15 @@ PVOID NTAPI PsGetCurrentProcess(VOID);
 LONGLONG NTAPI PsGetProcessCreateTimeQuadPart(PVOID Process);
 ULONG __cdecl DbgPrint(const char *, ...);
 UCHAR NTAPI KeGetCurrentIrql(VOID);
+/* ntoskrnl (XP SP3 exports all three; tools/xp_exports/ntoskrnl.exe.txt): the
+ * stale command FIFO guard asks whether the process behind a Glide mapping
+ * slot is still alive (vcrmp_map.c vcr_proc_alive). PASSIVE_LEVEL only, and
+ * every object PsLookupProcessByProcessId hands back is dereferenced again;
+ * a slot's own stored EPROCESS is only ever compared, never dereferenced. */
+NTSTATUS NTAPI PsLookupProcessByProcessId(HANDLE ProcessId, PVOID *Process);
+NTSTATUS NTAPI PsGetProcessExitStatus(PVOID Process);
+LONG_PTR __attribute__((fastcall)) ObfDereferenceObject(PVOID Object);
+#define VCR_STATUS_PENDING ((NTSTATUS)0x00000103L)  /* the exit status of a live process */
 /* hal.dll (XP SP3 exports both; tools/xp_exports/hal.dll.txt): the core clock
  * raises to DISPATCH_LEVEL around its last idle check and its writes, so no
  * thread - a game queueing a frame - runs between the two on a 1-CPU box */
@@ -152,6 +161,8 @@ typedef struct VCR_EXT {
     ULONG     reset3d;              /* Diag\\Reset3D (default 0): 3D state reset at Glide release */
     ULONG     d3dbigtex;            /* Diag\\D3DBigTex (default 0): VSA-100 texture path, bits 0-2 */
     ULONG     clut_read;            /* Diag\\ClutRead (default 0): IOCTL_VCR_REG kind VCR_REG_CLUT */
+    ULONG     d3dsafe;              /* Diag\\D3DSafe (default 0): the Direct3D plan's stability word
+                                     * (vcr_ioctl.h M0.1); bit 0 = the stale command FIFO guard */
     ULONG     bridge_bus, bridge_slot, bridge_found;
     ULONG     sli_active;           /* = sli_chips != 0 */
     ULONG     glide_chips;          /* chips Glide is told about (1 until slaves are mapped) */
@@ -186,6 +197,14 @@ typedef struct VCR_EXT {
     ULONG     core_boot_pll[VCR_MAX_CHIPS];     /* pllCtrl1 as the VBIOS left it, 0 = not read */
     ULONG     core_changed;                     /* 1 once a SET wrote pllCtrl1: nothing is
                                                  * captured as "boot" after that */
+
+    /* the stale command FIFO guard (G01: vcrmp_hw.c VcrFifoGuard, include/vcr_fifoguard.h).
+     * Touched only in StartIO - videoprt's device lock is its lock. */
+    ULONG     fg_resets;            /* guard resets since boot (the cure applied, worked or not) */
+    ULONG     fg_fails;             /* failed guard resets in a row: VCR_FG_MAX_FAILS = GAVE_UP */
+    ULONG     fg_refusals;          /* GUARD answers that found a FIFO on and wrote nothing */
+    ULONG     fg_memo[4];           /* the last 309 line logged at its own level (op|result, both
+                                     * baseSize words, the owner): a repeat drops to TRACE */
 
     /* stable-boot timer */
     ULONG     seconds;
@@ -240,6 +259,13 @@ ULONG   VcrHwClutRead(VCR_EXT *x, ULONG index, ULONG *rgb);   /* VCR_CLUT_* (vcr
 void    VcrHwSnapshot(VCR_EXT *x, vcr_snapshot *s);
 ULONG   VcrHwWaitIdle(VCR_EXT *x, ULONG chip, ULONG loops);
 ULONG   VcrHwResetEngine(VCR_EXT *x, ULONG chip, const char *why);
+/* the stale command FIFO guard (G01, include/vcr_fifoguard.h): IOCTL_VCR_FIFO_GUARD,
+ * and the mode set's own GUARD on an idle chip (voodoo_program, Diag\D3DSafe bit 0
+ * only). StartIO / PASSIVE_LEVEL only - never VcrTimer, HwResetHw or the display
+ * reset. The result is in rs->result (VCR_FG_*); the status is always NO_ERROR. */
+VP_STATUS VcrFifoGuard(VCR_EXT *x, const vcr_fifo_guard_req *rq, ULONG rqlen,
+                       vcr_fifo_guard_res *rs);
+ULONG   VcrFifoGuardKernel(VCR_EXT *x, ULONG where);  /* a GUARD from the kernel: VCR_FG_* */
 
 void    VcrHwPower(VCR_EXT *x, ULONG state);
 
@@ -277,5 +303,14 @@ VP_STATUS VcrCursorIoctl(VCR_EXT *x, ULONG code, PVOID in, ULONG inlen, PVOID ou
 /* ---- vcrmp_map.c: user mappings for Glide and GDI --------------------------- */
 VP_STATUS VcrMapGlide(VCR_EXT *x, vcr_glide_map *m);
 VP_STATUS VcrUnmapGlide(VCR_EXT *x, ULONG pid);
+/* the processes the stale command FIFO guard must not reset under: answers how
+ * many slots hold views of a process that is provably alive (vcr_proc_verdict),
+ * and fills rs->owner_pid (the first of them, 0 = none), rs->slot[] / nslots
+ * (every slot naming a process, with its verdict) and rs->forgotten. forget != 0
+ * (a GUARD) zeroes each DEAD process's slot that held views - never unmapped, its
+ * views died with it - with one event 406 per slot. PASSIVE_LEVEL for the
+ * liveness lookup: above it every slot counts as alive and nothing is forgotten.
+ * StartIO only. */
+ULONG   VcrGlideLiveOwners(VCR_EXT *x, ULONG forget, vcr_fifo_guard_res *rs);
 
 #endif /* VCRMP_H */
