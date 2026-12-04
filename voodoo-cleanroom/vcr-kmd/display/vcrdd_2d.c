@@ -21,6 +21,7 @@
  */
 #include "vcrdd.h"
 #include "../include/vcr_3dseq.h"
+#include "../include/vcr_fifoguard.h"  /* the stale command FIFO guard (G01) */
 
 #define R2D(off)            (0x100000 + (off))
 #define G_CLIP0MIN          R2D(0x08)
@@ -82,6 +83,23 @@ static void wr(VCR_PDEV *pd, ULONG off, ULONG v)
 
 static void give_up(VCR_PDEV *pd, ULONG why, ULONG status)
 {
+    /* the stale command FIFO guard (G01): a stall that is the command
+     * stream's - CMD0/CMD1 busy in the status - goes to the guard, at most
+     * VCR_FG_MAX_RECOVERIES times per PDEV. A reset that worked drops only
+     * the stalled operation (VcrDdRoom still answers FALSE, and its caller
+     * redraws in software) and keeps the engine on. Unarmed,
+     * vcr_fifo_stall_recoverable answers 0 on its first test, before
+     * anything is read, and the give-up below is today's, word for word. */
+    if (vcr_fifo_stall_recoverable(pd->fifo_guard, status, pd->fifo_recoveries) &&
+        VcrDdFifoGuard(pd, VCR_FG_AT_STALL) == VCR_FG_RESET) {
+        pd->fifo_recoveries++;
+        VcrDd(VCR_LV_WARN, VCR_EV_DD_ENGINE, 6, status, pd->fifo_recoveries, g_vcr_eng_resets,
+              "2D engine %s (status %08x): a Glide command FIFO was on and the guard reset the "
+              "engine - the operation was dropped, acceleration stays on (recovery %u of %u)",
+              why == 1 ? "FIFO never drained" : "never went idle", status, pd->fifo_recoveries,
+              VCR_FG_MAX_RECOVERIES);
+        return;
+    }
     VcrDd(VCR_LV_ERROR, VCR_EV_DD_2D, 9, why, status, pd->g2d_ops,
           "2D engine %s (status %08x) - acceleration off for this PDEV",
           why == 1 ? "FIFO never drained" : "never went idle", status);
@@ -427,6 +445,261 @@ ULONG VcrDdGlideReset3d(VCR_PDEV *pd, ULONG *detail)
     return pd->g2d_ok ? VCR_R3D_DONE : VCR_R3D_GAVEUP;
 }
 
+/* ---- the stale command FIFO guard (G01, d3d-plan M1.1) ---------------------------------
+ * A Glide program that closes on a board that is not idle can leave its
+ * command FIFO on (include/vcr_fifoguard.h has the measurement): from then
+ * on every Direct3D triangle - PIO through the setup unit - is dropped while
+ * clears still work, and a surface inside the FIFO's window stalls the 2D
+ * engine. The miniport turns it off (IOCTL_VCR_FIFO_GUARD: cmdFifo1 off,
+ * then the proven engine reset) only when no live process holds a Glide
+ * mapping and SLI/AA is off. This is the display DLL's half: the check at
+ * its sites - Glide's unmap (vcrdd_escape.c), ContextCreate and the three
+ * drawable decisions DP2, Clear2 and SETRENDERTARGET (vcrdd_d3d.c), a 2D
+ * stall (give_up above) - the bookkeeping after a reset, and VCR_ESC_FIFO.
+ *
+ * OFF MEANS OFF: with Diag\\D3DSafe bit 0 clear (pd->fifo_guard 0) the first
+ * statement of VcrDdFifoGuard returns, before any register read; every
+ * caller tests the switch first as well. Never at DrvAssertMode or the
+ * display reset: an alt-tab away from a LIVE fullscreen Glide game makes
+ * those too (vcr_fifoguard.h). */
+
+ULONG g_vcr_eng_resets;     /* engine resets the guard reported, since load */
+
+/* the PCI FIFO's free count with nothing queued: the most of 64 reads */
+static ULONG fifo_free_when_empty(VCR_PDEV *pd)
+{
+    ULONG i, f, full = 0;
+    for (i = 0; i < 64; i++) {
+        f = rd(pd, 0) & ST_FIFO_FREE;
+        if (f > full)
+            full = f;
+    }
+    return full;
+}
+
+/* our own queued work, before a reset: FBI, TMU and 2D idle and the PCI
+ * FIFO drained (vcr_fifo_quiet; the command-stream bits are ignored - a
+ * stale FIFO can hold them). Bounded and reads only; running out is not a
+ * give-up, the reset then costs at most the operation still queued */
+static void fifo_quiesce(VCR_PDEV *pd)
+{
+    ULONG i;
+    if (!pd->pjRegs)
+        return;
+    for (i = 0; i < SPIN_CAP && !vcr_fifo_quiet(rd(pd, 0), pd->g2d_fifo_full); i++)
+        ;
+}
+
+/* The engine was reset (graphics core, FBI FIFO, 2D and command stream -
+ * vcrmp_hw.c VcrHwResetEngine), by a guard answer of VCR_FG_RESET or - the
+ * reset ran, its read-back did not satisfy - VCR_FG_RESET_FAILED. What this
+ * PDEV knew is gone either way: the fog table on the chip is no longer the
+ * one fog_loaded names, and nothing of ours is queued any more. Every
+ * Direct3D context re-sends its target and state before its next triangle
+ * (vcrdd_d3d.c prepare compares g_vcr_eng_resets). The free count is learned
+ * again only on the chip the miniport saw idle (idle = the answer was
+ * RESET), and a count that reads 0 keeps the old one. */
+void VcrDdEngineWasReset(VCR_PDEV *pd, ULONG idle)
+{
+    ULONG full;
+    pd->fog_valid = 0;
+    pd->g2d_busy = 0;
+    if (idle && pd->pjRegs) {
+        full = fifo_free_when_empty(pd);
+        if (full)
+            pd->g2d_fifo_full = full;
+    }
+    g_vcr_eng_resets++;
+}
+
+static const char *fg_where(ULONG where)
+{
+    switch (where) {
+    case VCR_FG_AT_UNMAP:   return "Glide's unmap";
+    case VCR_FG_AT_MODESET: return "a mode set";
+    case VCR_FG_AT_CONTEXT: return "ContextCreate";
+    case VCR_FG_AT_DP2:     return "DrawPrimitives2";
+    case VCR_FG_AT_STALL:   return "a 2D stall";
+    case VCR_FG_AT_TOOL:    return "the tool";
+    case VCR_FG_AT_CLEAR2:  return "Clear2";
+    case VCR_FG_AT_SETRT:   return "SETRENDERTARGET";
+    }
+    return "?";
+}
+
+/* a VCR_FG_* answer, for a log line (vcrdd_d3d.c's too) */
+const char *VcrDdFifoAnswer(ULONG r)
+{
+    switch (r) {
+    case VCR_FG_NOTHING:      return "both FIFOs off";
+    case VCR_FG_RESET:        return "RESET - both FIFOs off and the chip idle again";
+    case VCR_FG_OWNED:        return "a live Glide program holds the board - nothing written";
+    case VCR_FG_SLI:          return "SLI/AA is live - nothing written";
+    case VCR_FG_UNARMED:      return "the miniport is not armed - nothing written";
+    case VCR_FG_RESET_FAILED: return "RESET FAILED - a FIFO stayed on or the chip stayed busy";
+    case VCR_FG_GAVE_UP:      return "gave up after failed resets - nothing written";
+    case VCR_FG_NO_BUS:       return "a baseSize read all-ones - nothing written";
+    case VCR_FG_BAD_REQUEST:  return "a bad request";
+    case VCR_FG_NOT_VOODOO:   return "not a Voodoo backend";
+    }
+    return "?";
+}
+
+/* one line per (site, answer) per PDEV (event 514 what 2): with a FIFO on
+ * the check runs once per DrawPrimitives2 call, and the flight recorder is
+ * never a per-call cost. fg_logged[0] - no site is 0 - is the IOCTL failure */
+static void fg_log(VCR_PDEV *pd, ULONG where, ULONG r)
+{
+    ULONG bit = r < 32 ? 1u << r : 0;
+    if (!where || where >= sizeof pd->fg_logged / sizeof pd->fg_logged[0] || !bit ||
+        (pd->fg_logged[where] & bit))
+        return;
+    pd->fg_logged[where] |= bit;
+    VcrDd(r == VCR_FG_RESET ? VCR_LV_WARN
+          : r == VCR_FG_RESET_FAILED || r == VCR_FG_GAVE_UP || r == VCR_FG_NO_BUS ? VCR_LV_ERROR
+          : VCR_LV_INFO, VCR_EV_DD_ENGINE, 2, where | (r << 8), pd->fg_bs, pd->fg_owner,
+          "stale command FIFO guard at %s: %s (cmdFifo0 baseSize %x, cmdFifo1 %x, owner %u) - "
+          "once per site and answer", fg_where(where), VcrDdFifoAnswer(r), pd->fg_bs & 0xffff,
+          pd->fg_bs >> 16, pd->fg_owner);
+}
+
+/* one IOCTL_VCR_FIFO_GUARD; 0 = no answer (logged once per PDEV - fg_logged[0],
+ * no site is 0): with a FIFO on, no answer is a blocking one, never "draw as
+ * before" */
+static int fg_ask(VCR_PDEV *pd, vcr_fifo_guard_req *rq, vcr_fifo_guard_res *rs, ULONG bs0,
+                  ULONG bs1)
+{
+    DWORD rc, got = 0;
+    memset(rs, 0, sizeof *rs);
+    rc = VcrIoctl(pd->hDriver, IOCTL_VCR_FIFO_GUARD, rq, sizeof *rq, rs, sizeof *rs, &got);
+    if (!rc && got >= sizeof *rs)
+        return 1;
+    if (!pd->fg_logged[0]) {
+        pd->fg_logged[0] = 1;
+        VcrDd(VCR_LV_ERROR, VCR_EV_DD_ENGINE, 2, rq->where | (VCR_FG_RESET_FAILED << 8),
+              pd->fg_bs, 0, "stale command FIFO guard at %s: a FIFO is on (cmdFifo0 baseSize "
+              "%x, cmdFifo1 %x) and IOCTL_VCR_FIFO_GUARD (op %u) failed (%u, %u bytes back) - "
+              "taken as RESET FAILED, Direct3D stays off it", fg_where(rq->where), bs0, bs1,
+              rq->op, rc, got);
+    }
+    return 0;
+}
+
+/* the check, at a VCR_FG_AT_* site; answers VCR_FG_* (vcr_fifo_blocked says
+ * whether Direct3D must stay off the engine after it) */
+ULONG VcrDdFifoGuard(VCR_PDEV *pd, ULONG where)
+{
+    vcr_fifo_guard_req rq;
+    vcr_fifo_guard_res rs;
+    ULONG bs0, bs1, pid, r;
+    if (!pd->fifo_guard || !pd->pjRegs)
+        return VCR_FG_NOTHING;      /* OFF: nothing read, every caller's path is today's */
+    /* both FIFOs: the decision counts cmdFifo1 too */
+    bs0 = rd(pd, VCR_CMD_BASESIZE(0));
+    bs1 = rd(pd, VCR_CMD_BASESIZE(1));
+    pd->fg_bs = (bs0 & 0xffffu) | (bs1 << 16);
+    pd->fg_owner = 0;
+    /* the shared decision with what this PDEV can see; the miniport counts
+     * the live owners and the SLI chips. NOTHING - both off - is the normal
+     * case: two reads and nothing else. NO_BUS: a dead read is not an
+     * enabled FIFO, and nothing is asked of a chip that answers all-ones */
+    r = vcr_fifo_guard(1, bs0, bs1, 0, 0, 0);
+    if (r != VCR_FG_RESET) {
+        if (r != VCR_FG_NOTHING)
+            fg_log(pd, where, r);
+        return r;
+    }
+    /* a FIFO is on. While a Glide program holds this PDEV's board it is that
+     * program's - except at its own unmap: its views are gone, so it can no
+     * longer feed it, and the miniport counts what else is alive */
+    pid = (ULONG)(ULONG_PTR)EngGetCurrentProcessId();
+    if (pd->exclusive_pid && !(where == VCR_FG_AT_UNMAP && pid == pd->exclusive_pid)) {
+        pd->fg_owner = pd->exclusive_pid;
+        fg_log(pd, where, VCR_FG_OWNED);
+        return VCR_FG_OWNED;
+    }
+    memset(&rq, 0, sizeof rq);
+    rq.size = sizeof rq;
+    rq.op = VCR_FG_OP_QUERY;
+    rq.where = where;
+    rq.pid = pid;
+    rq.excl_pid = pd->exclusive_pid;
+    /* The miniport's verdict first - a QUERY, which writes nothing. Only an
+     * answer that a GUARD would reset is worth draining our own queued work
+     * for (up to SPIN_CAP reads): a FIFO a live mapping owns is refused at
+     * every DrawPrimitives2 and Clear2 call while it lasts, and none of those
+     * may cost a spin. The GUARD then decides again from its own reads. */
+    if (!fg_ask(pd, &rq, &rs, bs0, bs1))
+        return VCR_FG_RESET_FAILED;
+    if (rs.result == VCR_FG_RESET) {
+        if (where != VCR_FG_AT_STALL)   /* at a stall that wait has just run out */
+            fifo_quiesce(pd);
+        rq.op = VCR_FG_OP_GUARD;
+        if (!fg_ask(pd, &rq, &rs, bs0, bs1))
+            return VCR_FG_RESET_FAILED;
+    }
+    pd->fg_owner = rs.owner_pid;
+    /* only a GUARD's answer can be RESET here (a QUERY's RESET was replaced
+     * by the GUARD's own); RESET_FAILED is a reset that ran */
+    if (rs.result == VCR_FG_RESET || rs.result == VCR_FG_RESET_FAILED)
+        VcrDdEngineWasReset(pd, rs.result == VCR_FG_RESET);
+    fg_log(pd, where, rs.result);
+    return rs.result;
+}
+
+/* VCR_ESC_FIFO (vcrctl fifo, d3dprobe): chip 0's command FIFOs and the
+ * guard's counters (QUERY, reads only), or the guarded reset (GUARD). User
+ * mode reaches IOCTL_VCR_FIFO_GUARD only through here, so every request is
+ * an operator's: where = VCR_FG_AT_TOOL, which the miniport arms whatever
+ * Diag\\D3DSafe says - it still resets only a FIFO no live process owns,
+ * with SLI/AA off. The miniport cannot see which process holds the board
+ * for Glide - this PDEV can: while one does, a GUARD becomes a QUERY, and
+ * the answer "a GUARD would reset" becomes OWNED, for a QUERY as well (as
+ * VCR_ESC_CLOCK answers EXCLUSIVE) - a QUERY answers what a GUARD would do.
+ * Before a GUARD our own queued work drains, as at the sites; after one
+ * that reset, the PDEV forgets what it knew - armed or not, the chip WAS
+ * reset. A short request goes through as it came, for the miniport to
+ * answer BAD_REQUEST. */
+ULONG VcrDdFifoEscape(VCR_PDEV *pd, ULONG cjIn, PVOID pvIn, ULONG cjOut, PVOID pvOut)
+{
+    vcr_fifo_guard_req rq;
+    vcr_fifo_guard_res *rs = (vcr_fifo_guard_res *)pvOut;
+    PVOID in = pvIn;
+    ULONG inlen = cjIn, guard = 0, held = 0;
+    DWORD rc, got = 0;
+    if (!pvOut || cjOut < sizeof *rs)
+        return 0;
+    if (pvIn && cjIn >= sizeof rq) {
+        memcpy(&rq, pvIn, sizeof rq);
+        rq.where = VCR_FG_AT_TOOL;
+        rq.pid = (ULONG)(ULONG_PTR)EngGetCurrentProcessId();
+        rq.excl_pid = pd->exclusive_pid;
+        held = pd->exclusive_pid != 0;
+        if (rq.op == VCR_FG_OP_GUARD && held)
+            rq.op = VCR_FG_OP_QUERY;    /* refused: the board is a Glide program's */
+        guard = rq.op == VCR_FG_OP_GUARD;
+        in = &rq;
+        inlen = sizeof rq;
+    }
+    if (guard)
+        fifo_quiesce(pd);
+    rc = VcrIoctl(pd->hDriver, IOCTL_VCR_FIFO_GUARD, in, inlen, pvOut, cjOut, &got);
+    if (rc)
+        return 0;
+    if (got < sizeof *rs || (!guard && !held))
+        return got;                 /* a QUERY: reads only, nothing to note */
+    pd->fg_bs = (rs->fifo[0].basesize & 0xffffu) | (rs->fifo[1].basesize << 16);
+    pd->fg_owner = rs->owner_pid;
+    if (held && rs->result == VCR_FG_RESET) {
+        rs->result = VCR_FG_OWNED;
+        rs->owner_pid = pd->fg_owner = pd->exclusive_pid;
+    }
+    if (guard && (rs->result == VCR_FG_RESET || rs->result == VCR_FG_RESET_FAILED))
+        VcrDdEngineWasReset(pd, rs->result == VCR_FG_RESET);
+    fg_log(pd, VCR_FG_AT_TOOL, rs->result);
+    return got;
+}
+
 /* the registers, from the miniport - Voodoo only (the Bochs test backend
  * has no engine, and answers ERROR_INVALID_FUNCTION) */
 void VcrDd2dInit(VCR_PDEV *pd)
@@ -435,11 +708,13 @@ void VcrDd2dInit(VCR_PDEV *pd)
     VIDEO_PUBLIC_ACCESS_RANGES r;
     vcr_info info;
     DWORD rc;
+    ULONG safe, feat;
     pd->pjRegs = NULL;
     pd->g2d_ok = pd->g2d_busy = 0;
     pd->text_off = 1;               /* engine text only when the miniport says so */
     pd->pat_on = pd->line_on = 0;   /* likewise patterns and lines */
     pd->tex_big = pd->tex_dxt = pd->tex_32 = pd->tex_ext = 0;  /* and the VSA-100 textures */
+    pd->fifo_guard = 0;             /* and the stale command FIFO guard (G01) */
     if (!VcrIoctl(pd->hDriver, IOCTL_VCR_INFO, NULL, 0, &info, sizeof info, NULL)) {
         pd->g2d_disabled = (info.flags & VCR_INFO_F_NO_ACCEL2D) ? 1 : 0;
         pd->d3d_disabled = (info.flags & VCR_INFO_F_NO_D3D) ? 1 : 0;
@@ -469,6 +744,16 @@ void VcrDd2dInit(VCR_PDEV *pd)
                   "armed (Diag\\D3DBigTex): textures to %u, DXT1/3/5 %s, A8R8G8B8 %s, "
                   "26-bit texture addresses", pd->tex_big ? 2048 : 256,
                   pd->tex_dxt ? "ON" : "off", pd->tex_32 ? "ON" : "off");
+        /* Diag\\D3DSafe / D3DFeat (d3d-plan 2.0): appended FIELDS, so an older
+         * miniport, whose vcr_info ends before them, arms nothing. Bit 0 is
+         * the stale command FIFO guard, and the only thing that arms it */
+        safe = VCR_INFO_HAS(info, d3dsafe) ? info.d3dsafe : 0;
+        feat = VCR_INFO_HAS(info, d3dfeat) ? info.d3dfeat : 0;
+        pd->fifo_guard = (safe & VCR_D3DSAFE_FIFO) ? 1 : 0;
+        if (safe || feat)
+            VcrDd(VCR_LV_INFO, VCR_EV_DD_ENGINE, 1, safe, feat, 0,
+                  "armed: Diag\\D3DSafe %x (stale command FIFO guard %s), Diag\\D3DFeat %x",
+                  safe, pd->fifo_guard ? "ON" : "off", feat);
     }
     req.RequestedVirtualAddress = NULL;
     rc = VcrIoctl(pd->hDriver, IOCTL_VIDEO_QUERY_PUBLIC_ACCESS_RANGES, &req, sizeof req, &r,
@@ -479,15 +764,7 @@ void VcrDd2dInit(VCR_PDEV *pd)
     }
     pd->pjRegs = (PUCHAR)r.VirtualAddress;
     /* the PCI FIFO's free count when empty: nothing of ours is queued yet */
-    {
-        ULONG i, f;
-        pd->g2d_fifo_full = 0;
-        for (i = 0; i < 64; i++) {
-            f = rd(pd, 0) & ST_FIFO_FREE;
-            if (f > pd->g2d_fifo_full)
-                pd->g2d_fifo_full = f;
-        }
-    }
+    pd->g2d_fifo_full = fifo_free_when_empty(pd);
     pd->g2d_ok = pd->g2d_disabled || !pd->g2d_fifo_full ? 0 : 1;
     VcrDd(VCR_LV_INFO, VCR_EV_DD_2D, 1, pd->g2d_fifo_full, (ULONG)(ULONG_PTR)pd->pjRegs,
           pd->g2d_ok, "2D engine %s (registers at %p, FIFO free when empty %u)",

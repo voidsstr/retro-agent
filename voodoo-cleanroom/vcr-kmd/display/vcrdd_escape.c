@@ -15,6 +15,7 @@
  */
 #include "vcrdd.h"
 #include "../include/vcr_3dseq.h"      /* VCR_R3D_*: the Glide 3D reset's outcome */
+#include "../include/vcr_fifoguard.h"  /* VCR_FG_AT_*: the stale command FIFO guard (G01) */
 
 #ifndef QUERYESCSUPPORT
 #define QUERYESCSUPPORT 8
@@ -37,6 +38,7 @@ static BOOL supported(ULONG esc)
     case VCR_EXT_HWC:
     case VCR_EXT_HWC_OLD:
     case VCR_EXT_HWC_WXP:
+    case VCR_ESC_FIFO:      /* past VCR_ESC_CLOCK: the stale command FIFO guard (G01) */
         return TRUE;
     }
     return esc > VCR_ESC_BASE && esc <= VCR_ESC_CLOCK;
@@ -202,6 +204,12 @@ static void hwc(VCR_PDEV *pd, const vcr_hwc_req *rq, vcr_hwc_res *rs, ULONG cjOu
 
     case VCR_HWC_UNMAP_MEMORY:
         VcrIoctl(pd->hDriver, IOCTL_VCR_UNMAP_GLIDE, NULL, 0, NULL, 0, NULL);
+        /* the stale command FIFO guard (G01, vcrdd_2d.c): this process's
+         * views are gone, so it can no longer feed a command FIFO its close
+         * left on, and the miniport counts what else is alive. Diag\\D3DSafe
+         * bit 0 only: unarmed, nothing here reads a register */
+        if (pd->fifo_guard)
+            VcrDdFifoGuard(pd, VCR_FG_AT_UNMAP);
         rs->resStatus = VCR_HWC_OK;
         break;
 
@@ -363,6 +371,14 @@ ULONG APIENTRY DrvEscape(SURFOBJ *pso, ULONG iEsc, ULONG cjIn, PVOID pvIn,
         }
         return got;
     }
+
+    case VCR_ESC_FIFO:
+        /* the stale command FIFO guard (G01): chip 0's command FIFOs and the
+         * guard's counters (QUERY), or the guarded reset (GUARD) - vcrctl
+         * fifo, d3dprobe. vcrdd_2d.c VcrDdFifoEscape: while a Glide program
+         * holds the board a GUARD becomes a QUERY, and both answer OWNED where
+         * a GUARD would have reset - as the clock above answers EXCLUSIVE */
+        return VcrDdFifoEscape(pd, cjIn, pvIn, cjOut, pvOut);
 
     case VCR_ESC_DD_STATS:
         if (!pvOut || cjOut < 4 * sizeof(ULONG))

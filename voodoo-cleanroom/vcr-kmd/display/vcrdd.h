@@ -78,6 +78,15 @@ typedef struct VCR_PDEV {
     ULONG       fog_loaded[4];      /* the fog table on the chip: mode, start, end, density */
     ULONG       fog_valid;
     ULONG       g2d_ops, g2d_gdi_copies, g2d_gdi_fills;
+    /* the stale command FIFO guard (G01, d3d-plan M1.1; vcrdd_2d.c, include/
+     * vcr_fifoguard.h): Diag\\D3DSafe bit 0, as vcr_info.d3dsafe reported it.
+     * 0 (the default) = every guard site returns before its first register
+     * read, and the register traffic is the proven driver's */
+    ULONG       fifo_guard;
+    ULONG       fifo_recoveries;    /* 2D stalls the guard recovered (VCR_FG_MAX_RECOVERIES) */
+    ULONG       fg_bs;              /* the last check's baseSize words: cmdFifo0 | cmdFifo1 << 16 */
+    ULONG       fg_owner;           /* ... and the Glide owner its answer named, 0 = none */
+    ULONG       fg_logged[16];      /* per VCR_FG_AT_* site: the VCR_FG_* answers logged, a bit each */
     /* the text path (vcrdd_punt.c DrvTextOut, include/vcr_text.h) */
     ULONG       text_off;           /* not Diag\\Accel2DText = 1 (the default): EngTextOut as before */
     ULONG       pat_on, line_on;    /* Diag\\Accel2DPattern / Accel2DLine (default on; 0 = off) */
@@ -134,6 +143,22 @@ BOOL  VcrDd2dMonoGlyph(VCR_MONO *m, const BYTE *bits, ULONG cx, const vcr_glyph_
  * chip with Glide's command FIFO off, bounded like the rest. Returns
  * VCR_R3D_*; *detail is logged with it. */
 ULONG VcrDdGlideReset3d(VCR_PDEV *pd, ULONG *detail);
+/* the stale command FIFO guard (G01, vcrdd_2d.c; the decision and the
+ * VCR_FG_* codes are include/vcr_fifoguard.h). VcrDdFifoGuard asks at a
+ * VCR_FG_AT_* site and answers VCR_FG_*: unarmed (pd->fifo_guard 0) it
+ * returns VCR_FG_NOTHING as its FIRST statement, before any register read;
+ * armed, two reads (chip 0's cmdFifo0/1 baseSize) and, only with one of
+ * them on, the miniport's IOCTL_VCR_FIFO_GUARD. VcrDdEngineWasReset forgets
+ * what the PDEV knew about a chip whose engine was reset (the fog table, a
+ * queued operation; the PCI FIFO's free count is learned again when the
+ * chip is idle) and moves g_vcr_eng_resets, which every Direct3D context
+ * compares before it trusts the state it sent. VcrDdFifoEscape answers
+ * VCR_ESC_FIFO; VcrDdFifoAnswer names a VCR_FG_* answer for a log line. */
+ULONG VcrDdFifoGuard(VCR_PDEV *pd, ULONG where);
+void  VcrDdEngineWasReset(VCR_PDEV *pd, ULONG idle);
+ULONG VcrDdFifoEscape(VCR_PDEV *pd, ULONG cjIn, PVOID pvIn, ULONG cjOut, PVOID pvOut);
+const char *VcrDdFifoAnswer(ULONG r);
+extern ULONG g_vcr_eng_resets;
 
 /* vcrdd_ddraw.c (with the public DDK's DirectDraw headers) */
 #ifdef VCR_HAVE_DDI

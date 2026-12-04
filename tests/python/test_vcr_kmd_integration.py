@@ -72,8 +72,14 @@ BASE_DIAG = {
     "SliAAReadback": "0", "SliPersistAll": "0",
     "TexPortFlush": "1", "TwoXAboveKhz": "0",
 }
-# the integration's new switches: every one OFF unless set
-NEW_DIAG = {"D3DBigTex": "0", "DdHeapFloor": "0", "ClutRead": "0"}
+# the integration's new switches: every one OFF unless set. D3DSafe
+# (2026-12-04): the Direct3D plan's stability word (vcr_ioctl.h M0.1), bit 0 =
+# the stale command FIFO guard (G01) - not yet run on silicon; it moves to
+# MOVED_DIAG only with the evidence its design's gating asks for
+# (evidence/d3dplan_1112/designs/G01.md section 4: the supervised session on
+# silicon, then a week of daily GL-then-D3D use with no guard action
+# against a live client in the ring).
+NEW_DIAG = {"D3DBigTex": "0", "DdHeapFloor": "0", "ClutRead": "0", "D3DSafe": "0"}
 # KILL switches: they only gate an EXPLICIT request, so absent = the request is
 # honoured and the base behaviour is unchanged - nothing touches the hardware
 # until a caller asks. CoreClock (2026-09-29): 0 refuses IOCTL_VCR_CLOCK's
