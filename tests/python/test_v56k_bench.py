@@ -340,12 +340,14 @@ def test_the_watchdog_starts_minimized_and_never_twice(watchdog):
     """Measured on .124 (2026-09-29): a bare .cmd in the Run key opened the loop
     in a normal console window at every logon, over the desktop icons. The Run
     data starts it minimized, install() reads the DATA back (the old bare path
-    is still "present" by name), and a running loop is not started twice."""
+    is still "present" by name), and a running loop is not started twice: since
+    2026-12-04 install() stops every running loop by PID before it starts the
+    new one, and fails unless exactly one runs afterwards."""
     import inspect
     assert watchdog.RUN_DATA == r"cmd /c start /min " + watchdog.WD_PATH
     src = inspect.getsource(watchdog.install)
     assert "REG_SZ {RUN_DATA}" in src and "if got != RUN_DATA:" in src
-    assert src.index("if await loop_running(ip):") < src.index('LAUNCH {RUN_DATA}')
+    assert src.index("await stop_loops(ip)") < src.index('LAUNCH {RUN_DATA}') < src.index("len(pids) != 1")
     # remove() deletes the VALUE: the agent's REGDELETE only deletes keys
     rm = inspect.getsource(watchdog.remove)
     assert "REGDELETE HKLM" not in rm and "reg delete" in rm and "/v {RUN_VAL}" in rm
@@ -357,6 +359,126 @@ def test_the_watchdog_logs_every_restart(watchdog):
     """A supervisor that silently fixes things hides how often the driver
     wedges - which is the measurement this campaign is actually for."""
     assert ">>" in watchdog.WATCHDOG and "agentwd.log" in watchdog.WATCHDOG
+
+
+# --- 2026-12-04: the watchdog acts only on positive evidence, seen twice ----
+# The first loop treated "tasklist printed no retro_agent.exe line" as "gone"
+# and answered with taskkill /f. On .124 it killed the agent 1 s after boot
+# (not listening YET) and again during a Halo timedemo on the 255 MB box (the
+# process existed: the copy it started found its mutex held). These pin the
+# rules; `install-agent-watchdog.py <ip> --simulate` proves the decisions on
+# the box itself, since only cmd.exe can say what a batch file does.
+
+def _wd_lines(watchdog):
+    return watchdog.WATCHDOG.split("\r\n")
+
+
+def test_the_watchdog_sleeps_before_its_first_look(watchdog):
+    """At boot the agent listens ~16 s after the Run key starts it; a look at
+    once reads that as a wedge and kills a healthy agent."""
+    lines = _wd_lines(watchdog)
+    assert lines[lines.index(":loop") + 1] == "ping -n 91 127.0.0.1 >nul"
+
+
+def test_the_watchdog_kills_only_after_two_notlistening_looks(watchdog):
+    """One taskkill, reachable only past: look 2 not ok / unknown / gone, and
+    look 1 notlistening. A 'gone' verdict never kills anything."""
+    lines = _wd_lines(watchdog)
+    kills = [i for i, l in enumerate(lines) if "taskkill" in l]
+    assert len(kills) == 1
+    order = ["call :look 2", 'if "%WD_STATE%"=="ok" goto falsealarm',
+             'if "%WD_STATE%"=="unknown" goto unknown', 'if "%WD_STATE%"=="gone" goto gone',
+             'if not "%WD_FIRST%"=="notlistening" goto unsettled']
+    idx = [lines.index(o) for o in order]
+    assert idx == sorted(idx) and idx[-1] < kills[0]
+    # nothing between the last guard and the kill can jump past the guards
+    assert not any(l.startswith(":") for l in lines[idx[-1]:kills[0]])
+    # 'gone' starts an agent and kills nothing
+    g = lines.index(":gone")
+    seg = lines[g:lines.index("goto loop", g)]
+    assert not any("taskkill" in l for l in seg) and any('start ""' in l for l in seg)
+
+
+def test_the_watchdog_never_acts_on_an_unusable_answer(watchdog):
+    """A tool that failed (no 'retro_agent.exe', no 'No tasks', no LISTENING at
+    all) leaves WD_STATE=unknown, and the unknown / unsettled / false-alarm
+    paths log and go back to sleep - no kill, no start."""
+    lines = _wd_lines(watchdog)
+    for label in (":unknown", ":unsettled", ":falsealarm"):
+        i = lines.index(label)
+        seg = lines[i:lines.index("goto loop", i) + 1]
+        assert any(">> %WD_LOG%" in l for l in seg), label
+        assert not any("taskkill" in l or 'start ""' in l for l in seg), label
+    look = lines[lines.index(":look"):]
+    assert look[1] == "set WD_STATE=unknown"
+    # 'gone' only from tasklist's own positive "No tasks" line
+    gone = look.index("set WD_STATE=gone")
+    assert 'find /i "No tasks"' in look[gone - 2] and look[gone - 1] == "if not %ERRORLEVEL%==0 goto :eof"
+
+
+def test_the_watchdog_tests_exact_errorlevels_on_fresh_files(watchdog):
+    """A crashed tool exits NEGATIVE, which `if errorlevel 1` reads as success
+    (find crashed 0xC0000005 on .124). Every test is an exact %ERRORLEVEL%,
+    every find reads a file through `<`, and every look deletes its files
+    first so a failed redirect cannot leave the previous look's answer."""
+    w = watchdog.WATCHDOG
+    assert "if errorlevel" not in w.lower() and "if not errorlevel" not in w.lower()
+    for l in _wd_lines(watchdog):
+        if l.startswith(("find ", "findstr ")):
+            assert " < %WD_DIR%\\" in l and l.endswith(">nul"), l
+        assert "| find" not in l, l
+    look = _wd_lines(watchdog)[_wd_lines(watchdog).index(":look"):]
+    assert look.index("del %WD_DIR%\\agentwd_tl%1.txt >nul 2>&1") < \
+        next(i for i, l in enumerate(look) if l.startswith("tasklist "))
+    assert look.index("del %WD_DIR%\\agentwd_ns%1.txt >nul 2>&1") < \
+        next(i for i, l in enumerate(look) if l.startswith("netstat "))
+
+
+def test_the_watchdog_waits_for_a_killed_agent_before_starting_one(watchdog):
+    """TerminateProcess returns before the process is gone; a copy started
+    into that window exits on the dying one's mutex (.124, 11:44:11)."""
+    lines = _wd_lines(watchdog)
+    k = next(i for i, l in enumerate(lines) if "taskkill" in l)
+    w = lines.index(":waitgone")
+    assert k < w and "if %ERRORLEVEL%==1 goto start" in lines[w:lines.index(":gone")]
+
+
+def test_the_watchdog_has_no_parentheses(watchdog):
+    """No blocks, so no expanded value can close one (CLAUDE.md's rule)."""
+    assert "(" not in watchdog.WATCHDOG and ")" not in watchdog.WATCHDOG
+
+
+def test_install_stops_the_running_loop_before_rewriting_its_file(watchdog):
+    """cmd.exe re-reads a running batch at a saved byte offset, so a loop asleep
+    in `ping` when agentwd.cmd changes resumes mid-way through the NEW text -
+    possibly on its taskkill line. Stop it by PID first, and never with /t:
+    the agent is a child of the loop that last started it."""
+    import inspect
+    src = inspect.getsource(watchdog.install)
+    assert src.index("await stop_loops(ip)") < src.index("await upload(ip, WD_PATH, WATCHDOG)")
+    stop = inspect.getsource(watchdog.stop_loops)
+    import re as _re
+    kills = _re.findall(r'"EXEC taskkill[^"]*"', stop)
+    assert kills == ['"EXEC taskkill /f /pid {pid}"'], kills   # by PID, and no /t
+    assert "len(pids) != 1" in src, "install must verify exactly one loop runs afterwards"
+
+
+def test_the_simulation_disarms_every_effect_and_covers_every_path(watchdog):
+    """--simulate runs WATCHDOG's own text on the box. Every substitution must
+    still match (or the simulation silently stops testing that line), nothing
+    armed may survive, and every exit of the loop needs a case."""
+    sim = watchdog.simulation_script()            # raises if a substitution went stale
+    for armed in ("taskkill", 'start ""', "agentwd", "ping -n 91"):
+        assert armed not in sim
+    assert sim.count("echo SIM-KILL >> %WD_LOG%") == 1 and sim.count("echo SIM-START >> %WD_LOG%") == 1
+    wants = " ".join(" ".join(c[5]) for c in watchdog.SIM_CASES)
+    for path in ("listed but not listening on two looks", "second look: gone - starting it",
+                 "no usable answer - left alone", "serving - left alone",
+                 "not the same verdict twice", "still listed after"):
+        assert path in wants, path
+    # and the judge really judges
+    assert watchdog.judge_simulation("x", "a SIM-START", ["a"], ["SIM-START"])
+    assert not watchdog.judge_simulation("x", "a b SIMEND", ["a", "SIMEND"], ["SIM-KILL"])
 
 
 # --------------------------------------------------------------------------- #
