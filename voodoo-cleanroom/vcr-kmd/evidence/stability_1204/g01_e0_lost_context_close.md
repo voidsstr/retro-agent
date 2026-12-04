@@ -19,9 +19,12 @@ After each GL title, the runner reads `vcrctl fifo` with nothing on screen.
 |---|---|---|---|
 | Quake III Team Arena | ioquake3 (SDL2) -> system ICD | 4 (timedemo, shot, soak, soak re-run) | **4** (baseSize0 0x1fe, status 0x1f) |
 | Quake II | Quake2Complete (own Win32 GL code) -> system ICD | 3 (timedemo, shot, soak) | 0 |
-| Counter-Strike 1.6 | hl.exe -gl -> system ICD | 2 so far | 0 |
+| Counter-Strike 1.6 | hl.exe -gl -> system ICD | 3 (timedemo, shot, soak) | 0 |
+| Unreal Tournament 436 | Epic's `OpenGLDrv.dll` -> system ICD | 2 (shot, soak) | **2** (baseSize0 0x1fe, status 0x1f) |
 
-Every Quake III close was the game's own `quit`: `nextdemo "quit"`, or a scripted `quit`. The harness logged no "still running - WM_CLOSE" line. So none of the four was a kill.
+The campaign continues past these four titles. Each later title's read is in its step's `done.json` (`post.fifo`) and in `REPORT.md`.
+
+Every Quake III close was the game's own `quit`: `nextdemo "quit"`, or a scripted `quit`. UT99's was its own `Exit` command, bound to F10 by the harness. The harness logged no "still running - WM_CLOSE" line for any of them. So none of these closes was a kill.
 
 ## 2. Why: the lost-context close
 
@@ -50,13 +53,35 @@ The ICD did its part. For pid 1036 (ring pid 0x40c) `retrogl.log` shows:
 - `wglDeleteContext` -> `fxMesaDestroyContext: board closed`;
 - at process exit, `cleangraphics: process exit -> grGlideShutdown()`.
 
-So the close happened below the ICD, in the order SDL chose.
+So the close happened below the ICD, and the order of the engine's own shutdown decided it.
 
-1. **SDL restores the desktop first.** It sets the desktop mode while the GL context still exists. The kernel turns SLI off for that mode set, and the session's lost-context word is set.
+1. **The session is marked lost before its context is deleted.** The engine tears down its window or its fullscreen state first. That reaches Glide's window hook as `WM_DISPLAYCHANGE` or `WM_ACTIVATEAPP(FALSE)`, and either one sets the session's lost word (see "Where lost comes from" below).
 2. **The context is deleted afterwards.** `wglDeleteContext` -> `grSstWinClose` (`glide3/src/gsst.c`, the `GLIDE_CHECK_CONTEXT` block) finds `*gc->lostContext` set. It takes the WIN32 `else` branch, `hwcResetVideo` -> `resetVideo` (`minihwc/win_mode.c:372`). That branch does only DirectDraw work: RestoreDisplayMode, SetCooperativeLevel(NORMAL) (the ring's `DirectDraw exclusive 0`) and Release. It sends **no HWC escape**, and it **never writes cmdFifo0**.
 3. **The process exits.** Its views are released with the fetcher still enabled. Every later D3D triangle is dropped (G01).
 
-*Inferred:* the desktop restore comes from SDL's video shutdown. The mode set is not the ICD's, because its close took the lost-context branch. The harness and the agent set no modes. No other program was running.
+Every stale close has exactly ONE desktop mode set, preceded by `SLI/AA off: display reset`. The ring cannot say who asked for it. It may be the engine: SDL2 restores the desktop mode as it hides a fullscreen window. Or it may be Glide's own lost-branch `RestoreDisplayMode`, after the window merely lost the foreground. Both give the same signature. What the ring does show, in every stale close and in no clean one, is the missing pieces: no Glide-initiated SLI disable, no `VGA_RESTORE`, no `HWCRLSEXCLUSIVE`. The harness and the agent set no modes, and no other program was running.
+
+**UT99 is the second engine, and its own log gives the order** (`ut99_shot.log`, the campaign's step 071):
+
+    Exit: Game engine shut down
+    Log: Unbound to WinDrv.dll
+    Log: DirectDraw End Mode
+    Log: DirectDraw RestoreDisplayMode: DDERR_NOEXCLUSIVEMODE
+    Exit: DirectDraw released
+    Exit: Windows client shut down        <- the viewport and its window are gone
+    ...
+    Exit: Rendering shut down
+    Log: Unbound to OpenGLDrv.dll         <- the GL context goes with the render device
+
+UE1 destroys the Windows client (the viewport window Glide hooked) before it shuts down rendering. `WinDrv`'s own DirectDraw object never held exclusive mode, so its `RestoreDisplayMode` failed harmlessly. The ring then shows the lost-branch signature (pid 0x6dc = 1756):
+- `SLI/AA off: display reset`;
+- mode 159;
+- `DirectDraw exclusive 0`;
+- `released 14 views`.
+
+So "SDL vs native Win32" was the wrong axis. **The axis is whether the engine deletes its GL context while its window is still the active, fullscreen one.**
+- Quake II and GoldSrc do, and close clean (0/3 each).
+- ioquake3 (SDL2) and UE1 do not, and leave the FIFO on (4/4, 2/2).
 
 **Where "lost" comes from on this stack.** At open, `hwcShareContextData` (`minihwc.c`, the NT branch) asks the kernel for the shared context word with HWCEXT 0x17 (`VCR_HWC_CONTEXT_DWORD_NT`).
 - vcr-kmd does not implement 0x17. It falls into `vcrdd_escape.c`'s `default:` branch and answers FAIL.
@@ -82,11 +107,8 @@ So on vcr-kmd, "context lost" means **"this process's window saw a display chang
 - **Glide is right not to touch the hardware on a lost context.** The context may have been lost to another live Glide owner, and disabling the FIFO then would kill that owner's command stream. Only the kernel knows whether a live owner remains. This supports G01's choice of a kernel guard over a Glide change.
 - **The mode set that loses the context is NOT where the guard may reset.** The owner (pid 1036) is still alive at the desktop restore. It holds the board mapped, its context is open and it is still exclusive. That is G01's OWNED case.
 - **The cure point is the unmap at process exit** (`released 14 views` with cmdFifo0 on and no other mapping). G01 session-2 step 2 expects exactly this: event 309 "unmap: reset". Today's data shows that a plain Quake III quit takes that path every time, not only a killed client.
-- *Prediction, to be checked by the rest of this campaign:*
-  - engines that restore the desktop before deleting their context leave the FIFO on, as Quake III does. SDL-based ports are the likely candidates: ioquake3, and possibly the ioRTCW / OpenJK builds if those are what is staged;
-  - engines with their own Win32 GL code that delete first close clean (Quake II, GoldSrc, and probably the Raven / id Tech 3 retail executables).
-
-  Each title's `vcrctl fifo` read after its close will confirm or refute this.
+- *Prediction, to be checked by the rest of this campaign:* the close leaves the FIFO on whenever the engine tears down its window or fullscreen state before it deletes its GL context. That is SDL ports (ioquake3; ioRTCW / OpenJK if those are what is staged) **and** engines like UE1, whose window belongs to a different subsystem from the renderer. Engines that delete the context first close clean (Quake II, GoldSrc). The first version of this prediction split the engines into SDL and native Win32; UT99 refuted that split at its first close. Each title's `vcrctl fifo` read after its close confirms or refutes the prediction.
+- **For the driver, the trigger does not matter.** The kernel guard's unmap reset covers every one of these closes, whichever message marked the session lost.
 - A process that loses its context and then lives on would keep the FIFO on until it exits. The guard's OWNED rule refuses D3D in that same process (open question 4). Examples:
   - a game that falls back from GL to D3D in-process;
   - a menu that returns to 2D after a GL session.
