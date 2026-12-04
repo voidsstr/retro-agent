@@ -1273,6 +1273,26 @@
    "note": "windowed D3D after this GL engine, FIFO clean: expect 42/0 (G03 leftover 3D state)"
   },
   {
+   "id": "recover_g03_q1",
+   "kind": "recover",
+   "require_prev_failed": true,
+   "note": "G03: the windowed probe failed on a clean FIFO - vcrctl reset-engine (the G01 guard's primitive) so the next title starts clean; registers read back"
+  },
+  {
+   "id": "g03_cured_q1",
+   "kind": "tool",
+   "require_prev_ran": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "G03: the same windowed probe after reset-engine, no mode set in between: expect 42/0"
+  },
+  {
    "id": "g01_confirm_gl_q1",
    "kind": "tool",
    "require_stale": true,
@@ -1341,6 +1361,26 @@
    ],
    "timeout": 600,
    "note": "windowed D3D after this GL engine, FIFO clean: expect 42/0 (G03 leftover 3D state)"
+  },
+  {
+   "id": "recover_g03_sof",
+   "kind": "recover",
+   "require_prev_failed": true,
+   "note": "G03: the windowed probe failed on a clean FIFO - vcrctl reset-engine (the G01 guard's primitive) so the next title starts clean; registers read back"
+  },
+  {
+   "id": "g03_cured_sof",
+   "kind": "tool",
+   "require_prev_ran": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "G03: the same windowed probe after reset-engine, no mode set in between: expect 42/0"
   },
   {
    "id": "g01_confirm_gl_sof",
@@ -1413,6 +1453,26 @@
    "note": "windowed D3D after this GL engine, FIFO clean: expect 42/0 (G03 leftover 3D state)"
   },
   {
+   "id": "recover_g03_tfc",
+   "kind": "recover",
+   "require_prev_failed": true,
+   "note": "G03: the windowed probe failed on a clean FIFO - vcrctl reset-engine (the G01 guard's primitive) so the next title starts clean; registers read back"
+  },
+  {
+   "id": "g03_cured_tfc",
+   "kind": "tool",
+   "require_prev_ran": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "G03: the same windowed probe after reset-engine, no mode set in between: expect 42/0"
+  },
+  {
    "id": "g01_confirm_gl_tfc",
    "kind": "tool",
    "require_stale": true,
@@ -1481,6 +1541,26 @@
    ],
    "timeout": 600,
    "note": "windowed D3D after this GL engine, FIFO clean: expect 42/0 (G03 leftover 3D state)"
+  },
+  {
+   "id": "recover_g03_dmc",
+   "kind": "recover",
+   "require_prev_failed": true,
+   "note": "G03: the windowed probe failed on a clean FIFO - vcrctl reset-engine (the G01 guard's primitive) so the next title starts clean; registers read back"
+  },
+  {
+   "id": "g03_cured_dmc",
+   "kind": "tool",
+   "require_prev_ran": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "G03: the same windowed probe after reset-engine, no mode set in between: expect 42/0"
   },
   {
    "id": "g01_confirm_gl_dmc",
@@ -1721,6 +1801,26 @@
    "note": "windowed D3D after this GL engine, FIFO clean: expect 42/0 (G03 leftover 3D state)"
   },
   {
+   "id": "recover_g03_sw_descent_rebirth_engine",
+   "kind": "recover",
+   "require_prev_failed": true,
+   "note": "G03: the windowed probe failed on a clean FIFO - vcrctl reset-engine (the G01 guard's primitive) so the next title starts clean; registers read back"
+  },
+  {
+   "id": "g03_cured_sw_descent_rebirth_engine",
+   "kind": "tool",
+   "require_prev_ran": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "G03: the same windowed probe after reset-engine, no mode set in between: expect 42/0"
+  },
+  {
    "id": "g01_confirm_sw_descent_rebirth_engine",
    "kind": "tool",
    "require_stale": true,
@@ -1789,6 +1889,26 @@
    ],
    "timeout": 600,
    "note": "windowed D3D after this GL engine, FIFO clean: expect 42/0 (G03 leftover 3D state)"
+  },
+  {
+   "id": "recover_g03_sw_descent_3",
+   "kind": "recover",
+   "require_prev_failed": true,
+   "note": "G03: the windowed probe failed on a clean FIFO - vcrctl reset-engine (the G01 guard's primitive) so the next title starts clean; registers read back"
+  },
+  {
+   "id": "g03_cured_sw_descent_3",
+   "kind": "tool",
+   "require_prev_ran": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "G03: the same windowed probe after reset-engine, no mode set in between: expect 42/0"
   },
   {
    "id": "g01_confirm_sw_descent_3",
@@ -2085,6 +2205,26 @@
    "note": "windowed D3D after this GL engine, FIFO clean: expect 42/0 (G03 leftover 3D state)"
   },
   {
+   "id": "recover_g03_sw_deus_ex",
+   "kind": "recover",
+   "require_prev_failed": true,
+   "note": "G03: the windowed probe failed on a clean FIFO - vcrctl reset-engine (the G01 guard's primitive) so the next title starts clean; registers read back"
+  },
+  {
+   "id": "g03_cured_sw_deus_ex",
+   "kind": "tool",
+   "require_prev_ran": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "G03: the same windowed probe after reset-engine, no mode set in between: expect 42/0"
+  },
+  {
    "id": "g01_confirm_sw_deus_ex",
    "kind": "tool",
    "require_stale": true,
@@ -2267,6 +2407,26 @@
    "note": "windowed D3D after this GL engine, FIFO clean: expect 42/0 (G03 leftover 3D state)"
   },
   {
+   "id": "recover_g03_sw_half_life",
+   "kind": "recover",
+   "require_prev_failed": true,
+   "note": "G03: the windowed probe failed on a clean FIFO - vcrctl reset-engine (the G01 guard's primitive) so the next title starts clean; registers read back"
+  },
+  {
+   "id": "g03_cured_sw_half_life",
+   "kind": "tool",
+   "require_prev_ran": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "G03: the same windowed probe after reset-engine, no mode set in between: expect 42/0"
+  },
+  {
    "id": "g01_confirm_sw_half_life",
    "kind": "tool",
    "require_stale": true,
@@ -2335,6 +2495,26 @@
    ],
    "timeout": 600,
    "note": "windowed D3D after this GL engine, FIFO clean: expect 42/0 (G03 leftover 3D state)"
+  },
+  {
+   "id": "recover_g03_sw_hexen_ii_3dfx_voodoo",
+   "kind": "recover",
+   "require_prev_failed": true,
+   "note": "G03: the windowed probe failed on a clean FIFO - vcrctl reset-engine (the G01 guard's primitive) so the next title starts clean; registers read back"
+  },
+  {
+   "id": "g03_cured_sw_hexen_ii_3dfx_voodoo",
+   "kind": "tool",
+   "require_prev_ran": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "G03: the same windowed probe after reset-engine, no mode set in between: expect 42/0"
   },
   {
    "id": "g01_confirm_sw_hexen_ii_3dfx_voodoo",
@@ -2463,6 +2643,26 @@
    "note": "windowed D3D after this GL engine, FIFO clean: expect 42/0 (G03 leftover 3D state)"
   },
   {
+   "id": "recover_g03_sw_hexen_ii",
+   "kind": "recover",
+   "require_prev_failed": true,
+   "note": "G03: the windowed probe failed on a clean FIFO - vcrctl reset-engine (the G01 guard's primitive) so the next title starts clean; registers read back"
+  },
+  {
+   "id": "g03_cured_sw_hexen_ii",
+   "kind": "tool",
+   "require_prev_ran": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "G03: the same windowed probe after reset-engine, no mode set in between: expect 42/0"
+  },
+  {
    "id": "g01_confirm_sw_hexen_ii",
    "kind": "tool",
    "require_stale": true,
@@ -2531,6 +2731,26 @@
    ],
    "timeout": 600,
    "note": "windowed D3D after this GL engine, FIFO clean: expect 42/0 (G03 leftover 3D state)"
+  },
+  {
+   "id": "recover_g03_sw_jedi_academy",
+   "kind": "recover",
+   "require_prev_failed": true,
+   "note": "G03: the windowed probe failed on a clean FIFO - vcrctl reset-engine (the G01 guard's primitive) so the next title starts clean; registers read back"
+  },
+  {
+   "id": "g03_cured_sw_jedi_academy",
+   "kind": "tool",
+   "require_prev_ran": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "G03: the same windowed probe after reset-engine, no mode set in between: expect 42/0"
   },
   {
    "id": "g01_confirm_sw_jedi_academy",
@@ -2659,6 +2879,26 @@
    "note": "windowed D3D after this GL engine, FIFO clean: expect 42/0 (G03 leftover 3D state)"
   },
   {
+   "id": "recover_g03_sw_medal_of_honor_allied_assault",
+   "kind": "recover",
+   "require_prev_failed": true,
+   "note": "G03: the windowed probe failed on a clean FIFO - vcrctl reset-engine (the G01 guard's primitive) so the next title starts clean; registers read back"
+  },
+  {
+   "id": "g03_cured_sw_medal_of_honor_allied_assault",
+   "kind": "tool",
+   "require_prev_ran": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "G03: the same windowed probe after reset-engine, no mode set in between: expect 42/0"
+  },
+  {
    "id": "g01_confirm_sw_medal_of_honor_allied_assault",
    "kind": "tool",
    "require_stale": true,
@@ -2727,6 +2967,26 @@
    ],
    "timeout": 600,
    "note": "windowed D3D after this GL engine, FIFO clean: expect 42/0 (G03 leftover 3D state)"
+  },
+  {
+   "id": "recover_g03_sw_quake_3dfx_voodoo",
+   "kind": "recover",
+   "require_prev_failed": true,
+   "note": "G03: the windowed probe failed on a clean FIFO - vcrctl reset-engine (the G01 guard's primitive) so the next title starts clean; registers read back"
+  },
+  {
+   "id": "g03_cured_sw_quake_3dfx_voodoo",
+   "kind": "tool",
+   "require_prev_ran": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "G03: the same windowed probe after reset-engine, no mode set in between: expect 42/0"
   },
   {
    "id": "g01_confirm_sw_quake_3dfx_voodoo",
@@ -3135,6 +3395,26 @@
    "note": "windowed D3D after this GL engine, FIFO clean: expect 42/0 (G03 leftover 3D state)"
   },
   {
+   "id": "recover_g03_sw_quake_iii_team_arena",
+   "kind": "recover",
+   "require_prev_failed": true,
+   "note": "G03: the windowed probe failed on a clean FIFO - vcrctl reset-engine (the G01 guard's primitive) so the next title starts clean; registers read back"
+  },
+  {
+   "id": "g03_cured_sw_quake_iii_team_arena",
+   "kind": "tool",
+   "require_prev_ran": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "G03: the same windowed probe after reset-engine, no mode set in between: expect 42/0"
+  },
+  {
    "id": "g01_confirm_sw_quake_iii_team_arena",
    "kind": "tool",
    "require_stale": true,
@@ -3485,6 +3765,26 @@
    "note": "windowed D3D after this GL engine, FIFO clean: expect 42/0 (G03 leftover 3D state)"
   },
   {
+   "id": "recover_g03_sw_return_to_castle_wolfenstein",
+   "kind": "recover",
+   "require_prev_failed": true,
+   "note": "G03: the windowed probe failed on a clean FIFO - vcrctl reset-engine (the G01 guard's primitive) so the next title starts clean; registers read back"
+  },
+  {
+   "id": "g03_cured_sw_return_to_castle_wolfenstein",
+   "kind": "tool",
+   "require_prev_ran": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "G03: the same windowed probe after reset-engine, no mode set in between: expect 42/0"
+  },
+  {
    "id": "g01_confirm_sw_return_to_castle_wolfenstein",
    "kind": "tool",
    "require_stale": true,
@@ -3555,6 +3855,26 @@
    "note": "windowed D3D after this GL engine, FIFO clean: expect 42/0 (G03 leftover 3D state)"
   },
   {
+   "id": "recover_g03_sw_serious_sam_the_first_encounter",
+   "kind": "recover",
+   "require_prev_failed": true,
+   "note": "G03: the windowed probe failed on a clean FIFO - vcrctl reset-engine (the G01 guard's primitive) so the next title starts clean; registers read back"
+  },
+  {
+   "id": "g03_cured_sw_serious_sam_the_first_encounter",
+   "kind": "tool",
+   "require_prev_ran": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "G03: the same windowed probe after reset-engine, no mode set in between: expect 42/0"
+  },
+  {
    "id": "g01_confirm_sw_serious_sam_the_first_encounter",
    "kind": "tool",
    "require_stale": true,
@@ -3623,6 +3943,26 @@
    ],
    "timeout": 600,
    "note": "windowed D3D after this GL engine, FIFO clean: expect 42/0 (G03 leftover 3D state)"
+  },
+  {
+   "id": "recover_g03_sw_serious_sam_the_second_encounter",
+   "kind": "recover",
+   "require_prev_failed": true,
+   "note": "G03: the windowed probe failed on a clean FIFO - vcrctl reset-engine (the G01 guard's primitive) so the next title starts clean; registers read back"
+  },
+  {
+   "id": "g03_cured_sw_serious_sam_the_second_encounter",
+   "kind": "tool",
+   "require_prev_ran": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "G03: the same windowed probe after reset-engine, no mode set in between: expect 42/0"
   },
   {
    "id": "g01_confirm_sw_serious_sam_the_second_encounter",
@@ -3975,6 +4315,26 @@
    "note": "windowed D3D after this GL engine, FIFO clean: expect 42/0 (G03 leftover 3D state)"
   },
   {
+   "id": "recover_g03_sw_sin",
+   "kind": "recover",
+   "require_prev_failed": true,
+   "note": "G03: the windowed probe failed on a clean FIFO - vcrctl reset-engine (the G01 guard's primitive) so the next title starts clean; registers read back"
+  },
+  {
+   "id": "g03_cured_sw_sin",
+   "kind": "tool",
+   "require_prev_ran": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "G03: the same windowed probe after reset-engine, no mode set in between: expect 42/0"
+  },
+  {
    "id": "g01_confirm_sw_sin",
    "kind": "tool",
    "require_stale": true,
@@ -4043,6 +4403,26 @@
    ],
    "timeout": 600,
    "note": "windowed D3D after this GL engine, FIFO clean: expect 42/0 (G03 leftover 3D state)"
+  },
+  {
+   "id": "recover_g03_sw_soldier_of_fortune_ii",
+   "kind": "recover",
+   "require_prev_failed": true,
+   "note": "G03: the windowed probe failed on a clean FIFO - vcrctl reset-engine (the G01 guard's primitive) so the next title starts clean; registers read back"
+  },
+  {
+   "id": "g03_cured_sw_soldier_of_fortune_ii",
+   "kind": "tool",
+   "require_prev_ran": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "G03: the same windowed probe after reset-engine, no mode set in between: expect 42/0"
   },
   {
    "id": "g01_confirm_sw_soldier_of_fortune_ii",
@@ -4339,6 +4719,26 @@
    "note": "windowed D3D after this GL engine, FIFO clean: expect 42/0 (G03 leftover 3D state)"
   },
   {
+   "id": "recover_g03_sw_tribes_2_solo_and_lan",
+   "kind": "recover",
+   "require_prev_failed": true,
+   "note": "G03: the windowed probe failed on a clean FIFO - vcrctl reset-engine (the G01 guard's primitive) so the next title starts clean; registers read back"
+  },
+  {
+   "id": "g03_cured_sw_tribes_2_solo_and_lan",
+   "kind": "tool",
+   "require_prev_ran": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "G03: the same windowed probe after reset-engine, no mode set in between: expect 42/0"
+  },
+  {
    "id": "g01_confirm_sw_tribes_2_solo_and_lan",
    "kind": "tool",
    "require_stale": true,
@@ -4465,6 +4865,26 @@
    "note": "windowed D3D after this GL engine, FIFO clean: expect 42/0 (G03 leftover 3D state)"
   },
   {
+   "id": "recover_g03_sw_unreal_gold",
+   "kind": "recover",
+   "require_prev_failed": true,
+   "note": "G03: the windowed probe failed on a clean FIFO - vcrctl reset-engine (the G01 guard's primitive) so the next title starts clean; registers read back"
+  },
+  {
+   "id": "g03_cured_sw_unreal_gold",
+   "kind": "tool",
+   "require_prev_ran": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "G03: the same windowed probe after reset-engine, no mode set in between: expect 42/0"
+  },
+  {
    "id": "g01_confirm_sw_unreal_gold",
    "kind": "tool",
    "require_stale": true,
@@ -4533,6 +4953,26 @@
    ],
    "timeout": 600,
    "note": "windowed D3D after this GL engine, FIFO clean: expect 42/0 (G03 leftover 3D state)"
+  },
+  {
+   "id": "recover_g03_sw_unreal_tournament_3dfx_voodoo",
+   "kind": "recover",
+   "require_prev_failed": true,
+   "note": "G03: the windowed probe failed on a clean FIFO - vcrctl reset-engine (the G01 guard's primitive) so the next title starts clean; registers read back"
+  },
+  {
+   "id": "g03_cured_sw_unreal_tournament_3dfx_voodoo",
+   "kind": "tool",
+   "require_prev_ran": true,
+   "argv": [
+    "python3",
+    "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/onbox/d3dprobe_paced.py",
+    "{host}",
+    "render",
+    "-v"
+   ],
+   "timeout": 600,
+   "note": "G03: the same windowed probe after reset-engine, no mode set in between: expect 42/0"
   },
   {
    "id": "g01_confirm_sw_unreal_tournament_3dfx_voodoo",

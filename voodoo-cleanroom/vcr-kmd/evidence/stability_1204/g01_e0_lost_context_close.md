@@ -22,8 +22,11 @@ After each GL title, the runner reads `vcrctl fifo` with nothing on screen.
 | Counter-Strike 1.6 | hl.exe -gl -> system ICD | 3 (timedemo, shot, soak) | 0 |
 | Unreal Tournament 436 | Epic's `OpenGLDrv.dll` -> system ICD | 2 (shot, soak) | **2** (baseSize0 0x1fe, status 0x1f) |
 | RtCW MP | retail `WolfMP.exe` -> system ICD | 1 (soak), closed by the harness's WM_CLOSE when its frame budget ran out (`notes.json`) | **1**, not counted with the own-quit closes |
+| Soldier of Fortune II MP | retail `SoF2MP.exe` -> system ICD | 1 (soak) | 0 |
+| Jedi Academy MP | retail `jamp.exe` -> system ICD | 1 (soak), closed by the harness's WM_CLOSE: its ESC at 58 s landed during the map load and disconnected it (`notes.json`) | **1**, not counted with the own-quit closes |
+| Quake (GLQuake) | `GLQUAKE.EXE` -> system ICD | 1 (timedemo): its scripted `quit` opened the quit menu, the harness's WM_CLOSE raised WinQuake's "Confirm Exit" box, and the close came three hours later when it was answered (section 2a) | **1**, the measured popup trigger |
 
-The campaign continues past these four titles. Each later title's read is in its step's `done.json` (`post.fifo`) and in `REPORT.md`.
+The campaign continues past these titles. Each later title's read is in its step's `done.json` (`post.fifo`) and in `REPORT.md`.
 
 Every Quake III close was the game's own `quit`: `nextdemo "quit"`, or a scripted `quit`. UT99's was its own `Exit` command, bound to F10 by the harness. The harness logged no "still running - WM_CLOSE" line for any of them. So none of these closes was a kill.
 
@@ -97,11 +100,31 @@ So on vcr-kmd, "context lost" means **"this process's window saw a display chang
 *Predicted by the same rule, not yet measured on hardware:* the close also takes the lost branch, leaving the FIFO on, after any of these during a fullscreen Glide session:
 - alt-tab out;
 - a screensaver;
-- a popup that takes the foreground;
+- a popup that takes the foreground - **measured since, section 2a**;
 - any program's mode set;
 - a game's own in-session `ChangeDisplaySettings` (the GLQuake video-menu case in `retro-3dfx/FINDINGS.md`, 2026-10-15).
 
 *Candidate Glide-side complement to the kernel guard (not made):* in the lost-context branch, ask the kernel whether this process is still the exclusive owner and the only one mapped (`HWCEXT_QUERYCONTEXT`, or a new query). If it is, write `cmdFifo0.baseSize = 0` and release exclusive as the idle path does. Today the lost-context close never releases exclusive either; the release happens only when the views are torn down at process exit.
+
+## 2a. Measured: a popup that takes the foreground (GLQuake, 12-04 13:14 - 16:10)
+
+The Quake 1 timedemo step left `GLQUAKE.EXE` running (its harness defect: `notes.json`, fixed in `lan_check.py`). The campaign stopped at 13:15:37. The box was then left untouched until 16:09, and the close was made by answering the dialog. Ring ticks are milliseconds. Evidence: `q1_confirm_exit/` (`ring_after_yes.tsv` - the whole session, read after the exit; `health_after_yes.json`; `before_yes.png`; `reset_engine.json`).
+
+| ring tick | what happened |
+|---|---|
+| 7617064 | GLQuake's own `ChangeDisplaySettings`: mode 155, 1280x960x32 **@60** (no refresh asked) |
+| 7618267 - 7619001 | Glide opens: DirectDraw exclusive, mode 156 1280x960x32@85, `HWCSETEXCLUSIVE`, 4-chip SLI on. Two CRT mode sets 1.2 s apart, the game's and Glide's |
+| 7919470 | +300.5 s, the harness's WM_CLOSE at its time budget. WinQuake answers WM_CLOSE with a `MessageBox` ("Confirm Exit"); GLQuake loses the foreground and restores the desktop mode: `SLI/AA off: display reset`, mode 159 1280x1024x32@85. The session is now lost |
+| 7936408 | pid 204 maps and releases its own 14 views while GLQuake still holds its 14: G01's OWNED case, harmless. By its timing (13:14:52, right after the phase's JSON) and its calls (a Glide init with no window open), this is lan_check's `board_alive`, `glideprobe --noopen`. The process name is not in the ring |
+| 8521626 | +602 s: the 600 s screensaver (`ssstars.scr`) starts; GLQuake logs `DirectDraw exclusive 0` |
+| 18452017 | 16:10:06, "Yes" answered: GLQuake re-sets its own mode 155 (@60) as the dialog closes |
+| 18452689 | +672 ms: `DirectDraw exclusive 0`, `released 14 views`, mode 159. No `HWCRLSEXCLUSIVE`, no "Glide asked" - the lost branch |
+
+Read with nothing on screen afterwards: cmdFifo0 baseSize 0x1fe, status 0x1f, readPtr 0x9423c (**stale**). `vcrctl reset-engine` cured it (baseSize0 0, readPtr 0).
+
+Two more facts from the same three hours:
+- **An idle orphaned FIFO does not stall the 2D engine.** The screensaver drew through the 2D engine for three hours with cmdFifo0 on and idle (0x1f): `2D engine released after 15752278 ops`, no give-up. The 11-12 give-up came from a BUSY FIFO (0xa1f).
+- **Every user close of a WinQuake-derived window takes this path.** A person closing GLQuake's window (Alt+F4 or the taskbar's Close) gets the same "Confirm Exit" box, which deactivates the game before it quits. This is inferred from the WM_CLOSE handler, not measured separately.
 
 ## 3. What it means for the fix
 

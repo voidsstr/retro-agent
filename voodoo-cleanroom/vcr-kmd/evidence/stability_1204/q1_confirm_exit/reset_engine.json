@@ -1,0 +1,29 @@
+{
+ "t": "2026-12-04 16:12:10",
+ "reset_engine": {
+  "cmd": "reset-engine",
+  "ok": true
+ },
+ "after": {
+  "agent": true,
+  "mode": "1280x1024x32@85",
+  "leftovers": [],
+  "fifo": {
+   "status": "0000001f",
+   "cmdBaseAddr0": "00000000",
+   "cmdBaseSize0": "00000000",
+   "cmdRdPtrL0": "00000000",
+   "cmdAMin0": "00000004",
+   "cmdAMax0": "00000004",
+   "cmdFifoDepth0": "00000000",
+   "cmdHoleCnt0": "00000000",
+   "cmdBaseSize1": "00000000",
+   "stale": false
+  }
+ },
+ "after_ring": {
+  "next_seq": 10045,
+  "entries_read": 1,
+  "err_wrn_count": 1
+ }
+}

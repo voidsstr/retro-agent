@@ -1,0 +1,57 @@
+{
+ "t": "2026-12-04 16:11:25",
+ "agent": true,
+ "leftovers": [],
+ "display": {
+  "width": 1280,
+  "height": 1024,
+  "bpp": 32,
+  "refresh": 85
+ },
+ "mode": "1280x1024x32@85",
+ "fifo": {
+  "status": "0000001f",
+  "cmdBaseAddr0": "00000018",
+  "cmdBaseSize0": "000001fe",
+  "cmdRdPtrL0": "0009423c",
+  "cmdAMin0": "00094248",
+  "cmdAMax0": "00094248",
+  "cmdFifoDepth0": "00000000",
+  "cmdHoleCnt0": "00000000",
+  "cmdBaseSize1": "00000000",
+  "stale": true
+ },
+ "ring": {
+  "after": 9688,
+  "next_seq": 10044,
+  "entries_read": 356,
+  "wrapped_past_last_read": false,
+  "err_wrn": [
+   "  9903  7619.033s   dd WRN HWC_REQUEST        00000017 000005ec 00000000 00000001  hwcext 17"
+  ],
+  "err_wrn_count": 1,
+  "close_path_info": [
+   "  9703  7617.095s   dd inf DD_2D              00000001 0000001f efa8b000 00000001  2D engine on (registers at efa8b000, FIFO free when empty 31)",
+   "  9704  7617.095s   dd inf DD_2D              0000000b 00000000 00000020 00000000  text on the engine: off (Diag\\Accel2DText not 1, the default) - EngTextOut",
+   "  9726  7617.111s   dd inf DD_2D              00000002 0000009d 00000000 00000000  2D engine released after 157 ops",
+   "  9810  7618.314s   dd inf DD_2D              00000001 0000001f efa8b000 00000001  2D engine on (registers at efa8b000, FIFO free when empty 31)",
+   "  9811  7618.314s   dd inf DD_2D              0000000b 00000000 00000020 00000000  text on the engine: off (Diag\\Accel2DText not 1, the default) - EngTextOut",
+   "  9833  7618.330s   dd inf DD_2D              00000002 00000025 00000000 00000000  2D engine released after 37 ops",
+   "  9835  7618.376s   dd inf HWC_EXCLUSIVE      00000001 000005ec 00000001 00000000  HWCSETEXCLUSIVE",
+   "  9901  7619.001s   mp inf SLI_DONE           00000001 00000004 00000000 0236ad73  SLI/AA on: 4 chips -> 0, clock 37137779 Hz",
+   "  9904  7919.470s   mp inf SLI_DONE           00000000 00000004 00000000 00000000  SLI/AA off: display reset",
+   "  9909  7919.501s   mp inf SLI_DONE           00000000 00000004 00000000 00000000  SLI/AA off -> 0",
+   "  9921  7919.533s   dd inf DD_2D              00000001 0000001f efa8b000 00000001  2D engine on (registers at efa8b000, FIFO free when empty 31)",
+   "  9922  7919.533s   dd inf DD_2D              0000000b 00000000 00000020 00000000  text on the engine: off (Diag\\Accel2DText not 1, the default) - EngTextOut",
+   "  9944  7919.564s   dd inf DD_2D              00000002 00000000 00000000 00000000  2D engine released after 0 ops",
+   "  9982 18452.048s   dd inf DD_2D              00000001 0000001f efa8b000 00000001  2D engine on (registers at efa8b000, FIFO free when empty 31)",
+   "  9983 18452.048s   dd inf DD_2D              0000000b 00000000 00000020 00000000  text on the engine: off (Diag\\Accel2DText not 1, the default) - EngTextOut",
+   " 10005 18452.048s   dd inf DD_2D              00000002 00f05c56 00000000 00000000  2D engine released after 15752278 ops",
+   " 10020 18452.736s   dd inf DD_2D              00000001 0000001f efa8b000 00000001  2D engine on (registers at efa8b000, FIFO free when empty 31)",
+   " 10021 18452.736s   dd inf DD_2D              0000000b 00000000 00000020 00000000  text on the engine: off (Diag\\Accel2DText not 1, the default) - EngTextOut",
+   " 10043 18452.767s   dd inf DD_2D              00000002 00000021 00000000 00000000  2D engine released after 33 ops"
+  ],
+  "gave_up_2d": []
+ },
+ "after_seq": 9688
+}

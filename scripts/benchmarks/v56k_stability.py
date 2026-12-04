@@ -35,8 +35,11 @@ step; a step with a done.json is skipped on a re-run, so an interrupted
 campaign continues where it stopped.
 
 Conditional steps: `require_stale` (run only when the FIFO is / is not
-stale), `once` + `group` (only the first of a group runs), and
-`require_prev_ran` (only if the step before it ran). `"kind": "recover"`
+stale), `once` + `group` (only the first of a group runs),
+`require_prev_ran` (only if the step before it ran) and
+`require_prev_failed` (only if the step before it ran AND failed, rc != 0 -
+the reset after a G03 residue probe that failed on a clean FIFO, so the
+next title does not inherit the residue). `"kind": "recover"`
 issues `vcrctl reset-engine` (VcrHwResetEngine: baseSize0 = 0, command-
 stream + graphics reset, bounded idle wait) and reads the registers back -
 "it returned OK" is not evidence. When the ring shows the 2D engine gave up
@@ -372,6 +375,12 @@ async def amain(a):
             why = f"group {step.get('group')} already ran once"
         elif step.get("require_prev_ran") and not ran.get(plan["steps"][i - 1]["id"]):
             why = f"previous step {plan['steps'][i - 1]['id']} did not run"
+        elif step.get("require_prev_failed") and not any(
+                s.get("id") == plan["steps"][i - 1]["id"] and not s.get("skipped")
+                and s.get("rc") not in (0, None) for s in summary["steps"]):
+            # a probe that PASSED (or never ran) leaves nothing to reset: a
+            # reset after a pass would hide what the next title inherits
+            why = f"previous step {plan['steps'][i - 1]['id']} did not fail"
         if why:
             summary["steps"] = [s for s in summary["steps"] if s.get("id") != step["id"]]
             summary["steps"].append({"id": step["id"], "skipped": why})
@@ -409,7 +418,12 @@ async def amain(a):
             finding.append(f"STALE FIFO (cmdBaseSize0 {f.get('cmdBaseSize0')}, size1 {f.get('cmdBaseSize1')}, "
                            f"status {f.get('status')}, readPtr {f.get('cmdRdPtrL0')})")
         if step["kind"] == "recover" and f.get("stale") is False:
-            finding.append("reset-engine CURED the stale FIFO (registers read back)")
+            # a G03 reset (require_prev_failed) runs on a FIFO that was never
+            # stale: "cured the stale FIFO" would be a claim about nothing
+            if (rec["pre"].get("fifo") or {}).get("stale"):
+                finding.append("reset-engine CURED the stale FIFO (registers read back)")
+            else:
+                finding.append("reset-engine done on a clean FIFO (G03 reset; FIFO still off)")
         rg = post.get("ring") or {}
         if rg.get("err_wrn_count"):
             finding.append(f"{rg['err_wrn_count']} ERR/WRN in the ring")

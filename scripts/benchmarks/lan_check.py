@@ -796,11 +796,20 @@ class GLQuake(IdTech2):
 
     def script(self, phase, soak_frames, shots, server=None):
         head, w = wait_chain(500)
+        # `quit` is Host_Quit_f, which opens the "really quit? y/n" menu
+        # (M_Menu_Quit_f) unless key_dest is key_console. Nothing sends a key
+        # in these two phases, so key_dest is key_game here and `toggleconsole`
+        # SETS key_console - it would only put the console away if it were
+        # already up, and nothing in them raises it. Without it the menu sat
+        # until the harness's WM_CLOSE raised WinQuake's own "Confirm Exit" box,
+        # which deactivated GLQuake (desktop mode restored, Glide's context
+        # lost) and left it running: 09-28, and 12-04 for three hours on .124,
+        # where the close then left Glide's command FIFO on (G01).
         if phase == "timedemo":
             # the result is printed on the console; photograph it
-            return head + ['timedemo demo1'] + w * 5 + ['screenshot'] + w + ['quit']
+            return head + ['timedemo demo1'] + w * 5 + ['screenshot'] + w + ['toggleconsole', 'quit']
         if phase == "shot":
-            return head + ['playdemo demo2'] + w + ['screenshot'] + w + ['screenshot', 'quit']
+            return head + ['playdemo demo2'] + w + ['screenshot'] + w + ['screenshot', 'toggleconsole', 'quit']
         return self.soak_binds() + [f'connect {server}:{self.port}']
 
     def host_keys(self, phase, soak, shots):

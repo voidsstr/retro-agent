@@ -103,3 +103,81 @@ def test_a_recorded_skip_is_final_on_resume(stab):
     assert guard in src
     assert src.index('if (sdir / "done.json").exists() and not a.redo:') < src.index(guard) < \
         src.index('if step.get("require_stale") is not None')
+
+
+def _run_plan(stab, tmp_path, monkeypatch, steps, rc_of, fifo_stale=False):
+    """amain over a small plan with every box call stubbed: the conditions are
+    what is under test, so the stubs only answer, they never decide."""
+    import json
+    from types import SimpleNamespace
+    resets, ran = [], []
+
+    async def fake_procs(ip):
+        return {4: "System", 800: "retro_agent.exe"}
+
+    async def fake_health(ip, after, baseline, ring_file=None):
+        return {"agent": True, "mode": "1280x1024x32@85", "leftovers": [],
+                "fifo": {"stale": fifo_stale}, "ring": {"next_seq": after + 1, "err_wrn_count": 0}}
+
+    async def fake_text(ip, cmd, timeout=60):
+        return 0, ""
+
+    async def fake_vcrctl(ip, args, timeout=60):
+        resets.append(args)
+        return {"cmd": args, "ok": True}
+
+    def fake_run_tool(argv, logpath, timeout):
+        sid = Path(logpath).parent.name.split("_", 1)[1]
+        ran.append(sid)
+        Path(logpath).write_text("")
+        return rc_of.get(sid, 0), 1
+
+    monkeypatch.setattr(stab, "procs", fake_procs)
+    monkeypatch.setattr(stab, "health", fake_health)
+    monkeypatch.setattr(stab, "text", fake_text)
+    monkeypatch.setattr(stab, "vcrctl_json", fake_vcrctl)
+    monkeypatch.setattr(stab, "run_tool", fake_run_tool)
+    monkeypatch.setattr(stab, "tool_argv", lambda step, host, sdir: ["true"])
+    plan = tmp_path / "plan.json"
+    plan.write_text(json.dumps({"steps": steps}))
+    out = tmp_path / "out"
+    a = SimpleNamespace(plan=str(plan), outdir=str(out), redo_stopped=False, only=None, start=None,
+                        host="h", redo=False)
+    assert asyncio.run(stab.amain(a)) == 0
+    summary = json.loads((out / "summary.json").read_text())
+    return {s["id"]: s for s in summary["steps"]}, resets, ran
+
+
+def test_a_g03_reset_runs_only_after_a_probe_that_failed(stab, tmp_path, monkeypatch):
+    """2026-12-04: after a CLEAN Glide close (Quake II, CS 1.6, SoF2) the windowed
+    D3D probe failed 3/3 with the FIFO off (G03), and nothing reset the engine,
+    so the next D3D title would have inherited the residue. require_prev_failed
+    resets after a failed probe - and only then: a reset after a PASS would hide
+    what the next title inherits."""
+    probe = {"kind": "tool", "require_stale": False, "argv": ["x"]}
+    steps = [dict(probe, id="postgl_d3d_a"),
+             {"id": "recover_g03_a", "kind": "recover", "require_prev_failed": True},
+             {"id": "g03_cured_a", "kind": "tool", "require_prev_ran": True, "argv": ["x"]},
+             dict(probe, id="postgl_d3d_b"),
+             {"id": "recover_g03_b", "kind": "recover", "require_prev_failed": True},
+             {"id": "g03_cured_b", "kind": "tool", "require_prev_ran": True, "argv": ["x"]}]
+    done, resets, ran = _run_plan(stab, tmp_path, monkeypatch, steps, {"postgl_d3d_a": 1})
+    assert resets == ["reset-engine"], "exactly one reset: after the probe that failed"
+    assert ran == ["postgl_d3d_a", "g03_cured_a", "postgl_d3d_b"]
+    assert "skipped" not in done["recover_g03_a"] and "skipped" not in done["g03_cured_a"]
+    assert "did not fail" in done["recover_g03_b"]["skipped"]
+    assert "did not run" in done["g03_cured_b"]["skipped"]
+    # the FIFO was clean before the reset: the finding must not claim a stale FIFO was cured
+    f = " ".join(done["recover_g03_a"]["findings"])
+    assert "G03 reset" in f and "CURED the stale FIFO" not in f, f
+
+
+def test_a_skipped_probe_is_not_a_failed_probe(stab, tmp_path, monkeypatch):
+    """A postgl probe is skipped when the FIFO is stale (G01 owns that case): its
+    recover_g03 must not read the skip as a failure and reset a second time."""
+    steps = [{"id": "postgl_d3d_a", "kind": "tool", "require_stale": False, "argv": ["x"]},
+             {"id": "recover_g03_a", "kind": "recover", "require_prev_failed": True}]
+    done, resets, ran = _run_plan(stab, tmp_path, monkeypatch, steps, {}, fifo_stale=True)
+    assert ran == [] and resets == []
+    assert "step wants False" in done["postgl_d3d_a"]["skipped"]
+    assert "did not fail" in done["recover_g03_a"]["skipped"]
