@@ -106,7 +106,7 @@ def test_the_games_own_quit_goes_first_while_it_has_the_keyboard():
         assert mod.clean_quit_keys([unproven]) is None, unproven
     one = inspect.getsource(mod.run_one)
     quit_at = one.index("keys = clean_quit_keys(left.values())")
-    close_at = one.index('await box.exec_(f"cmd /c taskkill /pid {p} 2>nul", timeout=30)')
+    close_at = one.index('await close_exec(box, f"cmd /c taskkill /pid {p} 2>nul", rec)')
     assert quit_at < close_at
     assert "if not await key_to(box, set(left), k, rec):" in one[quit_at:close_at]
     # each sample now says who had the keyboard before the close
@@ -119,3 +119,54 @@ def test_a_withheld_key_says_whether_the_game_ever_had_the_keyboard():
     one = inspect.getsource(mod.run_one)
     assert "the WM_CLOSE took the game's window and its keyboard" in one
     assert "close keys withheld - game not focused" in one   # still said when it never had it
+
+
+# --- a close command that hangs must not end the sweep (2026-12-04) --------
+#
+# DOSBox running Descent 1 on .124 ignored the sweep's WM_CLOSE; the graceful
+# `taskkill /pid` EXEC did not return within its 30 s, raised TimeoutError,
+# and the traceback ended lan_sweep with the game still on the screen - the
+# ALT+F4 / console / forced close never ran, and a person had to kill it from
+# Task Manager. close_exec() records the failure and lets the close go on.
+
+class HangingBox:
+    def __init__(self, exc):
+        self.exc = exc
+        self.calls = []
+
+    async def exec_(self, command, timeout=60.0):
+        self.calls.append((command, timeout))
+        raise self.exc
+
+
+def test_a_hung_close_command_is_recorded_not_raised():
+    mod = _load()
+    for exc in (TimeoutError(), asyncio.TimeoutError(), ConnectionResetError("reset"),
+                asyncio.IncompleteReadError(b"", 4), mod.bench.RetroProtocolError("ERR")):
+        box, rec = HangingBox(exc), {}
+        out = asyncio.run(mod.close_exec(box, "cmd /c taskkill /pid 1968 2>nul", rec))
+        assert out is None
+        assert len(rec["close_errors"]) == 1 and "taskkill /pid 1968" in rec["close_errors"][0]
+        assert box.calls == [("cmd /c taskkill /pid 1968 2>nul", 30)]
+
+
+def test_a_close_command_that_answers_returns_its_output():
+    mod = _load()
+
+    class OkBox:
+        async def exec_(self, command, timeout=60.0):
+            return "SUCCESS"
+    rec = {}
+    assert asyncio.run(mod.close_exec(OkBox(), "cmd /c taskkill /f /pid 1", rec)) == "SUCCESS"
+    assert "close_errors" not in rec
+
+
+def test_every_close_exec_in_run_one_goes_through_close_exec():
+    mod = _load()
+    one = inspect.getsource(mod.run_one)
+    assert 'await close_exec(box, f"cmd /c taskkill /pid {p} 2>nul", rec)' in one
+    assert 'await close_exec(box, f"cmd /c taskkill /f /pid {p}", rec)' in one
+    # no bare EXEC of taskkill is left on the close path to raise past it
+    assert "box.exec_(f\"cmd /c taskkill" not in one
+    # and a hung close is a finding, not silence
+    assert 'rec.get("close_errors")' in one

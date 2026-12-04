@@ -256,7 +256,7 @@ async def run_one(box, sc, outdir, shots_at, grace):
     settled = not left
     if left:
         for p in left:
-            await box.exec_(f"cmd /c taskkill /pid {p} 2>nul", timeout=30)
+            await close_exec(box, f"cmd /c taskkill /pid {p} 2>nul", rec)
         rec["close_via"] = "WM_CLOSE"
         settled = await settle(grace)
     # A dialog the CLOSE raised. The sample loop only sees dialogs from before
@@ -288,7 +288,7 @@ async def run_one(box, sc, outdir, shots_at, grace):
         rec["forced"] = sorted(set(left.values()))
         rec["force_output"] = []
         for p in left:
-            out = await box.exec_(f"cmd /c taskkill /f /pid {p}", timeout=30)
+            out = await close_exec(box, f"cmd /c taskkill /f /pid {p}", rec)
             rec["force_output"].append(f"{p}: {(out or '').strip()[:160]}")
         await asyncio.sleep(5)
         rec["survived_force"] = await force_close_verified(box, left)
@@ -310,6 +310,8 @@ async def run_one(box, sc, outdir, shots_at, grace):
         bad.append("dialog while closing: " + "; ".join(rec["dialogs_on_close"])[:120])
     if rec.get("drwatson_grew"):
         bad.append("Dr. Watson entry")
+    if rec.get("close_errors"):
+        bad.append("a close command hung or failed: " + "; ".join(rec["close_errors"])[:160])
     if rec.get("forced"):
         bad.append("had to be forced closed")
     if rec.get("survived_force"):
@@ -326,6 +328,26 @@ async def run_one(box, sc, outdir, shots_at, grace):
     fail = rec.get("survived_force") or rec["board"] is False or not rec["agent_alive"]
     rec["verdict"] = "PASS" if not bad else ("FAIL: " if fail else "CHECK: ") + "; ".join(bad)
     return rec
+
+
+async def close_exec(box, cmdline, rec, timeout=30):
+    """An EXEC on the close path that cannot end the sweep.
+
+    A close command can block for its whole timeout: on .124 (2026-12-04)
+    DOSBox running Descent 1 ignored the WM_CLOSE, and the graceful
+    `taskkill /pid` that follows did not return within 30 s - its EXEC raised
+    TimeoutError, the traceback ended the sweep, and the game was left on the
+    screen at 640x480 until someone at the box killed it from Task Manager.
+    The ALT+F4 / console / forced close below never ran. A hung or failed
+    close command is now recorded (`close_errors`) and the close carries on;
+    the post-condition (is the process gone?) decides, not this call."""
+    try:
+        return await box.exec_(cmdline, timeout=timeout)
+    except (asyncio.TimeoutError, TimeoutError, OSError, ConnectionError, EOFError,
+            asyncio.IncompleteReadError, bench.RetroProtocolError) as e:
+        rec.setdefault("close_errors", []).append(
+            "%s: %s %s" % (cmdline, type(e).__name__, str(e)[:120]))
+        return None
 
 
 async def force_close_verified(box, left):
