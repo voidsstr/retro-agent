@@ -107,6 +107,64 @@ would say): the cost is per pixel, in how our HAL lays out memory, more than in
 Dark's overdraw. That contradicts G51's "Direct3D is transport-bound, SLI buys
 nothing today" for this title: SS2 is fill-bound (§2's clock A/B).
 
+### The same cases on Glide, same chip, same driver (2026-12-04, 21:29-21:43)
+
+`glidelab fill` (glidefill branch: `--tex 0|1|2`, `--zt`, `--point`, `--no2ppc`;
+8abb6bd3) runs d3dprobe's cases through OUR h5 Glide (system32 `glide3x.dll`,
+07c96fd9) on OUR vcr-kmd: one chip (cfg 0), 166.806 MHz read before each batch,
+1280x1024x16@85 (Glide opens 16 bpp; 1280x1024@85 is the desktop's own mode, so
+the CRT keeps the timing it already runs), 8 layers, 120 frames. Rows:
+`glidefill_1204.jsonl`, by `tools/glidefill.py`. Glide renders into TILED colour and aux buffers; the HAL
+column is the linear-target table above.
+
+| case | Glide 2PPC | Glide 1PPC (`--no2ppc`) | our D3D HAL | Glide 1PPC / HAL |
+|---|---|---|---|---|
+| untextured, no Z | 1.927 | **0.999** | **0.955** | 1.05 |
+| untextured + Z test/write | 1.656 | 0.941 | 0.360 | **2.6x** |
+| 1 texture, bilinear | 1.465 | 0.938 | 0.452 | **2.1x** |
+| 1 texture, point | 1.465 | | 0.456 | |
+| 2 textures (always 1PPC in Glide) | 0.841 | | 0.400 | **2.1x** |
+| 1 texture + Z | 0.891 | 0.851 | 0.236 | **3.6x** |
+| 2 textures + Z (always 1PPC) | 0.625 | | 0.242 (1024x768) | **2.6x** |
+| untextured + alpha blend | 1.788 | | 0.468 | |
+
+**One pixel a clock, flat: the two are the same chip (0.999 vs 0.955).** The gap
+opens with every memory stream a pixel adds. The HAL behaves like ~1 memory access
+a clock - blend (2 streams) 0.47, Z (3) 0.36, texture + Z (4) 0.24 - while Glide,
+at ONE pixel a clock, keeps Z alone at 0.94, a texture at 0.94 and texture + Z at
+0.85. **2PPC is not the gap for SS2's kind of pixel**: it adds 5 % to texture + Z
+(0.891 vs 0.851) and nothing to multi-texture, which Glide runs at 1PPC anyway.
+What is left is the buffer layout - tiled in Glide, linear in the HAL - the
+strongest remaining candidate (inferred until the tiled-target lab A/B runs on the
+HAL itself). If the HAL's texture + Z cost fell to Glide's, SS2's fill share of a
+frame would shrink ~3x; what then bounds it (CPU, transport) is not measured.
+
+Not quite the same work, and in which direction: Glide's texture modulates a
+constant colour (d3dprobe's an iterated diffuse); Glide's rows without Z have no
+per-frame clear while d3dprobe's carry one colour clear a frame (at most 1/9 of the
+work at 8 layers, so those HAL rows read up to ~11 % low - nowhere near 2-3.6x);
+both map the texture 1:1 over the window, and both Z cases read, pass and write
+every pixel (Glide: 16-bit LEQUAL against a 0xffff clear).
+
+**Two traps on the way, both fixed:**
+* **The first 10 Glide rows were retrace counts.** `.124` holds
+  `FX_GLIDE_SWAPINTERVAL=1` in its machine AND user environment (the stability
+  campaign's vsync for the games), and h5 Glide lets a value >= 0 replace every
+  `grBufferSwap`'s own interval (`gpci.c:1868`, `gglide.c:2749`), so fill's
+  `grBufferSwap(0)` waited for the retrace: 28.35 / 21.26 / 14.17 / 12.15 / 9.45
+  fps = 85/3, /4, /6, /7, /9. They stay in the file (tagged glidelab 870dc406) as
+  lower bounds; glidelab now pins `-1`, Glide's own "honour the app" default, in
+  every run, and reports a value the box held as `inherited_swapinterval`.
+  **A Glide fill number whose fps is refresh/k for a whole k is suspect.**
+* **`glidelab_run.py`'s default `--glide` is gone from `.124`**:
+  `C:\Games\Quake2Complete\glide3x.dll` was moved aside (`glide3x_38a891e8.bak`);
+  our h5 build is system32's. The first try failed at LoadLibrary (error 126, before
+  any mode set) and its RESULT was not valid JSON (the path's backslashes) - fixed
+  in 8abb6bd3. Pass `--glide C:\WINDOWS\system32\glide3x.dll` on `.124`.
+
+After the 22 Glide sessions `vcrctl reset-engine` ran (G03: Glide leaves the 3D
+state a later D3D title inherits); the FIFO read clean.
+
 ### 32 bits a pixel costs twice as much (2026-12-04, 19:21-19:26)
 
 Same tool and conditions (one chip, 166.806 MHz read before each set, `--novsync`,
@@ -162,7 +220,9 @@ PE/md5 tables it rests on.
 * `tools/` — the scripts that produced this (`ss2.py` drives the box one step at a
   time with the foreground checked before every key/click; `timedrun.sh`;
   `fpsring.py` computes fps from a ring dump; `hudburst.py`; `fillrun.py` runs
-  the fill cases and appends every RESULT to `fill_1204.jsonl`).
+  the fill cases and appends every RESULT to `fill_1204.jsonl`; `glidefill.py`
+  runs the same cases on Glide through the glidefill branch's `glidelab_run.py`
+  and appends to `glidefill_1204.jsonl`).
 * `configs/` — every `cam.cfg`/`shock.cfg` variant used, as copied off the box.
   `shock.cfg` is the staged original (md5 63c57511572aa5158b199bd662006ce4).
   `cam.cfg` (md5 ef4e6046bf229251d9b92e81bc6e1644, `game_screen_size 1024 768`)
