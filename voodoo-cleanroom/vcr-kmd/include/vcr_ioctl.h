@@ -421,7 +421,9 @@ typedef struct vcr_clock_res {
 
 /* IOCTL_VCR_FIFO_GUARD / VCR_ESC_FIFO: chip 0's command FIFOs, and the stale
  * command FIFO guard (G01, d3d-plan M1.1; the decision and the VCR_FG_*
- * codes are include/vcr_fifoguard.h). QUERY reads and changes nothing. GUARD
+ * codes are include/vcr_fifoguard.h). QUERY writes no register and forgets no
+ * slot; finding both FIFOs off, it ends the failed-reset count as a GUARD
+ * does (vcr_fifo_fails_next - the display DLL's both-off report). GUARD
  * turns cmdFifo0 AND cmdFifo1 off with the engine reset, only on
  * vcr_fifo_guard's VCR_FG_RESET: Diag\D3DSafe bit 0 set (or where =
  * VCR_FG_AT_TOOL, an operator's vcrctl fifo --guard), no live process holding
@@ -470,7 +472,9 @@ typedef struct vcr_fifo_guard_res {
     vcr_u32 nchips;             /* chips on the board: slave_basesize[0 .. nchips - 2] are real */
     vcr_u32 slave_basesize[VCR_MAX_CHIPS - 1];  /* chips 1-3: cmdFifo0.baseSize, read only */
     vcr_u32 resets;             /* guard resets since boot */
-    vcr_u32 fails;              /* failed guard resets in a row (VCR_FG_MAX_FAILS stops them) */
+    vcr_u32 fails;              /* failed guard resets in a row (VCR_FG_MAX_FAILS stops them),
+                                 * after this request: the display DLL tells the miniport the
+                                 * FIFOs are off again while this is not 0 */
     vcr_u32 refusals;           /* GUARD requests since boot that found a FIFO on and wrote nothing */
     vcr_u32 nslots;             /* slot[0 .. nslots - 1] are filled (appended before any build
                                  * shipped: every field above kept its offset) */

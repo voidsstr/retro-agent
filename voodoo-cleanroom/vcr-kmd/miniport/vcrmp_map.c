@@ -25,16 +25,23 @@
  * pid - and proc_find asks the same before it hands a full table's slot to
  * a new process. The EPROCESS the slot stored is compared as a pointer and NEVER
  * dereferenced - it may be freed pool by now. Alive = the same object with
- * the same create time whose exit status is still STATUS_PENDING
- * (vcr_proc_verdict); a terminated process that some handle still keeps (a
- * zombie) is gone. Every object the lookup hands back is dereferenced again
- * on every path, after the last read of it. PASSIVE_LEVEL only - StartIO;
- * above it nothing is looked up and the answer is ALIVE: what cannot be
- * proven dead is an owner, so the guard writes nothing. */
+ * the same create time, not signaled, whose exit status is still
+ * STATUS_PENDING (vcr_proc_verdict); a terminated process that some handle
+ * still keeps (a zombie) is gone. The signaled test is a wait with a ZERO
+ * timeout - a test, never a wait: STATUS_SUCCESS once the process has
+ * terminated, STATUS_TIMEOUT while it runs. It catches the zombie whose exit
+ * code is 259 (STILL_ACTIVE = STATUS_PENDING), which the exit-status test
+ * alone took for a live owner for good (review round 2); the exit-status
+ * test stays, for the moment between the last thread's exit and the signal.
+ * Every object the lookup hands back is dereferenced again on every path,
+ * after the last use of it. PASSIVE_LEVEL only - StartIO; above it nothing
+ * is looked up and the answer is ALIVE: what cannot be proven dead is an
+ * owner, so the guard writes nothing. */
 static ULONG vcr_proc_alive(const VCR_PROC *p)
 {
     PVOID ep = NULL;
-    ULONG found, same_object = 0, same_ctime = 0, exit_pending = 0;
+    LARGE_INTEGER zero;
+    ULONG found, same_object = 0, same_ctime = 0, exit_pending = 0, signaled = 0;
 
     if (KeGetCurrentIrql() != VCR_PASSIVE_LEVEL)
         return VCR_PROC_ALIVE;
@@ -43,9 +50,12 @@ static ULONG vcr_proc_alive(const VCR_PROC *p)
         same_object = ep == p->eprocess;
         same_ctime = PsGetProcessCreateTimeQuadPart(ep) == p->created;
         exit_pending = PsGetProcessExitStatus(ep) == VCR_STATUS_PENDING;
+        zero.QuadPart = 0;
+        signaled = KeWaitForSingleObject(ep, VCR_WAIT_EXECUTIVE, VCR_KERNEL_MODE, FALSE, &zero) ==
+                   VCR_STATUS_SUCCESS;
         ObfDereferenceObject(ep);           /* the lookup's reference - ours to drop */
     }
-    return vcr_proc_verdict(found, same_object, same_ctime, exit_pending);
+    return vcr_proc_verdict(found, same_object, same_ctime, exit_pending, signaled);
 }
 
 static const char *proc_gone_why(ULONG why)

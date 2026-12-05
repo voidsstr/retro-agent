@@ -565,27 +565,51 @@ static void fg_log(VCR_PDEV *pd, ULONG where, ULONG r)
           pd->fg_bs >> 16, pd->fg_owner);
 }
 
-/* one IOCTL_VCR_FIFO_GUARD; 0 = no answer (logged once per PDEV - fg_logged[0],
- * no site is 0): with a FIFO on, no answer is a blocking one, never "draw as
- * before" */
+/* one IOCTL_VCR_FIFO_GUARD; 0 = no answer - a failed IOCTL or a short one
+ * (logged once per PDEV - fg_logged[0], no site is 0): with a FIFO on, no
+ * answer is a blocking one, never "draw as before" */
 static int fg_ask(VCR_PDEV *pd, vcr_fifo_guard_req *rq, vcr_fifo_guard_res *rs, ULONG bs0,
                   ULONG bs1)
 {
     DWORD rc, got = 0;
+    ULONG on;
     memset(rs, 0, sizeof *rs);
     rc = VcrIoctl(pd->hDriver, IOCTL_VCR_FIFO_GUARD, rq, sizeof *rq, rs, sizeof *rs, &got);
     if (!rc && got >= sizeof *rs)
         return 1;
     if (!pd->fg_logged[0]) {
+        on = vcr_fifo_on(bs0) || vcr_fifo_on(bs1);
         pd->fg_logged[0] = 1;
         VcrDd(VCR_LV_ERROR, VCR_EV_DD_ENGINE, VCR_DDE_FG_ASKED,
-              rq->where | (VCR_FG_RESET_FAILED << 8), pd->fg_bs, 0,
-              "stale command FIFO guard at %s: a FIFO is on (cmdFifo0 baseSize "
-              "%x, cmdFifo1 %x) and IOCTL_VCR_FIFO_GUARD (op %u) failed (%u, %u bytes back) - "
-              "taken as RESET FAILED, Direct3D stays off it", fg_where(rq->where), bs0, bs1,
-              rq->op, rc, got);
+              rq->where | ((on ? VCR_FG_RESET_FAILED : VCR_FG_NOTHING) << 8), pd->fg_bs, 0,
+              "stale command FIFO guard at %s: IOCTL_VCR_FIFO_GUARD (op %u) failed (%u, %u "
+              "bytes back) with cmdFifo0 baseSize %x, cmdFifo1 %x - %s", fg_where(rq->where),
+              rq->op, rc, got, bs0, bs1, on ? "a FIFO is on: taken as RESET FAILED, Direct3D "
+              "stays off it" : "both off, and the miniport was not told: a give-up it holds "
+              "stays");
     }
     return 0;
+}
+
+/* both FIFOs read off at a site, and pd->fg_tell says the miniport may still
+ * hold a failed-reset count (vcr_fifo_tell_off): ONE QUERY tells it - reads
+ * only; the miniport reads both words itself, and finding them off ends the
+ * count, a give-up included (vcr_fifo_fails_next). Without it a give-up
+ * outlived the FIFO it was about: this PDEV's both-off checks ask nothing,
+ * and every later stale FIFO was refused GAVE_UP for good (review round 2).
+ * Its answer says whether anything is left to tell; no answer ends the
+ * telling (fg_ask logs it once) - never an IOCTL per call. The caller's
+ * request and answer are reused: no second answer on the kernel stack. */
+static void fg_tell_off(VCR_PDEV *pd, vcr_fifo_guard_req *rq, vcr_fifo_guard_res *rs,
+                        ULONG where, ULONG bs0, ULONG bs1)
+{
+    memset(rq, 0, sizeof *rq);
+    rq->size = sizeof *rq;
+    rq->op = VCR_FG_OP_QUERY;
+    rq->where = where;
+    rq->pid = (ULONG)(ULONG_PTR)EngGetCurrentProcessId();
+    rq->excl_pid = pd->exclusive_pid;
+    pd->fg_tell = fg_ask(pd, rq, rs, bs0, bs1) && rs->fails != 0;
 }
 
 /* the check, at a VCR_FG_AT_* site; answers VCR_FG_* (vcr_fifo_blocked says
@@ -604,11 +628,15 @@ ULONG VcrDdFifoGuard(VCR_PDEV *pd, ULONG where)
     pd->fg_owner = 0;
     /* the shared decision with what this PDEV can see; the miniport counts
      * the live owners and the SLI chips. NOTHING - both off - is the normal
-     * case: two reads and nothing else. NO_BUS: a dead read is not an
-     * enabled FIFO, and nothing is asked of a chip that answers all-ones */
+     * case: two reads and nothing else, unless the miniport may still hold a
+     * failed-reset count - then one QUERY tells it they are off. NO_BUS: a
+     * dead read is not an enabled FIFO, and nothing is asked of a chip that
+     * answers all-ones */
     r = vcr_fifo_guard(1, bs0, bs1, 0, 0, 0);
     if (r != VCR_FG_RESET) {
-        if (r != VCR_FG_NOTHING)
+        if (vcr_fifo_tell_off(r, pd->fg_tell))
+            fg_tell_off(pd, &rq, &rs, where, bs0, bs1);
+        else if (r != VCR_FG_NOTHING)
             fg_log(pd, where, r);
         return r;
     }
@@ -632,16 +660,21 @@ ULONG VcrDdFifoGuard(VCR_PDEV *pd, ULONG where)
      * for (up to SPIN_CAP reads): a FIFO a live mapping owns is refused at
      * every DrawPrimitives2 and Clear2 call while it lasts, and none of those
      * may cost a spin. The GUARD then decides again from its own reads. */
-    if (!fg_ask(pd, &rq, &rs, bs0, bs1))
+    if (!fg_ask(pd, &rq, &rs, bs0, bs1)) {
+        pd->fg_tell = 1;                /* no answer: what the miniport counts is unknown */
         return VCR_FG_RESET_FAILED;
+    }
     if (rs.result == VCR_FG_RESET) {
         if (where != VCR_FG_AT_STALL)   /* at a stall that wait has just run out */
             fifo_quiesce(pd);
         rq.op = VCR_FG_OP_GUARD;
-        if (!fg_ask(pd, &rq, &rs, bs0, bs1))
+        if (!fg_ask(pd, &rq, &rs, bs0, bs1)) {
+            pd->fg_tell = 1;
             return VCR_FG_RESET_FAILED;
+        }
     }
     pd->fg_owner = rs.owner_pid;
+    pd->fg_tell = rs.fails != 0;        /* the miniport's failed-reset count, as it answered */
     /* only a GUARD's answer can be RESET here (a QUERY's RESET was replaced
      * by the GUARD's own); RESET_FAILED is a reset that ran */
     if (rs.result == VCR_FG_RESET || rs.result == VCR_FG_RESET_FAILED)
@@ -662,7 +695,8 @@ ULONG VcrDdFifoGuard(VCR_PDEV *pd, ULONG where)
  * Before a GUARD our own queued work drains, as at the sites; after one
  * that reset, the PDEV forgets what it knew - armed or not, the chip WAS
  * reset. A short request goes through as it came, for the miniport to
- * answer BAD_REQUEST. */
+ * answer BAD_REQUEST. Every whole answer, a QUERY's too, tells this PDEV the
+ * miniport's failed-reset count (pd->fg_tell). */
 ULONG VcrDdFifoEscape(VCR_PDEV *pd, ULONG cjIn, PVOID pvIn, ULONG cjOut, PVOID pvOut)
 {
     vcr_fifo_guard_req rq;
@@ -689,8 +723,10 @@ ULONG VcrDdFifoEscape(VCR_PDEV *pd, ULONG cjIn, PVOID pvIn, ULONG cjOut, PVOID p
     rc = VcrIoctl(pd->hDriver, IOCTL_VCR_FIFO_GUARD, in, inlen, pvOut, cjOut, &got);
     if (rc)
         return 0;
+    if (got >= sizeof *rs)
+        pd->fg_tell = rs->fails != 0;   /* the miniport's failed-reset count, as it answered */
     if (got < sizeof *rs || (!guard && !held))
-        return got;                 /* a QUERY: reads only, nothing to note */
+        return got;                 /* a QUERY: reads only, nothing more to note */
     pd->fg_bs = (rs->fifo[0].basesize & 0xffffu) | (rs->fifo[1].basesize << 16);
     pd->fg_owner = rs->owner_pid;
     if (held && rs->result == VCR_FG_RESET) {
@@ -755,6 +791,10 @@ void VcrDd2dInit(VCR_PDEV *pd)
         safe = VCR_INFO_HAS(info, d3dsafe) ? info.d3dsafe : 0;
         feat = VCR_INFO_HAS(info, d3dfeat) ? info.d3dfeat : 0;
         pd->fifo_guard = (safe & VCR_D3DSAFE_FIFO) ? 1 : 0;
+        /* a new PDEV has heard nothing of a failed-reset count the miniport
+         * may hold (its mode set's own GUARD answered the kernel): its first
+         * check that reads both FIFOs off tells it, one QUERY */
+        pd->fg_tell = pd->fifo_guard;
         if (safe || feat)
             VcrDd(VCR_LV_INFO, VCR_EV_DD_ENGINE, VCR_DDE_ARMED, safe, feat,
                   safe & ~VCR_D3DSAFE_IMPLEMENTED,

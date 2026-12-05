@@ -3,7 +3,8 @@
  * The stale command FIFO guard's decision (voodoo-cleanroom/vcr-kmd/include/
  * vcr_fifoguard.h: vcr_fifo_guard, vcr_fifo_after_reset, vcr_fifo_window /
  * vcr_fifo_overlaps, vcr_proc_verdict, vcr_fifo_blocked,
- * vcr_fifo_stall_recoverable, vcr_fifo_quiet). G01 / docs/d3d-plan.md M1.1,
+ * vcr_fifo_stall_recoverable, vcr_fifo_quiet, vcr_fifo_fails_next,
+ * vcr_fifo_tell_off). G01 / docs/d3d-plan.md M1.1,
  * Diag\D3DSafe bit 0 (vcr_ioctl.h VCR_D3DSAFE_FIFO), 2026-12-04, clean-room
  * lane. Stage A: the header and this test land first and NOTHING CALLS THEM
  * YET - the miniport (voodoo_program, the guard IOCTL) and the display DLL
@@ -253,6 +254,55 @@ TEST(a_cure_that_leaves_cmdfifo1_on_is_a_failure_not_a_loop) {
     CHECK_EQ_U(vcr_fifo_guard(1, 0x1fe, 0, 0, 0, 2), VCR_FG_GAVE_UP);
 }
 
+TEST(a_give_up_ends_when_any_check_finds_both_fifos_off) {
+    /* review round 2: VCR_FG_MAX_FAILS failed resets in a row stop the writes
+     * (GAVE_UP) "until a check finds both FIFOs off". The display DLL's check
+     * finds both off from its OWN two reads and decides NOTHING without asking
+     * the miniport, and the miniport ended the count only on a GUARD's
+     * NOTHING - which never came. So one give-up outlived the FIFO it was
+     * about and refused every later stale FIFO. */
+    unsigned fails = 0, local, r, round1_fails;
+    /* two cures that did not take (cmdFifo1 stuck on, say) */
+    fails = vcr_fifo_fails_next(fails, VCR_FG_RESET_FAILED, 1);
+    CHECK_EQ_U(fails, 1u);
+    fails = vcr_fifo_fails_next(fails, VCR_FG_RESET_FAILED, 1);
+    CHECK_EQ_U(fails, 2u);
+    CHECK_EQ_U(vcr_fifo_guard(1, 0x1fe, 0x100, 0, 0, fails), VCR_FG_GAVE_UP);
+    /* refusals and queries that find a FIFO on leave the count alone */
+    CHECK_EQ_U(vcr_fifo_fails_next(fails, VCR_FG_GAVE_UP, 0), 2u);
+    CHECK_EQ_U(vcr_fifo_fails_next(fails, VCR_FG_RESET, 0), 2u);   /* a QUERY's "would reset" */
+    CHECK_EQ_U(vcr_fifo_fails_next(fails, VCR_FG_OWNED, 0), 2u);
+    CHECK_EQ_U(vcr_fifo_fails_next(fails, VCR_FG_NO_BUS, 0), 2u);
+    CHECK_EQ_U(vcr_fifo_fails_next(fails, VCR_FG_UNARMED, 0), 2u);
+    /* later both FIFOs are off (a clean Glide close, a busy reset, vcrctl
+     * reset-engine). The display's check, as round 1 had it: NOTHING,
+     * nothing asked - and the miniport's count stays */
+    local = vcr_fifo_guard(1, 0, 0, 0, 0, 0);
+    CHECK_EQ_U(local, VCR_FG_NOTHING);
+    round1_fails = fails;
+    /* NEW: the PDEV heard a count (res.fails 2), so that NOTHING tells it -
+     * one QUERY; the miniport reads both off itself and the count ends */
+    CHECK_EQ_U(vcr_fifo_tell_off(local, fails != 0), 1u);
+    r = vcr_fifo_guard(1, 0, 0, 0, 0, fails);
+    CHECK_EQ_U(r, VCR_FG_NOTHING);
+    fails = vcr_fifo_fails_next(fails, r, 0);
+    CHECK_EQ_U(fails, 0u);
+    /* the next Glide close that leaves a FIFO on is reset again - round 1
+     * refused it, GAVE_UP, Direct3D skipped for good */
+    CHECK_EQ_U(vcr_fifo_guard(1, 0x1fe, 0, 0, 0, fails), VCR_FG_RESET);
+    CHECK_EQ_U(vcr_fifo_guard(1, 0x1fe, 0, 0, 0, round1_fails), VCR_FG_GAVE_UP);
+    /* nothing to tell: no count heard, or a FIFO on (that is asked about
+     * anyway), or a dead read (nothing is asked of a dead bus) */
+    CHECK_EQ_U(vcr_fifo_tell_off(VCR_FG_NOTHING, 0), 0u);
+    CHECK_EQ_U(vcr_fifo_tell_off(VCR_FG_RESET, 1), 0u);
+    CHECK_EQ_U(vcr_fifo_tell_off(VCR_FG_NO_BUS, 1), 0u);
+    /* the cure's own accounting is as before: a reset that works ends the
+     * count, one that fails adds to it */
+    CHECK_EQ_U(vcr_fifo_fails_next(1, VCR_FG_RESET, 1), 0u);
+    CHECK_EQ_U(vcr_fifo_fails_next(1, VCR_FG_RESET_FAILED, 1), 2u);
+    CHECK_EQ_U(vcr_fifo_fails_next(0, VCR_FG_NOTHING, 0), 0u);
+}
+
 TEST(a_dead_read_is_not_an_enabled_fifo) {
     /* all-ones = no chip answered: bit 8 is set in it, so this check must
      * come first or a dead bus would be "reset" */
@@ -270,31 +320,53 @@ TEST(liveness_needs_the_same_process_the_same_birth_and_no_exit) {
     /* OLD: the mapping table (vcrmp_map.c) never asks - a killed Glide
      * program's slot stays until the table is full, so counting slots would
      * call its FIFO owned forever. NEW: only the verdict's ALIVE counts. */
-    static const struct { unsigned nva, found, same_obj, same_ctime, pending; } slot[] = {
-        { 14, 1, 1, 1, 0 },     /* killed, still referenced by a handle: a zombie */
-        {  3, 0, 0, 0, 0 },     /* gone: no process has the pid */
-        {  2, 1, 0, 1, 1 },     /* the pid now belongs to another process */
-        {  0, 1, 1, 1, 1 },     /* alive but unmapped: not an owner */
+    static const struct { unsigned nva, found, same_obj, same_ctime, pending, signaled; } slot[] = {
+        { 14, 1, 1, 1, 0, 1 },  /* killed, still referenced by a handle: a zombie */
+        {  3, 0, 0, 0, 0, 0 },  /* gone: no process has the pid */
+        {  2, 1, 0, 1, 1, 0 },  /* the pid now belongs to another process */
+        {  0, 1, 1, 1, 1, 0 },  /* alive but unmapped: not an owner */
+        {  5, 1, 1, 1, 1, 1 },  /* exited with code 259 (STILL_ACTIVE): a zombie as well */
     };
-    unsigned i, old_owners = 0, owners = 0;
+    unsigned i, old_owners = 0, owners = 0, round1_owners = 0;
     for (i = 0; i < sizeof slot / sizeof slot[0]; i++) {
         if (!slot[i].nva)
             continue;
         old_owners++;
         if (vcr_proc_verdict(slot[i].found, slot[i].same_obj, slot[i].same_ctime,
-                             slot[i].pending) == VCR_PROC_ALIVE)
+                             slot[i].pending, slot[i].signaled) == VCR_PROC_ALIVE)
             owners++;
+        /* review round 1 judged the exit status alone (signaled was not an input) */
+        if (vcr_proc_verdict(slot[i].found, slot[i].same_obj, slot[i].same_ctime,
+                             slot[i].pending, 0) == VCR_PROC_ALIVE)
+            round1_owners++;
     }
-    CHECK_EQ_U(old_owners, 3u);
+    CHECK_EQ_U(old_owners, 4u);
     CHECK_EQ_U(vcr_fifo_guard(1, 0x1fe, 0, old_owners, 0, 0), VCR_FG_OWNED);   /* never cured */
+    CHECK_EQ_U(round1_owners, 1u);
+    CHECK_EQ_U(vcr_fifo_guard(1, 0x1fe, 0, round1_owners, 0, 0), VCR_FG_OWNED);  /* the 259 zombie */
     CHECK_EQ_U(owners, 0u);
     CHECK_EQ_U(vcr_fifo_guard(1, 0x1fe, 0, owners, 0, 0), VCR_FG_RESET);
     /* each verdict, and the 406 'why' numbers */
-    CHECK_EQ_U(vcr_proc_verdict(1, 1, 1, 1), VCR_PROC_ALIVE);
-    CHECK_EQ_U(vcr_proc_verdict(0, 1, 1, 1), VCR_PROC_GONE_NONE);
-    CHECK_EQ_U(vcr_proc_verdict(1, 0, 1, 1), VCR_PROC_GONE_REUSED);
-    CHECK_EQ_U(vcr_proc_verdict(1, 1, 0, 1), VCR_PROC_GONE_REUSED);
-    CHECK_EQ_U(vcr_proc_verdict(1, 1, 1, 0), VCR_PROC_GONE_EXITED);
+    CHECK_EQ_U(vcr_proc_verdict(1, 1, 1, 1, 0), VCR_PROC_ALIVE);
+    CHECK_EQ_U(vcr_proc_verdict(0, 1, 1, 1, 0), VCR_PROC_GONE_NONE);
+    CHECK_EQ_U(vcr_proc_verdict(1, 0, 1, 1, 0), VCR_PROC_GONE_REUSED);
+    CHECK_EQ_U(vcr_proc_verdict(1, 1, 0, 1, 0), VCR_PROC_GONE_REUSED);
+    CHECK_EQ_U(vcr_proc_verdict(1, 1, 1, 0, 0), VCR_PROC_GONE_EXITED);  /* exit status set, not yet signaled */
+    CHECK_EQ_U(vcr_proc_verdict(1, 1, 1, 0, 1), VCR_PROC_GONE_EXITED);  /* terminated, any exit code */
+    /* review round 2: a process that ended with ExitProcess(259) reads an
+     * exit status of 259 - which IS STATUS_PENDING (0x103) - for good, so
+     * vcr_proc_alive's exit-status test says pending; only the process
+     * object's signal says it is gone. Round 1 had no such input and called
+     * it alive: an owner forever, its stale FIFO OWNED for good */
+    {
+        const unsigned exit_code = 259u, status_pending = 0x103u;
+        CHECK_EQ_U(exit_code, status_pending);
+        CHECK_EQ_U(vcr_proc_verdict(1, 1, 1, exit_code == status_pending, 0), VCR_PROC_ALIVE);
+        CHECK_EQ_U(vcr_proc_verdict(1, 1, 1, exit_code == status_pending, 1), VCR_PROC_GONE_EXITED);
+    }
+    /* an object or a birth that differs outranks the exit tests */
+    CHECK_EQ_U(vcr_proc_verdict(1, 0, 1, 1, 1), VCR_PROC_GONE_REUSED);
+    CHECK_EQ_U(vcr_proc_verdict(0, 0, 0, 0, 1), VCR_PROC_GONE_NONE);
     CHECK_EQ_U(VCR_PROC_ALIVE, 0u);
     CHECK_EQ_U(VCR_PROC_GONE_NONE, 1u);
     CHECK_EQ_U(VCR_PROC_GONE_REUSED, 2u);
@@ -345,6 +417,7 @@ MUNIT_MAIN("vcr-kmd stale command FIFO guard (G01)", {
     RUN(a_live_owner_live_sli_or_the_switch_off_is_never_reset);
     RUN(the_enable_bit_alone_decides_and_cmdfifo1_counts);
     RUN(a_cure_that_leaves_cmdfifo1_on_is_a_failure_not_a_loop);
+    RUN(a_give_up_ends_when_any_check_finds_both_fifos_off);
     RUN(a_dead_read_is_not_an_enabled_fifo);
     RUN(liveness_needs_the_same_process_the_same_birth_and_no_exit);
     RUN(direct3d_refuses_or_skips_on_every_refusal_and_draws_as_today_unarmed);

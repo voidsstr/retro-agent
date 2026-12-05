@@ -87,6 +87,10 @@ typedef struct VCR_PDEV {
     ULONG       fg_bs;              /* the last check's baseSize words: cmdFifo0 | cmdFifo1 << 16 */
     ULONG       fg_owner;           /* ... and the Glide owner its answer named, 0 = none */
     ULONG       fg_logged[16];      /* per VCR_FG_AT_* site: the VCR_FG_* answers logged, a bit each */
+    ULONG       fg_tell;            /* 1 = the miniport may hold a failed-reset count this PDEV
+                                     * has not told it is over (its last answer carried one, or a
+                                     * mode set ran its own GUARD): the next check that reads both
+                                     * FIFOs off tells it, one QUERY (vcr_fifo_tell_off) */
     /* the text path (vcrdd_punt.c DrvTextOut, include/vcr_text.h) */
     ULONG       text_off;           /* not Diag\\Accel2DText = 1 (the default): EngTextOut as before */
     ULONG       pat_on, line_on;    /* Diag\\Accel2DPattern / Accel2DLine (default on; 0 = off) */
@@ -148,7 +152,9 @@ ULONG VcrDdGlideReset3d(VCR_PDEV *pd, ULONG *detail);
  * VCR_FG_AT_* site and answers VCR_FG_*: unarmed (pd->fifo_guard 0) it
  * returns VCR_FG_NOTHING as its FIRST statement, before any register read;
  * armed, two reads (chip 0's cmdFifo0/1 baseSize) and, only with one of
- * them on, the miniport's IOCTL_VCR_FIFO_GUARD. VcrDdEngineWasReset forgets
+ * them on, the miniport's IOCTL_VCR_FIFO_GUARD - or, with both off and
+ * pd->fg_tell set, one QUERY that ends the miniport's give-up (review
+ * round 2). VcrDdEngineWasReset forgets
  * what the PDEV knew about a chip whose engine was reset (the fog table, a
  * queued operation; the PCI FIFO's free count is learned again when the
  * chip is idle) and moves g_vcr_eng_resets, which every Direct3D context

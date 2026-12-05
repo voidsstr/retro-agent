@@ -73,15 +73,24 @@ PVOID NTAPI PsGetCurrentProcess(VOID);
 LONGLONG NTAPI PsGetProcessCreateTimeQuadPart(PVOID Process);
 ULONG __cdecl DbgPrint(const char *, ...);
 UCHAR NTAPI KeGetCurrentIrql(VOID);
-/* ntoskrnl (XP SP3 exports all three; tools/xp_exports/ntoskrnl.exe.txt): the
+/* ntoskrnl (XP SP3 exports all four; tools/xp_exports/ntoskrnl.exe.txt): the
  * stale command FIFO guard asks whether the process behind a Glide mapping
  * slot is still alive (vcrmp_map.c vcr_proc_alive). PASSIVE_LEVEL only, and
  * every object PsLookupProcessByProcessId hands back is dereferenced again;
- * a slot's own stored EPROCESS is only ever compared, never dereferenced. */
+ * a slot's own stored EPROCESS is only ever compared, never dereferenced.
+ * KeWaitForSingleObject is wdm.h's, which does not coexist with miniport.h:
+ * WaitReason is a KWAIT_REASON and WaitMode a KPROCESSOR_MODE (a CCHAR), each
+ * passed in its own stack slot. Only ever called with a ZERO timeout - a test
+ * of the process object's signal state, never a wait. */
 NTSTATUS NTAPI PsLookupProcessByProcessId(HANDLE ProcessId, PVOID *Process);
 NTSTATUS NTAPI PsGetProcessExitStatus(PVOID Process);
 LONG_PTR __attribute__((fastcall)) ObfDereferenceObject(PVOID Object);
+NTSTATUS NTAPI KeWaitForSingleObject(PVOID Object, ULONG WaitReason, CHAR WaitMode,
+                                     BOOLEAN Alertable, PLARGE_INTEGER Timeout);
 #define VCR_STATUS_PENDING ((NTSTATUS)0x00000103L)  /* the exit status of a live process */
+#define VCR_STATUS_SUCCESS ((NTSTATUS)0x00000000L)  /* a zero-timeout wait: signaled */
+#define VCR_WAIT_EXECUTIVE 0                        /* KWAIT_REASON Executive */
+#define VCR_KERNEL_MODE    0                        /* KPROCESSOR_MODE KernelMode */
 /* hal.dll (XP SP3 exports both; tools/xp_exports/hal.dll.txt): the core clock
  * raises to DISPATCH_LEVEL around its last idle check and its writes, so no
  * thread - a game queueing a frame - runs between the two on a 1-CPU box */

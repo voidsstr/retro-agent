@@ -596,9 +596,14 @@ BOOL APIENTRY DrvAssertMode(DHPDEV dhpdev, BOOL bEnable)
          * loads the table again. No register is read or written here, armed
          * or not, and the guard itself never runs here: an alt-tab back to
          * the desktop from a LIVE fullscreen Glide game comes this way too
-         * (vcrdd_2d.c). */
-        if (pd->fifo_guard)
+         * (vcrdd_2d.c). The same GUARD's answer - a failed-reset count the
+         * miniport may now hold - went to the kernel, not to this PDEV: its
+         * next check that reads both FIFOs off tells the miniport (fg_tell,
+         * one QUERY at that site, reads only). */
+        if (pd->fifo_guard) {
             pd->fog_valid = 0;
+            pd->fg_tell = 1;
+        }
         /* The Glide 3D reset (Diag\\Reset3D) does NOT run here. A display
          * driver cannot tell a killed owner from a live one: an alt-tabbed
          * DirectDraw-exclusive Glide game re-asserts its PDEV while its

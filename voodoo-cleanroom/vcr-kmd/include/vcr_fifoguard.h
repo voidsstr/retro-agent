@@ -38,7 +38,11 @@
  *    VcrHwResetEngine writes only cmdFifo0.baseSize: a cmdFifo1 left on would
  *    be "reset" again at every check, forever. The caller stops cmdFifo1
  *    (baseSize = 0, only when it is on) before the engine reset, judges the
- *    result with vcr_fifo_after_reset, and VCR_FG_MAX_FAILS ends the retries;
+ *    result with vcr_fifo_after_reset, and VCR_FG_MAX_FAILS ends the retries
+ *    until a check - a QUERY as well as a GUARD - finds both FIFOs off
+ *    (vcr_fifo_fails_next). The display DLL decides "both off" from its own
+ *    two reads and asks nothing, so it TELLS the miniport once with a QUERY
+ *    when the miniport may be holding such a count (vcr_fifo_tell_off);
  *  - the check runs once per DrawPrimitives2 call, once per Clear2 call and
  *    at every drawable decision, SETRENDERTARGET included - never per
  *    triangle;
@@ -94,7 +98,8 @@
 
 #define VCR_FG_MAX_RECOVERIES   3u  /* 2D-stall recoveries per PDEV, then the old give-up */
 #define VCR_FG_MAX_FAILS        2u  /* failed guard resets in a row, then GAVE_UP (nothing
-                                     * written) until a check finds both FIFOs off */
+                                     * written) until a check finds both FIFOs off
+                                     * (vcr_fifo_fails_next, vcr_fifo_tell_off) */
 
 /* ---- the answer (IOCTL_VCR_FIFO_GUARD result, the 309 and 514 log lines) ----------- */
 enum {
@@ -158,21 +163,27 @@ static __inline unsigned vcr_fifo_overlaps(unsigned lo, unsigned hi,
 /* is the process behind a Glide mapping slot still alive? From what
  * PsLookupProcessByProcessId(slot pid) found - never by dereferencing the
  * EPROCESS the slot stored: alive only as the SAME process object with the
- * SAME create time whose exit status is still STATUS_PENDING. A recycled pid
- * is another process; a terminated process still referenced by a handle (a
- * zombie) answers its exit code and is gone. */
+ * SAME create time, NOT signaled, and whose exit status is still
+ * STATUS_PENDING. A recycled pid is another process. A terminated process
+ * still referenced by a handle (a zombie) is gone, and two tests say so,
+ * either one enough: the process object is signaled once the process has
+ * terminated - whatever its exit code, so a program that passes 259
+ * (STILL_ACTIVE, which IS STATUS_PENDING) to ExitProcess is gone as well
+ * (review round 2) - and its exit status is set during the exit of its last
+ * thread, before the object is signaled. */
 #define VCR_PROC_ALIVE          0u
 #define VCR_PROC_GONE_NONE      1u  /* no process has the pid any more */
 #define VCR_PROC_GONE_REUSED    2u  /* another process object, or create time, has it */
 #define VCR_PROC_GONE_EXITED    3u  /* the same process, terminated (a zombie) */
 static __inline unsigned vcr_proc_verdict(unsigned found, unsigned same_object,
-                                          unsigned same_ctime, unsigned exit_pending)
+                                          unsigned same_ctime, unsigned exit_pending,
+                                          unsigned signaled)
 {
     if (!found)
         return VCR_PROC_GONE_NONE;
     if (!same_object || !same_ctime)
         return VCR_PROC_GONE_REUSED;
-    if (!exit_pending)
+    if (!exit_pending || signaled)
         return VCR_PROC_GONE_EXITED;
     return VCR_PROC_ALIVE;
 }
@@ -181,9 +192,10 @@ static __inline unsigned vcr_proc_verdict(unsigned found, unsigned same_object,
  * armed = Diag\D3DSafe & VCR_D3DSAFE_FIFO, or where == VCR_FG_AT_TOOL (an
  * operator's explicit request); owners = processes holding Glide mappings
  * that vcr_proc_verdict calls alive; sli_chips = chips in the live SLI/AA
- * session; fails = guard resets that failed in a row (the caller clears it
- * whenever this answers NOTHING or a reset works). Only VCR_FG_RESET may
- * write; every other answer leaves the chip exactly as it was. */
+ * session; fails = guard resets that failed in a row (vcr_fifo_fails_next
+ * keeps it: a reset that works and any check that answers NOTHING end it).
+ * Only VCR_FG_RESET may write; every other answer leaves the chip exactly as
+ * it was. */
 static __inline unsigned vcr_fifo_guard(unsigned armed, unsigned bs0, unsigned bs1,
                                         unsigned owners, unsigned sli_chips, unsigned fails)
 {
@@ -210,6 +222,39 @@ static __inline unsigned vcr_fifo_after_reset(unsigned bs0, unsigned bs1, unsign
         return VCR_FG_RESET_FAILED;
     return (!vcr_fifo_on(bs0) && !vcr_fifo_on(bs1) && idle) ? VCR_FG_RESET
                                                            : VCR_FG_RESET_FAILED;
+}
+
+/* the give-up count (the miniport's x->fg_fails) after one check. ran = the
+ * cure ran in it (a GUARD whose decision was VCR_FG_RESET); result = then the
+ * vcr_fifo_after_reset verdict, else the decision. A cure that worked ends
+ * the count and one that failed adds to it. ANY check that found both FIFOs
+ * off - a QUERY as well as a GUARD - ends it too, a give-up included: what it
+ * waited for has happened, whoever turned them off (a later Glide close, the
+ * busy reset at a mode set, vcrctl reset-engine). Before review round 2 only
+ * a GUARD's NOTHING ended it, and the display DLL's checks that find both off
+ * reach the miniport as a QUERY at most (vcr_fifo_tell_off) - so one give-up
+ * outlived the FIFO it was about and refused every later stale FIFO too.
+ * Every other answer leaves the count as it was. */
+static __inline unsigned vcr_fifo_fails_next(unsigned fails, unsigned result, unsigned ran)
+{
+    if (ran)
+        return result == VCR_FG_RESET ? 0u : fails + 1u;
+    return result == VCR_FG_NOTHING ? 0u : fails;
+}
+
+/* the display DLL's both-off report. Its check decides from two baseSize
+ * reads of its own, and "both off" - local VCR_FG_NOTHING, the normal case -
+ * asks the miniport nothing, so a give-up there would outlive the FIFO it
+ * was about. tell = the miniport may be holding a count this PDEV has not
+ * told it is over: its last answer to this PDEV carried one (res.fails), or
+ * a mode set ran the miniport's own GUARD, whose answer this PDEV never saw.
+ * Then ONE QUERY tells it - reads only; the miniport reads both words itself
+ * and a NOTHING there ends the count (vcr_fifo_fails_next) - and that QUERY's
+ * answer says whether anything is left to tell. Any other local answer is
+ * either asked about anyway or (NO_BUS) asks nothing. */
+static __inline unsigned vcr_fifo_tell_off(unsigned local, unsigned tell)
+{
+    return local == VCR_FG_NOTHING && tell != 0;
 }
 
 /* must Direct3D stay off the engine after this answer? One verdict for

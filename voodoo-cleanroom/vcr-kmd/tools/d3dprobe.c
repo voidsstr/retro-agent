@@ -75,7 +75,9 @@
  * carries them as "cmdfifo":{"before":..,"after":..} (baseSize words, on,
  * status, the guard's answer and counters; "after" is null when it was not
  * read - a device whose release the pace gate refused is never read under,
- * and both RESULT lines of that run say so). A FIFO a Glide program left ON
+ * and both RESULT lines of that run say so; perf flushes its RESULT before
+ * the release too, "after":null, and says it again with "after" once the
+ * device is gone). A FIFO a Glide program left ON
  * drops every Direct3D triangle while clears still work: a banner says so
  * before the run, and d3dprobe_run.py fails a run whose FIFO was on before
  * AND still on after, or not read after ("STALE COMMAND FIFO (G01) - not a
@@ -231,8 +233,10 @@ static int fifo_obj(char *b, int n, const vcr_fifo_guard_res *rs)
 }
 
 /* ,"cmdfifo":{"before":{..},"after":{..}} for a RESULT - "" on a driver that
- * did not answer the "before" read */
-static const char *cmdfifo_json(void)
+ * did not answer the "before" read. read_after = 0: "after":null and NOTHING
+ * read - fifo_after() under a live device would read the FIFO the run's own
+ * device may still be feeding, and latch that read for every later RESULT */
+static const char *cmdfifo_build(int read_after)
 {
     static char b[1024];
     int n;
@@ -240,7 +244,7 @@ static const char *cmdfifo_json(void)
         return "";
     n = _snprintf(b, sizeof b, ",\"cmdfifo\":{\"before\":");
     n += fifo_obj(b + n, (int)sizeof b - n, &g_fifo_before);
-    if (fifo_after()) {
+    if (read_after && fifo_after()) {
         n += _snprintf(b + n, sizeof b - n, ",\"after\":");
         n += fifo_obj(b + n, (int)sizeof b - n, &g_fifo_after);
         _snprintf(b + n, sizeof b - n, "}");
@@ -249,6 +253,20 @@ static const char *cmdfifo_json(void)
     }
     b[sizeof b - 1] = 0;
     return b;
+}
+
+/* the cmdfifo of a RESULT made once the device is gone - or was never made,
+ * or its release was refused (fifo_after() then answers no read) */
+static const char *cmdfifo_json(void)
+{
+    return cmdfifo_build(1);
+}
+
+/* ... and of a RESULT flushed while the device is still up, before the
+ * release that can hang the machine: "after":null, nothing read */
+static const char *cmdfifo_json_held(void)
+{
+    return cmdfifo_build(0);
 }
 
 /* the run is about to start over a FIFO that is on */
@@ -1884,12 +1902,16 @@ int main(int argc, char **argv)
         js("{\"mode\":\"perf\",\"adapter\":\"%s\",\"frames\":%d,\"frames_run\":%d,"
            "\"tris_per_frame\":%d,\"fps\":%.1f,\"tris_s\":%.0f%s", id.Description, g_frames,
            f, N, dt > 0 ? f / dt : 0.0, dt > 0 ? f * N / dt : 0.0, focus_json());
+        /* the numbers, flushed BEFORE the release - the step that can hang
+         * the machine - with the FIFO as read before the run, "after":null
+         * (review round 2: round 1 said them only after the release) ... */
+        say("RESULT %s%s}", g_json, cmdfifo_json_held());
         if (!release_device()) {
-            say("RESULT %s%s}", g_json, cmdfifo_json());  /* the numbers as they stood ... */
             say_not_released("perf");       /* ... and, last, why the run failed */
             return 4;
         }
-        /* the FIFO's "after" is read once the device is gone */
+        /* ... and again once the device is gone, with the FIFO's "after":
+         * the host reads the LAST RESULT */
         say("RESULT %s%s}", g_json, cmdfifo_json());
         return g_focus_lost ? 5 : 0;
     }

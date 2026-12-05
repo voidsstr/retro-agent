@@ -217,9 +217,12 @@ ULONG VcrHwResetEngine(VCR_EXT *x, ULONG chip, const char *why)
  *    stale again at every check), then the proven engine reset, then both
  *    baseSize words and the status are read back and judged
  *    (vcr_fifo_after_reset). VCR_FG_MAX_FAILS failed resets in a row stop the
- *    writes (GAVE_UP) until a GUARD finds both FIFOs off.
- * A QUERY writes nothing and forgets nothing; its result is the decision a
- * GUARD would take now, so VCR_FG_RESET there means "a GUARD would reset".
+ *    writes (GAVE_UP) until a check - a GUARD or a QUERY - finds both FIFOs
+ *    off (vcr_fifo_fails_next): the display DLL's own checks that read both
+ *    off reach this function as a QUERY at most (vcr_fifo_tell_off).
+ * A QUERY writes no register and forgets no slot; its result is the decision
+ * a GUARD would take now, so VCR_FG_RESET there means "a GUARD would reset".
+ * The one thing it changes is that count: both off ends it, as for a GUARD.
  * StartIO only: videoprt's device lock serialises it with every other IOCTL,
  * MAP/UNMAP_GLIDE and the mode set included, so no slot appears between the
  * owner count and the reset, and x->procs and the fg_* counters need no lock
@@ -259,7 +262,8 @@ VP_STATUS VcrFifoGuard(VCR_EXT *x, const vcr_fifo_guard_req *rq, ULONG rqlen,
 {
     ULONG ok = rqlen >= sizeof *rq && rq->op <= VCR_FG_OP_GUARD;
     ULONG guard = ok && rq->op == VCR_FG_OP_GUARD;
-    ULONG c, r, armed, idle, bs0 = 0, bs1 = 0, wrote = 0, lv, key;
+    ULONG c, r, armed, idle, bs0 = 0, bs1 = 0, wrote = 0, lv, key, ended;
+    ULONG was = x->fg_fails;                /* the failed-reset count this request found */
 
     VideoPortZeroMemory(rs, sizeof *rs);
     rs->size = sizeof *rs;
@@ -291,12 +295,12 @@ VP_STATUS VcrFifoGuard(VCR_EXT *x, const vcr_fifo_guard_req *rq, ULONG rqlen,
             rs->basesize_after[0] = VcrRd(x, 0, VCR_CMD_BASESIZE0);
             rs->basesize_after[1] = VcrRd(x, 0, VCR_CMD_BASESIZE1);
             r = vcr_fifo_after_reset(rs->basesize_after[0], rs->basesize_after[1], idle);
-            x->fg_fails = r == VCR_FG_RESET ? 0 : x->fg_fails + 1;
-        } else if (guard && r == VCR_FG_NOTHING) {
-            x->fg_fails = 0;                /* both off: a give-up ends here */
-        } else if (guard && r != VCR_FG_NO_BUS) {
+        } else if (guard && r != VCR_FG_NOTHING && r != VCR_FG_NO_BUS) {
             x->fg_refusals++;               /* OWNED, SLI, UNARMED, GAVE_UP: on, nothing written */
         }
+        /* the give-up count: the cure ends it or adds to it, and a check that
+         * found both FIFOs off - this QUERY or GUARD - ends a give-up */
+        x->fg_fails = vcr_fifo_fails_next(x->fg_fails, r, wrote);
         rs->status_after = VcrRd(x, 0, VCR_R_STATUS);
     }
     rs->result = r;
@@ -310,10 +314,12 @@ VP_STATUS VcrFifoGuard(VCR_EXT *x, const vcr_fifo_guard_req *rq, ULONG rqlen,
      * DrawPrimitives2 and Clear2 call, and the ring is 1024 entries by
      * default. The site is in the line but not in the key: an application
      * alternating Clear2 and DP2 would otherwise log every call. An
-     * operator's VCR_FG_AT_TOOL request always logs at its own level. */
+     * operator's VCR_FG_AT_TOOL request always logs at its own level, and so
+     * does a check that ended a failed-reset count without writing. */
+    ended = !wrote && was && !x->fg_fails;
     if (r == VCR_FG_RESET_FAILED)
         lv = VCR_LV_ERROR;
-    else if (wrote || r == VCR_FG_BAD_REQUEST)
+    else if (wrote || ended || r == VCR_FG_BAD_REQUEST)
         lv = VCR_LV_WARN;
     else if (!guard || r == VCR_FG_NOTHING || r == VCR_FG_NOT_VOODOO)
         lv = VCR_LV_DEBUG;
@@ -322,7 +328,7 @@ VP_STATUS VcrFifoGuard(VCR_EXT *x, const vcr_fifo_guard_req *rq, ULONG rqlen,
     else
         lv = VCR_LV_INFO;                   /* OWNED, SLI, UNARMED */
     key = 0x80000000u | (rq->op & 0xff) << 16 | (r & 0xff);
-    if (!wrote && rq->where != VCR_FG_AT_TOOL && x->fg_memo[0] == key &&
+    if (!wrote && !ended && rq->where != VCR_FG_AT_TOOL && x->fg_memo[0] == key &&
         x->fg_memo[1] == bs0 && x->fg_memo[2] == bs1 && x->fg_memo[3] == rs->owner_pid) {
         lv = VCR_LV_TRACE;
     } else {
@@ -340,10 +346,11 @@ VP_STATUS VcrFifoGuard(VCR_EXT *x, const vcr_fifo_guard_req *rq, ULONG rqlen,
     else
         VLOG(lv, VCR_EV_FIFO_GUARD, (rq->where & 0xff) | (r & 0xff) << 8,
              (bs0 & 0xffff) | (bs1 & 0xffff) << 16, rs->fifo[0].readptr, rs->owner_pid,
-             "FIFO %s @%u: %s (owners %u sli %u fails %u pid %u/%u)",
+             "FIFO %s @%u: %s%s (owners %u sli %u fails %u -> %u pid %u/%u)",
              !ok ? "request" : guard ? "guard" : "query", rq->where,
-             r == VCR_FG_RESET ? "a GUARD would reset" : fg_what(r), rs->owners,
-             x->sli_chips, x->fg_fails, rq->pid, rq->excl_pid);
+             r == VCR_FG_RESET ? "a GUARD would reset" : fg_what(r),
+             ended ? " - the failed-reset count ends" : "", rs->owners, x->sli_chips, was,
+             x->fg_fails, rq->pid, rq->excl_pid);
     return NO_ERROR;
 }
 
