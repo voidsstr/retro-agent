@@ -78,7 +78,11 @@ BASE_DIAG = {
 # MOVED_DIAG only with the evidence its design's gating asks for
 # (evidence/d3dplan_1112/designs/G01.md section 4: the supervised session on
 # silicon, then a week of daily GL-then-D3D use with no guard action
-# against a live client in the ring).
+# against a live client in the ring). Bit 1 = the Direct3D baseline (G03,
+# VSA-100 only) - not yet run on silicon either; its default flips only after
+# the supervised clean boot of G03.md section 3 (the d3dprobe no-harm gate at
+# 16 and 32 bpp, the residue A/B, one game A/B), and an explicit D3DSafe
+# value then REPLACES the defaults (write 3 to arm bit 0 as well).
 NEW_DIAG = {"D3DBigTex": "0", "DdHeapFloor": "0", "ClutRead": "0", "D3DSafe": "0"}
 # KILL switches: they only gate an EXPLICIT request, so absent = the request is
 # honoured and the base behaviour is unchanged - nothing touches the hardware

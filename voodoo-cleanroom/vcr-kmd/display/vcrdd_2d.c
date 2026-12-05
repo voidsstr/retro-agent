@@ -754,6 +754,7 @@ void VcrDd2dInit(VCR_PDEV *pd)
     pd->pat_on = pd->line_on = 0;   /* likewise patterns and lines */
     pd->tex_big = pd->tex_dxt = pd->tex_32 = pd->tex_ext = 0;  /* and the VSA-100 textures */
     pd->fifo_guard = 0;             /* and the stale command FIFO guard (G01) */
+    pd->d3d_base = 0;               /* and the Direct3D baseline (G03) */
     if (!VcrIoctl(pd->hDriver, IOCTL_VCR_INFO, NULL, 0, &info, sizeof info, NULL)) {
         pd->g2d_disabled = (info.flags & VCR_INFO_F_NO_ACCEL2D) ? 1 : 0;
         pd->d3d_disabled = (info.flags & VCR_INFO_F_NO_D3D) ? 1 : 0;
@@ -795,12 +796,16 @@ void VcrDd2dInit(VCR_PDEV *pd)
          * may hold (its mode set's own GUARD answered the kernel): its first
          * check that reads both FIFOs off tells it, one QUERY */
         pd->fg_tell = pd->fifo_guard;
+        /* bit 1, the Direct3D baseline (G03): VSA-100 only, like D3D32 - on a
+         * Banshee/Voodoo3 its registers are reserved, so it never arms there */
+        pd->d3d_base = pd->napalm && (safe & VCR_D3DSAFE_BASELINE) ? 1 : 0;
         if (safe || feat)
             VcrDd(VCR_LV_INFO, VCR_EV_DD_ENGINE, VCR_DDE_ARMED, safe, feat,
                   safe & ~VCR_D3DSAFE_IMPLEMENTED,
-                  "armed: Diag\\D3DSafe %x (stale command FIFO guard %s; bits %x not in this "
-                  "build, ignored), Diag\\D3DFeat %x", safe, pd->fifo_guard ? "ON" : "off",
-                  safe & ~VCR_D3DSAFE_IMPLEMENTED, feat);
+                  "armed: Diag\\D3DSafe %x (stale command FIFO guard %s, D3D baseline %s), "
+                  "Diag\\D3DFeat %x; D3DSafe bits %x not in this build, ignored", safe,
+                  pd->fifo_guard ? "ON" : "off", pd->d3d_base ? "ON" : "off", feat,
+                  safe & ~VCR_D3DSAFE_IMPLEMENTED);
     }
     req.RequestedVirtualAddress = NULL;
     rc = VcrIoctl(pd->hDriver, IOCTL_VIDEO_QUERY_PUBLIC_ACCESS_RANGES, &req, sizeof req, &r,

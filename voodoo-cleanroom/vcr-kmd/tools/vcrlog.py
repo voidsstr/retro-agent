@@ -8,7 +8,10 @@ Three sources, one decoder:
   vcrlog.py events            list every event code (from include/vcr_events.h)
 
 Event names come from include/vcr_events.h itself (the VCR_EVENT(...) table),
-so the C side and this decoder cannot drift.
+so the C side and this decoder cannot drift. So do the names of the bits two
+display-engine events pack into b (BIT_FIELDS below): the Diag\\D3DSafe word
+of 514 what 1 (VCR_D3DSAFE_*, include/vcr_ioctl.h) and what the Direct3D
+baseline's residue read found, 514 what 7 (VCR_3D_RES_*, include/vcr_3dseq.h).
 """
 import argparse
 import asyncio
@@ -18,8 +21,14 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 EVENTS_H = HERE.parent / "include" / "vcr_events.h"
+IOCTL_H = HERE.parent / "include" / "vcr_ioctl.h"
+SEQ_H = HERE.parent / "include" / "vcr_3dseq.h"
 SRC = {1: "mp", 2: "dd", 3: "esc", 4: "tool"}
 LEVEL = {0: "ERR", 1: "WRN", 2: "inf", 3: "dbg", 4: "trc"}
+# (code, a = 'what') -> (label, header, the #define prefix of b's bit names)
+BIT_FIELDS = {(514, 1): ("D3DSafe", IOCTL_H, "VCR_D3DSAFE_"),
+              (514, 7): ("found", SEQ_H, "VCR_3D_RES_")}
+_bit_names = {}
 
 
 def load_events(path=EVENTS_H):
@@ -28,6 +37,29 @@ def load_events(path=EVENTS_H):
                          Path(path).read_text()):
         ev[int(m.group(2))] = (m.group(1)[len("VCR_EV_"):], m.group(3))
     return ev
+
+
+def load_bits(path, prefix):
+    """{bit value: name} for every `#define <prefix>NAME 0x..` in a header"""
+    return {int(m.group(2), 16): m.group(1).lower()
+            for m in re.finditer(r"#define " + prefix + r"(\w+)\s+0x([0-9a-fA-F]+)u?\b",
+                                 Path(path).read_text())}
+
+
+def bit_detail(e):
+    """b named bit by bit, for the events in BIT_FIELDS; '' for any other"""
+    f = BIT_FIELDS.get((e["code"], e["a"]))
+    if not f:
+        return ""
+    label, header, prefix = f
+    if (header, prefix) not in _bit_names:
+        _bit_names[(header, prefix)] = load_bits(header, prefix)
+    names = _bit_names[(header, prefix)]
+    on = [names[bit] for bit in sorted(names) if e["b"] & bit]
+    rest = e["b"] & ~sum(names)
+    if rest:
+        on.append(f"{rest:#x}")
+    return f"{label}: {' '.join(on) if on else 'none'}"
 
 
 def parse_tsv(text):
@@ -51,9 +83,10 @@ def parse_tsv(text):
 
 def format_entry(e, events):
     name = events.get(e["code"], (f"code{e['code']}", ""))[0]
+    detail = bit_detail(e)
     return (f"{e['seq']:6d} {e['ms'] / 1000:9.3f}s {SRC.get(e['src'], '?'):>4} "
             f"{LEVEL.get(e['level'], '?')} {name:<18} {e['a']:08x} {e['b']:08x} "
-            f"{e['c']:08x} {e['d']:08x}  {e['msg']}")
+            f"{e['c']:08x} {e['d']:08x}  {e['msg']}" + (f"  [{detail}]" if detail else ""))
 
 
 async def fetch(host, port, tool, after):

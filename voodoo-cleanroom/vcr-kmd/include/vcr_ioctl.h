@@ -69,9 +69,9 @@
  *   Diag\D3DSafe    ONE DWORD for stability (M1), read at boot, absent = 0 =
  *                   every bit off; reported to the display DLL in vcr_info.d3dsafe
  *     bit 0         VCR_D3DSAFE_FIFO - the stale command FIFO guard (G01, M1.1)
- *     bit 1         VCR_D3DSAFE_BASELINE, reserved - the per-context 3D state
- *                   reset (G03, M1.2), read from vcr_info.d3dsafe: G03's
- *                   VCR_INFO_F_D3DBASE 0x10000 is NOT allocated
+ *     bit 1         VCR_D3DSAFE_BASELINE - the Direct3D-owned 3D baseline (G03),
+ *                   VSA-100 only, read from vcr_info.d3dsafe (no
+ *                   VCR_INFO_F_ flag)
  *     bit 2         VCR_D3DSAFE_RECOVER, reserved - the give-up's engine reset
  *                   (G02 part B, M1.3)
  *     bit 3         VCR_D3DSAFE_REPORT, reserved - a lost engine answered to
@@ -93,20 +93,20 @@
  *                   miniport) - next free 310 / 407 / 805
  *                   514 VCR_EV_DD_ENGINE - the display DLL's engine events, one
  *                   id, by 'what' (VCR_DDE_* below): 1 armed (shared by every
- *                   D3DSafe/D3DFeat bit), 2-6 G01, 7-15 reserved for G02, 16-23
- *                   reserved for G03 - next free what 24
+ *                   D3DSafe/D3DFeat bit), 2-6 G01, 7-15 reserved for G02, 16 G03's
+ *                   residue read, 17-23 reserved for G03 - next free what 24
  * ------------------------------------------------------------------------------------- */
 #define VCR_D3DSAFE_FIFO        0x1u    /* Diag\D3DSafe bit 0: the stale command FIFO guard (G01) */
-#define VCR_D3DSAFE_BASELINE    0x2u    /* bit 1, reserved: the per-context 3D state reset (G03) */
+#define VCR_D3DSAFE_BASELINE    0x2u    /* Diag\D3DSafe bit 1: the Direct3D baseline (G03, VSA-100) */
 #define VCR_D3DSAFE_RECOVER     0x4u    /* bit 2, reserved: the give-up's engine reset (G02 B) */
 #define VCR_D3DSAFE_REPORT      0x8u    /* bit 3, reserved: a lost engine answered (G02 C) */
 #define VCR_D3DSAFE_FAULT       0x80u   /* bit 7, reserved: fault injection, tests only (G02 D) */
 /* the D3DSafe bits this build acts on, and the bits a planned item holds. A
  * bit in RESERVED is read by nothing until its item lands (the display DLL's
  * "armed" line names it as ignored); a bit in neither is free. */
-#define VCR_D3DSAFE_IMPLEMENTED VCR_D3DSAFE_FIFO
-#define VCR_D3DSAFE_RESERVED    (VCR_D3DSAFE_BASELINE | VCR_D3DSAFE_RECOVER | \
-                                 VCR_D3DSAFE_REPORT | VCR_D3DSAFE_FAULT)
+#define VCR_D3DSAFE_IMPLEMENTED (VCR_D3DSAFE_FIFO | VCR_D3DSAFE_BASELINE)
+#define VCR_D3DSAFE_RESERVED    (VCR_D3DSAFE_RECOVER | VCR_D3DSAFE_REPORT | \
+                                 VCR_D3DSAFE_FAULT)
 #define VCR_D3DFEAT_IMPLEMENTED 0x0u    /* no Diag\D3DFeat bit is allocated yet */
 /* reserved codes: G02 defines IOCTL_VCR_ENGINE_LOST, VCR_ESC_ENGINE_FAULT and
  * VCR_EV_ENGINE_LOST with exactly these values, and nothing else takes them */
@@ -125,7 +125,8 @@
 #define VCR_DDE_FG_STALL_RESET  6u      /* G01: a 2D command-stream stall recovered by the guard */
 #define VCR_DDE_G02_FIRST       7u      /* 7-15 reserved: G02, the engine-lost record/recover/report */
 #define VCR_DDE_G02_LAST        15u
-#define VCR_DDE_G03_FIRST       16u     /* 16-23 reserved: G03, the per-context 3D baseline */
+#define VCR_DDE_G03_FIRST       16u     /* 16-23: G03, the Direct3D baseline */
+#define VCR_DDE_G03_RESIDUE     16u     /* G03: a context's residue read found 3D state the HAL never leaves */
 #define VCR_DDE_G03_LAST        23u
 #define VCR_DDE_NEXT_FREE       24u
 

@@ -5,6 +5,7 @@
     glidelab_run.py 192.168.1.124 bands --res 1024x768 --cfg 5
     glidelab_run.py 192.168.1.124 cycle --cfg 5 --cycles 3
     glidelab_run.py 192.168.1.124 abandon --cfg 5 --then fill
+    glidelab_run.py 192.168.1.124 residue --leave stencil --bpp 32 --pace 5
     # under the vendor driver, which cannot be asked for the EDID:
     glidelab_run.py 192.168.1.124 fill --res 1024x768 --monitor-info ours-info.json
     # d3dprobe perf --fill's cases for Glide - one texture; texture + Z with 2PPC off:
@@ -124,6 +125,27 @@ and without --no2ppc glidelab pins 1. Every RESULT says "no2ppc", fill's also
 "tex"/"zt"/"point"; one that does not show what was asked fails the session:
 a glidelab.exe older than the options ignores them without a word and would
 measure the flat fill with 2PPC on.
+
+THE RESIDUE GENERATOR (G03, 2026-12-04; not yet run on silicon). `residue`
+leaves chosen 3D state behind a CLEAN close - `--leave fbi|tmu|tmuconst|
+stencil|all` (glidelab.c's table; `all` = fbi, tmuconst and stencil) - for the
+Direct3D run that follows to find (tools/residue_ab.py runs the A/B). Here:
+  - `--leave` is required, `--close` is `clean` only: `--close abandon` is
+    REFUSED until G01 (the stale command FIFO guard) is proven on silicon - an
+    abandoned session leaves the command FIFO on and every Direct3D triangle
+    is dropped, so the residue found would be the FIFO's;
+  - `--bpp 16|32` (default 32: the stencil class needs the 24/8 aux buffer)
+    reaches Glide as FX_GLIDE_BPP in glidelab's own environment. Only our fork
+    honours it: a Glide that opens at another depth gets a RESULT error (rc 14)
+    and leaves nothing - so the gate checks BOTH depths at --res/--refresh;
+  - it always runs cfg 0 (one chip, no SLI, no AA) as glidelab's own --cfg 0
+    - process environment, nothing written to the registry - so `--cfg`,
+    `--then`, `--aa-lfb-read` and `--aa-jitter` are refused with it;
+  - `--pace` (at least 5 s) also reaches glidelab.exe as its --pace in ms: its
+    open and its close wait that long since the last switch, and the EXECW
+    budget is computed with it;
+  - the RESULT must name the classes asked, `"close":"clean"` and the depth
+    asked, or the session is an error.
 """
 import argparse
 import asyncio
@@ -158,6 +180,20 @@ GLIDE_HZ = (60, 70, 72, 75, 85, 100, 120)
 # glidelab opens at 16 bpp (GR_COLORFORMAT_ARGB, a 16-bit colour buffer): the
 # mode the gate checks
 GLIDE_BPP = 16
+# residue (G03.md 4.4): what each --leave leaves, as glidelab.c's RESULT names
+# them (leave_names: tmu, tmuconst, fbi, stencil; LEAVE_ALL = FBI | TMUCONST |
+# STENCIL - tmu and tmuconst program the same TMU combine, so `all` takes the
+# one that also leaves combineMode bit 30 and the TMU chroma registers)
+RESIDUE_LEAVES = {"fbi": ("fbi",), "tmu": ("tmu",), "tmuconst": ("tmuconst",),
+                  "stencil": ("stencil",), "all": ("tmuconst", "fbi", "stencil")}
+RESIDUE_BPPS = (16, 32)
+RESIDUE_DEFAULT_BPP = 32        # the stencil class needs the 24/8 aux buffer
+# every residue step paced at >= 5 s (G03.md 4.4), glidelab's open and close too
+RESIDUE_PACE_MIN_S = 5.0
+RESIDUE_ABANDON_REFUSED = (
+    "--close abandon REFUSED until G01 (the stale command FIFO guard) is proven on silicon: an "
+    "abandoned session leaves the command FIFO on, which drops every Direct3D triangle - the "
+    "residue found would be the FIFO's")
 # glidelab.c --trace: 0 off, 1 steps, 2 steps + a sync after each FIFO step
 # (GLIDELAB_MAX_TRACE); the fork's own FX_GLIDE_TRACE levels
 TRACE_LEVELS = (0, 1, 2)
@@ -405,10 +441,30 @@ async def fetch(box, remote):
         return None, f"not read: {type(e).__name__}: {e}"
 
 
-def glide_modes(res_list, refresh):
+def glide_modes(res_list, refresh, bpps=(GLIDE_BPP,)):
     """The modes Glide sessions at these resolutions open, as the gate and
-    modecalc name them."""
-    return [f"{r}x{GLIDE_BPP}@{refresh}" for r in dict.fromkeys(res_list)]
+    modecalc name them - at 16 bpp, or at each depth in `bpps` (residue)."""
+    return [f"{r}x{b}@{refresh}" for r in dict.fromkeys(res_list) for b in dict.fromkeys(bpps)]
+
+
+def residue_bpps(bpp):
+    """The depths a residue session at `bpp` may open: the one asked, and 16 -
+    where a Glide that ignores FX_GLIDE_BPP opens before glidelab sees the
+    depth and refuses (rc 14). That open is a switch too: the gate checks it."""
+    return tuple(dict.fromkeys((bpp, GLIDE_BPP)))
+
+
+def residue_pace_ms(pace_s):
+    """glidelab.exe's --pace for a residue session, in whole ms: the host's
+    pace, at least RESIDUE_PACE_MIN_S (vcr_pace_parse_ms takes 0 to
+    VCR_PACE_MAX_MS - a larger --pace is refused before anything runs)."""
+    return int(round(max(pace_s, RESIDUE_PACE_MIN_S) * 1000))
+
+
+def mode_pace(a, mode):
+    """The pace a session's open and close wait on the box, in s: residue's
+    own (it is forwarded), else None - glidelab's floor."""
+    return residue_pace_ms(getattr(a, "pace", 0)) / 1000.0 if mode == "residue" else None
 
 
 def glide_switches(mode, cycles):
@@ -418,10 +474,66 @@ def glide_switches(mode, cycles):
     return 2 * max(1, min(cycles, MAX_CYCLES)) if mode == "cycle" else 2
 
 
-def session_budget(mode, cycles, work_s):
+def session_budget(mode, cycles, work_s, pace=None):
     """The EXECW for one session: the work plus the pace gate's worst case
-    for every open and close (glidelab paces at its own floor)."""
-    return ms.execw_budget(glide_switches(mode, cycles), work_s)
+    for every open and close (glidelab paces at its own floor, or at the
+    --pace it is given - residue's)."""
+    return ms.execw_budget(glide_switches(mode, cycles), work_s,
+                           ms.PACE_FLOOR_S if pace is None else pace)
+
+
+def residue_refusal(a, mode=None):
+    """None, or why this command line is refused before anything connects:
+    glidelab.c's residue_args() rules (so a refusal costs no upload and no
+    open), and what the runner adds - residue runs cfg 0 in glidelab's own
+    environment, alone, without AA, at a pace glidelab.exe accepts. `mode` is
+    the session about to run (run_mode's), else the command line's."""
+    leave, close_, bpp = (getattr(a, k, None) for k in ("leave", "close", "bpp"))
+    if (mode or getattr(a, "mode", None)) != "residue":
+        if leave or close_ or bpp:
+            return "--leave, --close and --bpp belong to the residue mode"
+        return None
+    if not leave:
+        return "residue needs --leave fbi|tmu|tmuconst|stencil|all"
+    if close_ == "abandon":
+        return RESIDUE_ABANDON_REFUSED
+    if getattr(a, "then", None):
+        return ("--then REFUSED with residue: what follows a residue session is the Direct3D run "
+                "that looks for it (residue_ab.py), not another Glide session")
+    if getattr(a, "cfg", None) is not None:
+        return ("--cfg REFUSED with residue: it always runs cfg 0 (one chip, no SLI, no AA) as "
+                "glidelab's own --cfg - its process environment, nothing written to the registry")
+    if getattr(a, "aa_lfb_read", False) or getattr(a, "aa_jitter", None):
+        return ("--aa-lfb-read / --aa-jitter REFUSED with residue: it runs without AA and reads "
+                "no LFB")
+    if getattr(a, "pace", 0) > ms.PACE_MAX_S:
+        return (f"--pace {a.pace:g} REFUSED with residue: glidelab.exe takes at most "
+                f"{ms.PACE_MAX_S:g} s (VCR_PACE_MAX_MS)")
+    return None
+
+
+def residue_args(a):
+    """glidelab.exe's residue options: the classes, the clean close, the
+    depth, cfg 0 and the pace."""
+    return ["--leave", a.leave, "--close", "clean", "--bpp",
+            str(getattr(a, "bpp", None) or RESIDUE_DEFAULT_BPP), "--cfg", "0",
+            "--pace", str(residue_pace_ms(getattr(a, "pace", 0)))]
+
+
+def residue_mismatch(a, res):
+    """None, or why a residue RESULT is not the session asked for: it must
+    name the classes of --leave, the clean close and the depth asked."""
+    want = RESIDUE_LEAVES.get(getattr(a, "leave", None) or "", ())
+    got = res.get("leave") if isinstance(res.get("leave"), list) else None
+    bpp = getattr(a, "bpp", None) or RESIDUE_DEFAULT_BPP
+    if got is None or sorted(got) != sorted(want):
+        return f"the RESULT names the classes {got}, not {list(want)} (--leave {a.leave})"
+    if res.get("close") != "clean":
+        return f"the RESULT's close is {res.get('close')!r}, not 'clean'"
+    if res.get("bpp") != bpp or res.get("opened_bpp") not in (0, bpp):
+        return (f"the RESULT's depth is bpp {res.get('bpp')} / opened {res.get('opened_bpp')}, "
+                f"not the {bpp} asked")
+    return None
 
 
 def bad_refresh(refresh):
@@ -477,8 +589,14 @@ async def run_mode(box, a, mode):
     maplog = maplog_path(log) if getattr(a, "maplog", False) else None
     if maplog:
         args += ["--maplog", maplog]
+    if mode == "residue":
+        why = residue_refusal(a, mode)
+        if why:
+            # the gate for a caller that built its own namespace: nothing launched
+            return {"mode": mode, "error": why, "refused": True}
+        args += residue_args(a)
     cmd =(rf'cmd /c start "glidelab" /wait "{DIR}\glidelab.exe" ' + " ".join(args))
-    budget = session_budget(mode, a.cycles, a.timeout)
+    budget = session_budget(mode, a.cycles, a.timeout, mode_pace(a, mode))
     await box.exec_(rf'cmd /c del /f /q "{log}"')
     if trace:
         # Glide appends: a previous session's trace must not read as this one's
@@ -519,6 +637,11 @@ async def run_mode(box, a, mode):
         if why:
             res["error"] = why
             ms.banner("GLIDELAB DID NOT APPLY AN OPTION", f"'{mode}': {why}")
+    if mode == "residue" and "error" not in res:
+        # a residue that is not the one asked for answers another question
+        bad = residue_mismatch(a, res)
+        if bad:
+            res["error"] = bad
     if trouble:
         res["timed_out"] = True
         res["error"] = trouble + (f" (and: {res['error']})" if res.get("error") else "")
@@ -671,11 +794,18 @@ async def main_async(a):
     if why:
         ms.refuse(why)
         return 2
-    a.pace = max(a.pace, ms.PACE_FLOOR_S)
-    modes = glide_modes([a.res], a.refresh)      # --then opens the same mode
+    why = residue_refusal(a)
+    if why:
+        ms.refuse(why)
+        return 2
+    a.pace = max(a.pace, RESIDUE_PACE_MIN_S if a.mode == "residue" else ms.PACE_FLOOR_S)
+    # --then opens the same mode; a residue session may open either depth
+    modes = glide_modes([a.res], a.refresh,
+                        residue_bpps(getattr(a, "bpp", None) or RESIDUE_DEFAULT_BPP)
+                        if a.mode == "residue" else (GLIDE_BPP,))
     runs = [a.mode] + ([a.then] if a.then else [])
     for mode in runs:
-        why = ms.budget_refusal(session_budget(mode, a.cycles, a.timeout),
+        why = ms.budget_refusal(session_budget(mode, a.cycles, a.timeout, mode_pace(a, mode)),
                                 f"a glidelab {mode} session with --timeout {a.timeout}")
         if why:
             ms.refuse(why)
@@ -689,6 +819,11 @@ async def main_async(a):
     glide = await glide_identity(box, a.glide)
     print(f"plan: {len(runs)} glidelab run(s) at {modes[0]}  {ms.rates(calc, modes[0])}"
           f"\n  monitor {ms.describe(rng)}\n  {describe_glide(glide)}", flush=True)
+    if a.mode == "residue":
+        print(f"  residue: leave {a.leave} ({', '.join(RESIDUE_LEAVES[a.leave])}) at "
+              f"{getattr(a, 'bpp', None) or RESIDUE_DEFAULT_BPP} bpp, cfg 0, close clean, "
+              f"glidelab --pace {residue_pace_ms(a.pace)} ms (gated: {', '.join(modes)})",
+              flush=True)
     if getattr(a, "aa_lfb_read", False):
         ms.banner("AA LFB READS ALLOWED", "this run passes RETRO_GLIDE_AA_LFB_READ=1 to our "
                   "Glide (process environment only): a READ lock in a multi-chip AA mode goes "
@@ -759,7 +894,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("host")
     ap.add_argument("mode", choices=("fill", "bands", "texmem", "edges", "tbuffer", "cycle",
-                                     "abandon"))
+                                     "abandon", "residue"))
     ap.add_argument("--res", default="640x480")
     ap.add_argument("--refresh", type=int, default=60,
                     help=f"one of {', '.join(map(str, GLIDE_HZ))} (glidelab.c's table)")
@@ -775,7 +910,8 @@ def main():
                     help="seconds of WORK per session; the EXECW adds the pace gate's worst case "
                          "for every open and close")
     ap.add_argument("--pace", type=float, default=5.0,
-                    help="seconds between sessions and after a cleanup (min 3)")
+                    help="seconds between sessions and after a cleanup (min 3); residue: min 5, "
+                         "and glidelab.exe's own --pace (its open and close)")
     ap.add_argument("--monitor-info", help="a `vcrctl info` saved from OUR driver on this box: "
                     "the monitor's EDID ranges when the installed driver is not ours (used "
                     "only when the registry says that monitor is the one on the box)")
@@ -828,13 +964,23 @@ def main():
                     help="every session: FX_GLIDE_2PPC=-1 in glidelab's environment - one pixel "
                          "a clock (0 would be 'Glide decides', on here); without it glidelab "
                          "pins 1")
+    ap.add_argument("--leave", choices=tuple(RESIDUE_LEAVES),
+                    help="residue: the 3D state the session leaves behind its clean close "
+                         "(all = fbi, tmuconst and stencil)")
+    ap.add_argument("--close", choices=("clean", "abandon"),
+                    help="residue: clean (the only one allowed - abandon is refused until G01 "
+                         "is proven on silicon)")
+    ap.add_argument("--bpp", type=int, choices=RESIDUE_BPPS,
+                    help=f"residue: the depth Glide opens at (FX_GLIDE_BPP in glidelab's own "
+                         f"environment; default {RESIDUE_DEFAULT_BPP}) - both it and 16 are gated")
     a = ap.parse_args()
     if a.cycles > MAX_CYCLES:
         ap.error(f"--cycles {a.cycles} REFUSED: at most {MAX_CYCLES} (each open and each "
                  "close re-syncs the monitor)")
     if a.trace_cfg and not a.trace:
         ap.error("--trace-cfg REFUSED without --trace 1 or 2 (the dumps are part of a trace)")
-    why = bad_refresh(a.refresh) or aa_lfb_read_refusal(a) or fill_option_refusal(a)
+    why = (bad_refresh(a.refresh) or aa_lfb_read_refusal(a) or fill_option_refusal(a)
+           or residue_refusal(a))
     if why:
         ap.error(why)
     sys.exit(asyncio.run(main_async(a)))

@@ -1,11 +1,12 @@
 /*
  * vcr_3dseq.h - the exact 3D register writes the display driver makes to
- * point the engine at a Direct3D target, and to clear what a Glide session
- * left on chip 0 when it gives the chip back. Integer only and Win32-free:
- * display/vcrdd_3d.c and display/vcrdd_2d.c write what these build, and
- * tests/native/test_vcr_kmd_d3dseq.c compiles the same header and asserts
- * the sequences write for write - the Voodoo3 one and the 16 bpp one against
- * what the driver wrote before they existed.
+ * point the engine at a Direct3D target, to clear what a Glide session
+ * left on chip 0 when it gives the chip back, and - with Diag\D3DSafe bit 1
+ * (G03) - the baseline a Direct3D call writes before it draws. Integer only
+ * and Win32-free: display/vcrdd_3d.c and display/vcrdd_2d.c write what these
+ * build, and tests/native/test_vcr_kmd_d3dseq.c compiles the same header and
+ * asserts the sequences write for write - the Voodoo3 one and the 16 bpp one
+ * against what the driver wrote before they existed.
  *
  * vcr_regs.h (the miniport's register map) is included for the status bits
  * and cmdFifo0.baseSize the reset's pre-check reads - one definition of each.
@@ -16,8 +17,9 @@
  * for stencilMode/stencilOp (distate.c), chipMask/aaCtrl/sliCtrl (gsst.c
  * _grChipMask, _grAAOffsetValue, _grDisableSliCtrl) and the FBI combineMode
  * (gtex.c _grTex2ppc). The one exception is the 2PPC flush's nopCMDs, which
- * _grTex2ppc sends to eChipTMU0 | eChipTMU1 only: here they are broadcast
- * (see the reset below).
+ * _grTex2ppc sends to eChipTMU0 | eChipTMU1 only: the release reset below
+ * broadcasts them, the Direct3D baseline (last) sends them to the TMUs as
+ * Glide does - and writes the TMUs' chromaRange there too (V3D_TMU01).
  */
 #ifndef VCR_3DSEQ_H
 #define VCR_3DSEQ_H
@@ -195,6 +197,115 @@ static __inline unsigned vcr_3d_glide_reset_seq(vcr_regw *w)
     w[n].off = V3D_STENCILMODE; w[n++].val = 0;
     w[n].off = V3D_STENCILOP;   w[n++].val = 0;
     return n;
+}
+
+/* ---- the Direct3D baseline (VSA-100, Diag\D3DSafe bit 1: G03) ----------------------
+ * The HAL draws through 3D state it never writes, so whatever wrote it last
+ * is what it draws with. Measured on .124: after an OpenGL title (MesaFX over
+ * our h5 Glide) System Shock 2's Direct3D drew only its lightmaps. MesaFX
+ * programs its combines through Glide's COMBINE extension and leaves an
+ * extended combine in combineMode (FBI bit 31, the TMUs' input selects); a
+ * clean Glide close clears only bit 29 (2PPC), and a TMU takes its other /
+ * local / mselect_7 from combineMode WHATEVER bit 31 says (SPEC 8.21, L2836).
+ * The release reset above cannot cover it: it runs only at a clean release,
+ * only with Diag\Reset3D, and a killed client never releases.
+ *
+ * So, armed, every DrawPrimitives2 / Clear2 call that draws writes these 22,
+ * in this order, before its first target write (vcrdd_d3d.c baseline()):
+ *
+ *   1      chipMask = ALL  FIRST: a chip whose bit is clear ignores every 3D
+ *                          write and command after it (L3482); chipMask itself
+ *                          is always taken
+ *   2      sliCtrl = 0     behind the mask, as the release reset
+ *   3-14   nopCMD x 12     to TMU0 | TMU1 only (V3D_TMU01): the 2PPC exit, which
+ *                          must come before combineMode bit 29 clears (L2840) -
+ *                          where Glide (_grTex2ppc) and the vendor HAL
+ *                          (D6DP2.C) send them. Not broadcast, as the release
+ *                          reset does: that drains the FBI's pixel pipeline
+ *                          too - fine once at a release, waste on every call
+ *   15     TMU chromaRange = 0   BEFORE combineMode: while Glide uses a TMU
+ *                          constant colour it sets combineMode bit 30 and the
+ *                          TMU chroma registers hold that colour, so clearing
+ *                          bit 30 alone would RE-ARM texture chroma
+ *                          substitution from its alpha bits 6:5 (L2825, L3534)
+ *   16     combineMode = 0 FBI and both TMUs (broadcast): the legacy
+ *                          fbzColorPath / textureMode combine the HAL programs,
+ *                          2PPC off
+ *   17     aaCtrl = 0      no AA_ENABLE, no jitter - bits 13:0 move every vertex
+ *                          whatever bit 28 says (L3437-3444)
+ *   18, 19 stencilMode = stencilOp = 0   at EVERY depth: a 16 bpp target does
+ *                          not write them (vcr_3d_target_seq above)
+ *   20     FBI chromaRange = 0   (the broadcast offset) the range enable off
+ *   21, 22 clipLeftRight1 = clipBottomTop1 = 0   the second clip rectangle off
+ *
+ * Never written here: renderMode, the buffers and the clip (the target's),
+ * fbz*, alpha, fog, c0/c1 and the TMU texture registers (the state's), and
+ * any sliCtrl but 0 - SLI stays the miniport's. Like the release reset it
+ * relies on snooping being off (the mode set that ended a Glide session ran
+ * the SLI disable, and nothing draws while a Glide owner holds the chip), so
+ * only chip 0 sees these writes.
+ *
+ * G51 (Direct3D SLI) MUST replace writes 1 and 2: chipMask = ALL and
+ * sliCtrl = 0 are right only while Direct3D draws on chip 0 alone. A D3D that
+ * drives SLI writes its own chip mask and SLI values here instead.
+ *
+ * A Banshee/Voodoo3 gets nothing: these are reserved registers there. */
+#define VCR_3D_BASE_MAX     22
+
+static __inline unsigned vcr_3d_d3d_baseline_seq(unsigned napalm, vcr_regw *w)
+{
+    unsigned n = 0, i;
+    if (!napalm)                            /* Banshee/Voodoo3: reserved registers */
+        return 0;
+    w[n].off = V3D_CHIPMASK;        w[n++].val = VCR_3D_CHIPMASK_ALL;   /* 1: every chip */
+    w[n].off = V3D_SLICTRL;         w[n++].val = 0;     /* 2 (G51 replaces 1 and 2) */
+    for (i = 0; i < VCR_3D_RESET_NOPS; i++) {           /* 3-14: the 2PPC exit (L2840), */
+        w[n].off = V3D_TMU01 + V3D_NOPCMD;              /* the TMUs only, not the FBI */
+        w[n++].val = 0;
+    }
+    w[n].off = V3D_TMU01 + V3D_CHROMARANGE;             /* 15: no TMU substitution, */
+    w[n++].val = 0;                                     /* before bit 30 clears */
+    w[n].off = V3D_COMBINEMODE;     w[n++].val = 0;     /* 16 */
+    w[n].off = V3D_AACTRL;          w[n++].val = 0;     /* 17 */
+    w[n].off = V3D_STENCILMODE;     w[n++].val = 0;     /* 18: at every depth */
+    w[n].off = V3D_STENCILOP;       w[n++].val = 0;     /* 19 */
+    w[n].off = V3D_CHROMARANGE;     w[n++].val = 0;     /* 20: the FBI's range enable off */
+    w[n].off = V3D_CLIPLEFTRIGHT1;  w[n++].val = 0;     /* 21: rectangle 1 off */
+    w[n].off = V3D_CLIPBOTTOMTOP1;  w[n++].val = 0;     /* 22 */
+    return n;
+}
+
+/* ---- the residue read (log-only, the same bit) ---------------------------------------
+ * Most of what the baseline writes is WRITE-ONLY (combineMode, chipMask,
+ * sliCtrl, aaCtrl, the chroma registers: "reading from a register which is
+ * 'write only' returns undefined data", L2225), so rendering is the only
+ * evidence for those. Six FBI registers the baseline or the target write can
+ * be read back: renderMode, fbzMode, stencilMode, stencilOp, clipLeftRight1
+ * and clipBottomTop1. At each context's FIRST baseline vcrdd_d3d.c reads them
+ * - after a sync, before the baseline writes anything - and logs one WARN
+ * (event 514 what 7) when the last writer left something the HAL never does,
+ * with the six values: field evidence of which titles leave what behind
+ * (hw-41 S2: does a stale stencil enable act at 16 bpp?). Nothing is decided
+ * from it - the baseline is written either way. */
+#define VCR_3D_RES_STENCIL  0x1u    /* stencilMode: the enable (bit 24) or a write mask (23:16) */
+#define VCR_3D_RES_CLIP1    0x2u    /* clipLeftRight1 or clipBottomTop1 not 0 */
+#define VCR_3D_RES_RENDER   0x4u    /* renderMode bit 21 (Glide's guard band) or 25 */
+#define VCR_3D_RES_FBZ      0x8u    /* fbzMode bit 1 (chroma key), 2 (stipple) or 12 */
+
+static __inline unsigned vcr_3d_residue_found(unsigned rendermode, unsigned fbzmode,
+                                              unsigned stencilmode, unsigned clip_lr1,
+                                              unsigned clip_bt1)
+{
+    unsigned f = 0;
+    if (stencilmode & (STM_ENABLE | STM_WMASK))
+        f |= VCR_3D_RES_STENCIL;
+    if (clip_lr1 || clip_bt1)
+        f |= VCR_3D_RES_CLIP1;
+    if (rendermode & (RM_GUARDBAND | RM_DITHER_ROTATION))
+        f |= VCR_3D_RES_RENDER;
+    if (fbzmode & (FZ_CHROMAKEY | FZ_STIPPLE | FZ_STIPPLEPATTERN))
+        f |= VCR_3D_RES_FBZ;
+    return f;
 }
 
 #endif /* VCR_3DSEQ_H */

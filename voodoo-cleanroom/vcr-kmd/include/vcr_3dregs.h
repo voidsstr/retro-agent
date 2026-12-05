@@ -16,6 +16,11 @@
 #define V3D_BASE                0x200000u
 #define V3D_TMU0                0x000800u   /* chip field: TMU0 only */
 #define V3D_TMU1                0x001000u   /* chip field: TMU1 only */
+/* chip field 0x6 << 10 = V3D_TMU0 | V3D_TMU1: both TMUs, NOT the FBI - where
+ * the spec sends the 2PPC exit's nopCMDs (SPEC L2840) and the vendor HAL its
+ * per-flush ones (D6DP2.C), and the field vcrdd_3d.c's nopCMD before a
+ * compressed texture state already writes (spelled V3D_TMU0 + V3D_TMU1 there) */
+#define V3D_TMU01               0x1800
 
 #define V3D_STATUS              0x000
 #define V3D_FBZCOLORPATH        0x104
@@ -30,6 +35,7 @@
 #define V3D_FOGCOLOR            0x12c
 #define V3D_ZACOLOR             0x130
 #define V3D_CHROMAKEY           0x134
+#define V3D_CHROMARANGE         0x138   /* write-only; at a TMU chip field: texture chroma substitution */
 #define V3D_C0                  0x144
 #define V3D_C1                  0x148
 #define V3D_FOGTABLE            0x160
@@ -41,8 +47,10 @@
 #define V3D_AUXBUFFERADDR       0x1f4
 #define V3D_AUXBUFFERSTRIDE     0x1f8
 /* VSA-100 only, the multi-chip / extended-combine block (h5 h3regs.h SstRegs:
- * fbiStencilFail 0x1fc, clipLeftRight1 0x200, clipBottomTop1 0x204, then
- * these - offsetof(), computed against the GPL header, not transcribed) */
+ * fbiStencilFail 0x1fc, then these - offsetof(), computed against the GPL
+ * header, not transcribed) */
+#define V3D_CLIPLEFTRIGHT1      0x200   /* the second clip rectangle: acts only with its bit 31 */
+#define V3D_CLIPBOTTOMTOP1      0x204   /* (SST_ENRECTCLIP1) or renderMode's guard band (bit 21) */
 #define V3D_COMBINEMODE         0x208   /* SST_CM_*: FBI and every TMU */
 #define V3D_SLICTRL             0x20c   /* the miniport's; the display driver writes only 0, in the Reset3D reset */
 #define V3D_AACTRL              0x210   /* SST_AA_CONTROL_* */
@@ -105,6 +113,7 @@
 /* fbzMode */
 #define FZ_RECTCLIP             (1u << 0)
 #define FZ_CHROMAKEY            (1u << 1)
+#define FZ_STIPPLE              (1u << 2)       /* never set by the HAL (h3defs.h SST_ENSTIPPLE) */
 #define FZ_WBUFFER              (1u << 3)
 #define FZ_DEPTH                (1u << 4)
 #define FZ_ZFUNC(f)             ((unsigned)(f) << 5)    /* LT=1 EQ=2 GT=4 */
@@ -112,6 +121,7 @@
 #define FZ_RGBWRITE             (1u << 9)
 #define FZ_ZAWRITE              (1u << 10)
 #define FZ_DITHER2X2            (1u << 11)
+#define FZ_STIPPLEPATTERN       (1u << 12)      /* never set by the HAL (SST_ENSTIPPLEPATTERN) */
 #define FZ_ZBIAS                (1u << 16)
 #define FZ_YORIGIN              (1u << 17)
 #define FZ_ALPHABUFFER          (1u << 18)
@@ -201,6 +211,14 @@
 #define RM_16BPP                0u
 #define RM_32BPP                2u
 #define RM_RGBA_WRITE           (0xfu << 17)
+/* clear in every renderMode the HAL writes (vcr_rtfmt.h vcr_rt_rendermode
+ * writes the register whole): Glide's default guard band, the dither rotation */
+#define RM_GUARDBAND            (1u << 21)      /* SST_RM_ENGUARDBAND */
+#define RM_DITHER_ROTATION      (1u << 25)      /* SST_RM_DITHER_ROTATION */
+
+/* stencilMode (VSA-100, h5 h3defs.h SST_STENCIL_*): the HAL writes 0 only */
+#define STM_WMASK               (0xffu << 16)   /* SST_STENCIL_WMASK */
+#define STM_ENABLE              (1u << 24)      /* SST_STENCIL_ENABLE */
 
 /* colBufferStride / auxBufferStride: bit 15 clear = linear, stride in bytes */
 #define BS_LINEAR_STRIDE(b)     ((unsigned)(b) & 0x3fffu)

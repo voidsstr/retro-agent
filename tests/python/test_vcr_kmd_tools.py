@@ -58,6 +58,30 @@ def test_tsv_from_vcrctl_parses():
     assert "DD_FAIL" in line and "ERR" in line and "MAP_VIDEO_MEMORY failed" in line
 
 
+def test_the_d3dsafe_word_and_the_residue_classes_are_named_bit_by_bit():
+    """514 what 1 carries the Diag\\D3DSafe word in b, and 514 what 7 what the
+    Direct3D baseline's residue read found (G03). The decoder names their bits
+    from the headers that DEFINE them (VCR_D3DSAFE_* in vcr_ioctl.h,
+    VCR_3D_RES_* in vcr_3dseq.h), so a bit is named the day it is allocated
+    and an unallocated one stays visible as a number. Offline: no fetch."""
+    def ent(code, a, b):
+        return {"seq": 9, "ms": 1500, "src": 2, "level": 1, "code": code, "pid": 4,
+                "a": a, "b": b, "c": 3, "d": 0x01ffff00, "msg": "m"}
+    assert vcrlog.bit_detail(ent(514, 1, 0x1)) == "D3DSafe: fifo"
+    assert vcrlog.bit_detail(ent(514, 1, 0x2)) == "D3DSafe: baseline"
+    assert vcrlog.bit_detail(ent(514, 1, 0x3)) == "D3DSafe: fifo baseline"
+    assert vcrlog.bit_detail(ent(514, 1, 0x0)) == "D3DSafe: none"
+    assert vcrlog.bit_detail(ent(514, 1, 0x6)) == "D3DSafe: baseline 0x4"
+    assert vcrlog.bit_detail(ent(514, 7, 0xf)) == "found: stencil clip1 render fbz"
+    assert vcrlog.bit_detail(ent(514, 7, 0x5)) == "found: stencil render"
+    # any other what - or event - carries no bit word in b
+    for code, a in ((514, 2), (514, 6), (513, 1), (513, 7)):
+        assert vcrlog.bit_detail(ent(code, a, 0x3)) == ""
+    line = vcrlog.format_entry(ent(514, 7, 0x9), vcrlog.load_events())
+    assert "DD_ENGINE" in line and line.endswith("  m  [found: stencil fbz]")
+    assert not vcrlog.format_entry(ent(514, 2, 0x9), vcrlog.load_events()).endswith("]")
+
+
 RING_WRITER = r"""
 #include <stdio.h>
 #include <string.h>

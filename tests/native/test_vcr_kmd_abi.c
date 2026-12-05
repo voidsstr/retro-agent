@@ -155,6 +155,8 @@ TEST(the_d3d_switch_words_are_appended_to_vcr_info) {
     CHECK_EQ_U(OFF(vcr_info, d3dfeat), 448);
     CHECK_EQ_U(sizeof(vcr_info), 452);          /* was 444, ending at mon_src */
     CHECK_EQ_U(VCR_D3DSAFE_FIFO, 0x1u);         /* Diag\D3DSafe bit 0: G01 */
+    CHECK_EQ_U(VCR_D3DSAFE_BASELINE, 0x2u);     /* bit 1: G03, the Direct3D baseline */
+    CHECK((VCR_D3DSAFE_FIFO & VCR_D3DSAFE_BASELINE) == 0, "one bit of the word each");
     memset(&v, 0xa5, sizeof v);                 /* a reader's buffer, not zeroed */
     v.size = 444;                               /* the answer of a miniport before M0.1 */
     CHECK(VCR_INFO_HAS(v, mon_src), "mon_src was there");

@@ -105,6 +105,13 @@ typedef struct VCR_PDEV {
      * its counters (include/vcr_flip.h; vcrdd_ddraw.c is the glue) */
     vcr_flip_state flip;
     ULONG       flip_from;          /* the old front buffer (fpVidMem): not to be drawn on yet */
+    /* the Direct3D baseline (G03, d3d-plan; vcrdd_d3d.c baseline(), include/
+     * vcr_3dseq.h): Diag\\D3DSafe bit 1 on a VSA-100, as vcr_info.d3dsafe
+     * reported it - never on a Banshee/Voodoo3. 0 (the default) = baseline()
+     * returns at its first test, before any register read or write. Appended
+     * LAST, so no older field moves: with the bit clear, every function that
+     * does not test it compiles to the bytes it did before */
+    ULONG       d3d_base;
 } VCR_PDEV;
 
 /* vcrdd_log.c */

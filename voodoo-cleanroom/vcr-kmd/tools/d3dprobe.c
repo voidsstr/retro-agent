@@ -90,6 +90,15 @@
  * and, when a FIFO was on before, the guard's reset counted. The bug it names:
  * flat 0000ff (the clear), checker 000000, cmdFifo0 baseSize 1fe after.
  *
+ * The 3D state a Glide program leaves behind (G03, vcr-kmd Diag\D3DSafe bit 1):
+ * residue (explicit, never in the default list) draws one frame whose every
+ * check is named after the residue class that breaks it - "fbi combine",
+ * "tmu0 white/red/green/grey", "tmu1 two-stage", "depth pass/reject/pass far",
+ * "row <y> x<x>" (24) - and a second frame, "cover <where>" (5): see
+ * test_residue. On a clean chip it passes at 16 and 32 bpp (its control);
+ * `glidelab residue` leaves each class on purpose, and tools/residue_ab.py
+ * runs the A/B.
+ *
  * Every step is flushed to the log before the next, so a driver that hangs
  * the machine leaves the step it hung in. The final line is `RESULT {json}`;
  * the host reads the LAST one.
@@ -1217,6 +1226,178 @@ static void fifo_after_checks(void)
     }
 }
 
+/* ---- residue (G03; explicit: --tests residue, never in the default list) --------
+ * The 3D state a Glide program leaves in the chip and the Direct3D HAL never
+ * writes (vcr-kmd Diag\D3DSafe bit 1 clears it), checked through what it does
+ * to a frame: every check is named after the residue class that breaks it.
+ * The layout and the values are G03.md section 4.3's, computed here. */
+
+/* what an R5G6B5 texel of colour c reads as once expanded (808080 -> 848284):
+ * the texture is R5G6B5 at any target depth */
+static DWORD texel565(DWORD c)
+{
+    WORD w = rgb565(c);
+    return expand(D3DFMT_R5G6B5, (const unsigned char *)&w);
+}
+
+/* a 64x64 R5G6B5 texture of four 32x32 cells: c[0] top left, c[1] top right,
+ * c[2] bottom left, c[3] bottom right */
+static IDirect3DTexture8 *four_cells(const DWORD c[4])
+{
+    IDirect3DTexture8 *t = NULL;
+    D3DLOCKED_RECT lr;
+    HRESULT hr;
+    int x, y;
+    hr = IDirect3DDevice8_CreateTexture(g_dev, 64, 64, 1, 0, D3DFMT_R5G6B5, D3DPOOL_MANAGED, &t);
+    if (FAILED(hr)) {
+        say("  CreateTexture(64, R5G6B5) %08lx", hr);
+        return NULL;
+    }
+    hr = IDirect3DTexture8_LockRect(t, 0, &lr, NULL, 0);
+    if (FAILED(hr)) {
+        say("  texture LockRect %08lx", hr);
+        IDirect3DTexture8_Release(t);
+        return NULL;
+    }
+    for (y = 0; y < 64; y++) {
+        WORD *row = (WORD *)((char *)lr.pBits + y * lr.Pitch);
+        for (x = 0; x < 64; x++)
+            row[x] = rgb565(c[(y >> 5) * 2 + (x >> 5)]);
+    }
+    IDirect3DTexture8_UnlockRect(t, 0);
+    return t;
+}
+
+/* Frame 1 over a 000040 clear, Z = 1 - a pixel centre is an integer, so a
+ * quad edge at n - 0.5 covers pixel n exactly; nothing overlaps but the two
+ * depth quads:
+ *   fbi combine        flat 40a0e0 at 8..71 x 8..71        FBI combineMode bit 31 / outshift
+ *   tmu0 <cell>        64x64 four-cell texture 1:1 at 96..159 x 8..71, MODULATE x white,
+ *                      point sampled - white red green grey  TMU selects, texture chroma
+ *                                                          substitution, 2PPC
+ *   tmu1 two-stage     red, then stage 1 MODULATE x grey at 184..247   TMU1 combine, 2PPC
+ *   depth pass/reject/pass far   yellow z .25 at 8..119, then magenta z .75
+ *                      at 64..175, LESSEQUAL, rows 96..143  a stale stencil honoured
+ *                                                          (nothing draws), a broken Z
+ *   row <y> x<x>       a green band 8..247 x 160..167, 3 samples a row   SLI bands, aaCtrl
+ * Frame 2: one cyan quad over the whole window (-0.5..255.5):
+ *   cover <where>      the 4 corners and the centre         aaCtrl offset, clip rectangle 1
+ * Tolerance 8 at 32 bpp, 12 at 16 (tmu1 16). With --noz the depth checks are
+ * SKIPPED - a check that did not run is not a pass. The state it changes is
+ * put back to what the other tests assume (no texture, stage 1 off, Z off). */
+static void test_residue(const char *t)
+{
+    static const DWORD cell[4] = { 0xffffffff, 0xffff0000, 0xff00ff00, 0xff808080 };
+    static const struct { int x, y; const char *what; } tc[4] = {
+        { 112, 24, "tmu0 white" }, { 144, 24, "tmu0 red" }, { 112, 56, "tmu0 green" },
+        { 144, 56, "tmu0 grey" } };
+    static const struct { int x, y; const char *what; } cv[5] = {
+        { 0, 0, "cover top left" }, { 255, 0, "cover top right" }, { 0, 255, "cover bottom left" },
+        { 255, 255, "cover bottom right" }, { 128, 128, "cover centre" } };
+    static const int rx[3] = { 16, 128, 240 };
+    int tol = g_fmt == D3DFMT_X8R8G8B8 || g_fmt == D3DFMT_A8R8G8B8 ? 8 : 12;
+    IDirect3DTexture8 *cells4 = four_cells(cell);
+    IDirect3DTexture8 *red = checker(16, 0xffff0000, 0xffff0000);
+    IDirect3DTexture8 *grey = checker(16, 0xff808080, 0xff808080);
+    char what[32];
+    int k, y;
+
+    if (!cells4 || !red || !grey) {
+        js("%s{\"test\":\"%s\",\"error\":\"texture\",\"ok\":0}", sep(), t);
+        g_fail++;
+        goto out;
+    }
+    IDirect3DDevice8_SetRenderState(g_dev, D3DRS_ALPHABLENDENABLE, FALSE);
+    IDirect3DDevice8_SetRenderState(g_dev, D3DRS_ALPHATESTENABLE, FALSE);
+    IDirect3DDevice8_SetRenderState(g_dev, D3DRS_FOGENABLE, FALSE);
+    IDirect3DDevice8_SetRenderState(g_dev, D3DRS_STENCILENABLE, FALSE);
+    IDirect3DDevice8_SetRenderState(g_dev, D3DRS_ZENABLE, g_noz ? D3DZB_FALSE : D3DZB_TRUE);
+    IDirect3DDevice8_SetRenderState(g_dev, D3DRS_ZWRITEENABLE, TRUE);
+    IDirect3DDevice8_SetRenderState(g_dev, D3DRS_ZFUNC, D3DCMP_ALWAYS);
+
+    if (!frame_begin(0x00000040))
+        goto out;
+    /* the FBI alone */
+    untextured();
+    quad_c(7.5f, 7.5f, 71.5f, 71.5f, 0.5f, 0xff40a0e0, 0xff40a0e0, 0xff40a0e0, 0xff40a0e0);
+    /* one texture */
+    IDirect3DDevice8_SetTexture(g_dev, 0, (IDirect3DBaseTexture8 *)cells4);
+    IDirect3DDevice8_SetTextureStageState(g_dev, 0, D3DTSS_COLOROP, D3DTOP_MODULATE);
+    IDirect3DDevice8_SetTextureStageState(g_dev, 0, D3DTSS_COLORARG1, D3DTA_TEXTURE);
+    IDirect3DDevice8_SetTextureStageState(g_dev, 0, D3DTSS_COLORARG2, D3DTA_DIFFUSE);
+    IDirect3DDevice8_SetTextureStageState(g_dev, 0, D3DTSS_MINFILTER, D3DTEXF_POINT);
+    IDirect3DDevice8_SetTextureStageState(g_dev, 0, D3DTSS_MAGFILTER, D3DTEXF_POINT);
+    IDirect3DDevice8_SetTextureStageState(g_dev, 0, D3DTSS_MIPFILTER, D3DTEXF_NONE);
+    IDirect3DDevice8_SetTextureStageState(g_dev, 0, D3DTSS_TEXCOORDINDEX, 0);
+    quad_t(95.5f, 7.5f, 159.5f, 71.5f, 0xffffffff, 1.0f);
+    /* two stages: the second TMU */
+    IDirect3DDevice8_SetTexture(g_dev, 0, (IDirect3DBaseTexture8 *)red);
+    IDirect3DDevice8_SetTexture(g_dev, 1, (IDirect3DBaseTexture8 *)grey);
+    IDirect3DDevice8_SetTextureStageState(g_dev, 1, D3DTSS_COLOROP, D3DTOP_MODULATE);
+    IDirect3DDevice8_SetTextureStageState(g_dev, 1, D3DTSS_COLORARG1, D3DTA_TEXTURE);
+    IDirect3DDevice8_SetTextureStageState(g_dev, 1, D3DTSS_COLORARG2, D3DTA_CURRENT);
+    IDirect3DDevice8_SetTextureStageState(g_dev, 1, D3DTSS_ALPHAOP, D3DTOP_SELECTARG2);
+    IDirect3DDevice8_SetTextureStageState(g_dev, 1, D3DTSS_ALPHAARG2, D3DTA_CURRENT);
+    IDirect3DDevice8_SetTextureStageState(g_dev, 1, D3DTSS_MINFILTER, D3DTEXF_POINT);
+    IDirect3DDevice8_SetTextureStageState(g_dev, 1, D3DTSS_MAGFILTER, D3DTEXF_POINT);
+    IDirect3DDevice8_SetTextureStageState(g_dev, 1, D3DTSS_TEXCOORDINDEX, 1);
+    quad_t2(183.5f, 7.5f, 247.5f, 71.5f, 0xffffffff);
+    IDirect3DDevice8_SetTextureStageState(g_dev, 1, D3DTSS_COLOROP, D3DTOP_DISABLE);
+    IDirect3DDevice8_SetTextureStageState(g_dev, 1, D3DTSS_ALPHAOP, D3DTOP_DISABLE);
+    IDirect3DDevice8_SetTexture(g_dev, 1, NULL);
+    untextured();
+    /* depth: the near quad, then the far one over half of it */
+    if (!g_noz) {
+        IDirect3DDevice8_SetRenderState(g_dev, D3DRS_ZFUNC, D3DCMP_LESSEQUAL);
+        quad_c(7.5f, 95.5f, 119.5f, 143.5f, 0.25f, 0xffffff00, 0xffffff00, 0xffffff00, 0xffffff00);
+        quad_c(63.5f, 95.5f, 175.5f, 143.5f, 0.75f, 0xffff00ff, 0xffff00ff, 0xffff00ff,
+               0xffff00ff);
+        IDirect3DDevice8_SetRenderState(g_dev, D3DRS_ZFUNC, D3DCMP_ALWAYS);
+    }
+    /* eight rows */
+    quad_c(7.5f, 159.5f, 247.5f, 167.5f, 0.5f, 0xff00ff00, 0xff00ff00, 0xff00ff00, 0xff00ff00);
+    frame_end();
+    expect(t, "fbi combine", 40, 40, 0x40a0e0, tol);
+    for (k = 0; k < 4; k++)
+        expect(t, tc[k].what, tc[k].x, tc[k].y, texel565(cell[k]), tol);
+    expect(t, "tmu1 two-stage", 216, 40, texel565(0x808080) & 0xff0000, 16);
+    if (g_noz) {
+        skipped(t, "depth pass/reject: no depth buffer (--noz)");
+    } else {
+        expect(t, "depth pass", 32, 120, 0xffff00, tol);
+        expect(t, "depth reject", 92, 120, 0xffff00, tol);
+        expect(t, "depth pass far", 150, 120, 0xff00ff, tol);
+    }
+    for (y = 160; y < 168; y++)
+        for (k = 0; k < 3; k++) {
+            _snprintf(what, sizeof what, "row %d x%d", y, rx[k]);
+            what[sizeof what - 1] = 0;
+            expect(t, what, rx[k], y, 0x00ff00, tol);
+        }
+
+    if (!frame_begin(0x00000040))
+        goto out;
+    quad_c(-0.5f, -0.5f, 255.5f, 255.5f, 0.5f, 0xff00ffff, 0xff00ffff, 0xff00ffff, 0xff00ffff);
+    frame_end();
+    for (k = 0; k < 5; k++)
+        expect(t, cv[k].what, cv[k].x, cv[k].y, 0x00ffff, tol);
+out:
+    IDirect3DDevice8_SetTexture(g_dev, 0, NULL);
+    IDirect3DDevice8_SetTexture(g_dev, 1, NULL);
+    IDirect3DDevice8_SetTextureStageState(g_dev, 1, D3DTSS_COLOROP, D3DTOP_DISABLE);
+    IDirect3DDevice8_SetTextureStageState(g_dev, 1, D3DTSS_ALPHAOP, D3DTOP_DISABLE);
+    IDirect3DDevice8_SetRenderState(g_dev, D3DRS_ZENABLE, D3DZB_FALSE);
+    IDirect3DDevice8_SetRenderState(g_dev, D3DRS_ZWRITEENABLE, TRUE);
+    IDirect3DDevice8_SetRenderState(g_dev, D3DRS_ZFUNC, D3DCMP_LESSEQUAL);
+    untextured();
+    if (cells4)
+        IDirect3DTexture8_Release(cells4);
+    if (red)
+        IDirect3DTexture8_Release(red);
+    if (grey)
+        IDirect3DTexture8_Release(grey);
+}
+
 static void run_test(const char *t)
 {
     int i;
@@ -1277,6 +1458,8 @@ static void run_test(const char *t)
         IDirect3DTexture8_Release(tx);
         expect(t, "checker cell (0,0)", tpx(16, 64), tpx(16, 64), 0xff0000, 12);
         expect(t, "checker cell (1,0)", tpx(48, 64), tpx(16, 64), 0x0000ff, 12);
+    } else if (!strcmp(t, "residue")) {
+        test_residue(t);            /* G03: explicit, never in the default list */
     } else if (!strcmp(t, "gouraud")) {
         if (!frame_begin(0)) return;
         untextured();

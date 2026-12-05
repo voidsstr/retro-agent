@@ -305,3 +305,56 @@ void VcrDd3dDrawInit(vcr3d_draw *d, const vcr3d_target *t)
     d->s_scale = d->t_scale = 256.0f;
     VcrDd3dDrawTarget(d, t);
 }
+
+/* ---- the Direct3D baseline (VSA-100, Diag\\D3DSafe bit 1: G03) ------------------------ */
+
+static ULONG r3(VCR_PDEV *pd, ULONG off)
+{
+    return *(volatile ULONG *)(pd->pjRegs + V3D_BASE + off);
+}
+
+/* vcr_3dseq.h's 22 writes (vcr_3d_d3d_baseline_seq: what, in which order, and
+ * why), in the chunks the release reset (VcrDdGlideReset3d) has always used:
+ * never more than 8 free PCI FIFO entries asked for at once - g2d_fifo_full is
+ * learned at init, not assumed, and a request for 22 could spin into a give-up
+ * on a FIFO that reports fewer - so 3 status reads. No idle pre-check: unlike
+ * the reset at a release, this runs on a chip the HAL is about to draw on
+ * anyway, through the same transport and the same give-up (VcrDdRoom: bounded,
+ * acceleration off - or, with the FIFO guard, the engine reset - and FALSE).
+ * A Banshee/Voodoo3 gets nothing, and the caller never asks there. */
+BOOL VcrDd3dBaseline(VCR_PDEV *pd)
+{
+    vcr_regw w[VCR_3D_BASE_MAX];
+    ULONG n = vcr_3d_d3d_baseline_seq(pd->napalm, w), i;
+    if (!n)
+        return TRUE;
+    for (i = 0; i < n; i++) {
+        if ((i & 7) == 0 && !VcrDdRoom(pd, n - i < 8 ? n - i : 8))
+            return FALSE;
+        w3(pd, w[i].off, w[i].val);
+    }
+    pd->g2d_busy = 1;
+    return TRUE;
+}
+
+/* the residue read (log-only; vcr_3dseq.h says why these six): BEFORE the
+ * context's first baseline writes anything, after a sync - a register read
+ * behind queued writes would not be the last writer's value. A sync that
+ * failed (the engine given up, or reset by the FIFO guard in between) reads
+ * nothing: what the chip holds then is not evidence of anyone. */
+BOOL VcrDd3dResidue(VCR_PDEV *pd, ULONG *v)
+{
+    ULONG resets = g_vcr_eng_resets;
+    if (!pd->g2d_ok)
+        return FALSE;
+    VcrDd2dSync(pd);
+    if (!pd->g2d_ok || g_vcr_eng_resets != resets)
+        return FALSE;
+    v[0] = r3(pd, V3D_RENDERMODE);
+    v[1] = r3(pd, V3D_FBZMODE);
+    v[2] = r3(pd, V3D_STENCILMODE);
+    v[3] = r3(pd, V3D_STENCILOP);
+    v[4] = r3(pd, V3D_CLIPLEFTRIGHT1);
+    v[5] = r3(pd, V3D_CLIPBOTTOMTOP1);
+    return TRUE;
+}

@@ -44,6 +44,33 @@
  *            what a crashed or force-killed game leaves; the kernel driver
  *            must put the desktop back and turn SLI off by itself. Run it,
  *            then anything else, and check the second run and the desktop.
+ *   residue  (G03, d3d-plan M1.2; run by tools/residue_ab.py) the 3D state a
+ *            Glide program leaves in the chip and the Direct3D HAL never
+ *            writes, left ON PURPOSE for the Direct3D run after it
+ *            (d3dprobe --tests residue) to find. --leave CLASS:
+ *              fbi       an extended FBI combine of all-ZERO inputs
+ *                        (grColorCombineExt / grAlphaCombineExt)
+ *              tmu       extended combines of ZERO on both TMUs
+ *                        (grTexColorCombineExt / grTexAlphaCombineExt)
+ *              tmuconst  the TMU constant colour 0xffffffff
+ *                        (grConstantColorValueExt) taken through the TMU
+ *                        combine: chromaKey/chromaRange and combineMode bit 30
+ *              stencil   stencil on, func NEVER, ref 0, masks ff, REPLACE x3
+ *                        (stencilMode 01ffff00, stencilOp 222)
+ *              all       fbi + tmuconst + stencil (tmu and tmuconst share the
+ *                        TMU combineMode; tmuconst leaves more)
+ *            One draw writes each (Glide validates its state lazily, at the
+ *            next triangle), grFinish, then the CLEAN close - the only close:
+ *            --close clean. `--close abandon` is REFUSED until G01 (the
+ *            stale command FIFO guard) is proven on silicon - an abandoned
+ *            session leaves its command FIFO on, which drops every Direct3D
+ *            triangle, so the residue found would be the FIFO's. --bpp 16|32
+ *            (default 32: the 24/8 aux buffer the stencil class needs) goes
+ *            to Glide as FX_GLIDE_BPP before the DLL loads, and the depth the
+ *            mode really opened at is read back: a session at another fails
+ *            (rc 14) before anything is left. cfg 0 unless --cfg says
+ *            otherwise; an AA configuration is refused (rc 2). No swap, no
+ *            LFB read. The RESULT names the classes left.
  *
  * Every mode: every grSstWinOpen and grSstWinClose waits out vcr_pace.h's
  * floor (3 s, or `--pace MS` if longer - decimal, at most 30000, anything else
@@ -138,6 +165,7 @@
 #include <string.h>
 
 #include "glide.h"
+#include "g3ext.h"          /* the Napalm extensions residue leaves state through */
 #include "vcr_pace.h"
 
 /* 2 open/close pairs already exercise enable -> disable -> enable; the 10 this
@@ -147,6 +175,20 @@
 #define GLIDELAB_MAX_TRACE 2
 /* fill --tex: 0 flat colour, 1 one texture (TMU0), 2 two (TMU1 into TMU0) */
 #define GLIDELAB_MAX_TEX 2
+
+/* residue (G03): the classes --leave names. `all` is every register group at
+ * once: tmuconst rather than tmu - both set the TMU combineMode, and
+ * tmuconst also loads the TMU constant colour (chromaKey / chromaRange) */
+#define LEAVE_FBI       0x1u
+#define LEAVE_TMU       0x2u
+#define LEAVE_TMUCONST  0x4u
+#define LEAVE_STENCIL   0x8u
+#define LEAVE_ALL       (LEAVE_FBI | LEAVE_TMUCONST | LEAVE_STENCIL)
+/* what the stencil class leaves (GPL h3defs.h: ref 7:0, mask 15:8, wmask
+ * 23:16, enable 24, func 27:25 - NEVER is 0; the three ops at 3:0, 7:4,
+ * 11:8 - REPLACE is 2): residue_ab.py reads these back after the close */
+#define LEAVE_STENCIL_MODE 0x01ffff00u
+#define LEAVE_STENCIL_OP   0x00000222u
 
 static FILE *g_log;
 static char  g_logpath[MAX_PATH] = "C:\\glidelab.log";
@@ -233,8 +275,11 @@ GFN(void, grTexCombine, (GrChipID_t, GrCombineFunction_t, GrCombineFactor_t, GrC
 GFN(void, grTexFilterMode, (GrChipID_t, GrTextureFilterMode_t, GrTextureFilterMode_t))
 GFN(void, grTexMipMapMode, (GrChipID_t, GrMipMapMode_t, FxBool))
 GFN(void, grTexClampMode, (GrChipID_t, GrTextureClampMode_t, GrTextureClampMode_t))
-/* tbuffer only: Glide extensions are looked up through grGetProcAddress */
+/* tbuffer and residue: Glide extensions are looked up through grGetProcAddress */
 GFN(GrProc, grGetProcAddress, (char *))
+/* residue only (optional at bind time): GR_STENCIL_MODE_EXT is turned on with
+ * the core grEnable */
+GFN(void, grEnable, (GrEnableMode_t))
 
 static int bind_glide(void)
 {
@@ -247,7 +292,7 @@ static int bind_glide(void)
     B(grDepthBufferFunction);
     B(grTexMinAddress); B(grTexMaxAddress); B(grTexTextureMemRequired); B(grTexDownloadMipMap);
     B(grTexSource); B(grTexCombine); B(grTexFilterMode); B(grTexMipMapMode); B(grTexClampMode);
-    B(grGetProcAddress);
+    B(grGetProcAddress); B(grEnable);
 #undef B
     if (!p_grGlideInit || !p_grSstWinOpen || !p_grSstWinClose || !p_grDrawTriangle ||
         !p_grVertexLayout || !p_grColorCombine || !p_grConstantColorValue ||
@@ -326,6 +371,11 @@ static int         g_fill_tex, g_fill_zt, g_fill_point;
 static int         g_no2ppc;
 static char        g_2ppc_was[40];      /* FX_GLIDE_2PPC as inherited, JSON-escaped; "" = none */
 static char        g_swap_was[40];      /* FX_GLIDE_SWAPINTERVAL as inherited, likewise */
+/* residue's own options (also outside O): --leave, --close, --bpp as given,
+ * and what residue_args made of them */
+static const char *g_leave_arg, *g_close_arg, *g_bpp_arg;
+static unsigned    g_leave;             /* LEAVE_* */
+static int         g_bpp;               /* 16 or 32: residue's FX_GLIDE_BPP */
 
 /* SSTH3_SLI_AA_CONFIGURATION values that turn anti-aliasing on (Glide's
  * gpci.c: 1 = 2-sample on one chip, 3/6 = 2-sample, 4/7 = 4-sample, 8 =
@@ -488,6 +538,88 @@ static int parse_tex(const char *v, int *out)
     return 1;
 }
 
+/* residue's options (G03): --leave CLASS is required; --close is clean (the
+ * default) - abandon is refused until G01, the stale command FIFO guard, is
+ * proven on silicon: an abandoned session leaves Glide's command FIFO on, and
+ * over it every Direct3D triangle is dropped, so the residue found would be
+ * the FIFO's, not the class's; --bpp is 32 (the default: the 24/8 aux buffer
+ * the stencil class needs) or 16. Any of them with another mode is refused.
+ * residue = the mode is residue. -> 0 with *leave_out / *bpp_out (0 / 0 for
+ * another mode), or -1 with *why - fixed text, safe inside a JSON string */
+static int residue_args(int residue, const char *leave, const char *close_, const char *bpp,
+                        unsigned *leave_out, int *bpp_out, const char **why)
+{
+    *leave_out = 0;
+    *bpp_out = 0;
+    *why = NULL;
+    if (!residue) {
+        if (leave || close_ || bpp) {
+            *why = "--leave, --close and --bpp belong to the residue mode";
+            return -1;
+        }
+        return 0;
+    }
+    if (!leave) {
+        *why = "residue needs --leave fbi|tmu|tmuconst|stencil|all";
+        return -1;
+    }
+    if (!strcmp(leave, "fbi"))
+        *leave_out = LEAVE_FBI;
+    else if (!strcmp(leave, "tmu"))
+        *leave_out = LEAVE_TMU;
+    else if (!strcmp(leave, "tmuconst"))
+        *leave_out = LEAVE_TMUCONST;
+    else if (!strcmp(leave, "stencil"))
+        *leave_out = LEAVE_STENCIL;
+    else if (!strcmp(leave, "all"))
+        *leave_out = LEAVE_ALL;
+    else {
+        *why = "--leave: one of fbi, tmu, tmuconst, stencil, all";
+        return -1;
+    }
+    if (close_ && !strcmp(close_, "abandon")) {
+        *leave_out = 0;
+        *why = "--close abandon REFUSED until G01 (the stale command FIFO guard) is proven on "
+               "silicon: an abandoned session leaves the command FIFO on, which drops every "
+               "Direct3D triangle - the residue found would be the FIFO's";
+        return -1;
+    }
+    if (close_ && strcmp(close_, "clean")) {
+        *leave_out = 0;
+        *why = "--close: clean (abandon is refused until G01 is proven on silicon)";
+        return -1;
+    }
+    if (!bpp || !strcmp(bpp, "32")) {
+        *bpp_out = 32;
+    } else if (!strcmp(bpp, "16")) {
+        *bpp_out = 16;
+    } else {
+        *leave_out = 0;
+        *why = "--bpp: 16 or 32";
+        return -1;
+    }
+    return 0;
+}
+
+/* the classes in `leave` as the inside of a JSON array, in the order the run
+ * leaves them (the TMU draw first, then the FBI and stencil draw) */
+static const char *leave_names(unsigned leave, char *buf, size_t n)
+{
+    static const struct { unsigned bit; const char *name; } C[4] = {
+        { LEAVE_TMU, "tmu" }, { LEAVE_TMUCONST, "tmuconst" }, { LEAVE_FBI, "fbi" },
+        { LEAVE_STENCIL, "stencil" } };
+    size_t o = 0;
+    int k;
+    buf[0] = 0;
+    for (k = 0; k < 4; k++) {
+        if (!(leave & C[k].bit) || o + strlen(C[k].name) + 4 > n)
+            continue;
+        o += (size_t)_snprintf(buf + o, n - o, "%s\"%s\"", o ? "," : "", C[k].name);
+    }
+    buf[n - 1] = 0;
+    return buf;
+}
+
 static const struct { const char *name; int code; } RES[] = {
     { "640x480", GR_RESOLUTION_640x480 },   { "800x600", GR_RESOLUTION_800x600 },
     { "1024x768", GR_RESOLUTION_1024x768 }, { "1280x960", GR_RESOLUTION_1280x960 },
@@ -589,6 +721,19 @@ static int current_hz(void)
     if (!EnumDisplaySettingsA(NULL, ENUM_CURRENT_SETTINGS, &dm))
         return 0;
     return (int)dm.dmDisplayFrequency;
+}
+
+/* The depth the mode really opened at (residue): Glide sets a 32 bpp
+ * DirectDraw mode for a 32-bit pixel format and a 16 bpp one otherwise.
+ * 0 = not read. */
+static int current_bpp(void)
+{
+    DEVMODEA dm;
+    memset(&dm, 0, sizeof dm);
+    dm.dmSize = sizeof dm;
+    if (!EnumDisplaySettingsA(NULL, ENUM_CURRENT_SETTINGS, &dm))
+        return 0;
+    return (int)dm.dmBitsPerPel;
 }
 
 /* 0 with g_vcr_pace_why set: the gate refused and nothing was switched;
@@ -1265,13 +1410,201 @@ static int do_bands(void)
     return g_focus_lost ? 12 : bad ? 7 : 0;
 }
 
+/* ---- residue (G03): the 3D state a Glide program leaves, left on purpose ------------
+ * See the header. Glide writes a register group when the next triangle needs
+ * it (lazy validation): TMU0 when the FBI combine reads the texture, TMU1 when
+ * TMU0's combine reads the other TMU's texture - even at mode ZERO, where it
+ * then contributes nothing. So the TMU classes are left by one draw and the
+ * FBI and stencil classes by a second, which reads no texture and leaves the
+ * TMUs as the first left them. No swap, no LFB read: the observer is the
+ * Direct3D run after the clean close. */
+typedef void (__stdcall *ccx_fn)(GrCCUColor_t, GrCombineMode_t, GrCCUColor_t, GrCombineMode_t,
+                                 GrCCUColor_t, FxBool, GrCCUColor_t, FxBool, FxU32, FxBool);
+typedef void (__stdcall *tcx_fn)(GrChipID_t, GrTCCUColor_t, GrCombineMode_t, GrTCCUColor_t,
+                                 GrCombineMode_t, GrTCCUColor_t, FxBool, GrTCCUColor_t, FxBool,
+                                 FxU32, FxBool);
+typedef void (__stdcall *ccv_fn)(GrChipID_t, GrColor_t);
+typedef void (__stdcall *sfunc_fn)(GrCmpFnc_t, GrStencil_t, GrStencil_t);
+typedef void (__stdcall *smask_fn)(GrStencil_t);
+typedef void (__stdcall *sop_fn)(GrStencilOp_t, GrStencilOp_t, GrStencilOp_t);
+
+/* a quad of whole tvtx vertices: after the TMU draw the vertex layout carries
+ * Q and two STs (20 bytes a vertex) */
+static void tquad(float x0, float y0, float x1, float y1)
+{
+    tvtx v0 = { x0, y0, 1.0f, 8.0f, 8.0f }, v1 = { x1, y0, 1.0f, 248.0f, 8.0f };
+    tvtx v2 = { x1, y1, 1.0f, 248.0f, 248.0f }, v3 = { x0, y1, 1.0f, 8.0f, 248.0f };
+    p_grDrawTriangle(&v0, &v1, &v2);
+    p_grDrawTriangle(&v0, &v2, &v3);
+}
+
+static int do_residue(void)
+{
+    static unsigned short tex[8 * 8];
+    GrTexInfo info;
+    ccx_fn ccx = NULL, acx = NULL;
+    tcx_fn tcx = NULL, tax = NULL;
+    ccv_fn ccv = NULL;
+    sfunc_fn sfunc = NULL;
+    smask_fn smask = NULL;
+    sop_fn sop = NULL;
+    const int tmu_draw = (g_leave & (LEAVE_TMU | LEAVE_TMUCONST)) != 0;
+    const int fbi_draw = (g_leave & (LEAVE_FBI | LEAVE_STENCIL)) != 0;
+    FxI32 ntmu = 1, depth = 0;
+    int opened_bpp = current_bpp(), known, k, t, draws = 0;
+    const char *missing = NULL;
+    char names[64], expect[96] = "";
+
+    /* the depth first: a Glide that ignored FX_GLIDE_BPP opened another, and
+     * a class left at the wrong depth answers a question nobody asked */
+    if (p_grGet)
+        p_grGet(GR_BITS_DEPTH, sizeof depth, &depth);
+    known = opened_bpp ? opened_bpp : (depth == 16 || depth == 32) ? (int)depth : 0;
+    leave_names(g_leave, names, sizeof names);
+    say("step: residue [%s] at %d bpp: the mode opened at %d bpp, depth buffer %d bits", names,
+        g_bpp, opened_bpp, (int)depth);
+    if (known && known != g_bpp) {
+        say("RESULT {\"mode\":\"residue\",\"error\":\"opened at %d bpp, not the %d asked - this "
+            "glide3x does not honour FX_GLIDE_BPP; nothing was left\",\"bpp\":%d,"
+            "\"opened_bpp\":%d,\"depth_bits\":%d,\"leave\":[%s]%s}", known, g_bpp, g_bpp,
+            opened_bpp, (int)depth, names, tail_json());
+        return 14;
+    }
+    /* every entry point the classes need, before anything is drawn */
+    if (!p_grGetProcAddress) {
+        missing = "grGetProcAddress";
+    } else {
+        if (g_leave & LEAVE_FBI) {
+            ccx = (ccx_fn)p_grGetProcAddress("grColorCombineExt");
+            acx = (ccx_fn)p_grGetProcAddress("grAlphaCombineExt");
+            if (!ccx || !acx)
+                missing = "grColorCombineExt / grAlphaCombineExt";
+        }
+        if (tmu_draw) {
+            tcx = (tcx_fn)p_grGetProcAddress("grTexColorCombineExt");
+            tax = (tcx_fn)p_grGetProcAddress("grTexAlphaCombineExt");
+            if (!tcx || !tax)
+                missing = "grTexColorCombineExt / grTexAlphaCombineExt";
+            if (!p_grTexMinAddress || !p_grTexDownloadMipMap || !p_grTexSource)
+                missing = "a texture entry point";
+        }
+        if (g_leave & LEAVE_TMUCONST) {
+            ccv = (ccv_fn)p_grGetProcAddress("grConstantColorValueExt");
+            if (!ccv)
+                missing = "grConstantColorValueExt";
+        }
+        if (g_leave & LEAVE_STENCIL) {
+            sfunc = (sfunc_fn)p_grGetProcAddress("grStencilFuncExt");
+            smask = (smask_fn)p_grGetProcAddress("grStencilMaskExt");
+            sop = (sop_fn)p_grGetProcAddress("grStencilOpExt");
+            if (!sfunc || !smask || !sop || !p_grEnable)
+                missing = "grStencilFuncExt / grStencilMaskExt / grStencilOpExt / grEnable";
+        }
+    }
+    if (missing) {
+        say("RESULT {\"mode\":\"residue\",\"error\":\"%s is missing - nothing was left\","
+            "\"leave\":[%s]%s}", missing, names, tail_json());
+        return 9;
+    }
+    if (p_grGet)
+        p_grGet(GR_NUM_TMU, sizeof ntmu, &ntmu);
+    if (ntmu < 1 || ntmu > 2)
+        ntmu = 1;
+    p_grBufferClear(0, 0, 0xffff);
+    if (tmu_draw) {
+        /* draw 1, the TMUs: the FBI multiplies by the texture (its legacy
+         * combine - the fbi class is left by draw 2), so TMU0 is validated;
+         * TMU0's combine reads TMU1's texture at mode ZERO, so TMU1 is too.
+         * tmu: every input ZERO - the texture comes out black. tmuconst: the
+         * TMU constant colour 0xffffffff times (1 - 0) - white, with
+         * combineMode bit 30 and chromaKey / chromaRange left (gtex.c) */
+        for (k = 0; k < 8 * 8; k++)
+            tex[k] = 0xffff;
+        memset(&info, 0, sizeof info);
+        info.smallLodLog2 = info.largeLodLog2 = GR_LOD_LOG2_8;
+        info.aspectRatioLog2 = GR_ASPECT_LOG2_1x1;
+        info.format = GR_TEXFMT_RGB_565;
+        info.data = tex;
+        flat_state();
+        p_grVertexLayout(GR_PARAM_Q, 8, GR_PARAM_ENABLE);
+        p_grVertexLayout(GR_PARAM_ST0, 12, GR_PARAM_ENABLE);
+        p_grVertexLayout(GR_PARAM_ST1, 12, GR_PARAM_ENABLE);
+        p_grColorCombine(GR_COMBINE_FUNCTION_SCALE_OTHER, GR_COMBINE_FACTOR_ONE,
+                         GR_COMBINE_LOCAL_NONE, GR_COMBINE_OTHER_TEXTURE, FXFALSE);
+        for (t = 0; t < ntmu; t++) {
+            const FxU32 at = p_grTexMinAddress(t);
+            const GrTCCUColor_t other_rgb = t == 0 && ntmu > 1 ? GR_CMBX_OTHER_TEXTURE_RGB
+                                                              : GR_CMBX_ZERO;
+            const GrTACUColor_t other_a = t == 0 && ntmu > 1 ? GR_CMBX_OTHER_TEXTURE_ALPHA
+                                                            : GR_CMBX_ZERO;
+            p_grTexDownloadMipMap(t, at, GR_MIPMAPLEVELMASK_BOTH, &info);
+            p_grTexSource(t, at, GR_MIPMAPLEVELMASK_BOTH, &info);
+            if (p_grTexFilterMode)
+                p_grTexFilterMode(t, GR_TEXTUREFILTER_POINT_SAMPLED, GR_TEXTUREFILTER_POINT_SAMPLED);
+            if (p_grTexMipMapMode)
+                p_grTexMipMapMode(t, GR_MIPMAP_DISABLE, FXFALSE);
+            if (p_grTexClampMode)
+                p_grTexClampMode(t, GR_TEXTURECLAMP_CLAMP, GR_TEXTURECLAMP_CLAMP);
+            if (g_leave & LEAVE_TMUCONST) {
+                ccv(t, 0xffffffffu);
+                tcx(t, GR_CMBX_TMU_CCOLOR, GR_FUNC_MODE_X, other_rgb, GR_FUNC_MODE_ZERO,
+                    GR_CMBX_ZERO, FXTRUE, GR_CMBX_ZERO, FXFALSE, 0, FXFALSE);
+                tax(t, GR_CMBX_TMU_CALPHA, GR_FUNC_MODE_X, other_a, GR_FUNC_MODE_ZERO,
+                    GR_CMBX_ZERO, FXTRUE, GR_CMBX_ZERO, FXFALSE, 0, FXFALSE);
+            } else {
+                tcx(t, GR_CMBX_ZERO, GR_FUNC_MODE_ZERO, other_rgb, GR_FUNC_MODE_ZERO,
+                    GR_CMBX_ZERO, FXFALSE, GR_CMBX_ZERO, FXFALSE, 0, FXFALSE);
+                tax(t, GR_CMBX_ZERO, GR_FUNC_MODE_ZERO, other_a, GR_FUNC_MODE_ZERO,
+                    GR_CMBX_ZERO, FXFALSE, GR_CMBX_ZERO, FXFALSE, 0, FXFALSE);
+            }
+        }
+        say("step: residue draw 1 (the TMUs: %d)", (int)ntmu);
+        tquad(0.0f, 0.0f, 64.0f, 64.0f);
+        draws++;
+    }
+    if (fbi_draw) {
+        /* draw 2, the FBI combine and the stencil: no texture is read, so
+         * the TMUs keep what draw 1 left. fbi: every input ZERO - black.
+         * stencil: func NEVER, so this draw writes no pixel */
+        flat_state();
+        p_grConstantColorValue(0xff808080u);
+        if (g_leave & LEAVE_FBI) {
+            ccx(GR_CMBX_ZERO, GR_FUNC_MODE_ZERO, GR_CMBX_ZERO, GR_FUNC_MODE_ZERO, GR_CMBX_ZERO,
+                FXFALSE, GR_CMBX_ZERO, FXFALSE, 0, FXFALSE);
+            acx(GR_CMBX_ZERO, GR_FUNC_MODE_ZERO, GR_CMBX_ZERO, GR_FUNC_MODE_ZERO, GR_CMBX_ZERO,
+                FXFALSE, GR_CMBX_ZERO, FXFALSE, 0, FXFALSE);
+        }
+        if (g_leave & LEAVE_STENCIL) {
+            p_grEnable(GR_STENCIL_MODE_EXT);
+            sfunc(GR_CMP_NEVER, 0, 0xff);
+            smask(0xff);
+            sop(GR_STENCILOP_REPLACE, GR_STENCILOP_REPLACE, GR_STENCILOP_REPLACE);
+            _snprintf(expect, sizeof expect, ",\"stencil_expect\":\"%08x\","
+                      "\"stencilop_expect\":\"%08x\"", LEAVE_STENCIL_MODE, LEAVE_STENCIL_OP);
+            expect[sizeof expect - 1] = 0;
+        }
+        say("step: residue draw 2 (%s%s)", (g_leave & LEAVE_FBI) ? "the FBI combine" : "",
+            (g_leave & LEAVE_STENCIL) ? ((g_leave & LEAVE_FBI) ? ", the stencil" : "the stencil")
+                                      : "");
+        tquad(64.0f, 0.0f, 128.0f, 64.0f);
+        draws++;
+    }
+    p_grFinish();
+    pump();                         /* a deactivation still queued is seen now */
+    say("RESULT {\"mode\":\"residue\",\"res\":\"%s\",\"cfg\":%d,\"chips\":%d,\"bpp\":%d,"
+        "\"opened_bpp\":%d,\"depth_bits\":%d,\"leave\":[%s],\"close\":\"clean\",\"tmus\":%d,"
+        "\"draws\":%d%s%s}", O.res, g_eff_cfg, chips_in_use(), g_bpp, opened_bpp, (int)depth,
+        names, (int)ntmu, draws, expect, tail_json());
+    return g_focus_lost ? 12 : 0;
+}
+
 int main(int argc, char **argv)
 {
     int i, rescode = -1, hzcode = -1, rc = 0, c, cycles_asked;
     HWND hwnd;
     FxU32 ctx;
     DWORD pace;
-    const char *bad_pace = NULL, *bad_trace = NULL, *bad_tex = NULL, *lfb_env = NULL;
+    const char *bad_pace = NULL, *bad_trace = NULL, *bad_tex = NULL, *lfb_env = NULL, *why = NULL;
     char hz[16];
 
     /* A crash must die at once, not sit behind a Watson / "has encountered a
@@ -1325,6 +1658,9 @@ int main(int argc, char **argv)
         else if (!strcmp(a, "--zt")) g_fill_zt = 1;
         else if (!strcmp(a, "--point")) g_fill_point = 1;
         else if (!strcmp(a, "--no2ppc")) g_no2ppc = 1;
+        else if (!strcmp(a, "--leave") && v) { g_leave_arg = v; i++; }
+        else if (!strcmp(a, "--close") && v) { g_close_arg = v; i++; }
+        else if (!strcmp(a, "--bpp") && v) { g_bpp_arg = v; i++; }
         else if (a[0] != '-') O.mode = a;
     }
     g_log = fopen(g_logpath, "w");
@@ -1386,6 +1722,19 @@ int main(int argc, char **argv)
         say("RESULT {\"mode\":\"%s\",\"error\":\"--maplog needs a file path\"}", O.mode);
         return 2;
     }
+    /* residue's own options (G03): --leave required, --close clean only,
+     * --bpp 16|32 - and none of them with another mode */
+    if (residue_args(!strcmp(O.mode, "residue"), g_leave_arg, g_close_arg, g_bpp_arg, &g_leave,
+                     &g_bpp, &why) < 0) {
+        say("RESULT {\"mode\":\"%s\",\"error\":\"%s\"}", O.mode, why);
+        return 2;
+    }
+    /* residue runs one chip (G03.md 4.4: cfg 0 - no SLI, no AA) unless --cfg
+     * names another */
+    if (g_leave && O.cfg < 0) {
+        O.cfg = 0;
+        say("residue: --cfg 0 (one chip: no SLI, no AA)");
+    }
     if (rescode < 0) {
         say("RESULT {\"error\":\"no GR_RESOLUTION for %s\"}", O.res);
         return 2;
@@ -1421,6 +1770,15 @@ int main(int argc, char **argv)
     /* what Glide will open: --cfg, or its own environment/registry chain */
     effective_config();
     say("sli/aa: %s", g_eff_why);
+    /* residue leaves its classes on one chip without AA (cfg 0 by default);
+     * an AA open - FX_GLIDE_AA_SAMPLE can make one of any cfg - is refused */
+    if (g_leave && g_eff_aa) {
+        char jw[2 * sizeof g_eff_why];
+        say("RESULT {\"mode\":\"residue\",\"error\":\"residue REFUSED in an AA configuration (%s)"
+            " - it leaves its classes on one chip without AA\"}",
+            json_esc(jw, sizeof jw, g_eff_why));
+        return 2;
+    }
     /* the trace, before the DLL loads: Glide reads FX_GLIDE_TRACE once, at
      * its first trace point, from the process environment only */
     if (O.trace > 0) {
@@ -1527,6 +1885,17 @@ int main(int argc, char **argv)
             return 2;
         }
         say("swap: FX_GLIDE_SWAPINTERVAL=-1 (each grBufferSwap's own interval)");
+    }
+    if (g_bpp) {
+        /* residue's depth, where Glide reads it: our fork takes FX_GLIDE_BPP
+         * 32 as a 32-bit pixel format (24/8 aux buffer) and anything but 32
+         * or 15 - "16" - as 16 bpp, so an inherited 32 is overridden too.
+         * do_residue checks the depth the mode really opened at. */
+        if (!glide_env("FX_GLIDE_BPP", g_bpp == 32 ? "32" : "16")) {
+            say("RESULT {\"mode\":\"residue\",\"error\":\"FX_GLIDE_BPP could not be set\"}");
+            return 2;
+        }
+        say("residue: FX_GLIDE_BPP=%d", g_bpp);
     }
     g_dll = LoadLibraryA(O.dll);
     if (!g_dll || !bind_glide()) {
@@ -1659,6 +2028,8 @@ int main(int argc, char **argv)
             rc = do_edges();
         } else if (!strcmp(O.mode, "tbuffer")) {
             rc = do_tbuffer();
+        } else if (!strcmp(O.mode, "residue")) {
+            rc = do_residue();          /* G03: leaves its classes; the close below is clean */
         } else if (!strcmp(O.mode, "abandon")) {
             int f;
             flat_state();

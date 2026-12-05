@@ -585,7 +585,11 @@ def test_the_register_offsets_are_computed_from_the_gpl_header():
     the retro3dfx-glide clone is absent (run build-stack.sh). Since
     2026-12-04 also every command FIFO register and status bit the stale
     FIFO guard reads or writes (vcr_fifoguard.h, G01): both CmdFifo blocks of
-    SstCRegs, the baseSize bits and CMD0/CMD1_BUSY."""
+    SstCRegs, the baseSize bits and CMD0/CMD1_BUSY. And what the Direct3D
+    baseline (G03, vcr_3d_d3d_baseline_seq) writes that nothing wrote before
+    - chromaRange, clip rectangle 1, the TMU0|TMU1 chip field its nopCMDs and
+    TMU chromaRange go to (h3defs.h SST_TMU/SST_CHIP) - and every bit its
+    residue read judges (vcr_3d_residue_found)."""
     import shutil, subprocess, tempfile
     import pytest
     main_cr = Path("/home/voidsstr/development/retro-agent/voodoo-cleanroom")
@@ -609,6 +613,21 @@ int main(void) {
     P(colBufferAddr, V3D_COLBUFFERADDR); P(auxBufferStride, V3D_AUXBUFFERSTRIDE);
     P(combineMode, V3D_COMBINEMODE); P(sliCtrl, V3D_SLICTRL); P(aaCtrl, V3D_AACTRL);
     P(chipMask, V3D_CHIPMASK); P(nopCMD, V3D_NOPCMD); P(zaColor, V3D_ZACOLOR);
+    /* the Direct3D baseline (G03): what it writes that nothing wrote before,
+     * the chip field of its TMU writes, and the bits its residue read judges */
+    P(chromaRange, V3D_CHROMARANGE); P(clipLeftRight1, V3D_CLIPLEFTRIGHT1);
+    P(clipBottomTop1, V3D_CLIPBOTTOMTOP1); P(fbzMode, V3D_FBZMODE);
+    Q("SST_TMU(0)", (long)SST_TMU(0, 0) == V3D_TMU0);
+    Q("SST_TMU(1)", (long)SST_TMU(0, 1) == V3D_TMU1);
+    Q("SST_TMU(0) | SST_TMU(1)", ((long)SST_TMU(0, 0) | (long)SST_TMU(0, 1)) == V3D_TMU01);
+    Q("SST_CHIP(TMU0|TMU1 = 6)", (long)SST_CHIP(0, 6) == V3D_TMU01);
+    Q("SST_RM_ENGUARDBAND", SST_RM_ENGUARDBAND == RM_GUARDBAND);
+    Q("SST_RM_DITHER_ROTATION", SST_RM_DITHER_ROTATION == RM_DITHER_ROTATION);
+    Q("SST_STENCIL_ENABLE", SST_STENCIL_ENABLE == STM_ENABLE);
+    Q("SST_STENCIL_WMASK", SST_STENCIL_WMASK == STM_WMASK);
+    Q("SST_ENCHROMAKEY", SST_ENCHROMAKEY == FZ_CHROMAKEY);
+    Q("SST_ENSTIPPLE", SST_ENSTIPPLE == FZ_STIPPLE);
+    Q("SST_ENSTIPPLEPATTERN", SST_ENSTIPPLEPATTERN == FZ_STIPPLEPATTERN);
     /* the Glide 3D reset's pre-check (vcr_3dseq.h) and its chip mask */
     Q("cmdFifo0.baseSize", offsetof(SstCRegs, cmdFifo0.baseSize) + VCR_MB0_CMDAGP == VCR_CMD_BASESIZE0);
     Q("SST_CMDFIFOEN", SST_CMDFIFOEN == VCR_CMDFIFO_EN);
@@ -850,3 +869,665 @@ def test_every_texture_is_placed_16_byte_aligned_by_the_driver():
     assert "!(top->ddsCaps.dwCaps & DDSCAPS_TEXTURE)" in f
     assert "DDSCAPS_SYSTEMMEMORY | DDSCAPS_3DDEVICE" in f
     assert "al.dwStartAlignment = 16;" in f and "HeapVidMemAllocAligned(" in f
+
+
+# ---- G03: the Direct3D baseline (Diag\D3DSafe bit 1) -------------------------------------
+# Design: voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/designs/G03.md section 4.2,
+# adapted to the M0.1 allocation table (include/vcr_ioctl.h): the switch is bit 1 of the
+# ONE Diag\D3DSafe word the miniport already hands the display whole in vcr_info.d3dsafe -
+# no VCR_INFO_F_ flag of its own (the design's VCR_INFO_F_D3DBASE was superseded) - and
+# its events are 514 what 1 (the shared "armed" line) and what 7 (the residue read).
+# The sequence itself is pinned write for write, against a register-file model, in
+# tests/native/test_vcr_kmd_d3dseq.c; these pin where and when the driver writes it.
+
+E3H = (KMD / "display" / "vcrdd_3d.h").read_text(encoding="latin-1")
+DDH = (KMD / "display" / "vcrdd.h").read_text(encoding="latin-1")
+DISPLAY = sorted((KMD / "display").glob("*.[ch]"))
+# what only vcr_3dseq.h's two sequences (the Glide release reset and the D3D baseline)
+# may write. G51 (Direct3D SLI) takes over chipMask and sliCtrl and finds every writer here
+BASELINE_ONLY = ("V3D_COMBINEMODE", "V3D_SLICTRL", "V3D_CHIPMASK", "V3D_AACTRL",
+                 "V3D_CHROMARANGE", "V3D_TMU01", "VCR_3D_CHIPMASK_ALL")
+CLIP1 = ("V3D_CLIPLEFTRIGHT1", "V3D_CLIPBOTTOMTOP1")
+# vcrdd_3d.c's writers of chip 0's 3D registers that the HAL draws with
+HAL_WRITERS = ("VcrDd3dTarget", "VcrDd3dState", "VcrDd3dClear", "VcrDd3dTriangle",
+               "VcrDd3dTexFlush")
+
+
+def ccode(src):
+    """the C without comments, // comments or the blanks a trailing comment leaves"""
+    src = re.sub(r"/\*.*?\*/", "", src, flags=re.S)
+    src = re.sub(r"//[^\n]*", "", src)
+    return re.sub(r"[ \t]+\n", "\n", src)
+
+
+def defn(src, sig):
+    """the function DEFINED by sig (a line starting with it) through its closing brace"""
+    m = re.search(r"^" + re.escape(sig), src, re.M)
+    assert m, f"no definition starting with {sig!r}"
+    return src[m.start():src.index("\n}\n", m.start()) + 3]
+
+
+def c_functions(src):
+    """{name: comment-free text, definition line to closing brace} of every function"""
+    s = ccode(src)
+    out = {}
+    for m in re.finditer(r"^(?:static\s+)?(?:[A-Za-z_]\w*\s+)+\**\s*(\w+)\s*\([^;{]*\)\s*\{",
+                         s, re.M):
+        out[m.group(1)] = s[m.start():s.index("\n}\n", m.start()) + 3]
+    return out
+
+
+def calls(body, name):
+    return len(re.findall(r"(?<![\w>.])" + re.escape(name) + r"\s*\(", body))
+
+
+def at(body, pattern):
+    """where a regex first matches in body - asserted to match"""
+    m = re.search(pattern, body)
+    assert m, f"{pattern!r} not found"
+    return m.start()
+
+
+def in_order(body, *patterns):
+    """each regex found, and in this order"""
+    pos = [at(body, p) for p in patterns]
+    assert pos == sorted(pos), list(zip(patterns, pos))
+
+
+def test_d3d_baseline_is_a_default_off_switch_written_once_per_call():
+    """G03. Measured on .124: after an OpenGL title System Shock 2's Direct3D
+    drew only its lightmaps. The HAL draws through 3D state it never writes -
+    combineMode, chipMask, sliCtrl, aaCtrl, the chroma ranges, stencil at
+    16 bpp, clip rectangle 1 - so whatever wrote it last is what it draws
+    with. With Diag\\D3DSafe bit 1 on a VSA-100, every DrawPrimitives2/Clear2
+    call that DRAWS writes vcr_3dseq.h's 22 before its first 3D write.
+    DEFAULT OFF and not yet run on silicon: unarmed, baseline() returns at its
+    first test - no register read, no write, nothing logged - and the HAL's
+    traffic is the proven driver's (the native model pins it write for write;
+    the true-source run below shows it)."""
+    # the switch: bit 1 of the ONE boot-time word the miniport reports whole
+    assert 'x->d3dsafe = VcrDiagGet(L"D3DSafe", 0);' in MPC
+    assert "v->d3dsafe = x->d3dsafe;" in MPC
+    mp = "".join(ccode(p.read_text(encoding="latin-1"))
+                 for p in sorted((KMD / "miniport").glob("*.[ch]")))
+    assert "VCR_D3DSAFE_BASELINE" not in mp            # the display alone acts on bit 1
+    assert re.search(r"#define VCR_D3DSAFE_BASELINE\s+0x2u\b", IOH)
+    bits = [int(v, 16) for v in re.findall(r"#define VCR_D3DSAFE_\w+\s+(0x[0-9a-fA-F]+)u?\b", IOH)]
+    assert len(bits) >= 2 and len(bits) == len(set(bits)), "two D3DSafe switches share a bit"
+    assert all(b and b & (b - 1) == 0 for b in bits), "a D3DSafe switch is one bit"
+    # the allocation table: bit 1 is taken, 2-31 are free; 514 what 7 is G03's
+    assert re.search(r"bit 1\s+VCR_D3DSAFE_BASELINE\b", IOH)
+    assert re.search(r"bits 2-31\s+free", IOH) and not re.search(r"bits 1-31\s+free", IOH)
+    assert "7 G03 - next free what 8" in IOH
+    # no flag of its own: VCR_INFO_F_D3DBASE was the design's, the word replaced it
+    for src in (IOH, MPC, E2D, D3D, E3D):
+        assert "D3DBASE" not in ccode(src)
+    # the display arms it - cleared first, so a failed IOCTL leaves it off; VSA-100 only
+    init = ccode(defn(E2D, "void VcrDd2dInit("))
+    arm = "pd->d3d_base = pd->napalm && (safe & VCR_D3DSAFE_BASELINE) ? 1 : 0;"
+    assert init.index("pd->d3d_base = 0;") < init.index("IOCTL_VCR_INFO") < \
+        init.index("safe = VCR_INFO_HAS(info, d3dsafe) ? info.d3dsafe : 0;") < init.index(arm)
+    sets = sorted((p.name, m.group(0)) for p in DISPLAY
+                  for m in re.finditer(r"\bd3d_base\s*=[^=][^;]*;", ccode(p.read_text(encoding="latin-1"))))
+    assert sets == sorted([("vcrdd_2d.c", "d3d_base = 0;"), ("vcrdd_2d.c", arm[4:])]), sets
+    # ... and says so in the shared "armed" line (514 what 1), whichever bits are on
+    assert r'"armed: Diag\\D3DSafe %x (stale command FIFO guard %s, D3D baseline %s), "' in init
+    assert 'pd->d3d_base ? "ON" : "off"' in init
+    # appended LAST to the PDEV: no older field moves
+    pdev = ccode(DDH[DDH.index("typedef struct VCR_PDEV {"):DDH.index("} VCR_PDEV;")])
+    assert [ln.split() for ln in pdev.splitlines() if ln.strip().endswith(";")][-1] == \
+        ["ULONG", "d3d_base;"]
+    fns = c_functions(D3D)
+    # once per CALL: the walk is cleared at every DP2 and Clear2, and a context's
+    # counters at its ContextCreate; only baseline() writes `based` and them
+    walk = ccode(D3D[D3D.index("typedef struct dp2walk {"):D3D.index("} dp2walk;")])
+    assert re.search(r"\bint\s+based;", walk)
+    for entry in ("D3d_DrawPrimitives2", "D3d_Clear2"):
+        e = fns[entry]
+        assert e.index("memset(&w, 0, sizeof w);") < e.index("w.c = c;") < e.index("w.drawable =")
+    assert "memset(&g_ctx[i], 0, sizeof g_ctx[i]);" in fns["D3d_ContextCreate"]
+    assert re.search(r"ULONG\s+baselines, residue_read;", ccode(D3D))
+    for name in ("based", "baselines", "residue_read"):
+        writers = sorted(f for f, b in fns.items() if re.search(rf"(->|\.){name}\s*(=[^=]|\+\+)", b))
+        assert writers == ["baseline"], (name, writers)
+    # baseline(): the off test FIRST - unarmed, or already done in this call - with
+    # nothing before it but declarations: no read, no write, no call
+    bl = fns["baseline"]
+    off = re.search(r"\n    if \(([^\n]*)\)\n        return TRUE;", bl)
+    assert off and {t.strip() for t in off.group(1).split("||")} == {"!c->pd->d3d_base", "w->based"}
+    assert "(" not in bl[bl.index("{") + 1:off.start()]
+    # one attempt per call (based set BEFORE the write), the residue read once per
+    # context and BEFORE the writes, a failure is FALSE, the count after success
+    in_order(bl[off.end():], r"w->based = 1;", r"if \(!c->residue_read\) \{",
+             r"c->residue_read = 1;", r"if \(VcrDd3dResidue\(c->pd, v\)\)",
+             r"if \(!VcrDd3dBaseline\(c->pd\)\)\s+return FALSE;", r"c->baselines\+\+;")
+    assert bl.count("return FALSE;") == 1
+    # the residue is log-only: one WARN, 514 what 7, judged on the values the HAL never leaves
+    assert "found = vcr_3d_residue_found(v[0], v[1], v[2], v[4], v[5]);" in bl
+    assert re.search(r"if \(found\)\s+VcrDd\(VCR_LV_WARN, VCR_EV_DD_ENGINE, 7, found,", bl)
+    # where: prepare() - after the drawable test, before the G01 re-send, the texture
+    # flush, the target and the state - and clear_rects(), before its target
+    pr = fns["prepare"]
+    in_order(pr, r"if \(!w->drawable\)\s+return FALSE;", r"if \(!baseline\(w\)\)\s+return FALSE;",
+             r"g_vcr_eng_resets != c->eng_resets_seen", r"flush_written\(c, c->tex_surf0\);",
+             r"VcrDd3dTarget\(c->pd, &c->target\)", r"VcrDd3dState\(c->pd, &c->regs\)")
+    cr = fns["clear_rects"]
+    in_order(cr, r"if \(!w->drawable \|\| !what\)\s+return;",
+             r"if \(baseline\(w\) &&\s+VcrDd3dTarget\(c->pd, &c->target\) &&\s+VcrDd3dClear\(")
+    assert {f: calls(b, "baseline") for f, b in fns.items()
+            if f != "baseline" and calls(b, "baseline")} == {"prepare": 1, "clear_rects": 1}
+    # ... and those two cover every 3D write the HAL makes: each writer is reached only
+    # through them, the texture flush only from inside prepare(), a triangle only after it
+    reach = sorted(f for f, b in fns.items() if any(calls(b, w) for w in HAL_WRITERS))
+    assert reach == ["clear_rects", "flush_written", "imm_tri", "prepare", "tri"], reach
+    assert [f for f, b in fns.items() if f != "flush_written" and calls(b, "flush_written")] == \
+        ["prepare"]
+    assert "|| !prepare(w))\n        return;" in fns["tri"]
+    assert "if (prepare(w) && VcrDd3dTriangle(" in fns["imm_tri"]
+    for f in ("tri", "imm_tri"):
+        assert fns[f].index("prepare(w)") < fns[f].index("VcrDd3dTriangle(")
+    # nothing else in the display driver calls a HAL writer, the baseline or the read
+    for p in DISPLAY:
+        if p.suffix != ".c" or p.name in ("vcrdd_d3d.c", "vcrdd_3d.c"):
+            continue                                    # (the headers declare them)
+        c = ccode(p.read_text(encoding="latin-1"))
+        for w in HAL_WRITERS + ("VcrDd3dBaseline", "VcrDd3dResidue"):
+            assert not calls(c, w), (p.name, w)
+    assert [f for f, b in fns.items() if calls(b, "VcrDd3dBaseline") or calls(b, "VcrDd3dResidue")] \
+        == ["baseline"]
+    # the writer: the sequence for THIS chip, at most 8 PCI FIFO entries asked for at
+    # once (Reset3D's proven chunking), into chip 0's 3D window; nothing on a Voodoo3
+    vb = ccode(defn(E3D, "BOOL VcrDd3dBaseline("))
+    assert "vcr_regw w[VCR_3D_BASE_MAX];" in vb
+    assert "ULONG n = vcr_3d_d3d_baseline_seq(pd->napalm, w), i;" in vb
+    assert vb.index("if (!n)\n        return TRUE;") < vb.index("VcrDdRoom(")
+    assert "if ((i & 7) == 0 && !VcrDdRoom(pd, n - i < 8 ? n - i : 8))\n            return FALSE;" in vb
+    assert vb.index("w3(pd, w[i].off, w[i].val);") < vb.index("pd->g2d_busy = 1;")
+    assert "*(volatile ULONG *)(pd->pjRegs + V3D_BASE + off) = v;" in defn(E3D, "static void w3(")
+    assert "return *(volatile ULONG *)(pd->pjRegs + V3D_BASE + off);" in defn(E3D, "static ULONG r3(")
+    # the residue read: refuses a given-up engine, syncs, refuses a sync that failed or
+    # that the G01 guard cured with a reset - then six reads, and it writes nothing
+    rs = ccode(defn(E3D, "BOOL VcrDd3dResidue("))
+    order = [rs.index(s) for s in ("ULONG resets = g_vcr_eng_resets;",
+                                   "if (!pd->g2d_ok)\n        return FALSE;", "VcrDd2dSync(pd);",
+                                   "if (!pd->g2d_ok || g_vcr_eng_resets != resets)\n        return FALSE;",
+                                   "v[0] = r3(pd, V3D_RENDERMODE);")]
+    assert order == sorted(order)
+    assert re.findall(r"v\[(\d)\] = r3\(pd, (V3D_\w+)\);", rs) == [
+        ("0", "V3D_RENDERMODE"), ("1", "V3D_FBZMODE"), ("2", "V3D_STENCILMODE"),
+        ("3", "V3D_STENCILOP"), ("4", "V3D_CLIPLEFTRIGHT1"), ("5", "V3D_CLIPBOTTOMTOP1")]
+    assert not calls(rs, "w3") and not calls(rs, "VcrDdRoom")
+
+
+def test_only_the_two_vcr_3dseq_sequences_write_what_the_baseline_owns():
+    """Design 4.2's grep, and the G51 hand-over: chipMask, sliCtrl,
+    combineMode, aaCtrl and the chroma ranges (and the TMU0|TMU1 chip field)
+    are written by vcr_3dseq.h's two sequences - the Glide release reset and
+    the Direct3D baseline - and by nothing else in the display driver.
+    chipMask = ALL and sliCtrl = 0 are right only while Direct3D draws on
+    chip 0 alone: G51 (Direct3D SLI) must REPLACE baseline writes 1-2, and
+    this is where it finds every writer. Clip rectangle 1 is written by the
+    baseline alone and READ by the residue read alone."""
+    for p in DISPLAY:
+        c = ccode(p.read_text(encoding="latin-1"))
+        for name in BASELINE_ONLY:
+            assert not re.search(rf"\b{name}\b", c), (p.name, name)
+        for name in CLIP1:
+            n = len(re.findall(rf"\b{name}\b", c))
+            assert n == (1 if p.name == "vcrdd_3d.c" else 0), (p.name, name, n)
+    rs = ccode(defn(E3D, "BOOL VcrDd3dResidue("))
+    for name in CLIP1:
+        assert f"r3(pd, {name})" in rs
+    # in vcr_3dseq.h: inside the two sequences and nowhere else (their #defines aside)
+    seq = ccode(SEQ)
+    reset = defn(seq, "static __inline unsigned vcr_3d_glide_reset_seq(")
+    base = defn(seq, "static __inline unsigned vcr_3d_d3d_baseline_seq(")
+    rest = re.sub(r"^#define[^\n]*", "", seq.replace(reset, "").replace(base, ""), flags=re.M)
+    for name in BASELINE_ONLY + CLIP1:
+        assert not re.search(rf"\b{name}\b", rest), name
+    for name in ("V3D_CHIPMASK", "V3D_SLICTRL", "V3D_COMBINEMODE", "V3D_AACTRL"):
+        assert name in reset and name in base, name
+    for name in ("V3D_TMU01", "V3D_CHROMARANGE") + CLIP1:
+        assert name in base, name
+    # sliCtrl is only ever written 0 there: SLI stays the miniport's (G51 changes that)
+    assert re.findall(r"V3D_SLICTRL;\s+w\[n\+\+\]\.val = (\w+);", seq) == ["0", "0"]
+    # each sequence has one caller in the display driver
+    disp = {p.name: ccode(p.read_text(encoding="latin-1")) for p in DISPLAY}
+    for fn, where in (("vcr_3d_d3d_baseline_seq", "vcrdd_3d.c"),
+                      ("vcr_3d_glide_reset_seq", "vcrdd_2d.c")):
+        assert {k: calls(v, fn) for k, v in disp.items() if calls(v, fn)} == {where: 1}, fn
+    # and chip 0's 3D window is written only through w3() and the release reset's
+    # one loop: a direct write of a baseline register cannot hide behind V3D_BASE
+    used = {k: len(re.findall(r"\bV3D_BASE\b", v)) for k, v in disp.items()}
+    assert {k: n for k, n in used.items() if n} == {"vcrdd_3d.c": 2, "vcrdd_2d.c": 1}, used
+    assert "wr(pd, V3D_BASE + w[i].off, w[i].val);" in ccode(defn(E2D, "ULONG VcrDdGlideReset3d("))
+
+
+def test_the_hal_never_leaves_what_the_residue_read_flags():
+    """The residue read (log-only, 514 what 7) flags renderMode bit 21/25,
+    fbzMode bits 1/2/12, a stencil enable or write mask and clip rectangle 1:
+    state the HAL never leaves, so another Direct3D context never trips it.
+    It is also why the baseline need not write fbzMode or renderMode: the HAL
+    writes both WHOLE (state, target) before it draws, and never with those
+    bits - compute_regs never sets the chroma key or stipple (design 4.2)."""
+    cr = ccode(defn(D3D, "static void compute_regs("))
+    st = re.findall(r"r->fbzMode\s*(\|?=)\s*([^;]*);", cr)
+    assert st and st[0] == ("=", "FZ_RECTCLIP | FZ_RGBWRITE"), st     # written whole first
+    for op, rhs in st:
+        assert not re.search(r"FZ_CHROMAKEY|FZ_STIPPLE|<<|\b0x|\b\d+u?\b", rhs), rhs
+    assert "w3(pd, V3D_FBZMODE, r->fbzMode);" in ccode(defn(E3D, "BOOL VcrDd3dState("))
+    clr = ccode(defn(E3D, "BOOL VcrDd3dClear("))
+    assert "mode = FZ_RECTCLIP" in clr and not re.search(r"FZ_CHROMAKEY|FZ_STIPPLE", clr)
+    # the bits the read judges belong to vcr_3dseq.h's rule, not to anything the HAL writes
+    for p in DISPLAY:
+        c = ccode(p.read_text(encoding="latin-1"))
+        for name in ("FZ_CHROMAKEY", "FZ_STIPPLE", "FZ_STIPPLEPATTERN", "RM_GUARDBAND",
+                     "RM_DITHER_ROTATION", "STM_ENABLE", "STM_WMASK"):
+            assert not re.search(rf"\b{name}\b", c), (p.name, name)
+    # renderMode: the target writes vcr_rt_rendermode's value whole, depth and RGBA only
+    assert "w[n].off = V3D_RENDERMODE;  w[n++].val = vcr_rt_rendermode(fmt);" in SEQ
+    rm = ccode(defn(RT, "static __inline unsigned vcr_rt_rendermode("))
+    assert "return (fmt == VCR_RT_32 ? RM_32BPP : RM_16BPP) | RM_RGBA_WRITE;" in rm
+    # the rule itself, the four classes and their bits
+    rf = ccode(defn(SEQ, "static __inline unsigned vcr_3d_residue_found("))
+    for cond, flag in (("stencilmode & (STM_ENABLE | STM_WMASK)", "VCR_3D_RES_STENCIL"),
+                       ("clip_lr1 || clip_bt1", "VCR_3D_RES_CLIP1"),
+                       ("rendermode & (RM_GUARDBAND | RM_DITHER_ROTATION)", "VCR_3D_RES_RENDER"),
+                       ("fbzmode & (FZ_CHROMAKEY | FZ_STIPPLE | FZ_STIPPLEPATTERN)", "VCR_3D_RES_FBZ")):
+        assert f"if ({cond})\n        f |= {flag};" in rf, flag
+
+
+def test_the_baseline_events_are_allocated_and_fit_the_ring():
+    """514 is the display DLL's engine event, one id by 'what' (vcr_ioctl.h's
+    table): what 1 is the shared "armed" line - it now names the baseline as
+    well as the FIFO guard - and what 7 the residue read. Every what the
+    display logs is documented in vcr_events.h and below the table's next
+    free. A ring message keeps 95 characters (VCR_LOG_MSG_LEN 96): the armed
+    line, rendered here from the source's own format, must fit whole."""
+    ev = (KMD / "include" / "vcr_events.h").read_text()
+    e514 = re.search(r'VCR_EVENT\(VCR_EV_DD_ENGINE,\s*514,\s*"([^"]*)"\)', ev).group(1)
+    used = set()
+    for p in DISPLAY:
+        used |= {int(n) for n in re.findall(r"VCR_EV_DD_ENGINE,\s*(\d+),",
+                                            ccode(p.read_text(encoding="latin-1")))}
+    nxt = int(re.search(r"next free what (\d+)", IOH).group(1))
+    assert 7 in used and max(used) < nxt, (used, nxt)
+    for what in used:
+        assert re.search(rf"(\(|; ){what} ", e514), what
+    assert "7 the D3D baseline's residue read" in e514
+    assert "bit 1 D3D baseline" in e514
+    log_h = (KMD / "include" / "vcr_log.h").read_text()
+    width = int(re.search(r"#define VCR_LOG_MSG_LEN\s+(\d+)", log_h).group(1)) - 1
+    init = defn(E2D, "void VcrDd2dInit(")
+    lit = r'"(?:[^"\\]|\\.)*"'
+    block = re.search(r"VCR_EV_DD_ENGINE, 1, safe, feat, 0,\s*((?:" + lit + r"\s*)+),", init)
+    assert block, "the armed line's format"
+    fmt = "".join(re.findall(r'"((?:[^"\\]|\\.)*)"', block.group(1))).replace("\\\\", "\\")
+    assert fmt.count("%") == 4
+    for safe in (0x1, 0x2, 0x3):
+        for base in ("ON", "off"):
+            text = fmt % (safe, "ON" if safe & 1 else "off", base, 0)
+            assert len(text) <= width, text
+            assert text.endswith("Diag\\D3DFeat 0"), text
+
+
+# ---- G03, the true source run on the host ---------------------------------------------------
+
+G03_HARNESS = r'''
+/* G03, the Direct3D baseline, from its TRUE source - vcrdd_3d.c's
+ * VcrDd3dBaseline and VcrDd3dResidue, vcrdd_d3d.c's baseline(), prepare(),
+ * clear_rects() and ctx_free() and the structs they use, pasted in below by
+ * the test. Faked: chip 0's 3D registers (w3/r3), the PCI FIFO (VcrDdRoom),
+ * the 2D sync, the HAL's own target/state/clear writers and the log - which
+ * formats with the driver's own vcr_vsnprintf, into a ring-sized buffer. */
+#include <stdio.h>
+#include <string.h>
+#include <stdarg.h>
+#include "vcr_fmt.c"
+#include "vcr_log.h"
+#include "vcr_events.h"
+#include "vcr_3dseq.h"
+
+typedef unsigned int ULONG;
+typedef unsigned int DWORD;
+typedef unsigned char UCHAR;
+typedef int BOOL;
+typedef void *PVOID;
+typedef void *PDD_SURFACE_LOCAL;
+typedef void *PDD_DIRECTDRAW_LOCAL;
+typedef struct { int left, top, right, bottom; } RECTL;
+#define TRUE 1
+#define FALSE 0
+#define D3DCLEAR_TARGET 0x1u
+#define D3DCLEAR_ZBUFFER 0x2u
+#define D3DCLEAR_STENCIL 0x4u
+#define D3DTSS_TEXCOORDINDEX 11
+/*@CONSTS@*/
+
+typedef struct VCR_PDEV {
+    ULONG napalm, d3d_base, g2d_ok, g2d_busy;
+} VCR_PDEV;
+/*@TYPES@*/
+
+ULONG g_vcr_eng_resets;
+static ULONG g_tex_writes;
+static vcr_d3dctx g_ctx[MAX_CTX];
+
+/* the trace: every register access and transport call, in order */
+enum { T_W = 1, T_R, T_ROOM, T_SYNC, T_TARGET, T_STATE, T_CLEAR, T_FLUSH };
+typedef struct { int k; ULONG off, val; } tr_ent;
+static tr_ent tr[256];
+static int ntr;
+static void tr_add(int k, ULONG off, ULONG val)
+{ if (ntr < 256) { tr[ntr].k = k; tr[ntr].off = off; tr[ntr].val = val; } ntr++; }
+static int count(int k) { int i, n = 0; for (i = 0; i < ntr && i < 256; i++) n += tr[i].k == k; return n; }
+
+/* chip 0's six readable registers, as the last writer left them */
+static ULONG reg_rm, reg_fbz, reg_stm, reg_sto, reg_lr1, reg_bt1;
+static void w3(VCR_PDEV *pd, ULONG off, ULONG v) { (void)pd; tr_add(T_W, off, v); }
+static ULONG r3(VCR_PDEV *pd, ULONG off)
+{ (void)pd; tr_add(T_R, off, 0);
+  switch (off) {
+  case V3D_RENDERMODE: return reg_rm;
+  case V3D_FBZMODE: return reg_fbz;
+  case V3D_STENCILMODE: return reg_stm;
+  case V3D_STENCILOP: return reg_sto;
+  case V3D_CLIPLEFTRIGHT1: return reg_lr1;
+  case V3D_CLIPBOTTOMTOP1: return reg_bt1; }
+  return 0xdeadbeefu; }
+
+/* the PCI FIFO: every request traced; the room_fail_at-th one gives up -
+ * acceleration off, as give_up() does without the G01 guard */
+static int room_calls, room_fail_at;
+static BOOL VcrDdRoom(VCR_PDEV *pd, ULONG n)
+{ tr_add(T_ROOM, n, 0);
+  if (!pd->g2d_ok) return FALSE;
+  if (++room_calls == room_fail_at) { pd->g2d_ok = 0; return FALSE; }
+  return TRUE; }
+/* the 2D sync: gives up (acceleration off), or the G01 guard cures it with a reset */
+static int sync_fails, sync_resets;
+static void VcrDd2dSync(VCR_PDEV *pd)
+{ tr_add(T_SYNC, 0, 0);
+  if (!pd->g2d_busy) return;
+  if (sync_fails) pd->g2d_ok = 0;
+  if (sync_resets) g_vcr_eng_resets++;
+  pd->g2d_busy = 0; }
+/* the HAL's own writers: one trace entry each, nothing on a given-up engine */
+static BOOL VcrDd3dTarget(VCR_PDEV *pd, const vcr3d_target *t)
+{ (void)t; if (!pd->g2d_ok) return FALSE; tr_add(T_TARGET, 0, 0); return TRUE; }
+static BOOL VcrDd3dState(VCR_PDEV *pd, const vcr3d_regs *r)
+{ (void)r; if (!pd->g2d_ok) return FALSE; tr_add(T_STATE, 0, 0); return TRUE; }
+static BOOL VcrDd3dClear(VCR_PDEV *pd, const vcr3d_target *t, ULONG what, ULONG argb, ULONG zbits,
+                         const RECTL *r, ULONG n)
+{ (void)t; (void)argb; (void)zbits; (void)r; (void)n;
+  if (!pd->g2d_ok) return FALSE; tr_add(T_CLEAR, what, 0); return TRUE; }
+static void flush_written(vcr_d3dctx *c, PDD_SURFACE_LOCAL s) { (void)c; if (s) tr_add(T_FLUSH, 0, 0); }
+static void compute_regs(vcr_d3dctx *c) { c->dirty = 0; }
+static void VcrDd3dTexScale(vcr3d_draw *d, ULONG w, ULONG h) { (void)d; (void)w; (void)h; }
+static void VcrDd3dTexScale1(vcr3d_draw *d, ULONG w, ULONG h) { (void)d; (void)w; (void)h; }
+static void EngFreeMem(PVOID p) { (void)p; }
+
+/* the log: every entry kept - as the ring keeps it (msg), and whole (full) */
+typedef struct { ULONG lv, code, a, b, c, d; char msg[VCR_LOG_MSG_LEN]; char full[512]; } log_ent;
+static log_ent lg[8];
+static int nlogs;
+static void VcrDd(ULONG lv, ULONG code, ULONG a, ULONG b, ULONG c, ULONG d, const char *fmt, ...)
+{ va_list ap; log_ent *e = &lg[nlogs < 8 ? nlogs : 7];
+  e->lv = lv; e->code = code; e->a = a; e->b = b; e->c = c; e->d = d;
+  va_start(ap, fmt); vcr_vsnprintf(e->msg, sizeof e->msg, fmt, ap); va_end(ap);
+  va_start(ap, fmt); vcr_vsnprintf(e->full, sizeof e->full, fmt, ap); va_end(ap);
+  nlogs++; }
+
+/*@FUNCS@*/
+
+static int fails;
+#define CHECK(c) do { if (!(c)) { printf("  FAIL line %d: %s\n", __LINE__, #c); fails++; } } while (0)
+static VCR_PDEV P;
+static vcr_d3dctx *C;
+static dp2walk W;
+static vcr_regw want[VCR_3D_BASE_MAX + 2];
+static ULONG nwant;
+static const RECTL R8 = { 0, 0, 8, 8 };
+
+static void new_call(void)              /* what DP2 and Clear2 do at entry */
+{ memset(&W, 0, sizeof W); W.c = C; W.drawable = 1; }
+static void world(ULONG napalm, ULONG armed, int ctx)
+{ memset(&P, 0, sizeof P); P.napalm = napalm; P.d3d_base = armed; P.g2d_ok = 1; P.g2d_busy = 1;
+  memset(g_ctx, 0, sizeof g_ctx); C = &g_ctx[ctx]; C->pd = &P; C->dirty = 1;
+  g_vcr_eng_resets = 0; g_tex_writes = 0; ntr = 0; nlogs = 0; room_calls = room_fail_at = 0;
+  sync_fails = sync_resets = 0; reg_rm = reg_fbz = reg_stm = reg_sto = reg_lr1 = reg_bt1 = 0;
+  new_call(); }
+static void glide_left(void)            /* a Glide session's residue (design 4.4's stencil class) */
+{ reg_rm = 0x003e0002u; reg_fbz = 0x00020733u; reg_stm = 0x01ffff00u; reg_sto = 0x00000222u;
+  reg_lr1 = 0x80000280u; reg_bt1 = 0x000001e0u; }
+/* the baseline in the trace from i: room for 8, 8, 6 - never more than 8 at
+ * once - and vcr_3dseq.h's 22 writes in order. The index after it, or -1 */
+static int baseline_at(int i)
+{ ULONG k;
+  for (k = 0; k < nwant; k++) {
+    if ((k & 7) == 0) {
+      ULONG ask = nwant - k < 8 ? nwant - k : 8;
+      if (i >= ntr || tr[i].k != T_ROOM || tr[i].off != ask) return -1;
+      i++;
+    }
+    if (i >= ntr || tr[i].k != T_W || tr[i].off != want[k].off || tr[i].val != want[k].val) return -1;
+    i++;
+  }
+  return i; }
+
+int main(void)
+{
+    int i, n0;
+    char old[256];
+    nwant = vcr_3d_d3d_baseline_seq(1, want);
+    CHECK(nwant == VCR_3D_BASE_MAX && want[0].off == V3D_CHIPMASK);
+
+    /* 1. OFF MEANS OFF (the default), on a VSA-100 with every residue there
+     * is: the proven driver's traffic - target and state, a clear's target
+     * and clear - and not one sync, register read, write or room request
+     * more; nothing logged, nothing counted */
+    world(1, 0, 2); glide_left();
+    CHECK(prepare(&W) == TRUE);
+    CHECK(ntr == 2 && tr[0].k == T_TARGET && tr[1].k == T_STATE);
+    CHECK(prepare(&W) == TRUE && ntr == 2);
+    clear_rects(&W, D3DCLEAR_TARGET, 0x000040u, 0, &R8, 1);
+    CHECK(ntr == 4 && tr[2].k == T_TARGET && tr[3].k == T_CLEAR);
+    new_call();
+    CHECK(prepare(&W) == TRUE && ntr == 6 && tr[4].k == T_TARGET && tr[5].k == T_STATE);
+    CHECK(count(T_SYNC) == 0 && count(T_R) == 0 && count(T_W) == 0 && count(T_ROOM) == 0);
+    CHECK(nlogs == 0 && C->baselines == 0 && C->residue_read == 0 && W.based == 0);
+    /* ... and its context-gone line is the one it always was, byte for byte */
+    C->dp2s = 5; C->tris = 7; C->clears = 1; C->unparsed = 0; C->tex_flushes = 3;
+    ctx_free(C);
+    vcr_snprintf(old, sizeof old, "context %u gone: %u DrawPrimitives2, %u triangles, %u clears, "
+                 "%u unparsed, %u texture flushes", 3u, 5u, 7u, 1u, 0u, 3u);
+    CHECK(nlogs == 1 && strcmp(lg[0].msg, old) == 0);
+    printf("UNARMED_GONE %s\n", lg[0].msg);
+
+    /* 2. a Banshee/Voodoo3: an empty sequence - no room asked, nothing written,
+     * nothing queued (and vcrdd_2d.c never arms it there) */
+    world(0, 1, 0); P.g2d_busy = 0;
+    CHECK(VcrDd3dBaseline(&P) == TRUE && ntr == 0 && P.g2d_busy == 0);
+
+    /* 3. ARMED, a context's first call, a Glide session's residue on chip 0:
+     * the sync, the six reads, THEN the 22 writes in three chunks, THEN the
+     * HAL's own target and state - and one WARN naming what was found, its
+     * text whole in the ring */
+    world(1, 1, MAX_CTX - 1); glide_left();
+    CHECK(prepare(&W) == TRUE);
+    CHECK(ntr >= 7 && tr[0].k == T_SYNC && tr[1].k == T_R && tr[6].k == T_R);
+    CHECK(tr[1].off == V3D_RENDERMODE && tr[2].off == V3D_FBZMODE && tr[3].off == V3D_STENCILMODE &&
+          tr[4].off == V3D_STENCILOP && tr[5].off == V3D_CLIPLEFTRIGHT1 && tr[6].off == V3D_CLIPBOTTOMTOP1);
+    i = baseline_at(7);
+    CHECK(i == 7 + 3 + VCR_3D_BASE_MAX);
+    CHECK(i > 0 && ntr == i + 2 && tr[i].k == T_TARGET && tr[i + 1].k == T_STATE);
+    CHECK(P.g2d_busy == 1);                         /* the sync emptied it; the writes queued */
+    CHECK(C->baselines == 1 && C->residue_read == 1 && W.based == 1);
+    CHECK(nlogs == 1 && lg[0].lv == VCR_LV_WARN && lg[0].code == VCR_EV_DD_ENGINE && lg[0].a == 7);
+    CHECK(lg[0].b == (VCR_3D_RES_STENCIL | VCR_3D_RES_CLIP1 | VCR_3D_RES_RENDER | VCR_3D_RES_FBZ));
+    CHECK(lg[0].c == MAX_CTX && lg[0].d == 0x01ffff00u);
+    CHECK(strcmp(lg[0].msg, lg[0].full) == 0);
+    printf("RESIDUE %s\n", lg[0].msg);
+    /* the rest of the SAME call: no second baseline and no second read - a
+     * prepared triangle writes nothing, a clear and the triangle after it
+     * only what they always wrote */
+    n0 = ntr;
+    CHECK(prepare(&W) == TRUE && ntr == n0);
+    clear_rects(&W, D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER, 0, 0, &R8, 1);
+    CHECK(ntr == n0 + 2 && tr[n0].k == T_TARGET && tr[n0 + 1].k == T_CLEAR &&
+          tr[n0 + 1].off == (VCR3D_CLEAR_COLOR | VCR3D_CLEAR_Z));
+    CHECK(prepare(&W) == TRUE && ntr == n0 + 4 && tr[n0 + 2].k == T_TARGET && tr[n0 + 3].k == T_STATE);
+    CHECK(C->baselines == 1 && nlogs == 1 && count(T_SYNC) == 1 && count(T_R) == 6);
+
+    /* 4. the NEXT call: the baseline again - what ran between two calls may
+     * have rewritten it - but the residue is read once per context */
+    new_call(); ntr = 0;
+    CHECK(prepare(&W) == TRUE);
+    i = baseline_at(0);
+    CHECK(i == 3 + VCR_3D_BASE_MAX && ntr == i + 2 && tr[i].k == T_TARGET && tr[i + 1].k == T_STATE);
+    CHECK(count(T_SYNC) == 0 && count(T_R) == 0 && nlogs == 1 && C->baselines == 2);
+
+    /* 5. a Clear2 that draws: the baseline before its target. A call whose
+     * clear draws nothing (stencil only) or that cannot draw writes nothing -
+     * not even the baseline */
+    new_call(); ntr = 0;
+    clear_rects(&W, D3DCLEAR_TARGET, 0, 0, &R8, 1);
+    i = baseline_at(0);
+    CHECK(i == 3 + VCR_3D_BASE_MAX && ntr == i + 2 && tr[i].k == T_TARGET && tr[i + 1].k == T_CLEAR);
+    CHECK(C->baselines == 3);
+    new_call(); ntr = 0;
+    clear_rects(&W, D3DCLEAR_STENCIL, 0, 0, &R8, 1);
+    CHECK(ntr == 0 && W.based == 0 && C->baselines == 3);
+    new_call(); W.drawable = 0; ntr = 0;
+    CHECK(prepare(&W) == FALSE);
+    clear_rects(&W, D3DCLEAR_TARGET, 0, 0, &R8, 1);
+    CHECK(ntr == 0 && W.based == 0 && C->baselines == 3);
+
+    /* 6. the context-gone line, armed: the baseline count right after the
+     * triangles - what a host script parses there is unchanged - and the
+     * count is whole in the ring even at the largest numbers. (The ring keeps
+     * 95 characters: armed, the tail - texture flushes, then unparsed and
+     * clears as the counts grow - falls off it, as real runs' already did) */
+    C->dp2s = 5; C->tris = 7; C->clears = 1; C->unparsed = 0; C->tex_flushes = 3; C->baselines = 4;
+    nlogs = 0; ctx_free(C);
+    CHECK(nlogs == 1 && strcmp(lg[0].full, "context 32 gone: 5 DrawPrimitives2, 7 triangles, "
+                                          "4 baselines, 1 clears, 0 unparsed, 3 texture flushes") == 0);
+    CHECK(strncmp(lg[0].msg, lg[0].full, strlen(lg[0].msg)) == 0);
+    CHECK(strstr(lg[0].msg, "gone: 5 DrawPrimitives2, 7 triangles, 4 baselines, ") != NULL);
+    printf("ARMED_GONE %s\n", lg[0].msg);
+    printf("ARMED_GONE_FULL %s\n", lg[0].full);
+    world(1, 1, MAX_CTX - 1);
+    C->dp2s = C->tris = C->baselines = 0xffffffffu;
+    nlogs = 0; ctx_free(C);
+    CHECK(nlogs == 1 && strstr(lg[0].msg, "context 32 gone: 4294967295 DrawPrimitives2, 4294967295 "
+                                          "triangles, 4294967295 baselines") == lg[0].msg);
+    printf("ARMED_GONE_MAX %s\n", lg[0].msg);
+
+    /* 7. a chip nothing foreign touched: read, nothing to say */
+    world(1, 1, 0);
+    reg_rm = 0x001e0002u; reg_fbz = FZ_RECTCLIP | FZ_RGBWRITE | FZ_DEPTH | FZ_ZFUNC(1) | FZ_ZAWRITE;
+    CHECK(prepare(&W) == TRUE && count(T_R) == 6 && nlogs == 0);
+    CHECK(C->residue_read == 1 && C->baselines == 1);
+
+    /* 8. the sync gave up (acceleration off): nothing read, nothing logged;
+     * the baseline's first room request fails, prepare() draws nothing, the
+     * rest of the call writes nothing - and the read is not tried again */
+    world(1, 1, 0); glide_left(); sync_fails = 1;
+    CHECK(prepare(&W) == FALSE);
+    CHECK(count(T_SYNC) == 1 && count(T_R) == 0 && count(T_W) == 0 && count(T_TARGET) == 0);
+    CHECK(nlogs == 0 && C->residue_read == 1 && C->baselines == 0 && W.based == 1);
+    CHECK(prepare(&W) == FALSE && count(T_W) == 0 && count(T_TARGET) == 0 && count(T_STATE) == 0);
+    new_call();
+    CHECK(prepare(&W) == FALSE && count(T_SYNC) == 1 && count(T_R) == 0);
+
+    /* 9. the sync was cured by the G01 guard's engine reset: what the chip
+     * holds then is no one's evidence - nothing read or logged - but the
+     * baseline is written and the call draws */
+    world(1, 1, 0); glide_left(); sync_resets = 1;
+    CHECK(prepare(&W) == TRUE);
+    CHECK(tr[0].k == T_SYNC && count(T_R) == 0 && nlogs == 0);
+    i = baseline_at(1);
+    CHECK(i == 1 + 3 + VCR_3D_BASE_MAX && ntr == i + 2 && tr[i].k == T_TARGET && tr[i + 1].k == T_STATE);
+    CHECK(C->baselines == 1 && C->residue_read == 1);
+
+    /* 10. the PCI FIFO never made room for the second chunk: 8 writes, the
+     * engine given up, FALSE before the target - and nothing more in that
+     * call, triangle or clear */
+    world(1, 1, 0); room_fail_at = 2;
+    CHECK(prepare(&W) == FALSE);
+    CHECK(count(T_W) == 8 && count(T_ROOM) == 2 && count(T_TARGET) == 0 && count(T_STATE) == 0);
+    CHECK(C->baselines == 0 && W.based == 1 && P.g2d_ok == 0);
+    CHECK(prepare(&W) == FALSE && count(T_W) == 8 && count(T_TARGET) == 0);
+    clear_rects(&W, D3DCLEAR_TARGET, 0, 0, &R8, 1);
+    CHECK(count(T_W) == 8 && count(T_CLEAR) == 0 && C->clears == 0);
+
+    printf("%s: %d failure(s)\n", fails ? "FAILED" : "PASSED", fails);
+    return fails != 0;
+}
+'''
+
+G03_FUNCS = (("display/vcrdd_3d.c", ("BOOL VcrDd3dBaseline(", "BOOL VcrDd3dResidue(")),
+             ("display/vcrdd_d3d.c", ("static void ctx_free(", "static BOOL baseline(",
+                                      "static BOOL prepare(", "static void clear_rects(")))
+G03_TYPES = (("display/vcrdd_3d.h", ("vcr3d_target", "vcr3d_regs", "vcr3d_draw")),
+             ("display/vcrdd_d3d.c", ("vcr_d3dctx", "dp2walk")))
+G03_CONSTS = (("display/vcrdd_d3d.c", ("MAX_CTX", "RS_MAX", "TSS_MAX")),
+              ("display/vcrdd_3d.h", ("VCR3D_CLEAR_COLOR", "VCR3D_CLEAR_Z")))
+
+
+def _g03_program():
+    funcs, types, consts = [], [], []
+    for rel, sigs in G03_FUNCS:
+        src = (KMD / rel).read_text(encoding="latin-1")
+        funcs += [f"/* ---- {rel}: {sig.strip('(')} */\n" + defn(src, sig) for sig in sigs]
+    for rel, names in G03_TYPES:
+        src = (KMD / rel).read_text(encoding="latin-1")
+        for name in names:
+            m = re.search(r"typedef struct " + name + r" \{.*?\n\} " + name + ";", src, re.S)
+            assert m, f"{rel}: no struct {name}"
+            types.append(f"/* ---- {rel}: {name} */\n" + m.group(0))
+    for rel, names in G03_CONSTS:
+        src = (KMD / rel).read_text(encoding="latin-1")
+        consts += [re.search(rf"#define {name}\s+[^\n]+", src).group(0) for name in names]
+    return (G03_HARNESS.replace("/*@CONSTS@*/", "\n".join(consts))
+            .replace("/*@TYPES@*/", "\n".join(types)).replace("/*@FUNCS@*/", "\n".join(funcs)))
+
+
+def test_the_baseline_runs_from_its_true_source_on_the_host(tmp_path):
+    """The driver's own baseline(), prepare(), clear_rects(), ctx_free(),
+    VcrDd3dBaseline and VcrDd3dResidue, compiled for the host around a traced
+    register file: OFF writes and reads nothing a proven driver did not;
+    ARMED, each call that draws writes the 22 (8+8+6 room requests) before
+    its target, the residue is read once per context BEFORE the writes and
+    logged once, a failed sync reads nothing, a FIFO that never made room
+    stops the call - and the texts fit the ring. Skips loudly without a host
+    compiler."""
+    import shutil, subprocess
+    import pytest
+    cc = shutil.which("gcc") or shutil.which("cc")
+    if not cc:
+        pytest.skip("no host C compiler - the G03 baseline's true source was NOT run")
+    src = tmp_path / "g03.c"
+    src.write_text(_g03_program())
+    exe = tmp_path / "g03"
+    r = subprocess.run([cc, "-std=c11", "-O0", "-g", "-Wall", "-I", str(KMD / "include"),
+                        "-I", str(KMD / "common"), str(src), "-o", str(exe)],
+                       capture_output=True, text=True)
+    assert r.returncode == 0, f"the G03 harness did not build:\n{r.stderr}"
+    r = subprocess.run([str(exe)], capture_output=True, text=True, timeout=60)
+    out = r.stdout + r.stderr
+    assert r.returncode == 0 and "PASSED: 0 failure(s)" in out and "FAIL " not in out, out
+    got = dict(ln.split(" ", 1) for ln in out.splitlines()
+               if ln.split(" ", 1)[0] in ("UNARMED_GONE", "ARMED_GONE", "ARMED_GONE_FULL",
+                                          "ARMED_GONE_MAX", "RESIDUE"))
+    # the context-gone line feeds the fps evidence (fpsring.py's parse): armed or not,
+    # dp2s and triangles are where it reads them
+    fps = re.compile(r"gone: (\d+) DrawPrimitives2, (\d+) triangles")
+    assert fps.search(got["UNARMED_GONE"]).groups() == ("5", "7")
+    assert fps.search(got["ARMED_GONE"]).groups() == ("5", "7")
+    assert fps.search(got["ARMED_GONE_MAX"]).groups() == ("4294967295", "4294967295")
+    # armed, the line is the unarmed one with ", N baselines" after the triangles
+    assert got["ARMED_GONE_FULL"].replace(" 4 baselines,", "") == \
+        got["UNARMED_GONE"].replace("context 3 ", "context 32 ")
+    assert got["ARMED_GONE_FULL"].startswith(got["ARMED_GONE"])
+    assert got["RESIDUE"].endswith("clip1 80000280/1e0") and len(got["RESIDUE"]) <= 95

@@ -38,6 +38,7 @@
 #include "../include/vcr_texlod.h"
 #include "../include/vcr_fog.h"
 #include "../include/vcr_fifoguard.h"  /* the stale command FIFO guard (G01) */
+#include "../include/vcr_3dseq.h"      /* the Direct3D baseline's residue rule (G03) */
 
 /* the DX5 execute buffer's last instruction (d3dtypes.h D3DOP_EXIT) */
 #define VCR_D3DOP_EXIT 11
@@ -76,6 +77,9 @@ typedef struct vcr_d3dctx {
      * re-sent its state after (g_vcr_eng_resets), the calls it skipped
      * because a Glide command FIFO stayed on, and whether that was logged */
     ULONG               eng_resets_seen, fifo_skipped, fifo_logged;
+    /* the Direct3D baseline (G03, baseline()): the baselines this context's
+     * calls wrote, and whether its first one read the residue (once) */
+    ULONG               baselines, residue_read;
 } vcr_d3dctx;
 
 typedef struct handle_ent {
@@ -1232,9 +1236,17 @@ static DWORD APIENTRY D3d_ContextCreate(LPD3DNTHAL_CONTEXTCREATEDATA p)
 
 static void ctx_free(vcr_d3dctx *c)
 {
+    /* the Direct3D baseline (G03), armed: its count, right after the
+     * "%u DrawPrimitives2, %u triangles" a host script parses - that part
+     * stays byte for byte. Unarmed the line is the one it always was: the
+     * ring keeps 95 characters, and real runs already reach the end */
+    char bl[24];
+    bl[0] = 0;
+    if (c->pd && c->pd->d3d_base)
+        vcr_snprintf(bl, sizeof bl, ", %u baselines", c->baselines);
     VcrDd(VCR_LV_INFO, VCR_EV_DD_D3D, 2, (ULONG)(c - g_ctx) + 1, c->dp2s, c->tris,
-          "context %u gone: %u DrawPrimitives2, %u triangles, %u clears, %u unparsed, "
-          "%u texture flushes", (ULONG)(c - g_ctx) + 1, c->dp2s, c->tris, c->clears,
+          "context %u gone: %u DrawPrimitives2, %u triangles%s, %u clears, %u unparsed, "
+          "%u texture flushes", (ULONG)(c - g_ctx) + 1, c->dp2s, c->tris, bl, c->clears,
           c->unparsed, c->tex_flushes);
     if (c->fifo_skipped)        /* the stale command FIFO guard (G01); 0 when unarmed */
         VcrDd(VCR_LV_WARN, VCR_EV_DD_ENGINE, VCR_DDE_FG_CTX_GONE, c->fifo_skipped,
@@ -1278,6 +1290,7 @@ typedef struct dp2walk {
     int           prepared;     /* target + state sent since the last change */
     ULONG         set_off[8], nsets;    /* texture coordinate sets in a vertex */
     int           fifo_checked, fifo_skip;  /* this call's stale-FIFO answer (fifo_blocked) */
+    int           based;        /* this call's Direct3D baseline was attempted (baseline(), G03) */
 } dp2walk;
 
 static BOOL fvf_layout(DWORD fvf, ULONG *stride, ULONG *diff, ULONG *tex, ULONG *spec,
@@ -1382,10 +1395,74 @@ static int fifo_blocked(dp2walk *w, ULONG where)
     return w->fifo_skip;
 }
 
+/* The Direct3D baseline (G03, Diag\\D3DSafe bit 1; include/vcr_3dseq.h has
+ * the 22 writes and why): the 3D state the HAL draws through but never
+ * programs - chip mask, sliCtrl, the 2PPC exit, the TMU chroma range,
+ * combineMode, aaCtrl, stencil at every depth, the FBI chroma range, clip
+ * rectangle 1 - put back to what the legacy path assumes. Measured on .124:
+ * after an OpenGL title, System Shock 2's Direct3D drew only its lightmaps,
+ * through the extended combine MesaFX left in combineMode.
+ *
+ * ONCE PER CALL THAT DRAWS, before the call's first 3D register write:
+ * prepare() and clear_rects() ask first, and between them they cover every
+ * 3D write the HAL makes (the texture flush, the target, the state, the
+ * clears and the triangles all come after one of them). A call that never
+ * draws (state only, or not drawable) writes nothing, and nothing foreign
+ * runs inside one call - the DDI holds the display lock, and while a Glide
+ * owner holds the chip nothing is drawable.
+ *
+ * Per call, not once at ContextCreate: what runs BETWEEN two calls of a live
+ * context can rewrite these registers under it. A Glide (or OpenGL) session
+ * that starts and ends while a D3D context stays open does exactly that, and
+ * so does a PDEV swap - XP builds a new PDEV at every mode change and every
+ * Glide session runs on a PDEV of its own, so ownership remembered at
+ * creation is not the chip's after one. A write made once at ContextCreate
+ * would be stale by the next draw. Cost: 22 posted writes and 3 status reads
+ * per drawing call (design G03 2.7: ~4-6 us).
+ *
+ * OFF MEANS OFF: unarmed (pd->d3d_base 0 - the default, and always on a
+ * Banshee/Voodoo3) this returns TRUE at its first test, before any register
+ * read or write, and the HAL's register traffic is the proven driver's.
+ * Armed, `based` is set BEFORE the write - one attempt per call. A write that
+ * fails is VcrDdRoom's give-up: acceleration is already off (every later
+ * VcrDdRoom in the call answers FALSE at once), or - with the FIFO guard
+ * armed - the engine was reset and only that operation was dropped. FALSE
+ * takes the path a failed state write always took: prepare() skips this
+ * primitive, clear_rects() this clear. The rest of the call is NOT baselined
+ * again; after a guard reset its remaining draws see the reset engine's
+ * registers, and the next call baselines again (not yet measured on
+ * silicon). The context's FIRST baseline also reads
+ * what the last writer left (log-only, vcr_3dseq.h): one WARN, with the six
+ * values, once per context. */
+static BOOL baseline(dp2walk *w)
+{
+    vcr_d3dctx *c = w->c;
+    ULONG v[6], found;
+    if (!c->pd->d3d_base || w->based)   /* unarmed: out here, nothing read or written */
+        return TRUE;
+    w->based = 1;
+    if (!c->residue_read) {
+        c->residue_read = 1;
+        if (VcrDd3dResidue(c->pd, v)) {
+            found = vcr_3d_residue_found(v[0], v[1], v[2], v[4], v[5]);
+            if (found)
+                VcrDd(VCR_LV_WARN, VCR_EV_DD_ENGINE, VCR_DDE_G03_RESIDUE, found, (ULONG)(c - g_ctx) + 1, v[2],
+                      "context %u residue: rm %x fbz %x stencil %x/%x clip1 %x/%x",
+                      (ULONG)(c - g_ctx) + 1, v[0], v[1], v[2], v[3], v[4], v[5]);
+        }
+    }
+    if (!VcrDd3dBaseline(c->pd))
+        return FALSE;
+    c->baselines++;
+    return TRUE;
+}
+
 static BOOL prepare(dp2walk *w)
 {
     vcr_d3dctx *c = w->c;
     if (!w->drawable)
+        return FALSE;
+    if (!baseline(w))                               /* G03, before any 3D write; unarmed: TRUE */
         return FALSE;
     if (g_vcr_eng_resets != c->eng_resets_seen) {   /* G01: the guard reset the engine */
         c->eng_resets_seen = g_vcr_eng_resets;
@@ -1480,7 +1557,8 @@ static void clear_rects(dp2walk *w, DWORD flags, DWORD color, DWORD zbits, const
                  (flags & D3DCLEAR_ZBUFFER ? VCR3D_CLEAR_Z : 0);
     if (!w->drawable || !what)
         return;
-    if (VcrDd3dTarget(c->pd, &c->target) &&
+    if (baseline(w) &&                  /* G03, before the target; unarmed: TRUE */
+        VcrDd3dTarget(c->pd, &c->target) &&
         VcrDd3dClear(c->pd, &c->target, what, color, zbits, r, n))
         c->clears++;
     c->dirty = 1;               /* the clear rewrote fbzMode and c1 */

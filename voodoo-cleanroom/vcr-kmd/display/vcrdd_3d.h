@@ -71,5 +71,13 @@ BOOL VcrDd3dTexFlush(VCR_PDEV *pd, ULONG base, ULONG addr);
 void VcrDd3dTexScale1(vcr3d_draw *d, ULONG w, ULONG h);
 void VcrDd3dDrawInit(vcr3d_draw *d, const vcr3d_target *t);
 void VcrDd3dDrawTarget(vcr3d_draw *d, const vcr3d_target *t);
+/* the Direct3D baseline (G03, Diag\\D3DSafe bit 1; vcrdd_d3d.c baseline()
+ * decides when): vcr_3dseq.h's 22 writes, bounded like every write here -
+ * FALSE when the PCI FIFO never made room (VcrDdRoom gave up). And its
+ * log-only residue read: a sync, then the six R/W registers into v[0..5]
+ * (renderMode, fbzMode, stencilMode, stencilOp, clipLeftRight1,
+ * clipBottomTop1) - FALSE, and nothing read, when the sync failed */
+BOOL VcrDd3dBaseline(VCR_PDEV *pd);
+BOOL VcrDd3dResidue(VCR_PDEV *pd, ULONG *v);
 
 #endif /* VCRDD_3D_H */

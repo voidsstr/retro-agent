@@ -1942,6 +1942,9 @@ GATED = {
     "sli_golden.py": ("fullscreen_gate(",),
     "sli_shot.py": ("fullscreen_gate(",),
     "sli_golden_sweep.py": ("sg.gate(",),
+    # G03's A/B: it starts d3dprobe_run / glidelab_run, which gate themselves,
+    # and gates every mode they will open before its first step as well
+    "residue_ab.py": ("fullscreen_gate(", "gate_on_box("),
 }
 
 
