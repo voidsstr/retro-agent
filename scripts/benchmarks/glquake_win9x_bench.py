@@ -158,8 +158,11 @@ async def one_run_q2(c, a, w, h, demo):
     log = base + "\\baseq2\\qconsole.log"
     mode = Q2_MODES[(w, h)]
     bench = "\r\n".join(["// written per run by glquake_win9x_bench.py",
+                           # logfile here, not as +set: it only has to be on
+                           # before the demo, and the launch line is capped at 127
+                           'set logfile "2"',
                            'set cl_maxfps "1000"', 'set gl_swapinterval "0"',
-                           'set timedemo "1"', 'set nextserver "killserver; quit"',
+                           'set timedemo "1"', 'set nextserver "quit"',
                            "demomap %s.dm2" % demo, ""]).encode("ascii")
     if a.ref == "soft":
         # ref_soft: DirectDraw, its own mode cvar; no gl_driver, no MiniGL
@@ -180,7 +183,15 @@ async def one_run_q2(c, a, w, h, demo):
     # line (CreateProcess error 31, measured on .243 2026-09-28). The renderer
     # needs no switches here - fleetres.cfg above carries it, and the staged
     # autoexec.cfg execs that file last.
-    line = ("LAUNCH %s\\quake2.exe +set basedir %s +set logfile 2 +exec bench.cfg" % (base, base))
+    line = ("LAUNCH %s\\quake2.exe +set basedir %s +exec bench.cfg" % (base, base))
+    # --cvar goes on the COMMAND LINE: Quake II runs S_Init (and reads s_khz,
+    # s_initsound, ...) BEFORE autoexec.cfg -> fleetres.cfg, measured on .243
+    # 2026-12-05 (s_initsound 0 in fleetres.cfg still printed "Initializing
+    # DirectSound"). Early +set commands are applied before any init.
+    line += "".join(" +set %s %s" % kv for kv in a.cvars)
+    if len(line) - len("LAUNCH ") > 127:
+        return {"demo": demo, "asked": "%dx%dx16" % (w, h),
+                "error": "command line %d chars > COMMAND.COM's 127" % (len(line) - 7)}
     del refargs
     t0 = time.time()
     st, d = await cmd(c, line)
@@ -246,6 +257,10 @@ async def main():
                     help="append rows (v56k CSV format) here; default "
                          "scripts/benchmarks/results/voodoo2_<host>/results.csv")
     ap.add_argument("--notes", default="", help="appended to every row's notes")
+    ap.add_argument("--cvar", dest="cvars", action="append", default=[],
+                    type=lambda kv: tuple(kv.split("=", 1)),
+                    help="quake2: NAME=VALUE as an early +set on quake2.exe's command line "
+                         "(applied before sound/video init); repeatable, 127-char limit")
     a = ap.parse_args()
 
     stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")

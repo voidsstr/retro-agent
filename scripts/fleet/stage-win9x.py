@@ -517,7 +517,10 @@ def q2cfg_lines(path, extra=()):
 SIN_LOW = [("con_vidmode", "3"), ("sw_mode", "3"), ("con_texmode", "1"),
            ("gl_picmip", "1"), ("gl_shadows", "0"), ("cl_glows", "0"),
            ("cl_lights", "0"), ("cl_particles", "0"), ("cl_tessellation", "0"),
-           ("cl_detailmodel", "0"), ("gl_polyblend", "0"), ("gl_flashblend", "0")]
+           ("cl_detailmodel", "0"), ("gl_polyblend", "0"), ("gl_flashblend", "0"),
+           # 16-bit samples (read per sound at level load, so fleetres.cfg is
+           # early enough); the 22 kHz mix rate itself is a +set on the line.
+           ("s_loadas8bit", "0")]
 SIN_HEADER = [
     "",
     "3DFXGL.DLL beside sin.exe is the 3dfx MiniGL - 52 glide2x imports, every",
@@ -527,14 +530,17 @@ SIN_HEADER = [
     "autoexec.cfg then sets opengl32 and mode 6 and execs fleetres.cfg LAST, so",
     "this launcher rewrites that file at every start: the MiniGL, 640x480 - gl_mode",
     "3, the mode every Voodoo scans out - and SiN's own low-end preset with 8-bit",
-    "textures, for a Pentium 166, the game's published floor. 11 kHz sound too.",
+    "textures, for a Pentium 166, the game's published floor. Sound is 22 kHz",
+    "16-bit: 11 kHz 8-bit was the crackle heard on .243 - 2026-12-05 - and 22/16",
+    "cost Quake II on that box 2-3 percent. s_khz must be an early +set - the",
+    "engine opens DirectSound before it runs any cfg.",
     "GAMERES also writes fleetres.cfg at a sync - this launcher wins at launch.",
     ""]
 
 
 def sin_bat(game, moddir, gameset):
     run = ("start /w sin.exe %s+set vid_ref gl +set gl_driver 3dfxgl +set gl_mode 3 "
-           "+set vid_fullscreen 1 +set s_khz 11" % gameset)
+           "+set vid_fullscreen 1 +set s_khz 22" % gameset)
     return voodoo_bat(game, "sin.exe", q2cfg_lines(moddir + "\\fleetres.cfg", SIN_LOW) + [run],
                       SIN_HEADER, missing="SiN")
 
@@ -664,17 +670,26 @@ HALFLIFE1 = {
 # ref_gl over 3dfxgl.dll - the same MiniGL, byte for byte - at gl_mode 3.
 # quake2.exe here is the 3.20 exe with its mode table patched (entry 9 =
 # 1920x1080); entry 3 is still 640x480, and the code is the stock exe's.
+# 22 kHz 16-bit sound (2026-12-05, .243): 11 kHz 8-bit was the crackle. s_khz
+# is read when DirectSound opens - before any cfg runs - so it is a +set on the
+# command line; s_loadas8bit is read per sample at level load, so the cfg is
+# early enough. Measured cost on the P166: 2-3 percent in a Quake II timedemo.
+Q2_SOUND = [("s_loadas8bit", "0")]
+
+
 def q2pack_bat(pack, moddir):
     return voodoo_bat(
         "Quake II - %s" % pack, "quake2.exe",
-        q2cfg_lines(moddir + "\\fleetres.cfg") + ["start /w quake2.exe +set game %s" % moddir],
+        q2cfg_lines(moddir + "\\fleetres.cfg", Q2_SOUND)
+        + ["start /w quake2.exe +set game %s +set s_khz 22" % moddir],
         ["",
          "The mission pack is the mod directory %s, selected with +set game. The" % moddir,
          "renderer goes in %s\\fleetres.cfg, which %s\\autoexec.cfg execs LAST - the" % (moddir, moddir),
          "mechanism of Quake2Win9x's Voodoo launcher, proven on .243: ref_gl over",
          "3dfxgl.dll, the 3dfx MiniGL beside quake2.exe, at 640x480 - gl_mode 3,",
          "the mode every Voodoo scans out. GAMERES also writes that file at a sync",
-         "- this launcher wins at launch.",
+         "- this launcher wins at launch. Sound 22 kHz 16-bit - s_khz on the",
+         "command line, because the engine opens DirectSound before any cfg.",
          ""], missing="Quake II")
 
 

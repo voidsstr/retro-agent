@@ -22,6 +22,7 @@ import re
 import sys
 
 import pytest
+from pathlib import Path
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 FLEET = os.path.join(REPO, "scripts", "fleet")
@@ -99,12 +100,14 @@ def test_sin_writes_its_own_preset_and_sets_the_renderer_early():
         cmds = _cmds(sw9.crlf(sw9.TITLES["SiNGold"]["bats"][name]))
         cfg = [c for c in cmds if c.endswith(">>%s\\fleetres.cfg" % moddir)]
         for want in ('set vid_ref "gl"', 'set gl_driver "3dfxgl"', 'set gl_mode "3"',
-                     'set con_texmode "1"', 'set vid_fullscreen "1"'):
+                     'set con_texmode "1"', 'set vid_fullscreen "1"', 'set s_loadas8bit "0"'):
             assert "echo %s>>%s\\fleetres.cfg" % (want, moddir) in cfg, want
         assert not any("restart" in c for c in cfg), "never vid_restart / snd_restart"
         run = [c for c in cmds if c.startswith("start /w sin.exe")][0]
         assert run == ("start /w sin.exe %s+set vid_ref gl +set gl_driver 3dfxgl "
-                       "+set gl_mode 3 +set vid_fullscreen 1 +set s_khz 11" % game)
+                       "+set gl_mode 3 +set vid_fullscreen 1 +set s_khz 22" % game)
+        # 16-bit samples, in the cfg (read at level load, after it runs)
+        assert 'echo set s_loadas8bit "0">>%s\\fleetres.cfg' % moddir in cfg
         assert len(run) <= 126
 
 
@@ -136,7 +139,10 @@ def test_the_quake2_packs_reuse_the_proven_mechanism():
         cmds = _cmds(sw9.crlf(q["bats"][name]))
         assert 'echo set gl_driver "3dfxgl">>%s\\fleetres.cfg' % mod in cmds
         assert 'echo set gl_mode "3">>%s\\fleetres.cfg' % mod in cmds
-        assert "start /w quake2.exe +set game %s" % mod in cmds
+        # 22 kHz 16-bit sound, 2026-12-05: s_khz early on the line (DirectSound
+        # opens before any cfg), s_loadas8bit in the cfg (read at level load)
+        assert "start /w quake2.exe +set game %s +set s_khz 22" % mod in cmds
+        assert 'echo set s_loadas8bit "0">>%s\\fleetres.cfg' % mod in cmds
     assert q["requires"]["drop_top"] == ["min_os"], \
         "a title-level min_os win2k refuses the whole tree on Win9x"
 
@@ -338,3 +344,15 @@ def test_the_wrappers_are_inert_on_the_share():
     for rel in ("UnrealGold/System/glide2x.dll", "Carmageddon2/glide2x.dll",
                 "Carmageddon2/wsock32.dll"):
         assert not os.path.exists(os.path.join(LIB, rel)), rel
+
+
+def test_shipped_quake2win9x_voodoo_launcher_plays_22khz_16bit():
+    """Quake2Win9x's Voodoo launcher is hand-staged (not generated): read the
+    SHARE. 11 kHz 8-bit was the crackle on .243 (2026-12-05); s_khz must be an
+    early +set because Quake II opens DirectSound before it runs any cfg."""
+    p = Path("/mnt/retro-share/Files/Games-Library/Quake2Win9x/Play Quake II - Voodoo.bat")
+    if not p.is_file():
+        pytest.skip("share not mounted - shipped Quake2Win9x launcher NOT checked")
+    cmds = _cmds(p.read_bytes().decode("latin-1"))
+    assert "start /w quake2.exe +set s_khz 22" in cmds
+    assert 'echo set s_loadas8bit "0" >> baseq2\\fleetres.cfg' in cmds
