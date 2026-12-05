@@ -2331,6 +2331,14 @@ HKLM). First sync there: 52 titles / 56.8 GB, 64 gated (the Win98 DOS packs,
   bytes = the library, 0 failed, 4 shortcuts in `Retro Games`, GoldSrc at the
   panel's 2560x1440; joined `:27015` and spawned on de_dust2 (Windows Firewall
   asks about `hl.exe` on first join - Cancel would write a BLOCK rule).
+- **All 54 runnable titles now sync to `D:\Games` there (GamesDir, 1 TB disk), Doom 3 last.**
+  Measured 2026-12-05: Doom 3, Halo and Halo CE (menu) fullscreen at 2560x1440. **Halo 2 needs
+  GFWL**: the disc's redists are staged in `Games-Library\_patches\Halo2\redists`, and its
+  launcher checked `System32` - on 64-bit Windows a 32-bit game's DLLs are in `SysWOW64`, so it
+  refused with both installed (fixed on the share). With GFWL 1.0.6027 installed, Win10 then says
+  "LIVE Gaming on Windows failed to initialize" - still OPEN. **Halo CE's co-op shortcut**
+  (`-connect`) dies in `ucrtbase.dll` 0xC0000409 at the splash on Win10 26300 while the
+  menu-only shortcut works - still OPEN.
 
 **NEVER detect the OS with `GetVersionEx` here.** It reports **6.2 (Windows 8)**
 on every 8.1/10/11 machine unless the EXE carries a manifest naming the newer
