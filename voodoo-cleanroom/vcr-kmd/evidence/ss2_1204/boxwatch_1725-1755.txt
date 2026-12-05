@@ -1,0 +1,9 @@
+17:25:42 fg=Program Manager[384] mode=1280x1024x32@85 wins=[]
+17:27:42 fg=System Shock 2 Final 1.15   [944] mode=640x480x16@60 wins=['944:System Shock 2 Final 1.15   ']
+17:29:42 fg=Retro Remote Agent Version 1.101.0[552] mode=1024x768x32@60 wins=[]
+17:39:42 fg=Screen Saver[1104] mode=1024x768x32@60 wins=['1104:Screen Saver']
+17:47:43 fg=Retro Remote Agent Version 1.101.0[552] mode=1280x1024x32@85 wins=[]
+17:49:43 fg=System Shock 2 Final 1.15   [952] mode=640x480x16@85 wins=['952:System Shock 2 Final 1.15   ']
+17:51:43 fg=System Shock 2 Final 1.15   [952] mode=1024x768x16@85 wins=['952:System Shock 2 Final 1.15   ']
+
+[killed]

@@ -107,6 +107,41 @@ would say): the cost is per pixel, in how our HAL lays out memory, more than in
 Dark's overdraw. That contradicts G51's "Direct3D is transport-bound, SLI buys
 nothing today" for this title: SS2 is fill-bound (§2's clock A/B).
 
+### 32 bits a pixel costs twice as much (2026-12-04, 19:21-19:26)
+
+Same tool and conditions (one chip, 166.806 MHz read before each set, `--novsync`,
+8 layers, 120 frames), textured + Z cases, `--zfmt d16` at 16 bpp and `--zfmt
+d24x8` at 32 bpp (rows in `fill_1204.jsonl`):
+
+| mode | 1 texture + Z | 2 textures + Z |
+|---|---|---|
+| 1024x768x16 | 0.269 px/clk (44.9 Mpix/s) | 0.242 (40.3) |
+| 1024x768x32 | **0.142** (23.6) | **0.129** (21.5) |
+| 1280x960x32 | 0.126 (21.0) | 0.114 (19.0) |
+
+32 bpp runs at 0.53x the 16 bpp rate: the bytes a pixel moves double and the rate
+halves, as a memory-bound linear path would. Applied to SS2's ~9.8 clocks a pixel
+at 16 bpp, a 32-bit NewDark display on TODAY's HAL would give roughly **11 fps at
+1024x768x32 and 7 at 1280x960x32** (inferred: the same scene and pass mix, NewDark's
+own costs not included) - against the 20.9 fps of vanilla 1024x768x16. 32-bit is
+therefore worth staging only after the fill-rate work (tiled targets, 2PPC, D3D on
+more than one chip), not before.
+
+### The user's own session, from the ring (seq 17080-17450)
+
+`ring_user_session_from17080.tsv` (pulled 19:28, no title running): the one SS2
+context of the user's session ran **262 flips in 11.25 s = 23.3 fps at
+1024x768x16@60** (mode 82; `flips 262: retrace 4, deadline 257`), 248,309
+triangles (948 a frame), 30 texture flushes. It came 60 Hz because the desktop had
+just been put at 1024x768x32@60 (mode 150, seq 17089; DirectDraw hands a title
+that asks for refresh 0 the desktop's rate - every later run, with the desktop at
+1280x1024x32@85, opened at 85 Hz). `GameResBoot` (11:51) shows the agent's startup
+refresh raise ran and found nothing to raise then: the 60 Hz desktop came later.
+`boxwatch_1725-1755.txt` and `agent124_log_to_1746.txt` are the session's
+foreground/mode watch and the agent log; `research/` holds the research
+workflow's synthesis and critic (`research_plan_critic_1204.json`) and the measured
+PE/md5 tables it rests on.
+
 ## 3. Resolution and 32-bit colour — retail is 16-bit only
 
 * `cam.cfg` `game_screen_size` **is** honoured above the menu's 1024x768:

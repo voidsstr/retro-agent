@@ -1,0 +1,188 @@
+/tmp/claude-1000/ss2-research/scripts/peinfo.py:16: DeprecationWarning: datetime.datetime.utcfromtimestamp() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.fromtimestamp(timestamp, datetime.UTC).
+  print("  machine 0x%x  TimeDateStamp 0x%08x = %s UTC" % (fh.Machine, ts, datetime.datetime.utcfromtimestamp(ts)))
+======================================================================
+shock2.exe
+  machine 0x14c  TimeDateStamp 0x3729dbf1 = 1999-04-30 16:36:01 UTC
+  subsystem 2  SubsystemVersion 4.0  OSVersion 4.0  Linker 5.0  ImageBase 0x400000  EntryRVA 0x11390
+  whole-file entropy 6.22 bits/byte
+   sect .txt     VA 0x001000 VSz 0x008800 Raw 0x008800@0x000400 ent 8.00
+   sect .text    VA 0x00a000 VSz 0x00f400 Raw 0x00f400@0x008c00 ent 6.57  <-- ENTRY
+   sect .txt2    VA 0x01a000 VSz 0x00ba00 Raw 0x00ba00@0x018000 ent 5.65
+   sect .rdata   VA 0x026000 VSz 0x000b1c Raw 0x000c00@0x023a00 ent 4.68
+   sect .data    VA 0x027000 VSz 0x007fa0 Raw 0x004e00@0x024600 ent 2.95
+   sect .idata   VA 0x02f000 VSz 0x000c5e Raw 0x000e00@0x029400 ent 5.06
+   sect .rsrc    VA 0x030000 VSz 0x00e684 Raw 0x00e800@0x02a200 ent 3.82
+   sect .reloc   VA 0x03f000 VSz 0x00177c Raw 0x001800@0x038a00 ent 5.81
+   import KERNEL32.dll: CreateFileMappingA, MapViewOfFile, UnmapViewOfFile, CloseHandle, GetFileAttributesA, GetLogicalDriveStringsA, GetLastError, GetModuleFileNameA, GetProfileIntA, GetSystemDefaultLCID, ReadFile, SetFilePointer, CreateFileA, FlushFileBuffers, GetVersionExA, GetProfileStringA, GetDriveTypeA, Sleep, FileTimeToSystemTime, FileTimeToLocalFileTime, GetFileTime, FindClose, FindNextFileA, FindFirstFileA, FreeLibrary, SetThreadContext, GetThreadContext, ResumeThread, GetCommandLineA, DeviceIoControl, SetEnvironmentVariableA, GetEnvironmentVariableA, LoadLibraryExA, CreateEventA, VirtualAlloc, GetExitCodeProcess, CopyFileA, CompareStringW, RtlUnwind, GetVersion ...
+   import USER32.dll: wvsprintfA, MessageBoxA, WaitForInputIdle, wsprintfA, CreateWindowExA, GetDesktopWindow, MsgWaitForMultipleObjects, PeekMessageA, GetMessageA, TranslateMessage, DispatchMessageA, DefWindowProcA, RegisterClassA, GetKeyboardType
+   import ADVAPI32.dll: RegCloseKey, RegQueryValueExA, RegOpenKeyExA, RegEnumKeyExA, RegOpenKeyA
+   import VERSION.dll: VerQueryValueA, GetFileVersionInfoA, GetFileVersionInfoSizeA
+   FixedFileInfo FileVersion 1.0.0.0 ProductVersion 1.15.0.0
+   VS CompanyName = Looking Glass Studios
+   VS FileDescription = System Shock 2
+   VS FileVersion = 1, 0, 0, 0
+   VS LegalCopyright = Copyright Â© 1998
+   VS OriginalFilename = shock2.EXE
+   VS ProductName = System Shock 2
+   VS ProductVersion = 1.15
+======================================================================
+SHOCK2.ICD
+  machine 0x14c  TimeDateStamp 0x378f54fa = 1999-07-16 15:51:22 UTC
+  subsystem 2  SubsystemVersion 4.0  OSVersion 4.0  Linker 5.10  ImageBase 0x400000  EntryRVA 0x20cc90
+  whole-file entropy 7.88 bits/byte
+   sect .text    VA 0x001000 VSz 0x21f158 Raw 0x21f200@0x000400 ent 7.99  <-- ENTRY
+   sect lgalloc  VA 0x221000 VSz 0x0018e0 Raw 0x001a00@0x21f600 ent 7.82
+   sect .rdata   VA 0x223000 VSz 0x034909 Raw 0x034a00@0x221000 ent 5.16
+   sect .data    VA 0x258000 VSz 0x1d26c4 Raw 0x05e400@0x255a00 ent 7.06
+   sect lgalloc_ VA 0x42b000 VSz 0x000004 Raw 0x000200@0x2b3e00 ent 0.06
+   sect .rsrc    VA 0x42c000 VSz 0x009800 Raw 0x009800@0x2b4000 ent 5.32
+   import KERNEL32.dll: CreateSemaphoreA, SetStdHandle, GetTimeZoneInformation, CreateDirectoryA, LeaveCriticalSection, InitializeCriticalSection, HeapSize, SuspendThread, DeleteFileA, FileTimeToDosDateTime, ExitProcess, SetThreadPriority, TerminateProcess, GetOEMCP, ResumeThread, GetEnvironmentStringsW, MultiByteToWideChar, GetVersion, GetTickCount, WideCharToMultiByte, GetACP, FreeEnvironmentStringsW, DebugBreak, WaitForMultipleObjects, GetStringTypeA, GetProcAddress, SetConsoleMode, CopyFileA, ResetEvent, HeapFree, GetFileAttributesA, GetVolumeInformationA, GetExitCodeThread, GetLocaleInfoW, GetModuleFileNameA, GetProcessHeap, GetPrivateProfileStringA, GetSystemDirectoryA, FileTimeToSystemTime, HeapReAlloc ...
+   import USER32.dll: GetSystemMetrics, GetDC, GetMessageTime, GetKeyboardType, AdjustWindowRectEx, MoveWindow, SetWindowPos, GetWindowLongA, SetWindowTextA, InvalidateRect, GetCapture, GetDlgItem, DestroyWindow, GetCursorPos, DialogBoxParamA, GetAsyncKeyState, MapVirtualKeyA, LoadIconA, CloseClipboard, PostQuitMessage, OpenClipboard, PtInRect, MapWindowPoints, GetDesktopWindow, MsgWaitForMultipleObjects, SetForegroundWindow, GetWindowRect, DispatchMessageA, SetFocus, ScreenToClient, PostMessageA, DefWindowProcA, ShowWindow, GetMessageA, IsWindowVisible, LoadCursorA, GetSysColor, ReleaseDC, BeginPaint, ClientToScreen ...
+   import GDI32.dll: DeleteDC, SelectObject, CreateCompatibleDC, GdiFlush, GetObjectA, CreateDIBSection, CreatePalette, GetDeviceCaps, GetStockObject, RealizePalette, SelectPalette, SetSystemPaletteUse, GetSystemPaletteUse, SetDIBColorTable, StretchBlt, DeleteObject, BitBlt
+   import WINMM.dll: mmioClose, timeGetDevCaps, mmioGetInfo, timeGetTime, mciSendCommandA, mmioDescend, mmioRead, mmioAscend, mmioSeek, timeEndPeriod, mmioOpenA, timeSetEvent, timeBeginPeriod, timeKillEvent
+   import ole32.dll: CoCreateInstance, CoInitialize, CoTaskMemFree, CoUninitialize
+   import ADVAPI32.dll: RegCloseKey, RegSetValueExA, RegOpenKeyExA, RegQueryValueExA, RegCreateKeyExA, RegDeleteKeyA
+   FixedFileInfo FileVersion 1.0.0.0 ProductVersion 1.15.0.0
+   VS CompanyName = Looking Glass Studios
+   VS FileDescription = System Shock 2
+   VS FileVersion = 1, 0, 0, 0
+   VS LegalCopyright = Copyright Â© 1998
+   VS OriginalFilename = shock2.EXE
+   VS ProductName = System Shock 2
+   VS ProductVersion = 1.15
+======================================================================
+clokspl.exe
+  machine 0x14c  TimeDateStamp 0x3729db22 = 1999-04-30 16:32:34 UTC
+  subsystem 2  SubsystemVersion 4.0  OSVersion 4.0  Linker 5.0  ImageBase 0x400000  EntryRVA 0x3010
+  whole-file entropy 5.92 bits/byte
+   sect .text    VA 0x001000 VSz 0x01ae0e Raw 0x01b000@0x000400 ent 6.55  <-- ENTRY
+   sect .rdata   VA 0x01c000 VSz 0x006068 Raw 0x006200@0x01b400 ent 4.11
+   sect .data    VA 0x023000 VSz 0x0071d8 Raw 0x003e00@0x021600 ent 1.90
+   sect .idata   VA 0x02b000 VSz 0x001d86 Raw 0x001e00@0x025400 ent 5.54
+   sect .rsrc    VA 0x02d000 VSz 0x004108 Raw 0x004200@0x027200 ent 3.97
+   import KERNEL32.dll: GetOEMCP, GetACP, HeapDestroy, HeapCreate, HeapReAlloc, GetCPInfo, HeapSize, UnhandledExceptionFilter, FreeEnvironmentStringsA, FreeEnvironmentStringsW, GetEnvironmentStrings, GetEnvironmentStringsW, SetHandleCount, GetStdHandle, GetFileType, VirtualFree, VirtualAlloc, EnterCriticalSection, TerminateProcess, IsBadCodePtr, GetStringTypeA, GetStringTypeW, SetStdHandle, GetLocaleInfoA, GetLocaleInfoW, CloseHandle, MulDiv, InterlockedDecrement, GlobalFree, ExitProcess, RaiseException, GetStartupInfoA, GetModuleHandleA, HeapAlloc, HeapFree, RtlUnwind, SetErrorMode, GetFullPathNameA, GetVolumeInformationA, FindFirstFileA ...
+   import USER32.dll: EnableMenuItem, CheckMenuItem, SetMenuItemBitmaps, ModifyMenuA, GetMenuState, SetWindowTextA, LoadBitmapA, GetMenuCheckMarkDimensions, IsZoomed, OffsetRect, GetWindowDC, BeginPaint, EndPaint, TabbedTextOutA, DrawTextA, GrayStringA, ValidateRect, TranslateMessage, GetMessageA, LoadStringA, PostQuitMessage, ShowOwnedPopups, MessageBoxA, GetClassNameA, PtInRect, ClientToScreen, GetSysColorBrush, FindWindowA, FillRect, IsRectEmpty, SetTimer, KillTimer, WindowFromPoint, SetRect, DeleteMenu, CharUpperA, InflateRect, GetDCEx, LockWindowUpdate, SetCapture ...
+   import GDI32.dll: GetObjectA, BitBlt, RealizePalette, CreateCompatibleDC, CreateHalftonePalette, DeleteDC, CreatePalette, GetDIBColorTable, SelectObject, SetTextColor, SetBkColor, CreateBitmap, GetTextExtentPointA, GetTextMetricsA, SaveDC, RestoreDC, GetStockObject, SelectPalette, DeleteObject, SetMapMode, SetViewportOrgEx, OffsetViewportOrgEx, SetViewportExtEx, ScaleViewportExtEx, SetWindowExtEx, ScaleWindowExtEx, GetClipBox, SelectClipRgn, ExcludeClipRect, IntersectClipRect, SetTextAlign, CreateRectRgn, CreateSolidBrush, CreatePatternBrush, PtVisible, RectVisible, TextOutA, ExtTextOutA, Escape, CreateFontIndirectA ...
+   import WINSPOOL.DRV: DocumentPropertiesA, ClosePrinter, OpenPrinterA
+   import ADVAPI32.dll: RegCloseKey, RegSetValueExA, RegCreateKeyExA, RegOpenKeyExA, RegQueryValueExA
+   import SHELL32.dll: DragQueryFileA, DragFinish
+   import COMCTL32.dll: #17, ImageList_Destroy
+   (no VS_VERSIONINFO resource)
+======================================================================
+clcd16.dll
+  not a PE: 'Invalid NT Headers signature. Probably a NE file'
+======================================================================
+clcd32.dll
+  machine 0x14c  TimeDateStamp 0x3729db33 = 1999-04-30 16:32:51 UTC
+  subsystem 2  SubsystemVersion 4.0  OSVersion 4.0  Linker 5.0  ImageBase 0x10000000  EntryRVA 0x1490
+  whole-file entropy 4.48 bits/byte
+   sect .text    VA 0x001000 VSz 0x002da0 Raw 0x002e00@0x000400 ent 6.31  <-- ENTRY
+   sect .rdata   VA 0x004000 VSz 0x0004b9 Raw 0x000600@0x003200 ent 4.52
+   sect .data    VA 0x005000 VSz 0x003c38 Raw 0x002800@0x003800 ent 0.52
+   sect .idata   VA 0x009000 VSz 0x0005ba Raw 0x000600@0x006000 ent 4.93
+   sect .reloc   VA 0x00a000 VSz 0x00045e Raw 0x000600@0x006600 ent 4.50
+   import KERNEL32.dll: GetStartupInfoA, SUnMapLS_IP_EBP_8, SMapLS_IP_EBP_12, SUnMapLS_IP_EBP_12, SMapLS_IP_EBP_16, SUnMapLS_IP_EBP_16, SMapLS_IP_EBP_20, SUnMapLS_IP_EBP_20, ThunkConnect32, GetCommandLineA, GetProcAddress, GetModuleHandleA, GetVersion, ExitProcess, TerminateProcess, GetCurrentProcess, GetCurrentThreadId, TlsSetValue, TlsAlloc, TlsFree, SetLastError, TlsGetValue, GetLastError, SetHandleCount, GetStdHandle, GetFileType, SMapLS_IP_EBP_8, DeleteCriticalSection, GetModuleFileNameA, GetCPInfo, GetACP, GetOEMCP, FreeEnvironmentStringsA, FreeEnvironmentStringsW, GetEnvironmentStrings, GetEnvironmentStringsW, WideCharToMultiByte, HeapDestroy, HeapCreate, VirtualFree ...
+   import KERNEL32.dll: GetStartupInfoA, SUnMapLS_IP_EBP_8, SMapLS_IP_EBP_12, SUnMapLS_IP_EBP_12, SMapLS_IP_EBP_16, SUnMapLS_IP_EBP_16, SMapLS_IP_EBP_20, SUnMapLS_IP_EBP_20, ThunkConnect32, GetCommandLineA, GetProcAddress, GetModuleHandleA, GetVersion, ExitProcess, TerminateProcess, GetCurrentProcess, GetCurrentThreadId, TlsSetValue, TlsAlloc, TlsFree, SetLastError, TlsGetValue, GetLastError, SetHandleCount, GetStdHandle, GetFileType, SMapLS_IP_EBP_8, DeleteCriticalSection, GetModuleFileNameA, GetCPInfo, GetACP, GetOEMCP, FreeEnvironmentStringsA, FreeEnvironmentStringsW, GetEnvironmentStrings, GetEnvironmentStringsW, WideCharToMultiByte, HeapDestroy, HeapCreate, VirtualFree ...
+   exports (11): _GetIDT_If32@8, _GetRMInts_If32@8, _GetV86Vector_If32@12, _GetVectors_If32@8, _InitIV_32@12, _InitVectors_32@8, _IsLoadComplete_32@4, _SetIDT_If32@8, _SetV86Vector_If32@12, _SetVectors_If32@16, thk_ThunkData32
+   (no VS_VERSIONINFO resource)
+======================================================================
+dplayerx.dll
+  machine 0x14c  TimeDateStamp 0x3729dba5 = 1999-04-30 16:34:45 UTC
+  subsystem 2  SubsystemVersion 4.0  OSVersion 4.0  Linker 5.0  ImageBase 0x8e0000  EntryRVA 0x6460
+  whole-file entropy 6.65 bits/byte
+   sect .text    VA 0x001000 VSz 0x00bb56 Raw 0x00bc00@0x000400 ent 6.50  <-- ENTRY
+   sect .txt     VA 0x00d000 VSz 0x008b71 Raw 0x008c00@0x00c000 ent 7.98
+   sect .txt2    VA 0x016000 VSz 0x00b46b Raw 0x00b600@0x014c00 ent 5.65
+   sect .rdata   VA 0x022000 VSz 0x000b10 Raw 0x000c00@0x020200 ent 4.65
+   sect .data    VA 0x023000 VSz 0x00577c Raw 0x003a00@0x020e00 ent 1.58
+   sect .idata   VA 0x029000 VSz 0x00071a Raw 0x000800@0x024800 ent 4.92
+   sect .reloc   VA 0x02a000 VSz 0x00104e Raw 0x001200@0x025000 ent 5.38
+   import KERNEL32.dll: VirtualFree, GetProcAddress, GetModuleHandleA, DeleteCriticalSection, EnterCriticalSection, ReadFile, SetFilePointer, WriteFile, GetLastError, LoadLibraryA, GetModuleFileNameA, LoadLibraryExA, GetVersionExA, CloseHandle, CreateFileA, DeviceIoControl, GetTimeZoneInformation, GetSystemTime, GetLocalTime, HeapAlloc, HeapFree, ExitProcess, TerminateProcess, GetCommandLineA, GetVersion, InterlockedDecrement, InterlockedIncrement, RtlUnwind, GetCurrentThreadId, TlsSetValue, TlsAlloc, TlsFree, SetLastError, TlsGetValue, HeapDestroy, HeapCreate, GetCurrentProcess, InitializeCriticalSection, LCMapStringA, LeaveCriticalSection ...
+   import USER32.dll: GetKeyboardType, wsprintfA
+   exports (2): Ox77F052CC, _DllMain@12
+   (no VS_VERSIONINFO resource)
+======================================================================
+LGVID.AX
+  machine 0x14c  TimeDateStamp 0x325977a7 = 1996-10-07 21:35:35 UTC
+  subsystem 2  SubsystemVersion 4.0  OSVersion 4.0  Linker 3.10  ImageBase 0x1d240000  EntryRVA 0x1b52
+  whole-file entropy 5.90 bits/byte
+   sect .text    VA 0x001000 VSz 0x00e990 Raw 0x00ea00@0x000400 ent 6.42  <-- ENTRY
+   sect .rdata   VA 0x010000 VSz 0x002c21 Raw 0x002e00@0x00ee00 ent 5.65
+   sect .data    VA 0x013000 VSz 0x000350 Raw 0x000400@0x011c00 ent 2.62
+   sect .idata   VA 0x014000 VSz 0x000d70 Raw 0x000e00@0x012000 ent 5.21
+   sect .CRT     VA 0x015000 VSz 0x000038 Raw 0x000200@0x012e00 ent 0.90
+   sect .rsrc    VA 0x016000 VSz 0x000010 Raw 0x000200@0x013000 ent 0.08
+   sect .reloc   VA 0x017000 VSz 0x001776 Raw 0x001800@0x013200 ent 6.46
+   sect .debug   VA 0x019000 VSz 0x038c00 Raw 0x038c00@0x014a00 ent 5.31
+   import MSVCRT40.dll: _ftol, _except_handler3, ??3@YAXPAX@Z, _purecall, ??2@YAPAXI@Z
+   import WINMM.dll: timeGetTime, timeEndPeriod, timeBeginPeriod
+   import KERNEL32.dll: GetLastError, GetModuleFileNameA, WideCharToMultiByte, MultiByteToWideChar, GetProcAddress, LoadLibraryA, GetModuleHandleA, CreateEventA, VirtualAlloc, lstrlenA, GetACP, ExitThread, ReleaseMutex, CreateMutexA, CreateFileMappingA, GetVersionExA, EnterCriticalSection, LeaveCriticalSection, VirtualFree, CloseHandle, GetSystemInfo, ReleaseSemaphore, InterlockedIncrement, CreateSemaphoreA, InterlockedDecrement, GetProfileIntA, MulDiv, Sleep, ResetEvent, WaitForSingleObject, WaitForMultipleObjects, SetEvent, DeleteCriticalSection, InitializeCriticalSection, GetExitCodeThread, CreateThread, DisableThreadLibraryCalls
+   import ADVAPI32.dll: RegOpenKeyExA, RegCreateKeyW, RegSetValueW, RegSetValueExW, RegCloseKey, RegDeleteKeyA, RegEnumKeyExA
+   import USER32.dll: SendMessageA, SystemParametersInfoA, GetWindowPlacement, wvsprintfA, SetParent, RegisterWindowMessageA, IsZoomed, IsIconic, AdjustWindowRectEx, GetClientRect, ReleaseDC, GetDC, MsgWaitForMultipleObjects, RegisterClassA, LoadCursorA, PeekMessageA, CreateWindowExA, PostQuitMessage, DefWindowProcA, SetForegroundWindow, DestroyWindow, SetRectEmpty, GetSystemMetrics, SetWindowPos, ShowWindow, GetParent, GetWindowRect, GetWindowTextA, SetWindowTextA, GetSysColor, PostMessageA, GetMessageA, wsprintfA, GetWindowLongA, IsWindowVisible, GetClassInfoA, SetWindowLongA, InvalidateRect, MoveWindow, DispatchMessageA ...
+   import GDI32.dll: GetDeviceCaps, GetDIBits, CreateCompatibleBitmap, CreatePalette, GdiFlush, RealizePalette, SelectPalette, SetStretchBltMode, CreateDIBSection, DeleteDC, TextOutA, GetTextExtentPoint32A, CreateCompatibleDC, GetSystemPaletteEntries, GetStockObject, SetDIBColorTable, StretchBlt, BitBlt, SelectObject, SetDIBitsToDevice, DeleteObject, StretchDIBits, GetObjectA
+   import ole32.dll: CoUninitialize, CoTaskMemAlloc, CoFreeUnusedLibraries, CoCreateInstance, CoInitialize, CoTaskMemFree, StringFromGUID2
+   exports (4): DllCanUnloadNow, DllGetClassObject, DllRegisterServer, DllUnregisterServer
+   (no VS_VERSIONINFO resource)
+======================================================================
+MSVCRT40.DLL
+  machine 0x14c  TimeDateStamp 0x31291dd1 = 1996-02-20 01:03:13 UTC
+  subsystem 2  SubsystemVersion 4.0  OSVersion 4.0  Linker 3.10  ImageBase 0x10200000  EntryRVA 0x137c0
+  whole-file entropy 6.59 bits/byte
+   sect .text    VA 0x001000 VSz 0x03cd2f Raw 0x03ce00@0x000400 ent 6.47  <-- ENTRY
+   sect .rdata   VA 0x03e000 VSz 0x00b086 Raw 0x00b200@0x03d200 ent 5.75
+   sect .data    VA 0x04a000 VSz 0x004c10 Raw 0x003200@0x048400 ent 4.69
+   sect .idata   VA 0x04f000 VSz 0x000e4e Raw 0x001000@0x04b600 ent 5.12
+   sect .rsrc    VA 0x050000 VSz 0x000394 Raw 0x000400@0x04c600 ent 3.17
+   sect .reloc   VA 0x051000 VSz 0x0031e6 Raw 0x003200@0x04ca00 ent 6.43
+   import KERNEL32.dll: IsValidLocale, RtlUnwind, SetUnhandledExceptionFilter, IsBadReadPtr, IsBadWritePtr, IsBadCodePtr, InitializeCriticalSection, DeleteCriticalSection, EnterCriticalSection, LeaveCriticalSection, GetModuleFileNameA, GetModuleFileNameW, ExitProcess, TerminateProcess, GetCurrentProcess, WriteFile, GetStdHandle, GetCommandLineA, GetProcAddress, GetModuleHandleA, GetVersion, ResumeThread, GetLastError, CreateThread, TlsSetValue, ExitThread, CloseHandle, GetCurrentThreadId, TlsAlloc, TlsFree, SetLastError, TlsGetValue, GetCurrentThread, FindClose, FindNextFileA, FindFirstFileA, FindNextFileW, FindFirstFileW, HeapFree, HeapAlloc ...
+   exports (1165): $I10_OUTPUT, ??0Iostream_init@@QAE@AAVios@@H@Z, ??0Iostream_init@@QAE@XZ, ??0__non_rtti_object@@QAE@ABV0@@Z, ??0__non_rtti_object@@QAE@PBD@Z, ??0bad_cast@@QAE@ABQBD@Z, ??0bad_cast@@QAE@ABV0@@Z, ??0bad_typeid@@QAE@ABV0@@Z, ??0bad_typeid@@QAE@PBD@Z, ??0exception@@QAE@ABQBD@Z, ??0exception@@QAE@ABV0@@Z, ??0exception@@QAE@XZ, ??0filebuf@@QAE@ABV0@@Z, ??0filebuf@@QAE@H@Z, ??0filebuf@@QAE@HPADH@Z, ??0filebuf@@QAE@XZ, ??0fstream@@QAE@ABV0@@Z, ??0fstream@@QAE@H@Z, ??0fstream@@QAE@HPADH@Z, ??0fstream@@QAE@PBDHH@Z, ??0fstream@@QAE@XZ, ??0ifstream@@QAE@ABV0@@Z, ??0ifstream@@QAE@H@Z, ??0ifstream@@QAE@HPADH@Z, ??0ifstream@@QAE@PBDHH@Z, ??0ifstream@@QAE@XZ, ??0ios@@IAE@ABV0@@Z, ??0ios@@IAE@XZ, ??0ios@@QAE@PAVstreambuf@@@Z, ??0iostream@@IAE@ABV0@@Z
+   FixedFileInfo FileVersion 4.10.0.6038 ProductVersion 4.10.0.6038
+   VS CompanyName = Microsoft Corporation
+   VS FileDescription = MicrosoftÂ® C Runtime Library
+   VS FileVersion = 4.10.6038
+   VS InternalName = MSVCRT40.DLL
+   VS LegalCopyright = Copyright Â© Microsoft Corp. 1981-1996
+   VS OriginalFilename = MSVCRT40.DLL
+   VS ProductName = MicrosoftÂ® Visual C++
+   VS ProductVersion = 4.10.6038
+======================================================================
+allobjs.osm
+  machine 0x14c  TimeDateStamp 0x378a388a = 1999-07-12 18:48:42 UTC
+  subsystem 2  SubsystemVersion 4.0  OSVersion 4.0  Linker 4.20  ImageBase 0x10000000  EntryRVA 0x4a9d5
+  whole-file entropy 6.41 bits/byte
+   sect .text    VA 0x001000 VSz 0x048210 Raw 0x048400@0x000400 ent 6.18
+   sect lgalloc  VA 0x04a000 VSz 0x01316b Raw 0x013200@0x048800 ent 5.43  <-- ENTRY
+   sect .rdata   VA 0x05e000 VSz 0x00f943 Raw 0x00fa00@0x05ba00 ent 4.25
+   sect .data    VA 0x06e000 VSz 0x00be20 Raw 0x009a00@0x06b400 ent 5.22
+   sect .idata   VA 0x07a000 VSz 0x0006ac Raw 0x000800@0x074e00 ent 4.74
+   sect .reloc   VA 0x07b000 VSz 0x00d7b4 Raw 0x00d800@0x075600 ent 6.49
+   import KERNEL32.dll: GetACP, DebugBreak, SetThreadPriority, GetCurrentThread, GetThreadPriority, GetPrivateProfileStringA, GetPrivateProfileIntA, GetModuleFileNameA, GetModuleHandleA, OutputDebugStringA, GetTickCount, InitializeCriticalSection, DeleteCriticalSection, EnterCriticalSection, LeaveCriticalSection, WriteFile, WideCharToMultiByte, GetCommandLineA, GetProcAddress, GetVersion, GetLastError, TerminateProcess, GetCurrentProcess, GetCurrentThreadId, TlsSetValue, TlsAlloc, TlsFree, SetLastError, TlsGetValue, SetHandleCount, GetFileType, GetStdHandle, GetStartupInfoA, GetCPInfo, ExitProcess, GetOEMCP, FreeEnvironmentStringsA, MultiByteToWideChar, GetEnvironmentStrings, FreeEnvironmentStringsW ...
+   import USER32.dll: MessageBoxA
+   exports (1): _ScriptModuleInit@20
+   (no VS_VERSIONINFO resource)
+======================================================================
+ir50_32.dll
+  machine 0x14c  TimeDateStamp 0x384399c7 = 1999-11-30 09:32:55 UTC
+  subsystem 2  SubsystemVersion 4.0  OSVersion 4.0  Linker 5.10  ImageBase 0x6d8c0000  EntryRVA 0xc85e0
+  whole-file entropy 7.83 bits/byte
+   sect UPX0     VA 0x001000 VSz 0x095000 Raw 0x000000@0x000400 ent 0.00
+   sect UPX1     VA 0x096000 VSz 0x033000 Raw 0x032800@0x000400 ent 7.92  <-- ENTRY
+   sect .rsrc    VA 0x0c9000 VSz 0x004000 Raw 0x003a00@0x032c00 ent 4.55
+   import KERNEL32.DLL: LoadLibraryA, GetProcAddress, VirtualProtect, VirtualAlloc, VirtualFree
+   import ADVAPI32.dll: RegCloseKey
+   import GDI32.dll: BitBlt
+   import ole32.dll: CoInitialize
+   import OLEAUT32.dll: RegisterTypeLib
+   import USER32.dll: GetDC
+   import WINMM.dll: timeGetTime
+   exports (8): AboutDialogProc, ConfigureDialogProc, DllCanUnloadNow, DllGetClassObject, DllMain, DllRegisterServer, DllUnregisterServer, DriverProc
+   FixedFileInfo FileVersion 5.2562.15.55 ProductVersion 5.2562.15.55
+   VS CompanyName = Intel Corporation
+   VS FileDescription = Intel IndeoÂ® video 5.10
+   VS FileVersion = R.5.10.15.2.55
+   VS InternalName = ir50_32.dll
+   VS LegalCopyright = Copyright Â© 1994-1998 Intel Corp.
+   VS LegalTrademarks = IndeoÂ® is a registered trademark of Intel Corp.
+   VS OriginalFilename = ir50_32.dll
+   VS ProductName = Intel IndeoÂ® video 5.10
+   VS ProductVersion = R.5.10.15.2.55
