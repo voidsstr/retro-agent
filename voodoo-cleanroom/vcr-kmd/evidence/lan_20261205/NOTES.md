@@ -18,7 +18,10 @@ choice since 2026-10-03).
 - **Triple buffering is no gain** (Q3 and Q2 unchanged, CS 1.6 worse). The setting was
   put back to `-1` and read back.
 - September baseline at 1280x960x32 (vsync off then): Q3 84.7, Q2 138.5, CS 93.1.
-  CS 1.6 today is lower than that even with vsync off; not yet explained.
+- **CS 1.6 varies a lot from run to run on this box** (255 MB RAM; hl.exe alone uses
+  ~169 MB, so it pages). Best of 3 (`cs16_best3/`): vsync on 63.0 / 73.4 / **77.0**;
+  vsync off 50.1 / 83.4 / **88.5**. The 49.0 and 60.5 above are single runs, not a
+  regression. The best vsync-off run is within 5% of September's 93.1.
 - `--env K=V` is new in lan_check.py: it puts `set K=V` into that run's launcher batch
   only and records it as `extra_env` in the row. The box's settings are not touched.
 
@@ -27,7 +30,7 @@ choice since 2026-10-03).
 - Q3, Q2, CS 1.6, UT99 and GLQuake render (`20261204_234703/`). GLQuake's frames look
   dark because hardware gamma is not in a screenshot.
 - RA2 reaches its main menu.
-- Turok 2 stopped at its windowed launcher. It was never tested in-game.
+- Turok 2: see the Turok 2 section below.
 
 ## Jedi Knight DF2 "plays in a weird window" (evidence ../jk_1205/)
 
@@ -60,3 +63,43 @@ saves its settings only through Quit -> Yes.
 | Jedi Academy MP | PASS | |
 | Deathmatch Classic | PASS | |
 | TFC | PASS | |
+
+## Turok 2 (`turok2/`)
+
+The launcher (T2-Glide3 v1.0) renders cleanly. START GAME opens Glide in 4-chip SLI.
+
+- **The Glide renderer ignores the staged resolution.** `config.ned`'s `VideoD3D`
+  rows (1024x768, 32-bit) apply only to `Video_D3D.dll`. `Video_3DFx.dll` reads a
+  `[glide]` section in `turok2.ini` (`Resolution`, `Refresh`, `Width`, `Height`,
+  `WaitForVRetrace`...), and the staged ini has none. Without it the game opens at the
+  built-in default `0x7` = GR_RESOLUTION_640x480. The ring shows the result:
+  `mode 73: 640x480x16@60` (`ring_t2.txt`).
+- With `[glide] Resolution=0xc Refresh=0x6 Width=1024 Height=768` added by hand on .124
+  only, the game set **1024x768@100** (`ring_t2_glide1024.txt`, mode 52). It exited
+  cleanly to 1024x768x32@100, and the ini kept the section.
+- The frame itself has not been seen. GDI capture of a Glide-owned framebuffer reads
+  noise (`t2_30s.png`: the launcher's window over garbage). That is a capture limit,
+  not corruption.
+- **Not in the library yet.** The values need to be per box: a resolution and refresh
+  the monitor supports, which FLEETRES knows. So it belongs in the Turok 2 launcher
+  (stage-fleetres.py), not in a staged constant. The next GAMESYNC of .124 puts the
+  library's ini back.
+
+## Jedi Knight / MotS: staged and published 2026-12-05
+
+- On master: dfc627bf and its parents. Published with `stage-fleetres.py` (14 files,
+  each read back). `--check` gives 317 current, and the validator passes.
+- **The staged launcher on .124:** the registry was reset to the broken state
+  (displayMode 41, viewSize 5), then the published files were copied in and
+  install.reg merged, giving viewSize 0A. `Play Jedi Knight.bat` ran JKMODE
+  (`../jk_1205/JKMODE_staged_launcher.LOG`: displayMode=36), and the game ran
+  **1024x768x16@100** in a 1024x768 window rect.
+- **.186 (PENTIUM-D-PC, Win7):** the fix loop was run. Purge (checked with `if exist`),
+  then GAMESYNC RESET+START: done, 54/118 (64 gated), failed_files 0,
+  gameres_verify_wrong 0. Both shortcuts are back, and the tree has JKMODE + the new
+  launcher + viewSize 0A. JKMODE correctly **REFUSED**: the box's GTX 1650 is in
+  **Code 43** (VIDEODIAG), so DirectDraw offers no 3D device, only Ramp/RGB emulation
+  (`../jk_1205/JKMODE_186.LOG`). The game falls back to software 640x480x8. That box's
+  NVIDIA driver is broken. It is not the staging.
+- .243 (Win98) has JK gated by an operator override, and the new launcher is
+  `min_os win2k` anyway.

@@ -1,0 +1,8 @@
+JKMODE 1.1  Jedi Knight: Dark Forces II (JK.EXE 1.01)
+target 1024x768 16bpp with 3D acceleration
+device 1: "Primary Display Driver" guid={00000000-0000-0000-0000-000000000000} (primary) 3D=no modes=54 stored of 54 offered
+   3D 0: "Ramp Emulation" {F2086B20-259F-11CF-A31A-00AA00B93356} hw=0 persp=1 z=1 rgb=0 16bpp=1 -> not usable
+   3D 1: "RGB Emulation" {A4665C60-2673-11CF-A31A-00AA00B93356} hw=0 persp=1 z=1 rgb=1 16bpp=1 -> not usable
+REFUSED: no Direct3D device passes the game's 3D test (HAL, perspective textures, z-buffer, RGB, 16 bpp) - the game would force b3DAccel off
+stored values left as they are (no displayMode stored)
+RESULT REFUSED - the game keeps whatever it has stored

@@ -1,0 +1,14 @@
+JKMODE 1.1  Jedi Knight: Dark Forces II (JK.EXE 1.01)
+target 1024x768 16bpp with 3D acceleration
+device 1: "Primary Display Driver" guid={00000000-0000-0000-0000-000000000000} (primary) 3D=yes modes=64 stored of 66 offered
+   3D 0: "Ramp Emulation" {F2086B20-259F-11CF-A31A-00AA00B93356} hw=0 persp=1 z=1 rgb=0 16bpp=1 -> not usable
+   3D 1: "RGB Emulation" {A4665C60-2673-11CF-A31A-00AA00B93356} hw=0 persp=1 z=1 rgb=1 16bpp=1 -> not usable
+   3D 2: "Direct3D HAL" {84E63DE0-46AA-11CF-816F-0000C020156E} hw=1 persp=1 z=1 rgb=1 16bpp=1 -> usable
+chosen: device 1 {00000000-0000-0000-0000-000000000000}, 3D device 2 "Direct3D HAL" {84E63DE0-46AA-11CF-816F-0000C020156E}
+displayMode = 36 (1024x768 16bpp in the game's sorted list; it keeps 64 of 66 enumerated)
+HKLM\Software\LucasArts Entertainment Company\JediKnight\v1.0
+  displayDeviceGUID  unchanged
+  3DDeviceGUID       unchanged
+  displayMode        written, read back
+  b3DAccel           unchanged
+RESULT OK 1024x768 16bpp 3D, displayMode=36, 1 value(s) changed
