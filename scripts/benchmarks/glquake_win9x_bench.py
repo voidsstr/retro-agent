@@ -188,7 +188,7 @@ async def one_run_q2(c, a, w, h, demo):
     # s_initsound, ...) BEFORE autoexec.cfg -> fleetres.cfg, measured on .243
     # 2026-12-05 (s_initsound 0 in fleetres.cfg still printed "Initializing
     # DirectSound"). Early +set commands are applied before any init.
-    line += "".join(" +set %s %s" % kv for kv in a.cvars)
+    line += "".join(" +set %s %s" % kv for kv in getattr(a, "cvars", ()))
     if len(line) - len("LAUNCH ") > 127:
         return {"demo": demo, "asked": "%dx%dx16" % (w, h),
                 "error": "command line %d chars > COMMAND.COM's 127" % (len(line) - 7)}
