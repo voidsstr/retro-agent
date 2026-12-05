@@ -230,7 +230,12 @@ TEST(the_fifo_guard_ioctl_escape_and_structs) {
 /* the tiled buffer lab (MEASUREMENT ONLY, display/vcrdd_lab.c): escape +14,
  * event 514 'what' 24 - past the codes M0.1 gave G01 (+12, 'what' 2-6) and
  * past those it holds for G02/G03 (+13, 'what' 7-23); no IOCTL, no Diag bit,
- * no vcr_info field. vcrctl lab speaks these structs */
+ * no vcr_info field. vcrctl lab speaks these structs, so every field's offset
+ * is pinned: two swapped fields keep the size and turn an older vcrctl's
+ * "refused" into "tiled". The #ifdef lines are tripwires for the rebase onto
+ * G01, whose vcr_ioctl.h names its next free 'what' and its G02 escape: they
+ * compile to nothing until those names exist, then fail while the lab's codes
+ * are still counted as free */
 TEST(the_tiled_lab_escape_what_and_structs) {
     CHECK_EQ_U(VCR_ESC_LAB, VCR_ESC_BASE + 14);
     CHECK_EQ_U(VCR_ESC_LAB, 0x5643000eu);
@@ -244,6 +249,22 @@ TEST(the_tiled_lab_escape_what_and_structs) {
     CHECK(VCR_LABR_OK == 0u && VCR_LABR_NOT_VSA100 != VCR_LABR_BAD_VALUE &&
           VCR_LABR_BAD_MASK != VCR_LABR_BAD_SIZE && VCR_LABR_BAD_RESERVED != VCR_LABR_BAD_VALUE,
           "distinct answers");
+    /* the answers vcrctl turns into its exit codes: 0 OK, 1 NOT_VSA100, 3 BUSY */
+    CHECK_EQ_U(VCR_LABR_BAD_SIZE, 1u);
+    CHECK_EQ_U(VCR_LABR_BAD_MASK, 2u);
+    CHECK_EQ_U(VCR_LABR_BAD_VALUE, 3u);
+    CHECK_EQ_U(VCR_LABR_BAD_RESERVED, 4u);
+    CHECK_EQ_U(VCR_LABR_NOT_VSA100, 5u);
+    CHECK_EQ_U(VCR_LABR_BUSY, 6u);
+#ifdef VCR_DDE_NEXT_FREE
+    CHECK(VCR_DDE_LAB < VCR_DDE_NEXT_FREE, "the lab's 'what' is not the next free one");
+#endif
+#ifdef VCR_DDE_G03_LAST
+    CHECK(VCR_DDE_LAB > VCR_DDE_G03_LAST, "the lab's 'what' is past G02/G03's");
+#endif
+#ifdef VCR_RESERVED_ESC_G02
+    CHECK(VCR_ESC_LAB != VCR_RESERVED_ESC_G02, "the lab's escape is not G02's");
+#endif
     CHECK(VCR_LABE_BITS != VCR_LABE_TARGET && VCR_LABE_TARGET != VCR_LABE_CPU, "distinct lines");
     CHECK(VCR_LABT_LINEAR == 0u && VCR_LABT_TILED == 1u && (VCR_LABT_REFUSED & 0xfu) == 0u,
           "a refusal code carries its reason in the low nibble");
@@ -252,19 +273,29 @@ TEST(the_tiled_lab_escape_what_and_structs) {
     CHECK_EQ_U(OFF(vcr_lab_req, mask), 4);
     CHECK_EQ_U(OFF(vcr_lab_req, value), 8);
     CHECK_EQ_U(OFF(vcr_lab_req, reserved), 12);
-    CHECK_EQ_U(sizeof(vcr_lab_res), 80);
+    CHECK_EQ_U(sizeof(vcr_lab_res), 96);
+    CHECK_EQ_U(OFF(vcr_lab_res, size), 0);
     CHECK_EQ_U(OFF(vcr_lab_res, result), 4);
     CHECK_EQ_U(OFF(vcr_lab_res, bits), 8);
     CHECK_EQ_U(OFF(vcr_lab_res, before), 12);
     CHECK_EQ_U(OFF(vcr_lab_res, changes), 16);
     CHECK_EQ_U(OFF(vcr_lab_res, targets), 20);
     CHECK_EQ_U(OFF(vcr_lab_res, rt_tiled), 24);
+    CHECK_EQ_U(OFF(vcr_lab_res, rt_refused), 28);
+    CHECK_EQ_U(OFF(vcr_lab_res, z_tiled), 32);
     CHECK_EQ_U(OFF(vcr_lab_res, z_refused), 36);
     CHECK_EQ_U(OFF(vcr_lab_res, writes_tiled), 40);
     CHECK_EQ_U(OFF(vcr_lab_res, last_why), 44);
+    CHECK_EQ_U(OFF(vcr_lab_res, last_off), 48);
+    CHECK_EQ_U(OFF(vcr_lab_res, last_pitch), 52);
     CHECK_EQ_U(OFF(vcr_lab_res, last_rows), 56);
     CHECK_EQ_U(OFF(vcr_lab_res, warn), 60);
+    CHECK_EQ_U(sizeof(((vcr_lab_res *)0)->warn), 4u * VCR_LABW_COUNT);
     CHECK_EQ_U(OFF(vcr_lab_res, regions), 76);
+    CHECK_EQ_U(OFF(vcr_lab_res, whole_fills), 80);
+    CHECK_EQ_U(OFF(vcr_lab_res, untracked), 84);
+    CHECK_EQ_U(OFF(vcr_lab_res, contexts), 88);
+    CHECK_EQ_U(OFF(vcr_lab_res, owner_pid), 92);
 }
 
 /* the allocation table's event ids (vcr_events.h): G01's three, and one

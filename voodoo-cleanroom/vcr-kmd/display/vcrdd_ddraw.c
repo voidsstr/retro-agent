@@ -468,32 +468,54 @@ static DWORD clipped_blt(VCR_PDEV *pd, PDD_BLTDATA p)
 /* the tiled buffer lab (vcrdd_lab.c, MEASUREMENT ONLY): the CPU (a Lock, the
  * HEL) and the 2D engine (a Blt, a windowed Present) see video memory
  * LINEARLY, so over a buffer the lab made tiled they read and write the
- * wrong layout. Warned about - the first of each kind logged, the rest
- * counted (vcrctl lab) - never corrected. Called only with the lab armed. */
-static void lab_cpu(VCR_PDEV *pd, ULONG kind, PDD_SURFACE_LOCAL s, ULONG whole)
+ * wrong layout. Warned about - the first of each kind logged, every one
+ * counted (vcrctl lab) - never corrected. Called only with the lab armed. A
+ * surface in system memory is never one (its fpVidMem is a pointer in the
+ * caller); a compressed surface's "pitch" is its linear size (vcrdd_d3d.c). */
+static void lab_cpu(VCR_PDEV *pd, ULONG kind, PDD_SURFACE_LOCAL s, ULONG uniform)
 {
     if (s && s->lpGbl && !(s->ddsCaps.dwCaps & DDSCAPS_SYSTEMMEMORY))
         VcrDdLabCpu(pd, kind, (ULONG)s->lpGbl->fpVidMem,
-                    (ULONG)s->lpGbl->lPitch * s->lpGbl->wHeight, whole);
+                    VcrDdD3dIsFourCC(s) ? (ULONG)s->lpGbl->lPitch
+                                        : (ULONG)s->lpGbl->lPitch * s->lpGbl->wHeight, uniform);
 }
 
-/* a depth fill that writes every byte of a surface writes the same bytes in
- * either layout (the lab tiles only buffers whose tiled pages ARE their
- * linear bytes) - the one case of these that comes out right */
+/* a fill of ONE value over every byte of its surface: a colour or depth fill
+ * with no key, no raster op and no clip list, of the whole surface, whose
+ * rows have no padding - the 2D engine or the HEL then writes that value to
+ * every byte of pitch x rows. VcrDdLabCpu decides whether that covers the
+ * tiled buffer (a buffer accepted with a part tile row reaches past) */
+static ULONG lab_fill_uniform(VCR_PDEV *pd, PDD_BLTDATA p)
+{
+    const DWORD fills = DDBLT_COLORFILL | DDBLT_DEPTHFILL;
+    const DWORD plain = fills | DDBLT_WAIT | DDBLT_ASYNC | DDBLT_DONOTWAIT;
+    PDD_SURFACE_LOCAL d = p->lpDDDestSurface;
+    return (p->dwFlags & fills) && !(p->dwFlags & ~plain) && d && d->lpGbl && !p->IsClipped &&
+           p->rDest.left == 0 && p->rDest.top == 0 &&
+           p->rDest.right == (LONG)d->lpGbl->wWidth && p->rDest.bottom == (LONG)d->lpGbl->wHeight &&
+           surf_bytespp(pd, d) * d->lpGbl->wWidth == (ULONG)d->lpGbl->lPitch;
+}
+
+/* a fill touches its destination; a copy its destination and its source.
+ * DirectDraw emulates a depth fill here (no DDCAPS_BLTDEPTHFILL): the HEL
+ * Locks the surface and Dd_Lock counts it as a Lock */
 static void lab_blt(VCR_PDEV *pd, PDD_BLTDATA p)
 {
-    PDD_SURFACE_LOCAL d = p->lpDDDestSurface;
-    ULONG whole;
+    ULONG uniform = lab_fill_uniform(pd, p);
     if (p->dwFlags & DDBLT_DEPTHFILL) {
-        whole = d && d->lpGbl && !p->IsClipped && p->rDest.left == 0 && p->rDest.top == 0 &&
-                p->rDest.right == (LONG)d->lpGbl->wWidth &&
-                p->rDest.bottom == (LONG)d->lpGbl->wHeight &&
-                surf_bytespp(pd, d) * d->lpGbl->wWidth == (ULONG)d->lpGbl->lPitch;
-        lab_cpu(pd, VCR_LABW_DEPTHFILL, d, whole);
+        lab_cpu(pd, VCR_LABW_DEPTHFILL, p->lpDDDestSurface, uniform);
         return;
     }
-    lab_cpu(pd, VCR_LABW_BLT, d, 0);
-    lab_cpu(pd, VCR_LABW_BLT, p->lpDDSrcSurface, 0);
+    lab_cpu(pd, VCR_LABW_BLT, p->lpDDDestSurface, uniform);
+    if (!(p->dwFlags & DDBLT_COLORFILL))
+        lab_cpu(pd, VCR_LABW_BLT, p->lpDDSrcSurface, 0);
+}
+
+/* a surface is destroyed: its memory is no longer a buffer the lab tiled */
+static void lab_gone(VCR_PDEV *pd, PDD_SURFACE_LOCAL s)
+{
+    if (s && s->lpGbl && !(s->ddsCaps.dwCaps & DDSCAPS_SYSTEMMEMORY))
+        VcrDdLabForget(pd, (ULONG)s->lpGbl->fpVidMem);
 }
 
 static DWORD APIENTRY Dd_Blt(PDD_BLTDATA p)
@@ -699,6 +721,8 @@ static DWORD APIENTRY Dd_DestroySurface(PDD_DESTROYSURFACEDATA p)
 {
     VCR_PDEV *pd = (VCR_PDEV *)p->lpDD->dhpdev;
     VcrDdD3dSurfaceGone(p->lpDDSurface);
+    if (g_vcr_lab)              /* the tiled buffer lab: its memory is no longer tiled */
+        lab_gone(pd, p->lpDDSurface);
     /* memory we allocated (a mipmap chain) is ours to free; the rest the
      * runtime frees */
     if (VcrDdD3dFreeMipChain(pd, p->lpDDSurface)) {

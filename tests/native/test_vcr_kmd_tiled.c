@@ -142,42 +142,202 @@ TEST(the_lab_off_or_not_a_vsa100_decides_nothing) {
     vcr_tiled_target d;
     /* nothing asked: both words 0, whatever the buffers */
     memset(&d, 0xa5, sizeof d);
-    vcr_tiled_decide(1, 0, 0, 0x00280000u, 2560, 0, 1, 0x00500000u, 2560, 2560u * 1024u, 1024, &d);
+    vcr_tiled_decide(1, 0, 0, 0x00280000u, 2560, 0, 0, 1, 0x00500000u, 2560, 2560u * 1024u, 1024, &d);
     CHECK(!d.col_word && !d.aux_word && !d.col_asked && !d.aux_asked, "off: linear");
     CHECK(d.col_why == VCR_TILED_OK && d.aux_why == VCR_TILED_OK, "off: nothing refused");
     /* a Banshee/Voodoo3 (no napalm) is never tiled, whatever is asked */
-    vcr_tiled_decide(0, 1, 1, 0x00280000u, 2560, 0, 1, 0x00500000u, 2560, 2560u * 1024u, 1024, &d);
+    vcr_tiled_decide(0, 1, 1, 0x00280000u, 2560, 0, 0, 1, 0x00500000u, 2560, 2560u * 1024u, 1024, &d);
     CHECK(!d.col_word && !d.aux_word && !d.col_asked && !d.aux_asked, "not a VSA-100: linear");
 }
 
 TEST(the_lab_tiles_what_it_is_asked_and_nothing_else) {
     vcr_tiled_target d;
     /* VCR_LAB_TILED_Z: the aux buffer alone */
-    vcr_tiled_decide(1, 0, 1, 0x00280000u, 2560, 0, 1, 0x00500000u, 2560, 2560u * 1024u, 1024, &d);
+    vcr_tiled_decide(1, 0, 1, 0x00280000u, 2560, 0, 0, 1, 0x00500000u, 2560, 2560u * 1024u, 1024, &d);
     CHECK_EQ_U(d.col_word, 0u);
     CHECK_EQ_U(d.aux_word, 0x8014u);
     CHECK(!d.col_asked && d.aux_asked && d.aux_why == VCR_TILED_OK, "Z only");
     /* VCR_LAB_TILED_RT | Z: both */
-    vcr_tiled_decide(1, 1, 1, 0x00280000u, 2560, 0, 1, 0x00500000u, 2560, 2560u * 1024u, 1024, &d);
+    vcr_tiled_decide(1, 1, 1, 0x00280000u, 2560, 0, 0, 1, 0x00500000u, 2560, 2560u * 1024u, 1024, &d);
     CHECK_EQ_U(d.col_word, 0x8014u);
     CHECK_EQ_U(d.aux_word, 0x8014u);
     /* the colour alone */
-    vcr_tiled_decide(1, 1, 0, 0x00280000u, 2560, 0, 1, 0x00500000u, 2560, 2560u * 1024u, 1024, &d);
+    vcr_tiled_decide(1, 1, 0, 0x00280000u, 2560, 0, 0, 1, 0x00500000u, 2560, 2560u * 1024u, 1024, &d);
     CHECK(d.col_word == 0x8014u && !d.aux_word && !d.aux_asked, "colour only");
     /* Z asked, no Z on the target: nothing to tile, nothing refused */
-    vcr_tiled_decide(1, 0, 1, 0x00280000u, 2560, 0, 0, 0, 0, 0, 1024, &d);
+    vcr_tiled_decide(1, 0, 1, 0x00280000u, 2560, 0, 0, 0, 0, 0, 0, 1024, &d);
     CHECK(!d.aux_word && !d.aux_asked && d.aux_why == VCR_TILED_OK, "no Z: not asked");
     /* each buffer on its own: a Z off a page is refused and stays linear,
      * the colour beside it is tiled */
-    vcr_tiled_decide(1, 1, 1, 0x00280000u, 2560, 0, 1, 0x00500010u, 2560, 2560u * 1024u, 1024, &d);
+    vcr_tiled_decide(1, 1, 1, 0x00280000u, 2560, 0, 0, 1, 0x00500010u, 2560, 2560u * 1024u, 1024, &d);
     CHECK(d.col_word == 0x8014u && !d.aux_word, "the Z refused alone");
     CHECK(d.aux_asked && d.aux_why == VCR_TILED_WHY_BASE, "with its reason");
     /* rows are the target's: a Z taller than an 1200-row target holds the
      * last tile row (1216 rows of its own), the target's colour does not */
-    vcr_tiled_decide(1, 1, 1, 0x00200000u, 3200, 3200u * 1200u, 1, 0x00600000u, 3200,
+    vcr_tiled_decide(1, 1, 1, 0x00200000u, 3200, 3200u * 1200u, 0, 1, 0x00600000u, 3200,
                      3200u * 1216u, 1200, &d);
     CHECK(!d.col_word && d.col_why == VCR_TILED_WHY_HEIGHT, "1200 rows in a 1200-row block");
     CHECK_EQ_U(d.aux_word, 0x8019u);
+}
+
+TEST(the_colour_and_the_z_each_use_their_own_pitch) {
+    vcr_tiled_target d;
+    /* a Z may be wider than its target (vcr_rtfmt.h vcr_rt_zcheck asks only
+     * z_pitch >= width x bytes and a Z at least as large), and the aux
+     * stride is the Z's own (vcr_3dseq.h: z_pitch ? z_pitch : rt_pitch):
+     * a 640x480x16 target, 1280 bytes = 10 tiles, over a 1024x768x16 Z,
+     * 2048 bytes = 16 tiles */
+    vcr_tiled_decide(1, 1, 1, 0x00280000u, 1280, 1280u * 480u, 0, 1, 0x00500000u, 2048,
+                     2048u * 768u, 480, &d);
+    CHECK_EQ_U(d.col_word, 0x800au);
+    CHECK_EQ_U(d.aux_word, 0x8010u);
+    CHECK(d.col_why == VCR_TILED_OK && d.aux_why == VCR_TILED_OK, "both tiled, each its own width");
+    /* a Z whose pitch is not whole tiles is refused on ITS pitch; the colour
+     * beside it, whose pitch is, is tiled */
+    vcr_tiled_decide(1, 1, 1, 0x00280000u, 1280, 1280u * 480u, 0, 1, 0x00500000u, 2000,
+                     2000u * 768u, 480, &d);
+    CHECK(d.col_word == 0x800au && !d.aux_word, "the Z refused alone");
+    CHECK_EQ_U(d.aux_why, VCR_TILED_WHY_PITCH);
+    /* the other way round: an 800x600 colour (1600 bytes, 12.5 tiles) is
+     * refused on its pitch while its 1024x768 Z is tiled - at 600 rows, a
+     * part tile row, which only the Z's OWN allocation can hold: 2048 x 768
+     * = 1,572,864 bytes >= 16 tiles x 19 tile rows x 4 KB = 1,245,184; the
+     * colour's (1600 x 600 = 960,000) would not */
+    vcr_tiled_decide(1, 1, 1, 0x00280000u, 1600, 1600u * 600u, 0, 1, 0x00500000u, 2048,
+                     2048u * 768u, 600, &d);
+    CHECK(!d.col_word && d.col_why == VCR_TILED_WHY_PITCH, "the colour refused on its pitch");
+    CHECK_EQ_U(vcr_tiled_footprint(2048, 600), 1245184u);
+    CHECK_EQ_U(d.aux_word, 0x8010u);
+    CHECK_EQ_U(vcr_tiled_check(0x00500000u, 2048, 600, 1600u * 600u), VCR_TILED_WHY_HEIGHT);
+    /* and each base on its own: the colour off a page, the Z on one */
+    vcr_tiled_decide(1, 1, 1, 0x00280010u, 1280, 1280u * 480u, 0, 1, 0x00500000u, 2048,
+                     2048u * 768u, 480, &d);
+    CHECK(!d.col_word && d.col_why == VCR_TILED_WHY_BASE, "the colour refused on its base");
+    CHECK_EQ_U(d.aux_word, 0x8010u);
+}
+
+TEST(a_texture_is_never_tiled) {
+    vcr_tiled_target d;
+    unsigned i;
+    /* render to texture: a 256x256x16 colour target - 512 bytes = 4 tiles, 8
+     * tile rows, on a page, a shape the check accepts - that the TMU samples
+     * and TEXBLT copies, both linearly. Refused for being a texture; its Z
+     * (never a texture: the HAL lists no depth texture format) is tiled */
+    CHECK_EQ_U(vcr_tiled_check(0x00300000u, 512, 256, 512u * 256u), VCR_TILED_OK);
+    vcr_tiled_decide(1, 1, 1, 0x00300000u, 512, 512u * 256u, 1, 1, 0x00400000u, 512,
+                     512u * 256u, 256, &d);
+    CHECK(d.col_asked && !d.col_word, "asked, refused, linear");
+    CHECK_EQ_U(d.col_why, VCR_TILED_WHY_TEXTURE);
+    CHECK_EQ_U(d.aux_word, 0x8004u);
+    /* the same surface as a plain target is tiled */
+    vcr_tiled_decide(1, 1, 1, 0x00300000u, 512, 512u * 256u, 0, 1, 0x00400000u, 512,
+                     512u * 256u, 256, &d);
+    CHECK_EQ_U(d.col_word, 0x8004u);
+    /* a texture of a bad shape too: being a texture is the reason given */
+    vcr_tiled_decide(1, 1, 0, 0x00300010u, 500, 0, 1, 0, 0, 0, 0, 250, &d);
+    CHECK_EQ_U(d.col_why, VCR_TILED_WHY_TEXTURE);
+    /* the colour not asked: nothing refused, a texture or not */
+    vcr_tiled_decide(1, 0, 1, 0x00300000u, 512, 512u * 256u, 1, 1, 0x00400000u, 512,
+                     512u * 256u, 256, &d);
+    CHECK(!d.col_asked && !d.col_word && d.col_why == VCR_TILED_OK, "not asked");
+    CHECK_EQ_U(d.aux_word, 0x8004u);
+    /* not a VSA-100: nothing asked, nothing refused */
+    vcr_tiled_decide(0, 1, 1, 0x00300000u, 512, 512u * 256u, 1, 1, 0x00400000u, 512,
+                     512u * 256u, 256, &d);
+    CHECK(!d.col_asked && !d.aux_asked && d.col_why == VCR_TILED_OK, "not a VSA-100");
+    /* its own reason in the log, one word set apart from the others */
+    CHECK_EQ_U(VCR_TILED_WHY_TEXTURE, 5u);
+    CHECK_EQ_U(VCR_TILED_WHY_COUNT, 6u);
+    for (i = 0; i < VCR_TILED_WHY_COUNT; i++)
+        if (i != VCR_TILED_WHY_TEXTURE)
+            CHECK(strcmp(vcr_tiled_why(i), vcr_tiled_why(VCR_TILED_WHY_TEXTURE)) != 0,
+                  "a distinct reason");
+    CHECK(strcmp(vcr_tiled_why(VCR_TILED_WHY_COUNT), "?") == 0, "nothing past the last");
+}
+
+TEST(the_desktop_s_room_is_its_own_pages) {
+    /* the alloc a colour buffer at the desktop's place gets: the desktop's
+     * own pages, on every layout the driver builds. 1600x1200x16 on a 32 MB
+     * chip: 3,840,000 bytes, 938 pages = 3,842,048 - and tiled, 1200 rows
+     * (37.5 tile rows) cover 3,891,200, 49,152 bytes past them */
+    const unsigned fb = 32u << 20, n = 3200u * 1200u, pages = 3842048u, pin = 16u << 20;
+    unsigned top;
+    CHECK_EQ_U(pages, ((n + 4095u) / 4096u) * 4096u);
+    CHECK_EQ_U(vcr_tiled_footprint(3200, 1200) - pages, 49152u);
+    /* the default: the desktop is the top page-rounded block
+     * (vcr_desktop_offset), its room the rest of memory - refused */
+    top = fb - pages;
+    CHECK_EQ_U(vcr_tiled_desk_room(top, n, fb), pages);
+    CHECK_EQ_U(vcr_tiled_desk_room(top, n, fb), fb - top);
+    CHECK_EQ_U(vcr_tiled_check(top, 3200, 1200, vcr_tiled_desk_room(top, n, fb)),
+               VCR_TILED_WHY_HEIGHT);
+    /* pinned (Diag\DesktopOffset) at 16 MB: the same pages, refused - the old
+     * room, everything from the desktop to the end of memory, let the last
+     * tile row run 49,152 bytes past the desktop (into no surface today,
+     * but not the desktop's) */
+    CHECK_EQ_U(vcr_tiled_desk_room(pin, n, fb), pages);
+    CHECK_EQ_U(vcr_tiled_check(pin, 3200, 1200, vcr_tiled_desk_room(pin, n, fb)),
+               VCR_TILED_WHY_HEIGHT);
+    CHECK_EQ_U(vcr_tiled_check(pin, 3200, 1200, fb - pin), VCR_TILED_OK);
+    /* the VM: desktop at 0, the heap from the next page up (vcr_ddheap.h) */
+    CHECK_EQ_U(vcr_tiled_desk_room(0, n, fb), pages);
+    CHECK_EQ_U(vcr_tiled_check(0, 3200, 1200, vcr_tiled_desk_room(0, n, fb)),
+               VCR_TILED_WHY_HEIGHT);
+    /* whole tile rows need no room beyond the desktop: tiled they are its
+     * own bytes - 1280x1024 pinned is tiled */
+    CHECK_EQ_U(vcr_tiled_desk_room(pin, 2560u * 1024u, fb), 2560u * 1024u);
+    CHECK_EQ_U(vcr_tiled_check(pin, 2560, 1024, vcr_tiled_desk_room(pin, 2560u * 1024u, fb)),
+               VCR_TILED_OK);
+    /* never past the end of video memory; nothing for a desktop outside it */
+    CHECK_EQ_U(vcr_tiled_desk_room(fb - 0x1000u, 0x10000u, fb), 0x1000u);
+    CHECK_EQ_U(vcr_tiled_desk_room(fb, n, fb), 0u);
+    CHECK_EQ_U(vcr_tiled_desk_room(fb + 0x1000u, n, fb), 0u);
+    /* a size past the rest of memory is the rest of memory - never a sum that
+     * wrapped: (ULONG)lDelta * cy from a negative lDelta would otherwise end
+     * 1.5 MB BELOW the desktop and leave a 4 GB room */
+    CHECK_EQ_U(vcr_tiled_desk_room(pin, 0xffe80000u, fb), fb - pin);
+    CHECK_EQ_U(vcr_tiled_desk_room(0x1000u, 0xffffffffu, 0x2000u), 0x1000u);
+    /* out to the end of the page the last byte is on - not a page more */
+    CHECK_EQ_U(vcr_tiled_desk_room(0xf00u, 0x100u, fb), 0x100u);
+    CHECK_EQ_U(vcr_tiled_desk_room(0xf00u, 0x101u, fb), 0x1100u);
+    CHECK_EQ_U(vcr_tiled_desk_room(0x1000u, 0x1000u, fb), 0x1000u);
+    CHECK_EQ_U(vcr_tiled_desk_room(0x1000u, 0x1001u, fb), 0x2000u);
+}
+
+TEST(each_word_lands_on_its_own_register) {
+    vcr_regw w[VCR_3D_TARGET_MAX], o[VCR_3D_TARGET_MAX];
+    unsigned n, i, k;
+    /* the 640x480x16 target over the 1024x768 Z: two different words */
+    n = vcr_3d_target_seq(1, 0, VCR_RT_16, 0x00280000u, 1280, 0x00500000u, 2048, 640, 480, w);
+    CHECK_EQ_U(n, 7u);
+    memcpy(o, w, sizeof w);
+    CHECK_EQ_U(vcr_tiled_patch(w, n, 0x800au, 0x8010u), 2u);
+    for (i = k = 0; i < n; i++) {
+        CHECK_EQ_U(w[i].off, o[i].off);
+        if (w[i].off == V3D_COLBUFFERSTRIDE) {
+            CHECK_EQ_U(w[i].val, 0x800au);
+            k++;
+        } else if (w[i].off == V3D_AUXBUFFERSTRIDE) {
+            CHECK_EQ_U(w[i].val, 0x8010u);
+            k++;
+        } else
+            CHECK_EQ_U(w[i].val, o[i].val);
+    }
+    CHECK_EQ_U(k, 2u);
+    /* the colour's word alone: only the colour's stride write changes, the
+     * aux stays the Z's linear 2048 */
+    memcpy(w, o, sizeof w);
+    CHECK_EQ_U(vcr_tiled_patch(w, n, 0x800au, 0), 1u);
+    for (i = k = 0; i < n; i++) {
+        if (w[i].val != o[i].val) {
+            k++;
+            CHECK_EQ_U(w[i].off, V3D_COLBUFFERSTRIDE);
+            CHECK_EQ_U(w[i].val, 0x800au);
+        }
+        if (w[i].off == V3D_AUXBUFFERSTRIDE)
+            CHECK_EQ_U(w[i].val, BS_LINEAR_STRIDE(2048));
+    }
+    CHECK_EQ_U(k, 1u);
 }
 
 TEST(the_patch_changes_the_stride_writes_and_nothing_else) {
@@ -236,5 +396,9 @@ MUNIT_MAIN("vcr-kmd tiled buffer lab (vcr_tiled.h)", {
     RUN(the_word_is_glide_s_never_the_linear_one);
     RUN(the_lab_off_or_not_a_vsa100_decides_nothing);
     RUN(the_lab_tiles_what_it_is_asked_and_nothing_else);
+    RUN(the_colour_and_the_z_each_use_their_own_pitch);
+    RUN(a_texture_is_never_tiled);
+    RUN(the_desktop_s_room_is_its_own_pages);
     RUN(the_patch_changes_the_stride_writes_and_nothing_else);
+    RUN(each_word_lands_on_its_own_register);
 })

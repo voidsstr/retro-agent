@@ -35,8 +35,12 @@
  *                          refused, CPU/2D warnings) - MEASUREMENT ONLY
  *   lab set <hex>          our driver: set the lab's bits (1 = the Z tiled, 2 =
  *                          the colour buffer, 3 = both, 0 = off). VSA-100 only,
- *                          RAM only - a reboot clears them; no title running.
- *                          Numbers taken with it are lab rows, not product rows
+ *                          RAM only - a reboot clears them. Only with no 3D or
+ *                          Glide program running: while a Direct3D context is
+ *                          open or a Glide program holds the board the driver
+ *                          answers BUSY (exit 3) and nothing changes; 0 is
+ *                          always taken. Numbers taken with it are lab rows,
+ *                          not product rows
  *   snapshot               our driver: every register of every chip
  *   reg <hexoff>           our driver: read one memBase0 register
  *   crtc <hexidx>          our driver: read one CRTC register
@@ -2229,7 +2233,10 @@ static int cmd_fifo(int argc, char **argv)
  * 2) - the tiled buffer lab, MEASUREMENT ONLY (display/vcrdd_lab.c,
  * include/vcr_tiled.h). Exit 0 when the driver answered and did it, 2 for a
  * request it (or this parser) would not take, 1 when the escape is refused
- * or the board is not a VSA-100. */
+ * or the board is not a VSA-100, 3 when it is BUSY (a Direct3D context open,
+ * a Glide program holding the board): nothing changed - close it, ask again.
+ * Never 0 for a request the driver refused: a script that sees 0 may take
+ * the bits it asked for as the bits now. */
 static const char *lab_result(ULONG r)
 {
     switch (r) {
@@ -2239,6 +2246,8 @@ static const char *lab_result(ULONG r)
     case VCR_LABR_BAD_VALUE:    return "a value outside the mask";
     case VCR_LABR_BAD_RESERVED: return "reserved not 0";
     case VCR_LABR_NOT_VSA100:   return "not a VSA-100: the lab is never armed here";
+    case VCR_LABR_BUSY:         return "busy: a Direct3D context is open or a Glide program "
+                                       "holds the board - nothing changed (0 is always taken)";
     }
     return "?";
 }
@@ -2251,6 +2260,7 @@ static const char *lab_why(ULONG w)
     case 2:                     return "pitch not n*128";
     case 3:                     return "pitch past 127 tiles";
     case 4:                     return "rows not n*32";
+    case 5:                     return "a texture: TMU reads linear";
     }
     return "?";
 }
@@ -2290,7 +2300,8 @@ static int cmd_lab(int argc, char **argv)
            "\"targets\":%u,\"rt_tiled\":%u,\"rt_refused\":%u,\"z_tiled\":%u,\"z_refused\":%u,"
            "\"writes_tiled\":%u,\"last_refusal\":{\"why\":%u,\"reason\":\"%s\",\"off\":\"%x\","
            "\"pitch\":%u,\"rows\":%u},\"warnings\":{\"lock\":%u,\"depth_fill\":%u,\"blt\":%u},"
-           "\"regions\":%u,\"measurement_only\":true}\n",
+           "\"regions\":%u,\"whole_fills\":%u,\"untracked\":%u,\"contexts\":%u,"
+           "\"owner_pid\":%u,\"measurement_only\":true}\n",
            rs.result == VCR_LABR_OK ? "true" : "false", set ? "set" : "read", rs.result,
            lab_result(rs.result), rs.bits, rs.before,
            (rs.bits & VCR_LAB_TILED_Z) ? "true" : "false",
@@ -2298,9 +2309,11 @@ static int cmd_lab(int argc, char **argv)
            rs.rt_tiled, rs.rt_refused, rs.z_tiled, rs.z_refused, rs.writes_tiled, rs.last_why,
            lab_why(rs.last_why), rs.last_off, rs.last_pitch, rs.last_rows,
            rs.warn[VCR_LABW_LOCK], rs.warn[VCR_LABW_DEPTHFILL], rs.warn[VCR_LABW_BLT],
-           rs.regions);
+           rs.regions, rs.whole_fills, rs.untracked, rs.contexts, rs.owner_pid);
     if (rs.result == VCR_LABR_OK)
         return 0;
+    if (rs.result == VCR_LABR_BUSY)
+        return 3;
     return rs.result == VCR_LABR_NOT_VSA100 ? 1 : 2;
 }
 

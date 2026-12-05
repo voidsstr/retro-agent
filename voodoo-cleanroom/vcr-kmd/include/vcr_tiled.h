@@ -39,7 +39,13 @@
  * (Lock, the HEL), the 2D engine (Blt, a windowed Present) and the video
  * processor's scan-out (a flip) all see video memory LINEARLY, so a tiled
  * buffer reads back - and shows on the monitor - scrambled. The 3D engine's
- * own fastfill (Clear2) goes through these registers and is right.
+ * own fastfill (Clear2) goes through these registers and is right. The TMU
+ * has no tiled texture layout either (only the colour/aux stride words carry
+ * SST_BUFFER_MEMORY_TILED, h3defs.h), and TEXBLT copies with the CPU: so a
+ * colour target that is also a TEXTURE - render to texture, which the TMU
+ * samples and TEXBLT copies linearly - is never offered tiled
+ * (VCR_TILED_WHY_TEXTURE). A Z is never a texture here: the HAL lists no
+ * depth texture format.
  */
 #ifndef VCR_TILED_H
 #define VCR_TILED_H
@@ -59,7 +65,9 @@
 #define VCR_TILED_WHY_STRIDE    3u      /* pitch / 128 outside 1..127 (the 7-bit field) */
 #define VCR_TILED_WHY_HEIGHT    4u      /* no rows, or rows not a whole number of tile rows
                                          * and no allocation shown to hold the last one */
-#define VCR_TILED_WHY_COUNT     5u
+#define VCR_TILED_WHY_TEXTURE   5u      /* a colour target that is a texture: the TMU and
+                                         * TEXBLT read it linear (vcr_tiled_decide) */
+#define VCR_TILED_WHY_COUNT     6u
 
 /* the pages h rows of a buffer pitch bytes wide cover, tiled: tiles x tile
  * rows x 4 KB. Only for a pitch vcr_tiled_check accepted (<= 127 tiles); h
@@ -102,6 +110,29 @@ static __inline unsigned vcr_tiled_word(unsigned pitch)
     return (pitch / VCR_TILE_BYTES) | VCR_BS_TILED;
 }
 
+/* how many bytes from the desktop's base `desk` are the desktop's own - the
+ * `alloc` vcr_tiled_check takes for a colour buffer at the desktop's place,
+ * which a flip chain's buffers take turns occupying: the desktop's
+ * `desk_bytes` (stride x rows) out to the end of the 4 KB page its last byte
+ * is on, and never past `vram`. Every layout the driver builds keeps that
+ * page the desktop's: at the top of memory (vcr_desktop_offset) the desktop
+ * is the last page-rounded block; pinned (Diag\DesktopOffset, page-aligned)
+ * the heap and the cursor page lie below it and nothing above it is any
+ * surface's; on the VM (desktop at 0) the heap starts on the next page up
+ * (vcr_ddheap.h). Nothing past that page is known to be the desktop's. 0 for
+ * a desktop outside video memory (vram at most 64 MB a chip, so the sums
+ * cannot wrap). */
+static __inline unsigned vcr_tiled_desk_room(unsigned desk, unsigned desk_bytes, unsigned vram)
+{
+    unsigned end;
+    if (desk >= vram)
+        return 0;
+    if (desk_bytes >= vram - desk)
+        return vram - desk;
+    end = (desk + desk_bytes + VCR_TILE_PAGE - 1u) & ~(VCR_TILE_PAGE - 1u);
+    return (end < vram ? end : vram) - desk;
+}
+
 /* the reason, for a log line */
 static __inline const char *vcr_tiled_why(unsigned why)
 {
@@ -111,6 +142,7 @@ static __inline const char *vcr_tiled_why(unsigned why)
     case VCR_TILED_WHY_PITCH:   return "pitch not n*128";
     case VCR_TILED_WHY_STRIDE:  return "pitch past 127 tiles";
     case VCR_TILED_WHY_HEIGHT:  return "rows not n*32";
+    case VCR_TILED_WHY_TEXTURE: return "a texture: TMU reads linear";
     }
     return "?";
 }
@@ -119,12 +151,14 @@ static __inline const char *vcr_tiled_why(unsigned why)
  * What the lab does with a target the HAL accepted (vcrdd_d3d.c target_of):
  * the colour buffer is offered tiled when tile_rt is asked, the aux (Z)
  * buffer when tile_z is asked and the target has a Z - on a VSA-100 only,
- * each buffer by vcr_tiled_check on its own. Both buffers are addressed for
- * the target's `rows` (the clip); `*_alloc` is what the caller knows to be
- * the buffer's own from its base (0: unknown). A word stays 0 - the linear
- * write, today's - for anything not asked, not a VSA-100, or refused; a
- * refusal keeps its reason in *_why. Nothing asked: nothing changes, whatever
- * the buffers are. */
+ * each buffer by vcr_tiled_check on its own (its own pitch, its own base,
+ * its own allocation). Both buffers are addressed for the target's `rows`
+ * (the clip); `*_alloc` is what the caller knows to be the buffer's own from
+ * its base (0: unknown). A colour target that is a texture (`rt_texture`,
+ * DDSCAPS_TEXTURE) is refused before its shape is looked at. A word stays 0
+ * - the linear write, today's - for anything not asked, not a VSA-100, or
+ * refused; a refusal keeps its reason in *_why. Nothing asked: nothing
+ * changes, whatever the buffers are. */
 typedef struct vcr_tiled_target {
     unsigned col_word, aux_word;    /* the stride words; 0 = linear (the proven write) */
     unsigned col_asked, aux_asked;  /* the lab asked for this buffer (and it exists) */
@@ -133,15 +167,17 @@ typedef struct vcr_tiled_target {
 
 static __inline void vcr_tiled_decide(unsigned napalm, unsigned tile_rt, unsigned tile_z,
                                       unsigned rt_off, unsigned rt_pitch, unsigned rt_alloc,
-                                      unsigned z_on, unsigned z_off, unsigned z_pitch,
-                                      unsigned z_alloc, unsigned rows, vcr_tiled_target *d)
+                                      unsigned rt_texture, unsigned z_on, unsigned z_off,
+                                      unsigned z_pitch, unsigned z_alloc, unsigned rows,
+                                      vcr_tiled_target *d)
 {
     d->col_word = d->aux_word = 0;
     d->col_why = d->aux_why = VCR_TILED_OK;
     d->col_asked = napalm && tile_rt;
     d->aux_asked = napalm && tile_z && z_on;
     if (d->col_asked) {
-        d->col_why = vcr_tiled_check(rt_off, rt_pitch, rows, rt_alloc);
+        d->col_why = rt_texture ? VCR_TILED_WHY_TEXTURE
+                                : vcr_tiled_check(rt_off, rt_pitch, rows, rt_alloc);
         if (d->col_why == VCR_TILED_OK)
             d->col_word = vcr_tiled_word(rt_pitch);
     }

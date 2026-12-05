@@ -156,7 +156,7 @@ GetScanLine never returns an unset line.
 |---|---|
 | `vcrctl.exe` (on the box) | `info` (also the display driver's exclusive owner, `exclusive_pid`, and `d3dsafe`/`d3dfeat` - null from a miniport that predates them), `fifo [--guard]` (below), `log`, `mark`, `snapshot`, `reg`, `crtc`, `pci`, `bootok` on our driver; `modes`, `setmode`, `gdi`, `hwc`, `hwcregs`, `golden`, `restore`, `sliaa` on ANY driver; **`fbshot [path.bmp]`** (2026-09-28) writes the frame the video processor is SCANNING OUT, because a GDI screenshot of a fullscreen Glide/GL/D3D game on our driver photographs the old desktop memory instead. The desktop layer (verified: matches GDI), or - a fullscreen Glide game, desktop off - the OVERLAY: vidCurrOverlayStartAddr, tiled. **Above lfbMemoryConfig's tile begin page memBase1 is a linear APERTURE over the tiled memory, not raw memory**: Glide puts the begin page at its first colour buffer, lines 8 KB apart, and with cfgSliLfbCtrl READ_EN the chips answer their own SLI bands, so the whole 4-chip frame reads from the master (a buffer's aperture line is its chip-local line << log2(units), minihwc.c hwcBufferLfbAddr). Reading raw tile offsets through it was the first overlay build's column blocks. The start register is re-read each line (flips followed, counted); 8 bpp goes through the CLUT via the read-only kind (`ClutRead`), else the AllowPoke pokes; memBase1 is never read while multi-chip AA is live (the V5 6000 froze on an LFB read in cfg 3): on a multi-chip board the master's cfgSliLfbCtrl/cfgAALfbCtrl are read whatever the kernel's session count says, read AGAIN before line 0, at every flip and every 64 lines, and the read stops (`ok:false`, `stopped_at_line`) the moment an AA enable appears; raw reads under SLI (one chip's bands) are refused, and a frame with lines left black is `ok:false, partial:true` (integration review 2026-09-28). Decoding: `include/vcr_fbshot.h`, tests `tests/native/test_vcr_kmd_fbshot.c` (a model of the 4-chip aperture), `test_vcr_kmd_clutread.c`. **`fbshot [path] --probe` (2026-10-04)** reads the same frame through `vcrprobe.sys` alone (`sc start vcrprobe` first): no GDI, no escape, because every escape runs under win32k's display lock and a Direct3D game holding it parks the default path in the kernel (Max Payne: nothing in 25 s; `--probe` finished). The board comes from the HAL (the first 3dfx display chip, its BARs), memory a chip from vcr-kmd's own `HardwareInformation.MemorySize` (so vcr-kmd only), registers and memBase1 through `IOCTL_VCRPROBE_MEM`. A VSA-100 counts as multi-chip, so the SLI/AA gate always reads the master's registers. 8 bpp is greyscale (a CLUT read writes `dacAddr`). Verified on `.124`: the desktop pixel-identical to the default path, the Quake II 4-chip overlay the same plan. Max Payne stopped responding during that session, cause not established - no D3D title in an unattended sweep (`evidence/gametune_1001/fbshot_probe/`) |
 | `vcrctl sliaa N SLI AA HIGH ANALOG [NLINES BPP TILEMARK COL DEPTHLO DEPTHHI] --i-am-at-the-box [--force-desktop-pll]` / `vcrctl sliaa off` | Glide's `HWCEXT_SLI_AA_REQUEST` as a kernel-only probe - no Glide open, no LFB. Sent as Glide sends it (GETDEVICECONFIG first, totalMemory in whole MB, tileMark = tileCmpMark), one paced switch in Glide's order: HWCSETEXCLUSIVE, then the request. Prints resStatus and, on our driver, `sli_result`/`sli_chips`/`clock_6k_hz`. Refused before anything is sent: any enable without `--i-am-at-the-box`, a shape with no video mux (the kernel's own `vcr_sli_combo_ok`), AA on a desktop not in 2x mode without `--force-desktop-pll`. An enable keeps exclusive, as Glide does, until `sliaa off` (Glide's disable, then HWCRLSEXCLUSIVE; it takes exclusive first, so it also clears a stale owner). With `Diag\SliAAVendorRecipe` on, pass the real tileMark or cfg 3/7/8 are refused (MEMINFO) |
-| `vcrctl lab` / `vcrctl lab set <hex>` | the TILED BUFFER LAB through `VCR_ESC_LAB` (2026-12-04, MEASUREMENT ONLY, not yet run on silicon - see Status): ONE JSON line - the bits (`1` the depth buffer tiled, `2` the colour buffer, `3` both, `0` off) and what the HAL did with them since they last changed: targets seen, colour/depth buffers tiled and refused, the last refusal (reason, offset, pitch, rows), target writes made with a tiled stride, the Lock / depth-fill / Blt warnings, `"measurement_only":true`. A read changes nothing; `set` replaces the bits. RAM only in the display DLL (no Diag value): a reboot clears it, a mode set does not. VSA-100 only. Exit 0 when the driver took the request, 1 on a card that is not a VSA-100 or when the escape is refused (not vcr-kmd, or one older than the lab), 2 on a bad request or usage |
+| `vcrctl lab` / `vcrctl lab set <hex>` | the TILED BUFFER LAB through `VCR_ESC_LAB` (2026-12-04, MEASUREMENT ONLY, not yet run on silicon - see Status): ONE JSON line - the bits (`1` the depth buffer tiled, `2` the colour buffer, `3` both, `0` off) and what the HAL did with them since they last changed: targets seen, colour/depth buffers tiled and refused, the last refusal (reason, offset, pitch, rows), target writes made with a tiled stride, the Lock / depth-fill / Blt warnings, `whole_fills` (fills of one value over all of a tiled buffer - no warning), `untracked` (not 0: the counts are short), the Direct3D `contexts` open and the Glide `owner_pid`, `"measurement_only":true`. A read changes nothing; `set` replaces the bits - **only with no 3D or Glide program running**: while a Direct3D context is open or a Glide program holds the board a `set` to non-zero bits is refused (`BUSY`) and nothing changes; `set 0` is always taken. RAM only in the display DLL (no Diag value): a reboot clears it, a mode set does not. VSA-100 only. Exit 0 when the driver took the request, 1 on a card that is not a VSA-100 or when the escape is refused (not vcr-kmd, or one older than the lab), 2 on a bad request or usage, 3 when `BUSY` |
 | `vcrctl clock [get \| set <MHz> \| restore]` | the graphics clock through `VCR_ESC_CLOCK` (2026-09-29): every chip's pllCtrl1 word and MHz, as the VBIOS left it and now; `set` moves the MASTER in <= 5 MHz steps (read back), `restore` ends on the VBIOS's own word. Exit 2 with the driver's `why` on any refusal. The 3dfx Control Panel's Clock tab (`scripts/3dfx/3dfxctl`) is the same escape with a keep-or-revert |
 | `vcrctl fifo [--guard]` | Glide's command FIFOs through `VCR_ESC_FIFO` (2026-12-04, G01): ONE JSON line - chip 0's cmdFifo0/1 (baseSize decoded - on, pages, bytes, AGP, holes off - baseAddr, the FIFO window, readPtr, aMin, aMax, depth, holes), the status word before and after decoded (busy, FBI, TMU, GUI, CMD0_BUSY, CMD1_BUSY, the PCI FIFO's free count), every slave's baseSize, the Glide mapping slot table (pid, views, live or why dead) and the guard's counters (resets, fails, refusals). `--guard` asks for the guarded reset: it resets only an ENABLED FIFO no live process owns, with SLI/AA off, and works whether `Diag\D3DSafe` is set or not (the operator asked); while a Glide program holds the board it is sent as a query and answers OWNED. Exit 0 when the driver answered - `answer` says what it decided, a refusal (OWNED, SLI, GAVE_UP ...) included - 2 when the reset failed or the request was bad, 1 when the escape is refused (not vcr-kmd, or one older than the guard). `d3dprobe` reads the same before its device and after the release - `"cmdfifo"` in every RESULT - and `d3dprobe_run.py` fails a run whose FIFO stayed on as `STALE COMMAND FIFO (G01) - not a HAL result`; `d3dprobe render --tests fifo` is the explicit test (never a default) |
 | `tools/golden_capture.py` | register dumps from the vendor driver per mode (through its own HWCEXT mapping; with `--probe`, the VGA register file and PCI config of every chip) |
@@ -517,7 +517,11 @@ lines), this HAL into linear ones. The lab is the A/B for exactly that, between
   colour buffer, `set 0` turns it off; `vcrctl lab` reads the bits and what the
   HAL did with them. **Arm it with no title running**, then start the run: the
   HAL decides a context's target again at every DP2 and Clear2, so a run that
-  sees the bits change part-way draws into buffers cleared in the other layout.
+  saw the bits change part-way would draw into buffers cleared in the other
+  layout. The driver holds to that: a `set` to non-zero bits while any
+  Direct3D context is open or a Glide program holds the board answers `BUSY`
+  (exit 3; `contexts` and `owner_pid` say which) and changes nothing. `set 0`
+  is always taken - the way out short of a reboot.
 * **Off by default, RAM only:** a display-DLL global, 0 whenever `vcrdd.dll`
   loads; nothing reads or writes the registry, so **a reboot clears it**. A
   mode set does not (the PDEV is re-created, the global is not), so it can be
@@ -528,21 +532,37 @@ lines), this HAL into linear ones. The lab is the A/B for exactly that, between
   on a 4 KB page is the same address in both layouts. With the bits 0 every
   target write is the one it always was (`tests/native/test_vcr_kmd_d3dseq.c`).
 * **What it refuses, per buffer, with the reason** (`last_refusal` and the log):
-  a base off a 4 KB page (the DirectDraw heap aligns a surface to 16 bytes
-  only), a pitch not a multiple of 128 bytes (800x600x16), a pitch past 127
-  tiles, and a height not a multiple of 32 lines (1600x1200, 1920x1080) unless
-  the allocation is known to hold the last tile row - a part row's tiles reach
-  up to `(tiles - 1) x 128 x (32 - height % 32)` bytes past a linear block,
-  i.e. into the next surface. A refused buffer stays linear; the run measures
-  the other buffer only, and `vcrctl lab` says which.
-* **What it does not make right, and says so:** the CPU (a Lock, the HEL's
-  depth fill), the 2D engine (a Blt, a windowed Present) and the video
-  processor (the flip) see video memory LINEARLY. A tiled colour buffer is
-  scrambled on the monitor and in a screenshot - the fill numbers are the 3D
-  engine's and stand - and `d3dprobe render`'s readback (a Lock) is wrong
-  under `set 2` or `3`. Clear2 is a 3D fastfill and is right in both layouts.
-  The first Lock, depth fill and Blt over a tiled buffer is logged as a
-  warning, the rest counted (`warnings`).
+  a colour target that is also a TEXTURE (render to texture: the TMU has no
+  tiled texture layout and TEXBLT copies with the CPU, both linearly), a base
+  off a 4 KB page (the DirectDraw heap aligns a surface to 16 bytes only), a
+  pitch not a multiple of 128 bytes (800x600x16), a pitch past 127 tiles, and
+  a height not a multiple of 32 lines (1600x1200, 1920x1080) unless the
+  allocation is known to hold the last tile row - a part row's tiles reach up
+  to `(tiles - 1) x 128 x (32 - height % 32)` bytes past a linear block, i.e.
+  into the next surface. What is known: a Z surface's own bytes, and at the
+  desktop's place the desktop's own pages (`vcr_tiled_desk_room` - with a
+  pinned `Diag\DesktopOffset` too, where the memory above the desktop is no
+  surface's). A refused buffer stays linear; the run measures the other
+  buffer only, and `vcrctl lab` says which. A Z shared by targets of
+  different heights can be tiled under one and refused under another: both
+  counts then move, and that run's depth is not one layout.
+* **What it does not make right, and says so:** the CPU (a Lock, the HEL),
+  the 2D engine (a Blt, a windowed Present), the video processor (the flip)
+  and the TMU (texture sampling, and TEXBLT's copies) see video memory
+  LINEARLY. A tiled colour buffer is scrambled on the monitor and in a
+  screenshot - the fill numbers are the 3D engine's and stand - and `d3dprobe
+  render`'s readback (a Lock) is wrong under `set 2` or `3`. Clear2 is a 3D
+  fastfill and is right in both layouts. The first Lock, depth fill and Blt
+  over a tiled buffer is logged as a warning and every one is counted
+  (`warnings`): a run with any is disqualified. This HAL lists no
+  DDCAPS_BLTDEPTHFILL, so a DirectDraw depth fill is the HEL's and arrives as
+  a Lock. One kind is harmless and counted apart (`whole_fills`, an INFO
+  line): a fill of ONE value over every byte of each tiled buffer it touches -
+  no key, no raster op, no clip, the whole surface, rows with no padding, the
+  buffer's tiled pages all inside it - which reads back the same in either
+  layout. A tiled buffer is forgotten when its surface is destroyed
+  (DirectDraw reuses memory only after that); `untracked` above 0 means the
+  record ran out of room and the counts are short.
 * **Its numbers are LAB rows, never product rows:** record `vcrctl lab` (bits,
   tiled/refused counts) beside each run and never report one as what the
   driver does. If tiled buffers close the gap, the product work is real tiled
@@ -551,9 +571,11 @@ lines), this HAL into linear ones. The lab is the A/B for exactly that, between
 * **The log** is event 514 'what' 24 (`VCR_DDE_LAB`, `include/vcr_ioctl.h`):
   a change of the bits (c = before, d = after, the pid in the text), each target
   once per context and change (b = 2 | colour<<8 | depth<<16 | context<<24,
-  each 0 linear, 1 tiled, 0x10 | reason refused; c = colour offset, d = depth
-  offset or 0xffffffff), and the first warning of each kind (b = 3 | kind<<8 |
-  whole<<16).
+  each 0 linear, 1 tiled, 0x10 | reason refused - reason 5 a texture; the
+  context is its handle, 1-based like every other context line; c = colour
+  offset, d = depth offset or 0xffffffff), and the first warning of each kind
+  (b = 3 | kind<<8, WARN) and the first harmless fill (b = 3 | kind<<8 |
+  1<<16, INFO).
 
 **FLIP COMPLETION (2026-09-27, `include/vcr_flip.h`).** A flip writes
 `vidDesktopStartAddr`, and the chip latches it at the next vsync start.

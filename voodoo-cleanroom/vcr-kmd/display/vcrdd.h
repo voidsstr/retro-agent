@@ -223,19 +223,27 @@ ULONG APIENTRY DrvEscape(SURFOBJ *pso, ULONG iEsc, ULONG cjIn, PVOID pvIn,
 
 /* vcrdd_lab.c: the tiled buffer lab - MEASUREMENT ONLY (include/vcr_ioctl.h
  * VCR_LAB_*, include/vcr_tiled.h). g_vcr_lab is 0 when the DLL loads and is
- * set only by VCR_ESC_LAB (vcrctl lab set <hex>); RAM only, so a reboot
- * clears it. Every hook tests it first and does nothing at 0. VcrDdLabTarget
- * decides a target target_of accepted (its stride words, 0 = linear) and
- * logs it once per context: lab[] is the context's own record (lab[0] the
+ * set only by VCR_ESC_LAB (vcrctl lab set <hex>), and armed only while no
+ * Direct3D context is open (VcrDdD3dContexts) and no Glide program holds the
+ * board; RAM only, so a reboot clears it. Every hook tests it first and does
+ * nothing at 0. VcrDdLabTarget decides a target target_of accepted (its
+ * stride words, 0 = linear; rt_texture: the colour target is a texture, never
+ * tiled; z_alloc: the Z surface's own bytes) and logs it once per context
+ * (ctx: its handle, 1-based): lab[] is the context's own record (lab[0] the
  * lab generation it belongs to, lab[1] how many, then colour/aux offset
  * pairs). VcrDdLabCpu warns about a Lock / Blt / depth fill (VCR_LABW_*)
- * over a buffer the lab made tiled; whole: a depth fill of every byte. */
+ * over a buffer the lab made tiled; uniform: a fill of one value over every
+ * byte it names. VcrDdLabForget: a surface based at `off` was destroyed. */
 struct vcr3d_target;
 extern ULONG g_vcr_lab;
 extern ULONG g_vcr_lab_writes;         /* target writes VcrDd3dTarget made with a tiled word */
 ULONG VcrDdLabEscape(VCR_PDEV *pd, ULONG cjIn, PVOID pvIn, ULONG cjOut, PVOID pvOut);
-void  VcrDdLabTarget(VCR_PDEV *pd, struct vcr3d_target *t, ULONG z_alloc, ULONG ctx,
-                     ULONG *lab, ULONG nlab);
-void  VcrDdLabCpu(VCR_PDEV *pd, ULONG kind, ULONG off, ULONG bytes, ULONG whole);
+void  VcrDdLabTarget(VCR_PDEV *pd, struct vcr3d_target *t, ULONG rt_texture, ULONG z_alloc,
+                     ULONG ctx, ULONG *lab, ULONG nlab);
+void  VcrDdLabCpu(VCR_PDEV *pd, ULONG kind, ULONG off, ULONG bytes, ULONG uniform);
+void  VcrDdLabForget(VCR_PDEV *pd, ULONG off);
+#ifdef VCR_HAVE_DDI
+ULONG VcrDdD3dContexts(void);          /* vcrdd_d3d.c: Direct3D contexts open now, any PDEV */
+#endif
 
 #endif /* VCRDD_H */

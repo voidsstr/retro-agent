@@ -320,8 +320,8 @@ TEST(the_tiled_lab_armed_changes_the_strides_alone) {
     unsigned n, on, i;
     /* d3dprobe perf --fill's mode: 1280x1024x16, the colour buffer at 2.5 MB,
      * the Z at 5 MB - vcrctl lab set 1 (the Z) */
-    vcr_tiled_decide(1, 0, 1, 0x280000, 2560, 2560u * 1024u, 1, 0x500000, 2560, 2560u * 1024u,
-                     1024, &d);
+    vcr_tiled_decide(1, 0, 1, 0x280000, 2560, 2560u * 1024u, 0, 1, 0x500000, 2560,
+                     2560u * 1024u, 1024, &d);
     n = vcr_3d_target_seq(1, 0, VCR_RT_16, 0x280000, 2560, 0x500000, 2560, 1280, 1024, w);
     on = old_target(1, o, 0x280000, 2560, 0x500000, 2560, 1280, 1024);
     CHECK_EQ_U(vcr_tiled_patch(w, n, d.col_word, d.aux_word), 1u);
@@ -335,8 +335,8 @@ TEST(the_tiled_lab_armed_changes_the_strides_alone) {
             CHECK_EQ_U(w[i].val, o[i].val);
     }
     /* vcrctl lab set 3: the colour buffer too, the same word Glide writes */
-    vcr_tiled_decide(1, 1, 1, 0x280000, 2560, 2560u * 1024u, 1, 0x500000, 2560, 2560u * 1024u,
-                     1024, &d);
+    vcr_tiled_decide(1, 1, 1, 0x280000, 2560, 2560u * 1024u, 0, 1, 0x500000, 2560,
+                     2560u * 1024u, 1024, &d);
     n = vcr_3d_target_seq(1, 0, VCR_RT_16, 0x280000, 2560, 0x500000, 2560, 1280, 1024, w);
     CHECK_EQ_U(vcr_tiled_patch(w, n, d.col_word, d.aux_word), 2u);
     for (i = 0; i < n; i++) {
@@ -347,8 +347,8 @@ TEST(the_tiled_lab_armed_changes_the_strides_alone) {
     }
     /* a refused buffer stays linear beside a tiled one: 800x600's 1600-byte
      * rows are 12.5 tiles */
-    vcr_tiled_decide(1, 1, 1, 0x200000, 1600, 1600u * 600u, 1, 0x300000, 1600, 1600u * 600u,
-                     600, &d);
+    vcr_tiled_decide(1, 1, 1, 0x200000, 1600, 1600u * 600u, 0, 1, 0x300000, 1600,
+                     1600u * 600u, 600, &d);
     CHECK(!d.col_word && !d.aux_word, "800x600: both refused");
     CHECK(d.col_why == VCR_TILED_WHY_PITCH && d.aux_why == VCR_TILED_WHY_PITCH, "the pitch");
     n = vcr_3d_target_seq(1, 0, VCR_RT_16, 0x200000, 1600, 0x300000, 1600, 800, 600, w);

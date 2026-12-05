@@ -1092,9 +1092,12 @@ static ULONG target_of(vcr_d3dctx *c)
     t->z_pitch = t->z_on ? z_pitch : 0;
     /* the tiled buffer lab (vcrdd_lab.c, measurement only): off - the
      * default, and after every reboot - both stride words stay 0 from the
-     * memset above, the proven linear writes */
+     * memset above, the proven linear writes. A colour target that is a
+     * texture is never tiled (the TMU reads it linear); the Z's own bytes
+     * bound its last tile row; the context goes by its handle (1-based) */
     if (g_vcr_lab)
-        VcrDdLabTarget(c->pd, t, t->z_on ? z_pitch * z_h : 0, (ULONG)(c - g_ctx), c->lab,
+        VcrDdLabTarget(c->pd, t, (c->rt->ddsCaps.dwCaps & DDSCAPS_TEXTURE) != 0,
+                       t->z_on ? z_pitch * z_h : 0, (ULONG)(c - g_ctx) + 1, c->lab,
                        sizeof c->lab / sizeof c->lab[0]);
     return (zb << 16) | rtb;
 }
@@ -1133,6 +1136,16 @@ static vcr_d3dctx *ctx_of(ULONG_PTR h)
     if (h < 1 || h > MAX_CTX || !g_ctx[h - 1].in_use)
         return NULL;
     return &g_ctx[h - 1];
+}
+
+/* the contexts open now, on every PDEV: the tiled buffer lab (vcrdd_lab.c)
+ * changes its bits only while there are none */
+ULONG VcrDdD3dContexts(void)
+{
+    ULONG i, n = 0;
+    for (i = 0; i < MAX_CTX; i++)
+        n += g_ctx[i].in_use != 0;
+    return n;
 }
 
 static void ctx_defaults(vcr_d3dctx *c)
