@@ -726,10 +726,11 @@ static int chips_in_use(void)
  *    one texture width in Glide's coordinates, so 1:1), not D3D's -0.5..w-0.5
  *    pixel centres: every pixel once either way. d3dprobe's --minify has no
  *    counterpart here;
- *  - the per-frame clear (d3dprobe: colour and Z, every frame) is made only
- *    with --zt, which needs it; the flat and texture-only cases keep the old
- *    rows' loop (no clear) and stay comparable with those - the HAL's rows
- *    carry one full-screen clear a frame more;
+ *  - the per-frame clear (d3dprobe: the colour every frame, Z as well with
+ *    --zt) is made only with --zt, colour and Z, which it needs; the flat and
+ *    texture-only cases keep the old rows' loop (no clear) and stay comparable
+ *    with those - the HAL's rows for them carry one full-screen COLOUR clear a
+ *    frame more (one pass of layers + 1 a frame);
  *  - depth is Glide's 16-bit z-buffer value (GR_PARAM_Z, 0..0xffff, cleared to
  *    0xffff; glidelab opens 16 bpp): d3dprobe's 0.9 - 0.8 (l+1)/(L+1) scaled to
  *    it, compare LEQUAL, so every pixel reads, passes and writes Z, as there.
@@ -771,6 +772,31 @@ static void fill_quad(float ooz)
     fvtx v2 = { w, h, ooz, 1.0f, w, h }, v3 = { 0, h, ooz, 1.0f, 0, h };
     p_grDrawTriangle(&v0, &v1, &v2);
     p_grDrawTriangle(&v0, &v2, &v3);
+}
+
+/* Where a texture of `need` bytes (grTexTextureMemRequired) goes on a TMU.
+ * tex_align: the first address at or above lo that is a multiple of need, so
+ * the texture never straddles a 2 MB page (texmem). tex_slot: that address,
+ * when need bytes from it still end at or below hi (grTexMaxAddress, the
+ * largest valid START: a few bytes on the safe side). 0 = none - need 0 too:
+ * the alignment divides by it, and fill's room check once stood AFTER that
+ * division, so a Glide sizing the texture at nothing was an integer-divide
+ * crash, not the refusal the check meant (review 2026-12-04). */
+static int tex_align(FxU32 lo, FxU32 need, FxU32 *at)
+{
+    if (!need || lo > 0xffffffffu - (need - 1))
+        return 0;
+    *at = (lo + need - 1) / need * need;
+    return 1;
+}
+
+static int tex_slot(FxU32 lo, FxU32 hi, FxU32 need, FxU32 *at)
+{
+    FxU32 a;
+    if (!tex_align(lo, need, &a) || a > hi || hi - a < need)
+        return 0;
+    *at = a;
+    return 1;
 }
 
 /* The texture and depth state of --tex / --zt, on top of flat_state(). 0, or
@@ -824,11 +850,10 @@ static int fill_cases_state(void)
     info.data = tex;
     for (tmu = 0; tmu < g_fill_tex; tmu++) {
         FxU32 need = p_grTexTextureMemRequired(GR_MIPMAPLEVELMASK_BOTH, &info);
-        FxU32 a = p_grTexMinAddress(tmu), hi = p_grTexMaxAddress(tmu);
-        a = (a + need - 1) / need * need;           /* never across a 2 MB page (texmem) */
-        if (!need || a > hi || hi - a < need) {
+        FxU32 lo = p_grTexMinAddress(tmu), hi = p_grTexMaxAddress(tmu), a = 0;
+        if (!tex_slot(lo, hi, need, &a)) {
             say("RESULT {\"mode\":\"fill\",\"error\":\"no room for the checker on TMU %d "
-                "(%08lx .. %08lx, %lu bytes)\",\"tex\":%d%s}", tmu, (unsigned long)a,
+                "(%08lx .. %08lx, %lu bytes)\",\"tex\":%d%s}", tmu, (unsigned long)lo,
                 (unsigned long)hi, (unsigned long)need, g_fill_tex, tail_json());
             return 9;
         }
@@ -983,7 +1008,13 @@ static int do_texmem(void)
         FxU32 need = p_grTexTextureMemRequired(GR_MIPMAPLEVELMASK_BOTH, &info), a;
         int n, i, x, y, tb = 0;
         FxU32 *addr;
-        lo = (lo + need - 1) / need * need;          /* never across a 2 MB page */
+        if (!tex_align(lo, need, &lo)) {             /* never across a 2 MB page */
+            say("RESULT {\"mode\":\"texmem\",\"error\":\"TMU %d: a 256x256 texture is %lu bytes "
+                "here - no slot can be laid out from %08lx\"%s}", tmu, (unsigned long)need,
+                (unsigned long)lo, tail_json());
+            free(fb);
+            return 9;
+        }
         n = hi > lo ? (int)((hi - lo) / need) : 0;
         if (n > tiles)
             n = tiles;
