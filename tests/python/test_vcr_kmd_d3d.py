@@ -1531,3 +1531,48 @@ def test_the_baseline_runs_from_its_true_source_on_the_host(tmp_path):
         got["UNARMED_GONE"].replace("context 3 ", "context 32 ")
     assert got["ARMED_GONE_FULL"].startswith(got["ARMED_GONE"])
     assert got["RESIDUE"].endswith("clip1 80000280/1e0") and len(got["RESIDUE"]) <= 95
+
+
+def test_d3dprobe_run_forwards_a_pace_budgets_it_and_refuses_one_past_the_max(monkeypatch, capsys):
+    """G03 review round 1 (2026-12-04): residue_ab.py paced its steps at 5 s
+    but each d3dprobe step's own switch pair (CreateDevice in, Release out)
+    waited only vcr_pace.h's 3 s floor. d3dprobe_run.py --pace MS (milliseconds,
+    master's unit and d3dprobe.exe's; integration 2026-12-05) now passes
+    d3dprobe.exe --pace <ms> (never below the floor), the EXECW budgets the
+    longer holds, a pace past VCR_PACE_MAX_MS is refused before anything
+    connects - and without --pace the command line and budget are today's."""
+    import argparse
+    import asyncio
+    import sys
+    sys.path.insert(0, str(KMD / "tools"))
+    sys.path.insert(0, str(REPO))
+    import d3dprobe_run
+    import mode_sweep as ms
+    base = dict(mode="render", res="640x480", bpp=16, frames=200, full=True, novsync=False,
+                tests="residue", zfmt=None, noz=False, timeout=180)
+    ns = argparse.Namespace(**base)                       # no pace attribute at all
+    today = "render --res 640x480 --bpp 16 --frames 200 --log L --full --tests residue"
+    assert d3dprobe_run.lab_args(ns, "L") == today
+    assert d3dprobe_run.exec_budget(ns, True) == ms.execw_budget(2, 180)
+    ns.pace = None                                        # argparse's default
+    assert d3dprobe_run.lab_args(ns, "L") == today
+    assert d3dprobe_run.arg_refusal(ns) is None
+    ns.pace = 5000
+    assert d3dprobe_run.lab_args(ns, "L") == today + " --pace 5000"
+    assert d3dprobe_run.exec_budget(ns, True) == ms.execw_budget(2, 180, 5.0)
+    assert d3dprobe_run.exec_budget(ns, True) > ms.execw_budget(2, 180)
+    ns.pace = 1000                                         # raised to the floor, never below
+    assert d3dprobe_run.lab_args(ns, "L") == today + f" --pace {int(ms.PACE_FLOOR_S * 1000)}"
+    # d3dprobe.exe takes --pace in ms through vcr_pace_parse_ms
+    assert 'else if (!strcmp(a, "--pace") && v) {' in PROBE
+
+    async def no_box(*a, **k):
+        raise AssertionError("a refused run connected to the box")
+    monkeypatch.setattr(d3dprobe_run, "call", no_box)
+    monkeypatch.setattr(d3dprobe_run, "call_st", no_box)
+    for bad in (ms.PACE_MAX_S * 1000 + 1, -1, float("nan"), float("inf")):
+        a = argparse.Namespace(**dict(base, pace=bad, host="127.0.0.1", port=19920,
+                                      tool="x", test_bed=True))
+        assert "REFUSED" in d3dprobe_run.arg_refusal(a)
+        assert asyncio.run(d3dprobe_run.main_async(a)) == 2
+        assert '"refused": true' in capsys.readouterr().out

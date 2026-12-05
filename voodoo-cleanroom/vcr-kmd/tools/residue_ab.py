@@ -3,21 +3,33 @@
 does 3D state a Glide session leaves behind reach a Direct3D draw, and does
 Diag\\D3DSafe bit 1 - the Direct3D-owned 3D baseline - stop it?
 
-    residue_ab.py 192.168.1.124                                  # all,stencil,tmu
+    residue_ab.py 192.168.1.124                                  # stencil,all,tmu
     residue_ab.py 192.168.1.124 --classes all,stencil,tmu,tmuconst --label armed
 
 NOT RUN YET. Written with the driver change (2026-12-04), to be run on .124
 with the operator per G03.md section 5, one Diag change per clean boot:
-  - boot 1, the new build with bit 1 OFF: the 'all' class fails its residue
-    checks at 16 bpp (the negative control); the stencil class at 16 bpp is
-    RECORDED (it settles hw-41 S2 either way); the stencil class at 32 bpp
-    must pass (the HAL's existing 32 bpp stencil write);
+  - boot 1, the new build with bit 1 OFF, the default classes (stencil
+    FIRST - see CONFOUNDED below): the stencil class at 16 bpp is RECORDED (it
+    settles hw-41 S2 either way) and at 32 bpp must pass (the HAL's existing
+    32 bpp stencil write); 'all' is the negative control at BOTH depths - its
+    named checks (NAMED) must fail, at 32 bpp too, since with bit 1 off
+    nothing writes combineMode and the 32 bpp target clears only the stencil;
+    fbi, tmu and tmuconst are RECORDED, with which of their named checks held
+    (G03.md section 5 names only 'all' as boot 1's negative control, and
+    open question 5 makes the per-class runs measurements: which end states
+    are hostile and which benign);
   - boot 2, Diag\\D3DSafe = 2: every d3dprobe residue run passes at 16 and
-    32 bpp, and stencilMode, stencilOp and clip rectangle 1 read 0 after each.
+    32 bpp, and stencilMode, stencilOp and clip rectangle 1 read 0 after each
+    (armed, the class order does not matter: the baseline clears each class
+    before anything draws).
 It changes no Diag value and never reboots. It needs OUR driver (vcr-kmd):
 the register reads and the ring are vcrctl's.
 
-Per class, every step paced at >= 5 s (--pace, at least 5):
+Per class, every step paced at >= 5 s (--pace, at least 5) - and every mode
+switch too: both runners get the pace, so d3dprobe and glidelab each wait it
+since the last switch before switching in and hold their mode that long
+before switching out. Four sessions a class, each a switch in and out: the
+plan states the count before the first step (SESSIONS, switch_count):
   1. cmdFifo0/1 baseSize (`vcrctl reg 80024`, `80054`). A FIFO ON (bit 8) -
      or one that cannot be read - STOPS the run: while a Glide command FIFO is
      on every Direct3D triangle is dropped, so the residue found would be the
@@ -25,7 +37,7 @@ Per class, every step paced at >= 5 s (--pace, at least 5):
   2. the R/W registers: renderMode 2001e0, fbzMode 200110, stencilMode 2001e4,
      stencilOp 2001e8, clipLeftRight1 200200, clipBottomTop1 200204
   3. the control: d3dprobe_run.py render --full --res 640x480 --bpp 16
-     --tests residue - before this class's Glide session
+     --tests residue --pace <pace> - before this class's Glide session
   4. glidelab_run.py residue --leave <class> --close clean --bpp 32
      --res 640x480 --refresh 60 --pace <pace>
   5. the FIFOs and the R/W registers again: the post-condition that the
@@ -40,12 +52,21 @@ residue read (armed only, log-only), and 513/2's ", N baselines".
 
 A CONTROL THAT FAILS with bit 1 off means an earlier class's residue (or
 whatever ran before) is still there: that class's results are CONFOUNDED and
-only recorded, never judged. With bit 1 off nothing clears a class's residue,
-so after 'all' every later class is confounded - order --classes with the one
-of interest first, or run one class per invocation after a clean boot.
+only recorded, never judged - and when that leaves an expectation unjudged
+(the stencil's 32 bpp pass, 'all''s negative control) the run SAYS so: a
+NOT JUDGED banner, summary.json "not_judged", exit 1. A run cannot report
+ok while a proof it was asked for never ran. With bit 1 off nothing on the
+Direct3D side writes combineMode, so every class but stencil leaves a
+combine residue that confounds the control of the class right AFTER it (the
+next Glide session's open writes combineMode 0 before it leaves its own -
+gsst.c's _grTex2ppc(FXFALSE) - so a class confounds only its successor). The
+stencil class leaves only stencilMode/Op, which its own 32 bpp run clears
+(vcr_3d_target_seq), so it goes FIRST: the default stencil,all,tmu judges
+stencil and 'all', and records tmu (confounded by 'all'). To judge another
+class, run it first after a clean boot, or alone.
 `--reset-between` runs `vcrctl reset-engine` before each class's FIFO read
 (opt-in: whether a 3D engine reset clears these registers is unmeasured - the
-register reads that follow it say).
+register reads and the control that follow it say).
 
 Every step goes through the runners, which gate their own modes and clean up
 after themselves; this script gates every mode either runner will open BEFORE
@@ -59,8 +80,8 @@ Evidence (never a scratchpad): KMD/evidence/d3d_residue_<YYYYMMDD>/
 <HHMMSS>_<host>[_<label>]/ - steps.jsonl (one line per step, as it happens),
 each runner's output (<nn>_<class>_<what>.out), the ring (ring_start.tsv,
 ring_end.tsv) and summary.json (the verdicts). Exit 0 when every judged
-expectation held and nothing stopped, 1 otherwise, 2 when refused before
-anything switched.
+expectation held, none was left unjudged and nothing stopped; 1 otherwise; 2
+when refused before anything switched.
 """
 import argparse
 import asyncio
@@ -87,7 +108,37 @@ GLIDE_BPP = 32                   # the residue session's depth (the stencil clas
 CONTROL_BPP = 16                 # the control before each class
 PROBE_BPPS = (16, 32)            # the Direct3D runs after it
 PACE_MIN_S = glidelab_run.RESIDUE_PACE_MIN_S
-DEFAULT_CLASSES = "all,stencil,tmu"
+# stencil FIRST: with bit 1 off every other class confounds the control of the
+# class after it, and only stencil's residue is gone by then (its own 32 bpp
+# run clears it) - so this judges stencil (32 bpp) and 'all' (the negative
+# control); tmu, after 'all', is recorded
+DEFAULT_CLASSES = "stencil,all,tmu"
+# what every class runs, in order - each session a mode switch in and one out
+# (d3dprobe --full: CreateDevice / Release; glidelab: grSstWinOpen / close)
+SESSIONS = ("control", "glidelab") + tuple(f"residue{b}" for b in PROBE_BPPS)
+SWITCHES_PER_SESSION = 2
+# The d3dprobe checks a class's residue must break with bit 1 off - G03.md
+# 4.3's "fails under" column, by d3dprobe's own names: every name of the first
+# tuple, and at least one of each tuple after it; a class of several parts
+# ('all') needs what each part needs (named_checks).
+#   fbi: combineMode bit 31 with every input ZERO blanks EVERY draw, at both
+#     depths - "fbi combine" is the check that isolates the FBI.
+#   tmu: TMU0's local select is left on the OTHER texture (OTHER_TRGB, TMU1's
+#     output), so the two-stage MODULATE multiplies one texture by itself
+#     (never 800000), while a tmu0 cell can match by chance - whatever TMU1
+#     then puts out - so one of the four is enough.
+#   tmuconst: the TMU constant 0xffffffff (bit 30, chromaKey/chromaRange) -
+#     a white texel reads the same either way, so the white cell is not named.
+#   stencil: names nothing - at 16 bpp its effect is hw-41 S2's question
+#     (recorded either way); at 32 bpp the target writes stencilMode/Op 0 and
+#     the run must pass.
+# With bit 1 off only 'all' is judged by them (the negative control); for
+# fbi, tmu and tmuconst they are measured - which held is recorded
+# ("not_failed") - since G03.md section 5 makes those runs measurements.
+NAMED = {"fbi": (("fbi combine",),),
+         "tmu": (("tmu1 two-stage",), ("tmu0 white", "tmu0 red", "tmu0 green", "tmu0 grey")),
+         "tmuconst": (("tmu1 two-stage",), ("tmu0 red", "tmu0 green", "tmu0 grey")),
+         "stencil": ()}
 # SstCRegs cmdFifo0/1 baseSize (vcr_fifoguard.h VCR_CMD_BASESIZE(n)); bit 8 = on
 CMDFIFO_BASESIZE = (0x80024, 0x80054)
 CMDFIFO_EN = 0x100
@@ -119,16 +170,48 @@ def leaves_stencil(cls):
     return "stencil" in glidelab_run.RESIDUE_LEAVES[cls]
 
 
+def switch_count(classes):
+    """The most mode switches a run of `classes` makes: every class runs
+    SESSIONS, each a switch in and one out (fewer when it stops early)."""
+    return SWITCHES_PER_SESSION * len(SESSIONS) * len(classes)
+
+
 def expectation(armed, cls, bpp):
     """What a d3dprobe residue run after `cls` must show (G03.md section 5):
-    "pass", "fail", or "record" (a measurement either way)."""
+    "pass", "fail" (the class's named checks must fail - named_checks), or
+    "record" (a measurement either way)."""
     if armed:
         return "pass"                   # boot 2: the baseline clears every class
-    if cls == "all" and bpp == 16:
-        return "fail"                   # boot 1: the negative control
+    if cls == "all":
+        return "fail"                   # boot 1's negative control - at 32 bpp too: with
+                                        # bit 1 off nothing writes combineMode
     if cls == "stencil" and bpp == 32:
         return "pass"                   # the HAL's own 32 bpp stencil write
-    return "record"                     # e.g. stencil at 16 bpp: hw-41 S2, either way
+    return "record"                     # stencil at 16 bpp (hw-41 S2) and fbi/tmu/tmuconst:
+                                        # measurements (G03.md open question 5)
+
+
+def named_checks(cls):
+    """The d3dprobe checks `cls`'s residue must break with bit 1 off ->
+    (every, groups): each name in `every` must fail, and at least one name
+    of each group. A class of several parts needs what each part needs."""
+    every, groups = [], []
+    for part in glidelab_run.RESIDUE_LEAVES[cls]:
+        named = NAMED[part]
+        if named:
+            every += [n for n in named[0] if n not in every]
+            groups += [g for g in named[1:] if g not in groups]
+    return tuple(every), tuple(groups)
+
+
+def not_failed(cls, res):
+    """The named checks of `cls` that did NOT fail in a d3dprobe RESULT - []
+    when its residue broke all it must. A group none of whose checks failed
+    reads "one of a/b/c"."""
+    failed = set(failed_checks(res, None))
+    every, groups = named_checks(cls)
+    return ([n for n in every if n not in failed]
+            + ["one of " + "/".join(g) for g in groups if not failed & set(g)])
 
 
 def verdict(res):
@@ -146,7 +229,8 @@ def verdict(res):
 
 
 def failed_checks(res, limit=40):
-    """The named checks a d3dprobe RESULT failed, for the summary."""
+    """The named checks a d3dprobe RESULT failed: the first `limit` for the
+    summary, every one with limit None."""
     checks = res.get("checks") if isinstance(res, dict) else None
     return [str(c.get("at")) for c in checks or () if isinstance(c, dict) and not c.get("ok")][:limit]
 
@@ -269,7 +353,13 @@ def g03_events(entries):
 
 def judge(armed, cls, rec):
     """The verdicts of one class's record: [{what, want, got, ok}], ok None
-    for what is only recorded. Sets rec["confounded"]."""
+    for what is only recorded. Sets rec["confounded"]. A residue verdict
+    also carries "failed" (the checks that failed); with bit 1 off and an
+    honest control, "not_failed" (the class's named checks that held - a
+    "fail" holds only when that is empty: some other check failing is not
+    this class's residue); and when a failed control demoted a judged
+    expectation to "record", "not_judged" (what it wanted) - the run must
+    say that, not pass over it."""
     out = []
     rec["confounded"] = False
     if "control" in rec:                # judged only when it ran (a stop may come first)
@@ -287,11 +377,22 @@ def judge(armed, cls, rec):
         run = rec.get("probe", {}).get(str(bpp))
         if run is None:
             continue
-        want = "record" if rec["confounded"] else expectation(armed, cls, bpp)
-        got = verdict(run.get("result"))
-        out.append({"what": f"residue {bpp} bpp", "want": want, "got": got,
-                    "failed": failed_checks(run.get("result")),
-                    "ok": None if want == "record" else got == want})
+        res = run.get("result")
+        want, got = expectation(armed, cls, bpp), verdict(res)
+        v = {"what": f"residue {bpp} bpp", "want": want, "got": got, "failed": failed_checks(res)}
+        if rec["confounded"]:
+            if want != "record":
+                v["not_judged"] = want  # a proof asked for that this run cannot give
+            v["want"] = want = "record"
+        elif not armed and named_checks(cls) != ((), ()):
+            v["not_failed"] = not_failed(cls, res)
+        if want == "record":
+            v["ok"] = None
+        elif want == "fail":            # only the named checks count: never "any check"
+            v["ok"] = got == "fail" and v.get("not_failed") == []
+        else:
+            v["ok"] = got == want
+        out.append(v)
         regs = rec.get("regs_after", {}).get(str(bpp))
         if regs is not None:
             zero = all(regs.get(k) == 0 for k in ZERO_WHEN_ARMED)
@@ -332,9 +433,12 @@ def evidence_dir(a):
 
 
 def probe_argv(a, bpp):
+    # --pace: d3dprobe's own switches (CreateDevice in, Release out) wait it
+    # too, not only vcr_pace.h's 3 s floor. d3dprobe_run.py takes MILLISECONDS
+    # (d3dprobe.exe's unit); glidelab_run.py takes seconds
     return [sys.executable, str(HERE / "d3dprobe_run.py"), a.host, "render", "--full",
-            "--res", RES, "--bpp", str(bpp), "--tests", "residue", "--timeout", str(a.timeout),
-            "--tool", a.tool]
+            "--res", RES, "--bpp", str(bpp), "--tests", "residue", "--pace", str(int(round(a.pace * 1000))),
+            "--timeout", str(a.timeout), "--tool", a.tool]
 
 
 def glide_argv(a, cls):
@@ -374,12 +478,17 @@ async def main_async(a):
     asked = live.get("d3dsafe")
     asked_bit1 = bool(asked & 2) if isinstance(asked, int) else False
     ev = Evidence(evidence_dir(a))
+    switches = switch_count(a.classes)
     print(f"plan: residue A/B, classes {','.join(a.classes)}, every step >= {a.pace:g} s apart"
+          f"\n  at most {switches} mode switches = {ms.TIMING_CHANGES_PER_SWITCH * switches} "
+          f"timing changes on the cable ({len(a.classes)} classes x {', '.join(SESSIONS)}, "
+          f"each in and out through the driver's 31.5 kHz VGA reset), every switch >= "
+          f"{a.pace:g} s from the last"
           f"\n  {plan}\n  Diag\\D3DSafe from vcrctl info: {asked} (bit 1 "
           f"{'asked' if asked_bit1 else 'NOT asked'})\n  evidence: {ev.dir}", flush=True)
     summary = {"host": a.host, "label": a.label, "classes": a.classes, "pace_s": a.pace,
-               "d3dsafe": asked, "reset_between": a.reset_between, "class_results": [],
-               "stopped": None}
+               "switches": switches, "d3dsafe": asked, "reset_between": a.reset_between,
+               "class_results": [], "stopped": None}
     text, _, start_entries = await pull_ring(box, a.tool, 0)
     ev.save("ring_start.tsv", text or "\n".join(map(str, start_entries)))
     ring_armed = armed_from_ring(start_entries) if text else None
@@ -476,16 +585,28 @@ async def main_async(a):
             rec["regs_after"] = {k: hexed(v) for k, v in rec["regs_after"].items()}
     summary["stopped"] = stopped
     bad = [f"{r['class']}: {v['what']} wanted {v['want']}, got {v['got']}"
+           + (f" (named checks that did not fail: {', '.join(v['not_failed'])})"
+              if v.get("not_failed") else "")
            for r in summary["class_results"] for v in r["verdicts"] if v["ok"] is False]
     summary["unexpected"] = bad
-    summary["ok"] = not stopped and not bad
+    # an expectation a failed control demoted to "record": a proof that was
+    # asked for and never ran - the run cannot call itself ok
+    not_judged = [f"{r['class']}: {v['what']} (wanted {v['not_judged']})"
+                  for r in summary["class_results"] for v in r["verdicts"] if v.get("not_judged")]
+    summary["not_judged"] = not_judged
+    summary["ok"] = not stopped and not bad and not not_judged
     (ev.dir / "summary.json").write_text(json.dumps(summary, indent=1))
     print(json.dumps({"host": a.host, "armed": armed, "ok": summary["ok"],
-                      "stopped": stopped, "unexpected": bad, "evidence": str(ev.dir)}), flush=True)
+                      "stopped": stopped, "unexpected": bad, "not_judged": not_judged,
+                      "evidence": str(ev.dir)}), flush=True)
     if stopped:
         ms.banner("RESIDUE A/B STOPPED", stopped)
     elif bad:
         ms.banner("RESIDUE A/B: NOT AS EXPECTED", "; ".join(bad))
+    if not_judged:
+        ms.banner("CONFOUNDED - NOT JUDGED", "; ".join(not_judged) + " - its control failed (an "
+                  "earlier class's residue is still there); run that class first after a clean "
+                  "boot, or alone")
     return 0 if summary["ok"] else 1
 
 
@@ -494,10 +615,11 @@ def main():
     ap.add_argument("host")
     ap.add_argument("--classes", type=classes_arg, default=classes_arg(DEFAULT_CLASSES),
                     help=f"comma list of {', '.join(glidelab_run.RESIDUE_LEAVES)} "
-                         f"(default {DEFAULT_CLASSES}; boot 2 adds tmuconst)")
+                         f"(default {DEFAULT_CLASSES}: stencil first, since with bit 1 off a "
+                         "class confounds the control of the one after it; boot 2 adds tmuconst)")
     ap.add_argument("--pace", type=float, default=PACE_MIN_S,
-                    help=f"seconds between steps, and glidelab's own pace (at least {PACE_MIN_S:g}, "
-                         f"at most {ms.PACE_MAX_S:g})")
+                    help=f"seconds between steps, and both runners' own pace before every mode "
+                         f"switch (at least {PACE_MIN_S:g}, at most {ms.PACE_MAX_S:g})")
     ap.add_argument("--timeout", type=int, default=180,
                     help="seconds of WORK per runner step (each runner adds its pace budget)")
     ap.add_argument("--tool", default=VCRCTL, help="vcrctl.exe on the box")
@@ -507,8 +629,9 @@ def main():
                          "registers is unmeasured - the reads after it say)")
     ap.add_argument("--evidence-dir", help="instead of evidence/d3d_residue_<date>/")
     a = ap.parse_args()
-    if a.pace > ms.PACE_MAX_S:
-        ap.error(f"--pace {a.pace:g} REFUSED: glidelab.exe takes at most {ms.PACE_MAX_S:g} s")
+    if not a.pace <= ms.PACE_MAX_S:     # also NaN: no comparison holds for it
+        ap.error(f"--pace {a.pace:g} REFUSED: glidelab.exe and d3dprobe.exe take at most "
+                 f"{ms.PACE_MAX_S:g} s")
     if a.label and not re.fullmatch(r"[\w.-]+", a.label):
         ap.error(f"--label {a.label!r}: letters, digits, '_', '.', '-' only (a directory name)")
     sys.exit(asyncio.run(main_async(a)))

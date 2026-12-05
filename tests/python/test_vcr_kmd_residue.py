@@ -17,9 +17,14 @@ on-box evidence (G03.md 4.3 / 4.4, d3d-plan M1.2).
   session asked for is an error, nothing written to the registry;
 - residue_ab.py: every mode gated before the first step, a command FIFO that
   is on (or unread) stops the run, so does any step that did not end cleanly;
-  every step >= 5 s apart; armed vs off judged per G03.md section 5; a class
-  whose control failed with bit 1 off is CONFOUNDED (recorded, not judged);
-  the evidence kept in the tree.
+  every step >= 5 s apart, and every mode switch too (d3dprobe_run gets the
+  pace, the plan counts the switches); armed vs off judged per G03.md
+  section 5 - with bit 1 off 'all' must fail ITS named checks at 16 AND 32
+  bpp (another check failing is not its residue), stencil at 32 must pass,
+  fbi/tmu/tmuconst are recorded; stencil runs first by default; a class whose
+  control failed with bit 1 off is CONFOUNDED (recorded, not judged), and an
+  expectation that leaves unjudged fails the run (NOT JUDGED); the evidence
+  kept in the tree. (Review round 1, 2026-12-04.)
 
 Nothing here touches the network or starts a runner: every agent and every
 runner is a fake (an autouse guard fails a test that tries either).
@@ -285,7 +290,10 @@ def test_the_runner_reads_the_registers_the_driver_defines():
     """residue_ab's register reads: the six R/W 3D registers at BAR0 +
     V3D_BASE (vcr_3dregs.h), both command FIFOs' baseSize and their enable
     bit (vcr_regs.h / vcr_fifoguard.h / vcr_3dseq.h), and the four that the
-    baseline writes 0 to - the ones that must read 0 after an armed run."""
+    baseline writes 0 to - the ones that must read 0 after an armed run:
+    EXACTLY those, both ways (a register the baseline zeroes that the runner
+    does not check is a proof nobody asked for; one it checks that the
+    baseline never zeroes fails every armed run)."""
     base = _hexdef(REGS_H, "V3D_BASE")
     want = {"renderMode": "V3D_RENDERMODE", "fbzMode": "V3D_FBZMODE",
             "stencilMode": "V3D_STENCILMODE", "stencilOp": "V3D_STENCILOP",
@@ -297,8 +305,11 @@ def test_the_runner_reads_the_registers_the_driver_defines():
     assert residue_ab.CMDFIFO_EN == _shift_def(SEQ_H, "VCR_CMDFIFO_EN") == 0x100
     seq = SEQ_H[SEQ_H.index("vcr_3d_d3d_baseline_seq(unsigned napalm"):]
     seq = seq[:seq.index("\n}\n")]
-    for name in residue_ab.ZERO_WHEN_ARMED:
-        assert re.search(rf"w\[n\]\.off = {want[name]};\s+w\[n\+\+\]\.val = 0;", seq), name
+    zeroed = {n for n, d in want.items()
+              if re.search(rf"w\[n\]\.off = {d};\s+w\[n\+\+\]\.val = 0;", seq)}
+    assert set(residue_ab.ZERO_WHEN_ARMED) == zeroed == {"stencilMode", "stencilOp",
+                                                        "clipLeftRight1", "clipBottomTop1"}
+    assert len(residue_ab.ZERO_WHEN_ARMED) == len(set(residue_ab.ZERO_WHEN_ARMED))
 
 
 # ---- d3dprobe: the explicit residue test -------------------------------------------
@@ -337,6 +348,37 @@ def test_d3dprobe_residue_is_explicit_with_named_analytic_checks():
               "D3DTSS_COLOROP, D3DTOP_DISABLE", "D3DRS_ZENABLE, D3DZB_FALSE",
               "D3DRS_ZFUNC, D3DCMP_LESSEQUAL"):
         assert s in out, s
+
+
+# every check d3dprobe's residue test makes (with a depth buffer), by its own
+# names and in its order - what the fake d3dprobe runs below report
+TMU0 = ("tmu0 white", "tmu0 red", "tmu0 green", "tmu0 grey")
+ALL_CHECKS = (("fbi combine",) + TMU0 + ("tmu1 two-stage", "depth pass", "depth reject",
+                                         "depth pass far")
+              + tuple(f"row {y} x{x}" for y in range(160, 168) for x in (16, 128, 240))
+              + tuple(f"cover {w}" for w in ("top left", "top right", "bottom left",
+                                             "bottom right", "centre")))
+# what each residue class breaks in the fake chip of _ab (G03.md 4.3's "fails
+# under"): the FBI combine blanks every draw; the stencil at 16 bpp - hw-41
+# S2's open question, honoured here - lets nothing draw either; tmu moves
+# TMU0's local select; tmuconst's constant white leaves the white cell white
+BREAKS = {"fbi": ALL_CHECKS, "stencil": ALL_CHECKS, "tmu": TMU0 + ("tmu1 two-stage",),
+          "tmuconst": ("tmu0 red", "tmu0 green", "tmu0 grey", "tmu1 two-stage")}
+
+
+def test_the_fake_checks_are_d3dprobes_own():
+    """ALL_CHECKS is test_residue's list - its names, its 24 rows (y 160..167
+    at x 16/128/240) and its 5 cover points: a fake that reported other names
+    would test the judge against checks no run can fail."""
+    body = _func(D3DPROBE, "static void test_residue(const char *t)")
+    fixed = [n for n in ALL_CHECKS if not n.startswith("row ")]
+    for name in fixed:
+        assert f'"{name}"' in body, name
+    assert "static const int rx[3] = { 16, 128, 240 };" in body
+    assert "for (y = 160; y < 168; y++)" in body and '"row %d x%d"' in body
+    assert len(ALL_CHECKS) == len(set(ALL_CHECKS)) == 9 + 24 + 5
+    for cls, names in BREAKS.items():
+        assert cls in residue_ab.NAMED and set(names) <= set(ALL_CHECKS), cls
 
 
 # ---- glidelab_run.py: the residue glue ------------------------------------------------
@@ -514,22 +556,58 @@ def test_glidelab_run_residue_gates_both_depths_first_and_writes_no_registry(
 
 
 def test_residue_ab_expectations_are_g03_section_5():
+    """Boot 2 (armed): every class passes at both depths. Boot 1 (bit 1
+    off): 'all' is the negative control at BOTH depths - nothing writes
+    combineMode with bit 1 off and the 32 bpp target clears only the
+    stencil - judged by its NAMED checks (d3dprobe's own names); the stencil
+    at 32 bpp must pass; the stencil at 16 (hw-41 S2) and fbi/tmu/tmuconst
+    are recorded, with the reason in the docstring. The default order runs
+    stencil FIRST (review round 1: 'all' first confounded the stencil)."""
     exp = residue_ab.expectation
     # boot 2, armed: every class passes at both depths
     for cls in glidelab_run.RESIDUE_LEAVES:
         for bpp in (16, 32):
             assert exp(True, cls, bpp) == "pass"
-    # boot 1, off: the negative control fails, the existing 32 bpp stencil
+    # boot 1, off: the negative control fails at 16 AND 32 (was 16 only - a
+    # 32 bpp 'all' that passed went unflagged), the existing 32 bpp stencil
     # write passes, the 16 bpp stencil (hw-41 S2) and the rest are recorded
-    assert exp(False, "all", 16) == "fail"
+    assert exp(False, "all", 16) == exp(False, "all", 32) == "fail"
     assert exp(False, "stencil", 32) == "pass"
     assert exp(False, "stencil", 16) == "record"
-    assert exp(False, "all", 32) == "record" and exp(False, "tmu", 16) == "record"
-    assert residue_ab.classes_arg("all,stencil,tmu") == ["all", "stencil", "tmu"]
+    for cls in ("fbi", "tmu", "tmuconst"):
+        assert exp(False, cls, 16) == exp(False, cls, 32) == "record", cls
+    # ... and the reason is written where the operator reads it
+    head = RES_AB.split('"""', 2)[1]
+    assert "'all' is the negative control at BOTH depths" in head
+    assert "fbi, tmu and tmuconst are RECORDED" in head and "open question 5" in head
+    # a "fail" is judged only by named checks: every class that can want one has them
+    for cls in glidelab_run.RESIDUE_LEAVES:
+        if "fail" in (exp(False, cls, 16), exp(False, cls, 32)):
+            every, groups = residue_ab.named_checks(cls)
+            assert every and groups, cls
+    # the names are d3dprobe's own, for every part a class can be made of
+    body = _func(D3DPROBE, "static void test_residue(const char *t)")
+    assert set(residue_ab.NAMED) == {"fbi", "tmu", "tmuconst", "stencil"}
+    for part, named in residue_ab.NAMED.items():
+        for group in named:
+            for name in group:
+                assert f'"{name}"' in body, (part, name)
+    # 'all' (tmuconst, fbi, stencil) needs what each of its parts needs
+    assert residue_ab.named_checks("all") == (("tmu1 two-stage", "fbi combine"),
+                                             (("tmu0 red", "tmu0 green", "tmu0 grey"),))
+    assert residue_ab.named_checks("stencil") == ((), ())
+    assert residue_ab.named_checks("tmu") == (("tmu1 two-stage",), (TMU0,))
+    # tmuconst's constant white cannot break the white cell, so it is not named
+    assert "tmu0 white" not in sum(residue_ab.NAMED["tmuconst"], ())
+    assert residue_ab.classes_arg("stencil,all,tmu") == ["stencil", "all", "tmu"]
     for bad in ("all,all", "", "fbi,rgb", "abandon"):
         with pytest.raises(Exception):
             residue_ab.classes_arg(bad)
-    assert residue_ab.DEFAULT_CLASSES == "all,stencil,tmu"
+    assert residue_ab.DEFAULT_CLASSES == "stencil,all,tmu"
+    # the switches a plan states: four sessions a class, each in and out
+    assert residue_ab.SESSIONS == ("control", "glidelab", "residue16", "residue32")
+    assert residue_ab.switch_count(["stencil", "all", "tmu"]) == 3 * 4 * 2 == 24
+    assert residue_ab.switch_count(["all"]) == 8
 
 
 def test_residue_ab_reads_a_result_and_stops_on_anything_but_a_clean_end():
@@ -551,12 +629,29 @@ def test_residue_ab_reads_a_result_and_stops_on_anything_but_a_clean_end():
     assert residue_ab.last_result("no json at all") is None
     res = {"checks": [{"at": "fbi combine", "ok": 0}, {"at": "tmu0 red", "ok": 1}]}
     assert residue_ab.failed_checks(res) == ["fbi combine"]
+    # the summary keeps the first 40; the named-check judgement reads them all
+    many = {"checks": [{"at": f"row {k}", "ok": 0} for k in range(45)]
+            + [{"at": "fbi combine", "ok": 0}]}
+    assert len(residue_ab.failed_checks(many)) == 40
+    assert residue_ab.failed_checks(many, None)[-1] == "fbi combine"
+    assert "fbi combine" not in residue_ab.not_failed("fbi", many)
+
+
+def _res(failed=()):
+    """A d3dprobe residue RESULT in which the checks named in `failed` failed
+    and every other one of ALL_CHECKS passed."""
+    failed = set(failed)
+    assert failed <= set(ALL_CHECKS), failed - set(ALL_CHECKS)
+    return {"mode": "render", "pass": len(ALL_CHECKS) - len(failed), "fail": len(failed),
+            "checks": [{"test": "residue", "at": n, "ok": 0 if n in failed else 1}
+                       for n in ALL_CHECKS]}
 
 
 def _rec(control, r16, r32, regs_left=None, after=None):
-    def run(fail):
-        return {"rc": 0, "result": {"mode": "render", "pass": 40 - fail, "fail": fail,
-                                    "checks": [{"at": "fbi combine", "ok": 0}] if fail else []}}
+    """One class's record: the checks that failed in the control and in the
+    16 and 32 bpp runs (sequences of ALL_CHECKS names)."""
+    def run(failed):
+        return {"rc": 1 if failed else 0, "result": _res(failed)}
     zero = {k: 0 for k in residue_ab.ZERO_WHEN_ARMED}
     rec = {"control": run(control), "probe": {"16": run(r16), "32": run(r32)},
            "regs_after": {"16": dict(after or zero), "32": dict(after or zero)}}
@@ -569,39 +664,101 @@ def test_residue_ab_judges_armed_off_and_confounded_runs():
     judge = residue_ab.judge
     left = dict(residue_ab.STENCIL_LEFT)
     # armed: everything passes and the four registers read 0
-    out = judge(True, "all", _rec(0, 0, 0, left))
+    out = judge(True, "all", _rec((), (), (), left))
     assert all(v["ok"] is True for v in out) and len(out) == 6
+    assert not any("not_failed" in v or "not_judged" in v for v in out)
     # armed: one residue check failed, or a register still set, is not as expected
-    assert [v["what"] for v in judge(True, "all", _rec(0, 3, 0, left)) if v["ok"] is False] == \
-        ["residue 16 bpp"]
-    bad = judge(True, "tmu", _rec(0, 0, 0, None, after={"stencilMode": 0x01ffff00, "stencilOp": 0,
-                                                        "clipLeftRight1": 0, "clipBottomTop1": 0}))
-    assert [v["ok"] for v in bad if v["what"].startswith("stencilMode/")] == [False, False]
-    # armed: a failed control is a failure (the baseline did not clear what was there)
-    assert judge(True, "tmu", _rec(2, 0, 0))[0]["ok"] is False
-    # off: the negative control as expected; 32 bpp recorded; registers recorded
-    rec = _rec(0, 5, 2, left)
+    assert [v["what"] for v in judge(True, "all", _rec((), ["row 161 x128"], (), left))
+            if v["ok"] is False] == ["residue 16 bpp"]
+    # armed: EACH register the baseline zeroes, alone not 0, fails both reads after
+    for name, val in (("stencilMode", 0x01ffff00), ("stencilOp", 0x222),
+                      ("clipLeftRight1", 0x00000280), ("clipBottomTop1", 0x01e00000)):
+        after = dict({k: 0 for k in residue_ab.ZERO_WHEN_ARMED}, **{name: val})
+        out = judge(True, "tmu", _rec((), (), (), None, after=after))
+        regs_v = [v for v in out if v["what"].startswith("stencilMode/stencilOp/clip1 after")]
+        assert [v["what"] for v in regs_v] == ["stencilMode/stencilOp/clip1 after the 16 bpp run",
+                                               "stencilMode/stencilOp/clip1 after the 32 bpp run"]
+        assert [v["ok"] for v in regs_v] == [False, False], name
+        assert all(v["ok"] is True for v in out if v not in regs_v), name
+    # armed: a failed control is a failure (the baseline did not clear what
+    # was there) - and armed, it confounds nothing: the residue runs are
+    # still judged, and pass
+    rec = _rec(["fbi combine", "tmu0 red"], (), ())
+    out = judge(True, "tmu", rec)
+    assert out[0] == {"what": "control 16 bpp", "want": "pass", "got": "fail", "ok": False}
+    assert rec["confounded"] is False
+    assert [(v["want"], v["ok"]) for v in out if v["what"].startswith("residue")] == \
+        [("pass", True), ("pass", True)]
+    # off: the negative control as expected at BOTH depths; registers recorded
+    rec = _rec((), ALL_CHECKS, ALL_CHECKS, left)
     out = judge(False, "all", rec)
     assert rec["confounded"] is False
     assert {v["what"]: v["ok"] for v in out} == {
         "control 16 bpp": None, "stencil left (stencilMode/stencilOp after the session)": True,
         "residue 16 bpp": True, "stencilMode/stencilOp/clip1 after the 16 bpp run": None,
-        "residue 32 bpp": None, "stencilMode/stencilOp/clip1 after the 32 bpp run": None}
-    # off: the negative control that PASSED is not as expected
-    assert [v["what"] for v in judge(False, "all", _rec(0, 0, 0, left)) if v["ok"] is False] == \
-        ["residue 16 bpp"]
+        "residue 32 bpp": True, "stencilMode/stencilOp/clip1 after the 32 bpp run": None}
+    assert [v["not_failed"] for v in out if v["what"].startswith("residue")] == [[], []]
+    # off: 'all' is judged by ITS named checks - a run in which only another
+    # check failed (or not all of its named ones) is not its residue, though
+    # the old rule (any failed check) passed every one of these
+    for failed, held in ((["depth reject"], ["tmu1 two-stage", "fbi combine",
+                                             "one of tmu0 red/tmu0 green/tmu0 grey"]),
+                         (["row 163 x240", "cover centre"], None),
+                         (["fbi combine", "tmu0 red"], ["tmu1 two-stage"]),
+                         (["fbi combine", "tmu1 two-stage", "tmu0 white"],
+                          ["one of tmu0 red/tmu0 green/tmu0 grey"])):
+        assert residue_ab.verdict(_res(failed)) == "fail"
+        out = {v["what"]: v for v in judge(False, "all", _rec((), failed, ALL_CHECKS, left))}
+        v16 = out["residue 16 bpp"]
+        assert v16["got"] == "fail" and v16["ok"] is False and v16["not_failed"], failed
+        assert held is None or v16["not_failed"] == held, (failed, v16["not_failed"])
+        assert out["residue 32 bpp"]["ok"] is True
+    # ... one named check from the group is enough
+    out = {v["what"]: v for v in judge(False, "all", _rec(
+        (), ["fbi combine", "tmu1 two-stage", "tmu0 grey"], ALL_CHECKS, left))}
+    assert out["residue 16 bpp"]["ok"] is True and out["residue 16 bpp"]["not_failed"] == []
+    # off: an 'all' that PASSES is not as expected - at 32 bpp as at 16
+    for r16, r32, which in (((), ALL_CHECKS, "residue 16 bpp"), (ALL_CHECKS, (), "residue 32 bpp")):
+        out = judge(False, "all", _rec((), r16, r32, left))
+        assert [v["what"] for v in out if v["ok"] is False] == [which]
+        v = next(v for v in out if v["what"] == which)
+        assert v["want"] == "fail" and v["got"] == "pass"
+        assert v["not_failed"] == ["tmu1 two-stage", "fbi combine",
+                                   "one of tmu0 red/tmu0 green/tmu0 grey"]
+    # off: a run that errored is no negative control either
+    rec = _rec((), ALL_CHECKS, ALL_CHECKS, left)
+    rec["probe"]["16"] = {"rc": 1, "result": {"mode": "render", "error": "CreateDevice"}}
+    v16 = next(v for v in judge(False, "all", rec) if v["what"] == "residue 16 bpp")
+    assert v16["got"] == "error" and v16["ok"] is False
     # off: stencil at 32 bpp must pass (the HAL's own write), at 16 it is recorded
-    out = {v["what"]: v for v in judge(False, "stencil", _rec(0, 4, 1, left))}
+    out = {v["what"]: v for v in judge(False, "stencil", _rec((), ALL_CHECKS, ["depth pass"], left))}
     assert out["residue 16 bpp"]["ok"] is None and out["residue 32 bpp"]["ok"] is False
-    assert out["residue 32 bpp"]["failed"] == ["fbi combine"]
-    # off, confounded: the control failed - an earlier residue is there; only recorded
-    rec = _rec(3, 4, 1, left)
+    assert out["residue 32 bpp"]["failed"] == ["depth pass"]
+    assert "not_failed" not in out["residue 32 bpp"]           # stencil names no check
+    # off: fbi / tmu / tmuconst are measurements - recorded either way, with
+    # which of their named checks held
+    for cls in ("fbi", "tmu", "tmuconst"):
+        out = {v["what"]: v for v in judge(False, cls, _rec((), BREAKS[cls], ()))}
+        assert out["residue 16 bpp"]["ok"] is None and out["residue 16 bpp"]["not_failed"] == []
+        assert out["residue 32 bpp"]["ok"] is None and out["residue 32 bpp"]["not_failed"], cls
+    # off, confounded: the control failed - an earlier residue is there; only
+    # recorded, and a judged expectation that leaves unjudged says so
+    rec = _rec(["fbi combine"], ALL_CHECKS, ["fbi combine"], left)
     out = judge(False, "stencil", rec)
     assert rec["confounded"] is True
-    assert [v["ok"] for v in out if v["what"].startswith("residue")] == [None, None]
+    res_v = [v for v in out if v["what"].startswith("residue")]
+    assert [(v["want"], v["ok"]) for v in res_v] == [("record", None), ("record", None)]
+    assert "not_judged" not in res_v[0] and res_v[1]["not_judged"] == "pass"
+    assert not any("not_failed" in v for v in res_v)
+    rec = _rec(["tmu1 two-stage"], ALL_CHECKS, ALL_CHECKS, left)
+    assert [v.get("not_judged") for v in judge(False, "all", rec)
+            if v["what"].startswith("residue")] == ["fail", "fail"]
+    # ... while a class that is only recorded anyway loses nothing
+    rec = _rec(["fbi combine"], (), ())
+    assert not any(v.get("not_judged") for v in judge(False, "tmu", rec)) and rec["confounded"]
     # the stencil residue that is not there after the session is a failure either way
     for armed in (True, False):
-        out = judge(armed, "stencil", _rec(0, 0, 0, {"stencilMode": 0, "stencilOp": 0x222}))
+        out = judge(armed, "stencil", _rec((), (), (), {"stencilMode": 0, "stencilOp": 0x222}))
         assert out[1]["what"].startswith("stencil left") and out[1]["ok"] is False
     # a stop before the control: nothing judged that did not run
     assert judge(True, "all", {}) == []
@@ -698,21 +855,23 @@ class ResBox:
 
 RNG = {"monitor": "SNY1270 CPD-G200", "h_khz": (30, 96), "v_hz": (48, 120), "pixclk_khz": 260000}
 ST_MODE, ST_OP = 0x2001e4, 0x2001e8
-
-
-def _render(fail=0):
-    return {"mode": "render", "pass": 40 - fail, "fail": fail,
-            "checks": [{"at": "fbi combine", "ok": 0}] * (1 if fail else 0)}
+CLIP1 = (0x200200, 0x200204)
 
 
 def _ab(monkeypatch, tmp_path, argv, armed_box=True, outcome=None, gate_why=None, regs=None,
         ring_on=True):
     """residue_ab.main_async against a fake box and fake runners. outcome(argv,
-    regs, n) -> (rc, RESULT dict | None) or None for the default: every run
-    clean, a stencil class leaving its values, an armed d3dprobe zeroing the
-    four registers. -> (rc, timeline, run argvs, evidence dir or None)"""
+    regs, n) -> (rc, RESULT dict | None) or None for the default, a model of
+    the chip (G03.md 4.3/4.4): a Glide session's open writes combineMode 0 -
+    the fbi/tmu/tmuconst residue gone - and its class leaves its own (the
+    stencil class its two registers as well); a d3dprobe run on an armed
+    driver clears everything before it draws (the baseline) and zeroes the
+    four registers, on an unarmed one at 32 bpp only the stencil (the
+    target's own write), at 16 bpp nothing; what is left fails the checks
+    BREAKS names. -> (rc, timeline, run argvs, evidence dir or None)"""
     timeline, runs = [], []
     regs = {} if regs is None else regs
+    chip = set()                        # the residue classes the chip holds right now
     box = ResBox(timeline, regs, d3dsafe=2 if armed_box else 0, ring_on=ring_on)
     monkeypatch.setattr(residue_ab.vb, "Box", lambda ip: box)
 
@@ -741,15 +900,22 @@ def _ab(monkeypatch, tmp_path, argv, armed_box=True, outcome=None, gate_why=None
         if got is None:
             if Path(argv[1]).name == "glidelab_run.py":
                 cls = argv[argv.index("--leave") + 1]
+                chip.difference_update(("fbi", "tmu", "tmuconst"))     # the open: combineMode 0
+                chip.update(glidelab_run.RESIDUE_LEAVES[cls])
                 if "stencil" in glidelab_run.RESIDUE_LEAVES[cls]:
                     regs[ST_MODE], regs[ST_OP] = 0x01ffff00, 0x222
                 got = 0, dict(GOOD_RESIDUE, leave=list(glidelab_run.RESIDUE_LEAVES[cls]))
             else:
-                if armed_box and ring_on:
-                    for off in (ST_MODE, ST_OP, 0x200200, 0x200204):
+                bpp = int(argv[argv.index("--bpp") + 1])
+                if armed_box and ring_on:               # the baseline, before anything draws
+                    chip.clear()
+                    for off in (ST_MODE, ST_OP) + CLIP1:
                         regs[off] = 0
-                fail = 0 if armed_box else (3 if regs.get(ST_MODE) else 0)
-                got = (1 if fail else 0), _render(fail)
+                elif bpp == 32:                         # the 32 bpp target's stencil write
+                    chip.discard("stencil")
+                    regs[ST_MODE] = regs[ST_OP] = 0
+                failed = set().union(*(BREAKS[c] for c in chip))
+                got = (1 if failed else 0), _res(failed)
         rc, res = got
         return rc, "plan: fake\n" + (json.dumps(res) + "\n" if res is not None else "")
     monkeypatch.setattr(residue_ab, "run_tool", run_tool)
@@ -775,9 +941,10 @@ def _steps(ev):
 
 
 def test_residue_ab_armed_run_gates_first_paces_every_step_and_keeps_its_evidence(
-        monkeypatch, tmp_path):
+        monkeypatch, tmp_path, capsys):
     rc, tl, runs, ev = _ab(monkeypatch, tmp_path, ["--label", "armed"])
     assert rc == 0, (ev / "summary.json").read_text()
+    out = capsys.readouterr().out
     # our driver asked first, then every mode either runner opens - before any step
     assert tl[0] == ("cmd", f"EXEC {VCRCTL} info")
     gates = [e for e in tl if e[0] == "gate"]
@@ -791,24 +958,39 @@ def test_residue_ab_armed_run_gates_first_paces_every_step_and_keeps_its_evidenc
         if e[0] == "run":
             assert tl[i - 1][0] == "sleep" and tl[i - 1][1] >= 5, tl[i - 1]
     assert all(s >= 5 for kind, s, *_ in [e for e in tl if e[0] == "sleep"])
-    # three classes, four runs each, in the design's order
+    # three classes, four runs each, in the design's order - stencil first
     names = [(Path(r[1]).name, r[r.index("--bpp") + 1]) for r in runs]
     assert names == [("d3dprobe_run.py", "16"), ("glidelab_run.py", "32"),
                      ("d3dprobe_run.py", "16"), ("d3dprobe_run.py", "32")] * 3
+    # both runners get the pace: every mode switch of the run waits it, not
+    # only vcr_pace.h's 3 s floor
     assert runs[0][2:] == ["192.168.1.124", "render", "--full", "--res", "640x480", "--bpp", "16",
-                           "--tests", "residue", "--timeout", "180", "--tool", VCRCTL]
+                           "--tests", "residue", "--pace", "5", "--timeout", "180",
+                           "--tool", VCRCTL]
     assert runs[1][2:] == ["192.168.1.124", "residue", "--res", "640x480", "--refresh", "60",
-                           "--leave", "all", "--close", "clean", "--bpp", "32", "--pace", "5",
+                           "--leave", "stencil", "--close", "clean", "--bpp", "32", "--pace", "5",
                            "--timeout", "180", "--tool", VCRCTL]
-    assert [r[r.index("--leave") + 1] for r in runs if "--leave" in r] == ["all", "stencil", "tmu"]
+    assert all(r[r.index("--pace") + 1] == "5" for r in runs)
+    assert [r[r.index("--leave") + 1] for r in runs if "--leave" in r] == ["stencil", "all", "tmu"]
+    # the plan states the switches before the first step: four sessions a
+    # class, each in and out - and that is what ran
+    m = re.search(r"at most (\d+) mode switches = (\d+) timing changes", out)
+    assert m and out.index(m.group(0)) < out.index('"step": "control"')
+    n = residue_ab.switch_count(["stencil", "all", "tmu"])
+    assert int(m.group(1)) == n == len(runs) * residue_ab.SWITCHES_PER_SESSION == 24
+    assert int(m.group(2)) == mode_sweep.TIMING_CHANGES_PER_SWITCH * n
     # the steps, one line each, as they happened
     steps = _steps(ev)
     assert [s["step"] for s in steps[:8]] == ["fifo", "regs", "control", "glidelab", "fifo", "regs",
                                              "residue16", "regs"]
-    assert steps[6]["result"]["pass"] == 40 and (ev / steps[6]["out"]).is_file()
+    assert [s["step"] for s in steps if s["step"] not in ("fifo", "regs")] == \
+        list(residue_ab.SESSIONS) * 3
+    assert steps[6]["result"]["pass"] == len(ALL_CHECKS) and (ev / steps[6]["out"]).is_file()
     summary = json.loads((ev / "summary.json").read_text())
     assert summary["ok"] and summary["armed"] and summary["armed_confirmed"]
     assert summary["stopped"] is None and summary["unexpected"] == []
+    assert summary["not_judged"] == [] and summary["switches"] == n
+    assert summary["pace_s"] == 5.0
     assert summary["class_results"][0]["regs_left"]["stencilMode"] == "01ffff00"
     assert [e["baselines"] for e in summary["ring"]["context_gone"]] == [3]
     assert (ev / "ring_start.tsv").is_file() and (ev / "ring_end.tsv").is_file()
@@ -818,25 +1000,61 @@ def test_residue_ab_armed_run_gates_first_paces_every_step_and_keeps_its_evidenc
     assert logs == [f"EXEC {VCRCTL} log 0", f"EXEC {VCRCTL} log 5"]
 
 
-def test_residue_ab_off_run_negative_control_and_confounded_classes(monkeypatch, tmp_path):
+def test_residue_ab_off_run_default_order_judges_stencil_and_the_negative_control(
+        monkeypatch, tmp_path, capsys):
     """Bit 1 off (no 514/1 in the ring at all - the DLL logs it only for a
-    set bit): 'all' fails at 16 bpp as expected; the stencil class after it
-    has a failing control - confounded, recorded, not judged."""
-    rc, tl, runs, ev = _ab(monkeypatch, tmp_path, ["--classes", "all,stencil"], armed_box=False)
+    set bit), the DEFAULT classes: stencil first on a clean chip (16 bpp
+    recorded, 32 bpp passes - its own run clears it), then 'all' on a clean
+    chip again (its named checks fail at 16 AND 32 bpp: nothing clears the
+    FBI combine), then tmu, whose control 'all''s combine residue fails -
+    confounded, recorded; it was only recorded anyway, so nothing is left
+    unjudged and the run is ok."""
+    rc, tl, runs, ev = _ab(monkeypatch, tmp_path, [], armed_box=False)
     summary = json.loads((ev / "summary.json").read_text())
     assert rc == 0 and summary["ok"] and summary["armed"] is False, summary
-    first, second = summary["class_results"]
-    assert first["confounded"] is False and second["confounded"] is True
-    v16 = next(v for v in first["verdicts"] if v["what"] == "residue 16 bpp")
-    assert v16 == {"what": "residue 16 bpp", "want": "fail", "got": "fail",
-                   "failed": ["fbi combine"], "ok": True}
-    assert all(v["ok"] is None for v in second["verdicts"] if v["what"].startswith("residue"))
+    assert summary["classes"] == ["stencil", "all", "tmu"] and summary["not_judged"] == []
+    stencil, all_, tmu = summary["class_results"]
+    assert [r["confounded"] for r in (stencil, all_, tmu)] == [False, False, True]
+    v = {x["what"]: x for x in stencil["verdicts"]}
+    assert v["residue 16 bpp"]["ok"] is None and v["residue 32 bpp"]["ok"] is True
+    v = {x["what"]: x for x in all_["verdicts"]}
+    for bpp in (16, 32):
+        r = v[f"residue {bpp} bpp"]
+        assert (r["want"], r["got"], r["ok"], r["not_failed"]) == ("fail", "fail", True, []), r
+        assert r["failed"] == list(ALL_CHECKS)[:40]
+    assert all(x["ok"] is None and "not_judged" not in x for x in tmu["verdicts"]
+               if x["what"].startswith("residue"))
+    assert "NOT JUDGED" not in capsys.readouterr().out
+
+
+def test_residue_ab_off_run_that_confounds_a_judged_class_says_so_and_fails(
+        monkeypatch, tmp_path, capsys):
+    """The order the review found: 'all' first leaves its FBI combine
+    residue, so the stencil class's control fails and its 32 bpp pass - the
+    first silicon proof of the HAL's 32 bpp stencil write - is never judged.
+    That is not 'ok': summary "not_judged", a banner, exit 1."""
+    rc, tl, runs, ev = _ab(monkeypatch, tmp_path, ["--classes", "all,stencil,tmu"],
+                           armed_box=False)
+    summary = json.loads((ev / "summary.json").read_text())
+    out = capsys.readouterr().out
+    assert rc == 1 and summary["ok"] is False and summary["stopped"] is None
+    assert summary["unexpected"] == []                          # nothing judged went wrong ...
+    assert summary["not_judged"] == ["stencil: residue 32 bpp (wanted pass)"]   # ... it never ran
+    assert "CONFOUNDED - NOT JUDGED" in out and "stencil: residue 32 bpp (wanted pass)" in out
+    first, second, third = summary["class_results"]
+    assert [r["confounded"] for r in (first, second, third)] == [False, True, False]
+    v32 = next(v for v in second["verdicts"] if v["what"] == "residue 32 bpp")
+    assert v32["want"] == "record" and v32["ok"] is None and v32["not_judged"] == "pass"
+    # the stencil class's own Glide open cleared the combine: tmu's control is clean again
+    assert next(v for v in third["verdicts"] if v["what"] == "control 16 bpp")["got"] == "pass"
+    last = json.loads(next(ln for ln in reversed(out.splitlines()) if ln.startswith("{")))
+    assert last["not_judged"] == summary["not_judged"] and last["ok"] is False
 
 
 def test_residue_ab_off_run_stencil_at_32_bpp_must_pass(monkeypatch, tmp_path):
     def outcome(argv, regs, n):
         if Path(argv[1]).name == "d3dprobe_run.py" and n == 4:       # residue at 32 bpp
-            return 1, _render(2)
+            return 1, _res(["depth pass", "cover centre"])
         return None
     rc, tl, runs, ev = _ab(monkeypatch, tmp_path, ["--classes", "stencil"], armed_box=False,
                            outcome=outcome)
@@ -900,7 +1118,30 @@ def test_residue_ab_judges_a_baseline_the_driver_did_not_arm_as_off(monkeypatch,
     assert summary["armed"] is False and summary["ring_armed"] is False
     assert "BASELINE NOT CONFIRMED" in capsys.readouterr().out
     v = {x["what"]: x for x in summary["class_results"][0]["verdicts"]}
-    assert v["residue 16 bpp"]["want"] == "fail"
+    assert v["residue 16 bpp"]["want"] == v["residue 32 bpp"]["want"] == "fail"
+    assert rc == 0 and v["residue 32 bpp"]["ok"] is True
+
+
+def test_residue_ab_judges_bit_1_asked_with_no_514_1_in_the_ring_as_armed(
+        monkeypatch, tmp_path, capsys):
+    """D3DSafe bit 1 asked and the ring holds NO 514/1 at all (rotated out,
+    or a ring that predates the line): the driver did not say 'off', so it
+    is judged ARMED - and a banner says the baseline was not confirmed; the
+    summary keeps the difference (armed True, armed_confirmed False)."""
+    class NoArmedLine(ResBox):
+        def __init__(self, *a, **k):
+            super().__init__(*a, **k)
+            self.ring0 = "\n".join([HDR, _tsv(4, 512, 1, 0, 0, 0, "2D engine on")])
+    monkeypatch.setattr(sys.modules[__name__], "ResBox", NoArmedLine)
+    rc, tl, runs, ev = _ab(monkeypatch, tmp_path, ["--classes", "all"])
+    summary = json.loads((ev / "summary.json").read_text())
+    out = capsys.readouterr().out
+    assert summary["ring_armed"] is None and summary["armed"] is True
+    assert summary["armed_confirmed"] is False
+    assert "BASELINE NOT CONFIRMED" in out and "was not found - judged as armed" in out
+    v = {x["what"]: x for x in summary["class_results"][0]["verdicts"]}
+    assert v["residue 16 bpp"]["want"] == "pass" and v["residue 16 bpp"]["ok"] is True
+    assert rc == 0
 
 
 def test_residue_ab_reset_between_is_opt_in_and_recorded(monkeypatch, tmp_path):
@@ -916,8 +1157,25 @@ def test_residue_ab_reset_between_is_opt_in_and_recorded(monkeypatch, tmp_path):
     assert [s["step"] for s in _steps(ev)].count("reset-engine") == 2
 
 
+@pytest.mark.parametrize("asked", ("1", "0", "-1", "4.9"))
+def test_residue_ab_never_paces_below_its_5_s_floor(monkeypatch, tmp_path, asked):
+    """--pace below 5 s is raised to 5 (residue_ab.PACE_MIN_S, glidelab's
+    residue floor), never taken as asked: every host wait, both runners' own
+    pace and the summary say 5."""
+    rc, tl, runs, ev = _ab(monkeypatch, tmp_path, ["--classes", "tmu", "--pace", asked])
+    assert rc == 0
+    sleeps = [e[1] for e in tl if e[0] == "sleep"]
+    assert sleeps and all(s >= residue_ab.PACE_MIN_S == 5.0 for s in sleeps), sleeps
+    assert [r[r.index("--pace") + 1] for r in runs] == ["5"] * len(runs) == ["5"] * 4
+    glide = next(r for r in runs if Path(r[1]).name == "glidelab_run.py")
+    assert glide[glide.index("--pace"):glide.index("--pace") + 2] == ["--pace", "5"]
+    summary = json.loads((ev / "summary.json").read_text())
+    assert summary["pace_s"] == residue_ab.PACE_MIN_S
+
+
 def test_residue_ab_refuses_a_pace_glidelab_cannot_take_and_a_label_that_is_a_path(capsys):
-    for argv, why in ((["--pace", "31"], "at most 30"), (["--label", "../x"], "--label"),
+    for argv, why in ((["--pace", "31"], "at most 30"), (["--pace", "nan"], "REFUSED"),
+                      (["--pace", "inf"], "at most 30"), (["--label", "../x"], "--label"),
                       (["--classes", "all,all"], "each at most once")):
         with pytest.MonkeyPatch.context() as m:
             m.setattr(sys, "argv", ["residue_ab.py", "h"] + argv)

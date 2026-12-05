@@ -26,6 +26,13 @@ used once the box's registry says that monitor is the one on it, or with
 gate's worst case for the two switches (a busy switch lock, then the floor)
 to --timeout, and a budget past the agent's clamp is refused.
 
+--pace MS (milliseconds, the unit d3dprobe.exe takes) raises d3dprobe's floor
+between its switches (vcr_pace.h's 3 s at least) and the EXECW budgets it; more than
+VCR_PACE_MAX_MS (30 s) is refused before anything connects. Only when it is
+given does the lab's command line carry it - every other caller's is today's
+(residue_ab.py gives its 5 s as 5000: every mode switch of the residue A/B is paced
+alike).
+
 On vcr-kmd every RESULT carries "cmdfifo" (d3dprobe's read of Glide's command
 FIFOs before the device and after its release, G01). A run whose FIFO was ON
 before and is still on after - the stale command FIFO guard did not clear it,
@@ -93,9 +100,17 @@ def refused(a, why):
     return 2
 
 
+def lab_pace_s(a):
+    """The pace d3dprobe's switches wait when --pace MS is given, in s: never
+    below vcr_pace.h's floor (the lab would not go below it either) - else
+    None, and the lab keeps its own floor."""
+    pace = getattr(a, "pace", None)
+    return None if pace is None else max(pace / 1000.0, ms.PACE_FLOOR_S)
+
+
 def lab_args(a, log):
-    """d3dprobe's command line: exactly today's unless --zfmt or --noz is
-    asked for."""
+    """d3dprobe's command line: exactly today's unless --zfmt, --noz or
+    --pace is asked for."""
     args = f"{a.mode} --res {a.res} --bpp {a.bpp} --frames {a.frames} --log {log}"
     if a.full:
         args += " --full"
@@ -107,8 +122,9 @@ def lab_args(a, log):
         args += f" --zfmt {a.zfmt}"
     if getattr(a, "noz", False):
         args += " --noz"
-    if getattr(a, "pace", None):
-        args += f" --pace {a.pace}"
+    pace = lab_pace_s(a)
+    if pace is not None:
+        args += f" --pace {int(round(pace * 1000))}"   # d3dprobe.exe: decimal ms
     fill = getattr(a, "fill", None)
     if fill is not None:
         # perf --fill: the fill-rate mode (L full-screen quads a frame)
@@ -121,10 +137,18 @@ def lab_args(a, log):
     return args
 
 
+def exec_budget(a, full):
+    """The EXECW: --timeout of work plus the pace gate's worst case for the
+    two switches a --full device makes, at the --pace given (if any)."""
+    return ms.execw_budget(2 if full else 0, a.timeout, lab_pace_s(a) or ms.PACE_FLOOR_S)
+
+
 def arg_refusal(a):
     """None, or why this combination is refused before anything connects:
     d3dprobe refuses --zfmt with --noz itself, but only after the upload and
-    with the run already counted - and caps makes no device at all."""
+    with the run already counted - and caps makes no device at all. A
+    --pace past VCR_PACE_MAX_MS: d3dprobe.exe would refuse it too, but after
+    the upload."""
     if getattr(a, "noz", False) and getattr(a, "zfmt", None):
         return (f"--noz with --zfmt {a.zfmt}: --noz asks for NO depth buffer and --zfmt for "
                 "one of a given format - pick one")
@@ -150,8 +174,9 @@ def arg_refusal(a):
         if getattr(a, "zt", False) and getattr(a, "noz", False):
             return "--zt with --noz: a Z test needs the depth buffer --noz leaves out"
     pace = getattr(a, "pace", None)
-    if pace is not None and not 0 <= pace <= 30000:
-        return f"--pace {pace}: decimal milliseconds, 0 to 30000 (d3dprobe refuses anything else)"
+    if pace is not None and not 0 <= pace <= ms.PACE_MAX_S * 1000:     # NaN too
+        return (f"--pace {pace:g} REFUSED: decimal milliseconds, 0 to "
+                f"{ms.PACE_MAX_S * 1000:g} (VCR_PACE_MAX_MS; d3dprobe.exe refuses anything else)")
     return None
 
 
@@ -162,8 +187,7 @@ async def main_async(a):
         return refused(a, why)
     # caps creates no device; render / perf go fullscreen only with --full
     full = bool(a.full) and a.mode != "caps"
-    pace_s = max(ms.PACE_FLOOR_S, (getattr(a, "pace", None) or 0) / 1000.0)
-    budget = ms.execw_budget(2 if full else 0, a.timeout, pace_s)
+    budget = exec_budget(a, full)
     why = ms.budget_refusal(budget, f"d3dprobe {a.mode} with --timeout {a.timeout}")
     if why:
         return refused(a, why)
@@ -184,9 +208,11 @@ async def main_async(a):
             getattr(a, "i_have_checked_the_monitor", False))
         if why:
             return refused(a, why)
+        pace = lab_pace_s(a)
         print(f"plan: d3dprobe {a.mode} fullscreen at {modes[0]} (the highest refresh the driver "
               f"lists there: the default refresh lets it pick)  {ms.rates(calc, modes[0])}"
-              f"\n  monitor {ms.describe(rng)}", flush=True)
+              + (f"\n  each of its 2 switches >= {pace:g} s from the last (--pace)" if pace else "")
+              + f"\n  monitor {ms.describe(rng)}", flush=True)
     await call(a, rf"MKDIR {DIR}")
     await call(a, rf"UPLOAD {DIR}\d3dprobe.exe", (KMD / "out" / "d3dprobe.exe").read_bytes())
     log = rf"{DIR}\{a.mode}.log"
@@ -332,8 +358,10 @@ def main():
                          "the colour path alone, clears TARGET only, ztest skipped; the first "
                          "32 bpp step on silicon (plan step 16). Not with --zfmt or caps")
     ap.add_argument("--pace", type=int, default=None, metavar="MS",
-                    help="raise d3dprobe's floor between mode switches (vcr_pace.h; never below "
-                         "its 3 s) - 5000 is the .124 rule")
+                    help="MILLISECONDS: raise d3dprobe's floor between its display-mode switches "
+                         f"(--full) above vcr_pace.h's {ms.PACE_FLOOR_S:g} s - 5000 is the .124 rule; "
+                         f"at most {ms.PACE_MAX_S * 1000:g} (VCR_PACE_MAX_MS) - more is refused "
+                         "before anything connects. Passed to d3dprobe.exe only when given")
     ap.add_argument("--fill", type=int, default=None, metavar="L",
                     help="perf: the fill-rate mode - L full-screen quads a frame (0-64; 0 = Clear "
                          "+ Present only, the control); RESULT mpix_s = L*w*h*fps")
