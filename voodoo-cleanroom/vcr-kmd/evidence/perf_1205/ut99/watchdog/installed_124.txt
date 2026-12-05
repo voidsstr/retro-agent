@@ -1,0 +1,53 @@
+# 2026-12-05 17:2x - .124 after install-agent-watchdog.py (agentwd 2.1, commit effd5b00, exe md5 1171bafd98a1d6eb27f768406c7a8beb)
+## install-agent-watchdog.py 192.168.1.124 --check
+  Run value RetroAgentWD: 'C:\\RETRO_AGENT\\agentwd.exe'
+  C:\RETRO_AGENT\agentwd.exe: md5 1171bafd98a1d6eb27f768406c7a8beb
+  running: agentwd.exe pids [1712], batch loops []
+  watchdog log:
+    Fri 12/04/2026 11:45:45.43 agent gone - restarting 
+    Fri 12/04/2026 17:21:13.10 first look: gone, second look 20 s later: serving - left alone 
+    INFO: No tasks running with the specified criteria.
+    Sat 12/05/2026 16:48:15.07 first look: gone, second look 20 s later: serving - left alone 
+    INFO: No tasks running with the specified criteria.
+    2026-12-05 17:21:30 agentwd 2.1 started (pid 1712): watching retro_agent.exe:9898; first look in 90 s, then every 90 s; recheck 20 s; gone-wait 60 s; agent C:\RETRO_AGENT\retro_agent.exe
+
+## install-agent-watchdog.py 192.168.1.124 --simulate (the installed watchdog holds the mutex, so one_copy_guard runs)
+  PASS  defaults                   
+  PASS  healthy                    
+  PASS  gone                       
+  PASS  notlistening               
+  PASS  listing_fails              
+  PASS  walk_ends_early            
+  PASS  tcptable_fails             
+  PASS  tcptable_empty             
+  PASS  false_alarm_gone           
+  PASS  false_alarm_listen         
+  PASS  gone_then_notlistening     
+  PASS  unknown_then_notlistening  
+  PASS  notlistening_then_gone     
+  PASS  armed_look_override        
+  PASS  armed_iterations           
+  PASS  armed_first_look_at_once   
+  PASS  armed_recheck_in_ms        
+  PASS  bad_number                 
+  PASS  unknown_argument           
+  PASS  one_copy_guard             
+  20/20 simulation cases decided correctly
+
+## Is the installed watchdog really looking? (healthy looks log nothing)
+# wmic process where "name='agentwd.exe'" get ProcessId,PageFaults,OtherOperationCount,... - 100 s apart (host clock)
+# CPU time cannot show it: XP charges CPU by sampling at the 15.6 ms tick, and a look takes well under 1 ms
+# (UserModeTime stayed 156250 = one tick over 190 s). GetTcpTable is an IOCTL to \Device\Tcp (OtherOperationCount)
+# and every Toolhelp snapshot maps a new section (PageFaults):
+OtherOperationCount  PageFaults  ProcessId  ReadOperationCount  WriteOperationCount
+17:28:20  79  607  1712  0  1
+17:30:00  89  666  1712  0  1   (+100 s: one look = +10 IOCTLs, +59 page faults)
+
+## The boot path (the 2026-12-04 11:02 kill happened here): safe-reboot.py 192.168.1.124 at ~17:31
+#   activation ok, PXE hold armed, agent back answering 106 s after going down
+# PROCLIST 145 s after the watchdog's start (box clock 17:35:20):
+  retro_agent.exe  pid  1348 parent 972 (explorer.exe)
+  agentwd.exe      pid  1120 parent 972 (explorer.exe)     <- the Run key, at logon; no cmd.exe on the box at all
+# agentwd.log - the start line, then NOTHING: the first look (~17:34:25) found the agent serving
+  2026-12-05 17:32:55 agentwd 2.1 started (pid 1120): watching retro_agent.exe:9898; first look in 90 s, then every 90 s; recheck 20 s; gone-wait 60 s; agent C:\RETRO_AGENT\retro_agent.exe
+# and it did look: OtherOperationCount 38, PageFaults 346 at 17:35:20 (CreationDate 17:32:54)

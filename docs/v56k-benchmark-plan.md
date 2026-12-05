@@ -41,13 +41,20 @@ Companion documents:
    also kills it by window title. If a run stalls right after `cgame loaded`,
    check `WINLIST` for a dialog before blaming the card.
    Two more CPU-bound-cell variables, both measured 2026-09-16: the agent
-   watchdog loop (now a filtered `tasklist` every 90 s; the old unfiltered
-   30 s loop cost 10–17% at 640×480), and **time since boot** — cfg 2 at
+   watchdog loop (the old unfiltered 30 s loop cost 10–17% at 640×480; the
+   filtered 90 s batch loop that replaced it still made **every game stutter
+   for 2–5 s every 90 s** - the "UT stutters once in a while" report,
+   2026-12-05, `hitchprobe`: 47 gaps over 4 ms, max 22.8 ms in 200 s. **Since
+   2026-12-05 the watchdog is a native program, `agentwd.exe` 2.1, that starts
+   nothing to look: 0 gaps over 4 ms in 200 s** - evidence
+   `voodoo-cleanroom/vcr-kmd/evidence/perf_1205/ut99/`), and **time since boot** — cfg 2 at
    640×480 read 105.9 as the first cell after its boot and 117.5 two minutes
    later in the same boot (agent startup threads, XP post-logon work). The
    sweep now settles 150 s after the board probe (`--settle`) and
    `v56k_full_sweep.sh` orders resolutions high→low so the CPU-bound cell
-   runs last. Pause the watchdog for repeatability runs; restart it after.
+   runs last. The native watchdog needs no pausing (its looks take well
+   under 1 ms); if a cell stutters, run `scripts/benchmarks/hitchprobe.py
+   <ip>` first - the burst interval identifies the periodic culprit.
 7. **The engine takes the picture.** GDI capture of a Glide surface is noise.
    Quake III: `screenshotJPEG` on a fixed `demo four` frame. UT99: `Shot` via
    `UIKEY F11` (UE1 accepts synthetic keys fullscreen; id Tech 3 does not).
@@ -68,7 +75,8 @@ Companion documents:
 | `scripts/benchmarks/v56k_article.py` | generates the data tables (driver labels quoted, AA cells flagged "not applied") | `python3 scripts/benchmarks/v56k_article.py <results.csv>` |
 | `scripts/benchmarks/v56k_diag.py` | **the AmigaMerlin flight recorder and crash capture** — `dump`/`ring` (per-chip scanout over the driver's own `HWCEXT_GET_SLAVE_REGS` escape), `watson` (decode the crash), `quiet` (suppress the crash dialog that makes a crash look like a wedge), `capture` (bundle) | `python3 scripts/benchmarks/v56k_diag.py --host 192.168.1.124 watson` |
 | `scripts/benchmarks/v56k_audit.py` | read-only readiness audit per title (exe, game-local DLLs, demo, config depth) | `python3 scripts/benchmarks/v56k_audit.py --host 192.168.1.124` |
-| `scripts/fleet/install-agent-watchdog.py` | Run-key agent watchdog (`--check`, `--remove`) | installed on `.124` |
+| `scripts/fleet/install-agent-watchdog.py` | the Run-key agent watchdog, a native program since 2026-12-05 (`agent/tools/agentwd.exe` 2.1; `--simulate` runs its decisions on the box disarmed, `--check`, `--remove`, `--build`) | installed on `.124` (2026-12-05, effd5b00; proven across a reboot) |
+| `scripts/benchmarks/hitchprobe.py` | stutter measurement: a CPU-bound spinner at NORMAL priority, gaps grouped into bursts | `python3 scripts/benchmarks/hitchprobe.py 192.168.1.124 --secs 200 --label <name> --out <dir>` |
 | `voodoo-cleanroom/tools/glideprobe.c` → `C:\RETRO_AGENT\glideprobe.exe` | step-by-step Glide init probe; `--noopen` = board health | used by the sweep |
 | `specpicks/scripts/lab/load-voodoo5-6000-lab-results.py` | loads CSVs into `hardware_specs`/`gaming_benchmarks`/`retro_benchmark_runs` | `python3 scripts/lab/load-voodoo5-6000-lab-results.py [--dry-run]` |
 | `specpicks/scripts/lab/publish-voodoo5-6000-series.py` | publishes/updates the article series from a parts JSON, with gates | `python3 scripts/lab/publish-voodoo5-6000-series.py content/lab/voodoo5-6000-strange-god/parts.json --dry-run` |

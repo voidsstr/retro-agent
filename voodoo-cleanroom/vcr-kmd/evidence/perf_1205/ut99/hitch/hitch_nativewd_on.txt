@@ -1,0 +1,2 @@
+# hitchprobe 200 s, threshold 4.0 ms
+# gaps 0  >5ms 0  >10ms 0  >20ms 0  >50ms 0  >100ms 0  max 0.0 ms  lost 0.0 ms
