@@ -68,9 +68,20 @@ async def call_st(a, cmd, timeout=60):
 
 
 # the options each lab reads with a value (its own argv loop); anything else
-# that starts with '-' is a switch, anything that does not is the mode
+# that starts with '-' is a switch, anything that does not is the mode. A
+# value-taking option missing here reads its value as the MODE: glidelab
+# `cycle --cycles 3 --tex 0` was planned as a 2-switch run inside an EXECW
+# sized for 2, not 6 (review 2026-12-04). test_glidelab_trace pins this
+# against every lab's argv loop, and glidelab's loop compiled and run.
 VALUE_OPTS = {"--res", "--bpp", "--frames", "--pace", "--log", "--tests", "--refresh", "--cfg",
-              "--layers", "--cycles", "--dll", "--origin", "--rounds", "--bench-ms"}
+              "--layers", "--cycles", "--dll", "--origin", "--rounds", "--bench-ms",
+              "--tex", "--trace",                              # glidelab (--tex: d3dprobe too)
+              "--fill", "--minify", "--zfmt",                  # d3dprobe
+              "--src", "--work-us", "--zbits"}                 # ddlab
+# glidelab's two that take the next argument only when it is one they accept
+# (its argv loop: --aa-jitter only "zero", --maplog anything not an option)
+VALUE_IF = {"--aa-jitter": lambda v: v == "zero",
+            "--maplog": lambda v: not v.startswith("-")}
 # the labs this runner knows, and their C defaults (ddlab.c / d3dprobe.c /
 # glidelab.c): what a run that names no --res / --bpp / --refresh opens
 LABS = {"gdilab": {}, "ddlab": {"mode": "caps"}, "d3dprobe": {"mode": "caps"},
@@ -85,7 +96,7 @@ def lab_argv(lab, rest):
     i = 0
     while i < len(rest):
         x = rest[i]
-        if x in VALUE_OPTS and i + 1 < len(rest):
+        if i + 1 < len(rest) and (x in VALUE_OPTS or (x in VALUE_IF and VALUE_IF[x](rest[i + 1]))):
             o[x] = rest[i + 1]
             i += 2
             continue

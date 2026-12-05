@@ -38,7 +38,13 @@ and brings the file home:
   pinned without - checked against Glide's own source; every RESULT says
   what was asked, and the host passes the options to the right sessions and
   fails one whose RESULT does not show them; every say() has an argument
-  for every conversion.
+  for every conversion. Its review: fill_quad drawn through a recording
+  grDrawTriangle; the texture slot refusing a zero size BEFORE dividing by
+  it (tex_align / tex_slot, run); --tex's value consumed by glidelab's argv
+  loop, compiled and run; and lab_run's table of value-taking options checked
+  against every lab's argv loop - and against glidelab's, run - since an
+  option it did not know read its value as the mode and under-budgeted a
+  `cycle` run's EXECW.
 
 Nothing here touches the network: the agent is a fake.
 """
@@ -58,6 +64,7 @@ TOOLS = KMD / "tools"
 sys.path.insert(0, str(TOOLS))
 
 import glidelab_run  # noqa: E402
+import lab_run  # noqa: E402
 import mode_sweep  # noqa: E402
 
 GLIDELAB = (TOOLS / "glidelab.c").read_text()
@@ -1022,9 +1029,12 @@ def test_glidelab_fill_cases_set_d3dprobes_state_in_glides_terms():
                        ("GR_PARAM_Z", 8, "g_fill_zt ?"), ("GR_PARAM_Q", 12, "g_fill_tex ?"),
                        ("GR_PARAM_ST0", 16, "g_fill_tex ?"), ("GR_PARAM_ST1", 16, "g_fill_tex >= 2 ?")):
         assert f"p_grVertexLayout({p}, {off}, {on}" in st, p
-    # s = x, t = y over the window rectangle: 1:1 on a 256-texel texture
+    # s = x, t = y over the window rectangle: 1:1 on a 256-texel texture - every
+    # vertex (compiled and drawn: test_fill_quad_is_the_window_rectangle_mapped_1to1)
     q = _flat(_func(GLIDELAB, "static void fill_quad(float ooz)"))
-    assert "v1 = { w, 0, ooz, 1.0f, w, 0 }" in q and "v2 = { w, h, ooz, 1.0f, w, h }" in q
+    for v in ("v0 = { 0, 0, ooz, 1.0f, 0, 0 }", "v1 = { w, 0, ooz, 1.0f, w, 0 }",
+              "v2 = { w, h, ooz, 1.0f, w, h }", "v3 = { 0, h, ooz, 1.0f, 0, h }"):
+        assert v in q, v
     # Z: the z-buffer, LEQUAL, written - set before any clear (grBufferClear
     # clears the depth buffer only while it is on and written)
     zt = st.index("if (g_fill_zt) {")
@@ -1296,6 +1306,23 @@ def test_the_fill_cases_reach_the_fill_session_and_no2ppc_every_session(tmp_path
     assert "error" not in res
 
 
+@pytest.mark.parametrize("tex", glidelab_run.FILL_TEX)
+def test_each_tex_value_reaches_the_fill_command_line_as_asked(tmp_path, tex):
+    """--tex N on the host is `--tex N` on glidelab's command line, for every N
+    (review 2026-12-04: only 2 was pinned, so a passthrough that dropped or
+    rewrote 1 passed the suite and failed only on a box); 0, the flat case,
+    is no option at all - the command line of the rows before."""
+    a = _args(tmp_path, *(("--tex", str(tex)) if tex else ()))
+    box = FakeBox({FILL_LOG: _fill_log(tex=tex, zt=0, point=0, no2ppc=0)})
+    res = asyncio.run(glidelab_run.run_mode(box, a, "fill"))
+    toks = box.timeline[box.at("EXECW")].split()
+    if tex:
+        assert toks.count("--tex") == 1 and toks[toks.index("--tex") + 1] == str(tex)
+    else:
+        assert "--tex" not in toks
+    assert "error" not in res and res["tex"] == tex
+
+
 def test_a_default_command_line_is_exactly_as_before(tmp_path):
     a = _args(tmp_path)
     box = FakeBox({FILL_LOG: UNTRACED_LOG})
@@ -1340,3 +1367,279 @@ def test_a_result_that_does_not_show_the_case_asked_fails_the_session(monkeypatc
         elif x.startswith("--"):
             want[x[2:]] = 1
     assert _main(monkeypatch, tmp_path, FakeBox({FILL_LOG: _fill_log(**want)}), argv + list(asked)) == 0
+
+
+# ---- review 2026-12-04: what the fill cases' review found ------------------------------
+# fill_quad drawn through a recording grDrawTriangle (all four vertices - two
+# were pinned); the texture slot, which divided by grTexTextureMemRequired's
+# answer BEFORE refusing a zero one (now tex_align / tex_slot, run here, and
+# do_texmem's identical division with them); --tex's value consumed by
+# glidelab's argv loop, compiled and run; and lab_run's mirror of the labs'
+# argv loops - a value-taking option it did not know read its VALUE as the
+# MODE, so glidelab `cycle --cycles 3 --tex 0` was budgeted as 2 switches, not
+# 6, and the EXECW's tree kill could land mid-session and revert a mode unpaced.
+
+PACE_H = (TOOLS / "vcr_pace.h").read_text()
+O_STRUCT = re.search(r"static struct \{[^}]*\} O = \{[^}]*\};", GLIDELAB).group(0)
+
+
+def _cc_or_skip(what):
+    cc = shutil.which("gcc") or shutil.which("cc")
+    if cc is None:
+        pytest.skip(f"no host C compiler - {what} NOT run")
+    return cc
+
+
+def _build(cc, d, name, body, *flags):
+    src, exe = Path(d) / f"{name}.c", Path(d) / name
+    src.write_text(body)
+    r = subprocess.run([cc, "-Wall", "-Werror", *flags, "-o", str(exe), str(src)],
+                       capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    return exe
+
+
+def test_fill_quad_is_the_window_rectangle_mapped_1to1(tmp_path):
+    """fill_quad compiled, with a grDrawTriangle that records what it is
+    handed: two triangles that tile 0..w x 0..h exactly (three corners each,
+    sharing a diagonal), and at every vertex s = x, t = y, oow 1 and the ooz
+    it was given - d3dprobe's 1:1 mapping. One wrong vertex is a --tex row
+    that measured another mapping under the same label: its RESULT still says
+    tex 1, so the host's echo check cannot see it."""
+    cc = _cc_or_skip("fill_quad")
+    body = "\n".join((
+        "#include <stdio.h>",
+        O_STRUCT,
+        re.search(r"typedef struct \{ float x, y, ooz, oow, s, t; \} fvtx;", GLIDELAB).group(0),
+        "static void rec(const void *a, const void *b, const void *c)",
+        "{ const void *v[3] = { a, b, c }; int k;",
+        "  for (k = 0; k < 3; k++) { const fvtx *p = v[k];",
+        '    printf("%.9g %.9g %.9g %.9g %.9g %.9g\\n", p->x, p->y, p->ooz, p->oow, p->s, p->t); }',
+        '  printf("--\\n"); }',
+        "static void (*p_grDrawTriangle)(const void *, const void *, const void *) = rec;",
+        _func(GLIDELAB, "static void fill_quad(float ooz)"),
+        "int main(void) {",
+        '  O.w = 1280; O.h = 1024; fill_quad(58981.5f); printf("==\\n");',
+        "  O.w = 640; O.h = 480; fill_quad(0.25f);",
+        "  return 0; }"))
+    out = subprocess.run([str(_build(cc, tmp_path, "q", body))], capture_output=True, text=True,
+                         check=True).stdout
+    calls = out.split("==\n")
+    assert len(calls) == 2, out
+    for (w, h, ooz), call in zip(((1280, 1024, 58981.5), (640, 480, 0.25)), calls):
+        corners = {(0, 0), (w, 0), (w, h), (0, h)}
+        tris = [[tuple(float(x) for x in ln.split()) for ln in t.strip().splitlines()]
+                for t in call.split("--\n") if t.strip()]
+        assert len(tris) == 2 and all(len(t) == 3 for t in tris), call
+        for x, y, z, oow, s, t in (v for tri in tris for v in tri):
+            assert (s, t, oow, z) == (x, y, 1.0, ooz), (w, h, (x, y, z, oow, s, t))
+            assert (x, y) in corners, (w, h, (x, y))
+        a, b = ({v[:2] for v in tri} for tri in tris)
+        shared = sorted(a & b)
+        assert len(a) == len(b) == 3 and a | b == corners and len(shared) == 2, (a, b)
+        (x0, y0), (x1, y1) = shared
+        assert x0 != x1 and y0 != y1, shared   # a diagonal: no overlap, no gap
+
+
+def test_a_texture_slot_refuses_a_zero_size_before_it_divides_by_it(tmp_path):
+    """tex_align / tex_slot compiled and run. fill's room check once stood
+    AFTER `(a + need - 1) / need * need`, so a Glide that sized the checker at
+    0 bytes was an integer-divide crash with no RESULT, not the refusal the
+    check meant; do_texmem divided the same way. Both go through the helpers
+    now, which refuse first - and refuse an address the rounding would wrap."""
+    st = _blank(_func(GLIDELAB, "static int fill_cases_state(void)"))
+    assert "if (!tex_slot(lo, hi, need, &a)) {" in st and "/ need" not in st
+    tm = _blank(_func(GLIDELAB, "static int do_texmem(void)"))
+    assert tm.index("if (!tex_align(lo, need, &lo)) {") < tm.index("/ need")
+    # a RESULT error (blanked here) and rc 9; main's paced close takes the board
+    assert re.search(r"if \(!tex_align\(lo, need, &lo\)\) \{\s*say\([^;]*\);\s*free\(fb\);\s*"
+                     r"return 9;\s*\}", tm)
+    assert _blank(GLIDELAB).count("/ need * need") == 1         # tex_align's, after its check
+    cc = _cc_or_skip("tex_align / tex_slot")
+    body = "\n".join((
+        "#include <stdio.h>",
+        "typedef unsigned int FxU32;",                            # 32 bits, as on the box
+        _func(GLIDELAB, "static int tex_align(FxU32 lo, FxU32 need, FxU32 *at)"),
+        _func(GLIDELAB, "static int tex_slot(FxU32 lo, FxU32 hi, FxU32 need, FxU32 *at)"),
+        "static void s(const char *k, FxU32 lo, FxU32 hi, FxU32 need)",
+        "{ FxU32 at = 0x5a5a5a5au; int ok = tex_slot(lo, hi, need, &at);",
+        '  printf("%s=%d:%08x\\n", k, ok, at); }',
+        "static void al(const char *k, FxU32 lo, FxU32 need)",
+        "{ FxU32 at = 0x5a5a5a5au; int ok = tex_align(lo, need, &at);",
+        '  printf("%s=%d:%08x\\n", k, ok, at); }',
+        "int main(void) {",
+        '  s("base", 0, 0x1ffff8, 0x20000); s("unaligned", 8, 0x1ffff8, 0x20000);',
+        '  s("aligned", 0x40000, 0x1ffff8, 0x20000); s("exact", 0, 0x20000, 0x20000);',
+        '  s("need0", 0, 0x1ffff8, 0); s("small", 0, 0x1ffff, 0x20000);',
+        '  s("past", 0x1e0001, 0x1ffff8, 0x20000); s("maxzero", 0, 0, 0x20000);',
+        '  s("wrap", 0xfffe0001u, 0xffffffffu, 0x20000);',
+        '  al("a_need0", 5, 0); al("a_top", 0xffffffffu, 1); al("a_wrap", 0xffffffffu, 2);',
+        '  al("a_up", 0x20001, 0x20000);',
+        "  return 0; }"))
+    r = subprocess.run([str(_build(cc, tmp_path, "slot", body))], capture_output=True, text=True)
+    assert r.returncode == 0, f"died ({r.returncode}) - a division by a zero size? {r.stderr}"
+    got = dict(ln.split("=", 1) for ln in r.stdout.splitlines())
+    untouched = "0:5a5a5a5a"
+    assert got == {"base": "1:00000000", "unaligned": "1:00020000", "aligned": "1:00040000",
+                   "exact": "1:00000000",
+                   # refused, and nothing stored: no size, no room, aligned up past
+                   # the top (hi - a would wrap and read as room), grTexMaxAddress's
+                   # 0 for a lost context, a rounding past 4 GB
+                   "need0": untouched, "small": untouched, "past": untouched,
+                   "maxzero": untouched, "wrap": untouched,
+                   "a_need0": untouched, "a_top": "1:ffffffff", "a_wrap": untouched,
+                   "a_up": "1:00040000"}
+
+
+def _glidelab_argv_harness():
+    """glidelab.c's argv loop exactly as main() has it, with what it uses:
+    main's own declarations, O, the file-scope variables the loop names, the
+    static functions it calls (parse_trace, parse_tex, vcr_pace.h's --pace
+    parse) - and a print of what it read."""
+    main = _func(GLIDELAB, "int main(int argc, char **argv)")
+    decls = main[main.index("{") + 1:main.index("SetErrorMode(")]
+    loop = _block(main, main.index("for (i = 1; i < argc; i++) {"))
+    used = set(re.findall(r"\bg_\w+", _blank(loop)))
+    statics = [ln for ln in re.findall(r"^static [^({\n]*;.*$", GLIDELAB, re.M)
+               if used & set(re.findall(r"\bg_\w+", ln.split(";")[0]))]
+    fns = []
+    for name in sorted(set(re.findall(r"\b([A-Za-z_]\w*)\s*\(", _blank(loop)))):
+        for src in (GLIDELAB, PACE_H):
+            m = re.search(rf"^static [^\n(]*\b{name}\([^\n]*\)[ \t]*$", src, re.M)
+            if m:
+                fns.append(_func(src[m.start():], m.group(0).rstrip()))
+                break
+    shows = (("mode", "%s", "O.mode"), ("res", "%s", "O.res"), ("hz", "%d", "O.hz"),
+             ("cfg", "%d", "O.cfg"), ("cycles", "%d", "O.cycles"), ("frames", "%d", "O.frames"),
+             ("layers", "%d", "O.layers"), ("dll", "%s", "O.dll"), ("lower", "%d", "O.lower"),
+             ("trace", "%d", "O.trace"), ("tex", "%d", "g_fill_tex"), ("zt", "%d", "g_fill_zt"),
+             ("point", "%d", "g_fill_point"), ("no2ppc", "%d", "g_no2ppc"),
+             ("jitter", "%d", "g_aa_jitter_zero"),
+             ("maplog", "%s", 'g_maplog ? g_maplog : "(null)"'),
+             ("bad_tex", "%s", 'bad_tex ? bad_tex : "(null)"'),
+             ("bad_trace", "%s", 'bad_trace ? bad_trace : "(null)"'),
+             ("bad_pace", "%s", 'bad_pace ? bad_pace : "(null)"'), ("log", "%s", "g_logpath"))
+    return "\n".join([
+        "#include <stdio.h>", "#include <stdlib.h>", "#include <string.h>",
+        "typedef void *HWND, *HMODULE; typedef unsigned int FxU32; typedef unsigned long DWORD;",
+        "#define MAX_PATH 260",
+        *re.findall(r"^#define GLIDELAB_\w+ .*$", GLIDELAB, re.M),
+        re.search(r"^#define VCR_PACE_MAX_MS .*$", PACE_H, re.M).group(0),
+        "static DWORD g_vcr_pace_ms = 3000;",
+        O_STRUCT, *statics, *fns,
+        "int main(int argc, char **argv)", "{", decls, loop,
+        *(f'    printf("{k}={f}\\n", {e});' for k, f, e in shows),
+        "    return 0;", "}"])
+
+
+@pytest.fixture(scope="module")
+def glidelab_argv(tmp_path_factory):
+    """glidelab's argv loop, compiled: run(argv) -> {what it read}."""
+    cc = _cc_or_skip("glidelab's argv loop")
+    exe = _build(cc, tmp_path_factory.mktemp("argv"), "argv", _glidelab_argv_harness(),
+                 "-Wno-unused-variable", "-Wno-unused-but-set-variable")
+
+    def run(argv):
+        out = subprocess.run([str(exe), *argv], capture_output=True, text=True, check=True).stdout
+        return dict(ln.split("=", 1) for ln in out.splitlines())
+    return run
+
+
+def test_glidelab_consumes_the_tex_value_and_never_reads_it_as_the_mode(glidelab_argv):
+    """`--tex 1` is one option, not --tex and a mode called "1": a loop that
+    left the value behind made every textured fill session `glidelab 1` - one
+    the fill-options refusal then turns away on the box (review 2026-12-04)."""
+    def read(*argv):
+        r = glidelab_argv(list(argv))
+        return r["mode"], r["tex"], r["bad_tex"]
+    assert read("cycle") == ("cycle", "0", "(null)")
+    assert read("fill", "--tex", "1") == ("fill", "1", "(null)")
+    assert read("bands", "--tex", "2") == ("bands", "2", "(null)")
+    assert read("--tex", "0", "fill") == ("fill", "0", "(null)")
+    # a refused value is consumed as well: never stored, never the mode
+    assert read("fill", "--tex", "9") == ("fill", "0", "9")
+    assert read("fill", "--tex", "--zt") == ("fill", "0", "--zt")
+    assert glidelab_argv(["fill", "--tex", "--zt"])["zt"] == "0"   # the option it ate: not applied
+    assert read("fill", "--tex") == ("fill", "0", "")              # nothing after it: refused
+    r = glidelab_argv(["fill", "--zt", "--point", "--no2ppc", "--tex", "1", "--res", "1024x768"])
+    assert (r["mode"], r["zt"], r["point"], r["no2ppc"], r["tex"], r["res"]) == \
+        ("fill", "1", "1", "1", "1", "1024x768")
+
+
+def _atoi(s):
+    """C's atoi, to compare what the two read."""
+    m = re.match(r"\s*([+-]?\d+)", s)
+    return int(m.group(1)) if m else 0
+
+
+def test_lab_run_reads_a_glidelab_command_line_as_glidelab_does(glidelab_argv):
+    """lab_run plans the switches and sizes the EXECW from the mode, --cycles,
+    --res and --refresh it reads off the lab's command line (lab_argv). Every
+    option of glidelab's argv loop - followed by a value it takes, one it
+    refuses, an option where the value should be, and by nothing - read by
+    the loop itself (compiled) and by lab_argv: the same four answers."""
+    main = _func(GLIDELAB, "int main(int argc, char **argv)")
+    loop = _block(main, main.index("for (i = 1; i < argc; i++) {"))
+    opts = sorted(set(re.findall(r'!strcmp\(a, "(--[\w-]+)"\)', loop)))
+    assert {"--tex", "--trace", "--aa-jitter", "--maplog", "--cycles", "--res",
+            "--refresh"} <= set(opts)
+    vectors = [[]] + [vec for o in opts for vec in
+                      [["cycle", o, v, "--cycles", "3", "--res", "1024x768"]
+                       for v in ("3", "zero", "-1", "", "--res")]
+                      + [["cycle", "--res", "1024x768", o]]]
+    bad = []
+    for vec in vectors:
+        c, p = glidelab_argv(vec), lab_run.lab_argv("glidelab", vec)
+        want = (c["mode"], c["res"], int(c["hz"]), int(c["cycles"]))
+        got = (p["mode"], p["--res"], _atoi(p["--refresh"]), _atoi(p["--cycles"]))
+        if got != want:
+            bad.append(f"  {vec}: glidelab (mode, res, Hz, cycles) {want}, lab_run {got}")
+    assert not bad, ("lab_run.VALUE_OPTS / VALUE_IF read these otherwise than glidelab.c's "
+                     "argv loop:\n" + "\n".join(bad))
+    # the case the review found, planned as glidelab will run it
+    for extra in (["--tex", "0"], ["--trace", "1"], ["--aa-jitter", "zero"],
+                  ["--maplog", r"C:\vcr\glidelab\m.log"]):
+        sw, _, _, why = lab_run.lab_plan("glidelab", ["cycle", "--cycles", "3"] + extra)
+        assert why is None and sw == glidelab_run.glide_switches("cycle", 3) == 6, extra
+
+
+def _value_options(src):
+    """{option: whether it takes the next argument}, read off a lab's argv loop
+    (`... && v) { ...; i++; }`, or gdilab's `argv[++i]`)."""
+    main = _func(src, "int main(int argc, char **argv)")
+    loop = _block(main, main.index("for (i = 1; i < argc; i++) {"))
+    found = list(re.finditer(r'!strcmp\((?:a|argv\[i\]), "(--[\w-]+)"\)', loop))
+    out = {}
+    for m, nxt in zip(found, found[1:] + [None]):
+        branch = _blank(loop[m.start():nxt.start() if nxt else len(loop)])
+        out[m.group(1)] = bool(re.search(r"\bi\+\+|argv\[\+\+i\]", branch))
+    return out
+
+
+@pytest.mark.parametrize("lab", sorted(lab_run.LABS))
+def test_lab_run_knows_every_option_of_every_lab_that_takes_a_value(lab):
+    """lab_run's table of value-taking options covers each lab it runs: one
+    missing reads its value as the MODE (glidelab's --tex, --trace,
+    --aa-jitter and --maplog; d3dprobe's --fill, --tex, --minify, --zfmt;
+    ddlab's --src, --work-us, --zbits were), and a switch listed there would
+    swallow the mode after it."""
+    opts = _value_options((TOOLS / f"{lab}.c").read_text())
+    assert opts and any(opts.values()), lab
+    wrong = [f"{o} {'takes a value - add it to VALUE_OPTS (or VALUE_IF)' if takes else 'is a switch - take it out of VALUE_OPTS / VALUE_IF'}"
+             for o, takes in opts.items()
+             if takes != (o in lab_run.VALUE_OPTS or o in lab_run.VALUE_IF)]
+    assert not wrong, f"lab_run.py does not mirror {lab}.c's argv loop: {wrong}"
+
+
+def test_every_entry_of_lab_runs_table_is_a_value_option_of_some_lab():
+    takes = {}
+    for lab in lab_run.LABS:
+        for o, t in _value_options((TOOLS / f"{lab}.c").read_text()).items():
+            takes.setdefault(o, set()).add(t)
+    # a switch in one lab and a value in another: one table cannot mirror both
+    assert not [o for o, t in takes.items() if len(t) > 1], takes
+    stale = [o for o in (*lab_run.VALUE_OPTS, *lab_run.VALUE_IF) if takes.get(o) != {True}]
+    assert not stale, f"lab_run lists options no lab reads with a value: {stale}"
+    # the conditional two are glidelab's (their conditions: the compiled loop above)
+    gl = _value_options(GLIDELAB)
+    assert set(lab_run.VALUE_IF) == {"--aa-jitter", "--maplog"} and all(gl[o] for o in lab_run.VALUE_IF)
