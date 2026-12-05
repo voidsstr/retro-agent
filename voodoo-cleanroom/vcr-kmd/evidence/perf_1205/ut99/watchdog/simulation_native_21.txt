@@ -1,0 +1,81 @@
+# install-agent-watchdog.py 192.168.1.124 --simulate --verbose - agentwd 2.1, exe md5 1171bafd98a1d6eb27f768406c7a8beb, 2026-12-05 16:54 (the batch loop still supervising and the native watchdog not yet installed, so one_copy_guard is skipped here)
+  PASS  defaults                   
+        2026-12-05 16:54:19 SIMEND
+  PASS  healthy                    
+        2026-12-05 16:54:19 SIMEND
+  PASS  gone                       
+        2026-12-05 16:54:20 first look: gone, second look: gone - starting it
+        2026-12-05 16:54:20   process listing: no wdsim_noimage.exe among 26 processes
+        2026-12-05 16:54:20 SIM-START
+        2026-12-05 16:54:20   the looks took 0 and 0 ms, 1000 ms apart
+        2026-12-05 16:54:20 SIMEND
+  PASS  notlistening               
+        2026-12-05 16:54:21 listed but not listening on two looks 1 s apart - killing it
+        2026-12-05 16:54:21   retro_agent.exe pid 1204 listed (1); listening ports: 445 135 9897 9898 1026 139
+        2026-12-05 16:54:21 SIM-KILL
+        2026-12-05 16:54:24 the killed agent is still listed after 3 s - starting one anyway
+        2026-12-05 16:54:24 SIM-START
+        2026-12-05 16:54:24   the looks took 0 and 0 ms, 1000 ms apart
+        2026-12-05 16:54:24 SIMEND
+  PASS  listing_fails              
+        2026-12-05 16:54:25 first look: unknown, second look: no usable answer - left alone
+        2026-12-05 16:54:25   process listing: no usable answer (error 50, 0 listed)
+        2026-12-05 16:54:25   the looks took 0 and 0 ms, 1000 ms apart
+        2026-12-05 16:54:25 SIMEND
+  PASS  walk_ends_early            
+        2026-12-05 16:54:26 first look: unknown, second look: no usable answer - left alone
+        2026-12-05 16:54:26   process listing: no usable answer (error 8, 5 listed)
+        2026-12-05 16:54:26   the looks took 0 and 0 ms, 1000 ms apart
+        2026-12-05 16:54:26 SIMEND
+  PASS  tcptable_fails             
+        2026-12-05 16:54:27 first look: unknown, second look: no usable answer - left alone
+        2026-12-05 16:54:27   retro_agent.exe pid 1204 listed (1); TCP table: no usable answer (error 50)
+        2026-12-05 16:54:27   the looks took 0 and 0 ms, 1000 ms apart
+        2026-12-05 16:54:27 SIMEND
+  PASS  tcptable_empty             
+        2026-12-05 16:54:28 first look: unknown, second look: no usable answer - left alone
+        2026-12-05 16:54:28   retro_agent.exe pid 1204 listed (1); TCP table: no usable answer (no LISTEN row at all)
+        2026-12-05 16:54:28   the looks took 0 and 0 ms, 1000 ms apart
+        2026-12-05 16:54:28 SIMEND
+  PASS  false_alarm_gone           
+        2026-12-05 16:54:29 first look: gone, second look 1 s later: serving - left alone
+        2026-12-05 16:54:29   process listing: no wdsim_noimage.exe among 26 processes
+        2026-12-05 16:54:29   the looks took 0 and 0 ms, 1000 ms apart
+        2026-12-05 16:54:29 SIMEND
+  PASS  false_alarm_listen         
+        2026-12-05 16:54:30 first look: notlistening, second look 1 s later: serving - left alone
+        2026-12-05 16:54:30   retro_agent.exe pid 1204 listed (1); listening ports: 445 135 9897 9898 1026 139
+        2026-12-05 16:54:30   the looks took 16 and 0 ms, 1000 ms apart
+        2026-12-05 16:54:30 SIMEND
+  PASS  gone_then_notlistening     
+        2026-12-05 16:54:31 first look: gone, second look: notlistening - not the same verdict twice, left alone
+        2026-12-05 16:54:31   process listing: no wdsim_noimage.exe among 26 processes
+        2026-12-05 16:54:31   retro_agent.exe pid 1204 listed (1); listening ports: 445 135 9897 9898 1026 139
+        2026-12-05 16:54:31   the looks took 0 and 0 ms, 1000 ms apart
+        2026-12-05 16:54:31 SIMEND
+  PASS  unknown_then_notlistening  
+        2026-12-05 16:54:32 first look: unknown, second look: notlistening - not the same verdict twice, left alone
+        2026-12-05 16:54:32   retro_agent.exe pid 1204 listed (1); TCP table: no usable answer (error 50)
+        2026-12-05 16:54:32   retro_agent.exe pid 1204 listed (1); listening ports: 445 135 9897 9898 1026 139
+        2026-12-05 16:54:32   the looks took 0 and 0 ms, 1000 ms apart
+        2026-12-05 16:54:32 SIMEND
+  PASS  notlistening_then_gone     
+        2026-12-05 16:54:33 first look: notlistening, second look: gone - starting it
+        2026-12-05 16:54:33   process listing: no wdsim_noimage.exe among 26 processes
+        2026-12-05 16:54:33 SIM-START
+        2026-12-05 16:54:33   the looks took 0 and 0 ms, 1000 ms apart
+        2026-12-05 16:54:33 SIMEND
+  SKIP  one_copy_guard             no installed watchdog holds the mutex - run --simulate again after the install
+  PASS  armed_look_override        
+        2026-12-05 16:54:34 REFUSED: an armed watchdog may not override a look or set -iterations (-sim only) - agentwd 2.1 (pid 300) exits without looking
+  PASS  armed_iterations           
+        2026-12-05 16:54:34 REFUSED: an armed watchdog may not override a look or set -iterations (-sim only) - agentwd 2.1 (pid 1924) exits without looking
+  PASS  armed_first_look_at_once   
+        2026-12-05 16:54:34 REFUSED: an armed watchdog may not run with a first look under 30 s - agentwd 2.1 (pid 1928) exits without looking
+  PASS  armed_recheck_in_ms        
+        2026-12-05 16:54:34 REFUSED: an armed watchdog may not run with a recheck under 20 s - agentwd 2.1 (pid 1144) exits without looking
+  PASS  bad_number                 
+        2026-12-05 16:54:34 REFUSED: -period 20s is not a millisecond count - agentwd 2.1 (pid 1472) exits without looking
+  PASS  unknown_argument           
+        2026-12-05 16:54:34 REFUSED: unknown argument -bogus - agentwd 2.1 (pid 1896) exits without looking
+  19/19 simulation cases decided correctly

@@ -1,0 +1,10 @@
+2026-12-05 16:55:00 agentwd 2.1 started (pid 1132): watching retro_agent.exe:9898; first look in 30 s, then every 30 s; recheck 20 s; gone-wait 30 s; agent C:\RETRO_AGENT\retro_agent.exe
+2026-12-05 16:56:50 first look: gone, second look: gone - starting it
+2026-12-05 16:56:50   process listing: no retro_agent.exe among 24 processes
+2026-12-05 16:56:50   started C:\RETRO_AGENT\retro_agent.exe as pid 1980
+2026-12-05 16:56:50   the looks took 0 and 0 ms, 20000 ms apart
+2026-12-05 16:57:40 listed but not listening on two looks 20 s apart - killing it
+2026-12-05 16:57:40   retro_agent.exe pid 200 listed (1); listening ports: 445 135 1026 139
+2026-12-05 16:57:40   gone 0 ms after the kill
+2026-12-05 16:57:40   started C:\RETRO_AGENT\retro_agent.exe as pid 1332
+2026-12-05 16:57:40   the looks took 0 and 0 ms, 20000 ms apart

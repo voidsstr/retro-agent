@@ -23,6 +23,9 @@ The defects, in the order they were found:
 
 import csv
 import importlib.util
+import re
+import shutil
+import struct
 import sys
 from pathlib import Path
 
@@ -310,175 +313,543 @@ def test_the_watchdog_is_a_separate_run_value_from_the_agent(watchdog):
     assert watchdog.RUN_VAL != "RetroAgent"
 
 
+def _wd_src(watchdog):
+    """agentwd.c with its comments removed: what the program DOES, not what its
+    comments explain (they name tasklist, ping and taskkill on purpose)."""
+    import re as _re
+    src = watchdog.SOURCE.read_text()
+    src = _re.sub(r"/\*.*?\*/", "", src, flags=_re.S)
+    return _re.sub(r"//[^\n]*", "", src)
+
+
+def _calls_only(src):
+    """`src` with string literals blanked, so a log message that NAMES an API
+    ("TerminateProcess(pid %lu) failed") is not counted as a call to it."""
+    import re as _re
+    return _re.sub(r'"(?:\\.|[^"\\])*"', '""', src)
+
+
+def _c_function(src, name):
+    """The body of a top-level C function in `src` (brace-matched)."""
+    import re as _re
+    m = _re.search(r"\n[^\n;]*\b" + name + r"\s*\([^;{]*\)\s*\{", src)
+    assert m, name
+    i, depth = m.end() - 1, 0
+    for j in range(i, len(src)):
+        depth += {"{": 1, "}": -1}.get(src[j], 0)
+        if depth == 0:
+            return src[i:j + 1]
+    raise AssertionError(f"unbalanced {name}")
+
+
 def test_the_watchdog_never_puts_a_password_in_argv(watchdog):
-    """The reason this is a Run-key loop and not `schtasks /ru <user> /rp
+    """The reason this is a Run-key program and not `schtasks /ru <user> /rp
     <password>`. The console password is a documented fleet convention rather
     than a secret, but argv lands in transcripts regardless."""
     # Only what actually reaches the box - the module docstring EXPLAINS why
     # /rp is avoided, and scanning it fails the test for saying so.
-    shipped = watchdog.WATCHDOG + watchdog.WD_PATH + watchdog.RUN_KEY + watchdog.RUN_VAL
+    shipped = watchdog.RUN_DATA + watchdog.WD_EXE + watchdog.RUN_KEY + watchdog.RUN_VAL + _wd_src(watchdog)
     assert "/rp" not in shipped
     assert "password" not in shipped.lower()
     assert "schtasks" not in shipped.lower()
 
 
-def test_the_watchdog_relaunches_detached_and_keeps_looping(watchdog):
-    """`start ""` so the loop does not block on the agent it just started, and
-    a goto so one restart is not the end of the supervision."""
-    assert 'start ""' in watchdog.WATCHDOG
-    assert "goto loop" in watchdog.WATCHDOG
-    assert "ping -n" in watchdog.WATCHDOG, "XP's shell has no `timeout` command"
+# --- 2026-12-05: a native program, because the batch loop made games stutter -
+# The batch loop started six processes every 90 s (ping, tasklist - which wakes
+# WMI - find, netstat, find, findstr). On .124 a CPU-bound spinner lost 15-23 ms
+# slices for 2-5 s at every tick: 47 gaps (max 22.8 ms) in 200 s with the loop,
+# 1 gap of 4.8 ms without it (voodoo-cleanroom/vcr-kmd/evidence/perf_1205/ut99/).
+# The decisions are pinned by tests/native/test_agentwd.c (agent/shared/
+# agentwd.h); these pin the Win32 half and the installer, and
+# `install-agent-watchdog.py <ip> --simulate` runs the shipped exe on the box.
+
+def test_the_watchdog_starts_nothing_to_look(watchdog):
+    """The stutter fix itself: no tool is started to take a look. The one
+    process the watchdog may create is the agent, in start_agent()."""
+    src = _wd_src(watchdog)
+    for spawn in ("WinExec", "ShellExecute", "system(", "_spawn", "_popen", "CreateProcessW"):
+        assert spawn not in src, spawn
+    assert _calls_only(src).count("CreateProcessA(") == 1
+    assert "CreateProcessA(" in _calls_only(_c_function(src, "start_agent"))
+    for tool in ("tasklist", "netstat", "ping", "findstr", "cmd.exe", "wmic"):
+        assert tool not in src.lower(), tool
+    assert "CreateToolhelp32Snapshot" in _c_function(src, "list_agent")
+    assert "GetTcpTable" in src and "LoadLibraryA(\"iphlpapi.dll\")" in src
 
 
-def test_the_watchdog_batch_is_crlf(watchdog):
-    """A LF-only .cmd is not reliably parsed by XP's command processor."""
-    assert "\r\n" in watchdog.WATCHDOG
-    assert "\n" not in watchdog.WATCHDOG.replace("\r\n", "")
-
-
-def test_the_watchdog_starts_minimized_and_never_twice(watchdog):
-    """Measured on .124 (2026-09-29): a bare .cmd in the Run key opened the loop
-    in a normal console window at every logon, over the desktop icons. The Run
-    data starts it minimized, install() reads the DATA back (the old bare path
-    is still "present" by name), and a running loop is not started twice: since
-    2026-12-04 install() stops every running loop by PID before it starts the
-    new one, and fails unless exactly one runs afterwards."""
-    import inspect
-    assert watchdog.RUN_DATA == r"cmd /c start /min " + watchdog.WD_PATH
-    src = inspect.getsource(watchdog.install)
-    assert "REG_SZ {RUN_DATA}" in src and "if got != RUN_DATA:" in src
-    assert src.index("await stop_loops(ip)") < src.index('LAUNCH {RUN_DATA}') < src.index("len(pids) != 1")
-    # remove() deletes the VALUE: the agent's REGDELETE only deletes keys
-    rm = inspect.getsource(watchdog.remove)
-    assert "REGDELETE HKLM" not in rm and "reg delete" in rm and "/v {RUN_VAL}" in rm
-    assert watchdog.run_data_of('{"values":[{"name":"RetroAgentWD","data":"x"}]}') == "x"
-    assert watchdog.run_data_of('{"values":[]}') is None
-
-
-def test_the_watchdog_logs_every_restart(watchdog):
-    """A supervisor that silently fixes things hides how often the driver
-    wedges - which is the measurement this campaign is actually for."""
-    assert ">>" in watchdog.WATCHDOG and "agentwd.log" in watchdog.WATCHDOG
-
-
-# --- 2026-12-04: the watchdog acts only on positive evidence, seen twice ----
-# The first loop treated "tasklist printed no retro_agent.exe line" as "gone"
-# and answered with taskkill /f. On .124 it killed the agent 1 s after boot
-# (not listening YET) and again during a Halo timedemo on the 255 MB box (the
-# process existed: the copy it started found its mutex held). These pin the
-# rules; `install-agent-watchdog.py <ip> --simulate` proves the decisions on
-# the box itself, since only cmd.exe can say what a batch file does.
-
-def _wd_lines(watchdog):
-    return watchdog.WATCHDOG.split("\r\n")
+def test_the_watchdog_yields_to_games_and_starts_the_agent_at_normal_priority(watchdog):
+    """IDLE priority, set only AFTER the start line is written (an IDLE thread
+    on a busy single core may wait seconds for its first slice). A child of an
+    IDLE-class process inherits IDLE unless a class is passed, which would leave
+    the agent unable to serve while a game runs - so NORMAL_PRIORITY_CLASS is
+    explicit. And the agent's new console is minimized WITHOUT activation, so a
+    restart mid-game cannot pull the focus out of a fullscreen game. The comment
+    must not promise more than XP does: the balance-set manager still runs a
+    starved IDLE thread at priority 15 (2026-12-05 review)."""
+    src = _wd_src(watchdog)
+    assert "SetPriorityClass(GetCurrentProcess(), IDLE_PRIORITY_CLASS)" in src
+    main = _c_function(src, "WinMain")
+    assert main.index('started (pid %lu)') < main.index("IDLE_PRIORITY_CLASS")
+    start = _c_function(src, "start_agent")
+    assert "NORMAL_PRIORITY_CLASS" in start and "CREATE_NEW_CONSOLE" in start
+    assert "SW_SHOWMINNOACTIVE" in start and "STARTF_USESHOWWINDOW" in start
+    raw = watchdog.SOURCE.read_text()
+    assert "never preempted" not in raw and "balance-set manager" in raw
 
 
 def test_the_watchdog_sleeps_before_its_first_look(watchdog):
     """At boot the agent listens ~16 s after the Run key starts it; a look at
-    once reads that as a wedge and kills a healthy agent."""
-    lines = _wd_lines(watchdog)
-    assert lines[lines.index(":loop") + 1] == "ping -n 91 127.0.0.1 >nul"
+    once reads that as a wedge and kills a healthy agent (.124, 11:02)."""
+    main = _c_function(_wd_src(watchdog), "WinMain")
+    first_sleep = main.index("Sleep(first)")
+    assert first_sleep < main.index("for (;;)") < main.index("look(&g_look[0]")
+    assert "first = g_firstlook == FIRSTLOOK_ONE_PERIOD ? g_period : g_firstlook" in main
 
 
-def test_the_watchdog_kills_only_after_two_notlistening_looks(watchdog):
-    """One taskkill, reachable only past: look 2 not ok / unknown / gone, and
-    look 1 notlistening. A 'gone' verdict never kills anything."""
-    lines = _wd_lines(watchdog)
-    kills = [i for i, l in enumerate(lines) if "taskkill" in l]
-    assert len(kills) == 1
-    order = ["call :look 2", 'if "%WD_STATE%"=="ok" goto falsealarm',
-             'if "%WD_STATE%"=="unknown" goto unknown', 'if "%WD_STATE%"=="gone" goto gone',
-             'if not "%WD_FIRST%"=="notlistening" goto unsettled']
-    idx = [lines.index(o) for o in order]
-    assert idx == sorted(idx) and idx[-1] < kills[0]
-    # nothing between the last guard and the kill can jump past the guards
-    assert not any(l.startswith(":") for l in lines[idx[-1]:kills[0]])
-    # 'gone' starts an agent and kills nothing
-    g = lines.index(":gone")
-    seg = lines[g:lines.index("goto loop", g)]
-    assert not any("taskkill" in l for l in seg) and any('start ""' in l for l in seg)
+def test_the_watchdog_kills_and_starts_only_where_the_decision_says(watchdog):
+    """TerminateProcess lives only in kill_agent(), which only the
+    notlistening-twice action calls; start_agent() only follows a 'gone' second
+    look or that kill. The table itself is test_agentwd.c's."""
+    src = _wd_src(watchdog)
+    code = _calls_only(src)
+    assert code.count("TerminateProcess(") == 1 and "TerminateProcess(" in _calls_only(_c_function(src, "kill_agent"))
+    main = _c_function(src, "WinMain")
+    assert main.count("kill_agent(") == 1 and main.count("start_agent(") == 2
+    cases = main.split("case WD_ACT_")
+    by = {c.split(":", 1)[0]: c for c in cases[1:]}
+    assert "kill_agent(" in by["KILL_START"] and "start_agent(" in by["KILL_START"]
+    assert "start_agent(" in by["START"] and "kill_agent(" not in by["START"]
+    for quiet in ("FALSE_ALARM", "UNKNOWN", "UNSETTLED"):
+        seg = by[quiet].split("break;")[0]
+        assert "wd_log(" in seg and "kill_agent(" not in seg and "start_agent(" not in seg, quiet
+    assert "act = wd_decide(r1.state, r2.state)" in main
+    assert "Sleep(g_recheck)" in main.split("look(&g_look[1]")[0], "the second look is taken AFTER the recheck wait"
 
 
-def test_the_watchdog_never_acts_on_an_unusable_answer(watchdog):
-    """A tool that failed (no 'retro_agent.exe', no 'No tasks', no LISTENING at
-    all) leaves WD_STATE=unknown, and the unknown / unsettled / false-alarm
-    paths log and go back to sleep - no kill, no start."""
-    lines = _wd_lines(watchdog)
-    for label in (":unknown", ":unsettled", ":falsealarm"):
-        i = lines.index(label)
-        seg = lines[i:lines.index("goto loop", i) + 1]
-        assert any(">> %WD_LOG%" in l for l in seg), label
-        assert not any("taskkill" in l or 'start ""' in l for l in seg), label
-    look = lines[lines.index(":look"):]
-    assert look[1] == "set WD_STATE=unknown"
-    # 'gone' only from tasklist's own positive "No tasks" line
-    gone = look.index("set WD_STATE=gone")
-    assert 'find /i "No tasks"' in look[gone - 2] and look[gone - 1] == "if not %ERRORLEVEL%==0 goto :eof"
-
-
-def test_the_watchdog_tests_exact_errorlevels_on_fresh_files(watchdog):
-    """A crashed tool exits NEGATIVE, which `if errorlevel 1` reads as success
-    (find crashed 0xC0000005 on .124). Every test is an exact %ERRORLEVEL%,
-    every find reads a file through `<`, and every look deletes its files
-    first so a failed redirect cannot leave the previous look's answer."""
-    w = watchdog.WATCHDOG
-    assert "if errorlevel" not in w.lower() and "if not errorlevel" not in w.lower()
-    for l in _wd_lines(watchdog):
-        if l.startswith(("find ", "findstr ")):
-            assert " < %WD_DIR%\\" in l and l.endswith(">nul"), l
-        assert "| find" not in l, l
-    look = _wd_lines(watchdog)[_wd_lines(watchdog).index(":look"):]
-    assert look.index("del %WD_DIR%\\agentwd_tl%1.txt >nul 2>&1") < \
-        next(i for i, l in enumerate(look) if l.startswith("tasklist "))
-    assert look.index("del %WD_DIR%\\agentwd_ns%1.txt >nul 2>&1") < \
-        next(i for i, l in enumerate(look) if l.startswith("netstat "))
+def test_the_watchdog_keeps_supervising_after_it_acts(watchdog):
+    """After a restart the watchdog must look again: start_agent() never waits
+    on the agent, every action breaks back into the loop, the loop's only exit
+    is -iterations, and -iterations is -sim only (an armed run refuses it).
+    Without these a wedged-but-alive agent after the first restart is never
+    killed (2026-12-05 review: two such mutants passed every other test)."""
+    src = _wd_src(watchdog)
+    assert "WaitFor" not in _calls_only(_c_function(src, "start_agent"))
+    main = _c_function(src, "WinMain")
+    loop = main[main.index("for (;;)"):]
+    for seg in loop.split("case WD_ACT_")[1:]:
+        body = re.split(r"\bdefault\s*:", seg)[0]
+        assert body.rstrip().endswith("break;"), seg[:40]
+    assert loop.count("return") == 1
+    exit_if = loop.index("if (g_iterations > 0 && ++cycles >= g_iterations)")
+    assert exit_if < loop.index("return") < exit_if + 140
+    assert main.count("sim_only = 1;") == 2, "-iterations and every look override mark the run -sim only"
+    it = main.index('else if (!strcmp(a, "-iterations")) {')
+    assert main.index("sim_only = 1;", it) < it + 80
+    k = _c_function(src, "kill_agent")
+    assert "if (waited >= g_gonewait)" in k, "the kill wait is bounded"
 
 
 def test_the_watchdog_waits_for_a_killed_agent_before_starting_one(watchdog):
     """TerminateProcess returns before the process is gone; a copy started
     into that window exits on the dying one's mutex (.124, 11:44:11)."""
-    lines = _wd_lines(watchdog)
-    k = next(i for i, l in enumerate(lines) if "taskkill" in l)
-    w = lines.index(":waitgone")
-    assert k < w and "if %ERRORLEVEL%==1 goto start" in lines[w:lines.index(":gone")]
+    k = _c_function(_wd_src(watchdog), "kill_agent")
+    assert k.index("TerminateProcess(") < k.index("for (;;)")
+    loop = k[k.index("for (;;)"):]
+    assert "WD_PROC_ABSENT" in loop and "g_gonewait" in loop and "Sleep(g_gonepoll)" in loop
 
 
-def test_the_watchdog_has_no_parentheses(watchdog):
-    """No blocks, so no expanded value can close one (CLAUDE.md's rule)."""
-    assert "(" not in watchdog.WATCHDOG and ")" not in watchdog.WATCHDOG
+def test_the_watchdog_reads_every_win32_answer_through_the_tested_classifiers(watchdog):
+    """The Win32 calls only GATHER; agentwd.h's wd_listing_result and
+    wd_table_result decide what the answers mean, and test_agentwd.c pins every
+    combination - so an API error, an empty table or a process walk that ended
+    early can never read as 'not listening' or 'gone'. XP's Process32Next
+    returns FALSE both at the end of the list and when mapping the snapshot
+    fails, so the walk counts as complete only on ERROR_NO_MORE_FILES."""
+    src = _wd_src(watchdog)
+    la = _c_function(src, "list_agent")
+    rets = re.findall(r"return\s+([^;]+);", la)
+    assert rets and all(r.startswith("wd_listing_result(") for r in rets), rets
+    tail = la[la.index("Process32Next(s, &pe));"):]
+    assert (tail.index("*err = cut ? ERROR_NOT_ENOUGH_MEMORY : GetLastError();")
+            < tail.index("complete = (*err == ERROR_NO_MORE_FILES);") < tail.index("CloseHandle(s);"))
+    assert "wd_listing_result(complete, self_seen, listed, found)" in la
+    assert "if (pe.th32ProcessID == self)" in la and "DWORD self = GetCurrentProcessId();" in la
+    al = _c_function(src, "agent_listening")
+    rets = re.findall(r"return\s+([^;]+);", al)
+    assert rets and all(r.startswith("wd_table_result(") for r in rets), rets
+    assert [r for r in rets if not r.startswith("wd_table_result(0,")] == ["wd_table_result(1, any, ours)"], \
+        "only the path after a successful GetTcpTable reports a usable table"
 
 
-def test_install_stops_the_running_loop_before_rewriting_its_file(watchdog):
-    """cmd.exe re-reads a running batch at a saved byte offset, so a loop asleep
-    in `ping` when agentwd.cmd changes resumes mid-way through the NEW text -
-    possibly on its taskkill line. Stop it by PID first, and never with /t:
-    the agent is a child of the loop that last started it."""
+def test_the_watchdog_simulation_knobs_fail_answers_at_the_api_boundary(watchdog):
+    """--simulate's knobs must make the box run the REAL branches that read a
+    failed answer: failsnap turns the real snapshot call into
+    INVALID_HANDLE_VALUE, failwalk ends the real walk with an error, failtcp
+    replaces the real GetTcpTable result, emptytable empties a real table. In
+    2.0 the knobs returned before any of that code, so the box tested only the
+    knobs (2026-12-05 review). Every knob has a simulation case."""
+    src = _wd_src(watchdog)
+    la = _c_function(src, "list_agent")
+    assert "s = (knobs & K_FAILSNAP) ? INVALID_HANDLE_VALUE : CreateToolhelp32Snapshot(" in la
+    assert len(re.findall(r"\breturn\b", la)) == 2, "only the real snapshot-failure branch and the end return"
+    assert "cut = (knobs & K_FAILWALK) && listed >= K_FAILWALK_AFTER;" in la
+    assert "while (!cut && Process32Next(s, &pe));" in la
+    al = _c_function(src, "agent_listening")
+    assert "knobs" not in al[:al.index("rc = g_get_tcp_table(NULL, &size, FALSE);")].split("*err = 0;")[1], \
+        "no knob may exit before the real calls"
+    call = al.index("rc = g_get_tcp_table(t, &size, FALSE);")
+    assert call < al.index("if (knobs & K_FAILTCP)") < al.index("if (rc != NO_ERROR) {", call)
+    assert al.index("if (rc != NO_ERROR) {", call) < al.index("if (knobs & K_EMPTYTABLE)") \
+        < al.index("for (i = 0; i < t->n; i++)")
+    knobs = set(re.findall(r'":(\w+)"', _c_function(src, "parse_look")))
+    assert knobs == {"failsnap", "failwalk", "failtcp", "emptytable"}, knobs
+    used = {l.rsplit(":", 1)[1] for c in watchdog.SIM_CASES for l in c[1:3] if l and l.count(":") == 2}
+    assert used == knobs, f"knobs without a simulation case: {knobs - used}"
+    # the classification each knob leads to is agentwd.h's, pinned by test_agentwd.c
+    assert "K_FAILWALK_AFTER 5ul" in src and "(error 8, 5 listed)" in " ".join(
+        " ".join(c[3]) for c in watchdog.SIM_CASES), "failwalk's case expects the cut it makes"
+
+
+def test_the_watchdog_parses_its_arguments_strictly(watchdog):
+    """strtoul/atol read '20s' as 20 and '-5' as 4 billion; an armed recheck of
+    20 (ms, meant as s) is the boot-time kill. Every number goes through
+    wd_parse_ms (pinned by test_agentwd.c), and an unknown argument or a
+    malformed number is REFUSED with a log line, never ignored."""
+    src = _wd_src(watchdog)
+    main = _c_function(src, "WinMain")
+    parse = main[:main.index("first = g_firstlook")]
+    for lax in ("atol(", "atoi(", "strtoul("):
+        assert lax not in parse, lax
+    assert parse.count("wd_parse_ms(v, &x)") == 2
+    assert 'REFUSE("unknown argument' in parse and 'REFUSE("%s needs a value"' in parse
+    pl = _c_function(src, "parse_look")
+    assert "atoi(" not in pl and "port == 0 || port > 65535" in pl
+
+
+def test_the_watchdog_is_nt_only_and_closes_first_at_shutdown(watchdog):
+    """On Windows 9x a kill orphans the console program's DOS VM and Windows
+    will not shut down past it - so the program exits on 9x before any mutex or
+    look, and the installer refuses a 9x box before it stops anything. It also
+    asks to be the FIRST process closed at shutdown (0x3FF), so it never
+    restarts an agent a shutdown is closing - resolved at run time, so the exe
+    still loads on 9x to say so."""
+    src = _wd_src(watchdog)
+    main = _c_function(src, "WinMain")
+    nt = main.index("GetVersion() & 0x80000000UL")
+    assert nt < main.index("CreateMutexA") < main.index("look(&g_look[0]")
+    assert "return RC_WIN9X;" in main[nt:nt + 300]
+    ssp = main.index('"SetProcessShutdownParameters"')
+    assert "GetProcAddress(" in main[ssp - 140:ssp] and "ssp(0x3FF, SHUTDOWN_NORETRY)" in main[ssp:ssp + 200]
+    assert ssp < main.index("Sleep(first)")
+    assert "SetProcessShutdownParameters" not in watchdog.pe_import_functions(watchdog.BUILT.read_bytes())["kernel32.dll"]
     import inspect
+    inst = inspect.getsource(watchdog.install)
+    assert inst.index("platform_is_nt(ip)") < inst.index("await stop_loops(ip)")
+
+
+def test_the_simulation_mode_is_disarmed_and_an_armed_override_is_refused(watchdog):
+    """-sim turns the kill and the start into log lines and takes no mutex (so
+    it runs beside the armed watchdog). An ARMED run refuses a look override,
+    -iterations or a timing under its floor - before the mutex and any look -
+    and writes a REFUSED line, so the refusal is positive evidence: the old
+    'no log appeared' was also what an armed run exiting on the installed
+    watchdog's mutex produced (2026-12-05 review)."""
+    src = _wd_src(watchdog)
+    k = _c_function(src, "kill_agent")
+    assert k.index("if (g_sim)") < k.index('wd_log("SIM-KILL")') < k.index("} else {") < k.index("TerminateProcess(")
+    st = _c_function(src, "start_agent")
+    sim = st.index("if (g_sim)")
+    assert sim < st.index('wd_log("SIM-START")') < st.index("return;") < st.index("CreateProcessA(")
+    main = _c_function(src, "WinMain")
+    ref = main.index("if (refused) {")
+    armed = main.rindex("if (!g_sim) {", 0, ref)
+    block = main[armed:ref]
+    assert "if (sim_only)" in block
+    assert "wd_armed_timing_refusal(first, g_period, g_recheck, g_gonewait, g_gonepoll)" in block
+    assert (main.index('wd_log("REFUSED: %s', ref) < main.index("return RC_REFUSED;", ref)
+            < main.index("CreateMutexA") < main.index("look(&g_look[0]"))
+    assert main.index("if (!g_sim) {", ref) < main.index("CreateMutexA"), "the mutex is armed-only"
+    mutex = main[main.index("CreateMutexA"):main.index("LoadLibraryA")]
+    assert "another agentwd already runs" in mutex and "return RC_RUNNING;" in mutex
+
+
+def test_the_watchdog_start_line_states_every_armed_default(watchdog):
+    """--simulate overrides every timing, so nothing else exercises the ARMED
+    defaults: the program prints them all at start and install() requires that
+    line verbatim. These pin the program's defaults to that line, and the
+    defaults to the armed floors."""
+    src = _wd_src(watchdog)
+    assert "g_period = 90000, g_recheck = 20000, g_gonewait = 60000, g_gonepoll = 2000" in src
+    assert "g_firstlook = FIRSTLOOK_ONE_PERIOD" in src
+    assert f'#define AGENTWD_VERSION "{watchdog.WD_VERSION}"' in src
+    main = _c_function(src, "WinMain")
+    assert '"agentwd %s started (pid %lu): watching %s:%u; first look in %s, then every %s; "' in main
+    assert '"recheck %s; gone-wait %s; agent %s%s"' in main
+    assert watchdog.expected_start_line(1234) == (
+        f"agentwd {watchdog.WD_VERSION} started (pid 1234): watching retro_agent.exe:9898; first look in "
+        r"90 s, then every 90 s; recheck 20 s; gone-wait 60 s; agent C:\RETRO_AGENT\retro_agent.exe")
+    floors = {k: int(v) for k, v in
+              re.findall(r"#define WD_ARMED_MIN_(\w+)_MS\s+(\d+)UL", watchdog.HEADER.read_text())}
+    assert floors["FIRSTLOOK"] <= 90000 and floors["PERIOD"] <= 90000
+    assert floors["RECHECK"] <= 20000 and floors["GONEWAIT"] <= 60000
+    import inspect
+    assert "line != expected_start_line(pid)" in inspect.getsource(watchdog._install_after_stop)
+
+
+def test_the_committed_watchdog_exe_is_its_source(watchdog):
+    """The deployed bytes are the committed exe, and the committed exe must be
+    what the source builds (fixed flags incl. -Werror, no timestamp; build()
+    first runs test_agentwd.c). Kernel32 + msvcrt only, every function on the
+    XP-checked list, no delay imports, GUI subsystem (no console to close)."""
+    exe = watchdog.BUILT.read_bytes()
+    watchdog.check_imports(exe)
+    assert watchdog.pe_subsystem(exe) == 2
+    assert "-Werror" in watchdog.CFLAGS
+    if not shutil.which(watchdog.CC):
+        pytest.skip(f"{watchdog.CC} not on this host - cannot rebuild agentwd.exe to compare")
+    assert watchdog.build() == exe, "agent/tools/agentwd.exe is stale: run install-agent-watchdog.py --build"
+    assert watchdog.TOOLCHAIN.read_text().strip() == watchdog.toolchain()
+
+
+def test_every_watchdog_import_resolves_on_windows_xp_sp3(watchdog):
+    """The Run key starts agentwd.exe at every logon; an import XP SP3 lacks is
+    a loader dialog there, before the program can log anything. KNOWN_IMPORTS,
+    which build() enforces function by function, is checked against XP SP3's
+    own kernel32.dll and msvcrt.dll."""
+    if not (watchdog.XP_REF / "kernel32.dll").exists():
+        pytest.skip(f"XP SP3 reference DLLs are not on this host ({watchdog.XP_REF}) - "
+                    "the watchdog's imports were NOT checked against XP")
+    for dll, names in watchdog.KNOWN_IMPORTS.items():
+        exported = watchdog.pe_exports((watchdog.XP_REF / dll).read_bytes())
+        missing = sorted(n for n in names if n not in exported)
+        assert not missing, f"{dll}: {missing} are not exported by Windows XP SP3"
+
+
+def test_the_pe_import_parser_reads_a_real_exe(watchdog):
+    """The parser that guards the imports, checked against real images: exact
+    DLL lists, an image with no import directory (nothing imported, not an
+    exception), a delay-import directory (refused - its imports are invisible
+    here) and a function nobody checked against XP (refused)."""
+    chat = REPO / "agent" / "tools" / "retro_chat.exe"
+    if chat.exists():
+        assert watchdog.pe_imports(chat.read_bytes()) == ["kernel32.dll", "msvcrt.dll", "ws2_32.dll"]
+    exe = watchdog.BUILT.read_bytes()
+    assert watchdog.pe_imports(exe) == ["kernel32.dll", "msvcrt.dll"]
+    opt = struct.unpack_from("<I", exe, 0x3C)[0] + 24
+    noimp = bytearray(exe)
+    struct.pack_into("<II", noimp, opt + 96 + 8, 0, 0)
+    assert watchdog.pe_import_functions(bytes(noimp)) == {}
+    delay = bytearray(exe)
+    struct.pack_into("<II", delay, opt + 96 + 8 * 13, 0x1000, 0x40)
+    assert watchdog.pe_delay_imports(bytes(delay)) and not watchdog.pe_delay_imports(exe)
+    with pytest.raises(RuntimeError, match="delay-import"):
+        watchdog.check_imports(bytes(delay))
+    saved = watchdog.KNOWN_IMPORTS["kernel32.dll"]
+    try:
+        watchdog.KNOWN_IMPORTS["kernel32.dll"] = saved - {"Sleep"}
+        with pytest.raises(RuntimeError, match=r"kernel32\.dll!Sleep"):
+            watchdog.check_imports(exe)
+    finally:
+        watchdog.KNOWN_IMPORTS["kernel32.dll"] = saved
+    with pytest.raises(ValueError):
+        watchdog.pe_imports(b"MZ" + b"\0" * 0x3A + b"\x40\0\0\0" + b"NOTPE")
+
+
+def test_install_stops_every_supervisor_by_pid_then_verifies_exactly_one(watchdog):
+    """Install refuses before touching anything when the build is not
+    committed, the box is not NT, or the running agent is not the one the
+    watchdog would start. Then: stop the batch loop and any agentwd.exe BY PID
+    (never /t - the agent is a child of whatever last started it), each
+    re-checked until gone; replace the exe; read the upload and the Run DATA
+    back; start it DETACHED (no cmd.exe left on the agent's console); require
+    its start line verbatim (the armed defaults), exactly that one process, no
+    live cmd.exe parent and no batch loop. ANY failure after the stop restores
+    supervision - the native watchdog if it runs, else the batch loop and its
+    Run value - or prints a banner that none runs."""
+    import inspect
+    assert watchdog.RUN_DATA == watchdog.WD_EXE
     src = inspect.getsource(watchdog.install)
-    assert src.index("await stop_loops(ip)") < src.index("await upload(ip, WD_PATH, WATCHDOG)")
-    stop = inspect.getsource(watchdog.stop_loops)
-    import re as _re
-    kills = _re.findall(r'"EXEC taskkill[^"]*"', stop)
-    assert kills == ['"EXEC taskkill /f /pid {pid}"'], kills   # by PID, and no /t
-    assert "len(pids) != 1" in src, "install must verify exactly one loop runs afterwards"
+    order = ["shipped_exe(require_committed=True)", "platform_is_nt(ip)", "agent_exe_path(ip)",
+             "await simulate(ip, quiet=True, exe=exe)", "REFUSED: the simulation failed",
+             "await stop_loops(ip)", "try:", "await stop_native(ip)", "await _install_after_stop(ip, exe)",
+             "except Exception", "await restore_supervision(ip)"]
+    idx = [src.index(o) for o in order]
+    assert idx == sorted(idx), order
+    steps = inspect.getsource(watchdog._install_after_stop)
+    order = ["await upload(ip, WD_EXE, exe)", "await download(ip, WD_EXE) != exe", "REG_SZ {RUN_DATA}",
+             "if got != RUN_DATA:", "before = len(await download(ip, WD_LOG)", 'LAUNCH start "" {RUN_DATA}',
+             "wait_start_line(ip, before)", "line != expected_start_line(pid)", "pids != [pid]",
+             "live_cmd_parent(ip, pid)", "await loop_pids(ip)"]
+    idx = [steps.index(o) for o in order]
+    assert idx == sorted(idx), order
+    for fn in (watchdog.stop_loops, watchdog.stop_native):
+        fsrc = inspect.getsource(fn)
+        kills = re.findall(r'"EXEC taskkill[^"]*"', fsrc)
+        assert kills == ['"EXEC taskkill /f /pid {pid}"'], kills   # by PID, and no /t
+        assert "for _ in range(10):" in fsrc, "re-checked until gone, not looked at once"
+    rb = inspect.getsource(watchdog.restore_supervision)
+    assert rb.index("native_pids(ip)") < rb.index("REG_SZ {OLD_RUN_DATA}") < rb.index("LAUNCH {OLD_RUN_DATA}")
+    assert "NO WATCHDOG IS RUNNING" in rb
+    # remove() deletes the VALUE (the agent's REGDELETE only deletes keys), and fails when it did not
+    rm = inspect.getsource(watchdog.remove)
+    assert "REGDELETE HKLM" not in rm and "reg delete" in rm and "/v {RUN_VAL}" in rm
+    assert "return 2 if present or left else 0" in rm
+    assert watchdog.run_data_of('{"values":[{"name":"RetroAgentWD","data":"x"}]}') == "x"
+    assert watchdog.run_data_of('{"values":[]}') is None
 
 
-def test_the_simulation_disarms_every_effect_and_covers_every_path(watchdog):
-    """--simulate runs WATCHDOG's own text on the box. Every substitution must
-    still match (or the simulation silently stops testing that line), nothing
-    armed may survive, and every exit of the loop needs a case."""
-    sim = watchdog.simulation_script()            # raises if a substitution went stale
-    for armed in ("taskkill", 'start ""', "agentwd", "ping -n 91"):
-        assert armed not in sim
-    assert sim.count("echo SIM-KILL >> %WD_LOG%") == 1 and sim.count("echo SIM-START >> %WD_LOG%") == 1
-    wants = " ".join(" ".join(c[5]) for c in watchdog.SIM_CASES)
+def test_the_watchdog_install_acts_only_after_a_passing_simulation_and_always_rolls_back(watchdog, monkeypatch):
+    """BEHAVIOUR, against a fake box (a text check cannot see `if False and
+    await simulate(...)`): a failed simulation returns 2 having stopped,
+    uploaded and written nothing; a passing one goes on to stop the batch loop;
+    and every failure after that stop - a returned reason or an exception -
+    ends in restore_supervision()."""
+    import asyncio
+
+    class Reached(Exception):
+        pass
+
+    async def fake_cmd(ip, c, timeout=90):
+        if c == "SYSINFO":
+            return 0, '{"os": {"platform_id": 2}}'
+        if c.startswith("EXEC wmic process where \"name='retro_agent.exe'\""):
+            return 0, "ExecutablePath  \r\nC:\\RETRO_AGENT\\retro_agent.exe  \r\n"
+        raise AssertionError(f"install sent {c!r}")
+
+    async def forbidden(*a, **k):
+        raise AssertionError("install touched the box after a failed simulation")
+
+    def sim(rc):
+        async def f(ip, verbose=False, quiet=False, exe=None):
+            assert quiet and exe == b"MZ"
+            return rc
+        return f
+
+    monkeypatch.setattr(watchdog, "shipped_exe", lambda require_committed=False: b"MZ")
+    monkeypatch.setattr(watchdog, "head_commit", lambda: ("abc1234", True))
+    monkeypatch.setattr(watchdog, "cmd", fake_cmd)
+    for name in ("upload", "stop_loops", "stop_native", "restore_supervision", "_install_after_stop"):
+        monkeypatch.setattr(watchdog, name, forbidden)
+    monkeypatch.setattr(watchdog, "simulate", sim(1))
+    assert asyncio.run(watchdog.install("192.0.2.1")) == 2
+
+    async def reached(ip):
+        raise Reached()
+    monkeypatch.setattr(watchdog, "simulate", sim(0))
+    monkeypatch.setattr(watchdog, "stop_loops", reached)
+    with pytest.raises(Reached):
+        asyncio.run(watchdog.install("192.0.2.1"))
+
+    rolled = []
+
+    async def stopped(ip):
+        return [1208]
+
+    async def rollback(ip):
+        rolled.append(ip)
+        return True
+    monkeypatch.setattr(watchdog, "stop_loops", stopped)
+    monkeypatch.setattr(watchdog, "stop_native", lambda ip: stopped(ip))
+    monkeypatch.setattr(watchdog, "restore_supervision", rollback)
+    for failure in ("a reason", RuntimeError("an exception")):
+        async def after(ip, exe, failure=failure):
+            if isinstance(failure, Exception):
+                raise failure
+            return failure
+        monkeypatch.setattr(watchdog, "_install_after_stop", after)
+        rolled.clear()
+        assert asyncio.run(watchdog.install("192.0.2.1")) == 2
+        assert rolled == ["192.0.2.1"], failure
+
+
+def test_the_watchdog_installer_never_reads_a_failed_wmic_as_no_batch_loop(watchdog):
+    """The batch loop is found through wmic; an EXEC error, a wmic killed at
+    EXEC's limit or WMI not answering must raise, never read as 'no loop' -
+    install's 'no loop beside the program' check would pass on nothing."""
+    p = watchdog.parse_loop_pids
+    header = "CommandLine                                                   ProcessId  \n"
+    rows = (header + "cmd.exe /c wmic process where \"name='cmd.exe'\" get CommandLine,ProcessId  1200  \n"
+            + '"C:\\WINDOWS\\system32\\cmd.exe" /K C:\\RETRO_AGENT\\agentwd.cmd                1208  \n')
+    assert p(0, rows.replace("\n", "\r\n")) == [1208]
+    assert p(0, header + "cmd.exe /c wmic  77\n") == []
+    assert p(0, "No Instance(s) Available.\r\n") == []
+    for status, out in ((1, rows), (0, ""), (0, "ERROR:\r\nDescription = The RPC server is unavailable.\r\n"),
+                        (0, "\n[EXECW: timed out, process tree killed]\n"),
+                        (0, header + "C:\\RETRO_AGENT\\agentwd.cmd (truncated\n")):
+        with pytest.raises(RuntimeError):
+            p(status, out)
+    # A table that answers but leaves a process out: PROCLIST before and after
+    # the wmic call names every cmd.exe alive throughout it
+    miss = watchdog.wmic_misses
+    rows_ = watchdog.parse_wmic_rows(0, rows)
+    proc = lambda *pids: [{"pid": x, "name": "cmd.exe"} for x in pids] + [{"pid": 9, "name": "explorer.exe"}]
+    assert miss(rows_, proc(1208), proc(1208)) == []
+    assert miss(rows_, proc(1208, 1500), proc(1208, 1500)) == [1500], "a stable cmd.exe wmic did not list"
+    assert miss(rows_, proc(1208, 1501), proc(1208)) == [], "one that exited during wmic is not a miss"
+    assert miss(rows_, proc(1208), proc(1208, 1502)) == [], "one that started during wmic is not a miss"
+    import inspect
+    lp = inspect.getsource(watchdog.loop_pids)
+    assert lp.index("before = await proclist(ip)") < lp.index("EXEC wmic") < lp.index("wmic_misses(rows, before, await proclist(ip))")
+    assert "raise RuntimeError" in lp
+
+
+def test_the_simulation_covers_every_action_and_judges(watchdog):
+    """Every action the decision table can take has a --simulate case, every
+    marker a case waits for is a string the program can actually log (a renamed
+    log line must fail HERE, not silently on the box), every refusal an armed
+    run must make has a probe judged by exit code AND its REFUSED line, each
+    probe is harmless if the guard ever breaks, and the judges judge."""
+    wants = " ".join(" ".join(c[3]) for c in watchdog.SIM_CASES)
     for path in ("listed but not listening on two looks", "second look: gone - starting it",
                  "no usable answer - left alone", "serving - left alone",
-                 "not the same verdict twice", "still listed after"):
+                 "not the same verdict twice", "still listed after", "SIM-KILL", "SIM-START"):
         assert path in wants, path
-    # and the judge really judges
-    assert watchdog.judge_simulation("x", "a SIM-START", ["a"], ["SIM-START"])
-    assert not watchdog.judge_simulation("x", "a b SIMEND", ["a", "SIMEND"], ["SIM-KILL"])
+    src = watchdog.SOURCE.read_text()
+    joined = re.sub(r'"\s*\n\s*"', "", src)      # C joins adjacent string literals; so must this
+    for name, l1, l2, want, never in watchdog.SIM_CASES:
+        for w in want:
+            # what the program fills in at run time is not in its source
+            m = re.sub(r"\d+", "\0", w)
+            for var in ("wdsim_noimage.exe", "retro_agent.exe", "notlistening", "unknown", "gone"):
+                m = m.replace(var, "\0")
+            pieces = [x for x in m.split("\0") if len(x.strip()) >= 4]
+            assert pieces, (name, w)
+            for x in pieces:
+                assert x in joined, (name, w, x)
+    names = {c[0] for c in watchdog.SIM_CASES}
+    assert {"defaults", "healthy", "gone", "notlistening", "listing_fails", "walk_ends_early", "tcptable_fails",
+            "tcptable_empty", "gone_then_notlistening", "unknown_then_notlistening",
+            "notlistening_then_gone"} <= names
+    assert [c for c in watchdog.SIM_CASES if c[0] == "defaults"][0][1:3] == (None, None), \
+        "one case runs on the program's OWN default image and port"
+    assert watchdog.judge_simulation("a SIM-START", ["a"], ["SIM-START"])
+    assert not watchdog.judge_simulation("a b SIMEND", ["a", "SIMEND"], ["SIM-KILL"])
+    assert watchdog.judge_simulation("SIMEND a", ["a", "SIMEND"], []), "order matters"
+    # the armed refusals: each reason is a string the program logs
+    both = src + watchdog.HEADER.read_text()
+    literal = {"armed_look_override": "may not override a look or set -iterations",
+               "armed_iterations": "may not override a look or set -iterations",
+               "armed_first_look_at_once": "first look under 30 s",
+               "armed_recheck_in_ms": "recheck under 20 s",
+               "bad_number": "is not a millisecond count",
+               "unknown_argument": "unknown argument "}
+    assert {c[0] for c in watchdog.REFUSAL_CASES} == set(literal)
+    for name, args, reason in watchdog.REFUSAL_CASES:
+        assert literal[name] in both and literal[name] in reason, name
+        # harmless if the guard breaks: a 1-hour first look, or no override of what is looked at
+        assert "-firstlook 3600000" in args or "-look" not in args, name
+        assert "-agent" not in args, name
+    exe_line = watchdog.armed_exec("-firstlook 0", r"C:\x.log")
+    assert exe_line.startswith("EXECW 30 cmd /v:on /c \"") and exe_line.endswith('& echo rc=!errorlevel!"')
+    j = watchdog.judge_refusal
+    log = ("2026-12-05 12:00:00 REFUSED: an armed watchdog may not run with a recheck under 20 s - "
+           "agentwd 2.1 (pid 5) exits without looking\r\n")
+    assert j("rc=2\r\n", log, "recheck under 20 s") == ""
+    assert j("rc=0\r\n", log, "recheck under 20 s"), "a wrong exit code fails"
+    assert j("rc=4\r\n", "", "recheck under 20 s"), "the one-copy exit is not a refusal"
+    assert j("", log, "recheck under 20 s"), "no exit code fails"
+    assert j("rc=2\r\n", "", "recheck under 20 s"), "no log is never a pass"
+    assert j("rc=2\r\n", log + "2026-12-05 12:00:01 agentwd 2.1 started (pid 5): ...\r\n", "recheck under 20 s")
 
 
 # --------------------------------------------------------------------------- #

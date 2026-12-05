@@ -1,0 +1,315 @@
+{
+ "campaign": "voodoo-cleanroom/vcr-kmd/evidence/stability_1204/plan.json",
+ "rows": [
+  {
+   "id": "d3d_render_full_1024x768x32",
+   "kind": "tool",
+   "t0": "2026-12-04 11:09:53",
+   "rc": 0,
+   "seconds": 7,
+   "findings": [],
+   "verdicts": [],
+   "fifo_stale": false,
+   "baseSize0": "00000000",
+   "baseSize1": "00000000",
+   "status": "0000001f",
+   "readPtr0": "00000000",
+   "baseAddr0": "00000000",
+   "err_wrn": [],
+   "err_wrn_count": 0,
+   "close_path_info": [
+    "    99   525.203s   dd inf DD_2D              00000001 0000001f efa8b000 00000001  2D engine on (registers at efa8b000, FIFO free when empty 31)",
+    "   100   525.203s   dd inf DD_2D              0000000b 00000000 00000020 00000000  text on the engine: off (Diag\\Accel2DText not 1, the default) - EngTextOut",
+    "   121   525.218s   dd inf DD_2D              00000002 00000488 00000000 00000000  2D engine released after 1160 ops",
+    "   159   530.421s   dd inf DD_2D              00000001 0000001f efa8b000 00000001  2D engine on (registers at efa8b000, FIFO free when empty 31)",
+    "   160   530.421s   dd inf DD_2D              0000000b 00000000 00000020 00000000  text on the engine: off (Diag\\Accel2DText not 1, the default) - EngTextOut",
+    "   181   530.437s   dd inf DD_2D              00000002 00000000 00000000 00000000  2D engine released after 0 ops"
+   ],
+   "gave_up_2d": [],
+   "mode": "1280x1024x32@85",
+   "leftovers": [],
+   "recover_result": null,
+   "modeseq": null,
+   "d3dprobe": [
+    {
+     "window": "fullscreen",
+     "pass": 40,
+     "fail": 0,
+     "skipped": 0,
+     "fails": [],
+     "cmdfifo": null
+    }
+   ],
+   "tool_lines": [
+    "RESULT {\"mode\":\"render\",\"adapter\":\"vcr-kmd Voodoo 5 6000 (open driver)\",\"window\":\"fullscreen\",\"fmt\":22,\"zfmt\":77,\"noz\":0,\"checks\":[{\"test\":\"clear\",\"at\":\"corner\",\"x\":0,\"y\":0,\"got\":\"ff0000\",\"want\":\"ff0000\",\"ok\":1},{\"test\":\"clear\",\"at\":\"centre\",\"x\":128,\"y\":128,\"got\":\"ff0000\",\"want\":\"ff0000\",\"ok\":1},{\"test\":\"clear\",\"at\":\"second clear\",\"x\":200,\"y\":60,\"got\":\"0000ff\",\"want\":\"0000ff\",\"ok\":1},{\"test\":\"flat\",\"at\":\"inside\",\"x\":128,\"y\":128,\"got\":\"00ff00\",\"want\":\"00ff00\",\"ok\":1},{\"test\":\"flat\",\"at\":\"outside\",\"x\":8,\"y\":8,\"got\":\"000000\",\"want\":\"000000\",\"ok\":1},{\"test\":\"flat\",\"at\":\"left edge in\",\"x\":33,\"y\":128,\"got\":\"00ff00\",\"want\":\"00ff00\",\"ok\":1},{\"test\":\"flat\",\"at\":\"right edge out\",\"x\":225,\"y\":128,\"got\":\"000000\",\"want\":\"000000\",\"ok\":1},{\"test\":\"gouraud\",\"at\":\"near red corner\",\"x\":34,\"y\":34,\"got\":\"f90202\",\"want\":\"ff0000\",\"ok\":1},{\"test\":\"gouraud\",\"at\":\"near green corner\",\"x\":221,\"y\":34,\"got\":\"01fb02\",\"want\":\"00ff00\",\"ok\":1},{\"test\":\"gouraud\",\"at\":\"near blue corner\",\"x\":34,\"y\":221,\"got\":\"0102fb\",\"want\":\"0000ff\",\"ok\":1},{\"test\":\"gouraudb\",\"at\":\"near blue corner\",\"x\":34,\"y\":34,\"got\":\"0202f9\",\"want\":\"0000ff\",\"ok\":1},{\"test\":\"gouraudb\",\"at\":\"near red corner\",\"x\":221,\"y\":34,\"got\":\"fb0201\",\"want\":\"ff0000\",\"ok\":1},{\"test\":\"gouraudb\",\"at\":\"near green corner\",\"x\":34,\"y\":221,\"got\":\"02fb01\",\"want\":\"00ff00\",\"ok\":1},{\"test\":\"gouraudb\",\"at\":\"near white corner\",\"x\":221,\"y\":221,\"got\":\"fbfbf7\",\"want\":\"ffffff\",\"ok\":1},{\"test\":\"tex\",\"at\":\"cell (0,0)\",\"x\":45,\"y\":45,\"got\":\"ff0000\",\"want\":\"ff0000\",\"ok\":1},{\"test\":\"tex\",\"at\":\"cell (1,0)\",\"x\":69,\"y\":45,\"got\":\"0000ff\",\"want\":\"0000ff\",\"ok\":1},{\"test\":\"tex\",\"at\":\"cell (1,1)\",\"x\":69,\"y\":69,\"got\":\"ff0000\",\"want\":\"ff0000\",\"ok\":1},{\"test\":\"tex\",\"at\":\"last cell\",\"x\":213,\"y\":213,\"got\":\"ff0000\",\"want\":\"ff0000\",\"ok\":1},{\"test\":\"modulate\",\"at\":\"cell (0,0)\",\"x\":45,\"y\":45,\"got\":\"800000\",\"want\":\"800000\",\"ok\":1},{\"test\":\"modulate\",\"at\":\"cell (1,0)\",\"x\":69,\"y\":45,\"got\":\"000080\",\"want\":\"000080\",\"ok\":1},{\"test\":\"modulate\",\"at\":\"cell (1,1)\",\"x\":69,\"y\":69,\"got\":\"800000\",\"want\":\"800000\",\"ok\":1},{\"test\":\"modulate\",\"at\":\"last cell\",\"x\":213,\"y\":213,\"got\":\"800000\",\"want\":\"800000\",\"ok\":1},{\"test\":\"blend\",\"at\":\"50% red over blue\",\"x\":128,\"y\":128,\"got\":\"80007f\",\"want\":\"80007f\",\"ok\":1},{\"test\":\"blend\",\"at\":\"outside\",\"x\":8,\"y\":8,\"got\":\"0000ff\",\"want\":\"0000ff\",\"ok\":1},{\"test\":\"ztest\",\"at\":\"far quad hidden\",\"x\":180,\"y\":128,\"got\":\"00ff00\",\"want\":\"00ff00\",\"ok\":1},{\"test\":\"ztest\",\"at\":\"near quad drawn\",\"x\":64,\"y\":128,\"got\":\"0000ff\",\"want\":\"0000ff\",\"ok\":1},{\"test\":\"bigtex\",\"at\":\"cell (0,0)\",\"x\":35,\"y\":35,\"got\":\"ff0000\",\"want\":\"ff0000\",\"ok\":1},{\"test\":\"bigtex\",\"at\":\"cell (1,0)\",\"x\":41,\"y\":35,\"got\":\"0000ff\",\"want\":\"0000ff\",\"ok\":1},{\"test\":\"bigtex\",\"at\":\"cell (1,1)\",\"x\":41,\"y\":41,\"got\":\"ff0000\",\"want\":\"ff0000\",\"ok\":1},{\"test\":\"bigtex\",\"at\":\"last cell\",\"x\":221,\"y\":221,\"got\":\"ff0000\",\"want\":\"ff0000\",\"ok\":1},{\"test\":\"fogtable\",\"at\":\"no fog\",\"x\":48,\"y\":128,\"got\":\"fe0000\",\"want\":\"ff0000\",\"ok\":1},{\"test\":\"fogtable\",\"at\":\"half fog\",\"x\":128,\"y\":128,\"got\":\"7e0080\",\"want\":\"80007f\",\"ok\":1},{\"test\":\"fogtable\",\"at\":\"all fog\",\"x\":208,\"y\":128,\"got\":\"0000ff\",\"want\":\"0000ff\",\"ok\":1},{\"test\":\"fogvertex\",\"at\":\"no fog\",\"x\":48,\"y\":128,\"got\":\"fe0000\",\"want\":\"ff0000\",\"ok\":1},{\"test\":\"fogvertex\",\"at\":\"half fog\",\"x\":128,\"y\":128,\"got\":\"7f007f\",\"want\":\"80007f\",\"ok\":1},{\"test\":\"fogvertex\",\"at\":\"all fog\",\"x\":208,\"y\":128,\"got\":\"0000ff\",\"want\":\"0000ff\",\"ok\":1},{\"test\":\"tex2mod\",\"at\":\"red cell\",\"x\":45,\"y\":45,\"got\":\"840000\",\"want\":\"840000\",\"ok\":1},{\"test\":\"tex2mod\",\"at\":\"blue cell\",\"x\":69,\"y\":45,\"got\":\"000084\",\"want\":\"000084\",\"ok\":1},{\"test\":\"tex2add\",\"at\":\"red cell\",\"x\":45,\"y\":45,\"got\":\"ff4100\",\"want\":\"ff4000\",\"ok\":1},{\"test\":\"tex2add\",\"at\":\"blue cell\",\"x\":69,\"y\":45,\"got\":\"0041ff\",\"want\":\"0041ff\",\"ok\":1}],\"readback\":\"backbuffer\",\"pass\":40,\"fail\":0,\"skipped\":0,\"max_texture\":2048,\"focus_lost\":false}"
+   ]
+  },
+  {
+   "id": "d3d_render_windowed",
+   "kind": "tool",
+   "t0": "2026-12-04 11:10:01",
+   "rc": 0,
+   "seconds": 2,
+   "findings": [],
+   "verdicts": [],
+   "fifo_stale": false,
+   "baseSize0": "00000000",
+   "baseSize1": "00000000",
+   "status": "0000001f",
+   "readPtr0": "00000000",
+   "baseAddr0": "00000000",
+   "err_wrn": [],
+   "err_wrn_count": 0,
+   "close_path_info": [],
+   "gave_up_2d": [],
+   "mode": "1280x1024x32@85",
+   "leftovers": [],
+   "recover_result": null,
+   "modeseq": null,
+   "d3dprobe": [
+    {
+     "window": "windowed",
+     "pass": 42,
+     "fail": 0,
+     "skipped": 0,
+     "fails": [],
+     "cmdfifo": null
+    }
+   ],
+   "tool_lines": [
+    "RESULT {\"mode\":\"render\",\"adapter\":\"vcr-kmd Voodoo 5 6000 (open driver)\",\"window\":\"windowed\",\"fmt\":22,\"zfmt\":77,\"noz\":0,\"checks\":[{\"test\":\"clear\",\"at\":\"corner\",\"x\":0,\"y\":0,\"got\":\"ff0000\",\"want\":\"ff0000\",\"ok\":1},{\"test\":\"clear\",\"at\":\"centre\",\"x\":128,\"y\":128,\"got\":\"ff0000\",\"want\":\"ff0000\",\"ok\":1},{\"test\":\"clear\",\"at\":\"second clear\",\"x\":200,\"y\":60,\"got\":\"0000ff\",\"want\":\"0000ff\",\"ok\":1},{\"test\":\"flat\",\"at\":\"inside\",\"x\":128,\"y\":128,\"got\":\"00ff00\",\"want\":\"00ff00\",\"ok\":1},{\"test\":\"flat\",\"at\":\"outside\",\"x\":8,\"y\":8,\"got\":\"000000\",\"want\":\"000000\",\"ok\":1},{\"test\":\"flat\",\"at\":\"left edge in\",\"x\":33,\"y\":128,\"got\":\"00ff00\",\"want\":\"00ff00\",\"ok\":1},{\"test\":\"flat\",\"at\":\"right edge out\",\"x\":225,\"y\":128,\"got\":\"000000\",\"want\":\"000000\",\"ok\":1},{\"test\":\"gouraud\",\"at\":\"near red corner\",\"x\":34,\"y\":34,\"got\":\"f90202\",\"want\":\"ff0000\",\"ok\":1},{\"test\":\"gouraud\",\"at\":\"near green corner\",\"x\":221,\"y\":34,\"got\":\"01fb02\",\"want\":\"00ff00\",\"ok\":1},{\"test\":\"gouraud\",\"at\":\"near blue corner\",\"x\":34,\"y\":221,\"got\":\"0102fb\",\"want\":\"0000ff\",\"ok\":1},{\"test\":\"gouraudb\",\"at\":\"near blue corner\",\"x\":34,\"y\":34,\"got\":\"0202f9\",\"want\":\"0000ff\",\"ok\":1},{\"test\":\"gouraudb\",\"at\":\"near red corner\",\"x\":221,\"y\":34,\"got\":\"fb0201\",\"want\":\"ff0000\",\"ok\":1},{\"test\":\"gouraudb\",\"at\":\"near green corner\",\"x\":34,\"y\":221,\"got\":\"02fb01\",\"want\":\"00ff00\",\"ok\":1},{\"test\":\"gouraudb\",\"at\":\"near white corner\",\"x\":221,\"y\":221,\"got\":\"fbfbf7\",\"want\":\"ffffff\",\"ok\":1},{\"test\":\"tex\",\"at\":\"cell (0,0)\",\"x\":45,\"y\":45,\"got\":\"ff0000\",\"want\":\"ff0000\",\"ok\":1},{\"test\":\"tex\",\"at\":\"cell (1,0)\",\"x\":69,\"y\":45,\"got\":\"0000ff\",\"want\":\"0000ff\",\"ok\":1},{\"test\":\"tex\",\"at\":\"cell (1,1)\",\"x\":69,\"y\":69,\"got\":\"ff0000\",\"want\":\"ff0000\",\"ok\":1},{\"test\":\"tex\",\"at\":\"last cell\",\"x\":213,\"y\":213,\"got\":\"ff0000\",\"want\":\"ff0000\",\"ok\":1},{\"test\":\"modulate\",\"at\":\"cell (0,0)\",\"x\":45,\"y\":45,\"got\":\"800000\",\"want\":\"800000\",\"ok\":1},{\"test\":\"modulate\",\"at\":\"cell (1,0)\",\"x\":69,\"y\":45,\"got\":\"000080\",\"want\":\"000080\",\"ok\":1},{\"test\":\"modulate\",\"at\":\"cell (1,1)\",\"x\":69,\"y\":69,\"got\":\"800000\",\"want\":\"800000\",\"ok\":1},{\"test\":\"modulate\",\"at\":\"last cell\",\"x\":213,\"y\":213,\"got\":\"800000\",\"want\":\"800000\",\"ok\":1},{\"test\":\"blend\",\"at\":\"50% red over blue\",\"x\":128,\"y\":128,\"got\":\"80007f\",\"want\":\"80007f\",\"ok\":1},{\"test\":\"blend\",\"at\":\"outside\",\"x\":8,\"y\":8,\"got\":\"0000ff\",\"want\":\"0000ff\",\"ok\":1},{\"test\":\"ztest\",\"at\":\"far quad hidden\",\"x\":180,\"y\":128,\"got\":\"00ff00\",\"want\":\"00ff00\",\"ok\":1},{\"test\":\"ztest\",\"at\":\"near quad drawn\",\"x\":64,\"y\":128,\"got\":\"0000ff\",\"want\":\"0000ff\",\"ok\":1},{\"test\":\"bigtex\",\"at\":\"cell (0,0)\",\"x\":35,\"y\":35,\"got\":\"ff0000\",\"want\":\"ff0000\",\"ok\":1},{\"test\":\"bigtex\",\"at\":\"cell (1,0)\",\"x\":41,\"y\":35,\"got\":\"0000ff\",\"want\":\"0000ff\",\"ok\":1},{\"test\":\"bigtex\",\"at\":\"cell (1,1)\",\"x\":41,\"y\":41,\"got\":\"ff0000\",\"want\":\"ff0000\",\"ok\":1},{\"test\":\"bigtex\",\"at\":\"last cell\",\"x\":221,\"y\":221,\"got\":\"ff0000\",\"want\":\"ff0000\",\"ok\":1},{\"test\":\"present\",\"at\":\"screen: clear colour\",\"x\":8,\"y\":8,\"got\":\"ff00ff\",\"want\":\"ff00ff\",\"ok\":1},{\"test\":\"present\",\"at\":\"screen: the quad\",\"x\":128,\"y\":128,\"got\":\"00ff00\",\"want\":\"00ff00\",\"ok\":1},{\"test\":\"fogtable\",\"at\":\"no fog\",\"x\":48,\"y\":128,\"got\":\"fe0000\",\"want\":\"ff0000\",\"ok\":1},{\"test\":\"fogtable\",\"at\":\"half fog\",\"x\":128,\"y\":128,\"got\":\"7e0080\",\"want\":\"80007f\",\"ok\":1},{\"test\":\"fogtable\",\"at\":\"all fog\",\"x\":208,\"y\":128,\"got\":\"0000ff\",\"want\":\"0000ff\",\"ok\":1},{\"test\":\"fogvertex\",\"at\":\"no fog\",\"x\":48,\"y\":128,\"got\":\"fe0000\",\"want\":\"ff0000\",\"ok\":1},{\"test\":\"fogvertex\",\"at\":\"half fog\",\"x\":128,\"y\":128,\"got\":\"7f007f\",\"want\":\"80007f\",\"ok\":1},{\"test\":\"fogvertex\",\"at\":\"all fog\",\"x\":208,\"y\":128,\"got\":\"0000ff\",\"want\":\"0000ff\",\"ok\":1},{\"test\":\"tex2mod\",\"at\":\"red cell\",\"x\":45,\"y\":45,\"got\":\"840000\",\"want\":\"840000\",\"ok\":1},{\"test\":\"tex2mod\",\"at\":\"blue cell\",\"x\":69,\"y\":45,\"got\":\"000084\",\"want\":\"000084\",\"ok\":1},{\"test\":\"tex2add\",\"at\":\"red cell\",\"x\":45,\"y\":45,\"got\":\"ff4100\",\"want\":\"ff4000\",\"ok\":1},{\"test\":\"tex2add\",\"at\":\"blue cell\",\"x\":69,\"y\":45,\"got\":\"0041ff\",\"want\":\"0041ff\",\"ok\":1}],\"readback\":\"backbuffer\",\"pass\":42,\"fail\":0,\"skipped\":0,\"max_texture\":2048,\"focus_lost\":false}"
+   ]
+  },
+  {
+   "id": "sw_hidden_and_dangerous_deluxe",
+   "kind": "lan_sweep",
+   "t0": "2026-12-04 11:10:03",
+   "rc": 0,
+   "seconds": 97,
+   "findings": [],
+   "verdicts": [
+    {
+     "shortcut": "Hidden and Dangerous Deluxe",
+     "verdict": "PASS",
+     "board": true,
+     "close_via": "ALT+F4",
+     "forced": null,
+     "survived_force": null
+    }
+   ],
+   "fifo_stale": false,
+   "baseSize0": "00000000",
+   "baseSize1": "00000000",
+   "status": "0000001f",
+   "readPtr0": "00000000",
+   "baseAddr0": "00000000",
+   "err_wrn": [],
+   "err_wrn_count": 0,
+   "close_path_info": [
+    "   239   542.546s   dd inf DD_2D              00000001 0000001f efa8b000 00000001  2D engine on (registers at efa8b000, FIFO free when empty 31)",
+    "   240   542.546s   dd inf DD_2D              0000000b 00000000 00000020 00000000  text on the engine: off (Diag\\Accel2DText not 1, the default) - EngTextOut",
+    "   261   542.546s   dd inf DD_2D              00000002 0000069b 00000000 00000000  2D engine released after 1691 ops",
+    "   321   617.078s   dd inf DD_2D              00000001 0000001f efa8b000 00000001  2D engine on (registers at efa8b000, FIFO free when empty 31)",
+    "   322   617.078s   dd inf DD_2D              0000000b 00000000 00000020 00000000  text on the engine: off (Diag\\Accel2DText not 1, the default) - EngTextOut",
+    "   343   617.093s   dd inf DD_2D              00000002 00000004 00000000 00000000  2D engine released after 4 ops"
+   ],
+   "gave_up_2d": [],
+   "mode": "1280x1024x32@85",
+   "leftovers": [],
+   "recover_result": null,
+   "modeseq": null
+  },
+  {
+   "id": "sw_jedi_knight_dark_forces_ii",
+   "kind": "lan_sweep",
+   "t0": "2026-12-04 11:11:41",
+   "rc": 0,
+   "seconds": 67,
+   "findings": [],
+   "verdicts": [
+    {
+     "shortcut": "Jedi Knight - Dark Forces II",
+     "verdict": "PASS",
+     "board": true,
+     "close_via": "WM_CLOSE",
+     "forced": null,
+     "survived_force": null
+    }
+   ],
+   "fifo_stale": false,
+   "baseSize0": "00000000",
+   "baseSize1": "00000000",
+   "status": "0000001f",
+   "readPtr0": "00000000",
+   "baseAddr0": "00000000",
+   "err_wrn": [],
+   "err_wrn_count": 0,
+   "close_path_info": [
+    "   417   627.875s   dd inf DD_2D              00000002 00000050 00000000 00000000  2D engine released after 80 ops",
+    "   420   683.725s   dd inf DD_2D              0000000e 00000003 00080008 00000007  brush not realized: format 3, 8x8, mask no, hatch 7",
+    "   421   683.725s   dd inf DD_2D              0000000e 00000003 00080008 00000007  brush not realized: format 3, 8x8, mask no, hatch 7",
+    "   422   683.725s   dd inf DD_2D              0000000e 00000003 00080008 00000007  brush not realized: format 3, 8x8, mask no, hatch 7",
+    "   423   683.725s   dd inf DD_2D              0000000e 00000003 00080008 00000007  brush not realized: format 3, 8x8, mask no, hatch 7",
+    "   424   683.725s   dd inf DD_2D              0000000e 00000003 00080008 00000007  brush not realized: format 3, 8x8, mask no, hatch 7",
+    "   425   683.725s   dd inf DD_2D              0000000e 00000003 00080008 00000007  brush not realized: format 3, 8x8, mask no, hatch 7",
+    "   426   683.725s   dd inf DD_2D              0000000e 00000003 00080008 00000007  brush not realized: format 3, 8x8, mask no, hatch 7",
+    "   427   683.725s   dd inf DD_2D              0000000e 00000003 00080008 00000007  brush not realized: format 3, 8x8, mask no, hatch 7",
+    "   440   683.819s   dd inf DD_2D              00000001 0000001f efa8b000 00000001  2D engine on (registers at efa8b000, FIFO free when empty 31)",
+    "   441   683.819s   dd inf DD_2D              0000000b 00000000 00000020 00000000  text on the engine: off (Diag\\Accel2DText not 1, the default) - EngTextOut",
+    "   462   683.834s   dd inf DD_2D              00000002 0000003f 00000000 00000000  2D engine released after 63 ops"
+   ],
+   "gave_up_2d": [],
+   "mode": "1280x1024x32@85",
+   "leftovers": [],
+   "recover_result": null,
+   "modeseq": null
+  },
+  {
+   "id": "sw_jedi_knight_mysteries_of_the_sith",
+   "kind": "lan_sweep",
+   "t0": "2026-12-04 11:12:49",
+   "rc": 0,
+   "seconds": 68,
+   "findings": [],
+   "verdicts": [
+    {
+     "shortcut": "Jedi Knight - Mysteries of the Sith",
+     "verdict": "PASS",
+     "board": true,
+     "close_via": "WM_CLOSE",
+     "forced": null,
+     "survived_force": null
+    }
+   ],
+   "fifo_stale": false,
+   "baseSize0": "00000000",
+   "baseSize1": "00000000",
+   "status": "0000001f",
+   "readPtr0": "00000000",
+   "baseAddr0": "00000000",
+   "err_wrn": [],
+   "err_wrn_count": 0,
+   "close_path_info": [
+    "   499   693.084s   dd inf DD_2D              00000001 0000001f efa8b000 00000001  2D engine on (registers at efa8b000, FIFO free when empty 31)",
+    "   500   693.084s   dd inf DD_2D              0000000b 00000000 00000020 00000000  text on the engine: off (Diag\\Accel2DText not 1, the default) - EngTextOut",
+    "   521   693.084s   dd inf DD_2D              00000002 00000086 00000000 00000000  2D engine released after 134 ops",
+    "   545   752.709s   dd inf DD_2D              00000001 0000001f efa8b000 00000001  2D engine on (registers at efa8b000, FIFO free when empty 31)",
+    "   546   752.709s   dd inf DD_2D              0000000b 00000000 00000020 00000000  text on the engine: off (Diag\\Accel2DText not 1, the default) - EngTextOut",
+    "   567   752.725s   dd inf DD_2D              00000002 00000043 00000000 00000000  2D engine released after 67 ops"
+   ],
+   "gave_up_2d": [],
+   "mode": "1280x1024x32@85",
+   "leftovers": [],
+   "recover_result": null,
+   "modeseq": null
+  },
+  {
+   "id": "sw_red_faction",
+   "kind": "lan_sweep",
+   "t0": "2026-12-04 11:13:57",
+   "rc": 0,
+   "seconds": 123,
+   "findings": [],
+   "verdicts": [
+    {
+     "shortcut": "Red Faction",
+     "verdict": "CHECK: had to be forced closed; close keys withheld - the WM_CLOSE took the game's window and its keyboard (it had the focus at 60s)",
+     "board": true,
+     "close_via": "WM_CLOSE",
+     "forced": [
+      "rf.exe"
+     ],
+     "survived_force": []
+    }
+   ],
+   "fifo_stale": false,
+   "baseSize0": "00000000",
+   "baseSize1": "00000000",
+   "status": "0000001f",
+   "readPtr0": "00000000",
+   "baseAddr0": "00000000",
+   "err_wrn": [],
+   "err_wrn_count": 0,
+   "close_path_info": [
+    "   615   773.291s   dd inf DD_2D              00000001 0000001f efa8b000 00000001  2D engine on (registers at efa8b000, FIFO free when empty 31)",
+    "   616   773.291s   dd inf DD_2D              0000000b 00000000 00000010 00000000  text on the engine: off (Diag\\Accel2DText not 1, the default) - EngTextOut",
+    "   637   773.293s   dd inf DD_2D              00000002 00000076 00000000 00000000  2D engine released after 118 ops",
+    "   686   815.366s   dd inf DD_2D              00000001 0000001f efa8b000 00000001  2D engine on (registers at efa8b000, FIFO free when empty 31)",
+    "   687   815.366s   dd inf DD_2D              0000000b 00000000 00000020 00000000  text on the engine: off (Diag\\Accel2DText not 1, the default) - EngTextOut",
+    "   725   817.438s   dd inf DD_2D              00000002 000000b4 00000000 00000000  2D engine released after 180 ops",
+    "   769   866.596s   dd inf DD_2D              00000001 0000001f efa8b000 00000001  2D engine on (registers at efa8b000, FIFO free when empty 31)",
+    "   770   866.596s   dd inf DD_2D              0000000b 00000000 00000020 00000000  text on the engine: off (Diag\\Accel2DText not 1, the default) - EngTextOut",
+    "   792   866.660s   dd inf DD_2D              00000002 00000085 00000000 00000000  2D engine released after 133 ops"
+   ],
+   "gave_up_2d": [],
+   "mode": "1280x1024x32@85",
+   "leftovers": [],
+   "recover_result": null,
+   "modeseq": null
+  },
+  {
+   "id": "sw_system_shock_2",
+   "kind": "lan_sweep",
+   "t0": "2026-12-04 11:16:00",
+   "rc": 0,
+   "seconds": 122,
+   "findings": [],
+   "verdicts": [
+    {
+     "shortcut": "System Shock 2",
+     "verdict": "CHECK: had to be forced closed",
+     "board": true,
+     "close_via": "console quit",
+     "forced": [
+      "SHOCK2.ICD",
+      "shock2.exe"
+     ],
+     "survived_force": []
+    }
+   ],
+   "fifo_stale": false,
+   "baseSize0": "00000000",
+   "baseSize1": "00000000",
+   "status": "0000001f",
+   "readPtr0": "00000000",
+   "baseAddr0": "00000000",
+   "err_wrn": [],
+   "err_wrn_count": 0,
+   "close_path_info": [
+    "   842   892.896s   dd inf DD_2D              00000001 0000001f efa8b000 00000001  2D engine on (registers at efa8b000, FIFO free when empty 31)",
+    "   843   892.896s   dd inf DD_2D              0000000b 00000000 00000010 00000000  text on the engine: off (Diag\\Accel2DText not 1, the default) - EngTextOut",
+    "   864   892.896s   dd inf DD_2D              00000002 0000015c 00000000 00000000  2D engine released after 348 ops",
+    "   879   988.974s   dd inf DD_2D              00000001 0000001f efa8b000 00000001  2D engine on (registers at efa8b000, FIFO free when empty 31)",
+    "   880   988.974s   dd inf DD_2D              0000000b 00000000 00000020 00000000  text on the engine: off (Diag\\Accel2DText not 1, the default) - EngTextOut",
+    "   902   989.005s   dd inf DD_2D              00000002 00000000 00000000 00000000  2D engine released after 0 ops"
+   ],
+   "gave_up_2d": [],
+   "mode": "1280x1024x32@85",
+   "leftovers": [],
+   "recover_result": null,
+   "modeseq": null
+  }
+ ],
+ "skipped": [
+  {
+   "id": "recover_sw_hidden_and_dangerous_deluxe",
+   "skipped": "FIFO stale=False, step wants True"
+  },
+  {
+   "id": "recover_sw_jedi_knight_dark_forces_ii",
+   "skipped": "FIFO stale=False, step wants True"
+  },
+  {
+   "id": "recover_sw_jedi_knight_mysteries_of_the_sith",
+   "skipped": "FIFO stale=False, step wants True"
+  },
+  {
+   "id": "recover_sw_red_faction",
+   "skipped": "FIFO stale=False, step wants True"
+  },
+  {
+   "id": "recover_sw_system_shock_2",
+   "skipped": "FIFO stale=False, step wants True"
+  }
+ ]
+}

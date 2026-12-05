@@ -1,0 +1,47 @@
+  PASS  healthy                    
+        2026-12-05 16:03:23 SIMEND
+  PASS  gone                       
+        2026-12-05 16:03:24 first look: gone, second look: gone - starting it
+        2026-12-05 16:03:24   process listing: no wdsim_noimage.exe among 24 processes
+        2026-12-05 16:03:24 SIM-START
+        2026-12-05 16:03:24 SIMEND
+  PASS  notlistening               
+        2026-12-05 16:03:26 listed but not listening on two looks 1 s apart - killing it
+        2026-12-05 16:03:26   retro_agent.exe pid 1476 listed (1); listening ports: 445 135 9897 9898 1026 139
+        2026-12-05 16:03:26 SIM-KILL
+        2026-12-05 16:03:29 the killed agent is still listed after 3 s - starting one anyway
+        2026-12-05 16:03:29 SIM-START
+        2026-12-05 16:03:29 SIMEND
+  PASS  listing_fails              
+        2026-12-05 16:03:30 first look: unknown, second look: no usable answer - left alone
+        2026-12-05 16:03:30   process listing: no usable answer (error 50, 0 listed)
+        2026-12-05 16:03:30 SIMEND
+  PASS  tcptable_fails             
+        2026-12-05 16:03:31 first look: unknown, second look: no usable answer - left alone
+        2026-12-05 16:03:31   retro_agent.exe pid 1476 listed (1); TCP table: no usable answer (error 50)
+        2026-12-05 16:03:31 SIMEND
+  PASS  false_alarm_gone           
+        2026-12-05 16:03:32 first look: gone, second look 1 s later: serving - left alone
+        2026-12-05 16:03:32   process listing: no wdsim_noimage.exe among 24 processes
+        2026-12-05 16:03:32 SIMEND
+  PASS  false_alarm_listen         
+        2026-12-05 16:03:33 first look: notlistening, second look 1 s later: serving - left alone
+        2026-12-05 16:03:33   retro_agent.exe pid 1476 listed (1); listening ports: 445 135 9897 9898 1026 139
+        2026-12-05 16:03:33 SIMEND
+  PASS  gone_then_notlistening     
+        2026-12-05 16:03:34 first look: gone, second look: notlistening - not the same verdict twice, left alone
+        2026-12-05 16:03:34   process listing: no wdsim_noimage.exe among 24 processes
+        2026-12-05 16:03:34   retro_agent.exe pid 1476 listed (1); listening ports: 445 135 9897 9898 1026 139
+        2026-12-05 16:03:34 SIMEND
+  PASS  unknown_then_notlistening  
+        2026-12-05 16:03:35 first look: unknown, second look: notlistening - not the same verdict twice, left alone
+        2026-12-05 16:03:35   retro_agent.exe pid 1476 listed (1); TCP table: no usable answer (error 50)
+        2026-12-05 16:03:35   retro_agent.exe pid 1476 listed (1); listening ports: 445 135 9897 9898 1026 139
+        2026-12-05 16:03:35 SIMEND
+  PASS  notlistening_then_gone     
+        2026-12-05 16:03:36 first look: notlistening, second look: gone - starting it
+        2026-12-05 16:03:36   process listing: no wdsim_noimage.exe among 24 processes
+        2026-12-05 16:03:36 SIM-START
+        2026-12-05 16:03:36 SIMEND
+  PASS  armed_override_refused     
+  11/11 simulation cases decided correctly
