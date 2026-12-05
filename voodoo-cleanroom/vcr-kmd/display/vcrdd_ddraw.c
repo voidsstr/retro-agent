@@ -465,6 +465,37 @@ static DWORD clipped_blt(VCR_PDEV *pd, PDD_BLTDATA p)
     return DDHAL_DRIVER_HANDLED;
 }
 
+/* the tiled buffer lab (vcrdd_lab.c, MEASUREMENT ONLY): the CPU (a Lock, the
+ * HEL) and the 2D engine (a Blt, a windowed Present) see video memory
+ * LINEARLY, so over a buffer the lab made tiled they read and write the
+ * wrong layout. Warned about - the first of each kind logged, the rest
+ * counted (vcrctl lab) - never corrected. Called only with the lab armed. */
+static void lab_cpu(VCR_PDEV *pd, ULONG kind, PDD_SURFACE_LOCAL s, ULONG whole)
+{
+    if (s && s->lpGbl && !(s->ddsCaps.dwCaps & DDSCAPS_SYSTEMMEMORY))
+        VcrDdLabCpu(pd, kind, (ULONG)s->lpGbl->fpVidMem,
+                    (ULONG)s->lpGbl->lPitch * s->lpGbl->wHeight, whole);
+}
+
+/* a depth fill that writes every byte of a surface writes the same bytes in
+ * either layout (the lab tiles only buffers whose tiled pages ARE their
+ * linear bytes) - the one case of these that comes out right */
+static void lab_blt(VCR_PDEV *pd, PDD_BLTDATA p)
+{
+    PDD_SURFACE_LOCAL d = p->lpDDDestSurface;
+    ULONG whole;
+    if (p->dwFlags & DDBLT_DEPTHFILL) {
+        whole = d && d->lpGbl && !p->IsClipped && p->rDest.left == 0 && p->rDest.top == 0 &&
+                p->rDest.right == (LONG)d->lpGbl->wWidth &&
+                p->rDest.bottom == (LONG)d->lpGbl->wHeight &&
+                surf_bytespp(pd, d) * d->lpGbl->wWidth == (ULONG)d->lpGbl->lPitch;
+        lab_cpu(pd, VCR_LABW_DEPTHFILL, d, whole);
+        return;
+    }
+    lab_cpu(pd, VCR_LABW_BLT, d, 0);
+    lab_cpu(pd, VCR_LABW_BLT, p->lpDDSrcSurface, 0);
+}
+
 static DWORD APIENTRY Dd_Blt(PDD_BLTDATA p)
 {
     VCR_PDEV *pd = (VCR_PDEV *)p->lpDD->dhpdev;
@@ -478,6 +509,8 @@ static DWORD APIENTRY Dd_Blt(PDD_BLTDATA p)
 
     VcrDd(VCR_LV_TRACE, VCR_EV_DD_DDRAW, 10, d ? (ULONG)d->lpGbl->fpVidMem : 0,
           s ? s->ddsCaps.dwCaps : 0, p->dwFlags, "Blt");
+    if (g_vcr_lab)
+        lab_blt(pd, p);         /* the tiled buffer lab: a warning, nothing more */
     if (p->dwFlags & ~ok_flags)
         return DDHAL_DRIVER_NOTHANDLED;
     /* a compressed (FOURCC) surface is blocks, not pixels: never ours to blit
@@ -655,6 +688,8 @@ static DWORD APIENTRY Dd_Lock(PDD_LOCKDATA p)
         p->ddRVal = DDERR_WASSTILLDRAWING;
         return DDHAL_DRIVER_HANDLED;
     }
+    if (g_vcr_lab)              /* the tiled buffer lab: a warning, nothing more */
+        lab_cpu(pd, VCR_LABW_LOCK, p->lpDDSurface, 0);
     VcrDd2dSync(pd);            /* the CPU is about to read or write video memory */
     return DDHAL_DRIVER_NOTHANDLED;     /* the runtime computes the pointer */
 }

@@ -41,6 +41,7 @@
 #include <string.h>
 #include "munit.h"
 #include "../../voodoo-cleanroom/vcr-kmd/include/vcr_3dseq.h"
+#include "../../voodoo-cleanroom/vcr-kmd/include/vcr_tiled.h"   /* the tiled buffer lab */
 
 /* what VcrDd3dTarget wrote before this change (5be6a59), for a 16 bpp target
  * at rt_off/rt_pitch with a Z at z_off/z_pitch, width x height */
@@ -279,6 +280,83 @@ TEST(the_target_pitch_obeys_the_z_rule) {
           "its own reason in the log");
 }
 
+/* ---- the tiled buffer lab (vcr_tiled.h; display/vcrdd_lab.c, MEASUREMENT ONLY) ----
+ * VcrDd3dTarget writes vcr_3d_target_seq's sequence after vcr_tiled_patch with
+ * the target's stride words. Off (the default, and after every reboot) the
+ * words are 0: every sequence above must come out write for write as it did */
+TEST(the_tiled_lab_off_leaves_every_target_as_it_was) {
+    vcr_regw w[VCR_3D_TARGET_MAX], o[16];
+    unsigned n, on;
+    /* the Voodoo3 six */
+    n = vcr_3d_target_seq(0, 0, VCR_RT_16, 0x200000, 1600, 0x300000, 1600, 800, 600, w);
+    on = old_target(0, o, 0x200000, 1600, 0x300000, 1600, 800, 600);
+    CHECK_EQ_U(vcr_tiled_patch(w, n, 0, 0), 0u);
+    CHECK(n == on && same(w, o, n), "Voodoo3: 5be6a59's writes");
+    /* the VSA-100 16 bpp seven, with and without Diag\D3D32 */
+    n = vcr_3d_target_seq(1, 0, VCR_RT_16, 0x280000, 2560, 0x500000, 2560, 1280, 1024, w);
+    on = old_target(1, o, 0x280000, 2560, 0x500000, 2560, 1280, 1024);
+    CHECK_EQ_U(vcr_tiled_patch(w, n, 0, 0), 0u);
+    CHECK(n == on && same(w, o, n), "VSA-100 16 bpp: the proven seven");
+    n = vcr_3d_target_seq(1, 1, VCR_RT_16, 0x280000, 2560, 0x500000, 2560, 1280, 1024, w);
+    CHECK_EQ_U(vcr_tiled_patch(w, n, 0, 0), 0u);
+    CHECK(n == on && same(w, o, n), "VSA-100 16 bpp under D3D32: the same seven");
+    /* the 32 bpp nine: the strides stay bytes */
+    n = vcr_3d_target_seq(1, 1, VCR_RT_32, 0x280000, 5120, 0x780000, 5120, 1280, 1024, w);
+    CHECK_EQ_U(n, 9u);
+    CHECK_EQ_U(vcr_tiled_patch(w, n, 0, 0), 0u);
+    CHECK(w[4].off == V3D_COLBUFFERSTRIDE && w[4].val == 5120u, "colour stride in bytes");
+    CHECK(w[6].off == V3D_AUXBUFFERSTRIDE && w[6].val == 5120u, "aux stride in bytes");
+    /* a Z at offset 0 with no aux pitch: the aux stride falls back to the
+     * target's, as ever */
+    n = vcr_3d_target_seq(1, 0, VCR_RT_16, 0x280000, 2560, 0, 0, 1280, 1024, w);
+    on = old_target(1, o, 0x280000, 2560, 0, 0, 1280, 1024);
+    CHECK_EQ_U(vcr_tiled_patch(w, n, 0, 0), 0u);
+    CHECK(n == on && same(w, o, n), "no aux pitch: the target's, linear");
+}
+
+TEST(the_tiled_lab_armed_changes_the_strides_alone) {
+    vcr_regw w[VCR_3D_TARGET_MAX], o[16];
+    vcr_tiled_target d;
+    unsigned n, on, i;
+    /* d3dprobe perf --fill's mode: 1280x1024x16, the colour buffer at 2.5 MB,
+     * the Z at 5 MB - vcrctl lab set 1 (the Z) */
+    vcr_tiled_decide(1, 0, 1, 0x280000, 2560, 2560u * 1024u, 1, 0x500000, 2560, 2560u * 1024u,
+                     1024, &d);
+    n = vcr_3d_target_seq(1, 0, VCR_RT_16, 0x280000, 2560, 0x500000, 2560, 1280, 1024, w);
+    on = old_target(1, o, 0x280000, 2560, 0x500000, 2560, 1280, 1024);
+    CHECK_EQ_U(vcr_tiled_patch(w, n, d.col_word, d.aux_word), 1u);
+    CHECK_EQ_U(n, on);
+    for (i = 0; i < n; i++) {
+        CHECK_EQ_U(w[i].off, o[i].off);
+        if (w[i].off == V3D_AUXBUFFERSTRIDE) {
+            CHECK_EQ_U(o[i].val, 0xa00u);                /* the linear 2560 the HAL writes now */
+            CHECK_EQ_U(w[i].val, 0x8014u);               /* 20 tiles | SST_BUFFER_MEMORY_TILED */
+        } else
+            CHECK_EQ_U(w[i].val, o[i].val);
+    }
+    /* vcrctl lab set 3: the colour buffer too, the same word Glide writes */
+    vcr_tiled_decide(1, 1, 1, 0x280000, 2560, 2560u * 1024u, 1, 0x500000, 2560, 2560u * 1024u,
+                     1024, &d);
+    n = vcr_3d_target_seq(1, 0, VCR_RT_16, 0x280000, 2560, 0x500000, 2560, 1280, 1024, w);
+    CHECK_EQ_U(vcr_tiled_patch(w, n, d.col_word, d.aux_word), 2u);
+    for (i = 0; i < n; i++) {
+        if (w[i].off == V3D_COLBUFFERSTRIDE || w[i].off == V3D_AUXBUFFERSTRIDE)
+            CHECK_EQ_U(w[i].val, 0x8014u);
+        else
+            CHECK_EQ_U(w[i].val, o[i].val);
+    }
+    /* a refused buffer stays linear beside a tiled one: 800x600's 1600-byte
+     * rows are 12.5 tiles */
+    vcr_tiled_decide(1, 1, 1, 0x200000, 1600, 1600u * 600u, 1, 0x300000, 1600, 1600u * 600u,
+                     600, &d);
+    CHECK(!d.col_word && !d.aux_word, "800x600: both refused");
+    CHECK(d.col_why == VCR_TILED_WHY_PITCH && d.aux_why == VCR_TILED_WHY_PITCH, "the pitch");
+    n = vcr_3d_target_seq(1, 0, VCR_RT_16, 0x200000, 1600, 0x300000, 1600, 800, 600, w);
+    on = old_target(1, o, 0x200000, 1600, 0x300000, 1600, 800, 600);
+    CHECK_EQ_U(vcr_tiled_patch(w, n, d.col_word, d.aux_word), 0u);
+    CHECK(n == on && same(w, o, n), "refused: the proven writes");
+}
+
 TEST(the_z_list_follows_the_render_depths_not_the_desktop) {
     /* not armed, or a Voodoo3 (rt32 0): D16 alone - what the proven 16 bpp
      * HAL answered at every desktop */
@@ -459,6 +537,8 @@ MUNIT_MAIN("vcr-kmd 3D register sequences (targets, Glide release)", {
     RUN(the_z_buffer_must_fit_the_target);
     RUN(a_z_at_video_memory_offset_zero_is_a_z);
     RUN(the_target_pitch_obeys_the_z_rule);
+    RUN(the_tiled_lab_off_leaves_every_target_as_it_was);
+    RUN(the_tiled_lab_armed_changes_the_strides_alone);
     RUN(the_z_list_follows_the_render_depths_not_the_desktop);
     RUN(a_depth_clear_never_touches_the_top_byte);
     RUN(the_glide_release_reset_is_exactly_this);

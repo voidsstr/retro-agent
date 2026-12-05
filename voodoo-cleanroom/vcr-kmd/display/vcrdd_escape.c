@@ -38,6 +38,7 @@ static BOOL supported(ULONG esc)
     case VCR_EXT_HWC:
     case VCR_EXT_HWC_OLD:
     case VCR_EXT_HWC_WXP:
+    case VCR_ESC_LAB:       /* the tiled buffer lab (vcrdd_lab.c, measurement only) */
     case VCR_ESC_FIFO:      /* past VCR_ESC_CLOCK: the stale command FIFO guard (G01) */
         return TRUE;
     }
@@ -379,6 +380,13 @@ ULONG APIENTRY DrvEscape(SURFOBJ *pso, ULONG iEsc, ULONG cjIn, PVOID pvIn,
          * holds the board a GUARD becomes a QUERY, and both answer OWNED where
          * a GUARD would have reset - as the clock above answers EXCLUSIVE */
         return VcrDdFifoEscape(pd, cjIn, pvIn, cjOut, pvOut);
+
+    case VCR_ESC_LAB:
+        /* the tiled buffer lab - MEASUREMENT ONLY (vcrdd_lab.c, vcr_tiled.h):
+         * read the bits (vcrctl lab) or change them (vcrctl lab set <hex>).
+         * VSA-100 only, RAM only - a reboot clears them - and every request
+         * is answered with what the lab did since the bits last changed */
+        return VcrDdLabEscape(pd, cjIn, pvIn, cjOut, pvOut);
 
     case VCR_ESC_DD_STATS:
         if (!pvOut || cjOut < 4 * sizeof(ULONG))

@@ -227,6 +227,46 @@ TEST(the_fifo_guard_ioctl_escape_and_structs) {
     CHECK_EQ_U(OFF(vcr_fifo_slot, forgotten), 12);
 }
 
+/* the tiled buffer lab (MEASUREMENT ONLY, display/vcrdd_lab.c): escape +14,
+ * event 514 'what' 24 - past the codes M0.1 gave G01 (+12, 'what' 2-6) and
+ * past those it holds for G02/G03 (+13, 'what' 7-23); no IOCTL, no Diag bit,
+ * no vcr_info field. vcrctl lab speaks these structs */
+TEST(the_tiled_lab_escape_what_and_structs) {
+    CHECK_EQ_U(VCR_ESC_LAB, VCR_ESC_BASE + 14);
+    CHECK_EQ_U(VCR_ESC_LAB, 0x5643000eu);
+    CHECK(VCR_ESC_LAB != VCR_ESC_BASE + 13, "+13 stays G02's (VCR_ESC_ENGINE_FAULT)");
+    CHECK(VCR_ESC_LAB != VCR_ESC_FIFO && VCR_ESC_LAB != VCR_ESC_CLOCK &&
+          VCR_ESC_LAB != VCR_ESC_2D_STATS && VCR_ESC_LAB > VCR_ESC_FIFO, "a new escape");
+    CHECK_EQ_U(VCR_DDE_LAB, 24u);
+    CHECK_EQ_U(VCR_LAB_TILED_Z, 0x1u);
+    CHECK_EQ_U(VCR_LAB_TILED_RT, 0x2u);
+    CHECK_EQ_U(VCR_LAB_MASK, 0x3u);
+    CHECK(VCR_LABR_OK == 0u && VCR_LABR_NOT_VSA100 != VCR_LABR_BAD_VALUE &&
+          VCR_LABR_BAD_MASK != VCR_LABR_BAD_SIZE && VCR_LABR_BAD_RESERVED != VCR_LABR_BAD_VALUE,
+          "distinct answers");
+    CHECK(VCR_LABE_BITS != VCR_LABE_TARGET && VCR_LABE_TARGET != VCR_LABE_CPU, "distinct lines");
+    CHECK(VCR_LABT_LINEAR == 0u && VCR_LABT_TILED == 1u && (VCR_LABT_REFUSED & 0xfu) == 0u,
+          "a refusal code carries its reason in the low nibble");
+    CHECK_EQ_U(VCR_LABW_COUNT, 4u);
+    CHECK_EQ_U(sizeof(vcr_lab_req), 16);
+    CHECK_EQ_U(OFF(vcr_lab_req, mask), 4);
+    CHECK_EQ_U(OFF(vcr_lab_req, value), 8);
+    CHECK_EQ_U(OFF(vcr_lab_req, reserved), 12);
+    CHECK_EQ_U(sizeof(vcr_lab_res), 80);
+    CHECK_EQ_U(OFF(vcr_lab_res, result), 4);
+    CHECK_EQ_U(OFF(vcr_lab_res, bits), 8);
+    CHECK_EQ_U(OFF(vcr_lab_res, before), 12);
+    CHECK_EQ_U(OFF(vcr_lab_res, changes), 16);
+    CHECK_EQ_U(OFF(vcr_lab_res, targets), 20);
+    CHECK_EQ_U(OFF(vcr_lab_res, rt_tiled), 24);
+    CHECK_EQ_U(OFF(vcr_lab_res, z_refused), 36);
+    CHECK_EQ_U(OFF(vcr_lab_res, writes_tiled), 40);
+    CHECK_EQ_U(OFF(vcr_lab_res, last_why), 44);
+    CHECK_EQ_U(OFF(vcr_lab_res, last_rows), 56);
+    CHECK_EQ_U(OFF(vcr_lab_res, warn), 60);
+    CHECK_EQ_U(OFF(vcr_lab_res, regions), 76);
+}
+
 /* the allocation table's event ids (vcr_events.h): G01's three, and one
  * case per id - two entries sharing a code are a "duplicate case value"
  * compile error here, so a colliding design cannot land unnoticed (the
@@ -262,6 +302,7 @@ MUNIT_MAIN("vcr-kmd HWCEXT ABI", {
     RUN(the_clut_read_kind_leaves_the_reg_op_as_it_was);
     RUN(every_vcr_info_flag_owns_one_bit);
     RUN(the_d3d_switch_words_are_appended_to_vcr_info);
+    RUN(the_tiled_lab_escape_what_and_structs);
     RUN(the_fifo_guard_ioctl_escape_and_structs);
     RUN(the_d3d_plan_event_ids_are_allocated_once);
 })

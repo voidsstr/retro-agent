@@ -20,6 +20,7 @@
 #include "../include/vcr_fog.h"
 #include "../include/vcr_3dseq.h"
 #include "../include/vcr_texlod.h"
+#include "../include/vcr_tiled.h"    /* the tiled buffer lab's stride words */
 
 static void w3(VCR_PDEV *pd, ULONG off, ULONG v)
 {
@@ -56,9 +57,12 @@ BOOL VcrDd3dTarget(VCR_PDEV *pd, const vcr3d_target *t)
      * before a write. */
     vcr_regw w[VCR_3D_TARGET_MAX];
     ULONG n = vcr_3d_target_seq(pd->napalm, pd->rt32, t->fmt, t->rt_off, t->rt_pitch, t->z_off,
-                                t->z_pitch, t->width, t->height, w), i;
+                                t->z_pitch, t->width, t->height, w), i, tiled;
     if (!n)
         return FALSE;
+    /* the tiled buffer lab (vcrdd_lab.c, measurement only): words of 0 - the
+     * lab off, or a buffer it refused - change no write (vcr_tiled.h) */
+    tiled = vcr_tiled_patch(w, n, t->col_word, t->aux_word);
     /* 7: what every 16 bpp target has always waited for (6 writes on a
      * Banshee/Voodoo3, 7 on a VSA-100); a 32 bpp target waits for its 9 */
     if (!VcrDdRoom(pd, n > 7 ? n : 7))
@@ -66,6 +70,8 @@ BOOL VcrDd3dTarget(VCR_PDEV *pd, const vcr3d_target *t)
     for (i = 0; i < n; i++)
         w3(pd, w[i].off, w[i].val);
     pd->g2d_busy = 1;
+    if (tiled)
+        g_vcr_lab_writes++;
     return TRUE;
 }
 

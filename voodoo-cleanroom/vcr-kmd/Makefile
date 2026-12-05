@@ -42,7 +42,8 @@ MP_SRC  := miniport/vcrmp.c miniport/vcrmp_log.c miniport/vcrmp_hw.c miniport/vc
            common/vcr_edid.c common/vcr_cursor.c
 DD_SRC  := display/vcrdd.c display/vcrdd_escape.c display/vcrdd_log.c display/vcrdd_pointer.c \
            display/vcrdd_ddraw.c display/vcrdd_punt.c display/vcrdd_2d.c display/vcrdd_d3d.c \
-           common/vcr_fmt.c common/vcr_crt.c common/vcr_texlod.c
+           common/vcr_fmt.c common/vcr_crt.c common/vcr_texlod.c \
+           display/vcrdd_lab.c
 
 all: $(OUT)/vcrmp.sys $(OUT)/vcrdd.dll $(OUT)/vcrctl.exe $(OUT)/vcrprobe.sys
 

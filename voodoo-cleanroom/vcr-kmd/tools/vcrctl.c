@@ -30,6 +30,13 @@
  *                          SLI/AA off, and not while a Glide program holds the
  *                          board - whatever Diag\D3DSafe says (an operator's
  *                          request); every other answer writes nothing
+ *   lab                    our driver: the tiled buffer lab's bits and what it did
+ *                          since they last changed (targets programmed tiled /
+ *                          refused, CPU/2D warnings) - MEASUREMENT ONLY
+ *   lab set <hex>          our driver: set the lab's bits (1 = the Z tiled, 2 =
+ *                          the colour buffer, 3 = both, 0 = off). VSA-100 only,
+ *                          RAM only - a reboot clears them; no title running.
+ *                          Numbers taken with it are lab rows, not product rows
  *   snapshot               our driver: every register of every chip
  *   reg <hexoff>           our driver: read one memBase0 register
  *   crtc <hexidx>          our driver: read one CRTC register
@@ -2218,6 +2225,85 @@ static int cmd_fifo(int argc, char **argv)
     return rs.result == VCR_FG_RESET_FAILED || rs.result == VCR_FG_BAD_REQUEST ? 2 : 0;
 }
 
+/* `lab` (read) / `lab set <hex>` (the bits: VCR_LAB_TILED_Z 1, VCR_LAB_TILED_RT
+ * 2) - the tiled buffer lab, MEASUREMENT ONLY (display/vcrdd_lab.c,
+ * include/vcr_tiled.h). Exit 0 when the driver answered and did it, 2 for a
+ * request it (or this parser) would not take, 1 when the escape is refused
+ * or the board is not a VSA-100. */
+static const char *lab_result(ULONG r)
+{
+    switch (r) {
+    case VCR_LABR_OK:           return "ok";
+    case VCR_LABR_BAD_SIZE:     return "bad request size";
+    case VCR_LABR_BAD_MASK:     return "a bit outside the lab's";
+    case VCR_LABR_BAD_VALUE:    return "a value outside the mask";
+    case VCR_LABR_BAD_RESERVED: return "reserved not 0";
+    case VCR_LABR_NOT_VSA100:   return "not a VSA-100: the lab is never armed here";
+    }
+    return "?";
+}
+
+static const char *lab_why(ULONG w)
+{
+    switch (w) {
+    case 0:                     return "none";
+    case 1:                     return "base off a 4K page";
+    case 2:                     return "pitch not n*128";
+    case 3:                     return "pitch past 127 tiles";
+    case 4:                     return "rows not n*32";
+    }
+    return "?";
+}
+
+static int cmd_lab(int argc, char **argv)
+{
+    vcr_lab_req rq;
+    vcr_lab_res rs;
+    char *end = NULL;
+    unsigned long v = 0;
+    int n, set = 0;
+
+    if (argc > 2) {
+        if (argc != 4 || strcmp(argv[2], "set")) {
+            fail("lab", "usage: lab | lab set <hex>");
+            return 2;
+        }
+        v = strtoul(argv[3], &end, 16);
+        if (!*argv[3] || !end || *end) {
+            fail("lab", "lab set: <hex> is a hex number - 1 = the Z tiled, 2 = the colour "
+                 "buffer, 3 = both, 0 = off");
+            return 2;
+        }
+        set = 1;
+    }
+    memset(&rq, 0, sizeof rq);
+    memset(&rs, 0, sizeof rs);
+    rq.size = sizeof rq;
+    rq.mask = set ? VCR_LAB_MASK : 0;   /* set: the whole word; read: nothing changes */
+    rq.value = set ? (ULONG)v : 0;      /* a bit outside the mask: the driver answers BAD_VALUE */
+    n = esc(VCR_ESC_LAB, &rq, sizeof rq, &rs, sizeof rs);
+    if (n < (int)sizeof rs || rs.size < sizeof rs)
+        return fail("lab", "VCR_ESC_LAB refused - not vcr-kmd, or one older than the tiled "
+                    "buffer lab?");
+    printf("{\"cmd\":\"lab\",\"ok\":%s,\"op\":\"%s\",\"result\":%u,\"answer\":\"%s\","
+           "\"bits\":\"%x\",\"before\":\"%x\",\"tiled_z\":%s,\"tiled_rt\":%s,\"changes\":%u,"
+           "\"targets\":%u,\"rt_tiled\":%u,\"rt_refused\":%u,\"z_tiled\":%u,\"z_refused\":%u,"
+           "\"writes_tiled\":%u,\"last_refusal\":{\"why\":%u,\"reason\":\"%s\",\"off\":\"%x\","
+           "\"pitch\":%u,\"rows\":%u},\"warnings\":{\"lock\":%u,\"depth_fill\":%u,\"blt\":%u},"
+           "\"regions\":%u,\"measurement_only\":true}\n",
+           rs.result == VCR_LABR_OK ? "true" : "false", set ? "set" : "read", rs.result,
+           lab_result(rs.result), rs.bits, rs.before,
+           (rs.bits & VCR_LAB_TILED_Z) ? "true" : "false",
+           (rs.bits & VCR_LAB_TILED_RT) ? "true" : "false", rs.changes, rs.targets,
+           rs.rt_tiled, rs.rt_refused, rs.z_tiled, rs.z_refused, rs.writes_tiled, rs.last_why,
+           lab_why(rs.last_why), rs.last_off, rs.last_pitch, rs.last_rows,
+           rs.warn[VCR_LABW_LOCK], rs.warn[VCR_LABW_DEPTHFILL], rs.warn[VCR_LABW_BLT],
+           rs.regions);
+    if (rs.result == VCR_LABR_OK)
+        return 0;
+    return rs.result == VCR_LABR_NOT_VSA100 ? 1 : 2;
+}
+
 int main(int argc, char **argv)
 {
     const char *cmd = argc > 1 ? argv[1] : "info";
@@ -2256,6 +2342,8 @@ int main(int argc, char **argv)
         rc = cmd_clock(argc, argv);
     else if (!strcmp(cmd, "fifo"))
         rc = cmd_fifo(argc, argv);
+    else if (!strcmp(cmd, "lab"))
+        rc = cmd_lab(argc, argv);
     else if (!strcmp(cmd, "reg") && argc > 2)
         rc = cmd_regop("reg", VCR_REG_MMIO32, strtoul(argv[2], NULL, 16), 0);
     else if (!strcmp(cmd, "clut"))

@@ -67,6 +67,7 @@ typedef struct vcr_d3dctx {
     vcr3d_regs          regs;
     vcr3d_target        target;
     ULONG               target_why;     /* VCR_RT_WHY_* when target_of left it empty */
+    ULONG               lab[14];        /* the tiled buffer lab (vcrdd_lab.c): what this context logged */
     ULONG               tex_w, tex_h, tex_ok;     /* TMU0's texture */
     ULONG               tex1_w, tex1_h;            /* TMU1's, with two stages */
     PVOID               fpu;            /* EngSaveFloatingPointState buffer */
@@ -1089,6 +1090,12 @@ static ULONG target_of(vcr_d3dctx *c)
     t->z_on = c->zb && z_vid;
     t->z_off = z_off;
     t->z_pitch = t->z_on ? z_pitch : 0;
+    /* the tiled buffer lab (vcrdd_lab.c, measurement only): off - the
+     * default, and after every reboot - both stride words stay 0 from the
+     * memset above, the proven linear writes */
+    if (g_vcr_lab)
+        VcrDdLabTarget(c->pd, t, t->z_on ? z_pitch * z_h : 0, (ULONG)(c - g_ctx), c->lab,
+                       sizeof c->lab / sizeof c->lab[0]);
     return (zb << 16) | rtb;
 }
 
