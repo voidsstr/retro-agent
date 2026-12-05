@@ -93,7 +93,10 @@ TITLES = {
         pretty='Serious Sam - The First Encounter',
         short='Serious Sam TFE',
         iso='SeriousSamTFE.iso',
-        # From the ISO's own Primary Volume Descriptor, offset 40 of sector 16.
+        # The label vol SHOWS for the ISO - its Joliet label when it has one,
+        # else its PVD's (validate-staged-library.py iso_volume_label). Here the
+        # two agree, which is luck, not a rule: Max Payne's do not. Documentation
+        # only - the launchers' VOLID comes from provisioning/discmount/specs/.
         volid='SERIOUS_SAM_RC2',
         # A marker must exist ONLY on this disc. Install\Bin\SeriousSam.exe -
         # the file the CD CHECK opens - is on BOTH discs and is therefore

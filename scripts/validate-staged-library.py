@@ -494,32 +494,308 @@ def _cue_binary(text):
     return m.group(1) if m else ""
 
 
-def iso_volume_label(path):
-    """The ISO9660 volume label, read from the image itself.
+# A Joliet descriptor is a Supplementary Volume Descriptor (type 2, version 1)
+# whose escape sequence at bytes 88-90 names UCS-2 level 1, 2 or 3. Its label
+# is UCS-2 BIG-endian at bytes 40-71. The library's ten Joliet images use %/@
+# (JKA, MOHAA, Red Faction, System Shock 2) and %/E (BF1942, Max Payne, SoF,
+# SoF II, both Serious Sams) - read from the share, 2026-12-04.
+JOLIET_ESCAPES = (b"%/@", b"%/C", b"%/E")
+
+
+def volume_labels_from_descriptors(read_sector):
+    """(PVD label, Joliet label or None) from a disc's volume descriptor set.
+
+    `read_sector(n)` returns the 2048-byte payload of logical sector n (short
+    or empty past the end of the image), so the caller owns the geometry -
+    scripts/fleet/mdf2iso.py --probe reads labels through this function too.
+    Returns None when sector 16 does not begin a descriptor set, or the set
+    holds no PVD.
+
+    What Windows' CDFS does, and therefore what this does (the published CDFS
+    sample, filesys/cdfs/fsctrl.c CdFindActiveVolDescriptor, agrees with what
+    XP measured for Max Payne): it mounts through the FIRST Joliet descriptor
+    when the disc has one, and the label is that descriptor's, with trailing
+    NULs and spaces stripped - from either descriptor. A Joliet label that
+    strips to nothing is a BLANK label (vol prints "has no label."), never a
+    reason to show the PVD's: so a present-but-blank Joliet label is returned
+    as "", and only a disc with no Joliet descriptor at all returns None.
+    NUL padding is real here: Max Payne's Joliet label is 'Max Payne', a NUL,
+    five UCS-2 spaces and a NUL; JKA's, SoF's and SoF II's are NUL-padded.
+
+    The scan walks the set from sector 16 and STOPS at the terminator or at
+    the first descriptor whose version byte is not 1 - both CDFS loops break
+    there (CdFindPrimaryVd and CdFindActiveVolDescriptor test
+    `CdRvdVersion != VERSION_1`). So an ISO 9660:1999 Enhanced Volume
+    Descriptor (type 2, version 2), which genisoimage -iso-level 4 writes
+    AHEAD of the Joliet SVD, hides the Joliet label from Windows: it shows
+    the PVD's, and so does this. No image in the library has one today."""
+    first = read_sector(16)
+    if len(first) < 72 or first[1:6] != b"CD001":
+        return None
+    pvd = joliet = None
+    for n in range(16, 32):                  # the set ends at type 255
+        vd = first if n == 16 else read_sector(n)
+        if (len(vd) < 120 or vd[1:6] != b"CD001" or vd[6] != 1
+                or vd[0] == 255):
+            break
+        if vd[0] == 1 and pvd is None:
+            pvd = vd[40:72].decode("latin1").rstrip("\x00 ")
+        elif (vd[0] == 2 and joliet is None
+              and vd[88:91] in JOLIET_ESCAPES):
+            joliet = vd[40:72].decode("utf-16-be", "replace").rstrip("\x00 ")
+    return (pvd, joliet) if pvd is not None else None
+
+
+def _with_descriptors(path, fn):
+    """fn(read_sector) for the first sector layout whose sector 16 begins a
+    volume descriptor set; fn's answer, or None when no layout does or the
+    file cannot be read.
 
     Handles the three sector layouts that actually turn up on this share:
     2048 (a plain .iso), 2352 (MODE1/2352 raw .bin) and 2448 (2352 plus 96
     bytes of subchannel, which is what a SafeDisc-capable dump has to carry).
     Reading the PVD at a flat offset 32768 gets ZEROS on the latter two - that
     arithmetic slip has already cost this project a wrong conclusion about the
-    Generals images being malformed when they were not.
-
-    Returns None when no PVD can be found, which is a "could not check", not a
-    failure - the caller must render those differently.
-    """
+    Generals images being malformed when they were not."""
     try:
         size = os.path.getsize(path)
         with open(path, "rb") as f:
             for sector, offset in ((2048, 0), (2352, 16), (2448, 16)):
                 if size % sector:
                     continue
-                f.seek(16 * sector + offset)
-                pvd = f.read(2048)
-                if len(pvd) >= 72 and pvd[1:6] == b"CD001":
-                    return pvd[40:72].decode("latin1").rstrip()
+
+                def read_sector(n, sector=sector, offset=offset):
+                    f.seek(n * sector + offset)
+                    return f.read(2048)
+
+                head = read_sector(16)
+                if len(head) < 72 or head[1:6] != b"CD001":
+                    continue
+                return fn(read_sector)
     except OSError:
         return None
     return None
+
+
+def iso_volume_labels(path):
+    """(PVD label, Joliet label or None), read from the image itself.
+
+    The Joliet label is returned because it is the one Windows SHOWS. XP's CDFS
+    mounts a disc through its Joliet descriptor when it has one, and `vol`
+    prints that descriptor's label. Measured in the XP build VM, 2026-12-04:
+    Max Payne's image carries PVD 'MAX_PAYNE' and Joliet 'Max Payne', and `vol`
+    printed "Volume in drive D is Max Payne". A launcher's VOLID is compared
+    with what `vol` prints, so a check that reads only the PVD is checking the
+    wrong string. A Joliet label of "" is a disc Windows shows with NO label
+    (volume_labels_from_descriptors).
+
+    Returns None when no PVD can be found, which is a "could not check", not a
+    failure - the caller must render those differently.
+    """
+    return _with_descriptors(path, volume_labels_from_descriptors)
+
+
+def shown_label(labels):
+    """The label `vol` prints, from iso_volume_labels()'s pair: the Joliet
+    label whenever the disc HAS a Joliet descriptor - even a blank one - else
+    the PVD's. None = could not read."""
+    if labels is None:
+        return None
+    pvd, joliet = labels
+    return joliet if joliet is not None else pvd
+
+
+def iso_volume_label(path):
+    """The label Windows shows for the image: its Joliet label when it has
+    one, else its PVD's (iso_volume_labels). None = could not read."""
+    return shown_label(iso_volume_labels(path))
+
+
+def iso_disc_identity(path):
+    """md5 of the disc's volume descriptor set - the 2048-byte payloads of
+    sector 16 through the terminator - or None when it cannot be read.
+
+    Two images with the same identity are copies of ONE disc, whatever their
+    container (a .bin beside a .cue, a 2048-byte .iso): the PVD alone carries
+    the volume's size, its creation time and where its root directory sits, so
+    two different pressings do not share it. check_disc_label_collisions()
+    uses it so that a title carrying a copy of another title's disc is not
+    told it would start 'against the wrong disc'."""
+    def identity(read_sector):
+        h = hashlib.md5()
+        for n in range(16, 32):
+            vd = read_sector(n)
+            if len(vd) < 2048 or vd[1:6] != b"CD001":
+                break
+            h.update(vd)
+            if vd[0] == 255:
+                break
+        return h.hexdigest()
+    return _with_descriptors(path, identity)
+
+
+# The label tests a disc-mount launcher's :finddisc has carried. `vol` prints
+# " Volume in drive D is <label>". The template's test was a SUBSTRING find
+# until 2026-12-04, when Soldier of Fortune's VOLID 'SOF' was found to sit
+# inside Soldier of Fortune II's label 'sofii_1' - read from the two images
+# during the .124 stability campaign, then reproduced with the template's own
+# :finddisc on XP in the build VM. It now matches the WHOLE label. A
+# hand-copied launcher can still carry the old test (Brood War's does).
+FINDDISC_TESTS = (
+    ("whole", 'findstr /i /l /e /c:" %VOLID%"'),
+    ("substring", 'find /i "%VOLID%"'),
+)
+
+
+_BAT_COMMENT = re.compile(r'(?i)^\s*(?:::|@?\s*rem(?:$|[\s.:/\\(=,;+]))')
+_BAT_LABEL = re.compile(r'^\s*:(?!:)\s*(\S+)')
+
+
+def _finddisc_lines(text):
+    """The lines cmd can RUN as a launcher's label test: every :finddisc
+    block's lines minus its comments. A block runs from its `:finddisc` label
+    to the next label. A launcher with no :finddisc label at all gives every
+    non-comment line, so a test written elsewhere is still seen.
+
+    Comments are dropped because a launcher can carry the other test's text in
+    a rem - a rolled-back line, a note - and every :finddisc block is kept
+    because which one cmd runs depends on where it is called from."""
+    live = [ln for ln in text.splitlines() if not _BAT_COMMENT.match(ln)]
+    blocks, inside, seen = [], False, False
+    for ln in live:
+        m = _BAT_LABEL.match(ln)
+        if m:
+            inside = m.group(1).lower() == "finddisc"
+            seen = seen or inside
+            continue
+        if inside:
+            blocks.append(ln)
+    return blocks if seen else live
+
+
+def finddisc_rule(text):
+    """Which label test a launcher's :finddisc runs: 'whole', 'substring' or
+    None (neither - this check cannot model it).
+
+    Only lines cmd can run count (_finddisc_lines), and a launcher that still
+    carries the SUBSTRING test anywhere in them is 'substring' even when the
+    whole-label line is there too: ambiguity resolves in the direction that
+    warns and fails, never the one that goes quiet."""
+    low = "\n".join(_finddisc_lines(text)).lower()
+    found = [rule for rule, line in FINDDISC_TESTS if line.lower() in low]
+    if "substring" in found:
+        return "substring"
+    return found[0] if found else None
+
+
+def label_test_accepts(rule, volid, label):
+    """Would a launcher running `rule` with this VOLID take a disc whose
+    label is `label` for its own disc? Models the launcher's cmd line:
+
+      whole      vol | findstr /i /l /e /c:" VOLID"  - the line must END with
+                 a space and VOLID: VOLID is the whole label, or a tail of it
+                 that starts after a space ('Payne' would pass 'Max Payne')
+      substring  vol | find /i "VOLID"               - anywhere in the line
+
+    Both measured on XP in the build VM, 2026-12-04 (fdtest.bat with the
+    template's own :finddisc): with sofii_1 mounted, VOLID SOF was taken by
+    the substring test and refused by the whole-label test."""
+    if not volid or label is None:
+        return False
+    line = (" Volume in drive D is " + label) if label else \
+        " Volume in drive D has no label."
+    if rule == "whole":
+        return line.upper().endswith(" " + volid.upper())
+    if rule == "substring":
+        return volid.upper() in line.upper()
+    return False
+
+
+def _mount_launchers(tdir):
+    """Every disc-mount launcher in a title's tree, as (name relative to the
+    title, the launcher's own directory, its text), top level first.
+
+    One level down counts: StarCraft's Brood War launcher is
+    BroodWar\\Play Brood War.bat, and its %~dp0 is BroodWar\\, so its image
+    resolves from THERE. `_`-prefixed directories hold payloads (_disc\\),
+    never launchers, and nothing deeper has ever held one."""
+    out = []
+    try:
+        with os.scandir(tdir) as it:        # d_type from the listing: no stat
+            top = sorted(it, key=lambda e: e.name)
+    except OSError:
+        return out
+    subdirs = []
+    for e in top:
+        if e.name.lower().endswith(".bat"):
+            out.append((e.name, tdir, e.path))
+        elif not e.name.startswith("_") and e.is_dir():
+            subdirs.append(e.name)
+    for d in subdirs:
+        try:
+            names = sorted(os.listdir(os.path.join(tdir, d)))
+        except OSError:
+            continue
+        for fn in names:
+            if fn.lower().endswith(".bat"):
+                out.append((d + "\\" + fn, os.path.join(tdir, d), os.path.join(tdir, d, fn)))
+    found = []
+    for rel, bdir, path in out:
+        text = read_text(path)
+        if 'set "VOLID=' in text and 'set "IMAGE=' in text:
+            found.append((rel, bdir, text))
+    return found
+
+
+def _image_in_title(tdir, bdir, rel):
+    """Resolve a launcher's %~dp0-relative IMAGE path inside its title.
+
+    Returns (path or None, escapes). `..` is allowed while it stays inside
+    the title: an expansion's launcher one level down (Title\\Expansion\\)
+    may mount the parent's Title\\_disc\\ as %~dp0..\\_disc\\x.iso, and
+    find_ci_path() cannot take `..` at all. A path that climbs OUT of the
+    title is `escapes` = True: GAMESYNC copies each title on its own, so what
+    it points at is another title's tree, or nothing."""
+    try:
+        stack = [p for p in os.path.relpath(bdir, tdir).split(os.sep)
+                 if p not in ("", ".")]
+    except ValueError:
+        return None, True
+    if any(p == ".." for p in stack):
+        return None, True
+    for part in rel.replace("\\", "/").split("/"):
+        if part in ("", "."):
+            continue
+        if part == "..":
+            if not stack:
+                return None, True
+            stack.pop()
+        else:
+            stack.append(part)
+    real = find_ci_path(tdir, "/".join(stack))
+    if real is not None and not os.path.isfile(real):
+        real = None                 # a directory is not a disc image
+    return real, False
+
+
+def _launcher_disc(tdir, bdir, text):
+    """(VOLID, label-test rule, image file to read) for a disc-mount
+    launcher of title `tdir` sitting in directory `bdir`, or None when the
+    image does not resolve - check_title() reports every way that can
+    happen."""
+    image = _bat_var(text, "IMAGE")
+    if not image.startswith("%~dp0"):
+        return None
+    real, escapes = _image_in_title(tdir, bdir, image[len("%~dp0"):])
+    if real is None or escapes:
+        return None
+    probe = real
+    if real.lower().endswith(".cue"):
+        binname = _cue_binary(read_text(real))
+        probe = find_ci(os.path.dirname(real), binname) if binname else None
+        if probe is None:
+            return None
+    return _bat_var(text, "VOLID"), finddisc_rule(text), probe
 
 
 # The capability gate's OS order (scripts/gamegate/SCHEMA.md, `min_os`).
@@ -990,22 +1266,23 @@ def check_title(lib, title):
 
     # --- disc-mount launchers: the image must exist AND the label must match -
     #
-    # A mount launcher decides "is the disc already there?" by comparing VOLID
-    # against the drive's ISO9660 volume label. Get that string wrong by one
-    # character and NOTHING says so: the mount succeeds, :finddisc never
-    # matches, :waitdisc spins out its ~30 seconds, and the launcher falls
-    # through to "a mounter was found but no drive appeared" - which reads as a
-    # broken mounter on the box rather than a typo in the library. The same
-    # silence covers an IMAGE path that points at a file GAMESYNC never
-    # deployed, because _disc\ is easy to forget when a title is copied.
+    # A mount launcher decides "is the disc already there?" with :finddisc,
+    # which compares VOLID against what `vol` PRINTS for each drive - the
+    # Joliet label when the disc has a Joliet descriptor, else the PVD's
+    # (iso_volume_labels) - and only when no drive passes does it look for
+    # the MARKER file. Get VOLID wrong and nothing says so: the label test can
+    # never pass, so the disc is found only through its MARKER. If the marker
+    # is on the disc the launcher works and hides the typo; if it is not,
+    # :waitdisc spins out its ~30 seconds, :anydisc then finds the drive that
+    # DID mount, and the launcher reports "MOUNT FAILED - started against an
+    # unrelated disc" about its own disc - which reads as a broken mounter on
+    # the box rather than a typo in the library. An IMAGE path that points at
+    # a file GAMESYNC never deployed stops the launcher with "The disc image
+    # is missing from the game folder", which is easy to cause and hard to
+    # trace, because _disc\ is easy to forget when a title is copied.
     #
     # Both are checkable from here, against the image itself, so they are.
-    for fn in sorted(os.listdir(tdir)):
-        if not fn.lower().endswith(".bat"):
-            continue
-        text = read_text(os.path.join(tdir, fn))
-        if 'set "VOLID=' not in text or 'set "IMAGE=' not in text:
-            continue                      # not a mount launcher
+    for fn, bdir, text in _mount_launchers(tdir):
         volid = _bat_var(text, "VOLID")
         image = _bat_var(text, "IMAGE")
         if not image.startswith("%~dp0"):
@@ -1013,12 +1290,21 @@ def check_title(lib, title):
                                "title does not relocate" % (fn, image))
             continue
         rel = image[len("%~dp0"):]
-        real = find_ci_path(tdir, rel)
+        real, escapes = _image_in_title(tdir, bdir, rel)
+        if escapes:
+            fail("disc-mount", "%s: IMAGE=%r climbs out of the title's own folder. "
+                               "GAMESYNC copies each title on its own, so on a "
+                               "box that path is another title's tree or nothing. "
+                               "Keep the image inside this title (its _disc\\)"
+                               % (fn, image))
+            continue
         if real is None:
             fail("disc-mount", "%s: the disc image it mounts is not in the tree "
-                               "(%s). The launcher will report NO DISC MOUNTER / "
-                               "no drive appeared, which reads as a broken box "
-                               "rather than a missing file." % (fn, image))
+                               "(%s). Unless its disc is already in a drive, the "
+                               "launcher stops with \"The disc image is missing "
+                               "from the game folder\" and tells the operator to "
+                               "re-run GAMESYNC - which cannot help, because the "
+                               "library does not have the file." % (fn, image))
             continue
         ipath = real
         # A .cue names its own data file; check that too, and probe the image.
@@ -1033,18 +1319,52 @@ def check_title(lib, title):
                                    % (fn, os.path.basename(ipath), binname))
                 continue
             probe = binpath
-        label = iso_volume_label(probe)
-        if label is None:
+        labels = iso_volume_labels(probe)
+        rule = finddisc_rule(text)
+        if labels is None:
             warn("disc-mount", "%s: could not read an ISO9660 volume label out of "
                                "%s, so its VOLID could not be checked"
                                % (fn, os.path.basename(probe)))
-        elif volid.upper() not in label.upper():
-            fail("disc-mount", "%s: VOLID=%r but the image's real volume label is "
-                               "%r. :finddisc uses a substring match on the label, "
-                               "so this launcher will mount the disc correctly and "
-                               "then never find it - reported on the box as \"a "
-                               "mounter was found but no drive appeared\"."
-                               % (fn, volid, label))
+        elif rule is None:
+            # The ONLY report this launcher gets: check_disc_label_collisions()
+            # cannot model a test it does not know, so it skips it.
+            warn("disc-mount", "%s: its :finddisc runs neither label test this "
+                               "check knows, so neither its VOLID nor whether it "
+                               "takes another title's disc for its own could be "
+                               "checked. Regenerate it from provisioning/discmount/"
+                               "mount-launcher-template.bat" % fn)
+        else:
+            pvd, joliet = labels
+            shown = shown_label(labels)
+            if not shown:
+                fail("disc-mount", "%s: its disc shows NO label - vol prints \"has "
+                                   "no label.\"%s - so no VOLID (this one is %r) "
+                                   "can identify it by label, and the launcher can "
+                                   "find the disc only by its MARKER (if the marker "
+                                   "is not on the disc, it reports MOUNT FAILED "
+                                   "against its own disc). A disc with no label "
+                                   "needs a template that tests the marker alone"
+                                   % (fn, " (its Joliet label is blank; the PVD "
+                                      "says %r)" % pvd if joliet == "" and pvd else "",
+                                      volid))
+            elif not label_test_accepts(rule, volid, shown):
+                fail("disc-mount", "%s: VOLID=%r never matches its own disc, which "
+                                   "Windows shows as %r%s. The label test can only "
+                                   "fail, so the launcher can find the disc only by "
+                                   "its MARKER - and if the marker is not on the "
+                                   "disc, it reports MOUNT FAILED against its own "
+                                   "disc. Set VOLID to the WHOLE label exactly as "
+                                   "vol prints it."
+                                   % (fn, volid, shown,
+                                      " (the Joliet label; the ISO9660 PVD says "
+                                      "%r)" % pvd if joliet and joliet != pvd else ""))
+            if rule == "substring":
+                warn("disc-mount", "%s: its :finddisc still runs the old SUBSTRING "
+                                   "label test - any disc whose label CONTAINS "
+                                   "VOLID passes it (SoF's 'SOF' passed on SoF "
+                                   "II's 'sofii_1', reproduced on XP 2026-12-04). "
+                                   "Regenerate it from provisioning/discmount/"
+                                   "mount-launcher-template.bat" % fn)
 
     return out
 
@@ -1159,6 +1479,117 @@ def check_icon_names_9x(lib, titles):
     return out
 
 
+def check_disc_label_collisions(lib, titles):
+    """No disc-mount launcher's label test may accept ANOTHER title's disc.
+
+    Launchers never unmount, so a disc another title mounted stays in its
+    drive, and :finddisc takes the first drive whose label passes its test -
+    then skips its own mount. A test that passes on another title's label
+    starts the game against the wrong disc. Soldier of Fortune's VOLID 'SOF'
+    is a substring of SoF II's label 'sofii_1', and the template's own
+    :finddisc took SoF II's disc for SoF's on XP in the build VM (2026-12-04):
+    so once SoF II had been played, every SoF launcher would skip its mount,
+    and SoF looks for its own CD. check_title() judges each launcher against
+    its own disc only; this judges it against every other disc in the
+    library.
+
+    Two images of ONE disc (the same volume descriptors - iso_disc_identity)
+    are not another title's disc: a launcher that takes the copy staged in a
+    sibling title has its own disc in the drive. Two discs of one title
+    (CD1 and CD2) ARE different discs, and are judged like any other pair.
+
+    The remedy depends on the test and on the labels, so the message does
+    too, and it names a remedy only after checking that it would refuse that
+    disc (collision_cure)."""
+    launchers, discs = [], {}
+    for t in titles:
+        tdir = os.path.join(lib, t)
+        for fn, bdir, text in _mount_launchers(tdir):
+            got = _launcher_disc(tdir, bdir, text)
+            if got is None:
+                continue                 # check_title() reports why
+            volid, rule, probe = got
+            key = os.path.realpath(probe)
+            if key not in discs:
+                discs[key] = (t, iso_volume_label(probe), iso_disc_identity(probe))
+            launchers.append((t, fn, volid, rule, key))
+    out = []
+    for t, fn, volid, rule, mine in launchers:
+        # A launcher whose label test this cannot model (rule None) is passed
+        # over here; check_title()'s WARN about it is its only report.
+        _, own_label, own_identity = discs[mine]
+        for key, (owner, label, identity) in sorted(discs.items()):
+            if key == mine or not label_test_accepts(rule, volid, label):
+                continue
+            if identity is not None and identity == own_identity:
+                continue                 # another copy of this launcher's own disc
+            head = ("%s: its label test (VOLID=%r) also accepts %s's disc, labelled "
+                    "%r. Launchers never unmount, so once that disc has been mounted "
+                    "this launcher takes it for its own, skips its mount and starts "
+                    "the game against the wrong disc. " % (fn, volid, owner, label))
+            cure = collision_cure(rule, volid, own_label, label)
+            out.append(Problem(t, "fail", "disc-mount", head + cure))
+    return out
+
+
+_REGENERATE = ("regenerate it from provisioning/discmount/mount-launcher-template.bat "
+               "with scripts/fleet/make-mount-launcher.py (a hand-copied launcher "
+               "needs a spec in provisioning/discmount/specs/ first)")
+
+
+def collision_cure(rule, volid, own_label, other_label):
+    """The remedy check_disc_label_collisions() names for a launcher - label
+    test `rule`, `volid` - whose own disc shows `own_label` (None = could not
+    be read) and whose test also accepts a disc showing `other_label`.
+
+    A remedy is named only once it is checked to refuse that disc (where its
+    own disc's label could not be read, the advice says it is unchecked),
+    because advice that leaves the same FAIL in place sends the operator
+    round again:
+
+      1. a SUBSTRING launcher whose VOLID the whole-label test would refuse
+         there: regenerate it - the VOLID is already right (SoF's 'SOF');
+      2. a VOLID the whole-label test still takes there (that disc's label,
+         or a space-separated tail of it): set VOLID to its own disc's WHOLE
+         label - after regenerating, for a substring launcher - when that
+         label is refused there;
+      3. its own whole label passes there too - and then so does every
+         space-separated tail of it - or its disc shows no label at all: no
+         VOLID taken from its own label separates the two discs, only a
+         MARKER test can, and regenerating does not help. It says so."""
+    substring = rule == "substring"
+    lead = ("It still runs the old SUBSTRING label test, which passes any label "
+            "that CONTAINS its VOLID")
+    if substring and not label_test_accepts("whole", volid, other_label):
+        return lead + " - the cure is the whole-label test, not another VOLID: " + _REGENERATE
+    if own_label == "":
+        stuck = ("its own disc shows NO label (vol prints \"has no label.\"), so no "
+                 "VOLID can identify it; that needs a launcher that tests the MARKER "
+                 "alone")
+    elif own_label is not None and label_test_accepts("whole", own_label, other_label):
+        stuck = ("its own disc's whole label, %r, passes on that disc too - and so "
+                 "does every space-separated tail of it - so no VOLID taken from its "
+                 "own label can tell the two discs apart; that needs a launcher that "
+                 "tests the MARKER as well as the label, not a VOLID edit" % own_label)
+    else:
+        if own_label is None:
+            fix = ("set VOLID to its own disc's WHOLE label exactly as vol prints it "
+                   "(its image's label could not be read here, so whether that label "
+                   "also passes on that disc is unchecked)")
+        else:
+            fix = ("set VOLID to its own disc's WHOLE label (%r), which the whole-label "
+                   "test refuses on that disc - that test passes any VOLID that is "
+                   "that disc's label or a space-separated tail of it" % own_label)
+        if substring:
+            return (lead + ", and with this VOLID the whole-label test would still "
+                    "take that disc: " + _REGENERATE + ", AND " + fix)
+        return fix[0].upper() + fix[1:]
+    if substring:
+        return (lead + ", but regenerating it onto the whole-label test will not "
+                "cure this: " + stuck)
+    return stuck[0].upper() + stuck[1:]
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -1192,6 +1623,7 @@ def main():
     for t in titles:
         problems.extend(check_title(lib, t))
     problems.extend(check_icon_names_9x(lib, titles))
+    problems.extend(check_disc_label_collisions(lib, titles))
 
     fails = [p for p in problems if p.severity == "fail"]
     warns = [p for p in problems if p.severity == "warn"]

@@ -6,11 +6,11 @@
     "GAME": "%~dp0jasp.exe",
     "GAMEARGS": "+set r_mode -1 +set r_customwidth %FR_W% +set r_customheight %FR_H% +set r_customaspect 1 +set r_customPixelAspect 1 +set r_fullscreen 1 +set cg_fov %FR_FOV%",
     "IMAGE": "%~dp0_disc\\JediAcademy_CD1.iso",
-    "VOLID": "JEDIACAD",
+    "VOLID": "JEDIACAD_1",
     "MARKER": "GameData\\GameData\\jamp.exe",
     "REQUIREDISC": "1"
   },
   "autokill": "AUTORUN.EXE JED_0008.EXE SETUP.EXE",
   "prelaunch": "rem (none)",
-  "_note": "jasp.exe carries the same Sys_ScanForCD as jamp.exe - the JEDIACAD string and the gamedata\\gamedata\\jamp.exe pair sit in BOTH binaries' string tables."
+  "_note": "jasp.exe carries the same Sys_ScanForCD as jamp.exe - the JEDIACAD string and the gamedata\\gamedata\\jamp.exe pair sit in BOTH binaries' string tables. VOLID is the disc's FULL label, JEDIACAD_1 (PVD and Joliet alike, read from the image; vol printed it in the XP build VM, 2026-12-04). JEDIACAD is the game's own search string, but the launcher's label test has matched the WHOLE label since 2026-12-04, and JEDIACAD would leave the launcher finding its disc by the MARKER alone."
 }

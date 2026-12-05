@@ -71,6 +71,16 @@ TITLES = {
 SAFEDISC_MARKERS = (b'stxt774', b'stxt371', b'BoG_ *90.0&!!  Yy>')
 
 
+def _validator():
+    """scripts/validate-staged-library.py, loaded by path (hyphenated name)."""
+    import importlib.util
+    path = os.path.join(REPO, 'scripts', 'validate-staged-library.py')
+    spec = importlib.util.spec_from_file_location('validate_staged_library', path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
 def _skip_unless_share():
     if not os.path.isdir(LIB):
         pytest.skip('SKIPPED LOUDLY: %s is not mounted, so the staged Serious '
@@ -240,7 +250,7 @@ def test_trees_are_staged_with_their_disc_images():
         assert os.path.isfile(iso), (
             '%s has no _disc image. Its CD check needs a DRIVE_CDROM volume '
             'holding Install\\Bin\\SeriousSam.exe; with no image there is '
-            'nothing for MOUNTDISC.BAT to mount.' % name)
+            'nothing for its mount launchers to mount.' % name)
         # the ISO must actually be an ISO: "CD001" at sector 16, offset 1
         with open(iso, 'rb') as fh:
             fh.seek(16 * 2048)
@@ -250,11 +260,17 @@ def test_trees_are_staged_with_their_disc_images():
             'converted at the wrong sector offset produces a full-size file '
             'that nothing can mount - Serious Sam\'s discs are MODE2/2352 and '
             'their payload starts at +24, not +16.' % (name, t['iso']))
-        label = pvd[40:72].decode('latin1').strip()
-        assert label == t['volid'], (
-            '%s: volume label is %r but MOUNTDISC.BAT looks for %r, so it '
-            'would never recognise its own mounted disc.'
-            % (name, label, t['volid']))
+        # The label the launchers' :finddisc compares VOLID with is the one
+        # `vol` PRINTS - the Joliet label when the disc has one - and since
+        # 2026-12-04 it must match WHOLE. Read it with the validator's own
+        # reader, not this disc's PVD: the two agree on both Serious Sam
+        # discs, but Max Payne's do not (PVD MAX_PAYNE, vol 'Max Payne').
+        V = _validator()
+        label = V.iso_volume_label(iso)
+        assert V.label_test_accepts('whole', t['volid'], label), (
+            '%s: the disc shows the label %r but its generated launchers '
+            'look for VOLID %r, so they would never recognise their own '
+            'mounted disc by label.' % (name, label, t['volid']))
 
 
 def test_staged_binaries_carry_no_copy_protection():
@@ -285,9 +301,10 @@ def test_every_launcher_mounts_this_title_own_disc():
 
     The per-title values are what a generated launcher can still get wrong, so
     they are checked on the SHIPPED file rather than only in the spec: an image
-    path that is not in the tree, or a VOLID that does not match the image's
-    real ISO 9660 label, both produce a launcher that looks fine and never
-    recognises its own mounted disc.
+    path that is not in the tree, or a VOLID that is not the whole label vol
+    shows for the image (validate-staged-library.py iso_volume_label: the
+    Joliet label when the disc has one, else the PVD's), both produce a
+    launcher that looks fine and never recognises its own mounted disc.
     """
     _skip_unless_share()
     for name, t in TITLES.items():

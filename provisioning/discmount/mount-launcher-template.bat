@@ -4,12 +4,14 @@ rem
 rem  Do not edit a title's generated copy - edit THIS file and regenerate, or
 rem  the next fix lands in one launcher and not the other four.
 rem      scripts/fleet/make-mount-launcher.py --spec <title>.json --out "Play X.bat"
-rem      scripts/fleet/stage-discmount.py            (regenerates every title)
+rem      scripts/fleet/make-mount-launcher.py --all <library>   (regenerates
+rem          every launcher in its LAUNCHERS map, one verified write at a
+rem          time; --check-all <library> only reports which ones differ)
 rem
 rem  Placeholders (written here without their doubled-at markers so this
 rem  comment is not itself substituted): TITLE, FLEETRES, VAR_GTITLE,
-rem  VAR_IMAGE, VAR_VOLID, VAR_MARKER, VAR_GAME, VAR_GAMEARGS, AUTOKILL,
-rem  PRELAUNCH.
+rem  VAR_IMAGE, VAR_VOLID, VAR_MARKER, VAR_GAME, VAR_GAMEARGS,
+rem  VAR_REQUIREDISC, AUTOKILL, PRELAUNCH, POSTLAUNCH.
 rem
 rem  Derived verbatim from Games-Library/RedFaction/"Play Red Faction.bat",
 rem  which was proven on hardware; every comment below is that file's and is
@@ -64,9 +66,18 @@ rem  then the cue is three lines:
 rem      FILE "<name>.bin" BINARY
 rem        TRACK 01 MODE1/2352
 rem          INDEX 01 00:00:00
-rem  The volume label and a unique marker come from the same place: the PVD at
-rem  sector 16 carries the label at offset 40, and its root directory record at
-rem  offset 156 points at the root listing.
+rem  VOLID IS THE LABEL vol PRINTS, which is not always the PVD's. When the
+rem  disc has a Joliet descriptor - a type-2 volume descriptor whose escape
+rem  at byte 88 is %/@, %/C or %/E - Windows mounts through it, and the label
+rem  is that descriptor's volume id: UCS-2 big-endian at offset 40, trailing
+rem  NULs and spaces stripped. Only a disc with no Joliet descriptor shows
+rem  the PVD's label (sector 16, offset 40). Max Payne's PVD says MAX_PAYNE
+rem  and vol says Max Payne; reading the PVD is how its VOLID went wrong on
+rem  2026-08-31. Read it with scripts/validate-staged-library.py
+rem  iso_volume_label(), scripts/fleet/mdf2iso.py --probe, or vol on a box.
+rem  Take MARKER from the tree Windows shows, the Joliet root listing when
+rem  there is one: SoF II's SOF2Video.avi is only there - its PVD root
+rem  says SOF2VI~1.AVI.
 rem ==========================================================================
 setlocal enableextensions
 @@FLEETRES@@
@@ -335,11 +346,21 @@ rem mounted StarCraft disc, skipped its own mount and started the game against
 rem the wrong disc (box-240, 2026-08-29). A marker must be a file that exists
 rem ONLY on this disc: do not reach for AUTORUN.INF or INSTALL.EXE, and use a
 rem path inside a subdirectory when the disc root has nothing distinctive.
+rem
+rem The label must match WHOLE. vol prints " Volume in drive D is <label>",
+rem and this test was once a SUBSTRING find, so Soldier of Fortune's VOLID
+rem SOF also took Soldier of Fortune II's disc, labelled sofii_1 - found from
+rem the images on 2026-12-04, reproduced with this :finddisc on XP. Launchers
+rem never unmount, so after SoF II every SoF launcher would skip its mount.
+rem findstr /e passes only a line that ENDS with a space and VOLID, so VOLID
+rem must be the disc's FULL label exactly as vol prints it - the Joliet label
+rem when the disc has one (Max Payne's PVD says MAX_PAYNE, vol says Max
+rem Payne). A label that differs falls through to the marker below.
 :finddisc
 set "DISCDRV="
 for %%D in (D E F G H I J K L M N O P Q R S T U V W X Y Z) do (
     if not defined DISCDRV (
-        vol %%D: 2>nul | find /i "%VOLID%" >nul && set "DISCDRV=%%D"
+        vol %%D: 2>nul | findstr /i /l /e /c:" %VOLID%" >nul && set "DISCDRV=%%D"
     )
 )
 if defined DISCDRV goto :eof

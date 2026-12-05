@@ -127,6 +127,73 @@ def test_cli_probe_reports_geometry(tmp_path, capsys):
     assert "GENERALS1" in out
 
 
+def _joliet_svd(label: str) -> bytes:
+    """A Joliet descriptor as the share's discs carry them: type 2, the UCS-2
+    escape %/E, the label UCS-2 big-endian at 40, NUL-padded."""
+    b = bytearray(2048)
+    b[0] = 2
+    b[1:6] = b"CD001"
+    b[6] = 1
+    b[40:72] = (label.encode("utf-16-be") + b"\x00\x00" * 16)[:32]
+    b[88:91] = b"%/E"
+    return bytes(b)
+
+
+def _terminator() -> bytes:
+    b = bytearray(2048)
+    b[0] = 255
+    b[1:6] = b"CD001"
+    b[6] = 1
+    return bytes(b)
+
+
+def test_cli_probe_names_both_labels_and_the_one_vol_shows(tmp_path, capsys):
+    """Max Payne's disc says MAX_PAYNE in its PVD and 'Max Payne' in its
+    Joliet descriptor, and `vol` prints 'Max Payne' (XP build VM,
+    2026-12-04). This tool printed only the PVD's, and a mount launcher's
+    VOLID taken from it never matched. --probe now names both and says
+    which one Windows shows."""
+    payloads = ([b"\x00" * 2048 for _ in range(16)]
+                + [_pvd("MAX_PAYNE"), _joliet_svd("Max Payne"), _terminator()])
+    p = tmp_path / "mp.bin"
+    p.write_bytes(_image(2352, 16, payloads))
+    assert mdf2iso.main([str(p), "--probe"]) == 0
+    out = capsys.readouterr().out
+    assert "volume 'Max Payne'" in out
+    assert "PVD 'MAX_PAYNE'" in out and "Joliet 'Max Payne'" in out
+    assert "vol shows 'Max Payne', the JOLIET label" in out
+    with open(p, "rb") as fh:
+        assert mdf2iso.volume_labels(fh, 2352, 16) == ("MAX_PAYNE", "Max Payne")
+        assert mdf2iso.volume_label(fh, 2352, 16) == "Max Payne"
+
+
+def test_cli_probe_says_when_the_pvd_label_is_the_one_shown(tmp_path, capsys):
+    payloads = [b"\x00" * 2048 for _ in range(16)] + [_pvd("GENERALS1"), _terminator()]
+    p = tmp_path / "g.iso"
+    p.write_bytes(_image(2048, 0, payloads))
+    assert mdf2iso.main([str(p), "--probe"]) == 0
+    out = capsys.readouterr().out
+    assert "no Joliet descriptor - vol shows 'GENERALS1', the PVD label" in out
+
+
+def test_cli_probe_stops_where_windows_stops(tmp_path, capsys):
+    """--probe reads labels through the validator's reader, so it stops at a
+    descriptor that is not version 1, as CDFS does: an ISO 9660:1999
+    Enhanced Volume Descriptor (type 2, version 2) ahead of the Joliet SVD -
+    genisoimage -iso-level 4's order - hides the Joliet label from Windows,
+    and the label to name is the PVD's."""
+    evd = bytearray(_pvd("GAMEDISC"))
+    evd[0], evd[6] = 2, 2
+    payloads = ([b"\x00" * 2048 for _ in range(16)]
+                + [_pvd("GAMEDISC"), bytes(evd), _joliet_svd("Game Disc"), _terminator()])
+    p = tmp_path / "evd.iso"
+    p.write_bytes(_image(2048, 0, payloads))
+    assert mdf2iso.main([str(p), "--probe"]) == 0
+    out = capsys.readouterr().out
+    assert "no Joliet descriptor - vol shows 'GAMEDISC', the PVD label" in out
+    assert "Game Disc" not in out
+
+
 def test_raw_mode2_form1_is_read_at_24_not_16():
     """Serious Sam's discs, and the second time this project paid for a stride.
 

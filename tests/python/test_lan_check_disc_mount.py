@@ -6,10 +6,15 @@ photographed a black screen: no SoF level loads, single player included,
 without the mounted retail image (the library's requires.json, proven
 2026-11-12), every SoF launcher mounts it, and lan_check did not.
 
-The marker, not the label: the staged launchers' first test is
+The marker, not the label: the staged launchers' first test was
 `vol | find /i "<VOLID>"`, a case-insensitive SUBSTRING, and SoF 2's disc label
 'sofii_1' contains SoF's VOLID 'SOF'; JKA's label is 'JEDIACAD_1', not its
-VOLID 'JEDIACAD' (both read from the images' ISO 9660 PVDs on 12-04).
+VOLID then, 'JEDIACAD' (JEDIACAD_1 since 12-04; both labels read from the
+images' ISO 9660 PVDs on 12-04). The
+template's test has matched the WHOLE label since 12-04 (validate-staged-
+library.py label_test_accepts), but the harness still keys on the marker: the
+label vol prints is the Joliet one when a disc has it (Max Payne: PVD
+MAX_PAYNE, shown as 'Max Payne'), and a marker file does not care.
 """
 import asyncio
 import importlib.util

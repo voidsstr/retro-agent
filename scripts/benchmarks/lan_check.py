@@ -252,10 +252,13 @@ DISC_MOUNTERS = (r"C:\Program Files\WinCDEmu\batchmnt.exe",)
 async def disc_drive(box, marker):
     """The drive holding a title's disc, or None. The MARKER file decides, as
     the last resort of the launcher's own :finddisc does - not the volume
-    label: the launcher's first test is `vol | find /i "<VOLID>"`, a
-    substring, and SoF 2's disc label 'sofii_1' contains SoF's VOLID 'SOF', so
-    a mounted SoF 2 disc passes for SoF's (read from the images' PVDs
-    2026-12-04; JKA's label is 'JEDIACAD_1', not its VOLID 'JEDIACAD')."""
+    label: until 2026-12-04 the launcher's first test was `vol | find /i
+    "<VOLID>"`, a substring, and SoF 2's disc label 'sofii_1' contains SoF's
+    VOLID 'SOF', so a mounted SoF 2 disc passed for SoF's (read from the
+    images' PVDs 2026-12-04; JKA's label is 'JEDIACAD_1', not its VOLID then,
+    'JEDIACAD'). The template now matches the whole label, but a marker file
+    also does not depend on which label vol prints (Joliet's, when a disc has
+    one: Max Payne)."""
     out = await box.exec_(
         'cmd /c for %d in (D E F G H I J K L M N O P Q R S T U V W X Y Z) do '
         f'@if exist "%d:\\{marker}" echo DISC %d:', timeout=60)

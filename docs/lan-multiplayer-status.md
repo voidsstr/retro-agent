@@ -372,7 +372,7 @@ control protocol, and a Hexen II host replies only to the game string
 
 | Title | What blocks it | The one-time step |
 |---|---|---|
-| **Soldier of Fortune 1** | multiplayer refused **even with the disc** — see below | a disassembly, or the 1.07f patch. NOT a mounter |
+| **Soldier of Fortune 1** | **nothing since 2026-11-12.** This row said "multiplayer refused **even with the disc**" until then; the check wanted `FFC11.DLL` beside the exe AND the mounted retail cue/bin with its audio track, and all 8 boxes then played one deathmatch - see "Soldier of Fortune 1 — the disc is NOT the gate" below, SUPERSEDED | **SOLVED 2026-11-12:** staged with Play, Host - LAN and Join - LAN mount launchers; no one-time step left |
 | **BF1942** | SafeDisc 2.80.010 in `Mods\bf1942\Mod.dll` blocks the *client*; the host launcher works | a mounter whose emulation covers SafeDisc 2.80 — a kernel driver and a reboot per box, so a **user decision** |
 | **Far Cry** | server hosts unattended; CryEngine takes DirectInput exclusively | one click: Multiplayer → LAN |
 | **Halo** | **JOINING is automated; HOSTING is not**, and as of 2026-09-01 the **CD keys were also duplicated** — see "Halo — the keys were the second problem" below. `halo.exe -connect <ip>:<port>` skips the menu, so a client needs nobody; a HOST does. | **SOLVED 2026-09-29:** `haloded.exe` (on the share at `Files\tmp\halo-build\_patch\`) with `sv_public 0` hosts unattended - see the section below; not yet staged as a library launcher |
@@ -529,14 +529,66 @@ hangs. Because the launcher's fallback starts the game against whatever disc is
 already parked in a drive, a locked unit presents as "the game ran, against the
 wrong disc". `.143` was not locked and mounted first try, `rc=0`.
 
-**A launcher's `VOLID` can silently never match.** Max Payne's shipped
-`set "VOLID=Max Payne"` against an image whose real ISO9660 label is
-`MAX_PAYNE`; `find /i` does a substring match, so it could never hit, and only
-the MARKER fallback was saving it. `scripts/validate-staged-library.py` now
-reads the label out of the image itself and fails the library on a mismatch —
-it found this one on its first run.
+**A launcher's `VOLID` can silently never match — and Max Payne's 2026-08-31
+"fix" was the instance, not the cure.** Its image's ISO9660 PVD says
+`MAX_PAYNE`, but the image also carries a Joliet descriptor labelled
+`Max Payne`, and XP's CDFS mounts a disc through Joliet. The value flipped
+twice, and the history is the lesson:
 
-## Soldier of Fortune 1 — the disc is NOT the gate (refuted 2026-08-31)
+| date | what happened |
+|---|---|
+| 2026-08-30 | the `.124` hardware test found `MAX_PAYNE` never matching (the launcher re-mounted on every start) and corrected VOLID to `Max Payne`; the title's own `README-FLEET.txt` records it |
+| 2026-08-31 | the validator's then PVD-only label check called `Max Payne` wrong, and VOLID was **reverted** to `MAX_PAYNE` (commits `2500785f`, `ede394d2`) — a validator overriding a measurement written down in the title's own tree |
+| 2026-11-11 | the fleet readiness review flagged `MAX_PAYNE` as never matching the Joliet label |
+| 2026-12-04 | re-confirmed in the XP build VM: `vol` printed "Volume in drive D is Max Payne"; VOLID is `Max Payne` again in the spec and the library's launcher (not yet on the boxes - below) |
+
+From 08-31 only the MARKER fallback has been finding the disc, and on the
+boxes it still is: the fix reached the LIBRARY on 12-04, and a box keeps the
+08-31 launcher until it next resyncs (below). The validator now reads the
+label `vol` prints — the Joliet descriptor's when the image has one, else the
+PVD's (`iso_volume_label()` in `scripts/validate-staged-library.py`;
+`scripts/fleet/mdf2iso.py --probe` prints both and names the one `vol` shows)
+— so `MAX_PAYNE` would now FAIL validation.
+The same day `:finddisc` began matching the WHOLE label
+(`findstr /i /l /e /c:" %VOLID%"`): the old substring `find` let Soldier of
+Fortune's `SOF` take SoF II's `sofii_1` disc for its own, reproduced on XP. The
+validator now also fails any launcher whose label test accepts another title's
+disc. (The test anchors at the end of `vol`'s line, so a VOLID that is the tail
+of a longer label after a space - `Payne` against `Max Payne` - still passes;
+measured on XP, and the collision check knows it.)
+
+**Where the whole-label launchers are: in the LIBRARY, not yet on the boxes.**
+All 20 generated mount launchers - one per spec in
+`provisioning/discmount/specs/`, listed in `LAUNCHERS` in
+`scripts/fleet/make-mount-launcher.py` (Blue Shift's spec ships none, and says
+why in `UNSHIPPED`) - were regenerated with `make-mount-launcher.py --all` and
+published to `Games-Library` on 2026-12-04, each read back through `/mnt`. A
+box picks them up at its next `GAMESYNC RESET` + `START`.
+`_deploy_generation.txt` was deliberately **not** bumped: `.124` is
+mid-campaign, and a GAMESYNC there would overwrite the user's System Shock 2
+`cam.cfg`. Until a box resyncs it still runs the substring test, so on a box
+holding both Soldier of Fortune titles the old SoF launcher can still take a
+parked SoF II disc for its own. `StarCraft\BroodWar\Play Brood War.bat` is a
+2026-08-29 hand copy with no spec and still runs the substring test (the
+validator WARNs on it); giving it a spec needs a hardware test first.
+
+## Soldier of Fortune 1 — "the disc is NOT the gate" (2026-08-31) — SUPERSEDED 2026-11-12
+
+> **Superseded: the disc IS the gate, but only once `FFC11.DLL` is staged.**
+> SoF's CD check (`CDTOKEN`, `SoF.exe` 0x2006bcb0) first opens `FFC11.DLL`
+> beside the exe - a disguised data file from the retail disc's `SETUP\`
+> folder (120,012 B, md5 `1b14f9765f52381d84ace85a49304461`). With it absent the
+> token is 0 and EVERY level load fails, disc or not, which is exactly why
+> mounting a SOF image on 2026-08-31 changed nothing. With it present the token
+> needs the mounted retail image WITH its audio track (MCI cdaudio track count
+> and lengths), so the image is `sof.cue` + `sof.bin`, never an `.iso`. Both were
+> staged on 2026-11-12 with three mount launchers (Play, Host - LAN,
+> Join - LAN), and all 8 boxes then played one deathmatch (the round summary at
+> the top of this file). The 2026-08-31 text below is kept as the record of
+> what was believed then; its leads are wrong too - the `%c:\` drive loop is
+> the parental-lock (violence) object reading fixed-disk serials, not a CD
+> check, and the message is a client drop reason (`NEED`), not one of the
+> "Won error messages". Specs: `provisioning/discmount/specs/SoldierOfFortune-*.json`.
 
 Worth stating separately because the staged tree asserted the opposite. A
 SOF-labelled retail image was mounted on `.143` (DAEMON Tools, `E:` reading
@@ -559,7 +611,7 @@ official 1.07f patch — **not another image**.
 |---|---|
 | **BF1942 client**, **C&C Generals + Zero Hour** | a **user DECISION**: a SafeDisc-2.80-capable mounter means a third-party kernel driver and a reboot per box, and an unactivated box must not be rebooted (`.123` was activated on 2026-09-26; `.133` is unchecked). No agent should install one unilaterally. |
 | **Jedi Academy on `.124`/`.240`** | a **reboot** of those two boxes, to clear the locked DAEMON Tools unit. Everything else is staged and proven — it plays on `.143` and `.246`, and on a locked box the launcher now says so in `mount-error.txt` instead of hanging. |
-| **Soldier of Fortune 1 multiplayer** | **engineering**, not media — see above. |
+| **Soldier of Fortune 1 multiplayer** | **nobody** since 2026-11-12: it took the engineering (`FFC11.DLL`) AND the media (the mounted retail cue/bin with its audio track) - see above; all 8 boxes in one deathmatch. The "engineering, not media" that stood here was half right. |
 | **Far Cry, Carmageddon 1/2, AvP, Shogo, Descent 3, Deus Ex** | a **person at the keyboard**, once: their menus are driven by relative mouse deltas, which `UICLICK` cannot reach at all. |
 | **Halo** | **nobody** since 2026-09-29: `haloded.exe` + `sv_public 0` hosts, every client `-connect`s (six boxes proven). Remaining: stage the host/join pair in the library. |
 | **Hidden & Dangerous** | a person to create a profile once; then `Savegame\*.bin` is staged. |

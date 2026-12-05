@@ -37,6 +37,7 @@ proving it on hardware.
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import os
 import sys
 
@@ -95,14 +96,67 @@ def detect(fh) -> tuple[int, int]:
     )
 
 
-def volume_label(fh, sector: int, off: int) -> str:
-    """The PVD's volume identifier - the name the disc shows up as when mounted.
+#: The validator owns the one reader of what a disc SHOWS when mounted, so a
+#: stager reading a label here and the check that later judges the launcher
+#: cannot disagree about it.
+_VALIDATOR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..",
+                          "validate-staged-library.py")
+_validator_mod = None
 
-    Worth printing: it is how you confirm you converted the disc you meant to,
-    and a mount launcher matches on it.
+
+def _validator():
+    global _validator_mod
+    if _validator_mod is None:
+        spec = importlib.util.spec_from_file_location("validate_staged_library",
+                                                      _VALIDATOR)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        _validator_mod = mod
+    return _validator_mod
+
+
+def volume_labels(fh, sector: int, off: int):
+    """(PVD label, Joliet label or None) - both of the disc's labels.
+
+    They can differ, and which one Windows shows is the one that matters: a
+    disc with a Joliet descriptor is mounted through it, so `vol` prints the
+    JOLIET label. Max Payne's image says MAX_PAYNE in its PVD and 'Max Payne'
+    in its Joliet descriptor, and vol printed 'Max Payne' (XP build VM,
+    2026-12-04). Reading only the PVD, as this tool once did, is how a mount
+    launcher's VOLID was set to a label that never matched. A Joliet label of
+    "" is a blank one (vol prints "has no label."). (None, None) when sector
+    16 does not hold a usable descriptor set.
     """
-    fh.seek(PVD_LBA * sector + off + 40)
-    return fh.read(32).decode("latin-1").rstrip(" \0")
+    def read_sector(n):
+        fh.seek(n * sector + off)
+        return fh.read(PAYLOAD)
+    got = _validator().volume_labels_from_descriptors(read_sector)
+    return got if got is not None else (None, None)
+
+
+def volume_label(fh, sector: int, off: int):
+    """The label the disc shows up as when mounted - what `vol` prints, and
+    what a mount launcher's VOLID must equal WHOLE: the Joliet label when the
+    disc has a Joliet descriptor, else the PVD's (volume_labels).
+
+    Worth printing: it is how you confirm you converted the disc you meant to.
+    """
+    return _validator().shown_label(volume_labels(fh, sector, off))
+
+
+def describe_labels(pvd, joliet) -> str:
+    """One line naming both labels and the one `vol` prints."""
+    if pvd is None and joliet is None:
+        return "labels: no volume descriptor set could be read"
+    if joliet is None:
+        return ("labels: PVD %r, no Joliet descriptor - vol shows %r, the PVD "
+                "label (a mount launcher's VOLID must be exactly this)" % (pvd, pvd))
+    if joliet == "":
+        return ("labels: PVD %r, Joliet BLANK - vol shows NO label (\"has no "
+                "label.\"), so no VOLID can identify this disc" % pvd)
+    return ("labels: PVD %r, Joliet %r - vol shows %r, the JOLIET label (a mount "
+            "launcher's VOLID must be exactly this%s)"
+            % (pvd, joliet, joliet, "" if joliet == pvd else ", not the PVD's"))
 
 
 def convert(src: str, dst: str, sector: int, off: int, chunk_sectors: int = 512) -> int:
@@ -130,7 +184,8 @@ def main(argv=None) -> int:
     ap.add_argument("image", help="the .mdf/.bin/.iso to read")
     ap.add_argument("out", nargs="?", help="the .iso to write (omit with --probe)")
     ap.add_argument("--probe", action="store_true",
-                    help="report the geometry and volume label, write nothing")
+                    help="report the geometry and both volume labels (and the "
+                         "one vol shows), write nothing")
     a = ap.parse_args(argv)
 
     with open(a.image, "rb") as fh:
@@ -139,11 +194,13 @@ def main(argv=None) -> int:
         except ValueError as e:
             print("mdf2iso: %s" % e, file=sys.stderr)
             return 2
-        label = volume_label(fh, sector, off)
+        pvd, joliet = volume_labels(fh, sector, off)
 
+    label = _validator().shown_label((pvd, joliet))
     size = os.path.getsize(a.image)
     print("%s: %d-byte sectors, payload at +%d, volume %r, %d sectors"
           % (a.image, sector, off, label, size // sector))
+    print("  " + describe_labels(pvd, joliet))
     if a.probe:
         return 0
     if not a.out:

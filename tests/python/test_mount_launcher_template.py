@@ -146,21 +146,108 @@ def test_template_checks_volume_label_before_marker():
 # others, which is the failure this whole mechanism was built to stop.
 # --------------------------------------------------------------------------
 
-SHIPPED = [
-    ('RedFaction.json', 'RedFaction/Play Red Faction.bat'),
-    ('SoldierOfFortune2.json', 'SoldierOfFortune2/Play Soldier of Fortune II.bat'),
-    ('BF1942.json', 'BF1942/Play Battlefield 1942.bat'),
-    ('Descent2.json', 'Descent2/Play Descent 2 - original Win95.bat'),
-    ('MaxPayne.json', 'MaxPayne/Play Max Payne.bat'),
-    ('Shogo.json', 'Shogo/Play Shogo.bat'),
-    ('StarCraft.json', 'StarCraft/Play StarCraft.bat'),
-    ('SystemShock2.json', 'SystemShock2/Play System Shock 2.bat'),
-    ('JediAcademy.json', 'JediAcademy/Play Jedi Academy.bat'),
-    ('JediAcademy-Multiplayer.json', 'JediAcademy/Play Jedi Academy - Multiplayer.bat'),
-    ('SoldierOfFortune-Play.json', 'SoldierOfFortune/Play Soldier of Fortune.bat'),
-    ('SoldierOfFortune-Host.json', 'SoldierOfFortune/Host Soldier of Fortune - LAN.bat'),
-    ('SoldierOfFortune-Join.json', 'SoldierOfFortune/Join Soldier of Fortune - LAN.bat'),
-]
+def _generator_tables():
+    """LAUNCHERS and UNSHIPPED, read out of the generator's own source.
+
+    The generator is the ONE place the spec -> launcher pairing is written
+    down. Until 2026-12-04 it lived here instead, as a hand list of 13 - and
+    MOHAA's launcher, rendered from a spec like the rest, was on no list at
+    all, so a template change could ship to every title but that one with
+    every test green. Read with ast rather than imported: importing it would
+    put scripts/fleet on sys.path for every test that runs after this one."""
+    import ast
+    with open(GEN) as f:
+        tree = ast.parse(f.read())
+    out = {}
+    for node in tree.body:
+        if (isinstance(node, ast.Assign) and len(node.targets) == 1
+                and isinstance(node.targets[0], ast.Name)
+                and node.targets[0].id in ('LAUNCHERS', 'UNSHIPPED')):
+            out[node.targets[0].id] = ast.literal_eval(node.value)
+    return out
+
+
+_TABLES = _generator_tables()
+SHIPPED = list(_TABLES['LAUNCHERS'])
+UNSHIPPED = dict(_TABLES['UNSHIPPED'])
+
+
+def test_every_spec_ships_or_says_why_not():
+    """A spec that renders no shipped launcher must be named, with a reason.
+
+    Otherwise the drift check below has a hole exactly the shape of the next
+    new title: its launcher is generated once, never checked again, and left
+    on whatever template it was born with."""
+    specs = set(f for f in os.listdir(SPECS) if f.endswith('.json'))
+    mapped = [spec for spec, _ in SHIPPED]
+    assert len(mapped) == len(set(mapped)), 'a spec is mapped twice in LAUNCHERS'
+    outs = [rel.lower() for _, rel in SHIPPED]
+    assert len(outs) == len(set(outs)), 'two specs render the same launcher'
+    assert not set(mapped) & set(UNSHIPPED), 'a spec is both shipped and unshipped'
+    for name, why in UNSHIPPED.items():
+        assert why.strip(), '%s is UNSHIPPED with no reason' % name
+    missing = specs - set(mapped) - set(UNSHIPPED)
+    assert not missing, ('spec(s) %s render a launcher no test checks: add the '
+                         'pair to LAUNCHERS in make-mount-launcher.py, or name '
+                         'it in UNSHIPPED with the reason' % sorted(missing))
+    stale = (set(mapped) | set(UNSHIPPED)) - specs
+    assert not stale, 'LAUNCHERS/UNSHIPPED name spec(s) that do not exist: %s' % sorted(stale)
+
+
+def test_launchers_cover_the_titles_that_were_missed():
+    """MOHAA and the six Serious Sam launchers are generated like the rest;
+    the hand lists that preceded LAUNCHERS left MOHAA out entirely."""
+    outs = dict((rel, spec) for spec, rel in SHIPPED)
+    assert outs.get('MOHAA/Play Medal of Honor.bat') == 'MOHAA.json'
+    ssam = [rel for rel in outs if rel.startswith('SeriousSam')]
+    assert len(ssam) == 6, ssam
+    assert len(SHIPPED) == 20, len(SHIPPED)
+
+
+def test_template_banner_names_tools_that_exist():
+    """The banner told the reader to run scripts/fleet/stage-discmount.py to
+    regenerate every title. That script never existed (2500785f added the line
+    and nothing else). A banner is the first thing read before a regeneration,
+    so every script it names must be real."""
+    import re
+    t = _template()
+    banner = t[:t.index('rem @@TEMPLATE_BANNER_END@@')]
+    named = set(re.findall(r'scripts/[\w/.-]+\.py', t))
+    assert named, 'the template names no tool at all'
+    for path in sorted(named):
+        assert os.path.isfile(os.path.join(REPO, path)), \
+            'the template names %s, which does not exist' % path
+    assert 'stage-discmount.py' not in t
+    assert '--all' in banner, 'the banner must say how to regenerate every launcher'
+
+
+def test_generate_all_and_check_all_on_a_scratch_library(tmp_path):
+    """--all writes every LAUNCHERS launcher, --check-all agrees afterwards,
+    and a hand-edit is reported. A library missing a title folder is refused
+    before anything is written: the tool never creates a title."""
+    lib = tmp_path / 'lib'
+    for _, rel in SHIPPED:
+        (lib / rel.split('/')[0]).mkdir(parents=True, exist_ok=True)
+    r = subprocess.run([sys.executable, GEN, '--all', str(lib)], capture_output=True)
+    assert r.returncode == 0, r.stdout.decode() + r.stderr.decode()
+    out = r.stdout.decode()
+    assert out.count(' md5 ') == len(SHIPPED), out
+    for spec, rel in SHIPPED:
+        assert (lib / rel).read_bytes() == _generate(spec).encode('latin-1')
+    r = subprocess.run([sys.executable, GEN, '--check-all', str(lib)], capture_output=True)
+    assert r.returncode == 0, r.stdout.decode()
+    victim = lib / SHIPPED[0][1]
+    victim.write_bytes(victim.read_bytes() + b'rem hand edit\r\n')
+    r = subprocess.run([sys.executable, GEN, '--check-all', str(lib)], capture_output=True)
+    assert r.returncode == 1
+    assert ('DIFFERS  %s' % SHIPPED[0][1]) in r.stdout.decode()
+
+    bare = tmp_path / 'bare'
+    bare.mkdir()
+    r = subprocess.run([sys.executable, GEN, '--all', str(bare)], capture_output=True)
+    assert r.returncode == 2, r.stdout.decode()
+    assert 'never creates a title' in r.stdout.decode()
+    assert not any(bare.iterdir()), 'a refused --all must write nothing'
 
 
 @pytest.mark.parametrize('spec,shipped', SHIPPED)
