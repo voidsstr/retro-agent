@@ -1608,6 +1608,58 @@ def collision_cure(rule, volid, own_label, other_label):
     return stuck[0].upper() + stuck[1:]
 
 
+# The agent reads only this many bytes of <library>\_priority.txt
+# (agent/src/gamesync.c: ReadFile(ph, buf, 8191, ...)). Must match.
+PRIORITY_READ_BYTES = 8191
+
+
+def check_priority_file(lib, titles):
+    """_priority.txt orders GAMESYNC's copies, and the agent reads only its
+    first 8191 bytes. Found 2026-12-05: the notes above the list had grown past
+    that, so every title line was cut off, no agent logged "_priority.txt
+    ordered ...", and the order the file documents was applied on no box -
+    silently. A title line past the read, or a listed title that is not in the
+    library, FAILs; an unlisted title only warns (it still syncs, last)."""
+    path = os.path.join(lib, "_priority.txt")
+    if not os.path.isfile(path):
+        return []
+    data = open(path, "rb").read()
+    out = []
+
+    def names(blob):
+        got = []
+        for raw in blob.replace(b"\r", b"\n").split(b"\n"):
+            line = raw.decode("latin-1").strip()
+            if line and not line.startswith(("#", ";")):
+                got.append(line)
+        return got
+
+    listed = names(data)
+    # The read may end mid-line; a cut line is a different name, so compare
+    # only lines that END inside the window.
+    head = data[:PRIORITY_READ_BYTES]
+    cut = head.rfind(b"\n")
+    seen = names(head[:cut + 1] if cut >= 0 else b"")
+    lost = [t for t in listed if t not in seen]
+    if lost:
+        out.append(Problem("_priority.txt", "fail", "priority-read", (
+            "%d of %d title line(s) lie past byte %d, which the agent never "
+            "reads, so they are not ordered: %s. Keep the title list at the "
+            "top of the file and the notes below it."
+            % (len(lost), len(listed), PRIORITY_READ_BYTES, ", ".join(lost[:8])))))
+    unknown = [t for t in listed if t not in titles]
+    if unknown:
+        out.append(Problem("_priority.txt", "fail", "priority-name", (
+            "listed but not a library title (case and spelling must match the "
+            "directory): %s" % ", ".join(unknown))))
+    unlisted = [t for t in titles if t not in listed]
+    if unlisted:
+        out.append(Problem("_priority.txt", "warn", "priority-unlisted", (
+            "%d title(s) not listed - they sync after every listed one: %s"
+            % (len(unlisted), ", ".join(unlisted[:12])))))
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -1642,6 +1694,7 @@ def main():
         problems.extend(check_title(lib, t))
     problems.extend(check_icon_names_9x(lib, titles))
     problems.extend(check_disc_label_collisions(lib, titles))
+    problems.extend(check_priority_file(lib, titles))
 
     fails = [p for p in problems if p.severity == "fail"]
     warns = [p for p in problems if p.severity == "warn"]
@@ -1659,7 +1712,7 @@ def main():
     print("Staged library: %s" % lib)
     print("%d titles checked\n" % len(titles))
 
-    for t in titles:
+    for t in titles + ["_priority.txt"]:
         mine = [p for p in problems if p.title == t]
         if not mine:
             if not args.quiet:
