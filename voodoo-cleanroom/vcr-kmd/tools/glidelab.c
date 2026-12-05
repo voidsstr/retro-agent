@@ -10,6 +10,15 @@
  *            the performance counter -> Mpixel/s and fps. --blend adds alpha
  *            blending, which READS the colour buffer: the memory-bandwidth
  *            variant (what scanout at a higher refresh takes away).
+ *            (2026-12-04) the cases d3dprobe perf --fill measures on our D3D
+ *            HAL, for Glide: --tex 1 a 256x256 RGB565 checker on TMU0
+ *            (bilinear, WRAP, no mip levels, mapped 1:1, modulating the
+ *            colour); --tex 2 a second checker on TMU1 combined into TMU0 (the
+ *            chained case, one pixel a clock in Glide); --zt Z test LEQUAL +
+ *            Z write with every layer passing, colour and depth cleared every
+ *            frame; --point point sampling (with --tex 1|2). Fill options
+ *            only: refused in any other mode. Where it differs from d3dprobe:
+ *            the comment above fill_checker().
  *   bands    every scanline its own exact RGB565 value (dither off), read back
  *            through grLfbReadRegion - under SLI that read gathers each band
  *            from the chip that owns it - and compared line by line. Reports
@@ -97,6 +106,15 @@
  *            it dereferences (base0, base1, the slaves' registers, with what
  *            VirtualQuery says) - the file is deleted first, one run one log.
  *
+ * And one of every Glide's, the same way (2026-12-04), in every mode:
+ *   --no2ppc FX_GLIDE_2PPC=-1: one pixel a clock. Without it "1" is PINNED
+ *            (two a clock wherever Glide can), so a value a control panel left
+ *            in the registry cannot turn a default row into a 1PPC one. "0" is
+ *            NOT off: it is "Glide decides", on at every resolution here but
+ *            1600x1200 (gsst.c). RESULT "no2ppc":0|1 is what was ASKED - a
+ *            Glide not built from 3dfx's h5 source may read the value its own
+ *            way - and "inherited_2ppc" names a value the box already held.
+ *
  * Glide is late-bound (any glide3x.dll: --dll), as in glideprobe.c.
  *
  * Build: make glidelab (Makefile; needs the Glide SDK headers, GLIDE_SDK=).
@@ -116,6 +134,8 @@
 #define GLIDELAB_MAX_CYCLES 3
 /* FX_GLIDE_TRACE levels the fork knows: 1 steps, 2 steps + a sync per step */
 #define GLIDELAB_MAX_TRACE 2
+/* fill --tex: 0 flat colour, 1 one texture (TMU0), 2 two (TMU1 into TMU0) */
+#define GLIDELAB_MAX_TEX 2
 
 static FILE *g_log;
 static char  g_logpath[MAX_PATH] = "C:\\glidelab.log";
@@ -186,6 +206,7 @@ GFN(void, grDitherMode, (GrDitherMode_t))
 GFN(void, grAlphaBlendFunction, (GrAlphaBlendFnc_t, GrAlphaBlendFnc_t, GrAlphaBlendFnc_t,
                                  GrAlphaBlendFnc_t))
 GFN(void, grDepthBufferMode, (GrDepthBufferMode_t))
+GFN(void, grDepthBufferFunction, (GrCmpFnc_t))     /* fill --zt only */
 GFN(void, grDepthMask, (FxBool))
 GFN(void, grCullMode, (GrCullMode_t))
 GFN(void, grSstOrigin, (GrOriginLocation_t))
@@ -212,6 +233,7 @@ static int bind_glide(void)
     B(grVertexLayout); B(grDrawTriangle); B(grColorCombine); B(grAlphaCombine);
     B(grConstantColorValue); B(grDitherMode); B(grAlphaBlendFunction);
     B(grDepthBufferMode); B(grDepthMask); B(grCullMode); B(grSstOrigin); B(grLfbReadRegion);
+    B(grDepthBufferFunction);
     B(grTexMinAddress); B(grTexMaxAddress); B(grTexTextureMemRequired); B(grTexDownloadMipMap);
     B(grTexSource); B(grTexCombine); B(grTexFilterMode); B(grTexMipMapMode); B(grTexClampMode);
     B(grGetProcAddress);
@@ -287,6 +309,11 @@ static struct {
 static int         g_aa_lfb_read, g_at_box;
 static int         g_aa_jitter_zero;    /* --aa-jitter zero */
 static const char *g_maplog;
+/* fill's textured and Z cases (--tex 0..2, --zt, --point) and --no2ppc
+ * (2026-12-04): out of O for the same reason */
+static int         g_fill_tex, g_fill_zt, g_fill_point;
+static int         g_no2ppc;
+static char        g_2ppc_was[40];      /* FX_GLIDE_2PPC as inherited, JSON-escaped; "" = none */
 
 /* SSTH3_SLI_AA_CONFIGURATION values that turn anti-aliasing on (Glide's
  * gpci.c: 1 = 2-sample on one chip, 3/6 = 2-sample, 4/7 = 4-sample, 8 =
@@ -435,6 +462,15 @@ static int aa_lfb_read_env(int asked, int at_box, const char *inherited, const c
 static int parse_trace(const char *v, int *out)
 {
     if (!v || v[0] < '0' || v[0] > '0' + GLIDELAB_MAX_TRACE || v[1])
+        return 0;
+    *out = v[0] - '0';
+    return 1;
+}
+
+/* fill --tex's value: decimal 0..GLIDELAB_MAX_TEX, nothing else */
+static int parse_tex(const char *v, int *out)
+{
+    if (!v || v[0] < '0' || v[0] > '0' + GLIDELAB_MAX_TEX || v[1])
         return 0;
     *out = v[0] - '0';
     return 1;
@@ -627,17 +663,23 @@ static int left_for_exit(const char *step)
  * focus was lost: the run was cut short, and its numbers are not a pass */
 static const char *tail_json(void)
 {
-    static char buf[256];
-    char tr[24] = "";
+    static char buf[384];
+    char tr[24] = "", was[64] = "";
     /* a traced run flushes the disk at every step: its numbers are a
      * diagnosis, not a benchmark, and the RESULT says so */
     if (O.trace > 0)
         _snprintf(tr, sizeof tr, ",\"trace\":%d", O.trace);
     tr[sizeof tr - 1] = 0;
-    /* ... as does a run that let multi-chip AA LFB reads through */
-    _snprintf(buf, sizeof buf, ",\"opened_hz\":%d%s%s%s%s", g_opened_hz, tr,
+    /* an FX_GLIDE_2PPC the box held before this run overrode it: a row
+     * measured without glidelab's pin may have had that value */
+    if (g_2ppc_was[0])
+        _snprintf(was, sizeof was, ",\"inherited_2ppc\":\"%s\"", g_2ppc_was);
+    was[sizeof was - 1] = 0;
+    /* ... as does a run that let multi-chip AA LFB reads through; "no2ppc"
+     * in every mode: it is what this run asked Glide for */
+    _snprintf(buf, sizeof buf, ",\"opened_hz\":%d%s%s%s,\"no2ppc\":%d%s%s", g_opened_hz, tr,
               g_aa_lfb_read ? ",\"aa_lfb_read\":1" : "",
-              g_aa_jitter_zero ? ",\"aa_jitter\":\"zero\"" : "",
+              g_aa_jitter_zero ? ",\"aa_jitter\":\"zero\"" : "", g_no2ppc, was,
               g_focus_lost ? ",\"focus_lost\":true,\"error\":\"the window lost the foreground"
                              " while the board held the mode - run ended\""
                            : ",\"focus_lost\":false");
@@ -668,31 +710,205 @@ static int chips_in_use(void)
     return 1;
 }
 
+/* ---- fill: the textured and Z cases (2026-12-04) -------------------------------------
+ * On the V5 6000 our D3D HAL (d3dprobe perf --fill: linear target, one pixel a
+ * clock) measured 0.955 px/clk untextured, 0.452 with one texture and 0.236
+ * with a texture and Z; Glide's untextured fill (tiled) reads 1.98. These cases
+ * put Glide on the same work, with 2PPC and without (--no2ppc). They follow
+ * d3dprobe.c perf_fill as closely as Glide allows - the checker, its colours
+ * and its conversion are d3dprobe's checker(); filter, no mip levels, WRAP and
+ * the combines are its stage states - and differ where Glide has to:
+ *  - the colour the texture modulates is the CONSTANT colour, not an iterated
+ *    diffuse (the flat rows measured that path): 0xffffffff, or 0x80ffffff with
+ *    --blend - d3dprobe's diffuse values - and alpha is that constant's alpha,
+ *    as d3dprobe's is the diffuse's;
+ *  - the quad is Glide's window rectangle 0..w x 0..h with s = x, t = y (256 is
+ *    one texture width in Glide's coordinates, so 1:1), not D3D's -0.5..w-0.5
+ *    pixel centres: every pixel once either way. d3dprobe's --minify has no
+ *    counterpart here;
+ *  - the per-frame clear (d3dprobe: colour and Z, every frame) is made only
+ *    with --zt, which needs it; the flat and texture-only cases keep the old
+ *    rows' loop (no clear) and stay comparable with those - the HAL's rows
+ *    carry one full-screen clear a frame more;
+ *  - depth is Glide's 16-bit z-buffer value (GR_PARAM_Z, 0..0xffff, cleared to
+ *    0xffff; glidelab opens 16 bpp): d3dprobe's 0.9 - 0.8 (l+1)/(L+1) scaled to
+ *    it, compare LEQUAL, so every pixel reads, passes and writes Z, as there.
+ *    Glide names 0xffff the NEAREST z (fxglide.h SST1_ZDEPTHVALUE_NEAREST) and
+ *    D3D's 1.0 is the farthest: the numbers, the compare and the work are
+ *    d3dprobe's, only the name of the direction differs;
+ *  - --tex 2 is TMU1's texel combined into TMU0's. Glide draws that at one
+ *    pixel a clock whatever FX_GLIDE_2PPC says (distate.c: a TMU0 combine that
+ *    needs TMU1 turns 2PPC off); one texture or none is two pixels a clock
+ *    unless --no2ppc. */
+
+/* d3dprobe's checker(): size x size, 8x8 cells of c0 and c1 (0xAARRGGBB), RGB565 */
+static void fill_checker(unsigned short *t, int size, unsigned c0, unsigned c1)
+{
+    int x, y;
+    for (y = 0; y < size; y++)
+        for (x = 0; x < size; x++) {
+            unsigned c = ((x >> 3) + (y >> 3)) & 1 ? c1 : c0;
+            t[y * size + x] =
+                (unsigned short)(((c >> 19 & 31) << 11) | ((c >> 10 & 63) << 5) | (c >> 3 & 31));
+        }
+}
+
+/* layer l of `layers`: d3dprobe's z = 0.9 - 0.8 (l+1)/(L+1), on Glide's 16-bit
+ * scale - every layer below the last and all inside (0, 0xffff), so LEQUAL
+ * against the 0xffff clear passes every pixel of every layer */
+static float fill_ooz(int l, int layers)
+{
+    return 65535.0f * (0.9f - 0.8f * (float)(l + 1) / (float)(layers + 1));
+}
+
+/* the cases' vertex: XY 0, Z 8 (--zt), Q 12 + ST0/ST1 16 (--tex) */
+typedef struct { float x, y, ooz, oow, s, t; } fvtx;
+
+static void fill_quad(float ooz)
+{
+    const float w = (float)O.w, h = (float)O.h;
+    fvtx v0 = { 0, 0, ooz, 1.0f, 0, 0 }, v1 = { w, 0, ooz, 1.0f, w, 0 };
+    fvtx v2 = { w, h, ooz, 1.0f, w, h }, v3 = { 0, h, ooz, 1.0f, 0, h };
+    p_grDrawTriangle(&v0, &v1, &v2);
+    p_grDrawTriangle(&v0, &v2, &v3);
+}
+
+/* The texture and depth state of --tex / --zt, on top of flat_state(). 0, or
+ * the exit code after a RESULT that says why not. */
+static int fill_cases_state(void)
+{
+    static unsigned short tex[256 * 256];
+    const GrTextureFilterMode_t filt = g_fill_point ? GR_TEXTUREFILTER_POINT_SAMPLED
+                                                    : GR_TEXTUREFILTER_BILINEAR;
+    GrTexInfo info;
+    FxI32 ntmu = 1;
+    int tmu;
+    p_grVertexLayout(GR_PARAM_XY, 0, GR_PARAM_ENABLE);
+    p_grVertexLayout(GR_PARAM_Z, 8, g_fill_zt ? GR_PARAM_ENABLE : GR_PARAM_DISABLE);
+    p_grVertexLayout(GR_PARAM_Q, 12, g_fill_tex ? GR_PARAM_ENABLE : GR_PARAM_DISABLE);
+    p_grVertexLayout(GR_PARAM_ST0, 16, g_fill_tex ? GR_PARAM_ENABLE : GR_PARAM_DISABLE);
+    p_grVertexLayout(GR_PARAM_ST1, 16, g_fill_tex >= 2 ? GR_PARAM_ENABLE : GR_PARAM_DISABLE);
+    if (g_fill_zt) {
+        if (!p_grDepthBufferMode || !p_grDepthBufferFunction || !p_grDepthMask) {
+            say("RESULT {\"mode\":\"fill\",\"error\":\"a depth entry point is missing\","
+                "\"zt\":1%s}", tail_json());
+            return 9;
+        }
+        /* before any clear: grBufferClear clears the depth buffer only while
+         * it is on and written (gglide.c) */
+        p_grDepthBufferMode(GR_DEPTHBUFFER_ZBUFFER);
+        p_grDepthBufferFunction(GR_CMP_LEQUAL);
+        p_grDepthMask(FXTRUE);
+    }
+    if (!g_fill_tex)
+        return 0;
+    if (!p_grTexMinAddress || !p_grTexMaxAddress || !p_grTexTextureMemRequired ||
+        !p_grTexDownloadMipMap || !p_grTexSource || !p_grTexCombine || !p_grTexFilterMode ||
+        !p_grTexMipMapMode || !p_grTexClampMode) {
+        say("RESULT {\"mode\":\"fill\",\"error\":\"a texture entry point is missing\","
+            "\"tex\":%d%s}", g_fill_tex, tail_json());
+        return 9;
+    }
+    if (p_grGet)
+        p_grGet(GR_NUM_TMU, sizeof ntmu, &ntmu);
+    if (ntmu < g_fill_tex) {
+        say("RESULT {\"mode\":\"fill\",\"error\":\"--tex %d needs %d TMUs and this Glide "
+            "reports %d\",\"tex\":%d%s}", g_fill_tex, g_fill_tex, (int)ntmu, g_fill_tex,
+            tail_json());
+        return 9;
+    }
+    memset(&info, 0, sizeof info);
+    info.smallLodLog2 = info.largeLodLog2 = GR_LOD_LOG2_256;      /* one level: no mips */
+    info.aspectRatioLog2 = GR_ASPECT_LOG2_1x1;
+    info.format = GR_TEXFMT_RGB_565;
+    info.data = tex;
+    for (tmu = 0; tmu < g_fill_tex; tmu++) {
+        FxU32 need = p_grTexTextureMemRequired(GR_MIPMAPLEVELMASK_BOTH, &info);
+        FxU32 a = p_grTexMinAddress(tmu), hi = p_grTexMaxAddress(tmu);
+        a = (a + need - 1) / need * need;           /* never across a 2 MB page (texmem) */
+        if (!need || a > hi || hi - a < need) {
+            say("RESULT {\"mode\":\"fill\",\"error\":\"no room for the checker on TMU %d "
+                "(%08lx .. %08lx, %lu bytes)\",\"tex\":%d%s}", tmu, (unsigned long)a,
+                (unsigned long)hi, (unsigned long)need, g_fill_tex, tail_json());
+            return 9;
+        }
+        /* d3dprobe perf_fill: t0 = checker(256, 0xffffffff, 0xff808080),
+         *                     t1 = checker(256, 0xffc0c0c0, 0xff404040) */
+        if (tmu == 0)
+            fill_checker(tex, 256, 0xffffffffu, 0xff808080u);
+        else
+            fill_checker(tex, 256, 0xffc0c0c0u, 0xff404040u);
+        p_grTexDownloadMipMap(tmu, a, GR_MIPMAPLEVELMASK_BOTH, &info);
+        p_grTexSource(tmu, a, GR_MIPMAPLEVELMASK_BOTH, &info);
+        p_grTexFilterMode(tmu, filt, filt);
+        p_grTexMipMapMode(tmu, GR_MIPMAP_DISABLE, FXFALSE);
+        p_grTexClampMode(tmu, GR_TEXTURECLAMP_WRAP, GR_TEXTURECLAMP_WRAP);
+        say("  TMU %d: 256x256 RGB565 checker at %08lx, %s, WRAP, no mip levels", tmu,
+            (unsigned long)a, g_fill_point ? "point-sampled" : "bilinear");
+    }
+    if (g_fill_tex >= 2) {
+        /* d3dprobe stage 1, MODULATE(TEXTURE, CURRENT): TMU1 hands its texel
+         * on, TMU0 scales it by its own (alpha: TMU0's own - the colour
+         * combine below takes the constant's) */
+        p_grTexCombine(GR_TMU1, GR_COMBINE_FUNCTION_LOCAL, GR_COMBINE_FACTOR_NONE,
+                       GR_COMBINE_FUNCTION_LOCAL, GR_COMBINE_FACTOR_NONE, FXFALSE, FXFALSE);
+        p_grTexCombine(GR_TMU0, GR_COMBINE_FUNCTION_SCALE_OTHER, GR_COMBINE_FACTOR_LOCAL,
+                       GR_COMBINE_FUNCTION_LOCAL, GR_COMBINE_FACTOR_NONE, FXFALSE, FXFALSE);
+    } else {
+        p_grTexCombine(GR_TMU0, GR_COMBINE_FUNCTION_LOCAL, GR_COMBINE_FACTOR_NONE,
+                       GR_COMBINE_FUNCTION_LOCAL, GR_COMBINE_FACTOR_NONE, FXFALSE, FXFALSE);
+    }
+    /* d3dprobe stage 0, MODULATE(TEXTURE, DIFFUSE): the texel scaled by the
+     * constant colour; alpha stays the constant's (flat_state) */
+    p_grColorCombine(GR_COMBINE_FUNCTION_SCALE_OTHER, GR_COMBINE_FACTOR_LOCAL,
+                     GR_COMBINE_LOCAL_CONSTANT, GR_COMBINE_OTHER_TEXTURE, FXFALSE);
+    return 0;
+}
+
 /* ---- the modes ---------------------------------------------------------------------- */
 static int do_fill(void)
 {
-    int f, l;
+    int f, l, rc;
     double t0, t;
+    /* --tex / --zt draw the fvtx quad; the flat case keeps the old rows' vtx
+     * quad and per-layer colour, command for command */
+    const int cases = g_fill_tex || g_fill_zt;
+    const GrColor_t texcol = O.blend ? 0x80ffffffu : 0xffffffffu;
     flat_state();
     if (O.blend && p_grAlphaBlendFunction)
         p_grAlphaBlendFunction(GR_BLEND_SRC_ALPHA, GR_BLEND_ONE_MINUS_SRC_ALPHA,
                                GR_BLEND_ONE, GR_BLEND_ZERO);
+    if (cases && (rc = fill_cases_state()) != 0)
+        return g_focus_lost ? 12 : rc;
     /* warm up */
     for (f = 0; f < 10 && !g_focus_lost; f++) {
         p_grBufferClear(0, 0, 0xffff);
-        p_grConstantColorValue(0x80406080u);
-        quad(0, 0, (float)O.w, (float)O.h);
+        p_grConstantColorValue(g_fill_tex ? texcol : 0x80406080u);
+        if (cases)
+            fill_quad(fill_ooz(0, O.layers));
+        else
+            quad(0, 0, (float)O.w, (float)O.h);
         p_grBufferSwap(0);
         pump();
     }
     p_grFinish();
+    say("fill: %d texture(s)%s, Z %s, blend %s, FX_GLIDE_2PPC=%s", g_fill_tex,
+        !g_fill_tex ? "" : g_fill_point ? " point-sampled" : " bilinear",
+        g_fill_zt ? "LEQUAL test + write, colour and depth cleared every frame" : "off",
+        O.blend ? "on" : "off", g_no2ppc ? "-1 (one pixel a clock)" : "1");
     say("step: %d frames x %d layers%s", O.frames, O.layers, O.blend ? " (blended)" : "");
     t0 = now_s();
     for (f = 0; f < O.frames && !g_focus_lost; f++) {
+        if (g_fill_zt)
+            p_grBufferClear(0x00202060u, 0, 0xffff);     /* d3dprobe's clear: colour + Z */
         for (l = 0; l < O.layers; l++) {
-            p_grConstantColorValue(0x80000000u | ((f * 7 + l * 53) & 0xff) << 16 |
+            p_grConstantColorValue(g_fill_tex ? texcol :
+                                   0x80000000u | ((f * 7 + l * 53) & 0xff) << 16 |
                                    ((l * 91) & 0xff) << 8 | (f & 0xff));
-            quad(0, 0, (float)O.w, (float)O.h);
+            if (cases)
+                fill_quad(fill_ooz(l, O.layers));
+            else
+                quad(0, 0, (float)O.w, (float)O.h);
         }
         p_grBufferSwap(0);
         if ((f & 15) == 0)
@@ -702,9 +918,10 @@ static int do_fill(void)
     t = now_s() - t0;
     pump();                         /* a deactivation still queued is seen now */
     say("RESULT {\"mode\":\"fill\",\"res\":\"%s\",\"cfg\":%d,\"chips\":%d,\"frames\":%d,"
-        "\"frames_run\":%d,\"layers\":%d,\"blend\":%d,\"seconds\":%.4f,\"fps\":%.2f,"
-        "\"mpix_s\":%.1f%s}",
-        O.res, O.cfg, chips_in_use(), O.frames, f, O.layers, O.blend, t, t > 0 ? f / t : 0.0,
+        "\"frames_run\":%d,\"layers\":%d,\"blend\":%d,\"tex\":%d,\"zt\":%d,\"point\":%d,"
+        "\"seconds\":%.4f,\"fps\":%.2f,\"mpix_s\":%.1f%s}",
+        O.res, O.cfg, chips_in_use(), O.frames, f, O.layers, O.blend, g_fill_tex, g_fill_zt,
+        g_fill_point, t, t > 0 ? f / t : 0.0,
         t > 0 ? (double)O.w * O.h * O.layers * f / t / 1e6 : 0.0, tail_json());
     return g_focus_lost ? 12 : 0;
 }
@@ -1006,7 +1223,7 @@ int main(int argc, char **argv)
     HWND hwnd;
     FxU32 ctx;
     DWORD pace;
-    const char *bad_pace = NULL, *bad_trace = NULL, *lfb_env = NULL;
+    const char *bad_pace = NULL, *bad_trace = NULL, *bad_tex = NULL, *lfb_env = NULL;
     char hz[16];
 
     /* A crash must die at once, not sit behind a Watson / "has encountered a
@@ -1050,6 +1267,16 @@ int main(int argc, char **argv)
                 i++;
         }
         else if (!strcmp(a, "--blend")) O.blend = 1;
+        else if (!strcmp(a, "--tex")) {
+            /* no value, or one that is not 0..2: refused below, not dropped */
+            if (!parse_tex(v, &g_fill_tex))
+                bad_tex = v ? v : "";
+            if (v)
+                i++;
+        }
+        else if (!strcmp(a, "--zt")) g_fill_zt = 1;
+        else if (!strcmp(a, "--point")) g_fill_point = 1;
+        else if (!strcmp(a, "--no2ppc")) g_no2ppc = 1;
         else if (a[0] != '-') O.mode = a;
     }
     g_log = fopen(g_logpath, "w");
@@ -1080,6 +1307,24 @@ int main(int argc, char **argv)
     /* the config-space dumps are an addition to a trace, never on their own */
     if (O.trace_cfg && O.trace <= 0) {
         say("RESULT {\"mode\":\"%s\",\"error\":\"--trace-cfg needs --trace 1 or 2\"}", O.mode);
+        return 2;
+    }
+    /* fill's cases: refused, not ignored - a row that silently measured the
+     * flat fill would read as a texture rate */
+    if (bad_tex) {
+        char jv[64];
+        say("RESULT {\"mode\":\"%s\",\"error\":\"--tex %s: 0 to %d\"}", O.mode,
+            json_esc(jv, sizeof jv, bad_tex), GLIDELAB_MAX_TEX);
+        return 2;
+    }
+    if ((g_fill_tex || g_fill_zt || g_fill_point) && strcmp(O.mode, "fill")) {
+        say("RESULT {\"mode\":\"%s\",\"error\":\"--tex/--zt/--point are fill options, not "
+            "%s's\"}", O.mode, O.mode);
+        return 2;
+    }
+    if (g_fill_point && !g_fill_tex) {
+        say("RESULT {\"mode\":\"%s\",\"error\":\"--point needs --tex 1 or 2: there is no "
+            "texture to sample\"}", O.mode);
         return 2;
     }
     /* a multi-chip AA LFB read froze .124 (cfg 3): opting our Glide back in
@@ -1185,6 +1430,30 @@ int main(int argc, char **argv)
             return 2;
         }
         say("maplog: RETRO_GLIDE_MAPLOG=%s", g_maplog);
+    }
+    /* 2PPC - the VSA-100's two pixel pipelines on one texture. Glide decides
+     * it at every grSstWinOpen from FX_GLIDE_2PPC, which it reads ONCE, in
+     * grGlideInit (gpci.c _GlideInitEnvironment: GLIDE_GETENV(.., 1L), atol of
+     * hwcGetenv - this environment, then HKCU, then HKLM). The values are
+     * 3dfx's own, from the 2000 SourceForge check-in on (gsst.c): below 0 =
+     * off, 0 = Glide decides (on at every 16-bpp resolution here but
+     * 1600x1200), above 0 = on; absent = 1. So --no2ppc is -1 - the "0" it is
+     * easy to reach for leaves it ON where these rows are measured - and
+     * without it "1" is pinned, as the default reads, so a value left under a
+     * Glide key cannot change a default row. Set with the others, before the
+     * DLL loads; whatever the box held is logged and reported first. */
+    {
+        char was[18], src[180];
+        if (glide_setting("FX_GLIDE_2PPC", was, sizeof was, src, sizeof src)) {
+            json_esc(g_2ppc_was, sizeof g_2ppc_was, was);
+            say("2ppc: FX_GLIDE_2PPC=%s inherited from %s - overridden for this run", was, src);
+        }
+        if (!glide_env("FX_GLIDE_2PPC", g_no2ppc ? "-1" : "1")) {
+            say("RESULT {\"mode\":\"%s\",\"error\":\"FX_GLIDE_2PPC could not be set\"}", O.mode);
+            return 2;
+        }
+        say("2ppc: FX_GLIDE_2PPC=%s%s", g_no2ppc ? "-1" : "1",
+            g_no2ppc ? " (--no2ppc: one pixel a clock)" : " (two pixels a clock where Glide can)");
     }
     g_dll = LoadLibraryA(O.dll);
     if (!g_dll || !bind_glide()) {
