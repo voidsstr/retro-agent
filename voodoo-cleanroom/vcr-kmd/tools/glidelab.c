@@ -115,6 +115,17 @@
  *            Glide not built from 3dfx's h5 source may read the value its own
  *            way - and "inherited_2ppc" names a value the box already held.
  *
+ * And one that is not an option (2026-12-04, every run): FX_GLIDE_SWAPINTERVAL
+ * is PINNED to -1, Glide's own default - "honour the interval each
+ * grBufferSwap asks for" (gpci.c GLIDE_GETENV(.., -1L); gglide.c: a value
+ * >= 0 OVERRIDES every swap). .124 carries FX_GLIDE_SWAPINTERVAL=1 in its
+ * machine and user environment for the games, so fill's grBufferSwap(0)
+ * waited for the retrace and every fill row came out as refresh/k (85 Hz:
+ * 28.35, 21.26, 14.17, 12.15, 9.45 fps = 85/3, /4, /6, /7, /9) - a vsync
+ * count, not a fill rate. With the pin fill runs unsynced and the modes that
+ * swap with 1 keep their retrace; "inherited_swapinterval" names a value the
+ * box held. (An AA open still swaps with 1: gglide.c forces it.)
+ *
  * Glide is late-bound (any glide3x.dll: --dll), as in glideprobe.c.
  *
  * Build: make glidelab (Makefile; needs the Glide SDK headers, GLIDE_SDK=).
@@ -314,6 +325,7 @@ static const char *g_maplog;
 static int         g_fill_tex, g_fill_zt, g_fill_point;
 static int         g_no2ppc;
 static char        g_2ppc_was[40];      /* FX_GLIDE_2PPC as inherited, JSON-escaped; "" = none */
+static char        g_swap_was[40];      /* FX_GLIDE_SWAPINTERVAL as inherited, likewise */
 
 /* SSTH3_SLI_AA_CONFIGURATION values that turn anti-aliasing on (Glide's
  * gpci.c: 1 = 2-sample on one chip, 3/6 = 2-sample, 4/7 = 4-sample, 8 =
@@ -663,8 +675,8 @@ static int left_for_exit(const char *step)
  * focus was lost: the run was cut short, and its numbers are not a pass */
 static const char *tail_json(void)
 {
-    static char buf[384];
-    char tr[24] = "", was[64] = "";
+    static char buf[512];
+    char tr[24] = "", was[64] = "", sw[72] = "";
     /* a traced run flushes the disk at every step: its numbers are a
      * diagnosis, not a benchmark, and the RESULT says so */
     if (O.trace > 0)
@@ -675,11 +687,16 @@ static const char *tail_json(void)
     if (g_2ppc_was[0])
         _snprintf(was, sizeof was, ",\"inherited_2ppc\":\"%s\"", g_2ppc_was);
     was[sizeof was - 1] = 0;
+    /* ... and an FX_GLIDE_SWAPINTERVAL: a fill row measured under it counted
+     * retraces (refresh/k), not pixels */
+    if (g_swap_was[0])
+        _snprintf(sw, sizeof sw, ",\"inherited_swapinterval\":\"%s\"", g_swap_was);
+    sw[sizeof sw - 1] = 0;
     /* ... as does a run that let multi-chip AA LFB reads through; "no2ppc"
      * in every mode: it is what this run asked Glide for */
-    _snprintf(buf, sizeof buf, ",\"opened_hz\":%d%s%s%s,\"no2ppc\":%d%s%s", g_opened_hz, tr,
+    _snprintf(buf, sizeof buf, ",\"opened_hz\":%d%s%s%s,\"no2ppc\":%d%s%s%s", g_opened_hz, tr,
               g_aa_lfb_read ? ",\"aa_lfb_read\":1" : "",
-              g_aa_jitter_zero ? ",\"aa_jitter\":\"zero\"" : "", g_no2ppc, was,
+              g_aa_jitter_zero ? ",\"aa_jitter\":\"zero\"" : "", g_no2ppc, was, sw,
               g_focus_lost ? ",\"focus_lost\":true,\"error\":\"the window lost the foreground"
                              " while the board held the mode - run ended\""
                            : ",\"focus_lost\":false");
@@ -1486,9 +1503,39 @@ int main(int argc, char **argv)
         say("2ppc: FX_GLIDE_2PPC=%s%s", g_no2ppc ? "-1" : "1",
             g_no2ppc ? " (--no2ppc: one pixel a clock)" : " (two pixels a clock where Glide can)");
     }
+    /* The swap interval - read ONCE, in grGlideInit (gpci.c
+     * _GlideInitEnvironment: GLIDE_GETENV("FX_GLIDE_SWAPINTERVAL", -1L)), and
+     * any value >= 0 replaces the interval EVERY grBufferSwap asks for
+     * (gglide.c grBufferSwap). .124 holds FX_GLIDE_SWAPINTERVAL=1 in its
+     * machine and user environment (the stability campaign's vsync for the
+     * games), and with it fill's grBufferSwap(0) waited for the retrace: the
+     * 2026-12-04 Glide fill rows read 28.35/21.26/14.17/12.15/9.45 fps at
+     * 85 Hz - 85/3, /4, /6, /7, /9 - retraces counted, not pixels. -1 is
+     * Glide's own default, "honour the app": fill then runs unsynced and the
+     * modes that swap with 1 keep their retrace. Pinned in EVERY run, before
+     * the DLL loads; whatever the box held is logged and reported first. */
+    {
+        char was[18], src[180];
+        if (glide_setting("FX_GLIDE_SWAPINTERVAL", was, sizeof was, src, sizeof src)) {
+            json_esc(g_swap_was, sizeof g_swap_was, was);
+            say("swap: FX_GLIDE_SWAPINTERVAL=%s inherited from %s - overridden for this run",
+                was, src);
+        }
+        if (!glide_env("FX_GLIDE_SWAPINTERVAL", "-1")) {
+            say("RESULT {\"mode\":\"%s\",\"error\":\"FX_GLIDE_SWAPINTERVAL could not be set\"}",
+                O.mode);
+            return 2;
+        }
+        say("swap: FX_GLIDE_SWAPINTERVAL=-1 (each grBufferSwap's own interval)");
+    }
     g_dll = LoadLibraryA(O.dll);
     if (!g_dll || !bind_glide()) {
-        say("RESULT {\"error\":\"cannot load %s (%lu)\"}", O.dll, GetLastError());
+        /* the path JSON-escaped: a bare C:\... made this RESULT unparsable,
+         * so the host saw "unparsable RESULT line" instead of the reason */
+        DWORD le = GetLastError();
+        char dll[2 * MAX_PATH + 8];
+        json_esc(dll, sizeof dll, O.dll);
+        say("RESULT {\"error\":\"cannot load %s (%lu)\"}", dll, (unsigned long)le);
         return 3;
     }
     say("step: grGlideInit");
