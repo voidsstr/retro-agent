@@ -469,7 +469,7 @@ typedef struct vcr_fifo_guard_res {
     vcr_u32 owner_pid;          /* the first of them, 0 = none */
     vcr_u32 forgotten;          /* dead owners' slots this request dropped (event 406 each) */
     vcr_u32 sli_chips;          /* chips in the live SLI/AA session, 0 = off */
-    vcr_u32 nchips;             /* chips on the board: slave_basesize[0 .. nchips - 2] are real */
+    vcr_u32 nchips;             /* chips on the board; slaves_read says which slave words are real */
     vcr_u32 slave_basesize[VCR_MAX_CHIPS - 1];  /* chips 1-3: cmdFifo0.baseSize, read only */
     vcr_u32 resets;             /* guard resets since boot */
     vcr_u32 fails;              /* failed guard resets in a row (VCR_FG_MAX_FAILS stops them),
@@ -479,10 +479,14 @@ typedef struct vcr_fifo_guard_res {
     vcr_u32 nslots;             /* slot[0 .. nslots - 1] are filled (appended before any build
                                  * shipped: every field above kept its offset) */
     vcr_fifo_slot slot[VCR_FG_MAX_SLOTS];
+    vcr_u32 slaves_read;        /* slave_basesize[0 .. slaves_read - 1] were READ: the slaves
+                                 * the miniport mapped (vcr_info.glide_chips - 1). The others
+                                 * - Diag\Sli=0, a failed placement - were never read and
+                                 * are not "off" either (appended, review round 3) */
 } vcr_fifo_guard_res;
 VCR_STATIC_ASSERT(fifo_guard_req_size, sizeof(vcr_fifo_guard_req) == 20);
 VCR_STATIC_ASSERT(cmdfifo_regs_size, sizeof(vcr_cmdfifo_regs) == 28);
 VCR_STATIC_ASSERT(fifo_slot_size, sizeof(vcr_fifo_slot) == 16);
-VCR_STATIC_ASSERT(fifo_guard_res_size, sizeof(vcr_fifo_guard_res) == 256);
+VCR_STATIC_ASSERT(fifo_guard_res_size, sizeof(vcr_fifo_guard_res) == 260);
 
 #endif /* VCR_IOCTL_H */

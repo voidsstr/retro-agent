@@ -277,8 +277,13 @@ VP_STATUS VcrFifoGuard(VCR_EXT *x, const vcr_fifo_guard_req *rq, ULONG rqlen,
         rs->status_before = VcrRd(x, 0, VCR_R_STATUS);
         fg_read(x, 0, &rs->fifo[0]);
         fg_read(x, 1, &rs->fifo[1]);
-        for (c = 1; c < x->nchips && c < VCR_MAX_CHIPS; c++)
+        /* only the slaves VcrMultiInit mapped (glide_chips counts them): an
+         * unmapped one reads 0xffffffff, which vcrctl would show as an ON
+         * FIFO. The rest stay 0 and are not counted in slaves_read */
+        for (c = 1; c < x->glide_chips && c < x->nchips && c < VCR_MAX_CHIPS; c++) {
             rs->slave_basesize[c - 1] = VcrRd(x, c, VCR_CMD_BASESIZE0);
+            rs->slaves_read = c;
+        }
         bs0 = rs->fifo[0].basesize;
         bs1 = rs->fifo[1].basesize;
         rs->owners = VcrGlideLiveOwners(x, guard, rs);    /* + owner_pid, forgotten, slot[] */

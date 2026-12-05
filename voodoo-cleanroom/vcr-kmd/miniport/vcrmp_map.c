@@ -89,9 +89,12 @@ static VCR_PROC *proc_find(VCR_EXT *x, BOOLEAN create)
      * exited) is forgotten - its views died with it; nothing is unmapped
      * from here, which would act on the CALLER's address space. A slot that
      * holds no view is judged the same way: a map that failed leaves one.
-     * A table of LIVE processes is never evicted - forgetting a live Glide
-     * owner would let the stale command FIFO guard reset the engine under
-     * it - so the new map is refused instead (VcrMapGlide answers it). */
+     * With the guard armed (Diag\D3DSafe bit 0) a table of LIVE processes
+     * is never evicted - forgetting a live Glide owner would let the stale
+     * command FIFO guard reset the engine under it - so the new map is
+     * refused instead (VcrMapGlide answers it). Unarmed, nothing acts on the
+     * table, so the new program gets slot 0 as it always did (event 403):
+     * a default-off build never refuses a Glide map it used to grant. */
     for (i = 0; i < VCR_MAX_PROCS && !freeslot; i++) {
         VCR_PROC *p = &x->procs[i];
         ULONG why = vcr_proc_alive(p);
@@ -101,6 +104,11 @@ static VCR_PROC *proc_find(VCR_EXT *x, BOOLEAN create)
              "Glide pid %u gone (%s): its slot goes to pid %u, its %u views died with it",
              p->pid, proc_gone_why(why), pid, p->nva);
         freeslot = p;
+    }
+    if (!freeslot && !(x->d3dsafe & VCR_D3DSAFE_FIFO)) {
+        freeslot = &x->procs[0];
+        VLOG(VCR_LV_WARN, VCR_EV_USER_UNMAP, freeslot->pid, 0, 0, 0,
+             "slot table full - forgetting pid %u", freeslot->pid);
     }
     if (!freeslot) {
         VLOG(VCR_LV_ERROR, VCR_EV_USER_MAP, pid, VCR_MAX_PROCS, 0, 0,

@@ -200,8 +200,9 @@ TEST(the_fifo_guard_ioctl_escape_and_structs) {
     CHECK_EQ_U(OFF(vcr_cmdfifo_regs, holes), 24);
     /* 124 -> 256 in stage C (G01): the owner slot table vcrctl fifo prints
      * was appended. Deliberate, and before any build shipped the IOCTL - the
-     * prefix below keeps every offset stage A pinned. */
-    CHECK_EQ_U(sizeof(vcr_fifo_guard_res), 256);
+     * prefix below keeps every offset stage A pinned. 256 -> 260 in review
+     * round 3: slaves_read appended (which slave words were really read). */
+    CHECK_EQ_U(sizeof(vcr_fifo_guard_res), 260);
     CHECK_EQ_U(OFF(vcr_fifo_guard_res, result), 4);
     CHECK_EQ_U(OFF(vcr_fifo_guard_res, fifo[0].basesize), 12);
     CHECK_EQ_U(OFF(vcr_fifo_guard_res, fifo[1].basesize), 40);     /* cmdFifo1, whole */
@@ -220,6 +221,7 @@ TEST(the_fifo_guard_ioctl_escape_and_structs) {
     CHECK_EQ_U(OFF(vcr_fifo_guard_res, refusals), 120);
     CHECK_EQ_U(OFF(vcr_fifo_guard_res, nslots), 124);
     CHECK_EQ_U(OFF(vcr_fifo_guard_res, slot), 128);
+    CHECK_EQ_U(OFF(vcr_fifo_guard_res, slaves_read), 256);
     CHECK_EQ_U(VCR_FG_MAX_SLOTS, 8);
     CHECK_EQ_U(sizeof(vcr_fifo_slot), 16);
     CHECK_EQ_U(OFF(vcr_fifo_slot, views), 4);

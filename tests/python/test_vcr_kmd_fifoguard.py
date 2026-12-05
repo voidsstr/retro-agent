@@ -35,6 +35,11 @@ This file pins the halves around them:
   guard is unreachable from the display reset by any CALL PATH, not only in
   the literal bodies; and the per-call FIFO verdict and the re-send after a
   reset run on the host.
+- Review round 3 (2026-12-04): UNARMED, a full table of live Glide programs
+  still grants the new map (slot 0 forgotten, event 403, as on origin/master) -
+  only the armed guard refuses; unmapped slaves are not read and vcrctl says
+  "read":false instead of an enabled FIFO; 309's b and 514/2's c/d are pinned
+  with distinct cmdFifo0/cmdFifo1 words.
 - Review round 2 (2026-12-04): a process object that is SIGNALED is gone
   whatever its exit code (an ExitProcess(259) zombie read STATUS_PENDING and
   was an owner for good); a give-up ends when ANY check finds both FIFOs off -
@@ -714,6 +719,11 @@ def test_the_escape_and_the_tools():
                 "cmd0_busy", "cmd1_busy", "window", "readptr", "amin", "amax", "depth", "holes"):
         assert f'\\"{key}\\"' in printed, key
     assert "fifo [--guard]" in CTL[:CTL.index("#include")]                # the usage block
+    # review round 3: a slave the miniport never mapped prints "read":false
+    # and nulls - never "on":true off a 0xffffffff - and all ones is null too
+    assert "if (c > rs.slaves_read)" in fifo
+    assert '\\"read\\":false,\\"basesize\\":null,\\"on\\":null' in fifo
+    assert 'bs == 0xffffffffu ? "null" : vcr_fifo_on(bs)' in fifo
     # d3dprobe: read before the device and after its release, skipped silently
     # on a driver that does not answer; the fifo test is never a default
     q = _code(_fn(PROBE, "static int fifo_query("))
@@ -937,7 +947,7 @@ static void VideoPortZeroMemory(void *p, ULONG n) { memset(p, 0, n); }
 /* chip registers: a sparse file per chip, every access counted */
 typedef struct { ULONG off, val; } REG;
 static REG regf[4][32];
-static int nreg[4], nreads, nwrites, sim_idle, sim_reset_clears0;
+static int nreg[4], nreads, nslave_reads, nwrites, sim_idle, sim_reset_clears0;
 static char wlog[256];
 static ULONG getr(ULONG c, ULONG off)
 { for (int i = 0; i < nreg[c]; i++) if (regf[c][i].off == off) return regf[c][i].val; return 0; }
@@ -945,7 +955,9 @@ static void setr(ULONG c, ULONG off, ULONG v)
 { for (int i = 0; i < nreg[c]; i++) if (regf[c][i].off == off) { regf[c][i].val = v; return; }
   regf[c][nreg[c]].off = off; regf[c][nreg[c]++].val = v; }
 static ULONG VcrRd(VCR_EXT *x, ULONG chip, ULONG off)
-{ if (chip >= x->nchips) return 0xffffffffu; nreads++; return getr(chip, off); }
+{ if (chip >= x->nchips) return 0xffffffffu; nreads++; nslave_reads += chip > 0;
+  if (chip >= x->glide_chips && chip > 0) return 0xffffffffu;   /* an unmapped slave: all ones */
+  return getr(chip, off); }
 static void VcrWr(VCR_EXT *x, ULONG chip, ULONG off, ULONG v)
 { char t[48]; if (chip >= x->nchips) return; nwrites++; setr(chip, off, v);
   snprintf(t, sizeof t, "W%u:%x=%x;", chip, off, v); strcat(wlog, t); }
@@ -955,13 +967,14 @@ static ULONG VcrHwResetEngine(VCR_EXT *x, ULONG chip, const char *why)
   return sim_idle; }
 
 /* the log; the last event 406 kept apart (a map logs after it) */
-static int last_lv, last_code, n406;
+static int last_lv, last_code, n406, n403;
 static ULONG last_a, last_b, last_c, last_d, l406_a, l406_b, l406_c, l406_d;
 static char last_msg[256];
 #define VLOG(lv, code, a, b, c, d, ...) hlog((lv), (code), (ULONG)(a), (ULONG)(b), (ULONG)(c), (ULONG)(d), __VA_ARGS__)
 static void hlog(int lv, int code, ULONG a, ULONG b, ULONG c, ULONG d, const char *fmt, ...)
 { va_list ap; va_start(ap, fmt); vsnprintf(last_msg, sizeof last_msg, fmt, ap); va_end(ap);
   last_lv = lv; last_code = code; last_a = a; last_b = b; last_c = c; last_d = d;
+  if (code == VCR_EV_USER_UNMAP) n403++;
   if (code == VCR_EV_GLIDE_GONE) { n406++; l406_a = a; l406_b = b; l406_c = c; l406_d = d; } }
 
 /* processes: a stored EPROCESS that is not one of these objects is a pointer
@@ -1009,7 +1022,7 @@ static VCR_EXT X;
 static void world(void)
 { memset(&X, 0, sizeof X); memset(regf, 0, sizeof regf); memset(nreg, 0, sizeof nreg); memset(simp, 0, sizeof simp);
   X.backend = VCR_HW_VOODOO; X.nchips = 1; sim_idle = 1; sim_reset_clears0 = 1; sim_irql = 0;
-  nlookups = 0; n406 = 0; nwaits = 0; nreads = nwrites = 0; wlog[0] = 0; last_lv = -1; last_msg[0] = 0;
+  nlookups = 0; n406 = 0; n403 = 0; nwaits = 0; nreads = nwrites = nslave_reads = 0; wlog[0] = 0; last_lv = -1; last_msg[0] = 0;
   setr(0, VCR_R_STATUS, 0x1f); }
 static void fifo(ULONG bs0, ULONG bs1)
 { setr(0, VCR_CMD_BASESIZE0, bs0); setr(0, VCR_CMD_BASESIZE1, bs1); setr(0, VCR_CMD_READPTRL(0), 0x2f624); }
@@ -1072,9 +1085,15 @@ int main(void)
     world(); X.d3dsafe = VCR_D3DSAFE_FIFO; fifo(0x1fe, 0x1fe); r = call(G, VCR_FG_AT_DP2, RQ);
     snprintf(want, sizeof want, "W0:%x=0;RESET0;", (unsigned)VCR_CMD_BASESIZE1);
     CHECK(r.result == VCR_FG_RESET && strcmp(wlog, want) == 0);
-    /* cmdFifo1 alone on: the same cure */
+    /* review round 3: 309's b packs BOTH baseSize words, cmdFifo1 << 16 */
+    CHECK(last_code == VCR_EV_FIFO_GUARD && last_b == (0x1feu | 0x1feu << 16) && last_c == 0x2f624);
+    /* cmdFifo1 alone on: the same cure - and b says it was cmdFifo1 */
     world(); X.d3dsafe = VCR_D3DSAFE_FIFO; fifo(0x0fe, 0x100); r = call(G, VCR_FG_AT_DP2, RQ);
     CHECK(r.result == VCR_FG_RESET && strcmp(wlog, want) == 0);
+    CHECK(last_code == VCR_EV_FIFO_GUARD && last_b == (0x0feu | 0x100u << 16) && last_d == 0);
+    /* ... and a refusal's line packs them the same way */
+    world(); fifo(0x0fe, 0x100); r = call(G, VCR_FG_AT_DP2, RQ);
+    CHECK(r.result == VCR_FG_UNARMED && last_code == VCR_EV_FIFO_GUARD && last_b == (0x0feu | 0x100u << 16));
 
     /* resets that do not take: RESET_FAILED twice, then GAVE_UP with nothing
      * written - the operator's TOOL included - until a GUARD finds both off */
@@ -1207,6 +1226,25 @@ int main(void)
     /* ... so every one of them still owns the FIFO: nothing written */
     fifo(0x1fe, 0); r = call(G, VCR_FG_AT_DP2, RQ);
     CHECK(r.result == VCR_FG_OWNED && r.owners == VCR_MAX_PROCS && nwrites == 0 && refs_balanced());
+    /* review round 3: the SAME full table of live programs with the guard
+     * UNARMED (Diag\D3DSafe absent): nothing acts on the table, so the map is
+     * granted as on origin/master - slot 0 forgotten (event 403), never refused */
+    world(); mapworld();
+    for (i = 0; i < VCR_MAX_PROCS; i++) {
+        proc(i, 500 + i, 100 + i, VCR_STATUS_PENDING); slot(i, 500 + i, &simp[i].obj, 100 + i, 2);
+    }
+    memset(&m, 0xcc, sizeof m);
+    CHECK(VcrMapGlide(&X, &m) == NO_ERROR && m.status == 0 && m.base0 && m.base1 && nmaps == 2);
+    CHECK(X.procs[0].pid == 777 && X.procs[0].eprocess == cur_ep && X.procs[0].nva == 2);
+    CHECK(n403 == 1 && n406 == 0 && X.procs[1].pid == 501 && X.procs[7].pid == 507 && refs_balanced());
+    /* ... and unarmed with a dead slot, that one still goes first, not slot 0 */
+    world(); mapworld();
+    for (i = 0; i < VCR_MAX_PROCS; i++) {
+        proc(i, 500 + i, 100 + i, VCR_STATUS_PENDING); slot(i, 500 + i, &simp[i].obj, 100 + i, 2);
+    }
+    slot(5, 42, &freed_pool, 7, 3);
+    CHECK(VcrMapGlide(&X, &m) == NO_ERROR && X.procs[5].pid == 777 && X.procs[0].pid == 500);
+    CHECK(n403 == 0 && n406 == 1 && refs_balanced());
     /* a full table with dead slots: the FIRST dead one - views or none - goes
      * to the new program (406, d=1), the live ones and the later dead one stay */
     world(); X.d3dsafe = VCR_D3DSAFE_FIFO; mapworld();
@@ -1243,11 +1281,25 @@ int main(void)
     CHECK(nwaits == 0);
 
     /* SLI/AA live: SLI, nothing written; the slaves are read, never written */
-    world(); X.d3dsafe = VCR_D3DSAFE_FIFO; X.nchips = 4; X.sli_chips = 4; fifo(0x1fe, 0);
+    world(); X.d3dsafe = VCR_D3DSAFE_FIFO; X.nchips = 4; X.glide_chips = 4; X.sli_chips = 4; fifo(0x1fe, 0);
     setr(1, VCR_CMD_BASESIZE0, 0x11); setr(3, VCR_CMD_BASESIZE0, 0x33);
     r = call(G, VCR_FG_AT_DP2, RQ);
     CHECK(r.result == VCR_FG_SLI && nwrites == 0 && r.nchips == 4 && r.sli_chips == 4);
     CHECK(r.slave_basesize[0] == 0x11 && r.slave_basesize[1] == 0 && r.slave_basesize[2] == 0x33);
+    CHECK(r.slaves_read == 3 && nslave_reads == 3);
+    /* review round 3: slaves the miniport never MAPPED (Diag\Sli=0, a failed
+     * placement: glide_chips 1 on a 4-chip board) are not read - an unmapped
+     * slave reads all ones, which vcrctl showed as an enabled FIFO */
+    world(); X.d3dsafe = VCR_D3DSAFE_FIFO; X.nchips = 4; X.glide_chips = 1; fifo(0, 0);
+    r = call(Q, VCR_FG_AT_TOOL, RQ);
+    CHECK(r.result == VCR_FG_NOTHING && r.nchips == 4 && r.slaves_read == 0 && nslave_reads == 0);
+    CHECK(r.slave_basesize[0] == 0 && r.slave_basesize[1] == 0 && r.slave_basesize[2] == 0);
+    world(); X.d3dsafe = VCR_D3DSAFE_FIFO; X.nchips = 4; X.glide_chips = 0; fifo(0, 0);
+    r = call(Q, VCR_FG_AT_TOOL, RQ); CHECK(r.slaves_read == 0 && nslave_reads == 0);
+    world(); X.d3dsafe = VCR_D3DSAFE_FIFO; X.nchips = 2; X.glide_chips = 2; fifo(0, 0);
+    setr(1, VCR_CMD_BASESIZE0, 0x1ff); r = call(Q, VCR_FG_AT_TOOL, RQ);
+    CHECK(r.slaves_read == 1 && r.slave_basesize[0] == 0x1ff && nslave_reads == 1);
+    world(); X.d3dsafe = VCR_D3DSAFE_FIFO; X.nchips = 4; X.glide_chips = 4; X.sli_chips = 4; fifo(0x1fe, 0);
     X.sli_chips = 0; r = call(G, VCR_FG_AT_DP2, RQ);
     CHECK(r.result == VCR_FG_RESET && strcmp(wlog, "RESET0;") == 0);      /* chip 0 only */
 
@@ -1480,6 +1532,15 @@ int main(void)
     CHECK(VcrDdFifoGuard(&P, VCR_FG_AT_DP2) == VCR_FG_OWNED && nioctl == 0 && P.fg_owner == 555);
     CHECK(nlogs == 1 && last_code == VCR_EV_DD_ENGINE && last_a == 2 && last_b == (VCR_FG_AT_DP2 | VCR_FG_OWNED << 8));
     CHECK(VcrDdFifoGuard(&P, VCR_FG_AT_DP2) == VCR_FG_OWNED && nlogs == 1);  /* once per site and answer */
+    /* review round 3: 514/2's c is the PACKED pair (cmdFifo0 | cmdFifo1 << 16)
+     * and d the owner pid - two different words, so a dropped shift or c and
+     * d swapped both fail */
+    { ULONG keep = cur_pid; world(1, 0x1fe, 0x100); P.exclusive_pid = 555;
+      CHECK(VcrDdFifoGuard(&P, VCR_FG_AT_DP2) == VCR_FG_OWNED && nioctl == 0 && nlogs == 1);
+      CHECK(last_code == VCR_EV_DD_ENGINE && last_a == 2 && last_b == (VCR_FG_AT_DP2 | VCR_FG_OWNED << 8));
+      CHECK(last_c == (0x1feu | 0x100u << 16) && last_d == 555);
+      world(1, 0x1fe, 0); P.exclusive_pid = 555; cur_pid = keep;
+      CHECK(VcrDdFifoGuard(&P, VCR_FG_AT_DP2) == VCR_FG_OWNED && nlogs == 1); }
     CHECK(VcrDdFifoGuard(&P, VCR_FG_AT_UNMAP) == VCR_FG_OWNED && nioctl == 0);  /* another process's unmap */
     cur_pid = 555;
     CHECK(VcrDdFifoGuard(&P, VCR_FG_AT_UNMAP) == VCR_FG_RESET);

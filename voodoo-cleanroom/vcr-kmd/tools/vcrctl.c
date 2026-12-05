@@ -2201,9 +2201,19 @@ static int cmd_fifo(int argc, char **argv)
     fifo_regs_json(1, &rs.fifo[1]);
     printf("],\"basesize_after\":[\"%x\",\"%x\"],\"slaves\":[", rs.basesize_after[0],
            rs.basesize_after[1]);
-    for (c = 1; c < rs.nchips && c < VCR_MAX_CHIPS; c++)
-        printf("%s{\"chip\":%lu,\"basesize\":\"%x\",\"on\":%s}", c > 1 ? "," : "", c,
-               rs.slave_basesize[c - 1], vcr_fifo_on(rs.slave_basesize[c - 1]) ? "true" : "false");
+    /* a slave the miniport never mapped was never read: "read":false and
+     * nulls, never "on" - and a read of all ones is no chip answering
+     * (VCR_FG_NO_BUS), not an enabled FIFO */
+    for (c = 1; c < rs.nchips && c < VCR_MAX_CHIPS; c++) {
+        vcr_u32 bs = rs.slave_basesize[c - 1];
+        if (c > rs.slaves_read)
+            printf("%s{\"chip\":%lu,\"read\":false,\"basesize\":null,\"on\":null}",
+                   c > 1 ? "," : "", c);
+        else
+            printf("%s{\"chip\":%lu,\"read\":true,\"basesize\":\"%x\",\"on\":%s}",
+                   c > 1 ? "," : "", c, bs,
+                   bs == 0xffffffffu ? "null" : vcr_fifo_on(bs) ? "true" : "false");
+    }
     printf("],\"owners\":%u,\"owner_pid\":%u,\"forgotten\":%u,\"slots\":[", rs.owners,
            rs.owner_pid, rs.forgotten);
     for (c = 0; c < rs.nslots && c < VCR_FG_MAX_SLOTS; c++) {
