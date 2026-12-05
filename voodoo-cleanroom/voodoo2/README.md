@@ -69,6 +69,21 @@ Quake II 3.20, 3dfx MiniGL, timedemo, 640x480x16:
 
 The box is CPU-bound: 800x600 costs nothing. 22 kHz 16-bit sound costs 2-3%.
 
+SiN 1.11 over the 3dfx MiniGL, timedemo, 640x480x16, 22 kHz 16-bit
+(`results/sin.csv`):
+
+| Glide | textures | demo1 | demo2 |
+|---|---|---|---|
+| stock | half-size 8-bit (`gl_picmip 1`, `con_texmode 1`) | 11.6 | 11.6 |
+| ours `83ca6d9` | half-size 8-bit | 11.9 | – |
+| ours `83ca6d9` | **full-size 16-bit** (`gl_picmip 0`, `con_texmode 2`) | 12.0 | – |
+| stock | full-size 16-bit | 12.0 | 11.5 |
+
+Full-size 16-bit textures cost nothing on the P166, so the SiN Voodoo launchers
+now use them (`stage-win9x.py` `SIN_LOW`). The half-size 8-bit preset was the
+likeliest grain in SiN. Also found: SiN's 10 KB `autoexec.cfg` overflowed the
+engine's 8 KB command buffer and never ran (validator `config-too-big`).
+
 ## Image quality — what is and is not proven
 
 The Voodoo 2 output filter blends neighbouring pixels only when they differ by

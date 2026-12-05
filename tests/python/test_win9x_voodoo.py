@@ -100,9 +100,13 @@ def test_sin_writes_its_own_preset_and_sets_the_renderer_early():
         cmds = _cmds(sw9.crlf(sw9.TITLES["SiNGold"]["bats"][name]))
         cfg = [c for c in cmds if c.endswith(">>%s\\fleetres.cfg" % moddir)]
         for want in ('set vid_ref "gl"', 'set gl_driver "3dfxgl"', 'set gl_mode "3"',
-                     'set con_texmode "1"', 'set vid_fullscreen "1"', 'set s_loadas8bit "0"'):
+                     'set con_texmode "2"', 'set gl_picmip "0"', 'set vid_fullscreen "1"',
+                     'set s_loadas8bit "0"'):
             assert "echo %s>>%s\\fleetres.cfg" % (want, moddir) in cfg, want
         assert not any("restart" in c for c in cfg), "never vid_restart / snd_restart"
+        # the 8-bit half-size textures were the grain on .243 and bought no fps
+        # there (2026-12-05: 11.6 vs 12.0 / 11.6 vs 11.5) - never again
+        assert not any('con_texmode "1"' in c or 'gl_picmip "1"' in c for c in cfg)
         run = [c for c in cmds if c.startswith("start /w sin.exe")][0]
         assert run == ("start /w sin.exe %s+set vid_ref gl +set gl_driver 3dfxgl "
                        "+set gl_mode 3 +set vid_fullscreen 1 +set s_khz 22" % game)

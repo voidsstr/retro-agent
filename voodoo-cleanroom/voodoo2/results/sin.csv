@@ -1,0 +1,7 @@
+date,host,game,demo,glide,gl_picmip,con_texmode,res,sound,frames,seconds,fps
+2026-12-05,192.168.1.243,SiN 1.11,demo1,stock 3dfx 3.02.02,1,1,640x480x16,22kHz 16-bit,928,79.8,11.6
+2026-12-05,192.168.1.243,SiN 1.11,demo1,ours 83ca6d9,1,1,640x480x16,22kHz 16-bit,928,77.7,11.9
+2026-12-05,192.168.1.243,SiN 1.11,demo1,ours 83ca6d9,0,2,640x480x16,22kHz 16-bit,928,77.0,12.0
+2026-12-05,192.168.1.243,SiN 1.11,demo1,stock 3dfx 3.02.02,0,2,640x480x16,22kHz 16-bit,928,77.4,12.0
+2026-12-05,192.168.1.243,SiN 1.11,demo2,stock 3dfx 3.02.02,0,2,640x480x16,22kHz 16-bit,595,51.9,11.5
+2026-12-05,192.168.1.243,SiN 1.11,demo2,stock 3dfx 3.02.02,1,1,640x480x16,22kHz 16-bit,595,51.2,11.6

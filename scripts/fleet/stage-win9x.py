@@ -512,10 +512,15 @@ def q2cfg_lines(path, extra=()):
 # gamex86.dll have no MMX and no CMOV and resolve against Win98 SE. The game's
 # own floor is a Pentium 166 - exactly .243 - so the settings are SiN's own
 # low-end preset (base\vm_hw_low.cfg) minus its vid_restart / snd_restart and
-# its 512x384 (not a mode a Voodoo-and-Cirrus box offers), with 8-bit textures
-# (readme111: 16-bit costs a Voodoo 2 frames).
-SIN_LOW = [("con_vidmode", "3"), ("sw_mode", "3"), ("con_texmode", "1"),
-           ("gl_picmip", "1"), ("gl_shadows", "0"), ("cl_glows", "0"),
+# its 512x384 (not a mode a Voodoo-and-Cirrus box offers) - EXCEPT the
+# textures. The preset's 8-bit paletted textures at half resolution
+# (con_texmode 1, gl_picmip 1) were the grain reported on .243, and they bought
+# nothing there: MEASURED 2026-12-05, timedemo at 640x480 on the Voodoo 2,
+# demo1 11.6 -> 12.0 fps and demo2 11.6 -> 11.5 fps going to full-resolution
+# 16-bit textures. The P166 is the limit, not the card's texture memory, so
+# readme111's "16-bit costs a Voodoo 2 frames" does not apply on this box.
+SIN_LOW = [("con_vidmode", "3"), ("sw_mode", "3"), ("con_texmode", "2"),
+           ("gl_picmip", "0"), ("gl_shadows", "0"), ("cl_glows", "0"),
            ("cl_lights", "0"), ("cl_particles", "0"), ("cl_tessellation", "0"),
            ("cl_detailmodel", "0"), ("gl_polyblend", "0"), ("gl_flashblend", "0"),
            # 16-bit samples (read per sound at level load, so fleetres.cfg is
@@ -529,8 +534,10 @@ SIN_HEADER = [
     "of ref_gl, with gl_driver opengl32 - Microsoft's software GL. The mod's",
     "autoexec.cfg then sets opengl32 and mode 6 and execs fleetres.cfg LAST, so",
     "this launcher rewrites that file at every start: the MiniGL, 640x480 - gl_mode",
-    "3, the mode every Voodoo scans out - and SiN's own low-end preset with 8-bit",
-    "textures, for a Pentium 166, the game's published floor. Sound is 22 kHz",
+    "3, the mode every Voodoo scans out - and SiN's own low-end preset for a",
+    "Pentium 166, the game's published floor, but with full-size 16-bit textures:",
+    "the preset's 8-bit half-size ones were the grain seen on .243, and dropping",
+    "them cost nothing there - 11.6 vs 12.0 fps, 2026-12-05. Sound is 22 kHz",
     "16-bit: 11 kHz 8-bit was the crackle heard on .243 - 2026-12-05 - and 22/16",
     "cost Quake II on that box 2-3 percent. s_khz must be an early +set - the",
     "engine opens DirectSound before it runs any cfg.",
