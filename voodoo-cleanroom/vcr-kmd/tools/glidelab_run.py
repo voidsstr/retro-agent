@@ -7,6 +7,10 @@
     glidelab_run.py 192.168.1.124 abandon --cfg 5 --then fill
     # under the vendor driver, which cannot be asked for the EDID:
     glidelab_run.py 192.168.1.124 fill --res 1024x768 --monitor-info ours-info.json
+    # d3dprobe perf --fill's cases for Glide - one texture; texture + Z with 2PPC off:
+    glidelab_run.py 192.168.1.124 fill --res 1280x1024 --cfg 0 --layers 8 --frames 120 --tex 1
+    glidelab_run.py 192.168.1.124 fill --res 1280x1024 --cfg 0 --layers 8 --frames 120 \\
+        --tex 1 --zt --no2ppc
 
 Uploads out/glidelab.exe to C:\\vcr\\glidelab\\, writes the SLI/AA config the
 way the bench runner does (registry + env), runs it through `start /wait` (a
@@ -105,6 +109,21 @@ before the DLL loads; nothing is written to the registry:
     VirtualQuery says). Deleted before the session, DOWNLOADed after it (after
     any cleanup) and saved beside the step log; a missing one, or one with no
     "pid=" line, is a "maplog_error" that fails the run.
+
+FILL'S TEXTURED AND Z CASES, AND 2PPC (2026-12-04): the cases d3dprobe perf
+--fill measures on our D3D HAL, measured on Glide. `--tex 1`: a 256x256
+RGB565 checker on TMU0 (bilinear, WRAP, no mip levels, mapped 1:1); `--tex 2`:
+a second one on TMU1 combined into TMU0 (the chained case - Glide draws it at
+one pixel a clock); `--zt`: Z test LEQUAL + Z write with every layer passing,
+colour and depth cleared every frame; `--point`: point sampling (with --tex).
+They go to the fill session only (MODE or --then) and are refused here when
+there is none. `--no2ppc` goes to every session: FX_GLIDE_2PPC=-1 in
+glidelab's own environment, one pixel a clock. In 3dfx's Glide (gsst.c) 0 is
+NOT off - it is "Glide decides", on at every 16-bpp resolution but 1600x1200 -
+and without --no2ppc glidelab pins 1. Every RESULT says "no2ppc", fill's also
+"tex"/"zt"/"point"; one that does not show what was asked fails the session:
+a glidelab.exe older than the options ignores them without a word and would
+measure the flat fill with 2PPC on.
 """
 import argparse
 import asyncio
@@ -142,6 +161,9 @@ GLIDE_BPP = 16
 # glidelab.c --trace: 0 off, 1 steps, 2 steps + a sync after each FIFO step
 # (GLIDELAB_MAX_TRACE); the fork's own FX_GLIDE_TRACE levels
 TRACE_LEVELS = (0, 1, 2)
+# glidelab.c fill --tex: 0 flat colour, 1 TMU0's checker, 2 TMU1's into TMU0's
+# (GLIDELAB_MAX_TEX)
+FILL_TEX = (0, 1, 2)
 # the first line a traced Glide writes into the file (fork minihwc.c hwcTraceOpen)
 TRACE_HEADER = "=== glidetrace"
 # where the fork writes when FX_GLIDE_TRACE_FILE is not given (HWC_TRACE_PATH)
@@ -301,6 +323,47 @@ def aa_lfb_read_refusal(a):
     return None
 
 
+def fill_option_refusal(a):
+    """None, or why --tex/--zt/--point cannot be passed: they are glidelab
+    fill's options (glidelab.exe refuses them in any other mode), and --point
+    samples a texture that only --tex 1|2 provides."""
+    tex = getattr(a, "tex", 0) or 0
+    zt, point = getattr(a, "zt", False), getattr(a, "point", False)
+    if not (tex or zt or point):
+        return None
+    if tex not in FILL_TEX:
+        return (f"--tex {tex} REFUSED: glidelab.c fill knows "
+                f"{', '.join(map(str, FILL_TEX))}")
+    then = getattr(a, "then", None)
+    if "fill" not in (getattr(a, "mode", None), then):
+        return ("--tex/--zt/--point REFUSED: they are fill options and no fill session is "
+                f"asked (MODE {getattr(a, 'mode', None)}" + (f", --then {then}" if then else "")
+                + ")")
+    if point and not tex:
+        return "--point REFUSED without --tex 1 or 2: there is no texture to sample"
+    return None
+
+
+def option_echo_error(res, a, mode):
+    """None, or why a session's RESULT does not show the fill case / --no2ppc
+    it was started with. glidelab.exe ignores an option it does not know
+    without a word, so a build older than these measures the flat fill with
+    2PPC on - a row that would read as the case asked for. A key the RESULT
+    does not carry is a mismatch only when something other than the default
+    was asked (an older RESULT with nothing new asked is as before)."""
+    want = {"no2ppc": int(bool(getattr(a, "no2ppc", False)))}
+    if mode == "fill":
+        want.update(tex=int(getattr(a, "tex", 0) or 0), zt=int(bool(getattr(a, "zt", False))),
+                    point=int(bool(getattr(a, "point", False))))
+    wrong = {k: (v, res.get(k)) for k, v in want.items() if (v or k in res) and res.get(k) != v}
+    if not wrong:
+        return None
+    return ("the RESULT does not show what this session asked for ("
+            + ", ".join(f"{k}: asked {v}, RESULT {got!r}" for k, (v, got) in wrong.items())
+            + ") - a glidelab.exe older than these options ignores them and measures the flat "
+              "fill with 2PPC on: rebuild out/glidelab.exe (make glidelab)")
+
+
 def trace_summary(remote, data):
     """What a downloaded trace says: present, has the header, how many
     steps, and the LAST one - after a wedge, the step that froze. "error"
@@ -385,6 +448,17 @@ async def run_mode(box, a, mode):
         args.append("--blend")
     if a.origin:
         args += ["--origin", a.origin]
+    if mode == "fill":
+        # fill's cases, to the fill session only (glidelab.exe refuses them in
+        # any other mode); getattr: glidelab_sweep builds its own namespace
+        if getattr(a, "tex", 0):
+            args += ["--tex", str(a.tex)]
+        if getattr(a, "zt", False):
+            args.append("--zt")
+        if getattr(a, "point", False):
+            args.append("--point")
+    if getattr(a, "no2ppc", False):
+        args.append("--no2ppc")             # FX_GLIDE_2PPC=-1, every session
     level = getattr(a, "trace", 0) or 0
     trace = trace_path(log) if level else None
     if trace:
@@ -439,6 +513,12 @@ async def run_mode(box, a, mode):
                 res = {"mode": mode, "error": "unparsable RESULT line", "raw": ln}
     if res is None:
         res = {"mode": mode, "error": "no RESULT line", "log_tail": text.splitlines()[-5:]}
+    if "error" not in res:
+        # a RESULT that does not show the case asked for is not that case's row
+        why = option_echo_error(res, a, mode)
+        if why:
+            res["error"] = why
+            ms.banner("GLIDELAB DID NOT APPLY AN OPTION", f"'{mode}': {why}")
     if trouble:
         res["timed_out"] = True
         res["error"] = trouble + (f" (and: {res['error']})" if res.get("error") else "")
@@ -735,13 +815,26 @@ def main():
                          "brought home and saved beside the step log")
     ap.add_argument("--save-dir", help="where downloaded logs/traces are kept "
                     "(default: evidence/glidelab/trace/)")
+    ap.add_argument("--tex", type=int, choices=FILL_TEX, default=0,
+                    help="fill: 1 = a 256x256 RGB565 checker on TMU0 (bilinear, WRAP, no mip "
+                         "levels, mapped 1:1, modulating the colour); 2 = a second one on TMU1 "
+                         "combined into TMU0 (chained: one pixel a clock); 0 = the flat colour")
+    ap.add_argument("--zt", action="store_true",
+                    help="fill: Z test LEQUAL + Z write, every layer passing; colour and depth "
+                         "cleared every frame")
+    ap.add_argument("--point", action="store_true",
+                    help="fill, with --tex 1|2: point sampling instead of bilinear")
+    ap.add_argument("--no2ppc", action="store_true",
+                    help="every session: FX_GLIDE_2PPC=-1 in glidelab's environment - one pixel "
+                         "a clock (0 would be 'Glide decides', on here); without it glidelab "
+                         "pins 1")
     a = ap.parse_args()
     if a.cycles > MAX_CYCLES:
         ap.error(f"--cycles {a.cycles} REFUSED: at most {MAX_CYCLES} (each open and each "
                  "close re-syncs the monitor)")
     if a.trace_cfg and not a.trace:
         ap.error("--trace-cfg REFUSED without --trace 1 or 2 (the dumps are part of a trace)")
-    why = bad_refresh(a.refresh) or aa_lfb_read_refusal(a)
+    why = bad_refresh(a.refresh) or aa_lfb_read_refusal(a) or fill_option_refusal(a)
     if why:
         ap.error(why)
     sys.exit(asyncio.run(main_async(a)))

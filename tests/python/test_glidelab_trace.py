@@ -30,6 +30,15 @@ and brings the file home:
   open (FX_GLIDE_NO_PLUGIN, not only NO_SPLASH); --trace-cfg is the only way
   to the config-space dumps; an AA --cfg written to the registry is put
   back after the session.
+- (2026-12-04) fill's textured and Z cases (--tex 0..2, --zt, --point) and
+  --no2ppc: parsed outside O and refused before anything loads; d3dprobe
+  perf --fill's checker, depth and combines in Glide's terms (helpers
+  compiled and run); FX_GLIDE_2PPC set through glide_env before grGlideInit
+  in every run - -1 with --no2ppc (3dfx's "off": 0 is "Glide decides"), 1
+  pinned without - checked against Glide's own source; every RESULT says
+  what was asked, and the host passes the options to the right sessions and
+  fails one whose RESULT does not show them; every say() has an argument
+  for every conversion.
 
 Nothing here touches the network: the agent is a fake.
 """
@@ -855,3 +864,479 @@ def test_glidelab_maplog_without_a_path_is_refused_not_dropped():
     assert "g_maplog = (v && v[0] != '-') ? v : \"\";" in src
     assert '!strcmp(a, "--maplog") && v)' not in src
     assert src.index("g_maplog = (v && v[0] != '-')") < src.index("--maplog needs a file path")
+
+
+# ---- fill's textured and Z cases, and 2PPC (2026-12-04) --------------------------------
+# On the V5 6000 our D3D HAL (d3dprobe perf --fill, linear, one pixel a clock)
+# measured 0.955 px/clk untextured, 0.452 with one texture and 0.236 with a
+# texture and Z; Glide's untextured fill reads 1.98. glidelab fill --tex 0|1|2,
+# --zt and --point put Glide on d3dprobe's cases; --no2ppc turns 2PPC off.
+# FX_GLIDE_2PPC is read once, in grGlideInit, and its values are 3dfx's own:
+# below 0 off, 0 "Glide decides" (on where these rows are measured), above 0 on
+# - so --no2ppc is -1, and without it 1 is pinned.
+
+D3DPROBE = (TOOLS / "d3dprobe.c").read_text()
+FILL_LOG = r"C:\vcr\glidelab\fill.log"
+BANDS_LOG = r"C:\vcr\glidelab\bands.log"
+
+
+def _block(text, at):
+    """text[at:] up to the end of the first {...} block that opens after `at`
+    (braces in strings and comments do not count)."""
+    b = _blank(text)
+    o = b.index("{", at)
+    depth = 0
+    for i in range(o, len(b)):
+        depth += {"{": 1, "}": -1}.get(b[i], 0)
+        if depth == 0:
+            return text[at:i + 1]
+    raise AssertionError(text[at:at + 60])
+
+
+def _flat(text):
+    return re.sub(r"\s+", " ", text)
+
+
+def test_glidelab_fill_options_are_parsed_outside_o_and_refused_before_anything_loads():
+    main = _func(GLIDELAB, "int main(int argc, char **argv)")
+    load = main.index("LoadLibraryA(O.dll)")
+    # parsed into pass-through globals: O's layout is pinned by the tests above
+    assert "parse_tex(v, &g_fill_tex)" in main
+    for flag, dst in (('"--zt"', "g_fill_zt = 1;"), ('"--point"', "g_fill_point = 1;"),
+                      ('"--no2ppc"', "g_no2ppc = 1;")):
+        assert re.search(r"!strcmp\(a, " + re.escape(flag) + r"\)\) " + re.escape(dst), main), flag
+    assert re.search(r"static int\s+g_fill_tex, g_fill_zt, g_fill_point;", GLIDELAB)
+    assert re.search(r"static int\s+g_no2ppc;", GLIDELAB)
+    assert not re.search(r"\bO\.(tex|zt|point|no2ppc)\b", _blank(GLIDELAB))
+    # a --tex with no value, or not 0..2, is refused below - never dropped
+    tex = main[main.index('!strcmp(a, "--tex")'):]
+    tex = tex[:tex.index("else if")]
+    assert 'bad_tex = v ? v : "";' in tex and "if (!parse_tex(v, &g_fill_tex))" in tex
+    # each refusal: a RESULT error and rc 2, before the DLL loads or anything switches
+    for cond in ("if (bad_tex) {",
+                 'if ((g_fill_tex || g_fill_zt || g_fill_point) && strcmp(O.mode, "fill")) {',
+                 "if (g_fill_point && !g_fill_tex) {"):
+        at = main.index(cond)
+        blk = _block(main, at)
+        assert at < load and "RESULT" in blk and re.search(r"\breturn 2;\s*\}$", blk), cond
+    # the refused value reaches the JSON escaped (it is anything argv held)
+    assert "json_esc(jv, sizeof jv, bad_tex)" in _block(main, main.index("if (bad_tex) {"))
+    # --no2ppc is every mode's: no refusal names it
+    assert "g_no2ppc" not in _blank(main[main.index("if (bad_tex) {"):main.index("if (rescode < 0)")])
+
+
+def test_glidelab_fill_helpers_run_and_mirror_d3dprobe():
+    """parse_tex, fill_checker and fill_ooz compiled from glidelab.c and run;
+    the checker and the depth are d3dprobe perf_fill's, in its own words."""
+    # the source says what d3dprobe says
+    chk = _func(GLIDELAB, "static void fill_checker(unsigned short *t, int size, unsigned c0, unsigned c1)")
+    dchk = D3DPROBE[D3DPROBE.index("D3DPOOL_MANAGED, &t);"):D3DPROBE.index("static int perf_fill(")]
+    for expr in ("((x >> 3) + (y >> 3)) & 1 ? c1 : c0",
+                 "((c >> 19 & 31) << 11) | ((c >> 10 & 63) << 5) | (c >> 3 & 31)"):
+        assert expr in chk and expr in dchk, expr
+    for d3d, glide in (("checker(256, 0xffffffff, 0xff808080)", "fill_checker(tex, 256, 0xffffffffu, 0xff808080u)"),
+                       ("checker(256, 0xffc0c0c0, 0xff404040)", "fill_checker(tex, 256, 0xffc0c0c0u, 0xff404040u)")):
+        assert d3d in D3DPROBE and glide in GLIDELAB, glide
+    assert "float z = 0.9f - 0.8f * (float)(k + 1) / (float)(L + 1);" in D3DPROBE
+    assert "0.9f - 0.8f * (float)(l + 1) / (float)(layers + 1)" in _func(GLIDELAB, "static float fill_ooz(int l, int layers)")
+    cc = shutil.which("gcc") or shutil.which("cc")
+    if cc is None:
+        pytest.skip("no host C compiler - the fill helpers were NOT run")
+    import tempfile
+    body = "\n".join((
+        "#include <stdio.h>",
+        "#define GLIDELAB_MAX_TEX %d" % int(re.search(r"#define GLIDELAB_MAX_TEX (\d+)", GLIDELAB).group(1)),
+        _func(GLIDELAB, "static int parse_tex(const char *v, int *out)"),
+        chk,
+        _func(GLIDELAB, "static float fill_ooz(int l, int layers)"),
+        "static unsigned short t0[256 * 256], t1[256 * 256];",
+        "int main(void) {",
+        '  const char *in[] = {"0", "1", "2", "3", "9", "-1", "", "1x", "12", " 1", 0};',
+        "  int i, v, L;",
+        "  for (i = 0; in[i]; i++) { int ok; v = -7; ok = parse_tex(in[i], &v);",
+        '                            printf("%s=%d:%d\\n", in[i], ok, v); }',
+        '  printf("null=%d\\n", parse_tex(0, &v));',
+        "  fill_checker(t0, 256, 0xffffffffu, 0xff808080u);",
+        "  fill_checker(t1, 256, 0xffc0c0c0u, 0xff404040u);",
+        '  printf("t0=%04x %04x %04x %04x %04x %04x\\n", t0[0], t0[7], t0[8], t0[8 * 256],',
+        "         t0[8 * 256 + 8], t0[255 * 256 + 255]);",
+        '  printf("t1=%04x %04x\\n", t1[0], t1[8]);',
+        "  for (L = 1; L <= 16; L *= 2) {",
+        '    printf("L%d=", L);',
+        '    for (i = 0; i < L; i++) printf("%.4f ", fill_ooz(i, L));',
+        '    printf("\\n"); }',
+        "  return 0; }"))
+    with tempfile.TemporaryDirectory() as d:
+        (Path(d) / "f.c").write_text(body)
+        r = subprocess.run([cc, "-Wall", "-Werror", "-o", str(Path(d) / "f"), str(Path(d) / "f.c")],
+                           capture_output=True, text=True)
+        assert r.returncode == 0, r.stderr
+        out = subprocess.run([str(Path(d) / "f")], capture_output=True, text=True).stdout
+    got = dict(ln.split("=", 1) for ln in out.splitlines())
+    for ok, n in (("0", 0), ("1", 1), ("2", 2)):
+        assert got[ok] == f"1:{n}"
+    for bad in ("3", "9", "-1", "", "1x", "12", " 1"):
+        assert got[bad] == "0:-7", bad                      # refused, and nothing stored
+    assert got["null"] == "0"
+    # 8x8 cells starting with c0; RGB565 of white, 0x808080, 0xc0c0c0, 0x404040
+    assert got["t0"].split() == ["ffff", "ffff", "8410", "8410", "ffff", "ffff"]
+    assert got["t1"].split() == ["c618", "4208"]
+    for L in (1, 2, 4, 8, 16):
+        z = [float(x) for x in got[f"L{L}"].split()]
+        assert len(z) == L and all(0 < a < 65535 for a in z), L
+        assert all(a > b for a, b in zip(z, z[1:])), L      # LEQUAL against the last: passes
+        assert all(abs(a - 65535 * (0.9 - 0.8 * (i + 1) / (L + 1))) < 0.05 for i, a in enumerate(z))
+
+
+def test_glidelab_fill_cases_set_d3dprobes_state_in_glides_terms():
+    st = _flat(_func(GLIDELAB, "static int fill_cases_state(void)"))
+    # one 256x256 RGB565 level (no mip levels), WRAP both ways, bilinear unless --point
+    for s in ("info.smallLodLog2 = info.largeLodLog2 = GR_LOD_LOG2_256;",
+              "info.aspectRatioLog2 = GR_ASPECT_LOG2_1x1;", "info.format = GR_TEXFMT_RGB_565;",
+              "p_grTexMipMapMode(tmu, GR_MIPMAP_DISABLE, FXFALSE);",
+              "p_grTexClampMode(tmu, GR_TEXTURECLAMP_WRAP, GR_TEXTURECLAMP_WRAP);",
+              "p_grTexFilterMode(tmu, filt, filt);",
+              "filt = g_fill_point ? GR_TEXTUREFILTER_POINT_SAMPLED : GR_TEXTUREFILTER_BILINEAR;",
+              "p_grTexDownloadMipMap(tmu, a, GR_MIPMAPLEVELMASK_BOTH, &info);",
+              "p_grTexSource(tmu, a, GR_MIPMAPLEVELMASK_BOTH, &info);"):
+        assert s in st, s
+    # one TMU per texture, and --tex 2 refused on a Glide with fewer TMUs
+    assert "for (tmu = 0; tmu < g_fill_tex; tmu++) {" in st
+    assert "p_grGet(GR_NUM_TMU, sizeof ntmu, &ntmu);" in st and "if (ntmu < g_fill_tex) {" in st
+    # tex 2: TMU1's texel scaled by TMU0's (d3dprobe stage 1, MODULATE(TEXTURE, CURRENT));
+    # tex 1: TMU0's alone - TMU1 unused, the case Glide draws two pixels a clock
+    two = st[st.index("if (g_fill_tex >= 2) {"):st.index("} else {", st.index("if (g_fill_tex >= 2) {"))]
+    assert ("p_grTexCombine(GR_TMU1, GR_COMBINE_FUNCTION_LOCAL, GR_COMBINE_FACTOR_NONE, "
+            "GR_COMBINE_FUNCTION_LOCAL, GR_COMBINE_FACTOR_NONE, FXFALSE, FXFALSE);") in two
+    assert ("p_grTexCombine(GR_TMU0, GR_COMBINE_FUNCTION_SCALE_OTHER, GR_COMBINE_FACTOR_LOCAL, "
+            "GR_COMBINE_FUNCTION_LOCAL, GR_COMBINE_FACTOR_NONE, FXFALSE, FXFALSE);") in two
+    one = st[st.index("} else {", st.index("if (g_fill_tex >= 2) {")) + len("} else {"):]
+    assert one.index("p_grTexCombine(GR_TMU0, GR_COMBINE_FUNCTION_LOCAL,") < one.index("}")
+    assert "GR_TMU1" not in one[:one.index("}")]
+    # stage 0, MODULATE(TEXTURE, DIFFUSE): the texel times the constant colour
+    assert ("p_grColorCombine(GR_COMBINE_FUNCTION_SCALE_OTHER, GR_COMBINE_FACTOR_LOCAL, "
+            "GR_COMBINE_LOCAL_CONSTANT, GR_COMBINE_OTHER_TEXTURE, FXFALSE);") in st
+    # the vertex layout is fvtx's
+    assert "typedef struct { float x, y, ooz, oow, s, t; } fvtx;" in GLIDELAB
+    for p, off, on in (("GR_PARAM_XY", 0, "GR_PARAM_ENABLE"),
+                       ("GR_PARAM_Z", 8, "g_fill_zt ?"), ("GR_PARAM_Q", 12, "g_fill_tex ?"),
+                       ("GR_PARAM_ST0", 16, "g_fill_tex ?"), ("GR_PARAM_ST1", 16, "g_fill_tex >= 2 ?")):
+        assert f"p_grVertexLayout({p}, {off}, {on}" in st, p
+    # s = x, t = y over the window rectangle: 1:1 on a 256-texel texture
+    q = _flat(_func(GLIDELAB, "static void fill_quad(float ooz)"))
+    assert "v1 = { w, 0, ooz, 1.0f, w, 0 }" in q and "v2 = { w, h, ooz, 1.0f, w, h }" in q
+    # Z: the z-buffer, LEQUAL, written - set before any clear (grBufferClear
+    # clears the depth buffer only while it is on and written)
+    zt = st.index("if (g_fill_zt) {")
+    for s in ("p_grDepthBufferMode(GR_DEPTHBUFFER_ZBUFFER);", "p_grDepthBufferFunction(GR_CMP_LEQUAL);",
+              "p_grDepthMask(FXTRUE);"):
+        assert st.index(s) > zt, s
+    assert "GFN(void, grDepthBufferFunction, (GrCmpFnc_t))" in GLIDELAB
+    assert "B(grDepthBufferFunction);" in _func(GLIDELAB, "static int bind_glide(void)")
+    # every texture/depth entry point checked before it is called: a RESULT, rc 9
+    assert re.search(r"if \(!p_grDepthBufferMode \|\| !p_grDepthBufferFunction \|\| !p_grDepthMask\) \{"
+                     r"[^}]*return 9;", _blank(st))
+    for fn in ("p_grTexFilterMode", "p_grTexMipMapMode", "p_grTexClampMode", "p_grTexDownloadMipMap"):
+        assert f"!{fn}" in st, fn
+
+
+def test_the_fill_loop_keeps_the_old_rows_and_clears_only_for_z():
+    fill = _func(GLIDELAB, "static int do_fill(void)")
+    b = _blank(fill)
+    # state, then the warm-up's clear; a refused state ends the mode
+    assert b.index("flat_state();") < b.index("fill_cases_state()") < b.index("p_grBufferClear(")
+    assert "if (cases && (rc = fill_cases_state()) != 0)" in fill
+    assert "const int cases = g_fill_tex || g_fill_zt;" in fill
+    timed = _block(fill, fill.index("for (f = 0; f < O.frames && !g_focus_lost; f++) {"))
+    # the clear (d3dprobe's colour, depth 0xffff) only with --zt, once a frame
+    assert re.search(r"if \(g_fill_zt\)\s*p_grBufferClear\(0x00202060u, 0, 0xffff\);", timed)
+    assert timed.count("p_grBufferClear(") == 1
+    # the flat case: the old per-layer colour and the old quad, as before
+    assert "0x80000000u | ((f * 7 + l * 53) & 0xff) << 16 |" in timed
+    assert re.search(r"if \(cases\)\s*fill_quad\(fill_ooz\(l, O\.layers\)\);\s*else\s*"
+                     r"quad\(0, 0, \(float\)O\.w, \(float\)O\.h\);", timed)
+    # a textured layer is modulated by d3dprobe's diffuse: white, or 50% alpha with --blend
+    assert "const GrColor_t texcol = O.blend ? 0x80ffffffu : 0xffffffffu;" in fill
+    assert "p_grConstantColorValue(g_fill_tex ? texcol :" in timed
+
+
+def test_the_fill_result_keeps_every_key_and_says_which_case_it_measured():
+    fill = _func(GLIDELAB, "static int do_fill(void)")
+    at = fill.index('say("RESULT {\\"mode\\":\\"fill\\",\\"res')
+    call = fill[at:fill.index(");", at) + 2]
+    keys = re.findall(r'\\"(\w+)\\":', call)
+    old = ["mode", "res", "cfg", "chips", "frames", "frames_run", "layers", "blend",
+           "seconds", "fps", "mpix_s"]
+    assert [k for k in keys if k in old] == old                   # every old key, in order
+    assert keys[keys.index("blend") + 1:keys.index("seconds")] == ["tex", "zt", "point"]
+    assert "O.blend, g_fill_tex, g_fill_zt, g_fill_point, t," in _flat(call)
+    assert re.search(r"tail_json\(\)\);$", call)
+    # "no2ppc" in every mode's RESULT (tail_json), and what the box held when it held one
+    tail = _func(GLIDELAB, "static const char *tail_json(void)")
+    assert ',\\"no2ppc\\":%d' in tail and "g_aa_jitter_zero ? " in tail
+    assert re.search(r'if \(g_2ppc_was\[0\]\)\s*_snprintf\(was, sizeof was, ",\\"inherited_2ppc\\":\\"%s\\"", '
+                     r"g_2ppc_was\);", tail)
+    assert "g_no2ppc, was," in _flat(tail)
+
+
+def test_tail_json_is_whole_json_with_every_flag_set():
+    """tail_json() compiled and run with every optional key at once and the
+    longest inherited value glidelab keeps: one JSON object, nothing cut."""
+    cc = shutil.which("gcc") or shutil.which("cc")
+    if cc is None:
+        pytest.skip("no host C compiler - tail_json NOT run")
+    import tempfile
+    raw = '\\"' * 8 + "\\"                                        # 17 chars, all escaped
+    body = "\n".join((
+        "#include <stdio.h>", "#include <string.h>", "#define _snprintf snprintf",
+        "static struct { int trace; } O = { 2 };",
+        "static int g_opened_hz = 85, g_aa_lfb_read = 1, g_aa_jitter_zero = 1, g_no2ppc = 1;",
+        "static int g_focus_lost = 1;",
+        "static char g_2ppc_was[40];",
+        _func(GLIDELAB, "static const char *json_esc(char *dst, size_t n, const char *s)"),
+        _func(GLIDELAB, "static const char *tail_json(void)"),
+        "int main(void) {",
+        f"  json_esc(g_2ppc_was, sizeof g_2ppc_was, {json.dumps(raw)});",
+        '  printf("{%s}\\n", tail_json() + 1);',
+        "  g_2ppc_was[0] = 0; g_no2ppc = 0; g_focus_lost = 0; O.trace = 0;",
+        "  g_aa_lfb_read = 0; g_aa_jitter_zero = 0;",
+        '  printf("{%s}\\n", tail_json() + 1);',
+        "  return 0; }"))
+    with tempfile.TemporaryDirectory() as d:
+        (Path(d) / "t.c").write_text(body)
+        r = subprocess.run([cc, "-Wall", "-Werror", "-o", str(Path(d) / "t"), str(Path(d) / "t.c")],
+                           capture_output=True, text=True)
+        assert r.returncode == 0, r.stderr
+        out = subprocess.run([str(Path(d) / "t")], capture_output=True, text=True).stdout
+    full, plain = (json.loads(ln) for ln in out.splitlines())
+    assert full == {"opened_hz": 85, "trace": 2, "aa_lfb_read": 1, "aa_jitter": "zero", "no2ppc": 1,
+                    "inherited_2ppc": raw, "focus_lost": True,
+                    "error": "the window lost the foreground while the board held the mode - run ended"}
+    assert plain == {"opened_hz": 85, "no2ppc": 0, "focus_lost": False}
+
+
+def test_glidelab_sets_fx_glide_2ppc_in_every_run_before_glide_initialises():
+    main = _func(GLIDELAB, "int main(int argc, char **argv)")
+    b = _blank(main)
+    env = main.index('glide_env("FX_GLIDE_2PPC", g_no2ppc ? "-1" : "1")')
+    inherited = main.index('glide_setting("FX_GLIDE_2PPC"')
+    # what the box held is read (and reported) first; set before the DLL
+    # loads, hence before grGlideInit reads it
+    assert inherited < env < main.index("LoadLibraryA(O.dll)") < main.index("p_grGlideInit();")
+    assert main.count('glide_env("FX_GLIDE_2PPC"') == 1
+    assert "json_esc(g_2ppc_was, sizeof g_2ppc_was, was);" in main
+    # in EVERY run - a bare block, not under `if (g_no2ppc)`: without the flag
+    # "1" is pinned, so a registry value cannot make a default row 1PPC
+    depth, i = 0, env
+    while True:
+        i -= 1
+        if b[i] == "}":
+            depth += 1
+        elif b[i] == "{":
+            if depth == 0:
+                break
+            depth -= 1
+    assert b[:i].rstrip()[-1] in ";}", "FX_GLIDE_2PPC is set under a condition"
+    # a setting that could not be made ends the run before anything loads
+    blk = _block(main, main.index('if (!glide_env("FX_GLIDE_2PPC"'))
+    assert "RESULT" in blk and re.search(r"\breturn 2;\s*\}$", blk)
+    # never the registry - glidelab.c writes no key (pinned for every setting above);
+    # through glide_env, i.e. msvcrt's copy, which Glide's getenv reads
+    assert "SetEnvironmentVariableA" not in _blank(main)
+
+
+def test_minus_one_is_the_value_that_turns_2ppc_off_in_glides_own_source():
+    """3dfx's h5 Glide (the 2000 SourceForge check-in, kept by KoolSmoky and
+    our fork): FX_GLIDE_2PPC is read once, in grGlideInit, with atol; below 0
+    = off, 0 = Glide decides, above 0 = on, absent = 1. Glide's own choice at
+    16 bpp is ON at every resolution glidelab opens but 1600x1200 - so "0"
+    would leave 2PPC on exactly where these rows are measured."""
+    if GPCI is None:
+        pytest.skip("retro3dfx-glide clone absent - FX_GLIDE_2PPC's values NOT checked against "
+                    "Glide's source")
+    src = GPCI.parent
+    gpci = GPCI.read_text(encoding="latin-1")
+    assert 'GLIDE_GETENV("FX_GLIDE_2PPC", 1L)' in _func(gpci, "_GlideInitEnvironment(void)")
+    assert re.search(r"#define GLIDE_GETENV\(__envVar, __defVal\) \\\s*"
+                     r"\(\(\(envStr = GETENV\(__envVar\)\) == NULL\) \? \(__defVal\) : atol\(envStr\)\)", gpci)
+    dig = (src / "diglide.c").read_text(encoding="latin-1")
+    assert "_GlideInitEnvironment();" in _func(dig, "GR_DIENTRY(grGlideInit, void, (void))")
+    gsst = _blank((src / "gsst.c").read_text(encoding="latin-1"))
+    assert re.search(r"if \(_GlideRoot\.environment\.do2ppc < 0\) \{\s*gc->do2ppc = FXFALSE;\s*\}\s*"
+                     r"else if \(_GlideRoot\.environment\.do2ppc\) \{\s*gc->do2ppc = FXTRUE;\s*\}", gsst)
+    sw = gsst[gsst.index("if (gc->grPixelSize <= 2)"):gsst.index("else if (gc->grPixelSize == 4)")]
+    assert re.search(r"case GR_RESOLUTION_1600x1200:\s*break;", sw)
+    assert re.search(r"default:\s*gc->do2ppc = FXTRUE;", sw)
+    res = re.findall(r'\{ "(\d+x\d+)", GR_RESOLUTION_\1 \}', GLIDELAB)
+    assert len(res) == 6 and "1600x1200" in res
+    for r in res:
+        if r != "1600x1200":
+            assert f"GR_RESOLUTION_{r}:" not in sw, r            # Glide's default: on
+
+
+SAY_SPEC = re.compile(r"%[-+ #0]*(?:\d+|\*)?(?:\.\d+)?(?:hh|h|ll|l|I64|z)?[diouxXfFeEgGcsp]")
+
+
+def _lit_end(t, i):
+    j = i + 1
+    while t[j] != t[i]:
+        j += 2 if t[j] == "\\" else 1
+    return j
+
+
+def _say_calls(src):
+    """[(line, format, number of arguments after it)] for every say(...) call."""
+    code = src
+    for m in re.finditer(r"/\*.*?\*/", src, re.S):        # comments only; strings stay
+        code = code[:m.start()] + re.sub(r"[^\n]", " ", m.group(0)) + code[m.end():]
+    out = []
+    for m in re.finditer(r"\bsay\s*\(", code):
+        if code[:m.start()].rstrip().endswith("void"):
+            continue                                            # the definition
+        i = code.index("(", m.start()) + 1
+        fmt = []
+        while True:
+            while code[i].isspace():
+                i += 1
+            if code[i] != '"':
+                break
+            j = _lit_end(code, i)
+            fmt.append(code[i + 1:j])
+            i = j + 1
+        depth, args, cur = 0, [], ""
+        while True:
+            ch = code[i]
+            if ch in "\"'":
+                j = _lit_end(code, i)
+                cur += code[i:j + 1]
+                i = j + 1
+                continue
+            if ch in "([{":
+                depth += 1
+            elif ch in ")]}":
+                if depth == 0:
+                    break
+                depth -= 1
+            elif ch == "," and depth == 0:
+                if cur.strip():
+                    args.append(cur)
+                cur = ""
+                i += 1
+                continue
+            cur += ch
+            i += 1
+        if cur.strip():
+            args.append(cur)
+        out.append((code.count("\n", 0, m.start()) + 1, "".join(fmt), len(args)))
+    return out
+
+
+def test_every_say_has_an_argument_for_every_conversion():
+    """say() is a plain varargs function - no format attribute, so the compiler
+    checks none of its RESULT lines; a conversion without its argument prints
+    stack garbage into the JSON the host parses (the fill RESULT grew three)."""
+    calls = _say_calls(GLIDELAB)
+    assert len(calls) > 60
+    bad = [(ln, f[:60], len(SAY_SPEC.findall(f.replace("%%", ""))), n) for ln, f, n in calls
+           if len(SAY_SPEC.findall(f.replace("%%", ""))) != n]
+    assert not bad, bad
+    # and the check sees a dropped argument
+    mutated = GLIDELAB.replace("O.blend, g_fill_tex, g_fill_zt,", "O.blend, g_fill_tex,", 1)
+    assert mutated != GLIDELAB
+    assert any(len(SAY_SPEC.findall(f.replace("%%", ""))) != n for _, f, n in _say_calls(mutated))
+
+
+# ---- glidelab_run.py: the fill cases and --no2ppc ------------------------------------
+
+
+def _fill_log(**keys):
+    res = {"mode": "fill", "opened_hz": 85, "focus_lost": False}
+    res.update(keys)
+    return ("step: grSstWinOpen\nRESULT " + json.dumps(res, separators=(",", ":")) + "\n").encode()
+
+
+def test_the_fill_options_are_bounded_and_go_only_where_a_fill_session_is(tmp_path):
+    assert glidelab_run.FILL_TEX == tuple(range(int(re.search(r"#define GLIDELAB_MAX_TEX (\d+)",
+                                                                  GLIDELAB).group(1)) + 1))
+    a, code = _parsed(["h", "fill"])
+    assert code == 0 and a.tex == 0 and not (a.zt or a.point or a.no2ppc)
+    a, code = _parsed(["h", "fill", "--tex", "2", "--zt", "--point", "--no2ppc"])
+    assert code == 0 and (a.tex, a.zt, a.point, a.no2ppc) == (2, True, True, True)
+    for argv in (["h", "fill", "--tex", "3"],                     # glidelab.c has no case 3
+                 ["h", "bands", "--tex", "1"], ["h", "cycle", "--zt"],
+                 ["h", "abandon", "--then", "bands", "--point", "--tex", "1"],
+                 ["h", "fill", "--point"]):                       # nothing to sample
+        a, code = _parsed(argv)
+        assert code == 2 and a is None, argv
+    # a fill reached through --then takes them; --no2ppc is every session's
+    for argv in (["h", "abandon", "--then", "fill", "--tex", "1", "--zt"],
+                 ["h", "bands", "--no2ppc"], ["h", "cycle", "--no2ppc"]):
+        a, code = _parsed(argv)
+        assert code == 0, argv
+    refusal = glidelab_run.fill_option_refusal
+    ns = type("NS", (), {})
+    assert refusal(ns()) is None                                  # a namespace without them
+    n = ns()
+    n.mode, n.then, n.tex, n.zt, n.point = "bands", None, 1, False, False
+    assert "no fill session" in refusal(n)
+
+
+def test_the_fill_cases_reach_the_fill_session_and_no2ppc_every_session(tmp_path):
+    a = _args(tmp_path, "--tex", "2", "--zt", "--point", "--no2ppc")
+    box = FakeBox({FILL_LOG: _fill_log(tex=2, zt=1, point=1, no2ppc=1)})
+    res = asyncio.run(glidelab_run.run_mode(box, a, "fill"))
+    cmd = box.timeline[box.at("EXECW")]
+    assert cmd.endswith("--cycles 2 --tex 2 --zt --point --no2ppc")
+    assert "error" not in res and res["tex"] == 2
+    # a bands session of the same run: --no2ppc, none of fill's options
+    box = FakeBox({BANDS_LOG: b'RESULT {"mode":"bands","bad_lines":0,"no2ppc":1,"opened_hz":85}\n'})
+    res = asyncio.run(glidelab_run.run_mode(box, a, "bands"))
+    cmd = box.timeline[box.at("EXECW")]
+    assert cmd.endswith("--cycles 2 --no2ppc") and "--tex" not in cmd and "--zt" not in cmd
+    assert "error" not in res
+
+
+def test_a_default_command_line_is_exactly_as_before(tmp_path):
+    a = _args(tmp_path)
+    box = FakeBox({FILL_LOG: UNTRACED_LOG})
+    res = asyncio.run(glidelab_run.run_mode(box, a, "fill"))
+    cmd = box.timeline[box.at("EXECW")]
+    assert cmd.endswith(r'"C:\vcr\glidelab\glidelab.exe" fill --res 1024x768 --refresh 85 '
+                        r"--dll C:\Games\Quake2Complete\glide3x.dll --log C:\vcr\glidelab\fill.log "
+                        "--frames 200 --layers 4 --cycles 2")
+    assert "error" not in res                  # an older RESULT, nothing new asked: as before
+    # glidelab_sweep's own namespace has none of the new attributes
+    import glidelab_sweep
+    s = glidelab_sweep.Args()
+    s.res, s.refresh, s.cfg, s.frames, s.layers, s.cycles = "1024x768", 85, 0, 150, 8, 1
+    s.blend, s.origin, s.glide, s.timeout, s.tool, s.pace, s.spare = (
+        False, None, glidelab_run.OUR_GLIDE, 180, glidelab_run.VCRCTL, 5.0, None)
+    box = FakeBox({FILL_LOG: UNTRACED_LOG})
+    res = asyncio.run(glidelab_run.run_mode(box, s, "fill"))
+    cmd = box.timeline[box.at("EXECW")]
+    assert not re.search(r"--(tex|zt|point|no2ppc)\b", cmd) and "error" not in res
+
+
+@pytest.mark.parametrize("asked,result,bad", (
+    (("--tex", "1"), {}, "tex: asked 1, RESULT None"),                    # an older glidelab.exe
+    (("--tex", "1", "--zt"), {"tex": 1, "zt": 0, "point": 0, "no2ppc": 0}, "zt: asked 1, RESULT 0"),
+    (("--no2ppc",), {"tex": 0, "zt": 0, "point": 0, "no2ppc": 0}, "no2ppc: asked 1, RESULT 0"),
+    ((), {"tex": 1, "zt": 0, "point": 0, "no2ppc": 0}, "tex: asked 0, RESULT 1"),
+), ids=("old-exe", "zt-dropped", "no2ppc-dropped", "unasked-case"))
+def test_a_result_that_does_not_show_the_case_asked_fails_the_session(monkeypatch, tmp_path, capsys,
+                                                                      asked, result, bad):
+    a = _args(tmp_path, *asked)
+    res = asyncio.run(glidelab_run.run_mode(FakeBox({FILL_LOG: _fill_log(**result)}), a, "fill"))
+    assert bad in res["error"] and "rebuild out/glidelab.exe" in res["error"]
+    assert res["cleanup"]["gone"]                  # an error: the usual cleanup ran
+    assert "GLIDELAB DID NOT APPLY AN OPTION" in capsys.readouterr().out
+    argv = ["h", "fill", "--res", "1024x768", "--refresh", "85", "--save-dir", str(tmp_path / "s")]
+    assert _main(monkeypatch, tmp_path, FakeBox({FILL_LOG: _fill_log(**result)}), argv + list(asked)) == 1
+    # the RESULT that shows it passes
+    want = {"tex": 0, "zt": 0, "point": 0, "no2ppc": 0}
+    for i, x in enumerate(asked):
+        if x == "--tex":
+            want["tex"] = int(asked[i + 1])
+        elif x.startswith("--"):
+            want[x[2:]] = 1
+    assert _main(monkeypatch, tmp_path, FakeBox({FILL_LOG: _fill_log(**want)}), argv + list(asked)) == 0
