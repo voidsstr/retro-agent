@@ -71,13 +71,16 @@
  *
  * Glide's command FIFOs (vcr-kmd only; the stale command FIFO guard, G01):
  * VCR_ESC_FIFO is read - a QUERY, reads only - before the device is created
- * and again after it is released, and every RESULT carries them as
- * "cmdfifo":{"before":..,"after":..} (baseSize words, on, status, the guard's
- * answer and counters). A FIFO a Glide program left ON drops every Direct3D
- * triangle while clears still work: a banner says so before the run, and
- * d3dprobe_run.py fails a run whose FIFO was on before AND still on after
- * ("STALE COMMAND FIFO (G01) - not a HAL result"). On another driver the
- * escape is not answered, nothing is read and no "cmdfifo" is written.
+ * and again after it is released, and every RESULT made after the first read
+ * carries them as "cmdfifo":{"before":..,"after":..} (baseSize words, on,
+ * status, the guard's answer and counters; "after" is null when it was not
+ * read - a device whose release the pace gate refused is never read under,
+ * and both RESULT lines of that run say so). A FIFO a Glide program left ON
+ * drops every Direct3D triangle while clears still work: a banner says so
+ * before the run, and d3dprobe_run.py fails a run whose FIFO was on before
+ * AND still on after, or not read after ("STALE COMMAND FIFO (G01) - not a
+ * HAL result"). On another driver the escape is not answered, nothing is
+ * read and no "cmdfifo" is written.
  * fifo (explicit, never in the default list): a blue clear, the flat quad,
  * then a 64x64 R5G6B5 2x2 checker created after the device (low in the heap
  * on a windowed device - inside Glide's default FIFO window), read back; and,
@@ -320,8 +323,13 @@ static const char *sep(void)
  * reverts it as the process exits, after the exit hold. */
 static int release_device(void)
 {
-    if (g_full && !vcr_pace_before_switch())
+    if (g_full && !vcr_pace_before_switch()) {
+        /* held to the exit: the FIFO's "after" is never read under the
+         * device, so every RESULT from here says "after":null */
+        g_fifo_after_read = 1;
+        g_fifo_after_ok = 0;
         return 0;
+    }
     g_held = 0;                         /* a deactivation from here on is ours */
     IDirect3DDevice8_Release(g_dev);
     if (g_full)
@@ -331,11 +339,12 @@ static int release_device(void)
 }
 
 /* the RESULT of a run whose device release was refused: its own line (the
- * host reads the LAST one), after the run's */
+ * host reads the LAST one), after the run's - with the FIFO read before the
+ * run, which d3dprobe_run.py still judges ("after":null: not read after it) */
 static void say_not_released(const char *mode)
 {
     say("RESULT {\"mode\":\"%s\",\"error\":\"device not released: %s - the mode is left for"
-        " the exit hold\"}", mode, g_vcr_pace_why);
+        " the exit hold\"%s}", mode, g_vcr_pace_why, cmdfifo_json());
 }
 
 /* ,"focus_lost":... for a RESULT, with an "error" when it was: the run was
@@ -1876,7 +1885,7 @@ int main(int argc, char **argv)
            "\"tris_per_frame\":%d,\"fps\":%.1f,\"tris_s\":%.0f%s", id.Description, g_frames,
            f, N, dt > 0 ? f / dt : 0.0, dt > 0 ? f * N / dt : 0.0, focus_json());
         if (!release_device()) {
-            say("RESULT %s}", g_json);      /* the numbers as they stood ... */
+            say("RESULT %s%s}", g_json, cmdfifo_json());  /* the numbers as they stood ... */
             say_not_released("perf");       /* ... and, last, why the run failed */
             return 4;
         }
@@ -1898,8 +1907,8 @@ int main(int argc, char **argv)
     }
     pump();                             /* a deactivation still queued is seen now */
     if (!release_device()) {
-        js("],\"readback\":\"%s\",\"pass\":%d,\"fail\":%d,\"skipped\":%d,\"max_texture\":%lu%s}",
-           g_readvia, g_pass, g_fail, g_skip, g_caps.MaxTextureWidth, focus_json());
+        js("],\"readback\":\"%s\",\"pass\":%d,\"fail\":%d,\"skipped\":%d,\"max_texture\":%lu%s%s}",
+           g_readvia, g_pass, g_fail, g_skip, g_caps.MaxTextureWidth, focus_json(), cmdfifo_json());
         say("RESULT %s", g_json);       /* the checks as they stood ... */
         say_not_released("render");     /* ... and, last, why the run failed */
         return 4;

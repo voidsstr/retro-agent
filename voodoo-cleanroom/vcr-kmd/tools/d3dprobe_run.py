@@ -32,7 +32,10 @@ before and is still on after - the stale command FIFO guard did not clear it,
 or is not armed - is reported as `STALE COMMAND FIFO (G01) - not a HAL result`
 and fails: while that FIFO is on every Direct3D triangle is dropped and clears
 still draw, so its checks measure the FIFO, not the HAL (9/40 on .124,
-2026-11-12). A RESULT without "cmdfifo" (another driver) is judged as before.
+2026-11-12). "after" is null when it was not read - a device whose release the
+pace gate refused is held to the exit and never read under - and a FIFO on
+before such a run is reported the same way ("not read after it"). A RESULT
+without "cmdfifo" (another driver) is judged as before.
 
 A run that does not end civilly - the EXECW's timeout marker in the reply, no
 reply at all, or no RESULT line (a crash skips the lab's exit hold) - is

@@ -1178,7 +1178,8 @@ static DWORD APIENTRY D3d_ContextCreate(LPD3DNTHAL_CONTEXTCREATEDATA p)
     if (pd->fifo_guard) {
         fg = VcrDdFifoGuard(pd, VCR_FG_AT_CONTEXT);
         if (vcr_fifo_blocked(fg)) {
-            VcrDd(VCR_LV_WARN, VCR_EV_DD_ENGINE, 3, fg, pd->fg_bs, pd->fg_owner,
+            VcrDd(VCR_LV_WARN, VCR_EV_DD_ENGINE, VCR_DDE_FG_CTX_REFUSED, fg, pd->fg_bs,
+                  pd->fg_owner,
                   "ContextCreate refused (DDERR_SURFACEBUSY), pid %u: a Glide command FIFO is "
                   "on - %s (owner %u, cmdFifo0 baseSize %x, cmdFifo1 %x)", p->dwPID,
                   VcrDdFifoAnswer(fg), pd->fg_owner, pd->fg_bs & 0xffff, pd->fg_bs >> 16);
@@ -1236,7 +1237,8 @@ static void ctx_free(vcr_d3dctx *c)
           "%u texture flushes", (ULONG)(c - g_ctx) + 1, c->dp2s, c->tris, c->clears,
           c->unparsed, c->tex_flushes);
     if (c->fifo_skipped)        /* the stale command FIFO guard (G01); 0 when unarmed */
-        VcrDd(VCR_LV_WARN, VCR_EV_DD_ENGINE, 5, c->fifo_skipped, (ULONG)(c - g_ctx) + 1, 0,
+        VcrDd(VCR_LV_WARN, VCR_EV_DD_ENGINE, VCR_DDE_FG_CTX_GONE, c->fifo_skipped,
+              (ULONG)(c - g_ctx) + 1, 0,
               "context %u gone after %u call(s) skipped: a Glide command FIFO was on",
               (ULONG)(c - g_ctx) + 1, c->fifo_skipped);
     if (c->pd)
@@ -1368,7 +1370,8 @@ static int fifo_blocked(dp2walk *w, ULONG where)
         c->fifo_skipped++;
         if (!c->fifo_logged) {
             c->fifo_logged = 1;
-            VcrDd(VCR_LV_WARN, VCR_EV_DD_ENGINE, 4, where, r, (ULONG)(c - g_ctx) + 1,
+            VcrDd(VCR_LV_WARN, VCR_EV_DD_ENGINE, VCR_DDE_FG_SKIPPED, where, r,
+                  (ULONG)(c - g_ctx) + 1,
                   "context %u: %s skipped, a Glide command FIFO is on - %s (owner %u, "
                   "cmdFifo0 baseSize %x, cmdFifo1 %x); once per context", (ULONG)(c - g_ctx) + 1,
                   where == VCR_FG_AT_CLEAR2 ? "Clear2" : where == VCR_FG_AT_SETRT ?

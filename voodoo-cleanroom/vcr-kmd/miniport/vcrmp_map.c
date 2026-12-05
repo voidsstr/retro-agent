@@ -17,6 +17,47 @@
 
 #define NT_CURRENT_PROCESS ((PVOID)(LONG_PTR)-1)
 
+/* ---- is the owner still alive? (the stale command FIFO guard, G01) ----------------
+ * A Glide program that is killed, or that closes without UNMAP_GLIDE, leaves
+ * its slot naming it after its views died with it. The guard (vcrmp_hw.c
+ * VcrFifoGuard) may turn an enabled command FIFO off only when no LIVE
+ * process holds a mapping, so each slot's process is looked up again by its
+ * pid - and proc_find asks the same before it hands a full table's slot to
+ * a new process. The EPROCESS the slot stored is compared as a pointer and NEVER
+ * dereferenced - it may be freed pool by now. Alive = the same object with
+ * the same create time whose exit status is still STATUS_PENDING
+ * (vcr_proc_verdict); a terminated process that some handle still keeps (a
+ * zombie) is gone. Every object the lookup hands back is dereferenced again
+ * on every path, after the last read of it. PASSIVE_LEVEL only - StartIO;
+ * above it nothing is looked up and the answer is ALIVE: what cannot be
+ * proven dead is an owner, so the guard writes nothing. */
+static ULONG vcr_proc_alive(const VCR_PROC *p)
+{
+    PVOID ep = NULL;
+    ULONG found, same_object = 0, same_ctime = 0, exit_pending = 0;
+
+    if (KeGetCurrentIrql() != VCR_PASSIVE_LEVEL)
+        return VCR_PROC_ALIVE;
+    found = PsLookupProcessByProcessId((HANDLE)(ULONG_PTR)p->pid, &ep) >= 0 && ep;
+    if (found) {
+        same_object = ep == p->eprocess;
+        same_ctime = PsGetProcessCreateTimeQuadPart(ep) == p->created;
+        exit_pending = PsGetProcessExitStatus(ep) == VCR_STATUS_PENDING;
+        ObfDereferenceObject(ep);           /* the lookup's reference - ours to drop */
+    }
+    return vcr_proc_verdict(found, same_object, same_ctime, exit_pending);
+}
+
+static const char *proc_gone_why(ULONG why)
+{
+    switch (why) {
+    case VCR_PROC_GONE_NONE:    return "no such process";
+    case VCR_PROC_GONE_REUSED:  return "pid reused";
+    case VCR_PROC_GONE_EXITED:  return "exited - a zombie";
+    }
+    return "?";
+}
+
 static VCR_PROC *proc_find(VCR_EXT *x, BOOLEAN create)
 {
     ULONG pid = (ULONG)(ULONG_PTR)PsGetCurrentProcessId(), i;
@@ -33,12 +74,29 @@ static VCR_PROC *proc_find(VCR_EXT *x, BOOLEAN create)
     }
     if (!create)
         return NULL;
+    /* every slot names a process that has not unmapped. One whose process is
+     * provably gone (vcr_proc_alive: no such process, its pid reused, or
+     * exited) is forgotten - its views died with it; nothing is unmapped
+     * from here, which would act on the CALLER's address space. A slot that
+     * holds no view is judged the same way: a map that failed leaves one.
+     * A table of LIVE processes is never evicted - forgetting a live Glide
+     * owner would let the stale command FIFO guard reset the engine under
+     * it - so the new map is refused instead (VcrMapGlide answers it). */
+    for (i = 0; i < VCR_MAX_PROCS && !freeslot; i++) {
+        VCR_PROC *p = &x->procs[i];
+        ULONG why = vcr_proc_alive(p);
+        if (why == VCR_PROC_ALIVE)
+            continue;
+        VLOG(VCR_LV_WARN, VCR_EV_GLIDE_GONE, p->pid, p->nva, why, 1,
+             "Glide pid %u gone (%s): its slot goes to pid %u, its %u views died with it",
+             p->pid, proc_gone_why(why), pid, p->nva);
+        freeslot = p;
+    }
     if (!freeslot) {
-        /* every slot names a process that never unmapped: it died, and its
-         * views died with it. Forget the oldest; never unmap it from here. */
-        freeslot = &x->procs[0];
-        VLOG(VCR_LV_WARN, VCR_EV_USER_UNMAP, freeslot->pid, 0, 0, 0,
-             "slot table full - forgetting pid %u", freeslot->pid);
+        VLOG(VCR_LV_ERROR, VCR_EV_USER_MAP, pid, VCR_MAX_PROCS, 0, 0,
+             "Glide map refused for pid %u: all %u slots hold LIVE processes - none is "
+             "forgotten", pid, VCR_MAX_PROCS);
+        return NULL;
     }
     VideoPortZeroMemory(freeslot, sizeof *freeslot);
     freeslot->pid = pid;
@@ -74,6 +132,11 @@ VP_STATUS VcrMapGlide(VCR_EXT *x, vcr_glide_map *m)
     ULONG c;
     PHYSICAL_ADDRESS pa;
 
+    if (!p) {               /* every slot holds a live process: refused, nothing mapped */
+        VideoPortZeroMemory(m, sizeof *m);
+        m->status = 1;
+        return ERROR_NOT_ENOUGH_MEMORY;
+    }
     if (p->nva) {           /* same live process asking again: same answer */
         *m = p->map;
         return NO_ERROR;
@@ -114,56 +177,17 @@ VP_STATUS VcrUnmapGlide(VCR_EXT *x, ULONG pid)
     return NO_ERROR;
 }
 
-/* ---- is the owner still alive? (the stale command FIFO guard, G01) ----------------
- * A Glide program that is killed, or that closes without UNMAP_GLIDE, leaves
- * its slot naming it after its views died with it. The guard (vcrmp_hw.c
- * VcrFifoGuard) may turn an enabled command FIFO off only when no LIVE
- * process holds a mapping, so each slot's process is looked up again by its
- * pid. The EPROCESS the slot stored is compared as a pointer and NEVER
- * dereferenced - it may be freed pool by now. Alive = the same object with
- * the same create time whose exit status is still STATUS_PENDING
- * (vcr_proc_verdict); a terminated process that some handle still keeps (a
- * zombie) is gone. Every object the lookup hands back is dereferenced again
- * on every path, after the last read of it. PASSIVE_LEVEL only - StartIO;
- * above it nothing is looked up and the answer is ALIVE: what cannot be
- * proven dead is an owner, so the guard writes nothing. */
-static ULONG vcr_proc_alive(const VCR_PROC *p)
-{
-    PVOID ep = NULL;
-    ULONG found, same_object = 0, same_ctime = 0, exit_pending = 0;
-
-    if (KeGetCurrentIrql() != VCR_PASSIVE_LEVEL)
-        return VCR_PROC_ALIVE;
-    found = PsLookupProcessByProcessId((HANDLE)(ULONG_PTR)p->pid, &ep) >= 0 && ep;
-    if (found) {
-        same_object = ep == p->eprocess;
-        same_ctime = PsGetProcessCreateTimeQuadPart(ep) == p->created;
-        exit_pending = PsGetProcessExitStatus(ep) == VCR_STATUS_PENDING;
-        ObfDereferenceObject(ep);           /* the lookup's reference - ours to drop */
-    }
-    return vcr_proc_verdict(found, same_object, same_ctime, exit_pending);
-}
-
-static const char *proc_gone_why(ULONG why)
-{
-    switch (why) {
-    case VCR_PROC_GONE_NONE:    return "no such process";
-    case VCR_PROC_GONE_REUSED:  return "pid reused";
-    case VCR_PROC_GONE_EXITED:  return "exited - a zombie";
-    }
-    return "?";
-}
-
 /* the slot table the result reports is the whole of x->procs */
 VCR_STATIC_ASSERT(fg_slots_cover_procs, VCR_MAX_PROCS <= VCR_FG_MAX_SLOTS);
 
 /* Counts the LIVE owners - slots with a view whose process passes
  * vcr_proc_alive - and fills rs->owner_pid (the first of them),
  * rs->forgotten and the slot table rs->slot[] (every slot naming a process,
- * with its verdict: what vcrctl fifo prints). forget (a GUARD) drops the
- * dead slots that held views; a QUERY (forget 0) keeps them and reports them
- * dead. A slot with no view is reported, never counted and never forgotten
- * here (proc_find reuses it). */
+ * with its verdict: what vcrctl fifo prints). forget (a GUARD) drops every
+ * dead slot, with views or without (a map that failed leaves a slot with
+ * none); a QUERY (forget 0) keeps them and reports them dead. A LIVE slot
+ * with no view is reported and kept, never counted: it cannot reach the
+ * chip. */
 ULONG VcrGlideLiveOwners(VCR_EXT *x, ULONG forget, vcr_fifo_guard_res *rs)
 {
     ULONG i, n = 0, why;
@@ -183,9 +207,9 @@ ULONG VcrGlideLiveOwners(VCR_EXT *x, ULONG forget, vcr_fifo_guard_res *rs)
         s->pid = p->pid;
         s->views = p->nva;
         s->verdict = why;
-        if (!p->nva)
-            continue;                       /* no view to reach the chip through */
         if (why == VCR_PROC_ALIVE) {
+            if (!p->nva)
+                continue;                   /* alive, no view to reach the chip through: kept */
             if (!n++)
                 rs->owner_pid = p->pid;
             continue;

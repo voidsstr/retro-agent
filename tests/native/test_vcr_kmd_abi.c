@@ -253,6 +253,129 @@ TEST(the_d3d_plan_event_ids_are_allocated_once) {
     CHECK(!event_id_known(310) && !event_id_known(407) && !event_id_known(515), "the next ids are free");
 }
 
+/* 2026-12-04, G01 review round 1: the table's reservations are enforced, not
+ * only written down. Every Diag\D3DSafe define is one bit no other define
+ * has, and sits in exactly one of IMPLEMENTED and RESERVED, so a switch that
+ * reuses G03's bit 1 or G02's bits fails here (tests/python/
+ * test_vcr_kmd_fifoguard.py checks that every VCR_D3DSAFE_ define in the
+ * header is in this list). Old-buggy value: the table said "bits 1-31 free"
+ * while G01.md had promised bit 1 to G03 and bit 2 to G02, and G02.md put its
+ * parts B and C on ONE bit where the plan (M1.3) wants two. */
+TEST(every_d3dsafe_bit_has_one_owner) {
+    static const unsigned bits[] = {
+        VCR_D3DSAFE_FIFO, VCR_D3DSAFE_BASELINE, VCR_D3DSAFE_RECOVER, VCR_D3DSAFE_REPORT,
+        VCR_D3DSAFE_FAULT,
+    };
+    unsigned i, seen = 0;
+    for (i = 0; i < sizeof bits / sizeof bits[0]; i++) {
+        CHECK(bits[i] != 0 && (bits[i] & (bits[i] - 1)) == 0, "a D3DSafe switch is one bit");
+        CHECK((seen & bits[i]) == 0, "no two D3DSafe switches share a bit");
+        seen |= bits[i];
+    }
+    CHECK_EQ_U(VCR_D3DSAFE_IMPLEMENTED & VCR_D3DSAFE_RESERVED, 0u);   /* never both */
+    CHECK_EQ_U(seen, VCR_D3DSAFE_IMPLEMENTED | VCR_D3DSAFE_RESERVED);  /* always one */
+    CHECK_EQ_U(VCR_D3DSAFE_FIFO, 0x1u);         /* bit 0: G01, M1.1 */
+    CHECK_EQ_U(VCR_D3DSAFE_BASELINE, 0x2u);     /* bit 1: G03, M1.2 */
+    CHECK_EQ_U(VCR_D3DSAFE_RECOVER, 0x4u);      /* bit 2: G02 part B */
+    CHECK_EQ_U(VCR_D3DSAFE_REPORT, 0x8u);       /* bit 3: G02 part C, apart from B */
+    CHECK_EQ_U(VCR_D3DSAFE_FAULT, 0x80u);       /* bit 7: G02 part D, tests only */
+    CHECK_EQ_U(VCR_D3DSAFE_IMPLEMENTED, VCR_D3DSAFE_FIFO);    /* this build acts on bit 0 alone */
+    CHECK_EQ_U(VCR_D3DSAFE_RESERVED, 0x8eu);
+    CHECK_EQ_U(VCR_D3DFEAT_IMPLEMENTED, 0u);    /* no D3DFeat bit is allocated */
+}
+
+/* event 514's 'what' codes (its a field): one case per code and one case
+ * RANGE per reserved block, so a code given twice - or a new G01 code inside
+ * G02's or G03's block - is a "duplicate (or overlapping) case value" compile
+ * error, as event_id_known() is for the ids. Old-buggy value: G02.md numbered
+ * its own events 2-10, on top of G01's 2-6 in the same ring. */
+static unsigned dde_owner(unsigned what)
+{
+    switch (what) {
+    case VCR_DDE_ARMED:
+        return 1;                       /* shared by every D3DSafe/D3DFeat bit */
+    case VCR_DDE_FG_ASKED:
+    case VCR_DDE_FG_CTX_REFUSED:
+    case VCR_DDE_FG_SKIPPED:
+    case VCR_DDE_FG_CTX_GONE:
+    case VCR_DDE_FG_STALL_RESET:
+        return 101;                     /* G01 */
+    case VCR_DDE_G02_FIRST ... VCR_DDE_G02_LAST:
+        return 102;
+    case VCR_DDE_G03_FIRST ... VCR_DDE_G03_LAST:
+        return 103;
+    }
+    return 0;
+}
+
+TEST(every_514_what_has_one_owner) {
+    unsigned w;
+    /* G01's codes are in rings already decoded: they never move */
+    CHECK_EQ_U(VCR_DDE_ARMED, 1u);
+    CHECK_EQ_U(VCR_DDE_FG_ASKED, 2u);
+    CHECK_EQ_U(VCR_DDE_FG_CTX_REFUSED, 3u);
+    CHECK_EQ_U(VCR_DDE_FG_SKIPPED, 4u);
+    CHECK_EQ_U(VCR_DDE_FG_CTX_GONE, 5u);
+    CHECK_EQ_U(VCR_DDE_FG_STALL_RESET, 6u);
+    CHECK_EQ_U(VCR_DDE_G02_FIRST, 7u);
+    CHECK(VCR_DDE_G02_LAST - VCR_DDE_G02_FIRST + 1 >= 9, "G02.md's nine codes fit its block");
+    CHECK_EQ_U(VCR_DDE_G03_FIRST, VCR_DDE_G02_LAST + 1);
+    CHECK_EQ_U(VCR_DDE_NEXT_FREE, VCR_DDE_G03_LAST + 1);
+    CHECK_EQ_U(dde_owner(0), 0);
+    for (w = 1; w < VCR_DDE_NEXT_FREE; w++)
+        CHECK(dde_owner(w) != 0, "every code below the next free one has an owner");
+    CHECK_EQ_U(dde_owner(VCR_DDE_NEXT_FREE), 0);
+    CHECK_EQ_U(dde_owner(VCR_DDE_G02_LAST), 102);
+    CHECK_EQ_U(dde_owner(VCR_DDE_G03_FIRST), 103);
+}
+
+/* the name an event id carries in the table, NULL when it has none */
+static const char *event_name(unsigned code)
+{
+    switch (code) {
+#define VCR_EVENT(name, code, desc) case code: return #name;
+    VCR_EVENT_TABLE
+#undef VCR_EVENT
+    }
+    return NULL;
+}
+
+/* the codes G02 holds: G02 defines IOCTL_VCR_ENGINE_LOST, VCR_ESC_ENGINE_FAULT
+ * and VCR_EV_ENGINE_LOST with exactly these values, and nothing of another
+ * name takes them (the python test scans every IOCTL/escape define) */
+TEST(the_reserved_codes_stay_reserved) {
+    static const unsigned ioctls[] = {
+        IOCTL_VCR_INFO, IOCTL_VCR_LOG_WRITE, IOCTL_VCR_LOG_READ, IOCTL_VCR_MAP_GLIDE,
+        IOCTL_VCR_UNMAP_GLIDE, IOCTL_VCR_PCI_OP, IOCTL_VCR_REG, IOCTL_VCR_SLI, IOCTL_VCR_BOOT_OK,
+        IOCTL_VCR_SNAPSHOT, IOCTL_VCR_CTX_DWORD, IOCTL_VCR_RESTORE_MODE, IOCTL_VCR_RESET_ENGINE,
+        IOCTL_VCR_DDFLIP, IOCTL_VCR_VBLANK, IOCTL_VCR_CLOCK, IOCTL_VCR_FIFO_GUARD,
+    };
+    static const unsigned escs[] = {
+        VCR_ESC_INFO, VCR_ESC_LOG_READ, VCR_ESC_LOG_MARK, VCR_ESC_REG, VCR_ESC_PCI,
+        VCR_ESC_SNAPSHOT, VCR_ESC_BOOT_OK, VCR_ESC_DD_STATS, VCR_ESC_RESET_ENGINE,
+        VCR_ESC_2D_STATS, VCR_ESC_CLOCK, VCR_ESC_FIFO,
+    };
+    const char *n;
+    unsigned i;
+    CHECK_EQ_U(VCR_RESERVED_IOCTL_FN_G02, 0xa11u);
+    CHECK_EQ_U(VCR_RESERVED_ESC_G02, VCR_ESC_BASE + 13);
+    CHECK_EQ_U(VCR_RESERVED_EV_G02, 804u);
+    for (i = 0; i < sizeof ioctls / sizeof ioctls[0]; i++)
+        CHECK(ioctls[i] != VCR_CTL(VCR_RESERVED_IOCTL_FN_G02), "G02's IOCTL is nobody else's");
+    for (i = 0; i < sizeof escs / sizeof escs[0]; i++)
+        CHECK(escs[i] != VCR_RESERVED_ESC_G02, "G02's escape is nobody else's");
+#ifdef IOCTL_VCR_ENGINE_LOST
+    CHECK_EQ_U(IOCTL_VCR_ENGINE_LOST, VCR_CTL(VCR_RESERVED_IOCTL_FN_G02));
+#endif
+#ifdef VCR_ESC_ENGINE_FAULT
+    CHECK_EQ_U(VCR_ESC_ENGINE_FAULT, VCR_RESERVED_ESC_G02);
+#endif
+    n = event_name(VCR_RESERVED_EV_G02);
+    CHECK(!n || !strcmp(n, "VCR_EV_ENGINE_LOST"), "event 804 is G02's engine-lost event or nothing");
+    CHECK(!event_id_known(805), "the next safety id is free");
+    CHECK(!strcmp(event_name(514), "VCR_EV_DD_ENGINE"), "the name lookup reads the table");
+}
+
 MUNIT_MAIN("vcr-kmd HWCEXT ABI", {
     RUN(request_and_result_sizes);
     RUN(request_offsets_match_glide);
@@ -264,4 +387,7 @@ MUNIT_MAIN("vcr-kmd HWCEXT ABI", {
     RUN(the_d3d_switch_words_are_appended_to_vcr_info);
     RUN(the_fifo_guard_ioctl_escape_and_structs);
     RUN(the_d3d_plan_event_ids_are_allocated_once);
+    RUN(every_d3dsafe_bit_has_one_owner);
+    RUN(every_514_what_has_one_owner);
+    RUN(the_reserved_codes_stay_reserved);
 })

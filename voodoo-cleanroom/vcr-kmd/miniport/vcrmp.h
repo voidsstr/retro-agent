@@ -301,16 +301,20 @@ VP_STATUS VcrCursorIoctl(VCR_EXT *x, ULONG code, PVOID in, ULONG inlen, PVOID ou
                          ULONG outlen, PULONG info);
 
 /* ---- vcrmp_map.c: user mappings for Glide and GDI --------------------------- */
+/* maps the BARs into the calling process. A full slot table gives the slot of
+ * a provably dead process to the caller (event 406, d=1) and never one of a
+ * live process: with every slot alive the map is refused, m->status 1 and
+ * ERROR_NOT_ENOUGH_MEMORY. */
 VP_STATUS VcrMapGlide(VCR_EXT *x, vcr_glide_map *m);
 VP_STATUS VcrUnmapGlide(VCR_EXT *x, ULONG pid);
 /* the processes the stale command FIFO guard must not reset under: answers how
  * many slots hold views of a process that is provably alive (vcr_proc_verdict),
  * and fills rs->owner_pid (the first of them, 0 = none), rs->slot[] / nslots
  * (every slot naming a process, with its verdict) and rs->forgotten. forget != 0
- * (a GUARD) zeroes each DEAD process's slot that held views - never unmapped, its
- * views died with it - with one event 406 per slot. PASSIVE_LEVEL for the
- * liveness lookup: above it every slot counts as alive and nothing is forgotten.
- * StartIO only. */
+ * (a GUARD) zeroes each DEAD process's slot, with views or without - never
+ * unmapped, its views died with it - with one event 406 per slot. PASSIVE_LEVEL
+ * for the liveness lookup: above it every slot counts as alive and nothing is
+ * forgotten. StartIO only. */
 ULONG   VcrGlideLiveOwners(VCR_EXT *x, ULONG forget, vcr_fifo_guard_res *rs);
 
 #endif /* VCRMP_H */

@@ -58,25 +58,76 @@
  * Every switch bit, vcr_info field, IOCTL, escape and event code a d3d-plan
  * item takes is allocated HERE, once, before its code is written: the
  * independent designs collided (eight claimed vcr_info flag 0x8000, about
- * seven display event 513/24-25, two IOCTL 0xa10). Pinned by
- * tests/native/test_vcr_kmd_abi.c.
+ * seven display event 513/24-25, two IOCTL 0xa10, and G02's 514 'what'
+ * codes reused G01's). A RESERVED entry belongs to a planned item whose code
+ * has not landed: it is NOT free, and the item takes it under the name given
+ * here. Pinned by tests/native/test_vcr_kmd_abi.c (every bit distinct and
+ * single, nothing reserved reused, one owner per 514 'what') and
+ * tests/python/test_vcr_kmd_fifoguard.py (these names defined nowhere else,
+ * every 514 call site by name).
  *
  *   Diag\D3DSafe    ONE DWORD for stability (M1), read at boot, absent = 0 =
  *                   every bit off; reported to the display DLL in vcr_info.d3dsafe
  *     bit 0         VCR_D3DSAFE_FIFO - the stale command FIFO guard (G01, M1.1)
- *     bits 1-31     free
+ *     bit 1         VCR_D3DSAFE_BASELINE, reserved - the per-context 3D state
+ *                   reset (G03, M1.2), read from vcr_info.d3dsafe: G03's
+ *                   VCR_INFO_F_D3DBASE 0x10000 is NOT allocated
+ *     bit 2         VCR_D3DSAFE_RECOVER, reserved - the give-up's engine reset
+ *                   (G02 part B, M1.3)
+ *     bit 3         VCR_D3DSAFE_REPORT, reserved - a lost engine answered to
+ *                   Direct3D (G02 part C, M1.3: a bit of its own, not shared
+ *                   with part B as G02.md had it)
+ *     bit 7         VCR_D3DSAFE_FAULT, reserved - G02 part D's fault injection:
+ *                   test runs only, never left armed
+ *     bits 4-6, 8-31  free
  *   Diag\D3DFeat    ONE DWORD for features (M2/M3), absent = 0. No bit is
  *                   allocated yet; vcr_info.d3dfeat is its reserved slot and reads 0
  *   vcr_info        grows by appended FIELDS (d3dsafe, d3dfeat), never by more
  *                   VCR_INFO_F_* bits for these words; read through VCR_INFO_HAS
- *   IOCTL 0xa10     IOCTL_VCR_FIFO_GUARD (G01) - next free 0xa11
- *   escape +12      VCR_ESC_FIFO (G01) - next free VCR_ESC_BASE + 13
+ *   IOCTL 0xa10     IOCTL_VCR_FIFO_GUARD (G01); 0xa11 reserved -
+ *                   IOCTL_VCR_ENGINE_LOST (G02) - next free 0xa12
+ *   escape +12      VCR_ESC_FIFO (G01); +13 reserved - VCR_ESC_ENGINE_FAULT
+ *                   (G02 part D) - next free VCR_ESC_BASE + 14
  *   events          (vcr_events.h) 309 VCR_EV_FIFO_GUARD, 406 VCR_EV_GLIDE_GONE
- *                   (G01, miniport); 514 VCR_EV_DD_ENGINE - the display DLL's
- *                   engine events, one id, by 'what': 1 armed (shared by every
- *                   D3DSafe/D3DFeat bit), 2-6 G01 - next free what 7
+ *                   (G01, miniport); 804 reserved - VCR_EV_ENGINE_LOST (G02,
+ *                   miniport) - next free 310 / 407 / 805
+ *                   514 VCR_EV_DD_ENGINE - the display DLL's engine events, one
+ *                   id, by 'what' (VCR_DDE_* below): 1 armed (shared by every
+ *                   D3DSafe/D3DFeat bit), 2-6 G01, 7-15 reserved for G02, 16-23
+ *                   reserved for G03 - next free what 24
  * ------------------------------------------------------------------------------------- */
 #define VCR_D3DSAFE_FIFO        0x1u    /* Diag\D3DSafe bit 0: the stale command FIFO guard (G01) */
+#define VCR_D3DSAFE_BASELINE    0x2u    /* bit 1, reserved: the per-context 3D state reset (G03) */
+#define VCR_D3DSAFE_RECOVER     0x4u    /* bit 2, reserved: the give-up's engine reset (G02 B) */
+#define VCR_D3DSAFE_REPORT      0x8u    /* bit 3, reserved: a lost engine answered (G02 C) */
+#define VCR_D3DSAFE_FAULT       0x80u   /* bit 7, reserved: fault injection, tests only (G02 D) */
+/* the D3DSafe bits this build acts on, and the bits a planned item holds. A
+ * bit in RESERVED is read by nothing until its item lands (the display DLL's
+ * "armed" line names it as ignored); a bit in neither is free. */
+#define VCR_D3DSAFE_IMPLEMENTED VCR_D3DSAFE_FIFO
+#define VCR_D3DSAFE_RESERVED    (VCR_D3DSAFE_BASELINE | VCR_D3DSAFE_RECOVER | \
+                                 VCR_D3DSAFE_REPORT | VCR_D3DSAFE_FAULT)
+#define VCR_D3DFEAT_IMPLEMENTED 0x0u    /* no Diag\D3DFeat bit is allocated yet */
+/* reserved codes: G02 defines IOCTL_VCR_ENGINE_LOST, VCR_ESC_ENGINE_FAULT and
+ * VCR_EV_ENGINE_LOST with exactly these values, and nothing else takes them */
+#define VCR_RESERVED_IOCTL_FN_G02   0xa11u               /* VCR_CTL(0xa11): IOCTL_VCR_ENGINE_LOST */
+#define VCR_RESERVED_ESC_G02        (VCR_ESC_BASE + 13)  /* VCR_ESC_ENGINE_FAULT */
+#define VCR_RESERVED_EV_G02         804u                 /* VCR_EV_ENGINE_LOST, 8xx safety */
+
+/* event 514 VCR_EV_DD_ENGINE by 'what' (its a field). Every call site names
+ * one of these, and the ABI test switches over them, so a 'what' taken twice
+ * is a duplicate-case compile error rather than two meanings in one ring. */
+#define VCR_DDE_ARMED           1u      /* a D3DSafe/D3DFeat bit is set: b=D3DSafe c=D3DFeat d=ignored bits */
+#define VCR_DDE_FG_ASKED        2u      /* G01: the guard asked the miniport (once per where and answer) */
+#define VCR_DDE_FG_CTX_REFUSED  3u      /* G01: ContextCreate refused, a Glide command FIFO is on */
+#define VCR_DDE_FG_SKIPPED      4u      /* G01: a DP2/Clear2/SETRENDERTARGET batch skipped, once per context */
+#define VCR_DDE_FG_CTX_GONE     5u      /* G01: a context gone after skipped batches */
+#define VCR_DDE_FG_STALL_RESET  6u      /* G01: a 2D command-stream stall recovered by the guard */
+#define VCR_DDE_G02_FIRST       7u      /* 7-15 reserved: G02, the engine-lost record/recover/report */
+#define VCR_DDE_G02_LAST        15u
+#define VCR_DDE_G03_FIRST       16u     /* 16-23 reserved: G03, the per-context 3D baseline */
+#define VCR_DDE_G03_LAST        23u
+#define VCR_DDE_NEXT_FREE       24u
 
 /* backends */
 #define VCR_HW_NONE             0

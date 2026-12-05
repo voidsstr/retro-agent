@@ -93,7 +93,8 @@ static void give_up(VCR_PDEV *pd, ULONG why, ULONG status)
     if (vcr_fifo_stall_recoverable(pd->fifo_guard, status, pd->fifo_recoveries) &&
         VcrDdFifoGuard(pd, VCR_FG_AT_STALL) == VCR_FG_RESET) {
         pd->fifo_recoveries++;
-        VcrDd(VCR_LV_WARN, VCR_EV_DD_ENGINE, 6, status, pd->fifo_recoveries, g_vcr_eng_resets,
+        VcrDd(VCR_LV_WARN, VCR_EV_DD_ENGINE, VCR_DDE_FG_STALL_RESET, status, pd->fifo_recoveries,
+              g_vcr_eng_resets,
               "2D engine %s (status %08x): a Glide command FIFO was on and the guard reset the "
               "engine - the operation was dropped, acceleration stays on (recovery %u of %u)",
               why == 1 ? "FIFO never drained" : "never went idle", status, pd->fifo_recoveries,
@@ -557,7 +558,8 @@ static void fg_log(VCR_PDEV *pd, ULONG where, ULONG r)
     pd->fg_logged[where] |= bit;
     VcrDd(r == VCR_FG_RESET ? VCR_LV_WARN
           : r == VCR_FG_RESET_FAILED || r == VCR_FG_GAVE_UP || r == VCR_FG_NO_BUS ? VCR_LV_ERROR
-          : VCR_LV_INFO, VCR_EV_DD_ENGINE, 2, where | (r << 8), pd->fg_bs, pd->fg_owner,
+          : VCR_LV_INFO, VCR_EV_DD_ENGINE, VCR_DDE_FG_ASKED, where | (r << 8), pd->fg_bs,
+          pd->fg_owner,
           "stale command FIFO guard at %s: %s (cmdFifo0 baseSize %x, cmdFifo1 %x, owner %u) - "
           "once per site and answer", fg_where(where), VcrDdFifoAnswer(r), pd->fg_bs & 0xffff,
           pd->fg_bs >> 16, pd->fg_owner);
@@ -576,8 +578,9 @@ static int fg_ask(VCR_PDEV *pd, vcr_fifo_guard_req *rq, vcr_fifo_guard_res *rs, 
         return 1;
     if (!pd->fg_logged[0]) {
         pd->fg_logged[0] = 1;
-        VcrDd(VCR_LV_ERROR, VCR_EV_DD_ENGINE, 2, rq->where | (VCR_FG_RESET_FAILED << 8),
-              pd->fg_bs, 0, "stale command FIFO guard at %s: a FIFO is on (cmdFifo0 baseSize "
+        VcrDd(VCR_LV_ERROR, VCR_EV_DD_ENGINE, VCR_DDE_FG_ASKED,
+              rq->where | (VCR_FG_RESET_FAILED << 8), pd->fg_bs, 0,
+              "stale command FIFO guard at %s: a FIFO is on (cmdFifo0 baseSize "
               "%x, cmdFifo1 %x) and IOCTL_VCR_FIFO_GUARD (op %u) failed (%u, %u bytes back) - "
               "taken as RESET FAILED, Direct3D stays off it", fg_where(rq->where), bs0, bs1,
               rq->op, rc, got);
@@ -746,14 +749,18 @@ void VcrDd2dInit(VCR_PDEV *pd)
                   pd->tex_dxt ? "ON" : "off", pd->tex_32 ? "ON" : "off");
         /* Diag\\D3DSafe / D3DFeat (d3d-plan 2.0): appended FIELDS, so an older
          * miniport, whose vcr_info ends before them, arms nothing. Bit 0 is
-         * the stale command FIFO guard, and the only thing that arms it */
+         * the stale command FIFO guard, and the only thing that arms it; a
+         * bit this build does not implement (a reserved one of a planned
+         * item, or a free one) is named in the line and does nothing */
         safe = VCR_INFO_HAS(info, d3dsafe) ? info.d3dsafe : 0;
         feat = VCR_INFO_HAS(info, d3dfeat) ? info.d3dfeat : 0;
         pd->fifo_guard = (safe & VCR_D3DSAFE_FIFO) ? 1 : 0;
         if (safe || feat)
-            VcrDd(VCR_LV_INFO, VCR_EV_DD_ENGINE, 1, safe, feat, 0,
-                  "armed: Diag\\D3DSafe %x (stale command FIFO guard %s), Diag\\D3DFeat %x",
-                  safe, pd->fifo_guard ? "ON" : "off", feat);
+            VcrDd(VCR_LV_INFO, VCR_EV_DD_ENGINE, VCR_DDE_ARMED, safe, feat,
+                  safe & ~VCR_D3DSAFE_IMPLEMENTED,
+                  "armed: Diag\\D3DSafe %x (stale command FIFO guard %s; bits %x not in this "
+                  "build, ignored), Diag\\D3DFeat %x", safe, pd->fifo_guard ? "ON" : "off",
+                  safe & ~VCR_D3DSAFE_IMPLEMENTED, feat);
     }
     req.RequestedVirtualAddress = NULL;
     rc = VcrIoctl(pd->hDriver, IOCTL_VIDEO_QUERY_PUBLIC_ACCESS_RANGES, &req, sizeof req, &r,
