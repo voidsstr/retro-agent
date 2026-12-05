@@ -1129,7 +1129,11 @@ async def run_phase(box, t, env, phase, args, outdir):
     shots_before = await dir_stamps(box, p["shots"], ext)
     dr_before = await file_size(box, DRWTSN)
     bat = rf"{t.root}\LANCHECK.BAT"
-    await box.upload(bat, "\r\n".join(["@echo off"] + (t.env_lines() if hasattr(t, "env_lines") else []) +
+    env_kv = getattr(args, "env", None) or []
+    extra_env = [f"set {kv}" for kv in env_kv]
+    if extra_env:
+        rec["extra_env"] = list(env_kv)
+    await box.upload(bat, "\r\n".join(["@echo off"] + (t.env_lines() if hasattr(t, "env_lines") else []) + extra_env +
                                       [f'cd /d "{t.root}"', t.command(env, phase, args.server), ""]))
     rec["command"] = t.command(env, phase, args.server)
     log(f"--- {t.tid} {phase}: {rec['command']}")
@@ -1352,6 +1356,9 @@ def main():
     ap.add_argument("--host", required=True)
     ap.add_argument("--titles", default="q3")
     ap.add_argument("--phases", default="timedemo,shot,soak")
+    ap.add_argument("--env", action="append", metavar="K=V",
+                    help="set K=V in the run's launcher batch only (e.g. FX_GLIDE_SWAPINTERVAL=0 "
+                         "to measure past a machine-wide vsync); recorded as extra_env in the row")
     ap.add_argument("--server", default="192.168.1.196", help="the fleet game-server host")
     ap.add_argument("--soak", type=int, default=300, help="seconds connected (soak phase)")
     ap.add_argument("--soak-fps", type=int, default=90, help="expected fps, to turn --soak into frames")

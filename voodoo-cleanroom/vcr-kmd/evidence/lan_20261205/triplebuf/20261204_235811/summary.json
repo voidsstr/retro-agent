@@ -1,0 +1,26 @@
+[
+ {
+  "title": "q3",
+  "phase": "timedemo",
+  "verdict": "FAIL: another game still running (game.exe, ra2.exe, turok2english.exe) - not started; no timedemo result",
+  "fps": null,
+  "renderer": null,
+  "mode": null
+ },
+ {
+  "title": "q2",
+  "phase": "timedemo",
+  "verdict": "FAIL: another game still running (game.exe, ra2.exe, turok2english.exe) - not started; no timedemo result",
+  "fps": null,
+  "renderer": null,
+  "mode": null
+ },
+ {
+  "title": "cs16",
+  "phase": "timedemo",
+  "verdict": "FAIL: another game still running (game.exe, ra2.exe, turok2english.exe) - not started; no timedemo result",
+  "fps": null,
+  "renderer": null,
+  "mode": null
+ }
+]

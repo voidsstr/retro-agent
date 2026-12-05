@@ -1,0 +1,188 @@
+[
+ {
+  "title": "q3",
+  "phase": "shot",
+  "verdict": "PASS",
+  "fps": null,
+  "renderer": "Mesa Glide v0.62 Voodoo5 6000 (tm)",
+  "mode": "1024x768 fullscreen"
+ },
+ {
+  "title": "q3",
+  "phase": "timedemo",
+  "verdict": "PASS",
+  "fps": 67.0,
+  "renderer": "Mesa Glide v0.62 Voodoo5 6000 (tm)",
+  "mode": "1024x768 fullscreen"
+ },
+ {
+  "title": "q2",
+  "phase": "shot",
+  "verdict": "PASS",
+  "fps": null,
+  "renderer": "Mesa Glide v0.62 Voodoo5 6000 (tm)",
+  "mode": "1024x768 (mode 6)"
+ },
+ {
+  "title": "q2",
+  "phase": "timedemo",
+  "verdict": "PASS",
+  "fps": 99.6,
+  "renderer": "Mesa Glide v0.62 Voodoo5 6000 (tm)",
+  "mode": "1024x768 (mode 6)"
+ },
+ {
+  "title": "cs16",
+  "phase": "shot",
+  "verdict": "PASS",
+  "fps": null,
+  "renderer": null,
+  "mode": null
+ },
+ {
+  "title": "cs16",
+  "phase": "timedemo",
+  "verdict": "PASS",
+  "fps": 49.026,
+  "renderer": null,
+  "mode": null
+ },
+ {
+  "title": "rtcw",
+  "phase": "shot",
+  "verdict": "skipped",
+  "fps": null,
+  "renderer": null,
+  "mode": null
+ },
+ {
+  "title": "rtcw",
+  "phase": "timedemo",
+  "verdict": "skipped",
+  "fps": null,
+  "renderer": null,
+  "mode": null
+ },
+ {
+  "title": "ut99",
+  "phase": "shot",
+  "verdict": "PASS",
+  "fps": null,
+  "renderer": "): Mesa Glide v0.62 Voodoo5 6000 (tm)",
+  "mode": null
+ },
+ {
+  "title": "ut99",
+  "phase": "timedemo",
+  "verdict": "skipped",
+  "fps": null,
+  "renderer": null,
+  "mode": null
+ },
+ {
+  "title": "q1",
+  "phase": "shot",
+  "verdict": "PASS",
+  "fps": null,
+  "renderer": null,
+  "mode": null
+ },
+ {
+  "title": "q1",
+  "phase": "timedemo",
+  "verdict": "PASS",
+  "fps": null,
+  "renderer": null,
+  "mode": null
+ },
+ {
+  "title": "sof",
+  "phase": "shot",
+  "verdict": "skipped",
+  "fps": null,
+  "renderer": null,
+  "mode": null
+ },
+ {
+  "title": "sof",
+  "phase": "timedemo",
+  "verdict": "skipped",
+  "fps": null,
+  "renderer": null,
+  "mode": null
+ },
+ {
+  "title": "sof2",
+  "phase": "shot",
+  "verdict": "skipped",
+  "fps": null,
+  "renderer": null,
+  "mode": null
+ },
+ {
+  "title": "sof2",
+  "phase": "timedemo",
+  "verdict": "skipped",
+  "fps": null,
+  "renderer": null,
+  "mode": null
+ },
+ {
+  "title": "jka",
+  "phase": "shot",
+  "verdict": "skipped",
+  "fps": null,
+  "renderer": null,
+  "mode": null
+ },
+ {
+  "title": "jka",
+  "phase": "timedemo",
+  "verdict": "skipped",
+  "fps": null,
+  "renderer": null,
+  "mode": null
+ },
+ {
+  "title": "dmc",
+  "phase": "shot",
+  "verdict": "skipped",
+  "fps": null,
+  "renderer": null,
+  "mode": null
+ },
+ {
+  "title": "dmc",
+  "phase": "timedemo",
+  "verdict": "skipped",
+  "fps": null,
+  "renderer": null,
+  "mode": null
+ },
+ {
+  "title": "tfc",
+  "phase": "shot",
+  "verdict": "skipped",
+  "fps": null,
+  "renderer": null,
+  "mode": null
+ },
+ {
+  "title": "tfc",
+  "phase": "timedemo",
+  "verdict": "skipped",
+  "fps": null,
+  "renderer": null,
+  "mode": null
+ },
+ {
+  "title": "ra2",
+  "phase": "smoke",
+  "verdict": "FAIL: would not close"
+ },
+ {
+  "title": "turok2",
+  "phase": "smoke",
+  "verdict": "FAIL: would not close"
+ }
+]

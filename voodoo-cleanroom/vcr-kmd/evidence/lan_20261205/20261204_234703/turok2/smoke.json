@@ -1,0 +1,56 @@
+{
+ "title": "turok2",
+ "phase": "smoke",
+ "t0": "2026-12-04 23:55:06",
+ "command": "C:\\Games\\Turok2\\Play Turok 2.bat",
+ "shots": [
+  {
+   "file": "turok2_smoke_45s.png",
+   "stats": [
+    1024,
+    768,
+    31.7,
+    55.4
+   ],
+   "at": 45
+  },
+  {
+   "file": "turok2_smoke_75s.png",
+   "stats": [
+    640,
+    480,
+    14.0,
+    25.9
+   ],
+   "at": 75
+  }
+ ],
+ "keys_sent": [
+  "ESCAPE@25s:OK",
+  "ESCAPE@35s:OK"
+ ],
+ "alive": [
+  {
+   "at": 45,
+   "running": [
+    "Turok2English.exe"
+   ]
+  },
+  {
+   "at": 75,
+   "running": [
+    "Turok2English.exe"
+   ]
+  }
+ ],
+ "error_windows": [],
+ "running_at_end": [
+  "Turok2English.exe"
+ ],
+ "alive_after_close": [
+  "Turok2English.exe"
+ ],
+ "agent_alive": true,
+ "seconds": 106.5,
+ "verdict": "FAIL: would not close"
+}

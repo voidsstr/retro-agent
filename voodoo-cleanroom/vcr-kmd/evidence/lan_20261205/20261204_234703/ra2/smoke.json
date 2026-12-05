@@ -1,0 +1,60 @@
+{
+ "title": "ra2",
+ "phase": "smoke",
+ "t0": "2026-12-04 23:53:34",
+ "command": "C:\\Games\\RedAlert2\\Launch Red Alert 2.bat",
+ "shots": [
+  {
+   "file": "ra2_smoke_40s.png",
+   "stats": [
+    1024,
+    768,
+    35.7,
+    56.4
+   ],
+   "at": 40
+  },
+  {
+   "file": "ra2_smoke_70s.png",
+   "stats": [
+    1024,
+    768,
+    35.3,
+    55.9
+   ],
+   "at": 70
+  }
+ ],
+ "keys_sent": [
+  "ESCAPE@20s:OK",
+  "ESCAPE@28s:OK"
+ ],
+ "alive": [
+  {
+   "at": 40,
+   "running": [
+    "Ra2.exe",
+    "game.exe"
+   ]
+  },
+  {
+   "at": 70,
+   "running": [
+    "Ra2.exe",
+    "game.exe"
+   ]
+  }
+ ],
+ "error_windows": [],
+ "running_at_end": [
+  "Ra2.exe",
+  "game.exe"
+ ],
+ "alive_after_close": [
+  "Ra2.exe",
+  "game.exe"
+ ],
+ "agent_alive": true,
+ "seconds": 90.2,
+ "verdict": "FAIL: would not close"
+}
