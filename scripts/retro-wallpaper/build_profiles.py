@@ -31,7 +31,7 @@ OVERRIDE = {
 def _imageinfo(params):
     url = API + "?" + urllib.parse.urlencode(params)
     req = urllib.request.Request(url, headers={
-        "User-Agent": "retro-wallpaper-bot/1.0 (perrymb@gmail.com)"})
+        "User-Agent": "retro-wallpaper-bot/1.0"})
     with urllib.request.urlopen(req, timeout=30) as r:
         return json.load(r)
 

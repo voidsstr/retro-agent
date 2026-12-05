@@ -83,7 +83,7 @@ def fetch(url):
     if os.path.exists(dst) and os.path.getsize(dst) > 1000:
         return dst
     req = urllib.request.Request(url, headers={
-        "User-Agent": "Mozilla/5.0 (retro-wallpaper-bot; contact perrymb@gmail.com)"})
+        "User-Agent": "Mozilla/5.0 (retro-wallpaper-bot)"})
     with urllib.request.urlopen(req, timeout=30) as r:
         data = r.read()
     with open(dst, "wb") as f:
