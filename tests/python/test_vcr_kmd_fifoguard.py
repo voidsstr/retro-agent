@@ -314,18 +314,24 @@ def test_the_allocation_table_is_the_one_place_and_holds_its_reservations():
             used += [m.strip() for m in
                      re.findall(r"VCR_EV_DD_ENGINE,\s*([^,]+),", _code(f.read_text(encoding="latin-1")))]
     g03 = {"VCR_DDE_G03_RESIDUE"}            # G03 landed (integration 2026-12-05)
-    assert len(used) == 8 and set(used) == g01 | g03, used
+    # the tiled buffer lab (measurement only, display/vcrdd_lab.c): its ONE call
+    # site, lab_log - every lab line goes through it
+    lab = {"VCR_DDE_LAB"}
+    assert len(used) == 9 and set(used) == g01 | g03 | lab, used
     # ... and each NAME one code of its own, below the reserved ranges, which
     # follow one another up to the next free code (the native test's switch
     # makes a clash a compile error; this says which name took which code)
     dde = {n: int(v) for n, v in re.findall(r"#define (VCR_DDE_\w+)\s+(\d+)u\b", IOC)}
     codes = {n: v for n, v in dde.items() if not n.endswith(("_FIRST", "_LAST", "_NEXT_FREE"))}
-    assert set(codes) == g01 | g03, codes
+    assert set(codes) == g01 | g03 | lab, codes
     assert sorted(codes[n] for n in g01) == list(range(1, 7)), codes
     # G03's what is the first of its own reserved range, never one of G02's
     assert codes["VCR_DDE_G03_RESIDUE"] == dde["VCR_DDE_G03_FIRST"], codes
     assert max(codes[n] for n in g01) < dde["VCR_DDE_G02_FIRST"] <= dde["VCR_DDE_G02_LAST"] < \
         dde["VCR_DDE_G03_FIRST"] <= dde["VCR_DDE_G03_LAST"] < dde["VCR_DDE_NEXT_FREE"], dde
+    # the lab's what is past both reserved blocks - never inside G02's or G03's -
+    # and the next free one follows it
+    assert dde["VCR_DDE_G03_LAST"] < codes["VCR_DDE_LAB"] == dde["VCR_DDE_NEXT_FREE"] - 1, dde
     # the armed line names the bits this build ignores
     init = _code(_fn(E2D, "void VcrDd2dInit("))
     assert re.search(r"VCR_EV_DD_ENGINE, VCR_DDE_ARMED, safe, feat,\s*safe & ~VCR_D3DSAFE_IMPLEMENTED,", init)

@@ -53,6 +53,7 @@
 #define VCR_ESC_2D_STATS        (VCR_ESC_BASE + 10)  /* vcr_2d_stats: the display driver's 2D counters */
 #define VCR_ESC_CLOCK           (VCR_ESC_BASE + 11)  /* IOCTL_VCR_CLOCK: the core clock, live */
 #define VCR_ESC_FIFO            (VCR_ESC_BASE + 12)  /* IOCTL_VCR_FIFO_GUARD: Glide's command FIFOs, the guard */
+#define VCR_ESC_LAB             (VCR_ESC_BASE + 14)  /* vcr_lab_req -> vcr_lab_res: the tiled buffer lab (display DLL, RAM only) */
 
 /* ---- M0.1: the Direct3D plan's allocation table (docs/d3d-plan.md 2.0) --------------
  * Every switch bit, vcr_info field, IOCTL, escape and event code a d3d-plan
@@ -85,19 +86,27 @@
  *     bits 5-6, 8-31  free
  *   Diag\D3DFeat    ONE DWORD for features (M2/M3), absent = 0. No bit is
  *                   allocated yet; vcr_info.d3dfeat is its reserved slot and reads 0
+ *   lab             NOT a d3d-plan item and NOT a switch: the tiled buffer lab
+ *                   (measurement only, vcr_tiled.h) - escape +14 VCR_ESC_LAB,
+ *                   514 'what' 24 VCR_DDE_LAB (past the reservations: escape
+ *                   +13 is G02's, 'what' 7-15 G02's and 16-23 G03's). RAM
+ *                   only, in the display DLL: no Diag bit, no vcr_info field,
+ *                   no IOCTL
  *   vcr_info        grows by appended FIELDS (d3dsafe, d3dfeat), never by more
  *                   VCR_INFO_F_* bits for these words; read through VCR_INFO_HAS
  *   IOCTL 0xa10     IOCTL_VCR_FIFO_GUARD (G01); 0xa11 reserved -
  *                   IOCTL_VCR_ENGINE_LOST (G02) - next free 0xa12
  *   escape +12      VCR_ESC_FIFO (G01); +13 reserved - VCR_ESC_ENGINE_FAULT
- *                   (G02 part D) - next free VCR_ESC_BASE + 14
+ *                   (G02 part D); +14 VCR_ESC_LAB (the lab, above) - next free
+ *                   VCR_ESC_BASE + 15
  *   events          (vcr_events.h) 309 VCR_EV_FIFO_GUARD, 406 VCR_EV_GLIDE_GONE
  *                   (G01, miniport); 804 reserved - VCR_EV_ENGINE_LOST (G02,
  *                   miniport) - next free 310 / 407 / 805
  *                   514 VCR_EV_DD_ENGINE - the display DLL's engine events, one
  *                   id, by 'what' (VCR_DDE_* below): 1 armed (shared by every
  *                   D3DSafe/D3DFeat bit), 2-6 G01, 7-15 reserved for G02, 16 G03's
- *                   residue read, 17-23 reserved for G03 - next free what 24
+ *                   residue read, 17-23 reserved for G03, 24 VCR_DDE_LAB (the
+ *                   lab, above) - next free what 25
  * ------------------------------------------------------------------------------------- */
 #define VCR_D3DSAFE_FIFO        0x1u    /* Diag\D3DSafe bit 0: the stale command FIFO guard (G01) */
 #define VCR_D3DSAFE_BASELINE    0x2u    /* Diag\D3DSafe bit 1: the Direct3D baseline (G03, VSA-100) */
@@ -133,7 +142,9 @@
 #define VCR_DDE_G03_FIRST       16u     /* 16-23: G03, the Direct3D baseline */
 #define VCR_DDE_G03_RESIDUE     16u     /* G03: a context's residue read found 3D state the HAL never leaves */
 #define VCR_DDE_G03_LAST        23u
-#define VCR_DDE_NEXT_FREE       24u
+#define VCR_DDE_LAB             24u     /* the tiled buffer lab (measurement only; its lines:
+                                         * the VCR_LABE_* block at the end of this file) */
+#define VCR_DDE_NEXT_FREE       25u
 
 /* backends */
 #define VCR_HW_NONE             0
@@ -494,5 +505,111 @@ VCR_STATIC_ASSERT(fifo_guard_req_size, sizeof(vcr_fifo_guard_req) == 20);
 VCR_STATIC_ASSERT(cmdfifo_regs_size, sizeof(vcr_cmdfifo_regs) == 28);
 VCR_STATIC_ASSERT(fifo_slot_size, sizeof(vcr_fifo_slot) == 16);
 VCR_STATIC_ASSERT(fifo_guard_res_size, sizeof(vcr_fifo_guard_res) == 260);
+
+
+/* ---- the tiled buffer lab (VCR_ESC_LAB) ----------------------------------------------
+ * MEASUREMENT ONLY, and not a product switch: lets an operator A/B one chip's
+ * fill rate with the Direct3D HAL rendering into TILED buffers, as Glide does
+ * (include/vcr_tiled.h has the layout and the rules), between d3dprobe runs
+ * and with no reboot. The bits live in ONE display-DLL global, 0 when the DLL
+ * loads: nothing is read from or written to the registry, so a reboot (the
+ * DLL reloading) clears them; a mode set does not (the PDEV is re-created,
+ * the global is not). VSA-100 only - the escape refuses anything else - and
+ * the bits are ARMED only while no Direct3D context is open and no Glide
+ * program holds the board (VCR_LABR_BUSY), so a run's buffers keep one layout
+ * from its first draw to its last; `set 0` is always taken. Armed, every
+ * target the HAL programs asks vcr_tiled_check for each buffer the bits name:
+ * an accepted buffer gets its tiled stride word, a refused one stays linear
+ * and the reason is logged (514/24, once per context and target). A colour
+ * target that is also a texture is never tiled (the TMU and TEXBLT read it
+ * linear). The CPU, the 2D engine and the video processor still see LINEAR
+ * memory: a Lock, a Blt or a depth fill that touches a tiled buffer is logged
+ * as a warning (the first of each kind) and counted - never corrected - and
+ * the screen shows a tiled colour buffer scrambled. The one exception is
+ * counted apart (whole_fills): a fill of ONE value over every byte of every
+ * tiled buffer it touches reads back the same in either layout. Numbers taken
+ * this way are LAB rows, never product rows (README "TILED BUFFER LAB"). */
+#define VCR_LAB_TILED_Z         0x1u    /* the aux (depth) buffer tiled */
+#define VCR_LAB_TILED_RT        0x2u    /* the colour buffer (render target) tiled */
+#define VCR_LAB_MASK            (VCR_LAB_TILED_Z | VCR_LAB_TILED_RT)
+
+/* event 514 VCR_EV_DD_ENGINE, 'what' 24 (its a field): every lab line. b's
+ * low byte is the line's VCR_LABE_*; the rest of b, and c and d, by line:
+ *   1 bits changed     b = 1; c = the bits before, d = after (the text names
+ *                      the pid)
+ *   2 a target         b = 2 | colour << 8 | aux << 16 | context << 24, colour
+ *                      and aux each a VCR_LABT_* byte, the context its handle
+ *                      (1-based, as every other context line); c = colour
+ *                      offset, d = aux offset (0xffffffff: no Z) - once per
+ *                      context and target
+ *   3 CPU/2D access    b = 3 | VCR_LABW_* << 8 | harmless << 16; c = the
+ *                      access's offset, d = its bytes. harmless 0: a WARNING,
+ *                      the first of each kind after the bits changed (the rest
+ *                      counted in warn[]); harmless 1: a fill of one value
+ *                      over every byte of each tiled buffer it touches (the
+ *                      same bytes tiled), at INFO, the first one (the rest
+ *                      counted in whole_fills) */
+/* (VCR_DDE_LAB 24 is defined with the other 'what' codes, M0.1 above: past
+ * G02's reserved 7-15 and G03's 16-23) */
+#define VCR_LABE_BITS           1u
+#define VCR_LABE_TARGET         2u
+#define VCR_LABE_CPU            3u
+#define VCR_LABT_LINEAR         0u      /* not asked (its bit is off, or no Z): today's write */
+#define VCR_LABT_TILED          1u      /* programmed tiled */
+#define VCR_LABT_REFUSED        0x10u   /* | VCR_TILED_WHY_*: asked, refused, left linear */
+#define VCR_LABW_LOCK           1u      /* a DirectDraw Lock (the CPU, the HEL) */
+#define VCR_LABW_DEPTHFILL      2u      /* a DDBLT_DEPTHFILL that reaches Dd_Blt. This HAL lists no
+                                         * DDCAPS_BLTDEPTHFILL, so DirectDraw normally emulates
+                                         * one: the HEL Locks the surface and it counts as a Lock */
+#define VCR_LABW_BLT            3u      /* any other Blt from or to it (the 2D engine, a windowed
+                                         * Present, a colour fill) */
+#define VCR_LABW_COUNT          4u
+
+/* VCR_ESC_LAB in: change the bits in `mask` to `value` (mask 0 = read only) */
+typedef struct vcr_lab_req {
+    vcr_u32 size;               /* sizeof(vcr_lab_req) */
+    vcr_u32 mask;               /* bits to change, inside VCR_LAB_MASK */
+    vcr_u32 value;              /* their new values, inside mask */
+    vcr_u32 reserved;           /* 0 */
+} vcr_lab_req;
+/* the answer's result */
+#define VCR_LABR_OK             0u      /* done: read, or the bits changed as asked */
+#define VCR_LABR_BAD_SIZE       1u      /* no request, or its size is not sizeof(vcr_lab_req) */
+#define VCR_LABR_BAD_MASK       2u      /* mask names a bit outside VCR_LAB_MASK */
+#define VCR_LABR_BAD_VALUE      3u      /* value sets a bit outside mask */
+#define VCR_LABR_BAD_RESERVED   4u      /* reserved is not 0 */
+#define VCR_LABR_NOT_VSA100     5u      /* not a VSA-100: nothing armed, the bits stay 0 */
+#define VCR_LABR_BUSY           6u      /* a change to non-zero bits while a Direct3D context is
+                                         * open (contexts) or a Glide program holds the board
+                                         * (owner_pid): nothing changed. Off (0) is always taken */
+/* VCR_ESC_LAB out. The counters start again whenever the bits change, so one
+ * read after a run says what that run did; `changes` does not. */
+typedef struct vcr_lab_res {
+    vcr_u32 size;               /* sizeof(vcr_lab_res) */
+    vcr_u32 result;             /* VCR_LABR_*; on anything but OK no bit changed */
+    vcr_u32 bits;               /* the lab bits now */
+    vcr_u32 before;             /* the bits when the request arrived */
+    vcr_u32 changes;            /* times the bits changed since the DLL loaded */
+    vcr_u32 targets;            /* targets decided (once per context and target) */
+    vcr_u32 rt_tiled, rt_refused;   /* their colour buffers: tiled / asked and refused */
+    vcr_u32 z_tiled, z_refused;     /* their aux (Z) buffers, the same */
+    vcr_u32 writes_tiled;       /* target writes that carried a tiled word (every DP2,
+                                 * Clear2, SETRENDERTARGET) */
+    vcr_u32 last_why;           /* VCR_TILED_WHY_* of the last refusal, 0 = none */
+    vcr_u32 last_off, last_pitch, last_rows;    /* the buffer it refused */
+    vcr_u32 warn[VCR_LABW_COUNT];   /* [VCR_LABW_*]: CPU/2D accesses to a tiled buffer that
+                                     * see the wrong layout - any of them disqualifies the
+                                     * run's pictures ([0] unused) */
+    vcr_u32 regions;            /* tiled buffers the warnings know of now */
+    vcr_u32 whole_fills;        /* fills of one value over every byte of the tiled buffers
+                                 * they touch: the same bytes either way, no warning */
+    vcr_u32 untracked;          /* decisions the counters or the warnings could not keep
+                                 * (a context's record full, the region table full): when
+                                 * not 0, the counts above are short */
+    vcr_u32 contexts;           /* Direct3D contexts open now (a change waits for 0) */
+    vcr_u32 owner_pid;          /* the Glide program holding the board, 0 = none */
+} vcr_lab_res;
+VCR_STATIC_ASSERT(lab_req_size, sizeof(vcr_lab_req) == 16);
+VCR_STATIC_ASSERT(lab_res_size, sizeof(vcr_lab_res) == 96);
 
 #endif /* VCR_IOCTL_H */

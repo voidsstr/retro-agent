@@ -231,6 +231,74 @@ TEST(the_fifo_guard_ioctl_escape_and_structs) {
     CHECK_EQ_U(OFF(vcr_fifo_slot, forgotten), 12);
 }
 
+/* the tiled buffer lab (MEASUREMENT ONLY, display/vcrdd_lab.c): escape +14,
+ * event 514 'what' 24 - past the codes M0.1 gave G01 (+12, 'what' 2-6) and
+ * past those it holds for G02/G03 (+13, 'what' 7-23); no IOCTL, no Diag bit,
+ * no vcr_info field. vcrctl lab speaks these structs, so every field's offset
+ * is pinned: two swapped fields keep the size and turn an older vcrctl's
+ * "refused" into "tiled". On its branch the checks against G01's names were
+ * #ifdef tripwires for the rebase onto G01; on master (G01, G03 and G02's
+ * reservations all landed) they are unconditional - the lab's 'what' is the
+ * one right after G03's block, the next free one right after it, and its
+ * escape is not G02's */
+TEST(the_tiled_lab_escape_what_and_structs) {
+    CHECK_EQ_U(VCR_ESC_LAB, VCR_ESC_BASE + 14);
+    CHECK_EQ_U(VCR_ESC_LAB, 0x5643000eu);
+    CHECK(VCR_ESC_LAB != VCR_ESC_BASE + 13, "+13 stays G02's (VCR_ESC_ENGINE_FAULT)");
+    CHECK(VCR_ESC_LAB != VCR_ESC_FIFO && VCR_ESC_LAB != VCR_ESC_CLOCK &&
+          VCR_ESC_LAB != VCR_ESC_2D_STATS && VCR_ESC_LAB > VCR_ESC_FIFO, "a new escape");
+    CHECK_EQ_U(VCR_DDE_LAB, 24u);
+    CHECK_EQ_U(VCR_LAB_TILED_Z, 0x1u);
+    CHECK_EQ_U(VCR_LAB_TILED_RT, 0x2u);
+    CHECK_EQ_U(VCR_LAB_MASK, 0x3u);
+    CHECK(VCR_LABR_OK == 0u && VCR_LABR_NOT_VSA100 != VCR_LABR_BAD_VALUE &&
+          VCR_LABR_BAD_MASK != VCR_LABR_BAD_SIZE && VCR_LABR_BAD_RESERVED != VCR_LABR_BAD_VALUE,
+          "distinct answers");
+    /* the answers vcrctl turns into its exit codes: 0 OK, 1 NOT_VSA100, 3 BUSY */
+    CHECK_EQ_U(VCR_LABR_BAD_SIZE, 1u);
+    CHECK_EQ_U(VCR_LABR_BAD_MASK, 2u);
+    CHECK_EQ_U(VCR_LABR_BAD_VALUE, 3u);
+    CHECK_EQ_U(VCR_LABR_BAD_RESERVED, 4u);
+    CHECK_EQ_U(VCR_LABR_NOT_VSA100, 5u);
+    CHECK_EQ_U(VCR_LABR_BUSY, 6u);
+    CHECK(VCR_DDE_LAB < VCR_DDE_NEXT_FREE, "the lab's 'what' is not the next free one");
+    CHECK(VCR_DDE_LAB > VCR_DDE_G03_LAST, "the lab's 'what' is past G02/G03's");
+    CHECK_EQ_U(VCR_DDE_LAB, VCR_DDE_G03_LAST + 1);
+    CHECK_EQ_U(VCR_DDE_NEXT_FREE, VCR_DDE_LAB + 1);
+    CHECK(VCR_ESC_LAB != VCR_RESERVED_ESC_G02, "the lab's escape is not G02's");
+    CHECK(VCR_LABE_BITS != VCR_LABE_TARGET && VCR_LABE_TARGET != VCR_LABE_CPU, "distinct lines");
+    CHECK(VCR_LABT_LINEAR == 0u && VCR_LABT_TILED == 1u && (VCR_LABT_REFUSED & 0xfu) == 0u,
+          "a refusal code carries its reason in the low nibble");
+    CHECK_EQ_U(VCR_LABW_COUNT, 4u);
+    CHECK_EQ_U(sizeof(vcr_lab_req), 16);
+    CHECK_EQ_U(OFF(vcr_lab_req, mask), 4);
+    CHECK_EQ_U(OFF(vcr_lab_req, value), 8);
+    CHECK_EQ_U(OFF(vcr_lab_req, reserved), 12);
+    CHECK_EQ_U(sizeof(vcr_lab_res), 96);
+    CHECK_EQ_U(OFF(vcr_lab_res, size), 0);
+    CHECK_EQ_U(OFF(vcr_lab_res, result), 4);
+    CHECK_EQ_U(OFF(vcr_lab_res, bits), 8);
+    CHECK_EQ_U(OFF(vcr_lab_res, before), 12);
+    CHECK_EQ_U(OFF(vcr_lab_res, changes), 16);
+    CHECK_EQ_U(OFF(vcr_lab_res, targets), 20);
+    CHECK_EQ_U(OFF(vcr_lab_res, rt_tiled), 24);
+    CHECK_EQ_U(OFF(vcr_lab_res, rt_refused), 28);
+    CHECK_EQ_U(OFF(vcr_lab_res, z_tiled), 32);
+    CHECK_EQ_U(OFF(vcr_lab_res, z_refused), 36);
+    CHECK_EQ_U(OFF(vcr_lab_res, writes_tiled), 40);
+    CHECK_EQ_U(OFF(vcr_lab_res, last_why), 44);
+    CHECK_EQ_U(OFF(vcr_lab_res, last_off), 48);
+    CHECK_EQ_U(OFF(vcr_lab_res, last_pitch), 52);
+    CHECK_EQ_U(OFF(vcr_lab_res, last_rows), 56);
+    CHECK_EQ_U(OFF(vcr_lab_res, warn), 60);
+    CHECK_EQ_U(sizeof(((vcr_lab_res *)0)->warn), 4u * VCR_LABW_COUNT);
+    CHECK_EQ_U(OFF(vcr_lab_res, regions), 76);
+    CHECK_EQ_U(OFF(vcr_lab_res, whole_fills), 80);
+    CHECK_EQ_U(OFF(vcr_lab_res, untracked), 84);
+    CHECK_EQ_U(OFF(vcr_lab_res, contexts), 88);
+    CHECK_EQ_U(OFF(vcr_lab_res, owner_pid), 92);
+}
+
 /* the allocation table's event ids (vcr_events.h): G01's three, and one
  * case per id - two entries sharing a code are a "duplicate case value"
  * compile error here, so a colliding design cannot land unnoticed (the
@@ -312,6 +380,8 @@ static unsigned dde_owner(unsigned what)
         return 102;
     case VCR_DDE_G03_FIRST ... VCR_DDE_G03_LAST:
         return 103;
+    case VCR_DDE_LAB:
+        return 200;                     /* the tiled buffer lab (measurement only) */
     }
     return 0;
 }
@@ -328,7 +398,10 @@ TEST(every_514_what_has_one_owner) {
     CHECK_EQ_U(VCR_DDE_G02_FIRST, 7u);
     CHECK(VCR_DDE_G02_LAST - VCR_DDE_G02_FIRST + 1 >= 9, "G02.md's nine codes fit its block");
     CHECK_EQ_U(VCR_DDE_G03_FIRST, VCR_DDE_G02_LAST + 1);
-    CHECK_EQ_U(VCR_DDE_NEXT_FREE, VCR_DDE_G03_LAST + 1);
+    /* the tiled buffer lab took the code after G03's block (it was the next
+     * free one); old value before the lab: NEXT_FREE = G03_LAST + 1 */
+    CHECK_EQ_U(VCR_DDE_LAB, VCR_DDE_G03_LAST + 1);
+    CHECK_EQ_U(VCR_DDE_NEXT_FREE, VCR_DDE_LAB + 1);
     CHECK_EQ_U(dde_owner(0), 0);
     for (w = 1; w < VCR_DDE_NEXT_FREE; w++)
         CHECK(dde_owner(w) != 0, "every code below the next free one has an owner");
@@ -338,6 +411,7 @@ TEST(every_514_what_has_one_owner) {
     /* G03's residue read is the first code of its block (it shipped as 7, inside G02's) */
     CHECK_EQ_U(VCR_DDE_G03_RESIDUE, VCR_DDE_G03_FIRST);
     CHECK_EQ_U(dde_owner(VCR_DDE_G03_RESIDUE), 103);
+    CHECK_EQ_U(dde_owner(VCR_DDE_LAB), 200);
 }
 
 /* the name an event id carries in the table, NULL when it has none */
@@ -364,7 +438,7 @@ TEST(the_reserved_codes_stay_reserved) {
     static const unsigned escs[] = {
         VCR_ESC_INFO, VCR_ESC_LOG_READ, VCR_ESC_LOG_MARK, VCR_ESC_REG, VCR_ESC_PCI,
         VCR_ESC_SNAPSHOT, VCR_ESC_BOOT_OK, VCR_ESC_DD_STATS, VCR_ESC_RESET_ENGINE,
-        VCR_ESC_2D_STATS, VCR_ESC_CLOCK, VCR_ESC_FIFO,
+        VCR_ESC_2D_STATS, VCR_ESC_CLOCK, VCR_ESC_FIFO, VCR_ESC_LAB,
     };
     const char *n;
     unsigned i;
@@ -396,6 +470,7 @@ MUNIT_MAIN("vcr-kmd HWCEXT ABI", {
     RUN(the_clut_read_kind_leaves_the_reg_op_as_it_was);
     RUN(every_vcr_info_flag_owns_one_bit);
     RUN(the_d3d_switch_words_are_appended_to_vcr_info);
+    RUN(the_tiled_lab_escape_what_and_structs);
     RUN(the_fifo_guard_ioctl_escape_and_structs);
     RUN(the_d3d_plan_event_ids_are_allocated_once);
     RUN(every_d3dsafe_bit_has_one_owner);

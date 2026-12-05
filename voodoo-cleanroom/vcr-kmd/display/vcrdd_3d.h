@@ -31,6 +31,9 @@ typedef struct vcr3d_target {
     ULONG width, height;
     ULONG fmt;                      /* VCR_RT_16 / VCR_RT_32 (vcr_rtfmt.h; 32: VSA-100 only);
                                      * 0: no target - nothing is drawn */
+    ULONG col_word, aux_word;       /* the tiled buffer lab's stride words (vcrdd_lab.c,
+                                     * vcr_tiled.h); 0 = linear, the proven write - always,
+                                     * unless an operator armed the lab */
 } vcr3d_target;
 
 typedef struct vcr3d_regs {
