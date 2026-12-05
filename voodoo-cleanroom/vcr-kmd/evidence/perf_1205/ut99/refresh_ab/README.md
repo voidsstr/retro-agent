@@ -35,6 +35,8 @@ box's best at the title's target. The value goes into UT 436's `UnrealTournament
 `Voodoo.ini`, and into Unreal Gold's `Unreal.ini`. A box with no measured rate keeps the
 staged 60Hz. Test: `tests/native/test_gameres.c::t_ue1_glidedrv_gets_the_tubes_best_rate`.
 
+**Verified after the fix** (`after_fix/`): agent 1.101.1 was published, and `.124` updated at a `RESTART`. Its startup GAMERES pass changed 3 values: UT 436's `UnrealTournament.ini` and `Voodoo.ini`, and Unreal Gold's `Unreal.ini`, all to `RefreshRate=100Hz`. It reported `verify ok=88 wrong=0` with no command from us. UTbench was then run as played: vsync on and no bench ini knobs. It gave **62.31 fps avg, 39.78 min, 90.14 max** (2937 frames), against arm A's 55.36 / 60.71 max.
+
 Files: `results.csv` (the bench rows, knobs in the `engine` column), `arm_X.log` (the bench's
 own log, including the ini restore read-back), and `game_log_arm_X.log` (UT's `bench.log` for
 that arm).
