@@ -39,6 +39,7 @@
 #include "../include/vcr_fog.h"
 #include "../include/vcr_fifoguard.h"  /* the stale command FIFO guard (G01) */
 #include "../include/vcr_3dseq.h"      /* the Direct3D baseline's residue rule (G03) */
+#include "../include/vcr_legacyrs.h"
 
 /* the DX5 execute buffer's last instruction (d3dtypes.h D3DOP_EXIT) */
 #define VCR_D3DOP_EXIT 11
@@ -1546,6 +1547,18 @@ static void set_rs(dp2walk *w, DWORD st, DWORD v, LPDWORD rstates)
     if (c->rs[st] != v || st == D3DRENDERSTATE_TEXTUREHANDLE) {
         c->rs[st] = v;
         c->dirty = 1;
+    }
+    {
+        /* DirectX 5's texture render states (TEXTUREMAG/MIN, TEXTUREADDRESS/U/V)
+         * onto stage 0, which is all the HAL draws from: without this every
+         * DX5 title (Jedi Knight, MotS) drew point-sampled (vcr_legacyrs.h) */
+        unsigned long ts_st[VCR_LEGACYRS_MAX], ts_v[VCR_LEGACYRS_MAX];
+        int k, n = vcr_legacy_rs_to_tss(st, v, ts_st, ts_v);
+        for (k = 0; k < n; k++)
+            if (ts_st[k] < TSS_MAX && c->tss[ts_st[k]] != ts_v[k]) {
+                c->tss[ts_st[k]] = ts_v[k];
+                c->dirty = 1;
+            }
     }
 }
 
