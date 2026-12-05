@@ -123,3 +123,44 @@ so nothing was changed.**
     reuses stale arguments on a disable. That is cosmetic, not a mode.
 - Not covered: Direct3D titles render on the D3D HAL, which is single-chip by design in
   vcr-kmd. SLI applies to Glide and to OpenGL through our ICD.
+
+## Quake III, System Shock 2, Jedi Knight: screenshots and frame rates (2026-12-05 afternoon)
+
+Same stack as above (vcr-kmd vcrmp fda1b8c9 / vcrdd 95678704, h5 Glide 07c96fd9, ICD 0.1.84),
+4-chip SLI cfg 5, AA off, vsync on.
+
+### Quake III: colours are right on the monitor output (`q3_recheck/`)
+- `lan_check` shot + timedemo: PASS, **67.1 fps** at 1024x768 fullscreen (vsync on; 93.3 off,
+  above). Engine shots `20261205_135523/q3/`.
+- An engine screenshot is read back from the frame the engine drew, so a colour fault in the
+  SCANOUT (gamma/CLUT) would not show in it. So the scanned-out frame was read too:
+  `vcrctl fbshot --probe` (vcrprobe.sys, no escape, no GDI; `start /high`) during a looping
+  `demo four`. **`q3_scanout_1.png` is Quake III as sent to the monitor: normal colours, not a
+  negative.** `q3_scanout_2.png` is the desktop: `start /high` opened a console that took the
+  focus and ioquake3 minimised (use `start /min` next time). The game then ran its scripted `quit`
+  and the desktop came back at 1024x768x32@100.
+- The inverted colours the user saw at the start were not reproduced on this stack, in the
+  engine's frame or at the scanout.
+
+### System Shock 2 straight after Quake III (`ss2/`)
+- Staged launcher, new game, 64.9 s in the opening tram ride. GDI frames
+  `afterq3_04_ingame_*.png` match the clean reference (`../ss2_1204/compare/`, left panel). The
+  G03 "lightmaps only" state that Quake II leaves did not occur after Quake III.
+- **21.81 fps** at 1024x768x16@100 (`ring_afterq3.tsv`: 1416 flips, 1,496,882 triangles). As
+  measured on 12-04, the frame time is GPU fill on one chip through the HAL's linear buffers
+  (`../ss2_1204/INDEX.md` §2).
+
+### Jedi Knight (`jk/`)
+- Staged launcher, then the player OK, Single Player, New Game, skip the cutscene: the level runs
+  **fullscreen 1024x768x16@100**, the 3D view at full size.
+- The game's own F12 (`JSHOT%03d.BMP`; SCREENSHOT is control function 40, bound to DIK 88 =
+  F12) writes the frame it rendered: `jk_ingame_000.png`, `_001`, `_sbb0`. GDI also caught one
+  (`jk_09_gdi.png`).
+- **Textures were point-sampled** in every frame, and every combine in the ring logged
+  textureMode `..09` (no MIN/MAG filter bit). Cause: **our HAL read only texture STAGE states**,
+  and a DirectX 5 game sets its filter with `D3DRENDERSTATE_TEXTUREMAG/MIN`. Fixed on branch
+  `worktree-d3dlegacy` (`include/vcr_legacyrs.h`, set_rs). Not yet on silicon.
+- `bSysBackbuffer` A/B, same scene: 1 = 1392 flips / 62.4 s = **22.3 fps**
+  (`ring_jk_sysbb1.tsv`, including two F12 saves); 0 = 1230 / 53.7 s = **22.9 fps**
+  (`ring_jk_sysbb0.tsv`). No difference. `bSysBackbuffer` is left at 0. About 280 triangles a
+  frame, so Jedi Knight is fill-bound like SS2.
