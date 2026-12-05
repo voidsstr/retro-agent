@@ -28,3 +28,11 @@ def test_set_lines_go_into_the_batch_and_the_row():
     assert 'extra_env = [f"set {kv}" for kv in env_kv]' in s
     assert '+ extra_env +' in s
     assert 'rec["extra_env"] = list(env_kv)' in s
+
+
+def test_rtcw_soak_shots_are_read_from_the_servers_mod_dir():
+    """RtCW follows the server's fs_game (omnibot) - the 12-05 soak's shots
+    were in omnibot\\screenshots while the harness looked in main\\."""
+    s = text()
+    assert 'serve_mod = "omnibot"' in s
+    assert r'p["shots"] = rf"{self.root}\{self.serve_mod}\screenshots"' in s

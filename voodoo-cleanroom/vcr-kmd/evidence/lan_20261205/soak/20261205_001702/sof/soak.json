@@ -1,0 +1,97 @@
+{
+ "title": "sof",
+ "phase": "soak",
+ "env": {
+  "FR_ASPECT": "4:3",
+  "FR_BPP": "32",
+  "FR_DESK_H": "768",
+  "FR_DESK_W": "1024",
+  "FR_DOSFULLRES": "original",
+  "FR_EDID": "1",
+  "FR_FOV": "90",
+  "FR_GLIDE": "1",
+  "FR_GLIDEDEV": "VEN_121A&DEV_0009&SUBSYS_0001121A&REV_01",
+  "FR_H": "768",
+  "FR_H43": "768",
+  "FR_HZ": "100",
+  "FR_HZ43": "100",
+  "FR_HZQ2": "100",
+  "FR_HZQ2WIDE": "100",
+  "FR_HZQ3": "100",
+  "FR_HZSRC": "edid",
+  "FR_HZW": "100",
+  "FR_LIVE_H": "768",
+  "FR_LIVE_W": "1024",
+  "FR_MON": "CPD-G200",
+  "FR_NATIVE_H": "768",
+  "FR_NATIVE_W": "1024",
+  "FR_PANEL": "CRT",
+  "FR_Q2MODE": "6",
+  "FR_Q2WIDE": "6",
+  "FR_Q3MODE": "6",
+  "FR_SE1HZ": "100",
+  "FR_UE1DEV": "GlideDrv.GlideRenderDevice",
+  "FR_W": "1024",
+  "FR_W43": "1024",
+  "FR_WIDE": "0"
+ },
+ "t0": "2026-12-05 00:19:25",
+ "command": "SoF.exe +set gl_mode 6 +set logfile 2 +exec lancheck.cfg",
+ "keys_sent": [
+  "F10@41s:OK",
+  "F10@53s:OK",
+  "F10@65s:OK",
+  "F10@71s:OK",
+  "F9@71s:OK"
+ ],
+ "seconds": 77.0,
+ "gl_renderer": "Mesa Glide v0.62 Voodoo5 6000 (tm)",
+ "errors": [
+  "ERROR: Please insert the SOF CD and try again."
+ ],
+ "connected": true,
+ "maps_loaded": 0,
+ "mode": "1024x768 (mode 6)",
+ "log_bytes": 3482,
+ "error_windows": [],
+ "shots": [
+  {
+   "file": "sof_soak_sof16.png",
+   "stats": [
+    1024,
+    768,
+    0.5,
+    8.2
+   ]
+  },
+  {
+   "file": "sof_soak_sof17.png",
+   "stats": [
+    1024,
+    768,
+    0.5,
+    8.2
+   ]
+  },
+  {
+   "file": "sof_soak_sof18.png",
+   "stats": [
+    1024,
+    768,
+    0.5,
+    8.2
+   ]
+  },
+  {
+   "file": "sof_soak_sof19.png",
+   "stats": [
+    1024,
+    768,
+    0.5,
+    8.2
+   ]
+  }
+ ],
+ "agent_alive": true,
+ "verdict": "FAIL: log errors"
+}

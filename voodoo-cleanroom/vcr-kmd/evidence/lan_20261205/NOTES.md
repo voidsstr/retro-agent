@@ -49,3 +49,14 @@ page-flips. So the picture itself has not been seen.
 
 The game ignores ALT+F4. Ending it with PROCKILL restores the desktop, but the game
 saves its settings only through Quit -> Yes.
+
+## Multiplayer soak, 60 s each against the host's servers (`soak/20261205_001702/`)
+
+| title | verdict | note |
+|---|---|---|
+| RtCW MP | **renders, joined** (harness said FAIL) | played mp_base with Omni-Bot bots and wrote four shots; `rtcw/rtcw_soak.jpg` is one of them. The server runs `fs_game omnibot`, so the client writes to `omnibot\screenshots` while the harness looked in `main\`. Fixed in lan_check (`serve_mod`), with a test. |
+| Soldier of Fortune | FAIL: "Please insert the SOF CD" | Not the driver. .124 has three disc drives: D: (Generic DVD-ROM SCSI) holds **SYSTEMSHOCK2** from the SS2 work, E: (WinCDEmu) holds SOF, F: holds JEDIACAD_1. SoF's CD token reads MCI cdaudio, whose default device is the first CD drive. Likely cause, **unproven**: the SS2 disc on D: was left mounted on purpose. |
+| SoF II MP | PASS | |
+| Jedi Academy MP | PASS | |
+| Deathmatch Classic | PASS | |
+| TFC | PASS | |

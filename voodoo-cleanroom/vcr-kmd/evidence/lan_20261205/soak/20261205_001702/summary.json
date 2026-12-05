@@ -1,0 +1,50 @@
+[
+ {
+  "title": "rtcw",
+  "phase": "soak",
+  "verdict": "FAIL: no screenshot",
+  "fps": null,
+  "renderer": "Mesa Glide v0.62 Voodoo5 6000 (tm)",
+  "mode": "1024x768 fullscreen"
+ },
+ {
+  "title": "sof",
+  "phase": "soak",
+  "verdict": "FAIL: log errors",
+  "fps": null,
+  "renderer": "Mesa Glide v0.62 Voodoo5 6000 (tm)",
+  "mode": "1024x768 (mode 6)"
+ },
+ {
+  "title": "sof2",
+  "phase": "soak",
+  "verdict": "PASS",
+  "fps": null,
+  "renderer": "Mesa Glide v0.62 Voodoo5 6000 (tm)",
+  "mode": "1024x768 fullscreen"
+ },
+ {
+  "title": "jka",
+  "phase": "soak",
+  "verdict": "PASS",
+  "fps": null,
+  "renderer": "Mesa Glide v0.62 Voodoo5 6000 (tm)",
+  "mode": "1024x768 fullscreen"
+ },
+ {
+  "title": "dmc",
+  "phase": "soak",
+  "verdict": "PASS",
+  "fps": null,
+  "renderer": null,
+  "mode": null
+ },
+ {
+  "title": "tfc",
+  "phase": "soak",
+  "verdict": "PASS",
+  "fps": null,
+  "renderer": null,
+  "mode": null
+ }
+]

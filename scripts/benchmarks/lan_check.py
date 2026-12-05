@@ -439,6 +439,7 @@ class RTCW(IdTech3):
     mod = "Main"
     exe = "WolfMP.exe"
     port = 27963
+    serve_mod = "omnibot"   # the server's fs_game; the client follows it
     demo = None
     homepath = "root"
     map_cycle = ["mp_beach", "mp_village", "mp_assault", "mp_base", "mp_depot", "mp_sub",
@@ -466,6 +467,12 @@ class RTCW(IdTech3):
         # RtCW names its console log rtcwconsole.log, not qconsole.log
         p = await super().paths(box)
         p["log"] = rf"{self.root}\{self.mod}\rtcwconsole.log"
+        # The fleet's RtCW server runs Omni-Bot as fs_game omnibot
+        # (scripts/game-servers/rtcw/server.cfg), and a client that joins it
+        # switches to that game directory, so its screenshots land in
+        # <root>\omnibot\screenshots - the 2026-12-05 soak wrote four there and
+        # read "FAIL: no screenshot" looking in main\.
+        p["shots"] = rf"{self.root}\{self.serve_mod}\screenshots"
         return p
 
 
