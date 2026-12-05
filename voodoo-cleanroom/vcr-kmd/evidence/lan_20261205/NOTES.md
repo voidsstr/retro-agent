@@ -103,3 +103,23 @@ The launcher (T2-Glide3 v1.0) renders cleanly. START GAME opens Glide in 4-chip 
   NVIDIA driver is broken. It is not the staging.
 - .243 (Win98) has JK gated by an operator override, and the new launcher is
   `min_os win2k` anyway.
+
+## 4 chips on, FSAA off: checked 2026-12-05 (`3dfxctl_report_1205.txt`)
+
+The user asked for all four chips enabled and FSAA off. **That is already how the box is set,
+so nothing was changed.**
+
+- `3dfxctl /report`: Voodoo5 6000, **4 chips (Glide told 4)**, 64 MB per chip.
+  `SSTH3_SLI_AA_CONFIGURATION` = **5** (4-chip SLI, no AA) in
+  `Services\3dfxvs\Device0\glide`, the only key our Glide reads.
+  `Diag\SliAA` = 0, so the kernel refuses any AA request. `overrides found: 0`: no HKCU/env
+  override, and no staged launcher sets an SLI/AA value (case-insensitive grep of the library's
+  `.bat` files).
+- `sli_chips 0` at the desktop is expected. SLI is enabled when Glide opens and torn down when
+  it closes.
+- In-game proof from the rings: every `SLI_AA_REQUEST` enable logged this session reads
+  **`4 chips, analog 1, sample 0`** (Turok 2, the Q3/Q2/CS runs). sample 0 = no AA.
+  - The disable lines print garbage for analog/bpp (`analog 543515497`). The log formatter
+    reuses stale arguments on a disable. That is cosmetic, not a mode.
+- Not covered: Direct3D titles render on the D3D HAL, which is single-chip by design in
+  vcr-kmd. SLI applies to Glide and to OpenGL through our ICD.

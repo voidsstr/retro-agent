@@ -1,0 +1,36 @@
+3dfx Control Panel 2.1.2 report
+lane: vcr-kmd (our stack)
+adapter: vcr-kmd Voodoo 5 6000 (open driver)
+card: 3dfx Voodoo5 6000 device 0009, 4 chips (Glide told 4), 64 MB per chip; desktop 1024x768x32@100; sli_chips 0; boot_good 1; mon_src 1; nmodes 204
+glide exclusive owner pid: 0
+2d flags: 0xd (engine 1 text 0 pattern 1 line 1), report 108 bytes
+desktop: current 1024x768x32@100, saved 1024x768x32@100
+glide key: HKLM\SYSTEM\CurrentControlSet\Services\3dfxvs\Device0\glide (3dfxvs\Device0 exists)
+system glide3x.dll: C:\WINDOWS\system32\glide3x.dll, guard 1, trace 1
+system ICD: C:\WINDOWS\system32\retroicd.dll voodoo-cleanroom 0.1.84
+splash plugin: C:\WINDOWS\system32\3dfxspl3.dll
+Diag\SliAA: 0
+clock: chip 0 166806 kHz (pllCtrl1 0000e721), stock 166806 kHz (0000e721)
+  chip 1: 50113 kHz (00000c01) - takes chip 0's clock at every SLI enable
+  chip 2: 50113 kHz (00000c01) - takes chip 0's clock at every SLI enable
+  chip 3: 50113 kHz (00000c01) - takes chip 0's clock at every SLI enable
+clock at logon: off
+settings:
+  Vertical sync                HKCU\Environment                   FX_GLIDE_SWAPINTERVAL = 1  NOTE: The system environment also has FX_GLIDE_SWAPINTERVAL=1: it applies whenever this is Default. The Glide key also has FX_GLIDE_SWAPINTERVAL=0, but Glide reads the environment first: it reaches only a game started without the variable (one the retro agent starts). 
+  Frames queued ahead          HKCU\Environment                   FX_GLIDE_SWAPPENDINGCOUNT = (absent: the stack default)  NOTE: The Glide key also has FX_GLIDE_SWAPPENDINGCOUNT=1: Glide-only games use it when this is Default (OpenGL games never do). 
+  Fullscreen refresh rate      HKLM\SYSTEM\CurrentControlSet\Services\3dfxvs\Device0\glide FX_GLIDE_REFRESH = (absent: the stack default)
+  Mipmap dithering             HKLM\SYSTEM\CurrentControlSet\Services\3dfxvs\Device0\glide FX_GLIDE_LOD_DITHER = 1
+  16-bit alpha blending        HKLM\SYSTEM\CurrentControlSet\Services\3dfxvs\Device0\glide SSTH3_ALPHADITHERMODE = 3
+  16-bit video filter          HKLM\SYSTEM\CurrentControlSet\Services\3dfxvs\Device0\glide SSTH3_OVERLAYMODE = (absent: the stack default)
+  Glide gamma                  HKLM\SYSTEM\CurrentControlSet\Services\3dfxvs\Device0\glide SSTH3_RGAMMA|SSTH3_GGAMMA|SSTH3_BGAMMA = (absent: the stack default)
+  Lock gamma to the Glide gamma HKLM\SYSTEM\CurrentControlSet\Services\3dfxvs\Device0\glide FX_GLIDE_USE_APP_GAMMA = (absent: the stack default)
+  Skip the 3dfx splash plugin  HKCU\Environment                   FX_GLIDE_NO_PLUGIN = (absent: the stack default)
+  SLI / anti-aliasing          HKLM\SYSTEM\CurrentControlSet\Services\3dfxvs\Device0\glide SSTH3_SLI_AA_CONFIGURATION = 5
+  OpenGL gamma                 HKCU\Environment                   FX_GAMMA = (absent: the stack default)
+  OpenGL dithering             HKCU\Environment                   FX_DITHER = (absent: the stack default)
+  Texture sharpness            HKCU\Environment                   FX_LOD_BIAS = (absent: the stack default)
+  Desktop refresh rate         the display mode                   (mode) = 100
+  Text on the 2D engine        HKLM\SYSTEM\CurrentControlSet\Services\vcrmp\Diag Accel2DText = (absent: the stack default)
+  Pattern fills on the 2D engine HKLM\SYSTEM\CurrentControlSet\Services\vcrmp\Diag Accel2DPattern = (absent: the stack default)
+  Straight lines on the 2D engine HKLM\SYSTEM\CurrentControlSet\Services\vcrmp\Diag Accel2DLine = (absent: the stack default)
+overrides found: 0
