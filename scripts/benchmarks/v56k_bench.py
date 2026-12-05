@@ -934,6 +934,14 @@ class Unreal1:
         "d3d": "D3DDrv.D3DRenderDevice",
     }
 
+    # `--ini Section:Key=Value` knobs (e.g. Engine.GameEngine:CacheSizeMegs=32,
+    # GlideDrv.GlideRenderDevice:RefreshRate=100Hz). _patch_ini applies them and
+    # records what each key held BEFORE the first override; the runner calls
+    # restore_ini_overrides after every cell.
+    supports_ini_overrides = True
+    ini_overrides = None
+    _ini_override_orig = None
+
     def __init__(self, tid, name, root, exe, ini, logname, mapname, api="glide",
                  seconds=60):
         self.tid = f"{tid}:{api}"
@@ -973,6 +981,16 @@ class Unreal1:
             self.api_devices[self.api].split(".")[0] + "."
             + self.api_devices[self.api].split(".")[1]: {"UseVSync": "False"},
         }
+        if self.ini_overrides:
+            # The originals are taken ONCE, before the first override: the
+            # glide3x-fault path runs a cell twice, and a second capture would
+            # record the knob itself as the value to restore.
+            if self._ini_override_orig is None:
+                self._ini_override_orig = {
+                    sec: {k: ini_value(text, sec, k) for k in kv}
+                    for sec, kv in self.ini_overrides.items()}
+            for sec, kv in self.ini_overrides.items():
+                wanted.setdefault(sec, {}).update(kv)
         out, section = [], None
         seen = {s: set() for s in wanted}
         seen_sections = set()
@@ -992,9 +1010,13 @@ class Unreal1:
                 continue
             elif section in wanted:
                 key = st.split("=", 1)[0].strip() if "=" in st else None
-                if key and key in wanted[section]:
-                    out.append(f"{key}={wanted[section][key]}")
-                    seen[section].add(key)
+                # UE1 reads keys case-insensitively, so `cachesizemegs` must
+                # REPLACE CacheSizeMegs - an exact match would append a second
+                # key and leave which one wins to the engine.
+                hit = next((k for k in wanted[section] if key and k.lower() == key.lower()), None)
+                if hit is not None:
+                    out.append(f"{hit}={wanted[section][hit]}")
+                    seen[section].add(hit)
                     continue
             out.append(line)
         # A key the section did not carry is inserted INTO that section's first
@@ -1025,6 +1047,28 @@ class Unreal1:
              f'-seconds={self.seconds} -nosound'),
         ]
         return "\r\n".join(lines) + "\r\n"
+
+    async def restore_ini_overrides(self, box):
+        """Put every --ini key back to what it held before the first override
+        (a key that was absent is removed again), then READ IT BACK. Raises if
+        the ini cannot be read or the read-back disagrees - the runner stops."""
+        orig = self._ini_override_orig
+        if not orig:
+            return "ini knobs: none applied"
+        raw = await box.download(self.ini)
+        if raw is None:
+            raise RetroProtocolError(f"cannot read {self.ini}")
+        text = ini_set_values(raw.decode("latin-1"), orig)
+        await box.upload(self.ini, text.replace("\r\n", "\n").replace("\n", "\r\n").encode("latin-1"))
+        back = await box.download(self.ini)
+        got = back.decode("latin-1") if back is not None else ""
+        wrong = [f"{sec}:{k}" for sec, kv in orig.items() for k, v in kv.items()
+                 if ini_value(got, sec, k) != v]
+        if wrong:
+            raise RetroProtocolError("read back wrong for " + ", ".join(wrong))
+        self._ini_override_orig = None
+        return "ini knobs restored: " + " ".join(
+            f"{sec}:{k}={'(absent)' if v is None else v}" for sec, kv in orig.items() for k, v in kv.items())
 
     async def prepare(self, box, w, h, depth, env):
         await self._patch_ini(box, w, h, depth)
@@ -1423,14 +1467,17 @@ class UT99Bench(Unreal1):
         # toggle BEFORE the demo's own "2937 frames rendered in 44.19 seconds
         # ... Avg 66.44 fps" (measured 2026-09-16). The demo is the summary with
         # the most frames, and only a run of at least 500 frames counts.
+        # Min and Max ride along in the row's notes: they are the stutter signal
+        # (2026-12-05, "UT stutters once in a while") that an average hides.
         best = None
-        for m in re.finditer(r"(\d+) frames rendered in ([\d.]+) seconds\.\s*Min [\d.]+ Max [\d.]+ Avg ([\d.]+) fps", raw):
+        for m in re.finditer(r"(\d+) frames rendered in ([\d.]+) seconds\.\s*Min ([\d.]+) Max ([\d.]+) Avg ([\d.]+) fps", raw):
             frames = int(m.group(1))
             if frames >= 500 and (best is None or frames > best[0]):
-                best = (frames, float(m.group(2)), float(m.group(3)))
+                best = (frames, float(m.group(2)), float(m.group(5)), m.group(3), m.group(4))
         if not best:
             return None
-        return {"frames": best[0], "seconds": best[1], "avg_fps": best[2]}
+        return {"frames": best[0], "seconds": best[1], "avg_fps": best[2],
+                "notes": f"UTbench min {best[3]} max {best[4]} fps"}
 
     def attribution(self, raw):
         out = {}
@@ -2387,14 +2434,18 @@ async def run_one(box, title, w, h, depth, cfg, glide_key, args, versions=None):
     env = {"SSTH3_SLI_AA_CONFIGURATION": str(cfg), "FX_GLIDE_SWAPINTERVAL": "0"}
     extra = dict(e.split("=", 1) for e in (getattr(args, "env", None) or []))
     env.update(extra)
+    ini = parse_ini_args(getattr(args, "ini", None))
+    if ini:
+        title.ini_overrides = ini
     await title.prepare(box, w, h, depth, env)
     # prepare() may have MEASURED the identity (Quake II probes 3dfxgl.dll);
     # the row was built before that, so refresh it - the class default
     # "opengl-minigl" reached a row that ran on the Mesa ICD this way.
     row["api"] = getattr(title, "api", row["api"])
     row["engine"] = getattr(title, "engine", row["engine"])
-    if extra:   # an A/B knob belongs to the row, not to the operator's memory
-        row["engine"] += " [env " + " ".join(f"{k}={v}" for k, v in extra.items()) + "]"
+    tag = knob_tag(extra, ini)
+    if tag:     # an A/B knob belongs to the row, not to the operator's memory
+        row["engine"] += " " + tag
     await graceful_kill(box, title.proc)
     await asyncio.sleep(2)
 
@@ -2636,6 +2687,102 @@ async def run_one(box, title, w, h, depth, cfg, glide_key, args, versions=None):
 # campaign
 # --------------------------------------------------------------------------- #
 
+INI_ARG_RE = re.compile(r"([^:=\[\]\s][^:=\[\]]*):([^:=\[\]\s][^:=\[\]]*)=([^\[\]]*)")
+
+
+def parse_ini_args(items):
+    """`--ini Section:Key=Value` (repeatable) -> {section: {key: value}}.
+
+    Strict on purpose: a knob that is malformed and quietly dropped is an A/B
+    arm measured WITHOUT its variable while its row says otherwise."""
+    out = {}
+    for it in items or []:
+        m = INI_ARG_RE.fullmatch(str(it).strip())
+        if not m:
+            raise ValueError(f"--ini {it!r}: expected Section:Key=Value, e.g. "
+                             "Engine.GameEngine:CacheSizeMegs=32")
+        out.setdefault(m.group(1).strip(), {})[m.group(2).strip()] = m.group(3).strip()
+    return out
+
+
+def ini_value(text, section, key):
+    """The value of `key` in the FIRST copy of [section] (the copy UE1 reads),
+    or None when the section or the key is absent. Keys compare
+    case-insensitively, as UE1 reads them."""
+    sec = None
+    first_seen = set()
+    for line in text.splitlines():
+        st = line.strip()
+        if st.startswith("[") and st.endswith("]"):
+            if sec is not None:
+                first_seen.add(sec)
+            sec = st[1:-1]
+            continue
+        if sec == section and section not in first_seen and "=" in st:
+            k, v = st.split("=", 1)
+            if k.strip().lower() == key.lower():
+                return v.strip()
+    return None
+
+
+def ini_set_values(text, values):
+    """Set {section: {key: value}} in the FIRST copy of each section; a value
+    of None removes the key. A key the section lacks is inserted under its
+    header; a section that is missing is appended."""
+    lines = text.splitlines()
+    out, sec, done_secs = [], None, set()
+    pending = {s: dict(kv) for s, kv in values.items()}
+    for line in lines:
+        st = line.strip()
+        if st.startswith("[") and st.endswith("]"):
+            if sec in pending and sec not in done_secs:
+                out += [f"{k}={v}" for k, v in pending[sec].items() if v is not None]
+                pending[sec] = {}
+                done_secs.add(sec)
+            elif sec is not None:
+                done_secs.add(sec)
+            sec = st[1:-1]
+            out.append(line)
+            continue
+        if sec in pending and sec not in done_secs and "=" in st:
+            k = st.split("=", 1)[0].strip()
+            hit = next((kk for kk in pending[sec] if kk.lower() == k.lower()), None)
+            if hit is not None:
+                v = pending[sec].pop(hit)
+                if v is not None:
+                    out.append(f"{k}={v}")
+                continue
+        out.append(line)
+    if sec in pending and sec not in done_secs:
+        out += [f"{k}={v}" for k, v in pending[sec].items() if v is not None]
+        pending[sec] = {}
+    for s, kv in pending.items():
+        left = {k: v for k, v in kv.items() if v is not None}
+        if left and s not in done_secs and s != sec:
+            out.append(f"[{s}]")
+            out += [f"{k}={v}" for k, v in left.items()]
+    return "\r\n".join(out) + "\r\n"
+
+
+def knob_tag(env_extra, ini):
+    """The A/B knobs a cell runs with, in the form the row's `engine` carries
+    them. It is part of the RESUME KEY: until 2026-12-05 the key ignored the
+    knobs, so a cell measured with one value made a later run with ANOTHER
+    value in the same outdir skip that cell as "already measured"."""
+    parts = []
+    if env_extra:
+        parts.append("[env " + " ".join(f"{k}={v}" for k, v in env_extra.items()) + "]")
+    flat = [(sec, k, v) for sec, kv in (ini or {}).items() for k, v in kv.items()]
+    if flat:
+        parts.append("[ini " + " ".join(f"{sec}:{k}={v}" for sec, k, v in flat) + "]")
+    return " ".join(parts)
+
+
+def row_knobs(engine):
+    """The knob tag a recorded row was measured with (see knob_tag)."""
+    return " ".join(re.findall(r"\[(?:env|ini) [^\]]*\]", engine or ""))
+
+
 def load_done(csv_path):
     done = set()
     rows = []
@@ -2645,7 +2792,8 @@ def load_done(csv_path):
                 rows.append(r)
                 if r.get("status") == "ok":
                     done.add((r["title"], r.get("api", ""), r["res"],
-                              r["colordepth"], r["aa_cfg"]))
+                              r["colordepth"], r["aa_cfg"],
+                              row_knobs(r.get("engine", ""))))
     return done, rows
 
 
@@ -2748,6 +2896,14 @@ async def amain(args):
         await quiesce(box)
 
     titles = [TITLES[t](api) if api else TITLES[t]() for t, api in args.titles]
+    env_extra = dict(e.split("=", 1) for e in (getattr(args, "env", None) or []))
+    ini = parse_ini_args(getattr(args, "ini", None))
+    if ini:
+        cannot = [t.tid for t in titles if not getattr(t, "supports_ini_overrides", False)]
+        if cannot:
+            log(f"REFUSING: --ini given, but {', '.join(cannot)} cannot apply ini "
+                "knobs - its rows would claim a variable the run never had")
+            return 2
     if not args.allow_hazards:
         for c in [c for c in args.configs if c in HAZARD_CONFIGS]:
             log(f"cfg {c} EXCLUDED (measured killer): {HAZARD_CONFIGS[c]}")
@@ -2829,7 +2985,8 @@ async def amain(args):
             append_row(csv_path, row)
             continue
 
-        key = (t.name, getattr(t, "api", ""), f"{w}x{h}", str(d), str(c))
+        key = (t.name, getattr(t, "api", ""), f"{w}x{h}", str(d), str(c),
+               knob_tag(env_extra, ini))
         if args.resume and key in done:
             log(f"[{i}/{len(matrix)}] skip (already measured) {key}")
             continue
@@ -2860,6 +3017,23 @@ async def amain(args):
         if checked.get(t.tid) and not row.get("notes"):
             row["notes"] = checked[t.tid]
         append_row(csv_path, row)
+
+        # An --ini knob is put back after EVERY cell, whatever happened to it
+        # (a launch that failed never reaches the title's own cleanup). A knob
+        # left in the game's ini would silently ride into every later run of
+        # this title, which records no knob at all.
+        restore = getattr(t, "restore_ini_overrides", None)
+        if restore is not None and getattr(t, "ini_overrides", None):
+            try:
+                log(f"    {await restore(box)}")
+            except Exception as e:
+                log(f"!! INI KNOBS NOT RESTORED in {getattr(t, 'ini', '?')}: "
+                    f"{type(e).__name__}: {e}")
+                log("   Every later run of this title would inherit them, so "
+                    "stopping here. The staged copy is beside it as .v56kbak.")
+                if not await agent_alive(box):
+                    log("AGENT IS NOT ANSWERING - that is why; it needs restarting on the machine.")
+                return 5
 
         # A wedged fullscreen Glide context can take the agent process with it,
         # and on XP nothing restarts it - the Run key only fires at logon.  So
@@ -2932,6 +3106,11 @@ def main():
     ap.add_argument("--env", action="append", default=[], metavar="KEY=VAL",
                     help="extra environment for the game's launch .bat (repeatable); "
                          "recorded in the row's notes so an A/B is never anonymous")
+    ap.add_argument("--ini", action="append", default=[], metavar="SECTION:KEY=VAL",
+                    help="a key in the game's own ini for this run (repeatable; "
+                         "Unreal Engine 1 titles), e.g. Engine.GameEngine:CacheSizeMegs=32. "
+                         "Recorded in the row and the resume key, and put back "
+                         "(read back) after every cell")
     ap.add_argument("--allow-hazards", "--allow-8xaa", dest="allow_hazards",
                     action="store_true",
                     help="include the configs known or suspected to wedge the "

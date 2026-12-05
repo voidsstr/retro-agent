@@ -1004,7 +1004,8 @@ def test_ut99_route_is_the_proven_keybind_timedemo(bench):
     t = bench.UT99Bench("opengl")
     assert "-log=bench.log" in t.launch_bat({})
     assert t.parse("Log: 2200 frames rendered in 31.9 seconds. Min 40.1 Max 120.2 Avg 68.9 fps.") == \
-        {"frames": 2200, "seconds": 31.9, "avg_fps": 68.9}
+        {"frames": 2200, "seconds": 31.9, "avg_fps": 68.9,
+         "notes": "UTbench min 40.1 max 120.2 fps"}
     assert t.parse("no summary here") is None
     assert (bench.DEMOS / "UTbench.dem").exists() and (bench.DEMOS / "wolfbench.dm_60").exists()
 
@@ -1050,7 +1051,8 @@ def test_ut99_parse_takes_the_demo_not_the_toggle_blip(bench):
     t = bench.UT99Bench("glide")
     raw = ("ScriptLog: 3 frames rendered in 0.11 seconds. Min 0.00 Max 0.00 Avg 25.62 fps.\n"
            "ScriptLog: 2937 frames rendered in 44.19 seconds. Min 42.28 Max 113.74 Avg 66.44 fps.\n")
-    assert t.parse(raw) == {"frames": 2937, "seconds": 44.19, "avg_fps": 66.44}
+    assert t.parse(raw) == {"frames": 2937, "seconds": 44.19, "avg_fps": 66.44,
+                            "notes": "UTbench min 42.28 max 113.74 fps"}
 
 
 def test_rtcw_pins_the_driver_in_a_config_the_engine_reads(bench):
@@ -1902,3 +1904,117 @@ def test_the_runner_calls_a_titles_cleanup_after_the_kill(bench):
     clean = src.index('cleanup = getattr(title, "cleanup", None)')
     assert kill < clean
     assert "CLEANUP FAILED" in src
+
+
+# --- --ini knobs (2026-12-05: the UT99 CacheSizeMegs / GlideDrv RefreshRate A/B) ---
+
+def test_ini_knobs_parse_strictly(bench):
+    """A knob that is malformed and quietly dropped is an A/B arm measured
+    WITHOUT its variable while its row claims otherwise."""
+    got = bench.parse_ini_args(["Engine.GameEngine:CacheSizeMegs=32",
+                                "GlideDrv.GlideRenderDevice:RefreshRate=100Hz",
+                                "Engine.GameEngine:UseSound=False"])
+    assert got == {"Engine.GameEngine": {"CacheSizeMegs": "32", "UseSound": "False"},
+                   "GlideDrv.GlideRenderDevice": {"RefreshRate": "100Hz"}}
+    assert bench.parse_ini_args([]) == {} and bench.parse_ini_args(None) == {}
+    for bad in ("CacheSizeMegs=32", "Engine.GameEngine:CacheSizeMegs", ":K=1",
+                "Sec:=1", "Sec:K=a]b", "[Sec]:K=1"):
+        with pytest.raises(ValueError):
+            bench.parse_ini_args([bad])
+
+
+def test_the_resume_key_carries_the_ab_knobs(bench, tmp_path):
+    """The key used to ignore --env: a cell measured with one value made a later
+    run with ANOTHER value in the same outdir skip it as 'already measured'."""
+    import csv as _csv
+    ini = {"Engine.GameEngine": {"CacheSizeMegs": "32"}}
+    tag = bench.knob_tag({"FX_GLIDE_SWAPINTERVAL": "1"}, ini)
+    assert tag == "[env FX_GLIDE_SWAPINTERVAL=1] [ini Engine.GameEngine:CacheSizeMegs=32]"
+    assert bench.row_knobs("UnrealTournament.exe 436 (GlideDrv, UTbench.dem) " + tag) == tag
+    assert bench.row_knobs("UnrealTournament.exe 436 (GlideDrv, UTbench.dem)") == ""
+    assert bench.knob_tag({}, {}) == ""
+    path = tmp_path / "results.csv"
+    with path.open("w", newline="") as fh:
+        w = _csv.DictWriter(fh, fieldnames=bench.CSV_COLS)
+        w.writeheader()
+        base = {c: "" for c in bench.CSV_COLS}
+        base.update(title="Unreal Tournament 436", api="glide", res="1024x768",
+                    colordepth="16", aa_cfg="5", status="ok",
+                    engine="UnrealTournament.exe 436 (GlideDrv, UTbench.dem) " + tag)
+        w.writerow(base)
+    done, _ = bench.load_done(path)
+    cell = ("Unreal Tournament 436", "glide", "1024x768", "16", "5")
+    assert cell + (tag,) in done
+    assert cell + ("",) not in done                        # the no-knob arm still runs
+    assert cell + (bench.knob_tag({"FX_GLIDE_SWAPINTERVAL": "0"}, ini),) not in done
+
+
+class _IniBox:
+    def __init__(self, files, drop_writes=False):
+        self.files, self.drop_writes = dict(files), drop_writes
+    async def download(self, path):
+        v = self.files.get(path)
+        return v.encode("latin-1") if isinstance(v, str) else v
+    async def upload(self, path, data):
+        if not self.drop_writes:
+            self.files[path] = data.decode("latin-1")
+
+
+UT_INI = ("[Engine.Engine]\r\nGameRenderDevice=GlideDrv.GlideRenderDevice\r\n\r\n"
+          "[Engine.GameEngine]\r\nCacheSizeMegs=4\r\nUseSound=True\r\n\r\n"
+          "[WinDrv.WindowsClient]\r\nFullscreenViewportX=1024\r\n\r\n"
+          "[GlideDrv.GlideRenderDevice]\r\nUseVSync=False\r\nRefreshRate=60Hz\r\n\r\n"
+          "[Editor.EditorEngine]\r\nCacheSizeMegs=6\r\n")
+
+
+def test_ini_knobs_apply_then_restore_exactly_and_read_back(bench):
+    import asyncio
+    t = bench.UT99Bench("glide")
+    t.ini_overrides = bench.parse_ini_args(["Engine.GameEngine:cachesizemegs=32",
+                                            "GlideDrv.GlideRenderDevice:RefreshRate=100Hz",
+                                            "Engine.GameEngine:NewKey=7"])
+    box = _IniBox({t.ini: UT_INI, t.ini + ".v56kbak": "x"})
+    asyncio.run(t._patch_ini(box, 1024, 768, 16))
+    run = box.files[t.ini]
+    # case-insensitive REPLACE, not a second key
+    assert bench.ini_value(run, "Engine.GameEngine", "CacheSizeMegs") == "32"
+    assert run.lower().count("cachesizemegs=") == 2          # GameEngine + EditorEngine, no duplicate
+    assert bench.ini_value(run, "Editor.EditorEngine", "CacheSizeMegs") == "6"
+    assert bench.ini_value(run, "GlideDrv.GlideRenderDevice", "RefreshRate") == "100Hz"
+    assert bench.ini_value(run, "Engine.GameEngine", "NewKey") == "7"
+    # the glide3x-fault path runs a cell twice: the originals must not become the knob
+    asyncio.run(t._patch_ini(box, 1024, 768, 16))
+    assert t._ini_override_orig["Engine.GameEngine"]["cachesizemegs"] == "4"
+    msg = asyncio.run(t.restore_ini_overrides(box))
+    back = box.files[t.ini]
+    assert "restored" in msg
+    assert bench.ini_value(back, "Engine.GameEngine", "CacheSizeMegs") == "4"
+    assert bench.ini_value(back, "GlideDrv.GlideRenderDevice", "RefreshRate") == "60Hz"
+    assert bench.ini_value(back, "Engine.GameEngine", "NewKey") is None     # absent before -> removed
+    assert bench.ini_value(back, "Editor.EditorEngine", "CacheSizeMegs") == "6"
+    assert t._ini_override_orig is None
+    assert asyncio.run(t.restore_ini_overrides(box)) == "ini knobs: none applied"
+
+
+def test_an_ini_restore_that_does_not_land_raises(bench):
+    """'Restored' is a read-back, never the upload's return value."""
+    import asyncio
+    t = bench.UT99Bench("glide")
+    t.ini_overrides = bench.parse_ini_args(["Engine.GameEngine:CacheSizeMegs=32"])
+    box = _IniBox({t.ini: UT_INI, t.ini + ".v56kbak": "x"})
+    asyncio.run(t._patch_ini(box, 1024, 768, 16))
+    box.drop_writes = True
+    with pytest.raises(bench.RetroProtocolError):
+        asyncio.run(t.restore_ini_overrides(box))
+
+
+def test_ini_knobs_are_refused_for_a_title_that_cannot_apply_them(bench):
+    import inspect
+    assert bench.UT99Bench("glide").supports_ini_overrides is True
+    assert not getattr(bench.TITLES["quake3"](), "supports_ini_overrides", False)
+    src = inspect.getsource(bench.amain)
+    assert "cannot apply ini" in src and "return 2" in src
+    # restored after EVERY cell, from the loop - not from the title's cleanup,
+    # which a failed launch never reaches
+    assert src.index("append_row(csv_path, row)\n\n        # An --ini knob") > 0
+    assert "INI KNOBS NOT RESTORED" in src and "return 5" in src
