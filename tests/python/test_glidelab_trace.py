@@ -1087,6 +1087,10 @@ def test_the_fill_result_keeps_every_key_and_says_which_case_it_measured():
     assert re.search(r'if \(g_2ppc_was\[0\]\)\s*_snprintf\(was, sizeof was, ",\\"inherited_2ppc\\":\\"%s\\"", '
                      r"g_2ppc_was\);", tail)
     assert "g_no2ppc, was," in _flat(tail)
+    # ... and the swap interval the box held (a fill row under it counted retraces)
+    assert re.search(r'if \(g_swap_was\[0\]\)\s*_snprintf\(sw, sizeof sw, '
+                     r'",\\"inherited_swapinterval\\":\\"%s\\"", g_swap_was\);', tail)
+    assert "g_no2ppc, was, sw," in _flat(tail)
 
 
 def test_tail_json_is_whole_json_with_every_flag_set():
@@ -1103,13 +1107,17 @@ def test_tail_json_is_whole_json_with_every_flag_set():
         "static int g_opened_hz = 85, g_aa_lfb_read = 1, g_aa_jitter_zero = 1, g_no2ppc = 1;",
         "static int g_focus_lost = 1;",
         "static char g_2ppc_was[40];",
+        "static char g_swap_was[40];",
         _func(GLIDELAB, "static const char *json_esc(char *dst, size_t n, const char *s)"),
         _func(GLIDELAB, "static const char *tail_json(void)"),
         "int main(void) {",
         f"  json_esc(g_2ppc_was, sizeof g_2ppc_was, {json.dumps(raw)});",
+        f"  json_esc(g_swap_was, sizeof g_swap_was, {json.dumps(raw)});",
         '  printf("{%s}\\n", tail_json() + 1);',
         "  g_2ppc_was[0] = 0; g_no2ppc = 0; g_focus_lost = 0; O.trace = 0;",
         "  g_aa_lfb_read = 0; g_aa_jitter_zero = 0;",
+        '  printf("{%s}\\n", tail_json() + 1);',
+        "  g_swap_was[0] = 0;",
         '  printf("{%s}\\n", tail_json() + 1);',
         "  return 0; }"))
     with tempfile.TemporaryDirectory() as d:
@@ -1118,10 +1126,11 @@ def test_tail_json_is_whole_json_with_every_flag_set():
                            capture_output=True, text=True)
         assert r.returncode == 0, r.stderr
         out = subprocess.run([str(Path(d) / "t")], capture_output=True, text=True).stdout
-    full, plain = (json.loads(ln) for ln in out.splitlines())
+    full, swap_only, plain = (json.loads(ln) for ln in out.splitlines())
     assert full == {"opened_hz": 85, "trace": 2, "aa_lfb_read": 1, "aa_jitter": "zero", "no2ppc": 1,
-                    "inherited_2ppc": raw, "focus_lost": True,
+                    "inherited_2ppc": raw, "inherited_swapinterval": raw, "focus_lost": True,
                     "error": "the window lost the foreground while the board held the mode - run ended"}
+    assert swap_only == {"opened_hz": 85, "no2ppc": 0, "inherited_swapinterval": raw, "focus_lost": False}
     assert plain == {"opened_hz": 85, "no2ppc": 0, "focus_lost": False}
 
 
@@ -1182,6 +1191,92 @@ def test_minus_one_is_the_value_that_turns_2ppc_off_in_glides_own_source():
     for r in res:
         if r != "1600x1200":
             assert f"GR_RESOLUTION_{r}:" not in sw, r            # Glide's default: on
+
+
+def test_glidelab_pins_fx_glide_swapinterval_in_every_run_before_glide_initialises():
+    """.124 holds FX_GLIDE_SWAPINTERVAL=1 (machine and user environment) for the
+    games, and Glide lets it replace every grBufferSwap's interval: fill's
+    swap(0) waited for the retrace and the 2026-12-04 Glide fill rows read
+    85/3, /4, /6, /7, /9 fps at 85 Hz - retraces, not pixels. glidelab pins
+    -1 (honour the app) in EVERY run, after reading what the box held and
+    before the DLL loads."""
+    main = _func(GLIDELAB, "int main(int argc, char **argv)")
+    b = _blank(main)
+    env = main.index('glide_env("FX_GLIDE_SWAPINTERVAL", "-1")')
+    inherited = main.index('glide_setting("FX_GLIDE_SWAPINTERVAL"')
+    assert inherited < env < main.index("LoadLibraryA(O.dll)") < main.index("p_grGlideInit();")
+    assert main.count('glide_env("FX_GLIDE_SWAPINTERVAL"') == 1
+    assert "json_esc(g_swap_was, sizeof g_swap_was, was);" in main
+    # a bare block, not under a condition: every mode, every run
+    depth, i = 0, env
+    while True:
+        i -= 1
+        if b[i] == "}":
+            depth += 1
+        elif b[i] == "{":
+            if depth == 0:
+                break
+            depth -= 1
+    assert b[:i].rstrip()[-1] in ";}", "FX_GLIDE_SWAPINTERVAL is set under a condition"
+    blk = _block(main, main.index('if (!glide_env("FX_GLIDE_SWAPINTERVAL"'))
+    assert "RESULT" in blk and re.search(r"\breturn 2;\s*\}$", blk)
+    # fill asks for no retrace, so with the pin its rows are pixels again
+    fill = _blank(_func(GLIDELAB, "static int do_fill(void)"))
+    assert "p_grBufferSwap(0);" in fill and "p_grBufferSwap(1)" not in fill
+
+
+def test_minus_one_is_glides_own_default_and_from_zero_up_it_overrides_every_swap():
+    """3dfx's h5 Glide: FX_GLIDE_SWAPINTERVAL is read once, in grGlideInit,
+    GLIDE_GETENV(.., -1L) - atol, absent = -1 - and grBufferSwap replaces its
+    argument with that value whenever it is >= 0. So "-1" is "honour each
+    swap", and a box's "1" (or "0") silently decides every Glide app's swaps."""
+    if GPCI is None:
+        pytest.skip("retro3dfx-glide clone absent - FX_GLIDE_SWAPINTERVAL NOT checked against "
+                    "Glide's source")
+    src = GPCI.parent
+    gpci = GPCI.read_text(encoding="latin-1")
+    assert 'GLIDE_GETENV("FX_GLIDE_SWAPINTERVAL", -1L)' in _func(gpci, "_GlideInitEnvironment(void)")
+    gg = _blank((src / "gglide.c").read_text(encoding="latin-1"))
+    swap = gg[gg.index("GR_ENTRY(grBufferSwap, void, (FxU32 swapInterval))"):]
+    swap = swap[:swap.index("GR_ENTRY(", 10)]
+    assert re.search(r"if \(_GlideRoot\.environment\.swapInterval >= 0\) \{\s*"
+                     r"swapInterval = _GlideRoot\.environment\.swapInterval;", swap)
+
+
+def test_a_glide_that_will_not_load_gives_a_result_the_host_can_parse():
+    """2026-12-04: --glide named a DLL the box no longer had, and glidelab
+    printed RESULT {"error":"cannot load C:\\Games\\...\\glide3x.dll (126)"} with
+    bare backslashes - so the host recorded "unparsable RESULT line" instead of
+    the reason. The path is JSON-escaped, and GetLastError is read first."""
+    raw = _func(GLIDELAB, "int main(int argc, char **argv)")
+    main = _blank(raw)                      # code only: comments and strings blanked
+    m = re.search(r'say\("RESULT \{\\"error\\":\\"cannot load %s \(%lu\)\\"\}", (\w+), '
+                  r"\(unsigned long\)le\);", raw)
+    assert m and m.group(1) == "dll"
+    assert main[m.start():m.start() + 4] == "say("              # live code, not a comment
+    assert main.index("DWORD le = GetLastError();") < main.index("json_esc(dll, sizeof dll, O.dll);")
+    assert "char dll[2 * MAX_PATH + 8];" in main
+    cc = shutil.which("gcc") or shutil.which("cc")
+    if cc is None:
+        pytest.skip("no host C compiler - the escaped RESULT NOT run")
+    import tempfile
+    path = "C:\\Games\\Quake2Complete\\glide3x.dll"
+    body = "\n".join((
+        "#include <stdio.h>", "#include <string.h>", "#define MAX_PATH 260",
+        _func(GLIDELAB, "static const char *json_esc(char *dst, size_t n, const char *s)"),
+        "int main(void) {",
+        "  char dll[2 * MAX_PATH + 8];",
+        f"  json_esc(dll, sizeof dll, {json.dumps(path)});",
+        '  printf("RESULT {\\"error\\":\\"cannot load %s (%lu)\\"}\\n", dll, 126UL);',
+        "  return 0; }"))
+    with tempfile.TemporaryDirectory() as d:
+        (Path(d) / "t.c").write_text(body)
+        r = subprocess.run([cc, "-Wall", "-Werror", "-o", str(Path(d) / "t"), str(Path(d) / "t.c")],
+                           capture_output=True, text=True)
+        assert r.returncode == 0, r.stderr
+        out = subprocess.run([str(Path(d) / "t")], capture_output=True, text=True).stdout.strip()
+    assert out.startswith("RESULT ")
+    assert json.loads(out[len("RESULT "):]) == {"error": f"cannot load {path} (126)"}
 
 
 SAY_SPEC = re.compile(r"%[-+ #0]*(?:\d+|\*)?(?:\.\d+)?(?:hh|h|ll|l|I64|z)?[diouxXfFeEgGcsp]")
