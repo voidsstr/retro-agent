@@ -1,0 +1,24 @@
+### 2026-12-04 - vcr-kmd on `.124`: an ordinary quit leaves Glide's command FIFO on when the engine drops its window first; a CLEAN close still leaves 3D state that breaks D3D - an engine reset cures both, a mode set cures neither (clean-room lane)
+
+Clean-room lane (retro-agent `voodoo-cleanroom/vcr-kmd`, stack vcrmp fda1b8c9 / vcrdd 95678704 / h5 glide3x 07c96fd9 / ICD 0.1.84). Evidence and the full write-up: `vcr-kmd/evidence/stability_1204/g01_e0_lost_context_close.md` (stability campaign, `scripts/benchmarks/v56k_stability.py`).
+
+- **The CLOSE ORDER decides whether the FIFO is left on, and a plain quit can do it.**
+  - Left on (cmdFifo0 baseSize 0x1fe, status 0x1f, after the game's own quit): ioquake3 (SDL2) 4/4 and UT99 (Epic's OpenGLDrv) 2/2.
+  - Closed clean: Quake II 0/3, CS 1.6 0/3, SoF2 MP 0/1.
+  - Mechanism: an engine that tears down its window or fullscreen state BEFORE `wglDeleteContext` gets its Glide session marked lost by Glide's XP alt-tab hook (`_XPAltTabProc`: `WM_DISPLAYCHANGE`, `WM_ACTIVATEAPP(FALSE)`). vcr-kmd does not implement HWCEXT 0x17, so the hook's dummy word is the only "lost" there is; that is also the `hwcext 17` WRN in every GL session. `grSstWinClose` then takes the lost branch: `hwcResetVideo` does DirectDraw work only and never writes `cmdFifo0.baseSize`.
+  - Ring signature of such a close: `SLI/AA off: display reset` under the open session, then the desktop mode, `DirectDraw exclusive 0`, and views released at exit. There is NO Glide SLI disable, `VGA_RESTORE` or `HWCRLSEXCLUSIVE`.
+  - UT99's own log shows the order: "Windows client shut down" comes before "Rendering shut down".
+- **Two more triggers, both measured, both reachable by a player.**
+  - A popup that takes the foreground: WinQuake's "Confirm Exit" MessageBox, raised by WM_CLOSE (GLQuake, the 12-04 timedemo step; a person closing GLQuake's window gets the same box).
+  - **The game's own mode set before its quit box (WON Half-Life).** `quit prompt` (F10, the stock bind in every WON mod's config.cfg) makes HL set 800x600x16 then 640x480x16 for its Win32 "Are you sure you want to quit?" box while Glide still owns the board. Answering OK closes down the lost branch, and the FIFO is left on. HL sets the same two modes at EVERY exit; through the console's `quit` it sets them after `HWCRLSEXCLUSIVE`, and the close is clean (TFC, 12-04, g01_e0 section 2b).
+- **An IDLE orphaned FIFO survives a mode set.**
+  - On such a FIFO (status 0x1f, idle), a fullscreen d3dprobe with its own mode set passed 9 of 40 checks. After `vcrctl reset-engine`, it passed 40 of 40.
+  - 11-12's `modeseq` recovery worked only because that FIFO was BUSY (0xa1f), and `voodoo_program` resets a busy engine. Today's was idle (0x1f), so the mode set left it alone.
+- **G03 is real on silicon: after a CLEAN close (FIFO off), D3D is still broken.**
+  - Windowed d3dprobe (42 checks): after Quake II and after SoF2 only 10 passed. Every primitive drew in the wrong colour: flat and gouraud triangles came back a constant 7f7f7f grey, textured ones black, blends left the background untouched. That fits a colour/alpha combine left in an extended-combine setting the HAL never rewrites, G03 design item 1. This is inferred: combineMode is write-only, so a register dump can neither convict nor acquit it. After CS 1.6, 26 passed and only the textured checks failed.
+  - A fullscreen probe, with its own mode set, still read the CS residue (24 of 40 passed). `vcrctl reset-engine` then cured it: 40 of 40 fullscreen, 42 of 42 windowed.
+  - After GLQuake and after SoF the residue had a third shape: flat and gouraud 080603, textured 000000 (10/32 windowed). `vcrctl reset-engine` cured both (42/0).
+  - After WON TFC (a clean console-quit close, FIFO off) a fourth: no triangle reached the frame buffer at all. Every failing pixel read its own subtest's clear colour - 000000 under the flat, gouraud, textured, modulate, bigtex and two-TMU quads, 0000ff under the blend, ztest, present and fog quads - while every clear check passed, so the fast fills still worked (10/42 windowed). `vcrctl reset-engine` cured it (42/0).
+  - So on today's build, Direct3D after every OpenGL title measured so far is broken until an engine reset: G01 when the FIFO is left on, G03 when it is not. G01's guard resets only when the FIFO is on, so it does not cover G03.
+- **A process can leave the process list before it leaves the board.** RtCW's `WolfMP.exe` released its 14 Glide views in its own context 6.6 s after PROCLIST stopped listing it. A guard must judge ownership from the miniport's mapping table.
+- **ioquake3's SDL opens the board at 320x200x16 for its 10x10 WGL probe window.** That makes three CRT mode sets per launch, two of them 46 ms apart. An ICD change could serve the probe without opening the board (not made).

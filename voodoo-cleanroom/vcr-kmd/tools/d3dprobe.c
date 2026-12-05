@@ -32,6 +32,15 @@
  *   d3dprobe perf [--full [--novsync]] [--res WxH] [--bpp N] [--frames N]
  *             textured triangles per second and frames per second (--novsync:
  *             fullscreen presents immediately, so the number is the chip's).
+ *   d3dprobe perf --fill L [--tex 0|1|2] [--zt] [--blend] [--point] [--minify K] ...
+ *             FILL RATE: L full-screen quads a frame (0-64; 0 = Clear + Present
+ *             only, the control), so "mpix_s" = L * w * h * fps. --tex: texture
+ *             stages (default 1: a 256x256 R5G6B5 checker mapped 1:1, MODULATE);
+ *             --zt: Z test + write, each layer nearer (every pixel passes);
+ *             --blend: SRCALPHA/INVSRCALPHA; --point: point sampling instead of
+ *             bilinear; --minify K: K texels a pixel, no mip levels. Divide
+ *             mpix_s by the core clock (`vcrctl clock get`, read BEFORE the
+ *             run, never during) for pixels per clock.
  *   --pace MS  raise the floor between display-mode switches (never below
  *             vcr_pace.h's 3 s; decimal, at most 30000 - anything else is
  *             refused before anything switches); only --full switches modes.
@@ -161,6 +170,15 @@ static D3DFORMAT g_fmt;
 static int g_w = 640, g_h = 480, g_bpp = 16, g_full, g_frames = 200, g_novsync;
 static int g_noz;               /* --noz: no depth buffer at all */
 static D3DFORMAT g_zfmt = D3DFMT_UNKNOWN;   /* --zfmt: this depth format, not d3dprobe's pick */
+/* perf --fill L (the perf report's 'fill' mode, section 6.1): L full-screen
+ * quads a frame, so the RESULT is textured pixels per second - the number the
+ * fill model (one chip, 1 px/clk without 2PPC: perf-03) rests on. */
+static int g_fill = -1;         /* --fill L: layers a frame (0 = Clear + Present only); -1 = off */
+static int g_fill_tex = 1;      /* --tex 0|1|2: texture stages */
+static int g_fill_blend;        /* --blend: SRCALPHA/INVSRCALPHA - a read-modify-write a pixel */
+static int g_fill_zt;           /* --zt: Z test LESSEQUAL + Z write, each layer nearer (all pass) */
+static int g_fill_minify = 1;   /* --minify K: K texels a pixel along each axis (1 = 1:1) */
+static int g_fill_point;        /* --point: point sampling (default bilinear) */
 
 /* --zfmt's names; D3DFMT_UNKNOWN for anything else (refused, nothing created) */
 static D3DFORMAT zfmt_named(const char *v)
@@ -402,6 +420,105 @@ static IDirect3DTexture8 *checker(int size, DWORD c0, DWORD c1)
     }
     IDirect3DTexture8_UnlockRect(t, 0);
     return t;
+}
+
+/* perf --fill L: L quads a frame, each covering the w x h back buffer exactly
+ * once (pixel centres -0.5 .. w-0.5), so pixels a second = L * w * h * fps.
+ * --tex 1 (default): a 256x256 R5G6B5 checker, MODULATE, WRAP, mapped 1:1 -
+ * or K texels a pixel with --minify K, no mip levels, which is what a chip
+ * does with a minified texture that has none; --tex 2 adds a second stage
+ * (MODULATE, CURRENT) as a lightmapped wall does; --tex 0 is the colour path
+ * alone. --zt: Z test LESSEQUAL + Z write with each layer nearer than the
+ * last, so every pixel passes and writes (a painter's order, as the Dark
+ * engine draws its world). --blend: SRCALPHA/INVSRCALPHA at diffuse alpha
+ * 0x80. --fill 0 is the control: Clear + Present only. Returns d3dprobe's
+ * exit code. */
+static int perf_fill(const char *adapter, int w, int h)
+{
+    IDirect3DTexture8 *t0 = NULL, *t1 = NULL;
+    double t_start, dt;
+    int f, k, L = g_fill;
+    DWORD filt = g_fill_point ? D3DTEXF_POINT : D3DTEXF_LINEAR;
+    DWORD diffuse = g_fill_blend ? 0x80ffffff : 0xffffffff;
+    DWORD clear = D3DCLEAR_TARGET | (g_fill_zt ? D3DCLEAR_ZBUFFER : 0);
+    float x0 = -0.5f, y0 = -0.5f, x1 = (float)w - 0.5f, y1 = (float)h - 0.5f;
+    float u1 = (float)w * (float)g_fill_minify / 256.0f;
+    float v1 = (float)h * (float)g_fill_minify / 256.0f;
+
+    if ((g_fill_tex >= 1 && !(t0 = checker(256, 0xffffffff, 0xff808080))) ||
+        (g_fill_tex >= 2 && !(t1 = checker(256, 0xffc0c0c0, 0xff404040)))) {
+        if (t0)
+            IDirect3DTexture8_Release(t0);
+        say("RESULT {\"mode\":\"perf\",\"sub\":\"fill\",\"adapter\":\"%s\","
+            "\"error\":\"the fill texture was not created\"}", adapter);
+        return 3;
+    }
+    IDirect3DDevice8_SetRenderState(g_dev, D3DRS_ZENABLE, g_fill_zt ? D3DZB_TRUE : D3DZB_FALSE);
+    IDirect3DDevice8_SetRenderState(g_dev, D3DRS_ZWRITEENABLE, g_fill_zt ? TRUE : FALSE);
+    IDirect3DDevice8_SetRenderState(g_dev, D3DRS_ZFUNC, D3DCMP_LESSEQUAL);
+    IDirect3DDevice8_SetRenderState(g_dev, D3DRS_ALPHABLENDENABLE, g_fill_blend ? TRUE : FALSE);
+    IDirect3DDevice8_SetRenderState(g_dev, D3DRS_SRCBLEND, D3DBLEND_SRCALPHA);
+    IDirect3DDevice8_SetRenderState(g_dev, D3DRS_DESTBLEND, D3DBLEND_INVSRCALPHA);
+    IDirect3DDevice8_SetTexture(g_dev, 0, (IDirect3DBaseTexture8 *)t0);
+    IDirect3DDevice8_SetTexture(g_dev, 1, (IDirect3DBaseTexture8 *)t1);
+    IDirect3DDevice8_SetTextureStageState(g_dev, 0, D3DTSS_COLOROP,
+                                          t0 ? D3DTOP_MODULATE : D3DTOP_SELECTARG1);
+    IDirect3DDevice8_SetTextureStageState(g_dev, 0, D3DTSS_COLORARG1,
+                                          t0 ? D3DTA_TEXTURE : D3DTA_DIFFUSE);
+    IDirect3DDevice8_SetTextureStageState(g_dev, 0, D3DTSS_COLORARG2, D3DTA_DIFFUSE);
+    IDirect3DDevice8_SetTextureStageState(g_dev, 0, D3DTSS_ALPHAOP, D3DTOP_SELECTARG1);
+    IDirect3DDevice8_SetTextureStageState(g_dev, 0, D3DTSS_ALPHAARG1, D3DTA_DIFFUSE);
+    IDirect3DDevice8_SetTextureStageState(g_dev, 0, D3DTSS_TEXCOORDINDEX, 0);
+    IDirect3DDevice8_SetTextureStageState(g_dev, 1, D3DTSS_COLOROP,
+                                          t1 ? D3DTOP_MODULATE : D3DTOP_DISABLE);
+    IDirect3DDevice8_SetTextureStageState(g_dev, 1, D3DTSS_COLORARG1, D3DTA_TEXTURE);
+    IDirect3DDevice8_SetTextureStageState(g_dev, 1, D3DTSS_COLORARG2, D3DTA_CURRENT);
+    IDirect3DDevice8_SetTextureStageState(g_dev, 1, D3DTSS_ALPHAOP,
+                                          t1 ? D3DTOP_SELECTARG1 : D3DTOP_DISABLE);
+    IDirect3DDevice8_SetTextureStageState(g_dev, 1, D3DTSS_ALPHAARG1, D3DTA_CURRENT);
+    IDirect3DDevice8_SetTextureStageState(g_dev, 1, D3DTSS_TEXCOORDINDEX, 1);
+    for (k = 0; k < 2; k++) {
+        IDirect3DDevice8_SetTextureStageState(g_dev, k, D3DTSS_MINFILTER, filt);
+        IDirect3DDevice8_SetTextureStageState(g_dev, k, D3DTSS_MAGFILTER, filt);
+        IDirect3DDevice8_SetTextureStageState(g_dev, k, D3DTSS_MIPFILTER, D3DTEXF_NONE);
+        IDirect3DDevice8_SetTextureStageState(g_dev, k, D3DTSS_ADDRESSU, D3DTADDRESS_WRAP);
+        IDirect3DDevice8_SetTextureStageState(g_dev, k, D3DTSS_ADDRESSV, D3DTADDRESS_WRAP);
+    }
+    IDirect3DDevice8_SetVertexShader(g_dev, FVF_T2);
+    say("fill: %d layer(s) of %dx%d a frame, %d texture stage(s), %s, minify %d, Z %s, blend %s",
+        L, w, h, g_fill_tex, g_fill_point ? "point" : "bilinear", g_fill_minify,
+        g_fill_zt ? "test+write" : "off", g_fill_blend ? "on" : "off");
+    t_start = now_s();
+    for (f = 0; f < g_frames && !g_focus_lost; f++) {
+        pump();
+        IDirect3DDevice8_Clear(g_dev, 0, NULL, clear, 0x00202060, 1.0f, 0);
+        IDirect3DDevice8_BeginScene(g_dev);
+        for (k = 0; k < L; k++) {
+            /* nearer each layer: 0.9 down towards 0.1, all inside (0,1) */
+            float z = 0.9f - 0.8f * (float)(k + 1) / (float)(L + 1);
+            VT2 q[4] = { { x0, y0, z, 1, diffuse, 0, 0, 0, 0 },
+                         { x1, y0, z, 1, diffuse, u1, 0, u1, 0 },
+                         { x0, y1, z, 1, diffuse, 0, v1, 0, v1 },
+                         { x1, y1, z, 1, diffuse, u1, v1, u1, v1 } };
+            IDirect3DDevice8_DrawPrimitiveUP(g_dev, D3DPT_TRIANGLESTRIP, 2, q, sizeof q[0]);
+        }
+        IDirect3DDevice8_EndScene(g_dev);
+        IDirect3DDevice8_Present(g_dev, NULL, NULL, NULL, NULL);
+    }
+    dt = now_s() - t_start;
+    IDirect3DDevice8_SetTexture(g_dev, 0, NULL);
+    IDirect3DDevice8_SetTexture(g_dev, 1, NULL);
+    if (t1)
+        IDirect3DTexture8_Release(t1);
+    if (t0)
+        IDirect3DTexture8_Release(t0);
+    say("RESULT {\"mode\":\"perf\",\"sub\":\"fill\",\"adapter\":\"%s\",\"w\":%d,\"h\":%d,"
+        "\"bpp\":%d,\"fmt\":%u,\"layers\":%d,\"tex\":%d,\"filter\":\"%s\",\"minify\":%d,\"zt\":%d,"
+        "\"blend\":%d,\"frames\":%d,\"frames_run\":%d,\"seconds\":%.3f,\"fps\":%.2f,"
+        "\"mpix_s\":%.2f%s}", adapter, w, h, g_bpp, (unsigned)g_fmt, L, g_fill_tex,
+        g_fill_point ? "point" : "bilinear", g_fill_minify, g_fill_zt, g_fill_blend, g_frames, f,
+        dt, dt > 0 ? f / dt : 0.0, dt > 0 ? (double)L * w * h * f / dt / 1e6 : 0.0, focus_json());
+    return 0;
 }
 
 /* the screen pixel at the centre of texel (tx,ty) of a size-texel texture
@@ -1281,6 +1398,12 @@ int main(int argc, char **argv)
         else if (!strcmp(a, "--full")) g_full = 1;
         else if (!strcmp(a, "--novsync")) g_novsync = 1;
         else if (!strcmp(a, "--noz")) g_noz = 1;
+        else if (!strcmp(a, "--fill") && v) { g_fill = atoi(v); i++; }
+        else if (!strcmp(a, "--tex") && v) { g_fill_tex = atoi(v); i++; }
+        else if (!strcmp(a, "--minify") && v) { g_fill_minify = atoi(v); i++; }
+        else if (!strcmp(a, "--blend")) g_fill_blend = 1;
+        else if (!strcmp(a, "--zt")) g_fill_zt = 1;
+        else if (!strcmp(a, "--point")) g_fill_point = 1;
         else if (!strcmp(a, "--zfmt") && v) {
             if ((g_zfmt = zfmt_named(v)) == D3DFMT_UNKNOWN)
                 bad_zfmt = v;
@@ -1301,6 +1424,19 @@ int main(int argc, char **argv)
     if (bad_zfmt || (g_zfmt != D3DFMT_UNKNOWN && g_noz)) {
         say("RESULT {\"mode\":\"%s\",\"error\":\"--zfmt %s: d16, d24x8 or d24s8, and not with "
             "--noz\"}", mode, bad_zfmt ? bad_zfmt : "given");
+        return 2;
+    }
+    /* perf --fill: refused before any device or switch when it cannot mean
+     * what it says (a Z test with no depth buffer would silently draw without
+     * one, and the number would read as the Z path's) */
+    if (g_fill >= 0 && (strcmp(mode, "perf") || g_fill > 64 || g_fill_tex < 0 || g_fill_tex > 2 ||
+                        g_fill_minify < 1 || g_fill_minify > 16 || (g_fill_zt && g_noz))) {
+        say("RESULT {\"mode\":\"%s\",\"error\":\"--fill %d: perf only, 0-64 layers, --tex 0-2, "
+            "--minify 1-16, and --zt needs a depth buffer (not --noz)\"}", mode, g_fill);
+        return 2;
+    }
+    if (g_fill < -1) {
+        say("RESULT {\"mode\":\"%s\",\"error\":\"--fill %d: 0-64 layers\"}", mode, g_fill);
         return 2;
     }
 
@@ -1494,6 +1630,14 @@ int main(int argc, char **argv)
     IDirect3DDevice8_SetRenderState(g_dev, D3DRS_ZENABLE, D3DZB_FALSE);
     IDirect3DDevice8_SetRenderState(g_dev, D3DRS_DITHERENABLE, FALSE);
 
+    if (!strcmp(mode, "perf") && g_fill >= 0) {
+        int rc = perf_fill(id.Description, (int)pp.BackBufferWidth, (int)pp.BackBufferHeight);
+        if (!release_device()) {
+            say_not_released("perf");
+            return 4;
+        }
+        return rc ? rc : (g_focus_lost ? 5 : 0);
+    }
     if (!strcmp(mode, "perf")) {
         IDirect3DTexture8 *tx = checker(64, 0xffff0000, 0xff0000ff);
         enum { N = 200 };

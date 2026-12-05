@@ -1,0 +1,14 @@
+{"status": "0000001f", "cmdBaseAddr0": "00000000", "cmdBaseSize0": "00000000", "cmdRdPtrL0": "00000000", "cmdAMin0": "00000004", "cmdAMax0": "00000004", "cmdFifoDepth0": "00000000", "cmdHoleCnt0": "00000000", "cmdBaseSize1": "00000000", "stale": false}
+[18:25:04] launch [0] 
+[18:25:44] UICLICK 489 51 [0] OK
+[18:25:49] shot clk150_02_newgame.png (640, 480) luma 0..142
+[18:25:49] UICLICK 375 297 [0] OK
+[18:25:53] shot clk150_03_start.png (640, 480) luma 0..135
+[18:26:55] shot clk150_04_end.png (1280, 1024) luma 0..156
+[18:26:55] UIKEY ESCAPE [0] OK
+[18:26:58] shot clk150_50_esc.png (640, 480) luma 0..135
+[18:26:58] UICLICK 489 427 [0] OK
+[18:27:03] shot clk150_51_tomain.png (640, 480) luma 0..224
+[18:27:03] UICLICK 489 431 [0] OK
+[18:27:13] shot clk150_52_quit.png (1280, 1024) luma 0..255
+{"t": "18:27:13", "fg": [552, "ConsoleWindowClass", "Retro Remote Agent Version 1.101.0"], "mode": "1280x1024x32@85", "procs": ["cmd.exe"]}

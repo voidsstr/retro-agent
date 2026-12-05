@@ -732,6 +732,72 @@ def test_d3dprobe_run_passes_noz_and_refuses_it_before_anything_connects(monkeyp
     assert 'ap.add_argument("--noz", action="store_true",' in run
 
 
+def test_d3dprobe_fill_mode_is_opt_in_and_refused_when_it_cannot_mean_it(monkeypatch, capsys):
+    """perf --fill L (2026-12-04): System Shock 2 on .124 measured GPU-fill
+    bound - 12.71 fps at 166.8 MHz, 11.33 at 149.7 (fps x0.891 for clock
+    x0.898), ~9.8 core clocks a screen pixel at 1280x1024
+    (evidence/ss2_1204/INDEX.md) - and the existing perf scene's triangles
+    are degenerate slivers, so nothing measured textured pixels per clock.
+    The fill mode draws L quads that cover the back buffer exactly once each
+    (mpix_s = L*w*h*fps). It is opt-in: without --fill the command line is
+    byte-for-byte today's. A Z test with no depth buffer, a fill outside perf,
+    or a fill option without --fill is refused before anything connects - and
+    d3dprobe.exe refuses the same before any device or mode switch."""
+    import argparse
+    import asyncio
+    import sys
+    sys.path.insert(0, str(KMD / "tools"))
+    sys.path.insert(0, str(REPO))
+    import d3dprobe_run
+    base = dict(mode="perf", res="1280x1024", bpp=16, frames=100, full=True, novsync=True,
+                tests="", zfmt=None, noz=False, fill=None, tex=1, zt=False, blend=False,
+                point=False, minify=1)
+    ns = argparse.Namespace(**base)
+    assert d3dprobe_run.lab_args(ns, "L") == \
+        "perf --res 1280x1024 --bpp 16 --frames 100 --log L --full --novsync"   # as before
+    assert d3dprobe_run.arg_refusal(ns) is None
+    ns.fill, ns.zt = 8, True
+    assert d3dprobe_run.lab_args(ns, "L") == ("perf --res 1280x1024 --bpp 16 --frames 100 --log L"
+                                              " --full --novsync --fill 8 --tex 1 --zt")
+    assert d3dprobe_run.arg_refusal(ns) is None
+    ns.tex, ns.minify, ns.blend, ns.point = 2, 4, True, True
+    assert d3dprobe_run.lab_args(ns, "L").endswith(" --fill 8 --tex 2 --minify 4 --zt --blend --point")
+    refused = [
+        dict(fill=None, zt=True),                       # an option without the mode
+        dict(fill=None, tex=2),
+        dict(fill=4, mode="render"),                    # fill outside perf
+        dict(fill=65), dict(fill=-1),                   # 0-64 layers
+        dict(fill=4, tex=3), dict(fill=4, minify=0), dict(fill=4, minify=17),
+        dict(fill=4, zt=True, noz=True),                # a Z test with no depth buffer
+    ]
+    for over in refused:
+        assert d3dprobe_run.arg_refusal(argparse.Namespace(**{**base, **over})), over
+
+    async def no_box(*a, **k):
+        raise AssertionError("a refused run connected to the box")
+    monkeypatch.setattr(d3dprobe_run, "call", no_box)
+    monkeypatch.setattr(d3dprobe_run, "call_st", no_box)
+    rc = asyncio.run(d3dprobe_run.main_async(argparse.Namespace(**{**base, "fill": 4, "zt": True,
+                                                                     "noz": True})))
+    assert rc != 0 and "--zt with --noz" in capsys.readouterr().out
+
+    # d3dprobe.exe: the flags it parses, its own refusal before any device,
+    # the rate it reports, and that a fill run never reaches the old scene
+    for flag in ('"--fill") && v) { g_fill = atoi(v);', '"--tex") && v) { g_fill_tex = atoi(v);',
+                 '"--minify") && v) { g_fill_minify = atoi(v);', '"--blend")) g_fill_blend = 1;',
+                 '"--zt")) g_fill_zt = 1;', '"--point")) g_fill_point = 1;'):
+        assert flag in PROBE, flag
+    main = func(PROBE, "int main(")
+    refuse = main.index("(g_fill_zt && g_noz)")
+    assert refuse < main.index("Direct3DCreate8(") < main.index("IDirect3D8_CreateDevice(")
+    fill = func(PROBE, "static int perf_fill(")
+    assert "(double)L * w * h * f / dt / 1e6" in fill
+    # each quad covers the back buffer exactly once: pixel centres -0.5 .. w-0.5
+    assert "float x0 = -0.5f, y0 = -0.5f, x1 = (float)w - 0.5f, y1 = (float)h - 0.5f;" in fill
+    assert main.index('if (!strcmp(mode, "perf") && g_fill >= 0) {') < \
+        main.index("IDirect3DTexture8 *tx = checker(64, 0xffff0000, 0xff0000ff);")
+
+
 def test_vertices_get_the_half_pixel_centre_offset():
     # D3D pixel centres are integers, the Voodoo samples at +0.5 (3dfx's H5
     # HAL: pixelOffset 0.5, PIXELCENTER=1 by default). With 0 a 1:1 texture

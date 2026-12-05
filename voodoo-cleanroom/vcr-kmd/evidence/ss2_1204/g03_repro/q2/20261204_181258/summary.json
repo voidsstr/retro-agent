@@ -1,0 +1,10 @@
+[
+ {
+  "title": "q2",
+  "phase": "timedemo",
+  "verdict": "PASS",
+  "fps": 82.0,
+  "renderer": "Mesa Glide v0.62 Voodoo5 6000 (tm)",
+  "mode": "1280x960 (mode 8)"
+ }
+]

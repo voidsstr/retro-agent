@@ -7,6 +7,8 @@
     d3dprobe_run.py 192.168.1.124 render --full --res 640x480 --bpp 32 --noz
                                         (no depth buffer: the colour path alone)
     d3dprobe_run.py 192.168.1.124 perf --full --res 800x600 --frames 300
+    d3dprobe_run.py 192.168.1.124 perf --full --novsync --res 1280x1024 --fill 8 --tex 1 --zt
+                                        (fill rate: 8 full-screen layers a frame)
 
 Uploads out/d3dprobe.exe to C:\\vcr\\d3dprobe\\, runs it through `start /wait`
 (a normal desktop window - a device needs one) under EXECW, and prints the
@@ -94,6 +96,17 @@ def lab_args(a, log):
         args += f" --zfmt {a.zfmt}"
     if getattr(a, "noz", False):
         args += " --noz"
+    if getattr(a, "pace", None):
+        args += f" --pace {a.pace}"
+    fill = getattr(a, "fill", None)
+    if fill is not None:
+        # perf --fill: the fill-rate mode (L full-screen quads a frame)
+        args += f" --fill {fill} --tex {getattr(a, 'tex', 1)}"
+        if getattr(a, "minify", 1) != 1:
+            args += f" --minify {a.minify}"
+        for flag in ("zt", "blend", "point"):
+            if getattr(a, flag, False):
+                args += f" --{flag}"
     return args
 
 
@@ -106,6 +119,28 @@ def arg_refusal(a):
                 "one of a given format - pick one")
     if getattr(a, "noz", False) and a.mode == "caps":
         return "--noz with caps: caps creates no device, so there is no depth buffer to leave out"
+    fill = getattr(a, "fill", None)
+    fill_opts = [f"--{n}" for n in ("zt", "blend", "point") if getattr(a, n, False)]
+    if getattr(a, "tex", 1) != 1:
+        fill_opts.append("--tex")
+    if getattr(a, "minify", 1) != 1:
+        fill_opts.append("--minify")
+    if fill is None and fill_opts:
+        return f"{' '.join(fill_opts)} without --fill: they shape the fill-rate mode only"
+    if fill is not None:
+        if a.mode != "perf":
+            return f"--fill with {a.mode}: the fill-rate mode is a perf mode"
+        if not 0 <= fill <= 64:
+            return f"--fill {fill}: 0-64 layers a frame"
+        if getattr(a, "tex", 1) not in (0, 1, 2):
+            return f"--tex {a.tex}: 0, 1 or 2 texture stages"
+        if not 1 <= getattr(a, "minify", 1) <= 16:
+            return f"--minify {a.minify}: 1-16 texels a pixel"
+        if getattr(a, "zt", False) and getattr(a, "noz", False):
+            return "--zt with --noz: a Z test needs the depth buffer --noz leaves out"
+    pace = getattr(a, "pace", None)
+    if pace is not None and not 0 <= pace <= 30000:
+        return f"--pace {pace}: decimal milliseconds, 0 to 30000 (d3dprobe refuses anything else)"
     return None
 
 
@@ -116,7 +151,8 @@ async def main_async(a):
         return refused(a, why)
     # caps creates no device; render / perf go fullscreen only with --full
     full = bool(a.full) and a.mode != "caps"
-    budget = ms.execw_budget(2 if full else 0, a.timeout)
+    pace_s = max(ms.PACE_FLOOR_S, (getattr(a, "pace", None) or 0) / 1000.0)
+    budget = ms.execw_budget(2 if full else 0, a.timeout, pace_s)
     why = ms.budget_refusal(budget, f"d3dprobe {a.mode} with --timeout {a.timeout}")
     if why:
         return refused(a, why)
@@ -241,6 +277,17 @@ def main():
                     help="render/perf: no depth buffer at all (EnableAutoDepthStencil FALSE) - "
                          "the colour path alone, clears TARGET only, ztest skipped; the first "
                          "32 bpp step on silicon (plan step 16). Not with --zfmt or caps")
+    ap.add_argument("--pace", type=int, default=None, metavar="MS",
+                    help="raise d3dprobe's floor between mode switches (vcr_pace.h; never below "
+                         "its 3 s) - 5000 is the .124 rule")
+    ap.add_argument("--fill", type=int, default=None, metavar="L",
+                    help="perf: the fill-rate mode - L full-screen quads a frame (0-64; 0 = Clear "
+                         "+ Present only, the control); RESULT mpix_s = L*w*h*fps")
+    ap.add_argument("--tex", type=int, default=1, help="--fill: texture stages, 0-2 (default 1)")
+    ap.add_argument("--zt", action="store_true", help="--fill: Z test + write, every pixel passes")
+    ap.add_argument("--blend", action="store_true", help="--fill: SRCALPHA/INVSRCALPHA blending")
+    ap.add_argument("--point", action="store_true", help="--fill: point sampling (default bilinear)")
+    ap.add_argument("--minify", type=int, default=1, help="--fill: texels a pixel, 1-16, no mips")
     ap.add_argument("--timeout", type=int, default=180,
                     help="seconds of WORK; the EXECW adds the pace gate's worst case per switch")
     ap.add_argument("--tool", default=r"C:\vcr\vcrctl.exe",
