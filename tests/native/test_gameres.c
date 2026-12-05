@@ -1329,6 +1329,71 @@ TEST(t_verify_launch_txt)
     CHECK_EQ_I(gr_is_bat("FLEETRES.BAT"), 1);
 }
 
+/* UE1 GlideDrv REFRESH (fix 2026-12-05; agent/shared/gameres.h gr_glide_hz,
+ * the %GLIDEHZ% token and the UnrealTournament436 / UnrealGold GlideDrv rows).
+ * The staged trees pinned [GlideDrv.GlideRenderDevice] RefreshRate=60Hz on
+ * every box; with vsync on that is a 60 fps ceiling. Measured on .124 (V5
+ * 6000, UTbench 1024x768x16): 60Hz 55.36 avg / 60.71 max, 100Hz 62.71 / 89.69.
+ * GlideDrv.dll's own table: 60 70 72 75 80 85 90 100 120 (strings, both
+ * trees). */
+TEST(t_ue1_glidedrv_gets_the_tubes_best_rate)
+{
+    gr_modes_t l; gr_target_t t; gr_panel_t pan = panel_crt43();
+    char out[64];
+    size_t i;
+    int rows436 = 0, rows_gold = 0, rows469 = 0;
+
+    /* onto GlideDrv's table: the largest rate not above the box's best */
+    CHECK_EQ_I(gr_glide_hz(100), 100);
+    CHECK_EQ_I(gr_glide_hz(85), 85);
+    CHECK_EQ_I(gr_glide_hz(99), 90);
+    CHECK_EQ_I(gr_glide_hz(75), 75);
+    CHECK_EQ_I(gr_glide_hz(74), 72);
+    CHECK_EQ_I(gr_glide_hz(71), 70);
+    CHECK_EQ_I(gr_glide_hz(160), 120);      /* never a rate GlideDrv lacks */
+    CHECK_EQ_I(gr_glide_hz(60), 60);
+    /* no measurement (0 = leave it alone): the staged 60Hz, i.e. unchanged */
+    CHECK_EQ_I(gr_glide_hz(0), 60);
+    CHECK_EQ_I(gr_glide_hz(59), 60);
+
+    /* .124's case through the real decision: a CRT with an EDID, desktop
+     * persisted at 1024x768@100 - the token is "100Hz"; the OLD behaviour was
+     * the staged constant "60Hz" */
+    modes_crt(&l);
+    gr_decide(&pan, &l, 1024, 768, 100, 32, 0, 0, &t);
+    CHECK_EQ_I(t.w, 1024); CHECK_EQ_I(t.h, 768); CHECK_EQ_I(t.hz, 100);
+    CHECK_EQ_I(gr_expand("%GLIDEHZ%", &t, out, sizeof(out)), 0);
+    CHECK(strcmp(out, "100Hz") == 0, "the tube's best rate at the target");
+    CHECK(strcmp(out, "60Hz") != 0, "not the staged 60Hz the fix replaces");
+
+    /* a tube with no EDID whose persisted rate is not listed at the target:
+     * nothing vouches for a rate - the staged 60Hz, never a guess */
+    {
+        gr_panel_t none = panel_none();
+        modes_crt(&l);
+        gr_decide(&none, &l, 1280, 1024, 72, 32, 0, 0, &t);
+        CHECK_EQ_I(t.hz, 0);
+        CHECK_EQ_I(gr_expand("%GLIDEHZ%", &t, out, sizeof(out)), 0);
+        CHECK(strcmp(out, "60Hz") == 0, "unmeasured box left at the staged value");
+    }
+
+    /* the rows: UT 436's two inis and Unreal Gold, never 469e (SSE2 - no
+     * box with Glide silicon can run it) */
+    for (i = 0; i < (size_t)GR_RULE_COUNT; i++) {
+        const gr_rule_t *r = &gr_rules[i];
+        if (r->op != GR_OP_INI || !r->arg1 || strcmp(r->arg1, "GlideDrv.GlideRenderDevice"))
+            continue;
+        CHECK(strcmp(r->arg2, "RefreshRate") == 0, "GlideDrv rows set RefreshRate");
+        CHECK(strcmp(r->arg3, "%GLIDEHZ%") == 0, "GlideDrv rows use %GLIDEHZ%");
+        if (!strcmp(r->title, "UnrealTournament436")) rows436++;
+        if (!strcmp(r->title, "UnrealGold")) rows_gold++;
+        if (!strcmp(r->title, "UnrealTournament")) rows469++;
+    }
+    CHECK_EQ_I(rows436, 2);     /* UnrealTournament.ini + Voodoo.ini */
+    CHECK_EQ_I(rows_gold, 1);
+    CHECK_EQ_I(rows469, 0);
+}
+
 MUNIT_MAIN("gameres (per-box monitor detection and per-title resolution)",
     RUN(t_lcd_gets_native);
     RUN(t_q2_q3_tables_differ);
@@ -1363,4 +1428,5 @@ MUNIT_MAIN("gameres (per-box monitor detection and per-title resolution)",
     RUN(t_verify_launch_txt);
     RUN(t_ssam_refresh_is_zero_on_nt6_and_the_desktop_rate_before);
     RUN(t_ssam_tse_writes_the_refresh_variable_its_engine_declares);
+    RUN(t_ue1_glidedrv_gets_the_tubes_best_rate);
 )

@@ -368,6 +368,35 @@ GR_FN int gr_se1_hz(int fr_hz, int os_major)
 }
 
 /*
+ * UNREAL ENGINE 1's GlideDrv - %GLIDEHZ% (2026-12-05).
+ * [GlideDrv.GlideRenderDevice] RefreshRate takes one of GlideDrv's OWN rate
+ * strings - the table in GlideDrv.dll is 60/70/72/75/80/85/90/100/120 "Hz" -
+ * and GlideDrv asks Glide for that rate at the game's mode, falling back by
+ * itself ("Glide: Refresh %i failed, falling back...") when the board refuses.
+ * The staged trees pin 60Hz on every box, and with vsync on (how the fleet
+ * plays) that is a 60 fps ceiling. Measured on .124 (Voodoo 5 6000, 4 chips,
+ * UTbench 1024x768x16, vsync on): 60Hz 55.36 fps avg / 60.71 max, 100Hz
+ * 62.71 / 89.69 (evidence/perf_1205/ut99/refresh_ab in voodoo-cleanroom/vcr-kmd).
+ * CLAUDE.md once said this key sits on a device no box renders on; on the
+ * Glide boxes it IS the device.
+ *
+ * The answer is the largest GlideDrv rate not above `hz`, the box's best at the
+ * title's target (gr_target_hz - EDID-clamped, or the persisted desktop's own
+ * rate on a tube with no EDID). With no measurement (hz below 60, i.e. 0 =
+ * "leave it alone") it is 60 - the value every staged tree already carries,
+ * so a box nobody measured is left exactly as it was.
+ */
+GR_FN int gr_glide_hz(int hz)
+{
+    static const int rates[] = { 120, 100, 90, 85, 80, 75, 72, 70, 60 };
+    unsigned i;
+    for (i = 0; i < sizeof(rates) / sizeof(rates[0]); i++)
+        if (hz >= rates[i])
+            return rates[i];
+    return 60;
+}
+
+/*
  * Is a mode one we may ask for?
  *
  * A SHORT LIST IS TREATED AS NO LIST, DELIBERATELY. Some drivers answer
@@ -747,6 +776,9 @@ GR_FN int gr_turok2_sel(int w43)
  *   %SE1HZ%          Serious Engine 1's gfx_iRefreshRate: %FRHZ% before
  *                    Vista, 0 on NT 6+ (gr_se1_hz) - FLEETRES's FR_SE1HZ
  *   %HZOVERRIDE%     "True" when a rate is known, else "False"
+ *   %GLIDEHZ%        UE1 GlideDrv's RefreshRate: "<rate>Hz", the largest of
+ *                    GlideDrv's own rates not above %HZW% (gr_glide_hz); 60Hz
+ *                    when no rate is known - what the staged trees carry
  *   %BPP%
  *   %FOV%            hor+ FOV
  *   %Q2MODE% %Q3MODE%
@@ -801,6 +833,9 @@ GR_FN int gr_expand(const char *tmpl, const gr_target_t *t,
                     else if (!strcmp(tok, "FRHZ"))    sprintf(val, "%d", t->fr_hz);
                     else if (!strcmp(tok, "SE1HZ"))
                         sprintf(val, "%d", gr_se1_hz(t->fr_hz, t->os_major));
+                    /* GlideDrv's RefreshRate string, e.g. "100Hz" */
+                    else if (!strcmp(tok, "GLIDEHZ"))
+                        sprintf(val, "%dHz", gr_glide_hz(t->hz));
                     /* True only when a rate is actually KNOWN. An engine told
                      * to override the desktop refresh with 0 overrides it with
                      * nothing, which is worse than not overriding. */
@@ -1037,12 +1072,21 @@ GR_DATA const gr_rule_t gr_rules[] = {
 { "UnrealGold",          GR_OP_INI, "System\\Unreal.ini",            "WinDrv.WindowsClient", "FullscreenViewportX", "%W%" },
 { "UnrealGold",          GR_OP_INI, "System\\Unreal.ini",            "WinDrv.WindowsClient", "FullscreenViewportY", "%H%" },
 { "UnrealGold",          GR_OP_INI, "System\\Unreal.ini",            "WinDrv.WindowsClient", "StartupFullscreen",   "True" },
+{ "UnrealGold",          GR_OP_INI, "System\\Unreal.ini",            "GlideDrv.GlideRenderDevice", "RefreshRate", "%GLIDEHZ%" },
 { "UnrealTournament",    GR_OP_INI, "System\\UnrealTournament.ini",  "WinDrv.WindowsClient", "FullscreenViewportX", "%W%" },
 { "UnrealTournament",    GR_OP_INI, "System\\UnrealTournament.ini",  "WinDrv.WindowsClient", "FullscreenViewportY", "%H%" },
 { "UnrealTournament",    GR_OP_INI, "System\\UnrealTournament.ini",  "WinDrv.WindowsClient", "StartupFullscreen",   "True" },
 { "UnrealTournament436", GR_OP_INI, "System\\UnrealTournament.ini",  "WinDrv.WindowsClient", "FullscreenViewportX", "%W%" },
 { "UnrealTournament436", GR_OP_INI, "System\\UnrealTournament.ini",  "WinDrv.WindowsClient", "FullscreenViewportY", "%H%" },
 { "UnrealTournament436", GR_OP_INI, "System\\UnrealTournament.ini",  "WinDrv.WindowsClient", "StartupFullscreen",   "True" },
+/* GlideDrv's refresh (gr_glide_hz): the Voodoo boxes render UT 436 through
+ * GlideDrv - from UnrealTournament.ini or the "3dfx Voodoo" launcher's
+ * Voodoo.ini (-INI=Voodoo.ini, its own 640x480 for a slow CPU, left alone: only
+ * the rate is per box, and a tube that takes a rate at the target takes it at
+ * any smaller mode). 469e (UnrealTournament) has no rule: it needs SSE2, which
+ * no box with Glide silicon has. */
+{ "UnrealTournament436", GR_OP_INI, "System\\UnrealTournament.ini",  "GlideDrv.GlideRenderDevice", "RefreshRate", "%GLIDEHZ%" },
+{ "UnrealTournament436", GR_OP_INI, "System\\Voodoo.ini",            "GlideDrv.GlideRenderDevice", "RefreshRate", "%GLIDEHZ%" },
 { "UT2004",              GR_OP_INI, "System\\UT2004.ini",            "WinDrv.WindowsClient", "FullscreenViewportX", "%W%" },
 { "UT2004",              GR_OP_INI, "System\\UT2004.ini",            "WinDrv.WindowsClient", "FullscreenViewportY", "%H%" },
 { "UT2004",              GR_OP_INI, "System\\UT2004.ini",            "WinDrv.WindowsClient", "StartupFullscreen",   "True" },

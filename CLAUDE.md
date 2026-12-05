@@ -3739,8 +3739,11 @@ Two ceilings bound it, and both are load-bearing:
 **Most of the library has no refresh setting to write.** Quake II's and
 GoldSrc's binaries carry no refresh cvar at all — only `timerefresh` and
 `r_norefresh` — and Unreal Engine 1 keeps `RefreshRate` solely under
-`[GlideDrv.GlideRenderDevice]`, which is not the device these boxes render on.
-Those engines take whatever the desktop is on. So the pass **raises the
+`[GlideDrv.GlideRenderDevice]`. Those engines take whatever the desktop is on,
+**except UE1 on a Voodoo box, where GlideDrv IS the device**: its staged
+`RefreshRate=60Hz` capped UT 436 at 60 fps on `.124` with vsync on (55.4 avg;
+62.7 at 100Hz). GAMERES writes `%GLIDEHZ%` there since agent 1.101.1
+(`gr_glide_hz`, `evidence/perf_1205/ut99/refresh_ab` under vcr-kmd). So the pass **raises the
 persisted desktop refresh** to the panel's best at the mode it is already in —
 upward only, resolution and depth untouched, EDID required, the result read
 back rather than trusted, and `HKLM\Software\RetroAgent\RefreshMax = 0` to
