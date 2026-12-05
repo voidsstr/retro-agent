@@ -78,6 +78,11 @@ INSTALL_REG = {
     'JediKnightMotS': (
         'REGEDIT4\r\n\r\n'
         '; Jedi Knight: Mysteries of the Sith - required to launch.\r\n'
+        '; Same disc check as Dark Forces II ("<CD Path>\\jk_.cd", marker ships as\r\n'
+        '; Resource\\JK_.CD), but note the TRAILING BACKSLASH on CD Path: JKM.EXE builds\r\n'
+        '; resource paths with the format "%sGAMEDATA\\RESOURCE\\%s", which has no\r\n'
+        '; separator of its own, so a value without the trailing slash produces a\r\n'
+        '; malformed path.\r\n'
         '; Merge AFTER the game is copied to C:\\Games\\JediKnightMotS.\r\n'
         '\r\n'
         '[HKEY_LOCAL_MACHINE\\SOFTWARE\\LucasArts Entertainment Company LLC\\Mysteries of the Sith\\v1.0]\r\n'
