@@ -31,13 +31,23 @@ the registry key and its "0.1" Version, the index used with no range check).
     apply.py --check                 assert the staged originals, report the title state
     apply.py --build [OUTDIR]        build JKMODE.EXE, verify its imports, write
                                      manifest.json (+ the reference launchers)
-    apply.py --publish [--dry-run]   FUTURE: put JKMODE.EXE into both staged trees
-                                     with scripts/fleet/sharewrite.py, one file at a
-                                     time, backing up any existing copy first; stops
-                                     on the first failure; skips a file already current
+    apply.py --publish [--dry-run]   SUPERSEDED - do not use to stage the titles.
+                                     scripts/fleet/stage-fleetres.py is the publisher:
+                                     it stages JKMODE.EXE (md5-pinned from the copy
+                                     committed beside this file, which build.sh
+                                     reproduces byte for byte), FLEETRES, the Play
+                                     .bat launchers, launch.txt and install.reg's
+                                     viewSize, one verified file at a time
+                                     (--only JediKnightDF2 --only JediKnightMotS;
+                                     --check to see what is not staged). This path
+                                     only puts the exe and is kept for reference.
     apply.py --install-server        not applicable: the Sith engine has no server
 
-Outputs go to ~/.retro-fleet/patch-out/jk-helper/ (outside git).
+Outputs go to ~/.retro-fleet/patch-out/jk-helper/ (outside git). The STAGED
+helper is the committed JKMODE.EXE beside this file (md5 ee50a1b4...);
+rebuild with build.sh and recommit it - and its md5 in stage-fleetres.py's
+JKMODE_SRC - whenever jkmode.c or jklogic.h changes
+(tests/python/test_stage_jediknight.py fails until both agree).
 """
 import argparse
 import hashlib
@@ -457,8 +467,9 @@ def cmd_build(outdir, library):
 
 
 def cmd_publish(outdir, library, dry):
-    """FUTURE USE. One file at a time; back up anything it would replace;
-    skip what is already current; stop at the first failure."""
+    """SUPERSEDED by scripts/fleet/stage-fleetres.py (see the module docstring).
+    One file at a time; back up anything it would replace; skip what is
+    already current; stop at the first failure."""
     mpath = os.path.join(outdir, "manifest.json")
     if not os.path.isfile(mpath):
         print("FAIL: no %s - run --build first" % mpath)

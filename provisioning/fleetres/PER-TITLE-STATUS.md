@@ -88,8 +88,8 @@ field to the right.
 | **HexenII** | **1080p** | `glh2.exe -width %FR_W% -height %FR_H%` | **measured on .145: window class `HexenII`, 0,0–1920x1080, rendering.** It was assumed to share GLQuake's fixed table. It does not. |
 | **HiddenAndDangerous** | **1080p** | `-reg HKLM Software\Lonely Cat Games\...\Config` Display width/height/bitdepth/Fullscreen | **measured on .145: `IGraph_Window` 1920x1080, true 16:9, rendering.** `install.reg` had pinned 800x600 on all eight boxes |
 | **JediAcademy** | 1080p | id Tech 3 `r_mode -1` + `r_customwidth/height` | **measured on .145: `jasp.exe` AND `jamp.exe` both 1920x1080** |
-| **JediKnightDF2** | **incapable** | — | Sith engine (not id Tech 3): stores a `displayMode` **index** into a list the 3D device supplies; no width/height pair exists |
-| **JediKnightMotS** | **incapable** | — | same engine |
+| **JediKnightDF2** | **panel mode via JKMODE** (16 bpp, within the game's 64-mode list) | `Play Jedi Knight.bat`: `FLEETRES.BAT`, then `JKMODE.EXE df2 %FR_W% %FR_H%` writes the `displayMode` **index** of that mode (`JKMODE.LOG`); `install.reg` `viewSize`=0A (full-size 3D view) | Sith engine (not id Tech 3): no width/height pair exists, only an index into the game's own sorted DirectDraw list - JKMODE repeats that enumeration and REFUSES a mode the game cannot select (the game keeps its stored one). **Measured on .124 2026-12-05 (V5 6000, vcr-kmd): stored 41 = 1280x1024x16 (5:4 on a 4:3 CRT) -> JKMODE wrote 36, read back OK; game fullscreen 1024x768x16@100.** viewSize was the default 5 = the "weird window" (bordered view, HUD in the corners). Staged by `stage-fleetres.py` |
+| **JediKnightMotS** | **panel mode via JKMODE** - **not verified on hardware** | `Play Mysteries of the Sith.bat`: as DF2 with `JKMODE.EXE mots`; `install.reg` `viewSize`=0A under the `... Company LLC\Mysteries of the Sith\v1.0` key | same engine; MotS also drops modes >= 1400 wide with lPitch == width. Its viewSize maximum is assumed equal to DF2's measured 10 |
 | **MaxPayne** | 1080p | `-reg HKCU Software\Remedy Entertainment\Max Payne\Video Settings` | `install.reg` had pinned 800x600; the engine reads only the registry (MFC `SetRegistryKey`) |
 | **Quake1** | **capped 1280x960** | `GLQUAKE.EXE -width %FR_W43% -height %FR_H43%`, `-cap 1280 960` | **measured on .145: `Quake Error: "Specified video mode not available"` at BOTH 1920x1080 and 1600x1200; fullscreen at 1280x960.** The old cap of 1024x768 was a guess |
 | **Quake2Complete** | **1080p** (patched exe) | `gl_mode %FR_Q2WIDE%` - 9 on a 16:9 >=1080p panel whose driver lists 1920x1080, else the 4:3 index capped at 8 | the fixed table's entry 9 is patched 1600x1200 -> 1920x1080 (`provisioning/patches/idtech2`, originals under `_patches/`). **Measured on .240 2026-09-29: `Quake 2` window 1920x1080 fullscreen, Video menu `video mode [1920 1080]`** |
@@ -159,4 +159,5 @@ There is **no** Return to Castle Wolfenstein, Elite Force or Jedi Knight II in
 this library, so nothing else on that engine is outstanding.
 `JediKnightDF2`/`JediKnightMotS` are the **Sith** engine, not id Tech 3 — they
 do not carry the string, which is the same evidence that says they have no
-width/height pair to write.
+width/height pair to write. (Their mode is now set by
+`JKMODE.EXE`, an index writer - see their rows above.)

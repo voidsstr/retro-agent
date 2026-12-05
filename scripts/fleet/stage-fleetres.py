@@ -1657,6 +1657,101 @@ DESCENT2_COPIES = {
                       "md5": "8fd6b869dc70e801a8738a368b4b184b"},
 }
 
+# --------------------------------------------------------------------------
+# JEDI KNIGHT (Sith engine): DF2 and Mysteries of the Sith.
+#
+# The Sith engine keeps its display mode in HKLM as `displayMode`, an INDEX
+# into a DirectDraw mode list it builds itself (64 entries at most, sorted),
+# not as a width and height - so FLEETRES alone cannot set it and no staged
+# constant can be right. JKMODE.EXE (provisioning/patches/jk-helper/, our own
+# code) repeats the game's enumeration, cap and sort and writes the index of
+# FR_W x FR_H at 16 bpp, then reads it back; a mode the game cannot select is
+# REFUSED and the game keeps what it has stored. No -cap: JKMODE's refusal is
+# the measured limit, and nothing measured says the engine needs one.
+#
+# Verified for DF2 on .124 2026-12-05 (V5 6000, vcr-kmd D3D HAL): the stored
+# displayMode 41 was 1280x1024x16 (5:4 on a 4:3 CRT); `JKMODE.EXE df2 1024 768`
+# listed 64 modes, wrote 36, read it back, RESULT OK, and the game ran
+# fullscreen at 1024x768x16@100. MotS is NOT yet verified on hardware.
+#
+# The launcher text is the reference apply.py --build writes
+# (launcher_text()); tests/python/test_stage_jediknight.py pins the two equal.
+# --------------------------------------------------------------------------
+JKMODE_SRC = {"repo": "provisioning/patches/jk-helper/JKMODE.EXE",
+              "md5": "ee50a1b453e1f72dd27dbd1a9c712e9b"}
+
+
+def jk_launcher(display, exe, game):
+    """The Play .bat for a Sith-engine title (LF; own_file() writes CRLF)."""
+    return "\n".join([
+        "@echo off",
+        "rem %s - fleet launcher." % display,
+        "rem",
+        "rem This .bat exists because launch.txt pointed straight at %s, and a" % exe,
+        "rem desktop shortcut cannot carry arguments - so nothing could give the game",
+        "rem this box's resolution and every box started at 640x480 8-bit software.",
+        "rem",
+        "rem The Sith engine stores its mode as an INDEX into a DirectDraw mode list it",
+        "rem builds itself - 64 entries at most - not as a width and height, so no",
+        "rem staged value can be right: the index differs per box, per driver and per",
+        "rem game. JKMODE.EXE repeats the game's own enumeration, cap and sort and",
+        "rem writes the index of FR_W x FR_H at 16 bpp, b3DAccel=1 and the two device",
+        "rem GUIDs the game would store, then reads them back. Where the game cannot",
+        "rem select that mode - an X800 enumerates 1920x1080 only 77th, past the 64",
+        "rem modes the game keeps - it REFUSES, and the game keeps what it has stored;",
+        "rem the one thing it then removes is a stored index past the END of the list,",
+        "rem which the game would read beyond. Its report is JKMODE.LOG.",
+        'cd /d "%~dp0"',
+        "",
+        CALL,
+        "",
+        'if exist "%%~dp0JKMODE.EXE" "%%~dp0JKMODE.EXE" %s %%FR_W%% %%FR_H%% '
+        '> "%%~dp0JKMODE.LOG" 2>&1' % game,
+        "",
+        'start "" %s' % exe,
+        "",
+        "rem Close this console - a launcher that lingers stacks a window per launch and",
+        "rem makes every later screenshot ambiguous.",
+        "exit",
+        "",
+    ])
+
+
+def jk_viewsize(key, mots=False):
+    """install.reg: the 3D view at the size slider's maximum.
+
+    `viewSize` (REG_BINARY, 4 bytes) defaults to 5 - a shrunken, bordered 3D
+    view with the HUD in the corners, which is what "plays in a weird window"
+    was on .124 (2026-12-05). The in-game slider's maximum, saved by a clean
+    Quit, is 0A 00 00 00. The game writes it only at a clean Quit, which a
+    fleet box (force-killed) never does."""
+    why = ([
+        "; MotS carries the same value - JKM.EXE has the viewSize string - and its",
+        "; maximum is taken to be DF2's measured 10 - not yet checked on a box.",
+    ] if mots else [
+        "; Measured on .124 2026-12-05: the slider's maximum, saved by a clean Quit.",
+    ])
+    return {"section": "[%s]" % key,
+            "value": '"viewSize"=hex:0a,00,00,00',
+            "comment": [
+                "; viewSize = the 3D view's size slider at its MAXIMUM, 0A. The default 05",
+                "; is a shrunken bordered view with the HUD in the corners, and the game",
+                "; saves the slider only at a clean Quit, which a fleet box never does.",
+            ] + why + [
+                "; Written by scripts/fleet/stage-fleetres.py - fix it there.",
+            ]}
+
+
+#: cmd.exe launcher: never on Win9x (COMMAND.COM has no `cd /d`, `%~dp0` or
+#: `start ""`), whatever its CPU - the same rule as Descent's cmd launchers.
+JK_LAUNCHER_RULE = {"min_os": "win2k"}
+JK_REQUIRES_NOTE = (
+    "2026-12-05 (scripts/fleet/stage-fleetres.py): the shortcut is a cmd.exe "
+    "Play .bat - FLEETRES.BAT, then JKMODE.EXE writes this box's displayMode "
+    "index - so it is min_os win2k: a Win9x box gets no shortcut for this "
+    "title rather than one that cannot start.")
+
+
 DOSBOX_LANE_RULE = {
     "min_cpu_mhz": 350, "min_os": "win2k", "requires_capabilities": [],
     "notes": ("DOSBox running the DOS game: the floor is the EMULATOR's host cost "
@@ -1779,6 +1874,35 @@ TITLES = {
     # DOOM 3 (2004, id Tech 4). No cfg_strip and no fleetres.cfg: see
     # doom3_args() - this engine re-applies the command line AFTER its config,
     # so the launcher's +set wins and there is nothing staged to fight with.
+    # JEDI KNIGHT - see jk_launcher() / jk_viewsize() above. Both launchers
+    # are written whole (files); launch.txt keeps the game's own exe as the
+    # icon; install.reg gains viewSize, every other byte kept.
+    "JediKnightDF2": {
+        "copies": {"JKMODE.EXE": JKMODE_SRC},
+        "files": {"Play Jedi Knight.bat":
+                  jk_launcher("Jedi Knight - Dark Forces II", "JK.EXE", "df2")},
+        "reg_values": {"install.reg": [jk_viewsize(
+            "HKEY_LOCAL_MACHINE\\SOFTWARE\\LucasArts Entertainment Company"
+            "\\JediKnight\\v1.0")]},
+        "requires": {"version": 3,
+                     "set": {"Play Jedi Knight.bat": JK_LAUNCHER_RULE},
+                     "notes": JK_REQUIRES_NOTE},
+        "launch_txt_line0": ("Play Jedi Knight.bat",
+                             "Jedi Knight - Dark Forces II", "JK.EXE"),
+    },
+    "JediKnightMotS": {
+        "copies": {"JKMODE.EXE": JKMODE_SRC},
+        "files": {"Play Mysteries of the Sith.bat":
+                  jk_launcher("Jedi Knight - Mysteries of the Sith", "JKM.EXE", "mots")},
+        "reg_values": {"install.reg": [jk_viewsize(
+            "HKEY_LOCAL_MACHINE\\SOFTWARE\\LucasArts Entertainment Company LLC"
+            "\\Mysteries of the Sith\\v1.0", mots=True)]},
+        "requires": {"version": 3,
+                     "set": {"Play Mysteries of the Sith.bat": JK_LAUNCHER_RULE},
+                     "notes": JK_REQUIRES_NOTE},
+        "launch_txt_line0": ("Play Mysteries of the Sith.bat",
+                             "Jedi Knight - Mysteries of the Sith", "JKM.EXE"),
+    },
     "Doom3": {
         "new": {
             "Play DOOM 3.bat": ("DOOM3.exe", None),
@@ -3376,6 +3500,53 @@ class Runner:
                 self.writer.remove(op)
             self.note("%s/%s [removed - shipped as %s]" % (title, old, new))
 
+    def reg_values(self, tdir, title, rel, vals):
+        """Values this generator owns inside a staged .reg (REGEDIT4).
+
+        Each {section, value, comment}: the value line goes at the END of its
+        section, the comment lines just above it - every existing line and
+        comment stays byte-identical. Keyed on the value NAME: the exact line
+        present = current; the same name with other data = replaced in place
+        (the recipe changed); the section absent = FAIL, never a new section,
+        because a key we would invent is a key the game does not read."""
+        path = self._ci(tdir, rel)
+        if not os.path.isfile(path):
+            self.fail("%s/%s: missing" % (title, rel))
+            return
+        body = read(path)
+        nl = "\r\n" if "\r\n" in body else "\n"
+        lines = body.replace("\r\n", "\n").split("\n")
+        for v in vals:
+            name = v["value"].split("=", 1)[0]
+            heads = [i for i, l in enumerate(lines)
+                     if l.strip().lower() == v["section"].lower()]
+            if len(heads) != 1:
+                self.fail("%s/%s: section %s found %d times, not once - not "
+                          "touched" % (title, rel, v["section"], len(heads)))
+                return
+            h = heads[0]
+            end = next((i for i in range(h + 1, len(lines))
+                        if lines[i].lstrip().startswith("[")), len(lines))
+            hit = [i for i in range(h + 1, end)
+                   if lines[i].split("=", 1)[0].strip().lower() == name.lower()]
+            if len(hit) > 1:
+                self.fail("%s/%s: %s set %d times in %s - not touched"
+                          % (title, rel, name, len(hit), v["section"]))
+                return
+            if hit:
+                lines[hit[0]] = v["value"]
+                continue
+            # after the section's last non-blank line
+            last = h
+            for i in range(h + 1, end):
+                if lines[i].strip():
+                    last = i
+            lines[last + 1:last + 1] = list(v.get("comment", [])) + [v["value"]]
+        text = nl.join(lines)
+        if not text.endswith(nl):
+            text += nl
+        self.put(path, text, "%s/%s [values]" % (title, rel))
+
     def merge_requires(self, tdir, title, req):
         """requires.json rules for the launchers this recipe owns - merged
         (scripts/fleet/libmeta.py): every other rule and the notes are kept."""
@@ -3484,6 +3655,8 @@ class Runner:
             # from its inert name must be on the share before the live name goes
             for old, (new, md5) in sorted(spec.get("renames", {}).items()):
                 self.rename_file(tdir, title, old, new, md5)
+            for rel, vals in sorted(spec.get("reg_values", {}).items()):
+                self.reg_values(tdir, title, rel, vals)
             if "requires" in spec:
                 self.merge_requires(tdir, title, spec["requires"])
             # launch.txt LAST: no box can sync a row that names a launcher
