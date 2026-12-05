@@ -47,7 +47,7 @@ plan states the count before the first step (SESSIONS, switch_count):
   6. d3dprobe residue at 16 bpp, the registers, then at 32 bpp, the registers
      (armed: stencilMode, stencilOp and clip1 read 0 after each)
 Then the ring (`vcrctl log`, read before the first class as well): 514/1 -
-the display DLL's "armed: ... D3D baseline ON|off" - 514/7, a context's
+the display DLL's "armed: ... D3D baseline ON|off" - 514/16, a context's
 residue read (armed only, log-only), and 513/2's ", N baselines".
 
 A CONTROL THAT FAILS with bit 1 off means an earlier class's residue (or
@@ -332,7 +332,7 @@ def armed_from_ring(entries):
 
 
 def g03_events(entries):
-    """The ring's G03 lines: 514/1 (armed), 514/7 (a context's residue read:
+    """The ring's G03 lines: 514/1 (armed), 514/16 (a context's residue read:
     b = what was found - 1 stencil, 2 clip1, 4 renderMode, 8 fbzMode - c =
     the context) and 513/2 (context gone) with its ", N baselines"."""
     out = {"armed": [], "residue_read": [], "context_gone": []}
@@ -341,7 +341,7 @@ def g03_events(entries):
             continue
         if e.get("code") == EV_ENGINE and e.get("a") == 1:
             out["armed"].append({"seq": e["seq"], "d3dsafe": e["b"], "msg": e["msg"]})
-        elif e.get("code") == EV_ENGINE and e.get("a") == 7:
+        elif e.get("code") == EV_ENGINE and e.get("a") == 16:   # VCR_DDE_G03_RESIDUE
             out["residue_read"].append({"seq": e["seq"], "found": e["b"], "context": e["c"],
                                         "stencil_mode": f"{e['d']:08x}", "msg": e["msg"]})
         elif e.get("code") == EV_D3D and e.get("a") == 2:

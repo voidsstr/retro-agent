@@ -59,7 +59,7 @@ def test_tsv_from_vcrctl_parses():
 
 
 def test_the_d3dsafe_word_and_the_residue_classes_are_named_bit_by_bit():
-    """514 what 1 carries the Diag\\D3DSafe word in b, and 514 what 7 what the
+    """514 what 1 carries the Diag\\D3DSafe word in b, and 514 what 16 what the
     Direct3D baseline's residue read found (G03). The decoder names their bits
     from the headers that DEFINE them (VCR_D3DSAFE_* in vcr_ioctl.h,
     VCR_3D_RES_* in vcr_3dseq.h), so a bit is named the day it is allocated
@@ -71,13 +71,16 @@ def test_the_d3dsafe_word_and_the_residue_classes_are_named_bit_by_bit():
     assert vcrlog.bit_detail(ent(514, 1, 0x2)) == "D3DSafe: baseline"
     assert vcrlog.bit_detail(ent(514, 1, 0x3)) == "D3DSafe: fifo baseline"
     assert vcrlog.bit_detail(ent(514, 1, 0x0)) == "D3DSafe: none"
-    assert vcrlog.bit_detail(ent(514, 1, 0x6)) == "D3DSafe: baseline 0x4"
-    assert vcrlog.bit_detail(ent(514, 7, 0xf)) == "found: stencil clip1 render fbz"
-    assert vcrlog.bit_detail(ent(514, 7, 0x5)) == "found: stencil render"
+    # G01's reservations are defined in vcr_ioctl.h too, so they are named
+    # (integration 2026-12-05); a bit nothing defines stays a number
+    assert vcrlog.bit_detail(ent(514, 1, 0x6)) == "D3DSafe: baseline recover"
+    assert vcrlog.bit_detail(ent(514, 1, 0x12)) == "D3DSafe: baseline 0x10"
+    assert vcrlog.bit_detail(ent(514, 16, 0xf)) == "found: stencil clip1 render fbz"
+    assert vcrlog.bit_detail(ent(514, 16, 0x5)) == "found: stencil render"
     # any other what - or event - carries no bit word in b
     for code, a in ((514, 2), (514, 6), (513, 1), (513, 7)):
         assert vcrlog.bit_detail(ent(code, a, 0x3)) == ""
-    line = vcrlog.format_entry(ent(514, 7, 0x9), vcrlog.load_events())
+    line = vcrlog.format_entry(ent(514, 16, 0x9), vcrlog.load_events())
     assert "DD_ENGINE" in line and line.endswith("  m  [found: stencil fbz]")
     assert not vcrlog.format_entry(ent(514, 2, 0x9), vcrlog.load_events()).endswith("]")
 

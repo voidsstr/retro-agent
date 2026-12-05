@@ -938,9 +938,13 @@ def test_glidelab_fill_helpers_run_and_mirror_d3dprobe():
     # the source says what d3dprobe says
     chk = _func(GLIDELAB, "static void fill_checker(unsigned short *t, int size, unsigned c0, unsigned c1)")
     dchk = D3DPROBE[D3DPROBE.index("D3DPOOL_MANAGED, &t);"):D3DPROBE.index("static int perf_fill(")]
-    for expr in ("((x >> 3) + (y >> 3)) & 1 ? c1 : c0",
-                 "((c >> 19 & 31) << 11) | ((c >> 10 & 63) << 5) | (c >> 3 & 31)"):
-        assert expr in chk and expr in dchk, expr
+    # G01 (integrated 2026-12-05) made d3dprobe's checker checker_n(size, shift,
+    # ..), with checker() = checker_n(size, 3, ..): the same 8x8 cells
+    assert "((x >> 3) + (y >> 3)) & 1 ? c1 : c0" in chk
+    assert "((x >> shift) + (y >> shift)) & 1 ? c1 : c0" in dchk
+    assert "return checker_n(size, 3, c0, c1);" in dchk
+    expr = "((c >> 19 & 31) << 11) | ((c >> 10 & 63) << 5) | (c >> 3 & 31)"
+    assert expr in chk and expr in dchk, expr
     for d3d, glide in (("checker(256, 0xffffffff, 0xff808080)", "fill_checker(tex, 256, 0xffffffffu, 0xff808080u)"),
                        ("checker(256, 0xffc0c0c0, 0xff404040)", "fill_checker(tex, 256, 0xffc0c0c0u, 0xff404040u)")):
         assert d3d in D3DPROBE and glide in GLIDELAB, glide

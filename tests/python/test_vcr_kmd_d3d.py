@@ -955,10 +955,12 @@ def test_d3d_baseline_is_a_default_off_switch_written_once_per_call():
     bits = [int(v, 16) for v in re.findall(r"#define VCR_D3DSAFE_\w+\s+(0x[0-9a-fA-F]+)u?\b", IOH)]
     assert len(bits) >= 2 and len(bits) == len(set(bits)), "two D3DSafe switches share a bit"
     assert all(b and b & (b - 1) == 0 for b in bits), "a D3DSafe switch is one bit"
-    # the allocation table: bit 1 is taken, 2-31 are free; 514 what 7 is G03's
-    assert re.search(r"bit 1\s+VCR_D3DSAFE_BASELINE\b", IOH)
-    assert re.search(r"bits 2-31\s+free", IOH) and not re.search(r"bits 1-31\s+free", IOH)
-    assert "7 G03 - next free what 8" in IOH
+    # the allocation table: bit 1 is taken and IMPLEMENTED (no longer one of
+    # G01's reservations); 514 what 16 (VCR_DDE_G03_RESIDUE) is G03's
+    assert re.search(r"bit 1\s+VCR_D3DSAFE_BASELINE - ", IOH)
+    assert re.search(r"#define VCR_D3DSAFE_IMPLEMENTED\s+\(VCR_D3DSAFE_FIFO \| VCR_D3DSAFE_BASELINE\)", IOH)
+    assert "VCR_D3DSAFE_BASELINE" not in re.search(r"#define VCR_D3DSAFE_RESERVED[^\n]*\n[^\n]*", IOH).group(0)
+    assert re.search(r"#define VCR_DDE_G03_RESIDUE\s+16u", IOH)
     # no flag of its own: VCR_INFO_F_D3DBASE was the design's, the word replaced it
     for src in (IOH, MPC, E2D, D3D, E3D):
         assert "D3DBASE" not in ccode(src)
@@ -1002,9 +1004,9 @@ def test_d3d_baseline_is_a_default_off_switch_written_once_per_call():
              r"c->residue_read = 1;", r"if \(VcrDd3dResidue\(c->pd, v\)\)",
              r"if \(!VcrDd3dBaseline\(c->pd\)\)\s+return FALSE;", r"c->baselines\+\+;")
     assert bl.count("return FALSE;") == 1
-    # the residue is log-only: one WARN, 514 what 7, judged on the values the HAL never leaves
+    # the residue is log-only: one WARN, 514 what 16, judged on the values the HAL never leaves
     assert "found = vcr_3d_residue_found(v[0], v[1], v[2], v[4], v[5]);" in bl
-    assert re.search(r"if \(found\)\s+VcrDd\(VCR_LV_WARN, VCR_EV_DD_ENGINE, 7, found,", bl)
+    assert re.search(r"if \(found\)\s+VcrDd\(VCR_LV_WARN, VCR_EV_DD_ENGINE, VCR_DDE_G03_RESIDUE, found,", bl)
     # where: prepare() - after the drawable test, before the G01 re-send, the texture
     # flush, the target and the state - and clear_rects(), before its target
     pr = fns["prepare"]
@@ -1104,7 +1106,7 @@ def test_only_the_two_vcr_3dseq_sequences_write_what_the_baseline_owns():
 
 
 def test_the_hal_never_leaves_what_the_residue_read_flags():
-    """The residue read (log-only, 514 what 7) flags renderMode bit 21/25,
+    """The residue read (log-only, 514 what 16) flags renderMode bit 21/25,
     fbzMode bits 1/2/12, a stencil enable or write mask and clip rectangle 1:
     state the HAL never leaves, so another Direct3D context never trips it.
     It is also why the baseline need not write fbzMode or renderMode: the HAL
@@ -1146,21 +1148,23 @@ def test_the_baseline_events_are_allocated_and_fit_the_ring():
     line, rendered here from the source's own format, must fit whole."""
     ev = (KMD / "include" / "vcr_events.h").read_text()
     e514 = re.search(r'VCR_EVENT\(VCR_EV_DD_ENGINE,\s*514,\s*"([^"]*)"\)', ev).group(1)
+    dde = {n: int(v) for n, v in re.findall(r"#define (VCR_DDE_\w+)\s+(\d+)u\b", IOH)}
     used = set()
     for p in DISPLAY:
-        used |= {int(n) for n in re.findall(r"VCR_EV_DD_ENGINE,\s*(\d+),",
+        used |= {dde[n] for n in re.findall(r"VCR_EV_DD_ENGINE,\s*(VCR_DDE_\w+),",
                                             ccode(p.read_text(encoding="latin-1")))}
     nxt = int(re.search(r"next free what (\d+)", IOH).group(1))
-    assert 7 in used and max(used) < nxt, (used, nxt)
+    assert 16 in used and max(used) < nxt, (used, nxt)
     for what in used:
         assert re.search(rf"(\(|; ){what} ", e514), what
-    assert "7 the D3D baseline's residue read" in e514
+    assert "16 the D3D baseline's residue read" in e514
     assert "bit 1 D3D baseline" in e514
     log_h = (KMD / "include" / "vcr_log.h").read_text()
     width = int(re.search(r"#define VCR_LOG_MSG_LEN\s+(\d+)", log_h).group(1)) - 1
     init = defn(E2D, "void VcrDd2dInit(")
     lit = r'"(?:[^"\\]|\\.)*"'
-    block = re.search(r"VCR_EV_DD_ENGINE, 1, safe, feat, 0,\s*((?:" + lit + r"\s*)+),", init)
+    block = re.search(r"VCR_EV_DD_ENGINE, VCR_DDE_ARMED, safe, feat,\s*safe & ~VCR_D3DSAFE_IMPLEMENTED,"
+                      r"\s*(?:/\*.*?\*/\s*)?((?:" + lit + r"\s*)+),", init, re.S)
     assert block, "the armed line's format"
     fmt = "".join(re.findall(r'"((?:[^"\\]|\\.)*)"', block.group(1))).replace("\\\\", "\\")
     assert fmt.count("%") == 4
@@ -1363,7 +1367,7 @@ int main(void)
     CHECK(i > 0 && ntr == i + 2 && tr[i].k == T_TARGET && tr[i + 1].k == T_STATE);
     CHECK(P.g2d_busy == 1);                         /* the sync emptied it; the writes queued */
     CHECK(C->baselines == 1 && C->residue_read == 1 && W.based == 1);
-    CHECK(nlogs == 1 && lg[0].lv == VCR_LV_WARN && lg[0].code == VCR_EV_DD_ENGINE && lg[0].a == 7);
+    CHECK(nlogs == 1 && lg[0].lv == VCR_LV_WARN && lg[0].code == VCR_EV_DD_ENGINE && lg[0].a == VCR_DDE_G03_RESIDUE);
     CHECK(lg[0].b == (VCR_3D_RES_STENCIL | VCR_3D_RES_CLIP1 | VCR_3D_RES_RENDER | VCR_3D_RES_FBZ));
     CHECK(lg[0].c == MAX_CTX && lg[0].d == 0x01ffff00u);
     CHECK(strcmp(lg[0].msg, lg[0].full) == 0);
@@ -1472,7 +1476,9 @@ G03_FUNCS = (("display/vcrdd_3d.c", ("BOOL VcrDd3dBaseline(", "BOOL VcrDd3dResid
 G03_TYPES = (("display/vcrdd_3d.h", ("vcr3d_target", "vcr3d_regs", "vcr3d_draw")),
              ("display/vcrdd_d3d.c", ("vcr_d3dctx", "dp2walk")))
 G03_CONSTS = (("display/vcrdd_d3d.c", ("MAX_CTX", "RS_MAX", "TSS_MAX")),
-              ("display/vcrdd_3d.h", ("VCR3D_CLEAR_COLOR", "VCR3D_CLEAR_Z")))
+              ("display/vcrdd_3d.h", ("VCR3D_CLEAR_COLOR", "VCR3D_CLEAR_Z")),
+              # the 514 'what' names (G01's allocation table; integration 2026-12-05)
+              ("include/vcr_ioctl.h", ("VCR_DDE_FG_CTX_GONE", "VCR_DDE_G03_RESIDUE")))
 
 
 def _g03_program():

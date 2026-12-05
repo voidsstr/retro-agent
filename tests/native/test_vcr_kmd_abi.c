@@ -283,8 +283,9 @@ TEST(every_d3dsafe_bit_has_one_owner) {
     CHECK_EQ_U(VCR_D3DSAFE_RECOVER, 0x4u);      /* bit 2: G02 part B */
     CHECK_EQ_U(VCR_D3DSAFE_REPORT, 0x8u);       /* bit 3: G02 part C, apart from B */
     CHECK_EQ_U(VCR_D3DSAFE_FAULT, 0x80u);       /* bit 7: G02 part D, tests only */
-    CHECK_EQ_U(VCR_D3DSAFE_IMPLEMENTED, VCR_D3DSAFE_FIFO);    /* this build acts on bit 0 alone */
-    CHECK_EQ_U(VCR_D3DSAFE_RESERVED, 0x8eu);
+    /* this build acts on bits 0 and 1 (G01 + G03); old G01-only value: FIFO alone */
+    CHECK_EQ_U(VCR_D3DSAFE_IMPLEMENTED, VCR_D3DSAFE_FIFO | VCR_D3DSAFE_BASELINE);
+    CHECK_EQ_U(VCR_D3DSAFE_RESERVED, 0x8cu);    /* old G01-only value: 0x8e */
     CHECK_EQ_U(VCR_D3DFEAT_IMPLEMENTED, 0u);    /* no D3DFeat bit is allocated */
 }
 
@@ -331,6 +332,9 @@ TEST(every_514_what_has_one_owner) {
     CHECK_EQ_U(dde_owner(VCR_DDE_NEXT_FREE), 0);
     CHECK_EQ_U(dde_owner(VCR_DDE_G02_LAST), 102);
     CHECK_EQ_U(dde_owner(VCR_DDE_G03_FIRST), 103);
+    /* G03's residue read is the first code of its block (it shipped as 7, inside G02's) */
+    CHECK_EQ_U(VCR_DDE_G03_RESIDUE, VCR_DDE_G03_FIRST);
+    CHECK_EQ_U(dde_owner(VCR_DDE_G03_RESIDUE), 103);
 }
 
 /* the name an event id carries in the table, NULL when it has none */

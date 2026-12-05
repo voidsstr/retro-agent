@@ -313,14 +313,18 @@ def test_the_allocation_table_is_the_one_place_and_holds_its_reservations():
         for f in (KMD / part).glob("*.c"):
             used += [m.strip() for m in
                      re.findall(r"VCR_EV_DD_ENGINE,\s*([^,]+),", _code(f.read_text(encoding="latin-1")))]
-    assert len(used) == 7 and set(used) == g01, used
+    g03 = {"VCR_DDE_G03_RESIDUE"}            # G03 landed (integration 2026-12-05)
+    assert len(used) == 8 and set(used) == g01 | g03, used
     # ... and each NAME one code of its own, below the reserved ranges, which
     # follow one another up to the next free code (the native test's switch
     # makes a clash a compile error; this says which name took which code)
     dde = {n: int(v) for n, v in re.findall(r"#define (VCR_DDE_\w+)\s+(\d+)u\b", IOC)}
     codes = {n: v for n, v in dde.items() if not n.endswith(("_FIRST", "_LAST", "_NEXT_FREE"))}
-    assert set(codes) == g01 and sorted(codes.values()) == list(range(1, 7)), codes
-    assert max(codes.values()) < dde["VCR_DDE_G02_FIRST"] <= dde["VCR_DDE_G02_LAST"] < \
+    assert set(codes) == g01 | g03, codes
+    assert sorted(codes[n] for n in g01) == list(range(1, 7)), codes
+    # G03's what is the first of its own reserved range, never one of G02's
+    assert codes["VCR_DDE_G03_RESIDUE"] == dde["VCR_DDE_G03_FIRST"], codes
+    assert max(codes[n] for n in g01) < dde["VCR_DDE_G02_FIRST"] <= dde["VCR_DDE_G02_LAST"] < \
         dde["VCR_DDE_G03_FIRST"] <= dde["VCR_DDE_G03_LAST"] < dde["VCR_DDE_NEXT_FREE"], dde
     # the armed line names the bits this build ignores
     init = _code(_fn(E2D, "void VcrDd2dInit("))
@@ -1907,6 +1911,9 @@ static void VcrDd3dTexScale(vcr3d_draw *d, ULONG w, ULONG h) { (void)d; (void)w;
 static void VcrDd3dTexScale1(vcr3d_draw *d, ULONG w, ULONG h) { (void)d; (void)w; (void)h; }
 static void compute_regs(vcr_d3dctx *c) { ncompute++; c->dirty = 0; }
 static void flush_written(vcr_d3dctx *c, PDD_SURFACE_LOCAL s) { (void)c; (void)s; nflush++; }
+/* G03's baseline (integration 2026-12-05): unarmed it returns TRUE at its
+ * first test, which is the case this harness measures */
+static BOOL baseline(dp2walk *w) { (void)w; return TRUE; }
 
 /*@FUNCS@*/
 

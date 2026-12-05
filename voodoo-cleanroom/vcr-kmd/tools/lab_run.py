@@ -76,6 +76,7 @@ async def call_st(a, cmd, timeout=60):
 VALUE_OPTS = {"--res", "--bpp", "--frames", "--pace", "--log", "--tests", "--refresh", "--cfg",
               "--layers", "--cycles", "--dll", "--origin", "--rounds", "--bench-ms",
               "--tex", "--trace",                              # glidelab (--tex: d3dprobe too)
+              "--leave", "--close",                            # glidelab residue (G03)
               "--fill", "--minify", "--zfmt",                  # d3dprobe
               "--src", "--work-us", "--zbits"}                 # ddlab
 # glidelab's two that take the next argument only when it is one they accept

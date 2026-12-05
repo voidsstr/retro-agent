@@ -802,10 +802,11 @@ void VcrDd2dInit(VCR_PDEV *pd)
         if (safe || feat)
             VcrDd(VCR_LV_INFO, VCR_EV_DD_ENGINE, VCR_DDE_ARMED, safe, feat,
                   safe & ~VCR_D3DSAFE_IMPLEMENTED,
+                  /* the bits this build ignores travel in d (G01): the text
+                   * must fit the ring's 95 characters whole */
                   "armed: Diag\\D3DSafe %x (stale command FIFO guard %s, D3D baseline %s), "
-                  "Diag\\D3DFeat %x; D3DSafe bits %x not in this build, ignored", safe,
-                  pd->fifo_guard ? "ON" : "off", pd->d3d_base ? "ON" : "off", feat,
-                  safe & ~VCR_D3DSAFE_IMPLEMENTED);
+                  "Diag\\D3DFeat %x", safe, pd->fifo_guard ? "ON" : "off",
+                  pd->d3d_base ? "ON" : "off", feat);
     }
     req.RequestedVirtualAddress = NULL;
     rc = VcrIoctl(pd->hDriver, IOCTL_VIDEO_QUERY_PUBLIC_ACCESS_RANGES, &req, sizeof req, &r,

@@ -283,7 +283,7 @@ static __inline unsigned vcr_3d_d3d_baseline_seq(unsigned napalm, vcr_regw *w)
  * be read back: renderMode, fbzMode, stencilMode, stencilOp, clipLeftRight1
  * and clipBottomTop1. At each context's FIRST baseline vcrdd_d3d.c reads them
  * - after a sync, before the baseline writes anything - and logs one WARN
- * (event 514 what 7) when the last writer left something the HAL never does,
+ * (event 514 what 16) when the last writer left something the HAL never does,
  * with the six values: field evidence of which titles leave what behind
  * (hw-41 S2: does a stale stencil enable act at 16 bpp?). Nothing is decided
  * from it - the baseline is written either way. */

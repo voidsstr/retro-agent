@@ -834,14 +834,14 @@ def _armed_line(seq, safe, on):
 
 
 def test_residue_ab_reads_the_g03_events_in_the_drivers_own_words():
-    """514/1's text says whether the display DLL armed the baseline, 514/7
+    """514/1's text says whether the display DLL armed the baseline, 514/16
     is a context's residue read, 513/2 carries ", N baselines" when armed -
     in the words the driver logs (checked against its format strings)."""
     assert '"armed: Diag\\\\D3DSafe %x (stale command FIFO guard %s, D3D baseline %s), "' in DD2D
     assert '", %u baselines"' in DDD3D and '"context %u residue: rm %x fbz %x stencil %x/%x' in DDD3D
     gone = "context 1 gone: 12 DrawPrimitives2, 300 triangles, 3 baselines, 2 clears, 0 unparsed, 1 t"
     text = "\n".join((HDR, _armed_line(5, 2, True),
-                      _tsv(7, 514, 7, 1, 1, 0x01ffff00, "context 1 residue: rm 1e0002 fbz 0 "
+                      _tsv(7, 514, 16, 1, 1, 0x01ffff00, "context 1 residue: rm 1e0002 fbz 0 "
                            "stencil 1ffff00/222 clip1 0/0", level=1),
                       _tsv(8, 513, 2, 1, 12, 300, gone),
                       _tsv(9, 513, 2, 2, 1, 2, "context 2 gone: 1 DrawPrimitives2, 2 triangles, 0 c")))
@@ -1022,12 +1022,13 @@ def test_residue_ab_armed_run_gates_first_paces_every_step_and_keeps_its_evidenc
     # both runners get the pace: every mode switch of the run waits it, not
     # only vcr_pace.h's 3 s floor
     assert runs[0][2:] == ["192.168.1.124", "render", "--full", "--res", "640x480", "--bpp", "16",
-                           "--tests", "residue", "--pace", "5", "--timeout", "180",
+                           "--tests", "residue", "--pace", "5000", "--timeout", "180",
                            "--tool", VCRCTL]
     assert runs[1][2:] == ["192.168.1.124", "residue", "--res", "640x480", "--refresh", "60",
                            "--leave", "stencil", "--close", "clean", "--bpp", "32", "--pace", "5",
                            "--timeout", "180", "--tool", VCRCTL]
-    assert all(r[r.index("--pace") + 1] == "5" for r in runs)
+    assert all(r[r.index("--pace") + 1] == ("5000" if Path(r[1]).name == "d3dprobe_run.py" else "5")
+               for r in runs)
     assert [r[r.index("--leave") + 1] for r in runs if "--leave" in r] == ["stencil", "all", "tmu"]
     # the plan states the switches before the first step: four sessions a
     # class, each in and out - and that is what ran
@@ -1218,12 +1219,15 @@ def test_residue_ab_reset_between_is_opt_in_and_recorded(monkeypatch, tmp_path):
 def test_residue_ab_never_paces_below_its_5_s_floor(monkeypatch, tmp_path, asked):
     """--pace below 5 s is raised to 5 (residue_ab.PACE_MIN_S, glidelab's
     residue floor), never taken as asked: every host wait, both runners' own
-    pace and the summary say 5."""
+    pace (d3dprobe_run's as 5000 ms) and the summary say 5."""
     rc, tl, runs, ev = _ab(monkeypatch, tmp_path, ["--classes", "tmu", "--pace", asked])
     assert rc == 0
     sleeps = [e[1] for e in tl if e[0] == "sleep"]
     assert sleeps and all(s >= residue_ab.PACE_MIN_S == 5.0 for s in sleeps), sleeps
-    assert [r[r.index("--pace") + 1] for r in runs] == ["5"] * len(runs) == ["5"] * 4
+    # d3dprobe_run.py takes milliseconds (master's unit), glidelab_run.py seconds
+    want = {"d3dprobe_run.py": "5000", "glidelab_run.py": "5"}
+    assert len(runs) == 4
+    assert [r[r.index("--pace") + 1] for r in runs] == [want[Path(r[1]).name] for r in runs]
     glide = next(r for r in runs if Path(r[1]).name == "glidelab_run.py")
     assert glide[glide.index("--pace"):glide.index("--pace") + 2] == ["--pace", "5"]
     summary = json.loads((ev / "summary.json").read_text())
