@@ -96,6 +96,49 @@ The durable host-2 set is `v56k_sweep_192.168.1.124/`.
 | 128 MB vs 256 MB VBIOS switch | untouched under AmigaMerlin | — | physical switch; user action |
 | Other drivers: official 3dfx 1.04.00 (Win2K), SFFT, in-house stacks | not run | — | each is a full re-run of the matrix |
 
+### Resume point (2026-12-04 22:00) - System Shock 2 on the vcr-kmd D3D HAL: artifacts, slowness and 32-bit colour diagnosed; four fixes in flight; the stability campaign paused
+
+The user asked for SS2 to be fixed on `.124`: it runs with many artifacts, it runs slowly, and they want
+higher resolutions in 32-bit colour. Evidence and tables: `vcr-kmd/evidence/ss2_1204/INDEX.md`.
+
+- **Artifacts = G03, proven A/B/A in SS2 itself.** One clean Quake II session (Glide) before SS2 turns every
+  textured surface black; `vcrctl reset-engine` with nothing running cures it. The fix is G03's D3D-owned
+  register baseline (`Diag\D3DSafe` bit 1).
+- **Slowness = fill, one chip.** A clock A/B gives fps x0.891 for clock x0.898. Our HAL's linear targets pay
+  about one memory access per clock: texture + Z runs at 0.236 px/clk. Our h5 Glide on the same chip runs the
+  same cases at 1PPC at 0.85-0.94 (`glidefill_1204.jsonl`). 2PPC is not the gap; the tiled buffer layout is
+  the candidate.
+- **32-bit colour needs NewDark.** Retail SS2 is 16 bpp only. 32 bpp fill on today's HAL is 0.53x the
+  16 bpp rate. Thief II NewDark's D3D9 display already runs at 1280x960x32 on this HAL.
+- **In flight:**
+  - G01 FIFO guard: `worktree-g01-fifoguard`.
+  - G03 baseline: `worktree-g03-baseline`, built on G01.
+  - Tiled-target lab: `.claude/worktrees/tiledlab`.
+  - NewDark 2.48 prep: makes no library or fleet writes; captures to `~/.retro-fleet/ss2-newdark/`.
+  - All four are on old master; rebase each one before integrating.
+- **`.124` as left:**
+  - Driver: vcrmp fda1b8c9 / vcrdd 95678704. Our h5 `glide3x.dll` (07c96fd9) is in system32;
+    `Quake2Complete\glide3x.dll` was moved aside as `glide3x_38a891e8.bak`.
+  - Diag: `D3D32=1 D3DBigTex=7 SliAA=0`, plus `LogLevel=2 LogEntries=16384` for the campaign. When it
+    ends, restore `LogLevel=3` and delete `LogEntries`.
+  - `FX_GLIDE_SWAPINTERVAL=1` in the machine and user environment (the campaign's vsync). It caps any Glide
+    benchmark at refresh/k unless the tool pins it, as glidelab now does.
+  - Activated (LICSTATUS `wpa` = activated, 21:48).
+- **Hold until the campaign ends:** no `GAMESYNC` on `.124` and no `_deploy_generation.txt` bump. A sync
+  writes the library's 400-byte SS2 `cam.cfg` over the user's 606-byte one. Never stage or run the share's
+  `CRACK\SHOCK2.EXE`.
+- **Next:**
+  1. Integrate G01 + G03 (+ tiled lab).
+  2. Deploy with `voodoo-cleanroom/vcr-kmd/tools/deploy_box.py` and `scripts/fleet/safe-reboot.py`.
+  3. Boot 1, everything off: d3dprobe 40/40, 40/40, 42/42. Then the tiled A/B against the Glide numbers,
+     then SS2 fps, then Quake II followed by SS2 to prove G03.
+  4. Boot 2: `D3DSafe=2`.
+  5. NewDark staging. Save `.124`'s `cam.cfg` first.
+  6. Resume the stability campaign (`scripts/benchmarks/v56k_stability.py`, outdir
+     `results/v56k_stability_1204`). It STOPPED at `165_sw_descent` with DOSBox still running. Move that
+     step folder aside, then pass `--redo-stopped`. Commit `evidence/stability_1204/{REPORT.md,steps.json}`
+     only when the campaign ends; they are a 7-row partial today.
+
 ### Resume point (2026-11-13) - Direct3D: limitations investigated, fix plan written; no driver change yet
 
 **The plan is [`voodoo-cleanroom/vcr-kmd/docs/d3d-plan.md`](../voodoo-cleanroom/vcr-kmd/docs/d3d-plan.md)**;
