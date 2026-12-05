@@ -109,8 +109,9 @@ nothing today" for this title: SS2 is fill-bound (§2's clock A/B).
 
 ### The same cases on Glide, same chip, same driver (2026-12-04, 21:29-21:43)
 
-`glidelab fill` (glidefill branch: `--tex 0|1|2`, `--zt`, `--point`, `--no2ppc`;
-8abb6bd3) runs d3dprobe's cases through OUR h5 Glide (system32 `glide3x.dll`,
+`glidelab fill` (`--tex 0|1|2`, `--zt`, `--point`, `--no2ppc`; built and run from the
+glidefill branch at 8abb6bd3, landed on master unchanged as ff390eb5 / cf4bced2 /
+d15b1ff0 = the branch's 45f09be8 / 870dc406 / 8abb6bd3) runs d3dprobe's cases through OUR h5 Glide (system32 `glide3x.dll`,
 07c96fd9) on OUR vcr-kmd: one chip (cfg 0), 166.806 MHz read before each batch,
 1280x1024x16@85 (Glide opens 16 bpp; 1280x1024@85 is the desktop's own mode, so
 the CRT keeps the timing it already runs), 8 layers, 120 frames. Rows:
