@@ -2312,6 +2312,25 @@ session 0 has no monitor, so GAMERES saw a virtual 1024x768 "CRT" for a
 `HighestAvailable` at logon (elevated, so it can write the Public desktop and
 HKLM). First sync there: 52 titles / 56.8 GB, 64 gated (the Win98 DOS packs,
 `max_os win9x`), 0 failed, 105 shortcuts, GAMERES verify wrong 0.
+**`.252` LIAM (Windows 10, 2026-12-05) - three traps setting one up:**
+- **An UNELEVATED agent half-works and says little.** Started by hand, it ran at
+  Medium integrity: its HKLM writes were silently VIRTUALIZED (no manifest, 32-bit)
+  and it cannot create `Public Desktop\Retro Games`. Elevation needs ONE UAC
+  click at the box (secure desktop: SCREENSHOT is black, UICLICK cannot reach it);
+  the same `RetroAgent` logon task as `.139` (Interactive, Highest) then covers
+  every later boot. `ModernGamesOnly` goes in with `reg add ... /reg:32`.
+- **The elevated agent does NOT inherit the session's share login** - a linked
+  admin token is a separate logon session: GAMESYNC refused with error **1326**
+  reading `_gamegate\<hash>.txt`. Store the NAS login in the user's Credential
+  Manager (`CredWrite`, target `192.168.1.122`, persist local machine) from a
+  self-deleting script - NOT `AUTOMAP` (plaintext in HKLM, and the agent logs
+  the first 80 chars of every command, which the share mirrors).
+- **A small disk on a shared PC: curate with gate overrides**, not by hoping the
+  300 MB margin is polite - `.252` had 12 GB free, so `overrides.txt` holds every
+  title as `no` there except CounterStrike16. First sync: 7461 files / 852,761,555
+  bytes = the library, 0 failed, 4 shortcuts in `Retro Games`, GoldSrc at the
+  panel's 2560x1440; joined `:27015` and spawned on de_dust2 (Windows Firewall
+  asks about `hl.exe` on first join - Cancel would write a BLOCK rule).
 
 **NEVER detect the OS with `GetVersionEx` here.** It reports **6.2 (Windows 8)**
 on every 8.1/10/11 machine unless the EXE carries a manifest naming the newer
