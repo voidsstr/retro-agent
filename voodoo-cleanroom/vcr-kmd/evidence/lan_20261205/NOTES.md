@@ -164,3 +164,29 @@ Same stack as above (vcr-kmd vcrmp fda1b8c9 / vcrdd 95678704, h5 Glide 07c96fd9,
   (`ring_jk_sysbb1.tsv`, including two F12 saves); 0 = 1230 / 53.7 s = **22.9 fps**
   (`ring_jk_sysbb0.tsv`). No difference. `bSysBackbuffer` is left at 0. About 280 triangles a
   frame, so Jedi Knight is fill-bound like SS2.
+
+## Driver d3dsafe + DX5 filter fix on .124 (2026-12-05 evening, `d3dsafe/`)
+
+Installed with `deploy_box.py install` (DRVUPDATE, then safe-reboot; activation checked). The new
+build is vcrmp **a89cd341** and vcrdd **e8fb8d88**: the G01 stale command FIFO guard, the G03
+Direct3D baseline, and the DX5 legacy texture states. The md5s were read back from system32. The
+previous driver is kept on the box in `C:\vcr\prev_95678704`, and AmigaMerlin is in `C:\vcr\am31`.
+`Diag\D3DSafe`=3. The boot ring says `armed: Diag\D3DSafe 3 (stale command FIFO guard ON, D3D
+baseline ON)`. Boot 77 was good: 4 chips, 1024x768x32@100. LogLevel was put back to 2 after the
+deploy tool set it to 3.
+
+- **Quake II** timedemo: **99.6 fps**, unchanged (`q2/`).
+- **System Shock 2 straight after Quake II, no `reset-engine`:** full textures. This is the
+  sequence that drew lightmaps only (G03) on the old driver.
+  - `ss2/ss2_afterq2_vs_reference.png`: left is after Q2 on the new driver, right is the clean
+    reference after Q3.
+  - The ring shows 1418 flips and 1,497,830 triangles, the same as the 21.8 fps reference run
+    (1416 / 1,496,882). Its start time is lost because the ring wrapped at LogLevel 3.
+  - 5668 baselines were emitted, err/wrn 0.
+- **Jedi Knight:** bilinear-filtered textures. Every combine logs textureMode `08241a0f`. The old
+  driver logged `08241a09`, with no MIN/MAG filter bit.
+  - `jk/jk_filter_before_after.png`: left is this morning's F12 frame, right is tonight's. Both are
+    the same crop, scaled 2x nearest.
+  - The game's F12 frames are `jk_ingame_bilinear_00*.png`.
+  - **22.1 fps** (2452 flips / 110.9 s, `ring_jk_bilinear.tsv`), the same as point-sampled
+    (22.3-22.9). Filtering costs nothing; the frame time is fill on one chip.

@@ -1,0 +1,18 @@
+[
+ {
+  "title": "q2",
+  "phase": "shot",
+  "verdict": "PASS",
+  "fps": null,
+  "renderer": "Mesa Glide v0.62 Voodoo5 6000 (tm)",
+  "mode": "1024x768 (mode 6)"
+ },
+ {
+  "title": "q2",
+  "phase": "timedemo",
+  "verdict": "PASS",
+  "fps": 99.6,
+  "renderer": "Mesa Glide v0.62 Voodoo5 6000 (tm)",
+  "mode": "1024x768 (mode 6)"
+ }
+]
