@@ -142,6 +142,14 @@ Decode each line, concatenate the bytes, then gunzip. Joining the lines first fa
 
 ## Incident log (newest first)
 
+### 2026-12-04 22:31:08 EST (12-05 03:31Z): Xid 79, GPU fell off the bus under ollama load; host stayed up (quiet variant, signature "card dies, host stays up")
+- **Boot ID:** `8258e06b…` (06:53:33 12-04), still running; no reboot. Uptime 16 h 23 m at 04:16Z.
+- **Evidence:** `NVRM: Xid (PCI:0000:01:00): 79, pid=2522156, name=nvidia-smi, GPU has fallen off the bus.` then `Xid ... 154, GPU recovery action changed from 0x0 (None) to 0x2 (Node Reboot Required)` at 22:31:08; `GPU lost from the bus [NV_ERR_GPU_IS_LOST]` at 22:32:34. `nvidia-smi` now reports "Unable to determine the device handle for GPU0: 0000:01:00.0: Unknown Error". No AER/pcieport lines this boot.
+- **Load:** ollama serving continuously (1,137 request/timing lines 22:00-22:31:08; the last `POST /api/chat` 200 at 22:31:06, two seconds before the Xid). local-image-gen off. The nvidia-smi named in the Xid line is only the query that found the card gone.
+- **Cap in effect:** 400 W + 210-2400 MHz lock (unchanged from 12-04 boot). Kernel 7.0.0-44, driver 595.99.02.
+- **Reading (unproven):** the third GPU-tenant incident under ollama load since it came back on 12-02 (12-03 instant power-off; now an Xid 79 about 15.6 h into the boot).
+- **Response:** recorded by the reusable-agents KTLO session at 04:20Z. No service changes (ollama left running per the operator's 12-02 request; it now runs on the CPU). Driver says Node Reboot Required: needs an operator **cold power cycle**. Operator told in-session (fleet mail is down: IMAP 400).
+
 ### 2026-12-03 05:07:52: instant power-off under ollama load (signature 4, likely); host off ~25 h 46 min, back 12-04 06:53:33
 - **Boot ID:** `40bf3f7c…` (15:08:48 11-22 → 05:07:52 12-03) → `8258e06b…` (06:53:33 12-04). What powered it back on after ~26 h is unknown (not recorded by this host).
 - **Evidence:** the journal simply stops: the last lines are `hlds_run` game-server chatter at 05:07:52 and an `ollama ... slot print_timing ... tg = 130.17 t/s` line at 05:07:40. No shutdown sequence, no panic, no MCE line, no kdump in `/var/crash` (only the new boot's `kdump_lock`/`kexec_cmd`). **0 Xid / 0 NVRM fault lines** in the ended boot and in the new one.
