@@ -96,7 +96,12 @@ for it, and both are known gaps of the D3D plan:
   organization for optimal performance"* (L6435). A tile is 128 bytes x 32 rows
   = 4 KB. The pattern above — one memory access per clock however the pixel's
   accesses are spread — is what un-coalesced linear accesses look like
-  (inferred; the A/B is the tiled lab switch, next).
+  (inferred). **The A/B is the tiled buffer lab** (2026-12-04: built and
+  host-tested, NOT yet run on silicon - `../../README.md`, "THE TILED BUFFER
+  LAB"): with no title running, `vcrctl lab set 1` tiles the Z and `set 3` the Z
+  and the colour buffer, the same `perf --fill` cases follow with `vcrctl lab`
+  read after each, and `set 0` (or a reboot) ends it. Its numbers are lab rows,
+  never product rows.
 * **2PPC is off** (design G50): Glide's flat fill runs two pixels a clock; the
   HAL's untextured 0.955 is the one-pixel ceiling.
 
