@@ -1672,7 +1672,9 @@ DESCENT2_COPIES = {
 # Verified for DF2 on .124 2026-12-05 (V5 6000, vcr-kmd D3D HAL): the stored
 # displayMode 41 was 1280x1024x16 (5:4 on a 4:3 CRT); `JKMODE.EXE df2 1024 768`
 # listed 64 modes, wrote 36, read it back, RESULT OK, and the game ran
-# fullscreen at 1024x768x16@100. MotS is NOT yet verified on hardware.
+# fullscreen at 1024x768x16@100. MotS the same day: `JKMODE.EXE mots 1024 768`
+# wrote 33, its Display menu showed 1024x768 16bpp selected and View size at
+# Max (viewSize 0A), and a level ran fullscreen at 1024x768x16@100.
 #
 # The launcher text is the reference apply.py --build writes
 # (launcher_text()); tests/python/test_stage_jediknight.py pins the two equal.
@@ -1727,8 +1729,8 @@ def jk_viewsize(key, mots=False):
     Quit, is 0A 00 00 00. The game writes it only at a clean Quit, which a
     fleet box (force-killed) never does."""
     why = ([
-        "; MotS carries the same value - JKM.EXE has the viewSize string - and its",
-        "; maximum is taken to be DF2's measured 10 - not yet checked on a box.",
+        "; MotS: same value and same maximum - on .124 2026-12-05 its Display menu",
+        "; showed the View size slider at Max with viewSize 0A.",
     ] if mots else [
         "; Measured on .124 2026-12-05: the slider's maximum, saved by a clean Quit.",
     ])
