@@ -538,6 +538,21 @@ static int parse_tex(const char *v, int *out)
     return 1;
 }
 
+/* residue's depth (G03): the depth the run really has - the opened mode's
+ * bpp, else the depth buffer's bits when they name one (16 or 32), else 0 =
+ * unknown - and whether it is the one asked. A Glide that ignores
+ * FX_GLIDE_BPP leaves the stencil class at 16 bpp while the run claims 32,
+ * the confound hw-41 S2 showed (16 vs 32 bpp), so a known depth that is not
+ * the asked one is refused (rc 14) before anything is drawn; an unknown one
+ * passes - absent data never refuses. -> 1 = draw, 0 = refuse; *known_out. */
+static int residue_depth_ok(int asked, int opened_bpp, int depth_bits, int *known_out)
+{
+    int known = opened_bpp ? opened_bpp : (depth_bits == 16 || depth_bits == 32) ? depth_bits : 0;
+    if (known_out)
+        *known_out = known;
+    return !(known && known != asked);
+}
+
 /* residue's options (G03): --leave CLASS is required; --close is clean (the
  * default) - abandon is refused until G01, the stale command FIFO guard, is
  * proven on silicon: an abandoned session leaves Glide's command FIFO on, and
@@ -1459,11 +1474,10 @@ static int do_residue(void)
      * a class left at the wrong depth answers a question nobody asked */
     if (p_grGet)
         p_grGet(GR_BITS_DEPTH, sizeof depth, &depth);
-    known = opened_bpp ? opened_bpp : (depth == 16 || depth == 32) ? (int)depth : 0;
     leave_names(g_leave, names, sizeof names);
     say("step: residue [%s] at %d bpp: the mode opened at %d bpp, depth buffer %d bits", names,
         g_bpp, opened_bpp, (int)depth);
-    if (known && known != g_bpp) {
+    if (!residue_depth_ok(g_bpp, opened_bpp, (int)depth, &known)) {
         say("RESULT {\"mode\":\"residue\",\"error\":\"opened at %d bpp, not the %d asked - this "
             "glide3x does not honour FX_GLIDE_BPP; nothing was left\",\"bpp\":%d,"
             "\"opened_bpp\":%d,\"depth_bits\":%d,\"leave\":[%s]%s}", known, g_bpp, g_bpp,

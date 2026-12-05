@@ -216,6 +216,51 @@ def test_glidelab_residue_options_run_on_the_host(tmp_path):
         assert glidelab_run.RESIDUE_LEAVES[cls] == (cls,) and names[cls.upper()] == cls
 
 
+DEPTH_DRIVER = r'''
+static void one(int asked, int opened, int depth)
+{
+    int known = 99;
+    int ok = residue_depth_ok(asked, opened, depth, &known);
+    printf("%d %d\n", ok, known);
+}
+
+int main(void)
+{
+    one(32, 16, 0);    /* opened 16, asked 32: refused */
+    one(32, 0, 16);    /* opened unknown, depth 16, asked 32: refused */
+    one(16, 32, 24);   /* opened 32, asked 16: refused (opened wins over depth) */
+    one(16, 0, 32);    /* depth 32, asked 16: refused */
+    one(32, 0, 24);    /* depth 24 names no mode: unknown, passes */
+    one(32, 0, 0);     /* nothing known: passes */
+    one(16, 16, 16);   /* matching */
+    one(32, 32, 24);   /* matching (32 bpp mode, 24/8 aux) */
+    one(32, 0, 32);    /* matching through the depth */
+    return 0;
+}
+'''
+
+
+def test_glidelab_residue_depth_guard_runs_on_the_host(tmp_path):
+    """glidelab.c's own residue_depth_ok(), from the true source: a known
+    depth that is not the asked one is REFUSED (rc 14's guard - a Glide that
+    ignores FX_GLIDE_BPP would leave the stencil class at 16 bpp while the
+    run claims 32, the hw-41 S2 confound); an unknown depth passes; the
+    matching cases pass. Review round 2: the guard could be replaced by
+    `if (0)` with every test green."""
+    cc = shutil.which("gcc") or shutil.which("cc")
+    if not cc:
+        pytest.skip("no host C compiler - residue_depth_ok() NOT run (the source pins still apply)")
+    unit = "\n".join(("#include <stdio.h>",
+                      _func(GLIDELAB, "static int residue_depth_ok(int asked, int opened_bpp"),
+                      DEPTH_DRIVER))
+    (tmp_path / "d.c").write_text(unit)
+    subprocess.run([cc, "-std=c99", "-Wall", "-Wextra", "-Werror", "-O1", "-o",
+                    str(tmp_path / "d"), str(tmp_path / "d.c")], check=True)
+    out = subprocess.run([str(tmp_path / "d")], check=True, capture_output=True,
+                         text=True).stdout.split("\n")
+    assert out[:9] == ["0 16", "0 16", "0 32", "0 32", "1 0", "1 0", "1 16", "1 32", "1 32"]
+
+
 def test_glidelab_residue_is_decided_before_the_dll_loads():
     """Every residue refusal, the depth's environment variable, cfg 0 and the
     AA refusal come before LoadLibraryA: a refusal costs no open, and Glide
@@ -249,6 +294,18 @@ def test_glidelab_residue_leaves_by_drawing_and_reads_nothing_back():
     code = _blank(body)
     first_draw = code.index("p_grBufferClear(")
     assert code.index("return 14;") < first_draw and code.index("return 9;") < first_draw
+    # the depth guard itself (review round 2): decided by residue_depth_ok on
+    # the asked bpp, the opened bpp and the depth buffer's bits, its refusal
+    # returning 14 inside the same block, before any entry point is resolved
+    guard = "if (!residue_depth_ok(g_bpp, opened_bpp, (int)depth, &known)) {"
+    assert code.count(guard) == 1
+    assert code.index("p_grGet(GR_BITS_DEPTH") < code.index(guard) \
+        < code.index("return 14;") < code.index("p_grGetProcAddress(") < first_draw
+    assert "}" not in code[code.index(guard) + len(guard):code.index("return 14;")]
+    helper = _blank(_func(GLIDELAB, "static int residue_depth_ok(int asked, int opened_bpp"))
+    assert "int known = opened_bpp ? opened_bpp : (depth_bits == 16 || depth_bits == 32) " \
+        "? depth_bits : 0;" in helper
+    assert "return !(known && known != asked);" in helper
     assert "does not honour FX_GLIDE_BPP; nothing was left" in body
     for gone in ("grLfbReadRegion", "grLfbLock", "grBufferSwap", "grSstWinClose", "grGlideShutdown"):
         assert gone not in code, gone
