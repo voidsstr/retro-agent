@@ -27,6 +27,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from client.retro_protocol import RetroConnection
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import win9xclose  # noqa: E402
 
 SECRET = 'retro-agent-secret'
 PXE = Path(__file__).resolve().parents[1] / 'pxe' / 'pxe_server.py'
@@ -163,12 +165,80 @@ def parse_wmic_wpa(text):
 
 
 async def reboot(ip):
+    """REBOOT, and on Windows 9x first close every DOS box that would hold the
+    shutdown up (win9xclose.py: .243 sat at an open command window on
+    2026-12-05, agent still answering, Windows never down). Refuses if one
+    cannot be closed. Returns (agent reply, is_win9x)."""
     c = RetroConnection(ip, 9898)
     await asyncio.wait_for(c.connect(SECRET), timeout=20)
     try:
-        return await c.command_text('REBOOT', timeout=30)
+        nine = win9xclose.is_win9x(getattr(c, 'os_version', ''))
+        if nine:
+            left = await win9xclose.close_dos_boxes(c, log=print)
+            if left:
+                raise SystemExit(f'{ip}: NOT rebooting - still open after closing: {left}. '
+                                 f'Win98 will not shut down past these.')
+            print('  no DOS boxes left open')
+        return await c.command_text('REBOOT', timeout=30), nine
     finally:
         await c.close()
+
+
+async def _agent_answers(ip, timeout=15):
+    try:
+        c = RetroConnection(ip, 9898)
+        await asyncio.wait_for(c.connect(SECRET), timeout=timeout)
+        try:
+            await c.command_text('PING', timeout=timeout)
+        finally:
+            await c.close()
+        return True
+    except Exception:  # noqa: BLE001 - any failure means "not answering"
+        return False
+
+
+async def confirm_cycle(ip, nine, stall_s=120, back_s=900):
+    """Verify the POST-CONDITION: the agent went away, then came back. A
+    reboot that never happened looks exactly like success from REBOOT's 'OK'.
+    On 9x, an agent still answering after stall_s means the shutdown stalled
+    on a dialog: close/answer what is open once more and keep waiting."""
+    loop = asyncio.get_running_loop()
+    t0 = loop.time()
+    retried = False
+    while True:
+        await asyncio.sleep(10)
+        if not await _agent_answers(ip, timeout=8):
+            break
+        if loop.time() - t0 > stall_s:
+            if nine and not retried:
+                retried = True
+                print(f'  STILL UP {int(loop.time() - t0)}s after REBOOT - the shutdown stalled; '
+                      f'answering what is open')
+                try:
+                    c = RetroConnection(ip, 9898)
+                    await asyncio.wait_for(c.connect(SECRET), timeout=20)
+                    try:
+                        left = await win9xclose.close_dos_boxes(c, log=print)
+                    finally:
+                        await c.close()
+                    print(f'  still open: {left or "nothing"}')
+                except Exception as e:  # noqa: BLE001 - the box may be going down now
+                    print(f'  (could not ask: {e})')
+                t0 = loop.time()
+                continue
+            print(f'{ip}: REBOOT DID NOT HAPPEN - the agent still answers '
+                  f'{int(loop.time() - t0)}s later. Look at the screen.', file=sys.stderr)
+            return 6
+    print(f'  agent gone after {int(loop.time() - t0)}s - waiting for it to come back')
+    t1 = loop.time()
+    while loop.time() - t1 < back_s:
+        await asyncio.sleep(15)
+        if await _agent_answers(ip, timeout=20):
+            print(f'  {ip} is BACK, agent answering, {int(loop.time() - t1)}s after going down')
+            return 0
+    print(f'{ip}: went down but did NOT come back within {back_s}s - '
+          f'it needs someone at the machine', file=sys.stderr)
+    return 7
 
 
 def arp_mac(ip):
@@ -218,6 +288,10 @@ async def main():
     ap.add_argument('--rpc-user', default='Administrator',
                     help='console account (fleet convention password: "password")')
     ap.add_argument('--rpc-password', default='password')
+    ap.add_argument('--no-wait', action='store_true',
+                    help='return once REBOOT is accepted instead of confirming the '
+                         'box went down AND came back (the default; exit 6 = it '
+                         'never went down, 7 = it never came back)')
     a = ap.parse_args()
 
     if a.rpc:
@@ -274,8 +348,11 @@ async def main():
                 return 3
             print(f'  hold armed for {m}')
 
-    print(f'  rebooting {a.ip}: {await reboot(a.ip)}')
-    return 0
+    reply, nine = await reboot(a.ip)
+    print(f'  rebooting {a.ip}: {reply}')
+    if a.no_wait:
+        return 0
+    return await confirm_cycle(a.ip, nine)
 
 
 if __name__ == '__main__':

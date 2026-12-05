@@ -33,6 +33,8 @@ import time
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, REPO)
 from client.retro_protocol import RetroConnection  # noqa: E402
+sys.path.insert(0, os.path.join(REPO, "scripts", "fleet"))
+import win9xclose  # noqa: E402
 
 # GLQuake 1.08 prints TWO spaces between the fields ("969 frames  22.4 seconds
 # 43.3 fps") - a single-space pattern missed a finished run on 2026-09-25.
@@ -294,6 +296,18 @@ async def main():
         try:
             await cmd(c, "LAUNCH %s\\%sDESKFIX9.EXE" % (a.basedir.rstrip("\\"),
                                                         "" if a.game == "quake2" else "VOODOO\\"))
+            # Leave no DOS box behind: on 9x every LAUNCH child gets its own
+            # console, and one left open after a killed run held .243's next
+            # restart at "Windows is shutting down" until someone walked over
+            # (2026-12-05). Closed BEFORE retro_chat comes back, so it is not
+            # mistaken for one.
+            try:
+                left = await win9xclose.close_dos_boxes(c, log=print)
+                if left:
+                    print("WARNING: still open after the run, a restart will stall on: %s" % left,
+                          flush=True)
+            except Exception as e:  # noqa: BLE001 - report, never lose the results
+                print("WARNING: could not close leftover DOS boxes: %s" % e, flush=True)
             if chat_was_running:
                 await asyncio.sleep(5)
                 await cmd(c, r"LAUNCH C:\RETRO_AGENT\retro_chat.exe")
