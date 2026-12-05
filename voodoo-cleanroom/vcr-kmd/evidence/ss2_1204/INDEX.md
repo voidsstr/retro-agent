@@ -1,0 +1,147 @@
+# System Shock 2 on the Voodoo 5 6000 (.124) — vcr-kmd D3D HAL, 2026-12-04
+
+User report: *"the game runs with lots of artifacts and slowly - i also want more
+higher resolutions with 32 bit color in that game."* This folder is the measured
+evidence for all three. Stack: **vcr-kmd** (our miniport + display DLL, DX7 D3D HAL,
+`vcrdd` 95678704), Diag `D3D32=1 D3DBigTex=7 SliAA=0`, `Reset3D` off, `LogLevel=2
+LogEntries=16384`. Box: Athlon XP at 1503 MHz (FSB fell back to 100), desktop
+1280x1024x32@85 on the Sony CPD-G200. Game: the staged retail tree (Dark engine,
+SafeDisc v1 `SHOCK2.ICD` loader, unpatched 1.0), started through its staged
+launcher. **All rows are vcr-kmd rows** — not AmigaMerlin, not the vintage H5 stack.
+
+## 1. The artifacts are G03 (stale Glide/OpenGL combine state), proven A/B/A
+
+| step | frames | what it shows |
+|---|---|---|
+| A: clean D3D after boot | `runA_*`, `t32_*` | renders as the .133 GeForce4 reference does (`compare/ref133_gf4_vs_ours_center.png`, `compare/diff_ref133_vs_ours_640.png`: the difference is dither/filter noise) |
+| B: after one clean Quake II timedemo (MesaFX 0.1.84 over our h5 Glide, `g03_repro/q2/`, PASS 82.0 fps) | `g03_01..03`, `g03_idle_*`, `g03_50..52` | **lightmaps only, every textured surface black** — 80.7% of pixels differ from A |
+| A again: `vcrctl reset-engine` (no title running), same launch | `g03c_*` | clean again |
+
+`compare/g03_clean_afterQ2_afterReset.png` is the three side by side. Ring:
+`g03_repro/ring_q2_then_ss2.tsv`. The D3D HAL draws through the extended combine
+that MesaFX leaves in `combineMode` on the FBI and TMUs; nothing in the D3D path
+re-establishes it. This is the **G03** defect of the D3D plan
+(`../d3dplan_1112/designs/G03.md`); the fix is that design's D3D-owned register
+baseline (`Diag\D3DSafe` bit 1), on top of the G01 command-FIFO guard (bit 0).
+The user's session (SS2 after Quake II and Carmageddon II) is exactly case B.
+
+## 2. The slowness is GPU fill on ONE chip — the clock A/B
+
+Same scripted run (`tools/timedrun.sh`: new game, 60 s of the opening tram ride,
+ESC, quit), same 1280x1024x16, only the master core clock changed live with
+`vcrctl clock set` between runs (no title running), then restored:
+
+| core clock | flips | in-game span | fps | ring |
+|---|---|---|---|---|
+| 166.806 MHz (stock, pllCtrl1 0xE721) | 754 | 59.30 s | **12.71** | `ring_clk167.tsv` |
+| 149.744 MHz (0xF929) | 688 | 60.67 s | **11.33** | `ring_clk150.tsv` |
+
+fps ratio **0.891** for a clock ratio **0.898**: the frame time is, within run
+noise, entirely proportional to the GPU clock. Not the CPU, not the bus. (The
+clock was restored and read back at 0xE721 / 166806 kHz on all four chips.)
+
+### Frame rate against resolution (all 16 bpp, same tram scene)
+
+| mode | flips / span | fps | ring |
+|---|---|---|---|
+| 640x480 | 668 / 16.91 s | 39.5 (short window incl. the start) | `ring_t32b.tsv` |
+| 640x480 (MedSci, `first_level medsci1.mis`) | 7606 / 167.53 s | 45.4 | `ring_medsci.tsv` |
+| 1024x768 | 8156 / 391.03 s | 20.86 | `ring_runA.tsv` |
+| 1280x1024 | 3560 / 280.73 s | 12.69 | `ring_t32.tsv` |
+| 1280x1024 | 754 / 59.30 s | 12.71 | `ring_clk167.tsv` |
+
+Triangles per frame are constant (~1057, 0 clears, 5 texture flushes per context),
+so the cost is per PIXEL: frame time ≈ 1.7 ms + **59 ns per screen pixel** — at
+166.8 MHz that is **~9.8 GPU clocks per screen pixel**. With the D3D HAL drawing on
+the master chip only (no SLI for D3D: perf plan P9) at one pixel per clock (2PPC
+off: perf plan P2), that is ~10 pixel-pipeline passes over the screen per frame.
+Next measurement: the hardware pixel counters (`fbiPixelsIn/Out`, perf plan P0)
+to split depth complexity from per-pixel stalls.
+
+### What one pixel costs on our HAL — `d3dprobe perf --fill` (2026-12-04)
+
+The new fill mode of `tools/d3dprobe.c` (`perf --fill L`: L full-screen quads a
+frame after a Clear, `--tex 0|1|2`, `--zt`, `--blend`, `--point`, `--minify K`;
+`mpix_s = L·w·h·fps`), run through `tools/d3dprobe_run.py` by `tools/fillrun.py`.
+Every row: fullscreen 1280x1024x16, `--novsync`, 8 layers, 120 frames, one chip
+(the HAL draws on the master only), core clock read before the runs with `vcrctl
+clock get` = 166.806 MHz. Raw RESULTs: `fill_1204.jsonl` (the first seven rows
+were printed as summaries by the runner of the day and are recovered from the
+session; the last two carry the whole RESULT).
+
+| case | memory streams per pixel | Mpix/s | **px/clk** |
+|---|---|---|---|
+| Clear + Present only (`--fill 0`) | — | 667.8 fps | — |
+| untextured, no Z | colour write | 159.2 | **0.955** |
+| untextured + alpha blend | colour read + write | 78.1 | **0.468** |
+| untextured + Z test/write (D16) | Z read + Z write + colour write | 60.1 | **0.360** |
+| 1 texture, bilinear, 1:1 | texture read + colour write | 75.3 / 75.5 | **0.452** |
+| 1 texture, point | texture read + colour write | 76.0 | 0.456 |
+| 2 textures (TMU1 → TMU0) | 2 texture reads + colour write | 66.8 | 0.400 |
+| 1 texture + Z | texture + Z read/write + colour write | 39.4 | **0.236** |
+
+**Every extra memory stream roughly halves the rate.** Our own h5 Glide on the
+same chip, same kernel driver, fills **330.2 Mpix/s flat = 1.98 px/clk and 315.8
+blended = 1.89 px/clk** (`../glidelab/`, `vcrkmd-paced-2`, 1024x768, cfg 0):
+blending costs Glide 4 %, and costs our HAL 51 %. Two differences can account
+for it, and both are known gaps of the D3D plan:
+
+* **Glide renders into TILED colour and depth buffers** (`gsst.c:2957`:
+  `colBufferStride = strideInTiles | SST_BUFFER_MEMORY_TILED`, the aux buffer the
+  same; its linear form is `#ifdef HAL_CSIM` only). **Our HAL's are LINEAR**
+  (`include/vcr_3dseq.h:72-74`, `BS_LINEAR_STRIDE`; the DirectDraw heap is linear,
+  `miniport/vcrmp_hw.c:607-611`). The chip spec says why that matters (SPEC
+  §18.3, `avenger_spec.doc` L6052): *"Tiled memory is suited for 3D performance,
+  where localized access is needed"*, and lists *"Tiled, interleaved bank memory
+  organization for optimal performance"* (L6435). A tile is 128 bytes x 32 rows
+  = 4 KB. The pattern above — one memory access per clock however the pixel's
+  accesses are spread — is what un-coalesced linear accesses look like
+  (inferred; the A/B is the tiled lab switch, next).
+* **2PPC is off** (design G50): Glide's flat fill runs two pixels a clock; the
+  HAL's untextured 0.955 is the one-pixel ceiling.
+
+So System Shock 2's ~9.8 clocks per screen pixel are consistent with only ~2.3
+layers of textured, Z-tested pixels at ~4.2 clocks each (inferred - Dark's real
+mix of base, lightmap and blended passes is not measured; the pixel counters
+would say): the cost is per pixel, in how our HAL lays out memory, more than in
+Dark's overdraw. That contradicts G51's "Direct3D is transport-bound, SLI buys
+nothing today" for this title: SS2 is fill-bound (§2's clock A/B).
+
+## 3. Resolution and 32-bit colour — retail is 16-bit only
+
+* `cam.cfg` `game_screen_size` **is** honoured above the menu's 1024x768:
+  1280x1024x16@85 ran (`t32_*`, `configs/cam_after_t32.cfg`).
+* `shock.cfg`'s `game_screen_depth 16` overrides `cam.cfg`. With depth 32 in
+  **both** files (`configs/shock_test32.cfg`, `configs/cam_test32b.cfg`) the engine
+  fell back to its default **640x480x16** (`t32b_*`, `ring_t32b.tsv`). The game
+  rewrites `cam.cfg` on exit (`configs/cam_after_t32b.cfg`).
+* Period sources agree: the retail Dark engine is fixed at 16 bpp; 32-bit came
+  only with DDFix (a DirectDraw wrapper) and then **NewDark**, whose Direct3D 9
+  display (`use_d3d_display`, `force_32bit`, `user_mode1..8`) is already proven on
+  this HAL by Thief II NewDark 1.26 at 1280x960x32 (`../newdark_thief2/INDEX.txt`).
+* `first_level <mission>.mis` in `cam.cfg` starts a new game in another mission
+  (used for the MedSci frames, `ms_*`).
+
+## Files
+
+* `tools/` — the scripts that produced this (`ss2.py` drives the box one step at a
+  time with the foreground checked before every key/click; `timedrun.sh`;
+  `fpsring.py` computes fps from a ring dump; `hudburst.py`; `fillrun.py` runs
+  the fill cases and appends every RESULT to `fill_1204.jsonl`).
+* `configs/` — every `cam.cfg`/`shock.cfg` variant used, as copied off the box.
+  `shock.cfg` is the staged original (md5 63c57511572aa5158b199bd662006ce4).
+  `cam.cfg` (md5 ef4e6046bf229251d9b92e81bc6e1644, `game_screen_size 1024 768`)
+  is the user's own file as found; it was put back on `.124` at the end
+  (UPLOAD, read back identical) and the leftover `shock.cfg.orig` deleted.
+  `GRLEDGER_124.TXT` is `.124`'s GAMERES ledger at the start.
+* `user_session_ring_timeline_1735.txt` — the flight-recorder timeline of the
+  user's own session (three Quake II GL sessions, Carmageddon II Glide in 4-chip
+  SLI, then SS2 with no engine reset between them); `clk150_run.log` — the
+  149.7 MHz run's step log; `gameres_124_1746.txt` — `GAMERES` on `.124` that
+  afternoon (persisted desktop 1024x768@60); `findings_working_notes.md` — the
+  day's G01/G03 notes as drafted, now in `retro-3dfx/FINDINGS.md`.
+* `compare/` — side-by-sides used above.
+* A GDI `SCREENSHOT` of a DirectDraw page-flipping title reads the fixed GDI
+  primary, which is the front buffer only half the time: a frame can be a back
+  buffer mid-render (Dark draws far to near, so an old HUD can linger). Judge
+  correctness from several frames, not one.
