@@ -7,6 +7,10 @@ now?" dialog defaults to No. The fix: win9xclose.py closes every DOS box that
 is not the agent's own (WM_CLOSE via WINKEY9X, Y to that dialog) before
 REBOOT, refuses when one stays open, and safe-reboot confirms the agent went
 away AND came back instead of trusting REBOOT's "OK".
+
+VERIFIED on .243 2026-12-05: a pausing MS-DOS Prompt was left open, safe-reboot
+closed it (WM_CLOSE, then Y to the terminate dialog), the agent went down 15 s
+after REBOOT and answered again 85 s later - exit 0, nobody at the machine.
 """
 import asyncio
 import importlib.util
