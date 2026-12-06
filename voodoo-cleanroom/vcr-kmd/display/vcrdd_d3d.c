@@ -1116,10 +1116,14 @@ static ULONG target_of(vcr_d3dctx *c)
         if (VcrDdTrtShadow(c->pd, c->rt, rtb / 8, 0, &sh, &tiles)) {
             t->rt_off = sh;
             t->col_word = VCR_BS_TILED | tiles;
-        }
-        if (t->z_on && VcrDdTrtShadow(c->pd, c->zb, zb / 8, 1, &sh, &tiles)) {
-            t->z_off = sh;
-            t->aux_word = VCR_BS_TILED | tiles;
+            /* the Z only beside a TILED colour buffer: a tiled Z under a
+             * linear colour buffer drew 2 of d3dprobe's 42 windowed checks
+             * right on .124 (2026-12-06) - Glide never mixes the two either.
+             * A windowed target (no flip chain) keeps both linear */
+            if (t->z_on && VcrDdTrtShadow(c->pd, c->zb, zb / 8, 1, &sh, &tiles)) {
+                t->z_off = sh;
+                t->aux_word = VCR_BS_TILED | tiles;
+            }
         }
     }
     return (zb << 16) | rtb;
@@ -1521,8 +1525,12 @@ static void trt_check(dp2walk *w)
         return;
     if (c->rt && c->rt->lpGbl)
         VcrDdTrtUse(c->pd, (ULONG)c->rt->lpGbl->fpVidMem, VCR_TRT_USE_DRAW);
+    /* a Z drawn LINEAR this call (beside a linear colour buffer) that has a
+     * shadow from another target: its linear block is the one written, so it
+     * gets the shadow's image first and counts as newer after (a 2D write) */
     if (c->target.z_on && c->zb && c->zb->lpGbl)
-        VcrDdTrtUse(c->pd, (ULONG)c->zb->lpGbl->fpVidMem, VCR_TRT_USE_DRAW);
+        VcrDdTrtUse(c->pd, (ULONG)c->zb->lpGbl->fpVidMem,
+                    c->target.aux_word ? VCR_TRT_USE_DRAW : VCR_TRT_USE_BLT_DST);
 }
 
 static void flip_check(dp2walk *w)

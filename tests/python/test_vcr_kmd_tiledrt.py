@@ -55,7 +55,11 @@ def test_the_3d_engine_draws_the_shadow_at_the_tiled_stride():
     branch = tof[i_trt:]
     assert "VcrDdTrtShadow(c->pd, c->rt, rtb / 8, 0, &sh, &tiles)" in branch
     assert branch.index("t->rt_off = sh;") < branch.index("t->col_word = VCR_BS_TILED | tiles;")
-    assert "if (t->z_on && VcrDdTrtShadow(c->pd, c->zb, zb / 8, 1, &sh, &tiles))" in branch
+    # the Z is tiled ONLY beside a tiled colour buffer - nested in the colour's
+    # branch (a tiled Z under a linear colour buffer drew 2/42 windowed checks
+    # right on .124, 2026-12-06)
+    assert branch.index("t->col_word = VCR_BS_TILED | tiles;") < \
+        branch.index("            if (t->z_on && VcrDdTrtShadow(c->pd, c->zb, zb / 8, 1, &sh, &tiles))")
     assert branch.index("t->z_off = sh;") < branch.index("t->aux_word = VCR_BS_TILED | tiles;")
 
 
@@ -63,7 +67,10 @@ def test_every_draw_call_brings_the_shadow_up_to_date_before_its_first_write():
     chk = _fn(D3D, "static void trt_check(")
     assert chk.index("if (w->trt_ok)") < chk.index("w->trt_ok = 1;") < chk.index("if (!c->pd->trt)")
     assert "VcrDdTrtUse(c->pd, (ULONG)c->rt->lpGbl->fpVidMem, VCR_TRT_USE_DRAW);" in chk
-    assert "VcrDdTrtUse(c->pd, (ULONG)c->zb->lpGbl->fpVidMem, VCR_TRT_USE_DRAW);" in chk
+    # a Z drawn linear this call (beside a linear colour buffer) is a write to
+    # its linear block: the shadow's image first, the linear copy newer after
+    assert re.search(r"VcrDdTrtUse\(c->pd, \(ULONG\)c->zb->lpGbl->fpVidMem,\s*"
+                     r"c->target\.aux_word \? VCR_TRT_USE_DRAW : VCR_TRT_USE_BLT_DST\);", chk)
     prep = _fn(D3D, "static BOOL prepare(")
     assert prep.index("if (!w->drawable)") < prep.index("trt_check(w);") < \
         prep.index("flip_check(w);") < prep.index("if (!baseline(w))")
