@@ -1,0 +1,26 @@
+{"t": "12:14:50", "fg": [1608, "ConsoleWindowClass", "Retro Remote Agent Version 1.101.2"], "mode": "1024x768x32@100", "procs": ["daemon.exe"]}
+[12:14:52] launch [0] 
+[12:15:33] UICLICK 489 51 [0] OK
+[12:15:38] shot TB_on_02_newgame.png (640, 480) luma 0..142
+[12:15:38] UICLICK 375 297 [0] OK
+[12:15:41] shot TB_on_03_start.png (640, 480) luma 0..135
+[12:16:42] shot TB_on_run_1.png (1024, 768) luma 0..166
+[12:16:43] shot TB_on_run_2.png (1024, 768) luma 0..166
+[12:16:44] shot TB_on_run_3.png (1024, 768) luma 0..166
+[12:16:45] shot TB_on_run_4.png (1024, 768) luma 0..166
+[12:16:46] shot TB_on_run_5.png (1024, 768) luma 0..166
+[12:16:48] shot TB_on_run_6.png (1024, 768) luma 0..166
+[12:16:48] UIKEY ESCAPE [0] OK
+[12:16:51] shot TB_on_50_esc.png (640, 480) luma 0..135
+[12:16:51] UICLICK 489 427 [0] OK
+[12:16:55] shot TB_on_51_tomain.png (640, 480) luma 0..224
+[12:16:55] UICLICK 489 431 [0] OK
+[12:17:05] shot TB_on_52_quit.png (1024, 768) luma 0..255
+{"t": "12:17:05", "fg": [1608, "ConsoleWindowClass", "Retro Remote Agent Version 1.101.2"], "mode": "1024x768x32@100", "procs": ["daemon.exe"]}
+{"after": 0, "next_seq": 493, "entries_read": 493, "wrapped_past_last_read": false, "err_wrn_count": 0}
+126    51.343s   dd inf DD_D3D             00000001 00000001 001c2000 00258000  ContextCreate 1: target 1c2000 (640x480 pitch 1280, 16 bpp 3D), z 258000, pid 13
+  in-game 2.86 s, 36 triangles, 28 DP2; at 1057 tris/frame: 0 frames = 0.01 fps
+   00000002 0000000b  flips 14: retrace 2, deadline 11, superseded 0, pending 1 (mode off)
+330   126.203s   dd inf DD_D3D             00000001 00000001 00480000 00600000  ContextCreate 1: target 480000 (1024x768 pitch 2048, 16 bpp 3D), z 600000, pid 2
+  in-game 63.34 s, 2137944 triangles, 10110 DP2; at 1057 tris/frame: 2023 frames = 31.93 fps
+   0000000b 000007da  flips 2022: retrace 11, deadline 2010, superseded 0, pending 1 (mode off)

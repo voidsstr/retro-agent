@@ -1,0 +1,21 @@
+{"t": "12:23:46", "fg": [1352, "ConsoleWindowClass", "Retro Remote Agent Version 1.101.2"], "mode": "1024x768x32@100", "procs": ["daemon.exe"]}
+[12:23:48] launch [0] 
+[12:24:28] UICLICK 489 51 [0] OK
+[12:24:33] shot TC_on_02_newgame.png (640, 480) luma 0..142
+[12:24:34] UICLICK 375 297 [0] OK
+[12:24:37] shot TC_on_03_start.png (640, 480) luma 0..135
+[12:25:38] shot TC_on_run_1.png (1024, 768) luma 0..166
+[12:25:39] shot TC_on_run_2.png (1024, 768) luma 0..166
+[12:25:40] shot TC_on_run_3.png (1024, 768) luma 0..166
+[12:25:41] shot TC_on_run_4.png (1024, 768) luma 0..166
+[12:25:42] shot TC_on_run_5.png (1024, 768) luma 0..166
+[12:25:43] shot TC_on_run_6.png (1024, 768) luma 0..166
+[12:25:43] UIKEY ESCAPE [0] OK
+[12:25:46] shot TC_on_50_esc.png (640, 480) luma 0..135
+[12:25:46] UICLICK 489 427 [0] OK
+[12:25:51] shot TC_on_51_tomain.png (640, 480) luma 0..224
+[12:25:51] UICLICK 489 431 [0] OK
+[12:26:00] shot TC_on_52_quit.png (1024, 768) luma 0..255
+{"t": "12:26:00", "fg": [1352, "ConsoleWindowClass", "Retro Remote Agent Version 1.101.2"], "mode": "1024x768x32@100", "procs": ["daemon.exe"]}
+{"after": 0, "next_seq": 424057, "entries_read": 16384, "wrapped_past_last_read": false, "err_wrn_count": 0}
+  7fa 0000000a 000007ef  flips 2042: retrace 10, deadline 2031, superseded 0, pending 1 (mode off)
