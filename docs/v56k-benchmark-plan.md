@@ -116,6 +116,25 @@ The durable host-2 set is `v56k_sweep_192.168.1.124/`.
 | 128 MB vs 256 MB VBIOS switch | untouched under AmigaMerlin | — | physical switch; user action |
 | Other drivers: official 3dfx 1.04.00 (Win2K), SFFT, in-house stacks | not run | — | each is a full re-run of the matrix |
 
+### Resume point (2026-12-06 11:00) - System Shock 2's flicker fixed on `.124` (vcr-kmd, `Diag\D3DSafe` bit 4); its slowness is still fill on one chip
+
+- **Flicker = the D3D HAL drew into the buffer still on screen.** `Dd_Flip` returns before the retrace
+  latches the flip, and DP2/Clear2 never waited (Lock and Blt did). In the user's 11.6 h session
+  945,331 of 948,844 flips completed only by the deadline. With the new wait,
+  **1151 of 1154 frames had their first draw aimed at the visible buffer** and waited.
+  Evidence and tables: `vcr-kmd/evidence/perf_1205/ss2_flicker/README.md`.
+- **Fix:** `Diag\D3DSafe` bit 4 (`VCR_D3DSAFE_FLIPWAIT`, vcr-kmd 5ec3c20c), off unless armed.
+  **`.124` runs vcrdd 566b0a02 with `D3DSafe=0x13` and `LogLevel=2`.**
+- **Cost:** SS2 1024x768x16 at 100 Hz went from 21.72 to 19.16 fps (-11.8 %), the price of correct
+  double buffering with vsync (an average 6.0 ms per frame idle until the retrace). Overlap
+  comes back with the command FIFO (G47) and `swapbufferCMD` flips. The speed itself is fill
+  on one chip: tiled targets (the tiled lab, `worktree-tiledlab-port`, not yet reviewed or
+  run on silicon), then four-chip SLI.
+- **`deploy_box.py install` resets `Diag\LogLevel` to 3.** SS2 at DEBUG wraps the 16384-entry
+  ring in one run, so put `LogLevel=2` back (and reboot) before any measured arm.
+- **Screenshots cannot show this flicker:** `SCREENSHOT` reads GDI's buffer, which is the back
+  buffer on every other frame. Both arms capture half-drawn frames.
+
 ### Resume point (2026-12-04 22:00) - System Shock 2 on the vcr-kmd D3D HAL: artifacts, slowness and 32-bit colour diagnosed; four fixes in flight; the stability campaign paused
 
 The user asked for SS2 to be fixed on `.124`: it runs with many artifacts, it runs slowly, and they want

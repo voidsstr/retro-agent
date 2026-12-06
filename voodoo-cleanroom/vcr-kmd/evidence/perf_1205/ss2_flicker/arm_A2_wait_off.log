@@ -1,0 +1,24 @@
+{"t": "10:43:27", "fg": [1616, "ConsoleWindowClass", "Retro Remote Agent Version 1.101.2"], "mode": "1024x768x32@100", "procs": ["daemon.exe"]}
+[10:43:29] launch [0] 
+[10:44:09] UICLICK 489 51 [0] OK
+[10:44:15] shot A2_wait_off_02_newgame.png (640, 480) luma 0..142
+[10:44:15] UICLICK 375 297 [0] OK
+[10:44:18] shot A2_wait_off_03_start.png (640, 480) luma 0..135
+[10:45:19] shot A2_wait_off_run_1.png (1024, 768) luma 0..166
+[10:45:20] shot A2_wait_off_run_2.png (1024, 768) luma 0..166
+[10:45:21] shot A2_wait_off_run_3.png (1024, 768) luma 0..166
+[10:45:23] shot A2_wait_off_run_4.png (1024, 768) luma 0..156
+[10:45:24] shot A2_wait_off_run_5.png (1024, 768) luma 0..166
+[10:45:25] shot A2_wait_off_run_6.png (1024, 768) luma 0..166
+[10:45:25] UIKEY ESCAPE [0] OK
+[10:45:28] shot A2_wait_off_50_esc.png (640, 480) luma 0..135
+[10:45:28] UICLICK 489 427 [0] OK
+[10:45:33] shot A2_wait_off_51_tomain.png (640, 480) luma 0..224
+[10:45:33] UICLICK 489 431 [0] OK
+[10:45:42] shot A2_wait_off_52_quit.png (1024, 768) luma 0..255
+{"t": "10:45:42", "fg": [1616, "ConsoleWindowClass", "Retro Remote Agent Version 1.101.2"], "mode": "1024x768x32@100", "procs": ["daemon.exe"]}
+{"after": 0, "next_seq": 376, "entries_read": 376, "wrapped_past_last_read": false, "err_wrn_count": 0}
+215   191.234s   dd inf DD_D3D             00000001 00000001 00180000 00300000  ContextCreate 1: target 180000 (1024x768 pitch 2048, 16 bpp 3D), z 300000, pid 6
+  in-game 59.67 s, 1369822 triangles, 6480 DP2; at 1057 tris/frame: 1296 frames = 21.72 fps
+   00000005 0000050a  flips 1296: retrace 5, deadline 1290, superseded 0, pending 1 (mode off)
+rc=0
