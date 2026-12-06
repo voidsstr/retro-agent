@@ -3740,10 +3740,14 @@ Two ceilings bound it, and both are load-bearing:
 GoldSrc's binaries carry no refresh cvar at all — only `timerefresh` and
 `r_norefresh` — and Unreal Engine 1 keeps `RefreshRate` solely under
 `[GlideDrv.GlideRenderDevice]`. Those engines take whatever the desktop is on,
-**except UE1 on a Voodoo box, where GlideDrv IS the device**: its staged
-`RefreshRate=60Hz` capped UT 436 at 60 fps on `.124` with vsync on (55.4 avg;
-62.7 at 100Hz). GAMERES writes `%GLIDEHZ%` there since agent 1.101.1
-(`gr_glide_hz`, `evidence/perf_1205/ut99/refresh_ab` under vcr-kmd). So the pass **raises the
+**except UE1 on a Voodoo box, where GlideDrv IS the device** and its
+`RefreshRate` is the vsync cap. The launchers (UT 436, Unreal Gold, Deus Ex)
+have written it from `FR_HZ` at every start since 2026-10-02. Since agent 1.101.2,
+GAMERES writes the same number (`%GLIDEHZ%`). Without it, anything that bypassed
+the launchers read the staged 60Hz: the bench, the "3dfx Voodoo" shortcut and
+the bare exe. A UT 436 bench on `.124` read 55.4 fps against 62.7 at 100Hz
+(`evidence/perf_1205/ut99/refresh_ab` under vcr-kmd). A user playing from the
+desktop icon was never capped. So the pass **raises the
 persisted desktop refresh** to the panel's best at the mode it is already in —
 upward only, resolution and depth untouched, EDID required, the result read
 back rather than trusted, and `HKLM\Software\RetroAgent\RefreshMax = 0` to

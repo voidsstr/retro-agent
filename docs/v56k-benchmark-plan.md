@@ -55,13 +55,17 @@ Companion documents:
    runs last. The native watchdog needs no pausing (its looks take well
    under 1 ms); if a cell stutters, run `scripts/benchmarks/hitchprobe.py
    <ip>` first - the burst interval identifies the periodic culprit.
-   **UT 436's "not as fast as it should be" was the staged GlideDrv
-   `RefreshRate=60Hz`** (2026-12-05, UTbench 1024x768x16, 4 chips, vsync on):
-   60Hz 55.36 avg / 60.71 max, 100Hz 62.71 / 89.69, vsync off 63.69 - the
-   Athlon is the limit past 100 Hz. Triple buffering (`FX_GLIDE_ALLOC_COLOR=3`)
-   and `CacheSizeMegs=32` changed nothing. GAMERES writes the box's best
-   GlideDrv rate since agent 1.101.1 (`%GLIDEHZ%`); a UT99 Glide row measured
-   before that ran at 60 Hz. Evidence: `voodoo-cleanroom/vcr-kmd/evidence/perf_1205/ut99/refresh_ab/`
+   **A UE1 Glide bench row is vsync-capped if the ini still holds the
+   staged `RefreshRate=60Hz`.** The bench starts the exe directly, so the
+   launchers' refresh line (FR_HZ, since 2026-10-02) never runs. UTbench
+   1024x768x16 on 4 chips, vsync on, 2026-12-05: 60Hz gave 55.36 avg / 60.71 max;
+   100Hz gave 62.71 / 89.69; vsync off gave 63.69. The Athlon is the limit past
+   100 Hz. Triple buffering (`FX_GLIDE_ALLOC_COLOR=3`) and `CacheSizeMegs=32`
+   changed nothing. Since agent 1.101.2, GAMERES writes the launchers' own
+   number into the ini at every agent start (`%GLIDEHZ%`). Played from the
+   desktop icon, UT was already at 100 Hz. The user's "not as fast as it should
+   be" is therefore the CPU limit (about 62 fps in UTbench at 1024x768x16), not
+   the refresh. Evidence: `voodoo-cleanroom/vcr-kmd/evidence/perf_1205/ut99/refresh_ab/`
    (`run_ab.sh` re-runs it; `v56k_bench.py --ini SECTION:KEY=VAL` is the knob).
 7. **The engine takes the picture.** GDI capture of a Glide surface is noise.
    Quake III: `screenshotJPEG` on a fixed `demo four` frame. UT99: `Shot` via

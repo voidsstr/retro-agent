@@ -409,3 +409,68 @@ def test_every_idtech2_cfg_title_has_its_exe_variant():
     exe = {r["title"] for r in RULES
            if r["op"] == "GR_OP_VARIANT" and r["file"].lower().endswith(".exe")}
     assert cfg and cfg == exe, (cfg, exe)
+
+
+# --- UE1 GlideDrv's refresh: the launchers' UE1HZ and the agent's %GLIDEHZ% ---
+# Both write [GlideDrv.GlideRenderDevice] RefreshRate into the same ini - the
+# launchers at every start on a box whose 3dfx card drives the screen, the agent
+# at every start and sync. The first agent version handed out the per-target
+# best rate (t->hz) while the launchers hand out FR_HZ; on a box whose desktop
+# is not at its best rate the two would rewrite each other forever (2026-12-05).
+
+STAGER = os.path.join(REPO, "scripts", "fleet", "stage-fleetres.py")
+
+
+def _header_glide_rates():
+    src = open(HEADER, encoding="utf-8").read()
+    fn = src[src.index("GR_FN int gr_glide_hz(int hz)"):]
+    fn = fn[:fn.index("\n}")]
+    m = re.search(r"rates\[\]\s*=\s*\{([^}]*)\}", fn)
+    assert m, "gr_glide_hz has no rates[] table"
+    return sorted(int(x) for x in m.group(1).split(","))
+
+
+def test_glidedrv_rate_ladder_and_source_match_the_launchers():
+    stager = open(STAGER, encoding="utf-8").read()
+    m = re.search(r"^UE1_GLIDE_HZ\s*=\s*\(([^)]*)\)", stager, re.M)
+    assert m, "stage-fleetres.py has no UE1_GLIDE_HZ"
+    launcher = sorted(int(x) for x in m.group(1).split(",") if x.strip())
+    assert _header_glide_rates() == launcher
+    # the same SOURCE: FR_HZ is t->fr_hz (gr_fr_hz, one formula for both)
+    src = open(HEADER, encoding="utf-8").read()
+    tok = src[src.index('!strcmp(tok, "GLIDEHZ")'):]
+    tok = tok[:tok.index(";")]
+    assert "gr_glide_hz(t->fr_hz)" in tok, tok
+
+
+@pytest.mark.skipif(not os.path.isdir(LIB),
+                    reason="LOUD SKIP: %s is not mounted" % LIB)
+def test_every_ini_a_launcher_gives_a_glide_rate_has_the_agent_row():
+    """Read from what is STAGED: each launcher line that writes GlideDrv's
+    RefreshRate names an ini; the agent must have a %GLIDEHZ% row for that
+    title and file, and the launcher's ladder must be the header's table."""
+    rows = {(r["title"].lower(), r["file"].lower()) for r in RULES
+            if r["op"] == "GR_OP_INI" and r["arg1"] == "GlideDrv.GlideRenderDevice"
+            and r["arg2"] == "RefreshRate" and r["arg3"] == "%GLIDEHZ%"}
+    want = _header_glide_rates()
+    missing, seen = [], 0
+    for title in sorted(os.listdir(LIB)):
+        tdir = os.path.join(LIB, title)
+        if title.startswith("_") or not os.path.isdir(tdir):
+            continue
+        for b in os.listdir(tdir):
+            if not b.lower().endswith(".bat"):
+                continue
+            txt = open(os.path.join(tdir, b), encoding="utf-8",
+                       errors="replace").read()
+            for m in re.finditer(r'-ini\s+"%~dp0([^"]+)"\s+GlideDrv\.GlideRenderDevice'
+                                 r'\s+RefreshRate', txt, re.I):
+                seen += 1
+                if (title.lower(), m.group(1).lower()) not in rows:
+                    missing.append("%s/%s writes %s" % (title, b, m.group(1)))
+                ladder = sorted({int(x) for x in re.findall(
+                    r"if %UE1HZN% GEQ (\d+) set UE1HZ=\1\b", txt)})
+                assert ladder == want, "%s/%s ladder %s, header %s" % (
+                    title, b, ladder, want)
+    assert seen, "no staged launcher writes GlideDrv's RefreshRate"
+    assert not missing, "\n  ".join(missing)
