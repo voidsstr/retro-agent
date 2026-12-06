@@ -1,0 +1,25 @@
+[11:34:23] box 192.168.1.124 NSC-C543575F526  agent 1.101.2
+[11:34:24] crash dialogs suppressed: {'DoReport': '0x0', 'ShowUI': '0x0', 'ErrorMode': '0x2', 'VisualNotification': '0x0'}
+[11:34:24] gpu  vcr-kmd Voodoo 5 6000 (open driver)  64 MB  (0x121A:0x0009)
+[11:34:24] glide settings key: HKLM\SYSTEM\CurrentControlSet\Control\Class\{4D36E968-E325-11CE-BFC1-08002BE10318}\0001\Settings\Glide
+[11:34:24] quiescing background processes
+[11:34:26] matrix: 2 run(s)
+[11:34:26] capturing software versions (driver files, game binaries, OS, agent)
+[11:34:28]   Return to Castle Wolfenstein: C:\Games\ReturnToCastleWolfenstein\WolfMP.exe  1077310 B  md5 6ad8aceea02d
+[11:34:28]   Quake III Arena: C:\Games\Quake3-TeamArena\quake3.exe  872448 B  md5 b5cf3dd55e04
+[11:34:28]   glide3x: 1025930 B  md5 07c96fd9035c
+[11:34:28]   icd: 2646009 B  md5 8912a1388a15
+[11:34:28]   vcr_display: 122916 B  md5 27ffa4bc0f01
+[11:34:28]   vcr_miniport: 137954 B  md5 b732701ede1d
+[11:34:28] versions -> voodoo-cleanroom/vcr-kmd/evidence/perf_1205/lodbias_ab/icd_0186_tex16/versions.json
+[11:34:30]     rtcw:allours loads icd C:\WINDOWS\system32\retroicd.dll md5 97ac2aae06e9, glide3x C:\Games\ReturnToCastleWolfenstein\glide3x.dll md5 07c96fd9035c
+[11:34:30] [1/2]
+[11:34:35] --- Return to Castle Wolfenstein [opengl-cleanroom-0.1.86]  1024x768x32  cfg=5 (4chip-noaa)
+[11:35:28]     -> 75.0 fps   [Mesa Glide v0.62 Voodoo5 6000 (tm)]  free=172MB
+[11:35:30]     quake3:allours loads icd C:\Games\Quake3-TeamArena\retrogl.dll md5 97ac2aae06e9, glide3x C:\Games\Quake3-TeamArena\glide3x.dll md5 07c96fd9035c
+[11:35:30] [2/2]
+[11:35:36] --- Quake III Arena [opengl-allours-0.1.86]  1024x768x32  cfg=5 (4chip-noaa)
+[11:36:12]     -> 109.9 fps   [Mesa Glide v0.62 Voodoo5 6000 (tm)]  free=181MB
+[11:36:12] removed the staged C:\Games\Quake3-TeamArena\glide3x.dll - the title is back on the box's own Glide
+[11:36:12] removed the staged C:\Games\ReturnToCastleWolfenstein\glide3x.dll - the title is back on the box's own Glide
+[11:36:12] done. results: voodoo-cleanroom/vcr-kmd/evidence/perf_1205/lodbias_ab/icd_0186_tex16/results.csv

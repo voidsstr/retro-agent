@@ -26,3 +26,16 @@ Quake III +3.7%. A bias of 0 is the spec's mip choice. The application's own
 is now pinned to the box's copy (the old file is kept as `glide3x_h5_38a891e8_trace.dll`,
 gitignored). The difference was small here (62.5 against 63.9). `unstage_local_glide`
 removes the staged copy after a run; `.124` has no game-local `glide3x.dll` left.
+
+## And 16-bit textures, for scale (NOT adopted: a quality choice)
+
+`MESA_FX_IGNORE_TEXFMT=1` (`fxapi.c:574`) makes ICD 0.1.86 store generic `GL_RGB`/`GL_RGBA`
+textures as RGB565/ARGB4444 instead of ARGB8888 (`fxddtex.c` `fxDDChooseTextureFormat`). This
+halves texture bandwidth. Same cell, same Glide (`icd_0186_tex16/`): **RtCW 75.0** (63.9 with
+32-bit textures, +17%) and **Quake III 109.9** (97.5, +13%).
+
+32-bit textures stay the default, because the user's standing goal is the highest quality.
+16-bit textures band visibly in skies and lightmaps, and the published 32-bit rows
+(Quake III "High Quality") ran 32-bit textures. To play faster, set the variable for the
+game's launcher or pick Q3's "Texture Quality 16-bit" (`r_texturebits 16`). Even at 75.0,
+RtCW stays behind AmigaMerlin + Wicked3D's 91.9 on the same box.
