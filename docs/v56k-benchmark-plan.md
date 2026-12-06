@@ -116,6 +116,21 @@ The durable host-2 set is `v56k_sweep_192.168.1.124/`.
 | 128 MB vs 256 MB VBIOS switch | untouched under AmigaMerlin | — | physical switch; user action |
 | Other drivers: official 3dfx 1.04.00 (Win2K), SFFT, in-house stacks | not run | — | each is a full re-run of the matrix |
 
+### Resume point (2026-12-06 12:30) - tiled render targets on master and armed on `.124`: System Shock 2 +50 %
+
+- **Shipped:** `Diag\D3DFeat` bit 0, tiled render targets through private shadows (master 5236353c,
+  vcrdd a7b6c907). `.124` runs `D3DFeat=1`, `D3DSafe=0x13`.
+- **Measured:** System Shock 2 1024x768x16 went from ~21.2 fps (same driver unarmed) to **31.9-35**. Every
+  in-game capture is a whole frame. d3dprobe is 42/42 windowed and 40/40 fullscreen at 640x480x16
+  and 1024x768x32. Evidence: `vcr-kmd/evidence/perf_1205/tiledrt/README.md`.
+- **Learned on silicon:** the VSA-100 does not draw a tiled Z beside a linear colour buffer, so the Z
+  is tiled only with its colour.
+- **Next (D3D):**
+  - the other D3D titles with the feature on (Jedi Knight, UT2003/2004, Halo, Max Payne);
+  - alt-tab and mode changes in a game;
+  - the transport items for the transport-bound titles (G47 CMDFIFO, G48/G49);
+  - 4-chip SLI (G51 S2), whose packed per-chip layout builds on these shadows.
+
 ### Resume point (2026-12-06 11:00) - System Shock 2's flicker fixed on `.124` (vcr-kmd, `Diag\D3DSafe` bit 4); its slowness is still fill on one chip
 
 - **Flicker = the D3D HAL drew into the buffer still on screen.** `Dd_Flip` returns before the retrace
