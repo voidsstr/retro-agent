@@ -1,0 +1,21 @@
+{"t": "11:39:18", "fg": [1228, "ConsoleWindowClass", "Retro Remote Agent Version 1.101.2"], "mode": "1024x768x32@100", "procs": []}
+[11:39:21] launch [0] 
+[11:40:01] UICLICK 489 51 [0] OK
+[11:40:06] shot L3_lab_tiled_02_newgame.png (640, 480) luma 0..142
+[11:40:06] UICLICK 375 297 [0] OK
+[11:40:09] shot L3_lab_tiled_03_start.png (640, 480) luma 0..135
+[11:41:11] shot L3_lab_tiled_run_1.png (1024, 768) luma 0..166
+[11:41:12] shot L3_lab_tiled_run_2.png (1024, 768) luma 0..166
+[11:41:13] shot L3_lab_tiled_run_3.png (1024, 768) luma 0..166
+[11:41:14] shot L3_lab_tiled_run_4.png (1024, 768) luma 0..166
+[11:41:16] shot L3_lab_tiled_run_5.png (1024, 768) luma 0..166
+[11:41:17] shot L3_lab_tiled_run_6.png (1024, 768) luma 0..166
+[11:41:17] UIKEY ESCAPE [0] OK
+[11:41:20] shot L3_lab_tiled_50_esc.png (640, 480) luma 0..135
+[11:41:20] UICLICK 489 427 [0] OK
+[11:41:25] shot L3_lab_tiled_51_tomain.png (640, 480) luma 0..224
+[11:41:25] UICLICK 489 431 [0] OK
+[11:41:34] shot L3_lab_tiled_52_quit.png (1024, 768) luma 0..255
+{"t": "11:41:34", "fg": [1228, "ConsoleWindowClass", "Retro Remote Agent Version 1.101.2"], "mode": "1024x768x32@100", "procs": []}
+{"after": 0, "next_seq": 436745, "entries_read": 16384, "wrapped_past_last_read": false, "err_wrn_count": 0}
+  7f8 0000075b 0000009c  flips 2040: retrace 1883, deadline 156, superseded 0, pending 1 (mode off)

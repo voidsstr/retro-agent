@@ -60,3 +60,24 @@ measurement; the user's eyes are the confirmation.
 - Arm `A_wait_off` (the first, at `LogLevel=3`) wrapped the ring. `deploy_box.py` resets
   LogLevel to 3, and SS2 floods DEBUG. It is kept only as a log; `A2` is the clean arm.
 - Both arms ran with DAEMON Tools' `daemon.exe` running, as it does at every boot here.
+
+## What tiled render targets would give SS2: the tiled buffer lab in the game itself (2026-12-06)
+
+These are LAB numbers. Master c61ae05c carries the lab (vcrdd 27ffa4bc), with `D3DSafe=0x13` (the
+flip wait on) and `vcrctl lab set 3`: colour and Z tiled, armed at the desktop. The run is the
+same `tools/arm.sh` sequence (`arm_L3_lab_tiled.log`, `ring_L3_lab_tiled.tsv`,
+`lab_after_L3.json`). The picture scans out scrambled; the frame rate is real.
+
+| arm | buffers | frames | fps |
+|---|---|---|---|
+| B (above) | linear | 1154 | 19.16 |
+| **L3** | **colour + Z tiled** | **2040** | **~33.9** |
+
+The L3 ring wrapped (`deploy_box.py` resets LogLevel to 3), so its in-game span comes from the
+script's own timestamps. Start-to-ESC was 71 s, as in A2 and B, whose in-game spans measured
+59.7 / 60.2 s. Frames = 2,156,366 triangles / 1057 = 2040, which equals its 2040 flips.
+**+77 %**, with the flip wait still paid (2036 waits, 7.5 s).
+
+What the lab also counted: **6118 CPU Locks over the tiled buffers** (about 3 per frame), no 2D
+Blt and no depth fill. SS2 writes into its chain surfaces with the CPU every frame (its HUD), so
+any product design for tiled targets must hand a Lock the finished image.
