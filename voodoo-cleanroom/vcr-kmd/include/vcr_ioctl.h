@@ -84,8 +84,11 @@
  *     bit 7         VCR_D3DSAFE_FAULT, reserved - G02 part D's fault injection:
  *                   test runs only, never left armed
  *     bits 5-6, 8-31  free
- *   Diag\D3DFeat    ONE DWORD for features (M2/M3), absent = 0. No bit is
- *                   allocated yet; vcr_info.d3dfeat is its reserved slot and reads 0
+ *   Diag\D3DFeat    ONE DWORD for features (M2/M3), absent = 0, read at boot,
+ *                   reported in vcr_info.d3dfeat (since 2026-12-06)
+ *     bit 0         VCR_D3DFEAT_TILEDRT - tiled render targets through private
+ *                   shadows (include/vcr_tiledrt.h, display/vcrdd_trt.c), VSA-100
+ *     bits 1-31     free
  *   lab             NOT a d3d-plan item and NOT a switch: the tiled buffer lab
  *                   (measurement only, vcr_tiled.h) - escape +14 VCR_ESC_LAB,
  *                   514 'what' 24 VCR_DDE_LAB (past the reservations: escape
@@ -121,7 +124,8 @@
                                  VCR_D3DSAFE_FLIPWAIT)
 #define VCR_D3DSAFE_RESERVED    (VCR_D3DSAFE_RECOVER | VCR_D3DSAFE_REPORT | \
                                  VCR_D3DSAFE_FAULT)
-#define VCR_D3DFEAT_IMPLEMENTED 0x0u    /* no Diag\D3DFeat bit is allocated yet */
+#define VCR_D3DFEAT_TILEDRT     0x1u    /* Diag\D3DFeat bit 0: tiled render targets (shadows) */
+#define VCR_D3DFEAT_IMPLEMENTED VCR_D3DFEAT_TILEDRT
 /* reserved codes: G02 defines IOCTL_VCR_ENGINE_LOST, VCR_ESC_ENGINE_FAULT and
  * VCR_EV_ENGINE_LOST with exactly these values, and nothing else takes them */
 #define VCR_RESERVED_IOCTL_FN_G02   0xa11u               /* VCR_CTL(0xa11): IOCTL_VCR_ENGINE_LOST */
@@ -204,7 +208,7 @@ typedef struct vcr_info {
      * 0 = every bit off. A miniport that predates them answers a shorter
      * struct, so read them through VCR_INFO_HAS: absent reads as off. */
     vcr_u32 d3dsafe;
-    vcr_u32 d3dfeat;            /* reserved: no D3DFeat bit is allocated yet, always 0 */
+    vcr_u32 d3dfeat;            /* Diag\\D3DFeat as read at boot: VCR_D3DFEAT_* (bit 0 TILEDRT) */
 } vcr_info;
 /* did the miniport that answered fill `field`? It sets size to ITS
  * sizeof(vcr_info), so an appended field is told apart from a real 0. */

@@ -172,6 +172,8 @@ typedef struct VCR_EXT {
     ULONG     clut_read;            /* Diag\\ClutRead (default 0): IOCTL_VCR_REG kind VCR_REG_CLUT */
     ULONG     d3dsafe;              /* Diag\\D3DSafe (default 0): the Direct3D plan's stability word
                                      * (vcr_ioctl.h M0.1); bit 0 = the stale command FIFO guard */
+    ULONG     d3dfeat;              /* Diag\\D3DFeat (default 0): the feature word; bit 0 = tiled
+                                     * render targets (vcr_tiledrt.h) - the display DLL acts on it */
     ULONG     bridge_bus, bridge_slot, bridge_found;
     ULONG     sli_active;           /* = sli_chips != 0 */
     ULONG     glide_chips;          /* chips Glide is told about (1 until slaves are mapped) */

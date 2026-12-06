@@ -255,9 +255,11 @@ static VP_STATUS NTAPI VcrFindAdapter(PVOID ext, PVOID ctx, PWSTR args,
      * IOCTL_VCR_FIFO_GUARD. At boot, like D3D32; the display driver reads it
      * from vcr_info.d3dsafe and logs the "armed" line (event 514 what 1 -
      * a 5xx display-DLL code, so not from here, like every other switch the
-     * display driver reports). Diag\D3DFeat has no bit yet and is not read
-     * (vcr_info.d3dfeat stays 0) */
+     * display driver reports). Diag\D3DFeat, the feature word (bit 0: tiled
+     * render targets, 2026-12-06), is read the same way and only passed on:
+     * the display DLL alone acts on it */
     x->d3dsafe = VcrDiagGet(L"D3DSafe", 0);
+    x->d3dfeat = VcrDiagGet(L"D3DFeat", 0);
     hwinfo(x);
 
     /* no VDM (full-screen DOS) support: the VGA driver keeps that role */
@@ -440,8 +442,9 @@ static void fill_info(VCR_EXT *x, vcr_info *v)
     v->edid_ok = x->edid_ok;
     v->mon_src = x->mon_src;
     /* the Direct3D plan's switch words, as read at boot - appended FIELDS, not
-     * VCR_INFO_F_* bits (vcr_ioctl.h M0.1); d3dfeat has no bit yet: stays 0 */
+     * VCR_INFO_F_* bits (vcr_ioctl.h M0.1) */
     v->d3dsafe = x->d3dsafe;
+    v->d3dfeat = x->d3dfeat;
     v->mon_filter = x->caps.mon_hmax_khz != 0;
     v->mon_hmin_khz = x->caps.mon_hmin_khz;
     v->mon_hmax_khz = x->caps.mon_hmax_khz;

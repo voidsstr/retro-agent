@@ -978,9 +978,11 @@ def test_d3d_baseline_is_a_default_off_switch_written_once_per_call():
     assert 'pd->d3d_base ? "ON" : "off"' in init
     # appended LAST to the PDEV: no older field moves
     pdev = ccode(DDH[DDH.index("typedef struct VCR_PDEV {"):DDH.index("} VCR_PDEV;")])
-    # d3d_base, then the flip wait's two fields (2026-12-06), each appended LAST in turn
-    assert [ln.split() for ln in pdev.splitlines() if ln.strip().endswith(";")][-3:] == \
-        [["ULONG", "d3d_base;"], ["ULONG", "flip_wait;"], ["vcr_flip_rtwait", "rtwait;"]]
+    # d3d_base, then the flip wait's two fields and tiled targets' switch
+    # (2026-12-06), each appended LAST in turn
+    assert [ln.split() for ln in pdev.splitlines() if ln.strip().endswith(";")][-4:] == \
+        [["ULONG", "d3d_base;"], ["ULONG", "flip_wait;"], ["vcr_flip_rtwait", "rtwait;"],
+         ["ULONG", "trt;"]]
     fns = c_functions(D3D)
     # once per CALL: the walk is cleared at every DP2 and Clear2, and a context's
     # counters at its ContextCreate; only baseline() writes `based` and them
@@ -1211,7 +1213,7 @@ typedef struct { int left, top, right, bottom; } RECTL;
 /*@CONSTS@*/
 
 typedef struct VCR_PDEV {
-    ULONG napalm, d3d_base, g2d_ok, g2d_busy, flip_wait;
+    ULONG napalm, d3d_base, g2d_ok, g2d_busy, flip_wait, trt;
 } VCR_PDEV;
 /*@TYPES@*/
 
@@ -1268,6 +1270,9 @@ static BOOL VcrDd3dClear(VCR_PDEV *pd, const vcr3d_target *t, ULONG what, ULONG 
 { (void)t; (void)argb; (void)zbits; (void)r; (void)n;
   if (!pd->g2d_ok) return FALSE; tr_add(T_CLEAR, what, 0); return TRUE; }
 static void flush_written(vcr_d3dctx *c, PDD_SURFACE_LOCAL s) { (void)c; if (s) tr_add(T_FLUSH, 0, 0); }
+/* Diag\\D3DFeat bit 0 (2026-12-06): tiled targets' DRAW use - unarmed, nothing */
+static void trt_check(dp2walk *w) { (void)w; }
+static void VcrDdTrtCtxGone(VCR_PDEV *pd, ULONG ctx) { (void)pd; (void)ctx; }
 /* Diag\\D3DSafe bit 4 (2026-12-06): the flip wait, traced where it is asked */
 static void VcrDdFlipWaitTarget(VCR_PDEV *pd, ULONG off) { (void)pd; tr_add(T_FLIPWAIT, off, 0); }
 static void compute_regs(vcr_d3dctx *c) { c->dirty = 0; }

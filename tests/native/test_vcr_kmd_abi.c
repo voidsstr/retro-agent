@@ -357,7 +357,8 @@ TEST(every_d3dsafe_bit_has_one_owner) {
     CHECK_EQ_U(VCR_D3DSAFE_IMPLEMENTED, VCR_D3DSAFE_FIFO | VCR_D3DSAFE_BASELINE |
                                         VCR_D3DSAFE_FLIPWAIT);
     CHECK_EQ_U(VCR_D3DSAFE_RESERVED, 0x8cu);    /* old G01-only value: 0x8e */
-    CHECK_EQ_U(VCR_D3DFEAT_IMPLEMENTED, 0u);    /* no D3DFeat bit is allocated */
+    CHECK_EQ_U(VCR_D3DFEAT_TILEDRT, 0x1u);      /* D3DFeat bit 0: tiled render targets */
+    CHECK_EQ_U(VCR_D3DFEAT_IMPLEMENTED, VCR_D3DFEAT_TILEDRT);  /* old value: 0, no bit allocated */
 }
 
 /* event 514's 'what' codes (its a field): one case per code and one case

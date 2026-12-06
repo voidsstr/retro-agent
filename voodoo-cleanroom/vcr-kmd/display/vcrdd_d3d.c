@@ -40,6 +40,7 @@
 #include "../include/vcr_fifoguard.h"  /* the stale command FIFO guard (G01) */
 #include "../include/vcr_3dseq.h"      /* the Direct3D baseline's residue rule (G03) */
 #include "../include/vcr_legacyrs.h"
+#include "../include/vcr_tiledrt.h"     /* tiled render targets (D3DFeat bit 0) */
 
 /* the DX5 execute buffer's last instruction (d3dtypes.h D3DOP_EXIT) */
 #define VCR_D3DOP_EXIT 11
@@ -1104,6 +1105,23 @@ static ULONG target_of(vcr_d3dctx *c)
         VcrDdLabTarget(c->pd, t, (c->rt->ddsCaps.dwCaps & DDSCAPS_TEXTURE) != 0,
                        t->z_on ? z_pitch * z_h : 0, (ULONG)(c - g_ctx) + 1, c->lab,
                        sizeof c->lab / sizeof c->lab[0]);
+    /* Diag\\D3DFeat bit 0, tiled render targets (vcrdd_trt.c): the 3D engine
+     * draws a flip-chain buffer, and its Z, into a private TILED shadow - the
+     * stride words the tiled buffer lab used, on the shadow's own memory. The
+     * surface's linear block is brought up to date before anything else looks
+     * at it (trt_check, and Flip / Lock / Blt in vcrdd_ddraw.c). Off: nothing
+     * here runs, every target linear as before */
+    else if (c->pd->trt) {
+        ULONG sh, tiles;
+        if (VcrDdTrtShadow(c->pd, c->rt, rtb / 8, 0, &sh, &tiles)) {
+            t->rt_off = sh;
+            t->col_word = VCR_BS_TILED | tiles;
+        }
+        if (t->z_on && VcrDdTrtShadow(c->pd, c->zb, zb / 8, 1, &sh, &tiles)) {
+            t->z_off = sh;
+            t->aux_word = VCR_BS_TILED | tiles;
+        }
+    }
     return (zb << 16) | rtb;
 }
 
@@ -1276,6 +1294,8 @@ static void ctx_free(vcr_d3dctx *c)
               (ULONG)(c - g_ctx) + 1, c->fifo_skipped);
     if (c->pd)
         VcrDd2dSync(c->pd);
+    if (c->pd && c->pd->trt)    /* tiled targets: the last image to DirectDraw's memory */
+        VcrDdTrtCtxGone(c->pd, (ULONG)(c - g_ctx) + 1);
     if (c->fpu)
         EngFreeMem(c->fpu);
     memset(c, 0, sizeof *c);
@@ -1314,6 +1334,8 @@ typedef struct dp2walk {
     int           based;        /* this call's Direct3D baseline was attempted (baseline(), G03) */
     int           flip_ok;      /* this call's target was checked against a pending flip
                                  * (flip_check, Diag\\D3DSafe bit 4); SETRENDERTARGET clears it */
+    int           trt_ok;       /* this call's target and Z had their DRAW use (trt_check,
+                                 * Diag\\D3DFeat bit 0); SETRENDERTARGET clears it */
 } dp2walk;
 
 static BOOL fvf_layout(DWORD fvf, ULONG *stride, ULONG *diff, ULONG *tex, ULONG *spec,
@@ -1485,6 +1507,24 @@ static BOOL baseline(dp2walk *w)
  * (include/vcr_flip.h; the wait is VcrDdFlipWaitTarget's). ONCE per call and
  * target: SETRENDERTARGET clears flip_ok, so a new target is checked too.
  * Unarmed (pd->flip_wait 0, the default) it costs one test and calls nothing. */
+/* Diag\\D3DFeat bit 0: before the call's first 3D write, the DRAW use of the
+ * target's and the Z's linear blocks - a copy back into the shadow when the
+ * CPU or the 2D engine wrote the block since (vcr_tiledrt.h). Once per call
+ * and target; unarmed it costs one test. */
+static void trt_check(dp2walk *w)
+{
+    vcr_d3dctx *c = w->c;
+    if (w->trt_ok)
+        return;
+    w->trt_ok = 1;
+    if (!c->pd->trt)
+        return;
+    if (c->rt && c->rt->lpGbl)
+        VcrDdTrtUse(c->pd, (ULONG)c->rt->lpGbl->fpVidMem, VCR_TRT_USE_DRAW);
+    if (c->target.z_on && c->zb && c->zb->lpGbl)
+        VcrDdTrtUse(c->pd, (ULONG)c->zb->lpGbl->fpVidMem, VCR_TRT_USE_DRAW);
+}
+
 static void flip_check(dp2walk *w)
 {
     if (w->flip_ok)
@@ -1499,6 +1539,7 @@ static BOOL prepare(dp2walk *w)
     vcr_d3dctx *c = w->c;
     if (!w->drawable)
         return FALSE;
+    trt_check(w);                                   /* D3DFeat bit 0, before any 3D write */
     flip_check(w);                                  /* D3DSafe bit 4, before any 3D write */
     if (!baseline(w))                               /* G03, before any 3D write; unarmed: TRUE */
         return FALSE;
@@ -1607,6 +1648,7 @@ static void clear_rects(dp2walk *w, DWORD flags, DWORD color, DWORD zbits, const
                  (flags & D3DCLEAR_ZBUFFER ? VCR3D_CLEAR_Z : 0);
     if (!w->drawable || !what)
         return;
+    trt_check(w);                       /* D3DFeat bit 0, before the clear writes the target */
     flip_check(w);                      /* D3DSafe bit 4, before the clear writes the target */
     if (baseline(w) &&                  /* G03, before the target; unarmed: TRUE */
         VcrDd3dTarget(c->pd, &c->target) &&
@@ -1937,6 +1979,7 @@ static HRESULT walk(dp2walk *w, const UCHAR *cmds, ULONG len, LPDWORD rstates, D
                     c->dirty = 1;
                     w->prepared = 0;
                     w->flip_ok = 0;     /* the new target is checked against a flip too */
+                    w->trt_ok = 0;      /* and has its own DRAW use (tiled targets) */
                     /* drawable follows the NEW target: one refused (or not in
                      * video memory) is empty (fmt 0), and a walk that could
                      * draw into the old one must not carry on into it. An

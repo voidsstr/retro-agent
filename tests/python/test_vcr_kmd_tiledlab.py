@@ -131,12 +131,18 @@ def test_every_hal_hook_is_behind_the_switch():
 
 
 def test_the_words_are_set_in_one_place_and_patched_in_one_place():
-    """col_word/aux_word: written by VcrDdLabTarget alone; read by the one
-    patch in VcrDd3dTarget, which runs before the writes are sent."""
+    """col_word/aux_word: written by VcrDdLabTarget, and since 2026-12-06 by
+    target_of's tiled-render-target branch (Diag\\D3DFeat bit 0, on the shadow's
+    own memory) - an `else` of the lab, so the two never both set them; read by
+    the one patch in VcrDd3dTarget, which runs before the writes are sent."""
     writers = []
     for name, src in _display_sources().items():
         writers += [(name, m) for m in re.findall(r"\b(?:col|aux)_word\s*=[^=]", src)]
-    assert [n for n, _ in writers] == ["vcrdd_lab.c", "vcrdd_lab.c"], writers
+    assert sorted(n for n, _ in writers) == ["vcrdd_d3d.c", "vcrdd_d3d.c", "vcrdd_lab.c",
+                                             "vcrdd_lab.c"], writers
+    tof = _fn(_code(_read("display/vcrdd_d3d.c")), "static ULONG target_of(")
+    assert tof.index("if (g_vcr_lab)") < tof.index("else if (c->pd->trt) {") < \
+        tof.index("t->col_word = VCR_BS_TILED | tiles;")
     tgt = _fn(_code(_read("display/vcrdd_3d.c")), "BOOL VcrDd3dTarget(")
     assert tgt.count("vcr_tiled_patch(") == 1
     assert "tiled = vcr_tiled_patch(w, n, t->col_word, t->aux_word);" in tgt

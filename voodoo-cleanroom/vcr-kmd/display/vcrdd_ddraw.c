@@ -19,6 +19,7 @@
  * HAVE_DDI); otherwise DirectDraw stays the HEL, as before.
  */
 #include "vcrdd.h"
+#include "../include/vcr_tiledrt.h"     /* tiled render targets (D3DFeat bit 0) */
 
 #ifdef VCR_HAVE_DDI
 
@@ -367,6 +368,8 @@ static DWORD APIENTRY Dd_Flip(PDD_FLIPDATA p)
         return DDHAL_DRIVER_HANDLED;
     }
     VcrDd2dSync(pd);            /* a queued blit into the new front finishes first */
+    if (pd->trt)                /* tiled targets: the shadow's image to the block shown */
+        VcrDdTrtUse(pd, off, VCR_TRT_USE_FLIP_TO);
     rc = flip_to(pd, off);
     pd->dd_flips++;
     if (rc) {
@@ -568,6 +571,16 @@ static DWORD APIENTRY Dd_Blt(PDD_BLTDATA p)
           s ? s->ddsCaps.dwCaps : 0, p->dwFlags, "Blt");
     if (g_vcr_lab)
         lab_blt(pd, p);         /* the tiled buffer lab: a warning, nothing more */
+    /* tiled targets (D3DFeat bit 0): both surfaces' linear blocks hold the image
+     * before any blit - ours, the clipped one, or the runtime's after a
+     * NOTHANDLED (which locks, and finds them current). A destination that is
+     * the old front of a pending flip is refused below before anything draws */
+    if (pd->trt) {
+        if (s && s->lpGbl)
+            VcrDdTrtUse(pd, (ULONG)s->lpGbl->fpVidMem, VCR_TRT_USE_BLT_SRC);
+        if (d && d->lpGbl && !((ULONG)d->lpGbl->fpVidMem == pd->flip_from && !flip_done(pd)))
+            VcrDdTrtUse(pd, (ULONG)d->lpGbl->fpVidMem, VCR_TRT_USE_BLT_DST);
+    }
     if (p->dwFlags & ~ok_flags)
         return DDHAL_DRIVER_NOTHANDLED;
     /* a compressed (FOURCC) surface is blocks, not pixels: never ours to blit
@@ -747,6 +760,9 @@ static DWORD APIENTRY Dd_Lock(PDD_LOCKDATA p)
     }
     if (g_vcr_lab)              /* the tiled buffer lab: a warning, nothing more */
         lab_cpu(pd, VCR_LABW_LOCK, p->lpDDSurface, 0);
+    if (pd->trt && p->lpDDSurface && p->lpDDSurface->lpGbl)   /* tiled targets: the image first */
+        VcrDdTrtUse(pd, (ULONG)p->lpDDSurface->lpGbl->fpVidMem,
+                    (p->dwFlags & DDLOCK_READONLY) ? VCR_TRT_USE_LOCK_RO : VCR_TRT_USE_LOCK);
     VcrDd2dSync(pd);            /* the CPU is about to read or write video memory */
     return DDHAL_DRIVER_NOTHANDLED;     /* the runtime computes the pointer */
 }
@@ -758,6 +774,8 @@ static DWORD APIENTRY Dd_DestroySurface(PDD_DESTROYSURFACEDATA p)
     VcrDdD3dSurfaceGone(p->lpDDSurface);
     if (g_vcr_lab)              /* the tiled buffer lab: its memory is no longer tiled */
         lab_gone(pd, p->lpDDSurface);
+    if (pd->trt && p->lpDDSurface && p->lpDDSurface->lpGbl)   /* tiled targets: its shadow too */
+        VcrDdTrtForget(pd, (ULONG)p->lpDDSurface->lpGbl->fpVidMem);
     /* memory we allocated (a mipmap chain) is ours to free; the rest the
      * runtime frees */
     if (VcrDdD3dFreeMipChain(pd, p->lpDDSurface)) {
@@ -832,6 +850,8 @@ VOID APIENTRY DrvDisableDirectDraw(DHPDEV dhpdev)
 {
     VCR_PDEV *pd = (VCR_PDEV *)dhpdev;
     flip_stats_log(pd, "DD disabled");  /* the backstop: this PDEV's flips, if not logged yet */
+    if (pd->trt)                /* tiled targets: the heap goes, its shadows with it */
+        VcrDdTrtPdevGone(pd);
     pd->dd_enabled = 0;
     VcrDd(VCR_LV_INFO, VCR_EV_DD_DDRAW, 6, 0, pd->dd_flips, 0, "DrvDisableDirectDraw");
 }

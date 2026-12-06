@@ -206,15 +206,19 @@ GUARD_CALLS = ("VcrFifoGuard", "VcrFifoGuardKernel", "IOCTL_VCR_FIFO_GUARD", "Vc
 def test_the_switch_is_one_boot_time_word_off_by_default():
     """Diag\\D3DSafe is read once at boot, default 0, and reaches the display DLL
     as an appended vcr_info FIELD - not the design's flag 0x8000, which eight
-    designs claimed (d3d-plan note a). D3DFeat has no bit yet and is not read."""
+    designs claimed (d3d-plan note a). D3DFeat (the feature word, read since
+    2026-12-06 for bit 0, tiled render targets) is read the same way, once,
+    default 0, and only passed on."""
     assert 'x->d3dsafe = VcrDiagGet(L"D3DSafe", 0);' in MPC
     assert MPC.count('VcrDiagGet(L"D3DSafe"') == 1
-    for f in (KMD / "miniport").glob("*.c"):
-        assert 'L"D3DFeat"' not in _code(f.read_text(encoding="latin-1")), f.name
+    assert 'x->d3dfeat = VcrDiagGet(L"D3DFeat", 0);' in MPC
+    reads = sum(_code(f.read_text(encoding="latin-1")).count('L"D3DFeat"')
+                for f in (KMD / "miniport").glob("*.c"))
+    assert reads == 1, reads
     integ = (REPO / "tests" / "python" / "test_vcr_kmd_integration.py").read_text()
     assert re.search(r'^NEW_DIAG = \{[^}\n]*"D3DSafe": "0"', integ, re.M)   # a NEW switch, off
     fill = _code(_fn(MPC, "static void fill_info("))
-    assert "v->d3dsafe = x->d3dsafe;" in fill and "v->d3dfeat" not in fill
+    assert "v->d3dsafe = x->d3dsafe;" in fill and "v->d3dfeat = x->d3dfeat;" in fill
     assert re.search(r"#define VCR_D3DSAFE_FIFO\s+0x1u\b", IOC)
     info = IOC[IOC.index("typedef struct vcr_info {"):IOC.index("} vcr_info;")]
     assert "vcr_u32 d3dsafe;" in info and "vcr_u32 d3dfeat;" in info
@@ -240,6 +244,9 @@ def test_the_switch_is_one_boot_time_word_off_by_default():
     assert sorted(writes) == sorted([
         ("vcrmp.c", 'x->d3dsafe = VcrDiagGet(L"D3DSafe", 0);'),
         ("vcrmp.c", "v->d3dsafe = x->d3dsafe;"),
+        # the feature word (2026-12-06): read and passed on, the same two writes
+        ("vcrmp.c", 'x->d3dfeat = VcrDiagGet(L"D3DFeat", 0);'),
+        ("vcrmp.c", "v->d3dfeat = x->d3dfeat;"),
         ("vcrdd_2d.c", "pd->fifo_guard = 0;"),
         ("vcrdd_2d.c", "safe = VCR_INFO_HAS(info, d3dsafe) ? info.d3dsafe : 0;"),
         ("vcrdd_2d.c", "pd->fifo_guard = (safe & VCR_D3DSAFE_FIFO) ? 1 : 0;")]), writes
@@ -1923,6 +1930,8 @@ static BOOL baseline(dp2walk *w) { (void)w; return TRUE; }
 /* the flip wait (Diag\\D3DSafe bit 4, 2026-12-06): unarmed it calls nothing,
  * which is the case this harness measures */
 static void flip_check(dp2walk *w) { (void)w; }
+/* tiled render targets (Diag\\D3DFeat bit 0, 2026-12-06): unarmed, nothing */
+static void trt_check(dp2walk *w) { (void)w; }
 
 /*@FUNCS@*/
 

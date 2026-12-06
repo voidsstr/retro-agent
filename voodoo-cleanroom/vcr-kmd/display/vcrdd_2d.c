@@ -22,6 +22,7 @@
 #include "vcrdd.h"
 #include "../include/vcr_3dseq.h"
 #include "../include/vcr_fifoguard.h"  /* the stale command FIFO guard (G01) */
+#include "../include/vcr_tiledrt.h"   /* tiled render targets: the 2D tiled words */
 
 #define R2D(off)            (0x100000 + (off))
 #define G_CLIP0MIN          R2D(0x08)
@@ -233,6 +234,46 @@ BOOL VcrDd2dCopy(VCR_PDEV *pd, ULONG dst_off, LONG dst_stride, ULONG src_off, LO
     wr(pd, G_DSTSIZE, ((ULONG)h << 16) | ((ULONG)w & 0x1fff));
     wr(pd, G_DSTXY, ((ULONG)dy << 16) | ((ULONG)dx & 0x1fff));
     wr(pd, G_COMMAND, cmd);
+    pd->g2d_busy = 1;
+    pd->g2d_ops++;
+    return TRUE;
+}
+
+/* One SRCCOPY of a whole w x h surface between its linear block and its
+ * tiled shadow (vcr_tiledrt.h): the tiled side's base carries SSTG_IS_TILED
+ * (bit 31) and its format the stride in TILES (bits 6:0), as the vendor's
+ * blits address tiled vidmem (DDBLT32.C). to_linear = the resolve (tiled
+ * source, linear destination). Both sides start at (0, 0): the shadow on a
+ * 4 KB page, the block on a 16-byte base (no x skip). Queued like every
+ * other 2D operation; the caller syncs. */
+BOOL VcrDd2dCopyTiled(VCR_PDEV *pd, int to_linear, ULONG lin_off, LONG lin_pitch,
+                      ULONG tiled_off, ULONG tiles, ULONG bytespp, LONG w, LONG h)
+{
+    ULONG lbase, lskip, lfmt, tbase, tfmt;
+    if (!usable(pd) || w <= 0 || h <= 0 || w > 8191 || h > 8191 || lin_pitch <= 0 ||
+        lin_pitch > 0x3fff || (bytespp != 2 && bytespp != 4) || (tiled_off & 0xfffu) ||
+        !tiles || tiles > VCR_TILE_STRIDE_MAX || (ULONG)w * bytespp > tiles * VCR_TILE_BYTES)
+        return FALSE;
+    lbase = base_of(lin_off, bytespp, &lskip);
+    if (lskip)
+        return FALSE;
+    lfmt = (ULONG)lin_pitch | (fmt_bits(bytespp) << 16);
+    tbase = vcr_trt_2d_base(tiled_off);
+    tfmt = vcr_trt_2d_format(tiles, fmt_bits(bytespp));
+    if (!VcrDdRoom(pd, 12))
+        return FALSE;
+    wr(pd, G_CLIP0MIN, 0);
+    wr(pd, G_CLIP0MAX, 0x1fff1fff);
+    wr(pd, G_DSTBASE, to_linear ? lbase : tbase);
+    wr(pd, G_DSTFORMAT, to_linear ? lfmt : tfmt);
+    wr(pd, G_SRCBASE, to_linear ? tbase : lbase);
+    wr(pd, G_SRCFORMAT, to_linear ? tfmt : lfmt);
+    wr(pd, G_COMMANDEX, 0);
+    wr(pd, G_ROP, ROP_KEYED);
+    wr(pd, G_SRCXY, 0);
+    wr(pd, G_DSTSIZE, ((ULONG)h << 16) | ((ULONG)w & 0x1fff));
+    wr(pd, G_DSTXY, 0);
+    wr(pd, G_COMMAND, CMD_BLT | CMD_GO | CMD_ROP(ROP_SRCCOPY));
     pd->g2d_busy = 1;
     pd->g2d_ops++;
     return TRUE;
@@ -756,6 +797,7 @@ void VcrDd2dInit(VCR_PDEV *pd)
     pd->fifo_guard = 0;             /* and the stale command FIFO guard (G01) */
     pd->d3d_base = 0;               /* and the Direct3D baseline (G03) */
     pd->flip_wait = 0;              /* and the Direct3D flip wait (D3DSafe bit 4) */
+    pd->trt = 0;                    /* and tiled render targets (D3DFeat bit 0) */
     if (!VcrIoctl(pd->hDriver, IOCTL_VCR_INFO, NULL, 0, &info, sizeof info, NULL)) {
         pd->g2d_disabled = (info.flags & VCR_INFO_F_NO_ACCEL2D) ? 1 : 0;
         pd->d3d_disabled = (info.flags & VCR_INFO_F_NO_D3D) ? 1 : 0;
@@ -803,6 +845,10 @@ void VcrDd2dInit(VCR_PDEV *pd)
         /* bit 4, Direct3D waits out a pending flip (include/vcr_flip.h): any chip -
          * the flip and its completion rule are the same on all of them */
         pd->flip_wait = (safe & VCR_D3DSAFE_FLIPWAIT) ? 1 : 0;
+        /* Diag\\D3DFeat bit 0, tiled render targets through private shadows
+         * (vcr_tiledrt.h): VSA-100 only - the tiled 2D source/destination is
+         * the VSA-100's (vendor DDBLT32.C); logged by the shadows themselves */
+        pd->trt = pd->napalm && (feat & VCR_D3DFEAT_TILEDRT) ? 1 : 0;
         if (safe || feat)
             VcrDd(VCR_LV_INFO, VCR_EV_DD_ENGINE, VCR_DDE_ARMED, safe, feat,
                   safe & ~VCR_D3DSAFE_IMPLEMENTED,

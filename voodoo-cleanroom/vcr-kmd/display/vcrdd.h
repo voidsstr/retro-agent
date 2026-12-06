@@ -119,6 +119,10 @@ typedef struct VCR_PDEV {
      * field moves; rtwait counts the waits, logged with the flip counters */
     ULONG       flip_wait;
     vcr_flip_rtwait rtwait;
+    /* tiled render targets through private shadows (Diag\\D3DFeat bit 0,
+     * include/vcr_tiledrt.h, vcrdd_trt.c): VSA-100 only, 0 (the default) =
+     * every target linear as before. Appended LAST */
+    ULONG       trt;
 } VCR_PDEV;
 
 /* vcrdd_log.c */
@@ -190,6 +194,25 @@ VOID APIENTRY DrvDisableDirectDraw(DHPDEV dhpdev);
 void  VcrDdFlipStatsLog(VCR_PDEV *pd);  /* the flip counters, if anything is new */
 void  VcrDdFlipLocalGone(VCR_PDEV *pd); /* DestroyDDLocal: the counters, if the flips were this process's */
 void  VcrDdFlipWaitTarget(VCR_PDEV *pd, ULONG off); /* D3DSafe bit 4: wait while `off` is the pending flip's old front */
+
+/* vcrdd_trt.c: tiled render targets through private shadows (Diag\\D3DFeat
+ * bit 0, include/vcr_tiledrt.h). VcrDdTrtShadow: the tiled shadow the 3D
+ * engine draws into instead of surface s (made on first use), FALSE = draw
+ * it linear as before. VcrDdTrtUse: a use of the linear block at `off`
+ * (VCR_TRT_USE_*) - first the copy it needs. VcrDdTrtForget: the block is
+ * destroyed. VcrDdTrtPdevGone: DirectDraw goes away (its heap with it).
+ * VcrDdTrtCtxGone: a context ends - every shadow newer than its block is
+ * resolved, so DirectDraw's own memory holds the last image. */
+BOOL  VcrDdTrtShadow(VCR_PDEV *pd, PDD_SURFACE_LOCAL s, ULONG bytespp, ULONG is_z,
+                     ULONG *shadow, ULONG *tiles);
+void  VcrDdTrtUse(VCR_PDEV *pd, ULONG off, ULONG use);
+void  VcrDdTrtForget(VCR_PDEV *pd, ULONG off);
+void  VcrDdTrtPdevGone(VCR_PDEV *pd);
+void  VcrDdTrtCtxGone(VCR_PDEV *pd, ULONG ctx);
+/* vcrdd_2d.c: one 2D copy between a linear block and a tiled shadow, the
+ * whole w x h, either way (to_linear: the resolve) */
+BOOL  VcrDd2dCopyTiled(VCR_PDEV *pd, int to_linear, ULONG lin_off, LONG lin_pitch,
+                       ULONG tiled_off, ULONG tiles, ULONG bytespp, LONG w, LONG h);
 DWORD APIENTRY DdGetDriverInfo(PDD_GETDRIVERINFODATA p);
 /* vcrdd_d3d.c: the Direct3D half of the HAL */
 void  VcrDdD3dHalInfo(VCR_PDEV *pd, DD_HALINFO *hal);
