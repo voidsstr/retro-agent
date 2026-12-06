@@ -130,6 +130,14 @@ The durable host-2 set is `v56k_sweep_192.168.1.124/`.
   comes back with the command FIFO (G47) and `swapbufferCMD` flips. The speed itself is fill
   on one chip: tiled targets (the tiled lab, `worktree-tiledlab-port`, not yet reviewed or
   run on silicon), then four-chip SLI.
+- **The tiled buffer lab ran on silicon (2026-12-06, landed on master c61ae05c): tiled colour + Z
+  buffers DOUBLE the HAL's fill on one chip.** At 1024x768x16, texture + Z went from 0.252 to
+  0.563 px/clk (2.23x), Z only 0.488 to 0.928, blend 0.576 to 0.954; flat fill is unchanged.
+  Colour tiling is most of it (Z alone gives 0.301). Lab rows only:
+  `vcr-kmd/evidence/perf_1205/tiledlab/README.md`. **Next: tiled render targets as a product
+  path** (tiled allocation, tiled scan-out, an untiling Lock, the 2D engine's tiled flag). The
+  4-chip SLI layout needs it too. `.124` now runs the master build with the lab (vcrdd
+  27ffa4bc, unarmed = no-op).
 - **`deploy_box.py install` resets `Diag\LogLevel` to 3.** SS2 at DEBUG wraps the 16384-entry
   ring in one run, so put `LogLevel=2` back (and reboot) before any measured arm.
 - **Screenshots cannot show this flicker:** `SCREENSHOT` reads GDI's buffer, which is the back
