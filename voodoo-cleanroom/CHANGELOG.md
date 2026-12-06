@@ -12,6 +12,22 @@ injected into `GL_RENDERER` so logs and benchmarks self-document. The stamp is
 specpicks DB (`retro_benchmark_runs`) carries a `driver_stack` JSON naming the
 exact composition of all three layers, and `driver_version` = the ICD version.
 
+## 0.1.86 — no forced LOD bias by default: RtCW +21.5%, Quake III +3.7% (2026-12-06)
+
+`fxsetup.c` re-applied a -0.5 "sharpening" LOD bias at every texture setup, on
+both the two-TMU and the single-TMU path. It was added for the Voodoo3's bilinear
++ nearest-mip path (0.1.11), and it overwrote an application's own
+`GL_TEXTURE_LOD_BIAS_EXT`. On the Voodoo 5 6000 it cost fill. An A/B/A on `.124`
+(4 chips, 1024x768x32, vsync off, ICD 0.1.84) with `FX_LOD_BIAS` unset / 0 /
+unset read RtCW **52.5 / 63.6 / 52.2** fps and Quake III **94.0 / 97.5 / 94.1**.
+The default is now 0: no bias is written, so the spec's mip choice and the
+application's own bias stand. `FX_LOD_BIAS=<value>` still forces one.
+0.1.86 on `.124` (system `retroicd.dll` 97ac2aae), with the deployed h5 Glide
+07c96fd9: RtCW **63.9**, Quake III **97.5**. Evidence:
+`vcr-kmd/evidence/perf_1205/lodbias_ab/`. Test:
+`tests/python/test_icd_lodbias_default.py`. Fork commit: retro3dfx-gl
+`opt/lod-bias` default 0.
+
 ## 0.1.85 — an `-mtune=athlon-xp` A/B build, not adopted (2026-10-03)
 
 The same source as 0.1.84, scheduled for `.124`'s Athlon XP instead of the
