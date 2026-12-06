@@ -1914,6 +1914,9 @@ static void flush_written(vcr_d3dctx *c, PDD_SURFACE_LOCAL s) { (void)c; (void)s
 /* G03's baseline (integration 2026-12-05): unarmed it returns TRUE at its
  * first test, which is the case this harness measures */
 static BOOL baseline(dp2walk *w) { (void)w; return TRUE; }
+/* the flip wait (Diag\\D3DSafe bit 4, 2026-12-06): unarmed it calls nothing,
+ * which is the case this harness measures */
+static void flip_check(dp2walk *w) { (void)w; }
 
 /*@FUNCS@*/
 

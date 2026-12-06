@@ -74,7 +74,10 @@ def test_the_d3dsafe_word_and_the_residue_classes_are_named_bit_by_bit():
     # G01's reservations are defined in vcr_ioctl.h too, so they are named
     # (integration 2026-12-05); a bit nothing defines stays a number
     assert vcrlog.bit_detail(ent(514, 1, 0x6)) == "D3DSafe: baseline recover"
-    assert vcrlog.bit_detail(ent(514, 1, 0x12)) == "D3DSafe: baseline 0x10"
+    # bit 4 is the flip wait since 2026-12-06 (VCR_D3DSAFE_FLIPWAIT); bit 5 is still free
+    assert vcrlog.bit_detail(ent(514, 1, 0x12)) == "D3DSafe: baseline flipwait"
+    assert vcrlog.bit_detail(ent(514, 1, 0x22)) == "D3DSafe: baseline 0x20"
+    assert vcrlog.bit_detail(ent(514, 1, 0x13)) == "D3DSafe: fifo baseline flipwait"
     assert vcrlog.bit_detail(ent(514, 16, 0xf)) == "found: stencil clip1 render fbz"
     assert vcrlog.bit_detail(ent(514, 16, 0x5)) == "found: stencil render"
     # any other what - or event - carries no bit word in b

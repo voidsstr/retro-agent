@@ -958,7 +958,8 @@ def test_d3d_baseline_is_a_default_off_switch_written_once_per_call():
     # the allocation table: bit 1 is taken and IMPLEMENTED (no longer one of
     # G01's reservations); 514 what 16 (VCR_DDE_G03_RESIDUE) is G03's
     assert re.search(r"bit 1\s+VCR_D3DSAFE_BASELINE - ", IOH)
-    assert re.search(r"#define VCR_D3DSAFE_IMPLEMENTED\s+\(VCR_D3DSAFE_FIFO \| VCR_D3DSAFE_BASELINE\)", IOH)
+    assert re.search(r"#define VCR_D3DSAFE_IMPLEMENTED\s+\(VCR_D3DSAFE_FIFO \| VCR_D3DSAFE_BASELINE \|"
+                     r"\s*\\\s*VCR_D3DSAFE_FLIPWAIT\)", IOH)
     assert "VCR_D3DSAFE_BASELINE" not in re.search(r"#define VCR_D3DSAFE_RESERVED[^\n]*\n[^\n]*", IOH).group(0)
     assert re.search(r"#define VCR_DDE_G03_RESIDUE\s+16u", IOH)
     # no flag of its own: VCR_INFO_F_D3DBASE was the design's, the word replaced it
@@ -977,8 +978,9 @@ def test_d3d_baseline_is_a_default_off_switch_written_once_per_call():
     assert 'pd->d3d_base ? "ON" : "off"' in init
     # appended LAST to the PDEV: no older field moves
     pdev = ccode(DDH[DDH.index("typedef struct VCR_PDEV {"):DDH.index("} VCR_PDEV;")])
-    assert [ln.split() for ln in pdev.splitlines() if ln.strip().endswith(";")][-1] == \
-        ["ULONG", "d3d_base;"]
+    # d3d_base, then the flip wait's two fields (2026-12-06), each appended LAST in turn
+    assert [ln.split() for ln in pdev.splitlines() if ln.strip().endswith(";")][-3:] == \
+        [["ULONG", "d3d_base;"], ["ULONG", "flip_wait;"], ["vcr_flip_rtwait", "rtwait;"]]
     fns = c_functions(D3D)
     # once per CALL: the walk is cleared at every DP2 and Clear2, and a context's
     # counters at its ContextCreate; only baseline() writes `based` and them
@@ -1209,7 +1211,7 @@ typedef struct { int left, top, right, bottom; } RECTL;
 /*@CONSTS@*/
 
 typedef struct VCR_PDEV {
-    ULONG napalm, d3d_base, g2d_ok, g2d_busy;
+    ULONG napalm, d3d_base, g2d_ok, g2d_busy, flip_wait;
 } VCR_PDEV;
 /*@TYPES@*/
 
@@ -1218,7 +1220,7 @@ static ULONG g_tex_writes;
 static vcr_d3dctx g_ctx[MAX_CTX];
 
 /* the trace: every register access and transport call, in order */
-enum { T_W = 1, T_R, T_ROOM, T_SYNC, T_TARGET, T_STATE, T_CLEAR, T_FLUSH };
+enum { T_W = 1, T_R, T_ROOM, T_SYNC, T_TARGET, T_STATE, T_CLEAR, T_FLUSH, T_FLIPWAIT };
 typedef struct { int k; ULONG off, val; } tr_ent;
 static tr_ent tr[256];
 static int ntr;
@@ -1266,6 +1268,8 @@ static BOOL VcrDd3dClear(VCR_PDEV *pd, const vcr3d_target *t, ULONG what, ULONG 
 { (void)t; (void)argb; (void)zbits; (void)r; (void)n;
   if (!pd->g2d_ok) return FALSE; tr_add(T_CLEAR, what, 0); return TRUE; }
 static void flush_written(vcr_d3dctx *c, PDD_SURFACE_LOCAL s) { (void)c; if (s) tr_add(T_FLUSH, 0, 0); }
+/* Diag\\D3DSafe bit 4 (2026-12-06): the flip wait, traced where it is asked */
+static void VcrDdFlipWaitTarget(VCR_PDEV *pd, ULONG off) { (void)pd; tr_add(T_FLIPWAIT, off, 0); }
 static void compute_regs(vcr_d3dctx *c) { c->dirty = 0; }
 static void VcrDd3dTexScale(vcr3d_draw *d, ULONG w, ULONG h) { (void)d; (void)w; (void)h; }
 static void VcrDd3dTexScale1(vcr3d_draw *d, ULONG w, ULONG h) { (void)d; (void)w; (void)h; }
@@ -1465,6 +1469,30 @@ int main(void)
     clear_rects(&W, D3DCLEAR_TARGET, 0, 0, &R8, 1);
     CHECK(count(T_W) == 8 && count(T_CLEAR) == 0 && C->clears == 0);
 
+    /* Diag\\D3DSafe bit 4, the flip wait (2026-12-06): asked ONCE per call,
+     * before the call's first trace entry of any kind; never when unarmed */
+    world(1, 1, 0);
+    C->target.rt_off = 0x123400u;
+    CHECK(prepare(&W) && prepare(&W) && prepare(&W));
+    CHECK(count(T_FLIPWAIT) == 0);                       /* unarmed: never asked */
+    world(1, 1, 0);
+    P.flip_wait = 1;
+    C->target.rt_off = 0x123400u;
+    CHECK(prepare(&W) && prepare(&W) && prepare(&W));
+    CHECK(count(T_FLIPWAIT) == 1 && tr[0].k == T_FLIPWAIT && tr[0].off == 0x123400u);
+    n0 = ntr;
+    clear_rects(&W, 0x1u, 0, 0, &R8, 1);                 /* the same call: not asked again */
+    CHECK(count(T_FLIPWAIT) == 1 && ntr > n0);
+    new_call();                                          /* the next call asks again */
+    ntr = 0;
+    clear_rects(&W, 0x1u, 0, 0, &R8, 1);
+    CHECK(count(T_FLIPWAIT) == 1 && tr[0].k == T_FLIPWAIT && count(T_CLEAR) == 1);
+    new_call();
+    ntr = 0;
+    W.drawable = 0;                                      /* a call that draws nothing asks nothing */
+    CHECK(!prepare(&W));
+    clear_rects(&W, 0x1u, 0, 0, &R8, 1);
+    CHECK(ntr == 0);
     printf("%s: %d failure(s)\n", fails ? "FAILED" : "PASSED", fails);
     return fails != 0;
 }
@@ -1472,7 +1500,8 @@ int main(void)
 
 G03_FUNCS = (("display/vcrdd_3d.c", ("BOOL VcrDd3dBaseline(", "BOOL VcrDd3dResidue(")),
              ("display/vcrdd_d3d.c", ("static void ctx_free(", "static BOOL baseline(",
-                                      "static BOOL prepare(", "static void clear_rects(")))
+                                      "static void flip_check(", "static BOOL prepare(",
+                                      "static void clear_rects(")))
 G03_TYPES = (("display/vcrdd_3d.h", ("vcr3d_target", "vcr3d_regs", "vcr3d_draw")),
              ("display/vcrdd_d3d.c", ("vcr_d3dctx", "dp2walk")))
 G03_CONSTS = (("display/vcrdd_d3d.c", ("MAX_CTX", "RS_MAX", "TSS_MAX")),
@@ -1582,3 +1611,82 @@ def test_d3dprobe_run_forwards_a_pace_budgets_it_and_refuses_one_past_the_max(mo
         assert "REFUSED" in d3dprobe_run.arg_refusal(a)
         assert asyncio.run(d3dprobe_run.main_async(a)) == 2
         assert '"refused": true' in capsys.readouterr().out
+
+
+
+# --- Diag\D3DSafe bit 4: Direct3D waits out a pending flip (2026-12-06) -------------
+# System Shock 2 on .124 flickered: Dd_Flip returns once the start address is
+# written, the chip shows the new front at the next retrace, and the HAL drew
+# the next frame straight into the OLD front - still on the screen until then.
+# Lock and Blt already refused that surface (flip_from); DP2 and Clear2 did not.
+
+def test_the_flip_wait_is_d3dsafe_bit_4_and_implemented():
+    assert re.search(r"#define VCR_D3DSAFE_FLIPWAIT\s+0x10u\b", IOH)
+    assert re.search(r"bit 4\s+VCR_D3DSAFE_FLIPWAIT - ", IOH)
+    assert "VCR_D3DSAFE_FLIPWAIT" not in re.search(
+        r"#define VCR_D3DSAFE_RESERVED[^\n]*\n[^\n]*", IOH).group(0)
+    # the miniport passes the word through untouched; only the display acts on it
+    mp = "".join(ccode(p.read_text(encoding="latin-1"))
+                 for p in sorted((KMD / "miniport").glob("*.[ch]")))
+    assert "VCR_D3DSAFE_FLIPWAIT" not in mp
+    init = ccode(defn(E2D, "void VcrDd2dInit("))
+    arm = "pd->flip_wait = (safe & VCR_D3DSAFE_FLIPWAIT) ? 1 : 0;"
+    # cleared before the IOCTL, so a failed IOCTL (or an older miniport) leaves it off
+    assert init.index("pd->flip_wait = 0;") < init.index("IOCTL_VCR_INFO") < \
+        init.index("safe = VCR_INFO_HAS(info, d3dsafe) ? info.d3dsafe : 0;") < init.index(arm)
+    sets = sorted((p.name, m.group(0)) for p in DISPLAY
+                  for m in re.finditer(r"\bflip_wait\s*=[^=][^;]*;",
+                                       ccode(p.read_text(encoding="latin-1"))))
+    assert sets == sorted([("vcrdd_2d.c", "flip_wait = 0;"), ("vcrdd_2d.c", arm[4:])]), sets
+
+
+def test_every_3d_write_into_a_target_asks_the_flip_first():
+    fns = c_functions(D3D)
+    chk = fns["flip_check"]
+    # once per call and target, and unarmed it calls nothing
+    assert chk.index("if (w->flip_ok)") < chk.index("w->flip_ok = 1;") < \
+        chk.index("if (w->c->pd->flip_wait)") < \
+        chk.index("VcrDdFlipWaitTarget(w->c->pd, w->c->target.rt_off);")
+    # prepare(): after the drawable test, before the G03 baseline and every write
+    prep = fns["prepare"]
+    assert prep.index("if (!w->drawable)") < prep.index("flip_check(w);") < \
+        prep.index("if (!baseline(w))") < prep.index("VcrDd3dTarget(c->pd, &c->target)")
+    # clear_rects(): before the baseline and the clear
+    clr = fns["clear_rects"]
+    assert clr.index("if (!w->drawable || !what)") < clr.index("flip_check(w);") < \
+        clr.index("baseline(w)") < clr.index("VcrDd3dClear(")
+    # a new target is checked too: SETRENDERTARGET clears the per-call answer
+    walk = ccode(D3D[D3D.index("case D3DNTDP2OP_SETRENDERTARGET:"):
+                     D3D.index("case D3DNTDP2OP_CLEAR:")])
+    assert walk.index("target_of(c);") < walk.index("w->flip_ok = 0;")
+    # every walk starts unchecked: DP2 and Clear2 clear the walk
+    for entry in ("D3d_DrawPrimitives2", "D3d_Clear2"):
+        assert "memset(&w, 0, sizeof w);" in fns[entry]
+    walkdef = ccode(D3D[D3D.index("typedef struct dp2walk {"):D3D.index("} dp2walk;")])
+    assert re.search(r"\bint\s+flip_ok;", walkdef)
+    # nothing else writes the target behind the check: every VcrDd3dTarget /
+    # VcrDd3dClear call sits in prepare() or clear_rects()
+    for name, body in fns.items():
+        if "VcrDd3dTarget(" in body or "VcrDd3dClear(" in body:
+            assert name in ("prepare", "clear_rects"), name
+
+
+def test_the_wait_is_flip_dones_rule_bounded_and_counted():
+    w = ccode(func(DD, "void VcrDdFlipWaitTarget("))
+    # armed and on screen, or nothing at all - not even a vblank read
+    assert w.index("if (!pd->flip_wait || !vcr_flip_target_on_screen(&pd->flip, off, pd->flip_from))") \
+        < w.index("flip_done(pd)")
+    # the same completion rule as Flip/Lock/Blt, under a 100 ms cap
+    assert "while (!flip_done(pd))" in w
+    assert re.search(r"qpc\(\) - t0 > f / 10", w)
+    assert "vcr_flip_rtwait_note(&pd->rtwait, qpc() - t0, capped);" in w
+    # logged with the flip counters, once per session, then cleared
+    log = ccode(func(DD, "static void flip_stats_log("))
+    assert log.index("vcr_flip_rtwait_any(&pd->rtwait)") < log.index("VCR_EV_DD_DDRAW, 16,") < \
+        log.index("vcr_flip_rtwait_reset(&pd->rtwait);") < log.index("vcr_flip_stats_reset(s);")
+    # the rule itself is the header's: a pending flip, the front it replaces
+    flip_h = (KMD / "include" / "vcr_flip.h").read_text()
+    assert re.search(r"return s->pending && target == from;", flip_h)
+    # no other what-16 on the DirectDraw event: one meaning per code
+    assert len(re.findall(r"VCR_EV_DD_DDRAW, 16,", "".join(
+        p.read_text(encoding="latin-1") for p in DISPLAY))) == 1

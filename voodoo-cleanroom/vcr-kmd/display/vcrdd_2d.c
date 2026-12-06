@@ -755,6 +755,7 @@ void VcrDd2dInit(VCR_PDEV *pd)
     pd->tex_big = pd->tex_dxt = pd->tex_32 = pd->tex_ext = 0;  /* and the VSA-100 textures */
     pd->fifo_guard = 0;             /* and the stale command FIFO guard (G01) */
     pd->d3d_base = 0;               /* and the Direct3D baseline (G03) */
+    pd->flip_wait = 0;              /* and the Direct3D flip wait (D3DSafe bit 4) */
     if (!VcrIoctl(pd->hDriver, IOCTL_VCR_INFO, NULL, 0, &info, sizeof info, NULL)) {
         pd->g2d_disabled = (info.flags & VCR_INFO_F_NO_ACCEL2D) ? 1 : 0;
         pd->d3d_disabled = (info.flags & VCR_INFO_F_NO_D3D) ? 1 : 0;
@@ -799,6 +800,9 @@ void VcrDd2dInit(VCR_PDEV *pd)
         /* bit 1, the Direct3D baseline (G03): VSA-100 only, like D3D32 - on a
          * Banshee/Voodoo3 its registers are reserved, so it never arms there */
         pd->d3d_base = pd->napalm && (safe & VCR_D3DSAFE_BASELINE) ? 1 : 0;
+        /* bit 4, Direct3D waits out a pending flip (include/vcr_flip.h): any chip -
+         * the flip and its completion rule are the same on all of them */
+        pd->flip_wait = (safe & VCR_D3DSAFE_FLIPWAIT) ? 1 : 0;
         if (safe || feat)
             VcrDd(VCR_LV_INFO, VCR_EV_DD_ENGINE, VCR_DDE_ARMED, safe, feat,
                   safe & ~VCR_D3DSAFE_IMPLEMENTED,

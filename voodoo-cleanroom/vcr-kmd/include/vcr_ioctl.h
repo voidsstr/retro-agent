@@ -77,9 +77,12 @@
  *     bit 3         VCR_D3DSAFE_REPORT, reserved - a lost engine answered to
  *                   Direct3D (G02 part C, M1.3: a bit of its own, not shared
  *                   with part B as G02.md had it)
+ *     bit 4         VCR_D3DSAFE_FLIPWAIT - Direct3D waits out a pending flip
+ *                   before it draws into the front that flip is replacing
+ *                   (include/vcr_flip.h, 2026-12-06: System Shock 2's flicker)
  *     bit 7         VCR_D3DSAFE_FAULT, reserved - G02 part D's fault injection:
  *                   test runs only, never left armed
- *     bits 4-6, 8-31  free
+ *     bits 5-6, 8-31  free
  *   Diag\D3DFeat    ONE DWORD for features (M2/M3), absent = 0. No bit is
  *                   allocated yet; vcr_info.d3dfeat is its reserved slot and reads 0
  *   vcr_info        grows by appended FIELDS (d3dsafe, d3dfeat), never by more
@@ -100,11 +103,13 @@
 #define VCR_D3DSAFE_BASELINE    0x2u    /* Diag\D3DSafe bit 1: the Direct3D baseline (G03, VSA-100) */
 #define VCR_D3DSAFE_RECOVER     0x4u    /* bit 2, reserved: the give-up's engine reset (G02 B) */
 #define VCR_D3DSAFE_REPORT      0x8u    /* bit 3, reserved: a lost engine answered (G02 C) */
+#define VCR_D3DSAFE_FLIPWAIT    0x10u   /* Diag\D3DSafe bit 4: Direct3D waits out a pending flip */
 #define VCR_D3DSAFE_FAULT       0x80u   /* bit 7, reserved: fault injection, tests only (G02 D) */
 /* the D3DSafe bits this build acts on, and the bits a planned item holds. A
  * bit in RESERVED is read by nothing until its item lands (the display DLL's
  * "armed" line names it as ignored); a bit in neither is free. */
-#define VCR_D3DSAFE_IMPLEMENTED (VCR_D3DSAFE_FIFO | VCR_D3DSAFE_BASELINE)
+#define VCR_D3DSAFE_IMPLEMENTED (VCR_D3DSAFE_FIFO | VCR_D3DSAFE_BASELINE | \
+                                 VCR_D3DSAFE_FLIPWAIT)
 #define VCR_D3DSAFE_RESERVED    (VCR_D3DSAFE_RECOVER | VCR_D3DSAFE_REPORT | \
                                  VCR_D3DSAFE_FAULT)
 #define VCR_D3DFEAT_IMPLEMENTED 0x0u    /* no Diag\D3DFeat bit is allocated yet */

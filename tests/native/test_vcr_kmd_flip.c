@@ -1265,6 +1265,96 @@ TEST(the_vblank_ioctl_keeps_its_size_and_offsets) {
     CHECK_EQ_U(sizeof(vcr_flip_state) > 0, 1);
 }
 
+/* 2026-12-06, Diag\D3DSafe bit 4 (VCR_D3DSAFE_FLIPWAIT): System Shock 2 on
+ * .124 flickered because the Direct3D HAL drew the next frame into the old
+ * front while the flip that replaces it was still pending - that buffer is on
+ * the screen until the latch. The pure rule first: only a PENDING flip, and
+ * only the front it replaces; a NOVSYNC flip never makes a draw wait. */
+TEST(a_3d_draw_waits_only_for_the_front_a_pending_flip_replaces) {
+    vcr_flip_state s;
+    vcr_flip_rtwait w;
+    memset(&s, 0, sizeof s);
+    memset(&w, 0, sizeof w);
+    CHECK_EQ_I(vcr_flip_target_on_screen(&s, 0x1000, 0x1000), 0);    /* nothing pending */
+    vcr_flip_begin(&s, 0, 1, 0, 1000, 47376);
+    CHECK_EQ_I(vcr_flip_target_on_screen(&s, 0x1000, 0x1000), 1);    /* the old front */
+    CHECK_EQ_I(vcr_flip_target_on_screen(&s, 0x2000, 0x1000), 0);    /* the new front, or a 3rd buffer */
+    CHECK_EQ_I(vcr_flip_poll(&s, 1, 0, 1001), 0);
+    CHECK_EQ_I(vcr_flip_poll(&s, 1, 1, 1002), 1);                    /* the retrace latched it */
+    CHECK_EQ_I(vcr_flip_target_on_screen(&s, 0x1000, 0x1000), 0);
+    vcr_flip_begin(&s, 1, 1, 0, 2000, 47376);                         /* NOVSYNC */
+    CHECK_EQ_I(vcr_flip_target_on_screen(&s, 0x1000, 0x1000), 0);
+    /* the counters: logged with the flip counters, then cleared */
+    CHECK_EQ_I(vcr_flip_rtwait_any(&w), 0);
+    vcr_flip_rtwait_note(&w, 300, 0);
+    vcr_flip_rtwait_note(&w, 900, 0);
+    vcr_flip_rtwait_note(&w, 500, 1);
+    CHECK_EQ_U(w.waits, 3);
+    CHECK_EQ_U(w.capped, 1);
+    CHECK_EQ_I(w.max == 900, 1);
+    CHECK_EQ_I(w.sum == 1700, 1);
+    CHECK_EQ_I(vcr_flip_rtwait_any(&w), 1);
+    vcr_flip_rtwait_reset(&w);
+    CHECK_EQ_I(vcr_flip_rtwait_any(&w), 0);
+    CHECK_EQ_I(w.max == 0 && w.sum == 0 && w.capped == 0, 1);
+}
+
+/* The game the bug was found on, over the CRT timeline: double buffered,
+ * DDFLIP_WAIT, and the first draw of the next frame right after Flip returns,
+ * into the old front (System Shock 2: ~20 fps, a frame ~4.3 refreshes). WITHOUT
+ * the wait every frame's first draw lands while the old front is still being
+ * scanned out; WITH it (the glue: VcrDdFlipWaitTarget polling flip_done) no
+ * draw ever lands before the latch, under both deadline rules, and every frame
+ * is counted. A third buffer (triple buffering) never waits. */
+TEST(the_old_front_is_never_drawn_before_the_latch_with_the_wait) {
+    static const int rules[2] = { RULE_NOMINAL, RULE_ACHIEVED };
+    int m, ri;
+    for (m = 0; m < 3; m++) {
+        for (ri = 0; ri < 2; ri++) {
+            const crt *c = &MODES[m];
+            drv d;
+            vcr_flip_rtwait rw;
+            ns_t t = 3 * c->frame + 424242, w, latch;
+            vcr_u32 front = 0x0, back = 0x200000, from, tmp;
+            int f, frames = 300, early_without = 0, early_with = 0, third_waits = 0;
+            drv_init(&d, c, rules[ri]);
+            memset(&rw, 0, sizeof rw);
+            for (f = 0; f < frames; f++) {
+                /* render the frame into `back`: 4.3 refreshes, a little jitter */
+                t += (ns_t)((double)c->frame * (4.3 + 0.01 * (f % 7)));
+                w = drv_flip(&d, &t, 0);
+                from = front;                   /* Dd_Flip: flip_from = the current front */
+                tmp = front; front = back; back = tmp;
+                latch = latch_after(c, w);
+                /* the old behaviour: the next frame's first draw, into `back` (== from) */
+                if (t < latch)
+                    early_without++;
+                /* a triple-buffered game draws into a third buffer: never on screen */
+                if (vcr_flip_target_on_screen(&d.s, 0x400000, from))
+                    third_waits++;
+                /* the new behaviour: wait while the target is on screen */
+                CHECK_EQ_U(back, from);
+                if (vcr_flip_target_on_screen(&d.s, back, from)) {
+                    ns_t t0 = t;
+                    while (!drv_poll(&d, &t))
+                        t += GAP_NS;
+                    vcr_flip_rtwait_note(&rw, ticks(t) - ticks(t0), 0);
+                }
+                if (t < latch)
+                    early_with++;
+            }
+            CHECK(early_without > frames / 2, "without the wait most first draws land on screen");
+            CHECK_EQ_I(early_with, 0);
+            CHECK_EQ_I(third_waits, 0);
+            CHECK(rw.waits > (vcr_u32)(frames / 2), "the waits are counted");
+            CHECK_EQ_U(rw.capped, 0);
+            /* no wait outlives one frame plus the deadline's margin */
+            CHECK(rw.max <= drv_deadline(&d) + ticks(GAP_NS + IN_NS + OUT_NS) + 2,
+                  "a wait ends by the deadline");
+        }
+    }
+}
+
 MUNIT_MAIN("vcr-kmd flip completion", {
     modes_init();
     RUN(the_timeline_is_the_drivers_own_modes);
@@ -1287,4 +1377,6 @@ MUNIT_MAIN("vcr-kmd flip completion", {
     RUN(on_86boxs_latch_the_rule_never_lets_completions_outrun_the_refresh);
     RUN(a_qpc_that_steps_by_one_timer_period_reproduces_the_beds_fast_frames);
     RUN(the_vblank_ioctl_keeps_its_size_and_offsets);
+    RUN(a_3d_draw_waits_only_for_the_front_a_pending_flip_replaces);
+    RUN(the_old_front_is_never_drawn_before_the_latch_with_the_wait);
 })

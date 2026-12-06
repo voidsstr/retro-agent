@@ -112,6 +112,13 @@ typedef struct VCR_PDEV {
      * LAST, so no older field moves: with the bit clear, every function that
      * does not test it compiles to the bytes it did before */
     ULONG       d3d_base;
+    /* Direct3D waits out a pending flip before it draws into the front that
+     * flip is replacing (Diag\\D3DSafe bit 4, include/vcr_flip.h; vcrdd_d3d.c
+     * prepare() and clear_rects() ask VcrDdFlipWaitTarget). 0 (the default) =
+     * never asked, nothing read. Appended LAST, after d3d_base, so no older
+     * field moves; rtwait counts the waits, logged with the flip counters */
+    ULONG       flip_wait;
+    vcr_flip_rtwait rtwait;
 } VCR_PDEV;
 
 /* vcrdd_log.c */
@@ -182,6 +189,7 @@ BOOL APIENTRY DrvEnableDirectDraw(DHPDEV dhpdev, DD_CALLBACKS *cb, DD_SURFACECAL
 VOID APIENTRY DrvDisableDirectDraw(DHPDEV dhpdev);
 void  VcrDdFlipStatsLog(VCR_PDEV *pd);  /* the flip counters, if anything is new */
 void  VcrDdFlipLocalGone(VCR_PDEV *pd); /* DestroyDDLocal: the counters, if the flips were this process's */
+void  VcrDdFlipWaitTarget(VCR_PDEV *pd, ULONG off); /* D3DSafe bit 4: wait while `off` is the pending flip's old front */
 DWORD APIENTRY DdGetDriverInfo(PDD_GETDRIVERINFODATA p);
 /* vcrdd_d3d.c: the Direct3D half of the HAL */
 void  VcrDdD3dHalInfo(VCR_PDEV *pd, DD_HALINFO *hal);

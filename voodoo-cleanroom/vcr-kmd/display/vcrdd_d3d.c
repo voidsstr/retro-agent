@@ -1292,6 +1292,8 @@ typedef struct dp2walk {
     ULONG         set_off[8], nsets;    /* texture coordinate sets in a vertex */
     int           fifo_checked, fifo_skip;  /* this call's stale-FIFO answer (fifo_blocked) */
     int           based;        /* this call's Direct3D baseline was attempted (baseline(), G03) */
+    int           flip_ok;      /* this call's target was checked against a pending flip
+                                 * (flip_check, Diag\\D3DSafe bit 4); SETRENDERTARGET clears it */
 } dp2walk;
 
 static BOOL fvf_layout(DWORD fvf, ULONG *stride, ULONG *diff, ULONG *tex, ULONG *spec,
@@ -1458,11 +1460,26 @@ static BOOL baseline(dp2walk *w)
     return TRUE;
 }
 
+/* Diag\\D3DSafe bit 4: before the call's first write into its target, wait
+ * while that target is the front a pending flip is taking off the screen
+ * (include/vcr_flip.h; the wait is VcrDdFlipWaitTarget's). ONCE per call and
+ * target: SETRENDERTARGET clears flip_ok, so a new target is checked too.
+ * Unarmed (pd->flip_wait 0, the default) it costs one test and calls nothing. */
+static void flip_check(dp2walk *w)
+{
+    if (w->flip_ok)
+        return;
+    w->flip_ok = 1;
+    if (w->c->pd->flip_wait)
+        VcrDdFlipWaitTarget(w->c->pd, w->c->target.rt_off);
+}
+
 static BOOL prepare(dp2walk *w)
 {
     vcr_d3dctx *c = w->c;
     if (!w->drawable)
         return FALSE;
+    flip_check(w);                                  /* D3DSafe bit 4, before any 3D write */
     if (!baseline(w))                               /* G03, before any 3D write; unarmed: TRUE */
         return FALSE;
     if (g_vcr_eng_resets != c->eng_resets_seen) {   /* G01: the guard reset the engine */
@@ -1570,6 +1587,7 @@ static void clear_rects(dp2walk *w, DWORD flags, DWORD color, DWORD zbits, const
                  (flags & D3DCLEAR_ZBUFFER ? VCR3D_CLEAR_Z : 0);
     if (!w->drawable || !what)
         return;
+    flip_check(w);                      /* D3DSafe bit 4, before the clear writes the target */
     if (baseline(w) &&                  /* G03, before the target; unarmed: TRUE */
         VcrDd3dTarget(c->pd, &c->target) &&
         VcrDd3dClear(c->pd, &c->target, what, color, zbits, r, n))
@@ -1898,6 +1916,7 @@ static HRESULT walk(dp2walk *w, const UCHAR *cmds, ULONG len, LPDWORD rstates, D
                     VcrDd3dDrawTarget(&w->d, &c->target);   /* the Z scale follows it */
                     c->dirty = 1;
                     w->prepared = 0;
+                    w->flip_ok = 0;     /* the new target is checked against a flip too */
                     /* drawable follows the NEW target: one refused (or not in
                      * video memory) is empty (fmt 0), and a walk that could
                      * draw into the old one must not carry on into it. An

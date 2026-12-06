@@ -235,4 +235,59 @@ static inline int vcr_flip_local_gone_logs(const vcr_flip_state *s, vcr_u32 pid)
     return vcr_flip_stats_any(s) && (!s->owner || s->owner == pid);
 }
 
+/*
+ * THE 3D SIDE OF A FLIP (Diag\D3DSafe bit 4, VCR_D3DSAFE_FLIPWAIT, 2026-12-06).
+ * Dd_Flip returns once the start address is written; the chip shows the new
+ * front at the NEXT retrace, and until then the OLD front (vcrdd's flip_from)
+ * is still on the screen - and it is exactly the buffer a double-buffered game
+ * draws its next frame into. DirectDraw's own Lock and Blt answer "still
+ * drawing" for it (vcrdd_ddraw.c); the Direct3D HAL drew straight into it.
+ * System Shock 2 on .124 (1024x768x16, ~20 fps at 100 Hz) starts each frame
+ * with the station walls and draws the tram car and the signs after them, so
+ * for up to one refresh per frame the screen showed the walls painted over
+ * the car: the user's "polygons are flickering", standing still or not.
+ *
+ * The rule: a draw into `target` waits while a vsync'd flip is pending and
+ * `target` is the front it is replacing. The glue (VcrDdFlipWaitTarget) then
+ * polls the same completion rule Flip/Lock/Blt use (vcr_flip_poll), so the
+ * wait ends at the retrace that latches the flip, or at the deadline. The
+ * counters below are logged with the flip counters, once per session.
+ */
+typedef struct vcr_flip_rtwait {
+    vcr_u32   waits;            /* 3D draws that found their target on screen and waited */
+    vcr_u32   capped;           /* ... whose wait the glue's safety cap ended */
+    vcr_ticks max;              /* the longest such wait */
+    vcr_ticks sum;              /* all of them */
+} vcr_flip_rtwait;
+
+/* Is the surface at video-memory offset `target` still on the screen for a
+ * pending flip whose old front is `from`? A NOVSYNC flip is never pending
+ * (vcr_flip_begin), so it never makes a draw wait. */
+static inline int vcr_flip_target_on_screen(const vcr_flip_state *s, vcr_u32 target, vcr_u32 from)
+{
+    return s->pending && target == from;
+}
+
+/* One wait ended after `ticks`; `capped` = the glue's safety cap ended it. */
+static inline void vcr_flip_rtwait_note(vcr_flip_rtwait *w, vcr_ticks ticks, int capped)
+{
+    w->waits++;
+    if (capped)
+        w->capped++;
+    if (ticks > w->max)
+        w->max = ticks;
+    w->sum += ticks;
+}
+
+static inline int vcr_flip_rtwait_any(const vcr_flip_rtwait *w)
+{
+    return w->waits != 0;
+}
+
+static inline void vcr_flip_rtwait_reset(vcr_flip_rtwait *w)
+{
+    w->waits = w->capped = 0;
+    w->max = w->sum = 0;
+}
+
 #endif /* VCR_FLIP_H */

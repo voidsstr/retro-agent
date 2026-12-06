@@ -254,6 +254,34 @@ static int flip_done(VCR_PDEV *pd)
     return vcr_flip_poll(&pd->flip, have, have && v.in_vblank, now);
 }
 
+/* vcrdd_d3d.c (prepare, clear_rects): the 3D engine is about to draw into the
+ * surface at video-memory offset `off`. While a vsync'd flip is pending and
+ * `off` is the front it replaces, that buffer is still on the screen: wait for
+ * the flip by the rule Flip, Lock and Blt use (flip_done: the retrace that
+ * latches it, or the deadline of a frame + 1/8), under a 100 ms cap no
+ * deadline reaches, so a clock that misbehaves cannot hold a draw for ever.
+ * Diag\\D3DSafe bit 4 (pd->flip_wait) only - unarmed the callers never call
+ * this. Reads the vblank IOCTL per poll, as GetFlipStatus does; writes no
+ * register. include/vcr_flip.h has the rule and why (System Shock 2). */
+void VcrDdFlipWaitTarget(VCR_PDEV *pd, ULONG off)
+{
+    LONGLONG t0, f;
+    int capped = 0;
+    if (!pd->flip_wait || !vcr_flip_target_on_screen(&pd->flip, off, pd->flip_from))
+        return;
+    t0 = qpc();
+    if (flip_done(pd))
+        return;                 /* it had latched already: nothing waited */
+    EngQueryPerformanceFrequency(&f);
+    while (!flip_done(pd)) {
+        if (qpc() - t0 > f / 10) {
+            capped = 1;
+            break;
+        }
+    }
+    vcr_flip_rtwait_note(&pd->rtwait, qpc() - t0, capped);
+}
+
 static ULONG ticks_us(LONGLONG t, LONGLONG f)
 {
     return f > 0 && t > 0 ? (ULONG)(t * 1000000 / f) : 0;
@@ -287,6 +315,13 @@ static void flip_stats_log(VCR_PDEV *pd, const char *at)
     VcrDd(VCR_LV_INFO, VCR_EV_DD_DDRAW, 13, ticks_us(s->max_poll, f), ticks_us(s->max_wait, f),
           ticks_us(s->deadline, f), "flip reads %u: longest %u us; longest wait %u us; deadline %u us",
           s->polls, ticks_us(s->max_poll, f), ticks_us(s->max_wait, f), ticks_us(s->deadline, f));
+    /* Diag\\D3DSafe bit 4: the 3D draws that waited for a flip (VcrDdFlipWaitTarget) */
+    if (vcr_flip_rtwait_any(&pd->rtwait))
+        VcrDd(VCR_LV_INFO, VCR_EV_DD_DDRAW, 16, pd->rtwait.waits, ticks_us(pd->rtwait.max, f),
+              ticks_us(pd->rtwait.sum, f), "3D waits for a flip %u: longest %u us, total %u us, "
+              "capped %u (%s)", pd->rtwait.waits, ticks_us(pd->rtwait.max, f),
+              ticks_us(pd->rtwait.sum, f), pd->rtwait.capped, at);
+    vcr_flip_rtwait_reset(&pd->rtwait);
     vcr_flip_stats_reset(s);
 }
 

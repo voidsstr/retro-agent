@@ -268,7 +268,7 @@ TEST(the_d3d_plan_event_ids_are_allocated_once) {
 TEST(every_d3dsafe_bit_has_one_owner) {
     static const unsigned bits[] = {
         VCR_D3DSAFE_FIFO, VCR_D3DSAFE_BASELINE, VCR_D3DSAFE_RECOVER, VCR_D3DSAFE_REPORT,
-        VCR_D3DSAFE_FAULT,
+        VCR_D3DSAFE_FLIPWAIT, VCR_D3DSAFE_FAULT,
     };
     unsigned i, seen = 0;
     for (i = 0; i < sizeof bits / sizeof bits[0]; i++) {
@@ -282,9 +282,12 @@ TEST(every_d3dsafe_bit_has_one_owner) {
     CHECK_EQ_U(VCR_D3DSAFE_BASELINE, 0x2u);     /* bit 1: G03, M1.2 */
     CHECK_EQ_U(VCR_D3DSAFE_RECOVER, 0x4u);      /* bit 2: G02 part B */
     CHECK_EQ_U(VCR_D3DSAFE_REPORT, 0x8u);       /* bit 3: G02 part C, apart from B */
+    CHECK_EQ_U(VCR_D3DSAFE_FLIPWAIT, 0x10u);    /* bit 4: Direct3D waits out a pending flip */
     CHECK_EQ_U(VCR_D3DSAFE_FAULT, 0x80u);       /* bit 7: G02 part D, tests only */
-    /* this build acts on bits 0 and 1 (G01 + G03); old G01-only value: FIFO alone */
-    CHECK_EQ_U(VCR_D3DSAFE_IMPLEMENTED, VCR_D3DSAFE_FIFO | VCR_D3DSAFE_BASELINE);
+    /* this build acts on bits 0, 1 and 4 (G01 + G03 + the flip wait, 2026-12-06);
+     * old values: FIFO alone (G01), then FIFO | BASELINE */
+    CHECK_EQ_U(VCR_D3DSAFE_IMPLEMENTED, VCR_D3DSAFE_FIFO | VCR_D3DSAFE_BASELINE |
+                                        VCR_D3DSAFE_FLIPWAIT);
     CHECK_EQ_U(VCR_D3DSAFE_RESERVED, 0x8cu);    /* old G01-only value: 0x8e */
     CHECK_EQ_U(VCR_D3DFEAT_IMPLEMENTED, 0u);    /* no D3DFeat bit is allocated */
 }
