@@ -11,6 +11,6 @@
     "REQUIREDISC": "1"
   },
   "autokill": "setup.exe iv5play.exe panel.exe",
-  "prelaunch": "rem (none)",
-  "_note": "Has NO FLEETRES block and does not stage FLEETRES.BAT. SafeDisc 1.11.000, within DAEMON Tools 3.47's emulation. Suspected source of the LOCKED DAEMON Tools unit on .124 - a SafeDisc title issues PREVENT_ALLOW_MEDIUM_REMOVAL and the lock outlives the game."
+  "prelaunch": "rem ddglide (2026-12-07): where this box's display runs our vcr-kmd kernel driver - the\nrem Voodoo 5 6000 in .124 - System Shock 2 draws through ddglide\\ddraw.dll, its DirectX 6\nrem calls translated to Glide on all four chips: 100 fps where our Direct3D driver gives 33.\nrem Anywhere else the copy beside the game is removed, so SS2 keeps that box's own\nrem Direct3D. voodoo-cleanroom/ddglide/README.md in the retro-agent repo.\nsc query vcrmp 2>nul | find \"RUNNING\" >nul && if exist \"%~dp0ddglide\\ddraw.dll\" copy /y \"%~dp0ddglide\\ddraw.dll\" \"%~dp0ddraw.dll\" >nul\nsc query vcrmp 2>nul | find \"RUNNING\" >nul || if exist \"%~dp0ddraw.dll\" del /f /q \"%~dp0ddraw.dll\" >nul 2>&1",
+  "_note": "Has NO FLEETRES block and does not stage FLEETRES.BAT. SafeDisc 1.11.000, within DAEMON Tools 3.47's emulation. Suspected source of the LOCKED DAEMON Tools unit on .124 - a SafeDisc title issues PREVENT_ALLOW_MEDIUM_REMOVAL and the lock outlives the game. The prelaunch hook enables ddglide (SS2's DirectX 6 -> Glide translator) only where vcrmp runs."
 }

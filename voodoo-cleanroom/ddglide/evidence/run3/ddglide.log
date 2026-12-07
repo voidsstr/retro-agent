@@ -1,0 +1,136 @@
+    0.000 [00c0] ---- ddglide 0.1 loaded (pid 1392)
+    0.000 [00c0] Glide: C:\WINDOWS\system32\glide3x.dll at 69300000..694CB000
+    0.000 [00c0] ddglide 0.1: TRANSLATING to Glide
+    0.000 [00c0] DirectDrawCreate(guid 00000000) -> translator
+    0.000 [00c0] DD QueryInterface(IDirectDraw4) -> ok
+    0.000 [00c0] DirectDraw object released: the Glide session ends
+    0.000 [00c0] DirectDrawCreate(guid 00000000) -> translator
+    0.000 [00c0] DD QueryInterface(IDirectDraw4) -> ok
+    0.000 [00c0] DirectDraw object released: the Glide session ends
+    0.000 [00c0] DirectDrawEnumerateA: one device, the primary display (Glide)
+    0.000 [00c0] DirectDrawCreate(guid 00000000) -> translator
+    0.000 [00c0] DD QueryInterface(IDirectDraw4) -> ok
+    0.000 [00c0] GetCaps(hal 0006FBC0, hel 00000000)
+    0.000 [00c0] DD QueryInterface(IDirect3D3) -> ok
+    0.000 [00c0] EnumDisplayModes(flags 0): 10 modes at 16 bpp
+    0.000 [00c0] D3D3::EnumDevices: the Glide HAL device
+    0.000 [00c0] DirectDraw object released: the Glide session ends
+    0.328 [00c0] DirectDrawCreate(guid 00000000) -> translator
+    0.328 [00c0] DD QueryInterface(IDirectDraw4) -> ok
+    0.328 [00c0] DirectDraw object released: the Glide session ends
+    0.328 [00c0] DirectDrawCreate(guid 00000000) -> translator
+    0.328 [00c0] DD QueryInterface(IDirectDraw4) -> ok
+    0.328 [00c0] GetCaps(hal 0006FB38, hel 00000000)
+    0.344 [00c0] SetCooperativeLevel(hwnd 000400D2, flags 51)
+    0.344 [00c0] EnumDisplayModes(flags 0): 10 modes at 16 bpp
+    0.344 [00c0] SetCooperativeLevel(hwnd 000400D2, flags 8)
+    0.391 [00c0] SetCooperativeLevel(hwnd 000400D2, flags 51)
+    0.391 [00c0] SetCooperativeLevel(hwnd 000400D2, flags 8)
+    0.391 [00c0] SetCooperativeLevel(hwnd 000400D2, flags 51)
+    0.391 [00c0] SetDisplayMode(640x480x16 @0, flags 0), cooperative level 51
+    0.391 [00c0] real ddraw: C:\WINDOWS\system32\ddraw.dll -> 73760000
+    5.688 [00c0] Glide OPEN 640x480@120Hz ctx 69363574: 2 TMU, UMA on, align 16, texture pool 0..3e6eff0 (63931 KB);  CHROMARANGE TEXCHROMA TEXMIRROR TEXUMA PALETTE6666 FOGCOORD SURFACE COMMAND_TRANSPORT TEXTUREBUFFER GETGAMMA GETREGISTRY ALPHAFOG PIXEXT COMBINE TEXFMT RETRO3DFX_PARTIALROW RETRO3DFX_SLIAA_GUARD RETRO3DFX_AA_TRACE 
+    5.688 [00c0] CreateSurface primary 640x480 caps 1000c238 flags 21 fmt 40/16 bpp f800/7e0/1f/0
+    5.735 [00c0] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.735 [00c0] GetAttachedSurface(caps 4) on primary -> back
+    5.735 [00c0] Lock back 640x480 rect (all) 0,0-0,0 flags 1 -> 0B946000 pitch 8192
+    5.735 [00c0] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.735 [00c0] Lock back 640x480 rect (all) 0,0-0,0 flags 1 -> 0B946000 pitch 8192
+    5.735 [00c0] Lock back 640x480 rect (all) 0,0-0,0 flags 1 -> 0B946000 pitch 8192
+    5.750 [00c0] gamma: 256 entries loaded (red 0..255)
+    5.750 [00c0] SetGammaRamp(flags 0): red 0..65535
+    5.797 [00c0] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.797 [00c0] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.813 [00c0] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.813 [00c0] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.813 [00c0] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.813 [00c0] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.813 [00c0] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.828 [00c0] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.828 [00c0] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.828 [00c0] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.828 [00c0] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.828 [00c0] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.844 [00c0] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.844 [00c0] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.844 [00c0] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.860 [00c0] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.860 [00c0] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.860 [00c0] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.860 [00c0] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.860 [00c0] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.875 [00c0] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.875 [00c0] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.875 [00c0] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.875 [00c0] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.875 [00c0] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.891 [00c0] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.891 [00c0] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.891 [00c0] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.891 [00c0] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.906 [00c0] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.906 [00c0] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.906 [00c0] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.906 [00c0] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.906 [00c0] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.922 [00c0] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.922 [00c0] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.922 [00c0] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.922 [00c0] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.938 [00c0] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.938 [00c0] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.938 [00c0] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.938 [00c0] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.938 [00c0] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+   19.188 [00c0] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+   32.578 [00c0] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+   35.953 [00c0] snapshot: C:\RETRO_AGENT\ddglide_000.bmp (front buffer 640x480, frame 0)
+   37.078 [00c0] gamma: 256 entries loaded (red 0..255)
+   37.078 [00c0] SetGammaRamp(flags 0): red 0..65535
+   42.469 [00c0] gamma: 256 entries loaded (red 0..255)
+   42.469 [00c0] SetGammaRamp(flags 0): red 0..65535
+   42.516 [00c0] gamma: 256 entries loaded (red 0..255)
+   42.516 [00c0] SetGammaRamp(flags 0): red 0..65535
+   46.047 [00c0] FlipToGDISurface (Glide open: no change)
+   46.047 [00c0] FlipToGDISurface (Glide open: no change)
+   46.047 [00c0] RestoreDisplayMode
+   46.047 [00c0] Glide CLOSE (RestoreDisplayMode): 0 swaps, 0 draws, 0 triangles, 0 downloads (0 KB), 0 evictions
+   46.328 [00c0] SetCooperativeLevel(hwnd 000400D2, flags 8)
+   46.328 [00c0] DirectDraw object released: the Glide session ends
+   46.328 [00c0] DirectDrawCreate(guid 00000000) -> translator
+   46.328 [00c0] DD QueryInterface(IDirectDraw4) -> ok
+   46.328 [00c0] DirectDraw object released: the Glide session ends
+   46.328 [00c0] DirectDrawCreate(guid 00000000) -> translator
+   46.328 [00c0] DD QueryInterface(IDirectDraw4) -> ok
+   46.328 [00c0] GetCaps(hal 0006FB38, hel 00000000)
+   46.328 [00c0] SetCooperativeLevel(hwnd 000400D2, flags 51)
+   46.328 [00c0] EnumDisplayModes(flags 0): 10 modes at 16 bpp
+   46.328 [00c0] SetCooperativeLevel(hwnd 000400D2, flags 8)
+   46.328 [00c0] SetCooperativeLevel(hwnd 000400D2, flags 51)
+   46.328 [00c0] SetCooperativeLevel(hwnd 000400D2, flags 8)
+   46.328 [00c0] SetCooperativeLevel(hwnd 000400D2, flags 51)
+   46.328 [00c0] SetDisplayMode(1024x768x16 @0, flags 0), cooperative level 51
+   48.219 [00c0] gamma: 256 entries loaded (red 0..255)
+   48.219 [00c0] Glide OPEN 1024x768@100Hz ctx 69363574: 2 TMU, UMA on, align 16, texture pool 0..3dc6ff0 (63259 KB);  CHROMARANGE TEXCHROMA TEXMIRROR TEXUMA PALETTE6666 FOGCOORD SURFACE COMMAND_TRANSPORT TEXTUREBUFFER GETGAMMA GETREGISTRY ALPHAFOG PIXEXT COMBINE TEXFMT RETRO3DFX_PARTIALROW RETRO3DFX_SLIAA_GUARD RETRO3DFX_AA_TRACE 
+   48.219 [00c0] CreateSurface primary 1024x768 caps 1000e238 flags 21 fmt 40/16 bpp f800/7e0/1f/0
+   48.235 [00c0] GetAttachedSurface(caps 4) on primary -> back
+   48.250 [00c0] DD QueryInterface(IDirect3D3) -> ok
+   48.250 [00c0] GetCaps(hal 0006F9C8, hel 0006FB44)
+   48.250 [00c0] CreateSurface Z 1024x768 caps 10024000 flags 1007 fmt 400/16 bpp 0/ffff/0/0
+   48.250 [00c0] AddAttachedSurface: Z on the back surface
+   48.250 [00c0] D3D3::CreateDevice(HAL, target 000A88F4)
+   48.250 [00c0] Device3 created: target back 1024x768, Z on, Glide open
+   48.250 [00c0] Viewport 0,0 1024x768 z 0..1
+   48.250 [00c0] D3D3::CreateMaterial
+   48.250 [00c0] Device3::EnumTextureFormats: 565, 1555, 4444
+   48.250 [00c0] CreateSurface texture 256x256 caps 14005000 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+   48.250 [00c0] GetAvailableVidMem(caps 14005000): 63259 KB
+   48.250 [00c0] CreateSurface texture 1x1 caps 1800 flags 1007 fmt 41/16 bpp f00/f0/f/f000
+   48.250 [00c0] CreateSurface texture 1x1 caps 14005000 flags 101007 fmt 41/16 bpp f00/f0/f/f000
+   48.250 [00c0] Texture2::Load 1x1
+   48.250 [00c0] GetAvailableVidMem(caps 14005000): 63259 KB
+   48.250 [00c0] GetAvailableVidMem(caps 14005000): 63259 KB
+   48.250 [00c0] CreateSurface texture 1x2 caps 1800 flags 1007 fmt 41/16 bpp f00/f0/f/f000
+   48.250 [00c0] CreateSurface texture 1x2 caps 14005000 flags 101007 fmt 41/16 bpp f00/f0/f/f000
+   48.250 [00c0] Texture2::Load 1x2
+   48.250 [00c0] GetAvailableVidMem(caps 14005000): 63259 KB

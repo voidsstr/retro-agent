@@ -1,0 +1,96 @@
+    0.000 [05fc] ---- ddglide 0.1 loaded (pid 1648)
+    0.032 [05fc] Glide: C:\WINDOWS\system32\glide3x.dll at 69300000..694CB000
+    0.032 [05fc] ddglide 0.1: TRANSLATING to Glide
+    0.032 [05fc] DirectDrawCreate(guid 00000000) -> translator
+    0.032 [05fc] DD QueryInterface(IDirectDraw4) -> ok
+    0.032 [05fc] DirectDraw object released: the Glide session ends
+    0.032 [05fc] DirectDrawCreate(guid 00000000) -> translator
+    0.032 [05fc] DD QueryInterface(IDirectDraw4) -> ok
+    0.032 [05fc] DirectDraw object released: the Glide session ends
+    0.032 [05fc] DirectDrawEnumerateA: one device, the primary display (Glide)
+    0.032 [05fc] DirectDrawCreate(guid 00000000) -> translator
+    0.032 [05fc] DD QueryInterface(IDirectDraw4) -> ok
+    0.032 [05fc] GetCaps(hal 0006FBC0, hel 00000000)
+    0.032 [05fc] DD QueryInterface(IDirect3D3) -> ok
+    0.032 [05fc] EnumDisplayModes(flags 0): 10 modes at 16 bpp
+    0.032 [05fc] D3D3::EnumDevices: the Glide HAL device
+    0.032 [05fc] DirectDraw object released: the Glide session ends
+    0.407 [05fc] DirectDrawCreate(guid 00000000) -> translator
+    0.407 [05fc] DD QueryInterface(IDirectDraw4) -> ok
+    0.407 [05fc] DirectDraw object released: the Glide session ends
+    0.407 [05fc] DirectDrawCreate(guid 00000000) -> translator
+    0.407 [05fc] DD QueryInterface(IDirectDraw4) -> ok
+    0.407 [05fc] GetCaps(hal 0006FB38, hel 00000000)
+    0.407 [05fc] SetCooperativeLevel(hwnd 000700C4, flags 51)
+    0.407 [05fc] EnumDisplayModes(flags 0): 10 modes at 16 bpp
+    0.407 [05fc] SetCooperativeLevel(hwnd 000700C4, flags 8)
+    0.485 [05fc] SetCooperativeLevel(hwnd 000700C4, flags 51)
+    0.485 [05fc] SetCooperativeLevel(hwnd 000700C4, flags 8)
+    0.485 [05fc] SetCooperativeLevel(hwnd 000700C4, flags 51)
+    0.485 [05fc] SetDisplayMode(640x480x16 @0, flags 0), cooperative level 51
+    0.547 [05fc] real ddraw: C:\WINDOWS\system32\ddraw.dll -> 73760000
+    5.922 [05fc] Glide OPEN 640x480@120Hz ctx 69363574: 2 TMU, UMA on, align 16, texture pool 0..3e6eff0 (63931 KB);  CHROMARANGE TEXCHROMA TEXMIRROR TEXUMA PALETTE6666 FOGCOORD SURFACE COMMAND_TRANSPORT TEXTUREBUFFER GETGAMMA GETREGISTRY ALPHAFOG PIXEXT COMBINE TEXFMT RETRO3DFX_PARTIALROW RETRO3DFX_SLIAA_GUARD RETRO3DFX_AA_TRACE 
+    5.922 [05fc] CreateSurface primary 640x480 caps 1000c238 flags 21 fmt 40/16 bpp f800/7e0/1f/0
+    5.969 [05fc] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.969 [05fc] GetAttachedSurface(caps 4) on primary -> back
+    5.969 [05fc] Lock back 640x480 rect (all) 0,0-0,0 flags 1 -> 0B946000 pitch 8192
+    5.969 [05fc] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.969 [05fc] Lock back 640x480 rect (all) 0,0-0,0 flags 1 -> 0B946000 pitch 8192
+    5.969 [05fc] Lock back 640x480 rect (all) 0,0-0,0 flags 1 -> 0B946000 pitch 8192
+    5.985 [05fc] surface QueryInterface({69c11c3e-...}) on a primary surface: E_NOINTERFACE
+    6.032 [05fc] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    6.032 [05fc] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    6.047 [05fc] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    6.047 [05fc] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    6.047 [05fc] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    6.047 [05fc] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    6.047 [05fc] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    6.063 [05fc] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    6.063 [05fc] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    6.063 [05fc] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    6.063 [05fc] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    6.063 [05fc] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    6.079 [05fc] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    6.079 [05fc] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    6.079 [05fc] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    6.079 [05fc] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    6.094 [05fc] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    6.094 [05fc] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    6.094 [05fc] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    6.094 [05fc] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    6.094 [05fc] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    6.110 [05fc] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    6.110 [05fc] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    6.110 [05fc] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    6.110 [05fc] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    6.110 [05fc] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    6.125 [05fc] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    6.125 [05fc] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    6.125 [05fc] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    6.125 [05fc] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    6.141 [05fc] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    6.141 [05fc] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    6.141 [05fc] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    6.141 [05fc] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    6.141 [05fc] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    6.157 [05fc] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    6.157 [05fc] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    6.157 [05fc] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    6.157 [05fc] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    6.157 [05fc] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    6.172 [05fc] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    6.172 [05fc] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    6.172 [05fc] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+   19.125 [05fc] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+   32.188 [05fc] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+   45.266 [05fc] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+   58.360 [05fc] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+   71.579 [05fc] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+   84.719 [05fc] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+   88.219 [05fc] FlipToGDISurface (Glide open: no change)
+   88.219 [05fc] FlipToGDISurface (Glide open: no change)
+   88.219 [05fc] RestoreDisplayMode
+   88.219 [05fc] Glide CLOSE (RestoreDisplayMode): 0 swaps, 0 draws, 0 triangles, 0 downloads (0 KB), 0 evictions
+   88.610 [05fc] SetCooperativeLevel(hwnd 000700C4, flags 8)
+   88.610 [05fc] DirectDraw object released: the Glide session ends
+   89.063 [05fc] ---- ddglide unloading (process exit)
