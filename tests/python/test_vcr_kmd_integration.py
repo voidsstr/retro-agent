@@ -99,7 +99,12 @@ STATE_DIAG = {"SliAALive": "0", "PrevBootCount": "0"}
 # READ_EN off on every chip and every in-game AA session froze hard; with the
 # vendor arm (READ_EN on the master pair, as 3dfx) 2x, 4x and 8x ran clean.
 # vcrmp_multi.c sli_recipe(), tests/native/test_vcr_kmd_sli.c.
-MOVED_DIAG = {"SliAAVendorRecipe": "1"}
+# LogGate (2026-12-07, d3d-plan G52 part A): ON by default, on purpose - it
+# only drops, before the IOCTL, an event the miniport's ring would discard
+# anyway (the level is read once at boot), so the ring is unchanged. Proven
+# on .124 with System Shock 2: ~210 events a frame dropped, 0.4 ms a frame
+# saved (evidence/perf_1207/prof/README.md, build P2). 0 = send everything.
+MOVED_DIAG = {"SliAAVendorRecipe": "1", "LogGate": "1"}
 # PREPARED, NOT YET ON SILICON (2026-10-07): the SLI/AA disable also zeroes
 # every chip's 3D aaCtrl - for a killed AA client, whose AA enables otherwise
 # outlive it (vcr_sli.h VCR_SLI_F_OFF_AACTRL). OFF until a supervised run.
