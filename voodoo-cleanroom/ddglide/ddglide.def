@@ -1,11 +1,28 @@
 LIBRARY ddraw.dll
+; Every export of the system's ddraw.dll (XP SP3), under the same name and
+; ordinal. The nine public entry points are the translator's (ddg_main.c);
+; the thirteen internal ones go straight to the system ddraw (ddg_fwd.c) -
+; the Direct3D runtimes import them, so without them pass-through has no D3D.
 EXPORTS
-    DirectDrawCreate          = DirectDrawCreate@12
-    DirectDrawCreateEx        = DirectDrawCreateEx@16
-    DirectDrawEnumerateA      = DirectDrawEnumerateA@8
-    DirectDrawEnumerateExA    = DirectDrawEnumerateExA@12
-    DirectDrawEnumerateW      = DirectDrawEnumerateW@8
-    DirectDrawEnumerateExW    = DirectDrawEnumerateExW@12
-    DirectDrawCreateClipper   = DirectDrawCreateClipper@12
-    DllCanUnloadNow           = DllCanUnloadNow@0
-    DllGetClassObject         = DllGetClassObject@12
+    AcquireDDThreadLock         = ddg_fwd_AcquireDDThreadLock        @1
+    CheckFullscreen             = ddg_fwd_CheckFullscreen            @2
+    CompleteCreateSysmemSurface = ddg_fwd_CompleteCreateSysmemSurface @3
+    D3DParseUnknownCommand      = ddg_fwd_D3DParseUnknownCommand     @4
+    DDGetAttachedSurfaceLcl     = ddg_fwd_DDGetAttachedSurfaceLcl    @5
+    DDInternalLock              = ddg_fwd_DDInternalLock             @6
+    DDInternalUnlock            = ddg_fwd_DDInternalUnlock           @7
+    DSoundHelp                  = ddg_fwd_DSoundHelp                 @8
+    DirectDrawCreate            = DirectDrawCreate@12                @9
+    DirectDrawCreateClipper     = DirectDrawCreateClipper@12         @10
+    DirectDrawCreateEx          = DirectDrawCreateEx@16              @11
+    DirectDrawEnumerateA        = DirectDrawEnumerateA@8             @12
+    DirectDrawEnumerateExA      = DirectDrawEnumerateExA@12          @13
+    DirectDrawEnumerateExW      = DirectDrawEnumerateExW@12          @14
+    DirectDrawEnumerateW        = DirectDrawEnumerateW@8             @15
+    DllCanUnloadNow             = DllCanUnloadNow@0                  @16
+    DllGetClassObject           = DllGetClassObject@12               @17
+    GetDDSurfaceLocal           = ddg_fwd_GetDDSurfaceLocal          @18
+    GetOLEThunkData             = ddg_fwd_GetOLEThunkData            @19
+    GetSurfaceFromDC            = ddg_fwd_GetSurfaceFromDC           @20
+    RegisterSpecialCase         = ddg_fwd_RegisterSpecialCase        @21
+    ReleaseDDThreadLock         = ddg_fwd_ReleaseDDThreadLock        @22

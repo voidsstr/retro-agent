@@ -5,8 +5,9 @@ Measured on .124 (2026-12-07): SS2's opening tram ride at 1024x768x16 runs at
 chips, against 32-33.5 fps through our Direct3D HAL - and the frame matches the
 HAL's to a mean of 0.52/255 (evidence/run4). These tests pin what has to stay
 true for that, and every fix the silicon forced:
-  - it builds warning-free, exports exactly ddraw.dll's entry points under
-    their undecorated names, and imports neither ddraw.dll (it IS ddraw.dll in
+  - it builds warning-free, exports the system ddraw.dll's whole table (22
+    names, same ordinals; the Direct3D runtimes import five-six internal ones,
+    so the off switch needs them), and imports neither ddraw.dll (it IS ddraw.dll in
     the game's folder) nor glide3x.dll (resolved at run time, so a box without
     Glide still loads it and passes everything to the real ddraw);
   - the real ddraw is loaded by full path, and Glide's own DirectDrawCreate
@@ -82,15 +83,66 @@ def _objdump(path):
     return subprocess.run([CROSS + "objdump", "-p", str(path)], capture_output=True, text=True).stdout
 
 
-def test_exports_are_ddraws_undecorated_names(dll):
+# The system ddraw.dll's export table (XP SP3, read from .124's own file on
+# 2026-12-07): ordinal -> name. Ours must be the same table.
+XP_DDRAW_EXPORTS = {
+    1: "AcquireDDThreadLock", 2: "CheckFullscreen", 3: "CompleteCreateSysmemSurface",
+    4: "D3DParseUnknownCommand", 5: "DDGetAttachedSurfaceLcl", 6: "DDInternalLock",
+    7: "DDInternalUnlock", 8: "DSoundHelp", 9: "DirectDrawCreate", 10: "DirectDrawCreateClipper",
+    11: "DirectDrawCreateEx", 12: "DirectDrawEnumerateA", 13: "DirectDrawEnumerateExA",
+    14: "DirectDrawEnumerateExW", 15: "DirectDrawEnumerateW", 16: "DllCanUnloadNow",
+    17: "DllGetClassObject", 18: "GetDDSurfaceLocal", 19: "GetOLEThunkData", 20: "GetSurfaceFromDC",
+    21: "RegisterSpecialCase", 22: "ReleaseDDThreadLock",
+}
+# What the Direct3D runtimes import from "ddraw.dll" (objdump -p of .124's
+# d3dim.dll and d3dim700.dll). In the game's process that name is THIS DLL.
+D3DIM_IMPORTS = {"AcquireDDThreadLock", "ReleaseDDThreadLock", "D3DParseUnknownCommand",
+                 "DDInternalLock", "DDInternalUnlock"}
+D3DIM700_IMPORTS = D3DIM_IMPORTS | {"CompleteCreateSysmemSurface"}
+
+
+def _export_table(dll):
     dump = _objdump(dll)
     table = dump[dump.index("[Ordinal/Name Pointer] Table"):]
     table = table[:table.index("\n\n")]           # the export table ends at the first blank line
-    names = re.findall(r"\+base\[\s*\d+\]\s+[0-9a-f]{4}\s+(\w+)\s*$", table, flags=re.M)
-    assert sorted(names) == sorted([
+    return {int(o): n for o, n in
+            re.findall(r"\+base\[\s*(\d+)\]\s+[0-9a-f]{4}\s+(\w+)\s*$", table, flags=re.M)}
+
+
+def test_exports_are_the_system_ddraws_table_name_for_name_and_ordinal(dll):
+    assert _export_table(dll) == XP_DDRAW_EXPORTS
+
+
+def test_the_direct3d_runtimes_imports_are_exported(dll):
+    """With only the nine public exports neither D3D runtime could load in the
+    game's process, so with the translator OFF (ddglide.ini enable=0) System
+    Shock 2 said "Your video card is not compatible with System Shock 2"
+    (.124, 2026-12-07, evidence/run8_movie). With them it reaches its menu and
+    the 3D view on the Direct3D HAL, D3DIM.DLL loaded (evidence/run9_passthrough)."""
+    exported = set(_export_table(dll).values())
+    assert D3DIM700_IMPORTS <= exported, D3DIM700_IMPORTS - exported
+    assert D3DIM_IMPORTS <= exported
+
+
+def test_the_internal_exports_jump_to_the_real_ddraw_untouched():
+    fwd = _code(_read("ddg_fwd.c"))
+    deff = _read("ddglide.def")
+    internal = sorted(set(XP_DDRAW_EXPORTS.values()) - {
         "DirectDrawCreate", "DirectDrawCreateEx", "DirectDrawEnumerateA", "DirectDrawEnumerateExA",
         "DirectDrawEnumerateW", "DirectDrawEnumerateExW", "DirectDrawCreateClipper",
-        "DllCanUnloadNow", "DllGetClassObject"]), names
+        "DllCanUnloadNow", "DllGetClassObject"})
+    assert len(internal) == 13
+    for name in internal:
+        assert re.search(r"X\(\d+, %s\)" % name, fwd), name
+        o = [k for k, v in XP_DDRAW_EXPORTS.items() if v == name][0]
+        assert re.search(r"^\s*%s\s*=\s*ddg_fwd_%s\s+@%d\s*$" % (name, name, o), deff, flags=re.M), name
+    # the thunk: target from the table, resolved on first use, then a plain jmp
+    # (the caller's stack is passed on as built - no argument count assumed)
+    assert "\\tjmp *%eax\\n" in fwd and "call _ddg_fwd_resolve" in fwd
+    res = _fn(fwd, "FARPROC __cdecl ddg_fwd_resolve(unsigned i)")
+    assert "ddg_real_ddraw()" in res and "GetProcAddress(m, fwd_name[i])" in res
+    assert "ddg_fwd_proc[i] = p;" in res
+    assert "LoadLibrary" not in fwd       # the real ddraw is loaded by ddg_real_ddraw (full path)
 
 
 def test_it_imports_neither_ddraw_nor_glide(dll):

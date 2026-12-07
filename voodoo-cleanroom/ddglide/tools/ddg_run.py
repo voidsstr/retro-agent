@@ -7,6 +7,11 @@
   ddg_run.py shot <name>        ask the translator for the next frame (trigger file), fetch the BMP
                                 -> <evidence>/<name>.png
   ddg_run.py state              foreground window and game processes
+  ddg_run.py launch             start the staged launcher, as a desktop double-click would
+  ddg_run.py gdi <name>         SCREENSHOT 0 -> <evidence>/<name>.png (the GDI view: under a Glide
+                                session that is the desktop's memory, NOT what the monitor shows)
+  ddg_run.py click <x> <y> <name> [settle_s]   UICLICK into SS2 only (foreground checked), then gdi
+  ddg_run.py key <KEY> <name> [settle_s]       UIKEY into SS2 only (foreground checked), then gdi
 The evidence directory is $DDG_EVID (default: ./evidence beside this tool's parent).
 """
 import asyncio, io, json, os, sys, time
@@ -33,6 +38,16 @@ async def conn():
 async def text(c, cmd, timeout=60):
     st, d = await c.send_command(cmd, timeout=timeout)
     return st, d.decode('ascii', 'replace')
+
+
+async def gdi(c, name):
+    d = await c.command_binary('SCREENSHOT 0')
+    EVID.mkdir(parents=True, exist_ok=True)
+    img = Image.open(io.BytesIO(d))
+    out = EVID / f'{name}.png'
+    img.save(out, optimize=True)
+    lo, hi = img.convert('L').getextrema()
+    print(f'[{time.strftime("%H:%M:%S")}] gdi {out.name} {img.size} luma {lo}..{hi}')
 
 
 async def main(argv):
@@ -87,6 +102,29 @@ async def main(argv):
             print('no snapshot came (is the translator drawing? the trigger is checked every 32 swaps)')
             await text(c, r'DELETE C:\RETRO_AGENT\ddglide.shot')
             return 1
+        elif cmd == 'launch':
+            st, t = await text(c, r'EXEC cmd /c start "" /D "C:\Games\SystemShock2" '
+                                  r'"C:\Games\SystemShock2\Play System Shock 2.bat"')
+            print(f'[{time.strftime("%H:%M:%S")}] launch [{st}] {t.strip()[:300]}')
+        elif cmd == 'gdi':
+            await gdi(c, argv[1])
+        elif cmd in ('click', 'key'):
+            st, t = await text(c, 'WINLIST')
+            fg = json.loads(t).get('foreground') or {}
+            if not str(fg.get('title') or '').startswith('System Shock 2'):
+                print(f'[{time.strftime("%H:%M:%S")}] REFUSED: foreground is {fg} - not sending {argv[1:]}')
+                return 2
+            if cmd == 'click':
+                x, y, name = argv[1], argv[2], argv[3]
+                settle = float(argv[4]) if len(argv) > 4 else 2.0
+                st, t = await text(c, f'UICLICK {x} {y}')
+            else:
+                key, name = argv[1], argv[2]
+                settle = float(argv[3]) if len(argv) > 3 else 2.0
+                st, t = await text(c, f'UIKEY {key}')
+            print(f'[{time.strftime("%H:%M:%S")}] {cmd} {argv[1:-1]} [{st}] {t.strip()[:120]}')
+            await asyncio.sleep(settle)
+            await gdi(c, name)
         elif cmd == 'state':
             st, t = await text(c, 'WINLIST')
             fg = json.loads(t).get('foreground') or {}

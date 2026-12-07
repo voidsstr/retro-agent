@@ -47,6 +47,7 @@ The session had:
 | piece | file |
 |---|---|
 | exports, log, routing to the real ddraw, crash handler | `ddg_main.c` |
+| the system ddraw's other 13 exports (the Direct3D runtimes' imports), forwarded untouched | `ddg_fwd.c` |
 | the Glide session (open/close at the game's mode, best refresh from the driver's list), texture memory (first fit, LRU eviction, TEXUMA), gamma, frame grabs | `ddg_glide.c` |
 | IDirectDraw / 2 / 4 + IDirect3D3 | `ddg_dd.c` |
 | surfaces v1-v4, IDirect3DTexture2, IDirectDrawGammaControl, palette, clipper | `ddg_surf.c` |
@@ -75,6 +76,15 @@ the Direct3D HAL as before:
 - `ddglide.ini` beside the DLL with `[ddglide] enable=0`;
 - the environment variable `DDGLIDE=0`;
 - a box without a loadable `glide3x.dll`.
+
+**The whole export table, for the off switch.** The DLL exports all 22 of the system
+`ddraw.dll`'s entry points under the same names and ordinals. The Direct3D runtimes import
+five or six internal ones (`d3dim.dll`: AcquireDDThreadLock, ReleaseDDThreadLock,
+D3DParseUnknownCommand, DDInternalLock, DDInternalUnlock; `d3dim700.dll` also
+CompleteCreateSysmemSurface), and in the game's process "ddraw.dll" is this DLL. With only
+the nine public exports the off switch gave the real DirectDraw and no Direct3D: SS2 said
+"Your video card is not compatible with System Shock 2" (`evidence/run8_movie`). Verified
+fixed on `.124` (`evidence/run9_passthrough`).
 
 **Swap interval.** `swapinterval=0|1` in the same ini forces the swap interval for
 benchmarks (it also overrides `FX_GLIDE_SWAPINTERVAL` in-process). By default the game's
@@ -106,13 +116,21 @@ Spec: `provisioning/discmount/specs/SystemShock2.json`.
 ## Not yet covered
 
 - Alt-tab during play.
-- Cutscene movies (`LGVID.AX` draws with GDI).
+- Cutscene movies. On `.124` the menu's Intro and Credits start no movie on EITHER path -
+  the translator or the real DirectDraw - and no video DLL is ever loaded, with the LG Video
+  Renderer (`LGVID.AX`) registered or not (`evidence/run8_movie`, `run9_passthrough`). That is a
+  fault of the staged tree, still open; whether a movie then shows over a Glide session is
+  untested.
 - Colour-keyed textures (SS2 does not use them).
-- Resolutions above 1024x768.
+- Resolutions above 1024x768. The retail engine takes only 640x480, 800x600 and 1024x768:
+  `game_screen_size 1280 960` in `cam.cfg` falls back to 640x480 (`evidence/run10_1280x960`). A
+  higher resolution has to be rendered by the translator above the mode the game asks for.
 - Other Dark Engine titles (Thief Gold uses the same renderer).
 - 32-bit colour (Glide's PIXEXT can render it; the retail game asks for 16).
 
-The DLL in the library (`Games-Library\SystemShock2\ddglide\ddraw.dll`, 2026-12-07) is
-124,416 bytes, md5 `efe022e6c06cd4f625e0e9edfe8a6260`, built from this tree with `make`.
+The DLL in the library (`Games-Library\SystemShock2\ddglide\ddraw.dll`, 2026-12-07 12:05) is
+125,440 bytes, md5 `83e3bde89157cb67c19859a335250799`, built from this tree with `make` - the
+binary run on `.124` in `evidence/run9_passthrough` (a rebuild differs only in its PE time stamps
+and checksum).
 
 Tests: `tests/python/test_ddglide.py`.

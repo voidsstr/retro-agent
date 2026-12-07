@@ -17,7 +17,7 @@ CFLAGS  := -O2 -march=i686 -mtune=athlon-xp -Wall -Wextra -Wno-unused-parameter 
            -Wno-missing-field-initializers -Wno-cast-function-type -fno-strict-aliasing \
            -D__WIN32__ -DH3 -DHAVE_STDINT_H -I. -I$(GLIDEINC) -I$(GLIDEINC2) -I$(GLIDEINC3) -I$(FOGDIR)/include
 LDFLAGS := -shared -s -static-libgcc -Wl,--enable-stdcall-fixup -Wl,--kill-at
-SRC     := ddg_main.c ddg_glide.c ddg_dd.c ddg_surf.c ddg_dev.c $(FOGDIR)/common/vcr_fog.c
+SRC     := ddg_main.c ddg_fwd.c ddg_glide.c ddg_dd.c ddg_surf.c ddg_dev.c $(FOGDIR)/common/vcr_fog.c
 
 all: $(OUT)/ddraw.dll
 
