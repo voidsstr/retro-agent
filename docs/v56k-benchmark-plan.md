@@ -116,6 +116,21 @@ The durable host-2 set is `v56k_sweep_192.168.1.124/`.
 | 128 MB vs 256 MB VBIOS switch | untouched under AmigaMerlin | — | physical switch; user action |
 | Other drivers: official 3dfx 1.04.00 (Win2K), SFFT, in-house stacks | not run | — | each is a full re-run of the matrix |
 
+### Resume point (2026-12-07 11:30) - System Shock 2 on Glide through ddglide: 99.9 fps (vsync cap), 131.6 uncapped
+
+- **Shipped (master cb3edbfd):** `voodoo-cleanroom/ddglide`, a `ddraw.dll` translating SS2's DirectX 6 calls
+  to our h5 Glide on all four chips. It is staged as `Games-Library\SystemShock2\ddglide\ddraw.dll`, and the
+  staged launcher's prelaunch hook copies it beside the game only where `vcrmp` runs (`.124`). Copied to `.124`
+  by hand (no GAMESYNC in this campaign); verified through the launcher itself.
+- **Measured (SS2 1024x768x16, the opening tram ride):** 99.9 fps with vsync (the 100 Hz cap), 131.6 uncapped,
+  against 32.3-33.5 on the vcr-kmd D3D HAL. 1,056 triangles and ~510 draws a frame; the frame matches the
+  HAL's to 0.52/255. Evidence: `voodoo-cleanroom/ddglide/evidence/README.md`.
+- **Off switch:** `ddglide.ini` `[ddglide] enable=0` beside the game, or `DDGLIDE=0`.
+- **Not yet covered:** alt-tab, cutscene movies (GDI), colour-keyed textures, modes above 1024x768,
+  Thief Gold (same renderer).
+- **The D3D HAL work goes on for every other Direct3D title:** the vertex diet (G48/G58), fans (G49), the
+  command FIFO (G47), copy-free flips and SLI.
+
 ### Resume point (2026-12-07 11:00) - System Shock 2's frame measured: the D3D transport, not fill; the OpenGL question answered
 
 - **Shipped (master fb566af3):** `Diag\D3DFeat` bit 1, rdtsc frame profile counters (log-only, 513 what 28-32

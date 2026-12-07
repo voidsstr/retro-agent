@@ -339,6 +339,10 @@ known bugs and roadmap — is [`voodoo-cleanroom/README.md`](voodoo-cleanroom/RE
   `.124`-class CPUs have no SSE2). ("retail" =
   links the retail AmigaMerlin glide import lib; the non-retail path links our
   `retro3dfx-glide`.)
+- **System Shock 2 runs on Glide, not Direct3D, on `.124` (2026-12-07):** `voodoo-cleanroom/ddglide` is a
+  `ddraw.dll` translating the Dark Engine's DirectX 6 calls to our h5 Glide on four chips - 99.9 fps (vsync
+  cap) / 131.6 uncapped against 32-33 on the vcr-kmd D3D HAL. The staged launcher enables it only where
+  `vcrmp` runs; `ddglide.ini` `enable=0` turns it off. README there.
 - **Version:** `voodoo-cleanroom/VERSION` (0.1) + `.buildnum` → **0.1.N**;
   `GL_VERSION = "1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.N]"` since 0.1.83; `GL_RENDERER`
   (`Mesa Glide v0.62 <board>`) is the same for every build, because id Tech 3 and
