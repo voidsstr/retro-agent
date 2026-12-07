@@ -116,6 +116,26 @@ The durable host-2 set is `v56k_sweep_192.168.1.124/`.
 | 128 MB vs 256 MB VBIOS switch | untouched under AmigaMerlin | — | physical switch; user action |
 | Other drivers: official 3dfx 1.04.00 (Win2K), SFFT, in-house stacks | not run | — | each is a full re-run of the matrix |
 
+### Resume point (2026-12-07 11:00) - System Shock 2's frame measured: the D3D transport, not fill; the OpenGL question answered
+
+- **Shipped (master fb566af3):** `Diag\D3DFeat` bit 1, rdtsc frame profile counters (log-only, 513 what 28-32
+  every 256 flips; `vcr-kmd/evidence/perf_1207/prof/tools/prof.py` reads them), and the log gate (G52 part A,
+  `Diag\LogGate`, on by default). `.124` runs `D3DFeat=3`, `D3DSafe=0x13`, `LogLevel=2`.
+- **Measured (SS2 1024x768x16, one chip, tiled targets):** 29.8 ms a frame in steady state (33.5 fps). D3D calls
+  21.5 ms, of which 3.4 ms spinning for FIFO room (3,900 status reads) and one 1.85 ms shadow copy; Locks 1.9 ms
+  (the other copy); outside the driver 6.4 ms. **~16 ms is the programmed I/O itself** (~43,000 uncached writes a
+  frame). The log gate saved 0.4 ms. Evidence: `vcr-kmd/evidence/perf_1207/prof/README.md`.
+- **OpenGL for SS2:** no Dark Engine version has an OpenGL or Glide renderer, and no D3D-to-GL layer fits our GL 1.2
+  ICD. OpenGL's speed on this card is Glide's (command FIFO, tiled scan-out, 4 chips). Two routes, both in work:
+  - **D3D driver:** the vertex diet (G48 credit + G58 packed colour: 45 -> 33 writes per two-stage triangle), then
+    fans (G49), the command FIFO (G47), copy-free flips (tiled scan-out + aperture Locks) and 4-chip SLI (G51).
+  - **SS2 itself:** an SS2-only `ddraw.dll` -> Glide3 translator (4 chips through Glide's proven cfg 5). Gate G-1
+    first: a logging pass-through `ddraw.dll` (`voodoo-cleanroom/ddproxy/`, branch `worktree-ddproxy`) run once on
+    `.124` to record exactly what SS2 calls, then delete it.
+- **CPU tuning for the Athlon XP:** compiler flags are used up (+0.6 % measured); the one unshipped CPU win is the
+  asm + 3DNow! h5 Glide (+1.6 % Q2, +0.5 % Q3), being rebuilt with a TLS-index guard (branch `worktree-asm-glide`).
+- **The staged SystemShock2 is unpatched 1.0 retail** (the CD's `SHOCK\` folder byte for byte).
+
 ### Resume point (2026-12-06 12:30) - tiled render targets on master and armed on `.124`: System Shock 2 +50 %
 
 - **Shipped:** `Diag\D3DFeat` bit 0, tiled render targets through private shadows (master 5236353c,
