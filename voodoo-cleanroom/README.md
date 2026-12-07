@@ -625,7 +625,15 @@ mentioned is gitignored and absent). Rebuild it in `retro-3dfx`.
 cd voodoo-cleanroom
 ./build-stack.sh               # default work dir ./build, outputs in ./out
 ./build-stack.sh --debug       # glide3x lanes with GDBG debug logging (§11.4)
+./build-stack.sh --h5-only     # only out/glide3x_h5.dll + out/glide3x_h5_x86.dll (same H5ARGS), then stop
 ```
+
+`--h5-only` (2026-12-07) is for the asm-vs-C A/B on the V5 6000: both h5
+variants from one checkout, with their import libs and the SDK headers, and no
+h3/cvg/glide2x lane, no MesaFX build and no `retro3dfx-gl` clone. The asm
+variant assembles with `nasm`: the script uses the one on `PATH`, else
+`<workdir>/nasm-install/`, else downloads and builds 2.16.03 there (either
+mode).
 
 ```mermaid
 flowchart TD
@@ -1601,6 +1609,7 @@ exclusive mode refuses a WS_CHILD, so a game drawing into a child of its window
 | 2026-09-26 | `tools/glidelab` | `glidelab`: fill / bands / cycle / abandon on any SLI/AA config; its settings reach Glide through `_putenv` (`68ef24c`) | tooling | our kernel + our h5 Glide = AmigaMerlin's fill: cfg 2/5 on four chips 1124.6 / 1122.4 vs 1124.5 / 1121.7 Mpix/s, 0 bad band lines (`c5d6817`) | ✅ |
 | 2026-09-27 | fork `0b21976` | AA-TRACE: opt-in, disk-flushed step trace of the SLI/AA open, LFB read and close (`FX_GLIDE_TRACE`); `glidelab --trace` / `--collect` bring it home | diagnostic | — | 🧩 |
 | 2026-09-27 | fork `631221b`, `7736039`, `e767d89` | SLIAA-GUARD: refuse SLI/AA requests no kernel can program, honour the escape's answer, refuse multi-chip AA LFB reads (`RETRO_GLIDE_AA_LFB_READ=1` opts in), no master reset on a busy multi-chip board; `GR_EXTENSION` markers | fix | refusals proven on the 86Box bed; **not yet on silicon** | 🧩 |
+| 2026-12-07 | fork `1ac2d04` (local branch `retro3dfx-tls64-guard` over `0401004`, not pushed); `build-stack.sh --h5-only` | TLS64-GUARD (H8, §16.1): a TLS index the build cannot use withdraws every board and `grGlideInit` stops, instead of only being reported; both h5 variants rebuilt from it for the asm-vs-C A/B. `0401004` rebuilt is `.124`'s `glide3x.dll` `07c96fd9` as a loaded image (only the auto image base, the link stamps and DWARF differ) | fix | only `initThreadStorage` and `grGlideInit` change; asm A/B on `.124` pending | 🧩 |
 
 ### 15.4 What was lost, and why
 
@@ -1732,6 +1741,7 @@ objects (339 broken reads still in the DLL).
 | H5 | `SLI_AA_REQUEST`'s return value is ignored and the log prints a constant `ExtEscape retVal=1` (`retVal` is initialised to `FXTRUE` and never assigned) | `minihwc.c` ~4797 | 2026-09-23 | A refused SLI/AA setup looks like success |
 | H6 | `monitorEnum` probes only escapes `0x3df3` and `0xfd3`, never the XP code `0x13df3` (h3 tries all three) | `minihwc.c` ~1199 | 2026-09-23 | A driver answering only the XP code shows no board |
 | H7 | `outputBpp != 32 \|\| outputBpp != 15` is always true, so `FX_GLIDE_BPP` is always reset to 0 | `gpci.c` ~1783 | 2026-09-23 | Forcing 32-bpp (or 15-bpp) output via `FX_GLIDE_BPP` never works; `FX_GLIDE_AA_SAMPLE` on 16-bit apps is unaffected |
+| H8 | **(FIXED `1ac2d04`, local branch `retro3dfx-tls64-guard`, not yet merged or pushed.)** `initThreadStorage()` only REPORTS a failed `TlsAlloc` or an index >= 64 and carries on when the error callback returns, which our ICD's does (0.1.67). No index: `grGlideInit`'s `_grResetTriStats()` writes through a NULL GC (both builds). Index >= 64 in the asm build (`glide3x_h5_x86.dll`): `xdrawtri.asm`/`xdraw3.asm` read the GC at `[fs:18h]` + `tlsOffset`, past the TEB's 64 inline `TlsSlots`. The C build reads the GC with `TlsGetValue` and takes any index. Fixed: every board is withdrawn (`num_sst = 0`) and `grGlideInit` stops, so the context fails cleanly | `gthread.c` `initThreadStorage`, `diglide.c` `grGlideInit` | 2026-12-07 (review) | Latent: `.124` has handed out low indices (h3 measured 18) |
 
 ### 16.2 Glide h3 and glide2x
 
