@@ -303,10 +303,57 @@ static ULONG ticks_us(LONGLONG t, LONGLONG f)
  * away (DestroyDDLocal, VcrDdFlipLocalGone). Each point logs only what is new
  * since the last (vcr_flip_stats_any), and the text names the point (`at`).
  * Log IOCTLs only - no hardware access. */
+/* Diag\\D3DFeat bit 1: the profile window ending at `now` - five ring lines,
+ * 513 what 28-32, the values in b..d for the host (kc = 1024 cycles; the
+ * frames are the window's accepted flips) - then a new window from `now`.
+ * Log IOCTLs only - no hardware access. */
+static void prof_report(VCR_PDEV *pd, const char *at, vcr_cyc now)
+{
+    vcr_prof_report r;
+    /* the log IOCTLs of the window (vcrdd_log.c), taken before this report's
+     * own lines add to them */
+    ULONG log_kc = vcr_prof_kc(g_vcr_log_cyc), log_sent = g_vcr_log_sent,
+          log_dropped = g_vcr_log_dropped;
+    vcr_prof_report_of(&pd->prof, now, &r);
+    if (r.frames) {
+        VcrDd(VCR_LV_INFO, VCR_EV_DD_D3D, 28, r.frames, r.window_kc, r.kc[VCR_PROF_DP2],
+              "prof %u frames %u kc: d3d %u kc/%u calls, %u tris (%s)", r.frames, r.window_kc,
+              r.kc[VCR_PROF_DP2], r.n[VCR_PROF_DP2], r.tris, at);
+        VcrDd(VCR_LV_INFO, VCR_EV_DD_D3D, 29, r.kc[VCR_PROF_ROOM], r.room_reads,
+              r.kc[VCR_PROF_SYNC], "prof room %u kc/%u calls/%u reads, sync %u kc/%u",
+              r.kc[VCR_PROF_ROOM], r.n[VCR_PROF_ROOM], r.room_reads, r.kc[VCR_PROF_SYNC],
+              r.n[VCR_PROF_SYNC]);
+        VcrDd(VCR_LV_INFO, VCR_EV_DD_D3D, 30, r.kc[VCR_PROF_LOCK], r.n[VCR_PROF_LOCK],
+              r.kc[VCR_PROF_COPY], "prof lock %u kc/%u calls, copy %u kc/%u copies",
+              r.kc[VCR_PROF_LOCK], r.n[VCR_PROF_LOCK], r.kc[VCR_PROF_COPY], r.n[VCR_PROF_COPY]);
+        VcrDd(VCR_LV_INFO, VCR_EV_DD_D3D, 31, r.kc[VCR_PROF_FLIP], r.n[VCR_PROF_FLIP], r.flip_busy,
+              "prof flip %u kc/%u calls, %u answered WASSTILLDRAWING", r.kc[VCR_PROF_FLIP],
+              r.n[VCR_PROF_FLIP], r.flip_busy);
+        VcrDd(VCR_LV_INFO, VCR_EV_DD_D3D, 32, log_kc, log_sent, log_dropped,
+              "prof log %u kc/%u IOCTLs sent, %u dropped by the gate", log_kc, log_sent,
+              log_dropped);
+    }
+    g_vcr_log_cyc = 0;
+    g_vcr_log_sent = g_vcr_log_dropped = 0;
+    vcr_prof_restart(&pd->prof, now);
+}
+
+/* the window so far (a context ended, the mode left the screen, DirectDraw
+ * went away), then no window until the next accepted flip: the gap between
+ * two sessions is never one long frame */
+void VcrDdProfLog(VCR_PDEV *pd, const char *at)
+{
+    if (!pd->prof_on)
+        return;
+    prof_report(pd, at, vcr_rdtsc());
+    vcr_prof_stop(&pd->prof);
+}
+
 static void flip_stats_log(VCR_PDEV *pd, const char *at)
 {
     vcr_flip_state *s = &pd->flip;
     LONGLONG f;
+    VcrDdProfLog(pd, at);       /* D3DFeat bit 1; unarmed: one test */
     if (!vcr_flip_stats_any(s))
         return;
     EngQueryPerformanceFrequency(&f);
@@ -396,6 +443,27 @@ static DWORD APIENTRY Dd_Flip(PDD_FLIPDATA p)
     pd->flip_from = p->lpSurfCurr ? (ULONG)p->lpSurfCurr->lpGbl->fpVidMem : 0xffffffffu;
     p->ddRVal = DD_OK;
     return DDHAL_DRIVER_HANDLED;
+}
+
+/* Diag\\D3DFeat bit 1: every Flip call timed (a WASSTILLDRAWING answer the
+ * runtime retries is a call, and `busy`), and each accepted flip closes a
+ * frame of the profile window (include/vcr_prof.h). Unarmed: one test. */
+static DWORD APIENTRY Dd_FlipTimed(PDD_FLIPDATA p)
+{
+    VCR_PDEV *pd = (VCR_PDEV *)p->lpDD->dhpdev;
+    vcr_cyc t0, t1;
+    DWORD rc;
+    if (!pd->prof_on)
+        return Dd_Flip(p);
+    t0 = vcr_rdtsc();
+    rc = Dd_Flip(p);
+    t1 = vcr_rdtsc();
+    vcr_prof_add(&pd->prof, VCR_PROF_FLIP, t1 - t0);
+    if (p->ddRVal == DDERR_WASSTILLDRAWING)
+        pd->prof.flip_busy++;
+    else if (p->ddRVal == DD_OK && vcr_prof_frame(&pd->prof, t1))
+        prof_report(pd, "256 flips", t1);
+    return rc;
 }
 
 static DWORD APIENTRY Dd_GetFlipStatus(PDD_GETFLIPSTATUSDATA p)
@@ -767,6 +835,21 @@ static DWORD APIENTRY Dd_Lock(PDD_LOCKDATA p)
     return DDHAL_DRIVER_NOTHANDLED;     /* the runtime computes the pointer */
 }
 
+/* Diag\\D3DFeat bit 1: every Lock call timed - the resolve copy and the
+ * engine idle wait inside it included (include/vcr_prof.h) */
+static DWORD APIENTRY Dd_LockTimed(PDD_LOCKDATA p)
+{
+    VCR_PDEV *pd = (VCR_PDEV *)p->lpDD->dhpdev;
+    vcr_cyc t0;
+    DWORD rc;
+    if (!pd->prof_on)
+        return Dd_Lock(p);
+    t0 = vcr_rdtsc();
+    rc = Dd_Lock(p);
+    vcr_prof_add(&pd->prof, VCR_PROF_LOCK, vcr_rdtsc() - t0);
+    return rc;
+}
+
 /* a surface leaves: the Direct3D handle table and contexts must not keep it */
 static DWORD APIENTRY Dd_DestroySurface(PDD_DESTROYSURFACEDATA p)
 {
@@ -837,9 +920,9 @@ BOOL APIENTRY DrvEnableDirectDraw(DHPDEV dhpdev, DD_CALLBACKS *cb, DD_SURFACECAL
     scb->DestroySurface = Dd_DestroySurface;
     scb->Blt = Dd_Blt;
     scb->GetBltStatus = Dd_GetBltStatus;
-    scb->Lock = Dd_Lock;
+    scb->Lock = Dd_LockTimed;        /* Dd_Lock, timed when D3DFeat bit 1 is armed */
     scb->Unlock = Dd_Unlock;
-    scb->Flip = Dd_Flip;
+    scb->Flip = Dd_FlipTimed;        /* Dd_Flip, timed when D3DFeat bit 1 is armed */
     scb->GetFlipStatus = Dd_GetFlipStatus;
     pd->dd_enabled = 1;
     VcrDd(VCR_LV_INFO, VCR_EV_DD_DDRAW, 6, 1, 0, 0, "DrvEnableDirectDraw");

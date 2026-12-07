@@ -138,10 +138,13 @@ BOOL VcrDdTrtShadow(VCR_PDEV *pd, PDD_SURFACE_LOCAL s, ULONG bytespp, ULONG is_z
 static BOOL copy(VCR_PDEV *pd, trt_ent *e, ULONG what)
 {
     BOOL ok;
+    vcr_cyc t0 = pd->prof_on ? vcr_rdtsc() : 0;     /* D3DFeat bit 1: the clock only */
     VcrDd2dSync(pd);
     ok = VcrDd2dCopyTiled(pd, what == VCR_TRT_COPY_RESOLVE, e->off, e->pitch, e->shadow,
                           e->tiles, e->bytespp, (LONG)e->w, (LONG)e->h);
     VcrDd2dSync(pd);
+    if (pd->prof_on)
+        vcr_prof_add(&pd->prof, VCR_PROF_COPY, vcr_rdtsc() - t0);
     return ok && pd->g2d_ok;
 }
 

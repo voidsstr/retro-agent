@@ -26,6 +26,7 @@
 #include "../include/vcr_hwcext.h"
 #include "../include/vcr_fmt.h"
 #include "../include/vcr_flip.h"
+#include "../include/vcr_prof.h"
 #include "../include/vcr_ddheap.h"
 #include "../include/vcr_text.h"
 
@@ -123,10 +124,18 @@ typedef struct VCR_PDEV {
      * include/vcr_tiledrt.h, vcrdd_trt.c): VSA-100 only, 0 (the default) =
      * every target linear as before. Appended LAST */
     ULONG       trt;
+    /* the frame profile counters (Diag\\D3DFeat bit 1, include/vcr_prof.h):
+     * rdtsc and adds only, logged every VCR_PROF_FRAMES flips. 0 (the
+     * default) = no caller reads the clock. Appended LAST, after trt */
+    ULONG       prof_on;
+    vcr_prof    prof;
 } VCR_PDEV;
 
 /* vcrdd_log.c */
 extern HANDLE g_hDriver;
+extern ULONG  g_vcr_log_send;   /* the log gate: send events up to this level (vcr_info.log_send) */
+extern ULONG  g_vcr_log_sent, g_vcr_log_dropped, g_vcr_prof_any;
+extern vcr_cyc g_vcr_log_cyc;
 void  VcrDd(ULONG level, ULONG code, ULONG a, ULONG b, ULONG c, ULONG d,
             const char *fmt, ...);
 DWORD VcrIoctl(HANDLE h, DWORD code, PVOID in, DWORD cin, PVOID out, DWORD cout,
@@ -194,6 +203,9 @@ VOID APIENTRY DrvDisableDirectDraw(DHPDEV dhpdev);
 void  VcrDdFlipStatsLog(VCR_PDEV *pd);  /* the flip counters, if anything is new */
 void  VcrDdFlipLocalGone(VCR_PDEV *pd); /* DestroyDDLocal: the counters, if the flips were this process's */
 void  VcrDdFlipWaitTarget(VCR_PDEV *pd, ULONG off); /* D3DSafe bit 4: wait while `off` is the pending flip's old front */
+/* D3DFeat bit 1: the profile counters' report for the window so far (if it
+ * holds a frame), then no window until the next accepted flip */
+void  VcrDdProfLog(VCR_PDEV *pd, const char *at);
 
 /* vcrdd_trt.c: tiled render targets through private shadows (Diag\\D3DFeat
  * bit 0, include/vcr_tiledrt.h). VcrDdTrtShadow: the tiled shadow the 3D

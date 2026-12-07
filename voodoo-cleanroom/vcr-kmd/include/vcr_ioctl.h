@@ -88,7 +88,11 @@
  *                   reported in vcr_info.d3dfeat (since 2026-12-06)
  *     bit 0         VCR_D3DFEAT_TILEDRT - tiled render targets through private
  *                   shadows (include/vcr_tiledrt.h, display/vcrdd_trt.c), VSA-100
- *     bits 1-31     free
+ *     bit 1         VCR_D3DFEAT_PROF - the frame profile counters, log-only
+ *                   (include/vcr_prof.h): rdtsc around the FIFO waits, syncs,
+ *                   copies, Lock, Flip and the D3D calls; 513 what 28-32 every
+ *                   256 flips. Any chip
+ *     bits 2-31     free
  *   lab             NOT a d3d-plan item and NOT a switch: the tiled buffer lab
  *                   (measurement only, vcr_tiled.h) - escape +14 VCR_ESC_LAB,
  *                   514 'what' 24 VCR_DDE_LAB (past the reservations: escape
@@ -110,6 +114,8 @@
  *                   D3DSafe/D3DFeat bit), 2-6 G01, 7-15 reserved for G02, 16 G03's
  *                   residue read, 17-23 reserved for G03, 24 VCR_DDE_LAB (the
  *                   lab, above) - next free what 25
+ *                   513 VCR_EV_DD_D3D what 28-32: the profile report (D3DFeat
+ *                   bit 1) - next free 513 what 33
  * ------------------------------------------------------------------------------------- */
 #define VCR_D3DSAFE_FIFO        0x1u    /* Diag\D3DSafe bit 0: the stale command FIFO guard (G01) */
 #define VCR_D3DSAFE_BASELINE    0x2u    /* Diag\D3DSafe bit 1: the Direct3D baseline (G03, VSA-100) */
@@ -125,7 +131,8 @@
 #define VCR_D3DSAFE_RESERVED    (VCR_D3DSAFE_RECOVER | VCR_D3DSAFE_REPORT | \
                                  VCR_D3DSAFE_FAULT)
 #define VCR_D3DFEAT_TILEDRT     0x1u    /* Diag\D3DFeat bit 0: tiled render targets (shadows) */
-#define VCR_D3DFEAT_IMPLEMENTED VCR_D3DFEAT_TILEDRT
+#define VCR_D3DFEAT_PROF        0x2u    /* Diag\D3DFeat bit 1: frame profile counters (log-only) */
+#define VCR_D3DFEAT_IMPLEMENTED (VCR_D3DFEAT_TILEDRT | VCR_D3DFEAT_PROF)
 /* reserved codes: G02 defines IOCTL_VCR_ENGINE_LOST, VCR_ESC_ENGINE_FAULT and
  * VCR_EV_ENGINE_LOST with exactly these values, and nothing else takes them */
 #define VCR_RESERVED_IOCTL_FN_G02   0xa11u               /* VCR_CTL(0xa11): IOCTL_VCR_ENGINE_LOST */
@@ -208,7 +215,14 @@ typedef struct vcr_info {
      * 0 = every bit off. A miniport that predates them answers a shorter
      * struct, so read them through VCR_INFO_HAS: absent reads as off. */
     vcr_u32 d3dsafe;
-    vcr_u32 d3dfeat;            /* Diag\\D3DFeat as read at boot: VCR_D3DFEAT_* (bit 0 TILEDRT) */
+    vcr_u32 d3dfeat;            /* Diag\\D3DFeat as read at boot: VCR_D3DFEAT_* (bit 0 TILEDRT, 1 PROF) */
+    /* the log gate (appended 2026-12-07, d3d-plan G52 part A): the highest
+     * level the display DLL should SEND - the miniport's Diag\\LogLevel, read
+     * once at boot and never changed after, so an event above it is dropped
+     * before it is formatted or IOCTL'd and the ring is exactly what it was.
+     * VCR_LV_TRACE (send everything, the miniport filters as before) when
+     * Diag\\LogGate = 0. Absent (an older miniport): send everything */
+    vcr_u32 log_send;
 } vcr_info;
 /* did the miniport that answered fill `field`? It sets size to ITS
  * sizeof(vcr_info), so an appended field is told apart from a real 0. */

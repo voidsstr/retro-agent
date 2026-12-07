@@ -112,16 +112,24 @@ static void give_up(VCR_PDEV *pd, ULONG why, ULONG status)
 BOOL VcrDdRoom(VCR_PDEV *pd, ULONG n)
 {
     ULONG i, s = 0;
+    vcr_cyc t0 = 0;
     /* the engine was given up (a FIFO that never drained or never went idle):
      * every caller checked g2d_ok when its batch began, so without this the
      * rest of a D3D batch spun a whole SPIN_CAP on EVERY triangle after the
      * give-up - seconds per batch on a wedged chip */
     if (!pd->g2d_ok)
         return FALSE;
+    if (pd->prof_on)            /* D3DFeat bit 1: the clock only, nothing else */
+        t0 = vcr_rdtsc();
     for (i = 0; i < SPIN_CAP; i++) {
         s = rd(pd, 0);
-        if ((s & ST_FIFO_FREE) >= n)
+        if ((s & ST_FIFO_FREE) >= n) {
+            if (pd->prof_on) {
+                pd->prof.room_reads += i + 1;
+                vcr_prof_add(&pd->prof, VCR_PROF_ROOM, vcr_rdtsc() - t0);
+            }
             return TRUE;
+        }
     }
     give_up(pd, 1, s);
     return FALSE;
@@ -138,8 +146,11 @@ BOOL VcrDdRoom(VCR_PDEV *pd, ULONG n)
 void VcrDd2dSync(VCR_PDEV *pd)
 {
     ULONG i, s = 0, idle = 0;
+    vcr_cyc t0 = 0;
     if (!pd->g2d_busy)
         return;
+    if (pd->prof_on)            /* D3DFeat bit 1: the clock only, nothing else */
+        t0 = vcr_rdtsc();
     /* idle must read more than once: busy can drop for a cycle between two
      * queued operations */
     for (i = 0; i < SPIN_CAP && idle < 3; i++) {
@@ -149,6 +160,8 @@ void VcrDd2dSync(VCR_PDEV *pd)
     if (idle < 3)
         give_up(pd, 2, s);
     pd->g2d_busy = 0;
+    if (pd->prof_on)
+        vcr_prof_add(&pd->prof, VCR_PROF_SYNC, vcr_rdtsc() - t0);
 }
 
 /* the same "idle" as VcrDd2dSync, as a question asked BEFORE writing
@@ -832,6 +845,11 @@ void VcrDd2dInit(VCR_PDEV *pd)
          * the stale command FIFO guard, and the only thing that arms it; a
          * bit this build does not implement (a reserved one of a planned
          * item, or a free one) is named in the line and does nothing */
+        /* the log gate (G52 A): from here on an event above the miniport's
+         * LogLevel is dropped before it is formatted - an older miniport
+         * leaves it at TRACE, i.e. every event sent as before */
+        if (VCR_INFO_HAS(info, log_send))
+            g_vcr_log_send = info.log_send;
         safe = VCR_INFO_HAS(info, d3dsafe) ? info.d3dsafe : 0;
         feat = VCR_INFO_HAS(info, d3dfeat) ? info.d3dfeat : 0;
         pd->fifo_guard = (safe & VCR_D3DSAFE_FIFO) ? 1 : 0;
@@ -849,6 +867,12 @@ void VcrDd2dInit(VCR_PDEV *pd)
          * (vcr_tiledrt.h): VSA-100 only - the tiled 2D source/destination is
          * the VSA-100's (vendor DDBLT32.C); logged by the shadows themselves */
         pd->trt = pd->napalm && (feat & VCR_D3DFEAT_TILEDRT) ? 1 : 0;
+        /* Diag\\D3DFeat bit 1, the frame profile counters (vcr_prof.h): any
+         * chip - rdtsc and adds, logged with 513 what 28-32 every 256 flips */
+        pd->prof_on = (feat & VCR_D3DFEAT_PROF) ? 1 : 0;
+        vcr_prof_stop(&pd->prof);
+        if (pd->prof_on)                /* VcrDd times its IOCTLs for the report */
+            g_vcr_prof_any = 1;
         if (safe || feat)
             VcrDd(VCR_LV_INFO, VCR_EV_DD_ENGINE, VCR_DDE_ARMED, safe, feat,
                   safe & ~VCR_D3DSAFE_IMPLEMENTED,

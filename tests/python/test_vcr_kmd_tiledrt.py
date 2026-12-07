@@ -38,7 +38,8 @@ TRT = _code(_read("display/vcrdd_trt.c"))
 
 def test_the_switch_is_d3dfeat_bit_0_read_at_boot_and_armed_on_vsa100_only():
     assert re.search(r"#define VCR_D3DFEAT_TILEDRT\s+0x1u\b", IOH)
-    assert re.search(r"#define VCR_D3DFEAT_IMPLEMENTED\s+VCR_D3DFEAT_TILEDRT\b", IOH)
+    # IMPLEMENTED names bit 0 (bit 1, the profile counters, joined it 2026-12-07)
+    assert re.search(r"#define VCR_D3DFEAT_IMPLEMENTED\s+\(VCR_D3DFEAT_TILEDRT \| VCR_D3DFEAT_PROF\)", IOH)
     assert 'x->d3dfeat = VcrDiagGet(L"D3DFeat", 0);' in MPC
     assert "v->d3dfeat = x->d3dfeat;" in MPC
     init = _fn(D2D, "void VcrDd2dInit(")

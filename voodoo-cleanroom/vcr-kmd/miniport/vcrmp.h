@@ -231,6 +231,7 @@ ULONG   VcrLog(ULONG level, ULONG code, ULONG a, ULONG b, ULONG c, ULONG d,
 void    VcrLogFromUser(const vcr_log_write_req *r);
 ULONG   VcrLogRead(ULONG after_seq, vcr_log_read_res *out, ULONG max);
 ULONG   VcrLogNextSeq(void);
+ULONG   VcrLogSendMax(void);    /* vcr_info.log_send: Diag\\LogLevel, or TRACE with LogGate = 0 */
 /* A boot phase: logged, AND persisted to the registry and flushed, so the
  * last phase reached survives a hang that needs a power cycle. PASSIVE only. */
 void    VcrPhase(ULONG code, ULONG a, ULONG b, const char *what);

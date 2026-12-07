@@ -1300,6 +1300,8 @@ static void ctx_free(vcr_d3dctx *c)
         VcrDd2dSync(c->pd);
     if (c->pd && c->pd->trt)    /* tiled targets: the last image to DirectDraw's memory */
         VcrDdTrtCtxGone(c->pd, (ULONG)(c - g_ctx) + 1);
+    if (c->pd)                  /* D3DFeat bit 1: the profile so far; unarmed: one test */
+        VcrDdProfLog(c->pd, "context gone");
     if (c->fpu)
         EngFreeMem(c->fpu);
     memset(c, 0, sizeof *c);
@@ -1600,14 +1602,20 @@ static void tri(dp2walk *w, ULONG a, ULONG b, ULONG cc)
     if (a >= w->nverts || b >= w->nverts || cc >= w->nverts || !prepare(w))
         return;
     if (VcrDd3dTriangle(w->c->pd, &w->d, w->vb + a * w->stride, w->vb + b * w->stride,
-                        w->vb + cc * w->stride))
+                        w->vb + cc * w->stride)) {
         w->c->tris++;
+        if (w->c->pd->prof_on)          /* D3DFeat bit 1 */
+            w->c->pd->prof.tris++;
+    }
 }
 
 static const UCHAR *imm_tri(dp2walk *w, const UCHAR *v0, const UCHAR *v1, const UCHAR *v2)
 {
-    if (prepare(w) && VcrDd3dTriangle(w->c->pd, &w->d, v0, v1, v2))
+    if (prepare(w) && VcrDd3dTriangle(w->c->pd, &w->d, v0, v1, v2)) {
         w->c->tris++;
+        if (w->c->pd->prof_on)          /* D3DFeat bit 1 */
+            w->c->pd->prof.tris++;
+    }
     return v2;
 }
 
@@ -2153,6 +2161,36 @@ static DWORD APIENTRY D3d_Clear2(LPD3DNTHAL_CLEAR2DATA p)
     return DDHAL_DRIVER_HANDLED;
 }
 
+/* Diag\\D3DFeat bit 1: the Direct3D calls timed whole - the FIFO waits, the
+ * shadows' copies and the FPU save/restore inside them included
+ * (include/vcr_prof.h). A call on a context the HAL does not know is not
+ * timed (there is no PDEV to count it in). Unarmed: one test. */
+static DWORD APIENTRY D3d_DrawPrimitives2Timed(LPD3DNTHAL_DRAWPRIMITIVES2DATA p)
+{
+    vcr_d3dctx *c = ctx_of(p->dwhContext);
+    vcr_cyc t0;
+    DWORD rc;
+    if (!c || !c->pd || !c->pd->prof_on)
+        return D3d_DrawPrimitives2(p);
+    t0 = vcr_rdtsc();
+    rc = D3d_DrawPrimitives2(p);
+    vcr_prof_add(&c->pd->prof, VCR_PROF_DP2, vcr_rdtsc() - t0);
+    return rc;
+}
+
+static DWORD APIENTRY D3d_Clear2Timed(LPD3DNTHAL_CLEAR2DATA p)
+{
+    vcr_d3dctx *c = ctx_of(p->dwhContext);
+    vcr_cyc t0;
+    DWORD rc;
+    if (!c || !c->pd || !c->pd->prof_on)
+        return D3d_Clear2(p);
+    t0 = vcr_rdtsc();
+    rc = D3d_Clear2(p);
+    vcr_prof_add(&c->pd->prof, VCR_PROF_DP2, vcr_rdtsc() - t0);
+    return rc;
+}
+
 static DWORD APIENTRY D3d_ValidateTextureStageState(LPD3DNTHAL_VALIDATETEXTURESTAGESTATEDATA p)
 {
     p->dwNumPasses = 1;
@@ -2392,9 +2430,9 @@ int VcrDdD3dDriverInfo(VCR_PDEV *pd, PDD_GETDRIVERINFODATA p)
         c.dwSize = sizeof c;
         c.dwFlags = D3DNTHAL3_CB32_CLEAR2 | D3DNTHAL3_CB32_DRAWPRIMITIVES2 |
                     D3DNTHAL3_CB32_VALIDATETEXTURESTAGESTATE;
-        c.Clear2 = D3d_Clear2;
+        c.Clear2 = D3d_Clear2Timed;             /* timed when D3DFeat bit 1 is armed */
         c.ValidateTextureStageState = D3d_ValidateTextureStageState;
-        c.DrawPrimitives2 = D3d_DrawPrimitives2;
+        c.DrawPrimitives2 = D3d_DrawPrimitives2Timed;   /* timed when D3DFeat bit 1 is armed */
         answer(p, &c, sizeof c);
         return 1;
     }

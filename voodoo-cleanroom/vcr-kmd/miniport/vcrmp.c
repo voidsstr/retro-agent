@@ -445,6 +445,7 @@ static void fill_info(VCR_EXT *x, vcr_info *v)
      * VCR_INFO_F_* bits (vcr_ioctl.h M0.1) */
     v->d3dsafe = x->d3dsafe;
     v->d3dfeat = x->d3dfeat;
+    v->log_send = VcrLogSendMax();      /* the log gate (G52 A): appended 2026-12-07 */
     v->mon_filter = x->caps.mon_hmax_khz != 0;
     v->mon_hmin_khz = x->caps.mon_hmin_khz;
     v->mon_hmax_khz = x->caps.mon_hmax_khz;

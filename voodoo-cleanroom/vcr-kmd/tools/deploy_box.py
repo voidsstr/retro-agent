@@ -277,7 +277,10 @@ async def install(a, args, evidence):
         print("  FAIL no vcrmp service key after DRVUPDATE")
         return 2
     await a.text(rf"REGWRITE HKLM {DIAG} MaxBootAttempts REG_DWORD {args.max_boot_attempts}")
-    await a.text(rf"REGWRITE HKLM {DIAG} LogLevel REG_DWORD 3")
+    # 3 (DEBUG) by default; a measured run wants 2 - System Shock 2 at DEBUG
+    # wraps the 16384-entry ring in one arm - and --log-level 2 saves the
+    # second reboot that setting it afterwards costs (the miniport reads it at boot)
+    await a.text(rf"REGWRITE HKLM {DIAG} LogLevel REG_DWORD {args.log_level}")
     await a.text(rf"REGWRITE HKLM {DIAG} BootAttempts REG_DWORD 0")
     print("[reboot]")
     if not safe_reboot(a.ip):
@@ -323,6 +326,8 @@ def main():
     ap.add_argument("--ogl-dll", default="retroicd.dll",
                     help="OpenGLDrivers\\3dfx DLL to restore after a rollback")
     ap.add_argument("--max-boot-attempts", type=int, default=2)
+    ap.add_argument("--log-level", type=int, choices=(0, 1, 2, 3, 4), default=3,
+                    help="Diag\\LogLevel written before the reboot (2 for a measured run)")
     ap.add_argument("--evidence", default=str(KMD / "evidence"))
     ap.add_argument("--port", type=int, default=9898, help="agent port (19910: the VM test bed)")
     ap.add_argument("--reboot-cmd", help="instead of safe-reboot.py - ONLY for the VM test bed "

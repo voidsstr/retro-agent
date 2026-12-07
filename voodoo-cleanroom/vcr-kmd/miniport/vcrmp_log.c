@@ -31,6 +31,7 @@ static vcr_log_ring *g_ring;
 static UNICODE_STRING g_diag_path;
 static WCHAR    g_diag_buf[256];
 static ULONG    g_log_level = VCR_LV_DEBUG;
+static ULONG    g_log_gate = 1;         /* Diag\\LogGate: 0 = the display DLL sends every event */
 static ULONG    g_debug_port;
 static ULONG    g_dbgprint;
 static ULONGLONG g_t0;
@@ -277,6 +278,7 @@ void VcrLogCreate(PUNICODE_STRING RegistryPath)
 
     keep_previous_boot();
     g_log_level = VcrDiagGet(L"LogLevel", VCR_LV_DEBUG);
+    g_log_gate = VcrDiagGet(L"LogGate", 1);
     g_debug_port = VcrDiagGet(L"DebugPort", 0);
     g_dbgprint = VcrDiagGet(L"DbgPrint", 0);
     n = VcrDiagGet(L"LogEntries", entries);
@@ -290,6 +292,16 @@ void VcrLogCreate(PUNICODE_STRING RegistryPath)
     KeQuerySystemTime(&now);
     vcr_log_init(g_ring, entries, VcrDiagGet(L"BootCount", 0),
                  VCR_KMD_VERSION_NUM, now.LowPart, (ULONG)now.HighPart);
+}
+
+/* vcr_info.log_send: the highest level the display DLL should send. The
+ * level is read once at boot (VcrLogCreate) and nothing changes it after, so
+ * the DLL can drop what this ring would drop before it formats or IOCTLs it
+ * (d3d-plan G52 part A: System Shock 2 sent ~145 DEBUG texture binds a frame
+ * that LogLevel 2 then discarded). Diag\\LogGate = 0: send everything. */
+ULONG VcrLogSendMax(void)
+{
+    return g_log_gate ? g_log_level : VCR_LV_TRACE;
 }
 
 ULONG VcrLog(ULONG level, ULONG code, ULONG a, ULONG b, ULONG c, ULONG d,

@@ -153,7 +153,8 @@ TEST(the_d3d_switch_words_are_appended_to_vcr_info) {
     CHECK_EQ_U(OFF(vcr_info, mon_src), 440);
     CHECK_EQ_U(OFF(vcr_info, d3dsafe), 444);    /* right where mon_src ended */
     CHECK_EQ_U(OFF(vcr_info, d3dfeat), 448);
-    CHECK_EQ_U(sizeof(vcr_info), 452);          /* was 444, ending at mon_src */
+    CHECK_EQ_U(OFF(vcr_info, log_send), 452);   /* the log gate (G52 A), appended 2026-12-07 */
+    CHECK_EQ_U(sizeof(vcr_info), 456);          /* was 444 (ending at mon_src), then 452 (d3dfeat) */
     CHECK_EQ_U(VCR_D3DSAFE_FIFO, 0x1u);         /* Diag\D3DSafe bit 0: G01 */
     CHECK_EQ_U(VCR_D3DSAFE_BASELINE, 0x2u);     /* bit 1: G03, the Direct3D baseline */
     CHECK((VCR_D3DSAFE_FIFO & VCR_D3DSAFE_BASELINE) == 0, "one bit of the word each");
@@ -166,6 +167,9 @@ TEST(the_d3d_switch_words_are_appended_to_vcr_info) {
     CHECK(!VCR_INFO_HAS(v, mon_src), "the field before is judged the same way");
     v.size = sizeof v;
     CHECK(VCR_INFO_HAS(v, d3dsafe) && VCR_INFO_HAS(v, d3dfeat), "a new miniport fills both");
+    v.size = 452;                               /* a miniport of 2026-12-04..06: no log gate */
+    CHECK(VCR_INFO_HAS(v, d3dfeat), "it filled D3DFeat");
+    CHECK(!VCR_INFO_HAS(v, log_send), "and no log_send: the DLL keeps sending everything");
 }
 
 /* the stale command FIFO guard's IOCTL and escape (G01): the next free codes,
@@ -358,7 +362,9 @@ TEST(every_d3dsafe_bit_has_one_owner) {
                                         VCR_D3DSAFE_FLIPWAIT);
     CHECK_EQ_U(VCR_D3DSAFE_RESERVED, 0x8cu);    /* old G01-only value: 0x8e */
     CHECK_EQ_U(VCR_D3DFEAT_TILEDRT, 0x1u);      /* D3DFeat bit 0: tiled render targets */
-    CHECK_EQ_U(VCR_D3DFEAT_IMPLEMENTED, VCR_D3DFEAT_TILEDRT);  /* old value: 0, no bit allocated */
+    CHECK_EQ_U(VCR_D3DFEAT_PROF, 0x2u);         /* D3DFeat bit 1: the frame profile counters (2026-12-07) */
+    /* old values: 0 (no bit allocated), then VCR_D3DFEAT_TILEDRT alone (2026-12-06) */
+    CHECK_EQ_U(VCR_D3DFEAT_IMPLEMENTED, VCR_D3DFEAT_TILEDRT | VCR_D3DFEAT_PROF);
 }
 
 /* event 514's 'what' codes (its a field): one case per code and one case
