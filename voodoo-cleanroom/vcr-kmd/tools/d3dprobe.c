@@ -90,6 +90,15 @@
  * and, when a FIFO was on before, the guard's reset counted. The bug it names:
  * flat 0000ff (the clear), checker 000000, cmdFifo0 baseSize 1fe after.
  *
+ * Perspective texturing (vcr-kmd Diag\D3DFastSetup bit 4 - TMU1 takes W from
+ * W0 - and the first perspective checks d3dprobe has; explicit, never in the
+ * default list): texpersp (one stage) and tex2persp (two: the stripes are
+ * TMU1's) draw one quad with rhw 1 on its left edge and 1/4 on its right over
+ * 8-texel vertical stripes, and check 92 columns against the perspective-
+ * correct u - see test_persp; tex2persp_fogv is tex2persp under vertex fog
+ * (no fog factor), where Wfbi is not the rhw. Every other textured check
+ * draws rhw = 1, so a stale TMU W passes them.
+ *
  * The 3D state a Glide program leaves behind (G03, vcr-kmd Diag\D3DSafe bit 1):
  * residue (explicit, never in the default list) draws one frame whose every
  * check is named after the residue class that breaks it - "fbi combine",
@@ -675,6 +684,184 @@ static int perf_fill(const char *adapter, int w, int h)
 /* the screen pixel at the centre of texel (tx,ty) of a size-texel texture
  * stretched over [Q0,Q1) */
 static int tpx(int t, int size) { return Q0 + (int)((t + 0.5) * (Q1 - Q0) / size); }
+
+/* ---- perspective texturing: texpersp, tex2persp (vcr-kmd Diag\D3DFastSetup bit 4) -----
+ * Every textured quad above draws rhw = 1, so none of them can tell a TMU that
+ * divides by the right W from one that divides by a stale one - and with
+ * D3DFastSetup bit 4 (design G58 part B) TMU1 is sent no W of its own and must
+ * take W0. These draw ONE quad whose left edge has rhw 1 and right edge rhw
+ * 1/4, u 0 -> 1 across it, over a 64x64 texture of 8-texel VERTICAL STRIPES
+ * (red, blue): the stripe a pixel shows depends on u alone, and u = 0.25t /
+ * (1 - 0.75t) at t = (x - Q0) / (Q1 - Q0) in BOTH triangles of the strip -
+ * u*rhw and rhw are the same plane in each. (A checker would not do: v*rhw is
+ * a different plane in each triangle, so a cell's row changes across the
+ * diagonal.) Two rows, 64 and 176, each crossing the diagonal; columns Q0+2 ..
+ * Q1-3 every 3 px; a sample within one texel of a stripe edge is skipped. An
+ * affine sampler shows u = t, a TMU on a stale W of 1 shows u = 0.25t: the
+ * RESULT counts the samples where each would show the other colour
+ * ("discriminating"), and a run with fewer than 10 of either fails.
+ * texpersp: one stage - TMU0, with W0. tex2persp: two stages - the HAL puts
+ * stage 0 on TMU1 (vcrdd_d3d.c compute_regs), so the stripes show TMU1's W:
+ * sOow1 with D3DFastSetup bit 4 clear, W0 inherited with it set; stage 1 is a
+ * solid white texture MODULATEd over it. Explicit, never in the default list;
+ * both must pass with D3DFastSetup absent first - that validates the probe. */
+static IDirect3DTexture8 *stripes64(DWORD c0, DWORD c1)
+{
+    IDirect3DTexture8 *t = NULL;
+    D3DLOCKED_RECT lr;
+    HRESULT hr;
+    int x, y;
+    hr = IDirect3DDevice8_CreateTexture(g_dev, 64, 64, 1, 0, D3DFMT_R5G6B5, D3DPOOL_MANAGED, &t);
+    if (FAILED(hr)) {
+        say("  CreateTexture(64, R5G6B5) %08lx", hr);
+        return NULL;
+    }
+    hr = IDirect3DTexture8_LockRect(t, 0, &lr, NULL, 0);
+    if (FAILED(hr)) {
+        say("  texture LockRect %08lx", hr);
+        IDirect3DTexture8_Release(t);
+        return NULL;
+    }
+    for (y = 0; y < 64; y++) {
+        WORD *row = (WORD *)((char *)lr.pBits + y * lr.Pitch);
+        for (x = 0; x < 64; x++) {
+            DWORD c = (x >> 3) & 1 ? c1 : c0;
+            row[x] = (WORD)(((c >> 19 & 31) << 11) | ((c >> 10 & 63) << 5) | (c >> 3 & 31));
+        }
+    }
+    IDirect3DTexture8_UnlockRect(t, 0);
+    return t;
+}
+
+/* the quad: rhw 1 on the left edge, 1/4 on the right; both coordinate sets
+ * u 0 -> 1 left to right, v 0 -> 1 top to bottom; with a specular colour
+ * (alpha 0xff: no fog) for tex2persp_fogv */
+typedef struct { float x, y, z, rhw; DWORD c, s; float u0, v0, u1, v1; } VT2S;
+#define FVF_T2S (D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_SPECULAR | D3DFVF_TEX2)
+
+static void quad_persp(int spec)
+{
+    VT2S q[4] = { { Q0, Q0, 0.5f, 1.0f, 0xffffffff, 0xff000000, 0, 0, 0, 0 },
+                  { Q1, Q0, 0.5f, 0.25f, 0xffffffff, 0xff000000, 1, 0, 1, 0 },
+                  { Q0, Q1, 0.5f, 1.0f, 0xffffffff, 0xff000000, 0, 1, 0, 1 },
+                  { Q1, Q1, 0.5f, 0.25f, 0xffffffff, 0xff000000, 1, 1, 1, 1 } };
+    VT2 r[4];
+    int i;
+    if (spec) {
+        IDirect3DDevice8_SetVertexShader(g_dev, FVF_T2S);
+        IDirect3DDevice8_DrawPrimitiveUP(g_dev, D3DPT_TRIANGLESTRIP, 2, q, sizeof q[0]);
+        return;
+    }
+    for (i = 0; i < 4; i++) {
+        r[i].x = q[i].x; r[i].y = q[i].y; r[i].z = q[i].z; r[i].rhw = q[i].rhw; r[i].c = q[i].c;
+        r[i].u0 = q[i].u0; r[i].v0 = q[i].v0; r[i].u1 = q[i].u1; r[i].v1 = q[i].v1;
+    }
+    IDirect3DDevice8_SetVertexShader(g_dev, FVF_T2);
+    IDirect3DDevice8_DrawPrimitiveUP(g_dev, D3DPT_TRIANGLESTRIP, 2, r, sizeof r[0]);
+}
+
+/* the stripes of the last frame against the perspective-correct u */
+static void persp_check(const char *t, int tol)
+{
+    static const int rows[2] = { 64, 176 };
+    int r, x, k, checked = 0, skip = 0, bad = 0, d_aff = 0, d_w1 = 0, shown = 0, ok;
+    for (r = 0; r < 2; r++)
+        for (x = Q0 + 2; x <= Q1 - 3; x += 3) {
+            double tt = (double)(x - Q0) / (Q1 - Q0);
+            double s = 64.0 * (0.25 * tt / (1.0 - 0.75 * tt)), frac;
+            DWORD want, got;
+            int i, good = 1;
+            k = (int)(s / 8.0);
+            frac = s - 8.0 * k;
+            if (frac < 1.0 || frac > 7.0) {     /* within a texel of a stripe edge */
+                skip++;
+                continue;
+            }
+            want = (k & 1) ? 0x0000ff : 0xff0000;
+            d_aff += ((int)(64.0 * tt / 8.0) & 1) != (k & 1);
+            d_w1 += ((int)(16.0 * tt / 8.0) & 1) != (k & 1);
+            got = px(x, rows[r]);
+            for (i = 0; i < 3; i++)
+                if (abs((int)(got >> (8 * i) & 255) - (int)(want >> (8 * i) & 255)) > tol)
+                    good = 0;
+            checked++;
+            if (!good) {
+                bad++;
+                if (shown++ < 8)
+                    say("  %s (%d,%d): got %06lx want %06lx (u %.3f, stripe %d)", t, x, rows[r],
+                        got, want, s / 64.0, k);
+            }
+        }
+    ok = !bad && checked > 0 && d_aff >= 10 && d_w1 >= 10;
+    say("  %s: %d checked, %d skipped, %d wrong; %d discriminate an affine sampler, %d a W of 1"
+        " -> %s", t, checked, skip, bad, d_aff, d_w1, ok ? "ok" : "FAIL");
+    js("%s{\"test\":\"%s\",\"at\":\"perspective columns\",\"checked\":%d,\"skipped\":%d,"
+       "\"mismatches\":%d,\"discriminating\":%d,\"discriminating_w1\":%d,\"ok\":%d}", sep(), t,
+       checked, skip, bad, d_aff, d_w1, ok);
+    if (ok) g_pass++; else g_fail++;
+}
+
+/* fogv (tex2persp_fogv): two stages under VERTEX fog - FOGTABLEMODE NONE, the
+ * factor in the specular alpha (0xff: none), fog colour green. The HAL then
+ * sends Wfbi = the fog ramp's synthetic 1/W while W0 = rhw (vcr_fog.c), so
+ * with D3DFastSetup bit 4 this tells whether TMU1 takes W0 (the stripes are
+ * right) or Wb (they are not) - design G58's open question U3. Any green:
+ * fog was engaged by mistake. */
+static void test_persp(const char *t, int two, int fogv)
+{
+    IDirect3DTexture8 *a = stripes64(0xffff0000, 0xff0000ff), *b = NULL;
+    int k;
+    if (!a || (two && !(b = checker(16, 0xffffffff, 0xffffffff)))) {
+        js("%s{\"test\":\"%s\",\"error\":\"texture\",\"ok\":0}", sep(), t);
+        g_fail++;
+        if (a)
+            IDirect3DTexture8_Release(a);
+        return;
+    }
+    if (!frame_begin(0)) {
+        IDirect3DTexture8_Release(a);
+        if (b)
+            IDirect3DTexture8_Release(b);
+        return;
+    }
+    IDirect3DDevice8_SetTexture(g_dev, 0, (IDirect3DBaseTexture8 *)a);
+    IDirect3DDevice8_SetTexture(g_dev, 1, (IDirect3DBaseTexture8 *)b);
+    IDirect3DDevice8_SetTextureStageState(g_dev, 0, D3DTSS_COLOROP, D3DTOP_SELECTARG1);
+    IDirect3DDevice8_SetTextureStageState(g_dev, 0, D3DTSS_COLORARG1, D3DTA_TEXTURE);
+    IDirect3DDevice8_SetTextureStageState(g_dev, 0, D3DTSS_ALPHAOP, D3DTOP_SELECTARG1);
+    IDirect3DDevice8_SetTextureStageState(g_dev, 0, D3DTSS_ALPHAARG1, D3DTA_DIFFUSE);
+    IDirect3DDevice8_SetTextureStageState(g_dev, 0, D3DTSS_TEXCOORDINDEX, 0);
+    IDirect3DDevice8_SetTextureStageState(g_dev, 1, D3DTSS_COLOROP,
+                                          two ? D3DTOP_MODULATE : D3DTOP_DISABLE);
+    IDirect3DDevice8_SetTextureStageState(g_dev, 1, D3DTSS_COLORARG1, D3DTA_TEXTURE);
+    IDirect3DDevice8_SetTextureStageState(g_dev, 1, D3DTSS_COLORARG2, D3DTA_CURRENT);
+    IDirect3DDevice8_SetTextureStageState(g_dev, 1, D3DTSS_ALPHAOP,
+                                          two ? D3DTOP_SELECTARG2 : D3DTOP_DISABLE);
+    IDirect3DDevice8_SetTextureStageState(g_dev, 1, D3DTSS_ALPHAARG2, D3DTA_CURRENT);
+    IDirect3DDevice8_SetTextureStageState(g_dev, 1, D3DTSS_TEXCOORDINDEX, 1);
+    for (k = 0; k < 2; k++) {
+        IDirect3DDevice8_SetTextureStageState(g_dev, k, D3DTSS_MINFILTER, D3DTEXF_POINT);
+        IDirect3DDevice8_SetTextureStageState(g_dev, k, D3DTSS_MAGFILTER, D3DTEXF_POINT);
+        IDirect3DDevice8_SetTextureStageState(g_dev, k, D3DTSS_MIPFILTER, D3DTEXF_NONE);
+    }
+    if (fogv) {
+        IDirect3DDevice8_SetRenderState(g_dev, D3DRS_FOGENABLE, TRUE);
+        IDirect3DDevice8_SetRenderState(g_dev, D3DRS_FOGCOLOR, 0xff00ff00);
+        IDirect3DDevice8_SetRenderState(g_dev, D3DRS_FOGTABLEMODE, D3DFOG_NONE);
+        IDirect3DDevice8_SetRenderState(g_dev, D3DRS_FOGVERTEXMODE, D3DFOG_NONE);
+    }
+    quad_persp(fogv);
+    IDirect3DDevice8_SetRenderState(g_dev, D3DRS_FOGENABLE, FALSE);
+    frame_end();
+    IDirect3DDevice8_SetTextureStageState(g_dev, 1, D3DTSS_COLOROP, D3DTOP_DISABLE);
+    IDirect3DDevice8_SetTextureStageState(g_dev, 1, D3DTSS_ALPHAOP, D3DTOP_DISABLE);
+    IDirect3DDevice8_SetTexture(g_dev, 0, NULL);
+    IDirect3DDevice8_SetTexture(g_dev, 1, NULL);
+    IDirect3DTexture8_Release(a);
+    if (b)
+        IDirect3DTexture8_Release(b);
+    persp_check(t, two ? 16 : 12);
+}
 
 /* ---- the VSA-100 texture path (vcr-kmd Diag\D3DBigTex) ------------------------------
  * tex512/tex1024/tex2048, mip2048, tex8888, dxt1/dxt3/dxt5, texhigh: each is
@@ -1583,6 +1770,9 @@ static void run_test(const char *t)
         g_px[128 * BB + 128] = gotrgb;
         expect(t, "screen: the quad", 128, 128, 0x00ff00, 12);
         ReleaseDC(g_hwnd, dc);
+    } else if (!strcmp(t, "texpersp") || !strcmp(t, "tex2persp") || !strcmp(t, "tex2persp_fogv")) {
+        /* explicit: D3DFastSetup bit 4's proof (and G58's U3, with vertex fog) */
+        test_persp(t, strcmp(t, "texpersp") != 0, !strcmp(t, "tex2persp_fogv"));
     } else if (!strcmp(t, "tex2mod") || !strcmp(t, "tex2add")) {
         /* two stages, the second TMU: stage 0 the red/blue checker (x diffuse
          * white), stage 1 a solid texture that MODULATEs (grey 0x80) or ADDs

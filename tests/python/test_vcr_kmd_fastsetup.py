@@ -866,3 +866,99 @@ def test_the_vertex_path_runs_beside_the_build_before_it(tmp_path):
                             "sARGB ON, TMU1 W=W0 ON")
     assert int(got["ARMED_WORST"]) <= 95
     assert got["MISS"].startswith("FIFO credit miss 1: status ")
+
+
+# ---- d3dprobe texpersp / tex2persp: the pixel proof of bit 4 -------------------------------
+
+PROBE = _read("tools/d3dprobe.c")
+
+PERSP_HARNESS = r'''
+/* tools/d3dprobe.c persp_check from its TRUE source, judging three
+ * renderings of its quad: the perspective-correct one, an affine sampler's
+ * and a TMU on a stale W of 1 */
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <stdarg.h>
+#include <math.h>
+typedef unsigned int DWORD;
+#define Q0 32
+#define Q1 224
+static int g_pass, g_fail, g_nent, model;
+static char last[512];
+static void say(const char *fmt, ...) { va_list ap; va_start(ap, fmt); vprintf(fmt, ap); va_end(ap); printf("\n"); }
+static void js(const char *fmt, ...) { va_list ap; va_start(ap, fmt); vsnprintf(last, sizeof last, fmt, ap); va_end(ap); }
+static const char *sep(void) { return g_nent++ ? "," : ""; }
+/* the frame: model 0 perspective-correct, 1 affine (u = t), 2 W stuck at 1 (u = 0.25t) */
+static DWORD px(int x, int y)
+{ double t = (double)(x - Q0) / (Q1 - Q0), u = model == 0 ? 0.25 * t / (1.0 - 0.75 * t)
+                                             : model == 1 ? t : 0.25 * t;
+  int texel = (int)floor(64.0 * u);
+  (void)y;
+  return ((texel >> 3) & 1) ? 0x0000fe : 0xfe0000; }
+/*@FUNC@*/
+int main(void)
+{ int fails = 0;
+  model = 0; persp_check("tex2persp", 16);
+  printf("IDEAL %d %d %s\n", g_pass, g_fail, last);
+  fails += !(g_pass == 1 && g_fail == 0);
+  model = 1; g_pass = g_fail = 0; persp_check("tex2persp", 16);
+  printf("AFFINE %d %d %s\n", g_pass, g_fail, last);
+  fails += !(g_pass == 0 && g_fail == 1);
+  model = 2; g_pass = g_fail = 0; persp_check("tex2persp", 16);
+  printf("W1 %d %d %s\n", g_pass, g_fail, last);
+  fails += !(g_pass == 0 && g_fail == 1);
+  printf("%s\n", fails ? "FAILED" : "PASSED");
+  return fails != 0; }
+'''
+
+
+def test_the_perspective_probes_are_explicit_and_wired():
+    # explicit: never in the default list (the 40/40 and 42/42 gates stay as they are)
+    default = re.search(r'tests = "([^"]+)"', PROBE).group(1).split(",")
+    assert not {"texpersp", "tex2persp", "tex2persp_fogv"} & set(default)
+    assert 'test_persp(t, strcmp(t, "texpersp") != 0, !strcmp(t, "tex2persp_fogv"));' in PROBE
+    tp = _code(_fn(PROBE, "static void test_persp(const char *t, int two, int fogv)"))
+    # stage 0 is the stripes on coordinate set 0 (TMU1's, with two stages);
+    # stage 1 a solid white texture modulated over it, on set 1
+    assert "stripes64(0xffff0000, 0xff0000ff)" in tp and "checker(16, 0xffffffff, 0xffffffff)" in tp
+    assert "D3DTSS_TEXCOORDINDEX, 0);" in tp and "D3DTSS_TEXCOORDINDEX, 1);" in tp
+    assert "two ? D3DTOP_MODULATE : D3DTOP_DISABLE" in tp
+    assert tp.index("quad_persp(fogv);") < tp.index("frame_end();") < \
+        tp.index("persp_check(t, two ? 16 : 12);")
+    # _fogv: vertex fog (the factor in the specular alpha, 0xff = none), fog
+    # colour green - Wfbi is the ramp's, not the rhw - and off again after
+    for rs in ("D3DRS_FOGENABLE, TRUE", "D3DRS_FOGCOLOR, 0xff00ff00", "D3DRS_FOGTABLEMODE, D3DFOG_NONE"):
+        assert rs in tp, rs
+    assert tp.index("quad_persp(fogv);") < tp.index("D3DRS_FOGENABLE, FALSE")
+    q = _code(_fn(PROBE, "static void quad_persp(int spec)"))
+    assert q.count("1.0f, 0xffffffff, 0xff000000") == 2 and q.count("0.25f, 0xffffffff, 0xff000000") == 2
+    assert "FVF_T2S" in q and "FVF_T2);" in q
+    st = _code(_fn(PROBE, "static IDirect3DTexture8 *stripes64(DWORD c0, DWORD c1)"))
+    assert "(x >> 3) & 1 ? c1 : c0" in st                 # columns only: u alone decides
+
+
+def test_the_perspective_probe_judges_right_on_the_host(tmp_path):
+    """persp_check, true source: the perspective-correct frame passes with 92
+    columns checked and 34 skipped; an affine sampler's frame and a stale-W
+    frame (u = 0.25t: what TMU1 would show if it did not inherit W0) both
+    fail - each with at least 10 discriminating samples, so the probe CAN
+    tell. Skips loudly without a host compiler."""
+    cc = shutil.which("gcc") or shutil.which("cc")
+    if not cc:
+        pytest.skip("no host C compiler - the perspective probe's judge was NOT run")
+    src = tmp_path / "persp.c"
+    src.write_text(PERSP_HARNESS.replace("/*@FUNC@*/", _fn(PROBE, "static void persp_check(")))
+    exe = tmp_path / "persp"
+    r = subprocess.run([cc, "-std=gnu11", "-O0", "-Wall", str(src), "-o", str(exe), "-lm"],
+                       capture_output=True, text=True)
+    assert r.returncode == 0 and "warning" not in r.stderr, r.stderr
+    r = subprocess.run([str(exe)], capture_output=True, text=True, timeout=60)
+    out = r.stdout
+    assert r.returncode == 0 and "PASSED" in out, out
+    ideal = next(ln for ln in out.splitlines() if ln.startswith("IDEAL "))
+    assert '"checked":92,"skipped":34,"mismatches":0,"discriminating":38,"discriminating_w1":36,"ok":1' \
+        in ideal, ideal
+    for name in ("AFFINE", "W1"):
+        ln = next(x for x in out.splitlines() if x.startswith(name + " "))
+        assert '"ok":0' in ln and '"mismatches":0' not in ln, ln
