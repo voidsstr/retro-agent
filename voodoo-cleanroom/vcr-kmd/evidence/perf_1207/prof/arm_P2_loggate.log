@@ -1,0 +1,44 @@
+{"t": "10:38:00", "fg": [1248, "ConsoleWindowClass", "Retro Remote Agent Version 1.101.2"], "mode": "1024x768x32@100", "procs": ["daemon.exe"]}
+[10:38:02] launch [0] 
+[10:38:42] UICLICK 489 51 [0] OK
+[10:38:48] shot P2_loggate_02_newgame.png (640, 480) luma 0..142
+[10:38:48] UICLICK 375 297 [0] OK
+[10:38:51] shot P2_loggate_03_start.png (640, 480) luma 0..135
+[10:39:52] shot P2_loggate_run_1.png (1024, 768) luma 0..166
+[10:39:53] shot P2_loggate_run_2.png (1024, 768) luma 0..166
+[10:39:54] shot P2_loggate_run_3.png (1024, 768) luma 0..166
+[10:39:55] shot P2_loggate_run_4.png (1024, 768) luma 0..166
+[10:39:56] shot P2_loggate_run_5.png (1024, 768) luma 0..166
+[10:39:57] shot P2_loggate_run_6.png (1024, 768) luma 0..166
+[10:39:57] UIKEY ESCAPE [0] OK
+[10:40:01] shot P2_loggate_50_esc.png (640, 480) luma 0..135
+[10:40:01] UICLICK 489 427 [0] OK
+[10:40:05] shot P2_loggate_51_tomain.png (640, 480) luma 0..224
+[10:40:05] UICLICK 489 431 [0] OK
+[10:40:14] shot P2_loggate_52_quit.png (1024, 768) luma 0..255
+{"t": "10:40:14", "fg": [1248, "ConsoleWindowClass", "Retro Remote Agent Version 1.101.2"], "mode": "1024x768x32@100", "procs": ["daemon.exe"]}
+{"after": 0, "next_seq": 425, "entries_read": 425, "wrapped_past_last_read": false, "err_wrn_count": 0}
+217   270.250s   dd inf DD_D3D             00000001 00000001 00480000 00600000  ContextCreate 1: target 480000 (1024x768 pitch 2048, 16 bpp 3D), z 600000, pid 9
+  in-game 64.59 s, 2205810 triangles, 10435 DP2; at 1057 tris/frame: 2087 frames = 32.31 fps
+   00000007 0000081f  flips 2086: retrace 7, deadline 2079, superseded 0, pending 0 (mode off)
+rc=0
+   frame       fps       d3d      room      sync      copy      lock      flip   outside    tris/f   calls/f   reads/f   locks/f  copies/f    busy/f   at
+   30.76     32.51     21.57      3.31      3.93      3.94      2.15      0.02      7.01   1059.23      5.00   3901.12      3.00      2.00      0.00   256 flips (256 frames)
+   29.77     33.59     21.52      3.34      3.66      3.66      1.88      0.02      6.36   1057.21      5.00   3893.16      3.00      2.00      0.00   256 flips (256 frames)
+   29.79     33.56     21.53      3.37      3.66      3.66      1.88      0.02      6.37   1055.59      5.00   3894.30      3.00      2.00      0.00   256 flips (256 frames)
+   29.82     33.54     21.53      3.37      3.66      3.67      1.88      0.02      6.39   1057.62      5.00   3900.18      3.00      2.00      0.00   256 flips (256 frames)
+   29.85     33.51     21.55      3.37      3.66      3.66      1.88      0.02      6.40   1059.51      5.00   3908.88      3.00      2.00      0.00   256 flips (256 frames)
+   29.82     33.54     21.51      3.44      3.66      3.66      1.88      0.02      6.41   1056.05      5.00   3893.33      3.00      2.00      0.00   256 flips (256 frames)
+   29.88     33.47     21.53      3.38      3.66      3.66      1.95      0.02      6.37   1058.45      5.00   3897.39      3.00      2.00      0.00   256 flips (256 frames)
+   36.51     27.39     21.82      4.86      3.67      3.67      1.88      0.02     12.78   1056.04      5.00   3955.45      3.00      2.00      0.00   256 flips (256 frames)
+   39.11     25.57     21.85      5.41      3.72      3.72      1.88      0.02     15.36   1055.95      5.05   3967.16      3.00      2.03      0.00   context gone (37 frames)
+
+ALL 2085 frames: 30.92 ms/frame = 32.34 fps
+  d3d     21.58 ms/frame ( 69.8 %)
+  room     3.59 ms/frame ( 11.6 %)
+  sync     3.69 ms/frame ( 11.9 %)
+  copy     3.70 ms/frame ( 12.0 %)
+  lock     1.92 ms/frame (  6.2 %)
+  flip     0.02 ms/frame (  0.1 %)
+  outside the timed calls 7.41 ms/frame (23.9 %)
+  per frame: 1057 triangles, 5.0 D3D calls, 3907 FIFO status reads, 3.0 Locks, 2.00 shadow copies, 0.0 busy flips
