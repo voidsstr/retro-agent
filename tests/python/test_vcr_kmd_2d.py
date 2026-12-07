@@ -61,8 +61,15 @@ def test_sync_waits_for_the_fifo_to_drain_not_only_for_busy():
 
 def test_every_wait_is_bounded_and_failure_turns_acceleration_off():
     assert "#define SPIN_CAP" in G2D
+    # 2026-12-07 (D3DFastSetup, G48): VcrDdRoom's loop moved, unchanged, into
+    # room_loop - shared by VcrDdRoom (2D) and VcrDd3dRoom's proven path - and
+    # VcrDd3dRoom's credit refill has its own SPIN_CAP loop: every one bounded,
+    # every one ending in the same give-up
     room = func(G2D, "BOOL VcrDdRoom(")
-    assert "i < SPIN_CAP" in room and "give_up(" in room
+    assert "return room_loop(pd, n, NULL);" in room
+    for sig in ("static BOOL room_loop(", "BOOL VcrDd3dRoom("):
+        loop = func(G2D, sig)
+        assert "i < SPIN_CAP" in loop and "give_up(pd, 1, s);" in loop, sig
     assert "pd->g2d_ok = 0;" in func(G2D, "static void give_up(")
 
 
@@ -162,12 +169,18 @@ def test_the_readme_safety_section_says_what_the_driver_does():
     assert "#define SPIN_CAP" in two_d
     give_up = func(two_d, "static void give_up(")
     assert "pd->g2d_ok = 0;" in give_up and "VCR_EV_DD_2D, 9," in give_up
-    room = func(two_d, "BOOL VcrDdRoom(")
+    # the loop VcrDdRoom was proven with lives in room_loop since 2026-12-07
+    # (D3DFastSetup, G48: VcrDdRoom and VcrDd3dRoom share it); VcrDd3dRoom's
+    # credit refill is bounded the same way
+    room = func(two_d, "static BOOL room_loop(")
     assert "for (i = 0; i < SPIN_CAP; i++)" in room and "give_up(pd, 1, s);" in room
     # after a give-up the rest of a batch must not spin a SPIN_CAP per call
     assert room.index("if (!pd->g2d_ok)") < room.index("for (i = 0; i < SPIN_CAP; i++)")
+    room3 = func(two_d, "BOOL VcrDd3dRoom(")
+    assert room3.index("if (!pd->g2d_ok) {") < room3.index("for (i = 0; i < SPIN_CAP; i++)")
+    assert "give_up(pd, 1, s);" in room3
     three_d = (KMD / "display" / "vcrdd_3d.c").read_text()
-    assert "VcrDdRoom(pd" in three_d
+    assert "VcrDd3dRoom(pd" in three_d          # the 3D engine's waits: the same bounded loops
     for f in sorted((KMD / "miniport").glob("*.c")):
         src = f.read_text()
         assert "HwInterrupt" not in src and "VideoPortEnableInterrupt" not in src, f.name

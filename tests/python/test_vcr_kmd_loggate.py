@@ -54,10 +54,12 @@ def test_the_miniport_hands_over_its_level_or_trace_when_the_gate_is_off():
     acc = _fn(MPLOG, "ULONG VcrLogSendMax(void)")
     assert "return g_log_gate ? g_log_level : VCR_LV_TRACE;" in acc
     assert "v->log_send = VcrLogSendMax();" in MPC
-    # appended LAST to vcr_info, after the D3D switch words
+    # appended to vcr_info after the D3D switch words - and since 2026-12-07
+    # followed by Diag\\D3DFastSetup's word (G48/G58), appended after it
     info = IOH[IOH.index("typedef struct vcr_info {"):IOH.index("} vcr_info;")]
     fields = [ln.split() for ln in info.splitlines() if ln.strip().endswith(";")]
-    assert fields[-3:] == [["vcr_u32", "d3dsafe;"], ["vcr_u32", "d3dfeat;"], ["vcr_u32", "log_send;"]]
+    assert fields[-4:] == [["vcr_u32", "d3dsafe;"], ["vcr_u32", "d3dfeat;"], ["vcr_u32", "log_send;"],
+                           ["vcr_u32", "d3d_fastsetup;"]]
 
 
 def test_vcrdd_drops_before_formatting_and_before_the_ioctl():

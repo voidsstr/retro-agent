@@ -83,8 +83,13 @@ BASE_DIAG = {
 # the supervised clean boot of G03.md section 3 (the d3dprobe no-harm gate at
 # 16 and 32 bpp, the residue A/B, one game A/B), and an explicit D3DSafe
 # value then REPLACES the defaults (write 3 to arm bit 0 as well).
+# D3DFastSetup (2026-12-07, designs G48/G58): the Direct3D vertex transport -
+# the PCI FIFO credit, packed colour, TMU1's W from W0 - not yet run on
+# silicon; with it absent the register traffic is the proven driver's
+# (tests/python/test_vcr_kmd_fastsetup.py runs the vertex path against the
+# build before it).
 NEW_DIAG = {"D3DBigTex": "0", "DdHeapFloor": "0", "ClutRead": "0", "D3DSafe": "0",
-            "D3DFeat": "0"}
+            "D3DFeat": "0", "D3DFastSetup": "0"}
 # KILL switches: they only gate an EXPLICIT request, so absent = the request is
 # honoured and the base behaviour is unchanged - nothing touches the hardware
 # until a caller asks. CoreClock (2026-09-29): 0 refuses IOCTL_VCR_CLOCK's
@@ -161,7 +166,7 @@ def test_the_display_driver_arms_nothing_new_without_its_flag():
 
 
 def test_the_readme_rows_say_off():
-    for name in ("D3DBigTex", "DdHeapFloor", "ClutRead"):
+    for name in ("D3DBigTex", "DdHeapFloor", "ClutRead", "D3DFastSetup"):
         row = next(ln for ln in README.splitlines() if ln.startswith(f"| `{name}` |"))
         assert re.search(r"default OFF|NOT yet on silicon", row, re.I), name
     row = next(ln for ln in README.splitlines() if ln.startswith("| `ClutRead` |"))

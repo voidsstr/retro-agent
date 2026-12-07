@@ -1391,6 +1391,7 @@ DD_HARNESS = r'''
 #include "vcr_ioctl.h"
 #include "vcr_events.h"
 #include "vcr_fifoguard.h"
+#include "vcr_fifocredit.h"
 
 typedef unsigned int ULONG;
 typedef unsigned int DWORD;
@@ -1400,6 +1401,8 @@ typedef unsigned char *PUCHAR;
 typedef uintptr_t ULONG_PTR;
 /*@CONSTS@*/
 
+/* cr: the Direct3D FIFO credit (D3DFastSetup bit 1, G48, 2026-12-07) - give_up
+ * and VcrDdEngineWasReset drop it; stores only, no register traffic */
 typedef struct VCR_PDEV {
     HANDLE hDriver;
     PUCHAR pjRegs;
@@ -1407,6 +1410,7 @@ typedef struct VCR_PDEV {
     ULONG  g2d_ok, g2d_busy, g2d_fifo_full, g2d_ops;
     ULONG  fog_valid;
     ULONG  fifo_guard, fifo_recoveries, fg_bs, fg_owner, fg_logged[16], fg_tell;
+    vcr_credit cr;
 } VCR_PDEV;
 ULONG g_vcr_eng_resets;
 ULONG VcrDdFifoGuard(VCR_PDEV *pd, ULONG where);
@@ -1932,6 +1936,9 @@ static BOOL baseline(dp2walk *w) { (void)w; return TRUE; }
 static void flip_check(dp2walk *w) { (void)w; }
 /* tiled render targets (Diag\\D3DFeat bit 0, 2026-12-06): unarmed, nothing */
 static void trt_check(dp2walk *w) { (void)w; }
+/* the vertex plan (Diag\\D3DFastSetup bits 0/4, 2026-12-07): unarmed it leaves
+ * compute_regs' bits as they are and sends nothing - the case measured here */
+static void vtx_plan(dp2walk *w) { (void)w; }
 
 /*@FUNCS@*/
 

@@ -3,7 +3,11 @@
  * display driver for its Direct3D HAL (vcrdd_d3d.c).
  *
  * Straight register writes through the PCI FIFO, the same transport as the
- * 2D engine (vcrdd_2d.c: VcrDdRoom / the sync rules). Triangles go through the
+ * 2D engine (vcrdd_2d.c: the sync rules). Every room check here is
+ * VcrDd3dRoom's, the 3D emitters' own entry: VcrDdRoom's loop with
+ * Diag\\D3DFastSetup bit 1 clear, the FIFO credit with it (G48,
+ * include/vcr_fifocredit.h). Every site asks for at least the entries it then
+ * writes - the credit rests on that. Triangles go through the
  * triangle setup unit: a vertex is written to the s* registers and the unit
  * computes the gradients itself - sBeginTriCMD after a triangle's first
  * vertex, sDrawTriCMD after each of the other two. Clears are fastfillCMD
@@ -21,17 +25,11 @@
 #include "../include/vcr_3dseq.h"
 #include "../include/vcr_texlod.h"
 #include "../include/vcr_tiled.h"    /* the tiled buffer lab's stride words */
+#include "../include/vcr_vtxplan.h"  /* what a vertex carries (D3DFastSetup bits 0, 4) */
 
 static void w3(VCR_PDEV *pd, ULONG off, ULONG v)
 {
     *(volatile ULONG *)(pd->pjRegs + V3D_BASE + off) = v;
-}
-
-static void wf(VCR_PDEV *pd, ULONG off, float f)
-{
-    union { float f; ULONG u; } x;
-    x.f = f;
-    w3(pd, off, x.u);
 }
 
 static float fbits(ULONG u)
@@ -65,7 +63,7 @@ BOOL VcrDd3dTarget(VCR_PDEV *pd, const vcr3d_target *t)
     tiled = vcr_tiled_patch(w, n, t->col_word, t->aux_word);
     /* 7: what every 16 bpp target has always waited for (6 writes on a
      * Banshee/Voodoo3, 7 on a VSA-100); a 32 bpp target waits for its 9 */
-    if (!VcrDdRoom(pd, n > 7 ? n : 7))
+    if (!VcrDd3dRoom(pd, n > 7 ? n : 7))
         return FALSE;
     for (i = 0; i < n; i++)
         w3(pd, w[i].off, w[i].val);
@@ -79,7 +77,7 @@ BOOL VcrDd3dTarget(VCR_PDEV *pd, const vcr3d_target *t)
 
 BOOL VcrDd3dState(VCR_PDEV *pd, const vcr3d_regs *r)
 {
-    if (!VcrDdRoom(pd, 12))
+    if (!VcrDd3dRoom(pd, 12))
         return FALSE;
     w3(pd, V3D_FBZCOLORPATH, r->fbzColorPath);
     w3(pd, V3D_FBZMODE, r->fbzMode);
@@ -96,13 +94,13 @@ BOOL VcrDd3dState(VCR_PDEV *pd, const vcr3d_regs *r)
         vcr_fog_table((int)r->fog_table[0], fbits(r->fog_table[1]), fbits(r->fog_table[2]),
                       fbits(r->fog_table[3]), t);
         for (i = 0; i < 32; i++) {
-            if ((i & 7) == 0 && !VcrDdRoom(pd, 8))
+            if ((i & 7) == 0 && !VcrDd3dRoom(pd, 8))
                 return FALSE;
             w3(pd, V3D_FOGTABLE + 4 * i, vcr_fog_reg(t, (int)i));
         }
         memcpy(pd->fog_loaded, r->fog_table, sizeof pd->fog_loaded);
         pd->fog_valid = 1;
-        if (!VcrDdRoom(pd, 4))
+        if (!VcrDd3dRoom(pd, 4))
             return FALSE;
     }
     /* a compressed texture (VSA-100, Diag\\D3DBigTex bit 1): 3dfx's h5 Glide
@@ -112,7 +110,7 @@ BOOL VcrDd3dState(VCR_PDEV *pd, const vcr3d_regs *r)
      * each such switch. Never on a Voodoo3: nothing sets TM_COMPRESSED there */
     if ((r->textured && (r->textureMode & TM_COMPRESSED)) ||
         (r->textured1 && (r->textureMode1 & TM_COMPRESSED))) {
-        if (!VcrDdRoom(pd, 5))
+        if (!VcrDd3dRoom(pd, 5))
             return FALSE;
         w3(pd, V3D_TMU0 + V3D_TMU1 + V3D_NOPCMD, 0);
     }
@@ -123,7 +121,7 @@ BOOL VcrDd3dState(VCR_PDEV *pd, const vcr3d_regs *r)
         w3(pd, V3D_TMU0 + V3D_TEXBASEADDR, r->texBaseAddr);
     }
     if (r->textured1) {
-        if (!VcrDdRoom(pd, 4))
+        if (!VcrDd3dRoom(pd, 4))
             return FALSE;
         w3(pd, V3D_TMU1 + V3D_TEXTUREMODE, r->textureMode1);
         w3(pd, V3D_TMU1 + V3D_TLOD, r->tLOD1);
@@ -159,7 +157,7 @@ BOOL VcrDd3dClear(VCR_PDEV *pd, const vcr3d_target *t, ULONG what, ULONG argb, U
     zv = t->fmt == VCR_RT_32 ? (ULONG)(z * 16777215.0f + 0.5f) : (ULONG)(z * 65535.0f + 0.5f);
     if (zv > vcr_rt_zmax(t->fmt))
         zv = vcr_rt_zmax(t->fmt);
-    if (!VcrDdRoom(pd, 3))
+    if (!VcrDd3dRoom(pd, 3))
         return FALSE;
     w3(pd, V3D_FBZMODE, mode);
     w3(pd, V3D_C1, argb);
@@ -170,13 +168,13 @@ BOOL VcrDd3dClear(VCR_PDEV *pd, const vcr3d_target *t, ULONG what, ULONG argb, U
         LONG b = rc[i].bottom > (LONG)t->height ? (LONG)t->height : rc[i].bottom;
         if (r <= l || b <= tp)
             continue;
-        if (!VcrDdRoom(pd, 3))
+        if (!VcrDd3dRoom(pd, 3))
             return FALSE;
         w3(pd, V3D_CLIPLEFTRIGHT, ((ULONG)l << 16) | (ULONG)r);
         w3(pd, V3D_CLIPBOTTOMTOP, ((ULONG)tp << 16) | (ULONG)b);
         w3(pd, V3D_FASTFILLCMD, 0);
     }
-    if (!VcrDdRoom(pd, 2))
+    if (!VcrDd3dRoom(pd, 2))
         return FALSE;
     w3(pd, V3D_CLIPLEFTRIGHT, t->width & 0xfff);
     w3(pd, V3D_CLIPBOTTOMTOP, t->height & 0xfff);
@@ -186,44 +184,136 @@ BOOL VcrDd3dClear(VCR_PDEV *pd, const vcr3d_target *t, ULONG what, ULONG argb, U
 
 /* ---- triangles ------------------------------------------------------------------------ */
 
-static BOOL vertex(VCR_PDEV *pd, const vcr3d_draw *d, const UCHAR *v)
+/* A vertex is BUILT, then EMITTED (designs G48/G58, the "vertex diet"): the
+ * builder makes the (register, value) list of one vertex and the command
+ * after it; the emitter writes the list. With Diag\\D3DFastSetup 0 the two
+ * together are the proven vertex(), write for write: VcrDd3dRoom(9/12/15) -
+ * VcrDdRoom's own loop - then sVx, sVy, the four colour floats, sVz, sOowfbi
+ * [, sOow0 sSow0 sTow0] [, sOow1 sSow1 sTow1], then sBeginTriCMD or
+ * sDrawTriCMD (tests/python/test_vcr_kmd_fastsetup.py runs both against the
+ * build before this, c41a4608, and compares every register write and status
+ * read). One builder with switchable branches, not a second copy of
+ * vertex(): G49, G25, G23 and G92 all change what a vertex sends, and two
+ * copies would drift. */
+typedef struct vtx_seq {
+    vcr_regw   *w;
+    ULONG       n;
+} vtx_seq;
+
+static void wu(vtx_seq *q, ULONG off, ULONG v)
+{
+    q->w[q->n].off = off;
+    q->w[q->n].val = v;
+    q->n++;
+}
+
+static void wf(vtx_seq *q, ULONG off, float f)
+{
+    union { float f; ULONG u; } x;
+    x.f = f;
+    wu(q, off, x.u);
+}
+
+/* one vertex and the command after it, in the setup unit's order
+ * (include/vcr_vtxplan.h vcr_vtx_layout): exactly the parameters d->sm - the
+ * sSetupMode VcrDd3dState sent, decided in vcrdd_d3d.c vtx_plan() - names.
+ * With D3DFastSetup 0, sm is RGB|A|Z|WFBI plus W0|ST0 exactly when
+ * d->textured and W1|ST1 exactly when d->textured1 (prepare()), so these are
+ * the proven writes. Returns the count: d->vwords + 1 */
+static ULONG vertex_seq(const vcr3d_draw *d, const UCHAR *v, ULONG cmd, vcr_regw *w)
 {
     const float *p = (const float *)v;          /* x, y, z, rhw: D3DFVF_XYZRHW */
     float oow = p[3];
+    ULONG sm = d->sm;
     ULONG argb = d->diff_off ? *(const ULONG *)(v + d->diff_off) : 0xffffffffu;
-    if (!VcrDdRoom(pd, 9 + (d->textured ? 3 : 0) + (d->textured1 ? 3 : 0)))
-        return FALSE;
-    wf(pd, V3D_SVX, p[0] + d->xy_bias);
-    wf(pd, V3D_SVY, p[1] + d->xy_bias);
-    /* The colour as four FLOATS (0..255), as 3dfx's h5 Glide feeds the setup
-     * unit (built GLIDE_PACKED_RGB=0: sRed/sGreen/sBlue/sAlpha, gxdraw.c);
-     * the vendor's D3D HAL sends the packed D3DCOLOR, and both work. (A
-     * gouraud failure on .124 was blamed on sARGB first; it was the missing
-     * PARMADJUST - vcrdd_d3d.c compute_regs.) */
-    wf(pd, V3D_SRED, (float)((argb >> 16) & 0xff));
-    wf(pd, V3D_SGREEN, (float)((argb >> 8) & 0xff));
-    wf(pd, V3D_SBLUE, (float)(argb & 0xff));
-    wf(pd, V3D_SALPHA, (float)(argb >> 24));
-    wf(pd, V3D_SVZ, p[2] * d->z_scale);
-    if (d->fog_vertex) {
-        /* the fog factor rides in the specular alpha (255 = no fog): the
-         * chip's fog table is a ramp, and 1/W is chosen to land on it */
-        ULONG sa = (*(const ULONG *)(v + d->spec_off)) >> 24;
-        wf(pd, V3D_SOOWFBI, vcr_fog_ramp_oow(1.0f - (float)sa * (1.0f / 255.0f)));
+    vtx_seq q;
+    q.w = w;
+    q.n = 0;
+    wf(&q, V3D_SVX, p[0] + d->xy_bias);
+    wf(&q, V3D_SVY, p[1] + d->xy_bias);
+    if (d->packed) {
+        /* Diag\\D3DFastSetup bit 0 (G58 part A): ONE write, the raw D3DCOLOR -
+         * sARGB is A R G B in bits 31:0, D3DCOLOR's own layout (spec 8.61), as
+         * 3dfx's NT V5 HAL sends it; and it reaches the FBI and the TMUs,
+         * where sRed..sAlpha reach the FBI only (spec register table) */
+        if (sm & (SM_RGB | SM_A))
+            wu(&q, V3D_SARGB, argb);
     } else {
-        wf(pd, V3D_SOOWFBI, oow);
+        /* The colour as four FLOATS (0..255), as 3dfx's h5 Glide feeds the
+         * setup unit (built GLIDE_PACKED_RGB=0: sRed/sGreen/sBlue/sAlpha,
+         * gxdraw.c); the vendor's D3D HAL sends the packed D3DCOLOR, and both
+         * work. (A gouraud failure on .124 was blamed on sARGB first; it was
+         * the missing PARMADJUST - vcrdd_d3d.c compute_regs.) */
+        if (sm & SM_RGB) {
+            wf(&q, V3D_SRED, (float)((argb >> 16) & 0xff));
+            wf(&q, V3D_SGREEN, (float)((argb >> 8) & 0xff));
+            wf(&q, V3D_SBLUE, (float)(argb & 0xff));
+        }
+        if (sm & SM_A)
+            wf(&q, V3D_SALPHA, (float)(argb >> 24));
     }
-    if (d->textured) {
+    if (sm & SM_Z)
+        wf(&q, V3D_SVZ, p[2] * d->z_scale);
+    if (sm & SM_WFBI) {
+        if (d->fog_vertex) {
+            /* the fog factor rides in the specular alpha (255 = no fog): the
+             * chip's fog table is a ramp, and 1/W is chosen to land on it */
+            ULONG sa = (*(const ULONG *)(v + d->spec_off)) >> 24;
+            wf(&q, V3D_SOOWFBI, vcr_fog_ramp_oow(1.0f - (float)sa * (1.0f / 255.0f)));
+        } else {
+            wf(&q, V3D_SOOWFBI, oow);
+        }
+    }
+    if (sm & SM_W0)
+        wf(&q, V3D_SOOW0, oow);
+    if (sm & SM_ST0) {
         const float *uv = (const float *)(v + d->tex_off);
-        wf(pd, V3D_SOOW0, oow);
-        wf(pd, V3D_SSOW0, uv[0] * d->s_scale * oow);
-        wf(pd, V3D_STOW0, uv[1] * d->t_scale * oow);
+        wf(&q, V3D_SSOW0, uv[0] * d->s_scale * oow);
+        wf(&q, V3D_STOW0, uv[1] * d->t_scale * oow);
     }
-    if (d->textured1) {
+    /* Diag\\D3DFastSetup bit 4 (G58 part B) clears W1 in sm: TMU1 then takes
+     * W0 - which this HAL always made the same rhw anyway */
+    if (sm & SM_W1)
+        wf(&q, V3D_SOOW1, oow);
+    if (sm & SM_ST1) {
         const float *uv = (const float *)(v + d->tex1_off);
-        wf(pd, V3D_SOOW1, oow);
-        wf(pd, V3D_SSOW1, uv[0] * d->s_scale1 * oow);
-        wf(pd, V3D_STOW1, uv[1] * d->t_scale1 * oow);
+        wf(&q, V3D_SSOW1, uv[0] * d->s_scale1 * oow);
+        wf(&q, V3D_STOW1, uv[1] * d->t_scale1 * oow);
+    }
+    wu(&q, cmd, 0);
+    return q.n;
+}
+
+/* one built vertex to the chip. Diag\\D3DFastSetup bit 1 clear (the default):
+ * the proven transport - one room check for all n, then the n writes. Set
+ * (G48, include/vcr_fifocredit.h): the PCI FIFO's free count as credit - the
+ * whole vertex out of it when it holds n, else a write at a time, a status
+ * read only when it has run out (a read in the middle of a vertex changes
+ * nothing for the chip: the entries are independent register writes, and the
+ * fog table load already reads part-way through). VCR_FS_VERIFY: one checked
+ * read before every vertex. Every take is VcrDd3dRoom's, bounded by SPIN_CAP */
+static BOOL emit(VCR_PDEV *pd, const vcr_regw *w, ULONG n)
+{
+    ULONG i;
+    if (!(pd->d3d_fast & VCR_FS_CREDIT)) {
+        if (!VcrDd3dRoom(pd, n))
+            return FALSE;
+        for (i = 0; i < n; i++)
+            w3(pd, w[i].off, w[i].val);
+        return TRUE;
+    }
+    if (pd->d3d_fast & VCR_FS_VERIFY) {
+        if (!VcrDd3dRoom(pd, 0))
+            return FALSE;
+    } else if (vcr_cr_charge(&pd->cr, n)) {
+        for (i = 0; i < n; i++)
+            w3(pd, w[i].off, w[i].val);
+        return TRUE;
+    }
+    for (i = 0; i < n; i++) {
+        if (!vcr_cr_charge(&pd->cr, 1) && !VcrDd3dRoom(pd, 1))
+            return FALSE;
+        w3(pd, w[i].off, w[i].val);
     }
     return TRUE;
 }
@@ -231,15 +321,13 @@ static BOOL vertex(VCR_PDEV *pd, const vcr3d_draw *d, const UCHAR *v)
 BOOL VcrDd3dTriangle(VCR_PDEV *pd, const vcr3d_draw *d, const UCHAR *a, const UCHAR *b,
                      const UCHAR *c)
 {
-    if (!vertex(pd, d, a))
+    vcr_regw w[VCR_VTX_SEQ_MAX];
+    if (!emit(pd, w, vertex_seq(d, a, V3D_SBEGINTRICMD, w)))
         return FALSE;
-    w3(pd, V3D_SBEGINTRICMD, 0);
-    if (!vertex(pd, d, b))
+    if (!emit(pd, w, vertex_seq(d, b, V3D_SDRAWTRICMD, w)))
         return FALSE;
-    w3(pd, V3D_SDRAWTRICMD, 0);
-    if (!vertex(pd, d, c))
+    if (!emit(pd, w, vertex_seq(d, c, V3D_SDRAWTRICMD, w)))
         return FALSE;
-    w3(pd, V3D_SDRAWTRICMD, 0);
     pd->g2d_busy = 1;
     return TRUE;
 }
@@ -259,7 +347,7 @@ BOOL VcrDd3dTriangle(VCR_PDEV *pd, const vcr3d_draw *d, const UCHAR *a, const UC
 BOOL VcrDd3dTexFlush(VCR_PDEV *pd, ULONG base, ULONG addr)
 {
     ULONG lin = pd->tex_ext ? vcr_tex_unmunge(base) : base;
-    if (!VcrDdRoom(pd, 7))
+    if (!VcrDd3dRoom(pd, 7))
         return FALSE;
     *(volatile ULONG *)(pd->pjRegs + 0x100070) = 0x100;         /* 2D: NOP | GO */
     w3(pd, V3D_TEXBASEADDR, ~base & 0x00fffff0u);               /* chip field 0: every TMU */
@@ -325,8 +413,10 @@ static ULONG r3(VCR_PDEV *pd, ULONG off)
  * learned at init, not assumed, and a request for 22 could spin into a give-up
  * on a FIFO that reports fewer - so 3 status reads. No idle pre-check: unlike
  * the reset at a release, this runs on a chip the HAL is about to draw on
- * anyway, through the same transport and the same give-up (VcrDdRoom: bounded,
- * acceleration off - or, with the FIFO guard, the engine reset - and FALSE).
+ * anyway, through the same transport and the same give-up (VcrDd3dRoom -
+ * VcrDdRoom's loop unless D3DFastSetup bit 1 is set: bounded, acceleration off
+ * - or, with the FIFO guard, the engine reset - and FALSE). Each chunk asks
+ * for exactly the writes it makes, so under the credit it is one take each.
  * A Banshee/Voodoo3 gets nothing, and the caller never asks there. */
 BOOL VcrDd3dBaseline(VCR_PDEV *pd)
 {
@@ -335,7 +425,7 @@ BOOL VcrDd3dBaseline(VCR_PDEV *pd)
     if (!n)
         return TRUE;
     for (i = 0; i < n; i++) {
-        if ((i & 7) == 0 && !VcrDdRoom(pd, n - i < 8 ? n - i : 8))
+        if ((i & 7) == 0 && !VcrDd3dRoom(pd, n - i < 8 ? n - i : 8))
             return FALSE;
         w3(pd, w[i].off, w[i].val);
     }

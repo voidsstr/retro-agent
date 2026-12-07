@@ -145,7 +145,9 @@ def test_a_compressed_texture_idles_the_tmus_before_its_state():
     assert nop in st
     assert st.index("TM_COMPRESSED") < st.index(nop) < \
         st.index("w3(pd, V3D_TMU0 + V3D_TEXTUREMODE, r->textureMode);")
-    assert "VcrDdRoom(pd, 5)" in st[st.index("TM_COMPRESSED"):st.index(nop)]
+    # the room for the nop + 4 texture writes: VcrDd3dRoom since 2026-12-07 (the
+    # 3D emitters' entry, D3DFastSetup/G48) - VcrDdRoom's loop when bit 1 is clear
+    assert "VcrDd3dRoom(pd, 5)" in st[st.index("TM_COMPRESSED"):st.index(nop)]
 
 
 def test_compressed_texblt_is_bounded_by_both_levels_and_video_memory():

@@ -84,6 +84,10 @@ static void wr(VCR_PDEV *pd, ULONG off, ULONG v)
 
 static void give_up(VCR_PDEV *pd, ULONG why, ULONG status)
 {
+    /* the Direct3D credit (G48) dies with the engine: whatever follows - the
+     * guard's reset, or acceleration off - nothing may be written on it.
+     * A store, no register traffic; 0 already with D3DFastSetup bit 1 clear */
+    vcr_cr_drop(&pd->cr);
     /* the stale command FIFO guard (G01): a stall that is the command
      * stream's - CMD0/CMD1 busy in the status - goes to the guard, at most
      * VCR_FG_MAX_RECOVERIES times per PDEV. A reset that worked drops only
@@ -108,8 +112,12 @@ static void give_up(VCR_PDEV *pd, ULONG why, ULONG status)
     pd->g2d_ok = 0;
 }
 
-/* room for n register writes in the PCI FIFO (the 3D engine uses it too) */
-BOOL VcrDdRoom(VCR_PDEV *pd, ULONG n)
+/* room for n register writes in the PCI FIFO: status reads until status[4:0]
+ * says n are free - the loop VcrDdRoom was proven with, read for read, now
+ * shared by the 2D writers (VcrDdRoom) and the 3D emitters' proven path
+ * (VcrDd3dRoom with Diag\\D3DFastSetup bit 1 clear). k: the 3D emitters'
+ * counters (pd->cr), NULL for 2D - CPU-side adds, no register traffic */
+static BOOL room_loop(VCR_PDEV *pd, ULONG n, vcr_credit *k)
 {
     ULONG i, s = 0;
     vcr_cyc t0 = 0;
@@ -124,6 +132,11 @@ BOOL VcrDdRoom(VCR_PDEV *pd, ULONG n)
     for (i = 0; i < SPIN_CAP; i++) {
         s = rd(pd, 0);
         if ((s & ST_FIFO_FREE) >= n) {
+            if (k) {
+                k->reads += i + 1;
+                k->waits += i;
+                k->entries += n;
+            }
             if (pd->prof_on) {
                 pd->prof.room_reads += i + 1;
                 vcr_prof_add(&pd->prof, VCR_PROF_ROOM, vcr_rdtsc() - t0);
@@ -131,7 +144,77 @@ BOOL VcrDdRoom(VCR_PDEV *pd, ULONG n)
             return TRUE;
         }
     }
+    if (k)
+        k->reads += SPIN_CAP;
     give_up(pd, 1, s);
+    return FALSE;
+}
+
+/* room for n register writes in the PCI FIFO - the 2D engine's, the text
+ * path's and the Glide release reset's. Any writer here puts entries in the
+ * FIFO the Direct3D credit knows nothing of, so the credit goes FIRST (G48;
+ * a store - and the credit is 0 anyway with D3DFastSetup bit 1 clear) */
+BOOL VcrDdRoom(VCR_PDEV *pd, ULONG n)
+{
+    vcr_cr_drop(&pd->cr);
+    return room_loop(pd, n, NULL);
+}
+
+/* VCR_FS_VERIFY: a status read found fewer empty entries than the credit
+ * claims (vcr_cr_honest) - one of our call sites wrote more than it charged,
+ * or another writer was there (another thread's LFB writes while this call
+ * was preempted, design G48 section 8). Counted; the first four of a PDEV
+ * logged. The read is acted on either way: the refill re-bases on it */
+static void credit_miss(VCR_PDEV *pd, ULONG s)
+{
+    pd->cr.misses++;
+    if (pd->cr.misses <= 4)
+        VcrDd(VCR_LV_WARN, VCR_EV_DD_D3D, 36, s, pd->cr.credit, pd->cr.held,
+              "FIFO credit miss %u: status %x (%u free) < credit %u + reserve %u",
+              pd->cr.misses, s, s & ST_FIFO_FREE, pd->cr.credit, pd->cr.held);
+}
+
+/* room for n register writes from the 3D emitters (vcrdd_3d.c), and only
+ * them. Diag\\D3DFastSetup bit 1 clear (the default): room_loop, exactly
+ * VcrDdRoom's reads, give-up and n - the proven path. Armed (G48,
+ * include/vcr_fifocredit.h): n entries out of the credit with no read; when it
+ * has run out, status reads until n fit above the reserve, the rest of what
+ * one read found becoming the credit - SPIN_CAP reads at most, then the same
+ * give-up. With VCR_FS_VERIFY every take reads, and checks the credit against
+ * what it finds before acting on it. The profile counters (D3DFeat bit 1)
+ * count these reads and their wait in both modes */
+BOOL VcrDd3dRoom(VCR_PDEV *pd, ULONG n)
+{
+    ULONG i, s = 0, fast = pd->d3d_fast;
+    vcr_cyc t0 = 0;
+    if (!(fast & VCR_FS_CREDIT))
+        return room_loop(pd, n, &pd->cr);       /* the proven path, read for read */
+    /* a give-up stops everything, as on the proven path (give_up dropped the
+     * credit too: nothing is ever charged on a given-up engine) */
+    if (!pd->g2d_ok) {
+        vcr_cr_drop(&pd->cr);
+        return FALSE;
+    }
+    if (!(fast & VCR_FS_VERIFY) && vcr_cr_charge(&pd->cr, n))
+        return TRUE;                            /* no read */
+    if (pd->prof_on)                            /* D3DFeat bit 1: the clock only */
+        t0 = vcr_rdtsc();
+    for (i = 0; i < SPIN_CAP; i++) {
+        s = rd(pd, 0);
+        if (i == 0 && (fast & VCR_FS_VERIFY) && !vcr_cr_honest(&pd->cr, s & ST_FIFO_FREE))
+            credit_miss(pd, s);
+        if (vcr_cr_refill(&pd->cr, s & ST_FIFO_FREE, n)) {
+            pd->cr.reads += i + 1;
+            pd->cr.waits += i;
+            if (pd->prof_on) {
+                pd->prof.room_reads += i + 1;
+                vcr_prof_add(&pd->prof, VCR_PROF_ROOM, vcr_rdtsc() - t0);
+            }
+            return TRUE;
+        }
+    }
+    pd->cr.reads += SPIN_CAP;
+    give_up(pd, 1, s);                          /* the same give-up, reason and line as ever */
     return FALSE;
 }
 
@@ -147,6 +230,12 @@ void VcrDd2dSync(VCR_PDEV *pd)
 {
     ULONG i, s = 0, idle = 0;
     vcr_cyc t0 = 0;
+    /* the Direct3D credit (G48) goes FIRST, before the early return: a sync
+     * precedes every CPU access to video memory, and the CPU's LFB writes take
+     * PCI FIFO entries too (the spec's pciInit0: "writes in the PCI fifo ...
+     * flushed out to the frame buffer") - TEXBLT's copy into a texture inside
+     * a DrawPrimitives2 call is one. A store; 0 anyway with bit 1 clear */
+    vcr_cr_drop(&pd->cr);
     if (!pd->g2d_busy)
         return;
     if (pd->prof_on)            /* D3DFeat bit 1: the clock only, nothing else */
@@ -559,11 +648,13 @@ void VcrDdEngineWasReset(VCR_PDEV *pd, ULONG idle)
     ULONG full;
     pd->fog_valid = 0;
     pd->g2d_busy = 0;
+    vcr_cr_drop(&pd->cr);           /* the Direct3D credit (G48) was the old FIFO's */
     if (idle && pd->pjRegs) {
         full = fifo_free_when_empty(pd);
         if (full)
             pd->g2d_fifo_full = full;
     }
+    pd->cr.full = pd->g2d_fifo_full;
     g_vcr_eng_resets++;
 }
 
@@ -793,6 +884,41 @@ ULONG VcrDdFifoEscape(VCR_PDEV *pd, ULONG cjIn, PVOID pvIn, ULONG cjOut, PVOID p
     return got;
 }
 
+/* Diag\\D3DFastSetup (designs G48/G58, include/vcr_ioctl.h VCR_FS_*), armed
+ * once the register window is mapped and the engine judged usable: the
+ * IMPLEMENTED bits only (a reserved G49 / G58 part C bit armed on this build
+ * does nothing), VERIFY and NORESERVE only with the credit itself, and
+ * nothing at all on an engine that is off. Any chip: the setup unit, sARGB
+ * (0x26c in the GPL h3 and h5 h3regs.h alike) and status[4:0] are the
+ * Banshee's, the Voodoo3's and the VSA-100's. The credit's reserve is the PCI
+ * FIFO low-water mark the chip HOLDS - pciInit0 read back, bits 6:2 on a
+ * VSA-100 (the miniport programs 10, Diag\\PciLowThresh) and 5:2 on a
+ * Banshee/Voodoo3 (h3 h3defs.h SST_PCI_LOWTHRESH = 0xF << 2; the BIOS's
+ * value, the miniport leaves it) - and that register is read ONLY when the
+ * credit is armed: with bit 1 clear this adds no register access at all.
+ * Glide never moves the mark (minihwc's pciInit0 writes keep bits 6:2). One
+ * line, 513 what 33: b = the bits armed, c = the word as read (c & ~b: the
+ * bits this build does not act on), d = the reserve. The text names the
+ * armed bits, so it fits the ring's 95 characters whatever the word */
+static void fast_arm(VCR_PDEV *pd, ULONG word)
+{
+    ULONG fast = pd->g2d_ok ? word & VCR_FS_IMPLEMENTED : 0;
+    if (!(fast & VCR_FS_CREDIT))
+        fast &= ~(VCR_FS_VERIFY | VCR_FS_NORESERVE);
+    vcr_cr_drop(&pd->cr);
+    pd->cr.full = pd->g2d_fifo_full;
+    pd->cr.reserve = 0;
+    if ((fast & VCR_FS_CREDIT) && !(fast & VCR_FS_NORESERVE))
+        pd->cr.reserve = (rd(pd, VCR_R_PCIINIT0) >> VCR_PI0_LOWTHRESH_SHIFT) &
+                         (pd->napalm ? 0x1fu : 0x0fu);
+    pd->d3d_fast = fast;
+    VcrDd(VCR_LV_INFO, VCR_EV_DD_D3D, 33, fast, word, pd->cr.reserve,
+          "armed: Diag\\D3DFastSetup %x - FIFO credit %s, reserve %u, verify %s, sARGB %s, "
+          "TMU1 W=W0 %s", fast, (fast & VCR_FS_CREDIT) ? "ON" : "off", pd->cr.reserve,
+          (fast & VCR_FS_VERIFY) ? "ON" : "off", (fast & VCR_FS_PACKED) ? "ON" : "off",
+          (fast & VCR_FS_W1SHARE) ? "ON" : "off");
+}
+
 /* the registers, from the miniport - Voodoo only (the Bochs test backend
  * has no engine, and answers ERROR_INVALID_FUNCTION) */
 void VcrDd2dInit(VCR_PDEV *pd)
@@ -801,7 +927,7 @@ void VcrDd2dInit(VCR_PDEV *pd)
     VIDEO_PUBLIC_ACCESS_RANGES r;
     vcr_info info;
     DWORD rc;
-    ULONG safe, feat;
+    ULONG safe, feat, fastword = 0;
     pd->pjRegs = NULL;
     pd->g2d_ok = pd->g2d_busy = 0;
     pd->text_off = 1;               /* engine text only when the miniport says so */
@@ -811,6 +937,7 @@ void VcrDd2dInit(VCR_PDEV *pd)
     pd->d3d_base = 0;               /* and the Direct3D baseline (G03) */
     pd->flip_wait = 0;              /* and the Direct3D flip wait (D3DSafe bit 4) */
     pd->trt = 0;                    /* and tiled render targets (D3DFeat bit 0) */
+    pd->d3d_fast = 0;               /* and the vertex transport (D3DFastSetup: fast_arm) */
     if (!VcrIoctl(pd->hDriver, IOCTL_VCR_INFO, NULL, 0, &info, sizeof info, NULL)) {
         pd->g2d_disabled = (info.flags & VCR_INFO_F_NO_ACCEL2D) ? 1 : 0;
         pd->d3d_disabled = (info.flags & VCR_INFO_F_NO_D3D) ? 1 : 0;
@@ -873,6 +1000,11 @@ void VcrDd2dInit(VCR_PDEV *pd)
         vcr_prof_stop(&pd->prof);
         if (pd->prof_on)                /* VcrDd times its IOCTLs for the report */
             g_vcr_prof_any = 1;
+        /* Diag\\D3DFastSetup (G48/G58): the word only, here - an appended
+         * field, so an older miniport's shorter vcr_info arms nothing. It is
+         * armed (fast_arm) once the register window below is mapped: the
+         * credit's reserve is read from the chip */
+        fastword = VCR_INFO_HAS(info, d3d_fastsetup) ? info.d3d_fastsetup : 0;
         if (safe || feat)
             VcrDd(VCR_LV_INFO, VCR_EV_DD_ENGINE, VCR_DDE_ARMED, safe, feat,
                   safe & ~VCR_D3DSAFE_IMPLEMENTED,
@@ -897,6 +1029,8 @@ void VcrDd2dInit(VCR_PDEV *pd)
           pd->g2d_ok, "2D engine %s (registers at %p, FIFO free when empty %u)",
           pd->g2d_ok ? "on" : pd->g2d_disabled ? "off by registry" : "off: FIFO reads full",
           pd->pjRegs, pd->g2d_fifo_full);
+    if (fastword)                       /* absent (the default): nothing read, nothing logged */
+        fast_arm(pd, fastword);
     if (pd->g2d_ok && !pd->text_off && !pd->text_mask)
         pd->text_mask = (PUCHAR)EngAllocMem(0, VCR_TEXT_MASK_BYTES, VCRDD_TAG);
     if (pd->g2d_ok)

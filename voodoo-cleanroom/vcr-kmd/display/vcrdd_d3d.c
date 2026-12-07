@@ -41,6 +41,7 @@
 #include "../include/vcr_3dseq.h"      /* the Direct3D baseline's residue rule (G03) */
 #include "../include/vcr_legacyrs.h"
 #include "../include/vcr_tiledrt.h"     /* tiled render targets (D3DFeat bit 0) */
+#include "../include/vcr_vtxplan.h"     /* what a vertex carries (D3DFastSetup bits 0, 4) */
 
 /* the DX5 execute buffer's last instruction (d3dtypes.h D3DOP_EXIT) */
 #define VCR_D3DOP_EXIT 11
@@ -83,6 +84,12 @@ typedef struct vcr_d3dctx {
     /* the Direct3D baseline (G03, baseline()): the baselines this context's
      * calls wrote, and whether its first one read the residue (once) */
     ULONG               baselines, residue_read;
+    /* the vertex transport (Diag\\D3DFastSetup, G48/G58; fast_log()): the
+     * setup dwords its triangles sent - 3 x (vwords + 1) each, saturating -
+     * and the PDEV's FIFO counters (pd->cr) when it was created, so its
+     * context-gone lines say what THIS context cost */
+    ULONG               payload;
+    ULONG               cr_reads0, cr_waits0, cr_entries0, cr_misses0;
 } vcr_d3dctx;
 
 typedef struct handle_ent {
@@ -1255,6 +1262,10 @@ static DWORD APIENTRY D3d_ContextCreate(LPD3DNTHAL_CONTEXTCREATEDATA p)
     g_ctx[i].rt = p->lpDDSLcl;
     g_ctx[i].zb = p->lpDDSZLcl;
     g_ctx[i].eng_resets_seen = g_vcr_eng_resets;    /* nothing sent yet to re-send */
+    g_ctx[i].cr_reads0 = pd->cr.reads;              /* D3DFastSetup: this context's FIFO */
+    g_ctx[i].cr_waits0 = pd->cr.waits;              /* counts start here (fast_log) */
+    g_ctx[i].cr_entries0 = pd->cr.entries;
+    g_ctx[i].cr_misses0 = pd->cr.misses;
     ctx_defaults(&g_ctx[i]);
     bits = target_of(&g_ctx[i]);
     if (in_vidmem(g_ctx[i].rt) && !g_ctx[i].target.fmt) {
@@ -1277,6 +1288,31 @@ static DWORD APIENTRY D3d_ContextCreate(LPD3DNTHAL_CONTEXTCREATEDATA p)
     return DDHAL_DRIVER_HANDLED;
 }
 
+/* Diag\\D3DFastSetup (G48/G58) or the profile counters (D3DFeat bit 1) armed:
+ * what this context's vertex transport cost - the 3D emitters' status reads
+ * (the reads that found too little room), the FIFO entries they reserved and,
+ * with VCR_FS_VERIFY, the credit misses (513 what 34); and the setup dwords
+ * its triangles carried (513 what 35) - the post-condition of the switch: a
+ * ring that says bits 0x11 are armed while a two-stage triangle sends 45
+ * dwords says the arming is broken. Per triangle, divide by the triangles of
+ * the "context N gone" line before them (the host divides: no 64-bit
+ * division here). Both lines unarmed: nothing, the ring is what it was */
+static void fast_log(vcr_d3dctx *c)
+{
+    VCR_PDEV *pd = c->pd;
+    ULONG id = (ULONG)(c - g_ctx) + 1;
+    if (!pd || !(pd->d3d_fast || pd->prof_on))
+        return;
+    VcrDd(VCR_LV_INFO, VCR_EV_DD_D3D, 34, id, pd->cr.reads - c->cr_reads0,
+          pd->cr.entries - c->cr_entries0,
+          "context %u FIFO: %u reads, %u waits, %u entries, %u misses", id,
+          pd->cr.reads - c->cr_reads0, pd->cr.waits - c->cr_waits0,
+          pd->cr.entries - c->cr_entries0, pd->cr.misses - c->cr_misses0);
+    VcrDd(VCR_LV_INFO, VCR_EV_DD_D3D, 35, id, c->payload, c->tris,
+          "context %u payload: %u setup words for %u triangles (D3DFastSetup %x)", id,
+          c->payload, c->tris, pd->d3d_fast);
+}
+
 static void ctx_free(vcr_d3dctx *c)
 {
     /* the Direct3D baseline (G03), armed: its count, right after the
@@ -1296,6 +1332,7 @@ static void ctx_free(vcr_d3dctx *c)
               (ULONG)(c - g_ctx) + 1, 0,
               "context %u gone after %u call(s) skipped: a Glide command FIFO was on",
               (ULONG)(c - g_ctx) + 1, c->fifo_skipped);
+    fast_log(c);                /* D3DFastSetup / D3DFeat bit 1; unarmed: one test */
     if (c->pd)
         VcrDd2dSync(c->pd);
     if (c->pd && c->pd->trt)    /* tiled targets: the last image to DirectDraw's memory */
@@ -1544,6 +1581,26 @@ static void flip_check(dp2walk *w)
         VcrDdFlipWaitTarget(w->c->pd, w->c->target.rt_off);
 }
 
+/* Diag\\D3DFastSetup bits 0 and 4 (G58 parts A and B, include/vcr_vtxplan.h):
+ * the parameters this draw sets up and how its colour travels, decided in the
+ * ONE place every state send passes - prepare(), right before VcrDd3dState -
+ * so the sSetupMode the chip is given and the payload vertex_seq() sends
+ * cannot disagree. With the bits clear vcr_vtx_setup returns its input: sm is
+ * compute_regs' bits as prepare() left them, packed 0, vwords 8/11/14 - the
+ * proven vertex. f.tmu_own_w is 0: no texture here is projected (G92 sets it) */
+static void vtx_plan(dp2walk *w)
+{
+    vcr_d3dctx *c = w->c;
+    ULONG fast = c->pd->d3d_fast;
+    vcr_vtx_facts f;
+    f.wfbi_is_rhw = !w->d.fog_vertex;
+    f.tmu_own_w = 0;
+    c->regs.setupMode = vcr_vtx_setup(c->regs.setupMode, fast, &f);
+    w->d.sm = c->regs.setupMode & VCR_SM_PARAMS;
+    w->d.packed = (fast & VCR_FS_PACKED) != 0;
+    w->d.vwords = vcr_vtx_words(w->d.sm, w->d.packed);
+}
+
 static BOOL prepare(dp2walk *w)
 {
     vcr_d3dctx *c = w->c;
@@ -1591,10 +1648,20 @@ static BOOL prepare(dp2walk *w)
     w->d.fog_vertex = c->fog_vertex && w->d.spec_off;
     if (c->fog_vertex && !w->d.spec_off)
         c->regs.fogMode = 0;            /* vertex fog without a factor: none */
+    vtx_plan(w);                        /* D3DFastSetup bits 0, 4: sm, packed, vwords */
     if (!VcrDd3dTarget(c->pd, &c->target) || !VcrDd3dState(c->pd, &c->regs))
         return FALSE;
     w->prepared = 1;
     return TRUE;
+}
+
+/* the setup dwords a sent triangle carried (fast_log's payload line):
+ * 3 x (vwords + 1), saturating - a 26 M-triangle Halo session at 45 a
+ * triangle is 1.17 G, which still fits */
+static void payload(dp2walk *w)
+{
+    ULONG add = 3 * (w->d.vwords + 1);
+    w->c->payload = w->c->payload > 0xffffffffu - add ? 0xffffffffu : w->c->payload + add;
 }
 
 static void tri(dp2walk *w, ULONG a, ULONG b, ULONG cc)
@@ -1604,6 +1671,7 @@ static void tri(dp2walk *w, ULONG a, ULONG b, ULONG cc)
     if (VcrDd3dTriangle(w->c->pd, &w->d, w->vb + a * w->stride, w->vb + b * w->stride,
                         w->vb + cc * w->stride)) {
         w->c->tris++;
+        payload(w);
         if (w->c->pd->prof_on)          /* D3DFeat bit 1 */
             w->c->pd->prof.tris++;
     }
@@ -1613,6 +1681,7 @@ static const UCHAR *imm_tri(dp2walk *w, const UCHAR *v0, const UCHAR *v1, const 
 {
     if (prepare(w) && VcrDd3dTriangle(w->c->pd, &w->d, v0, v1, v2)) {
         w->c->tris++;
+        payload(w);
         if (w->c->pd->prof_on)          /* D3DFeat bit 1 */
             w->c->pd->prof.tris++;
     }
@@ -2083,6 +2152,12 @@ static DWORD APIENTRY D3d_DrawPrimitives2(LPD3DNTHAL_DRAWPRIMITIVES2DATA p)
     ULONG diff = 0, tex = 0, spec = 0, nsets = 0;
     HRESULT hr;
 
+    /* the Direct3D credit (D3DFastSetup bit 1, G48) is earned and spent INSIDE
+     * one call: dropped at its entry and at its exit, because between two
+     * calls anything may write the PCI FIFO (each call then pays one refill
+     * read). The bad-context return between writes nothing */
+    if (c)
+        vcr_cr_drop(&c->pd->cr);
     p->dwErrorOffset = 0;
     if (!c || !p->lpDDCommands || !p->lpDDCommands->lpGbl) {
         p->ddrval = D3DNTHAL_CONTEXT_BAD;
@@ -2124,6 +2199,7 @@ static DWORD APIENTRY D3d_DrawPrimitives2(LPD3DNTHAL_DRAWPRIMITIVES2DATA p)
     w.nsets = nsets;
     hr = walk(&w, cmds, p->dwCommandLength, p->lpdwRStates, &p->dwErrorOffset);
     EngRestoreFloatingPointState(c->fpu);
+    vcr_cr_drop(&c->pd->cr);                    /* G48: the credit ends with the call */
     p->ddrval = hr;
     return DDHAL_DRIVER_HANDLED;
 }
@@ -2133,6 +2209,8 @@ static DWORD APIENTRY D3d_Clear2(LPD3DNTHAL_CLEAR2DATA p)
     vcr_d3dctx *c = ctx_of(p->dwhContext);
     dp2walk w;
     ULONG i;
+    if (c)                                      /* G48: as DrawPrimitives2 - entry ... */
+        vcr_cr_drop(&c->pd->cr);
     if (!c) {
         p->ddrval = D3DNTHAL_CONTEXT_BAD;
         return DDHAL_DRIVER_HANDLED;
@@ -2157,6 +2235,7 @@ static DWORD APIENTRY D3d_Clear2(LPD3DNTHAL_CLEAR2DATA p)
         clear_rects(&w, p->dwFlags, p->dwFillColor, z, &r, 1);
     }
     EngRestoreFloatingPointState(c->fpu);
+    vcr_cr_drop(&c->pd->cr);                    /* ... and exit */
     p->ddrval = DD_OK;
     return DDHAL_DRIVER_HANDLED;
 }

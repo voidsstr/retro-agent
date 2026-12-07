@@ -27,6 +27,7 @@
 #include "../include/vcr_fmt.h"
 #include "../include/vcr_flip.h"
 #include "../include/vcr_prof.h"
+#include "../include/vcr_fifocredit.h"
 #include "../include/vcr_ddheap.h"
 #include "../include/vcr_text.h"
 
@@ -129,6 +130,14 @@ typedef struct VCR_PDEV {
      * default) = no caller reads the clock. Appended LAST, after trt */
     ULONG       prof_on;
     vcr_prof    prof;
+    /* the Direct3D vertex transport (Diag\\D3DFastSetup, designs G48/G58;
+     * vcrdd_2d.c arms it): the IMPLEMENTED VCR_FS_* bits this PDEV acts on -
+     * 0 (the default) = the proven transport, register for register, status
+     * read for status read - and the PCI FIFO credit with its counters
+     * (include/vcr_fifocredit.h; the counters count the 3D emitters in both
+     * modes). Appended LAST, after prof */
+    ULONG       d3d_fast;
+    vcr_credit  cr;
 } VCR_PDEV;
 
 /* vcrdd_log.c */
@@ -149,6 +158,11 @@ void  VcrDd2dInit(VCR_PDEV *pd);
 void  VcrDd2dTerm(VCR_PDEV *pd);
 void  VcrDd2dSync(VCR_PDEV *pd);
 BOOL  VcrDdRoom(VCR_PDEV *pd, ULONG n);   /* n free PCI FIFO slots, bounded */
+/* the same for the 3D emitters (vcrdd_3d.c) alone: VcrDdRoom's loop, read for
+ * read, with Diag\\D3DFastSetup bit 1 clear; with it, n entries out of the
+ * credit, a status read only when it has run out (include/vcr_fifocredit.h).
+ * VcrDdRoom - any other writer - drops the credit */
+BOOL  VcrDd3dRoom(VCR_PDEV *pd, ULONG n);
 BOOL  VcrDd2dCopy(VCR_PDEV *pd, ULONG dst_off, LONG dst_stride, ULONG src_off, LONG src_stride,
                   ULONG bytespp, LONG sx, LONG sy, LONG dx, LONG dy, LONG w, LONG h,
                   ULONG ckey, ULONG ck_lo, ULONG ck_hi);

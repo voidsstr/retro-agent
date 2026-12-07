@@ -58,7 +58,9 @@
 #define V3D_SSETUPMODE          0x260
 #define V3D_SVX                 0x264
 #define V3D_SVY                 0x268
-#define V3D_SARGB               0x26c   /* packed - NOT used: see vcrdd_3d.c vertex() */
+#define V3D_SARGB               0x26c   /* packed A R G B, FBI + TMUs (spec register table): sent
+                                     * instead of sRed..sAlpha only with Diag\D3DFastSetup
+                                     * bit 0 (vcr_vtxplan.h, vcrdd_3d.c vertex_seq) */
 #define V3D_SRED                0x270   /* float, 0..255 */
 #define V3D_SGREEN              0x274
 #define V3D_SBLUE               0x278

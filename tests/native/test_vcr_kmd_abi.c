@@ -154,7 +154,10 @@ TEST(the_d3d_switch_words_are_appended_to_vcr_info) {
     CHECK_EQ_U(OFF(vcr_info, d3dsafe), 444);    /* right where mon_src ended */
     CHECK_EQ_U(OFF(vcr_info, d3dfeat), 448);
     CHECK_EQ_U(OFF(vcr_info, log_send), 452);   /* the log gate (G52 A), appended 2026-12-07 */
-    CHECK_EQ_U(sizeof(vcr_info), 456);          /* was 444 (ending at mon_src), then 452 (d3dfeat) */
+    /* Diag\D3DFastSetup (G48/G58), appended after log_send the same day */
+    CHECK_EQ_U(OFF(vcr_info, d3d_fastsetup), 456);
+    CHECK_EQ_U(sizeof(vcr_info), 460);          /* was 444 (ending at mon_src), then 452 (d3dfeat),
+                                                 * then 456 (log_send) */
     CHECK_EQ_U(VCR_D3DSAFE_FIFO, 0x1u);         /* Diag\D3DSafe bit 0: G01 */
     CHECK_EQ_U(VCR_D3DSAFE_BASELINE, 0x2u);     /* bit 1: G03, the Direct3D baseline */
     CHECK((VCR_D3DSAFE_FIFO & VCR_D3DSAFE_BASELINE) == 0, "one bit of the word each");
@@ -170,6 +173,43 @@ TEST(the_d3d_switch_words_are_appended_to_vcr_info) {
     v.size = 452;                               /* a miniport of 2026-12-04..06: no log gate */
     CHECK(VCR_INFO_HAS(v, d3dfeat), "it filled D3DFeat");
     CHECK(!VCR_INFO_HAS(v, log_send), "and no log_send: the DLL keeps sending everything");
+    CHECK(!VCR_INFO_HAS(v, d3d_fastsetup), "nor a D3DFastSetup word");
+    v.size = 456;                               /* the log gate's miniport (c41a4608) */
+    CHECK(VCR_INFO_HAS(v, log_send), "it filled log_send");
+    CHECK(!VCR_INFO_HAS(v, d3d_fastsetup), "an older miniport arms no vertex transport");
+    v.size = sizeof v;
+    CHECK(VCR_INFO_HAS(v, d3d_fastsetup), "a new miniport fills D3DFastSetup");
+}
+
+/* Diag\D3DFastSetup (2026-12-07, designs G48/G58, include/vcr_ioctl.h M0.1):
+ * one bit each in perf.md P3's order - the G49 and G58 part C bits reserved,
+ * nothing reused - and its four 513 'what' codes right after the profile
+ * report's 28-32 */
+TEST(every_d3dfastsetup_bit_has_one_owner) {
+    static const unsigned bits[] = {
+        VCR_FS_PACKED, VCR_FS_CREDIT, VCR_FS_STRIP, VCR_FS_AUTOSTRIP, VCR_FS_W1SHARE,
+        VCR_FS_VERIFY, VCR_FS_NORESERVE, VCR_FS_PRUNE,
+    };
+    unsigned i, seen = 0;
+    for (i = 0; i < sizeof bits / sizeof bits[0]; i++) {
+        CHECK(bits[i] != 0 && (bits[i] & (bits[i] - 1)) == 0, "a D3DFastSetup switch is one bit");
+        CHECK((seen & bits[i]) == 0, "no two D3DFastSetup switches share a bit");
+        seen |= bits[i];
+    }
+    CHECK_EQ_U(VCR_FS_PACKED, 0x01u);           /* G58 part A */
+    CHECK_EQ_U(VCR_FS_CREDIT, 0x02u);           /* G48 */
+    CHECK_EQ_U(VCR_FS_STRIP, 0x04u);            /* reserved: G49 */
+    CHECK_EQ_U(VCR_FS_AUTOSTRIP, 0x08u);        /* reserved: G49 */
+    CHECK_EQ_U(VCR_FS_W1SHARE, 0x10u);          /* G58 part B */
+    CHECK_EQ_U(VCR_FS_VERIFY, 0x20u);           /* G48 */
+    CHECK_EQ_U(VCR_FS_NORESERVE, 0x40u);        /* G48, supervised */
+    CHECK_EQ_U(VCR_FS_PRUNE, 0x80u);            /* reserved: G58 part C */
+    CHECK_EQ_U(VCR_FS_IMPLEMENTED & VCR_FS_RESERVED, 0u);
+    CHECK_EQ_U(seen, VCR_FS_IMPLEMENTED | VCR_FS_RESERVED);
+    CHECK_EQ_U(VCR_FS_IMPLEMENTED, VCR_FS_PACKED | VCR_FS_CREDIT | VCR_FS_W1SHARE |
+                                   VCR_FS_VERIFY | VCR_FS_NORESERVE);
+    /* the D3DSafe / D3DFeat words keep their bits: this is a word of its own */
+    CHECK_EQ_U(VCR_D3DFEAT_IMPLEMENTED, VCR_D3DFEAT_TILEDRT | VCR_D3DFEAT_PROF);
 }
 
 /* the stale command FIFO guard's IOCTL and escape (G01): the next free codes,
@@ -481,6 +521,7 @@ MUNIT_MAIN("vcr-kmd HWCEXT ABI", {
     RUN(the_fifo_guard_ioctl_escape_and_structs);
     RUN(the_d3d_plan_event_ids_are_allocated_once);
     RUN(every_d3dsafe_bit_has_one_owner);
+    RUN(every_d3dfastsetup_bit_has_one_owner);
     RUN(every_514_what_has_one_owner);
     RUN(the_reserved_codes_stay_reserved);
 })

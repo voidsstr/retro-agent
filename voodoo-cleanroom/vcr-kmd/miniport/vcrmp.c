@@ -260,6 +260,11 @@ static VP_STATUS NTAPI VcrFindAdapter(PVOID ext, PVOID ctx, PWSTR args,
      * the display DLL alone acts on it */
     x->d3dsafe = VcrDiagGet(L"D3DSafe", 0);
     x->d3dfeat = VcrDiagGet(L"D3DFeat", 0);
+    /* OFF unless set, not yet run on silicon: the Direct3D vertex transport
+     * (designs G48/G58; vcr_ioctl.h VCR_FS_*) - the FIFO credit, packed
+     * colour, TMU1's W from W0. At boot like the words above, and only passed
+     * on: the display DLL arms it and logs 513 what 33 */
+    x->d3dfastsetup = VcrDiagGet(L"D3DFastSetup", 0);
     hwinfo(x);
 
     /* no VDM (full-screen DOS) support: the VGA driver keeps that role */
@@ -446,6 +451,7 @@ static void fill_info(VCR_EXT *x, vcr_info *v)
     v->d3dsafe = x->d3dsafe;
     v->d3dfeat = x->d3dfeat;
     v->log_send = VcrLogSendMax();      /* the log gate (G52 A): appended 2026-12-07 */
+    v->d3d_fastsetup = x->d3dfastsetup; /* the vertex transport (G48/G58): appended 2026-12-07 */
     v->mon_filter = x->caps.mon_hmax_khz != 0;
     v->mon_hmin_khz = x->caps.mon_hmin_khz;
     v->mon_hmax_khz = x->caps.mon_hmax_khz;

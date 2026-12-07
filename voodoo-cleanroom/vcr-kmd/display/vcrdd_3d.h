@@ -54,6 +54,13 @@ typedef struct vcr3d_draw {
     ULONG tex1_off;                 /* byte offset of TMU1's texture coordinates */
     ULONG spec_off;                 /* byte offset of the specular colour (0: none) */
     ULONG fog_vertex;               /* Wfbi carries the fog factor (specular alpha) */
+    /* what a vertex carries (vcrdd_d3d.c vtx_plan, include/vcr_vtxplan.h;
+     * Diag\\D3DFastSetup bits 0 and 4) - set with every state send, so they
+     * always match the sSetupMode the chip was given. Integer, written by the
+     * HAL and only read by the FPU file, like every ULONG here */
+    ULONG sm;                       /* sSetupMode [7:0]: the parameters the builder sends */
+    ULONG packed;                   /* the colour as one sARGB, not four floats */
+    ULONG vwords;                   /* dwords a vertex carries, its command not counted */
     float s_scale, t_scale;         /* u, v (0..1) -> S, T (the wider side spans 256) */
     float s_scale1, t_scale1;       /* the same for TMU1 */
     float xy_bias;                  /* added to x and y: the pixel-centre convention */

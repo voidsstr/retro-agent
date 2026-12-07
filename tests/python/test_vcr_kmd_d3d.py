@@ -168,22 +168,39 @@ def test_a_texture_the_cpu_wrote_is_flushed_before_the_tmu_samples_it():
     assert "#define VCR_DD_MAP_LEN      0xa00000" in mp
 
 
-def test_vertex_colour_goes_to_the_setup_unit_as_floats_not_packed_sargb():
-    """vertex() feeds the setup unit as 3dfx's h5 Glide does (built
-    GLIDE_PACKED_RGB=0): sRed/sGreen/sBlue/sAlpha as floats 0..255, never the
-    packed sARGB, and the four register offsets are Glide's h3regs.h. (The
-    .124 gouraud failure this was first written for was PARMADJUST - see
-    test_the_colour_path_always_carries_parmadjust.)"""
+def test_vertex_colour_is_floats_unless_d3dfastsetup_packs_it():
+    """The vertex builder feeds the setup unit as 3dfx's h5 Glide does (built
+    GLIDE_PACKED_RGB=0): sRed/sGreen/sBlue/sAlpha as floats 0..255, and the
+    four register offsets are Glide's h3regs.h. (The .124 gouraud failure this
+    was first written for was PARMADJUST - see
+    test_the_colour_path_always_carries_parmadjust.) Since 2026-12-07 the
+    packed sARGB is the OTHER branch of the same builder, taken only with
+    Diag\\D3DFastSetup bit 0 (G58 part A; this test replaced
+    test_vertex_colour_goes_to_the_setup_unit_as_floats_not_packed_sargb, whose
+    "V3D_SARGB is never written" is now "only under d->packed"):
+    (old) the four float writes with their expressions, in the else of
+    if (d->packed); (fixed) one sARGB write of the raw argb - no shift, no mask -
+    inside it, and d->packed set only by vtx_plan() from VCR_FS_PACKED."""
     src = (KMD / "display" / "vcrdd_3d.c").read_text()
-    body = src[src.index("static BOOL vertex("):src.index("BOOL VcrDd3dTriangle(")]
+    body = src[src.index("static ULONG vertex_seq("):src.index("static BOOL emit(")]
     code = re.sub(r"/\*.*?\*/", "", body, flags=re.S)
-    assert "V3D_SARGB" not in code
+    packed = code[code.index("if (d->packed) {"):code.index("} else {")]
+    floats = code[code.index("} else {"):code.index("if (sm & SM_Z)")]
+    assert re.findall(r"wu\(&q, V3D_SARGB, (\w+)\);", packed) == ["argb"]
+    assert "if (sm & (SM_RGB | SM_A))" in packed
+    assert code.count("V3D_SARGB") == 1
     for reg, expr in (("V3D_SRED", r"\(argb >> 16\) & 0xff"), ("V3D_SGREEN", r"\(argb >> 8\) & 0xff"),
                       ("V3D_SBLUE", r"argb & 0xff"), ("V3D_SALPHA", r"argb >> 24")):
-        assert re.search(rf"wf\(pd, {reg}, \(float\)\(?{expr}\)?\);", code), reg
+        assert re.search(rf"wf\(&q, {reg}, \(float\)\(?{expr}\)?\);", floats), reg
+        assert reg not in packed
     regs = (KMD / "include" / "vcr_3dregs.h").read_text()
-    for name, off in (("SRED", 0x270), ("SGREEN", 0x274), ("SBLUE", 0x278), ("SALPHA", 0x27c)):
+    for name, off in (("SRED", 0x270), ("SGREEN", 0x274), ("SBLUE", 0x278), ("SALPHA", 0x27c),
+                      ("SARGB", 0x26c)):
         assert re.search(rf"#define V3D_{name}\s+0x{off:x}\b", regs), name
+    assert "NOT used" not in regs[regs.index("#define V3D_SARGB"):regs.index("#define V3D_SRED")]
+    plan = func(D3D, "static void vtx_plan(")
+    assert "w->d.packed = (fast & VCR_FS_PACKED) != 0;" in plan
+    assert len(re.findall(r"\bd\.packed\s*=[^=]", D3D)) == 1
 
 
 def test_the_colour_path_always_carries_parmadjust():
@@ -265,7 +282,8 @@ int main(void) {
     assert ts.index("if (napalm) {") < ts.index("V3D_RENDERMODE")
     assert "vcr_rt_rendermode(fmt)" in ts and "BS_LINEAR_STRIDE(rt_pitch)" in ts
     # Z spans the aux buffer: 16 bits, or 24 at 32 bpp - iterated and cleared
-    assert "wf(pd, V3D_SVZ, p[2] * d->z_scale);" in e3d
+    # (2026-12-07: written into the vertex builder's list, vertex_seq - G48/G58)
+    assert "wf(&q, V3D_SVZ, p[2] * d->z_scale);" in e3d
     assert "t->fmt == VCR_RT_32 ? 16777215.0f : 65535.0f" in func(e3d, "void VcrDd3dDrawTarget(")
     assert "z * 16777215.0f + 0.5f" in func(e3d, "BOOL VcrDd3dClear(")
 
@@ -332,7 +350,9 @@ def test_every_32bpp_target_disables_stencil_and_16bpp_stays_the_proven_sequence
     assert re.search(r"#define V3D_STENCILMODE\s+0x1e4\b", regs)
     assert re.search(r"#define V3D_STENCILOP\s+0x1e8\b", regs)
     tg = func(E3D, "BOOL VcrDd3dTarget(")
-    assert "VcrDdRoom(pd, n > 7 ? n : 7)" in tg                    # 16 bpp: 7 as ever, 32 bpp: 9
+    # 16 bpp: 7 as ever, 32 bpp: 9 - through VcrDd3dRoom since 2026-12-07, the
+    # 3D emitters' entry: VcrDdRoom's loop unless D3DFastSetup bit 1 is set
+    assert "VcrDd3dRoom(pd, n > 7 ? n : 7)" in tg
     assert "#define VCR_3D_TARGET_MAX   9" in SEQ
     # the wrong claim is gone from both places, and the right one is stated
     assert "the stencil of a 24+8 aux buffer, cleared to 0" not in E3D
@@ -853,7 +873,8 @@ def test_vertices_get_the_half_pixel_centre_offset():
     # 1024/1024 on .124 and UT2003's fonts were noise (2026-11-08).
     init = func(E3D, "void VcrDd3dDrawInit(")
     assert "d->xy_bias = 0.5f;" in init
-    vtx = func(E3D, "static BOOL vertex(")
+    # vertex() is the builder vertex_seq() since 2026-12-07 (G48/G58)
+    vtx = func(E3D, "static ULONG vertex_seq(")
     assert "p[0] + d->xy_bias" in vtx and "p[1] + d->xy_bias" in vtx
 
 
@@ -980,10 +1001,12 @@ def test_d3d_baseline_is_a_default_off_switch_written_once_per_call():
     pdev = ccode(DDH[DDH.index("typedef struct VCR_PDEV {"):DDH.index("} VCR_PDEV;")])
     # d3d_base, then the flip wait's two fields and tiled targets' switch
     # (2026-12-06), then the profile counters' switch and counters (D3DFeat
-    # bit 1, 2026-12-07), each appended LAST in turn
-    assert [ln.split() for ln in pdev.splitlines() if ln.strip().endswith(";")][-6:] == \
+    # bit 1, 2026-12-07), then the vertex transport's bits and FIFO credit
+    # (D3DFastSetup, G48/G58, 2026-12-07), each appended LAST in turn
+    assert [ln.split() for ln in pdev.splitlines() if ln.strip().endswith(";")][-8:] == \
         [["ULONG", "d3d_base;"], ["ULONG", "flip_wait;"], ["vcr_flip_rtwait", "rtwait;"],
-         ["ULONG", "trt;"], ["ULONG", "prof_on;"], ["vcr_prof", "prof;"]]
+         ["ULONG", "trt;"], ["ULONG", "prof_on;"], ["vcr_prof", "prof;"],
+         ["ULONG", "d3d_fast;"], ["vcr_credit", "cr;"]]
     fns = c_functions(D3D)
     # once per CALL: the walk is cleared at every DP2 and Clear2, and a context's
     # counters at its ContextCreate; only baseline() writes `based` and them
@@ -1047,8 +1070,11 @@ def test_d3d_baseline_is_a_default_off_switch_written_once_per_call():
     vb = ccode(defn(E3D, "BOOL VcrDd3dBaseline("))
     assert "vcr_regw w[VCR_3D_BASE_MAX];" in vb
     assert "ULONG n = vcr_3d_d3d_baseline_seq(pd->napalm, w), i;" in vb
-    assert vb.index("if (!n)\n        return TRUE;") < vb.index("VcrDdRoom(")
-    assert "if ((i & 7) == 0 && !VcrDdRoom(pd, n - i < 8 ? n - i : 8))\n            return FALSE;" in vb
+    # (the room check is VcrDd3dRoom since 2026-12-07 - the 3D emitters' entry,
+    # VcrDdRoom's loop with D3DFastSetup bit 1 clear; each chunk asks for
+    # exactly the writes it makes, so under the credit it is one take)
+    assert vb.index("if (!n)\n        return TRUE;") < vb.index("VcrDd3dRoom(")
+    assert "if ((i & 7) == 0 && !VcrDd3dRoom(pd, n - i < 8 ? n - i : 8))\n            return FALSE;" in vb
     assert vb.index("w3(pd, w[i].off, w[i].val);") < vb.index("pd->g2d_busy = 1;")
     assert "*(volatile ULONG *)(pd->pjRegs + V3D_BASE + off) = v;" in defn(E3D, "static void w3(")
     assert "return *(volatile ULONG *)(pd->pjRegs + V3D_BASE + off);" in defn(E3D, "static ULONG r3(")
@@ -1247,9 +1273,11 @@ static ULONG r3(VCR_PDEV *pd, ULONG off)
   return 0xdeadbeefu; }
 
 /* the PCI FIFO: every request traced; the room_fail_at-th one gives up -
- * acceleration off, as give_up() does without the G01 guard */
+ * acceleration off, as give_up() does without the G01 guard. The 3D
+ * emitters' entry, VcrDd3dRoom (2026-12-07, D3DFastSetup/G48: VcrDdRoom's
+ * loop with bit 1 clear, which is what this harness measures) */
 static int room_calls, room_fail_at;
-static BOOL VcrDdRoom(VCR_PDEV *pd, ULONG n)
+static BOOL VcrDd3dRoom(VCR_PDEV *pd, ULONG n)
 { tr_add(T_ROOM, n, 0);
   if (!pd->g2d_ok) return FALSE;
   if (++room_calls == room_fail_at) { pd->g2d_ok = 0; return FALSE; }
@@ -1277,6 +1305,11 @@ static void trt_check(dp2walk *w) { (void)w; }
 static void VcrDdTrtCtxGone(VCR_PDEV *pd, ULONG ctx) { (void)pd; (void)ctx; }
 /* Diag\\D3DFeat bit 1 (2026-12-07): the profile report at a context's end - unarmed, nothing */
 static void VcrDdProfLog(VCR_PDEV *pd, const char *at) { (void)pd; (void)at; }
+/* Diag\\D3DFastSetup (2026-12-07, G48/G58): the context's FIFO/payload lines
+ * (unarmed: nothing) and the vertex plan (unarmed: compute_regs' bits as they
+ * are) - this harness measures the unarmed driver and the G03 writes */
+static void fast_log(vcr_d3dctx *c) { (void)c; }
+static void vtx_plan(dp2walk *w) { (void)w; }
 /* Diag\\D3DSafe bit 4 (2026-12-06): the flip wait, traced where it is asked */
 static void VcrDdFlipWaitTarget(VCR_PDEV *pd, ULONG off) { (void)pd; tr_add(T_FLIPWAIT, off, 0); }
 static void compute_regs(vcr_d3dctx *c) { c->dirty = 0; }

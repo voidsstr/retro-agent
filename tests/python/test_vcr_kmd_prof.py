@@ -63,10 +63,13 @@ def test_the_switch_is_d3dfeat_bit_1_armed_on_any_chip():
     # armed after the word was read, and the window starts empty
     assert D2D.index("feat = VCR_INFO_HAS(info, d3dfeat)") < D2D.index(arm) < \
         D2D.index("vcr_prof_stop(&pd->prof);")
-    # appended LAST to the PDEV
+    # appended to the PDEV right after tiled targets' switch - and since
+    # 2026-12-07 followed by the vertex transport's (D3DFastSetup, G48/G58),
+    # appended after it: no field before prof_on moved
     pdev = DDH[DDH.index("typedef struct VCR_PDEV {"):DDH.index("} VCR_PDEV;")]
     fields = [ln.split() for ln in pdev.splitlines() if ln.strip().endswith(";")]
-    assert fields[-2:] == [["ULONG", "prof_on;"], ["vcr_prof", "prof;"]]
+    assert fields[-5:-2] == [["ULONG", "trt;"], ["ULONG", "prof_on;"], ["vcr_prof", "prof;"]]
+    assert fields[-2:] == [["ULONG", "d3d_fast;"], ["vcr_credit", "cr;"]]
 
 
 def test_nothing_reads_the_clock_unless_armed():
@@ -85,11 +88,18 @@ def test_nothing_reads_the_clock_unless_armed():
 
 
 def test_each_counter_times_what_it_claims():
-    room = _fn(D2D, "BOOL VcrDdRoom(VCR_PDEV *pd, ULONG n)")
-    assert "pd->prof.room_reads += i + 1;" in room
-    assert "vcr_prof_add(&pd->prof, VCR_PROF_ROOM, vcr_rdtsc() - t0);" in room
-    # the success path only: a give-up is not a measured wait
-    assert room.index("VCR_PROF_ROOM") < room.index("give_up(pd, 1, s);")
+    # 2026-12-07 (D3DFastSetup, G48): VcrDdRoom's loop moved, unchanged, into
+    # room_loop (VcrDdRoom and VcrDd3dRoom's proven path share it), and the
+    # credit's refill loop in VcrDd3dRoom counts the same way - the 3D waits
+    # and their status reads are counted in both modes
+    assert "return room_loop(pd, n, NULL);" in _fn(D2D, "BOOL VcrDdRoom(VCR_PDEV *pd, ULONG n)")
+    for sig in ("static BOOL room_loop(VCR_PDEV *pd, ULONG n, vcr_credit *k)",
+                "BOOL VcrDd3dRoom(VCR_PDEV *pd, ULONG n)"):
+        room = _fn(D2D, sig)
+        assert "pd->prof.room_reads += i + 1;" in room, sig
+        assert "vcr_prof_add(&pd->prof, VCR_PROF_ROOM, vcr_rdtsc() - t0);" in room, sig
+        # the success path only: a give-up is not a measured wait
+        assert room.index("VCR_PROF_ROOM") < room.index("give_up(pd, 1, s);"), sig
     sync = _fn(D2D, "void VcrDd2dSync(VCR_PDEV *pd)")
     assert sync.index("if (!pd->g2d_busy)") < sync.index("vcr_rdtsc()")   # only syncs with work
     assert "vcr_prof_add(&pd->prof, VCR_PROF_SYNC, vcr_rdtsc() - t0);" in sync
@@ -173,5 +183,6 @@ def test_the_report_lines_fit_the_ring():
         # the first %u is the frame count in line 1; give every %u 8 digits to be safe
         text = text.replace("%u", "12345678")
         assert len(text) <= 95, (f, len(text))
-    # the next free 'what' is documented past them
-    assert "next free 513 what 33" in IOH
+    # the next free 'what' is documented past them - 37 since 2026-12-07:
+    # D3DFastSetup (G48/G58) took 33-36 right after them (was 33)
+    assert "next free 513 what 37" in IOH

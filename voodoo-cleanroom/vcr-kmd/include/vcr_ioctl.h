@@ -93,14 +93,36 @@
  *                   copies, Lock, Flip and the D3D calls; 513 what 28-32 every
  *                   256 flips. Any chip
  *     bits 2-31     free
+ *   Diag\D3DFastSetup  ONE DWORD for the Direct3D VERTEX TRANSPORT (perf.md P3,
+ *                   designs G48 + G58, 2026-12-07), absent = 0 = every bit
+ *                   off, read at boot, reported in vcr_info.d3d_fastsetup. Any
+ *                   chip: the setup unit, sARGB and the PCI FIFO's free count
+ *                   are the Banshee's, the Voodoo3's and the VSA-100's alike.
+ *                   With every bit off the register traffic - registers,
+ *                   values, order and status reads - is the proven driver's
+ *     bit 0         VCR_FS_PACKED - the vertex colour as ONE packed sARGB write,
+ *                   not four sRed..sAlpha floats (G58 part A)
+ *     bit 1         VCR_FS_CREDIT - the PCI FIFO's free count spent as credit, a
+ *                   write at a time, the low-water mark kept in reserve (G48)
+ *     bit 2         VCR_FS_STRIP, reserved - strip/fan continuation (G49)
+ *     bit 3         VCR_FS_AUTOSTRIP, reserved - autostrip (G49)
+ *     bit 4         VCR_FS_W1SHARE - TMU1 takes W from W0: sSetupMode W1 clear,
+ *                   no sOow1 (G58 part B)
+ *     bit 5         VCR_FS_VERIFY - the credit checked at a status read before
+ *                   every vertex and take (G48); nothing without bit 1
+ *     bit 6         VCR_FS_NORESERVE - the credit spends the whole free count
+ *                   (G48, an experiment for supervised runs); nothing without bit 1
+ *     bit 7         VCR_FS_PRUNE, reserved - Glide's parameter pruning (G58 part C)
+ *     bits 8-31     free
  *   lab             NOT a d3d-plan item and NOT a switch: the tiled buffer lab
  *                   (measurement only, vcr_tiled.h) - escape +14 VCR_ESC_LAB,
  *                   514 'what' 24 VCR_DDE_LAB (past the reservations: escape
  *                   +13 is G02's, 'what' 7-15 G02's and 16-23 G03's). RAM
  *                   only, in the display DLL: no Diag bit, no vcr_info field,
  *                   no IOCTL
- *   vcr_info        grows by appended FIELDS (d3dsafe, d3dfeat), never by more
- *                   VCR_INFO_F_* bits for these words; read through VCR_INFO_HAS
+ *   vcr_info        grows by appended FIELDS (d3dsafe, d3dfeat, d3d_fastsetup),
+ *                   never by more VCR_INFO_F_* bits for these words; read
+ *                   through VCR_INFO_HAS
  *   IOCTL 0xa10     IOCTL_VCR_FIFO_GUARD (G01); 0xa11 reserved -
  *                   IOCTL_VCR_ENGINE_LOST (G02) - next free 0xa12
  *   escape +12      VCR_ESC_FIFO (G01); +13 reserved - VCR_ESC_ENGINE_FAULT
@@ -115,7 +137,9 @@
  *                   residue read, 17-23 reserved for G03, 24 VCR_DDE_LAB (the
  *                   lab, above) - next free what 25
  *                   513 VCR_EV_DD_D3D what 28-32: the profile report (D3DFeat
- *                   bit 1) - next free 513 what 33
+ *                   bit 1); 33-36: Diag\D3DFastSetup (G48/G58) - 33 armed,
+ *                   34 a context's FIFO line, 35 its setup-payload line, 36 a
+ *                   credit miss (VCR_FS_VERIFY) - next free 513 what 37
  * ------------------------------------------------------------------------------------- */
 #define VCR_D3DSAFE_FIFO        0x1u    /* Diag\D3DSafe bit 0: the stale command FIFO guard (G01) */
 #define VCR_D3DSAFE_BASELINE    0x2u    /* Diag\D3DSafe bit 1: the Direct3D baseline (G03, VSA-100) */
@@ -133,6 +157,21 @@
 #define VCR_D3DFEAT_TILEDRT     0x1u    /* Diag\D3DFeat bit 0: tiled render targets (shadows) */
 #define VCR_D3DFEAT_PROF        0x2u    /* Diag\D3DFeat bit 1: frame profile counters (log-only) */
 #define VCR_D3DFEAT_IMPLEMENTED (VCR_D3DFEAT_TILEDRT | VCR_D3DFEAT_PROF)
+/* Diag\D3DFastSetup (the table above): the Direct3D vertex transport. The
+ * display DLL acts on IMPLEMENTED bits only - a RESERVED bit (a G49 or G58
+ * part C build's) armed on this build does nothing, and the armed line
+ * (513 what 33) carries it in d */
+#define VCR_FS_PACKED           0x01u   /* bit 0: sARGB, one write (G58 A) */
+#define VCR_FS_CREDIT           0x02u   /* bit 1: the PCI FIFO credit (G48) */
+#define VCR_FS_STRIP            0x04u   /* bit 2, reserved: strip/fan continuation (G49) */
+#define VCR_FS_AUTOSTRIP        0x08u   /* bit 3, reserved: autostrip (G49) */
+#define VCR_FS_W1SHARE          0x10u   /* bit 4: TMU1 takes W0, no sOow1 (G58 B) */
+#define VCR_FS_VERIFY           0x20u   /* bit 5: the credit checked at every take (G48; needs bit 1) */
+#define VCR_FS_NORESERVE        0x40u   /* bit 6: no low-water reserve (G48, supervised; needs bit 1) */
+#define VCR_FS_PRUNE            0x80u   /* bit 7, reserved: parameter pruning (G58 C) */
+#define VCR_FS_IMPLEMENTED      (VCR_FS_PACKED | VCR_FS_CREDIT | VCR_FS_W1SHARE | VCR_FS_VERIFY | \
+                                 VCR_FS_NORESERVE)
+#define VCR_FS_RESERVED         (VCR_FS_STRIP | VCR_FS_AUTOSTRIP | VCR_FS_PRUNE)
 /* reserved codes: G02 defines IOCTL_VCR_ENGINE_LOST, VCR_ESC_ENGINE_FAULT and
  * VCR_EV_ENGINE_LOST with exactly these values, and nothing else takes them */
 #define VCR_RESERVED_IOCTL_FN_G02   0xa11u               /* VCR_CTL(0xa11): IOCTL_VCR_ENGINE_LOST */
@@ -223,6 +262,10 @@ typedef struct vcr_info {
      * VCR_LV_TRACE (send everything, the miniport filters as before) when
      * Diag\\LogGate = 0. Absent (an older miniport): send everything */
     vcr_u32 log_send;
+    /* Diag\\D3DFastSetup as read at boot (appended 2026-12-07, designs
+     * G48/G58 - the M0.1 table above): VCR_FS_* bits, 0 = the proven vertex
+     * transport. Absent (an older miniport): off */
+    vcr_u32 d3d_fastsetup;
 } vcr_info;
 /* did the miniport that answered fill `field`? It sets size to ITS
  * sizeof(vcr_info), so an appended field is told apart from a real 0. */
