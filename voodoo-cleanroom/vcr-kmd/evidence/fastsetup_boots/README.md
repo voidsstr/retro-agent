@@ -28,3 +28,35 @@ windowed device's back buffer was allocated on block 0x300000 and its context lo
 `0 shadows, 5 resolves`: each Lock resolved the old fullscreen frame over it. The 640x480x16
 session's mode change cleared the table and windowed rendering came back (18/18). Fixed by
 ownership checks on every use (`include/vcr_tiledrt.h` `vcr_trt_owns`, `display/vcrdd_trt.c`).
+
+## A2 - D3DFastSetup absent, the stale-shadow fix in (THE baseline for B-D2)
+
+Build: the A build + d2bfd92c/ac3f1ef0 (vcrdd e8901ec5, vcrmp 93e74a88), `deploy_box.py install
+--log-level 2`, boot clean (BootAttempts 0, LastPhase 303).
+
+| run | result |
+|---|---|
+| `render` windowed | **42/42** |
+| `render --full 1024x768x32` (the desktop's own mode: the run that left stale entries in A) | **40/40** |
+| `render` windowed again | **42/42** (A: 2/42) - the flight recorder shows the fix at work: `stale tiled shadow 640000 for 40000 dropped (draw): was 1024x768 p4096` / `stale shadow 640000: block 40000 now 256x256 pitch 1024 caps 10006040`, and the old FRONT buffer's entry (the desktop's own block 3d00000) dropped at the windowed Present's blit (`caps 4200`) - before the fix that blit could have copied the old shadow onto the desktop |
+| `--tests iterexact,texpersp,tex2persp,tex2persp_fogv` windowed | **12/12**, CRC32 rgb `5489afee` alpha `132b6b7e` = boot A's: the fix changes no pixel |
+| `render --full 640x480x16` | **40/40** |
+| System Shock 2 on the HAL (`tools/ss2_hal_run.py`, ddglide off by ini, 60 s of the tram at 1024x768x16) | see below |
+
+**Still open:** no `VcrDdTrtForget` line (513/39) appeared for any of the session's three
+shadows - the chain's `DestroySurface` never named their blocks (it is registered:
+`DDHAL_SURFCB32_DESTROYSURFACE`). The ownership check makes the leftovers harmless; the Z's
+entry (block 340000) keeps its 3 MB until a surface reuses the block or the PDEV goes. Why the
+runtime skips it is for a later build with a DestroySurface log line.
+
+**SS2 on the HAL, boot A2** (`A2_trt_fix/ss2_hal/vcrctl_log.txt`, D3DFeat bit 1 profile, four
+full 256-frame windows; Athlon XP 2400+ = 2.0 GHz):
+
+| per frame | A2 |
+|---|---|
+| frame time | 57,070 kc (28.5 ms, **~35 fps**) |
+| Direct3D DP2 time | 40,820 kc (5 calls) |
+| FIFO room checks | 11,490 kc, **10,085 status reads** |
+| sync / Lock / tiled copies | 7,170 kc / 3,690 kc / 7,180 kc (2 copies) |
+| setup words per triangle (session) | **39.4** (78,779,727 for 1,999,712) |
+| session FIFO | 19,073,111 reads, 12,232,297 waits, 0 misses |
