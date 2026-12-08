@@ -171,10 +171,18 @@ def test_ledger_file_is_per_box_bounded_and_win9x_safe():
 def test_gameres_apply_command_saves_too():
     """GAMERES APPLY rewrites files outside a sync - the next sync would copy
     them all back if the command did not persist what it did."""
-    h = _func(_read(GAMERES), "handle_gameres")
+    # Since agent 1.98.0 APPLY and the startup pass share ONE walker,
+    # gr_apply_all(), and the walker saves the ledger after the last title - so
+    # the save is pinned there, and APPLY is pinned to reach it.
+    src = _read(GAMERES)
+    h = _func(src, "handle_gameres")
     apply_at = h.index('str_starts_with(a, "APPLY")')
-    save_at = h.index("gameres_ledger_save();")
-    assert apply_at < save_at < h.index("gameres_probe();\n\n    /*")
+    walk_at = h.index("gr_apply_all(want,", apply_at)
+    assert apply_at < walk_at < h.index("gameres_probe();\n\n    /*")
+    w = _func(src, "gr_apply_all")
+    save_at = w.index("gameres_ledger_save();")
+    assert w.index("gameres_apply_title(") < save_at < w.index("return changed;"), \
+        "the walker must save the ledger after it has rewritten the titles, before it returns"
 
 
 def test_ledger_shares_the_resume_tests_time_slack():
