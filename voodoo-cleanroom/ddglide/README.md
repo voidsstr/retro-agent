@@ -50,7 +50,7 @@ clean quit).
   (`r05_mission_1280x960x32.png`). Its Video menu lists 400x300 to 1024x768 (`r09_resolution.png`),
   and "Character Detail" is a Low/High toggle (`character_detail 1` in `cam.cfg`, `r11`).
 
-It is not staged with the DLL yet: Thief Gold's library launcher has no ddglide hook.
+**Staged since 2026-12-08** (`evidence/run26_thief_staged`): `Games-Library\ThiefGold\ddglide\ddraw.dll` and the same launcher hook as SS2's; the library `CAM.CFG` also sets `character_detail 1`, and the agent's GAMERES (1.101.3) writes `game_screen_size` per box. Proven by purge + GAMESYNC on .186 and .110 (`state=done`, `failed_files=0`, 118/118 titles, a second sync wrote 0 files and changed 0 values; no DLL beside `THIEF.EXE` where vcr-kmd is not running), and on .124 with the library files placed by hand (no GAMESYNC there during the campaign): the launcher put the DLL in place and the Manor drew at 1280x960x32, 84-85 fps.
 
 **SS2's own gameplay HUD has not been seen through the translator:** the Earth prologue that a
 New Game reaches shows none (`evidence/run24_gameplay_hud`), and the Von Braun is a long walk
@@ -173,7 +173,9 @@ staged launcher's pre-launch hook decides per box:
   the game;
 - everywhere else it deletes any copy, so SS2 keeps that box's own Direct3D.
 
-Spec: `provisioning/discmount/specs/SystemShock2.json`.
+Spec: `provisioning/discmount/specs/SystemShock2.json`. Thief Gold carries the same two
+lines in its hand-written `Games-Library\ThiefGold\Play Thief Gold.bat`, beside its own
+`ddglide\ddraw.dll` (2026-12-08).
 
 ## Diagnostics
 
