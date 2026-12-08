@@ -430,7 +430,10 @@ def test_the_context_lines_are_logged_only_when_armed():
 
 def test_the_readme_and_the_tests_readme_say_it():
     row = next(ln for ln in README.splitlines() if ln.startswith("| `D3DFastSetup` |"))
-    assert "default OFF" in row and "NOT yet run on silicon" in row
+    # 2026-12-08 the bits ran on .124 (evidence/fastsetup_boots): the row says
+    # so, with the verdict - 0x11 the pixel-exact candidate, the credit off
+    assert "default OFF" in row and "RUN ON SILICON 2026-12-08" in row
+    assert "evidence/fastsetup_boots" in row and "0x11" in row and "keep bit 1 off" in row
     for s in ("0x02", "0x13", "0x22", "513 what 33", "pciInit0",
               # the 2026-12-07 review: boot D split, how C is judged, the
               # preconditions, and the value type
