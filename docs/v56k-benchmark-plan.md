@@ -142,10 +142,16 @@ The durable host-2 set is `v56k_sweep_192.168.1.124/`.
   `THIEF.EXE` on `.124`; not in its library launcher yet): menus, briefing movie (its `.\MOVIES` path works
   as written), Lord Bafford's Manor at 640x480x16, 120 fps (the 120 Hz cap), HUD where the HAL draws it.
 - **Final build** 205bc105 (second review round) verified on `.124` in SS2 (`run23_final_build`).
-- **Next:** SS2's gameplay HUD at 1280x960x32 (only the tram, which has none, has been seen), then publish the
-  DLL to the library; Thief Gold's launcher hook and a Thief 2 trial (`.124` has `C:\Games\Thief2`); the
-  vertex diet's boot plan on `.124` (branch worktree-vertex-diet, df782887); alt-tab (Glide's lost-context
-  flag).
+- **Done later the same day:** the final DLL (205bc105) is in the library; Thief Gold at 1024x768 draws at
+  1280x960x32 with its Lock-drawn HUD whole (run25 - the same Dark Engine path as SS2's gameplay HUD, which the
+  Earth prologue never shows, run24); **Thief Gold is staged with ddglide** (library hook + DLL, character_detail
+  1; purge + GAMESYNC proven on .186/.110, .124 by hand, run26); **agent 1.101.3** makes GAMERES write SS2's and
+  Thief Gold's `game_screen_size` (1024x768 where the 4:3 target reaches it) - both had started at 640x480 on
+  every box because GAMERES had them registered "640x480, no resolution cvar". Published, verified on
+  .186/.110/.124, dashboard rebuilt.
+- **Next:** the vertex diet's boot plan on `.124` (branch worktree-vertex-diet, df782887 - rebase first); a
+  Thief 2 trial on vcr-kmd (`C:\Games\Thief2`, NewDark D3D9 - not ddglide's DX6); alt-tab (Glide's
+  lost-context flag).
 
 ### Resume point (2026-12-07 11:30) - System Shock 2 on Glide through ddglide: 99.9 fps (vsync cap), 131.6 uncapped
 
