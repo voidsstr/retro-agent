@@ -679,8 +679,9 @@ probably reads 0 through the blank.
   table (`evidence/fastsetup_boots`). Every use now asks whether the surface holding
   the block owns the entry (`vcr_trt_owns`: the kind it was made for, same pitch and
   size); a stale entry is dropped, its shadow freed (it leaked) and the drop logged
-  (513 what 38); `VcrDdTrtForget` logs too (what 39), so a run shows which shadows
-  their surfaces really freed.
+  (513 what 38: the entry; what 40: the surface on its block now, pitch and caps in
+  the numeric fields - each line whole in the ring's 95 characters); `VcrDdTrtForget`
+  logs too (what 39), so a run shows which shadows their surfaces really freed.
 - **Three D3D HAL bugs, found by the 2026-11-08 Direct3D sweep on `.124`**
   (`docs/v56k-benchmark-plan.md`, resume point 2026-11-08). (1) **No
   half-pixel centre:** D3D's pixel centre is the integer coordinate and the

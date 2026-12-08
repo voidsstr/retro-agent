@@ -77,12 +77,17 @@ static BOOL owns(const trt_ent *e, PDD_SURFACE_LOCAL s)
  * through VcrDdTrtPdevGone first - so it is freed here, and said. */
 static void drop_stale(trt_ent *e, PDD_SURFACE_LOCAL s, const char *where)
 {
-    ULONG sw = s && s->lpGbl ? s->lpGbl->wWidth : 0, shh = s && s->lpGbl ? s->lpGbl->wHeight : 0;
-    VcrDd(VCR_LV_WARN, VCR_EV_DD_D3D, 38, e->off, e->shadow, (sw << 16) | shh,
-          "stale tiled shadow %x for %x dropped at %s: made for %ux%u pitch %d%s, the block is "
-          "now %ux%u pitch %d caps %x", e->shadow, e->off, where, e->w, e->h, e->pitch,
-          e->is_z ? " Z" : "", sw, shh, s && s->lpGbl ? (int)s->lpGbl->lPitch : 0,
-          s ? (ULONG)s->ddsCaps.dwCaps : 0);
+    ULONG sw = s && s->lpGbl ? s->lpGbl->wWidth : 0, sh = s && s->lpGbl ? s->lpGbl->wHeight : 0;
+    ULONG sp = s && s->lpGbl ? (ULONG)s->lpGbl->lPitch : 0, caps = s ? (ULONG)s->ddsCaps.dwCaps : 0;
+    /* two events, each whole in the ring's 95 characters, every value in the
+     * numeric fields too: what the entry was (38), and what holds its block
+     * now (40) - the caps are what vcr_trt_owns judged */
+    VcrDd(VCR_LV_WARN, VCR_EV_DD_D3D, 38, e->off, e->shadow, (e->w << 16) | e->h,
+          "stale tiled shadow %x for %x dropped (%s): was %ux%u p%d%s", e->shadow, e->off,
+          where, e->w, e->h, e->pitch, e->is_z ? " Z" : "");
+    VcrDd(VCR_LV_WARN, VCR_EV_DD_D3D, 40, (sw << 16) | sh, sp, caps,
+          "stale shadow %x: block %x now %ux%u pitch %d caps %x", e->shadow, e->off, sw, sh,
+          (int)sp, caps);
     VidMemFree(e->heap, (FLATPTR)e->shadow);
     memset(e, 0, sizeof *e);
 }
@@ -233,7 +238,7 @@ void VcrDdTrtForget(VCR_PDEV *pd, ULONG off)
     if (!e)
         return;
     VcrDd(VCR_LV_INFO, VCR_EV_DD_D3D, 39, off, e->shadow, (e->w << 16) | e->h,
-          "tiled shadow %x for %x freed with its surface", e->shadow, off);
+          "tiled shadow %x for %x freed: a surface on its block was destroyed", e->shadow, off);
     VidMemFree(e->heap, (FLATPTR)e->shadow);
     memset(e, 0, sizeof *e);
 }

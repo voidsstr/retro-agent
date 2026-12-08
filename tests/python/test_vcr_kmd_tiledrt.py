@@ -162,12 +162,58 @@ def test_a_stale_entry_is_dropped_never_copied():
         < sh.index("bytes = vcr_trt_shadow_bytes(")
     # a dropped entry's shadow is freed (it leaked) and the drop is said, at WARN
     drop = _fn(TRT, "static void drop_stale(")
-    assert "VCR_LV_WARN, VCR_EV_DD_D3D, 38" in drop
-    assert drop.index("VcrDd(") < drop.index("VidMemFree(e->heap, (FLATPTR)e->shadow);") < drop.index("memset(e, 0, sizeof *e);")
+    assert "VCR_LV_WARN, VCR_EV_DD_D3D, 38" in drop and "VCR_LV_WARN, VCR_EV_DD_D3D, 40" in drop
+    # what it was (38), then what holds its block now (40), then the free
+    assert drop.index("VCR_EV_DD_D3D, 38") < drop.index("VCR_EV_DD_D3D, 40") < \
+        drop.index("VidMemFree(e->heap, (FLATPTR)e->shadow);") < drop.index("memset(e, 0, sizeof *e);")
+    # the new surface's pitch and caps ride the numeric fields, not only the text
+    assert "VCR_EV_DD_D3D, 40, (sw << 16) | sh, sp, caps," in drop
     # Forget says it, so a run shows which shadows their surfaces really freed
     fg = _fn(TRT, "void VcrDdTrtForget(")
     assert "VCR_LV_INFO, VCR_EV_DD_D3D, 39" in fg
     # every caller hands over the SURFACE, not a bare block offset
     for src in (DDR, D3D):
         assert not re.search(r"VcrDdTrtUse\([^,]+, \(ULONG\)", src), "a caller still passes an offset"
+
+
+def test_the_ownership_kinds_follow_the_ddscaps_bits():
+    """kind_of() is the only bridge from a surface's DDSCAPS to vcr_trt_owns():
+    a swapped bit would let a texture or a windowed back buffer keep a stale
+    shadow (review nit, 2026-12-08)."""
+    k = _fn(TRT, "static unsigned kind_of(")
+    for cap, kind in (("DDSCAPS_FLIP", "VCR_TRT_S_FLIP"), ("DDSCAPS_TEXTURE", "VCR_TRT_S_TEXTURE"),
+                      ("DDSCAPS_ZBUFFER", "VCR_TRT_S_ZBUFFER"),
+                      ("DDSCAPS_SYSTEMMEMORY", "VCR_TRT_S_SYSMEM")):
+        assert re.search(r"\(caps & %s\) \? %s : 0u" % (cap, kind), k), cap
+
+
+def test_the_tiled_target_log_lines_fit_the_ring():
+    """The flight recorder keeps 95 characters of text (VCR_LOG_MSG_LEN - 1)
+    and nothing else holds it. The first stale-drop line was 133-146 characters
+    on .124's values and lost the new surface's pitch and caps - what decides
+    ownership (adversarial review wf_d73be71d, 2026-12-08). Worst cases: 8-digit
+    offsets, the longest use name, WORD sizes, the largest pitch a shadow can
+    have (127 tiles = 16256) for the entry, any LONG pitch for the new surface."""
+    width = int(re.search(r"#define VCR_LOG_MSG_LEN\s+(\d+)", _read("include/vcr_log.h")).group(1)) - 1
+    lit = r'"(?:[^"\\]|\\.)*"'
+
+    def fmt_of(what):
+        m = re.search(r"VCR_EV_DD_D3D, " + str(what) + r",[^\"]*?((?:" + lit + r"\s*)+),", TRT, re.S)
+        assert m, what
+        return "".join(re.findall(r'"((?:[^"\\]|\\.)*)"', m.group(1)))
+
+    use = _fn(TRT, "void VcrDdTrtUse(")
+    names = re.findall(r'"([a-z -]+)"', use[use.index("name[VCR_TRT_USE_COUNT]"):use.index("trt_ent *e;")])
+    assert len(names) == 6 and "blt destination" in names
+    big = 0xffffffff
+    for where in names + ["draw", "use"]:
+        assert len(fmt_of(38) % (big, big, where, 65535, 65535, 16256, " Z")) <= width, where
+    assert len(fmt_of(40) % (big, big, 65535, 65535, -2147483648, big)) <= width
+    assert len(fmt_of(39) % (big, big)) <= width
+    # 38-40 are allocated once each, and vcr_ioctl.h's register moved past them
+    for what in (38, 39, 40):
+        n = sum(len(re.findall(rf"VCR_EV_DD_D3D, {what},", _code(f.read_text(encoding="latin-1"))))
+                for f in (KMD / "display").glob("*.c"))
+        assert n == 1, what
+    assert "next free 513 what 41" in _read("include/vcr_ioctl.h")
 

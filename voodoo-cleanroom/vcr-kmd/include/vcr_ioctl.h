@@ -144,8 +144,14 @@
  *                   bit 1); 33-37: Diag\D3DFastSetup (G48/G58) - 33 armed,
  *                   34 a context's FIFO line, 35 its setup-payload line, 36 a
  *                   credit miss (VCR_FS_VERIFY), 37 the reserve re-read after
- *                   a stale mark moved it or turned the credit off -
- *                   next free 513 what 38
+ *                   a stale mark moved it or turned the credit off;
+ *                   24-27 and 38-40: tiled render targets (D3DFeat bit 0) -
+ *                   24 a shadow not allocated, 25 a shadow made, 26 a copy
+ *                   failed, 27 a context's summary, 38 a STALE shadow dropped
+ *                   (its block is another surface's now), 39 a shadow freed
+ *                   when a surface on its block was destroyed, 40 the stale
+ *                   drop's new surface (size, pitch, caps) -
+ *                   next free 513 what 41
  * ------------------------------------------------------------------------------------- */
 #define VCR_D3DSAFE_FIFO        0x1u    /* Diag\D3DSafe bit 0: the stale command FIFO guard (G01) */
 #define VCR_D3DSAFE_BASELINE    0x2u    /* Diag\D3DSafe bit 1: the Direct3D baseline (G03, VSA-100) */
