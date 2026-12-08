@@ -1,0 +1,233 @@
+    0.000 [01e0] ---- ddglide 0.1 loaded (pid 396)
+    0.000 [01e0] apitrace: 12 of 12 entry points hooked (COM, DLL loads, movie-ish files and keys, MCI)
+    0.000 [01e0] trace LoadLibraryExA(ddraw.dll, 0) -> 633C0000 (from 7C801DA8)
+    0.000 [01e0] trace LoadLibraryA(ddraw.dll) -> 633C0000 err 0 (from 0059AFFB)
+    0.000 [01e0] color32: the game's 1024x768 is drawn in 32 bpp (ARGB 8888, 24-bit Z)
+    0.000 [01e0] render: auto - the game's 1024x768 is drawn at the largest same-aspect mode the driver lists at >= 85 Hz
+    0.000 [01e0] trace LoadLibraryExA(glide3x.dll, 0) -> 69300000 (from 7C801DA8)
+    0.000 [01e0] trace LoadLibraryA(glide3x.dll) -> 69300000 err 0 (from 633C3955)
+    0.000 [01e0] Glide: C:\WINDOWS\system32\glide3x.dll at 69300000..694CB000
+    0.000 [01e0] ddglide 0.1: TRANSLATING to Glide, swap interval the game's
+    0.000 [01e0] DirectDrawCreate(guid 00000000) -> translator
+    0.000 [01e0] DD QueryInterface(IDirectDraw4) -> ok
+    0.000 [01e0] DirectDraw object released: the Glide session ends
+    0.000 [01e0] DirectDrawCreate(guid 00000000) -> translator
+    0.000 [01e0] DD QueryInterface(IDirectDraw4) -> ok
+    0.000 [01e0] DirectDraw object released: the Glide session ends
+    0.000 [01e0] DirectDrawEnumerateA: one device, the primary display (Glide)
+    0.000 [01e0] DirectDrawCreate(guid 00000000) -> translator
+    0.000 [01e0] DD QueryInterface(IDirectDraw4) -> ok
+    0.000 [01e0] GetCaps(hal 0006FBC0, hel 00000000)
+    0.000 [01e0] DD QueryInterface(IDirect3D3) -> ok
+    0.000 [01e0] EnumDisplayModes(flags 0): 10 modes at 16 bpp
+    0.000 [01e0] D3D3::EnumDevices: the Glide HAL device
+    0.000 [01e0] DirectDraw object released: the Glide session ends
+    0.000 [01e0] trace LoadLibraryExA(dinput.dll, 0) -> 72280000 (from 7C801DA8)
+    0.000 [01e0] trace LoadLibraryA(dinput.dll) -> 72280000 err 0 (from 0059AFFB)
+    0.015 [01e0] trace LoadLibraryW(HID.DLL) -> 688F0000 err 0 (from 72298188)
+    0.015 [01e0] trace LoadLibraryW(SETUPAPI.DLL) -> 77920000 err 0 (from 72298188)
+    0.015 [01e0] trace LoadLibraryW(USER32.DLL) -> 7E410000 err 0 (from 72298188)
+    0.015 [01e0] trace LoadLibraryW(rpcrt4.dll) -> 77E70000 err 0 (from 77E8C735)
+    0.015 [01e0] trace LoadLibraryExA(advapi32.dll, 0) -> 77DD0000 (from 7C801DA8)
+    0.015 [01e0] trace LoadLibraryA(advapi32.dll) -> 77DD0000 err 0 (from 77A86556)
+    0.015 [01e0] trace LoadLibraryExA(kernel32.dll, 0) -> 7C800000 (from 7C801DA8)
+    0.015 [01e0] trace LoadLibraryA(kernel32.dll) -> 7C800000 err 0 (from 77A87972)
+    0.015 [01e0] trace LoadLibraryExA(advapi32.dll, 0) -> 77DD0000 (from 7C801DA8)
+    0.015 [01e0] trace LoadLibraryA(advapi32.dll) -> 77DD0000 err 0 (from 77B235D6)
+    0.015 [01e0] trace LoadLibraryExA(WINTRUST.dll, 0) -> 76C30000 (from 7C801DA8)
+    0.015 [01e0] trace LoadLibraryA(WINTRUST.dll) -> 76C30000 err 0 (from 7792CF08)
+    0.015 [01e0] trace FindFirstFileA(C:\Games\SystemShock2\lgvid.ax) -> LGVID.AX (from 0060D496)
+    0.031 [01e0] trace CoInitializeEx(flags 2, thread 01e0) -> 00000000 (from 77502A62)
+    0.031 [01e0] trace CoInitialize(thread 01e0) -> 00000000 (from 005C7E7F)
+    0.031 [01e0] trace CoInitializeEx(flags 2, thread 01e0) -> 00000001 (from 77502A62)
+    0.031 [01e0] trace CoInitialize(thread 01e0) -> 00000001 (from 00608149)
+    0.031 [01e0] trace LoadLibraryExA(CLBCATQ.DLL, 0) -> 76FD0000 (from 7C801DA8)
+    0.031 [01e0] trace LoadLibraryA(CLBCATQ.DLL) -> 76FD0000 err 0 (from 7751316D)
+    0.031 [01e0] trace LoadLibraryExA(CLBCATQ.DLL, 0) -> 76FD0000 (from 7C801DA8)
+    0.031 [01e0] trace LoadLibraryA(CLBCATQ.DLL) -> 76FD0000 err 0 (from 77513949)
+    0.031 [01e0] trace LoadLibraryExA(C:\WINDOWS\system32\WINMM.dll, 0) -> 76B40000 (from 7C801DA8)
+    0.031 [01e0] trace LoadLibraryA(C:\WINDOWS\system32\WINMM.dll) -> 76B40000 err 0 (from 76B5AA2D)
+    0.031 [01e0] trace CoCreateInstance({D1EB6D20-8923-11D0-9D97-00A0C90A43CB}, ctx 1, {0AB1C531-4745-11D1-A7A1-0000F803ABFC}) -> 00000000 (from 0060817F)
+    0.078 [01e0] trace LoadLibraryW(wdmaud.drv) -> 72D20000 err 0 (from 76B43384)
+    0.078 [01e0] trace LoadLibraryW(setupapi.dll) -> 77920000 err 0 (from 72D238DF)
+    0.078 [01e0] trace LoadLibraryW(wdmaud.drv) -> 72D20000 err 0 (from 76B43384)
+    0.093 [01e0] trace LoadLibraryW(wdmaud.drv) -> 72D20000 err 0 (from 76B43384)
+    0.093 [01e0] trace LoadLibraryW(wdmaud.drv) -> 72D20000 err 0 (from 76B43384)
+    0.109 [01e0] trace LoadLibraryW(wdmaud.drv) -> 72D20000 err 0 (from 76B43384)
+    0.109 [01e0] trace LoadLibraryW(wdmaud.drv) -> 72D20000 err 0 (from 76B43384)
+    0.109 [01e0] trace LoadLibraryW(wdmaud.drv) -> 72D20000 err 0 (from 76B43384)
+    0.125 [01e0] trace LoadLibraryW(msacm32.drv) -> 72D10000 err 0 (from 76B43384)
+    0.125 [01e0] trace LoadLibraryW(msacm32.drv) -> 72D10000 err 0 (from 76B43384)
+    0.125 [01e0] trace LoadLibraryW(msacm32.drv) -> 72D10000 err 0 (from 76B43384)
+    0.125 [01e0] trace LoadLibraryW(msacm32.drv) -> 72D10000 err 0 (from 76B43384)
+    0.125 [01e0] trace LoadLibraryW(msacm32.drv) -> 72D10000 err 0 (from 76B43384)
+    0.125 [01e0] trace LoadLibraryW(msacm32.drv) -> 72D10000 err 0 (from 76B43384)
+    0.125 [01e0] trace LoadLibraryW(midimap.dll) -> 77BD0000 err 0 (from 76B43384)
+    0.125 [01e0] trace LoadLibraryW(midimap.dll) -> 77BD0000 err 0 (from 76B43384)
+    0.125 [01e0] trace LoadLibraryW(midimap.dll) -> 77BD0000 err 0 (from 76B43384)
+    0.125 [01e0] trace LoadLibraryW(midimap.dll) -> 77BD0000 err 0 (from 76B43384)
+    0.125 [01e0] trace LoadLibraryW(setupapi.dll) -> 77920000 err 0 (from 73F159DF)
+    0.140 [01e0] trace LoadLibraryW(setupapi.dll) -> 77920000 err 0 (from 73F159DF)
+    0.140 [01e0] trace LoadLibraryW(setupapi.dll) -> 77920000 err 0 (from 73F159DF)
+    0.140 [01e0] trace LoadLibraryW(setupapi.dll) -> 77920000 err 0 (from 73F159DF)
+    0.140 [01e0] trace LoadLibraryW(KsUser.dll) -> 73EE0000 err 0 (from 73F21880)
+    0.343 [01e0] DirectDrawCreate(guid 00000000) -> translator
+    0.343 [01e0] DD QueryInterface(IDirectDraw4) -> ok
+    0.343 [01e0] DirectDraw object released: the Glide session ends
+    0.343 [01e0] DirectDrawCreate(guid 00000000) -> translator
+    0.343 [01e0] DD QueryInterface(IDirectDraw4) -> ok
+    0.343 [01e0] GetCaps(hal 0006FB38, hel 00000000)
+    0.343 [01e0] SetCooperativeLevel(hwnd 005F008C, flags 51)
+    0.343 [01e0] EnumDisplayModes(flags 0): 10 modes at 16 bpp
+    0.343 [01e0] SetCooperativeLevel(hwnd 005F008C, flags 8)
+    0.390 [01e0] SetCooperativeLevel(hwnd 005F008C, flags 51)
+    0.390 [01e0] SetCooperativeLevel(hwnd 005F008C, flags 8)
+    0.390 [01e0] SetCooperativeLevel(hwnd 005F008C, flags 51)
+    0.390 [01e0] SetDisplayMode(640x480x16 @0, flags 0), cooperative level 51
+    0.390 [01e0] trace LoadLibraryExA(C:\WINDOWS\system32\ddraw.dll, 0) -> 73760000 (from 7C801DA8)
+    0.390 [01e0] trace LoadLibraryA(C:\WINDOWS\system32\ddraw.dll) -> 73760000 err 0 (from 633C1C41)
+    0.390 [01e0] real ddraw: C:\WINDOWS\system32\ddraw.dll -> 73760000
+    0.500 [01e0] trace LoadLibraryExA(user32.dll, 0) -> 7E410000 (from 7C801DA8)
+    0.500 [01e0] trace LoadLibraryA(user32.dll) -> 7E410000 err 0 (from 7378AC46)
+    1.297 [01e0] trace LoadLibraryExA(3dfxspl3.dll, 0) -> 17680000 (from 7C801DA8)
+    1.297 [01e0] trace LoadLibraryA(3dfxspl3.dll) -> 17680000 err 0 (from 693215E8)
+    5.765 [01e0] Glide OPEN 640x480@120Hz 16 bpp ctx 69363574: 2 TMU, UMA on, align 16, texture pool 0..3e6eff0 (63931 KB);  CHROMARANGE TEXCHROMA TEXMIRROR TEXUMA PALETTE6666 FOGCOORD SURFACE COMMAND_TRANSPORT TEXTUREBUFFER GETGAMMA GETREGISTRY ALPHAFOG PIXEXT COMBINE TEXFMT RETRO3DFX_PARTIALROW RETRO3DFX_SLIAA_GUARD RETRO3DFX_AA_TRACE 
+    5.765 [01e0] CreateSurface primary 640x480 caps 1000c238 flags 21 fmt 40/16 bpp f800/7e0/1f/0
+    5.812 [01e0] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.828 [01e0] GetAttachedSurface(caps 4) on primary -> back
+    5.828 [01e0] Lock back 640x480 rect (all) 0,0-0,0 flags 1 -> 0B946000 pitch 8192
+    5.828 [01e0] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.828 [01e0] Lock back 640x480 rect (all) 0,0-0,0 flags 1 -> 0B946000 pitch 8192
+    5.828 [01e0] Lock back 640x480 rect (all) 0,0-0,0 flags 1 -> 0B946000 pitch 8192
+    5.843 [01e0] gamma: 256 entries loaded (red 0..255)
+    5.843 [01e0] SetGammaRamp(flags 0): red 0..65535
+    5.890 [01e0] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.890 [01e0] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.890 [01e0] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.890 [01e0] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.906 [01e0] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.906 [01e0] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.906 [01e0] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.906 [01e0] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.906 [01e0] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.922 [01e0] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.922 [01e0] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.922 [01e0] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.937 [01e0] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.937 [01e0] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.937 [01e0] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.937 [01e0] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.937 [01e0] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.953 [01e0] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.953 [01e0] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.953 [01e0] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.953 [01e0] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.968 [01e0] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.968 [01e0] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.968 [01e0] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.968 [01e0] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.968 [01e0] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.984 [01e0] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.984 [01e0] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.984 [01e0] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.984 [01e0] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    6.000 [01e0] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    6.000 [01e0] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    6.000 [01e0] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    6.000 [01e0] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    6.000 [01e0] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    6.015 [01e0] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    6.015 [01e0] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    6.015 [01e0] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    6.015 [01e0] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    6.015 [01e0] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    6.031 [01e0] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    6.031 [01e0] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    6.031 [01e0] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+   19.484 [01e0] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+   33.062 [01e0] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+   42.843 [01e0] trace FindFirstFileA(cs1.avi) -> none (from 0060CF77)
+   42.843 [01e0] trace FindFirstFileA(d:\utscenes\cs1.avi) -> none (from 0060CF77)
+   42.875 [01e0] gamma: 256 entries loaded (red 0..255)
+   42.875 [01e0] SetGammaRamp(flags 0): red 0..65535
+   42.875 [01e0] trace FindFirstFileA(C:\Games\SystemShock2\cs1.avi) -> none (from 0060D496)
+   42.875 [01e0] trace LoadLibraryW(setupapi.dll) -> 77920000 err 0 (from 73F159DF)
+   42.922 [01e0] gamma: 256 entries loaded (red 0..255)
+   42.922 [01e0] SetGammaRamp(flags 0): red 0..65535
+   46.843 [01e0] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+   61.093 [01e0] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+   75.187 [01e0] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+   89.312 [01e0] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+   94.922 [01e0] trace FindFirstFileA(cs1.avi) -> cs1.avi (from 0060CF77)
+   94.937 [01e0] gamma: 256 entries loaded (red 0..255)
+   94.937 [01e0] SetGammaRamp(flags 0): red 0..65535
+   94.953 [01e0] trace FindFirstFileA(C:\Games\SystemShock2\cs1.avi) -> cs1.avi (from 0060D496)
+   95.015 [01e0] trace LoadLibraryW(comctl32.dll) -> 773D0000 err 0 (from 7CA26740)
+   95.015 [01e0] trace LoadLibraryW(comctl32.dll) -> 5D090000 err 0 (from 7CA2686E)
+   95.015 [01e0] trace LoadLibraryW(C:\WINDOWS\system32\quartz.dll) -> 74810000 err 0 (from 7486EBE7)
+   95.015 [0614] trace CoInitializeEx(flags 4, thread 0614) -> 00000000 (from 7482A217)
+   95.015 [0614] trace CoCreateInstance({CDA42200-BD88-11D0-BD4E-00A0C911CE86}, ctx 3, {00000000-0000-0000-C000-000000000046}) -> 00000000 (from 7484640E)
+   95.015 [01e0] trace CoCreateInstance({E436EBB3-524F-11CE-9F53-0020AF0BA770}, ctx 1, {56A868A9-0AD4-11CE-B03A-0020AF0BA770}) -> 00000000 (from 005C8BCF)
+   95.015 [0614] trace CoCreateInstance({E436EBB5-524F-11CE-9F53-0020AF0BA770}, ctx 3, {56A86895-0AD4-11CE-B03A-0020AF0BA770}) -> 00000000 (from 74844F6E)
+   95.109 [01e0] trace LoadLibraryW(setupapi.dll) -> 77920000 err 0 (from 75F49A00)
+   95.109 [01e0] trace CoCreateInstance({62BE5D10-60EB-11D0-BD3B-00A0C911CE86}, ctx 1, {29840822-5B84-11D0-BD3B-00A0C911CE86}) -> 00000000 (from 7483679B)
+   95.109 [01e0] trace CoCreateInstance({DA4E3DA0-D07D-11D0-BD50-00A0C911CE86}, ctx 1, {29840822-5B84-11D0-BD3B-00A0C911CE86}) -> 80040154 (from 75F46F57)
+   95.109 [01e0] trace LoadLibraryW(msdmo.dll) -> 736B0000 err 0 (from 75F46F93)
+   95.109 [01e0] trace LoadLibraryExA(oleaut32.dll, 0) -> 77120000 (from 7C801DA8)
+   95.109 [01e0] trace LoadLibraryA(oleaut32.dll) -> 77120000 err 0 (from 77502B4F)
+   95.109 [01e0] trace CoCreateInstance({083863F1-70DE-11D0-BD40-00A0C911CE86}, ctx 1, {29840822-5B84-11D0-BD3B-00A0C911CE86}) -> 00000000 (from 75F46F57)
+   95.109 [01e0] trace CoCreateInstance({62BE5D10-60EB-11D0-BD3B-00A0C911CE86}, ctx 1, {62BE5D10-60EB-11D0-BD3B-00A0C911CE86}) -> 00000000 (from 75F4428C)
+   95.125 [01e0] trace CoCreateInstance({E436EBB2-524F-11CE-9F53-0020AF0BA770}, ctx 1, {97F7C4D4-547B-4A5F-8332-536430AD2E4D}) -> 00000000 (from 75F46731)
+   95.125 [01e0] trace CoCreateInstance({E436EBB2-524F-11CE-9F53-0020AF0BA770}, ctx 1, {97F7C4D4-547B-4A5F-8332-536430AD2E4D}) -> 00000000 (from 75F46731)
+   95.125 [01e0] trace CoCreateInstance({E436EBB2-524F-11CE-9F53-0020AF0BA770}, ctx 1, {97F7C4D4-547B-4A5F-8332-536430AD2E4D}) -> 00000000 (from 75F46731)
+   95.125 [01e0] trace CoCreateInstance({E436EBB2-524F-11CE-9F53-0020AF0BA770}, ctx 1, {97F7C4D4-547B-4A5F-8332-536430AD2E4D}) -> 00000000 (from 75F46731)
+   95.125 [01e0] trace CoCreateInstance({E436EBB2-524F-11CE-9F53-0020AF0BA770}, ctx 1, {97F7C4D4-547B-4A5F-8332-536430AD2E4D}) -> 00000000 (from 75F46731)
+   95.125 [01e0] trace CoCreateInstance({E436EBB2-524F-11CE-9F53-0020AF0BA770}, ctx 1, {97F7C4D4-547B-4A5F-8332-536430AD2E4D}) -> 00000000 (from 75F46731)
+   95.125 [01e0] trace CoCreateInstance({E436EBB2-524F-11CE-9F53-0020AF0BA770}, ctx 1, {97F7C4D4-547B-4A5F-8332-536430AD2E4D}) -> 00000000 (from 75F46731)
+   95.125 [01e0] trace CoCreateInstance({2721AE20-7E70-11D0-A5D6-28DB04C10000}, ctx 1, {29840822-5B84-11D0-BD3B-00A0C911CE86}) -> 80040154 (from 75F46F57)
+   95.125 [01e0] trace CoCreateInstance({4EFE2452-168A-11D1-BC76-00C04FB9453B}, ctx 1, {29840822-5B84-11D0-BD3B-00A0C911CE86}) -> 00000000 (from 75F46F57)
+   95.125 [01e0] trace CoCreateInstance({62BE5D10-60EB-11D0-BD3B-00A0C911CE86}, ctx 1, {62BE5D10-60EB-11D0-BD3B-00A0C911CE86}) -> 00000000 (from 75F4428C)
+   95.125 [01e0] trace CoCreateInstance({C4C4C4FC-0049-4E2B-98FB-9537F6CE516D}, ctx 1, {29840822-5B84-11D0-BD3B-00A0C911CE86}) -> 80040154 (from 75F46F57)
+   95.125 [01e0] trace CoCreateInstance({E0F158E1-CB04-11D0-BD4E-00A0C911CE86}, ctx 1, {29840822-5B84-11D0-BD3B-00A0C911CE86}) -> 00000000 (from 75F46F57)
+   95.125 [01e0] trace CoCreateInstance({62BE5D10-60EB-11D0-BD3B-00A0C911CE86}, ctx 1, {62BE5D10-60EB-11D0-BD3B-00A0C911CE86}) -> 00000000 (from 75F4428C)
+   95.140 [0614] trace CoCreateInstance({1B544C20-FD0B-11CE-8C63-00AA0044B51E}, ctx 401, {00000000-0000-0000-C000-000000000046}) -> 00000000 (from 75F45C70)
+   95.156 [063c] trace CoInitializeEx(flags 4, thread 063c) -> 00000000 (from 7482A217)
+   95.203 [0614] trace LoadLibraryExA(DDRAW.dll, 0) -> 633C0000 (from 7C801DA8)
+   95.203 [0614] trace LoadLibraryA(DDRAW.dll) -> 633C0000 err 0 (from 74839799)
+   95.203 [0614] DirectDrawEnumerateExA(flags 1): one device, the primary display (Glide)
+   95.234 [0614] DirectDrawCreateEx -> real (DirectDraw 7 is not translated)
+   95.234 [0614] trace LoadLibraryExA(kernel32.dll, 0) -> 7C800000 (from 7C801DA8)
+   95.234 [0614] trace LoadLibraryA(kernel32.dll) -> 7C800000 err 0 (from 73769E45)
+   95.265 [0614] trace LoadLibraryExA(D3DIM700.DLL, 0) -> 73940000 (from 7C801DA8)
+   95.265 [0614] trace LoadLibraryA(D3DIM700.DLL) -> 73940000 err 0 (from 7376D119)
+   95.265 [0614] forward AcquireDDThreadLock -> real ddraw 7376475A
+   95.265 [0614] forward ReleaseDDThreadLock -> real ddraw 73764789
+   95.281 [0614] trace CoCreateInstance({7D8AA343-6E63-4663-BE90-6B80F66540A3}, ctx 1, {A38CC06E-5926-48DF-9926-571458145E80}) -> 00000000 (from 7483B49A)
+   95.281 [0614] DirectDrawCreateEx -> real (DirectDraw 7 is not translated)
+   95.281 [0614] trace CoCreateInstance({99D54F63-1A69-41AE-AA4D-C976EB3F0713}, ctx 1, {31CE832E-4484-458B-8CCA-F4D7E3DB0B52}) -> 887600e1 (from 7483BFD8)
+   95.281 [0614] trace CoCreateInstance({6BC1CFFA-8FC1-4261-AC22-CFB4CC38DB50}, ctx 401, {00000000-0000-0000-C000-000000000046}) -> 00000000 (from 75F45C70)
+   95.328 [0614] trace RegOpenKeyExA(80000001, Software\Intel\Indeo\5.0) -> 0 (from 738B414F)
+   95.328 [0614] trace CoCreateInstance({30355649-0000-0010-8000-00AA00389B71}, ctx 401, {00000000-0000-0000-C000-000000000046}) -> 00000000 (from 75F45C70)
+   95.343 [01e0] trace CoCreateInstance({1E651CC0-B199-11D0-8212-00C04FC32C45}, ctx 1, {56A8689C-0AD4-11CE-B03A-0020AF0BA770}) -> 00000000 (from 738E2EC8)
+   95.343 [01e0] trace LoadLibraryW(DDRAW.DLL) -> 633C0000 err 0 (from 7491770B)
+   95.343 [01e0] DirectDrawEnumerateExA(flags 1): one device, the primary display (Glide)
+   95.343 [01e0] DirectDrawCreate(guid 00000000) -> translator
+   95.343 [01e0] DD QueryInterface(IDirectDraw2) -> ok
+   95.343 [01e0] GetCaps(hal 182AA948, hel 182AAAC4)
+   95.343 [01e0] SetCooperativeLevel(hwnd 004B00D0, flags 8)
+   95.343 [01e0] CreateSurface primary 640x480 caps 1000c220 flags 1 fmt 40/16 bpp f800/7e0/1f/0
+   95.343 [0614] trace CoCreateInstance({79376820-07D0-11CF-A24D-0020AFD79767}, ctx 401, {00000000-0000-0000-C000-000000000046}) -> 00000000 (from 75F45C70)
+   95.343 [01e0] trace LoadLibraryW(DSOUND.DLL) -> 73F10000 err 0 (from 7484DC14)
+   95.343 [01e0] trace LoadLibraryW(setupapi.dll) -> 77920000 err 0 (from 73F159DF)
+   95.343 [01e0] trace LoadLibraryW(DSOUND.DLL) -> 73F10000 err 0 (from 7484D5B6)
+   95.343 [01e0] trace CoCreateInstance({1E651CC0-B199-11D0-8212-00C04FC32C45}, ctx 1, {56A8689C-0AD4-11CE-B03A-0020AF0BA770}) -> 00000000 (from 7483F16F)
+   95.437 [01e0] trace CoCreateInstance({9F711C60-0668-11D0-94D4-0000C02BA972}, ctx 1, {56A86895-0AD4-11CE-B03A-0020AF0BA770}) -> 00000000 (from 005C8166)
+   95.437 [01e0] DirectDraw object released: the Glide session ends
+   95.437 [01e0] Glide CLOSE (DirectDraw released): 0 swaps, 0 draws, 0 triangles, 0 downloads (0 KB), 0 evictions
+   95.734 [01e0] trace CoCreateInstance({060AF76C-68DD-11D0-8FC1-00C04FD9189D}, ctx 1, {00000000-0000-0000-C000-000000000046}) -> 00000000 (from 738E2EEF)
+   95.734 [01e0] trace LoadLibraryW(setupapi.dll) -> 77920000 err 0 (from 73F159DF)
+   95.875 [025c] trace CoInitializeEx(flags 4, thread 025c) -> 00000000 (from 7482A217)
+   95.875 [038c] trace CoInitializeEx(flags 4, thread 038c) -> 00000000 (from 7482A217)
+  152.734 [01e0] trace LoadLibraryW(setupapi.dll) -> 77920000 err 0 (from 73F159DF)
+  152.750 [01e0] SetGammaRamp(flags 0): red 0..65535
+  155.953 [01e0] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17DB0020 pitch 1280

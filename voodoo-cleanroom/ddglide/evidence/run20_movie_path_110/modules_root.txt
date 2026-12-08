@@ -1,0 +1,18 @@
+
+image name                   pid modules                                      
+========================= ====== =============================================
+shock2.icd                  2248 ntdll.dll, kernel32.dll, user32.dll,         
+                                 gdi32.dll, winmm.dll, advapi32.dll,          
+                                 rpcrt4.dll, secur32.dll, ole32.dll,          
+                                 msvcrt.dll, dplayerx.dll, dsound.dll,        
+                                 version.dll, ddraw.dll, dciman32.dll,        
+                                 d3dim.dll, dinput.dll, hid.dll,              
+                                 setupapi.dll, wintrust.dll, crypt32.dll,     
+                                 msasn1.dll, imagehlp.dll, clbcatq.dll,       
+                                 comres.dll, oleaut32.dll, dplayx.dll,        
+                                 wdmaud.drv, msacm32.drv, msacm32.dll,        
+                                 midimap.dll, ksuser.dll, quartz.dll,         
+                                 shell32.dll, shlwapi.dll, comctl32.dll,      
+                                 comctl32.dll, devenum.dll, msdmo.dll,        
+                                 d3dim700.dll, ir50_32.dll, lgvid.ax,         
+                                 msvcrt40.dll                                 

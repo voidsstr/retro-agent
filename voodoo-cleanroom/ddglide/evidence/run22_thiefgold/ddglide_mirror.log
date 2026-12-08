@@ -1,0 +1,103 @@
+    0.000 [044c] ---- ddglide 0.1 loaded (pid 904)
+    0.000 [044c] render: auto - the game's 1024x768 is drawn at the largest same-aspect mode the driver lists at >= min(85 Hz, the game mode's rate)
+    0.000 [044c] color32: the game's 1024x768 is drawn in 32 bpp (ARGB 8888, 24-bit Z) where the board has PIXEXT
+    0.000 [044c] Glide: C:\WINDOWS\system32\glide3x.dll at 69300000..694CB000
+    0.000 [044c] ddglide 0.1: TRANSLATING to Glide, swap interval the game's
+    0.000 [044c] DirectDrawCreate(guid 00000000) -> translator
+    0.000 [044c] DD QueryInterface(IDirectDraw4) -> ok
+    0.000 [044c] DirectDraw object released: the Glide session ends
+    0.000 [044c] DirectDrawEnumerateA: one device, the primary display (Glide)
+    0.000 [044c] DirectDrawCreate(guid 00000000) -> translator
+    0.000 [044c] DD QueryInterface(IDirectDraw4) -> ok
+    0.000 [044c] GetCaps(hal 0006FB14, hel 00000000)
+    0.000 [044c] DD QueryInterface(IDirect3D3) -> ok
+    0.000 [044c] EnumDisplayModes(flags 0): 10 modes at 16 bpp
+    0.000 [044c] D3D3::EnumDevices: the Glide HAL device
+    0.000 [044c] DirectDraw object released: the Glide session ends
+    0.125 [044c] DirectDrawCreate(guid 00000000) -> translator
+    0.125 [044c] DD QueryInterface(IDirectDraw4) -> ok
+    0.125 [044c] DirectDraw object released: the Glide session ends
+    0.125 [044c] DirectDrawCreate(guid 00000000) -> translator
+    0.125 [044c] DD QueryInterface(IDirectDraw4) -> ok
+    0.125 [044c] GetCaps(hal 0006FB90, hel 00000000)
+    0.141 [044c] SetCooperativeLevel(hwnd 002F00CE, flags 51)
+    0.141 [044c] EnumDisplayModes(flags 0): 10 modes at 16 bpp
+    0.141 [044c] SetCooperativeLevel(hwnd 002F00CE, flags 8)
+    0.219 [044c] SetCooperativeLevel(hwnd 002F00CE, flags 51)
+    0.219 [044c] SetCooperativeLevel(hwnd 002F00CE, flags 8)
+    0.219 [044c] SetCooperativeLevel(hwnd 002F00CE, flags 51)
+    0.219 [044c] SetDisplayMode(640x480x16 @0, flags 0), cooperative level 51
+    0.219 [044c] real ddraw: C:\WINDOWS\system32\ddraw.dll -> 73760000
+    5.547 [044c] Glide OPEN 640x480@120Hz 16 bpp ctx 69363574: 2 TMU, UMA on, align 16, texture pool 0..3e6eff0 (63931 KB);  CHROMARANGE TEXCHROMA TEXMIRROR TEXUMA PALETTE6666 FOGCOORD SURFACE COMMAND_TRANSPORT TEXTUREBUFFER GETGAMMA GETREGISTRY ALPHAFOG PIXEXT COMBINE TEXFMT RETRO3DFX_PARTIALROW RETRO3DFX_SLIAA_GUARD RETRO3DFX_AA_TRACE 
+    5.547 [044c] CreateSurface primary 640x480 caps 1000c238 flags 21 fmt 40/16 bpp f800/7e0/1f/0
+    5.594 [044c] shadow: GetWriteWatch: only written pages are scanned
+    5.594 [044c] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17880000 pitch 1280
+    5.594 [044c] GetAttachedSurface(caps 4) on primary -> back
+    5.594 [044c] Lock back 640x480 rect (all) 0,0-0,0 flags 1 -> 0B2D6000 pitch 8192
+    5.594 [044c] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17880000 pitch 1280
+    5.594 [044c] Lock back 640x480 rect (all) 0,0-0,0 flags 1 -> 0B2D6000 pitch 8192
+    5.594 [044c] Lock back 640x480 rect (all) 0,0-0,0 flags 1 -> 0B2D6000 pitch 8192
+    5.594 [044c] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17880000 pitch 1280
+    5.625 [044c] gamma: 256 entries loaded (red 0..255)
+    5.625 [044c] SetGammaRamp(flags 0): red 0..65535
+    5.656 [044c] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17880000 pitch 1280
+    5.656 [044c] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17880000 pitch 1280
+    5.656 [044c] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17880000 pitch 1280
+    5.656 [044c] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17880000 pitch 1280
+    5.656 [044c] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17880000 pitch 1280
+    5.656 [044c] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17880000 pitch 1280
+    5.656 [044c] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17880000 pitch 1280
+    5.656 [044c] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17880000 pitch 1280
+    5.656 [044c] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17880000 pitch 1280
+    5.656 [044c] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17880000 pitch 1280
+    5.672 [044c] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17880000 pitch 1280
+    5.672 [044c] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17880000 pitch 1280
+    5.672 [044c] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17880000 pitch 1280
+    5.687 [044c] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17880000 pitch 1280
+    5.687 [044c] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17880000 pitch 1280
+    5.687 [044c] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17880000 pitch 1280
+    5.703 [044c] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17880000 pitch 1280
+    5.703 [044c] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17880000 pitch 1280
+    5.703 [044c] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17880000 pitch 1280
+    5.719 [044c] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17880000 pitch 1280
+    5.719 [044c] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17880000 pitch 1280
+    5.719 [044c] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17880000 pitch 1280
+    5.734 [044c] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17880000 pitch 1280
+    5.734 [044c] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17880000 pitch 1280
+    5.734 [044c] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17880000 pitch 1280
+    5.750 [044c] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17880000 pitch 1280
+    5.750 [044c] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17880000 pitch 1280
+    5.750 [044c] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17880000 pitch 1280
+    5.750 [044c] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17880000 pitch 1280
+    5.766 [044c] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17880000 pitch 1280
+    5.766 [044c] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17880000 pitch 1280
+    5.766 [044c] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17880000 pitch 1280
+    5.781 [044c] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17880000 pitch 1280
+    5.781 [044c] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17880000 pitch 1280
+    5.781 [044c] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17880000 pitch 1280
+    5.797 [044c] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17880000 pitch 1280
+    5.797 [044c] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17880000 pitch 1280
+    5.797 [044c] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17880000 pitch 1280
+    5.812 [044c] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17880000 pitch 1280
+    5.812 [044c] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17880000 pitch 1280
+    5.812 [044c] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17880000 pitch 1280
+    5.828 [044c] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17880000 pitch 1280
+   25.437 [044c] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17880000 pitch 1280
+   31.969 [044c] snapshot: C:\RETRO_AGENT\ddglide_000.bmp (front buffer 640x480, frame 0)
+   45.312 [044c] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17880000 pitch 1280
+   51.422 [044c] gamma: 256 entries loaded (red 0..255)
+   51.422 [044c] SetGammaRamp(flags 0): red 0..65535
+   55.828 [044c] gamma: 256 entries loaded (red 0..255)
+   55.828 [044c] SetGammaRamp(flags 0): red 0..65535
+   55.906 [03bc] DirectDrawCreateEx -> real (DirectDraw 7 is not translated)
+   55.906 [03bc] forward AcquireDDThreadLock -> real ddraw 7376475A
+   55.906 [03bc] forward ReleaseDDThreadLock -> real ddraw 73764789
+   55.906 [03bc] DirectDrawCreateEx -> real (DirectDraw 7 is not translated)
+   55.922 [044c] DirectDrawCreate(guid 00000000) -> real (quartz.dll)
+   66.219 [044c] gamma: 256 entries loaded (red 0..255)
+   66.219 [044c] SetGammaRamp(flags 0): red 0..65535
+   72.531 [044c] snapshot: C:\RETRO_AGENT\ddglide_001.bmp (front buffer 640x480, frame 0)
+   74.937 [044c] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17880000 pitch 1280
+   94.250 [044c] gamma: 256 entries loaded (red 0..255)
+   94.250 [044c] SetGammaRamp(flags 0): red 0..65535
+   96.562 [044c] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17880000 pitch 1280

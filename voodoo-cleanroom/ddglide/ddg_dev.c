@@ -159,8 +159,23 @@ static void texfmt(DDPIXELFORMAT *pf, DWORD flags, DWORD r, DWORD g, DWORD b, DW
 
 /* ---- state -> Glide ---------------------------------------------------------------------------- */
 
+/* An 8888 session's buffer keeps the fragments' alpha; Direct3D's target here
+ * is 565 (no alpha), where destination alpha reads as 1. So at 32 bpp the
+ * destination-alpha factors are folded to that constant. */
+static DWORD fold_dest_alpha(DWORD b)
+{
+    if (!GL.c32)
+        return b;
+    if (b == D3DBLEND_DESTALPHA)
+        return D3DBLEND_ONE;
+    if (b == D3DBLEND_INVDESTALPHA || b == D3DBLEND_SRCALPHASAT)
+        return D3DBLEND_ZERO;
+    return b;
+}
+
 static GrAlphaBlendFnc_t blend_src(DWORD b)
 {
+    b = fold_dest_alpha(b);
     switch (b) {
     case D3DBLEND_ZERO:            return GR_BLEND_ZERO;
     case D3DBLEND_SRCALPHA:        return GR_BLEND_SRC_ALPHA;
@@ -178,6 +193,7 @@ static GrAlphaBlendFnc_t blend_src(DWORD b)
 
 static GrAlphaBlendFnc_t blend_dst(DWORD b, DWORD src)
 {
+    b = fold_dest_alpha(b);
     if (src == D3DBLEND_BOTHSRCALPHA)
         return GR_BLEND_ONE_MINUS_SRC_ALPHA;
     if (src == D3DBLEND_BOTHINVSRCALPHA)
@@ -367,7 +383,12 @@ static void apply_state(ddg_dev *d)
                                                                      : GR_DEPTHBUFFER_ZBUFFER);
         G.grDepthBufferFunction(cmpf(rs[D3DRENDERSTATE_ZFUNC]));
         G.grDepthMask(rs[D3DRENDERSTATE_ZWRITEENABLE] ? FXTRUE : FXFALSE);
-        G.grDepthBiasLevel(-(FxI32)(rs[D3DRENDERSTATE_ZBIAS] & 0x1f) * 8);
+        /* the bias is in depth units: a 24-bit Z (32 bpp) needs 256x the 16-bit
+         * value for the same offset; h5 casts it to FxI16, so -32768 is the floor */
+        {
+            FxI32 lvl = -(FxI32)(rs[D3DRENDERSTATE_ZBIAS] & 0x1f) * (GL.c32 ? 8 * 256 : 8);
+            G.grDepthBiasLevel(lvl < -32768 ? -32768 : lvl);
+        }
     } else {
         G.grDepthBufferMode(GR_DEPTHBUFFER_DISABLE);
         G.grDepthMask(FXFALSE);
@@ -446,12 +467,13 @@ static void apply_state(ddg_dev *d)
     /* the viewport's clip */
     if (d->vp_cur && d->vp_cur->has_v2) {
         const D3DVIEWPORT2 *v = &d->vp_cur->v2;
-        G.grClipWindow(v->dwX, v->dwY, v->dwX + v->dwWidth, v->dwY + v->dwHeight);
+        G.grClipWindow((FxU32)ddg_rx((LONG)v->dwX), (FxU32)ddg_ry((LONG)v->dwY),
+                       (FxU32)ddg_rx((LONG)(v->dwX + v->dwWidth)), (FxU32)ddg_ry((LONG)(v->dwY + v->dwHeight)));
     } else {
         G.grClipWindow(0, 0, GL.w, GL.h);
     }
     G.grColorMask(FXTRUE, FXFALSE);
-    d->zscale = 65535.0f;
+    d->zscale = GL.open ? GL.zmax : 65535.0f;
 
     combo = (DWORD)d->ntex | (DWORD)(d->tss[0][D3DTSS_COLOROP] << 4) |
             (DWORD)(d->tss[1][D3DTSS_COLOROP] << 9) | (DWORD)(d->tss[0][D3DTSS_ALPHAOP] << 14) |
@@ -539,6 +561,7 @@ static void convert(ddg_dev *d, const fvf_info *f, const BYTE *src, DWORD n, gv 
     int set0 = -1, set1 = -1;
     float ss0 = 256, ts0 = 256, ss1 = 256, ts1 = 256;
     float zs = d->zscale;
+    const float sx = GL.scaled ? GL.sx : 1.0f, sy = GL.scaled ? GL.sy : 1.0f;
     if (d->ntex >= 1) {
         int st = d->tmu_stage[0];
         set0 = (int)(d->tss[st][D3DTSS_TEXCOORDINDEX] & 7);
@@ -561,9 +584,13 @@ static void convert(ddg_dev *d, const fvf_info *f, const BYTE *src, DWORD n, gv 
         float rhw = p[3];
         gv *o = out + i;
         float z = p[2] * zs;
-        o->x = p[0] + 0.5f;
-        o->y = p[1] + 0.5f;
-        o->ooz = z < 0 ? 0 : z > 65535.0f ? 65535.0f : z;
+        /* Direct3D's pixel centre is the integer, the Voodoo's +0.5: the bias
+         * goes on AFTER the scale, so a primitive from x=0 still covers render
+         * column 0 and its edges land where ddg_rx puts the clip and Clear rects
+         * (bias first, render row and column 0 were never drawn - review) */
+        o->x = p[0] * sx + 0.5f;
+        o->y = p[1] * sy + 0.5f;
+        o->ooz = z < 0 ? 0 : z > zs ? zs : z;
         o->argb = f->diff ? *(const DWORD *)(v + f->diff) : 0xffffffffu;
         if (d->fog_vertex) {
             DWORD sa = f->spec ? (*(const DWORD *)(v + f->spec)) >> 24 : 255;
@@ -677,7 +704,7 @@ static HRESULT draw_indexed(ddg_dev *d, D3DPRIMITIVETYPE type, DWORD fvf, void *
 static HRESULT clear(ddg_dev *d, DWORD n, const D3DRECT *r, DWORD flags, DWORD color, float z)
 {
     DWORD i;
-    FxU32 depth = (FxU32)(z < 0 ? 0 : z > 1 ? 65535 : z * 65535.0f);
+    FxU32 depth = (FxU32)(z < 0 ? 0 : z > 1 ? GL.zmax : z * GL.zmax);
     if (!GL.open)
         return D3D_OK;
     DDG_LOGN(16, "Clear %lu rect(s) flags %lx colour %08lx z %u", (unsigned long)n, (unsigned long)flags,
@@ -686,7 +713,8 @@ static HRESULT clear(ddg_dev *d, DWORD n, const D3DRECT *r, DWORD flags, DWORD c
     G.grDepthMask((flags & D3DCLEAR_ZBUFFER) ? FXTRUE : FXFALSE);
     for (i = 0; i < n || (!r && i == 0); i++) {
         if (r)
-            G.grClipWindow((FxU32)r[i].x1, (FxU32)r[i].y1, (FxU32)r[i].x2, (FxU32)r[i].y2);
+            G.grClipWindow((FxU32)ddg_rx(r[i].x1), (FxU32)ddg_ry(r[i].y1), (FxU32)ddg_rx(r[i].x2),
+                           (FxU32)ddg_ry(r[i].y2));
         else
             G.grClipWindow(0, 0, GL.w, GL.h);
         G.grBufferClear(color, 0, depth);
@@ -736,7 +764,7 @@ HRESULT ddg_dev_create(ddg_dd *dd, ddg_surf *target, IDirect3DDevice3 **out)
         t[D3DTSS_MIPFILTER] = D3DTFP_NONE;
     }
     d->dirty = 1;
-    d->zscale = 65535.0f;
+    d->zscale = GL.open ? GL.zmax : 65535.0f;
     g_dev = d;
     ddg_log("Device3 created: target %s %lux%lu, Z %s, Glide %s", target->kind == DDG_KIND_BACK ? "back" :
             target->kind == DDG_KIND_PRIMARY ? "primary" : "other", (unsigned long)target->sd.dwWidth,

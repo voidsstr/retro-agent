@@ -1,0 +1,290 @@
+    0.000 [0394] ---- ddglide 0.1 loaded (pid 1032)
+    0.000 [0394] apitrace: 12 of 12 entry points hooked (COM, DLL loads, movie-ish files and keys, MCI)
+    0.000 [0394] trace LoadLibraryExA(ddraw.dll, 0) -> 633C0000 (from 7C801DA8)
+    0.000 [0394] trace LoadLibraryA(ddraw.dll) -> 633C0000 err 0 (from 0059AFFB)
+    0.000 [0394] color32: the game's 1024x768 is drawn in 32 bpp (ARGB 8888, 24-bit Z)
+    0.000 [0394] render: auto - the game's 1024x768 is drawn at the largest same-aspect mode the driver lists at >= 85 Hz
+    0.000 [0394] trace LoadLibraryExA(glide3x.dll, 0) -> 69300000 (from 7C801DA8)
+    0.000 [0394] trace LoadLibraryA(glide3x.dll) -> 69300000 err 0 (from 633C3A65)
+    0.000 [0394] Glide: C:\WINDOWS\system32\glide3x.dll at 69300000..694CB000
+    0.000 [0394] ddglide 0.1: TRANSLATING to Glide, swap interval the game's
+    0.000 [0394] DirectDrawCreate(guid 00000000) -> translator
+    0.000 [0394] DD QueryInterface(IDirectDraw4) -> ok
+    0.000 [0394] DirectDraw object released: the Glide session ends
+    0.000 [0394] DirectDrawCreate(guid 00000000) -> translator
+    0.000 [0394] DD QueryInterface(IDirectDraw4) -> ok
+    0.000 [0394] DirectDraw object released: the Glide session ends
+    0.000 [0394] DirectDrawEnumerateA: one device, the primary display (Glide)
+    0.000 [0394] DirectDrawCreate(guid 00000000) -> translator
+    0.000 [0394] DD QueryInterface(IDirectDraw4) -> ok
+    0.000 [0394] GetCaps(hal 0006FBC0, hel 00000000)
+    0.000 [0394] DD QueryInterface(IDirect3D3) -> ok
+    0.000 [0394] EnumDisplayModes(flags 0): 10 modes at 16 bpp
+    0.000 [0394] D3D3::EnumDevices: the Glide HAL device
+    0.000 [0394] DirectDraw object released: the Glide session ends
+    0.000 [0394] trace LoadLibraryExA(dinput.dll, 0) -> 72280000 (from 7C801DA8)
+    0.000 [0394] trace LoadLibraryA(dinput.dll) -> 72280000 err 0 (from 0059AFFB)
+    0.000 [0394] trace LoadLibraryW(HID.DLL) -> 688F0000 err 0 (from 72298188)
+    0.000 [0394] trace LoadLibraryW(SETUPAPI.DLL) -> 77920000 err 0 (from 72298188)
+    0.000 [0394] trace LoadLibraryW(USER32.DLL) -> 7E410000 err 0 (from 72298188)
+    0.000 [0394] trace LoadLibraryW(rpcrt4.dll) -> 77E70000 err 0 (from 77E8C735)
+    0.000 [0394] trace LoadLibraryExA(advapi32.dll, 0) -> 77DD0000 (from 7C801DA8)
+    0.000 [0394] trace LoadLibraryA(advapi32.dll) -> 77DD0000 err 0 (from 77A86556)
+    0.016 [0394] trace LoadLibraryExA(kernel32.dll, 0) -> 7C800000 (from 7C801DA8)
+    0.016 [0394] trace LoadLibraryA(kernel32.dll) -> 7C800000 err 0 (from 77A87972)
+    0.016 [0394] trace LoadLibraryExA(advapi32.dll, 0) -> 77DD0000 (from 7C801DA8)
+    0.016 [0394] trace LoadLibraryA(advapi32.dll) -> 77DD0000 err 0 (from 77B235D6)
+    0.016 [0394] trace LoadLibraryExA(WINTRUST.dll, 0) -> 76C30000 (from 7C801DA8)
+    0.016 [0394] trace LoadLibraryA(WINTRUST.dll) -> 76C30000 err 0 (from 7792CF08)
+    0.016 [0394] trace FindFirstFileA(C:\Games\SystemShock2\lgvid.ax) -> LGVID.AX (from 0060D496)
+    0.016 [0394] trace CoInitializeEx(flags 2, thread 0394) -> 00000000 (from 77502A62)
+    0.016 [0394] trace CoInitialize(thread 0394) -> 00000000 (from 005C7E7F)
+    0.016 [0394] trace CoInitializeEx(flags 2, thread 0394) -> 00000001 (from 77502A62)
+    0.016 [0394] trace CoInitialize(thread 0394) -> 00000001 (from 00608149)
+    0.016 [0394] trace LoadLibraryExA(CLBCATQ.DLL, 0) -> 76FD0000 (from 7C801DA8)
+    0.016 [0394] trace LoadLibraryA(CLBCATQ.DLL) -> 76FD0000 err 0 (from 7751316D)
+    0.016 [0394] trace LoadLibraryExA(CLBCATQ.DLL, 0) -> 76FD0000 (from 7C801DA8)
+    0.016 [0394] trace LoadLibraryA(CLBCATQ.DLL) -> 76FD0000 err 0 (from 77513949)
+    0.031 [0394] trace LoadLibraryExA(C:\WINDOWS\system32\WINMM.dll, 0) -> 76B40000 (from 7C801DA8)
+    0.031 [0394] trace LoadLibraryA(C:\WINDOWS\system32\WINMM.dll) -> 76B40000 err 0 (from 76B5AA2D)
+    0.031 [0394] trace CoCreateInstance({D1EB6D20-8923-11D0-9D97-00A0C90A43CB}, ctx 1, {0AB1C531-4745-11D1-A7A1-0000F803ABFC}) -> 00000000 (from 0060817F)
+    0.078 [0394] trace LoadLibraryW(wdmaud.drv) -> 72D20000 err 0 (from 76B43384)
+    0.078 [0394] trace LoadLibraryW(setupapi.dll) -> 77920000 err 0 (from 72D238DF)
+    0.078 [0394] trace LoadLibraryW(wdmaud.drv) -> 72D20000 err 0 (from 76B43384)
+    0.078 [0394] trace LoadLibraryW(wdmaud.drv) -> 72D20000 err 0 (from 76B43384)
+    0.094 [0394] trace LoadLibraryW(wdmaud.drv) -> 72D20000 err 0 (from 76B43384)
+    0.094 [0394] trace LoadLibraryW(wdmaud.drv) -> 72D20000 err 0 (from 76B43384)
+    0.094 [0394] trace LoadLibraryW(wdmaud.drv) -> 72D20000 err 0 (from 76B43384)
+    0.109 [0394] trace LoadLibraryW(wdmaud.drv) -> 72D20000 err 0 (from 76B43384)
+    0.125 [0394] trace LoadLibraryW(msacm32.drv) -> 72D10000 err 0 (from 76B43384)
+    0.125 [0394] trace LoadLibraryW(msacm32.drv) -> 72D10000 err 0 (from 76B43384)
+    0.125 [0394] trace LoadLibraryW(msacm32.drv) -> 72D10000 err 0 (from 76B43384)
+    0.125 [0394] trace LoadLibraryW(msacm32.drv) -> 72D10000 err 0 (from 76B43384)
+    0.125 [0394] trace LoadLibraryW(msacm32.drv) -> 72D10000 err 0 (from 76B43384)
+    0.125 [0394] trace LoadLibraryW(msacm32.drv) -> 72D10000 err 0 (from 76B43384)
+    0.125 [0394] trace LoadLibraryW(midimap.dll) -> 77BD0000 err 0 (from 76B43384)
+    0.125 [0394] trace LoadLibraryW(midimap.dll) -> 77BD0000 err 0 (from 76B43384)
+    0.125 [0394] trace LoadLibraryW(midimap.dll) -> 77BD0000 err 0 (from 76B43384)
+    0.125 [0394] trace LoadLibraryW(midimap.dll) -> 77BD0000 err 0 (from 76B43384)
+    0.125 [0394] trace LoadLibraryW(setupapi.dll) -> 77920000 err 0 (from 73F159DF)
+    0.125 [0394] trace LoadLibraryW(setupapi.dll) -> 77920000 err 0 (from 73F159DF)
+    0.125 [0394] trace LoadLibraryW(setupapi.dll) -> 77920000 err 0 (from 73F159DF)
+    0.141 [0394] trace LoadLibraryW(setupapi.dll) -> 77920000 err 0 (from 73F159DF)
+    0.141 [0394] trace LoadLibraryW(KsUser.dll) -> 73EE0000 err 0 (from 73F21880)
+    0.328 [0394] DirectDrawCreate(guid 00000000) -> translator
+    0.328 [0394] DD QueryInterface(IDirectDraw4) -> ok
+    0.328 [0394] DirectDraw object released: the Glide session ends
+    0.328 [0394] DirectDrawCreate(guid 00000000) -> translator
+    0.328 [0394] DD QueryInterface(IDirectDraw4) -> ok
+    0.328 [0394] GetCaps(hal 0006FB38, hel 00000000)
+    0.328 [0394] SetCooperativeLevel(hwnd 005200CC, flags 51)
+    0.328 [0394] EnumDisplayModes(flags 0): 10 modes at 16 bpp
+    0.328 [0394] SetCooperativeLevel(hwnd 005200CC, flags 8)
+    0.406 [0394] SetCooperativeLevel(hwnd 005200CC, flags 51)
+    0.406 [0394] SetCooperativeLevel(hwnd 005200CC, flags 8)
+    0.406 [0394] SetCooperativeLevel(hwnd 005200CC, flags 51)
+    0.406 [0394] SetDisplayMode(640x480x16 @0, flags 0), cooperative level 51
+    0.406 [0394] trace LoadLibraryExA(C:\WINDOWS\system32\ddraw.dll, 0) -> 73760000 (from 7C801DA8)
+    0.406 [0394] trace LoadLibraryA(C:\WINDOWS\system32\ddraw.dll) -> 73760000 err 0 (from 633C1C41)
+    0.406 [0394] real ddraw: C:\WINDOWS\system32\ddraw.dll -> 73760000
+    0.500 [0394] trace LoadLibraryExA(user32.dll, 0) -> 7E410000 (from 7C801DA8)
+    0.500 [0394] trace LoadLibraryA(user32.dll) -> 7E410000 err 0 (from 7378AC46)
+    1.313 [0394] trace LoadLibraryExA(3dfxspl3.dll, 0) -> 17680000 (from 7C801DA8)
+    1.313 [0394] trace LoadLibraryA(3dfxspl3.dll) -> 17680000 err 0 (from 693215E8)
+    5.797 [0394] Glide OPEN 640x480@120Hz 16 bpp ctx 69363574: 2 TMU, UMA on, align 16, texture pool 0..3e6eff0 (63931 KB);  CHROMARANGE TEXCHROMA TEXMIRROR TEXUMA PALETTE6666 FOGCOORD SURFACE COMMAND_TRANSPORT TEXTUREBUFFER GETGAMMA GETREGISTRY ALPHAFOG PIXEXT COMBINE TEXFMT RETRO3DFX_PARTIALROW RETRO3DFX_SLIAA_GUARD RETRO3DFX_AA_TRACE 
+    5.797 [0394] CreateSurface primary 640x480 caps 1000c238 flags 21 fmt 40/16 bpp f800/7e0/1f/0
+    5.844 [0394] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.844 [0394] GetAttachedSurface(caps 4) on primary -> back
+    5.844 [0394] Lock back 640x480 rect (all) 0,0-0,0 flags 1 -> 0B946000 pitch 8192
+    5.844 [0394] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.844 [0394] Lock back 640x480 rect (all) 0,0-0,0 flags 1 -> 0B946000 pitch 8192
+    5.844 [0394] Lock back 640x480 rect (all) 0,0-0,0 flags 1 -> 0B946000 pitch 8192
+    5.859 [0394] gamma: 256 entries loaded (red 0..255)
+    5.859 [0394] SetGammaRamp(flags 0): red 0..65535
+    5.906 [0394] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.906 [0394] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.906 [0394] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.922 [0394] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.922 [0394] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.922 [0394] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.922 [0394] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.938 [0394] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.938 [0394] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.938 [0394] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.938 [0394] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.938 [0394] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.953 [0394] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.953 [0394] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.953 [0394] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.953 [0394] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.969 [0394] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.969 [0394] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.969 [0394] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.969 [0394] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.969 [0394] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.984 [0394] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.984 [0394] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.984 [0394] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    5.984 [0394] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    6.000 [0394] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    6.000 [0394] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    6.000 [0394] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    6.000 [0394] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    6.000 [0394] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    6.016 [0394] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    6.016 [0394] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    6.016 [0394] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    6.016 [0394] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    6.031 [0394] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    6.031 [0394] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    6.031 [0394] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    6.031 [0394] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    6.031 [0394] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    6.047 [0394] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    6.047 [0394] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    6.047 [0394] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+    6.047 [0394] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+   19.484 [0394] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+   33.063 [0394] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+   42.750 [0394] trace FindFirstFileA(cs1.avi) -> cs1.avi (from 0060CF77)
+   42.781 [0394] gamma: 256 entries loaded (red 0..255)
+   42.781 [0394] SetGammaRamp(flags 0): red 0..65535
+   42.781 [0394] trace FindFirstFileA(C:\Games\SystemShock2\cs1.avi) -> cs1.avi (from 0060D496)
+   42.797 [0394] trace LoadLibraryW(comctl32.dll) -> 773D0000 err 0 (from 7CA26740)
+   42.797 [0394] trace LoadLibraryW(comctl32.dll) -> 5D090000 err 0 (from 7CA2686E)
+   42.797 [0394] trace LoadLibraryW(C:\WINDOWS\system32\quartz.dll) -> 74810000 err 0 (from 7486EBE7)
+   42.797 [04a4] trace CoInitializeEx(flags 4, thread 04a4) -> 00000000 (from 7482A217)
+   42.797 [04a4] trace CoCreateInstance({CDA42200-BD88-11D0-BD4E-00A0C911CE86}, ctx 3, {00000000-0000-0000-C000-000000000046}) -> 00000000 (from 7484640E)
+   42.797 [0394] trace CoCreateInstance({E436EBB3-524F-11CE-9F53-0020AF0BA770}, ctx 1, {56A868A9-0AD4-11CE-B03A-0020AF0BA770}) -> 00000000 (from 005C8BCF)
+   42.797 [04a4] trace CoCreateInstance({E436EBB5-524F-11CE-9F53-0020AF0BA770}, ctx 3, {56A86895-0AD4-11CE-B03A-0020AF0BA770}) -> 00000000 (from 74844F6E)
+   42.797 [0394] trace CoCreateInstance({4315D437-5B8C-11D0-BD3B-00A0C911CE86}, ctx 3, {0000011A-0000-0000-C000-000000000046}) -> 00000000 (from 7486F388)
+   42.797 [0394] trace LoadLibraryExA(oleaut32.dll, 0) -> 77120000 (from 7C801DA8)
+   42.797 [0394] trace LoadLibraryA(oleaut32.dll) -> 77120000 err 0 (from 77502B4F)
+   42.797 [04a4] trace CoCreateInstance({1B544C20-FD0B-11CE-8C63-00AA0044B51E}, ctx 401, {00000000-0000-0000-C000-000000000046}) -> 00000000 (from 75F45C70)
+   42.891 [0394] trace CoCreateInstance({4315D437-5B8C-11D0-BD3B-00A0C911CE86}, ctx 3, {0000011A-0000-0000-C000-000000000046}) -> 00000000 (from 7486F388)
+   42.891 [04a4] trace LoadLibraryExA(DDRAW.dll, 0) -> 633C0000 (from 7C801DA8)
+   42.891 [04a4] trace LoadLibraryA(DDRAW.dll) -> 633C0000 err 0 (from 74839799)
+   42.891 [04a4] DirectDrawCreateEx -> real (DirectDraw 7 is not translated)
+   42.891 [04a4] trace LoadLibraryExA(kernel32.dll, 0) -> 7C800000 (from 7C801DA8)
+   42.891 [04a4] trace LoadLibraryA(kernel32.dll) -> 7C800000 err 0 (from 73769E45)
+   42.906 [04a4] trace LoadLibraryExA(D3DIM700.DLL, 0) -> 73940000 (from 7C801DA8)
+   42.906 [04a4] trace LoadLibraryA(D3DIM700.DLL) -> 73940000 err 0 (from 7376D119)
+   42.906 [04a4] forward AcquireDDThreadLock -> real ddraw 7376475A
+   42.906 [04a4] forward ReleaseDDThreadLock -> real ddraw 73764789
+   42.906 [04a4] trace CoCreateInstance({7D8AA343-6E63-4663-BE90-6B80F66540A3}, ctx 1, {A38CC06E-5926-48DF-9926-571458145E80}) -> 00000000 (from 7483B49A)
+   42.906 [04a4] DirectDrawCreateEx -> real (DirectDraw 7 is not translated)
+   42.906 [04a4] trace CoCreateInstance({99D54F63-1A69-41AE-AA4D-C976EB3F0713}, ctx 1, {31CE832E-4484-458B-8CCA-F4D7E3DB0B52}) -> 887600e1 (from 7483BFD8)
+   42.906 [04a4] trace CoCreateInstance({6BC1CFFA-8FC1-4261-AC22-CFB4CC38DB50}, ctx 401, {00000000-0000-0000-C000-000000000046}) -> 00000000 (from 75F45C70)
+   42.906 [033c] trace CoInitializeEx(flags 4, thread 033c) -> 00000000 (from 7482A217)
+   42.906 [0394] trace CoCreateInstance({4315D437-5B8C-11D0-BD3B-00A0C911CE86}, ctx 3, {0000011A-0000-0000-C000-000000000046}) -> 00000000 (from 7486F388)
+   42.906 [04a4] trace RegOpenKeyExA(80000001, Software\Intel\Indeo\5.0) -> 0 (from 738B414F)
+   42.906 [04a4] trace CoCreateInstance({30355649-0000-0010-8000-00AA00389B71}, ctx 401, {00000000-0000-0000-C000-000000000046}) -> 00000000 (from 75F45C70)
+   42.906 [0394] trace CoCreateInstance({1E651CC0-B199-11D0-8212-00C04FC32C45}, ctx 1, {56A8689C-0AD4-11CE-B03A-0020AF0BA770}) -> 00000000 (from 738E2EC8)
+   42.906 [0394] trace LoadLibraryW(DDRAW.DLL) -> 633C0000 err 0 (from 7491770B)
+   42.906 [0394] DirectDrawCreate(guid 00000000) -> real (quartz.dll)
+   42.906 [0394] trace CoCreateInstance({4315D437-5B8C-11D0-BD3B-00A0C911CE86}, ctx 3, {0000011A-0000-0000-C000-000000000046}) -> 00000000 (from 7486F388)
+   42.922 [04a4] trace CoCreateInstance({79376820-07D0-11CF-A24D-0020AFD79767}, ctx 401, {00000000-0000-0000-C000-000000000046}) -> 00000000 (from 75F45C70)
+   42.922 [0394] trace LoadLibraryW(DSOUND.DLL) -> 73F10000 err 0 (from 7484DC14)
+   42.922 [0394] trace LoadLibraryW(setupapi.dll) -> 77920000 err 0 (from 73F159DF)
+   42.922 [0394] trace LoadLibraryW(DSOUND.DLL) -> 73F10000 err 0 (from 7484D5B6)
+   42.922 [0394] trace CoCreateInstance({1E651CC0-B199-11D0-8212-00C04FC32C45}, ctx 1, {56A8689C-0AD4-11CE-B03A-0020AF0BA770}) -> 00000000 (from 7483F16F)
+   42.922 [0394] trace CoCreateInstance({4315D437-5B8C-11D0-BD3B-00A0C911CE86}, ctx 3, {0000011A-0000-0000-C000-000000000046}) -> 00000000 (from 7486F388)
+   42.922 [0394] trace CoCreateInstance({4315D437-5B8C-11D0-BD3B-00A0C911CE86}, ctx 3, {0000011A-0000-0000-C000-000000000046}) -> 00000000 (from 7486F388)
+   42.922 [0394] trace CoCreateInstance({4315D437-5B8C-11D0-BD3B-00A0C911CE86}, ctx 3, {0000011A-0000-0000-C000-000000000046}) -> 00000000 (from 7486F388)
+   42.922 [0394] trace CoCreateInstance({4315D437-5B8C-11D0-BD3B-00A0C911CE86}, ctx 3, {0000011A-0000-0000-C000-000000000046}) -> 00000000 (from 7486F388)
+   42.922 [0394] trace LoadLibraryW(msdmo.dll) -> 736B0000 err 0 (from 75F46F93)
+   42.922 [0394] trace CoCreateInstance({4315D437-5B8C-11D0-BD3B-00A0C911CE86}, ctx 3, {0000011A-0000-0000-C000-000000000046}) -> 00000000 (from 7486F388)
+   42.922 [0394] trace CoCreateInstance({4315D437-5B8C-11D0-BD3B-00A0C911CE86}, ctx 3, {0000011A-0000-0000-C000-000000000046}) -> 00000000 (from 7486F388)
+   42.922 [0394] trace CoCreateInstance({4315D437-5B8C-11D0-BD3B-00A0C911CE86}, ctx 3, {0000011A-0000-0000-C000-000000000046}) -> 00000000 (from 7486F388)
+   42.922 [0394] trace CoCreateInstance({4315D437-5B8C-11D0-BD3B-00A0C911CE86}, ctx 3, {0000011A-0000-0000-C000-000000000046}) -> 00000000 (from 7486F388)
+   42.922 [0394] trace CoCreateInstance({4315D437-5B8C-11D0-BD3B-00A0C911CE86}, ctx 3, {0000011A-0000-0000-C000-000000000046}) -> 00000000 (from 7486F388)
+   42.922 [0394] trace CoCreateInstance({4315D437-5B8C-11D0-BD3B-00A0C911CE86}, ctx 3, {0000011A-0000-0000-C000-000000000046}) -> 00000000 (from 7486F388)
+   42.922 [0394] trace CoCreateInstance({4315D437-5B8C-11D0-BD3B-00A0C911CE86}, ctx 3, {0000011A-0000-0000-C000-000000000046}) -> 00000000 (from 7486F388)
+   42.922 [0394] trace CoCreateInstance({4315D437-5B8C-11D0-BD3B-00A0C911CE86}, ctx 3, {0000011A-0000-0000-C000-000000000046}) -> 00000000 (from 7486F388)
+   42.922 [0394] trace CoCreateInstance({4315D437-5B8C-11D0-BD3B-00A0C911CE86}, ctx 3, {0000011A-0000-0000-C000-000000000046}) -> 00000000 (from 7486F388)
+   42.922 [0394] trace CoCreateInstance({4315D437-5B8C-11D0-BD3B-00A0C911CE86}, ctx 3, {0000011A-0000-0000-C000-000000000046}) -> 00000000 (from 7486F388)
+   42.922 [0394] trace CoCreateInstance({4315D437-5B8C-11D0-BD3B-00A0C911CE86}, ctx 3, {0000011A-0000-0000-C000-000000000046}) -> 00000000 (from 7486F388)
+   42.922 [0394] trace CoCreateInstance({4315D437-5B8C-11D0-BD3B-00A0C911CE86}, ctx 3, {0000011A-0000-0000-C000-000000000046}) -> 00000000 (from 7486F388)
+   42.922 [0394] trace CoCreateInstance({4315D437-5B8C-11D0-BD3B-00A0C911CE86}, ctx 3, {0000011A-0000-0000-C000-000000000046}) -> 00000000 (from 7486F388)
+   42.922 [0394] trace CoCreateInstance({4315D437-5B8C-11D0-BD3B-00A0C911CE86}, ctx 3, {0000011A-0000-0000-C000-000000000046}) -> 00000000 (from 7486F388)
+   42.922 [0394] trace CoCreateInstance({4315D437-5B8C-11D0-BD3B-00A0C911CE86}, ctx 3, {0000011A-0000-0000-C000-000000000046}) -> 00000000 (from 7486F388)
+   42.922 [0394] trace CoCreateInstance({4315D437-5B8C-11D0-BD3B-00A0C911CE86}, ctx 3, {0000011A-0000-0000-C000-000000000046}) -> 00000000 (from 7486F388)
+   42.922 [0394] trace CoCreateInstance({4315D437-5B8C-11D0-BD3B-00A0C911CE86}, ctx 3, {0000011A-0000-0000-C000-000000000046}) -> 00000000 (from 7486F388)
+   42.922 [0394] trace CoCreateInstance({4315D437-5B8C-11D0-BD3B-00A0C911CE86}, ctx 3, {0000011A-0000-0000-C000-000000000046}) -> 00000000 (from 7486F388)
+   42.922 [0394] trace CoCreateInstance({4315D437-5B8C-11D0-BD3B-00A0C911CE86}, ctx 3, {0000011A-0000-0000-C000-000000000046}) -> 00000000 (from 7486F388)
+   42.922 [0394] trace CoCreateInstance({4315D437-5B8C-11D0-BD3B-00A0C911CE86}, ctx 3, {0000011A-0000-0000-C000-000000000046}) -> 00000000 (from 7486F388)
+   42.922 [0394] trace CoCreateInstance({4315D437-5B8C-11D0-BD3B-00A0C911CE86}, ctx 3, {0000011A-0000-0000-C000-000000000046}) -> 00000000 (from 7486F388)
+   42.922 [0394] trace CoCreateInstance({4315D437-5B8C-11D0-BD3B-00A0C911CE86}, ctx 3, {0000011A-0000-0000-C000-000000000046}) -> 00000000 (from 7486F388)
+   42.922 [0394] trace CoCreateInstance({4315D437-5B8C-11D0-BD3B-00A0C911CE86}, ctx 3, {0000011A-0000-0000-C000-000000000046}) -> 00000000 (from 7486F388)
+   42.922 [0394] trace CoCreateInstance({4315D437-5B8C-11D0-BD3B-00A0C911CE86}, ctx 3, {0000011A-0000-0000-C000-000000000046}) -> 00000000 (from 7486F388)
+   42.922 [0394] trace CoCreateInstance({4315D437-5B8C-11D0-BD3B-00A0C911CE86}, ctx 3, {0000011A-0000-0000-C000-000000000046}) -> 00000000 (from 7486F388)
+   42.922 [0394] trace CoCreateInstance({4315D437-5B8C-11D0-BD3B-00A0C911CE86}, ctx 3, {0000011A-0000-0000-C000-000000000046}) -> 00000000 (from 7486F388)
+   42.922 [0394] trace CoCreateInstance({4315D437-5B8C-11D0-BD3B-00A0C911CE86}, ctx 3, {0000011A-0000-0000-C000-000000000046}) -> 00000000 (from 7486F388)
+   42.938 [0394] trace CoCreateInstance({4315D437-5B8C-11D0-BD3B-00A0C911CE86}, ctx 3, {0000011A-0000-0000-C000-000000000046}) -> 00000000 (from 7486F388)
+   42.938 [0394] trace CoCreateInstance({4315D437-5B8C-11D0-BD3B-00A0C911CE86}, ctx 3, {0000011A-0000-0000-C000-000000000046}) -> 00000000 (from 7486F388)
+   42.938 [0394] trace CoCreateInstance({4315D437-5B8C-11D0-BD3B-00A0C911CE86}, ctx 3, {0000011A-0000-0000-C000-000000000046}) -> 00000000 (from 7486F388)
+   42.938 [0394] trace CoCreateInstance({4315D437-5B8C-11D0-BD3B-00A0C911CE86}, ctx 3, {0000011A-0000-0000-C000-000000000046}) -> 00000000 (from 7486F388)
+   42.938 [0394] trace CoCreateInstance({4315D437-5B8C-11D0-BD3B-00A0C911CE86}, ctx 3, {0000011A-0000-0000-C000-000000000046}) -> 00000000 (from 7486F388)
+   42.938 [0394] trace CoCreateInstance({4315D437-5B8C-11D0-BD3B-00A0C911CE86}, ctx 3, {0000011A-0000-0000-C000-000000000046}) -> 00000000 (from 7486F388)
+   42.953 [0394] trace CoCreateInstance({4315D437-5B8C-11D0-BD3B-00A0C911CE86}, ctx 3, {0000011A-0000-0000-C000-000000000046}) -> 00000000 (from 7486F388)
+   42.953 [0394] trace CoCreateInstance({4315D437-5B8C-11D0-BD3B-00A0C911CE86}, ctx 3, {0000011A-0000-0000-C000-000000000046}) -> 00000000 (from 7486F388)
+   42.953 [0394] trace CoCreateInstance({4315D437-5B8C-11D0-BD3B-00A0C911CE86}, ctx 3, {0000011A-0000-0000-C000-000000000046}) -> 00000000 (from 7486F388)
+   42.953 [0394] trace CoCreateInstance({4315D437-5B8C-11D0-BD3B-00A0C911CE86}, ctx 3, {0000011A-0000-0000-C000-000000000046}) -> 00000000 (from 7486F388)
+   42.953 [0394] trace CoCreateInstance({4315D437-5B8C-11D0-BD3B-00A0C911CE86}, ctx 3, {0000011A-0000-0000-C000-000000000046}) -> 00000000 (from 7486F388)
+   42.953 [0394] trace CoCreateInstance({4315D437-5B8C-11D0-BD3B-00A0C911CE86}, ctx 3, {0000011A-0000-0000-C000-000000000046}) -> 00000000 (from 7486F388)
+   42.953 [0394] trace CoCreateInstance({4315D437-5B8C-11D0-BD3B-00A0C911CE86}, ctx 3, {0000011A-0000-0000-C000-000000000046}) -> 00000000 (from 7486F388)
+   42.953 [0394] trace CoCreateInstance({4315D437-5B8C-11D0-BD3B-00A0C911CE86}, ctx 3, {0000011A-0000-0000-C000-000000000046}) -> 00000000 (from 7486F388)
+   42.953 [0394] trace CoCreateInstance({4315D437-5B8C-11D0-BD3B-00A0C911CE86}, ctx 3, {0000011A-0000-0000-C000-000000000046}) -> 00000000 (from 7486F388)
+   42.953 [0394] trace CoCreateInstance({4315D437-5B8C-11D0-BD3B-00A0C911CE86}, ctx 3, {0000011A-0000-0000-C000-000000000046}) -> 00000000 (from 7486F388)
+   42.953 [0394] trace CoCreateInstance({4315D437-5B8C-11D0-BD3B-00A0C911CE86}, ctx 3, {0000011A-0000-0000-C000-000000000046}) -> 00000000 (from 7486F388)
+   42.953 [0394] trace CoCreateInstance({4315D437-5B8C-11D0-BD3B-00A0C911CE86}, ctx 3, {0000011A-0000-0000-C000-000000000046}) -> 00000000 (from 7486F388)
+   42.953 [0394] trace CoCreateInstance({4315D437-5B8C-11D0-BD3B-00A0C911CE86}, ctx 3, {0000011A-0000-0000-C000-000000000046}) -> 00000000 (from 7486F388)
+   42.953 [0394] trace CoCreateInstance({4315D437-5B8C-11D0-BD3B-00A0C911CE86}, ctx 3, {0000011A-0000-0000-C000-000000000046}) -> 00000000 (from 7486F388)
+   42.953 [0394] trace CoCreateInstance({4315D437-5B8C-11D0-BD3B-00A0C911CE86}, ctx 3, {0000011A-0000-0000-C000-000000000046}) -> 00000000 (from 7486F388)
+   42.953 [0394] trace CoCreateInstance({9F711C60-0668-11D0-94D4-0000C02BA972}, ctx 1, {56A86895-0AD4-11CE-B03A-0020AF0BA770}) -> 00000000 (from 005C8166)
+   42.953 [0394] trace CoCreateInstance({060AF76C-68DD-11D0-8FC1-00C04FD9189D}, ctx 1, {00000000-0000-0000-C000-000000000046}) -> 00000000 (from 738E2EEF)
+   42.953 [0394] trace LoadLibraryW(setupapi.dll) -> 77920000 err 0 (from 73F159DF)
+   42.969 [02c0] trace CoInitializeEx(flags 4, thread 02c0) -> 00000000 (from 7482A217)
+   42.969 [0218] trace CoInitializeEx(flags 4, thread 0218) -> 00000000 (from 7482A217)
+   49.375 [02c0] snapshot: C:\RETRO_AGENT\ddglide_000.bmp (front buffer 640x480, frame 0)
+  119.453 [02c0] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+  202.875 [0394] trace LoadLibraryW(setupapi.dll) -> 77920000 err 0 (from 73F159DF)
+  202.906 [0394] gamma: 256 entries loaded (red 0..255)
+  202.906 [0394] SetGammaRamp(flags 0): red 0..65535
+  214.094 [0394] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+  228.188 [0394] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+  242.422 [0394] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+  256.688 [0394] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+  270.938 [0394] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+  285.141 [0394] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+  299.297 [0394] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+  313.406 [0394] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+  327.563 [0394] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+  341.672 [0394] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+  355.781 [0394] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+  369.906 [0394] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+  384.016 [0394] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+  398.188 [0394] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+  412.328 [0394] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+  426.453 [0394] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+  440.609 [0394] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+  454.719 [0394] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+  468.844 [0394] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+  483.016 [0394] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+  497.172 [0394] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+  511.281 [0394] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+  525.422 [0394] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+  539.531 [0394] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+  553.641 [0394] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+  567.766 [0394] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+  581.891 [0394] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+  596.016 [0394] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+  610.125 [0394] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+  624.219 [0394] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+  638.328 [0394] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+  652.453 [0394] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+  666.609 [0394] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+  680.734 [0394] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+  694.859 [0394] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+  709.031 [0394] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192
+  723.172 [0394] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 0B546000 pitch 8192

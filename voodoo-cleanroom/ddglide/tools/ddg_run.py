@@ -82,7 +82,20 @@ async def main(argv):
         elif cmd == 'shot':
             name = argv[1]
             st, t = await text(c, rf'DIRLIST C:\RETRO_AGENT')
-            before = {e['name'].lower() for e in json.loads(t)}
+            # the translator numbers its grabs from 000 in every process: an old
+            # ddglide_000.bmp would hide the new one, so the old ones go first
+            for e in json.loads(t):
+                if e['name'].lower().startswith('ddglide_') and e['name'].lower().endswith('.bmp'):
+                    await text(c, rf"DELETE C:\RETRO_AGENT\{e['name']}")
+            # verify the post-condition, not the DELETE replies: a grab that
+            # survived would be fetched below as if it were the new frame
+            st, t = await text(c, rf'DIRLIST C:\RETRO_AGENT')
+            left = [e['name'] for e in json.loads(t)
+                    if e['name'].lower().startswith('ddglide_') and e['name'].lower().endswith('.bmp')]
+            if left:
+                print(f'REFUSED: old grabs could not be deleted {left} - a fetched frame could be one of them')
+                return 1
+            before = set()
             await c.send_command(r'UPLOAD C:\RETRO_AGENT\ddglide.shot', binary_payload=b'1', timeout=30)
             for _ in range(20):
                 await asyncio.sleep(0.5)

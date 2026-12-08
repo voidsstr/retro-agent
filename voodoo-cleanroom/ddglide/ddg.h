@@ -49,6 +49,12 @@ HMODULE ddg_real_ddraw(void);
 /* ddglide.ini [ddglide] swapinterval: -1 (absent) = the game's own choice (vsync
  * unless it flips with DDFLIP_NOVSYNC), 0 = never wait, 1 = always wait */
 extern int ddg_swapinterval;
+extern int ddg_lockdiag;           /* ddglide.ini lockdiag=N: diff the frame-buffer Locks of every Nth frame (0: off) */
+extern int ddg_color32;            /* ddglide.ini color32=1 (default): the in-game session (render_from) in 32 bpp */
+extern int ddg_shadowtest;         /* ddglide.ini shadowtest=1: paint a test patch through every shadowed back-buffer Lock */
+extern int ddg_menumirror;         /* ddglide.ini menumirror=0 turns the 2D-menu mirror off (default on) */
+extern int ddg_lockshadow;         /* ddglide.ini lockshadow=0: in-game screen Locks at 1:1 16 bpp get Glide's LFB again */
+const WORD *ddg_menu_mirror(DWORD *w, DWORD *h); /* the primary's mirror while a menu session runs, else NULL */
 
 /* ---- Glide (ddg_glide.c) ------------------------------------------------------------------ */
 #define DDG_GLIDE_FUNCS(X) \
@@ -107,7 +113,8 @@ extern int ddg_swapinterval;
     X(FxBool, grLfbUnlock, (GrLock_t, GrBuffer_t), 8) \
     X(FxBool, grLfbReadRegion, (GrBuffer_t, FxU32, FxU32, FxU32, FxU32, FxU32, void *), 28) \
     X(void, grLoadGammaTable, (FxU32, FxU32 *, FxU32 *, FxU32 *), 16) \
-    X(void, grErrorSetCallback, (GrErrorCallbackFnc_t), 4)
+    X(void, grErrorSetCallback, (GrErrorCallbackFnc_t), 4) \
+    X(GrProc, grGetProcAddress, (char *), 4)
 
 #define DDG_GLIDE_TYPEDEF(ret, name, args, n) typedef ret (__stdcall *PFN_##name) args;
 DDG_GLIDE_FUNCS(DDG_GLIDE_TYPEDEF)
@@ -128,7 +135,12 @@ typedef struct ddg_gl {
     BYTE *dll_lo, *dll_hi;      /* glide3x.dll's image: its DirectDrawCreate calls are forwarded */
     GrContext_t ctx;
     HWND  hwnd;
-    DWORD w, h, hz;             /* the open mode */
+    DWORD w, h, hz;             /* the open mode: what Glide draws (the render size) */
+    DWORD gw, gh;               /* the mode the GAME set (= w, h unless scaled) */
+    float sx, sy;               /* render / game: vertex x and y are multiplied by these */
+    int   scaled;               /* Glide draws above the game's mode (ddglide.ini render=) */
+    int   c32;                  /* the session's colour buffer is ARGB 8888 (ddglide.ini color32=1) */
+    float zmax;                 /* the depth buffer's top: 65535 (16-bit Z) or 16777215 (24-bit, 32 bpp) */
     int   uma;                  /* one texture pool for both TMUs (TEXUMA) */
     int   ntmu;                 /* texture units per chip as Glide reports them */
     FxU32 tex_align;
@@ -136,8 +148,31 @@ typedef struct ddg_gl {
     DWORD swaps, draws, tris;   /* counters for the log */
     DWORD downloads, evictions;
     ULONGLONG download_bytes;
+    DWORD locks_back, locks_front;  /* Locks of the frame buffer through the LFB (the fps line) */
+    DWORD shadow_px;            /* scaled mode: game pixels uploaded from shadows (the fps line) */
 } ddg_gl;
 extern ddg_gl GL;
+
+/* ddglide.ini render=WxH (and render_from=WxH, default 1024x768): when the game
+ * sets render_from, Glide opens at render and every game-space coordinate is
+ * mapped to it. 0 = off: Glide draws at the game's own mode. */
+extern DWORD ddg_render_w, ddg_render_h, ddg_render_from_w, ddg_render_from_h;
+extern int   ddg_render_auto;       /* render=auto (the default): the largest same-aspect Glide mode the
+                                       driver lists at >= min(85 Hz, the game mode's own best rate) */
+
+/* a game-space edge (0..gw / 0..gh) in Glide's render space; exact at 1:1.
+ * Rounded UP: a vertex at game x lands at render x*s + 0.5 and the Voodoo
+ * draws a pixel whose centre j+0.5 is at or right of the edge, so a D3D edge
+ * starts at render ceil(x*s) - clips, Clears, fills and shadow blocks must start
+ * there too, or half of all integer edges leave a 1-px seam (review 2026-12-08) */
+static __inline LONG ddg_rx(LONG x)
+{
+    return GL.scaled ? (LONG)(((LONGLONG)x * (LONG)GL.w + (LONG)GL.gw - 1) / (LONG)GL.gw) : x;
+}
+static __inline LONG ddg_ry(LONG y)
+{
+    return GL.scaled ? (LONG)(((LONGLONG)y * (LONG)GL.h + (LONG)GL.gh - 1) / (LONG)GL.gh) : y;
+}
 
 int  ddg_glide_load(void);                       /* 1: Glide usable */
 int  ddg_glide_open(HWND hwnd, DWORD w, DWORD h); /* (re)open at w x h, 16 bpp */
@@ -145,6 +180,9 @@ void ddg_glide_close(const char *why);
 void ddg_glide_snapshot(GrBuffer_t which);       /* C:\\RETRO_AGENT\\ddglide.shot exists: that buffer to a BMP */
 void ddg_glide_gamma(const DDGAMMARAMP *r);      /* the game's gamma ramp (NULL: re-apply the last one) */
 int  ddg_glide_caller(const void *ret_addr);     /* the call came from inside glide3x.dll */
+int  ddg_game_caller(const void *ret_addr);      /* ...from the process's main image: the only translator client */
+void ddg_surf_drop_shadows(void);                /* Glide closes: every scaled-mode shadow goes */
+void ddg_trace_install(void);                    /* ddglide.ini apitrace=1: log COM/DLL/file/registry calls */
 
 /* ---- objects ------------------------------------------------------------------------------- */
 typedef struct ddg_dd ddg_dd;
@@ -207,6 +245,12 @@ struct ddg_surf {
     int   locked;
     int   lock_lfb;             /* the lock went to Glide's frame buffer */
     GrLfbInfo_t lfb;
+    GrLfbInfo_t lfb_rd;         /* the read lock's view of the same buffer */
+    int   lock_diag;            /* lockdiag: this lock is being compared before/after */
+    WORD *shadow;               /* scaled mode: the game-size 565 image a Lock hands out */
+    DWORD shadow_px;            /* its size in pixels */
+    int   lock_shadow;          /* the lock in progress is the shadow's (1 write, 2 read-back, 3 mirror) */
+    int   shadow_mirror;        /* the shadow holds the screen's REAL pixels (menu mirror), not the key */
     RECT  lock_rect;
     int   lock_has_rect;
     ddg_pal *pal;

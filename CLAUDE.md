@@ -341,8 +341,10 @@ known bugs and roadmap — is [`voodoo-cleanroom/README.md`](voodoo-cleanroom/RE
   `retro3dfx-glide`.)
 - **System Shock 2 runs on Glide, not Direct3D, on `.124` (2026-12-07):** `voodoo-cleanroom/ddglide` is a
   `ddraw.dll` translating the Dark Engine's DirectX 6 calls to our h5 Glide on four chips - 99.9 fps (vsync
-  cap) / 131.6 uncapped against 32-33 on the vcr-kmd D3D HAL. The staged launcher enables it only where
-  `vcrmp` runs; `ddglide.ini` `enable=0` turns it off. README there.
+  cap) / 131.6 uncapped against 32-33 on the vcr-kmd D3D HAL. Since 2026-12-08 it renders the game's 1024x768
+  at 1280x960 in 32 bpp by default (85 fps, the CRT's cap there; 110.7 uncapped). The staged launcher enables
+  it only where `vcrmp` runs; `ddglide.ini` `enable=0` turns it off, `render=off color32=0` restores 1:1 16 bpp.
+  README there. **SS2's cutscenes need the AVIs beside `shock2.exe`** - the engine never reads `cutscenes\`.
 - **Version:** `voodoo-cleanroom/VERSION` (0.1) + `.buildnum` → **0.1.N**;
   `GL_VERSION = "1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.N]"` since 0.1.83; `GL_RENDERER`
   (`Mesa Glide v0.62 <board>`) is the same for every build, because id Tech 3 and

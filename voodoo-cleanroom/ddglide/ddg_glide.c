@@ -88,7 +88,12 @@ static GrScreenResolution_t res_of(DWORD w, DWORD h)
     return GR_RESOLUTION_NONE;
 }
 
-/* the highest refresh the driver lists for w x h at 16 bpp, as Glide's code */
+/* the depth the next session's desktop is set at: 16, or 32 for a color32
+ * session (minihwc sets the desktop at 32 bpp for an 8888 context) - the
+ * refresh and the auto size come from the driver's list AT THAT DEPTH */
+static DWORD g_mode_bpp = 16;
+
+/* the highest refresh the driver lists for w x h at the session's depth, as Glide's code */
 static GrScreenRefresh_t refresh_of(DWORD w, DWORD h, DWORD *hz_out)
 {
     static const struct { DWORD hz; GrScreenRefresh_t r; } t[] = {
@@ -102,7 +107,7 @@ static GrScreenRefresh_t refresh_of(DWORD w, DWORD h, DWORD *hz_out)
     memset(&dm, 0, sizeof dm);
     dm.dmSize = sizeof dm;
     for (i = 0; EnumDisplaySettingsA(NULL, i, &dm); i++)
-        if (dm.dmPelsWidth == w && dm.dmPelsHeight == h && dm.dmBitsPerPel == 16 &&
+        if (dm.dmPelsWidth == w && dm.dmPelsHeight == h && dm.dmBitsPerPel == g_mode_bpp &&
             dm.dmDisplayFrequency > best && dm.dmDisplayFrequency <= 120)
             best = dm.dmDisplayFrequency;
     for (k = 0; k < sizeof t / sizeof t[0]; k++)
@@ -112,6 +117,57 @@ static GrScreenRefresh_t refresh_of(DWORD w, DWORD h, DWORD *hz_out)
         }
     *hz_out = 60;
     return GR_REFRESH_60Hz;     /* nothing listed: the one rate every CRT and LCD takes */
+}
+
+/* the highest rate the driver lists for w x h at that depth (0: not listed) */
+static DWORD best_hz(DWORD w, DWORD h)
+{
+    DEVMODEA dm;
+    DWORD i, best = 0;
+    memset(&dm, 0, sizeof dm);
+    dm.dmSize = sizeof dm;
+    for (i = 0; EnumDisplaySettingsA(NULL, i, &dm); i++)
+        if (dm.dmPelsWidth == w && dm.dmPelsHeight == h && dm.dmBitsPerPel == g_mode_bpp &&
+            dm.dmDisplayFrequency > best && dm.dmDisplayFrequency <= 120)
+            best = dm.dmDisplayFrequency;
+    if (!best)      /* listed at a rate above 120, or at 0/1 ("driver default") only */
+        for (i = 0; EnumDisplaySettingsA(NULL, i, &dm); i++)
+            if (dm.dmPelsWidth == w && dm.dmPelsHeight == h && dm.dmBitsPerPel == g_mode_bpp)
+                return 1;
+    return best;
+}
+
+static int mode_listed(DWORD w, DWORD h)
+{
+    return best_hz(w, h) != 0;
+}
+
+/* render=auto: the largest Glide resolution with the game's aspect that the
+ * driver lists at >= min(85 Hz, the game mode's own best rate) - on .124's
+ * CRT (Sony CPD-G200) 1280x960@85 for the game's 1024x768@100, not
+ * 1600x1200@70. 0 = none bigger: draw at the game's mode */
+static int pick_auto(DWORD gw, DWORD gh, DWORD *rw, DWORD *rh)
+{
+    static const DWORD cand[][2] = {
+        { 1600, 1200 }, { 1280, 1024 }, { 1280, 960 }, { 1152, 864 }, { 1024, 768 },
+        { 960, 720 }, { 800, 600 },
+    };
+    DWORD floor_hz = best_hz(gw, gh), hz;
+    unsigned k;
+    if (floor_hz > 85 || floor_hz < 60)
+        floor_hz = 85;
+    for (k = 0; k < sizeof cand / sizeof cand[0]; k++) {
+        DWORD w = cand[k][0], h = cand[k][1];
+        if (w <= gw || h <= gh || w * gh != h * gw)
+            continue;
+        hz = best_hz(w, h);
+        if (hz >= floor_hz) {
+            *rw = w;
+            *rh = h;
+            return 1;
+        }
+    }
+    return 0;
 }
 
 /* ---- texture memory ---------------------------------------------------------------------- */
@@ -204,20 +260,96 @@ FxU32 ddg_tm_alloc(ddg_surf *s, FxU32 bytes)
 
 /* ---- open / close -------------------------------------------------------------------------------- */
 
-int ddg_glide_open(HWND hwnd, DWORD w, DWORD h)
+/* One context at w x h: ARGB 8888 first when asked (PIXEXT's grSstWinOpenExt,
+ * as MesaFX opens a 32 bpp context), confirmed by the opened board's own
+ * extension string - a Voodoo 3 or Banshee Glide is never left with an 8888
+ * request - else 16 bpp. Sets GL.c32; 0 = Glide refused the mode. */
+static GrContext_t open_ctx(HWND hwnd, DWORD w, DWORD h, int want32, DWORD *hz)
 {
+    typedef GrContext_t (FX_CALL *PFN_OpenExt)(FxU32, GrScreenResolution_t, GrScreenRefresh_t,
+                                               GrColorFormat_t, GrOriginLocation_t, GrPixelFormat_t,
+                                               int, int);
     GrScreenResolution_t res = res_of(w, h);
     GrScreenRefresh_t ref;
+    GrContext_t ctx = 0;
+    char envref[16];
+    GL.c32 = 0;
+    if (res == GR_RESOLUTION_NONE) {
+        ddg_log("Glide open: %lux%lu is not a Glide resolution", (unsigned long)w, (unsigned long)h);
+        return 0;
+    }
+    ref = refresh_of(w, h, hz);
+    if (GetEnvironmentVariableA("FX_GLIDE_REFRESH", envref, sizeof envref))
+        ddg_log("Glide open: FX_GLIDE_REFRESH=%s is set - Glide uses it, not the %lu Hz asked for", envref,
+                (unsigned long)*hz);
+    G.grSstSelect(0);
+    if (want32) {
+        PFN_OpenExt ext_open = (PFN_OpenExt)G.grGetProcAddress("grSstWinOpenExt");
+        if (ext_open)
+            ctx = ext_open((FxU32)hwnd, res, ref, GR_COLORFORMAT_ARGB, GR_ORIGIN_UPPER_LEFT, GR_PIXFMT_ARGB_8888,
+                           2, 1);
+        if (!ctx)
+            ddg_log("color32: grSstWinOpenExt %s - opening 16 bpp", ext_open ? "FAILED" : "not exported");
+        if (ctx) {
+            const char *post = G.grGetString(GR_EXTENSION);
+            if (post && strstr(post, " PIXEXT ")) {
+                GL.c32 = 1;
+            } else {
+                ddg_log("color32: the board has no PIXEXT - reopening at 16 bpp");
+                G.grSstWinClose(ctx);
+                ctx = 0;
+            }
+        }
+        if (!ctx) {
+            g_mode_bpp = 16;            /* the 16 bpp open takes the 16 bpp list's rate */
+            ref = refresh_of(w, h, hz);
+        }
+    }
+    if (!ctx)
+        ctx = G.grSstWinOpen((FxU32)hwnd, res, ref, GR_COLORFORMAT_ARGB, GR_ORIGIN_UPPER_LEFT, 2, 1);
+    return ctx;
+}
+
+int ddg_glide_open(HWND hwnd, DWORD w, DWORD h)
+{
+    DWORD gw = w, gh = h;
     DWORD hz = 0;
     FxI32 v[2];
     const char *ext;
     if (!ddg_glide_load())
         return 0;
-    if (GL.open && GL.w == w && GL.h == h && GL.hwnd == hwnd)
+    /* the game's mode is already open (the primary's creation asks again):
+     * keep it, at whatever render size it got */
+    if (GL.open && GL.gw == gw && GL.gh == gh && GL.hwnd == hwnd)
         return 1;
-    if (res == GR_RESOLUTION_NONE) {
-        ddg_log("Glide open: %lux%lu is not a Glide resolution", (unsigned long)w, (unsigned long)h);
-        return 0;
+    g_mode_bpp = (ddg_color32 && w == ddg_render_from_w && h == ddg_render_from_h) ? 32 : 16;
+    /* render above the game's mode? Only the configured mode, only to a Glide
+     * resolution the driver lists at 16 bpp (a CRT shows nothing it does not) */
+    if (ddg_render_auto && w == ddg_render_from_w && h == ddg_render_from_h) {
+        DWORD aw = 0, ah = 0;
+        if (pick_auto(w, h, &aw, &ah)) {
+            ddg_log("render auto: %lux%lu (the largest %lu:%lu mode the driver lists at >= min(85 Hz, the game mode's rate))",
+                    (unsigned long)aw, (unsigned long)ah, (unsigned long)w, (unsigned long)h);
+            w = aw;
+            h = ah;
+        } else {
+            ddg_log("render auto: no larger same-aspect mode at the refresh floor - drawing at the game's %lux%lu",
+                    (unsigned long)w, (unsigned long)h);
+        }
+    } else if (ddg_render_w && w == ddg_render_from_w && h == ddg_render_from_h &&
+        (ddg_render_w != w || ddg_render_h != h)) {
+        if (res_of(ddg_render_w, ddg_render_h) == GR_RESOLUTION_NONE)
+            ddg_log("render %lux%lu: not a Glide resolution - drawing at the game's %lux%lu",
+                    (unsigned long)ddg_render_w, (unsigned long)ddg_render_h, (unsigned long)w,
+                    (unsigned long)h);
+        else if (!mode_listed(ddg_render_w, ddg_render_h))
+            ddg_log("render %lux%lu: the driver does not list it at 16 bpp - drawing at the game's %lux%lu",
+                    (unsigned long)ddg_render_w, (unsigned long)ddg_render_h, (unsigned long)w,
+                    (unsigned long)h);
+        else {
+            w = ddg_render_w;
+            h = ddg_render_h;
+        }
     }
     if (GL.open)
         ddg_glide_close("mode change");
@@ -226,11 +358,20 @@ int ddg_glide_open(HWND hwnd, DWORD w, DWORD h)
         G.grGlideInit();
         GL.inited = 1;
     }
-    ref = refresh_of(w, h, &hz);
-    G.grSstSelect(0);
-    /* 2 colour buffers + 1 aux (the Z): the game's own chain. Origin upper
-     * left, as Direct3D's screen space */
-    GL.ctx = G.grSstWinOpen((FxU32)hwnd, res, ref, GR_COLORFORMAT_ARGB, GR_ORIGIN_UPPER_LEFT, 2, 1);
+    {
+        /* color32: the in-game mode (render_from) only - the menus stay 16 bpp */
+        int want32 = ddg_color32 && gw == ddg_render_from_w && gh == ddg_render_from_h;
+        GL.ctx = open_ctx(hwnd, w, h, want32, &hz);
+        if (!GL.ctx && (w != gw || h != gh)) {
+            /* Glide refused the render size: the game still gets its own mode */
+            ddg_log("Glide open %lux%lu FAILED - opening the game's own %lux%lu", (unsigned long)w,
+                    (unsigned long)h, (unsigned long)gw, (unsigned long)gh);
+            w = gw;
+            h = gh;
+            GL.ctx = open_ctx(hwnd, w, h, want32, &hz);
+        }
+    }
+    GL.zmax = GL.c32 ? 16777215.0f : 65535.0f;
     if (!GL.ctx) {
         ddg_log("Glide open %lux%lu@%lu: grSstWinOpen FAILED", (unsigned long)w, (unsigned long)h,
                 (unsigned long)hz);
@@ -240,6 +381,11 @@ int ddg_glide_open(HWND hwnd, DWORD w, DWORD h)
     GL.hwnd = hwnd;
     GL.w = w;
     GL.h = h;
+    GL.gw = gw;
+    GL.gh = gh;
+    GL.scaled = w != gw || h != gh;
+    GL.sx = (float)w / (float)gw;
+    GL.sy = (float)h / (float)gh;
     GL.hz = hz;
     GL.frame = 1;
     v[0] = 0;
@@ -258,12 +404,16 @@ int ddg_glide_open(HWND hwnd, DWORD w, DWORD h)
     G.grCoordinateSpace(GR_WINDOW_COORDS);
     G.grClipWindow(0, 0, w, h);
     G.grDepthBufferMode(GR_DEPTHBUFFER_DISABLE);
-    G.grBufferClear(0, 0, 0xffff);
+    G.grBufferClear(0, 0, GL.c32 ? 0xffffff : 0xffff);
     G.grBufferSwap(0);
-    G.grBufferClear(0, 0, 0xffff);
+    G.grBufferClear(0, 0, GL.c32 ? 0xffffff : 0xffff);
     ddg_glide_gamma(NULL);
-    ddg_log("Glide OPEN %lux%lu@%luHz ctx %lx: %d TMU, UMA %s, align %lu, texture pool %lx..%lx "
+    if (GL.scaled)
+        ddg_log("Glide renders the game's %lux%lu at %lux%lu (x%.3f, x%.3f)", (unsigned long)gw,
+                (unsigned long)gh, (unsigned long)w, (unsigned long)h, GL.sx, GL.sy);
+    ddg_log("Glide OPEN %lux%lu@%luHz %s ctx %lx: %d TMU, UMA %s, align %lu, texture pool %lx..%lx "
             "(%lu KB); %s", (unsigned long)w, (unsigned long)h, (unsigned long)hz,
+            GL.c32 ? "32 bpp" : "16 bpp",
             (unsigned long)GL.ctx, GL.ntmu, GL.uma ? "on" : "off", (unsigned long)GL.tex_align,
             (unsigned long)g_tm_lo, (unsigned long)g_tm_hi,
             (unsigned long)((g_tm_hi - g_tm_lo) >> 10), ext ? ext : "(no extension string)");
@@ -280,10 +430,14 @@ void ddg_glide_close(const char *why)
             (unsigned long)(GL.download_bytes >> 10), (unsigned long)GL.evictions);
     ddg_tex_forget_all();
     tm_reset();
+    ddg_surf_drop_shadows();
     G.grSstWinClose(GL.ctx);
     GL.ctx = 0;
     GL.open = 0;
-    GL.w = GL.h = 0;
+    GL.w = GL.h = GL.gw = GL.gh = 0;
+    GL.scaled = 0;
+    GL.c32 = 0;
+    GL.sx = GL.sy = 1.0f;
     GL.swaps = GL.draws = GL.tris = GL.downloads = GL.evictions = 0;
     GL.download_bytes = 0;
 }
@@ -300,7 +454,7 @@ void ddg_glide_snapshot(GrBuffer_t which)
     static const char trig[] = "C:\\RETRO_AGENT\\ddglide.shot";
     char path[64];
     BYTE *buf;
-    DWORD w = GL.w, h = GL.h, row = w * 2, y, wr;
+    DWORD w = GL.w, h = GL.h, bpp = GL.c32 ? 4 : 2, row = w * bpp, y, wr;
     HANDLE f;
     struct { BITMAPFILEHEADER f; BITMAPINFOHEADER i; DWORD m[3]; } __attribute__((packed)) hd;
     if (!GL.open || (which == GR_BUFFER_BACKBUFFER && (GL.swaps & 31)) ||
@@ -310,6 +464,17 @@ void ddg_glide_snapshot(GrBuffer_t which)
     buf = (BYTE *)HeapAlloc(GetProcessHeap(), 0, row * h);
     if (!buf)
         return;
+    if (which == GR_BUFFER_FRONTBUFFER && !GL.c32) {
+        /* a menu: the mirror holds the screen exactly (a front-buffer read in
+         * 4-chip SLI returns squashed tiled bands) */
+        DWORD mw = 0, mh = 0;
+        const WORD *m = ddg_menu_mirror(&mw, &mh);
+        if (m && mw == w && mh == h) {
+            for (y = 0; y < h; y++)
+                memcpy(buf + y * row, m + y * w, row);
+            goto have_pixels;
+        }
+    }
     {
         /* through the read lock, as the game's own reads go: in SLI the owning
          * chip answers each line (grLfbReadRegion returned 4 squashed bands) */
@@ -325,6 +490,7 @@ void ddg_glide_snapshot(GrBuffer_t which)
             memcpy(buf + y * row, (const BYTE *)li.lfbPtr + y * li.strideInBytes, row);
         G.grLfbUnlock(GR_LFB_READ_ONLY, which);
     }
+have_pixels:
     wsprintfA(path, "C:\\RETRO_AGENT\\ddglide_%03d.bmp", n++);
     memset(&hd, 0, sizeof hd);
     hd.f.bfType = 0x4d42;
@@ -334,11 +500,11 @@ void ddg_glide_snapshot(GrBuffer_t which)
     hd.i.biWidth = (LONG)w;
     hd.i.biHeight = (LONG)h;
     hd.i.biPlanes = 1;
-    hd.i.biBitCount = 16;
+    hd.i.biBitCount = (WORD)(bpp * 8);
     hd.i.biCompression = BI_BITFIELDS;
-    hd.m[0] = 0xf800;
-    hd.m[1] = 0x07e0;
-    hd.m[2] = 0x001f;
+    hd.m[0] = GL.c32 ? 0x00ff0000 : 0xf800;
+    hd.m[1] = GL.c32 ? 0x0000ff00 : 0x07e0;
+    hd.m[2] = GL.c32 ? 0x000000ff : 0x001f;
     f = CreateFileA(path, GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
     if (f != INVALID_HANDLE_VALUE) {
         WriteFile(f, &hd, sizeof hd, &wr, NULL);

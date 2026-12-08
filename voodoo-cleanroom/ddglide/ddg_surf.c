@@ -125,10 +125,13 @@ static int alloc_mem(ddg_surf *s)
     return s->mem != NULL;
 }
 
+static void shadow_free(ddg_surf *s);
+
 static void surf_free(ddg_surf *s)
 {
     int i;
     ddg_dd *dd = s->dd;
+    shadow_free(s);     /* and out of g_shadowed: a later Glide close must not touch freed memory */
     for (i = 0; i < g_nsurf; i++)
         if (g_surf[i] == s) {
             g_surf[i] = g_surf[--g_nsurf];
@@ -196,6 +199,13 @@ HRESULT ddg_surf_create(ddg_dd *dd, const DDSURFACEDESC2 *in, ddg_surf **out)
     *out = NULL;
     if (kind == DDG_KIND_PRIMARY) {
         DWORD w = dd->w, h = dd->h;
+        if (!w && GL.open) {
+            /* a scaled session has put the desktop at the RENDER size; a primary
+             * must still be the game's mode, or the shadow scales it twice and
+             * writes past Glide's buffer (review 2026-12-08) */
+            w = GL.gw;
+            h = GL.gh;
+        }
         if (!w) {
             DEVMODEA dm;
             memset(&dm, 0, sizeof dm);
@@ -463,6 +473,7 @@ static int lfb_lock(ddg_surf *s, int for_write)
      * lock and its write lock (raw, no pixel pipeline) and check they agree */
     if (!G.grLfbLock(GR_LFB_READ_ONLY, b, m, GR_ORIGIN_UPPER_LEFT, FXFALSE, &rd))
         return 0;
+    s->lfb_rd = rd;
     if (!for_write) {
         s->lfb = rd;
         s->lock_lfb = 1;
@@ -490,6 +501,441 @@ static void lfb_unlock(ddg_surf *s)
     s->lock_lfb = 0;
 }
 
+/* ---- scaled mode: the frame buffer through a game-size shadow ---------------------------------
+ * When Glide renders above the game's mode (ddglide.ini render=), a Lock of the
+ * front or back buffer cannot hand out Glide's memory: its rows are the wrong
+ * size. The game gets a game-size 565 shadow instead, filled with a key colour;
+ * at Unlock every pixel that is no longer the key is drawn into Glide's buffer
+ * as the block of render pixels it covers, and put back to the key. Reading
+ * one back from the card is far too slow for a Lock a frame (SS2 locks its back
+ * buffer three times a frame and, in the tram ride, writes nothing - pacing,
+ * measured with lockdiag on .124), so a READ of the shadow sees the key; only
+ * READONLY locks and Blt/GetDC sources get the real pixels (shadow_read).
+ * The key is magenta (F81F): the classic colour key, which a game skips rather
+ * than draws. */
+#define SHADOW_KEY  0xF81Fu
+#define SHADOW_KEY2 (SHADOW_KEY | (SHADOW_KEY << 16))
+
+static ddg_surf *g_shadowed[8];     /* the surfaces holding a shadow (front and back) */
+static ddg_surf *g_mirror_surf;     /* the primary whose shadow is the menu mirror */
+
+/* the game's 565 view must be a shadow: rendering above its mode, a 32 bpp
+ * colour buffer (its rows hold 8888 pixels the game would write as 565) - and,
+ * by default, at 1:1 16 bpp too: the Dark Engine writes its Lock-drawn HUD at a
+ * pitch of width x 2, whatever lPitch says. Glide's LFB stride is 8192 bytes,
+ * so Thief Gold's health bar landed near row 72 - four times, 128 rows apart,
+ * as 4-chip SLI stores a broadcast write in every chip (.124, run22). A shadow's
+ * pitch IS width x 2. ddglide.ini lockshadow=0 hands out the LFB again. */
+static int scaled_screen(const ddg_surf *s)
+{
+    return (GL.scaled || GL.c32 || ddg_lockshadow) && on_glide(s) &&
+           (s->kind == DDG_KIND_PRIMARY || s->kind == DDG_KIND_BACK);
+}
+
+/* Which pages did the game write? GetWriteWatch answers that without a scan
+ * (XP has it; resolved at run time, with a full scan as the fallback). SS2's
+ * three Locks a frame write nothing in the tram ride, and scanning 1.5 MB for
+ * each of them cost enough to miss every other 85 Hz vsync (42.5 fps, run12). */
+typedef UINT (WINAPI *PFN_GetWriteWatch)(DWORD, PVOID, SIZE_T, PVOID *, ULONG_PTR *, PULONG);
+typedef UINT (WINAPI *PFN_ResetWriteWatch)(LPVOID, SIZE_T);
+static PFN_GetWriteWatch   p_GetWriteWatch;
+static PFN_ResetWriteWatch p_ResetWriteWatch;
+static int                 g_ww_tried;
+#define DDG_MEM_WRITE_WATCH 0x00200000
+#define DDG_WRITE_WATCH_FLAG_RESET 1
+
+static int ww_available(void)
+{
+    if (!g_ww_tried) {
+        HMODULE k = GetModuleHandleA("kernel32.dll");
+        g_ww_tried = 1;
+        if (k) {
+            p_GetWriteWatch = (PFN_GetWriteWatch)GetProcAddress(k, "GetWriteWatch");
+            p_ResetWriteWatch = (PFN_ResetWriteWatch)GetProcAddress(k, "ResetWriteWatch");
+        }
+        ddg_log("shadow: %s", p_GetWriteWatch && p_ResetWriteWatch ? "GetWriteWatch: only written pages are scanned"
+                                                                   : "no GetWriteWatch: every Unlock scans the shadow");
+    }
+    return p_GetWriteWatch && p_ResetWriteWatch;
+}
+
+static DWORD shadow_bytes(const ddg_surf *s)
+{
+    return (s->shadow_px * 2 + 4095) & ~4095u;
+}
+
+static void shadow_free(ddg_surf *s)
+{
+    int i;
+    if (s->shadow)
+        VirtualFree(s->shadow, 0, MEM_RELEASE);
+    s->shadow = NULL;
+    s->shadow_mirror = 0;
+    if (g_mirror_surf == s)
+        g_mirror_surf = NULL;
+    s->shadow_px = 0;
+    for (i = 0; i < 8; i++)
+        if (g_shadowed[i] == s)
+            g_shadowed[i] = NULL;
+}
+
+void ddg_surf_drop_shadows(void)
+{
+    int i;
+    for (i = 0; i < 8; i++)
+        if (g_shadowed[i])
+            shadow_free(g_shadowed[i]);
+}
+
+static WORD *shadow_get(ddg_surf *s)
+{
+    DWORD n = s->sd.dwWidth * s->sd.dwHeight, i;
+    if (s->shadow && s->shadow_px == n && !s->shadow_mirror)
+        return s->shadow;
+    shadow_free(s);
+    s->shadow_px = n;
+    s->shadow = (WORD *)VirtualAlloc(NULL, shadow_bytes(s),
+                                     MEM_RESERVE | MEM_COMMIT | (ww_available() ? DDG_MEM_WRITE_WATCH : 0),
+                                     PAGE_READWRITE);
+    if (!s->shadow) {
+        s->shadow_px = 0;
+        return NULL;
+    }
+    for (i = 0; i < n; i++)
+        s->shadow[i] = (WORD)SHADOW_KEY;
+    if (ww_available())
+        p_ResetWriteWatch(s->shadow, shadow_bytes(s));
+    for (i = 0; i < 8; i++)
+        if (!g_shadowed[i]) {
+            g_shadowed[i] = s;
+            break;
+        }
+    return s->shadow;
+}
+
+/* ---- the menu mirror ----------------------------------------------------------------------------
+ * A 1:1, 16 bpp session that has never flipped is a 2D menu the game draws by
+ * locking the primary. There the primary gets a MIRROR: a game-size copy of the
+ * screen in system memory, holding the real pixels. The game writes into it,
+ * and at Unlock the rows of the pages it wrote (GetWriteWatch) go to the front
+ * buffer. Two things the direct LFB lock could not give:
+ *   - reads: the game's own reads of its menu (a software cursor saves the
+ *     background under it) see real pixels - a front-buffer read in 4-chip SLI
+ *     comes back as squashed tiled bands;
+ *   - frame grabs: the mirror is the screen, all of it, so a menu grab is
+ *     exact (the GDI view misses everything below row ~390 and is offset).
+ * The first Flip ends it: from then on the primary is a flip chain's front,
+ * served by the keyed shadow (scaled_screen above; the raw LFB lock with
+ * lockshadow=0). ddglide.ini menumirror=0 turns it off. */
+static int mirror_screen(const ddg_surf *s)
+{
+    return ddg_menumirror && !GL.scaled && !GL.c32 && GL.open && GL.swaps == 0 &&
+           s->kind == DDG_KIND_PRIMARY;
+}
+
+static WORD *mirror_get(ddg_surf *s)
+{
+    DWORD i;
+    if (s->shadow && s->shadow_mirror && s->shadow_px == s->sd.dwWidth * s->sd.dwHeight)
+        return s->shadow;
+    shadow_free(s);
+    if (!shadow_get(s))
+        return NULL;
+    /* Glide's buffers are cleared to black at every open: so is the mirror */
+    for (i = 0; i < s->shadow_px; i++)
+        s->shadow[i] = 0;
+    if (ww_available())
+        p_ResetWriteWatch(s->shadow, shadow_bytes(s));
+    s->shadow_mirror = 1;
+    g_mirror_surf = s;
+    return s->shadow;
+}
+
+const WORD *ddg_menu_mirror(DWORD *w, DWORD *h)
+{
+    ddg_surf *s = g_mirror_surf;
+    if (!s || !s->shadow || !s->shadow_mirror || !GL.open || GL.swaps != 0)
+        return NULL;
+    *w = s->sd.dwWidth;
+    *h = s->sd.dwHeight;
+    return s->shadow;
+}
+
+static void lfb_put565(BYTE *dst, const WORD *src, LONG n);
+
+/* the rows of the pages the game wrote -> the front buffer, whole rows */
+static void mirror_upload(ddg_surf *s)
+{
+    static BYTE dirty_row[2048];
+    static PVOID pages[1024];
+    DWORD gw = s->sd.dwWidth, gh = s->sd.dwHeight, y, rows = 0;
+    GrLfbInfo_t li;
+    int all = 1;
+    if (!s->shadow || !GL.open || gh > 2048)
+        return;
+    if (ww_available() && shadow_bytes(s) / 4096 <= 1024) {
+        ULONG_PTR count = 1024, k;
+        ULONG gran = 4096;
+        if (p_GetWriteWatch(DDG_WRITE_WATCH_FLAG_RESET, s->shadow, shadow_bytes(s), pages, &count, &gran) == 0) {
+            if (!count)
+                return;
+            memset(dirty_row, 0, gh);
+            for (k = 0; k < count; k++) {
+                DWORD a = (DWORD)((BYTE *)pages[k] - (BYTE *)s->shadow) / 2, b = a + gran / 2, r;
+                if (b > s->shadow_px)
+                    b = s->shadow_px;
+                for (r = a / gw; r < gh && r * gw < b; r++)
+                    dirty_row[r] = 1;
+            }
+            all = 0;
+        }
+    }
+    memset(&li, 0, sizeof li);
+    li.size = sizeof li;
+    if (!G.grLfbLock(GR_LFB_WRITE_ONLY, glide_buf(s), GR_LFBWRITEMODE_565, GR_ORIGIN_UPPER_LEFT, FXFALSE, &li)) {
+        DDG_LOGN(4, "mirror: LFB write lock failed - the next Unlock sends every row");
+        if (ww_available())
+            p_ResetWriteWatch(s->shadow, shadow_bytes(s));
+        return;
+    }
+    for (y = 0; y < gh; y++)
+        if (all || dirty_row[y]) {
+            lfb_put565((BYTE *)li.lfbPtr + y * li.strideInBytes, s->shadow + y * gw, (LONG)gw);
+            rows++;
+        }
+    G.grLfbUnlock(GR_LFB_WRITE_ONLY, glide_buf(s));
+    GL.shadow_px += rows * gw;
+}
+
+/* 16-bit pixels into the LFB with 16- and 32-bit stores only. memcpy may finish
+ * an odd or unaligned run with BYTE stores, and a byte into a format-converting
+ * aperture (565 written into an 8888 buffer) is not a pixel. */
+static void shadow_rekey(ddg_surf *s);
+
+static void lfb_put565(BYTE *dst, const WORD *src, LONG n)
+{
+    volatile WORD *d = (volatile WORD *)dst;
+    LONG i = 0;
+    if (n > 0 && ((ULONG_PTR)d & 2)) {
+        *d++ = src[i++];
+    }
+    for (; i + 1 < n; i += 2) {
+        *(volatile DWORD *)d = (DWORD)src[i] | ((DWORD)src[i + 1] << 16);
+        d += 2;
+    }
+    if (i < n)
+        *d = src[i];
+}
+
+/* every non-key pixel of the shadow -> its block of render pixels; the shadow
+ * goes back to all-key. Runs are expanded into one render row and copied with
+ * memcpy, so the LFB sees whole rows of 32-bit writes, not single pixels. */
+static void shadow_upload(ddg_surf *s)
+{
+    DWORD gw = s->sd.dwWidth, gh = s->sd.dwHeight, y, written = 0;
+    static WORD rbuf[2048];
+    static BYTE dirty_row[2048];
+    static PVOID pages[1024];
+    GrLfbInfo_t li;
+    int locked = 0, watched = 0;
+    if (!s->shadow || !GL.open)
+        return;
+    if (ww_available() && gh <= 2048 && shadow_bytes(s) / 4096 <= 1024) {
+        ULONG_PTR count = 1024, k;
+        ULONG gran = 4096;
+        if (p_GetWriteWatch(DDG_WRITE_WATCH_FLAG_RESET, s->shadow, shadow_bytes(s), pages, &count, &gran) == 0) {
+            if (!count)
+                return;                 /* the game wrote nothing: nothing to draw */
+            memset(dirty_row, 0, gh);
+            for (k = 0; k < count; k++) {
+                DWORD a = (DWORD)((BYTE *)pages[k] - (BYTE *)s->shadow) / 2, b = a + gran / 2, r;
+                if (b > s->shadow_px)
+                    b = s->shadow_px;
+                for (r = a / gw; r < gh && r * gw < b; r++)
+                    dirty_row[r] = 1;
+            }
+            watched = 1;
+        }
+    }
+    for (y = 0; y < gh; y++) {
+        WORD *row = s->shadow + y * gw;
+        if (watched && !dirty_row[y])
+            continue;
+        const DWORD *rw = (const DWORD *)row;
+        DWORD k = 0, nw = gw / 2, x;
+        /* the common case: a row still all key, compared two pixels at a time */
+        while (k < nw && rw[k] == SHADOW_KEY2)
+            k++;
+        if (k == nw && (!(gw & 1) || row[gw - 1] == (WORD)SHADOW_KEY))
+            continue;
+        x = k * 2;
+        if (!locked) {
+            memset(&li, 0, sizeof li);
+            li.size = sizeof li;
+            if (!G.grLfbLock(GR_LFB_WRITE_ONLY, glide_buf(s), GR_LFBWRITEMODE_565, GR_ORIGIN_UPPER_LEFT,
+                             FXFALSE, &li)) {
+                /* the write watch is already reset: put the shadow back to all-key
+                 * rather than leave pixels nobody will look for again */
+                DDG_LOGN(4, "shadow: LFB write lock failed - %s Lock dropped", kind_name(s->kind));
+                shadow_rekey(s);
+                return;
+            }
+            locked = 1;
+        }
+        while (x < gw) {
+            DWORD xa, xb, gx;
+            LONG rx0, rx1, ry, ry0 = ddg_ry((LONG)y), ry1 = ddg_ry((LONG)y + 1), n = 0;
+            while (x < gw && row[x] == (WORD)SHADOW_KEY)
+                x++;
+            if (x >= gw)
+                break;
+            xa = x;
+            while (x < gw && row[x] != (WORD)SHADOW_KEY)
+                x++;
+            xb = x;
+            rx0 = ddg_rx((LONG)xa);
+            rx1 = ddg_rx((LONG)xb);
+            if (rx1 > (LONG)GL.w)
+                rx1 = (LONG)GL.w;               /* never past Glide's buffer */
+            if (ry1 > (LONG)GL.h)
+                ry1 = (LONG)GL.h;
+            if (rx1 - rx0 > 2048)
+                rx1 = rx0 + 2048;
+            for (gx = xa; gx < xb; gx++) {
+                LONG a = ddg_rx((LONG)gx) - rx0, b = ddg_rx((LONG)gx + 1) - rx0;
+                for (; a < b && a < 2048; a++)
+                    rbuf[a] = row[gx];
+                row[gx] = (WORD)SHADOW_KEY;
+            }
+            n = rx1 - rx0;
+            for (ry = ry0; ry < ry1; ry++)
+                lfb_put565((BYTE *)li.lfbPtr + ry * li.strideInBytes + rx0 * 2, rbuf, n);
+            written += xb - xa;
+        }
+    }
+    if (locked)
+        G.grLfbUnlock(GR_LFB_WRITE_ONLY, glide_buf(s));
+    if (watched)
+        p_ResetWriteWatch(s->shadow, shadow_bytes(s));   /* our own re-keying is not the game's */
+    GL.shadow_px += written;
+}
+
+/* the real pixels, game size: each game pixel reads the render pixel at its
+ * block's top left. Slow (uncached reads): READONLY locks and copies only */
+static WORD *shadow_read(ddg_surf *s)
+{
+    DWORD gw = s->sd.dwWidth, gh = s->sd.dwHeight, x, y;
+    GrLfbInfo_t li;
+    WORD *dst = shadow_get(s);
+    if (!dst)
+        return NULL;
+    memset(&li, 0, sizeof li);
+    li.size = sizeof li;
+    if (!G.grLfbLock(GR_LFB_READ_ONLY, glide_buf(s), GR_LFBWRITEMODE_565, GR_ORIGIN_UPPER_LEFT, FXFALSE,
+                     &li)) {
+        DDG_LOGN(4, "shadow: %s read lock refused - the Lock fails", kind_name(s->kind));
+        return NULL;            /* never an all-key frame passed off as the real one */
+    }
+    for (y = 0; y < gh; y++) {
+        const BYTE *line = (const BYTE *)li.lfbPtr + ddg_ry((LONG)y) * li.strideInBytes;
+        if (GL.c32) {
+            const DWORD *src = (const DWORD *)line;
+            for (x = 0; x < gw; x++) {
+                DWORD p = src[ddg_rx((LONG)x)];
+                dst[y * gw + x] = (WORD)(((p >> 8) & 0xf800) | ((p >> 5) & 0x07e0) | ((p >> 3) & 0x001f));
+            }
+        } else {
+            const WORD *src = (const WORD *)line;
+            for (x = 0; x < gw; x++)
+                dst[y * gw + x] = src[ddg_rx((LONG)x)];
+        }
+    }
+    G.grLfbUnlock(GR_LFB_READ_ONLY, glide_buf(s));
+    DDG_LOGN(8, "shadow: %s read back (%lux%lu) - a READONLY Lock or a copy from the screen",
+             kind_name(s->kind), (unsigned long)gw, (unsigned long)gh);
+    return dst;
+}
+
+/* after a read-back, the shadow must be all key again before it is written */
+static void shadow_rekey(ddg_surf *s)
+{
+    DWORD i;
+    if (!s->shadow)
+        return;
+    for (i = 0; i < s->shadow_px; i++)
+        s->shadow[i] = (WORD)SHADOW_KEY;
+    if (ww_available())
+        p_ResetWriteWatch(s->shadow, shadow_bytes(s));
+}
+
+/* ---- lockdiag: what the game draws into the frame buffer by Lock ------------------------------
+ * ddglide.ini lockdiag=N: in every Nth frame, each Lock of the front or back
+ * buffer reads the whole buffer before and after (through the read lock, as
+ * the game's own reads go) and logs how many pixels changed and where. Slow
+ * (two full LFB reads a Lock): a diagnostic, never a setting to leave on. */
+static BYTE *g_diag_before;
+static DWORD g_diag_cap;
+static DWORD g_lock_frame, g_lock_idx;
+
+static void diag_read(const ddg_surf *s, BYTE *dst)
+{
+    DWORD w = s->sd.dwWidth, h = s->sd.dwHeight, y;
+    for (y = 0; y < h; y++)
+        memcpy(dst + y * w * 2, (const BYTE *)s->lfb_rd.lfbPtr + y * s->lfb_rd.strideInBytes, w * 2);
+}
+
+static void diag_begin(ddg_surf *s)
+{
+    DWORD need = s->sd.dwWidth * s->sd.dwHeight * 2;
+    s->lock_diag = 0;
+    /* in-game frames only: the menus never flip (swaps stay 0), and diffing
+     * every menu Lock slows the menu to a frame a second - too slow for a click */
+    if (!ddg_lockdiag || s->kind == DDG_KIND_ZBUF || s->lock_shadow || GL.swaps == 0 ||
+        (GL.swaps % (DWORD)ddg_lockdiag) != 0)
+        return;
+    if (need > g_diag_cap) {
+        if (g_diag_before)
+            HeapFree(GetProcessHeap(), 0, g_diag_before);
+        g_diag_before = (BYTE *)HeapAlloc(GetProcessHeap(), 0, need);
+        g_diag_cap = g_diag_before ? need : 0;
+        if (!g_diag_before)
+            return;
+    }
+    diag_read(s, g_diag_before);
+    s->lock_diag = 1;
+}
+
+static void diag_end(ddg_surf *s)
+{
+    DWORD w = s->sd.dwWidth, h = s->sd.dwHeight, x, y, n = 0;
+    LONG x0 = (LONG)w, y0 = (LONG)h, x1 = -1, y1 = -1;
+    DWORD rows = 0;
+    if (!s->lock_diag)
+        return;
+    s->lock_diag = 0;
+    for (y = 0; y < h; y++) {
+        const WORD *a = (const WORD *)(g_diag_before + y * w * 2);
+        const WORD *b = (const WORD *)((const BYTE *)s->lfb_rd.lfbPtr + y * s->lfb_rd.strideInBytes);
+        DWORD c = 0;
+        for (x = 0; x < w; x++)
+            if (a[x] != b[x]) {
+                c++;
+                if ((LONG)x < x0) x0 = (LONG)x;
+                if ((LONG)x > x1) x1 = (LONG)x;
+            }
+        if (c) {
+            rows++;
+            n += c;
+            if ((LONG)y < y0) y0 = (LONG)y;
+            y1 = (LONG)y;
+        }
+    }
+    ddg_log("lockdiag frame %lu lock #%lu (%s %lux%lu): %lu px changed in %lu rows, box %ld,%ld-%ld,%ld",
+            (unsigned long)GL.swaps, (unsigned long)g_lock_idx, kind_name(s->kind), (unsigned long)w,
+            (unsigned long)h, (unsigned long)n, (unsigned long)rows, n ? x0 : 0L, n ? y0 : 0L,
+            n ? x1 : 0L, n ? y1 : 0L);
+}
+
 /* ---- Lock / Unlock --------------------------------------------------------------------------- */
 
 static HRESULT surf_lock(ddg_surf *s, RECT *r, DDSURFACEDESC2 *d, DWORD flags)
@@ -503,11 +949,52 @@ static HRESULT surf_lock(ddg_surf *s, RECT *r, DDSURFACEDESC2 *d, DWORD flags)
         DDG_LOGN(8, "Lock of a locked %s surface", kind_name(s->kind));
         return DDERR_SURFACEBUSY;
     }
-    if (on_glide(s)) {
+    s->lock_shadow = 0;
+    if (s->kind == DDG_KIND_ZBUF && on_glide(s) && (GL.scaled || GL.c32)) {
+        /* Glide's Z is render size (and 24-bit at 32 bpp): it is not the game's
+         * 16-bit game-size Z surface, so it is not handed out */
+        DDG_LOGN(8, "Lock of the Z surface in a scaled/32 bpp session: refused");
+        return DDERR_UNSUPPORTED;
+    }
+    if (mirror_screen(s)) {
+        WORD *sh;
+        G.grFinish();           /* as Glide's own LFB lock waits */
+        sh = mirror_get(s);
+        if (!sh)
+            return DDERR_OUTOFMEMORY;
+        base = (BYTE *)sh;
+        pitch = (LONG)s->sd.dwWidth * 2;
+        s->lock_shadow = 3;
+        GL.locks_front++;
+    } else if (scaled_screen(s)) {
+        WORD *sh;
+        /* a Lock waits for the frame, as Glide's LFB lock does (games lock to pace) */
+        G.grFinish();
+        sh = (flags & DDLOCK_READONLY) ? shadow_read(s) : shadow_get(s);
+        if (!sh)
+            return DDERR_OUTOFMEMORY;
+        base = (BYTE *)sh;
+        pitch = (LONG)s->sd.dwWidth * 2;
+        s->lock_shadow = (flags & DDLOCK_READONLY) ? 2 : 1;
+        if (s->kind == DDG_KIND_BACK)
+            GL.locks_back++;
+        else
+            GL.locks_front++;
+    } else if (on_glide(s)) {
         if (!lfb_lock(s, !(flags & DDLOCK_READONLY)))
             return DDERR_SURFACEBUSY;
         base = (BYTE *)s->lfb.lfbPtr;
         pitch = (LONG)s->lfb.strideInBytes;
+        if (s->kind == DDG_KIND_BACK)
+            GL.locks_back++;
+        else if (s->kind == DDG_KIND_PRIMARY)
+            GL.locks_front++;
+        if (g_lock_frame != GL.swaps) {
+            g_lock_frame = GL.swaps;
+            g_lock_idx = 0;
+        }
+        g_lock_idx++;
+        diag_begin(s);
     } else {
         if (!s->mem && !alloc_mem(s))
             return DDERR_OUTOFMEMORY;
@@ -539,7 +1026,31 @@ static HRESULT surf_unlock(ddg_surf *s)
 {
     if (!s->locked)
         return DDERR_NOTLOCKED;
-    if (s->lock_lfb) {
+    if (s->lock_shadow == 3) {
+        mirror_upload(s);
+        s->lock_shadow = 0;
+        if (s->kind == DDG_KIND_PRIMARY)
+            ddg_glide_snapshot(GR_BUFFER_FRONTBUFFER);
+    } else if (s->lock_shadow) {
+        if (s->lock_shadow == 1 && ddg_shadowtest && s->kind == DDG_KIND_BACK && s->shadow &&
+            s->sd.dwWidth >= 32 && s->sd.dwHeight >= 32) {
+            /* a known patch through the same path a game's Lock-drawn pixels take:
+             * red, green, blue and white bars, 6 game pixels each, rows 8..31 */
+            static const WORD bar[4] = { 0xf800, 0x07e0, 0x001f, 0xffff };
+            DWORD y, x;
+            for (y = 8; y < 32; y++)
+                for (x = 8; x < 32; x++)
+                    s->shadow[y * s->sd.dwWidth + x] = bar[(x - 8) / 6];
+        }
+        if (s->lock_shadow == 2)
+            shadow_rekey(s);        /* a read: nothing to draw, the shadow goes back to key */
+        else
+            shadow_upload(s);
+        s->lock_shadow = 0;
+        if (s->kind == DDG_KIND_PRIMARY)
+            ddg_glide_snapshot(GR_BUFFER_FRONTBUFFER);
+    } else if (s->lock_lfb) {
+        diag_end(s);
         lfb_unlock(s);
         if (s->kind == DDG_KIND_PRIMARY)    /* a screen drawn without flips (the menus) */
             ddg_glide_snapshot(GR_BUFFER_FRONTBUFFER);
@@ -576,6 +1087,22 @@ static void rect_of(const ddg_surf *s, const RECT *in, RECT *out)
 /* the pixels of a surface for a copy: system memory, or a locked LFB */
 static BYTE *pixels(ddg_surf *s, LONG *pitch, int write)
 {
+    if (mirror_screen(s)) {
+        WORD *sh = mirror_get(s);
+        if (!sh)
+            return NULL;
+        s->lock_shadow = write ? 3 : 4;     /* 4: read from the mirror, nothing to send */
+        *pitch = (LONG)s->sd.dwWidth * 2;
+        return (BYTE *)sh;
+    }
+    if (scaled_screen(s)) {
+        WORD *sh = write ? shadow_get(s) : shadow_read(s);
+        if (!sh)
+            return NULL;
+        s->lock_shadow = write ? 1 : 2;
+        *pitch = (LONG)s->sd.dwWidth * 2;
+        return (BYTE *)sh;
+    }
     if (on_glide(s)) {
         if (!lfb_lock(s, write))
             return NULL;
@@ -590,6 +1117,18 @@ static BYTE *pixels(ddg_surf *s, LONG *pitch, int write)
 
 static void pixels_done(ddg_surf *s)
 {
+    if (s->lock_shadow == 3 || s->lock_shadow == 4) {
+        if (s->lock_shadow == 3)
+            mirror_upload(s);
+        s->lock_shadow = 0;
+    }
+    if (s->lock_shadow) {
+        if (s->lock_shadow == 2)
+            shadow_rekey(s);
+        else
+            shadow_upload(s);
+        s->lock_shadow = 0;
+    }
     if (s->lock_lfb)
         lfb_unlock(s);
     if (s->kind == DDG_KIND_TEX)
@@ -601,11 +1140,13 @@ static HRESULT do_fill(ddg_surf *d, const RECT *dr, DWORD color, int depth)
     RECT r;
     rect_of(d, dr, &r);
     if (on_glide(d)) {
-        G.grClipWindow((FxU32)r.left, (FxU32)r.top, (FxU32)r.right, (FxU32)r.bottom);
+        G.grClipWindow((FxU32)ddg_rx(r.left), (FxU32)ddg_ry(r.top), (FxU32)ddg_rx(r.right),
+                       (FxU32)ddg_ry(r.bottom));
         if (depth) {
             G.grColorMask(FXFALSE, FXFALSE);
             G.grDepthMask(FXTRUE);
-            G.grBufferClear(0, 0, color & 0xffff);
+            /* the game's depth is 16-bit; a 24-bit Z (32 bpp) takes it widened */
+            G.grBufferClear(0, 0, GL.c32 ? (((color & 0xffff) << 8) | ((color & 0xffff) >> 8)) : (color & 0xffff));
         } else {
             G.grColorMask(FXTRUE, FXFALSE);
             G.grDepthMask(FXFALSE);
@@ -614,6 +1155,16 @@ static HRESULT do_fill(ddg_surf *d, const RECT *dr, DWORD color, int depth)
         G.grColorMask(FXTRUE, FXFALSE);
         G.grClipWindow(0, 0, GL.w, GL.h);
         ddg_dev_state_lost();           /* clip, masks: the device sends its state again */
+        if (!depth && d->shadow && d->shadow_mirror && mirror_screen(d)) {
+            /* the menu mirror must stay the screen: the same fill, in memory */
+            LONG x, y, gw = (LONG)d->sd.dwWidth, gh = (LONG)d->sd.dwHeight;
+            WORD c = (WORD)color;
+            for (y = r.top < 0 ? 0 : r.top; y < r.bottom && y < gh; y++)
+                for (x = r.left < 0 ? 0 : r.left; x < r.right && x < gw; x++)
+                    d->shadow[y * gw + x] = c;
+            if (ww_available())
+                p_ResetWriteWatch(d->shadow, shadow_bytes(d));   /* already on the screen: nothing to send */
+        }
         return DD_OK;
     } else {
         LONG pitch;
@@ -848,18 +1399,28 @@ static HRESULT surf_flip(ddg_surf *s, DWORD flags)
     GL.swaps++;
     {
         /* the frame rate, every 256 swaps: what the measurement reads */
-        static DWORD t0, n0, d0, tr0;
+        static DWORD t0, n0, d0, tr0, lb0, lf0, sp0;
         if ((GL.swaps & 255) == 0) {
             DWORD now = GetTickCount();
             if (t0 && now > t0)
-                ddg_log("fps %.2f over %lu frames (%lu ms): %.0f draws, %.0f triangles a frame",
+                ddg_log("fps %.2f over %lu frames (%lu ms): %.0f draws, %.0f triangles, "
+                        "%.1f back / %.1f front Locks a frame%s",
                         (GL.swaps - n0) * 1000.0 / (now - t0), (unsigned long)(GL.swaps - n0),
                         (unsigned long)(now - t0), (double)(GL.draws - d0) / (GL.swaps - n0),
-                        (double)(GL.tris - tr0) / (GL.swaps - n0));
+                        (double)(GL.tris - tr0) / (GL.swaps - n0),
+                        (double)(GL.locks_back - lb0) / (GL.swaps - n0),
+                        (double)(GL.locks_front - lf0) / (GL.swaps - n0),
+                        GL.scaled ? " (scaled)" : "");
+            if (GL.scaled)
+                ddg_log("  shadow: %.0f game pixels drawn by Lock a frame",
+                        (double)(GL.shadow_px - sp0) / (GL.swaps - n0));
             t0 = now;
             n0 = GL.swaps;
             d0 = GL.draws;
             tr0 = GL.tris;
+            lb0 = GL.locks_back;
+            lf0 = GL.locks_front;
+            sp0 = GL.shadow_px;
         }
     }
     if ((GL.swaps & 1023) == 0)

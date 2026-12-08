@@ -34,6 +34,10 @@ static const char *guid_name(REFIID r)
     return "?";
 }
 
+/* live translator objects: a non-exclusive one going away must not end the
+ * Glide session another (the game's exclusive one) is still drawing in */
+static LONG g_dd_live;
+
 HRESULT ddg_dd_create(void **out, REFIID want)
 {
     ddg_dd *dd = (ddg_dd *)HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, sizeof *dd);
@@ -44,6 +48,7 @@ HRESULT ddg_dd_create(void **out, REFIID want)
     dd->dd4.lpVtbl = (IDirectDraw4Vtbl *)&dd4_vtbl;
     dd->d3d3.lpVtbl = (IDirect3D3Vtbl *)&d3d3_vtbl;
     dd->ref = 1;
+    InterlockedIncrement(&g_dd_live);
     *out = &dd->dd1;
     (void)want;
     return DD_OK;
@@ -81,8 +86,14 @@ static ULONG dd_release(ddg_dd *dd)
 {
     LONG r = InterlockedDecrement(&dd->ref);
     if (r == 0) {
-        ddg_log("DirectDraw object released: the Glide session ends");
-        ddg_glide_close("DirectDraw released");
+        LONG left = InterlockedDecrement(&g_dd_live);
+        if ((dd->coop & DDSCL_EXCLUSIVE) || left <= 0) {
+            ddg_log("DirectDraw object released: the Glide session ends");
+            ddg_glide_close("DirectDraw released");
+        } else {
+            ddg_log("DirectDraw object released (cooperative level %lx): the Glide session stays, %ld left",
+                    (unsigned long)dd->coop, (long)left);
+        }
         HeapFree(GetProcessHeap(), 0, dd);
     }
     return (ULONG)(r < 0 ? 0 : r);
@@ -236,7 +247,7 @@ static HRESULT dd_get_mode(ddg_dd *dd, DDSURFACEDESC2 *d)
     if (!d)
         return DDERR_INVALIDPARAMS;
     if (GL.open) {
-        mode_desc(d, GL.w, GL.h, 16, GL.hz);
+        mode_desc(d, GL.gw, GL.gh, 16, GL.hz);
     } else {
         DEVMODEA dm;
         memset(&dm, 0, sizeof dm);

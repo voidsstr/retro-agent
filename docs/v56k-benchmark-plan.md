@@ -116,6 +116,37 @@ The durable host-2 set is `v56k_sweep_192.168.1.124/`.
 | 128 MB vs 256 MB VBIOS switch | untouched under AmigaMerlin | — | physical switch; user action |
 | Other drivers: official 3dfx 1.04.00 (Win2K), SFFT, in-house stacks | not run | — | each is a full re-run of the matrix |
 
+### Resume point (2026-12-08) - System Shock 2 at 1280x960x32 through ddglide (85 fps, the CRT's cap at that mode), and its cutscenes play
+
+- **ddglide defaults now render above the game's mode:** `render=auto` draws the game's 1024x768 at the largest
+  same-aspect mode the driver lists at >= 85 Hz (1280x960@85 on `.124`'s CPD-G200), `color32=1` in ARGB 8888
+  with a 24-bit Z. 85 fps at the cap, 110.7 uncapped (`ddglide/evidence/run16_defaults`, `run15`). It works
+  because SS2's three in-game back-buffer Locks a frame write nothing (`lockdiag`, run11): a Lock gets a keyed,
+  write-watched game-size shadow, and only written pixels are drawn back, scaled. Adversarially reviewed
+  (workflow wf_fda886f2-fcd); the review's real defects are fixed and pinned in `tests/python/test_ddglide.py`.
+- **SS2's cutscenes now play:** the engine looks for a movie only in the current folder, a CD path it mangles
+  from `movie_path`, and the exe folder - never `cutscenes\`. The library ships the AVIs beside `shock2.exe`;
+  purged and redeployed by GAMESYNC on `.110` (intro plays) and `.186`; copied by hand on `.124` (no GAMESYNC
+  in this campaign). ddglide hands DirectShow's renderers the real DirectDraw (run19).
+- **The SS2 arm sequence changes:** New Game (488,51), Start Game (375,297) - and the intro cutscene now plays
+  there. Press ESC to skip it; the game goes straight into the tram ride. Quit: ESC, Quit to Main Menu
+  (489,427), Quit (489,431). Every menu grab is exact now (the menu mirror), so check each step with
+  `tools/ddg_run.py shot` rather than the GDI view (`run23_final_build`).
+- **The off switch and the old fps baseline:** `ddglide.ini` `render=off color32=0` reproduces the 2026-12-07
+  1024x768x16 numbers (99.9 / 131.6); `enable=0` runs SS2 on the D3D HAL (fixed 2026-12-07: the full export table).
+- **Menus and the 1:1 HUD:** a 2D menu session gets a system-memory mirror of the primary (exact game reads
+  and grabs; a front-buffer read in 4-chip SLI is squashed bands), and at 1:1 every in-game frame-buffer Lock
+  gets the shadow too (`lockshadow=1`): the Dark Engine writes its HUD at pitch width x 2, Glide's stride is
+  8,192 bytes.
+- **Thief Gold 1.37 runs through ddglide** (`ddglide/evidence/run22_thiefgold`, DLL placed by hand beside
+  `THIEF.EXE` on `.124`; not in its library launcher yet): menus, briefing movie (its `.\MOVIES` path works
+  as written), Lord Bafford's Manor at 640x480x16, 120 fps (the 120 Hz cap), HUD where the HAL draws it.
+- **Final build** 205bc105 (second review round) verified on `.124` in SS2 (`run23_final_build`).
+- **Next:** SS2's gameplay HUD at 1280x960x32 (only the tram, which has none, has been seen), then publish the
+  DLL to the library; Thief Gold's launcher hook and a Thief 2 trial (`.124` has `C:\Games\Thief2`); the
+  vertex diet's boot plan on `.124` (branch worktree-vertex-diet, df782887); alt-tab (Glide's lost-context
+  flag).
+
 ### Resume point (2026-12-07 11:30) - System Shock 2 on Glide through ddglide: 99.9 fps (vsync cap), 131.6 uncapped
 
 - **Shipped (master cb3edbfd):** `voodoo-cleanroom/ddglide`, a `ddraw.dll` translating SS2's DirectX 6 calls

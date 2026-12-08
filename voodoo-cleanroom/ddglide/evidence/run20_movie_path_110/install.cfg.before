@@ -1,0 +1,7 @@
+cd_path .\
+install_path .\
+language english
+resname_base .\
+load_path .\
+script_module_path .\
+movie_path .\cutscenes

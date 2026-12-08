@@ -1,0 +1,14 @@
+
+Image Name                   PID Modules                                      
+========================= ====== =============================================
+SHOCK2.ICD                  2576 ntdll.dll, kernel32.dll, USER32.dll,         
+                                 GDI32.dll, WINMM.dll, ADVAPI32.dll,          
+                                 RPCRT4.dll, Secur32.dll, ole32.dll,          
+                                 msvcrt.dll, dplayerx.dll, dsound.dll,        
+                                 VERSION.dll, ddraw.dll, DCIMAN32.dll,        
+                                 D3DIM.DLL, dinput.dll, HID.DLL,              
+                                 SETUPAPI.DLL, WINTRUST.dll, CRYPT32.dll,     
+                                 MSASN1.dll, IMAGEHLP.dll, CLBCATQ.DLL,       
+                                 COMRes.dll, OLEAUT32.dll, dplayx.dll,        
+                                 wdmaud.drv, msacm32.drv, MSACM32.dll,        
+                                 midimap.dll, KsUser.dll                      
