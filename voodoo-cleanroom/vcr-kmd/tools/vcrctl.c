@@ -244,6 +244,14 @@ static int cmd_info(void)
         printf(",\"d3dsafe\":%u,\"d3dfeat\":%u", v.d3dsafe, v.d3dfeat);
     else
         printf(",\"d3dsafe\":null,\"d3dfeat\":null");
+    /* Diag\\D3DFastSetup as the miniport latched it at boot (vcr_ioctl.h
+     * VCR_FS_*; appended after log_send): the word the display DLL armed from,
+     * read back before a credit boot - the ring's 513 what 33 says what of it
+     * was armed. null from a miniport older than the field */
+    if (VCR_INFO_HAS(v, d3d_fastsetup))
+        printf(",\"d3d_fastsetup\":%u", v.d3d_fastsetup);
+    else
+        printf(",\"d3d_fastsetup\":null");
     /* The Glide exclusive owner lives in the DISPLAY driver (the screen's
      * PDEV, vcrdd_escape.c) - vcr_info.exclusive_pid is the miniport's and
      * nothing fills it - so it is asked for separately (VCR_ESC_DD_STATS):

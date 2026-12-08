@@ -219,7 +219,7 @@ static void wf(vtx_seq *q, ULONG off, float f)
  * sSetupMode VcrDd3dState sent, decided in vcrdd_d3d.c vtx_plan() - names.
  * With D3DFastSetup 0, sm is RGB|A|Z|WFBI plus W0|ST0 exactly when
  * d->textured and W1|ST1 exactly when d->textured1 (prepare()), so these are
- * the proven writes. Returns the count: d->vwords + 1 */
+ * the proven writes. Returns the count: vcr_vtx_words(d->sm, d->packed) + 1 */
 static ULONG vertex_seq(const vcr3d_draw *d, const UCHAR *v, ULONG cmd, vcr_regw *w)
 {
     const float *p = (const float *)v;          /* x, y, z, rhw: D3DFVF_XYZRHW */
@@ -291,7 +291,11 @@ static ULONG vertex_seq(const vcr3d_draw *d, const UCHAR *v, ULONG cmd, vcr_regw
  * read only when it has run out (a read in the middle of a vertex changes
  * nothing for the chip: the entries are independent register writes, and the
  * fog table load already reads part-way through). VCR_FS_VERIFY: one checked
- * read before every vertex. Every take is VcrDd3dRoom's, bounded by SPIN_CAP */
+ * read before every vertex. Every take is VcrDd3dRoom's, bounded by SPIN_CAP.
+ * pd->vtx_sent counts the words really WRITTEN - 513 what 35's numerator, the
+ * post-condition of bits 0 and 4 - with D3DFastSetup or D3DFeat bit 1 armed
+ * (the credit path is armed by definition); with both off the proven path
+ * stores nothing more than it ever did */
 static BOOL emit(VCR_PDEV *pd, const vcr_regw *w, ULONG n)
 {
     ULONG i;
@@ -300,6 +304,8 @@ static BOOL emit(VCR_PDEV *pd, const vcr_regw *w, ULONG n)
             return FALSE;
         for (i = 0; i < n; i++)
             w3(pd, w[i].off, w[i].val);
+        if (pd->d3d_fast || pd->prof_on)
+            pd->vtx_sent += n;
         return TRUE;
     }
     if (pd->d3d_fast & VCR_FS_VERIFY) {
@@ -308,13 +314,17 @@ static BOOL emit(VCR_PDEV *pd, const vcr_regw *w, ULONG n)
     } else if (vcr_cr_charge(&pd->cr, n)) {
         for (i = 0; i < n; i++)
             w3(pd, w[i].off, w[i].val);
+        pd->vtx_sent += n;
         return TRUE;
     }
     for (i = 0; i < n; i++) {
-        if (!vcr_cr_charge(&pd->cr, 1) && !VcrDd3dRoom(pd, 1))
+        if (!vcr_cr_charge(&pd->cr, 1) && !VcrDd3dRoom(pd, 1)) {
+            pd->vtx_sent += i;              /* a give-up part-way: what did go out */
             return FALSE;
+        }
         w3(pd, w[i].off, w[i].val);
     }
+    pd->vtx_sent += n;
     return TRUE;
 }
 

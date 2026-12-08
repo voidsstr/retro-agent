@@ -138,6 +138,11 @@ typedef struct VCR_PDEV {
      * modes). Appended LAST, after prof */
     ULONG       d3d_fast;
     vcr_credit  cr;
+    /* the setup words the vertex emitter really WROTE (vcrdd_3d.c emit),
+     * counted only with D3DFastSetup or D3DFeat bit 1 armed: vcrdd_d3d.c
+     * takes each triangle's share for 513 what 35. A store, no register
+     * access; it wraps, and only differences are read. Appended LAST, after cr */
+    ULONG       vtx_sent;
 } VCR_PDEV;
 
 /* vcrdd_log.c */

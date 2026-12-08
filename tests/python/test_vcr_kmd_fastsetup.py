@@ -19,6 +19,15 @@ c41a4608 vertex(), VcrDd3dTriangle and VcrDdRoom (the build before it), both
 driving one model chip whose every register write and status read is traced:
 with the switch 0 the two traces are the same, write for write and read for
 read.
+
+The 2026-12-07 review (three reviewers) added: a zero take claims only what
+its read saw (one foreign burst is one miss, not two); the reserve follows
+pciInit0 - every other user of the chip marks it stale and the next refill
+reads it again (h5 Glide's hwcInitVideo rewrites the mark from
+SST_PCI_LOWTHRESH); the credit runs only where every take fits above the whole
+reserve (full >= reserve + 12), else it is refused or turned off, logged; 513
+what 35 counts the words emit() really wrote; vcrctl info reports the latched
+word; and d3dprobe iterexact checks the packed colour and alpha exactly.
 """
 import re
 import shutil
@@ -49,6 +58,8 @@ IOH = _read("include/vcr_ioctl.h")
 FCH = _read("include/vcr_fifocredit.h")
 VPH = _read("include/vcr_vtxplan.h")
 DDH = _code(_read("display/vcrdd.h"))
+DDC = _read("display/vcrdd.c")
+ESC = _read("display/vcrdd_escape.c")
 D2D = _read("display/vcrdd_2d.c")
 E3D = _read("display/vcrdd_3d.c")
 D3H = _read("display/vcrdd_3d.h")
@@ -100,8 +111,13 @@ def test_the_bits_are_allocated_once_in_the_table():
     elsewhere = [(f.name, m) for f in files if f.name != "vcr_ioctl.h"
                  for m in defined.findall(f.read_text(encoding="latin-1"))]
     assert not elsewhere, elsewhere
-    # 513 what 33-36, the next free one documented past them
-    assert "33-36: Diag\\D3DFastSetup" in IOH and "next free 513 what 37" in IOH
+    # 513 what 33-37, the next free one documented past them
+    assert "33-37: Diag\\D3DFastSetup" in IOH and "next free 513 what 38" in IOH
+    # the Diag table says what a REG_SZ would read as (VcrDiagGet takes any
+    # 4-byte value), and the code comment says where the ignored bits are
+    assert 'a REG_SZ "19" would read as 0x00390031' in IOH
+    assert "33) has b = the bits armed and c = the word as read, so c & ~b names every" in IOH
+    assert "carries it in d" not in IOH
 
 
 def test_the_display_dll_arms_it_after_the_window_and_never_unarmed():
@@ -118,26 +134,48 @@ def test_the_display_dll_arms_it_after_the_window_and_never_unarmed():
     assert init.index("2D in software") < init.index("fast_arm(pd, fastword);")
     arm = _code(_fn(D2D, "static void fast_arm(VCR_PDEV *pd, ULONG word)"))
     # IMPLEMENTED bits only, on an engine that is on; VERIFY/NORESERVE only with the credit
-    assert "ULONG fast = pd->g2d_ok ? word & VCR_FS_IMPLEMENTED : 0;" in arm
+    assert "ULONG fast = pd->g2d_ok ? word & VCR_FS_IMPLEMENTED : 0, refused = 0;" in arm
     assert "if (!(fast & VCR_FS_CREDIT))\n        fast &= ~(VCR_FS_VERIFY | VCR_FS_NORESERVE);" in arm
-    # any chip: no napalm gate on the arming (the mark's WIDTH is per chip)
-    assert "pd->d3d_fast = fast;" in arm and "napalm ? 0x1fu : 0x0fu" in arm
+    # any chip: no napalm gate on the arming (the mark's WIDTH is per chip -
+    # h5 0x1f, h3 0x0f: the offsets test computes both from the GPL headers)
+    mark = _code(_fn(D2D, "static ULONG fifo_mark(VCR_PDEV *pd)"))
+    assert "pd->d3d_fast = fast;" in arm
+    assert "(pd->napalm ? VCR_PI0_LOWTHRESH_H5 : VCR_PI0_LOWTHRESH_H3)" in mark
+    assert mark.count("rd(") == 1 and "rd(pd, VCR_R_PCIINIT0)" in mark
     assert not re.search(r"if \([^)]*napalm", arm)
-    # pciInit0 read ONLY with the credit armed (and a reserve wanted)
-    pci = arm.index("rd(pd, VCR_R_PCIINIT0)")
+    # pciInit0 read ONLY with the credit armed (and a reserve wanted), once
+    pci = arm.index("fifo_mark(pd)")
     guard = arm.rfind("if (", 0, pci)
     assert arm[guard:pci].startswith("if ((fast & VCR_FS_CREDIT) && !(fast & VCR_FS_NORESERVE))")
-    assert arm.count("rd(") == 1
-    # every write to d3d_fast in the display DLL
+    assert arm.count("rd(") == 0 and arm.count("fifo_mark(") == 1
+    # ... and only where the credit can run: every take above the whole
+    # reserve (vcr_cr_fits) - else REFUSED, the rest of the word kept, logged
+    # at WARN with the learned free count in the line
+    fits = arm.index("if ((fast & VCR_FS_CREDIT) && !vcr_cr_fits(&pd->cr)) {")
+    assert pci < fits < arm.index("pd->d3d_fast = fast;")
+    assert "fast &= ~(VCR_FS_CREDIT | VCR_FS_VERIFY | VCR_FS_NORESERVE);\n        refused = 1;" in arm
+    assert "VcrDd(refused ? VCR_LV_WARN : VCR_LV_INFO, VCR_EV_DD_D3D, 33, fast, word, pd->cr.reserve," in arm
+    assert "pd->cr.stale = 0;" in arm
+    # the mark is read in exactly two places, both credit-only: the arming and
+    # the re-read after a stale mark
+    callers = sorted(f.name + ":" + m for f in (KMD / "display").glob("*.c")
+                     for m in re.findall(r"static \w+ (\w+)\([^)]*\)\n\{(?:(?!\n\}\n).)*?fifo_mark\(",
+                                         _code(f.read_text(encoding="latin-1")), re.S))
+    assert callers == ["vcrdd_2d.c:credit_follow", "vcrdd_2d.c:fast_arm"], callers
+    assert sum(_code(f.read_text(encoding="latin-1")).count("VCR_R_PCIINIT0")
+               for f in (KMD / "display").glob("*.c")) == 1
+    # every write to d3d_fast in the display DLL: cleared, armed, and the
+    # credit turned off when a re-read mark no longer fits
     sets = sorted((f.name, m.group(0)) for f in (KMD / "display").glob("*.c")
                   for m in re.finditer(r"\bd3d_fast\s*(=[^=]|\|=|&=|\+\+)[^;]*;",
                                        _code(f.read_text(encoding="latin-1"))))
-    assert sets == [("vcrdd_2d.c", "d3d_fast = 0;"), ("vcrdd_2d.c", "d3d_fast = fast;")], sets
+    assert sets == [("vcrdd_2d.c", "d3d_fast &= ~(VCR_FS_CREDIT | VCR_FS_VERIFY | VCR_FS_NORESERVE);"),
+                    ("vcrdd_2d.c", "d3d_fast = 0;"), ("vcrdd_2d.c", "d3d_fast = fast;")], sets
     # appended LAST to the PDEV, after the profile counters
     pdev = DDH[DDH.index("typedef struct VCR_PDEV {"):DDH.index("} VCR_PDEV;")]
     fields = [ln.split() for ln in pdev.splitlines() if ln.strip().endswith(";")]
-    assert fields[-4:] == [["ULONG", "prof_on;"], ["vcr_prof", "prof;"], ["ULONG", "d3d_fast;"],
-                           ["vcr_credit", "cr;"]]
+    assert fields[-5:] == [["ULONG", "prof_on;"], ["vcr_prof", "prof;"], ["ULONG", "d3d_fast;"],
+                           ["vcr_credit", "cr;"], ["ULONG", "vtx_sent;"]]
 
 
 # ---- the proven path, with the switch 0 ----------------------------------------------------
@@ -149,6 +187,18 @@ def test_every_3d_room_check_goes_through_one_function():
     asks = re.findall(r"VcrDd3dRoom\(pd, ([^)]+)\)", code)
     assert asks == ["n > 7 ? n : 7", "12", "8", "4", "5", "4", "3", "3", "2", "n", "0", "1", "7",
                     "n - i < 8 ? n - i : 8"], asks
+    # ... and none above VCR_CR_TAKE_MAX, the take vcr_cr_fits keeps above the
+    # whole reserve (finding 3 of the 2026-12-07 review): the numbers, the
+    # target's max(n, 7) with n <= VCR_3D_TARGET_MAX, the baseline's 8 - and
+    # the bare "n" is emit's proven-path ask, never made with the credit armed
+    take_max = int(re.search(r"#define VCR_CR_TAKE_MAX\s+(\d+)u", FCH).group(1))
+    target_max = int(re.search(r"#define VCR_3D_TARGET_MAX\s+(\d+)", _read("include/vcr_3dseq.h")).group(1))
+    nums = [int(a) for a in asks if a.isdigit()]
+    assert take_max == 12 and max(nums) == take_max, (take_max, nums)
+    assert max(target_max, 7) <= take_max and 8 <= take_max
+    em = _code(_fn(E3D, "static BOOL emit(VCR_PDEV *pd, const vcr_regw *w, ULONG n)"))
+    off_block = em[em.index("if (!(pd->d3d_fast & VCR_FS_CREDIT)) {"):em.index("if (pd->d3d_fast & VCR_FS_VERIFY)")]
+    assert "VcrDd3dRoom(pd, n)" in off_block and em.count("VcrDd3dRoom(pd, n)") == 1
     # and only the 3D emitters call it
     for f in (KMD / "display").glob("*.c"):
         if f.name in ("vcrdd_3d.c", "vcrdd_2d.c"):
@@ -160,9 +210,13 @@ def test_the_proven_vertex_path_is_unchanged_with_the_switch_off():
     emit = _code(_fn(E3D, "static BOOL emit(VCR_PDEV *pd, const vcr_regw *w, ULONG n)"))
     off = emit[emit.index("if (!(pd->d3d_fast & VCR_FS_CREDIT)) {"):]
     off = off[:off.index("return TRUE;\n    }") + len("return TRUE;\n    }")]
+    # the proven block, plus ONE store gated on an armed word (513 what 35's
+    # count of what was written): with D3DFastSetup 0 and D3DFeat bit 1 clear
+    # not even that store runs
     assert re.sub(r"\s+", " ", off) == (
         "if (!(pd->d3d_fast & VCR_FS_CREDIT)) { if (!VcrDd3dRoom(pd, n)) return FALSE; "
-        "for (i = 0; i < n; i++) w3(pd, w[i].off, w[i].val); return TRUE; }")
+        "for (i = 0; i < n; i++) w3(pd, w[i].off, w[i].val); "
+        "if (pd->d3d_fast || pd->prof_on) pd->vtx_sent += n; return TRUE; }")
     # the off test is emit's first statement
     assert emit.index("if (!(pd->d3d_fast & VCR_FS_CREDIT))") < emit.index("vcr_cr_charge")
     # the builder names the registers in the proven order, the command last
@@ -191,9 +245,11 @@ def test_setup_mode_and_vertex_payload_have_one_owner():
     assert "c->regs.setupMode = vcr_vtx_setup(c->regs.setupMode, fast, &f);" in plan
     order = [plan.index(s) for s in ("c->regs.setupMode = vcr_vtx_setup(",
                                      "w->d.sm = c->regs.setupMode & VCR_SM_PARAMS;",
-                                     "w->d.packed = (fast & VCR_FS_PACKED) != 0;",
-                                     "w->d.vwords = vcr_vtx_words(w->d.sm, w->d.packed);")]
+                                     "w->d.packed = (fast & VCR_FS_PACKED) != 0;")]
     assert order == sorted(order)
+    # the payload is no longer the PLAN (vwords, 2026-12-07 review): 513 what 35
+    # counts what emit() wrote, so the plan's own word count is gone
+    assert "vwords" not in plan and "vwords" not in _code(D3H)
     assert "f.tmu_own_w = 0;" in plan and "f.wfbi_is_rhw = !w->d.fog_vertex;" in plan
     # prepare(): after the texture-coordinate and fog edits, right before the
     # state send - the only place sm/packed/vwords are written
@@ -201,11 +257,11 @@ def test_setup_mode_and_vertex_payload_have_one_owner():
     assert prep.index("w->d.fog_vertex = c->fog_vertex && w->d.spec_off;") < \
         prep.index("vtx_plan(w);") < prep.index("VcrDd3dState(c->pd, &c->regs)")
     assert prep.index("c->regs.setupMode &= ~(SM_W0 | SM_ST0 | SM_W1 | SM_ST1);") < prep.index("vtx_plan(w);")
-    for field in ("sm", "packed", "vwords"):
+    for field in ("sm", "packed"):
         writers = [m.group(0) for m in re.finditer(rf"\bd\.{field}\s*=[^=]", _code(D3D))]
         assert len(writers) == 1, (field, writers)
         assert re.search(rf"\bd->{field}\s*=[^=]", _code(E3D)) is None, field
-    assert "ULONG sm;" in D3H and "ULONG packed;" in D3H and "ULONG vwords;" in D3H
+    assert "ULONG sm;" in D3H and "ULONG packed;" in D3H
 
 
 # ---- the credit ---------------------------------------------------------------------------
@@ -221,7 +277,26 @@ def test_any_other_writer_voids_the_credit():
     sync = _fn(code, "void VcrDd2dSync(VCR_PDEV *pd)")
     assert sync.index("vcr_cr_drop(&pd->cr);") < sync.index("if (!pd->g2d_busy)")
     reset = _fn(code, "void VcrDdEngineWasReset(VCR_PDEV *pd, ULONG idle)")
-    assert "vcr_cr_drop(&pd->cr);" in reset and "pd->cr.full = pd->g2d_fifo_full;" in reset
+    assert "vcr_cr_reserve_stale(&pd->cr);" in reset and "pd->cr.full = pd->g2d_fifo_full;" in reset
+    # every other USER of the chip marks the reserve stale (drop + re-read the
+    # mark at the next refill): each HWCEXT request - a Glide session; h5
+    # Glide's hwcInitVideo rewrites pciInit0's mark from SST_PCI_LOWTHRESH -
+    # a register poke, DrvAssertMode either way, and the engine reset above.
+    # Stores only: the mark is read by the credit's refill, never here
+    hwc = _code(_fn(ESC, "static void hwc(VCR_PDEV *pd, const vcr_hwc_req *rq, vcr_hwc_res *rs, ULONG cjOut)"))
+    assert hwc.index("vcr_cr_reserve_stale(&pd->cr);") < hwc.index("switch (rq->which)")
+    esc = _code(_fn(ESC, "ULONG APIENTRY DrvEscape("))
+    reg = esc[esc.index("case VCR_ESC_REG:"):esc.index("case VCR_ESC_PCI:")]
+    assert reg.index("vcr_cr_reserve_stale(&pd->cr);") < reg.index("IOCTL_VCR_REG")
+    am = _code(_fn(DDC, "BOOL APIENTRY DrvAssertMode("))
+    assert am.index("vcr_cr_reserve_stale(&pd->cr);") < am.index("if (bEnable)")
+    stale_sites = sorted((f.name, n) for f in (KMD / "display").glob("*.c")
+                         for n in [_code(f.read_text(encoding="latin-1")).count("vcr_cr_reserve_stale(")]
+                         if n)
+    assert stale_sites == [("vcrdd.c", 1), ("vcrdd_2d.c", 1), ("vcrdd_escape.c", 2)], stale_sites
+    # the header's helper: a drop, then the flag - stores only
+    st = _code(_fn(FCH, "static __inline void vcr_cr_reserve_stale(vcr_credit *c)"))
+    assert re.sub(r"\s+", " ", st).strip().endswith("{ vcr_cr_drop(c); c->stale = 1; }")
     # DrawPrimitives2 and Clear2 - the ORIGINAL functions, not the timed
     # wrappers: dropped at the entry and before the final return; the only
     # other return is the bad-context one, before anything is written
@@ -256,6 +331,16 @@ def test_the_credit_give_up_is_the_old_give_up():
     assert "for (i = 0; i < SPIN_CAP; i++) {" in room
     assert room.index("for (i = 0; i < SPIN_CAP; i++)") < room.index("give_up(pd, 1, s);")
     assert room.count("give_up(") == 1
+    # a stale mark is read again AFTER the charge and BEFORE the first status
+    # read; a credit that can no longer run takes the proven path from there
+    follow = room.index("if (pd->cr.stale && !credit_follow(pd))\n        return room_loop(pd, n, &pd->cr);")
+    assert room.index("vcr_cr_charge(&pd->cr, n)") < follow < room.index("for (i = 0; i < SPIN_CAP; i++)")
+    cf = _code(_fn(D2D, "static BOOL credit_follow(VCR_PDEV *pd)"))
+    assert cf.index("pd->cr.stale = 0;") < cf.index("fifo_mark(pd)")
+    assert "if (!(pd->d3d_fast & VCR_FS_NORESERVE))\n        pd->cr.reserve = fifo_mark(pd);" in cf
+    assert "ok = vcr_cr_fits(&pd->cr);" in cf
+    assert "pd->d3d_fast &= ~(VCR_FS_CREDIT | VCR_FS_VERIFY | VCR_FS_NORESERVE);\n        vcr_cr_drop(&pd->cr);" in cf
+    assert "if (!ok || pd->cr.reserve != was)" in cf      # logged only when something changed
     # verify: checked on the FIRST read of a take, before the refill acts on it
     assert "if (i == 0 && (fast & VCR_FS_VERIFY) && !vcr_cr_honest(&pd->cr, s & ST_FIFO_FREE))" in room
     assert room.index("vcr_cr_honest") < room.index("vcr_cr_refill")
@@ -291,19 +376,25 @@ def test_the_log_lines_fit_the_ring():
         return "".join(re.findall(r'"((?:[^"\\]|\\.)*)"', m.group(1))).replace("\\\\", "\\")
 
     armed = fmt_of(D2D, 33)
+    assert "credit %s, reserve %u, full %u" in armed            # the learned free count: why a refusal
     worst = 0
     for fast in range(0x80):
-        for rsv in (0, 9, 31):
-            s = armed % (fast, "ON" if fast & 2 else "off", rsv, "ON" if fast & 0x20 else "off",
-                         "ON" if fast & 1 else "off", "ON" if fast & 0x10 else "off")
-            worst = max(worst, len(s))
+        for cred in ("ON", "off", "REFUSED"):
+            for rsv in (0, 9, 31):
+                for full in (0, 9, 31):
+                    s = armed % (fast, cred, rsv, full, "ON" if fast & 0x20 else "off",
+                                 "ON" if fast & 1 else "off", "ON" if fast & 0x10 else "off")
+                    worst = max(worst, len(s))
     assert worst <= width, worst
     big = 4294967295
     assert len(fmt_of(D3D, 34) % (32, big, big, big, big)) <= width
     assert len(fmt_of(D3D, 35) % (32, big, big, 0x73)) <= width
     assert len(fmt_of(D2D, 36) % (4, big, 31, big, 31)) <= width
-    # the four codes are used once each, past the profile report's 28-32
-    for what in (33, 34, 35, 36):
+    follow = fmt_of(D2D, 37)
+    for tail in ("the reserve follows the mark", "credit OFF, the proven path"):
+        assert len(follow % (31, 31, 31, tail)) <= width, tail
+    # the five codes are used once each, past the profile report's 28-32
+    for what in (33, 34, 35, 36, 37):
         n = sum(len(re.findall(rf"VCR_EV_DD_D3D, {what},", _code(f.read_text(encoding="latin-1"))))
                 for f in (KMD / "display").glob("*.c"))
         assert n == 1, what
@@ -319,18 +410,32 @@ def test_the_context_lines_are_logged_only_when_armed():
     for n in ("reads", "waits", "entries", "misses"):
         assert f"g_ctx[i].cr_{n}0 = pd->cr.{n};" in cc
     assert cc.index("memset(&g_ctx[i], 0, sizeof g_ctx[i]);") < cc.index("g_ctx[i].cr_reads0")
-    # the payload: counted on a SENT triangle, by both triangle paths, saturating
-    pl = _code(_fn(D3D, "static void payload(dp2walk *w)"))
-    assert "ULONG add = 3 * (w->d.vwords + 1);" in pl and "0xffffffffu - add" in pl
+    # the payload: what emit() WROTE (pd->vtx_sent, finding 8 of the 2026-12-07
+    # review - it was the plan, 3 x (vwords + 1)), taken around each triangle
+    # by both triangle paths - a give-up part-way included - saturating
+    pl = _code(_fn(D3D, "static void payload(dp2walk *w, ULONG before)"))
+    assert "ULONG add = w->c->pd->vtx_sent - before;" in pl and "0xffffffffu - add" in pl
     for f in ("static void tri(", "static const UCHAR *imm_tri("):
         body = _code(_fn(D3D, f))
-        assert body.index("w->c->tris++;") < body.index("payload(w);")
+        assert body.index("sent = w->c->pd->vtx_sent;") < body.index("VcrDd3dTriangle(") < \
+            body.index("payload(w, sent);")
+        assert body.index("prepare(w)") < body.index("sent = w->c->pd->vtx_sent;")
+    em = _code(_fn(E3D, "static BOOL emit(VCR_PDEV *pd, const vcr_regw *w, ULONG n)"))
+    assert em.count("pd->vtx_sent +=") == 4 and "pd->vtx_sent += i;" in em
+    # nothing else moves it
+    movers = sorted(f.name for f in (KMD / "display").glob("*.c")
+                    if re.search(r"vtx_sent\s*(\+=|=[^=])", _code(f.read_text(encoding="latin-1"))))
+    assert movers == ["vcrdd_3d.c"], movers
 
 
 def test_the_readme_and_the_tests_readme_say_it():
     row = next(ln for ln in README.splitlines() if ln.startswith("| `D3DFastSetup` |"))
     assert "default OFF" in row and "NOT yet run on silicon" in row
-    for s in ("0x02", "0x13", "0x22", "513 what 33", "pciInit0"):
+    for s in ("0x02", "0x13", "0x22", "513 what 33", "pciInit0",
+              # the 2026-12-07 review: boot D split, how C is judged, the
+              # preconditions, and the value type
+              "0x03", "D1", "D2", "frame time", "REG_DWORD", "0x00390031", "SST_PCI_LOWTHRESH",
+              "vcrctl reg 4", "513 what 37", "REFUSED", "iterexact"):
         assert s in row, s
     tr = (REPO / "tests" / "README.md").read_text()
     assert "native/test_vcr_kmd_fifocredit.c" in tr and "native/test_vcr_kmd_vtxplan.c" in tr
@@ -474,6 +579,7 @@ typedef struct VCR_PDEV {
     ULONG g2d_ok, g2d_busy, g2d_fifo_full, napalm, prof_on, d3d_fast;
     vcr_prof prof;
     vcr_credit cr;
+    ULONG vtx_sent;
 } VCR_PDEV;
 /*@TYPES@*/
 
@@ -484,7 +590,7 @@ enum { T_W = 1, T_R = 2 };
 typedef struct { int k; ULONG off, val; } tr_ent;
 static tr_ent tr[TRMAX];
 static int ntr;
-static ULONG used, period, tick, stalled, nzone, minfree, reg_pciinit0;
+static ULONG used, period, tick, stalled, nzone, minfree, reg_pciinit0, zmark;
 static void tr_add(int k, ULONG off, ULONG val)
 { if (ntr < TRMAX) { tr[ntr].k = k; tr[ntr].off = off; tr[ntr].val = val; } ntr++; }
 static void chip_tick(void)
@@ -497,11 +603,12 @@ static ULONG rd(VCR_PDEV *pd, ULONG off)
   if (off == VCR_R_PCIINIT0) { tr_add(T_R, off, reg_pciinit0); return reg_pciinit0; }
   tr_add(T_R, off, s); chip_tick(); return s; }
 /* chip 0's 3D block: one PCI FIFO entry each; a write that finds fewer
- * empty entries than the mark is one the chip would RETRY */
+ * empty entries than the mark the chip HOLDS (zmark: MARK unless a case moves
+ * it, as h5 Glide's SST_PCI_LOWTHRESH does) is one the chip would RETRY */
 static void w3(VCR_PDEV *pd, ULONG off, ULONG v)
 { ULONG fr = DEPTH - used; (void)pd;
   if (fr < minfree) minfree = fr;
-  if (fr < MARK) nzone++;
+  if (fr < zmark) nzone++;
   if (fr) used++;
   tr_add(T_W, off, v); chip_tick(); }
 /* the give-up (vcrdd_2d.c give_up: its first statement drops the credit -
@@ -554,7 +661,7 @@ static void world(ULONG fast, ULONG per)
 { memset(&P, 0, sizeof P); P.g2d_ok = 1; P.g2d_fifo_full = DEPTH; P.napalm = 1; P.d3d_fast = fast;
   P.cr.full = DEPTH; P.cr.reserve = (fast & VCR_FS_NORESERVE) ? 0 : MARK;
   used = tick = stalled = nzone = 0; period = per; minfree = DEPTH; ntr = 0; give_ups = 0; nlogs = 0;
-  reg_pciinit0 = 0x01841328u; }
+  reg_pciinit0 = 0x01841328u; zmark = MARK; }
 static ULONG sm_of(int stages)
 { return SM_RGB | SM_A | SM_Z | SM_WFBI | (stages ? SM_W0 | SM_ST0 : 0) |
          (stages > 1 ? SM_W1 | SM_ST1 : 0) | SM_CULL | SM_CULL_NEGATIVE; }
@@ -570,6 +677,10 @@ static void draw_of(vcr3d_draw *d, int stages, int fog, int diffuse)
   vtx_plan(&W);
   *d = W.d; }
 static int count(int k) { int i, n = 0; for (i = 0; i < ntr && i < TRMAX; i++) n += tr[i].k == k; return n; }
+/* the pciInit0 reads in the trace (the credit's low-water mark) */
+static int marks(void)
+{ int i, n = 0; for (i = 0; i < ntr && i < TRMAX; i++) n += tr[i].k == T_R && tr[i].off == VCR_R_PCIINIT0;
+  return n; }
 static void keep(void) { memcpy(ref, tr, sizeof(tr_ent) * (size_t)(ntr < TRMAX ? ntr : TRMAX)); nref = ntr; }
 static const UCHAR *vx(int i) { return (const UCHAR *)&V[i % NV]; }
 /* ntri triangles through the OLD path, or the NEW one */
@@ -624,8 +735,18 @@ int main(void)
         CHECK(P.g2d_busy == 1);
         CHECK((int)P.cr.reads == count(T_R));           /* the 3D reads, counted in both modes */
         CHECK(P.cr.entries == 64u * 3u * (9u + 3u * (ULONG)st));
+        CHECK(P.vtx_sent == 0);                          /* nothing armed: not even the count */
         if (!pers[per]) CHECK(count(T_R) == 3 * 64);     /* three reads a triangle */
       }
+    /* ... and a reserve marked stale changes nothing there: the off path
+     * never reads pciInit0 (the mark is the credit's alone) */
+    for (st = 0; st < 3; st++) {
+        vcr3d_draw d; int t, ok = 1;
+        run_old(st, 1, 1, 3, 64); keep();
+        world(0, 3); draw_of(&d, st, 1, 1); vcr_cr_reserve_stale(&P.cr);
+        for (t = 0; t < 64 && ok; t++) ok = VcrDd3dTriangle(&P, &d, vx(3 * t), vx(3 * t + 1), vx(3 * t + 2));
+        CHECK(ok && same_all() && P.cr.stale == 1);
+    }
     printf("OFF_SAME 1\n");
 
     /* 2. the profile counters count the 3D reads in both modes */
@@ -689,6 +810,7 @@ int main(void)
     CHECK(same_writes(1, 1));
     CHECK(count(T_W) == 64 * 33);
     CHECK(count(T_R) == (64 * 33 + 20) / 21);
+    CHECK(P.vtx_sent == 64u * 33u);                      /* 513/35 counts what was written */
     printf("DIET_2STAGE %d %d %d %d\n", nref - 3 * 64, 3 * 64, count(T_W), count(T_R));
 
     /* 7. verify (0x22): a checked read before every vertex, no miss with no
@@ -751,11 +873,11 @@ int main(void)
 
     /* 10. the arming (vcrdd_2d.c fast_arm): the implemented bits only, on an
      * engine that is on; pciInit0 read only with the credit; the line whole */
-    world(0, 0); fast_arm(&P, VCR_FS_CREDIT | VCR_FS_PACKED | VCR_FS_W1SHARE);
-    CHECK(P.d3d_fast == 0x13u && P.cr.reserve == 10 && P.cr.full == DEPTH);
+    world(0, 0); P.cr.stale = 1; fast_arm(&P, VCR_FS_CREDIT | VCR_FS_PACKED | VCR_FS_W1SHARE);
+    CHECK(P.d3d_fast == 0x13u && P.cr.reserve == 10 && P.cr.full == DEPTH && P.cr.stale == 0);
     CHECK(count(T_R) == 1 && tr[0].off == VCR_R_PCIINIT0);
     CHECK(nlogs == 1 && lg[0].code == VCR_EV_DD_D3D && lg[0].a == 33 && lg[0].b == 0x13u &&
-          lg[0].c == 0x13u && lg[0].d == 10);
+          lg[0].c == 0x13u && lg[0].d == 10 && lg[0].lv == VCR_LV_INFO);
     CHECK(strcmp(lg[0].msg, lg[0].full) == 0);
     printf("ARMED %s\n", lg[0].msg);
     world(0, 0); fast_arm(&P, VCR_FS_PACKED | VCR_FS_W1SHARE | VCR_FS_VERIFY | 0x8c);
@@ -769,12 +891,25 @@ int main(void)
     fast_arm(&P, VCR_FS_CREDIT);
     CHECK(P.cr.reserve == 0xf);
     world(0, 0); reg_pciinit0 = 0xffffffffu;                           /* a dead bus: 31 */
-    fast_arm(&P, VCR_FS_CREDIT);
-    CHECK(P.cr.reserve == 31);
-    /* ... and the credit still makes progress with it (the reserve is cut) */
+    fast_arm(&P, VCR_FS_CREDIT | VCR_FS_VERIFY | VCR_FS_PACKED);
+    /* 31 < 31 + 12: the credit is REFUSED - never a reserve cut below the
+     * mark - the rest of the word kept, a WARN that says why */
+    CHECK(P.cr.reserve == 31 && P.d3d_fast == VCR_FS_PACKED);
+    CHECK(nlogs == 1 && lg[0].lv == VCR_LV_WARN && lg[0].b == VCR_FS_PACKED && lg[0].d == 31);
+    CHECK(strstr(lg[0].msg, "credit REFUSED, reserve 31, full 31") != NULL);
+    printf("REFUSED %s\n", lg[0].msg);
+    /* ... and the draws go on, on the proven path: a read a vertex, no give-up */
     { vcr3d_draw d; int t, ok = 1; draw_of(&d, 2, 0, 1); ntr = 0;
       for (t = 0; t < 4 && ok; t++) ok = VcrDd3dTriangle(&P, &d, vx(3 * t), vx(3 * t + 1), vx(3 * t + 2));
-      CHECK(ok && nzone == 0 && give_ups == 0); }
+      CHECK(ok && nzone == 0 && give_ups == 0 && count(T_R) == 4 * 3 && count(T_W) == 4 * 36); }
+    /* a free count learned SHORT (21: the FIFO was not empty at the learn)
+     * with the right mark: refused too - cut, it would leave 9 empty on a
+     * take of 12, one under the mark (finding 3 of the 2026-12-07 review) */
+    world(0, 0); P.g2d_fifo_full = 21; fast_arm(&P, VCR_FS_CREDIT | VCR_FS_W1SHARE);
+    CHECK(P.d3d_fast == VCR_FS_W1SHARE && P.cr.full == 21 && P.cr.reserve == 10);
+    CHECK(strstr(lg[0].msg, "credit REFUSED, reserve 10, full 21") != NULL && lg[0].lv == VCR_LV_WARN);
+    world(0, 0); P.g2d_fifo_full = 22; fast_arm(&P, VCR_FS_CREDIT);  /* 22 = 10 + 12: it runs */
+    CHECK(P.d3d_fast == VCR_FS_CREDIT && lg[0].lv == VCR_LV_INFO);
     /* every word, both chips, every mark: the ring keeps the whole line */
     { ULONG word, lwm; int worst = 0;
       for (word = 0; word < 0x100; word++) for (lwm = 0; lwm < 32; lwm += 9) {
@@ -783,12 +918,98 @@ int main(void)
         if ((int)strlen(lg[0].full) > worst) worst = (int)strlen(lg[0].full); }
       printf("ARMED_WORST %d\n", worst); }
 
+    /* 11. the mark MOVED (h5 Glide's hwcInitVideo rewrites pciInit0's mark
+     * from SST_PCI_LOWTHRESH, capped at 15, and nothing restores it): marked
+     * stale - by an HWCEXT request, DrvAssertMode, a poke or an engine reset -
+     * the next refill reads pciInit0 ONCE, before its first status read, and
+     * the reserve follows: on a slow chip no write meets fewer than 15 empty.
+     * Old-buggy (the mark read once per PDEV): the same run, the reserve
+     * still 10, writes into the new retry zone */
+    { vcr3d_draw d; int t, ok, k, nmark;
+      for (k = 0; k < 2; k++) {
+        world(0, 4); fast_arm(&P, VCR_FS_CREDIT); draw_of(&d, 2, 0, 1); nlogs = 0;
+        for (t = 0; t < 8; t++) VcrDd3dTriangle(&P, &d, vx(3 * t), vx(3 * t + 1), vx(3 * t + 2));
+        reg_pciinit0 = (reg_pciinit0 & ~(0x1fu << 2)) | (15u << 2); zmark = 15;
+        if (k) vcr_cr_reserve_stale(&P.cr); else vcr_cr_drop(&P.cr);   /* k 0: the old build */
+        ntr = 0; nzone = 0; minfree = DEPTH; ok = 1;
+        for (t = 0; t < 200 && ok; t++)
+          ok = VcrDd3dTriangle(&P, &d, vx(3 * t), vx(3 * t + 1), vx(3 * t + 2));
+        nmark = marks();
+        CHECK(ok && give_ups == 0);
+        if (k) {
+          CHECK(nmark == 1 && tr[0].k == T_R && tr[0].off == VCR_R_PCIINIT0);
+          CHECK(P.cr.reserve == 15 && P.cr.stale == 0 && nzone == 0 && minfree >= 15);
+          CHECK(nlogs == 1 && lg[0].a == 37 && lg[0].b == 10 && lg[0].c == 15 && lg[0].lv == VCR_LV_WARN);
+          CHECK(strcmp(lg[0].msg, lg[0].full) == 0 && strstr(lg[0].msg, "follows") != NULL);
+          printf("MOVED %s\n", lg[0].msg);
+        } else {
+          CHECK(nmark == 0 && P.cr.reserve == 10 && nzone > 0);
+          printf("MOVED_OLD_ZONE %lu\n", (unsigned long)nzone);
+        }
+      }
+      /* stale with the mark where it was: one read of it, first, nothing
+       * logged, and the triangle's status reads what they always are */
+      world(0, 0); fast_arm(&P, VCR_FS_CREDIT); nlogs = 0; ntr = 0;
+      vcr_cr_reserve_stale(&P.cr);
+      CHECK(VcrDd3dTriangle(&P, &d, vx(0), vx(1), vx(2)));
+      CHECK(tr[0].off == VCR_R_PCIINIT0 && marks() == 1 && nlogs == 0 && P.cr.reserve == 10);
+      CHECK(count(T_R) - 1 == (3 * 15 + 20) / 21);
+      /* and not again without a new mark: a plain drop (the next call's
+       * entry) refills from status reads alone */
+      vcr_cr_drop(&P.cr); ntr = 0;
+      CHECK(VcrDd3dTriangle(&P, &d, vx(3), vx(4), vx(5)));
+      CHECK(marks() == 0 && count(T_R) == (3 * 15 + 20) / 21); }
+
+    /* 12. a re-read the credit cannot run with any more - a mark moved above
+     * 19, or a free count learned short at an engine reset: the credit goes
+     * OFF for the PDEV, logged, and the draw goes on on the proven path */
+    { vcr3d_draw d; int t, ok = 1;
+      world(0, 3); fast_arm(&P, VCR_FS_CREDIT | VCR_FS_VERIFY | VCR_FS_PACKED); draw_of(&d, 2, 0, 1);
+      nlogs = 0;
+      CHECK(VcrDd3dTriangle(&P, &d, vx(0), vx(1), vx(2)));
+      P.cr.full = 21; P.g2d_fifo_full = 21; vcr_cr_reserve_stale(&P.cr);   /* VcrDdEngineWasReset */
+      for (t = 1; t < 32 && ok; t++) ok = VcrDd3dTriangle(&P, &d, vx(3 * t), vx(3 * t + 1), vx(3 * t + 2));
+      CHECK(ok && give_ups == 0 && P.d3d_fast == VCR_FS_PACKED && P.cr.credit == 0);
+      CHECK(nlogs == 1 && lg[0].a == 37 && lg[0].d == 21 && strstr(lg[0].msg, "credit OFF") != NULL);
+      CHECK(strcmp(lg[0].msg, lg[0].full) == 0);
+      printf("OFF %s\n", lg[0].msg);
+      /* the next triangles are the proven transport: a status read a vertex
+       * (on a chip that keeps up), the mark never read again */
+      period = 0; used = 0; ntr = 0; vcr_cr_reserve_stale(&P.cr);
+      CHECK(VcrDd3dTriangle(&P, &d, vx(9), vx(10), vx(11)));
+      CHECK(count(T_R) == 3 && marks() == 0 && count(T_W) == 3 * 12); }
+
+    /* 13. VCR_FS_VERIFY on a slow chip (one entry per 7 accesses) and ONE
+     * foreign burst that leaves 3 empty: exactly ONE miss. Old-buggy (the zero
+     * take claimed the whole reserve on a FIFO below it): the first take
+     * after it counted the same event again - 2 */
+    { vcr3d_draw d; int t;
+      world(VCR_FS_CREDIT | VCR_FS_VERIFY, 7); draw_of(&d, 1, 0, 1);
+      for (t = 0; t < 20; t++) CHECK(VcrDd3dTriangle(&P, &d, vx(3 * t), vx(3 * t + 1), vx(3 * t + 2)));
+      CHECK(P.cr.misses == 0);
+      used = DEPTH - 3;                                  /* the burst */
+      for (t = 20; t < 40; t++) CHECK(VcrDd3dTriangle(&P, &d, vx(3 * t), vx(3 * t + 1), vx(3 * t + 2)));
+      CHECK(P.cr.misses == 1 && nlogs == 1 && give_ups == 0);
+      printf("BURST_MISSES %lu\n", (unsigned long)P.cr.misses); }
+
+    /* 14. 513/35's count is the writes: packed without the credit (0x11 -
+     * the proven transport, armed word), with it (0x13) and the profile
+     * counters alone; nothing with both off (section 1) */
+    { static const ULONG fw[3] = { 0x11u, 0x13u, 0u }; int k, t;
+      for (k = 0; k < 3; k++) {
+        vcr3d_draw d; world(fw[k], 3); P.prof_on = fw[k] == 0; draw_of(&d, 2, 1, 1); ntr = 0;
+        for (t = 0; t < 16; t++) CHECK(VcrDd3dTriangle(&P, &d, vx(3 * t), vx(3 * t + 1), vx(3 * t + 2)));
+        CHECK((int)P.vtx_sent == count(T_W));
+        CHECK(P.vtx_sent == 16u * 3u * (vcr_vtx_words(d.sm, d.packed) + 1u));
+      } }
+
     printf("%s: %d failure(s)\n", fails ? "FAILED" : "PASSED", fails);
     return fails != 0;
 }
 '''
 
 H_FUNCS = (("display/vcrdd_2d.c", ("static BOOL room_loop(", "BOOL VcrDdRoom(", "static void credit_miss(",
+                                   "static ULONG fifo_mark(", "static BOOL credit_follow(",
                                    "BOOL VcrDd3dRoom(", "static void fast_arm(")),
            ("display/vcrdd_3d.c", ("static void wu(", "static void wf(", "static ULONG vertex_seq(",
                                    "static BOOL emit(", "BOOL VcrDd3dTriangle(")),
@@ -857,15 +1078,22 @@ def test_the_vertex_path_runs_beside_the_build_before_it(tmp_path):
         assert r.returncode == 0 and "PASSED: 0 failure(s)" in out and "FAIL " not in out, (extra, out)
     got = dict(ln.split(" ", 1) for ln in out.splitlines()
                if ln.split(" ", 1)[0] in ("OFF_SAME", "CREDIT_READS_2STAGE", "DIET_2STAGE", "MISS",
-                                          "ARMED", "ARMED_WORST"))
+                                          "ARMED", "ARMED_WORST", "REFUSED", "MOVED", "MOVED_OLD_ZONE",
+                                          "OFF", "BURST_MISSES"))
     # 64 two-stage triangles: 2880 writes - 192 reads before, ceil(2880/21) = 138 with the credit
     assert got["CREDIT_READS_2STAGE"].split() == ["138", "2880"]
     # 0x13: 2880 writes and 192 reads before; 2112 writes (33 a triangle) and 101 reads after
     assert got["DIET_2STAGE"].split() == ["2880", "192", "2112", "101"]
-    assert got["ARMED"] == ("armed: Diag\\D3DFastSetup 13 - FIFO credit ON, reserve 10, verify off, "
-                            "sARGB ON, TMU1 W=W0 ON")
+    assert got["ARMED"] == ("armed: D3DFastSetup 13 - credit ON, reserve 10, full 31, verify off, "
+                            "sARGB ON, W1=W0 ON")
+    assert got["REFUSED"] == ("armed: D3DFastSetup 1 - credit REFUSED, reserve 31, full 31, verify off, "
+                              "sARGB ON, W1=W0 off")
     assert int(got["ARMED_WORST"]) <= 95
     assert got["MISS"].startswith("FIFO credit miss 1: status ")
+    assert got["MOVED"] == "FIFO credit re-checked: reserve 10 -> 15, full 31 - the reserve follows the mark"
+    assert int(got["MOVED_OLD_ZONE"]) > 0
+    assert got["OFF"] == "FIFO credit re-checked: reserve 10 -> 10, full 21 - credit OFF, the proven path"
+    assert got["BURST_MISSES"] == "1"
 
 
 # ---- d3dprobe texpersp / tex2persp: the pixel proof of bit 4 -------------------------------
@@ -962,3 +1190,136 @@ def test_the_perspective_probe_judges_right_on_the_host(tmp_path):
     for name in ("AFFINE", "W1"):
         ln = next(x for x in out.splitlines() if x.startswith(name + " "))
         assert '"ok":0' in ln and '"mismatches":0' not in ln, ln
+
+
+# ---- d3dprobe iterexact: the packed colour and alpha, exactly (finding 7, 2026-12-07) --------
+
+ITX_HARNESS = r'''
+/* tools/d3dprobe.c's iterexact arithmetic from its TRUE source: the exact
+ * iterated value at the four corner pixels, and the CRC over a known frame */
+#include <stdio.h>
+typedef unsigned int DWORD;
+#define Q0 32
+#define Q1 224
+static DWORD px(int x, int y) { return ((DWORD)(x * 7 + y * 13) & 0xffffffu) ^ ((DWORD)y << 16); }
+/*@FUNCS@*/
+int main(void)
+{
+    static const int at[4][2] = { { 0, 0 }, { ITX_S - 1, 0 }, { 0, ITX_S - 1 }, { ITX_S - 1, ITX_S - 1 } };
+    int k, sh, f, v;
+    for (k = 0; k < 4; k++)
+        for (sh = 24; sh >= 0; sh -= 8) {
+            v = iter_at(sh, at[k][0], at[k][1], &f);
+            printf("V %d %d %d %d\n", k, sh, v, f);
+        }
+    printf("CRC %08lx\n", (unsigned long)quad_crc());
+    return 0;
+}
+'''
+
+
+def test_iterexact_is_explicit_and_wired():
+    """d3dprobe iterexact: explicit (the 40/40 and 42/42 gates stay as they
+    are), registered in run_test, blend and alpha test off for the colour
+    frame, alpha test EQUAL with each corner's own value for the alpha frame,
+    the render state put back, tolerance 0 at 32 bpp and 8 at 16, and a CRC32
+    of each frame in the RESULT - the fingerprint boot A and boot D compare."""
+    default = re.search(r'tests = "([^"]+)"', PROBE).group(1).split(",")
+    assert "iterexact" not in default
+    assert '} else if (!strcmp(t, "iterexact")) {' in PROBE and "        test_iterexact(t);\n" in PROBE
+    it = _code(_fn(PROBE, "static void test_iterexact(const char *t)"))
+    first, second = it.split("frame_end();", 1)
+    assert "D3DRS_ALPHABLENDENABLE, FALSE" in first and "D3DRS_ALPHATESTENABLE, FALSE" in first
+    for st in ("D3DRS_ALPHATESTENABLE, TRUE", "D3DRS_ALPHAFUNC, D3DCMP_EQUAL",
+               "D3DRS_ALPHAREF, (DWORD)a[k]"):
+        assert st in second, st
+    restore = second[second.index("D3DRS_ALPHATESTENABLE, FALSE"):second.index("frame_end();")]
+    assert "D3DRS_ALPHAFUNC, D3DCMP_ALWAYS" in restore and "D3DRS_ALPHAREF, 0" in restore
+    assert second.count("quad_c(Q0, Q0, Q1, Q1, 0.5f, itx_c[0], itx_c[1], itx_c[2], itx_c[3]);") == 1
+    assert "int tol = g_fmt == D3DFMT_X8R8G8B8 || g_fmt == D3DFMT_A8R8G8B8 ? 0 : 8;" in it
+    assert it.count("expect(t, what, Q0 + at[k][0], Q0 + at[k][1], want[k], tol);") == 2
+    assert it.count("quad_crc()") == 2
+    assert '\\"at\\":\\"crc32\\",\\"pixels\\":%d,\\"rgb\\":\\"%08lx\\",\\"alpha\\":\\"%08lx\\"' in it
+    assert "if (whole) g_pass++; else g_fail++;" in it       # a quad not read back whole fails
+    head = PROBE[:PROBE.index("#include <windows.h>")]
+    assert "iterexact" in head
+    assert "iterexact" in README
+
+
+def test_iterexact_expects_the_right_values_and_a_standard_crc(tmp_path):
+    """iter_at and quad_crc, true source, on the host: every corner value is
+    the exact plane value of its triangle in the strip - the top-left one its
+    vertex, the other three one pixel in with a fraction in [1/8, 3/8] of a
+    step (truncation and rounding agree, a setup error under 1/8 changes
+    nothing) - the four colours and the four alphas all distinct, and the
+    CRC is zlib's CRC-32, so an operator can check one with any tool. Skips
+    loudly without a host compiler."""
+    import zlib
+    from fractions import Fraction
+    cc = shutil.which("gcc") or shutil.which("cc")
+    if not cc:
+        pytest.skip("no host C compiler - d3dprobe iterexact's arithmetic was NOT run")
+    funcs = "\n".join([re.search(r"#define ITX_S \(Q1 - Q0\)", PROBE).group(0),
+                       re.search(r"static const DWORD itx_c\[4\] = \{[^}]+\};", PROBE).group(0),
+                       _fn(PROBE, "static int iter_at(int shift, int x, int y, int *frac)"),
+                       _fn(PROBE, "static DWORD quad_crc(void)")])
+    src = tmp_path / "itx.c"
+    src.write_text(ITX_HARNESS.replace("/*@FUNCS@*/", funcs))
+    exe = tmp_path / "itx"
+    r = subprocess.run([cc, "-std=gnu11", "-O0", "-Wall", str(src), "-o", str(exe)],
+                       capture_output=True, text=True)
+    assert r.returncode == 0 and "warning" not in r.stderr, r.stderr
+    out = subprocess.run([str(exe)], capture_output=True, text=True, timeout=60, check=True).stdout
+    corners = [int(x, 16) for x in re.search(r"itx_c\[4\] = \{([^}]+)\}", PROBE).group(1).split(",")]
+    S = 192
+    at = [(0, 0), (S - 1, 0), (0, S - 1), (S - 1, S - 1)]
+    got = {}
+    for ln in out.splitlines():
+        if ln.startswith("V "):
+            k, sh, v, f = map(int, ln.split()[1:])
+            got[(k, sh)] = (v, f)
+    vals = {}
+    for k, (x, y) in enumerate(at):
+        for sh in (24, 16, 8, 0):
+            c0, c1, c2, c3 = ((c >> sh) & 255 for c in corners)
+            if x + y < S:
+                v = c0 + Fraction(c1 - c0, S) * x + Fraction(c2 - c0, S) * y
+            else:
+                v = c3 + Fraction(c3 - c2, S) * (x - S) + Fraction(c3 - c1, S) * (y - S)
+            whole, frac = v.numerator // v.denominator, v - v.numerator // v.denominator
+            assert got[(k, sh)] == (whole, frac * S), (k, sh, got[(k, sh)], v)
+            if k == 0:
+                assert frac == 0                                 # the vertex itself
+            else:
+                assert Fraction(1, 8) <= frac <= Fraction(3, 8), (k, sh, frac)
+            vals[(k, sh)] = whole
+    rgb = [vals[(k, 16)] << 16 | vals[(k, 8)] << 8 | vals[(k, 0)] for k in range(4)]
+    alpha = [vals[(k, 24)] for k in range(4)]
+    assert len(set(rgb)) == 4 and len(set(alpha)) == 4
+    # a byte-order slip cannot pass: every reordering of a D3DCOLOR's four
+    # bytes but the identity changes at least one corner
+    import itertools
+    for perm in itertools.permutations(range(4)):
+        if perm == (0, 1, 2, 3):
+            continue
+        moved = [sum(((c >> (8 * perm[i])) & 255) << (8 * i) for i in range(4)) for c in corners]
+        assert moved != corners, perm
+    for c in corners:
+        assert (c >> 24) not in ((c >> 16) & 255, (c >> 8) & 255, c & 255), hex(c)
+    assert [f"{v:06x}" for v in rgb] == ["e82828", "11cf10", "1110cf", "b6b7b7"]
+    assert alpha == [0x20, 0x97, 0xaf, 0x80]
+    frame = b"".join((((x * 7 + y * 13) & 0xffffff) ^ (y << 16)).to_bytes(4, "little")
+                     for y in range(32, 224) for x in range(32, 224))
+    assert re.search(r"CRC ([0-9a-f]{8})", out).group(1) == f"{zlib.crc32(frame):08x}"
+
+
+def test_vcrctl_info_reports_the_latched_word():
+    """vcrctl info carries Diag\\D3DFastSetup as the miniport latched it at boot
+    (finding 5): read back before a credit boot, null from a miniport older
+    than the field - never a 0 that would read as "off"."""
+    ctl = _code(_read("tools/vcrctl.c"))
+    i = ctl.index("if (VCR_INFO_HAS(v, d3d_fastsetup))")
+    block = ctl[i:i + 200]
+    assert 'printf(",\\"d3d_fastsetup\\":%u", v.d3d_fastsetup);' in block
+    assert 'printf(",\\"d3d_fastsetup\\":null");' in block
+    assert ctl.index('"d3dsafe\\":null') < i < ctl.index("VCR_ESC_DD_STATS")

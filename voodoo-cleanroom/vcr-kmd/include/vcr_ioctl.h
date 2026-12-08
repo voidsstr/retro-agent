@@ -99,11 +99,15 @@
  *                   chip: the setup unit, sARGB and the PCI FIFO's free count
  *                   are the Banshee's, the Voodoo3's and the VSA-100's alike.
  *                   With every bit off the register traffic - registers,
- *                   values, order and status reads - is the proven driver's
+ *                   values, order and status reads - is the proven driver's.
+ *                   A REG_DWORD: VcrDiagGet takes the first 4 bytes of any
+ *                   type, so a REG_SZ "19" would read as 0x00390031
  *     bit 0         VCR_FS_PACKED - the vertex colour as ONE packed sARGB write,
  *                   not four sRed..sAlpha floats (G58 part A)
  *     bit 1         VCR_FS_CREDIT - the PCI FIFO's free count spent as credit, a
- *                   write at a time, the low-water mark kept in reserve (G48)
+ *                   write at a time, the low-water mark kept in reserve and
+ *                   read again after any other user of the chip; refused on
+ *                   a FIFO where full < reserve + 12 (G48, vcr_fifocredit.h)
  *     bit 2         VCR_FS_STRIP, reserved - strip/fan continuation (G49)
  *     bit 3         VCR_FS_AUTOSTRIP, reserved - autostrip (G49)
  *     bit 4         VCR_FS_W1SHARE - TMU1 takes W from W0: sSetupMode W1 clear,
@@ -137,9 +141,11 @@
  *                   residue read, 17-23 reserved for G03, 24 VCR_DDE_LAB (the
  *                   lab, above) - next free what 25
  *                   513 VCR_EV_DD_D3D what 28-32: the profile report (D3DFeat
- *                   bit 1); 33-36: Diag\D3DFastSetup (G48/G58) - 33 armed,
+ *                   bit 1); 33-37: Diag\D3DFastSetup (G48/G58) - 33 armed,
  *                   34 a context's FIFO line, 35 its setup-payload line, 36 a
- *                   credit miss (VCR_FS_VERIFY) - next free 513 what 37
+ *                   credit miss (VCR_FS_VERIFY), 37 the reserve re-read after
+ *                   a stale mark moved it or turned the credit off -
+ *                   next free 513 what 38
  * ------------------------------------------------------------------------------------- */
 #define VCR_D3DSAFE_FIFO        0x1u    /* Diag\D3DSafe bit 0: the stale command FIFO guard (G01) */
 #define VCR_D3DSAFE_BASELINE    0x2u    /* Diag\D3DSafe bit 1: the Direct3D baseline (G03, VSA-100) */
@@ -159,8 +165,9 @@
 #define VCR_D3DFEAT_IMPLEMENTED (VCR_D3DFEAT_TILEDRT | VCR_D3DFEAT_PROF)
 /* Diag\D3DFastSetup (the table above): the Direct3D vertex transport. The
  * display DLL acts on IMPLEMENTED bits only - a RESERVED bit (a G49 or G58
- * part C build's) armed on this build does nothing, and the armed line
- * (513 what 33) carries it in d */
+ * part C build's) armed on this build does nothing. The armed line (513 what
+ * 33) has b = the bits armed and c = the word as read, so c & ~b names every
+ * bit not acted on; d is the credit's reserve */
 #define VCR_FS_PACKED           0x01u   /* bit 0: sARGB, one write (G58 A) */
 #define VCR_FS_CREDIT           0x02u   /* bit 1: the PCI FIFO credit (G48) */
 #define VCR_FS_STRIP            0x04u   /* bit 2, reserved: strip/fan continuation (G49) */

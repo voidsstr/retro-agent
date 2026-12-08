@@ -85,9 +85,9 @@ typedef struct vcr_d3dctx {
      * calls wrote, and whether its first one read the residue (once) */
     ULONG               baselines, residue_read;
     /* the vertex transport (Diag\\D3DFastSetup, G48/G58; fast_log()): the
-     * setup dwords its triangles sent - 3 x (vwords + 1) each, saturating -
-     * and the PDEV's FIFO counters (pd->cr) when it was created, so its
-     * context-gone lines say what THIS context cost */
+     * setup dwords its triangles' vertices really wrote (payload(),
+     * saturating) and the PDEV's FIFO counters (pd->cr) when it was created,
+     * so its context-gone lines say what THIS context cost */
     ULONG               payload;
     ULONG               cr_reads0, cr_waits0, cr_entries0, cr_misses0;
 } vcr_d3dctx;
@@ -1586,8 +1586,9 @@ static void flip_check(dp2walk *w)
  * ONE place every state send passes - prepare(), right before VcrDd3dState -
  * so the sSetupMode the chip is given and the payload vertex_seq() sends
  * cannot disagree. With the bits clear vcr_vtx_setup returns its input: sm is
- * compute_regs' bits as prepare() left them, packed 0, vwords 8/11/14 - the
- * proven vertex. f.tmu_own_w is 0: no texture here is projected (G92 sets it) */
+ * compute_regs' bits as prepare() left them, packed 0 - the proven vertex of
+ * 8/11/14 words and its command. f.tmu_own_w is 0: no texture here is
+ * projected (G92 sets it) */
 static void vtx_plan(dp2walk *w)
 {
     vcr_d3dctx *c = w->c;
@@ -1598,7 +1599,6 @@ static void vtx_plan(dp2walk *w)
     c->regs.setupMode = vcr_vtx_setup(c->regs.setupMode, fast, &f);
     w->d.sm = c->regs.setupMode & VCR_SM_PARAMS;
     w->d.packed = (fast & VCR_FS_PACKED) != 0;
-    w->d.vwords = vcr_vtx_words(w->d.sm, w->d.packed);
 }
 
 static BOOL prepare(dp2walk *w)
@@ -1648,43 +1648,53 @@ static BOOL prepare(dp2walk *w)
     w->d.fog_vertex = c->fog_vertex && w->d.spec_off;
     if (c->fog_vertex && !w->d.spec_off)
         c->regs.fogMode = 0;            /* vertex fog without a factor: none */
-    vtx_plan(w);                        /* D3DFastSetup bits 0, 4: sm, packed, vwords */
+    vtx_plan(w);                        /* D3DFastSetup bits 0, 4: sm, packed */
     if (!VcrDd3dTarget(c->pd, &c->target) || !VcrDd3dState(c->pd, &c->regs))
         return FALSE;
     w->prepared = 1;
     return TRUE;
 }
 
-/* the setup dwords a sent triangle carried (fast_log's payload line):
- * 3 x (vwords + 1), saturating - a 26 M-triangle Halo session at 45 a
- * triangle is 1.17 G, which still fits */
-static void payload(dp2walk *w)
+/* the setup dwords a triangle's vertices really WROTE (fast_log's payload
+ * line, 513 what 35): what vcrdd_3d.c emit() counted into pd->vtx_sent since
+ * `before` - the writes, not the plan, so a builder that sent other words
+ * than vtx_plan decided shows; a give-up part-way counts what did go out.
+ * pd->vtx_sent moves only with D3DFastSetup or D3DFeat bit 1 armed (else
+ * this adds 0). Saturating: a 26 M-triangle Halo session at 45 a triangle is
+ * 1.17 G, which still fits */
+static void payload(dp2walk *w, ULONG before)
 {
-    ULONG add = 3 * (w->d.vwords + 1);
+    ULONG add = w->c->pd->vtx_sent - before;
     w->c->payload = w->c->payload > 0xffffffffu - add ? 0xffffffffu : w->c->payload + add;
 }
 
 static void tri(dp2walk *w, ULONG a, ULONG b, ULONG cc)
 {
+    ULONG sent;
     if (a >= w->nverts || b >= w->nverts || cc >= w->nverts || !prepare(w))
         return;
+    sent = w->c->pd->vtx_sent;
     if (VcrDd3dTriangle(w->c->pd, &w->d, w->vb + a * w->stride, w->vb + b * w->stride,
                         w->vb + cc * w->stride)) {
         w->c->tris++;
-        payload(w);
         if (w->c->pd->prof_on)          /* D3DFeat bit 1 */
             w->c->pd->prof.tris++;
     }
+    payload(w, sent);
 }
 
 static const UCHAR *imm_tri(dp2walk *w, const UCHAR *v0, const UCHAR *v1, const UCHAR *v2)
 {
-    if (prepare(w) && VcrDd3dTriangle(w->c->pd, &w->d, v0, v1, v2)) {
+    ULONG sent;
+    if (!prepare(w))
+        return v2;
+    sent = w->c->pd->vtx_sent;
+    if (VcrDd3dTriangle(w->c->pd, &w->d, v0, v1, v2)) {
         w->c->tris++;
-        payload(w);
         if (w->c->pd->prof_on)          /* D3DFeat bit 1 */
             w->c->pd->prof.tris++;
     }
+    payload(w, sent);
     return v2;
 }
 

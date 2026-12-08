@@ -99,6 +99,14 @@
  * (no fog factor), where Wfbi is not the rhw. Every other textured check
  * draws rhw = 1, so a stale TMU W passes them.
  *
+ * The iterated colour, exactly (vcr-kmd Diag\D3DFastSetup bit 0 - the colour
+ * as one packed sARGB write; explicit, never in the default list): iterexact
+ * draws one gouraud quad, blend off, with distinct integer colours and alphas
+ * at its corners, and checks the corner pixels' colour at tolerance 0 on a
+ * 32 bpp target (8 on 16 bpp) and their alpha through alpha test EQUAL - see
+ * test_iterexact. It prints a CRC32 of each frame's quad, which boot A
+ * (D3DFastSetup 0) and boot D (0x03, 0x13) must print the same.
+ *
  * The 3D state a Glide program leaves behind (G03, vcr-kmd Diag\D3DSafe bit 1):
  * residue (explicit, never in the default list) draws one frame whose every
  * check is named after the residue class that breaks it - "fbi combine",
@@ -861,6 +869,134 @@ static void test_persp(const char *t, int two, int fogv)
     if (b)
         IDirect3DTexture8_Release(b);
     persp_check(t, two ? 16 : 12);
+}
+
+/* ---- the iterated colour, exactly: iterexact (vcr-kmd Diag\D3DFastSetup bit 0) --------
+ * Bit 0 sends a vertex's colour as ONE packed sARGB write - the raw D3DCOLOR -
+ * where the proven path sends four floats to sRed..sAlpha. Both must iterate
+ * the same integers, and no other check here looks exactly: gouraud judges
+ * 2 px in at tolerance 24, and with blend off nothing shows the alpha at all.
+ * iterexact draws ONE gouraud quad, blend off, whose corners have distinct
+ * INTEGER colours AND alphas (itx_c), and checks the four corner pixels:
+ *   - frame 1, the colour: the top-left pixel IS its vertex (the HAL's +0.5
+ *     puts the chip's sample on it); the other three are one pixel in, at the
+ *     value iter_at computes exactly from the corners - at tolerance 0 on a
+ *     32 bpp target, 8 on 16 bpp (the 565 truncation, as the colour probes);
+ *   - frame 2, the ALPHA: the quad drawn four times under alpha test EQUAL,
+ *     once with each corner's value - a corner whose alpha iterated to
+ *     anything else stays black.
+ * The corners are chosen so the exact value of every checked pixel has a
+ * fraction in [1/8, 3/8] of a step: a chip that truncates and one that rounds
+ * agree, and a setup error under 1/8 changes nothing, while an off-by-one in
+ * the transport shows - and so does a byte-order slip: any reordering of a
+ * D3DCOLOR's four bytes changes at least one corner (A differs from R, G and
+ * B at all four). It also prints a CRC32 of each frame's 192 x 192 quad: the
+ * same build at D3DFastSetup 0 (boot A) and 0x03 / 0x13 (boot D) must print
+ * the same two, which covers every pixel between the corners too. Explicit,
+ * never in the default list; run it with the bit clear first - a corner that
+ * fails THERE is this probe's model, not the transport. */
+#define ITX_S (Q1 - Q0)
+
+/* the corners, TL TR BL BR, as D3DCOLOR A R G B. Along each edge a channel
+ * moves by -216, -72, -48, -24, +120, +144 or +168 - a multiple of 24, so every
+ * step is an exact k/8 - which puts the pixel one in from the far corner at a
+ * fraction of 1/8..3/8 (tests/python/test_vcr_kmd_fastsetup.py checks all 16) */
+static const DWORD itx_c[4] = { 0x20e82828, 0x9810d010, 0xb01010d0, 0x80b8b8b8 };
+
+/* one channel (shift: 24 A, 16 R, 8 G, 0 B) at the quad's pixel (Q0 + x,
+ * Q0 + y), exactly: Direct3D samples a pixel at its integer coordinate, so the
+ * value is the plane of the strip's triangle - (TL, TR, BL) where x + y <
+ * ITX_S, (TR, BR, BL) past the diagonal - as a numerator over ITX_S. The
+ * integer part is returned, the fraction (in 1/ITX_S) in *frac */
+static int iter_at(int shift, int x, int y, int *frac)
+{
+    int c0 = (int)(itx_c[0] >> shift & 255), c1 = (int)(itx_c[1] >> shift & 255),
+        c2 = (int)(itx_c[2] >> shift & 255), c3 = (int)(itx_c[3] >> shift & 255), num;
+    if (x + y < ITX_S)
+        num = c0 * ITX_S + (c1 - c0) * x + (c2 - c0) * y;
+    else
+        num = c3 * ITX_S + (c3 - c2) * (x - ITX_S) + (c3 - c1) * (y - ITX_S);
+    *frac = num % ITX_S;
+    return num / ITX_S;
+}
+
+/* CRC-32 (IEEE, reflected) of the last frame's quad, each pixel as its
+ * 0x00RRGGBB read back, low byte first */
+static DWORD quad_crc(void)
+{
+    DWORD crc = 0xffffffffu, v;
+    int x, y, i, b;
+    for (y = Q0; y < Q1; y++)
+        for (x = Q0; x < Q1; x++) {
+            v = px(x, y);
+            for (i = 0; i < 4; i++) {
+                crc ^= (v >> (8 * i)) & 0xff;
+                for (b = 0; b < 8; b++)
+                    crc = (crc >> 1) ^ (0xedb88320u & (0u - (crc & 1)));
+            }
+        }
+    return ~crc;
+}
+
+static void test_iterexact(const char *t)
+{
+    static const int at[4][2] = { { 0, 0 }, { ITX_S - 1, 0 }, { 0, ITX_S - 1 },
+                                  { ITX_S - 1, ITX_S - 1 } };
+    static const char *const name[4] = { "TL", "TR", "BL", "BR" };
+    int tol = g_fmt == D3DFMT_X8R8G8B8 || g_fmt == D3DFMT_A8R8G8B8 ? 0 : 8;
+    int k, f, a[4], whole;
+    DWORD want[4], crc_rgb, crc_a;
+    char what[48];
+    for (k = 0; k < 4; k++) {
+        want[k] = (DWORD)iter_at(16, at[k][0], at[k][1], &f) << 16 |
+                  (DWORD)iter_at(8, at[k][0], at[k][1], &f) << 8 |
+                  (DWORD)iter_at(0, at[k][0], at[k][1], &f);
+        a[k] = iter_at(24, at[k][0], at[k][1], &f);
+    }
+    /* frame 1: the colour, blend and alpha test off */
+    if (!frame_begin(0))
+        return;
+    untextured();
+    IDirect3DDevice8_SetRenderState(g_dev, D3DRS_ALPHABLENDENABLE, FALSE);
+    IDirect3DDevice8_SetRenderState(g_dev, D3DRS_ALPHATESTENABLE, FALSE);
+    quad_c(Q0, Q0, Q1, Q1, 0.5f, itx_c[0], itx_c[1], itx_c[2], itx_c[3]);
+    frame_end();
+    whole = g_rw >= Q1 && g_rh >= Q1;
+    crc_rgb = quad_crc();
+    for (k = 0; k < 4; k++) {
+        _snprintf(what, sizeof what, "%s colour", name[k]);
+        what[sizeof what - 1] = 0;
+        expect(t, what, Q0 + at[k][0], Q0 + at[k][1], want[k], tol);
+    }
+    /* frame 2: the alpha - the quad once per corner under alpha test EQUAL */
+    if (!frame_begin(0))
+        return;
+    untextured();
+    IDirect3DDevice8_SetRenderState(g_dev, D3DRS_ALPHATESTENABLE, TRUE);
+    IDirect3DDevice8_SetRenderState(g_dev, D3DRS_ALPHAFUNC, D3DCMP_EQUAL);
+    for (k = 0; k < 4; k++) {
+        IDirect3DDevice8_SetRenderState(g_dev, D3DRS_ALPHAREF, (DWORD)a[k]);
+        quad_c(Q0, Q0, Q1, Q1, 0.5f, itx_c[0], itx_c[1], itx_c[2], itx_c[3]);
+    }
+    IDirect3DDevice8_SetRenderState(g_dev, D3DRS_ALPHATESTENABLE, FALSE);
+    IDirect3DDevice8_SetRenderState(g_dev, D3DRS_ALPHAFUNC, D3DCMP_ALWAYS);
+    IDirect3DDevice8_SetRenderState(g_dev, D3DRS_ALPHAREF, 0);
+    frame_end();
+    whole = whole && g_rw >= Q1 && g_rh >= Q1;
+    crc_a = quad_crc();
+    for (k = 0; k < 4; k++) {
+        _snprintf(what, sizeof what, "%s alpha %02x (alpha test EQUAL)", name[k], a[k]);
+        what[sizeof what - 1] = 0;
+        expect(t, what, Q0 + at[k][0], Q0 + at[k][1], want[k], tol);
+    }
+    /* the fingerprint: boot A against boot D, frame for frame (a quad not read
+     * back whole cannot be one - a fail) */
+    say("  %s: CRC32 of the %dx%d quad - colour %08lx, alpha EQUAL %08lx%s; the same build at"
+        " D3DFastSetup 0 and 0x03/0x13 must print the same two", t, ITX_S, ITX_S, crc_rgb, crc_a,
+        whole ? "" : " - NOT read back whole");
+    js("%s{\"test\":\"%s\",\"at\":\"crc32\",\"pixels\":%d,\"rgb\":\"%08lx\",\"alpha\":\"%08lx\","
+       "\"ok\":%d}", sep(), t, ITX_S * ITX_S, crc_rgb, crc_a, whole);
+    if (whole) g_pass++; else g_fail++;
 }
 
 /* ---- the VSA-100 texture path (vcr-kmd Diag\D3DBigTex) ------------------------------
@@ -1773,6 +1909,9 @@ static void run_test(const char *t)
     } else if (!strcmp(t, "texpersp") || !strcmp(t, "tex2persp") || !strcmp(t, "tex2persp_fogv")) {
         /* explicit: D3DFastSetup bit 4's proof (and G58's U3, with vertex fog) */
         test_persp(t, strcmp(t, "texpersp") != 0, !strcmp(t, "tex2persp_fogv"));
+    } else if (!strcmp(t, "iterexact")) {
+        /* explicit: D3DFastSetup bit 0's proof - the colour and alpha, exactly */
+        test_iterexact(t);
     } else if (!strcmp(t, "tex2mod") || !strcmp(t, "tex2add")) {
         /* two stages, the second TMU: stage 0 the red/blue checker (x diffuse
          * white), stage 1 a solid texture that MODULATEs (grey 0x80) or ADDs

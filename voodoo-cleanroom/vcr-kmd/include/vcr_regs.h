@@ -38,7 +38,9 @@
 /* ---- IO registers (byte offsets into memBase0 / the I/O BAR) ------------ */
 #define VCR_R_STATUS                    0x00
 #define VCR_R_PCIINIT0                  0x04
-#define VCR_PI0_LOWTHRESH_SHIFT         2      /* 5-bit PCI FIFO low-water threshold */
+#define VCR_PI0_LOWTHRESH_SHIFT         2      /* the PCI FIFO low-water threshold field: */
+#define VCR_PI0_LOWTHRESH_H5            0x1fu  /* bits 6:2 on a VSA-100 (h5 h3defs.h SST_PCI_LOWTHRESH) */
+#define VCR_PI0_LOWTHRESH_H3            0x0fu  /* bits 5:2 on a Banshee/Voodoo3 (h3 h3defs.h) */
 #define VCR_R_SIPMONITOR                0x08
 #define VCR_R_LFBMEMORYCONFIG           0x0c
 #define VCR_R_MISCINIT0                 0x10

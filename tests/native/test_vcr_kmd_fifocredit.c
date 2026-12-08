@@ -21,7 +21,14 @@
  *   - a stalled chip: the take gives up after exactly the cap of reads, every
  *     write it made was paid for, none of them in the retry zone;
  *   - a drop forces a read; the reserve is cut so every take is reachable;
- *     verify catches a write nobody charged and never fires without one.
+ *     verify catches a write nobody charged and never fires without one;
+ *   - (2026-12-07 review) a zero take on a FIFO below the reserve claims only
+ *     what it read, so ONE foreign burst on a slow chip is ONE miss (it was
+ *     two); the credit runs only where every take fits above the whole
+ *     reserve (vcr_cr_fits: full >= reserve + 12 - a short-learned free count
+ *     cut the reserve below the mark); and a mark that MOVED (h5 Glide's
+ *     SST_PCI_LOWTHRESH) while the reserve kept the old one writes into the
+ *     new retry zone - which is why a stale mark is read again.
  * The writes are the same in both transports by construction (emit() writes
  * the same list); tests/python/test_vcr_kmd_fastsetup.py runs the TRUE emitter
  * against the build before the change.
@@ -40,6 +47,7 @@ typedef struct fifo {
     unsigned period;            /* the chip retires one entry every `period` CPU accesses; 0 = at once */
     unsigned tick;
     unsigned stall_after;       /* the chip stops for good after this many writes (0 = never) */
+    unsigned mark;              /* the low-water mark the chip HOLDS (MARK unless a test moves it) */
     unsigned writes, reads, zone, overflow;
     unsigned min_free;          /* the fewest empty entries any write found */
 } fifo;
@@ -48,6 +56,7 @@ static void fifo_init(fifo *f, unsigned period)
 {
     memset(f, 0, sizeof *f);
     f->period = period;
+    f->mark = MARK;
     f->min_free = DEPTH;
 }
 
@@ -82,7 +91,7 @@ static void fifo_write(fifo *f)
     unsigned free = DEPTH - f->used;
     if (free < f->min_free)
         f->min_free = free;
-    if (free < MARK)
+    if (free < f->mark)
         f->zone++;              /* the real chip RETRIES this write */
     if (!free)
         f->overflow++;
@@ -109,6 +118,22 @@ static int old_vertex(fifo *f, unsigned n)
 
 /* ---- the credit: VcrDd3dRoom's credit path and emit()'s, on the header -------------- */
 
+/* the refill as it was before the 2026-12-07 review - the reserve claimed
+ * whole (held = r) even when the read found fewer empty entries - kept only
+ * so the tests can show the old count beside the fixed one */
+static int old_refill(vcr_credit *c, unsigned free, unsigned n)
+{
+    unsigned r = vcr_cr_reserve_for(c, n), room = free > r ? free - r : 0;
+    if (room < n)
+        return 0;
+    c->credit = room - n;
+    c->held = r;
+    c->entries += n;
+    return 1;
+}
+
+static int g_old_refill;        /* 1: take() refills the old way */
+
 static int take(fifo *f, vcr_credit *c, unsigned n, int verify)
 {
     unsigned i, fr;
@@ -119,7 +144,7 @@ static int take(fifo *f, vcr_credit *c, unsigned n, int verify)
         c->reads++;
         if (i == 0 && verify && !vcr_cr_honest(c, fr))
             c->misses++;
-        if (vcr_cr_refill(c, fr, n)) {
+        if (g_old_refill ? old_refill(c, fr, n) : vcr_cr_refill(c, fr, n)) {
             c->waits += i;
             return 1;
         }
@@ -321,8 +346,9 @@ TEST(drop_forces_a_read) {
 }
 
 TEST(the_reserve_is_cut_so_every_take_is_reachable) {
-    /* a mark read back as 31 (a bad Diag\PciLowThresh, a dead bus): a take of
-     * n <= full still succeeds on an empty FIFO - never an endless spin.
+    /* the BACKSTOP: a mark read back as 31 (a bad Diag\PciLowThresh, a dead
+     * bus) is refused at the arming now (vcr_cr_fits, below), but the header
+     * alone still never spins: a take of n <= full succeeds on an empty FIFO.
      * Old-buggy shape: room = free - 31 = 0, and the take spins to SPIN_CAP */
     vcr_credit c;
     credit_init(&c, 31);
@@ -398,7 +424,7 @@ TEST(verify_finds_a_foreign_writer) {
 }
 
 TEST(refill_with_zero_rebases_the_credit) {
-    vcr_credit c;
+    vcr_credit c, o;
     credit_init(&c, MARK);
     c.credit = 3;
     c.held = 7;
@@ -408,10 +434,153 @@ TEST(refill_with_zero_rebases_the_credit) {
     CHECK_EQ_U(c.entries, 0);                        /* nothing taken */
     CHECK_EQ_U(vcr_cr_refill(&c, 5, 0), 1);          /* below the mark: no credit at all */
     CHECK_EQ_U(c.credit, 0);
+    /* ... and it claims what it READ, not the mark: the same FIFO read again
+     * (the chip behind, nobody else writing) is honest, one entry fewer is a
+     * write nobody charged. Old-buggy: held 10 with 5 empty - the very next
+     * read reported a miss with no foreign writer */
+    CHECK_EQ_U(c.held, 5);
+    CHECK(vcr_cr_honest(&c, 5), "the same FIFO, read again: honest");
+    CHECK(vcr_cr_honest(&c, 9), "drained a little: honest");
+    CHECK(!vcr_cr_honest(&c, 4), "one entry fewer: a foreign write");
+    credit_init(&o, MARK);
+    CHECK_EQ_U(old_refill(&o, 5, 0), 1);
+    CHECK_EQ_U(o.held, MARK);                        /* the old claim */
+    CHECK(!vcr_cr_honest(&o, 5), "old-buggy: the same FIFO read again counted a miss");
+    /* at or above the reserve the claim is the reserve, as before */
+    CHECK_EQ_U(vcr_cr_refill(&c, 10, 0), 1);
+    CHECK_EQ_U(c.held, MARK);
+    CHECK_EQ_U(c.credit, 0);
     /* a failed refill changes nothing */
     c.credit = 4;
     CHECK_EQ_U(vcr_cr_refill(&c, 12, 3), 0);         /* 12 - 10 = 2 < 3 */
     CHECK_EQ_U(c.credit, 4);
+    CHECK_EQ_U(c.held, MARK);
+}
+
+TEST(one_foreign_burst_on_a_slow_chip_is_one_miss) {
+    /* VCR_FS_VERIFY, a chip that retires one entry per 7 accesses, and ONE
+     * foreign burst that leaves 3 entries empty (another thread's LFB writes
+     * while the call was preempted). The next vertex's checked read misses -
+     * once: its zero take re-bases on the 3 it found. Old-buggy: the zero
+     * take claimed the whole reserve (10) with 3 empty, so the first
+     * write-take after it - its own checked read, 3 or 4 empty - counted the
+     * SAME event again: 2 */
+    unsigned old, t, want[2] = { 1, 2 };
+    for (old = 0; old < 2; old++) {
+        fifo f;
+        vcr_credit c;
+        fifo_init(&f, 7);
+        credit_init(&c, MARK);
+        g_old_refill = (int)old;
+        for (t = 0; t < 30; t++)                     /* the chip busy: the credit at work */
+            CHECK_EQ_U(new_vertex(&f, &c, 12, 1), 1);
+        CHECK_EQ_U(c.misses, 0);
+        f.used = DEPTH - 3;                          /* the burst: 3 empty */
+        for (t = 0; t < 30; t++)
+            CHECK_EQ_U(new_vertex(&f, &c, 12, 1), 1);
+        CHECK_EQ_U(c.misses, want[old]);
+        CHECK_EQ_U(f.overflow, 0);
+    }
+    g_old_refill = 0;
+}
+
+TEST(the_credit_runs_only_where_every_take_fits_above_the_reserve) {
+    /* vcr_cr_fits: full >= reserve + VCR_CR_TAKE_MAX (VcrDd3dState's 12), so
+     * the reserve is never cut for a take the emitters make. .124: 31, 10 */
+    vcr_credit c;
+    CHECK_EQ_U(VCR_CR_TAKE_MAX, 12);
+    credit_init(&c, MARK);
+    CHECK(vcr_cr_fits(&c), ".124: 31 >= 10 + 12");
+    CHECK_EQ_U(vcr_cr_reserve_for(&c, VCR_CR_TAKE_MAX), MARK);   /* never cut */
+    c.reserve = 19;
+    CHECK(vcr_cr_fits(&c), "31 >= 19 + 12: the highest mark it runs with");
+    c.reserve = 20;
+    CHECK(!vcr_cr_fits(&c), "a mark of 20 cannot");
+    c.reserve = 31;                                  /* a dead bus, a bad Diag\PciLowThresh */
+    CHECK(!vcr_cr_fits(&c), "a mark of 31: refused, never cut");
+    c.reserve = 15;                                  /* h5 Glide's cap for SST_PCI_LOWTHRESH */
+    CHECK(vcr_cr_fits(&c), "Glide's highest mark still fits");
+    /* a free count learned SHORT (the FIFO was not empty at the learn): the
+     * old-buggy shape cut the reserve to full - 12 and spent entries below
+     * the mark on the real 31-entry FIFO - refused now */
+    c.reserve = MARK;
+    c.full = 21;
+    CHECK(!vcr_cr_fits(&c), "21 < 10 + 12: refused");
+    CHECK_EQ_U(vcr_cr_reserve_for(&c, 12), 9);       /* what the old arming then spent down to */
+    c.full = 16;
+    CHECK(!vcr_cr_fits(&c), "16: refused");
+    CHECK_EQ_U(vcr_cr_reserve_for(&c, 12), 4);
+    {
+        /* that cut on the real FIFO (31 entries, mark 10) with the chip held
+         * up (it retires nothing meanwhile): VcrDd3dState's take of 12 on the
+         * empty FIFO, its 12 writes, then the credit spent a write at a time.
+         * Learned 21: the cut reserve 9 leaves 9 empty - one under the mark;
+         * learned 16: reserve 4, and the writes meet the retry zone. The
+         * arming refuses both. Learned right (31): never under the mark */
+        static const unsigned learned[3] = { 16, 21, DEPTH }, left_want[3] = { 4, 9, MARK };
+        unsigned k;
+        for (k = 0; k < 3; k++) {
+            fifo f;
+            unsigned i;
+            fifo_init(&f, 0);
+            f.stall_after = 1;                       /* from the first write the chip retires nothing */
+            credit_init(&c, MARK);
+            c.full = learned[k];
+            CHECK_EQ_U(take(&f, &c, 12, 0), 1);
+            for (i = 0; i < 12; i++)
+                fifo_write(&f);
+            while (vcr_cr_charge(&c, 1))
+                fifo_write(&f);
+            CHECK_EQ_U(DEPTH - f.used, left_want[k]);
+            CHECK_EQ_U(f.zone, k == 0 ? 5u : 0u);    /* learned 16: writes that met 9..5 empty */
+        }
+    }
+    /* no reserve (bit 6): any FIFO of 12 or more */
+    c.reserve = 0;
+    c.full = 12;
+    CHECK(vcr_cr_fits(&c), "no reserve, 12 entries");
+    c.full = 11;
+    CHECK(!vcr_cr_fits(&c), "no reserve, 11 entries");
+}
+
+TEST(a_moved_mark_must_be_read_again) {
+    /* h5 Glide's hwcInitVideo rewrites pciInit0's mark at every grSstWinOpen
+     * from SST_PCI_LOWTHRESH (capped at 15) and nothing restores it. A credit
+     * still holding the boot mark (10) against a live 15, on a slow chip,
+     * writes into the new retry zone (old-buggy: the reserve was read once
+     * per PDEV); the reserve read again (15) never does. The header's part:
+     * the stale mark - no credit, no claim, the re-read flagged */
+    unsigned pass;
+    for (pass = 0; pass < 2; pass++) {
+        fifo f;
+        vcr_credit c;
+        unsigned t, v;
+        fifo_init(&f, 4);
+        f.mark = 15;                                 /* moved by a Glide session */
+        credit_init(&c, pass ? 15 : MARK);           /* pass 1: the reserve re-read */
+        for (t = 0; t < 300; t++)
+            for (v = 0; v < 3; v++)
+                CHECK_EQ_U(new_vertex(&f, &c, 15, 0), 1);
+        if (pass)
+            CHECK_EQ_U(f.zone, 0);
+        else
+            CHECK(f.zone > 0, "old-buggy: the boot mark kept against a moved one");
+        CHECK_EQ_U(f.overflow, 0);
+    }
+    {
+        vcr_credit c;
+        credit_init(&c, MARK);
+        c.credit = 9;
+        c.held = MARK;
+        vcr_cr_reserve_stale(&c);
+        CHECK_EQ_U(c.credit, 0);
+        CHECK_EQ_U(c.held, 0);
+        CHECK_EQ_U(c.stale, 1);
+        CHECK_EQ_U(c.reserve, MARK);                 /* the re-read is the caller's (vcrdd_2d.c) */
+        CHECK(vcr_cr_honest(&c, 0), "a stale credit claims nothing");
+        vcr_cr_drop(&c);
+        CHECK_EQ_U(c.stale, 1);                      /* a plain drop does not clear it */
+    }
 }
 
 TEST(charge_takes_only_what_is_there) {
@@ -438,5 +607,8 @@ MUNIT_MAIN("vcr-kmd PCI FIFO credit (vcr_fifocredit.h, D3DFastSetup bit 1)", {
     RUN(the_reserve_is_cut_so_every_take_is_reachable);
     RUN(verify_finds_a_foreign_writer);
     RUN(refill_with_zero_rebases_the_credit);
+    RUN(one_foreign_burst_on_a_slow_chip_is_one_miss);
+    RUN(the_credit_runs_only_where_every_take_fits_above_the_reserve);
+    RUN(a_moved_mark_must_be_read_again);
     RUN(charge_takes_only_what_is_there);
 })

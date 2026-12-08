@@ -153,6 +153,44 @@ The durable host-2 set is `v56k_sweep_192.168.1.124/`.
   Thief 2 trial on vcr-kmd (`C:\Games\Thief2`, NewDark D3D9 - not ddglide's DX6); alt-tab (Glide's
   lost-context flag).
 
+### Resume point (2026-12-08 09:40) - the vertex diet (`Diag\D3DFastSetup`) built and reviewed, NOT on silicon: its boot plan
+
+- **Built (clean-room lane, default OFF, branch `worktree-vertex-diet` until it lands; `vcr-kmd/README.md` Diag row
+  `D3DFastSetup`):** G48's PCI FIFO credit (bit 1; verify bit 5; no reserve bit 6) and G58's packed sARGB colour
+  (bit 0) and TMU1's W from W0 (bit 4). With the word 0 the register traffic is the proven driver's, write for
+  write and status read for status read (`tests/python/test_vcr_kmd_fastsetup.py` runs it against the build before
+  it).
+- **Three adversarial reviews, fixed before any boot:** a verify read below the reserve claimed the whole reserve
+  (one foreign write counted twice); the reserve was read once per PDEV, but h5 Glide's `hwcInitVideo` rewrites
+  `pciInit0`'s low-water mark from `SST_PCI_LOWTHRESH` at every open (capped at 15) and nothing restores it - every
+  HWCEXT escape, a `vcrctl reg` poke, `DrvAssertMode` and an engine reset now mark it stale and the next refill
+  re-reads it (513 what 37 when it moved); the credit is now REFUSED where `full < reserve + 12` instead of cutting
+  the reserve below the mark; 513/35 counts the words really written; `vcrctl info` shows `d3d_fastsetup`; and
+  `d3dprobe iterexact` checks the packed colour and alpha exactly.
+- **Before the credit boots (B, C, D1, D2):**
+  - `vcrctl reg 4` with no title running: `pciInit0` bits 6:2 (`(value >> 2) & 0x1f`) read **10**.
+  - No `SST_PCI_LOWTHRESH` value under HKLM or HKCU `SYSTEM\CurrentControlSet\Services\3dfxvs\Device0\glide` or
+    `SYSTEM\CurrentControlSet\Services\banshee\Device0\glide`, and none in the environment: Glide would move the
+    mark at every open.
+  - The Diag value is a **REG_DWORD**. `VcrDiagGet` takes the first 4 bytes of any type, so a REG_SZ "19" reads as
+    0x00390031.
+  - After the boot, `vcrctl info` shows the `d3d_fastsetup` that was set, and the ring's 513/33 line says what was
+    armed. `credit REFUSED` (it names `full` and the reserve) means stop and find out why.
+- **The boots (`.124`, supervised, one value per clean boot, `scripts/fleet/safe-reboot.py`):**
+  - **A** - absent: the baseline on the NEW build. **Compare every later boot against A, never against the 12-07
+    profile's 3,912 status reads**: that was another build.
+  - **B** - `0x22` (credit + verify): 0 misses (513/36) in every d3dprobe and game context line. Any miss means stop.
+  - **C** - `0x02` (credit): judge it by **frame time, DP2 time (D3DFeat bit 1's report) and status reads** - not by
+    waits or FIFO-room time. The credit counts a wait whenever a read finds `free < r + n`, so it can show MORE waits
+    while being faster.
+  - **D1** - `0x03` (+ packed colour): `d3dprobe render --tests iterexact` passes, and its two CRC32s (`rgb`, `alpha`)
+    equal boot A's at the same mode and depth.
+  - **D2** - `0x13` (+ TMU1 W from W0): `--tests texpersp,tex2persp,tex2persp_fogv` pass (run with the bit clear in
+    boot A first, which validates the probe), and System Shock 2's world by eye.
+  - Every boot: d3dprobe `render` 40/40 fullscreen (640x480x16, 1024x768x32) and 42/42 windowed, unchanged.
+- **Afterwards:** `EXEC reg delete "<Diag key>" /v D3DFastSetup /f` - never `REGDELETE`, which erases the whole Diag
+  key with its kill switches.
+
 ### Resume point (2026-12-07 11:30) - System Shock 2 on Glide through ddglide: 99.9 fps (vsync cap), 131.6 uncapped
 
 - **Shipped (master cb3edbfd):** `voodoo-cleanroom/ddglide`, a `ddraw.dll` translating SS2's DirectX 6 calls

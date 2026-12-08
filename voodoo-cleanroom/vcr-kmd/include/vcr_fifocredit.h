@@ -29,16 +29,33 @@
  * chip). 3dfx's Voodoo Graphics Glide 2.x keeps exactly this reserve
  * (GR_CHECK_FOR_ROOM / _grReCacheFifo: fifoFree minus swFifoLWM).
  *
- * The reserve is cut to full - n for a take of n, so a take of n <= full is
- * always reachable: a low-water mark read back as 31 (a bad
- * Diag\PciLowThresh, a dead bus) costs speed, never an endless spin.
+ * The reserve is the mark the chip HOLDS NOW, not the one it held at boot.
+ * 3dfx's h5 Glide rewrites it: hwcInitVideo (GPL h5 minihwc.c, the "Temp
+ * hack") sets pciInit0's mark at every grSstWinOpen from SST_PCI_LOWTHRESH -
+ * the environment, or a REG_SZ under the Glide registry path - capped at 15,
+ * and nothing puts it back. So every other user of the chip marks the reserve
+ * STALE (vcr_cr_reserve_stale): each HWCEXT escape (a Glide session -
+ * display/vcrdd_escape.c), a register poke, DrvAssertMode, an engine reset.
+ * The next refill reads pciInit0 again before it trusts the reserve
+ * (display/vcrdd_2d.c credit_follow): one register read per such event, none
+ * per call, and none with the credit off.
+ *
+ * The credit runs only on a FIFO where every take fits above the WHOLE
+ * reserve in an empty FIFO (vcr_cr_fits: full >= reserve + VCR_CR_TAKE_MAX).
+ * A mark read back as 31 (a bad Diag\PciLowThresh, a dead bus), or a free
+ * count learned short, leaves the credit OFF - the proven path, logged -
+ * instead of cutting the reserve and spending entries below the mark. The
+ * cut in vcr_cr_reserve_for is a backstop that no take of the emitters
+ * reaches while the credit runs (tests/python/test_vcr_kmd_fastsetup.py pins
+ * every ask against VCR_CR_TAKE_MAX).
  *
  * Where the credit dies (display/vcrdd_2d.c, display/vcrdd_d3d.c): any other
  * writer - VcrDdRoom's first statement (the 2D engine, text, the Glide release
  * reset), VcrDd2dSync's (before every CPU access to video memory, whose LFB
- * writes also take FIFO entries), give_up, an engine reset - and the entry and
- * every exit of DrawPrimitives2 and Clear2: a credit never outlives the call
- * that earned it, because between two calls anything may write.
+ * writes also take FIFO entries), give_up, every stale mark above (an engine
+ * reset among them) - and the entry and every exit of DrawPrimitives2 and
+ * Clear2: a credit never outlives the call that earned it, because between two
+ * calls anything may write.
  *
  * Integer only and Win32-free, and it knows nothing about status[4:0]: the
  * caller reads the register and passes `free` (G47's command FIFO can reuse
@@ -52,10 +69,14 @@
 
 typedef struct vcr_credit {
     vcr_u32 credit;     /* entries writable now with no status read */
-    vcr_u32 held;       /* the reserve the last refill kept back: the verify check's claim
-                         * (0 after a drop - then nothing is claimed) */
+    vcr_u32 held;       /* what the last refill claims is empty besides the credit - the
+                         * verify check's claim: the reserve it kept back, or what the read
+                         * found when that was less (a take of 0, VCR_FS_VERIFY). 0 after
+                         * a drop - then nothing is claimed */
     vcr_u32 reserve;    /* empty entries never spent: the low-water mark, 0 with VCR_FS_NORESERVE */
     vcr_u32 full;       /* status[4:0] of an empty FIFO, learned at init (31 on .124) */
+    vcr_u32 stale;      /* another user of the chip may have moved the mark: pciInit0 is
+                         * read again before the next refill (vcr_cr_reserve_stale) */
     /* counters, CPU side only - they add no traffic. The 3D emitters' (VcrDd3dRoom)
      * in both modes, so an A/B's off arm counts with the same build */
     vcr_u32 reads;      /* status reads */
@@ -64,8 +85,26 @@ typedef struct vcr_credit {
     vcr_u32 misses;     /* verify reads that found fewer empty entries than claimed */
 } vcr_credit;
 
-/* the reserve a take of n keeps back: the low-water mark, cut so that a take
- * of n <= full stays reachable (n > full can never be, as for VcrDdRoom) */
+/* the largest single take a 3D emitter asks VcrDd3dRoom for while the credit
+ * runs: VcrDd3dState's 12 (display/vcrdd_3d.c - a render target's 7 or 9, the
+ * fog table's and the baseline's 8, a texture flush's 7, a vertex a write at a
+ * time). tests/python/test_vcr_kmd_fastsetup.py pins every ask against it */
+#define VCR_CR_TAKE_MAX     12u
+
+/* can the credit run on this FIFO at all: does every take fit above the
+ * whole reserve in an EMPTY FIFO? Then the reserve is never cut, and no write
+ * of ours meets fewer empty entries than the mark. 0: the credit stays off -
+ * the proven path (display/vcrdd_2d.c asks at the arming and at every re-read
+ * of the mark). On .124: 31 >= 10 + 12 */
+static __inline int vcr_cr_fits(const vcr_credit *c)
+{
+    return c->full >= c->reserve + VCR_CR_TAKE_MAX;
+}
+
+/* the reserve a take of n keeps back: the low-water mark - cut to full - n
+ * only for a take that could never be made above it. vcr_cr_fits rules that
+ * out for every take the emitters ask, so the cut is a backstop: a take of
+ * n <= full is never an endless spin (n > full never fits, as for VcrDdRoom) */
 static __inline vcr_u32 vcr_cr_reserve_for(const vcr_credit *c, vcr_u32 n)
 {
     vcr_u32 cap = c->full > n ? c->full - n : 0;
@@ -92,7 +131,12 @@ static __inline int vcr_cr_refill(vcr_credit *c, vcr_u32 free, vcr_u32 n)
     if (room < n)
         return 0;
     c->credit = room - n;
-    c->held = r;
+    /* the claim is never more than the read saw: a take of 0 (the verify
+     * read) on a FIFO already below the reserve - the chip behind, or a
+     * foreign write - claims what it found, so the next honest check does
+     * not count that same event a second time (it claimed r until the
+     * 2026-12-07 review) */
+    c->held = r < free ? r : free;
     c->entries += n;
     return 1;
 }
@@ -111,6 +155,16 @@ static __inline void vcr_cr_drop(vcr_credit *c)
 {
     c->credit = 0;
     c->held = 0;
+}
+
+/* another USER of the chip - a Glide session, a mode set, an engine reset, a
+ * register poke - may have written the FIFO and moved the mark: no credit, no
+ * claim, and pciInit0 read again before the next refill trusts the reserve.
+ * Stores only: nothing is read here, armed or not */
+static __inline void vcr_cr_reserve_stale(vcr_credit *c)
+{
+    vcr_cr_drop(c);
+    c->stale = 1;
 }
 
 #endif /* VCR_FIFOCREDIT_H */

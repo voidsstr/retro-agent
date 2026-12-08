@@ -609,7 +609,13 @@ def test_the_register_offsets_are_computed_from_the_gpl_header():
     baseline (G03, vcr_3d_d3d_baseline_seq) writes that nothing wrote before
     - chromaRange, clip rectangle 1, the TMU0|TMU1 chip field its nopCMDs and
     TMU chromaRange go to (h3defs.h SST_TMU/SST_CHIP) - and every bit its
-    residue read judges (vcr_3d_residue_found)."""
+    residue read judges (vcr_3d_residue_found). Since 2026-12-07 (the vertex
+    diet review, Diag\\D3DFastSetup) also the triangle setup unit - every
+    register sSetupMode .. sBeginTriCMD, sARGB among them, and every
+    SST_SETUP_* bit against vcr_3dregs.h's SM_* - and pciInit0's offset and
+    low-water mark field (SST_PCI_LOWTHRESH, its shift and its WIDTH, the
+    credit's reserve), computed against the GPL h3 header (Banshee/Voodoo3)
+    AND the h5 one (VSA-100): the vertex path and the credit run on both."""
     import shutil, subprocess, tempfile
     import pytest
     main_cr = Path("/home/voidsstr/development/retro-agent/voodoo-cleanroom")
@@ -691,6 +697,51 @@ int main(void) {
         out = subprocess.run([str(exe)], check=True, capture_output=True, text=True).stdout
     bad = [ln for ln in out.split("\n") if ln and not ln.endswith(" 1")]
     assert not bad, bad
+    # the vertex diet (Diag\\D3DFastSetup, G48/G58): the setup unit's registers
+    # and bits, and pciInit0's low-water mark - h3 AND h5, each its own width
+    setup = r"""
+#include <stdio.h>
+#include <stddef.h>
+#include "3dfx.h"
+#include "h3regs.h"
+#include "h3defs.h"
+#include "vcr_3dregs.h"
+#include "vcr_regs.h"
+#define P(f, v) printf("%s %d\n", #f, (int)(offsetof(SstRegs, f) == (v)))
+#define Q(n, e) printf("%s %d\n", n, (int)(e))
+int main(void) {
+    P(sSetupMode, V3D_SSETUPMODE); P(sVx, V3D_SVX); P(sVy, V3D_SVY); P(sARGB, V3D_SARGB);
+    P(sRed, V3D_SRED); P(sGreen, V3D_SGREEN); P(sBlue, V3D_SBLUE); P(sAlpha, V3D_SALPHA);
+    P(sVz, V3D_SVZ); P(sOowfbi, V3D_SOOWFBI); P(sOow0, V3D_SOOW0); P(sSow0, V3D_SSOW0);
+    P(sTow0, V3D_STOW0); P(sOow1, V3D_SOOW1); P(sSow1, V3D_SSOW1); P(sTow1, V3D_STOW1);
+    P(sDrawTriCMD, V3D_SDRAWTRICMD); P(sBeginTriCMD, V3D_SBEGINTRICMD);
+    Q("SST_SETUP_RGB", SST_SETUP_RGB == SM_RGB); Q("SST_SETUP_A", SST_SETUP_A == SM_A);
+    Q("SST_SETUP_Z", SST_SETUP_Z == SM_Z); Q("SST_SETUP_Wfbi", SST_SETUP_Wfbi == SM_WFBI);
+    Q("SST_SETUP_W0", SST_SETUP_W0 == SM_W0); Q("SST_SETUP_ST0", SST_SETUP_ST0 == SM_ST0);
+    Q("SST_SETUP_W1", SST_SETUP_W1 == SM_W1); Q("SST_SETUP_ST1", SST_SETUP_ST1 == SM_ST1);
+    Q("SST_SETUP_FAN", SST_SETUP_FAN == SM_FAN);
+    Q("SST_SETUP_EN_CULLING", SST_SETUP_EN_CULLING == SM_CULL);
+    Q("SST_SETUP_CULL_NEGATIVE", SST_SETUP_CULL_NEGATIVE == SM_CULL_NEGATIVE);
+    Q("SST_SETUP_DIS_PINGPONG", SST_SETUP_DIS_PINGPONG == SM_NO_PINGPONG);
+    Q("pciInit0", offsetof(SstIORegs, pciInit0) == VCR_R_PCIINIT0);
+    Q("SST_PCI_LOWTHRESH_SHIFT", SST_PCI_LOWTHRESH_SHIFT == VCR_PI0_LOWTHRESH_SHIFT);
+    Q("SST_PCI_LOWTHRESH", SST_PCI_LOWTHRESH == (VCR_LT_MASK << VCR_PI0_LOWTHRESH_SHIFT));
+    return 0;
+}
+"""
+    for chip, mask in (("h3", "VCR_PI0_LOWTHRESH_H3"), ("h5", "VCR_PI0_LOWTHRESH_H5")):
+        with tempfile.TemporaryDirectory() as d:
+            c = Path(d) / "s.c"
+            c.write_text(setup)
+            exe = Path(d) / "s"
+            subprocess.run([cc, f"-DVCR_LT_MASK={mask}", "-I", str(glide / f"glide3x/{chip}/incsrc"),
+                            "-I", str(glide / "swlibs/fxmisc"), "-I", str(KMD / "include"), str(c),
+                            "-o", str(exe)], check=True)
+            out = subprocess.run([str(exe)], check=True, capture_output=True, text=True).stdout
+        lines = [ln for ln in out.split("\n") if ln]
+        assert len(lines) == 33, (chip, lines)
+        bad = [ln for ln in lines if not ln.endswith(" 1")]
+        assert not bad, (chip, bad)
 
 
 def test_d3dprobe_noz_and_the_depth_stencil_caps_report():
@@ -1001,12 +1052,13 @@ def test_d3d_baseline_is_a_default_off_switch_written_once_per_call():
     pdev = ccode(DDH[DDH.index("typedef struct VCR_PDEV {"):DDH.index("} VCR_PDEV;")])
     # d3d_base, then the flip wait's two fields and tiled targets' switch
     # (2026-12-06), then the profile counters' switch and counters (D3DFeat
-    # bit 1, 2026-12-07), then the vertex transport's bits and FIFO credit
-    # (D3DFastSetup, G48/G58, 2026-12-07), each appended LAST in turn
-    assert [ln.split() for ln in pdev.splitlines() if ln.strip().endswith(";")][-8:] == \
+    # bit 1, 2026-12-07), then the vertex transport's bits, FIFO credit and
+    # written-words count (D3DFastSetup, G48/G58, 2026-12-07), each appended
+    # LAST in turn
+    assert [ln.split() for ln in pdev.splitlines() if ln.strip().endswith(";")][-9:] == \
         [["ULONG", "d3d_base;"], ["ULONG", "flip_wait;"], ["vcr_flip_rtwait", "rtwait;"],
          ["ULONG", "trt;"], ["ULONG", "prof_on;"], ["vcr_prof", "prof;"],
-         ["ULONG", "d3d_fast;"], ["vcr_credit", "cr;"]]
+         ["ULONG", "d3d_fast;"], ["vcr_credit", "cr;"], ["ULONG", "vtx_sent;"]]
     fns = c_functions(D3D)
     # once per CALL: the walk is cleared at every DP2 and Clear2, and a context's
     # counters at its ContextCreate; only baseline() writes `based` and them
@@ -1053,7 +1105,9 @@ def test_d3d_baseline_is_a_default_off_switch_written_once_per_call():
     assert [f for f, b in fns.items() if f != "flush_written" and calls(b, "flush_written")] == \
         ["prepare"]
     assert "|| !prepare(w))\n        return;" in fns["tri"]
-    assert "if (prepare(w) && VcrDd3dTriangle(" in fns["imm_tri"]
+    # (imm_tri returns before the triangle when prepare() fails - since
+    # 2026-12-07 it reads the written-words count between the two)
+    assert "if (!prepare(w))\n        return v2;" in fns["imm_tri"]
     for f in ("tri", "imm_tri"):
         assert fns[f].index("prepare(w)") < fns[f].index("VcrDd3dTriangle(")
     # nothing else in the display driver calls a HAL writer, the baseline or the read

@@ -174,15 +174,58 @@ static void credit_miss(VCR_PDEV *pd, ULONG s)
               pd->cr.misses, s, s & ST_FIFO_FREE, pd->cr.credit, pd->cr.held);
 }
 
+/* the PCI FIFO low-water mark the chip holds NOW: pciInit0 read back, bits
+ * 6:2 on a VSA-100 (the miniport programs 10, Diag\\PciLowThresh - and 3dfx's
+ * h5 Glide may rewrite it, include/vcr_fifocredit.h), 5:2 on a Banshee/
+ * Voodoo3 (h3 h3defs.h SST_PCI_LOWTHRESH = 0xF << 2; the BIOS's value, the
+ * miniport leaves it). Called only with the credit armed: at the arming
+ * (fast_arm) and at a refill after a stale mark (credit_follow) */
+static ULONG fifo_mark(VCR_PDEV *pd)
+{
+    return (rd(pd, VCR_R_PCIINIT0) >> VCR_PI0_LOWTHRESH_SHIFT) &
+           (pd->napalm ? VCR_PI0_LOWTHRESH_H5 : VCR_PI0_LOWTHRESH_H3);
+}
+
+/* the reserve was marked stale (vcr_cr_reserve_stale: a Glide session, a
+ * register poke, DrvAssertMode, an engine reset - any of them may have moved
+ * the mark: h5 Glide's hwcInitVideo rewrites it from SST_PCI_LOWTHRESH and
+ * nothing puts it back). Read the mark again, at the refill about to trust it:
+ * one register read per stale mark, none per call (and none with bit 6, which
+ * keeps no reserve). A FIFO the credit cannot run on any more (vcr_cr_fits:
+ * a mark moved too high, a free count learned short at an engine reset)
+ * turns the credit OFF for this PDEV - the proven path from here, not a
+ * reserve cut below the mark. 513 what 37 when the reserve moved or the
+ * credit went off; nothing when the mark is where it was. FALSE: off */
+static BOOL credit_follow(VCR_PDEV *pd)
+{
+    ULONG was = pd->cr.reserve, ok;
+    pd->cr.stale = 0;
+    if (!(pd->d3d_fast & VCR_FS_NORESERVE))
+        pd->cr.reserve = fifo_mark(pd);
+    ok = vcr_cr_fits(&pd->cr);
+    if (!ok) {
+        pd->d3d_fast &= ~(VCR_FS_CREDIT | VCR_FS_VERIFY | VCR_FS_NORESERVE);
+        vcr_cr_drop(&pd->cr);
+    }
+    if (!ok || pd->cr.reserve != was)
+        VcrDd(VCR_LV_WARN, VCR_EV_DD_D3D, 37, was, pd->cr.reserve, pd->cr.full,
+              "FIFO credit re-checked: reserve %u -> %u, full %u - %s", was,
+              pd->cr.reserve, pd->cr.full,
+              ok ? "the reserve follows the mark" : "credit OFF, the proven path");
+    return ok;
+}
+
 /* room for n register writes from the 3D emitters (vcrdd_3d.c), and only
  * them. Diag\\D3DFastSetup bit 1 clear (the default): room_loop, exactly
  * VcrDdRoom's reads, give-up and n - the proven path. Armed (G48,
  * include/vcr_fifocredit.h): n entries out of the credit with no read; when it
  * has run out, status reads until n fit above the reserve, the rest of what
  * one read found becoming the credit - SPIN_CAP reads at most, then the same
- * give-up. With VCR_FS_VERIFY every take reads, and checks the credit against
- * what it finds before acting on it. The profile counters (D3DFeat bit 1)
- * count these reads and their wait in both modes */
+ * give-up. A reserve marked stale is read again first (credit_follow), and a
+ * credit that cannot run any more takes the proven path from there. With
+ * VCR_FS_VERIFY every take reads, and checks the credit against what it finds
+ * before acting on it. The profile counters (D3DFeat bit 1) count these reads
+ * and their wait in both modes */
 BOOL VcrDd3dRoom(VCR_PDEV *pd, ULONG n)
 {
     ULONG i, s = 0, fast = pd->d3d_fast;
@@ -197,6 +240,11 @@ BOOL VcrDd3dRoom(VCR_PDEV *pd, ULONG n)
     }
     if (!(fast & VCR_FS_VERIFY) && vcr_cr_charge(&pd->cr, n))
         return TRUE;                            /* no read */
+    /* another user of the chip may have moved the mark since it was read: a
+     * stale mark (always with the credit dropped) is read again before this
+     * refill trusts it; a credit that cannot run any more is off from here */
+    if (pd->cr.stale && !credit_follow(pd))
+        return room_loop(pd, n, &pd->cr);
     if (pd->prof_on)                            /* D3DFeat bit 1: the clock only */
         t0 = vcr_rdtsc();
     for (i = 0; i < SPIN_CAP; i++) {
@@ -648,7 +696,10 @@ void VcrDdEngineWasReset(VCR_PDEV *pd, ULONG idle)
     ULONG full;
     pd->fog_valid = 0;
     pd->g2d_busy = 0;
-    vcr_cr_drop(&pd->cr);           /* the Direct3D credit (G48) was the old FIFO's */
+    /* the Direct3D credit (G48) was the old FIFO's, and the free count may be
+     * learned again below: the next refill re-reads the mark and asks
+     * vcr_cr_fits again with the new count (a store here, no register access) */
+    vcr_cr_reserve_stale(&pd->cr);
     if (idle && pd->pjRegs) {
         full = fifo_free_when_empty(pd);
         if (full)
@@ -891,32 +942,41 @@ ULONG VcrDdFifoEscape(VCR_PDEV *pd, ULONG cjIn, PVOID pvIn, ULONG cjOut, PVOID p
  * nothing at all on an engine that is off. Any chip: the setup unit, sARGB
  * (0x26c in the GPL h3 and h5 h3regs.h alike) and status[4:0] are the
  * Banshee's, the Voodoo3's and the VSA-100's. The credit's reserve is the PCI
- * FIFO low-water mark the chip HOLDS - pciInit0 read back, bits 6:2 on a
- * VSA-100 (the miniport programs 10, Diag\\PciLowThresh) and 5:2 on a
- * Banshee/Voodoo3 (h3 h3defs.h SST_PCI_LOWTHRESH = 0xF << 2; the BIOS's
- * value, the miniport leaves it) - and that register is read ONLY when the
- * credit is armed: with bit 1 clear this adds no register access at all.
- * Glide never moves the mark (minihwc's pciInit0 writes keep bits 6:2). One
+ * FIFO low-water mark the chip holds (fifo_mark), read ONLY when the credit is
+ * armed: with bit 1 clear this adds no register access at all. The mark is NOT
+ * fixed for the PDEV's life - h5 Glide's hwcInitVideo rewrites it at every
+ * grSstWinOpen from SST_PCI_LOWTHRESH (capped at 15) and nothing restores it -
+ * so it is read again after every other user of the chip (credit_follow). The
+ * credit is REFUSED, the rest of the word kept, on a FIFO where a take of
+ * VCR_CR_TAKE_MAX would not fit above the whole reserve in an empty FIFO
+ * (vcr_cr_fits: full < reserve + 12 - a dead bus's mark of 31, a free count
+ * learned short): the proven path, never a reserve cut below the mark. One
  * line, 513 what 33: b = the bits armed, c = the word as read (c & ~b: the
- * bits this build does not act on), d = the reserve. The text names the
- * armed bits, so it fits the ring's 95 characters whatever the word */
+ * bits not acted on - reserved, needing bit 1, or a refused credit's), d = the
+ * reserve; the text adds the learned free count ("full"), so a refusal says
+ * why. It names the armed bits, so it fits the ring's 95 characters whatever
+ * the word */
 static void fast_arm(VCR_PDEV *pd, ULONG word)
 {
-    ULONG fast = pd->g2d_ok ? word & VCR_FS_IMPLEMENTED : 0;
+    ULONG fast = pd->g2d_ok ? word & VCR_FS_IMPLEMENTED : 0, refused = 0;
     if (!(fast & VCR_FS_CREDIT))
         fast &= ~(VCR_FS_VERIFY | VCR_FS_NORESERVE);
     vcr_cr_drop(&pd->cr);
+    pd->cr.stale = 0;
     pd->cr.full = pd->g2d_fifo_full;
     pd->cr.reserve = 0;
     if ((fast & VCR_FS_CREDIT) && !(fast & VCR_FS_NORESERVE))
-        pd->cr.reserve = (rd(pd, VCR_R_PCIINIT0) >> VCR_PI0_LOWTHRESH_SHIFT) &
-                         (pd->napalm ? 0x1fu : 0x0fu);
+        pd->cr.reserve = fifo_mark(pd);
+    if ((fast & VCR_FS_CREDIT) && !vcr_cr_fits(&pd->cr)) {
+        fast &= ~(VCR_FS_CREDIT | VCR_FS_VERIFY | VCR_FS_NORESERVE);
+        refused = 1;
+    }
     pd->d3d_fast = fast;
-    VcrDd(VCR_LV_INFO, VCR_EV_DD_D3D, 33, fast, word, pd->cr.reserve,
-          "armed: Diag\\D3DFastSetup %x - FIFO credit %s, reserve %u, verify %s, sARGB %s, "
-          "TMU1 W=W0 %s", fast, (fast & VCR_FS_CREDIT) ? "ON" : "off", pd->cr.reserve,
-          (fast & VCR_FS_VERIFY) ? "ON" : "off", (fast & VCR_FS_PACKED) ? "ON" : "off",
-          (fast & VCR_FS_W1SHARE) ? "ON" : "off");
+    VcrDd(refused ? VCR_LV_WARN : VCR_LV_INFO, VCR_EV_DD_D3D, 33, fast, word, pd->cr.reserve,
+          "armed: D3DFastSetup %x - credit %s, reserve %u, full %u, verify %s, sARGB %s, "
+          "W1=W0 %s", fast, refused ? "REFUSED" : (fast & VCR_FS_CREDIT) ? "ON" : "off",
+          pd->cr.reserve, pd->cr.full, (fast & VCR_FS_VERIFY) ? "ON" : "off",
+          (fast & VCR_FS_PACKED) ? "ON" : "off", (fast & VCR_FS_W1SHARE) ? "ON" : "off");
 }
 
 /* the registers, from the miniport - Voodoo only (the Bochs test backend

@@ -64,12 +64,13 @@ def test_the_switch_is_d3dfeat_bit_1_armed_on_any_chip():
     assert D2D.index("feat = VCR_INFO_HAS(info, d3dfeat)") < D2D.index(arm) < \
         D2D.index("vcr_prof_stop(&pd->prof);")
     # appended to the PDEV right after tiled targets' switch - and since
-    # 2026-12-07 followed by the vertex transport's (D3DFastSetup, G48/G58),
+    # 2026-12-07 followed by the vertex transport's (D3DFastSetup, G48/G58:
+    # its bits, its FIFO credit, and the count of the setup words written),
     # appended after it: no field before prof_on moved
     pdev = DDH[DDH.index("typedef struct VCR_PDEV {"):DDH.index("} VCR_PDEV;")]
     fields = [ln.split() for ln in pdev.splitlines() if ln.strip().endswith(";")]
-    assert fields[-5:-2] == [["ULONG", "trt;"], ["ULONG", "prof_on;"], ["vcr_prof", "prof;"]]
-    assert fields[-2:] == [["ULONG", "d3d_fast;"], ["vcr_credit", "cr;"]]
+    assert fields[-6:-3] == [["ULONG", "trt;"], ["ULONG", "prof_on;"], ["vcr_prof", "prof;"]]
+    assert fields[-3:] == [["ULONG", "d3d_fast;"], ["vcr_credit", "cr;"], ["ULONG", "vtx_sent;"]]
 
 
 def test_nothing_reads_the_clock_unless_armed():
@@ -183,6 +184,6 @@ def test_the_report_lines_fit_the_ring():
         # the first %u is the frame count in line 1; give every %u 8 digits to be safe
         text = text.replace("%u", "12345678")
         assert len(text) <= 95, (f, len(text))
-    # the next free 'what' is documented past them - 37 since 2026-12-07:
-    # D3DFastSetup (G48/G58) took 33-36 right after them (was 33)
-    assert "next free 513 what 37" in IOH
+    # the next free 'what' is documented past them - 38 since 2026-12-07:
+    # D3DFastSetup (G48/G58) took 33-37 right after them (was 33)
+    assert "next free 513 what 38" in IOH

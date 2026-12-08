@@ -571,6 +571,11 @@ BOOL APIENTRY DrvAssertMode(DHPDEV dhpdev, BOOL bEnable)
 {
     VCR_PDEV *pd = (VCR_PDEV *)dhpdev;
     BOOL ok = TRUE;
+    /* the chip goes to (or comes back from) another user - a fullscreen Glide
+     * game, a killed one's leftovers, the mode set below: the Direct3D FIFO
+     * credit drops and reads pciInit0's low-water mark again before its next
+     * refill (Diag\\D3DFastSetup bit 1, include/vcr_fifocredit.h). Stores only */
+    vcr_cr_reserve_stale(&pd->cr);
     if (bEnable) {
         /* GDI takes the display back. A Glide client that released exclusive
          * mode cleared this already; one that was killed never will, and a

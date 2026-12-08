@@ -75,6 +75,15 @@ static void hwc(VCR_PDEV *pd, const vcr_hwc_req *rq, vcr_hwc_res *rs, ULONG cjOu
     memset(rs, 0, cjOut < sizeof *rs ? cjOut : sizeof *rs);
     rs->resStatus = VCR_HWC_FAIL;
     pd->hwc_requests++;
+    /* a Glide program is (or was) on the chip: the Direct3D FIFO credit's
+     * reserve may be stale (Diag\\D3DFastSetup bit 1, include/vcr_fifocredit.h).
+     * h5 Glide's hwcInitVideo rewrites pciInit0's low-water mark from
+     * SST_PCI_LOWTHRESH after its HWCSETEXCLUSIVE, and no Direct3D call draws
+     * while a program holds the chip (exclusive_pid), so the mark set by the
+     * release and the unmap - both after that write - is the one the next
+     * refill sees; a killed owner is cleared only by DrvAssertMode, which
+     * marks it too. Stores only, armed or not */
+    vcr_cr_reserve_stale(&pd->cr);
 
     switch (rq->which) {
     case VCR_HWC_GETDRIVERVERSION:
@@ -318,6 +327,9 @@ ULONG APIENTRY DrvEscape(SURFOBJ *pso, ULONG iEsc, ULONG cjIn, PVOID pvIn,
         return VcrIoctl(pd->hDriver, IOCTL_VCR_LOG_WRITE, pvIn, cjIn, NULL, 0, NULL) ? 0 : 1;
 
     case VCR_ESC_REG:
+        /* a poke (Diag\\AllowPoke) can rewrite pciInit0's low-water mark: the
+         * Direct3D FIFO credit reads it again before its next refill (a store) */
+        vcr_cr_reserve_stale(&pd->cr);
         rc = VcrIoctl(pd->hDriver, IOCTL_VCR_REG, pvIn, cjIn, pvOut, cjOut, &got);
         return rc ? 0 : got;
 
