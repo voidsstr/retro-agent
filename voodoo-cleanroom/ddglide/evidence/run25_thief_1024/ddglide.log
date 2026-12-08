@@ -1,0 +1,1215 @@
+    0.000 [0728] ---- ddglide 0.1 loaded (pid 1112)
+    0.000 [0728] render: auto - the game's 1024x768 is drawn at the largest same-aspect mode the driver lists at >= min(85 Hz, the game mode's rate)
+    0.000 [0728] color32: the game's 1024x768 is drawn in 32 bpp (ARGB 8888, 24-bit Z) where the board has PIXEXT
+    0.000 [0728] Glide: C:\WINDOWS\system32\glide3x.dll at 69300000..694CB000
+    0.000 [0728] ddglide 0.1: TRANSLATING to Glide, swap interval the game's
+    0.000 [0728] DirectDrawCreate(guid 00000000) -> translator
+    0.000 [0728] DD QueryInterface(IDirectDraw4) -> ok
+    0.000 [0728] DirectDraw object released: the Glide session ends
+    0.000 [0728] DirectDrawEnumerateA: one device, the primary display (Glide)
+    0.000 [0728] DirectDrawCreate(guid 00000000) -> translator
+    0.000 [0728] DD QueryInterface(IDirectDraw4) -> ok
+    0.000 [0728] GetCaps(hal 0006FB14, hel 00000000)
+    0.000 [0728] DD QueryInterface(IDirect3D3) -> ok
+    0.000 [0728] EnumDisplayModes(flags 0): 10 modes at 16 bpp
+    0.000 [0728] D3D3::EnumDevices: the Glide HAL device
+    0.000 [0728] DirectDraw object released: the Glide session ends
+    0.140 [0728] DirectDrawCreate(guid 00000000) -> translator
+    0.140 [0728] DD QueryInterface(IDirectDraw4) -> ok
+    0.140 [0728] DirectDraw object released: the Glide session ends
+    0.140 [0728] DirectDrawCreate(guid 00000000) -> translator
+    0.140 [0728] DD QueryInterface(IDirectDraw4) -> ok
+    0.140 [0728] GetCaps(hal 0006FB90, hel 00000000)
+    0.140 [0728] SetCooperativeLevel(hwnd 007400D0, flags 51)
+    0.140 [0728] EnumDisplayModes(flags 0): 10 modes at 16 bpp
+    0.140 [0728] SetCooperativeLevel(hwnd 007400D0, flags 8)
+    0.218 [0728] SetCooperativeLevel(hwnd 007400D0, flags 51)
+    0.218 [0728] SetCooperativeLevel(hwnd 007400D0, flags 8)
+    0.218 [0728] SetCooperativeLevel(hwnd 007400D0, flags 51)
+    0.218 [0728] SetDisplayMode(640x480x16 @0, flags 0), cooperative level 51
+    0.281 [0728] real ddraw: C:\WINDOWS\system32\ddraw.dll -> 73760000
+    5.515 [0728] Glide OPEN 640x480@120Hz 16 bpp ctx 69363574: 2 TMU, UMA on, align 16, texture pool 0..3e6eff0 (63931 KB);  CHROMARANGE TEXCHROMA TEXMIRROR TEXUMA PALETTE6666 FOGCOORD SURFACE COMMAND_TRANSPORT TEXTUREBUFFER GETGAMMA GETREGISTRY ALPHAFOG PIXEXT COMBINE TEXFMT RETRO3DFX_PARTIALROW RETRO3DFX_SLIAA_GUARD RETRO3DFX_AA_TRACE 
+    5.515 [0728] CreateSurface primary 640x480 caps 1000c238 flags 21 fmt 40/16 bpp f800/7e0/1f/0
+    5.578 [0728] shadow: GetWriteWatch: only written pages are scanned
+    5.578 [0728] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17880000 pitch 1280
+    5.578 [0728] GetAttachedSurface(caps 4) on primary -> back
+    5.578 [0728] Lock back 640x480 rect (all) 0,0-0,0 flags 1 -> 17920000 pitch 1280
+    5.578 [0728] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17880000 pitch 1280
+    5.578 [0728] Lock back 640x480 rect (all) 0,0-0,0 flags 1 -> 17920000 pitch 1280
+    5.593 [0728] Lock back 640x480 rect (all) 0,0-0,0 flags 1 -> 17920000 pitch 1280
+    5.593 [0728] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17880000 pitch 1280
+    5.609 [0728] gamma: 256 entries loaded (red 0..255)
+    5.609 [0728] SetGammaRamp(flags 0): red 0..65535
+    5.734 [0728] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17880000 pitch 1280
+    5.734 [0728] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17880000 pitch 1280
+    5.734 [0728] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17880000 pitch 1280
+    5.734 [0728] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17880000 pitch 1280
+    5.734 [0728] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17880000 pitch 1280
+    5.734 [0728] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17880000 pitch 1280
+    5.734 [0728] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17880000 pitch 1280
+    5.734 [0728] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17880000 pitch 1280
+    5.734 [0728] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17880000 pitch 1280
+    5.734 [0728] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17880000 pitch 1280
+    5.734 [0728] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17880000 pitch 1280
+    5.750 [0728] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17880000 pitch 1280
+    5.750 [0728] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17880000 pitch 1280
+    5.750 [0728] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17880000 pitch 1280
+    5.750 [0728] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17880000 pitch 1280
+    5.765 [0728] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17880000 pitch 1280
+    5.765 [0728] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17880000 pitch 1280
+    5.765 [0728] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17880000 pitch 1280
+    5.781 [0728] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17880000 pitch 1280
+    5.781 [0728] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17880000 pitch 1280
+    5.781 [0728] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17880000 pitch 1280
+    5.796 [0728] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17880000 pitch 1280
+    5.796 [0728] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17880000 pitch 1280
+    5.796 [0728] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17880000 pitch 1280
+    5.812 [0728] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17880000 pitch 1280
+    5.812 [0728] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17880000 pitch 1280
+    5.812 [0728] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17880000 pitch 1280
+    5.828 [0728] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17880000 pitch 1280
+    5.828 [0728] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17880000 pitch 1280
+    5.828 [0728] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17880000 pitch 1280
+    5.843 [0728] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17880000 pitch 1280
+    5.843 [0728] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17880000 pitch 1280
+    5.843 [0728] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17880000 pitch 1280
+    5.859 [0728] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17880000 pitch 1280
+    5.859 [0728] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17880000 pitch 1280
+    5.859 [0728] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17880000 pitch 1280
+    5.875 [0728] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17880000 pitch 1280
+    5.875 [0728] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17880000 pitch 1280
+    5.875 [0728] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17880000 pitch 1280
+    5.875 [0728] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17880000 pitch 1280
+    5.890 [0728] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17880000 pitch 1280
+    5.890 [0728] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17880000 pitch 1280
+   25.640 [0728] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17880000 pitch 1280
+   26.906 [0728] snapshot: C:\RETRO_AGENT\ddglide_000.bmp (front buffer 640x480, frame 0)
+   40.375 [0728] gamma: 256 entries loaded (red 0..255)
+   40.375 [0728] SetGammaRamp(flags 0): red 0..65535
+   44.406 [0728] snapshot: C:\RETRO_AGENT\ddglide_001.bmp (front buffer 640x480, frame 0)
+   45.656 [0728] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17880000 pitch 1280
+   54.406 [0728] gamma: 256 entries loaded (red 0..255)
+   54.406 [0728] SetGammaRamp(flags 0): red 0..65535
+   54.531 [0324] DirectDrawCreateEx -> real (DirectDraw 7 is not translated)
+   54.531 [0324] forward AcquireDDThreadLock -> real ddraw 7376475A
+   54.531 [0324] forward ReleaseDDThreadLock -> real ddraw 73764789
+   54.531 [0324] DirectDrawCreateEx -> real (DirectDraw 7 is not translated)
+   54.546 [0728] DirectDrawCreate(guid 00000000) -> real (quartz.dll)
+   66.718 [0728] gamma: 256 entries loaded (red 0..255)
+   66.718 [0728] SetGammaRamp(flags 0): red 0..65535
+   71.718 [0728] snapshot: C:\RETRO_AGENT\ddglide_002.bmp (front buffer 640x480, frame 0)
+   76.859 [0728] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17880000 pitch 1280
+   84.593 [0728] gamma: 256 entries loaded (red 0..255)
+   84.593 [0728] SetGammaRamp(flags 0): red 0..65535
+   86.718 [0728] snapshot: C:\RETRO_AGENT\ddglide_003.bmp (front buffer 640x480, frame 0)
+   98.484 [0728] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17880000 pitch 1280
+   99.078 [0728] FlipToGDISurface (Glide open: no change)
+   99.078 [0728] FlipToGDISurface (Glide open: no change)
+   99.078 [0728] RestoreDisplayMode
+   99.078 [0728] Glide CLOSE (RestoreDisplayMode): 0 swaps, 0 draws, 0 triangles, 0 downloads (0 KB), 0 evictions
+   99.375 [0728] SetCooperativeLevel(hwnd 007400D0, flags 8)
+   99.375 [0728] DirectDraw object released: the Glide session ends
+   99.375 [0728] DirectDrawCreate(guid 00000000) -> translator
+   99.375 [0728] DD QueryInterface(IDirectDraw4) -> ok
+   99.375 [0728] DirectDraw object released: the Glide session ends
+   99.375 [0728] DirectDrawCreate(guid 00000000) -> translator
+   99.375 [0728] DD QueryInterface(IDirectDraw4) -> ok
+   99.375 [0728] GetCaps(hal 0006FB90, hel 00000000)
+   99.375 [0728] SetCooperativeLevel(hwnd 007400D0, flags 51)
+   99.375 [0728] EnumDisplayModes(flags 0): 10 modes at 16 bpp
+   99.375 [0728] SetCooperativeLevel(hwnd 007400D0, flags 8)
+   99.375 [0728] SetCooperativeLevel(hwnd 007400D0, flags 51)
+   99.375 [0728] SetCooperativeLevel(hwnd 007400D0, flags 8)
+   99.375 [0728] SetCooperativeLevel(hwnd 007400D0, flags 51)
+   99.375 [0728] SetDisplayMode(1024x768x16 @0, flags 0), cooperative level 51
+   99.390 [0728] render auto: 1280x960 (the largest 1024:768 mode the driver lists at >= min(85 Hz, the game mode's rate))
+  101.203 [0728] gamma: 256 entries loaded (red 0..255)
+  101.203 [0728] Glide renders the game's 1024x768 at 1280x960 (x1.250, x1.250)
+  101.203 [0728] Glide OPEN 1280x960@85Hz 32 bpp ctx 69363574: 2 TMU, UMA on, align 16, texture pool 0..3b26ff0 (60571 KB);  CHROMARANGE TEXCHROMA TEXMIRROR TEXUMA PALETTE6666 FOGCOORD SURFACE COMMAND_TRANSPORT TEXTUREBUFFER GETGAMMA GETREGISTRY ALPHAFOG PIXEXT COMBINE TEXFMT RETRO3DFX_PARTIALROW RETRO3DFX_SLIAA_GUARD RETRO3DFX_AA_TRACE 
+  101.203 [0728] CreateSurface primary 1024x768 caps 1000e238 flags 21 fmt 40/16 bpp f800/7e0/1f/0
+  101.218 [0728] GetAttachedSurface(caps 4) on primary -> back
+  101.468 [0728] DD QueryInterface(IDirect3D3) -> ok
+  101.468 [0728] GetCaps(hal 0006FA30, hel 0006FBAC)
+  101.468 [0728] CreateSurface Z 1024x768 caps 10024000 flags 1007 fmt 400/16 bpp 0/ffff/0/0
+  101.468 [0728] AddAttachedSurface: Z on the back surface
+  101.468 [0728] D3D3::CreateDevice(HAL, target 0008C5FC)
+  101.468 [0728] Device3 created: target back 1024x768, Z on, Glide open
+  101.468 [0728] Viewport 0,0 1024x768 z 0..1
+  101.468 [0728] D3D3::CreateMaterial
+  101.468 [0728] Device3::EnumTextureFormats: 565, 1555, 4444
+  101.468 [0728] CreateSurface texture 256x256 caps 14005000 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] GetAvailableVidMem(caps 14005000): 62025712 of 62025712 bytes free
+  101.468 [0728] CreateSurface texture 1x1 caps 1800 flags 1007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 1x1 caps 14005000 flags 101007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] Texture2::Load 1x1
+  101.468 [0728] GetAvailableVidMem(caps 14005000): 62025704 of 62025712 bytes free
+  101.468 [0728] GetAvailableVidMem(caps 14005000): 62025712 of 62025712 bytes free
+  101.468 [0728] CreateSurface texture 1x2 caps 1800 flags 1007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 1x2 caps 14005000 flags 101007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] Texture2::Load 1x2
+  101.468 [0728] GetAvailableVidMem(caps 14005000): 62025696 of 62025712 bytes free
+  101.468 [0728] GetAvailableVidMem(caps 14005000): 62025712 of 62025712 bytes free
+  101.468 [0728] CreateSurface texture 1x4 caps 1800 flags 1007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 1x4 caps 14005000 flags 101007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] Texture2::Load 1x4
+  101.468 [0728] GetAvailableVidMem(caps 14005000): 62025680 of 62025712 bytes free
+  101.468 [0728] GetAvailableVidMem(caps 14005000): 62025712 of 62025712 bytes free
+  101.468 [0728] CreateSurface texture 1x8 caps 1800 flags 1007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 1x8 caps 14005000 flags 101007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] Texture2::Load 1x8
+  101.468 [0728] GetAvailableVidMem(caps 14005000): 62025648 of 62025712 bytes free
+  101.468 [0728] GetAvailableVidMem(caps 14005000): 62025712 of 62025712 bytes free
+  101.468 [0728] CreateSurface texture 1x16 caps 1800 flags 1007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 1x16 caps 14005000 flags 101007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] Texture2::Load 1x16
+  101.468 [0728] GetAvailableVidMem(caps 14005000): 62025584 of 62025712 bytes free
+  101.468 [0728] GetAvailableVidMem(caps 14005000): 62025712 of 62025712 bytes free
+  101.468 [0728] CreateSurface texture 1x32 caps 1800 flags 1007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 1x32 caps 14005000 flags 101007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] Texture2::Load 1x32
+  101.468 [0728] GetAvailableVidMem(caps 14005000): 62025456 of 62025712 bytes free
+  101.468 [0728] GetAvailableVidMem(caps 14005000): 62025712 of 62025712 bytes free
+  101.468 [0728] CreateSurface texture 1x64 caps 1800 flags 1007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 1x64 caps 14005000 flags 101007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] Texture2::Load 1x64
+  101.468 [0728] GetAvailableVidMem(caps 14005000): 62025200 of 62025712 bytes free
+  101.468 [0728] GetAvailableVidMem(caps 14005000): 62025712 of 62025712 bytes free
+  101.468 [0728] CreateSurface texture 1x128 caps 1800 flags 1007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 1x128 caps 14005000 flags 101007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] Texture2::Load 1x128
+  101.468 [0728] GetAvailableVidMem(caps 14005000): 62024688 of 62025712 bytes free
+  101.468 [0728] GetAvailableVidMem(caps 14005000): 62025712 of 62025712 bytes free
+  101.468 [0728] CreateSurface texture 1x256 caps 1800 flags 1007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 1x256 caps 14005000 flags 101007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] Texture2::Load 1x256
+  101.468 [0728] GetAvailableVidMem(caps 14005000): 62023664 of 62025712 bytes free
+  101.468 [0728] GetAvailableVidMem(caps 14005000): 62025712 of 62025712 bytes free
+  101.468 [0728] CreateSurface texture 2x1 caps 1800 flags 1007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 2x1 caps 14005000 flags 101007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] Texture2::Load 2x1
+  101.468 [0728] GetAvailableVidMem(caps 14005000): 62025704 of 62025712 bytes free
+  101.468 [0728] GetAvailableVidMem(caps 14005000): 62025712 of 62025712 bytes free
+  101.468 [0728] CreateSurface texture 2x2 caps 1800 flags 1007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 2x2 caps 14005000 flags 101007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] Texture2::Load 2x2
+  101.468 [0728] GetAvailableVidMem(caps 14005000): 62025696 of 62025712 bytes free
+  101.468 [0728] GetAvailableVidMem(caps 14005000): 62025712 of 62025712 bytes free
+  101.468 [0728] CreateSurface texture 2x4 caps 1800 flags 1007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 2x4 caps 14005000 flags 101007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] Texture2::Load 2x4
+  101.468 [0728] GetAvailableVidMem(caps 14005000): 62025680 of 62025712 bytes free
+  101.468 [0728] GetAvailableVidMem(caps 14005000): 62025712 of 62025712 bytes free
+  101.468 [0728] CreateSurface texture 2x8 caps 1800 flags 1007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 2x8 caps 14005000 flags 101007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] Texture2::Load 2x8
+  101.468 [0728] GetAvailableVidMem(caps 14005000): 62025648 of 62025712 bytes free
+  101.468 [0728] GetAvailableVidMem(caps 14005000): 62025712 of 62025712 bytes free
+  101.468 [0728] CreateSurface texture 2x16 caps 1800 flags 1007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 2x16 caps 14005000 flags 101007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] Texture2::Load 2x16
+  101.468 [0728] GetAvailableVidMem(caps 14005000): 62025584 of 62025712 bytes free
+  101.468 [0728] GetAvailableVidMem(caps 14005000): 62025712 of 62025712 bytes free
+  101.468 [0728] CreateSurface texture 2x32 caps 1800 flags 1007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 2x32 caps 14005000 flags 101007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] Texture2::Load 2x32
+  101.468 [0728] GetAvailableVidMem(caps 14005000): 62025456 of 62025712 bytes free
+  101.468 [0728] GetAvailableVidMem(caps 14005000): 62025712 of 62025712 bytes free
+  101.468 [0728] CreateSurface texture 2x64 caps 1800 flags 1007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 2x64 caps 14005000 flags 101007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] Texture2::Load 2x64
+  101.468 [0728] GetAvailableVidMem(caps 14005000): 62025200 of 62025712 bytes free
+  101.468 [0728] CreateSurface texture 2x128 caps 1800 flags 1007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 2x128 caps 14005000 flags 101007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 2x256 caps 1800 flags 1007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 2x256 caps 14005000 flags 101007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 4x1 caps 1800 flags 1007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 4x1 caps 14005000 flags 101007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 4x2 caps 1800 flags 1007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 4x2 caps 14005000 flags 101007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 4x4 caps 1800 flags 1007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 4x4 caps 14005000 flags 101007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 4x8 caps 1800 flags 1007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 4x8 caps 14005000 flags 101007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 4x16 caps 1800 flags 1007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 4x16 caps 14005000 flags 101007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 4x32 caps 1800 flags 1007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 4x32 caps 14005000 flags 101007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 4x64 caps 1800 flags 1007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 4x64 caps 14005000 flags 101007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 4x128 caps 1800 flags 1007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 4x128 caps 14005000 flags 101007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 4x256 caps 1800 flags 1007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 4x256 caps 14005000 flags 101007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 8x1 caps 1800 flags 1007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 8x1 caps 14005000 flags 101007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 8x2 caps 1800 flags 1007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 8x2 caps 14005000 flags 101007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 8x4 caps 1800 flags 1007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 8x4 caps 14005000 flags 101007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 8x8 caps 1800 flags 1007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 8x8 caps 14005000 flags 101007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 8x16 caps 1800 flags 1007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 8x16 caps 14005000 flags 101007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 8x32 caps 1800 flags 1007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 8x32 caps 14005000 flags 101007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 8x64 caps 1800 flags 1007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 8x64 caps 14005000 flags 101007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 8x128 caps 1800 flags 1007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 8x128 caps 14005000 flags 101007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 8x256 caps 1800 flags 1007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 8x256 caps 14005000 flags 101007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 16x1 caps 1800 flags 1007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 16x1 caps 14005000 flags 101007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 16x2 caps 1800 flags 1007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 16x2 caps 14005000 flags 101007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 16x4 caps 1800 flags 1007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 16x4 caps 14005000 flags 101007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 16x8 caps 1800 flags 1007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 16x8 caps 14005000 flags 101007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 16x16 caps 1800 flags 1007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 16x16 caps 14005000 flags 101007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 16x32 caps 1800 flags 1007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 16x32 caps 14005000 flags 101007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 16x64 caps 1800 flags 1007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 16x64 caps 14005000 flags 101007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 16x128 caps 1800 flags 1007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 16x128 caps 14005000 flags 101007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 16x256 caps 1800 flags 1007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 16x256 caps 14005000 flags 101007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 32x1 caps 1800 flags 1007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 32x1 caps 14005000 flags 101007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 32x2 caps 1800 flags 1007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 32x2 caps 14005000 flags 101007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 32x4 caps 1800 flags 1007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 32x4 caps 14005000 flags 101007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 32x8 caps 1800 flags 1007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 32x8 caps 14005000 flags 101007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 32x16 caps 1800 flags 1007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 32x16 caps 14005000 flags 101007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 32x32 caps 1800 flags 1007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 32x32 caps 14005000 flags 101007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 32x64 caps 1800 flags 1007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 32x64 caps 14005000 flags 101007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 32x128 caps 1800 flags 1007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 32x128 caps 14005000 flags 101007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 32x256 caps 1800 flags 1007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 32x256 caps 14005000 flags 101007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 64x1 caps 1800 flags 1007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 64x1 caps 14005000 flags 101007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 64x2 caps 1800 flags 1007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 64x2 caps 14005000 flags 101007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 64x4 caps 1800 flags 1007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 64x4 caps 14005000 flags 101007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 64x8 caps 1800 flags 1007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 64x8 caps 14005000 flags 101007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 64x16 caps 1800 flags 1007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 64x16 caps 14005000 flags 101007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 64x32 caps 1800 flags 1007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 64x32 caps 14005000 flags 101007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 64x64 caps 1800 flags 1007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 64x64 caps 14005000 flags 101007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 64x128 caps 1800 flags 1007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 64x128 caps 14005000 flags 101007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 64x256 caps 1800 flags 1007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 64x256 caps 14005000 flags 101007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 128x1 caps 1800 flags 1007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 128x1 caps 14005000 flags 101007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 128x2 caps 1800 flags 1007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 128x2 caps 14005000 flags 101007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 128x4 caps 1800 flags 1007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 128x4 caps 14005000 flags 101007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 128x8 caps 1800 flags 1007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 128x8 caps 14005000 flags 101007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 128x16 caps 1800 flags 1007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 128x16 caps 14005000 flags 101007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 128x32 caps 1800 flags 1007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 128x32 caps 14005000 flags 101007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 128x64 caps 1800 flags 1007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 128x64 caps 14005000 flags 101007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 128x128 caps 1800 flags 1007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 128x128 caps 14005000 flags 101007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 128x256 caps 1800 flags 1007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 128x256 caps 14005000 flags 101007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 256x1 caps 1800 flags 1007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 256x1 caps 14005000 flags 101007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 256x2 caps 1800 flags 1007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 256x2 caps 14005000 flags 101007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 256x4 caps 1800 flags 1007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 256x4 caps 14005000 flags 101007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 256x8 caps 1800 flags 1007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 256x8 caps 14005000 flags 101007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 256x16 caps 1800 flags 1007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 256x16 caps 14005000 flags 101007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 256x32 caps 1800 flags 1007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 256x32 caps 14005000 flags 101007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 256x64 caps 1800 flags 1007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 256x64 caps 14005000 flags 101007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 256x128 caps 1800 flags 1007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 256x128 caps 14005000 flags 101007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 256x256 caps 1800 flags 1007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 256x256 caps 14005000 flags 101007 fmt 41/16 bpp f00/f0/f/f000
+  101.468 [0728] CreateSurface texture 1x1 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 1x1 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 1x2 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 1x2 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 1x4 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 1x4 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 1x8 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 1x8 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 1x16 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 1x16 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 1x32 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 1x32 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 1x64 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 1x64 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 1x128 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 1x128 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 1x256 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 1x256 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 2x1 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 2x1 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 2x2 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 2x2 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 2x4 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 2x4 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 2x8 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 2x8 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 2x16 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 2x16 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 2x32 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 2x32 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 2x64 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 2x64 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 2x128 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 2x128 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 2x256 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 2x256 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 4x1 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 4x1 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 4x2 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 4x2 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 4x4 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 4x4 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 4x8 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 4x8 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 4x16 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 4x16 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 4x32 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 4x32 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 4x64 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 4x64 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 4x128 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 4x128 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 4x256 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 4x256 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 8x1 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 8x1 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 8x2 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 8x2 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 8x4 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 8x4 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 8x8 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 8x8 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 8x16 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 8x16 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 8x32 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 8x32 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 8x64 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 8x64 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 8x128 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 8x128 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 8x256 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 8x256 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 16x1 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 16x1 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 16x2 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 16x2 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 16x4 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 16x4 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 16x8 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 16x8 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 16x16 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 16x16 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 16x32 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 16x32 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 16x64 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 16x64 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 16x128 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 16x128 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 16x256 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 16x256 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 32x1 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 32x1 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 32x2 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 32x2 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 32x4 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 32x4 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 32x8 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 32x8 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 32x16 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 32x16 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 32x32 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 32x32 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 32x64 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 32x64 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 32x128 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 32x128 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 32x256 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 32x256 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 64x1 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 64x1 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 64x2 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 64x2 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 64x4 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 64x4 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 64x8 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 64x8 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 64x16 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 64x16 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 64x32 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 64x32 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 64x64 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 64x64 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 64x128 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 64x128 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 64x256 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 64x256 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 128x1 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 128x1 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 128x2 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 128x2 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 128x4 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 128x4 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 128x8 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 128x8 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 128x16 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 128x16 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 128x32 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 128x32 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 128x64 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 128x64 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 128x128 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 128x128 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 128x256 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 128x256 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 256x1 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 256x1 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 256x2 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 256x2 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 256x4 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 256x4 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 256x8 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 256x8 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 256x16 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 256x16 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 256x32 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 256x32 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 256x64 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 256x64 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 256x128 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 256x128 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.468 [0728] CreateSurface texture 256x256 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 256x256 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 1x1 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 1x1 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 1x2 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 1x2 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 1x4 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 1x4 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 1x8 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 1x8 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 1x16 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 1x16 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 1x32 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 1x32 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 1x64 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 1x64 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 1x128 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 1x128 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 1x256 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 1x256 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 2x1 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 2x1 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 2x2 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 2x2 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 2x4 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 2x4 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 2x8 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 2x8 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 2x16 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 2x16 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 2x32 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 2x32 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 2x64 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 2x64 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 2x128 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 2x128 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 2x256 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 2x256 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 4x1 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 4x1 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 4x2 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 4x2 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 4x4 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 4x4 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 4x8 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 4x8 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 4x16 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 4x16 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 4x32 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 4x32 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 4x64 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 4x64 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 4x128 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 4x128 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 4x256 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 4x256 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 8x1 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 8x1 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 8x2 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 8x2 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 8x4 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 8x4 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 8x8 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 8x8 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 8x16 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 8x16 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 8x32 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 8x32 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 8x64 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 8x64 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 8x128 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 8x128 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 8x256 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 8x256 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 16x1 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 16x1 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 16x2 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 16x2 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 16x4 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 16x4 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 16x8 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 16x8 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 16x16 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 16x16 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 16x32 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 16x32 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 16x64 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 16x64 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 16x128 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 16x128 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 16x256 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 16x256 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 32x1 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 32x1 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 32x2 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 32x2 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 32x4 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 32x4 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 32x8 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 32x8 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 32x16 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 32x16 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 32x32 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 32x32 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 32x64 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 32x64 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 32x128 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 32x128 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 32x256 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 32x256 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 64x1 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 64x1 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 64x2 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 64x2 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 64x4 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 64x4 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 64x8 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 64x8 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 64x16 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 64x16 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 64x32 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 64x32 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 64x64 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 64x64 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 64x128 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 64x128 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 64x256 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 64x256 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 128x1 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 128x1 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 128x2 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 128x2 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 128x4 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 128x4 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 128x8 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 128x8 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 128x16 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 128x16 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 128x32 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 128x32 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 128x64 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 128x64 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 128x128 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 128x128 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 128x256 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 128x256 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 256x1 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 256x1 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 256x2 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 256x2 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 256x4 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 256x4 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 256x8 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 256x8 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 256x16 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 256x16 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 256x32 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 256x32 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 256x64 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 256x64 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 256x128 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 256x128 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 256x256 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 256x256 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.484 [0728] CreateSurface texture 1x1 caps 1800 flags 1007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 1x1 caps 14005000 flags 101007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 1x2 caps 1800 flags 1007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 1x2 caps 14005000 flags 101007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 1x4 caps 1800 flags 1007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 1x4 caps 14005000 flags 101007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 1x8 caps 1800 flags 1007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 1x8 caps 14005000 flags 101007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 1x16 caps 1800 flags 1007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 1x16 caps 14005000 flags 101007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 1x32 caps 1800 flags 1007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 1x32 caps 14005000 flags 101007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 1x64 caps 1800 flags 1007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 1x64 caps 14005000 flags 101007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 1x128 caps 1800 flags 1007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 1x128 caps 14005000 flags 101007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 1x256 caps 1800 flags 1007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 1x256 caps 14005000 flags 101007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 2x1 caps 1800 flags 1007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 2x1 caps 14005000 flags 101007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 2x2 caps 1800 flags 1007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 2x2 caps 14005000 flags 101007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 2x4 caps 1800 flags 1007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 2x4 caps 14005000 flags 101007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 2x8 caps 1800 flags 1007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 2x8 caps 14005000 flags 101007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 2x16 caps 1800 flags 1007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 2x16 caps 14005000 flags 101007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 2x32 caps 1800 flags 1007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 2x32 caps 14005000 flags 101007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 2x64 caps 1800 flags 1007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 2x64 caps 14005000 flags 101007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 2x128 caps 1800 flags 1007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 2x128 caps 14005000 flags 101007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 2x256 caps 1800 flags 1007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 2x256 caps 14005000 flags 101007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 4x1 caps 1800 flags 1007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 4x1 caps 14005000 flags 101007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 4x2 caps 1800 flags 1007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 4x2 caps 14005000 flags 101007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 4x4 caps 1800 flags 1007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 4x4 caps 14005000 flags 101007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 4x8 caps 1800 flags 1007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 4x8 caps 14005000 flags 101007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 4x16 caps 1800 flags 1007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 4x16 caps 14005000 flags 101007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 4x32 caps 1800 flags 1007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 4x32 caps 14005000 flags 101007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 4x64 caps 1800 flags 1007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 4x64 caps 14005000 flags 101007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 4x128 caps 1800 flags 1007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 4x128 caps 14005000 flags 101007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 4x256 caps 1800 flags 1007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 4x256 caps 14005000 flags 101007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 8x1 caps 1800 flags 1007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 8x1 caps 14005000 flags 101007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 8x2 caps 1800 flags 1007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 8x2 caps 14005000 flags 101007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 8x4 caps 1800 flags 1007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 8x4 caps 14005000 flags 101007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 8x8 caps 1800 flags 1007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 8x8 caps 14005000 flags 101007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 8x16 caps 1800 flags 1007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 8x16 caps 14005000 flags 101007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 8x32 caps 1800 flags 1007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 8x32 caps 14005000 flags 101007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 8x64 caps 1800 flags 1007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 8x64 caps 14005000 flags 101007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 8x128 caps 1800 flags 1007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 8x128 caps 14005000 flags 101007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 8x256 caps 1800 flags 1007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 8x256 caps 14005000 flags 101007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 16x1 caps 1800 flags 1007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 16x1 caps 14005000 flags 101007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 16x2 caps 1800 flags 1007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 16x2 caps 14005000 flags 101007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 16x4 caps 1800 flags 1007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 16x4 caps 14005000 flags 101007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 16x8 caps 1800 flags 1007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 16x8 caps 14005000 flags 101007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 16x16 caps 1800 flags 1007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 16x16 caps 14005000 flags 101007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 16x32 caps 1800 flags 1007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 16x32 caps 14005000 flags 101007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 16x64 caps 1800 flags 1007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 16x64 caps 14005000 flags 101007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 16x128 caps 1800 flags 1007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 16x128 caps 14005000 flags 101007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 16x256 caps 1800 flags 1007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 16x256 caps 14005000 flags 101007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 32x1 caps 1800 flags 1007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 32x1 caps 14005000 flags 101007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 32x2 caps 1800 flags 1007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 32x2 caps 14005000 flags 101007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 32x4 caps 1800 flags 1007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 32x4 caps 14005000 flags 101007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 32x8 caps 1800 flags 1007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 32x8 caps 14005000 flags 101007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 32x16 caps 1800 flags 1007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 32x16 caps 14005000 flags 101007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 32x32 caps 1800 flags 1007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 32x32 caps 14005000 flags 101007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 32x64 caps 1800 flags 1007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 32x64 caps 14005000 flags 101007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 32x128 caps 1800 flags 1007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 32x128 caps 14005000 flags 101007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 32x256 caps 1800 flags 1007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 32x256 caps 14005000 flags 101007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 64x1 caps 1800 flags 1007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 64x1 caps 14005000 flags 101007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 64x2 caps 1800 flags 1007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 64x2 caps 14005000 flags 101007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 64x4 caps 1800 flags 1007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 64x4 caps 14005000 flags 101007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 64x8 caps 1800 flags 1007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 64x8 caps 14005000 flags 101007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 64x16 caps 1800 flags 1007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 64x16 caps 14005000 flags 101007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 64x32 caps 1800 flags 1007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 64x32 caps 14005000 flags 101007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 64x64 caps 1800 flags 1007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 64x64 caps 14005000 flags 101007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 64x128 caps 1800 flags 1007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 64x128 caps 14005000 flags 101007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 64x256 caps 1800 flags 1007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 64x256 caps 14005000 flags 101007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 128x1 caps 1800 flags 1007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 128x1 caps 14005000 flags 101007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 128x2 caps 1800 flags 1007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 128x2 caps 14005000 flags 101007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 128x4 caps 1800 flags 1007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 128x4 caps 14005000 flags 101007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 128x8 caps 1800 flags 1007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 128x8 caps 14005000 flags 101007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 128x16 caps 1800 flags 1007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 128x16 caps 14005000 flags 101007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 128x32 caps 1800 flags 1007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 128x32 caps 14005000 flags 101007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 128x64 caps 1800 flags 1007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 128x64 caps 14005000 flags 101007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 128x128 caps 1800 flags 1007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 128x128 caps 14005000 flags 101007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 128x256 caps 1800 flags 1007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 128x256 caps 14005000 flags 101007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 256x1 caps 1800 flags 1007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 256x1 caps 14005000 flags 101007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 256x2 caps 1800 flags 1007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 256x2 caps 14005000 flags 101007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 256x4 caps 1800 flags 1007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 256x4 caps 14005000 flags 101007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 256x8 caps 1800 flags 1007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 256x8 caps 14005000 flags 101007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 256x16 caps 1800 flags 1007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 256x16 caps 14005000 flags 101007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 256x32 caps 1800 flags 1007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 256x32 caps 14005000 flags 101007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 256x64 caps 1800 flags 1007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 256x64 caps 14005000 flags 101007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 256x128 caps 1800 flags 1007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 256x128 caps 14005000 flags 101007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 256x256 caps 1800 flags 1007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.484 [0728] CreateSurface texture 256x256 caps 14005000 flags 101007 fmt 41/16 bpp 7c00/3e0/1f/8000
+  101.625 [0728] gamma: 256 entries loaded (red 0..255)
+  101.625 [0728] SetGammaRamp(flags 0): red 0..65535
+  101.671 [0728] CreateSurface texture 64x64 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.671 [0728] CreateSurface texture 64x64 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.671 [0728] CreateSurface texture 64x64 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.671 [0728] CreateSurface texture 64x64 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.671 [0728] CreateSurface texture 64x64 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.671 [0728] CreateSurface texture 64x64 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.671 [0728] CreateSurface texture 64x64 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.671 [0728] CreateSurface texture 64x64 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.671 [0728] CreateSurface texture 64x64 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.671 [0728] CreateSurface texture 64x64 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.671 [0728] CreateSurface texture 64x64 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.671 [0728] CreateSurface texture 64x64 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.671 [0728] CreateSurface texture 64x64 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.671 [0728] CreateSurface texture 64x64 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.671 [0728] CreateSurface texture 64x64 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.671 [0728] CreateSurface texture 64x64 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.671 [0728] CreateSurface texture 16x16 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.671 [0728] CreateSurface texture 16x16 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.671 [0728] state: 1 tex (stage ops c2/4 a1/1 args 2,0 / 2,1), blend 0 5>6, atest 0, fog 0, z 1 func 8 write 1, cull 3, dither 0
+  101.671 [0728] CreateSurface texture 16x16 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.671 [0728] CreateSurface texture 16x16 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.671 [0728] state: 2 tex (stage ops c2/4 a1/1 args 2,0 / 2,1), blend 0 5>6, atest 0, fog 0, z 1 func 8 write 1, cull 3, dither 0
+  101.671 [0728] state: 1 tex (stage ops c4/1 a3/1 args 2,0 / 2,1), blend 0 5>6, atest 0, fog 0, z 1 func 8 write 1, cull 3, dither 0
+  101.671 [0728] state: 2 tex (stage ops c2/4 a1/1 args 2,0 / 2,1), blend 0 5>6, atest 0, fog 0, z 1 func 8 write 1, cull 3, dither 0
+  101.671 [0728] state: 1 tex (stage ops c4/1 a3/1 args 2,0 / 2,1), blend 0 5>6, atest 0, fog 0, z 1 func 8 write 1, cull 3, dither 0
+  101.671 [0728] state: 2 tex (stage ops c2/4 a1/1 args 2,0 / 2,1), blend 0 5>6, atest 0, fog 0, z 1 func 8 write 1, cull 3, dither 0
+  101.671 [0728] state: 1 tex (stage ops c4/1 a3/1 args 2,0 / 2,1), blend 0 5>6, atest 0, fog 0, z 1 func 8 write 1, cull 3, dither 0
+  101.671 [0728] CreateSurface texture 32x32 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.671 [0728] CreateSurface texture 32x32 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.671 [0728] state: 2 tex (stage ops c2/4 a1/1 args 2,0 / 2,1), blend 0 5>6, atest 0, fog 0, z 1 func 8 write 1, cull 3, dither 0
+  101.671 [0728] state: 1 tex (stage ops c4/1 a3/1 args 2,0 / 2,1), blend 0 5>6, atest 0, fog 0, z 1 func 8 write 1, cull 3, dither 0
+  101.671 [0728] state: 2 tex (stage ops c2/4 a1/1 args 2,0 / 2,1), blend 0 5>6, atest 0, fog 0, z 1 func 8 write 1, cull 3, dither 0
+  101.671 [0728] CreateSurface texture 32x64 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.671 [0728] CreateSurface texture 32x64 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.671 [0728] CreateSurface texture 32x32 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.671 [0728] CreateSurface texture 32x32 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.671 [0728] CreateSurface texture 32x32 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.671 [0728] CreateSurface texture 32x32 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.671 [0728] CreateSurface texture 32x32 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.671 [0728] CreateSurface texture 32x32 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.671 [0728] CreateSurface texture 32x32 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.671 [0728] CreateSurface texture 32x32 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.671 [0728] CreateSurface texture 16x32 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.671 [0728] CreateSurface texture 16x32 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.687 [0728] CreateSurface texture 32x32 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.687 [0728] CreateSurface texture 32x32 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.687 [0728] CreateSurface texture 64x64 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.687 [0728] CreateSurface texture 64x64 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.687 [0728] CreateSurface texture 32x32 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.687 [0728] CreateSurface texture 32x32 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.687 [0728] CreateSurface texture 32x32 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.687 [0728] CreateSurface texture 32x32 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.687 [0728] CreateSurface texture 16x16 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.687 [0728] CreateSurface texture 16x16 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.687 [0728] CreateSurface texture 32x32 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.687 [0728] CreateSurface texture 32x32 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.687 [0728] CreateSurface texture 16x32 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.687 [0728] CreateSurface texture 16x32 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.687 [0728] CreateSurface texture 64x64 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.687 [0728] CreateSurface texture 64x64 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.687 [0728] CreateSurface texture 32x128 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.687 [0728] CreateSurface texture 32x128 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.687 [0728] CreateSurface texture 16x64 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.687 [0728] CreateSurface texture 16x64 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.687 [0728] state: 1 tex (stage ops c4/1 a3/1 args 2,0 / 2,1), blend 0 5>6, atest 0, fog 0, z 1 func 8 write 1, cull 3, dither 0
+  101.687 [0728] state: 2 tex (stage ops c2/4 a1/1 args 2,0 / 2,1), blend 0 5>6, atest 0, fog 0, z 1 func 8 write 1, cull 3, dither 0
+  101.687 [0728] state: 1 tex (stage ops c4/1 a3/1 args 2,0 / 2,1), blend 0 5>6, atest 0, fog 0, z 1 func 8 write 1, cull 3, dither 0
+  101.687 [0728] state: 2 tex (stage ops c2/4 a1/1 args 2,0 / 2,1), blend 0 5>6, atest 0, fog 0, z 1 func 8 write 1, cull 3, dither 0
+  101.687 [0728] CreateSurface texture 32x32 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.687 [0728] CreateSurface texture 32x32 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.687 [0728] CreateSurface texture 16x32 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.687 [0728] CreateSurface texture 16x32 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.687 [0728] CreateSurface texture 32x32 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.687 [0728] CreateSurface texture 32x32 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.687 [0728] CreateSurface texture 64x64 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.687 [0728] CreateSurface texture 64x64 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.687 [0728] CreateSurface texture 64x64 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.687 [0728] CreateSurface texture 64x64 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.687 [0728] CreateSurface texture 32x32 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.687 [0728] CreateSurface texture 32x32 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.687 [0728] CreateSurface texture 64x64 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.687 [0728] CreateSurface texture 64x64 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.687 [0728] CreateSurface texture 64x64 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.687 [0728] CreateSurface texture 64x64 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.687 [0728] CreateSurface texture 128x64 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.687 [0728] CreateSurface texture 128x64 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.687 [0728] CreateSurface texture 64x64 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.687 [0728] CreateSurface texture 64x64 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.687 [0728] state: 1 tex (stage ops c4/1 a3/1 args 2,0 / 2,1), blend 0 5>6, atest 0, fog 0, z 1 func 8 write 1, cull 3, dither 0
+  101.687 [0728] state: 2 tex (stage ops c2/4 a1/1 args 2,0 / 2,1), blend 0 5>6, atest 0, fog 0, z 1 func 8 write 1, cull 3, dither 0
+  101.687 [0728] CreateSurface texture 64x64 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.687 [0728] CreateSurface texture 64x64 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.687 [0728] state: 1 tex (stage ops c4/1 a3/1 args 2,0 / 2,1), blend 0 5>6, atest 0, fog 0, z 1 func 8 write 1, cull 3, dither 0
+  101.687 [0728] state: 2 tex (stage ops c2/4 a1/1 args 2,0 / 2,1), blend 0 5>6, atest 0, fog 0, z 1 func 8 write 1, cull 3, dither 0
+  101.687 [0728] state: 1 tex (stage ops c4/1 a3/1 args 2,0 / 2,1), blend 0 5>6, atest 0, fog 0, z 1 func 8 write 1, cull 3, dither 0
+  101.687 [0728] state: 2 tex (stage ops c2/4 a1/1 args 2,0 / 2,1), blend 0 5>6, atest 0, fog 0, z 1 func 8 write 1, cull 3, dither 0
+  101.687 [0728] CreateSurface texture 32x128 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.687 [0728] CreateSurface texture 32x128 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.687 [0728] CreateSurface texture 32x64 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.687 [0728] CreateSurface texture 32x64 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.687 [0728] state: 1 tex (stage ops c4/1 a3/1 args 2,0 / 2,1), blend 0 5>6, atest 0, fog 0, z 1 func 4 write 1, cull 3, dither 0
+  101.687 [0728] CreateSurface texture 128x64 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.687 [0728] CreateSurface texture 128x64 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.687 [0728] CreateSurface texture 128x128 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.687 [0728] CreateSurface texture 128x128 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.687 [0728] CreateSurface texture 128x8 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.687 [0728] CreateSurface texture 128x8 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.687 [0728] texture 128x8 fmt 16 bpp: not downloadable (size/aspect)
+  101.687 [0728] state: 0 tex (stage ops c4/1 a3/1 args 2,0 / 2,1), blend 0 5>6, atest 0, fog 0, z 1 func 4 write 1, cull 3, dither 0
+  101.687 [0728] texture 128x8 fmt 16 bpp: not downloadable (size/aspect)
+  101.687 [0728] texture 128x8 fmt 16 bpp: not downloadable (size/aspect)
+  101.687 [0728] state: 1 tex (stage ops c4/1 a3/1 args 2,0 / 2,1), blend 0 5>6, atest 0, fog 0, z 1 func 4 write 1, cull 3, dither 0
+  101.687 [0728] texture 128x8 fmt 16 bpp: not downloadable (size/aspect)
+  101.687 [0728] state: 0 tex (stage ops c4/1 a3/1 args 2,0 / 2,1), blend 0 5>6, atest 0, fog 0, z 1 func 4 write 1, cull 3, dither 0
+  101.687 [0728] texture 128x8 fmt 16 bpp: not downloadable (size/aspect)
+  101.687 [0728] texture 128x8 fmt 16 bpp: not downloadable (size/aspect)
+  101.687 [0728] state: 1 tex (stage ops c4/1 a3/1 args 2,0 / 2,1), blend 0 5>6, atest 0, fog 0, z 1 func 4 write 1, cull 3, dither 0
+  101.687 [0728] texture 128x8 fmt 16 bpp: not downloadable (size/aspect)
+  101.687 [0728] state: 0 tex (stage ops c4/1 a3/1 args 2,0 / 2,1), blend 0 5>6, atest 0, fog 0, z 1 func 4 write 1, cull 3, dither 0
+  101.687 [0728] texture 128x8 fmt 16 bpp: not downloadable (size/aspect)
+  101.687 [0728] texture 128x8 fmt 16 bpp: not downloadable (size/aspect)
+  101.687 [0728] texture 128x8 fmt 16 bpp: not downloadable (size/aspect)
+  101.687 [0728] texture 128x8 fmt 16 bpp: not downloadable (size/aspect)
+  101.687 [0728] CreateSurface texture 64x64 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.687 [0728] CreateSurface texture 64x64 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.687 [0728] state: 1 tex (stage ops c4/1 a3/1 args 2,0 / 2,1), blend 0 5>6, atest 0, fog 0, z 1 func 4 write 1, cull 3, dither 0
+  101.687 [0728] CreateSurface texture 16x64 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.687 [0728] CreateSurface texture 16x64 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.687 [0728] CreateSurface texture 64x64 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.687 [0728] CreateSurface texture 64x64 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.687 [0728] CreateSurface texture 64x64 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.687 [0728] CreateSurface texture 64x64 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.687 [0728] CreateSurface texture 32x32 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.687 [0728] CreateSurface texture 32x32 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.687 [0728] CreateSurface texture 64x64 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.687 [0728] CreateSurface texture 64x64 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.687 [0728] CreateSurface texture 32x32 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.687 [0728] CreateSurface texture 32x32 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.687 [0728] CreateSurface texture 16x16 caps 1800 flags 1007 fmt 41/16 bpp f00/f0/f/f000
+  101.687 [0728] CreateSurface texture 16x16 caps 14005000 flags 101007 fmt 41/16 bpp f00/f0/f/f000
+  101.687 [0728] state: 1 tex (stage ops c4/1 a2/1 args 2,0 / 2,1), blend 1 5>6, atest 0, fog 0, z 1 func 4 write 0, cull 3, dither 0
+  101.687 [0728] CreateSurface texture 16x16 caps 1800 flags 1007 fmt 41/16 bpp f00/f0/f/f000
+  101.687 [0728] CreateSurface texture 16x16 caps 14005000 flags 101007 fmt 41/16 bpp f00/f0/f/f000
+  101.687 [0728] CreateSurface texture 16x16 caps 1800 flags 1007 fmt 41/16 bpp f00/f0/f/f000
+  101.687 [0728] CreateSurface texture 16x16 caps 14005000 flags 101007 fmt 41/16 bpp f00/f0/f/f000
+  101.687 [0728] CreateSurface texture 16x16 caps 1800 flags 1007 fmt 41/16 bpp f00/f0/f/f000
+  101.687 [0728] CreateSurface texture 16x16 caps 14005000 flags 101007 fmt 41/16 bpp f00/f0/f/f000
+  101.687 [0728] CreateSurface texture 16x16 caps 1800 flags 1007 fmt 41/16 bpp f00/f0/f/f000
+  101.687 [0728] CreateSurface texture 16x16 caps 14005000 flags 101007 fmt 41/16 bpp f00/f0/f/f000
+  101.687 [0728] CreateSurface texture 16x16 caps 1800 flags 1007 fmt 41/16 bpp f00/f0/f/f000
+  101.687 [0728] CreateSurface texture 16x16 caps 14005000 flags 101007 fmt 41/16 bpp f00/f0/f/f000
+  101.687 [0728] state: 0 tex (stage ops c4/1 a2/1 args 2,0 / 2,1), blend 0 5>6, atest 0, fog 0, z 1 func 4 write 1, cull 3, dither 0
+  101.875 [0728] state: 1 tex (stage ops c4/1 a2/1 args 2,0 / 2,1), blend 0 5>6, atest 0, fog 0, z 1 func 8 write 1, cull 3, dither 0
+  101.875 [0728] state: 2 tex (stage ops c2/4 a1/1 args 2,0 / 2,1), blend 0 5>6, atest 0, fog 0, z 1 func 8 write 1, cull 3, dither 0
+  101.875 [0728] state: 1 tex (stage ops c4/1 a3/1 args 2,0 / 2,1), blend 0 5>6, atest 0, fog 0, z 1 func 8 write 1, cull 3, dither 0
+  101.875 [0728] state: 2 tex (stage ops c2/4 a1/1 args 2,0 / 2,1), blend 0 5>6, atest 0, fog 0, z 1 func 8 write 1, cull 3, dither 0
+  101.875 [0728] state: 1 tex (stage ops c4/1 a3/1 args 2,0 / 2,1), blend 0 5>6, atest 0, fog 0, z 1 func 8 write 1, cull 3, dither 0
+  101.875 [0728] state: 2 tex (stage ops c2/4 a1/1 args 2,0 / 2,1), blend 0 5>6, atest 0, fog 0, z 1 func 8 write 1, cull 3, dither 0
+  101.875 [0728] state: 1 tex (stage ops c4/1 a3/1 args 2,0 / 2,1), blend 0 5>6, atest 0, fog 0, z 1 func 8 write 1, cull 3, dither 0
+  101.875 [0728] state: 2 tex (stage ops c2/4 a1/1 args 2,0 / 2,1), blend 0 5>6, atest 0, fog 0, z 1 func 8 write 1, cull 3, dither 0
+  101.875 [0728] state: 1 tex (stage ops c4/1 a3/1 args 2,0 / 2,1), blend 0 5>6, atest 0, fog 0, z 1 func 8 write 1, cull 3, dither 0
+  101.875 [0728] state: 2 tex (stage ops c2/4 a1/1 args 2,0 / 2,1), blend 0 5>6, atest 0, fog 0, z 1 func 8 write 1, cull 3, dither 0
+  101.875 [0728] state: 1 tex (stage ops c4/1 a3/1 args 2,0 / 2,1), blend 0 5>6, atest 0, fog 0, z 1 func 8 write 1, cull 3, dither 0
+  101.875 [0728] state: 2 tex (stage ops c2/4 a1/1 args 2,0 / 2,1), blend 0 5>6, atest 0, fog 0, z 1 func 8 write 1, cull 3, dither 0
+  101.875 [0728] state: 1 tex (stage ops c4/1 a3/1 args 2,0 / 2,1), blend 0 5>6, atest 0, fog 0, z 1 func 8 write 1, cull 3, dither 0
+  101.875 [0728] state: 2 tex (stage ops c2/4 a1/1 args 2,0 / 2,1), blend 0 5>6, atest 0, fog 0, z 1 func 8 write 1, cull 3, dither 0
+  101.875 [0728] state: 1 tex (stage ops c4/1 a3/1 args 2,0 / 2,1), blend 0 5>6, atest 0, fog 0, z 1 func 8 write 1, cull 3, dither 0
+  101.875 [0728] state: 2 tex (stage ops c2/4 a1/1 args 2,0 / 2,1), blend 0 5>6, atest 0, fog 0, z 1 func 8 write 1, cull 3, dither 0
+  101.875 [0728] state: 1 tex (stage ops c4/1 a3/1 args 2,0 / 2,1), blend 0 5>6, atest 0, fog 0, z 1 func 8 write 1, cull 3, dither 0
+  101.875 [0728] state: 2 tex (stage ops c2/4 a1/1 args 2,0 / 2,1), blend 0 5>6, atest 0, fog 0, z 1 func 8 write 1, cull 3, dither 0
+  101.875 [0728] state: 1 tex (stage ops c4/1 a3/1 args 2,0 / 2,1), blend 0 5>6, atest 0, fog 0, z 1 func 8 write 1, cull 3, dither 0
+  101.875 [0728] state: 2 tex (stage ops c2/4 a1/1 args 2,0 / 2,1), blend 0 5>6, atest 0, fog 0, z 1 func 8 write 1, cull 3, dither 0
+  101.875 [0728] state: 1 tex (stage ops c4/1 a3/1 args 2,0 / 2,1), blend 0 5>6, atest 0, fog 0, z 1 func 4 write 1, cull 3, dither 0
+  101.875 [0728] texture 128x8 fmt 16 bpp: not downloadable (size/aspect)
+  101.875 [0728] state: 0 tex (stage ops c4/1 a3/1 args 2,0 / 2,1), blend 0 5>6, atest 0, fog 0, z 1 func 4 write 1, cull 3, dither 0
+  101.875 [0728] texture 128x8 fmt 16 bpp: not downloadable (size/aspect)
+  101.875 [0728] texture 128x8 fmt 16 bpp: not downloadable (size/aspect)
+  101.875 [0728] state: 1 tex (stage ops c4/1 a3/1 args 2,0 / 2,1), blend 0 5>6, atest 0, fog 0, z 1 func 4 write 1, cull 3, dither 0
+  101.875 [0728] texture 128x8 fmt 16 bpp: not downloadable (size/aspect)
+  101.875 [0728] state: 0 tex (stage ops c4/1 a3/1 args 2,0 / 2,1), blend 0 5>6, atest 0, fog 0, z 1 func 4 write 1, cull 3, dither 0
+  101.875 [0728] texture 128x8 fmt 16 bpp: not downloadable (size/aspect)
+  101.875 [0728] state: 1 tex (stage ops c4/1 a3/1 args 2,0 / 2,1), blend 0 5>6, atest 0, fog 0, z 1 func 4 write 1, cull 3, dither 0
+  101.875 [0728] state: 0 tex (stage ops c4/1 a3/1 args 2,0 / 2,1), blend 0 5>6, atest 0, fog 0, z 1 func 4 write 1, cull 3, dither 0
+  101.875 [0728] state: 1 tex (stage ops c4/1 a3/1 args 2,0 / 2,1), blend 0 5>6, atest 0, fog 0, z 1 func 4 write 1, cull 3, dither 0
+  101.875 [0728] state: 1 tex (stage ops c4/1 a2/1 args 2,0 / 2,1), blend 1 5>6, atest 0, fog 0, z 1 func 4 write 0, cull 3, dither 0
+  101.875 [0728] CreateSurface texture 16x16 caps 1800 flags 1007 fmt 41/16 bpp f00/f0/f/f000
+  101.875 [0728] CreateSurface texture 16x16 caps 14005000 flags 101007 fmt 41/16 bpp f00/f0/f/f000
+  101.875 [0728] CreateSurface texture 16x16 caps 1800 flags 1007 fmt 41/16 bpp f00/f0/f/f000
+  101.875 [0728] CreateSurface texture 16x16 caps 14005000 flags 101007 fmt 41/16 bpp f00/f0/f/f000
+  101.875 [0728] CreateSurface texture 16x16 caps 1800 flags 1007 fmt 41/16 bpp f00/f0/f/f000
+  101.875 [0728] CreateSurface texture 16x16 caps 14005000 flags 101007 fmt 41/16 bpp f00/f0/f/f000
+  101.875 [0728] state: 0 tex (stage ops c4/1 a2/1 args 2,0 / 2,1), blend 0 5>6, atest 0, fog 0, z 1 func 4 write 1, cull 3, dither 0
+  101.875 [0728] Clear 1 rect(s) flags 2 colour ff000000 z 16777215
+  101.875 [0728] CreateSurface texture 64x32 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.875 [0728] CreateSurface texture 64x32 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.875 [0728] state: 1 tex (stage ops c4/1 a2/1 args 2,0 / 2,1), blend 0 5>6, atest 0, fog 0, z 1 func 4 write 1, cull 3, dither 0
+  101.875 [0728] CreateSurface texture 16x64 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  101.875 [0728] CreateSurface texture 16x64 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  101.984 [0728] state: 2 tex (stage ops c2/4 a1/1 args 2,0 / 2,1), blend 0 5>6, atest 0, fog 0, z 1 func 8 write 1, cull 3, dither 0
+  101.984 [0728] state: 1 tex (stage ops c4/1 a3/1 args 2,0 / 2,1), blend 0 5>6, atest 0, fog 0, z 1 func 8 write 1, cull 3, dither 0
+  101.984 [0728] state: 2 tex (stage ops c2/4 a1/1 args 2,0 / 2,1), blend 0 5>6, atest 0, fog 0, z 1 func 8 write 1, cull 3, dither 0
+  101.984 [0728] state: 1 tex (stage ops c4/1 a3/1 args 2,0 / 2,1), blend 0 5>6, atest 0, fog 0, z 1 func 8 write 1, cull 3, dither 0
+  101.984 [0728] state: 2 tex (stage ops c2/4 a1/1 args 2,0 / 2,1), blend 0 5>6, atest 0, fog 0, z 1 func 8 write 1, cull 3, dither 0
+  101.984 [0728] CreateSurface texture 16x16 caps 1800 flags 1007 fmt 41/16 bpp f00/f0/f/f000
+  101.984 [0728] CreateSurface texture 16x16 caps 14005000 flags 101007 fmt 41/16 bpp f00/f0/f/f000
+  101.984 [0728] CreateSurface texture 16x16 caps 1800 flags 1007 fmt 41/16 bpp f00/f0/f/f000
+  101.984 [0728] CreateSurface texture 16x16 caps 14005000 flags 101007 fmt 41/16 bpp f00/f0/f/f000
+  101.984 [0728] Clear 1 rect(s) flags 2 colour ff000000 z 16777215
+  102.000 [0728] CreateSurface texture 16x16 caps 1800 flags 1007 fmt 41/16 bpp f00/f0/f/f000
+  102.000 [0728] CreateSurface texture 16x16 caps 14005000 flags 101007 fmt 41/16 bpp f00/f0/f/f000
+  102.000 [0728] Clear 1 rect(s) flags 2 colour ff000000 z 16777215
+  102.000 [0728] CreateSurface texture 16x64 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  102.000 [0728] CreateSurface texture 16x64 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  102.015 [0728] CreateSurface texture 64x64 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  102.015 [0728] Clear 1 rect(s) flags 2 colour ff000000 z 16777215
+  102.031 [0728] Clear 1 rect(s) flags 2 colour ff000000 z 16777215
+  102.031 [0728] Clear 1 rect(s) flags 2 colour ff000000 z 16777215
+  102.046 [0728] CreateSurface texture 16x16 caps 1800 flags 1007 fmt 41/16 bpp f00/f0/f/f000
+  102.046 [0728] CreateSurface texture 16x16 caps 14005000 flags 101007 fmt 41/16 bpp f00/f0/f/f000
+  102.046 [0728] Clear 1 rect(s) flags 2 colour ff000000 z 16777215
+  102.062 [0728] Clear 1 rect(s) flags 2 colour ff000000 z 16777215
+  102.078 [0728] Clear 1 rect(s) flags 2 colour ff000000 z 16777215
+  102.078 [0728] Clear 1 rect(s) flags 2 colour ff000000 z 16777215
+  102.093 [0728] Clear 1 rect(s) flags 2 colour ff000000 z 16777215
+  102.109 [0728] Clear 1 rect(s) flags 2 colour ff000000 z 16777215
+  102.125 [0728] Clear 1 rect(s) flags 2 colour ff000000 z 16777215
+  102.125 [0728] Clear 1 rect(s) flags 2 colour ff000000 z 16777215
+  102.140 [0728] Clear 1 rect(s) flags 2 colour ff000000 z 16777215
+  102.156 [0728] Clear 1 rect(s) flags 2 colour ff000000 z 16777215
+  102.187 [0728] CreateSurface texture 64x32 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  102.187 [0728] CreateSurface texture 64x32 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  102.187 [0728] CreateSurface texture 16x64 caps 1800 flags 1007 fmt 40/16 bpp f800/7e0/1f/0
+  102.187 [0728] CreateSurface texture 16x64 caps 14005000 flags 101007 fmt 40/16 bpp f800/7e0/1f/0
+  103.906 [0728] state: 1 tex (stage ops c4/1 a3/1 args 2,0 / 2,1), blend 0 5>6, atest 0, fog 0, z 1 func 8 write 1, cull 3, dither 0
+  105.000 [0728]   shadow: 2630173 game pixels drawn by Lock a frame
+  105.828 [0728] state: 1 tex (stage ops c4/1 a3/1 args 2,0 / 2,1), blend 0 5>6, atest 0, fog 0, z 1 func 8 write 1, cull 3, dither 0
+  106.359 [0728] texture 128x8 fmt 16 bpp: not downloadable (size/aspect)
+  107.765 [0728] state: 1 tex (stage ops c4/1 a3/1 args 2,0 / 2,1), blend 0 5>6, atest 0, fog 0, z 1 func 8 write 1, cull 3, dither 0
+  108.015 [0728] fps 84.91 over 256 frames (3015 ms): 466 draws, 1178 triangles, 3.0 back / 0.0 front Locks a frame (scaled)
+  108.015 [0728]   shadow: 5280 game pixels drawn by Lock a frame
+  109.687 [0728] state: 1 tex (stage ops c4/1 a2/1 args 2,0 / 2,1), blend 1 5>6, atest 0, fog 0, z 1 func 4 write 0, cull 3, dither 0
+  110.734 [0728] texture 128x8 fmt 16 bpp: not downloadable (size/aspect)
+  111.015 [0728] fps 85.33 over 256 frames (3000 ms): 466 draws, 1178 triangles, 3.0 back / 0.0 front Locks a frame (scaled)
+  111.015 [0728]   shadow: 5280 game pixels drawn by Lock a frame
+  111.609 [0728] state: 0 tex (stage ops c4/1 a3/1 args 2,0 / 2,1), blend 0 5>6, atest 0, fog 0, z 1 func 4 write 1, cull 3, dither 0
+  113.531 [0728] state: 2 tex (stage ops c2/4 a1/1 args 2,0 / 2,1), blend 0 5>6, atest 0, fog 0, z 1 func 8 write 1, cull 3, dither 0
+  114.031 [0728] fps 84.88 over 256 frames (3016 ms): 466 draws, 1178 triangles, 3.0 back / 0.0 front Locks a frame (scaled)
+  114.031 [0728]   shadow: 5280 game pixels drawn by Lock a frame
+  114.031 [0728] frame 1024: 477194 draws, 1206326 triangles, 66 downloads (297 KB), 0 evictions so far
+  115.125 [0728] texture 128x8 fmt 16 bpp: not downloadable (size/aspect)
+  115.468 [0728] state: 2 tex (stage ops c2/4 a1/1 args 2,0 / 2,1), blend 0 5>6, atest 0, fog 0, z 1 func 8 write 1, cull 3, dither 0
+  116.078 [0728] Lock back 1024x768 rect (all) 0,0-0,0 flags 1 -> 1AAD0000 pitch 2048
+  117.046 [0728] fps 84.91 over 256 frames (3015 ms): 466 draws, 1178 triangles, 3.0 back / 0.0 front Locks a frame (scaled)
+  117.046 [0728]   shadow: 5280 game pixels drawn by Lock a frame
+  117.390 [0728] state: 2 tex (stage ops c2/4 a1/1 args 2,0 / 2,1), blend 0 5>6, atest 0, fog 0, z 1 func 8 write 1, cull 3, dither 0
+  119.328 [0728] state: 2 tex (stage ops c2/4 a1/1 args 2,0 / 2,1), blend 0 5>6, atest 0, fog 0, z 1 func 8 write 1, cull 3, dither 0
+  119.515 [0728] texture 128x8 fmt 16 bpp: not downloadable (size/aspect)
+  120.062 [0728] fps 84.88 over 256 frames (3016 ms): 466 draws, 1178 triangles, 3.0 back / 0.0 front Locks a frame (scaled)
+  120.062 [0728]   shadow: 5280 game pixels drawn by Lock a frame
+  121.265 [0728] state: 0 tex (stage ops c4/1 a2/1 args 2,0 / 2,1), blend 0 5>6, atest 0, fog 0, z 1 func 4 write 1, cull 3, dither 0
+  123.093 [0728] fps 84.46 over 256 frames (3031 ms): 466 draws, 1178 triangles, 3.0 back / 0.0 front Locks a frame (scaled)
+  123.093 [0728]   shadow: 5280 game pixels drawn by Lock a frame
+  123.203 [0728] state: 1 tex (stage ops c4/1 a3/1 args 2,0 / 2,1), blend 0 5>6, atest 0, fog 0, z 1 func 4 write 1, cull 3, dither 0
+  123.906 [0728] texture 128x8 fmt 16 bpp: not downloadable (size/aspect)
+  125.140 [0728] state: 1 tex (stage ops c4/1 a3/1 args 2,0 / 2,1), blend 0 5>6, atest 0, fog 0, z 1 func 4 write 1, cull 3, dither 0
+  126.125 [0728] fps 84.43 over 256 frames (3032 ms): 466 draws, 1178 triangles, 3.0 back / 0.0 front Locks a frame (scaled)
+  126.125 [0728]   shadow: 5280 game pixels drawn by Lock a frame
+  126.125 [0728] frame 2048: 954378 draws, 2412598 triangles, 66 downloads (297 KB), 0 evictions so far
+  127.093 [0728] state: 1 tex (stage ops c4/1 a3/1 args 2,0 / 2,1), blend 0 5>6, atest 0, fog 0, z 1 func 8 write 1, cull 3, dither 0
+  128.328 [0728] texture 128x8 fmt 16 bpp: not downloadable (size/aspect)
+  129.015 [0728] state: 1 tex (stage ops c4/1 a3/1 args 2,0 / 2,1), blend 0 5>6, atest 0, fog 0, z 1 func 8 write 1, cull 3, dither 0
+  129.140 [0728] fps 84.91 over 256 frames (3015 ms): 466 draws, 1178 triangles, 3.0 back / 0.0 front Locks a frame (scaled)
+  129.140 [0728]   shadow: 5280 game pixels drawn by Lock a frame
+  131.281 [0728] snapshot: C:\RETRO_AGENT\ddglide_004.bmp (back buffer 1280x960, frame 2400)
+  131.937 [0728] state: 1 tex (stage ops c4/1 a3/1 args 2,0 / 2,1), blend 0 5>6, atest 0, fog 0, z 1 func 8 write 1, cull 3, dither 0
+  133.187 [0728] fps 63.26 over 256 frames (4047 ms): 466 draws, 1178 triangles, 3.0 back / 0.0 front Locks a frame (scaled)
+  133.187 [0728]   shadow: 5280 game pixels drawn by Lock a frame
+  133.218 [0728] Lock back 1024x768 rect (all) 0,0-0,0 flags 1 -> 1AAD0000 pitch 2048
+  133.734 [0728] texture 128x8 fmt 16 bpp: not downloadable (size/aspect)
+  133.890 [0728] state: 1 tex (stage ops c4/1 a2/1 args 2,0 / 2,1), blend 0 5>6, atest 0, fog 0, z 1 func 4 write 1, cull 3, dither 0
+  135.828 [0728] state: 0 tex (stage ops c4/1 a3/1 args 2,0 / 2,1), blend 0 5>6, atest 0, fog 0, z 1 func 4 write 1, cull 3, dither 0
+  136.203 [0728] fps 84.88 over 256 frames (3016 ms): 466 draws, 1178 triangles, 3.0 back / 0.0 front Locks a frame (scaled)
+  136.203 [0728]   shadow: 5280 game pixels drawn by Lock a frame
+  137.750 [0728] state: 0 tex (stage ops c4/1 a3/1 args 2,0 / 2,1), blend 0 5>6, atest 0, fog 0, z 1 func 4 write 1, cull 3, dither 0
+  138.109 [0728] texture 128x8 fmt 16 bpp: not downloadable (size/aspect)
+  139.203 [0728] fps 85.33 over 256 frames (3000 ms): 466 draws, 1178 triangles, 3.0 back / 0.0 front Locks a frame (scaled)
+  139.203 [0728]   shadow: 5280 game pixels drawn by Lock a frame
+  139.203 [0728] frame 3072: 1431562 draws, 3618870 triangles, 66 downloads (297 KB), 0 evictions so far
+  139.687 [0728] state: 2 tex (stage ops c2/4 a1/1 args 2,0 / 2,1), blend 0 5>6, atest 0, fog 0, z 1 func 8 write 1, cull 3, dither 0
+  141.640 [0728] state: 2 tex (stage ops c2/4 a1/1 args 2,0 / 2,1), blend 0 5>6, atest 0, fog 0, z 1 func 8 write 1, cull 3, dither 0
+  142.250 [0728] fps 84.02 over 256 frames (3047 ms): 466 draws, 1178 triangles, 3.0 back / 0.0 front Locks a frame (scaled)
+  142.250 [0728]   shadow: 5280 game pixels drawn by Lock a frame
+  142.531 [0728] texture 128x8 fmt 16 bpp: not downloadable (size/aspect)
+  143.578 [0728] state: 2 tex (stage ops c2/4 a1/1 args 2,0 / 2,1), blend 0 5>6, atest 0, fog 0, z 1 func 8 write 1, cull 3, dither 0
+  145.265 [0728] fps 84.91 over 256 frames (3015 ms): 466 draws, 1178 triangles, 3.0 back / 0.0 front Locks a frame (scaled)
+  145.265 [0728]   shadow: 5280 game pixels drawn by Lock a frame
+  145.500 [0728] state: 2 tex (stage ops c2/4 a1/1 args 2,0 / 2,1), blend 0 5>6, atest 0, fog 0, z 1 func 8 write 1, cull 3, dither 0
+  146.906 [0728] texture 128x8 fmt 16 bpp: not downloadable (size/aspect)
+  147.421 [0728] state: 1 tex (stage ops c4/1 a3/1 args 2,0 / 2,1), blend 0 5>6, atest 0, fog 0, z 1 func 4 write 1, cull 3, dither 0
+  148.281 [0728] fps 84.88 over 256 frames (3016 ms): 466 draws, 1178 triangles, 3.0 back / 0.0 front Locks a frame (scaled)
+  148.281 [0728]   shadow: 5280 game pixels drawn by Lock a frame
+  149.328 [0728] Lock back 1024x768 rect (all) 0,0-0,0 flags 1 -> 1AAD0000 pitch 2048
+  149.343 [0728] state: 1 tex (stage ops c4/1 a3/1 args 2,0 / 2,1), blend 0 5>6, atest 0, fog 0, z 1 func 4 write 1, cull 3, dither 0
+  151.281 [0728] state: 1 tex (stage ops c4/1 a3/1 args 2,0 / 2,1), blend 0 5>6, atest 0, fog 0, z 1 func 8 write 1, cull 3, dither 0
+  151.281 [0728] texture 128x8 fmt 16 bpp: not downloadable (size/aspect)
+  151.281 [0728] fps 85.33 over 256 frames (3000 ms): 466 draws, 1178 triangles, 3.0 back / 0.0 front Locks a frame (scaled)
+  151.281 [0728]   shadow: 5280 game pixels drawn by Lock a frame
+  151.281 [0728] frame 4096: 1908746 draws, 4825142 triangles, 66 downloads (297 KB), 0 evictions so far
+  151.296 [0728] Clear 1 rect(s) flags 2 colour ff000000 z 16777215
+  153.203 [0728] state: 1 tex (stage ops c4/1 a3/1 args 2,0 / 2,1), blend 0 5>6, atest 0, fog 0, z 1 func 8 write 1, cull 3, dither 0
+  154.312 [0728] fps 84.46 over 256 frames (3031 ms): 466 draws, 1178 triangles, 3.0 back / 0.0 front Locks a frame (scaled)
+  154.312 [0728]   shadow: 5280 game pixels drawn by Lock a frame
+  155.140 [0728] state: 1 tex (stage ops c4/1 a3/1 args 2,0 / 2,1), blend 0 5>6, atest 0, fog 0, z 1 func 8 write 1, cull 3, dither 0
+  155.671 [0728] texture 128x8 fmt 16 bpp: not downloadable (size/aspect)
+  157.062 [0728] state: 1 tex (stage ops c4/1 a3/1 args 2,0 / 2,1), blend 0 5>6, atest 0, fog 0, z 1 func 8 write 1, cull 3, dither 0
+  157.312 [0728] fps 85.33 over 256 frames (3000 ms): 466 draws, 1178 triangles, 3.0 back / 0.0 front Locks a frame (scaled)
+  157.312 [0728]   shadow: 5280 game pixels drawn by Lock a frame
+  158.984 [0728] state: 1 tex (stage ops c4/1 a2/1 args 2,0 / 2,1), blend 1 5>6, atest 0, fog 0, z 1 func 4 write 0, cull 3, dither 0
+  160.046 [0728] texture 128x8 fmt 16 bpp: not downloadable (size/aspect)
+  160.328 [0728] fps 84.88 over 256 frames (3016 ms): 466 draws, 1178 triangles, 3.0 back / 0.0 front Locks a frame (scaled)
+  160.328 [0728]   shadow: 5280 game pixels drawn by Lock a frame
+  160.906 [0728] state: 0 tex (stage ops c4/1 a3/1 args 2,0 / 2,1), blend 0 5>6, atest 0, fog 0, z 1 func 4 write 1, cull 3, dither 0
+  162.859 [0728] state: 2 tex (stage ops c2/4 a1/1 args 2,0 / 2,1), blend 0 5>6, atest 0, fog 0, z 1 func 8 write 1, cull 3, dither 0
+  163.359 [0728] fps 84.46 over 256 frames (3031 ms): 466 draws, 1178 triangles, 3.0 back / 0.0 front Locks a frame (scaled)
+  163.359 [0728]   shadow: 5280 game pixels drawn by Lock a frame
+  163.359 [0728] frame 5120: 2385930 draws, 6031414 triangles, 66 downloads (297 KB), 0 evictions so far
+  164.453 [0728] texture 128x8 fmt 16 bpp: not downloadable (size/aspect)
+  164.796 [0728] state: 2 tex (stage ops c2/4 a1/1 args 2,0 / 2,1), blend 0 5>6, atest 0, fog 0, z 1 func 8 write 1, cull 3, dither 0
+  165.406 [0728] Lock back 1024x768 rect (all) 0,0-0,0 flags 1 -> 1AAD0000 pitch 2048
+  166.359 [0728] fps 85.33 over 256 frames (3000 ms): 466 draws, 1178 triangles, 3.0 back / 0.0 front Locks a frame (scaled)
+  166.359 [0728]   shadow: 5280 game pixels drawn by Lock a frame
+  166.718 [0728] state: 2 tex (stage ops c2/4 a1/1 args 2,0 / 2,1), blend 0 5>6, atest 0, fog 0, z 1 func 8 write 1, cull 3, dither 0
+  168.656 [0728] state: 2 tex (stage ops c2/4 a1/1 args 2,0 / 2,1), blend 0 5>6, atest 0, fog 0, z 1 func 8 write 1, cull 3, dither 0
+  168.843 [0728] texture 128x8 fmt 16 bpp: not downloadable (size/aspect)
+  169.390 [0728] fps 84.46 over 256 frames (3031 ms): 466 draws, 1178 triangles, 3.0 back / 0.0 front Locks a frame (scaled)
+  169.390 [0728]   shadow: 5280 game pixels drawn by Lock a frame
+  170.578 [0728] state: 0 tex (stage ops c4/1 a2/1 args 2,0 / 2,1), blend 0 5>6, atest 0, fog 0, z 1 func 4 write 1, cull 3, dither 0
+  172.406 [0728] fps 84.88 over 256 frames (3016 ms): 466 draws, 1178 triangles, 3.0 back / 0.0 front Locks a frame (scaled)
+  172.406 [0728]   shadow: 5280 game pixels drawn by Lock a frame
+  172.515 [0728] state: 1 tex (stage ops c4/1 a3/1 args 2,0 / 2,1), blend 0 5>6, atest 0, fog 0, z 1 func 4 write 1, cull 3, dither 0
+  173.218 [0728] texture 128x8 fmt 16 bpp: not downloadable (size/aspect)
+  174.437 [0728] state: 1 tex (stage ops c4/1 a3/1 args 2,0 / 2,1), blend 0 5>6, atest 0, fog 0, z 1 func 4 write 1, cull 3, dither 0
+  174.828 [0728] Device3 released
+  174.937 [0728] FlipToGDISurface (Glide open: no change)
+  174.937 [0728] SetCooperativeLevel(hwnd 007400D0, flags 8)
+  175.000 [0728] SetCooperativeLevel(hwnd 007400D0, flags 51)
+  175.000 [0728] SetDisplayMode(640x480x16 @0, flags 0), cooperative level 51
+  175.000 [0728] Glide CLOSE (mode change): 6094 swaps, 2839814 draws, 7178786 triangles, 66 downloads (297 KB), 0 evictions
+  176.984 [0728] gamma: 256 entries loaded (red 0..255)
+  176.984 [0728] Glide OPEN 640x480@120Hz 16 bpp ctx 69363574: 2 TMU, UMA on, align 16, texture pool 0..3e6eff0 (63931 KB);  CHROMARANGE TEXCHROMA TEXMIRROR TEXUMA PALETTE6666 FOGCOORD SURFACE COMMAND_TRANSPORT TEXTUREBUFFER GETGAMMA GETREGISTRY ALPHAFOG PIXEXT COMBINE TEXFMT RETRO3DFX_PARTIALROW RETRO3DFX_SLIAA_GUARD RETRO3DFX_AA_TRACE 
+  176.984 [0728] CreateSurface primary 640x480 caps 1000e238 flags 21 fmt 40/16 bpp f800/7e0/1f/0
+  177.000 [0728] GetAttachedSurface(caps 4) on primary -> back
+  177.890 [0728] snapshot: C:\RETRO_AGENT\ddglide_005.bmp (front buffer 640x480, frame 0)
+  185.546 [0728] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17900000 pitch 1280
+  190.828 [0728] SetGammaRamp(flags 0): red 0..65535
+  193.890 [0728] snapshot: C:\RETRO_AGENT\ddglide_006.bmp (front buffer 640x480, frame 0)
+  205.125 [0728] SetGammaRamp(flags 0): red 0..65535
+  206.156 [0728] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17900000 pitch 1280
+  208.187 [0728] snapshot: C:\RETRO_AGENT\ddglide_007.bmp (front buffer 640x480, frame 0)
+  222.484 [0728] snapshot: C:\RETRO_AGENT\ddglide_008.bmp (front buffer 640x480, frame 0)
+  226.734 [0728] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17900000 pitch 1280
+  247.187 [0728] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17900000 pitch 1280
+  248.062 [0728] snapshot: C:\RETRO_AGENT\ddglide_009.bmp (front buffer 640x480, frame 0)
+  266.875 [0728] snapshot: C:\RETRO_AGENT\ddglide_010.bmp (front buffer 640x480, frame 0)
+  267.703 [0728] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17900000 pitch 1280
+  279.656 [0728] SetGammaRamp(flags 0): red 0..65535
+  282.656 [0728] snapshot: C:\RETRO_AGENT\ddglide_011.bmp (front buffer 640x480, frame 0)
+  288.234 [0728] Lock primary 640x480 rect (all) 0,0-0,0 flags 1 -> 17900000 pitch 1280
+  299.687 [0728] SetGammaRamp(flags 0): red 0..65535
+  304.734 [0728] snapshot: C:\RETRO_AGENT\ddglide_012.bmp (front buffer 640x480, frame 0)
+  306.359 [0728] FlipToGDISurface (Glide open: no change)
+  306.359 [0728] FlipToGDISurface (Glide open: no change)
+  306.359 [0728] RestoreDisplayMode
+  306.359 [0728] Glide CLOSE (RestoreDisplayMode): 0 swaps, 0 draws, 0 triangles, 0 downloads (0 KB), 0 evictions
+  306.640 [0728] SetCooperativeLevel(hwnd 007400D0, flags 8)
+  306.640 [0728] DirectDraw object released: the Glide session ends
+  307.015 [0728] ---- ddglide unloading (process exit)

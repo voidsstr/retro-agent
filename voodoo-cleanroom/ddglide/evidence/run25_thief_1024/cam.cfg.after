@@ -1,0 +1,35 @@
+; $Header: r:/prj/cam/src/RCS/cam.cfg 1.14 1998/09/23 20:00:41 mahk Exp $
+
+; hey, which game is this
+game dark
+
+; general configs
+include_user_cfg user.cfg
+editor_include_dromed_cfg dromed.cfg
+
+; game specific paths/configs
+dark_include_install_cfg install.cfg
+
+shock_resname_base r:\prj\shock\art\finals
+
+; set trait cache to include concretes
+trait_cache_flags 2
+
+; --- retro-fleet preinstalled tree ---------------------------------------
+; Retail thief.exe verifies <cd_path>thief\convict.osm and otherwise shows
+; "Please insert Thief CD #2" (see no_cd_* in dark.cfg). Two independent
+; bypasses are in place: install.cfg sets cd_path .\ and a 1.2 MB copy of
+; convict.osm sits in .\thief\ to satisfy the literal probe, and this flag
+; skips the startup checks (also skips the free-disk-space test).
+skip_starting_checks 
+skip_intro 
+sfx_device 1
+game_screen_depth 16
+game_hardware 1
+game_screen_size 1024 768
+sfx_channels 8
+game_screen_flags 13
+game_full_screen 1
+master_volume 0
+character_detail 1
+gamma 1.

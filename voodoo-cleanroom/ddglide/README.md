@@ -40,11 +40,22 @@ same-aspect mode this CRT shows at 85 Hz or better, 1280x960, in 32 bpp
 menus, difficulty screen, intro movie, tram at 84.9-85.3 fps, every edge row and column drawn,
 clean quit).
 
-**Thief Gold 1.37** uses the same renderer and runs through the same DLL (`evidence/run22_thiefgold`):
-menus, briefing movie, loadout, and Lord Bafford's Manor at 640x480x16, 119.6-120.5 fps (the
-120 Hz cap), HUD as on our Direct3D HAL (`t31_mission_lockshadow.png` against
-`h04_mission_hal.png`). It is not staged with the DLL yet: its library launcher has no
-ddglide hook.
+**Thief Gold 1.37** uses the same renderer and runs through the same DLL:
+- at 640x480x16 (`evidence/run22_thiefgold`): menus, briefing movie, loadout, and Lord Bafford's
+  Manor at 119.6-120.5 fps (the 120 Hz cap), HUD as on our Direct3D HAL
+  (`t31_mission_lockshadow.png` against `h04_mission_hal.png`);
+- at 1024x768 (`evidence/run25_thief_1024`): the Manor drawn at **1280x960x32, 84.0-85.3 fps**
+  (the 85 Hz cap), its Lock-drawn HUD (5,280 game pixels a frame) through the scaled shadow:
+  every shield and the light gem in place, no key colour anywhere
+  (`r05_mission_1280x960x32.png`). Its Video menu lists 400x300 to 1024x768 (`r09_resolution.png`),
+  and "Character Detail" is a Low/High toggle (`character_detail 1` in `cam.cfg`, `r11`).
+
+It is not staged with the DLL yet: Thief Gold's library launcher has no ddglide hook.
+
+**SS2's own gameplay HUD has not been seen through the translator:** the Earth prologue that a
+New Game reaches shows none (`evidence/run24_gameplay_hud`), and the Von Braun is a long walk
+away. It is drawn by the same Dark Engine 2D code as Thief's, which is verified at both 1:1 and
+1280x960x32 above.
 
 The frame matches the HAL's to a mean absolute difference of 0.52/255, with 100 % of
 pixels within 8 levels (`evidence/run4/r4_10_game.png` against
@@ -235,9 +246,11 @@ Second round (2026-12-08):
 - `tools/ddg_run.py shot` refuses when an old grab survives its DELETE, rather than fetching it
   as the new frame.
 
-The DLL in the library (`Games-Library\SystemShock2\ddglide\ddraw.dll`, 2026-12-07 12:05) is
-125,440 bytes, md5 `83e3bde89157cb67c19859a335250799`, built from this tree with `make` - the
-binary run on `.124` in `evidence/run9_passthrough` (a rebuild differs only in its PE time stamps
-and checksum).
+The DLL in the library (`Games-Library\SystemShock2\ddglide\ddraw.dll`, published 2026-12-08
+11:45 with `scripts/fleet/sharewrite.py`, read back through `/mnt`) is 150,016 bytes, md5
+`205bc1050c3b18848d94440f62374683`, built from this tree with `make` - the binary run on `.124`
+in `evidence/run23_final_build` and `run25_thief_1024`. A rebuild differs only in its PE and
+export-directory time stamps and the checksum. The one it replaced (83e3bde8, 2026-12-07) is
+commit 22867229's build.
 
 Tests: `tests/python/test_ddglide.py`.
