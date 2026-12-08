@@ -116,6 +116,26 @@ The durable host-2 set is `v56k_sweep_192.168.1.124/`.
 | 128 MB vs 256 MB VBIOS switch | untouched under AmigaMerlin | — | physical switch; user action |
 | Other drivers: official 3dfx 1.04.00 (Win2K), SFFT, in-house stacks | not run | — | each is a full re-run of the matrix |
 
+### Resume point (2026-12-08 evening) - the vertex diet on silicon: 0x11 pixel-exact and +1.8% in SS2's HAL frame, the credit off; a tiled-render-target bug found and fixed
+
+- **Landed on master (cb42bb12, a2c979ed and after):** the vertex diet (`Diag\D3DFastSetup`, default off) and a
+  fix for a TILED RENDER TARGET bug the diet's boot A exposed: a fullscreen D3D session at the desktop's own mode
+  (1024x768x32) left its shadow entries (only `DrvDisableDirectDraw` cleared the table), and the next windowed
+  device's back buffer on the same block got the old frame pasted over it at every Lock - d3dprobe windowed went
+  42/42 -> 2/42 until a 640x480 session's mode change. Every use now checks ownership (`vcr_trt_owns`); verified
+  on `.124` (boot A2: 42/42 after the same sequence). Open: the chain's `DestroySurface` never names its blocks
+  (no 513/39 line) - why is unknown; harmless now, a 3 MB leak per leftover until its block is reused.
+- **The boots** (`vcr-kmd/evidence/fastsetup_boots/README.md`; SS2 on the HAL via `tools/ss2_hal_run.py`, ddglide
+  off by ini): A2 34.7 fps / 10,093 status reads / 39.4 words a triangle; B 0x22 (credit + verify) **1177 credit
+  misses** in SS2 (always one entry short) and 33.4 fps - STOPPED, C never booted; D1' 0x01 35.2 fps, 30.4 words;
+  **D2' 0x11 35.3 fps (+1.8%), 29.3 words (-26%), 3,662 reads (-64%), 0 misses, pixel-exact.** The HAL frame is
+  the chip's: a quarter fewer words bought 1.8%.
+- **`.124` state:** the A2 build (vcrdd e8901ec5, vcrmp 93e74a88); `D3DFastSetup` DELETED from Diag again (the
+  running driver keeps 0x11 until its next boot); D3DSafe 19, D3DFeat 3, LogLevel 2 unchanged.
+- **Next:** a multi-game D3D check before 0x11 goes default; the credit's uncharged write (one entry, SS2 only);
+  why the chain's DestroySurface skips the shadow blocks (a DestroySurface log line); Thief 2 on vcr-kmd; alt-tab
+  in ddglide.
+
 ### Resume point (2026-12-08) - System Shock 2 at 1280x960x32 through ddglide (85 fps, the CRT's cap at that mode), and its cutscenes play
 
 - **ddglide defaults now render above the game's mode:** `render=auto` draws the game's 1024x768 at the largest

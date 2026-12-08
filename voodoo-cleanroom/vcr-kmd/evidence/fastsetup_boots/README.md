@@ -89,3 +89,48 @@ stalls the bus) - SS2's HAL frame is bound by the transport/chip, not by the pol
 payload bits (0: packed sARGB, 4: TMU1 W from W0 - ~30% fewer setup words) attack the transport
 itself and do not need the credit, so the next boots are **0x01** and **0x11**, credit off
 (the plan's 0x03/0x13 both carry bit 1). The off-by-one is open.
+
+## D1' - D3DFastSetup 0x01 (packed sARGB colour; credit off)
+
+Armed line: `D3DFastSetup 1 - credit off, reserve 0, full 31, verify off, sARGB ON, W1=W0 off`.
+
+| run | result |
+|---|---|
+| d3dprobe windowed / 640x480x16 / 1024x768x32 / windowed again | 42/42, 40/40, 40/40, 42/42 |
+| `--tests iterexact,texpersp,tex2persp,tex2persp_fogv` | 12/12, **CRC32 = boot A's (5489afee, 132b6b7e)**: the packed colour iterates the same integers, every pixel of the quad |
+| System Shock 2 on the HAL | frame **56,774 kc (35.2 fps, +1.6% on A2)**, DP2 39,887 kc, room 6,872 kc, 5,330 status reads; **30.4 setup words per triangle (A2 39.4, -23%)**; FIFO 69,090,822 entries (A2 85,904,850), 0 misses; the tram renders as on A2 (`D1_0x01/ss2_hal/s4_tram_end.png`) |
+
+A quarter fewer words on the bus bought 1.6%: the chip, not the CPU's writes, sets SS2's HAL
+frame (as boot B's credit already suggested).
+
+## D2' - D3DFastSetup 0x11 (packed sARGB + TMU1 W from W0; credit off)
+
+Armed line: `D3DFastSetup 11 - credit off, reserve 0, full 31, verify off, sARGB ON, W1=W0 ON`.
+
+| run | result |
+|---|---|
+| d3dprobe windowed / 640x480x16 / 1024x768x32 / windowed again | 42/42, 40/40, 40/40, 42/42 |
+| `--tests iterexact,texpersp,tex2persp,tex2persp_fogv` | 12/12: texpersp, tex2persp, tex2persp_fogv 0 mismatches; CRC32 = boot A's |
+| System Shock 2 on the HAL | frame **56,665 kc (35.3 fps, +1.8% on A2)**, DP2 39,814 kc, room 3,724 kc, **3,662 status reads (-64%)**, **29.3 setup words per triangle (-26%)**, 0 misses |
+
+The tram frame against A2, D1' and B: 0.01-0.02% of pixels differ in every pair - B (no payload
+change) included - so that is the scene's own animation, not the bits: the payload bits are
+pixel-exact in the game as in the probes.
+
+## The verdict (System Shock 2 on the HAL, 1024x768x16, tiled targets on)
+
+| boot | D3DFastSetup | frame kc | fps | status reads | words/tri | misses |
+|---|---|---|---|---|---|---|
+| A2 | absent | 57,680 | 34.7 | 10,093 | 39.4 | 0 |
+| B | 0x22 credit + verify | 59,950 | 33.4 | 3,778 | 39.4 | **1177** |
+| D1' | 0x01 packed colour | 56,774 | 35.2 | 5,330 | 30.4 | 0 |
+| D2' | 0x11 + TMU1 W from W0 | 56,665 | **35.3** | 3,662 | 29.3 | 0 |
+
+- **0x11 is the candidate:** pixel-exact, +1.8%, a quarter fewer words on the bus, and the
+  status reads the credit was meant to save fall as far without it.
+- **The credit (bit 1) stays off:** one FIFO entry short somewhere in SS2's path (1177 misses
+  in 60 s), and slower even when verified.
+- **The HAL frame is the chip's:** 26% fewer words bought 1.8%. The next real win for D3D
+  titles is in what the chip does per triangle, not the transport.
+- `D3DFastSetup` was deleted again afterwards (`reg delete ... /v D3DFastSetup /f`; the rest of
+  Diag read back intact). Default-on for 0x11 waits for a multi-game check.

@@ -1,0 +1,63 @@
+{
+ "ok": true,
+ "steps": [
+  [
+   "menu",
+   14.5
+  ],
+  [
+   "difficulty",
+   28.5
+  ],
+  [
+   "tram_start",
+   [
+    1024,
+    768
+   ]
+  ],
+  [
+   "tram_end",
+   [
+    1024,
+    768
+   ]
+  ],
+  [
+   "esc_menu",
+   19.5
+  ],
+  [
+   "main_menu",
+   14.6
+  ]
+ ],
+ "gone": true,
+ "ini_removed": true,
+ "context_lines": [
+  "prof 256 frames 14379415 kc: d3d 10198983 kc/1280 calls, 270708 tris (256 flips)",
+  "prof room 1731726 kc/926564 calls/1366458 reads, sync 1836566 kc/768",
+  "prof lock 942919 kc/768 calls, copy 1840053 kc/512 copies",
+  "prof flip 9202 kc/256 calls, 0 answered WASSTILLDRAWING",
+  "prof 256 frames 14398429 kc: d3d 10214457 kc/1280 calls, 271146 tris (256 flips)",
+  "prof room 1726788 kc/927902 calls/1364743 reads, sync 1832968 kc/768",
+  "prof lock 941447 kc/768 calls, copy 1836534 kc/512 copies",
+  "prof flip 9412 kc/256 calls, 0 answered WASSTILLDRAWING",
+  "prof 256 frames 14370210 kc: d3d 10196116 kc/1280 calls, 269828 tris (256 flips)",
+  "prof room 1739843 kc/923640 calls/1363702 reads, sync 1837742 kc/768",
+  "prof lock 946873 kc/768 calls, copy 1840779 kc/512 copies",
+  "prof flip 8703 kc/256 calls, 0 answered WASSTILLDRAWING",
+  "prof 256 frames 14372244 kc: d3d 10199516 kc/1280 calls, 270254 tris (256 flips)",
+  "prof room 1750515 kc/925274 calls/1364798 reads, sync 1833615 kc/768",
+  "prof lock 944452 kc/768 calls, copy 1836661 kc/512 copies",
+  "prof flip 8831 kc/256 calls, 0 answered WASSTILLDRAWING",
+  "context 1 gone: 9630 DrawPrimitives2, 2034416 triangles, 7700 baselines, 0 clears, 0 unparsed, ",
+  "context 1 FIFO: 10255747 reads, 3296091 waits, 69090822 entries, 0 misses",
+  "context 1 payload: 61841421 setup words for 2034416 triangles (D3DFastSetup 1)",
+  "context 1 tiled targets: 3 shadows, 1926 resolves, 1926 unresolves, 0 failed, 0 refused",
+  "prof 132 frames 8084811 kc: d3d 5284985 kc/662 calls, 139562 tris (context gone)",
+  "prof room 1031402 kc/477837 calls/702561 reads, sync 951865 kc/398",
+  "prof lock 489064 kc/396 calls, copy 954323 kc/265 copies",
+  "prof flip 5315 kc/132 calls, 0 answered WASSTILLDRAWING"
+ ]
+}
