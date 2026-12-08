@@ -761,6 +761,28 @@ GR_FN int gr_turok2_sel(int w43)
     return 640;
 }
 
+/*
+ * The RETAIL Dark Engine's pick (System Shock 2, Thief Gold - no NewDark).
+ * Its config reader takes cam.cfg's game_screen_size, but only a mode in its
+ * own 87-entry table (grd_mode_info; .claude/evidence-1080p/dark-sith-survey/
+ * grd_mode_tables.txt): at 16 bpp 400x300, 512x384, 640x480, 800x600,
+ * 1024x768, 1280x1024 (5:4) and 1600x1200 - no 1280x960, no 1152x864, which
+ * fall back to 640x480. Measured on .124 2026-12-08: a 1024x768 cam.cfg runs
+ * at 1024x768 and 1280x960 runs at 640x480 (voodoo-cleanroom/ddglide/evidence
+ * run10, run23, run25); both Video menus stop at 1024x768. So: the largest of
+ * 640/800/1024 the 4:3 target reaches. 1280x1024 is 5:4 and never handed to a
+ * 4:3 engine (as Turok 2's); 1600x1200 is in the table but has never been run
+ * - a box whose 4:3 target reaches it still gets 1024x768 until it has. Until
+ * 2026-12-08 both titles were registered "640x480, no resolution cvar" and
+ * nothing wrote a size, so every box started them at 640x480.
+ */
+GR_FN int gr_dark_sel(int w43)
+{
+    if (w43 >= 1024) return 1024;
+    if (w43 >= 800)  return 800;
+    return 640;
+}
+
 /* ------------------------------------------------------------------ */
 /* substitution                                                         */
 /* ------------------------------------------------------------------ */
@@ -801,6 +823,9 @@ GR_FN int gr_turok2_sel(int w43)
  *                    1280x960, so on a 1080p box (4:3 target 1280x960) SEL43
  *                    turned EVERY mode off while the launcher turned 1024x768
  *                    on - two writers of config.ned that disagreed.
+ *   %DARKW% %DARKH%  the retail Dark Engine's game_screen_size (gr_dark_sel):
+ *                    the largest of 640x480 / 800x600 / 1024x768 that the
+ *                    4:3 target reaches
  *
  * Returns 0 on success, non-zero when the output would not fit (which is a
  * bug in the rule, not a runtime condition, so the caller must treat it as a
@@ -855,6 +880,8 @@ GR_FN int gr_expand(const char *tmpl, const gr_target_t *t,
                     else if (!strcmp(tok, "Q3MODE"))  sprintf(val, "%d", t->q3mode);
                     else if (!strcmp(tok, "Q2WIDE"))  sprintf(val, "%d", t->q2wide);
                     else if (!strcmp(tok, "D3AR"))    sprintf(val, "%d", t->d3ar);
+                    else if (!strcmp(tok, "DARKW"))   sprintf(val, "%d", gr_dark_sel(t->w43));
+                    else if (!strcmp(tok, "DARKH"))   sprintf(val, "%d", gr_dark_sel(t->w43) * 3 / 4);
                     else if (!strcmp(tok, "DOSFULLRES"))
                         strcpy(val, t->lcd ? "desktop" : "original");
                     else if (!strncmp(tok, "T2SEL:", 6))
@@ -1131,9 +1158,16 @@ GR_DATA const gr_rule_t gr_rules[] = {
 { "HiddenAndDangerous", GR_OP_REG, "HKLM", "Software\\Lonely Cat Games\\Hidden and Dangerous Deluxe\\Config", "Fullscreen",       "dword:1" },
 
 /* --- Line-oriented configs that are not INI-shaped. */
-/* Dark engine WITH NewDark (Thief 2 has D3DX9_43.dll and NVScript.osm; System
- * Shock 2 and Thief Gold do not, and vanilla Dark is 640x480 with no cvar). */
+/* Dark engine WITH NewDark (Thief 2 has D3DX9_43.dll and NVScript.osm): any
+ * mode the box offers. */
 { "Thief2", GR_OP_SETLINE, "cam.cfg", "game_screen_size", "game_screen_size %W% %H%", NULL },
+/* Dark engine WITHOUT NewDark (System Shock 2, Thief Gold): the SAME
+ * game_screen_size line, honoured up to 1024x768 (gr_dark_sel) - the format
+ * the games write back themselves on exit, so the two agree byte for byte.
+ * Until 2026-12-08 both were registered incapable ("640x480, no resolution
+ * cvar") and every box started them at 640x480. */
+{ "SystemShock2", GR_OP_SETLINE, "cam.cfg", "game_screen_size", "game_screen_size %DARKW% %DARKH%", NULL },
+{ "ThiefGold",    GR_OP_SETLINE, "cam.cfg", "game_screen_size", "game_screen_size %DARKW% %DARKH%", NULL },
 /* LithTech 1.0 needs the double quotes its own format uses. */
 { "Shogo",  GR_OP_SETLINE, "autoexec.cfg", "screenwidth",  "\"screenwidth\" \"%W%\"",  NULL },
 { "Shogo",  GR_OP_SETLINE, "autoexec.cfg", "screenheight", "\"screenheight\" \"%H%\"", NULL },
@@ -1527,7 +1561,8 @@ enum {
     GR_TK_Q2MODE,       /* FR_Q2MODE - a stock id Tech 2 exe                */
     GR_TK_Q3MODE,       /* FR_Q3MODE - an id Tech 3 index                   */
     GR_TK_TUROK,        /* Turok 2's one-boolean-per-mode list              */
-    GR_TK_DOS           /* DOSBox fullresolution - no WxH of its own        */
+    GR_TK_DOS,          /* DOSBox fullresolution - no WxH of its own        */
+    GR_TK_DARK          /* %DARKW% - the retail Dark Engine, 1024x768 at most */
 };
 
 GR_FN const char *gr_kind_name(int k)
@@ -1540,6 +1575,7 @@ GR_FN const char *gr_kind_name(int k)
     case GR_TK_Q3MODE: return "idtech3_q3mode";
     case GR_TK_TUROK:  return "turok2_list";
     case GR_TK_DOS:    return "dosbox";
+    case GR_TK_DARK:   return "dark_list";
     default:           return "none";
     }
 }
@@ -1549,7 +1585,7 @@ GR_FN const char *gr_kind_name(int k)
  * both a native-engine rule (%W%) and a DOSBox rule (Descent 1) is WIDE. */
 GR_FN int gr_rules_kind(const char *title)
 {
-    int i, q2 = 0, turok = 0, wide = 0, w43 = 0, dos = 0;
+    int i, q2 = 0, turok = 0, dark = 0, wide = 0, w43 = 0, dos = 0;
     for (i = 0; i < GR_RULE_COUNT; i++) {
         const gr_rule_t *r = &gr_rules[i];
         const char *a[3];
@@ -1565,13 +1601,14 @@ GR_FN int gr_rules_kind(const char *title)
             if (!a[k]) continue;
             if (strstr(a[k], "%Q2WIDE%"))    q2 = 1;
             if (strstr(a[k], "%T2SEL:"))     turok = 1;
+            if (strstr(a[k], "%DARKW%") || strstr(a[k], "%DARKH%")) dark = 1;
             if (strstr(a[k], "%W%") || strstr(a[k], "%H%")) wide = 1;
             if (strstr(a[k], "%W43%") || strstr(a[k], "%H43%")) w43 = 1;
             if (strstr(a[k], "%DOSFULLRES%")) dos = 1;
         }
     }
-    return q2 ? GR_TK_Q2WIDE : turok ? GR_TK_TUROK : wide ? GR_TK_WIDE
-         : w43 ? GR_TK_43 : dos ? GR_TK_DOS : GR_TK_NONE;
+    return q2 ? GR_TK_Q2WIDE : turok ? GR_TK_TUROK : dark ? GR_TK_DARK
+         : wide ? GR_TK_WIDE : w43 ? GR_TK_43 : dos ? GR_TK_DOS : GR_TK_NONE;
 }
 
 /* The WxH a kind means on this box. 0x0 for DOS/NONE. */
@@ -1591,6 +1628,8 @@ GR_FN gr_res_t gr_kind_res(int kind, const gr_target_t *t)
         break;
     case GR_TK_TUROK:
         r.w = gr_turok2_sel(t->w43); r.h = r.w * 3 / 4; break;
+    case GR_TK_DARK:
+        r.w = gr_dark_sel(t->w43); r.h = r.w * 3 / 4; break;
     default: break;
     }
     return r;
@@ -1616,6 +1655,10 @@ GR_FN const char *gr_kind_cap_reason(int kind)
     case GR_TK_DOS:
         return "DOSBox title: the DOS mode is scaled - fullresolution=desktop "
                "on an LCD, original on a CRT";
+    case GR_TK_DARK:
+        return "retail Dark Engine (no NewDark): game_screen_size names only a mode in "
+               "its own table - no 1280x960 (it falls back to 640x480) - so 1024x768 is "
+               "the largest 4:3 mode it gets (1600x1200 is in the table, never run)";
     default:
         return "";
     }
@@ -1631,8 +1674,6 @@ typedef struct { const char *title; const char *target; const char *why; } gr_in
 
 GR_DATA const gr_incap_t gr_incapable[] = {
     { "StarCraft",      "640x480", "StarCraft 1.16.1 is hard-locked to 640x480" },
-    { "SystemShock2",   "640x480", "Dark engine without NewDark: 640x480, no resolution cvar" },
-    { "ThiefGold",      "640x480", "Dark engine without NewDark: 640x480, no resolution cvar" },
     { "JediKnightDF2",  NULL,      "Sith engine: a displayMode index into the 3D device's own list; no width/height to set" },
     { "JediKnightMotS", NULL,      "Sith engine: a displayMode index into the 3D device's own list; no width/height to set" },
     { "Carmageddon2",   NULL,      "Glide-era title: its modes come from the Glide device (512x384/640x480/800x600)" }

@@ -3779,7 +3779,10 @@ start and took the driver's default rate; its launchers now write both).
 (4:3-only — handed 16:9 it falls to 400x300 and takes the desktop with it,
 measured on `.240`), Quake 1's GLQuake (refuses above 1280x960, measured),
 Turok 2, StarCraft, the Sith-engine Jedi Knights, and the pre-NewDark Dark
-engine. Those get the largest correctly-proportioned mode they can reach.
+engine (System Shock 2, Thief Gold: `game_screen_size` up to 1024x768 - GAMERES
+writes it since agent 1.101.3; until then it was wrongly registered 640x480-only
+and both started at 640x480 everywhere). Those get the largest
+correctly-proportioned mode they can reach.
 **No longer on this list (2026-09-29, agent 1.95.0):** Quake II / SiN / Soldier
 of Fortune run at 1920x1080 through a patched mode-table entry 9 (`FR_Q2WIDE`,
 `provisioning/patches/idtech2`), and SoF2 / RTCW through `r_mode -1` (their fork

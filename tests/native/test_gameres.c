@@ -1038,8 +1038,15 @@ TEST(t_verify_line_agrees_with_the_writer)
         CHECK_EQ_I(present, 1);
         CHECK(strcmp(found, line) == 0, "found must be the line on disk");
 
-        /* the same key, a different value (the staged 1024x768) */
+        /* the same key, a different value (the staged 1024x768 - or, for
+         * a rule whose RIGHT answer here is 1024x768, the retail Dark
+         * Engine's, the 640x480 every box started it at before) */
         snprintf(file, sizeof file, "other 1\r\n%s 1024 768\r\n", kv ? "" : key);
+        /* whole-line equality, NOT strstr: Turok 2's "...1024^x^768 1" is a
+         * PREFIX of its stand-in, and that row is the only one here that
+         * proves gr_line_check compares the whole length (review 2026-12-08) */
+        if (!kv && gr_has_line(file, line))
+            snprintf(file, sizeof file, "other 1\r\n%s 640 480\r\n", key);
         if (kv) snprintf(file, sizeof file, "other 1\r\n%s=1024\r\n", key);
         CHECK(gr_line_check(file, strlen(file), key, line, kv, found,
                             sizeof found, &present) == GR_ST_WRONG,
@@ -1226,6 +1233,9 @@ TEST(t_verify_title_kinds_and_engine_caps)
     CHECK_EQ_I(gr_rules_kind("ReturnToCastleWolfenstein"), GR_TK_WIDE);
     CHECK_EQ_I(gr_rules_kind("CounterStrike16"), GR_TK_WIDE);
     CHECK_EQ_I(gr_rules_kind("Turok2"), GR_TK_TUROK);
+    CHECK_EQ_I(gr_rules_kind("SystemShock2"), GR_TK_DARK);
+    CHECK_EQ_I(gr_rules_kind("ThiefGold"), GR_TK_DARK);
+    CHECK_EQ_I(gr_rules_kind("Thief2"), GR_TK_WIDE);     /* NewDark: any mode */
     CHECK_EQ_I(gr_rules_kind("Descent1"), GR_TK_WIDE);   /* Rebirth beats DOSBox */
     CHECK_EQ_I(gr_rules_kind("Carmageddon1"), GR_TK_DOS);
     CHECK_EQ_I(gr_rules_kind("quake1"), GR_TK_NONE);     /* launcher-only title */
@@ -1239,6 +1249,10 @@ TEST(t_verify_title_kinds_and_engine_caps)
     CHECK(r.w == 1920 && r.h == 1080, "SoF2/RTCW via r_mode -1: 1920x1080");
     r = gr_kind_res(GR_TK_TUROK, &t);
     CHECK(r.w == 1024 && r.h == 768, "Turok 2 is capped at 1024x768");
+    r = gr_kind_res(GR_TK_DARK, &t);
+    CHECK(r.w == 1024 && r.h == 768, "the retail Dark Engine is capped at 1024x768");
+    CHECK(gr_kind_cap_reason(GR_TK_DARK)[0] != 0, "the Dark cap has a reason");
+    CHECK(strcmp(gr_kind_name(GR_TK_DARK), "dark_list") == 0, "dark_list");
     r = gr_kind_res(GR_TK_43, &t);
     CHECK(r.w == 1280 && r.h == 960, "a 4:3-only engine: 1280x960");
     r = gr_kind_res(GR_TK_Q3MODE, &t);
@@ -1259,6 +1273,55 @@ TEST(t_verify_title_kinds_and_engine_caps)
     CHECK(gr_incapable_for("JediKnightMotS") != NULL, "the Sith engine too");
     CHECK(gr_incapable_for("Quake2Complete") == NULL, "Quake II is not incapable any more");
     CHECK(gr_incapable_for("SoldierOfFortune2") == NULL, "nor is SoF2 (r_mode -1)");
+    CHECK(gr_incapable_for("SystemShock2") == NULL, "SS2 takes game_screen_size up to 1024x768");
+    CHECK(gr_incapable_for("ThiefGold") == NULL, "so does Thief Gold");
+}
+
+/* THE RETAIL DARK ENGINE (System Shock 2, Thief Gold) honours cam.cfg's
+ * game_screen_size up to 1024x768 - measured on .124 2026-12-08 (both Video
+ * menus list 400x300..1024x768, a 1024x768 cam.cfg runs at 1024x768, 1280x960
+ * falls back to 640x480). Until then both were registered "640x480, no
+ * resolution cvar", nothing wrote a size, and every box started them at
+ * 640x480: the OLD answer, asserted below as what this replaces. */
+TEST(t_dark_engine_gets_its_largest_mode)
+{
+    gr_modes_t l; gr_target_t t;
+    gr_panel_t lcd = panel_1080p(), crt = panel_crt43();
+    int pass, i;
+
+    CHECK_EQ_I(gr_dark_sel(1440), 1024);
+    CHECK_EQ_I(gr_dark_sel(1280), 1024);
+    CHECK_EQ_I(gr_dark_sel(1024), 1024);
+    CHECK_EQ_I(gr_dark_sel(1023), 800);
+    CHECK_EQ_I(gr_dark_sel(800), 800);
+    CHECK_EQ_I(gr_dark_sel(799), 640);
+    CHECK_EQ_I(gr_dark_sel(640), 640);
+
+    for (pass = 0; pass < 2; pass++) {
+        int seen = 0;
+        if (pass == 0) {                /* the 1080p LCDs: 4:3 target 1280x960 */
+            modes_lcd1080(&l);
+            gr_decide(&lcd, &l, 1920, 1080, 60, 32, 0, 0, &t);
+        } else {                        /* a box capped at 800x600 */
+            modes_crt(&l);
+            gr_decide(&crt, &l, 1280, 1024, 85, 32, 800, 600, &t);
+        }
+        for (i = 0; i < GR_RULE_COUNT; i++) {
+            char out[64];
+            const gr_rule_t *r = &gr_rules[i];
+            if (strcmp(r->title, "SystemShock2") && strcmp(r->title, "ThiefGold")) continue;
+            seen++;
+            CHECK_EQ_I(r->op, GR_OP_SETLINE);
+            CHECK(strcmp(r->file, "cam.cfg") == 0, "cam.cfg");
+            CHECK(strcmp(r->arg1, "game_screen_size") == 0, "the key");
+            CHECK_EQ_I(gr_expand(r->arg2, &t, out, sizeof out), 0);
+            /* byte for byte what the games write back on exit (run25 cam.cfg.after) */
+            CHECK(strcmp(out, pass == 0 ? "game_screen_size 1024 768"
+                                        : "game_screen_size 800 600") == 0, out);
+            CHECK(strcmp(out, "game_screen_size 640 480") != 0, "the old 640x480 start");
+        }
+        CHECK_EQ_I(seen, 2);
+    }
 }
 
 /* A launcher counts when it CALLS FLEETRES.BAT on a live line; the FR_*
@@ -1436,6 +1499,7 @@ MUNIT_MAIN("gameres (per-box monitor detection and per-title resolution)",
     RUN(t_verify_cfg_agrees_with_the_writer);
     RUN(t_verify_reg_compare);
     RUN(t_turok2_matches_the_launcher);
+    RUN(t_dark_engine_gets_its_largest_mode);
     RUN(t_verify_title_kinds_and_engine_caps);
     RUN(t_verify_launcher_scan);
     RUN(t_verify_launch_txt);

@@ -633,7 +633,16 @@ static int gr_w_line(const char *file, const char *key, const char *line,
             ls = i + 1;
         }
     }
-    if (!done) { fputs(line, o); fputs("\r\n", o); }
+    if (!done) {
+        /* APPEND. The loop copies a last line that has no newline without
+         * one, so the new line would be glued onto it ("master_volume 0" +
+         * "game_screen_size 1024 768" on one line: neither setting read) -
+         * end that line first. Every staged cam.cfg ends in CRLF today, and
+         * the Dark Engine writes CRLF lines; a hand-edited file need not. */
+        if (sz > 0 && buf[sz - 1] != '\n') fputs("\r\n", o);
+        fputs(line, o);
+        fputs("\r\n", o);
+    }
     fclose(o);
     free(buf);
     DeleteFileA(file);
@@ -1450,7 +1459,14 @@ static void gr_verify_title(const char *root, const char *title,
     if (nrules)        s->config++;
     else if (lr.with)  s->launcher_only++;
     else               s->unmanaged++;
-    if ((nrules || lr.with) && lr.without)
+    /* A gap is a title where SOME launchers call FLEETRES and others do not.
+     * A config title none of whose launchers touches FLEETRES has the agent
+     * as its only writer (System Shock 2, Thief Gold since 1.101.3 - their
+     * cam.cfg rule is the whole mechanism), which is not a gap. Until 1.101.3
+     * this read (nrules || lr.with) && lr.without; no config title then had
+     * zero FLEETRES launchers, so every count measured on .110, .124 and .186
+     * (14 each, 2026-12-08) is the same under both. */
+    if (lr.with && lr.without)
         s->launcher_gaps++;
 
     if (j) {

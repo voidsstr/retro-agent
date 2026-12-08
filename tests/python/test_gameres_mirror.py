@@ -203,6 +203,29 @@ def test_file_rules_name_a_file_the_library_actually_ships():
     assert not missing, "rules pointing at nothing:\n  " + "\n  ".join(missing)
 
 
+def _live_fleetres(blob):
+    """Does a launcher touch FLEETRES on a LIVE line - a call to FLEETRES.BAT,
+    or writing fleetres.cfg itself (Quake2Win9x)? A mention in a `rem` is
+    not a second writer: System Shock 2's mount launcher carries the
+    template's comment about "the FLEETRES slot" and calls nothing, so the
+    agent IS its only writer (and RainbowSix's, StarCraft's)."""
+    for ln in blob.splitlines():
+        s = ln.strip().lstrip("@").strip()
+        low = s.lower()
+        if not s or low.startswith("rem") or low.startswith("::"):
+            continue
+        if "fleetres" in low:
+            return True
+    return False
+
+
+def test_live_fleetres_ignores_comments():
+    assert not _live_fleetres("rem  And a JOIN launcher resolves ... the FLEETRES slot\r\n")
+    assert not _live_fleetres(":: FLEETRES.BAT is not called here\r\n@rem fleetres\r\n")
+    assert _live_fleetres('call "%~dp0FLEETRES.BAT" -cap 1280 960\r\n')
+    assert _live_fleetres("echo set vid_ref \"soft\" >> baseq2\\fleetres.cfg\r\n")
+
+
 @pytest.mark.skipif(not os.path.isdir(LIB),
                     reason="LOUD SKIP: %s is not mounted" % LIB)
 def test_agent_rules_agree_with_the_staged_launchers():
@@ -222,7 +245,7 @@ def test_agent_rules_agree_with_the_staged_launchers():
                              errors="replace").read()
             except OSError:
                 pass
-        if "FLEETRES" not in blob:
+        if not _live_fleetres(blob):
             continue            # launcher-free title; the agent is the only writer
         base = os.path.basename(r["file"])
         if base.lower() not in blob.lower():
@@ -252,6 +275,40 @@ def test_the_kv_writer_is_handed_a_composed_line():
         "the GR_OP_KV branch must compose key=value with gr_kv_line()"
     assert "gr_w_line(path, a1, kvline, 1)" in branch, \
         "the composed line, not the bare value, is what gets written"
+
+
+def test_a_launcher_gap_needs_a_launcher_that_does_call_fleetres():
+    """SOURCE ASSERTION. VERIFY's summary.launcher_gaps counts titles where
+    SOME launchers call FLEETRES and others do not. A config title whose
+    launchers never touch FLEETRES (System Shock 2, Thief Gold: the cam.cfg
+    rule is the whole mechanism) has the agent as its only writer - counting
+    it would put two phantom findings on every box that has them. Measured
+    before the change: 14 gaps on .110/.124/.186 under the old and new rule."""
+    src = open(os.path.join(REPO, "agent", "src", "gameres.c"),
+               encoding="utf-8").read()
+    at = src.index("s->launcher_gaps++;")
+    cond = src[src.rindex("if (", 0, at):at]
+    assert cond.strip().startswith("if (lr.with && lr.without)"), cond
+    assert "nrules" not in cond, cond
+
+
+def test_an_append_never_glues_onto_an_unterminated_last_line():
+    """SOURCE ASSERTION (gr_w_line is Win32 code the native suite cannot build).
+
+    The copy loop writes a last line that has no newline without one, so an
+    APPEND (the key absent - System Shock 2's and Thief Gold's staged cam.cfg
+    carry no game_screen_size, agent 1.101.3) put the new line on the same
+    line as the old last one: "master_volume 0game_screen_size 1024 768",
+    neither setting read. Every staged cam.cfg ends in CRLF today, so the
+    guard is for the file that does not - pinned here so it cannot go."""
+    src = open(os.path.join(REPO, "agent", "src", "gameres.c"),
+               encoding="utf-8").read()
+    fn = src[src.index("static int gr_w_line("):]
+    fn = fn[:fn.index("\n}\n")]
+    app = fn[fn.index("if (!done) {"):]
+    guard = app.index("if (sz > 0 && buf[sz - 1] != '\\n') fputs(\"\\r\\n\", o);")
+    assert guard < app.index("fputs(line, o);"), \
+        "an unterminated last line must be ended BEFORE the appended line"
 
 
 def _cfg_bodies():
@@ -385,7 +442,10 @@ def test_incapable_titles_have_no_rules():
     NOTHING to write. A title that gains a rule has left it - delete its row,
     or VERIFY keeps calling a configurable title an engine limit."""
     inc = _incapable_titles()
-    assert len(inc) >= 5, "gr_incapable[] parsed to %r" % inc
+    # a parse sanity floor, not a quota: System Shock 2 and Thief Gold left the
+    # register on 2026-12-08 when their game_screen_size was measured (4 remain)
+    assert len(inc) >= 4, "gr_incapable[] parsed to %r" % inc
+    assert "StarCraft" in inc, "gr_incapable[] parsed to %r" % inc
     ruled = {r["title"].lower() for r in RULES}
     for t in inc:
         assert t.lower() not in ruled, "%s has rules AND is registered incapable" % t
