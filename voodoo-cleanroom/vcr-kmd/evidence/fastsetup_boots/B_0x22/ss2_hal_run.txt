@@ -1,0 +1,65 @@
+/home/voidsstr/development/retro-agent/.claude/worktrees/vertex-diet/voodoo-cleanroom/vcr-kmd/tools/ss2_hal_run.py:96: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  return sum(img.convert("L").crop(box).getdata()) / ((box[2] - box[0]) * (box[3] - box[1]))
+{
+ "ok": true,
+ "steps": [
+  [
+   "menu",
+   14.5
+  ],
+  [
+   "difficulty",
+   28.5
+  ],
+  [
+   "tram_start",
+   [
+    1024,
+    768
+   ]
+  ],
+  [
+   "tram_end",
+   [
+    1024,
+    768
+   ]
+  ],
+  [
+   "esc_menu",
+   19.5
+  ],
+  [
+   "main_menu",
+   14.6
+  ]
+ ],
+ "gone": true,
+ "ini_removed": true,
+ "context_lines": [
+  "prof 256 frames 15274938 kc: d3d 11106265 kc/1280 calls, 270480 tris (256 flips)",
+  "prof room 969615 kc/964219 calls/967115 reads, sync 1833703 kc/768",
+  "prof lock 944751 kc/768 calls, copy 1837361 kc/512 copies",
+  "prof flip 9190 kc/256 calls, 0 answered WASSTILLDRAWING",
+  "prof 256 frames 15271394 kc: d3d 11099621 kc/1280 calls, 271156 tris (256 flips)",
+  "prof room 947508 kc/966220 calls/968386 reads, sync 1831599 kc/768",
+  "prof lock 943607 kc/768 calls, copy 1835493 kc/512 copies",
+  "prof flip 9134 kc/256 calls, 0 answered WASSTILLDRAWING",
+  "prof 256 frames 15287997 kc: d3d 11113924 kc/1280 calls, 270920 tris (256 flips)",
+  "prof room 1020849 kc/965424 calls/966862 reads, sync 1834782 kc/768",
+  "prof lock 942548 kc/768 calls, copy 1837905 kc/512 copies",
+  "prof flip 9471 kc/256 calls, 0 answered WASSTILLDRAWING",
+  "prof 256 frames 15295237 kc: d3d 11116331 kc/1280 calls, 271176 tris (256 flips)",
+  "prof room 1038584 kc/966488 calls/967888 reads, sync 1834216 kc/768",
+  "prof lock 944908 kc/768 calls, copy 1837339 kc/512 copies",
+  "prof flip 8971 kc/256 calls, 0 answered WASSTILLDRAWING",
+  "context 1 gone: 8305 DrawPrimitives2, 1756172 triangles, 6640 baselines, 0 clears, 0 unparsed, ",
+  "context 1 FIFO: 6266893 reads, 11581 waits, 75450498 entries, 1177 misses",
+  "context 1 payload: 69182784 setup words for 1756172 triangles (D3DFastSetup 22)",
+  "context 1 tiled targets: 3 shadows, 1661 resolves, 1661 unresolves, 0 failed, 0 refused",
+  "prof 123 frames 8017981 kc: d3d 5359729 kc/617 calls, 129902 tris (context gone)",
+  "prof room 602037 kc/462899 calls/463045 reads, sync 885358 kc/371",
+  "prof lock 453618 kc/369 calls, copy 886306 kc/247 copies",
+  "prof flip 4457 kc/123 calls, 0 answered WASSTILLDRAWING"
+ ]
+}

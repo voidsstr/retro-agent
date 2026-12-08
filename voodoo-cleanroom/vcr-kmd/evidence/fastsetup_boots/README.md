@@ -60,3 +60,32 @@ full 256-frame windows; Athlon XP 2400+ = 2.0 GHz):
 | sync / Lock / tiled copies | 7,170 kc / 3,690 kc / 7,180 kc (2 copies) |
 | setup words per triangle (session) | **39.4** (78,779,727 for 1,999,712) |
 | session FIFO | 19,073,111 reads, 12,232,297 waits, 0 misses |
+
+## B - D3DFastSetup 0x22 (FIFO credit + verify) - STOPPED: misses in System Shock 2
+
+Armed line: `D3DFastSetup 22 - credit ON, reserve 10, full 31, verify ON, sARGB off, W1=W0 off`.
+
+| run | result |
+|---|---|
+| d3dprobe windowed / 640x480x16 / 1024x768x32 / windowed again / explicit probes | 42/42, 40/40, 40/40, 42/42, 12/12; CRC32 = A's (5489afee, 132b6b7e); **0 misses** in all five contexts, no 513/36 |
+| **System Shock 2 on the HAL** (60 s of the tram) | `context 1 FIFO: 6266893 reads, 11581 waits, 75450498 entries, **1177 misses**`; the first four 513/36 lines: `status 63ac (12 free) < credit 3 + reserve 10`, `status 63ae (14 free) < credit 5 + reserve 10` x3 - **always ONE entry short**: some write in SS2's path (not in d3dprobe's) puts one entry in the FIFO without charging the credit |
+
+Per the plan, a miss means stop: without verify (boot C) those writes would go into a FIFO with
+one entry fewer than the credit believes. Verify re-based on every miss, so boot B itself was safe.
+
+**And the credit made SS2 slower** (full 256-frame windows, A2 7, B 6; A2's windows agree to
+0.06%):
+
+| per frame | A2 | B (0x22) |
+|---|---|---|
+| frame time | 57,680 kc (34.7 fps) | **59,950 kc (33.4 fps)** |
+| Direct3D DP2 time | 40,860 kc | 43,406 kc |
+| FIFO room time | 11,613 kc | 3,907 kc |
+| status reads | 10,093 | 3,778 |
+
+The status reads fell 63% and the time came back elsewhere in the DP2 calls - the FIFO polls
+were the CPU waiting for the chip, and without them it waits in the writes (a full PCI FIFO
+stalls the bus) - SS2's HAL frame is bound by the transport/chip, not by the polling. The
+payload bits (0: packed sARGB, 4: TMU1 W from W0 - ~30% fewer setup words) attack the transport
+itself and do not need the credit, so the next boots are **0x01** and **0x11**, credit off
+(the plan's 0x03/0x13 both carry bit 1). The off-by-one is open.
