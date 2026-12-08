@@ -186,4 +186,5 @@ def test_the_report_lines_fit_the_ring():
         assert len(text) <= 95, (f, len(text))
     # the next free 'what' is documented past them - 38 since 2026-12-07:
     # D3DFastSetup (G48/G58) took 33-37 right after them (was 33)
-    assert "next free 513 what 38" in IOH
+    # 38-40 went to the tiled render targets (2026-12-08): the register moved on
+    assert "next free 513 what 41" in IOH
