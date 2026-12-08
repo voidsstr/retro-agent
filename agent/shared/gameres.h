@@ -1656,9 +1656,8 @@ GR_FN const char *gr_kind_cap_reason(int kind)
         return "DOSBox title: the DOS mode is scaled - fullresolution=desktop "
                "on an LCD, original on a CRT";
     case GR_TK_DARK:
-        return "retail Dark Engine (no NewDark): game_screen_size names only a mode in "
-               "its own table - no 1280x960 (it falls back to 640x480) - so 1024x768 is "
-               "the largest 4:3 mode it gets (1600x1200 is in the table, never run)";
+        return "retail Dark Engine (no NewDark): game_screen_size takes only its own "
+               "table's modes - no 1280x960 - so its 4:3 stops at 1024x768";
     default:
         return "";
     }

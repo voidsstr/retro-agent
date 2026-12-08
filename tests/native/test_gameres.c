@@ -1252,6 +1252,14 @@ TEST(t_verify_title_kinds_and_engine_caps)
     r = gr_kind_res(GR_TK_DARK, &t);
     CHECK(r.w == 1024 && r.h == 768, "the retail Dark Engine is capped at 1024x768");
     CHECK(gr_kind_cap_reason(GR_TK_DARK)[0] != 0, "the Dark cap has a reason");
+    /* VERIFY copies a reason into why[200] (gameres.c gr_verify_title), and a
+     * launcher cap can prefix it: 1.101.3's Dark reason was 210 bytes and
+     * reached the boxes cut off mid-parenthesis. Every reason keeps room. */
+    {
+        int k;
+        for (k = GR_TK_NONE; k <= GR_TK_DARK; k++)
+            CHECK(strlen(gr_kind_cap_reason(k)) <= 140, gr_kind_name(k));
+    }
     CHECK(strcmp(gr_kind_name(GR_TK_DARK), "dark_list") == 0, "dark_list");
     r = gr_kind_res(GR_TK_43, &t);
     CHECK(r.w == 1280 && r.h == 960, "a 4:3-only engine: 1280x960");
