@@ -668,6 +668,19 @@ probably reads 0 through the blank.
 
 ## Findings (measured)
 
+- **A stale tiled-shadow entry pasted an old frame over a new surface (2026-12-08,
+  `.124`, D3DFeat bit 0).** The shadow table is keyed by the surface's linear block.
+  A fullscreen session at the desktop's own mode (1024x768x32) changes no mode, so
+  `DrvDisableDirectDraw` - the only thing that clears the table - never ran, and the
+  back buffer's entry (block 0x300000, shadow 0x900000) outlived its surface. The next
+  WINDOWED device's back buffer was allocated on that block, and its context logged
+  `0 shadows, 5 resolves`: every Lock resolved the old fullscreen frame over it, 40 of
+  d3dprobe's 42 windowed checks wrong until a 640x480 session's mode change cleared the
+  table (`evidence/fastsetup_boots`). Every use now asks whether the surface holding
+  the block owns the entry (`vcr_trt_owns`: the kind it was made for, same pitch and
+  size); a stale entry is dropped, its shadow freed (it leaked) and the drop logged
+  (513 what 38); `VcrDdTrtForget` logs too (what 39), so a run shows which shadows
+  their surfaces really freed.
 - **Three D3D HAL bugs, found by the 2026-11-08 Direct3D sweep on `.124`**
   (`docs/v56k-benchmark-plan.md`, resume point 2026-11-08). (1) **No
   half-pixel centre:** D3D's pixel centre is the integer coordinate and the

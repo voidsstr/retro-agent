@@ -50,6 +50,43 @@ static trt_ent *find(VCR_PDEV *pd, ULONG off)
     return NULL;
 }
 
+static unsigned kind_of(PDD_SURFACE_LOCAL s)
+{
+    DWORD caps = s->ddsCaps.dwCaps;
+    return ((caps & DDSCAPS_FLIP) ? VCR_TRT_S_FLIP : 0u) |
+           ((caps & DDSCAPS_TEXTURE) ? VCR_TRT_S_TEXTURE : 0u) |
+           ((caps & DDSCAPS_ZBUFFER) ? VCR_TRT_S_ZBUFFER : 0u) |
+           ((caps & DDSCAPS_SYSTEMMEMORY) ? VCR_TRT_S_SYSMEM : 0u);
+}
+
+/* is `e` the shadow of the surface `s` that holds its block NOW
+ * (vcr_tiledrt.h vcr_trt_owns: the kind it was made for, same pitch and size) */
+static BOOL owns(const trt_ent *e, PDD_SURFACE_LOCAL s)
+{
+    return s && s->lpGbl &&
+           vcr_trt_owns((unsigned)e->pitch, (unsigned)e->w, (unsigned)e->h, (unsigned)e->is_z,
+                        (unsigned)s->lpGbl->lPitch, (unsigned)s->lpGbl->wWidth,
+                        (unsigned)s->lpGbl->wHeight, kind_of(s)) != 0;
+}
+
+/* a STALE entry: its block belongs to another surface now, so its shadow is
+ * nobody's image - copying it would paste an old frame over the new surface
+ * (.124, 2026-12-08: a windowed device after a fullscreen session at the
+ * desktop's mode read 40 of 42 checks black). The shadow is still ours on
+ * DirectDraw's heap - nothing else frees it; a heap's end clears this table
+ * through VcrDdTrtPdevGone first - so it is freed here, and said. */
+static void drop_stale(trt_ent *e, PDD_SURFACE_LOCAL s, const char *where)
+{
+    ULONG sw = s && s->lpGbl ? s->lpGbl->wWidth : 0, shh = s && s->lpGbl ? s->lpGbl->wHeight : 0;
+    VcrDd(VCR_LV_WARN, VCR_EV_DD_D3D, 38, e->off, e->shadow, (sw << 16) | shh,
+          "stale tiled shadow %x for %x dropped at %s: made for %ux%u pitch %d%s, the block is "
+          "now %ux%u pitch %d caps %x", e->shadow, e->off, where, e->w, e->h, e->pitch,
+          e->is_z ? " Z" : "", sw, shh, s && s->lpGbl ? (int)s->lpGbl->lPitch : 0,
+          s ? (ULONG)s->ddsCaps.dwCaps : 0);
+    VidMemFree(e->heap, (FLATPTR)e->shadow);
+    memset(e, 0, sizeof *e);
+}
+
 /* the surface the 3D engine is about to draw: a flip-chain colour buffer that
  * is not a texture, or the Z attached to the target; in video memory; 16 or
  * 32 bpp; a pitch that is a whole number of tiles (vcr_trt_shadow_bytes). Any
@@ -81,11 +118,13 @@ BOOL VcrDdTrtShadow(VCR_PDEV *pd, PDD_SURFACE_LOCAL s, ULONG bytespp, ULONG is_z
         return FALSE;
     off = (ULONG)s->lpGbl->fpVidMem;
     e = find(pd, off);
-    if (e) {
+    if (e && owns(e, s) && e->bytespp == bytespp) {
         *shadow = e->shadow;
         *tiles = e->tiles;
         return TRUE;
     }
+    if (e)                      /* the block's old surface left it behind */
+        drop_stale(e, s, "draw");
     bytes = vcr_trt_shadow_bytes((ULONG)s->lpGbl->lPitch, s->lpGbl->wHeight, &t);
     if (!bytes || !vm || (ULONG)s->lpGbl->wWidth * bytespp > t * VCR_TILE_BYTES) {
         g_trt_refused++;
@@ -148,12 +187,10 @@ static BOOL copy(VCR_PDEV *pd, trt_ent *e, ULONG what)
     return ok && pd->g2d_ok;
 }
 
-void VcrDdTrtUse(VCR_PDEV *pd, ULONG off, ULONG use)
+static void use_entry(VCR_PDEV *pd, trt_ent *e, ULONG use)
 {
-    trt_ent *e = find(pd, off);
+    ULONG off = e->off;
     unsigned next, what;        /* vcr_tiledrt.h is Win32-free: plain unsigned */
-    if (!e)
-        return;
     what = vcr_trt_need(e->state, use, &next);
     if (what != VCR_TRT_COPY_NONE) {
         if (copy(pd, e, what)) {
@@ -170,11 +207,33 @@ void VcrDdTrtUse(VCR_PDEV *pd, ULONG off, ULONG use)
     e->state = next;
 }
 
+/* a use of the surface `s` (VCR_TRT_USE_*): first the copy it needs - but only
+ * when its block's entry is still ITS shadow; a stale one is dropped */
+void VcrDdTrtUse(VCR_PDEV *pd, PDD_SURFACE_LOCAL s, ULONG use)
+{
+    static const char *const name[VCR_TRT_USE_COUNT] = { "draw", "lock", "read-only lock",
+                                                         "blt source", "blt destination",
+                                                         "flip" };
+    trt_ent *e;
+    if (!s || !s->lpGbl)
+        return;
+    e = find(pd, (ULONG)s->lpGbl->fpVidMem);
+    if (!e)
+        return;
+    if (!owns(e, s)) {
+        drop_stale(e, s, use < VCR_TRT_USE_COUNT ? name[use] : "use");
+        return;
+    }
+    use_entry(pd, e, use);
+}
+
 void VcrDdTrtForget(VCR_PDEV *pd, ULONG off)
 {
     trt_ent *e = find(pd, off);
     if (!e)
         return;
+    VcrDd(VCR_LV_INFO, VCR_EV_DD_D3D, 39, off, e->shadow, (e->w << 16) | e->h,
+          "tiled shadow %x for %x freed with its surface", e->shadow, off);
     VidMemFree(e->heap, (FLATPTR)e->shadow);
     memset(e, 0, sizeof *e);
 }
@@ -197,7 +256,7 @@ void VcrDdTrtCtxGone(VCR_PDEV *pd, ULONG ctx)
     ULONG i;
     for (i = 0; i < TRT_MAX; i++)
         if (g_trt[i].pd == pd && g_trt[i].state == VCR_TRT_SHADOW)
-            VcrDdTrtUse(pd, g_trt[i].off, VCR_TRT_USE_LOCK_RO);
+            use_entry(pd, &g_trt[i], VCR_TRT_USE_LOCK_RO);
     if (g_trt_made || g_trt_resolves || g_trt_unresolves || g_trt_fails || g_trt_refused)
         VcrDd(VCR_LV_INFO, VCR_EV_DD_D3D, 27, g_trt_resolves, g_trt_unresolves, g_trt_fails,
               "context %u tiled targets: %u shadows, %u resolves, %u unresolves, %u failed, "

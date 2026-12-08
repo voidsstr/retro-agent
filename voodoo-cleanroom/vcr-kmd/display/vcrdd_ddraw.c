@@ -416,7 +416,7 @@ static DWORD APIENTRY Dd_Flip(PDD_FLIPDATA p)
     }
     VcrDd2dSync(pd);            /* a queued blit into the new front finishes first */
     if (pd->trt)                /* tiled targets: the shadow's image to the block shown */
-        VcrDdTrtUse(pd, off, VCR_TRT_USE_FLIP_TO);
+        VcrDdTrtUse(pd, p->lpSurfTarg, VCR_TRT_USE_FLIP_TO);
     rc = flip_to(pd, off);
     pd->dd_flips++;
     if (rc) {
@@ -645,9 +645,9 @@ static DWORD APIENTRY Dd_Blt(PDD_BLTDATA p)
      * the old front of a pending flip is refused below before anything draws */
     if (pd->trt) {
         if (s && s->lpGbl)
-            VcrDdTrtUse(pd, (ULONG)s->lpGbl->fpVidMem, VCR_TRT_USE_BLT_SRC);
+            VcrDdTrtUse(pd, s, VCR_TRT_USE_BLT_SRC);
         if (d && d->lpGbl && !((ULONG)d->lpGbl->fpVidMem == pd->flip_from && !flip_done(pd)))
-            VcrDdTrtUse(pd, (ULONG)d->lpGbl->fpVidMem, VCR_TRT_USE_BLT_DST);
+            VcrDdTrtUse(pd, d, VCR_TRT_USE_BLT_DST);
     }
     if (p->dwFlags & ~ok_flags)
         return DDHAL_DRIVER_NOTHANDLED;
@@ -829,7 +829,7 @@ static DWORD APIENTRY Dd_Lock(PDD_LOCKDATA p)
     if (g_vcr_lab)              /* the tiled buffer lab: a warning, nothing more */
         lab_cpu(pd, VCR_LABW_LOCK, p->lpDDSurface, 0);
     if (pd->trt && p->lpDDSurface && p->lpDDSurface->lpGbl)   /* tiled targets: the image first */
-        VcrDdTrtUse(pd, (ULONG)p->lpDDSurface->lpGbl->fpVidMem,
+        VcrDdTrtUse(pd, p->lpDDSurface,
                     (p->dwFlags & DDLOCK_READONLY) ? VCR_TRT_USE_LOCK_RO : VCR_TRT_USE_LOCK);
     VcrDd2dSync(pd);            /* the CPU is about to read or write video memory */
     return DDHAL_DRIVER_NOTHANDLED;     /* the runtime computes the pointer */

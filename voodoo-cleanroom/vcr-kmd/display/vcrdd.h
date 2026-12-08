@@ -229,14 +229,15 @@ void  VcrDdProfLog(VCR_PDEV *pd, const char *at);
 /* vcrdd_trt.c: tiled render targets through private shadows (Diag\\D3DFeat
  * bit 0, include/vcr_tiledrt.h). VcrDdTrtShadow: the tiled shadow the 3D
  * engine draws into instead of surface s (made on first use), FALSE = draw
- * it linear as before. VcrDdTrtUse: a use of the linear block at `off`
- * (VCR_TRT_USE_*) - first the copy it needs. VcrDdTrtForget: the block is
+ * it linear as before. VcrDdTrtUse: a use of the surface `s` (VCR_TRT_USE_*) -
+ * first the copy it needs, when its block's shadow is still ITS (a stale
+ * entry - the block now another surface's - is dropped, never copied). VcrDdTrtForget: the block is
  * destroyed. VcrDdTrtPdevGone: DirectDraw goes away (its heap with it).
  * VcrDdTrtCtxGone: a context ends - every shadow newer than its block is
  * resolved, so DirectDraw's own memory holds the last image. */
 BOOL  VcrDdTrtShadow(VCR_PDEV *pd, PDD_SURFACE_LOCAL s, ULONG bytespp, ULONG is_z,
                      ULONG *shadow, ULONG *tiles);
-void  VcrDdTrtUse(VCR_PDEV *pd, ULONG off, ULONG use);
+void  VcrDdTrtUse(VCR_PDEV *pd, PDD_SURFACE_LOCAL s, ULONG use);
 void  VcrDdTrtForget(VCR_PDEV *pd, ULONG off);
 void  VcrDdTrtPdevGone(VCR_PDEV *pd);
 void  VcrDdTrtCtxGone(VCR_PDEV *pd, ULONG ctx);

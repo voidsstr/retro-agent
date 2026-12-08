@@ -109,6 +109,36 @@ static __inline unsigned vcr_trt_shadow_bytes(unsigned pitch, unsigned height, u
     return vcr_tiled_footprint(pitch, height);
 }
 
+/* Does the surface now at a shadow's LINEAR block OWN that shadow? The table
+ * is keyed by the block, and a block DirectDraw freed and handed to another
+ * surface can keep its entry: on .124 (2026-12-08) a fullscreen session at the
+ * desktop's own mode, 1024x768x32, left its back buffer's entry behind (no
+ * mode change, so no DrvDisableDirectDraw cleared the table), the next
+ * WINDOWED device's back buffer was allocated on that block, and every Lock
+ * "resolved" the old fullscreen frame over it: 40 of d3dprobe's 42 windowed
+ * checks read black or garbage until a mode change. A shadow is owned only by
+ * the kind of surface it was made for - a flip-chain colour buffer that is not
+ * a texture, or a Z - in video memory, with the same pitch, width and height.
+ * Anything else at that block makes the entry STALE: the glue drops it (and
+ * frees its shadow) and copies nothing. s_kind is VCR_TRT_S_* bits. */
+#define VCR_TRT_S_FLIP      1u      /* DDSCAPS_FLIP */
+#define VCR_TRT_S_TEXTURE   2u      /* DDSCAPS_TEXTURE */
+#define VCR_TRT_S_ZBUFFER   4u      /* DDSCAPS_ZBUFFER */
+#define VCR_TRT_S_SYSMEM    8u      /* DDSCAPS_SYSTEMMEMORY */
+static __inline int vcr_trt_owns(unsigned e_pitch, unsigned e_w, unsigned e_h, unsigned e_is_z,
+                                 unsigned s_pitch, unsigned s_w, unsigned s_h, unsigned s_kind)
+{
+    if (s_kind & VCR_TRT_S_SYSMEM)
+        return 0;
+    if (e_is_z) {
+        if (!(s_kind & VCR_TRT_S_ZBUFFER))
+            return 0;
+    } else if (!(s_kind & VCR_TRT_S_FLIP) || (s_kind & VCR_TRT_S_TEXTURE)) {
+        return 0;
+    }
+    return s_pitch == e_pitch && s_w == e_w && s_h == e_h;
+}
+
 /* The 2D engine's base and format words for a tiled shadow at `off` (4 KB
  * aligned): SSTG_IS_TILED in the base, the stride in tiles (bits 6:0) in
  * the format with the pixel format in bits 19:16 (vendor H3GDEFS.H

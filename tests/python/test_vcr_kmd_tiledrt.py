@@ -67,10 +67,10 @@ def test_the_3d_engine_draws_the_shadow_at_the_tiled_stride():
 def test_every_draw_call_brings_the_shadow_up_to_date_before_its_first_write():
     chk = _fn(D3D, "static void trt_check(")
     assert chk.index("if (w->trt_ok)") < chk.index("w->trt_ok = 1;") < chk.index("if (!c->pd->trt)")
-    assert "VcrDdTrtUse(c->pd, (ULONG)c->rt->lpGbl->fpVidMem, VCR_TRT_USE_DRAW);" in chk
+    assert "VcrDdTrtUse(c->pd, c->rt, VCR_TRT_USE_DRAW);" in chk
     # a Z drawn linear this call (beside a linear colour buffer) is a write to
     # its linear block: the shadow's image first, the linear copy newer after
-    assert re.search(r"VcrDdTrtUse\(c->pd, \(ULONG\)c->zb->lpGbl->fpVidMem,\s*"
+    assert re.search(r"VcrDdTrtUse\(c->pd, c->zb,\s*"
                      r"c->target\.aux_word \? VCR_TRT_USE_DRAW : VCR_TRT_USE_BLT_DST\);", chk)
     prep = _fn(D3D, "static BOOL prepare(")
     assert prep.index("if (!w->drawable)") < prep.index("trt_check(w);") < \
@@ -85,7 +85,8 @@ def test_every_draw_call_brings_the_shadow_up_to_date_before_its_first_write():
 
 def test_flip_lock_and_blt_find_the_linear_block_current():
     flip = _fn(DDR, "static DWORD APIENTRY Dd_Flip(")
-    assert flip.index("VcrDd2dSync(pd);") < flip.index("VcrDdTrtUse(pd, off, VCR_TRT_USE_FLIP_TO);") < \
+    assert flip.index("VcrDd2dSync(pd);") < \
+        flip.index("VcrDdTrtUse(pd, p->lpSurfTarg, VCR_TRT_USE_FLIP_TO);") < \
         flip.index("rc = flip_to(pd, off);")
     lock = _fn(DDR, "static DWORD APIENTRY Dd_Lock(")
     assert lock.index("p->ddRVal = DDERR_WASSTILLDRAWING;") < lock.index("VcrDdTrtUse(pd,") < \
@@ -110,6 +111,8 @@ def test_the_shadows_go_with_their_surfaces_their_heap_and_their_context():
     # a context's end resolves every shadow newer than its block
     gone = _fn(TRT, "void VcrDdTrtCtxGone(")
     assert "g_trt[i].state == VCR_TRT_SHADOW" in gone and "VCR_TRT_USE_LOCK_RO" in gone
+    # ... through use_entry: those are live entries, drawn by the context ending
+    assert "use_entry(pd, &g_trt[i], VCR_TRT_USE_LOCK_RO);" in gone
 
 
 def test_a_new_shadow_is_4k_aligned_and_starts_from_the_blocks_contents():
@@ -121,7 +124,7 @@ def test_a_new_shadow_is_4k_aligned_and_starts_from_the_blocks_contents():
     el = _fn(TRT, "static BOOL eligible(")
     assert "return (caps & DDSCAPS_ZBUFFER) != 0;" in el
     assert "return (caps & DDSCAPS_FLIP) && !(caps & DDSCAPS_TEXTURE);" in el
-    use = _fn(TRT, "void VcrDdTrtUse(")
+    use = _fn(TRT, "static void use_entry(")
     assert "what = vcr_trt_need(e->state, use, &next);" in use and "e->state = next;" in use
     cp = _fn(TRT, "static BOOL copy(")
     assert cp.index("VcrDd2dSync(pd);") < cp.index("VcrDd2dCopyTiled(") < cp.rindex("VcrDd2dSync(pd);")
@@ -136,3 +139,35 @@ def test_the_2d_copy_puts_the_tiled_words_on_the_shadows_side():
     assert "wr(pd, G_DSTBASE, to_linear ? lbase : tbase);" in cp
     assert "wr(pd, G_SRCBASE, to_linear ? tbase : lbase);" in cp
     assert "wr(pd, G_SRCFORMAT, to_linear ? tfmt : lfmt);" in cp
+
+
+def test_a_stale_entry_is_dropped_never_copied():
+    """.124, 2026-12-08: a fullscreen session at the desktop's own mode
+    (1024x768x32 - no mode change, so DrvDisableDirectDraw never cleared the
+    table) left its back buffer's entry; the next WINDOWED device's back buffer
+    landed on that block and every Lock resolved the old frame over it - 40 of
+    d3dprobe's 42 windowed checks read black until a 640x480 session's mode
+    change cleared the table. The table is keyed by the block, so every use
+    asks first whether the surface holding the block NOW owns the entry
+    (include/vcr_tiledrt.h vcr_trt_owns; tests/native/test_vcr_kmd_tiledrt.c)."""
+    use = _fn(TRT, "void VcrDdTrtUse(")
+    assert "e = find(pd, (ULONG)s->lpGbl->fpVidMem);" in use
+    assert use.index("if (!owns(e, s)) {") < use.index("drop_stale(e, s,") < use.index("use_entry(pd, e, use);")
+    own = _fn(TRT, "static BOOL owns(")
+    assert "vcr_trt_owns(" in own and "kind_of(s)" in own
+    # the shadow a target reuses must be ITS - a stale one is dropped first
+    sh = _fn(TRT, "BOOL VcrDdTrtShadow(")
+    assert "if (e && owns(e, s) && e->bytespp == bytespp) {" in sh
+    assert sh.index("if (e && owns(e, s) && e->bytespp == bytespp) {") < sh.index('drop_stale(e, s, "draw");') \
+        < sh.index("bytes = vcr_trt_shadow_bytes(")
+    # a dropped entry's shadow is freed (it leaked) and the drop is said, at WARN
+    drop = _fn(TRT, "static void drop_stale(")
+    assert "VCR_LV_WARN, VCR_EV_DD_D3D, 38" in drop
+    assert drop.index("VcrDd(") < drop.index("VidMemFree(e->heap, (FLATPTR)e->shadow);") < drop.index("memset(e, 0, sizeof *e);")
+    # Forget says it, so a run shows which shadows their surfaces really freed
+    fg = _fn(TRT, "void VcrDdTrtForget(")
+    assert "VCR_LV_INFO, VCR_EV_DD_D3D, 39" in fg
+    # every caller hands over the SURFACE, not a bare block offset
+    for src in (DDR, D3D):
+        assert not re.search(r"VcrDdTrtUse\([^,]+, \(ULONG\)", src), "a caller still passes an offset"
+

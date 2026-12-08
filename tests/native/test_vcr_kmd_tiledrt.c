@@ -119,9 +119,41 @@ TEST(the_2d_words_say_tiled) {
     CHECK_EQ_U(vcr_trt_2d_format(40, 5), 0x00050028u);          /* 40 tiles, 32 bpp */
 }
 
+/* A STALE ENTRY (.124, 2026-12-08): d3dprobe fullscreen at 1024x768x32 - the
+ * desktop's own mode, so no mode change and no DrvDisableDirectDraw - left the
+ * back buffer's entry (block 0x300000, 1024x768 pitch 4096, a flip-chain
+ * colour buffer). The next WINDOWED device's back buffer (256x256 pitch 1024,
+ * no DDSCAPS_FLIP) was allocated on that block, and every Lock resolved the
+ * old frame over it: 40 of 42 windowed checks black. The old code looked the
+ * block up and copied - it had no notion of ownership at all, so the buggy
+ * answer to "does this entry count?" was always yes. */
+TEST(a_block_handed_to_another_surface_is_not_its_shadow) {
+    const unsigned chain = VCR_TRT_S_FLIP, z = VCR_TRT_S_ZBUFFER;
+    /* the chain buffer it was made for, and a new chain of the same size: ours */
+    CHECK_EQ_U(vcr_trt_owns(4096, 1024, 768, 0, 4096, 1024, 768, chain), 1);
+    /* the .124 case: a windowed back buffer (no FLIP) on the old block */
+    CHECK_EQ_U(vcr_trt_owns(4096, 1024, 768, 0, 1024, 256, 256, 0), 0);
+    /* ... even one of the very same size: still not a flip-chain buffer */
+    CHECK_EQ_U(vcr_trt_owns(4096, 1024, 768, 0, 4096, 1024, 768, 0), 0);
+    /* a new chain on the block at another pitch (depth) or height */
+    CHECK_EQ_U(vcr_trt_owns(4096, 1024, 768, 0, 2048, 1024, 768, chain), 0);
+    CHECK_EQ_U(vcr_trt_owns(1280, 640, 480, 0, 1280, 640, 400, chain), 0);
+    /* a texture that is also FLIP-capable never had a shadow */
+    CHECK_EQ_U(vcr_trt_owns(4096, 1024, 768, 0, 4096, 1024, 768, chain | VCR_TRT_S_TEXTURE), 0);
+    /* system memory never */
+    CHECK_EQ_U(vcr_trt_owns(4096, 1024, 768, 0, 4096, 1024, 768, chain | VCR_TRT_S_SYSMEM), 0);
+    /* a Z entry: owned only by a Z of the same geometry */
+    CHECK_EQ_U(vcr_trt_owns(4096, 1024, 768, 1, 4096, 1024, 768, z), 1);
+    CHECK_EQ_U(vcr_trt_owns(4096, 1024, 768, 1, 4096, 1024, 768, chain), 0);
+    CHECK_EQ_U(vcr_trt_owns(4096, 1024, 768, 1, 2048, 512, 768, z), 0);
+    /* a colour entry is never owned by a Z on its block */
+    CHECK_EQ_U(vcr_trt_owns(4096, 1024, 768, 0, 4096, 1024, 768, z), 0);
+}
+
 MUNIT_MAIN("vcr-kmd tiled render targets (vcr_tiledrt.h)", {
     RUN(each_use_asks_for_one_copy_at_most);
     RUN(system_shock_2s_frame_costs_two_copies);
     RUN(the_shadow_is_glides_footprint);
     RUN(the_2d_words_say_tiled);
+    RUN(a_block_handed_to_another_surface_is_not_its_shadow);
 })
