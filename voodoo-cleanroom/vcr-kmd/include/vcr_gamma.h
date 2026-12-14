@@ -19,8 +19,14 @@
  * GDI's ramp (IGRF_RGB_256WORDS) is 3 x 256 16-bit words, red then green then
  * blue. The DAC takes 8 bits a channel: the HIGH byte of each word (0xffff is
  * 0xff, not 0xff & 0xffff = 0xff by accident only at the top of the ramp).
- * At 8 bpp the colour table IS the palette, so a ramp is refused there
- * (GDI does not offer one at 8 bpp either without GCAPS2_CHANGEGAMMARAMP).
+ * At 8 bpp the colour table IS the palette, so the hook refuses a ramp there
+ * and the capability is not offered. That does NOT stop GDI taking one
+ * (corrected 2026-12-14; this note said GDI offered none): Microsoft calls the
+ * capability optional for a palettized 8 bpp mode, and on .124 XP accepted and
+ * stored ioquake3's overbright ramp on an 8 bpp PDEV without calling this hook
+ * (ring evidence/ss2_1204: the ramp re-applied to the next 32 bpp PDEV). Its
+ * way to apply one there is the palette - DrvSetPalette, into bank 0, which a
+ * Glide overlay reads too: include/vcr_palguard.h.
  */
 #ifndef VCR_GAMMA_H
 #define VCR_GAMMA_H

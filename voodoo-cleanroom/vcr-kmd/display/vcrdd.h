@@ -98,6 +98,12 @@ typedef struct VCR_PDEV {
     ULONG       pat_on, line_on;    /* Diag\\Accel2DPattern / Accel2DLine (default on; 0 = off) */
     ULONG       gamma_off;          /* Diag\\GdiGamma = 0: DrvIcmSetDeviceGammaRamp refuses */
     ULONG       gamma_sets, gamma_fails;
+    /* the palette guard (include/vcr_palguard.h, Diag\\PalGuard, default 0):
+     * an 8 bpp palette is not written to the colour table while a Glide
+     * program owns the chip - its overlay reads the same bank 0 */
+    ULONG       pal_guard;          /* Diag\\PalGuard = 1 (VCR_INFO_F_PALGUARD) */
+    ULONG       pal_held;           /* palette writes held for the present owner */
+    ULONG       pal_logged_for;     /* the owner the last "palette under Glide" line named */
     ULONG       pat_fills, line_fills, pat_punts, line_punts;
     ULONG       text_calls, text_glyphs, text_clipped, text_rects, text_blits, text_punts;
     ULONG       text_fifo_waits;    /* a text write that had to wait for FIFO room */
@@ -157,6 +163,7 @@ DWORD VcrIoctl(HANDLE h, DWORD code, PVOID in, DWORD cin, PVOID out, DWORD cout,
 
 /* vcrdd.c */
 BOOL  VcrDdSetMode(VCR_PDEV *pd);
+void  VcrDdLoadPalette(VCR_PDEV *pd, ULONG first, ULONG count);    /* 8 bpp: the PDEV's palette to the chip */
 
 /* vcrdd_2d.c: the 2D engine. Sync before ANY CPU access to video memory. */
 void  VcrDd2dInit(VCR_PDEV *pd);

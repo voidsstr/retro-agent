@@ -282,6 +282,76 @@ TEST(partial_row_width_never_runs_past_the_row) {
     CHECK(min_s + width <= real_width, "clamped to the row");
 }
 
+/* ---- 5. SAMEMODE-TRUECOLOR (2026-12-14): the "DDraw communication hack"
+ * asks DirectDraw for a TRUECOLOUR depth the desktop is not at, never 8 bpp
+ * first - mirror of hwcSameModeBpp in glide3x/h5/minihwc/win_mode.c (fork
+ * branch retro3dfx-samemode). 3dfx asked for 8 whenever Glide's resolution
+ * equalled the saved desktop's: on vcr-kmd that 8 bpp PDEV's palette shares
+ * colour-table bank 0 with the Glide overlay, and Quake III at a 1024x768
+ * desktop on .124 came out in false colours (vcr-kmd include/vcr_palguard.h).
+ * k = 0 is the first choice; 8 stays only as the last resort when DirectDraw
+ * lists neither truecolour depth. */
+static uint32_t samemode_new(uint32_t deskBpp, uint32_t glideBpp, int k, uint32_t forced)
+{
+  uint32_t c[4];
+  int n = 0;
+
+  if (forced == 8 || forced == 16 || forced == 32)
+    return (k == 0) ? forced : 0;
+  if ((glideBpp == 16 || glideBpp == 32) && glideBpp != deskBpp)
+    c[n++] = glideBpp;
+  if (deskBpp != 16 && !(n && c[0] == 16))
+    c[n++] = 16;
+  if (deskBpp != 32 && !(n && c[0] == 32))
+    c[n++] = 32;
+  if (deskBpp != 8)
+    c[n++] = 8;
+  return (k >= 0 && k < n) ? c[k] : 0;
+}
+/* the original: "if (width and height match) bpp = 8" */
+static uint32_t samemode_old(uint32_t deskBpp, uint32_t glideBpp) { (void)deskBpp; (void)glideBpp; return 8; }
+
+TEST(samemode_asks_for_a_truecolour_depth_not_8) {
+    /* .124: desktop 1024x768x32, Quake III's Glide at 32 bpp (and SS2's 16) */
+    CHECK_EQ_U(samemode_new(32, 32, 0, 0), 16);
+    CHECK_EQ_U(samemode_old(32, 32), 8);         /* the palettized PDEV */
+    CHECK_EQ_U(samemode_new(32, 16, 0, 0), 16);  /* Glide's own depth already differs */
+    CHECK_EQ_U(samemode_new(16, 16, 0, 0), 32);
+    CHECK_EQ_U(samemode_new(16, 32, 0, 0), 32);
+    CHECK_EQ_U(samemode_new(24, 32, 0, 0), 32);
+    CHECK_EQ_U(samemode_new(8, 16, 0, 0), 16);
+}
+
+TEST(samemode_never_asks_for_the_desktops_own_depth) {
+    static const uint32_t desks[] = { 8, 16, 24, 32 }, glides[] = { 16, 32 };
+    unsigned d, g;
+    int k;
+    for (d = 0; d < 4; d++)
+        for (g = 0; g < 2; g++)
+            for (k = 0; k < 4; k++) {
+                uint32_t b = samemode_new(desks[d], glides[g], k, 0);
+                CHECK(b != desks[d], "a candidate is never the desktop's depth (no real mode change)");
+                if (k == 0)
+                    CHECK(b == 16 || b == 32, "the first choice is truecolour");
+            }
+}
+
+TEST(samemode_falls_back_to_the_other_truecolour_then_8) {
+    CHECK_EQ_U(samemode_new(32, 32, 1, 0), 8);   /* desk 32: 16, then 8 */
+    CHECK_EQ_U(samemode_new(32, 32, 2, 0), 0);
+    CHECK_EQ_U(samemode_new(24, 16, 1, 0), 32);  /* desk 24: 16, 32, 8 */
+    CHECK_EQ_U(samemode_new(24, 16, 2, 0), 8);
+    CHECK_EQ_U(samemode_new(8, 32, 1, 0), 16);   /* desk 8: 32, 16 - never 8 */
+    CHECK_EQ_U(samemode_new(8, 32, 2, 0), 0);
+}
+
+TEST(samemode_env_forces_one_depth_for_an_ab) {
+    CHECK_EQ_U(samemode_new(32, 32, 0, 8), 8);   /* FX_GLIDE_SAMEMODE_BPP=8: 3dfx's original */
+    CHECK_EQ_U(samemode_new(32, 32, 1, 8), 0);   /* and nothing else */
+    CHECK_EQ_U(samemode_new(32, 32, 0, 32), 32);
+    CHECK_EQ_U(samemode_new(32, 32, 0, 24), 16); /* anything else is ignored */
+}
+
 MUNIT_MAIN("h5 Glide guards: chip clamp, bounded idle, live mappings, XP escape (2026-09-24)", {
     RUN(numchips_two_on_a_four_chip_board_is_refused);
     RUN(numchips_one_and_real_count_are_honoured);
@@ -298,4 +368,8 @@ MUNIT_MAIN("h5 Glide guards: chip clamp, bounded idle, live mappings, XP escape 
     RUN(swap_pending_wait_is_bounded);
     RUN(partial_row_min_s_aligns_down_to_64_bits);
     RUN(partial_row_width_never_runs_past_the_row);
+    RUN(samemode_asks_for_a_truecolour_depth_not_8);
+    RUN(samemode_never_asks_for_the_desktops_own_depth);
+    RUN(samemode_falls_back_to_the_other_truecolour_then_8);
+    RUN(samemode_env_forces_one_depth_for_an_ab);
 })

@@ -128,6 +128,20 @@
  *                          MemorySize); the SLI/AA gate always runs (a VSA-100
  *                          counts as multi-chip); 8 bpp comes out greyscale (a
  *                          CLUT read writes dacAddr). JSON "io":"probe"
+ *   fbshot [path.bmp] --clut
+ *                          15-32 bpp go through the colour table the layer
+ *                          reads (entry[r].R, [g].G, [b].B - what the DAC is
+ *                          fed; exact at 24/32 bpp through a point-sampled
+ *                          layer, tc_clut_exact false otherwise), read with
+ *                          the kernel's read-only kind (Diag\ClutRead = 1):
+ *                          without --clut only while the overlay is OFF. With
+ *                          it on (a Glide session) --clut accepts the race: a
+ *                          read landing inside one of Glide's gamma loads can
+ *                          put that write in another entry of the live table
+ *                          until the next full load. Unread, the JSON says
+ *                          "colours":"UNVERIFIED ..." and tc_clut_applied
+ *                          false; read, tc_clut_kind is identity, ramp or
+ *                          palette (2026-12-14)
  *   sliaa N SLI AA HIGH ANALOG [NLINES BPP TILEMARK COL DEPTHLO DEPTHHI]
  *         --i-am-at-the-box [--force-desktop-pll]
  *                          any HWCEXT driver: Glide's HWCEXT_SLI_AA_REQUEST, sent
@@ -1206,7 +1220,7 @@ static int fb_lfb(fb_io *io, ULONG off, unsigned char *dst, ULONG run)
  * (an LFB read in an AA configuration once froze this board hard). A frame
  * with lines left black (a buffer flipped to that did not plan) is written
  * but reported "ok":false, "partial":true. (integration review, 2026-09-28) */
-static int cmd_fbshot(const char *path, int probe)
+static int cmd_fbshot(const char *path, int probe, int want_clut)
 {
     static unsigned long clut[256];
     hwc_state st;
@@ -1219,6 +1233,11 @@ static int cmd_fbshot(const char *path, int probe)
     int multi, rechecks = 0, stop_gate = 0, read_errors = 0;
     unsigned pitch_bpp = 0;
     const char *layer, *clut_src = NULL, *clut_why = NULL, *why = NULL;
+    /* 15-32 bpp: the colour table the layer reads, applied per channel
+     * (include/vcr_fbshot.h vcr_fb_clut_*); tc_src NULL = not applied */
+    const char *tc_src = NULL, *tc_why = NULL;
+    int tc_kind = 0, tc_bypass = 0, tc_exact = 0, is_overlay;
+    unsigned tc_first = 0;
     unsigned char *line, *bmp;
     FILE *f;
     vcr_info v;
@@ -1341,12 +1360,36 @@ static int cmd_fbshot(const char *path, int probe)
     }
     fflush(stdout);             /* what it was about to read, should the read go wrong */
 
+    is_overlay = !strcmp(layer, "overlay");
+    tc_first = vcr_fb_clut_first(vpc, is_overlay);
+    tc_bypass = vcr_fb_clut_bypassed(vpc, is_overlay);
+    tc_exact = vcr_fb_clut_exact(fmt, vpc, is_overlay);
     if (fmt == VCR_VPC_FMT_PAL8 && io.probe) {
         clut_why = "the probe path writes nothing, and reading the CLUT writes dacAddr: "
                    "8 bpp comes out greyscale";
     } else if (fmt == VCR_VPC_FMT_PAL8) {
         int kernel = have_info && (v.flags & VCR_INFO_F_CLUT_READ);
         clut_src = clut_read(vpc & VCR_VPC_DESKTOP_CLUT_SELECT ? 256 : 0, kernel, clut, &clut_why);
+    } else if (!tc_bypass) {
+        /* 15-32 bpp through a table that is NOT bypassed: the monitor gets
+         * entry[r].red, entry[g].green, entry[b].blue - read it, or say the
+         * colours are unverified, in the JSON (include/vcr_fbshot.h,
+         * 2026-12-14; never on stderr: the agent's EXEC gives a child ONE pipe
+         * for both, and a banner there would split the JSON object). Only the
+         * kernel's read-only kind (no dacAddr left moved), and with the
+         * overlay on (a Glide session) only when asked: Glide writes the DAC
+         * from user mode, and a read that lands between its dacAddr and its
+         * dacData can put that gamma write into ANOTHER entry of the live
+         * table, there until the next full load (include/vcr_clutread.h) */
+        if (io.probe)
+            tc_why = "--probe reads no CLUT (a CLUT read writes dacAddr)";
+        else if (!have_info || !(v.flags & VCR_INFO_F_CLUT_READ))
+            tc_why = "the miniport's read-only CLUT kind is off (Diag\\\\ClutRead = 1, at boot)";
+        else if ((vpc & VCR_VPC_OVERLAY_EN) && !want_clut)
+            tc_why = "the overlay is on (a Glide session): its CLUT is read only with --clut - a "
+                     "read racing one of Glide's gamma loads can misplace that write in the live table";
+        else if ((tc_src = clut_read(tc_first, 1, clut, &tc_why)) != NULL)
+            tc_kind = vcr_fb_clut_kind(clut);
     }
     rowbytes = plan.rowbytes;
     line = (unsigned char *)calloc(rowbytes, 1);
@@ -1405,6 +1448,8 @@ static int cmd_fbshot(const char *path, int probe)
         for (x = 0; x < l.w; x++) {
             unsigned long c = vcr_fb_rgb(fmt, line + x * l.bpp, clut_src ? clut : NULL);
             unsigned char *d = row + x * 3;
+            if (tc_src)
+                c = vcr_fb_clut_apply(c, clut);     /* what the DAC is fed */
             d[0] = (unsigned char)c;
             d[1] = (unsigned char)(c >> 8);
             d[2] = (unsigned char)(c >> 16);
@@ -1461,6 +1506,22 @@ static int cmd_fbshot(const char *path, int probe)
            clut_src != NULL, clut_src ? clut_src : fmt == VCR_VPC_FMT_PAL8 ? "none" : "n/a");
     if (clut_why)
         printf("\"clut_error\":\"%s\",", clut_why);
+    /* 15-32 bpp: was the colour table applied, and what is in it */
+    if (fmt != VCR_VPC_FMT_PAL8) {
+        printf("\"tc_clut_bank\":%u,\"tc_clut_bypass\":%d,\"tc_clut_applied\":%s,",
+               tc_first / 256, tc_bypass, tc_src ? "true" : "false");
+        /* applied at 15/16 bpp (or through a filtering overlay) the picture is
+         * an approximation; tc_clut_kind stays exact (vcr_fb_clut_exact) */
+        if (tc_src)
+            printf("\"tc_clut_exact\":%s,", tc_exact ? "true" : "false");
+        if (tc_src)
+            printf("\"tc_clut_kind\":\"%s\",\"tc_clut_1\":\"%06lx\",\"tc_clut_7\":\"%06lx\","
+                   "\"tc_clut_128\":\"%06lx\",\"tc_clut_255\":\"%06lx\",",
+                   vcr_fb_clut_kind_name(tc_kind), clut[1], clut[7], clut[128], clut[255]);
+        else if (!tc_bypass)
+            printf("\"colours\":\"UNVERIFIED - the colour table was not applied: %s\",",
+                   tc_why ? tc_why : "not read");
+    }
     printf("\"mean_luma\":%.1f,\"probe_ioctls\":%lu,\"path\":\"", luma / ((double)l.w * l.h),
            io.ioctls);
     for (; *path; path++)
@@ -2339,7 +2400,7 @@ int main(int argc, char **argv)
 {
     const char *cmd = argc > 1 ? argv[1] : "info";
     const char *fbpath = "C:\\vcr\\fbshot.bmp";
-    int rc, i, fbprobe = 0;
+    int rc, i, fbprobe = 0, fbclut = 0;
     /* EXEC runs us hidden: a Watson or critical-error box would sit where
      * nobody can dismiss it, holding a test mode on the monitor and the agent
      * command until its timeout. Fail at once and let the host see it. */
@@ -2348,6 +2409,8 @@ int main(int argc, char **argv)
         for (i = 2; i < argc; i++) {
             if (!strcmp(argv[i], "--probe"))
                 fbprobe = 1;
+            else if (!strcmp(argv[i], "--clut"))
+                fbclut = 1;
             else
                 fbpath = argv[i];
         }
@@ -2380,7 +2443,7 @@ int main(int argc, char **argv)
     else if (!strcmp(cmd, "clut"))
         rc = cmd_clut(argc > 2 ? strtoul(argv[2], NULL, 0) : 0, argc > 3 ? strtoul(argv[3], NULL, 0) : 256);
     else if (!strcmp(cmd, "fbshot"))
-        rc = cmd_fbshot(fbpath, fbprobe);
+        rc = cmd_fbshot(fbpath, fbprobe, fbclut);
     else if (!strcmp(cmd, "crtc") && argc > 2)
         rc = cmd_regop("crtc", VCR_REG_VGA_CRTC, 0, strtoul(argv[2], NULL, 16));
     else if (!strcmp(cmd, "pci") && argc > 3)

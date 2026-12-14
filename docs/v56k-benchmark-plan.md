@@ -116,6 +116,39 @@ The durable host-2 set is `v56k_sweep_192.168.1.124/`.
 | 128 MB vs 256 MB VBIOS switch | untouched under AmigaMerlin | — | physical switch; user action |
 | Other drivers: official 3dfx 1.04.00 (Win2K), SFFT, in-house stacks | not run | — | each is a full re-run of the matrix |
 
+### Resume point (2026-12-14) - the inverted colours: most likely cause found offline, fixes built, NOT on silicon (`.124` is off)
+
+- **The 12-05 "Quake III colours fixed" was wrong.** It rested on an engine screenshot and
+  `vcrctl fbshot --probe`, and neither can see a colour-table fault: `fbshot` decoded 15-32 bpp
+  raw, and `--probe` reads no CLUT. The user saw it again on 12-11 (retro chat on `.124`: "the
+  splash screen's colors are all mixed up").
+- **Most likely cause (R1).** Code links confirmed; one XP step (a DrvSetPalette during the
+  session) is inferred. `vcr-kmd/evidence/colours_1214/README.md` has the ring citations and the
+  adversarial verdicts.
+  - The saved desktop became 1024x768, so FLEETRES hands Quake III 1024x768.
+  - Our h5 Glide's "DDraw communication hack" then runs every session over a 1024x768x8 PDEV.
+  - An 8 bpp palette write lands in colour-table bank 0, which the Glide overlay reads per
+    channel: false colours on the whole screen. The palette write comes from GDI applying
+    ioquake3's ramp, or a realization.
+  - 3dfx's own driver blocks that write (`GLIDE_EXCLUSION`); vcr-kmd did not.
+  - Refuted: an SLI scan-out fault at 1024x768@100, the splash plugin, slave CLUTs, a reversed
+    table.
+- **Built (host-tested, NOT on silicon):**
+  - vcr-kmd `Diag\PalGuard` (default OFF, read at every mode change, `include/vcr_palguard.h`).
+  - Glide fork branch `retro3dfx-samemode` `104fa84`: a truecolour depth instead of 8 bpp;
+    `FX_GLIDE_SAMEMODE_BPP=8` gives the old behaviour back.
+  - `vcrctl fbshot` applies the layer's CLUT at 15-32 bpp (`--clut` over a Glide overlay; needs
+    `ClutRead` = 1) or says `UNVERIFIED`.
+- **Stop-gap, no code:** a 1280x1024x32@85 saved desktop (the LAN state). Quake III then gets
+  1280x960 and the hack never fires.
+- **Next, with the user at the CRT:** the hardware plan in `colours_1214/README.md`:
+  - A1/A1b/A2/A3 with no reboot;
+  - B: one boot with `LogLevel` 4 + `ClutRead` 1, then `vcrctl clut` during play;
+  - then deploy the guard + Glide and arm `PalGuard`.
+- **Ask the user:** what it looked like (negative, false colours, stripes, dark); which "splash
+  screen" (the 3dfx logo predicts a SECOND fault, since R1 leaves it correct); whether 1024x768
+  was chosen on purpose.
+
 ### Resume point (2026-12-08 evening) - the vertex diet on silicon: 0x11 pixel-exact and +1.8% in SS2's HAL frame, the credit off; a tiled-render-target bug found and fixed
 
 - **Landed on master (cb42bb12, a2c979ed and after):** the vertex diet (`Diag\D3DFastSetup`, default off) and a

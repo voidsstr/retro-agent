@@ -21,6 +21,7 @@ this repo. The full picture is in [`README.md`](README.md) — §5, §6 and §15
 | Glide h5 ports of the h3 fixes | `patches/h5-bringup-wip.patch` — **not applied by anything** |
 | Glide h5 `hwcMapBoard` zero-base guard | an **uncommitted** edit in the local clone (2026-09-12) |
 | Glide 2 **cvg (Voodoo 2) for a plain Pentium**: volatile MMIO + gcc fence, bounded FBI idle, CPUID-gated MTRRs, `fxgasm_cross.sh`, x87 `pow`, `FX_V2_TRACE`, filter threshold 0x180c18 (2026-12-05, `.243`) | fork branch **`voodoo2`** at `83ca6d9` (from `0401004`); built by `voodoo2/build-v2.sh` - see [`voodoo2/README.md`](voodoo2/README.md) |
+| Glide h5 **SAMEMODE-TRUECOLOR** (2026-12-14): the DDraw same-mode hack asks for a truecolour depth the desktop is not at instead of 8 bpp (on vcr-kmd an 8 bpp PDEV's palette shares colour-table bank 0 with the Glide overlay - the inverted colours on `.124`); `FX_GLIDE_SAMEMODE_BPP=8` restores 3dfx's. **Not yet on silicon** | fork branch **`retro3dfx-samemode`** at `104fa84` (from `0401004`); merge into `glide-devel-sezero` once it has run on `.124` - see `vcr-kmd/evidence/colours_1214/README.md` |
 
 **Lost** (never committed or pushed, gone after the clone was re-created on
 2026-09-04): ICD 0.1.34 (monitor-max refresh), ICD 0.1.35 (software cursor,

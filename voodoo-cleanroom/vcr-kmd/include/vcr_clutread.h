@@ -21,10 +21,17 @@
  *     dacAddr still holds the index after the data read - a writer that moved
  *     it in between is seen, never averaged into the answer.
  * What it cannot guard: a writer OUTSIDE the kernel pair. Glide writes its
- * gamma ramp through its own MMIO mapping, and a Glide write landing between
- * our dacAddr and its dacData would put its value in OUR entry. fbshot reads
- * the CLUT only for an 8 bpp desktop - never while a Glide session owns the
- * overlay - and the kind is refused outright unless Diag\ClutRead = 1 (read
+ * gamma ramp through its own MMIO mapping (h5 minihwc.c hwcGammaTable:
+ * dacAddr, read back, dacData, read back). A read of ours that lands between
+ * Glide's dacAddr and its dacData moves dacAddr to OUR index, so Glide's value
+ * is written into OUR entry j - its own read-back of j then matches, and it
+ * moves on - leaving its entry i stale and entry j wrong in the LIVE table
+ * (every SLI slave snoops the master's DAC writes) until the next full load.
+ * fbshot therefore reads the CLUT of an 8 bpp desktop, and (since 2026-12-14)
+ * of a 15-32 bpp layer, only while the overlay is OFF - with a Glide overlay
+ * on, only when the operator passes --clut and so accepts that race (Glide
+ * loads gamma at open, on a game's gamma change, at vid_restart and at close,
+ * not per frame). The kind is refused outright unless Diag\ClutRead = 1 (read
  * at boot; DEFAULT OFF since the integration of 2026-09-28 - no kernel
  * behaviour of this lane is on by default before it has run on the card).
  */

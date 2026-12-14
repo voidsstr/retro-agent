@@ -130,13 +130,22 @@ Same stack as above (vcr-kmd vcrmp fda1b8c9 / vcrdd 95678704, h5 Glide 07c96fd9,
 4-chip SLI cfg 5, AA off, vsync on.
 
 ### Quake III: colours are right on the monitor output (`q3_recheck/`)
+
+> **CORRECTION 2026-12-14 - this section's verdict is WITHDRAWN.** Neither capture below can see
+> a colour fault: the engine shot reads the rendered frame, and `fbshot --probe` decodes the
+> scanned-out MEMORY raw - at 15-32 bpp it never read or applied the colour table (CLUT) the DAC
+> uses, and `--probe` reads no CLUT at all. "As sent to the monitor" was wrong, and so was the
+> "fixed" told to the user that day. The fault was never root-caused; the user reported it again
+> on 12-11 ("the splash screen's colors are all mixed up"). The ring of these very runs shows
+> every 1024x768 Quake III session over a 1024x768x8 PDEV (Glide's same-mode hack), the setup of
+> the most likely cause: `../colours_1214/README.md`.
 - `lan_check` shot + timedemo: PASS, **67.1 fps** at 1024x768 fullscreen (vsync on; 93.3 off,
   above). Engine shots `20261205_135523/q3/`.
 - An engine screenshot is read back from the frame the engine drew, so a colour fault in the
   SCANOUT (gamma/CLUT) would not show in it. So the scanned-out frame was read too:
   `vcrctl fbshot --probe` (vcrprobe.sys, no escape, no GDI; `start /high`) during a looping
-  `demo four`. **`q3_scanout_1.png` is Quake III as sent to the monitor: normal colours, not a
-  negative.** `q3_scanout_2.png` is the desktop: `start /high` opened a console that took the
+  `demo four`. **`q3_scanout_1.png` is Quake III's scanned-out memory, decoded raw (NOT what the
+  monitor got - see the correction above): normal colours, not a negative.** `q3_scanout_2.png` is the desktop: `start /high` opened a console that took the
   focus and ioquake3 minimised (use `start /min` next time). The game then ran its scripted `quit`
   and the desktop came back at 1024x768x32@100.
 - The inverted colours the user saw at the start were not reproduced on this stack, in the

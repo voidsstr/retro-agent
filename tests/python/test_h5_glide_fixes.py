@@ -221,3 +221,67 @@ def test_partial_row_ext_aligns_min_s_and_is_advertised():
         assert bad not in body
     assert "width = real_width - min_s;" in body
     assert "RETRO3DFX_PARTIALROW" in src("glide3/src/diget.c").split("#define NAPALM_EXT_STR", 1)[1][:120]
+
+
+# ---- SAMEMODE-TRUECOLOR (fork branch retro3dfx-samemode 104fa84, 2026-12-14) -------------
+# The "DDraw communication hack" asked DirectDraw for 8 bpp whenever Glide's
+# resolution equalled the saved desktop's. On vcr-kmd that 8 bpp PDEV's palette
+# shares colour-table bank 0 with the Glide overlay: the most likely cause of the
+# inverted colours in Quake III on .124 (vcr-kmd include/vcr_palguard.h). The
+# depth rule runs in tests/native/test_h5_glide_guards.c (samemode_*), and this
+# test ties that copy to the shipped function, so the two cannot drift apart.
+SAMEMODE_SUBJECT = "SAMEMODE-TRUECOLOR"
+GUARDS_C = Path(__file__).resolve().parents[1] / "native" / "test_h5_glide_guards.c"
+
+
+def _clone_subjects():
+    """Commit subjects of the clone's checked-out line. Whether the fix has
+    landed is decided by its CONTENT and its subject, never one SHA: a rebase
+    or cherry-pick onto glide-devel-sezero changes the SHA, and a SHA gate
+    would then skip forever while saying the clone 'predates' the fix."""
+    root = TREE.parents[1]
+    r = subprocess.run(["git", "-C", str(root), "log", "--format=%s", "-n", "2000", "HEAD"],
+                       capture_output=True, text=True)
+    return r.stdout if r.returncode == 0 else ""
+
+
+def _c_function(text, head):
+    i = text.index(head)
+    return text[i:text.index("\n}\n", i) + 2]
+
+
+def _normalised(fn, name):
+    fn = fn.replace(name, "F").replace("FxU32", "uint32_t").replace("static", "")
+    return " ".join(fn.split())
+
+
+def test_samemode_hack_asks_for_a_truecolour_depth_not_8bpp():
+    if TREE is None:
+        pytest.skip("retro3dfx-glide clone absent - SAMEMODE-TRUECOLOR NOT checked")
+    w = src("minihwc/win_mode.c")
+    landed_subject = SAMEMODE_SUBJECT in _clone_subjects()
+    if "hwcSameModeBpp" not in w:
+        # a clone whose history names the fix but whose source lacks it was REVERTED
+        assert not landed_subject, ("win_mode.c lacks hwcSameModeBpp although the clone's "
+                                    "history carries SAMEMODE-TRUECOLOR - the fix was reverted")
+        pytest.skip(f"the retro3dfx-glide clone at {TREE.parents[1]} predates SAMEMODE-TRUECOLOR "
+                    "(branch retro3dfx-samemode) - NOT checked")
+    hack = w.split("/* KoolSmoky - what would happen if we run from 8bpp? */", 1)[1][:1500]
+    assert "bpp = 8;" not in hack
+    assert "bpp = hwcSameModeBpp(deskBpp, glideBpp, 0, forced);" in hack
+    assert "deskBpp = devMode.dmBitsPerPel;" in hack
+    # the forcing variable is the process environment only - never hwcGetenv's
+    # registry fallback, which would steer every Glide program on the box
+    forced = w.split("sameModeForced(void)", 1)[1][:200]
+    assert 'getenv("FX_GLIDE_SAMEMODE_BPP")' in forced and "GETENV" not in forced
+    # a first choice DirectDraw does not list falls to the next candidate
+    after = w.split("[retro3dfx SAMEMODE-TRUECOLOR] the same-mode depth DirectDraw does not", 1)[1][:1200]
+    assert "hwcSameModeBpp(deskBpp, glideBpp, k, forced)" in after
+    assert "IDirectDraw2_EnumDisplayModes(" in after
+    # the native test's copy IS the shipped rule (review, 2026-12-14): an edit to
+    # one that is not made to the other fails here
+    shipped = _normalised(_c_function(w, "static FxU32\nhwcSameModeBpp("), "hwcSameModeBpp")
+    mirror = _normalised(_c_function(GUARDS_C.read_text(), "static uint32_t samemode_new("),
+                         "samemode_new")
+    assert shipped == mirror, "tests/native/test_h5_glide_guards.c samemode_new() no longer " \
+                              "mirrors win_mode.c hwcSameModeBpp()"

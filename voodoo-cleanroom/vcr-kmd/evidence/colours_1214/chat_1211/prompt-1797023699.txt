@@ -1,0 +1,1 @@
+when running quake 3 the spash screen's colors are all mixed up - fix the drivers on this computer so quake 3 runs fast and high quality. check which drivers are installed and fix them - either retro 3dfx or the drivers in the retro agent repo

@@ -9,6 +9,7 @@
 #include "../include/vcr_modeorder.h"
 #include "../include/vcr_3dseq.h"      /* VCR_R3D_*: the Glide 3D reset's outcome codes */
 #include "../include/vcr_gamma.h"      /* GDI gamma ramp -> colour table */
+#include "../include/vcr_palguard.h"   /* no 8 bpp palette under a Glide owner */
 
 static DRVFN g_drvfn[] = {
     { INDEX_DrvEnablePDEV,     (PFN)0 },
@@ -446,7 +447,7 @@ VOID APIENTRY DrvDisablePDEV(DHPDEV dhpdev)
 
 /* ---- surface ---------------------------------------------------------------- */
 
-static void load_palette(VCR_PDEV *pd, ULONG first, ULONG count)
+void VcrDdLoadPalette(VCR_PDEV *pd, ULONG first, ULONG count)
 {
     UCHAR buf[sizeof(VIDEO_CLUT) + 256 * sizeof(ULONG)];
     VIDEO_CLUT *c = (VIDEO_CLUT *)buf;
@@ -475,7 +476,7 @@ BOOL VcrDdSetMode(VCR_PDEV *pd)
         VcrDd(VCR_LV_ERROR, VCR_EV_DD_FAIL, 4, rc, pd->ulMode, 0, "SET_CURRENT_MODE failed");
         return FALSE;
     }
-    load_palette(pd, 0, 256);
+    VcrDdLoadPalette(pd, 0, 256);
     return TRUE;
 }
 
@@ -584,6 +585,7 @@ BOOL APIENTRY DrvAssertMode(DHPDEV dhpdev, BOOL bEnable)
          * (vcrdd_escape.c) - that is a different fault, and the log says
          * which. */
         ULONG stale = pd->exclusive_pid, failed = pd->restore_failed;
+        ULONG held;                 /* Diag\\PalGuard's count for that owner, said after the mode set */
         if (stale && failed)
             VcrDd(VCR_LV_WARN, VCR_EV_HWC_EXCLUSIVE, 0, stale, 2, failed,
                   "exclusive owner %u released, but its RESTORE_MODE had failed (%u) - "
@@ -593,7 +595,17 @@ BOOL APIENTRY DrvAssertMode(DHPDEV dhpdev, BOOL bEnable)
                   "exclusive owner %u never released - cleared on re-assert", stale);
         pd->exclusive_pid = 0;
         pd->restore_failed = 0;
+        /* the mode set below loads the PDEV's palette at 8 bpp: any write
+         * Diag\\PalGuard held for that owner goes to the chip with it - said
+         * after the mode set, with whether it ran */
+        held = pd->pal_held;
+        pd->pal_held = 0;
+        pd->pal_logged_for = 0;
         ok = VcrDdSetMode(pd);
+        if (held)
+            VcrDd(ok ? VCR_LV_INFO : VCR_LV_WARN, VCR_EV_DD_SET_PALETTE, 0, 256, held, 4,
+                  "palette %s at re-assert (%u write(s) held for owner %u)",
+                  ok ? "back" : "NOT back - mode set failed", held, stale);
         /* Diag\\D3DSafe bit 0: that mode set may have run the miniport's
          * stale command FIFO guard (G01, vcrmp_hw.c voodoo_program), whose
          * cure is an engine reset this PDEV is not told about - so the fog
@@ -648,7 +660,22 @@ BOOL APIENTRY DrvSetPalette(DHPDEV dhpdev, PALOBJ *ppalo, FLONG fl, ULONG iStart
         cColors = 256 - iStart;
     if (PALOBJ_cGetColors(ppalo, iStart, cColors, (ULONG *)&pd->pPal[iStart]) != cColors)
         return FALSE;
-    load_palette(pd, iStart, cColors);
+    /* A Glide program owns the chip: its overlay reads colour-table bank 0,
+     * the bank this palette goes to, as a per-channel lookup - the palette
+     * there is the false colours of include/vcr_palguard.h. Said once per
+     * owner whatever Diag\\PalGuard is (INFO: LogLevel 2 sees it); held, not
+     * written, with the guard on - the release loads it again. */
+    if (vcr_pal_log_owner_write(pd->exclusive_pid, pd->pal_logged_for)) {
+        pd->pal_logged_for = pd->exclusive_pid;
+        VcrDd(VCR_LV_INFO, VCR_EV_DD_SET_PALETTE, iStart, cColors, pd->exclusive_pid, 3,
+              "DrvSetPalette %u+%u under Glide owner %u: %s", iStart, cColors,
+              pd->exclusive_pid, pd->pal_guard ? "held (Diag\\PalGuard)" : "WRITTEN");
+    }
+    if (!vcr_pal_may_load(pd->bpp, pd->exclusive_pid, pd->pal_guard)) {
+        pd->pal_held++;
+        return TRUE;
+    }
+    VcrDdLoadPalette(pd, iStart, cColors);
     VcrDd(VCR_LV_TRACE, VCR_EV_DD_SET_PALETTE, iStart, cColors, 0, 0, "DrvSetPalette");
     return TRUE;
 }

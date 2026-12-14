@@ -88,8 +88,12 @@ BASE_DIAG = {
 # silicon; with it absent the register traffic is the proven driver's
 # (tests/python/test_vcr_kmd_fastsetup.py runs the vertex path against the
 # build before it).
+# PalGuard (2026-12-14, include/vcr_palguard.h): no 8 bpp palette write while a
+# Glide program owns the chip (the inverted colours on .124) - not yet run on
+# the card, so OFF like the rest; with it off DrvSetPalette and the release are
+# the build before it, write for write.
 NEW_DIAG = {"D3DBigTex": "0", "DdHeapFloor": "0", "ClutRead": "0", "D3DSafe": "0",
-            "D3DFeat": "0", "D3DFastSetup": "0"}
+            "D3DFeat": "0", "D3DFastSetup": "0", "PalGuard": "0"}
 # KILL switches: they only gate an EXPLICIT request, so absent = the request is
 # honoured and the base behaviour is unchanged - nothing touches the hardware
 # until a caller asks. CoreClock (2026-09-29): 0 refuses IOCTL_VCR_CLOCK's
@@ -162,11 +166,12 @@ def test_the_display_driver_arms_nothing_new_without_its_flag():
     assert "if (pd->tex_ext)\n        return mipchain_ext(pd, p);" in mk
     assert "if (c->pd->tex_ext) {" in func(D3D, "static void flush_written(")
     # vcrctl asks the kernel's CLUT kind only when the flag says it is there
-    assert CTL.count("(v.flags & VCR_INFO_F_CLUT_READ)") == 2
+    # (the third: fbshot's 15-32 bpp colour table, 2026-12-14 - kernel kind only)
+    assert CTL.count("(v.flags & VCR_INFO_F_CLUT_READ)") == 3
 
 
 def test_the_readme_rows_say_off():
-    for name in ("D3DBigTex", "DdHeapFloor", "ClutRead", "D3DFastSetup"):
+    for name in ("D3DBigTex", "DdHeapFloor", "ClutRead", "D3DFastSetup", "PalGuard"):
         row = next(ln for ln in README.splitlines() if ln.startswith(f"| `{name}` |"))
         assert re.search(r"default OFF|NOT yet on silicon", row, re.I), name
     row = next(ln for ln in README.splitlines() if ln.startswith("| `ClutRead` |"))
@@ -181,7 +186,8 @@ def test_the_vcr_info_flag_map():
     flags = dict((n, int(v, 16)) for n, v in
                  re.findall(r"#define VCR_INFO_F_(\w+)\s+(0x[0-9a-fA-F]+)", IOH))
     for name, val in (("BIGTEX", 0x200), ("TEXDXT", 0x400), ("TEX32", 0x800),
-                      ("DDHEAPFLOOR", 0x1000), ("CLUT_READ", 0x2000), ("NO_GDIGAMMA", 0x4000)):
+                      ("DDHEAPFLOOR", 0x1000), ("CLUT_READ", 0x2000), ("NO_GDIGAMMA", 0x4000),
+                      ("PALGUARD", 0x8000)):
         assert flags.get(name) == val, name
     vals = list(flags.values())
     assert len(vals) == len(set(vals)), "two vcr_info flags share a bit"
@@ -236,7 +242,7 @@ def test_c_a_named_check_that_was_skipped_is_not_a_pass():
 
 
 def test_d_e_f_fbshot_rechecks_the_gate_while_it_reads():
-    fb = func(CTL, "static int cmd_fbshot(const char *path, int probe)")
+    fb = func(CTL, "static int cmd_fbshot(const char *path, int probe, int want_clut)")
     c = code(fb)
     # (e) the board's chips decide; the registers are read on any multi-chip card
     assert "board_chips = have_info ? v.nchips : 0;" in c
@@ -273,7 +279,7 @@ def test_fbshot_probe_asks_the_display_driver_nothing_and_keeps_the_aa_gate():
     board, the registers and memBase1 from vcrprobe.sys and calls no GDI - and
     it must not weaken the rule that keeps an LFB read away from live
     multi-chip AA (include/vcr_fbshot.h)."""
-    fb = code(func(CTL, "static int cmd_fbshot(const char *path, int probe)"))
+    fb = code(func(CTL, "static int cmd_fbshot(const char *path, int probe, int want_clut)"))
     at = fb.index("if (probe) {")
     branch = fb[at:fb.index("} else {", at)]
     assert "fb_probe_open(&io, &why)" in branch
@@ -302,7 +308,7 @@ def test_fbshot_probe_asks_the_display_driver_nothing_and_keeps_the_aa_gate():
     # main() takes no DC for it
     main = code(func(CTL, "int main(int argc, char **argv)"))
     assert "if (!fbprobe) {\n        g_dc = GetDC(NULL);" in main
-    assert "rc = cmd_fbshot(fbpath, fbprobe);" in main
+    assert "rc = cmd_fbshot(fbpath, fbprobe, fbclut);" in main   # --clut: 2026-12-14
     assert "if (g_dc)\n        ReleaseDC(NULL, g_dc);" in main
 
 

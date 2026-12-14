@@ -16,6 +16,7 @@
 #include "vcrdd.h"
 #include "../include/vcr_3dseq.h"      /* VCR_R3D_*: the Glide 3D reset's outcome */
 #include "../include/vcr_fifoguard.h"  /* VCR_FG_AT_*: the stale command FIFO guard (G01) */
+#include "../include/vcr_palguard.h"   /* the 8 bpp palette back at a Glide release */
 
 #ifndef QUERYESCSUPPORT
 #define QUERYESCSUPPORT 8
@@ -210,6 +211,16 @@ static void hwc(VCR_PDEV *pd, const vcr_hwc_req *rq, vcr_hwc_res *rs, ULONG cjOu
         }
         pd->exclusive_pid = 0;
         pd->restore_failed = 0;
+        /* Diag\\PalGuard (include/vcr_palguard.h): RESTORE_MODE loaded an
+         * identity table, so an 8 bpp PDEV gets its palette back - with the
+         * writes held while the owner had the chip. Off: as before, nothing */
+        if (vcr_pal_reload_at_release(pd->bpp, pd->pal_guard)) {
+            VcrDdLoadPalette(pd, 0, 256);
+            VcrDd(VCR_LV_INFO, VCR_EV_DD_SET_PALETTE, 0, 256, pd->pal_held, 4,
+                  "palette reloaded at the Glide release (%u write(s) held)", pd->pal_held);
+        }
+        pd->pal_held = 0;
+        pd->pal_logged_for = 0;
         break;
 
     case VCR_HWC_UNMAP_MEMORY:

@@ -70,7 +70,7 @@
     VCR_EVENT(VCR_EV_DD_GET_MODES,     506, "a=modes b=bytes") \
     VCR_EVENT(VCR_EV_DD_ESCAPE,        507, "a=escape b=in len c=out len d=result") \
     VCR_EVENT(VCR_EV_DD_FAIL,          508, "a=step b=code") \
-    VCR_EVENT(VCR_EV_DD_SET_PALETTE,   509, "a=first b=count") \
+    VCR_EVENT(VCR_EV_DD_SET_PALETTE,   509, "a=first b=count (d=1 gamma ramp refused, 2 gamma ramp loaded: a/b = ramp entries 64/128; 3 a palette write under a Glide owner: c=owner; 4 palette reloaded after one: c=writes held)") \
     VCR_EVENT(VCR_EV_DD_FLUSH_STATS,   510, "a=flushes b=pixels (K)") \
     VCR_EVENT(VCR_EV_DD_DDRAW,         511, "a=what (1 info 2 map 3 flip 4 excl 5 togdi 6 enable 12 flip stats: b=flips c=by retrace d=by deadline 13 flip timing: b=longest read us c=longest wait us d=deadline us 14 DestroyDDLocal: b=pid c=flip owner d=1 when the counters were logged) b..d=values") \
     VCR_EVENT(VCR_EV_DD_2D,            512, "a=what (1 init 2 term 3 gdi stats 9 gave up) b..d=values") \

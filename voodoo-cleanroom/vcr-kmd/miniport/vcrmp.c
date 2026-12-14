@@ -486,7 +486,13 @@ static void fill_info(VCR_EXT *x, vcr_info *v)
                /* default OFF (unproven on silicon): the DirectDraw heap starts
                 * one page up, off offset 0 (include/vcr_ddheap.h) - read now,
                 * so the next mode change (a new PDEV) picks it up */
-               (VcrDiagGet(L"DdHeapFloor", 0) ? VCR_INFO_F_DDHEAPFLOOR : 0);
+               (VcrDiagGet(L"DdHeapFloor", 0) ? VCR_INFO_F_DDHEAPFLOOR : 0) |
+               /* default OFF (2026-12-14, not yet run on the card): no 8 bpp
+                * palette write while a Glide program owns the chip
+                * (include/vcr_palguard.h) - read now, so the next mode change
+                * picks it up: the 8 bpp PDEV of Glide's same-mode open is a
+                * new one */
+               (VcrDiagGet(L"PalGuard", 0) ? VCR_INFO_F_PALGUARD : 0);
     v->ogl_version = VcrDiagGet(L"OpenGLVersion", 2);
     v->ogl_driver_version = VcrDiagGet(L"OpenGLDriverVersion", 1);
     if (!VcrDiagGetString(L"OpenGLName", v->ogl_name, 32)) {

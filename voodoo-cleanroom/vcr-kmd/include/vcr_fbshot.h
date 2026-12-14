@@ -16,7 +16,11 @@
  * through the overlay (tiled). Only one is read: a desktop+overlay composite
  * (DOSBox `output=overlay`, Glide's AA secondary buffer) is reported, not
  * composited. 8 bpp goes through the CLUT bank vidProcCfg selects; 15/16/24/
- * 32 bpp are raw (the identity/gamma CLUT is not applied).
+ * 32 bpp go through the same bank as a per-channel lookup when the kernel's
+ * read-only CLUT kind is there (since 2026-12-14, vcr_fb_clut_* below) and
+ * are otherwise reported UNVERIFIED - raw memory is not what the monitor gets
+ * (exact at 24/32 bpp through a point-sampled layer, an approximation at 15/16
+ * bpp: vcr_fb_clut_exact).
  *
  * Tiles (Banshee/Voodoo3/VSA-100): 128 bytes x 32 lines, row-major, and in
  * tiled mode the stride register counts TILES (bits 6:0), not bytes.
@@ -581,6 +585,75 @@ static __inline int vcr_fb_probe_is_vcrkmd(const unsigned char *w, unsigned long
             return 0;
     /* the string ends there: a terminator, or the end of the value */
     return 2 * i + 1 >= bytes || (!w[2 * i] && !w[2 * i + 1]);
+}
+
+/* ---- the colour table at 15-32 bpp (2026-12-14) ------------------------------
+ * At 15/16/24/32 bpp the CLUT is a per-channel lookup (Napalm spec, "Video
+ * Output Gamma Correction"; xf86-video-tdfx uses it as a DirectColor table):
+ * the DAC is fed entry[r].red, entry[g].green, entry[b].blue of the 256-entry
+ * bank the layer selects (vidProcCfg bit 12 desktop / 13 overlay), unless the
+ * layer bypasses it (bit 10 / 11). fbshot decoded those depths raw until
+ * 2026-12-14, so a fault IN the table - .124's "inverted colours": an 8 bpp
+ * palette in the bank a Glide overlay reads (include/vcr_palguard.h) - came
+ * out as a correct frame, and a frame that looked right was taken as proof. */
+static __inline unsigned vcr_fb_clut_first(unsigned long vpc, int overlay)
+{
+    return (vpc & (overlay ? (1UL << 13) : (1UL << 12))) ? 256u : 0u;
+}
+
+static __inline int vcr_fb_clut_bypassed(unsigned long vpc, int overlay)
+{
+    return (vpc & (overlay ? (1UL << 11) : (1UL << 10))) != 0;
+}
+
+/* a decoded 0xRRGGBB through a 256-entry bank (each entry 0x00RRGGBB) */
+static __inline unsigned long vcr_fb_clut_apply(unsigned long rgb, const unsigned long *clut)
+{
+    return (clut[rgb >> 16 & 255] & 0xff0000UL) | (clut[rgb >> 8 & 255] & 0x00ff00UL) |
+           (clut[rgb & 255] & 0x0000ffUL);
+}
+
+/* what a bank holds: the identity (every channel's entry i is i), a RAMP (each
+ * channel non-decreasing - a gamma or overbright table), or a PALETTE (some
+ * channel goes DOWN somewhere: what no gamma table does, and what an 8 bpp
+ * palette in this bank looks like at 15-32 bpp) */
+#define VCR_FB_CLUT_IDENTITY    1
+#define VCR_FB_CLUT_RAMP        2
+#define VCR_FB_CLUT_PALETTE     3
+static __inline int vcr_fb_clut_kind(const unsigned long *clut)
+{
+    unsigned i, sh;
+    int identity = 1;
+    for (i = 0; i < 256; i++)
+        if ((clut[i] & 0xffffffUL) != (unsigned long)i * 0x010101UL)
+            identity = 0;
+    if (identity)
+        return VCR_FB_CLUT_IDENTITY;
+    for (sh = 0; sh <= 16; sh += 8)
+        for (i = 1; i < 256; i++)
+            if ((clut[i] >> sh & 255) < (clut[i - 1] >> sh & 255))
+                return VCR_FB_CLUT_PALETTE;
+    return VCR_FB_CLUT_RAMP;
+}
+
+/* Is the table applied to the DECODED pixel exactly what the DAC is fed? Only
+ * at 24/32 bpp through a point-sampled layer. At 15/16 bpp how a 5/6-bit
+ * channel indexes the 256-entry bank is not documented (fbshot looks up the
+ * bit-replicated value), and Glide's 16 bpp overlay always goes through its
+ * 2x2/4x1 dither-subtract filter (vidProcCfg bits 17:16, h5 minihwc.c
+ * hwcInitVideo) before the lookup: the picture is then an approximation, while
+ * the table's kind (identity / ramp / palette) is still exact. */
+static __inline int vcr_fb_clut_exact(unsigned fmt, unsigned long vpc, int overlay)
+{
+    if (fmt != 2 && fmt != 3)
+        return 0;
+    return !overlay || ((vpc >> 16) & 3UL) == 0;
+}
+
+static __inline const char *vcr_fb_clut_kind_name(int kind)
+{
+    return kind == VCR_FB_CLUT_IDENTITY ? "identity" : kind == VCR_FB_CLUT_RAMP ? "ramp"
+           : kind == VCR_FB_CLUT_PALETTE ? "palette" : "unread";
 }
 
 #endif /* VCR_FBSHOT_H */

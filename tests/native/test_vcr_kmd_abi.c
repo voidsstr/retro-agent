@@ -123,6 +123,7 @@ TEST(every_vcr_info_flag_owns_one_bit) {
         VCR_INFO_F_D3D32, VCR_INFO_F_RESET3D, VCR_INFO_F_TEXT2D, VCR_INFO_F_PAT2D,
         VCR_INFO_F_LINE2D, VCR_INFO_F_BIGTEX, VCR_INFO_F_TEXDXT, VCR_INFO_F_TEX32,
         VCR_INFO_F_DDHEAPFLOOR, VCR_INFO_F_CLUT_READ, VCR_INFO_F_NO_GDIGAMMA,
+        VCR_INFO_F_PALGUARD,
     };
     unsigned i, seen = 0;
     CHECK_EQ_U(VCR_INFO_F_BIGTEX, 0x200);
@@ -131,17 +132,20 @@ TEST(every_vcr_info_flag_owns_one_bit) {
     CHECK_EQ_U(VCR_INFO_F_DDHEAPFLOOR, 0x1000);
     CHECK_EQ_U(VCR_INFO_F_CLUT_READ, 0x2000);
     CHECK_EQ_U(VCR_INFO_F_NO_GDIGAMMA, 0x4000);
+    /* 2026-12-14: Diag\PalGuard (include/vcr_palguard.h) - a GDI switch, so a
+     * flag bit; the d3d plan's words still travel as appended fields */
+    CHECK_EQ_U(VCR_INFO_F_PALGUARD, 0x8000);
     for (i = 0; i < sizeof f / sizeof f[0]; i++) {
         CHECK(f[i] != 0 && (f[i] & (f[i] - 1)) == 0, "a flag is one bit");
         CHECK((seen & f[i]) == 0, "no two flags share a bit");
         seen |= f[i];
     }
-    CHECK_EQ_U(seen, 0x7fffu);
+    CHECK_EQ_U(seen, 0xffffu);
 }
 
 /* 2026-12-04, M0.1 (docs/d3d-plan.md 2.0): the Direct3D plan's switch words
- * travel as appended vcr_info FIELDS, not as more flag bits - the flag map
- * above stays full at 0x7fff and nothing takes 0x8000. vcr_info only ever
+ * travel as appended vcr_info FIELDS, not as more flag bits - none of them
+ * takes a flag (0x8000 went to Diag\PalGuard, a GDI switch, on 2026-12-14). vcr_info only ever
  * grows at its end: every older field keeps its offset, and a miniport that
  * predates the words answers the 444 bytes it knows (size 444), which
  * VCR_INFO_HAS reads as absent - i.e. off - never as stale buffer bytes. */

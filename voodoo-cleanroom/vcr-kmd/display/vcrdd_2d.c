@@ -998,6 +998,7 @@ void VcrDd2dInit(VCR_PDEV *pd)
     pd->flip_wait = 0;              /* and the Direct3D flip wait (D3DSafe bit 4) */
     pd->trt = 0;                    /* and tiled render targets (D3DFeat bit 0) */
     pd->d3d_fast = 0;               /* and the vertex transport (D3DFastSetup: fast_arm) */
+    pd->pal_guard = 0;              /* and the palette guard (Diag\\PalGuard, vcr_palguard.h) */
     if (!VcrIoctl(pd->hDriver, IOCTL_VCR_INFO, NULL, 0, &info, sizeof info, NULL)) {
         pd->g2d_disabled = (info.flags & VCR_INFO_F_NO_ACCEL2D) ? 1 : 0;
         pd->d3d_disabled = (info.flags & VCR_INFO_F_NO_D3D) ? 1 : 0;
@@ -1006,6 +1007,7 @@ void VcrDd2dInit(VCR_PDEV *pd)
         pd->pat_on = (info.flags & VCR_INFO_F_PAT2D) ? 1 : 0;       /* the miniport's call */
         pd->line_on = (info.flags & VCR_INFO_F_LINE2D) ? 1 : 0;
         pd->gamma_off = (info.flags & VCR_INFO_F_NO_GDIGAMMA) ? 1 : 0;   /* default ON */
+        pd->pal_guard = (info.flags & VCR_INFO_F_PALGUARD) ? 1 : 0;      /* default OFF */
         pd->napalm = info.device == 0x0009;
         /* default OFF (positive flags - an older miniport never sets them) */
         pd->rt32 = pd->napalm && (info.flags & VCR_INFO_F_D3D32) ? 1 : 0;

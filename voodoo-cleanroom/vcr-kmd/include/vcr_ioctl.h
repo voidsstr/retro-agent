@@ -318,6 +318,12 @@ typedef struct vcr_info {
  * silicon). An older miniport never sets it. (2026-09-28) */
 #define VCR_INFO_F_CLUT_READ    0x2000  /* Diag\\ClutRead = 1: IOCTL_VCR_REG kind VCR_REG_CLUT */
 #define VCR_INFO_F_NO_GDIGAMMA  0x4000  /* Diag\\GdiGamma = 0: refuse GDI's SetDeviceGammaRamp (include/vcr_gamma.h) */
+/* default OFF, a positive flag read at every IOCTL_VCR_INFO (2026-12-14): an
+ * 8 bpp palette is not written to the colour table while a Glide program owns
+ * the chip, and the owner's release loads it again (include/vcr_palguard.h).
+ * A GDI switch, not a d3d-plan word - those stay appended fields (M0.1), so
+ * the d3d plan's "nothing takes 0x8000" still holds for its own words */
+#define VCR_INFO_F_PALGUARD     0x8000  /* Diag\\PalGuard = 1: hold 8 bpp palette writes while Glide owns the chip */
 
 /* VCR_ESC_2D_STATS: the display driver's 2D engine counters, since its PDEV
  * was created (a mode change starts them again). Answered only when the

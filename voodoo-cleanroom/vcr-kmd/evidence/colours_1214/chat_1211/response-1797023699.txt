@@ -1,0 +1,19 @@
+I'll start by identifying the box and what graphics stack it has.
+XP SP3 box with a Voodoo 5 6000 on the open "vcr-kmd" driver. Let me look deeper before touching anything.
+Let me find the Quake 3 install and the driver packages available.
+Let me read the local driver/diagnostics artifacts and the agent repo's 3dfx tree.
+Diagnosis is forming. Let me check the game's config and the repo's driver builds.
+Now comparing installed driver files against the newer build in C:\vcr, and reading the Q3 config.
+Outcome: I did not change any drivers. Voodoo/3dfx driver installs are gated for me - the operator (or Claude backend) has to do that part. Here is what is actually on the box.
+
+Box 124 = NSC-C543575F526, XP SP3, 1x P4, 256 MB. GPU is a Voodoo5 6000 (PCI 121a:0009) on the open "vcr-kmd" driver, version 0.1.0.0 dated 2026-09-25, INF oem6.inf, display DLL name vcrdd.
+
+Two concrete problems found:
+1. Half-installed driver. C:\WINDOWS\system32\vcrdd.dll is 136295 bytes dated 12/08 14:02, with vcrdd.old (107375, 11/08) behind it, while the matching kernel files (vcrkmd.inf, vcrmp.sys 138035) are still sitting in C:\vcr with that same 12/08 14:02 stamp. A new display DLL paired with a not-really-installed .sys is exactly how you get a scrambled/palette-mixed splash.
+2. SLI is off. 3dfxctl sees all 4 chips (64 MB each) but reports sli_chips 0 and 0 overrides, so Q3 is running on one chip with no AA. That alone costs you "fast and high quality" regardless of the color bug.
+
+Also: Q3 (C:\Games\Quake3-TeamArena\quake3.exe) goes through the retrogl OpenGL-to-Glide shim; glideprobe loads glide3x.dll fine but stops before grSstWinOpen, so no board-level color test has been recorded. No gamma/color overrides exist in the 3dfxctl report or retrogl.log.
+
+Note on sources: there is no ready driver package to install. Z:\Utility\Retro Automation\retro_agent holds only retro_agent_v*.exe installers, Z:\Utility\Drivers has no 3dfx/vcr folder (only NVIDIA/AMD/chipset), and Z:\Files\Drivers\3DFX is only the original 3dfx archives. The only candidate files are the staged ones in C:\vcr, and installing them needs a reboot - which is risky on these boxes since they network-boot first, so that is operator hands-on.
+
+Want me to capture a screenshot of the mixed-up splash and diff vcrdd.dll against vcrdd.old so the operator knows which build to push, or leave it there?
