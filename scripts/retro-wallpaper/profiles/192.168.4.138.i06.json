@@ -1,0 +1,154 @@
+{
+  "host": "192.168.4.138",
+  "hostname": "NSC-C575328353D",
+  "title": "HP ProLiant ML350 G5 - Windows XP",
+  "width": 1920,
+  "height": 1080,
+  "accent": [
+    235,
+    160,
+    60
+  ],
+  "accent2": [
+    90,
+    200,
+    130
+  ],
+  "cpu_year": 2007,
+  "gpu_year": 2008,
+  "cpu_label": "Intel Xeon E5430 - launched 2007",
+  "gpu_label": "NVIDIA GeForce 9400 GT - launched 2008",
+  "specs": [
+    [
+      "CPU",
+      "Xeon E5430 4C 2.66GHz"
+    ],
+    [
+      "GPU",
+      "GeForce 9400 GT 1GB"
+    ],
+    [
+      "RAM",
+      "3072 MB"
+    ],
+    [
+      "OS",
+      "Windows XP Pro SP3"
+    ],
+    [
+      "DISPLAY",
+      "1920 x 1080 @ 60Hz 32bpp"
+    ],
+    [
+      "STORAGE",
+      "137 GB fixed"
+    ]
+  ],
+  "iteration": 6,
+  "games_cpu": [
+    {
+      "title": "Crysis",
+      "note": "the GPU-melting benchmark"
+    },
+    {
+      "title": "BioShock",
+      "note": "Rapture's atmospheric FPS"
+    },
+    {
+      "title": "Portal",
+      "note": "physics puzzle icon"
+    },
+    {
+      "title": "Call of Duty 4",
+      "note": "Modern Warfare arrives"
+    },
+    {
+      "title": "Team Fortress 2",
+      "note": "class-based multiplayer"
+    },
+    {
+      "title": "S.T.A.L.K.E.R.",
+      "note": "open-world survival FPS"
+    },
+    {
+      "title": "The Witcher",
+      "note": "dark choice-driven RPG"
+    },
+    {
+      "title": "Mass Effect",
+      "note": "cinematic space RPG"
+    }
+  ],
+  "games_gpu": [
+    {
+      "title": "Left 4 Dead",
+      "note": "four-player zombie co-op"
+    },
+    {
+      "title": "Fallout 3",
+      "note": "open wasteland RPG"
+    },
+    {
+      "title": "Far Cry 2",
+      "note": "African open-world shooter"
+    },
+    {
+      "title": "Grand Theft Auto IV",
+      "note": "Liberty City reborn"
+    },
+    {
+      "title": "Dead Space",
+      "note": "sci-fi survival horror"
+    },
+    {
+      "title": "Spore",
+      "note": "evolve-a-species sandbox"
+    },
+    {
+      "title": "World of Goo",
+      "note": "physics puzzle indie hit"
+    },
+    {
+      "title": "Crysis Warhead",
+      "note": "leaner Crysis spin-off"
+    }
+  ],
+  "events": [
+    {
+      "caption": "Nintendo's Wii outsells everyone with motion control.",
+      "date": "2007",
+      "credit": "Evan-Amos, Public domain",
+      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/Wii-console.jpg/1280px-Wii-console.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    },
+    {
+      "caption": "Al Gore and the IPCC share the Nobel Peace Prize.",
+      "date": "Oct 2007",
+      "credit": "Unknown photographerUnknown photographer, Public domain",
+      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/Al_Gore%2C_Vice_President_of_the_United_States%2C_official_portrait_1994.jpg/1280px-Al_Gore%2C_Vice_President_of_the_United_States%2C_official_portrait_1994.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    },
+    {
+      "caption": "NASA's Phoenix lander sets off for Mars' arctic.",
+      "date": "Aug 2007",
+      "credit": "NASA/Jet Propulsion Lab-Caltech/Universi, Public domain",
+      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d2/Descent_of_Phoenix_with_a_crater_in_the_background_taken_by_Mars_Reconnaissance_Orbiter.jpg/1280px-Descent_of_Phoenix_with_a_crater_in_the_background_taken_by_Mars_Reconnaissance_Orbiter.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    },
+    {
+      "caption": "Harry Potter's final book sets sales records.",
+      "date": "Jul 2007",
+      "credit": "Daniel Ogren, CC BY 2.0",
+      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/J._K._Rowling_2010.jpg/1280px-J._K._Rowling_2010.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    },
+    {
+      "caption": "Google launches Android and the Open Handset Alliance.",
+      "date": "Nov 2007",
+      "credit": "Google Inc., employer for hire; designed, CC BY 3.0",
+      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/Android_robot.svg/1280px-Android_robot.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    },
+    {
+      "caption": "Gordon Brown becomes Britain's Prime Minister.",
+      "date": "Jun 2007",
+      "credit": "Unknown photographer, OGL 3",
+      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/97/Gordon_Brown_%282008%29.jpg/1280px-Gordon_Brown_%282008%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    }
+  ]
+}

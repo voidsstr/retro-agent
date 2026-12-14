@@ -271,9 +271,22 @@ print("this node:", s.get("HostName"), (s.get("TailscaleIPs") or ["-"])[0])
         echo "  $r  route $state; $agent"
     done
     [[ -n "$adv" ]] || { echo "  no routes advertised"; ok=1; }
-    # The home share, for the office box's GAMESYNC (share-relay.py + install-pf.sh).
-    if lsof -nP -iTCP:14450 -sTCP:LISTEN >/dev/null 2>&1; then relay="relay listening"; else
+    # The home share, for the office box's GAMESYNC (share-relay.py + install-nas-alias.sh).
+    if lsof -nP -iTCP:445 -sTCP:LISTEN >/dev/null 2>&1; then relay="relay listening"; else
         relay="relay NOT listening (see $STATE/share-relay.log)"; ok=1; fi
+    # The NAS alias belongs on lo0, in the office only: elsewhere it would take
+    # this Mac's own traffic for the real NAS. On en0 it makes tailscaled dial
+    # the NAS locally - straight back into the relay.
+    local myip; myip=$(ipconfig getifaddr en0 2>/dev/null || true)
+    if ifconfig en0 2>/dev/null | grep -q "inet $NAS "; then
+        relay="$relay; ALIAS $NAS ON en0 - loops the relay into itself (rerun: sudo scripts/office-bridge/install-nas-alias.sh)"; ok=1
+    elif ifconfig lo0 2>/dev/null | grep -q "inet $NAS "; then
+        case "$myip" in 192.168.4.*|192.168.5.*|192.168.6.*|192.168.7.*) relay="$relay; alias $NAS on lo0" ;;
+            *) relay="$relay; ALIAS $NAS ON lo0 OUTSIDE THE OFFICE (en0=$myip) - the watcher should have removed it"; ok=1 ;; esac
+    else
+        case "$myip" in 192.168.4.*|192.168.5.*|192.168.6.*|192.168.7.*)
+            relay="$relay; NO alias $NAS on lo0 (run: sudo scripts/office-bridge/install-nas-alias.sh)"; ok=1 ;; esac
+    fi
     if nc -z -G 8 -X 5 -x "localhost:$SOCKS_PORT" "$NAS" 445 >/dev/null 2>&1; then nas="NAS $NAS:445 reachable via tailnet"; else
         nas="NAS $NAS:445 NOT reachable via tailnet (needs a home node advertising $NAS/32, approved)"; ok=1; fi
     echo "  share: $relay; $nas"

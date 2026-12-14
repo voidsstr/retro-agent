@@ -1,0 +1,154 @@
+{
+  "host": "192.168.4.138",
+  "hostname": "NSC-C575328353D",
+  "title": "HP ProLiant ML350 G5 - Windows XP",
+  "width": 1920,
+  "height": 1080,
+  "accent": [
+    235,
+    160,
+    60
+  ],
+  "accent2": [
+    90,
+    200,
+    130
+  ],
+  "cpu_year": 2007,
+  "gpu_year": 2008,
+  "cpu_label": "Intel Xeon E5430 - launched 2007",
+  "gpu_label": "NVIDIA GeForce 9400 GT - launched 2008",
+  "specs": [
+    [
+      "CPU",
+      "Xeon E5430 4C 2.66GHz"
+    ],
+    [
+      "GPU",
+      "GeForce 9400 GT 1GB"
+    ],
+    [
+      "RAM",
+      "3072 MB"
+    ],
+    [
+      "OS",
+      "Windows XP Pro SP3"
+    ],
+    [
+      "DISPLAY",
+      "1920 x 1080 @ 60Hz 32bpp"
+    ],
+    [
+      "STORAGE",
+      "137 GB fixed"
+    ]
+  ],
+  "iteration": 5,
+  "games_cpu": [
+    {
+      "title": "Crysis",
+      "note": "the GPU-melting benchmark"
+    },
+    {
+      "title": "BioShock",
+      "note": "Rapture's atmospheric FPS"
+    },
+    {
+      "title": "Portal",
+      "note": "physics puzzle icon"
+    },
+    {
+      "title": "Call of Duty 4",
+      "note": "Modern Warfare arrives"
+    },
+    {
+      "title": "Team Fortress 2",
+      "note": "class-based multiplayer"
+    },
+    {
+      "title": "S.T.A.L.K.E.R.",
+      "note": "open-world survival FPS"
+    },
+    {
+      "title": "The Witcher",
+      "note": "dark choice-driven RPG"
+    },
+    {
+      "title": "Mass Effect",
+      "note": "cinematic space RPG"
+    }
+  ],
+  "games_gpu": [
+    {
+      "title": "Left 4 Dead",
+      "note": "four-player zombie co-op"
+    },
+    {
+      "title": "Fallout 3",
+      "note": "open wasteland RPG"
+    },
+    {
+      "title": "Far Cry 2",
+      "note": "African open-world shooter"
+    },
+    {
+      "title": "Grand Theft Auto IV",
+      "note": "Liberty City reborn"
+    },
+    {
+      "title": "Dead Space",
+      "note": "sci-fi survival horror"
+    },
+    {
+      "title": "Spore",
+      "note": "evolve-a-species sandbox"
+    },
+    {
+      "title": "World of Goo",
+      "note": "physics puzzle indie hit"
+    },
+    {
+      "title": "Crysis Warhead",
+      "note": "leaner Crysis spin-off"
+    }
+  ],
+  "events": [
+    {
+      "caption": "Transformers roars onto the big screen.",
+      "date": "Jul 2007",
+      "credit": "Simon Davison, CC BY 2.0",
+      "image_url": "https://upload.wikimedia.org/wikipedia/commons/e/ec/Michael.bay.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+    },
+    {
+      "caption": "Intel's 45 nm Penryn chips bring hafnium high-k gates.",
+      "date": "Nov 2007",
+      "credit": "Andrzej w k 2, CC BY-SA 3.0",
+      "image_url": "https://upload.wikimedia.org/wikipedia/commons/4/45/Intel_Mobile_P8400_2.26GHz_3MB_1066_AW80577SH0513M_Penryn-3M_SLB3R.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+    },
+    {
+      "caption": "Northern Rock's run signals a global credit crunch.",
+      "date": "Sep 2007",
+      "credit": "Dominic Alves from Brighton, England, CC BY 2.0",
+      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/Northern_Rock_Queue.jpg/1280px-Northern_Rock_Queue.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    },
+    {
+      "caption": "Amazon's Kindle starts the e-book boom.",
+      "date": "Nov 2007",
+      "credit": "Tsgreer at English Wikipedia, Public domain",
+      "image_url": "https://upload.wikimedia.org/wikipedia/commons/5/51/AmazonKindleUser2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+    },
+    {
+      "caption": "Rihanna's Umbrella rules the summer charts.",
+      "date": "May 2007",
+      "credit": "Eva Rinaldi, CC BY-SA 2.0",
+      "image_url": "https://upload.wikimedia.org/wikipedia/commons/0/04/Rihanna_%286216281083%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+    },
+    {
+      "caption": "Nintendo's Wii outsells everyone with motion control.",
+      "date": "2007",
+      "credit": "Evan-Amos, Public domain",
+      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/Wii-console.jpg/1280px-Wii-console.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    }
+  ]
+}

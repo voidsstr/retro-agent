@@ -116,19 +116,52 @@ def test_always_on_service_only_holds_the_mac_awake_on_ac():
     assert 'caffeinate -s -w' in service and 'caffeinate -i' not in service
 
 
-PF = (SCRIPT.parent / 'install-pf.sh').read_text()
+ALIAS = (SCRIPT.parent / 'install-nas-alias.sh').read_text()
 RELAY = (SCRIPT.parent / 'share-relay.py').read_text()
 
 
-def test_pf_redirect_matches_only_office_sources():
-    # At home 192.168.1.122 is the REAL NAS: a rule matching any source would
-    # hijack this Mac's own traffic to it. Every rdr must name the office subnet.
-    rdr = [l for l in PF.splitlines() if l.lstrip().startswith('rdr ')]
-    assert len(rdr) == 2
-    for l in rdr:
-        assert 'from $OFFICE to $NAS' in l and 'from any' not in l
-    assert 'OFFICE=192.168.4.0/22' in PF
-    assert '/etc/pf.conf' not in [w for l in PF.splitlines() if not l.startswith('#') for w in l.split()]
+def _watcher():
+    return ALIAS[ALIAS.index("<<'EOF'"):ALIAS.index('\nEOF\n')]
+
+
+def test_nas_alias_exists_only_on_the_office_subnet():
+    # At home 192.168.1.122 is the REAL NAS: with the alias up, this Mac's own
+    # traffic to it would come to itself. Added only for an office en0 address,
+    # removed for anything else - including NO address (asleep, roaming).
+    w = _watcher()
+    assert '192.168.4.*|192.168.5.*|192.168.6.*|192.168.7.*) office=1' in w
+    assert '*) office=0' in w
+    assert 'ifconfig lo0 -alias "$NAS"' in w and 'netmask 255.255.255.255' in w
+    assert 'sleep 2' in w
+
+
+def test_nas_alias_goes_on_lo0_with_weak_host_only_in_the_office():
+    # On en0 tailscaled made the NAS address a local route and the relay's
+    # SOCKS dial looped back into itself (measured 2026-12-14). On lo0 a packet
+    # from en0 is only delivered with check_interface=0 - set in the office,
+    # restored to the recorded value everywhere else.
+    w = _watcher()
+    assert 'ifconfig lo0 alias "$NAS"' in w and 'ifconfig en0 alias' not in w
+    assert 'net.inet.ip.check_interface=0' in w
+    assert 'net.inet.ip.check_interface="$want"' in w
+    assert '[[ -f "$ORIG" ]] || sysctl -n net.inet.ip.check_interface >"$ORIG"' in ALIAS
+
+
+def test_root_daemon_runs_a_root_owned_script():
+    # A root LaunchDaemon running a user-writable file is a privilege escalation.
+    assert 'DIR="/Library/Application Support/RetroFleet"' in ALIAS
+    assert 'chown root:wheel "$WATCHER"' in ALIAS
+    assert '/usr/local' not in ALIAS
+
+
+def test_install_removes_the_pf_redirect_it_replaces():
+    # The pf rdr was measured not to deliver on this Mac and black-holed its
+    # target port - nothing of it may be left loaded.
+    assert not (SCRIPT.parent / 'install-pf.sh').exists()
+    old = ALIAS[ALIAS.index('remove_old_pf() {'):ALIAS.index('if [[ "${1:-}" == "--remove" ]]')]
+    assert 'pfctl -a com.apple/retro-office-share -F all' in old
+    assert 'net.inet.ip.forwarding=0' in old
+    assert ALIAS.count('remove_old_pf') >= 3   # defined, on install, on --remove
 
 
 def test_relay_refuses_outsiders_and_works_only_in_the_office():
@@ -144,6 +177,18 @@ def test_relay_verifies_the_route_it_pushes():
     assert "[NAS, '255.255.255.255', mac_ip]" in push
 
 
-def test_relay_ports_match_the_pf_redirect():
-    assert 'PORTS = {14450: 445, 11390: 139}' in RELAY
-    assert 'port 445 -> (en0) port 14450' in PF and 'port 139 -> (en0) port 11390' in PF
+def test_relay_serves_only_connections_made_to_the_nas_address():
+    # It listens on the WILDCARD (the only way an unprivileged process binds
+    # 445 on macOS), so the destination check is what keeps it from serving
+    # this Mac's own addresses.
+    assert 'PORTS = {445: 445, 139: 139}' in RELAY
+    assert "start_server(serve(nas), '0.0.0.0', lp)" in RELAY
+    assert "local = cw.get_extra_info('sockname')[0]" in RELAY
+    assert 'local != NAS' in RELAY
+
+
+def test_status_flags_an_alias_outside_the_office():
+    status = SRC[SRC.index('cmd_status() {'):SRC.index('cmd_stop() {')]
+    assert 'ALIAS $NAS ON lo0 OUTSIDE THE OFFICE' in status
+    assert 'ALIAS $NAS ON en0 - loops the relay into itself' in status
+    assert 'lsof -nP -iTCP:445 -sTCP:LISTEN' in status

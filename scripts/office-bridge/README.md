@@ -121,28 +121,62 @@ The agent has `\\192.168.1.122\files` compiled in, and the office box sends
 office, without changing anything on the box but one route:
 
 ```
-XP box --(route 192.168.1.122 -> Mac)--> Mac en0 --pf rdr 445/139--> share-relay.py
-       --SOCKS5 localhost:1055--> office-bridge (userspace) --tailnet--> home node
-       advertising 192.168.1.122/32 --> NAS
+XP box --(route 192.168.1.122 -> Mac)--> Mac (192.168.1.122 held on lo0) :445/:139
+       share-relay.py --SOCKS5 localhost:1055--> office-bridge (userspace)
+       --tailnet--> home node advertising 192.168.1.122/32 --> NAS
 ```
 
 1. **Home, once (sudo on the dev host):**
    `echo 'net.ipv4.ip_forward = 1' | sudo tee /etc/sysctl.d/99-tailscale.conf && sudo sysctl -p /etc/sysctl.d/99-tailscale.conf`
    then `sudo tailscale set --advertise-routes=192.168.1.122/32`, and approve that
    route in the admin console. Only the NAS is advertised, not the home /24.
-2. **This Mac, once:** `sudo scripts/office-bridge/install-pf.sh`. It adds a pf
-   sub-anchor of Apple's `com.apple/*` (no `/etc/pf.conf` edit) plus a boot-time
-   LaunchDaemon. The rules match **office-subnet sources only**: at home
-   192.168.1.122 is the real NAS and must never be intercepted. Undo with `--remove`.
-3. **The box's route is automatic.** `share-relay.py` (run by the login item)
+2. **This Mac, once:** `sudo scripts/office-bridge/install-nas-alias.sh`. It
+   installs a root LaunchDaemon whose watcher holds `192.168.1.122` as a **lo0**
+   alias, with `net.inet.ip.check_interface=0`, while en0 is on the office subnet,
+   and removes both (restoring the recorded `check_interface`) anywhere else,
+   checking every 2 s. At home 192.168.1.122 is the real NAS. It also removes the
+   old pf redirect. Undo with `--remove`; log `/var/log/retro-office-nas-alias.log`.
+3. **The relay** listens on `*:445` and `*:139` (the only way an unprivileged
+   process binds a port below 1024 on macOS) and serves only connections made
+   TO 192.168.1.122 FROM the office subnet while the Mac is in the office.
+4. **The box's route is automatic.** `share-relay.py` (run by the login item)
    sets `route -p add 192.168.1.122 mask 255.255.255.255 <Mac office IP>` through
    the agent and reads `route print` back. It does this again whenever the Mac's
    DHCP address changes, and never while the Mac is off-site.
 
-`status` prints a `share:` line (relay listening, NAS reachable through the
-tailnet). The relay logs to `~/.retro-fleet/office-bridge/share-relay.log`.
-The traffic crosses the office internet both ways: a full GAMESYNC of a fresh
-box is many GB.
+`status` prints a `share:` line (relay listening, where the alias is, NAS
+reachable through the tailnet). The relay logs to
+`~/.retro-fleet/office-bridge/share-relay.log`.
+
+### Three designs that did NOT work (measured 2026-12-14, Darwin 24.6)
+
+- **pf `rdr ... -> (en0) port 14450`** (the first design). pf matched and
+  translated every SYN, the stack answered none, and the rule also black-holed
+  DIRECT connections to `<mac>:14450`: a plain listener there was unreachable from
+  the box while one on 14451 answered, and flushing the anchor fixed 14450 at once.
+- **pf `rdr ... -> 127.0.0.1 port 14450`**, with or without IP forwarding:
+  translated (`127.0.0.1:14450 <- 192.168.1.122:445`), never answered.
+- **The alias on en0.** The box's connections arrived, but tailscaled treats every
+  address on a real interface as a local route that beats the advertised
+  `192.168.1.122/32`, so the relay's own SOCKS dial for the NAS came back to the
+  relay (`refused 192.168.1.122 -> 192.168.1.122`). On lo0 it goes home.
+  `status` flags an en0 alias as a loop.
+
+The login item's service script must be the current one: a service started
+before the relay restart loop existed does not respawn a relay that exits.
+`office-bridge.sh enable` reinstalls and restarts it.
+
+### Speed: XP's SMB1 is bound by the round trip, not by bandwidth
+
+Measured 2026-12-14: an HTTP download from the home host through the bridge's
+SOCKS port ran at **~25 MB/s in one stream**, but the box copied a 62.7 MB file
+from the share at **~1.2 MB/s**. XP's redirector reads ~60 KB per request and
+waits for each reply, and every request crosses box -> Mac (5-6 ms) -> tailnet
+(26 ms, direct, no DERP) -> NAS and back, so ~60 KB / ~32 ms is the ceiling
+however fast either internet connection is. A full GAMESYNC of a fresh box over
+this path takes many hours. To go faster the bulk copy has to stop paying one
+WAN round trip per block (a local copy of the library at the office, or a
+pipelined transfer), not get more bandwidth.
 
 **Everything else is inbound only.** Apart from the NAS (above), the box cannot
 reach home addresses: game servers, other fleet boxes and the tailnet are off

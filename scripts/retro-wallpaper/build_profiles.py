@@ -25,6 +25,9 @@ OVERRIDE = {
     "Power Mac G4 Cube": "Power Mac G4 Cube.jpg",
     "Pope Benedict XVI 2005": "BentoXVI-30-10052007.jpg",
     "Tiger Woods 2000": "Tiger Woods drives by Allison.jpg",
+    "Wii console": "Wii-console.jpg",
+    "Northern Rock bank 2007": "Northern Rock Queue.jpg",
+    "Al Gore 2007": "Al Gore, Vice President of the United States, official portrait 1994.jpg",
 }
 
 
@@ -137,6 +140,20 @@ TECH = {
         ("Steve Jobs tells Stanford to stay hungry.", "Jun 2005",
          "Steve Jobs 2005"),
     ],
+    2007: [
+        ("Apple's iPhone reinvents the mobile phone.", "Jun 2007",
+         "iPhone first generation"),
+        ("Intel's 45 nm Penryn chips bring hafnium high-k gates.", "Nov 2007",
+         "Intel Core 2 Duo Penryn"),
+        ("Amazon's Kindle starts the e-book boom.", "Nov 2007",
+         "Amazon Kindle first generation"),
+        ("Nintendo's Wii outsells everyone with motion control.", "2007",
+         "Wii console"),
+        ("NASA's Phoenix lander sets off for Mars' arctic.", "Aug 2007",
+         "Phoenix Mars lander"),
+        ("Google launches Android and the Open Handset Alliance.", "Nov 2007",
+         "Android robot logo"),
+    ],
     2011: [
         ("IBM's Watson beats the champions at Jeopardy!", "Feb 2011",
          "IBM Watson computer Jeopardy"),
@@ -178,6 +195,11 @@ POP = {
          "Daniel Radcliffe"),
         ("Coldplay's X&Y tops charts worldwide.", "Jun 2005", "Coldplay band"),
     ],
+    2007: [
+        ("Transformers roars onto the big screen.", "Jul 2007", "Michael Bay"),
+        ("Rihanna's Umbrella rules the summer charts.", "May 2007", "Rihanna 2007"),
+        ("Harry Potter's final book sets sales records.", "Jul 2007", "J. K. Rowling"),
+    ],
     2011: [
         ("Adele's 21 becomes the album of the year.", "2011", "Adele singer"),
         ("Harry Potter's final film breaks records.", "Jul 2011", "Daniel Radcliffe 2011"),
@@ -201,6 +223,14 @@ NEWS = {
          "Pope Benedict XVI 2005"),
         ("Angela Merkel becomes Germany's first woman Chancellor.", "Nov 2005",
          "Angela Merkel 2005"),
+    ],
+    2007: [
+        ("Northern Rock's run signals a global credit crunch.", "Sep 2007",
+         "Northern Rock bank 2007"),
+        ("Al Gore and the IPCC share the Nobel Peace Prize.", "Oct 2007",
+         "Al Gore 2007"),
+        ("Gordon Brown becomes Britain's Prime Minister.", "Jun 2007",
+         "Gordon Brown"),
     ],
     2011: [
         ("Tahrir Square erupts in the Arab Spring.", "Feb 2011",
@@ -263,6 +293,16 @@ GAMES = {
         ("S.T.A.L.K.E.R.", "open-world survival FPS"),
         ("The Witcher", "dark choice-driven RPG"),
         ("Mass Effect", "cinematic space RPG"),
+    ],
+    2008: [
+        ("Left 4 Dead", "four-player zombie co-op"),
+        ("Fallout 3", "open wasteland RPG"),
+        ("Far Cry 2", "African open-world shooter"),
+        ("Grand Theft Auto IV", "Liberty City reborn"),
+        ("Dead Space", "sci-fi survival horror"),
+        ("Spore", "evolve-a-species sandbox"),
+        ("World of Goo", "physics puzzle indie hit"),
+        ("Crysis Warhead", "leaner Crysis spin-off"),
     ],
     2010: [
         ("Mass Effect 2", "acclaimed sci-fi RPG"),
@@ -453,6 +493,25 @@ MACHINES = [
             ["OS", "Windows 7"],
             ["DISPLAY", "1920 x 1080 @ 60Hz 32bpp"],
             ["STORAGE", "224 GB fixed"],
+        ],
+    },
+    {
+        # The office HP: an off-site box reached through the Mac's office bridge
+        # (scripts/office-bridge/). Specs read live with HWPROFILE 2026-12-14.
+        "host": "192.168.4.138", "hostname": "NSC-C575328353D",
+        "title": "HP ProLiant ML350 G5 - Windows XP",
+        "width": 1920, "height": 1080,
+        "accent": [235, 160, 60], "accent2": [90, 200, 130],
+        "cpu_year": 2007, "gpu_year": 2008,
+        "cpu_label": "Intel Xeon E5430 - launched 2007",
+        "gpu_label": "NVIDIA GeForce 9400 GT - launched 2008",
+        "specs": [
+            ["CPU", "Xeon E5430 4C 2.66GHz"],
+            ["GPU", "GeForce 9400 GT 1GB"],
+            ["RAM", "3072 MB"],
+            ["OS", "Windows XP Pro SP3"],
+            ["DISPLAY", "1920 x 1080 @ 60Hz 32bpp"],
+            ["STORAGE", "137 GB fixed"],
         ],
     },
 ]

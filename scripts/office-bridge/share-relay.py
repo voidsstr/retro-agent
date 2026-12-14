@@ -9,15 +9,22 @@ fix that without touching the agent:
   1. the box gets ONE host route, 192.168.1.122 -> this Mac's office address.
      This relay keeps that route right through the agent, because the Mac's
      address comes from DHCP and moves;
-  2. a pf anchor (install-pf.sh, root, once) redirects office-subnet SMB
-     traffic for 192.168.1.122 to the ports this relay listens on;
-  3. this relay carries each connection through the bridge's SOCKS5 port to the
-     tailnet, where the home dev host advertises 192.168.1.122/32.
+  2. a root watcher (install-nas-alias.sh, sudo, once) holds 192.168.1.122 as
+     a lo0 alias (with check_interface=0) while - and only while - the Mac is on
+     the office subnet, so the box's SMB packets are addressed to this Mac and
+     accepted normally. NOT en0: tailscaled then treats the NAS address as a
+     local route and this relay's own SOCKS dial for the NAS loops back here;
+  3. this relay listens on *:445 and *:139 and carries each connection through
+     the bridge's SOCKS5 port to the tailnet, where a home node advertises
+     192.168.1.122/32.
 
 The box still sees the NAS as 192.168.1.122, so nothing on it changes but the
-route. Away from the office (this Mac on any other network) the relay accepts
-nothing and pushes no route. The pf rule only matches office-subnet sources, so
-at home, where 192.168.1.122 is the REAL NAS, it can never intercept anything.
+route. Away from the office (this Mac on any other network) the relay serves
+nothing and pushes no route, and the alias is gone. A connection is served only
+when it was made TO 192.168.1.122 FROM the office subnet: the wildcard listen is
+what lets an unprivileged process bind 445 on macOS, not a wish to serve the
+Mac's other addresses. (A pf redirect to a high port was tried first and
+measured not to work on this Mac - see install-nas-alias.sh.)
 
 Run by office-bridge.sh's launchd service; not meant to be started by hand.
 """
@@ -36,8 +43,9 @@ from retro_protocol import RetroConnection  # copied beside this file by `enable
 NAS = os.environ.get('OFFICE_SHARE_NAS', '192.168.1.122')
 OFFICE = ipaddress.ip_network(os.environ.get('OFFICE_SUBNET', '192.168.4.0/22'))
 SOCKS = ('127.0.0.1', int(os.environ.get('OFFICE_SOCKS_PORT', '1055')))
-# local listen port -> NAS port. The pf anchor redirects 445/139 to these.
-PORTS = {14450: 445, 11390: 139}
+# local listen port -> NAS port: the real SMB ports, on the wildcard address
+# (macOS lets an unprivileged process bind a port below 1024 only there).
+PORTS = {445: 445, 139: 139}
 BOXES = os.environ.get('OFFICE_BOXES', os.path.expanduser('~/.retro-fleet/office-bridge/boxes'))
 SECRET = 'retro-agent-secret'
 ROUTE_CHECK_S = 60
@@ -90,9 +98,13 @@ async def pipe(r, w):
 def serve(nas_port):
     async def handle(cr, cw):
         peer = cw.get_extra_info('peername')[0]
-        # Only office machines, and only while this Mac is actually in the office.
-        if office_ip() is None or ipaddress.ip_address(peer) not in OFFICE:
-            log.warning('refused %s (not on %s, or Mac not in the office)', peer, OFFICE)
+        local = cw.get_extra_info('sockname')[0]
+        # Only connections made TO the NAS address (the office alias - never
+        # this Mac's own addresses), from office machines, while in the office.
+        if (local != NAS or office_ip() is None
+                or ipaddress.ip_address(peer) not in OFFICE):
+            log.warning('refused %s -> %s (only %s from %s, with the Mac in the office)',
+                        peer, local, NAS, OFFICE)
             cw.close()
             return
         try:

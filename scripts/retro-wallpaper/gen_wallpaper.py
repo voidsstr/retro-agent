@@ -35,7 +35,7 @@ ICON_WELL_FRAC = 0.36
 os.makedirs(CACHE, exist_ok=True)
 os.makedirs(OUT, exist_ok=True)
 
-DEJAVU = "/usr/share/fonts/truetype/dejavu"
+DEJAVU = os.environ.get("DEJAVU_DIR", "/usr/share/fonts/truetype/dejavu")  # DEJAVU_DIR: e.g. on macOS
 LIB = "/usr/share/fonts/truetype/liberation"
 
 
