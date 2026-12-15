@@ -3,10 +3,14 @@
  *   RETROGL_EXT_SHADOW    skip a Napalm combine-extension call (and the
  *                         grVertexLayout STW hints) whose arguments equal the
  *                         last ones that reached Glide. ON BY DEFAULT since
- *                         0.1.89 (+1.3-1.6 % in Quake III on .124's V5 6000,
- *                         2026-12-15): unset, or any value but "0" / "off",
- *                         is on (fxst_shadow_switch below); "0" or "off" is
- *                         the 0.1.86 code path, call for call.
+ *                         0.1.89 (Quake III on .124's V5 6000, 2026-12-15:
+ *                         107.8 / 108.4 fps on 0.1.86, 109.7 with 0.1.88's
+ *                         RETROGL_EXT_SHADOW=1; 0.1.89 109.7 against 107.8
+ *                         with RETROGL_EXT_SHADOW=0): unset, or any value but
+ *                         the off words "0", "off", "false", "no", is on
+ *                         (fxst_shadow_switch below; a value that is none of
+ *                         its words is named in C:\retrogl.log). Off is the
+ *                         0.1.86 code path, call for call.
  *   RETROGL_EAGER_TEX=1   download a texture once its specification is done
  *                         (glTexImage / glCopyTexImage / mipmap levels /
  *                         filters, coalesced until the application binds or
@@ -61,36 +65,62 @@
 #ifndef FXSTATETEX_H
 #define FXSTATETEX_H
 
-/* [retro3dfx 0.1.89] RETROGL_EXT_SHADOW's value (NULL = unset) -> 1 = on,
- * 0 = off. ON unless the value is "0" or "off" - either case, the blanks
- * (space, tab) around it ignored, since a batch file's `set X=0 ` keeps its
- * trailing space. Unset, empty, "1" and any other value are on. (0.1.88 had
- * it the other way round: on only for exactly "1".) */
+/* 1 when e, with the blanks (space, tab) around it ignored, is the lower-case
+ * word w in either case. w = "" matches an empty or all-blank value.
+ * (fxtexcomp.h's fxtc_word is the same matcher; each header is compiled on
+ * its own by its host test, and test_icd_statetex_source.py keeps the two
+ * bodies identical.) */
 static __inline int
-fxst_shadow_switch(const char *e)
+fxst_word(const char *e, const char *w)
 {
-   static const char *const off[2] = { "0", "off" };
-   const char *b, *end, *w, *p;
-   int i;
+   const char *end;
 
    if (!e)
-      return 1;
-   for (b = e; *b == ' ' || *b == '\t'; b++)
+      return 0;
+   while (*e == ' ' || *e == '\t')
+      e++;
+   for (end = e; *end; end++)
       ;
-   for (end = b; *end; end++)
-      ;
-   while (end > b && (end[-1] == ' ' || end[-1] == '\t'))
+   while (end > e && (end[-1] == ' ' || end[-1] == '\t'))
       end--;
-   for (i = 0; i < 2; i++) {
-      for (w = off[i], p = b; *w && p < end; w++, p++) {
-         const char c = (*p >= 'A' && *p <= 'Z') ? (char) (*p - 'A' + 'a') : *p;
-         if (c != *w)
-            break;
-      }
-      if (!*w && p == end)
+   for (; *w; w++, e++) {
+      char c;
+      if (e == end)
+         return 0;
+      c = *e;
+      if (c >= 'A' && c <= 'Z')
+         c = (char) (c - 'A' + 'a');
+      if (c != *w)
          return 0;
    }
-   return 1;
+   return e == end;
+}
+
+/* [retro3dfx 0.1.89] RETROGL_EXT_SHADOW's value (NULL = unset) -> 1 = on,
+ * 0 = off. ON unless the value is one of the off words "0", "off", "false",
+ * "no" - in either case, the blanks (space, tab) around it ignored, since a
+ * batch file's `set X=0 ` keeps its trailing space. Unset, empty and the on
+ * words "1", "on", "true", "yes" are on. *known (may be NULL) = 0 for a value
+ * that is none of those words: it means the default, ON, and C:\retrogl.log
+ * says so at context creation - 0.1.88 had it the other way round (on only
+ * for exactly "1"), so a spelling left set to mean "off" there must not turn
+ * the shadow on unnoticed; the natural ones ("false", "no") still mean off. */
+static __inline int
+fxst_shadow_switch(const char *e, int *known)
+{
+   static const char *const off_w[4] = { "0", "off", "false", "no" };
+   static const char *const on_w[5] = { "", "1", "on", "true", "yes" };
+   int i, on = 1, k = (e == 0);
+
+   for (i = 0; e && !k && i < 4; i++)
+      if (fxst_word(e, off_w[i]))
+         on = 0, k = 1;
+   for (i = 0; e && !k && i < 5; i++)
+      if (fxst_word(e, on_w[i]))
+         k = 1;
+   if (known)
+      *known = k;
+   return on;
 }
 
 /* (a, a_mode, b, b_mode, c, c_invert, d, d_invert, shift, invert) - the ten
