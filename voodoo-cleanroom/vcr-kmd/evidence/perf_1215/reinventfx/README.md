@@ -113,3 +113,38 @@ Quake III 121.9 vs 122.1).
 - **DOOM 3: no usable reading.** At 12 fps the reads are > 40 ms apart (the 24-bit counters can wrap
   unseen: wrap_unsure 69), the "steady" stretch picked was the loading screen (one full-screen pass a
   frame), and stencil rejects - DOOM 3's main overdraw - are not counted (the sixth counter is not read).
+
+## Measured: the hidden-geometry culler itself (`hsr_noaa_cfg5/`, fork `retro3dfx-hsr` be8c774)
+
+ReinventFX's headline idea built into our h5 Glide (`FX_GLIDE_HSR`; a 32x32-tile depth grid; a
+triangle is dropped only when provably behind fully covered tiles, beyond a conservative error margin;
+soak-tested over ~31 M random primitives with no visible pixel dropped). One clean boot, 4 chips no AA,
+the SAME DLL game-local in every cell, the switch off vs on, off cells repeated around the on cells:
+
+| cell | off | level 2 (every triangle) | level 3 (+ quad pairs) |
+|---|---|---|---|
+| TFE auto-demoMP0001 1024x768x16 | 75.0 / 75.1 | **64.1 (-14.5 %)** | 60.3 (-19.6 %) |
+| Quake III 1024x768x32 | 122.0 / 122.1 | 117.5 (-3.7 %) | 113.3 (-7.2 %) |
+| Quake III 1600x1200x32 (fill-bound) | 54.3 | 54.4 (+-0) | - |
+| Quake II 1024x768x32 | 174.0 | 166.1 (-4.5 %) | - |
+
+**Correct on silicon:** Quake II's demo-end frame is bit-identical in four runs, two off and two on
+(md5 e3723ae1 - `hsr_shots/`, `v56k_shots --stack allours`). **But it does not pay here**, and its own
+statistics (`hsr_report.py`, `hsr_noaa_cfg5/stats/`) say why:
+
+| cell | triangles / frame | wholly hidden, dropped | culler CPU |
+|---|---|---|---|
+| TFE, level 2 | ~12,800 | **2.7 %** | 16.2 % of the frame (2.66 ms) |
+| TFE, level 3 | ~12,800 | 3.1 % | 19.8 % (3.43 ms) |
+| Quake III 1024, level 2 | ~3,430 | 1.4 % | 7.6 % (0.82 ms) |
+| Quake III 1600, level 2 | ~3,430 | 2.5 % | 5.1 % (1.05 ms) |
+| Quake II, level 2 | ~1,100 | 4.2 % (+ strips) | 10.3 % |
+
+- ~20 % of the PIXELS fail the depth test (the counters), but only 1.4-4 % of the TRIANGLES are wholly
+  hidden - most hidden pixels belong to partly hidden triangles, which a pixel-exact culler must draw.
+- Testing every triangle costs 0.8-2.7 ms a frame on a 2 GHz Athlon XP; dropping 1.4-4 % of the
+  triangles saves less than that even when fill-bound (Quake III 1600x1200: break-even).
+- So ReinventFX's +27 % needs a much faster CPU (the test costs a fraction), a more fill-bound card (a
+  2-chip 5500, or AA - where our culler switches itself off by design), and/or a less conservative cull.
+- Open: level 1 (only large triangles - most of the fill, a fraction of the CPU); a culler that stays on
+  under AA with the per-chip sample offsets (+-0.375 px at 4x/8x) inside its tolerance.

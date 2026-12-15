@@ -1,0 +1,44 @@
+[17:46:50] image-quality pass on 192.168.1.124: 1 config(s) x 1 game(s) at 1024x768 x32, stack allours, lossless
+[17:46:50] every capture's launch batch sets: SSTH3_SLI_AA_CONFIGURATION=<per config> FX_GLIDE_SWAPINTERVAL=0 FX_GLIDE_SWAPPENDINGCOUNT=(unset) FX_GLIDE_NO_PLUGIN=(unset) FX_GAMMA=(unset) FX_DITHER=(unset) FX_LOD_BIAS=(unset) RETROGL_TEXCOMPRESS=(unset)
+[17:46:50] output -> voodoo-cleanroom/vcr-kmd/evidence/perf_1215/reinventfx/hsr_shots/off_a
+[17:46:50] 
+[17:46:50] ===== [1/1] cfg 5 (4chip-noaa) =====
+[17:47:10]   Quake II                         quake2_1024x768x32_cfg5_4chip-noaa.png  2359314 bytes  1024x768
+[17:47:10] 
+[17:47:10] captures:
+[17:47:10]   cfg 5  quake2   quake2_1024x768x32_cfg5_4chip-noaa.png
+[17:47:10] 1 capture(s) of 1 attempted -> voodoo-cleanroom/vcr-kmd/evidence/perf_1215/reinventfx/hsr_shots/off_a
+[17:47:10] removed the staged game-local Glide: C:\Games\Quake2Complete\glide3x.dll
+[17:47:10] image-quality pass on 192.168.1.124: 1 config(s) x 1 game(s) at 1024x768 x32, stack allours, lossless
+[17:47:10] every capture's launch batch sets: SSTH3_SLI_AA_CONFIGURATION=<per config> FX_GLIDE_SWAPINTERVAL=0 FX_GLIDE_SWAPPENDINGCOUNT=(unset) FX_GLIDE_NO_PLUGIN=(unset) FX_GAMMA=(unset) FX_DITHER=(unset) FX_LOD_BIAS=(unset) RETROGL_TEXCOMPRESS=(unset)
+[17:47:10] output -> voodoo-cleanroom/vcr-kmd/evidence/perf_1215/reinventfx/hsr_shots/off_b
+[17:47:10] 
+[17:47:10] ===== [1/1] cfg 5 (4chip-noaa) =====
+[17:47:29]   Quake II                         quake2_1024x768x32_cfg5_4chip-noaa.png  2359314 bytes  1024x768
+[17:47:29] 
+[17:47:29] captures:
+[17:47:29]   cfg 5  quake2   quake2_1024x768x32_cfg5_4chip-noaa.png
+[17:47:29] 1 capture(s) of 1 attempted -> voodoo-cleanroom/vcr-kmd/evidence/perf_1215/reinventfx/hsr_shots/off_b
+[17:47:29] removed the staged game-local Glide: C:\Games\Quake2Complete\glide3x.dll
+[17:47:29] image-quality pass on 192.168.1.124: 1 config(s) x 1 game(s) at 1024x768 x32, stack allours, lossless
+[17:47:29] every capture's launch batch sets: SSTH3_SLI_AA_CONFIGURATION=<per config> FX_GLIDE_SWAPINTERVAL=0 FX_GLIDE_SWAPPENDINGCOUNT=(unset) FX_GLIDE_NO_PLUGIN=(unset) FX_GAMMA=(unset) FX_DITHER=(unset) FX_LOD_BIAS=(unset) RETROGL_TEXCOMPRESS=(unset) FX_GLIDE_HSR=2 FX_GLIDE_HSR_SLI=1  (--env: FX_GLIDE_HSR=2 FX_GLIDE_HSR_SLI=1)
+[17:47:29] output -> voodoo-cleanroom/vcr-kmd/evidence/perf_1215/reinventfx/hsr_shots/on_a
+[17:47:29] 
+[17:47:29] ===== [1/1] cfg 5 (4chip-noaa) =====
+[17:47:48]   Quake II                         quake2_1024x768x32_cfg5_4chip-noaa.png  2359314 bytes  1024x768
+[17:47:48] 
+[17:47:48] captures:
+[17:47:48]   cfg 5  quake2   quake2_1024x768x32_cfg5_4chip-noaa.png
+[17:47:48] 1 capture(s) of 1 attempted -> voodoo-cleanroom/vcr-kmd/evidence/perf_1215/reinventfx/hsr_shots/on_a
+[17:47:48] removed the staged game-local Glide: C:\Games\Quake2Complete\glide3x.dll
+[17:47:48] image-quality pass on 192.168.1.124: 1 config(s) x 1 game(s) at 1024x768 x32, stack allours, lossless
+[17:47:48] every capture's launch batch sets: SSTH3_SLI_AA_CONFIGURATION=<per config> FX_GLIDE_SWAPINTERVAL=0 FX_GLIDE_SWAPPENDINGCOUNT=(unset) FX_GLIDE_NO_PLUGIN=(unset) FX_GAMMA=(unset) FX_DITHER=(unset) FX_LOD_BIAS=(unset) RETROGL_TEXCOMPRESS=(unset) FX_GLIDE_HSR=2 FX_GLIDE_HSR_SLI=1  (--env: FX_GLIDE_HSR=2 FX_GLIDE_HSR_SLI=1)
+[17:47:48] output -> voodoo-cleanroom/vcr-kmd/evidence/perf_1215/reinventfx/hsr_shots/on_b
+[17:47:48] 
+[17:47:48] ===== [1/1] cfg 5 (4chip-noaa) =====
+[17:48:08]   Quake II                         quake2_1024x768x32_cfg5_4chip-noaa.png  2359314 bytes  1024x768
+[17:48:08] 
+[17:48:08] captures:
+[17:48:08]   cfg 5  quake2   quake2_1024x768x32_cfg5_4chip-noaa.png
+[17:48:08] 1 capture(s) of 1 attempted -> voodoo-cleanroom/vcr-kmd/evidence/perf_1215/reinventfx/hsr_shots/on_b
+[17:48:08] removed the staged game-local Glide: C:\Games\Quake2Complete\glide3x.dll

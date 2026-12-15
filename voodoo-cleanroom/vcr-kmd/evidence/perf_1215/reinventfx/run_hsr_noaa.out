@@ -1,0 +1,7 @@
+off_a e3723ae141db3ee28cdef761e0cbe639 quake2_1024x768x32_cfg5_4chip-noaa.tga
+off_b e3723ae141db3ee28cdef761e0cbe639 quake2_1024x768x32_cfg5_4chip-noaa.tga
+on_a e3723ae141db3ee28cdef761e0cbe639 quake2_1024x768x32_cfg5_4chip-noaa.tga
+on_b e3723ae141db3ee28cdef761e0cbe639 quake2_1024x768x32_cfg5_4chip-noaa.tga
+off_a == off_b (the frame is deterministic): True
+on == off (HSR pixel-identical): True
+hsr noaa done
