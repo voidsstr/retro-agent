@@ -55,3 +55,16 @@ DOS racing game on the share, ~70). Staged as `DOS-*` titles by
 DirectX 6.1 is already on .243. GAMESYNC is to ensure it for any 9x box
 that gets Half-Life. Driver tuning for Half-Life in OpenGL (3dfx MiniGL),
 Glide and Direct3D follows once the staging above is done.
+
+## Skipped DOS titles and their way back (2026-12-15)
+
+| title | why skipped | route back |
+|---|---|---|
+| DOS-IndyAtlantis | floppy build's manual stone-disk copy protection, no manual/CD build on the share | find the CD talkie build |
+| DOS-Heroes, DOS-Heroes2 | each needs its CD in the drive; the rip's crack file is absent | once DAEMON Tools is on .243 (user decision 2026-12-15), mount the disc image before the game - a Win98 DOS box sees Windows' virtual CD drive. Needs the images located |
+| DOS-CrusaderNoRemorse | reads its data from the drive letter in `crusader.cfg` | launcher `SUBST`s the title folder to that letter (SUBST is in `C:\WINDOWS\COMMAND`) - DOSBox has no SUBST, so prove it in the Win98 build VM |
+
+Staged with caveats: DOS-Worms and DOS-Rayman need a CD-ROM drive LETTER (empty is fine - .243 has one,
+untested); DOS-UltimaUnderworld is real_dos + EMS (restarts into DOS); DOS-Daggerfall launches
+`FALL.EXE Z.CFG` (DAGGER.EXE checks the CD), save slots carry a placeholder SLOT.TXT because the stager
+drops empty folders.

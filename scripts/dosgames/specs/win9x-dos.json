@@ -1008,5 +1008,74 @@
    "DUNE2.EXE"
   ],
   "notes": "v1.07. The zip is an installer (HDINST.EXE, Rob Northen setup v1.6, with the data packed in DUNE2.RNC); it was run in DOSBox 0.74 into C:\\DUNE2 and that installed folder is the tree. sound: the game's own SETUP.EXE run in DOSBox with an SB16 at A220 I5 D1 H5: language English, music Sound Blaster Pro (OPL FM), extended memory Yes (XMS, needed for digitized speech), mouse Yes; its summary reads back Music Score Source, Sound Effect Source and Digitized Source all Sound Blaster Pro (DUNE.CFG). The setup asks no port, IRQ or DMA - the game takes them from BLASTER. The setup warns 'At least 602K RAM needed to run' - conventional memory, which a Win98 DOS box should have but is worth checking. Dropped: ONETIME.DAT (written after the first intro: left out so the intro plays once) and the installer's DUNE2.PIF. Kept: DUNE2.ICO, SETUP.EXE and its .DIP files. Proven in DOSBox 0.74 (EMS off): the intro with the Westwood and Virgin logos, Arrakis and the harvester, the main menu (Play a Game, Replay Introduction, Exit Game), Play a Game reaches Select your House. The house screen and the game itself need the mouse, which the bench's absolute-mouse emulation could not aim reliably, so gameplay was NOT reached; Exit Game, clicked with the mouse, played the Westwood and Virgin exit logos, but the return to the DOS prompt was not captured. Icon: the planet Arrakis from the game's own intro. Not tested in a real Win98 DOS box."
+ },
+ {
+  "lib": "DOS-Worms",
+  "title": "Worms",
+  "year": 1995,
+  "tree": "/home/voidsstr/.retro-fleet/dosprep/DOS-Worms/tree",
+  "icon": "/home/voidsstr/.retro-fleet/dosprep/DOS-Worms/WORMS95.ICO",
+  "icon_name": "WORMS95.ICO",
+  "source_label": "Worms (1995)(Team 17)(Rev1).zip",
+  "launch": [
+   "WORMS.EXE"
+  ],
+  "notes": "sound: the game's own SETUP.EXE (Worms! CD Installation) run in DOSBox 0.74 with an SB16 at A220 I5 D1 H5: AutoDetect Soundcard found Sound Blaster 16/AWE32, Base Port 220, IRQ 5, DMA 1; Save Settings - SETUP.CFG now reads card 5 (SB16), port 220h, IRQ 5, DMA 1, high DMA 5 (the rip shipped SB Pro on IRQ 10). Music: Worms has no FM/MIDI music - its theme is CD audio only, so there is none from a hard disk. Rev1 is the cracked hard-disk build (Dahkryn); FMV\\PLAY.EXE is the crack's blank stub for the CD intro movies. NEEDS A CD-ROM DRIVE LETTER: in DOSBox with no CD drive at all WORMS.EXE hangs after the DOS/4GW banner; with any CD-ROM drive mounted (empty, as D: or F:) it runs - .243's own CD drive should satisfy it, empty. Dropped: DAHKRYN.ANS/.GIF and HELP.TXT (the cracker's art and notes), BAT2EXE.COM, PICEM.EXE and BLACK.EXE (crack tools; BLACK.EXE is the same file as FMV\\PLAY.EXE), WRMS.EXE (a byte-identical copy of WORMS.EXE) and INSTALL.BAT (ran SETUP). Proven in DOSBox 0.74 with the mouse: main menu, Play Game, two teams, Start - in a match, a turn played; Exit to DOS, Yes - back at the DOS prompt. The menus are mouse-driven (a DOS mouse driver is needed). Icon: the grenade from the game's own WORMS logo bar. Not tested in a real Win98 DOS box."
+ },
+ {
+  "lib": "DOS-UltimaUnderworld",
+  "title": "Ultima Underworld - The Stygian Abyss",
+  "year": 1992,
+  "tree": "/home/voidsstr/.retro-fleet/dosprep/DOS-UltimaUnderworld/tree",
+  "icon": "/home/voidsstr/.retro-fleet/dosprep/DOS-UltimaUnderworld/UWORLD1.ICO",
+  "icon_name": "UWORLD1.ICO",
+  "source_label": "Ultima Underworld 1 The Stygian Abyss (1992)(Blue Sky Productions)(Rev1).zip",
+  "launch": [
+   "UW.EXE"
+  ],
+  "notes": "sound: the game's own UINSTALL.EXE run in DOSBox 0.74 with an SB16 at A220 I5 D1 H5: Sound (music and effects) Sound Blaster Pro - the OPL FM driver SBPFM.ADV - and Speech Sound Blaster Pro, Animating cut scenes; its card probe uses IRQ 7, so the game's UWSOUND.EXE then set the speech card to IRQ 5 ('speech card was detected successfully'), I/O 220 and DMA 1 left at the defaults. DATA\\UW.CFG reads '4 -1 -1 -1 sound / 2 5 -1 -1 speech / 0 cuts'. NEEDS EMS: in DOSBox without EMS (like .243's Win98 DOS box) UW.EXE stops at 'Cannot run Underworld. Out of EMS Memory. Error code C001', so this is a real_dos title on the boot menu's EMS entry. Proven in DOSBox 0.74 with EMS on: title, main menu, the introduction cut scene with its speech, Create Character (mouse) to in-game in the Abyss, then Ctrl+Q, Yes - back at the DOS prompt. Mouse-driven: it needs the DOS mouse driver real DOS loads. Nothing dropped: the Rev1 zip is the installed game plus its own installer files (INSTALL.DAT/.OLB, LHA.EXE/.DOC, UINSTALL.EXE, UWSOUND.EXE) and no release-group files; the SAVE0 working folder a test game made was removed. Icon: the game's own title logo. Not tested in a real Win98 DOS box or real DOS.",
+  "real_dos": {
+   "dir": "UW1",
+   "ems": true
+  }
+ },
+ {
+  "lib": "DOS-Daggerfall",
+  "title": "The Elder Scrolls II - Daggerfall",
+  "year": 1996,
+  "tree": "/home/voidsstr/.retro-fleet/dosprep/DOS-Daggerfall/tree",
+  "icon": "/home/voidsstr/.retro-fleet/dosprep/DOS-Daggerfall/DFALL.ICO",
+  "icon_name": "DFALL.ICO",
+  "source_label": "Elder Scrolls, The Daggerfall (1996)(Bethesda Softworks).zip",
+  "launch": [
+   "FALL.EXE Z.CFG"
+  ],
+  "notes": "The native DOS Daggerfall for the P166 (the library's other Daggerfall is the GOG DOSBox build). sound: the game's own HMI SETUP.EXE run in DOSBox 0.74 with an SB16 at A220 I5 D1 H5: Auto Detect found Sound Blaster 16/AWE32 at 220, DMA 1, IRQ 5; MIDI set to Sound Blaster 16 (the OPL3 FM driver) at 388; saved. HMISET.CFG reads DIGITAL Sound Blaster 16/AWE32 0xe016 IRQ 5 DMA 1 port 0x220, MIDI Sound Blaster 16 0xa009 port 0x388. The tree is the rip's installed DAGGER folder, v1.03.179 with the CD check already patched out of FALL.EXE; it is started as FALL.EXE Z.CFG, as DAGGER.EXE does - DAGGER.EXE itself still looks for the CD. Z.CFG: path and pathcd changed from c:\\dagger\\arena2\\ to .\\arena2\\ so the game finds its data from the title folder wherever it lands (proven in DOSBox from a different folder). SAVE0-SAVE5 each hold a SLOT.TXT: the game writes saves into existing SAVEn folders ('Error writing to drive' when one is missing, seen in DOSBox) and the stager drops empty folders; the load screen ignores SLOT.TXT and a save replaces it (proven). Dropped: CRACK.COM (the crack tool), razorcd.nfo (the release group's), the ripper's saved game in SAVE0 ('dddd'), and the runtime files that session left in ARENA2 put back to the zip's. Proven in DOSBox 0.74 (no EMS): title, main menu, Start New Game to the province map, the ripper's save loaded and in game in Privateer's Hold, a save written and Exit Game, Yes - back at the DOS prompt; Exit from the main menu also returns to DOS. About 500 MB. Icon: the dragon-and-dagger D of the game's own title logo. Not tested in a real Win98 DOS box."
+ },
+ {
+  "lib": "DOS-EarthwormJim",
+  "title": "Earthworm Jim",
+  "year": 1995,
+  "tree": "/home/voidsstr/.retro-fleet/dosprep/DOS-EarthwormJim/tree",
+  "icon": "/home/voidsstr/.retro-fleet/dosprep/DOS-EarthwormJim/EWJIM.ICO",
+  "icon_name": "EWJIM.ICO",
+  "source_label": "Earthworm Jim (1994)(Shiny Entertainment).zip",
+  "launch": [
+   "EWJ.EXE 320x224"
+  ],
+  "notes": "sound: the game's own SETUP.EXE (DSIK 2.00) run in DOSBox 0.74 with an SB16 at A220 I5 D1 H5: Sound Blaster Pro (its list has no SB16; it names SB16 under SB Pro), port 220, IRQ 5, DMA 1, Normal Quality, Save and Exit - SOUND.CFG reads device 3 (SB Pro), quality 2, 220h, IRQ 5, DMA 1, VSB.DRV. Music: Earthworm Jim's music is CD audio only, so there is none from a hard disk - no FM option exists. Launched with the game's own 320x224 switch, which skips the 'Please enter your choice' video-mode question it otherwise asks at every start (1. 320x224 and 320x240, the recommended answer). The CD check is already gone in this EWJ.EXE: it runs with no CD drive at all and with an empty CD-ROM drive present, and from E:\\GAMES\\<folder> as well as C:\\ (proven in DOSBox). Nothing dropped: the zip is the installed game and its readme, no release-group files. Proven in DOSBox 0.74 (no EMS): Playmates/Shiny logos, title menu, Start Game, in-game in New Junk City (Jim moves), Alt+X - 'normal termination' back at the DOS prompt. Icon: Jim from the game's own first level. Not tested in a real Win98 DOS box."
+ },
+ {
+  "lib": "DOS-Rayman",
+  "title": "Rayman",
+  "year": 1995,
+  "tree": "/home/voidsstr/.retro-fleet/dosprep/DOS-Rayman/tree",
+  "icon": "/home/voidsstr/.retro-fleet/dosprep/DOS-Rayman/RAYMAN95.ICO",
+  "icon_name": "RAYMAN95.ICO",
+  "source_label": "Rayman (1995)(Ubisoft).zip",
+  "launch": [
+   "RAYMAN.EXE"
+  ],
+  "notes": "sound: NOT set by a setup program - this build (Rayman US v1.21, the installed game) ships no setup; its sound card is chosen by the CD's installer, which is not on the share in a usable form (the other Rayman zip's CONFIG.EXE is a Hybrid-patched copy that only says 'Please start INSTALL.BAT'). The shipped RAYMAN.CFG already holds port 220h, IRQ 5, DMA 1 and HMI device 0xE000 (plain Sound Blaster, 8-bit digital) - .243's settings, read from the file's bytes; left untouched. In-game Options has only music on/off and a sound volume. Music: Rayman's music is CD audio, so there is none from a hard disk. NEEDS A CD-ROM DRIVE LETTER: with no CD drive RAYMAN.EXE stops at 'CD ROM's Initialization. Please install MSCDEX v 2.1 or above.'; with an empty CD-ROM drive (D: or F:) it runs - .243's own CD drive, empty, should satisfy it. Runs from E:\\GAMES\\<folder> as well as C:\\ (proven). The game writes RAYMAN1.SAV and a slot flag into RAYMAN.CFG when a game is started; the test save was removed and RAYMAN.CFG is byte-identical to the zip's. Nothing dropped: no release-group files in this zip. Proven in DOSBox 0.74 (no EMS): Ubi Soft logo, intro, main menu, Start, a new game into The Dream Forest - Pink Plant Woods, Rayman runs right; Options, Quit Game, Yes; main menu Exit, Yes - 'Thank you for playing Rayman.' back at the DOS prompt. Keyboard only. Icon: the R of the game's own RAYMAN title logo. Not tested in a real Win98 DOS box."
  }
 ]
