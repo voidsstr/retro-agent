@@ -743,13 +743,28 @@ def test_the_staged_ems_only_title_carries_no_real_dos_files(lib):
     assert _cmds(open(_ci(LIB, "%s/%s" % (lib, bat)), "rb").read()) == ["@echo off", exe, "cls"]
 
 
-def test_pacific_strike_stays_in_real_dos_because_it_wants_vcpi():
-    """Measured in the same DOS box (2026-12-15): Windows raises 'Program
-    Requires MS-DOS Mode' (APPS.INF), and answered No, PACIFIC.EXE prints 'EMS
-    driver is not VCPI compliant.' and quits. The EMS Windows gives a DOS box
-    has no VCPI, so this title - unlike the EMS-only two above - keeps its
-    real-DOS route on the boot menu's EMS entry."""
-    t = _spec_title("Flight-PacificStrike")
-    assert t["real_dos"] == {"dir": "PSTRIKE", "ems": True}
-    for fact in ("EMS driver is not VCPI compliant.", "Program Requires MS-DOS Mode", "never Yes"):
-        assert fact in t["notes"], fact
+# A title a Win98 DOS box REFUSES keeps its real-DOS route - each one run there
+# in the w98dx7 clone on 2026-12-15, with what it printed. Pacific Strike wants
+# VCPI; Privateer and Righteous Fire (Origin's JEMM, like Pacific Strike) get
+# no answer from Windows' EMS; the EA/Jane's two check for Windows and quit.
+REFUSED_BY_A_WIN98_DOS_BOX = {
+    # lib: (its real_dos route, what it printed in the DOS box)
+    "Flight-PacificStrike": ({"dir": "PSTRIKE", "ems": True}, "EMS driver is not VCPI compliant."),
+    "Flight-Privateer": ({"dir": "PRIVATER"}, "Protected mode driver is not responding to EMS function calls."),
+    "Flight-RighteousFire": ({"dir": "PRIVRF"}, "Protected mode driver is not responding to EMS function calls."),
+    "Flight-USNF": ({"dir": "USNF"}, "Marine Fighters cannot run under Windows."),
+    "Flight-JanesATF": ({"dir": "ATF"}, "Advanced Tactical Fighters cannot run under Windows."),
+}
+
+
+@pytest.mark.parametrize("lib", sorted(REFUSED_BY_A_WIN98_DOS_BOX))
+def test_a_title_a_win98_dos_box_refuses_keeps_its_real_dos_route(lib):
+    """The counterpart of the EMS-only pair above: these were measured in the
+    DOS box too, and refused there, so real DOS is right for them - only its
+    missing mouse on .243 is not (a PS/2 mouse in .243's port would give real
+    DOS one)."""
+    route, said = REFUSED_BY_A_WIN98_DOS_BOX[lib]
+    t = _spec_title(lib)
+    assert t["real_dos"] == route
+    assert said in t["notes"]
+    assert "CANNOT run it (measured 2026-12-15" in t["notes"]

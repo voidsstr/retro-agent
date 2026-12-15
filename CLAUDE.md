@@ -1380,7 +1380,10 @@ dialog **preselects Stand by**. Tests: `tests/python/test_w98vm_build.py`.
 - **Some DOS titles cannot run in a Win98 DOS box at all**: Falcon 3.0 (APPS.INF
   raises "Program Requires MS-DOS Mode" - never answer Yes, it rewrites the
   shortcut), EF2000 and Retribution (their extenders page-fault near 2 GB under
-  Win98's DPMI), Tornado (conventional memory). `stage_win9x_dos.py` real_dos
+  Win98's DPMI), Tornado (conventional memory); measured 2026-12-15, Pacific
+  Strike (no VCPI), Privateer and Righteous Fire (Origin's JEMM gets no EMS
+  answer), Jane's ATF and US Navy Fighters (they check for Windows and quit).
+  `stage_win9x_dos.py` real_dos
   titles copy themselves to `C:\GAMES\<dir>`, arm a one-shot `rundos v2` line in
   AUTOEXEC.BAT and restart with FORCE; the game runs before Windows loads. EMS
   titles pick the boot menu's EMS entry for that one boot (`MENUDEF9.EXE`).
