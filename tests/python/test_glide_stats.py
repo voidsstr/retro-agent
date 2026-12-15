@@ -46,6 +46,12 @@ test_the_vendored_copies_are_the_fork_branch pins the vendored files to the
 branch wherever the branch is present. With no clone at all they SKIP loudly.
 The i686 checks skip loudly without the mingw cross compiler. A missing host C
 compiler FAILS: the JSON would go unchecked.
+
+A clone on retro3dfx-pixstats (this change + the card's pixel counters,
+tests/python/test_glide_pixstats.py) is a live tree too: every check here runs
+on it, so the counters cannot break STATS unseen; only the vendored-copy
+comparison goes through the branch tip in its object store instead, since its
+working tree is this change plus more.
 """
 import atexit
 import functools
@@ -229,6 +235,11 @@ def test_the_vendored_copies_are_the_fork_branch():
     assert touched and all(t.startswith("glide3x/h5/") for t in touched), touched
     live = _live_tree()
     _, tip = _patch_header()
+    # a clone on retro3dfx-pixstats holds this change plus the pixel counters
+    # (test_glide_pixstats.py): compared below through the tip it descends from
+    if live is not None and "[retro3dfx PIXSTATS]" in (live / "glide3/src/gstats.h").read_text(
+            encoding="latin-1"):
+        live = None
     if live is not None:
         root = live.parent.parent
         differ = [t for t in touched if (root / t).read_bytes() != (pt.parent.parent / t).read_bytes()]
