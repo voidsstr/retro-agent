@@ -1611,6 +1611,27 @@ words too, naming a value the switch does not know. One build of these fixes
 (`2358bd33`) was made as a second "0.1.89" and never shipped. Details:
 [`CHANGELOG.md`](CHANGELOG.md).
 
+**0.1.92 (2026-12-15) adds `RETROGL_TEXCOMPRESS=force`** (fork `retro3dfx-092`
+`3200a5f`; built `8b4be19e`, NOT yet run on hardware). FXT1 is what lifted
+Quake III by 25-27 % at 2x/4x/8x AA on `.124`, but Quake II, Counter-Strike 1.6
+and most titles never ask for compression. Under `force`:
+- a plain RGB/RGBA level of a 2D texture on a Voodoo4/5 is stored as FXT1 too,
+  as an S3TC request is;
+- a texture the game updates in place is turned back to uncompressed (decoded:
+  the picture the card showed) and never forced again. That covers a
+  `glTexSubImage2D` / `glCopyTexSubImage2D` into it, caught by dispatch wrappers
+  BEFORE Mesa refuses or mis-stores the update, a `glCopyTexImage2D`, and a
+  same-size re-upload. A Quake II lightmap page goes back at its first dynamic
+  light;
+- a texture is forced whole or not at all, so it completes exactly as under
+  0.1.91.
+
+Unset, `1` and `game` are 0.1.91 call for call: 5,864 of its functions are
+instruction-identical in the build, and the 5 that differ are the ones whose
+source changed. The Control Panel row keeps two choices: its ICD check is per
+setting name, so it cannot tell an ICD that ignores `force` from one that reads
+it. Details: [`CHANGELOG.md`](CHANGELOG.md).
+
 ### 15.3 Glide fork and build pipeline
 
 | Date | Where | Change | Kind | Measured effect | Status |

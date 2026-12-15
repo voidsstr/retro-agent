@@ -12,6 +12,228 @@ injected into `GL_RENDERER` so logs and benchmarks self-document. The stamp is
 specpicks DB (`retro_benchmark_runs`) carries a `driver_stack` JSON naming the
 exact composition of all three layers, and `driver_version` = the ICD version.
 
+## 0.1.92 — `RETROGL_TEXCOMPRESS=force`: a plain RGB/RGBA texture is stored as FXT1 too, until the game updates it in place (2026-12-15, opt-in, NOT yet run on hardware)
+
+**Why.** On this card anti-aliasing multiplies the memory traffic per pixel, and
+FXT1 textures cut it. Quake III's own compressed request (stored as FXT1 since
+0.1.86) on `.124`, 4 chips, 32-bit:
+- without AA, +6 % (0.1.89: 109.7 → 116.7 fps at 1024x768);
+- at 2x/4x/8x AA, +25-27 % (1024x768: 61.7 → 77.3, 32.9 → 41.8, 12.9 → 16.3;
+  800x600: 93.0 → 118.5, 46.8 → 59.0, 24.1 → 30.5;
+  `vcr-kmd/evidence/perf_1215/aa_rounds/` `cfg6-8_*` against `passB_cfg6-8_*`).
+
+But Quake II, Counter-Strike 1.6 and most titles never ask for compression, so
+game mode never compresses their textures. A 2026 project (ReinventFX, a
+CPU-side "glide3x HSR" on VSA-100 cards) lists "FXT1 now forceable" among its
+gains; this is ours, in the ICD, opt-in.
+
+**What it is.** Fork branch `retro3dfx-092`, commit `3200a5f` on 0.1.91's
+`841ae17`. `RETROGL_TEXCOMPRESS` gains a third word:
+- unset / `1` / `game`: 0.1.91 exactly (the decision is 0.1.91's field for
+  field, and no new code runs - below);
+- `0` / `off`: 0.1.91's off;
+- `force`: game mode for every compressed request, and on a Voodoo4/5 a PLAIN
+  RGB or RGBA request of a 2D texture is stored as FXT1 too -
+  `GL_COMPRESSED_RGB_FXT1_3DFX` / `GL_COMPRESSED_RGBA_FXT1_3DFX`, compressed,
+  exactly as game mode stores an S3TC request;
+- any other value: the default, named in the `texcompress:` line (which now
+  lists `force` among the words). `2` is not a word: `force` is.
+
+Eligible: the 18 plain formats of Mesa's `_mesa_base_tex_format` RGB and RGBA
+groups (3, 4, `GL_RGB`, `GL_RGBA`, `GL_R3_G3_B2`, `GL_RGB4`..`GL_RGB16`,
+`GL_RGBA2`..`GL_RGBA16`, `GL_RGB5_A1`, `GL_RGB10_A2`) - never alpha, luminance,
+intensity, colour index or depth; a 2D texture on a Voodoo4/5 (a 1D one is kept,
+FXT1 is 2D only); a size Mesa's FXT1 encoder takes (every power-of-two level
+does, so this refuses nothing today); and a texture the game does not update in
+place, stored one way throughout. Decided in the same pure helper,
+`fxtexcomp.h` `fxtc_teximage()`, which gains a force input (`fxtc_lvl`):
+`fxDDTexImage2D` fills it only in force mode on a Voodoo4/5 and passes NULL
+otherwise, and with NULL the answer is `fxtc_compressed()` - the 0.1.91
+decision, kept intact - field for field.
+
+**Not a texture the game updates in place.** Mesa 6.2 cannot update an FXT1
+level in place correctly. It refuses a `glTexSubImage2D` / `glCopyTexSubImage2D`
+into a compressed level unless its offsets are multiples of 4 and its size a
+multiple of 4 or the whole level (`teximage.c` `subtexture_error_check` /
+`copytexsubimage_error_check`: `GL_INVALID_OPERATION` / `GL_INVALID_VALUE`, the
+update is lost). What it lets through, its FXT1 store encodes as whole 8x4
+blocks from the block it rounds the offset down to (`texstore_rgb_fxt1`; its
+`ASSERT(dstXoffset % 8 == 0)` is compiled out of this build). Built from the
+fork and run on the host, a 4x4 update 4 texels in rewrote texels it was never
+given (`test_icd_fxt1_codec_host.py`). And re-encoding per update costs CPU:
+Quake II re-uploads its dynamic lightmap every frame. So, in force mode only:
+- **three wrappers in the context's execute table** (`fxddtex.c`
+  `fxtcForceInstall`, called from `fxMesaCreateContext` only when the mode is
+  force on a Voodoo4/5; every caller of `glTexSubImage2D` reaches them - the
+  DLL's own exports, the ICD table `fxicd.c` hands opengl32,
+  `wglGetProcAddress`, display-list execution). A `glTexSubImage2D` /
+  `glCopyTexSubImage2D` that writes a forced level of the bound 2D texture
+  turns EVERY forced level of that texture back to uncompressed (flushing what
+  was drawn with it first), BEFORE Mesa checks the call. The call then meets a
+  plain level, exactly as in 0.1.91. A call Mesa refuses anyway (inside
+  `glBegin`/`glEnd`, a bad level, nothing to write) passes untouched;
+- **turning a level back** (`fxtc_unforce_level`): `fxDDChooseTextureFormat`'s
+  choice for the request that made it (internal format, source format/type,
+  all recorded), filled with the level's FXT1 texels decoded - the picture the
+  card showed - and stored without a second pass of the pixel transfer
+  operations. IntFormat, IsCompressed, CompressedSize, TexFormat, both fetch
+  functions and the Glide format are what 0.1.91 gives that `glTexImage2D`.
+  The texture leaves texture memory and Mesa re-tests its completeness;
+- **a `glCopyTexImage2D`** (a texture drawn from the framebuffer) **and a
+  same-size re-specification of a forced level** (a cinematic re-uploaded
+  every frame - Quake II's `Draw_StretchRaw`) are stored as asked and turn the
+  texture's other forced levels back. Quake II's cinematic texture is encoded
+  once, not once a frame;
+- the texture is then marked (`tfxTexInfo.fxtcInplace`) and **never forced
+  again** until it is deleted. A Quake II lightmap page is forced at map load
+  and goes back at its first dynamic light;
+- **forced whole or not at all** (`fxtc_peers`). Mesa's completeness test
+  compares each level's texel format with the base level's
+  (`texobj.c`), so a level stored another way turns the texture's forced
+  levels back first: an alpha/luminance/compressed request, a
+  `glCompressedTexImage2D`, RGB beside RGBA (two FXT1 formats where 0.1.91 had
+  one 8888), a 565 choice beside an 8888 one. A texture is therefore complete
+  exactly when 0.1.91 makes it complete. A random-sequence model of
+  uploads, updates, copies and precompressed levels (96,000 steps) holds this
+  after every step.
+
+**A decoder finding.** Mesa's `fxt1_decode_1(texture, width, i, j)` finds a
+texel's block as `(j/4)*(width/8)+i/8`, while the encoder writes `ceil(w/8)`
+blocks to a block row. So with the level's true width, a level narrower than 8
+and taller than 4 (4x8, 2x16, 1x32 - the small mipmaps of a tall texture)
+decodes row 4 and below from the first block row. Mesa's own codec, built on
+the host, decodes 9 of the 36 power-of-two sizes up to 32 a side wrong that
+way. Turning a level back hands the decoder the width rounded up to a block
+(`fxtc_fxt1_row_width`), which decodes all of them right. The same flaw is in
+the driver's FXT1 fetch functions (`fetch_rgb_fxt1`). Those are used only by
+software fallbacks and `glGetTexImage`, for every compressed level since 0.1.86.
+It is left as it is: unset must stay 0.1.91.
+
+**What an application sees.** A forced level answers `glGetTexLevelParameter`
+like an S3TC level stored as FXT1: `GL_TEXTURE_INTERNAL_FORMAT` reads the FXT1
+format and `GL_TEXTURE_COMPRESSED` true. Once turned back, it reads what it
+asked for. FXT1 is lossy at 4 bits a texel. With force, the lightmaps, HUD and
+font textures a game never updates are compressed too, as the period drivers'
+"force compression" options did. A texture re-uploaded whole at the same size
+by a game is not forced again, even a static one, so it just stays
+uncompressed.
+
+**Cost.** Every forced level is FXT1-encoded when it is specified. Mesa's encoder
+measured 0.36 ms for an RGB and 0.36-0.68 ms for an RGBA 256x256 level on the
+dev host (0.17-0.33 us per 8x4 block). The decoder took 5.7 ns a texel, 0.37 ms
+for a 256x256 level turned back. The Athlon XP in `.124` will be several times
+slower; that is not measured. It is a level-load cost, plus one decode per
+texture turned back.
+
+**Log.**
+- The context's `texcompress:` line names force.
+- The first plain level force stores is logged as it happens, and so are the
+  first 16 textures turned back and every 256th after (cause and level count:
+  `texture N updated in place (glTexSubImage2D/glCopyTexSubImage2D) - 1 forced
+  level(s) back to uncompressed`). They go through `rgl_log_x` in `fxwgl.c`
+  (`_vsnprintf`, already imported), because a game force-killed at its quit
+  writes no totals.
+- `texcompress totals` in force mode gives the levels forced, the levels kept by
+  reason (in place, framebuffer copy, same-size re-upload, mixed, 1D, size),
+  the levels converted back and how many textures they came from, and the
+  compressed requests as game mode counts them.
+- The other modes' lines are 0.1.91's.
+
+**Unset = 0.1.91 call for call.**
+- Every new path runs only under `fxtc_mode_cur == FXTC_FORCE`: the force inputs,
+  the wrappers' installation, the old-state capture in `fxDDTexImage2D`, and the
+  force-only block of `fxDDCompressedTexImage2D`. The level and texture flags are
+  written only there (CALLOC zero otherwise). With the switch unset the context's
+  execute table is the one Mesa built.
+- Shown three ways:
+  - the native test: every internal format value, with and without every force
+    input, answers in the other modes as `fxtc_compressed()`;
+  - the python test pins each guard and who calls each force function;
+  - the binaries: after padding and in-function branch offsets are normalised,
+    5,864 of 0.1.91's functions are instruction-for-instruction identical in
+    0.1.92.
+- The 5 that differ are the 5 whose source changed: `fxDDTexImage2D`,
+  `fxDDCompressedTexImage2D`, `fxMesaCreateContext`, `fxMesaDestroyContext` and
+  `fxSetupShadowReset`, where `fxtc_mode` is inlined with the new word.
+- 7 functions are new: the three wrappers, `fxtcForceInstall`,
+  `fxtc_before_subimage`, `fxtc_unforce_object` and `rgl_log_x`.
+- The 0.1.91 compared is `841ae17` rebuilt here. It differs from `ecfe084e` only
+  in the PE timestamp and checksum bytes.
+
+**3dfx Control Panel: not changed.** The Texture compression row cannot take a
+third choice cleanly. The panel checks an ICD per setting NAME
+(`ctl_icd_ignores`: the name as a whole C string in the DLL), and ICD 0.1.89-0.1.91
+carry `RETROGL_TEXCOMPRESS` but read `force` as an unknown value, the default.
+So with those ICDs installed, "Force" would apply, report [OK] and change
+nothing - the failure the panel's table rule exists to prevent. A value-level
+check needs a marker only an ICD that reads the value carries. `force\0` is not
+one: 0.1.91 already holds that byte string as the tail of three mingw symbol
+names. The panel's 2.2.1 source (the review fixes of the published 2.2.0) is
+also not on master yet. Recorded, not built.
+
+**Build.**
+- `build-mesafx-retail.sh` with `.buildnum` 91 → 92 (the stamp is not
+  committed): 2,798,465 bytes, md5 **`8b4be19e790d613bdbd128d164e85715`**,
+  `GL_VERSION` carries `[voodoo-cleanroom 0.1.92]`.
+- `-march=pentium3 -mtune=pentium4 -mfpmath=sse` on all 167 compile lines.
+- Rebuilt from the commit, the DLL differs from `8b4be19e` only in the PE
+  timestamp and checksum bytes.
+- The import table is identical to 0.1.91 `ecfe084e`: 188 imports (glide3x 66,
+  GDI32 17, KERNEL32 39, msvcrt 50, USER32 16). The 966 exports are identical.
+- No SSE2, SSE3, SSSE3 or SSE4 instruction (operand-based scan, the classes of
+  `scripts/gamegate/isascan.py`, with the mingw objdump). The SSE1 count is
+  62,852, the same as 0.1.91.
+- No new compiler warning: 284 warnings, the same 81 distinct ones as 0.1.91
+  built the same way.
+
+**Hardware A/B (operator).** NOT yet run on hardware.
+- Install it as the system ICD and as the Quake II / Quake III `retrogl.dll`.
+  With `RETROGL_TEXCOMPRESS=force`, `C:\retrogl.log` should show the force
+  `texcompress:` line, the first forced level, and (Quake II) lightmap textures
+  turned back as dynamic lights hit them.
+- A/B unset against force: Quake II 1024x768x32 without AA and at 2x/4x/8x,
+  Counter-Strike 1.6, Unreal Tournament (OpenGL). Quake III with
+  `r_ext_compressed_textures 0` under force, against `1` under game.
+- Matched screenshots: lightmaps, HUD and font text under force, and Quake II's
+  dynamic lights still lighting walls (the turn-back path).
+- Note the level-load time.
+- Unset should read as 0.1.91.
+
+**Tests** (against a `retro3dfx-092` clone in this worktree):
+- `tests/native/test_icd_texcompress.c` (18 tests, true source):
+  - the `force` words; `2` and `forced` are not;
+  - unset is 0.1.91 whatever the force input: every format value with eight
+    one-per-answer inputs, and `fxDDChooseTextureFormat`'s formats with all 256;
+  - force stores every plain RGB/RGBA format as FXT1 on a free level, and
+    decides every other format exactly as game;
+  - the reasons in their order, with unforce/mark;
+  - every request in exactly one total;
+  - the peers flags; the encoder sizes and the decoder width (against a literal
+    copy of `fxt1_decode_1`'s addressing);
+  - the forced-whole and completes-as-0.1.91 model (96,000 random steps);
+  - Quake II lightmaps and cinematics, Quake III's scratch image, a mipmapped
+    wall;
+  - 9 deliberate header breaks each fail it.
+- `tests/python/test_icd_texcompress_source.py` (22 tests):
+  - pin == fork; 32 enums against the GL headers;
+  - the native texel-format model == `fxDDChooseTextureFormat` with its
+    source-format shortcuts removed;
+  - the plain list == Mesa's groups;
+  - the Mesa facts the design rests on (the compressed-level checks run before
+    the driver; the FXT1 store's alignment ASSERT is compiled out; the decoder's
+    addressing; the dispatch through `ctx->Exec`);
+  - every force path guarded, and who calls each force function;
+  - how a level goes back; the log lines;
+  - 8 deliberate source breaks each fail it.
+- `tests/python/test_icd_fxt1_codec_host.py` (3, new): Mesa's own FXT1 codec,
+  built from the clone on the host (32-bit `unsigned long` mapped to `uint32_t`
+  / `uintptr_t`, nothing else). Encode → decode keeps a smooth image (41 dB)
+  and a busy one (24 dB). Every power-of-two level up to 64 a side decodes right
+  with the rounded width, and wrong with the true width exactly when it is
+  narrower than 8 and taller than 4. A 4x4 update 4 texels in, through the FXT1
+  store, rewrites texels it was not given.
+- 0.1.91's statetex and color16 tests pass unchanged.
+
 ## 0.1.91 — 0.1.90 + the 0.1.89 review fixes: a game's generic `GL_COMPRESSED_RGB[A]` stored as FXT1 on a Voodoo4/5, every compressed request counted, `RETROGL_EXT_SHADOW` names a value it does not know (2026-12-15, NOT yet run on hardware)
 
 **What it is.** Fork branch `retro3dfx-091`, commit `841ae17` = a merge of two
