@@ -1,0 +1,10 @@
+X0a icd86+104fa84 [01:32:07] versions -> voodoo-cleanroom/vcr-kmd/evidence/perf_1215/q3_bisect/X0a_icd86_gl104fa84/versions.json
+X0a icd86+104fa84 [01:32:45]     -> 97.6 fps   [Mesa Glide v0.62 Voodoo5 6000 (tm)]  free=140MB
+X1  icd76+104fa84 [01:32:48] versions -> voodoo-cleanroom/vcr-kmd/evidence/perf_1215/q3_bisect/X1_icd76_gl104fa84/versions.json
+X1  icd76+104fa84 [01:33:26]     -> 94.1 fps   [Mesa Glide v0.62 Voodoo5 6000 (tm) [voodoo-cleanroom 0.1.76]]  free=138MB
+X2  icd86+2df2f969 [01:33:29] versions -> voodoo-cleanroom/vcr-kmd/evidence/perf_1215/q3_bisect/X2_icd86_gl2df2/versions.json
+X2  icd86+2df2f969 [01:34:08]     -> 97.5 fps   [Mesa Glide v0.62 Voodoo5 6000 (tm)]  free=138MB
+X3  icd76+2df2f969 [01:34:11] versions -> voodoo-cleanroom/vcr-kmd/evidence/perf_1215/q3_bisect/X3_icd76_gl2df2/versions.json
+X3  icd76+2df2f969 [01:34:48]     -> 94.1 fps   [Mesa Glide v0.62 Voodoo5 6000 (tm) [voodoo-cleanroom 0.1.76]]  free=138MB
+X0b icd86+104fa84 [01:34:51] versions -> voodoo-cleanroom/vcr-kmd/evidence/perf_1215/q3_bisect/X0b_icd86_gl104fa84/versions.json
+X0b icd86+104fa84 [01:35:30]     -> 97.5 fps   [Mesa Glide v0.62 Voodoo5 6000 (tm)]  free=138MB

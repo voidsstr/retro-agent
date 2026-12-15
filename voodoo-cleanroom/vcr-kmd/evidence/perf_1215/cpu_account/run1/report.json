@@ -1,0 +1,56 @@
+{
+ "fps": [
+  "97.4"
+ ],
+ "elapsed_s": 43.1,
+ "top_cpu_s": [
+  [
+   16.55,
+   "System Idle Process:0"
+  ],
+  [
+   2.05,
+   "explorer.exe:904"
+  ],
+  [
+   1.22,
+   "csrss.exe:648"
+  ],
+  [
+   0.45,
+   "retro_agent.exe:940"
+  ],
+  [
+   0.28,
+   "System:4"
+  ],
+  [
+   0.19,
+   "svchost.exe:1116"
+  ],
+  [
+   0.09,
+   "wmiprvse.exe:1264"
+  ],
+  [
+   0.08,
+   "svchost.exe:1008"
+  ],
+  [
+   0.06,
+   "wmic.exe:2024"
+  ],
+  [
+   0.03,
+   "services.exe:724"
+  ],
+  [
+   0.03,
+   "cmd.exe:1196"
+  ],
+  [
+   0.02,
+   "winlogon.exe:680"
+  ]
+ ]
+}

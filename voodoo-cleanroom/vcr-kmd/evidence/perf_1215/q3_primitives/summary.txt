@@ -1,0 +1,5 @@
+r_primitives=0 [01:45:20]     -> 97.6 fps   [Mesa Glide v0.62 Voodoo5 6000 (tm)]  free=149MB
+r_primitives=1 [01:46:00]     -> 90.8 fps   [Mesa Glide v0.62 Voodoo5 6000 (tm)]  free=148MB
+r_primitives=3 [01:46:41]     -> 94.4 fps   [Mesa Glide v0.62 Voodoo5 6000 (tm)]  free=149MB
+r_primitives=2 [01:47:21]     -> 97.5 fps   [Mesa Glide v0.62 Voodoo5 6000 (tm)]  free=149MB
+r_primitives=0 [01:48:01]     -> 97.6 fps   [Mesa Glide v0.62 Voodoo5 6000 (tm)]  free=148MB

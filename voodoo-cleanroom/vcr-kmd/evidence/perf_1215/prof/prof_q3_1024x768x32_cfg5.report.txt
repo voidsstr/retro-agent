@@ -1,0 +1,61 @@
+fetched 141905 bytes -> voodoo-cleanroom/vcr-kmd/evidence/perf_1215/prof/prof_q3_1024x768x32_cfg5.txt
+samples 7279 (header: {'samples': 7279, 'idle': 1230, 'dropped': 0})
+
+by module:
+   36.4 %     2646  quake3.exe
+   33.3 %     2421  glide3x.dll
+   16.8 %     1223  retrogl.dll
+    5.8 %      419  ?
+    4.8 %      350  ntdll.dll
+    2.5 %      179  kernel32.dll
+    0.1 %       10  mswsock.dll
+    0.1 %        6  dsound.dll
+    0.1 %        5  ws2_32.dll
+    0.1 %        5  msvcrt.dll
+    0.1 %        4  ws2help.dll
+    0.1 %        4  user32.dll
+    0.0 %        3  wsock32.dll
+    0.0 %        2  winmm.dll
+    0.0 %        2  dinput.dll
+
+top 40 functions:
+   36.4 %     2646  quake3.exe!?
+    7.0 %      513  glide3x.dll!_internal_trisetup.isra.0
+    6.3 %      461  glide3x.dll!__grCommandTransportMakeRoom@12
+    6.1 %      441  glide3x.dll!__grSstStatus@0
+    5.8 %      419  ?!?
+    4.8 %      350  ntdll.dll!?
+    3.0 %      218  glide3x.dll!__grBufferNumPending@0
+    2.5 %      179  kernel32.dll!?
+    2.1 %      154  retrogl.dll!_emit_wgt0
+    1.8 %      132  glide3x.dll!_grDrawTriangle@12
+    1.7 %      122  glide3x.dll!__grHwFifoPtr
+    1.4 %      104  glide3x.dll!_grDrawVertexArray@12
+    1.3 %       96  glide3x.dll!__grTexDownload_Default_32_WideS@24
+    1.0 %       75  retrogl.dll!__mesa_x86_cliptest_points4
+    0.9 %       63  retrogl.dll!__mesa_sse_transform_points3_general
+    0.9 %       62  retrogl.dll!_trans_4_GLubyte_4f_raw
+    0.8 %       61  retrogl.dll!_clip_tri_4
+    0.7 %       48  retrogl.dll!__mesa_update_texture
+    0.6 %       43  retrogl.dll!_emit_wgt0t1
+    0.5 %       37  glide3x.dll!__trisetup_Default_win_cull_valid@12
+    0.5 %       35  retrogl.dll!__tnl_vb_bind_arrays
+    0.5 %       35  glide3x.dll!__grDrawVertexList@20
+    0.5 %       34  glide3x.dll!__grValidateState
+    0.4 %       27  retrogl.dll!_clip_elt_triangles
+    0.4 %       26  retrogl.dll!__mesa_HashLookup
+    0.3 %       24  retrogl.dll!_fx_render_triangles_elts_batched
+    0.3 %       24  retrogl.dll!__mesa_BindTexture@8
+    0.3 %       23  retrogl.dll!__mesa_update_state
+    0.3 %       22  glide3x.dll!__grValidateTMUState
+    0.3 %       22  retrogl.dll!__ac_import_texcoord
+    0.3 %       22  glide3x.dll!_grTexSource@16
+    0.3 %       20  glide3x.dll!_grTexAlphaCombineExt@44
+    0.3 %       20  retrogl.dll!_interp_wgt0
+    0.3 %       19  glide3x.dll!_grTexColorCombineExt@44
+    0.2 %       17  retrogl.dll!_interp_wgt0t1
+    0.2 %       16  retrogl.dll!__mesa_unpack_color_span_chan
+    0.2 %       16  retrogl.dll!_fxSetupTextureEnvNapalm_NoLock
+    0.2 %       16  retrogl.dll!__mesa_texstore_argb8888
+    0.2 %       16  retrogl.dll!__mesa_make_temp_chan_image
+    0.2 %       15  retrogl.dll!_triangle_offset

@@ -1,0 +1,2 @@
+{"error": "cannot load C:\\Games\\Quake2Complete\\glide3x.dll (126)", "cleanup": {"images": ["glidelab.exe"], "found": [], "killed": [], "left": [], "spared": [], "gone": true, "pace_mark": true, "rested_s": 5.0}, "host": "192.168.1.124"}
+{"mode": "fill", "res": "640x480", "cfg": 5, "chips": 4, "frames": 200, "frames_run": 200, "layers": 4, "blend": 0, "tex": 0, "zt": 0, "point": 0, "seconds": 0.2213, "fps": 903.84, "mpix_s": 1110.6, "opened_hz": 60, "no2ppc": 0, "inherited_2ppc": "1", "inherited_swapinterval": "1", "focus_lost": false, "host": "192.168.1.124"}

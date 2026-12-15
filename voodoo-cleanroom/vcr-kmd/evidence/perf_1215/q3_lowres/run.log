@@ -1,0 +1,27 @@
+[01:50:18] box 192.168.1.124 NSC-C543575F526  agent 1.103.0
+[01:50:18] crash dialogs suppressed: {'DoReport': '0x0', 'ShowUI': '0x0', 'ErrorMode': '0x2', 'VisualNotification': '0x0'}
+[01:50:18] gpu  vcr-kmd Voodoo 5 6000 (open driver)  64 MB  (0x121A:0x0009)
+[01:50:18] glide settings key: HKLM\SYSTEM\CurrentControlSet\Control\Class\{4D36E968-E325-11CE-BFC1-08002BE10318}\0001\Settings\Glide
+[01:50:18] quiescing background processes
+[01:50:20] matrix: 4 run(s)
+[01:50:20] capturing software versions (driver files, game binaries, OS, agent)
+[01:50:21]   Quake III Arena: C:\Games\Quake3-TeamArena\quake3.exe  872448 B  md5 b5cf3dd55e04
+[01:50:21]   glide3x: 1028030 B  md5 0fa2da0a996f
+[01:50:21]   icd: 2646009 B  md5 8912a1388a15
+[01:50:21]   vcr_display: 136299 B  md5 f8364ee63bf1
+[01:50:21]   vcr_miniport: 138035 B  md5 a47e964cbc51
+[01:50:21] versions -> voodoo-cleanroom/vcr-kmd/evidence/perf_1215/q3_lowres/versions.json
+[01:50:23]     quake3:retrogl loads icd C:\Games\Quake3-TeamArena\retrogl.dll md5 97ac2aae06e9, glide3x C:\WINDOWS\system32\glide3x.dll md5 0fa2da0a996f
+[01:50:23] [1/4]
+[01:50:28] --- Quake III Arena [opengl-cleanroom-0.1.86]  320x240x16  cfg=5 (4chip-noaa)
+[01:50:52]     -> 132.6 fps   [Mesa Glide v0.62 Voodoo5 6000 (tm)]  free=148MB
+[01:50:52] [2/4]
+[01:50:58] --- Quake III Arena [opengl-cleanroom-0.1.86]  320x240x32  cfg=5 (4chip-noaa)
+[01:51:22]     -> 132.4 fps   [Mesa Glide v0.62 Voodoo5 6000 (tm)]  free=149MB
+[01:51:22] [3/4]
+[01:51:28] --- Quake III Arena [opengl-cleanroom-0.1.86]  640x480x16  cfg=5 (4chip-noaa)
+[01:51:58]     -> 131.0 fps   [Mesa Glide v0.62 Voodoo5 6000 (tm)]  free=150MB
+[01:51:58] [4/4]
+[01:52:03] --- Quake III Arena [opengl-cleanroom-0.1.86]  640x480x32  cfg=5 (4chip-noaa)
+[01:52:33]     -> 125.6 fps   [Mesa Glide v0.62 Voodoo5 6000 (tm)]  free=150MB
+[01:52:33] done. results: voodoo-cleanroom/vcr-kmd/evidence/perf_1215/q3_lowres/results.csv

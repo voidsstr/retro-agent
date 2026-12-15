@@ -1,0 +1,14 @@
+rebooted 01:25:46
+snap 0 01:29:07
+[01:29:11] versions -> voodoo-cleanroom/vcr-kmd/evidence/perf_1215/bootfresh/run1/versions.json
+[01:29:55]     -> 97.3 fps   [Mesa Glide v0.62 Voodoo5 6000 (tm)]  free=133MB
+snap 1 01:29:55
+[01:29:59] versions -> voodoo-cleanroom/vcr-kmd/evidence/perf_1215/bootfresh/run2/versions.json
+[01:30:36]     -> 97.2 fps   [Mesa Glide v0.62 Voodoo5 6000 (tm)]  free=133MB
+snap 2 01:30:37
+[01:30:40] versions -> voodoo-cleanroom/vcr-kmd/evidence/perf_1215/bootfresh/run3/versions.json
+[01:31:18]     -> 97.4 fps   [Mesa Glide v0.62 Voodoo5 6000 (tm)]  free=135MB
+snap 3 01:31:18
+[01:31:22] versions -> voodoo-cleanroom/vcr-kmd/evidence/perf_1215/bootfresh/run4/versions.json
+[01:31:59]     -> 97.5 fps   [Mesa Glide v0.62 Voodoo5 6000 (tm)]  free=139MB
+snap 4 01:32:00
