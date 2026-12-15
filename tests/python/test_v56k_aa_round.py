@@ -299,3 +299,13 @@ def test_a_virtual_round_keeps_the_real_order_and_only_its_cells(tmp_path):
     assert (out / "q3_warm").is_symlink() and not (out / "q3_640x32").exists()
     with pytest.raises(SystemExit):
         vr.make_virtual(src, tmp_path / "bad", ["q3_nope"])
+
+
+def test_the_q3_repro_tool_never_force_kills_a_glide_game_first():
+    """v56k_repro_q3's only close of quake3.exe was `taskkill /f` - the close
+    bench.graceful_kill exists to avoid (a Glide process killed with
+    TerminateProcess never unmaps the board). WM_CLOSE goes first there too."""
+    src = (BENCH / "v56k_repro_q3.py").read_text()
+    body = src[src.index("async def main_async"):]
+    assert "taskkill /f" not in body
+    assert "await graceful_kill(box, t.proc)" in body

@@ -43,7 +43,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parents[1]))
 import v56k_diag  # noqa: E402
-from v56k_bench import KEEP_SUFFIX, Box, Quake3, bench_env, find_display_instance  # noqa: E402
+from v56k_bench import KEEP_SUFFIX, Box, Quake3, bench_env, find_display_instance, graceful_kill  # noqa: E402
 
 
 def log(m):
@@ -129,7 +129,9 @@ async def main_async(a):
     if died_at is None:
         log("the cell did NOT kill the agent this time")
         try:
-            await box.exec_(f'cmd /c taskkill /f /im "{t.proc}"', timeout=30)
+            # WM_CLOSE first, force only a process that ignores it: a Glide game
+            # killed with TerminateProcess never unmaps the board (graceful_kill).
+            await graceful_kill(box, t.proc)
         except Exception:
             pass
 

@@ -108,7 +108,7 @@ whether a switch did anything.
 **`ecfe084e28b6f271fca09499d09a2a05`**, `GL_VERSION` carries `[voodoo-cleanroom
 0.1.91]`. `-march=pentium3 -mtune=pentium4 -mfpmath=sse` on every compile line.
 - The import table is identical to 0.1.89 `d1bcbea3` and to 0.1.90 `88cda2af`:
-  188 imports (glide3x 66, GDI32 17, KERNEL32 39, msvcrt 50, USER32 16). The 967
+  188 imports (glide3x 66, GDI32 17, KERNEL32 39, msvcrt 50, USER32 16). The 966
   exports are identical too.
 - No SSE2 or SSE3 instruction (objdump mnemonic scan; none in 0.1.89 or 0.1.90
   either).
