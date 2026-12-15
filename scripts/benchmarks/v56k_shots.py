@@ -208,14 +208,27 @@ class ShotTitle:
         shotdir = rf"{self.root}\{self.shotdir}"
         await box.exec_(f'cmd /c if not exist "{shotdir}" mkdir "{shotdir}"')
         await box.exec_(f'cmd /c del /f /q "{shotdir}\\*.*"')
-        await box.exec_(f'cmd /c taskkill /f /im "{self.proc}"')
+        # WM_CLOSE first, force only a process that ignores it: a Glide game
+        # killed with TerminateProcess never unmaps the board (bench.graceful_kill).
+        await bench.graceful_kill(box, self.proc)
         await asyncio.sleep(2)
+        self.last_driver = None
+        if hasattr(self, "stage_icd"):          # the retrogl lane: OUR ICD beside the exe
+            self.last_icd = await self.stage_icd(box)
+        log_path = getattr(self, "log", None)
+        if log_path:
+            await box.exec_(f'cmd /c del /f /q "{log_path}"')
         await self.prepare(box, w, h, depth, env)
         try:
             await self._run(box, timeout)
         except Exception as e:
             return None, f"launch failed: {type(e).__name__}: {e}"
-        await box.exec_(f'cmd /c taskkill /f /im "{self.proc}"')
+        await bench.graceful_kill(box, self.proc)
+        if log_path and hasattr(self, "verify_driver"):
+            raw = (await box.download(log_path) or b"").decode("latin-1", "replace")
+            self.last_driver = self.verify_driver(raw)
+            if not self.last_driver[0]:
+                return None, f"not our ICD: {self.last_driver[1]}"
         out = await box.exec_(f'cmd /c dir /b /o-d "{shotdir}" 2>&1')
         names = [n.strip() for n in out.replace("\r", "").splitlines()
                  if n.strip() and "." in n
@@ -236,7 +249,7 @@ class Q3Shot(ShotTitle, bench.Quake3):
     tid = "quake3"
     shotdir = r"baseq3\screenshots"
 
-    def __init__(self, wait_frames=400, jpeg=True, **kw):
+    def __init__(self, wait_frames=400, jpeg=False, **kw):
         bench.Quake3.__init__(self, **kw)
         self.wait_frames, self.jpeg = wait_frames, jpeg
         self.cfg = rf"{self.root}\baseq3\bench.cfg"     # same file the bat execs
@@ -308,10 +321,11 @@ class RTCWShot(ShotTitle):
     shotdir = r"main\screenshots"
 
     def __init__(self, root=r"C:\Games\ReturnToCastleWolfenstein",
-                 mapname="escape1", wait_frames=600):
+                 mapname="escape1", wait_frames=600, jpeg=False):
         self.root = root
         self.mapname = mapname
         self.wait_frames = wait_frames
+        self.jpeg = jpeg
         self.cfg = rf"{root}\main\v56kshot.cfg"
         self.bat = rf"{root}\V56KSHOT.BAT"
 
@@ -330,7 +344,7 @@ class RTCWShot(ShotTitle):
             'seta cg_drawFPS "0"',
             f'map {self.mapname}',
             f'wait {self.wait_frames}',
-            'screenshotJPEG',
+            'screenshotJPEG' if self.jpeg else 'screenshot',
             'wait 40',
             'quit',
             '',
@@ -356,11 +370,45 @@ class RTCWShot(ShotTitle):
         await box.upload(self.bat, self.launch_bat(w, h, depth, env))
 
 
+class Q3ShotRetrogl(Q3Shot, bench.Quake3Cleanroom):
+    """Quake III on OUR ICD, game-local retrogl.dll - the lane `quake3:retrogl`
+    fps rows use. A shot from another ICD says nothing about ours."""
+
+
+class Q2ShotRetrogl(Q2Shot, bench.Quake2Cleanroom):
+    """Quake II on OUR ICD (`quake2:retrogl`)."""
+
+
 GAMES = {
     "quake3": lambda: Q3Shot(),
     "quake2": lambda: Q2Shot(),
     "rtcw": lambda: RTCWShot(),
 }
+
+# --stack retrogl: the clean-room lane. RtCW has no game-local route (it loads
+# the SYSTEM ICD whatever r_glDriver says - bench.RTCWCleanroom), so it keeps
+# the plain class there and reaches system32's retroicd.dll.
+GAMES_RETROGL = {
+    "quake3": lambda: Q3ShotRetrogl(),
+    "quake2": lambda: Q2ShotRetrogl(),
+    "rtcw": lambda: RTCWShot(),
+}
+
+AA_CONFIGS = (1, 3, 4, 6, 7, 8)
+DIAG = r"SYSTEM\CurrentControlSet\Services\vcrmp\Diag"
+
+
+async def sliaa_armed(ip):
+    """vcr-kmd refuses every AA request while Diag\\SliAA is 0 (VCR_SLI_EDENIED,
+    reason AA_OFF), so an AA config with it unarmed photographs nothing - or a
+    fallback - and must not be filed as that AA level. None = no such key (not
+    our kernel)."""
+    try:
+        st, out = await cmd(ip, f"REGREAD HKLM {DIAG}")
+        vals = {v["name"]: v["data"] for v in json.loads(out).get("values", [])}
+    except Exception:
+        return None
+    return str(vals.get("SliAA", "0")).strip() not in ("0", "", "0x0")
 
 
 # --------------------------------------------------------------------------- #
@@ -390,10 +438,14 @@ async def amain(a):
     outdir = Path(a.outdir) if a.outdir else (HERE / "results" / f"shots_{a.host}")
     outdir.mkdir(parents=True, exist_ok=True)
     key = await glide_key(a.host)
-    games = [GAMES[g]() for g in a.games]
-    w, h = (int(x) for x in a.res.lower().split("x"))
+    table = GAMES_RETROGL if a.stack == "retrogl" else GAMES
+    games = [table[g]() for g in a.games]
+    for g in games:
+        g.jpeg = a.jpeg
+    resolutions = [tuple(int(x) for x in r.lower().split("x")) for r in a.res.split(",") if r.strip()]
     log(f"image-quality pass on {a.host}: {len(a.configs)} config(s) x "
-        f"{len(games)} game(s) at {a.res}")
+        f"{len(games)} game(s) at {a.res} x{a.depth}, stack {a.stack}, "
+        f"{'JPEG' if a.jpeg else 'lossless'}")
     log(f"output -> {outdir}")
 
     rows = []
@@ -421,27 +473,33 @@ async def amain(a):
             rows.append((cfg, "-", "board-wedged-on-boot"))
             continue
 
-        for g in games:
-            try:
-                res_, err = await g.capture(
-                    a.host, w, h, a.depth,
-                    {"FX_GLIDE_SWAPINTERVAL": "0"}, a.timeout)
-            except Exception as e:
-                res_, err = None, f"{type(e).__name__}: {e}"
-            if err:
-                log(f"  {g.name:<32} FAILED: {err}")
-                rows.append((cfg, g.tid, f"FAILED: {err}"))
-                # A dead agent here means the wedge took it down; the watchdog
-                # restarts it, and the next config's reboot clears the board.
-                if not await wait_agent(a.host, timeout=240):
-                    log("  agent gone and not recovered - stopping")
-                    return 3
-                continue
-            name, data = res_
-            p, size = save(outdir, cfg, g.tid, a.res, name, data)
-            log(f"  {g.name:<32} {p.name}  {len(data)} bytes"
-                f"{f'  {size[0]}x{size[1]}' if size else ''}")
-            rows.append((cfg, g.tid, p.name))
+        if cfg in AA_CONFIGS and await sliaa_armed(a.host) is False:
+            log("  Diag\\SliAA is 0: vcr-kmd refuses this AA request, so no shot could show"
+                " this AA level - arm it for the round (v56k_aa_round.py does) - skipping")
+            rows.append((cfg, "-", "aa-not-armed"))
+            continue
+        env = {"FX_GLIDE_SWAPINTERVAL": "0", "SSTH3_SLI_AA_CONFIGURATION": str(cfg)}
+        for (w, h) in resolutions:
+            res_label = f"{w}x{h}x{a.depth}"
+            for g in games:
+                try:
+                    res_, err = await g.capture(a.host, w, h, a.depth, env, a.timeout)
+                except Exception as e:
+                    res_, err = None, f"{type(e).__name__}: {e}"
+                if err:
+                    log(f"  {g.name:<32} {res_label} FAILED: {err}")
+                    rows.append((cfg, g.tid, f"FAILED: {res_label}: {err}"))
+                    # A dead agent here means the wedge took it down; the watchdog
+                    # restarts it, and the next config's reboot clears the board.
+                    if not await wait_agent(a.host, timeout=240):
+                        log("  agent gone and not recovered - stopping")
+                        return 3
+                    continue
+                name, data = res_
+                p, size = save(outdir, cfg, g.tid, res_label, name, data)
+                log(f"  {g.name:<32} {p.name}  {len(data)} bytes"
+                    f"{f'  {size[0]}x{size[1]}' if size else ''}")
+                rows.append((cfg, g.tid, p.name))
 
     log("")
     log("captures:")
@@ -459,8 +517,14 @@ def main():
     ap.add_argument("--configs", default="0,1,2,3,4,5,6,7,8")
     ap.add_argument("--games", default="quake3,quake2,rtcw")
     ap.add_argument("--res", default="1024x768",
-                    help="one resolution is right for a QUALITY comparison - "
-                         "edge quality at a fixed resolution is the point")
+                    help="comma list; each AA level is compared against the SAME "
+                         "resolution - edge quality at a fixed resolution is the point")
+    ap.add_argument("--stack", choices=("retrogl", "retail"), default="retrogl",
+                    help="retrogl = OUR ICD game-local, the lane the fps rows use (default); "
+                         "retail = whatever r_glDriver the title's plain launcher names")
+    ap.add_argument("--jpeg", action="store_true",
+                    help="JPEG instead of lossless TGA - its artefacts sit on the very "
+                         "edges AA is judged by")
     ap.add_argument("--depth", type=int, default=16)
     ap.add_argument("--timeout", type=int, default=240)
     ap.add_argument("--no-reboot", action="store_true",

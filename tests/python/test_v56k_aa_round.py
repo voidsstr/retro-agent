@@ -1,0 +1,171 @@
+"""v56k_aa_round.py - one unattended AA round per clean boot on the V5 6000,
+and the v56k_shots.py changes it relies on.
+
+The user authorised unattended AA on 2026-12-15 because the round restarts the
+box the right way first. These pin that "right way": the configs that may run,
+the arming and the refusals, the order (fill before read-back), and that the
+screenshots are lossless, from OUR ICD, and never force-kill a Glide game.
+"""
+import importlib.util
+import sys
+from pathlib import Path
+
+import pytest
+
+REPO = Path(__file__).resolve().parents[2]
+BENCH = REPO / "scripts" / "benchmarks"
+
+
+def _load(name):
+    spec = importlib.util.spec_from_file_location(name, BENCH / f"{name}.py")
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules[name] = mod
+    spec.loader.exec_module(mod)
+    return mod
+
+
+@pytest.fixture(scope="module")
+def rnd():
+    return _load("v56k_aa_round")
+
+
+@pytest.fixture(scope="module")
+def shots():
+    return _load("v56k_shots")
+
+
+def test_the_configs_that_froze_or_were_never_measured_are_refused(rnd):
+    """cfg 1 froze the box as a malformed 4-chip request (2026-09-26); 3 and 4
+    were never measured in a clean boot. An unattended round must not be the
+    first to try them."""
+    for cfg in (1, 3, 4):
+        assert rnd.refuse_cfg(cfg), cfg
+        assert rnd.refuse_cfg(cfg, allow_suspect=True) is None
+    for cfg in (5, 6, 7, 8):
+        assert rnd.refuse_cfg(cfg) is None, cfg
+    assert rnd.refuse_cfg(2), "a 2-chip setting is not part of a 4-chip AA round"
+
+
+def test_only_the_aa_configs_arm_sliaa(rnd):
+    """cfg 5 is the no-AA reference: arming SliAA for it would leave AA armed
+    for nothing."""
+    assert rnd.AA_CFGS == {6, 7, 8}
+    assert 5 not in rnd.AA_CFGS
+
+
+def test_8x_passes_the_bench_hazard_gate_and_nothing_else_does(rnd):
+    """v56k_bench excludes cfg 8 without --allow-hazards; the round asks for it
+    only where it is needed."""
+    cell = rnd.DEFAULT_CELLS[1]
+    a8 = rnd.bench_argv(cell, 8, "192.168.1.124", "/x")
+    a7 = rnd.bench_argv(cell, 7, "192.168.1.124", "/x")
+    assert "--allow-hazards" in a8 and "--allow-hazards" not in a7
+    assert a7[a7.index("--configs") + 1] == "7"
+    assert "FX_GLIDE_SWAPINTERVAL=0" in a7, "timing runs are vsync off, per run only"
+    assert "--no-resume" in a7
+
+
+def test_quake3_cells_are_uncompressed_like_the_published_rows(rnd):
+    """Quake III's own default is r_ext_compressed_textures 0, and so were the
+    reviews' runs. The box's configs carry 1 (the user's speed choice), so a
+    comparison row must pin 0 itself."""
+    for cell in rnd.DEFAULT_CELLS:
+        if cell[1].startswith("quake3"):
+            assert "r_ext_compressed_textures=0" in cell[4], cell[0]
+        else:
+            assert "--cvar" not in cell[4], f"{cell[0]}: v56k_bench refuses cvars outside id Tech 3"
+
+
+def test_every_title_gets_a_warm_up_before_its_cells(rnd):
+    """A cold first run reads low (RtCW, CS 1.6 measured): the warm-up is
+    discarded, so it must come before the title's first real cell."""
+    seen = set()
+    for name, title, *_ in rnd.DEFAULT_CELLS:
+        base = title.split(":")[0]
+        if base not in seen:
+            assert name.endswith("_warm"), f"{title}'s first cell is {name}"
+            seen.add(base)
+
+
+def test_the_most_memory_hungry_cells_run_last(rnd):
+    """1600x1200 under AA needs the most memory per chip; if anything is going
+    to fail, it should fail after the rest of the round has its numbers."""
+    names = [c[0] for c in rnd.DEFAULT_CELLS]
+    big = [i for i, c in enumerate(rnd.DEFAULT_CELLS) if c[2] == "1600x1200"]
+    assert big and min(big) > max(i for i, c in enumerate(rnd.DEFAULT_CELLS) if c[2] != "1600x1200")
+
+
+def test_parse_fps_takes_the_last_result_line(rnd):
+    out = "[10:00:00]     -> 33.8 fps   [Mesa]\n[10:01:00]     -> 34.2 fps   [Mesa]  free=1MB\n"
+    assert rnd.parse_fps(out) == 34.2
+    assert rnd.parse_fps("no result here") is None
+    assert rnd.parse_fps(None) is None
+
+
+def test_preflight_refuses_a_live_aa_record_a_running_game_and_persist_all(rnd):
+    """SliAALive 1 at the start of a round is a freeze record (the last AA
+    session never ended); running on top of it measures broken hardware."""
+    assert rnd.preflight_problems({"SliAALive": 1}, [])
+    assert rnd.preflight_problems({"SliPersistAll": "1"}, [])
+    assert rnd.preflight_problems({}, ["explorer.exe", "quake3.exe"])
+    assert rnd.preflight_problems({"SliAALive": 0, "SliAA": 0}, ["explorer.exe"]) == []
+
+
+def test_the_round_disarms_in_a_finally_and_reads_everything_back(rnd):
+    """A round that stops early (a refusal, a failed cell) must still leave AA
+    disarmed and cfg 5 in both Glide keys - each read back, never the OK."""
+    src = (BENCH / "v56k_aa_round.py").read_text()
+    assert "finally:" in src and "await disarm(" in src
+    assert 'set_dword(ip, DIAG, "SliAA", 0)' in src
+    assert src.count('"SSTH3_SLI_AA_CONFIGURATION", 5') == 2
+    assert "REGDELETE" not in src, "REGDELETE on Diag would erase every Diag switch"
+
+
+def test_the_round_reboots_through_safe_reboot_and_proves_liveness_with_ping(rnd):
+    src = (BENCH / "v56k_aa_round.py").read_text()
+    assert "safe-reboot.py" in src
+    assert '"PING"' in src
+    assert "taskkill /f" not in src
+
+
+def test_the_round_refuses_a_volatile_results_directory(rnd):
+    src = (BENCH / "v56k_aa_round.py").read_text()
+    assert "REFUSING a results directory under /tmp" in src
+
+
+# --- v56k_shots.py, as the round uses it ------------------------------------ #
+
+def test_shots_are_lossless_by_default(shots):
+    """A JPEG's block artefacts sit on exactly the edges AA is judged by."""
+    assert "screenshotJPEG" not in shots.Q3Shot().bench_cfg()
+    assert "screenshotJPEG" not in shots.RTCWShot().shot_cfg()
+    assert "screenshotJPEG" in shots.Q3Shot(jpeg=True).bench_cfg()
+
+
+def test_the_retrogl_lane_photographs_our_icd(shots):
+    """The fps rows load game-local retrogl.dll; a shot through another ICD
+    says nothing about ours."""
+    g = shots.GAMES_RETROGL["quake3"]()
+    assert hasattr(g, "stage_icd") and hasattr(g, "verify_driver")
+    assert 'r_glDriver "retrogl"' in g.fleetres_cfg(800, 600, 32)
+    assert "screenshot" in g.bench_cfg() and "demo four" in g.bench_cfg()
+    q2 = shots.GAMES_RETROGL["quake2"]()
+    assert hasattr(q2, "stage_icd")
+    assert q2.tid == "quake2" and g.tid == "quake3"
+
+
+def test_shots_never_force_kill_a_glide_game_first(shots):
+    """A Glide process killed with TerminateProcess never unmaps the board
+    (bench.graceful_kill); WM_CLOSE goes first."""
+    src = (BENCH / "v56k_shots.py").read_text()
+    cap = src[src.index("async def capture"):src.index("class Q3Shot")]
+    assert "taskkill /f" not in cap
+    assert "graceful_kill" in cap
+
+
+def test_shots_skip_an_aa_level_the_kernel_would_refuse(shots):
+    """With Diag\\SliAA 0 vcr-kmd refuses the AA request; a 'shot at 4x' taken
+    then is not a 4x shot."""
+    src = (BENCH / "v56k_shots.py").read_text()
+    assert "aa-not-armed" in src
+    assert shots.AA_CONFIGS == (1, 3, 4, 6, 7, 8)

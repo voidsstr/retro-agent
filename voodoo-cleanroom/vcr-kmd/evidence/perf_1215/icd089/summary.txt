@@ -1,0 +1,5 @@
+q3_warm quake3:retrogl 1024x768x32 --cvar r_ext_compressed_textures=0 109.0 fps   [Mesa Glide v0.62 Voodoo5 6000 (tm)]  free=178MB
+q3_1024x32 quake3:retrogl 1024x768x32 --cvar r_ext_compressed_textures=0 109.7 fps   [Mesa Glide v0.62 Voodoo5 6000 (tm)]  free=171MB
+q3_1024x32_tc quake3:retrogl 1024x768x32 --cvar r_ext_compressed_textures=1 116.7 fps   [Mesa Glide v0.62 Voodoo5 6000 (tm)]  free=171MB
+q3_1024x32_shoff quake3:retrogl 1024x768x32 --cvar r_ext_compressed_textures=0 --env RETROGL_EXT_SHADOW=0 107.8 fps   [Mesa Glide v0.62 Voodoo5 6000 (tm)]  free=170MB
+q2_1024x32 quake2:retrogl 1024x768x32  171.3 fps   [Mesa Glide v0.62 Voodoo5 6000 (tm)]  free=170MB
