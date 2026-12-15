@@ -4077,6 +4077,19 @@ answer** — Windows 10 never shipped `secdrv.sys` and Windows 11 additionally
 hard-blocks these binaries in its own compatibility database. Mounting BF1942's
 disc image on Windows 11 changed nothing. See `docs/win10-compatibility.md`.
 
+### Cracked and repacked media MAY be staged (user decision 2026-12-15)
+
+**The user holds original CD keys for the games on the share and withdrew the
+old rule that a cracked copy cannot be staged** (that rule lived in
+`scripts/game-servers/css/README.md`). A repack, a scene rip or a no-CD
+executable that is ALREADY ON THE SHARE is acceptable staging source. The decision was
+made about media already on the share; sourcing new cracks from the internet
+was not discussed, so ask before doing that. Still
+vault the user's real key (`fleet-gamekey-<title>`) and put it where the
+engine reads it. Every technical rule above still applies: read which exe
+owns the entry point, and record in `docs/staged-title-patches.md` which
+binaries are not retail.
+
 ## Halo PC: ONE SIMULTANEOUS PLAYER PER CD KEY (measured 2026-08-31)
 
 **Halo allows one concurrent player per key, and it reports the second machine

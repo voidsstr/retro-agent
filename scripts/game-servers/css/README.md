@@ -14,7 +14,12 @@
 
 Every copy of CS:S on the share is cracked — three copies that are really two
 releases, both carrying the RevEmu / "REVOLUTiON" Steam emulator, one with a
-literal `# Online Crack` folder. None of it can be staged.
+literal `# Online Crack` folder. This note used to say none of it could be
+staged. **That rule was withdrawn by the user on 2026-12-15:** the user holds
+original CD keys for these titles, so a cracked or repacked copy on the share
+MAY be staged (see "Cracked and repacked media" in CLAUDE.md). CS:S is still
+unstaged for technical reasons, not policy: the HalfLife2 tree in `_incoming`
+needs `-steam -steamlocal` (see `docs/staged-title-patches.md`).
 
 **The dedicated server is a different question entirely.** Valve distributes
 srcds free to anyone, so this host can run a legitimate CS:S server without a
