@@ -1,0 +1,2458 @@
+h5 Glide FX_GLIDE_STATS pixel counters - the fork change, vendored for
+retro-agent's tests (clean-room lane; voidsstr/retro3dfx-glide, branch
+retro3dfx-pixstats = retro3dfx-stats 04f57c2 + [retro3dfx PIXSTATS])
+
+base 104fa843ea940f6f85a8eb65de2849e0a57ef2f1
+tip b187da74685e63e3cd2b8939b13f58a753e66aac
+
+base is glide-devel-sezero's 104fa84 (h5 SAMEMODE-TRUECOLOR), the source of
+the glide3x.dll .124 runs (md5 0fa2da0a); tip is the branch commit this file
+is the whole change of, STATS (d19a6b7 + 04f57c2) included. Nothing reads
+this file at run time on a box: the DLL is built from the branch.
+
+Why it is here: the branch is not merged, so the fork clone the tests read
+(voodoo-cleanroom/build/retro3dfx-glide) is not on it on most checkouts.
+tests/python/test_glide_pixstats.py rebuilds the tree from base - every
+clone of the fork has it - plus this patch, and
+tests/native/test_glide_pixstats.c compiles the gstats.h beside this file;
+so their checks run on every checkout. test_the_vendored_copies_are_the_fork_
+branch pins both files to the branch wherever a clone has it.
+
+Regenerate after a commit on the branch, in a clone that has it:
+  git diff <base> <tip> -- glide3x/h5     (appended below this header)
+  git show <tip>:glide3x/h5/glide3/src/gstats.h  > gstats.h
+and update the tip line above.
+
+diff --git a/glide3x/h5/glide3/src/Makefile.mingw b/glide3x/h5/glide3/src/Makefile.mingw
+index 3ccfb77..4d7b6cb 100644
+--- a/glide3x/h5/glide3/src/Makefile.mingw
++++ b/glide3x/h5/glide3/src/Makefile.mingw
+@@ -232,6 +232,7 @@ GLIDE_OBJECTS = \
+ 	gsst.o \
+ 	gtex.o \
+ 	gtexdl.o \
++	gstats.o \
+ 	xtexdl_def.o
+ 
+ ifeq ($(USE_DRAWTRI_ASM),1)
+diff --git a/glide3x/h5/glide3/src/diget.c b/glide3x/h5/glide3/src/diget.c
+index d0bb908..690df3c 100644
+--- a/glide3x/h5/glide3/src/diget.c
++++ b/glide3x/h5/glide3/src/diget.c
+@@ -1008,6 +1008,13 @@ GR_DIENTRY(grReset, FxBool, (FxU32 what))
+     retVal = FXTRUE;
+     break;
+   case GR_STATS_PIXELS:
++#if GLIDE_STATS
++    /* [retro3dfx PIXSTATS] the app resets the counters FX_GLIDE_STATS reads;
++     * the reset lands in some later interval, whose advance is then not the
++     * card's work - counted, and said in the line ("app_resets") */
++    if (GR_STATS_GC(gc))
++      _grStats.c[GRST_PX_RESETS]++;
++#endif
+ #if defined(GLIDE3) && (GLIDE3_ALPHA)
+     _grSstResetPerfStats();
+ #endif
+diff --git a/glide3x/h5/glide3/src/distate.c b/glide3x/h5/glide3/src/distate.c
+index 8f68213..30cddee 100644
+--- a/glide3x/h5/glide3/src/distate.c
++++ b/glide3x/h5/glide3/src/distate.c
+@@ -2386,6 +2386,15 @@ _grValidateState()
+ 
+ #endif
+ 
++#if GLIDE_STATS
++  /* [retro3dfx STATS] validate_state and the size of its main state packet
++   * (one test; nothing returns between the context check and here) */
++  if (GR_STATS_GC(gc)) {
++    _grStats.c[GRST_VALIDATE]++;
++    _grStats.c[GRST_VALIDATE_REGS] += reg_cnt;
++  }
++#endif
++
+   if (reg_cnt) {
+ #if USE_PACKET_FIFO
+     REG_GROUP_BEGIN(BROADCAST_ID, fbzColorPath, reg_cnt, mask);
+diff --git a/glide3x/h5/glide3/src/distrip.c b/glide3x/h5/glide3/src/distrip.c
+index f687d8a..71d42b5 100644
+--- a/glide3x/h5/glide3/src/distrip.c
++++ b/glide3x/h5/glide3/src/distrip.c
+@@ -403,6 +403,14 @@ GR_DIENTRY(grDrawVertexArray, void , (FxU32 mode, FxU32 Count, void *pointers) )
+   }
+ #endif
+ 
++#if GLIDE_STATS
++  /* [retro3dfx STATS] what the switch below hands on, by path (one test) */
++  if (GR_STATS_GC(gc))
++    grst_vertex_array(&_grStats, mode, (long) (FxI32) Count, gc->state.vData.vSize,
++                      (gc->state.grEnableArgs.primitive_smooth_mode &
++                       GR_AA_ORDERED_TRIANGLES_MASK) != 0);
++#endif
++
+   switch (mode) {
+   case GR_POINTS:
+     if (gc->state.grEnableArgs.primitive_smooth_mode & GR_AA_ORDERED_POINTS_MASK)
+@@ -501,6 +509,13 @@ GR_DIENTRY(grDrawVertexArrayContiguous, void , (FxU32 mode, FxU32 Count, void *p
+ #endif
+ 
+   gc->state.vData.vStride = stride >> 2;
++#if GLIDE_STATS
++  /* [retro3dfx STATS] what the switch below hands on, by path (one test) */
++  if (GR_STATS_GC(gc))
++    grst_vertex_array(&_grStats, mode, (long) (FxI32) Count, gc->state.vData.vSize,
++                      (gc->state.grEnableArgs.primitive_smooth_mode &
++                       GR_AA_ORDERED_TRIANGLES_MASK) != 0);
++#endif
+   switch (mode) {
+   case GR_POINTS:
+     if (gc->state.grEnableArgs.primitive_smooth_mode & GR_AA_ORDERED_POINTS_MASK)
+diff --git a/glide3x/h5/glide3/src/ditex.c b/glide3x/h5/glide3/src/ditex.c
+index fb0ecb8..f30ef77 100644
+--- a/glide3x/h5/glide3/src/ditex.c
++++ b/glide3x/h5/glide3/src/ditex.c
+@@ -2048,6 +2048,11 @@ GR_DIENTRY(grTexDownloadMipMap, void,
+                  tmu, startAddress, evenOdd, info);
+   GR_CHECK_F(FN_NAME, formatMult == 0, "invalid texture format");
+ 
++#if GLIDE_STATS
++  if (GR_STATS_GC(gc))
++    _grStats.c[GRST_TEX_MIPMAP]++;      /* [retro3dfx STATS] */
++#endif
++
+ #if GLIDE_CHECK_COMPATABILITY && GLIDE_DEBUG
+   {
+     GR_DCL_GC;
+@@ -2150,6 +2155,11 @@ GR_DIENTRY(grTexDownloadTablePartial, void,
+   GR_BEGIN_NOFIFOCHECK(FN_NAME, 89);
+   GDBG_INFO_MORE(gc->myLevel, "(%d, 0x%X, %d, %d)\n",type,data,start,end);
+ 
++#if GLIDE_STATS
++  if (GR_STATS_GC(gc))
++    _grStats.c[GRST_TEX_TABLE_PART]++;  /* [retro3dfx STATS] */
++#endif
++
+   GR_CHECK_F(myName, type > GR_TEXTABLE_PALETTE_6666_EXT, "invalid table specified");
+   GR_CHECK_F(myName, !data, "invalid data pointer");
+ 
+@@ -2185,6 +2195,11 @@ GR_DIENTRY(grTexDownloadMipMapLevel, void,
+   GDBG_INFO_MORE(gc->myLevel,"(%d,0x%x, %d,%d,%d, %d,%d 0x%x)\n",
+                   tmu,startAddress,thisLod,largeLod,aspectRatio,
+                   format,evenOdd,data);
++
++#if GLIDE_STATS
++  if (GR_STATS_GC(gc))
++    _grStats.c[GRST_TEX_LEVEL]++;       /* [retro3dfx STATS] */
++#endif
+   /*
+   ** note for glide3 lod translation:
+   ** we are calling gr* routine so the lod data should remain the same 
+@@ -2234,6 +2249,11 @@ GR_EXT_ENTRY(grTexDownloadTablePartialExt, void,
+   GR_BEGIN_NOFIFOCHECK(FN_NAME, 89);
+   GDBG_INFO_MORE(gc->myLevel, "(%d, %d, 0x%X, %d, %d)\n",tmu, type,data,start,end);
+ 
++#if GLIDE_STATS
++  if (GR_STATS_GC(gc))
++    _grStats.c[GRST_TEX_TABLE_PEXT]++;  /* [retro3dfx STATS] */
++#endif
++
+   GR_CHECK_F(myName, type > GR_TEXTABLE_PALETTE, "invalid table specified");
+   GR_CHECK_F(myName, !data, "invalid data pointer");
+ 
+diff --git a/glide3x/h5/glide3/src/fifo.c b/glide3x/h5/glide3/src/fifo.c
+index c2a1a0e..131519f 100644
+--- a/glide3x/h5/glide3/src/fifo.c
++++ b/glide3x/h5/glide3/src/fifo.c
+@@ -961,6 +961,13 @@ _grCommandTransportMakeRoom(const FxI32 blockSize, const char* fName, const int
+         gcFifo->roomToEnd = gcFifo->fifoSize - FIFO_END_ADJUST;
+         gcFifo->fifoRoom  = gcFifo->roomToReadPtr = gcFifo->roomToEnd - sizeof( FxU32 );
+ 
++#if GLIDE_STATS
++        /* [retro3dfx STATS] the pointer goes back to the start here too */
++        if (GR_STATS_GC(gc))
++          grst_fifo_wrap(&_grStats, (grst_uptr) gcFifo->fifoPtr, 0,
++                         (grst_uptr) gcFifo->fifoStart);
++#endif
++
+         /* Set initial fifo state. hw read and sw write pointers at
+         * start of the fifo.
+         */
+@@ -1010,6 +1017,23 @@ _grCommandTransportMakeRoom(const FxI32 blockSize, const char* fName, const int
+         unsigned long lastHwRead = gc->cmdTransportInfo.fifoRead;
+         FxI32 roomToReadPtr = gc->cmdTransportInfo.roomToReadPtr;
+         FxU32 stuckPolls = 0;   /* [retro3dfx G3] */
++#if GLIDE_STATS
++        /* [retro3dfx STATS] fifo_room_*: time the read-pointer loop below.
++         * A pass with room enough tests nothing; one about to poll the card
++         * (every chip's read pointer and status: 16 MMIO reads per poll on
++         * the 4-chip V5 6000) tests _grStatsOn once, and stOn after the
++         * loop. The polls are the advance of Glide's own always-on
++         * gc->stats.fifoStalls (the loop itself is untouched: no counter of
++         * ours in it), the entry rdtsc and counter go to _grStats only when
++         * counting - off, stOn is the one local. */
++        int stOn = 0;
++
++        if ((roomToReadPtr < blockSize) && GR_STATS_GC(gc)) {
++          stOn = 1;
++          _grStats.roomStalls0 = gc->stats.fifoStalls;
++          _grStats.roomT0 = GRST_TSC();
++        }
++#endif
+         
+         while (roomToReadPtr < blockSize) {
+           unsigned long curReadPtr = HW_FIFO_PTR(FXTRUE);
+@@ -1132,6 +1156,15 @@ _grCommandTransportMakeRoom(const FxI32 blockSize, const char* fName, const int
+           lastHwRead = curReadPtr;
+         }
+ 
++#if GLIDE_STATS
++        if (stOn)
++          grst_room_wait(&_grStats, GRST_TSC() - _grStats.roomT0,
++                         grst_room_polls((unsigned long) (FxU32) (gc->stats.fifoStalls -
++                                                                 _grStats.roomStalls0),
++                                         stuckPolls > 4000000UL),
++                         stuckPolls > 4000000UL);
++#endif
++
+         GR_ASSERT((lastHwRead >= (FxU32)gc->cmdTransportInfo.fifoStart) &&
+                   (lastHwRead < (FxU32)gc->cmdTransportInfo.fifoEnd));
+ 
+@@ -1193,6 +1226,16 @@ _grCommandTransportMakeRoom(const FxI32 blockSize, const char* fName, const int
+         gc->stats.fifoWrapDepth += GR_GET(hw->cmdFifoDepth);
+ #endif /* GLIDE_USE_DEBUG_FIFO */
+ 
++#if GLIDE_STATS
++        /* [retro3dfx STATS] fifo_bytes: bank what the pointer advanced this
++         * pass, the jump packet included (the autoBump branch stores its one
++         * dword without advancing the pointer) */
++        if (GR_STATS_GC(gc))
++          grst_fifo_wrap(&_grStats, (grst_uptr) gc->cmdTransportInfo.fifoPtr,
++                         gc->cmdTransportInfo.autoBump ? (unsigned long) sizeof(FxU32) : 0UL,
++                         (grst_uptr) gc->cmdTransportInfo.fifoStart);
++#endif
++
+         /* Reset fifo ptr to start */
+         gc->cmdTransportInfo.fifoPtr = gc->cmdTransportInfo.fifoStart;
+ 
+diff --git a/glide3x/h5/glide3/src/fxglide.h b/glide3x/h5/glide3/src/fxglide.h
+index 4740474..efd7e86 100644
+--- a/glide3x/h5/glide3/src/fxglide.h
++++ b/glide3x/h5/glide3/src/fxglide.h
+@@ -3372,4 +3372,25 @@ grTexDownloadMipMapLevelPartialRowExt(GrChipID_t        tmu,
+                                       int               min_s,
+                                       int               max_s);
+ 
++/* [retro3dfx STATS] FX_GLIDE_STATS=<file>: per-session statistics, one JSON
++ * line per fullscreen session (gstats.h, gstats.c). Every hook site is
++ * `#if GLIDE_STATS ... if (GR_STATS_GC(gc))` (grDrawTriangle's: `if
++ * (GR_STATS_ON())`): one test of _grStatsOn, hinted not-taken, which is
++ * nonzero only while a session is being counted; only then is gc compared
++ * with the counted GC, so another GC's work is never added to the session. */
++#include "gstats.h"
++#if GLIDE_STATS
++extern FxU32        _grStatsOn;
++extern GrGC        *_grStatsGC;
++extern GrStatsState _grStats;
++#define GR_STATS_ON()     __builtin_expect(_grStatsOn != 0, 0)
++#define GR_STATS_GC(__gc) (GR_STATS_ON() && (__gc) == _grStatsGC)
++#define GRST_TSC()        (_grStats.tscOk ? grst_rdtsc() : (grst_u64) 0)
++void _grStatsOpen(GrGC *gc);
++void _grStatsClose(GrGC *gc, const char *end);
++void _grStatsDetach(int processExit);
++void _grStatsDrawTriangle(GrGC *gc, const void *a, const void *b, const void *c);
++void _grStatsSwapEnd(GrGC *gc, unsigned long spins);
++#endif /* GLIDE_STATS */
++
+ #endif /* __FXGLIDE_H__ */
+diff --git a/glide3x/h5/glide3/src/gaa.c b/glide3x/h5/glide3/src/gaa.c
+index dd49ab4..734edf7 100644
+--- a/glide3x/h5/glide3/src/gaa.c
++++ b/glide3x/h5/glide3/src/gaa.c
+@@ -441,6 +441,11 @@ GR_ENTRY(grAADrawTriangle,
+   GDBG_INFO_MORE(gc->myLevel,"(0x%x,0x%x,0x%x,%d,%d,%d)\n",
+                  a,b,c,ab_antialias,bc_antialias,ca_antialias);
+ 
++#if GLIDE_STATS
++  if (GR_STATS_GC(gc))
++    _grStats.c[GRST_TRI_AA]++;          /* [retro3dfx STATS] */
++#endif
++
+   GR_FLUSH_STATE();
+ 
+   fbzModeOld = gc->state.shadow.fbzMode;
+@@ -458,10 +463,20 @@ GR_ENTRY(grAADrawTriangle,
+     dyBC = FARRAY(b, 4) - FARRAY(c, 4);
+     
+     j.f = dxAB * dyBC - dxBC * dyAB;
+-    if ((j.i & 0x7FFFFFFF) == 0) 
++    if ((j.i & 0x7FFFFFFF) == 0) {
++#if GLIDE_STATS
++      if (GR_STATS_GC(gc))
++        _grStats.c[GRST_CULL_ZERO]++;   /* [retro3dfx STATS] */
++#endif
+       return;
+-    if ((gc->state.cull_mode != GR_CULL_DISABLE) && (((FxI32)(j.i ^ (gc->state.cull_mode << 31UL))) >= 0))
++    }
++    if ((gc->state.cull_mode != GR_CULL_DISABLE) && (((FxI32)(j.i ^ (gc->state.cull_mode << 31UL))) >= 0)) {
++#if GLIDE_STATS
++      if (GR_STATS_GC(gc))
++        _grStats.c[GRST_CULL_BACK]++;   /* [retro3dfx STATS] */
++#endif
+       return;
++    }
+   }
+ #if __POWERPC__
+         {
+diff --git a/glide3x/h5/glide3/src/gdraw.c b/glide3x/h5/glide3/src/gdraw.c
+index d8a4bec..782f8d6 100644
+--- a/glide3x/h5/glide3/src/gdraw.c
++++ b/glide3x/h5/glide3/src/gdraw.c
+@@ -232,6 +232,11 @@ GR_ENTRY(grDrawPoint, void, (const void *p))
+   GR_BEGIN_NOFIFOCHECK(FN_NAME, 90);
+   GDBG_INFO_MORE(gc->myLevel, "(p = 0x%x)\n", p);
+ 
++#if GLIDE_STATS
++  if (GR_STATS_GC(gc))
++    _grStats.c[GRST_POINTS]++;          /* [retro3dfx STATS] */
++#endif
++
+   if (gc->state.grEnableArgs.primitive_smooth_mode & GR_AA_ORDERED_POINTS_MASK)
+ 	  _grAADrawPoints(GR_VTX_PTR_ARRAY, 1, (void *)&p);
+   else
+@@ -274,6 +279,11 @@ GR_ENTRY(grDrawLine, void, (const void *a, const void *b))
+ 
+   vertices[0] = (void *)a; vertices[1] = (void *)b; /* FIXME! */
+ 
++#if GLIDE_STATS
++  if (GR_STATS_GC(gc))
++    _grStats.c[GRST_LINES]++;           /* [retro3dfx STATS] */
++#endif
++
+   if (gc->state.grEnableArgs.primitive_smooth_mode & GR_AA_ORDERED_LINES_MASK)
+     _grAADrawLineStrip(GR_VTX_PTR_ARRAY, GR_LINES, 2, vertices);
+   else
+@@ -310,6 +320,14 @@ GR_ENTRY(grDrawTriangle, void, (const void *a, const void *b, const void *c))
+     GR_BEGIN_NOFIFOCHECK_NORET("grDrawTriangle",92);
+ #endif /* GLIDE_DEBUG */
+     GDBG_INFO_MORE(gc->myLevel,"(0x%x,0x%x,0x%x)\n",a,b,c);
++#if GLIDE_STATS
++    /* [retro3dfx STATS] the one test on this path when off; on, the call
++     * and its accounting are out of line (gstats.c) so that the off path
++     * keeps its registers and its tail call */
++    if (GR_STATS_ON())
++      _grStatsDrawTriangle(gc, a, b, c);
++    else
++#endif
+     TRISETUP(a, b, c);
+ #if GLIDE_DEBUG
+     /* HackAlert: Nuke the fifo ptr checking stuff here if we're just
+diff --git a/glide3x/h5/glide3/src/gglide.c b/glide3x/h5/glide3/src/gglide.c
+index 8bde34b..09da0bd 100644
+--- a/glide3x/h5/glide3/src/gglide.c
++++ b/glide3x/h5/glide3/src/gglide.c
+@@ -2759,6 +2759,16 @@ GR_ENTRY(grBufferSwap, void, (FxU32 swapInterval))
+    * into SLI) left this spinning forever in exclusive fullscreen. */
+   {
+     FxU32 swapSpins = 0;
++#if GLIDE_STATS
++    /* [retro3dfx STATS] the frame ends here: time the swap-pending throttle
++     * (the entry rdtsc goes to _grStats only when counting this GC) */
++    int stOn = 0;
++
++    if (GR_STATS_GC(gc)) {
++      stOn = 1;
++      _grStats.swapT0 = GRST_TSC();
++    }
++#endif
+     while(_grBufferNumPending() > _GlideRoot.environment.swapPendingCount) {
+       if (++swapSpins > 4000000UL) {
+         FxI32 k;
+@@ -2769,6 +2779,10 @@ GR_ENTRY(grBufferSwap, void, (FxU32 swapInterval))
+         break;
+       }
+     }
++#if GLIDE_STATS
++    if (stOn)
++      _grStatsSwapEnd(gc, swapSpins);   /* the wait, the frame, the steady run */
++#endif
+   }
+   
+ #ifndef HAL_CSIM
+diff --git a/glide3x/h5/glide3/src/glfb.c b/glide3x/h5/glide3/src/glfb.c
+index 8be0ca4..52252a4 100644
+--- a/glide3x/h5/glide3/src/glfb.c
++++ b/glide3x/h5/glide3/src/glfb.c
+@@ -1958,6 +1958,11 @@ GR_ENTRY(grLfbLock, FxBool,(GrLock_t _type, GrBuffer_t buffer,
+   GR_BEGIN_NOFIFOCHECK_RET("grLfbLock", 82);
+   GDBG_INFO_MORE(gc->myLevel,"(%d,%d,0x%x)\n", _type, buffer, info);
+   
++#if GLIDE_STATS
++  if (GR_STATS_GC(gc))
++    _grStats.c[GRST_LFB_LOCKS]++;       /* [retro3dfx STATS] */
++#endif
++
+   GR_CHECK_COMPATABILITY(FN_NAME, !info,
+                          "Null info structure passed.");
+   /* there is only one revision extant */
+diff --git a/glide3x/h5/glide3/src/gpci.c b/glide3x/h5/glide3/src/gpci.c
+index b7db7dc..5396018 100644
+--- a/glide3x/h5/glide3/src/gpci.c
++++ b/glide3x/h5/glide3/src/gpci.c
+@@ -1953,6 +1953,14 @@ DllMain(HANDLE hInst, ULONG  ul_reason_for_call, LPVOID lpReserved)
+   switch( ul_reason_for_call ) {
+   case DLL_PROCESS_DETACH:
+     GDBG_INFO(80, "DllMain: DLL_PROCESS_DETACH\n");
++#if GLIDE_STATS
++    /* [retro3dfx STATS] a session the app never closed is written here,
++     * before grGlideShutdown's grSstWinClose touches the hardware.
++     * lpReserved set: the process is exiting (other threads already gone) -
++     * the line goes out through WriteFile on the handle opened at the
++     * session's start, and a failure creates no new file. */
++    _grStatsDetach(lpReserved != NULL);
++#endif
+     grGlideShutdown();
+ #ifdef GLIDE_INIT_HWC
+     hwcUnmapMemory();
+diff --git a/glide3x/h5/glide3/src/gsst.c b/glide3x/h5/glide3/src/gsst.c
+index 1bf4e4a..cf48308 100644
+--- a/glide3x/h5/glide3/src/gsst.c
++++ b/glide3x/h5/glide3/src/gsst.c
+@@ -1583,6 +1583,14 @@ GR_EXT_ENTRY(grSstWinOpenExt, GrContext_t, ( FxU32                   hWnd,
+ 
+     GR_CHECK_F(FN_NAME, !gc, "no SST selected as current (gc==NULL)");
+ 
++#if GLIDE_STATS
++    /* [retro3dfx STATS] an open of a GC whose session is still counted (the
++     * lost-context recovery path) ends that session here, while its FIFO
++     * write pointer is still the one the session marked - the open re-inits
++     * it to fifoStart */
++    _grStatsClose(gc, "reopen");
++#endif
++
+     /* [retro3dfx AA-TRACE] level-2 syncs from here to "winopen: done" only
+      * (_grTraceSync); a failed open leaves it for grSstWinClose/the next open */
+     trSyncInOpen = 1;
+@@ -3153,6 +3161,13 @@ GR_EXT_ENTRY(grSstWinOpenExt, GrContext_t, ( FxU32                   hWnd,
+       }
+     }
+ 
++#if GLIDE_STATS
++    /* [retro3dfx STATS] FX_GLIDE_STATS: the session starts here, once the
++     * open has succeeded - its clears and splash are not counted. Reads the
++     * environment once per process; unset, it returns at once. */
++    _grStatsOpen(gc);
++#endif
++
+     GR_END();
+   }
+   
+@@ -3205,6 +3220,13 @@ GR_ENTRY(grSstWinClose, FxBool, (GrContext_t context))
+   if (!gc)
+     return FXFALSE;
+ 
++#if GLIDE_STATS
++  /* [retro3dfx STATS] the session ends before the close's own flush and
++   * idle wait; gc is only compared here, never dereferenced unless it is the
++   * one being counted */
++  _grStatsClose(gc, "close");
++#endif
++
+   /* NB: The gc that is being closed is the passed gc not the
+    * currently selected gc. This must be setup before the
+    * 'declaration' which grabs the current gc in grFlush.  In
+@@ -3512,6 +3534,12 @@ _grSstStatus(void)
+ 
+   GR_BEGIN_NOFIFOCHECK_RET(FN_NAME"()\n", 83);
+ 
++#if GLIDE_STATS
++  /* [retro3dfx STATS] status_reads (each call reads every chip's register) */
++  if (GR_STATS_GC(gc))
++    _grStats.c[GRST_STATUS]++;
++#endif
++
+   status = GR_GET(hw->status);
+ 
+ #ifdef FX_GLIDE_NAPALM
+@@ -3631,6 +3659,16 @@ GR_ENTRY(grFinish, void, (void))
+        * SST_BUSY stuck this spun forever - on the grSstWinClose path that
+        * hangs the app at exit and the desktop is never restored. */
+       FxU32 busyPolls = 0;
++#if GLIDE_STATS
++      /* [retro3dfx STATS] idle_wait: grFinish, and grLfbLock/Unlock's (the
++       * entry rdtsc goes to _grStats only when counting this GC) */
++      int stOn = 0;
++
++      if (GR_STATS_GC(gc)) {
++        stOn = 1;
++        _grStats.idleT0 = GRST_TSC();
++      }
++#endif
+       do {
+         if(_grSstStatus() & SST_BUSY) {
+           i = 0; /* Reset counter */
+@@ -3639,6 +3677,10 @@ GR_ENTRY(grFinish, void, (void))
+         } else
+           i++;
+       } while(i < 3);
++#if GLIDE_STATS
++      if (stOn)
++        grst_idle_wait(&_grStats, GRST_TSC() - _grStats.idleT0, busyPolls);
++#endif
+     }
+ /*
+     while (_grSstStatus() & SST_BUSY) ;
+diff --git a/glide3x/h5/glide3/src/gstats.c b/glide3x/h5/glide3/src/gstats.c
+new file mode 100644
+index 0000000..d5b2f81
+--- /dev/null
++++ b/glide3x/h5/glide3/src/gstats.c
+@@ -0,0 +1,570 @@
++/*
++** gstats.c - [retro3dfx STATS] FX_GLIDE_STATS=<file>: one line of JSON per
++** fullscreen session, appended to <file>.
++**
++** Clean-room lane (voodoo-cleanroom h5 Glide). The counters, the FIFO byte
++** accounting, the steady run and the line itself are in gstats.h (Win32-free,
++** compiled by retro-agent's tests/native/test_glide_stats.c). This file is
++** the glue: the environment, the session's begin and end, the clock, the
++** file.
++**
++** FX_GLIDE_STATS is read with plain getenv - the process environment only,
++** never hwcGetenv's registry fallback (a value left under the glide key would
++** make every Glide app on the box write the file) - once, at the end of the
++** process's first successful grSstWinOpen. Blanks around it and one pair of
++** surrounding double quotes are removed (a batch `set X="C:\a b.jsonl"` keeps
++** them). Absent or empty: off for the life of the process, and _grStatsOn,
++** the word every hook site tests, is never set. Set: each successful
++** fullscreen grSstWinOpen opens the file and starts a session; its
++** grSstWinClose writes the line ("end":"close"); a session still open at
++** DLL_PROCESS_DETACH is written there ("end":"detach"); a GC re-opened
++** without a close writes the old one first ("end":"reopen"). One session at a
++** time, and only its own GC (_grStatsGC) is counted: a second board, a
++** windowed or a surface context adds nothing.
++**
++** A failure is said where it can be seen without a debugger: the debugger
++** output AND a line appended to glidestats.err in the current directory (else
++** %TEMP%). The file is opened when the session starts, so a bad path is said
++** before the run, not lost after it - and the line is written with WriteFile
++** on that open handle: no C runtime lock and no heap, which matters at
++** DLL_PROCESS_DETACH, where the loader lock is held and, at process exit,
++** other threads were killed wherever they stood (there no new file is
++** created; a failure goes to the debugger output only).
++**
++** Nothing here imports anything Glide did not already import:
++** QueryPerformance*, WriteFile and SetFilePointer are resolved through
++** GetProcAddress; CreateFileA, CloseHandle, FlushFileBuffers and GetLastError
++** were imported already; the line is formatted without printf.
++**
++** [retro3dfx PIXSTATS] The card's pixel counters (gstats.h): every chip's
++** five, read through the same register mappings _grSstStatus reads (the
++** master's gc->sstRegs, the slaves' gc->slaveSstRegs) - once when the session
++** starts and once at every counted swap (_grStatsSwapEnd, which grBufferSwap
++** calls only while counting its GC), never anywhere else, and never written.
++** FX_GLIDE_STATS_PIXELS=0 (process environment, read at each session's start)
++** leaves them alone. grReset(GR_STATS_PIXELS) by the app is counted
++** (diget.c): its reset lands somewhere in a later interval.
++*/
++#include <stdlib.h>
++#include <string.h>
++
++#include <3dfx.h>
++#include <glidesys.h>
++
++#define FX_DLL_DEFINITION
++#include <fxdll.h>
++#include <glide.h>
++
++/* the formatter is compiled here and nowhere else in the DLL */
++#define GRST_IMPLEMENTATION
++#include "fxglide.h"
++
++#if GLIDE_STATS
++
++/* the mode mirror in gstats.h, pinned to glide.h */
++typedef char grst_mode_pin[(GRST_MODE_POINTS == GR_POINTS &&
++                            GRST_MODE_LINE_STRIP == GR_LINE_STRIP &&
++                            GRST_MODE_LINES == GR_LINES &&
++                            GRST_MODE_POLYGON == GR_POLYGON &&
++                            GRST_MODE_TRIANGLE_STRIP == GR_TRIANGLE_STRIP &&
++                            GRST_MODE_TRIANGLE_FAN == GR_TRIANGLE_FAN &&
++                            GRST_MODE_TRIANGLES == GR_TRIANGLES &&
++                            GRST_MODE_TRIANGLE_STRIP_CONTINUE == GR_TRIANGLE_STRIP_CONTINUE &&
++                            GRST_MODE_TRIANGLE_FAN_CONTINUE == GR_TRIANGLE_FAN_CONTINUE)
++                           ? 1 : -1];
++
++/* how long the open-time rdtsc calibration sleeps */
++#define GRST_CALIBRATE_MS 50
++
++/* where a failure is written for the operator: the current directory, else %TEMP% */
++#define GRST_ERR_FILE "glidestats.err"
++
++FxU32        _grStatsOn;        /* the hook sites' test: a session is being counted */
++GrGC        *_grStatsGC;        /* the GC it counts; NULL when none */
++GrStatsState _grStats;          /* its counters */
++
++static int          grstEnv = -1;            /* -1 not read yet, 0 off, 1 on */
++static char         grstPath[MAX_PATH + 1];
++static HANDLE       grstFile = INVALID_HANDLE_VALUE;   /* the session's stats file */
++static grst_report  grstRep;
++static char         grstExe[MAX_PATH + 1];
++static grst_u64     grstQpf;                 /* QPC ticks per second, 0 = no QPC */
++static grst_u64     grstQ0, grstT0;          /* QPC and rdtsc at the session's start */
++static DWORD        grstTick0;
++static char         grstLine[GRST_LINE_MAX];
++
++typedef BOOL (WINAPI *grstQpcProc)(LARGE_INTEGER *);
++typedef BOOL (WINAPI *grstWriteProc)(HANDLE, LPCVOID, DWORD, LPDWORD, LPOVERLAPPED);
++typedef DWORD (WINAPI *grstSeekProc)(HANDLE, LONG, PLONG, DWORD);
++static int           grstApiDone;
++static grstQpcProc   grstQpc, grstQpfProc;
++static grstWriteProc grstWrite;
++static grstSeekProc  grstSeek;
++
++/* kernel32 entry points Glide does not import, resolved once */
++static void
++grstApi(void)
++{
++  HMODULE k32;
++
++  if (grstApiDone)
++    return;
++  grstApiDone = 1;
++  k32 = GetModuleHandleA("kernel32.dll");
++  if (!k32)
++    return;
++  grstQpc = (grstQpcProc) GetProcAddress(k32, "QueryPerformanceCounter");
++  grstQpfProc = (grstQpcProc) GetProcAddress(k32, "QueryPerformanceFrequency");
++  grstWrite = (grstWriteProc) GetProcAddress(k32, "WriteFile");
++  grstSeek = (grstSeekProc) GetProcAddress(k32, "SetFilePointer");
++}
++
++static HANDLE
++grstOpenAppend(const char *path)
++{
++  return CreateFileA(path, GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL,
++                     OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
++}
++
++/* n bytes at the end of the open file h; 1 = all of them written */
++static int
++grstAppend(HANDLE h, const char *p, DWORD n)
++{
++  DWORD done = 0;
++
++  if (h == INVALID_HANDLE_VALUE || !grstWrite || !grstSeek)
++    return 0;
++  if (grstSeek(h, 0, NULL, FILE_END) == INVALID_SET_FILE_POINTER &&
++      GetLastError() != NO_ERROR)
++    return 0;
++  if (!grstWrite(h, p, n, &done, NULL))
++    return 0;
++  return done == n;
++}
++
++/* A failure the operator has to see without a debugger: the debugger output,
++ * and the same text appended to glidestats.err in the current directory
++ * (else %TEMP%). err: the Windows error, 0 = none. noFiles: at process exit
++ * (DLL_PROCESS_DETACH) only the debugger output - no file is created under
++ * the loader lock. */
++static void
++grstFail(const char *what, DWORD err, int noFiles)
++{
++  char     msg[2 * MAX_PATH + 256];
++  char     tmp[MAX_PATH + 32];
++  grst_buf b;
++  HANDLE   h;
++  DWORD    n;
++
++  b.p = msg;
++  b.left = sizeof(msg);
++  b.overflow = 0;
++  msg[0] = '\0';
++  grst_puts(&b, "glide3x h5 FX_GLIDE_STATS: ");
++  grst_puts(&b, what);
++  if (grstPath[0]) {
++    grst_puts(&b, " [file \"");
++    grst_puts(&b, grstPath);
++    grst_puts(&b, "\"]");
++  }
++  if (err) {
++    grst_puts(&b, " [Windows error ");
++    grst_put_u64(&b, err);
++    grst_puts(&b, "]");
++  }
++  grst_puts(&b, " [pid ");
++  grst_put_u64(&b, GetCurrentProcessId());
++  grst_puts(&b, "]\r\n");
++
++  OutputDebugStringA(msg);
++  GDBG_INFO(0, "%s", msg);
++  if (noFiles)
++    return;
++
++  grstApi();
++  h = grstOpenAppend(GRST_ERR_FILE);
++  if (h == INVALID_HANDLE_VALUE) {
++    const char *t = getenv("TEMP");
++
++    if (t && *t && strlen(t) < MAX_PATH) {
++      b.p = tmp;
++      b.left = sizeof(tmp);
++      b.overflow = 0;
++      tmp[0] = '\0';
++      grst_puts(&b, t);
++      grst_puts(&b, "\\" GRST_ERR_FILE);
++      if (!b.overflow)
++        h = grstOpenAppend(tmp);
++    }
++  }
++  if (h != INVALID_HANDLE_VALUE) {
++    n = (DWORD) strlen(msg);
++    grstAppend(h, msg, n);
++    CloseHandle(h);
++  }
++}
++
++static int
++grstEnabled(void)
++{
++  if (grstEnv < 0) {
++    const int r = grst_env_path(getenv("FX_GLIDE_STATS"), grstPath, sizeof(grstPath));
++
++    grstEnv = (r > 0);
++    if (r < 0)
++      grstFail("the value is longer than MAX_PATH - STATS OFF for this process", 0, 0);
++  }
++  return grstEnv;
++}
++
++static grst_u64
++grstQpcNow(void)
++{
++  LARGE_INTEGER v;
++
++  if (grstQpc && grstQpc(&v) && v.QuadPart > 0)
++    return (grst_u64) v.QuadPart;
++  return 0;
++}
++
++/* CPUID leaf 1's TSC bit, CPUID itself probed first by toggling EFLAGS.ID
++ * (what GCC's <cpuid.h> does on i386 - Glide's own incsrc/cpuid.h shadows
++ * that header here). Every host a Napalm board fits has a TSC, but an rdtsc
++ * on a CPU without one is #UD, not a wrong number. */
++static int
++grstHaveTsc(void)
++{
++  unsigned int f0, f1, a, b, c, d;
++
++  __asm__ __volatile__("pushfl\n\t"
++                       "pushfl\n\t"
++                       "popl %0\n\t"
++                       "movl %0, %1\n\t"
++                       "xorl $0x200000, %0\n\t"
++                       "pushl %0\n\t"
++                       "popfl\n\t"
++                       "pushfl\n\t"
++                       "popl %0\n\t"
++                       "popfl\n\t"
++                       : "=&r"(f0), "=&r"(f1) : : "cc");
++  if (!((f0 ^ f1) & 0x200000))
++    return 0;                           /* no CPUID */
++  __asm__ __volatile__("cpuid" : "=a"(a), "=b"(b), "=c"(c), "=d"(d) : "a"(0));
++  if (a < 1)
++    return 0;
++  __asm__ __volatile__("cpuid" : "=a"(a), "=b"(b), "=c"(c), "=d"(d) : "a"(1));
++  return (d >> 4) & 1;
++}
++
++/* The QPC rate, and whether rdtsc may be executed - without a TSC the times
++ * are 0. */
++static void
++grstClockInit(void)
++{
++  grstQpf = 0;
++  if (grstQpc && grstQpfProc) {
++    LARGE_INTEGER f;
++    if (grstQpfProc(&f) && f.QuadPart > 0)
++      grstQpf = (grst_u64) f.QuadPart;
++  }
++  _grStats.tscOk = grstHaveTsc();
++}
++
++/* rdtsc ticks per second, measured against QPC across a short sleep. */
++static grst_u64
++grstCalibrate(void)
++{
++  grst_u64 q0, q1, t0, t1;
++
++  if (!_grStats.tscOk || !grstQpf)
++    return 0;
++  q0 = grstQpcNow();
++  t0 = grst_rdtsc();
++  Sleep(GRST_CALIBRATE_MS);
++  q1 = grstQpcNow();
++  t1 = grst_rdtsc();
++  if (!q0 || q1 <= q0 || t1 <= t0)
++    return 0;
++  return grst_muldiv(t1 - t0, grstQpf, q1 - q0);
++}
++
++/* [retro3dfx PIXSTATS] FX_GLIDE_STATS_PIXELS=0: leave the pixel counters
++ * alone. Plain getenv, as FX_GLIDE_STATS: the process environment only. */
++static int
++grstPixOff(void)
++{
++  return grst_pix_env_off(getenv("FX_GLIDE_STATS_PIXELS"));
++}
++
++/* The chips whose counters can be read: the master and every slave
++ * grSstWinOpen mapped (gc->slaveSstRegs[chip - 1], Napalm only) - the
++ * register blocks _grSstStatus reads. 0 = no 3D register mapping. */
++static unsigned int
++grstPixChips(GrGC *gc)
++{
++  unsigned int n, k;
++
++  if (!gc->sstRegs)
++    return 0;
++  n = gc->chipCount ? (unsigned int) gc->chipCount : 1;
++  if (n > GRST_PIX_CHIPS)
++    n = GRST_PIX_CHIPS;
++  for (k = 1; k < n; k++)
++    if (!gc->slaveSstRegs[k - 1])
++      return k;
++  return n;
++}
++
++/* The five counters of each of the first `chips` chips, in SstRegs.stats
++ * order. Register READS: nothing is written to the card or the FIFO. */
++static void
++grstPixRaw(GrGC *gc, unsigned int chips, unsigned long raw[][GRST_PIX_REGS])
++{
++  unsigned int k;
++
++  for (k = 0; k < chips; k++) {
++    SstRegs *regs = k ? gc->slaveSstRegs[k - 1] : (SstRegs *) gc->sstRegs;
++
++    raw[k][GRST_PIX_IN]     = GR_GET(regs->stats.fbiPixelsIn);
++    raw[k][GRST_PIX_CHROMA] = GR_GET(regs->stats.fbiChromaFail);
++    raw[k][GRST_PIX_Z]      = GR_GET(regs->stats.fbiZfuncFail);
++    raw[k][GRST_PIX_A]      = GR_GET(regs->stats.fbiAfuncFail);
++    raw[k][GRST_PIX_OUT]    = GR_GET(regs->stats.fbiPixelsOut);
++  }
++}
++
++static unsigned long
++grstRefreshHz(int refresh)
++{
++  switch (refresh) {
++  case GR_REFRESH_60Hz:  return 60;
++  case GR_REFRESH_70Hz:  return 70;
++  case GR_REFRESH_72Hz:  return 72;
++  case GR_REFRESH_75Hz:  return 75;
++  case GR_REFRESH_80Hz:  return 80;
++  case GR_REFRESH_85Hz:  return 85;
++  case GR_REFRESH_90Hz:  return 90;
++  case GR_REFRESH_100Hz: return 100;
++  case GR_REFRESH_120Hz: return 120;
++  default:               return 0;
++  }
++}
++
++/* Writes the session's line and ends it. processExit: DLL_PROCESS_DETACH at
++ * process exit - the line still goes out (WriteFile on the handle opened at
++ * the session's start: no C runtime lock, no heap), but a failure is said
++ * only through the debugger output. */
++static void
++grstFinish(const char *end, int processExit)
++{
++  GrGC    *gc = _grStatsGC;
++  HANDLE   f = grstFile;
++  grst_u64 q1, t1;
++  DWORD    tick1;
++  int      n;
++
++  /* nothing below is counted, whatever it calls */
++  _grStatsOn = 0;
++  _grStatsGC = NULL;
++  grstFile = INVALID_HANDLE_VALUE;
++  if (!gc) {
++    if (f != INVALID_HANDLE_VALUE)
++      CloseHandle(f);
++    return;
++  }
++
++  t1 = _grStats.tscOk ? grst_rdtsc() : 0;
++  q1 = grstQpcNow();
++  tick1 = GetTickCount();
++
++  grstRep.end = end;
++  grstRep.fifoBytes = grst_fifo_total(&_grStats, (grst_uptr) gc->cmdTransportInfo.fifoPtr);
++  grst_session_end(&_grStats);
++
++  if (grstQpf && grstQ0 && q1 > grstQ0) {
++    grstRep.wallUs = grst_muldiv(q1 - grstQ0, 1000000, grstQpf);
++    if (_grStats.tscOk && t1 > grstT0)
++      grstRep.tscHzSession = grst_muldiv(t1 - grstT0, grstQpf, q1 - grstQ0);
++  } else {
++    grstRep.wallUs = (grst_u64) (DWORD) (tick1 - grstTick0) * 1000;
++  }
++
++  n = grst_format_line(grstLine, sizeof(grstLine), &grstRep, &_grStats);
++  if (n < 0) {
++    strcpy(grstLine, "{\"glide_stats\":1,\"error\":\"line too long\"}\n");
++    n = (int) strlen(grstLine);
++    grstFail("the line did not fit its buffer - an error line was written instead",
++             0, processExit);
++  }
++
++  if (!grstAppend(f, grstLine, (DWORD) n)) {
++    const DWORD err = GetLastError();
++    grstFail("the line could not be written - this session's STATS ARE LOST", err,
++             processExit);
++  } else {
++    FlushFileBuffers(f);
++  }
++  CloseHandle(f);
++}
++
++/* grSstWinOpenExt, after a successful fullscreen open. */
++void
++_grStatsOpen(GrGC *gc)
++{
++  SYSTEMTIME st;
++  const char *exe, *p;
++  DWORD n;
++  HANDLE f;
++
++  if (!gc || !grstEnabled())
++    return;
++  if (_grStatsOn) {
++    if (gc != _grStatsGC)
++      return;                   /* another board's session is being counted */
++    grstFinish("reopen", 0);    /* normally ended at the open's start already */
++  }
++
++  grstApi();
++  if (!grstWrite || !grstSeek) {
++    grstFail("kernel32 has no WriteFile/SetFilePointer - this session is NOT counted", 0, 0);
++    return;
++  }
++  /* opened now: a path that cannot be written is said before the run */
++  f = grstOpenAppend(grstPath);
++  if (f == INVALID_HANDLE_VALUE) {
++    grstFail("the file cannot be opened - this session is NOT counted", GetLastError(), 0);
++    return;
++  }
++
++  memset(&_grStats, 0, sizeof(_grStats));
++  memset(&grstRep, 0, sizeof(grstRep));
++
++  grstClockInit();
++  grstRep.tscHz = grstCalibrate();
++
++  grstRep.pid = (unsigned long) GetCurrentProcessId();
++  n = GetModuleFileNameA(NULL, grstExe, sizeof(grstExe) - 1);
++  grstExe[(n < sizeof(grstExe)) ? n : sizeof(grstExe) - 1] = '\0';
++  /* the file name after the last separator (no strrchr: not imported) */
++  for (exe = p = grstExe; *p; p++)
++    if (*p == '\\' || *p == '/' || *p == ':')
++      exe = p + 1;
++  grstRep.exe = (n > 0) ? exe : NULL;
++  GetLocalTime(&st);
++  grstRep.year = st.wYear;
++  grstRep.month = st.wMonth;
++  grstRep.day = st.wDay;
++  grstRep.hour = st.wHour;
++  grstRep.minute = st.wMinute;
++  grstRep.second = st.wSecond;
++#if GLIDE_USE_C_TRISETUP
++  grstRep.trisetup = "c";
++#else
++  grstRep.trisetup = "asm";     /* grDrawTriangle is xdrawtri.asm: not counted */
++#endif
++
++  grstRep.width = gc->state.screen_width;
++  grstRep.height = gc->state.screen_height;
++  grstRep.bpp = (unsigned long) gc->grPixelSize * 8;
++  grstRep.aaSamples = (unsigned long) gc->grPixelSample;
++  grstRep.chips = gc->chipCount;
++  grstRep.sli = gc->sliCount;
++  grstRep.buffers = gc->state.num_buffers;
++  grstRep.refreshHz = grstRefreshHz(gc->grSstRefresh);
++  grstRep.fifoSize = gc->cmdTransportInfo.fifoSize;
++
++  grstTick0 = GetTickCount();
++  grstQ0 = grstQpcNow();
++  grstT0 = _grStats.tscOk ? grst_rdtsc() : 0;
++  grst_session_start(&_grStats, (grst_uptr) gc->cmdTransportInfo.fifoPtr, grstT0);
++
++  /* [retro3dfx PIXSTATS] the pixel counters' first read: the base every
++   * counted swap's read is counted from */
++  grstRep.samplesPerChip = (unsigned long) gc->grSamplesPerChip;
++  if (grstPixOff()) {
++    _grStats.pixMode = GRST_PIXM_OFF;
++  } else {
++    const unsigned int chips = grstPixChips(gc);
++
++    if (!chips) {
++      _grStats.pixMode = GRST_PIXM_NOREGS;
++    } else {
++      unsigned long raw[GRST_PIX_CHIPS][GRST_PIX_REGS];
++
++      grstPixRaw(gc, chips, raw);
++      grst_pix_start(&_grStats, chips, raw, grstT0,
++                     (_grStats.tscOk && grstRep.tscHz)
++                     ? grst_muldiv(grstRep.tscHz, GRST_PIX_SAFE_US, 1000000) : 0);
++    }
++  }
++
++  grstFile = f;
++  _grStatsGC = gc;
++  _grStatsOn = 1;
++}
++
++/* grSstWinClose ("close"), before the close's own flush and idle wait - gc
++ * may be any pointer the app passed, it is only compared - and the start of
++ * grSstWinOpenExt ("reopen"), before the open re-inits the FIFO pointer. */
++void
++_grStatsClose(GrGC *gc, const char *end)
++{
++  if (_grStatsOn && gc && gc == _grStatsGC)
++    grstFinish(end, 0);
++}
++
++/* grDrawTriangle while a session is counted: the setup call it makes when
++ * off, then what the proc's answer (sent / zero area / backfacing) and the
++ * proc's own lost-context test, read before the call as the proc reads it,
++ * say happened. Another GC's triangle is drawn and not counted. */
++void
++_grStatsDrawTriangle(GrGC *gc, const void *a, const void *b, const void *c)
++{
++  int   lostFlag = 0;
++  int   lost;
++  FxI32 r;
++
++  if (gc != _grStatsGC) {
++    TRISETUP(a, b, c);
++    return;
++  }
++#ifdef GLIDE_ALT_TAB
++  /* GR_BEGIN_NOFIFOCHECK_RET's test in internal_trisetup */
++  lostFlag = !gc->windowed && gc->lostContext && *gc->lostContext;
++#endif
++  lost = grst_context_lost(gc->contextP, lostFlag);
++  r = TRISETUP(a, b, c);
++  grst_tri_result(&_grStats, r, lost, gc->state.vData.vSize);
++}
++
++/* grBufferSwap, after its swap-pending throttle (spins = its swapSpins, the
++ * throttle entered at _grStats.swapT0), in a counted session on its GC: the
++ * frame ends. */
++void
++_grStatsSwapEnd(GrGC *gc, unsigned long spins)
++{
++  const grst_u64 now = GRST_TSC();
++
++  grst_swap_wait(&_grStats, now - _grStats.swapT0, spins);
++  /* [retro3dfx PIXSTATS] the pixel counters, read before the frame boundary's
++   * snapshot so the steady run's differences hold them */
++  if (_grStats.pixMode == GRST_PIXM_ON) {
++    unsigned long raw[GRST_PIX_CHIPS][GRST_PIX_REGS];
++
++    grstPixRaw(gc, _grStats.pixChips, raw);
++    grst_pix_read(&_grStats, raw, now);
++  }
++  grst_frame_end(&_grStats, (grst_uptr) gc->cmdTransportInfo.fifoPtr, now);
++}
++
++/* DllMain DLL_PROCESS_DETACH, before grGlideShutdown closes what is open.
++ * processExit: lpReserved was set - the process is exiting, other threads
++ * are gone wherever they stood. */
++void
++_grStatsDetach(int processExit)
++{
++  if (_grStatsOn && _grStatsGC)
++    grstFinish("detach", processExit);
++}
++
++#endif /* GLIDE_STATS */
+diff --git a/glide3x/h5/glide3/src/gstats.h b/glide3x/h5/glide3/src/gstats.h
+new file mode 100644
+index 0000000..dca9a11
+--- /dev/null
++++ b/glide3x/h5/glide3/src/gstats.h
+@@ -0,0 +1,1245 @@
++/*
++** gstats.h - [retro3dfx STATS] per-session statistics, FX_GLIDE_STATS=<file>
++**
++** Clean-room lane (voodoo-cleanroom h5 Glide). For one fullscreen session -
++** a successful grSstWinOpen to its grSstWinClose - Glide counts what it hands
++** the card and how long it waits for it, and appends ONE line of JSON to the
++** file FX_GLIDE_STATS names (gstats.c). Absent or empty: off, and nothing
++** here runs.
++**
++** Why: Quake III "demo four" at 1024x768x32 on the V5 6000 sampled ~17% of
++** the render thread inside Glide waiting on the card (FIFO full, status
++** reads, the swap queue). Whether fewer command bytes per triangle, fewer
++** redundant register writes or fewer texture downloads inside timed frames
++** is the lever needs numbers per frame, not samples.
++**
++** The line holds the whole session's totals and, as "steady", the same
++** metrics over the session's longest run of frames WITHOUT a texel download:
++** a session also spans the menu and the level load, whose texture uploads
++** fill the same command FIFO, so the whole-session per-frame averages are not
++** the timed frames' (in a Quake III timedemo the longest download-free run is
++** the demo itself - the uploads end before it, and the main menu drawn after
++** it may upload again).
++**
++** OFF: the session hooks (grSstWinOpenExt's start and end, grSstWinClose,
++** DLL_PROCESS_DETACH) are a call that returns at once - the end of the
++** process's first successful open reads the environment - and every other
++** hook site is `if (GR_STATS_GC(gc))` (grDrawTriangle's `if
++** (GR_STATS_ON())`): one test of the global word _grStatsOn, hinted
++** not-taken; the comparison with the counted GC is made only after it
++** passed. _grStatsOn is nonzero only between a successful grSstWinOpen and its
++** grSstWinClose, and only in a process whose environment had FX_GLIDE_STATS
++** set at its first grSstWinOpen. Nothing the hooks guard writes a register, a
++** FIFO word or Glide state. Everything is under `#if GLIDE_STATS` (the mingw
++** Win32 build); elsewhere it compiles away.
++**
++** ON: only the GC whose open started the session is counted (_grStatsGC): a
++** second board, a windowed or a surface context in the same process adds
++** nothing, its FIFO wraps included.
++**
++** This header is Win32-free and Glide-free on purpose: retro-agent's
++** tests/native/test_glide_stats.c compiles it on the Linux host (the FIFO
++** byte accounting across a wrap, the per-path triangle partition, the
++** per-frame texture bookkeeping, the steady run and the JSON line). The parts
++** that need Windows or the GC live in gstats.c and at the hook sites. The
++** formatter (GRST_IMPLEMENTATION) uses no printf: every number is converted
++** here, so the line is identical on the host and in the DLL and needs no
++** import.
++**
++** PIXELS ([retro3dfx PIXSTATS]): the card's own pixel counters - the five
++** 24-bit registers grGet(GR_STATS_PIXELS_IN / _CHROMA_FAIL / _DEPTHFUNC_FAIL
++** / _AFUNC_FAIL / _OUT) reads (SstRegs.stats: fbiPixelsIn, fbiChromaFail,
++** fbiZfuncFail, fbiAfuncFail, fbiPixelsOut) - on EVERY chip, read when the
++** session starts and at every counted swap, and nowhere else. The line's
++** "pixels" block holds their totals and per-frame averages, z_fail/pixels_in
++** and pixels_in per screen sample: how much of the fill the card spends on
++** pixels the depth test then throws away, which is the most any culling of
++** hidden geometry could save. The counters are never reset (grReset's reset
++** is a nopCMD queued in the FIFO, which the card reaches only after the
++** frames still queued, while a register read returns at once: read-and-reset
++** would lose every count made between the two); each read adds the advance
++** since the last one, modulo 2^24. FX_GLIDE_STATS_PIXELS=0 leaves the
++** registers alone ("pixels":{"sampled":false,...}). Reading a register writes
++** nothing either: the OFF path above is unchanged.
++*/
++#ifndef __GSTATS_H__
++#define __GSTATS_H__
++
++/* Compiled in for the mingw Win32 build only; elsewhere every hook site is
++ * preprocessed away (the hooks need rdtsc and the Win32 glue in gstats.c). */
++#ifndef GLIDE_STATS
++#if defined(__GNUC__) && defined(_WIN32) && !defined(DRI_BUILD)
++#define GLIDE_STATS 1
++#else
++#define GLIDE_STATS 0
++#endif
++#endif
++
++#if defined(_MSC_VER) || defined(__WATCOMC__)
++typedef unsigned __int64 grst_u64;
++#else
++typedef unsigned long long grst_u64;
++#endif
++/* A FIFO address. Glide is a 32-bit DLL, where unsigned long holds a
++ * pointer; so it does on the LP64 host the test runs on. */
++typedef unsigned long grst_uptr;
++
++#if defined(__GNUC__)
++#define GRST_INLINE static __inline__
++#elif defined(_MSC_VER)
++#define GRST_INLINE static __inline
++#else
++#define GRST_INLINE static
++#endif
++
++/* grDrawVertexArray modes (glide.h). gstats.c checks each against glide.h
++ * at compile time, so this mirror cannot drift. */
++#define GRST_MODE_POINTS                  0
++#define GRST_MODE_LINE_STRIP              1
++#define GRST_MODE_LINES                   2
++#define GRST_MODE_POLYGON                 3
++#define GRST_MODE_TRIANGLE_STRIP          4
++#define GRST_MODE_TRIANGLE_FAN            5
++#define GRST_MODE_TRIANGLES               6
++#define GRST_MODE_TRIANGLE_STRIP_CONTINUE 7
++#define GRST_MODE_TRIANGLE_FAN_CONTINUE   8
++
++/* The [retro3dfx G3] wedge bound of the FIFO, swap and idle waits. */
++#define GRST_WEDGE_POLLS 4000000UL
++
++/* _grDrawVertexList's packet: at most 15 vertices behind one header dword */
++#define GRST_VLIST_MAX_VERTS 15UL
++
++/* [retro3dfx PIXSTATS] A chip's pixel counters, SstRegs.stats in register
++ * order. What each counts is 3dfx's definition (h3regs.h; Glide's test25
++ * and MesaFX's fxapi.c decompose them the same way): */
++#define GRST_PIX_IN     0   /* fbiPixelsIn: pixels the triangle walker sent down the pipeline (not buffer clears) */
++#define GRST_PIX_CHROMA 1   /* fbiChromaFail: pixels the chroma-key test rejected */
++#define GRST_PIX_Z      2   /* fbiZfuncFail: pixels the depth test rejected - drawn, then thrown away */
++#define GRST_PIX_A      3   /* fbiAfuncFail: pixels the alpha test rejected */
++#define GRST_PIX_OUT    4   /* fbiPixelsOut: pixels written to a colour buffer, buffer clears and LFB writes through the pipeline included */
++#define GRST_PIX_REGS   5
++#define GRST_PIX_MASK   0x00FFFFFFUL  /* each register is 24 bits */
++/* a Napalm board: the master and at most three slaves (gc->slaveSstRegs) */
++#define GRST_PIX_CHIPS  4
++/* A chip's pixel pipeline takes at most 2 pixels a clock; at <= 200 MHz a
++ * 24-bit counter needs >= 41.9 ms to come round. Reads closer together than
++ * this cannot have missed a wrap; reads further apart are counted in
++ * GRST_PX_UNSURE ("wrap_unsure"): there a whole 2^24 may be missing. */
++#define GRST_PIX_SAFE_US 40000UL
++/* GrStatsState.pixMode: whether the session read the counters */
++#define GRST_PIXM_NONE   0  /* not set up: the line has no "pixels" block */
++#define GRST_PIXM_ON     1  /* read at the session's start and at every counted swap */
++#define GRST_PIXM_OFF    2  /* FX_GLIDE_STATS_PIXELS=0: the registers were left alone */
++#define GRST_PIXM_NOREGS 3  /* the GC had no 3D register mapping to read */
++/* What the summed counters cover, said in the line ("scope"). */
++#define GRST_PIX_SCOPE "every chip summed: a chip counts what it rasterizes " \
++  "(SLI: its own bands of lines; AA: its own samples of every pixel); " \
++  "by_chip[0] is the master, the only chip grGet(GR_STATS_PIXELS_*) reads"
++
++enum {
++  GRST_FRAMES = 0,      /* buffer swaps (fullscreen grBufferSwap) */
++
++  /* Triangles, by the path that handed them to the setup code. */
++  GRST_TRI_DT,          /* into grDrawTriangle, the GR_TRIANGLES array loops included */
++  GRST_TRI_ARRAY,       /* GR_TRIANGLES vertex arrays; each goes through grDrawTriangle */
++  GRST_TRI_STRIP,       /* GR_TRIANGLE_STRIP and _CONTINUE */
++  GRST_TRI_FAN,         /* GR_TRIANGLE_FAN and _CONTINUE */
++  GRST_TRI_POLY,        /* GR_POLYGON, drawn as a fan */
++  GRST_TRI_AA,          /* grAADrawTriangle, antialiased GR_TRIANGLES arrays */
++  GRST_TRI_LOST,        /* grDrawTriangle while the context was lost: nothing written */
++  GRST_CULL_BACK,       /* discarded by Glide's own culling: backfacing */
++  GRST_CULL_ZERO,       /* discarded by Glide's own culling: zero area */
++  GRST_VERTS,           /* vertices written in triangle packets */
++  GRST_TRI_PKTS,        /* triangle packets (packet 3) written */
++  GRST_VTX_BYTES,       /* bytes of those packets, header dwords included */
++  GRST_POINTS,          /* points submitted */
++  GRST_LINES,           /* line segments submitted */
++
++  /* The command FIFO. */
++  GRST_FIFO_WRAPS,      /* write pointer back to the start (MakeRoom) */
++  GRST_FIFO_BACKWARDS,  /* write pointer found BEHIND its mark: bytes lost - must be 0 */
++  GRST_ROOM_WAITS,      /* MakeRoom found too little room and polled the read pointer */
++  GRST_ROOM_SPINS,      /*   ... and the first poll was not enough: the CPU spun */
++  GRST_ROOM_POLLS,      /* read-pointer polls (every chip's read pointer + status) */
++  GRST_ROOM_CYC,        /* rdtsc cycles spent in that loop */
++  GRST_ROOM_WEDGE,      /* [retro3dfx G3] FIFO WEDGE-BREAKs taken */
++
++  /* grBufferSwap's swap-pending throttle (_grBufferNumPending loop). */
++  GRST_SWAP_WAITS,      /* frames whose throttle spun (first answer over the limit) */
++  GRST_SWAP_POLLS,      /* _grBufferNumPending calls made by the throttle */
++  GRST_SWAP_CYC,        /* rdtsc cycles in the throttle */
++  GRST_SWAP_WEDGE,      /* [retro3dfx G3b] swap-pending WEDGE-BREAKs taken */
++
++  /* grFinish's idle wait (grLfbLock/grLfbUnlock call it too). */
++  GRST_IDLE_WAITS,      /* fullscreen grFinish idle waits */
++  GRST_IDLE_BUSY,       /* status reads in them that still said busy */
++  GRST_IDLE_CYC,        /* rdtsc cycles in them */
++  GRST_IDLE_WEDGE,      /* [retro3dfx G3] idle-wait bounds hit */
++
++  /* Texture downloads: calls per entry point (a nested call counts at each
++   * entry it passes: grTexDownloadMipMap calls grTexDownloadMipMapLevel per
++   * level, which calls grTexDownloadMipMapLevelPartial). */
++  GRST_TEX_MIPMAP,      /* grTexDownloadMipMap */
++  GRST_TEX_LEVEL,       /* grTexDownloadMipMapLevel */
++  GRST_TEX_PARTIAL,     /* grTexDownloadMipMapLevelPartial */
++  GRST_TEX_ROWEXT,      /* grTexDownloadMipMapLevelPartialRowExt */
++  GRST_TEX_TABLE,       /* grTexDownloadTable */
++  GRST_TEX_TABLE_PART,  /* grTexDownloadTablePartial */
++  GRST_TEX_TABLE_EXT,   /* grTexDownloadTableExt */
++  GRST_TEX_TABLE_PEXT,  /* grTexDownloadTablePartialExt */
++  GRST_TEX_TILED,       /* level downloads that took the tiled (surface) path: bytes not counted */
++  GRST_TEX_BYTES,       /* texel bytes written (linear path), as Glide's own texBytes */
++  GRST_TABLE_LOADS,     /* palette and NCC table loads, from any entry point */
++  GRST_TABLE_BYTES,     /* their bytes */
++  GRST_TEX_FRAMES,      /* frames in which a texel download happened */
++
++  GRST_VALIDATE,        /* _grValidateState calls */
++  GRST_VALIDATE_REGS,   /* registers in its fbzColorPath..chromaRange state packet */
++  GRST_STATUS,          /* _grSstStatus calls (each reads every chip's status register) */
++  GRST_LFB_LOCKS,       /* grLfbLock calls */
++
++  /* [retro3dfx PIXSTATS] the pixel counters: every read chip's advance,
++   * summed - GRST_PX_IN + GRST_PIX_xxx - and the reads themselves. */
++  GRST_PX_IN,           /* fbiPixelsIn */
++  GRST_PX_CHROMA,       /* fbiChromaFail */
++  GRST_PX_Z,            /* fbiZfuncFail */
++  GRST_PX_A,            /* fbiAfuncFail */
++  GRST_PX_OUT,          /* fbiPixelsOut */
++  GRST_PX_READS,        /* counted swaps that read them */
++  GRST_PX_UNSURE,       /* of those, read over GRST_PIX_SAFE_US after the one before */
++  GRST_PX_RESETS,       /* grReset(GR_STATS_PIXELS) calls by the app: each spoils the interval its reset lands in */
++
++  GRST_N
++};
++
++/* GRST_PX_IN + GRST_PIX_xxx is that register's counter */
++typedef char grst_px_order_pin[(GRST_PX_CHROMA - GRST_PX_IN == GRST_PIX_CHROMA &&
++                                GRST_PX_Z - GRST_PX_IN == GRST_PIX_Z &&
++                                GRST_PX_A - GRST_PX_IN == GRST_PIX_A &&
++                                GRST_PX_OUT - GRST_PX_IN == GRST_PIX_OUT &&
++                                GRST_PIX_OUT + 1 == GRST_PIX_REGS) ? 1 : -1];
++
++/* The counters at a frame boundary (the end of a grBufferSwap). */
++typedef struct {
++  grst_u64  frame;           /* frames completed (c[GRST_FRAMES]) */
++  grst_u64  fifo;            /* command FIFO bytes written by then */
++  grst_u64  tsc;             /* rdtsc then; 0 without a TSC */
++  grst_u64  c[GRST_N];
++} grst_snap;
++
++typedef struct {
++  grst_u64  c[GRST_N];
++
++  /* Command FIFO bytes = fifoBanked + (write pointer - fifoMark). */
++  grst_u64  fifoBanked;      /* what the pointer advanced in passes ended by a wrap */
++  grst_uptr fifoMark;        /* where the current pass started */
++
++  /* Texel downloads of the frame in progress. */
++  grst_u64  frameTexOps;
++  grst_u64  frameTexBytes;
++  grst_u64  texLastFrame;    /* 1-based frame of the last texel download, 0 = none */
++  grst_u64  texMaxFrameBytes;
++
++  /* The steady run: the longest run of whole frames with no texel download.
++   * runStart: the end of the last frame that had one (or the session start);
++   * last: the end of the last frame; bestStart..bestEnd: the longest run
++   * closed so far (none while bestEnd.frame == bestStart.frame). */
++  grst_snap runStart, last, bestStart, bestEnd;
++
++  /* Scratch of the wait hooks (MakeRoom, grBufferSwap, grFinish): their
++   * rdtsc at entry, and MakeRoom's gc->stats.fifoStalls at entry. Written
++   * only by a hook that is counting, so the off path keeps no live local. */
++  grst_u64  roomT0, swapT0, idleT0;
++  unsigned long roomStalls0;
++
++  int       tscOk;           /* rdtsc may be executed (CPUID's TSC bit, seen at open) */
++
++  /* [retro3dfx PIXSTATS] the pixel counters (grst_pix_*). */
++  int           pixMode;                                 /* GRST_PIXM_* */
++  unsigned int  pixChips;                                /* chips read; 0 unless pixMode is ON */
++  unsigned long pixLast[GRST_PIX_CHIPS][GRST_PIX_REGS];  /* each register as last read, 24 bits */
++  grst_u64      pixChip[GRST_PIX_CHIPS][GRST_PIX_REGS];  /* each chip's advance, the session's */
++  grst_u64      pixLastTsc;                              /* rdtsc at the last read; 0 = none */
++  grst_u64      pixSafeCyc;                              /* GRST_PIX_SAFE_US in rdtsc cycles; 0 = unknown */
++} GrStatsState;
++
++/* rdtsc. Executed only when tscOk says the CPU has one. */
++#if defined(__GNUC__) && (defined(__i386__) || defined(__x86_64__))
++GRST_INLINE grst_u64
++grst_rdtsc(void)
++{
++  unsigned int lo, hi;
++  __asm__ __volatile__("rdtsc" : "=a"(lo), "=d"(hi));
++  return ((grst_u64) hi << 32) | lo;
++}
++#else
++GRST_INLINE grst_u64
++grst_rdtsc(void)
++{
++  return 0;
++}
++#endif
++
++/* --------------------------------------------------------------------------
++ * Command FIFO byte accounting.
++ *
++ * Nothing is added per FIFO write: the session marks the write pointer at
++ * open, MakeRoom banks the distance it advanced each time it wraps it back to
++ * fifoStart, and the end adds the last pass. The total is therefore exact
++ * however many times the 1 MB ring wrapped.
++ * -------------------------------------------------------------------------- */
++GRST_INLINE void
++grst_fifo_start(GrStatsState *s, grst_uptr ptr)
++{
++  s->fifoBanked = 0;
++  s->fifoMark = ptr;
++}
++
++/* Bytes from mark to cur in one pass. A pointer BEHIND its mark breaks the
++ * accounting's one assumption; it is counted (GRST_FIFO_BACKWARDS, reported)
++ * and adds nothing, never an unsigned wrap of ~4 GB. */
++GRST_INLINE grst_u64
++grst_fifo_span(GrStatsState *s, grst_uptr mark, grst_uptr cur)
++{
++  if (cur >= mark)
++    return (grst_u64) (cur - mark);
++  s->c[GRST_FIFO_BACKWARDS]++;
++  return 0;
++}
++
++/* MakeRoom is about to set the write pointer back to fifoStart. ptr is the
++ * pointer after the jump packet was written; unadvanced = jump bytes written
++ * WITHOUT advancing it (the autoBump branch stores its one dword at fifoPtr). */
++GRST_INLINE void
++grst_fifo_wrap(GrStatsState *s, grst_uptr ptr, unsigned long unadvanced,
++               grst_uptr start)
++{
++  s->fifoBanked += grst_fifo_span(s, s->fifoMark, ptr) + unadvanced;
++  s->fifoMark = start;
++  s->c[GRST_FIFO_WRAPS]++;
++}
++
++/* Bytes written since grst_fifo_start, the write pointer now at cur. */
++GRST_INLINE grst_u64
++grst_fifo_total(GrStatsState *s, grst_uptr cur)
++{
++  return s->fifoBanked + grst_fifo_span(s, s->fifoMark, cur);
++}
++
++/* The same, for a frame-boundary snapshot: no side effect (a pointer behind
++ * its mark is counted once, by the session's grst_fifo_total at the end). */
++GRST_INLINE grst_u64
++grst_fifo_peek(const GrStatsState *s, grst_uptr cur)
++{
++  return s->fifoBanked + ((cur >= s->fifoMark) ? (grst_u64) (cur - s->fifoMark) : 0);
++}
++
++/* --------------------------------------------------------------------------
++ * Triangles.
++ * -------------------------------------------------------------------------- */
++
++/* Whether grDrawTriangle's setup proc will find the context lost and write
++ * nothing: Glide already knows it (contextP false - grSelectContext then
++ * installs the null procs) or lostFlag, the test the proc itself makes at its
++ * start (GR_BEGIN_NOFIFOCHECK_RET under GLIDE_ALT_TAB: a fullscreen GC whose
++ * *lostContext is set - contextP is refreshed only by MakeRoom and
++ * grSelectContext, neither of which runs while nothing can be written, so it
++ * stays true through an alt-tab). The caller reads both BEFORE the call, as
++ * the proc does. */
++GRST_INLINE int
++grst_context_lost(int contextP, int lostFlag)
++{
++  return !contextP || lostFlag;
++}
++
++/* grDrawTriangle's call of the setup proc returned r: 1 sent (3 vertices in
++ * one packet), 0 zero area, -1 backfacing (gxdraw.c internal_trisetup /
++ * _grTriCull; the clip-space proc always sends). lost (grst_context_lost):
++ * the proc wrote nothing and answered 0 - that is not a cull. vsize: bytes a
++ * vertex takes in the packet (gc->state.vData.vSize). */
++GRST_INLINE void
++grst_tri_result(GrStatsState *s, long r, int lost, unsigned long vsize)
++{
++  s->c[GRST_TRI_DT]++;
++  if (lost) {
++    s->c[GRST_TRI_LOST]++;
++    return;
++  }
++  if (r > 0) {
++    s->c[GRST_VERTS] += 3;
++    s->c[GRST_TRI_PKTS]++;
++    s->c[GRST_VTX_BYTES] += 4 + 3 * (grst_u64) vsize;
++  } else if (r == 0) {
++    s->c[GRST_CULL_ZERO]++;
++  } else {
++    s->c[GRST_CULL_BACK]++;
++  }
++}
++
++/* n vertices through _grDrawVertexList: packets of at most 15 behind one
++ * header dword each. */
++GRST_INLINE void
++grst_vlist(GrStatsState *s, unsigned long n, unsigned long vsize)
++{
++  const unsigned long pkts = n / GRST_VLIST_MAX_VERTS + ((n % GRST_VLIST_MAX_VERTS) != 0);
++
++  s->c[GRST_VERTS] += n;
++  s->c[GRST_TRI_PKTS] += pkts;
++  s->c[GRST_VTX_BYTES] += (grst_u64) pkts * 4 + (grst_u64) n * vsize;
++}
++
++/* grDrawVertexArray(Contiguous)(mode, count): what its switch hands on.
++ * count is the API's FxU32 as a signed value, as the code below it treats it
++ * (_grDrawVertexList loops while count > 0, the GR_TRIANGLES loop while
++ * (int)Count >= 3). aa: the antialiased-triangles mode is on, so GR_TRIANGLES
++ * goes to _grAADrawTriangles and not through grDrawTriangle. Triangles of the
++ * GR_TRIANGLES array are counted here by path only: their vertices and culls
++ * are counted by grDrawTriangle, which each one passes through. */
++GRST_INLINE void
++grst_vertex_array(GrStatsState *s, unsigned long mode, long count,
++                  unsigned long vsize, int aa)
++{
++  unsigned long n;
++
++  if (count <= 0)
++    return;
++  n = (unsigned long) count;
++  switch (mode) {
++  case GRST_MODE_POINTS:
++    s->c[GRST_POINTS] += n;
++    break;
++  case GRST_MODE_LINE_STRIP:
++    s->c[GRST_LINES] += n - 1;
++    break;
++  case GRST_MODE_LINES:
++    s->c[GRST_LINES] += n / 2;
++    break;
++  case GRST_MODE_POLYGON:
++    if (n >= 3) s->c[GRST_TRI_POLY] += n - 2;
++    grst_vlist(s, n, vsize);
++    break;
++  case GRST_MODE_TRIANGLE_STRIP:
++    if (n >= 3) s->c[GRST_TRI_STRIP] += n - 2;
++    grst_vlist(s, n, vsize);
++    break;
++  case GRST_MODE_TRIANGLE_FAN:
++    if (n >= 3) s->c[GRST_TRI_FAN] += n - 2;
++    grst_vlist(s, n, vsize);
++    break;
++  case GRST_MODE_TRIANGLE_STRIP_CONTINUE:
++    s->c[GRST_TRI_STRIP] += n;
++    grst_vlist(s, n, vsize);
++    break;
++  case GRST_MODE_TRIANGLE_FAN_CONTINUE:
++    s->c[GRST_TRI_FAN] += n;
++    grst_vlist(s, n, vsize);
++    break;
++  case GRST_MODE_TRIANGLES:
++    if (aa)
++      s->c[GRST_TRI_AA] += n / 3;
++    else
++      s->c[GRST_TRI_ARRAY] += n / 3;
++    break;
++  default:
++    break;
++  }
++}
++
++/* --------------------------------------------------------------------------
++ * Waits.
++ * -------------------------------------------------------------------------- */
++
++/* MakeRoom's read-pointer loop polled `polls` times: its always-on
++ * gc->stats.fifoStalls counts every poll but the one that ends in the
++ * [retro3dfx G3] WEDGE-BREAK (that iteration breaks before the increment), so
++ * the hook passes the counter's advance plus one for a wedge-break. */
++GRST_INLINE unsigned long
++grst_room_polls(unsigned long stallsAdvance, int wedged)
++{
++  return stallsAdvance + (wedged ? 1UL : 0UL);
++}
++
++/* One pass through MakeRoom's read-pointer loop: polls iterations, cycles
++ * long, wedged when it ended in the [retro3dfx G3] WEDGE-BREAK. */
++GRST_INLINE void
++grst_room_wait(GrStatsState *s, grst_u64 cycles, unsigned long polls, int wedged)
++{
++  s->c[GRST_ROOM_WAITS]++;
++  if (polls > 1) s->c[GRST_ROOM_SPINS]++;
++  s->c[GRST_ROOM_POLLS] += polls;
++  s->c[GRST_ROOM_CYC] += cycles;
++  if (wedged) s->c[GRST_ROOM_WEDGE]++;
++}
++
++/* grBufferSwap's throttle: `while (_grBufferNumPending() > limit)` with
++ * spins = its swapSpins. A normal exit made spins + 1 calls; the
++ * WEDGE-BREAK leaves after spins calls. */
++GRST_INLINE void
++grst_swap_wait(GrStatsState *s, grst_u64 cycles, unsigned long spins)
++{
++  const int wedged = spins > GRST_WEDGE_POLLS;
++
++  s->c[GRST_SWAP_POLLS] += wedged ? spins : (grst_u64) spins + 1;
++  if (spins) s->c[GRST_SWAP_WAITS]++;
++  s->c[GRST_SWAP_CYC] += cycles;
++  if (wedged) s->c[GRST_SWAP_WEDGE]++;
++}
++
++/* grFinish's idle wait: busy = its busyPolls (status reads that said busy). */
++GRST_INLINE void
++grst_idle_wait(GrStatsState *s, grst_u64 cycles, unsigned long busy)
++{
++  s->c[GRST_IDLE_WAITS]++;
++  s->c[GRST_IDLE_BUSY] += busy;
++  s->c[GRST_IDLE_CYC] += cycles;
++  if (busy > GRST_WEDGE_POLLS) s->c[GRST_IDLE_WEDGE]++;
++}
++
++/* --------------------------------------------------------------------------
++ * Texture downloads, frames and the steady run.
++ * -------------------------------------------------------------------------- */
++
++/* A texel download of bytes (negative, from an inverted row range: 0). */
++GRST_INLINE void
++grst_texels(GrStatsState *s, long bytes)
++{
++  const grst_u64 b = (bytes > 0) ? (grst_u64) bytes : 0;
++
++  s->c[GRST_TEX_BYTES] += b;
++  s->frameTexOps++;
++  s->frameTexBytes += b;
++}
++
++/* A palette or NCC table load of bytes. Not a texel download: it does not
++ * mark the frame. */
++GRST_INLINE void
++grst_table(GrStatsState *s, long bytes)
++{
++  s->c[GRST_TABLE_LOADS]++;
++  s->c[GRST_TABLE_BYTES] += (bytes > 0) ? (grst_u64) bytes : 0;
++}
++
++/* Close the texel bookkeeping of frame `frame` (1-based). */
++GRST_INLINE void
++grst_frame_tex_close(GrStatsState *s, grst_u64 frame)
++{
++  if (s->frameTexOps) {
++    s->c[GRST_TEX_FRAMES]++;
++    s->texLastFrame = frame;
++    if (s->frameTexBytes > s->texMaxFrameBytes)
++      s->texMaxFrameBytes = s->frameTexBytes;
++    s->frameTexOps = 0;
++    s->frameTexBytes = 0;
++  }
++}
++
++/* The counters now, the write pointer at fifoPtr, rdtsc tsc. */
++GRST_INLINE void
++grst_snap_take(const GrStatsState *s, grst_snap *d, grst_uptr fifoPtr, grst_u64 tsc)
++{
++  int i;
++
++  d->frame = s->c[GRST_FRAMES];
++  d->fifo = grst_fifo_peek(s, fifoPtr);
++  d->tsc = tsc;
++  for (i = 0; i < GRST_N; i++)
++    d->c[i] = s->c[i];
++}
++
++/* The download-free run runStart..last is over: kept if it is the longest. */
++GRST_INLINE void
++grst_run_close(GrStatsState *s)
++{
++  if (s->last.frame > s->runStart.frame &&
++      s->last.frame - s->runStart.frame > s->bestEnd.frame - s->bestStart.frame) {
++    s->bestStart = s->runStart;
++    s->bestEnd = s->last;
++  }
++}
++
++/* The session starts: the write pointer at fifoPtr, rdtsc tsc (0 without
++ * one). The counters must be zero. */
++GRST_INLINE void
++grst_session_start(GrStatsState *s, grst_uptr fifoPtr, grst_u64 tsc)
++{
++  grst_fifo_start(s, fifoPtr);
++  grst_snap_take(s, &s->runStart, fifoPtr, tsc);
++  s->last = s->runStart;
++  s->bestStart = s->runStart;
++  s->bestEnd = s->runStart;
++}
++
++/* grBufferSwap: the frame in progress ends (its swap-throttle wait already
++ * added), the write pointer at fifoPtr, rdtsc tsc. A frame that had a texel
++ * download ends the download-free run before it and starts the next one. */
++GRST_INLINE void
++grst_frame_end(GrStatsState *s, grst_uptr fifoPtr, grst_u64 tsc)
++{
++  const int texFrame = s->frameTexOps != 0;
++
++  s->c[GRST_FRAMES]++;
++  grst_frame_tex_close(s, s->c[GRST_FRAMES]);
++  if (texFrame) {
++    grst_run_close(s);                  /* it ended with the frame before this */
++    grst_snap_take(s, &s->runStart, fifoPtr, tsc);
++    s->last = s->runStart;
++  } else {
++    grst_snap_take(s, &s->last, fifoPtr, tsc);
++  }
++}
++
++/* The session ends: texel downloads after the last swap belong to frame
++ * frames + 1, which never got its swap; the run in progress ends with the
++ * last whole frame. */
++GRST_INLINE void
++grst_session_end(GrStatsState *s)
++{
++  grst_frame_tex_close(s, s->c[GRST_FRAMES] + 1);
++  grst_run_close(s);
++}
++
++/* --------------------------------------------------------------------------
++ * [retro3dfx PIXSTATS] The pixel counters.
++ *
++ * Read at the session's start (the base) and at every counted swap, after
++ * the swap throttle and before the frame-end snapshot, so the steady run's
++ * differences include them. Never reset: a read returns the register at once
++ * while a reset (nopCMD bit 0) is a FIFO packet the card reaches only after
++ * the work still queued, so read-then-reset would drop every count made
++ * between the two. Each read adds the advance since the previous read. The
++ * card runs behind the CPU (at most the swap-pending count of frames), so a
++ * frame's read holds part of the frames before it - the per-frame averages
++ * and the totals between two reads are exact, a single frame's split is not.
++ * -------------------------------------------------------------------------- */
++
++/* A register's advance from `last` to `now`, both as read: 24 bits, never
++ * reset here, so a value below the last is a wrap. One wrap is seen; two are
++ * not (GRST_PX_UNSURE counts the intervals long enough to hold two). */
++GRST_INLINE unsigned long
++grst_pix_delta(unsigned long last, unsigned long now)
++{
++  return ((now & GRST_PIX_MASK) - (last & GRST_PIX_MASK)) & GRST_PIX_MASK;
++}
++
++/* The session's first read: raw[chip][GRST_PIX_xxx] on `chips` chips
++ * (0: none could be read - the line says so), rdtsc tsc (0 = none), safeCyc =
++ * GRST_PIX_SAFE_US in rdtsc cycles (0 = unknown: "wrap_unsure" is null). */
++GRST_INLINE void
++grst_pix_start(GrStatsState *s, unsigned int chips,
++               unsigned long raw[][GRST_PIX_REGS], grst_u64 tsc, grst_u64 safeCyc)
++{
++  unsigned int k, r;
++
++  if (chips > GRST_PIX_CHIPS)
++    chips = GRST_PIX_CHIPS;
++  s->pixMode = chips ? GRST_PIXM_ON : GRST_PIXM_NOREGS;
++  s->pixChips = chips;
++  for (k = 0; k < chips; k++) {
++    for (r = 0; r < GRST_PIX_REGS; r++) {
++      s->pixLast[k][r] = raw[k][r] & GRST_PIX_MASK;
++      s->pixChip[k][r] = 0;
++    }
++  }
++  s->pixLastTsc = tsc;
++  s->pixSafeCyc = safeCyc;
++}
++
++/* A counted swap's read: raw[chip][GRST_PIX_xxx] for the session's chips,
++ * rdtsc tsc. Every register's advance goes to its chip and to the board's
++ * sum; a read too long after the one before (or an rdtsc that went
++ * backwards) is counted as unsure. Does nothing unless the session's first
++ * read was taken. */
++GRST_INLINE void
++grst_pix_read(GrStatsState *s, unsigned long raw[][GRST_PIX_REGS], grst_u64 tsc)
++{
++  unsigned int k, r;
++
++  if (s->pixMode != GRST_PIXM_ON)
++    return;
++  for (k = 0; k < s->pixChips; k++) {
++    for (r = 0; r < GRST_PIX_REGS; r++) {
++      const unsigned long now = raw[k][r] & GRST_PIX_MASK;
++      const unsigned long d = grst_pix_delta(s->pixLast[k][r], now);
++
++      s->pixLast[k][r] = now;
++      s->pixChip[k][r] += d;
++      s->c[GRST_PX_IN + r] += d;
++    }
++  }
++  s->c[GRST_PX_READS]++;
++  if (s->pixSafeCyc && tsc && s->pixLastTsc && tsc - s->pixLastTsc > s->pixSafeCyc)
++    s->c[GRST_PX_UNSURE]++;
++  s->pixLastTsc = tsc;
++}
++
++#ifdef GRST_IMPLEMENTATION
++/* ==========================================================================
++ * The environment value and the JSON line (gstats.c and the host test only).
++ * ========================================================================== */
++
++GRST_INLINE int
++grst_blank(char ch)
++{
++  return ch == ' ' || ch == '\t' || ch == '\r' || ch == '\n';
++}
++
++/* FX_GLIDE_STATS's value as a file name: blanks around it and one pair of
++ * surrounding double quotes removed - `set FX_GLIDE_STATS="C:\x.jsonl"` in a
++ * batch file keeps the quotes in the value, and no file name has them.
++ * Returns 1 with out set, 0 for an empty value (off), -1 when the name does
++ * not fit in size bytes (out is then empty). */
++GRST_INLINE int
++grst_env_path(const char *e, char *out, unsigned int size)
++{
++  const char  *p, *q;
++  unsigned int n, i;
++
++  if (!out || size == 0)
++    return -1;
++  out[0] = '\0';
++  if (!e)
++    return 0;
++  for (p = e; grst_blank(*p); p++)
++    ;
++  for (q = p; *q; q++)
++    ;
++  while (q > p && grst_blank(q[-1]))
++    q--;
++  if (q - p >= 2 && p[0] == '"' && q[-1] == '"') {
++    p++;
++    q--;
++    while (p < q && grst_blank(*p))
++      p++;
++    while (q > p && grst_blank(q[-1]))
++      q--;
++  }
++  n = (unsigned int) (q - p);
++  if (n == 0)
++    return 0;
++  if (n >= size)
++    return -1;
++  for (i = 0; i < n; i++)
++    out[i] = p[i];
++  out[n] = '\0';
++  return 1;
++}
++
++/* [retro3dfx PIXSTATS] FX_GLIDE_STATS_PIXELS's value: "0" (blanks around it
++ * allowed) leaves the pixel counters alone - 1; unset or anything else reads
++ * them - 0. */
++GRST_INLINE int
++grst_pix_env_off(const char *e)
++{
++  const char *p;
++
++  if (!e)
++    return 0;
++  for (p = e; grst_blank(*p); p++)
++    ;
++  if (*p != '0')
++    return 0;
++  for (p++; grst_blank(*p); p++)
++    ;
++  return *p == '\0';
++}
++
++/* What the session knew besides its counters. */
++typedef struct {
++  const char   *end;          /* "close", "detach" or "reopen" */
++  const char   *exe;          /* the process image's file name; NULL = unknown */
++  const char   *trisetup;     /* "c" or "asm" */
++  unsigned long pid;
++  int           year, month, day, hour, minute, second; /* local time at open; year 0 = unknown */
++  unsigned long width, height, bpp, aaSamples, chips, sli, buffers;
++  unsigned long samplesPerChip; /* gc->grSamplesPerChip ("pixels" block only) */
++  unsigned long refreshHz;    /* requested; 0 = none/unknown */
++  unsigned long fifoSize;     /* command FIFO bytes */
++  grst_u64      wallUs;       /* session wall clock, microseconds; 0 = unknown */
++  grst_u64      tscHz;        /* rdtsc rate calibrated at open against QPC; 0 = unknown */
++  grst_u64      tscHzSession; /* rdtsc delta / QPC delta over the session; 0 = unknown */
++  grst_u64      fifoBytes;    /* grst_fifo_total() at the end */
++} grst_report;
++
++/* The longest line: every counter at 2^64-1 (20 digits), the exe name all
++ * escapes (MAX_PATH x 6), the steady run - 9,993 bytes (pinned by
++ * test_glide_stats.c with 1 KB to spare); with the [retro3dfx PIXSTATS]
++ * blocks, four chips' totals included, 12,034 (test_glide_pixstats.c). */
++#define GRST_LINE_MAX 16384
++
++typedef struct {
++  char        *p;
++  unsigned int left;          /* room left, the terminating NUL included */
++  int          overflow;
++} grst_buf;
++
++static void
++grst_putc(grst_buf *b, char ch)
++{
++  if (b->left > 1) {
++    *b->p++ = ch;
++    b->left--;
++    *b->p = '\0';
++  } else {
++    b->overflow = 1;
++  }
++}
++
++static void
++grst_puts(grst_buf *b, const char *s)
++{
++  while (*s)
++    grst_putc(b, *s++);
++}
++
++static void
++grst_put_u64(grst_buf *b, grst_u64 v)
++{
++  char t[24];
++  int  i = 0;
++
++  do {
++    t[i++] = (char) ('0' + (int) (v % 10));
++    v /= 10;
++  } while (v);
++  while (i)
++    grst_putc(b, t[--i]);
++}
++
++/* v thousandths as a decimal with exactly three places: 1234 -> "1.234" */
++static void
++grst_put_milli(grst_buf *b, grst_u64 v)
++{
++  const unsigned int frac = (unsigned int) (v % 1000);
++
++  grst_put_u64(b, v / 1000);
++  grst_putc(b, '.');
++  grst_putc(b, (char) ('0' + frac / 100));
++  grst_putc(b, (char) ('0' + (frac / 10) % 10));
++  grst_putc(b, (char) ('0' + frac % 10));
++}
++
++/* A JSON string: '"' and '\' escaped, control characters as \u00XX, bytes
++ * past ASCII (an ANSI code page file name is not UTF-8) as '?'. */
++static void
++grst_put_jstr(grst_buf *b, const char *s)
++{
++  static const char hex[] = "0123456789abcdef";
++
++  grst_putc(b, '"');
++  for (; *s; s++) {
++    const unsigned char ch = (unsigned char) *s;
++    if (ch == '"' || ch == '\\') {
++      grst_putc(b, '\\');
++      grst_putc(b, (char) ch);
++    } else if (ch < 0x20) {
++      grst_puts(b, "\\u00");
++      grst_putc(b, hex[ch >> 4]);
++      grst_putc(b, hex[ch & 15]);
++    } else if (ch >= 0x80) {
++      grst_putc(b, '?');
++    } else {
++      grst_putc(b, (char) ch);
++    }
++  }
++  grst_putc(b, '"');
++}
++
++/* round(a * m / d) for m <= 10^9 with no 64-bit overflow: quotient and
++ * remainder apart, and the remainder and divisor halved together in the one
++ * case (d >= ~2^34) where r * m would not fit - only the far digits move.
++ * d = 0: 0. */
++static grst_u64
++grst_muldiv(grst_u64 a, grst_u64 m, grst_u64 d)
++{
++  grst_u64 q, r;
++
++  if (d == 0)
++    return 0;
++  q = a / d;
++  r = a % d;
++  while (r != 0 && r > (~(grst_u64) 0 - (d >> 1)) / m) {
++    r >>= 1;
++    d >>= 1;
++  }
++  return q * m + (r * m + (d >> 1)) / d;
++}
++
++static void
++grst_key(grst_buf *b, const char *name)
++{
++  grst_putc(b, ',');
++  grst_put_jstr(b, name);
++  grst_putc(b, ':');
++}
++
++static void
++grst_field_u64(grst_buf *b, const char *name, grst_u64 v)
++{
++  grst_key(b, name);
++  grst_put_u64(b, v);
++}
++
++static void
++grst_field_str(grst_buf *b, const char *name, const char *v)
++{
++  grst_key(b, name);
++  if (v)
++    grst_put_jstr(b, v);
++  else
++    grst_puts(b, "null");
++}
++
++/* "name":{"total":T,"per_frame":T/frames to three places, null with no frame} */
++static void
++grst_metric(grst_buf *b, const char *name, grst_u64 total, grst_u64 frames)
++{
++  grst_key(b, name);
++  grst_puts(b, "{\"total\":");
++  grst_put_u64(b, total);
++  grst_puts(b, ",\"per_frame\":");
++  if (frames)
++    grst_put_milli(b, grst_muldiv(total, 1000, frames));
++  else
++    grst_puts(b, "null");
++  grst_putc(b, '}');
++}
++
++/* rdtsc cycles as milliseconds, three places (microsecond resolution):
++ * "name":{"total":ms,"per_frame":ms}; both null without a calibrated rate. */
++static void
++grst_metric_ms(grst_buf *b, const char *name, grst_u64 cycles, grst_u64 hz,
++               grst_u64 frames)
++{
++  grst_u64 us;
++
++  grst_key(b, name);
++  if (!hz) {
++    grst_puts(b, "{\"total\":null,\"per_frame\":null}");
++    return;
++  }
++  us = grst_muldiv(cycles, 1000000, hz);
++  grst_puts(b, "{\"total\":");
++  grst_put_milli(b, us);
++  grst_puts(b, ",\"per_frame\":");
++  if (frames)
++    grst_put_milli(b, grst_muldiv(us, 1, frames));
++  else
++    grst_puts(b, "null");
++  grst_putc(b, '}');
++}
++
++/* "seconds" and "fps" from a wall time in microseconds (0: unknown, null) */
++static void
++grst_put_clock(grst_buf *b, grst_u64 frames, grst_u64 us)
++{
++  grst_key(b, "seconds");
++  if (us)
++    grst_put_milli(b, grst_muldiv(us, 1, 1000));
++  else
++    grst_puts(b, "null");
++  grst_key(b, "fps");
++  if (us)
++    grst_put_milli(b, grst_muldiv(frames, 1000000000UL, us));
++  else
++    grst_puts(b, "null");
++}
++
++static void
++grst_put_2(grst_buf *b, int v)
++{
++  if (v < 0) v = 0;
++  grst_putc(b, (char) ('0' + (v / 10) % 10));
++  grst_putc(b, (char) ('0' + v % 10));
++}
++
++/* [retro3dfx PIXSTATS] v / 10^places with exactly `places` places (v is the
++ * value times 10^places): grst_put_fixed(b, 2311, 4) -> "0.2311" */
++static void
++grst_put_fixed(grst_buf *b, grst_u64 v, unsigned int places)
++{
++  grst_u64     p = 1;
++  unsigned int i;
++
++  for (i = 0; i < places; i++)
++    p *= 10;
++  grst_put_u64(b, v / p);
++  if (places) {
++    const grst_u64 frac = v % p;
++
++    grst_putc(b, '.');
++    for (p /= 10; p; p /= 10)
++      grst_putc(b, (char) ('0' + (int) ((frac / p) % 10)));
++  }
++}
++
++/* the "pixels" metrics' names, in GRST_PIX_xxx order */
++static const char *const grst_pix_names[GRST_PIX_REGS] = {
++  "pixels_in", "chroma_fail", "z_fail", "a_fail", "pixels_out"
++};
++
++/* "pixels":{...}: c the counters (the session's, or the steady run's
++ * differences), f the frames they cover. sess: the session's block, which
++ * also carries the board (chips, samples per chip, screen samples, scope) and
++ * each chip's totals; 0 for the steady run's. Not sampled: why. */
++static void
++grst_put_pixels(grst_buf *b, const grst_report *r, const GrStatsState *s,
++                const grst_u64 *c, grst_u64 f, int sess)
++{
++  const grst_u64 ss = (grst_u64) r->width * r->height * (r->aaSamples > 1 ? r->aaSamples : 1);
++  unsigned int   k;
++  int            i;
++
++  grst_key(b, "pixels");
++  if (s->pixMode != GRST_PIXM_ON) {
++    grst_puts(b, "{\"sampled\":false,\"why\":");
++    grst_put_jstr(b, (s->pixMode == GRST_PIXM_OFF) ? "FX_GLIDE_STATS_PIXELS=0"
++                                                   : "no 3D register mapping to read");
++    grst_putc(b, '}');
++    return;
++  }
++  grst_puts(b, "{\"sampled\":true");
++  if (sess) {
++    grst_field_u64(b, "chips", s->pixChips);
++    grst_field_u64(b, "samples_per_chip", r->samplesPerChip);
++    grst_field_u64(b, "screen_samples", ss);
++    grst_field_str(b, "scope", GRST_PIX_SCOPE);
++  }
++  grst_field_u64(b, "reads", c[GRST_PX_READS]);
++  grst_key(b, "wrap_unsure");
++  if (s->pixSafeCyc)
++    grst_put_u64(b, c[GRST_PX_UNSURE]);
++  else
++    grst_puts(b, "null");
++  grst_field_u64(b, "app_resets", c[GRST_PX_RESETS]);
++  for (i = 0; i < GRST_PIX_REGS; i++)
++    grst_metric(b, grst_pix_names[i], c[GRST_PX_IN + i], f);
++  /* the share of the pixels the card drew only for the depth test to reject */
++  grst_key(b, "z_fail_ratio");
++  if (c[GRST_PX_IN])
++    grst_put_fixed(b, grst_muldiv(c[GRST_PX_Z], 10000, c[GRST_PX_IN]), 4);
++  else
++    grst_puts(b, "null");
++  /* pixels drawn per screen sample per frame (1.000 = each sample once) */
++  grst_key(b, "depth_complexity");
++  if (f && ss && f <= ~(grst_u64) 0 / ss)
++    grst_put_milli(b, grst_muldiv(c[GRST_PX_IN], 1000, f * ss));
++  else
++    grst_puts(b, "null");
++  if (sess) {
++    grst_key(b, "by_chip");
++    grst_putc(b, '[');
++    for (k = 0; k < s->pixChips; k++) {
++      if (k)
++        grst_putc(b, ',');
++      grst_putc(b, '{');
++      for (i = 0; i < GRST_PIX_REGS; i++) {
++        if (i)
++          grst_putc(b, ',');
++        grst_put_jstr(b, grst_pix_names[i]);
++        grst_putc(b, ':');
++        grst_put_u64(b, s->pixChip[k][i]);
++      }
++      grst_putc(b, '}');
++    }
++    grst_putc(b, ']');
++  }
++  grst_putc(b, '}');
++}
++
++/* Every {"total","per_frame"} metric: c the counters (a run's: differences),
++ * fifoBytes, f the frames to average over, hz the rdtsc rate. sess: the
++ * session's own counters - its scalars (FIFO pointer health, wedge-breaks,
++ * texture frames) go between the metrics; NULL for the steady run. */
++static void
++grst_put_metrics(grst_buf *b, const grst_u64 *c, grst_u64 fifoBytes, grst_u64 f,
++                 grst_u64 hz, const GrStatsState *sess)
++{
++  /* grDrawTriangle calls that did not come from a GR_TRIANGLES array. The
++   * array count can only exceed the grDrawTriangle count in a build whose
++   * grDrawTriangle is not instrumented (the USE_X86 asm one). */
++  const grst_u64  drawtri = (c[GRST_TRI_DT] >= c[GRST_TRI_ARRAY])
++                            ? c[GRST_TRI_DT] - c[GRST_TRI_ARRAY] : 0;
++  const grst_u64  other = c[GRST_TRI_POLY] + c[GRST_TRI_AA];
++  const grst_u64  tris = drawtri + c[GRST_TRI_ARRAY] + c[GRST_TRI_STRIP]
++                         + c[GRST_TRI_FAN] + other;
++
++  grst_metric(b, "tris_total", tris, f);
++  grst_metric(b, "tris_drawtri", drawtri, f);
++  grst_metric(b, "tris_array", c[GRST_TRI_ARRAY], f);
++  grst_metric(b, "tris_strip", c[GRST_TRI_STRIP], f);
++  grst_metric(b, "tris_fan", c[GRST_TRI_FAN], f);
++  grst_metric(b, "tris_other", other, f);
++  grst_metric(b, "tris_other_polygon", c[GRST_TRI_POLY], f);
++  grst_metric(b, "tris_other_aa", c[GRST_TRI_AA], f);
++  grst_metric(b, "tris_culled", c[GRST_CULL_BACK] + c[GRST_CULL_ZERO], f);
++  grst_metric(b, "tris_culled_backface", c[GRST_CULL_BACK], f);
++  grst_metric(b, "tris_culled_zero_area", c[GRST_CULL_ZERO], f);
++  grst_metric(b, "tris_lost_context", c[GRST_TRI_LOST], f);
++  grst_metric(b, "verts", c[GRST_VERTS], f);
++  grst_metric(b, "tri_packets", c[GRST_TRI_PKTS], f);
++  grst_metric(b, "vertex_bytes", c[GRST_VTX_BYTES], f);
++  grst_metric(b, "points", c[GRST_POINTS], f);
++  grst_metric(b, "lines", c[GRST_LINES], f);
++
++  grst_metric(b, "fifo_bytes", fifoBytes, f);
++  grst_metric(b, "fifo_wraps", c[GRST_FIFO_WRAPS], f);
++  if (sess)
++    grst_field_u64(b, "fifo_ptr_backwards", c[GRST_FIFO_BACKWARDS]);
++  grst_metric(b, "fifo_room_waits", c[GRST_ROOM_WAITS], f);
++  grst_metric(b, "fifo_room_spins", c[GRST_ROOM_SPINS], f);
++  grst_metric(b, "fifo_room_polls", c[GRST_ROOM_POLLS], f);
++  grst_metric(b, "fifo_room_wait_cycles", c[GRST_ROOM_CYC], f);
++  grst_metric_ms(b, "fifo_room_wait_ms", c[GRST_ROOM_CYC], hz, f);
++  if (sess)
++    grst_field_u64(b, "fifo_wedge_breaks", c[GRST_ROOM_WEDGE]);
++
++  grst_metric(b, "swap_waits", c[GRST_SWAP_WAITS], f);
++  grst_metric(b, "swap_polls", c[GRST_SWAP_POLLS], f);
++  grst_metric(b, "swap_wait_cycles", c[GRST_SWAP_CYC], f);
++  grst_metric_ms(b, "swap_wait_ms", c[GRST_SWAP_CYC], hz, f);
++  if (sess)
++    grst_field_u64(b, "swap_wedge_breaks", c[GRST_SWAP_WEDGE]);
++
++  grst_metric(b, "idle_waits", c[GRST_IDLE_WAITS], f);
++  grst_metric(b, "idle_busy_polls", c[GRST_IDLE_BUSY], f);
++  grst_metric(b, "idle_wait_cycles", c[GRST_IDLE_CYC], f);
++  grst_metric_ms(b, "idle_wait_ms", c[GRST_IDLE_CYC], hz, f);
++  if (sess)
++    grst_field_u64(b, "idle_wedge_breaks", c[GRST_IDLE_WEDGE]);
++
++  grst_metric(b, "texdl_mipmap", c[GRST_TEX_MIPMAP], f);
++  grst_metric(b, "texdl_level", c[GRST_TEX_LEVEL], f);
++  grst_metric(b, "texdl_partial", c[GRST_TEX_PARTIAL], f);
++  grst_metric(b, "texdl_rowext", c[GRST_TEX_ROWEXT], f);
++  grst_metric(b, "texdl_table", c[GRST_TEX_TABLE], f);
++  grst_metric(b, "texdl_table_partial", c[GRST_TEX_TABLE_PART], f);
++  grst_metric(b, "texdl_table_ext", c[GRST_TEX_TABLE_EXT], f);
++  grst_metric(b, "texdl_table_partial_ext", c[GRST_TEX_TABLE_PEXT], f);
++  grst_metric(b, "texdl_tiled", c[GRST_TEX_TILED], f);
++  grst_metric(b, "texdl_texel_bytes", c[GRST_TEX_BYTES], f);
++  grst_metric(b, "texdl_table_loads", c[GRST_TABLE_LOADS], f);
++  grst_metric(b, "texdl_table_bytes", c[GRST_TABLE_BYTES], f);
++  if (sess) {
++    grst_field_u64(b, "texdl_frames", c[GRST_TEX_FRAMES]);
++    grst_field_u64(b, "texdl_last_frame", sess->texLastFrame);
++    grst_field_u64(b, "texdl_max_frame_bytes", sess->texMaxFrameBytes);
++  }
++
++  grst_metric(b, "validate_state", c[GRST_VALIDATE], f);
++  grst_metric(b, "validate_regs", c[GRST_VALIDATE_REGS], f);
++  grst_metric(b, "status_reads", c[GRST_STATUS], f);
++  grst_metric(b, "lfb_locks", c[GRST_LFB_LOCKS], f);
++}
++
++/* "steady": the longest download-free run of frames - its first and last
++ * frame (1-based), its clock (rdtsc at the run's frame boundaries, null
++ * without a calibrated rate) and every metric over its frames; null when no
++ * whole frame went without a texel download. */
++static void
++grst_put_steady(grst_buf *b, const grst_report *r, const GrStatsState *s)
++{
++  grst_u64 d[GRST_N];
++  grst_u64 n, us = 0;
++  int      i;
++
++  grst_key(b, "steady");
++  if (s->bestEnd.frame <= s->bestStart.frame) {
++    grst_puts(b, "null");
++    return;
++  }
++  n = s->bestEnd.frame - s->bestStart.frame;
++  for (i = 0; i < GRST_N; i++)
++    d[i] = s->bestEnd.c[i] - s->bestStart.c[i];
++  if (r->tscHz && s->bestEnd.tsc > s->bestStart.tsc)
++    us = grst_muldiv(s->bestEnd.tsc - s->bestStart.tsc, 1000000, r->tscHz);
++
++  grst_puts(b, "{\"first_frame\":");
++  grst_put_u64(b, s->bestStart.frame + 1);
++  grst_field_u64(b, "last_frame", s->bestEnd.frame);
++  grst_field_u64(b, "frames", n);
++  grst_put_clock(b, n, us);
++  grst_put_metrics(b, d, (s->bestEnd.fifo >= s->bestStart.fifo)
++                         ? s->bestEnd.fifo - s->bestStart.fifo : 0,
++                   n, r->tscHz, 0);
++  /* [retro3dfx PIXSTATS] the run's pixel counts: read at the swaps that end
++   * its frames, so the frame-boundary snapshots hold them */
++  if (s->pixMode == GRST_PIXM_ON)
++    grst_put_pixels(b, r, s, d, n, 0);
++  grst_putc(b, '}');
++}
++
++/* The session's one line, '\n' included, NUL-terminated. Returns its length,
++ * or -1 if it did not fit in size bytes (out then holds a truncated line that
++ * must not be written as JSON). */
++static int
++grst_format_line(char *out, unsigned int size, const grst_report *r,
++                 const GrStatsState *s)
++{
++  grst_buf  b;
++  const grst_u64  f = s->c[GRST_FRAMES];
++
++  if (!out || size < 2)
++    return -1;
++  b.p = out;
++  b.left = size;
++  b.overflow = 0;
++  out[0] = '\0';
++
++  grst_puts(&b, "{\"glide_stats\":1");
++  grst_field_str(&b, "end", r->end);
++  grst_field_str(&b, "exe", r->exe);
++  grst_field_u64(&b, "pid", r->pid);
++  grst_key(&b, "start");
++  if (r->year > 0) {
++    grst_putc(&b, '"');
++    grst_put_u64(&b, (grst_u64) r->year);
++    grst_putc(&b, '-');
++    grst_put_2(&b, r->month);
++    grst_putc(&b, '-');
++    grst_put_2(&b, r->day);
++    grst_putc(&b, 'T');
++    grst_put_2(&b, r->hour);
++    grst_putc(&b, ':');
++    grst_put_2(&b, r->minute);
++    grst_putc(&b, ':');
++    grst_put_2(&b, r->second);
++    grst_putc(&b, '"');
++  } else {
++    grst_puts(&b, "null");
++  }
++  grst_field_str(&b, "trisetup", r->trisetup);
++
++  grst_field_u64(&b, "width", r->width);
++  grst_field_u64(&b, "height", r->height);
++  grst_field_u64(&b, "bpp", r->bpp);
++  grst_field_u64(&b, "aa_samples", r->aaSamples);
++  grst_field_u64(&b, "chips", r->chips);
++  grst_field_u64(&b, "sli", r->sli);
++  grst_field_u64(&b, "buffers", r->buffers);
++  grst_field_u64(&b, "refresh_hz", r->refreshHz);
++  grst_field_u64(&b, "fifo_size", r->fifoSize);
++
++  grst_field_u64(&b, "frames", f);
++  grst_put_clock(&b, f, r->wallUs);
++  grst_key(&b, "tsc");
++  grst_puts(&b, s->tscOk ? "true" : "false");
++  grst_field_u64(&b, "tsc_hz", r->tscHz);
++  grst_field_u64(&b, "tsc_hz_session", r->tscHzSession);
++
++  grst_put_metrics(&b, s->c, r->fifoBytes, f, r->tscHz, s);
++  /* [retro3dfx PIXSTATS] only a session that set the counters up has the
++   * block: without it the line is byte for byte the base STATS line */
++  if (s->pixMode != GRST_PIXM_NONE)
++    grst_put_pixels(&b, r, s, s->c, f, 1);
++  grst_put_steady(&b, r, s);
++
++  grst_puts(&b, "}\n");
++
++  if (b.overflow)
++    return -1;
++  return (int) (b.p - out);
++}
++#endif /* GRST_IMPLEMENTATION */
++
++#endif /* __GSTATS_H__ */
+diff --git a/glide3x/h5/glide3/src/gtexdl.c b/glide3x/h5/glide3/src/gtexdl.c
+index a5a755a..88bed5d 100644
+--- a/glide3x/h5/glide3/src/gtexdl.c
++++ b/glide3x/h5/glide3/src/gtexdl.c
+@@ -345,6 +345,10 @@ GR_DDFUNC(_grTexDownloadNccTableExt,
+ 
+   gc->stats.palDownloads++;
+   gc->stats.palBytes += (end-start+1)<<2;
++#if GLIDE_STATS
++  if (GR_STATS_GC(gc))
++    grst_table(&_grStats, (long) (end - start + 1) << 2);   /* [retro3dfx STATS] */
++#endif
+ 
+   /*if (gc->tmu_state[tmu].ncc_table[which] != table)*/ {
+     SstRegs* texHW;
+@@ -443,6 +447,10 @@ GR_DDFUNC(_grTexDownloadPaletteExt,
+ 
+   gc->stats.palDownloads++;
+   gc->stats.palBytes += ((end - start + 1) << 2);
++#if GLIDE_STATS
++  if (GR_STATS_GC(gc))
++    grst_table(&_grStats, (long) (end - start + 1) << 2);   /* [retro3dfx STATS] */
++#endif
+ 
+   /* We divide the writes into 3 chunks trying to group things into
+    * complete 8 word grouped packets to fit the nccTable palette
+@@ -656,6 +664,10 @@ GR_EXT_ENTRY(grTexDownloadTableExt,
+ {
+   GR_BEGIN_NOFIFOCHECK("grTexDownloadTableExt",89);
+   GDBG_INFO_MORE(gc->myLevel,"(%d,0x%x)\n",type,data);
++#if GLIDE_STATS
++  if (GR_STATS_GC(gc))
++    _grStats.c[GRST_TEX_TABLE_EXT]++;   /* [retro3dfx STATS] */
++#endif
+   GR_CHECK_F(myName, type > GR_TEXTABLE_PALETTE_6666_EXT, "invalid table specified");
+   GR_CHECK_F(myName, !data, "invalid data pointer");
+ 
+@@ -700,6 +712,10 @@ GR_DDFUNC(_grTexDownloadNccTable,
+ 
+   gc->stats.palDownloads++;
+   gc->stats.palBytes += (end-start+1)<<2;
++#if GLIDE_STATS
++  if (GR_STATS_GC(gc))
++    grst_table(&_grStats, (long) (end - start + 1) << 2);   /* [retro3dfx STATS] */
++#endif
+ 
+   /*if (gc->tmu_state[tmu].ncc_table[which] != table)*/ {
+     SstRegs* texHW;
+@@ -798,6 +814,10 @@ GR_DDFUNC(_grTexDownloadPalette,
+ 
+   gc->stats.palDownloads++;
+   gc->stats.palBytes += ((end - start + 1) << 2);
++#if GLIDE_STATS
++  if (GR_STATS_GC(gc))
++    grst_table(&_grStats, (long) (end - start + 1) << 2);   /* [retro3dfx STATS] */
++#endif
+ 
+   /* We divide the writes into 3 chunks trying to group things into
+    * complete 8 word grouped packets to fit the nccTable palette
+@@ -1011,6 +1031,10 @@ GR_ENTRY(grTexDownloadTable,
+ {
+   GR_BEGIN_NOFIFOCHECK("grTexDownloadTable",89);
+   GDBG_INFO_MORE(gc->myLevel,"(%d,0x%x)\n",type,data);
++#if GLIDE_STATS
++  if (GR_STATS_GC(gc))
++    _grStats.c[GRST_TEX_TABLE]++;       /* [retro3dfx STATS] */
++#endif
+   GR_CHECK_F(myName, type > GR_TEXTABLE_PALETTE_6666_EXT, "invalid table specified");
+   GR_CHECK_F(myName, !data, "invalid data pointer");
+ 
+@@ -1077,6 +1101,14 @@ _grTexDownloadMipMapLevelPartialTiled(GrChipID_t tmu,
+ #define FN_NAME "_grTexDownloadMipMapLevelPartialTiled"
+   GR_BEGIN_NOFIFOCHECK_RET(FN_NAME"\n", 89);
+ 
++#if GLIDE_STATS
++  /* [retro3dfx STATS] a texel download whose bytes are not counted */
++  if (GR_STATS_GC(gc)) {
++    _grStats.c[GRST_TEX_TILED]++;
++    grst_texels(&_grStats, 0);
++  }
++#endif
++
+   GR_CHECK_TMU(FN_NAME, tmu);
+   GR_ASSERT(gc->tmuMemInfo[tmu].texTiled);
+ 
+@@ -1366,6 +1398,10 @@ GR_ENTRY(grTexDownloadMipMapLevelPartial,
+ {
+ #define FN_NAME "grTexDownloadMipMapLevelPartial"
+   GR_BEGIN_NOFIFOCHECK_RET(FN_NAME, 89);
++#if GLIDE_STATS
++  if (GR_STATS_GC(gc))
++    _grStats.c[GRST_TEX_PARTIAL]++;     /* [retro3dfx STATS] */
++#endif
+   GDBG_INFO_MORE(gc->myLevel,"(%d,0x%x, %d,%d,%d, %d,%d 0x%x, %d,%d)\n",
+                  tmu, startAddress,
+                  thisLod, largeLod, aspectRatio,
+@@ -1639,6 +1675,10 @@ GR_ENTRY(grTexDownloadMipMapLevelPartial,
+         if (widthSel > 4) widthSel = 4;
+ 
+         gc->stats.texBytes += max_s * (max_t - t + 1) * 4;
++#if GLIDE_STATS
++        if (GR_STATS_GC(gc))              /* [retro3dfx STATS] */
++          grst_texels(&_grStats, (long) max_s * (long) (max_t - t + 1) * 4);
++#endif
+ 
+         (*((*gc->archDispatchProcs.texDownloadProcs)[formatSel][widthSel]))
+           (gc, baseAddress, max_s, t, max_t, data);
+@@ -1685,6 +1725,10 @@ GR_EXT_ENTRY(grTexDownloadMipMapLevelPartialRowExt,
+   int max_t = t;
+ 
+   GR_BEGIN_NOFIFOCHECK_RET(FN_NAME, 89);
++#if GLIDE_STATS
++  if (GR_STATS_GC(gc))
++    _grStats.c[GRST_TEX_ROWEXT]++;      /* [retro3dfx STATS] */
++#endif
+ 
+   GDBG_INFO_MORE(gc->myLevel,"(%d,0x%x, %d,%d,%d, %d,%d 0x%x, %d, %d,%d)\n",
+                  tmu, startAddress,
+@@ -1985,6 +2029,10 @@ GR_EXT_ENTRY(grTexDownloadMipMapLevelPartialRowExt,
+         if (widthSel > 3) widthSel = 4;
+ 
+         gc->stats.texBytes += (max_s-min_s) * (max_t - t + 1) * 4;
++#if GLIDE_STATS
++        if (GR_STATS_GC(gc))              /* [retro3dfx STATS] */
++          grst_texels(&_grStats, (long) (max_s - min_s) * (long) (max_t - t + 1) * 4);
++#endif
+ 
+         (*((*gc->archDispatchProcs.texDownloadProcs)[formatSel][widthSel]))
+           (gc, baseAddress, max_s, t, max_t, data);
