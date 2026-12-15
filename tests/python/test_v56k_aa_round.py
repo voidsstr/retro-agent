@@ -169,3 +169,17 @@ def test_shots_skip_an_aa_level_the_kernel_would_refuse(shots):
     src = (BENCH / "v56k_shots.py").read_text()
     assert "aa-not-armed" in src
     assert shots.AA_CONFIGS == (1, 3, 4, 6, 7, 8)
+
+
+def test_the_cleanroom_lanes_name_the_glide_from_its_bytes():
+    """The rows said "over AmigaMerlin glide3x" whatever was installed; since
+    2026-12-14 system32 holds OUR h5 Glide, so every clean-room row named the
+    wrong stack while its md5 column was right. The label now comes from the
+    DLL itself (our builds carry RETRO3DFX_ in their extension string)."""
+    src = (BENCH / "v56k_bench.py").read_text()
+    assert "async def glide_label(" in src and 'b"RETRO3DFX_" in data' in src
+    for lane in ("class Quake2Cleanroom", "class Quake3Cleanroom", "class RTCWCleanroom"):
+        body = src[src.index(lane):]
+        body = body[:body.index("\nclass ", 10)]
+        assert "over AmigaMerlin glide3x" not in body, lane
+        assert "glide_label(box" in body, lane

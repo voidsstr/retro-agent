@@ -2038,6 +2038,23 @@ class _Cleanroom:
         return ver
 
 
+async def glide_label(box, game_root=None):
+    """Name the glide3x.dll a title will load - from ITS BYTES, not from the
+    lane's history. The clean-room lanes once said "over AmigaMerlin glide3x"
+    unconditionally; since 2026-12-14 system32 holds OUR h5 Glide, so every
+    row read as the wrong stack (the md5 column was right). A game-local copy
+    shadows system32, so it is checked first. Our builds name themselves in
+    their extension string (RETRO3DFX_*)."""
+    import hashlib
+    for path in ([rf"{game_root}\glide3x.dll"] if game_root else []) + [r"C:\WINDOWS\system32\glide3x.dll"]:
+        data = await box.download(path)
+        if data:
+            who = "OUR h5 glide3x" if b"RETRO3DFX_" in data else "a non-retro3dfx glide3x"
+            where = "game-local" if game_root and path.startswith(game_root) else "system32"
+            return f"{who} ({where}) md5 {hashlib.md5(data).hexdigest()[:8]}"
+    return "glide3x (unreadable)"
+
+
 class Quake2Cleanroom(_Cleanroom, Quake2):
     tid = "quake2:retrogl"
     api = "opengl-cleanroom"
@@ -2057,7 +2074,7 @@ class Quake2Cleanroom(_Cleanroom, Quake2):
             return
         self._identified = True
         ver = await self.stage_icd(box)
-        self.engine = f"quake2.exe (3.20; game-local retrogl.dll = voodoo-cleanroom {ver} over AmigaMerlin glide3x)"
+        self.engine = f"quake2.exe (3.20; game-local retrogl.dll = voodoo-cleanroom {ver} over {await glide_label(box, self.root)})"
 
 
 class Quake3Cleanroom(_Cleanroom, Quake3):
@@ -2080,7 +2097,7 @@ class Quake3Cleanroom(_Cleanroom, Quake3):
             return
         self._identified = True
         ver = await self.stage_icd(box)
-        self.engine = f"quake3.exe (retail 1.32c; game-local retrogl.dll = voodoo-cleanroom {ver} over AmigaMerlin glide3x)"
+        self.engine = f"quake3.exe (retail 1.32c; game-local retrogl.dll = voodoo-cleanroom {ver} over {await glide_label(box, self.root)})"
 
     async def prepare(self, box, w, h, depth, env):
         await self.identify(box)
@@ -2255,7 +2272,7 @@ class RTCWCleanroom(_Cleanroom, RTCW):
     async def prepare(self, box, w, h, depth, env):
         ver = await self.stage_icd(box)
         self.engine = (f"WolfMP.exe (wolfbench.dm_60; system ICD retroicd.dll = voodoo-cleanroom {ver} "
-                       f"over AmigaMerlin glide3x)")
+                       f"over {await glide_label(box)})")   # system ICD: system32's Glide (perf_1215 TSE)
         await RTCW.prepare(self, box, w, h, depth, env)
 
     def verify_driver(self, raw):
