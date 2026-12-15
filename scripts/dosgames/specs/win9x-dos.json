@@ -811,5 +811,98 @@
   "files": {
    "XWINGANS.TXT": "scripts/dosgames/files/Flight-XWing/XWINGANS.TXT"
   }
+ },
+ {
+  "lib": "DOS-MortalKombat",
+  "title": "Mortal Kombat",
+  "year": 1993,
+  "tree": "/home/voidsstr/.retro-fleet/dosprep/DOS-MortalKombat/tree",
+  "icon": "/home/voidsstr/.retro-fleet/dosprep/DOS-MortalKombat/MORTALK.ICO",
+  "icon_name": "MORTALK.ICO",
+  "source_label": "Mortal Kombat (1993)(Acclaim Entertainment Inc).zip",
+  "launch": [
+   "MK.EXE"
+  ],
+  "notes": "sound: the game's own setup (F10 at the title) run in DOSBox 0.74 with an SB16 at A220 I5 D1 H5: SOUND = SOUND BLASTER, EXIT & SAVE; saved in CMOS (sound type byte 0x0A, port 0x220). MK has one sound choice - SOUND BLASTER plays the samples and the FM music. At cycles=max the setup's card init fails (CANNOT INITIALISE SOUND CARD, falls back to NO SOUND); at cycles=20000 it took and saved, and the saved CMOS then starts with SOUND BLASTER at cycles=max. If .243 shows NO SOUND, press F10 and set it there. The game asks a manual word at start (copy protection): any word is accepted - this MK.EXE is already patched; dropped the release group's CRACK.COM (it reports NOT patched, the exe already is). DOS/4GW. Kept README.TXT (Acclaim's update note). Proven in DOSBox 0.74: copy-protection prompt, Acclaim/Midway title, F1 starts player 1, U picks a fighter, fight on the Palace Gates stage; Alt+Q quits to DOS cleanly. Player 1 keys: F1 start, U/J/I/M etc punches and kicks (F10 setup shows them). Icon: the game's own MORTAL KOMBAT title logo. Not tested in a real Win98 DOS box."
+ },
+ {
+  "lib": "DOS-MortalKombat2",
+  "title": "Mortal Kombat II",
+  "year": 1994,
+  "tree": "/home/voidsstr/.retro-fleet/dosprep/DOS-MortalKombat2/tree",
+  "icon": "/home/voidsstr/.retro-fleet/dosprep/DOS-MortalKombat2/MORTALK2.ICO",
+  "icon_name": "MORTALK2.ICO",
+  "source_label": "Mortal Kombat 2 (1994)(Midway).zip",
+  "launch": [
+   "MK2.EXE"
+  ],
+  "notes": "sound: the game's own options menu (F10) run in DOSBox 0.74 with an SB16 at A220 I5 D1 H5: SOUND = SOUNDBLASTER (FM music + digital effects; the other choices are AWE32, GUS, LAPC-1, SCC1 and SB, none), PORT ADDRESS 220, IRQ 5, DMA CHANNEL 1, FX VOLUME 10, EXIT & SAVE - kept in CMOS. Dropped MKIITRN3.EXE (a third-party trainer) and 'mk2 moves.txt' (a fan moves list, not 8.3). Kept README.TXT/README.BAT and the GUS files (MK2GUS.BAT, ULTRAMID). DOS/4GW built in. Proven in DOSBox 0.74 at cycles=max: Acclaim/Probe intros, story attract and MORTAL KOMBAT II title with sound captured (non-silent wav), F1 starts player 1, U picks a fighter, a round of Liu Kang vs Sub-Zero; Alt+Q quits to DOS cleanly. Icon: the game's own MORTAL KOMBAT II title logo. Not tested in a real Win98 DOS box."
+ },
+ {
+  "lib": "DOS-SamAndMax",
+  "title": "Sam and Max Hit the Road",
+  "year": 1993,
+  "tree": "/home/voidsstr/.retro-fleet/dosprep/DOS-SamAndMax/tree",
+  "icon": "/home/voidsstr/.retro-fleet/dosprep/DOS-SamAndMax/SAMNMAX.ICO",
+  "icon_name": "SAMNMAX.ICO",
+  "source_label": "Sam And Max Hit the Road CDROM (1993)(Lucas Arts).zip",
+  "launch": [
+   "if not exist C:\\SAMNMAX.CD\\NUL md C:\\SAMNMAX.CD",
+   "if not exist C:\\SAMNMAX.CD\\SETMUSE.INI copy SETMUSE.INI C:\\SAMNMAX.CD",
+   "SAMNMAX.EXE"
+  ],
+  "notes": "The CD talkie version, run from the hard disk: the tree is the zip's SAMNMAX folder (the CD's game files incl. the 183 MB MONSTER.SOU voice file and its original CD SAMNMAX.EXE); it needs no disc. Not taken from the zip: SAM.EXE (the CD menu launcher), the root SAMNMAX.EXE/SAMNMAX1.EXE/INSTALL.EXE (a 12/02/93 update that is the FLOPPY interpreter - it looks for SAMNMAX.SM0 and stops) and REBEL\\ (a Rebel Assault demo from the same CD). sound: SETMUSE.EXE (iMUSE setup) run in DOSBox 0.74 at cycles=20000 with an SB16 at A220 I5 D1 H5: Soundcard Sound Blaster 16, Detect - hardware version 4, port 220 - Advanced: Music 4-OP FM (FM4.MSD, OPL3), Digital Sound Blaster 16 (SB16.WSD), saved. The interpreter reads that file ONLY from the hard-coded C:\\SAMNMAX.CD\\SETMUSE.INI (anywhere else: 'Sound drivers failed to initialize'), so the launcher creates C:\\SAMNMAX.CD and copies the tree's SETMUSE.INI there once (re-run SETMUSE in that folder to change it). Proven in DOSBox 0.74 at cycles=max: LucasArts logo, voiced intro, title, gameplay in the Freelance Police office with music and speech captured (non-silent wav); Alt+X, Y quits to DOS cleanly. Mouse-driven game. Icon: the game's own SAM and MAX title logo, stacked. Not tested in a real Win98 DOS box."
+ },
+ {
+  "lib": "DOS-TombRaider",
+  "title": "Tomb Raider",
+  "year": 1996,
+  "tree": "/home/voidsstr/.retro-fleet/dosprep/DOS-TombRaider/tree",
+  "icon": "/home/voidsstr/.retro-fleet/dosprep/DOS-TombRaider/TOMBRAID.ICO",
+  "icon_name": "TOMBRAID.ICO",
+  "source_label": "Tomb Raider (1996)(Eidos).zip",
+  "launch": [
+   "TOMB.EXE"
+  ],
+  "notes": "The DOS version (TOMB.EXE, Nov 05 1996, DOS/4GW), a hard-disk build that runs without the disc. sound: the game's own SETUP.EXE (HMI) run in DOSBox 0.74 at cycles=20000 with an SB16 at A220 I5 D1 H5: Auto Detect found Sound Blaster 16/AWE32, Port 220, DMA 1, IRQ 5; Continue, Save Settings - HMISET.CFG reads [DIGITAL] Sound Blaster 16/AWE32 IRQ 5 DMA 1 0x220 ID 0xe016, [MIDI] No MIDI Device (Tomb Raider has no MIDI music; its music is CD audio, which this build has no disc for - effects only). The zip's FMV folder held 548-byte blanks (a release group's 'FMV fix'), so the 11 real FMV/*.RPL files (125 MB) were taken from the original CD image inside the share's GOG Tomb Raider 1+2+3 installer (Windows XP/Tomb Raider 1+2+3 [GOG], GAME.GOG); they play in DOSBox. Dropped: FIX.NFO and PRESTIGE.NFO (release groups), 3DFXEXE\\ (a cracked 3dfx TOMB.EXE with an NFO; it also needs a DOS Glide overlay not in the zip), the CD installer bits (AUTORUN.INF, INSTALL.BAT/.PIF/.ICO, INSTR.BAT/.PIF, INSTALLT.EXE) and TOMB.PIF (points at D:\\TOMB.EXE). Kept README.EXE/.TXT, SETUP.EXE, UNIVESA\\. Proven in DOSBox 0.74 at cycles=max: Core logo and intro FMV with sound captured (non-silent wav), title passport, New Game into the Caves with Lara on screen, inventory, Option passport Exit to Title, then title passport Exit Game back to DOS cleanly. Not tested in a real Win98 DOS box."
+ },
+ {
+  "lib": "DOS-SystemShock",
+  "title": "System Shock",
+  "year": 1994,
+  "tree": "/home/voidsstr/.retro-fleet/dosprep/DOS-SystemShock/tree",
+  "icon": "/home/voidsstr/.retro-fleet/dosprep/DOS-SystemShock/SSHOCK.ICO",
+  "icon_name": "SSHOCK.ICO",
+  "source_label": "System Shock (1994)(Looking Glass Technologies).zip",
+  "launch": [
+   "SSHOCK.EXE"
+  ],
+  "notes": "The floppy version, v1.5S, already installed (DOS/4GW 1.97). sound: the game's own INSTALL.EXE, Change settings - Configure sound, run in DOSBox 0.74 at cycles=20000 with an SB16 at A220 I5 D1 H5 (from C:\\SHOCK - it refuses to save anywhere it did not install to): Sound FX card New SB Pro/SB 16, I/O 220, IRQ 5, DMA 1; Music card New SB Pro/SB 16 (OPL3 FM); Exit and save setup. CYB.CFG reads digi_card 3, digi_io 544, digi_dma 1, digi_irq 5, midi_card 3, midi_io 544, midi_irq 5 (plus instdir c:\\shock, which the game does not need - it ran from the root of another drive). The zip holds GEN both as a 23-byte file and as a folder; the tree has GEN\\ as a folder (the game's screenshot folder) with that GEN file inside. Kept the installer, README.SS, LHA, SHOCKGUS.BAT. Proven in DOSBox 0.74 at cycles=max: Looking Glass logo and intro, main menu, New Game - name typed, Tab x4 to START, Enter - into the game on the Citadel medical level with music and effects captured (non-silent wav), walked forward with W; Esc (pause menu), Q, Y quits to DOS ('Thanks for playing System Shock vF1.5S'). Mouse-driven game. Icon: the game's own SYSTEM SHOCK menu logo, stacked. Not tested in a real Win98 DOS box."
+ },
+ {
+  "lib": "DOS-Raptor",
+  "title": "Raptor Call of the Shadows",
+  "year": 1994,
+  "tree": "/home/voidsstr/.retro-fleet/dosprep/DOS-Raptor/tree",
+  "icon": "/home/voidsstr/.retro-fleet/dosprep/DOS-Raptor/RAPTOR.ICO",
+  "icon_name": "RAPTOR.ICO",
+  "source_label": "Raptor Call of the Shadows 1 to 3 v1.2 Final (1994)(Apogee Software).zip",
+  "launch": [
+   "RAP.EXE"
+  ],
+  "notes": "The registered v1.2, all three episodes (Bravo, Tango, Outer Regions). sound: the game's own SETUP.EXE (Raptor Setup ver 1.2) run in DOSBox 0.74 at cycles=20000 with an SB16 at A220 I5 D1 H5: Controller Keyboard; Music Sound Blaster (OPL FM), port 220; Sound FX Sound Blaster, port 220, IRQ 5, DMA 1, four digital channels; Save Settings. SETUP.INI reads [Music] CardType=5 BasePort=220 Irq=5 Dma=1, [SoundFX] CardType=5 BasePort=220 Irq=5 Dma=1 Channels=4, Control=0 (keyboard: arrows, Ctrl fire, Alt special, Space change, Right Shift mega). Dropped VORTEX.NFO (the release group's); kept FILE_ID.DIZ and LICENSE.DOC (Apogee's). Proven in DOSBox 0.74 at cycles=max: Cygnus intro, main menu, New Mission - name and callsign typed, Veteran, hangar Fly Mission, Bravo Sector, in flight with music and effects captured (non-silent wav); Esc, Y aborts the mission, Exit Hangar, Quit, Y exits to DOS (Apogee's order screen, then the prompt). Note: the first key at the main menu is ignored, press it twice. Icon: the game's own RAPTOR menu logo, stacked RAP/TOR. Not tested in a real Win98 DOS box."
+ },
+ {
+  "lib": "DOS-JazzJackrabbit",
+  "title": "Jazz Jackrabbit",
+  "year": 1995,
+  "tree": "/home/voidsstr/.retro-fleet/dosprep/DOS-JazzJackrabbit/tree",
+  "icon": "/home/voidsstr/.retro-fleet/dosprep/DOS-JazzJackrabbit/JAZZJACK.ICO",
+  "icon_name": "JAZZJACK.ICO",
+  "source_label": "Jazz Jackrabbit CD (1995)(Epic Megagames)(M4).zip",
+  "launch": [
+   "JAZZ.EXE"
+  ],
+  "notes": "The CD version (all six episodes plus the three CD bonus episodes), installed - no disc needed. sound: the game's own SETUP.EXE (Jazz Jackrabbit Setup 2.0) run in DOSBox 0.74 at cycles=20000 with an SB16 at A220 I5 D1 H5: language English; Select Sound Card Sound Blaster 16 (Stereo) - 'BLASTER settings are ok. Accept them?' Yes; playback quality Very High Quality (486-66); Exit and Save. SOUNDCRD.INF names MDRV004D.MUS (the Sound Blaster series MASI driver), into which setup writes port 0x220, IRQ 5, DMA 1 - music is the game's own modules mixed through the SB16, so there is no FM choice. JAZZ.EXE runs SETUP -ifneeded (skipped now) then FILE0001.EXE; it prints a warning that Windows may slow it. CONFIG.000 is the game's first-run Gameplay Options (defaults, DONE). Dropped PTM.NFO (the release group's) and the setup's stray '.INI' (an empty-named language file the game never reads); kept FILE_ID.DIZ, LICENSE.DOC, MANUAL.DOC, ORDER*.DOC, HELPME and the help COMs. Proven in DOSBox 0.74 at cycles=max: intro cartoon, main menu, New Game, Medium, episode 1 Turtle Terror, Diamondus level 1 with Jazz running and music/effects captured (non-silent wav); Esc, Quit Game back to the main menu, Esc (credits), Enter (order screen), Enter back to DOS. Icon: Jazz himself from the game's own main menu. Not tested in a real Win98 DOS box."
  }
 ]
