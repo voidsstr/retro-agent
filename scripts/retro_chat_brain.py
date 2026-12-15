@@ -46,7 +46,7 @@ Real-time + resilient design (LAN, multiple machines, multiple accounts):
     persist in ~/.retro-fleet/brain-sessions.json - see SessionStore.)
 
   * Bounded: a prompt queued behind another says so on the status line, and
-    one prompt may run at most RETRO_BRAIN_PROMPT_TIMEOUT (15 min) of wall
+    one prompt may run at most RETRO_BRAIN_PROMPT_TIMEOUT (2 h) of wall
     clock before it is stopped and the user is told.
 
   * Two kinds of chat key share this pipeline: a retro PC's IP (the daemon's
@@ -170,7 +170,7 @@ MAX_TURNS = int(os.environ.get("RETRO_BRAIN_MAX_TURNS", "0"))
 # ...but wall-clock IS capped: with unlimited turns and a strict per-machine
 # FIFO, one runaway prompt used to hold that machine's chat forever. Generous
 # on purpose (driver builds, multi-step installs); 0 disables.
-PROMPT_TIMEOUT_S = float(os.environ.get("RETRO_BRAIN_PROMPT_TIMEOUT", "900"))
+PROMPT_TIMEOUT_S = float(os.environ.get("RETRO_BRAIN_PROMPT_TIMEOUT", "7200"))
 # Keep one live `claude` process per (machine, account) between prompts.
 PERSISTENT = os.environ.get("RETRO_BRAIN_PERSISTENT", "1") != "0" and ClaudeSDKClient is not None
 IDLE_CLOSE_S = float(os.environ.get("RETRO_BRAIN_IDLE_CLOSE", "1800"))

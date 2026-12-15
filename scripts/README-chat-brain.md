@@ -165,7 +165,7 @@ Each of these was a failure in the journals before it was a rule.
 
 **Prompts are bounded.** A prompt queued behind another on the same machine
 says `queued behind your previous request` on the status line, and a prompt is
-stopped after `RETRO_BRAIN_PROMPT_TIMEOUT` (default 15 min) of wall clock with a
+stopped after `RETRO_BRAIN_PROMPT_TIMEOUT` (default 2 h) of wall clock with a
 message saying so; its `claude` process (and any tool it was running) is ended.
 
 Tests: `tests/python/test_chat_daemon_{delivery,liveness,tasks,conn_safety,reap_survival,extra_hosts}.py`,
@@ -348,7 +348,7 @@ route origin-host tool calls through the daemon's existing connection.)
 | `RETRO_BRAIN_MODEL` | `claude-opus-4-8` | drop to `claude-haiku-4-5` for cheap/fast |
 | `RETRO_BRAIN_EFFORT` | `medium` | `low`/`medium`/`high`/`xhigh`/`max` |
 | `RETRO_BRAIN_MAX_TURNS` | `0` | agentic-loop cap per prompt; `0` (default) = unbounded |
-| `RETRO_BRAIN_PROMPT_TIMEOUT` | `900` | wall-clock cap per prompt, seconds; `0` = none |
+| `RETRO_BRAIN_PROMPT_TIMEOUT` | `7200` | wall-clock cap per prompt, seconds (2 h, user directive 2026-12-15); `0` = none |
 | `RETRO_BRAIN_PERSISTENT` | `1` | `0` = spawn a fresh `claude` per prompt (old path) |
 | `RETRO_BRAIN_IDLE_CLOSE` | `1800` | close a machine's idle `claude` process after this |
 | `RETRO_BRAIN_SESSIONS` | `~/.retro-fleet/brain-sessions.json` | where the session ids are kept |
