@@ -70,3 +70,21 @@ off), then measurement on .124:
 3. **Forced FXT1 in the ICD** (`RETROGL_TEXCOMPRESS=force`) for titles that never ask for compression.
 
 Results go below as they are measured.
+
+## Measured: their Serious Sam demo on our stack (2026-12-15, `tfe_mp1_cfg5/`)
+
+The First Encounter's own `Demos\auto-demoMP0001` - the demo in ReinventFX's chart, 138 s long here as
+in theirs - played first by the bench (a copy named so the engine's demo scan picks it first; the log
+proves which demo played), Quality preset (`sam_iVideoSetup` 2), `dem_bProfile`, 4 chips no AA, ICD
+0.1.91 as the system ICD over our h5 Glide 0fa2da0a, vsync off for the run:
+
+| | 1024x768x16 | 1024x768x32 |
+|---|---|---|
+| **ours** (V5 6000, Athlon XP 2400+, TFE **v1.00**) | **77.3 fps** | **68.7 fps** |
+| ReinventFX (V5 5500, CPU not stated, TFE 1.05), no HSR / HSR "level C" | 81.0 / 103.2 | - |
+
+Context only (different card, CPU and game version): a 2-chip 5500 on their CPU edges our 4-chip
+6000 on a 2002 CPU, which points at the CPU as our limit in this demo; the 32-bit cost (-11 %) says the
+card is not idle either. The pixel counters (next) measure how much of that fill is hidden geometry.
+Caveats: our staged TFE reports v1.00 (`Serious Sam version: v1.00`), theirs 1.05; their "lens flares
+off" was not set here.

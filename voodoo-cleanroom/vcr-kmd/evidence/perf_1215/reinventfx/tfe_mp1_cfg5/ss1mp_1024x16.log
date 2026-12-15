@@ -1,0 +1,21 @@
+[16:42:46] box 192.168.1.124 NSC-C543575F526  agent 1.103.0
+[16:42:48] crash dialogs suppressed: {'DoReport': '0x0', 'ShowUI': '0x0', 'ErrorMode': '0x2', 'VisualNotification': '0x0'}
+[16:42:48] gpu  vcr-kmd Voodoo 5 6000 (open driver)  64 MB  (0x121A:0x0009)
+[16:42:48] glide settings key: HKLM\SYSTEM\CurrentControlSet\Control\Class\{4D36E968-E325-11CE-BFC1-08002BE10318}\0001\Settings\Glide
+[16:42:48] quiescing background processes
+[16:42:56] matrix: 1 run(s)
+[16:42:56] capturing software versions (driver files, game binaries, OS, agent)
+[16:42:57]   Glide settings in force (env > HKCU > HKLM 3dfxvs\Device0\glide): FX_GLIDE_2PPC=1 FX_GLIDE_ALLOC_COLOR=-1 FX_GLIDE_ANALOG_SLI=1 FX_GLIDE_BPP=16 FX_GLIDE_LOD_BIAS=0 FX_GLIDE_LOD_DITHER=0 FX_GLIDE_SWAPINTERVAL=1 FX_GLIDE_SWAPPENDINGCOUNT=1 FX_GLIDE_TAA_TOGGLE_KEY=* FX_GL_16BPP_ZPRECISION=1 FX_GL_32BPP_ZPRECISION=1 FX_GL_COMPRESS_LEGACY_TEXTURES=1 FX_GL_FORCE_16BPP_TEXTURES=0 FX_GL_GUARDBAND_ENABLED=0 FX_GL_HSR=0 SSTH3_ALPHADITHERMODE=3 SSTH3_SLI_AA_CONFIGURATION=5
+[16:42:57]   every launch batch sets: SSTH3_SLI_AA_CONFIGURATION=<per cell> FX_GLIDE_SWAPINTERVAL=0 FX_GLIDE_SWAPPENDINGCOUNT=(unset) FX_GLIDE_NO_PLUGIN=(unset) FX_GAMMA=(unset) FX_DITHER=(unset) FX_LOD_BIAS=(unset) RETROGL_TEXCOMPRESS=(unset) - a value above for one of these names does not reach a run
+[16:42:58]   Serious Sam - The First Encounter (auto-demoMP0001): SeriousSam.exe  - B  md5 -
+[16:42:58]   glide3x: 1028030 B  md5 0fa2da0a996f
+[16:42:58]   icd: 2646009 B  md5 8912a1388a15
+[16:42:58]   vcr_display: 136299 B  md5 f8364ee63bf1
+[16:42:58]   vcr_miniport: 138035 B  md5 a47e964cbc51
+[16:42:58] versions -> voodoo-cleanroom/vcr-kmd/evidence/perf_1215/reinventfx/tfe_mp1_cfg5/ss1mp_1024x16/versions.json
+[16:42:59]     serioussam_mp1:opengl-quality loads icd C:\WINDOWS\system32\retroicd.dll md5 ecfe084e28b6, glide3x C:\WINDOWS\system32\glide3x.dll md5 0fa2da0a996f
+[16:42:59] [1/1]
+[16:43:05] --- Serious Sam - The First Encounter (auto-demoMP0001) [opengl]  1024x768x16  cfg=5 (4chip-noaa)
+[16:45:57]     cleanup: PersistentSymbols.ini restored (15005 B, read back)
+[16:45:57]     -> 77.3 fps   [Mesa Glide v0.62 Voodoo5 6000 (tm)]  free=161MB
+[16:45:57] done. results: voodoo-cleanroom/vcr-kmd/evidence/perf_1215/reinventfx/tfe_mp1_cfg5/ss1mp_1024x16/results.csv

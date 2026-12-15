@@ -1,0 +1,23 @@
+[
+ [
+  "ss1mp_warm",
+  "serioussam_mp1:opengl-quality",
+  "1024x768",
+  16,
+  []
+ ],
+ [
+  "ss1mp_1024x16",
+  "serioussam_mp1:opengl-quality",
+  "1024x768",
+  16,
+  []
+ ],
+ [
+  "ss1mp_1024x32",
+  "serioussam_mp1:opengl-quality",
+  "1024x768",
+  32,
+  []
+ ]
+]

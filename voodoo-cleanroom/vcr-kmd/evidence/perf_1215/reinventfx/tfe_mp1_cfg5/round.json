@@ -1,0 +1,56 @@
+{
+ "host": "192.168.1.124",
+ "cfg": 5,
+ "label": "4chip-noaa",
+ "started": "2026-12-15T16:39:03",
+ "cells": [
+  {
+   "name": "ss1mp_warm",
+   "title": "serioussam_mp1:opengl-quality",
+   "res": "1024x768",
+   "depth": 16,
+   "extra": [],
+   "fps": 74.1,
+   "seconds": 217.9
+  },
+  {
+   "name": "ss1mp_1024x16",
+   "title": "serioussam_mp1:opengl-quality",
+   "res": "1024x768",
+   "depth": 16,
+   "extra": [],
+   "fps": 77.3,
+   "seconds": 195.6
+  },
+  {
+   "name": "ss1mp_1024x32",
+   "title": "serioussam_mp1:opengl-quality",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [],
+   "fps": 68.7,
+   "seconds": 183.4
+  }
+ ],
+ "shots": null,
+ "stopped": null,
+ "diag_before": {
+  "SliAA": 0,
+  "SliAALive": 0,
+  "SliAAAutoOff": 55,
+  "SliPersistAll": 0,
+  "SliAAVendorRecipe": 1,
+  "PalGuard": 1,
+  "ClutRead": 1,
+  "D3DSafe": 19,
+  "D3DFeat": 3
+ },
+ "updated": "2026-12-15T16:49:02",
+ "diag_after": {
+  "SliAALive": 0,
+  "SliAA": 0,
+  "SliAAAutoOff": 55,
+  "SliPersistAll": 0
+ },
+ "finished": "2026-12-15T16:49:02"
+}
