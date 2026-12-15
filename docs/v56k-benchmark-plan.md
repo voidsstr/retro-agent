@@ -116,6 +116,35 @@ The durable host-2 set is `v56k_sweep_192.168.1.124/`.
 | 128 MB vs 256 MB VBIOS switch | untouched under AmigaMerlin | — | physical switch; user action |
 | Other drivers: official 3dfx 1.04.00 (Win2K), SFFT, in-house stacks | not run | — | each is a full re-run of the matrix |
 
+### Resume point (2026-12-15) - the inverted colours FIXED on `.124` and seen fixed: PalGuard + the samemode Glide; the harness now sees the video output
+
+- **Proven on the card.** The colour table the DAC uses was read DURING Quake III
+  (`vcrctl clut`, `Diag\ClutRead` = 1), and `vcrctl fbshot --clut` photographed the frame
+  through it. The user's "mainly bright yellow and garbled" picture reproduced in the capture.
+  - The overlay's bank 0 held a palette: GDI's 8 bpp palette with Quake III's 2x ramp applied.
+  - The ring said `DrvSetPalette 0+256 under Glide owner N: WRITTEN`.
+  - Glide's same-mode hack had put the desktop at `mode 52` 1024x768x8 under the game.
+- **Fixed, three runs (`vcr-kmd/evidence/colours_1214/README.md`, "Hardware results"):**
+  - T2: `PalGuard` = 1. The write is held, the bank holds Glide's ramp: right colours, darker.
+  - T3: plus the Glide `retro3dfx-samemode` (now fast-forwarded into `glide-devel-sezero`,
+    `104fa84`). `mode 120` 1024x768x16 under the game, Quake III's ramp through our gamma hook:
+    right colours at full brightness.
+  - Quake II is right on it too.
+- **`.124` now runs:**
+  - vcr-kmd master f1b3673f (vcrmp a47e964c / vcrdd f8364ee6 / vcrctl 53d4512e);
+  - `PalGuard` 1, `ClutRead` 1 (kept: the harness's eyes), LogLevel 2 from the next boot,
+    D3DSafe 19 / D3DFeat 3 unchanged;
+  - `system32\glide3x.dll` = samemode build 0fa2da0a (the old 07c96fd9 kept as
+    `C:\vcr\glide3x_07c96fd9.dll`).
+- **Method, now REQUIRED for any picture-quality verdict:** CLAUDE.md "SEE WHAT THE MONITOR GETS"
+  and the `voodoo3-driver-dev` skill. Template: `colours_1214/hw/q3_clut_run.py` (any title via
+  `--dir/--bat/--image`).
+- **Next (user, 2026-12-15):**
+  - use the card's 256 MB (64 MB a chip) wherever it helps;
+  - then quality + performance of every popular OpenGL/Glide game against the online V5 6000
+    numbers, non-AA and AA (AA still with the user present), optimizing the driver set with
+    this faster CPU.
+
 ### Resume point (2026-12-14) - the inverted colours: most likely cause found offline, fixes built, NOT on silicon (`.124` is off)
 
 - **The 12-05 "Quake III colours fixed" was wrong.** It rested on an engine screenshot and

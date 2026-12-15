@@ -131,6 +131,12 @@ the **deploy-3dfx-driver** skill. Essentials:
   `Retro3dfxLog` (verbose gate), `CmdfifoSize`, `SSTH3_SLI_BAND_HEIGHT`.
 - **d3dlab.exe** (`C:\RETRO_AGENT\d3dlab.exe`, windowed) is the truthful D3D
   probe — GDI screenshots garble during exclusive fullscreen.
+- **Seeing the real video output** (the colours the MONITOR gets) needs
+  `vcrctl fbshot --clut`, which works on the clean-room kernel driver
+  (vcr-kmd, `.124`) only - the `voodoo3-driver-dev` skill, "SEE THE VIDEO
+  OUTPUT". On this vintage lane no capture applies the colour table (GDI, an
+  engine screenshot and `fbshot --probe` all read memory before the CLUT), so a
+  colour verdict here still needs the user's eyes - say so, never "fixed".
 - Key source files when localizing a D3D bug: `D3TXTR.C` (texture/mip
   download), `D6DP2.C` (DrawPrimitives2 dispatch), `D3CONTXT.C`,
   `DDMEMMGR.C`/`HEAP5.C` (vidmem heaps), `DDFLIP.C` (flip/present),

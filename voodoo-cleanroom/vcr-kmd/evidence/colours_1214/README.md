@@ -1,8 +1,47 @@
 # The inverted colours on `.124` (V5 6000) - investigation, 2026-12-14
 
 Clean-room lane (vcr-kmd + our h5 Glide + ICD 0.1.86). `.124` was **powered off** for the whole
-investigation: everything here comes from source, ring dumps and the transcript. Nothing below
-has run on the card yet.
+investigation: everything from "The reports" to "Questions" comes from source, ring dumps and the
+transcript. **The cause was then PROVEN on the card on 2026-12-15, and the fix is deployed - see
+the next section.**
+
+## Hardware results (2026-12-15) - R1 proven, fixed, verified by LOOKING at the output
+
+The user was at the CRT. Evidence: `hw/` (one folder per run: `run.json` with the colour-table
+reads and the fbshot JSON, `fbshot.png` = the scanned-out frame through the colour table the DAC
+uses, `ring.tsv`/`ring.txt`). Every run started Quake III from its desktop launcher at a
+1024x768x32@100 desktop (`hw/q3_clut_run.py`) and read the table during the menu.
+
+- **As found (`hw/ring_a1_asfound.*`, the A2 build, LogLevel 2):** the user's own words this
+  time: *"the quake 3 title on the main screen is mainly bright yellow and the graphics are
+  garbled"*. The ring shows the 3dfx logo at `mode 136: 320x200x32@70`, so it looked low-res. It
+  is ioquake3/SDL's first Glide open, as predicted, and its colours were not reported wrong.
+  Then `mode 52: 1024x768x8@100` under the game, and SLI on.
+- **The new vcr-kmd went in** (master f1b3673f: vcrmp a47e964c, vcrdd f8364ee6, vcrctl 53d4512e).
+  `deploy_box.py install` took one safe-reboot (`hw/deploy_install.log`). `Diag\ClutRead` = 1,
+  LogLevel 3 for the boot. The desktop's colour table before any game: identity in both banks.
+
+| run | setup | the game's PDEV | ring 509 | CLUT bank 0 (the overlay's, not bypassed) | `fbshot --clut` | the user |
+|---|---|---|---|---|---|---|
+| T1 | PalGuard 0, Glide 07c96fd9 | `mode 52` 1024x768x**8** | `DrvSetPalette 0+256 under Glide owner 1384: WRITTEN` | **palette** (`tc_clut_kind`): `000000 ff0000 00ff00 ffff00 0000ff ff00ff 00ffff ffffff` (Windows' reserved 0-7 at Quake III's 2x ramp), then GDI's halftone cube x2 (`660000 cc0000 ff0000 ...`) | the user's picture: a bright-yellow, garbled title, broken menu text | "quake 3 still has the colors garbled" |
+| T2 | **PalGuard 1**, Glide 07c96fd9 | `mode 52` 8 bpp | `... owner 1044: held (Diag\PalGuard)` | **ramp**: Glide's own 1.3 gamma (1 `040404`, 128 `969696`) | right hues, darker (no overbright: R4 as predicted) | - |
+| T3 | PalGuard 1, **Glide `retro3dfx-samemode` (0fa2da0a)** | `mode 120` 1024x768x**16** | `gamma ramp loaded (entry 64 808080, 128 ffffff)` | **ramp**: Quake III's 2x overbright (1 `020202`, 128 `ffffff`) | right hues at full brightness | - |
+| T4 | as T3, **Quake II** (`Quake II.bat`) | `mode 120` 16 bpp | Glide's ramp only | ramp (128 `969696`) | right; the bands are the read spanning 66 flips of a moving demo | - |
+
+- **R1's one inferred step is now observed:** under an 8 bpp PDEV, GDI wrote all 256 entries of
+  the palette (Quake III's gamma applied to it) while Glide owned the chip. The DAC then fed the
+  overlay's truecolour pixels through that palette per channel.
+- **What `.124` runs now:** PalGuard = 1, ClutRead = 1 (kept, so the harness can always see the
+  output), and the samemode Glide in `system32\glide3x.dll` (the old one is kept as
+  `C:\vcr\glide3x_07c96fd9.dll`). LogLevel went back to 2 for the next boot.
+- **Not run:** A1b/A2/A3. The colour-table read is a direct proof, so they were not needed.
+- **The capture lesson:** `vcrctl fbshot --clut` let the session SEE the user's picture. The
+  earlier "fixed" rested on an engine shot and `--probe`, and neither can see this fault. The
+  method is now in CLAUDE.md ("SEE WHAT THE MONITOR GETS") and the `voodoo3-driver-dev` skill.
+- **Capture artifacts, not screen faults:**
+  - a moving scene comes out in horizontal bands from different frames (`flips` in the JSON
+    counts the flips during the read);
+  - a single dark row can be the read racing a flip (T1-T3's title rows).
 
 ## The reports
 
@@ -169,7 +208,7 @@ and only modes the CPD-G200 has already shown.
      16 bpp PDEV with `gamma ramp loaded ... 128 ffffff`.
    - With the user watching: a normal quit, vid_restart and alt-tab.
 
-## Questions for the user
+## Questions for the user (answered 2026-12-15: "mainly bright yellow and the graphics are garbled"; the 3dfx logo "seemed low resolution" - see above)
 
 - What did it look like: a negative, false colours (brown walls blue/cyan, shadows colourful),
   stripes, or just dark?

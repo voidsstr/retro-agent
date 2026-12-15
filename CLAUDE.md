@@ -368,6 +368,10 @@ known bugs and roadmap — is [`voodoo-cleanroom/README.md`](voodoo-cleanroom/RE
   through `vcr-kmd/tools/vcr_pace.h`** (the monitor is a 1998 CRT - see the
   v56k plan). `.171`'s Voodoo 2 lane (`deploy/deploy171.py`) is unchanged.
   Rows: README §13.3 and `docs/v56k-benchmark-plan.md`.
+- **Look at the real video output before any picture-quality verdict:**
+  `vcrctl fbshot --clut` captures the colours the monitor actually gets. An
+  engine screenshot or a GDI `SCREENSHOT` cannot see a colour-table fault. See
+  "SEE WHAT THE MONITOR GETS" under Taking Screenshots.
 - **Tests:** `bash tests/run_all.sh` (Python client + agent-C + MesaFX ICD logic).
 - **Fix versions live in `voodoo-cleanroom/CHANGELOG.md`** (0.1.x), dated overview
   in README §15: fx_pack_ub SSE clamp (0.1.2), batched triangle submission
@@ -2643,6 +2647,54 @@ palette into the capture DC, which fixes an 8-bpp **desktop** (A/B proven on
 Jedi Knight and Warcraft II program the DAC without telling GDI, so their
 frames stay confetti. For those titles the colours are a *capture* limit and
 the geometry in the frame is real; say so rather than calling the render broken.
+
+### SEE WHAT THE MONITOR GETS on the Voodoo 5 6000 - `vcrctl fbshot --clut` (REQUIRED for a colour or quality verdict)
+
+**User directive, 2026-12-15: "make sure the test harness can see the video
+output so you can diagnose this", so a picture-quality claim is checked by
+LOOKING at the output, not inferred.** On `.124` (V5 6000 on our `vcr-kmd`)
+the harness photographs the frame the card's video processor scans out, the
+desktop or a fullscreen Glide game's overlay, the whole 4-chip SLI frame,
+following flips. With `--clut` it puts every pixel through the colour table
+(CLUT) the DAC really uses, so the PNG holds the colours the monitor gets:
+
+    EXEC C:\vcr\vcrctl.exe fbshot C:\vcr\fb_<label>.bmp --clut   (plain EXEC, during play)
+    DOWNLOAD C:\vcr\fb_<label>.bmp  -> PNG with Pillow -> Read the PNG and LOOK at it
+    EXEC C:\vcr\vcrctl.exe clut 0 16      (the table itself; bank 0 = entries 0-255)
+
+- **It needs `Diag\ClutRead = 1` at boot** (set on `.124` since 2026-12-15;
+  `vcrctl info` `flags` has `0x2000`). Without it the JSON says
+  `"colours":"UNVERIFIED ..."`, and that is no verdict.
+- **Read the JSON as well as the picture:** `tc_clut_applied` true;
+  `tc_clut_kind` `identity`, `ramp` (a gamma curve, fine) or **`palette`
+  (false colours: the fault below)**; `tc_clut_exact` is true only at 24/32 bpp
+  through a point-sampled layer (16 bpp is approximate, but the kind is exact).
+- **These CANNOT see a colour fault.** They all read the frame BEFORE the CLUT:
+  an engine screenshot, ddglide's LFB grabs, the agent's `SCREENSHOT`, `fbshot`
+  without `--clut`, and `fbshot --probe`. On 2026-12-05 Quake III's colours
+  were called "fixed" from an engine shot and `--probe`; the user saw them
+  garbled for ten more days. **Found with this tool on 12-15:** our h5 Glide's
+  same-mode hack put Windows at 8 bpp under the game, and GDI wrote its
+  gamma-scaled palette into the bank the overlay reads. The capture showed the
+  user's bright-yellow garble; the fix showed the right picture
+  (`voodoo-cleanroom/vcr-kmd/evidence/colours_1214/`).
+- **Limits.**
+  - It is refused while multi-chip AA is live (an LFB read froze the board).
+  - A read during one of Glide's gamma loads (open, `vid_restart`, close) can
+    misplace that write. Read during steady play.
+  - A single dark row can be the read racing a flip.
+  - A MOVING scene comes out in horizontal bands from different frames: the
+    read spans many flips (`flips` in the JSON). Judge the colours and the
+    detail within a band, or capture a still scene (a menu, a pause).
+  - `vcrctl` talks through ExtEscape, and a Direct3D game holding the display
+    lock (Max Payne) parks it in the kernel. Use `--probe` there: it is safe,
+    but it reads no colour table.
+  - It is `vcr-kmd` only. On the vintage H5 lane or AmigaMerlin, a colour
+    verdict still needs the user's eyes.
+- **Driven end to end** by `voodoo-cleanroom/vcr-kmd/evidence/colours_1214/hw/q3_clut_run.py`:
+  it launches Quake III from its shortcut, reads the table and an fbshot during
+  the menu, closes the game with WM_CLOSE and saves the ring. Copy it for
+  another title. Method in the `voodoo3-driver-dev` skill.
 
 ## A STATIC IMPORT WIN9x LACKS KILLS THE EXE AT LOAD — resolve it dynamically (REQUIRED)
 

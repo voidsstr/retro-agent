@@ -12,9 +12,78 @@ You are working on **OUR open-source stack**: the MesaFX OpenGL ICD
 in CLAUDE.md first** — there are two 3dfx codebases; a `0.3.x` / `SST_*.c` /
 `SWLIBS` bug is the OTHER stack (voodoo5-driver-dev), not this one.
 
-**Target box:** `.124` (192.168.1.124) — XP SP3 "ADMIN", Voodoo3 AGP, Windows
-on **D:** (dual-boot). Deployed stack is a HYBRID: our ICD + our glide3x on
-top of the vintage H5 display/D3D driver (`3dfxv3d.dll`).
+**Target box:** `.124` (192.168.1.124). **The hardware moved:** since 2026-09 it
+is a **Voodoo 5 6000** (4x VSA-100, 4-chip SLI) on XP SP3 with Windows on C:,
+running the WHOLE clean-room stack: our kernel driver `vcr-kmd`
+(`voodoo-cleanroom/vcr-kmd/`, deployed by `vcr-kmd/tools/deploy_box.py`), our
+h5 `glide3x.dll` in system32, and our ICD. The "Voodoo3 on D:, vintage display
+driver" setup this skill was written for is gone. Ask the box (`HWPROFILE`)
+before trusting any hardware line here, and see `docs/v56k-benchmark-plan.md`
+for the current state.
+
+## SEE THE VIDEO OUTPUT — verify picture quality by LOOKING at it (REQUIRED)
+
+**User directive, 2026-12-15:** the harness must be able to see the video
+output, so that I can check quality visually myself. On `.124` (vcr-kmd) it
+can, and **a colour or picture-quality verdict is made from this capture,
+never from an engine screenshot**:
+
+```
+EXEC C:\vcr\vcrctl.exe fbshot C:\vcr\fb_<label>.bmp --clut    # plain EXEC, during play
+DOWNLOAD C:\vcr\fb_<label>.bmp     # -> PNG with Pillow, then Read the PNG and look at it
+EXEC C:\vcr\vcrctl.exe clut 0 16   # the colour table itself (bank 0 = entries 0-255)
+```
+
+- **What it is.** The frame the video processor SCANS OUT: the desktop, or a
+  fullscreen Glide game's overlay; the whole SLI frame through the tile
+  aperture, following flips. Every pixel then goes through the CLUT the DAC
+  uses, so the PNG holds **the colours the monitor gets**.
+- **Prerequisite:** `Diag\ClutRead = 1` at boot. It is set on `.124`; check that
+  `vcrctl info` `flags` has `0x2000`. Without it the JSON says
+  `"colours":"UNVERIFIED ..."`, and that is no verdict.
+- **Read the JSON as well as the picture:**
+  - `tc_clut_applied: true`.
+  - `tc_clut_kind`:
+    - `identity` or `ramp` is fine (a ramp is a gamma curve; id Tech 3's
+      overbright ramp has entry 128 = `ffffff`);
+    - **`palette` means false colours on screen.**
+  - `tc_clut_exact`: true at 24/32 bpp through a point-sampled layer. At 16 bpp
+    the picture is approximate (the dither filter), but the kind is still exact.
+- **What CANNOT see a colour fault** (all read the frame BEFORE the CLUT):
+  - an engine screenshot;
+  - ddglide's LFB grabs;
+  - the agent's `SCREENSHOT` (GDI);
+  - `fbshot` without `--clut`;
+  - `fbshot --probe`.
+
+  Quake III's garbled colours were called "fixed" from two of these on
+  2026-12-05, and the user kept seeing them until 12-15.
+- **The worked example**, a template for any title:
+  `voodoo-cleanroom/vcr-kmd/evidence/colours_1214/hw/q3_clut_run.py <label>`.
+  - It starts Quake III from its desktop launcher and waits for the menu.
+  - During the menu it reads the CLUT (both banks) and `fbshot --clut`.
+  - It closes the game with WM_CLOSE (never forced) and saves `run.json`,
+    `fbshot.png` and the ring.
+  - The three runs under `colours_1214/hw/` (T1 garbled / T2 guard / T3 fixed)
+    show what each verdict looks like.
+- **Limits:**
+  - It is refused while multi-chip AA is live (an LFB read froze the V5 6000).
+  - Read during STEADY play: a read during one of Glide's gamma loads (open,
+    `vid_restart`, close) can misplace that write.
+  - A single dark row can be the read racing a flip; check with the user before
+    calling one a fault.
+  - A MOVING scene comes out in horizontal bands from different frames: the
+    read spans many flips (`flips` in the JSON; Quake II's demo: 66). Judge the
+    colours and the detail within a band, or capture a still scene (a menu, a
+    pause).
+  - `vcrctl` talks through ExtEscape, so run one at a time through plain EXEC
+    (never `start`). Not while a Direct3D game holds the display lock (Max
+    Payne parks it in the kernel): use `fbshot --probe` there, which is safe
+    but reads no colour table.
+  - It is vcr-kmd only. On the vintage H5 lane or AmigaMerlin the user's eyes
+    are still the colour check.
+- **Zoom** with Pillow (`crop` + `resize(..., Image.NEAREST)`) for detail, and
+  keep the PNG in the evidence tree, not the scratchpad.
 
 **Lanes (user directive 2026-09-23, replacing the 2026-08-04 hard rule):**
 this skill covers the clean-room stack in `voodoo-cleanroom/`. The vintage
@@ -99,6 +168,8 @@ Never REBOOT without explicit user approval (fleet rule).
 - `VIDEODIAG` / `SCREENSHOT` / `PCISCAN` via `mcp__retro__retro_command` for
   machine state; `FX_DUMP_FRONT` env (MesaFX 0.1.35+) dumps the front buffer
   for pixel-level checks; GDI screenshots garble in exclusive fullscreen —
+  and NONE of these sees the colour table: on .124 judge colours and picture
+  quality from `vcrctl fbshot --clut` ("SEE THE VIDEO OUTPUT" above) —
   prefer windowed test modes.
 - A/B: swap `.preNNN` backup vs new build game-locally, same map/timedemo.
 - Search fleetbook + CHANGELOG.md + FINDINGS.md before rediscovering a known

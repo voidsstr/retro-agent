@@ -327,6 +327,10 @@ revision is noise.
   dark/interlaced garbage — for quality use the in-engine path
   (`+bind F12 screenshot` + agent `UIKEY f12`, TGA in
   `fs_homepath\baseq3\screenshots\`), which is glReadPixels through the ICD.
+  That shows what the engine DREW, not what the monitor GETS: a colour-table
+  (CLUT/gamma/palette) fault is invisible to it. On `.124` (vcr-kmd) check the
+  scan-out with `vcrctl fbshot --clut` before any quality verdict
+  (`voodoo3-driver-dev` skill, "SEE THE VIDEO OUTPUT"; CLAUDE.md).
 - **One agent connection at a time**; close between phases; Win98 boxes need
   graceful closes (RST crashes Winsock — but 3dfx XP boxes are the target here).
 
@@ -355,3 +359,7 @@ in `benchmarks/quality_<scene>.png`; read them to judge font/texture quality on
 a driver change, not just fps. Add any map name as a scene. NOTE: glReadPixels
 captures the framebuffer, so it shows ICD-side quality; a scanout/postfilter
 (display-driver) issue may look better in the capture than on the monitor.
+**On `.124` add the scan-out:** `vcrctl fbshot <path> --clut` during the same
+scene is the frame as the DAC outputs it, through its colour table
+(`tc_clut_kind` `palette` = false colours on screen). Quake III's garbled
+colours (2026-12) passed every glReadPixels shot and failed this one.
