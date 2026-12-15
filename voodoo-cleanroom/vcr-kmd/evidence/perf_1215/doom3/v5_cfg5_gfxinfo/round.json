@@ -1,0 +1,67 @@
+{
+ "host": "192.168.1.124",
+ "cfg": 5,
+ "label": "4chip-noaa",
+ "started": "2026-12-15T16:22:27",
+ "cells": [
+  {
+   "name": "d3v5_warm",
+   "title": "doom3v5:retrogl",
+   "res": "640x480",
+   "depth": 32,
+   "extra": [
+    "--max-run",
+    "1800"
+   ],
+   "fps": 12.7,
+   "seconds": 251.4
+  },
+  {
+   "name": "d3v5_640",
+   "title": "doom3v5:retrogl",
+   "res": "640x480",
+   "depth": 32,
+   "extra": [
+    "--max-run",
+    "1800"
+   ],
+   "fps": 12.8,
+   "seconds": 254.3
+  },
+  {
+   "name": "d3v5_640_prof",
+   "title": "doom3v5:retrogl",
+   "res": "640x480",
+   "depth": 32,
+   "extra": [
+    "--max-run",
+    "1800",
+    "--env",
+    "RETROGL_PROF=C:\\Games\\Doom3\\prof.txt"
+   ],
+   "fps": 12.5,
+   "seconds": 262.9
+  }
+ ],
+ "shots": null,
+ "stopped": null,
+ "diag_before": {
+  "SliAA": 0,
+  "SliAALive": 0,
+  "SliAAAutoOff": 55,
+  "SliPersistAll": 0,
+  "SliAAVendorRecipe": 1,
+  "PalGuard": 1,
+  "ClutRead": 1,
+  "D3DSafe": 19,
+  "D3DFeat": 3
+ },
+ "updated": "2026-12-15T16:35:19",
+ "diag_after": {
+  "SliAALive": 0,
+  "SliAA": 0,
+  "SliAAAutoOff": 55,
+  "SliPersistAll": 0
+ },
+ "finished": "2026-12-15T16:35:19"
+}

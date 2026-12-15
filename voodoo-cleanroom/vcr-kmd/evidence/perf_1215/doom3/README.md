@@ -48,7 +48,28 @@ This is where OUR stack stands in the industry-standard DOOM 3 benchmark, run th
   stencil 8. Every vertex of every pass is transformed (and its texgen computed) on the CPU by Mesa,
   and DOOM 3 builds its shadow volumes and skins its models on the CPU without vertex programs.
 - The 640x480 cell of `v5_cfg5` ran before `+gfxInfo` was added and is recorded `driver-mismatch`
-  (fps valid, the build unproven); `v5_cfg5_gfxinfo` repeats it attributed, with a profiled cell.
+  (fps valid, the build unproven); `v5_cfg5_gfxinfo` repeats it attributed: **12.8 fps**, GL_VERSION
+  `[voodoo-cleanroom 0.1.91]`, `PIXELFORMAT: color(32-bits) Z(24-bit) stencil(8-bits)`.
+
+## Where the CPU goes (ICD profiler, `RETROGL_PROF`, 640x480, `prof_doom3v5_640.report.txt`)
+
+| module | share | what |
+|---|---|---|
+| our ICD (`retroicd.dll`) | **42.7 %** | clipping ~8 % (`clip_tri_4` 3.4, cliptest 2.1, `interp_wg` 1.9, `clip_elt_triangles` 0.6), vertex transform 4.7 %, vertex emit ~6 %, per-triangle polygon offset (`triangle_offset`) 2.3 %, object-plane texgen dot products 1.0 %, immediate-mode loopback (`ae_loopback`, `wrap_upgrade_vertex`, `attrib_0_*`, `copy_to_current`) ~3 %, texture-object hash lookups 1.1 % |
+| `DOOM3_V5.exe` | 29.3 % | no symbols: the front end, CPU shadow volumes and skinning (no vertex programs) |
+| our Glide | 15.7 % | `_internal_trisetup` 6.7 %, `grLfbReadRegionOrigin` 1.9 % (framebuffer reads), state validation ~1.5 % |
+| ntdll / kernel32 | 11.5 % | system-call returns |
+
+So DOOM 3 here is bound by OUR ICD's software T&L: every pass of every surface (depth, shadow
+volumes, two interaction passes per light) is transformed, clipped and texgen'd again on the CPU,
+and DOOM 3's infinite shadow volumes clip a lot. The levers are in the ICD (clip less - a guard band,
+reuse transformed vertices across passes of the same VBO, cheaper polygon offset), not in the card.
+
+## What it looks like (`shots/`, the engine's own screenshots, frames ~300/900/1500 of demo1)
+
+Textured, lit by the light falloff and projected light colours, stencil shadows working, smoke and
+HUD drawn; lighting is FLAT (no bump mapping without DOT3), and cube-map stages draw nothing.
+`d3shots.py` takes them (a separate, untimed run).
 
 ## Not comparable with ReinventFX
 

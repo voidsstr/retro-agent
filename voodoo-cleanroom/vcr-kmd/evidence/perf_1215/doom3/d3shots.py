@@ -40,7 +40,16 @@ async def main(res=(640, 480), waits=(300, 600, 600)):
             got = sorted(x["name"] for x in json.loads(d.decode("ascii", "replace") or "[]") if x["name"].lower().endswith(".tga"))
         except Exception:
             got = []
-    await asyncio.sleep(10)
+    # close ONLY once the demo has ended: a WM_CLOSE sent while the demo still played was ignored
+    # (2026-12-15) and the game then ignored every later one too, at its result box. The bench's
+    # close, sent after the fps line, works (the profiled cell wrote its profile at exit).
+    t1 = time.time()
+    while time.time() - t1 < 900:
+        log = await c.command_binary(rf"DOWNLOAD {ROOT}\base\qconsole.log")
+        if log and b"frames rendered in" in log:
+            break
+        await asyncio.sleep(15)
+    await asyncio.sleep(5)
     for n in got:
         data = await c.command_binary(rf"DOWNLOAD {ROOT}\base\screenshots\{n}")
         img = Image.open(io.BytesIO(data))
