@@ -62,8 +62,13 @@ This is where OUR stack stands in the industry-standard DOOM 3 benchmark, run th
 
 So DOOM 3 here is bound by OUR ICD's software T&L: every pass of every surface (depth, shadow
 volumes, two interaction passes per light) is transformed, clipped and texgen'd again on the CPU,
-and DOOM 3's infinite shadow volumes clip a lot. The levers are in the ICD (clip less - a guard band,
-reuse transformed vertices across passes of the same VBO, cheaper polygon offset), not in the card.
+and DOOM 3's infinite shadow volumes clip a lot. The levers are in the ICD, not in the card:
+- reuse transformed vertices across the passes of the same vertex buffer with the same matrices
+  (only the texgen/colour differ between a surface's passes);
+- the immediate-mode loopback (~3 %) and the per-triangle polygon offset (2.3 %);
+- a guard band would cut clipping only for ordinary geometry crossing the screen edges - the shadow
+  volumes' extruded vertices sit at infinity (w = 0), outside any finite guard band, so their
+  triangles still clip against the side planes.
 
 ## What it looks like (`shots/`, the engine's own screenshots, frames ~300/900/1500 of demo1)
 
