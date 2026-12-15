@@ -1,0 +1,17 @@
+[Unit]
+Description=Call of Duty 2 Dedicated Server 1.0 (Wine in Docker) - NSC Retro Fleet
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/voidsstr/cod2-server
+ExecStart=/home/voidsstr/cod2-server/_run/run-cod2-server.sh
+ExecStop=/usr/bin/docker stop -t 10 cod2-server
+Restart=always
+RestartSec=20
+StandardOutput=append:/home/voidsstr/cod2-server/server.log
+StandardError=append:/home/voidsstr/cod2-server/server.log
+
+[Install]
+WantedBy=default.target

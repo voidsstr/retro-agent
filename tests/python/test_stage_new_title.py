@@ -146,3 +146,33 @@ def test_a_short_bulk_put_is_repaired_file_by_file_before_the_rename(tmp_path, m
     assert order == ['bulk', 'put B.BIN', 'rename']
     assert (lib / 'NewTitle' / 'SUB' / 'B.BIN').read_bytes() == b'two'
     assert not (lib / '_incoming' / 'NewTitle').exists()
+
+
+def test_hold_uploads_and_verifies_but_never_renames(tmp_path, monkeypatch):
+    """--hold (2026-12-15, Call of Duty): the tree goes to _incoming/<Title> and is
+    verified, but the one rename that makes it live is NOT sent - so a box can be
+    tested against _incoming by hand before retro-autodeploy sees the title."""
+    import contextlib
+    import shutil
+    (tmp_path / 'Files' / 'Games-Library').mkdir(parents=True)
+    tree = tmp_path / 'tree'
+    (tree / 'main').mkdir(parents=True)
+    (tree / 'game.exe').write_bytes(b'MZ')
+    (tree / 'main' / 'pak0.pk3').write_bytes(b'PK')
+    monkeypatch.setattr(snt, 'MNT', str(tmp_path))
+    monkeypatch.setattr(snt.sharewrite, 'Auth', lambda: contextlib.nullcontext(None))
+
+    def put(src, rel, auth, log=None):
+        dst = tmp_path.joinpath(*rel.split('/'))
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(src, dst)
+        return 0
+    smb_calls = []
+    monkeypatch.setattr(snt, 'bulk_put', lambda *a, **k: None)
+    monkeypatch.setattr(snt.sharewrite, 'put', put)
+    monkeypatch.setattr(snt.sharewrite, 'smb', lambda auth, cmd: smb_calls.append(cmd) or (0, ''))
+    assert snt.main([str(tree), 'NewTitle', '--hold']) == 0
+    inc = tmp_path / 'Files' / 'Games-Library' / '_incoming' / 'NewTitle'
+    assert (inc / 'main' / 'pak0.pk3').read_bytes() == b'PK'
+    assert not (tmp_path / 'Files' / 'Games-Library' / 'NewTitle').exists()
+    assert smb_calls == []                                        # no rename, nothing promoted

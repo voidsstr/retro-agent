@@ -30,6 +30,30 @@ client needs Steam, and Valve ended XP/Vista support 2019-01-01 and Win7/8.1
 support 2024-01-01. This server is for a machine that can run a modern Steam
 client — the OMEN, or anything else on the LAN — not for the retro boxes.
 
+## The v6630498 repack as a staging candidate (checked 2026-12-15)
+
+`Files/Games/Inbox/Counter-Strike Source v6630498/` is **byte-identical** to
+`Files/Games/Windows XP/Counter-Strike Source v6630498/` (md5 of `Setup.exe`
+abf7dc86..., `Setup-1.bin` 29dd3a76...). It is an Inno Setup 5.5 installer
+(bruss.org.ru) holding the 2021 Steam build **6630498** with the RevEmu
+loader (`Counter-Strike_Source.exe` -> `revLoader.exe`, `rev.ini`:
+`hl2.exe -steam -game cstrike -appid 240 -novid`).
+
+Compared with the 2004 non-Steam build in `Games-Library/_incoming/HalfLife2`
+(`cstrike/steam.inf` PatchVersion=1.0.0.11):
+
+| | 2004 HL2 rip (1.0.0.11) | v6630498 repack |
+|---|---|---|
+| XP loader | runs (tested .240 2026-10-04 with `-steam -steamlocal`) | `hl2.exe`, `engine.dll`, `tier0.dll`, `launcher.dll`, `steam_api.dll` are PE subsystem 5.1 and import no Vista-only kernel32 calls (static check; not run yet) |
+| hardware | DX7, 1.2 GHz | **SSE**, 1.7 GHz min, DX8.1 (sm1.x) per its README |
+| content | launch maps only, 2004 netcode | every later official map and fix, bots |
+| fleet server `css-server` (10897846) | cannot join | cannot join either - different build. A matching LAN server has to be the client's own listen server, or a 6630498 srcds |
+
+**It is the better candidate for the boxes that meet its floor**, and it is a
+standalone CS:S tree rather than one welded to the broken HL2 rip. It is
+unproven on hardware: the next step is installing it in the build VM and a
+fullscreen run on an SSE box with a DX8.1+ card.
+
 ## The map pack
 
 `Files/Games/Windows XP/Counter-Strike Source Extreme MapPack v2/` is an Inno
