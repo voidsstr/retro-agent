@@ -212,3 +212,27 @@ def test_the_aa_read_opt_in_reaches_only_the_shots_and_only_when_asked():
     shots_src = (BENCH / "v56k_shots.py").read_text()
     assert 'env.update(a.env)' in shots_src
     assert 'default=[], metavar="K=V"' in shots_src
+
+
+def test_a_virtual_round_keeps_the_real_order_and_only_its_cells(tmp_path):
+    """A virtual round reports one settings variant on its own (v56k_dataset
+    medians every row of a cell). It must keep the REAL round's order - the
+    warm-up/cold logic reads what really ran before each cell - carry the
+    round's own records unchanged, and say what it is a subset of."""
+    import json as _j
+    vr = _load("v56k_virtual_round")
+    src = tmp_path / "real"
+    src.mkdir()
+    cells = [{"name": n, "fps": 1.0} for n in ("q3_warm", "q3_640x32", "q3_800x32_tc", "q3_1024x32_tc")]
+    (src / "round.json").write_text(_j.dumps({"cfg": 5, "cells": cells, "reboot": "BACK", "shots": {"files": []}}))
+    for c in cells:
+        (src / c["name"]).mkdir()
+    out = tmp_path / "virt"
+    chosen = vr.make_virtual(src, out, ["q3_1024x32_tc", "q3_warm", "q3_800x32_tc"], shots=False)
+    assert chosen == ["q3_warm", "q3_800x32_tc", "q3_1024x32_tc"], "the real order, not the argument order"
+    rj = _j.loads((out / "round.json").read_text())
+    assert [c["name"] for c in rj["cells"]] == chosen and rj["cfg"] == 5 and rj["reboot"] == "BACK"
+    assert rj["virtual_of"].endswith("real") and rj["shots"] is None
+    assert (out / "q3_warm").is_symlink() and not (out / "q3_640x32").exists()
+    with pytest.raises(SystemExit):
+        vr.make_virtual(src, tmp_path / "bad", ["q3_nope"])
