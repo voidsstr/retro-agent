@@ -1,0 +1,34 @@
+[18:08:31] AA round cfg 5 (4chip-noaa) on 192.168.1.124: 14 timed cell(s), shots none
+[18:08:31] safe-reboot ...
+[18:11:01]   agent back; settling 150 s
+[18:13:31]   preflight ok: {'SliAA': 0, 'SliAALive': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0, 'SliAAVendorRecipe': 1, 'PalGuard': 1, 'ClutRead': 1, 'D3DSafe': 19, 'D3DFeat': 3}
+[18:14:08]   [1/14] q2_warm        quake2:retrogl  1024x768x32  171.4 fps
+[18:14:37]   [2/14] q2_1024x32_game quake2:retrogl  1024x768x32  174.3 fps
+[18:15:06]   [3/14] q2_1024x32_force quake2:retrogl  1024x768x32  190.6 fps
+[18:15:34]   [4/14] q2_1024x32_game2 quake2:retrogl  1024x768x32  174.2 fps
+[18:16:03]   [5/14] q2_1024x16_c16_game quake2:retrogl  1024x768x16  219.5 fps
+[18:16:31]   [6/14] q2_1024x16_c16_force quake2:retrogl  1024x768x16  225.1 fps
+[18:17:11]   [7/14] q2_1600x32_game quake2:retrogl  1600x1200x32  88.5 fps
+[18:17:52]   [8/14] q2_1600x32_force quake2:retrogl  1600x1200x32  104.5 fps
+[18:18:40]   [9/14] q3_warm        quake3:retrogl  1024x768x32  121.7 fps
+[18:19:21]   [10/14] q3_1024x32_nc_game quake3:retrogl  1024x768x32  121.6 fps
+[18:20:03]   [11/14] q3_1024x32_nc_force quake3:retrogl  1024x768x32  134.8 fps
+[18:20:43]   [12/14] q3_1024x32_tc_game quake3:retrogl  1024x768x32  133.2 fps
+[18:21:36]   [13/14] q3_1600x32_nc_game quake3:retrogl  1600x1200x32  54.3 fps
+[18:22:24]   [14/14] q3_1600x32_nc_force quake3:retrogl  1600x1200x32  70.9 fps
+[18:22:49]   diag after: {'SliAALive': 0, 'SliAA': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0}; ring 316266 bytes
+[18:22:50] round done -> voodoo-cleanroom/vcr-kmd/evidence/perf_1215/forcefxt1/force_noaa_cfg5/round.json
+[18:22:50]   q2_warm        1024x768x32  171.4
+[18:22:50]   q2_1024x32_game 1024x768x32  174.3
+[18:22:50]   q2_1024x32_force 1024x768x32  190.6
+[18:22:50]   q2_1024x32_game2 1024x768x32  174.2
+[18:22:50]   q2_1024x16_c16_game 1024x768x16  219.5
+[18:22:50]   q2_1024x16_c16_force 1024x768x16  225.1
+[18:22:50]   q2_1600x32_game 1600x1200x32  88.5
+[18:22:50]   q2_1600x32_force 1600x1200x32  104.5
+[18:22:50]   q3_warm        1024x768x32  121.7
+[18:22:50]   q3_1024x32_nc_game 1024x768x32  121.6
+[18:22:50]   q3_1024x32_nc_force 1024x768x32  134.8
+[18:22:50]   q3_1024x32_tc_game 1024x768x32  133.2
+[18:22:50]   q3_1600x32_nc_game 1600x1200x32  54.3
+[18:22:50]   q3_1600x32_nc_force 1600x1200x32  70.9

@@ -1,0 +1,42 @@
+[18:22:50] image-quality pass on 192.168.1.124: 1 config(s) x 2 game(s) at 640x480,1024x768 x32, stack retrogl, lossless
+[18:22:50] every capture's launch batch sets: SSTH3_SLI_AA_CONFIGURATION=<per config> FX_GLIDE_SWAPINTERVAL=0 FX_GLIDE_SWAPPENDINGCOUNT=(unset) FX_GLIDE_NO_PLUGIN=(unset) FX_GAMMA=(unset) FX_DITHER=(unset) FX_LOD_BIAS=(unset) RETROGL_TEXCOMPRESS=(unset)
+[18:22:50] output -> voodoo-cleanroom/vcr-kmd/evidence/perf_1215/forcefxt1/shots_game
+[18:22:50] 
+[18:22:50] ===== [1/1] cfg 5 (4chip-noaa) =====
+[18:23:16]   Quake II                         quake2_640x480x32_cfg5_4chip-noaa.png  921618 bytes  640x480
+[18:23:21]     q3config.cfg: 6404 bytes - kept, put back byte for byte after every run
+[18:23:21]     q3config.cfg: the box asks for r_ext_compressed_textures '1'
+[18:23:21]     fleetres.cfg: 258 bytes - kept, put back byte for byte after every run
+[18:23:35]     cleanup: q3config.cfg: put back, 6404 bytes, read back (r_ext_compressed_textures '0' -> '1', r_textureMode 'GL_LINEAR_MIPMAP_NEAREST' -> 'GL_LINEAR_MIPMAP_LINEAR'); fleetres.cfg: put back, 258 bytes, read back (r_ext_compressed_textures '0' -> None, r_textureMode 'GL_LINEAR_MIPMAP_NEAREST' -> None)
+[18:23:35]   Quake III Arena                  quake3_640x480x32_cfg5_4chip-noaa.png  921618 bytes  640x480
+[18:23:55]   Quake II                         quake2_1024x768x32_cfg5_4chip-noaa.png  2359314 bytes  1024x768
+[18:24:13]     cleanup: q3config.cfg: put back, 6404 bytes, read back (r_ext_compressed_textures '0' -> '1', r_textureMode 'GL_LINEAR_MIPMAP_NEAREST' -> 'GL_LINEAR_MIPMAP_LINEAR'); fleetres.cfg: put back, 258 bytes, read back (r_ext_compressed_textures '0' -> None, r_textureMode 'GL_LINEAR_MIPMAP_NEAREST' -> None)
+[18:24:14]   Quake III Arena                  quake3_1024x768x32_cfg5_4chip-noaa.png  2359314 bytes  1024x768
+[18:24:14] 
+[18:24:14] captures:
+[18:24:14]   cfg 5  quake2   quake2_640x480x32_cfg5_4chip-noaa.png
+[18:24:14]   cfg 5  quake3   quake3_640x480x32_cfg5_4chip-noaa.png
+[18:24:14]   cfg 5  quake2   quake2_1024x768x32_cfg5_4chip-noaa.png
+[18:24:14]   cfg 5  quake3   quake3_1024x768x32_cfg5_4chip-noaa.png
+[18:24:14] 4 capture(s) of 4 attempted -> voodoo-cleanroom/vcr-kmd/evidence/perf_1215/forcefxt1/shots_game
+[18:24:14] image-quality pass on 192.168.1.124: 1 config(s) x 2 game(s) at 640x480,1024x768 x32, stack retrogl, lossless
+[18:24:14] every capture's launch batch sets: SSTH3_SLI_AA_CONFIGURATION=<per config> FX_GLIDE_SWAPINTERVAL=0 FX_GLIDE_SWAPPENDINGCOUNT=(unset) FX_GLIDE_NO_PLUGIN=(unset) FX_GAMMA=(unset) FX_DITHER=(unset) FX_LOD_BIAS=(unset) RETROGL_TEXCOMPRESS=force  (--env: RETROGL_TEXCOMPRESS=force)
+[18:24:14] output -> voodoo-cleanroom/vcr-kmd/evidence/perf_1215/forcefxt1/shots_force
+[18:24:14] 
+[18:24:14] ===== [1/1] cfg 5 (4chip-noaa) =====
+[18:24:38]   Quake II                         quake2_640x480x32_cfg5_4chip-noaa.png  921618 bytes  640x480
+[18:24:43]     q3config.cfg: 6404 bytes - kept, put back byte for byte after every run
+[18:24:43]     q3config.cfg: the box asks for r_ext_compressed_textures '1'
+[18:24:43]     fleetres.cfg: 258 bytes - kept, put back byte for byte after every run
+[18:24:55]     cleanup: q3config.cfg: put back, 6404 bytes, read back (r_ext_compressed_textures '0' -> '1', r_textureMode 'GL_LINEAR_MIPMAP_NEAREST' -> 'GL_LINEAR_MIPMAP_LINEAR'); fleetres.cfg: put back, 258 bytes, read back (r_ext_compressed_textures '0' -> None, r_textureMode 'GL_LINEAR_MIPMAP_NEAREST' -> None)
+[18:24:56]   Quake III Arena                  quake3_640x480x32_cfg5_4chip-noaa.png  921618 bytes  640x480
+[18:25:13]   Quake II                         quake2_1024x768x32_cfg5_4chip-noaa.png  2359314 bytes  1024x768
+[18:25:30]     cleanup: q3config.cfg: put back, 6404 bytes, read back (r_ext_compressed_textures '0' -> '1', r_textureMode 'GL_LINEAR_MIPMAP_NEAREST' -> 'GL_LINEAR_MIPMAP_LINEAR'); fleetres.cfg: put back, 258 bytes, read back (r_ext_compressed_textures '0' -> None, r_textureMode 'GL_LINEAR_MIPMAP_NEAREST' -> None)
+[18:25:31]   Quake III Arena                  quake3_1024x768x32_cfg5_4chip-noaa.png  2359314 bytes  1024x768
+[18:25:31] 
+[18:25:31] captures:
+[18:25:31]   cfg 5  quake2   quake2_640x480x32_cfg5_4chip-noaa.png
+[18:25:31]   cfg 5  quake3   quake3_640x480x32_cfg5_4chip-noaa.png
+[18:25:31]   cfg 5  quake2   quake2_1024x768x32_cfg5_4chip-noaa.png
+[18:25:31]   cfg 5  quake3   quake3_1024x768x32_cfg5_4chip-noaa.png
+[18:25:31] 4 capture(s) of 4 attempted -> voodoo-cleanroom/vcr-kmd/evidence/perf_1215/forcefxt1/shots_force

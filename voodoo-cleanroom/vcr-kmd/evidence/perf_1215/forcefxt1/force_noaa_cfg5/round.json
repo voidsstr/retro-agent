@@ -1,0 +1,192 @@
+{
+ "host": "192.168.1.124",
+ "cfg": 5,
+ "label": "4chip-noaa",
+ "started": "2026-12-15T18:08:31",
+ "cells": [
+  {
+   "name": "q2_warm",
+   "title": "quake2:retrogl",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [],
+   "fps": 171.4,
+   "seconds": 37.3
+  },
+  {
+   "name": "q2_1024x32_game",
+   "title": "quake2:retrogl",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [],
+   "fps": 174.3,
+   "seconds": 28.7
+  },
+  {
+   "name": "q2_1024x32_force",
+   "title": "quake2:retrogl",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--env",
+    "RETROGL_TEXCOMPRESS=force"
+   ],
+   "fps": 190.6,
+   "seconds": 28.6
+  },
+  {
+   "name": "q2_1024x32_game2",
+   "title": "quake2:retrogl",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [],
+   "fps": 174.2,
+   "seconds": 28.8
+  },
+  {
+   "name": "q2_1024x16_c16_game",
+   "title": "quake2:retrogl",
+   "res": "1024x768",
+   "depth": 16,
+   "extra": [
+    "--env",
+    "RETROGL_COLOR16=1"
+   ],
+   "fps": 219.5,
+   "seconds": 28.5
+  },
+  {
+   "name": "q2_1024x16_c16_force",
+   "title": "quake2:retrogl",
+   "res": "1024x768",
+   "depth": 16,
+   "extra": [
+    "--env",
+    "RETROGL_COLOR16=1",
+    "--env",
+    "RETROGL_TEXCOMPRESS=force"
+   ],
+   "fps": 225.1,
+   "seconds": 28.3
+  },
+  {
+   "name": "q2_1600x32_game",
+   "title": "quake2:retrogl",
+   "res": "1600x1200",
+   "depth": 32,
+   "extra": [],
+   "fps": 88.5,
+   "seconds": 40.4
+  },
+  {
+   "name": "q2_1600x32_force",
+   "title": "quake2:retrogl",
+   "res": "1600x1200",
+   "depth": 32,
+   "extra": [
+    "--env",
+    "RETROGL_TEXCOMPRESS=force"
+   ],
+   "fps": 104.5,
+   "seconds": 40.3
+  },
+  {
+   "name": "q3_warm",
+   "title": "quake3:retrogl",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--cvar",
+    "r_ext_compressed_textures=0"
+   ],
+   "fps": 121.7,
+   "seconds": 48.3
+  },
+  {
+   "name": "q3_1024x32_nc_game",
+   "title": "quake3:retrogl",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--cvar",
+    "r_ext_compressed_textures=0"
+   ],
+   "fps": 121.6,
+   "seconds": 41.1
+  },
+  {
+   "name": "q3_1024x32_nc_force",
+   "title": "quake3:retrogl",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--cvar",
+    "r_ext_compressed_textures=0",
+    "--env",
+    "RETROGL_TEXCOMPRESS=force"
+   ],
+   "fps": 134.8,
+   "seconds": 41.5
+  },
+  {
+   "name": "q3_1024x32_tc_game",
+   "title": "quake3:retrogl",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--cvar",
+    "r_ext_compressed_textures=1"
+   ],
+   "fps": 133.2,
+   "seconds": 40.8
+  },
+  {
+   "name": "q3_1600x32_nc_game",
+   "title": "quake3:retrogl",
+   "res": "1600x1200",
+   "depth": 32,
+   "extra": [
+    "--cvar",
+    "r_ext_compressed_textures=0"
+   ],
+   "fps": 54.3,
+   "seconds": 52.7
+  },
+  {
+   "name": "q3_1600x32_nc_force",
+   "title": "quake3:retrogl",
+   "res": "1600x1200",
+   "depth": 32,
+   "extra": [
+    "--cvar",
+    "r_ext_compressed_textures=0",
+    "--env",
+    "RETROGL_TEXCOMPRESS=force"
+   ],
+   "fps": 70.9,
+   "seconds": 47.7
+  }
+ ],
+ "shots": null,
+ "stopped": null,
+ "reboot": "activation ok: activated (LICSTATUS/WMI), no activation nag\n  192.168.1.124 MACs: 00:d0:b7:40:96:a9\n  hold armed for 00:d0:b7:40:96:a9\n  rebooting 192.168.1.124: OK\n  agent gone after 10s - waiting for it to come back\n  192.168.1.124 is BACK, agent answering, 113s after going down",
+ "diag_before": {
+  "SliAA": 0,
+  "SliAALive": 0,
+  "SliAAAutoOff": 55,
+  "SliPersistAll": 0,
+  "SliAAVendorRecipe": 1,
+  "PalGuard": 1,
+  "ClutRead": 1,
+  "D3DSafe": 19,
+  "D3DFeat": 3
+ },
+ "updated": "2026-12-15T18:22:49",
+ "diag_after": {
+  "SliAALive": 0,
+  "SliAA": 0,
+  "SliAAAutoOff": 55,
+  "SliPersistAll": 0
+ },
+ "finished": "2026-12-15T18:22:49"
+}
