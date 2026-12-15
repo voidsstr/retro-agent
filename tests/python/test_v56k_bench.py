@@ -3105,3 +3105,51 @@ def test_doom3_checks_the_mode_gfxinfo_reports():
     assert "no gfxInfo" in d.verify_mode("x\n", 800, 600, 32)
     assert "16-bit" in d.verify_mode(ok.replace("color(32-bits)", "color(16-bits)"), 800, 600, 32)
     assert d.attribution(ok)["pixelformat"].startswith("PIXELFORMAT: color(32-bits)")
+
+
+def test_serious_sam_plays_a_named_demo_first_and_takes_the_copy_away():
+    """ReinventFX's Serious Sam chart is TFE's auto-demoMP0001. The shell has no
+    command to start a named demo and the exe no +demo switch, so the lane copies
+    it to a name the engine's Demos\\Auto-*.dem scan puts first, checks the copy
+    landed, refuses a run that played another demo, and deletes the copy after."""
+    import asyncio
+    import json as _j
+    b = _load("v56k_bench")
+    t = b.TITLES["serioussam_mp1"]("opengl-quality")
+    first = t.DEMO_FIRST
+    assert sorted([first, "auto-demo0001.dem", "auto-demomp0001.dem"], key=str.lower)[0] == first
+    files = {"auto-demo0001.dem": 100, "auto-demomp0001.dem": 777}
+    calls = []
+
+    class FakeBox:
+        async def download(self, path):
+            return None
+
+        async def upload(self, path, data):
+            calls.append(("upload", path))
+
+        async def exec_(self, cmd, timeout=60):
+            calls.append(("exec", cmd))
+            if " copy /Y " in cmd and "auto-demoMP0001.dem" in cmd:
+                files[first] = files["auto-demomp0001.dem"]
+            if " del /f /q " in cmd and first in cmd:
+                files.pop(first, None)
+            return "ok"
+
+        async def text(self, cmd, timeout=60):
+            if cmd.startswith("DELETE "):          # the player's settings file, absent before the run
+                calls.append(("delete", cmd))
+                return "OK"
+            assert cmd.startswith("DIRLIST ") and cmd.endswith(r"\Demos")
+            return _j.dumps([{"name": n, "size": z} for n, z in files.items()])
+
+    asyncio.run(t.prepare(FakeBox(), 1024, 768, 16, {}))
+    assert files.get(first) == 777, "the copy is made and checked before the launcher is written"
+    assert asyncio.run(t.cleanup(FakeBox())) and first not in files
+    assert "the attract loop played" in t.verify_mode("Started playing demo: Demos\\auto-demo0001.dem\n", 1024, 768, 16)
+    assert t.verify_mode(f"Started playing demo: Demos\\{first}\nStarting display mode: 1024x768x16\n",
+                         1024, 768, 16) is None
+    # the default lane is untouched: no copy, any first demo is fine
+    plain = b.TITLES["serioussam"]("opengl")
+    assert plain.demo is None and plain.demo_copy is None
+    assert plain.verify_mode("Started playing demo: Demos\\auto-demo0001.dem\n", 1024, 768, 32) is None

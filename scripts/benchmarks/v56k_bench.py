@@ -1808,7 +1808,9 @@ class SeriousSam:
     PRESETS = {"speed": 0, "normal": 1, "quality": 2}
     up_re = r"Started playing demo"
 
-    def __init__(self, tid, name, root, api="opengl"):
+    DEMO_FIRST = "auto-0000v56k.dem"     # sorts before auto-demo0001 in the engine's Demos\\Auto-*.dem scan
+
+    def __init__(self, tid, name, root, api="opengl", demo=None):
         base, _, preset = (api or "opengl").partition("-")
         if base not in ("opengl", "d3d"):
             raise SystemExit(f"{tid}: api must be opengl or d3d (optionally -speed/-normal/-quality), not {api!r}")
@@ -1818,9 +1820,18 @@ class SeriousSam:
         self.name = name
         self.api = base
         self.preset = preset or None
+        # demo=None: the attract loop's first demo, auto-demo0001. demo="auto-demoMP0001" etc.: that
+        # demo is COPIED for the run as Demos\\auto-0000v56k.dem, which the engine's directory scan
+        # (Demos\\Auto-*.dem, NTFS name order) puts first - the shell has no command to start a
+        # named demo and SeriousSam.exe no +demo switch. The copy is deleted in cleanup(), and a
+        # run whose "Started playing demo:" line names any other file is refused (verify_mode).
+        self.demo = demo
+        self.demo_copy = rf"{root}\Demos\{self.DEMO_FIRST}" if demo else None
         self.engine = (f"SeriousSam.exe ({base}, "
                        + (f"{preset} preset" if preset else "the box's own preset")
-                       + "; Demos\\auto-demo0001, dem_bProfile)")
+                       + (f"; Demos\\{demo}.dem played first as Demos\\{self.DEMO_FIRST}" if demo
+                          else "; Demos\\auto-demo0001")
+                       + ", dem_bProfile)")
         self.root = root
         self.log = rf"{root}\SeriousSam.log"
         self.cfg = rf"{root}\Scripts\v56kbench.ini"
@@ -1894,6 +1905,14 @@ class SeriousSam:
         # the player's settings first: nothing below may run without them kept
         self._persist_backup = await box.download(self.persist)
         self._persist_saved = True
+        if self.demo:
+            src = rf"{self.root}\Demos\{self.demo}.dem"
+            await box.exec_(f'cmd /c copy /Y "{src}" "{self.demo_copy}" < nul')
+            sizes = {(it.get("name") or "").lower(): it.get("size")
+                     for it in json.loads(await box.text(rf"DIRLIST {self.root}\Demos") or "[]")}
+            if not sizes.get(self.DEMO_FIRST) or sizes.get(self.DEMO_FIRST) != sizes.get(f"{self.demo.lower()}.dem"):
+                raise RetroProtocolError(f"{self.demo_copy}: the demo copy did not land "
+                                         f"({sizes.get(self.DEMO_FIRST)} vs {sizes.get(self.demo.lower() + '.dem')} B)")
         await box.upload(self.cfg, self.bench_cfg(w, h, depth))
         await box.upload(self.bat, self.launch_bat(env))
         await box.exec_(f'cmd /c del /f /q "{self.log}" "{self.profile}" '
@@ -1905,6 +1924,13 @@ class SeriousSam:
         it back. A file that was absent before is removed again."""
         if not self._persist_saved:
             return "nothing kept - prepare() never ran"
+        if self.demo_copy:
+            await box.exec_(f'cmd /c del /f /q "{self.demo_copy}" 2>nul & echo ok')
+            left = {(it.get("name") or "").lower()
+                    for it in json.loads(await box.text(rf"DIRLIST {self.root}\Demos") or "[]")}
+            if self.DEMO_FIRST in left:
+                raise RuntimeError(f"{self.demo_copy}: still there after the run - the attract loop "
+                                   f"would play {self.demo} first for the player")
         if self._persist_backup:
             await box.upload(self.persist, self._persist_backup)
             back = await box.download(self.persist)
@@ -1963,6 +1989,9 @@ class SeriousSam:
         from that run belongs to the fallback, not to this cell."""
         if re.search(r"Requested display mode could not be set", raw):
             return "the engine could not set the requested mode and fell back to a recovery mode"
+        played = re.findall(r"Started playing demo:\s*([^\r\n]+)", raw)
+        if self.demo and played and not played[0].strip().lower().endswith(self.DEMO_FIRST):
+            return f"the attract loop played {played[0].strip()} first, not {self.demo} (as {self.DEMO_FIRST})"
         m = re.findall(r"Starting display mode:\s*(\d+)x(\d+)x(\d+)", raw)
         if not m:
             return None
@@ -2983,6 +3012,11 @@ TITLES = {
     "serioussam": lambda api="opengl": SeriousSam(
         "serioussam", "Serious Sam - The First Encounter",
         r"C:\Games\SeriousSamFirstEncounter", api=api),
+    # The First Encounter's auto-demoMP0001 - the demo of ReinventFX's published chart
+    # (HotHardware 2026-11-25: TFE 1.05, 1024x768x16, Quality) - for same-demo context.
+    "serioussam_mp1": lambda api="opengl": SeriousSam(
+        "serioussam_mp1", "Serious Sam - The First Encounter (auto-demoMP0001)",
+        r"C:\Games\SeriousSamFirstEncounter", api=api, demo="auto-demoMP0001"),
     "serioussam2": lambda api="opengl": SeriousSam(
         "serioussam2", "Serious Sam - The Second Encounter",
         r"C:\Games\SeriousSamSecondEncounter", api=api),
