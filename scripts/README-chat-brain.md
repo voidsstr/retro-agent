@@ -179,6 +179,25 @@ running gets the "interrupted - send it again" notice; held answers go out when
 the box is claimed again; the agents (1.85.0+) hand back a prompt the daemon
 took but never confirmed. Test: `test_chat_brain_resilience.py` (`chat_root`).
 
+**Chat commands from a retro PC (retro_chat 0.18.0, 2026-12-15).** Modelled on
+Claude Code's. The client runs `/help`, `/clear`, `/model`, `/status` and `/quit`
+(`/exit`) itself (the old `:` names still work), and sends three to the brain as
+ordinary prompts, which `chat_command()` recognises (retro hosts only; web chats
+keep their own rules):
+- `/btw <question>` is answered **at once, beside the running request** - never
+  queued. It runs on a **fork** of the box's session (`fork_session=True`), with
+  no tools and one turn, so it knows the conversation but never enters it. The
+  answer arrives as `[btw] ...`. Cap: `RETRO_BRAIN_BTW_TIMEOUT` (180 s).
+- `/stop` (or **Esc** on an empty line) cancels the running request. It is the
+  same cancellation the 2 h cap uses, so the claude process and its tools end.
+  Prompts already queued still run, and the stopped one is not replayed.
+- `/new` runs in order with the other prompts. The box's session id,
+  persistent claude process and hand-over memory are dropped, so the next
+  prompt starts fresh.
+The client also completes a `/command` with **Tab** and draws its text in the
+fleet theme's phosphor green. Tests: `tests/python/test_chat_brain_commands.py`,
+`tests/python/test_retro_chat_slash.py`.
+
 **Prompts are bounded.** A prompt queued behind another on the same machine
 says `queued behind your previous request` on the status line, and a prompt is
 stopped after `RETRO_BRAIN_PROMPT_TIMEOUT` (default 2 h) of wall clock with a

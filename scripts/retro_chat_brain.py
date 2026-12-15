@@ -793,10 +793,14 @@ class SessionStore(dict):
         host = key[0] if isinstance(key, tuple) else key
         return self.latest.get(host, default)
 
-    def __setitem__(self, key, sid):
-        dict.__setitem__(self, key, sid)
-        host = key[0] if isinstance(key, tuple) else key
-        self.latest[host] = sid
+    def forget(self, host):
+        """/new: the next prompt from this host starts a fresh conversation."""
+        for k in [k for k in self if (k[0] if isinstance(k, tuple) else k) == host]:
+            dict.__delitem__(self, k)
+        if self.latest.pop(host, None) is not None:
+            self._persist()
+
+    def _persist(self):
         try:
             self.path.parent.mkdir(parents=True, exist_ok=True)
             tmp = self.path.with_suffix(".tmp")
@@ -805,6 +809,12 @@ class SessionStore(dict):
             os.replace(tmp, self.path)
         except OSError as e:
             log.warning("could not persist sessions (%s)", e)
+
+    def __setitem__(self, key, sid):
+        dict.__setitem__(self, key, sid)
+        host = key[0] if isinstance(key, tuple) else key
+        self.latest[host] = sid
+        self._persist()
 
 
 def options_for(host, resume, account_home=None):
@@ -1974,6 +1984,62 @@ def recover_after_restart():
     return requeued, told
 
 
+# ---------------------------------------------------------------------------
+# Chat commands a retro PC can send (retro_chat 0.18.0+, like Claude Code's)
+# ---------------------------------------------------------------------------
+# /btw <question>  answered AT ONCE, beside whatever is running: a forked copy
+#                  of the box's conversation, no tools, one turn; the fork is
+#                  thrown away, so the side question never enters the session.
+# /stop            interrupt the running request (Esc in the client) - the same
+#                  cancellation the 2 h cap uses; queued prompts still run.
+# /new             in order with the other prompts: the next one starts a fresh
+#                  conversation (the box's session id and hand-over memory go).
+_CHAT_CMD_RE = re.compile(r"^\s*/(btw|stop|new)\b\s*(.*)$", re.S | re.I)
+BTW_TIMEOUT_S = float(os.environ.get("RETRO_BRAIN_BTW_TIMEOUT", "180"))
+BTW_SYSTEM = ("The user asked a quick SIDE QUESTION with /btw while their main request may "
+              "still be running elsewhere. Answer it briefly from what you already know of "
+              "this conversation and general knowledge. You have NO tools in this reply: do "
+              "not start, promise or describe doing any work - if it needs a tool, say to "
+              "ask it as a normal prompt. Plain ASCII, short.")
+
+
+def chat_command(host, prompt):
+    """-> (name, argument) for a retro PC's chat command, else None. Web chats
+    keep their own semantics (the bridge), so only retro hosts have these."""
+    if is_web_key(host) or not isinstance(prompt, str):
+        return None
+    m = _CHAT_CMD_RE.match(prompt)
+    if not m:
+        return None
+    return m.group(1).lower(), m.group(2).strip()
+
+
+def btw_options(resume, account_home=None):
+    opts = dict(model=MODEL, effort="low",
+                system_prompt={"type": "preset", "preset": "claude_code", "append": BTW_SYSTEM},
+                tools=[], allowed_tools=[], max_turns=1, cwd=str(_REPO),
+                permission_mode="default", max_buffer_size=MAX_BUFFER_SIZE)
+    if resume:
+        opts.update(resume=resume, fork_session=True)
+    if _CLI_PATH:
+        opts["cli_path"] = _CLI_PATH
+    if account_home:
+        opts["env"] = {**os.environ, "HOME": account_home}
+    return ClaudeAgentOptions(**opts)
+
+
+async def ask_btw(question, resume, account_home=None):
+    """One tool-less turn on a FORK of the conversation. -> answer text."""
+    parts, result = [], None
+    async for msg in query(prompt=prompt_stream(question),
+                           options=btw_options(resume, account_home)):
+        if isinstance(msg, AssistantMessage):
+            parts += [b.text for b in msg.content if isinstance(b, TextBlock)]
+        elif isinstance(msg, ResultMessage):
+            result = getattr(msg, "result", None)
+    return ("".join(parts) or result or "").strip()
+
+
 class Brain:
     """Routes inbox prompts to one worker per machine."""
 
@@ -1995,6 +2061,9 @@ class Brain:
         self.queues = {}       # host -> asyncio.Queue of (seq, prompt, queued_path, meta)
         self.tasks = {}        # host -> worker Task
         self.busy = {}         # host -> a prompt is running
+        self.current = {}      # host -> the running prompt's Task (for /stop)
+        self.side = set()      # /btw tasks in flight (kept referenced)
+        self.ask_btw = ask_btw
 
     async def route_for(self, host, meta):
         """-> (backend or None, (sessions, accounts, pool), note or None)."""
@@ -2157,10 +2226,73 @@ class Brain:
             seq, prompt, qpath, meta = await q.get()
             self.busy[host] = True
             try:
-                await self.run_one(host, seq, prompt, qpath, meta)
+                cmd = chat_command(host, prompt)
+                if cmd and cmd[0] == "new":
+                    await self.new_conversation(host, seq, qpath)
+                    continue
+                t = asyncio.create_task(self.run_one(host, seq, prompt, qpath, meta))
+                self.current[host] = t
+                await asyncio.wait({t})       # a /stop cancels t, never the worker
+                if t.cancelled():
+                    log.info("host=%s seq=%s stopped by the user", host, seq)
+                    notify(host, seq, "\n[Stopped. Anything already done on the machines "
+                                      "stays done.]\n", "stopped")
+                    write_status(host, "")
+                    for leftover in (qpath, PROCESSING / qpath.name):
+                        leftover.unlink(missing_ok=True)
             finally:
+                self.current.pop(host, None)
                 self.busy[host] = False
                 q.task_done()
+
+    async def new_conversation(self, host, seq, qpath):
+        self.sessions.forget(host)
+        if self.pool is not None:
+            for k in [k for k in list(getattr(self.pool, "_sessions", {})) if k[0] == host]:
+                try:
+                    await self.pool.discard(*k)
+                except Exception:  # noqa: BLE001
+                    log.exception("could not close the claude session for host=%s", host)
+        for mem in (self.box_memory,):
+            try:
+                if mem is not None:
+                    mem.path(host).unlink(missing_ok=True)
+            except Exception:  # noqa: BLE001
+                pass
+        hist = getattr(self.router, "history", None)
+        if hist is not None:
+            try:
+                hist.save(host, [])
+            except Exception:  # noqa: BLE001
+                pass
+        qpath.unlink(missing_ok=True)
+        log.info("host=%s seq=%s: /new - a fresh conversation", host, seq)
+        notify(host, seq, "[New conversation: the next prompt starts fresh.]\n", "new")
+
+    def stop(self, host, seq):
+        t = self.current.get(host)
+        if t is not None and not t.done():
+            t.cancel()
+        else:
+            notify(host, seq, "[Nothing is running to stop.]\n", "stop")
+
+    async def btw(self, host, seq, question):
+        if not question:
+            notify(host, seq, "[/btw needs a question: /btw what does that error mean?]\n", "btw")
+            return
+        log.info("host=%s seq=%s: /btw %.80s", host, seq, question.replace("\n", " "))
+        # the box's pinned account, never assign(): that moves the pin round-robin
+        acct = getattr(self.accounts, "pin", {}).get(host)
+        resume = self.sessions.get((host, acct))
+        try:
+            async with asyncio.timeout(BTW_TIMEOUT_S):
+                text = await self.ask_btw(question, resume, acct)
+        except TimeoutError:
+            text = f"(no answer within {BTW_TIMEOUT_S:.0f} s - ask it as a normal prompt)"
+        except Exception as e:  # noqa: BLE001
+            log.exception("/btw failed for host=%s", host)
+            text = f"(could not answer: {type(e).__name__})"
+        notify(host, seq, f"\n[btw] {text or '(no answer)'}\n", "btw")
 
     def ensure_host(self, host):
         if host in self.queues:
@@ -2208,6 +2340,18 @@ class Brain:
                 # retro_chat 0.17.0+: the model the user picked at start-up (the
                 # daemon cut it off the prompt). No field = the default, as before.
                 meta = {"backend": data["backend"].strip(), "source": "retro"}
+            cmd = chat_command(host, prompt)
+            if cmd and cmd[0] in ("btw", "stop"):
+                # out of band: never queued behind the running request
+                f.unlink(missing_ok=True)
+                if cmd[0] == "stop":
+                    self.stop(host, seq)
+                else:
+                    t = asyncio.create_task(self.btw(host, seq, cmd[1]))
+                    self.side.add(t)
+                    t.add_done_callback(self.side.discard)
+                n += 1
+                continue
             qpath = QUEUED / f.name
             try:
                 os.replace(f, qpath)   # consumed from the inbox, but not yet lost

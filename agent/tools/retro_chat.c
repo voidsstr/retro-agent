@@ -1,6 +1,11 @@
 /*
  * retro_chat.c - Claude Code-style chat client for Win98/XP
  *
+ * 0.18.0: Claude Code-style slash commands (/help /model /clear /new /btw
+ * /stop /status /quit - the old :names still work), Esc interrupts the
+ * running request, Tab completes a command, and the text is the fleet
+ * theme's phosphor green (0,255,0 - the theme's TitleText/HilightText).
+ *
  * 0.17.0: at start-up (and with :model) the user picks who answers - SPARK,
  * the RTX 5090 or Claude - the same choice the LAN party site's Chat tab gives.
  *
@@ -303,12 +308,20 @@ static int agent_command(SOCKET s, const char *cmd, char **out_text, DWORD *out_
  * delay between hitting Enter and seeing your text in the scrollback.
  */
 
-#define COLOR_DEFAULT   (FOREGROUND_RED | FOREGROUND_GREEN | FOREGROUND_BLUE | FOREGROUND_INTENSITY)  /* bright white — user input */
-#define COLOR_RESPONSE  (FOREGROUND_GREEN | FOREGROUND_BLUE | FOREGROUND_INTENSITY)                  /* bright cyan — assistant response */
-#define COLOR_PROMPT    (FOREGROUND_RED | FOREGROUND_BLUE | FOREGROUND_INTENSITY)                    /* bright magenta — '>' prefix */
-#define COLOR_SPINNER   (FOREGROUND_RED | FOREGROUND_GREEN | FOREGROUND_INTENSITY)                   /* bright yellow — spinner */
-#define COLOR_STATUS    (FOREGROUND_GREEN | FOREGROUND_INTENSITY)                                    /* bright green — subagent status */
-#define COLOR_BANNER    (FOREGROUND_RED | FOREGROUND_GREEN | FOREGROUND_BLUE)                        /* gray — banner */
+/* The fleet's retro theme: phosphor green on black (retro_theme.reg's
+ * TitleText/HilightText are 0 255 0; its dim text is ~0 110-128 0). Bright
+ * green = attribute 10, dim green = attribute 2 - on XP/9x those ARE
+ * (0,255,0) and (0,128,0); pin_retro_palette() re-pins them on Vista+, whose
+ * consoles can carry another palette (Windows 10's "Campbell" bright green is
+ * a yellowish 22,198,12). */
+#define GREEN_BRIGHT    (FOREGROUND_GREEN | FOREGROUND_INTENSITY)
+#define GREEN_DIM       (FOREGROUND_GREEN)
+#define COLOR_DEFAULT   GREEN_BRIGHT    /* user input */
+#define COLOR_RESPONSE  GREEN_BRIGHT    /* assistant response */
+#define COLOR_PROMPT    GREEN_BRIGHT    /* '>' prefix */
+#define COLOR_SPINNER   GREEN_DIM       /* spinner, notices */
+#define COLOR_STATUS    GREEN_DIM       /* subagent status */
+#define COLOR_BANNER    GREEN_DIM       /* banner, help */
 
 static int g_screen_w = 80;
 static int g_screen_h = 25;
@@ -336,6 +349,35 @@ static void set_color(WORD attrs)
     if (attrs == g_cur_color) return;
     SetConsoleTextAttribute(g_hOut, attrs);
     g_cur_color = attrs;
+}
+
+/* Vista+ only, resolved at run time: a static import of
+ * SetConsoleScreenBufferInfoEx would stop the exe loading on 9x/XP. */
+typedef struct {
+    ULONG cbSize; COORD dwSize; COORD dwCursorPosition; WORD wAttributes;
+    SMALL_RECT srWindow; COORD dwMaximumWindowSize; WORD wPopupAttributes;
+    BOOL bFullscreenSupported; COLORREF ColorTable[16];
+} RC_CSBIEX;
+typedef BOOL (WINAPI *RC_CSBIEX_FN)(HANDLE, RC_CSBIEX *);
+
+static void pin_retro_palette(void)
+{
+    HMODULE k = GetModuleHandleA("kernel32.dll");
+    RC_CSBIEX_FN get, put;
+    RC_CSBIEX x;
+    if (!k) return;
+    get = (RC_CSBIEX_FN)GetProcAddress(k, "GetConsoleScreenBufferInfoEx");
+    put = (RC_CSBIEX_FN)GetProcAddress(k, "SetConsoleScreenBufferInfoEx");
+    if (!get || !put) return;                 /* 9x / XP: already these colours */
+    memset(&x, 0, sizeof(x));
+    x.cbSize = sizeof(x);
+    if (!get(g_hOut, &x)) return;
+    x.ColorTable[0]  = RGB(0, 0, 0);
+    x.ColorTable[2]  = RGB(0, 128, 0);
+    x.ColorTable[10] = RGB(0, 255, 0);
+    x.srWindow.Right++;                       /* the Set call shrinks it by one */
+    x.srWindow.Bottom++;
+    put(g_hOut, &x);
 }
 
 /* Connect to the local agent, waiting for it to come up if it isn't
@@ -1031,13 +1073,97 @@ static void print_banner(void)
         "Retro Chat v%s - talk to a full Claude coding/ops agent\n"
         "Connected to the local retro agent. Type a prompt and press Enter.\n"
         "Replies stream live; the status line shows what the agent is doing.\n"
-        "Arrows move the caret; Up/Down recall history; Home/End jump.\n"
-        "Commands: :help  :model  :clear  :quit\n"
-        "Answers from: %s  (:model to change)\n"
+        "Esc stops a running request; /btw asks a side question meanwhile.\n"
+        "Commands: /help /btw /stop /new /clear /model /status /quit (Tab completes)\n"
+        "Answers from: %s  (/model to change)\n"
         "----------------------------------------\n",
         RETRO_CHAT_VERSION, g_backend_name);
     WriteConsoleA(g_hOut, banner, (DWORD)strlen(banner), &written, NULL);
     set_color(COLOR_DEFAULT);
+}
+
+/* ---- slash commands (0.18.0) ----
+ * LOCAL ones run here; REMOTE ones (/btw /stop /new) go to the brain as an
+ * ordinary prompt and it acts on them (scripts/retro_chat_brain.py). */
+static const char *const SLASH_CMDS[] = {
+    "btw", "clear", "exit", "help", "model", "new", "quit", "status", "stop", NULL
+};
+
+/* -> 1 if `buf` names a known command (the word after '/', up to a space) */
+static int slash_known(const char *buf, const char **word_end)
+{
+    const char *w = buf + 1, *e = w;
+    int i;
+    while (*e && *e != ' ') e++;
+    if (word_end) *word_end = e;
+    for (i = 0; SLASH_CMDS[i]; i++)
+        if ((size_t)(e - w) == strlen(SLASH_CMDS[i]) && _strnicmp(w, SLASH_CMDS[i], e - w) == 0)
+            return 1;
+    return 0;
+}
+
+/* "/word" where word is letters only and ends the line or meets a space:
+ * that is meant as a command, not a path such as /etc/hosts */
+static int slash_like(const char *buf)
+{
+    const char *w = buf + 1;
+    if (buf[0] != '/' || !*w) return 0;
+    while (*w && *w != ' ') {
+        if (!((*w >= 'a' && *w <= 'z') || (*w >= 'A' && *w <= 'Z'))) return 0;
+        w++;
+    }
+    return 1;
+}
+
+/* Tab: complete "/pre" to the one command it names, or list the candidates */
+static void slash_complete(void)
+{
+    char list[160];
+    const char *match = NULL;
+    size_t pre;
+    int i, n = 0;
+    if (g_input_len < 1 || g_input_buf[0] != '/') return;
+    g_input_buf[g_input_len] = '\0';
+    if (strchr(g_input_buf, ' ')) return;
+    pre = (size_t)g_input_len - 1;
+    list[0] = '\0';
+    for (i = 0; SLASH_CMDS[i]; i++) {
+        if (_strnicmp(g_input_buf + 1, SLASH_CMDS[i], pre) == 0) {
+            match = SLASH_CMDS[i];
+            n++;
+            strncat(list, " /", sizeof(list) - strlen(list) - 1);
+            strncat(list, SLASH_CMDS[i], sizeof(list) - strlen(list) - 1);
+        }
+    }
+    if (n == 1) {
+        _snprintf(g_input_buf, INPUT_MAX, "/%s ", match);
+        g_input_buf[INPUT_MAX - 1] = '\0';
+        g_input_len = (int)strlen(g_input_buf);
+        g_input_cursor = g_input_len;
+        refresh_input();
+    } else if (n > 1) {
+        EnterCriticalSection(&g_console_cs);
+        erase_input_area();
+        strncat(list, "\n", sizeof(list) - strlen(list) - 1);
+        console_write(list + 1, COLOR_BANNER);
+        draw_input_area();
+        LeaveCriticalSection(&g_console_cs);
+    }
+}
+
+static void print_status(void)
+{
+    char t[300];
+    _snprintf(t, sizeof(t),
+              "Retro Chat v%s | answers from: %s | agent %s:%d | %s\n",
+              RETRO_CHAT_VERSION, g_backend_name, AGENT_HOST, AGENT_PORT,
+              g_waiting ? "waiting for the first reply" : "ready");
+    t[sizeof(t) - 1] = '\0';
+    EnterCriticalSection(&g_console_cs);
+    erase_input_area();
+    console_write(t, COLOR_BANNER);
+    draw_input_area();
+    LeaveCriticalSection(&g_console_cs);
 }
 
 static void print_help(void)
@@ -1046,16 +1172,20 @@ static void print_help(void)
     static const char *help =
         "Retro Chat help:\n"
         "  Enter        send your prompt to the agent\n"
+        "  Esc          stop the running request (with text typed: clear the line)\n"
+        "  Tab          complete a /command\n"
         "  Up / Down    recall previous / next prompt\n"
-        "  Left / Right move the caret within the line\n"
-        "  Home / End   jump to start / end of the line\n"
-        "  Backspace    delete the char before the caret\n"
-        "  Delete       delete the char at the caret\n"
-        "  :help        show this help\n"
-        "  :model       choose who answers: SPARK, RTX 5090 or Claude\n"
-        "  :model <id>  one model by id, e.g. :model rtx5090:qwen3:14b\n"
-        "  :clear       clear the conversation log\n"
-        "  :quit        exit the chat\n"
+        "  Left / Right move the caret; Home / End jump; Backspace / Delete\n"
+        "  /btw <q>     quick side question, answered at once while a request\n"
+        "               runs; no tools, and it stays out of the conversation\n"
+        "  /stop        stop the running request (same as Esc)\n"
+        "  /new         start a fresh conversation (the agent forgets this one)\n"
+        "  /clear       clear the screen and the log\n"
+        "  /model       choose who answers: SPARK, RTX 5090 or Claude\n"
+        "  /model <id>  one model by id, e.g. /model rtx5090:qwen3:14b\n"
+        "  /status      version, who answers, connection\n"
+        "  /help        this help          /quit  exit (also /exit)\n"
+        "  (:help, :model, :clear, :quit still work)\n"
         "The agent can read/edit files, run commands, search the web, and\n"
         "operate the retro fleet (screenshots, diagnostics, fixes).\n";
     EnterCriticalSection(&g_console_cs);
@@ -1087,6 +1217,8 @@ int main(void)
     InitializeCriticalSection(&g_console_cs);
     InitializeCriticalSection(&g_status_cs);
     get_console_size();
+    pin_retro_palette();
+    SetConsoleTitleA("Retro Chat");
 
     /* Set raw input mode */
     SetConsoleMode(g_hIn, ENABLE_WINDOW_INPUT);
@@ -1229,6 +1361,43 @@ int main(void)
                         continue;
                     }
 
+                    /* Slash commands: the local ones become their :name,
+                     * /btw /stop /new go to the brain as typed, and an
+                     * unknown /word is refused here, not sent as a prompt. */
+                    if (slash_like(g_input_buf)) {
+                        const char *e;
+                        if (!slash_known(g_input_buf, &e)) {
+                            g_input_len = 0;
+                            g_input_cursor = 0;
+                            EnterCriticalSection(&g_console_cs);
+                            erase_input_area();
+                            console_write("[unknown command - /help lists them]\n", COLOR_SPINNER);
+                            draw_input_area();
+                            LeaveCriticalSection(&g_console_cs);
+                            continue;
+                        }
+                        if (_strnicmp(g_input_buf, "/exit", 5) == 0)
+                            memcpy(g_input_buf, ":quit", 6);
+                        else if (_strnicmp(g_input_buf, "/btw", 4) != 0 &&
+                                 _strnicmp(g_input_buf, "/stop", 5) != 0 &&
+                                 _strnicmp(g_input_buf, "/new", 4) != 0) {
+                            char *c;
+                            g_input_buf[0] = ':';
+                            for (c = g_input_buf + 1; c < e; c++)
+                                if (*c >= 'A' && *c <= 'Z') *c += 'a' - 'A';
+                        }
+                        g_input_len = (int)strlen(g_input_buf);
+                        while (g_input_len > 0 && g_input_buf[g_input_len - 1] == ' ')
+                            g_input_buf[--g_input_len] = '\0';
+                    }
+
+                    if (strcmp(g_input_buf, ":status") == 0) {
+                        g_input_len = 0;
+                        g_input_cursor = 0;
+                        print_status();
+                        continue;
+                    }
+
                     /* Local commands */
                     if (strcmp(g_input_buf, ":quit") == 0) {
                         g_running = 0;
@@ -1304,6 +1473,22 @@ int main(void)
                      * bounded, retried, and never silently lost. */
                     push_prompt(&s, saved_prompt);
                 }
+            } else if (vk == VK_ESCAPE) {
+                if (g_input_len > 0) {               /* clear the line */
+                    g_input_len = 0;
+                    g_input_cursor = 0;
+                    g_hist_nav = g_hist_count;
+                    refresh_input();
+                } else {                             /* interrupt, as in Claude Code */
+                    EnterCriticalSection(&g_console_cs);
+                    erase_input_area();
+                    console_write("[stopping the running request...]\n", COLOR_SPINNER);
+                    draw_input_area();
+                    LeaveCriticalSection(&g_console_cs);
+                    push_prompt(&s, "/stop");
+                }
+            } else if (vk == VK_TAB) {
+                slash_complete();
             } else if (vk == VK_UP) {
                 history_browse(-1);
                 refresh_input();
