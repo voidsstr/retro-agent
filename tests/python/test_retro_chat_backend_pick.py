@@ -1,14 +1,18 @@
 """retro_chat 0.17.0: the start-up pick (SPARK / RTX 5090 / Claude) reaches the
 brain the way a LAN party site chat's pick does - as the inbox file's
-"backend" field.
+"backend" field. retro_chat 0.18.1: `:model <id>` (and `/model <id>`) takes
+the id in ANY case and sends it lower-cased - the model's name typed as the
+server lists it (rtx5090:qwen3:4b-instruct-2507-q4_K_M) names the lower-case
+id every backend has; 0.18.0 refused it.
 
-The client's TRUE source (the choice table, backend_id_ok, set_backend,
-push_prompt and the frame I/O under it) is compiled natively against the fake
-Winsock in tests/native/stubs/netfake_env.h and run. The exact bytes it sends
-as PROMPT_PUSH are then handed to the REAL chat daemon's split_backend_tag(),
-so the client's tag and the daemon's parser are tested against each other,
-not each against a copy. The menu loop itself needs a real console: source
-invariants only.
+The client's TRUE source (the choice table, backend_id_fold, backend_id_ok,
+set_backend, model_command, push_prompt and the frame I/O under it) is
+compiled natively against the fake Winsock in tests/native/stubs/netfake_env.h
+and run (the console calls model_command makes are stubs that record what it
+would show). The exact bytes it sends as PROMPT_PUSH are then handed to the
+REAL chat daemon's split_backend_tag(), so the client's tag and the daemon's
+parser are tested against each other, not each against a copy. The menu loop
+itself needs a real console: source invariants only.
 """
 import re
 import shutil
@@ -43,12 +47,22 @@ HARNESS = r'''
 #define INPUT_MAX 1024
 #define CMD_TIMEOUT_MS 15000
 #define PUSH_RETRY_MS 30000
+#define COLOR_BANNER 1
+#define COLOR_SPINNER 2
 static volatile int g_running = 1;
 static char last_notice[256];
 static void print_notice(const char *t, int stop) { (void)stop; snprintf(last_notice, sizeof last_notice, "%%s", t); }
 static void show_push_reply(const char *r) { (void)r; }
 static SOCKET agent_connect_within(DWORD ms) { (void)ms; return INVALID_SOCKET; }
 static int closesocket(SOCKET s) { (void)s; return 0; }
+/* what model_command would show, and the menu it would open */
+static CRITICAL_SECTION g_console_cs;
+static char console_out[512];
+static int menu_shown;
+static void erase_input_area(void) { }
+static void draw_input_area(void) { }
+static void choose_backend(void) { menu_shown++; }
+static void console_write(const char *text, WORD color) { (void)color; snprintf(console_out, sizeof console_out, "%%s", text); }
 %(block)s
 %(fns)s
 
@@ -98,9 +112,46 @@ int main(void)
            backend_id_ok("a b"), backend_id_ok(""),
            backend_id_ok("xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"));
     printf("NOTICE %%s\n", last_notice);
+
+    /* :model <id> (0.18.1): any case in, the id lower-cased out. Each starts
+     * from another pick, so a refusal (0.18.0) cannot pass for the right id. */
+    InitializeCriticalSection(&g_console_cs);
+    set_backend("@spark", "SPARK");
+    model_command("RTX5090:QWEN3:4B-INSTRUCT-2507-Q4_K_M");
+    printf("SAID typed\t%%s", console_out);
+    push_ok("typed upper");
+    sent_prompt(buf, sizeof buf);
+    printf("SENT typed\t%%s\n", buf);
+    set_backend("@claude", "Claude");
+    model_command("rtx5090:qwen3:4b-instruct-2507-q4_K_M");      /* as `ollama list` shows it */
+    printf("SAID listed\t%%s", console_out);
+    push_ok("as listed");
+    sent_prompt(buf, sizeof buf);
+    printf("SENT listed\t%%s\n", buf);
+    set_backend("@spark", "SPARK");
+    model_command("%(edge)s");                                    /* 80 characters: the most */
+    push_ok("edge");
+    sent_prompt(buf, sizeof buf);
+    printf("SENT edge\t%%s\n", buf);
+    model_command("rtx5090:qwen3:4b-instruct-2507-q4_K_M");
+    /* refused - each leaves the pick alone */
+    model_command("rtx5090:qwen3 14b");
+    printf("SAID space\t%%s", console_out);
+    model_command("rtx5090:q\xc4n");                              /* only ASCII folds */
+    printf("SAID nonascii\t%%s", console_out);
+    model_command("%(long)s");                                    /* 81 characters */
+    printf("SAID long\t%%s", console_out);
+    push_ok("after refusals");
+    sent_prompt(buf, sizeof buf);
+    printf("SENT kept\t%%s\n", buf);
+    model_command("");
+    printf("MENU %%d\n", menu_shown);
+    printf("LOCKS %%d %%d\n", fake_lock_errors, g_console_cs.held);
     return 0;
 }
 '''
+EDGE_ID = "RTX5090:" + "Q" * 72          # 80 characters
+LONG_ID = "rtx5090:" + "q" * 73          # 81
 
 
 @pytest.fixture(scope="module")
@@ -110,28 +161,30 @@ def client_output(tmp_path_factory):
         pytest.skip("no host C compiler - retro_chat's backend pick NOT exercised")
     text = _text()
     fns = "\n".join(_fn(text, n) for n in ("frame_send", "recv_by", "frame_recv", "agent_command",
-                                           "backend_id_ok", "set_backend", "push_prompt"))
+                                           "backend_id_fold", "backend_id_ok", "set_backend",
+                                           "push_prompt", "model_command"))
     d = tmp_path_factory.mktemp("rcpick")
     src, exe = d / "t.c", d / "t"
-    src.write_text(HARNESS % {"block": _choice_block(text), "fns": fns})
+    src.write_text(HARNESS % {"block": _choice_block(text), "fns": fns, "edge": EDGE_ID,
+                              "long": LONG_ID})
     r = subprocess.run([cc, "-std=c11", "-Wall", "-I", str(NATIVE), "-I", str(NATIVE / "stubs"),
                         str(src), "-o", str(exe)], capture_output=True, text=True)
     assert r.returncode == 0, r.stderr
     r = subprocess.run([str(exe)], capture_output=True, text=True)
     assert r.returncode == 0, r.stdout + r.stderr
-    sent, other = {}, {}
+    sent, said, other = {}, {}, {}
     for line in r.stdout.splitlines():
         kind, _, rest = line.partition(" ")
-        if kind == "SENT":
+        if kind in ("SENT", "SAID"):
             k, _, v = rest.partition("\t")
-            sent[k] = v
+            (sent if kind == "SENT" else said)[k] = v
         else:
             other[kind] = rest
-    return sent, other
+    return sent, said, other
 
 
 def test_every_prompt_carries_the_pick_and_spark_is_the_start_value(client_output):
-    sent, _ = client_output
+    sent, _, _ = client_output
     assert sent["default"] == "PROMPT_PUSH [[backend:@spark]] is the fleet up?"
     assert sent["1"] == "PROMPT_PUSH [[backend:@spark]] hello there"
     assert sent["2"] == "PROMPT_PUSH [[backend:@rtx5090]] hello there"
@@ -142,7 +195,7 @@ def test_every_prompt_carries_the_pick_and_spark_is_the_start_value(client_outpu
 
 
 def test_backend_id_ok_matches_the_brains_id_rule(client_output):
-    _, other = client_output
+    _, _, other = client_output
     assert other["OK"] == "1 0 0 0 0"
     assert other["LOWERED"] == "1", "the id of a model with upper case in its name"
     assert other.get("NOTICE", "") == "", "a delivered prompt raises no notice"
@@ -150,15 +203,43 @@ def test_backend_id_ok_matches_the_brains_id_rule(client_output):
 
 @pytest.mark.skipif(not DAEMON.is_file(), reason=f"chat daemon not checked out at {DAEMON}")
 def test_the_daemon_turns_what_the_client_sends_into_the_backend_field(client_output, tmp_path):
-    sent, _ = client_output
+    sent, _, _ = client_output
     mod = load_daemon(tmp_path)
+    qwen = "rtx5090:qwen3:4b-instruct-2507-q4_k_m"
     want = {"default": ("is the fleet up?", "@spark"), "1": ("hello there", "@spark"),
             "2": ("hello there", "@rtx5090"), "3": ("hello there", "@claude"),
             "id": ("one model", "rtx5090:qwen3:14b"),
-            "lowered": ("upper model", "rtx5090:qwen3:4b-instruct-2507-q4_k_m")}
+            "lowered": ("upper model", qwen),
+            "typed": ("typed upper", qwen), "listed": ("as listed", qwen),
+            "edge": ("edge", EDGE_ID.lower()), "kept": ("after refusals", qwen)}
     for k, (prompt, backend) in want.items():
         text = sent[k][len("PROMPT_PUSH "):]          # what PROMPT_WAIT hands the daemon
         assert mod.split_backend_tag(text) == (prompt, backend), k
+
+
+def test_model_takes_an_id_in_any_case_and_sends_it_lower_cased(client_output):
+    """`:model <id>` / `/model <id>` (0.18.1): the ASCII letters are lower-cased
+    before the id is checked and kept, so the model's name typed as the server
+    lists it - or in capitals - is the lower-case id the daemon's tag and the
+    brain take (scripts/retro_brain_backends.py row_id lower-cases the name;
+    the brain maps it back to the name as listed). 0.18.0 refused both with
+    "a-z 0-9 ... only" and kept the old pick. What it shows is what it sends."""
+    sent, said, other = client_output
+    qwen = "rtx5090:qwen3:4b-instruct-2507-q4_k_m"
+    assert sent["typed"] == f"PROMPT_PUSH [[backend:{qwen}]] typed upper", \
+        ":model RTX5090:QWEN3:4B-INSTRUCT-2507-Q4_K_M"
+    assert sent["listed"] == f"PROMPT_PUSH [[backend:{qwen}]] as listed", \
+        ":model rtx5090:qwen3:4b-instruct-2507-q4_K_M (the name as listed)"
+    assert said["typed"] == said["listed"] == f"Answers from: {qwen}"
+    assert sent["edge"] == f"PROMPT_PUSH [[backend:{EDGE_ID.lower()}]] edge", "80 characters fit"
+    refused = ("[:model takes no argument (pick from the menu) or a backend id: a-z (any case) "
+               "0-9 : . _ / - only, at most 80 characters]")
+    assert said["space"] == said["nonascii"] == said["long"] == refused, \
+        "a space, a letter outside ASCII (never folded) or 81 characters is still refused"
+    assert sent["kept"] == f"PROMPT_PUSH [[backend:{qwen}]] after refusals", \
+        "a refused id leaves the pick alone"
+    assert other["MENU"] == "1", ":model alone opens the menu"
+    assert other["LOCKS"] == "0 0", "the console lock is taken and released once per command"
 
 
 def test_the_groups_match_the_live_config():

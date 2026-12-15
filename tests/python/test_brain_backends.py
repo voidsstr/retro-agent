@@ -273,6 +273,40 @@ def test_the_env_override_moves_the_default(B, tmp_path, monkeypatch, caplog):
     assert cfg.default_id == "claude" and cfg.warnings
 
 
+def test_default_fallback_and_the_env_override_name_a_backend_in_any_case(B, tmp_path,
+                                                                         monkeypatch, caplog):
+    """A REFERENCE to an id - "default", "fallback", RETRO_BRAIN_BACKEND - is matched
+    case aside like a request (fold_id), and what is kept is the id itself. Until
+    2026-12-15 "default": "SPARK" broke the whole file (Claude only),
+    "fallback": "Claude" meant no fallback, and RETRO_BRAIN_BACKEND=SPARK logged
+    "names no configured backend" - while a request for "SPARK" reached spark."""
+    cfg = B.load_config(write(tmp_path, {"default": "SPARK", "fallback": " Claude ",
+                                         "backends": [CLAUDE, ollama()]}))
+    assert cfg.error == "" and cfg.warnings == (), (cfg.error, cfg.warnings)
+    assert cfg.default_id == "spark" and cfg.default is cfg.get("spark")
+    assert cfg.fallback_id == "claude" and cfg.fallback is cfg.get("claude")
+    assert cfg.fallback_for(cfg.get("spark")).id == "claude"
+    assert "spark [ollama qwen3:14b @ http://SPARK.attlocal.net:11434] (default)" in cfg.summary()
+    assert cfg.summary().endswith("falls back to claude")
+    plain = write(tmp_path, {"backends": [CLAUDE, ollama()]}, "plain.json")
+    for override in ("SPARK", " Spark "):
+        monkeypatch.setenv("RETRO_BRAIN_BACKEND", override)
+        cfg = B.load_config(plain)
+        assert cfg.default_id == "spark" and cfg.warnings == (), override
+    monkeypatch.setenv("RETRO_BRAIN_BACKEND", "Claude")
+    with caplog.at_level(logging.WARNING):
+        cfg = B.load_config(tmp_path / "absent.json")            # no file: Claude only
+    assert cfg.default_id == "claude" and cfg.warnings == ()
+    assert not any("names no configured backend" in r.getMessage() for r in caplog.records)
+    for broken in ({"default": "SPARKY", "backends": [CLAUDE, ollama()]},
+                   {"default": "RTX5090", "backends": [CLAUDE, {"id": "rtx5090", "kind": "ollama",
+                                                               "url": "http://h:1",
+                                                               "models": "auto",
+                                                               "group": "rtx5090"}]}):
+        with pytest.raises(B.ConfigError):
+            B.parse_config(broken, env={})
+
+
 # --- reachability for the site ----------------------------------------------
 
 def test_reachability_needs_the_server_and_its_model(B, tmp_path):

@@ -507,7 +507,9 @@ RTX 5090 | Claude (the RTX 5090's models listed live, see "Groups and the RTX
   5090's models" below. **A retro PC gets the default** - with the live
   setup, DeepSeek - **unless its retro_chat (0.17.0+) sent a pick**: see "A
   retro PC's pick" below.
-  `RETRO_BRAIN_BACKEND` overrides `default`.
+  `RETRO_BRAIN_BACKEND` overrides `default`. Ids are lower case; a reference
+  to one - a request, `@<group>`, `default`, `fallback`, `RETRO_BRAIN_BACKEND`
+  - is matched case aside (`SPARK` is `spark`).
 - **Validation**: ids `[a-z0-9:._/-]{1,80}`; kinds `claude` / `ollama` /
   `openai`; a local backend's `url` is a server root (`http(s)://host:port`, no
   path, no credentials) and `model` is required - **except on an `ollama`
@@ -590,16 +592,22 @@ for a group with several rows, and a status dot from each row's `available`:
   (the site, the bridge and the daemon take lower-case ids only), while the
   label, `model` and every request to the server keep the name exactly as
   `/api/tags` lists it: `qwen3:4b-instruct-2507-q4_K_M` is the row
-  `rtx5090:qwen3:4b-instruct-2507-q4_k_m`, and a request for it in any case
-  (the name as listed too) is mapped back to that name. Until 2026-12-15 such a
-  name was skipped (the bridge logged `... is not a valid backend id` for it and
-  for `openbmb/minicpm5-2b:q4_K_M` at every start). Two names that differ only
-  in case would share one id: ONE is offered - the name already in lower case,
-  else the first listed - and the clash is logged once. A name that cannot form
-  a valid id even lower-cased (too long, `@`, `+`) is **skipped with one log
-  line, never mangled** into a different id. `include`/`exclude` match the name
-  as listed. The entry's own id must leave room (at most 60 characters) and,
-  without a `group`, be a valid group itself; no other entry's id may start
+  `rtx5090:qwen3:4b-instruct-2507-q4_k_m`, and a request for it in any case (the
+  name as listed too) is mapped back to that name. Until 2026-12-15 such a name
+  was skipped (the bridge logged `... is not a valid backend id` for it and for
+  `openbmb/minicpm5-2b:q4_K_M` at every start). Two names that differ only in
+  case would share one id: ONE is offered - the name already in lower case, else
+  the first listed, among the names known to use tools - and the clash is logged
+  once. So while the lower-case name's `/api/show` is still out (or failed) the
+  other one answers for the id, and the id moves to the lower-case one once its
+  capabilities are known; every such move is logged (`the id 'rtx5090:qwen3:8b'
+  now answers with the model 'qwen3:8b' ... (until now 'Qwen3:8b')`). A name
+  that cannot form a valid id even lower-cased (too long, `@`, `+`) is **skipped
+  with one log line, never mangled** into a different id. `include`/`exclude`
+  match the name case aside, like the id it forms: `"exclude": ["qwen3:8b"]`
+  also leaves out `Qwen3:8b`, which would otherwise be offered as
+  `rtx5090:qwen3:8b`. The entry's own id must leave room (at most 60 characters)
+  and, without a `group`, be a valid group itself; no other entry's id may start
   with `<entry id>:`.
 - **The placeholder**: a server that does not answer, or offers no tool-capable
   model, is ONE row `{id: "<entry id>", label: <groupLabel>, kind: "ollama",
@@ -842,9 +850,12 @@ site chat's - as the inbox file's `"backend"`:
 
 1. **retro_chat.exe** asks at start-up - `1) SPARK  2) RTX 5090  3) Claude`,
    Enter = SPARK - and again on `:model`; `:model <id>` picks one backend by id
-   (`:model rtx5090:qwen3:14b`), typed in LOWER case - the client takes
-   nothing else, so `qwen3:4b-instruct-2507-q4_K_M` is
-   `:model rtx5090:qwen3:4b-instruct-2507-q4_k_m`. Every prompt then goes out as
+   (`:model rtx5090:qwen3:14b`), in any case: since **retro_chat 0.18.1** the
+   client lower-cases the id's ASCII letters before it checks and sends it, so
+   `:model rtx5090:qwen3:4b-instruct-2507-q4_K_M` (the name as `ollama list`
+   shows it) sends `rtx5090:qwen3:4b-instruct-2507-q4_k_m` - the daemon's tag
+   takes lower case only. 0.18.0 and older refuse an id with a capital letter
+   (type it in lower case there). Every prompt then goes out as
    `PROMPT_PUSH [[backend:@spark]] <prompt>` (`@rtx5090`, `@claude`, or the id).
 2. **The daemon** (`split_backend_tag`) cuts a leading
    `[[backend:(@?[a-z0-9:._/-]{1,80})]] ` off the prompt - inbox and history

@@ -95,18 +95,22 @@ server's models, LIVE: GET /api/tags, then POST /api/show per model (cached
 per name + digest), keeping only a model whose "capabilities" include "tools"
 and not "embedding" - the brain needs tool calls. An Ollama too old to report
 capabilities keeps every model (logged once). "include"/"exclude" are lists of
-fnmatch patterns on the model name (include also orders the rows: by the first
-pattern a model matches, then by name, case aside), "max_models" caps the rows
-(30). A row's id is "<entry id>:<model>" with the model's name LOWER-CASED -
-the site, the bridge and the daemon take lower-case ids only - while its label
-and every request to the server keep the name exactly as /api/tags lists it
+fnmatch patterns on the model name, matched case aside like the id it forms
+(include also orders the rows: by the first pattern a model matches, then by
+name, case aside), "max_models" caps the rows (30). A row's id is
+"<entry id>:<model>" with the model's name LOWER-CASED - the site, the bridge
+and the daemon take lower-case ids only - while its label and every request
+to the server keep the name exactly as /api/tags lists it
 ("rtx5090:qwen3:4b-instruct-2507-q4_k_m" is qwen3:4b-instruct-2507-q4_K_M).
 Two names that differ only in case would share one id: only one is offered
-(the name already in lower case, else the first listed), and that is logged
-once. A name that cannot form a valid id even so (too long, or "@" / "+") is
-skipped with one log line, never mangled into another model's id. A server that
-does not answer, or offers no tool-capable model, is ONE placeholder row
-(id = the entry's id, available false). Such an entry cannot be the default.
+(the name already in lower case, else the first listed, among those known to
+use tools), and that is logged once; when the id later moves to the other
+name (the lower-case one's capabilities became known, or a re-pull lost them),
+the move is logged. A name that cannot form a valid id even so (too long, or
+"@" / "+") is skipped with one log line, never mangled into another model's
+id. A server that does not answer, or offers no tool-capable model, is ONE
+placeholder row (id = the entry's id, available false). Such an entry cannot
+be the default.
 
     {"id": "rtx5090", "kind": "ollama", "label": "RTX 5090", "group": "rtx5090",
      "groupLabel": "RTX 5090", "url": "http://127.0.0.1:11434", "models": "auto"}
@@ -123,6 +127,11 @@ default) and says why (see Resolution and retro_chat_brain.BackendRouter). A
 model whose own request fails while the server answers (HTTP 404/500, an error
 in the stream, a silence) is held down ALONE - the entry's other models stay
 available; a server that cannot be reached holds them all (mark_unavailable).
+
+Ids are lower case. Every REFERENCE to one - a request, an "@group",
+"default", "fallback", RETRO_BRAIN_BACKEND - is matched case aside (fold_id:
+ASCII letters only), so "SPARK" names spark; an id written in upper case still
+breaks the file.
 
 Validation is strict about VALUES and lenient about KEYS: an id outside
 [a-z0-9:._/-]{1,80}, an unknown kind, a duplicate id, a default that names no
@@ -955,19 +964,23 @@ def parse_config(raw, path="", env=None):
                           "with \"models\": \"auto\" cannot be the default")
     ids = [b.id for b in backends]
     auto_ids = [a.id for a in autos]
+    # "default", RETRO_BRAIN_BACKEND and "fallback" name an id in any case, as a
+    # request does (fold_id); what is kept is the id itself
     default = raw.get("default")
     if default is None:
         default = "claude" if "claude" in ids else ids[0]
-    elif isinstance(default, str) and default in auto_ids:
+    elif isinstance(default, str) and fold_id(default) in auto_ids:
         raise ConfigError(f"default {default!r} has \"models\": \"auto\"; the default must be "
                           f"one fixed backend ({', '.join(ids)})")
-    elif not isinstance(default, str) or default not in ids:
+    elif not isinstance(default, str) or fold_id(default) not in ids:
         raise ConfigError(f"default {default!r} is not one of the backends ({', '.join(ids)})")
+    else:
+        default = fold_id(default)
     override = (env.get(ENV_DEFAULT) or "").strip()
     if override:
-        if override in ids:
-            default = override
-        elif override in auto_ids:
+        if fold_id(override) in ids:
+            default = fold_id(override)
+        elif fold_id(override) in auto_ids:
             warnings.append(f"{ENV_DEFAULT}={override!r} has \"models\": \"auto\", which cannot "
                             f"be the default - keeping default {default!r}")
         else:
@@ -981,7 +994,7 @@ def parse_config(raw, path="", env=None):
 
 
 def _fallback(value, backends, warnings):
-    """The top-level "fallback": a backend id, or "" for none.
+    """The top-level "fallback": a backend id (named in any case), or "" for none.
 
     Not a string -> the file is broken (strict about values). A string naming no
     configured backend, or naming a local one (a fallback answers when a LOCAL
@@ -995,7 +1008,7 @@ def _fallback(value, backends, warnings):
     fb = value.strip()
     if not fb:
         return ""
-    target = next((b for b in backends if b.id == fb), None)
+    target = next((b for b in backends if b.id == fold_id(fb)), None)
     if target is None:
         warnings.append(f"fallback {fb!r} names no configured backend - a local model that is "
                         "not available will NOT fall back")
@@ -1004,7 +1017,7 @@ def _fallback(value, backends, warnings):
         warnings.append(f"fallback {fb!r} is a local model ({target.kind}); a fallback must be "
                         "Claude - a local model that is not available will NOT fall back")
         return ""
-    return fb
+    return target.id
 
 
 def load_config(path=None, env=None, log=None):
@@ -1020,7 +1033,7 @@ def load_config(path=None, env=None, log=None):
     except FileNotFoundError:
         cfg = claude_only(path)
         override = (env.get(ENV_DEFAULT) or "").strip()
-        if override and override != "claude":
+        if override and fold_id(override) != "claude":
             msg = (f"{ENV_DEFAULT}={override!r} names no configured backend "
                    f"(no {path}) - using claude")
             log.warning(msg)
@@ -1118,6 +1131,8 @@ _probe_lock = threading.Lock()
 _caps_cache = {}                # (url, name, digest) -> (expires_monotonic, caps | None | _FAILED)
 _tags_last = {}                 # url -> the _Tags the server last answered with
 _forced_at = {}                 # url -> when its list was last re-read for a miss
+_answers_as = {}                # (entry id, url, folded name) -> the listed name its row id
+                                #   last stood for (an id that moves to another name is logged)
 _logged_once = set()
 _auto_lock = threading.Lock()
 _FAILED = object()              # /api/show did not answer usably (asked again after the TTL)
@@ -1133,6 +1148,7 @@ def clear_probe_cache():
         _caps_cache.clear()
         _tags_last.clear()
         _forced_at.clear()
+        _answers_as.clear()
         _logged_once.clear()
 
 
@@ -1650,6 +1666,14 @@ def _capabilities(url, cands, fetch, timeout, ttl):
     return out
 
 
+def _pattern_hit(name, pattern):
+    """Does the include/exclude `pattern` match the model `name`? Case aside
+    (fold_id on both), like the row id the name forms: "exclude": ["qwen3:8b"]
+    also leaves out Qwen3:8b, which would otherwise be offered AS
+    rtx5090:qwen3:8b - the very id the operator excluded."""
+    return fnmatchcase(fold_id(name), fold_id(pattern))
+
+
 def _listed_as(names, model):
     """The name in `names` (as the server lists them) that `model` - a requested
     id's model part, in any case - stands for, or None. Names that differ only in
@@ -1668,11 +1692,18 @@ def _one_per_id(entry, names):
     differ only in case would share "<entry>:<name lower-cased>"; offering both
     would give the site two rows with one id and route that id to either. The
     name already in lower case is kept, else the first listed (_listed_as), and
-    the clash is logged once."""
+    the clash is logged once.
+
+    `names` holds only the models known to use tools, so while the lower-case
+    twin's /api/show is still out (or failed) the other twin answers for the id,
+    and the id moves to the lower-case one once its capabilities are known - and
+    back if a re-pull leaves it without tools (or unread). An id that comes to
+    stand for another listed name (that, or a model re-pulled under another
+    case) is logged each time it happens (_answers_as)."""
     by_id = {}
     for n in names:
         by_id.setdefault(fold_id(n), []).append(n)
-    out = []
+    out, moved = [], []
     for key, same in by_id.items():
         kept = _listed_as(same, key)
         if len(same) > 1:
@@ -1681,6 +1712,19 @@ def _one_per_id(entry, names):
                       "- offering %r only", entry.id, ", ".join(repr(n) for n in same),
                       entry.server, entry.row_id(kept), kept)
         out.append(kept)
+    with _auto_lock:
+        if len(_answers_as) >= 4096:
+            _answers_as.clear()
+        for kept in out:
+            slot = (entry.id, entry.url, fold_id(kept))
+            was = _answers_as.get(slot)
+            if was is not None and was != kept:
+                moved.append((was, kept))
+            _answers_as[slot] = kept
+    for was, kept in moved:
+        _log.warning("%s: the id %r now answers with the model %r on %s (until now %r) - their "
+                     "names differ only in case", entry.id, entry.row_id(kept), kept,
+                     entry.server, was)
     return out
 
 
@@ -1695,10 +1739,10 @@ def _expand(entry, tags, fetch, timeout, ttl):
                       "(a-z 0-9 : . _ / -, at most 80 characters, the name lower-cased)",
                       entry.id, name[:100], server, entry.row_id(name)[:120])
             continue
-        if entry.include and not any(fnmatchcase(name, p) for p in entry.include):
+        if entry.include and not any(_pattern_hit(name, p) for p in entry.include):
             filtered += 1
             continue
-        if any(fnmatchcase(name, p) for p in entry.exclude):
+        if any(_pattern_hit(name, p) for p in entry.exclude):
             filtered += 1
             continue
         cands.append((name, digest))
@@ -1720,7 +1764,7 @@ def _expand(entry, tags, fetch, timeout, ttl):
     # by name as the ids read (case aside), the listed name last only to make it total
     if entry.include:
         def rank(n):
-            first = next((i for i, p in enumerate(entry.include) if fnmatchcase(n, p)), 0)
+            first = next((i for i, p in enumerate(entry.include) if _pattern_hit(n, p)), 0)
             return first, _natural(fold_id(n)), n
     else:
         def rank(n):

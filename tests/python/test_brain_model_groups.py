@@ -716,6 +716,122 @@ def test_two_names_that_differ_only_in_case_offer_exactly_one(B, tmp_path, caplo
             "Gemma4:26B", "qwen3:4b-q4_k_m", "qwen3:14b")
 
 
+def test_an_upper_case_model_pulled_after_the_list_was_read_is_found_by_the_re_read(B, tmp_path):
+    """The forced re-read maps the lower-case id to the listed name too: within the
+    60 s window a model pulled a minute ago, with upper case in its name, is found
+    by the one re-read a miss earns - not "not configured" (the default answering
+    with a note that the model does not exist)."""
+    with FakeOllama(models=["qwen3:14b"]) as fake:
+        cfg = B.load_config(write(tmp_path, grouped(fake.url)))
+        assert [r["id"] for r in rows_of(B, cfg)][1] == "rtx5090:qwen3:14b"
+        fake.models.append("Qwen3:4B")
+        assert cfg.resolve("rtx5090:qwen3:4b", refresh=False) == B.Resolution(), \
+            "the cached list does not hold it yet - and refresh=False sends nothing"
+        assert fake.tag_hits == 1
+        b = cfg.resolve("rtx5090:qwen3:4b").backend
+        assert b is not None, "found by the re-read"
+        assert (b.id, b.model, b.label) == ("rtx5090:qwen3:4b", "Qwen3:4B", "Qwen3:4B")
+        assert fake.tag_hits == 2 and fake.shows.count("Qwen3:4B") == 1
+
+
+def test_an_upper_case_model_whose_capabilities_cannot_be_read_falls_back_with_the_reason(
+        B, tmp_path):
+    """The unchecked list is searched case aside too: an id naming a listed model
+    whose /api/show failed is the entry's (fallback + note naming why), never
+    "not configured"."""
+    with FakeOllama(models=["qwen3:14b", "Qwen3:4B"],
+                    capabilities={"Qwen3:4B": {"status": 500, "body": {"error": "boom"}}}) as fake:
+        cfg = B.load_config(write(tmp_path, grouped(fake.url)))
+        entry = cfg.auto_entry("rtx5090")
+        al = B.auto_models(entry)
+        assert al.models == ("qwen3:14b",) and al.unchecked == ("Qwen3:4B",)
+        for asked, refresh in (("rtx5090:qwen3:4b", False), ("rtx5090:Qwen3:4B", False),
+                               ("RTX5090:QWEN3:4B", True)):
+            res = cfg.resolve(asked, refresh=refresh)
+            assert res.backend is None and res.entry is entry, asked
+            assert res.reason == "what Qwen3:4B can do could not be read", asked
+        assert fake.show_count("Qwen3:4B") == 1, "the failure is cached for the probe window"
+
+
+@pytest.mark.parametrize("auto", [{}, {"include": ["*"]}], ids=["no-include", "include"])
+def test_rows_sort_by_name_case_aside_and_a_group_pick_gets_the_first(B, tmp_path, auto):
+    """By name as the ids read: alpha:2b, Mid:3b, Zeta:1b - sorted as listed, every
+    capitalised name would come first ("Z" < "a"). The order also decides what
+    "@rtx5090" (a retro PC's pick, for_group) answers with: the first row."""
+    with FakeOllama(models=["Zeta:1b", "alpha:2b", "Mid:3b"]) as fake:
+        cfg = B.load_config(write(tmp_path, grouped(fake.url, **auto)))
+        rows = [r for r in rows_of(B, cfg) if r["kind"] == "ollama"]
+        assert [r["model"] for r in rows] == ["alpha:2b", "Mid:3b", "Zeta:1b"]
+        assert [r["id"] for r in rows] == ["rtx5090:alpha:2b", "rtx5090:mid:3b", "rtx5090:zeta:1b"]
+        assert cfg.for_group("rtx5090") == "rtx5090:alpha:2b"
+
+
+def test_include_and_exclude_match_a_name_case_aside_like_the_id_it_forms(B, tmp_path):
+    """A row's id is the name lower-cased, so a pattern is matched case aside too:
+    "exclude": ["qwen3:8b"] also leaves out Qwen3:8b - offered, it would be the row
+    rtx5090:qwen3:8b, the very id the operator excluded. "GRANITE*" leaves out
+    granite4.2:8b, and "GEMMA4:*" puts Gemma4:26B first."""
+    models = ["Qwen3:8b", "qwen3:14b", "Gemma4:26B", "granite4.2:8b", "alpha:1b"]
+    with FakeOllama(models=models) as fake:
+        cfg = B.load_config(write(tmp_path, grouped(
+            fake.url, include=["GEMMA4:*", "*"], exclude=["qwen3:8b", "GRANITE*"])))
+        al = B.auto_models(cfg.auto_entry("rtx5090"))
+        assert al.models == ("Gemma4:26B", "alpha:1b", "qwen3:14b"), \
+            "the first pattern a name matches (case aside), then by name"
+        assert sorted(fake.shows) == ["Gemma4:26B", "alpha:1b", "qwen3:14b"], \
+            "a name the patterns leave out is never asked about"
+        for asked in ("rtx5090:qwen3:8b", "rtx5090:Qwen3:8b", "rtx5090:granite4.2:8b"):
+            assert cfg.resolve(asked) == B.Resolution(), asked
+        assert cfg.resolve("rtx5090:gemma4:26b").backend.model == "Gemma4:26B"
+        only = B.load_config(write(tmp_path, grouped(fake.url, include=["QWEN3:1*", "ALPHA:*"]),
+                                   "upper.json"))
+        assert B.auto_models(only.auto_entry("rtx5090")).models == ("qwen3:14b", "alpha:1b"), \
+            "an include pattern in capitals keeps the lower-case names it matches"
+
+
+def test_an_id_that_moves_to_the_other_name_says_so_each_time(B, tmp_path, caplog):
+    """Only names known to use tools are offered, so while the lower-case twin's
+    /api/show fails the other one answers for the shared id; once the lower-case
+    twin can be read the id moves to it - and back if a re-pull loses its tools.
+    Each move is logged when it happens (a list read again with no change says
+    nothing), so an id never quietly starts answering with another model."""
+    with FakeOllama(models=["Qwen3:8b", "qwen3:8b", "qwen3:14b"],
+                    capabilities={"qwen3:8b": {"status": 500, "body": {"error": "boom"}}}) as fake:
+        cfg = B.load_config(write(tmp_path, grouped(fake.url)))
+        entry = cfg.auto_entry("rtx5090")
+
+        def moves():
+            return [r.getMessage() for r in caplog.records if "now answers with" in r.getMessage()]
+
+        with caplog.at_level(logging.WARNING):
+            assert B.auto_models(entry).models == ("Qwen3:8b", "qwen3:14b")
+            assert cfg.resolve("rtx5090:qwen3:8b", refresh=False).backend.model == "Qwen3:8b"
+            assert moves() == [], "the first list moves nothing"
+            del fake.capabilities["qwen3:8b"]                 # it can be read now
+            with B._auto_lock:
+                for k in [k for k in B._caps_cache if k[1] == "qwen3:8b"]:
+                    del B._caps_cache[k]
+            expire_list(B, fake.url)
+            assert B.auto_models(entry).models == ("qwen3:8b", "qwen3:14b")
+            assert cfg.resolve("rtx5090:qwen3:8b", refresh=False).backend.model == "qwen3:8b"
+            assert moves() == [
+                "rtx5090: the id 'rtx5090:qwen3:8b' now answers with the model 'qwen3:8b' on "
+                "127.0.0.1 (until now 'Qwen3:8b') - their names differ only in case"]
+            expire_list(B, fake.url)
+            B.auto_models(entry)
+            assert len(moves()) == 1, "no change, no line"
+            fake.digests["qwen3:8b"] = "sha256:repulled"      # a re-pull without tools
+            fake.capabilities["qwen3:8b"] = ["completion"]
+            expire_list(B, fake.url)
+            assert B.auto_models(entry).models == ("Qwen3:8b", "qwen3:14b")
+            assert moves()[1:] == [
+                "rtx5090: the id 'rtx5090:qwen3:8b' now answers with the model 'Qwen3:8b' on "
+                "127.0.0.1 (until now 'qwen3:8b') - their names differ only in case"]
+        clashes = [r for r in caplog.records
+                   if "differ only in case and would share" in r.getMessage()]
+        assert len(clashes) == 1, "the clash itself is still said once"
+
+
 # --- routing through the brain -------------------------------------------------------------
 
 @pytest.fixture

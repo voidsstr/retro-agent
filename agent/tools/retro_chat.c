@@ -1,6 +1,11 @@
 /*
  * retro_chat.c - Claude Code-style chat client for Win98/XP
  *
+ * 0.18.1: :model / /model <id> takes the id in any case and sends it
+ * lower-cased, so a model's name typed as the server lists it
+ * (rtx5090:qwen3:4b-instruct-2507-q4_K_M) works - every backend id is lower
+ * case and the daemon's tag takes nothing else. 0.18.0 refused it.
+ *
  * 0.18.0: Claude Code-style slash commands (/help /model /clear /new /btw
  * /stop /status /quit - the old :names still work), Esc interrupts the
  * running request, Tab completes a command, and the text is the fleet
@@ -981,6 +986,25 @@ static void console_write(const char *text, WORD color)
     set_color(COLOR_DEFAULT);
 }
 
+/* `src` as a backend id is compared: ASCII A-Z lower-cased, nothing else
+ * touched (0.18.1). Every backend id is lower case - an auto-listed model's id
+ * lower-cases its name (scripts/retro_brain_backends.py row_id) - and the
+ * daemon's [[backend:...]] tag takes nothing else, so the name typed as the
+ * server lists it names the same model. Into dst[cap]; a string that does not
+ * fit comes out empty, which backend_id_ok refuses. */
+static void backend_id_fold(char *dst, size_t cap, const char *src)
+{
+    size_t i, n = strlen(src);
+    if (n >= cap) {
+        dst[0] = '\0';
+        return;
+    }
+    for (i = 0; i <= n; i++) {
+        char c = src[i];
+        dst[i] = (c >= 'A' && c <= 'Z') ? (char)(c - 'A' + 'a') : c;
+    }
+}
+
 /* A backend id the brain could accept: [a-z0-9:._/-]{1,80}. */
 static int backend_id_ok(const char *id)
 {
@@ -1041,22 +1065,26 @@ static void choose_backend(void)
     console_write(line, COLOR_BANNER);
 }
 
-/* :model [id] from the input loop. */
+/* :model [id] from the input loop. The id goes out lower-cased (0.18.1:
+ * backend_id_fold), and that is also what "Answers from:" shows. */
 static void model_command(const char *arg)
 {
     char note[200];
+    char id[BACKEND_MAX + 1];
     EnterCriticalSection(&g_console_cs);
     erase_input_area();
+    backend_id_fold(id, sizeof(id), arg);
     if (*arg == '\0') {
         choose_backend();
-    } else if (backend_id_ok(arg)) {
-        set_backend(arg, arg);
+    } else if (backend_id_ok(id)) {
+        set_backend(id, id);
         _snprintf(note, sizeof(note), "Answers from: %s\n", g_backend_name);
         note[sizeof(note) - 1] = '\0';
         console_write(note, COLOR_BANNER);
     } else {
         console_write("[:model takes no argument (pick from the menu) or a backend id: "
-                      "a-z 0-9 : . _ / - only, at most 80 characters]\n", COLOR_SPINNER);
+                      "a-z (any case) 0-9 : . _ / - only, at most 80 characters]\n",
+                      COLOR_SPINNER);
     }
     draw_input_area();
     LeaveCriticalSection(&g_console_cs);
