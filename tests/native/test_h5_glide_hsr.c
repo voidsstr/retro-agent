@@ -945,6 +945,9 @@ TEST(random_scenes_never_drop_a_visible_primitive_level3_pairs)
     T.quiet = 0;
     run_scenes(800, &o, 2, 0x5eed5eed5eed5eedull);
     drops2 = T.drops;
+    CHECK_EQ_I(T.violations, 0);                       /* the level-2 run on a watertight chip */
+    CHECK_EQ_I(T.invBreaches, 0);
+    CHECK_EQ_I(T.offStateDrops, 0);
     run_scenes(800, &o, 3, 0x5eed5eed5eed5eedull);
     printf("        level 3: %lld primitives, %lld dropped (%lld at level 2 on the same scenes), "
            "%llu pairs bound %llu tiles\n", T.prims, T.drops, drops2,
