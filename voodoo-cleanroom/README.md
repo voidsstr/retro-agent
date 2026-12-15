@@ -823,6 +823,8 @@ Documented in older logs but **not in the current source**:
 | `FX_GLIDE_V56K_DAC_FIX` | h5 | Voodoo 5 6000 DAC gamma fix (on by default for 4 chips with ≥4 samples) |
 | `FX_GLIDE_BPP` | h5 | Forced output depth — **always reset to 0 by a bug** (§16) |
 | `FX_GLIDE_DEVICEID` | h5 | Override the detected device ID |
+| `FX_GLIDE_HSR` | h5 (fork `retro3dfx-hsr`) | CPU-side hidden-geometry culling, process environment only. Unset/`0` = off (the 104fa84 code, call for call); `1` tests primitives whose sample rectangle is at least `FX_GLIDE_HSR_MINAREA` px (default 1024); `2` tests all; `3` = `2` + two consecutive edge-sharing occluders bound their union (a quad's diagonal; assumes watertight shared edges). Plain Z with LESS/LEQUAL, no bias, stencil off, one sample a pixel, fullscreen only - `glide3x/h5/glide3/src/ghsr.h` states the hardware model |
+| `FX_GLIDE_HSR_SLI`, `FX_GLIDE_HSR_MINAREA`, `FX_GLIDE_HSR_STATS` | h5 (`retro3dfx-hsr`) | `=1`: also cull in an SLI session (no AA; unset, SLI is left alone); level 1's threshold in pixels; `=<file>`: one JSON line per fullscreen session - triangles and strips/fans seen, tested, dropped, recorded, grid resets by reason, CPU time in the culler (rdtsc calibrated by QueryPerformanceCounter) |
 | `FX_GLIDE_FBRAM`, `FX_GLIDE_TMU_MEMSIZE` | h3/h5 | Override detected memory sizes |
 | `SSTH3_GRXCLOCK`, `SSTH3_MEMCLOCK`, `SSTH3_*GAMMA` | h3/h5 | Clocks and gamma |
 | `SSTV2_*` (~90) | cvg | Voodoo 2 init, video and timing overrides, including `SSTV2_SCREENREFRESH` / `SSTV2_REFRESH_<res>` (refresh). `SSTV2_INITDEBUG=1` + `SSTV2_INITDEBUG_FILE` work **only with the stock retail Glide** — our cvg build compiles that code out (no `INIT_OUTPUT` on Win32) |
@@ -1658,6 +1660,7 @@ words too, naming a value the switch does not know. One build of these fixes
 | 2026-09-26 | `tools/glidelab` | `glidelab`: fill / bands / cycle / abandon on any SLI/AA config; its settings reach Glide through `_putenv` (`68ef24c`) | tooling | our kernel + our h5 Glide = AmigaMerlin's fill: cfg 2/5 on four chips 1124.6 / 1122.4 vs 1124.5 / 1121.7 Mpix/s, 0 bad band lines (`c5d6817`) | ✅ |
 | 2026-09-27 | fork `0b21976` | AA-TRACE: opt-in, disk-flushed step trace of the SLI/AA open, LFB read and close (`FX_GLIDE_TRACE`); `glidelab --trace` / `--collect` bring it home | diagnostic | — | 🧩 |
 | 2026-09-27 | fork `631221b`, `7736039`, `e767d89` | SLIAA-GUARD: refuse SLI/AA requests no kernel can program, honour the escape's answer, refuse multi-chip AA LFB reads (`RETRO_GLIDE_AA_LFB_READ=1` opts in), no master reset on a busy multi-chip board; `GR_EXTENSION` markers | fix | refusals proven on the 86Box bed; **not yet on silicon** | 🧩 |
+| 2026-12-15 | fork `be8c774` (branch `retro3dfx-hsr`) | HSR: opt-in CPU-side hidden-geometry culler (`FX_GLIDE_HSR`), a 32x32-tile grid of depth bounds; drops a primitive only when the chip's LESS/LEQUAL test would reject every fragment it could write; off = 104fa84 call for call | optimization | proven offline against a worst-case per-pixel chip model (`tests/native/test_h5_glide_hsr.c`); **not yet on silicon** | 🧩 |
 
 ### 15.4 What was lost, and why
 
