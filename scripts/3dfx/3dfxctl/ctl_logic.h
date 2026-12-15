@@ -28,7 +28,11 @@
  *                 the environment on the broadcast, so programs started from the
  *                 desktop or Start menu after Apply see it; a program started by
  *                 something that was already running (the retro agent's LAUNCH
- *                 or EXEC) keeps that parent's old environment.
+ *                 or EXEC) keeps that parent's old environment. A name ONLY the
+ *                 ICD reads arrives with the ICD build that reads it, so the
+ *                 panel also asks the installed ICD (ctl_icd_ignores): a system
+ *                 ICD that does not carry the name would ignore it, and the row
+ *                 says so instead of letting Apply look like it did something.
  *   CTL_ST_DIAG   REG_DWORD under HKLM\SYSTEM\CurrentControlSet\Services\vcrmp\
  *                 Diag - ONLY the four switches the kernel reads without a
  *                 reboot (ctl_diag_name_ok). "Off" deletes the VALUE, never the
@@ -125,6 +129,7 @@ enum {
     CTL_ID_ALPHA_DITHER, CTL_ID_OVERLAY, CTL_ID_GLIDE_GAMMA, CTL_ID_APP_GAMMA,
     CTL_ID_NO_PLUGIN, CTL_ID_GL_GAMMA, CTL_ID_GL_DITHER, CTL_ID_GL_LODBIAS, CTL_ID_AA,
     CTL_ID_DESK_REFRESH, CTL_ID_2D_TEXT, CTL_ID_2D_PAT, CTL_ID_2D_LINE,
+    CTL_ID_GL_TEXCOMPRESS,  /* new ids go last: an existing row keeps its number */
     /* vintage lane */
     CTL_ID_V_CLOCK = 100, CTL_ID_V_VSYNC_GLIDE, CTL_ID_V_VSYNC_D3D, CTL_ID_V_REFRESH,
     CTL_ID_V_DESK_GAMMA, CTL_ID_V_GLIDE_GAMMA, CTL_ID_V_SLIAA, CTL_ID_V_BAND,
@@ -224,6 +229,16 @@ static const ctl_choice ctl_c_lodbias[] = {
     { "Sharper - -1.0 (may shimmer)", "-1.0" },
     { "Neutral - exactly what the game asks", "0" },
     { "Softer - +0.5", "0.5" },
+    { NULL, NULL } };
+/* texture compression (user decision 2026-12-15: "default to compressed, but
+ * allow me to change it"), read by ICD 0.1.89+ (fxtexcomp.h fxtc_mode, once at
+ * the first board open): ABSENT = a game's compressed internal format is stored
+ * compressed, S3TC/DXTn as FXT1 (0.1.86's storage, the default); "0" = stored
+ * as plain GL_RGB/GL_RGBA. There is deliberately no "force it on" value:
+ * whether a texture may be compressed is the game's call. */
+static const ctl_choice ctl_c_texcompress[] = {
+    { "Game decides (default)", NULL },
+    { "Off - full-quality textures", "0" },
     { NULL, NULL } };
 static const ctl_choice ctl_c_2d[] = {
     { "Off - GDI draws it (default)", NULL },
@@ -355,6 +370,14 @@ static const ctl_row ctl_rows[] = {
       "OpenGL image", "Texture sharpness",
       "A mipmap LOD bias for OpenGL games that set none. Negative is sharper (the classic "
       "3dfx trick against 16-bit softness); too negative shimmers." },
+    { CTL_ID_GL_TEXCOMPRESS, CTL_LANE_VCR, CTL_TAB_GL, CTL_ST_ENV, "RETROGL_TEXCOMPRESS", CTL_K_CHOICE, CTL_WHEN_EXPLORER, CTL_F_R_ICD, ctl_c_texcompress, 0, 0, 0,
+      "OpenGL image", "Texture compression",
+      "Whether OpenGL games get the compressed textures they ask for. Compressed textures "
+      "(kept in the card's own FXT1 format) are faster but slightly softer in fine detail - "
+      "Quake III at 1024x768x32: 114.9 fps compressed, 108.2 uncompressed. Off stores them "
+      "uncompressed, at full quality. On this box Quake III (with r_ext_compressed_textures 1), "
+      "Return to Castle Wolfenstein, Jedi Academy and Soldier of Fortune II ask for "
+      "compression." },
     /* Display & 2D */
     { CTL_ID_DESK_REFRESH, CTL_LANE_VCR, CTL_TAB_DISPLAY, CTL_ST_DISPLAY, "", CTL_K_DESK_REFRESH, CTL_WHEN_NOW, 0, NULL, 0, 0, 0,
       "Desktop", "Desktop refresh rate",
@@ -428,6 +451,50 @@ CTL_FN const ctl_row *ctl_row_by_id(int id)
         if (r->id == id)
             return r;
     return NULL;
+}
+
+/* ---- the installed OpenGL driver: does it read the row? ------------------------------
+ * Our ICD reads its settings with getenv("NAME"), so every name it reads is a
+ * literal in the DLL. A row ONLY the ICD reads - an environment row Glide never
+ * looks at - does nothing with an ICD that does not carry its name: the ICD
+ * build is older than the setting (RETROGL_TEXCOMPRESS arrived with ICD
+ * 0.1.89; the 0.1.86 on .124 names FX_GAMMA, FX_DITHER and FX_LOD_BIAS and not
+ * it). A row Glide reads as well still works in every Glide game: not judged. */
+CTL_FN int ctl_icd_only(const ctl_row *r)
+{
+    return r && r->name && r->lanes == CTL_LANE_VCR && r->store == CTL_ST_ENV &&
+           (r->flags & CTL_F_R_ICD) && !(r->flags & CTL_F_R_GLIDE);
+}
+
+/* 1 = the ICD image img[0..len) carries every name of row r ("A|B|C": each) */
+CTL_FN int ctl_icd_names(const ctl_row *r, const char *img, unsigned long len)
+{
+    const char *p;
+    if (!r || !r->name || !r->name[0] || !img)
+        return 0;
+    p = r->name;
+    for (;;) {
+        const char *bar = strchr(p, '|');
+        unsigned long n = bar ? (unsigned long)(bar - p) : (unsigned long)strlen(p), i;
+        int found = 0;
+        if (!n)
+            return 0;
+        for (i = 0; !found && n <= len && i <= len - n; i++)
+            found = img[i] == p[0] && memcmp(img + i, p, n) == 0;
+        if (!found)
+            return 0;
+        if (!bar)
+            return 1;
+        p = bar + 1;
+    }
+}
+
+/* 1 = the system ICD would IGNORE row r: r is a row only the ICD reads and the
+ * ICD image (icd_read: it was found and read) does not carry its name. No ICD
+ * read proves nothing - never "ignores" (a game may bring its own copy). */
+CTL_FN int ctl_icd_ignores(const ctl_row *r, int icd_read, int icd_names)
+{
+    return icd_read && ctl_icd_only(r) && !icd_names;
 }
 
 /* ---- the SLI / anti-aliasing configurations -----------------------------------------
@@ -688,6 +755,9 @@ static const ctl_preset_row ctl_presets[] = {
     { CTL_ID_GL_GAMMA,      { CTL_ABSENT, CTL_KEEP,    CTL_KEEP   } },
     { CTL_ID_GL_DITHER,     { CTL_ABSENT, CTL_ABSENT,  CTL_ABSENT } },
     { CTL_ID_GL_LODBIAS,    { CTL_ABSENT, CTL_ABSENT,  CTL_ABSENT } },
+    /* compressed textures are the faster, slightly softer choice: Maximum quality
+     * turns them off, speed and defaults leave them to the game (the default) */
+    { CTL_ID_GL_TEXCOMPRESS, { CTL_ABSENT, "0",        CTL_ABSENT } },
     { CTL_ID_DESK_REFRESH,  { CTL_KEEP,   CTL_KEEP,    CTL_KEEP   } },
     { CTL_ID_2D_TEXT,       { CTL_ABSENT, CTL_KEEP,    CTL_KEEP   } },
     { CTL_ID_2D_PAT,        { CTL_ABSENT, CTL_KEEP,    CTL_KEEP   } },

@@ -59,6 +59,7 @@ environment (`HKCU\Environment`).
 | OpenGL gamma | `HKCU\Environment` `FX_GAMMA` (absent = 1.30) | ICD `fxapi.c:858` | same ¹ |
 | OpenGL dithering | `HKCU\Environment` `FX_DITHER` = absent (4x4) / 0 (2x2) | ICD `fxapi.c:876` | same ¹ |
 | Texture sharpness | `HKCU\Environment` `FX_LOD_BIAS` = absent (-0.5) / -1.0 / 0 / 0.5 | ICD `fxsetup.c:566, 612` | same ¹ |
+| Texture compression (2.2.0) | `HKCU\Environment` `RETROGL_TEXCOMPRESS` = absent ("Game decides", the default: a game's compressed internal format - S3TC/DXTn, legacy S3TC, FXT1 - is stored compressed, S3TC/DXTn as FXT1, as 0.1.86 did) / 0 ("Off - full-quality textures": stored as plain GL_RGB/GL_RGBA); nothing forces it on | ICD **0.1.89+** (fork branch `retro3dfx-089`): `fxsetup.c` `fxSetupShadowReset` → `fxtc_mode(getenv("RETROGL_TEXCOMPRESS"))` (`fxtexcomp.h`; "0"/"off" in either case, blanks ignored), read once at the first board open; applied in `fxddtex.c` `fxDDTexImage2D` (`fxtc_teximage`). The extension strings stay advertised and data that arrives pre-compressed (`glCompressedTexImage2D`) is stored as it arrives, in both modes. **0.1.86/0.1.88 do not read it**: the panel searches the system ICD for the name and, when it is not there, says on the row that the installed driver ignores it ² | same ¹ |
 | Desktop refresh rate | the display mode (`ChangeDisplaySettingsEx`, `CDS_UPDATEREGISTRY`), only rates the driver lists for the current resolution/depth, none when the list is not filtered by the monitor | vcr-kmd mode set | **now**: one paced switch, a 15 s keep-or-revert dialog, read back (current, saved, and the driver's `cur_hz`) |
 | Text / Pattern fills / Straight lines on the 2D engine | `HKLM\...\Services\vcrmp\Diag` `Accel2DText` / `Accel2DPattern` / `Accel2DLine` = absent / 1 (REG_DWORD) | kernel `vcrmp.c:436-438` (`fill_info`, answering `IOCTL_VCR_INFO`, `vcrmp.c:741-747`) → display `vcrdd_2d.c:446-448` (`VcrDd2dInit`, called from `DrvEnableSurface`, `vcrdd.c:524`) | **now**: two paced switches (below), confirmed from the driver's `VCR_ESC_2D_STATS` |
 | Graphics clock (the Clock tab) | nothing in the registry: `VCR_ESC_CLOCK` SET/RESTORE, 133-200 MHz, presets Stock / 150 / 175 / 183 | vcr-kmd `vcrmp_clock.c` `VcrCoreClock` (the master chip, <= 5 MHz steps, read back); every SLI enable copies it to the other chips (`vcrmp_sli.c` `init_slave`) | **now**: one press of Set; an overclock asks to be kept and goes back by itself after 15 s; chips 1-3 at the next game start |
@@ -68,6 +69,26 @@ it on the `WM_SETTINGCHANGE("Environment")` the panel broadcasts, so a game you
 start from the desktop or the Start menu after Apply gets it. A program started
 by something that was already running — **the retro agent's `LAUNCH`/`EXEC`
 included** — keeps that parent's old environment until the parent restarts.
+
+² **Texture compression** (the user, 2026-12-15: *"default to compressed, but
+allow me to change it in the 3dfx tool"*). Measured on `.124` (Quake III demo
+four, 1024x768x32, 4 chips, vsync off, mipmap dithering off): compressed 114.4 /
+114.9 fps against 108.0-108.4 uncompressed, about +6 %; compressed textures are
+slightly softer in fine detail, uncompressed ones are full quality. Return to
+Castle Wolfenstein, Jedi Academy and Soldier of Fortune II ask for compression
+by default (their saved configs carry `r_ext_compressed_textures` /
+`r_ext_compress_textures` "1"); Quake III asks only with
+`r_ext_compressed_textures 1` - id's default is 0, and `.124`'s q3config read
+"0" on 2026-10-01 (`voodoo-cleanroom/vcr-kmd/evidence/gametune_1001/`). The
+staged library sets the cvar for none of them. A row only the ICD reads (this
+one, and the OpenGL gamma, dithering and sharpness rows) is judged against the
+system ICD the panel finds (`OpenGLDrivers\<name>\Dll`): every name our ICD reads is a `getenv()`
+literal in the DLL, so one the DLL lacks would be ignored, and the row shows an
+orange note (`ctl_icd_ignores`; also in `/report`) - the control stays usable,
+so it can be set ahead of the new ICD. No ICD found proves nothing and says
+nothing (a game may bring its own copy). **Maximum quality** turns compression
+off (its button says "full textures"); Maximum speed and Driver defaults delete
+the value (the game decides).
 
 ### "Without reboot", group by group
 
@@ -241,7 +262,13 @@ the user at the box").
    start it **from the desktop icon** (`UICLICK` on it) — an agent `LAUNCH`
    inherits the agent's old environment (¹). Vsync On: a Quake II timedemo from
    the desktop icon is capped near the refresh rate (e.g. ≤ 85 fps at 85 Hz)
-   instead of ~170-200.
+   instead of ~170-200. **Texture compression** (²): first check the OpenGL
+   tab - with the ICD on `.124` older than the reader, the row carries the
+   orange "does not read RETROGL_TEXCOMPRESS" note (and `/report` its NOTE);
+   with the new ICD installed there is none. Off → Apply: `REGREAD HKCU
+   Environment` shows `RETROGL_TEXCOMPRESS=0`, and Quake III (asking for
+   compression) started from the desktop icon runs demo four at 1024x768x32
+   near 108 fps instead of ~115; Game decides → Apply deletes the value.
 5. **2D switches** (Text on the 2D engine) → Apply. Expect the monitor to
    re-sync twice, ≥ 3 s apart (paced). The summary must say `[OK] display
    passed through ... and is back at ...` and `[OK] the driver now reports text
@@ -296,10 +323,15 @@ this change. Its AA values also need the experimental confirmation.
 
 ## Tests
 
-`tests/native/test_3dfxctl_logic.c` (the table and every decision, true source),
+`tests/native/test_3dfxctl_logic.c` (the table and every decision, true source;
+section 8 the texture-compression row, the presets' values, the table's group
+order and the installed-ICD check),
 `tests/python/test_3dfxctl_settings.py` (every name against the Glide / ICD /
-kernel source that reads it), `tests/python/test_3dfxctl_panel.py` (pace gate,
-Diag writes, AA gating, XP imports, manifest, icon, a fresh build),
+kernel source that reads it - the texture-compression row FAILS against an ICD
+source without its reader, i.e. fork master 64f9764, by design),
+`tests/python/test_3dfxctl_panel.py` (pace gate,
+Diag writes, AA gating, XP imports, manifest, icon, a fresh build; the
+`/report` line of the new row, checked against `.124`'s real 2.1.2 report),
 `tests/python/test_3dfxctl_clock.py` (the Clock tab: the escape only, the range,
 keep-or-revert, the logon re-apply's stamp order).
 Evidence from the QEMU test bed: `evidence/`.

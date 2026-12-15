@@ -410,6 +410,152 @@ def test_a_fresh_build_loads_on_xp_sp3(tmp_path):
     assert check_pe(out) == []
 
 
+# ---- texture compression (2.2.0, 2026-12-15) -----------------------------------------------
+#
+# The user: "default to compressed, but allow me to change it in the 3dfx tool".
+# One OpenGL-tab row, RETROGL_TEXCOMPRESS in HKCU\Environment, read by our ICD
+# alone (ICD 0.1.89+, fork branch retro3dfx-089). Its decisions are pinned natively
+# (test_3dfxctl_logic.c, section 8); here: what /report prints for it, the
+# installed-ICD check's wiring, the committed exe, and the preset button.
+
+REPORT_124 = KMD / "evidence" / "lan_20261205" / "3dfxctl_report_1205.txt"
+ROWHEAD = re.compile(r'\{\s*CTL_ID_(\w+),\s*(CTL_LANE_\w+),\s*(CTL_TAB_\w+),\s*(CTL_ST_\w+),\s*'
+                     r'"([^"]*)",[^\n]*\n\s*"([^"]*)",\s*"([^"]*)",')
+ICD_NOTE_ARGS = ("G.icd_dll", 'G.icd_ver[0] ? " - " : ""', "G.icd_ver", "r->name")
+
+
+def _table(lane="CTL_LANE_VCR"):
+    return [dict(id=m.group(1), lane=m.group(2), tab=m.group(3), store=m.group(4),
+                 name=m.group(5), group=m.group(6), label=m.group(7))
+            for m in ROWHEAD.finditer(LOGIC) if m.group(2) == lane]
+
+
+def _store_where(store, glide_key):
+    """3dfxctl.c store_where(), for the stores of our lane"""
+    return {"CTL_ST_ENV": "HKCU\\Environment", "CTL_ST_DISPLAY": "the display mode",
+            "CTL_ST_GLIDE": "HKLM\\" + glide_key,
+            "CTL_ST_DIAG": "HKLM\\SYSTEM\\CurrentControlSet\\Services\\vcrmp\\Diag"}[store]
+
+
+def _report_line(row, where, value, note=""):
+    """write_report's settings line, "  %-28s %-34s %s = %s%s%s" (C and Python
+    pad %-Ns alike: to N, never cutting a longer string)"""
+    return "  %-28s %-34s %s = %s%s%s" % (row["label"], where, row["name"] or "(mode)", value,
+                                          "  NOTE: " if note else "", note)
+
+
+def _icd_note_format():
+    """the C format of rows_load's installed-ICD note, adjacent literals joined"""
+    rl = _body("rows_load", strings=False)
+    m = re.search(r"if \(ctl_icd_ignores\(r, G\.icd_present, G\.icd_reads\[r - ctl_rows\]\)\) "
+                  r"\{\s*scat\(s->note, sizeof s->note, ((?:\"(?:[^\"\\]|\\.)*\"\s*)+),"
+                  r"\s*([^;]*)\);", rl)
+    assert m, "rows_load no longer notes an ICD that predates the row"
+    fmt = "".join(re.findall(r'"((?:[^"\\]|\\.)*)"', m.group(1)))
+    args = tuple(a.strip() for a in m.group(2).split(","))
+    return fmt, args
+
+
+def test_the_report_prints_the_texture_compression_row():
+    # every loaded row is one settings line, in table order, nothing filtered
+    w = _body("write_report", strings=False)
+    assert re.search(r'for \(i = 0; i < NR; i\+\+\)\s*fprintf\(f, "  %-28s %-34s %s = %s%s%s\\n", '
+                     r'R\[i\]\.row->label, store_where\(R\[i\]\.row->store\),\s*'
+                     r'R\[i\]\.row->name\[0\] \? R\[i\]\.row->name : "\(mode\)",\s*'
+                     r'R\[i\]\.present \? R\[i\]\.cur : "\(absent: the stack default\)",\s*'
+                     r'R\[i\]\.note\[0\] \? "  NOTE: " : "", R\[i\]\.note\);', w), \
+        "write_report's settings line changed - re-derive the expected lines below"
+    rl = _body("rows_load", strings=False)
+    assert re.search(r"for \(r = ctl_rows; r->name && NR < MAXROWS; r\+\+\) \{\s*ROWSTATE \*s;\s*"
+                     r"if \(!\(r->lanes & G\.lane\)\)\s*continue;\s*s = &R\[NR\+\+\];", rl)
+    assert int(re.search(r"#define MAXROWS\s+(\d+)", SRC).group(1)) >= len(_table())
+    sw = _body("store_where", strings=False)
+    assert 'case CTL_ST_ENV:     return "HKCU\\\\Environment";' in sw
+    assert 'case CTL_ST_DISPLAY: return "the display mode";' in sw
+
+    # the emulation reproduces a REAL /report: 2.1.2 on .124 (2026-12-05), every row
+    # of our lane in table order - all but the one 2.2.0 adds
+    rep = REPORT_124.read_text().splitlines()
+    assert rep[0] == "3dfx Control Panel 2.1.2 report"
+    key = re.search(r"^glide key: HKLM\\(\S+) ", "\n".join(rep), re.M).group(1)
+    got = rep[rep.index("settings:") + 1:]
+    got = got[:next(i for i, ln in enumerate(got) if ln.startswith("overrides found:"))]
+    old = [r for r in _table() if r["id"] != "GL_TEXCOMPRESS"]
+    assert len(got) == len(old) == 17
+    for r, ln in zip(old, got):
+        head = _report_line(r, _store_where(r["store"], key), "")
+        assert ln.startswith(head), f"{r['id']}: the emulated line differs from .124's\n" \
+                                    f"  {head!r}\n  {ln!r}"
+
+    # the row 2.2.0 adds: right after Texture sharpness, in the user environment
+    table = _table()
+    i = next(k for k, r in enumerate(table) if r["id"] == "GL_TEXCOMPRESS")
+    assert table[i - 1]["id"] == "GL_LODBIAS"
+    tc = table[i]
+    where = _store_where(tc["store"], key)
+    assert _report_line(tc, where, "0") == (
+        "  Texture compression          HKCU\\Environment                   "
+        "RETROGL_TEXCOMPRESS = 0")
+    # .124 today: Game decides, and its ICD (0.1.86, as the 2026-12-15 bench ran
+    # it) predates the reader - the line carries the note that says so
+    fmt, args = _icd_note_format()
+    assert args == ICD_NOTE_ARGS
+    note = fmt % ("C:\\WINDOWS\\system32\\retroicd.dll", " - ", "voodoo-cleanroom 0.1.86",
+                  "RETROGL_TEXCOMPRESS")
+    assert _report_line(tc, where, "(absent: the stack default)", note) == (
+        "  Texture compression          HKCU\\Environment                   "
+        "RETROGL_TEXCOMPRESS = (absent: the stack default)  NOTE: The system OpenGL driver "
+        "(C:\\WINDOWS\\system32\\retroicd.dll - voodoo-cleanroom 0.1.86) does not read "
+        "RETROGL_TEXCOMPRESS - an older build, or not ours - so OpenGL games that use it "
+        "ignore this setting. ")
+
+
+def test_an_icd_that_predates_a_row_only_it_reads_is_said_on_that_row():
+    d = _body("stack_detect", strings=False)
+    i = d.index("char *b = read_file(G.icd_dll, &len);")
+    blk = d[i:d.index("free(b);", i)]
+    # searched while the system ICD's image is in memory, for every row of the table
+    assert "G.icd_present = 1;" in blk
+    assert re.search(r"for \(r = ctl_rows; r->name; r\+\+\)\s*G\.icd_reads\[r - ctl_rows\] = "
+                     r"\(unsigned char\)ctl_icd_names\(r, b, len\);", blk)
+    assert re.search(r"unsigned char icd_reads\[64\];", CODE_S)
+    assert re.search(r"typedef char \w+\[\(sizeof ctl_rows / sizeof ctl_rows\[0\]\) <= 64 "
+                     r"\? 1 : -1\];", CODE_S), "no compile-time check that every row has a slot"
+    # judged per row by ctl_icd_ignores (an unread ICD proves nothing), said as a
+    # WARNING on the row - the control stays usable, to be set ahead of the ICD
+    rl = _body("rows_load", strings=False)
+    blk = rl[rl.index("if (ctl_icd_ignores(r, G.icd_present, G.icd_reads[r - ctl_rows])) {"):]
+    blk = blk[:blk.index("row_scan_elsewhere(s);")]
+    assert "s->note_level = 1;" in blk and "disabled" not in blk
+    fmt, args = _icd_note_format()
+    assert "does not read %s" in fmt and args[-1] == "r->name"
+    assert fmt.count("%s") == len(args) == 4 and "%" not in fmt.replace("%s", "")
+    # and Apply does not end at "[OK] ... (read back)" for a value nothing will read
+    a = _body("apply_all", strings=False)
+    ok = a.index('summary("  [OK] %s = %s  ->  %s\\\\%s %s%s (read back) - %s"')
+    warn = a.index("if (ctl_icd_ignores(r, G.icd_present, G.icd_reads[r - ctl_rows]))", ok)
+    assert warn < a.index("env_changed = 1;", ok)
+    assert a[warn:warn + 300].count('summary("  [WARN] %s: the system OpenGL driver (%s) does '
+                                    'not read %s') == 1
+
+
+def test_the_committed_exe_carries_the_texture_compression_row():
+    data = EXE.read_bytes()
+    for s in (b"RETROGL_TEXCOMPRESS", b"Texture compression", b"Game decides (default)",
+              b"Off - full-quality textures", b"114.9 fps compressed, 108.2 uncompressed",
+              b"does not read %s - an older build, or not ours",
+              b"[WARN] %s: the system OpenGL driver (%s) does not read %s",
+              b"Maximum quality\nvsync, dithering, full textures"):
+        assert s in data, f"the committed 3dfxctl.exe lacks {s!r} - rebuild it (make)"
+
+
+def test_the_quality_preset_button_says_it_turns_compression_off():
+    """Maximum quality writes RETROGL_TEXCOMPRESS=0 (the full-quality textures
+    cost Quake III 6%): the button must say so, not only the tab."""
+    assert re.search(r'\{ CTL_ID_GL_TEXCOMPRESS, \{ CTL_ABSENT, "0",\s*CTL_ABSENT \} \},', LOGIC)
+    assert '"Maximum quality\\nvsync, dithering, full textures"' in CODE_S
+
+
 def test_the_native_suite_runs_every_logic_test():
     t = (REPO / "tests" / "native" / "test_3dfxctl_logic.c").read_text()
     assert '#include "../../scripts/3dfx/3dfxctl/ctl_logic.h"' in t

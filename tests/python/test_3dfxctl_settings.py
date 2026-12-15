@@ -217,7 +217,12 @@ def test_every_glide_registry_row_is_read_through_hwcgetenv(r):
 def test_every_environment_row_is_read_from_the_environment(r):
     glide, icd = _glide(), _icd()
     for n in names(r):
-        assert reader_of("CTL_ST_ENV", n, glide, icd), f"{r['id']}: nobody reads {n}"
+        assert reader_of("CTL_ST_ENV", n, glide, icd), (
+            f"{r['id']}: nobody reads {n} in {ICD}" + (
+                "" if "CTL_F_R_GLIDE" in r["flags"] else
+                " - only the ICD reads this row, so the ICD source checked must be a build "
+                "that getenv()s it (RETROGL_TEXCOMPRESS: ICD 0.1.89, fork branch retro3dfx-089 - "
+                "not on fork master 64f9764); the panel must not ship ahead of that ICD"))
         if "CTL_F_R_ICD" in r["flags"]:
             assert reads_via_getenv(icd, n) or re.search(
                 rf'\{{\s*"{n}"\s*,', icd.get("fxapi.c", "")), \
@@ -270,6 +275,32 @@ def test_the_checker_fails_a_control_that_does_nothing():
     assert reader_of("CTL_ST_GLIDE", "FX_GLIDE_NO_PLUGIN", glide, icd) == []
     # FX_GAMMA is the ICD's own getenv - the Glide key would do nothing
     assert reader_of("CTL_ST_GLIDE", "FX_GAMMA", glide, icd) == []
+
+
+def test_texture_compression_is_an_environment_row_because_only_the_icd_reads_it():
+    """RETROGL_TEXCOMPRESS (panel 2.2.0, 2026-12-15 - the user: "default to
+    compressed, but allow me to change it"). Our ICD reads it with getenv()
+    (the environment-row check above, against an ICD source that has the
+    reader); our Glide never reads it - not from the environment, not through
+    hwcGetenv - so the Glide key would do nothing, and the row is flagged as the
+    ICD's ALONE: that flag is what makes the panel judge it against the
+    installed ICD (ctl_icd_only) instead of claiming it works."""
+    glide = _glide()
+    tc = [r for r in rows() if "RETROGL_TEXCOMPRESS" in names(r)]
+    assert len(tc) == 1, "RETROGL_TEXCOMPRESS must be exactly one row"
+    r = tc[0]
+    assert (r["id"], r["lane"], r["tab"], r["store"], r["kind"], r["when"]) == (
+        "GL_TEXCOMPRESS", "CTL_LANE_VCR", "CTL_TAB_GL", "CTL_ST_ENV", "CTL_K_CHOICE",
+        "CTL_WHEN_EXPLORER")
+    assert r["flags"].strip() == "CTL_F_R_ICD"
+    assert glide_reads_via_registry(glide, "RETROGL_TEXCOMPRESS") == []
+    assert reads_via_getenv(glide, "RETROGL_TEXCOMPRESS") == []
+    assert reader_of("CTL_ST_GLIDE", "RETROGL_TEXCOMPRESS", glide, {}) == []
+    # the choices: the default deletes the value, Off writes "0", nothing forces it on
+    block = LOGIC[LOGIC.index("static const ctl_choice ctl_c_texcompress[]"):]
+    block = block[:block.index("};")]
+    assert re.findall(r'\{\s*"([^"]+)",\s*("[^"]*"|NULL)\s*\}', block) == [
+        ("Game decides (default)", "NULL"), ("Off - full-quality textures", '"0"')]
 
 
 # ---- the kernel switches --------------------------------------------------------------------

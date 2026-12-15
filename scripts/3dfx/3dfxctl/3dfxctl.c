@@ -71,7 +71,7 @@ static void ctl_log(const char *fmt, ...);
 #include "vcr_pace.h"
 #include "ctl_logic.h"
 
-#define CTL_VERSION     "2.1.2"
+#define CTL_VERSION     "2.2.0"
 #define APP_TITLE       "3dfx Control Panel"
 
 /* ---- control ids ------------------------------------------------------------------ */
@@ -340,6 +340,8 @@ typedef struct {
     int         glide_present, glide_guard, glide_trace, glide_noplugin;
     char        icd_name[64], icd_dll[MAX_PATH], icd_ver[64];
     int         icd_present;
+    unsigned char icd_reads[64];    /* per ctl_rows[] index: the system ICD carries that
+                                     * row's name(s) (ctl_icd_names) */
     int         plugin_present;
     char        plugin_path[MAX_PATH];
     DEVMODEA    cur, reg;
@@ -353,6 +355,8 @@ typedef struct {
     vcr_clock_res clk;              /* its last answer: every chip's word, read back */
 } STACK;
 static STACK G;
+/* every row of the table has its slot in G.icd_reads */
+typedef char ctl_icd_reads_fits[(sizeof ctl_rows / sizeof ctl_rows[0]) <= 64 ? 1 : -1];
 
 static int esc_call(ULONG code, void *out, int cout)
 {
@@ -545,7 +549,12 @@ static void stack_detect(int force_lane)
             char *b = read_file(G.icd_dll, &len);
             if (b) {
                 const char *v = mem_find(b, len, "voodoo-cleanroom ");
+                const ctl_row *r;
                 G.icd_present = 1;
+                /* the names it reads are getenv() literals in it: a row only the
+                 * ICD reads, with a name this build lacks, would be ignored */
+                for (r = ctl_rows; r->name; r++)
+                    G.icd_reads[r - ctl_rows] = (unsigned char)ctl_icd_names(r, b, len);
                 if (v) {
                     size_t k;
                     for (k = 0; k + 1 < sizeof G.icd_ver && v + k < b + len && v[k] != ']' &&
@@ -920,6 +929,16 @@ static void rows_load(void)
             if (G.have_2d && r->id != CTL_ID_2D_TEXT && G.size_2d < (int)sizeof(vcr_2d_stats))
                 scat(s->note, sizeof s->note, "The installed display driver predates this switch "
                      "(its 2D report has no pattern/line counters) - it would be ignored. ");
+        }
+        /* only our ICD reads it, and the installed one does not carry the name
+         * (RETROGL_TEXCOMPRESS on our ICD up to 0.1.88): say so - an Apply would
+         * store a value nothing reads */
+        if (ctl_icd_ignores(r, G.icd_present, G.icd_reads[r - ctl_rows])) {
+            scat(s->note, sizeof s->note, "The system OpenGL driver (%s%s%s) does not read %s - "
+                 "an older build, or not ours - so OpenGL games that use it ignore this "
+                 "setting. ", G.icd_dll, G.icd_ver[0] ? " - " : "", G.icd_ver, r->name);
+            if (s->note_level < 1)
+                s->note_level = 1;
         }
         row_scan_elsewhere(s);
     }
@@ -1783,7 +1802,7 @@ static int page_build(int tab, HWND page, int w, int h)
             y += 24;
         }
         section(page, "Presets", &y, w);
-        mk(page, "BUTTON", "Maximum quality\nvsync, smoother dithering", BS_PUSHBUTTON |
+        mk(page, "BUTTON", "Maximum quality\nvsync, dithering, full textures", BS_PUSHBUTTON |
            BS_MULTILINE | WS_TABSTOP, 20, y, 190, 42, IDC_P_QUALITY, NULL);
         mk(page, "BUTTON", "Maximum speed\nno vsync, deeper frame queue", BS_PUSHBUTTON |
            BS_MULTILINE | WS_TABSTOP, 222, y, 190, 42, IDC_P_SPEED, NULL);
@@ -2663,6 +2682,11 @@ static void apply_all(void)
                     : r->when == CTL_WHEN_NOW ? "taking effect now (below)"
                                               : when_text(r->when));
             oks++;
+            /* written and read back - and still nothing reads it: not an [OK] alone */
+            if (ctl_icd_ignores(r, G.icd_present, G.icd_reads[r - ctl_rows]))
+                summary("  [WARN] %s: the system OpenGL driver (%s) does not read %s - OpenGL "
+                        "games that use it will not see this change", r->label, G.icd_dll,
+                        r->name);
             if (r->store == CTL_ST_ENV)
                 env_changed = 1;
             if (r->store == CTL_ST_DIAG) {

@@ -28,6 +28,17 @@
  *     range is 133-200 MHz; and a saved clock is re-applied at logon ONLY
  *     when Windows' ShutdownTime stamp moved since it was set - a crash, a
  *     missing stamp or an out-of-range value never re-applies it.
+ *  8. TEXTURE COMPRESSION (2026-12-15, panel 2.2.0; the user: "default to
+ *     compressed, but allow me to change it"): one OpenGL-tab choice,
+ *     RETROGL_TEXCOMPRESS in the user environment, read by our ICD alone -
+ *     absent = the game decides (Quake III 1024x768x32 114.9 fps compressed),
+ *     "0" = full-quality textures (108.2); no value forces it on. Maximum
+ *     quality turns it off, speed and the defaults leave it to the game. The
+ *     table keeps each tab's groups together and new ids go last; every
+ *     preset value is one its row offers, and "Driver defaults" deletes
+ *     every stored value. A row only the ICD reads is judged against the
+ *     installed ICD: one that does not carry the name (0.1.86 on .124) ignores
+ *     it, and the panel says so - an unread ICD proves nothing.
  */
 #include <stdio.h>
 #include <string.h>
@@ -434,6 +445,191 @@ TEST(t_a_saved_clock_is_reapplied_only_after_a_clean_shutdown)
     CHECK_EQ_I(ctl_clock_startup(0u, 1, later, 8, set_at, 8), CTL_CLK_START_NONE);
 }
 
+/* ---- 8. texture compression ------------------------------------------------------------ */
+
+static int row_index(int id)
+{
+    const ctl_row *r;
+    for (r = ctl_rows; r->name; r++)
+        if (r->id == id)
+            return (int)(r - ctl_rows);
+    return -1;
+}
+
+TEST(t_texture_compression_is_an_icd_environment_choice_on_the_opengl_tab)
+{
+    const ctl_row *r = ctl_row_by_id(CTL_ID_GL_TEXCOMPRESS);
+    const ctl_choice *c;
+    int n = 0;
+    CHECK(r != NULL, "no Texture compression row");
+    if (!r)
+        return;
+    CHECK(strcmp(r->name, "RETROGL_TEXCOMPRESS") == 0, "the row does not name RETROGL_TEXCOMPRESS");
+    CHECK_EQ_I((int)r->lanes, CTL_LANE_VCR);    /* our stack only: the vintage ICD never reads it */
+    CHECK_EQ_I(r->tab, CTL_TAB_GL);
+    CHECK_EQ_I(r->store, CTL_ST_ENV);           /* our ICD reads getenv() only, never the registry */
+    CHECK_EQ_I(r->kind, CTL_K_CHOICE);
+    CHECK_EQ_I(r->when, CTL_WHEN_EXPLORER);     /* the next game started from the desktop */
+    /* read by the ICD and nothing else: not Glide (the Glide key would do nothing),
+     * not the kernel, and not experimental - it was measured on .124 */
+    CHECK_EQ_U(r->flags, CTL_F_R_ICD);
+    CHECK(strcmp(r->label, "Texture compression") == 0, "label");
+    CHECK(strcmp(r->group, "OpenGL image") == 0, "group: under the OpenGL tab's one section");
+    /* exactly two choices: the default (ABSENT - the game decides) and "0" */
+    for (c = r->choices; c && c->label; c++)
+        n++;
+    CHECK_EQ_I(n, 2);
+    CHECK(strcmp(r->choices[0].label, "Game decides (default)") == 0, "choice 0 label");
+    CHECK(r->choices[0].value == NULL, "the default is not written: the value is DELETED");
+    CHECK(strcmp(r->choices[1].label, "Off - full-quality textures") == 0, "choice 1 label");
+    CHECK(r->choices[1].value && strcmp(r->choices[1].value, "0") == 0, "Off writes \"0\"");
+    /* nothing forces compression on: no choice writes anything but "0" */
+    for (c = r->choices; c && c->label; c++)
+        CHECK(c->value == NULL || strcmp(c->value, "0") == 0, "a choice writes another value");
+    /* the help says what it costs, measured, and who asks for it */
+    CHECK(strstr(r->help, "114.9") && strstr(r->help, "108.2"), "help: the measured fps");
+    CHECK(strstr(r->help, "1024x768x32") != NULL, "help: the measured mode");
+    CHECK(strstr(r->help, "full quality") != NULL, "help: what Off gives");
+    CHECK(strstr(r->help, "softer") != NULL, "help: what compression costs");
+    CHECK(strstr(r->help, "Quake III") && strstr(r->help, "Return to Castle Wolfenstein") &&
+          strstr(r->help, "Jedi Academy") && strstr(r->help, "Soldier of Fortune II"),
+          "help: the games that ask for compression");
+    /* ids: unique (t_table_is_well_formed), in our lane's range, and the rows
+     * that were there keep their numbers - new ids go last */
+    CHECK(CTL_ID_GL_TEXCOMPRESS < CTL_ID_V_CLOCK, "an our-stack id in the vintage range");
+    CHECK_EQ_I(CTL_ID_GL_TEXCOMPRESS, CTL_ID_2D_LINE + 1);
+    CHECK_EQ_I(CTL_ID_2D_LINE, 17);
+    CHECK_EQ_I(CTL_ID_GL_LODBIAS, 12);
+}
+
+/* page_build draws a section header whenever the group changes between two
+ * rows of a tab, in table order: a group split by another prints twice. */
+TEST(t_the_table_keeps_each_tabs_groups_together)
+{
+    const ctl_row *a, *b, *c;
+    for (a = ctl_rows; a->name; a++)
+        for (b = a + 1; b->name; b++) {
+            if (b->lanes != a->lanes || b->tab != a->tab || strcmp(b->group, a->group))
+                continue;
+            /* a and b share lane, tab and group: nothing of that lane and tab between
+             * them may belong to another group */
+            for (c = a + 1; c < b; c++)
+                if (c->lanes == a->lanes && c->tab == a->tab)
+                    CHECK(strcmp(c->group, a->group) == 0, "a tab's group is split in the table");
+        }
+    /* our lane first, then the vintage rows */
+    for (a = ctl_rows; a->name; a++)
+        if (a->lanes == CTL_LANE_VINTAGE)
+            for (b = a; b->name; b++)
+                CHECK(b->lanes == CTL_LANE_VINTAGE, "an our-stack row after the vintage rows");
+    /* Texture compression is the OpenGL tab's last row, right after Texture sharpness */
+    CHECK_EQ_I(row_index(CTL_ID_GL_TEXCOMPRESS), row_index(CTL_ID_GL_LODBIAS) + 1);
+    for (a = ctl_rows + row_index(CTL_ID_GL_TEXCOMPRESS) + 1; a->name; a++)
+        CHECK(!(a->lanes == CTL_LANE_VCR && a->tab == CTL_TAB_GL), "an OpenGL row after it");
+}
+
+TEST(t_presets_offer_only_a_rows_own_values_and_defaults_clear_every_value)
+{
+    const ctl_row *r;
+    char buf[8];
+    const char *v;
+    int p;
+    for (r = ctl_rows; r->name; r++) {
+        if (r->lanes != CTL_LANE_VCR)
+            continue;
+        for (p = 0; p < CTL_NPRESETS; p++) {
+            if (ctl_preset_value(p, r->id, 4, &v, buf, sizeof buf) != CTL_PRESET_SET)
+                continue;
+            if ((r->kind == CTL_K_CHOICE || r->kind == CTL_K_CHECK) && v) {
+                const ctl_choice *c;
+                int offered = 0;
+                for (c = r->choices; c && c->label; c++)
+                    if (c->value && strcmp(c->value, v) == 0)
+                        offered = 1;
+                CHECK(offered, "a preset writes a value its row does not offer");
+            }
+        }
+        /* "Driver defaults - remove every override": every stored value goes */
+        if (r->store != CTL_ST_DISPLAY) {
+            CHECK_EQ_I(ctl_preset_value(CTL_PRESET_DEFAULTS, r->id, 4, &v, buf, sizeof buf),
+                       CTL_PRESET_SET);
+            CHECK(v == CTL_ABSENT, "Driver defaults leaves a value behind");
+        }
+    }
+    /* texture compression: quality turns it off, speed and the defaults delete it */
+    CHECK_EQ_I(ctl_preset_value(CTL_PRESET_QUALITY, CTL_ID_GL_TEXCOMPRESS, 4, &v, buf,
+                                sizeof buf), CTL_PRESET_SET);
+    CHECK(v && strcmp(v, "0") == 0, "Maximum quality does not turn compression off");
+    CHECK_EQ_I(ctl_preset_value(CTL_PRESET_SPEED, CTL_ID_GL_TEXCOMPRESS, 4, &v, buf, sizeof buf),
+               CTL_PRESET_SET);
+    CHECK(v == CTL_ABSENT, "Maximum speed does not leave compression to the game");
+    CHECK_EQ_I(ctl_preset_value(CTL_PRESET_DEFAULTS, CTL_ID_GL_TEXCOMPRESS, 4, &v, buf,
+                                sizeof buf), CTL_PRESET_SET);
+    CHECK(v == CTL_ABSENT, "Driver defaults does not delete RETROGL_TEXCOMPRESS");
+    /* the old table (no preset row) KEPT it under Driver defaults - the bug this pins */
+    CHECK_EQ_I(ctl_preset_value(CTL_PRESET_DEFAULTS, 9999, 4, &v, buf, sizeof buf),
+               CTL_PRESET_KEEP);
+}
+
+/* the strings an ICD image carries, as in the DLL's .rdata (NULs between them) */
+static const char img_0186[] =
+    "MZ\x90\0\x03\0junk\0FX_GAMMA\0FX_DITHER\0\xff\xfe" "FX_LOD_BIAS\0FX_GLIDE_SWAPINTERVAL\0"
+    "1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.86]\0RETROGL_TEXCOMPRES\0tail";
+static const char img_new[] =
+    "MZ\x90\0\x03\0junk\0FX_GAMMA\0FX_DITHER\0\xff\xfe" "FX_LOD_BIAS\0FX_GLIDE_SWAPINTERVAL\0"
+    "1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.89]\0RETROGL_TEXCOMPRESS";
+
+TEST(t_a_row_only_the_icd_reads_is_judged_against_the_installed_icd)
+{
+    const ctl_row *r, *tc = ctl_row_by_id(CTL_ID_GL_TEXCOMPRESS);
+    unsigned long n86 = sizeof img_0186 - 1, nnew = sizeof img_new - 1;
+    int ignored86 = 0, ignorednew = 0;
+    /* the rows only the ICD reads: the OpenGL tab's four */
+    for (r = ctl_rows; r->name; r++) {
+        int want = r->id == CTL_ID_GL_GAMMA || r->id == CTL_ID_GL_DITHER ||
+                   r->id == CTL_ID_GL_LODBIAS || r->id == CTL_ID_GL_TEXCOMPRESS;
+        CHECK_EQ_I(ctl_icd_only(r), want);
+    }
+    /* vsync and the queue are environment rows the ICD reads, but Glide reads them
+     * too: they still work in every Glide game, so they are never judged */
+    CHECK(!ctl_icd_only(ctl_row_by_id(CTL_ID_VSYNC)), "vsync judged");
+    CHECK(!ctl_icd_only(ctl_row_by_id(CTL_ID_AA)), "the SLI/AA row judged");
+    CHECK(!ctl_icd_only(NULL), "NULL row");
+    /* the name is found anywhere, NULs or not; a prefix is not the name */
+    CHECK(ctl_icd_names(ctl_row_by_id(CTL_ID_GL_GAMMA), img_0186, n86), "FX_GAMMA in 0.1.86");
+    CHECK(ctl_icd_names(ctl_row_by_id(CTL_ID_GL_LODBIAS), img_0186, n86), "FX_LOD_BIAS after 0xff");
+    CHECK(!ctl_icd_names(tc, img_0186, n86), "RETROGL_TEXCOMPRES (a prefix) taken for the name");
+    CHECK(ctl_icd_names(tc, img_new, nnew), "the name as the image's last bytes");
+    CHECK(!ctl_icd_names(tc, img_new, nnew - 1), "a name cut by the image's end");
+    CHECK(!ctl_icd_names(tc, NULL, 100), "no image");
+    CHECK(!ctl_icd_names(tc, img_new, 5), "an image shorter than the name");
+    /* a triple row needs every name */
+    {
+        static const char rgb[] = "SSTH3_RGAMMA\0SSTH3_GGAMMA\0SSTH3_BGAMMA";
+        static const char rg[] = "SSTH3_RGAMMA\0SSTH3_GGAMMA\0SSTH3_XGAMMA";
+        const ctl_row *g = ctl_row_by_id(CTL_ID_GLIDE_GAMMA);
+        CHECK(ctl_icd_names(g, rgb, sizeof rgb - 1), "all three names");
+        CHECK(!ctl_icd_names(g, rg, sizeof rg - 1), "two of three names");
+    }
+    /* what .124 shows: ICD 0.1.86 ignores exactly the new row; a build that reads it
+     * ignores nothing */
+    for (r = ctl_rows; r->name; r++) {
+        if (ctl_icd_ignores(r, 1, ctl_icd_names(r, img_0186, n86))) {
+            ignored86++;
+            CHECK_EQ_I(r->id, CTL_ID_GL_TEXCOMPRESS);
+        }
+        if (ctl_icd_ignores(r, 1, ctl_icd_names(r, img_new, nnew)))
+            ignorednew++;
+    }
+    CHECK_EQ_I(ignored86, 1);
+    CHECK_EQ_I(ignorednew, 0);
+    /* no ICD read (none registered, unreadable) proves nothing */
+    CHECK(!ctl_icd_ignores(tc, 0, 0), "an unread ICD judged");
+    /* a Glide-read row is never judged, whatever the ICD carries */
+    CHECK(!ctl_icd_ignores(ctl_row_by_id(CTL_ID_QUEUE), 1, 0), "the frame queue judged");
+    CHECK(!ctl_icd_ignores(ctl_row_by_id(CTL_ID_NO_PLUGIN), 1, 0), "a Glide-only row judged");
+}
+
 MUNIT_MAIN("3dfxctl logic (the 3dfx Control Panel's decisions, true source)",
     RUN(t_no_preset_ever_selects_aa);
     RUN(t_aa_modes_are_listed_only_when_allowed);
@@ -449,4 +645,8 @@ MUNIT_MAIN("3dfxctl logic (the 3dfx Control Panel's decisions, true source)",
     RUN(t_an_overclock_asks_to_be_kept_stock_and_below_never);
     RUN(t_the_panel_offers_133_to_200_mhz);
     RUN(t_a_saved_clock_is_reapplied_only_after_a_clean_shutdown);
+    RUN(t_texture_compression_is_an_icd_environment_choice_on_the_opengl_tab);
+    RUN(t_the_table_keeps_each_tabs_groups_together);
+    RUN(t_presets_offer_only_a_rows_own_values_and_defaults_clear_every_value);
+    RUN(t_a_row_only_the_icd_reads_is_judged_against_the_installed_icd);
 )
