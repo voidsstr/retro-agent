@@ -81,11 +81,23 @@
  *                         texels like any other;
  *                       - a glCopyTexImage2D (a texture drawn from the
  *                         framebuffer) and a re-specification of a forced level
- *                         at the same size (a texture re-uploaded whole, e.g.
- *                         a cinematic frame) are stored as asked, and do the
- *                         same to the texture's other forced levels;
- *                       and that texture is never forced again
- *                       (tfxTexInfo.fxtcInplace) until it is deleted.
+ *                         at the same size at most FXTC_QUICK_SWAPS SwapBuffers
+ *                         after its previous one (a texture re-uploaded whole
+ *                         as it plays, e.g. a cinematic frame) are stored as
+ *                         asked, and do the same to the texture's other forced
+ *                         levels;
+ *                       and that texture is then kept uncompressed
+ *                       (tfxTexInfo.fxtcInplace) for as long as the game keeps
+ *                       writing it: every write - a specification, a
+ *                       sub-image, a framebuffer copy - renews that, and a
+ *                       specification more than FXTC_QUICK_SWAPS SwapBuffers
+ *                       after the texture's last write is a reload, not an
+ *                       update in place: it is decided as a new texture's and
+ *                       may be forced again. (The first 0.1.92 build never
+ *                       forced such a texture again until it was deleted - and
+ *                       Quake II specifies every lightmap page anew at each map
+ *                       load and never deletes one, so from the second map on
+ *                       no page was FXT1: see FXTC_QUICK_SWAPS.)
  *                       A texture is forced whole or not at all (fxtc_peers):
  *                       Mesa's completeness test compares each mipmap level's
  *                       texel format with the base level's (texobj.c
@@ -373,12 +385,47 @@ fxtc_fxt1_row_width(unsigned int w)
    return (w + 7u) & ~7u;
 }
 
+/* [0.1.92 review] "force": how near each other two writes of a texture are,
+ * in SwapBuffers (fxwgl.c rgl_swaps - the wglSwapBuffers calls since the DLL
+ * loaded), for the later one to be the game updating the texture in place
+ * rather than specifying it anew. A texture written as it plays is written
+ * again within a few frames: a cinematic re-uploaded whole every frame (Quake
+ * II's Draw_StretchRaw), a video's sub-image at each new video frame (Quake
+ * III's RE_UploadCinematic), a dynamic lightmap. A texture specified anew at a
+ * level load was last written a whole map earlier: Quake II's lightmap pages
+ * (TEXNUM_LIGHTMAPS + n, glTexImage2D'd by LM_UploadBlock at every map load
+ * and never deleted), GLQuake's lightmap_textures alike. 64 swaps keeps a
+ * 15 Hz video a stream at up to 960 frames a second, and is 0.37 s of Quake
+ * II at the 171 fps it read on .124 - no map is reloaded that soon in play (a
+ * reload that soon is kept uncompressed for that map, and decided afresh at
+ * the next). Within the window a same-size re-specification of a forced level
+ * marks the texture, and the mark lives while the writes keep coming; beyond
+ * it the specification is decided afresh. So a level re-specified at one size
+ * is FXT1-encoded once however often it is written, if its writes come within
+ * the window, and at most once per FXTC_QUICK_SWAPS + 1 swaps if they do not -
+ * the CPU bound the in-place rule exists for. A swap counter that never moves
+ * (a game that presents through no wglSwapBuffers of this DLL) makes every age
+ * 0: the first 0.1.92 build's rule, exactly. */
+#define FXTC_QUICK_SWAPS 64ul
+
+/* [0.1.92 review] 1: a write `age` SwapBuffers after the texture's (or the
+ * level's) previous one comes soon enough to be part of an in-place update.
+ * The age is unsigned arithmetic on rgl_swaps (now - then), so it is right
+ * across the counter's wrap too. */
+static __inline int
+fxtc_quick(unsigned long age)
+{
+   return age <= FXTC_QUICK_SWAPS;
+}
+
 /* [0.1.92] "force": why a plain RGB/RGBA request was left uncompressed
  * (fxtc_store.why; [0] unused - the log's breakdown is indexed by it) */
 #define FXTC_WHY_TARGET  1   /* not a 2D texture (a 1D one): FXT1 is 2D only */
-#define FXTC_WHY_INPLACE 2   /* the texture was updated in place before */
+#define FXTC_WHY_INPLACE 2   /* the texture is updated in place: marked, and
+                              * written at most FXTC_QUICK_SWAPS swaps ago */
 #define FXTC_WHY_COPY    3   /* glCopyTexImage2D: texels from the framebuffer */
-#define FXTC_WHY_RESPEC  4   /* the level held a forced image of the same size */
+#define FXTC_WHY_RESPEC  4   /* the level held a forced image of the same size,
+                              * specified at most FXTC_QUICK_SWAPS swaps ago */
 #define FXTC_WHY_SIZE    5   /* a size the FXT1 encoder cannot take (none today) */
 #define FXTC_WHY_MIXED   6   /* another level of the texture is stored otherwise */
 #define FXTC_WHY_N       7
@@ -423,10 +470,17 @@ fxtc_peers(const fxtc_peer *p, int n, int self, unsigned int plain, unsigned int
  * fills it on a Voodoo4/5 in force mode and passes NULL otherwise) */
 typedef struct {
    unsigned int w, h;    /* the level as this driver stores it (mml->width/height) */
-   int inplace;          /* the texture was updated in place (tfxTexInfo.fxtcInplace) */
+   int inplace;          /* the texture carries the in-place mark (tfxTexInfo.fxtcInplace) */
    int copy;             /* glCopyTexImage2D: the texels come from the framebuffer */
    int respec;           /* the level held a forced image of this same w x h */
    int peers;            /* fxtc_peers() over the texture's other levels */
+   /* [0.1.92 review] when, in SwapBuffers before this one (fxtc_quick) */
+   unsigned long inplace_age;  /* ... the texture was last written - its newest
+                                * level's tfxMipMapLevel.fxtcWriteSwap, this
+                                * level's previous write included (read when
+                                * inplace) */
+   unsigned long respec_age;   /* ... that forced image was specified (read when
+                                * respec) */
 } fxtc_lvl;
 
 typedef struct {
@@ -449,6 +503,15 @@ typedef struct {
    int unforce;          /* 1: re-store the texture's other forced levels
                           * uncompressed before this one is stored */
    int mark;             /* 1: the texture is updated in place from now on */
+   int expire;           /* [0.1.92 review] 1: the texture carries the in-place
+                          * mark but was last written more than FXTC_QUICK_SWAPS
+                          * swaps ago - a reload: the caller clears the mark,
+                          * and this level is decided as a new texture's */
+   int again;            /* [0.1.92 review] 1: forced where the first 0.1.92
+                          * build kept the level uncompressed - an expired mark,
+                          * or a same-size re-specification of a forced level
+                          * more than FXTC_QUICK_SWAPS swaps after its previous
+                          * one (counted and logged) */
 } fxtc_store;
 
 /* The 0.1.89/0.1.91 decision, unchanged, for every mode (only FXTC_OFF is not
@@ -476,6 +539,8 @@ fxtc_compressed(int mode, unsigned int f, int s3tc_as_fxt1, int tc_napalm)
    s.why = 0;
    s.unforce = 0;
    s.mark = 0;
+   s.expire = 0;
+   s.again = 0;
    if (!fxtc_specific(f) && !(rgb_generic && tc_napalm)) {
       /* not a format this driver compresses: stored as asked - and, if it was
        * a generic compressed request, counted as one FXT1 cannot take */
@@ -506,21 +571,31 @@ fxtc_compressed(int mode, unsigned int f, int s3tc_as_fxt1, int tc_napalm)
  * field (the force fields 0).
  * In force mode, for a plain RGB/RGBA request (fxtc_plain_base): forced -
  * stored as the FXT1 format of its base, compressed - unless, in this order,
- * the texture is not 2D (tc_napalm 0: a 1D one), it was updated in place
- * before, this is a glCopyTexImage2D, it re-specifies a forced level at the
- * same size, the encoder cannot take the size, or another level of the
+ * the texture is not 2D (tc_napalm 0: a 1D one), it is being updated in place
+ * (it carries the in-place mark and was last written at most FXTC_QUICK_SWAPS
+ * swaps ago), this is a glCopyTexImage2D, it re-specifies a forced level at
+ * the same size at most FXTC_QUICK_SWAPS swaps after that level's previous
+ * specification, the encoder cannot take the size, or another level of the
  * texture is not forced alike (fxtc_peers: FXTC_P_UNLIKE / FXTC_P_PLAIN); then
  * fkept with that reason. Exactly one of forced / fkept is set for a plain
  * RGB/RGBA request, neither for any other format (whose answer stays
- * fxtc_compressed()'s). For EVERY request in force mode: unforce when the
- * level ends up not forced while another level of the texture is
+ * fxtc_compressed()'s). For EVERY request in force mode: expire when the
+ * texture carries the in-place mark but was last written more than
+ * FXTC_QUICK_SWAPS swaps ago (a reload: the caller clears the mark first, and
+ * the request is decided as for a texture never updated in place); unforce
+ * when the level ends up not forced while another level of the texture is
  * (FXTC_P_FORCED / FXTC_P_UNLIKE) - the texture would mix two storages - and
- * mark for a glCopyTexImage2D or a same-size re-specification of a forced
- * level (the texture is updated in place). So after the caller acts on it, a
- * texture's levels are all forced alike or none is. Idempotent: deciding
- * again about the format it returns gives the same format and compressed (a
- * forced level's FXT1 format is a specific compressed one, which game mode
- * keeps). (fxDDTexImage2D's GL_SGIS_generate_mipmap recursion re-enters with
+ * mark for a glCopyTexImage2D or a quick same-size re-specification of a
+ * forced level (the texture is updated in place). again (with forced) where
+ * the first 0.1.92 build kept the level: an expired mark, or a same-size
+ * re-specification of a forced level that was not quick. With every age 0 the
+ * answer is the first 0.1.92 build's, field for field (expire and again 0).
+ * So after the caller acts on it, a texture's levels are all forced alike or
+ * none is, and no level of a texture carrying the mark is forced.
+ * Idempotent: deciding again about the format it returns gives the same
+ * format and compressed (a forced level's FXT1 format is a specific
+ * compressed one, which game mode keeps).
+ * (fxDDTexImage2D's GL_SGIS_generate_mipmap recursion re-enters with
  * the decided format, but never with a compressed one: that extension is
  * advertised only below a Voodoo4 and the compression extensions only on a
  * Voodoo4/5 - fxdd.c - and Mesa refuses a specific compressed format for a 1D
@@ -532,11 +607,17 @@ fxtc_teximage(int mode, unsigned int f, int s3tc_as_fxt1, int tc_napalm, const f
    fxtc_store s = fxtc_compressed(mode, f, s3tc_as_fxt1, tc_napalm);
    const unsigned int base = fxtc_plain_base(f);
    const int others_forced = lv ? (lv->peers & (FXTC_P_FORCED | FXTC_P_UNLIKE)) != 0 : 0;
-   int why = 0;
+   int inplace, respec, why = 0;
 
    if (mode != FXTC_FORCE || !lv)
       return s;
-   s.mark = lv->copy || lv->respec;
+   /* [0.1.92 review] an update in place is writes that keep coming: a mark
+    * whose last write is older than the window has expired, and a same-size
+    * re-specification that comes later than the window is a reload */
+   inplace = lv->inplace && fxtc_quick(lv->inplace_age);
+   respec = lv->respec && fxtc_quick(lv->respec_age);
+   s.expire = lv->inplace && !inplace;
+   s.mark = lv->copy || respec;
    if (!base) {
       /* not a plain RGB/RGBA request: stored as game mode stores it */
       s.unforce = others_forced;
@@ -544,11 +625,11 @@ fxtc_teximage(int mode, unsigned int f, int s3tc_as_fxt1, int tc_napalm, const f
    }
    if (!tc_napalm)
       why = FXTC_WHY_TARGET;
-   else if (lv->inplace)
+   else if (inplace)
       why = FXTC_WHY_INPLACE;
    else if (lv->copy)
       why = FXTC_WHY_COPY;
-   else if (lv->respec)
+   else if (respec)
       why = FXTC_WHY_RESPEC;
    else if (!fxtc_fxt1_size_ok(lv->w, lv->h))
       why = FXTC_WHY_SIZE;
@@ -564,6 +645,7 @@ fxtc_teximage(int mode, unsigned int f, int s3tc_as_fxt1, int tc_napalm, const f
                                     : FXTC_GL_COMPRESSED_RGBA_FXT1_3DFX;
    s.compressed = 1;
    s.forced = 1;
+   s.again = s.expire || (lv->respec && !respec);
    return s;
 }
 

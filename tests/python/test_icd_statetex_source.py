@@ -458,8 +458,9 @@ def test_a_level_holds_texels_only_when_it_was_given_them():
         n = len(re.findall(r"fxstTexels", _strip_comments(_src(f))))
         assert n == (1 if f == "fxsetup.c" else 0), (f, n)
     # appended, so every existing tfxMipMapLevel field keeps its offset (0.1.92
-    # appends RETROGL_TEXCOMPRESS=force's fields after it, the same way: only
-    # those may follow, and only after it)
+    # appends RETROGL_TEXCOMPRESS=force's fields after it, the same way, and its
+    # review fix one more - the level's write time: only those may follow, in
+    # that order, and only after it)
     drv = _strip_comments(_src("fxdrv.h"))
     mml = re.search(r"typedef struct\s*\{([^}]*)\}\s*tfxMipMapLevel;", drv).group(1)
     m = re.search(r"GLsizei width, height;\s*GLint wScale, hScale;\s*GrTextureFormat_t glideFormat;\s*"
@@ -468,7 +469,7 @@ def test_a_level_holds_texels_only_when_it_was_given_them():
     tail = mml[m.end():]
     assert not tail.strip() or re.fullmatch(
         r"\s*GLboolean fxtcForced;\s*GLint fxtcAsked;\s*GLenum fxtcSrcFormat, fxtcSrcType;\s*"
-        r"GLuint fxtcPlain;\s*", tail), tail
+        r"GLuint fxtcPlain;\s*(?:unsigned long fxtcWriteSwap;\s*)?", tail), tail
 
 
 def test_eager_decides_with_the_header_and_never_evicts():

@@ -1627,17 +1627,24 @@ words too, naming a value the switch does not know. One build of these fixes
 [`CHANGELOG.md`](CHANGELOG.md).
 
 **0.1.92 (2026-12-15) adds `RETROGL_TEXCOMPRESS=force`** (fork `retro3dfx-092`
-`3200a5f`; built `8b4be19e`, NOT yet run on hardware). FXT1 is what lifted
-Quake III by 25-27 % at 2x/4x/8x AA on `.124`, but Quake II, Counter-Strike 1.6
-and most titles never ask for compression. Under `force`:
+`3200a5f` + the review fix `a82c7e1`; built `e51a87e9`, which replaces the
+first build `8b4be19e`; NOT yet run on hardware). FXT1 is what lifted Quake III
+by 25-27 % at 2x/4x/8x AA on `.124`, but Quake II, Counter-Strike 1.6 and most
+titles never ask for compression. Under `force`:
 - a plain RGB/RGBA level of a 2D texture on a Voodoo4/5 is stored as FXT1 too,
   as an S3TC request is;
 - a texture the game updates in place is turned back to uncompressed (decoded:
-  the picture the card showed) and never forced again. That covers a
-  `glTexSubImage2D` / `glCopyTexSubImage2D` into it, caught by dispatch wrappers
-  BEFORE Mesa refuses or mis-stores the update, a `glCopyTexImage2D`, and a
-  same-size re-upload. A Quake II lightmap page goes back at its first dynamic
-  light;
+  the picture the card showed) and stays so while the game keeps writing it.
+  That covers a `glTexSubImage2D` / `glCopyTexSubImage2D` into it, caught by
+  dispatch wrappers BEFORE Mesa refuses or mis-stores the update, a
+  `glCopyTexImage2D`, and a same-size re-upload within 64 SwapBuffers of the
+  last one;
+- a specification more than 64 swaps after the texture's last write is a
+  reload, decided afresh (the review fix). The first build never forced such a
+  texture again, and Quake II re-specifies every lightmap page at each map load
+  and never deletes one, so from the second map no page was FXT1. Now a Quake
+  II lightmap page is FXT1 from every map load until the game writes it in
+  place;
 - a texture is forced whole or not at all, so it completes exactly as under
   0.1.91.
 
