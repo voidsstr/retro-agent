@@ -694,38 +694,62 @@ def test_game_data_may_use_parentheses_but_generated_names_may_not():
         sw.icon_file_name({"lib": "DOS-X", "icon_name": "A(B).ICO"})
 
 
-# --- Master of Orion plays in a Win98 DOS box, not real DOS (2026-12-15) -------
+# --- EMS-only titles play in a Win98 DOS box, not real DOS (2026-12-15) --------
 
-def test_master_of_orion_runs_in_a_win98_dos_box_where_windows_gives_ems_and_the_mouse(tmp_path):
-    """MOO1 was staged real_dos because a DOSBox ems=false model of .243's Win98
-    DOS box stopped at 'You must have at least 1024K of expanded memory'. The
-    model was wrong: Windows gives every DOS box EMS without EMM386 (MEM /C in
-    the w98dx7 clone on the BASE boot entry: Total EMS 64M). And real DOS on
-    .243 has no mouse at all (USB, no legacy support - CuteMouse 'device not
-    found'), so a real-DOS MOO1, whose buttons answer only the mouse, would
-    start and could not be played. In w98dx7 the generated DOS-box shortcut
-    played to the galaxy map with the mouse - also with NO DOS mouse driver
-    loaded, which is .243's case."""
-    t = dict(_spec_title("DOS-MasterOfOrion"))
+# Each went real_dos on a DOSBox ems=false model of .243's DOS box and was
+# measured in the w98dx7 clone instead: Windows gives every DOS box EMS with no
+# EMM386 (MEM /C on the BASE boot entry: Total EMS 64M) and answers the DOS
+# mouse calls itself. Real DOS on .243 has no mouse at all (USB, no legacy
+# support - CuteMouse 'device not found'), and both are mouse-driven, so as
+# real-DOS titles they would start and could not be played.
+EMS_ONLY_IN_A_DOS_BOX = {
+    # lib: (launcher, game exe, facts its notes must keep)
+    "DOS-MasterOfOrion": ("Play Master of Orion.bat", "ORION.EXE",
+                          ("Total EMS 64M", "mouse=*vmouse", "NO DOS mouse driver", "Mentar")),
+    "DOS-UltimaUnderworld": ("Play Ultima Underworld - The Stygian Abyss.bat", "UW.EXE",
+                             ("Total EMS 64M", "NO DOS mouse driver", "You see a sack.")),
+}
+
+
+@pytest.mark.parametrize("lib", sorted(EMS_ONLY_IN_A_DOS_BOX))
+def test_an_ems_only_title_runs_in_a_win98_dos_box_where_windows_gives_ems_and_the_mouse(tmp_path, lib):
+    """MOO1 reached STARMAP.EXE's galaxy and UW1 the Abyss ('You see a sack.')
+    from the generated DOS-box shortcut, full screen, by mouse clicks - with NO
+    DOS mouse driver loaded, which is .243's case."""
+    bat, exe, facts = EMS_ONLY_IN_A_DOS_BOX[lib]
+    t = dict(_spec_title(lib))
     assert not t.get("real_dos"), "real DOS on .243 has no mouse; a Win98 DOS box has EMS and Windows' mouse"
-    assert t["launch"] == ["ORION.EXE"]
-    for fact in ("Total EMS 64M", "mouse=*vmouse", "NO DOS mouse driver", "Mentar", "NOT yet seen on .243"):
+    assert t["launch"] == [exe]
+    for fact in facts + ("NOT yet seen on .243",):
         assert fact in t["notes"], fact
-    (tmp_path / "MOORION.ICO").write_bytes(_ico(8))
-    t["icon"] = str(tmp_path / "MOORION.ICO")
+    (tmp_path / "GAME.ICO").write_bytes(_ico(8))
+    t["icon"] = str(tmp_path / "GAME.ICO")
     files = sw.generated(t, 0)
     assert not {"RDGAME.BAT", "RDHOOK.TXT", "MENUDEF9.EXE"} & set(files)
-    assert _cmds(files["Play Master of Orion.bat"]) == ["@echo off", "ORION.EXE", "cls"]
+    assert _cmds(files[bat]) == ["@echo off", exe, "cls"]
     assert "REAL DOS ONLY" not in json.loads(files["requires.json"])["notes"]
 
 
 @_share
-def test_the_staged_master_of_orion_carries_no_real_dos_files():
+@pytest.mark.parametrize("lib", sorted(EMS_ONLY_IN_A_DOS_BOX))
+def test_the_staged_ems_only_title_carries_no_real_dos_files(lib):
     """retree took them out of the library. GAMESYNC never deletes, so a box
     that synced the real-DOS build keeps them - harmless, since only that
     build's launcher ever called them."""
-    names = {n.upper() for n in os.listdir(os.path.join(LIB, "DOS-MasterOfOrion"))}
+    bat, exe, _facts = EMS_ONLY_IN_A_DOS_BOX[lib]
+    names = {n.upper() for n in os.listdir(os.path.join(LIB, lib))}
     assert not {"RDGAME.BAT", "RDHOOK.TXT", "MENUDEF9.EXE"} & names, \
-        "run stage_win9x_dos.py --update --only DOS-MasterOfOrion --retree <its tree>"
-    bat = open(_ci(LIB, "DOS-MasterOfOrion/Play Master of Orion.bat"), "rb").read()
-    assert _cmds(bat) == ["@echo off", "ORION.EXE", "cls"]
+        "run stage_win9x_dos.py --update --only %s --retree <its tree>" % lib
+    assert _cmds(open(_ci(LIB, "%s/%s" % (lib, bat)), "rb").read()) == ["@echo off", exe, "cls"]
+
+
+def test_pacific_strike_stays_in_real_dos_because_it_wants_vcpi():
+    """Measured in the same DOS box (2026-12-15): Windows raises 'Program
+    Requires MS-DOS Mode' (APPS.INF), and answered No, PACIFIC.EXE prints 'EMS
+    driver is not VCPI compliant.' and quits. The EMS Windows gives a DOS box
+    has no VCPI, so this title - unlike the EMS-only two above - keeps its
+    real-DOS route on the boot menu's EMS entry."""
+    t = _spec_title("Flight-PacificStrike")
+    assert t["real_dos"] == {"dir": "PSTRIKE", "ems": True}
+    for fact in ("EMS driver is not VCPI compliant.", "Program Requires MS-DOS Mode", "never Yes"):
+        assert fact in t["notes"], fact

@@ -1393,12 +1393,15 @@ dialog **preselects Stand by**. Tests: `tests/python/test_w98vm_build.py`.
   (2026-12-15).** Windows gives every DOS box EMS with no EMM386 (MEM /C in the
   VM on the BASE boot entry: Total EMS 64M, Free 16M). It also answers the DOS
   mouse calls itself: a game clicked with no DOS mouse driver resident. A DOSBox
-  `ems=false` run is NOT a model of that box. Master of Orion went real_dos on
-  exactly that model. Real DOS on `.243` has no mouse at all (USB, a 1997 BIOS
-  without USB legacy; CuteMouse "device not found"), so a mouse-driven real_dos
-  title starts there and cannot be played. MOO1 now runs in a DOS box, proven
-  to its galaxy map by mouse clicks. **Measure in a DOS box before choosing
-  real DOS for EMS.** The VM's AUTOEXEC loads `C:\DOSGAME\CTMOUSE.EXE`, which
+  `ems=false` run is NOT a model of that box. Master of Orion and Ultima
+  Underworld went real_dos on exactly that model. Real DOS on `.243` has no mouse
+  at all (USB, a 1997 BIOS without USB legacy; CuteMouse "device not found"), so
+  a mouse-driven real_dos title starts there and cannot be played. Both now run
+  in a DOS box, proven by mouse clicks (MOO1 to its galaxy map, UW1 into the
+  Abyss). **What a DOS box lacks is VCPI:** Pacific Strike stops there at "EMS
+  driver is not VCPI compliant." (after Windows' "Program Requires MS-DOS
+  Mode" prompt - answer No), so it stays real DOS. **Measure in a DOS box
+  before choosing real DOS for EMS.** The VM's AUTOEXEC loads `C:\DOSGAME\CTMOUSE.EXE`, which
   finds 86Box's PS/2 mouse. To test a DOS box as `.243` has it, rename that
   file aside for one boot (DOSSTAGE copies it back).
 - **A DOS title that fails in the VM may fail on every PENTIUM, not on 86Box.**
