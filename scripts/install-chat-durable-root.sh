@@ -24,7 +24,7 @@ echo "stopping the chat services to move live state"
 systemctl --user stop $UNITS
 if [ -d "$LINK" ] && [ ! -L "$LINK" ]; then
     # merge, never overwrite what is already in the durable dir
-    cp -a -n "$LINK"/. "$DURABLE"/
+    cp -a --update=none "$LINK"/. "$DURABLE"/
     n_src=$(find "$LINK" -type f | wc -l)
     n_dst=$(find "$DURABLE" -type f | wc -l)
     if [ "$n_dst" -lt "$n_src" ]; then
