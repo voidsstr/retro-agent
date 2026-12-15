@@ -1,0 +1,170 @@
+{
+ "host": "192.168.1.124",
+ "cfg": 5,
+ "label": "4chip-noaa",
+ "started": "2026-12-15T17:49:21",
+ "cells": [
+  {
+   "name": "ss1mp_warm",
+   "title": "serioussam_mp1:opengl-quality+ours",
+   "res": "1024x768",
+   "depth": 16,
+   "extra": [],
+   "fps": 75.4,
+   "seconds": 178.4
+  },
+  {
+   "name": "ss1mp_off",
+   "title": "serioussam_mp1:opengl-quality+ours",
+   "res": "1024x768",
+   "depth": 16,
+   "extra": [],
+   "fps": 75.1,
+   "seconds": 179.2
+  },
+  {
+   "name": "ss1mp_l1",
+   "title": "serioussam_mp1:opengl-quality+ours",
+   "res": "1024x768",
+   "depth": 16,
+   "extra": [
+    "--env",
+    "FX_GLIDE_HSR=1",
+    "--env",
+    "FX_GLIDE_HSR_SLI=1",
+    "--env",
+    "FX_GLIDE_HSR_STATS=C:\\vcr\\hsr_ss1mp_l1.jsonl"
+   ],
+   "fps": 65.2,
+   "seconds": 180.5
+  },
+  {
+   "name": "ss1mp_l1_4096",
+   "title": "serioussam_mp1:opengl-quality+ours",
+   "res": "1024x768",
+   "depth": 16,
+   "extra": [
+    "--env",
+    "FX_GLIDE_HSR=1",
+    "--env",
+    "FX_GLIDE_HSR_SLI=1",
+    "--env",
+    "FX_GLIDE_HSR_STATS=C:\\vcr\\hsr_ss1mp_l1_4096.jsonl",
+    "--env",
+    "FX_GLIDE_HSR_MINAREA=4096"
+   ],
+   "fps": 65.2,
+   "seconds": 178.6
+  },
+  {
+   "name": "ss1mp_off2",
+   "title": "serioussam_mp1:opengl-quality+ours",
+   "res": "1024x768",
+   "depth": 16,
+   "extra": [],
+   "fps": 75.3,
+   "seconds": 178.4
+  },
+  {
+   "name": "q3_warm",
+   "title": "quake3:allours",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--cvar",
+    "r_ext_compressed_textures=0"
+   ],
+   "fps": 122.0,
+   "seconds": 48.8
+  },
+  {
+   "name": "q3_1024_l1",
+   "title": "quake3:allours",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--cvar",
+    "r_ext_compressed_textures=0",
+    "--env",
+    "FX_GLIDE_HSR=1",
+    "--env",
+    "FX_GLIDE_HSR_SLI=1",
+    "--env",
+    "FX_GLIDE_HSR_STATS=C:\\vcr\\hsr_q3_1024_l1.jsonl"
+   ],
+   "fps": 117.5,
+   "seconds": 41.0
+  },
+  {
+   "name": "q3_1600_off",
+   "title": "quake3:allours",
+   "res": "1600x1200",
+   "depth": 32,
+   "extra": [
+    "--cvar",
+    "r_ext_compressed_textures=0"
+   ],
+   "fps": 54.4,
+   "seconds": 52.9
+  },
+  {
+   "name": "q3_1600_l1",
+   "title": "quake3:allours",
+   "res": "1600x1200",
+   "depth": 32,
+   "extra": [
+    "--cvar",
+    "r_ext_compressed_textures=0",
+    "--env",
+    "FX_GLIDE_HSR=1",
+    "--env",
+    "FX_GLIDE_HSR_SLI=1",
+    "--env",
+    "FX_GLIDE_HSR_STATS=C:\\vcr\\hsr_q3_1600_l1.jsonl"
+   ],
+   "fps": 54.5,
+   "seconds": 52.9
+  },
+  {
+   "name": "q3_1600_l1_4096",
+   "title": "quake3:allours",
+   "res": "1600x1200",
+   "depth": 32,
+   "extra": [
+    "--cvar",
+    "r_ext_compressed_textures=0",
+    "--env",
+    "FX_GLIDE_HSR=1",
+    "--env",
+    "FX_GLIDE_HSR_SLI=1",
+    "--env",
+    "FX_GLIDE_HSR_STATS=C:\\vcr\\hsr_q3_1600_l1_4096.jsonl",
+    "--env",
+    "FX_GLIDE_HSR_MINAREA=4096"
+   ],
+   "fps": 54.4,
+   "seconds": 53.1
+  }
+ ],
+ "shots": null,
+ "stopped": null,
+ "diag_before": {
+  "SliAA": 0,
+  "SliAALive": 0,
+  "SliAAAutoOff": 55,
+  "SliPersistAll": 0,
+  "SliAAVendorRecipe": 1,
+  "PalGuard": 1,
+  "ClutRead": 1,
+  "D3DSafe": 19,
+  "D3DFeat": 3
+ },
+ "updated": "2026-12-15T18:08:26",
+ "diag_after": {
+  "SliAALive": 0,
+  "SliAA": 0,
+  "SliAAAutoOff": 55,
+  "SliPersistAll": 0
+ },
+ "finished": "2026-12-15T18:08:26"
+}

@@ -146,5 +146,13 @@ statistics (`hsr_report.py`, `hsr_noaa_cfg5/stats/`) say why:
   triangles saves less than that even when fill-bound (Quake III 1600x1200: break-even).
 - So ReinventFX's +27 % needs a much faster CPU (the test costs a fraction), a more fill-bound card (a
   2-chip 5500, or AA - where our culler switches itself off by design), and/or a less conservative cull.
-- Open: level 1 (only large triangles - most of the fill, a fraction of the CPU); a culler that stays on
-  under AA with the per-chip sample offsets (+-0.375 px at 4x/8x) inside its tolerance.
+- **Level 1 (only large primitives) does not rescue it** (`hsr_l1_cfg5/`, same boot as above): large
+  triangles are almost never wholly hidden - TFE drops 0.009 % of its triangles, Quake III 0.05-0.1 % -
+  and the cost stays, because recording occluders from every drawn triangle is most of the work:
+  TFE 65.2 fps at both 1024 and 4096 px thresholds (off 75.1 / 75.3), Quake III 1024 117.5 (off 122.0),
+  Quake III 1600x1200 54.5 / 54.4 (off 54.4).
+- **Verdict on our box: no setting of a pixel-exact tile culler pays without AA.** What remains open is
+  the regime it switches itself off in - AA, where the card is the bottleneck. The review fix (fork
+  4429ef6, `GHSR_JIT` 0.25 -> 1.0 px) already covers the per-chip sample offsets Glide uses under AA,
+  which on .124 run up to 14/16 px (its AA-TRACE logs, sampleOffsetIndex 10-12 - not the +-0.375 px
+  first assumed here); T-buffer masks and secondary buffers are still outside its model.
