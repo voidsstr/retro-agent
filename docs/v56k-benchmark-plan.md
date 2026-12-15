@@ -201,6 +201,37 @@ The durable host-2 set is `v56k_sweep_192.168.1.124/`.
 | 128 MB vs 256 MB VBIOS switch | untouched under AmigaMerlin | — | physical switch; user action |
 | Other drivers: official 3dfx 1.04.00 (Win2K), SFFT, in-house stacks | not run | — | each is a full re-run of the matrix |
 
+### Resume point (2026-12-15 16:30) - AA rounds done unattended, part 7 queued, a DOOM 3 baseline, the ReinventFX ideas in prototype
+
+- **AA (unattended since the user's go-ahead):** 2x/4x/8x rounds on 4 chips, one setting per clean
+  `safe-reboot.py` boot (`scripts/benchmarks/v56k_aa_round.py`; rounds in
+  `vcr-kmd/evidence/perf_1215/aa_rounds/`). Quake III 1024x768x32 uncompressed 121.8 (no AA) / 61.7 /
+  32.9 / 12.9; FXT1 adds +25-27% under AA; Quake II at a REAL 16-bit buffer (ICD 0.1.90
+  `RETROGL_COLOR16=1`) adds +32-53% under AA. 2x frames can be read back by the engines
+  (`RETRO_GLIDE_AA_LFB_READ=1`); 4x/8x read back ONE chip's sample (the card blends in its output).
+- **Measurement traps found today:** a long-running boot reads Quake III 7-18% low (use clean boots
+  for every reference); every Quake II "16-bit" run was 32-bit (ref_gl asks for 24); Counter-Strike
+  1.6 is not measurable on 255 MB (runs climb 50 -> 78, 104 -> 134). retro-3dfx FINDINGS, 12-15 entries.
+- **Part 7 of the specpicks series is QUEUED:** datasets A-D + method-and-corrections
+  (`perf_1215/article/`, `build_dataset.sh`), 82 rows in gaming_benchmarks (source "SpecPicks Retro
+  Lab (open drivers, host 2, Athlon XP 2400+)"), editorial_topics #3308616, handoff to
+  specpicks-article-proposal-agent. 15 mislabelled AmigaMerlin Quake II rows retired (backup in
+  `article/db_retired_q2_rows_20261215.json`).
+- **ICD 0.1.91 is the build:** fork master = 841ae17; same performance as 0.1.89 in one boot.
+- **DOOM 3 baseline (`perf_1215/doom3/README.md`):** stock 1.3 refuses (no cube maps / DOT3 on
+  VSA-100); `DOOM3_V5.exe` (2-byte start-check bypass, `scripts/benchmarks/doom3_v5patch.py`) runs the
+  ARB path without bump mapping, `timedemo demo1 usecache`, Low: **12.7 / 12.4 / 10.7 fps** at
+  640/800/1024 - CPU-bound. Profile + screenshots in `doom3/v5_cfg5_gfxinfo`, `prof_doom3v5_640*`,
+  `doom3/shots/`.
+- **ReinventFX (HotHardware 2026-11-25) taken as hints** (`perf_1215/reinventfx/README.md`): three
+  opt-in prototypes built offline and reviewed, NOT yet on silicon - Glide pixel counters in
+  FX_GLIDE_STATS (fork `retro3dfx-pixstats` b187da7: overdraw ceiling), a conservative CPU
+  hidden-geometry culler in our Glide (`FX_GLIDE_HSR`, worktree rfx-hsr), forced FXT1 (ICD 0.1.92
+  `RETROGL_TEXCOMPRESS=force`, fork `retro3dfx-092` 3200a5f).
+- **Next:** pixel counters on Quake III / Serious Sam / DOOM 3 (how much fill a culler could save);
+  0.1.92 force vs unset on Quake II no-AA and 2x/4x (clean boots); the culler A/B with matched frames;
+  DOOM 3's profile (where the CPU goes: Mesa T&L of every pass is the suspect).
+
 ### Resume point (2026-12-15) - the inverted colours FIXED on `.124` and seen fixed: PalGuard + the samemode Glide; the harness now sees the video output
 
 - **Proven on the card.** The colour table the DAC uses was read DURING Quake III
