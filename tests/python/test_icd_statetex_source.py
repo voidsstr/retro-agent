@@ -1,4 +1,4 @@
-"""voodoo-cleanroom ICD 0.1.88/0.1.89: RETROGL_EXT_SHADOW and RETROGL_EAGER_TEX.
+"""voodoo-cleanroom ICD 0.1.88/0.1.89/0.1.91: RETROGL_EXT_SHADOW and RETROGL_EAGER_TEX.
 
 Two switches (fork retro3dfx-gl, branch retro3dfx-statetex; carried into 0.1.89
 on branch retro3dfx-089):
@@ -10,7 +10,8 @@ on branch retro3dfx-089):
   ones that reached Glide - every texture bind re-sent all of them, and our h5
   Glide turns each into register writes in the command FIFO at the next draw.
   0.1.88 made it opt-in (exactly "1"); 0.1.89 turns it ON BY DEFAULT (Quake III
-  108.0 -> 109.7 fps on .124) and "0" / "off" turns it off;
+  108.0 -> 109.7 fps on .124) and "0" / "off" turns it off; 0.1.91 (the
+  0.1.89 review) adds "false" / "no" and names a value it does not know;
 * RETROGL_EAGER_TEX=1 downloads a texture once its specification is done (the
   hooks only note it; the download is decided when the application binds or
   specifies another texture or swaps) instead of at the first bind, which
@@ -182,35 +183,68 @@ def test_the_native_test_pins_the_true_header_byte_for_byte():
 
 
 def test_switches_are_read_once_shadow_by_default_eager_only_for_exactly_1():
-    """0.1.89: the shadow is read through fxst_shadow_switch (on unless "0" /
-    "off"; the native test pins every value against 0.1.88's exactly-"1" rule),
-    from a plain getenv() of the literal name, so the 3dfx Control Panel's
-    checker sees the ICD read it; RETROGL_EAGER_TEX keeps 0.1.88's exactly-"1"
-    rule; RETROGL_TEXCOMPRESS is read in the same once-block
-    (tests/python/test_icd_texcompress_source.py)"""
+    """0.1.89: the shadow is read through fxst_shadow_switch (on unless one of
+    the off words "0" / "off" / "false" / "no"; a value that is none of its
+    words is reported in fxst_known; the native test pins every value against
+    0.1.88's exactly-"1" rule), from a plain getenv() of the literal name, so
+    the 3dfx Control Panel's checker sees the ICD read it; RETROGL_EAGER_TEX
+    keeps 0.1.88's exactly-"1" rule; RETROGL_TEXCOMPRESS is read in the same
+    once-block (tests/python/test_icd_texcompress_source.py)"""
     src = _strip_comments(_src("fxsetup.c"))
     assert re.search(r"^int fxst_on = -1;", src, re.M)
+    assert re.search(r"^int fxst_known = 1;", src, re.M)
     assert re.search(r"^int fxst_eager = -1;", src, re.M)
     is1 = _function(src, "fxst_env_is_1")
     assert re.search(r"e != NULL && e\[0\] == '1' && e\[1\] == '\\0'", is1), is1
     reset = _function(src, "fxSetupShadowReset")
     assert re.search(r'if \(fxst_on < 0\) \{\s*'
-                     r'fxst_on = fxst_shadow_switch\(getenv\("RETROGL_EXT_SHADOW"\)\);\s*'
+                     r'fxst_on = fxst_shadow_switch\(getenv\("RETROGL_EXT_SHADOW"\), &fxst_known\);\s*'
                      r'fxst_eager = fxst_env_is_1\("RETROGL_EAGER_TEX"\);\s*'
                      r'fxtc_mode_cur = fxtc_mode\(getenv\("RETROGL_TEXCOMPRESS"\), &fxtc_known\);\s*\}',
                      reset), reset
     assert "fxst_reset(&fxst);" in reset
     assert 'fxst_env_is_1("RETROGL_EXT_SHADOW")' not in src, "0.1.88's opt-in read is back"
-    # the default lives in the header the native test compiles: unset is ON,
-    # only the words "0" / "off" turn it off
+    # the default lives in the header the native test compiles: unset is ON
+    # (and known), only the off words turn it off
     sw = _function(_strip_comments(_src("fxstatetex.h")), "fxst_shadow_switch")
-    assert re.search(r'off\[2\] = \{ "0", "off" \};', sw), sw
-    assert re.search(r"if \(!e\)\s*return 1;", sw), "unset must be ON"
+    assert re.search(r'off_w\[4\] = \{ "0", "off", "false", "no" \};', sw), sw
+    assert re.search(r'on_w\[5\] = \{ "", "1", "on", "true", "yes" \};', sw), sw
+    assert re.search(r"int i, on = 1, k = \(e == 0\);", sw), "unset must be ON and known"
     # nobody else reads them
     for f in ("fxsetup.c", "fxsetup.h", "fxglidew.c", "fxddtex.c", "fxapi.c", "fxtexman.c", "fxdd.c"):
         body = _strip_comments(_src(f))
         n = body.count('"RETROGL_EXT_SHADOW"') + body.count('"RETROGL_EAGER_TEX"')
         assert n == (2 if f == "fxsetup.c" else 0), (f, n)
+
+
+def test_an_unrecognised_shadow_value_is_named_and_the_off_switch_too():
+    """0.1.89 review (shipped in 0.1.91): 0.1.88 read every value but "1" as OFF and 0.1.89 reads
+    every value but the off words as ON, so a value the switch does not know
+    must not flip it unnoticed - the context's statetex line names it, as the
+    texcompress line does for its own switch; and an ON line names the off
+    switch, the one step that rules the shadow out of a mis-render"""
+    create = _function(_strip_comments(_src("fxapi.c")), "fxMesaCreateContext")
+    at = create.index('"statetex: RETROGL_EXT_SHADOW=%d%s%s RETROGL_EAGER_TEX=%d')
+    line = create[at:create.index("fxst_eager > 0);", at)]   # the call ends there
+    assert re.search(r'fxst_known \? "" : " \[the variable holds none of 0/off/false/no/1/on/true/yes:"\s*'
+                     r'" the default \(on\) applies\]"', line), line
+    assert re.search(r'fxst_on > 0 \? " \(on by default; 0/off/false/no = the 0\.1\.86 combine path\)"', line), line
+    assert create.index("fxSetupShadowReset();") < at, "the switch is read before it is logged"
+
+
+def test_the_two_word_matchers_stay_one_matcher():
+    """fxst_word (fxstatetex.h) and fxtc_word (fxtexcomp.h) are the same
+    trim-and-case-fold matcher; each header is compiled on its own by its host
+    test (and pinned as its own copy), so the duplicate is kept identical here
+    rather than shared"""
+    st = _function(_strip_comments(_src("fxstatetex.h")), "fxst_word")
+    tc_dir = _glide_dir()
+    tc_path = tc_dir / "fxtexcomp.h"
+    if not tc_path.is_file():
+        pytest.skip("no fxtexcomp.h beside fxstatetex.h (pre-0.1.89 clone): matcher twin NOT checked")
+    tc = _function(_strip_comments(tc_path.read_text(encoding="latin-1")), "fxtc_word")
+    norm = lambda s: re.sub(r"\s+", " ", s).strip()
+    assert norm(st) == norm(tc), "fxst_word and fxtc_word differ - change both or neither"
 
 
 def test_the_off_path_makes_the_0186_calls_argument_for_argument():

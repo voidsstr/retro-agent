@@ -8,10 +8,15 @@
  *   RETROGL_EXT_SHADOW    skip a Napalm combine-extension call - and the three
  *                         grVertexLayout calls of an STW hint - whose arguments
  *                         repeat the last ones that reached Glide. ON BY
- *                         DEFAULT since 0.1.89 (Quake III 108.0 -> 109.7 fps on
- *                         .124, 2026-12-15): off only for "0" / "off"
+ *                         DEFAULT since 0.1.89 (Quake III on .124, 2026-12-15:
+ *                         0.1.86 107.8 / 108.4 fps, 0.1.88 with the switch
+ *                         109.7; 0.1.89 109.7, 107.8 with it off): off only for
+ *                         the off words "0" / "off" / "false" / "no"
  *                         (fxst_shadow_switch, pinned below against 0.1.88's
- *                         exactly-"1" rule);
+ *                         exactly-"1" rule; a value that is none of its words
+ *                         is reported as unknown, for the log - the 0.1.89
+ *                         review, shipped in 0.1.91; 0.1.89 itself turned it
+ *                         off for "0" / "off" only);
  *   RETROGL_EAGER_TEX=1   download a texture when it is specified instead of at
  *                         its first bind inside the frame loop. Still opt-in
  *                         (no gain measured: 107.8 fps).
@@ -506,35 +511,53 @@ static int env_is_1_0188(const char *e)
 
 TEST(shadow_is_on_by_default_and_0_or_off_turns_it_off)
 {
-    static const struct { const char *e; int on; } t[] = {
-        /* unset, empty and every value but the two words: on */
-        { NULL, 1 }, { "", 1 }, { "  ", 1 }, { "\t", 1 }, { "1", 1 }, { " 1 ", 1 },
-        { "2", 1 }, { "-1", 1 }, { "on", 1 }, { "ON", 1 }, { "yes", 1 }, { "true", 1 },
-        { "no", 1 }, { "false", 1 }, { "00", 1 }, { "0.0", 1 }, { "0 0", 1 },
-        { "o", 1 }, { "of", 1 }, { "offf", 1 }, { "o ff", 1 }, { "0off", 1 },
-        /* "0" / "off", either case, blanks around ignored: off */
-        { "0", 0 }, { " 0", 0 }, { "0 ", 0 }, { "\t0\t", 0 },
-        { "off", 0 }, { "OFF", 0 }, { "Off", 0 }, { " oFf\t", 0 },
+    static const struct { const char *e; int on, known; } t[] = {
+        /* unset, empty and the on words: on, known */
+        { NULL, 1, 1 }, { "", 1, 1 }, { "  ", 1, 1 }, { "\t", 1, 1 }, { "1", 1, 1 }, { " 1 ", 1, 1 },
+        { "on", 1, 1 }, { "ON", 1, 1 }, { "yes", 1, 1 }, { "Yes", 1, 1 }, { "true", 1, 1 },
+        { " TRUE\t", 1, 1 },
+        /* the off words, either case, blanks around ignored: off, known */
+        { "0", 0, 1 }, { " 0", 0, 1 }, { "0 ", 0, 1 }, { "\t0\t", 0, 1 },
+        { "off", 0, 1 }, { "OFF", 0, 1 }, { "Off", 0, 1 }, { " oFf\t", 0, 1 },
+        { "false", 0, 1 }, { "FALSE", 0, 1 }, { " False ", 0, 1 },
+        { "no", 0, 1 }, { "NO", 0, 1 }, { "\tNo", 0, 1 },
+        /* none of the words: the default (on) - and NOT known, so the log
+         * names the value (0.1.88 read every one of these as off) */
+        { "2", 1, 0 }, { "-1", 1, 0 }, { "00", 1, 0 }, { "0.0", 1, 0 }, { "0 0", 1, 0 },
+        { "o", 1, 0 }, { "of", 1, 0 }, { "offf", 1, 0 }, { "o ff", 1, 0 }, { "0off", 1, 0 },
+        { "disable", 1, 0 }, { "disabled", 1, 0 }, { "\"0\"", 1, 0 }, { "n", 1, 0 },
+        { "nope", 1, 0 }, { "fals", 1, 0 }, { "game", 1, 0 }, { "y", 1, 0 },
     };
     int i;
     for (i = 0; i < (int) (sizeof t / sizeof t[0]); i++) {
-        const int on = fxst_shadow_switch(t[i].e);
-        if (on != t[i].on) {
+        int known = 7;
+        const int on = fxst_shadow_switch(t[i].e, &known);
+        if (on != t[i].on || known != t[i].known) {
             munit_fails++;
-            fprintf(stderr, "    FAIL RETROGL_EXT_SHADOW \"%s\": %d, want %d\n",
-                    t[i].e ? t[i].e : "(unset)", on, t[i].on);
+            fprintf(stderr, "    FAIL RETROGL_EXT_SHADOW \"%s\": on %d known %d, want %d %d\n",
+                    t[i].e ? t[i].e : "(unset)", on, known, t[i].on, t[i].known);
         }
+        CHECK_EQ_I(fxst_shadow_switch(t[i].e, NULL), t[i].on);   /* known is optional */
     }
     /* the change, both ways: unset was OFF in 0.1.88 and is ON now; "1" stays
-     * on; "0" was off and stays off; a junk value flips from off to on */
+     * on; "0" was off and stays off; "false" / "no" were off and stay off; a
+     * junk value flips from off to on - and is reported, never silent */
     CHECK_EQ_I(env_is_1_0188(NULL), 0);
-    CHECK_EQ_I(fxst_shadow_switch(NULL), 1);
+    CHECK_EQ_I(fxst_shadow_switch(NULL, NULL), 1);
     CHECK_EQ_I(env_is_1_0188("1"), 1);
-    CHECK_EQ_I(fxst_shadow_switch("1"), 1);
+    CHECK_EQ_I(fxst_shadow_switch("1", NULL), 1);
     CHECK_EQ_I(env_is_1_0188("0"), 0);
-    CHECK_EQ_I(fxst_shadow_switch("0"), 0);
-    CHECK_EQ_I(env_is_1_0188("yes"), 0);
-    CHECK_EQ_I(fxst_shadow_switch("yes"), 1);
+    CHECK_EQ_I(fxst_shadow_switch("0", NULL), 0);
+    CHECK_EQ_I(env_is_1_0188("false"), 0);
+    CHECK_EQ_I(fxst_shadow_switch("false", NULL), 0);
+    CHECK_EQ_I(env_is_1_0188("no"), 0);
+    CHECK_EQ_I(fxst_shadow_switch("no", NULL), 0);
+    {
+        int known = 1;
+        CHECK_EQ_I(env_is_1_0188("disabled"), 0);
+        CHECK_EQ_I(fxst_shadow_switch("disabled", &known), 1);
+        CHECK_EQ_I(known, 0);
+    }
 }
 
 TEST(per_call_shadow_skips_repeats_until_dropped)
@@ -1505,7 +1528,7 @@ TEST(random_streams_keep_every_eager_invariant)
           "every stay-lazy reason the streams can reach was reached");
 }
 
-MUNIT_MAIN("ICD 0.1.88/0.1.89 RETROGL_EXT_SHADOW (default on) / RETROGL_EAGER_TEX (fxstatetex.h)", {
+MUNIT_MAIN("ICD 0.1.88/0.1.89/0.1.91 RETROGL_EXT_SHADOW (default on) / RETROGL_EAGER_TEX (fxstatetex.h)", {
     RUN(header_under_test);
     RUN(shadow_is_on_by_default_and_0_or_off_turns_it_off);
     RUN(per_call_shadow_skips_repeats_until_dropped);
