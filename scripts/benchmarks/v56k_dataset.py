@@ -167,6 +167,7 @@ KERNEL_PAIRS = {"vcr-kmd": (("vcr_miniport", "vcrmp.sys"), ("vcr_display", "vcrd
                 "vendor": (("miniport", "3dfxvsm.sys"), ("display", "3dfxvs.dll"))}
 
 FREE_AA_PCT = 97.0   # retained >= this = "costs under 3%" (v56k_article's threshold)
+SPREAD_PCT = 15.0    # runs of one cell further apart than this: no single number is established
 
 # Screenshot verdicts. Only an AA capture checked against a rendered no-AA
 # reference can "pass"; the reference itself gets the blank check alone.
@@ -1373,6 +1374,11 @@ def aggregate(cells):
         notes = sorted({c["depth_note"] for c in a["cells"] if c.get("depth_note")})
         a["depth_note"] = "; ".join(notes) if notes else None
         own = []
+        vals = [v for v in (a.get("values") or []) if v]
+        if len(vals) > 1 and (max(vals) / min(vals) - 1) * 100 > SPREAD_PCT:
+            a["spread_pct"] = (max(vals) / min(vals) - 1) * 100
+            own.append(f"the runs disagree by {a['spread_pct']:.0f}% "
+                       f"({', '.join(f'{v:.1f}' for v in vals)} fps): no single number is established")
         # the depth note is information, not a reason the row is not like-for-like:
         # the row is keyed at the depth the engine got (row_cell)
         a["info"] = [a["depth_note"]] if a["depth_note"] else []

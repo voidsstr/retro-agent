@@ -560,6 +560,21 @@ def test_a_declared_same_icd_path_never_cleans_a_mixed_median(ds, tmp_path):
     assert any("median of rows from different builds" in x and "ICD" in x for x in m["flags"])
 
 
+def test_runs_that_disagree_are_not_one_number(ds, tmp_path):
+    """Counter-Strike 1.6 on .124 (2026-12-15): three runs of one cell in one
+    boot read 50.5, 56.1 and 77.7 fps - climbing run after run - and another
+    boot read 103.9 and 134.0. A median of runs that far apart is not a
+    measurement; it must be flagged, and runs that agree must not be."""
+    r = make_round(tmp_path, "cfg5", 5, [
+        cell("cs_a", "cs16", "1024x768", 32, 50.5), cell("cs_b", "cs16", "1024x768", 32, 56.1),
+        cell("cs_c", "cs16", "1024x768", 32, 77.7),
+        cell("q3_a", "quake3:retrogl", "640x480", 32, 100.0), cell("q3_b", "quake3:retrogl", "640x480", 32, 104.0)])
+    d = build(ds, tmp_path, [r])
+    m = {a["title_key"]: a for a in d["measured"]}
+    assert any("disagree by 54%" in x and "no single number is established" in x for x in m["cs16"]["flags"])
+    assert not any("disagree" in x for x in m["quake3:retrogl"]["flags"])
+
+
 def test_a_row_lands_at_the_depth_the_engine_got_not_the_one_asked_for(ds, tmp_path):
     """Quake II asks for 16 bits and our ICD grants 32 ('GL PFD: color(32-bits)'
     in the game log). That row is a 32-bit RESULT: it is keyed, gridded and

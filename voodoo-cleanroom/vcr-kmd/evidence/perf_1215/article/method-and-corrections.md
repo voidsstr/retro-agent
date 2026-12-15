@@ -21,10 +21,17 @@ retro-agent repository, `voodoo-cleanroom/vcr-kmd/evidence/` unless stated).
     `retro3dfx-glide`), `glide3x.dll` md5 `0fa2da0a` (the "samemode" build, see
     correction 1);
   - a MesaFX 6.2.2 OpenGL ICD ("voodoo-cleanroom"): 0.1.89 md5 `d1bcbea3` for the
-    no-AA and 2x/4x/8x rounds; 0.1.90 md5 `88cda2af` for the second pass (identical
-    to 0.1.89 unless its `RETROGL_COLOR16` switch is set).
-  - Unreal Tournament runs through Glide 2 (`glide2x.dll` md5 `a0d0841a`) -
-    IDENTITY TO BE CONFIRMED before publication.
+    2x/4x/8x rounds; 0.1.90 md5 `88cda2af` for the clean-boot no-AA reference and the
+    second pass. 0.1.90 is 0.1.89 plus one opt-in switch (`RETROGL_COLOR16`), unset in
+    every cell the two are paired in; in one boot, 0.1.89 and 0.1.91 (0.1.90 plus
+    review fixes) ran Quake III at 147.4 vs 147.6 fps (640x480x32) and 122.1 vs 122.1
+    (1024x768x32), and 0.1.91 reproduced 0.1.90's clean-boot 121.8. The dataset
+    declares that pairing explicitly (`--same-icd-path`); every AA cost that uses it
+    says so (`aa_rounds/icd_ab_089`, `icd_ab_091`, `icd091_cfg5`).
+  - **The one file the lab did not build:** Unreal Tournament renders through Glide 2,
+    and the lab has no Glide 2 of its own. Its rows run AmigaMerlin 3.1-R11's
+    `glide2x.dll` (94,208 B, md5 `a0d0841a`, the same file listed in parts 3-4) over
+    the lab's kernel driver.
 
 ## Method
 
@@ -44,8 +51,14 @@ retro-agent repository, `voodoo-cleanroom/vcr-kmd/evidence/` unless stated).
 - **One anti-aliasing setting per clean boot**: `scripts/fleet/safe-reboot.py`, then
   the setting armed for that round only and disarmed (and read back) at its end
   (`scripts/benchmarks/v56k_aa_round.py`; `aa_rounds/*/round.json`). The first no-AA
-  reference round ran in an existing boot; the second pass repeats it from a clean
-  boot.
+  reference round ran in an existing boot, and Quake III read 7-18% lower there than
+  in a clean boot (109.7 vs 121.8 fps at 1024x768x32; Quake II, Unreal Tournament and
+  Serious Sam unchanged), so every table uses the clean-boot reference of the second
+  pass; the first round stays in the raw data.
+- **Counter-Strike 1.6 is not published.** Its runs of one cell climb run after run
+  within a boot (50.5, 56.1, 77.7 fps; 103.9, 134.0) and span 50-134 fps across three
+  boots: the demo is still paging on the box's 255 MB. No number is established, so
+  the dataset flags it and no row is loaded.
 - **The colour depth in every table is the depth the engine reported getting**, not
   the depth the run asked for (correction 2).
 - What the card's settings mean, quoted from the driver: cfg 5 "Quad Chip, Fastest

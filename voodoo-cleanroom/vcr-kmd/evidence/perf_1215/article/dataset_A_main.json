@@ -6,7 +6,8 @@
    "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/virtual_rounds/A_cfg5",
    "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/virtual_rounds/A_cfg6_2x",
    "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/virtual_rounds/A_cfg7_4x",
-   "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/virtual_rounds/A_cfg8_8x"
+   "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/virtual_rounds/A_cfg8_8x",
+   "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/aa_rounds/readback_cfg6_2x"
   ],
   "targets": "voodoo-cleanroom/vcr-kmd/evidence/perf_1205/targets.json",
   "matrix_0186": null,
@@ -329,6 +330,71 @@
     }
    },
    "shots": null
+  },
+  {
+   "dir": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/aa_rounds/readback_cfg6_2x",
+   "name": "readback_cfg6_2x",
+   "cfg": 6,
+   "aa": "2x",
+   "label": "4chip-2xaa",
+   "driver_label": "cfg 6 \"Quad Chip, 2-Sample AA\"",
+   "host": "192.168.1.124",
+   "started": "2026-12-15T14:48:45",
+   "finished": "2026-12-15T14:55:47",
+   "updated": "2026-12-15T14:55:47",
+   "stopped": null,
+   "state": "finished",
+   "clean_boot": true,
+   "boot": "a clean boot: safe-reboot.py, then the agent answered (192.168.1.124 is BACK, agent answering, 101s after going down)",
+   "cells_attempted": 0,
+   "cells_reported": 0,
+   "warmups": 0,
+   "unrecorded_dirs": [],
+   "diag": {
+    "before": {
+     "SliAA": 0,
+     "SliAALive": 0,
+     "SliAAAutoOff": 55,
+     "SliPersistAll": 0,
+     "SliAAVendorRecipe": 1,
+     "PalGuard": 1,
+     "ClutRead": 1,
+     "D3DSafe": 19,
+     "D3DFeat": 3
+    },
+    "arm": {
+     "SliAA": 1,
+     "ok": true
+    },
+    "disarm": {
+     "SliAA": 0,
+     "glide_svc_cfg": "5",
+     "glide_class_cfg": "5",
+     "ok": true
+    },
+    "after": {
+     "SliAALive": 0,
+     "SliAA": 0,
+     "SliAAAutoOff": 55,
+     "SliPersistAll": 0
+    }
+   },
+   "shots": {
+    "files": [
+     "quake2_1024x768x32_cfg6_4chip-2xaa.png",
+     "quake2_640x480x32_cfg6_4chip-2xaa.png",
+     "quake2_800x600x32_cfg6_4chip-2xaa.png",
+     "quake3_1024x768x32_cfg6_4chip-2xaa.png",
+     "quake3_640x480x32_cfg6_4chip-2xaa.png",
+     "quake3_800x600x32_cfg6_4chip-2xaa.png"
+    ],
+    "tail": [
+     "[14:55:47]   cfg 6  quake2   quake2_800x600x32_cfg6_4chip-2xaa.png",
+     "[14:55:47]   cfg 6  quake3   quake3_1024x768x32_cfg6_4chip-2xaa.png",
+     "[14:55:47]   cfg 6  quake2   quake2_1024x768x32_cfg6_4chip-2xaa.png",
+     "[14:55:47] 6 capture(s) of 6 attempted -> voodoo-cleanroom/vcr-kmd/evidence/perf_1215/aa_rounds/readback_cfg6_2x/shots"
+    ]
+   }
   }
  ],
  "cells": [
@@ -12018,6 +12084,33 @@
   {
    "game": "quake3",
    "title_key": "quake3:retrogl",
+   "res": "640x480",
+   "depth": 32,
+   "aa": "2x",
+   "cfg": 6,
+   "driver_label": "cfg 6 \"Quad Chip, 2-Sample AA\"",
+   "round": "readback_cfg6_2x",
+   "path": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/aa_rounds/readback_cfg6_2x/shots/quake3_640x480x32_cfg6_4chip-2xaa.png",
+   "tga": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/aa_rounds/readback_cfg6_2x/shots/quake3_640x480x32_cfg6_4chip-2xaa.tga",
+   "stats": {
+    "size": "640x480",
+    "luma_min": 0,
+    "luma_max": 255,
+    "blank": false,
+    "black_pct": 9.0712890625,
+    "grad": 5.863409624413146,
+    "pixels_md5": "4d78d2cfaea6422270cdf12a0849907d"
+   },
+   "check": {
+    "verdict": "passed",
+    "why": [
+     "passed the blank / identical / gradient / black-area checks against the no-AA frame (a statistical check, not proof)"
+    ]
+   }
+  },
+  {
+   "game": "quake3",
+   "title_key": "quake3:retrogl",
    "res": "800x600",
    "depth": 32,
    "aa": "none",
@@ -12045,6 +12138,33 @@
   {
    "game": "quake3",
    "title_key": "quake3:retrogl",
+   "res": "800x600",
+   "depth": 32,
+   "aa": "2x",
+   "cfg": 6,
+   "driver_label": "cfg 6 \"Quad Chip, 2-Sample AA\"",
+   "round": "readback_cfg6_2x",
+   "path": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/aa_rounds/readback_cfg6_2x/shots/quake3_800x600x32_cfg6_4chip-2xaa.png",
+   "tga": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/aa_rounds/readback_cfg6_2x/shots/quake3_800x600x32_cfg6_4chip-2xaa.tga",
+   "stats": {
+    "size": "800x600",
+    "luma_min": 0,
+    "luma_max": 255,
+    "blank": false,
+    "black_pct": 9.08875,
+    "grad": 5.2171276595744684,
+    "pixels_md5": "44893441c7e19bebf1413ba9e957f891"
+   },
+   "check": {
+    "verdict": "passed",
+    "why": [
+     "passed the blank / identical / gradient / black-area checks against the no-AA frame (a statistical check, not proof)"
+    ]
+   }
+  },
+  {
+   "game": "quake3",
+   "title_key": "quake3:retrogl",
    "res": "1024x768",
    "depth": 32,
    "aa": "none",
@@ -12066,6 +12186,33 @@
     "verdict": "reference: not blank",
     "why": [
      "not blank (the only check a reference frame gets: a garbage read-back that is not blank passes it)"
+    ]
+   }
+  },
+  {
+   "game": "quake3",
+   "title_key": "quake3:retrogl",
+   "res": "1024x768",
+   "depth": 32,
+   "aa": "2x",
+   "cfg": 6,
+   "driver_label": "cfg 6 \"Quad Chip, 2-Sample AA\"",
+   "round": "readback_cfg6_2x",
+   "path": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/aa_rounds/readback_cfg6_2x/shots/quake3_1024x768x32_cfg6_4chip-2xaa.png",
+   "tga": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/aa_rounds/readback_cfg6_2x/shots/quake3_1024x768x32_cfg6_4chip-2xaa.tga",
+   "stats": {
+    "size": "1024x768",
+    "luma_min": 0,
+    "luma_max": 255,
+    "blank": false,
+    "black_pct": 9.177144368489582,
+    "grad": 4.691888644509612,
+    "pixels_md5": "8e6e73a2ab2cacafad39791816b15fa9"
+   },
+   "check": {
+    "verdict": "passed",
+    "why": [
+     "passed the blank / identical / gradient / black-area checks against the no-AA frame (a statistical check, not proof)"
     ]
    }
   },
@@ -12099,6 +12246,33 @@
   {
    "game": "quake2",
    "title_key": "quake2:retrogl",
+   "res": "640x480",
+   "depth": 32,
+   "aa": "2x",
+   "cfg": 6,
+   "driver_label": "cfg 6 \"Quad Chip, 2-Sample AA\"",
+   "round": "readback_cfg6_2x",
+   "path": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/aa_rounds/readback_cfg6_2x/shots/quake2_640x480x32_cfg6_4chip-2xaa.png",
+   "tga": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/aa_rounds/readback_cfg6_2x/shots/quake2_640x480x32_cfg6_4chip-2xaa.tga",
+   "stats": {
+    "size": "640x480",
+    "luma_min": 0,
+    "luma_max": 187,
+    "blank": false,
+    "black_pct": 4.7705078125,
+    "grad": 2.226643192488263,
+    "pixels_md5": "303701ed03989132891154acb71d916e"
+   },
+   "check": {
+    "verdict": "passed",
+    "why": [
+     "passed the blank / identical / gradient / black-area checks against the no-AA frame (a statistical check, not proof)"
+    ]
+   }
+  },
+  {
+   "game": "quake2",
+   "title_key": "quake2:retrogl",
    "res": "800x600",
    "depth": 32,
    "aa": "none",
@@ -12126,6 +12300,33 @@
   {
    "game": "quake2",
    "title_key": "quake2:retrogl",
+   "res": "800x600",
+   "depth": 32,
+   "aa": "2x",
+   "cfg": 6,
+   "driver_label": "cfg 6 \"Quad Chip, 2-Sample AA\"",
+   "round": "readback_cfg6_2x",
+   "path": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/aa_rounds/readback_cfg6_2x/shots/quake2_800x600x32_cfg6_4chip-2xaa.png",
+   "tga": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/aa_rounds/readback_cfg6_2x/shots/quake2_800x600x32_cfg6_4chip-2xaa.tga",
+   "stats": {
+    "size": "800x600",
+    "luma_min": 0,
+    "luma_max": 187,
+    "blank": false,
+    "black_pct": 4.936875000000001,
+    "grad": 2.065782227784731,
+    "pixels_md5": "139a31d0f6aae57fe6eb4bfb072afc03"
+   },
+   "check": {
+    "verdict": "passed",
+    "why": [
+     "passed the blank / identical / gradient / black-area checks against the no-AA frame (a statistical check, not proof)"
+    ]
+   }
+  },
+  {
+   "game": "quake2",
+   "title_key": "quake2:retrogl",
    "res": "1024x768",
    "depth": 32,
    "aa": "none",
@@ -12147,6 +12348,33 @@
     "verdict": "reference: not blank",
     "why": [
      "not blank (the only check a reference frame gets: a garbage read-back that is not blank passes it)"
+    ]
+   }
+  },
+  {
+   "game": "quake2",
+   "title_key": "quake2:retrogl",
+   "res": "1024x768",
+   "depth": 32,
+   "aa": "2x",
+   "cfg": 6,
+   "driver_label": "cfg 6 \"Quad Chip, 2-Sample AA\"",
+   "round": "readback_cfg6_2x",
+   "path": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/aa_rounds/readback_cfg6_2x/shots/quake2_1024x768x32_cfg6_4chip-2xaa.png",
+   "tga": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/aa_rounds/readback_cfg6_2x/shots/quake2_1024x768x32_cfg6_4chip-2xaa.tga",
+   "stats": {
+    "size": "1024x768",
+    "luma_min": 0,
+    "luma_max": 187,
+    "blank": false,
+    "black_pct": 5.142720540364584,
+    "grad": 1.8262921554252198,
+    "pixels_md5": "aeaac878e13dddf3edf19f9db66cb96b"
+   },
+   "check": {
+    "verdict": "passed",
+    "why": [
+     "passed the blank / identical / gradient / black-area checks against the no-AA frame (a statistical check, not proof)"
     ]
    }
   }

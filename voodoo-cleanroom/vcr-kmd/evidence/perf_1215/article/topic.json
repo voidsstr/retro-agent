@@ -1,49 +1,49 @@
 {
-  "topic": "Voodoo 5 6000 on the SpecPicks Retro Lab's open driver stack: benchmarks, 2x/4x/8x FSAA and image quality (featured lab report)",
-  "title_suggestion": "Voodoo 5 6000 on Open Drivers: FSAA, Quality and Speed",
-  "slug_suggestion": "voodoo5-6000-strange-god-part-7-open-drivers-fsaa-2026",
-  "category": "retro-pc",
-  "trending_score": 95,
-  "priority": 10,
-  "expected_word_count": 3200,
-  "primary_keyword": "voodoo 5 6000 benchmark",
-  "secondary_keywords": [
-    "voodoo 5 6000 fsaa",
-    "voodoo5 6000 8x aa",
-    "voodoo 5 6000 quake 3",
-    "voodoo 5 6000 drivers",
-    "3dfx open source driver",
-    "vsa-100 sli anti-aliasing",
-    "strange god voodoo 5 6000"
-  ],
-  "example_urls": [
-    "https://specpicks.com/reviews/voodoo5-6000-strange-god-part-3-quake3-benchmarks-2026",
-    "https://specpicks.com/reviews/voodoo5-6000-strange-god-part-4-fsaa-2026",
-    "https://specpicks.com/reviews/voodoo5-6000-strange-god-part-6-verdict-next-2026"
-  ],
-  "outline": "1. Opening (one figure + its dataset citation): what the card now does on drivers the lab built itself, at 1024x768 with and without FSAA.\n2. What changed since parts 1-6: the lab replaced AmigaMerlin 3.1-R11 with an open stack it builds from source - its own kernel display driver + miniport for the card (vcr-kmd), an h5 Glide 3 from 3dfx's GPL source release, and a MesaFX 6.2.2 OpenGL ICD - every file named by md5 in the dataset.\n3. ## Test system and method (lab-report section): host 2 (Athlon XP 2400+ at 2004 MHz, no SSE2, nForce2, Windows XP SP3), the card (Strange God AGP reproduction of the 2000 Voodoo 5 6000, 4x VSA-100), each game's demo/timedemo, vsync off for the timed run only, a discarded warm-up run per title, Quake III textures uncompressed (the game's own default) in the comparison rows, ONE FSAA setting per clean reboot as the first 3D work of that boot.\n4. No-AA results across Quake III, Quake II, Unreal Tournament (Glide), Serious Sam: The Second Encounter, Return to Castle Wolfenstein and Counter-Strike 1.6 - the per-resolution tables from the dataset; where the card is CPU-bound and where it is fill-bound.\n5. Same machine, two driver stacks: the open stack against AmigaMerlin 3.1-R11 measured on the SAME host 2 in parts 3-4 (the only cross-stack comparison the lab-report rules allow).\n6. FSAA: 2x / 4x / 8x frame rates and cost against the same cell without AA (dataset A); which settings stay playable. Then the two settings that matter most once AA is on, each measured in its own table: FXT1 texture compression in Quake III (dataset B - the lab's default, NOT the reviews' setting, so never head-to-head with them) and Quake II at a real 16-bit colour buffer (dataset C - ICD 0.1.90's RETROGL_COLOR16, the way the period ICDs followed the game's 16-bit display mode). Explain why both grow with the AA level: anti-aliasing multiplies the memory traffic per pixel.\n7. Image quality at low resolution: the matched-frame screenshots in the dataset (the engine's own lossless capture of the same demo frame) at 640x480, 800x600 and 1024x768. Use ONLY the frames the dataset marks as real; where it says the AA frame could not be captured (a multi-chip AA read-back the driver refuses), say so plainly rather than describing a picture that does not exist.\n8. What the driver work found, with measured effect: a mipmap-dithering setting the old control panel left in the Glide registry key; FXT1 texture compression (faster, slightly softer fine detail - the lab ships it as the default with a switch in its 3dfx Control Panel); the state shadow; the palette bug behind the bright-yellow Quake III title screen; the AA read-enable fix that stopped the hard freezes.\n9. The period reviews as CONTEXT only: their published numbers with the host CPU each ran on, explicitly not compared head-to-head (different machines - \u00a712.7).\n10. ## Corrections and retractions (lab-report section): every correction in the dataset, including that every Quake II row the lab published as 16-bit was a 32-bit render, now retired.\n11. Verdict.\n12. ## Citations and sources, ending with the lab-report closing line and the dataset URL.",
-  "notes": "FEATURED first-party LAB REPORT (owner request 2026-12-15: 'a featured article on the voodoo 5 6000 with all the benchmark data'). Class `specpicks-lab` - docs/testbench-content-standards.md \u00a712 binds it: tag specpicks-lab, category testbench, author per \u00a712.2, written_by ending ',first-party-lab', third-person lab voice ('the SpecPicks Retro Lab measured...'), the \u00a77 forbidden first-person strings still apply, '## Test system and method' and '## Corrections and retractions' sections, the \u00a712.6 closing line with the dataset URL, never a hardware claim the measurement did not establish (the driver's cfg labels are quotes), and NEVER a comparison of numbers across different host machines (\u00a712.7): published period reviews are context with their host CPU named, not head-to-head rows. Series: voodoo5-6000-strange-god (parts 1-6 published) - this is part 7; link the earlier parts. Every figure must trace to a gaming_benchmarks row under source_name 'SpecPicks Retro Lab (open drivers, host 2, Athlon XP 2400+)' (hardware 3dfx-voodoo5-6000) or to the published dataset; the dataset URL and screenshot URLs are in research_data. Hero image: one of the lab's own matched-frame screenshots from the dataset (an evidence frame, not a stock photo) - an AA frame only if the dataset marks it real. The dataset has four generated parts: A (the reviews' settings), B (Quake III FXT1), C (Quake II real 16-bit), D (Glide's buffered-frames setting), plus method-and-corrections.md.",
-  "rules": [
-    "specpicks-lab class: docs/testbench-content-standards.md section 12 in full",
-    "third-person lab voice; no first-person testing phrases",
-    "never compare numbers measured on different host machines; period reviews are labelled context",
-    "every figure cites the dataset URL or a gaming_benchmarks row; a cell the dataset lists as not measured is not reported",
-    "a row's colour depth is the depth the engine reported getting (the dataset labels it), not the depth requested",
-    "quote the driver's configuration labels; do not restate them as chip counts",
-    "include Test system and method, and Corrections and retractions sections; end with the section 12.6 closing line",
-    "FXT1-compressed rows (dataset B) are the lab's default setting, never a like-for-like comparison with a review that ran uncompressed"
-  ],
-  "handoff_rationale": "Featured first-party lab report requested by the site owner: the Voodoo 5 6000 on the SpecPicks Retro Lab's open driver stack, with every benchmark cell (no-AA and 2x/4x/8x FSAA), matched-frame image-quality screenshots and the published dataset. Bucket retro-build, format testbench, specpicks-lab class (standards section 12).",
-  "research_data": {
-    "class": "specpicks-lab",
-    "series_slug": "voodoo5-6000-strange-god",
-    "series_part": 7,
-    "host": "SpecPicks Retro Lab host 2: AMD Athlon XP 2400+ at 2004 MHz (no SSE2), nForce2, Windows XP SP3",
-    "card": "3dfx Voodoo 5 6000 AGP, Strange God reproduction of the unreleased 2000 board, 4x VSA-100, PCI 121A:0009 SUBSYS 0001121A",
-    "open_stack": {
-      "kernel": "vcr-kmd: the lab's own XDDM display driver vcrdd.dll (md5 f8364ee6) + miniport vcrmp.sys (md5 a47e964c)",
-      "glide": "h5 Glide 3 built from 3dfx's 1999-2000 GPL source (fork retro3dfx-glide), glide3x.dll md5 0fa2da0a",
-      "opengl": "MesaFX 6.2.2 OpenGL ICD (voodoo-cleanroom): 0.1.89 md5 d1bcbea3 for the main no-AA/2x/4x/8x rounds; 0.1.90 md5 88cda2af (0.1.89 + the opt-in RETROGL_COLOR16) for the second pass. State shadow on; FXT1 texture compression is the box's default, OFF in the comparison rows."
-    }
+ "topic": "Voodoo 5 6000 on the SpecPicks Retro Lab's open driver stack: benchmarks, 2x/4x/8x FSAA and image quality (featured lab report)",
+ "title_suggestion": "Voodoo 5 6000 on Open Drivers: FSAA, Quality and Speed",
+ "slug_suggestion": "voodoo5-6000-strange-god-part-7-open-drivers-fsaa-2026",
+ "category": "retro-pc",
+ "trending_score": 95,
+ "priority": 10,
+ "expected_word_count": 3200,
+ "primary_keyword": "voodoo 5 6000 benchmark",
+ "secondary_keywords": [
+  "voodoo 5 6000 fsaa",
+  "voodoo5 6000 8x aa",
+  "voodoo 5 6000 quake 3",
+  "voodoo 5 6000 drivers",
+  "3dfx open source driver",
+  "vsa-100 sli anti-aliasing",
+  "strange god voodoo 5 6000"
+ ],
+ "example_urls": [
+  "https://specpicks.com/reviews/voodoo5-6000-strange-god-part-3-quake3-benchmarks-2026",
+  "https://specpicks.com/reviews/voodoo5-6000-strange-god-part-4-fsaa-2026",
+  "https://specpicks.com/reviews/voodoo5-6000-strange-god-part-6-verdict-next-2026"
+ ],
+ "outline": "1. Opening (one figure + its dataset citation): what the card now does on drivers the lab built itself, at 1024x768 with and without FSAA.\n2. What changed since parts 1-6: the lab replaced AmigaMerlin 3.1-R11 with an open stack it builds from source - its own kernel display driver + miniport for the card (vcr-kmd), an h5 Glide 3 from 3dfx's GPL source release, and a MesaFX 6.2.2 OpenGL ICD - every file named by md5 in the dataset. The one exception, stated wherever Unreal Tournament appears: its Glide 2 is AmigaMerlin 3.1-R11's glide2x.dll (the lab has no Glide 2 of its own), running over the lab's kernel driver.\n3. ## Test system and method (lab-report section): host 2 (Athlon XP 2400+ at 2004 MHz, no SSE2, nForce2, Windows XP SP3), the card (Strange God AGP reproduction of the 2000 Voodoo 5 6000, 4x VSA-100), each game's demo/timedemo, vsync off for the timed run only, a discarded warm-up run per title, Quake III textures uncompressed (the game's own default) in the comparison rows, ONE FSAA setting per clean reboot as the first 3D work of that boot.\n4. No-AA results across Quake III, Quake II, Unreal Tournament (Glide), Serious Sam: The Second Encounter and Return to Castle Wolfenstein - Counter-Strike 1.6 is NOT published (its runs spread 50-134 fps on the box's 255 MB; say so in one sentence) - the per-resolution tables from the dataset; where the card is CPU-bound and where it is fill-bound.\n5. Same machine, two driver stacks: the open stack against AmigaMerlin 3.1-R11 measured on the SAME host 2 in parts 3-4 (the only cross-stack comparison the lab-report rules allow).\n6. FSAA: 2x / 4x / 8x frame rates and cost against the same cell without AA (dataset A); which settings stay playable. Then the two settings that matter most once AA is on, each measured in its own table: FXT1 texture compression in Quake III (dataset B - the lab's default, NOT the reviews' setting, so never head-to-head with them) and Quake II at a real 16-bit colour buffer (dataset C - ICD 0.1.90's RETROGL_COLOR16, the way the period ICDs followed the game's 16-bit display mode). Explain why both grow with the AA level: anti-aliasing multiplies the memory traffic per pixel.\n7. Image quality at low resolution: the matched-frame screenshots in the dataset (the engine's own lossless capture of the same demo frame) at 640x480, 800x600 and 1024x768. Use ONLY the frames the dataset marks as real; where it says the AA frame could not be captured (a multi-chip AA read-back the driver refuses), say so plainly rather than describing a picture that does not exist.\n8. What the driver work found, with measured effect: a mipmap-dithering setting the old control panel left in the Glide registry key; FXT1 texture compression (faster, slightly softer fine detail - the lab ships it as the default with a switch in its 3dfx Control Panel); the state shadow; the palette bug behind the bright-yellow Quake III title screen; the AA read-enable fix that stopped the hard freezes.\n9. The period reviews as CONTEXT only: their published numbers with the host CPU each ran on, explicitly not compared head-to-head (different machines - §12.7).\n10. ## Corrections and retractions (lab-report section): every correction in the dataset, including that every Quake II row the lab published as 16-bit was a 32-bit render, now retired.\n11. Verdict.\n12. ## Citations and sources, ending with the lab-report closing line and the dataset URL.",
+ "notes": "FEATURED first-party LAB REPORT (owner request 2026-12-15: 'a featured article on the voodoo 5 6000 with all the benchmark data'). Class `specpicks-lab` - docs/testbench-content-standards.md §12 binds it: tag specpicks-lab, category testbench, author per §12.2, written_by ending ',first-party-lab', third-person lab voice ('the SpecPicks Retro Lab measured...'), the §7 forbidden first-person strings still apply, '## Test system and method' and '## Corrections and retractions' sections, the §12.6 closing line with the dataset URL, never a hardware claim the measurement did not establish (the driver's cfg labels are quotes), and NEVER a comparison of numbers across different host machines (§12.7): published period reviews are context with their host CPU named, not head-to-head rows. Series: voodoo5-6000-strange-god (parts 1-6 published) - this is part 7; link the earlier parts. Every figure must trace to a gaming_benchmarks row under source_name 'SpecPicks Retro Lab (open drivers, host 2, Athlon XP 2400+)' (hardware 3dfx-voodoo5-6000) or to the published dataset; the dataset URL and screenshot URLs are in research_data. Hero image: one of the lab's own matched-frame screenshots from the dataset (an evidence frame, not a stock photo) - an AA frame only if the dataset marks it real. The dataset has four generated parts: A (the reviews' settings), B (Quake III FXT1), C (Quake II real 16-bit), D (Glide's buffered-frames setting), plus method-and-corrections.md. Two method facts the article must carry: (1) the no-AA reference is a clean boot - Quake III read 7-18% low in a long-running boot, so the first round is raw data only; (2) the 2x/4x/8x rounds ran ICD 0.1.89 and the reference 0.1.90, a pairing the dataset declares with its evidence (0.1.90 = 0.1.89 plus an unset opt-in switch; measured identical in one boot) - state it in the method section, never hide it.",
+ "rules": [
+  "specpicks-lab class: docs/testbench-content-standards.md section 12 in full",
+  "third-person lab voice; no first-person testing phrases",
+  "never compare numbers measured on different host machines; period reviews are labelled context",
+  "every figure cites the dataset URL or a gaming_benchmarks row; a cell the dataset lists as not measured is not reported",
+  "a row's colour depth is the depth the engine reported getting (the dataset labels it), not the depth requested",
+  "quote the driver's configuration labels; do not restate them as chip counts",
+  "include Test system and method, and Corrections and retractions sections; end with the section 12.6 closing line",
+  "FXT1-compressed rows (dataset B) are the lab's default setting, never a like-for-like comparison with a review that ran uncompressed"
+ ],
+ "handoff_rationale": "Featured first-party lab report requested by the site owner: the Voodoo 5 6000 on the SpecPicks Retro Lab's open driver stack, with every benchmark cell (no-AA and 2x/4x/8x FSAA), matched-frame image-quality screenshots and the published dataset. Bucket retro-build, format testbench, specpicks-lab class (standards section 12).",
+ "research_data": {
+  "class": "specpicks-lab",
+  "series_slug": "voodoo5-6000-strange-god",
+  "series_part": 7,
+  "host": "SpecPicks Retro Lab host 2: AMD Athlon XP 2400+ at 2004 MHz (no SSE2), nForce2, Windows XP SP3",
+  "card": "3dfx Voodoo 5 6000 AGP, Strange God reproduction of the unreleased 2000 board, 4x VSA-100, PCI 121A:0009 SUBSYS 0001121A",
+  "open_stack": {
+   "kernel": "vcr-kmd: the lab's own XDDM display driver vcrdd.dll (md5 f8364ee6) + miniport vcrmp.sys (md5 a47e964c)",
+   "glide": "h5 Glide 3 built from 3dfx's 1999-2000 GPL source (fork retro3dfx-glide), glide3x.dll md5 0fa2da0a",
+   "opengl": "MesaFX 6.2.2 OpenGL ICD (voodoo-cleanroom): 0.1.89 md5 d1bcbea3 for the main no-AA/2x/4x/8x rounds; 0.1.90 md5 88cda2af (0.1.89 + the opt-in RETROGL_COLOR16) for the second pass. State shadow on; FXT1 texture compression is the box's default, OFF in the comparison rows."
   }
+ }
 }
