@@ -3001,6 +3001,7 @@ def test_every_launch_pins_the_icds_texture_storage(bench):
     assert "set RETROGL_TEXCOMPRESS=0\r\n" in bench.Quake3().launch_bat(1024, 768, 32, env)
     assert bench.knob_tag({"RETROGL_TEXCOMPRESS": "0"}, {}) == "[env RETROGL_TEXCOMPRESS=0]"
     shots = (REPO / "scripts" / "benchmarks" / "v56k_shots.py").read_text()
-    assert '{"FX_GLIDE_SWAPINTERVAL": "0", **bench.ICD_ENV_PINS}' in shots
+    assert re.search(r'\{"FX_GLIDE_SWAPINTERVAL": "0"[^{}]*\*\*bench\.ICD_ENV_PINS\}', shots), \
+        "every capture's environment carries the pin"
     repro = (REPO / "scripts" / "benchmarks" / "v56k_repro_q3.py").read_text()
     assert "**ICD_ENV_PINS}" in repro

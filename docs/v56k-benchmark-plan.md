@@ -94,8 +94,8 @@ Companion documents:
       fleetres.cfg and on the command line: `r_ext_compressed_textures 0`, and
       `r_textureMode` per title - Quake III **bilinear** (id's default and every
       2026-12-15 row, including the compression A/B), RtCW **trilinear** (every
-      RtCW row since 2026-12-05). Uncompressed is quake3.exe's default and the
-      like-for-like reviews'; for RtCW it is NOT the game's default (WolfMP.exe
+      RtCW row since 2026-12-05). Uncompressed is quake3.exe's default - what a
+      review at default settings ran; for RtCW it is NOT the game's default (WolfMP.exe
       registers "1") and there is no published number - the basis is this box's
       own rows since `v56k_tune.py`'s first run (2026-10-02). The September RtCW
       rows in `voodoo-cleanroom/README.md` §13.3 very probably ran compressed
