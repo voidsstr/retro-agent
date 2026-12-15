@@ -456,6 +456,18 @@ def _icd_note_format():
     return fmt, args
 
 
+def _game_icd_note_format(reads):
+    """rows_load's note for the game-local copies of our ICD that do (reads=True) or
+    do not (False) carry the row's name, adjacent literals joined. The "do read"
+    one takes the list only; the "do not read" one takes the name, then the list."""
+    rl = _body("rows_load", strings=False)
+    key = "Game-local copies that do read it" if reads else "Game-local copies of our OpenGL"
+    i = rl.index(key)
+    call = rl[rl.rindex("scat(s->note, sizeof s->note,", 0, i):rl.index(");", i)]
+    fmt = "".join(re.findall(r'"((?:[^"\\]|\\.)*)"', call))
+    return fmt
+
+
 def test_the_report_prints_the_texture_compression_row():
     # every loaded row is one settings line, in table order, nothing filtered
     w = _body("write_report", strings=False)
@@ -506,19 +518,31 @@ def test_the_report_prints_the_texture_compression_row():
         "  Texture compression          HKCU\\Environment                   "
         "RETROGL_TEXCOMPRESS = (absent: the stack default)  NOTE: The system OpenGL driver "
         "(C:\\WINDOWS\\system32\\retroicd.dll - voodoo-cleanroom 0.1.86) does not read "
-        "RETROGL_TEXCOMPRESS - an older build, or not ours - so OpenGL games that use it "
-        "ignore this setting. ")
+        "RETROGL_TEXCOMPRESS - an older build, or not ours - so a game that loads it "
+        "ignores this setting. ")
+    # ...and on .124 that day Quake III 1.32c loaded a game-local 0.1.89 copy (the
+    # icd089 bench run staged it): the same line then carries the copy that DOES read
+    # it, because the system ICD's note alone said every game ignores the row
+    fmt2 = _game_icd_note_format(reads=True)
+    assert _report_line(tc, where, "(absent: the stack default)",
+                        note + fmt2 % "C:\\Games\\Quake3-TeamArena\\retrogl.dll (0.1.89)").endswith(
+        "so a game that loads it ignores this setting. Game-local copies that do read it (a "
+        "game that loads one follows this setting): C:\\Games\\Quake3-TeamArena\\retrogl.dll "
+        "(0.1.89). ")
 
 
 def test_an_icd_that_predates_a_row_only_it_reads_is_said_on_that_row():
     d = _body("stack_detect", strings=False)
     i = d.index("char *b = read_file(G.icd_dll, &len);")
     blk = d[i:d.index("free(b);", i)]
-    # searched while the system ICD's image is in memory, for every row it judges
+    # searched while the system ICD's image is in memory, for every row it judges -
+    # by icd_examine, the one examination the game-local copies get too
     assert "G.icd_present = 1;" in blk
+    assert "icd_examine(b, len, G.icd_ver, sizeof G.icd_ver, G.icd_reads);" in blk
+    ex = _body("icd_examine", strings=False)
     assert re.search(r"for \(r = ctl_rows; r->name; r\+\+\)\s*if \(ctl_icd_only\(r\)\)\s*"
-                     r"G\.icd_reads\[r - ctl_rows\] = \(unsigned char\)ctl_icd_names\(r, b, "
-                     r"len\);", blk)
+                     r"reads\[r - ctl_rows\] = \(unsigned char\)ctl_icd_names\(r, b, len\);", ex)
+    assert 'mem_find(b, len, "voodoo-cleanroom ")' in ex and "ver[0] = 0;" in ex
     assert re.search(r"unsigned char icd_reads\[64\];", CODE_S)
     assert re.search(r"typedef char \w+\[\(sizeof ctl_rows / sizeof ctl_rows\[0\]\) <= 64 "
                      r"\? 1 : -1\];", CODE_S), "no compile-time check that every row has a slot"
@@ -531,23 +555,101 @@ def test_an_icd_that_predates_a_row_only_it_reads_is_said_on_that_row():
     fmt, args = _icd_note_format()
     assert "does not read %s" in fmt and args[-1] == "r->name"
     assert fmt.count("%s") == len(args) == 4 and "%" not in fmt.replace("%s", "")
-    # and Apply does not end at "[OK] ... (read back)" for a value nothing will read
+    # and Apply does not end at "[OK] ... (read back)" for a value nothing will read -
+    # but only for a value it WROTE (ctl_icd_warn, pinned natively): a deletion is the
+    # default an ICD without the reader already gives, and 2.2.0 warned there too
     a = _body("apply_all", strings=False)
     ok = a.index('summary("  [OK] %s = %s  ->  %s\\\\%s %s%s (read back) - %s"')
-    warn = a.index("if (ctl_icd_ignores(r, G.icd_present, G.icd_reads[r - ctl_rows]))", ok)
+    warn = a.index("if (ctl_icd_warn(r, G.icd_present, G.icd_reads[r - ctl_rows], val))", ok)
     assert warn < a.index("env_changed = 1;", ok)
     assert a[warn:warn + 300].count('summary("  [WARN] %s: the system OpenGL driver (%s) does '
-                                    'not read %s') == 1
+                                    'not read %s - a game "') == 1
+    assert "ctl_icd_ignores(" not in a, "Apply judges an ICD without knowing what it wrote"
+    assert re.search(r"const char \*val = s->pend_present \? s->pend : NULL;", a)
+
+
+def test_game_local_copies_of_our_icd_are_judged_like_the_system_one():
+    """Review 2026-12-15: the 2.2.0 check looked at the system ICD alone, while .124
+    also runs games on their OWN copy of our ICD - Quake III 1.32c loads
+    C:\\Games\\Quake3-TeamArena\\retrogl.dll (the icd089 bench staged 0.1.89 there over
+    a 0.1.86 system ICD). That game read the row while the row said games ignore it,
+    and the reverse - a new system ICD, an old copy - would have been silent."""
+    sc = _body("scan_game_icds", strings=False)
+    # the game folders the AA warning's Glide scan walks, one level down, retrogl.dll
+    assert 'static const char *const roots[] = { "C:\\\\Games", "D:\\\\Games" };' in sc
+    assert '"%s\\\\%s\\\\retrogl.dll", roots[k], fd.cFileName' in sc
+    assert "FILE_ATTRIBUTE_DIRECTORY" in sc and "fd.cFileName[0] == '.'" in sc
+    # examined exactly like the system ICD, and only OUR copies are counted
+    assert "icd_examine(b, len, g->ver, sizeof g->ver, g->reads);" in sc
+    assert re.search(r"if \(g->ver\[0\]\)\s*G\.ngicd\+\+;", sc)
+    assert "free(b);" in sc and sc.index("free(b);") < sc.index("G.ngicd++")
+    # bounded: never more copies than slots, never a run past the table
+    assert re.search(r"#define MAXGAMEICD\s+16", SRC)
+    assert re.search(r"GAMEICD\s+gicd\[MAXGAMEICD\];", CODE_S)
+    assert sc.count("G.ngicd < MAXGAMEICD") == 2
+    assert re.search(r"unsigned char reads\[64\];", CODE_S)
+    # scanned at every detect (start, and after Apply), for our lane only - and the
+    # whole STACK, copies included, is zeroed first
+    d = _body("stack_detect", strings=False)
+    assert d.index("memset(&G, 0, sizeof G);") < d.index("scan_game_icds();")
+    assert re.search(r"if \(G\.lane == CTL_LANE_VCR\)\s*scan_game_icds\(\);", d)
+    # each copy judged by the same decision as the system ICD (ctl_icd_ignores)
+    lg = _body("list_game_icds", strings=False)
+    assert "ctl_icd_ignores(r, 1, g->reads[r - ctl_rows]) != ignoring" in lg
+    assert 'scat(out, n, " and %d more", k - 2);' in lg
+    # the row says it at warning level; the copies that DO read it only when the
+    # system ICD does not (otherwise there is nothing to correct)
+    rl = _body("rows_load", strings=False)
+    blk = rl[rl.index("if (ctl_icd_only(r)) {"):rl.index("row_scan_elsewhere(s);")]
+    assert re.search(r"if \(list_game_icds\(lst, sizeof lst, r, 1\)\) \{\s*scat\(", blk)
+    assert "s->note_level = 1;" in blk and "disabled" not in blk
+    assert re.search(r"if \(ctl_icd_ignores\(r, G\.icd_present, G\.icd_reads\[r - ctl_rows\]\) &&"
+                     r"\s*list_game_icds\(lst, sizeof lst, r, 0\)\)", blk)
+    lack = _game_icd_note_format(reads=False)
+    assert lack.count("%s") == 2 and "%" not in lack.replace("%s", "")
+    assert lack % ("RETROGL_TEXCOMPRESS", "C:\\Games\\Quake2Complete\\retrogl.dll (0.1.86)") == (
+        "Game-local copies of our OpenGL driver that do not read RETROGL_TEXCOMPRESS (a game "
+        "that loads one ignores this setting): C:\\Games\\Quake2Complete\\retrogl.dll (0.1.86). ")
+    has = _game_icd_note_format(reads=True)
+    assert has.count("%s") == 1 and "%" not in has.replace("%s", "")
+    # the note has room for the system ICD's note, two copies of each kind and an
+    # override note (2.2.0's 600 bytes did not)
+    assert re.search(r"char    note\[1024\];", CODE_S)
+    # Apply warns per copy only for a value it wrote, like the system ICD's [WARN]
+    a = _body("apply_all", strings=False)
+    w = a.index("if (val && ctl_icd_only(r)) {")
+    assert a[w:w + 400].count("list_game_icds(lst, sizeof lst, r, 1)") == 1
+    assert a[w:w + 400].count('summary("  [WARN] %s: game-local copies of our OpenGL driver') == 1
+    # and /report lists every copy it judged, after the system ICD
+    rep = _body("write_report", strings=False)
+    assert re.search(r'for \(i = 0; i < G\.ngicd; i\+\+\)\s*fprintf\(f, "game-local ICD: %s %s\\n", '
+                     r"G\.gicd\[i\]\.path, G\.gicd\[i\]\.ver\);", rep)
+    assert rep.index('"system ICD: %s %s\\n"') < rep.index('"game-local ICD: %s %s\\n"')
+
+
+def test_the_game_folder_scan_cannot_raise_a_no_disk_dialog():
+    """The game-local ICD scan runs at every panel start and walks D:\\Games: on a box
+    whose D: is an empty CD drive XP would stop at "There is no disk in the drive"
+    unless critical-error boxes are off. WinMain turns them off before anything is
+    detected - and SetErrorMode was already an import (nothing new on XP)."""
+    wm = _body("WinMain", strings=False)
+    assert wm.index("SetErrorMode(SEM_FAILCRITICALERRORS") < wm.index("stack_detect(")
 
 
 def test_the_committed_exe_carries_the_texture_compression_row():
     data = EXE.read_bytes()
     for s in (b"RETROGL_TEXCOMPRESS", b"Texture compression", b"Game decides (default)",
-              b"Off - full-quality textures", b"114.9 fps compressed, 108.2 uncompressed",
-              b"does not read %s - an older build, or not ours",
-              b"[WARN] %s: the system OpenGL driver (%s) does not read %s",
+              b"Off - full-quality textures", b"116.7 fps compressed, 109.7 uncompressed",
+              b"Quake III - its desktop icon too - and SoF II single player do not",
+              b"does not read %s - an older build, or not ours - so a game that loads it",
+              b"[WARN] %s: the system OpenGL driver (%s) does not read %s - a game",
+              b"Game-local copies of our OpenGL driver that do not read %s",
+              b"[WARN] %s: game-local copies of our OpenGL driver that do not read",
+              b"game-local ICD: %s %s",
               b"Maximum quality\nvsync, dithering, full textures"):
         assert s in data, f"the committed 3dfxctl.exe lacks {s!r} - rebuild it (make)"
+    for s in (b"114.9 fps compressed", b"On this box Quake III", b"slightly softer"):
+        assert s not in data, f"the committed 3dfxctl.exe still says {s!r} - rebuild it (make)"
 
 
 def test_the_quality_preset_button_says_it_turns_compression_off():

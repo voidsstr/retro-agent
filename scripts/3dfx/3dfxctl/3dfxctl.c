@@ -322,6 +322,17 @@ static const char *reg_err(LONG r)
 }
 
 /* ---- the stack -------------------------------------------------------------------- */
+/* A copy of OUR ICD that a game loads by name from its own folder instead of the
+ * system ICD: retrogl.dll (Quake II's gl_driver / Quake III's r_glDriver
+ * "retrogl" - the bench and deploy171.py stage it there). Such a game reads the
+ * settings ITS copy reads, so a row only the ICD reads is judged per copy too. */
+#define MAXGAMEICD      16
+typedef struct {
+    char          path[MAX_PATH];
+    char          ver[40];          /* "voodoo-cleanroom 0.1.N" */
+    unsigned char reads[64];        /* as STACK.icd_reads */
+} GAMEICD;
+
 typedef struct {
     int         lane;               /* CTL_LANE_VCR / CTL_LANE_VINTAGE / 0 */
     int         forced;
@@ -343,6 +354,8 @@ typedef struct {
     unsigned char icd_reads[64];    /* per ctl_rows[] index, for the rows ctl_icd_only()
                                      * judges: the system ICD carries the name(s) (any
                                      * other row is not searched and reads 0) */
+    GAMEICD     gicd[MAXGAMEICD];   /* game-local copies of OUR ICD (scan_game_icds) */
+    int         ngicd;
     int         plugin_present;
     char        plugin_path[MAX_PATH];
     DEVMODEA    cur, reg;
@@ -482,6 +495,93 @@ static int glide_dll_check(const char *path, int *guard, int *trace, int *noplug
     return 1;
 }
 
+/* What an ICD image says about itself: its "voodoo-cleanroom 0.1.N" tag in ver
+ * (empty when it carries none - not ours), and per row ctl_icd_only() judges
+ * whether it carries that row's name(s) - the names it reads are getenv()
+ * literals in it, so a row only the ICD reads, with a name this build lacks,
+ * would be ignored. Only those rows are searched (a few MB each); every other
+ * slot of reads is left as it is. */
+static void icd_examine(const char *b, DWORD len, char *ver, size_t vn, unsigned char *reads)
+{
+    const char *v = mem_find(b, len, "voodoo-cleanroom ");
+    const ctl_row *r;
+    for (r = ctl_rows; r->name; r++)
+        if (ctl_icd_only(r))
+            reads[r - ctl_rows] = (unsigned char)ctl_icd_names(r, b, len);
+    ver[0] = 0;
+    if (v) {
+        size_t k;
+        for (k = 0; k + 1 < vn && v + k < b + len && v[k] != ']' && v[k] != 0; k++)
+            ver[k] = v[k];
+        ver[k] = 0;
+    }
+}
+
+/* Every game-local copy of OUR ICD (GAMEICD): <games>\<title>\retrogl.dll, in the
+ * same game folders the AA warning's Glide scan walks. A retrogl.dll that is not
+ * ours (no voodoo-cleanroom tag) is not judged - nothing is claimed about it. */
+static void scan_game_icds(void)
+{
+    static const char *const roots[] = { "C:\\Games", "D:\\Games" };
+    unsigned k;
+    char path[MAX_PATH];
+    WIN32_FIND_DATAA fd;
+    HANDLE f;
+    G.ngicd = 0;
+    for (k = 0; k < 2 && G.ngicd < MAXGAMEICD; k++) {
+        _snprintf(path, sizeof path, "%s\\*", roots[k]);
+        path[sizeof path - 1] = 0;
+        f = FindFirstFileA(path, &fd);
+        if (f == INVALID_HANDLE_VALUE)
+            continue;
+        do {
+            GAMEICD *g = &G.gicd[G.ngicd];
+            DWORD len = 0;
+            char *b;
+            if (!(fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) || fd.cFileName[0] == '.')
+                continue;
+            memset(g, 0, sizeof *g);
+            _snprintf(g->path, sizeof g->path, "%s\\%s\\retrogl.dll", roots[k], fd.cFileName);
+            g->path[sizeof g->path - 1] = 0;
+            if (GetFileAttributesA(g->path) == INVALID_FILE_ATTRIBUTES)
+                continue;
+            b = read_file(g->path, &len);
+            if (!b)
+                continue;
+            icd_examine(b, len, g->ver, sizeof g->ver, g->reads);
+            free(b);
+            if (g->ver[0])
+                G.ngicd++;
+        } while (G.ngicd < MAXGAMEICD && FindNextFileA(f, &fd));
+        FindClose(f);
+    }
+}
+
+/* "voodoo-cleanroom 0.1.86" -> "0.1.86" */
+static const char *icd_short_ver(const char *v)
+{
+    return strncmp(v, "voodoo-cleanroom ", 17) == 0 ? v + 17 : v;
+}
+
+/* The game-local copies of our ICD that IGNORE row r (ignoring = 1) or read it
+ * (ignoring = 0), judged copy by copy with ctl_icd_ignores, appended to out as
+ * "path (0.1.N), path (0.1.N) and 3 more". Returns how many there are. */
+static int list_game_icds(char *out, size_t n, const ctl_row *r, int ignoring)
+{
+    int i, k = 0;
+    for (i = 0; i < G.ngicd; i++) {
+        const GAMEICD *g = &G.gicd[i];
+        if (ctl_icd_ignores(r, 1, g->reads[r - ctl_rows]) != ignoring)
+            continue;
+        if (k < 2)
+            scat(out, n, "%s%s (%s)", k ? ", " : "", g->path, icd_short_ver(g->ver));
+        k++;
+    }
+    if (k > 2)
+        scat(out, n, " and %d more", k - 2);
+    return k;
+}
+
 static void stack_detect(int force_lane)
 {
     DISPLAY_DEVICEA dd;
@@ -549,26 +649,15 @@ static void stack_detect(int force_lane)
             DWORD len = 0;
             char *b = read_file(G.icd_dll, &len);
             if (b) {
-                const char *v = mem_find(b, len, "voodoo-cleanroom ");
-                const ctl_row *r;
                 G.icd_present = 1;
-                /* the names it reads are getenv() literals in it: a row only the
-                 * ICD reads, with a name this build lacks, would be ignored (only
-                 * those rows are searched - a few MB each) */
-                for (r = ctl_rows; r->name; r++)
-                    if (ctl_icd_only(r))
-                        G.icd_reads[r - ctl_rows] = (unsigned char)ctl_icd_names(r, b, len);
-                if (v) {
-                    size_t k;
-                    for (k = 0; k + 1 < sizeof G.icd_ver && v + k < b + len && v[k] != ']' &&
-                                v[k] != 0; k++)
-                        G.icd_ver[k] = v[k];
-                    G.icd_ver[k] = 0;
-                }
+                icd_examine(b, len, G.icd_ver, sizeof G.icd_ver, G.icd_reads);
                 free(b);
             }
         }
     }
+    /* and every game-local copy of ours: only our lane has the rows judged */
+    if (G.lane == CTL_LANE_VCR)
+        scan_game_icds();
 
     /* every mode the driver enumerates */
     for (i = 0; G.nmodes < MAXMODES; i++) {
@@ -610,7 +699,8 @@ typedef struct {
     char    cur[64];
     int     pend_present;
     char    pend[64];
-    char    note[600];              /* overrides, oddities, why a control is disabled */
+    char    note[1024];             /* overrides, oddities, why a control is disabled - and
+                                     * which installed ICDs ignore it (rows_load) */
     int     note_level;             /* 0 info, 1 warning, 2 an override that WINS */
     int     disabled;
     /* combo items: value per item index */
@@ -933,15 +1023,33 @@ static void rows_load(void)
                 scat(s->note, sizeof s->note, "The installed display driver predates this switch "
                      "(its 2D report has no pattern/line counters) - it would be ignored. ");
         }
-        /* only our ICD reads it, and the installed one does not carry the name
-         * (RETROGL_TEXCOMPRESS on our ICD up to 0.1.88): say so - an Apply would
-         * store a value nothing reads */
+        /* only our ICD reads it, and an installed one does not carry the name
+         * (RETROGL_TEXCOMPRESS on our ICD up to 0.1.88): say which - for a game
+         * that loads that ICD an Apply would store a value nothing reads. The
+         * system ICD and the game-local copies are said apart: a game reads what
+         * the ICD IT loads reads (Quake III 1.32c ran a 0.1.89 copy over a 0.1.86
+         * system ICD on .124, 2026-12-15). */
         if (ctl_icd_ignores(r, G.icd_present, G.icd_reads[r - ctl_rows])) {
             scat(s->note, sizeof s->note, "The system OpenGL driver (%s%s%s) does not read %s - "
-                 "an older build, or not ours - so OpenGL games that use it ignore this "
+                 "an older build, or not ours - so a game that loads it ignores this "
                  "setting. ", G.icd_dll, G.icd_ver[0] ? " - " : "", G.icd_ver, r->name);
             if (s->note_level < 1)
                 s->note_level = 1;
+        }
+        if (ctl_icd_only(r)) {
+            char lst[700];
+            lst[0] = 0;
+            if (list_game_icds(lst, sizeof lst, r, 1)) {
+                scat(s->note, sizeof s->note, "Game-local copies of our OpenGL driver that do not "
+                     "read %s (a game that loads one ignores this setting): %s. ", r->name, lst);
+                if (s->note_level < 1)
+                    s->note_level = 1;
+            }
+            lst[0] = 0;
+            if (ctl_icd_ignores(r, G.icd_present, G.icd_reads[r - ctl_rows]) &&
+                list_game_icds(lst, sizeof lst, r, 0))
+                scat(s->note, sizeof s->note, "Game-local copies that do read it (a game that "
+                     "loads one follows this setting): %s. ", lst);
         }
         row_scan_elsewhere(s);
     }
@@ -2685,11 +2793,21 @@ static void apply_all(void)
                     : r->when == CTL_WHEN_NOW ? "taking effect now (below)"
                                               : when_text(r->when));
             oks++;
-            /* written and read back - and still nothing reads it: not an [OK] alone */
-            if (ctl_icd_ignores(r, G.icd_present, G.icd_reads[r - ctl_rows]))
-                summary("  [WARN] %s: the system OpenGL driver (%s) does not read %s - OpenGL "
-                        "games that use it will not see this change", r->label, G.icd_dll,
-                        r->name);
+            /* written and read back - and still an ICD a game loads does not read
+             * it: not an [OK] alone. Only for a value WRITTEN: a deletion asks for
+             * the stack's default, which an ICD without the reader already has
+             * (ctl_icd_warn). */
+            if (ctl_icd_warn(r, G.icd_present, G.icd_reads[r - ctl_rows], val))
+                summary("  [WARN] %s: the system OpenGL driver (%s) does not read %s - a game "
+                        "that loads it will not see this change", r->label, G.icd_dll, r->name);
+            if (val && ctl_icd_only(r)) {
+                char lst[700];
+                lst[0] = 0;
+                if (list_game_icds(lst, sizeof lst, r, 1))
+                    summary("  [WARN] %s: game-local copies of our OpenGL driver that do not read "
+                            "%s - a game that loads one will not see this change: %s", r->label,
+                            r->name, lst);
+            }
             if (r->store == CTL_ST_ENV)
                 env_changed = 1;
             if (r->store == CTL_ST_DIAG) {
@@ -3665,6 +3783,8 @@ static int write_report(const char *path)
     fprintf(f, "system glide3x.dll: %s, guard %d, trace %d\n",
             G.glide_present ? G.glide_dll : "(absent)", G.glide_guard, G.glide_trace);
     fprintf(f, "system ICD: %s %s\n", G.icd_present ? G.icd_dll : "(none)", G.icd_ver);
+    for (i = 0; i < G.ngicd; i++)
+        fprintf(f, "game-local ICD: %s %s\n", G.gicd[i].path, G.gicd[i].ver);
     fprintf(f, "splash plugin: %s\n", G.plugin_present ? G.plugin_path : "(absent)");
     fprintf(f, "Diag\\SliAA: %s\n", G.sliaa_present ? (G.sliaa ? "1 (ARMED)" : "0") : "absent");
     if (G.have_clock) {

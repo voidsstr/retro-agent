@@ -221,8 +221,9 @@ def test_every_environment_row_is_read_from_the_environment(r):
             f"{r['id']}: nobody reads {n} in {ICD}" + (
                 "" if "CTL_F_R_GLIDE" in r["flags"] else
                 " - only the ICD reads this row, so the ICD source checked must be a build "
-                "that getenv()s it (RETROGL_TEXCOMPRESS: ICD 0.1.89, fork branch retro3dfx-089 - "
-                "not on fork master 64f9764); the panel must not ship ahead of that ICD"))
+                "that getenv()s it (RETROGL_TEXCOMPRESS: ICD 0.1.89, fork master 676acf3 - an "
+                "older clone lacks it: update it); the panel says on the row when an installed "
+                "ICD lacks the name"))
         if "CTL_F_R_ICD" in r["flags"]:
             assert reads_via_getenv(icd, n) or re.search(
                 rf'\{{\s*"{n}"\s*,', icd.get("fxapi.c", "")), \

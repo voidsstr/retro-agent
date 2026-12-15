@@ -631,7 +631,9 @@ TEXMODE_CVAR = "r_textureMode"
 BILINEAR = "GL_LINEAR_MIPMAP_NEAREST"
 TRILINEAR = "GL_LINEAR_MIPMAP_LINEAR"
 # every launch's environment: our ICD's texture storage as the game asks
-# ("game", the default; an empty `set` removes it from the game's environment)
+# ("game", the default; an empty `set` removes it from the game's environment).
+# It rides in BENCH_ENV (the panel's environment rows, stated by bench_env() in
+# every launch batch: run_one, v56k_shots, v56k_repro_q3).
 ICD_ENV_PINS = {"RETROGL_TEXCOMPRESS": ""}
 KEEP_SUFFIX = ".v56kkeep"
 KEEP_MAGIC = b"v56k_bench keep file"
@@ -3026,13 +3028,13 @@ async def run_one(box, title, w, h, depth, cfg, glide_key, args, versions=None):
         log(f"    AA config did not take (read back {got!r}) - not recording a number")
         return row
 
-    # 2. stage config + launcher, clear the log. ICD_ENV_PINS: our ICD's texture
-    # storage is the game's choice on every row, whatever the 3dfx Control Panel
-    # left in the environment the agent started with; --env replaces a pin and
-    # is tagged on the row.
-    env = {"SSTH3_SLI_AA_CONFIGURATION": str(cfg), "FX_GLIDE_SWAPINTERVAL": "0", **ICD_ENV_PINS}
+    # 2. stage config + launcher, clear the log. bench_env(): BENCH_ENV, the
+    # 3dfx Control Panel's environment rows stated - among them ICD_ENV_PINS,
+    # our ICD's texture storage as the game asks, whatever the panel left in
+    # the environment the agent started with; a cell's --env replaces a stated
+    # value and is tagged on the row.
     extra = dict(e.split("=", 1) for e in (getattr(args, "env", None) or []))
-    env.update(extra)
+    env = bench_env(cfg, extra)     # BENCH_ENV: the panel's environment rows, stated
     ini = parse_ini_args(getattr(args, "ini", None))
     if ini:
         title.ini_overrides = ini
@@ -3427,6 +3429,46 @@ def cvar_knobs(cvars, title=None):
     return out
 
 
+# The 3dfx Control Panel's environment rows (scripts/3dfx/3dfxctl/ctl_logic.h,
+# store CTL_ST_ENV = HKCU\Environment) reach every program the retro agent
+# starts once the agent has restarted - it inherits the user's environment at
+# logon - and with it every bench run. A row must not depend on what the panel
+# was last set to, so every launch batch STATES each of them: vsync off (as the
+# published numbers ran), the rest unset (`set NAME=`: the stack's own default).
+# A cell's --env NAME=VAL replaces one and is tagged on the row (knob_tag), so an
+# A/B arm is explicit and part of the resume key; the default needs no tag, and
+# is what every row before 2026-12-15 ran with on .124 (none of these was in its
+# environment but FX_GLIDE_SWAPINTERVAL, which was already pinned).
+# Found reviewing panel 2.2.0 (2026-12-15): its Texture compression row writes
+# RETROGL_TEXCOMPRESS, which ICD 0.1.89+ reads - with "0" there (the panel's
+# "Off", and its Maximum quality preset) a compressed arm
+# (--cvar r_ext_compressed_textures=1) would store uncompressed textures and pass
+# every check, because the game's own "compressed textures: enabled" line says
+# what it ASKED for, not what the ICD stored (0.1.89: 116.7 against 109.7 fps).
+# Not seen on a row: no recorded run's versions.json shows the name in .124's
+# environment.
+# FX_LOD_BIAS and FX_GLIDE_SWAPPENDINGCOUNT move the fps as well.
+# tests/python/test_v56k_bench.py holds this list to the panel's table.
+BENCH_ENV = {
+    "FX_GLIDE_SWAPINTERVAL": "0",
+    "FX_GLIDE_SWAPPENDINGCOUNT": "",
+    "FX_GLIDE_NO_PLUGIN": "",
+    "FX_GAMMA": "",
+    "FX_DITHER": "",
+    "FX_LOD_BIAS": "",
+    **ICD_ENV_PINS,     # RETROGL_TEXCOMPRESS "": our ICD stores what the game asks
+}
+
+
+def bench_env(cfg, extra=None):
+    """The environment one launch batch sets, as `set NAME=VALUE` lines (an
+    empty value UNSETS the name): the cell's AA configuration, BENCH_ENV, then
+    the cell's --env knobs, which win."""
+    env = {"SSTH3_SLI_AA_CONFIGURATION": str(cfg), **BENCH_ENV}
+    env.update(extra or {})
+    return env
+
+
 def knob_tag(env_extra, ini, cvars=None, title=None):
     """The A/B knobs a cell runs with, in the form the row's `engine` carries
     them. It is part of the RESUME KEY: until 2026-12-05 the key ignored the
@@ -3602,6 +3644,13 @@ async def amain(args):
     eff = (versions.get("glide_settings") or {}).get("effective") or {}
     log("  Glide settings in force (env > HKCU > HKLM 3dfxvs\\Device0\\glide): " +
         (" ".join(f"{k}={eff[k]}" for k in sorted(eff)) or "none found"))
+    # ...except where every launch batch states the value itself (BENCH_ENV and
+    # the --env knobs): the registry's value for one of those never reaches a run
+    launch = bench_env("<per cell>", dict(e.split("=", 1) for e in (args.env or [])))
+    versions["launch_env"] = launch
+    log("  every launch batch sets: " +
+        " ".join(f"{k}={v}" if v else f"{k}=(unset)" for k, v in launch.items()) +
+        " - a value above for one of these names does not reach a run")
     versions["titles"] = {}
     for t in titles:
         versions["titles"][t.tid] = await title_identity(box, t)
@@ -3795,8 +3844,10 @@ def main():
     ap.add_argument("--env", action="append", default=[], metavar="KEY=VAL",
                     help="extra environment for the game's launch .bat (repeatable); "
                          "recorded in the row's notes so an A/B is never anonymous. Every launch "
-                         "clears RETROGL_TEXCOMPRESS (our ICD stores what the game asks for); "
-                         "RETROGL_TEXCOMPRESS=0 measures the 3dfx Control Panel's 'Off'")
+                         "states the 3dfx Control Panel's environment rows (BENCH_ENV: "
+                         "FX_GLIDE_SWAPINTERVAL=0, the rest unset - RETROGL_TEXCOMPRESS too, so our "
+                         "ICD stores what the game asks for) and --env replaces one: "
+                         "RETROGL_TEXCOMPRESS=0 measures the panel's 'Off'")
     ap.add_argument("--cvar", action="append", default=[], metavar="NAME=VAL",
                     help="an engine cvar for this run, as +set on the command line (repeatable; "
                          "Quake III and RtCW), e.g. r_primitives=1. Recorded in the row and "
