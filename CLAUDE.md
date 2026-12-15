@@ -1212,9 +1212,11 @@ So, when writing to `/mnt/retro-share`:
   kernel mount negotiates `vers=2.0`, 64 KB I/O), and measured 2026-11-24 its
   2.0.2 path writes at **~28 MB/s** - two parallel writers still made 28, so it
   is the server - while SMB1, which it keeps for the XP fleet, writes at **~60
-  MB/s**. smbclient's default negotiates 2.0.2. `sharewrite.py` and
-  `stage-new-title.py` still use the default (fine for launchers, slow for a
-  multi-GB title); `scripts/models/hfmirror.py` uses NT1 and mirrored 1.37 TB
+  MB/s**. smbclient's default negotiates 2.0.2. `sharewrite.py` still uses
+  the default (fine for launchers); `stage-new-title.py` puts a new title up in
+  ONE NT1 session first and then checks every file through `/mnt` (2026-12-15:
+  Starsiege, 773 files / 858 MB, published in 2 min - POD Gold's 436 files had
+  taken 18 min one put at a time); `scripts/models/hfmirror.py` uses NT1 and mirrored 1.37 TB
   at an effective 27.6 MB/s with every file read back and hashed. Kernel CIFS
   READS through `/mnt` run ~59 MB/s.
 * **AI model weights live in `Files\AI-Models\<org>\<repo>`**, mirrored from
