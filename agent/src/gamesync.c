@@ -5860,7 +5860,7 @@ static int gs_directx_prereq(const char *library, const char *dst_dir,
     min_ver[0] = name[0] = 0;
     gg_json_str_n(req, "min_directx", min_ver, sizeof(min_ver), 0);
     gg_json_str_n(req, "directx_redist", name, sizeof(name), 0);
-    free(req);
+    HeapFree(GetProcessHeap(), 0, req);   /* gs_slurp's HeapAlloc - never CRT free() */
     if (!min_ver[0])
         return 0;
 
@@ -5878,7 +5878,7 @@ static int gs_directx_prereq(const char *library, const char *dst_dir,
         txt = gs_slurp(path, 4096);
         if (txt) {
             have_rd = dx_redist_parse(txt, &rd);
-            free(txt);
+            HeapFree(GetProcessHeap(), 0, txt);
         }
         if (!have_rd)
             log_msg(LOG_GS, "%s: DIRECTX: %s is missing or unreadable", title, path);
