@@ -341,7 +341,12 @@ re-basing the patch must carry those too.
 | 6 | ARGB8888 | double | 24 | 8 | 8 | Voodoo 4/5 only |
 
 A 24/32-bit request becomes 32-bit on Voodoo 4/5 and 16-bit on everything
-older. **Known bug:** formats 3–4 are chosen for apps that ask for alpha, but on
+older, whatever the display's depth. Quake II asks every ICD for 24-bit colour,
+and its `gl_bitdepth` only sets the display depth, so it renders 32-bit on a
+Voodoo 4/5 even at `gl_bitdepth 16`. Since 0.1.90, `RETROGL_COLOR16=1` (opt-in)
+matches that request as 16-bit when the display is 16 bpp or less: format 2,
+RGB565 with a 16-bit Z, as the period ICDs did ([CHANGELOG](CHANGELOG.md)).
+**Known bug:** formats 3–4 are chosen for apps that ask for alpha, but on
 a Voodoo 2 or Voodoo 3 (any board without Glide's PIXEXT extension) the board
 can only be opened as RGB565, so context creation then fails ([§16](#16-known-bugs-and-open-issues)).
 
@@ -1224,7 +1229,13 @@ renderer string read back on every row). fps, 16-bit / 32-bit:
   **+26 %** at 640×480 on four). Quake III is level on one chip and ahead on
   four at 1280×960 and below. cfg 2 ("Dual Chip") reads the same as cfg 5 on
   both ICDs, as it does for every title in the campaign.
-- The 32-bit Quake II rows equal the 16-bit ones on both ICDs.
+- The 32-bit Quake II rows equal the 16-bit ones on both ICDs. **Both ICDs
+  render Quake II 32-bit whatever `gl_bitdepth` says** (§5.3): 154 of the
+  campaign's 155 Quake II 16-bit logs read `GL PFD: color(32-bits) Z(24-bit)`
+  after `using gl_bitdepth of 16`, and the other logged no pixel format. So the
+  Quake II "16-bit" column is a 32-bit render on a 16-bpp display mode, not a
+  16-bit one (found 2026-12-15; `RETROGL_COLOR16=1`, ICD 0.1.90, is the 16-bit
+  route).
 - Every Quake II number from before 2026-09-24 in the campaign ran at
   640×480×16 whatever it was labelled (the staged `autoexec.cfg` reset the mode);
   the rows above are the re-measured, mode-verified ones.
