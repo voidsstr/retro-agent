@@ -692,3 +692,40 @@ def test_game_data_may_use_parentheses_but_generated_names_may_not():
     assert not sw.is_83_data("LONGNAME12.DAT") and not sw.is_83_data("A.LONG")
     with pytest.raises(AssertionError):
         sw.icon_file_name({"lib": "DOS-X", "icon_name": "A(B).ICO"})
+
+
+# --- Master of Orion plays in a Win98 DOS box, not real DOS (2026-12-15) -------
+
+def test_master_of_orion_runs_in_a_win98_dos_box_where_windows_gives_ems_and_the_mouse(tmp_path):
+    """MOO1 was staged real_dos because a DOSBox ems=false model of .243's Win98
+    DOS box stopped at 'You must have at least 1024K of expanded memory'. The
+    model was wrong: Windows gives every DOS box EMS without EMM386 (MEM /C in
+    the w98dx7 clone on the BASE boot entry: Total EMS 64M). And real DOS on
+    .243 has no mouse at all (USB, no legacy support - CuteMouse 'device not
+    found'), so a real-DOS MOO1, whose buttons answer only the mouse, would
+    start and could not be played. In w98dx7 the generated DOS-box shortcut
+    played to the galaxy map with the mouse - also with NO DOS mouse driver
+    loaded, which is .243's case."""
+    t = dict(_spec_title("DOS-MasterOfOrion"))
+    assert not t.get("real_dos"), "real DOS on .243 has no mouse; a Win98 DOS box has EMS and Windows' mouse"
+    assert t["launch"] == ["ORION.EXE"]
+    for fact in ("Total EMS 64M", "mouse=*vmouse", "NO DOS mouse driver", "Mentar", "NOT yet seen on .243"):
+        assert fact in t["notes"], fact
+    (tmp_path / "MOORION.ICO").write_bytes(_ico(8))
+    t["icon"] = str(tmp_path / "MOORION.ICO")
+    files = sw.generated(t, 0)
+    assert not {"RDGAME.BAT", "RDHOOK.TXT", "MENUDEF9.EXE"} & set(files)
+    assert _cmds(files["Play Master of Orion.bat"]) == ["@echo off", "ORION.EXE", "cls"]
+    assert "REAL DOS ONLY" not in json.loads(files["requires.json"])["notes"]
+
+
+@_share
+def test_the_staged_master_of_orion_carries_no_real_dos_files():
+    """retree took them out of the library. GAMESYNC never deletes, so a box
+    that synced the real-DOS build keeps them - harmless, since only that
+    build's launcher ever called them."""
+    names = {n.upper() for n in os.listdir(os.path.join(LIB, "DOS-MasterOfOrion"))}
+    assert not {"RDGAME.BAT", "RDHOOK.TXT", "MENUDEF9.EXE"} & names, \
+        "run stage_win9x_dos.py --update --only DOS-MasterOfOrion --retree <its tree>"
+    bat = open(_ci(LIB, "DOS-MasterOfOrion/Play Master of Orion.bat"), "rb").read()
+    assert _cmds(bat) == ["@echo off", "ORION.EXE", "cls"]
