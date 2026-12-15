@@ -19,9 +19,11 @@ fps; the profile put ~17 % of render-thread samples in Glide waiting on the card
 Each is read once, at the first board open, and is ON only when set to exactly
 `1`; unset (or any other value) the ICD makes the same Glide calls as 0.1.86, in
 the same order with the same arguments - every site tests one int and falls
-through to the old call. Fork branch `retro3dfx-statetex`, commit `baebcbc`
-(decisions in the new `src/mesa/drivers/glide/fxstatetex.h`). The import table
-is identical to the 0.1.86 source build; no SSE2.
+through to the old call. Fork branch `retro3dfx-statetex`, commits `baebcbc` +
+`583e3a8` (the review fixes below; decisions in the new
+`src/mesa/drivers/glide/fxstatetex.h`). The import table is identical to the
+deployed 0.1.86 (188 imports, five DLLs); no SSE2. Built DLL: 2,786,038 bytes,
+md5 `aef9b5086336e2e364b4569d6314dacd` (583e3a8 + the build's version stamp).
 
 **`RETROGL_EXT_SHADOW=1`** - skip a repeated combine-extension call. Every
 `glBindTexture` raises `FX_NEW_TEXTURING`, and on a Voodoo4/5 each texture setup
@@ -55,24 +57,83 @@ call actually changed) reaches Glide.
   checks the shadowed stream leaves Glide exactly as the unshadowed one over
   200k random ICD steps (and that a per-call TAC/TCC shadow would not).
 
-**`RETROGL_EAGER_TEX=1`** - download a texture when it is specified: after the
-unchanged `fxTexInvalidate` in `glTexImage1D/2D` (and `glCopyTexImage` through
-swrast's `Driver.TexImage2D`), `glCompressedTexImage2D`, and the `glTexParameter`
-changes that complete or re-shape a texture (MIN_FILTER, BASE_LEVEL, MAX_LEVEL).
-Only a Mesa-complete texture, with the placement `fxSetupSingleTMU_NoLock` would
-choose (TMU0; without UMA, TMU1 when TMU0 has no room), and only when a free
-range fits: it never evicts. Allocate-only calls, `GL_SGIS_generate_mipmap`,
-LODblend (TMU split) and the big-texture rescale hack stay lazy;
-`lastTimeUsed` / `texBindNumber` are untouched. Q3 sets MIN_FILTER after its
-mip levels, so a mipmapped image is downloaded twice at LOAD time (the filter
-change moves it out, as before); a texture first used as multitexture unit 0
-still moves to TMU1 at that first use, as it did lazily.
+**`RETROGL_EAGER_TEX=1`** - download a texture once its specification is done,
+instead of at its first bind (inside a timedemo, a frame). The specification
+hooks - after the unchanged `fxTexInvalidate` in `glTexImage1D/2D` (and
+`glCopyTexImage` through swrast's `Driver.TexImage2D`), `glCompressedTexImage2D`,
+and the `glTexParameter` changes that complete or re-shape a texture
+(MIN_FILTER, BASE_LEVEL, MAX_LEVEL) - only NOTE the texture. Its download is
+decided once, when the application moves on: another texture noted, a
+`glBindTexture` of another texture (any target), or `SwapBuffers` (after the
+swap). Then: only a Mesa-complete texture, with the placement
+`fxSetupSingleTMU_NoLock` would choose (TMU0; without UMA, TMU1 when TMU0 has no
+room), and only when a free range fits - it never evicts. It stays lazy for
+`GL_SGIS_generate_mipmap`, LODblend (TMU split), the big-texture rescale hack,
+and any level the download reads that holds no texels: each level carries
+`tfxMipMapLevel.fxstTexels`, cleared by every (re)specification, set when a
+`glTexImage`/`glCompressedTexImage` carried data or a sub-image covered the whole
+level, so an allocate-only `glTexImage(NULL)` is never downloaded as garbage (and
+its later `glTexSubImage` fills stay CPU-side, as when lazy). A pending texture
+the first bind downloads first (`fxTMMoveInTM_NoLock`) or that is deleted
+(`fxDDTexDel`) is forgotten; a context destroy drops it. `lastTimeUsed` /
+`texBindNumber` are untouched.
+- **Fixed after review (same 0.1.88):** the first build decided at every hook.
+  `fxTexInvalidate` moves a resident texture out at every `glTexImage` while the
+  untouched levels keep it complete, so re-specifying an N-level texture level
+  by level downloaded the whole chain N times (9 x 349 KB for a 256x256 RGBA
+  chain; the lazy path pays once, at the next bind), and every Quake III
+  mipmapped image went down twice at load (its last level, then its
+  MIN_FILTER). Coalesced, both are one download. It also took "has pixels" as
+  TRUE in the `glTexParameter` hooks, so `glTexImage(NULL)` + MIN_FILTER
+  downloaded uninitialised storage and made every later fill an immediate card
+  upload. `tests/native/test_icd_statetex.c` keeps the first build as a mode of
+  its texture-manager model and pins both: 9 vs 1 downloads, 2 vs 1 per Q3
+  image, garbage sent vs not.
+- **Not solved by this switch:** a texture first used as multitexture unit 0
+  (Quake III's world base textures) is still moved out of TMU0 and downloaded
+  again into TMU1 at that first multitextured bind - `fxSetupDoubleTMU_NoLock`
+  forces unit 0 into TMU1 even under UMA, where both TMUs read one pool. Under
+  UMA that move could be a relabel with no download; that is a change to the
+  lazy path and needs its own switch and a hardware check. Measure first: the
+  `STATETEX` line's "other uploads" over the first frames, switch on vs off.
+- The cost, by design: every texture the application specifies and has room
+  for goes down at specification time, used or not.
 
 Diagnostics, only when a switch is on: a `statetex:` banner at context creation,
-`statetex totals:` at destroy (calls issued/skipped per family; eager loads and
-why the rest stayed lazy), and with `FX_PROFILE=1` a `STATETEX` line every 100
-frames in `C:\retrogl.log` (issued/skipped, eager loads, texture uploads in the
-frames). For the A/B: the same demo with neither, each, then both.
+`statetex totals:` at destroy (calls issued/skipped per family; textures noted,
+coalesced, decided and forgotten; eager loads and why the rest stayed lazy), and
+with `FX_PROFILE=1` a `STATETEX` line every 100 frames in `C:\retrogl.log`
+(issued/skipped; eager downloads; other uploads = whole textures moved in at a
+bind plus sub-image reloads - the in-frame cost; the first line also holds the
+level load).
+
+**Off means off - what that covers.** Unset, every site is one load + test +
+not-taken branch on a global int and then the 0.1.86 code: the same Glide calls
+in the same order with the same arguments (`tests/python/test_icd_statetex_source.py`
+inlines every wrapper and compares the stream with fork 64f9764's, argument for
+argument). Two things are not byte-for-byte, neither of them a Glide call:
+`tfxMipMapLevel` is one `GLboolean` larger (appended; never read or written
+when off), and one PRE-EXISTING undefined-behaviour path: for a `GL_COMBINE`
+mode the ICD does not handle (`GL_ADD_SIGNED`, `GL_SUBTRACT` - advertised through
+`GL_ARB_texture_env_combine`), `fxSetupTextureEnvNapalm_NoLock`'s `default:`
+branches leave `alphaComb`/`colorComb` fields uninitialised; 0.1.86 passed that
+stack garbage by value, 0.1.88 reads it through the struct's address in
+`fx_sh_grTexCombineExtPair`, so the garbage may differ (any rebuild can change
+it). Fixing that is a separate change: initialising the fields alters the off
+path.
+
+**Hardware A/B (operator).** This build is fork `retro3dfx-statetex` on
+64f9764 = 0.1.86; it does NOT contain 0.1.87 (`RETROGL_STRIPS`, branch
+`retro3dfx-strips`, separate files). Label every row with the fork commit and
+compare "neither switch" with 0.1.86 numbers. Same demo with neither, each,
+then both. With `RETROGL_EXT_SHADOW=1` a texture-only rebind in single-texture
+mode stops toggling 2PPC off and on (each tmuConfig invalidation did, with 12
+NOPs and both TMUs rewritten) and reaches the card only through Glide's
+immediate `grTexSource`/`grTex*Mode` writes, which in 2PPC mode address one TMU
+and rely on the hardware's 2PPC broadcast (3dfx's own comment in distate.c) -
+compare screenshots of single-textured content (HUD, sky, models) switch on vs
+off; if anything differs, repeat with `FX_GLIDE_2PPC=-1` to separate 2PPC from
+the shadow.
 Tests: `tests/native/test_icd_statetex.c`, `tests/python/test_icd_statetex_source.py`.
 
 ## 0.1.86 — no forced LOD bias by default: RtCW +21.5%, Quake III +3.7% (2026-12-06)
