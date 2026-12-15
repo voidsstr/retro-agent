@@ -65,6 +65,17 @@ def is_83(path):
     return all(NAME83.match(p) for p in path.upper().split("/") if p)
 
 
+# A GAME's own file may use ( and ) - both legal in a DOS 8.3 name, and Tyrian's
+# level graphics really are SHAPES).DAT (2026-12-15). The no-parentheses rule is
+# about names WE generate and lines cmd/COMMAND.COM parse (launchers, launch
+# lines, icon names), which keep using is_83().
+NAME83_DATA = re.compile(r"^[A-Z0-9_\-!#$%&'@^`{}~()]{1,8}(\.[A-Z0-9_\-!#$%&'@^`{}~()]{1,3})?$")
+
+
+def is_83_data(path):
+    return all(NAME83_DATA.match(p) for p in path.upper().split("/") if p)
+
+
 def clean_name(s):
     """A display/file name Windows and COMMAND.COM both accept: no parentheses
     (unlaunchable through the agent), no : / \\ * ? " < > | and no & or +."""
@@ -275,7 +286,7 @@ def build(t, work):
             name = name[len(strip) + 1:]
         if name.upper() in drop:
             continue
-        if not is_83(name):
+        if not is_83_data(name):
             bad.append(name)
             continue
         dst = os.path.join(root, *name.upper().split("/"))
@@ -474,7 +485,7 @@ def retree(t, new_tree, write, remove, lib_root=None):
     for d, _, fs in os.walk(new_tree):
         for f in fs:
             rel = os.path.relpath(os.path.join(d, f), new_tree).replace(os.sep, "/")
-            if not is_83(rel):
+            if not is_83_data(rel):
                 bad.append(rel)
             want[rel.upper()] = os.path.join(d, f)
     if bad:

@@ -681,3 +681,14 @@ def test_make_icon_writes_an_icon_windows_98_can_draw(tmp_path):
         assert bpp == 8 and w == h and w in (48, 32, 16)
         assert struct.unpack_from("<H", data, off + 14)[0] == 8, "BMP entry, 8-bit"
         assert off + size <= len(data)
+
+
+def test_game_data_may_use_parentheses_but_generated_names_may_not():
+    """Tyrian's level graphics are SHAPES).DAT - legal DOS 8.3 - and the stager
+    refused the whole title (2026-12-15). Parentheses stay banned where WE
+    choose the name or a shell parses it (icon names, launch lines)."""
+    assert sw.is_83_data("SHAPES).DAT") and sw.is_83_data("DATA/SHAPES(.DAT")
+    assert not sw.is_83("SHAPES).DAT")
+    assert not sw.is_83_data("LONGNAME12.DAT") and not sw.is_83_data("A.LONG")
+    with pytest.raises(AssertionError):
+        sw.icon_file_name({"lib": "DOS-X", "icon_name": "A(B).ICO"})

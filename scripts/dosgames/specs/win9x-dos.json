@@ -1077,5 +1077,70 @@
    "RAYMAN.EXE"
   ],
   "notes": "sound: NOT set by a setup program - this build (Rayman US v1.21, the installed game) ships no setup; its sound card is chosen by the CD's installer, which is not on the share in a usable form (the other Rayman zip's CONFIG.EXE is a Hybrid-patched copy that only says 'Please start INSTALL.BAT'). The shipped RAYMAN.CFG already holds port 220h, IRQ 5, DMA 1 and HMI device 0xE000 (plain Sound Blaster, 8-bit digital) - .243's settings, read from the file's bytes; left untouched. In-game Options has only music on/off and a sound volume. Music: Rayman's music is CD audio, so there is none from a hard disk. NEEDS A CD-ROM DRIVE LETTER: with no CD drive RAYMAN.EXE stops at 'CD ROM's Initialization. Please install MSCDEX v 2.1 or above.'; with an empty CD-ROM drive (D: or F:) it runs - .243's own CD drive, empty, should satisfy it. Runs from E:\\GAMES\\<folder> as well as C:\\ (proven). The game writes RAYMAN1.SAV and a slot flag into RAYMAN.CFG when a game is started; the test save was removed and RAYMAN.CFG is byte-identical to the zip's. Nothing dropped: no release-group files in this zip. Proven in DOSBox 0.74 (no EMS): Ubi Soft logo, intro, main menu, Start, a new game into The Dream Forest - Pink Plant Woods, Rayman runs right; Options, Quit Game, Yes; main menu Exit, Yes - 'Thank you for playing Rayman.' back at the DOS prompt. Keyboard only. Icon: the R of the game's own RAYMAN title logo. Not tested in a real Win98 DOS box."
+ },
+ {
+  "lib": "DOS-Tyrian",
+  "title": "Tyrian",
+  "year": 1995,
+  "tree": "/home/voidsstr/.retro-fleet/dosprep/DOS-Tyrian/tree",
+  "icon": "/home/voidsstr/.retro-fleet/dosprep/DOS-Tyrian/TYRIAN21.ICO",
+  "icon_name": "TYRIAN21.ICO",
+  "source_label": "Tyrian (1995)(Epic Megagames Inc).zip",
+  "launch": [
+   "TYRIAN.EXE"
+  ],
+  "notes": "Tyrian v2.1 (full, freeware release): TYRIAN.EXE is Epic's MegaRun loader that calls FILE0001.EXE (the game) and FILE0002.EXE/SETUP.EXE - the odd names are genuine. sound: the game's own SETUP.EXE run in DOSBox 0.74 with an SB16 at A220 I5 D1 H5 - Music: FM Sound, Sound Effects: SoundBlaster, DMA 1 (default), saved with EXIT and SAVE into TYRIAN.CFG; the shipped CFG had effects off (setup showed ERROR 142 Sound Effects disabled until re-chosen). Port and IRQ come from BLASTER. Dropped TYRIAN.SAV (the rip's save/high-score file; the game writes a fresh one); kept USER1.BAK/USER2.BAK (the ship editor's example files, SHIPEDIT.DOC) and all the .DOC files. Proven in DOSBox 0.74: Epic/Eclipse/Tyrian title, main menu, 1 Player Full Game, Episode 1, difficulty, Game Menu, Play Next Level, in-game on the first level (firing, the in-game options menu), and Escape at the main menu quits cleanly to DOS through the ordering screen. CAUTION: at cycles=max and at 30000 the title menu shows for under a second before the attract demo starts (its idle timeout is CPU-speed dependent) and keys at the logo do not stop it; at 6000 cycles it waits about 3 s - on the P166 the player may have to press Escape out of the demo and hit Enter quickly at the menu. In December the game asks 'Activate Christmas? Y/N' at start. Icon: the game's own TYRIAN.ICO (shipped 32x32 16-colour) rebuilt with scripts/dosgames/make_icon.py. Not tested in a real Win98 DOS box."
+ },
+ {
+  "title": "Doom II",
+  "year": 1994,
+  "icon_name": "DOOM2.ICO",
+  "source_label": "Doom II Hell On Earth (1994)(Atari Inc)(Rev1.7).zip",
+  "launch": [
+   "DOOM2.EXE"
+  ],
+  "notes": "sound: the zip is the five-disk installer (INSTALL.BAT / DEICE); it was installed in DOSBox 0.74 to a hard-disk DOOM2 folder, and its SETUP.EXE 1.5 then run with an SB16 at A220 I5 D1 H5: Keyboard + Mouse, Music Sound Blaster (OPL FM), Sound FX Sound Blaster, port 220, IRQ 5, DMA 1, three sound effects - DEFAULT.CFG reads snd_musicdevice 3, snd_sfxdevice 3, snd_sbport 544 (0x220), snd_sbirq 5, snd_sbdma 1, snd_channels 3, use_mouse 1. Doom's DMX driver uses the 8-bit DMA only. The tree is exactly what the installer wrote (no release-group files; README.EXE is id's own readme). Proven in DOSBox 0.74 (EMS off): title, main menu, New Game at Hurt Me Plenty into MAP01 Entryway with the player moving, Quit Game, Y - back to the C:\\ prompt after the ENDOOM screen. Icon: TITLEPIC read straight out of DOOM2.WAD with PLAYPAL (exact pixels - a DOSBox Ctrl+F5 cap on the title opens the menu over it), cropped on the DOOM II logo. Not tested in a real Win98 DOS box.",
+  "lib": "DOS-Doom2",
+  "tree": "/home/voidsstr/.retro-fleet/dosprep/DOS-Doom2/tree",
+  "icon": "/home/voidsstr/.retro-fleet/dosprep/DOS-Doom2/DOOM2.ICO"
+ },
+ {
+  "title": "Warcraft II",
+  "year": 1995,
+  "icon_name": "WAR2.ICO",
+  "source_label": "Warcraft 2 Tides Of Darkness (1995)(Blizzard Entertainment).zip",
+  "launch": [
+   "WAR2.EXE"
+  ],
+  "notes": "sound: the game's own SETUP.EXE (Miles AIL 3.03) run in DOSBox 0.74 at cycles 20000 with an SB16 at A220 I5 D1 H5: Digital Setup - Creative Labs Sound Blaster 16 or AWE32, Auto Set, device detected; Music Setup - Sound Blaster 16, Auto Set, device detected; Save and Exit. DRIVERS\\DIG.INI reads SB16.DIG IO_ADDR 220h and DRIVERS\\MDI.INI reads SBPRO2.MDI (OPL3 FM) IO_ADDR 220h; IRQ and DMA are -1 in both, so the Miles drivers take them from BLASTER. CD CHECK: the zip is a full hard-disk install (the 23 MB SNDDAT.WAR included) but WAR2.EXE shows 'Please insert the Warcraft II CD' at Single Player Game unless WAR2.INI's cdpath names a folder holding the whole data set. The rip shipped cdpath=\\war2\\ (only right at C:\\WAR2); relative .\\ or an empty value fail, and so does a folder holding any single DATA file. cdpath=E:.\\ - the current directory of drive E:, which is this title's folder when its shortcut starts - passed in DOSBox (as C:.\\) and is what the tree ships, so it depends on GamesDir being on E:. Nothing else in WAR2.INI changed. Proven in DOSBox 0.74 (EMS off): Blizzard logo, title, main menu, Single Player, New Campaign, Human Campaign, the Hillsbrad briefing, in-game on mission 1 with the peasants and town hall, Alt+X, Exit Program - back to the DOS prompt. Icon: the WARCRAFT II logo from the main menu (a DOSBox Ctrl+F5 cap), cropped on the II emblem. Not tested in a real Win98 DOS box.",
+  "lib": "DOS-Warcraft2",
+  "tree": "/home/voidsstr/.retro-fleet/dosprep/DOS-Warcraft2/tree",
+  "icon": "/home/voidsstr/.retro-fleet/dosprep/DOS-Warcraft2/WAR2.ICO"
+ },
+ {
+  "title": "Command and Conquer Red Alert",
+  "year": 1996,
+  "icon_name": "REDALERT.ICO",
+  "source_label": "Command and Conquer Red Alert (1996)(Westwood Studios).zip",
+  "launch": [
+   "RA.EXE"
+  ],
+  "notes": "sound: REDALERT.INI [Sound] reads Card=e017 (HMI Sound Blaster ASP/16/AWE-32), Port=220, IRQ=5, DMA=5 (the SB16's 16-bit DMA), BitsPerSample=16 - already .243's card. The game's own SETUP.EXE (HMI) was run in DOSBox 0.74 with an SB16 at A220 I5 D1 H5 at cycles max and 20000: it lists SND BLASTER ASP/16/AWE-32 selected but answers 'Sound driver selected is not compatible with your sound card' and could not be driven to Save from the keyboard, so REDALERT.INI is the rip's own, unchanged (the game left it unchanged too). There is no FM music: the rip removed the soundtrack and movies (ScoreVolume=0), so sound is effects and speech only. The README says to pick the card manually rather than autodetect in a Win95 DOS box. Source is the Razor 1911 v1.04 rip that runs from a hard-disk folder without the CD. Dropped: RAZORCD.NFO (release group) and WIN95-MP (the cracker's ra-fix NFO and registry file plus the Westwood Chat installer); RA95.EXE (the DirectX build) and the editors stay. Proven in DOSBox 0.74 (EMS off): main menu v1.04, Start New Game, difficulty, Allies, the Einstein briefing, in-game on Allied mission 1 with the rifle infantry, Esc - Abort Mission - Abort, Exit Game - back to the DOS prompt. Icon: the COMMAND AND CONQUER RED ALERT logo from the main menu (a DOSBox Ctrl+F5 cap). Not tested in a real Win98 DOS box.",
+  "lib": "DOS-RedAlert",
+  "tree": "/home/voidsstr/.retro-fleet/dosprep/DOS-RedAlert/tree",
+  "icon": "/home/voidsstr/.retro-fleet/dosprep/DOS-RedAlert/REDALERT.ICO"
+ },
+ {
+  "title": "Need for Speed Special Edition",
+  "year": 1996,
+  "icon_name": "NFSSE.ICO",
+  "source_label": "Need for Speed Special Edition (1996)(Electronic Arts).zip",
+  "launch": [
+   "NFS.EXE"
+  ],
+  "notes": "sound: NFS.CFG reads 'SB16 NOVIDEO ENGLISH NOREMOTE' - the Sound Blaster 16 driver, which takes port, IRQ and DMAs from BLASTER; the rip ships no sound setup program (no INSTALL), so that file is the configuration. Music is the game's own digital soundtrack (FRONTEND\\MUSIC) through the SB16, not FM. In DOSBox 0.74 with an SB16 at A220 I5 D1 H5 the in-game Audio screen reads Audio mode 16-bit stereo with race music, menu music and sound effects up. Source is the Napalm rip of the 1996 SE with the DOS NFS.EXE (DOS/4GW) in place; it runs from a hard-disk folder with no CD. The rip removed the intro and the car and track showcase animations (FRONTEND\\SHOW): pressing Enter on the Player car or Location panel in Control Central quits to DOS with 'openhandle - .\\\\frontend\\show\\911.qfs FILE ERROR' (seen in DOSBox) - choose cars and tracks with the arrows. Dropped: NAPALM.NFO (release group). Proven in DOSBox 0.74 (EMS off): EA Canada logo, title, Game Mode menu, Single Player, Control Central, RACE into a race at Autumn Valley Speedway in the Porsche 911, Esc pause menu, Quit current game, results, Esc to Game Mode, Exit to system - Yes - back to the DOS prompt. Icon: THE NEED FOR SPEED / SE from the title screen (a DOSBox Ctrl+F5 cap), the two parts of the logo stacked square on its own red background. Not tested in a real Win98 DOS box.",
+  "lib": "DOS-NFSSE",
+  "tree": "/home/voidsstr/.retro-fleet/dosprep/DOS-NFSSE/tree",
+  "icon": "/home/voidsstr/.retro-fleet/dosprep/DOS-NFSSE/NFSSE.ICO"
  }
 ]
