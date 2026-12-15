@@ -619,8 +619,16 @@ def row_cell(rnd, att, row, plan_by_name=None):
         cell["notes"] = (notes + "; " if notes else "") + \
             f"round.json read {rj_fps} fps from the log; the CSV (the record) says {fps}"
     if gdepth is not None and cell["depth"] is not None and gdepth != cell["depth"]:
-        cell["depth_note"] = (f"asked for {cell['depth']}-bit colour, the driver granted "
-                              f"{gdepth}-bit ({gsrc})")
+        # The row is a result at the depth the engine GOT, not the one the run
+        # asked for: Quake II 3.20 always requests 24-bit colour and a Voodoo4/5
+        # ICD grants 32, so every Quake II "16-bit" run is a 32-bit render (154
+        # of 154 logs, retro-3dfx FINDINGS 2026-12-15). Keyed at the asked depth
+        # it would sit in the 16-bit row beside a REAL 16-bit render (ICD
+        # 0.1.90's RETROGL_COLOR16) and be blended into its median.
+        cell["asked_depth"] = cell["depth"]
+        cell["depth"] = gdepth
+        cell["depth_note"] = (f"the run asked for {cell['asked_depth']}-bit colour; the engine got "
+                              f"{gdepth}-bit ({gsrc}), so this is a {gdepth}-bit result")
     return cell
 
 
@@ -1292,12 +1300,16 @@ def walk_rounds(rounds, plan_by_name):
                                     "status": row.get("status") if row else None,
                                     "ok": bool(row) and row_is_ok(row)})
                 continue
-            entry = attempts_by_level.setdefault(aa, {}).setdefault((tkey, res, depth), [])
             reason = attempt_reason(rnd, att)
+            att_cells = [row_cell(rnd, att, row, plan_by_name) for row in att["rows"]]
+            # account the attempt where its result lands: at the depth the engine
+            # got (row_cell), so a run that asked 16 and rendered 32 is never also
+            # listed as a 16-bit cell with no result
+            kdepth = next((c["depth"] for c in att_cells if c["reported"] and c["depth"] is not None), depth)
+            entry = attempts_by_level.setdefault(aa, {}).setdefault((tkey, res, kdepth), [])
             if reason:
                 entry.append(reason)
-            for row in att["rows"]:
-                c = row_cell(rnd, att, row, plan_by_name)
+            for c in att_cells:
                 cells.append(c)
                 if not c["reported"]:
                     entry.append(c["excluded_because"])
@@ -1322,8 +1334,9 @@ def aggregate(cells):
         notes = sorted({c["depth_note"] for c in a["cells"] if c.get("depth_note")})
         a["depth_note"] = "; ".join(notes) if notes else None
         own = []
-        if a["depth_note"]:
-            own.append(a["depth_note"])
+        # the depth note is information, not a reason the row is not like-for-like:
+        # the row is keyed at the depth the engine got (row_cell)
+        a["info"] = [a["depth_note"]] if a["depth_note"] else []
         differ, unrec = stack_compare(a["cells"], a["cells"])
         if differ:
             a["mixed_stack"] = "the value is a median of rows from different builds: " + ", ".join(differ)
@@ -1663,7 +1676,7 @@ def build_dataset(round_dirs, targets_path=DEFAULT_TARGETS, matrix_dir=None, pla
         s.pop("_abs", None)
     agg_out = [{"title_key": k[0], "title": a["title"], "res": k[1], "depth": k[2], "aa": k[3],
                 "fps": a["fps"], "n": a["n"], "values": a["values"], "lanes": a["lanes"],
-                "depth_note": a["depth_note"], "flags": a["own_flags"],
+                "depth_note": a["depth_note"], "flags": a["own_flags"], "info": a.get("info") or [],
                 "cold": [c["cold"] for c in a["cells"] if c.get("cold")]}
                for k, a in sorted(agg.items(), key=lambda kv: cell_sort(kv[0]) + (AA_LEVELS.index(kv[0][3]),))]
 
@@ -2051,6 +2064,8 @@ def render_markdown(ds, md_dir=None):
                     notes.append(f"{aa}: median of {m['n']} ({' / '.join(f1(v) for v in m['values'])})")
                 for flag in (m or {}).get("flags") or []:
                     notes.append(f"{aa}: {flag}")
+                for info in (m or {}).get("info") or []:
+                    notes.append(f"{aa}: {info}")
             w(f"| {cell_label(res, depth)} | " + " | ".join(vals) + f" | {cs('; '.join(notes))} |")
         w("")
 

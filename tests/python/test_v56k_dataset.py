@@ -515,19 +515,31 @@ def test_aa_cost_needs_the_same_stack_and_flags_near_free_aa(ds, tmp_path):
     assert "40.0%" in md and "not computed: not the same stack" in md
 
 
-def test_a_granted_depth_that_differs_from_the_request_is_flagged(ds, tmp_path):
+def test_a_row_lands_at_the_depth_the_engine_got_not_the_one_asked_for(ds, tmp_path):
     """Quake II asks for 16 bits and our ICD grants 32 ('GL PFD: color(32-bits)'
-    in the game log): the 16-bit published row is shown, flagged NOT
-    LIKE-FOR-LIKE, never as a clean win or loss."""
-    log = "...using gl_bitdepth of 16\nGL PFD: color(32-bits) Z(24-bit)\n"
-    r5 = make_round(tmp_path, "cfg5", 5, [cell("q2_800x16", "quake2:retrogl", "800x600", 16, 203.6, log=log)])
+    in the game log). That row is a 32-bit RESULT: it is keyed, gridded and
+    compared at 32, never against a published 16-bit row, and never blended
+    into the median of a real 16-bit render (ICD 0.1.90's RETROGL_COLOR16) of
+    the same cell - the request survives as a note, not as the row's depth."""
+    log32 = "...using gl_bitdepth of 16\nGL PFD: color(32-bits) Z(24-bit)\n"
+    log16 = "...using gl_bitdepth of 16\nGL PFD: color(16-bits) Z(16-bit)\n"
+    r5 = make_round(tmp_path, "cfg5", 5, [
+        cell("q2_800x16", "quake2:retrogl", "800x600", 16, 203.6, log=log32),
+        cell("q2_800x16_c16", "quake2:retrogl", "800x600", 16, 250.0, log=log16)])
     d = build(ds, tmp_path, [r5])
-    c = d["cells"][0]
-    assert c["granted_depth"] == 32 and "granted 32-bit" in c["depth_note"]
-    (e,) = d["vs_published"]
-    assert e["like_for_like_cell"] is False
-    assert any("granted 32-bit" in f for f in e["flags"])
-    assert e["verdict"].startswith("NOT LIKE-FOR-LIKE")
+    by = {c["name"]: c for c in d["cells"]}
+    c32, c16 = by["q2_800x16"], by["q2_800x16_c16"]
+    assert c32["depth"] == 32 and c32["asked_depth"] == 16 and c32["granted_depth"] == 32
+    assert "asked for 16-bit" in c32["depth_note"] and "32-bit result" in c32["depth_note"]
+    assert c16["depth"] == 16 and "depth_note" not in c16
+    meas = {(m["res"], m["depth"]): m for m in d["measured"]}
+    assert meas[("800x600", 32)]["fps"] == 203.6 and meas[("800x600", 16)]["fps"] == 250.0, \
+        "the two renders must stay two cells, never one median"
+    # the synthetic targets hold only a 16-bit Quake II 800x600 row: only the REAL 16-bit cell meets it
+    q2 = [e for e in d["vs_published"] if e["title_key"] == "quake2:retrogl"]
+    assert [e["ours"] for e in q2] == [250.0]
+    md = ds.render_markdown(d, tmp_path)
+    assert "the run asked for 16-bit colour; the engine got 32-bit" in md
     # the pixelformat column is read first when the bench recorded one
     r5b = make_round(tmp_path / "b", "cfg5", 5, [cell(
         "q3_640x32", "quake3:retrogl", "640x480", 32, 120.0,
