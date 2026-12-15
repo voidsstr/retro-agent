@@ -1,0 +1,56 @@
+[11:15:55] AA round cfg 7 (4chip-4xaa) on 192.168.1.124: 23 timed cell(s), shots {'games': 'quake3,quake2', 'res': '640x480,800x600,1024x768', 'depth': 32}
+[11:15:55] safe-reboot ...
+[11:18:16]   agent back; settling 150 s
+[11:20:46]   preflight ok: {'SliAA': 0, 'SliAALive': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0, 'SliAAVendorRecipe': 1, 'PalGuard': 1, 'ClutRead': 1, 'D3DSafe': 19, 'D3DFeat': 3}
+[11:20:46]   armed: Diag\SliAA = 1 (read back)
+[11:22:00]   [1/23] q3_warm        quake3:retrogl  1024x768x32  32.9 fps
+[11:22:48]   [2/23] q3_640x32      quake3:retrogl  640x480x32  76.6 fps
+[11:23:49]   [3/23] q3_800x32      quake3:retrogl  800x600x32  46.8 fps
+[11:24:37]   [4/23] q3_1024x16     quake3:retrogl  1024x768x16  60.5 fps
+[11:25:43]   [5/23] q3_1024x32     quake3:retrogl  1024x768x32  32.9 fps
+[11:27:25]   [6/23] q3_1280x32     quake3:retrogl  1280x1024x32  18.5 fps
+[11:28:07]   [7/23] q2_warm        quake2:retrogl  1024x768x16  51.4 fps
+[11:28:48]   [8/23] q2_800x16      quake2:retrogl  800x600x16  71.5 fps
+[11:29:29]   [9/23] q2_1024x16     quake2:retrogl  1024x768x16  51.5 fps
+[11:30:10]   [10/23] q2_1024x32     quake2:retrogl  1024x768x32  51.5 fps
+[11:31:09]   [11/23] q2_1280x32     quake2:retrogl  1280x960x32  31.9 fps
+[11:34:58]   [12/23] ut_warm        ut99:glide      1024x768x16  42.0 fps
+[11:38:48]   [13/23] ut_800x16      ut99:glide      800x600x16  52.9 fps
+[11:42:37]   [14/23] ut_1024x16     ut99:glide      1024x768x16  42.0 fps
+[11:46:20]   [15/23] tse_warm       serioussam2     1024x768x32  16.7 fps
+[11:50:10]   [16/23] tse_1024x32    serioussam2     1024x768x32  16.7 fps
+[11:54:03]   [17/23] tse_1024x16    serioussam2     1024x768x16  26.0 fps
+[11:55:21]   [18/23] cs_warm        cs16            1024x768x32  33.6 fps
+[11:56:22]   [19/23] cs_1024x32     cs16            1024x768x32  49.0 fps
+[11:58:52]   [20/23] rtcw_warm      rtcw:retrogl    1024x768x32  19.7 fps
+[12:00:28]   [21/23] rtcw_1024x32   rtcw:retrogl    1024x768x32  20.1 fps
+[12:02:55]   [22/23] q3_1600x32     quake3:retrogl  1600x1200x32  12.1 fps
+[12:04:12]   [23/23] q2_1600x16     quake2:retrogl  1600x1200x16  19.2 fps
+[12:04:12]   shots: --host 192.168.1.124 --configs 7 --games quake3,quake2 --res 640x480,800x600,1024x768 --depth 32 --no-reboot --outdir voodoo-cleanroom/vcr-kmd/evidence/perf_1215/aa_rounds/cfg7_4x/shots
+[12:06:39]   shots: 6 PNG(s)
+[12:06:39]   disarmed: SliAA=0 cfg(svc)=5 cfg(class)=5
+[12:06:40]   diag after: {'SliAALive': 0, 'SliAA': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0}; ring 703250 bytes
+[12:06:40] round done -> voodoo-cleanroom/vcr-kmd/evidence/perf_1215/aa_rounds/cfg7_4x/round.json
+[12:06:40]   q3_warm        1024x768x32  32.9
+[12:06:40]   q3_640x32      640x480x32  76.6
+[12:06:40]   q3_800x32      800x600x32  46.8
+[12:06:40]   q3_1024x16     1024x768x16  60.5
+[12:06:40]   q3_1024x32     1024x768x32  32.9
+[12:06:40]   q3_1280x32     1280x1024x32  18.5
+[12:06:40]   q2_warm        1024x768x16  51.4
+[12:06:40]   q2_800x16      800x600x16  71.5
+[12:06:40]   q2_1024x16     1024x768x16  51.5
+[12:06:40]   q2_1024x32     1024x768x32  51.5
+[12:06:40]   q2_1280x32     1280x960x32  31.9
+[12:06:40]   ut_warm        1024x768x16  42.04
+[12:06:40]   ut_800x16      800x600x16  52.91
+[12:06:40]   ut_1024x16     1024x768x16  41.99
+[12:06:40]   tse_warm       1024x768x32  16.7
+[12:06:40]   tse_1024x32    1024x768x32  16.7
+[12:06:40]   tse_1024x16    1024x768x16  26.0
+[12:06:40]   cs_warm        1024x768x32  33.588
+[12:06:40]   cs_1024x32     1024x768x32  49.044
+[12:06:40]   rtcw_warm      1024x768x32  19.7
+[12:06:40]   rtcw_1024x32   1024x768x32  20.1
+[12:06:40]   q3_1600x32     1600x1200x32  12.1
+[12:06:40]   q2_1600x16     1600x1200x16  19.2
