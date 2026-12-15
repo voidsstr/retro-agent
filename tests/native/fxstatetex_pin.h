@@ -3,9 +3,11 @@
  *   RETROGL_EXT_SHADOW=1  skip a Napalm combine-extension call (and the
  *                         grVertexLayout STW hints) whose arguments equal the
  *                         last ones that reached Glide;
- *   RETROGL_EAGER_TEX=1   download a texture at glTexImage / glCopyTexImage /
- *                         mipmap-specification time instead of at its first
- *                         bind inside the frame loop.
+ *   RETROGL_EAGER_TEX=1   download a texture once its specification is done
+ *                         (glTexImage / glCopyTexImage / mipmap levels /
+ *                         filters, coalesced until the application binds or
+ *                         specifies another texture or swaps) instead of at
+ *                         its first bind inside the frame loop.
  *
  * Unset (or any value but "1") both are off and the ICD runs exactly the code
  * it ran before: fxsetup.c reads the variables once, at the first board open,
@@ -223,34 +225,119 @@ fxst_layout(fxst_shadow *s)
 
 
 /* ---------------------------------------------------------------------
- * RETROGL_EAGER_TEX: may this texture be downloaded now, and where?
+ * RETROGL_EAGER_TEX: download a texture once its specification is done,
+ * instead of at its first bind (inside a timedemo, a frame).
  *
- * The answer must be the placement fxSetupSingleTMU_NoLock gives a texture
- * it finds non-resident (FX_TMU0; on a two-TMU board without UMA, FX_TMU1 if
- * TMU0 has no free range for it), minus the one thing an eager download must
- * never do: evict. fxTMFindStartAddr evicts the oldest texture when no free
- * range fits, so the caller passes the largest free range of each pool and a
- * texture that fits in none stays lazy. Everything that would make the
- * download differ from the one the first bind would make also keeps it lazy:
- *   - no pixels: an allocate-only glTexImage, or the GL_SGIS_generate_mipmap
- *     recursion in fxDDTexImage2D, which fills each new level AFTER the inner
- *     call returns;
- *   - GL_SGIS_generate_mipmap on the object (swrast's glCopyTexImage path
+ * WHEN - coalesced. The specification hooks (fxddtex.c: glTexImage1D/2D,
+ * glCopyTexImage1D/2D through swrast's Driver.TexImage2D,
+ * glCompressedTexImage2D, glTexParameter MIN_FILTER / BASE_LEVEL / MAX_LEVEL)
+ * only NOTE the texture (fxst_pend_note). The download is decided once, when
+ * the application has moved on: another texture is noted, any glBindTexture of
+ * another texture, or SwapBuffers (fxst_pend_flush). Deciding at every hook,
+ * as the first 0.1.88 build did, multiplied downloads: fxTexInvalidate moves a
+ * resident texture out at every glTexImage, and the levels not yet replaced
+ * still make it complete, so re-specifying an N-level texture level by level
+ * downloaded the whole chain N times (the lazy path: once, at the next bind),
+ * and every Quake III mipmapped image went down twice at load (its last level
+ * completes it, then its MIN_FILTER moves it out again). A pending texture the
+ * lazy path downloads first (it was drawn before any flush: fxTMMoveInTM_NoLock)
+ * or that is deleted (fxDDTexDel) is forgotten (fxst_pend_forget): nothing
+ * downloads it a second time and no pointer to a freed object survives.
+ *
+ * WHETHER AND WHERE - fxst_eager_where(). The answer must be the placement
+ * fxSetupSingleTMU_NoLock gives a texture it finds non-resident (FX_TMU0; on a
+ * two-TMU board without UMA, FX_TMU1 if TMU0 has no free range for it), minus
+ * the one thing an eager download must never do: evict. fxTMFindStartAddr
+ * evicts the oldest texture when no free range fits, so the caller passes the
+ * largest free range of each pool and a texture that fits in none stays lazy.
+ * Everything that would make the download differ from the one the first bind
+ * would make also keeps it lazy:
+ *   - GL_SGIS_generate_mipmap on the object (fxDDTexImage2D's recursion fills
+ *     each new level after the inner call returns; swrast's glCopyTexImage path
  *     regenerates the levels after the driver call);
  *   - incomplete by Mesa's rule (the lazy path never sees such a texture);
- *   - a level the download reads lacks driver data or texels;
+ *   - a level the download reads lacks driver data or storage, or holds no
+ *     TEXELS: an allocate-only glTexImage(NULL) leaves the storage
+ *     uninitialised, and downloading it would send garbage AND make every
+ *     later glTexSubImage that fills it an immediate card upload (a resident
+ *     texture reloads on sub-image; a lazy one only updates its CPU copy).
+ *     fxddtex.c keeps tfxMipMapLevel.fxstTexels per level: set when a
+ *     glTexImage / glCompressedTexImage carried data or a glTexSubImage /
+ *     glCompressedTexSubImage covered the whole level, cleared by an
+ *     allocate-only specification (levels made by GL_SGIS_generate_mipmap
+ *     count as empty - such a texture stays lazy anyway);
  *   - LODblend (lazy placement would be FX_TMU_SPLIT: two allocations);
  *   - FX_RESCALE_BIG_TEXURES_HACK would rewrite the images (or BaseLevel)
  *     at validation, which must happen with the parameters of the first use.
  * --------------------------------------------------------------------- */
+
+/* the texture noted last and not yet decided about */
+typedef struct {
+   void *tex;                 /* NULL, or the gl_texture_object noted last */
+   unsigned long noted;       /* specification hooks that noted a texture */
+   unsigned long repeats;     /* ... the texture already pending: coalesced */
+   unsigned long flushed;     /* pending textures handed to the decision */
+   unsigned long forgotten;   /* pending textures downloaded by a bind first, or deleted */
+} fxst_pending;
+
+/* A specification hook ran for t (never NULL). Returns the texture that was
+ * pending before, when it is ANOTHER one - decide about it now - else NULL;
+ * t is pending afterwards. */
+static __inline void *
+fxst_pend_note(fxst_pending *p, void *t)
+{
+   void *prev = p->tex;
+   p->noted++;
+   p->tex = t;
+   if (prev == t) {
+      p->repeats++;
+      return 0;
+   }
+   if (prev)
+      p->flushed++;
+   return prev;
+}
+
+/* glBindTexture(keep) or SwapBuffers (keep = NULL): the application has moved
+ * on from a pending texture that is not `keep`. Returns it - no longer
+ * pending - for the decision, else NULL. */
+static __inline void *
+fxst_pend_flush(fxst_pending *p, const void *keep)
+{
+   void *prev = p->tex;
+   if (!prev || prev == keep)
+      return 0;
+   p->tex = 0;
+   p->flushed++;
+   return prev;
+}
+
+/* t is being downloaded by the lazy path, or deleted: not pending any more */
+static __inline void
+fxst_pend_forget(fxst_pending *p, const void *t)
+{
+   if (p->tex && p->tex == t) {
+      p->tex = 0;
+      p->forgotten++;
+   }
+}
+
+/* the context is being destroyed: nothing pending survives it, nothing is
+ * downloaded */
+static __inline void
+fxst_pend_drop(fxst_pending *p)
+{
+   p->tex = 0;
+}
+
 typedef struct {
    int on;             /* RETROGL_EAGER_TEX=1 */
    int target_ok;      /* GL_TEXTURE_1D or GL_TEXTURE_2D */
    int resident;       /* ti->isInTM */
-   int have_pixels;    /* the specification carried texels */
    int genmip;         /* tObj->GenerateMipmap */
    int complete;       /* _mesa_test_texobj_completeness, evaluated now */
    int levels_ok;      /* every level the download reads has DriverData + Data */
+   int have_pixels;    /* ... and holds texels (fxst_level.texels) */
    int lodblend;       /* ti->LODblend */
    int needs_rescale;  /* fxTexValidate's big-texture hack would fire */
    int two_tmus;       /* fxMesa->haveTwoTMUs */
@@ -276,6 +363,51 @@ enum {
    FXST_EAGER_NREASON    =  11    /* -1 .. -10, plus slot 0 for "loaded" */
 };
 
+/* one mipmap level, as fxsetup.c reads it from tObj->Image[0][l] */
+typedef struct {
+   int present;        /* tObj->Image[0][l] != NULL */
+   int driver_data;    /* its DriverData (tfxMipMapLevel) != NULL */
+   int data;           /* its Data (the texel storage) != NULL */
+   int texels;         /* tfxMipMapLevel.fxstTexels: the storage holds texels */
+   int width, height;  /* tfxMipMapLevel width / height (the stored size) */
+   int max_log2;       /* gl_texture_image MaxLog2 */
+} fxst_level;
+
+/* Fills in->levels_ok, in->have_pixels and in->needs_rescale from the levels
+ * fxTexValidate and fxTMMoveInTM_NoLock read: minl = base (BaseLevel), maxl =
+ * MIN2(max_level, Image[0][0]->MaxLog2) - level 0's, as fxTexValidate does -
+ * every level minl..maxl when the min filter mipmaps, else minl alone.
+ * max_lod = fxMesa->textureMaxLod; rescale_hack = FX_RESCALE_BIG_TEXURES_HACK. */
+static __inline void
+fxst_eager_levels(fxst_eager_in *in, const fxst_level *lv, int nlv,
+                  int base, int max_level, int mip, int max_lod, int rescale_hack)
+{
+   int maxl, last, l;
+
+   in->levels_ok = in->have_pixels = in->needs_rescale = 0;
+   if (nlv <= 0 || base < 0 || base >= nlv || !lv[0].present)
+      return;
+   maxl = (max_level < lv[0].max_log2) ? max_level : lv[0].max_log2;
+   last = mip ? maxl : base;
+   if (last < base || last >= nlv)
+      return;
+   for (l = base; l <= last; l++)
+      if (!lv[l].present || !lv[l].driver_data || !lv[l].data)
+         return;
+   in->levels_ok = 1;
+   in->have_pixels = 1;
+   for (l = base; l <= last; l++)
+      if (!lv[l].texels)
+         in->have_pixels = 0;
+   if (rescale_hack && max_lod >= 0 && max_lod < 30) {
+      if (!mip)
+         in->needs_rescale = (lv[base].width > (1 << max_lod) ||
+                              lv[base].height > (1 << max_lod));
+      else
+         in->needs_rescale = (maxl - base > max_lod);
+   }
+}
+
 /* everything but the room: decided before the texture is validated */
 static __inline int
 fxst_eager_gate(const fxst_eager_in *in)
@@ -283,10 +415,10 @@ fxst_eager_gate(const fxst_eager_in *in)
    if (!in->on)            return FXST_EAGER_OFF;
    if (!in->target_ok)     return FXST_EAGER_TARGET;
    if (in->resident)       return FXST_EAGER_RESIDENT;
-   if (!in->have_pixels)   return FXST_EAGER_NOPIXELS;
    if (in->genmip)         return FXST_EAGER_GENMIP;
    if (!in->complete)      return FXST_EAGER_INCOMPLETE;
    if (!in->levels_ok)     return FXST_EAGER_LEVELS;
+   if (!in->have_pixels)   return FXST_EAGER_NOPIXELS;
    if (in->lodblend)       return FXST_EAGER_SPLIT;
    if (in->needs_rescale)  return FXST_EAGER_RESCALE;
    return 0;
