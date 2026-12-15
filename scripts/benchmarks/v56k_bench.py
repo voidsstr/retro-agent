@@ -566,9 +566,10 @@ FPS_RE = re.compile(
 # TEXTURE COMPRESSION, r_ext_compressed_textures 0 on every row. Since
 # 2026-12-15 the box's own default is COMPRESSED (v56k_tune.py, the user's
 # decision: our ICD stores an S3TC request as FXT1, Quake III +6%).
-#   * Quake III: quake3.exe's own default ("0", ARCHIVE|LATCH), the like-for-
-#     like review rows, and every committed Quake III bench log on .124
-#     ("compressed textures: disabled").
+#   * Quake III: quake3.exe's own default ("0", ARCHIVE|LATCH) - what a
+#     review at default settings ran - and every committed Quake III bench row
+#     on .124 except the compression A/B's compressed arms and the one row the
+#     misspelled pin let through (matrix_noaa/aborted_compressed, 114.5).
 #   * RtCW: NOT id's default - WolfMP.exe registers "1" - and RtCW has no
 #     published number to match, so the basis is this box's own rows: every
 #     committed RtCW bench log since v56k_tune.py's first run (2026-10-02,
