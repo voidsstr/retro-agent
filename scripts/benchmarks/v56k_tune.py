@@ -19,8 +19,10 @@ Since 2026-12-15 every id Tech 3 title here ASKS FOR COMPRESSED TEXTURES, each
 by its own engine's switch (see TC_ID / TC_RAVEN / TC_SOF2SP): the user's
 decision, after Quake III measured +6% with our ICD storing S3TC as FXT1. The
 3dfx Control Panel's Texture compression row is where that is switched back to
-full quality. v56k_bench.py pins the bench's own rows uncompressed and puts
-the box's value back after every run, so a campaign does not undo this.
+full quality (RETROGL_TEXCOMPRESS, read by ICD 0.1.89+). v56k_bench.py pins
+the bench's own rows uncompressed and puts the box's value back after every
+run, so a campaign does not undo this. Quake III here is retail quake3.exe's
+config; the desktop's ioquake3 shortcuts keep theirs elsewhere (see TC_ID).
 
 Idempotent: a value already right is not rewritten. Each file is backed up
 once, beside itself, as <name>.pretune, before its first change. The answer
@@ -63,9 +65,12 @@ Q3HQ = {"r_picmip": "0", "r_texturebits": "32", "r_colorbits": "32", "r_vertexLi
 # the chip's own compressed format (fxddtex.c, FX_COMPRESS_S3TC_AS_FXT1_HACK).
 # Measured on .124: Quake III demo four 1024x768x32 on 4 chips, 108.0-108.4 fps
 # uncompressed, 114.4/114.9 compressed (+6%). The 3dfx Control Panel's Texture
-# compression row switches the ICD's storage back to full quality without
-# touching these files. (The comment this replaces said "the VSA-100 has FXT1,
-# not the S3TC these ask for" and turned compression off - wrong for our ICD.)
+# compression row (OpenGL tab; "Off - full-quality textures" writes
+# RETROGL_TEXCOMPRESS=0 to HKCU\Environment) makes the ICD store these
+# requests uncompressed again without touching these files - from ICD 0.1.89;
+# 0.1.86, on .124 when this was written, does not read it. (The comment this
+# replaces said "the VSA-100 has FXT1, not the S3TC these ask for" and turned
+# compression off - wrong for our ICD.)
 #
 # Each engine's own switch, read out of its binary on the share (2026-12-15).
 # The names differ, and a name an engine does not have is a line that does
@@ -86,6 +91,13 @@ Q3HQ = {"r_picmip": "0", "r_texturebits": "32", "r_colorbits": "32", "r_vertexLi
 #    engine writes back (it needs ARB_texture_compression and
 #    EXT_texture_compression_s3tc, which our ICD lists), so a tuned file stays
 #    tuned.
+#  NOT here: ioquake3. The desktop's "Quake III Arena" and "Team Arena"
+#    shortcuts start ioquake3.x86.exe on .124 (FLEETGL.BAT switches to retail
+#    quake3.exe only for a Voodoo 2's 3dfxvgl.dll at 800x600 or less), which
+#    keeps its config in %APPDATA%\Quake3\<mod>\q3config.cfg - a file this
+#    script has never tuned - and registers the cvar "0" as well. The
+#    q3config.cfg row is retail quake3.exe 1.32c's: its own "retail 1.32c"
+#    shortcut, and v56k_bench.
 # A None value REMOVES a line: the names an engine does not have, left in its
 # config by the old preset (and by v56k_bench's misspelled fleetres.cfg line).
 TC_ID = {"r_ext_compressed_textures": "1"}

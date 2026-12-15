@@ -2116,6 +2116,11 @@ TEXCOMP_LOGS = {
     # RtCW on .124 before the tune pinned 0 (WolfMP.exe's own default is 1)
     "rtcw_on": ".claude/evidence-refresh/idtech-q3-ja-sof2-rtcw-d3/files_124/"
                "C_Games_ReturnToCastleWolfenstein_Main_rtcwconsole.log",
+    # THE ROW THIS PREVENTS: a bench run of 2026-12-15 under the misspelled
+    # pin, while an earlier A/B had left "1" in q3config.cfg - 114.5 fps,
+    # compressed, labelled like every uncompressed row
+    "q3_on_unpinned": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/matrix_noaa/aborted_compressed/"
+                      "q3_warm/quake3-retrogl_1024x768_32_cfg5.log",
 }
 
 
@@ -2197,6 +2202,9 @@ def test_a_row_whose_log_shows_other_texture_compression_is_refused(bench):
     rt.cvars = {"r_ext_compressed_textures": "1"}
     assert rt.verify_texcomp(on_rt) is None
     assert "disabled" in rt.verify_texcomp(off_rt)                     # a knob that did not take
+    unpinned = _texcomp_log("q3_on_unpinned")
+    assert "114.5 fps" in unpinned and "...using GL_S3_s3tc" in unpinned
+    assert "enabled" in bench.Quake3().verify_texcomp(unpinned)        # refused now
     two = "compressed textures: enabled\r\nRE_Shutdown( 0 )\r\ncompressed textures: disabled\r\n"
     assert bench.texcomp_logged(two) == "disabled"
     assert "unknown" in q3.verify_texcomp("GL_RENDERER: Mesa Glide v0.62\r\n")
@@ -2224,13 +2232,16 @@ def test_cfg_helpers_never_confuse_the_two_spellings(bench):
 
 class _CfgBox:
     """An agent over an in-memory file table: every call recorded in order,
-    uploads to `drop` lost (an upload that does not land)."""
+    uploads to `drop` lost (an upload that does not land), files in
+    `unreadable` there but never handed over (DOWNLOAD fails; Box.download
+    then answers None, exactly as for a missing file)."""
     def __init__(self, files=None, ip="10.0.0.9"):
         self.files, self.ip, self.drop, self.calls = dict(files or {}), ip, None, []
+        self.unreadable = set()
 
     async def download(self, path):
         self.calls.append(("download", path))
-        return self.files.get(path)
+        return None if path in self.unreadable else self.files.get(path)
 
     async def upload(self, path, data):
         self.calls.append(("upload", path))
@@ -2239,6 +2250,10 @@ class _CfgBox:
 
     async def exec_(self, cmd, timeout=90):
         self.calls.append(("exec", cmd))
+        m = re.search(r'if exist "([^"]+)" \(echo TEXCOMP-CFG-PRESENT\)', cmd)
+        if m:   # the pin's own existence probe, answered from the file table
+            there = m.group(1) in self.files or m.group(1) in self.unreadable
+            return "TEXCOMP-CFG-PRESENT\r\n" if there else "TEXCOMP-CFG-ABSENT\r\n"
         return "Y"
 
     async def text(self, cmd, timeout=60):
@@ -2247,11 +2262,12 @@ class _CfgBox:
 
 
 def test_a_run_puts_the_boxs_own_texture_compression_back(bench):
-    """The cvar is ARCHIVE: at quit the engine writes the run's pinned 0 into
-    q3config.cfg, which would undo the user's compressed default after every
-    bench. prepare() keeps the box's line before anything else touches the
-    box; cleanup() puts it back, changes nothing else the engine wrote, and
-    reads it back."""
+    """The cvar is ARCHIVE: the engine writes the run's pinned 0 into
+    q3config.cfg on its first frame (Com_Frame -> Com_WriteConfiguration,
+    whenever an ARCHIVE cvar changed), which would undo the user's compressed
+    default after every bench. prepare() keeps the box's line before anything
+    else touches the box; cleanup() puts it back, changes nothing else the
+    engine wrote, and reads it back."""
     import asyncio
     bench.TEXCOMP_KEPT.clear()
     q3 = bench.Quake3()
@@ -2263,7 +2279,8 @@ def test_a_run_puts_the_boxs_own_texture_compression_back(bench):
     what = asyncio.run(q3.cleanup(box))
     assert box.files[cfg] == b'seta r_mode "-1"\r\nseta r_ext_compressed_textures "1"\r\nseta r_picmip "0"\r\n'
     assert "back to the box's '1'" in what and "read back" in what
-    # a run the engine did not write (force-killed): nothing to put back, no write
+    # a run that never got its renderer up (Com_WriteConfiguration writes nothing
+    # before com_fullyInitialized): nothing to put back, no write
     uploads = box.calls.count(("upload", cfg))
     asyncio.run(q3.prepare(box, 1024, 768, 32, {}))
     assert "nothing to put back" in asyncio.run(q3.cleanup(box))
@@ -2296,7 +2313,7 @@ def test_a_line_the_box_did_not_have_is_removed_again(bench):
     assert box.calls[0] == ("download", cfg)
     pinned = box.files[cfg]
     assert b'r_glDriver "3dfxogl"' in pinned
-    box.files[cfg] = pinned + b'seta r_ext_compressed_textures "0"\r\n'      # written at quit
+    box.files[cfg] = pinned + b'seta r_ext_compressed_textures "0"\r\n'      # saved once the engine was up
     what = asyncio.run(rt.cleanup(box))
     assert box.files[cfg] == pinned and "removed again" in what
     # absent before and after: nothing to do
@@ -2325,7 +2342,10 @@ def test_every_caller_of_a_pinned_title_puts_the_value_back(bench):
     assert run.index("await graceful_kill(box, title.proc)\n    except") < \
         run.index('cleanup = getattr(title, "cleanup", None)') < run.index("    if not parsed:\n")
     shots = _load("v56k_shots")
-    assert issubclass(shots.Q3Shot, shots.bench._TexCompPin)
+    for cls in (shots.Q3Shot, shots.RTCWShot):
+        assert issubclass(cls, shots.bench._TexCompPin), cls
+        prep = inspect.getsource(cls.prepare if cls is shots.RTCWShot else shots.bench.Quake3.prepare)
+        assert prep.index("await self.keep_texcomp(box)") < prep.index("await box.upload("), cls
     cap = inspect.getsource(shots.ShotTitle.capture)
     assert cap.count("await self._put_back(box)") == 2                 # the run and the failed launch
     assert cap.index("await self._run(box, timeout)") < cap.index("await self._put_back(box)")
@@ -2336,10 +2356,146 @@ def test_every_caller_of_a_pinned_title_puts_the_value_back(bench):
 
 def test_the_bench_puts_back_the_files_v56k_tune_tunes(bench):
     """The two tools must name the same file: the tune asks for compression
-    there, the bench pins its rows off and restores exactly that file."""
+    there, the bench pins its rows off and restores exactly that file. The
+    RtCW capture of v56k_shots (WolfSP.exe) restores the SP config."""
     tune = _load("v56k_tune")
     rows = {p.lower(): w for p, w in tune.TUNING}
-    for t in (bench.Quake3(), bench.RTCW()):
+    shots = _load("v56k_shots")
+    for t in (bench.Quake3(), bench.RTCW(), shots.RTCWShot()):
         assert t.texcomp_cfg.lower() in rows, t.texcomp_cfg
         assert rows[t.texcomp_cfg.lower()]["r_ext_compressed_textures"] == "1"
     assert bench.TEXCOMP_BENCH == "0"
+    # what each engine registers when no line sets it, read out of the binaries
+    # (2026-12-15): quake3.exe "0", WolfMP.exe and WolfSP.exe "1"
+    assert (bench.Quake3().texcomp_default, bench.RTCW().texcomp_default,
+            shots.RTCWShot().texcomp_default) == ("0", "1", "1")
+
+
+def test_a_config_that_is_there_but_cannot_be_read_is_never_taken_for_no_line(bench):
+    """Box.download answers None for a missing file AND for one the agent could
+    not read. Only the first is 'no line': a guessed 'no line' put back would
+    delete the box's own value - compression OFF for quake3.exe, whose default
+    is "0". So the pin asks whether the file exists before it believes a None,
+    when it keeps the value and after the run, and a cell whose value it could
+    not keep does not run."""
+    import asyncio
+    bench.TEXCOMP_KEPT.clear()
+    q3 = bench.Quake3()
+    cfg = q3.texcomp_cfg
+    box = _CfgBox({cfg: b'seta r_ext_compressed_textures "1"\r\n'})
+    box.unreadable.add(cfg)
+    with pytest.raises(RuntimeError, match="could not be read"):
+        asyncio.run(q3.keep_texcomp(box))
+    assert q3._texcomp_key(box) not in bench.TEXCOMP_KEPT                 # nothing guessed
+    with pytest.raises(RuntimeError):
+        asyncio.run(q3.prepare(box, 1024, 768, 32, {}))
+    assert not [c for c in box.calls if c[0] == "upload"], "nothing staged for a cell it cannot undo"
+    # kept while readable, unreadable after the run: said - never 'absent'
+    box.unreadable.clear()
+    asyncio.run(q3.keep_texcomp(box))
+    box.unreadable.add(cfg)
+    with pytest.raises(RuntimeError, match="could not be read after the run"):
+        asyncio.run(q3.cleanup(box))
+    # really absent, before and after: no line kept, nothing to put back, no write
+    bench.TEXCOMP_KEPT.clear()
+    gone = _CfgBox({})
+    asyncio.run(q3.keep_texcomp(gone))
+    assert bench.TEXCOMP_KEPT[q3._texcomp_key(gone)] is None
+    assert asyncio.run(q3.put_back_texcomp(gone)) == (
+        False, "q3config.cfg: absent before and after the run - nothing to put back")
+    assert not [c for c in gone.calls if c[0] == "upload"]
+
+
+def test_the_keep_says_what_the_box_asks_for_and_says_uncompressed_loudly(bench, capsys):
+    """The box's own value is logged once, when it is kept. An UNCOMPRESSED
+    box is said with the fix: one nobody re-tuned since 2026-12-15, or one an
+    earlier run left on its pin (an agent that died mid-cell) - this process
+    cannot tell which, and the cell's put-back would keep that value."""
+    import asyncio
+    bench.TEXCOMP_KEPT.clear()
+    q3, rt = bench.Quake3(), bench.RTCW()
+    box = _CfgBox({q3.texcomp_cfg: b'seta r_ext_compressed_textures "1"\r\n',
+                   rt.texcomp_cfg: b'seta r_picmip "0"\r\n'})
+    asyncio.run(q3.keep_texcomp(box))
+    asyncio.run(rt.keep_texcomp(box))
+    out = capsys.readouterr().out
+    assert "q3config.cfg: the box asks for r_ext_compressed_textures '1' - kept" in out
+    assert "wolfconfig_mp.cfg: no r_ext_compressed_textures line (the engine's own default, '1')" in out
+    assert "UNCOMPRESSED" not in out
+    for files in ({q3.texcomp_cfg: b'seta r_ext_compressed_textures "0"\r\n'},   # a pin left behind
+                  {}):                                                          # quake3.exe's default
+        bench.TEXCOMP_KEPT.clear()
+        stale = _CfgBox(files)
+        asyncio.run(q3.keep_texcomp(stale))
+        out = capsys.readouterr().out
+        assert "!! that is UNCOMPRESSED" in out and "re-run v56k_tune.py" in out, files
+        calls = len(stale.calls)
+        asyncio.run(q3.keep_texcomp(stale))                     # once per process and config
+        assert len(stale.calls) == calls and capsys.readouterr().out == ""
+
+
+def test_put_back_says_whether_it_changed_anything(bench):
+    """The loop's second look after run_one's cleanup is one read and says
+    nothing; only a put-back that changed the file - a run whose cleanup was
+    never reached - is logged."""
+    import asyncio
+    bench.TEXCOMP_KEPT.clear()
+    q3 = bench.Quake3()
+    cfg = q3.texcomp_cfg
+    assert asyncio.run(q3.put_back_texcomp(_CfgBox({cfg: b"x"})))[0] is False   # nothing kept
+    box = _CfgBox({cfg: b'seta r_ext_compressed_textures "1"\r\n'})
+    asyncio.run(q3.prepare(box, 1024, 768, 32, {}))
+    assert asyncio.run(q3.put_back_texcomp(box)) == (
+        False, "q3config.cfg: r_ext_compressed_textures '1' is the box's own - nothing to put back")
+    box.files[cfg] = b'seta r_ext_compressed_textures "0"\r\n'     # a run nobody cleaned up after
+    changed, what = asyncio.run(q3.put_back_texcomp(box))
+    assert changed is True and "back to the box's '1'" in what
+    assert box.files[cfg] == b'seta r_ext_compressed_textures "1"\r\n'
+    uploads = box.calls.count(("upload", cfg))
+    assert asyncio.run(q3.put_back_texcomp(box))[0] is False
+    assert box.calls.count(("upload", cfg)) == uploads
+
+
+def test_texture_compression_goes_back_after_every_cell_from_the_loop(bench):
+    """run_one's cleanup is not reached when the launch or the run raised, or
+    the game would not die - and the engine has saved the pin by then (its
+    first frame). So the campaign loop puts it back after EVERY cell, like an
+    --ini knob, before the board and agent checks that can end the campaign,
+    and says a failure without stopping."""
+    import inspect
+    src = inspect.getsource(bench.amain)
+    loop = src[src.index("for i, (t, w, h, d, c) in enumerate(matrix, 1):"):]
+    pb = loop.index('put_back = getattr(t, "put_back_texcomp", None)')
+    assert loop.index("append_row(csv_path, row)\n\n        # An --ini knob") < pb
+    assert pb < loop.index("health = await board_alive(box)") < loop.index("return 4")
+    assert pb < loop.index("AGENT IS NOT ANSWERING - stopping the campaign here.")
+    block = loop[pb:loop.index("health = await board_alive(box)")]
+    assert "changed, what = await put_back(box)" in block and "if changed:" in block
+    assert "TEXTURE COMPRESSION NOT PUT BACK" in block
+    assert not re.search(r"(?m)^\s*return\b", block), "a failed put-back never ends the campaign"
+    # the run_one hook stays: right after the kill is when the game has gone
+    run = inspect.getsource(bench.run_one)
+    assert 'cleanup = getattr(title, "cleanup", None)' in run
+
+
+def test_the_rtcw_capture_pins_it_too_and_puts_wolfconfig_back(bench):
+    """v56k_shots' RtCW capture runs WolfSP.exe, which reads main\\wolfconfig.cfg -
+    compressed on the box since 2026-12-15, and WolfSP.exe's default too. Left
+    alone, its shots would be compressed beside uncompressed Quake III shots and
+    fps rows. Pinned on its command line like the fps lane, kept before the
+    run, put back after it."""
+    import asyncio
+    shots = _load("v56k_shots")
+    sb = shots.bench
+    t = shots.RTCWShot()
+    assert isinstance(t, sb._TexCompPin) and t.cleanup.__func__ is sb._TexCompPin.cleanup
+    bat = t.launch_bat(1024, 768, 32, {})
+    assert _sets(bat, "r_ext_compressed_textures") == ["0"]
+    assert bat.index("r_ext_compressed_textures") < bat.index("+exec v56kshot.cfg")
+    sb.TEXCOMP_KEPT.clear()
+    box = _CfgBox({t.texcomp_cfg: b'seta r_ext_compressed_textures "1"\r\nseta r_mode "6"\r\n'})
+    asyncio.run(t.prepare(box, 1024, 768, 32, {}))
+    assert box.calls[0] == ("download", t.texcomp_cfg), "kept before anything is staged"
+    box.files[t.texcomp_cfg] = b'seta r_ext_compressed_textures "0"\r\nseta r_mode "6"\r\n'
+    assert "back to the box's '1'" in asyncio.run(t.cleanup(box))
+    assert box.files[t.texcomp_cfg] == b'seta r_ext_compressed_textures "1"\r\nseta r_mode "6"\r\n'

@@ -139,8 +139,9 @@ async def main_async(a):
         log("agent back")
 
     # The run pinned r_ext_compressed_textures 0 (v56k_bench._TexCompPin) and
-    # the engine writes that into q3config.cfg at quit; the box's own value
-    # (compressed since 2026-12-15) goes back now that the game has gone.
+    # the engine saved that in q3config.cfg on its first frame - so even a run
+    # that took the agent down left it there; the box's own value (compressed
+    # since 2026-12-15) goes back now that the game has gone.
     try:
         log(f"  {await t.cleanup(box)}")
     except Exception as e:

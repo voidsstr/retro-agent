@@ -202,10 +202,10 @@ class ShotTitle:
 
     async def _put_back(self, box):
         """A title whose launch half changed the box's own settings puts them
-        back once the game has gone: Quake III's run pins
-        r_ext_compressed_textures 0 and the engine writes that into
-        q3config.cfg at quit - the box's own value is compressed
-        (v56k_bench._TexCompPin). Said loudly when it fails."""
+        back once the game has gone: the Quake III and RtCW captures pin
+        r_ext_compressed_textures 0, like the fps rows, and the engine saves
+        that in its config on its first frame - the box's own value is
+        compressed (v56k_bench._TexCompPin). Said loudly when it fails."""
         cleanup = getattr(self, "cleanup", None)
         if cleanup is None:
             return
@@ -336,8 +336,16 @@ class Q2Shot(ShotTitle, bench.Quake2):
         ])
 
 
-class RTCWShot(ShotTitle):
+class RTCWShot(ShotTitle, bench._TexCompPin):
     """Return to Castle Wolfenstein.
+
+    Texture compression is pinned off, as on every fps row and every Quake III
+    capture (v56k_bench._TexCompPin): WolfSP.exe reads the box's
+    main\\wolfconfig.cfg, which v56k_tune.py sets compressed since 2026-12-15
+    (and WolfSP.exe's own default is compressed too), so a capture left to the
+    box would not be the uncompressed image the reviews and our rows show.
+    The engine saves the pin in that file, so capture() puts the box's own
+    line back afterwards.
 
     TWO engine limits decide the whole shape of this one, and both are real:
 
@@ -367,6 +375,10 @@ class RTCWShot(ShotTitle):
         self.jpeg = jpeg
         self.cfg = rf"{root}\main\v56kshot.cfg"
         self.bat = rf"{root}\V56KSHOT.BAT"
+        # WolfSP.exe's own config (fs_homepath is the root), the one v56k_tune.py
+        # tunes; WolfSP.exe registers the cvar "1" (ARCHIVE|LATCH)
+        self.texcomp_cfg = rf"{root}\main\wolfconfig.cfg"
+        self.texcomp_default = "1"
 
     def supports(self, w, h, depth):
         if (w, h) not in IDTECH3_MODES:
@@ -400,11 +412,13 @@ class RTCWShot(ShotTitle):
              f'+set r_glDriver 3dfxogl +set r_mode {mode} '
              f'+set r_colorbits {depth} +set r_texturebits {depth} '
              f'+set r_depthbits {zbits} +set r_fullscreen 1 +set r_picmip 0 '
+             f'+set {bench.TEXCOMP_CVAR} {self.texcomp()} '
              f'+set sv_cheats 1 +exec v56kshot.cfg'),
         ]
         return "\r\n".join(lines) + "\r\n"
 
     async def prepare(self, box, w, h, depth, env):
+        await self.keep_texcomp(box)      # the box's own value first, before any run
         await box.upload(self.cfg, self.shot_cfg())
         await box.upload(self.bat, self.launch_bat(w, h, depth, env))
 
