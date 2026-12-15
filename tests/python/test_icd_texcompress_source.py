@@ -61,6 +61,7 @@ NATIVE = ROOT / "tests" / "native"
 PIN = NATIVE / "fxtexcomp_pin.h"
 NATIVE_TEST = NATIVE / "test_icd_texcompress.c"
 BASELINE = "64f9764"          # ICD 0.1.86, the last build with the two old blocks
+BASELINE_0191 = "841ae17"     # ICD 0.1.91, the decision force keeps as fxtc_compressed()
 
 # the panel's own check of an environment row (tests/python/test_3dfxctl_settings.py)
 ENV_READ = r'\bgetenv\s*\(\s*"{}"'
@@ -484,7 +485,6 @@ def _drop_src_shortcuts(body):
             return "".join(out)
         start = i + m.start()
         out.append(body[i:start])
-        j = body.index(")", start)
         depth = 1                       # the condition's own parentheses
         k = body.index("(", start) + 1
         while depth:
@@ -507,6 +507,27 @@ _T_NAMES = {"T_ARGB8888": "argb8888", "T_RGB565": "rgb565", "T_ARGB4444": "argb4
             "T_AL88": "al88", "T_RGB_DXT1": "rgb_dxt1", "T_RGBA_DXT1": "rgba_dxt1",
             "T_RGBA_DXT3": "rgba_dxt3", "T_RGBA_DXT5": "rgba_dxt5", "T_RGB_FXT1": "rgb_fxt1",
             "T_RGBA_FXT1": "rgba_fxt1"}
+
+
+def test_the_0191_decision_is_kept_intact_as_fxtc_compressed():
+    """fxtc_compressed() - what fxtc_teximage() answers in every mode but
+    force, and with no force input - is 0.1.91's fxtc_teximage() body (fork
+    841ae17) statement for statement; the only new lines zero the force fields"""
+    r = subprocess.run(["git", "-C", str(_repo()), "show", BASELINE_0191 + ":src/mesa/drivers/glide/fxtexcomp.h"],
+                       capture_output=True, text=True, encoding="latin-1")
+    if r.returncode != 0:
+        pytest.skip(f"{_repo()} has no commit {BASELINE_0191}: the 0.1.91 decision is NOT compared")
+    old = _function(_strip_comments(r.stdout), "fxtc_teximage")
+    new = _function(_header(), "fxtc_compressed")
+    new = re.sub(r"\n\s*s\.(forced|fkept|why|unforce|mark) = 0;", "", new)
+    norm = lambda t: re.sub(r"\s+", " ", t).strip()
+    assert norm(new) == norm(old), (norm(old), norm(new))
+    # and fxtc_teximage() returns it untouched outside force
+    dec = _function(_header(), "fxtc_teximage")
+    assert re.search(r"fxtc_store s = fxtc_compressed\(mode, f, s3tc_as_fxt1, tc_napalm\);", dec)
+    first = dec.index("if (mode != FXTC_FORCE || !lv)\n      return s;")
+    assert "s." not in dec[:first].split("fxtc_compressed(", 1)[1].split(";", 1)[1], \
+        "nothing touches the answer before the force-mode return"
 
 
 def test_the_native_texel_format_model_is_choose_texture_format():
