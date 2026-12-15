@@ -31,14 +31,19 @@
  *  8. TEXTURE COMPRESSION (2026-12-15, panel 2.2.0; the user: "default to
  *     compressed, but allow me to change it"): one OpenGL-tab choice,
  *     RETROGL_TEXCOMPRESS in the user environment, read by our ICD alone -
- *     absent = the game decides (Quake III 1024x768x32 114.9 fps compressed),
- *     "0" = full-quality textures (108.2); no value forces it on. Maximum
- *     quality turns it off, speed and the defaults leave it to the game. The
- *     table keeps each tab's groups together and new ids go last; every
- *     preset value is one its row offers, and "Driver defaults" deletes
- *     every stored value. A row only the ICD reads is judged against the
- *     installed ICD: one that does not carry the name (0.1.86 on .124) ignores
- *     it, and the panel says so - an unread ICD proves nothing.
+ *     absent = the game decides (Quake III 1.32c 1024x768x32 on ICD 0.1.89:
+ *     116.7 fps compressed), "0" = full-quality textures (109.7); no value
+ *     forces it on. Its help states each game's OWN default (Quake III, its
+ *     desktop ioquake3 included, does not ask) and never one box's configs.
+ *     Maximum quality turns it off, speed and the defaults leave it to the
+ *     game. The table keeps each tab's groups together and new ids go last;
+ *     every preset value is one its row offers, and "Driver defaults" deletes
+ *     every stored value. A row only the ICD reads is judged against each
+ *     installed ICD (the system one and every game-local copy): one that does
+ *     not carry the name as a whole C string (0.1.86 on .124) ignores it, and
+ *     the panel says so - a log line that merely mentions the name does not
+ *     count, an unread ICD proves nothing, and Apply warns only for a value it
+ *     WROTE (a deletion is the default an old ICD already has).
  */
 #include <stdio.h>
 #include <string.h>
@@ -486,14 +491,38 @@ TEST(t_texture_compression_is_an_icd_environment_choice_on_the_opengl_tab)
     /* nothing forces compression on: no choice writes anything but "0" */
     for (c = r->choices; c && c->label; c++)
         CHECK(c->value == NULL || strcmp(c->value, "0") == 0, "a choice writes another value");
-    /* the help says what it costs, measured, and who asks for it */
-    CHECK(strstr(r->help, "114.9") && strstr(r->help, "108.2"), "help: the measured fps");
-    CHECK(strstr(r->help, "1024x768x32") != NULL, "help: the measured mode");
+    /* the help says what it costs, measured on the ICD that reads the row (0.1.89,
+     * perf_1215/icd089: 116.7 / 109.7 - not 0.1.86's 114.9 / 108.2, which no
+     * build that reads this row produced) */
+    CHECK(strstr(r->help, "116.7") && strstr(r->help, "109.7"), "help: the measured fps");
+    CHECK(strstr(r->help, "0.1.89") != NULL, "help: which ICD measured it");
+    CHECK(!strstr(r->help, "114.9") && !strstr(r->help, "108.2"), "help: 0.1.86's numbers");
+    CHECK(strstr(r->help, "Quake III 1.32c") && strstr(r->help, "1024x768x32"),
+          "help: the measured game and mode");
     CHECK(strstr(r->help, "full quality") != NULL, "help: what Off gives");
-    CHECK(strstr(r->help, "softer") != NULL, "help: what compression costs");
-    CHECK(strstr(r->help, "Quake III") && strstr(r->help, "Return to Castle Wolfenstein") &&
-          strstr(r->help, "Jedi Academy") && strstr(r->help, "Soldier of Fortune II"),
-          "help: the games that ask for compression");
+    /* FXT1 is lossy - a property of the format. How it LOOKS was never measured
+     * (no matched screenshots), so the help claims nothing about it */
+    CHECK(strstr(r->help, "lossy") != NULL, "help: what compression costs");
+    CHECK(!strstr(r->help, "softer"), "help: an unmeasured visual claim");
+    /* who asks: each game's OWN default, conditionally - never one box's tuned
+     * configs. On .124 RtCW ran uncompressed (its config tuned to 0) while the
+     * 2.2.0 help said "on this box ... Return to Castle Wolfenstein ... ask" */
+    CHECK(!strstr(r->help, "this box"), "help: a claim about one box's configs");
+    CHECK(strstr(r->help, "Only a game that asks is affected") != NULL,
+          "help: conditional on the game asking");
+    CHECK(strstr(r->help, "by their own defaults") != NULL, "help: says the list is defaults");
+    CHECK(strstr(r->help, "saved settings can change that") != NULL,
+          "help: a game's config can change the default");
+    /* Quake III does NOT ask by default - the desktop icon (ioquake3) included:
+     * the title that measured +6% stays uncompressed from its own icon */
+    {
+        const char *q3 = strstr(r->help, "Quake III - its desktop icon too - and SoF II single "
+                                         "player do not");
+        const char *asks = strstr(r->help, "Jedi Academy, Return to Castle Wolfenstein and SoF "
+                                           "II multiplayer ask");
+        CHECK(q3 != NULL, "help: Quake III and SoF II single player do not ask");
+        CHECK(asks != NULL, "help: the games that ask by default");
+    }
     /* ids: unique (t_table_is_well_formed), in our lane's range, and the rows
      * that were there keep their numbers - new ids go last */
     CHECK(CTL_ID_GL_TEXCOMPRESS < CTL_ID_V_CLOCK, "an our-stack id in the vintage range");
@@ -571,13 +600,27 @@ TEST(t_presets_offer_only_a_rows_own_values_and_defaults_clear_every_value)
                CTL_PRESET_KEEP);
 }
 
-/* the strings an ICD image carries, as in the DLL's .rdata (NULs between them) */
+/* the strings an ICD image carries, as in the DLL's .rdata (NULs between them).
+ * img_new is shaped like the real 0.1.89 (d1bcbea3): the getenv literal AND two
+ * log formats that mention the name ("texcompress: RETROGL_TEXCOMPRESS=%s%s",
+ * "...totals: RETROGL_TEXCOMPRESS=%s"), and FX_LOD_BIAS right after binary data
+ * - in both real builds FX_TRACE_TEX and MESA_CODEGEN sit right after a pointer
+ * table whose last byte is 0x63 'c'. */
 static const char img_0186[] =
     "MZ\x90\0\x03\0junk\0FX_GAMMA\0FX_DITHER\0\xff\xfe" "FX_LOD_BIAS\0FX_GLIDE_SWAPINTERVAL\0"
     "1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.86]\0RETROGL_TEXCOMPRES\0tail";
 static const char img_new[] =
     "MZ\x90\0\x03\0junk\0FX_GAMMA\0FX_DITHER\0\xff\xfe" "FX_LOD_BIAS\0FX_GLIDE_SWAPINTERVAL\0"
-    "1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.89]\0RETROGL_TEXCOMPRESS";
+    "1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.89]\0texcompress: RETROGL_TEXCOMPRESS=%s%s (fxtexcomp.h)\0"
+    "texcompress totals: RETROGL_TEXCOMPRESS=%s: %lu glTexImage level(s)\0"
+    "RETROGL_EAGER_TEX\0RETROGL_TEXCOMPRESS\0fxSetupShadowReset";
+/* the same image from a build that dropped getenv("RETROGL_TEXCOMPRESS") but kept
+ * both log lines: the literal is gone, the mentions are not */
+static const char img_logonly[] =
+    "MZ\x90\0\x03\0junk\0FX_GAMMA\0FX_DITHER\0\xff\xfe" "FX_LOD_BIAS\0FX_GLIDE_SWAPINTERVAL\0"
+    "1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.90]\0texcompress: RETROGL_TEXCOMPRESS=%s%s (fxtexcomp.h)\0"
+    "texcompress totals: RETROGL_TEXCOMPRESS=%s: %lu glTexImage level(s)\0"
+    "RETROGL_EAGER_TEX\0fxSetupShadowReset";
 
 TEST(t_a_row_only_the_icd_reads_is_judged_against_the_installed_icd)
 {
@@ -595,21 +638,56 @@ TEST(t_a_row_only_the_icd_reads_is_judged_against_the_installed_icd)
     CHECK(!ctl_icd_only(ctl_row_by_id(CTL_ID_VSYNC)), "vsync judged");
     CHECK(!ctl_icd_only(ctl_row_by_id(CTL_ID_AA)), "the SLI/AA row judged");
     CHECK(!ctl_icd_only(NULL), "NULL row");
-    /* the name is found anywhere, NULs or not; a prefix is not the name */
+    /* the name counts as a WHOLE C STRING: the name, then its NUL inside the image */
     CHECK(ctl_icd_names(ctl_row_by_id(CTL_ID_GL_GAMMA), img_0186, n86), "FX_GAMMA in 0.1.86");
-    CHECK(ctl_icd_names(ctl_row_by_id(CTL_ID_GL_LODBIAS), img_0186, n86), "FX_LOD_BIAS after 0xff");
     CHECK(!ctl_icd_names(tc, img_0186, n86), "RETROGL_TEXCOMPRES (a prefix) taken for the name");
-    CHECK(ctl_icd_names(tc, img_new, nnew), "the name as the image's last bytes");
-    CHECK(!ctl_icd_names(tc, img_new, nnew - 1), "a name cut by the image's end");
+    CHECK(ctl_icd_names(tc, img_new, nnew), "the getenv literal");
     CHECK(!ctl_icd_names(tc, NULL, 100), "no image");
     CHECK(!ctl_icd_names(tc, img_new, 5), "an image shorter than the name");
+    /* a name that only a LOG LINE mentions is not read: 0.1.89 carries the name in
+     * two log formats, followed by '=' - a build that dropped the getenv but kept
+     * them must be said to ignore the row (the reviewer's case, 2026-12-15) */
+    CHECK(!ctl_icd_names(tc, img_logonly, sizeof img_logonly - 1),
+          "a name only log lines mention taken for a getenv");
+    {
+        static const char log1[] = "x\0texcompress: RETROGL_TEXCOMPRESS=%s%s (fxtexcomp.h)\0y";
+        static const char log2[] = "x\0texcompress totals: RETROGL_TEXCOMPRESS=%s: n\0y";
+        static const char spaced[] = "x\0RETROGL_TEXCOMPRESS \0y";
+        CHECK(!ctl_icd_names(tc, log1, sizeof log1 - 1), "the context-creation log line");
+        CHECK(!ctl_icd_names(tc, log2, sizeof log2 - 1), "the totals log line");
+        CHECK(!ctl_icd_names(tc, spaced, sizeof spaced - 1), "the name with a blank after it");
+    }
+    /* the NUL must be INSIDE the image: a name cut by the image's end is no string */
+    {
+        static const char tail[] = "junk\0RETROGL_TEXCOMPRESS";          /* no NUL after */
+        static const char tailnul[] = "junk\0RETROGL_TEXCOMPRESS\0";
+        CHECK(!ctl_icd_names(tc, tail, sizeof tail - 1), "a name the image's end cuts off");
+        CHECK(ctl_icd_names(tc, tailnul, sizeof tailnul - 1), "a name ending at the last byte");
+        /* img_new without its last bytes: the literal is cut before its NUL */
+        CHECK(!ctl_icd_names(tc, img_new, nnew - (sizeof "fxSetupShadowReset" - 1) - 1),
+              "the literal cut before its NUL");
+    }
+    /* the byte BEFORE is not judged, deliberately: a genuine literal can follow any
+     * data (measured: FX_TRACE_TEX and MESA_CODEGEN follow a pointer table ending in
+     * 0x63 'c' in both 0.1.86 and 0.1.89). So after binary data it counts - and so,
+     * accepted, does a longer name ending in ours (no such name is in either build) */
+    CHECK(ctl_icd_names(ctl_row_by_id(CTL_ID_GL_LODBIAS), img_0186, n86), "FX_LOD_BIAS after 0xfe");
+    {
+        static const char ptr[] = "\x12\xbe\x4a\x63RETROGL_TEXCOMPRESS\0fxSet";
+        static const char longer[] = "\0MY_RETROGL_TEXCOMPRESS\0";
+        CHECK(ctl_icd_names(tc, ptr, sizeof ptr - 1), "a literal right after a pointer table");
+        CHECK(ctl_icd_names(tc, longer, sizeof longer - 1), "the before-byte rule changed: "
+              "re-measure both DLLs before judging it");
+    }
     /* a triple row needs every name */
     {
-        static const char rgb[] = "SSTH3_RGAMMA\0SSTH3_GGAMMA\0SSTH3_BGAMMA";
-        static const char rg[] = "SSTH3_RGAMMA\0SSTH3_GGAMMA\0SSTH3_XGAMMA";
+        static const char rgb[] = "SSTH3_RGAMMA\0SSTH3_GGAMMA\0SSTH3_BGAMMA\0";
+        static const char rg[] = "SSTH3_RGAMMA\0SSTH3_GGAMMA\0SSTH3_XGAMMA\0";
+        static const char rgcut[] = "SSTH3_RGAMMA\0SSTH3_GGAMMA\0SSTH3_BGAMMA";
         const ctl_row *g = ctl_row_by_id(CTL_ID_GLIDE_GAMMA);
         CHECK(ctl_icd_names(g, rgb, sizeof rgb - 1), "all three names");
         CHECK(!ctl_icd_names(g, rg, sizeof rg - 1), "two of three names");
+        CHECK(!ctl_icd_names(g, rgcut, sizeof rgcut - 1), "the third name cut by the end");
     }
     /* what .124 shows: ICD 0.1.86 ignores exactly the new row; a build that reads it
      * ignores nothing */
@@ -628,6 +706,38 @@ TEST(t_a_row_only_the_icd_reads_is_judged_against_the_installed_icd)
     /* a Glide-read row is never judged, whatever the ICD carries */
     CHECK(!ctl_icd_ignores(ctl_row_by_id(CTL_ID_QUEUE), 1, 0), "the frame queue judged");
     CHECK(!ctl_icd_ignores(ctl_row_by_id(CTL_ID_NO_PLUGIN), 1, 0), "a Glide-only row judged");
+}
+
+/* Apply's [WARN] after an [OK] (3dfxctl.c apply_all, for the system ICD and each
+ * game-local copy): only when it WROTE a value an ICD ignores. "Game decides" and
+ * the Driver defaults / Maximum speed presets DELETE the value - the default an
+ * ICD without the reader already gives - and the 2.2.0 build warned there too, a
+ * false alarm right after a correct [OK] (review 2026-12-15). */
+TEST(t_apply_warns_only_for_a_value_it_wrote)
+{
+    const ctl_row *tc = ctl_row_by_id(CTL_ID_GL_TEXCOMPRESS);
+    CHECK(ctl_icd_warn(tc, 1, 0, "0"), "Off written to an ICD that ignores it: no warning");
+    CHECK(!ctl_icd_warn(tc, 1, 0, NULL), "a deletion warned about");
+    CHECK(ctl_icd_ignores(tc, 1, 0), "the deletion case is still an ICD that ignores the row");
+    CHECK(!ctl_icd_warn(tc, 1, 1, "0"), "warned though the ICD reads it");
+    CHECK(!ctl_icd_warn(tc, 0, 0, "0"), "warned about an ICD that was never read");
+    CHECK(!ctl_icd_warn(ctl_row_by_id(CTL_ID_QUEUE), 1, 0, "2"), "warned about a Glide-read row");
+    CHECK(!ctl_icd_warn(NULL, 1, 0, "0"), "NULL row");
+    /* every preset that leaves it to the game deletes it - so none of them warns */
+    {
+        char buf[8];
+        const char *v = "x";
+        CHECK_EQ_I(ctl_preset_value(CTL_PRESET_DEFAULTS, CTL_ID_GL_TEXCOMPRESS, 4, &v, buf,
+                                    sizeof buf), CTL_PRESET_SET);
+        CHECK(!ctl_icd_warn(tc, 1, 0, v), "Driver defaults warns on an ICD without the reader");
+        v = "x";
+        CHECK_EQ_I(ctl_preset_value(CTL_PRESET_SPEED, CTL_ID_GL_TEXCOMPRESS, 4, &v, buf,
+                                    sizeof buf), CTL_PRESET_SET);
+        CHECK(!ctl_icd_warn(tc, 1, 0, v), "Maximum speed warns on an ICD without the reader");
+        CHECK_EQ_I(ctl_preset_value(CTL_PRESET_QUALITY, CTL_ID_GL_TEXCOMPRESS, 4, &v, buf,
+                                    sizeof buf), CTL_PRESET_SET);
+        CHECK(ctl_icd_warn(tc, 1, 0, v), "Maximum quality writes 0 and must warn");
+    }
 }
 
 MUNIT_MAIN("3dfxctl logic (the 3dfx Control Panel's decisions, true source)",
@@ -649,4 +759,5 @@ MUNIT_MAIN("3dfxctl logic (the 3dfx Control Panel's decisions, true source)",
     RUN(t_the_table_keeps_each_tabs_groups_together);
     RUN(t_presets_offer_only_a_rows_own_values_and_defaults_clear_every_value);
     RUN(t_a_row_only_the_icd_reads_is_judged_against_the_installed_icd);
+    RUN(t_apply_warns_only_for_a_value_it_wrote);
 )

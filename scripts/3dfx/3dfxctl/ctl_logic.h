@@ -30,9 +30,11 @@
  *                 something that was already running (the retro agent's LAUNCH
  *                 or EXEC) keeps that parent's old environment. A name ONLY the
  *                 ICD reads arrives with the ICD build that reads it, so the
- *                 panel also asks the installed ICD (ctl_icd_ignores): a system
- *                 ICD that does not carry the name would ignore it, and the row
- *                 says so instead of letting Apply look like it did something.
+ *                 panel also asks the installed ICDs (ctl_icd_ignores): the
+ *                 system ICD and every game-local copy of ours (retrogl.dll in a
+ *                 game folder) that does not carry the name would ignore it, and
+ *                 the row says which, instead of letting Apply look like it did
+ *                 something.
  *   CTL_ST_DIAG   REG_DWORD under HKLM\SYSTEM\CurrentControlSet\Services\vcrmp\
  *                 Diag - ONLY the four switches the kernel reads without a
  *                 reboot (ctl_diag_name_ok). "Off" deletes the VALUE, never the
@@ -235,7 +237,10 @@ static const ctl_choice ctl_c_lodbias[] = {
  * the first board open): ABSENT = a game's compressed internal format is stored
  * compressed, S3TC/DXTn as FXT1 (0.1.86's storage, the default); "0" = stored
  * as plain GL_RGB/GL_RGBA. There is deliberately no "force it on" value:
- * whether a texture may be compressed is the game's call. */
+ * whether a texture may be compressed is the game's call, and the ICD has no
+ * such mode. So a game that does not ask - Quake III by its own default, the
+ * desktop's ioquake3 included - stays uncompressed under "Game decides"; making
+ * it ask is that game's own config (DEPLOY.md note 2). */
 static const ctl_choice ctl_c_texcompress[] = {
     { "Game decides (default)", NULL },
     { "Off - full-quality textures", "0" },
@@ -370,14 +375,21 @@ static const ctl_row ctl_rows[] = {
       "OpenGL image", "Texture sharpness",
       "A mipmap LOD bias for OpenGL games that set none. Negative is sharper (the classic "
       "3dfx trick against 16-bit softness); too negative shimmers." },
+    /* The help says what each game's OWN default is (read out of its binary and
+     * its first-run config, DEPLOY.md note 2), never what one box's configs say
+     * today: those are tuned and re-tuned (v56k_tune.py), and the panel ships to
+     * every box with our stack. The numbers are ICD 0.1.89's, the first ICD that
+     * reads this row (perf_1215/icd089); the visual cost was not measured, so the
+     * help says what FXT1 is (lossy), not how it looks. */
     { CTL_ID_GL_TEXCOMPRESS, CTL_LANE_VCR, CTL_TAB_GL, CTL_ST_ENV, "RETROGL_TEXCOMPRESS", CTL_K_CHOICE, CTL_WHEN_EXPLORER, CTL_F_R_ICD, ctl_c_texcompress, 0, 0, 0,
       "OpenGL image", "Texture compression",
-      "Whether OpenGL games get the compressed textures they ask for. Compressed textures "
-      "(kept in the card's own FXT1 format) are faster but slightly softer in fine detail - "
-      "Quake III at 1024x768x32: 114.9 fps compressed, 108.2 uncompressed. Off stores them "
-      "uncompressed, at full quality. On this box Quake III (with r_ext_compressed_textures 1), "
-      "Return to Castle Wolfenstein, Jedi Academy and Soldier of Fortune II ask for "
-      "compression." },
+      "Whether OpenGL games get the compressed textures they ask for. A compressed texture is "
+      "stored in the card's own FXT1 format: lossy, and faster - Quake III 1.32c at "
+      "1024x768x32 ran 116.7 fps compressed, 109.7 uncompressed (ICD 0.1.89). Off stores them "
+      "uncompressed, at full quality. Only a game that asks is affected: by their own "
+      "defaults Jedi Academy, Return to Castle Wolfenstein and SoF II multiplayer ask; "
+      "Quake III - its desktop icon too - and SoF II single player do not. A game's saved "
+      "settings can change that." },
     /* Display & 2D */
     { CTL_ID_DESK_REFRESH, CTL_LANE_VCR, CTL_TAB_DISPLAY, CTL_ST_DISPLAY, "", CTL_K_DESK_REFRESH, CTL_WHEN_NOW, 0, NULL, 0, 0, 0,
       "Desktop", "Desktop refresh rate",
@@ -459,14 +471,27 @@ CTL_FN const ctl_row *ctl_row_by_id(int id)
  * looks at - does nothing with an ICD that does not carry its name: the ICD
  * build is older than the setting (RETROGL_TEXCOMPRESS arrived with ICD
  * 0.1.89; the 0.1.86 on .124 names FX_GAMMA, FX_DITHER and FX_LOD_BIAS and not
- * it). A row Glide reads as well still works in every Glide game: not judged. */
+ * it). A row Glide reads as well still works in every Glide game: not judged.
+ * The panel asks the system ICD (OpenGLDrivers\<name>\Dll) AND every copy of our
+ * ICD a game loads by name from its own folder (retrogl.dll: Quake II's
+ * gl_driver, Quake III's r_glDriver) - a game reads what ITS copy reads. */
 CTL_FN int ctl_icd_only(const ctl_row *r)
 {
     return r && r->name && r->lanes == CTL_LANE_VCR && r->store == CTL_ST_ENV &&
            (r->flags & CTL_F_R_ICD) && !(r->flags & CTL_F_R_GLIDE);
 }
 
-/* 1 = the ICD image img[0..len) carries every name of row r ("A|B|C": each) */
+/* 1 = the ICD image img[0..len) carries every name of row r ("A|B|C": each) as
+ * a whole C string: the name, then a NUL inside the image. getenv("NAME")'s
+ * literal is always NUL-terminated; a log line that merely MENTIONS the name is
+ * not - 0.1.89 also carries "texcompress: RETROGL_TEXCOMPRESS=%s%s" and
+ * "...totals: RETROGL_TEXCOMPRESS=%s", and a build that dropped the getenv but
+ * kept those must not count as reading it. The byte BEFORE the name is not
+ * judged, on purpose: the compiler puts a literal wherever the data before it
+ * ends, and in both 0.1.86 and 0.1.89 two of the 49 getenv names
+ * (FX_TRACE_TEX, MESA_CODEGEN) sit right after a pointer table whose last byte
+ * is 0x63 'c', the image base's high byte - a "NUL before" or "no letter
+ * before" rule would report a name the ICD does read as missing. */
 CTL_FN int ctl_icd_names(const ctl_row *r, const char *img, unsigned long len)
 {
     const char *p;
@@ -479,8 +504,8 @@ CTL_FN int ctl_icd_names(const ctl_row *r, const char *img, unsigned long len)
         int found = 0;
         if (!n)
             return 0;
-        for (i = 0; !found && n <= len && i <= len - n; i++)
-            found = img[i] == p[0] && memcmp(img + i, p, n) == 0;
+        for (i = 0; !found && n < len && i < len - n; i++)
+            found = img[i] == p[0] && memcmp(img + i, p, n) == 0 && img[i + n] == 0;
         if (!found)
             return 0;
         if (!bar)
@@ -489,12 +514,21 @@ CTL_FN int ctl_icd_names(const ctl_row *r, const char *img, unsigned long len)
     }
 }
 
-/* 1 = the system ICD would IGNORE row r: r is a row only the ICD reads and the
- * ICD image (icd_read: it was found and read) does not carry its name. No ICD
- * read proves nothing - never "ignores" (a game may bring its own copy). */
+/* 1 = this ICD would IGNORE row r: r is a row only the ICD reads and the ICD
+ * image (icd_read: it was found and read) does not carry its name. No ICD read
+ * proves nothing - never "ignores". */
 CTL_FN int ctl_icd_ignores(const ctl_row *r, int icd_read, int icd_names)
 {
     return icd_read && ctl_icd_only(r) && !icd_names;
+}
+
+/* 1 = Apply follows its [OK] with a [WARN] for this ICD: it WROTE a value
+ * (`written` non-NULL) that the ICD ignores. Deleting the value asks for the
+ * stack's own default, which an ICD without the reader already has - a warning
+ * there would be a false alarm right after a correct [OK]. */
+CTL_FN int ctl_icd_warn(const ctl_row *r, int icd_read, int icd_names, const char *written)
+{
+    return written != NULL && ctl_icd_ignores(r, icd_read, icd_names);
 }
 
 /* ---- the SLI / anti-aliasing configurations -----------------------------------------

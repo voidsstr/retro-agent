@@ -30,6 +30,16 @@ Companion documents:
 5. **Record what ran, on the row** (game md5, driver files by md5, OS, agent,
    renderer string). `v56k_bench.py` does this; `v56k_versions.py` backfills
    older CSVs and marks them retroactive.
+   **The 3dfx Control Panel's environment rows never reach a run** (since
+   2026-12-15): the agent inherits `HKCU\Environment` at logon, so every launch
+   batch STATES them (`BENCH_ENV` in `v56k_bench.py`, held to the panel's table
+   by a test: `FX_GLIDE_SWAPINTERVAL=0`, the rest unset = the stack default).
+   With the panel's Texture compression "Off" inherited, a compressed A/B arm
+   (`--cvar r_ext_compressed_textures=1`) would store uncompressed textures and
+   pass every check - the game logs what it asked for, not what the ICD stored. An A/B
+   on one of them is `--env NAME=VAL` (tagged on the row); `versions.json`
+   `launch_env` records what the batches set. `v56k_shots.py` and
+   `v56k_repro_q3.py` launch with the same `bench_env()`.
 6. **Quiesce before measuring**: AI engine, wallpaper rotator, Windows Update,
    `3dfxMan.exe`, error reporters — and any modal dialog. **A modal that
    appears after a game starts freezes it**: on 2026-09-16 two consecutive
@@ -107,8 +117,9 @@ Companion documents:
       another ICD (Quake III rows of 2026-12-05 logged trilinear, those of
       2026-12-15 bilinear, same renderer string). Every launch also pins our
       ICD's storage to "what the game asks" (`RETROGL_TEXCOMPRESS` removed from
-      the game's environment): a game inherits the AGENT's environment from its
-      start, not the panel's current value. `--cvar NAME=V` and `--env` replace
+      the game's environment - `ICD_ENV_PINS`, carried by `BENCH_ENV`, rule 5):
+      a game inherits the AGENT's environment from its start, not the panel's
+      current value. `--cvar NAME=V` and `--env` replace
       a pin and are tagged on the row; a knob equal to the pin is no knob.
       `v56k_shots.py` captures with the same pins, so a picture shows what the
       rows measured.

@@ -1983,6 +1983,81 @@ def test_the_resume_key_carries_the_ab_knobs(bench, tmp_path):
     assert cell + (bench.knob_tag({"FX_GLIDE_SWAPINTERVAL": "0"}, ini),) not in done
 
 
+# --- the 3dfx Control Panel's environment rows are STATED in every launch (2026-12-15) ---
+
+def _panel_env_names():
+    """Every name an our-stack row of the 3dfx Control Panel stores in the user
+    environment (scripts/3dfx/3dfxctl/ctl_logic.h, store CTL_ST_ENV) - the table
+    the panel itself is built from, parsed as tests/python/test_3dfxctl_settings.py
+    parses it."""
+    logic = (REPO / "scripts" / "3dfx" / "3dfxctl" / "ctl_logic.h").read_text()
+    row = re.compile(r'\{\s*CTL_ID_(\w+),\s*(CTL_LANE_\w+),\s*(CTL_TAB_\w+),\s*(CTL_ST_\w+),\s*'
+                     r'"([^"]*)",')
+    names = set()
+    for m in row.finditer(logic):
+        if m.group(2) == "CTL_LANE_VCR" and m.group(4) == "CTL_ST_ENV":
+            names.update(n for n in m.group(5).split("|") if n)
+    return names
+
+
+def test_every_launch_states_the_panels_environment_rows(bench):
+    """Review of panel 2.2.0 (2026-12-15): its Texture compression row writes
+    RETROGL_TEXCOMPRESS to HKCU\\Environment, the agent inherits it at its next
+    logon, and every bench launch with it - so after the panel's "Off" (or its
+    Maximum quality preset) a compressed A/B arm would store UNcompressed textures
+    and pass every check (the game logs what it ASKED for). Every launch batch now
+    states each of the panel's environment rows: vsync off as before, the rest
+    unset (the stack's default), a cell's --env winning and tagged."""
+    names = _panel_env_names()
+    assert {"RETROGL_TEXCOMPRESS", "FX_LOD_BIAS", "FX_GLIDE_SWAPPENDINGCOUNT",
+            "FX_GLIDE_SWAPINTERVAL"} <= names, "the panel's table no longer parses"
+    # every row the panel can put in the environment is stated - a new panel row
+    # fails here until the bench decides its value
+    assert names <= set(bench.BENCH_ENV), sorted(names - set(bench.BENCH_ENV))
+    assert bench.BENCH_ENV["FX_GLIDE_SWAPINTERVAL"] == "0"          # vsync off, as before
+    for n in names - {"FX_GLIDE_SWAPINTERVAL"}:
+        assert bench.BENCH_ENV[n] == "", f"{n}: the bench's default is the stack's (unset)"
+    # the cell's AA configuration, BENCH_ENV, then the knobs - which win
+    env = bench.bench_env(5)
+    assert env == {"SSTH3_SLI_AA_CONFIGURATION": "5", **bench.BENCH_ENV}
+    assert env["RETROGL_TEXCOMPRESS"] == "" and env["FX_GLIDE_SWAPINTERVAL"] == "0"
+    off = bench.bench_env(5, {"RETROGL_TEXCOMPRESS": "0"})
+    assert off["RETROGL_TEXCOMPRESS"] == "0" and off["SSTH3_SLI_AA_CONFIGURATION"] == "5"
+    assert bench.bench_env(7, {"SSTH3_SLI_AA_CONFIGURATION": "6"})["SSTH3_SLI_AA_CONFIGURATION"] == "6"
+    assert bench.BENCH_ENV["RETROGL_TEXCOMPRESS"] == ""                # bench_env copied, not aliased
+    # a knob arm is tagged and keyed; the stated defaults are NOT a knob, so every
+    # row recorded before keeps its resume key
+    assert bench.knob_tag({"RETROGL_TEXCOMPRESS": "0"}, {}) == "[env RETROGL_TEXCOMPRESS=0]"
+    assert bench.knob_tag({}, {}) == ""
+    # what reaches the game: `set NAME=` - nothing after the '=', not even a blank
+    # (`set NAME= ` would SET a space) - before the game starts, for every title kind
+    for bat in (bench.Quake3().launch_bat(1024, 768, 32, env),
+                bench.Quake2().launch_bat(1024, 768, 32, env),
+                bench.RTCW().launch_bat(1024, 768, 32, env),
+                bench.UT99Bench("opengl").launch_bat(env)):
+        lines = bat.split("\r\n")
+        assert "set RETROGL_TEXCOMPRESS=" in lines and "set FX_LOD_BIAS=" in lines
+        assert "set FX_GLIDE_SWAPINTERVAL=0" in lines and "set SSTH3_SLI_AA_CONFIGURATION=5" in lines
+        first_run = next(i for i, ln in enumerate(lines) if ln.lower().startswith("cd /d"))
+        assert lines.index("set RETROGL_TEXCOMPRESS=") < first_run
+    # the runner, the screenshot capture and the Q3 repro all launch with it
+    import inspect
+    src = inspect.getsource(bench.run_one)
+    assert "env = bench_env(cfg, extra)" in src
+    assert "tag = knob_tag(extra, ini, cvars, title)" in src
+    assert '"FX_GLIDE_SWAPINTERVAL": "0"}' not in src, "run_one builds its own environment again"
+    shots = (REPO / "scripts" / "benchmarks" / "v56k_shots.py").read_text()
+    repro = (REPO / "scripts" / "benchmarks" / "v56k_repro_q3.py").read_text()
+    assert "env = bench.bench_env(cfg)" in shots
+    assert "env = bench_env(cfg)" in repro
+    for who, text in (("v56k_shots", shots), ("v56k_repro_q3", repro)):
+        assert not re.search(r'env = \{"(?:FX_GLIDE_SWAPINTERVAL|SSTH3_SLI_AA_CONFIGURATION)"', text), who
+    # and the record says it: the registry's value for a stated name never reaches a run
+    am = inspect.getsource(bench.amain)
+    assert 'versions["launch_env"] = launch' in am
+    assert "does not reach a run" in am
+
+
 class _IniBox:
     def __init__(self, files, drop_writes=False):
         self.files, self.drop_writes = dict(files), drop_writes
@@ -2991,17 +3066,28 @@ def test_every_launch_pins_the_icds_texture_storage(bench):
     box's own value, which the runs do not inherit."""
     import inspect
     assert bench.ICD_ENV_PINS == {"RETROGL_TEXCOMPRESS": ""}
+    # the pin rides in BENCH_ENV (the panel's environment rows, stated in every
+    # launch batch - test_every_launch_states_the_panels_environment_rows), so
+    # bench_env() carries it and a cell's --env still replaces it
+    assert bench.ICD_ENV_PINS.items() <= bench.BENCH_ENV.items()
+    src = inspect.getsource(bench)
+    assert "**ICD_ENV_PINS," in src[src.index("BENCH_ENV = {"):src.index("def bench_env(")]
     run = inspect.getsource(bench.run_one)
-    assert '"FX_GLIDE_SWAPINTERVAL": "0", **ICD_ENV_PINS}' in run
-    assert run.index("**ICD_ENV_PINS}") < run.index("env.update(extra)") < run.index("title.prepare(")
-    env = {"SSTH3_SLI_AA_CONFIGURATION": "5", "FX_GLIDE_SWAPINTERVAL": "0", **bench.ICD_ENV_PINS}
+    assert "env = bench_env(cfg, extra)" in run
+    assert run.index("env = bench_env(cfg, extra)") < run.index("title.prepare(")
+    env = bench.bench_env(5)
+    assert env["FX_GLIDE_SWAPINTERVAL"] == "0" and bench.ICD_ENV_PINS.items() <= env.items()
     for t in (bench.Quake3(), bench.RTCW(), bench.TITLES["quake2"]("retrogl")):
         assert "set RETROGL_TEXCOMPRESS=\r\n" in t.launch_bat(1024, 768, 32, env), t.tid
-    env.update({"RETROGL_TEXCOMPRESS": "0"})                    # --env RETROGL_TEXCOMPRESS=0
+    env = bench.bench_env(5, {"RETROGL_TEXCOMPRESS": "0"})       # --env RETROGL_TEXCOMPRESS=0
     assert "set RETROGL_TEXCOMPRESS=0\r\n" in bench.Quake3().launch_bat(1024, 768, 32, env)
     assert bench.knob_tag({"RETROGL_TEXCOMPRESS": "0"}, {}) == "[env RETROGL_TEXCOMPRESS=0]"
+    # every capture's environment carries the pin (bench_env), and the
+    # campaign's --env pass-through still wins over it
     shots = (REPO / "scripts" / "benchmarks" / "v56k_shots.py").read_text()
-    assert re.search(r'\{"FX_GLIDE_SWAPINTERVAL": "0"[^{}]*\*\*bench\.ICD_ENV_PINS\}', shots), \
-        "every capture's environment carries the pin"
+    am = shots[shots.index("async def amain"):]
+    assert "env = bench.bench_env(cfg)\n        env.update(a.env)\n" in am, \
+        "every capture's environment carries the pin, an explicit --env replacing it"
+    assert am.index("env.update(a.env)") < am.index("g.capture(")
     repro = (REPO / "scripts" / "benchmarks" / "v56k_repro_q3.py").read_text()
-    assert "**ICD_ENV_PINS}" in repro
+    assert "env = bench_env(cfg)" in repro and "from v56k_bench import" in repro

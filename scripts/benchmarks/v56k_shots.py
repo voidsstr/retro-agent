@@ -503,6 +503,13 @@ async def amain(a):
     log(f"image-quality pass on {a.host}: {len(a.configs)} config(s) x "
         f"{len(games)} game(s) at {a.res} x{a.depth}, stack {a.stack}, "
         f"{'JPEG' if a.jpeg else 'lossless'}")
+    # what every capture's launch batch sets (per config, the AA configuration
+    # too): the stated defaults, then the --env knobs, which win - said here so
+    # the run log records an override of a stated value (RETROGL_TEXCOMPRESS ...)
+    launch = bench.bench_env("<per config>", a.env)
+    log("every capture's launch batch sets: " +
+        " ".join(f"{k}={v}" if v else f"{k}=(unset)" for k, v in launch.items()) +
+        (f"  (--env: {' '.join(f'{k}={v}' for k, v in a.env.items())})" if a.env else ""))
     log(f"output -> {outdir}")
 
     rows = []
@@ -535,10 +542,13 @@ async def amain(a):
                 " this AA level - arm it for the round (v56k_aa_round.py does) - skipping")
             rows.append((cfg, "-", "aa-not-armed"))
             continue
-        # the fps rows' ICD pins (bench.ICD_ENV_PINS) first; an explicit --env
-        # replaces one (env.update below) - the run log says which won.
-        env = {"FX_GLIDE_SWAPINTERVAL": "0", "SSTH3_SLI_AA_CONFIGURATION": str(cfg),
-               **bench.ICD_ENV_PINS}
+        # the bench's own launch environment (bench.bench_env): the 3dfx Control
+        # Panel's environment rows stated - among them bench.ICD_ENV_PINS, the fps
+        # rows' ICD texture pin - so a shot shows the stack's defaults, not the
+        # panel's last setting (Texture compression "Off" would change every
+        # textured surface); an explicit --env replaces a stated value (logged
+        # at the start of the pass).
+        env = bench.bench_env(cfg)
         env.update(a.env)
         for (w, h) in resolutions:
             res_label = f"{w}x{h}x{a.depth}"
