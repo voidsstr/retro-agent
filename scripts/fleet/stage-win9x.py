@@ -1534,7 +1534,7 @@ JEDIKNIGHTMOTS = {
         # accelerator card". The 200 stays on the XP launcher it was set for.
         "set_top": dict(DX7_TOP, min_cpu_mhz=133),
         "set": {"MOTSV.BAT": dict(GLIDE_RULE)},
-        "patch": {"Play Mysteries of the Sith.bat": {"min_cpu_mhz": 200}},
+        "patch": {"Play Mysteries of the Sith.bat": dict(NT_ONLY, min_cpu_mhz=200)},
         "notes": ("MOTSV.BAT 2026-12-15: Direct3D on the Voodoo 2 through the 3dfx kit's "
                   "DirectX 7 HAL - level 1 rendered fullscreen at 640x480x16 in the P166 "
                   "W98BUILD VM under DirectX 7 (it cannot under 98 SE's 6.1a, which is why "
@@ -1590,7 +1590,7 @@ JEDIKNIGHTDF2 = {
         # for multiplayer). The library's 166 is the XP launcher's, and stays there.
         "set_top": dict(DX7_TOP, min_cpu_mhz=90),
         "set": {"JKV.BAT": dict(GLIDE_RULE)},
-        "patch": {"Play Jedi Knight.bat": {"min_cpu_mhz": 166}},
+        "patch": {"Play Jedi Knight.bat": dict(NT_ONLY, min_cpu_mhz=166)},
         "notes": ("JKV.BAT 2026-12-15: Direct3D on the Voodoo 2 through the 3dfx kit's "
                   "DirectX 7 HAL - purged, resynced and started from its desktop shortcut, "
                   "level 1 ran fullscreen at 640x480x16 accelerated in the P166 W98BUILD VM "
@@ -1600,6 +1600,46 @@ JEDIKNIGHTDF2 = {
                   "launch. The title floor is LucasArts' published Pentium 90 (133 MHz for "
                   "multiplayer); the 166 MHz the title carried before stays on Play Jedi "
                   "Knight.bat, the XP launcher it was set for."),
+    },
+}
+
+# ==========================================================================
+# Thief Gold (1999) - existing title, Win9x Voodoo (Direct3D)
+# ==========================================================================
+# The Dark Engine has no Glide: Direct3D (its lgd3d is a DirectX 6 client) through
+# the 3dfx kit's DirectX 7 HAL, or its own software renderer when no 3D device is
+# found (THIEF.EXE: "3D graphics acceleration will be unavailable.", and the
+# disallow_hardware config switch). It takes the only Direct3D HAL by itself, so no
+# d3d_driver_index line is needed. Published minimum (the 1998 demo README): a
+# Pentium 166 WITH a 3D card, a P200 without one - the library's 200 was that
+# second figure, so it stays on the XP launcher and the title takes the 166.
+THIEFGOLD = {
+    "copies": {"DESKFIX9.EXE": DESKFIX9},
+    "bats": {
+        "THIEFV.BAT": voodoo_bat(
+            "Thief Gold", "THIEF.EXE",
+            ["start /w THIEF.EXE"],
+            ["Thief Gold - Looking Glass, 1999 - Direct3D on the Voodoo 2's own D3D",
+             "driver, which needs DirectX 7. The Glide check stays: without the 3dfx",
+             "kit there is no Voodoo Direct3D device either."]),
+    },
+    "launch": {"rows": [("THIEFV.BAT", "Thief Gold - 3dfx Voodoo", "THIEF.EXE")]},
+    "requires": {
+        "version": 3,
+        "set_top": dict(DX7_TOP, min_cpu_mhz=166),
+        "set": {"THIEFV.BAT": dict(GLIDE_RULE)},
+        # its Play .bat is cmd.exe only (cd /d "%~dp0", sc query ... &&) - and the
+        # 200 MHz its title carried is the software/XP figure, kept on that shortcut
+        "patch": {"Play Thief Gold.bat": dict(NT_ONLY, min_cpu_mhz=200)},
+        "notes": ("THIEFV.BAT 2026-12-15: the training mission rendered fullscreen at "
+                  "640x480 on the Voodoo 2 in the W98BUILD clone under DirectX 7 - Direct3D "
+                  "through the 3dfx kit's HAL, which the engine picks by itself (no "
+                  "d3d_driver_index). Proof it was the Voodoo and not the software renderer: "
+                  "a GDI capture of the 2D card showed the desktop while the Voodoo output "
+                  "showed the scene, bilinear-filtered and dithered. The title floor is the "
+                  "published Pentium 166 with a 3D card (1998 demo README); the 200 MHz the "
+                  "title carried - the no-3D-card figure - stays on Play Thief Gold.bat, "
+                  "which is cmd.exe only and so NT only."),
     },
 }
 
@@ -1624,6 +1664,7 @@ TITLES = {
     "Starsiege": STARSIEGE,
     "JediKnightMotS": JEDIKNIGHTMOTS,
     "JediKnightDF2": JEDIKNIGHTDF2,
+    "ThiefGold": THIEFGOLD,
 }
 
 # Payload first, launchers next, rules after them, launch.txt LAST.

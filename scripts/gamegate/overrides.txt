@@ -62,7 +62,7 @@ d931bfe6c33fae5e	SoldierOfFortune2	no	not wanted on .243: the user kept Quake/Qu
 d931bfe6c33fae5e	StarCraft	no	not wanted on .243: the user kept Quake/Quake II/UT, flight sims and 3D-noteworthy titles only (2026-09-29)
 d931bfe6c33fae5e	SystemShock2	no	not wanted on .243: the user kept Quake/Quake II/UT, flight sims and 3D-noteworthy titles only (2026-09-29)
 d931bfe6c33fae5e	Thief2	no	not wanted on .243: the user kept Quake/Quake II/UT, flight sims and 3D-noteworthy titles only (2026-09-29)
-d931bfe6c33fae5e	ThiefGold	no	not wanted on .243: the user kept Quake/Quake II/UT, flight sims and 3D-noteworthy titles only (2026-09-29)
+d931bfe6c33fae5e	ThiefGold	run	the user asked for the Voodoo 2's cutting-edge release-era games that run on .243 (2026-12-15): 'Thief Gold - 3dfx Voodoo' (THIEFV.BAT) runs THIEF.EXE on the Voodoo 2's own Direct3D under DirectX 7 at 640x480 - the training mission rendered in the P166 W98BUILD VM (GDI saw the desktop on the 2D card, so not the software renderer); the title asks GAMESYNC for DirectX 7
 d931bfe6c33fae5e	TiberianSun	no	not wanted on .243: the user kept Quake/Quake II/UT, flight sims and 3D-noteworthy titles only (2026-09-29)
 d931bfe6c33fae5e	Tribes2	no	not wanted on .243: the user kept Quake/Quake II/UT, flight sims and 3D-noteworthy titles only (2026-09-29)
 d931bfe6c33fae5e	Turok2	run	the user asked for the Voodoo 2's cutting-edge release-era games that run on .243 (2026-12-15): 'Turok 2 - Multiplayer - 3dfx Voodoo' (T2MPV.BAT) runs Turok2MPEnglish.exe on its own Glide 3 back end at 640x480x16 - a Rok Match arena rendered on the Voodoo 2 in the P166 W98BUILD VM; single player stays CD-gated, no image

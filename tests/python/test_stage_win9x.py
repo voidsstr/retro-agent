@@ -533,7 +533,7 @@ def test_mots_reaches_the_voodoo_2_through_direct3d_under_directx_7():
     # MHz kept MotS off the P166 it was proven on - README.TXT's Pentium 133 is the
     # title's, and the 200 stays on the XP launcher (gamegate SCHEMA rule 6)
     assert mots["requires"]["set_top"] == dict(sw9.DX7_TOP, min_cpu_mhz=133)
-    assert mots["requires"]["patch"] == {"Play Mysteries of the Sith.bat": {"min_cpu_mhz": 200}}
+    assert mots["requires"]["patch"] == {"Play Mysteries of the Sith.bat": {"min_os": "win2k", "min_cpu_mhz": 200}}
     assert mots["requires"]["set"]["MOTSV.BAT"] == sw9.GLIDE_RULE
     inf = mots["files"]["MOTSPATH.INF"].splitlines()
     key = 'HKLM,"SOFTWARE\\LucasArts Entertainment Company LLC\\Mysteries of the Sith\\v1.0",'
@@ -567,7 +567,7 @@ def test_jedi_knight_reaches_the_voodoo_2_through_direct3d_under_directx_7():
     own ("%s\\gamedata\\resource")."""
     jk = sw9.TITLES["JediKnightDF2"]
     assert jk["requires"]["set_top"] == dict(sw9.DX7_TOP, min_cpu_mhz=90)
-    assert jk["requires"]["patch"] == {"Play Jedi Knight.bat": {"min_cpu_mhz": 166}}
+    assert jk["requires"]["patch"] == {"Play Jedi Knight.bat": {"min_os": "win2k", "min_cpu_mhz": 166}}
     assert jk["requires"]["set"]["JKV.BAT"] == sw9.GLIDE_RULE
     inf = jk["files"]["JKPATH.INF"].splitlines()
     key = 'HKLM,"SOFTWARE\\LucasArts Entertainment Company\\JediKnight\\v1.0",'
@@ -588,3 +588,35 @@ def test_jedi_knight_reaches_the_voodoo_2_through_direct3d_under_directx_7():
     run = "start /w rundll32.exe advpack.dll,LaunchINFSection %GDIR%\\JKPATH.INF,DefaultInstall,1"
     assert lines.index(GDIR_CMDS[2]) < lines.index(run) < lines.index("start /w JK.EXE")
     assert jk["launch"]["rows"] == [("JKV.BAT", "Jedi Knight - 3dfx Voodoo", "JK.EXE")]
+
+
+def test_thief_gold_reaches_the_voodoo_2_through_direct3d_under_directx_7():
+    """The Dark Engine has no Glide - Direct3D, or its own software renderer when no
+    3D device is found. Under DirectX 7, from its desktop shortcut, the training
+    mission rendered at 640x480 on the Voodoo 2's Direct3D HAL (2026-12-15), and the
+    engine picked that HAL by itself: THIEFV.BAT carries no d3d_driver_index line and
+    no INF. A GDI capture of the 2D card showed the desktop while the Voodoo output
+    showed the scene, which rules the software renderer out. The title floor is the
+    published P166 WITH a 3D card; the library's 200 (the no-3D-card figure) moved to
+    Play Thief Gold.bat - which is cmd.exe dialect, so NT only: on 98 at 165 MHz it
+    was MARGINAL, deployed, and opened onto 'Invalid switch - /D'."""
+    tg = sw9.TITLES["ThiefGold"]
+    assert tg["requires"]["set_top"] == dict(sw9.DX7_TOP, min_cpu_mhz=166)
+    assert tg["requires"]["patch"] == {"Play Thief Gold.bat": {"min_os": "win2k", "min_cpu_mhz": 200}}
+    assert tg["requires"]["set"]["THIEFV.BAT"] == sw9.GLIDE_RULE
+    lines = _cmds(tg["bats"]["THIEFV.BAT"])
+    assert "start /w THIEF.EXE" in lines
+    assert not any("d3d_driver_index" in l.lower() for l in lines)
+    assert "files" not in tg
+    assert tg["launch"]["rows"] == [("THIEFV.BAT", "Thief Gold - 3dfx Voodoo", "THIEF.EXE")]
+
+
+def test_every_patched_launcher_is_kept_off_win9x():
+    """Every staged Play *.bat is cmd.exe dialect (cd /d, %~dp0) and Win9x runs
+    COMMAND.COM. A title floor this generator moves onto such a launcher can be
+    MARGINAL on the P166 - and MARGINAL deploys - so the patch itself must say NT,
+    not rely on whatever the library happened to hold: Thief Gold's did not, and
+    its icon on 98 opened onto 'Invalid switch - /D' (2026-12-15)."""
+    for title, t in sw9.TITLES.items():
+        for sc, rule in t.get("requires", {}).get("patch", {}).items():
+            assert rule.get("min_os") == "win2k", (title, sc, rule)
