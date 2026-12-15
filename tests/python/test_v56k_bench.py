@@ -2045,3 +2045,29 @@ def test_ini_knobs_are_refused_for_a_title_that_cannot_apply_them(bench):
     # which a failed launch never reaches
     assert src.index("append_row(csv_path, row)\n\n        # An --ini knob") > 0
     assert "INI KNOBS NOT RESTORED" in src and "return 5" in src
+
+
+def test_cvar_knob_is_strict_tagged_and_reaches_the_id_tech_3_command_lines(bench):
+    """--cvar NAME=VAL (2026-12-15, the r_primitives strip A/B): strict parsing, part of the
+    row's knob tag and resume key, and +set on the Quake III and RtCW command lines."""
+    cv = bench.parse_cvar_args(["r_primitives=1", "r_finish=0"])
+    assert cv == {"r_primitives": "1", "r_finish": "0"}
+    for bad in ("r_primitives", "=1", "r primitives=1", 'r_x="a b"', "r_x=a b"):
+        with pytest.raises(SystemExit):
+            bench.parse_cvar_args([bad])
+    assert bench.cvar_args(cv) == " +set r_primitives 1 +set r_finish 0"
+    assert bench.cvar_args({}) == "" and bench.cvar_args(None) == ""
+    tag = bench.knob_tag({}, {}, cv)
+    assert tag == "[cvar r_primitives=1 r_finish=0]"
+    assert bench.row_knobs("quake3.exe " + tag) == tag              # survives into the resume key
+    assert bench.knob_tag({}, {}) == ""                              # no knob: no tag
+    q3 = bench.Quake3()
+    q3.cvars = {"r_primitives": "1"}
+    bat = q3.launch_bat(1024, 768, 32, {})
+    assert "+set r_primitives 1 +exec bench.cfg" in bat              # before the script runs the demo
+    rt = bench.RTCW()
+    rt.cvars = {"r_primitives": "1"}
+    bat = rt.launch_bat(1024, 768, 32, {})
+    assert "+set r_primitives 1 " in bat and bat.index("r_primitives") < bat.index("+set timedemo 1")
+    assert bench.Quake3.takes_cvars and bench.RTCW.takes_cvars
+    assert not getattr(bench.CS16, "takes_cvars", False)            # refused there, never ignored

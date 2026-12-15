@@ -504,6 +504,7 @@ FPS_RE = re.compile(
 
 
 class Quake3:
+    takes_cvars = True      # --cvar NAME=VAL: +set on the command line (Com_StartupVariable)
     """Retail Quake III Arena 1.32c, `demo four` timedemo.
 
     The retail id binary is used rather than the ioquake3 beside it because
@@ -609,7 +610,7 @@ class Quake3:
             f'cd /d "{self.root}"',
             (f'quake3.exe +set fs_basepath "{self.root}" '
              f'+set fs_homepath "{self.root}" +set logfile 2 '
-             f'{self.setargs(w, h, depth)} +exec bench.cfg'),
+             f'{self.setargs(w, h, depth)}{cvar_args(getattr(self, "cvars", None))} +exec bench.cfg'),
         ]
         return "\r\n".join(lines) + "\r\n"
 
@@ -1505,6 +1506,7 @@ class UT99Bench(Unreal1):
 
 
 class RTCW:
+    takes_cvars = True
     """Return to Castle Wolfenstein multiplayer engine, `timedemo 1 +demo wolfbench`.
 
     id Tech 3 fork with NO `r_mode -1` branch (it renders 640x480 rather than
@@ -1568,7 +1570,8 @@ class RTCW:
                    f'+set r_glDriver {self.gldriver} +set r_mode {mode} +set r_fullscreen 1 '
                    f'+set r_colorbits {depth} +set r_texturebits {depth} +set r_depthbits {zbits} '
                    f'+set r_picmip 0 +set r_swapInterval 0 +set com_maxfps 0 +set sv_pure 0 '
-                   f'+set s_initsound 0 +set timedemo 1 +demo wolfbench')]
+                   f'+set s_initsound 0{cvar_args(getattr(self, "cvars", None))} '
+                   f'+set timedemo 1 +demo wolfbench')]
         return "\r\n".join(lines) + "\r\n"
 
     async def _pin_gldriver(self, box):
@@ -2491,13 +2494,21 @@ async def run_one(box, title, w, h, depth, cfg, glide_key, args, versions=None):
     ini = parse_ini_args(getattr(args, "ini", None))
     if ini:
         title.ini_overrides = ini
+    cvars = parse_cvar_args(getattr(args, "cvar", None))
+    if cvars:
+        if not getattr(title, "takes_cvars", False):
+            row["status"] = "unsupported-knob"
+            row["notes"] = "--cvar is for the id Tech 3 titles (Quake III, RtCW)"
+            log(f"    -> skipped: {row['notes']}")
+            return row
+        title.cvars = cvars
     await title.prepare(box, w, h, depth, env)
     # prepare() may have MEASURED the identity (Quake II probes 3dfxgl.dll);
     # the row was built before that, so refresh it - the class default
     # "opengl-minigl" reached a row that ran on the Mesa ICD this way.
     row["api"] = getattr(title, "api", row["api"])
     row["engine"] = getattr(title, "engine", row["engine"])
-    tag = knob_tag(extra, ini)
+    tag = knob_tag(extra, ini, cvars)
     if tag:     # an A/B knob belongs to the row, not to the operator's memory
         row["engine"] += " " + tag
     await graceful_kill(box, title.proc)
@@ -2818,7 +2829,29 @@ def ini_set_values(text, values):
     return "\r\n".join(out) + "\r\n"
 
 
-def knob_tag(env_extra, ini):
+_CVAR_RE = re.compile(r"^([A-Za-z_][A-Za-z0-9_]*)=([^\s\"]*)$")
+
+
+def parse_cvar_args(items):
+    """`--cvar NAME=VAL` (repeatable) -> {name: value}, in order. Strict, like
+    --ini: a malformed knob that is quietly dropped is an A/B that silently
+    measured nothing. A value may not hold blanks or quotes (it goes on a
+    command line as `+set NAME VAL`)."""
+    out = {}
+    for it in items or []:
+        m = _CVAR_RE.match(it)
+        if not m:
+            raise SystemExit(f"--cvar {it!r}: expected NAME=VALUE (no blanks or quotes in VALUE)")
+        out[m.group(1)] = m.group(2)
+    return out
+
+
+def cvar_args(cvars):
+    """' +set NAME VAL ...' for an id Tech 3 command line, or ''."""
+    return "".join(f" +set {k} {v}" for k, v in (cvars or {}).items())
+
+
+def knob_tag(env_extra, ini, cvars=None):
     """The A/B knobs a cell runs with, in the form the row's `engine` carries
     them. It is part of the RESUME KEY: until 2026-12-05 the key ignored the
     knobs, so a cell measured with one value made a later run with ANOTHER
@@ -2829,12 +2862,14 @@ def knob_tag(env_extra, ini):
     flat = [(sec, k, v) for sec, kv in (ini or {}).items() for k, v in kv.items()]
     if flat:
         parts.append("[ini " + " ".join(f"{sec}:{k}={v}" for sec, k, v in flat) + "]")
+    if cvars:
+        parts.append("[cvar " + " ".join(f"{k}={v}" for k, v in cvars.items()) + "]")
     return " ".join(parts)
 
 
 def row_knobs(engine):
     """The knob tag a recorded row was measured with (see knob_tag)."""
-    return " ".join(re.findall(r"\[(?:env|ini) [^\]]*\]", engine or ""))
+    return " ".join(re.findall(r"\[(?:env|ini|cvar) [^\]]*\]", engine or ""))
 
 
 def load_done(csv_path):
@@ -3040,7 +3075,7 @@ async def amain(args):
             continue
 
         key = (t.name, getattr(t, "api", ""), f"{w}x{h}", str(d), str(c),
-               knob_tag(env_extra, ini))
+               knob_tag(env_extra, ini, parse_cvar_args(getattr(args, "cvar", None))))
         if args.resume and key in done:
             log(f"[{i}/{len(matrix)}] skip (already measured) {key}")
             continue
@@ -3160,6 +3195,10 @@ def main():
     ap.add_argument("--env", action="append", default=[], metavar="KEY=VAL",
                     help="extra environment for the game's launch .bat (repeatable); "
                          "recorded in the row's notes so an A/B is never anonymous")
+    ap.add_argument("--cvar", action="append", default=[], metavar="NAME=VAL",
+                    help="an engine cvar for this run, as +set on the command line (repeatable; "
+                         "Quake III and RtCW), e.g. r_primitives=1. Recorded in the row and "
+                         "the resume key")
     ap.add_argument("--ini", action="append", default=[], metavar="SECTION:KEY=VAL",
                     help="a key in the game's own ini for this run (repeatable; "
                          "Unreal Engine 1 titles), e.g. Engine.GameEngine:CacheSizeMegs=32. "
