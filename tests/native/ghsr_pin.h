@@ -48,12 +48,37 @@
 ** THE HARDWARE MODEL (every assumption, and where it comes from)
 ** --------------------------------------------------------------
 **  M1 sample point. Pixel (X, Y) is sampled at (X + 0.5, Y + 0.5) in vertex
-**     space. Proven on .124's VSA-100 by our D3D HAL (vcr-kmd README: "the
-**     Voodoo samples at +0.5"; d3dprobe rgb565_decode1 1024/1024 wrong -> 0).
-**     With the lower-left origin the chip mirrors y about an integer
-**     (renderMode YORIGIN_TOP = screen_height/sliCount - 1), so the lattice
-**     stays on half-integers. Tolerance GHSR_JIT (0.25 px) on top, for a stale
-**     AA jitter in aaCtrl (a killed AA client - vcr_sli.h OFF_AACTRL).
+**     space while aaCtrl's vertex offsets are 0. Proven on .124's VSA-100 by
+**     our D3D HAL (vcr-kmd README: "the Voodoo samples at +0.5"; d3dprobe
+**     rgb565_decode1 1024/1024 wrong -> 0). With the lower-left origin the
+**     chip mirrors y about an integer (renderMode YORIGIN_TOP =
+**     screen_height/sliCount - 1), so the lattice stays on half-integers.
+**     Tolerance GHSR_JIT (1.0 px) on top, for a STALE aaCtrl. Its primary X/Y
+**     fields (3.4 two's complement, 1/16 px) are added to every vertex
+**     whether or not AA is on (VSA-100 spec L3437-3444, vcr-kmd
+**     evidence/d3dplan_1112/designs/G03.md); a non-AA open never writes
+**     aaCtrl (gsst.c: only when grPixelSample > 1), so a KILLED AA client
+**     leaves its jitter row on every chip (vcr-kmd README, SliOffAaCtrl -
+**     default off), and in SLI each chip's scan lines take that chip's
+**     offset. Glide's own rows (gpci.c: the h3defs.h strings through
+**     GLIDE_34GETENV) span -6/16 .. +14/16 px. The rows a 4-chip 2x/4x/8x
+**     session really uses are 10/11/12 (h5SliAaLayout's 7/8/9, plus 3 in
+**     gsst.c when FX_GLIDE_AA_SAMPLE is unset): +2/16 .. +14/16 px, traced on
+**     .124 (vcr-kmd evidence/glidelab/aa_vendor_0930: sampleOffsetIndex
+**     10/11/12; 4x chip 3 aaCtrl 0x01c2830e = X +14/16, 8x chip 3 0x1143070a
+**     = Y +14/16). Rows 7-9 (FX_GLIDE_AA_SAMPLE set) reach +-6/16. So
+**     GHSR_JIT = 14/16 + 2/16. (The first build had 0.25 and claimed this
+**     case: a stale 4x/8x row could make it drop a visible pixel - fixed
+**     2026-12-15, tests/native/test_h5_glide_hsr.c stale_aactrl_*.) The
+**     price: a tile on the screen's border cannot be bounded by an occluder
+**     clipped exactly to the screen edge (its outer samples may lie up to a
+**     pixel outside); one reaching past the edge (a guard band) still bounds
+**     it. NOT covered - they need a clean aaCtrl (vcr-kmd Diag\SliOffAaCtrl=1,
+**     or a boot with no AA client since): a killed client's
+**     FX_GLIDE_AA*_OFFSET_* overrides (any value up to +-4 px), and a stale
+**     AA_ENABLE (aaCtrl bit 28: a killed 8x client on four chips, or any
+**     two-samples-a-chip shape), which draws every triangle a second time
+**     into the dead session's secondary buffers (M5).
 **  M2 coverage. A pixel can be written by a triangle only if its sample lies
 **     in the triangle AFTER the setup unit snaps the vertices (12.4 fixed
 **     point: <= 1/16 px a coordinate). GHSR_SNAP is twice that.
@@ -68,10 +93,11 @@
 **     error on the gradient and the span, and a fixed slack. Values never
 **     wrap: a primitive is only handled when [zmin - E, zmax + E] lies inside
 **     [0, zMax].
-**  M5 one sample a pixel: no AA (grPixelSample 1, no temporal AA), no
-**     windowed/texture-buffer rendering, fullscreen, window coordinates. SLI
-**     only with FX_GLIDE_HSR_SLI=1 (SLI splits scan lines between chips; each
-**     pixel still has one sample and one depth).
+**  M5 one sample a pixel: no AA (grPixelSample 1, no temporal AA, no stale
+**     aaCtrl AA_ENABLE - M1), no windowed/texture-buffer rendering,
+**     fullscreen, window coordinates. SLI only with FX_GLIDE_HSR_SLI=1 (SLI
+**     splits scan lines between chips; each pixel still has one sample and
+**     one depth).
 **
 ** THE INVARIANT (why the grid stays true for the whole frame)
 ** -----------------------------------------------------------
@@ -177,7 +203,8 @@
 #define GHSR_EMPTY       0x7f7f7f7f                  /* memset(0x7f): above any bound */
 #define GHSR_SNAP        0.125                       /* M2: 2 x the 12.4 snap */
 #define GHSR_ETA         (GHSR_SNAP * 1.4142135623730951) /* how far a snap can move an edge */
-#define GHSR_JIT         0.25                        /* M1: sample-position tolerance */
+#define GHSR_JIT         1.0                         /* M1: sample-position tolerance -
+                                                        a stale aaCtrl, 14/16 + 2/16 */
 #define GHSR_XYGUARD     64.0                        /* vertices beyond screen+this: hands off */
 #define GHSR_EPS_XY      (1.0 / 64.0)                /* our own float slack, pixels */
 #define GHSR_MIN_AREA2   1.0                         /* |2*area| below this: not handled */
