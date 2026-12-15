@@ -1,0 +1,11 @@
+A0_base86 quake3:retrogl opengl32_retail_v0.1.86.dll  [06:42:09]     -> 107.8 fps   [Mesa Glide v0.62 Voodoo5 6000 (tm)]  free=153MB
+S0_statsglide_off quake3:allours opengl32_retail_v0.1.86.dll  [06:42:49]     -> 108.4 fps   [Mesa Glide v0.62 Voodoo5 6000 (tm)]  free=153MB
+S1_statsglide_on quake3:allours opengl32_retail_v0.1.86.dll --env FX_GLIDE_STATS=C:\vcr\gstats_q3.jsonl [06:43:28]     -> 108.1 fps   [Mesa Glide v0.62 Voodoo5 6000 (tm)]  free=153MB
+T0_icd87_off quake3:retrogl opengl32_retail_v0.1.87.dll  [06:44:09]     -> 108.3 fps   [Mesa Glide v0.62 Voodoo5 6000 (tm)]  free=152MB
+T2_icd87_strips2 quake3:retrogl opengl32_retail_v0.1.87.dll --env RETROGL_STRIPS=2 [06:44:48]     -> 106.6 fps   [Mesa Glide v0.62 Voodoo5 6000 (tm)]  free=153MB
+T1_icd87_strips1 quake3:retrogl opengl32_retail_v0.1.87.dll --env RETROGL_STRIPS=1 [06:45:28]     -> 108.5 fps   [Mesa Glide v0.62 Voodoo5 6000 (tm)]  free=153MB
+U0_icd88_off quake3:retrogl opengl32_retail_v0.1.88.dll  [06:46:08]     -> 108.0 fps   [Mesa Glide v0.62 Voodoo5 6000 (tm)]  free=152MB
+U1_icd88_shadow quake3:retrogl opengl32_retail_v0.1.88.dll --env RETROGL_EXT_SHADOW=1 [06:46:48]     -> 109.7 fps   [Mesa Glide v0.62 Voodoo5 6000 (tm)]  free=153MB
+U2_icd88_eager quake3:retrogl opengl32_retail_v0.1.88.dll --env RETROGL_EAGER_TEX=1 [06:47:27]     -> 107.8 fps   [Mesa Glide v0.62 Voodoo5 6000 (tm)]  free=153MB
+U3_icd88_both quake3:retrogl opengl32_retail_v0.1.88.dll --env RETROGL_EXT_SHADOW=1 --env RETROGL_EAGER_TEX=1 [06:48:07]     -> 109.4 fps   [Mesa Glide v0.62 Voodoo5 6000 (tm)]  free=153MB
+A1_base86 quake3:retrogl opengl32_retail_v0.1.86.dll  [06:48:47]     -> 108.4 fps   [Mesa Glide v0.62 Voodoo5 6000 (tm)]  free=152MB

@@ -97,3 +97,57 @@ arm read the same:
 **GamersNexus 115.5** (`TARGETS.md`): `FOUR.DM_68`, Maximum settings, an Athlon XP 2600+ at
 2.13 GHz with 256 KB L2 (like ours), Resource Group 1.05.04 drivers. x86-secret's 130.3 ran on a
 Barton at 2142 MHz with 512 KB L2, a faster CPU.
+
+## THE ~10%: mipmap dithering in the Glide registry key (`lod_dither_ab/`, `lod_dither_titles/`)
+
+The plan's critique found it, not a driver bisect. `HKLM\SYSTEM\CurrentControlSet\Services\3dfxvs\Device0\glide`
+(the 3dfx Control Panel's key; our Glide reads it through hwcGetenv: environment, then HKCU, then
+this key) held **`FX_GLIDE_LOD_DITHER` = 1** ("MIP Map Dithering") by 12-05. It also held
+`SSTH3_ALPHADITHERMODE` 3, `FX_GLIDE_SWAPPENDINGCOUNT` 1 ("Maximum Buffered Frames"), `FX_GLIDE_BPP` 16 and
+`FX_GLIDE_2PPC` 1.
+
+| title, 1024x768, cfg 5, vsync off | dither 1 (registry) | dither 0 (env) | gain |
+|---|---|---|---|
+| Quake III `demo four` x32 | 97.2, 97.5 | **108.1, 108.2** | +11.1% |
+| RtCW `wolfbench` x32 | 61.7 | **68.2** | +10.5% |
+| Serious Sam TSE x32 | 37.3 | **41.7** | +11.8% |
+| Quake II `demo1` x32 | 159.1 | **170.3** | +7.0% |
+| UT 436 GlideDrv x16 | 63.4 (warm) | 64.0 | +1% (CPU-bound) |
+| CS 1.6 `cs16_bench.dem` x32 | 94.0 (warm 52.6) | 124.9 | noisy - needs a median |
+
+**The user chose OFF (2026-12-15, "Off: speed").** The value was set to `"0"` (REG_SZ, read back) at 06:40;
+the reviews ran with the vendor default, off. The bench now records every Glide setting from all
+four sources in `versions.json` (commit 8b1a3034), so a key like this cannot hide again. One UT run
+in `lod_dither_titles` exited before printing fps (`ut99-glide_warm_dither1`). Its log is in that folder.
+
+## Round 1 of the GPU-side work (`opt_round1/`), Quake III 1024x768x32, dither off
+
+| arm | build | fps |
+|---|---|---|
+| A0 / A1 | ICD 0.1.86 + Glide 0fa2da0a (deployed) | 107.8 / 108.4 |
+| S0 | + Glide `retro3dfx-stats` 04f57c2 (40a967cb), stats unset | 108.4 (costs nothing) |
+| S1 | same, `FX_GLIDE_STATS` set | 108.1, and the line below |
+| T0 / T2 / T1 | ICD 0.1.87 (`retro3dfx-strips` 7024674): off / `RETROGL_STRIPS=2` (exact fans) / `=1` (strips) | 108.3 / 106.6 / 108.5 - **no gain; dropped** |
+| U0 / U1 / U2 / U3 | ICD 0.1.88 (`retro3dfx-statetex` 583e3a8): off / `RETROGL_EXT_SHADOW=1` / `RETROGL_EAGER_TEX=1` / both | 108.0 / **109.7** / 107.8 / 109.4 |
+
+**What the card is fed: Glide stats, steady block, 983 frames at 103.4 fps (`gstats_q3.jsonl`).**
+
+| per frame | value |
+|---|---|
+| triangles from the ICD (array / drawtri / fan) | 5,515 (4,757 / 354 / 404) |
+| culled on the CPU (back faces / zero area) | 1,785 (1,696 / 89) |
+| vertices | 10,780; 335 KB of vertex data |
+| command FIFO | 364 KB (about 38 MB/s; 0.35 wraps a frame) |
+| FIFO-room waits | 10.7, 0.60 ms |
+| swap-queue waits | 0.13, 0.35 ms |
+| texture downloads in the timed frames | 0 (39 download frames, all at level load) |
+| `_grValidateState` / register writes | 98 / 191 |
+
+So:
+- The bus is far from full.
+- The CPU waits about 1 ms a frame (~10%). CPU and card are nearly balanced, about 8.7 ms
+  against 9.7 ms.
+- The card side is per-chip memory bandwidth: 32-bit colour + depth + 32-bit texels. That is
+  why dithering (texture-cache misses) cost 11%, and why 16-bit textures had given +12.7%.
+- Shared vertices cannot help, and they didn't.
+- Skipping redundant state is a small real win: +1.3-1.6%; repeat before making it default.

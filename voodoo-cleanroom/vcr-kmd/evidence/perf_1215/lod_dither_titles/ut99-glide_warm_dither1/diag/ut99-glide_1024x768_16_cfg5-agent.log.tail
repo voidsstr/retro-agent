@@ -1,0 +1,926 @@
+ed
+[02:33:29][MAIN ] CMD: "EXEC cmd /c reg query "HKLM\SOFTWARE\Microsoft\DrWatson" /v VisualNotification 2"... (84 bytes)
+[02:33:29][EXEC ] EXEC: cmdline="cmd.exe /c cmd /c reg query "HKLM\SOFTWARE\Microsoft\DrWatson" /v VisualNotification 2>nul"
+[02:33:29][EXEC ] CreateProcessA OK, PID=628
+[02:33:29][EXEC ] Process 628 exited: code=0, output=115 bytes, 78ms elapsed
+[02:33:29][MAIN ] Client disconnected
+[02:33:29][MAIN ] Connection from 192.168.1.132:58474
+[02:33:29][MAIN ] handle_client: starting auth on socket 788
+[02:33:29][PROTO] AUTH: success
+[02:33:29][MAIN ] Client authenticated
+[02:33:29][MAIN ] CMD: "AI_DISABLE" (10 bytes)
+[02:33:29][FILE ] AI: engine DISABLED via AI_DISABLE
+[02:33:29][MAIN ] Client disconnected
+[02:33:29][MAIN ] Connection from 192.168.1.132:58488
+[02:33:29][MAIN ] handle_client: starting auth on socket 764
+[02:33:29][PROTO] AUTH: success
+[02:33:29][MAIN ] Client authenticated
+[02:33:29][MAIN ] CMD: "EXEC cmd /c taskkill /f /im "retro-infer.exe"" (45 bytes)
+[02:33:29][EXEC ] EXEC: cmdline="cmd.exe /c cmd /c taskkill /f /im "retro-infer.exe""
+[02:33:29][EXEC ] CreateProcessA OK, PID=1464
+[02:33:29][EXEC ] Process 1464 exited: code=128, output=49 bytes, 109ms elapsed
+[02:33:29][MAIN ] Client disconnected
+[02:33:29][MAIN ] Connection from 192.168.1.132:58502
+[02:33:29][MAIN ] handle_client: starting auth on socket 740
+[02:33:29][PROTO] AUTH: success
+[02:33:29][MAIN ] Client authenticated
+[02:33:29][MAIN ] CMD: "EXEC cmd /c taskkill /f /im "rotate_wall.exe"" (45 bytes)
+[02:33:29][EXEC ] EXEC: cmdline="cmd.exe /c cmd /c taskkill /f /im "rotate_wall.exe""
+[02:33:29][EXEC ] CreateProcessA OK, PID=992
+[02:33:29][EXEC ] Process 992 exited: code=128, output=49 bytes, 110ms elapsed
+[02:33:29][MAIN ] Client disconnected
+[02:33:29][MAIN ] Connection from 192.168.1.132:58516
+[02:33:29][MAIN ] handle_client: starting auth on socket 788
+[02:33:29][PROTO] AUTH: success
+[02:33:29][MAIN ] Client authenticated
+[02:33:29][MAIN ] CMD: "EXEC cmd /c taskkill /f /im "wuauclt.exe"" (41 bytes)
+[02:33:29][EXEC ] EXEC: cmdline="cmd.exe /c cmd /c taskkill /f /im "wuauclt.exe""
+[02:33:29][EXEC ] CreateProcessA OK, PID=1376
+[02:33:30][EXEC ] Process 1376 exited: code=128, output=45 bytes, 109ms elapsed
+[02:33:30][MAIN ] Client disconnected
+[02:33:30][MAIN ] Connection from 192.168.1.132:58526
+[02:33:30][MAIN ] handle_client: starting auth on socket 764
+[02:33:30][PROTO] AUTH: success
+[02:33:30][MAIN ] Client authenticated
+[02:33:30][MAIN ] CMD: "EXEC cmd /c taskkill /f /im "3dfxMan.exe"" (41 bytes)
+[02:33:30][EXEC ] EXEC: cmdline="cmd.exe /c cmd /c taskkill /f /im "3dfxMan.exe""
+[02:33:30][EXEC ] CreateProcessA OK, PID=1048
+[02:33:30][EXEC ] Process 1048 exited: code=128, output=45 bytes, 109ms elapsed
+[02:33:30][MAIN ] Client disconnected
+[02:33:30][MAIN ] Connection from 192.168.1.132:58538
+[02:33:30][MAIN ] handle_client: starting auth on socket 740
+[02:33:30][PROTO] AUTH: success
+[02:33:30][MAIN ] Client authenticated
+[02:33:30][MAIN ] CMD: "EXEC cmd /c taskkill /f /im "daemon.exe"" (40 bytes)
+[02:33:30][EXEC ] EXEC: cmdline="cmd.exe /c cmd /c taskkill /f /im "daemon.exe""
+[02:33:30][EXEC ] CreateProcessA OK, PID=908
+[02:33:30][EXEC ] Process 908 exited: code=128, output=44 bytes, 125ms elapsed
+[02:33:30][MAIN ] Client disconnected
+[02:33:30][MAIN ] Connection from 192.168.1.132:58554
+[02:33:30][MAIN ] handle_client: starting auth on socket 788
+[02:33:30][PROTO] AUTH: success
+[02:33:30][MAIN ] Client authenticated
+[02:33:30][MAIN ] CMD: "EXEC cmd /c taskkill /f /im "wmiprvse.exe"" (42 bytes)
+[02:33:30][EXEC ] EXEC: cmdline="cmd.exe /c cmd /c taskkill /f /im "wmiprvse.exe""
+[02:33:30][EXEC ] CreateProcessA OK, PID=200
+[02:33:30][EXEC ] Process 200 exited: code=0, output=72 bytes, 109ms elapsed
+[02:33:30][MAIN ] Client disconnected
+[02:33:30][MAIN ] Connection from 192.168.1.132:58560
+[02:33:30][MAIN ] handle_client: starting auth on socket 764
+[02:33:30][PROTO] AUTH: success
+[02:33:30][MAIN ] Client authenticated
+[02:33:30][MAIN ] CMD: "EXEC cmd /c taskkill /f /im "dwwin.exe"" (39 bytes)
+[02:33:30][EXEC ] EXEC: cmdline="cmd.exe /c cmd /c taskkill /f /im "dwwin.exe""
+[02:33:30][EXEC ] CreateProcessA OK, PID=512
+[02:33:30][EXEC ] Process 512 exited: code=128, output=43 bytes, 234ms elapsed
+[02:33:30][MAIN ] Client disconnected
+[02:33:30][MAIN ] Connection from 192.168.1.132:58572
+[02:33:30][MAIN ] handle_client: starting auth on socket 740
+[02:33:30][PROTO] AUTH: success
+[02:33:30][MAIN ] Client authenticated
+[02:33:30][MAIN ] CMD: "EXEC cmd /c taskkill /f /im "dumprep.exe"" (41 bytes)
+[02:33:30][EXEC ] EXEC: cmdline="cmd.exe /c cmd /c taskkill /f /im "dumprep.exe""
+[02:33:30][EXEC ] CreateProcessA OK, PID=860
+[02:33:30][GAMESYNC] HalfLife1: merged install.reg via regedit - 2/2 value(s) verified; 10 per-box value(s) left to GAMERES (0 put back)
+[02:33:30][EXEC ] Process 860 exited: code=128, output=45 bytes, 344ms elapsed
+[02:33:30][MAIN ] Client disconnected
+[02:33:30][MAIN ] Connection from 192.168.1.132:58576
+[02:33:30][MAIN ] handle_client: starting auth on socket 788
+[02:33:30][PROTO] AUTH: success
+[02:33:30][MAIN ] Client authenticated
+[02:33:30][MAIN ] CMD: "EXEC cmd /c taskkill /f /im "ssstars.scr"" (41 bytes)
+[02:33:30][EXEC ] EXEC: cmdline="cmd.exe /c cmd /c taskkill /f /im "ssstars.scr""
+[02:33:30][EXEC ] CreateProcessA OK, PID=424
+[02:33:31][EXEC ] Process 424 exited: code=128, output=45 bytes, 109ms elapsed
+[02:33:31][MAIN ] Client disconnected
+[02:33:31][MAIN ] Connection from 192.168.1.132:58592
+[02:33:31][MAIN ] handle_client: starting auth on socket 764
+[02:33:31][PROTO] AUTH: success
+[02:33:31][MAIN ] Client authenticated
+[02:33:31][MAIN ] CMD: "EXEC cmd /c taskkill /f /fi "windowtitle eq Found New Hardware Wizard"" (70 bytes)
+[02:33:31][EXEC ] EXEC: cmdline="cmd.exe /c cmd /c taskkill /f /fi "windowtitle eq Found New Hardware Wizard""
+[02:33:31][EXEC ] CreateProcessA OK, PID=412
+[02:33:31][EXEC ] Process 412 exited: code=0, output=53 bytes, 109ms elapsed
+[02:33:31][MAIN ] Client disconnected
+[02:33:31][MAIN ] Connection from 192.168.1.132:58598
+[02:33:31][MAIN ] handle_client: starting auth on socket 740
+[02:33:31][PROTO] AUTH: success
+[02:33:31][MAIN ] Client authenticated
+[02:33:31][MAIN ] CMD: "EXEC cmd /c if exist "C:\WINDOWS\system32\glide3x.dll" (for %I in ("C:\WINDOWS\s"... (130 bytes)
+[02:33:31][EXEC ] EXEC: cmdline="cmd.exe /c cmd /c if exist "C:\WINDOWS\system32\glide3x.dll" (for %I in ("C:\WINDOWS\system32\glide3x.dll") do @echo %~zI) else (echo -)"
+[02:33:31][EXEC ] CreateProcessA OK, PID=700
+[02:33:31][GAMESYNC] HalfLife1: DirectX 4.09.00.0904 on this box meets the title's 4.06.02.0436
+[02:33:31][EXEC ] Process 700 exited: code=0, output=9 bytes, 78ms elapsed
+[02:33:31][MAIN ] Client disconnected
+[02:33:31][MAIN ] Connection from 192.168.1.132:58600
+[02:33:31][MAIN ] handle_client: starting auth on socket 788
+[02:33:31][PROTO] AUTH: success
+[02:33:31][MAIN ] Client authenticated
+[02:33:31][MAIN ] CMD: "DOWNLOAD C:\WINDOWS\system32\glide3x.dll" (40 bytes)
+[02:33:31][FILE ] DOWNLOAD: CreateFileA("C:\WINDOWS\system32\glide3x.dll") = OK
+[02:33:31][FILE ] DOWNLOAD: GetFileSize = 1028030 bytes
+[02:33:31][GAMESYNC] HalfLife1: desktop shortcut -> Half-Life.bat (icon: C:\Games\HalfLife1\valve.ico)
+[02:33:31][PROTO] frame_send: 1028031 bytes
+[02:33:31][GAMESYNC] HalfLife1: desktop shortcut -> Opposing Force.bat (icon: C:\Games\HalfLife1\gearbox\opfor.ico)
+[02:33:31][GAMESYNC] HalfLife1: desktop shortcut -> Blue Shift.bat (icon: C:\Games\HalfLife1\valve.ico)
+[02:33:31][GAMESYNC] HalfLife1: desktop shortcut -> Team Fortress Classic.bat (icon: C:\Games\HalfLife1\TeamFortressClassic.ico)
+[02:33:31][GAMESYNC] HalfLife1: desktop shortcut -> Deathmatch Classic.bat (icon: C:\Games\HalfLife1\dmc\dmc.ico)
+[02:33:31][GAMESYNC] HalfLife1: SHORTCUT SUPPRESSED "Half-Life - 3dfx Voodoo" (Play Half-Life - Voodoo.bat) - os: OS too new for this title
+[02:33:31][GAMESYNC] HalfLife1: SHORTCUT SUPPRESSED "Team Fortress Classic - 3dfx Voodoo" (Play Team Fortress Classic - Voodoo.bat) - os: OS too new for this title
+[02:33:31][GAMESYNC] HalfLife1: SHORTCUT SUPPRESSED "Deathmatch Classic - 3dfx Voodoo" (Play Deathmatch Classic - Voodoo.bat) - os: OS too new for this title
+[02:33:31][GAMESYNC] ==> StarCraft (1423 MB)
+[02:33:31][GAMESYNC]   9% | 4284/47379 MB | 0.00 MB/s | StarCraft | battle.snp
+[02:33:31][MAIN ] Client disconnected
+[02:33:31][MAIN ] Connection from 192.168.1.132:58608
+[02:33:31][MAIN ] handle_client: starting auth on socket 764
+[02:33:31][PROTO] AUTH: success
+[02:33:31][MAIN ] Client authenticated
+[02:33:31][MAIN ] CMD: "EXEC cmd /c if exist "C:\WINDOWS\system32\glide2x.dll" (for %I in ("C:\WINDOWS\s"... (130 bytes)
+[02:33:31][EXEC ] EXEC: cmdline="cmd.exe /c cmd /c if exist "C:\WINDOWS\system32\glide2x.dll" (for %I in ("C:\WINDOWS\system32\glide2x.dll") do @echo %~zI) else (echo -)"
+[02:33:31][EXEC ] CreateProcessA OK, PID=216
+[02:33:31][EXEC ] Process 216 exited: code=0, output=7 bytes, 47ms elapsed
+[02:33:31][MAIN ] Client disconnected
+[02:33:31][MAIN ] Connection from 192.168.1.132:58616
+[02:33:31][MAIN ] handle_client: starting auth on socket 740
+[02:33:31][PROTO] AUTH: success
+[02:33:31][MAIN ] Client authenticated
+[02:33:31][MAIN ] CMD: "DOWNLOAD C:\WINDOWS\system32\glide2x.dll" (40 bytes)
+[02:33:31][FILE ] DOWNLOAD: CreateFileA("C:\WINDOWS\system32\glide2x.dll") = OK
+[02:33:31][FILE ] DOWNLOAD: GetFileSize = 94208 bytes
+[02:33:31][PROTO] frame_send: 94209 bytes
+[02:33:31][MAIN ] Client disconnected
+[02:33:31][MAIN ] Connection from 192.168.1.132:58624
+[02:33:31][MAIN ] handle_client: starting auth on socket 788
+[02:33:31][PROTO] AUTH: success
+[02:33:31][MAIN ] Client authenticated
+[02:33:31][MAIN ] CMD: "EXEC cmd /c if exist "C:\WINDOWS\system32\3dfxOGL.dll" (for %I in ("C:\WINDOWS\s"... (130 bytes)
+[02:33:31][EXEC ] EXEC: cmdline="cmd.exe /c cmd /c if exist "C:\WINDOWS\system32\3dfxOGL.dll" (for %I in ("C:\WINDOWS\system32\3dfxOGL.dll") do @echo %~zI) else (echo -)"
+[02:33:31][EXEC ] CreateProcessA OK, PID=944
+[02:33:31][EXEC ] Process 944 exited: code=0, output=9 bytes, 63ms elapsed
+[02:33:31][MAIN ] Client disconnected
+[02:33:31][MAIN ] Connection from 192.168.1.132:58632
+[02:33:31][MAIN ] handle_client: starting auth on socket 764
+[02:33:31][PROTO] AUTH: success
+[02:33:31][MAIN ] Client authenticated
+[02:33:31][MAIN ] CMD: "DOWNLOAD C:\WINDOWS\system32\3dfxOGL.dll" (40 bytes)
+[02:33:31][FILE ] DOWNLOAD: CreateFileA("C:\WINDOWS\system32\3dfxOGL.dll") = OK
+[02:33:31][FILE ] DOWNLOAD: GetFileSize = 2646009 bytes
+[02:33:31][PROTO] frame_send: 2646010 bytes
+[02:33:32][GAMESYNC] StarCraft: merged install.reg via regedit - 7/7 value(s) verified
+[02:33:32][MAIN ] Client disconnected
+[02:33:32][MAIN ] Connection from 192.168.1.132:58636
+[02:33:32][MAIN ] handle_client: starting auth on socket 740
+[02:33:32][PROTO] AUTH: success
+[02:33:32][MAIN ] Client authenticated
+[02:33:32][MAIN ] CMD: "EXEC cmd /c if exist "C:\WINDOWS\system32\3dfxvs.dll" (for %I in ("C:\WINDOWS\sy"... (128 bytes)
+[02:33:32][EXEC ] EXEC: cmdline="cmd.exe /c cmd /c if exist "C:\WINDOWS\system32\3dfxvs.dll" (for %I in ("C:\WINDOWS\system32\3dfxvs.dll") do @echo %~zI) else (echo -)"
+[02:33:32][EXEC ] CreateProcessA OK, PID=940
+[02:33:32][EXEC ] Process 940 exited: code=0, output=8 bytes, 47ms elapsed
+[02:33:32][MAIN ] Client disconnected
+[02:33:32][MAIN ] Connection from 192.168.1.132:58640
+[02:33:32][MAIN ] handle_client: starting auth on socket 740
+[02:33:32][PROTO] AUTH: success
+[02:33:32][MAIN ] Client authenticated
+[02:33:32][MAIN ] CMD: "DOWNLOAD C:\WINDOWS\system32\3dfxvs.dll" (39 bytes)
+[02:33:32][FILE ] DOWNLOAD: CreateFileA("C:\WINDOWS\system32\3dfxvs.dll") = OK
+[02:33:32][FILE ] DOWNLOAD: GetFileSize = 610240 bytes
+[02:33:32][GAMESYNC] StarCraft: desktop shortcut -> Play StarCraft.bat (icon: C:\Games\StarCraft\StarCraft.exe)
+[02:33:32][PROTO] frame_send: 610241 bytes
+[02:33:32][GAMESYNC] StarCraft: desktop shortcut -> BroodWar\Play Brood War.bat (icon: C:\Games\StarCraft\BroodWar\StarCraft.exe)
+[02:33:32][GAMESYNC] ==> HexenII (99 MB)
+[02:33:32][MAIN ] Client disconnected
+[02:33:32][MAIN ] Connection from 192.168.1.132:42708
+[02:33:32][MAIN ] handle_client: starting auth on socket 780
+[02:33:32][PROTO] AUTH: success
+[02:33:32][MAIN ] Client authenticated
+[02:33:32][MAIN ] CMD: "EXEC cmd /c if exist "C:\WINDOWS\system32\drivers\3dfxvsm.sys" (for %I in ("C:\W"... (146 bytes)
+[02:33:32][EXEC ] EXEC: cmdline="cmd.exe /c cmd /c if exist "C:\WINDOWS\system32\drivers\3dfxvsm.sys" (for %I in ("C:\WINDOWS\system32\drivers\3dfxvsm.sys") do @echo %~zI) else (echo -)"
+[02:33:32][EXEC ] CreateProcessA OK, PID=280
+[02:33:32][EXEC ] Process 280 exited: code=0, output=8 bytes, 47ms elapsed
+[02:33:32][MAIN ] Client disconnected
+[02:33:32][MAIN ] Connection from 192.168.1.132:42712
+[02:33:32][MAIN ] handle_client: starting auth on socket 768
+[02:33:32][PROTO] AUTH: success
+[02:33:32][MAIN ] Client authenticated
+[02:33:32][MAIN ] CMD: "DOWNLOAD C:\WINDOWS\system32\drivers\3dfxvsm.sys" (48 bytes)
+[02:33:32][FILE ] DOWNLOAD: CreateFileA("C:\WINDOWS\system32\drivers\3dfxvsm.sys") = OK
+[02:33:32][FILE ] DOWNLOAD: GetFileSize = 174720 bytes
+[02:33:32][PROTO] frame_send: 174721 bytes
+[02:33:32][MAIN ] Client disconnected
+[02:33:32][MAIN ] Connection from 192.168.1.132:42714
+[02:33:32][MAIN ] handle_client: starting auth on socket 740
+[02:33:32][PROTO] AUTH: success
+[02:33:32][MAIN ] Client authenticated
+[02:33:32][MAIN ] CMD: "EXEC cmd /c if exist "C:\WINDOWS\system32\vcrdd.dll" (for %I in ("C:\WINDOWS\sys"... (126 bytes)
+[02:33:32][EXEC ] EXEC: cmdline="cmd.exe /c cmd /c if exist "C:\WINDOWS\system32\vcrdd.dll" (for %I in ("C:\WINDOWS\system32\vcrdd.dll") do @echo %~zI) else (echo -)"
+[02:33:32][EXEC ] CreateProcessA OK, PID=212
+[02:33:32][EXEC ] Process 212 exited: code=0, output=8 bytes, 47ms elapsed
+[02:33:32][MAIN ] Client disconnected
+[02:33:32][MAIN ] Connection from 192.168.1.132:42722
+[02:33:32][MAIN ] handle_client: starting auth on socket 780
+[02:33:32][PROTO] AUTH: success
+[02:33:32][MAIN ] Client authenticated
+[02:33:32][MAIN ] CMD: "DOWNLOAD C:\WINDOWS\system32\vcrdd.dll" (38 bytes)
+[02:33:32][FILE ] DOWNLOAD: CreateFileA("C:\WINDOWS\system32\vcrdd.dll") = OK
+[02:33:32][FILE ] DOWNLOAD: GetFileSize = 136299 bytes
+[02:33:32][PROTO] frame_send: 136300 bytes
+[02:33:32][MAIN ] Client disconnected
+[02:33:32][MAIN ] Connection from 192.168.1.132:42724
+[02:33:32][MAIN ] handle_client: starting auth on socket 768
+[02:33:32][PROTO] AUTH: success
+[02:33:32][MAIN ] Client authenticated
+[02:33:32][MAIN ] CMD: "EXEC cmd /c if exist "C:\WINDOWS\system32\drivers\vcrmp.sys" (for %I in ("C:\WIN"... (142 bytes)
+[02:33:32][EXEC ] EXEC: cmdline="cmd.exe /c cmd /c if exist "C:\WINDOWS\system32\drivers\vcrmp.sys" (for %I in ("C:\WINDOWS\system32\drivers\vcrmp.sys") do @echo %~zI) else (echo -)"
+[02:33:32][EXEC ] CreateProcessA OK, PID=292
+[02:33:32][EXEC ] Process 292 exited: code=0, output=8 bytes, 94ms elapsed
+[02:33:32][MAIN ] Client disconnected
+[02:33:32][GAMESYNC] HexenII: merged install.reg via regedit - 1/1 value(s) verified
+[02:33:32][MAIN ] Connection from 192.168.1.132:42732
+[02:33:32][MAIN ] handle_client: starting auth on socket 740
+[02:33:32][PROTO] AUTH: success
+[02:33:32][MAIN ] Client authenticated
+[02:33:32][MAIN ] CMD: "DOWNLOAD C:\WINDOWS\system32\drivers\vcrmp.sys" (46 bytes)
+[02:33:32][FILE ] DOWNLOAD: CreateFileA("C:\WINDOWS\system32\drivers\vcrmp.sys") = OK
+[02:33:32][FILE ] DOWNLOAD: GetFileSize = 138035 bytes
+[02:33:32][PROTO] frame_send: 138036 bytes
+[02:33:32][MAIN ] Client disconnected
+[02:33:32][MAIN ] Connection from 192.168.1.132:42738
+[02:33:32][MAIN ] handle_client: starting auth on socket 780
+[02:33:32][PROTO] AUTH: success
+[02:33:32][MAIN ] Client authenticated
+[02:33:32][MAIN ] CMD: "HWPROFILE" (9 bytes)
+[02:33:32][HWPROFILE] hash=ee277ab842acd71b cpu="AuthenticAMD" 2004MHz(registry) x1 ram=255MB gpu=121A:0009 "vcr-kmd Voodoo 5 6000 (open driver)" vram=64MB level=fixed os=winxp caps=3
+[02:33:32][PROTO] frame_send: 2067 bytes
+[02:33:32][MAIN ] Client disconnected
+[02:33:32][MAIN ] Connection from 192.168.1.132:42742
+[02:33:32][MAIN ] handle_client: starting auth on socket 800
+[02:33:32][PROTO] AUTH: success
+[02:33:32][MAIN ] Client authenticated
+[02:33:32][MAIN ] CMD: "REGREAD HKLM SYSTEM\CurrentControlSet\Control\Class\{4D36E968-E325-11CE-BFC1-080"... (95 bytes)
+[02:33:32][REG  ] REGREAD: RegOpenKeyExA("HKLM\SYSTEM\CurrentControlSet\Control\Class\{4D36E968-E325-11CE-BFC1-08002BE10318}\0001") = OK
+[02:33:32][REG  ]   Value: "InfPath" type=REG_SZ size=9
+[02:33:32][REG  ]   Value: "InfSection" type=REG_SZ size=4
+[02:33:32][REG  ]   Value: "ProviderName" type=REG_SZ size=39
+[02:33:32][REG  ]   Value: "DriverDateData" type=REG_BINARY size=8
+[02:33:32][REG  ]   Value: "DriverDate" type=REG_SZ size=10
+[02:33:32][REG  ]   Value: "DriverVersion" type=REG_SZ size=8
+[02:33:32][REG  ]   Value: "MatchingDeviceId" type=REG_SZ size=38
+[02:33:32][REG  ]   Value: "DriverDesc" type=REG_SZ size=36
+[02:33:32][MAIN ] Client disconnected
+[02:33:32][MAIN ] Connection from 192.168.1.132:42746
+[02:33:32][MAIN ] handle_client: starting auth on socket 768
+[02:33:32][PROTO] AUTH: success
+[02:33:32][MAIN ] Client authenticated
+[02:33:32][MAIN ] CMD: "EXEC cmd /c if exist "C:\Games\UnrealTournament436\UnrealTournament.exe" (for %I"... (166 bytes)
+[02:33:32][EXEC ] EXEC: cmdline="cmd.exe /c cmd /c if exist "C:\Games\UnrealTournament436\UnrealTournament.exe" (for %I in ("C:\Games\UnrealTournament436\UnrealTournament.exe") do @echo %~zI) else (echo -)"
+[02:33:32][EXEC ] CreateProcessA OK, PID=1304
+[02:33:33][EXEC ] Process 1304 exited: code=0, output=3 bytes, 47ms elapsed
+[02:33:33][MAIN ] Client disconnected
+[02:33:33][MAIN ] Connection from 192.168.1.132:42754
+[02:33:33][MAIN ] handle_client: starting auth on socket 752
+[02:33:33][PROTO] AUTH: success
+[02:33:33][MAIN ] Client authenticated
+[02:33:33][MAIN ] CMD: "DOWNLOAD C:\Games\UnrealTournament436\UnrealTournament.exe" (58 bytes)
+[02:33:33][FILE ] DOWNLOAD: CreateFileA("C:\Games\UnrealTournament436\UnrealTournament.exe") failed, error 2
+[02:33:33][MAIN ] Client disconnected
+[02:33:33][MAIN ] Connection from 192.168.1.132:42768
+[02:33:33][MAIN ] handle_client: starting auth on socket 800
+[02:33:33][PROTO] AUTH: success
+[02:33:33][MAIN ] Client authenticated
+[02:33:33][MAIN ] CMD: "EXEC cmd /c if exist "C:\Games\UnrealTournament436\System\UnrealTournament.exe" "... (180 bytes)
+[02:33:33][EXEC ] EXEC: cmdline="cmd.exe /c cmd /c if exist "C:\Games\UnrealTournament436\System\UnrealTournament.exe" (for %I in ("C:\Games\UnrealTournament436\System\UnrealTournament.exe") do @echo %~zI) else (echo -)"
+[02:33:33][EXEC ] CreateProcessA OK, PID=184
+[02:33:33][EXEC ] Process 184 exited: code=0, output=8 bytes, 47ms elapsed
+[02:33:33][MAIN ] Client disconnected
+[02:33:33][MAIN ] Connection from 192.168.1.132:42778
+[02:33:33][MAIN ] handle_client: starting auth on socket 768
+[02:33:33][PROTO] AUTH: success
+[02:33:33][MAIN ] Client authenticated
+[02:33:33][MAIN ] CMD: "DOWNLOAD C:\Games\UnrealTournament436\System\UnrealTournament.exe" (65 bytes)
+[02:33:33][FILE ] DOWNLOAD: CreateFileA("C:\Games\UnrealTournament436\System\UnrealTournament.exe") = OK
+[02:33:33][FILE ] DOWNLOAD: GetFileSize = 241664 bytes
+[02:33:33][PROTO] frame_send: 241665 bytes
+[02:33:33][GAMESYNC] HexenII: desktop shortcut -> Play Hexen II.bat (icon: C:\Games\HexenII\hexen2.ico)
+[02:33:33][MAIN ] Client disconnected
+[02:33:33][MAIN ] Connection from 192.168.1.132:42792
+[02:33:33][MAIN ] handle_client: starting auth on socket 764
+[02:33:33][PROTO] AUTH: success
+[02:33:33][MAIN ] Client authenticated
+[02:33:33][MAIN ] CMD: "EXEC cmd /c dir /s /b /-c "C:\Games\UnrealTournament436\glide2x.dll" "C:\Games\U"... (116 bytes)
+[02:33:33][EXEC ] EXEC: cmdline="cmd.exe /c cmd /c dir /s /b /-c "C:\Games\UnrealTournament436\glide2x.dll" "C:\Games\UnrealTournament436\glide3x.dll" 2>&1"
+[02:33:33][EXEC ] CreateProcessA OK, PID=1396
+[02:33:33][GAMESYNC] HexenII: desktop shortcut -> Host Hexen II - LAN.bat (icon: C:\Games\HexenII\hexen2.ico)
+[02:33:33][GAMESYNC] HexenII: desktop shortcut -> Join Hexen II - LAN.bat (icon: C:\Games\HexenII\hexen2.ico)
+[02:33:33][EXEC ] Process 1396 exited: code=1, output=16 bytes, 359ms elapsed
+[02:33:33][MAIN ] Client disconnected
+[02:33:33][MAIN ] Connection from 192.168.1.132:42796
+[02:33:33][MAIN ] handle_client: starting auth on socket 752
+[02:33:33][PROTO] AUTH: success
+[02:33:33][MAIN ] Client authenticated
+[02:33:33][MAIN ] CMD: "REGREAD HKLM SOFTWARE\Microsoft\Windows NT\CurrentVersion\OpenGLDrivers" (71 bytes)
+[02:33:33][REG  ] REGREAD: RegOpenKeyExA("HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\OpenGLDrivers") = OK
+[02:33:33][MAIN ] Client disconnected
+[02:33:33][MAIN ] Connection from 192.168.1.132:42800
+[02:33:33][MAIN ] handle_client: starting auth on socket 768
+[02:33:33][PROTO] AUTH: success
+[02:33:33][MAIN ] Client authenticated
+[02:33:33][MAIN ] CMD: "REGREAD HKLM SOFTWARE\Microsoft\Windows NT\CurrentVersion\OpenGLDrivers\3dfx" (76 bytes)
+[02:33:33][REG  ] REGREAD: RegOpenKeyExA("HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\OpenGLDrivers\3dfx") = OK
+[02:33:33][REG  ]   Value: "DLL" type=REG_SZ size=13
+[02:33:33][REG  ]   Value: "Flags" type=REG_DWORD size=4
+[02:33:33][REG  ]   Value: "Version" type=REG_DWORD size=4
+[02:33:33][REG  ]   Value: "DriverVersion" type=REG_DWORD size=4
+[02:33:33][MAIN ] Client disconnected
+[02:33:33][MAIN ] Connection from 192.168.1.132:42804
+[02:33:33][MAIN ] handle_client: starting auth on socket 764
+[02:33:33][PROTO] AUTH: success
+[02:33:33][MAIN ] Client authenticated
+[02:33:33][MAIN ] CMD: "EXEC cmd /c if exist "C:\WINDOWS\system32\retroicd.dll" (for %I in ("C:\WINDOWS\"... (132 bytes)
+[02:33:33][EXEC ] EXEC: cmdline="cmd.exe /c cmd /c if exist "C:\WINDOWS\system32\retroicd.dll" (for %I in ("C:\WINDOWS\system32\retroicd.dll") do @echo %~zI) else (echo -)"
+[02:33:33][EXEC ] CreateProcessA OK, PID=528
+[02:33:33][EXEC ] Process 528 exited: code=0, output=9 bytes, 63ms elapsed
+[02:33:33][MAIN ] Client disconnected
+[02:33:33][MAIN ] Connection from 192.168.1.132:42818
+[02:33:33][MAIN ] handle_client: starting auth on socket 752
+[02:33:33][PROTO] AUTH: success
+[02:33:33][MAIN ] Client authenticated
+[02:33:33][MAIN ] CMD: "DOWNLOAD C:\WINDOWS\system32\retroicd.dll" (41 bytes)
+[02:33:33][FILE ] DOWNLOAD: CreateFileA("C:\WINDOWS\system32\retroicd.dll") = OK
+[02:33:33][FILE ] DOWNLOAD: GetFileSize = 2781173 bytes
+[02:33:33][GAMESYNC] HexenII: desktop shortcut -> Play Hexen II - Software.bat (icon: C:\Games\HexenII\hexen2.ico)
+[02:33:33][GAMESYNC] HexenII: desktop shortcut -> Play Hexen II - Voodoo.bat (icon: C:\Games\HexenII\hexen2.ico)
+[02:33:33][GAMESYNC] ==> Turok2 (178 MB)
+[02:33:33][GAMESYNC]  12% | 5807/47379 MB | 0.00 MB/s | Turok2 | Cms16.dll
+[02:33:33][PROTO] frame_send: 2781174 bytes
+[02:33:33][GAMESYNC] Turok2: install.reg sets no values - nothing to verify
+[02:33:33][GAMESYNC] Turok2: desktop shortcut -> Play Turok 2.bat (icon: C:\Games\Turok2\turok2.ico)
+[02:33:33][GAMESYNC] Turok2: desktop shortcut -> Play Turok 2 - Multiplayer.bat (icon: C:\Games\Turok2\turok2.ico)
+[02:33:33][GAMESYNC] Turok2: desktop shortcut -> Join Turok 2 - LAN.bat (icon: C:\Games\Turok2\turok2.ico)
+[02:33:33][GAMESYNC] ==> HiddenAndDangerous (272 MB)
+[02:33:34][MAIN ] Client disconnected
+[02:33:34][MAIN ] Connection from 192.168.1.132:42822
+[02:33:34][MAIN ] handle_client: starting auth on socket 768
+[02:33:34][PROTO] AUTH: success
+[02:33:34][MAIN ] Client authenticated
+[02:33:34][MAIN ] CMD: "EXEC cmd /c if exist "C:\WINDOWS\system32\glide3x.dll" (for %I in ("C:\WINDOWS\s"... (130 bytes)
+[02:33:34][EXEC ] EXEC: cmdline="cmd.exe /c cmd /c if exist "C:\WINDOWS\system32\glide3x.dll" (for %I in ("C:\WINDOWS\system32\glide3x.dll") do @echo %~zI) else (echo -)"
+[02:33:34][EXEC ] CreateProcessA OK, PID=1336
+[02:33:34][EXEC ] Process 1336 exited: code=0, output=9 bytes, 109ms elapsed
+[02:33:34][MAIN ] Client disconnected
+[02:33:34][MAIN ] Connection from 192.168.1.132:42830
+[02:33:34][MAIN ] handle_client: starting auth on socket 764
+[02:33:34][PROTO] AUTH: success
+[02:33:34][MAIN ] Client authenticated
+[02:33:34][MAIN ] CMD: "DOWNLOAD C:\WINDOWS\system32\glide3x.dll" (40 bytes)
+[02:33:34][FILE ] DOWNLOAD: CreateFileA("C:\WINDOWS\system32\glide3x.dll") = OK
+[02:33:34][FILE ] DOWNLOAD: GetFileSize = 1028030 bytes
+[02:33:34][PROTO] frame_send: 1028031 bytes
+[02:33:34][GAMESYNC] HiddenAndDangerous: merged install.reg via regedit - 3/3 value(s) verified; 4 per-box value(s) left to GAMERES (2 put back)
+[02:33:34][GAMESYNC] HiddenAndDangerous: desktop shortcut -> Play Hidden and Dangerous Deluxe.bat (icon: C:\Games\HiddenAndDangerous\hdd.ico)
+[02:33:34][GAMESYNC] HiddenAndDangerous: desktop shortcut -> Host Hidden and Dangerous - LAN.bat (icon: C:\Games\HiddenAndDangerous\hdd.ico)
+[02:33:34][MAIN ] Client disconnected
+[02:33:34][MAIN ] Connection from 192.168.1.132:42846
+[02:33:34][MAIN ] handle_client: starting auth on socket 752
+[02:33:34][PROTO] AUTH: success
+[02:33:34][MAIN ] Client authenticated
+[02:33:34][MAIN ] CMD: "SYSINFO" (7 bytes)
+[02:33:34][GAMESYNC] HiddenAndDangerous: desktop shortcut -> Join Hidden and Dangerous - LAN.bat (icon: C:\Games\HiddenAndDangerous\hdd.ico)
+[02:33:34][GAMESYNC] ==> AliensVsPredator (307 MB)
+[02:33:34][MAIN ] Connection from 192.168.1.132:42862
+[02:33:34][MAIN ] handle_client: starting auth on socket 808
+[02:33:34][PROTO] AUTH: success
+[02:33:34][MAIN ] Client authenticated
+[02:33:34][MAIN ] Client disconnected
+[02:33:34][GAMESYNC] AliensVsPredator: merged install.reg via regedit - 1/1 value(s) verified
+[02:33:34][GAMESYNC] AliensVsPredator: desktop shortcut -> avp.exe (icon: C:\Games\AliensVsPredator\avp.exe)
+[02:33:34][GAMESYNC] ==> Carmageddon2 (303 MB)
+[02:33:35][GAMESYNC]  14% | 6647/47379 MB | 0.00 MB/s | Carmageddon2 | Biggib1.tif
+[02:33:37][GAMESYNC] Carmageddon2: merged install.reg via regedit - 4/4 value(s) verified
+[02:33:37][GAMESYNC] Carmageddon2: desktop shortcut -> Play Carmageddon 2.bat (icon: C:\Games\Carmageddon2\carma2.exe)
+[02:33:37][GAMESYNC] Carmageddon2: SHORTCUT SUPPRESSED "Carmageddon 2 - 3dfx Voodoo" (Play Carmageddon 2 - Voodoo.bat) - os: OS too new for this title
+[02:33:37][GAMESYNC] ==> MasterOfOrionII (330 MB)
+[02:33:37][GAMESYNC] MasterOfOrionII: desktop shortcut -> Play Master of Orion II.bat (icon: C:\Games\MasterOfOrionII\ORION95.EXE)
+[02:33:37][GAMESYNC] MasterOfOrionII: desktop shortcut -> Host Master of Orion II - LAN.bat (icon: C:\Games\MasterOfOrionII\ORION95.EXE)
+[02:33:37][GAMESYNC] MasterOfOrionII: desktop shortcut -> Join Master of Orion II - LAN.bat (icon: C:\Games\MasterOfOrionII\ORION95.EXE)
+[02:33:37][GAMESYNC] ==> ShadowWarrior (376 MB)
+[02:33:37][GAMESYNC]  15% | 7205/47379 MB | 0.00 MB/s | ShadowWarrior | Track12.ogg
+[02:33:37][GAMESYNC] ShadowWarrior: desktop shortcut -> Play Shadow Warrior.bat (icon: C:\Games\ShadowWarrior\sw.ico)
+[02:33:37][GAMESYNC] ShadowWarrior: desktop shortcut -> Play Twin Dragon.bat (icon: C:\Games\ShadowWarrior\wt.ico)
+[02:33:37][GAMESYNC] ShadowWarrior: desktop shortcut -> Play Wanton Destruction.bat (icon: C:\Games\ShadowWarrior\wt.ico)
+[02:33:38][GAMESYNC] ShadowWarrior: desktop shortcut -> Host Shadow Warrior - LAN.bat (icon: C:\Games\ShadowWarrior\sw.ico)
+[02:33:38][GAMESYNC] ShadowWarrior: desktop shortcut -> Join Shadow Warrior - LAN.bat (icon: C:\Games\ShadowWarrior\sw.ico)
+[02:33:38][GAMESYNC] ShadowWarrior: SHORTCUT SUPPRESSED "Shadow Warrior - DOS" (Play Shadow Warrior - DOS.bat) - os: OS too new for this title
+[02:33:38][GAMESYNC] ==> JediKnightMotS (437 MB)
+[02:33:38][GAMESYNC] JediKnightMotS: merged install.reg via regedit - 4/4 value(s) verified
+[02:33:38][GAMESYNC] JediKnightMotS: desktop shortcut -> Play Mysteries of the Sith.bat (icon: C:\Games\JediKnightMotS\JKM.EXE)
+[02:33:38][GAMESYNC] ==> UnrealGold (552 MB)
+[02:33:38][GAMESYNC] C:\Games\UnrealGold\System\Unreal.ini: the file was changed on this box since GAMERES adjusted it - taking the library's copy again
+[02:33:38][GAMESYNC] UnrealGold: merged install.reg via regedit - 4/4 value(s) verified
+[02:33:38][GAMERES] UnrealGold - 1 value(s) set for 1024x768
+[02:33:38][GAMESYNC] UnrealGold: desktop shortcut -> Play Unreal Gold.bat (icon: C:\Games\UnrealGold\System\Unreal.ico)
+[02:33:38][GAMESYNC] UnrealGold: desktop shortcut -> Host Unreal Gold LAN.bat (icon: C:\Games\UnrealGold\System\Unreal.ico)
+[02:33:38][GAMESYNC] UnrealGold: SHORTCUT SUPPRESSED "Unreal Gold - 3dfx Voodoo" (Play Unreal Gold - Voodoo.bat) - os: OS too new for this title
+[02:33:38][GAMESYNC] ==> WarcraftOrcsAndHumans (619 MB)
+[02:33:38][GAMESYNC] WarcraftOrcsAndHumans: desktop shortcut -> Play Warcraft - Orcs and Humans.bat (icon: C:\Games\WarcraftOrcsAndHumans\warcraft1.ico)
+[02:33:39][GAMESYNC] WarcraftOrcsAndHumans: desktop shortcut -> Host Warcraft 1 - LAN.bat (icon: C:\Games\WarcraftOrcsAndHumans\warcraft1.ico)
+[02:33:39][GAMESYNC] WarcraftOrcsAndHumans: desktop shortcut -> Join Warcraft 1 - LAN.bat (icon: C:\Games\WarcraftOrcsAndHumans\warcraft1.ico)
+[02:33:39][GAMESYNC] ==> WarcraftII (591 MB)
+[02:33:39][GAMESYNC]  20% | 9687/47379 MB | 0.01 MB/s | WarcraftII | Ogyessr1.wav
+[02:33:39][MAIN ] Client disconnected
+[02:33:39][MAIN ] Connection from 192.168.1.132:42866
+[02:33:39][MAIN ] handle_client: starting auth on socket 768
+[02:33:39][PROTO] AUTH: success
+[02:33:39][MAIN ] Client authenticated
+[02:33:39][MAIN ] CMD: "REGWRITE HKLM SYSTEM\CurrentControlSet\Control\Class\{4D36E968-E325-11CE-BFC1-08"... (147 bytes)
+[02:33:39][REG  ] REGWRITE: key="HKLM\SYSTEM\CurrentControlSet\Control\Class\{4D36E968-E325-11CE-BFC1-08002BE10318}\0001\Settings\Glide" name="SSTH3_SLI_AA_CONFIGURATION" type=REG_SZ
+[02:33:39][REG  ] REGWRITE: RegSetValueExA = OK
+[02:33:39][MAIN ] Client disconnected
+[02:33:39][MAIN ] Connection from 192.168.1.132:42880
+[02:33:39][MAIN ] handle_client: starting auth on socket 800
+[02:33:39][PROTO] AUTH: success
+[02:33:39][MAIN ] Client authenticated
+[02:33:39][MAIN ] CMD: "REGREAD HKLM SYSTEM\CurrentControlSet\Control\Class\{4D36E968-E325-11CE-BFC1-080"... (110 bytes)
+[02:33:39][REG  ] REGREAD: RegOpenKeyExA("HKLM\SYSTEM\CurrentControlSet\Control\Class\{4D36E968-E325-11CE-BFC1-08002BE10318}\0001\Settings\Glide") = OK
+[02:33:39][REG  ]   Value: "SSTH3_SLI_AA_CONFIGURATION" type=REG_SZ size=2
+[02:33:39][MAIN ] Client disconnected
+[02:33:39][MAIN ] Connection from 192.168.1.132:42894
+[02:33:39][MAIN ] handle_client: starting auth on socket 752
+[02:33:39][PROTO] AUTH: success
+[02:33:39][MAIN ] Client authenticated
+[02:33:39][MAIN ] CMD: "DOWNLOAD C:\Games\UnrealTournament436\System\UnrealTournament.ini" (65 bytes)
+[02:33:39][FILE ] DOWNLOAD: CreateFileA("C:\Games\UnrealTournament436\System\UnrealTournament.ini") = OK
+[02:33:39][FILE ] DOWNLOAD: GetFileSize = 17828 bytes
+[02:33:39][PROTO] frame_send: 17829 bytes
+[02:33:39][MAIN ] Client disconnected
+[02:33:39][MAIN ] Connection from 192.168.1.132:42902
+[02:33:39][MAIN ] handle_client: starting auth on socket 768
+[02:33:39][PROTO] AUTH: success
+[02:33:39][MAIN ] Client authenticated
+[02:33:39][MAIN ] CMD: "DOWNLOAD C:\Games\UnrealTournament436\System\UnrealTournament.ini.v56kbak" (73 bytes)
+[02:33:39][FILE ] DOWNLOAD: CreateFileA("C:\Games\UnrealTournament436\System\UnrealTournament.ini.v56kbak") = OK
+[02:33:39][FILE ] DOWNLOAD: GetFileSize = 17739 bytes
+[02:33:39][PROTO] frame_send: 17740 bytes
+[02:33:39][MAIN ] Client disconnected
+[02:33:39][MAIN ] Connection from 192.168.1.132:42914
+[02:33:39][MAIN ] handle_client: starting auth on socket 800
+[02:33:39][PROTO] AUTH: success
+[02:33:39][MAIN ] Client authenticated
+[02:33:39][MAIN ] CMD: "UPLOAD C:\Games\UnrealTournament436\System\UnrealTournament.ini" (63 bytes)
+[02:33:39][PROTO] frame_recv: 17828 bytes
+[02:33:39][FILE ] UPLOAD: CreateFileA("C:\Games\UnrealTournament436\System\UnrealTournament.ini") = OK
+[02:33:39][FILE ] UPLOAD: Complete, 17828 bytes to "C:\Games\UnrealTournament436\System\UnrealTournament.ini"
+[02:33:39][MAIN ] Client disconnected
+[02:33:39][MAIN ] Connection from 192.168.1.132:42928
+[02:33:39][MAIN ] handle_client: starting auth on socket 800
+[02:33:39][PROTO] AUTH: success
+[02:33:39][MAIN ] Client authenticated
+[02:33:39][MAIN ] CMD: "DOWNLOAD C:\Games\UnrealTournament436\System\User.ini" (53 bytes)
+[02:33:39][FILE ] DOWNLOAD: CreateFileA("C:\Games\UnrealTournament436\System\User.ini") = OK
+[02:33:39][FILE ] DOWNLOAD: GetFileSize = 16461 bytes
+[02:33:39][GAMESYNC] WarcraftII: desktop shortcut -> Play Warcraft II.bat (icon: C:\Games\WarcraftII\warcraft2.ico)
+[02:33:39][GAMESYNC] ==> UnrealTournament436 (875 MB)
+[02:33:39][PROTO] frame_send: 16462 bytes
+[02:33:39][MAIN ] Client disconnected
+[02:33:39][MAIN ] Connection from 192.168.1.132:42936
+[02:33:39][MAIN ] handle_client: starting auth on socket 780
+[02:33:39][PROTO] AUTH: success
+[02:33:39][MAIN ] Client authenticated
+[02:33:39][MAIN ] CMD: "EXEC cmd /c if exist "C:\Games\UnrealTournament436\System\UTbench.dem" (echo Y) "... (93 bytes)
+[02:33:39][EXEC ] EXEC: cmdline="cmd.exe /c cmd /c if exist "C:\Games\UnrealTournament436\System\UTbench.dem" (echo Y) else (echo N)"
+[02:33:39][EXEC ] CreateProcessA OK, PID=1856
+[02:33:40][EXEC ] Process 1856 exited: code=0, output=3 bytes, 47ms elapsed
+[02:33:40][MAIN ] Client disconnected
+[02:33:40][MAIN ] Connection from 192.168.1.132:42948
+[02:33:40][MAIN ] handle_client: starting auth on socket 812
+[02:33:40][PROTO] AUTH: success
+[02:33:40][MAIN ] Client authenticated
+[02:33:40][MAIN ] CMD: "UPLOAD C:\Games\UnrealTournament436\System\V56KBENCH.BAT" (56 bytes)
+[02:33:40][FILE ] UPLOAD: CreateFileA("C:\Games\UnrealTournament436\System\V56KBENCH.BAT") = OK
+[02:33:40][FILE ] UPLOAD: Complete, 165 bytes to "C:\Games\UnrealTournament436\System\V56KBENCH.BAT"
+[02:33:40][MAIN ] Client disconnected
+[02:33:40][MAIN ] Connection from 192.168.1.132:42960
+[02:33:40][MAIN ] handle_client: starting auth on socket 800
+[02:33:40][PROTO] AUTH: success
+[02:33:40][MAIN ] Client authenticated
+[02:33:40][MAIN ] CMD: "EXEC cmd /c del /f /q "C:\Games\UnrealTournament436\System\bench.log"" (69 bytes)
+[02:33:40][EXEC ] EXEC: cmdline="cmd.exe /c cmd /c del /f /q "C:\Games\UnrealTournament436\System\bench.log""
+[02:33:40][EXEC ] CreateProcessA OK, PID=2028
+[02:33:40][EXEC ] Process 2028 exited: code=0, output=0 bytes, 63ms elapsed
+[02:33:40][MAIN ] Client disconnected
+[02:33:40][MAIN ] Connection from 192.168.1.132:42968
+[02:33:40][MAIN ] handle_client: starting auth on socket 780
+[02:33:40][PROTO] AUTH: success
+[02:33:40][MAIN ] Client authenticated
+[02:33:40][MAIN ] CMD: "EXEC cmd /c del /f /q "C:\Games\UnrealTournament436\System\Running.ini"" (71 bytes)
+[02:33:40][EXEC ] EXEC: cmdline="cmd.exe /c cmd /c del /f /q "C:\Games\UnrealTournament436\System\Running.ini""
+[02:33:40][EXEC ] CreateProcessA OK, PID=1928
+[02:33:40][EXEC ] Process 1928 exited: code=0, output=64 bytes, 62ms elapsed
+[02:33:40][MAIN ] Client disconnected
+[02:33:40][MAIN ] Connection from 192.168.1.132:42974
+[02:33:40][MAIN ] handle_client: starting auth on socket 812
+[02:33:40][PROTO] AUTH: success
+[02:33:40][MAIN ] Client authenticated
+[02:33:40][MAIN ] CMD: "EXEC cmd /c taskkill /im "UnrealTournament.exe" 2>nul" (53 bytes)
+[02:33:40][EXEC ] EXEC: cmdline="cmd.exe /c cmd /c taskkill /im "UnrealTournament.exe" 2>nul"
+[02:33:40][EXEC ] CreateProcessA OK, PID=1832
+[02:33:40][EXEC ] Process 1832 exited: code=128, output=0 bytes, 156ms elapsed
+[02:33:40][MAIN ] Client disconnected
+[02:33:40][MAIN ] Connection from 192.168.1.132:42982
+[02:33:40][MAIN ] handle_client: starting auth on socket 800
+[02:33:40][PROTO] AUTH: success
+[02:33:40][MAIN ] Client authenticated
+[02:33:40][MAIN ] CMD: "EXEC cmd /c tasklist /fi "imagename eq UnrealTournament.exe" /nh" (64 bytes)
+[02:33:40][EXEC ] EXEC: cmdline="cmd.exe /c cmd /c tasklist /fi "imagename eq UnrealTournament.exe" /nh"
+[02:33:40][EXEC ] CreateProcessA OK, PID=816
+[02:33:40][EXEC ] Process 816 exited: code=0, output=53 bytes, 141ms elapsed
+[02:33:40][MAIN ] Client disconnected
+[02:33:40][GAMESYNC] C:\Games\UnrealTournament436\System\UnrealTournament.ini: the file was changed on this box since GAMERES adjusted it - taking the library's copy again
+[02:33:40][GAMESYNC] UnrealTournament436: merged install.reg via regedit - 2/2 value(s) verified
+[02:33:40][GAMERES] UnrealTournament436 - 1 value(s) set for 1024x768
+[02:33:40][GAMESYNC] UnrealTournament436: desktop shortcut -> Play Unreal Tournament 436.bat (icon: C:\Games\UnrealTournament436\System\UnrealTournament.exe)
+[02:33:40][GAMESYNC] UnrealTournament436: desktop shortcut -> Join fleet UT99 server - 436.bat (icon: C:\Games\UnrealTournament436\System\UnrealTournament.exe)
+[02:33:40][GAMESYNC] UnrealTournament436: desktop shortcut -> Play Unreal Tournament 436 - Voodoo.bat (icon: C:\Games\UnrealTournament436\System\UnrealTournament.exe)
+[02:33:40][GAMESYNC] ==> Carmageddon1 (604 MB)
+[02:33:41][MAIN ] Connection from 192.168.1.132:42996
+[02:33:41][MAIN ] handle_client: starting auth on socket 808
+[02:33:41][PROTO] AUTH: success
+[02:33:41][MAIN ] Client authenticated
+[02:33:41][MAIN ] CMD: "GAMESYNC STATUS" (15 bytes)
+[02:33:41][MAIN ] Client disconnected
+[02:33:41][GAMESYNC]  23% | 10965/47379 MB | 0.03 MB/s | Carmageddon1 | &YACHT8.ACT
+[02:33:42][MAIN ] Connection from 192.168.1.132:43624
+[02:33:42][MAIN ] handle_client: starting auth on socket 820
+[02:33:42][PROTO] AUTH: success
+[02:33:42][MAIN ] Client authenticated
+[02:33:42][MAIN ] CMD: "DOWNLOAD C:\Documents and Settings\All Users\Application Data\Microsoft\Dr Watso"... (94 bytes)
+[02:33:42][FILE ] DOWNLOAD: CreateFileA("C:\Documents and Settings\All Users\Application Data\Microsoft\Dr Watson\drwtsn32.log") failed, error 2
+[02:33:42][MAIN ] Client disconnected
+[02:33:42][MAIN ] Connection from 192.168.1.132:43630
+[02:33:42][MAIN ] handle_client: starting auth on socket 808
+[02:33:42][PROTO] AUTH: success
+[02:33:42][MAIN ] Client authenticated
+[02:33:42][MAIN ] CMD: "DOWNLOAD C:\Documents and Settings\All Users\Application Data\Microsoft\Dr Watso"... (90 bytes)
+[02:33:42][FILE ] DOWNLOAD: CreateFileA("C:\Documents and Settings\All Users\Application Data\Microsoft\Dr Watson\user.dmp") failed, error 2
+[02:33:42][MAIN ] Client disconnected
+[02:33:42][MAIN ] Connection from 192.168.1.132:43638
+[02:33:42][MAIN ] handle_client: starting auth on socket 788
+[02:33:42][PROTO] AUTH: success
+[02:33:42][MAIN ] Client authenticated
+[02:33:42][MAIN ] CMD: "EXEC cmd /c del /f /q "C:\Documents and Settings\All Users\Application Data\Micr"... (209 bytes)
+[02:33:42][EXEC ] EXEC: cmdline="cmd.exe /c cmd /c del /f /q "C:\Documents and Settings\All Users\Application Data\Microsoft\Dr Watson\drwtsn32.log" "C:\Documents and Settings\All Users\Application Data\Microsoft\Dr Watson\user.dmp" 2>nul & echo ok"
+[02:33:42][EXEC ] CreateProcessA OK, PID=1380
+[02:33:42][EXEC ] Process 1380 exited: code=0, output=4 bytes, 78ms elapsed
+[02:33:42][MAIN ] Client disconnected
+[02:33:42][MAIN ] Connection from 192.168.1.132:43652
+[02:33:42][MAIN ] handle_client: starting auth on socket 820
+[02:33:42][PROTO] AUTH: success
+[02:33:42][MAIN ] Client authenticated
+[02:33:42][MAIN ] CMD: "LAUNCH C:\Games\UnrealTournament436\System\V56KBENCH.BAT" (56 bytes)
+[02:33:42][EXEC ] LAUNCH: cmdline="cmd.exe /c C:\Games\UnrealTournament436\System\V56KBENCH.BAT"
+[02:33:42][EXEC ] LAUNCH OK, PID=1512
+[02:33:42][MAIN ] Client disconnected
+[02:33:43][GAMESYNC]  23% | 10999/47379 MB | 0.00 MB/s | Carmageddon1 | ZILST.FLC
+[02:33:45][GAMESYNC]  23% | 11083/47379 MB | 0.00 MB/s | Carmageddon1 | MUD2.MAT
+[02:33:47][GAMESYNC]  23% | 11179/47379 MB | 0.00 MB/s | Carmageddon1 | KUTTER.PIX
+[02:33:49][GAMESYNC] Carmageddon1: desktop shortcut -> Play Carmageddon.bat (icon: C:\Games\Carmageddon1\carmageddon.ico)
+[02:33:49][GAMESYNC] Carmageddon1: desktop shortcut -> Host Carmageddon - LAN.bat (icon: C:\Games\Carmageddon1\carmageddon.ico)
+[02:33:49][GAMESYNC] Carmageddon1: desktop shortcut -> Join Carmageddon - LAN.bat (icon: C:\Games\Carmageddon1\carmageddon.ico)
+[02:33:49][GAMESYNC] Carmageddon1: desktop shortcut -> Carmageddon Sound Setup.bat (icon: C:\Games\Carmageddon1\carmageddon.ico)
+[02:33:49][GAMESYNC] ==> Thief2 (670 MB)
+[02:33:49][GAMESYNC]  23% | 11264/47379 MB | 0.00 MB/s | Thief2 | al_reverb.ini
+[02:33:50][GAMESYNC] Thief2: desktop shortcut -> Play Thief 2.bat (icon: C:\Games\Thief2\Thief2.exe)
+[02:33:50][GAMESYNC] ==> DeusEx (713 MB)
+[02:33:50][GAMESYNC] DeusEx: merged install.reg via regedit - 4/4 value(s) verified
+[02:33:50][GAMESYNC] DeusEx: desktop shortcut -> Play Deus Ex.bat (icon: C:\Games\DeusEx\HELP\DEUSEX.ICO)
+[02:33:50][GAMESYNC] DeusEx: desktop shortcut -> Host Deus Ex Multiplayer.bat (icon: C:\Games\DeusEx\HELP\DEUSEX.ICO)
+[02:33:50][GAMESYNC] ==> ReturnToCastleWolfenstein (771 MB)
+[02:33:51][GAMESYNC]  26% | 12641/47379 MB | 0.00 MB/s | ReturnToCastleWolfenstein | wc000985.htm
+[02:33:52][GAMESYNC] ReturnToCastleWolfenstein: desktop shortcut -> Play Return to Castle Wolfenstein.bat (icon: C:\Games\ReturnToCastleWolfenstein\goggame-1441704976.ico)
+[02:33:52][GAMESYNC] ReturnToCastleWolfenstein: desktop shortcut -> Play RTCW Multiplayer.bat (icon: C:\Games\ReturnToCastleWolfenstein\WolfMP.exe)
+[02:33:52][GAMESYNC] ReturnToCastleWolfenstein: desktop shortcut -> Host RTCW - LAN.bat (icon: C:\Games\ReturnToCastleWolfenstein\WolfMP.exe)
+[02:33:52][GAMESYNC] ReturnToCastleWolfenstein: desktop shortcut -> Join RTCW - LAN.bat (icon: C:\Games\ReturnToCastleWolfenstein\WolfMP.exe)
+[02:33:52][GAMESYNC] ==> SeriousSamFirstEncounter (843 MB)
+[02:33:53][GAMESYNC]  29% | 14172/47379 MB | 0.00 MB/s | SeriousSamFirstEncounter | 13.lwo
+[02:33:54][GAMESYNC] SeriousSamFirstEncounter: desktop shortcut -> Play Serious Sam - The First Encounter.bat (icon: C:\Games\SeriousSamFirstEncounter\SeriousSamLogo.ico)
+[02:33:54][GAMESYNC] SeriousSamFirstEncounter: desktop shortcut -> Host Serious Sam TFE - LAN.bat (icon: C:\Games\SeriousSamFirstEncounter\SeriousSamLogo.ico)
+[02:33:54][GAMESYNC] SeriousSamFirstEncounter: desktop shortcut -> Join Serious Sam TFE - LAN.bat (icon: C:\Games\SeriousSamFirstEncounter\SeriousSamLogo.ico)
+[02:33:54][GAMESYNC] ==> SeriousSamSecondEncounter (991 MB)
+[02:33:55][GAMESYNC]  31% | 14900/47379 MB | 0.00 MB/s | SeriousSamSecondEncounter | 7_end.ini
+[02:33:56][GAMESYNC] SeriousSamSecondEncounter: desktop shortcut -> Play Serious Sam - The Second Encounter.bat (icon: C:\Games\SeriousSamSecondEncounter\SeriousSamLogo.ico)
+[02:33:56][GAMESYNC] SeriousSamSecondEncounter: desktop shortcut -> Host Serious Sam TSE - LAN.bat (icon: C:\Games\SeriousSamSecondEncounter\SeriousSamLogo.ico)
+[02:33:56][GAMESYNC] SeriousSamSecondEncounter: desktop shortcut -> Join Serious Sam TSE - LAN.bat (icon: C:\Games\SeriousSamSecondEncounter\SeriousSamLogo.ico)
+[02:33:56][GAMESYNC] ==> SoldierOfFortune2 (1710 MB)
+[02:33:56][GAMESYNC] SoldierOfFortune2: merged install.reg via regedit - 3/3 value(s) verified
+[02:33:56][GAMESYNC] SoldierOfFortune2: desktop shortcut -> Play Soldier of Fortune II - Multiplayer.bat (icon: C:\Games\SoldierOfFortune2\sof2mp.exe)
+[02:33:56][GAMESYNC] SoldierOfFortune2: desktop shortcut -> Play Soldier of Fortune II.bat (icon: C:\Games\SoldierOfFortune2\SoF2.exe)
+[02:33:56][GAMESYNC] ==> SoldierOfFortune (1459 MB)
+[02:33:57][GAMESYNC] SoldierOfFortune: merged install.reg via regedit - 1/1 value(s) verified
+[02:33:57][GAMESYNC] SoldierOfFortune: desktop shortcut -> Play Soldier of Fortune.bat (icon: C:\Games\SoldierOfFortune\SoF.exe)
+[02:34:01][MAIN ] Connection from 192.168.1.132:50798
+[02:34:01][MAIN ] handle_client: starting auth on socket 780
+[02:34:01][PROTO] AUTH: success
+[02:34:01][MAIN ] Client authenticated
+[02:34:01][MAIN ] CMD: "GAMESYNC STATUS" (15 bytes)
+[02:34:01][MAIN ] Client disconnected
+[02:34:01][GAMESYNC] SoldierOfFortune: desktop shortcut -> Host Soldier of Fortune - LAN.bat (icon: C:\Games\SoldierOfFortune\SoF.exe)
+[02:34:06][MAIN ] Connection from 192.168.1.132:55534
+[02:34:06][MAIN ] handle_client: starting auth on socket 780
+[02:34:06][PROTO] AUTH: success
+[02:34:06][MAIN ] Client authenticated
+[02:34:06][MAIN ] CMD: "UIKEY F9" (8 bytes)
+[02:34:06][INPUT] UIKEY: spec="F9"
+[02:34:06][MAIN ] Client disconnected
+[02:34:06][GAMESYNC] SoldierOfFortune: desktop shortcut -> Join Soldier of Fortune - LAN.bat (icon: C:\Games\SoldierOfFortune\SoF.exe)
+[02:34:06][GAMESYNC] ==> JediKnightDF2 (741 MB)
+[02:34:06][GAMESYNC]  38% | 18415/47379 MB | 0.00 MB/s | JediKnightDF2 | install.reg
+[02:34:21][MAIN ] Connection from 192.168.1.132:55304
+[02:34:21][MAIN ] handle_client: starting auth on socket 800
+[02:34:21][PROTO] AUTH: success
+[02:34:21][MAIN ] Client authenticated
+[02:34:21][MAIN ] CMD: "GAMESYNC STATUS" (15 bytes)
+[02:34:21][MAIN ] Client disconnected
+[02:34:23][MAIN ] Connection from 192.168.1.132:51656
+[02:34:23][MAIN ] handle_client: starting auth on socket 820
+[02:34:23][PROTO] AUTH: success
+[02:34:23][MAIN ] Client authenticated
+[02:34:23][MAIN ] Client disconnected
+[02:34:29][MAIN ] Connection from 192.168.1.132:51672
+[02:34:29][MAIN ] handle_client: starting auth on socket 820
+[02:34:29][MAIN ] Auth failed, closing connection
+[02:34:29][GAMESYNC]  39% | 18561/47379 MB | 0.00 MB/s | JediKnightDF2 | fleet.plr
+[02:34:32][MAIN ] Connection from 192.168.1.132:51680
+[02:34:32][MAIN ] handle_client: starting auth on socket 768
+[02:34:32][PROTO] AUTH: success
+[02:34:32][MAIN ] Client authenticated
+[02:34:32][MAIN ] CMD: "GAMEINDEX HASH" (14 bytes)
+[02:34:32][GAMESYNC]  39% | 18561/47379 MB | 0.00 MB/s | JediKnightDF2 | fleet.mpc
+[02:34:32][MAIN ] Client disconnected
+[02:34:41][MAIN ] Connection from 192.168.1.132:54790
+[02:34:41][MAIN ] handle_client: starting auth on socket 832
+[02:34:41][PROTO] AUTH: success
+[02:34:41][MAIN ] Client authenticated
+[02:34:41][MAIN ] CMD: "GAMESYNC STATUS" (15 bytes)
+[02:34:41][MAIN ] Client disconnected
+[02:35:01][MAIN ] Connection from 192.168.1.132:45754
+[02:35:01][MAIN ] handle_client: starting auth on socket 768
+[02:35:01][PROTO] AUTH: success
+[02:35:01][MAIN ] Client authenticated
+[02:35:01][MAIN ] CMD: "GAMESYNC STATUS" (15 bytes)
+[02:35:01][MAIN ] Client disconnected
+[02:35:12][MAIN ] Connection from 192.168.1.132:43422
+[02:35:12][MAIN ] handle_client: starting auth on socket 808
+[02:35:12][PROTO] AUTH: success
+[02:35:12][MAIN ] Client authenticated
+[02:35:12][MAIN ] Client disconnected
+[02:35:21][MAIN ] Connection from 192.168.1.132:40706
+[02:35:21][MAIN ] handle_client: starting auth on socket 780
+[02:35:21][PROTO] AUTH: success
+[02:35:21][MAIN ] Client authenticated
+[02:35:21][MAIN ] CMD: "GAMESYNC STATUS" (15 bytes)
+[02:35:21][MAIN ] Client disconnected
+[02:35:22][MAIN ] Connection from 192.168.1.132:40710
+[02:35:22][MAIN ] handle_client: starting auth on socket 808
+[02:35:22][PROTO] AUTH: success
+[02:35:22][MAIN ] Client authenticated
+[02:35:22][MAIN ] CMD: "GAMESYNC STATUS" (15 bytes)
+[02:35:22][MAIN ] Client disconnected
+[02:35:22][GAMESYNC]  39% | 18610/47379 MB | 0.00 MB/s | JediKnightDF2 | 01-02A.SMK
+[02:35:23][GAMESYNC] JediKnightDF2: merged install.reg via regedit - 3/3 value(s) verified
+[02:35:41][MAIN ] Connection from 192.168.1.132:40022
+[02:35:41][MAIN ] handle_client: starting auth on socket 820
+[02:35:41][PROTO] AUTH: success
+[02:35:41][MAIN ] Client authenticated
+[02:35:41][MAIN ] CMD: "GAMESYNC STATUS" (15 bytes)
+[02:35:41][MAIN ] Client disconnected
+[02:35:51][MAIN ] Connection from 192.168.1.132:51286
+[02:35:51][MAIN ] handle_client: starting auth on socket 808
+[02:35:51][PROTO] AUTH: success
+[02:35:51][MAIN ] Client authenticated
+[02:35:51][MAIN ] CMD: "UIKEY F10" (9 bytes)
+[02:35:51][INPUT] UIKEY: spec="F10"
+[02:35:51][MAIN ] Client disconnected
+[02:35:59][MAIN ] Connection from 192.168.1.132:36134
+[02:35:59][MAIN ] handle_client: starting auth on socket 780
+[02:35:59][PROTO] AUTH: success
+[02:35:59][MAIN ] Client authenticated
+[02:35:59][MAIN ] CMD: "PROCLIST" (8 bytes)
+[02:35:59][PROTO] frame_send: 1330 bytes
+[02:35:59][MAIN ] Client disconnected
+[02:35:59][MAIN ] Connection from 192.168.1.132:36144
+[02:35:59][MAIN ] handle_client: starting auth on socket 808
+[02:35:59][PROTO] AUTH: success
+[02:35:59][MAIN ] Client authenticated
+[02:35:59][MAIN ] CMD: "UIKEY TILDE" (11 bytes)
+[02:35:59][INPUT] UIKEY: spec="TILDE"
+[02:35:59][MAIN ] Client disconnected
+[02:35:59][GAMESYNC] JediKnightDF2: desktop shortcut -> Play Jedi Knight.bat (icon: C:\Games\JediKnightDF2\JK.EXE)
+[02:35:59][GAMESYNC] STARVED OF CPU: no progress for 160 s of the last 298 s, CPU 99% busy - GAMESYNC runs at idle priority by design, so a busy CPU (a running game is the usual cause) stops it until the CPU frees up
+[02:35:59][GAMESYNC] ==> ThiefGold (797 MB)
+[02:35:59][GAMESYNC]  40% | 19158/47379 MB | 0.00 MB/s | ThiefGold | convict.osm
+[02:36:00][GAMESYNC] ThiefGold: desktop shortcut -> Play Thief Gold.bat (icon: C:\Games\ThiefGold\THIEF.EXE)
+[02:36:00][GAMESYNC] ==> RedneckRampage (878 MB)
+[02:36:01][MAIN ] Connection from 192.168.1.132:36146
+[02:36:01][MAIN ] handle_client: starting auth on socket 756
+[02:36:01][PROTO] AUTH: success
+[02:36:01][MAIN ] Client authenticated
+[02:36:01][MAIN ] CMD: "UIKEY TEXT:exit" (15 bytes)
+[02:36:01][INPUT] UIKEY: spec="TEXT:exit"
+[02:36:01][MAIN ] Client disconnected
+[02:36:01][MAIN ] Connection from 192.168.1.132:36154
+[02:36:01][MAIN ] handle_client: starting auth on socket 820
+[02:36:01][PROTO] AUTH: success
+[02:36:01][MAIN ] Client authenticated
+[02:36:01][MAIN ] CMD: "GAMESYNC STATUS" (15 bytes)
+[02:36:01][MAIN ] Client disconnected
+[02:36:01][MAIN ] Connection from 192.168.1.132:36170
+[02:36:01][MAIN ] handle_client: starting auth on socket 756
+[02:36:01][PROTO] AUTH: success
+[02:36:01][MAIN ] Client authenticated
+[02:36:01][MAIN ] Client disconnected
+[02:36:01][MAIN ] Connection from 192.168.1.132:36174
+[02:36:01][MAIN ] handle_client: starting auth on socket 780
+[02:36:01][PROTO] AUTH: success
+[02:36:01][MAIN ] Client authenticated
+[02:36:01][MAIN ] CMD: "UIKEY RETURN" (12 bytes)
+[02:36:01][INPUT] UIKEY: spec="RETURN"
+[02:36:01][MAIN ] Client disconnected
+[02:36:03][GAMESYNC] RedneckRampage: desktop shortcut -> Play Redneck Rampage - Game.bat (icon: C:\Games\RedneckRampage\rampage.ico)
+[02:36:03][GAMESYNC] RedneckRampage: desktop shortcut -> Play Route 66.bat (icon: C:\Games\RedneckRampage\ROUTE66.ICO)
+[02:36:03][GAMESYNC] RedneckRampage: desktop shortcut -> Play Rides Again.bat (icon: C:\Games\RedneckRampage\AGAIN\BUBBA.ICO)
+[02:36:03][GAMESYNC] RedneckRampage: desktop shortcut -> Play Redneck Rampage.bat (icon: C:\Games\RedneckRampage\rampage.ico)
+[02:36:04][GAMESYNC] RedneckRampage: desktop shortcut -> Host Redneck Rampage - LAN.bat (icon: C:\Games\RedneckRampage\rampage.ico)
+[02:36:04][GAMESYNC] RedneckRampage: desktop shortcut -> Join Redneck Rampage - LAN.bat (icon: C:\Games\RedneckRampage\rampage.ico)
+[02:36:04][GAMESYNC] RedneckRampage: desktop shortcut -> Redneck Rampage Setup.bat (icon: C:\Games\RedneckRampage\rampage.ico)
+[02:36:04][GAMESYNC] ==> SiNGold (965 MB)
+[02:36:04][GAMESYNC]  43% | 20832/47379 MB | 0.00 MB/s | SiNGold | dialog_canals.scr
+[02:36:06][GAMESYNC]  43% | 20836/47379 MB | 0.00 MB/s | SiNGold | imep7_1.tga
+[02:36:08][GAMESYNC] SiNGold: merged install.reg via regedit - 2/2 value(s) verified
+[02:36:08][GAMESYNC] SiNGold: desktop shortcut -> Play SiN Gold.bat (icon: C:\Games\SiNGold\sin.exe)
+[02:36:08][GAMESYNC] SiNGold: desktop shortcut -> Play Wages of SiN.bat (icon: C:\Games\SiNGold\2015\wos.ico)
+[02:36:08][GAMESYNC] SiNGold: desktop shortcut -> Play SiN - software renderer.bat (icon: C:\Games\SiNGold\sin.exe)
+[02:36:08][GAMESYNC] SiNGold: SHORTCUT SUPPRESSED "SiN - 3dfx Voodoo" (Play SiN - Voodoo.bat) - os: OS too new for this title
+[02:36:08][GAMESYNC] SiNGold: SHORTCUT SUPPRESSED "SiN - Wages of SiN - 3dfx Voodoo" (Play Wages of SiN - Voodoo.bat) - os: OS too new for this title
+[02:36:08][GAMESYNC] ==> Shogo (1101 MB)
+[02:36:08][GAMESYNC]  46% | 22036/47379 MB | 0.00 MB/s | Shogo | SHOGO.REZ
+[02:36:09][GAMESYNC] Shogo: desktop shortcut -> Play Shogo - direct engine.bat (icon: C:\Games\Shogo\Shogo.exe)
+[02:36:09][GAMESYNC] Shogo: desktop shortcut -> Play Shogo.bat (icon: C:\Games\Shogo\Shogo.exe)
+[02:36:09][GAMESYNC] ==> TiberianSun (1113 MB)
+[02:36:09][GAMESYNC] TiberianSun: merged install.reg via regedit - 2/2 value(s) verified
+[02:36:09][GAMESYNC] TiberianSun: desktop shortcut -> Play Tiberian Sun.bat (icon: C:\Games\TiberianSun\SUN.ICO)
+[02:36:09][GAMESYNC] ==> SystemShock2 (1136 MB)
+[02:36:09][GAMESYNC] SystemShock2: merged install.reg via regedit - 3/3 value(s) verified
+[02:36:09][GAMESYNC] SystemShock2: desktop shortcut -> Play System Shock 2.bat (icon: C:\Games\SystemShock2\shock2.exe)
+[02:36:09][GAMESYNC] ==> JediAcademy (1760 MB)
+[02:36:09][GAMESYNC] JediAcademy: desktop shortcut -> Play Jedi Academy.bat (icon: C:\Games\JediAcademy\jasp.exe)
+[02:36:09][GAMESYNC] JediAcademy: desktop shortcut -> Play Jedi Academy - Multiplayer.bat (icon: C:\Games\JediAcademy\jamp.exe)
+[02:36:09][GAMESYNC] ==> Descent3 (1351 MB)
+[02:36:10][GAMESYNC] Descent3: merged install.reg via regedit - 12/12 value(s) verified
+[02:36:10][GAMESYNC] Descent3: desktop shortcut -> Play Descent 3.bat (icon: C:\Games\Descent3\Descent3.ico)
+[02:36:10][GAMESYNC] Descent3: desktop shortcut -> Host Descent 3 - LAN.bat (icon: C:\Games\Descent3\Descent3.ico)
+[02:36:10][GAMESYNC] Descent3: desktop shortcut -> Join Descent 3 - LAN.bat (icon: C:\Games\Descent3\Descent3.ico)
+[02:36:10][GAMESYNC] ==> RedFaction (1615 MB)
+[02:36:10][GAMESYNC] RedFaction: merged install.reg via regedit - 7/7 value(s) verified
+[02:36:10][GAMESYNC] RedFaction: desktop shortcut -> Play Red Faction.bat (icon: C:\Games\RedFaction\RedFaction.exe)
+[02:36:10][GAMESYNC] ==> RedAlert2 (1888 MB)
+[02:36:10][GAMESYNC] RedAlert2: merged install.reg via regedit - 4/4 value(s) verified
+[02:36:10][GAMESYNC] RedAlert2: desktop shortcut -> Launch Red Alert 2.bat (icon: C:\Games\RedAlert2\RA2.ico)
+[02:36:10][GAMESYNC] RedAlert2: desktop shortcut -> Launch Yuri's Revenge.bat (icon: C:\Games\RedAlert2\RA2MD.ico)
+[02:36:10][GAMESYNC] ==> BF1942 (1665 MB)
+[02:36:10][GAMESYNC]  68% | 32387/47379 MB | 0.00 MB/s | BF1942 | BF1942_Disc1.iso
+[02:36:11][GAMESYNC] BF1942: install.reg sets no values - nothing to verify
+[02:36:11][GAMESYNC] BF1942: desktop shortcut -> Play Battlefield 1942.bat (icon: C:\Games\BF1942\bf1942.ico)
+[02:36:11][GAMESYNC] BF1942: desktop shortcut -> Host Battlefield 1942 - LAN.bat (icon: C:\Games\BF1942\bf1942.ico)
+[02:36:11][GAMESYNC] BF1942: desktop shortcut -> Join Battlefield 1942 - LAN.bat (icon: C:\Games\BF1942\bf1942.ico)
+[02:36:11][GAMESYNC] ==> MaxPayne (1589 MB)
+[02:36:11][GAMESYNC] MaxPayne: merged install.reg via regedit - 1/1 value(s) verified; 2 per-box value(s) left to GAMERES (2 put back)
+[02:36:11][GAMESYNC] MaxPayne: desktop shortcut -> Play Max Payne.bat (icon: C:\Games\MaxPayne\maxpayne.ico)
+[02:36:11][GAMESYNC] GATED Halo - cpu_features: CPU lacks sse2
+[02:36:11][GAMESYNC] Halo is installed but not copied this run - keeping its desktop shortcut(s)
+[02:36:11][GAMESYNC] Halo: SHORTCUT SUPPRESSED "Halo Combat Evolved" (Play Halo.bat) - cpu_features: CPU lacks sse2
+[02:36:11][GAMESYNC] GATED FarCry - gpu_feature_level: GPU too old for this title's renderer
+[02:36:11][GAMESYNC] ==> UT2004 (6421 MB)
+[02:36:12][GAMESYNC]  77% | 36527/47379 MB | 0.00 MB/s | UT2004 | AS_FX_TX.utx
+[02:36:14][GAMESYNC] UT2004: merged install.reg via regedit - 5/5 value(s) verified
+[02:36:14][GAMESYNC] UT2004: desktop shortcut -> Play UT2004.bat (icon: C:\Games\UT2004\System\UT2004.exe)
+[02:36:14][GAMESYNC] UT2004: desktop shortcut -> Join fleet UT2004 server.bat (icon: C:\Games\UT2004\System\UT2004.exe)
+[02:36:14][GAMESYNC] GATED Halo2 - cpu_features: CPU lacks sse2
+[02:36:14][GAMESYNC] GATED HaloCE - os: OS too old for this title
+[02:36:14][GAMESYNC] ==> MOHAA (1867 MB)
+[02:36:14][GAMESYNC]  90% | 42949/47379 MB | 0.02 MB/s | MOHAA | dfr_cover_01e.wav
+[02:36:16][GAMESYNC]  90% | 43086/47379 MB | 0.00 MB/s | MOHAA | den_M4L1_400p.wav
+[02:36:17][GAMESYNC] MOHAA: merged install.reg via regedit - 2/2 value(s) verified
+[02:36:17][GAMESYNC] MOHAA: desktop shortcut -> Play Medal of Honor.bat (icon: C:\Games\MOHAA\mohaa.ico)
+[02:36:17][GAMESYNC] ==> Tribes2 (630 MB)
+[02:36:17][GAMESYNC] Tribes2: merged install.reg via regedit - 2/2 value(s) verified
+[02:36:17][GAMESYNC] Tribes2: desktop shortcut -> Play Tribes 2 Online.bat (icon: C:\Games\Tribes2\GameData\base\Tribes2.ico)
+[02:36:17][GAMESYNC] Tribes2: desktop shortcut -> Play Tribes 2 Solo and LAN.bat (icon: C:\Games\Tribes2\GameData\base\Tribes2.ico)
+[02:36:17][GAMESYNC] ==> UT2003 (2541 MB)
+[02:36:17][GAMESYNC] C:\Games\UT2003\System\UT2003.ini: the file was changed on this box since GAMERES adjusted it - taking the library's copy again
+[02:36:18][GAMESYNC] UT2003: merged install.reg via regedit - 2/2 value(s) verified
+[02:36:18][GAMERES] UT2003 - 2 value(s) set for 1024x768
+[02:36:18][GAMESYNC] UT2003: desktop shortcut -> Play UT2003.bat (icon: C:\Games\UT2003\System\UT2003.exe)
+[02:36:18][GAMESYNC] ==> RainbowSix (359 MB)
+[02:36:18][GAMESYNC]  98% | 46571/47379 MB | 0.01 MB/s | RainbowSix | Yacoby_hrt_light.RSB
+[02:36:20][GAMESYNC]  98% | 46749/47379 MB | 0.00 MB/s | RainbowSix | wstmgtsn.RSB
+[02:36:21][MAIN ] Connection from 192.168.1.132:37456
+[02:36:21][MAIN ] handle_client: starting auth on socket 752
+[02:36:21][PROTO] AUTH: success
+[02:36:21][MAIN ] Client authenticated
+[02:36:21][MAIN ] CMD: "GAMESYNC STATUS" (15 bytes)
+[02:36:21][MAIN ] Client disconnected
+[02:36:21][MAIN ] Connection from 192.168.1.132:37460
+[02:36:21][MAIN ] handle_client: starting auth on socket 756
+[02:36:21][PROTO] AUTH: success
+[02:36:21][MAIN ] Client authenticated
+[02:36:21][MAIN ] CMD: "DOWNLOAD C:\Games\UnrealTournament436\System\bench.log" (54 bytes)
+[02:36:21][FILE ] DOWNLOAD: CreateFileA("C:\Games\UnrealTournament436\System\bench.log") = OK
+[02:36:21][FILE ] DOWNLOAD: GetFileSize = 16449 bytes
+[02:36:21][PROTO] frame_send: 16450 bytes
+[02:36:21][MAIN ] Client disconnected
+[02:36:22][GAMESYNC] RainbowSix: merged install.reg via regedit - 44/44 value(s) verified
+[02:36:22][GAMESYNC] RainbowSix: desktop shortcut -> Play Rainbow Six.bat (icon: C:\Games\RainbowSix\RainbowSix.exe)
+[02:36:22][GAMESYNC] GATED Postal - cpu_features: CPU lacks sse2
+[02:36:22][GAMESYNC] ==> Daggerfall (537 MB)
+[02:36:22][GAMESYNC]  98% | 46841/47379 MB | 0.00 MB/s | Daggerfall | BOK00000.TXT
+[02:36:23][GAMESYNC] Daggerfall: desktop shortcut -> Play Daggerfall.bat (icon: C:\Games\Daggerfall\DAGGER.ICO)
+[02:36:23][GAMESYNC] GATED Doom3 - gpu_feature_level: GPU too old for this title's renderer
+[02:36:23][GAMESYNC] GATED Flight-Werewolf - os: OS too new for this title
+[02:36:23][GAMESYNC] GATED Flight-USNF - os: OS too new for this title
+[02:36:23][GAMESYNC] GATED Flight-F14 - os: OS too new for this title
+[02:36:23][GAMESYNC] GATED Flight-A10TankKiller - os: OS too new for this title
+[02:36:23][GAMESYNC] GATED Flight-Tornado - os: OS too new for this title
+[02:36:23][GAMESYNC] GATED Flight-Su27Flanker - os: OS too new for this title
+[02:36:23][GAMESYNC] GATED Flight-Gunship2000 - os: OS too new for this title
+[02:36:23][GAMESYNC] GATED Flight-WingCommander2 - os: OS too new for this title
+[02:36:23][GAMESYNC] GATED WCProphecy - os: OS too new for this title
+[02:36:23][GAMESYNC] GATED DieByTheSword - os: OS too new for this title
+[02:36:23][GAMESYNC] GATED RogueSquadron - os: OS too new for this title
+[02:36:23][GAMESYNC] GATED DOS-Warcraft - os: OS too new for this title
+[02:36:23][GAMESYNC] GATED DOS-Keen4 - os: OS too new for this title
+[02:36:23][GAMESYNC] GATED Flight-Longbow - os: OS too new for this title
+[02:36:23][GAMESYNC] GATED Flight-MSFS50 - os: OS too new for this title
+[02:36:23][GAMESYNC] GATED DOS-DarkForces - os: OS too new for this title
+[02:36:23][GAMESYNC] GATED DOS-Lemmings - os: OS too new for this title
+[02:36:23][GAMESYNC] GATED DOS-Dune2 - os: OS too new for this title
+[02:36:23][GAMESYNC] GATED DOS-MortalKombat - os: OS too new for this title
+[02:36:23][GAMESYNC] GATED DOS-MortalKombat2 - os: OS too new for this title
+[02:36:23][GAMESYNC] GATED DOS-SamAndMax - os: OS too new for this title
+[02:36:23][GAMESYNC] GATED DOS-TombRaider - os: OS too new for this title
+[02:36:23][GAMESYNC] GATED Flight-LHX - os: OS too new for this title
+[02:36:23][GAMESYNC] GATED Flight-PacificStrike - os: OS too new for this title
+[02:36:23][GAMESYNC] GATED DOS-SystemShock - os: OS too new for this title
+[02:36:23][GAMESYNC] GATED DOS-Raptor - os: OS too new for this title
+[02:36:23][GAMESYNC] GATED DOS-JazzJackrabbit - os: OS too new for this title
+[02:36:23][GAMESYNC] GATED Flight-WingCommander1 - os: OS too new for this title
+[02:36:23][GAMESYNC] GATED Flight-Comanche2 - os: OS too new for this title
+[02:36:23][GAMESYNC] GATED Flight-RighteousFire - os: OS too new for this title
+[02:36:23][GAMESYNC] GATED Quake2Win9x - os: OS too new for this title
+[02:36:23][GAMESYNC] GATED Flight-MSFS51 - os: OS too new for this title
+[02:36:23][GAMESYNC] GATED Flight-FlightCD - os: OS too new for this title
+[02:36:23][GAMESYNC] GATED Flight-A320Airbus - os: OS too new for this title
+[02:36:23][GAMESYNC] GATED Flight-BlueAngels - os: OS too new for this title
+[02:36:23][GAMESYNC] GATED Flight-StuntIsland - os: OS too new for this title
+[02:36:23][GAMESYNC] GATED Flight-RedBaron - os: OS too new for this title
+[02:36:23][GAMESYNC] GATED Flight-BlueMax - os: OS too new for this title
+[02:36:23][GAMESYNC] GATED Flight-Overlord - os: OS too new for this title
+[02:36:23][GAMESYNC] GATED Flight-Battlehawks1942 - os: OS too new for this title
+[02:36:23][GAMESYNC] GATED Flight-TheirFinestHour - os: OS too new for this title
+[02:36:23][GAMESYNC] GATED Flight-SWOTL - os: OS too new for this title
+[02:36:23][GAMESYNC] GATED Flight-AcesPacific - os: OS too new for this title
+[02:36:23][GAMESYNC] GATED Flight-AcesOverEurope - os: OS too new for this title
+[02:36:23][GAMESYNC] GATED Flight-PacificAirWar1942 - os: OS too new for this title
+[02:36:23][GAMESYNC] GATED Flight-B17 - os: OS too new for this title
+[02:36:23][GAMESYNC] GATED Flight-Falcon3 - os: OS too new for this title
+[02:36:23][GAMESYNC] GATED Flight-F15SE3 - os: OS too new for this title
+[02:36:23][GAMESYNC] GATED Flight-F19 - os: OS too new for this title
+[02:36:23][GAMESYNC] GATED Flight-F117A - os: OS too new for this title
+[02:36:23][GAMESYNC] GATED Flight-ChuckYeager - os: OS too new for this title
+[02:36:23][GAMESYNC] GATED Flight-EF2000 - os: OS too new for this title
+[02:36:23][GAMESYNC] GATED Flight-FighterDuel - os: OS too new for this title
+[02:36:23][GAMESYNC] GATED Flight-XWing - os: OS too new for this title
+[02:36:23][GAMESYNC] GATED Flight-TieFighter - os: OS too new for this title
+[02:36:23][GAMESYNC] GATED Flight-FrontierElite2 - os: OS too new for this title
+[02:36:23][GAMESYNC] GATED Flight-Epic - os: OS too new for this title
+[02:36:23][GAMESYNC] GATED Flight-TerminalVelocity - os: OS too new for this title
+[02:36:23][GAMESYNC] GATED Flight-Retribution - os: OS too new for this title
+[02:36:23][GAMESYNC] GATED DOS-AloneInTheDark - os: OS too new for this title
+[02:36:23][GAMESYNC] GATED DOS-BlakeStoneAOG - os: OS too new for this title
+[02:36:23][GAMESYNC] GATED DOS-BlakeStonePS - os: OS too new for this title
+[02:36:23][GAMESYNC] GATED DOS-DestructionDerby2 - os: OS too new for this title
+[02:36:23][GAMESYNC] GATED DOS-Doom - os: OS too new for this title
+[02:36:23][GAMESYNC] GATED DOS-Duke3D - os: OS too new for this title
+[02:36:23][GAMESYNC] GATED DOS-GTA - os: OS too new for this title
+[02:36:23][GAMESYNC] GATED DOS-Heretic - os: OS too new for this title
+[02:36:23][GAMESYNC] GATED DOS-Hexen - os: OS too new for this title
+[02:36:23][GAMESYNC] GATED DOS-Powerslave - os: OS too new for this title
+[02:36:23][GAMESYNC] GATED DOS-ROTT - os: OS too new for this title
+[02:36:23][GAMESYNC] GATED DOS-Screamer2 - os: OS too new for this title
+[02:36:23][GAMESYNC] GATED DOS-SpearMissionPacks - os: OS too new for this title
+[02:36:23][GAMESYNC] GATED DOS-SpearOfDestiny - os: OS too new for this title
+[02:36:23][GAMESYNC] GATED DOS-Wolf3D - os: OS too new for this title
+[02:36:23][GAMESYNC] GATED Flight-JanesATF - os: OS too new for this title
+[02:36:23][GAMESYNC] GATED Flight-Privateer - os: OS too new for this title
+[02:36:23][GAMESYNC] GATED DOS-MonkeyIsland - os: OS too new for this title
+[02:36:23][GAMESYNC] GATED DOS-MonkeyIsland2 - os: OS too new for this title
+[02:36:23][GAMESYNC] GATED DOS-DayOfTentacle - os: OS too new for this title
+[02:36:23][GAMESYNC] GATED DOS-PrinceOfPersia - os: OS too new for this title

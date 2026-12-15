@@ -1,0 +1,18 @@
+[02:28:42] box 192.168.1.124 NSC-C543575F526  agent 1.103.0
+[02:28:43] crash dialogs suppressed: {'DoReport': '0x0', 'ShowUI': '0x0', 'ErrorMode': '0x2', 'VisualNotification': '0x0'}
+[02:28:43] gpu  vcr-kmd Voodoo 5 6000 (open driver)  64 MB  (0x121A:0x0009)
+[02:28:43] glide settings key: HKLM\SYSTEM\CurrentControlSet\Control\Class\{4D36E968-E325-11CE-BFC1-08002BE10318}\0001\Settings\Glide
+[02:28:43] quiescing background processes
+[02:28:45] matrix: 1 run(s)
+[02:28:45] capturing software versions (driver files, game binaries, OS, agent)
+[02:28:46]   Return to Castle Wolfenstein: C:\Games\ReturnToCastleWolfenstein\WolfMP.exe  1077310 B  md5 6ad8aceea02d
+[02:28:46]   glide3x: 1028030 B  md5 0fa2da0a996f
+[02:28:46]   icd: 2646009 B  md5 8912a1388a15
+[02:28:46]   vcr_display: 136299 B  md5 f8364ee63bf1
+[02:28:46]   vcr_miniport: 138035 B  md5 a47e964cbc51
+[02:28:46] versions -> voodoo-cleanroom/vcr-kmd/evidence/perf_1215/lod_dither_titles/rtcw-retrogl_warm_dither1_dither0/versions.json
+[02:28:48]     rtcw:retrogl loads icd C:\WINDOWS\system32\retroicd.dll md5 97ac2aae06e9, glide3x C:\WINDOWS\system32\glide3x.dll md5 0fa2da0a996f
+[02:28:48] [1/1]
+[02:28:54] --- Return to Castle Wolfenstein [opengl-cleanroom-0.1.86]  1024x768x32  cfg=5 (4chip-noaa)
+[02:30:02]     -> 68.2 fps   [Mesa Glide v0.62 Voodoo5 6000 (tm)]  free=185MB
+[02:30:02] done. results: voodoo-cleanroom/vcr-kmd/evidence/perf_1215/lod_dither_titles/rtcw-retrogl_warm_dither1_dither0/results.csv

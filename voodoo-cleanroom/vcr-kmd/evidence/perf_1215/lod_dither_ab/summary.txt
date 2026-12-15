@@ -1,0 +1,4 @@
+A1_regdither1  [02:16:24]     -> 97.2 fps   [Mesa Glide v0.62 Voodoo5 6000 (tm)]  free=137MB
+B1_dither0 --env FX_GLIDE_LOD_DITHER=0 [02:17:05]     -> 108.1 fps   [Mesa Glide v0.62 Voodoo5 6000 (tm)]  free=137MB
+A2_regdither1  [02:17:46]     -> 97.5 fps   [Mesa Glide v0.62 Voodoo5 6000 (tm)]  free=136MB
+B2_dither0 --env FX_GLIDE_LOD_DITHER=0 [02:18:26]     -> 108.2 fps   [Mesa Glide v0.62 Voodoo5 6000 (tm)]  free=136MB
