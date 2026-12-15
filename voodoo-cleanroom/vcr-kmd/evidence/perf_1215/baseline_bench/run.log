@@ -1,0 +1,55 @@
+[00:55:16] box 192.168.1.124 NSC-C543575F526  agent 1.101.3
+[00:55:17] crash dialogs suppressed: {'DoReport': '0x0', 'ShowUI': '0x0', 'ErrorMode': '0x2', 'VisualNotification': '0x0'}
+[00:55:17] gpu  vcr-kmd Voodoo 5 6000 (open driver)  64 MB  (0x121A:0x0009)
+[00:55:17] glide settings key: HKLM\SYSTEM\CurrentControlSet\Control\Class\{4D36E968-E325-11CE-BFC1-08002BE10318}\0001\Settings\Glide
+[00:55:17] quiescing background processes
+[00:55:18] matrix: 8 run(s)
+[00:55:18] capturing software versions (driver files, game binaries, OS, agent)
+[00:55:20]   Quake III Arena: C:\Games\Quake3-TeamArena\quake3.exe  872448 B  md5 b5cf3dd55e04
+[00:55:20]   Quake II: C:\Games\Quake2Complete\quake2.exe  362496 B  md5 57dd2cf4ba17
+[00:55:21]   Return to Castle Wolfenstein: C:\Games\ReturnToCastleWolfenstein\WolfMP.exe  1077310 B  md5 6ad8aceea02d
+[00:55:21]   Unreal Tournament 436: C:\Games\UnrealTournament436\System\UnrealTournament.exe  241664 B  md5 7dadcc7e3a9a
+[00:55:21]   Unreal Tournament 436: C:\Games\UnrealTournament436\System\UnrealTournament.exe  241664 B  md5 7dadcc7e3a9a
+[00:55:21]   Serious Sam - The First Encounter: SeriousSam.exe  - B  md5 -
+[00:55:21]   Serious Sam - The Second Encounter: SeriousSam.exe  - B  md5 -
+[00:55:21]   Counter-Strike 1.6: C:\Games\CounterStrike16\hl.exe  86077 B  md5 2098ccf44343
+[00:55:21]   glide3x: 1028030 B  md5 0fa2da0a996f
+[00:55:21]   icd: 2646009 B  md5 8912a1388a15
+[00:55:21]   vcr_display: 136299 B  md5 f8364ee63bf1
+[00:55:21]   vcr_miniport: 138035 B  md5 a47e964cbc51
+[00:55:21] versions -> voodoo-cleanroom/vcr-kmd/evidence/perf_1215/baseline_bench/versions.json
+[00:55:24]     quake3:retrogl loads icd C:\Games\Quake3-TeamArena\retrogl.dll md5 97ac2aae06e9, glide3x C:\WINDOWS\system32\glide3x.dll md5 0fa2da0a996f
+[00:55:24] [1/8]
+[00:55:29] --- Quake III Arena [opengl-cleanroom-0.1.86]  1024x768x32  cfg=5 (4chip-noaa)
+[00:56:05]     -> 97.5 fps   [Mesa Glide v0.62 Voodoo5 6000 (tm)]  free=132MB
+[00:56:07]     quake2:retrogl loads icd C:\Games\Quake2Complete\retrogl.dll md5 97ac2aae06e9, glide3x C:\WINDOWS\system32\glide3x.dll md5 0fa2da0a996f
+[00:56:07] [2/8]
+[00:56:12] --- Quake II [opengl-cleanroom-0.1.86]  1024x768x32  cfg=5 (4chip-noaa)
+[00:56:36]     -> 156.9 fps   [Mesa Glide v0.62 Voodoo5 6000 (tm)]  free=135MB
+[00:56:38]     rtcw:retrogl loads icd C:\WINDOWS\system32\retroicd.dll md5 97ac2aae06e9, glide3x C:\WINDOWS\system32\glide3x.dll md5 0fa2da0a996f
+[00:56:38] [3/8]
+[00:56:44] --- Return to Castle Wolfenstein [opengl-cleanroom-0.1.86]  1024x768x32  cfg=5 (4chip-noaa)
+[00:57:56]     -> 57.6 fps   [Mesa Glide v0.62 Voodoo5 6000 (tm)]  free=136MB
+[00:58:01]     ut99:glide loads icd C:\WINDOWS\system32\retroicd.dll md5 97ac2aae06e9, glide3x C:\WINDOWS\system32\glide3x.dll md5 0fa2da0a996f
+[00:58:01] [4/8]
+[00:58:06] --- Unreal Tournament 436 [glide]  1024x768x32  cfg=5 (4chip-noaa)
+[00:58:06]     -> skipped: GlideDrv is Glide 2.x: no 32-bit framebuffer - a 32-bit request renders 16-bit
+[00:58:07]     ut99:opengl loads icd C:\WINDOWS\system32\retroicd.dll md5 97ac2aae06e9, glide3x C:\WINDOWS\system32\glide3x.dll md5 0fa2da0a996f
+[00:58:07] [5/8]
+[00:58:12] --- Unreal Tournament 436 [opengl]  1024x768x32  cfg=5 (4chip-noaa)
+[01:00:49]     -> 56.92 fps   [Mesa Glide v0.62 Voodoo5 6000 (tm)]  free=185MB
+[01:00:51]     serioussam:opengl loads icd C:\WINDOWS\system32\retroicd.dll md5 97ac2aae06e9, glide3x C:\WINDOWS\system32\glide3x.dll md5 0fa2da0a996f
+[01:00:51] [6/8]
+[01:00:56] --- Serious Sam - The First Encounter [opengl]  1024x768x32  cfg=5 (4chip-noaa)
+[01:03:26]     cleanup: PersistentSymbols.ini restored (15005 B, read back)
+[01:03:26]     -> 92.4 fps   [Mesa Glide v0.62 Voodoo5 6000 (tm)]  free=182MB
+[01:03:30]     serioussam2:opengl loads icd C:\WINDOWS\system32\retroicd.dll md5 97ac2aae06e9, glide3x C:\WINDOWS\system32\glide3x.dll md5 0fa2da0a996f
+[01:03:30] [7/8]
+[01:03:36] --- Serious Sam - The Second Encounter [opengl]  1024x768x32  cfg=5 (4chip-noaa)
+[01:07:35]     cleanup: PersistentSymbols.ini restored (21539 B, read back)
+[01:07:35]     -> 36.4 fps   [Mesa Glide v0.62 Voodoo5 6000 (tm)]  free=180MB
+[01:07:59]     cs16 loads icd C:\WINDOWS\system32\retroicd.dll md5 97ac2aae06e9, glide3x C:\WINDOWS\system32\glide3x.dll md5 0fa2da0a996f
+[01:07:59] [8/8]
+[01:08:04] --- Counter-Strike 1.6 [opengl-icd]  1024x768x32  cfg=5 (4chip-noaa)
+[01:08:56]     -> 53.503 fps   []  free=182MB
+[01:08:56] done. results: voodoo-cleanroom/vcr-kmd/evidence/perf_1215/baseline_bench/results.csv

@@ -1,0 +1,34 @@
+[
+ {
+  "title": "q3",
+  "phase": "timedemo",
+  "verdict": "PASS",
+  "fps": 98.4,
+  "renderer": "Mesa Glide v0.62 Voodoo5 6000 (tm)",
+  "mode": "1024x768 fullscreen"
+ },
+ {
+  "title": "q2",
+  "phase": "timedemo",
+  "verdict": "PASS",
+  "fps": 156.3,
+  "renderer": "Mesa Glide v0.62 Voodoo5 6000 (tm)",
+  "mode": "1024x768 (mode 6)"
+ },
+ {
+  "title": "rtcw",
+  "phase": "timedemo",
+  "verdict": "skipped",
+  "fps": null,
+  "renderer": null,
+  "mode": null
+ },
+ {
+  "title": "ut99",
+  "phase": "timedemo",
+  "verdict": "skipped",
+  "fps": null,
+  "renderer": null,
+  "mode": null
+ }
+]

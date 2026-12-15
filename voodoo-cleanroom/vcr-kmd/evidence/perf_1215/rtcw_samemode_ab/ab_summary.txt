@@ -1,0 +1,6 @@
+[01:09:45] versions -> voodoo-cleanroom/vcr-kmd/evidence/perf_1215/rtcw_samemode_ab/A1_samemode16/versions.json
+[01:11:04]     -> 58.2 fps   [Mesa Glide v0.62 Voodoo5 6000 (tm)]  free=176MB
+[01:11:12] versions -> voodoo-cleanroom/vcr-kmd/evidence/perf_1215/rtcw_samemode_ab/B_old8/versions.json
+[01:12:19]     -> 63.0 fps   [Mesa Glide v0.62 Voodoo5 6000 (tm)]  free=181MB
+[01:12:23] versions -> voodoo-cleanroom/vcr-kmd/evidence/perf_1215/rtcw_samemode_ab/A2_samemode16/versions.json
+[01:13:43]     -> 63.1 fps   [Mesa Glide v0.62 Voodoo5 6000 (tm)]  free=182MB

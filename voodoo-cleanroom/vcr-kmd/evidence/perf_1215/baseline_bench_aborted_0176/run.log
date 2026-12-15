@@ -1,0 +1,27 @@
+[00:52:28] box 192.168.1.124 NSC-C543575F526  agent 1.101.3
+[00:52:29] crash dialogs suppressed: {'DoReport': '0x0', 'ShowUI': '0x0', 'ErrorMode': '0x2', 'VisualNotification': '0x0'}
+[00:52:29] gpu  vcr-kmd Voodoo 5 6000 (open driver)  64 MB  (0x121A:0x0009)
+[00:52:29] glide settings key: HKLM\SYSTEM\CurrentControlSet\Control\Class\{4D36E968-E325-11CE-BFC1-08002BE10318}\0001\Settings\Glide
+[00:52:29] quiescing background processes
+[00:52:30] matrix: 8 run(s)
+[00:52:30] capturing software versions (driver files, game binaries, OS, agent)
+[00:52:32]   Quake III Arena: C:\Games\Quake3-TeamArena\quake3.exe  872448 B  md5 b5cf3dd55e04
+[00:52:32]   Quake II: C:\Games\Quake2Complete\quake2.exe  362496 B  md5 57dd2cf4ba17
+[00:52:32]   Return to Castle Wolfenstein: C:\Games\ReturnToCastleWolfenstein\WolfMP.exe  1077310 B  md5 6ad8aceea02d
+[00:52:32]   Unreal Tournament 436: C:\Games\UnrealTournament436\System\UnrealTournament.exe  241664 B  md5 7dadcc7e3a9a
+[00:52:32]   Unreal Tournament 436: C:\Games\UnrealTournament436\System\UnrealTournament.exe  241664 B  md5 7dadcc7e3a9a
+[00:52:32]   Serious Sam - The First Encounter: SeriousSam.exe  - B  md5 -
+[00:52:33]   Serious Sam - The Second Encounter: SeriousSam.exe  - B  md5 -
+[00:52:33]   Counter-Strike 1.6: C:\Games\CounterStrike16\hl.exe  86077 B  md5 2098ccf44343
+[00:52:33]   glide3x: 1028030 B  md5 0fa2da0a996f
+[00:52:33]   icd: 2646009 B  md5 8912a1388a15
+[00:52:33]   vcr_display: 136299 B  md5 f8364ee63bf1
+[00:52:33]   vcr_miniport: 138035 B  md5 a47e964cbc51
+[00:52:33] versions -> voodoo-cleanroom/vcr-kmd/evidence/perf_1215/baseline_bench/versions.json
+[00:52:35]     quake3:retrogl loads icd C:\Games\Quake3-TeamArena\retrogl.dll md5 4886a3d05662, glide3x C:\WINDOWS\system32\glide3x.dll md5 0fa2da0a996f
+[00:52:35] [1/8]
+[00:52:41] --- Quake III Arena [opengl-cleanroom-0.1.76]  1024x768x32  cfg=5 (4chip-noaa)
+[00:53:17]     -> 94.2 fps   [Mesa Glide v0.62 Voodoo5 6000 (tm) [voodoo-cleanroom 0.1.76]]  free=130MB
+[00:53:18]     quake2:retrogl loads icd C:\Games\Quake2Complete\retrogl.dll md5 4886a3d05662, glide3x C:\WINDOWS\system32\glide3x.dll md5 0fa2da0a996f
+[00:53:18] [2/8]
+[00:53:24] --- Quake II [opengl-cleanroom-0.1.76]  1024x768x32  cfg=5 (4chip-noaa)
