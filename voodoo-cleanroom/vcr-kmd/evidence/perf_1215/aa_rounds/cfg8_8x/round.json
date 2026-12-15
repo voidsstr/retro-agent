@@ -1,0 +1,283 @@
+{
+ "host": "192.168.1.124",
+ "cfg": 8,
+ "label": "4chip-8xaa",
+ "started": "2026-12-15T12:06:40",
+ "cells": [
+  {
+   "name": "q3_warm",
+   "title": "quake3:retrogl",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--cvar",
+    "r_ext_compressed_textures=0"
+   ],
+   "fps": 12.9,
+   "seconds": 136.5
+  },
+  {
+   "name": "q3_640x32",
+   "title": "quake3:retrogl",
+   "res": "640x480",
+   "depth": 32,
+   "extra": [
+    "--cvar",
+    "r_ext_compressed_textures=0"
+   ],
+   "fps": 40.0,
+   "seconds": 61.1
+  },
+  {
+   "name": "q3_800x32",
+   "title": "quake3:retrogl",
+   "res": "800x600",
+   "depth": 32,
+   "extra": [
+    "--cvar",
+    "r_ext_compressed_textures=0"
+   ],
+   "fps": 24.1,
+   "seconds": 84.0
+  },
+  {
+   "name": "q3_1024x16",
+   "title": "quake3:retrogl",
+   "res": "1024x768",
+   "depth": 16,
+   "extra": [
+    "--cvar",
+    "r_ext_compressed_textures=0"
+   ],
+   "fps": 29.0,
+   "seconds": 71.7
+  },
+  {
+   "name": "q3_1024x32",
+   "title": "quake3:retrogl",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--cvar",
+    "r_ext_compressed_textures=0"
+   ],
+   "fps": 12.9,
+   "seconds": 145.9
+  },
+  {
+   "name": "q3_1280x32",
+   "title": "quake3:retrogl",
+   "res": "1280x1024",
+   "depth": 32,
+   "extra": [
+    "--cvar",
+    "r_ext_compressed_textures=0"
+   ],
+   "fps": 5.8,
+   "seconds": 251.8
+  },
+  {
+   "name": "q2_warm",
+   "title": "quake2:retrogl",
+   "res": "1024x768",
+   "depth": 16,
+   "extra": [],
+   "fps": 20.3,
+   "seconds": 65.7
+  },
+  {
+   "name": "q2_800x16",
+   "title": "quake2:retrogl",
+   "res": "800x600",
+   "depth": 16,
+   "extra": [],
+   "fps": 37.4,
+   "seconds": 52.8
+  },
+  {
+   "name": "q2_1024x16",
+   "title": "quake2:retrogl",
+   "res": "1024x768",
+   "depth": 16,
+   "extra": [],
+   "fps": 20.3,
+   "seconds": 64.9
+  },
+  {
+   "name": "q2_1024x32",
+   "title": "quake2:retrogl",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [],
+   "fps": 20.3,
+   "seconds": 65.1
+  },
+  {
+   "name": "q2_1280x32",
+   "title": "quake2:retrogl",
+   "res": "1280x960",
+   "depth": 32,
+   "extra": [],
+   "fps": 10.3,
+   "seconds": 107.1
+  },
+  {
+   "name": "ut_warm",
+   "title": "ut99:glide",
+   "res": "1024x768",
+   "depth": 16,
+   "extra": [],
+   "fps": 23.75,
+   "seconds": 334.3
+  },
+  {
+   "name": "ut_800x16",
+   "title": "ut99:glide",
+   "res": "800x600",
+   "depth": 16,
+   "extra": [],
+   "fps": 33.91,
+   "seconds": 334.4
+  },
+  {
+   "name": "ut_1024x16",
+   "title": "ut99:glide",
+   "res": "1024x768",
+   "depth": 16,
+   "extra": [],
+   "fps": 23.63,
+   "seconds": 334.2
+  },
+  {
+   "name": "tse_warm",
+   "title": "serioussam2",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [],
+   "fps": 6.6,
+   "seconds": 224.4
+  },
+  {
+   "name": "tse_1024x32",
+   "title": "serioussam2",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [],
+   "fps": 6.6,
+   "seconds": 230.4
+  },
+  {
+   "name": "tse_1024x16",
+   "title": "serioussam2",
+   "res": "1024x768",
+   "depth": 16,
+   "extra": [],
+   "fps": 12.6,
+   "seconds": 228.9
+  },
+  {
+   "name": "cs_warm",
+   "title": "cs16",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [],
+   "fps": 18.43,
+   "seconds": 194.7
+  },
+  {
+   "name": "cs_1024x32",
+   "title": "cs16",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [],
+   "fps": 21.025,
+   "seconds": 227.9
+  },
+  {
+   "name": "rtcw_warm",
+   "title": "rtcw:retrogl",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [],
+   "fps": 7.8,
+   "seconds": 256.8
+  },
+  {
+   "name": "rtcw_1024x32",
+   "title": "rtcw:retrogl",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [],
+   "fps": 8.0,
+   "seconds": 188.1
+  },
+  {
+   "name": "q3_1600x32",
+   "title": "quake3:retrogl",
+   "res": "1600x1200",
+   "depth": 32,
+   "extra": [
+    "--cvar",
+    "r_ext_compressed_textures=0"
+   ],
+   "fps": 3.4,
+   "seconds": 421.5
+  },
+  {
+   "name": "q2_1600x16",
+   "title": "quake2:retrogl",
+   "res": "1600x1200",
+   "depth": 16,
+   "extra": [],
+   "fps": 5.6,
+   "seconds": 173.4
+  }
+ ],
+ "shots": {
+  "files": [
+   "quake2_1024x768x32_cfg8_4chip-8xaa.png",
+   "quake2_640x480x32_cfg8_4chip-8xaa.png",
+   "quake2_800x600x32_cfg8_4chip-8xaa.png",
+   "quake3_1024x768x32_cfg8_4chip-8xaa.png",
+   "quake3_640x480x32_cfg8_4chip-8xaa.png",
+   "quake3_800x600x32_cfg8_4chip-8xaa.png"
+  ],
+  "tail": [
+   "[13:26:02]   cfg 8  quake2   quake2_800x600x32_cfg8_4chip-8xaa.png",
+   "[13:26:02]   cfg 8  quake3   quake3_1024x768x32_cfg8_4chip-8xaa.png",
+   "[13:26:02]   cfg 8  quake2   quake2_1024x768x32_cfg8_4chip-8xaa.png",
+   "[13:26:02] 6 capture(s) of 6 attempted -> voodoo-cleanroom/vcr-kmd/evidence/perf_1215/aa_rounds/cfg8_8x/shots"
+  ]
+ },
+ "stopped": null,
+ "reboot": "activation ok: activated (LICSTATUS/WMI), no activation nag\n  192.168.1.124 MACs: 00:d0:b7:40:96:a9\n  hold armed for 00:d0:b7:40:96:a9\n  rebooting 192.168.1.124: OK\n  agent gone after 10s - waiting for it to come back\n  192.168.1.124 is BACK, agent answering, 113s after going down",
+ "diag_before": {
+  "SliAA": 0,
+  "SliAALive": 0,
+  "SliAAAutoOff": 55,
+  "SliPersistAll": 0,
+  "SliAAVendorRecipe": 1,
+  "PalGuard": 1,
+  "ClutRead": 1,
+  "D3DSafe": 19,
+  "D3DFeat": 3
+ },
+ "arm": {
+  "SliAA": 1,
+  "ok": true
+ },
+ "updated": "2026-12-15T13:26:03",
+ "disarm": {
+  "SliAA": 0,
+  "glide_svc_cfg": "5",
+  "glide_class_cfg": "5",
+  "ok": true
+ },
+ "diag_after": {
+  "SliAALive": 0,
+  "SliAA": 0,
+  "SliAAAutoOff": 55,
+  "SliPersistAll": 0
+ },
+ "finished": "2026-12-15T13:26:03"
+}
