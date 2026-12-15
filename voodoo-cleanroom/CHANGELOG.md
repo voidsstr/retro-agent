@@ -67,7 +67,7 @@ at the first context and every 500 swaps a per-frame line: triangles, culled in
 the ICD, strip/fan triangles and runs, independent (and thin), the
 `grDrawVertexArray` calls, FIFO vertices and packet headers saved, and the share
 of windows the unit receives as today. Host estimates (Core Ultra 9 285K, so
-several times this on the Athlon XP): classify 2-3 ns a triangle, build 5-8 ns.
+several times this on the Athlon XP): classify 2.3-3.1 ns a triangle; build 4.9 (patches) - 8.4 (quads) ns in mode 1, 3.6-6.2 ns in mode 2.
 Shapes: an 8x8 patch 384 -> 144 vertices (mode 1) / 272 (mode 2); a q3map quad
 6 -> 4 (mode 1) / 6 (mode 2).
 
@@ -75,10 +75,15 @@ Shapes: an 8x8 patch 384 -> 144 vertices (mode 1) / 272 (mode 2); a q3map quad
 Quake III demo four 1024x768x32 cfg 5 vsync off; the STRIPS lines; and
 `scripts/benchmarks/icd_frame_compare.py` (mode 2 must read 0 pixels changed).
 
+Lists go through in passes of 256 triangles, so no `grDrawVertexArray` call
+carries more than 768 vertices - the batched renderer's `FX_ELT_CHUNK` limit (a
+run cannot cross a pass).
+
 Build: `out/opengl32_retail.dll` v0.1.87, 2,786,069 bytes, md5
-`567659475825c2ed7e9dd0fc85f0e8aa` (built from the fork commit below, with the
+`e55fa7758303f1bd86064bafef79e2d5` (built from the fork commit below, with the
 `[voodoo-cleanroom 0.1.87]` tag injected by `build-mesafx-retail.sh`). Fork:
-retro3dfx-gl branch `retro3dfx-strips`, commit `196aca3` (from `64f9764`).
+retro3dfx-gl branch `retro3dfx-strips`, commits `196aca3` + `1b0d289` (from
+`64f9764`).
 Tests: `tests/native/test_icd_strips.c`, `tests/python/test_icd_strips_source.py`
 (+ `tests/native/harness/icd_strips_glue.c`); the header the native test
 compiles is `voodoo-cleanroom/icd-src/fxstrips.h`.

@@ -11,10 +11,11 @@
  * prints "mode N" (fxStripsInit's answer); with a mode on it then feeds
  * index lists through fxStripsRenderTriangles - a Quake III patch, a batch
  * of quads, zig-zag polygons, a jittered grid with slivers and collapsed
- * rows, and a 3000-triangle soup that crosses the 1024-triangle chunk - under
+ * rows, and a 3000-triangle soup that crosses the 256-triangle passes - under
  * every cull mode, and checks that the recorded Glide calls draw exactly the
  * input triangles that are not culled, in order, with the same winding, that
- * every independent triangle keeps its own vertex order, that
+ * every independent triangle keeps its own vertex order, that no call carries
+ * more than 768 vertices (the batched renderer's FX_ELT_CHUNK), that
  * fxRenderPrimitive(GL_TRIANGLES) is called once a draw, and that the report
  * line reaches C:\retrogl.log (a file of that name in the current directory
  * on the host). Exit 0 = all good, and a summary line.
@@ -40,12 +41,15 @@ static FxU32 call_mode[3 * MAXT], call_n[3 * MAXT];
 static unsigned call_first[3 * MAXT], ncalls;
 static unsigned rec[9 * MAXT], nrec;
 static int prim_calls, prim_bad, fails;
+static FxU32 max_count;   /* the most vertices one call carried */
 
 FX_ENTRY void FX_CALL
 grDrawVertexArray( FxU32 mode, FxU32 Count, void *pointers )
 {
    void **p = (void **) pointers;
    FxU32 i;
+   if (Count > max_count)
+      max_count = Count;
    call_mode[ncalls] = mode;
    call_n[ncalls] = Count;
    call_first[ncalls] = nrec;
@@ -217,7 +221,7 @@ main( void )
          drawn += call_mode[c] == GR_TRIANGLES ? call_n[c] / 3 : call_n[c] - 2;
       if (drawn > 800) FAIL("stray indices were drawn (%u triangles)", drawn);
    }
-   /* a soup that crosses the 1024-triangle chunk */
+   /* a soup that crosses the 256-triangle passes */
    for (i = 0; i < 64; i++) {
       verts[i].x = rndf(0, 1000);
       verts[i].y = rndf(0, 700);
@@ -243,6 +247,9 @@ main( void )
       if (!seen) FAIL("no STRIPS report line in C:\\retrogl.log");
    }
    if (prim_bad) FAIL("fxRenderPrimitive got a primitive other than GL_TRIANGLES");
+   if (max_count > 768)
+      FAIL("a grDrawVertexArray call carried %u vertices (FX_ELT_CHUNK is 768)",
+           (unsigned) max_count);
    printf("%s: %d failure(s), %d draws\n", fails ? "FAILED" : "OK", fails, prim_calls);
    return fails ? 1 : 0;
 }
