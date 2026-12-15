@@ -1,29 +1,36 @@
-"""voodoo-cleanroom ICD 0.1.89: RETROGL_TEXCOMPRESS - compressed textures by
-default, switchable off.
+"""voodoo-cleanroom ICD 0.1.89 (+ its review fixes, shipped in 0.1.91):
+RETROGL_TEXCOMPRESS - the game's compressed textures honoured by default
+(stored as FXT1), switchable off.
 
 On .124 (V5 6000, Quake III demo four, 1024x768x32, 4 chips, vsync off,
 2026-12-15) r_ext_compressed_textures 1 - every opaque image asked as
 GL_RGB4_S3TC, which the ICD stores as FXT1 - read 114.4 / 114.9 fps against
-108.0-108.4 uncompressed (+6 %). The user: "default to compressed, but allow me
-to change it in the 3dfx tool". So (fork retro3dfx-gl, branch retro3dfx-089,
-src/mesa/drivers/glide/fxtexcomp.h):
+108.2 uncompressed (+6 %; 0.1.86's opt_round1 arms read 107.8 / 108.4), and the
+0.1.89 build (d1bcbea3) 116.7 against 109.7. The user: "default to
+compressed, but allow me to change it in the 3dfx tool". So (fork retro3dfx-gl,
+branch retro3dfx-089, src/mesa/drivers/glide/fxtexcomp.h):
 
-* unset / "1" / "game" - the default and 0.1.86's storage exactly: a game's
-  request for a specific compressed format (S3TC/DXTn, legacy S3TC, FXT1) from
-  glTexImage is stored compressed, S3TC/DXTn as FXT1;
-* "0" / "off" - stored uncompressed, as the base format GL_RGB / GL_RGBA, i.e.
-  exactly what a plain GL_RGB / GL_RGBA request gets; the compression
-  extensions stay advertised and glCompressedTexImage (pre-compressed data) is
-  untouched in both modes.
+* unset / "1" / "game" - the default: a compressed RGB/RGBA request from
+  glTexImage is stored as FXT1 - a specific format (S3TC/DXTn, legacy S3TC,
+  FXT1) as 0.1.86 stored it, and since 0.1.91 (the 0.1.89 review) the generic
+  GL_COMPRESSED_RGB[A] of a 2D texture on a Voodoo4/5 too (Mesa's FX_TC_NAPALM
+  block, whose macro no build ever defined; fxDDTexImage2D now makes its board
+  test at run time). The other generic formats (alpha, luminance, intensity)
+  and a 1D texture's generic request stay uncompressed (counted: nofxt1);
+* "0" / "off" - stored uncompressed: a specific format as its base format
+  GL_RGB / GL_RGBA, i.e. exactly what a plain GL_RGB / GL_RGBA request gets, a
+  generic one under its own name; the compression extensions stay advertised
+  and glCompressedTexImage (pre-compressed data) is untouched in both modes.
 
 tests/native/test_icd_texcompress.c proves the decision (every format value x
-mode x compile-time input; game mode = the two 0.1.86 blocks it replaced). This
+mode x both inputs; game mode = the two 0.1.86 blocks with those inputs). This
 file ties that test to the TRUE source in the fork clone: the pinned header,
 every enum value against the GL headers, the native test's format table against
 fxDDChooseTextureFormat's cases, its copies of Mesa's lists against Mesa's own
 source, its 0.1.86 reference against fork commit 64f9764 (when the clone has
-the history), and the call site and its neighbours. Skips loudly when no fork
-clone carrying fxtexcomp.h exists.
+the history), the call site (tc_napalm = a Voodoo4/5 and a 2D texture, the
+board test the extensions are advertised under) and its neighbours. Skips
+loudly when no fork clone carrying fxtexcomp.h exists.
 """
 import re
 import subprocess
@@ -140,7 +147,7 @@ def test_the_native_test_pins_the_true_header_byte_for_byte():
 
 def test_every_enum_in_the_header_is_the_gl_headers_value():
     defs = re.findall(r"^#define\s+FXTC_(GL_\w+)\s+(0x[0-9A-Fa-f]+)u", _header(), re.M)
-    assert len(defs) == 14, defs
+    assert len(defs) == 18, defs
     for name, v in defs:
         assert _gl()[name] == int(v, 16), name
 
@@ -188,6 +195,27 @@ def test_the_base_formats_are_mesas():
             assert _gl()[hdr[name]] == int(base, 16), name
 
 
+def test_the_generic_list_is_mesas_arb_texture_compression_formats():
+    """fxtc_generic() - the requests counted nofxt1 when FXT1 cannot take
+    them - is exactly the generic list Mesa accepts under
+    ARB_texture_compression, and so is the native test's generic6()"""
+    teximage = _strip_comments((_repo() / "src/mesa/main/teximage.c").read_text(encoding="latin-1"))
+    base = _function(teximage, "_mesa_base_tex_format")
+    block = re.search(r"if \(ctx->Extensions\.ARB_texture_compression\) \{\s*switch \(internalFormat\) \{"
+                      r"(.*?)default:", base, re.S)
+    assert block, "Mesa's ARB_texture_compression block not found"
+    mesa = set(re.findall(r"case\s+(GL_\w+)\s*:", block.group(1)))
+    assert mesa == {"GL_COMPRESSED_ALPHA", "GL_COMPRESSED_LUMINANCE", "GL_COMPRESSED_LUMINANCE_ALPHA",
+                    "GL_COMPRESSED_INTENSITY", "GL_COMPRESSED_RGB", "GL_COMPRESSED_RGBA"}, mesa
+    hdr = _groups(_function(_header(), "fxtc_generic"), label=r"FXTC_(\w+)")
+    assert {n for n, r in hdr.items() if r == "1"} == mesa, hdr
+    native = _function(_native(), "generic6")
+    vals = {int(v, 16) for v in re.findall(r"case\s+(0x[0-9A-Fa-f]+)u\s*:", native)}
+    assert vals == {_gl()[n] for n in mesa}
+    for v, n in re.findall(r"case\s+(0x[0-9A-Fa-f]+)u\s*:\s*/\*\s*(GL_\w+)", native):
+        assert _gl()[n] == int(v, 16), n
+
+
 def test_game_mode_reference_is_what_64f9764_did():
     """the native test proves game mode == ref_0186_teximage() for every
     format value; this proves ref_0186_teximage() is the 0.1.86 source"""
@@ -231,8 +259,7 @@ def test_game_mode_reference_is_what_64f9764_did():
 def test_the_call_site_decides_before_the_format_choice_and_the_allocation():
     tex = _strip_comments(_src("fxddtex.c"))
     img = _function(tex, "fxDDTexImage2D")
-    assert re.search(r"#if FX_TC_NAPALM\s*const int tcNapalm = \(fxMesa->type >= GR_SSTTYPE_Voodoo4\);\s*"
-                     r"#else\s*const int tcNapalm = 0;\s*#endif\s*"
+    assert re.search(r"const int tcNapalm = \(fxMesa->type >= GR_SSTTYPE_Voodoo4 && target == GL_TEXTURE_2D\);\s*"
                      r"const fxtc_store tc = fxtc_teximage\(fxtc_mode_cur, \(unsigned int\) internalFormat,\s*"
                      r"FX_COMPRESS_S3TC_AS_FXT1_HACK, tcNapalm\);\s*"
                      r"if \(tc\.format != \(unsigned int\) internalFormat\)\s*"
@@ -257,15 +284,24 @@ def test_the_call_site_decides_before_the_format_choice_and_the_allocation():
             continue
         n = len(re.findall(r"\bfxtc_teximage\s*\(", _strip_comments(path.read_text(encoding="latin-1"))))
         assert n == (1 if path.name == "fxddtex.c" else 0), (path.name, n)
-    # 1D goes through the 2D path, so through the decision
+    # 1D goes through the 2D path, so through the decision - with its own
+    # target, GL_TEXTURE_1D, which tcNapalm excludes (FXT1 is 2D; Mesa refuses
+    # a SPECIFIC compressed format for 1D before the driver runs), so a 1D
+    # level is never stored compressed
     assert re.search(r"fxDDTexImage2D\(ctx, target, level,\s*internalFormat, width, 1, border,",
                      _function(tex, "fxDDTexImage1D"))
 
 
 def test_the_build_constants_the_default_relies_on():
-    """game mode stores S3TC/DXTn as FXT1 because the hack is 1, and leaves the
-    generic formats uncompressed because no build defines FX_TC_NAPALM"""
+    """game mode stores S3TC/DXTn as FXT1 because the hack is 1. FX_TC_NAPALM,
+    the macro that hid the generic GL_COMPRESSED_RGB[A] path from every build
+    up to 0.1.90, is gone from the code (0.1.91): its board test is made
+    at run time - so no build can switch the generic path off (or on) again by
+    a define, and none defines it"""
     assert re.search(r"^#define FX_COMPRESS_S3TC_AS_FXT1_HACK 1\b", _src("fxdrv.h"), re.M)
+    for path in sorted(_glide_dir().glob("*.[ch]")):
+        code = _strip_comments(path.read_text(encoding="latin-1"))
+        assert not re.search(r"\bFX_TC_NAPALM\b", code), path.name
     repo = _repo()
     files = [p for p in repo.rglob("*") if p.is_file() and ".git" not in p.parts and
              (p.suffix in (".c", ".h") or p.name.lower().startswith("makefile"))]
@@ -295,9 +331,10 @@ def test_precompressed_uploads_and_the_format_choice_are_untouched():
 
 
 def test_off_hands_the_format_choice_a_plain_rgb_or_rgba():
-    """"off" stores a specific format as GL_RGB / GL_RGBA (and a generic one,
-    which only FX_TC_NAPALM would compress, as asked): the choice for those
-    must be the uncompressed one a plain request gets"""
+    """"off" stores a specific format as GL_RGB / GL_RGBA and a generic one
+    under its own name; a generic one FXT1 has no form for is stored as asked
+    in either mode (nofxt1): the choice for all of those must be the
+    uncompressed one a plain request gets"""
     choose = _function(_strip_comments(_src("fxddtex.c")), "fxDDChooseTextureFormat")
     assert re.search(r"case GL_COMPRESSED_RGB:\s*case 3:\s*case GL_RGB:", choose), \
         "GL_COMPRESSED_RGB must fall through to GL_RGB"
@@ -307,6 +344,12 @@ def test_off_hands_the_format_choice_a_plain_rgb_or_rgba():
         seg = choose[choose.index(start):choose.index(end)]
         rets = re.findall(r"return\s+([^;]+);", seg)
         assert rets and all("dxt" not in x and "fxt1" not in x for x in rets), (start, rets)
+    groups = _groups(choose)
+    for name, plain in (("GL_COMPRESSED_ALPHA", "&_mesa_texformat_a8"),
+                        ("GL_COMPRESSED_LUMINANCE", "&_mesa_texformat_l8"),
+                        ("GL_COMPRESSED_LUMINANCE_ALPHA", "&_mesa_texformat_al88"),
+                        ("GL_COMPRESSED_INTENSITY", "&_mesa_texformat_i8")):
+        assert groups.get(name) == plain, (name, groups.get(name))
 
 
 def test_the_extensions_stay_advertised_whatever_the_switch():
@@ -317,6 +360,21 @@ def test_the_extensions_stay_advertised_whatever_the_switch():
                      r'_mesa_enable_extension\(ctx, "GL_EXT_texture_compression_s3tc"\);\s*'
                      r'_mesa_enable_extension\(ctx, "GL_S3_s3tc"\);', dd)
     assert "fxtc_" not in dd
+
+
+def test_generic_compression_is_honoured_exactly_where_it_is_advertised():
+    """GL_ARB_texture_compression is advertised on a Voodoo4/5 (fxdd.c); the
+    call site honours its generic RGB/RGBA formats with the SAME board test -
+    0.1.89 and 0.1.90 advertised them and stored them uncompressed"""
+    dd = _strip_comments(_src("fxdd.c"))
+    ext = re.search(r"if \((fxMesa->type >= GR_SSTTYPE_Voodoo4)\) \{\s*"
+                    r'_mesa_enable_extension\(ctx, "GL_ARB_texture_compression"\);', dd)
+    assert ext, "the extension block moved"
+    img = _function(_strip_comments(_src("fxddtex.c")), "fxDDTexImage2D")
+    site = re.search(r"const int tcNapalm = \((.*?) && target == GL_TEXTURE_2D\);", img)
+    assert site and site.group(1) == ext.group(1), (site and site.group(1), ext.group(1))
+    # and nothing else in the driver decides it
+    assert img.count("tcNapalm") == 2, img.count("tcNapalm")
 
 
 def test_read_once_from_the_environment_and_nobody_else_reads_it():
@@ -340,9 +398,24 @@ def test_read_once_from_the_environment_and_nobody_else_reads_it():
 def test_the_log_says_which_mode_ran_and_what_it_did():
     api = _strip_comments(_src("fxapi.c"))
     create = _function(api, "fxMesaCreateContext")
-    assert create.index("fxSetupShadowReset();") < create.index('"texcompress: RETROGL_TEXCOMPRESS=%s%s')
+    at = create.index('"texcompress: RETROGL_TEXCOMPRESS=%s%s')
+    assert create.index("fxSetupShadowReset();") < at
     assert "fxtc_known ?" in create, "an unrecognised value must be named in the log"
+    # below a Voodoo4 nothing is advertised: the line says n/a, not a mode
+    line = create[at:create.index('the default applies]");', at)]   # the call ends there
+    assert re.search(r'fxMesa->type < GR_SSTTYPE_Voodoo4\s*\?\s*"n/a - ', line), line
+    assert line.index("n/a - ") < line.index('"off - ') < line.index('"game - '), line
+    assert "GL_COMPRESSED_RGB[A]" in line and "generic alpha/luminance/intensity stay" in line, \
+        "game mode's line must name the generic formats it stores, and the ones it does not"
     destroy = _function(api, "fxMesaDestroyContext")
-    assert re.search(r"if \(fxtc_stored \|\| fxtc_kept\)\s*rgl_log\(\"texcompress totals:", destroy)
+    assert re.search(r"if \(fxtc_stored \|\| fxtc_kept \|\| fxtc_nofxt1\)\s*"
+                     r"rgl_log\(\"texcompress totals:", destroy)
+    tot = destroy[destroy.index('"texcompress totals:'):]
+    assert re.search(r"fxtc_stored, fxtc_kept, fxtc_nofxt1\);", tot[:tot.index(";") + 1]), tot[:600]
     tex = _function(_strip_comments(_src("fxddtex.c")), "fxDDTexImage2D")
-    assert re.search(r"if \(tc\.kept\)\s*fxtc_kept\+\+;\s*else if \(tc\.compressed\)\s*fxtc_stored\+\+;", tex)
+    assert re.search(r"if \(tc\.kept\)\s*fxtc_kept\+\+;\s*else if \(tc\.compressed\)\s*fxtc_stored\+\+;"
+                     r"\s*else if \(tc\.nofxt1\)\s*fxtc_nofxt1\+\+;", tex)
+    # the counters exist once, as the header's comments say
+    setup = _strip_comments(_src("fxsetup.c"))
+    for var in ("fxtc_stored", "fxtc_kept", "fxtc_nofxt1"):
+        assert len(re.findall(r"^unsigned long " + var + r";", setup, re.M)) == 1, var

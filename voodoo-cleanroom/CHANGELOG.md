@@ -12,6 +12,142 @@ injected into `GL_RENDERER` so logs and benchmarks self-document. The stamp is
 specpicks DB (`retro_benchmark_runs`) carries a `driver_stack` JSON naming the
 exact composition of all three layers, and `driver_version` = the ICD version.
 
+## 0.1.91 — 0.1.90 + the 0.1.89 review fixes: a game's generic `GL_COMPRESSED_RGB[A]` stored as FXT1 on a Voodoo4/5, every compressed request counted, `RETROGL_EXT_SHADOW` names a value it does not know (2026-12-15, NOT yet run on hardware)
+
+**What it is.** Fork branch `retro3dfx-091`, commit `841ae17` = a merge of two
+branches that both start at 0.1.89's `676acf3`:
+- `retro3dfx-090` `d10bcc6` - 0.1.90, `RETROGL_COLOR16=1` (below; built and
+  reviewed as `88cda2af`, opt-in);
+- `retro3dfx-089` `eda63f9` - the review fixes of the first 0.1.89 build
+  (`d1bcbea3`, the one that ran on `.124`).
+
+`git merge-tree` of the two is clean: they touch `fxapi.c` / `fxsetup.c` /
+`fxdrv.h` beside each other's hunks, not on them, and the merge commit changes
+nothing of its own. **Why a new number:** one build of the review fixes was made
+as a second "0.1.89" (`2358bd33`, `.buildnum` 88 again). It never shipped, and
+the deployed and measured 0.1.89 is `d1bcbea3`. A different binary must not carry
+that number, so the fixes reach a build here, on top of 0.1.90.
+
+With every switch unset, 0.1.91 differs from 0.1.90 only where the review fixes
+change something: a game that asks for the GENERIC compressed formats now gets
+FXT1 (fix 1), `false` / `no` now turn the shadow off, and the log lines say more.
+The paths Quake III and Quake II took on `.124` (specific compressed formats, the
+shadow on, `RETROGL_COLOR16` unset) are unchanged.
+
+**The review fixes** (fork `eda63f9`):
+- **The generic `GL_COMPRESSED_RGB` / `GL_COMPRESSED_RGBA` of a 2D texture are
+  stored as FXT1 on a Voodoo4/5 in the default mode.** Mesa's `FX_TC_NAPALM` block
+  does exactly that, but it sat behind a macro no build ever defined, so a game
+  asking for compression through `GL_ARB_texture_compression`'s generic formats -
+  which this ICD advertises on a Voodoo4/5 - got uncompressed (32-bit) texels in
+  both modes, and the log said nothing (every build up to 0.1.90). Serious Sam's
+  "Compressed" texture quality (`tex_iNormalQuality` 3x) with its default "OpenGL
+  wrapper" compression (`ogl_iTextureCompressionType 1`) asks exactly that
+  (`GL_COMPRESSED_RGB_ARB` / `GL_COMPRESSED_RGBA_ARB` for textures of 64x64 and up,
+  Croteam `Texture.cpp`). The staged TFE/TSE presets (`GLSettings\RAM.ini`) pick
+  quality 0 or 11, which asks for no compression, and no bench or staging tool
+  sets it. So the Serious Sam bench cells only change if `.124`'s own saved
+  options chose "Compressed", which was not checked (no box contact).
+  `fxDDTexImage2D` now makes the block's test at run time:
+  `fxMesa->type >= GR_SSTTYPE_Voodoo4 && target == GL_TEXTURE_2D`. That is the
+  board test the extensions are advertised under, and FXT1 is 2D only. The macro
+  is gone from the code. `off` keeps them uncompressed, as before.
+- **Every compressed request is counted.** `GL_COMPRESSED_ALPHA` / `_LUMINANCE` /
+  `_LUMINANCE_ALPHA` / `_INTENSITY` (FXT1 has no such format; Mesa's block never
+  mapped them) and a 1D texture's generic request stay uncompressed in both
+  modes, and are now counted as `nofxt1`. Each compressed request lands in exactly
+  one of stored / kept-by-`off` / `nofxt1`, and `texcompress totals` prints all
+  three.
+- **`RETROGL_EXT_SHADOW` names a value it does not know.** The off words are `0`,
+  `off`, `false`, `no` (0.1.89 and 0.1.90: `0` and `off` only; 0.1.88 read every
+  value but `1` as off, so `false` / `no` are off again). The on words are unset,
+  empty, `1`, `on`, `true`, `yes`. Any other value is ON (the default), and the
+  context's `statetex:` line now says so; it was silent. The line also names the
+  off switch.
+- **`texcompress:` reads `n/a` below a Voodoo4**, where no compression extension is
+  advertised. Game mode's line names the generic formats it stores and the ones it
+  does not.
+- **Documented in `fxtexcomp.h`:**
+  - what `off` changes for an application that queries a level it specified
+    compressed: `GL_TEXTURE_COMPRESSED_IMAGE_SIZE` and `glGetCompressedTexImageARB`
+    fail with `GL_INVALID_OPERATION` and leave the output untouched, as for any
+    level not stored compressed;
+  - that a PROXY query (`GL_PROXY_TEXTURE_2D`) describes the request in either
+    mode. Mesa fills a proxy from the requested format, and the driver's TexImage
+    never runs; a proxy only answers whether the size fits.
+  - that the generate-mipmap and 1D "paths" never see a compressed format.
+    `GL_SGIS_generate_mipmap` is advertised only below a Voodoo4, and Mesa refuses
+    a specific compressed format for 1D, so the decision's idempotence is a guard,
+    not a path.
+- **Kept as it was, with the reason:**
+  - The shadow stays ON by default. The 0.1.89 run repeated the measurement the
+    evidence asked for before a default (109.7 on, 107.8 off).
+  - The one place its output differs from off is deliberate. After an extended
+    pair, TMU0's passthrough `grTexCombine` is re-sent, which corrects the stale
+    0.1.52 classic shadow (`test_icd_statetex.c`
+    `off_tmu1_texture_after_multitexture_keeps_tmu0_on_the_multitexture_combine`).
+  - The matched-frame screenshot A/B is still the operator's open item.
+  - `RETROGL_TEXCOMPRESS`'s own words are unchanged (`0`/`off`; empty/`1`/`game`).
+
+**Log.** Every context writes:
+- a `statetex:` line: the shadow and eager switches as read. It says
+  `(on by default; 0/off/false/no = the 0.1.86 combine path)` when the shadow is
+  on and `[off: the 0.1.86 combine path]` when it is off, and adds a note when the
+  value was none of its words.
+- a `texcompress:` line: the mode, `n/a` below a Voodoo4, and a note when the
+  value was none of the words.
+- 0.1.90's `color16:` line, unchanged.
+
+At destroy, `texcompress totals` (when any compressed request was seen) gives the
+levels stored compressed (FXT1), the requests kept uncompressed by `off`, and the
+requests FXT1 has no form for. So an operator can tell from `C:\retrogl.log`
+whether a switch did anything.
+
+**Build.** `build-mesafx-retail.sh` with `.buildnum` 90 → 0.1.91 (the build stamps
+`fxdd.c` `rgl_build_tag`; the stamp is not committed): 2,791,589 bytes, md5
+**`ecfe084e28b6f271fca09499d09a2a05`**, `GL_VERSION` carries `[voodoo-cleanroom
+0.1.91]`. `-march=pentium3 -mtune=pentium4 -mfpmath=sse` on every compile line.
+- The import table is identical to 0.1.89 `d1bcbea3` and to 0.1.90 `88cda2af`:
+  188 imports (glide3x 66, GDI32 17, KERNEL32 39, msvcrt 50, USER32 16). The 967
+  exports are identical too.
+- No SSE2 or SSE3 instruction (objdump mnemonic scan; none in 0.1.89 or 0.1.90
+  either).
+- No new compiler warning: 284 warnings, the same 81 distinct ones the
+  `d10bcc6` and `eda63f9` sources give built the same way.
+
+**Hardware A/B (operator).** NOT yet run on hardware.
+- Quake III 1024x768x32 should read as 0.1.89 did (109.7 uncompressed, 116.7
+  with `r_ext_compressed_textures 1`): its paths are unchanged.
+- Read the `statetex:` / `texcompress:` / `color16:` lines in `C:\retrogl.log`,
+  which show what each run used.
+- Optionally A/B Serious Sam TSE with its "Compressed" texture quality, the
+  generic path this build stores as FXT1, against `RETROGL_TEXCOMPRESS=0`.
+- 0.1.90's `RETROGL_COLOR16` A/B (below) applies unchanged.
+
+Tests (run against a `retro3dfx-091` clone):
+- `tests/native/test_icd_texcompress.c` (10 tests):
+  - every internal format value 0..0xFFFF x mode x both inputs: game mode stores
+    what the two 0.1.86 blocks stored with those inputs, and off never stores
+    compressed;
+  - every compressed request lands in exactly one total;
+  - Serious Sam's generic requests;
+  - the decision is idempotent.
+- `tests/native/test_icd_statetex.c` (24 tests): the shadow default and its
+  words, with the known flag, against 0.1.88's exactly-`1` rule.
+- `tests/python/test_icd_texcompress_source.py`:
+  - pin == fork;
+  - enum values against `GL/gl.h` / `GL/glext.h`;
+  - the format table against `fxDDChooseTextureFormat`'s cases;
+  - Mesa's own lists, including the ARB generic list;
+  - the 0.1.86 reference against fork 64f9764;
+  - the call site: the run-time test equals the board test the extensions are
+    advertised under, and `FX_TC_NAPALM` is gone;
+  - the log lines.
+- `tests/python/test_icd_statetex_source.py`: the read with `&fxst_known`, the
+  unknown-value note, and `fxst_word` == `fxtc_word`.
+- 0.1.90's `tests/native/test_icd_color16.c` and
+  `tests/python/test_icd_color16_source.py`, unchanged, pass against the merge.
+
 ## 0.1.90 — `RETROGL_COLOR16=1`: a game on a 16-bit display gets a 16-bit colour buffer, as on the period ICDs (2026-12-15, opt-in, NOT yet run on hardware)
 
 **What Quake II's "16-bit" rows really ran.** Quake II's `ref_gl` (3.20, and
@@ -146,19 +282,31 @@ also checks the 0.1.89 remap at 676acf3, the call site, the one read of the
 variable, the import guard, the log lines, and that the table and system-ICD
 route are untouched. Ten deliberate breaks of the source each fail it.
 
-## 0.1.89 — the state shadow on by default; compressed textures by default, switchable off with `RETROGL_TEXCOMPRESS` (2026-12-15, NOT yet run on hardware)
+## 0.1.89 — the state shadow on by default; compressed textures by default, switchable off with `RETROGL_TEXCOMPRESS` (2026-12-15; run on `.124` the same day)
+
+**Run on `.124`** (commit 00573841, `vcr-kmd/evidence/perf_1215/icd089/`, `d1bcbea3`
+as the system `retroicd.dll` and the Quake II/III `retrogl.dll`): Quake III
+`demo four` 1024x768x32 **109.7** fps uncompressed, **116.7** compressed
+(`r_ext_compressed_textures 1`), **107.8** with `RETROGL_EXT_SHADOW=0`; Quake II
+1024x768x32 **171.3**. "Compressed textures by default" means: **a compressed
+request is stored as FXT1 whenever the game makes one**; the ICD compresses
+nothing nobody asked to compress. **This build's review fixes (fork `eda63f9`)
+ship in 0.1.91**, not in a second 0.1.89 (one build of them, `2358bd33`, carried
+this number and never shipped).
 
 0.1.88 plus two defaults, from the measurements on `.124` (V5 6000, Quake III
 `demo four`, 1024x768x32, 4 chips, vsync off, mipmap dithering off; the ICD arms
-are `opt_round1/` in `vcr-kmd/evidence/perf_1215/`): 0.1.86 read 108.0-108.4 fps;
-0.1.88 with `RETROGL_EXT_SHADOW=1` **109.7** (+1.3-1.6 %), with
+are `opt_round1/` in `vcr-kmd/evidence/perf_1215/`): 0.1.86's two arms read 107.8 /
+108.4 fps (the review corrected "108.0-108.4": 108.0 was U0, 0.1.88 with both
+switches off); 0.1.88 with `RETROGL_EXT_SHADOW=1` **109.7** (+1.3-1.6 %), with
 `RETROGL_EAGER_TEX=1` 107.8 (no gain); Quake III asking for compressed textures
 (`r_ext_compressed_textures 1`: `GL_RGB4_S3TC` for every opaque image, which this
-ICD stores as FXT1) **114.4 / 114.9** (+6 %; that run's evidence is not in this
-commit). The user's call: "default to compressed, but allow me to change it in
-the 3dfx tool". Fork branch `retro3dfx-089`, commit `676acf3` = 64f9764
-(0.1.86) + `baebcbc` + `583e3a8` (0.1.88, fast-forwarded) + this change. It does
-NOT contain 0.1.87 (`RETROGL_STRIPS`, no gain, dropped).
+ICD stores as FXT1) **114.4 / 114.9** against 108.2 uncompressed (+6 %;
+`vcr-kmd/evidence/perf_1215/q3_compress/`). The user's call: "default to
+compressed, but allow me to change it in the 3dfx tool". Fork branch
+`retro3dfx-089`, commit `676acf3` = 64f9764 (0.1.86) + `baebcbc` + `583e3a8`
+(0.1.88, fast-forwarded) + this change. It does NOT contain 0.1.87
+(`RETROGL_STRIPS`, no gain, dropped).
 
 **`RETROGL_EXT_SHADOW` is ON by default.** Off only when the value is `0` or `off`
 (either case, the blanks around it ignored - a batch file's `set X=0 ` keeps its
@@ -201,7 +349,8 @@ texel format is chosen and the level allocated, where 0.1.86's two blocks stood
 - **Found while doing it:** `FX_TC_NAPALM` - "map `GL_COMPRESSED_RGB[A]` to FXT1 on
   Napalm" in `docs/README.3DFX` - is defined by no build (an undefined macro is 0
   in `#if`), so the generic ARB formats were never compressed here and are not
-  in either mode. Only the specific formats are. So "compressed by default" means
+  in either mode (0.1.91 makes that test at run time: a Voodoo4/5 and a 2D
+  texture). Only the specific formats are. So "compressed by default" means
   **compressed whenever the game asks for a specific format**: Quake III does only
   with `r_ext_compressed_textures 1` (a latched cvar the game's own config owns);
   the ICD never compresses a texture nobody asked to compress.
@@ -227,12 +376,11 @@ an operator can tell from `C:\retrogl.log` whether a switch did anything.
 (`97ac2aae`): 188 imports from glide3x, GDI32, KERNEL32, msvcrt and USER32. No
 SSE2 instruction (none in 0.1.86 either).
 
-**Hardware A/B (operator).** Quake III with `r_ext_compressed_textures 1`: 0.1.89
-default against `RETROGL_TEXCOMPRESS=0` (the +6 % above is 114.4 / 114.9 against
-the no-shadow 108.0-108.4), and `RETROGL_EXT_SHADOW=0` against the default - the
-two gains have not been measured together; read the
-`texcompress:` / `statetex:` lines in `C:\retrogl.log` to confirm what each run
-used. The 0.1.88 note still applies to the shadow, now on by default: compare
+**Hardware A/B (operator).** Done for the two gains together (the run above):
+116.7 fps with the shadow on and compression asked for, against 109.7 shadow-only
+and 107.8 with neither; the `texcompress:` / `statetex:` lines in
+`C:\retrogl.log` show what each run used. The 0.1.88 note still applies to the
+shadow, now on by default: compare
 screenshots of single-textured content (HUD, sky, models) with
 `RETROGL_EXT_SHADOW=0` and without; if anything differs, repeat with
 `FX_GLIDE_2PPC=-1`. The shadow's STW-hint part (`FX_grHints_NoLock`) also runs on

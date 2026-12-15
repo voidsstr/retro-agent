@@ -1586,6 +1586,41 @@ every earlier build reset Quake III, RtCW, SoF II, JKA and Tribes 2 on update.
 **0.1.84 (2026-10-03) hands Glide the drawable's top-level window**: DirectDraw
 exclusive mode refuses a WS_CHILD, so a game drawing into a child of its window
 (Serious Sam TFE with `ogl_bExclusive=0`) got no context and exited.
+**0.1.85 (2026-10-03)** was an `-mtune=athlon-xp` A/B build of the same source:
+at most +0.6%, not adopted. **0.1.86 (2026-12-06) stops forcing a -0.5 LOD bias
+at every texture setup.** The spec's mip choice and the game's own
+`GL_TEXTURE_LOD_BIAS_EXT` now stand, and `FX_LOD_BIAS` still forces one. On the
+V5 6000 (4 chips, 1024x768x32) RtCW went 52.5 → 63.6 fps and Quake III
+94.0 → 97.5. **0.1.87 (2026-12-15, `RETROGL_STRIPS`)** sent triangle strips or
+exact fans and gained nothing (off 108.3, fans 106.6, strips 108.5 fps); it was
+dropped and no later build carries it. **0.1.88 (2026-12-15)** added two opt-in switches:
+- `RETROGL_EXT_SHADOW=1` skips a Napalm combine-extension call or STW hint that
+  repeats the last one Glide got: Quake III 1024x768x32 109.7 fps against 0.1.86's
+  107.8 / 108.4 (+1.3-1.6%).
+- `RETROGL_EAGER_TEX=1` downloads a texture when it is specified: 107.8, no gain.
+
+**0.1.89 (2026-12-15) turns the state shadow on by default** (off: `0` / `off`).
+It adds `RETROGL_TEXCOMPRESS`:
+- the default, "game decides", stores a game's request for a specific compressed
+  format (S3TC/DXTn, FXT1) as FXT1;
+- `0` stores it uncompressed;
+- the 3dfx Control Panel (2.2.0 on) has the row.
+
+It ran on `.124` (`d1bcbea3`): Quake III 109.7 fps uncompressed, 116.7
+compressed, 107.8 with the shadow off; Quake II 1024x768x32 read 171.3.
+**0.1.90 (2026-12-15)** adds `RETROGL_COLOR16=1` (opt-in): a 24/32-bit
+pixel-format request on a display of 16 bpp or less is matched 16-bit, so Quake
+II's `gl_bitdepth 16` renders 16-bit (every earlier Quake II "x16" row was a
+32-bit render). **0.1.91 (2026-12-15) is 0.1.90 plus the 0.1.89 review fixes**
+(fork `retro3dfx-091` `841ae17` = `d10bcc6` + `eda63f9`; built `ecfe084e`, NOT yet
+run on hardware). The review found that Mesa's `FX_TC_NAPALM` block was compiled
+into no build, so a game asking through `GL_ARB_texture_compression`'s generic
+formats (Serious Sam's "Compressed" texture quality) got 32-bit textures in every
+build up to 0.1.90. 0.1.91 makes that test at run time on a Voodoo4/5 2D texture,
+counts every compressed request in the log, and reads `false` / `no` as shadow-off
+words too, naming a value the switch does not know. One build of these fixes
+(`2358bd33`) was made as a second "0.1.89" and never shipped. Details:
+[`CHANGELOG.md`](CHANGELOG.md).
 
 ### 15.3 Glide fork and build pipeline
 
