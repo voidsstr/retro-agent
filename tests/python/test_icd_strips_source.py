@@ -10,8 +10,13 @@ the fork's sources against this repo's tests.
   context; the variable is read once, in fxStripsInit.
 - The glue runs: tests/native/harness/icd_strips_glue.c is compiled with the
   fork's REAL fxstrips.c against the fork's Mesa and Glide headers (-DFX) and
-  a recording grDrawVertexArray, and run with RETROGL_STRIPS=1, 2, unset, "0",
-  "3" and "yes".
+  a recording grDrawVertexArray / grCullMode, and run with RETROGL_STRIPS=1,
+  2, unset, "0", "3" and "yes", and with RETROGL_STRIPS_LOG=0. It checks the
+  drawn triangles, the cull mode Glide holds during every call (re-asserted
+  by the strips path), culling against a rule that is not fxs_classify, and
+  the STRIPS report line to the tenth.
+- The run-kind and cull-mode values fxstrips.h hard-codes are the ones in the
+  glide.h the glue (and the ICD) is built against.
 
 The fork is a gitignored clone under voodoo-cleanroom/build/; on a checkout
 without it - or with a clone older than 0.1.87 - this SKIPS, loudly: it cannot
@@ -101,14 +106,46 @@ def test_default_renderer_is_the_0186_one_and_stays_installed():
     assert tris.count("= fxStripsRenderTriangles") == 1
 
 
-def test_the_variable_is_read_once_in_fxStripsInit():
+def test_the_variables_are_read_once_in_fxStripsInit():
     strips = _fork_file("fxstrips.c")
-    assert len(re.findall(r'getenv\("RETROGL_STRIPS"\)', strips)) == 1
     init = _function(strips, r"\nint\nfxStripsInit\(")
-    assert 'getenv("RETROGL_STRIPS")' in init
-    assert "fxs_mode_from_env(e)" in init
     render = _function(strips, r"\nvoid\nfxStripsRenderTriangles\(")
+    for var in ("RETROGL_STRIPS", "RETROGL_STRIPS_LOG"):
+        call = f'getenv("{var}")'
+        assert strips.count(call) == 1, f"{var} read {strips.count(call)} times"
+        assert call in init, f"{var} not read in fxStripsInit"
+    assert "fxs_mode_from_env(e)" in init
     assert "getenv" not in render
+
+
+def _defines(text, names):
+    out = {}
+    for n in names:
+        m = re.search(r"^\s*#\s*define\s+" + n + r"\s+(0x[0-9a-fA-F]+|\d+)\b", text, re.M)
+        assert m, f"{n} not #defined"
+        out[n] = int(m.group(1), 0)
+    return out
+
+
+def test_run_kinds_and_cull_modes_are_the_glide_headers_values():
+    """fxstrips.h hard-codes Glide's values (it includes no Glide header);
+    fxstrips.c checks them at compile time, and this reads them out of the
+    glide.h the glue and the ICD build use - so a mismatch says so by name
+    instead of as a negative array size"""
+    strips_h = _fork_file("fxstrips.h")
+    glide_h = FORK / "glide3" / "include" / "glide.h"
+    if not glide_h.exists():
+        pytest.skip(f"no {glide_h} (the ICD build copies it from out/sdk/include) "
+                    "- the Glide values NOT checked")
+    g = _defines(glide_h.read_text(encoding="latin-1"),
+                 ["GR_TRIANGLE_STRIP", "GR_TRIANGLE_FAN", "GR_TRIANGLES",
+                  "GR_CULL_DISABLE", "GR_CULL_NEGATIVE", "GR_CULL_POSITIVE"])
+    f = _defines(strips_h, ["FXS_STRIP", "FXS_FAN", "FXS_TRIS",
+                            "FXS_CULL_NONE", "FXS_CULL_NEG", "FXS_CULL_POS"])
+    assert (f["FXS_STRIP"], f["FXS_FAN"], f["FXS_TRIS"]) == (
+        g["GR_TRIANGLE_STRIP"], g["GR_TRIANGLE_FAN"], g["GR_TRIANGLES"])
+    assert (f["FXS_CULL_NONE"], f["FXS_CULL_NEG"], f["FXS_CULL_POS"]) == (
+        g["GR_CULL_DISABLE"], g["GR_CULL_NEGATIVE"], g["GR_CULL_POSITIVE"])
 
 
 def test_the_makefile_builds_it():
@@ -136,11 +173,14 @@ def glue(tmp_path_factory):
     return exe
 
 
-def _run(exe, tmp_path, value):
+def _run(exe, tmp_path, value, log=None):
     env = dict(os.environ)
     env.pop("RETROGL_STRIPS", None)
+    env.pop("RETROGL_STRIPS_LOG", None)
     if value is not None:
         env["RETROGL_STRIPS"] = value
+    if log is not None:
+        env["RETROGL_STRIPS_LOG"] = log
     r = subprocess.run([str(exe)], cwd=tmp_path, env=env, capture_output=True,
                        text=True, timeout=120)
     log = tmp_path / "C:\\retrogl.log"   # what fopen("C:\\retrogl.log") makes here
@@ -153,8 +193,24 @@ def test_glue_draws_the_input_triangles(glue, tmp_path, value, mode):
     assert r.returncode == 0, r.stdout + r.stderr
     assert r.stdout.startswith(f"mode {mode}\n")
     assert "OK: 0 failure(s)" in r.stdout
-    assert f"STRIPS: RETROGL_STRIPS={value} -> " in log
-    assert f"STRIPS mode={mode} over 600 frames" in log
+    first = log.splitlines()[0]
+    assert first.startswith(f"STRIPS: RETROGL_STRIPS={value} -> ")
+    assert "a STRIPS line every 500 swaps" in first
+    # mode 1 says in the log what it is for: its pixels can differ from off
+    assert ("MEASUREMENT ONLY" in first) == (mode == 1), first
+    # the harness checks both report lines exactly; here: there are two
+    assert log.count(f"STRIPS mode={mode} over ") == 2, log
+
+
+@pytest.mark.parametrize("value,mode", [("1", 1), ("2", 2)])
+def test_glue_log_0_keeps_the_mode_line_and_drops_the_reports(glue, tmp_path,
+                                                              value, mode):
+    r, log = _run(glue, tmp_path, value, log="0")
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert r.stdout.startswith(f"mode {mode}\n") and "OK: 0 failure(s)" in r.stdout
+    assert log.startswith(f"STRIPS: RETROGL_STRIPS={value} -> ")
+    assert "RETROGL_STRIPS_LOG=0: no STRIPS lines" in log
+    assert "STRIPS mode=" not in log, "RETROGL_STRIPS_LOG=0 still wrote a report"
 
 
 @pytest.mark.parametrize("value", [None, "", "0"])

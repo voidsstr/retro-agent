@@ -311,10 +311,13 @@ TEST(mode_parse_is_strict_and_default_off) {
     CHECK_EQ_I(fxs_mode_from_env("-1"), FXS_MODE_OFF);
 }
 
-TEST(kinds_and_cull_values_are_glides) {
-    /* glide.h: GR_TRIANGLE_STRIP 4, GR_TRIANGLE_FAN 5, GR_TRIANGLES 6;
-     * GR_CULL_DISABLE 0, GR_CULL_NEGATIVE 1, GR_CULL_POSITIVE 2. fxtris.c
-     * also checks these at compile time against the real header. */
+TEST(kinds_and_cull_values_are_the_literals_glide_h_uses) {
+    /* These are literals, not glide.h: the host test has no Glide header.
+     * glide.h says GR_TRIANGLE_STRIP 4, GR_TRIANGLE_FAN 5, GR_TRIANGLES 6,
+     * GR_CULL_DISABLE 0, GR_CULL_NEGATIVE 1, GR_CULL_POSITIVE 2. The REAL
+     * check is fxstrips.c's compile-time fxs_glide_abi_check against the
+     * header the ICD is built with - which test_icd_strips_source.py's glue
+     * build compiles, and whose values it also reads from that glide.h. */
     CHECK_EQ_I(FXS_STRIP, 4); CHECK_EQ_I(FXS_FAN, 5); CHECK_EQ_I(FXS_TRIS, 6);
     CHECK_EQ_I(FXS_CULL_NONE, 0); CHECK_EQ_I(FXS_CULL_NEG, 1); CHECK_EQ_I(FXS_CULL_POS, 2);
 }
@@ -323,10 +326,15 @@ TEST(kinds_and_cull_values_are_glides) {
 /* the old behaviour, and what the runs do on Quake III's own patterns  */
 static unsigned int idxbuf[3 * 20000];
 
-TEST(old_behaviour_every_triangle_independent) {
-    /* with no sharing (mode off - what RETROGL_STRIPS unset keeps), the
-     * builder degenerates to today's list: one GR_TRIANGLES run, 3 verts a
-     * triangle, every window the triangle as given */
+TEST(old_cost_three_vertices_a_triangle_builder_with_sharing_off) {
+    /* The OLD COST, as a reference for the savings below: with sharing off
+     * the builder degenerates to one GR_TRIANGLES run, 3 vertices a triangle,
+     * every window the triangle as given - what fx_render_triangles_elts_
+     * batched sends. This is NOT a test of the off renderer: with
+     * RETROGL_STRIPS unset the ICD never calls fxs_build at all. That
+     * guarantee is test_icd_strips_source.py's (the 0.1.86 renderer text and
+     * its single install site) plus the masked machine-code diff of the
+     * built DLL against 0.1.86 (voodoo-cleanroom/tools/pe_codediff.py). */
     unsigned int nt = gen_q3_grid(idxbuf, 6, 4);
     built_t b = check_build(idxbuf, nt, NULL, FXS_MODE_OFF, 3 * nt, "off/grid");
     CHECK_EQ_U(b.verts, 3 * nt);
@@ -746,10 +754,36 @@ TEST(vertices_saved_on_quake3_shapes) {
     (void)r;
 }
 
+/* ------------------------------------------------------------------ */
+/* the STRIPS report's arithmetic: 64-bit products                     */
+TEST(report_arithmetic_takes_its_products_in_64_bits) {
+    /* the first 0.1.87 build: (100 * saved) / most in 32-bit unsigned long,
+     * which wraps once saved passes 42,949,672 per report - about 86,000
+     * saved vertices a frame over its 500 frames */
+    const unsigned int saved = 50000000u, most = 60000000u;
+    const unsigned int old32 = (unsigned int)(100u * saved) / most;
+    CHECK_EQ_U(old32, 11u);                                /* old: wrapped */
+    CHECK_EQ_U(fxs_percent(saved, most, 0u), 83u);         /* new: right */
+    CHECK_EQ_U(fxs_percent(4000u, 12000u, 0u), 33u);
+    CHECK_EQ_U(fxs_percent(0u, 0u, 100u), 100u);           /* nothing drawn */
+    CHECK_EQ_U(fxs_percent(4294967295u, 4294967295u, 0u), 100u);
+    /* per-frame averages to a tenth, rounded to nearest (the first build
+     * truncated to whole numbers: 4000/500 and 4064/500 both read 8) */
+    CHECK_EQ_U(fxs_tenths(4000u, 500u), 80u);              /* 8.0 */
+    CHECK_EQ_U(fxs_tenths(4064u, 500u), 81u);              /* 8.1 */
+    CHECK_EQ_U(fxs_tenths(20u, 500u), 0u);                 /* 0.04 -> 0.0 */
+    CHECK_EQ_U(fxs_tenths(25u, 500u), 1u);                 /* 0.05 -> 0.1 */
+    CHECK_EQ_U(fxs_tenths(7u, 0u), 0u);                    /* no frames */
+    /* 10 * n past 2^32: 500,000,000 over 500 frames is 1,000,000.0 */
+    CHECK_EQ_U(fxs_tenths(500000000u, 500u), 10000000u);
+    CHECK((unsigned int)(500000000u * 10u) / 500u != 10000000u,
+          "the 32-bit product would have been right - the test lost its teeth");
+}
+
 MUNIT_MAIN("MesaFX shared-vertex runs (ICD 0.1.87, RETROGL_STRIPS)", {
     RUN(mode_parse_is_strict_and_default_off);
-    RUN(kinds_and_cull_values_are_glides);
-    RUN(old_behaviour_every_triangle_independent);
+    RUN(kinds_and_cull_values_are_the_literals_glide_h_uses);
+    RUN(old_cost_three_vertices_a_triangle_builder_with_sharing_off);
     RUN(q3_grid_rows_become_one_strip_each);
     RUN(q3map_zigzag_polygons);
     RUN(q3_quad_is_a_strip_in_gl_mode_and_independent_in_exact);
@@ -762,4 +796,5 @@ MUNIT_MAIN("MesaFX shared-vertex runs (ICD 0.1.87, RETROGL_STRIPS)", {
     RUN(classified_triangles_cull_the_same_in_every_window);
     RUN(end_to_end_runs_draw_what_today_draws);
     RUN(vertices_saved_on_quake3_shapes);
+    RUN(report_arithmetic_takes_its_products_in_64_bits);
 })

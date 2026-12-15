@@ -40,22 +40,37 @@
  * degenerate one goes through Glide exactly as today (FXS_ALONE), and a
  * robustly back-facing one is left out (FXS_DROP) - today's software cull
  * drops it, and the unit would cull it in any vertex order.
+ * FXS_DROP is the one class decided on the ICD's copy of the cull mode
+ * (fxMesa->cullMode) rather than by Glide, and Glide can be left with another
+ * mode (a grCullMode swallowed by a lost fullscreen context, a context's
+ * grGlideSetState). fxstrips.c re-asserts the copy to Glide at its first draw
+ * of every frame and on any context or mode change (THE CULL MODE THE RUNS
+ * RELY ON, in fxstrips.c), so Glide culls with the mode the classifier used.
  *
  * THE TWO MODES (RETROGL_STRIPS, read once: fxtris.c's fxDDInitTriFuncs asks
  * fxstrips.c's fxStripsInit at the first context)
  *   1  FXS_MODE_GL   : strips and fans, any rotation that keeps the winding.
- *                      Same triangles, order, winding and culling as today;
- *                      the setup unit computes gradients from the vertex
- *                      window, so a rotated window can differ from today's
- *                      in the last bit of an interpolated value. A later pass
- *                      that redraws a SUBSET of the triangles with
- *                      GL_EQUAL depth (Quake III's dynamic lights) may get a
- *                      different window for a triangle than the first pass
- *                      did, and miss a pixel where the depth differs by one.
+ *                      MEASUREMENT ONLY: ITS PIXELS CAN DIFFER FROM OFF, BY
+ *                      DESIGN. The triangles, their order, winding and culled
+ *                      set are today's, but the setup unit computes area and
+ *                      gradients on the vertices in the order they arrive, so
+ *                      a rotated window - or, for an odd strip triangle, a
+ *                      reflected one sent at parity 1 - rounds an
+ *                      interpolated depth, colour or s/t/w differently in the
+ *                      last bit. A later pass that redraws a SUBSET of the
+ *                      triangles with GL_EQUAL depth - Quake III's dynamic
+ *                      lights (ProjectDlightTexture draws its hitIndexes with
+ *                      GLS_DEPTHFUNC_EQUAL) - is another list, so a triangle
+ *                      can get another window than in the first pass and lose
+ *                      the pixels whose depth moved by one: speckles or holes
+ *                      in a lit wall. Nothing inside this mode can prevent
+ *                      that. Use it for bus-saving numbers only - never as a
+ *                      default, never for quality or published results.
  *   2  FXS_MODE_EXACT: fans only, and only where every triangle's window IS
  *                      the triangle as given (c, prev, next), parity 0: the
  *                      setup unit receives, triangle for triangle, exactly
- *                      what it receives today. Bit-identical output; less
+ *                      what it receives today. Bit-identical output (with
+ *                      Glide culling as the ICD says - CULLING, above); less
  *                      sharing (Quake III's quads do not qualify; its grids
  *                      and zig-zag polygons give two-triangle fans).
  *   anything else    : off - fxtris.c keeps today's renderer installed.
@@ -446,6 +461,30 @@ fxs_build(const unsigned int *idx, unsigned int ntri, const unsigned char *cls,
    }
    st->runs = nr;
    st->verts = nv;
+}
+
+/* THE REPORT'S ARITHMETIC (fxstrips.c's STRIPS line). The counters are
+ * 32-bit sums over the frames since the last line; the products are taken in
+ * 64 bits, because a 32-bit 100*n wraps once n passes 42,949,672 and 10*n
+ * once it passes 429,496,729 - about 86,000 saved vertices a frame over 500
+ * frames, which is how the first 0.1.87 build computed its percentages. */
+
+/* n/d to one decimal, as tenths, rounded to nearest; 0 when d is 0 */
+FXS_FN unsigned int
+fxs_tenths(unsigned int n, unsigned int d)
+{
+   if (!d)
+      return 0;
+   return (unsigned int) (((unsigned long long) n * 10u + d / 2u) / d);
+}
+
+/* 100*n/d in whole percent, truncated; `none` when d is 0 */
+FXS_FN unsigned int
+fxs_percent(unsigned int n, unsigned int d, unsigned int none)
+{
+   if (!d)
+      return none;
+   return (unsigned int) (((unsigned long long) n * 100u) / d);
 }
 
 #endif /* FXSTRIPS_H */

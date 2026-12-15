@@ -9,7 +9,7 @@ may be missing on a checkout; this copy is not.
 
 | file | what | pinned by |
 |---|---|---|
-| `fxstrips.h` | ICD 0.1.87 `RETROGL_STRIPS`: the run builder (`fxs_build`), the cull-safety classifier (`fxs_classify`) and the switch parser (`fxs_mode_from_env`) | `tests/python/test_icd_strips_source.py` (identical to the fork's, byte for byte; skips loudly without the clone) |
+| `fxstrips.h` | ICD 0.1.87 `RETROGL_STRIPS`: the run builder (`fxs_build`), the cull-safety classifier (`fxs_classify`), the switch parser (`fxs_mode_from_env`) and the STRIPS report's 64-bit arithmetic (`fxs_tenths`, `fxs_percent`) | `tests/python/test_icd_strips_source.py` (identical to the fork's, byte for byte; skips loudly without the clone) |
 
 Change the fork's file, then copy it here in the same change. The native test
 is `tests/native/test_icd_strips.c`.

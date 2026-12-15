@@ -30,8 +30,23 @@ enters out of phase costs one triangle, not halves). `RETROGL_STRIPS=2`: only
 fans whose every setup-unit window *is* the triangle as given at parity 0 - the
 unit receives exactly today's input, so the output is bit-identical; less
 sharing (Quake III's quads do not qualify, its patches and zig-zags give pairs).
-Anything else - unset, `0`, `3`, `yes` - is off. Read once, at the first
-context.
+Anything else - unset, empty, `0`, `3`, `11`, `1 `, `yes` - is off. Read once,
+at the first context.
+
+**Mode 1 changes pixels, by design - it is for measuring the bus saving, never
+a default, never for quality or published numbers.** The triangles, their
+order, winding and culled set are today's, but the setup unit computes area and
+gradients on the vertices in the order they arrive, and most strip and fan
+triangles arrive rotated (an odd strip triangle reflected, at parity 1), so
+interpolated depth, colour and s/t/w round differently in the last bit. Quake
+III, RtCW and the other id Tech 3 games redraw a SUBSET of a surface with
+`GL_EQUAL` depth for dynamic lights (`ProjectDlightTexture` draws its
+`hitIndexes` with `GLS_DEPTHFUNC_EQUAL`); that subset is another list, so a
+triangle can get another window than in the base pass and lose the pixels
+whose depth moved by one - speckles or holes on lit walls (demo four has rocket
+and plasma lights). Nothing inside mode 1 can prevent it; only the window as
+given (mode 2) reproduces today's interpolants. The first-context log line says
+`MEASUREMENT ONLY` in mode 1.
 
 **Culling is today's.** Today Glide software-culls each independent triangle
 (`_grTriCull`, the vertices as given) and the setup unit culls again; in a run
@@ -46,47 +61,96 @@ would cull them in any vertex order. The setup-unit behaviour this rests on
 zero-area reject, area from the arrival order) is Glide's GPL `gstrip.c` /
 `fxcmd.h` / `h3defs.h`, and was read for guidance only in 3dfx's VSA-100 C model
 (`retro-3dfx`, `H5/CSIM`).
+FXS_DROP is the one decision taken on the ICD's copy of the cull mode
+(`fxMesa->cullMode`), and Glide can be left holding another one: the h5 Glide
+is built with `GLIDE_ALT_TAB`, whose `GR_BEGIN_NOFIFOCHECK` returns from
+`grCullMode` before storing the mode while a fullscreen context is lost (and
+`fxSetupCull` then never repeats it), and `fxMesaMakeCurrent`'s
+`grGlideSetState` restores a saved state. So the strips path calls
+`grCullMode(fxMesa->cullMode)` itself at its first draw of every frame and on
+any context, Glide-context or mode change - read after `fxRenderPrimitive`,
+which runs `fxSetupCull` - and Glide culls with the mode the classifier used.
+On the h5 `grCullMode` writes no register (it rebuilds the packet-3 headers),
+so the one call a steady frame costs puts nothing in the FIFO. Where Glide had
+been left with a stale mode, the strips path culls with the ICD's (the GL
+state's) and today's path with the stale one - it differs from today only
+where today is wrong; a change behind the ICD's back in the middle of a frame
+is put right at the next frame's first strips draw.
 
-**Mode 1's known risk.** The setup unit computes gradients from the vertex
-window, so a rotated window can change the last bit of an interpolated value.
-A pass that redraws a SUBSET of the triangles with `GL_EQUAL` depth (Quake III's
-dynamic lights) can then give a triangle a different window than the first pass
-did and miss a pixel. Mode 2 cannot. Check dynamic lights in mode 1.
-
-**Off means off.** `fxstrips.c` is its own translation unit; `fxtris.c` changes
-only in `fxDDInitTriFuncs` (the last function of `fxtris.o`), which installs
-`fx_render_triangles_elts_batched` as before and replaces it only when
-`fxStripsInit()` returns a mode. Against 0.1.86 (`97ac2aae`): 5856 of 5860
-functions identical machine code (addresses masked), `fxWinClose` and the CRT's
-`__pei386_runtime_relocator` differ only in padding after their last
-instruction, `fxDDInitTriFuncs` gains the call; imports identical (188). No
-branch is added to any per-primitive path.
+**Off means off - the code, not the layout.** With `RETROGL_STRIPS` unset the
+0.1.86 renderer stays in `fx_render_tab_elts` and no code in `fxstrips.c` runs
+after `fxStripsInit`; no branch is added to any per-primitive path. On the
+built DLL against 0.1.86 (`97ac2aae`), with `voodoo-cleanroom/tools/pe_codediff.py`
+(objdump, addresses masked, alignment fill dropped): 5858 of 5859 common
+functions are identical, only `fxDDInitTriFuncs` differs (it gains the
+`fxStripsInit` call); new are `fxStripsInit`, `fxStripsRenderTriangles`,
+`fxs_best`, `fxs_run`, `fxs_log` and libgcc's `___divdi3` (dead: mingw gcc
+declares both 64-bit division helpers whenever it expands one, only
+`___udivdi3` - already in 0.1.86 - is called); imports identical (188). **It
+is not the same layout:** `fxDDInitTriFuncs` grew, so every object linked after
+`fxtris.o` sits 0x20 bytes later (357 functions, among them `fxvb.o`'s
+per-vertex emitters `_copy_pv`, `_emit_wgt0t1`) and the CRT after `fxstrips.o`
+0x1320-0x1460 later (247) - the same code, at other places in its cache lines.
+So the baseline for a `RETROGL_STRIPS` A/B is THIS DLL with the variable
+unset, never 0.1.86's 97.5 fps. (The first write-up said "no existing function
+moves"; that was wrong.)
 
 **Numbers.** With a mode on, `C:\retrogl.log` gets `STRIPS: RETROGL_STRIPS=...`
-at the first context and every 500 swaps a per-frame line: triangles, culled in
-the ICD, strip/fan triangles and runs, independent (and thin), the
-`grDrawVertexArray` calls, FIFO vertices and packet headers saved, and the share
-of windows the unit receives as today. Host estimates (Core Ultra 9 285K, so
-several times this on the Athlon XP): classify 2.3-3.1 ns a triangle; build 4.9 (patches) - 8.4 (quads) ns in mode 1, 3.6-6.2 ns in mode 2.
-Shapes: an 8x8 patch 384 -> 144 vertices (mode 1) / 272 (mode 2); a q3map quad
-6 -> 4 (mode 1) / 6 (mode 2).
+at the first context and, every 500 swaps, a per-frame line: triangles, culled
+in the ICD, strip/fan triangles and runs, independent (and thin), the
+`grDrawVertexArray` calls, FIFO vertices and packet headers saved, and the
+share of windows the unit receives as today. The line is written at the next
+frame's first strips draw, BEFORE that draw is counted, so it covers whole
+frames; per-frame values carry one decimal and the products are taken in 64
+bits (`fxs_tenths`/`fxs_percent` in `fxstrips.h`: the first build's 32-bit
+`100*n` wrapped past 42,949,672 a report). **`RETROGL_STRIPS_LOG=0`** (read
+once, with `RETROGL_STRIPS`) keeps the first-context line and writes no
+periodic ones - an fopen/fprintf/fclose every 500 frames is negligible for the
+average but is a stall the off baseline lacks, so a timing run for frame-time
+percentiles sets it; a timedemo draws the same frames every run, so a
+separate counting run gives the numbers (to within its random effects).
+Host estimates (Core Ultra 9 285K, so several times this on the Athlon XP):
+classify 2.3-3.1 ns a triangle; build 4.9 (patches) - 8.4 (quads) ns in mode 1,
+3.6-6.2 ns in mode 2. Shapes: an 8x8 patch 384 -> 144 vertices (mode 1) / 272
+(mode 2); a q3map quad 6 -> 4 (mode 1) / 6 (mode 2). The CPU side is not free:
+one `grDrawVertexArray` call per run (one per q3map quad in mode 1, about w
+per patch row of w quads in mode 2, against one per 256 triangles off) - read the calls per frame next to the fps; if mode 1 loses, runs of
+3+ triangles only, and dropping mode 2's pairs, are the next things to try.
 
 **To measure** (operator): A/B/A `RETROGL_STRIPS` unset / `1` / unset, then `2`,
-Quake III demo four 1024x768x32 cfg 5 vsync off; the STRIPS lines; and
-`scripts/benchmarks/icd_frame_compare.py` (mode 2 must read 0 pixels changed).
+all with this DLL, Quake III demo four 1024x768x32 cfg 5 vsync off; the STRIPS
+lines (a counting run) and `RETROGL_STRIPS_LOG=0` for the timing runs if
+frame-time percentiles matter; `scripts/benchmarks/icd_frame_compare.py
+--variant off= --variant s2=RETROGL_STRIPS=2` must read 0 pixels changed. That
+tool compares the demo's last frame: for mode 1's dynamic-light risk, compare
+frames with a rocket or plasma light on a wall (mode 1 is expected to fail
+that; mode 2 must not).
 
 Lists go through in passes of 256 triangles, so no `grDrawVertexArray` call
 carries more than 768 vertices - the batched renderer's `FX_ELT_CHUNK` limit (a
 run cannot cross a pass).
 
-Build: `out/opengl32_retail.dll` v0.1.87, 2,786,069 bytes, md5
-`e55fa7758303f1bd86064bafef79e2d5` (built from the fork commit below, with the
-`[voodoo-cleanroom 0.1.87]` tag injected by `build-mesafx-retail.sh`). Fork:
-retro3dfx-gl branch `retro3dfx-strips`, commits `196aca3` + `1b0d289` (from
-`64f9764`).
+Build: `out/opengl32_retail.dll` v0.1.87, 2,788,363 bytes, md5
+`ae19269fac77c535a7fe10317f4be487` (built from fork commit `7024674` below,
+with the `[voodoo-cleanroom 0.1.87]` tag injected by `build-mesafx-retail.sh`).
+**This is the only 0.1.87.** Three earlier builds were also stamped 0.1.87 and
+were superseded before any left the build host: md5 `567659475825c2ed7e9dd0fc85f0e8aa`
+(fork `196aca3`, 1024-triangle passes), `e55fa7758303f1bd86064bafef79e2d5`
+(fork `1b0d289`, before the review fixes: no cull re-assertion, report
+arithmetic in 32 bits) and `9fd18f621430fd10011dc593e4baf401` (the final code
+before two comment edits - identical machine code, another link timestamp); a
+copy of any of them found anywhere is not 0.1.87. Fork:
+retro3dfx-gl branch `retro3dfx-strips`, commits `196aca3` + `1b0d289` +
+`7024674` (from `64f9764`).
 Tests: `tests/native/test_icd_strips.c`, `tests/python/test_icd_strips_source.py`
 (+ `tests/native/harness/icd_strips_glue.c`); the header the native test
-compiles is `voodoo-cleanroom/icd-src/fxstrips.h`.
+compiles is `voodoo-cleanroom/icd-src/fxstrips.h`. Findings from the source
+reading (the h5 C trisetup keeps the hardware cull on for independent
+triangles; `grCullMode` does not refresh `triSetupProc`; it is a no-op while a
+fullscreen context is lost; the VSA-100 setup unit's arrival-order area and
+gradients, zero-area reject and fan register shift) are the 2026-12-15 entry
+of `retro-3dfx/FINDINGS.md` - on retro-3dfx branch `findings-icd087-strips`
+(`a9bdac7`, a fast-forward of master `f40d18b`) until it is landed there.
 
 ## 0.1.86 — no forced LOD bias by default: RtCW +21.5%, Quake III +3.7% (2026-12-06)
 
