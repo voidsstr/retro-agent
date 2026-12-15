@@ -40,7 +40,7 @@ d931bfe6c33fae5e	Halo	no	not wanted on .243: the user kept Quake/Quake II/UT, fl
 d931bfe6c33fae5e	Halo2	no	not wanted on .243: the user kept Quake/Quake II/UT, flight sims and 3D-noteworthy titles only (2026-09-29)
 d931bfe6c33fae5e	HiddenAndDangerous	no	not wanted on .243: the user kept Quake/Quake II/UT, flight sims and 3D-noteworthy titles only (2026-09-29)
 d931bfe6c33fae5e	JediAcademy	no	not wanted on .243: the user kept Quake/Quake II/UT, flight sims and 3D-noteworthy titles only (2026-09-29)
-d931bfe6c33fae5e	JediKnightDF2	no	not wanted on .243: the user kept Quake/Quake II/UT, flight sims and 3D-noteworthy titles only (2026-09-29)
+d931bfe6c33fae5e	JediKnightDF2	run	the user asked for the Voodoo 2's cutting-edge release-era games that run on .243 (2026-12-15): 'Jedi Knight - 3dfx Voodoo' (JKV.BAT) runs JK.EXE on the Voodoo 2's own Direct3D under DirectX 7 at 640x480x16 - level 1 rendered in the P166 W98BUILD VM; the title asks GAMESYNC for DirectX 7
 d931bfe6c33fae5e	JediKnightMotS	run	the user asked for the Voodoo 2's cutting-edge release-era games that run on .243 (2026-12-15): 'Mysteries of the Sith - 3dfx Voodoo' (MOTSV.BAT) runs JKM.EXE on the Voodoo 2's own Direct3D under DirectX 7 at 640x480x16 - level 1 rendered in the P166 W98BUILD VM; the title asks GAMESYNC for DirectX 7
 d931bfe6c33fae5e	MasterOfOrionII	no	not wanted on .243: the user kept Quake/Quake II/UT, flight sims and 3D-noteworthy titles only (2026-09-29)
 d931bfe6c33fae5e	MaxPayne	no	not wanted on .243: the user kept Quake/Quake II/UT, flight sims and 3D-noteworthy titles only (2026-09-29)

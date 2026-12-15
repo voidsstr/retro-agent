@@ -556,3 +556,35 @@ def test_mots_reaches_the_voodoo_2_through_direct3d_under_directx_7():
     run = "start /w rundll32.exe advpack.dll,LaunchINFSection %GDIR%\\MOTSPATH.INF,DefaultInstall,1"
     assert lines.index(GDIR_CMDS[2]) < lines.index(run) < lines.index("start /w JKM.EXE")
     assert mots["launch"]["rows"] == [("MOTSV.BAT", "Mysteries of the Sith - 3dfx Voodoo", "JKM.EXE")]
+
+
+def test_jedi_knight_reaches_the_voodoo_2_through_direct3d_under_directx_7():
+    """Jedi Knight is MotS's engine: under 98 SE's 6.1a JK.EXE hung inside
+    DirectDrawEnumerate in the VM; under DirectX 7, purged, resynced and started from
+    its desktop shortcut, level 1 ran at 640x480x16 on the Voodoo 2's Direct3D HAL
+    (2026-12-15). Two things differ from MotS and are pinned here: the key has no
+    'LLC' and no InstallData, and CD Path has NO trailing backslash - JK.EXE adds its
+    own ("%s\\gamedata\\resource")."""
+    jk = sw9.TITLES["JediKnightDF2"]
+    assert jk["requires"]["set_top"] == dict(sw9.DX7_TOP, min_cpu_mhz=90)
+    assert jk["requires"]["patch"] == {"Play Jedi Knight.bat": {"min_cpu_mhz": 166}}
+    assert jk["requires"]["set"]["JKV.BAT"] == sw9.GLIDE_RULE
+    inf = jk["files"]["JKPATH.INF"].splitlines()
+    key = 'HKLM,"SOFTWARE\\LucasArts Entertainment Company\\JediKnight\\v1.0",'
+    got = {l[len(key):] for l in inf if l.startswith(key)}
+    assert got == {
+        '"CD Path",,"%01%\\Resource"', '"InstallType",,"Full"', '"viewSize",1,0a,00,00,00',
+        '"b3DAccel",1,01,00,00,00',
+        '"displayDeviceGUID",1,00,ea,2b,47,df,40,d1,11,a9,df,00,60,97,c2,ed,b2',
+        '"3DDeviceGUID",1,e0,3d,e6,84,aa,46,cf,11,81,6f,00,00,c0,20,15,6e',
+        '"displayMode",1,02,00,00,00'}
+    # the display values are the very ones MotS proved - one engine, one kit
+    mots = sw9.TITLES["JediKnightMotS"]["files"]["MOTSPATH.INF"]
+    for v in ("b3DAccel", "displayDeviceGUID", "3DDeviceGUID", "displayMode"):
+        line = next(l[len(key):] for l in inf if l.startswith(key) and '"%s"' % v in l)
+        assert line in mots
+    assert inf[inf.index("[Version]") + 2] == "AdvancedINF=2.5"
+    lines = _cmds(jk["bats"]["JKV.BAT"])
+    run = "start /w rundll32.exe advpack.dll,LaunchINFSection %GDIR%\\JKPATH.INF,DefaultInstall,1"
+    assert lines.index(GDIR_CMDS[2]) < lines.index(run) < lines.index("start /w JK.EXE")
+    assert jk["launch"]["rows"] == [("JKV.BAT", "Jedi Knight - 3dfx Voodoo", "JK.EXE")]
