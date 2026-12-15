@@ -214,8 +214,11 @@ also not on master yet. Recorded, not built.
   - Quake II lightmaps and cinematics, Quake III's scratch image, a mipmapped
     wall;
   - 9 deliberate header breaks each fail it.
-- `tests/python/test_icd_texcompress_source.py` (22 tests):
+- `tests/python/test_icd_texcompress_source.py` (23 tests):
   - pin == fork; 32 enums against the GL headers;
+  - `fxtc_compressed()` is 0.1.91's `fxtc_teximage()` body (fork `841ae17`)
+    statement for statement, the force fields' zeroing aside, and
+    `fxtc_teximage()` returns it untouched outside force;
   - the native texel-format model == `fxDDChooseTextureFormat` with its
     source-format shortcuts removed;
   - the plain list == Mesa's groups;
