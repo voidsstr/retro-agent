@@ -1663,8 +1663,35 @@ def test_the_cleanroom_lanes_stage_this_checkouts_own_build(bench, tmp_path):
         f.write_bytes(b"x")
     assert bench._cleanroom_icd(env={}, here=script) == own_icd
     own_icd.unlink()                       # a fresh worktree: no gitignored out/
-    assert bench._cleanroom_icd(env={}, here=script) == main_icd
+    # 2026-12-15: the main-tree fallback staged a stale 0.1.76 over Quake III's 0.1.86 on
+    # .124 - a fresh worktree now gets its OWN (missing) path, and staging refuses
+    assert bench._cleanroom_icd(env={}, here=script) == own_icd
+    assert bench._cleanroom_icd(env={}, here=script) != main_icd
+    with pytest.raises(bench.RetroProtocolError, match="build it in THIS checkout"):
+        bench.require_icd_build(own_icd)
     assert bench._cleanroom_icd(env={"V56K_CLEANROOM_ICD": "/x.dll"}, here=script) == Path("/x.dll")
+
+
+def test_staging_an_older_icd_than_the_box_runs_is_refused(bench):
+    """The 2026-12-15 incident in one line: 0.1.76 staged where 0.1.86 ran."""
+    sys32 = r"C:\WINDOWS\system32\retroicd.dll"
+    why = bench.icd_downgrade("0.1.76", {sys32: "0.1.86", r"C:\Games\Q3\retrogl.dll": "0.1.86"})
+    assert why and "0.1.76" in why and "0.1.86" in why and "V56K_ALLOW_ICD_DOWNGRADE" in why
+    assert bench.icd_downgrade("0.1.86", {sys32: "0.1.86"}) is None          # same build: fine
+    assert bench.icd_downgrade("0.1.87", {sys32: "0.1.86"}) is None          # newer: fine
+    assert bench.icd_downgrade("0.1.76", {sys32: "unknown"}) is None         # not ours there
+    assert bench.icd_downgrade("0.1.76", {sys32: None}) is None              # nothing there
+    assert bench.icd_downgrade("0.1.9", {sys32: "0.1.86"})                   # numeric, not text
+    assert bench.icd_downgrade("unknown", {sys32: "0.1.86"}) is None         # cannot tell: no claim
+
+
+def test_both_icd_staging_paths_check_for_a_downgrade_before_writing(bench):
+    import inspect
+    for cls in (bench._Cleanroom, bench.RTCWCleanroom):
+        src = inspect.getsource(cls.stage_icd)
+        assert "require_icd_build(CLEANROOM_ICD)" in src, cls
+        g = src.index("guard_icd_downgrade(")
+        assert g < src.index("box.upload("), cls          # the guard runs before any write
 
 
 class _RegBox:

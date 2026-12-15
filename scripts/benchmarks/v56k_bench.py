@@ -1861,17 +1861,69 @@ class CS16:
 # build (imports the glide3x.dll already in system32).
 def _cleanroom_icd(env=os.environ, here=Path(__file__).resolve()):
     """The ICD build the clean-room lanes stage: $V56K_CLEANROOM_ICD, else THIS
-    checkout's own build, else (a fresh worktree has no gitignored out/) the
-    main tree's. The main tree used to come FIRST: on 2026-10-03 a run from
-    the v56k-bench worktree, which had just built 0.1.83, staged the main
-    tree's 0.1.76 from 2026-09-28 over .124's system32\\retroicd.dll."""
+    checkout's own build - and nothing else. The path may not exist; staging
+    refuses then (`require_icd_build`).
+
+    There used to be a third choice, the MAIN tree's out/, for a fresh worktree
+    that had built nothing. It is gone because it bit twice: on 2026-10-03 the
+    main tree's 0.1.76 from 2026-09-28 went over .124's system32\\retroicd.dll,
+    and on 2026-12-15 a fresh worktree staged that same 0.1.76 over Quake III's
+    game-local 0.1.86 (and into Quake II's tree) before the run was stopped.
+    A shared tree's gitignored build is whatever someone last built there."""
     if env.get("V56K_CLEANROOM_ICD"):
         return Path(env["V56K_CLEANROOM_ICD"])
-    rel = Path("voodoo-cleanroom") / "out" / "opengl32_retail.dll"
-    own = here.parents[2] / rel
-    if own.exists():
-        return own
-    return here.parents[2].parent.parent.parent / rel      # worktree -> main tree
+    return here.parents[2] / "voodoo-cleanroom" / "out" / "opengl32_retail.dll"
+
+
+def require_icd_build(path):
+    """The bytes of the ICD build to stage, or a refusal that says what to do."""
+    if not Path(path).is_file():
+        raise RetroProtocolError(
+            f"no ICD build at {path}: build it in THIS checkout "
+            f"(voodoo-cleanroom/build-mesafx-retail.sh) or point V56K_CLEANROOM_ICD at the exact "
+            f"build you mean - the bench never borrows another checkout's build")
+    return Path(path).read_bytes()
+
+
+def _ver_tuple(v):
+    try:
+        return tuple(int(p) for p in v.split("."))
+    except (AttributeError, ValueError):
+        return None
+
+
+def icd_downgrade(ours, on_box):
+    """Why staging ICD version `ours` would be a DOWNGRADE, or None.
+
+    `on_box` maps a path on the box to the voodoo-cleanroom version found
+    there ("unknown" or None for a file that is not ours, or absent). Staging
+    an older build than the newest one the box already runs is refused unless
+    V56K_ALLOW_ICD_DOWNGRADE=1 says it is meant (an A/B against an old build)."""
+    mine = _ver_tuple(ours)
+    if mine is None:
+        return None
+    newest = None
+    for path, v in on_box.items():
+        t = _ver_tuple(v)
+        if t is not None and (newest is None or t > newest[0]):
+            newest = (t, path, v)
+    if newest and mine < newest[0]:
+        return (f"the build to stage is voodoo-cleanroom {ours}, older than the {newest[2]} the box "
+                f"already runs ({newest[1]}); set V56K_ALLOW_ICD_DOWNGRADE=1 if an old build is the point")
+    return None
+
+
+async def guard_icd_downgrade(box, data, paths, env=os.environ):
+    """icd_downgrade() against the files on the box; raises on a downgrade."""
+    if env.get("V56K_ALLOW_ICD_DOWNGRADE") == "1":
+        return
+    found = {}
+    for p in paths:
+        have = await box.download(p)
+        found[p] = cleanroom_version(have) if have else None
+    why = icd_downgrade(cleanroom_version(data), found)
+    if why:
+        raise RetroProtocolError(why)
 
 
 CLEANROOM_ICD = _cleanroom_icd()
@@ -1913,9 +1965,10 @@ class _Cleanroom:
 
     async def stage_icd(self, box):
         import hashlib
-        data = CLEANROOM_ICD.read_bytes()
+        data = require_icd_build(CLEANROOM_ICD)
         want = hashlib.md5(data).hexdigest()
         dest = rf"{self.root}\{self.icd_name}.dll"
+        await guard_icd_downgrade(box, data, (dest, SYSTEM_ICD_DLL))
         have = await box.download(dest)
         if not have or hashlib.md5(have).hexdigest() != want:
             await box.upload(dest, data)
@@ -2124,8 +2177,9 @@ class RTCWCleanroom(_Cleanroom, RTCW):
 
     async def stage_icd(self, box):
         import hashlib
-        data = CLEANROOM_ICD.read_bytes()
+        data = require_icd_build(CLEANROOM_ICD)
         want = hashlib.md5(data).hexdigest()
+        await guard_icd_downgrade(box, data, (SYSTEM_ICD_DLL,))
         reg = await box.exec_(f'cmd /c reg query "{SYSTEM_ICD_KEY}" /v DLL')
         if not re.search(r"(?im)^\s*DLL\s+REG_SZ\s+retroicd\.dll\s*$", reg or ""):
             raise RetroProtocolError(
