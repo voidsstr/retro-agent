@@ -151,3 +151,22 @@ So:
   why dithering (texture-cache misses) cost 11%, and why 16-bit textures had given +12.7%.
 - Shared vertices cannot help, and they didn't.
 - Skipping redundant state is a small real win: +1.3-1.6%; repeat before making it default.
+
+## Texture compression: +6% for Quake III, user decision (`q3_compress/`)
+
+Quake III `r_ext_compressed_textures 1` asks for GL_RGB4_S3TC. The ICD stores that as FXT1, the
+VSA-100's own format (fxddtex.c `FX_COMPRESS_S3TC_AS_FXT1_HACK`). At 1024x768x32, dither off:
+**114.4 / 114.9** compressed against **108.2** uncompressed (+6%); the log reads
+"compressed textures: enabled/disabled".
+
+Quality: matched engine shots of the same demo stretch (`shots/`, `lan_check.py --phases shot
+--cvar`) are indistinguishable at full size. At 2x zoom the stone walls are slightly softer, with no
+blocks or banding (`compare_off_top_on_bottom_zoom.png`: top off, bottom on).
+
+Quake III's own default is uncompressed (id `tr_init.c`: `r_ext_compressed_textures "0"`), so the
+reviews' rows were too and ours stay uncompressed for comparison. **User (2026-12-15): "default to
+compressed, but allow me to change it in the 3dfx tool".** Built next:
+- ICD 0.1.89 with `RETROGL_TEXCOMPRESS`;
+- a "Texture compression" row in our 3dfx Control Panel;
+- the per-box id Tech 3 preset asks for compression;
+- the bench pins it off for comparison rows.

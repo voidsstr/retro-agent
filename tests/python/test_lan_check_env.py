@@ -36,3 +36,24 @@ def test_rtcw_soak_shots_are_read_from_the_servers_mod_dir():
     s = text()
     assert 'serve_mod = "omnibot"' in s
     assert r'p["shots"] = rf"{self.root}\{self.serve_mod}\screenshots"' in s
+
+
+def test_cvar_option_is_strict_optional_and_q3_only():
+    """lan_check.py --cvar NAME=VAL (2026-12-15, the texture-compression quality shots):
+    +set right after the exe, recorded in the row, refused (not ignored) for a title
+    without takes_cvars, and optional for callers that build their own Namespace."""
+    s = text()
+    assert re.search(r'add_argument\("--cvar", action="append"', s)
+    assert 'parse_cvars(getattr(args, "cvar", None))' in s
+    assert 'rec["cvars"] = dict(cvars)' in s
+    assert "takes_cvars = True" in s and 'getattr(t, "takes_cvars", False)' in s
+    import importlib.util, pytest
+    spec = importlib.util.spec_from_file_location("lan_check_cvar", SRC)
+    m = importlib.util.module_from_spec(spec)
+    sys.argv = ["lan_check.py"]
+    spec.loader.exec_module(m)
+    assert m.parse_cvars(["r_ext_compressed_textures=1"]) == {"r_ext_compressed_textures": "1"}
+    assert m.parse_cvars(None) == {}
+    for bad in ("x", "a b=1", "x=1 2", 'x="1"'):
+        with pytest.raises(SystemExit):
+            m.parse_cvars([bad])

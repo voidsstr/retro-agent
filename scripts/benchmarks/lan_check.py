@@ -134,6 +134,21 @@ Box = bench.Box
 DRWTSN = r"C:\Documents and Settings\All Users\Application Data\Microsoft\Dr Watson\drwtsn32.log"
 
 
+_CVAR_RE = re.compile(r"^([A-Za-z_][A-Za-z0-9_]*)=([^\s\"]*)$")
+
+
+def parse_cvars(items):
+    """`--cvar NAME=VAL` (repeatable) -> {name: value}. Strict: a malformed knob that is
+    silently dropped is an A/B that measured nothing."""
+    out = {}
+    for it in items or []:
+        m = _CVAR_RE.match(it)
+        if not m:
+            raise SystemExit(f"--cvar {it!r}: expected NAME=VALUE (no blanks or quotes in VALUE)")
+        out[m.group(1)] = m.group(2)
+    return out
+
+
 def log(m):
     print(time.strftime("[%H:%M:%S] ") + m, flush=True)
 
@@ -329,6 +344,7 @@ class IdTech3:
     (frames) and screenshotJPEG, qconsole.log via `logfile 2`."""
 
     tid = "q3"
+    takes_cvars = True      # --cvar NAME=VAL: +set right after the exe
     name = "Quake III Arena (shortcut: ioquake3 -> system ICD)"
     root = r"C:\Games\Quake3-TeamArena"
     mod = "baseq3"
@@ -1140,9 +1156,21 @@ async def run_phase(box, t, env, phase, args, outdir):
     extra_env = [f"set {kv}" for kv in env_kv]
     if extra_env:
         rec["extra_env"] = list(env_kv)
+    cmd = t.command(env, phase, args.server)
+    cvars = parse_cvars(getattr(args, "cvar", None))
+    if cvars:
+        if not getattr(t, "takes_cvars", False):
+            rec["verdict"] = "skipped"
+            rec["error"] = "--cvar is for the id Tech 3 titles (q3)"
+            return rec
+        # +set right after the exe: Com_StartupVariable applies it at init, before
+        # lancheck.cfg runs the phase (a LATCH cvar takes effect at R_Init)
+        exe, _, rest = cmd.partition(" ")
+        cmd = f"{exe}{''.join(f' +set {k} {v}' for k, v in cvars.items())} {rest}"
+        rec["cvars"] = dict(cvars)
     await box.upload(bat, "\r\n".join(["@echo off"] + (t.env_lines() if hasattr(t, "env_lines") else []) + extra_env +
-                                      [f'cd /d "{t.root}"', t.command(env, phase, args.server), ""]))
-    rec["command"] = t.command(env, phase, args.server)
+                                      [f'cd /d "{t.root}"', cmd, ""]))
+    rec["command"] = cmd
     log(f"--- {t.tid} {phase}: {rec['command']}")
     started = time.time()
     await box.text(f"LAUNCH {bat}")
@@ -1366,6 +1394,9 @@ def main():
     ap.add_argument("--env", action="append", metavar="K=V",
                     help="set K=V in the run's launcher batch only (e.g. FX_GLIDE_SWAPINTERVAL=0 "
                          "to measure past a machine-wide vsync); recorded as extra_env in the row")
+    ap.add_argument("--cvar", action="append", metavar="NAME=VAL",
+                    help="an engine cvar for this run, +set right after the exe (q3 only; "
+                         "repeatable), e.g. r_ext_compressed_textures=1; recorded as cvars in the row")
     ap.add_argument("--server", default="192.168.1.196", help="the fleet game-server host")
     ap.add_argument("--soak", type=int, default=300, help="seconds connected (soak phase)")
     ap.add_argument("--soak-fps", type=int, default=90, help="expected fps, to turn --soak into frames")
