@@ -220,3 +220,164 @@ def test_each_row_records_the_root_that_produced_it(runner, monkeypatch, tmp_pat
     assert len(metas) == 1, metas
     rows = json.loads(metas[0].read_text())["rows"]
     assert rows and all(r.get("root") == r"C:\Games\UnrealTournament436" for r in rows), rows
+
+
+# --------------------------------------------------------------------------- #
+# Quake III: the template's compression line, and the player's q3config.cfg
+# (2026-12-15). On the Voodoo 5 6000 box q3config.cfg is v56k_tune.py's tuned
+# file - compressed textures, the user's choice - and quake3.exe saves every
+# ARCHIVE cvar bench.cfg sets into it on its first frame.
+# --------------------------------------------------------------------------- #
+
+TEMPLATE = REPO / "scripts" / "benchmarks" / "templates" / "quake3_bench.cfg"
+LIB = Path("/mnt/retro-share/Files/Games-Library")
+
+
+def _template_sets():
+    return re.findall(r'(?im)^\s*seta?\s+(\S+)\s+"?([^"\r\n]*)"?', TEMPLATE.read_text())
+
+
+def test_the_quake3_template_sets_quake3s_own_compression_cvar():
+    """The template said `r_ext_compress_textures` - Jedi Academy's name;
+    quake3.exe has none - so the suite's Quake III rows took whatever the
+    player's q3config.cfg asked for: compressed (about +6% on the V5 6000)
+    after a desktop launcher, uncompressed after a V5 bench run."""
+    sets = dict(_template_sets())
+    assert sets.get("r_ext_compressed_textures") == "0"
+    assert "r_ext_compress_textures" not in sets
+    # no template of this suite sets Raven's name - none runs a Raven engine
+    for t in TEMPLATE.parent.iterdir():
+        assert not re.search(r"(?im)^\s*seta?\s+r_ext_compress_textures\b", t.read_text(errors="replace")), t.name
+    text = TEMPLATE.read_text()
+    assert text.index("r_ext_compressed_textures") < text.index("vid_restart"), "latched: before vid_restart"
+
+
+def test_every_cvar_the_quake3_template_sets_is_quake3s():
+    """A name quake3.exe does not register is a line that does nothing. (cg_*
+    belong to the cgame module, in pak0.pk3's QVM, not the exe.)"""
+    exe = LIB / "Quake3-TeamArena" / "quake3.exe"
+    if not exe.is_file():
+        pytest.skip(f"SKIPPED LOUDLY: {exe} not reachable - the template's cvar names were NOT "
+                    f"checked against quake3.exe")
+    data = exe.read_bytes().lower()
+    names = [n for n, _ in _template_sets() if not n.lower().startswith("cg_")]
+    assert "r_ext_compressed_textures" in names and len(names) >= 12
+    for name in names:
+        assert re.search(rb"(?<![a-z0-9_])" + re.escape(name.lower().encode()) + rb"\x00", data), \
+            f"quake3.exe has no {name}"
+
+
+def store_box(mod, files, on_launch=None, unreadable=(), noanswer=(), undeletable=()):
+    """A fake agent over a file table, for the restore path: DOWNLOAD and
+    UPLOAD read and write it, `if exist` and `del` act on it, and LAUNCH runs
+    `on_launch(files)` - the game writing its config."""
+    calls = []
+
+    class FakeConn:
+        hostname, os_version = "FAKEBOX", "Win5.1"
+
+        def __init__(self, host, port):
+            pass
+
+        async def connect(self, secret, timeout=15.0):
+            return "OK FAKEBOX Win5.1"
+
+        async def close(self):
+            pass
+
+        async def command_text(self, cmd, timeout=None):
+            calls.append(cmd)
+            m = re.fullmatch(r'EXEC cmd /c if exist "(.*)" \(echo FOUND\) else \(echo MISSING\)', cmd)
+            if m:
+                if m.group(1) in noanswer:
+                    return "__ERR__ timed out"
+                return "FOUND" if m.group(1).lower() in {f.lower() for f in files} else "MISSING"
+            m = re.fullmatch(r'EXEC cmd /c del /f /q "(.*)"', cmd)
+            if m:
+                if m.group(1) not in undeletable:
+                    files.pop(m.group(1), None)
+                return ""
+            if cmd.startswith("LAUNCH ") and on_launch:
+                on_launch(files)
+            return "[]" if cmd == "PROCLIST" else ""
+
+        async def send_command(self, cmd, binary_payload=None, timeout=None):
+            calls.append(cmd)
+            if cmd.startswith("UPLOAD ") and binary_payload is not None:
+                files[cmd[len("UPLOAD "):]] = binary_payload
+            return 0, b"OK"
+
+        async def command_binary(self, cmd, timeout=None):
+            calls.append(cmd)
+            path = cmd[len("DOWNLOAD "):]
+            if path in unreadable or path not in files:
+                raise mod.RetroProtocolError("no such file")
+            return files[path]
+
+    return FakeConn, calls
+
+
+def _run_store(mod, monkeypatch, files, **kw):
+    conn_cls, calls = store_box(mod, files, **kw)
+    monkeypatch.setattr(mod, "RetroConnection", conn_cls)
+    args = argparse.Namespace(host="10.9.9.9", card="voodoo5-6000", titles="quake3",
+                              resolutions="1024x768", depth="16", fsaa="off",
+                              renderdevice=None, manifest=str(MANIFEST), dry_run=False)
+    return asyncio.run(mod.amain(args)), calls
+
+
+Q3 = r"C:\Games\Quake3-TeamArena"
+OWN = b'seta r_ext_compressed_textures "1"\r\nseta r_mode "4"\r\nseta r_colorbits "32"\r\n'
+
+
+def test_the_players_q3config_is_put_back_after_a_run(runner, monkeypatch, tmp_path):
+    """bench.cfg's seta lines (r_mode -1, r_colorbits 16, compression 0 ...)
+    land in q3config.cfg; the runner keeps the player's file before the run
+    and puts it back after it, read back - whatever the run's outcome."""
+    q3cfg = rf"{Q3}\baseq3\q3config.cfg"
+    result = rf"{Q3}\baseq3\bench_voodoo5-6000_quake3_1024x768_16bit_off.log"
+
+    def game(files):
+        files[q3cfg] = b'seta r_ext_compressed_textures "0"\r\nseta r_mode "-1"\r\nseta r_colorbits "16"\r\n'
+        files[result] = b"1260 frames 10.5 seconds 120.0 fps"
+
+    files = {rf"{Q3}\quake3.exe": b"MZ", q3cfg: OWN}
+    rc, calls = _run_store(runner, monkeypatch, files, on_launch=game)
+    assert rc == 0 and files[q3cfg] == OWN
+    first = calls.index(f"DOWNLOAD {q3cfg}")
+    assert first < next(i for i, c in enumerate(calls) if c.startswith("LAUNCH ")), "kept before the run"
+    assert calls.count(f"UPLOAD {q3cfg}") == 1 and calls[-1] == f"DOWNLOAD {q3cfg}", "put back, read back"
+    # a run that failed to launch still gives the file back (the finally)
+    files = {rf"{Q3}\quake3.exe": b"MZ", q3cfg: OWN}
+
+    def nolaunch(files):
+        files[q3cfg] = b"half-written by a run that died"
+        raise runner.RetroProtocolError("CreateProcess failed")
+
+    rc, calls = _run_store(runner, monkeypatch, files, on_launch=nolaunch)
+    assert files[q3cfg] == OWN
+    # a config the run created is removed again - and one that will not go is
+    # said on the row, never taken for done
+    files = {rf"{Q3}\quake3.exe": b"MZ"}
+    rc, calls = _run_store(runner, monkeypatch, files, on_launch=game)
+    assert q3cfg not in files
+    files = {rf"{Q3}\quake3.exe": b"MZ"}
+    monkeypatch.setattr(runner, "RESULTS", tmp_path / "locked")
+    rc, calls = _run_store(runner, monkeypatch, files, on_launch=game, undeletable={q3cfg})
+    rows = json.loads(next((tmp_path / "locked").rglob("meta.json")).read_text())["rows"]
+    assert "NOT PUT BACK" in rows[0]["status"] and "could not be removed" in rows[0]["status"]
+
+
+def test_a_players_config_that_cannot_be_read_stops_the_run(runner, monkeypatch, tmp_path):
+    """'Not there' would be a guess, and putting a guess back deletes the
+    player's file: a config that is there but unreadable - or one whose
+    existence the agent did not answer (path_exists reads that as 'missing')
+    - means no run."""
+    q3cfg = rf"{Q3}\baseq3\q3config.cfg"
+    for kw in ({"unreadable": {q3cfg}}, {"unreadable": {q3cfg}, "noanswer": {q3cfg}}):
+        files = {rf"{Q3}\quake3.exe": b"MZ", q3cfg: OWN}
+        monkeypatch.setattr(runner, "RESULTS", tmp_path / str(len(kw)))
+        rc, calls = _run_store(runner, monkeypatch, files, **kw)
+        assert not [c for c in calls if c.startswith(("LAUNCH ", "UPLOAD "))], kw
+        rows = json.loads(next((tmp_path / str(len(kw))).rglob("meta.json")).read_text())["rows"]
+        assert rows[0]["status"].startswith("restore-keep-failed") and files[q3cfg] == OWN, kw

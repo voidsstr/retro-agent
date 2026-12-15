@@ -40,21 +40,32 @@ import win9xclose  # noqa: E402
 # 43.3 fps") - a single-space pattern missed a finished run on 2026-09-25.
 # Rows go in the V5 6000 campaign's CSV format (v56k_bench.CSV_COLS), so every
 # score on the fleet reads the same way and the same tools can load it.
-def _csv_cols():
+def _bench():
     import importlib.util
     spec = importlib.util.spec_from_file_location(
         "v56k_bench", os.path.join(os.path.dirname(os.path.abspath(__file__)), "v56k_bench.py"))
     m = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m)
-    return m.CSV_COLS
+    return m
+
+
+def _csv_cols():
+    return _bench().CSV_COLS
 
 
 def append_csv(path, rows):
-    """Append rows (dicts keyed by CSV_COLS) to results.csv, header on create."""
+    """Append rows (dicts keyed by CSV_COLS) to results.csv, header on create.
+    An existing file whose header predates a CSV_COLS change is migrated
+    first (v56k_bench.migrate_header): appended under the OLD header, every
+    field after a new column would shift by one in a well-formed file."""
     import csv
-    cols = _csv_cols()
+    from pathlib import Path
+    m = _bench()
+    cols = m.CSV_COLS
     os.makedirs(os.path.dirname(path), exist_ok=True)
     new = not os.path.exists(path)
+    if not new:
+        m.migrate_header(Path(path))
     with open(path, "a", newline="") as f:
         w = csv.DictWriter(f, fieldnames=cols, extrasaction="ignore")
         if new:

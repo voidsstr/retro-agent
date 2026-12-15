@@ -1316,6 +1316,17 @@ ICD-over-AmigaMerlin-Glide rows from above for scale:
   32-bit gap is not like-for-like: **Wicked3D renders 16-bit colour at every
   requested depth** (RtCW's own log: `color(16-bits) Z(16-bit)`), ours renders
   32-bit colour with a 24-bit Z-buffer.
+- **Every RtCW row on OUR ICD in this section very probably ran with
+  COMPRESSED textures and bilinear filtering** (noted 2026-12-15; the
+  Wicked3D row too, as far as its ICD offers compression): WolfMP.exe registers
+  `r_ext_compressed_textures` "1", our ICD advertised S3TC (stored as FXT1),
+  and .124's `wolfconfig_mp.cfg` held "1" and `GL_LINEAR_MIPMAP_NEAREST`
+  until `v56k_tune.py`'s first run on 2026-10-02 (the 0.1.76-era snapshot,
+  whose log says `compressed textures: enabled`; these rows' own logs are not
+  in the repo). Every RtCW row since runs uncompressed and, since 2026-12-05,
+  trilinear - pinned by `v56k_bench.py` from 2026-12-15 - so these are not
+  like-for-like with later RtCW rows (`docs/v56k-benchmark-plan.md` ground
+  rule 11).
 - Level within 3 % almost everywhere; the gaps worth chasing are Quake II
   1280×960 (−9 %) and Quake III 640×480×32 (−9 %).
 - Two Quake III launches (of ~40 on our Glide) "hung" inside `grGlideInit`.

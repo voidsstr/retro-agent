@@ -17,12 +17,21 @@ re-run on 0.1.83 a later ICD update no longer resets these games.
 
 Since 2026-12-15 every id Tech 3 title here ASKS FOR COMPRESSED TEXTURES, each
 by its own engine's switch (see TC_ID / TC_RAVEN / TC_SOF2SP): the user's
-decision, after Quake III measured +6% with our ICD storing S3TC as FXT1. The
+decision, after Quake III measured +6% with our ICD storing S3TC as FXT1. That
+includes the desktop's "Quake III Arena" and "Team Arena" shortcuts, which run
+ioquake3 with its config in %APPDATA% (IOQ3, resolved through the agent). The
 3dfx Control Panel's Texture compression row is where that is switched back to
-full quality (RETROGL_TEXCOMPRESS, read by ICD 0.1.89+). v56k_bench.py pins
-the bench's own rows uncompressed and puts the box's value back after every
-run, so a campaign does not undo this. Quake III here is retail quake3.exe's
-config; the desktop's ioquake3 shortcuts keep theirs elsewhere (see TC_ID).
+full quality (RETROGL_TEXCOMPRESS, read by ICD 0.1.89+).
+
+The V5 bench does not undo this: v56k_bench.py (and v56k_shots, v56k_repro_q3)
+keeps each config its Quake III / RtCW runs write - q3config.cfg, the
+fleetres.cfg the staged autoexec execs, wolfconfig_mp.cfg, wolfconfig.cfg -
+and puts it back byte for byte after every run, read back, with a keep file
+(<config>.v56kkeep) on the box until it is back. A keep file this script finds
+is a bench run that never got that far: the file is restored from it, and the
+keep file removed, before it is tuned. benchmark_runner.py's Quake III puts the
+player's q3config.cfg back the same way. NOT covered: lan_check.py --cvar - a
+value it sets stays in the game's config.
 
 Idempotent: a value already right is not rewritten. Each file is backed up
 once, beside itself, as <name>.pretune, before its first change. The answer
@@ -85,19 +94,26 @@ Q3HQ = {"r_picmip": "0", "r_texturebits": "32", "r_colorbits": "32", "r_vertexLi
 #    "1"); jasp.exe/jamp.exe have no r_ext_compressed_textures.
 #  * SoF II SP (SoF2.exe): no switch at all. An image the engine marks
 #    compressible is uploaded in r_tf_solid_compressed / r_tf_alpha_compressed,
-#    and those default to the UNcompressed GL_SOLID_FORMAT / GL_ALPHA_FORMAT.
-#    They get SoF II MP's own defaults; our ICD stores DXT5 as FXT1 as well.
-#    The value is the canonical name in SoF2.exe's format table, the one the
-#    engine writes back (it needs ARB_texture_compression and
-#    EXT_texture_compression_s3tc, which our ICD lists), so a tuned file stays
-#    tuned.
-#  NOT here: ioquake3. The desktop's "Quake III Arena" and "Team Arena"
+#    whose own defaults are the UNcompressed GL_SOLID_FORMAT / GL_ALPHA_FORMAT -
+#    and on a box SoF II SP has profiled, what its Voodoo5 profile left there:
+#    the "Redetecting settings due to video card change" path runs
+#    therest.pk3 scalability/card_voodoo5.cfg (GL_RENDERER has "voodoo5"),
+#    which sets GL_RGB4_S3TC / GL_RGBA4. They get SoF II MP's own defaults,
+#    GL_COMPRESSED_RGBA_DXT5 (our ICD stores DXT5 as FXT1 too), the canonical
+#    name in SoF2.exe's format table that the engine writes back (it needs
+#    ARB_texture_compression and EXT_texture_compression_s3tc, which our ICD
+#    lists), so a tuned file stays tuned.
+#  * ioquake3 (IOQ3): the desktop's "Quake III Arena" and "Team Arena"
 #    shortcuts start ioquake3.x86.exe on .124 (FLEETGL.BAT switches to retail
 #    quake3.exe only for a Voodoo 2's 3dfxvgl.dll at 800x600 or less), which
-#    keeps its config in %APPDATA%\Quake3\<mod>\q3config.cfg - a file this
-#    script has never tuned - and registers the cvar "0" as well. The
-#    q3config.cfg row is retail quake3.exe 1.32c's: its own "retail 1.32c"
-#    shortcut, and v56k_bench.
+#    keeps its config in %APPDATA%\Quake3\<mod>\q3config.cfg and registers
+#    r_ext_compressed_textures "0" (ARCHIVE|LATCH) - so the user's default did
+#    not reach the game the user plays until these rows. Compression only:
+#    ioquake3 has no r_lastValidRenderer, and its other settings are its own.
+#    It asks for GL_COMPRESSED_RGBA_S3TC_DXT1_EXT for an opaque texture, which
+#    our ICD stores as FXT1 like any S3TC request.
+#    The q3config.cfg row is retail quake3.exe 1.32c's: its own "retail 1.32c"
+#    shortcut, and the V5 bench.
 # A None value REMOVES a line: the names an engine does not have, left in its
 # config by the old preset (and by v56k_bench's misspelled fleetres.cfg line).
 TC_ID = {"r_ext_compressed_textures": "1"}
@@ -106,6 +122,22 @@ TC_RAVEN = {"r_ext_compress_textures": "1", "r_ext_compressed_textures": None}
 TC_SOF2SP = {"r_tf_solid_compressed": "GL_COMPRESSED_RGBA_DXT5",
              "r_tf_alpha_compressed": "GL_COMPRESSED_RGBA_DXT5",
              "r_ext_compressed_textures": None}
+# SoF II SP's full quality is its FORMATS: SoF2.exe has no r_texturebits and no
+# r_vertexLight (every other title here has both), so the preset's lines did
+# nothing there and are removed; its uncompressed, lightmap and cinematic
+# formats get SoF II MP's own defaults (sof2mp.exe's Cvar_Get), 32-bit - the
+# Voodoo5 profile above leaves them at 16-bit GL_RGB5 / GL_RGBA4.
+SOF2SP_HQ = {"r_texturebits": None, "r_vertexLight": None,
+             "r_tf_solid_uncompressed": "GL_RGB8", "r_tf_alpha_uncompressed": "GL_RGBA8",
+             "r_tf_lightmap": "GL_RGB8", "r_tf_cinematic": "GL_RGB8"}
+# ioquake3's configs, under the agent's own %APPDATA% (the console user's: the
+# agent starts from the Run key at logon). A path the box cannot resolve is
+# skipped, said.
+APPDATA = "%APPDATA%"
+IOQ3 = [
+    (rf"{APPDATA}\Quake3\baseq3\q3config.cfg", TC_ID),
+    (rf"{APPDATA}\Quake3\missionpack\q3config.cfg", TC_ID),
+]
 
 # Tribes 2 (Torque) profiles the renderer the same way: a renderer string it
 # has not seen re-applies its defaults - found at 800x600x16, vertex lighting,
@@ -131,11 +163,11 @@ TUNING = [
     (rf"{G}\Quake3-TeamArena\baseq3\q3config.cfg", {**Q3HQ, **TC_Q3}),
     (rf"{G}\JediAcademy\base\jaconfig.cfg", {**Q3HQ, **TC_RAVEN}),
     (rf"{G}\JediAcademy\base\jampconfig.cfg", {**Q3HQ, **TC_RAVEN}),
-    (rf"{G}\SoldierOfFortune2\base\sof2sp.cfg", {**Q3HQ, **TC_SOF2SP}),
+    (rf"{G}\SoldierOfFortune2\base\sof2sp.cfg", {**Q3HQ, **SOF2SP_HQ, **TC_SOF2SP}),
     (rf"{G}\SoldierOfFortune2\base\mp\sof2mp.cfg", {**Q3HQ, **TC_ID}),
     (rf"{G}\ReturnToCastleWolfenstein\main\wolfconfig.cfg", {**Q3HQ, **TC_ID}),
     (rf"{G}\ReturnToCastleWolfenstein\main\wolfconfig_mp.cfg", {**Q3HQ, **TC_ID}),
-]
+] + IOQ3
 
 
 # Per-box REGISTRY values: (root, key, name, REG_DWORD value).
@@ -273,13 +305,85 @@ async def renderer_string(host):
     return renderer_from_dll(dll)
 
 
+def _bench():
+    """v56k_bench, for its keep-file format (the bench owns it)."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("v56k_bench_for_tune", HERE / "v56k_bench.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+async def resolve_appdata(host):
+    """The agent's own %APPDATA% (the console user's), or None when the box
+    does not resolve it to a path."""
+    out = (await call(host, "EXEC cmd /c echo %APPDATA%")).strip().splitlines()
+    val = out[-1].strip() if out else ""
+    return val if re.match(r"^[A-Za-z]:\\", val) and "%" not in val else None
+
+
+async def put_back_bench_keep(host, path, dry_run, bench=None):
+    """A keep file v56k_bench left beside `path` (<path>.v56kkeep) is a bench
+    run that never put the config back: its copy is the box's own, and the
+    file holds the run's settings. Put the file back from it, and remove it,
+    BEFORE tuning - tuning the run's leftovers would keep them, and the keep
+    file left behind would have the next bench run restore the untuned copy
+    over the tune. Returns True to go on tuning `path` (in a dry run, from the
+    bytes it would hold: the second value), False to leave it alone (said)."""
+    bench = bench or _bench()
+    keep = path + bench.KEEP_SUFFIX
+    there = await call(host, f'EXEC cmd /c if exist "{keep}" (echo V56K-KEEP-PRESENT) '
+                             f'else (echo V56K-KEEP-ABSENT)')
+    if "V56K-KEEP-ABSENT" in there:
+        return True, None
+    if "V56K-KEEP-PRESENT" not in there:
+        print(f"  !! {path}: could not tell whether the bench left {keep} "
+              f"({there.strip()[-60:]!r}) - not tuned")
+        return False, None
+    ok, data = bench.parse_keep_blob(await call(host, f"DOWNLOAD {keep}", raw=True))
+    if not ok:
+        print(f"  !! {path}: the bench's keep file {keep}: {data} - not tuned; check {path} "
+              f"by hand, then delete the keep file")
+        return False, None
+    what = "not there before the bench run" if data is None else f"{len(data)} bytes"
+    if dry_run:
+        print(f"  ~~ {path}: would be put back from the bench's keep file first ({what})")
+        return data is not None, data
+    if data is None:
+        await call(host, f'EXEC cmd /c del /f /q "{path}"')
+    else:
+        await call(host, f"UPLOAD {path}", payload=data)
+        if await call(host, f"DOWNLOAD {path}", raw=True) != data:
+            raise SystemExit(f"{path}: the put-back from {keep} did not read back")
+    await call(host, f'EXEC cmd /c del /f /q "{keep}"')
+    if "V56K-KEEP-ABSENT" not in await call(
+            host, f'EXEC cmd /c if exist "{keep}" (echo V56K-KEEP-PRESENT) else (echo V56K-KEEP-ABSENT)'):
+        raise SystemExit(f"{keep}: could not be removed after the put-back - the next bench run "
+                         f"would restore it over this tuning")
+    print(f"  << {path}: put back from the bench's keep file ({what}), keep file removed")
+    return data is not None, None
+
+
 async def amain(args):
     rend = await renderer_string(args.host)
     print(f"deployed ICD renderer: {rend}")
+    appdata = None
+    if any(APPDATA in p for p, _ in TUNING):
+        appdata = await resolve_appdata(args.host)
+        print(f"the agent's %APPDATA%: {appdata or 'NOT RESOLVED - the ioquake3 rows are skipped'}")
+    bench = _bench()
     total = 0
     for path, wanted in TUNING:
+        if APPDATA in path:
+            if not appdata:
+                print(f"  -- {path}: %APPDATA% not resolved on the box - skipped")
+                continue
+            path = path.replace(APPDATA, appdata)
+        go, pending = await put_back_bench_keep(args.host, path, args.dry_run, bench)
+        if not go:
+            continue
         want = {k: (rend if v is RENDERER else v) for k, v in wanted.items()}
-        data = await call(args.host, f"DOWNLOAD {path}", raw=True)
+        data = pending if pending is not None else await call(args.host, f"DOWNLOAD {path}", raw=True)
         text = data.decode("latin-1", "replace")
         if text.startswith("Cannot open file"):
             print(f"  -- {path}: not on the box ({text.strip()}) - skipped")

@@ -103,6 +103,10 @@
         "template": "quake3_bench.cfg"
       },
       "result_file": "{root}\\baseq3\\bench_{tag}.log",
+      "restore": [
+        "{root}\\baseq3\\q3config.cfg"
+      ],
+      "_restore": "the player's config: quake3.exe saves every ARCHIVE cvar bench.cfg sets into it on its first frame, and on the V5 6000 box it is v56k_tune.py's tuned file - kept before each run and put back after it (benchmark_runner.keep_files)",
       "launch": "{root}\\quake3.exe +set fs_game baseq3 +set logfile 2 +exec bench.cfg",
       "parser": "quake3",
       "max_run_s": 240,

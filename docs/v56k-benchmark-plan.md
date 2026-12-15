@@ -75,37 +75,80 @@ Companion documents:
 9. **Agent liveness ≠ board liveness.** Probe the board after any failed cell.
    A hang that leaves the game on screen needs a power cycle — tell the user.
 10. **`.124` has no SSE2** (fpu/mmx/cmov/3dnow/sse). SFFT 1.9 cannot run there.
-11. **Texture compression: the box asks for it, the bench rows do not**
-    (2026-12-15). The user made compressed textures `.124`'s default
-    (`v56k_tune.py`: our ICD stores an S3TC request as FXT1; Quake III demo four
-    1024x768x32 went 108.2 -> 114.9). The 3dfx Control Panel's Texture
-    compression row turns the ICD's storage back to full quality
-    (`RETROGL_TEXCOMPRESS`, read by ICD 0.1.89+). Each engine
-    has its own switch, read out of its binary: `r_ext_compressed_textures`
-    for Quake III, SoF II MP and RtCW; `r_ext_compress_textures` for Jedi
-    Academy; and SoF II SP's `r_tf_*_compressed` formats. The tune had written
-    the Quake III name into Jedi Academy and SoF II SP since 2026-10-02, where
-    it did nothing. The tune's Quake III file is retail quake3.exe's; the
-    desktop's "Quake III Arena" and "Team Arena" shortcuts run ioquake3, whose
-    `%APPDATA%\Quake3` config the tune has never touched (ioquake3's own
-    default is uncompressed). `v56k_bench.py` pins its Quake III and RtCW rows to
-    `r_ext_compressed_textures 0` (id's default, and every review row so far
-    ran that way) in fleetres.cfg and on the command line; `v56k_shots.py`
-    pins its Quake III captures the same way and its RtCW (WolfSP) captures on
-    the command line. Until
-    2026-12-15 the fleetres.cfg line was misspelled `r_ext_compress_textures`
-    and did nothing.
-    The bench refuses a row whose log says otherwise (`wrong-texture-compression`)
-    and writes the box's own value back into q3config.cfg / wolfconfig_mp.cfg
-    (the capture: wolfconfig.cfg) after every run, read back. The engine saves
-    the pinned 0 there on its FIRST FRAME (id's `Com_Frame` writes the config
-    whenever an ARCHIVE cvar changed), not at quit, so every launch leaves it -
-    killed, crashed or wedged - and the campaign loop puts it back after every
-    cell as well as the title's cleanup. One case it cannot see: an agent that
-    died mid-cell leaves the pin on the box, and the next process keeps that as
-    the box's value - the keep line then reads `!! that is UNCOMPRESSED`; re-run
-    `v56k_tune.py` after that campaign. A compressed
-    row is the knob `--cvar r_ext_compressed_textures=1`, tagged on the row.
+11. **Textures: the box asks for compression, the bench rows pin theirs, and
+    each game's config goes back byte for byte** (2026-12-15).
+    - **The box.** The user made compressed textures `.124`'s default
+      (`v56k_tune.py`: our ICD stores an S3TC request as FXT1; Quake III demo
+      four 1024x768x32 went 108.2 -> 114.9). The 3dfx Control Panel's Texture
+      compression row turns the ICD's storage back to full quality
+      (`RETROGL_TEXCOMPRESS`, ICD 0.1.89+). Each engine has its own switch, read
+      out of its binary: `r_ext_compressed_textures` for Quake III (retail and
+      ioquake3), SoF II MP and RtCW; `r_ext_compress_textures` for Jedi Academy;
+      SoF II SP's `r_tf_*_compressed` formats. The tune now also reaches the
+      desktop's "Quake III Arena" and "Team Arena" shortcuts: they run ioquake3,
+      whose config is `%APPDATA%\Quake3\<mod>\q3config.cfg` (.124's said "0",
+      ioquake3's own default). SoF II SP's full quality is its formats: SoF2.exe
+      has no `r_texturebits` or `r_vertexLight`, and its Voodoo5 profile leaves
+      16-bit GL_RGB5 / GL_RGBA4, so the tune sets SoF II MP's own 32-bit formats.
+    - **The rows.** `v56k_bench.py` pins its Quake III and RtCW rows in
+      fleetres.cfg and on the command line: `r_ext_compressed_textures 0`, and
+      `r_textureMode` per title - Quake III **bilinear** (id's default and every
+      2026-12-15 row, including the compression A/B), RtCW **trilinear** (every
+      RtCW row since 2026-12-05). Uncompressed is quake3.exe's default and the
+      like-for-like reviews'; for RtCW it is NOT the game's default (WolfMP.exe
+      registers "1") and there is no published number - the basis is this box's
+      own rows since `v56k_tune.py`'s first run (2026-10-02). The September RtCW
+      rows in `voodoo-cleanroom/README.md` §13.3 very probably ran compressed
+      and bilinear (.124's wolfconfig_mp.cfg held "1" and bilinear in the
+      0.1.76-era snapshot, whose log says "compressed textures: enabled") and
+      are not like-for-like with these. The filtering pin exists because
+      the box's own value moved under the rows: the tune writes trilinear, and
+      the engine's new-renderer reset writes bilinear whenever a run reaches
+      another ICD (Quake III rows of 2026-12-05 logged trilinear, those of
+      2026-12-15 bilinear, same renderer string). Every launch also pins our
+      ICD's storage to "what the game asks" (`RETROGL_TEXCOMPRESS` removed from
+      the game's environment): a game inherits the AGENT's environment from its
+      start, not the panel's current value. `--cvar NAME=V` and `--env` replace
+      a pin and are tagged on the row; a knob equal to the pin is no knob.
+      `v56k_shots.py` captures with the same pins, so a picture shows what the
+      rows measured.
+    - **The check.** A row whose log's last `compressed textures:` or
+      `texturemode:` line disagrees is refused (`wrong-texture-compression`,
+      `wrong-texture-mode`); both are recorded on the row (`texture_mode`,
+      `texture_compression`). Of the 99 committed Quake III / RtCW bench logs,
+      every 2026-12-15 row passes; the 14 trilinear Quake III rows (October's
+      `gametune_1001/icd_tune_athlonxp`, 2026-12-05's `perf_1205/lodbias_ab`) and
+      the one bilinear RtCW row (`gametune_1001/icd_0183_buildtag`) would now be
+      refused - they are not like-for-like with the pinned rows.
+    - **The configs.** Every cvar a run sets is ARCHIVE and the engine writes its
+      config on its FIRST FRAME (id's `Com_Frame` -> `Com_WriteConfiguration`),
+      not at quit - .124's q3config.cfg was found at r_colorbits 16, r_glDriver
+      3dfxogl. So the bench (and `v56k_shots`, `v56k_repro_q3`) keeps every
+      config its run writes - q3config.cfg, the fleetres.cfg the staged autoexec
+      execs, wolfconfig_mp.cfg, wolfconfig.cfg (the capture: wolfconfig.cfg) -
+      and puts it back BYTE FOR BYTE after every run, read back: from the
+      title's cleanup and again from the campaign loop after every cell. Until
+      it is back a keep file (`<config>.v56kkeep`) holds the original on the
+      box, so an agent that dies mid-cell no longer leaves the run's settings
+      as the box's own: the next run restores from it, and `v56k_tune.py`
+      puts a file back from one before it tunes. A keep file that is not whole
+      stops the cell. `benchmark_runner.py`'s Quake III (the retro-benchmark
+      suite) keeps and puts back q3config.cfg the same way (`restore` in
+      benchmarks.json), and its template now names quake3.exe's own cvar.
+      **NOT covered:** `lan_check.py --cvar` - its value stays in the game's
+      config. Until 2026-12-15 the fleetres.cfg line was misspelled
+      `r_ext_compress_textures` and did nothing.
+    - **Operator checks still open** (never looked at on `.124`): after
+      `v56k_tune.py`, screenshot each newly compressed title's menu/HUD and one
+      scene compressed and uncompressed - ioquake3 Quake III and Team Arena (an
+      opaque texture is requested as DXT1, stored as FXT1), SoF II SP (DXT5),
+      SoF II MP and RtCW SP/MP (their own default "1", set "0" by the tune from
+      2026-10-02). SoF II MP's `r_force_compressed_textures` (default "1")
+      sets the upload routine's compression argument to 1 for every image
+      (sof2mp.exe 0x4b523a, read 2026-12-15), which appears to override the
+      engine's per-image "do not compress" - so its UI and fonts may go to
+      FXT1 too; `seta r_force_compressed_textures "0"` in sof2mp.cfg is the fix
+      if they look wrong (not set by the tune: unseen).
 
 ## 1. Tools and how to run them
 
@@ -1777,6 +1820,7 @@ different next action, which is the point of not collapsing them:
 | `mount-failed` | the disc-mount launcher wrote `mount-error.txt` (no mounter, or no drive appeared) | fix the box's mounter; the text is in `notes` |
 | `driver-mismatch` | the ICD that loaded is not the one the cell asked for (RtCW) | the number is real but for the OTHER driver; do not publish under this one |
 | `wrong-texture-compression` | the log's last `compressed textures:` line is not what the row asked for (Quake III, RtCW; 2026-12-15) | the number is real but for the other texture setting; find what beat the pin (ground rule 11) |
+| `wrong-texture-mode` | the log's last `texturemode:` line is not the row's `r_textureMode` (Quake III bilinear, RtCW trilinear; 2026-12-15) | the number is real but for other filtering; find what beat the pin (ground rule 11) |
 | `gl-init-hung` / `mode-rejected-by-card` | renderer never came up / the card refused the mode | the flight recorder (`v56k_diag ring`) is the instrument |
 | `no-fps-line(see raw log)` | none of the above matched | the runner could not classify it - look at the log |
 

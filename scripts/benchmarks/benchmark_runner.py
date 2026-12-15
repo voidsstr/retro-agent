@@ -93,6 +93,93 @@ async def download_text(conn, path):
         return None
 
 
+async def download_bytes(conn, path):
+    """A file's exact bytes, or None (not there, or not readable)."""
+    try:
+        return await conn.command_binary(f"DOWNLOAD {path}", timeout=CMD_TIMEOUT)
+    except RetroProtocolError:
+        return None
+
+
+async def upload_bytes(conn, path, data):
+    status, out = await conn.send_command(f"UPLOAD {path}", binary_payload=data,
+                                          timeout=CMD_TIMEOUT)
+    if status == 0xFF:
+        raise RetroProtocolError(out.decode("ascii", "replace"))
+
+
+# --------------------------------------------------------------------------- #
+# the player's own files a run rewrites: kept before it, put back after it
+# --------------------------------------------------------------------------- #
+# A title's `restore` list (benchmarks.json) names them. Quake III: the engine
+# saves every ARCHIVE cvar the bench config sets (r_mode, r_colorbits,
+# r_ext_compressed_textures ...) into q3config.cfg - on its FIRST FRAME (id's
+# Com_Frame -> Com_WriteConfiguration), not only at quit - and on the V5 6000
+# box that file is v56k_tune.py's tuned one (compressed textures, the user's
+# choice of 2026-12-15). Each run left the bench's values in it.
+
+async def path_state(conn, path):
+    """True / False - or None when the agent gave no usable answer, which
+    path_exists() reads as 'missing'."""
+    out = (await exec_text(conn, f'cmd /c if exist "{path}" (echo FOUND) else (echo MISSING)')).upper()
+    if "FOUND" in out:
+        return True
+    if "MISSING" in out:
+        return False
+    return None
+
+
+async def read_kept(conn, path):
+    """A restore file's bytes, or None when it is PROVEN not there. One that is
+    there but cannot be read, or whose existence the agent could not answer,
+    raises: 'not there' would be a guess, and putting a guess back deletes the
+    player's file."""
+    data = await download_bytes(conn, path)
+    if data is not None:
+        return data
+    there = await path_state(conn, path)
+    if there is None:
+        raise RetroProtocolError(f"could not tell whether {path} exists")
+    if there:
+        raise RetroProtocolError(f"{path} is on the box but could not be read")
+    return None
+
+
+async def keep_files(conn, title):
+    """{path: bytes, or None when it is not there} for the title's `restore`
+    files, read before the run (read_kept)."""
+    kept = {}
+    for p in title.get("restore") or []:
+        path = p.replace("{root}", title.get("_root", ""))
+        kept[path] = await read_kept(conn, path)
+    return kept
+
+
+async def put_back_files(conn, kept):
+    """Each kept file back as it was before the run, read back (one the run
+    created: removed again). Returns the failures, each said loudly."""
+    bad = []
+    for path, was in kept.items():
+        try:
+            now = await read_kept(conn, path)
+            if now == was:
+                continue
+            if was is None:
+                await exec_text(conn, f'cmd /c del /f /q "{path}"')
+                if await path_state(conn, path) is not False:
+                    raise RetroProtocolError("the run created it and it could not be removed")
+            else:
+                await upload_bytes(conn, path, was)
+                if await download_bytes(conn, path) != was:
+                    raise RetroProtocolError("the put-back did not read back")
+            log(f"    put back {path} as it was before the run")
+        except Exception as e:                      # noqa: BLE001 - said, and on the row
+            log(f"    !! NOT PUT BACK: {path}: {type(e).__name__}: {e} - the box keeps the "
+                f"run's settings there")
+            bad.append(f"{path}: {e}")
+    return bad
+
+
 async def proclist(conn):
     try:
         return await conn.command_text("PROCLIST", timeout=CMD_TIMEOUT)
@@ -313,61 +400,72 @@ async def run_one(conn, card, title_id, title, res, colordepth, fsaa, outdir, ar
             "renderdevice": args.renderdevice or "D3DDrv.D3DRenderDevice",
             "api": 0}
 
-    # 1. write per-run config (if the title uses one)
-    cfg = title.get("config")
-    if cfg:
+    # 0. the player's own files this run rewrites (the title's `restore`)
+    try:
+        kept = await keep_files(conn, title)
+    except RetroProtocolError as e:
+        row["status"] = f"restore-keep-failed: {e}"
+        return row
+    try:
+        # 1. write per-run config (if the title uses one)
+        cfg = title.get("config")
+        if cfg:
+            try:
+                cfg_target = cfg["target"].replace("{root}", title.get("_root", ""))
+                await upload_text(conn, cfg_target, render_template(cfg["template"], subs))
+            except RetroProtocolError as e:
+                row["status"] = f"config-upload-failed: {e}"
+                return row
+
+        # 2. clear any stale result file
+        result_file = tpath(title, "result_file").replace("{tag}", tag)
+        await exec_text(conn, f'del /f /q "{result_file}"')
+        # UT/DeusEx write into a Benchmark subdir that may not exist
+        await exec_text(conn, f'cmd /c md "{os.path.dirname(result_file)}"')
+
+        # 3. launch (wrap in cmd/start so cwd is the game's System dir)
+        exe, exe_args = split_launch(tpath(title, "launch"))
+        exe_args = exe_args.replace("{tag}", tag)
+        launch_cmd = f'cmd /c cd /d "{tpath(title, "workdir")}" && start "bench" "{exe}" {exe_args}'
         try:
-            cfg_target = cfg["target"].replace("{root}", title.get("_root", ""))
-            await upload_text(conn, cfg_target, render_template(cfg["template"], subs))
+            await conn.command_text(f"LAUNCH {launch_cmd}", timeout=CMD_TIMEOUT)
         except RetroProtocolError as e:
-            row["status"] = f"config-upload-failed: {e}"
+            row["status"] = f"launch-failed: {e}"
             return row
 
-    # 2. clear any stale result file
-    result_file = tpath(title, "result_file").replace("{tag}", tag)
-    await exec_text(conn, f'del /f /q "{result_file}"')
-    # UT/DeusEx write into a Benchmark subdir that may not exist
-    await exec_text(conn, f'cmd /c md "{os.path.dirname(result_file)}"')
+        # 4. wait for completion
+        proc = title["proc_name"]
+        max_run = float(title.get("max_run_s", 240))
+        started = time.time()
+        await asyncio.sleep(LOAD_GRACE)
+        finished = False
+        while time.time() - started < max_run:
+            if title.get("auto_quits", True):
+                if not await proc_running(conn, proc):
+                    finished = True
+                    break
+            await asyncio.sleep(POLL_INTERVAL)
+        if not finished:
+            log(f"    max_run reached ({max_run}s) - terminating {proc}")
+            await kill_proc(conn, proc)
+            await asyncio.sleep(3)
 
-    # 3. launch (wrap in cmd/start so cwd is the game's System dir)
-    exe, exe_args = split_launch(tpath(title, "launch"))
-    exe_args = exe_args.replace("{tag}", tag)
-    launch_cmd = f'cmd /c cd /d "{tpath(title, "workdir")}" && start "bench" "{exe}" {exe_args}'
-    try:
-        await conn.command_text(f"LAUNCH {launch_cmd}", timeout=CMD_TIMEOUT)
-    except RetroProtocolError as e:
-        row["status"] = f"launch-failed: {e}"
+        # 5. collect + parse
+        await asyncio.sleep(2)  # let the log flush
+        raw = await download_text(conn, result_file)
+        if raw is None:
+            row["status"] = "no-result-file"
+            return row
+        (outdir / f"{tag}.raw.txt").write_text(raw)
+        parsed = PARSERS.get(title.get("parser", ""), lambda r: {})(raw)
+        row.update({k: parsed.get(k) for k in ("avg", "min", "max", "score") if k in parsed})
+        row["status"] = "ok" if parsed else "parsed-empty(see raw)"
+        log(f"    -> {row['status']}  avg={row.get('avg')}  score={row.get('score')}")
         return row
-
-    # 4. wait for completion
-    proc = title["proc_name"]
-    max_run = float(title.get("max_run_s", 240))
-    started = time.time()
-    await asyncio.sleep(LOAD_GRACE)
-    finished = False
-    while time.time() - started < max_run:
-        if title.get("auto_quits", True):
-            if not await proc_running(conn, proc):
-                finished = True
-                break
-        await asyncio.sleep(POLL_INTERVAL)
-    if not finished:
-        log(f"    max_run reached ({max_run}s) - terminating {proc}")
-        await kill_proc(conn, proc)
-        await asyncio.sleep(3)
-
-    # 5. collect + parse
-    await asyncio.sleep(2)  # let the log flush
-    raw = await download_text(conn, result_file)
-    if raw is None:
-        row["status"] = "no-result-file"
-        return row
-    (outdir / f"{tag}.raw.txt").write_text(raw)
-    parsed = PARSERS.get(title.get("parser", ""), lambda r: {})(raw)
-    row.update({k: parsed.get(k) for k in ("avg", "min", "max", "score") if k in parsed})
-    row["status"] = "ok" if parsed else "parsed-empty(see raw)"
-    log(f"    -> {row['status']}  avg={row.get('avg')}  score={row.get('score')}")
-    return row
+    finally:
+        bad = await put_back_files(conn, kept)
+        if bad:
+            row["status"] = f"{row['status']}; NOT PUT BACK: {'; '.join(bad)}"
 
 
 # --------------------------------------------------------------------------- #
