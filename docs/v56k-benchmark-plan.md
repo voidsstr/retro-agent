@@ -201,6 +201,28 @@ The durable host-2 set is `v56k_sweep_192.168.1.124/`.
 | 128 MB vs 256 MB VBIOS switch | untouched under AmigaMerlin | — | physical switch; user action |
 | Other drivers: official 3dfx 1.04.00 (Win2K), SFFT, in-house stacks | not run | — | each is a full re-run of the matrix |
 
+### Resume point (2026-12-15 19:00) - the ReinventFX ideas measured: forced FXT1 pays (+9 to +35 %), CPU culling does not; ICD 0.1.92 is the build
+
+- **ICD 0.1.92 is the build** (fork master `a82c7e1`, DLL e51a87e9): `.124`'s system `retroicd.dll` and
+  the Quake II/III `retrogl.dll` run it; unset = 0.1.91 exactly. `RETROGL_TEXCOMPRESS=force` (opt-in):
+  Quake II +9.4 % / Quake III +10.9 % at 1024x768x32 without AA, +18 % / +31 % at 1600x1200, +19-32 %
+  at 2x AA and +20-35 % at 4x; Quake II at 4x with real 16-bit + force 51.5 -> 92.5 fps. Image: 32-35 dB,
+  slightly blotchier lightmaps (`perf_1215/forcefxt1/README.md`). The panel cannot offer `force` yet
+  (needs a per-choice ICD marker - panel 2.3.0); the box default stays "compressed when the game asks".
+- **The CPU hidden-geometry culler loses** on this CPU (`FX_GLIDE_HSR`, fork `retro3dfx-hsr` 4429ef6,
+  NOT deployed): TFE -14.5 %, Quake III -3.7 %, Quake II -4.5 %, break-even at Quake III 1600x1200; frames
+  bit-identical. Only 1.4-4 % of triangles are wholly hidden (the VSA-100's counters: ~20 % of PIXELS
+  fail Z) and the test costs 0.8-2.7 ms a frame (`perf_1215/reinventfx/README.md`, verdict table).
+- **ReinventFX's own Serious Sam demo** (TFE `auto-demoMP0001`, Quality): 75-77 fps at 1024x768x16 on
+  our stack (their 5500: 81.0 / 103.2 with HSR) - title `serioussam_mp1`.
+- **DOOM 3** (`perf_1215/doom3/README.md`): stock refuses; `doom3v5` 12.7 / 12.4 / 10.7 fps; the ICD's
+  software T&L is 43 % of the CPU - the lever is there (reuse transformed vertices across passes).
+- **Landed today:** the pixel-counter and culler tests (research branches, opt-in), 0.1.92, panel
+  2.2.1 (on the share; `.124` runs it), the v56k_tune for compressed-by-default (ioquake3 included),
+  part 7 queued for specpicks (editorial_topics #3308616).
+- **Next candidates:** a panel 2.3.0 "Force" choice (the user's call - it trades lightmap quality for
+  speed); an ICD vertex reuse across DOOM 3's passes; a culler that stays on under AA.
+
 ### Resume point (2026-12-15 16:30) - AA rounds done unattended, part 7 queued, a DOOM 3 baseline, the ReinventFX ideas in prototype
 
 - **AA (unattended since the user's go-ahead):** 2x/4x/8x rounds on 4 chips, one setting per clean
