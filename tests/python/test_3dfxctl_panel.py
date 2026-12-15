@@ -514,10 +514,11 @@ def test_an_icd_that_predates_a_row_only_it_reads_is_said_on_that_row():
     d = _body("stack_detect", strings=False)
     i = d.index("char *b = read_file(G.icd_dll, &len);")
     blk = d[i:d.index("free(b);", i)]
-    # searched while the system ICD's image is in memory, for every row of the table
+    # searched while the system ICD's image is in memory, for every row it judges
     assert "G.icd_present = 1;" in blk
-    assert re.search(r"for \(r = ctl_rows; r->name; r\+\+\)\s*G\.icd_reads\[r - ctl_rows\] = "
-                     r"\(unsigned char\)ctl_icd_names\(r, b, len\);", blk)
+    assert re.search(r"for \(r = ctl_rows; r->name; r\+\+\)\s*if \(ctl_icd_only\(r\)\)\s*"
+                     r"G\.icd_reads\[r - ctl_rows\] = \(unsigned char\)ctl_icd_names\(r, b, "
+                     r"len\);", blk)
     assert re.search(r"unsigned char icd_reads\[64\];", CODE_S)
     assert re.search(r"typedef char \w+\[\(sizeof ctl_rows / sizeof ctl_rows\[0\]\) <= 64 "
                      r"\? 1 : -1\];", CODE_S), "no compile-time check that every row has a slot"

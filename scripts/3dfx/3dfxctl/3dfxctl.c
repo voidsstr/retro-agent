@@ -340,8 +340,9 @@ typedef struct {
     int         glide_present, glide_guard, glide_trace, glide_noplugin;
     char        icd_name[64], icd_dll[MAX_PATH], icd_ver[64];
     int         icd_present;
-    unsigned char icd_reads[64];    /* per ctl_rows[] index: the system ICD carries that
-                                     * row's name(s) (ctl_icd_names) */
+    unsigned char icd_reads[64];    /* per ctl_rows[] index, for the rows ctl_icd_only()
+                                     * judges: the system ICD carries the name(s) (any
+                                     * other row is not searched and reads 0) */
     int         plugin_present;
     char        plugin_path[MAX_PATH];
     DEVMODEA    cur, reg;
@@ -552,9 +553,11 @@ static void stack_detect(int force_lane)
                 const ctl_row *r;
                 G.icd_present = 1;
                 /* the names it reads are getenv() literals in it: a row only the
-                 * ICD reads, with a name this build lacks, would be ignored */
+                 * ICD reads, with a name this build lacks, would be ignored (only
+                 * those rows are searched - a few MB each) */
                 for (r = ctl_rows; r->name; r++)
-                    G.icd_reads[r - ctl_rows] = (unsigned char)ctl_icd_names(r, b, len);
+                    if (ctl_icd_only(r))
+                        G.icd_reads[r - ctl_rows] = (unsigned char)ctl_icd_names(r, b, len);
                 if (v) {
                     size_t k;
                     for (k = 0; k + 1 < sizeof G.icd_ver && v + k < b + len && v[k] != ']' &&
