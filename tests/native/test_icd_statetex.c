@@ -755,13 +755,13 @@ TEST(repeated_texture_setups_cost_nothing_with_the_shadow)
     CHECK(g5_eq(&s[0].g, &s[1].g), "same state");
 }
 
-/* ---- RETROGL_EAGER_TEX ------------------------------------------------- */
+/* ---- RETROGL_EAGER_TEX: the decision ----------------------------------- */
 
 static fxst_eager_in eager_ok(void)
 {
     fxst_eager_in in;
     memset(&in, 0, sizeof(in));
-    in.on = 1; in.target_ok = 1; in.have_pixels = 1; in.complete = 1; in.levels_ok = 1;
+    in.on = 1; in.target_ok = 1; in.complete = 1; in.levels_ok = 1; in.have_pixels = 1;
     in.two_tmus = 1; in.uma = 1; in.size = 1000; in.room0 = 4096; in.room1 = 0;
     return in;
 }
@@ -783,10 +783,10 @@ TEST(eager_stays_lazy_whenever_the_first_bind_could_differ)
     in = eager_ok(); CHECK_EQ_I(fxst_eager_where(&in), FXST_EAGER_TMU0);
     in = eager_ok(); in.target_ok = 0;     CHECK_EQ_I(fxst_eager_where(&in), FXST_EAGER_TARGET);
     in = eager_ok(); in.resident = 1;      CHECK_EQ_I(fxst_eager_where(&in), FXST_EAGER_RESIDENT);
-    in = eager_ok(); in.have_pixels = 0;   CHECK_EQ_I(fxst_eager_where(&in), FXST_EAGER_NOPIXELS);
     in = eager_ok(); in.genmip = 1;        CHECK_EQ_I(fxst_eager_where(&in), FXST_EAGER_GENMIP);
     in = eager_ok(); in.complete = 0;      CHECK_EQ_I(fxst_eager_where(&in), FXST_EAGER_INCOMPLETE);
     in = eager_ok(); in.levels_ok = 0;     CHECK_EQ_I(fxst_eager_where(&in), FXST_EAGER_LEVELS);
+    in = eager_ok(); in.have_pixels = 0;   CHECK_EQ_I(fxst_eager_where(&in), FXST_EAGER_NOPIXELS);
     in = eager_ok(); in.lodblend = 1;      CHECK_EQ_I(fxst_eager_where(&in), FXST_EAGER_SPLIT);
     in = eager_ok(); in.needs_rescale = 1; CHECK_EQ_I(fxst_eager_where(&in), FXST_EAGER_RESCALE);
     in = eager_ok(); in.size = 0;          CHECK_EQ_I(fxst_eager_where(&in), FXST_EAGER_LEVELS);
@@ -834,6 +834,631 @@ TEST(eager_places_where_the_first_bind_would)
     CHECK(agree > 0 && lazy_only > 0, "both branches exercised");
 }
 
+/* ---- the levels the download reads (fxst_eager_levels) ----------------- */
+
+#define TM_NLV 12          /* MAX_TEXTURE_LEVELS */
+
+/* a WxH chain, levels 0..n-1 specified (with or without texels) */
+static void lv_chain(fxst_level *lv, int w, int h, int n, int texels)
+{
+    int l, ml = 0, m = w > h ? w : h;
+    while ((1 << ml) < m) ml++;
+    memset(lv, 0, sizeof(fxst_level) * TM_NLV);
+    for (l = 0; l < n && l < TM_NLV; l++) {
+        lv[l].present = lv[l].driver_data = lv[l].data = 1;
+        lv[l].texels = texels;
+        lv[l].width = (w >> l) ? (w >> l) : 1;
+        lv[l].height = (h >> l) ? (h >> l) : 1;
+        lv[l].max_log2 = ml - l;
+    }
+}
+
+static fxst_eager_in levels_of(const fxst_level *lv, int base, int max_level, int mip, int max_lod)
+{
+    fxst_eager_in in = eager_ok();
+    in.levels_ok = in.have_pixels = in.needs_rescale = 7;   /* must be overwritten */
+    fxst_eager_levels(&in, lv, TM_NLV, base, max_level, mip, max_lod, 1);
+    return in;
+}
+
+TEST(eager_reads_exactly_the_levels_the_download_reads)
+{
+    fxst_level lv[TM_NLV];
+    fxst_eager_in in;
+
+    lv_chain(lv, 256, 256, 9, 1);                 /* a whole 256x256 chain */
+    in = levels_of(lv, 0, 1000, 1, 11);
+    CHECK(in.levels_ok == 1 && in.have_pixels == 1 && in.needs_rescale == 0, "full chain");
+
+    lv[8].texels = 0;                             /* the 1x1 level is allocate-only */
+    in = levels_of(lv, 0, 1000, 1, 11);
+    CHECK(in.levels_ok == 1 && in.have_pixels == 0, "mipmapping reads level 8: no texels -> lazy");
+    in = levels_of(lv, 0, 1000, 0, 11);
+    CHECK(in.levels_ok == 1 && in.have_pixels == 1, "no mipmapping reads the base alone");
+    in = levels_of(lv, 0, 7, 1, 11);
+    CHECK(in.have_pixels == 1, "MAX_LEVEL 7 stops before level 8");
+
+    lv_chain(lv, 256, 256, 9, 1);
+    lv[5].data = 0;                               /* storage missing inside the range */
+    in = levels_of(lv, 0, 1000, 1, 11);
+    CHECK(in.levels_ok == 0 && in.have_pixels == 0, "a level without storage");
+    lv_chain(lv, 256, 256, 9, 1);
+    lv[3].driver_data = 0;
+    in = levels_of(lv, 0, 1000, 1, 11);
+    CHECK(in.levels_ok == 0, "a level without driver data");
+    lv_chain(lv, 256, 256, 6, 1);                 /* levels 6..8 missing: incomplete chain */
+    in = levels_of(lv, 0, 1000, 1, 11);
+    CHECK(in.levels_ok == 0, "a level the download reads is absent");
+
+    lv_chain(lv, 256, 256, 9, 1);                 /* BASE_LEVEL 2: levels 2..8 */
+    lv[0].texels = lv[1].texels = 0;
+    in = levels_of(lv, 2, 1000, 1, 11);
+    CHECK(in.levels_ok == 1 && in.have_pixels == 1, "levels below BASE_LEVEL are not read");
+    in = levels_of(lv, 9, 1000, 0, 11);
+    CHECK(in.levels_ok == 0, "a BASE_LEVEL past the chain");
+    in = levels_of(lv, -1, 1000, 0, 11);
+    CHECK(in.levels_ok == 0, "a negative BASE_LEVEL");
+    lv[0].max_log2 = 9;                           /* level 0 re-specified at 512x512 */
+    in = levels_of(lv, 2, 1000, 1, 11);
+    CHECK(in.levels_ok == 0, "maxl is level 0's MaxLog2 (fxTexValidate), not the base level's: "
+                             "the download would read a level 9 that does not exist");
+    lv[0].present = 0;
+    in = levels_of(lv, 2, 1000, 1, 11);
+    CHECK(in.levels_ok == 0, "no level 0: fxTexValidate could not take maxl at all");
+
+    /* FX_RESCALE_BIG_TEXURES_HACK: fxTexValidate would rewrite the image */
+    lv_chain(lv, 4096, 4096, 13, 1);
+    in = levels_of(lv, 0, 1000, 0, 11);
+    CHECK(in.needs_rescale == 1, "a 4096 base without mipmaps is rescaled at validation");
+    in = levels_of(lv, 0, 11, 1, 11);
+    CHECK(in.needs_rescale == 0, "12 levels fit textureMaxLod 11");
+    lv_chain(lv, 2048, 2048, 12, 1);
+    in = levels_of(lv, 0, 1000, 1, 8);
+    CHECK(in.needs_rescale == 1, "maxl - base > textureMaxLod skips LODs at validation");
+    in = levels_of(lv, 0, 1000, 0, 11);
+    CHECK(in.needs_rescale == 0, "2048 fits 1 << 11");
+    {
+        fxst_eager_in z = eager_ok();
+        z.levels_ok = 5;
+        fxst_eager_levels(&z, lv, TM_NLV, 0, 1000, 1, 11, 0);
+        CHECK(z.needs_rescale == 0 && z.levels_ok == 1, "the hack compiled out never rescales");
+    }
+}
+
+/* ---- the coalescing (fxst_pend_*) ------------------------------------- */
+
+TEST(pending_is_decided_once_when_the_application_moves_on)
+{
+    fxst_pending p;
+    int a, b;
+    memset(&p, 0, sizeof(p));
+    CHECK(fxst_pend_note(&p, &a) == NULL, "nothing was pending");
+    CHECK(fxst_pend_note(&p, &a) == NULL, "the same texture again: coalesced");
+    CHECK(fxst_pend_note(&p, &a) == NULL, "...and again");
+    CHECK(fxst_pend_flush(&p, &a) == NULL, "binding the pending texture itself keeps it pending");
+    CHECK(fxst_pend_note(&p, &b) == &a, "another texture noted: decide about the first now");
+    CHECK(p.tex == &b, "the new one is pending");
+    CHECK(fxst_pend_flush(&p, &a) == &b, "a bind of another texture hands it over");
+    CHECK(p.tex == NULL && fxst_pend_flush(&p, NULL) == NULL, "once");
+    fxst_pend_note(&p, &a);
+    CHECK(fxst_pend_flush(&p, NULL) == &a, "SwapBuffers hands over whatever is pending");
+    fxst_pend_note(&p, &b);
+    fxst_pend_forget(&p, &a);
+    CHECK(p.tex == &b, "forgetting another texture changes nothing");
+    fxst_pend_forget(&p, &b);
+    CHECK(p.tex == NULL, "a deleted (or bind-downloaded) pending texture is forgotten");
+    fxst_pend_note(&p, &a);
+    fxst_pend_drop(&p);
+    CHECK(p.tex == NULL && fxst_pend_flush(&p, NULL) == NULL, "context destroy: nothing survives");
+    CHECK_EQ_U(p.noted, 7);
+    CHECK_EQ_U(p.repeats, 2);
+    CHECK_EQ_U(p.flushed, 3);
+    CHECK_EQ_U(p.forgotten, 1);
+}
+
+/* ---- a model of the texture manager under the eager path ----------------
+ * fxtexman.c: one free list per pool (UMA: TMU0's for both TMUs), first fit
+ * (fxTMFindStartAddr), freed ranges merge with their neighbours, and when no
+ * free range fits the least recently bound resident texture is evicted
+ * (fxTMFindOldestObject) until one does. fxSetupSingleTMU_NoLock places a
+ * texture it finds non-resident in TMU0 (UMA, or one TMU), else in TMU0 when a
+ * free range fits there (fxTMCheckStartAddr) and TMU1 when not. The model is
+ * the ICD's glue (fxddtex.c hooks, fxsetup.c fxTMEagerNote / Flush / Forget /
+ * Load); every DECISION in it is fxstatetex.h's own code:
+ *   EAGER_OFF       the switch unset: the hooks do nothing (lazy, as 0.1.86);
+ *   EAGER_NOW       RETROGL_EAGER_TEX=1 as built: note at a hook, decide at the
+ *                   next note of another texture / bind of another / swap;
+ *   EAGER_EACH_HOOK the first 0.1.88 build, kept to pin what it got wrong: it
+ *                   decided at every hook, passed havePixels = TRUE from the
+ *                   glTexParameter hooks and checked only DriverData + Data. */
+enum { EAGER_OFF, EAGER_NOW, EAGER_EACH_HOOK };
+
+#define TM_NTEX 16
+#define TM_NRANGE 64
+#define TM_GONE 0xdead
+
+typedef struct {
+    int alive;                       /* TM_GONE once deleted: the decision must never see it */
+    fxst_level lv[TM_NLV];
+    int w, h, base, max_level, mip, genmip;
+    int resident, tmu;
+    unsigned start, size;
+    unsigned long last_used;
+    unsigned long hooks, hooks_at_eager;    /* specification hooks; at the last eager download */
+    int eager, at_bind;              /* downloads of this texture */
+} tm_tex;
+
+typedef struct { unsigned start, end; } tm_range;
+
+typedef struct {
+    int mode, uma, two_tmus, max_lod;
+    tm_range fr[2][TM_NRANGE];
+    int nfr[2];
+    tm_tex t[TM_NTEX];
+    unsigned long bindnum;
+    fxst_pending pend;
+    unsigned long eager, at_bind, sub_uploads, evictions;
+    unsigned long garbage;           /* eager downloads of a level without texels */
+    unsigned long reason[FXST_EAGER_NREASON];
+    int violations;                  /* invariant breaks, each also reported */
+} tman;
+
+static void tm_violation(tman *m, const char *what)
+{
+    if (m->violations++ < 5) fprintf(stderr, "    model invariant: %s\n", what);
+}
+
+static void tm_init(tman *m, int mode, int uma, int two_tmus, unsigned pool)
+{
+    memset(m, 0, sizeof(*m));
+    m->mode = mode; m->uma = uma; m->two_tmus = two_tmus; m->max_lod = 11;
+    m->fr[0][0].start = 0; m->fr[0][0].end = pool; m->nfr[0] = 1;
+    m->fr[1][0].start = 0; m->fr[1][0].end = pool; m->nfr[1] = 1;
+}
+
+static int tm_pool(const tman *m, int tmu) { return m->uma ? 0 : tmu; }
+
+static unsigned tm_room(const tman *m, int tmu)
+{
+    int p = tm_pool(m, tmu), i;
+    unsigned best = 0;
+    for (i = 0; i < m->nfr[p]; i++)
+        if (m->fr[p][i].end - m->fr[p][i].start > best) best = m->fr[p][i].end - m->fr[p][i].start;
+    return best;
+}
+
+static void tm_free_range(tman *m, int p, unsigned start, unsigned end)
+{
+    int i = 0, j;
+    while (i < m->nfr[p] && m->fr[p][i].start < start) i++;
+    for (j = m->nfr[p]; j > i; j--) m->fr[p][j] = m->fr[p][j - 1];
+    m->fr[p][i].start = start; m->fr[p][i].end = end; m->nfr[p]++;
+    if (i + 1 < m->nfr[p] && m->fr[p][i].end == m->fr[p][i + 1].start) {
+        m->fr[p][i].end = m->fr[p][i + 1].end;
+        for (j = i + 1; j + 1 < m->nfr[p]; j++) m->fr[p][j] = m->fr[p][j + 1];
+        m->nfr[p]--;
+    }
+    if (i > 0 && m->fr[p][i - 1].end == m->fr[p][i].start) {
+        m->fr[p][i - 1].end = m->fr[p][i].end;
+        for (j = i; j + 1 < m->nfr[p]; j++) m->fr[p][j] = m->fr[p][j + 1];
+        m->nfr[p]--;
+    }
+}
+
+static void tm_move_out(tman *m, tm_tex *x)                       /* fxTMMoveOutTM */
+{
+    if (!x->resident) return;
+    tm_free_range(m, tm_pool(m, x->tmu), x->start, x->start + x->size);
+    x->resident = 0;
+}
+
+static int tm_first_fit(tman *m, int p, unsigned size, unsigned *start)
+{
+    int i, j;
+    for (i = 0; i < m->nfr[p]; i++) {
+        if (m->fr[p][i].end - m->fr[p][i].start >= size) {
+            *start = m->fr[p][i].start;
+            m->fr[p][i].start += size;
+            if (m->fr[p][i].start == m->fr[p][i].end) {
+                for (j = i; j + 1 < m->nfr[p]; j++) m->fr[p][j] = m->fr[p][j + 1];
+                m->nfr[p]--;
+            }
+            return 1;
+        }
+    }
+    return 0;
+}
+
+/* the download size: every level the download reads, 16-bit texels */
+static unsigned tm_size(const tm_tex *x)
+{
+    int maxl = x->max_level < x->lv[0].max_log2 ? x->max_level : x->lv[0].max_log2;
+    int last = x->mip ? maxl : x->base, l;
+    unsigned s = 0;
+    for (l = x->base; l <= last && l < TM_NLV; l++) s += 2u * (unsigned)(x->lv[l].width * x->lv[l].height);
+    return s;
+}
+
+/* Mesa's completeness, for a chain whose sizes are consistent by construction */
+static int tm_complete(const tm_tex *x)
+{
+    int maxl, l;
+    if (x->base < 0 || x->base >= TM_NLV || !x->lv[x->base].present) return 0;
+    if (!x->mip) return 1;
+    maxl = x->max_level < x->lv[0].max_log2 ? x->max_level : x->lv[0].max_log2;
+    if (maxl < x->base) return 0;
+    for (l = x->base; l <= maxl; l++) if (!x->lv[l].present) return 0;
+    return 1;
+}
+
+/* fxTMMoveInTM_NoLock; may_evict = 0 for the eager path (it checked the room) */
+static int tm_move_in(tman *m, tm_tex *x, int tmu, int may_evict)
+{
+    int p = tm_pool(m, tmu);
+    if (m->mode == EAGER_NOW) fxst_pend_forget(&m->pend, x);     /* fxTMEagerForget */
+    x->size = tm_size(x);
+    while (!tm_first_fit(m, p, x->size, &x->start)) {
+        tm_tex *old = NULL; int i;
+        if (!may_evict) { tm_violation(m, "an eager download needed an eviction"); return 0; }
+        for (i = 0; i < TM_NTEX; i++) {
+            tm_tex *y = &m->t[i];
+            if (y->alive == 1 && y->resident && tm_pool(m, y->tmu) == p && (!old || y->last_used < old->last_used))
+                old = y;
+        }
+        if (!old) return 0;
+        tm_move_out(m, old);
+        m->evictions++;
+    }
+    x->resident = 1; x->tmu = tmu;
+    return 1;
+}
+
+/* fxSetupSingleTMU_NoLock's own placement of a non-resident texture, written
+ * the way the ICD writes it (LODblend is never set on Napalm):
+ *   if (fxMesa->haveTwoTMUs) {
+ *      if (fxTMCheckStartAddr(fxMesa, FX_TMU0, ti)) -> FX_TMU0   (UMA: always TRUE;
+ *      else                                         -> FX_TMU1    else a free range fits)
+ *   } else                                          -> FX_TMU0                        */
+static int tm_first_bind_tmu(const tman *m, const tm_tex *x)
+{
+    if (m->two_tmus) {
+        int check = m->uma ? 1 : (tm_room(m, 0) >= tm_size(x));
+        return check ? FXST_EAGER_TMU0 : FXST_EAGER_TMU1;
+    }
+    return FXST_EAGER_TMU0;
+}
+
+/* fxTMEagerLoad: the decision is fxstatetex.h's; this gathers its inputs */
+static void tm_decide(tman *m, tm_tex *x, int old_have_pixels)
+{
+    fxst_eager_in in;
+    int where, l, last, maxl, lazy;
+    if (x->alive != 1) { tm_violation(m, "a deleted texture reached the decision"); return; }
+    memset(&in, 0, sizeof(in));
+    in.on = 1; in.target_ok = 1; in.resident = x->resident; in.genmip = x->genmip;
+    in.two_tmus = m->two_tmus; in.uma = m->uma;
+    if (!in.resident && !in.genmip) {
+        in.complete = tm_complete(x);
+        if (in.complete)
+            fxst_eager_levels(&in, x->lv, TM_NLV, x->base, x->max_level, x->mip, m->max_lod, 1);
+    }
+    if (m->mode == EAGER_EACH_HOOK)
+        in.have_pixels = old_have_pixels;   /* the first build: havePixels from the hook */
+    where = fxst_eager_gate(&in);
+    if (where == 0) {
+        in.size = tm_size(x);
+        in.room0 = tm_room(m, 0);
+        in.room1 = (m->two_tmus && !m->uma) ? tm_room(m, 1) : 0;
+        where = fxst_eager_where(&in);
+    }
+    if (where < 0) { m->reason[-where]++; return; }
+    lazy = tm_first_bind_tmu(m, x);
+    if (where != lazy) tm_violation(m, "eager placement differs from the first bind's");
+    maxl = x->max_level < x->lv[0].max_log2 ? x->max_level : x->lv[0].max_log2;
+    last = x->mip ? maxl : x->base;
+    for (l = x->base; l <= last; l++)
+        if (!x->lv[l].texels) { m->garbage++; break; }
+    if (m->mode == EAGER_NOW && x->hooks == x->hooks_at_eager && x->eager)
+        tm_violation(m, "a second eager download with no specification change between");
+    if (tm_move_in(m, x, where, 0)) {
+        m->eager++; x->eager++; x->hooks_at_eager = x->hooks;
+    }
+}
+
+/* fxTexInvalidate + the hook after it (fxDDTexImage2D / fxDDTexParam) */
+static void tm_hook(tman *m, tm_tex *x, int have_pixels)
+{
+    x->hooks++;
+    tm_move_out(m, x);
+    if (m->mode == EAGER_NOW) {
+        tm_tex *prev = (tm_tex *) fxst_pend_note(&m->pend, x);          /* fxTMEagerNote */
+        if (prev) tm_decide(m, prev, 1);
+    }
+    else if (m->mode == EAGER_EACH_HOOK)
+        tm_decide(m, x, have_pixels);
+}
+
+/* glTexImage2D(level, data or NULL) */
+static void tm_teximage(tman *m, int i, int level, int data)
+{
+    tm_tex *x = &m->t[i];
+    fxst_level *v = &x->lv[level];
+    int ml = 0, mx = x->w > x->h ? x->w : x->h;
+    while ((1 << ml) < mx) ml++;
+    v->present = v->driver_data = v->data = 1;
+    v->texels = data;                                  /* fxstTexels */
+    v->width = (x->w >> level) ? (x->w >> level) : 1;
+    v->height = (x->h >> level) ? (x->h >> level) : 1;
+    v->max_log2 = ml - level;
+    tm_hook(m, x, data);
+}
+static void tm_min_filter(tman *m, int i, int mip) { m->t[i].mip = mip; tm_hook(m, &m->t[i], 1); }
+
+/* glTexSubImage2D: a resident (validated) texture reloads at once, else only
+ * its CPU copy changes (fxTexInvalidate); a whole-level one gives the level texels */
+static void tm_subimage(tman *m, int i, int level, int whole)
+{
+    tm_tex *x = &m->t[i];
+    if (!x->lv[level].present) return;
+    if (whole && m->mode == EAGER_NOW) x->lv[level].texels = 1;
+    if (x->resident) m->sub_uploads++;
+}
+
+static void tm_bind(tman *m, int i)                                  /* fxDDTexBind */
+{
+    if (m->mode == EAGER_NOW) {
+        tm_tex *prev = (tm_tex *) fxst_pend_flush(&m->pend, &m->t[i]);   /* fxTMEagerFlush */
+        if (prev) tm_decide(m, prev, 1);
+    }
+    m->t[i].last_used = ++m->bindnum;
+}
+
+/* a draw with texture i alone: fxSetupSingleTMU_NoLock (Mesa only enables a complete one) */
+static void tm_draw(tman *m, int i)
+{
+    tm_tex *x = &m->t[i];
+    if (!tm_complete(x)) return;                       /* Mesa leaves the unit disabled */
+    x->last_used = m->bindnum;                         /* ti->lastTimeUsed = texBindNumber */
+    if (x->resident) return;
+    if (!tm_move_in(m, x, tm_first_bind_tmu(m, x), 1))
+        return;
+    m->at_bind++; x->at_bind++;
+}
+
+static void tm_swap(tman *m)                                         /* fxMesaSwapBuffers */
+{
+    if (m->mode == EAGER_NOW) {
+        tm_tex *prev = (tm_tex *) fxst_pend_flush(&m->pend, NULL);
+        if (prev) tm_decide(m, prev, 1);
+    }
+}
+
+static void tm_delete(tman *m, int i)                                /* fxDDTexDel */
+{
+    tm_tex *x = &m->t[i];
+    if (m->mode == EAGER_NOW) fxst_pend_forget(&m->pend, x);     /* fxTMEagerForget */
+    tm_move_out(m, x);
+    memset(x, 0, sizeof(*x));
+    x->alive = TM_GONE;
+}
+
+static void tm_new(tman *m, int i, int w, int h)                     /* glGenTextures + bind */
+{
+    tm_tex *x = &m->t[i];
+    memset(x, 0, sizeof(*x));
+    x->alive = 1; x->w = w; x->h = h; x->max_level = 1000; x->mip = 1;  /* GL default min filter mipmaps */
+    tm_bind(m, i);
+}
+
+/* Quake III's R_CreateImage + Upload32: bind, every level with data, then
+ * MIN/MAG filter and wrap (only MIN_FILTER reaches a hook) */
+static void tm_q3_image(tman *m, int i, int w, int h, int mipmap)
+{
+    int l = 0;
+    tm_new(m, i, w, h);
+    for (;;) {
+        tm_teximage(m, i, l, 1);
+        if (!mipmap || ((w >> l) <= 1 && (h >> l) <= 1)) break;
+        l++;
+    }
+    tm_min_filter(m, i, mipmap);
+}
+
+TEST(a_chain_respecified_level_by_level_goes_down_once)
+{
+    /* the review's case: a complete 9-level 256x256 texture re-specified level
+     * by level. Each glTexImage moves it out (fxTexInvalidate) and the other
+     * levels still make it complete. */
+    static tman m;
+    int mode, l;
+    for (mode = EAGER_OFF; mode <= EAGER_EACH_HOOK; mode++) {
+        int eager0, bind0;
+        tm_init(&m, mode, 1, 1, 64u << 20);
+        tm_q3_image(&m, 0, 256, 256, 1);
+        tm_new(&m, 1, 64, 64);                 /* the application moves on */
+        tm_draw(&m, 0);                        /* resident either way now */
+        CHECK(m.t[0].resident, "resident before the re-specification");
+        eager0 = m.t[0].eager; bind0 = m.t[0].at_bind;
+        tm_bind(&m, 0);
+        for (l = 0; l <= 8; l++) tm_teximage(&m, 0, l, 1);
+        tm_bind(&m, 1);
+        tm_swap(&m);
+        if (mode == EAGER_OFF)
+            CHECK_EQ_I(m.t[0].eager, 0);               /* lazy: one download at the next draw */
+        else if (mode == EAGER_NOW)
+            CHECK_EQ_I(m.t[0].eager - eager0, 1);      /* coalesced: the chain goes down once */
+        else
+            CHECK_EQ_I(m.t[0].eager - eager0, 9);      /* the first build: nine whole chains */
+        tm_draw(&m, 0);
+        CHECK(m.t[0].resident, "drawn");
+        CHECK_EQ_I(m.t[0].at_bind - bind0, mode == EAGER_OFF ? 1 : 0);
+        CHECK_EQ_I(m.violations, 0);
+    }
+}
+
+TEST(quake3_loads_each_image_once_and_draws_without_a_download)
+{
+    static tman m;
+    int mode, i;
+    for (mode = EAGER_OFF; mode <= EAGER_EACH_HOOK; mode++) {
+        unsigned long at_bind_load;
+        tm_init(&m, mode, 1, 1, 64u << 20);
+        for (i = 0; i < 8; i++) tm_q3_image(&m, i, 128 >> (i & 1), 128, 1);     /* mipmapped */
+        for (i = 8; i < 12; i++) tm_q3_image(&m, i, 128, 128, 0);               /* lightmaps */
+        tm_swap(&m);                           /* the loading screen's last frame */
+        at_bind_load = m.at_bind;
+        for (i = 0; i < 12; i++) { tm_bind(&m, i); tm_draw(&m, i); }           /* the first frame */
+        tm_swap(&m);
+        if (mode == EAGER_OFF) {
+            CHECK_EQ_U(m.eager, 0);
+            CHECK_EQ_U(m.at_bind - at_bind_load, 12);   /* every image inside the frame */
+        } else if (mode == EAGER_NOW) {
+            for (i = 0; i < 12; i++) CHECK_EQ_I(m.t[i].eager, 1);
+            CHECK_EQ_U(m.at_bind - at_bind_load, 0);    /* nothing inside the frame */
+        } else {
+            for (i = 0; i < 8; i++) CHECK_EQ_I(m.t[i].eager, 2);   /* last level, then MIN_FILTER */
+            for (i = 8; i < 12; i++) CHECK_EQ_I(m.t[i].eager, 1);
+        }
+        CHECK_EQ_I(m.violations, 0);
+        CHECK_EQ_U(m.garbage, 0);
+    }
+}
+
+TEST(an_allocate_only_texture_stays_lazy_until_it_has_texels)
+{
+    /* the review's case: glTexImage2D(NULL) then glTexParameter(MIN_FILTER).
+     * The first build downloaded the uninitialised storage, after which every
+     * glTexSubImage2D filling it went to the card at once. */
+    static tman m;
+    int mode, k;
+    for (mode = EAGER_NOW; mode <= EAGER_EACH_HOOK; mode++) {
+        tm_init(&m, mode, 1, 1, 64u << 20);
+        tm_new(&m, 0, 256, 256);
+        tm_teximage(&m, 0, 0, 0);              /* allocate only */
+        tm_min_filter(&m, 0, 0);               /* GL_LINEAR: complete now */
+        tm_new(&m, 1, 64, 64);                 /* moves on */
+        for (k = 0; k < 4; k++) tm_subimage(&m, 0, 0, 0);   /* filled in four strips */
+        tm_swap(&m);
+        if (mode == EAGER_NOW) {
+            CHECK_EQ_I(m.t[0].eager, 0);
+            CHECK_EQ_U(m.reason[-FXST_EAGER_NOPIXELS], 1);
+            CHECK_EQ_U(m.sub_uploads, 0);      /* only the CPU copy changes, as when lazy */
+            CHECK_EQ_U(m.garbage, 0);
+        } else {
+            CHECK_EQ_I(m.t[0].eager, 1);       /* the defect, pinned */
+            CHECK_EQ_U(m.garbage, 1);
+            CHECK_EQ_U(m.sub_uploads, 4);
+        }
+        tm_bind(&m, 0); tm_draw(&m, 0);
+        CHECK(m.t[0].resident, "the first bind downloads it, filled");
+    }
+    /* a sub-image covering the whole level gives it texels: eager again */
+    tm_init(&m, EAGER_NOW, 1, 1, 64u << 20);
+    tm_new(&m, 0, 256, 256);
+    tm_teximage(&m, 0, 0, 0);
+    tm_subimage(&m, 0, 0, 1);
+    tm_min_filter(&m, 0, 0);
+    tm_swap(&m);
+    CHECK_EQ_I(m.t[0].eager, 1);
+    CHECK_EQ_U(m.garbage, 0);
+    CHECK_EQ_I(m.violations, 0);
+}
+
+TEST(a_pending_texture_the_first_bind_downloads_is_not_downloaded_again)
+{
+    static tman m;
+    unsigned long decided;
+    tm_init(&m, EAGER_NOW, 1, 1, 540u << 10);   /* 32 KB + 512 KB do not fit */
+    tm_q3_image(&m, 0, 128, 128, 0);
+    CHECK(m.pend.tex == &m.t[0], "pending after its specification");
+    tm_draw(&m, 0);                            /* drawn before anything flushed it */
+    CHECK(m.pend.tex == NULL, "the lazy download forgot it (fxTMMoveInTM_NoLock)");
+    CHECK_EQ_U(m.pend.forgotten, 1);
+    decided = m.pend.flushed;
+    tm_swap(&m);
+    tm_new(&m, 1, 512, 512);                   /* a big one evicts texture 0... */
+    tm_teximage(&m, 1, 0, 1); tm_min_filter(&m, 1, 0);
+    tm_draw(&m, 1);
+    CHECK(!m.t[0].resident, "evicted");
+    tm_delete(&m, 1);                          /* ...room again... */
+    tm_swap(&m);
+    CHECK_EQ_U(m.pend.flushed, decided);       /* ...and no flush ever decides about it */
+    CHECK_EQ_I(m.t[0].eager, 0);
+    CHECK_EQ_I(m.t[0].at_bind, 1);
+    CHECK_EQ_I(m.violations, 0);
+}
+
+TEST(a_deleted_pending_texture_is_forgotten)
+{
+    static tman m;
+    tm_init(&m, EAGER_NOW, 1, 1, 64u << 20);
+    tm_q3_image(&m, 0, 64, 64, 1);
+    CHECK(m.pend.tex == &m.t[0], "pending after its specification");
+    tm_delete(&m, 0);
+    CHECK(m.pend.tex == NULL, "glDeleteTextures forgets it");
+    tm_new(&m, 1, 64, 64);                     /* a bind: nothing to decide about */
+    tm_swap(&m);
+    CHECK_EQ_I(m.violations, 0);               /* tm_decide never saw the dead object */
+    CHECK_EQ_U(m.eager, 0);
+}
+
+TEST(random_streams_keep_every_eager_invariant)
+{
+    /* any order of specification, filters, sub-images, binds, draws, swaps and
+     * deletions, on UMA and split pools, small enough to evict: an eager
+     * download never evicts, never sends a level without texels, lands where
+     * the first bind would put it, never repeats without a specification
+     * change between, and the pending pointer never outlives its texture */
+    static tman m;
+    int run, r;
+    unsigned long eager = 0, decided = 0, lazy = 0, why[FXST_EAGER_NREASON];
+    memset(why, 0, sizeof(why));
+    rng_state = 0x0badf00du;
+    for (run = 0; run < 400; run++) {
+        int step;
+        tm_init(&m, EAGER_NOW, (int)(rnd() & 1), 1, (32u + rnd() % 160u) << 10);
+        for (step = 0; step < 400; step++) {
+            int i = (int)(rnd() % TM_NTEX), r = (int)(rnd() % 100);
+            tm_tex *x = &m.t[i];
+            int ml = 0, mx;
+            if (x->alive != 1) { tm_new(&m, i, 16 << (rnd() % 5), 16 << (rnd() % 5)); continue; }
+            mx = x->w > x->h ? x->w : x->h;
+            while ((1 << ml) < mx) ml++;
+            if (r < 12) {                                   /* a whole chain, as games load */
+                int l, data = (rnd() % 8) != 0;
+                for (l = 0; l <= ml; l++) tm_teximage(&m, i, l, data);
+            }
+            else if (r < 30)
+                tm_teximage(&m, i, (int)(rnd() % (unsigned)(ml + 1)), (rnd() % 6) != 0);
+            else if (r < 40) tm_min_filter(&m, i, (int)(rnd() & 1));
+            else if (r < 46) { x->base = (int)(rnd() % 3); tm_hook(&m, x, 1); }     /* BASE_LEVEL */
+            else if (r < 52) { x->max_level = 2 + (int)(rnd() % 8); tm_hook(&m, x, 1); } /* MAX_LEVEL */
+            else if (r < 60) tm_subimage(&m, i, (int)(rnd() % 3), (int)(rnd() & 1));
+            else if (r < 75) tm_bind(&m, i);
+            else if (r < 92) tm_draw(&m, i);
+            else if (r < 97) tm_swap(&m);
+            else tm_delete(&m, i);
+            if (m.pend.tex && ((tm_tex *) m.pend.tex)->alive != 1)
+                tm_violation(&m, "the pending pointer outlived its texture");
+            if (m.pend.tex && ((tm_tex *) m.pend.tex)->resident)
+                tm_violation(&m, "a resident texture is pending");
+        }
+        eager += m.eager; decided += m.pend.flushed; lazy += m.at_bind;
+        for (r = 1; r < FXST_EAGER_NREASON; r++) why[r] += m.reason[r];
+        if (m.violations || m.garbage) break;
+    }
+    printf("    %d runs: %lu decisions -> %lu eager downloads; lazy: no-pixels %lu incomplete %lu "
+           "no-room %lu resident %lu; %lu downloads at a bind\n", run, decided, eager,
+           why[-FXST_EAGER_NOPIXELS], why[-FXST_EAGER_INCOMPLETE], why[-FXST_EAGER_NOROOM],
+           why[-FXST_EAGER_RESIDENT], lazy);
+    CHECK_EQ_I(m.violations, 0);
+    CHECK_EQ_U(m.garbage, 0);
+    CHECK_EQ_U(why[-FXST_EAGER_RESIDENT], 0);       /* nothing resident is ever pending */
+    CHECK(eager > 1000 && lazy > 100, "the streams exercised both paths");
+    CHECK(why[-FXST_EAGER_NOPIXELS] && why[-FXST_EAGER_INCOMPLETE] && why[-FXST_EAGER_NOROOM],
+          "every stay-lazy reason the streams can reach was reached");
+}
+
 MUNIT_MAIN("ICD 0.1.88 RETROGL_EXT_SHADOW / RETROGL_EAGER_TEX (fxstatetex.h)", {
     RUN(header_under_test);
     RUN(per_call_shadow_skips_repeats_until_dropped);
@@ -850,4 +1475,12 @@ MUNIT_MAIN("ICD 0.1.88 RETROGL_EXT_SHADOW / RETROGL_EAGER_TEX (fxstatetex.h)", {
     RUN(eager_stays_lazy_whenever_the_first_bind_could_differ);
     RUN(eager_never_evicts);
     RUN(eager_places_where_the_first_bind_would);
+    RUN(eager_reads_exactly_the_levels_the_download_reads);
+    RUN(pending_is_decided_once_when_the_application_moves_on);
+    RUN(a_chain_respecified_level_by_level_goes_down_once);
+    RUN(quake3_loads_each_image_once_and_draws_without_a_download);
+    RUN(an_allocate_only_texture_stays_lazy_until_it_has_texels);
+    RUN(a_pending_texture_the_first_bind_downloads_is_not_downloaded_again);
+    RUN(a_deleted_pending_texture_is_forgotten);
+    RUN(random_streams_keep_every_eager_invariant);
 })
