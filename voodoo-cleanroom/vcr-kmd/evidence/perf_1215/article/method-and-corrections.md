@@ -105,6 +105,25 @@ retro-agent repository, `voodoo-cleanroom/vcr-kmd/evidence/` unless stated).
    Not explained; the dataset flags that cell "AA application unproven" and never
    compares it as like-for-like.
 
-## The AA read-back experiment
+## The AA read-back experiment (2026-12-15)
 
-(Filled in from `aa_rounds/readback_cfg*` when it has run.)
+The lab's Glide refuses a framebuffer READ in multi-chip AA unless the process sets
+`RETRO_GLIDE_AA_LFB_READ=1`, because such a read froze the box in September while
+the kernel left `cfgAALfbCtrl` READ_EN off. Since 2026-09-30 the kernel writes
+READ_EN the way 3dfx's miniports did. With the opt-in, one AA setting per clean
+boot, the engines' own screenshots were taken again (`aa_rounds/readback_cfg{6,7,8}_*`):
+
+- **The box came through all three boots**, each disarmed and read back clean.
+- **2x frames are real anti-aliased images**: against the no-AA frame of the same
+  demo frame, edge energy (mean absolute neighbour difference) falls 13-15%
+  (Quake III 640x480: 13.45 -> 11.65; 800x600 12.09 -> 10.59; 1024x768 11.43 ->
+  9.81) and the stair-stepped edges are visibly blended
+  (`article/aa_edge_crop_q3_640.png`).
+- **4x and 8x frames are NOT the anti-aliased image**: they differ from the no-AA
+  frame (a sub-pixel-shifted sample) but are exactly as sharp (Quake III 640x480:
+  13.53 and 13.57 against 13.45) and show the same stair steps. The read returns a
+  single chip's sample; the card combines the four chips' samples only in its video
+  output. 4x/8x image quality therefore cannot be shown from a framebuffer capture
+  on this stack - only described, or captured from the video signal.
+- The dataset carries the 2x captures only; the 4x/8x captures stay in the evidence
+  folder, labelled as single samples.

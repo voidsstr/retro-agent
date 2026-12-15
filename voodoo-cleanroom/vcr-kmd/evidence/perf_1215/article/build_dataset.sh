@@ -28,9 +28,10 @@ for c in 6:cfg6_2x 7:cfg7_4x 8:cfg8_8x; do
 done
 ROUNDS_A="--round $V/A_cfg5 --round $V/A_cfg6_2x --round $V/A_cfg7_4x --round $V/A_cfg8_8x"
 if [ "$USE_READBACK" = 1 ]; then
-  for d in readback_cfg6_2x readback_cfg7_4x readback_cfg8_8x; do
-    [ -f $R/$d/round.json ] && ROUNDS_A="$ROUNDS_A --round $R/$d"
-  done
+  # 2x only: the 4x/8x read-backs return ONE chip's sample (as sharp as no AA - the card
+  # blends the four chips only in its video output), so they are not 4x/8x images
+  # (method-and-corrections.md, "The AA read-back experiment")
+  [ -f $R/readback_cfg6_2x/round.json ] && ROUNDS_A="$ROUNDS_A --round $R/readback_cfg6_2x"
 fi
 python3 scripts/benchmarks/v56k_dataset.py $ROUNDS_A --targets $T --no-plan \
     --out-md $O/dataset_A_main.md --out-json $O/dataset_A_main.json
