@@ -964,6 +964,19 @@ SKIP_DIRS = re.compile(r"(^|[\\/])(q3bench|[^\\/]*bench(mark)?s?)([\\/]|$)",
 # rewritten in the same change, or this table starts telling people to give up
 # on things that work.
 UNWRITABLE = {
+    # DOS-Doom2 (staged 2026-12-15 for Win9x boxes) ships DOOM2.EXE beside
+    # Id's IPXSETUP.EXE and SERSETUP.EXE - the whole of its multiplayer.
+    "doom2":
+        "DOS DOOM II keeps no favourites store - its netplay is IPXSETUP "
+        "(IPX broadcast, every player started together) and SERSETUP "
+        "(serial or modem); there is no server list on disk to write, and no "
+        "Doom server on the fleet",
+    # NeedForSpeed3 (staged 2026-12-15, the community Modern Patch build).
+    "nfs3":
+        "Need for Speed III keeps no favourites store - a network race is "
+        "created in the game and joined over TCP/IP on ports 1030 and 9803 "
+        "(the Modern Patch's readme_en.txt); there is no server list on disk "
+        "and no NFS3 server on the fleet",
     "sam":
         "there ARE fleet Serious Sam servers now (ssam-tfe-server :25600 and "
         "ssam-tse-server :25610 on .132) but Serious Engine 1 keeps no "
