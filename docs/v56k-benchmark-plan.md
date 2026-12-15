@@ -75,6 +75,23 @@ Companion documents:
 9. **Agent liveness ≠ board liveness.** Probe the board after any failed cell.
    A hang that leaves the game on screen needs a power cycle — tell the user.
 10. **`.124` has no SSE2** (fpu/mmx/cmov/3dnow/sse). SFFT 1.9 cannot run there.
+11. **Texture compression: the box asks for it, the bench rows do not**
+    (2026-12-15). The user made compressed textures `.124`'s default
+    (`v56k_tune.py`: our ICD stores an S3TC request as FXT1; Quake III demo four
+    1024x768x32 went 108.2 -> 114.9). The 3dfx Control Panel's Texture
+    compression row turns the ICD's storage back to full quality. Each engine
+    has its own switch, read out of its binary: `r_ext_compressed_textures`
+    for Quake III, SoF II MP and RtCW; `r_ext_compress_textures` for Jedi
+    Academy; and SoF II SP's `r_tf_*_compressed` formats. The tune had written
+    the Quake III name into Jedi Academy and SoF II SP since 2026-10-02, where
+    it did nothing. `v56k_bench.py` pins its Quake III and RtCW rows to
+    `r_ext_compressed_textures 0` (id's default, and every review row so far
+    ran that way) in fleetres.cfg and on the command line. Until 2026-12-15 its
+    fleetres.cfg line was misspelled `r_ext_compress_textures` and did nothing.
+    The bench refuses a row whose log says otherwise (`wrong-texture-compression`)
+    and writes the box's own value back into q3config.cfg / wolfconfig_mp.cfg
+    after every run; the engine saves the pinned 0 there at quit. A compressed
+    row is the knob `--cvar r_ext_compressed_textures=1`, tagged on the row.
 
 ## 1. Tools and how to run them
 
@@ -1745,6 +1762,7 @@ different next action, which is the point of not collapsing them:
 | `process-exited` | the game process died before any fps line | read the Dr Watson bundle in `diag/` - it names the fault |
 | `mount-failed` | the disc-mount launcher wrote `mount-error.txt` (no mounter, or no drive appeared) | fix the box's mounter; the text is in `notes` |
 | `driver-mismatch` | the ICD that loaded is not the one the cell asked for (RtCW) | the number is real but for the OTHER driver; do not publish under this one |
+| `wrong-texture-compression` | the log's last `compressed textures:` line is not what the row asked for (Quake III, RtCW; 2026-12-15) | the number is real but for the other texture setting; find what beat the pin (ground rule 11) |
 | `gl-init-hung` / `mode-rejected-by-card` | renderer never came up / the card refused the mode | the flight recorder (`v56k_diag ring`) is the instrument |
 | `no-fps-line(see raw log)` | none of the above matched | the runner could not classify it - look at the log |
 

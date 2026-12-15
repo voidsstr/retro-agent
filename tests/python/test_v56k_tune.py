@@ -76,3 +76,115 @@ def test_the_pinned_renderer_follows_the_icds_own_format(tmp_path):
         tune.renderer_from_dll(b"AmigaMerlin Mesa Glide v0.63")          # not ours
     with pytest.raises(SystemExit):
         tune.renderer_from_dll(b"Mesa %s v0.99 [voodoo-cleanroom 0.1.90]")   # a format it does not know
+
+
+# --- texture compression (2026-12-15) -----------------------------------------
+# The user's decision: "default to compressed, but allow me to change it in the
+# 3dfx tool". Our ICD stores an S3TC/DXTn request as FXT1, Quake III +6%. The
+# preset this replaces wrote r_ext_compressed_textures "0" into all seven id
+# Tech 3 configs - and in Jedi Academy and SoF II SP that name does not exist.
+
+def _row(suffix):
+    hits = [w for p, w in tune.TUNING if p.lower().endswith(suffix.lower())]
+    assert len(hits) == 1, suffix
+    return hits[0]
+
+
+# config -> what its engine needs to ASK for compressed textures (None: a line
+# the engine does not know, removed), read out of each binary on the share
+TEXCOMP_WANT = {
+    r"\baseq3\q3config.cfg": {"r_ext_compressed_textures": "1", "r_ext_compress_textures": None},
+    r"\base\jaconfig.cfg": {"r_ext_compress_textures": "1", "r_ext_compressed_textures": None},
+    r"\base\jampconfig.cfg": {"r_ext_compress_textures": "1", "r_ext_compressed_textures": None},
+    r"\base\sof2sp.cfg": {"r_tf_solid_compressed": "GL_COMPRESSED_RGBA_DXT5",
+                          "r_tf_alpha_compressed": "GL_COMPRESSED_RGBA_DXT5",
+                          "r_ext_compressed_textures": None},
+    r"\base\mp\sof2mp.cfg": {"r_ext_compressed_textures": "1"},
+    r"\main\wolfconfig.cfg": {"r_ext_compressed_textures": "1"},
+    r"\main\wolfconfig_mp.cfg": {"r_ext_compressed_textures": "1"},
+}
+
+# config -> the binary that reads it, in the staged library
+TEXCOMP_EXE = {
+    r"\baseq3\q3config.cfg": "Quake3-TeamArena/quake3.exe",
+    r"\base\jaconfig.cfg": "JediAcademy/jasp.exe",
+    r"\base\jampconfig.cfg": "JediAcademy/jamp.exe",
+    r"\base\sof2sp.cfg": "SoldierOfFortune2/SoF2.exe",
+    r"\base\mp\sof2mp.cfg": "SoldierOfFortune2/sof2mp.exe",
+    r"\main\wolfconfig.cfg": "ReturnToCastleWolfenstein/WolfSP.exe",
+    r"\main\wolfconfig_mp.cfg": "ReturnToCastleWolfenstein/WolfMP.exe",
+}
+
+
+def test_every_id_tech_3_config_asks_for_compressed_textures_by_its_own_engines_name():
+    for suffix, want in TEXCOMP_WANT.items():
+        row = _row(suffix)
+        for name, value in want.items():
+            assert name in row and row[name] == value, (suffix, name, row.get(name, "<absent>"))
+    # the shared preset carries no compression name: each engine's comes from its table
+    assert not any("compress" in k or k.startswith("r_tf_") for k in tune.Q3HQ)
+    # and nothing asks for compression OFF any more
+    for path, wanted in tune.TUNING:
+        for k, v in wanted.items():
+            if "compress" in k.lower() and v is not None:
+                assert v != "0", (path, k)
+
+
+def test_a_name_the_engine_does_not_have_is_removed_whole():
+    """None removes every line that sets the name, line ending and all, and
+    only that name: r_ext_compress_textures is Jedi Academy's REAL switch."""
+    text = ('seta r_picmip "0"\r\nseta r_ext_compressed_textures "0"\r\n'
+            'seta r_ext_compress_textures "1"\r\nseta r_ext_compress_lightmaps "0"\r\n')
+    new, ch = tune.set_cvars(text, tune.TC_RAVEN)
+    assert new == 'seta r_picmip "0"\r\nseta r_ext_compress_textures "1"\r\nseta r_ext_compress_lightmaps "0"\r\n'
+    assert ch == [("r_ext_compressed_textures", "0", None)]
+    again, ch2 = tune.set_cvars(new, tune.TC_RAVEN)
+    assert ch2 == [] and again == new
+    q3, ch3 = tune.set_cvars(text, tune.TC_Q3)
+    assert q3 == 'seta r_picmip "0"\r\nseta r_ext_compressed_textures "1"\r\nseta r_ext_compress_lightmaps "0"\r\n'
+    assert ("r_ext_compress_textures", "1", None) in ch3
+    tail, _ = tune.set_cvars('seta r_picmip "0"\nseta r_ext_compressed_textures "0"', {"r_ext_compressed_textures": None})
+    assert tail == 'seta r_picmip "0"\n'                                   # the last line, no newline
+    none, ch4 = tune.set_cvars('seta r_picmip "0"\n', {"r_ext_compressed_textures": None})
+    assert ch4 == [] and none == 'seta r_picmip "0"\n'                    # absent: nothing to do
+
+
+def test_sof2_sp_takes_its_compressed_slots_from_sof2_mp():
+    """SoF2.exe has no on/off switch: an image the engine marks compressible
+    is uploaded in r_tf_solid_compressed / r_tf_alpha_compressed, which default
+    to the uncompressed GL_SOLID_FORMAT / GL_ALPHA_FORMAT (SoF2.exe's own
+    Cvar_Get, 2026-12-15). SoF II MP ships both as GL_COMPRESSED_RGBA_DXT5."""
+    text = 'seta r_tf_solid_compressed "GL_SOLID_FORMAT"\nseta r_tf_alpha_compressed "GL_ALPHA_FORMAT"\n'
+    new, ch = tune.set_cvars(text, tune.TC_SOF2SP)
+    assert new == ('seta r_tf_solid_compressed "GL_COMPRESSED_RGBA_DXT5"\n'
+                   'seta r_tf_alpha_compressed "GL_COMPRESSED_RGBA_DXT5"\n')
+    assert len(ch) == 2
+
+
+LIB = "/mnt/retro-share/Files/Games-Library"
+
+
+def test_every_compression_name_the_tune_writes_is_in_that_games_own_binary():
+    """The guard that would have caught the preset this replaces: a cvar the
+    binary does not register is a line that does nothing, and a value the
+    format table does not know is refused. Reads the staged binaries."""
+    import os
+    import pytest
+    if not os.path.isdir(LIB):
+        pytest.skip(f"SKIPPED LOUDLY: {LIB} is not mounted - the compression cvar names were "
+                    f"NOT checked against the games' own binaries")
+    for suffix, rel in TEXCOMP_EXE.items():
+        exe = os.path.join(LIB, rel)
+        if not os.path.isfile(exe):
+            pytest.skip(f"SKIPPED LOUDLY: {exe} absent - not checked")
+        data = open(exe, "rb").read()
+        for name, value in _row(suffix).items():
+            if not ("compress" in name or name.startswith("r_tf_")):
+                continue
+            there = (b"\0" + name.encode() + b"\0") in data
+            if value is None:
+                assert not there, f"{rel} DOES have {name} - removing it would undo a real setting"
+            else:
+                assert there, f"{rel} has no {name}: writing it does nothing"
+                if value.startswith("GL_"):
+                    assert (b"\0" + value.encode() + b"\0") in data, f"{rel} knows no format {value}"

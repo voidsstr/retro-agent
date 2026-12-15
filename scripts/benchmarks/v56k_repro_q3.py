@@ -138,6 +138,14 @@ async def main_async(a):
             return 2
         log("agent back")
 
+    # The run pinned r_ext_compressed_textures 0 (v56k_bench._TexCompPin) and
+    # the engine writes that into q3config.cfg at quit; the box's own value
+    # (compressed since 2026-12-15) goes back now that the game has gone.
+    try:
+        log(f"  {await t.cleanup(box)}")
+    except Exception as e:
+        log(f"  !! TEXTURE COMPRESSION NOT PUT BACK: {type(e).__name__}: {e} - re-run v56k_tune.py")
+
     log("recovering the evidence")
     p, n = await v56k_diag.ring_fetch(box, outdir, "repro-fxring.txt")
     if p:

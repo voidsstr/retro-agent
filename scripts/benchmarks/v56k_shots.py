@@ -200,6 +200,23 @@ class ShotTitle:
     async def _run(self, box, timeout):
         await box.text(f"EXECW {timeout} {self.bat}", timeout + 40)
 
+    async def _put_back(self, box):
+        """A title whose launch half changed the box's own settings puts them
+        back once the game has gone: Quake III's run pins
+        r_ext_compressed_textures 0 and the engine writes that into
+        q3config.cfg at quit - the box's own value is compressed
+        (v56k_bench._TexCompPin). Said loudly when it fails."""
+        cleanup = getattr(self, "cleanup", None)
+        if cleanup is None:
+            return
+        try:
+            what = await cleanup(box)
+            if what:
+                log(f"    cleanup: {what}")
+        except Exception as e:                      # noqa: BLE001
+            log(f"    !! CLEANUP FAILED: {type(e).__name__}: {e} - the box may keep the run's "
+                f"settings; re-run v56k_tune.py")
+
     async def capture(self, ip, w, h, depth, env, timeout=240):
         why = self.supports(w, h, depth)
         if why:
@@ -222,8 +239,16 @@ class ShotTitle:
         try:
             await self._run(box, timeout)
         except Exception as e:
+            # WM_CLOSE first here too (bench.graceful_kill) - a launch that
+            # failed may still have a Glide game holding the board.
+            try:
+                await bench.graceful_kill(box, self.proc)
+            except Exception:                       # noqa: BLE001
+                pass
+            await self._put_back(box)
             return None, f"launch failed: {type(e).__name__}: {e}"
         await bench.graceful_kill(box, self.proc)
+        await self._put_back(box)           # the box's own config, whatever the log says
         if log_path and hasattr(self, "verify_driver"):
             raw = (await box.download(log_path) or b"").decode("latin-1", "replace")
             self.last_driver = self.verify_driver(raw)

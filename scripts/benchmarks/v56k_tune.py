@@ -15,6 +15,13 @@ the ICD that is actually deployed. From ICD 0.1.83 the build tag is in
 GL_VERSION and the renderer string is the same for every build, so after one
 re-run on 0.1.83 a later ICD update no longer resets these games.
 
+Since 2026-12-15 every id Tech 3 title here ASKS FOR COMPRESSED TEXTURES, each
+by its own engine's switch (see TC_ID / TC_RAVEN / TC_SOF2SP): the user's
+decision, after Quake III measured +6% with our ICD storing S3TC as FXT1. The
+3dfx Control Panel's Texture compression row is where that is switched back to
+full quality. v56k_bench.py pins the bench's own rows uncompressed and puts
+the box's value back after every run, so a campaign does not undo this.
+
 Idempotent: a value already right is not rewritten. Each file is backed up
 once, beside itself, as <name>.pretune, before its first change. The answer
 says, per file, what changed - "0 changed" on a tuned box.
@@ -44,10 +51,49 @@ RENDERER = object()       # placeholder value: "the deployed ICD's renderer stri
 # trilinear filtering. Their config.cfg uses `set`.
 Q2 = {"gl_ext_palettedtexture": "0", "gl_texturemode": TRILINEAR}
 # id Tech 3: the full-quality preset - full-size 32-bit textures, lightmaps,
-# trilinear, uncompressed (the VSA-100 has FXT1, not the S3TC these ask for)
+# trilinear. Texture compression is per engine (below).
 Q3HQ = {"r_picmip": "0", "r_texturebits": "32", "r_colorbits": "32", "r_vertexLight": "0",
-        "r_ext_compressed_textures": "0", "r_textureMode": TRILINEAR, "r_subdivisions": "4",
+        "r_textureMode": TRILINEAR, "r_subdivisions": "4",
         "r_lastValidRenderer": RENDERER}
+
+# TEXTURE COMPRESSION: ON, by the user's decision (2026-12-15: "default to
+# compressed, but allow me to change it in the 3dfx tool"). The VSA-100 cannot
+# sample S3TC, but our ICD advertises GL_S3_s3tc and
+# GL_EXT_texture_compression_s3tc and stores every S3TC/DXTn request as FXT1,
+# the chip's own compressed format (fxddtex.c, FX_COMPRESS_S3TC_AS_FXT1_HACK).
+# Measured on .124: Quake III demo four 1024x768x32 on 4 chips, 108.0-108.4 fps
+# uncompressed, 114.4/114.9 compressed (+6%). The 3dfx Control Panel's Texture
+# compression row switches the ICD's storage back to full quality without
+# touching these files. (The comment this replaces said "the VSA-100 has FXT1,
+# not the S3TC these ask for" and turned compression off - wrong for our ICD.)
+#
+# Each engine's own switch, read out of its binary on the share (2026-12-15).
+# The names differ, and a name an engine does not have is a line that does
+# nothing: this preset wrote r_ext_compressed_textures into the Jedi Academy
+# and SoF II SP configs from 2026-10-02, and neither binary has that cvar
+# (.124's Jedi Academy soak, 2026-12-05, logged "...using
+# GL_EXT_texture_compression_s3tc" under the preset's "0").
+#  * Quake III 1.32c, SoF II MP, RtCW SP + MP: r_ext_compressed_textures
+#    (ARCHIVE|LATCH; quake3.exe registers it "0", sof2mp.exe, WolfSP.exe and
+#    WolfMP.exe "1").
+#  * Jedi Academy SP + MP: Raven's spelling, r_ext_compress_textures (default
+#    "1"); jasp.exe/jamp.exe have no r_ext_compressed_textures.
+#  * SoF II SP (SoF2.exe): no switch at all. An image the engine marks
+#    compressible is uploaded in r_tf_solid_compressed / r_tf_alpha_compressed,
+#    and those default to the UNcompressed GL_SOLID_FORMAT / GL_ALPHA_FORMAT.
+#    They get SoF II MP's own defaults; our ICD stores DXT5 as FXT1 as well.
+#    The value is the canonical name in SoF2.exe's format table, the one the
+#    engine writes back (it needs ARB_texture_compression and
+#    EXT_texture_compression_s3tc, which our ICD lists), so a tuned file stays
+#    tuned.
+# A None value REMOVES a line: the names an engine does not have, left in its
+# config by the old preset (and by v56k_bench's misspelled fleetres.cfg line).
+TC_ID = {"r_ext_compressed_textures": "1"}
+TC_Q3 = {**TC_ID, "r_ext_compress_textures": None}
+TC_RAVEN = {"r_ext_compress_textures": "1", "r_ext_compressed_textures": None}
+TC_SOF2SP = {"r_tf_solid_compressed": "GL_COMPRESSED_RGBA_DXT5",
+             "r_tf_alpha_compressed": "GL_COMPRESSED_RGBA_DXT5",
+             "r_ext_compressed_textures": None}
 
 # Tribes 2 (Torque) profiles the renderer the same way: a renderer string it
 # has not seen re-applies its defaults - found at 800x600x16, vertex lighting,
@@ -70,13 +116,13 @@ TUNING = [
     (rf"{G}\SiNGold\base\players\blade\config.cfg", Q2),
     (rf"{G}\SiNGold\2015\players\blade\config.cfg", Q2),
     (rf"{G}\SoldierOfFortune\user\config.cfg", {"gl_texturemode": TRILINEAR}),
-    (rf"{G}\Quake3-TeamArena\baseq3\q3config.cfg", Q3HQ),
-    (rf"{G}\JediAcademy\base\jaconfig.cfg", Q3HQ),
-    (rf"{G}\JediAcademy\base\jampconfig.cfg", Q3HQ),
-    (rf"{G}\SoldierOfFortune2\base\sof2sp.cfg", Q3HQ),
-    (rf"{G}\SoldierOfFortune2\base\mp\sof2mp.cfg", Q3HQ),
-    (rf"{G}\ReturnToCastleWolfenstein\main\wolfconfig.cfg", Q3HQ),
-    (rf"{G}\ReturnToCastleWolfenstein\main\wolfconfig_mp.cfg", Q3HQ),
+    (rf"{G}\Quake3-TeamArena\baseq3\q3config.cfg", {**Q3HQ, **TC_Q3}),
+    (rf"{G}\JediAcademy\base\jaconfig.cfg", {**Q3HQ, **TC_RAVEN}),
+    (rf"{G}\JediAcademy\base\jampconfig.cfg", {**Q3HQ, **TC_RAVEN}),
+    (rf"{G}\SoldierOfFortune2\base\sof2sp.cfg", {**Q3HQ, **TC_SOF2SP}),
+    (rf"{G}\SoldierOfFortune2\base\mp\sof2mp.cfg", {**Q3HQ, **TC_ID}),
+    (rf"{G}\ReturnToCastleWolfenstein\main\wolfconfig.cfg", {**Q3HQ, **TC_ID}),
+    (rf"{G}\ReturnToCastleWolfenstein\main\wolfconfig_mp.cfg", {**Q3HQ, **TC_ID}),
 ]
 
 
@@ -148,7 +194,10 @@ def set_torque(text, wanted):
 def set_cvars(text, wanted):
     """Return (new_text, changes). A cvar line keeps its own verb (seta/set);
     a missing cvar is appended as `seta` (`set` in a file that never uses
-    seta - Quake II's config.cfg)."""
+    seta - Quake II's config.cfg). A value of None REMOVES every line that
+    sets the cvar, line ending and all - for a name the engine does not have,
+    which an earlier preset wrote and the engine keeps writing back (a `seta`
+    of an unknown name makes an archived user cvar)."""
     changes = []
     out = text
     verb_default = "seta" if re.search(r"(?m)^\s*seta\s", text) else "set"
@@ -159,6 +208,15 @@ def set_cvars(text, wanted):
         pat = re.compile(r'(?im)^([ \t]*)(seta|set)([ \t]+)' + re.escape(name) +
                          r'([ \t]+)"?([^"\r\n]*?)"?[ \t]*(?=\r?$)')
         m = pat.search(out)
+        if value is None:
+            # the whole name: r_ext_compress_textures must never take
+            # r_ext_compressed_textures with it, or the reverse
+            gone, n = re.subn(r'(?im)^[ \t]*(?:seta|set)[ \t]+' + re.escape(name) +
+                              r'(?:[ \t][^\r\n]*)?(?:\r?\n|\Z)', "", out)
+            if n:
+                changes.append((name, m.group(5) if m else "", None))
+                out = gone
+            continue
         if m:
             if m.group(5) == value:
                 continue
@@ -221,7 +279,7 @@ async def amain(args):
             print(f"  ok {path}: 0 changed")
             continue
         for name, old, value in changes:
-            print(f"  ~~ {path}: {name} {old!r} -> {value!r}")
+            print(f"  ~~ {path}: {name} {old!r} -> {'(line removed)' if value is None else repr(value)}")
         if args.dry_run:
             continue
         bak = path + ".pretune"
