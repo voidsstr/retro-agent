@@ -2122,7 +2122,8 @@ def test_doom3_runs_the_cached_timedemo_on_our_system_icd():
     for need in ("+set r_mode -1", "+set r_customWidth 1024", "+set r_customHeight 768",
                  "+set r_fullscreen 1", "+set r_swapInterval 0", "+set logFile 2"):
         assert need in line, need
-    assert line.endswith("+timedemo demo1 usecache"), "the cached run, last, so it starts after the spec"
+    assert line.endswith("+gfxInfo +timedemo demo1 usecache"), \
+        "gfxInfo names the ICD build in the log; the cached run last, so it starts after the spec"
     assert line.index("+set com_machineSpec 0") < line.index("+execMachineSpec") < line.index("+timedemo")
     # 32-bit only (8-bit stencil for the shadow volumes): a 16-bit cell is refused, not mislabelled
     assert d.supports(1024, 768, 16) and d.supports(1024, 768, 32) is None

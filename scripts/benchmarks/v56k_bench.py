@@ -711,7 +711,9 @@ class Doom3:
     """DOOM 3 1.3 (the official id patch - its DOOM3.exe has no SafeDisc), the
     industry-standard `timedemo demo1 usecache`: demo1 played once untimed to
     precache every image and model ("Precaching...", #str_04852), then again
-    timed - the run HardOCP and the 2004-05 reviews reported. The engine prints
+    timed - the run HardOCP and the 2004-05 reviews reported. `+gfxInfo` runs
+    first: id Tech 4 prints no GL strings at start-up, and without them no row
+    can show which ICD build drew it (the first run read 'driver-mismatch'). The engine prints
     "N frames rendered in S seconds = F fps" and shows a result box; the runner
     then closes it with WM_CLOSE (graceful_kill), which id Tech 4 turns into a
     clean quit.
@@ -776,7 +778,7 @@ class Doom3:
         lines += [
             f'cd /d "{self.root}"',
             (f'{self.exe} +set fs_basepath "{self.root}" +set fs_savepath "{self.root}" +set logFile 2 '
-             f'{self.setargs(w, h, depth)}{cvar_args(getattr(self, "cvars", None))} +timedemo demo1 usecache'),
+             f'{self.setargs(w, h, depth)}{cvar_args(getattr(self, "cvars", None))} +gfxInfo +timedemo demo1 usecache'),
         ]
         return "\r\n".join(lines) + "\r\n"
 
