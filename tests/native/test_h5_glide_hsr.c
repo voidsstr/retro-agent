@@ -12,9 +12,15 @@
  * written a single pixel. It is checked against a brute-force per-pixel model
  * of the chip that sits at the very edge of every assumption ghsr.h makes
  * (M1-M5 in its header):
- *   - samples at (X + 0.5 + jx, Y + 0.5 + jy), |j| = up to GHSR_JIT;
- *   - every vertex coordinate snapped by up to GHSR_SNAP (round, floor, ceil
- *     or a random move), the depth plane through the SNAPPED vertices;
+ *   - samples at (X + 0.5 + jx, Y + 0.5 + jy), |j| = up to GHSR_JIT - or a
+ *     STALE aaCtrl left by a killed AA client: four SLI chips, each drawing
+ *     its band of scan lines at its own offset, from Glide's own jitter rows
+ *     (the 2x/4x/8x words traced on .124: up to 14/16 px);
+ *   - every vertex coordinate snapped by up to GHSR_SNAP (round, floor, ceil,
+ *     a random move or the full allowance), the depth plane through the
+ *     SNAPPED vertices;
+ *   - occluder edges placed just past the culler's own limit beside interior
+ *     tile boundaries, where its margins are thinnest;
  *   - every written depth pushed UP by the whole model error, every possible
  *     fragment of a dropped primitive pushed DOWN by it (computed here from
  *     the model's formula, independently of the culler's struct);
@@ -34,12 +40,22 @@
  *     no invariant breach - for 16/24-bit depth, both origins, LESS and
  *     LEQUAL, independent triangles, strips and fans;
  * (b) it DOES drop: fully hidden triangles, quads and fans behind a
- *     full-screen occluder, at the screen border too; the random scenes drop
- *     thousands; level 1 skips small primitives;
+ *     full-screen occluder, at the screen border too when the occluder reaches
+ *     past the edge (one clipped exactly to the screen bounds no border tile:
+ *     a stale aaCtrl can put a border sample outside it); the random scenes
+ *     drop hundreds; level 1 skips small primitives;
  * (c) level 0 does nothing: no drop, no record, no counter moves;
+ * (d) the review of 2026-12-15: the first build's GHSR_JIT (0.25) claimed to
+ *     cover a stale aaCtrl and did not - the stale_aactrl_* tests (Glide's
+ *     rows rebuilt from the h3defs.h strings and matched to the aaCtrl words
+ *     traced on .124, the review's dropped-but-visible triangle, the screen
+ *     edge under every traced row, every recorded tile of thousands of 1024x768
+ *     occluders at +-14/16 px x 64 extreme snaps, random scenes with per-chip
+ *     stale offsets at levels 1-3) fail against that build and pass now;
  * and the checker has teeth: a model pushed past the culler's assumptions
- * (more jitter, a bigger snap), a culler with its error margin removed, and a
- * harness that forgets the clear reset are each caught.
+ * (more jitter, per-chip offsets past the tolerance, a bigger snap), a culler
+ * with its error margin removed, and a harness that forgets the clear reset
+ * are each caught.
  */
 #include "munit.h"
 #include <stdlib.h>
@@ -69,16 +85,21 @@ static int irand(int n) { return (int)(rnd() % (unsigned long long)n); }
 static double frange(double a, double b) { return a + (b - a) * frand(); }
 
 /* ---- the simulated chip -------------------------------------------------- */
-#define SIM_MAXW 160
-#define SIM_MAXH 120
+#define SIM_MAXW 256               /* the random scenes stay within 160x120 */
+#define SIM_MAXH 192
 #define VF 4                       /* floats a vertex */
 
 typedef struct {
     int W, H, lowerLeft, is32, mirror, aoff;
     double zMax, eAbs, eStep;      /* the model's error constants, stated here */
-    double jx, jy;                 /* sample offsets around X + 0.5 */
+    double jx, jy;                 /* sample offsets around X + 0.5 (nb == 0) */
+    int nb, bandH;                 /* nb > 0: a STALE aaCtrl (ghsr.h M1) - row m is
+                                      drawn by SLI chip ((m + 1) / bandH) % nb, at
+                                      that chip's own offset */
+    double bjx[4], bjy[4];
     double snap;                   /* the setup unit's largest vertex move */
-    int snapMode;                  /* 0 exact 1 round 2 floor 3 ceil 4 random */
+    int snapMode;                  /* 0 exact 1 round 2 floor 3 ceil 4 random
+                                      5 every coordinate + snap (the full allowance) */
     int fillRule;                  /* drawn triangles: 0 an edge sample is never drawn,
                                       1 top-left (watertight: ghsr.h M6) */
     unsigned clipLR, clipBT;
@@ -141,8 +162,15 @@ static void hwclip(const chip_t *c, int *x0, int *x1, int *y0, int *y1)
     *y1 = cy1;
 }
 
-static double sx_of(const chip_t *c, int X) { return X + 0.5 + c->jx; }
-static double sy_of(const chip_t *c, int m) { return m + 0.5 + c->jy; }
+static int band_of(const chip_t *c, int m) { return ((m + 1) / c->bandH) % c->nb; }
+static double sx_of(const chip_t *c, int X, int m)
+{
+    return X + 0.5 + (c->nb ? c->bjx[band_of(c, m)] : c->jx);
+}
+static double sy_of(const chip_t *c, int m)
+{
+    return m + 0.5 + (c->nb ? c->bjy[band_of(c, m)] : c->jy);
+}
 
 static void regs_of(const chip_t *c, ghsr_regs *r)
 {
@@ -216,6 +244,7 @@ static double snapv(const chip_t *c, double v)
     case 1: return floor(v / q + 0.5) * q;
     case 2: return floor(v / q) * q;
     case 3: return ceil(v / q) * q;
+    case 5: return v + c->snap;
     default: {
         union { double d; unsigned long long u; } b;
         unsigned long long h;
@@ -322,7 +351,7 @@ static void chip_draw(chip_t *c, const tri_t *t)
         double py = sy_of(c, m);
         if (py < ymin - 1 || py > ymax + 1) continue;
         for (X = x0; X < x1; X++) {
-            double px = sx_of(c, X), p;
+            double px = sx_of(c, X, m), p;
             long long f, *zp;
             if (px < xmin - 1 || px > xmax + 1) continue;
             {
@@ -395,7 +424,7 @@ static int could_write(chip_t *c, const tri_t *t)
         double py = sy_of(c, m);
         if (py < ymin - c->snap - 1e-9 || py > ymax + c->snap + 1e-9) continue;
         for (X = x0; X < x1; X++) {
-            double px = sx_of(c, X);
+            double px = sx_of(c, X, m);
             long long st;
             if (px < xmin - c->snap - 1e-9 || px > xmax + c->snap + 1e-9) continue;
             if (edgef(t->x[0], t->y[0], t->x[1], t->y[1], px, py, s) < -eta * len[0] - 1e-9 ||
@@ -692,6 +721,34 @@ static void gen_big_occluder(void)
     }
 }
 
+/* A triangle whose one edge runs along an interior tile boundary JUST past the
+ * culler's own limit for the tiles beside it (their sample rectangle grown by
+ * GHSR_JIT, plus GHSR_ETA and GHSR_EPS_XY) and whose apex sits in the guard
+ * band beyond them, so it bounds that column (or row) of tiles only when every
+ * sample the model allows is inside it: where a model past the jitter or the
+ * snap allowance shows, and where the culler's margins are thinnest. */
+static void gen_margin_occluder(void)
+{
+    const double lim = GHSR_JIT + GHSR_ETA + GHSR_EPS_XY + frange(1e-3, 0.5) * (irand(4) ? 1.0 : 0.05);
+    const int vert = irand(2), len = vert ? C.W : C.H, other = vert ? C.H : C.W;
+    const int n = len >> GHSR_TILE_SHIFT;
+    const double k = (double)(GHSR_TILE * (1 + irand(n > 1 ? n - 1 : 1)));
+    double zb = zpick(0.02, 0.45), dz = C.zMax * frange(0, 0.02), e, apex;
+    float *v = VB;
+    int i;
+
+    if (irand(2)) { e = k - 0.5 + lim; apex = -60.0; }        /* the tiles before k */
+    else { e = k + 0.5 - lim; apex = len + 60.0; }            /* the tiles from k on */
+    for (i = 0; i < 3; i++) {
+        const double along = i == 0 ? -60.0 : i == 1 ? other + 60.0 : other * 0.5;
+        const double across = i < 2 ? e : apex;
+        if (vert) put_vtx(v + i * VF, across, along, zb + frange(0, dz));
+        else put_vtx(v + i * VF, along, across, zb + frange(0, dz));
+    }
+    if (irand(2)) submit_tri(v, v + VF, v + 2 * VF);
+    else submit_tri(v + VF, v, v + 2 * VF);                    /* the other winding */
+}
+
 static void gen_tri(int kind)
 {
     double cx = frange(-10, C.W + 10), cy = frange(-10, C.H + 10), r, z0, zs;
@@ -800,7 +857,195 @@ static void state_change(void)
     validate();
 }
 
-typedef struct { double jit, snap; int skipClearReset, mutateErr, fill; } run_opts;
+/* ---- a stale aaCtrl (ghsr.h M1) -----------------------------------------------
+ * aaCtrl's primary X/Y fields (3.4 two's complement, 1/16 px) are added to
+ * every vertex whether or not AA is on, a non-AA open never writes aaCtrl, and
+ * a KILLED AA client leaves its jitter row on every chip - in SLI each chip
+ * draws its own scan lines at its own offset. These are Glide's own values:
+ * every jitter string of h3defs.h, the rows gpci.c builds from them for a
+ * four-chip board (7/8/9 with FX_GLIDE_AA_SAMPLE set, 10/11/12 without: the
+ * 2x/4x/8x sessions .124 really runs), and the aaCtrl words .124's Glide
+ * wrote for 10/11/12 (traced). tests/python/test_h5_glide_hsr.py checks the
+ * strings against h3defs.h, the rows against gpci.c and the words against
+ * the traces in voodoo-cleanroom/vcr-kmd/evidence/glidelab/aa_vendor_0930. */
+typedef struct { const char *name, *val; } aa_str_t;
+static const aa_str_t AA_STR[] = {
+    { "PRIBUFVTXOFFX_2SMPL_DEF", "-0.750" },
+    { "PRIBUFVTXOFFX_4SMPL_CHP0_DEF", "-0.625" },
+    { "PRIBUFVTXOFFX_4SMPL_CHP1_DEF", "-0.875" },
+    { "PRIBUFVTXOFFX_8SMPL_CHP0_DEF", "-0.625" },
+    { "PRIBUFVTXOFFX_8SMPL_CHP1_DEF", "-0.125" },
+    { "PRIBUFVTXOFFX_8SMPL_CHP2_DEF", "-0.875" },
+    { "PRIBUFVTXOFFX_8SMPL_CHP3_DEF", "-0.375" },
+    { "PRIBUFVTXOFFX_2SMPL_CORRECT_DEF", "-0.250" },
+    { "PRIBUFVTXOFFX_4SMPL_CHP0_CORRECT_DEF", "-0.125" },
+    { "PRIBUFVTXOFFX_4SMPL_CHP1_CORRECT_DEF", "-0.375" },
+    { "PRIBUFVTXOFFX_8SMPL_CHP0_CORRECT_DEF", "-0.125" },
+    { "PRIBUFVTXOFFX_8SMPL_CHP1_CORRECT_DEF", "-0.375" },
+    { "PRIBUFVTXOFFX_8SMPL_CHP2_CORRECT_DEF", "0.375" },
+    { "PRIBUFVTXOFFX_8SMPL_CHP3_CORRECT_DEF", "0.125" },
+    { "PRIBUFVTXOFFY_2SMPL_DEF", "-0.750" },
+    { "PRIBUFVTXOFFY_4SMPL_CHP0_DEF", "-0.875" },
+    { "PRIBUFVTXOFFY_4SMPL_CHP1_DEF", "-0.375" },
+    { "PRIBUFVTXOFFY_8SMPL_CHP0_DEF", "-0.875" },
+    { "PRIBUFVTXOFFY_8SMPL_CHP1_DEF", "-0.625" },
+    { "PRIBUFVTXOFFY_8SMPL_CHP2_DEF", "-0.375" },
+    { "PRIBUFVTXOFFY_8SMPL_CHP3_DEF", "-0.125" },
+    { "PRIBUFVTXOFFY_2SMPL_CORRECT_DEF", "-0.250" },
+    { "PRIBUFVTXOFFY_4SMPL_CHP0_CORRECT_DEF", "-0.375" },
+    { "PRIBUFVTXOFFY_4SMPL_CHP1_CORRECT_DEF", "0.125" },
+    { "PRIBUFVTXOFFY_8SMPL_CHP0_CORRECT_DEF", "-0.375" },
+    { "PRIBUFVTXOFFY_8SMPL_CHP1_CORRECT_DEF", "0.125" },
+    { "PRIBUFVTXOFFY_8SMPL_CHP2_CORRECT_DEF", "-0.125" },
+    { "PRIBUFVTXOFFY_8SMPL_CHP3_CORRECT_DEF", "0.375" },
+    { "SECBUFVTXOFFX_2SMPL_DEF", "-0.250" },
+    { "SECBUFVTXOFFX_4SMPL_CHP0_DEF", "-0.125" },
+    { "SECBUFVTXOFFX_4SMPL_CHP1_DEF", "-0.375" },
+    { "SECBUFVTXOFFX_8SMPL_CHP0_DEF", "-0.75" },
+    { "SECBUFVTXOFFX_8SMPL_CHP1_DEF", "-0.375" },
+    { "SECBUFVTXOFFX_8SMPL_CHP2_DEF", "-0.25" },
+    { "SECBUFVTXOFFX_8SMPL_CHP3_DEF", "-0.625" },
+    { "SECBUFVTXOFFX_2SMPL_CORRECT_DEF", "0.250" },
+    { "SECBUFVTXOFFX_4SMPL_CHP0_CORRECT_DEF", "0.375" },
+    { "SECBUFVTXOFFX_4SMPL_CHP1_CORRECT_DEF", "0.125" },
+    { "SECBUFVTXOFFX_8SMPL_CHP0_CORRECT_DEF", "-0.25" },
+    { "SECBUFVTXOFFX_8SMPL_CHP1_CORRECT_DEF", "-0.125" },
+    { "SECBUFVTXOFFX_8SMPL_CHP2_CORRECT_DEF", "0.125" },
+    { "SECBUFVTXOFFX_8SMPL_CHP3_CORRECT_DEF", "0.25" },
+    { "SECBUFVTXOFFY_2SMPL_DEF", "-0.250" },
+    { "SECBUFVTXOFFY_4SMPL_CHP0_DEF", "-0.625" },
+    { "SECBUFVTXOFFY_4SMPL_CHP1_DEF", "-0.125" },
+    { "SECBUFVTXOFFY_8SMPL_CHP0_DEF", "-0.625" },
+    { "SECBUFVTXOFFY_8SMPL_CHP1_DEF", "-0.75" },
+    { "SECBUFVTXOFFY_8SMPL_CHP2_DEF", "-0.375" },
+    { "SECBUFVTXOFFY_8SMPL_CHP3_DEF", "-0.25" },
+    { "SECBUFVTXOFFY_2SMPL_CORRECT_DEF", "0.250" },
+    { "SECBUFVTXOFFY_4SMPL_CHP0_CORRECT_DEF", "-0.125" },
+    { "SECBUFVTXOFFY_4SMPL_CHP1_CORRECT_DEF", "0.375" },
+    { "SECBUFVTXOFFY_8SMPL_CHP0_CORRECT_DEF", "-0.125" },
+    { "SECBUFVTXOFFY_8SMPL_CHP1_CORRECT_DEF", "0.25" },
+    { "SECBUFVTXOFFY_8SMPL_CHP2_CORRECT_DEF", "-0.25" },
+    { "SECBUFVTXOFFY_8SMPL_CHP3_CORRECT_DEF", "0.125" },
+};
+#define AA_NSTR ((int)(sizeof(AA_STR) / sizeof(AA_STR[0])))
+
+/* gpci.c's aaXOffset/aaYOffset rows for four chips; twoPerChip = the shape
+ * keeps two samples a chip, so _grAAOffsetValue sets AA_ENABLE (bit 28) */
+typedef struct { int row, twoPerChip; const char *x[8], *y[8]; } aa_row_t;
+#define AA_P(s) "PRIBUFVTXOFF" s
+#define AA_S(s) "SECBUFVTXOFF" s
+static const aa_row_t AA_ROWS[] = {
+    { 7, 0, { AA_P("X_2SMPL_DEF"), AA_S("X_2SMPL_DEF"), AA_S("X_2SMPL_DEF"), AA_P("X_2SMPL_DEF"),
+              AA_P("X_2SMPL_DEF"), AA_S("X_2SMPL_DEF"), AA_S("X_2SMPL_DEF"), AA_P("X_2SMPL_DEF") },
+            { AA_P("Y_2SMPL_DEF"), AA_S("Y_2SMPL_DEF"), AA_S("Y_2SMPL_DEF"), AA_P("Y_2SMPL_DEF"),
+              AA_P("Y_2SMPL_DEF"), AA_S("Y_2SMPL_DEF"), AA_S("Y_2SMPL_DEF"), AA_P("Y_2SMPL_DEF") } },
+    { 8, 0, { AA_P("X_4SMPL_CHP0_DEF"), AA_P("X_4SMPL_CHP1_DEF"), AA_S("X_4SMPL_CHP0_DEF"),
+              AA_S("X_4SMPL_CHP1_DEF"), AA_P("X_4SMPL_CHP1_DEF"), AA_P("X_4SMPL_CHP0_DEF"),
+              AA_S("X_4SMPL_CHP1_DEF"), AA_S("X_4SMPL_CHP0_DEF") },
+            { AA_P("Y_4SMPL_CHP0_DEF"), AA_P("Y_4SMPL_CHP1_DEF"), AA_S("Y_4SMPL_CHP0_DEF"),
+              AA_S("Y_4SMPL_CHP1_DEF"), AA_P("Y_4SMPL_CHP1_DEF"), AA_P("Y_4SMPL_CHP0_DEF"),
+              AA_S("Y_4SMPL_CHP1_DEF"), AA_S("Y_4SMPL_CHP0_DEF") } },
+    { 9, 1, { AA_P("X_8SMPL_CHP0_DEF"), AA_S("X_8SMPL_CHP0_DEF"), AA_P("X_8SMPL_CHP1_DEF"),
+              AA_S("X_8SMPL_CHP1_DEF"), AA_P("X_8SMPL_CHP2_DEF"), AA_S("X_8SMPL_CHP2_DEF"),
+              AA_P("X_8SMPL_CHP3_DEF"), AA_S("X_8SMPL_CHP3_DEF") },
+            { AA_P("Y_8SMPL_CHP0_DEF"), AA_S("Y_8SMPL_CHP0_DEF"), AA_P("Y_8SMPL_CHP1_DEF"),
+              AA_S("Y_8SMPL_CHP1_DEF"), AA_P("Y_8SMPL_CHP2_DEF"), AA_S("Y_8SMPL_CHP2_DEF"),
+              AA_P("Y_8SMPL_CHP3_DEF"), AA_S("Y_8SMPL_CHP3_DEF") } },
+    { 10, 0, { AA_P("X_2SMPL_CORRECT_DEF"), AA_S("X_2SMPL_CORRECT_DEF"), AA_S("X_2SMPL_CORRECT_DEF"),
+               AA_P("X_2SMPL_CORRECT_DEF"), AA_P("X_2SMPL_CORRECT_DEF"), AA_S("X_2SMPL_CORRECT_DEF"),
+               AA_S("X_2SMPL_CORRECT_DEF"), AA_P("X_2SMPL_CORRECT_DEF") },
+             { AA_P("Y_2SMPL_CORRECT_DEF"), AA_S("Y_2SMPL_CORRECT_DEF"), AA_S("Y_2SMPL_CORRECT_DEF"),
+               AA_P("Y_2SMPL_CORRECT_DEF"), AA_P("Y_2SMPL_CORRECT_DEF"), AA_S("Y_2SMPL_CORRECT_DEF"),
+               AA_S("Y_2SMPL_CORRECT_DEF"), AA_P("Y_2SMPL_CORRECT_DEF") } },
+    { 11, 0, { AA_P("X_4SMPL_CHP0_CORRECT_DEF"), AA_P("X_4SMPL_CHP1_CORRECT_DEF"),
+               AA_S("X_4SMPL_CHP1_CORRECT_DEF"), AA_S("X_4SMPL_CHP0_CORRECT_DEF"),
+               AA_P("X_4SMPL_CHP1_CORRECT_DEF"), AA_P("X_4SMPL_CHP0_CORRECT_DEF"),
+               AA_S("X_4SMPL_CHP0_CORRECT_DEF"), AA_S("X_4SMPL_CHP1_CORRECT_DEF") },
+             { AA_P("Y_4SMPL_CHP0_CORRECT_DEF"), AA_P("Y_4SMPL_CHP1_CORRECT_DEF"),
+               AA_S("Y_4SMPL_CHP1_CORRECT_DEF"), AA_S("Y_4SMPL_CHP0_CORRECT_DEF"),
+               AA_P("Y_4SMPL_CHP1_CORRECT_DEF"), AA_P("Y_4SMPL_CHP0_CORRECT_DEF"),
+               AA_S("Y_4SMPL_CHP0_CORRECT_DEF"), AA_S("Y_4SMPL_CHP1_CORRECT_DEF") } },
+    { 12, 1, { AA_P("X_8SMPL_CHP0_CORRECT_DEF"), AA_S("X_8SMPL_CHP0_CORRECT_DEF"),
+               AA_P("X_8SMPL_CHP1_CORRECT_DEF"), AA_S("X_8SMPL_CHP1_CORRECT_DEF"),
+               AA_P("X_8SMPL_CHP2_CORRECT_DEF"), AA_S("X_8SMPL_CHP2_CORRECT_DEF"),
+               AA_P("X_8SMPL_CHP3_CORRECT_DEF"), AA_S("X_8SMPL_CHP3_CORRECT_DEF") },
+             { AA_P("Y_8SMPL_CHP0_CORRECT_DEF"), AA_S("Y_8SMPL_CHP0_CORRECT_DEF"),
+               AA_P("Y_8SMPL_CHP1_CORRECT_DEF"), AA_S("Y_8SMPL_CHP1_CORRECT_DEF"),
+               AA_P("Y_8SMPL_CHP2_CORRECT_DEF"), AA_S("Y_8SMPL_CHP2_CORRECT_DEF"),
+               AA_P("Y_8SMPL_CHP3_CORRECT_DEF"), AA_S("Y_8SMPL_CHP3_CORRECT_DEF") } },
+};
+#define AA_NROWS ((int)(sizeof(AA_ROWS) / sizeof(AA_ROWS[0])))
+
+/* what .124's Glide wrote, chip 0..3 (FX_GLIDE_TRACE=2 "aaCtrl: fifo write
+ * (reg=chip)"): q2aa3.trace.gz 2x, q2aa4x.trace.gz 4x, run8x_readen/
+ * q2aa8x2.trace 8x - sampleOffsetIndex 10, 11, 12 */
+static const struct { int row; unsigned w[4]; } AA_TRACED[] = {
+    { 10, { 0x01830204u, 0x0081060cu, 0x01830204u, 0x0081060cu } },
+    { 11, { 0x01408106u, 0x00c3870au, 0x00418502u, 0x01c2830eu } },
+    { 12, { 0x10c10106u, 0x11818502u, 0x1082830eu, 0x1143070au } },
+};
+
+/* the largest vertex offset any of it can leave: 14/16 px (computed and
+ * pinned by stale_aactrl_rows_match_the_traces_and_fit_the_tolerance) */
+#define AA_STALE_MAX (14.0 / 16.0)
+
+/* gpci.c GLIDE_34GETENV of a string: ((signed char)(atof(s) * 16.0f) + 8) & 0x7f */
+static unsigned aa_field(const char *name)
+{
+    int i;
+    for (i = 0; i < AA_NSTR; i++)
+        if (!strcmp(AA_STR[i].name, name))
+            return (unsigned)(((signed char)(atof(AA_STR[i].val) * 16.0f) + 8) & 0x7f);
+    CHECK(0, "a jitter row names a string the table lacks");
+    return 0;
+}
+
+/* a 7-bit 3.4 field as pixels */
+static double aa_px(unsigned f)
+{
+    int v = (int)(f & 0x7f);
+    return (v & 0x40 ? v - 0x80 : v) / 16.0;
+}
+
+/* _grAAOffsetValue's aaCtrl word for one chip of a row */
+static unsigned aa_word(const aa_row_t *r, int chip)
+{
+    return aa_field(r->x[chip * 2]) | aa_field(r->y[chip * 2]) << 7 |
+           aa_field(r->x[chip * 2 + 1]) << 14 | aa_field(r->y[chip * 2 + 1]) << 21 |
+           (r->twoPerChip ? 1u << 28 : 0u);
+}
+
+/* The model chip with a stale aaCtrl: four SLI chips, each drawing its band of
+ * scan lines at its own primary offset. The chip ADDS the offset to every
+ * vertex, so the sample moves by minus it; the sign is also flipped at random
+ * (the y offset is applied before or after the lower-left origin's mirror -
+ * unproven - and a symmetric tolerance must hold either way).
+ *   kind 0: one of Glide's rows 7-12 (a killed 2x/4x/8x client)
+ *   kind 1: any 3.4 values up to AA_STALE_MAX (any board, any row)
+ *   kind 2: any values up to `lim` (the checker's mutants) */
+static void set_stale(chip_t *c, int kind, double lim)
+{
+    const aa_row_t *r = &AA_ROWS[irand(AA_NROWS)];
+    double sx = irand(2) ? -1.0 : 1.0, sy = irand(2) ? -1.0 : 1.0;
+    int k;
+
+    c->nb = 4;
+    c->bandH = 1 << irand(6);
+    for (k = 0; k < 4; k++) {
+        if (kind == 0) {
+            c->bjx[k] = sx * aa_px(aa_field(r->x[k * 2]));
+            c->bjy[k] = sy * aa_px(aa_field(r->y[k * 2]));
+        } else if (kind == 1) {
+            c->bjx[k] = (irand(29) - 14) / 16.0;
+            c->bjy[k] = (irand(29) - 14) / 16.0;
+        } else {
+            c->bjx[k] = irand(3) ? frange(-lim, lim) : (irand(2) ? lim : -lim);
+            c->bjy[k] = irand(3) ? frange(-lim, lim) : (irand(2) ? lim : -lim);
+        }
+    }
+}
+
+typedef struct { double jit, snap; int skipClearReset, mutateErr, fill, stale; } run_opts;
 
 static void scene(const run_opts *o)
 {
@@ -816,6 +1061,11 @@ static void scene(const run_opts *o)
     C.aoff = C.lowerLeft ? irand(3) - 1 : 0;
     C.jx = irand(4) == 0 ? (irand(2) ? o->jit : -o->jit) : irand(3) == 0 ? 0.0 : frange(-o->jit, o->jit);
     C.jy = irand(4) == 0 ? (irand(2) ? o->jit : -o->jit) : irand(3) == 0 ? 0.0 : frange(-o->jit, o->jit);
+    C.nb = 0;
+    if (o->stale == 1)
+        set_stale(&C, irand(3) ? 0 : 1, 0.0);       /* Glide's own rows, or any 3.4 value */
+    else if (o->stale == 2)
+        set_stale(&C, 2, o->jit);                   /* per chip, anything up to o->jit */
     C.fillRule = o->fill >= 0 ? o->fill : irand(2);
     C.snap = o->snap;
     C.snapMode = o->snap > GHSR_SNAP ? 4 : irand(5);   /* a mutant snap moves every vertex */
@@ -843,6 +1093,7 @@ static void scene(const run_opts *o)
         if (r < 6) gen_big_occluder();
         else if (r < 10) gen_huge_tri();
         else if (r < 14) gen_pair();
+        else if (r < 19) gen_margin_occluder();
         else if (r < 30) gen_tri(irand(4));
         else if (r < 42) gen_close_behind();
         else if (r < 60) gen_into_bounded();
@@ -972,25 +1223,39 @@ TEST(checker_catches_pairs_on_a_chip_that_is_not_watertight)
 }
 
 
+#define MUT_JIT  (GHSR_JIT + 0.75)
+#define MUT_SNAP 2.0
+
 TEST(checker_catches_a_model_past_the_jitter_tolerance)
 {
-    run_opts o = { 0.75, GHSR_SNAP, 0, 0, -1 };
+    run_opts o = { MUT_JIT, GHSR_SNAP, 0, 0, -1 };
     T.quiet = 1;
     run_scenes(400, &o, 2, 0x1234567887654321ull);
     T.quiet = 0;
-    printf("        jitter 0.75 (> %.2f): %lld violations, %lld invariant breaches\n",
-           GHSR_JIT, T.violations, T.invBreaches);
+    printf("        jitter %.2f (> %.2f): %lld violations, %lld invariant breaches\n",
+           MUT_JIT, GHSR_JIT, T.violations, T.invBreaches);
     CHECK(T.violations + T.invBreaches > 0, "samples moved past GHSR_JIT are caught");
+}
+
+TEST(checker_catches_a_stale_aactrl_past_the_tolerance)
+{
+    run_opts o = { MUT_JIT, GHSR_SNAP, 0, 0, -1, 2 };  /* every SLI chip its own offset */
+    T.quiet = 1;
+    run_scenes(400, &o, 2, 0x0ff5e7a11c0ffee5ull);
+    T.quiet = 0;
+    printf("        per-chip offsets to %.2f (> %.2f): %lld violations, %lld invariant breaches\n",
+           MUT_JIT, GHSR_JIT, T.violations, T.invBreaches);
+    CHECK(T.violations + T.invBreaches > 0, "per-chip offsets past GHSR_JIT are caught");
 }
 
 TEST(checker_catches_a_model_past_the_snap)
 {
-    run_opts o = { GHSR_JIT, 1.0, 0, 0, -1 };
+    run_opts o = { GHSR_JIT, MUT_SNAP, 0, 0, -1 };
     T.quiet = 1;
     run_scenes(500, &o, 2, 0x2468ace013579bdfull);
     T.quiet = 0;
-    printf("        snap 1.0 (> %.3f): %lld violations, %lld invariant breaches\n",
-           GHSR_SNAP, T.violations, T.invBreaches);
+    printf("        snap %.1f (> %.3f): %lld violations, %lld invariant breaches\n",
+           MUT_SNAP, GHSR_SNAP, T.violations, T.invBreaches);
     CHECK(T.violations + T.invBreaches > 0, "a snap bigger than GHSR_SNAP is caught");
 }
 
@@ -1018,10 +1283,10 @@ TEST(checker_catches_a_missing_clear_reset)
 
 /* ---- (b) deterministic: it does drop what is hidden ------------------------------ */
 
-static void det_setup(int lowerLeft, int is32, int level)
+static void det_setup_wh(int lowerLeft, int is32, int level, int w, int h)
 {
     memset(&C, 0, sizeof(C));
-    C.W = 128; C.H = 96;
+    C.W = w; C.H = h;
     C.lowerLeft = lowerLeft;
     C.is32 = is32;
     C.zoffBytes = 8;
@@ -1039,17 +1304,38 @@ static void det_setup(int lowerLeft, int is32, int level)
     ghsr_reset(&Hs, GHSR_WHY_CLEAR);
 }
 
-/* the screen exactly, as Mesa's clipper leaves it, two triangles at depth z */
-static void det_occluder(double z)
+static void det_setup(int lowerLeft, int is32, int level) { det_setup_wh(lowerLeft, is32, level, 128, 96); }
+
+/* the frame's clear on the model chip too, for the tests that draw on it
+ * (submit_tri / submit_list) - and a fresh tally */
+static void det_clear(void)
+{
+    int X, m;
+    for (m = -1; m <= C.H; m++)
+        for (X = 0; X < C.W; X++)
+            *zat(&C, X, m) = (long long)C.zMax;
+    ghsr_reset(&Hs, GHSR_WHY_CLEAR);
+    memset(&T, 0, sizeof(T));
+}
+
+/* The screen and a guard band of g pixels each side, two triangles at depth z:
+ * (-g,-g) (W+g,-g) (W+g,H+g) and (-g,-g) (W+g,H+g) (-g,H+g). With g = 0 it is
+ * the screen exactly, as Mesa's clipper leaves it - which bounds no tile on
+ * the screen's border, because a stale aaCtrl may put a border pixel's sample
+ * up to a pixel outside the screen (ghsr.h M1, the stale_aactrl_* tests). */
+#define DET_G 8.0
+static void det_occluder_g(double z, double g)
 {
     float v[4 * VF];
-    put_vtx(v + 0 * VF, 0, 0, z);
-    put_vtx(v + 1 * VF, C.W, 0, z);
-    put_vtx(v + 2 * VF, C.W, C.H, z);
-    put_vtx(v + 3 * VF, 0, C.H, z);
+    put_vtx(v + 0 * VF, -g, -g, z);
+    put_vtx(v + 1 * VF, C.W + g, -g, z);
+    put_vtx(v + 2 * VF, C.W + g, C.H + g, z);
+    put_vtx(v + 3 * VF, -g, C.H + g, z);
     CHECK_EQ_I(ghsr_tri(&Hs, v, v + VF, v + 2 * VF, C.cull, 1), 0);
     CHECK_EQ_I(ghsr_tri(&Hs, v, v + 2 * VF, v + 3 * VF, C.cull, 1), 0);
 }
+
+static void det_occluder(double z) { det_occluder_g(z, DET_G); }
 
 static int det_tri(double x0, double y0, double x1, double y1, double x2, double y2, double z)
 {
@@ -1060,10 +1346,10 @@ static int det_tri(double x0, double y0, double x1, double y1, double x2, double
     return ghsr_tri(&Hs, v, v + VF, v + 2 * VF, C.cull, 1);
 }
 
-/* The screen as Mesa's clipper leaves it, (0,0)-(128,96), drawn as two
- * triangles: T1 (0,0)(W,0)(W,H) bounds tiles (2,0) (3,0) (3,1), T2
- * (0,0)(W,H)(0,H) bounds (0,1) (0,2) (1,2). The six tiles the diagonal crosses
- * are fully inside neither: no single triangle covers them. */
+/* The screen (0,0)-(128,96) with an 8-pixel guard band, drawn as two
+ * triangles: T1 (-8,-8)(W+8,-8)(W+8,H+8) bounds tiles (2,0) (3,0) (3,1), T2
+ * (-8,-8)(W+8,H+8)(-8,H+8) bounds (0,1) (0,2) (1,2). The six tiles the
+ * diagonal crosses are fully inside neither: no single triangle covers them. */
 static int bounded(int tx, int ty) { return Hs.bound[ty * GHSR_MAXT + tx] != GHSR_EMPTY; }
 
 TEST(drops_triangles_behind_a_full_screen_occluder_both_origins_both_depths)
@@ -1081,7 +1367,10 @@ TEST(drops_triangles_behind_a_full_screen_occluder_both_origins_both_depths)
             CHECK(!bounded(0, 0) && !bounded(1, 1) && !bounded(2, 2), "the diagonal's tiles are not");
             CHECK_EQ_I(det_tri(100, 5, 125, 10, 110, 60, 30000 * u), 1);    /* behind, tiles (3,0)(3,1) */
             CHECK_EQ_I(det_tri(126, 1, 127.5, 1, 126, 3, 30000 * u), 1);   /* the screen's corner */
-            CHECK_EQ_I(det_tri(2, 66, 60, 93, 0.5, 95.9, 30000 * u), 1);   /* behind T2, at the edges */
+            /* behind T2, at the edges (the lower-left origin's y clip takes
+             * row 96 as writable: within a pixel of it, nothing is dropped) */
+            CHECK_EQ_I(det_tri(2, 66, 60, 93, 0.5, 95.3, 30000 * u), 1);
+            CHECK_EQ_I(det_tri(2, 66, 60, 93, 0.5, 95.9, 30000 * u), !ll);
             CHECK_EQ_I(det_tri(100, 5, 125, 10, 110, 60, 500 * u), 0);     /* in front */
             CHECK_EQ_I(det_tri(100, 5, 125, 10, 110, 60, 1000 * u + 1), 0);  /* inside the margin */
             CHECK_EQ_I(det_tri(100, 5, 125, 10, 110, 60, 1000 * u + (d32 ? 80 : 12)), 1); /* just past it */
@@ -1101,13 +1390,18 @@ TEST(level3_pairs_bound_the_diagonal)
     CHECK_EQ_I(ghsr_covered(&Hs), 12);
     CHECK_EQ_I(Hs.n.pairRecorded, 1);
     CHECK_EQ_I(det_tri(10, 5, 30, 5, 10, 25, 30000), 1);         /* a diagonal tile: dropped now */
-    CHECK_EQ_I(det_tri(0, 0, 128, 0, 0, 96, 30000), 1);          /* the whole screen */
+    /* the whole screen - all but its edge rows: with the lower-left origin rows
+     * -1 and 96 may be written (ghsr.h M3), and nothing whose samples can
+     * reach them (within GHSR_JIT + GHSR_SNAP of the edge) is dropped */
+    CHECK_EQ_I(det_tri(0, 0.7, 128, 0.7, 0, 95.3, 30000), 1);
+    CHECK_EQ_I(det_tri(0, 0, 128, 0, 0, 96, 30000), 0);
     /* anything between the two halves breaks the pair */
     ghsr_reset(&Hs, GHSR_WHY_CLEAR);
     {
+        const double g = DET_G;
         float v[4 * VF];
-        put_vtx(v + 0 * VF, 0, 0, 1000); put_vtx(v + 1 * VF, C.W, 0, 1000);
-        put_vtx(v + 2 * VF, C.W, C.H, 1000); put_vtx(v + 3 * VF, 0, C.H, 1000);
+        put_vtx(v + 0 * VF, -g, -g, 1000); put_vtx(v + 1 * VF, C.W + g, -g, 1000);
+        put_vtx(v + 2 * VF, C.W + g, C.H + g, 1000); put_vtx(v + 3 * VF, -g, C.H + g, 1000);
         CHECK_EQ_I(ghsr_tri(&Hs, v, v + VF, v + 2 * VF, C.cull, 1), 0);
         validate();                                               /* a validation in between */
         CHECK_EQ_I(ghsr_tri(&Hs, v, v + 2 * VF, v + 3 * VF, C.cull, 1), 0);
@@ -1115,15 +1409,14 @@ TEST(level3_pairs_bound_the_diagonal)
         /* two triangles that do not share an edge make no pair */
         ghsr_reset(&Hs, GHSR_WHY_CLEAR);
         CHECK_EQ_I(ghsr_tri(&Hs, v, v + VF, v + 2 * VF, C.cull, 1), 0);
-        v[3 * VF] = (float)C.W - 0.5f;                            /* not bit-identical: no pair */
-        put_vtx(v + 3 * VF, 0, C.H, 1000);
         {
-            float w[3 * VF];
-            put_vtx(w + 0 * VF, 0.001, 0, 1000); put_vtx(w + 1 * VF, C.W, C.H, 1000);
-            put_vtx(w + 2 * VF, 0, C.H, 1000);
+            float w[3 * VF];                                      /* (-g,-g) not bit-identical */
+            put_vtx(w + 0 * VF, -g + 0.001, -g, 1000); put_vtx(w + 1 * VF, C.W + g, C.H + g, 1000);
+            put_vtx(w + 2 * VF, -g, C.H + g, 1000);
             CHECK_EQ_I(ghsr_tri(&Hs, w, w + VF, w + 2 * VF, C.cull, 1), 0);
         }
         CHECK_EQ_I(ghsr_covered(&Hs), 6);
+        CHECK_EQ_I(Hs.n.pairRecorded, 1);                         /* still only the first one */
     }
     /* level 2 never pairs */
     det_setup(1, 0, 2);
@@ -1269,11 +1562,13 @@ TEST(only_less_and_lequal_plain_z_cull_and_bad_states_empty_the_grid)
 TEST(a_culled_triangle_is_never_an_occluder)
 {
     float v[4 * VF];
+    const double g = DET_G;
     det_setup(0, 0, 2);
     C.cull = GHSR_CULL_NEGATIVE;
-    put_vtx(v + 0 * VF, 0, 0, 1000); put_vtx(v + 1 * VF, C.W, 0, 1000);
-    put_vtx(v + 2 * VF, C.W, C.H, 1000);
-    /* (0,0) (W,0) (W,H): positive area in Glide's formula - kept by CULL_NEGATIVE */
+    put_vtx(v + 0 * VF, -g, -g, 1000); put_vtx(v + 1 * VF, C.W + g, -g, 1000);
+    put_vtx(v + 2 * VF, C.W + g, C.H + g, 1000);
+    /* (-g,-g) (W+g,-g) (W+g,H+g): positive area in Glide's formula - kept by
+     * CULL_NEGATIVE */
     CHECK_EQ_I(ghsr_tri(&Hs, v, v + VF, v + 2 * VF, C.cull, 1), 0);
     CHECK_EQ_I(Hs.n.triRecorded, 1);
     ghsr_reset(&Hs, GHSR_WHY_CLEAR);
@@ -1282,7 +1577,7 @@ TEST(a_culled_triangle_is_never_an_occluder)
     CHECK_EQ_I(Hs.n.triRecorded, 1);
     CHECK(Hs.dx0 > Hs.dx1, "a back face bounds nothing");
     /* strips/fans with culling on are never recorded (the chip's rule) */
-    put_vtx(v + 3 * VF, 0, C.H, 1000);
+    put_vtx(v + 3 * VF, -g, C.H + g, 1000);
     CHECK_EQ_I(ghsr_list(&Hs, 1, 0, 4, v, 0, VF, C.cull, 1), 0);
     CHECK_EQ_I(Hs.n.listRecorded, 0);
 }
@@ -1365,6 +1660,298 @@ TEST(sample_ranges_are_conservative_at_integer_edges)
     CHECK_EQ_I(Hs.cy1, 97);
 }
 
+/* ---- a stale aaCtrl: the review of 2026-12-15 (ghsr.h M1) -------------------------
+ * The first build's GHSR_JIT (0.25) claimed to cover a killed AA client's
+ * jitter and did not. Every test below fails against that build's ghsr.h
+ * (fork be8c774) and passes with GHSR_JIT 1.0. */
+
+TEST(stale_aactrl_rows_match_the_traces_and_fit_the_tolerance)
+{
+    double mx = 0.0, mxAll = 0.0;
+    int i, r, k, j, traced = 0;
+    const int ntr = (int)(sizeof(AA_TRACED) / sizeof(AA_TRACED[0]));
+
+    /* every string Glide can turn into a jitter field */
+    for (i = 0; i < AA_NSTR; i++) {
+        double v = fabs(aa_px(aa_field(AA_STR[i].name)));
+        if (v > mxAll) mxAll = v;
+    }
+    /* the four-chip rows - and, for 10/11/12, the words .124's Glide wrote */
+    for (r = 0; r < AA_NROWS; r++)
+        for (k = 0; k < 4; k++) {
+            unsigned w = aa_word(&AA_ROWS[r], k);
+            for (j = 0; j < 4; j++) {          /* primary X, Y; secondary X, Y */
+                double v = fabs(aa_px(w >> (7 * j)));
+                if (v > mx) mx = v;
+            }
+            for (j = 0; j < ntr; j++)
+                if (AA_TRACED[j].row == AA_ROWS[r].row) {
+                    if (w != AA_TRACED[j].w[k])
+                        fprintf(stderr, "    row %d chip %d: built 0x%08x, traced 0x%08x\n",
+                                AA_ROWS[r].row, k, w, AA_TRACED[j].w[k]);
+                    CHECK_EQ_U(w, AA_TRACED[j].w[k]);
+                    traced++;
+                }
+        }
+    printf("        largest stale vertex offset: rows 7-12 %.4f px, any jitter string %.4f px; "
+           "GHSR_JIT %.4f\n", mx, mxAll, GHSR_JIT);
+    CHECK_EQ_I(traced, 12);
+    CHECK(mx == AA_STALE_MAX && mxAll == AA_STALE_MAX, "the largest offset Glide can leave is 14/16 px");
+    CHECK(GHSR_JIT >= AA_STALE_MAX + 2.0 / 16.0, "GHSR_JIT covers a stale aaCtrl, with a margin");
+    /* bit 28 (AA_ENABLE, a second draw into the dead session's secondary
+     * buffers - outside the model, M5): the killed 8x client leaves it, 2x/4x do not */
+    for (k = 0; k < 4; k++) {
+        CHECK(!(AA_TRACED[0].w[k] & (1u << 28)) && !(AA_TRACED[1].w[k] & (1u << 28)),
+              "a killed 2x/4x client leaves no AA_ENABLE");
+        CHECK((AA_TRACED[2].w[k] & (1u << 28)) != 0, "a killed 8x client leaves AA_ENABLE");
+    }
+}
+
+/* The review's case. An occluder over x in [-60, 31.95] and a triangle behind
+ * it whose right edge is x = 32.05. The first build bounded tile (0,0) with
+ * that occluder, took the triangle's last sample column as 31 and dropped it -
+ * but a stale +6/16 px vertex offset (rows 8/9 chip 1, rows 11/12 chip 0)
+ * moves pixel 32's sample to 32.125: inside the triangle (right edge snapped
+ * to 32.175, within GHSR_SNAP), outside the occluder (32.075), in tile (1,0),
+ * which nothing bounds. The triangle had a visible pixel. */
+TEST(stale_aactrl_the_reviews_occludee_is_kept)
+{
+    float o[4 * VF], t[3 * VF];
+    long long z;
+    det_setup(0, 0, 2);
+    det_clear();
+    C.jx = -6.0 / 16.0;
+    C.snapMode = 5;
+    put_vtx(o + 0 * VF, -60, -60, 1000); put_vtx(o + 1 * VF, 31.95, -60, 1000);
+    put_vtx(o + 2 * VF, 31.95, 155, 1000); put_vtx(o + 3 * VF, -60, 155, 1000);
+    submit_tri(o, o + VF, o + 2 * VF);
+    submit_tri(o, o + 2 * VF, o + 3 * VF);
+    CHECK(!bounded(0, 0) && !bounded(1, 0), "no 32-pixel tile under a 31.95-pixel occluder");
+    put_vtx(t + 0 * VF, 20, 15, 30000); put_vtx(t + 1 * VF, 32.05, 5, 30000);
+    put_vtx(t + 2 * VF, 32.05, 25, 30000);
+    submit_tri(t, t + VF, t + 2 * VF);
+    CHECK_EQ_I(T.drops, 0);
+    CHECK_EQ_I(T.violations, 0);
+    CHECK_EQ_I(T.invBreaches, 0);
+    z = *zat(&C, 32, 15);
+    CHECK(z >= 30000 && z < 30100, "pixel (32,15) holds the triangle - the pixel the first build lost");
+}
+
+/* What Mesa's clipper sends: an occluder ending exactly at the screen edge.
+ * Under a stale row a border pixel's sample sits up to 14/16 px outside the
+ * screen, where that occluder never reaches, so no border tile may be bounded
+ * by it (the first build bounded them: an invariant breach, then drops). A
+ * guard band (vertices past the edge) still bounds them. The three traced
+ * rows, both signs, both origins, every chip on 2-line SLI bands. */
+TEST(stale_aactrl_screen_edge_occluder_bounds_no_border_tile)
+{
+    int r, sgn, ll, g, k;
+    long long borderSeen = 0, innerSeen = 0, edgeDrops = 0;
+
+    for (r = 0; r < AA_NROWS; r++) {
+        if (AA_ROWS[r].row < 10) continue;            /* the traced rows 10/11/12 */
+        for (sgn = 0; sgn < 2; sgn++)
+            for (ll = 0; ll < 2; ll++)
+                for (g = 0; g < 2; g++) {
+                    float v[3 * VF];
+                    int tx, ty, border = 0, inner = 0;
+                    long long d0;
+                    det_setup_wh(ll, 0, 2, 256, 192);
+                    det_clear();
+                    C.nb = 4;
+                    C.bandH = 2;
+                    for (k = 0; k < 4; k++) {
+                        C.bjx[k] = (sgn ? 1.0 : -1.0) * aa_px(aa_field(AA_ROWS[r].x[k * 2]));
+                        C.bjy[k] = (sgn ? 1.0 : -1.0) * aa_px(aa_field(AA_ROWS[r].y[k * 2]));
+                    }
+                    {
+                        const double G = g ? DET_G : 0.0;
+                        float q[4 * VF];
+                        put_vtx(q + 0 * VF, -G, -G, 1000); put_vtx(q + 1 * VF, C.W + G, -G, 1000);
+                        put_vtx(q + 2 * VF, C.W + G, C.H + G, 1000);
+                        put_vtx(q + 3 * VF, -G, C.H + G, 1000);
+                        submit_tri(q, q + VF, q + 2 * VF);
+                        submit_tri(q, q + 2 * VF, q + 3 * VF);
+                    }
+                    for (ty = 0; ty < Hs.tilesY; ty++)
+                        for (tx = 0; tx < Hs.tilesX; tx++) {
+                            int edge = tx == 0 || ty == 0 || tx == Hs.tilesX - 1 || ty == Hs.tilesY - 1;
+                            if (!bounded(tx, ty)) continue;
+                            if (edge) border++; else inner++;
+                        }
+                    if (!g)
+                        CHECK_EQ_I(border, 0);                /* clipped to the screen */
+                    else
+                        CHECK(border > 0, "a guard band still bounds border tiles");
+                    CHECK(inner > 0, "interior tiles are bounded");
+                    borderSeen += border;
+                    innerSeen += inner;
+                    /* a sliver on the left edge, behind: kept with g = 0, dropped with a guard band */
+                    put_vtx(v + 0 * VF, 0, 40, 30000); put_vtx(v + 1 * VF, 6, 40, 30000);
+                    put_vtx(v + 2 * VF, 0, 70, 30000);
+                    d0 = T.drops;
+                    submit_tri(v, v + VF, v + 2 * VF);
+                    CHECK_EQ_I(T.drops - d0, g ? 1 : 0);
+                    edgeDrops += T.drops - d0;
+                    CHECK_EQ_I(T.violations, 0);
+                    CHECK_EQ_I(T.invBreaches, 0);
+                }
+    }
+    printf("        traced rows 10-12, both signs and origins: border tiles bounded only past the edge "
+           "(%lld), interior %lld, edge slivers dropped %lld/12\n", borderSeen, innerSeen, edgeDrops);
+}
+
+/* The review's exhaustive record check, as a test: big and thin random
+ * triangles on 1024x768; every tile a triangle bounds is checked at the four
+ * corners of its samples' rectangle grown by the largest stale offset
+ * (AA_STALE_MAX each way: it holds every sample of every chip) against all 64
+ * extreme snaps (every vertex coordinate +-GHSR_SNAP): each corner strictly
+ * inside the snapped triangle, and the depth written there at most the tile's
+ * bound. (The triangle is convex and the plane linear, so the corners decide;
+ * an edge function is multilinear in the vertex coordinates, so the extreme
+ * snaps decide coverage.) The first build failed it - the review's tile
+ * (11,15) of (995.621,-63)(271.086,618.09)(293.081,490.333) was bounded with
+ * the sample (383.875, 511.875) outside the triangle snapped by -0.125. */
+static int in_strict(const double *xs, const double *ys, double px, double py)
+{
+    double s2 = (xs[1] - xs[0]) * (ys[2] - ys[0]) - (xs[2] - xs[0]) * (ys[1] - ys[0]);
+    int k;
+    if (s2 == 0.0) return 0;
+    for (k = 0; k < 3; k++) {
+        const int n = (k + 1) % 3;
+        const double e = ((xs[n] - xs[k]) * (py - ys[k]) - (ys[n] - ys[k]) * (px - xs[k])) *
+                         (s2 > 0.0 ? 1.0 : -1.0);
+        if (e <= 0.0) return 0;
+    }
+    return 1;
+}
+
+static int record_holds(const ghsr_t *h, const ghsr_tri_t *t, double e, double J, int *tiles)
+{
+    int tx, ty, c, sm, k;
+    for (ty = 0; ty < h->tilesY; ty++)
+        for (tx = 0; tx < h->tilesX; tx++) {
+            const int b = h->bound[ty * GHSR_MAXT + tx];
+            const int px1 = tx * 32 + 32 < h->scrW ? tx * 32 + 32 : h->scrW;
+            const int py1 = ty * 32 + 32 < h->scrH ? ty * 32 + 32 : h->scrH;
+            double rx[2], ry[2];
+            if (b == GHSR_EMPTY) continue;
+            (*tiles)++;
+            rx[0] = tx * 32 + 0.5 - J; rx[1] = px1 - 0.5 + J;
+            ry[0] = ty * 32 + 0.5 - J; ry[1] = py1 - 0.5 + J;
+            for (c = 0; c < 4; c++)
+                for (sm = 0; sm < 64; sm++) {
+                    double xs[3], ys[3], s2, gx, gy, p;
+                    const double px = rx[c & 1], py = ry[c >> 1];
+                    for (k = 0; k < 3; k++) {
+                        xs[k] = t->x[k] + (((sm >> (2 * k)) & 1) ? GHSR_SNAP : -GHSR_SNAP);
+                        ys[k] = t->y[k] + (((sm >> (2 * k + 1)) & 1) ? GHSR_SNAP : -GHSR_SNAP);
+                    }
+                    if (!in_strict(xs, ys, px, py)) {
+                        fprintf(stderr, "    COVERAGE: tile %d,%d bound %d, sample (%g,%g) outside snap %d "
+                                "of (%g,%g)(%g,%g)(%g,%g)\n", tx, ty, b, px, py, sm,
+                                t->x[0], t->y[0], t->x[1], t->y[1], t->x[2], t->y[2]);
+                        return 0;
+                    }
+                    s2 = (xs[1] - xs[0]) * (ys[2] - ys[0]) - (xs[2] - xs[0]) * (ys[1] - ys[0]);
+                    gx = ((t->z[1] - t->z[0]) * (ys[2] - ys[0]) - (t->z[2] - t->z[0]) * (ys[1] - ys[0])) / s2;
+                    gy = ((xs[1] - xs[0]) * (t->z[2] - t->z[0]) - (xs[2] - xs[0]) * (t->z[1] - t->z[0])) / s2;
+                    p = t->z[0] + gx * (px - xs[0]) + gy * (py - ys[0]);
+                    if (floor(p + e) > (double)b) {
+                        fprintf(stderr, "    DEPTH: tile %d,%d bound %d < written %.3f\n",
+                                tx, ty, b, floor(p + e));
+                        return 0;
+                    }
+                }
+        }
+    return 1;
+}
+
+TEST(stale_aactrl_every_recorded_tile_holds_at_every_offset)
+{
+    static ghsr_t h;                 /* its own grid: Hs is the scenes' */
+    const int W = 1024, Hgt = 768;
+    ghsr_regs r;
+    int it, recs = 0, tiles = 0, bad = 0;
+
+    rs = 88172645463325252ull;
+    for (it = 0; it < 3000 && bad < 3; it++) {
+        float v[3][VF];
+        ghsr_tri_t t;
+        double zb, span, ext;
+        int i;
+        ghsr_init(&h, 2, 0, 0);
+        ghsr_screen(&h, W, Hgt);
+        memset(&r, 0, sizeof(r));
+        r.fbzMode = GHSR_FBZ_ENRECTCLIP | GHSR_FBZ_ENDEPTHBUFFER | (3u << GHSR_FBZ_ZFUNC_SHIFT) |
+                    GHSR_FBZ_ZAWRMASK;
+        r.renderMode = (it & 1) ? GHSR_RM_32BPP : 0;
+        r.clipLeftRight = (unsigned)W;
+        r.clipBottomTop = (unsigned)Hgt;
+        r.zOffset = 8; r.zEnabled = 1; r.pixelSample = 1; r.sliCount = 1;
+        r.windowCoords = 1; r.auxBuffer = 1;
+        ghsr_classify(&h, &r);
+        zb = h.zMax * frange(0.01, 0.6);
+        span = h.zMax * (irand(3) == 0 ? frange(0, 0.3) : frange(0, 0.01));
+        for (i = 0; i < 3; i++) {
+            v[i][0] = (float)frange(-64, W + 64);
+            v[i][1] = (float)frange(-64, Hgt + 64);
+            v[i][2] = (float)(zb + frange(0, span));
+            v[i][3] = 0.0f;
+        }
+        if (irand(3) == 0) {                        /* long, thin, obtuse */
+            double cx = frange(0, W), cy = frange(0, Hgt), a = frange(0, 6.283);
+            double L = frange(200, 1100), w = frange(33, 80);
+            v[0][0] = (float)(cx - L * cos(a)); v[0][1] = (float)(cy - L * sin(a));
+            v[1][0] = (float)(cx + L * cos(a)); v[1][1] = (float)(cy + L * sin(a));
+            v[2][0] = (float)(cx + frange(-1, 1) * L * cos(a) - w * sin(a));
+            v[2][1] = (float)(cy + frange(-1, 1) * L * sin(a) + w * cos(a));
+        }
+        for (i = 0; i < 3; i++) {                   /* inside the guard band */
+            if (v[i][0] < -63) v[i][0] = -63;
+            if (v[i][0] > W + 63) v[i][0] = (float)(W + 63);
+            if (v[i][1] < -63) v[i][1] = -63;
+            if (v[i][1] > Hgt + 63) v[i][1] = (float)(Hgt + 63);
+        }
+        if (!ghsr_load(&h, &t, v[0], v[1], v[2]) || !ghsr_plane(&t)) continue;
+        if (ghsr_record_tri(&h, &t) <= 0) continue;
+        recs++;
+        ext = t.xmax - t.xmin;
+        if (t.ymax - t.ymin > ext) ext = t.ymax - t.ymin;
+        if (!record_holds(&h, &t, ghsr_err(&h, t.zmax - t.zmin, fabs(t.gx) + fabs(t.gy), ext),
+                          AA_STALE_MAX, &tiles))
+            bad++;
+    }
+    printf("        1024x768: %d occluders bounded %d tiles, every tile checked at +-%.4f px x 64 "
+           "snaps: %d bad\n", recs, tiles, AA_STALE_MAX, bad);
+    CHECK_EQ_I(bad, 0);
+    CHECK(recs > 300 && tiles > 20000, "the check saw many recorded tiles");
+}
+
+/* Random scenes with a stale aaCtrl on four SLI chips - Glide's rows 7-12, or
+ * any 3.4 offsets up to 14/16 px - at every level */
+TEST(stale_aactrl_random_scenes_never_drop_a_visible_primitive)
+{
+    run_opts o = { GHSR_JIT, GHSR_SNAP, 0, 0, -1, 1 };
+    run_opts o3 = { GHSR_JIT, GHSR_SNAP, 0, 0, 1, 1 };    /* watertight, for pairs (M6) */
+    static const int level[3] = { 2, 1, 3 }, n[3] = { 1200, 600, 800 };
+    static const unsigned long long seed[3] = { 0x5ca1ab1e0ddba115ull, 0x1dea5c0ffee00b1eull,
+                                                0xbadd0c5eed5eed01ull };
+    int i;
+
+    for (i = 0; i < 3; i++) {
+        T.quiet = 0;
+        run_scenes(n[i], i == 2 ? &o3 : &o, level[i], seed[i]);
+        printf("        stale aaCtrl, four chips, level %d: %lld primitives, %lld dropped, "
+               "%lld violations, %lld invariant breaches\n",
+               level[i], T.prims, T.drops, T.violations, T.invBreaches);
+        CHECK_EQ_I(T.violations, 0);
+        CHECK_EQ_I(T.invBreaches, 0);
+        CHECK_EQ_I(T.offStateDrops, 0);
+        CHECK(T.drops > (level[i] == 1 ? 20 : 100), "hidden primitives are still dropped");
+    }
+}
+
 MUNIT_MAIN("h5 Glide FX_GLIDE_HSR hidden-geometry culler (" GHSR_FROM ")", {
     RUN(level0_does_nothing);
     RUN(the_error_model_constants_are_the_models);
@@ -1378,7 +1965,13 @@ MUNIT_MAIN("h5 Glide FX_GLIDE_HSR hidden-geometry culler (" GHSR_FROM ")", {
     RUN(random_scenes_never_drop_a_visible_primitive_level2);
     RUN(random_scenes_never_drop_a_visible_primitive_level1);
     RUN(random_scenes_never_drop_a_visible_primitive_level3_pairs);
+    RUN(stale_aactrl_rows_match_the_traces_and_fit_the_tolerance);
+    RUN(stale_aactrl_the_reviews_occludee_is_kept);
+    RUN(stale_aactrl_screen_edge_occluder_bounds_no_border_tile);
+    RUN(stale_aactrl_every_recorded_tile_holds_at_every_offset);
+    RUN(stale_aactrl_random_scenes_never_drop_a_visible_primitive);
     RUN(checker_catches_a_model_past_the_jitter_tolerance);
+    RUN(checker_catches_a_stale_aactrl_past_the_tolerance);
     RUN(checker_catches_a_model_past_the_snap);
     RUN(checker_catches_a_culler_without_its_error_margin);
     RUN(checker_catches_a_missing_clear_reset);

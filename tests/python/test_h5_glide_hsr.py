@@ -22,12 +22,19 @@ chip. This file pins the rest:
       points), the open, the close and DLL detach;
   (d) the switch is read with plain getenv (process environment only) - never
       GLIDE_GETENV/hwcGetenv, whose registry fallback would turn it on for
-      every Glide application on the box.
+      every Glide application on the box;
+  (e) the stale-aaCtrl tables the native test sizes GHSR_JIT by (ghsr.h M1,
+      the review of 2026-12-15) are Glide's and .124's: the jitter strings are
+      h3defs.h's, the four-chip rows 7-12 are gpci.c's, and the aaCtrl words
+      are the ones .124's Glide wrote in the traced 2x/4x/8x sessions (with
+      sampleOffsetIndex 10/11/12 - gsst.c's "+3" rows); the docs state that an
+      HSR A/B needs a clean aaCtrl.
 
 Reads the fork clone under voodoo-cleanroom/build/ (gitignored; the main
 tree's when a worktree has none) and SKIPS loudly when no clone carries
 ghsr.h or git cannot show 104fa84.
 """
+import gzip
 import re
 import subprocess
 from pathlib import Path
@@ -208,3 +215,88 @@ def test_the_glue_imports_nothing_new():
         assert not re.search(r"\b%s\s*\(" % fn, glue), f"{fn} called directly"
     for fn in ("memcmp", "sprintf", "printf", "fopen", "ceil", "floor", "sqrt"):
         assert not re.search(r"(?<![\w.])%s\s*\(" % fn, glue + code_only(now(f"{SRC}/ghsr.h"))), fn
+
+
+# ---- (e) the stale-aaCtrl tables (ghsr.h M1; the review of 2026-12-15) --------------
+NATIVE = ROOT / "tests/native/test_h5_glide_hsr.c"
+EVID = ROOT / "voodoo-cleanroom/vcr-kmd/evidence/glidelab/aa_vendor_0930"
+TRACES = {10: EVID / "q2aa3.trace.gz", 11: EVID / "q2aa4x.trace.gz",
+          12: EVID / "run8x_readen/q2aa8x2.trace"}
+
+
+def native_table(start):
+    text = NATIVE.read_text(encoding="latin-1")
+    assert start in text, f"{NATIVE.name}: {start!r} is gone"
+    return text.split(start, 1)[1].split("\n};", 1)[0]
+
+
+def native_strings():
+    return dict(re.findall(r'\{\s*"(\w+)",\s*"([-0-9.]+)"\s*\}',
+                           native_table("static const aa_str_t AA_STR[] = {")))
+
+
+def native_rows():
+    rows = {}
+    body = native_table("static const aa_row_t AA_ROWS[] = {")
+    for r, two, xs, ys in re.findall(r"\{\s*(\d+),\s*([01]),\s*\{([^}]*)\},\s*\{([^}]*)\}\s*\}", body):
+        def names(s):
+            return [("PRIBUFVTXOFF" if p == "P" else "SECBUFVTXOFF") + n
+                    for p, n in re.findall(r'AA_([PS])\("(\w+)"\)', s)]
+        rows[int(r)] = {"X": names(xs), "Y": names(ys), "two": int(two)}
+    return rows
+
+
+def test_stale_aactrl_strings_are_h3defs():
+    """every AA jitter string Glide has, value for value"""
+    need_clone()
+    h3 = (CLONE / "glide3x/h5/incsrc/h3defs.h").read_text(encoding="latin-1")
+    want = dict(re.findall(r'#define\s+((?:PRI|SEC)BUFVTXOFF[XY]_\w+_DEF)\s+"([-0-9.]+)"', h3))
+    assert len(want) == 56, len(want)
+    assert native_strings() == want
+
+
+def test_stale_aactrl_rows_are_gpci():
+    """rows 7-12 (four chips: 7/8/9 with FX_GLIDE_AA_SAMPLE, 10/11/12 without),
+    entry for entry, as gpci.c's active code builds them"""
+    need_clone()
+    code = code_only(now(f"{SRC}/gpci.c"))
+    got = {}
+    for ax, r, i, name in re.findall(
+            r'aa([XY])Offset\[(\d+)\]\[(\d+)\]\s*=\s*GLIDE_34GETENV\(\s*"\w+"\s*,\s*(\w+)\s*\)', code):
+        got.setdefault(int(r), {"X": {}, "Y": {}})[ax][int(i)] = name
+    rows = native_rows()
+    assert sorted(rows) == [7, 8, 9, 10, 11, 12]
+    for r, t in rows.items():
+        for ax in "XY":
+            assert t[ax] == [got[r][ax][i] for i in range(8)], (r, ax)
+    # two samples a chip (AA_ENABLE) only in the 8x rows on four chips
+    assert [r for r, t in sorted(rows.items()) if t["two"]] == [9, 12]
+
+
+def test_stale_aactrl_traced_words_are_the_evidence():
+    """the aaCtrl words the native test rebuilds rows 10/11/12 against are the
+    ones .124's Glide wrote (FX_GLIDE_TRACE=2), and those sessions used rows
+    10/11/12 - the "+3" rows of gsst.c, not h5SliAaLayout's 7/8/9"""
+    body = native_table("AA_TRACED[] = {")
+    table = {int(r): [int(w, 16) for w in re.findall(r"0x([0-9a-f]+)u", ws)]
+             for r, ws in re.findall(r"\{\s*(\d+),\s*\{([^}]*)\}\s*\}", body)}
+    assert sorted(table) == [10, 11, 12]
+    for row, path in TRACES.items():
+        assert path.is_file(), f"the trace evidence is missing: {path}"
+        opener = gzip.open if path.suffix == ".gz" else open
+        with opener(path, "rt", errors="replace") as f:
+            text = f.read()
+        idx = re.search(r"sampleOffsetIndex reg=\w+ val=([0-9a-f]{8})", text)
+        assert idx and int(idx.group(1), 16) == row, (path.name, idx and idx.group(1))
+        words = re.findall(r"aaCtrl: fifo write \(reg=chip\) reg=0000000([0-3]) val=([0-9a-f]{8})", text)[:4]
+        assert [int(c) for c, _ in words] == [0, 1, 2, 3], path.name
+        assert [int(w, 16) for _, w in words] == table[row], path.name
+
+
+def test_docs_state_that_an_hsr_ab_needs_a_clean_aactrl():
+    """a killed 8x client's AA_ENABLE and a killed client's offset overrides are
+    outside the model: the switch's own documentation says what to do"""
+    readme = (ROOT / "voodoo-cleanroom/README.md").read_text(encoding="utf-8")
+    row = next(l for l in readme.splitlines() if l.startswith("| `FX_GLIDE_HSR` |"))
+    for word in ("SliOffAaCtrl", "AA_ENABLE", "reboot"):
+        assert word in row, word
