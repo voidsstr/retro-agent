@@ -1340,5 +1340,104 @@
    "dir": "ULTIMA7"
   },
   "notes": "Ultima VII The Black Gate with The Forge of Virtue (its main menu shows both), Origin 1992. The queue zip is ONE flat folder: the game plus someone's played GAMEDAT - 176 save-state files (U7IREG00-8F, GAMETIMA-M, PARTY, IDENTITY, FLAGINIT, U7NBUF.DAT, TEMP0003.$$$ and the like). Rebuilt into the layout Origin's INSTALL makes: ULTIMA7 with the executables and ULTIMA7\\STATIC with the 193 data files - the same 193 names as the static folder of the separate 'Ultima 7 The Black Gate (1992)(Origin).zip' (18 of them differ: the Forge of Virtue updates; U7.EXE is identical). The played GAMEDAT is dropped: Start New Game writes a fresh GAMEDAT (seen in DOSBox). REAL DOS ONLY: MAINMENU.EXE refuses V86 mode - 'Something has placed your machine in virtual 8086 mode. Ultima VII cannot function in this mode.' - and EMS ('Please remove your expanded memory manager'); a Win98 DOS box is V86 mode, so this is real_dos on the STANDARD boot entry (HIMEM, no EMM386 - what Origin's Voodoo memory manager wants), not the EMS entry. Sound set with the game's own INSTALL.EXE v2.2 in DOSBox at cycles 20000: Sound Blaster Pro, port 220, IRQ 5 (its default was 7), DMA 1, 'Is this correct?' Y; U7.CFG reads back 's 388' / '220 5 1' (SB FM music at 388h, digitized sound at 220/5/1) - the only file INSTALL changed (md5 of the whole tree before and after). INSTALL's own check: DOS memory 648928 bytes, needs 561144, OK; extended 15663104, needs 1024000, OK. Proven in DOSBox 0.74 with EMS off and conventional memory cut to .243's real-DOS figure by LOADFIX -42 (about 605,900 bytes free; .243's real DOS has 606,208): the intro with FM music and the Guardian's digitized speech (recorded, spectrogram in proof), the main menu, Start New Game as AVATAR, then Trinsic: Iolo's and Mayor Finnigan's opening dialogue clicked through, both Yes/No questions answered with the mouse, five right-click paces north to the stables door, the inventory opened with the I key, then Alt+X - 'Do you want to exit to DOS?' - Yes, back at the DOS prompt. NEEDS A MOUSE: talking, walking and every answer is a mouse click; the keys are hot keys only (C, I, Z, S, R, U, H, Esc, Alt+X). Real DOS on .243 has NO mouse (USB, no BIOS legacy) - fit a PS/2 or serial mouse there first. Needs about 19 MB free on C: for the real-DOS copy. Not run in real MS-DOS on .243. Not tested in a real Win98 DOS box."
+ },
+ {
+  "lib": "DOS-OMF2097",
+  "title": "One Must Fall 2097",
+  "year": 1994,
+  "tree": "/home/voidsstr/.retro-fleet/dosprep/DOS-OMF2097/tree",
+  "icon": "/home/voidsstr/.retro-fleet/dosprep/DOS-OMF2097/OMF2097.ICO",
+  "icon_name": "OMF2097.ICO",
+  "source_label": "One Must Fall 2097 (1994)(Epic Megagames Inc).zip",
+  "launch": [
+   "OMF.EXE"
+  ],
+  "notes": "The zip is Epic's 5-disk installer (OMFREG.X00-Z05); its INSTALL.EXE was run in DOSBox 0.74 to C:\\OMF (full registered version) and that installed tree is staged. sound: the game's own SETUP.EXE with an SB16 at A220 I5 D1 H5 - Select Sound Card: Sound Blaster 16 (stereo), 'Blaster settings are OK' accepted (read from BLASTER), playback quality High (486-33), Exit and Save: SOUNDCRD.INF now names MDRV004R.MUS and SETUP patched that driver file. Music and effects both go through the SB digital driver (the game's tracker music), there is no FM option. SETUP.CFG kept as the installer wrote it; SCORES.DAT from the test runs dropped. DOS/4GW game. Kept OMF.PIF, FILE_ID.DIZ and all .DOC files (Epic's own). Proven in DOSBox 0.74: intro, main menu, One Player Game, pilot and robot select, a full round against Shirro/Thorn, the news screen and continue prompt, and Quit from the main menu runs the credits and returns cleanly to DOS. Icon: the Jaguar robot portrait from the game's robot-select screen (DOSBox capture, scripts/dosgames/make_icon.py). Not tested in a real Win98 DOS box."
+ },
+ {
+  "lib": "DOS-MagicCarpet",
+  "title": "Magic Carpet",
+  "year": 1994,
+  "tree": "/home/voidsstr/.retro-fleet/dosprep/DOS-MagicCarpet/tree",
+  "icon": "/home/voidsstr/.retro-fleet/dosprep/DOS-MagicCarpet/MCARPET.ICO",
+  "icon_name": "MCARPET.ICO",
+  "source_label": "Magic Carpet (1994)(Bullfrog Productions)(Rev1).zip",
+  "launch": [
+   "if not exist C:\\CARPET.CD\\SNDSETUP.INF md C:\\CARPET.CD",
+   "if not exist C:\\CARPET.CD\\SNDSETUP.INF copy CARPETCD\\SNDSETUP.* C:\\CARPET.CD",
+   "if not exist C:\\CARPET.CD\\LANGUAGE.INF copy CARPETCD\\LANGUAGE.INF C:\\CARPET.CD",
+   "CARPET.EXE"
+  ],
+  "notes": "Rev1 is the CD release installed to a hard-disk folder; it runs with no disc. The game keeps its settings and a 1.4 MB cache (TMAPS, LEVELS, SAVE) in C:\\CARPET.CD - always drive C:, whatever drive it runs from (measured in DOSBox running it from E:) - so the launcher seeds C:\\CARPET.CD with the tree's CARPETCD\\ files once and never overwrites them. sound: the game's own sound book (first-run pages) run in DOSBox 0.74 with an SB16 at A220 I5 D1 H5: Sound Source Soundblaster 16, Music Source Soundblaster 16 FM, I/O 220, IRQ 5, DMA 1, confirmed YES; it wrote SNDSETUP.INF = 'SOUNDFX = SB16 220 5 1 / MUSIC = SB16FM 388 0 0' and SNDSETUP.DAT, both staged in CARPETCD\\. LANGUAGE.INF (one byte 0 = English) skips the language book. At each start the game shows its sound-settings page once; Escape or a click goes on. Proven in DOSBox 0.74, including through these exact launch lines from E:\\GAMES\\MCARPET with an empty C: - main study room, the globe starts world 1, in flight over the first land, the in-game map, Escape back to the room, and the nameplate's scroll tick quits cleanly to DOS. CAUTION, a DOSBox finding: at cycles=max the game ignores ALL keyboard and mouse-button input (the pointer moves, nothing clicks); at fixed 20000 and fixed 60000 it works. Expected to be a DOSBox-only artifact of an absurdly fast CPU; the P166 should be fine. The game is mouse-driven. Icon: the Magic Carpet title-disc art (DOSBox capture, scripts/dosgames/make_icon.py). Not tested in a real Win98 DOS box."
+ },
+ {
+  "lib": "DOS-Syndicate",
+  "title": "Syndicate",
+  "year": 1993,
+  "tree": "/home/voidsstr/.retro-fleet/dosprep/DOS-Syndicate/tree",
+  "icon": "/home/voidsstr/.retro-fleet/dosprep/DOS-Syndicate/SYNDICAT.ICO",
+  "icon_name": "SYNDICAT.ICO",
+  "source_label": "Syndicate (1993)(Electronic Arts Inc).zip",
+  "launch": [
+   "if not exist SAVE\\NUL md SAVE",
+   "SYND.BAT"
+  ],
+  "notes": "The zip is EA's floppy install set (HUF archives) plus a rip's INSTHD.EXE, EA's installer patched to install from a hard-disk folder (the stock INSTALL.EXE demands the SYNDICATE 1 floppy label). INSTHD was run in DOSBox 0.74 to C:\\SYND and that installed tree is staged; nothing else from the zip is kept - dropped the rip's TYPE_ME.NOW, README.TBC and CRAFT.ASC (BBS adverts), SYNDTERR.DOC + TERRTRON.EXE (a doc group's manual and viewer), SYNCHEAT.COM, SYNFIX.COM and 00.GAM (a trainer, a crack patch and someone's saved game). sound: the installer's own options with an SB16 at A220 I5 D1 H5 - Sound FX SoundBlaster (its only card), Change sound hardware settings IO 220, DMA 1, IRQ changed 7 to 5; it wrote SYND.BAT = 'main >nul: /iirq5 /idma1 /iio$220 /c0'. Music is the game's own OPL (SAMPLE.OPL/SAMPLE.AD). The launcher makes the empty SAVE folder the installer created (an empty folder does not stage). DOS/4GW game. Proven in DOSBox 0.74: intro, title, main menu, Begin Mission, world map, mission brief, team selection, in the first mission (Western Europe) with the agents on the map, and Quit To DOS returns cleanly. Mouse-driven; in DOSBox a click is sometimes missed and a second one is needed. Icon: the game's own SYNDICATE title lettering stacked in two rows (DOSBox capture, scripts/dosgames/make_icon.py). Not tested in a real Win98 DOS box."
+ },
+ {
+  "lib": "DOS-ThemePark",
+  "title": "Theme Park",
+  "year": 1994,
+  "tree": "/home/voidsstr/.retro-fleet/dosprep/DOS-ThemePark/tree",
+  "icon": "/home/voidsstr/.retro-fleet/dosprep/DOS-ThemePark/THEMEPRK.ICO",
+  "icon_name": "THEMEPRK.ICO",
+  "source_label": "Theme Park (1994)(Bullfrog Productions)(F).zip",
+  "launch": [
+   "PARK.BAT"
+  ],
+  "notes": "Source is the sibling '(F)' zip, an already-installed tree with all five languages; PARK.BAT runs MAIN /l0 = English (menus seen in English). The queue's plain zip is the 6-disk installer, whose INSTALL.EXE refuses anything but a real floppy drive ('YOU MUST INSTALL FROM FLOPPY' even with a DOSBox -t floppy mount). sound: the game's own INSTALL.EXE run in the installed folder in DOSBox 0.74 with an SB16 at A220 I5 D1 H5 - Sound FX Soundblaster 16 ASP, Music Soundblaster 16 FM, IRQ changed 7 to 5, DMA 1, port 220, Save Settings; it wrote SNDSETUP.INF = 'SOUNDFX = SB16 220 5 1 / MUSIC = SB16FM 388 0 0'. Dropped MADPARK.DOC + FILE_ID.DIZ (a release group's docs) and other players' saves (SAVE\\HORZA.*, JOY.*, STEVE.*); kept SAVE\\DEMO.GY (the attract demo). DOS/4GW game. Proven in DOSBox 0.74 at fixed 20000 cycles: intro, title, nickname box, main menu, F1 start new park, player details, world map, United Kingdom info and Buy Land, in the new park (entrance, toolbar, date running), and F6 Quit to DOS returns cleanly. Bench note (DOSBox only): at cycles=max a click on the title screen did not register and it ran on into the attract demo, and the installer's sound list showed only 'No sound'; at fixed 20000 cycles both worked every time (Magic Carpet, same Bullfrog engine, behaved the same). Expected to be an artefact of a far-too-fast emulated CPU. Mouse-driven. Icon: the game's own theme / PARK logo stacked in two rows (DOSBox capture, scripts/dosgames/make_icon.py). Not tested in a real Win98 DOS box."
+ },
+ {
+  "lib": "DOS-TransportTycoon",
+  "title": "Transport Tycoon Deluxe",
+  "year": 1995,
+  "tree": "/home/voidsstr/.retro-fleet/dosprep/DOS-TransportTycoon/tree",
+  "icon": "/home/voidsstr/.retro-fleet/dosprep/DOS-TransportTycoon/TTDLOCO.ICO",
+  "icon_name": "TTDLOCO.ICO",
+  "source_label": "Transport Tycoon Deluxe (1995)(Microprose Software Inc).zip",
+  "launch": [
+   "TYCOON.BAT"
+  ],
+  "notes": "The zip is an already-installed tree (CD release installed to disk; CD.ROM is the installer's marker, and the game needs no disc - it ran with no CD drive mounted). TYCOON.BAT runs TTDX.EXE. sound: the game's own INSTALL.EXE > Configuration run in DOSBox 0.74 with an SB16 at A220 I5 D1 H5 - Sound FX board SoundBlaster 16, base port 220, IRQ 5, DMA 1, 4 sound channels; Music board AdLib/SoundBlaster FM (OPL). It rewrote SOUND.CFG (read back: port 0220h, IRQ 5, DMA 1, 4 channels), SOUND.COM, SOUNDRV.COM (DIGPAK Sound Blaster 16) and MUSIC.COM (MPSMUSIC AdLib/SoundBlaster), all byte-identical to the files the zip shipped, so the tree is the zip as-is. No crack/release text, no saved games in the zip. Proven in DOSBox 0.74 (cycles max and fixed 30000 both fine): intro, title menu, New Game > Generate random new game > in the game (January 1950, 100,000 pounds, map, toolbar, date advancing), disk menu > Quit to DOS > Yes returns to the DOS prompt. Bench note: DOSBox's unlocked mouse reaches this game as relative motion, so clicks only land after pinning the pointer to a corner first - a DOSBox-only quirk, not a game fault. Mouse-driven. Icon: the game's own toolbar locomotive button (DOSBox capture, 2x pixel-doubled, scripts/dosgames/make_icon.py). Not tested in a real Win98 DOS box."
+ },
+ {
+  "lib": "DOS-MasterOfOrion2",
+  "title": "Master of Orion II",
+  "year": 1996,
+  "tree": "/home/voidsstr/.retro-fleet/dosprep/DOS-MasterOfOrion2/tree",
+  "icon": "/home/voidsstr/.retro-fleet/dosprep/DOS-MasterOfOrion2/ORION2.ICO",
+  "icon_name": "ORION2.ICO",
+  "source_label": "Master Of Orion 2 Battle At Antares (1996)(Microprose Software Inc).zip",
+  "launch": [
+   "ORION2.EXE"
+  ],
+  "notes": "The zip is a full install of the CD release (the menu says Version 1.1); ORIONCD.INI points the game's 'CD' at .\\ so it runs from the hard disk with no disc (ORION2.EXE refuses to start without that file - kept). sound: the game's own SETSOUND.EXE (Miles AIL 3.02) run in DOSBox 0.74 with an SB16 at A220 I5 D1 H5 - MIDI music 'Creative Labs Sound Blaster(TM) 16' = SBPRO2.MDI, the OPL3 FM driver, at 220h; digital audio 'Creative Labs Sound Blaster 16 or AWE32' = SB16.DIG at 220h; both detected successfully. Read back: MDI.INI DRIVER SBPRO2.MDI IO_ADDR 220h, DIG.INI DRIVER SB16.DIG IO_ADDR 220h, IRQ/DMA -1 in both (SETSOUND's manual path asks only the port: the SB16 driver reads IRQ 5 / DMA 1 / HDMA 5 from the card itself). Dropped FILE_ID.DI (release group text) and SAVE10.GAM (the ripper's autosave - the game writes its own on quit); kept HOF.M2 (the stock Hall of Fame) and MOX.SET. DOS/4GW game, no EMS needed. Proven in DOSBox 0.74 (cycles max, EMS off): MicroProse intro, main menu, New Game settings, Select Race (Humans), ruler name, banner, home star - the galaxy map at stardate 3500.0, then GAME > Quit Game > Yes prints 'Thanks for playing Master of Orion ][' and returns to DOS. Mouse-driven. Icon: the game's own green ORION II logo, ORION stacked over II (DOSBox capture, scripts/dosgames/make_icon.py). Not tested in a real Win98 DOS box."
+ },
+ {
+  "lib": "DOS-MasterOfOrion",
+  "title": "Master of Orion",
+  "year": 1993,
+  "tree": "/home/voidsstr/.retro-fleet/dosprep/DOS-MasterOfOrion/tree",
+  "icon": "/home/voidsstr/.retro-fleet/dosprep/DOS-MasterOfOrion/MOORION.ICO",
+  "icon_name": "MOORION.ICO",
+  "source_label": "Master Of Orion 1.3 (1992)(Microprose Software Inc).zip",
+  "launch": [
+   "ORION.EXE"
+  ],
+  "real_dos": {
+   "dir": "MOO1",
+   "ems": true
+  },
+  "notes": "Version 1.3 (its menu reads 'PROGRAM VERSION 1.3 (c) 1993 SimTex'; the zip name says 1992). The zip is the installed game. NEEDS EMS: with no EMS (like .243's Win98 DOS box, HIMEM only) ORION.EXE stops at 'You must have at least 1024K of expanded memory' (README.TXT: at least 570K conventional and 1040K expanded), so this is a real_dos title on the boot menu's EMS entry. ORION.EXE is a real-mode loader for STARMAP.EXE (no DOS extender). sound: the game's own INSTALL.EXE run as INSTALL -S (its README's way to skip card detection) > Reconfigure Hardware Options, in DOSBox 0.74 with an SB16 at A220 I5 D1 H5: music & sound effects SoundBlaster Pro (later) - the OPL FM - at 220; digitized speech SoundBlaster Pro (later) at address 220, IRQ changed from the ripper's 7 to 5, DRQ 1; mouse Microsoft compatible; 'Configuration File Written'. CONFIG.MOO read back: port 0220h twice, IRQ 5, DMA 1; besides the IRQ only two bytes changed, both apparently the ripper's save-slot entry (a flag and the first letter of the name 'PATS'), cleared once his saves were gone. Dropped AUTOEXEC.BAT (the ripper's own PC startup file: SET BLASTER=A220 I7, D:\\SBPRO, EUPHORIA paths) and SAVE1.GAM / SAVE7.GAM (his save and his Continue file - the game writes its own SAVE7.GAM on quit). Kept README.TXT and MOOMANUL.PDF (the manual; the README mentions a ship-identification security check, which did not appear in the turns played). Proven in DOSBox 0.74 with EMS on: intro, main menu, New Game (galaxy/difficulty/opponents), Choose Race Human, banner, name, home world Sol, the opening help pages, two turns played (Sol's population 50 to 55), Game > Quit back to the menu, Quit To Dos prints 'Thanks for playing Master of Orion.' Mouse-driven: needs the DOS mouse driver real DOS loads. Conventional memory on the EMS boot entry was not measured (LOADFIX cannot be used to test it: under LOADFIX the loader says 'You must run ORION.EXE'). Icon: the game's own chrome ORION logo split ORI over ON (DOSBox capture, scripts/dosgames/make_icon.py). Not tested in a real Win98 DOS box or real DOS."
  }
 ]
