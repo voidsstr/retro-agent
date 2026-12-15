@@ -15,7 +15,11 @@ mounting, e.g. 'run cd DARK,DARK'). Then any of:
     shot NAME         grab the X screen to <out>-NAME.png (for looking only:
                       DOSBox's X output fringes colours - use 'cap' for art)
     cap               DOSBox's own capture (Ctrl+F5) - exact pixels, saved in
-                      <out>-cap/
+                      <out>-cap/. THE GAME SEES THE CTRL: in Keen it fired and
+                      picked menu items - use 'shot' while driving such menus
+    mouse X,Y         move the pointer to X,Y inside the DOSBox window
+    click [N]         click mouse button N (default 1)
+    hold KEY,MS       hold one key down for MS milliseconds (walking, firing)
 env:
     DBX_DISPLAY  X display, default :78 - give each parallel run its own
                  (a private Xvfb is started; never a real session display)
@@ -25,7 +29,12 @@ env:
                  HIMEM only (EMS is its boot menu's entry 2 - a real_dos title)
     EXTRA        extra autoexec lines before the command, '|'-separated
                  ("mount d /path/to/cd -t cdrom|mount e /path")
-The Sound Blaster is .243's: SB16 A220 I5 D1 H5.
+    SBIRQ        Sound Blaster IRQ (default 5, .243's)
+    JOY          DOSBox joysticktype (default auto; none hides a stick a
+                 game would otherwise wait on)
+The Sound Blaster is .243's: SB16 A220 I5 D1 H5. usescancodes is off: with it
+on, Down sometimes arrived as Enter in Keen. Mouse/hold/SBIRQ/JOY came from the
+ranks 10-17 prep (2026-12-15).
 """
 import ctypes
 import os
@@ -37,6 +46,8 @@ import time
 DISP = os.environ.get("DBX_DISPLAY", ":78")
 CONF = """[sdl]
 output=surface
+autolock=false
+usescancodes=false
 [dosbox]
 captures=%s
 [render]
@@ -48,9 +59,11 @@ cycles=%s
 [sblaster]
 sbtype=sb16
 sbbase=220
-irq=5
+irq=%s
 dma=1
 hdma=5
+[joystick]
+joysticktype=%s
 [dos]
 ems=%s
 xms=true
@@ -87,6 +100,8 @@ def main():
     x11.XKeysymToKeycode.argtypes = [ctypes.c_void_p, ctypes.c_ulong]
     xt.XTestFakeKeyEvent.argtypes = [ctypes.c_void_p, ctypes.c_uint, ctypes.c_int, ctypes.c_ulong]
     x11.XFlush.argtypes = [ctypes.c_void_p]
+    xt.XTestFakeMotionEvent.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_ulong]
+    xt.XTestFakeButtonEvent.argtypes = [ctypes.c_void_p, ctypes.c_uint, ctypes.c_int, ctypes.c_ulong]
 
     steps = [s.strip() for s in script.split(";") if s.strip()]
     if not steps or not steps[0].startswith("run "):
@@ -96,7 +111,7 @@ def main():
     conf = out + ".conf"
     with open(conf, "w") as fh:
         ems = "true" if os.environ.get("EMS") == "1" else "false"
-        fh.write(CONF % (cap, os.environ.get("CYCLES", "max"), ems, ems) + "mount c %s\n" % cdir +
+        fh.write(CONF % (cap, os.environ.get("CYCLES", "max"), os.environ.get("SBIRQ", "5"), os.environ.get("JOY", "auto"), ems, ems) + "mount c %s\n" % cdir +
                  os.environ.get("EXTRA", "").replace("|", "\n") + "\nc:\n" +
                  "\n".join(steps[0][4:].split(",")) + "\n")
     p = subprocess.Popen(["dosbox", "-conf", conf], stdout=open(out + ".log", "w"),
@@ -138,6 +153,22 @@ def main():
                     press(k)
             elif op == "chord":
                 chord(arg.split("+"))
+            elif op == "mouse":
+                x, y = [int(v) for v in arg.split(",")]
+                import re as _re
+                g = subprocess.run(["xwininfo", "-root", "-tree", "-display", DISP], capture_output=True, text=True).stdout
+                m = _re.search(r'"DOSBox[^\n]*?(\d+)x(\d+)\+(\d+)\+(\d+)', g)
+                if m:
+                    x += int(m.group(3)); y += int(m.group(4))
+                xt.XTestFakeMotionEvent(d, -1, x, y, 0); x11.XFlush(d); time.sleep(0.3)
+            elif op == "click":
+                b = int(arg or 1)
+                xt.XTestFakeButtonEvent(d, b, 1, 0); x11.XFlush(d); time.sleep(0.1)
+                xt.XTestFakeButtonEvent(d, b, 0, 0); x11.XFlush(d); time.sleep(0.2)
+            elif op == "hold":
+                nm, ms = arg.split(",")
+                xt.XTestFakeKeyEvent(d, kc(nm), 1, 0); x11.XFlush(d); time.sleep(int(ms) / 1000.0)
+                xt.XTestFakeKeyEvent(d, kc(nm), 0, 0); x11.XFlush(d); time.sleep(0.2)
             elif op == "cap":
                 chord(["Control_L", "F5"])
                 time.sleep(0.5)

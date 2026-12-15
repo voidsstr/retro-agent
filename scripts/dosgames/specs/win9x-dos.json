@@ -904,5 +904,109 @@
    "JAZZ.EXE"
   ],
   "notes": "The CD version (all six episodes plus the three CD bonus episodes), installed - no disc needed. sound: the game's own SETUP.EXE (Jazz Jackrabbit Setup 2.0) run in DOSBox 0.74 at cycles=20000 with an SB16 at A220 I5 D1 H5: language English; Select Sound Card Sound Blaster 16 (Stereo) - 'BLASTER settings are ok. Accept them?' Yes; playback quality Very High Quality (486-66); Exit and Save. SOUNDCRD.INF names MDRV004D.MUS (the Sound Blaster series MASI driver), into which setup writes port 0x220, IRQ 5, DMA 1 - music is the game's own modules mixed through the SB16, so there is no FM choice. JAZZ.EXE runs SETUP -ifneeded (skipped now) then FILE0001.EXE; it prints a warning that Windows may slow it. CONFIG.000 is the game's first-run Gameplay Options (defaults, DONE). Dropped PTM.NFO (the release group's) and the setup's stray '.INI' (an empty-named language file the game never reads); kept FILE_ID.DIZ, LICENSE.DOC, MANUAL.DOC, ORDER*.DOC, HELPME and the help COMs. Proven in DOSBox 0.74 at cycles=max: intro cartoon, main menu, New Game, Medium, episode 1 Turtle Terror, Diamondus level 1 with Jazz running and music/effects captured (non-silent wav); Esc, Quit Game back to the main menu, Esc (credits), Enter (order screen), Enter back to DOS. Icon: Jazz himself from the game's own main menu. Not tested in a real Win98 DOS box."
+ },
+ {
+  "lib": "DOS-MonkeyIsland",
+  "title": "The Secret of Monkey Island",
+  "year": 1990,
+  "tree": "/home/voidsstr/.retro-fleet/dosprep/DOS-MonkeyIsland/tree",
+  "icon": "/home/voidsstr/.retro-fleet/dosprep/DOS-MonkeyIsland/MONKEY1.ICO",
+  "icon_name": "MONKEY1.ICO",
+  "source_label": "Monkey Island Vga (1990)(Lucas Arts).zip",
+  "launch": [
+   "MONKEY.EXE v a"
+  ],
+  "notes": "VGA floppy version, SCUMM interpreter 5.0.19, installed hard-disk tree as zipped. sound: the game has no setup program - its sound choice is a command-line flag (MONKEY.EXE lists them: i speaker, ts Tandy, g Game Blaster, a AdLib, r Roland), so the launch line passes v = VGA and a = AdLib music, which plays on the SB16's OPL FM. This version has no digitized sound, so the Sound Blaster's 220/5/1 is not used. Dropped: savegame._a_/_b_/_c_ (the ripper's saved games). No code-wheel prompt in this build. Proven in DOSBox 0.74 (EMS off, SB16 A220 I5 D1 H5): Lucasfilm Games logo, title, Part One The Three Trials, in-game outside the Scumm Bar as Guybrush, Alt+X / Y quits cleanly to the prompt. Icon: the game's own MONKEY ISLAND title logo. Not tested in a real Win98 DOS box."
+ },
+ {
+  "lib": "DOS-MonkeyIsland2",
+  "title": "Monkey Island 2 LeChucks Revenge",
+  "year": 1991,
+  "tree": "/home/voidsstr/.retro-fleet/dosprep/DOS-MonkeyIsland2/tree",
+  "icon": "/home/voidsstr/.retro-fleet/dosprep/DOS-MonkeyIsland2/MONKEY2.ICO",
+  "icon_name": "MONKEY2.ICO",
+  "source_label": "Monkey Island 2 Lechucks Revenge (1991)(Lucas Arts).zip",
+  "launch": [
+   "MONKEY2.EXE v s"
+  ],
+  "notes": "VGA floppy version, SCUMM interpreter 5.2.02, installed hard-disk tree as zipped. sound: the game has no setup program - the sound choice is a command-line flag (MONKEY2.EXE lists: i speaker, a AdLib, s SoundBlaster, r Roland), so the launch line passes v = VGA and s = SoundBlaster: SOUNBLAS.IMS, FM music on the SB16's OPL plus digitized effects through the interpreter's built-in Creative CT-VOICE driver. That driver reads no BLASTER variable; whether it finds IRQ 5 was not verified (the FM music does not depend on it). Dropped: MONKEY2.SOL (a walkthrough text signed by the ripper). The start shows the Mix'n'Mojo copy-protection screen - in this build any two numbers and Enter pass it - then Monkey Island 2 / Lite, chosen with the mouse. Proven in DOSBox 0.74 (EMS off, SB16 A220 I5 D1 H5): copy-protection screen passed, title, Part One on Scabb Island, in-game on the beach as Guybrush, Alt+X / Y quits cleanly to the prompt. Icon: the game's own MONKEY ISLAND title logo, contrast raised. Not tested in a real Win98 DOS box."
+ },
+ {
+  "lib": "DOS-DayOfTentacle",
+  "title": "Day of the Tentacle",
+  "year": 1993,
+  "tree": "/home/voidsstr/.retro-fleet/dosprep/DOS-DayOfTentacle/tree",
+  "icon": "/home/voidsstr/.retro-fleet/dosprep/DOS-DayOfTentacle/DOTTPURP.ICO",
+  "icon_name": "DOTTPURP.ICO",
+  "source_label": "Day Of The Tentacle Talkie (1993)(Lucas Arts).zip",
+  "launch": [
+   "TENTACLE.EXE a s220/5/8"
+  ],
+  "notes": "source: the zip holds a raw CloneCD image (dott-snotiso.img/.ccd/.sub) of the 1993 LucasArts CD that also carries the DOTT, Indy, Sam and Max and Rebel Assault demos; converted to ISO and ONLY its DOTT folder taken (the talkie: TENTACLE.EXE, TENTACLE.000/.001, MONSTER.SOU with the voices, MANIAC = Maniac Mansion). It runs from a hard-disk folder with no disc mounted and saves SAVEGAME.nnn into its own folder (proven in DOSBox). Dropped: DOTT.BAT (the CD's 'cd .. / dott' menu launcher). sound: this CD has no setup that writes a config the game reads - its DOTT.EXE menu stores choices in C:\\DOTT.CD\\DOTT.INI and starts TENTACLE.EXE with flags - so the flags are on the launch line: a = AdLib/Sound Blaster FM music (ADLIB.IMS), s220/5/8 = Sound Blaster digital speech/effects at port 220, IRQ 5, 8K voice buffer (DMA from BLASTER). Without EMS it shows 'WARNING: EMS detects less than 2 megabytes' at start and waits for a key; any key continues and the game runs normally on XMS. Proven in DOSBox 0.74 (EMS off, SB16 A220 I5 D1 H5): LucasArts logo, intro, in-game at the Mansion lobby as Bernard, F5 save game written, Alt+X / Y quits cleanly to the prompt. Icon: Purple Tentacle from the game's own intro. Not tested in a real Win98 DOS box."
+ },
+ {
+  "lib": "DOS-Warcraft",
+  "title": "Warcraft Orcs and Humans",
+  "year": 1994,
+  "tree": "/home/voidsstr/.retro-fleet/dosprep/DOS-Warcraft/tree",
+  "icon": "/home/voidsstr/.retro-fleet/dosprep/DOS-Warcraft/WARCRFT1.ICO",
+  "icon_name": "WARCRFT1.ICO",
+  "source_label": "Warcraft Orcs And Humans 1.2 (1994)(Blizzard Entertainment).zip",
+  "launch": [
+   "WAR.EXE"
+  ],
+  "notes": "WARCRAFT CD VERSION 1.22h, installed hard-disk tree as zipped (DOS4GW). sound: the game's own SETUP.EXE run in DOSBox 0.74 with an SB16 at A220 I5 D1 H5: digitized sound card Sound Blaster 16/AWE, port 220, IRQ 5, DMA 1; music card Sound Blaster Pro II / SB 16 (OPL3 FM), port 220, IRQ 5, DMA 1 - CONFIG.WAR reads back digital id 2 at 220/5/1 with high DMA 5, music id 4 at 220/5/1 (the zip shipped Sound Blaster Pro). PATH.WAR (the CD installer's E:\\ CD-ROM path, where the CD keeps the finale and win/lose movies) is kept as shipped: those movies are not in this rip and the game runs without them - started with an empty E: mounted it reached its menu and a mission; the end-of-mission movies were not reached. Dropped: PREFS.WAR (written by the game on the first run). Proven in DOSBox 0.74 (EMS off): main menu, single player Orc campaign, mission briefing, in-game in the Swamps of Sorrow, Alt+X then DOS quits cleanly to the prompt. Icon: the gold W of the game's own WARCRAFT title logo. Not tested in a real Win98 DOS box."
+ },
+ {
+  "lib": "DOS-PrinceOfPersia",
+  "title": "Prince of Persia",
+  "year": 1990,
+  "tree": "/home/voidsstr/.retro-fleet/dosprep/DOS-PrinceOfPersia/tree",
+  "icon": "/home/voidsstr/.retro-fleet/dosprep/DOS-PrinceOfPersia/PRINCE1.ICO",
+  "icon_name": "PRINCE1.ICO",
+  "source_label": "Prince Of Persia 1.3 (1989)(Broderbund Software Inc).zip",
+  "launch": [
+   "PRINCE.EXE"
+  ],
+  "notes": "source: the queue's 'Prince Of Persia 1 (1992)(Broderbund).zip' was set aside - an older build with no setup program, a German ripper's TIPS.TXT/CDRUN.BAT/CHKLIST.TAV, and only a partial, ripper-made table for the level-2 copy-protection potion test. This sibling zip is v1.3 (PRINCE OF PERSIA V1.3) and carries Broderbund's SETUP.EXE and the scanned User's Guide (MANUAL01-11.BMP, 1-bit, the pages sideways) that the potion test quotes ('first letter of Word 2 on Line 1 of Page 2 of the manual', seen in DOSBox). sound: the game's own SETUP.EXE run in DOSBox 0.74 with an SB16 at A220 I5 D1 H5: Graphics VGA (MCGA) 320x200 256 colour, Input keyboard, Sound Device Sound Blaster / Sound Blaster Pro at 220h, Music Synthesizer Sound Blaster / Sound Blaster Pro (FM) at 220h; CONFIG.DAT reads back sound 3, music 3, both ports 0x220 (it shipped PC speaker). The setup asks no IRQ or DMA. Dropped: DESKTOPD.CFG (a Norton Desktop leftover) and PRINCE.SAV (a saved game). Kept: CONEDIT.COM (Broderbund's CONFIG.SYS FILES= editor), INSTALL.EXE. Proven in DOSBox 0.74 (EMS off): Broderbund presents, title, in-game on level 1, the level-2 potion copy-protection screen, Ctrl+Q quits cleanly to the prompt. Icon: the game's own title screen, palace and PRINCE of PERSIA logo. Not tested in a real Win98 DOS box."
+ },
+ {
+  "lib": "DOS-Keen4",
+  "title": "Commander Keen 4 Secret of the Oracle",
+  "year": 1991,
+  "tree": "/home/voidsstr/.retro-fleet/dosprep/DOS-Keen4/tree",
+  "icon": "/home/voidsstr/.retro-fleet/dosprep/DOS-Keen4/KEEN4.ICO",
+  "icon_name": "KEEN4.ICO",
+  "source_label": "Commander Keen 4 Secret Of The Oracle (1991)(Apogee Software Ltd).zip",
+  "launch": [
+   "KEEN4E.EXE"
+  ],
+  "notes": "Shareware episode IV as zipped. sound: the game's own Configure menu in DOSBox 0.74 with an SB16 at A220 I5 D1 H5: Sound Effects AdLib/SoundBlaster, Music AdLib/SoundBlaster (Keen has no digitized sound; both play on the SB16's OPL FM). CONFIG.CK4 is a fresh one written by the game on quit - it reads back SoundMode 2 (AdLib) and MusicMode 1 (AdLib) and carries id's default high-score table; the zip's CONFIG.CK4 held the ripper's high scores. Dropped: KEEN4TRN.COM and KEEN4TRN.DOC (a cracker group's unlimited-lives trainer). Proven in DOSBox 0.74 (EMS off): title, main menu, Configure > Sound / Music, new game on Normal, in-game on the Shadowlands map walking, Esc > Esc > Y quits cleanly to the order screen and the prompt. Bench note: DOSBox's Ctrl+F5 capture is seen by Keen as its Ctrl fire button, so menus were driven with X screenshots only. Icon: Keen's helmeted face from the game's own title screen. Not tested in a real Win98 DOS box."
+ },
+ {
+  "lib": "DOS-Lemmings",
+  "title": "Lemmings",
+  "year": 1991,
+  "tree": "/home/voidsstr/.retro-fleet/dosprep/DOS-Lemmings/tree",
+  "icon": "/home/voidsstr/.retro-fleet/dosprep/DOS-Lemmings/LEMMINGS.ICO",
+  "icon_name": "LEMMINGS.ICO",
+  "source_label": "Lemmings (1990)(Psygnosis).zip",
+  "launch": [
+   "LEMVGA.COM /v"
+  ],
+  "notes": "PC Lemmings, VGA. The zip is a cracked release (the same files sit in every Lemmings zip on the share). The launch line skips LEMMINGS.BAT's AUTODET adapter screen and starts the VGA loader as LEMMINGS.BAT does for VGA; the game then asks the machine type each start (1 - PC compatibles is preselected, Enter). sound: the game has no device setup - it uses AdLib FM (ADLIB.DAT) on the SB16's OPL when present, and F3 / the FX button on its menu switches between music and sound effects; there is no digitized sound, so the SB's 220/5/1 is not used. Dropped (cracker and ripper material): LEMCRUE.COM + CRUE.INF (a trainer), LEMMI.BAT + RUSSELL.VAR (the crack's swap of RUSSELL.DAT), FLR.EXE + RUNME.BAT (a group intro), LEMMTHG!.DOC, README.TXT (a ripper's WinZip notes), LEMPASS.TXT (Lemmings 2 codes), LEMMING.COD (a duplicate code list), LEMMINGS.PIF. Kept: LEM1-4.DOC + HELP.BAT, LEMMING.DOC, LEMMINGS.COD (the level access codes), INSTALL.EXE, the CGA/Tandy builds. The exit screen still prints 'Lemmings Cracked by Fabulous Furlough' (inside VGALEMMI.EXE). Proven in DOSBox 0.74 (EMS off): machine type screen, main menu, Level 1 Just dig! briefing, in-game with lemmings walking, Esc back to the menu and Esc quits cleanly to the prompt. Icon: a green-haired lemming from the game's own title logo. Not tested in a real Win98 DOS box."
+ },
+ {
+  "lib": "DOS-Dune2",
+  "title": "Dune II The Battle for Arrakis",
+  "year": 1992,
+  "tree": "/home/voidsstr/.retro-fleet/dosprep/DOS-Dune2/tree",
+  "icon": "/home/voidsstr/.retro-fleet/dosprep/DOS-Dune2/DUNE2BTL.ICO",
+  "icon_name": "DUNE2BTL.ICO",
+  "source_label": "Dune 2 The Building Of A Dynasty (1992)(Westwood Studios).zip",
+  "launch": [
+   "DUNE2.EXE"
+  ],
+  "notes": "v1.07. The zip is an installer (HDINST.EXE, Rob Northen setup v1.6, with the data packed in DUNE2.RNC); it was run in DOSBox 0.74 into C:\\DUNE2 and that installed folder is the tree. sound: the game's own SETUP.EXE run in DOSBox with an SB16 at A220 I5 D1 H5: language English, music Sound Blaster Pro (OPL FM), extended memory Yes (XMS, needed for digitized speech), mouse Yes; its summary reads back Music Score Source, Sound Effect Source and Digitized Source all Sound Blaster Pro (DUNE.CFG). The setup asks no port, IRQ or DMA - the game takes them from BLASTER. The setup warns 'At least 602K RAM needed to run' - conventional memory, which a Win98 DOS box should have but is worth checking. Dropped: ONETIME.DAT (written after the first intro: left out so the intro plays once) and the installer's DUNE2.PIF. Kept: DUNE2.ICO, SETUP.EXE and its .DIP files. Proven in DOSBox 0.74 (EMS off): the intro with the Westwood and Virgin logos, Arrakis and the harvester, the main menu (Play a Game, Replay Introduction, Exit Game), Play a Game reaches Select your House. The house screen and the game itself need the mouse, which the bench's absolute-mouse emulation could not aim reliably, so gameplay was NOT reached; Exit Game, clicked with the mouse, played the Westwood and Virgin exit logos, but the return to the DOS prompt was not captured. Icon: the planet Arrakis from the game's own intro. Not tested in a real Win98 DOS box."
  }
 ]
