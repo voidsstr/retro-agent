@@ -1,0 +1,20 @@
+[09:27:26] box 192.168.1.124 NSC-C543575F526  agent 1.103.0
+[09:27:27] crash dialogs suppressed: {'DoReport': '0x0', 'ShowUI': '0x0', 'ErrorMode': '0x2', 'VisualNotification': '0x0'}
+[09:27:27] gpu  vcr-kmd Voodoo 5 6000 (open driver)  64 MB  (0x121A:0x0009)
+[09:27:27] glide settings key: HKLM\SYSTEM\CurrentControlSet\Control\Class\{4D36E968-E325-11CE-BFC1-08002BE10318}\0001\Settings\Glide
+[09:27:27] quiescing background processes
+[09:27:29] matrix: 1 run(s)
+[09:27:29] capturing software versions (driver files, game binaries, OS, agent)
+[09:27:30]   Glide settings in force (env > HKCU > HKLM 3dfxvs\Device0\glide): FX_GLIDE_2PPC=1 FX_GLIDE_ALLOC_COLOR=-1 FX_GLIDE_ANALOG_SLI=1 FX_GLIDE_BPP=16 FX_GLIDE_LOD_BIAS=0 FX_GLIDE_LOD_DITHER=0 FX_GLIDE_SWAPINTERVAL=1 FX_GLIDE_SWAPPENDINGCOUNT=1 FX_GLIDE_TAA_TOGGLE_KEY=* FX_GL_16BPP_ZPRECISION=1 FX_GL_32BPP_ZPRECISION=1 FX_GL_COMPRESS_LEGACY_TEXTURES=1 FX_GL_FORCE_16BPP_TEXTURES=0 FX_GL_GUARDBAND_ENABLED=0 FX_GL_HSR=0 SSTH3_ALPHADITHERMODE=3 SSTH3_SLI_AA_CONFIGURATION=5
+[09:27:31]   Serious Sam - The Second Encounter: SeriousSam.exe  - B  md5 -
+[09:27:31]   glide3x: 1053969 B  md5 40a967cb771c
+[09:27:31]   icd: 2646009 B  md5 8912a1388a15
+[09:27:31]   vcr_display: 136299 B  md5 f8364ee63bf1
+[09:27:31]   vcr_miniport: 138035 B  md5 a47e964cbc51
+[09:27:31] versions -> voodoo-cleanroom/vcr-kmd/evidence/perf_1215/prof/tse_gstats2/versions.json
+[09:27:32]     serioussam2:opengl loads icd C:\WINDOWS\system32\retroicd.dll md5 97ac2aae06e9, glide3x C:\WINDOWS\system32\glide3x.dll md5 40a967cb771c
+[09:27:32] [1/1]
+[09:27:37] --- Serious Sam - The Second Encounter [opengl]  1024x768x32  cfg=5 (4chip-noaa)
+[09:31:13]     cleanup: PersistentSymbols.ini restored (21539 B, read back)
+[09:31:13]     -> 42.6 fps   [Mesa Glide v0.62 Voodoo5 6000 (tm)]  free=182MB
+[09:31:13] done. results: voodoo-cleanroom/vcr-kmd/evidence/perf_1215/prof/tse_gstats2/results.csv

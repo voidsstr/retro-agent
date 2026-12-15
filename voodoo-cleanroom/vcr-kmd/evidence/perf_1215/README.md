@@ -202,3 +202,36 @@ Next levers, by cell:
 - Quake II 1600x1200x16: honour a 16-bit request;
 - TSE: profile;
 - AA cells: with the user present.
+
+## Serious Sam TSE: what the card is fed (`prof/gstats_tse.jsonl`, 1024x768x32, 42.6 fps)
+
+- **A game-local Glide does NOT shadow system32 for a title that reaches our ICD through
+  Windows' opengl32.** opengl32 loads `system32\retroicd.dll`, and the ICD's `glide3x.dll` import
+  is then resolved from system32. The stats Glide beside `Bin\SeriousSam.exe` was never loaded and
+  wrote nothing. The game-local-shadow rule holds for a game-local ICD (Quake III's `retrogl.dll`).
+  The stats build therefore went into system32 for one run (0fa2da0a was put back afterwards and
+  verified).
+- **The ICD profiler (RETROGL_PROF) does not arm on the opengl32 path either.** It arms in the
+  ICD's own wglMakeCurrent, and opengl32 calls DrvSetContext. To fix in the next ICD build.
+  `MESA_FX_INFO` must START with `r` (`env_check`), and its `%TEMP%\MESA.LOG` was created
+  empty, most likely an unflushed stderr at exit.
+- Glide stats, whole session (7,300 frames; the "steady" block is useless here: TSE downloads
+  small textures in 7,085 of 7,300 frames), per frame:
+
+| per frame | value |
+|---|---|
+| triangles | 14,165 (5,049 culled) |
+| vertices | 25,256 |
+| command FIFO | 829 KB (about 31 MB/s) |
+| FIFO-room waits | 0.74 ms |
+| swap waits | 0.20 ms |
+| **idle waits** | **6.6, 1.22 ms** (pipeline drains) |
+| **LFB locks** | **3.3** |
+| status reads | 564 (Quake III: 123) |
+| texture downloads | ~11 KB (dynamic) |
+
+- **TSE is CPU-bound** (about 92% of each 23-27 ms frame the CPU is not waiting on the card).
+  3DCenter's 49.1 ran on a 1.0 GHz CPU, so our CPU cost per frame for Serious Engine is far above
+  the period drivers'. The 3.3 LFB locks and 6.6 drains a frame (most likely the engine's
+  depth-buffer reads for lens-flare occlusion, inferred) serialise CPU and card. Next: the ICD
+  profiler on the opengl32 path, then this title's hot spots.
