@@ -1,0 +1,10 @@
+[14:48:45] AA round cfg 6 (4chip-2xaa) on 192.168.1.124: 0 timed cell(s), shots {'games': 'quake3,quake2', 'res': '640x480,800x600,1024x768', 'depth': 32}
+[14:48:45] safe-reboot ...
+[14:51:04]   agent back; settling 150 s
+[14:53:34]   preflight ok: {'SliAA': 0, 'SliAALive': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0, 'SliAAVendorRecipe': 1, 'PalGuard': 1, 'ClutRead': 1, 'D3DSafe': 19, 'D3DFeat': 3}
+[14:53:34]   armed: Diag\SliAA = 1 (read back)
+[14:53:34]   shots: --host 192.168.1.124 --configs 6 --games quake3,quake2 --res 640x480,800x600,1024x768 --depth 32 --no-reboot --outdir voodoo-cleanroom/vcr-kmd/evidence/perf_1215/aa_rounds/readback_cfg6_2x/shots --env RETRO_GLIDE_AA_LFB_READ=1
+[14:55:47]   shots: 6 PNG(s)
+[14:55:47]   disarmed: SliAA=0 cfg(svc)=5 cfg(class)=5
+[14:55:47]   diag after: {'SliAALive': 0, 'SliAA': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0}; ring 165395 bytes
+[14:55:47] round done -> voodoo-cleanroom/vcr-kmd/evidence/perf_1215/aa_rounds/readback_cfg6_2x/round.json

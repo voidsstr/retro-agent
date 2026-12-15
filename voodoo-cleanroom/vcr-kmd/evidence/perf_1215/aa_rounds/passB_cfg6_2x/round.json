@@ -1,0 +1,124 @@
+{
+ "host": "192.168.1.124",
+ "cfg": 6,
+ "label": "4chip-2xaa",
+ "started": "2026-12-15T13:26:30",
+ "cells": [
+  {
+   "name": "q2_warm",
+   "title": "quake2:retrogl",
+   "res": "1024x768",
+   "depth": 16,
+   "extra": [
+    "--env",
+    "RETROGL_COLOR16=1"
+   ],
+   "fps": 123.4,
+   "seconds": 37.5
+  },
+  {
+   "name": "q2_800x16_c16",
+   "title": "quake2:retrogl",
+   "res": "800x600",
+   "depth": 16,
+   "extra": [
+    "--env",
+    "RETROGL_COLOR16=1"
+   ],
+   "fps": 173.1,
+   "seconds": 34.8
+  },
+  {
+   "name": "q2_1024x16_c16",
+   "title": "quake2:retrogl",
+   "res": "1024x768",
+   "depth": 16,
+   "extra": [
+    "--env",
+    "RETROGL_COLOR16=1"
+   ],
+   "fps": 124.6,
+   "seconds": 34.6
+  },
+  {
+   "name": "q2_1600x16_c16",
+   "title": "quake2:retrogl",
+   "res": "1600x1200",
+   "depth": 16,
+   "extra": [
+    "--env",
+    "RETROGL_COLOR16=1"
+   ],
+   "fps": 58.2,
+   "seconds": 46.7
+  },
+  {
+   "name": "q3_warm",
+   "title": "quake3:retrogl",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--cvar",
+    "r_ext_compressed_textures=1"
+   ],
+   "fps": 77.1,
+   "seconds": 54.5
+  },
+  {
+   "name": "q3_800x32_tc",
+   "title": "quake3:retrogl",
+   "res": "800x600",
+   "depth": 32,
+   "extra": [
+    "--cvar",
+    "r_ext_compressed_textures=1"
+   ],
+   "fps": 118.5,
+   "seconds": 40.7
+  },
+  {
+   "name": "q3_1024x32_tc",
+   "title": "quake3:retrogl",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--cvar",
+    "r_ext_compressed_textures=1"
+   ],
+   "fps": 77.3,
+   "seconds": 46.7
+  }
+ ],
+ "shots": null,
+ "stopped": null,
+ "reboot": "activation ok: activated (LICSTATUS/WMI), no activation nag\n  192.168.1.124 MACs: 00:d0:b7:40:96:a9\n  hold armed for 00:d0:b7:40:96:a9\n  rebooting 192.168.1.124: OK\n  agent gone after 10s - waiting for it to come back\n  192.168.1.124 is BACK, agent answering, 105s after going down",
+ "diag_before": {
+  "SliAA": 0,
+  "SliAALive": 0,
+  "SliAAAutoOff": 55,
+  "SliPersistAll": 0,
+  "SliAAVendorRecipe": 1,
+  "PalGuard": 1,
+  "ClutRead": 1,
+  "D3DSafe": 19,
+  "D3DFeat": 3
+ },
+ "arm": {
+  "SliAA": 1,
+  "ok": true
+ },
+ "updated": "2026-12-15T13:36:18",
+ "disarm": {
+  "SliAA": 0,
+  "glide_svc_cfg": "5",
+  "glide_class_cfg": "5",
+  "ok": true
+ },
+ "diag_after": {
+  "SliAALive": 0,
+  "SliAA": 0,
+  "SliAAAutoOff": 55,
+  "SliPersistAll": 0
+ },
+ "finished": "2026-12-15T13:36:18"
+}

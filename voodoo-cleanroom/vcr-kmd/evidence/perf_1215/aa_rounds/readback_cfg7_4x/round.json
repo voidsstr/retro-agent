@@ -1,0 +1,54 @@
+{
+ "host": "192.168.1.124",
+ "cfg": 7,
+ "label": "4chip-4xaa",
+ "started": "2026-12-15T14:55:47",
+ "cells": [],
+ "shots": {
+  "files": [
+   "quake2_1024x768x32_cfg7_4chip-4xaa.png",
+   "quake2_640x480x32_cfg7_4chip-4xaa.png",
+   "quake2_800x600x32_cfg7_4chip-4xaa.png",
+   "quake3_1024x768x32_cfg7_4chip-4xaa.png",
+   "quake3_640x480x32_cfg7_4chip-4xaa.png",
+   "quake3_800x600x32_cfg7_4chip-4xaa.png"
+  ],
+  "tail": [
+   "[15:02:58]   cfg 7  quake2   quake2_800x600x32_cfg7_4chip-4xaa.png",
+   "[15:02:58]   cfg 7  quake3   quake3_1024x768x32_cfg7_4chip-4xaa.png",
+   "[15:02:58]   cfg 7  quake2   quake2_1024x768x32_cfg7_4chip-4xaa.png",
+   "[15:02:58] 6 capture(s) of 6 attempted -> voodoo-cleanroom/vcr-kmd/evidence/perf_1215/aa_rounds/readback_cfg7_4x/shots"
+  ]
+ },
+ "stopped": null,
+ "reboot": "activation ok: activated (LICSTATUS/WMI), no activation nag\n  192.168.1.124 MACs: 00:d0:b7:40:96:a9\n  hold armed for 00:d0:b7:40:96:a9\n  rebooting 192.168.1.124: OK\n  agent gone after 10s - waiting for it to come back\n  192.168.1.124 is BACK, agent answering, 96s after going down",
+ "diag_before": {
+  "SliAA": 0,
+  "SliAALive": 0,
+  "SliAAAutoOff": 55,
+  "SliPersistAll": 0,
+  "SliAAVendorRecipe": 1,
+  "PalGuard": 1,
+  "ClutRead": 1,
+  "D3DSafe": 19,
+  "D3DFeat": 3
+ },
+ "arm": {
+  "SliAA": 1,
+  "ok": true
+ },
+ "updated": "2026-12-15T15:02:59",
+ "disarm": {
+  "SliAA": 0,
+  "glide_svc_cfg": "5",
+  "glide_class_cfg": "5",
+  "ok": true
+ },
+ "diag_after": {
+  "SliAALive": 0,
+  "SliAA": 0,
+  "SliAAAutoOff": 55,
+  "SliPersistAll": 0
+ },
+ "finished": "2026-12-15T15:02:59"
+}
