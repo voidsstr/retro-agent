@@ -52,6 +52,31 @@ The honesty rules, each of which this project has paid for:
     same demo frame (blank, byte-identical, edge gradient, black area) and a
     failure is marked SUSPECT: the first 2x round's six captures - counted by
     v56k_shots as six successes - were black frames and garbage read-backs.
+    The no-AA reference itself can only be checked for blankness, says so,
+    and is never used as a yardstick once it fails that;
+  * an AA cell is anti-aliased only when something shows it: a cost of 3% or
+    more against the same stack's no-AA cell, or a matched screenshot pair that
+    passes. Otherwise every comparison of it is NOT LIKE-FOR-LIKE ("AA
+    application unproven") - a registry value that reads back is not a card
+    that anti-aliases (v56k_bench.apply_aa_config);
+  * "like-for-like" means what targets.json means by it: the published row
+    ran OUR demo. A row whose parameters match but whose demo is another (or
+    unnamed) is shown as such, never as like-for-like;
+  * a published row is matched at the resolution / depth / AA it EFFECTIVELY
+    ran at: when the fact-check's `corrected` text restates one, that is the
+    key, quoted - never the stale cell label. A value targets.json files under
+    two resolutions is flagged ambiguous rather than taken at either;
+  * a cell is warm only when the attempt before it in its round was an ok run
+    of the same game; a cold first run (no warm-up, a failed warm-up, or the
+    first run after another title) is flagged COLD;
+  * the kernel is the pair the display class BINDS (vcr-kmd's vcrmp/vcrdd or
+    the vendor's 3dfxvsm/3dfxvs - both can be installed), and an md5 that was
+    not recorded ('-') is unknown - two unknowns are never "the same stack";
+  * the AA cost needs the same vsync state and the same pinned settings on
+    both rows, and says when the rounds' boot states differ;
+  * a round directory the finished round never recorded is not a result;
+  * targets.json's own verdict prose about runs outside this dataset is not
+    reproduced - only the reference figures, marked as not from this dataset.
 """
 
 import argparse
@@ -129,11 +154,42 @@ KNOWN_BUILDS = {
     "97ac2aae06e9d976af235614195add84": "voodoo-cleanroom ICD 0.1.86 (voodoo-cleanroom/CHANGELOG.md)",
     "a47e964cbc51541f80111b8d58f0e2aa": "vcr-kmd vcrmp.sys, master f1b3673f (docs/v56k-benchmark-plan.md)",
     "f8364ee63bf1341166534e4190058760": "vcr-kmd vcrdd.dll, master f1b3673f (docs/v56k-benchmark-plan.md)",
+    "83ee5503255fd9f9c2291253221cb466": "AmigaMerlin 3.1-R11 3dfxvsm.sys, the vendor miniport "
+                                        "(docs/specpicks-voodoo5-6000.md)",
+    "95634e870d73a33e64ddd138074f523b": "AmigaMerlin 3.1-R11 3dfxvs.dll, the vendor display driver "
+                                        "(docs/specpicks-voodoo5-6000.md)",
 }
 
+# The two kernel pairs v56k_bench hashes (VERSION_FILES). Both can be installed
+# at once; versions.json's display_class says which one is BOUND - v56k_bench's
+# own test is "vcr-kmd" in ProviderName.
+KERNEL_PAIRS = {"vcr-kmd": (("vcr_miniport", "vcrmp.sys"), ("vcr_display", "vcrdd.dll")),
+                "vendor": (("miniport", "3dfxvsm.sys"), ("display", "3dfxvs.dll"))}
+
 FREE_AA_PCT = 97.0   # retained >= this = "costs under 3%" (v56k_article's threshold)
-SHOT_MARK = {"SUSPECT": " **SUSPECT**", "not checked": " (not checked)"}
+
+# Screenshot verdicts. Only an AA capture checked against a rendered no-AA
+# reference can "pass"; the reference itself gets the blank check alone.
+V_PASSED, V_SUSPECT, V_NOT_CHECKED = "passed", "SUSPECT", "not checked"
+V_BLANK_ONLY, V_REFERENCE = "blank check only", "reference: not blank"
+SHOT_MARK = {V_SUSPECT: " **SUSPECT**", V_NOT_CHECKED: " (not checked)",
+             V_BLANK_ONLY: " (blank check only)"}
+SHOT_VERDICTS = (V_PASSED, V_SUSPECT, V_NOT_CHECKED, V_BLANK_ONLY, V_REFERENCE)
 VSYNC_OFF_MARK = "FX_GLIDE_SWAPINTERVAL=0"
+MD5_RE = re.compile(r"[0-9a-fA-F]{32}")
+
+# targets.json `corrected` text: what the fact-check restates. A "(not WxH)"
+# names the WRONG resolution and is set aside before the rest is read.
+NOT_RES_RE = re.compile(r"\(\s*not\s+\d{3,4}\s*x\s*\d{3,4}[^)]*\)", re.I)
+RES_TOK_RE = re.compile(r"(?<![\d.])(\d{3,4})\s*x\s*(\d{3,4})(?:\s*x\s*(\d{2}))?(?!\d)", re.I)
+DEPTH_TOK_RE = re.compile(r"\bdepth\b\s*:?\s*(?:is\s+|of\s+)?(?:true\s+|plain\s+)?(\d{2})\s*-?\s*bit", re.I)
+AA_NONE_RE = re.compile(r"\b(?:no|without)\s+(?:fs)?aa\b", re.I)
+AA_N_RE = re.compile(r"\b(\d)\s*x\s*(?:fs)?aa\b|\bfsaa\s*(\d)\s*x?\b", re.I)
+# targets.json no_published_number[].target is free text that mixes reference
+# figures with verdicts on runs OUTSIDE this dataset ("Already beaten (93.1)");
+# a sentence with one of these words is a verdict or one of our own runs.
+VERDICT_PROSE_RE = re.compile(r"\b(?:beat|beats|beaten|behind|ahead|regression guard|ours|our|"
+                              r"all-ours|hybrid|win|wins|lose|loses|lost)\b", re.I)
 
 SHOT_RE = re.compile(r"^(?P<game>[A-Za-z0-9]+)_(?P<w>\d+)x(?P<h>\d+)x(?P<depth>\d+)"
                      r"_cfg(?P<cfg>\d+)_(?P<label>[^.]+)\.png$", re.I)
@@ -240,6 +296,24 @@ def canon(tkey):
     return TITLE_ALIASES.get(tkey, tkey)
 
 
+def md5_or_none(v):
+    """An md5 is 32 hex digits. v56k_bench writes '-' for a file it could not
+    hash; that, '', '?' or anything else that is not an md5 is UNKNOWN - never an
+    identity two rows can share, and never a key a version is learned under."""
+    s = str(v or "").strip()
+    return s.lower() if MD5_RE.fullmatch(s) else None
+
+
+def game_of(tkey):
+    """The game a title id runs, whatever the lane ('quake3:retrogl' ->
+    'quake3'): v56k_aa_round's warm-up rule is per game."""
+    return str(tkey).split(":")[0] if tkey else None
+
+
+def sentences(text):
+    return [s.strip() for s in re.split(r"(?<=[.;])\s+", str(text or "")) if s.strip()]
+
+
 # --------------------------------------------------------------------------- #
 # inputs
 # --------------------------------------------------------------------------- #
@@ -314,25 +388,69 @@ def icd_in_path(api):
     return None
 
 
-def kernel_identity(rj, versions):
+def bound_kernel(versions, row):
+    """Which kernel pair is BOUND: 'vcr-kmd', 'vendor' or 'unknown', and where
+    that was read. Both pairs can be on disk at once (v56k_bench VERSION_FILES),
+    so a file's presence says nothing; the display class does - v56k_bench's own
+    test is "vcr-kmd" in ProviderName. The row's driver_pkg (the display class's
+    DriverDesc, stamped on the row) answers when versions.json has no class."""
+    dc = (versions or {}).get("display_class") or {}
+    text = " ".join(str(dc.get(k) or "") for k in ("ProviderName", "DriverDesc")).strip()
+    how = "versions.json display_class"
+    if not text:
+        text = " ".join(str((row or {}).get(k) or "") for k in ("driver_pkg", "gpu")).strip()
+        how = "the row's driver_pkg column"
+    if not text:
+        return "unknown", None
+    return ("vcr-kmd" if "vcr-kmd" in text.lower() else "vendor"), how
+
+
+def kernel_identity(rj, versions, row=None):
     k = rj.get("kernel") if isinstance(rj, dict) else None
     if k:
         return {"source": "round.json", "value": k}
-    files = (versions or {}).get("files") or {}
-    mp, dd = (files.get("vcr_miniport") or {}).get("md5"), (files.get("vcr_display") or {}).get("md5")
-    if mp or dd:
-        dc = (versions or {}).get("display_class") or {}
-        return {"source": "versions.json", "vcr_miniport": mp, "vcr_display": dd,
-                "driver": " ".join(x for x in (dc.get("DriverDesc"), dc.get("DriverVersion")) if x) or None}
-    return None
+    versions = versions or {}
+    files = versions.get("files") or {}
+    dc = versions.get("display_class") or {}
+    bound, how = bound_kernel(versions, row)
+    if bound == "unknown" and not files:
+        return None
+    driver = (" ".join(x for x in (dc.get("DriverDesc"), dc.get("DriverVersion")) if x)
+              or " ".join(x for x in ((row or {}).get("driver_pkg"), (row or {}).get("driver_ver")) if x)
+              or None)
+    out = {"source": "versions.json", "bound": bound, "bound_from": how, "driver": driver,
+           "provider": dc.get("ProviderName"), "inf": dc.get("InfPath"),
+           "miniport_file": None, "miniport_md5": None, "display_file": None, "display_md5": None}
+    if bound in KERNEL_PAIRS:
+        (mk, mname), (dk, dname) = KERNEL_PAIRS[bound]
+        mp, dd = files.get(mk) or {}, files.get(dk) or {}
+        out.update({"miniport_file": Path(str(mp.get("path") or mname).replace("\\", "/")).name,
+                    "miniport_md5": md5_or_none(mp.get("md5")),
+                    "display_file": Path(str(dd.get("path") or dname).replace("\\", "/")).name,
+                    "display_md5": md5_or_none(dd.get("md5"))})
+    return out
 
 
 def kernel_key(k):
+    """The kernel's identity, or None when it is not recorded: the bound pair's
+    two md5s plus the display class that bound them."""
     if not k:
         return None
     if k.get("source") == "round.json":
         return json.dumps(k.get("value"), sort_keys=True)
-    return f"{k.get('vcr_miniport')}/{k.get('vcr_display')}"
+    if not (k.get("miniport_md5") and k.get("display_md5")):
+        return None
+    return f"{k['bound']} {k['miniport_md5']}/{k['display_md5']} {k.get('driver') or ''}".strip()
+
+
+def kernel_short(k):
+    if not k:
+        return "not recorded"
+    if k.get("source") == "round.json":
+        return json.dumps(k.get("value"))[:24]
+    if not (k.get("miniport_md5") and k.get("display_md5")):
+        return f"{k.get('bound')} pair not recorded"
+    return f"{k['bound']} {k['miniport_md5'][:8]}/{k['display_md5'][:8]}"
 
 
 def load_round(d):
@@ -350,6 +468,11 @@ def load_round(d):
         if isinstance(c, dict) and c.get("name"):
             meta[c["name"]] = c
             order.append(c["name"])
+    # A directory round.json does not list is the cell still running while the
+    # round runs. Once the round has finished or stopped it is not one of this
+    # round's cells at all (an aborted re-run kept for the record, or a foreign
+    # attempt): never a result.
+    ended = bool(rj.get("finished") or rj.get("stopped"))
     for sub in sorted(p for p in d.iterdir() if p.is_dir() and p.name != "shots"):
         if sub.name not in meta:
             order.append(sub.name)
@@ -360,10 +483,28 @@ def load_round(d):
         rows = read_csv(csvp) if csvp.is_file() else []
         versions = read_json_opt(cdir / "versions.json") if (cdir / "versions.json").is_file() else {}
         attempts.append({"name": name, "warm": name.endswith("_warm"), "meta": meta.get(name),
+                         "unrecorded": ended and name not in meta,
                          "dir": cdir if cdir.is_dir() else None,
                          "csv": csvp if csvp.is_file() else None,
                          "rows": rows, "versions": versions})
-    return {"dir": d, "rj": rj, "cfg": cfg, "attempts": attempts}
+    clean, boot = boot_state(rj)
+    return {"dir": d, "rj": rj, "cfg": cfg, "attempts": attempts, "clean_boot": clean, "boot": boot}
+
+
+def boot_state(rj):
+    """(clean_boot, text) from round.json's `reboot` record. v56k_aa_round
+    writes it only when it rebooted the box itself (safe-reboot.py), and stops
+    the round when that reboot fails; with --no-reboot there is no record, so
+    the state of the boot the round ran in is unknown, not clean."""
+    rb = rj.get("reboot")
+    stopped = str(rj.get("stopped") or "")
+    if not rb:
+        return None, ("no reboot record: the round ran in the boot it found (v56k_aa_round "
+                      "--no-reboot), so whether that boot was clean is not recorded")
+    if stopped.startswith(("safe-reboot refused", "the box did not come back")):
+        return False, f"its reboot failed ({stopped})"
+    last = [ln.strip() for ln in str(rb).splitlines() if ln.strip()]
+    return True, "a clean boot: safe-reboot.py, then the agent answered" + (f" ({last[-1]})" if last else "")
 
 
 def attempt_key(att, plan_by_name=None):
@@ -411,6 +552,10 @@ def row_cell(rnd, att, row, plan_by_name=None):
     tkey, res, depth = attempt_key(att, plan_by_name)
     m = att["meta"] or {}
     why = []
+    if att.get("unrecorded"):
+        why.append("not recorded by the round (an aborted or foreign attempt): round.json is "
+                   + ("stopped" if rnd["rj"].get("stopped") else "finished")
+                   + " and does not list this directory")
     rcfg = fnum(row.get("aa_cfg"))
     if rcfg is None or int(rcfg) != cfg:
         why.append(f"the row's aa_cfg is {row.get('aa_cfg')!r}, not the round's cfg {cfg}")
@@ -456,12 +601,13 @@ def row_cell(rnd, att, row, plan_by_name=None):
         "reported": not why, "excluded_because": "; ".join(why) or None,
         "granted_depth": gdepth, "granted_depth_source": gsrc,
         "vsync_off": vsync_state(row), "aa_verified": row.get("aa_verified") or None,
-        "settings": m.get("extra") or [],
-        "icd_md5": row.get("icd_md5") or None, "icd_version": ver, "icd_in_path": icd_in_path(api),
-        "glide3x_md5": row.get("glide3x_md5") or None,
-        "glide2x_md5": ((versions.get("files") or {}).get("glide2x") or {}).get("md5"),
-        "kernel": kernel_identity(rnd["rj"], versions),
-        "game_md5": row.get("game_md5") or None, "engine": row.get("engine") or "",
+        "settings": list(m.get("extra") or []),
+        "cold": att.get("cold"), "round_clean_boot": rnd.get("clean_boot"),
+        "icd_md5": md5_or_none(row.get("icd_md5")), "icd_version": ver, "icd_in_path": icd_in_path(api),
+        "glide3x_md5": md5_or_none(row.get("glide3x_md5")),
+        "glide2x_md5": md5_or_none(((versions.get("files") or {}).get("glide2x") or {}).get("md5")),
+        "kernel": kernel_identity(rnd["rj"], versions, row),
+        "game_md5": md5_or_none(row.get("game_md5")), "engine": row.get("engine") or "",
         "os_build": row.get("os_build") or None, "agent_ver": row.get("agent_ver") or None,
         "cpu_mhz": row.get("cpu_mhz") or None, "driver_pkg": row.get("driver_pkg") or None,
         "driver_ver": row.get("driver_ver") or None, "gl_renderer": row.get("gl_renderer") or None,
@@ -510,18 +656,132 @@ def not_reached_reason(rj):
     return "not in this round's cell list"
 
 
+STACK_PARTS = ("ICD", "glide3x", "kernel", "game exe")
+
+
 def stack_key(c):
-    return (c["icd_md5"] if c["icd_in_path"] else None, c["glide3x_md5"],
-            kernel_key(c["kernel"]), c["game_md5"])
+    """The build a row ran on, part by part; None = NOT RECORDED. A Glide-lane
+    row loads no ICD ('n/a'); a lane that does not say is unknown."""
+    icd = "n/a" if c["icd_in_path"] is False else (c["icd_md5"] if c["icd_in_path"] else None)
+    return (icd, c["glide3x_md5"], kernel_key(c["kernel"]), c["game_md5"])
+
+
+def stack_short(c):
+    icd, g3, _, game = stack_key(c)
+    return (str(icd)[:8], str(g3)[:8], kernel_short(c["kernel"]), str(game)[:8])
+
+
+def stack_compare(rows_a, rows_b):
+    """-> (differ, unrecorded). `differ`: parts recorded on both rows that are
+    not the same build. `unrecorded`: parts not recorded on a row - those are
+    never 'the same', and never silently equal."""
+    differ, unrec = set(), set()
+    for x in rows_a:
+        for y in rows_b:
+            for name, p, q, ps, qs in zip(STACK_PARTS, stack_key(x), stack_key(y), stack_short(x), stack_short(y)):
+                if name == "kernel":
+                    # which PAIR is bound is known even when its md5s are not
+                    bx, by = ((c["kernel"] or {}).get("bound") for c in (x, y))
+                    if bx in KERNEL_PAIRS and by in KERNEL_PAIRS and bx != by:
+                        differ.add(f"kernel {ps} vs {qs} (a different driver pair is bound)")
+                        continue
+                if p is None or q is None:
+                    unrec.add(name)
+                elif p != q:
+                    differ.add(f"{name} {ps} vs {qs}")
+    return sorted(differ), [n for n in STACK_PARTS if n in unrec]
 
 
 def stack_diff(a, b):
-    out = []
-    names = ("ICD", "glide3x", "kernel", "game exe")
-    for n, x, y in zip(names, stack_key(a), stack_key(b)):
-        if x != y:
-            out.append(f"{n} {str(x)[:8]} vs {str(y)[:8]}")
-    return out
+    """Every part that is not shown to be the same build on two rows."""
+    differ, unrec = stack_compare([a], [b])
+    return differ + [f"{n} not recorded" for n in unrec]
+
+
+def settings_text(c):
+    return " ".join(c.get("settings") or []) or "nothing pinned"
+
+
+def vsync_text(v):
+    return {True: "vsync off", False: "vsync ON", None: "vsync not recorded"}[v]
+
+
+def boot_text(v):
+    return {True: "a clean safe-reboot boot", False: "a round whose reboot failed",
+            None: "a boot with no reboot record (--no-reboot)"}[v]
+
+
+def parse_correction(text, cell):
+    """What a fact-check `corrected` text restates about the resolution, colour
+    depth or AA of its row. -> {"changes": {param: (cell label, corrected)},
+    "ambiguous": [...], "quote": the sentences that say it}. Conservative: a
+    parameter changes only when the text names exactly one value for it, and a
+    depth only when the number differs from the cell's (a correction that
+    repeats '32-bit' does not promote an inferred depth)."""
+    def said(s):
+        """-> (resolutions, depths, AA levels) one piece of the text names."""
+        body = NOT_RES_RE.sub(" ", s)
+        res, depths = set(), set()
+        for m in RES_TOK_RE.finditer(body):
+            res.add(f"{m.group(1)}x{m.group(2)}")
+            if m.group(3):
+                depths.add(int(m.group(3)))
+        depths |= {int(m.group(1)) for m in DEPTH_TOK_RE.finditer(body)}
+        aa = {"0"} if AA_NONE_RE.search(body) else set()
+        aa |= {m.group(1) or m.group(2) for m in AA_N_RE.finditer(body)}
+        return res, depths, aa
+
+    changes, ambiguous = {}, []
+    res, depths, aa = said(text)
+    if len(res) == 1:
+        r = next(iter(res))
+        if r != cell["res"]:
+            changes["resolution"] = (cell["res"], r)
+    elif len(res) > 1:
+        ambiguous.append(f"the correction names several resolutions ({', '.join(sorted(res))})")
+    if len(depths) == 1:
+        d = next(iter(depths))
+        lead = re.match(r"(\d+)", cell["depth"])
+        if not lead or int(lead.group(1)) != d:
+            changes["depth"] = (cell["depth"], str(d))
+    elif len(depths) > 1:
+        ambiguous.append(f"the correction names several colour depths ({', '.join(map(str, sorted(depths)))})")
+    if len(aa) == 1:
+        v = next(iter(aa))
+        if v != cell["fsaa"]:
+            changes["AA"] = (cell["fsaa"], v)
+    elif len(aa) > 1:
+        ambiguous.append(f"the correction names several AA levels ({', '.join(sorted(aa))})")
+    # the quote: each ';' / '.' piece that states a parameter read above, plus
+    # any whole sentence that keeps a caveat - a correction can hedge itself
+    quote = []
+    for sent in [s.strip() for s in re.split(r"(?<=\.)\s+", text) if s.strip()]:
+        if (changes or ambiguous) and "caveat" in sent.lower():
+            quote.append(sent)
+            continue
+        for s in sentences(sent):
+            sr, sd, sa = said(s)
+            if ((sr and ("resolution" in changes or any("resolution" in a for a in ambiguous)))
+                    or (sd and ("depth" in changes or any("depth" in a for a in ambiguous)))
+                    or (sa and ("AA" in changes or any("AA" in a for a in ambiguous)))):
+                quote.append(s)
+    return {"text": text, "changes": changes, "ambiguous": ambiguous, "quote": " ".join(quote) or None}
+
+
+def effective_params(pcell, row):
+    """(res, depth, fsaa) a published row ran at - the cell's key unless its
+    fact-check correction restates one - and the parsed correction (or None)."""
+    cell = {"res": str(pcell.get("res")), "depth": str(pcell.get("depth")).strip(),
+            "fsaa": str(pcell.get("fsaa")).strip()}
+    text = (row or {}).get("corrected")
+    if not isinstance(text, str) or not text.strip():
+        return cell, None
+    corr = parse_correction(text, cell)
+    eff = dict(cell)
+    for param, key in (("resolution", "res"), ("depth", "depth"), ("AA", "fsaa")):
+        if param in corr["changes"]:
+            eff[key] = corr["changes"][param][1]
+    return eff, corr
 
 
 def ref_info(pcell, ref, role):
@@ -533,6 +793,7 @@ def ref_info(pcell, ref, role):
             row = r
             break
     row = row or {}
+    eff, corr = effective_params(pcell, row)
     demo = ref.get("l4l") or row.get("like_for_like") or None
     if role == "like_for_like":
         same = "inferred" if demo and "inferred" in demo.lower() else "yes"
@@ -552,12 +813,80 @@ def ref_info(pcell, ref, role):
         "fact_check": ref.get("verdict") or row.get("verdict"),
         "demo": demo or ("ran our demo (targets.json: like-for-like)" if role == "like_for_like" else None),
         "same_demo": same, "cpu_flag": ref.get("cpu_flag") or row.get("cpu_flag"),
+        "ids": sorted(row.get("ids") or ref.get("ids") or []),
+        "cell_label": {"res": str(pcell.get("res")), "depth": str(pcell.get("depth")).strip(),
+                       "fsaa": str(pcell.get("fsaa")).strip()},
+        "effective": eff, "correction": corr,
     }
 
 
 ROLES = (("like_for_like", "like_for_like_target", "like-for-like"),
          ("primary", "primary_target", "fair target"),
          ("best", "best_credible", "best credible"))
+SAME_DEMO_RANK = {"yes": 2, "inferred": 1, "no": 0}
+
+
+def published_groups(targets):
+    """targets.json's references for the titles this dataset matches, grouped
+    by the resolution / depth / AA they EFFECTIVELY ran at (a fact-check
+    correction moves a row off its cell's stale label), plus an index of every
+    published row by (title, source, value, depth, AA, metric) -> {res: ids},
+    which finds one measurement filed under two resolutions."""
+    by_title = {t.get("title"): t for t in (targets or {}).get("titles") or []}
+    groups, alias = [], {}
+    for tkey, ptitle in PUBLISHED_TITLE.items():
+        for pc in (by_title.get(ptitle) or {}).get("cells") or []:
+            metric = pc.get("metric", "fps")
+            by_eff = {}
+            for role, k, _ in ROLES:
+                r = ref_info(pc, pc.get(k), role)
+                if r:
+                    e = r["effective"]
+                    by_eff.setdefault((e["res"], e["depth"], e["fsaa"]), {})[role] = r
+            for (res, depth, fsaa), refs in by_eff.items():
+                groups.append({"title_key": tkey, "published_title": ptitle, "metric": metric,
+                               "res": res, "depth": depth, "fsaa": fsaa, "refs": refs,
+                               "cell_label": {"res": str(pc.get("res")), "depth": str(pc.get("depth")).strip(),
+                                              "fsaa": str(pc.get("fsaa")).strip()}})
+            for row in pc.get("rows") or []:
+                if not fnum(row.get("value")):
+                    continue
+                eff, _ = effective_params(pc, row)
+                ak = (ptitle, row.get("src"), fnum(row.get("value")), eff["depth"], eff["fsaa"], metric)
+                alias.setdefault(ak, {}).setdefault(eff["res"], set()).update(row.get("ids") or [])
+    return groups, alias
+
+
+def alias_elsewhere(alias, ptitle, r, depth, fsaa, metric, res):
+    """{other res: row ids} where targets.json files this same source + value."""
+    ak = (ptitle, r["src"], r["value"], str(depth), str(fsaa), metric)
+    return {x: sorted(ids) for x, ids in (alias.get(ak) or {}).items() if x != res}
+
+
+def published_flags(g, refs, alias):
+    """NOT LIKE-FOR-LIKE reasons on the PUBLISHED side of one group, beyond
+    the depth: a fact-check correction it was matched by, and a value targets.json
+    also files under another resolution."""
+    out, seen = [], set()
+    for r in refs.values():
+        if not r or (r["src"], r["value"]) in seen:
+            continue
+        seen.add((r["src"], r["value"]))
+        corr = r.get("correction") or {}
+        if corr.get("changes"):
+            what = ", ".join(f"{p} {old!r} -> {new!r}" for p, (old, new) in corr["changes"].items())
+            out.append(f"{r['src']} {r['value']:g} is matched on the fact-check's correction, not on its "
+                       f"targets.json cell label ({what}): \"{corr.get('quote') or corr['text']}\"")
+        for amb in corr.get("ambiguous") or []:
+            out.append(f"{r['src']} {r['value']:g}: {amb} - \"{corr.get('quote') or corr['text']}\"")
+        others = alias_elsewhere(alias, g["published_title"], r, g["depth"], g["fsaa"], g["metric"], g["res"])
+        if others:
+            ids = lambda v: f" (row ids {v})" if v else ""
+            out.append(f"published resolution ambiguous: targets.json also files {r['src']} {r['value']:g} "
+                       f"under " + ", ".join(f"{x}{ids(v)}" for x, v in sorted(others.items()))
+                       + f", as well as under {g['res']}{ids(r['ids'])} - possibly one measurement filed "
+                       "twice, so the resolution it ran at is not settled")
+    return out
 
 
 def depth_relation(pub_depth, ours):
@@ -575,27 +904,27 @@ def depth_relation(pub_depth, ours):
     return None, None
 
 
-def compare_published(agg, targets):
-    """Our aggregated cells against targets.json, AA level and depth exact."""
+def compare_published(agg, groups, alias):
+    """Our aggregated cells against targets.json: the resolution, the AA level
+    and the colour depth each run at, matched exactly (published_groups)."""
     out = []
-    by_title = {t.get("title"): t for t in (targets or {}).get("titles") or []}
     for key, a in agg.items():
         tkey, res, depth, aa = key
-        ptitle = PUBLISHED_TITLE.get(tkey)
-        if not ptitle or ptitle not in by_title:
-            continue
-        for pc in by_title[ptitle].get("cells") or []:
-            if pc.get("metric", "fps") != "fps" or pc.get("res") != res:
+        for g in groups:
+            if g["title_key"] != tkey or g["metric"] != "fps" or g["res"] != res:
                 continue
-            if AA_OF_FSAA.get(str(pc.get("fsaa")).strip()) != aa:
+            if AA_OF_FSAA.get(str(g["fsaa"]).strip()) != aa:
                 continue      # never an AA cell against a no-AA number, or a 4x against a 2x
-            rel, why = depth_relation(pc.get("depth"), depth)
+            rel, why = depth_relation(g["depth"], depth)
             if rel is None:
                 continue      # 16-bit is never compared with 32-bit
-            refs = {role: ref_info(pc, pc.get(k), role) for role, k, _ in ROLES}
+            refs = {role: g["refs"].get(role) for role, _, _ in ROLES}
             if not any(refs.values()):
                 continue
-            flags = ([why] if why else []) + [f"ours: {x}" for x in a.get("own_flags") or []]
+            flags = (([why] if why else []) + published_flags(g, refs, alias)
+                     + [f"ours: {x}" for x in a.get("own_flags") or []])
+            # like-for-like is what targets.json means by it: the row ran OUR demo
+            same = max((r["same_demo"] for r in refs.values() if r), key=SAME_DEMO_RANK.get, default="no")
             ours = a["fps"]
             deltas = {role: (None if not r or not r["value"] else (ours - r["value"]) / r["value"] * 100)
                       for role, r in refs.items()}
@@ -618,11 +947,18 @@ def compare_published(agg, targets):
                 for c in clauses)
             if flags:
                 text = "NOT LIKE-FOR-LIKE (" + "; ".join(flags) + "): " + text
+            elif same == "no":
+                text = "parameters match, but no published row here ran our demo: " + text
+            corrected = g["cell_label"] != {"res": g["res"], "depth": g["depth"], "fsaa": g["fsaa"]}
             out.append({
-                "title_key": tkey, "title": a["title"], "published_title": ptitle,
+                "title_key": tkey, "title": a["title"], "published_title": g["published_title"],
                 "res": res, "depth": depth, "aa": aa, "ours": ours, "ours_n": a["n"],
-                "published_depth": pc.get("depth"), "published_fsaa": pc.get("fsaa"),
-                "like_for_like_cell": not flags, "flags": flags,
+                "published_res": g["res"], "published_depth": g["depth"], "published_fsaa": g["fsaa"],
+                "published_cell_label": g["cell_label"], "matched_on_correction": corrected,
+                # cell_params_match: resolution, AA, depth and our own side all clean.
+                # like_for_like_cell: that AND a published row here ran our demo.
+                "cell_params_match": not flags, "same_demo_reference": same,
+                "like_for_like_cell": not flags and same in ("yes", "inferred"), "flags": flags,
                 "like_for_like": refs["like_for_like"], "primary": refs["primary"], "best": refs["best"],
                 "delta_pct": deltas,
                 "delta_text": {role: (None if d is None else f"{word(ours, refs[role]['value'])} {pct_signed(d)}")
@@ -756,41 +1092,76 @@ def judge_captures(shots):
     """A capture is evidence only if it is the rendered frame. The 2x round of
     2026-12-15 wrote six PNGs, reported '6 capture(s) of 6 attempted', and every
     one was a blank or a garbage read-back. Each capture is checked against the
-    no-AA capture of the same demo frame; a failure is SUSPECT, loudly."""
-    ref = {(s["game"], s["res"], s["depth"]): s for s in shots if s["aa"] == "none"}
+    no-AA capture of the same demo frame; a failure is SUSPECT, loudly.
+
+    The no-AA capture is the reference and can only be checked for blankness
+    (`reference: not blank`). A reference that fails even that is never a
+    yardstick: an AA capture beside it is `not checked`, never `passed`. An AA
+    capture with no reference at all is `blank check only`."""
+    def blank(st):
+        return [f"a blank frame: every sampled pixel has one brightness "
+                f"(luma {st['luma_min']}-{st['luma_max']})"] if st["blank"] else []
+
+    # the no-AA captures first: they are the references, and a reference can
+    # only be checked for blankness - there is nothing to hold it against
+    ref = {}
     for s in shots:
-        st, why = s.get("stats"), []
-        if st is None:
-            s["check"] = {"verdict": "not checked",
-                          "why": ["no uncompressed TGA beside the PNG to check"]}
+        if s["aa"] != "none":
             continue
-        if st["blank"]:
-            why.append(f"a blank frame: every sampled pixel has one brightness "
-                       f"(luma {st['luma_min']}-{st['luma_max']})")
-        r = ref.get((s["game"], s["res"], s["depth"]))
-        rs = r.get("stats") if r and r is not s else None
-        if rs and not rs["blank"] and not st["blank"]:
-            if st["pixels_md5"] == rs["pixels_md5"]:
-                why.append("byte-identical to the no-AA frame: anti-aliasing changed no pixel")
-            if rs["grad"] > 0:
-                ratio = st["grad"] / rs["grad"]
-                if ratio > 2.0 or ratio < 0.5:
-                    why.append(f"mean edge gradient {st['grad']:.1f} against {rs['grad']:.1f} in the "
-                               f"no-AA frame ({ratio:.1f}x) - anti-aliasing softens edges, it does not "
-                               f"multiply or erase them")
-            if st["black_pct"] - rs["black_pct"] > 25:
-                why.append(f"{st['black_pct']:.0f}% of it is black against {rs['black_pct']:.0f}% of "
-                           f"the no-AA frame")
-        if why:
-            verdict = "SUSPECT"
-        elif s["aa"] == "none" or rs:
-            verdict = "passed"
-            why = ["passed the blank / identical / gradient / black-area checks"
-                   + (" against the no-AA frame" if rs else "") + " (a statistical check, not proof)"]
+        st = s.get("stats")
+        if st is None:
+            s["check"] = {"verdict": V_NOT_CHECKED, "why": ["no uncompressed TGA beside the PNG to check"]}
+        elif st["blank"]:
+            s["check"] = {"verdict": V_SUSPECT, "why": blank(st)}
         else:
-            verdict = "blank check only"
-            why = ["not blank; no no-AA capture of this frame to compare it with"]
-        s["check"] = {"verdict": verdict, "why": why}
+            s["check"] = {"verdict": V_REFERENCE,
+                          "why": ["not blank (the only check a reference frame gets: a garbage read-back "
+                                  "that is not blank passes it)"]}
+        ref[(s["game"], s["res"], s["depth"])] = s
+    for s in shots:
+        if s["aa"] == "none":
+            continue
+        st = s.get("stats")
+        if st is None:
+            s["check"] = {"verdict": V_NOT_CHECKED, "why": ["no uncompressed TGA beside the PNG to check"]}
+            continue
+        why = blank(st)
+        r = ref.get((s["game"], s["res"], s["depth"]))
+        if why:
+            s["check"] = {"verdict": V_SUSPECT, "why": why}
+            continue
+        if r is None:
+            s["check"] = {"verdict": V_BLANK_ONLY,
+                          "why": ["not blank; no no-AA capture of this frame to compare it with, so that "
+                                  "is the only check it got"]}
+            continue
+        if r["check"]["verdict"] != V_REFERENCE:
+            s["check"] = {"verdict": V_NOT_CHECKED,
+                          "why": [f"the no-AA reference capture is {r['check']['verdict']} - not a frame to "
+                                  "hold this one against - so it was checked only for blankness (not blank)"]}
+            continue
+        rs = r["stats"]
+        if st["pixels_md5"] == rs["pixels_md5"]:
+            why.append("byte-identical to the no-AA frame: anti-aliasing changed no pixel")
+        relative = []
+        if rs["grad"] > 0:
+            ratio = st["grad"] / rs["grad"]
+            if ratio > 2.0 or ratio < 0.5:
+                relative.append(f"mean edge gradient {st['grad']:.1f} against {rs['grad']:.1f} in the "
+                                f"no-AA frame ({ratio:.1f}x) - anti-aliasing softens edges, it does not "
+                                f"multiply or erase them")
+        if st["black_pct"] - rs["black_pct"] > 25:
+            relative.append(f"{st['black_pct']:.0f}% of it is black against {rs['black_pct']:.0f}% of "
+                            f"the no-AA frame")
+        if relative:
+            why += relative + ["(the no-AA reference is itself checked only for blankness, so either frame "
+                               "may be the wrong one)"]
+        if why:
+            s["check"] = {"verdict": V_SUSPECT, "why": why}
+        else:
+            s["check"] = {"verdict": V_PASSED,
+                          "why": ["passed the blank / identical / gradient / black-area checks against the "
+                                  "no-AA frame (a statistical check, not proof)"]}
 
 
 def collect_shots(rounds, plan_shots):
@@ -864,6 +1235,269 @@ def collect_shots(rounds, plan_shots):
     return shots, missing
 
 
+def cold_reason(prev, att):
+    """Why the run of `att` is a COLD first run of its game, or None if the
+    attempt right before it in its round was an ok run of the same game. A cold
+    first run reads ~8% low (perf_1215/README.md: RtCW's first run after other
+    titles read 57.6 / 58.2, the next 63)."""
+    tkey = att.get("tkey")
+    game, name = game_of(tkey), FRIENDLY.get(tkey, tkey)
+    if game is None:
+        return "warm-up not shown: the cell's title is not recorded"
+    if prev is None:
+        return (f"COLD: the first run of its round - nothing ran before it in this round, so no "
+                f"{name} warm-up")
+    if game_of(prev.get("tkey")) != game:
+        return (f"COLD: the first {name} run after {FRIENDLY.get(prev.get('tkey'), prev.get('tkey'))} "
+                f"(`{prev['name']}`) - no {name} warm-up directly before it")
+    if not prev["ok_row"]:
+        return (f"COLD: the {name} run before it (`{prev['name']}`) produced no ok row"
+                + (" - a failed warm-up" if prev["warm"] else ""))
+    return None
+
+
+def row_is_ok(row):
+    return (row.get("status") or "").strip() == "ok" and (fnum(row.get("avg_fps")) or 0) > 0
+
+
+def walk_rounds(rounds, plan_by_name):
+    """Every attempt of every round, in the round's own order -> (cells,
+    warm-ups, the reasons a (title, res, depth) has no result per AA level,
+    the directories a finished round never recorded)."""
+    cells, warmups, attempts_by_level, unrecorded = [], [], {}, []
+    for rnd in rounds:
+        aa = AA_OF_CFG.get(rnd["cfg"])
+        prev = None
+        for att in rnd["attempts"]:
+            tkey, res, depth = attempt_key(att, plan_by_name)
+            att["tkey"] = tkey
+            att["ok_row"] = any(row_is_ok(r) for r in att["rows"])
+            if att["unrecorded"]:
+                unrecorded.append({"round": rnd["dir"].name, "name": att["name"], "title_key": tkey,
+                                   "res": res, "depth": depth, "aa": aa, "rows": len(att["rows"]),
+                                   "reason": "not recorded by the round (an aborted or foreign attempt): "
+                                             "round.json is " + ("stopped" if rnd["rj"].get("stopped")
+                                                                 else "finished")
+                                             + " and does not list this directory"})
+                for row in att["rows"]:
+                    cells.append(row_cell(rnd, att, row, plan_by_name))
+                continue      # not part of the round's sequence: no warm-up state, no attempt
+            att["cold"] = None if att["warm"] else cold_reason(prev, att)
+            prev = att
+            if att["warm"]:
+                for row in att["rows"] or [{}]:
+                    warmups.append({"round": rnd["dir"].name, "name": att["name"], "title_key": tkey,
+                                    "res": res, "depth": depth, "aa": aa,
+                                    "fps": fnum(row.get("avg_fps")) if row else fnum((att["meta"] or {}).get("fps")),
+                                    "status": row.get("status") if row else None,
+                                    "ok": bool(row) and row_is_ok(row)})
+                continue
+            entry = attempts_by_level.setdefault(aa, {}).setdefault((tkey, res, depth), [])
+            reason = attempt_reason(rnd, att)
+            if reason:
+                entry.append(reason)
+            for row in att["rows"]:
+                c = row_cell(rnd, att, row, plan_by_name)
+                cells.append(c)
+                if not c["reported"]:
+                    entry.append(c["excluded_because"])
+    return cells, warmups, attempts_by_level, unrecorded
+
+
+def aggregate(cells):
+    """One value per (title, res, depth, aa) - the median of the reported rows -
+    with every reason OUR side of a comparison is not like-for-like."""
+    agg = {}
+    for c in cells:
+        if not c["reported"]:
+            continue
+        k = (c["title_key"], c["res"], c["depth"], c["aa"])
+        a = agg.setdefault(k, {"title": c["title"], "values": [], "cells": []})
+        a["values"].append(c["fps"])
+        a["cells"].append(c)
+    for k, a in agg.items():
+        a["fps"] = median(a["values"])
+        a["n"] = len(a["values"])
+        many = a["n"] > 1
+        notes = sorted({c["depth_note"] for c in a["cells"] if c.get("depth_note")})
+        a["depth_note"] = "; ".join(notes) if notes else None
+        own = []
+        if a["depth_note"]:
+            own.append(a["depth_note"])
+        differ, unrec = stack_compare(a["cells"], a["cells"])
+        if differ:
+            a["mixed_stack"] = "the value is a median of rows from different builds: " + ", ".join(differ)
+            own.append(a["mixed_stack"])
+        if unrec and many:
+            own.append("the value is a median of rows whose " + ", ".join(unrec) + " md5 is not recorded, "
+                       "so they are not shown to be one build")
+        sets = {settings_text(c) for c in a["cells"]}
+        if len(sets) > 1:
+            own.append("the value is a median of rows run with different pinned settings: " + "; ".join(
+                f"`{s}` ({', '.join(sorted(c['round'] for c in a['cells'] if settings_text(c) == s))})"
+                for s in sorted(sets)))
+        vs = {c["vsync_off"] for c in a["cells"]}
+        if False in vs:
+            own.append("ran with vsync ON (the published numbers are vsync off)")
+        elif None in vs:
+            own.append("the vsync state is not recorded on the row")
+        for c in a["cells"]:
+            if c.get("cold"):
+                own.append(c["cold"] + (f" [{c['round']}]" if many else ""))
+        a["own_flags"] = own
+        a["lanes"] = sorted({c["lane"] for c in a["cells"]})
+    return agg
+
+
+def aa_costs(agg, shots):
+    """The cost of each AA level against the same stack's no-AA cell - and,
+    for every AA cell, whether anything shows that AA reached the card at all.
+    A cell where nothing does gets an own flag ('AA application unproven'), so
+    no comparison of it can read as like-for-like."""
+    shot_at = {(s["title_key"], s["res"], s["depth"], s["aa"]): s for s in shots}
+    shot_titles = {s["title_key"] for s in shots}
+    out = []
+    for k in sorted(agg, key=lambda k: cell_sort(k) + (AA_LEVELS.index(k[3]),)):
+        tkey, res, depth, aa = k
+        if aa == "none":
+            continue
+        a = agg[k]
+        base = agg.get((tkey, res, depth, "none"))
+        e = {"title_key": tkey, "title": a["title"], "res": res, "depth": depth, "aa": aa,
+             "fps": a["fps"], "noaa_fps": base["fps"] if base else None, "ratio": None,
+             "retained_pct": None, "retained_text": None, "cost_pct": None, "flag": None, "why": None,
+             "notes": [], "aa_evidence": None, "aa_unproven": None}
+        shot = shot_at.get((tkey, res, depth, aa))
+        ref = shot_at.get((tkey, res, depth, "none"))
+        sv = shot["check"]["verdict"] if shot else None
+        if shot and ref and V_SUSPECT in (sv, ref["check"]["verdict"]):
+            see = ("the matched screenshot here is SUSPECT (not the rendered frame), so nothing in these "
+                   "files can settle it")
+        elif sv == V_PASSED:
+            see = "the matched screenshot pair passes the statistical check (see the screenshot index)"
+        elif shot and ref:
+            see = (f"the matched screenshot could not be checked against a rendered no-AA frame ({sv}), "
+                   "so nothing in these files can settle it")
+        elif tkey in shot_titles:
+            see = "no matched screenshot pair at this resolution and depth - only a screenshot can decide"
+        else:
+            see = "no matched screenshot of this title was taken - only a screenshot can decide"
+        fps_evidence, unrec, driver_unrec, gd = False, [], [], set()
+        if not base:
+            e["why"] = ("no no-AA cell from an AA round of this dataset (the 0.1.86 matrix is a "
+                        "different ICD build and is never used as the baseline)")
+        else:
+            refuse = []
+            differ, unrec = stack_compare(a["cells"], base["cells"])
+            if differ:
+                refuse.append("not the same stack: " + ", ".join(differ))
+            va, vb = {c["vsync_off"] for c in a["cells"]}, {c["vsync_off"] for c in base["cells"]}
+            if {True, False} <= (va | vb):
+                refuse.append(f"the vsync state differs - the no-AA row(s): "
+                              f"{', '.join(vsync_text(v) for v in sorted(vb, key=str))}; the AA row(s): "
+                              f"{', '.join(vsync_text(v) for v in sorted(va, key=str))}")
+            sa, sb = {settings_text(c) for c in a["cells"]}, {settings_text(c) for c in base["cells"]}
+            if sa != sb or len(sa) > 1:
+                refuse.append(f"different pinned settings - the no-AA row(s): "
+                              f"{', '.join(f'`{s}`' for s in sorted(sb))}; the AA row(s): "
+                              f"{', '.join(f'`{s}`' for s in sorted(sa))}")
+            if refuse:
+                e["why"] = "; ".join(refuse)
+            else:
+                e["ratio"] = a["fps"] / base["fps"]
+                e["retained_pct"] = e["ratio"] * 100
+                e["cost_pct"] = 100 - e["retained_pct"]
+                e["retained_text"] = keep_side(e["retained_pct"], 100.0) + "%"
+                if e["retained_pct"] > 100:
+                    e["flag"] = f"FASTER than no-AA: noise, or AA that never reached the card; {see}"
+                elif e["retained_pct"] >= FREE_AA_PCT:
+                    e["flag"] = ("costs under 3%: fps alone cannot tell this from AA that never "
+                                 f"reached the card (or a CPU-bound cell); {see}")
+                if unrec:
+                    e["notes"].append("the same stack is not shown: the " + ", ".join(unrec) + " md5 is not "
+                                      "recorded on these rows (v56k_bench wrote '-')")
+                if "ICD" in unrec:
+                    la = sorted({c["icd_version"] for c in a["cells"] if c["icd_version"]})
+                    lb = sorted({c["icd_version"] for c in base["cells"] if c["icd_version"]})
+                    if la != lb:
+                        e["notes"].append(f"the lane text names ICD {', '.join(lb) or 'nothing'} on the no-AA "
+                                          f"row(s) and {', '.join(la) or 'nothing'} on the AA row(s)")
+                if None in va | vb:
+                    e["notes"].append("the vsync state is not recorded on these rows")
+            gd = {x["granted_depth"] for x in a["cells"] + base["cells"]} - {None}
+            if len(gd) > 1:
+                e["why"] = (e["why"] + "; " if e["why"] else "") + \
+                    f"the no-AA and AA rows were granted different colour depths ({sorted(gd)})"
+            ca, cb = {bool(c.get("cold")) for c in a["cells"]}, {bool(c.get("cold")) for c in base["cells"]}
+            if True in ca | cb:
+                state = lambda x: {frozenset({True}): "a cold first run", frozenset({False}): "warm",
+                                   frozenset({True, False}): "partly cold first runs"}[frozenset(x)]
+                e["notes"].append("both are cold first runs (see the fps grid)" if ca == cb == {True} else
+                                  f"warm-up state differs: the AA side is {state(ca)}, the no-AA side "
+                                  f"{state(cb)}")
+            ba = {c.get("round_clean_boot") for c in a["cells"]}
+            bb = {c.get("round_clean_boot") for c in base["cells"]}
+            if ba != bb or len(ba) > 1:
+                e["notes"].append(
+                    "boot state differs: the AA row(s) ran in "
+                    + " / ".join(f"{boot_text(v)} ({', '.join(sorted({c['round'] for c in a['cells'] if c.get('round_clean_boot') == v}))})"
+                                 for v in sorted(ba, key=str))
+                    + ", the no-AA row(s) in "
+                    + " / ".join(f"{boot_text(v)} ({', '.join(sorted({c['round'] for c in base['cells'] if c.get('round_clean_boot') == v}))})"
+                                 for v in sorted(bb, key=str)))
+            # The AA path is the driver stack: an unrecorded ICD / Glide / kernel md5
+            # voids the fps evidence (a different ICD build between two rounds is how
+            # this project's rows have been wrong before); an unrecorded game exe is
+            # named in the evidence instead.
+            driver_unrec = [p for p in unrec if p != "game exe"]
+            fps_evidence = (e["ratio"] is not None and e["retained_pct"] < FREE_AA_PCT and len(gd) <= 1
+                            and ca == cb and not driver_unrec)
+        if fps_evidence:
+            e["aa_evidence"] = (f"it costs {keep_side(e['cost_pct'], 0.0)}% against the no-AA cell"
+                                + (" (the game exe md5 is not recorded on these rows, so the same game build "
+                                   "is not shown)" if "game exe" in unrec else " of the same stack"))
+        elif sv == V_PASSED:
+            e["aa_evidence"] = "its matched screenshot differs from the no-AA frame and passes the statistical check"
+        else:
+            if e["ratio"] is None:
+                why_fps = ("there is no no-AA cell in this dataset to measure its cost against" if not base
+                           else f"its cost could not be measured ({e['why']})")
+            elif e["retained_pct"] > 100:
+                why_fps = f"it kept {e['retained_text']} of the no-AA fps (FASTER than no AA)"
+            elif e["retained_pct"] >= FREE_AA_PCT:
+                why_fps = f"it kept {e['retained_text']} of the no-AA fps (costs under 3%)"
+            elif len(gd) > 1:
+                why_fps = (f"it kept {e['retained_text']} of the no-AA fps, but the two rows were granted "
+                           "different colour depths")
+            elif driver_unrec:
+                why_fps = (f"it kept {e['retained_text']} of the no-AA fps, but the {', '.join(driver_unrec)} "
+                           "md5 is not recorded on these rows, so the same driver build is not shown")
+            else:
+                why_fps = (f"it kept {e['retained_text']} of the no-AA fps, but one side is a cold first run "
+                           "and the other is not")
+            why_shot = ("no matched screenshot" if not shot else
+                        "the matched screenshot is SUSPECT" if sv == V_SUSPECT else
+                        f"the matched screenshot could not be checked against a rendered no-AA frame ({sv})")
+            e["aa_unproven"] = f"AA application unproven: {why_fps}; {why_shot}"
+            a["own_flags"].append(e["aa_unproven"])
+        out.append(e)
+    return out
+
+
+def reference_figures(text):
+    """targets.json no_published_number[].target -> (sentences that state a
+    reference figure, sentences withheld). Its free text mixes figures with
+    verdicts on runs OUTSIDE this dataset ('Already beaten (93.1)', 'NOT
+    beaten: all-ours 59.6 ...'); those are not this dataset's to repeat."""
+    keep, withheld = [], 0
+    for s in sentences(text):
+        if VERDICT_PROSE_RE.search(s) or not re.search(r"\d", s):
+            withheld += 1
+        else:
+            keep.append(s)
+    return keep, withheld
+
+
 def build_dataset(round_dirs, targets_path=DEFAULT_TARGETS, matrix_dir=None, plan_path=DEFAULT_PLAN):
     if not round_dirs:
         raise DatasetError("no --round directory given")
@@ -877,118 +1511,24 @@ def build_dataset(round_dirs, targets_path=DEFAULT_TARGETS, matrix_dir=None, pla
         except (TypeError, ValueError):
             continue
 
-    cells, warmups, attempts_by_level = [], [], {}
-    for rnd in rounds:
-        aa = AA_OF_CFG.get(rnd["cfg"])
-        for att in rnd["attempts"]:
-            tkey, res, depth = attempt_key(att, plan_by_name)
-            if att["warm"]:
-                for row in att["rows"] or [{}]:
-                    warmups.append({"round": rnd["dir"].name, "name": att["name"], "title_key": tkey,
-                                    "res": res, "depth": depth, "aa": aa,
-                                    "fps": fnum(row.get("avg_fps")) if row else fnum((att["meta"] or {}).get("fps")),
-                                    "status": row.get("status") if row else None})
-                continue
-            entry = attempts_by_level.setdefault(aa, {}).setdefault((tkey, res, depth), [])
-            reason = attempt_reason(rnd, att)
-            if reason:
-                entry.append(reason)
-            for row in att["rows"]:
-                c = row_cell(rnd, att, row, plan_by_name)
-                cells.append(c)
-                if not c["reported"]:
-                    entry.append(c["excluded_because"])
+    cells, warmups, attempts_by_level, unrecorded = walk_rounds(rounds, plan_by_name)
 
-    # ICD version by md5, learned from the rows whose lane names it
+    # ICD version by md5, learned from the rows whose lane names it - only
+    # under a recorded md5: a placeholder is no identity to learn a version for
     ver_by_md5 = {}
     for c in cells:
         if c["icd_version"] and c["icd_md5"]:
             ver_by_md5.setdefault(c["icd_md5"], c["icd_version"])
     for c in cells:
-        if not c["icd_version"] and c["icd_in_path"] and c["icd_md5"] in ver_by_md5:
+        if not c["icd_version"] and c["icd_in_path"] and c["icd_md5"] and c["icd_md5"] in ver_by_md5:
             c["icd_version"] = ver_by_md5[c["icd_md5"]]
 
-    # aggregate the reported rows: one value per (title, res, depth, aa)
-    agg = {}
-    for c in cells:
-        if not c["reported"]:
-            continue
-        k = (c["title_key"], c["res"], c["depth"], c["aa"])
-        a = agg.setdefault(k, {"title": c["title"], "values": [], "cells": []})
-        a["values"].append(c["fps"])
-        a["cells"].append(c)
-    for k, a in agg.items():
-        a["fps"] = median(a["values"])
-        a["n"] = len(a["values"])
-        notes = sorted({c["depth_note"] for c in a["cells"] if c.get("depth_note")})
-        a["depth_note"] = "; ".join(notes) if notes else None
-        # flags that make OUR side of a comparison not like-for-like
-        own = []
-        if a["depth_note"]:
-            own.append(a["depth_note"])
-        stacks = {stack_key(c) for c in a["cells"]}
-        if len(stacks) > 1:
-            diffs = sorted({d for x in a["cells"] for y in a["cells"] for d in stack_diff(x, y)})
-            a["mixed_stack"] = "the value is a median of rows from different builds: " + ", ".join(diffs)
-            own.append(a["mixed_stack"])
-        vs = {c["vsync_off"] for c in a["cells"]}
-        if False in vs:
-            own.append("ran with vsync ON (the published numbers are vsync off)")
-        elif None in vs:
-            own.append("the vsync state is not recorded on the row")
-        a["own_flags"] = own
-        a["lanes"] = sorted({c["lane"] for c in a["cells"]})
-
+    agg = aggregate(cells)
     shots, shots_missing = collect_shots(rounds, plan_shots)
-    shot_at = {(s["title_key"], s["res"], s["depth"], s["aa"]): s for s in shots}
-    shot_titles = {s["title_key"] for s in shots}
+    aa_cost = aa_costs(agg, shots)          # adds 'AA application unproven' to agg's own flags
 
-    # ---- the cost of each AA level against the same stack's no-AA cell ---- #
-    aa_cost = []
-    for k in sorted(agg, key=lambda k: cell_sort(k) + (AA_LEVELS.index(k[3]),)):
-        tkey, res, depth, aa = k
-        if aa == "none":
-            continue
-        a = agg[k]
-        base = agg.get((tkey, res, depth, "none"))
-        e = {"title_key": tkey, "title": a["title"], "res": res, "depth": depth, "aa": aa,
-             "fps": a["fps"], "noaa_fps": base["fps"] if base else None, "ratio": None,
-             "retained_pct": None, "retained_text": None, "cost_pct": None, "flag": None, "why": None}
-        if not base:
-            e["why"] = ("no no-AA cell from an AA round of this dataset (the 0.1.86 matrix is a "
-                        "different ICD build and is never used as the baseline)")
-        else:
-            diffs = sorted({d for x in a["cells"] for y in base["cells"] for d in stack_diff(x, y)})
-            if diffs:
-                e["why"] = "not the same stack: " + ", ".join(diffs)
-            else:
-                e["ratio"] = a["fps"] / base["fps"]
-                e["retained_pct"] = e["ratio"] * 100
-                e["cost_pct"] = 100 - e["retained_pct"]
-                e["retained_text"] = keep_side(e["retained_pct"], 100.0) + "%"
-                pair = [shot_at.get((tkey, res, depth, x)) for x in ("none", aa)]
-                if all(pair) and any(p["check"]["verdict"] == "SUSPECT" for p in pair):
-                    see = ("the matched screenshot here is SUSPECT (not the rendered frame), so "
-                           "nothing in these files can settle it")
-                elif all(pair):
-                    see = "the matched screenshots decide (see the screenshot index)"
-                elif tkey in shot_titles:
-                    see = ("no matched screenshot pair at this resolution and depth - only a "
-                           "screenshot can decide")
-                else:
-                    see = "no matched screenshot of this title was taken - only a screenshot can decide"
-                if e["retained_pct"] > 100:
-                    e["flag"] = f"FASTER than no-AA: noise, or AA that never reached the card; {see}"
-                elif e["retained_pct"] >= FREE_AA_PCT:
-                    e["flag"] = ("costs under 3%: fps alone cannot tell this from AA that never "
-                                 f"reached the card (or a CPU-bound cell); {see}")
-            gd = {x["granted_depth"] for x in a["cells"] + base["cells"]} - {None}
-            if len(gd) > 1:
-                e["why"] = (e["why"] + "; " if e["why"] else "") + \
-                    f"the no-AA and AA rows were granted different colour depths ({sorted(gd)})"
-        aa_cost.append(e)
-
-    vs_pub = compare_published(agg, targets) if targets else []
+    groups, alias = published_groups(targets) if targets else ([], {})
+    vs_pub = compare_published(agg, groups, alias)
     vs_pub.sort(key=lambda e: cell_sort((e["title_key"], e["res"], e["depth"]))
                 + (AA_LEVELS.index(e["aa"]), str(e["published_depth"])))
     amerlin = same_box_other_driver(agg, targets) if targets else []
@@ -1006,7 +1546,7 @@ def build_dataset(round_dirs, targets_path=DEFAULT_TARGETS, matrix_dir=None, pla
                 expected.append(k)
     for c in cells:
         k = (c["title_key"], c["res"], c["depth"])
-        if k not in expected and None not in k:
+        if k not in expected and None not in k and c["reported"]:
             expected.append(k)
     for lvl in attempts_by_level.values():
         for k in lvl:
@@ -1032,39 +1572,50 @@ def build_dataset(round_dirs, targets_path=DEFAULT_TARGETS, matrix_dir=None, pla
             not_measured.append({"title_key": k[0], "title": title_names.get(k[0], k[0]),
                                  "res": k[1], "depth": k[2], "aa": aa, "reason": reason})
 
-    # published cells (exact AA level, plain 16/32-bit) that this dataset has no cell for
+    # published cells (exact AA level, plain 16/32-bit, at the resolution / depth
+    # / AA they effectively ran at) that this dataset has no cell for
     pub_uncovered = []
-    if targets:
-        by_title = {t.get("title"): t for t in targets.get("titles") or []}
-        for tkey, ptitle in PUBLISHED_TITLE.items():
-            for pc in (by_title.get(ptitle) or {}).get("cells") or []:
-                aa = AA_OF_FSAA.get(str(pc.get("fsaa")).strip())
-                if aa is None or str(pc.get("depth")) not in ("16", "32") or pc.get("metric", "fps") != "fps":
-                    continue
-                depth = int(pc["depth"])
-                if (tkey, pc.get("res"), depth, aa) in agg:
-                    continue
-                best = pc.get("best_credible") or pc.get("primary_target") or pc.get("like_for_like_target")
-                if not best or not fnum(best.get("value")):
-                    continue
-                pub_uncovered.append({
-                    "title_key": tkey, "published_title": ptitle, "res": pc.get("res"), "depth": depth,
-                    "aa": aa, "best": {"value": fnum(best.get("value")), "src": best.get("src"),
-                                       "cpu_class": best.get("cpu_class")},
-                    "reason": ("planned - see not_measured" if (tkey, pc.get("res"), depth) in expected
-                               else "not in the AA round's cell list")})
-        pub_uncovered.sort(key=lambda e: cell_sort((e["title_key"], e["res"], e["depth"]))
-                           + (AA_LEVELS.index(e["aa"]),))
+    for g in groups:
+        aa = AA_OF_FSAA.get(str(g["fsaa"]).strip())
+        if aa is None or str(g["depth"]) not in ("16", "32") or g["metric"] != "fps":
+            continue
+        tkey, depth = g["title_key"], int(g["depth"])
+        if (tkey, g["res"], depth, aa) in agg:
+            continue
+        best = next((g["refs"][r] for r in ("best", "primary", "like_for_like") if g["refs"].get(r)), None)
+        if not best:
+            continue
+        reason = ("planned - see not_measured" if (tkey, g["res"], depth) in expected
+                  else "not in the AA round's cell list")
+        others = alias_elsewhere(alias, g["published_title"], best, g["depth"], g["fsaa"], g["metric"], g["res"])
+        compared = sorted({e["res"] for e in vs_pub
+                           if e["title_key"] == tkey and e["res"] in others and e["depth"] == depth
+                           and e["aa"] == aa and any(r and (r["src"], r["value"]) == (best["src"], best["value"])
+                                                     for r in (e["like_for_like"], e["primary"], e["best"]))})
+        if compared:
+            reason += (f"; targets.json also files this {best['src']} {best['value']:g} under "
+                       f"{', '.join(compared)}, where this dataset has a cell - it is compared there, with "
+                       "the resolution flagged ambiguous")
+        corrected = g["cell_label"] != {"res": g["res"], "depth": g["depth"], "fsaa": g["fsaa"]}
+        pub_uncovered.append({
+            "title_key": tkey, "published_title": g["published_title"], "res": g["res"], "depth": depth,
+            "aa": aa, "best": {"value": best["value"], "src": best["src"], "cpu_class": best["cpu_class"]},
+            "published_cell_label": g["cell_label"] if corrected else None,
+            "also_filed_under": {x: ids for x, ids in sorted(others.items())},
+            "reason": reason})
+    pub_uncovered.sort(key=lambda e: cell_sort((e["title_key"], e["res"], e["depth"]))
+                       + (AA_LEVELS.index(e["aa"]),))
 
     # ---- titles with no published number ---------------------------------- #
     no_pub = []
-    present = {c["title_key"] for c in cells} | {k[0] for k in expected}
+    present = {c["title_key"] for c in cells if c["reported"]} | {k[0] for k in expected}
     npn = {e.get("title"): e for e in (targets or {}).get("no_published_number") or []}
     for tkey, name in NO_PUBLISHED.items():
         if tkey not in present:
             continue
+        figures, withheld = reference_figures((npn.get(name) or {}).get("target"))
         e = {"title_key": tkey, "title": title_names.get(tkey, name), "published": None,
-             "targets_note": (npn.get(name) or {}).get("target"), "context": []}
+             "targets_reference": figures, "targets_text_withheld": withheld, "context": []}
         if tkey in CONTEXT_TITLE and targets:
             ctitle, why = CONTEXT_TITLE[tkey]
             for t in targets.get("titles") or []:
@@ -1089,15 +1640,18 @@ def build_dataset(round_dirs, targets_path=DEFAULT_TARGETS, matrix_dir=None, pla
     for rnd in rounds:
         rj = rnd["rj"]
         n_ok = sum(1 for c in cells if c["round"] == rnd["dir"].name and c["reported"])
+        mine = [a for a in rnd["attempts"] if not a["unrecorded"]]
         rounds_out.append({
             "dir": shown_path(rnd["dir"]), "name": rnd["dir"].name, "cfg": rnd["cfg"],
             "aa": AA_OF_CFG.get(rnd["cfg"]), "label": rj.get("label"),
             "driver_label": DRIVER_LABEL.get(rnd["cfg"]), "host": rj.get("host"),
             "started": rj.get("started"), "finished": rj.get("finished"), "updated": rj.get("updated"),
             "stopped": rj.get("stopped"), "state": round_state(rj),
-            "cells_attempted": sum(1 for a in rnd["attempts"] if not a["warm"]),
+            "clean_boot": rnd["clean_boot"], "boot": rnd["boot"],
+            "cells_attempted": sum(1 for a in mine if not a["warm"]),
             "cells_reported": n_ok,
-            "warmups": sum(1 for a in rnd["attempts"] if a["warm"]),
+            "warmups": sum(1 for a in mine if a["warm"]),
+            "unrecorded_dirs": [u["name"] for u in unrecorded if u["round"] == rnd["dir"].name],
             "diag": {"before": rj.get("diag_before"), "arm": rj.get("arm"),
                      "disarm": rj.get("disarm"), "after": rj.get("diag_after")},
             "shots": rj.get("shots"),
@@ -1109,7 +1663,8 @@ def build_dataset(round_dirs, targets_path=DEFAULT_TARGETS, matrix_dir=None, pla
         s.pop("_abs", None)
     agg_out = [{"title_key": k[0], "title": a["title"], "res": k[1], "depth": k[2], "aa": k[3],
                 "fps": a["fps"], "n": a["n"], "values": a["values"], "lanes": a["lanes"],
-                "depth_note": a["depth_note"], "flags": a["own_flags"]}
+                "depth_note": a["depth_note"], "flags": a["own_flags"],
+                "cold": [c["cold"] for c in a["cells"] if c.get("cold")]}
                for k, a in sorted(agg.items(), key=lambda kv: cell_sort(kv[0]) + (AA_LEVELS.index(kv[0][3]),))]
 
     return {
@@ -1123,7 +1678,7 @@ def build_dataset(round_dirs, targets_path=DEFAULT_TARGETS, matrix_dir=None, pla
         "data_window": {"first": stamps[0] if stamps else None, "last": stamps[-1] if stamps else None},
         "driver_labels": {AA_OF_CFG[c]: DRIVER_LABEL[c] for c in sorted(AA_OF_CFG)},
         "box": box, "stack": stack, "rounds": rounds_out,
-        "cells": cells, "measured": agg_out, "warmups": warmups,
+        "cells": cells, "measured": agg_out, "warmups": warmups, "unrecorded": unrecorded,
         "aa_cost": aa_cost, "vs_published": vs_pub, "same_box_amigamerlin": amerlin,
         "no_published": no_pub,
         "matrix_0186": load_matrix(matrix_dir, agg) if matrix_dir else None,
@@ -1135,32 +1690,47 @@ def build_dataset(round_dirs, targets_path=DEFAULT_TARGETS, matrix_dir=None, pla
 
 
 def build_stack(cells):
-    stack = {"icd": [], "glide3x": [], "glide2x": [], "kernel": [], "warnings": [], "notes": []}
+    """The driver files the reported rows ran on, by md5. An md5 that was not
+    recorded is listed as NOT RECORDED - with the lane text that names a version,
+    which is not an identity - and warned about; it never joins a recorded build."""
+    stack = {"icd": [], "glide3x": [], "glide2x": [], "kernel": [], "game_exe_unrecorded": [],
+             "warnings": [], "notes": []}
     icd, glide, g2, kern = {}, {}, {}, {}
+    unrec = {"ICD": [], "glide3x": [], "kernel": []}
     for c in cells:
         if not c["reported"]:
             continue
-        if c["icd_in_path"] and c["icd_md5"]:
-            e = icd.setdefault(c["icd_md5"], {"md5": c["icd_md5"], "version": c["icd_version"],
-                                              "known_as": known_as(c["icd_md5"]), "lanes": set(), "rows": 0})
+        if c["icd_in_path"]:
+            e = icd.setdefault(c["icd_md5"], {"md5": c["icd_md5"],
+                                              "version": c["icd_version"] if c["icd_md5"] else None,
+                                              "lane_versions": set(), "known_as": known_as(c["icd_md5"]),
+                                              "lanes": set(), "rows": 0})
             e["lanes"].add(c["lane"])
+            if c["icd_version"]:
+                e["lane_versions"].add(c["icd_version"])
             e["rows"] += 1
-        if c["glide3x_md5"]:
-            e = glide.setdefault(c["glide3x_md5"], {"md5": c["glide3x_md5"], "known_as": known_as(c["glide3x_md5"]),
-                                                    "rows": 0})
-            e["rows"] += 1
-        if c["icd_in_path"] is False and c["glide2x_md5"]:
+            if not c["icd_md5"]:
+                unrec["ICD"].append(c)
+        e = glide.setdefault(c["glide3x_md5"], {"md5": c["glide3x_md5"], "known_as": known_as(c["glide3x_md5"]),
+                                                "rows": 0})
+        e["rows"] += 1
+        if not c["glide3x_md5"]:
+            unrec["glide3x"].append(c)
+        if c["icd_in_path"] is False:
             e = g2.setdefault(c["glide2x_md5"], {"md5": c["glide2x_md5"], "known_as": known_as(c["glide2x_md5"]),
                                                  "lanes": set(), "rows": 0})
             e["lanes"].add(c["lane"])
             e["rows"] += 1
         kk = kernel_key(c["kernel"])
-        if kk:
-            k = dict(c["kernel"])
-            if k.get("source") == "versions.json":
-                k["known_as"] = [x for x in (known_as(k.get("vcr_miniport")), known_as(k.get("vcr_display"))) if x]
-            e = kern.setdefault(kk, dict(k, rows=0))
-            e["rows"] += 1
+        k = dict(c["kernel"] or {"source": None, "bound": "unknown"})
+        if k.get("source") == "versions.json":
+            k["known_as"] = [x for x in (known_as(k.get("miniport_md5")), known_as(k.get("display_md5"))) if x]
+        e = kern.setdefault(kk, dict(k, rows=0, recorded=kk is not None))
+        e["rows"] += 1
+        if kk is None:
+            unrec["kernel"].append(c)
+        if not c["game_md5"] and c["title"] not in stack["game_exe_unrecorded"]:
+            stack["game_exe_unrecorded"].append(c["title"])
         if "AmigaMerlin glide3x" in c["engine"] and (known_as(c["glide3x_md5"]) or "").startswith("our "):
             note = ("the engine column's text says 'over AmigaMerlin glide3x' (v56k_bench's static lane "
                     "label when these rows were written); the glide3x md5 names "
@@ -1169,19 +1739,43 @@ def build_stack(cells):
                 stack["notes"].append(note)
     for d, name in ((icd, "icd"), (glide, "glide3x"), (g2, "glide2x"), (kern, "kernel")):
         for e in d.values():
-            if isinstance(e.get("lanes"), set):
-                e["lanes"] = sorted(e["lanes"])
+            for f in ("lanes", "lane_versions"):
+                if isinstance(e.get(f), set):
+                    e[f] = sorted(e[f])
             stack[name].append(e)
-    if len(icd) > 1:
-        stack["warnings"].append(f"more than one ICD build in the reported rows ({len(icd)}): "
+    known = lambda d: [x for x in d if x is not None]
+    if len(known(icd)) > 1:
+        stack["warnings"].append(f"more than one ICD build in the reported rows ({len(known(icd))}): "
                                  "the rows do not all describe the same driver")
-    if len(glide) > 1:
-        stack["warnings"].append(f"more than one glide3x build in the reported rows ({len(glide)})")
-    if len(kern) > 1:
-        stack["warnings"].append(f"more than one kernel driver identity in the reported rows ({len(kern)})")
-    if not kern:
+    if len(known(glide)) > 1:
+        stack["warnings"].append(f"more than one glide3x build in the reported rows ({len(known(glide))})")
+    bound = {}
+    for c in cells:
+        if c["reported"]:
+            b = (c["kernel"] or {}).get("bound") or ("round.json" if (c["kernel"] or {}).get("source") else "unknown")
+            bound[b] = bound.get(b, 0) + 1
+    if len(set(bound) & set(KERNEL_PAIRS)) > 1:
+        stack["warnings"].append("the reported rows ran on DIFFERENT bound kernel pairs (versions.json "
+                                 "display_class): " + ", ".join(f"{b} {n} row(s)" for b, n in sorted(bound.items()))
+                                 + " - rows from different kernels are never one stack")
+    if len(known(kern)) > 1:
+        stack["warnings"].append(
+            f"more than one kernel driver identity in the reported rows ({len(known(kern))}): "
+            + "; ".join(f"{kernel_short(e)} bound, display class {e.get('driver') or 'not recorded'} "
+                        f"({e['rows']} row(s))" for e in stack["kernel"] if e["recorded"]))
+    for part, rows in unrec.items():
+        if rows:
+            stack["warnings"].append(
+                f"{len(rows)} reported row(s) do not record the {part} md5 (v56k_bench wrote '-' or nothing), "
+                "so the build is not identified on them: "
+                + ", ".join(sorted({f"{c['round']}/{c['name']}" for c in rows})))
+    if stack["game_exe_unrecorded"]:
+        stack["notes"].append("the game exe md5 is not recorded on the reported rows of: "
+                              + ", ".join(stack["game_exe_unrecorded"])
+                              + " - their AA cost cannot show the same game build on both rows")
+    if not known(kern):
         stack["notes"].append("no kernel identity recorded: round.json carries none and no versions.json "
-                              "names vcrmp/vcrdd")
+                              "records the bound pair's md5s")
     return stack
 
 
@@ -1263,6 +1857,12 @@ def render_markdown(ds, md_dir=None):
     st = ds["stack"]
     w("- **Driver files, by md5** (the identity; a lane's text is not):")
     for e in st["icd"]:
+        if not e["md5"]:
+            w(f"  - OpenGL ICD: md5 **NOT RECORDED** on {e['rows']} reported row(s) (v56k_bench wrote '-' or "
+              f"nothing), lane(s) {', '.join(f'`{x}`' for x in e['lanes'])}"
+              + (f"; the lane text names {', '.join(e['lane_versions'])} - a lane's text is not an identity"
+                 if e.get("lane_versions") else "") + ".")
+            continue
         w(f"  - OpenGL ICD `{e['md5']}`"
           + (f" = {e['version']}" if e.get("version") else "")
           + (f" ({e['known_as']})" if e.get("known_as") else " (not in this generator's table of known builds)")
@@ -1270,19 +1870,30 @@ def render_markdown(ds, md_dir=None):
     if not st["icd"]:
         w("  - OpenGL ICD: no reported row went through an ICD.")
     for e in st["glide3x"]:
+        if not e["md5"]:
+            w(f"  - glide3x: md5 **NOT RECORDED** on {e['rows']} reported row(s).")
+            continue
         w(f"  - glide3x `{e['md5']}`"
           + (f" ({e['known_as']})" if e.get("known_as") else " (not in this generator's table of known builds)")
           + f": {e['rows']} reported row(s).")
     for e in st["glide2x"]:
-        w(f"  - glide2x `{e['md5']}`" + (f" ({e['known_as']})" if e.get("known_as") else "")
+        w(f"  - glide2x " + (f"`{e['md5']}`" if e["md5"] else "md5 **NOT RECORDED**")
+          + (f" ({e['known_as']})" if e.get("known_as") else "")
           + f": the Glide-lane rows ({', '.join(e['lanes'])}), {e['rows']} row(s).")
     for e in st["kernel"]:
         if e.get("source") == "round.json":
             w(f"  - kernel (round.json): `{json.dumps(e.get('value'))}`, {e['rows']} row(s).")
+        elif not e.get("recorded"):
+            w(f"  - kernel: **NOT RECORDED** on {e['rows']} reported row(s) - "
+              + ("which pair the display class binds is not recorded" if e.get("bound") in (None, "unknown")
+                 else f"the bound {e.get('bound')} pair's md5s are not in versions.json")
+              + (f"; display class: {e['driver']}" if e.get("driver") else "") + ".")
         else:
-            w(f"  - kernel (versions.json; round.json records none): vcrmp.sys `{e.get('vcr_miniport')}`, "
-              f"vcrdd.dll `{e.get('vcr_display')}`"
-              + (f" ({'; '.join(e['known_as'])})" if e.get("known_as") else "")
+            w(f"  - kernel, the pair the display class BINDS ({e.get('bound')}, read from {e.get('bound_from')}; "
+              f"both pairs can be installed): {e.get('miniport_file')} `{e.get('miniport_md5')}`, "
+              f"{e.get('display_file')} `{e.get('display_md5')}`"
+              + (f" ({'; '.join(e['known_as'])})" if e.get("known_as") else
+                 " (not in this generator's table of known builds)")
               + (f"; display class: {e['driver']}" if e.get("driver") else "") + f"; {e['rows']} row(s).")
     for x in st["notes"]:
         w(f"  - note: {x}")
@@ -1310,33 +1921,67 @@ def render_markdown(ds, md_dir=None):
       "screenshots are the evidence.")
     sets = sorted({" ".join(c["settings"]) for c in rep if c["settings"]})
     for s in sets:
-        who = sorted({c["title"] for c in rep if " ".join(c["settings"]) == s})
-        w(f"- **Pinned on the rows:** `{s}` ({', '.join(who)}), as the round's cell plan passes it to "
+        who = sorted({c["title_key"] for c in rep if " ".join(c["settings"]) == s}, key=title_rank)
+        parts = []
+        for tk in who:
+            mine = [c for c in rep if c["title_key"] == tk]
+            lack = [c for c in mine if " ".join(c["settings"]) != s]
+            where = ", ".join(c["round"] + "/" + c["name"] for c in lack)
+            parts.append(f"{mine[0]['title']}: {len(mine) - len(lack)} of {len(mine)} reported row(s)"
+                         + (f"; **NOT pinned on** {where}" if lack else ""))
+        w(f"- **Pinned on the rows:** `{s}` ({'; '.join(parts)}), as the round's cell plan passes it to "
           "v56k_bench.")
-    nwarm = len(ds["warmups"])
-    if nwarm:
-        w(f"- **Warm-ups:** {nwarm} warm-up run(s) (cells named `*_warm`) discarded - a cold first run "
-          "reads low - and never reported.")
+    wu = ds["warmups"]
+    if wu:
+        ok = [x for x in wu if x.get("ok")]
+        bad = [x for x in wu if not x.get("ok")]
+        w(f"- **Warm-ups:** {len(wu)} run(s) named `*_warm`, never reported: {len(ok)} produced an ok row "
+          "and were discarded (a cold first run reads ~8% low, perf_1215/README.md)"
+          + (f"; **{len(bad)} produced none** - "
+             + ", ".join(f"{x['round']}/{x['name']} ({x['status'] or 'no row'})" for x in bad)
+             + " - so the cell after it is a cold first run" if bad else "") + ".")
+    cold = [c for c in rep if c.get("cold")]
+    if cold:
+        w(f"- **COLD first runs: {len(cold)} reported row(s)** were not preceded by an ok run of the same game "
+          "in their round (no warm-up, a failed warm-up, or the first run after another title). They are "
+          "flagged in the grid, and every comparison of them is NOT LIKE-FOR-LIKE: "
+          + ", ".join(f"{c['round']}/{c['name']}" for c in cold) + ".")
+    unrec = ds.get("unrecorded") or []
+    if unrec:
+        w(f"- **{len(unrec)} directory(ies) the round never recorded** (an aborted or foreign attempt, kept "
+          "beside a finished round) - not results: "
+          + ", ".join(f"{u['round']}/{u['name']}" for u in unrec) + ".")
     pp = ds["inputs"].get("plan_problem")
     if pp:
         w(f"- **WARNING: {pp}** - cells the rounds never attempted cannot be named as not measured.")
-    bad_shots = [s for s in ds["shots"] if s["check"]["verdict"] == "SUSPECT"]
+    bad_shots = [s for s in ds["shots"] if s["check"]["verdict"] == V_SUSPECT]
     if bad_shots:
         w(f"- **WARNING: {len(bad_shots)} of {len(ds['shots'])} screenshot(s) are SUSPECT - not the "
           "rendered frame (blank, garbage read-back, or identical to no-AA)**: "
           + ", ".join(f"{s['game']} {cell_label(s['res'], s['depth'])} {s['aa']}" for s in bad_shots)
           + ". The capture tool counted them as successful captures; they cannot show what "
           "anti-aliasing looks like. See *Screenshots*.")
+    unchecked = [s for s in ds["shots"] if s["check"]["verdict"] in (V_NOT_CHECKED, V_BLANK_ONLY)]
+    if unchecked:
+        w(f"- **{len(unchecked)} AA screenshot(s) could not be checked against a rendered no-AA frame** "
+          "(no reference, a SUSPECT reference, or no TGA) - not evidence either way: "
+          + ", ".join(f"{s['game']} {cell_label(s['res'], s['depth'])} {s['aa']} ({s['check']['verdict']})"
+                      for s in unchecked) + ".")
     w("")
-    w("### Rounds (one AA setting per clean boot)")
+    if ds["rounds"] and all(r.get("clean_boot") is True for r in ds["rounds"]):
+        w("### Rounds (one AA setting per clean boot)")
+    else:
+        w("### Rounds (one AA setting per round; NOT every round started from a clean boot - see *boot*)")
     w("")
-    w("| cfg | the driver's label | directory | started | finished | rows reported | state |")
-    w("|---|---|---|---|---|--:|---|")
+    w("| cfg | the driver's label | directory | boot | started | finished | rows reported | state |")
+    w("|---|---|---|---|---|---|--:|---|")
     for r in ds["rounds"]:
         state = r["state"]
         if r["stopped"] or not r["finished"]:
             state = f"**{state}**"
-        w(f"| {r['cfg']} | {r['driver_label'] or '?'} | `{r['name']}` | {r['started'] or '–'} | "
+        boot = {True: "clean (safe-reboot)", False: "**reboot FAILED**",
+                None: "**no reboot record** (--no-reboot)"}[r.get("clean_boot")]
+        w(f"| {r['cfg']} | {r['driver_label'] or '?'} | `{r['name']}` | {boot} | {r['started'] or '–'} | "
           f"{r['finished'] or '–'} | {r['cells_reported']} of {r['cells_attempted']} attempted | {cs(state)} |")
     w("")
     for r in ds["rounds"]:
@@ -1354,8 +1999,12 @@ def render_markdown(ds, md_dir=None):
             bits.append("no disarm recorded (the box stopped answering, or the round is still running)")
         if isinstance(dg.get("after"), dict) and dg["after"]:
             bits.append("Diag after the round: " + ", ".join(f"{k}={v}" for k, v in dg["after"].items()))
-        if bits:
-            w(f"- cfg {r['cfg']} (`{r['name']}`): " + "; ".join(bits) + ".")
+        bits.append(f"boot: {r['boot']}")
+        if r.get("unrecorded_dirs"):
+            bits.append("**not results** - director" + ("ies" if len(r["unrecorded_dirs"]) > 1 else "y")
+                        + " the round never recorded (an aborted or foreign attempt): "
+                        + ", ".join(f"`{x}`" for x in r["unrecorded_dirs"]))
+        w(f"- cfg {r['cfg']} (`{r['name']}`): " + "; ".join(bits) + ".")
     w("")
 
     # ---- the fps grid ---------------------------------------------------- #
@@ -1406,28 +2055,32 @@ def render_markdown(ds, md_dir=None):
         w("")
 
     # ---- AA cost ------------------------------------------------------- #
-    w("## What anti-aliasing costs (same stack, no-AA cell from the cfg 5 round)")
+    w("## What anti-aliasing costs (against the same stack's no-AA cell)")
     w("")
     if not ds["aa_cost"]:
         w("No AA cell is measured yet, so no cost can be stated.")
         w("")
     else:
-        w("| title | cell | AA | fps | no-AA fps | retained | note |")
-        w("|---|---|---|--:|--:|--:|---|")
+        w("| title | cell | AA | fps | no-AA fps | retained | AA shown to reach the card? | note |")
+        w("|---|---|---|--:|--:|--:|---|---|")
         for e in ds["aa_cost"]:
+            shown = f"yes: {e['aa_evidence']}" if e.get("aa_evidence") else "**NO** - see the note"
             if e["ratio"] is None:
-                w(f"| {cs(e['title'])} | {cell_label(e['res'], e['depth'])} | {e['aa']} | {f1(e['fps'])} | "
-                  f"{f1(e['noaa_fps'])} | – | not computed: {cs(e['why'])} |")
+                note = "not computed: " + (e["why"] or "")
             else:
-                note = e["flag"] or ""
-                if e.get("why"):
-                    note = (note + "; " if note else "") + e["why"]
-                w(f"| {cs(e['title'])} | {cell_label(e['res'], e['depth'])} | {e['aa']} | {f1(e['fps'])} | "
-                  f"{f1(e['noaa_fps'])} | {e['retained_text']} | {cs(note)} |")
+                note = "; ".join(x for x in [e["flag"], e.get("why")] if x)
+            note = "; ".join(x for x in [note] + (e.get("notes") or []) + (
+                [e["aa_unproven"]] if e.get("aa_unproven") else []) if x)
+            w(f"| {cs(e['title'])} | {cell_label(e['res'], e['depth'])} | {e['aa']} | {f1(e['fps'])} | "
+              f"{f1(e['noaa_fps'])} | {e['retained_text'] or '–'} | {cs(shown)} | {cs(note)} |")
         w("")
-        w(f"*retained* = AA fps / no-AA fps. A level that keeps {FREE_AA_PCT:.0f}% or more is flagged: "
-          "anti-aliasing costs fill rate by construction, so near-free AA is either a CPU-bound cell or "
-          "AA that never reached the card, and only the matched screenshot tells them apart.")
+        w(f"*retained* = AA fps / no-AA fps, computed only when both rows ran the same recorded build, the "
+          f"same vsync state and the same pinned settings. A level that keeps {FREE_AA_PCT:.0f}% or more is "
+          "flagged: anti-aliasing costs fill rate by construction, so near-free AA is either a CPU-bound cell "
+          "or AA that never reached the card, and only the matched screenshot tells them apart. An AA cell "
+          "counts as anti-aliased only when it costs 3% or more here (same granted depth, same warm-up "
+          "state) or its matched screenshot passes; any other AA cell is marked *AA application unproven* "
+          "in the grid, and every comparison of it below is NOT LIKE-FOR-LIKE.")
         w("")
 
     # ---- versus published ------------------------------------------------ #
@@ -1436,19 +2089,24 @@ def render_markdown(ds, md_dir=None):
     w("From `perf_1205/targets.json`, the fact-checked reference set. Matching is strict: the AA level "
       "must be the same (none against FSAA 0, 2x against 2, ...), and a published cell whose AA is not "
       "stated or mixed is never used; the colour depth must be the same - a 16-bit cell is never "
-      "compared with a 32-bit one. A published depth that is not stated, inferred or post-filtered is "
-      "shown but marked **NOT LIKE-FOR-LIKE**, as is a cell of ours whose driver granted a different "
-      "depth than was requested. Roles (targets.json): *like-for-like* = the best usable row that ran "
-      "our demo; *fair target* = the best usable row from a same, comparable or slower host, or any "
-      "host where the cell is fill-bound; *best credible* = the best usable row from any host. CPU class "
-      "is the published host against this box's CPU. Every published number is vsync off.")
+      "compared with a 32-bit one. A published row is matched at the resolution / depth / AA it "
+      "effectively ran at: where the fact-check's correction restates one, that is the key (quoted), "
+      "never the stale cell label. A published depth that is not stated, inferred or post-filtered is "
+      "shown but marked **NOT LIKE-FOR-LIKE**, as is a value targets.json files under two resolutions, a "
+      "cell of ours whose driver granted a different depth than was requested, a cold first run, and an "
+      "AA cell nothing shows to be anti-aliased. Roles (targets.json): *like-for-like* = the best usable "
+      "row that ran our demo; *fair target* = the best usable row from a same, comparable or slower host, "
+      "or any host where the cell is fill-bound; *best credible* = the best usable row from any host. The "
+      "**like-for-like** column says whether THAT row is one: *yes* only when every parameter matches and "
+      "it ran our demo. CPU class is the published host against this box's CPU. Every published number "
+      "is vsync off.")
     w("")
     if not ds["vs_published"]:
         w("No measured cell has a published counterpart at the same AA level and depth.")
         w("")
     else:
-        w("| title | cell | AA | ours | role | published | source | host CPU (class) | demo | result |")
-        w("|---|---|---|--:|---|--:|---|---|---|---|")
+        w("| title | cell | AA | ours | role | published | source | host CPU (class) | demo | like-for-like | result |")
+        w("|---|---|---|--:|---|--:|---|---|---|---|---|")
         for e in ds["vs_published"]:
             seen = {}
             for role, _, rname in ROLES:
@@ -1470,16 +2128,33 @@ def render_markdown(ds, md_dir=None):
                     src += f"; driver: {cs(r['driver'])}"
                 if r.get("fact_check"):
                     src += f" ({cs(r['fact_check'])})"
+                corr = r.get("correction") or {}
+                if corr.get("changes") or corr.get("ambiguous"):
+                    src += f"; fact-check: \"{cs(corr.get('quote') or corr['text'])}\""
                 cpu = cs((r.get("cpu") or "not stated") + f" ({r.get('cpu_class') or 'unknown'})")
                 res_txt = f"**{word(e['ours'], r['value'])}** {pct_signed(d)}"
                 if e["flags"]:
                     res_txt = "NOT LIKE-FOR-LIKE (" + cs("; ".join(e["flags"])) + "): " + res_txt
+                if e["flags"]:
+                    l4l = "**no** - the parameters do not all match (see result)"
+                elif r["same_demo"] == "yes":
+                    l4l = "yes - our demo"
+                elif r["same_demo"] == "inferred":
+                    l4l = "inferred - our demo, inferred"
+                else:
+                    l4l = "**no** - a different or unnamed demo"
                 pd = e["published_depth"]
                 cell = cell_label(e["res"], e["depth"]) + ("" if str(pd) == str(e["depth"])
                                                            else f" (published depth `{cs(pd)}`)")
+                if e.get("matched_on_correction"):
+                    lab = e["published_cell_label"]
+                    cell += (f" (targets.json files it as {cs(lab['res'])}x{cs(lab['depth'])} FSAA "
+                             f"{cs(lab['fsaa'])}; the fact-check corrects that)")
+                roles = ", ".join(rnames) + (" - of the cell targets.json files it under"
+                                             if e.get("matched_on_correction") else "")
                 w(f"| {cs(e['title'])} | {cell} | {e['aa']} | {keep_side(e['ours'], r['value'])} | "
-                  f"{', '.join(rnames)} | {r['value']:g} | {src} | {cpu} | {cs(r.get('demo') or 'not stated')} | "
-                  f"{res_txt} |")
+                  f"{roles} | {r['value']:g} | {src} | {cpu} | {cs(r.get('demo') or 'not stated')} | "
+                  f"{l4l} | {res_txt} |")
         w("")
 
     if ds["same_box_amigamerlin"]:
@@ -1503,8 +2178,13 @@ def render_markdown(ds, md_dir=None):
         w("## Titles with no published Voodoo 5 6000 number")
         w("")
         for e in ds["no_published"]:
+            refs = e.get("targets_reference") or []
             w(f"- **{e['title']}** (`{e['title_key']}`): no published Voodoo 5 6000 number exists."
-              + (f" targets.json: {e['targets_note']}" if e.get("targets_note") else ""))
+              + (" Reference figure(s) targets.json records for it - NOT from this dataset, not a published "
+                 "Voodoo 5 6000 number, and not compared here: " + " ".join(f"\"{cs(x)}\"" for x in refs)
+                 if refs else "")
+              + (f" ({e['targets_text_withheld']} sentence(s) of targets.json's own verdicts on runs outside "
+                 "this dataset are not reproduced.)" if e.get("targets_text_withheld") else ""))
             for r in e["context"]:
                 w(f"  - {r['why_context_only']}: {r['game']} {r['value']:g} fps, "
                   f"{r['src']}" + (f" ({r['srcname']})" if r.get("srcname") else "")
@@ -1548,9 +2228,13 @@ def render_markdown(ds, md_dir=None):
     w("")
     w("Each capture is the engine's own screenshot of the same demo frame (v56k_shots.py: a fixed frame "
       "count into the demo, lossless, our ICD), so the columns of a row should differ only in "
-      "anti-aliasing - IF the capture is the rendered frame. Each one is checked from the lossless TGA "
-      "beside it against the no-AA capture of the same frame (blank, byte-identical, edge gradient, "
-      "black area); a capture that fails is marked **SUSPECT** and is not evidence of anything.")
+      "anti-aliasing - IF the capture is the rendered frame. Each AA capture is checked from the lossless "
+      "TGA beside it against the no-AA capture of the same frame (blank, byte-identical, edge gradient, "
+      "black area); a capture that fails is marked **SUSPECT** and is not evidence of anything. The no-AA "
+      "capture is the reference and can only be checked for blankness - a garbage read-back that is not "
+      "blank passes that - so a SUSPECT verdict may mean either frame is the wrong one. An AA capture "
+      "with no rendered reference beside it is marked *(not checked)* or *(blank check only)* and is not "
+      "evidence either way.")
     w("")
     if not ds["shots"]:
         w("No screenshot in any round yet (see *Not measured* for why).")
@@ -1579,7 +2263,7 @@ def render_markdown(ds, md_dir=None):
             for s in other:
                 w(f"- also: {md_link(s['path'], md_dir, s['path'])} (cfg {s['cfg']}, not a 4-chip AA level)")
             for s in mine:
-                if s["check"]["verdict"] in ("SUSPECT", "not checked"):
+                if s["check"]["verdict"] in SHOT_MARK:
                     w(f"- {cell_label(s['res'], s['depth'])} {s['aa']} (cfg {s['cfg']}): "
                       f"**{s['check']['verdict']}** - {'; '.join(s['check']['why'])}")
             w("")
@@ -1624,8 +2308,11 @@ def render_markdown(ds, md_dir=None):
         w("")
         per = {}
         for e in ds["published_not_covered"]:
+            lab = e.get("published_cell_label")
             per.setdefault((e["published_title"], e["reason"]), []).append(
-                f"{cell_label(e['res'], e['depth'])} {e['aa']} ({e['best']['src']} {e['best']['value']:g})")
+                f"{cell_label(e['res'], e['depth'])} {e['aa']} ({e['best']['src']} {e['best']['value']:g}"
+                + (f"; filed as {lab['res']}x{lab['depth']} FSAA {lab['fsaa']}, corrected by the fact-check"
+                   if lab else "") + ")")
         for (t, reason), items in per.items():
             w(f"- **{t}** - {reason}: {', '.join(items)}")
         w("")
