@@ -170,3 +170,35 @@ compressed, but allow me to change it in the 3dfx tool".** Built next:
 - a "Texture compression" row in our 3dfx Control Panel;
 - the per-box id Tech 3 preset asks for compression;
 - the bench pins it off for comparison rows.
+
+## The like-for-like non-AA matrix (`matrix_noaa/`, 2026-12-15)
+
+Stack: vcr-kmd f8364ee6/a47e964c, Glide 0fa2da0a, ICD 0.1.86. Mipmap dithering off (registry),
+textures uncompressed (`--cvar r_ext_compressed_textures=0` pinned: an earlier A/B had left `1`
+in the game's q3config, see `aborted_compressed/`). 4 chips, cfg 5, vsync off; one warm-up run per
+title discarded. References from `../perf_1205/TARGETS.md`.
+
+| cell | ours | published | verdict |
+|---|---|---|---|
+| Quake III 640x480x32 | 125.7 | X86 148.2 (Barton 2142 MHz, 512 KB L2) | -15%, CPU-bound (our ceiling: 132.6 at 320x240) |
+| Quake III 800x600x32 | 121.5 | X86 141.8 | -14%, CPU-bound |
+| Quake III 1024x768x16 | 128.3 | SUD 192 (a lighter demo, inferred) | not comparable |
+| Quake III 1024x768x32 | 108.4 | GN 115.5 (2.13 GHz T-bred), X86 130.3 | -6% / -17% |
+| Quake III 1280x1024x32 | 74.5 | X86 92.1, RG 103.9 | -19%: card memory bandwidth |
+| Quake III 1600x1200x16 | 78.7 | SUD 87 | -10% (AmigaMerlin on this box: 79.0) |
+| Quake III 1600x1200x32 | 51.1 | SUD 63, PCW 60 | -19% (AmigaMerlin on this box: 51.3) |
+| Quake II 640x480x16 | **201.8** | VAS 159.2 (other demo) | **beaten** |
+| Quake II 1024x768x32 | **170.6** | VA 138.9, ML 131.5 | **beaten** |
+| Quake II 1280x960x32 | **127.0** | 107.1 (at 1280x1024) | **beaten** |
+| Quake II 1600x1200x16 | 88.5 | ML21 114 / 128 (`demo1.dm2`) | not like-for-like: our ICD renders a 16-bit request in 32-bit |
+| RtCW 1024x768x32 | 64.7 | - | no published number |
+| UT 436 GlideDrv 1024x768x16 | 63.3 | DGv 84 (Barton 3000+, FSB 333, Win98SE) | -25%, CPU-bound in the engine |
+| Serious Sam TSE 1024x768x32 | 41.6 | RG 50.8 (1.4 GHz), 3DC 49.1 (1.0 GHz, WickedGL, 183 MHz card) | -18%: not the CPU |
+| CS 1.6 1024x768x32 | **129.2** (median of 119.4 / 130.4 / 129.2) | LTT 119 (low confidence) | **beaten** |
+
+Next levers, by cell:
+- the CPU-bound Quake III cells: CPU-side ICD/Glide savings;
+- Quake III at 1024 and above: compression (the user's default) and card-side bandwidth;
+- Quake II 1600x1200x16: honour a 16-bit request;
+- TSE: profile;
+- AA cells: with the user present.

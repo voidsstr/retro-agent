@@ -1,0 +1,19 @@
+[08:58:55] box 192.168.1.124 NSC-C543575F526  agent 1.103.0
+[08:58:56] crash dialogs suppressed: {'DoReport': '0x0', 'ShowUI': '0x0', 'ErrorMode': '0x2', 'VisualNotification': '0x0'}
+[08:58:56] gpu  vcr-kmd Voodoo 5 6000 (open driver)  64 MB  (0x121A:0x0009)
+[08:58:56] glide settings key: HKLM\SYSTEM\CurrentControlSet\Control\Class\{4D36E968-E325-11CE-BFC1-08002BE10318}\0001\Settings\Glide
+[08:58:56] quiescing background processes
+[08:58:57] matrix: 1 run(s)
+[08:58:57] capturing software versions (driver files, game binaries, OS, agent)
+[08:58:58]   Glide settings in force (env > HKCU > HKLM 3dfxvs\Device0\glide): FX_GLIDE_2PPC=1 FX_GLIDE_ALLOC_COLOR=-1 FX_GLIDE_ANALOG_SLI=1 FX_GLIDE_BPP=16 FX_GLIDE_LOD_BIAS=0 FX_GLIDE_LOD_DITHER=0 FX_GLIDE_SWAPINTERVAL=1 FX_GLIDE_SWAPPENDINGCOUNT=1 FX_GLIDE_TAA_TOGGLE_KEY=* FX_GL_16BPP_ZPRECISION=1 FX_GL_32BPP_ZPRECISION=1 FX_GL_COMPRESS_LEGACY_TEXTURES=1 FX_GL_FORCE_16BPP_TEXTURES=0 FX_GL_GUARDBAND_ENABLED=0 FX_GL_HSR=0 SSTH3_ALPHADITHERMODE=3 SSTH3_SLI_AA_CONFIGURATION=5
+[08:58:59]   Unreal Tournament 436: C:\Games\UnrealTournament436\System\UnrealTournament.exe  241664 B  md5 7dadcc7e3a9a
+[08:58:59]   glide3x: 1028030 B  md5 0fa2da0a996f
+[08:58:59]   icd: 2646009 B  md5 8912a1388a15
+[08:58:59]   vcr_display: 136299 B  md5 f8364ee63bf1
+[08:58:59]   vcr_miniport: 138035 B  md5 a47e964cbc51
+[08:58:59] versions -> voodoo-cleanroom/vcr-kmd/evidence/perf_1215/matrix_noaa/ut_1024x16/versions.json
+[08:59:00]     ut99:glide loads icd C:\WINDOWS\system32\retroicd.dll md5 97ac2aae06e9, glide3x C:\WINDOWS\system32\glide3x.dll md5 0fa2da0a996f
+[08:59:00] [1/1]
+[08:59:05] --- Unreal Tournament 436 [glide]  1024x768x16  cfg=5 (4chip-noaa)
+[09:01:41]     -> 63.33 fps   [GlideDrv.dll]  free=182MB
+[09:01:41] done. results: voodoo-cleanroom/vcr-kmd/evidence/perf_1215/matrix_noaa/ut_1024x16/results.csv

@@ -1,0 +1,1 @@
+q3_warm quake3:retrogl 1024x768x32 114.5 fps   [Mesa Glide v0.62 Voodoo5 6000 (tm)]  free=153MB
