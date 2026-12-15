@@ -556,7 +556,171 @@ FPS_RE = re.compile(
     r"(\d+)\s+frames[,\s]+([\d.]+)\s+seconds[:,\s]+([\d.]+)\s*fps", re.I)
 
 
-class Quake3:
+# --------------------------------------------------------------------------- #
+# id Tech 3 texture compression: pinned for the bench's rows, and the box's
+# own value put back after every run
+# --------------------------------------------------------------------------- #
+# Since 2026-12-15 the box's own default is COMPRESSED (v56k_tune.py, the
+# user's decision: our ICD stores an S3TC request as FXT1, Quake III +6%). The
+# comparison rows stay like-for-like with the published reviews, which ran
+# uncompressed: id's own default (quake3.exe 1.32c registers
+# r_ext_compressed_textures "0", ARCHIVE|LATCH) and what every campaign log on
+# .124 records ("...ignoring GL_S3_s3tc", "...ignoring
+# GL_EXT_texture_compression_s3tc", "compressed textures: disabled"). Until
+# 2026-12-15 the Quake III fleetres.cfg wrote r_ext_compress_textures, a name
+# quake3.exe does not have, so the line did nothing and every row took
+# whatever q3config.cfg held. A compressed row is the A/B knob
+# `--cvar r_ext_compressed_textures=1`, tagged on the row like any knob.
+#
+# The cvar is ARCHIVE, so the engine writes the run's value into its own config
+# at exit: left alone, every bench run would set the box back to uncompressed.
+# keep_texcomp() reads the box's line before the first run and cleanup() puts
+# it back after each one, read back.
+#
+# The cvar is what the GAME asks for, and verify_texcomp() checks that. What
+# our ICD then STORES is the 3dfx Control Panel's Texture compression row, an
+# ICD environment value that versions.json records with the other Glide/ICD
+# settings (collect_glide_settings).
+TEXCOMP_CVAR = "r_ext_compressed_textures"
+TEXCOMP_BENCH = "0"
+# (box ip, config path lowercased) -> the box's own value before this process's
+# first run of a title using that config (None: no line). First-seen, so a
+# restore that failed is not taken for the box's value by the next cell.
+TEXCOMP_KEPT = {}
+
+
+def _cvar_line_re(name):
+    # the WHOLE name: r_ext_compress_textures is not r_ext_compressed_textures
+    return re.compile(r'(?im)^(?P<lead>[ \t]*(?:seta|set)[ \t]+)(?P<name>' + re.escape(name) +
+                      r')(?=[ \t]|\r?$)(?P<rest>[^\r\n]*)')
+
+
+def cfg_cvar(text, name):
+    """The value the LAST `seta`/`set` line for `name` in an id config gives it
+    (the one the engine ends up with), or None when no line sets it."""
+    val = None
+    for m in _cvar_line_re(name).finditer(text or ""):
+        rest = m.group("rest").strip()
+        if rest.startswith('"'):
+            end = rest.find('"', 1)
+            val = rest[1:end] if end > 0 else rest[1:]
+        else:
+            val = rest.split()[0] if rest else ""
+    return val
+
+
+def cfg_put_cvar(text, name, value):
+    """`text` with `name` set to `value` on every line that sets it (each line
+    keeps its verb, spelling and line ending), or with those lines removed when
+    `value` is None. A value with no line yet is appended as `seta`, in the
+    file's own line ending."""
+    if value is None:
+        return re.sub(r'(?im)^[ \t]*(?:seta|set)[ \t]+' + re.escape(name) +
+                      r'(?=[ \t]|\r?$)[^\r\n]*(?:\r?\n|\Z)', "", text)
+    rx = _cvar_line_re(name)
+    if rx.search(text):
+        return rx.sub(lambda m: f'{m.group("lead")}{m.group("name")} "{value}"', text)
+    nl = "\r\n" if "\r\n" in text else "\n"
+    if text and not text.endswith(("\n", "\r")):
+        text += nl
+    return text + f'seta {name} "{value}"{nl}'
+
+
+def texcomp_logged(raw):
+    """'enabled' / 'disabled' from the engine's LAST renderer init - Quake III
+    1.32c and RtCW print "compressed textures: %s" at every R_Init, decided at
+    GL init from the cvar AND the ICD's extension list - or None."""
+    hits = re.findall(r"(?im)^compressed textures:[ \t]*(\w+)", raw or "")
+    return hits[-1].lower() if hits else None
+
+
+def _atoi(s):
+    """An id cvar's ->integer: atoi() of the string."""
+    m = re.match(r"\s*([+-]?\d+)", s or "")
+    return int(m.group(1)) if m else 0
+
+
+class _TexCompPin:
+    """id Tech 3 texture compression for a bench run (Quake III, RtCW).
+
+    The run asks for texcomp(): TEXCOMP_BENCH, unless the row's own --cvar
+    r_ext_compressed_textures=V is the knob being measured. verify_texcomp()
+    refuses a row whose log says the engine ran otherwise, and cleanup() puts
+    the box's own line back in the config the engine rewrote at exit. Every
+    caller that runs prepare() must call cleanup() after the game has gone:
+    v56k_bench.run_one, v56k_shots, v56k_repro_q3."""
+
+    texcomp_cfg = None        # the title's config the engine writes at exit
+
+    def texcomp(self):
+        """The value this run asks for: the row's own knob (cvar names are
+        case-insensitive to the engine, so here too), else TEXCOMP_BENCH."""
+        for k, v in (getattr(self, "cvars", None) or {}).items():
+            if k.lower() == TEXCOMP_CVAR:
+                return v
+        return TEXCOMP_BENCH
+
+    def knob_args(self):
+        """The row's --cvar knobs as `+set`, less the one texcomp() already put
+        on the line - one value per cvar, never two that happen to agree."""
+        return cvar_args({k: v for k, v in (getattr(self, "cvars", None) or {}).items()
+                          if k.lower() != TEXCOMP_CVAR})
+
+    def verify_texcomp(self, raw):
+        """None when the engine's last renderer init ran with the texture
+        compression this row asked for, else why not. A knob that asks for
+        compression from an ICD without S3TC is caught here too."""
+        want = self.texcomp()
+        got = texcomp_logged(raw)
+        if got is None:
+            return ("no 'compressed textures:' line in the log - the texture "
+                    "compression this row ran with is unknown")
+        if (got == "enabled") != (_atoi(want) != 0):
+            return f"asked {TEXCOMP_CVAR} {want}, the engine ran with compressed textures {got}"
+        return None
+
+    def _texcomp_key(self, box):
+        return (getattr(box, "ip", ""), (self.texcomp_cfg or "").lower())
+
+    async def keep_texcomp(self, box):
+        """Remember the box's own line - once per process and config, before
+        anything of the run's can have reached the file."""
+        key = self._texcomp_key(box)
+        if key in TEXCOMP_KEPT:
+            return
+        raw = await box.download(self.texcomp_cfg)
+        TEXCOMP_KEPT[key] = None if raw is None else cfg_cvar(raw.decode("latin-1"), TEXCOMP_CVAR)
+
+    async def cleanup(self, box):
+        """Put the box's own r_ext_compressed_textures line back (the engine
+        wrote the run's value at exit) and read it back; a line that was not
+        there before is removed again. Returns what it did, for the run log."""
+        key = self._texcomp_key(box)
+        name = (self.texcomp_cfg or "?").rsplit("\\", 1)[-1]
+        if key not in TEXCOMP_KEPT:
+            return f"{name}: {TEXCOMP_CVAR} - nothing kept, prepare() never ran"
+        was = TEXCOMP_KEPT[key]
+        raw = await box.download(self.texcomp_cfg)
+        if raw is None:
+            if was is None:
+                return f"{name}: absent before and after the run - nothing to put back"
+            raise RuntimeError(f"{self.texcomp_cfg} is gone after the run; the box's "
+                               f"{TEXCOMP_CVAR} was {was!r} - re-run v56k_tune.py")
+        text = raw.decode("latin-1")
+        now = cfg_cvar(text, TEXCOMP_CVAR)
+        if now == was:
+            return f"{name}: {TEXCOMP_CVAR} {now!r} is the box's own - nothing to put back"
+        new = cfg_put_cvar(text, TEXCOMP_CVAR, was).encode("latin-1")
+        await box.upload(self.texcomp_cfg, new)
+        if await box.download(self.texcomp_cfg) != new:
+            raise RuntimeError(f"{self.texcomp_cfg}: the {TEXCOMP_CVAR} restore did not read back - "
+                               f"the box may be left at the run's {now!r}, not its own {was!r}")
+        if was is None:
+            return f"{name}: {TEXCOMP_CVAR} {now!r} written by the run removed again (no line before), read back"
+        return f"{name}: {TEXCOMP_CVAR} back to the box's {was!r} (the run left {now!r}), read back"
+
+
+class Quake3(_TexCompPin):
     takes_cvars = True      # --cvar NAME=VAL: +set on the command line (Com_StartupVariable)
     """Retail Quake III Arena 1.32c, `demo four` timedemo.
 
@@ -580,6 +744,9 @@ class Quake3:
         self.log = rf"{root}\baseq3\qconsole.log"
         self.cfg = rf"{root}\baseq3\bench.cfg"
         self.bat = rf"{root}\V56KBENCH.BAT"
+        # fs_homepath is the root (launch_bat): the config the engine rewrites
+        # at exit, and the one v56k_tune.py tunes
+        self.texcomp_cfg = rf"{root}\baseq3\q3config.cfg"
 
     # r_mode / r_customwidth / r_customheight / r_colorbits and friends are
     # CVAR_LATCH: read once at R_Init.  The first design set them in a cfg
@@ -596,6 +763,9 @@ class Quake3:
     #     left holding the launcher's last per-box resolution);
     #   - `+set` on the command line, which Com_StartupVariable applies.
     # Whichever wins, the number is identical, and the renderer is built once.
+    # r_ext_compressed_textures rides both routes for the same reason (it is
+    # LATCH too, and the box's q3config.cfg holds "1" since 2026-12-15): see
+    # TEXCOMP_CVAR.
     def fleetres_cfg(self, w, h, depth):
         zbits = 24 if depth >= 32 else 16
         return "\r\n".join([
@@ -613,7 +783,7 @@ class Quake3:
             'seta r_stencilbits "0"',
             'seta r_fullscreen "1"',
             'seta r_picmip "0"',
-            'seta r_ext_compress_textures "0"',
+            f'seta {TEXCOMP_CVAR} "{self.texcomp()}"',
             'seta r_vertexLight "0"',
             'seta r_subdivisions "4"',
             '',
@@ -649,7 +819,8 @@ class Quake3:
                 f'+set r_customwidth {w} +set r_customheight {h} '
                 f'+set r_customaspect 1 +set r_colorbits {depth} '
                 f'+set r_depthbits {zbits} +set r_texturebits {depth} '
-                f'+set r_stencilbits 0 +set r_fullscreen 1 +set r_picmip 0')
+                f'+set r_stencilbits 0 +set r_fullscreen 1 +set r_picmip 0 '
+                f'+set {TEXCOMP_CVAR} {self.texcomp()}')
 
     def launch_bat(self, w, h, depth, env):
         # `start` does not inherit the caller's working directory here - a bare
@@ -663,11 +834,12 @@ class Quake3:
             f'cd /d "{self.root}"',
             (f'quake3.exe +set fs_basepath "{self.root}" '
              f'+set fs_homepath "{self.root}" +set logfile 2 '
-             f'{self.setargs(w, h, depth)}{cvar_args(getattr(self, "cvars", None))} +exec bench.cfg'),
+             f'{self.setargs(w, h, depth)}{self.knob_args()} +exec bench.cfg'),
         ]
         return "\r\n".join(lines) + "\r\n"
 
     async def prepare(self, box, w, h, depth, env):
+        await self.keep_texcomp(box)      # the box's own value first, before any run
         if not getattr(self, "local_glide", False):
             await _stage_local_glide(box, self.root, False)   # never a stray copy
         await box.upload(rf"{self.root}\baseq3\fleetres.cfg",
@@ -1558,7 +1730,7 @@ class UT99Bench(Unreal1):
         return out
 
 
-class RTCW:
+class RTCW(_TexCompPin):
     takes_cvars = True
     """Return to Castle Wolfenstein multiplayer engine, `timedemo 1 +demo wolfbench`.
 
@@ -1567,9 +1739,11 @@ class RTCW:
     declared unsupported. The demo `wolfbench.dm_60` was recorded on this fleet
     for the driver-bench skill and is committed beside the runner. The saved
     wolfconfig forces `r_glDriver "gl/openglv5.dll"` (the file staged with the
-    game), and a saved cvar OVERRIDES a +set on this engine, so the config is
+    game), and the engine set r_glDriver back over a +set, so the config is
     patched to name the AmigaMerlin ICD by its registered name, `3dfxogl`, the
-    same way Quake III loads it - backed up once, first touch.
+    same way Quake III loads it - backed up once, first touch. (That was
+    GLW_StartOpenGL's Wicked3D override - see ignore_wicked - not cvar
+    precedence: an ordinary +set beats the saved config here.)
     """
 
     tid = "rtcw"
@@ -1594,6 +1768,12 @@ class RTCW:
         self.bat = rf"{root}\V56KBENCH.BAT"
         self.demo_path = rf"{root}\main\demos\wolfbench.dm_60"
         self.cfgs = (rf"{root}\main\wolfconfig_mp.cfg", rf"{root}\main\wolfconfig.cfg")
+        # WolfMP.exe's own config (fs_homepath is the root): it holds the box's
+        # r_ext_compressed_textures - "1" since 2026-12-15, and WolfMP.exe's own
+        # default is "1" as well - and the engine rewrites it at exit. A `+set`
+        # beats it on this engine (measured on .240: `+set r_mode -1` ran at
+        # mode -1 over a wolfconfig_mp.cfg and fleetres.cfg saying 7).
+        self.texcomp_cfg = self.cfgs[0]
 
     def supports(self, w, h, depth):
         if (w, h) not in self.MODES:
@@ -1622,8 +1802,9 @@ class RTCW:
                    f'+set logfile 2 +set r_glIgnoreWicked3D {self.ignore_wicked} '
                    f'+set r_glDriver {self.gldriver} +set r_mode {mode} +set r_fullscreen 1 '
                    f'+set r_colorbits {depth} +set r_texturebits {depth} +set r_depthbits {zbits} '
-                   f'+set r_picmip 0 +set r_swapInterval 0 +set com_maxfps 0 +set sv_pure 0 '
-                   f'+set s_initsound 0{cvar_args(getattr(self, "cvars", None))} '
+                   f'+set r_picmip 0 +set {TEXCOMP_CVAR} {self.texcomp()} '
+                   f'+set r_swapInterval 0 +set com_maxfps 0 +set sv_pure 0 '
+                   f'+set s_initsound 0{self.knob_args()} '
                    f'+set timedemo 1 +demo wolfbench')]
         return "\r\n".join(lines) + "\r\n"
 
@@ -1658,6 +1839,7 @@ class RTCW:
                 await box.upload(cfg, new.encode("latin-1"))
 
     async def prepare(self, box, w, h, depth, env):
+        await self.keep_texcomp(box)      # the box's own value first, before any run
         chk = await box.exec_(f'cmd /c if exist "{self.demo_path}" (echo Y) else (echo N)')
         if "Y" not in chk:
             await box.exec_(rf'cmd /c if not exist "{self.root}\main\demos" mkdir "{self.root}\main\demos"')
@@ -2812,9 +2994,19 @@ async def run_one(box, title, w, h, depth, cfg, glide_key, args, versions=None):
         if bad:
             row["status"] = "wrong-mode"
             row["notes"] = (row.get("notes", "") + "; " if row.get("notes") else "") + bad
+    # And which TEXTURE COMPRESSION (Quake III, RtCW). The box's own configs
+    # ask for it since 2026-12-15 and it is worth ~6%, so a pin that did not
+    # take would be a compressed number filed under an uncompressed label.
+    vtc = getattr(title, "verify_texcomp", None)
+    if vtc is not None:
+        bad = vtc(raw)
+        if bad:
+            row["status"] = "wrong-texture-compression"
+            row["notes"] = (row.get("notes", "") + "; " if row.get("notes") else "") + bad
     log(f"    -> {parsed['avg_fps']} fps   [{row.get('gl_renderer','?')}]"
         f"  free={row.get('mem_avail_mb','?')}MB"
-        + ("  !! " + row["notes"] if row["status"] in ("driver-mismatch", "wrong-mode") else ""))
+        + ("  !! " + row["notes"] if row["status"] in ("driver-mismatch", "wrong-mode",
+                                                       "wrong-texture-compression") else ""))
     return row
 
 
@@ -3271,7 +3463,9 @@ def main():
     ap.add_argument("--cvar", action="append", default=[], metavar="NAME=VAL",
                     help="an engine cvar for this run, as +set on the command line (repeatable; "
                          "Quake III and RtCW), e.g. r_primitives=1. Recorded in the row and "
-                         "the resume key")
+                         "the resume key. The rows pin r_ext_compressed_textures 0 (uncompressed, "
+                         "as the reviews ran); r_ext_compressed_textures=1 measures the "
+                         "compressed arm, and the log must say it ran that way")
     ap.add_argument("--ini", action="append", default=[], metavar="SECTION:KEY=VAL",
                     help="a key in the game's own ini for this run (repeatable; "
                          "Unreal Engine 1 titles), e.g. Engine.GameEngine:CacheSizeMegs=32. "

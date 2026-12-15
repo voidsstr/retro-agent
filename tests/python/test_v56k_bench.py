@@ -2099,3 +2099,247 @@ def test_every_run_records_the_glide_settings_that_live_outside_the_dlls(bench):
     assert g["sources"][r"HKCU\Software\3Dfx Interactive\Voodoo5\glide"] is None   # unreadable, said so
     import inspect
     assert "collect_glide_settings(box)" in inspect.getsource(bench.collect_versions)
+
+
+# --------------------------------------------------------------------------- #
+# id Tech 3 texture compression (2026-12-15). The user made COMPRESSED the box's
+# own default (v56k_tune.py: our ICD stores S3TC as FXT1, Quake III +6%); the
+# comparison rows stay uncompressed like the reviews. Until then the Quake III
+# fleetres.cfg wrote `r_ext_compress_textures` - a name quake3.exe does not
+# have - so every row took whatever q3config.cfg held.
+# --------------------------------------------------------------------------- #
+
+TEXCOMP_LOGS = {
+    # committed campaign logs: what the engine really prints
+    "q3_off": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/baseline_bench/quake3-retrogl_1024x768_32_cfg5.log",
+    "rtcw_off": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/baseline_bench/rtcw-retrogl_1024x768_32_cfg5.log",
+    # RtCW on .124 before the tune pinned 0 (WolfMP.exe's own default is 1)
+    "rtcw_on": ".claude/evidence-refresh/idtech-q3-ja-sof2-rtcw-d3/files_124/"
+               "C_Games_ReturnToCastleWolfenstein_Main_rtcwconsole.log",
+}
+
+
+def _texcomp_log(key):
+    p = REPO / TEXCOMP_LOGS[key]
+    if not p.exists():
+        pytest.skip(f"SKIPPED LOUDLY: {p} is not in this checkout - the parser was NOT "
+                    f"checked against a real engine log")
+    return p.read_bytes().decode("ascii", errors="replace")
+
+
+def _sets(line, name):
+    return re.findall(r"\+set " + re.escape(name) + r" (\S*)", line)
+
+
+def test_quake3_pins_the_real_texture_compression_cvar_by_both_routes(bench):
+    """r_ext_compressed_textures is LATCH like r_mode, so it rides both routes
+    the latched cvars take (fleetres.cfg, which the staged autoexec execs, and
+    `+set`): the box's q3config.cfg now holds "1"."""
+    assert bench.TEXCOMP_CVAR == "r_ext_compressed_textures" and bench.TEXCOMP_BENCH == "0"
+    for api in (None, "retrogl", "allours"):
+        t = bench.TITLES["quake3"](api)
+        cfg = t.fleetres_cfg(1024, 768, 32)
+        assert 'seta r_ext_compressed_textures "0"' in cfg.splitlines()
+        assert "r_ext_compress_textures" not in cfg, "the misspelling quake3.exe does not have"
+        assert _sets(t.setargs(1024, 768, 32), "r_ext_compressed_textures") == ["0"]
+        bat = t.launch_bat(1024, 768, 32, {})
+        assert _sets(bat, "r_ext_compressed_textures") == ["0"]
+        assert bat.index("r_ext_compressed_textures") < bat.index("+exec bench.cfg")
+        assert "r_ext_compress_textures" not in bat
+        assert t.texcomp_cfg.endswith(r"\baseq3\q3config.cfg")
+
+
+def test_rtcw_pins_it_on_the_command_line_on_every_lane(bench):
+    """WolfMP.exe inherits the box's wolfconfig_mp.cfg ("1" since 2026-12-15,
+    and its own default is "1" too). A `+set` beats that file on this engine:
+    on .240 `+set r_mode -1` ran at mode -1 over a saved r_mode 7."""
+    for api in ("amigamerlin", "openglv5", "retrogl", "allours"):
+        t = bench.TITLES["rtcw"](api)
+        bat = t.launch_bat(1024, 768, 32, {})
+        assert _sets(bat, "r_ext_compressed_textures") == ["0"], api
+        assert bat.index("r_ext_compressed_textures") < bat.index("+set timedemo 1")
+        assert t.texcomp_cfg.endswith(r"\main\wolfconfig_mp.cfg")
+
+
+def test_a_compressed_row_is_only_the_explicit_cvar_knob(bench):
+    """--cvar r_ext_compressed_textures=V replaces the pin on BOTH routes - a
+    fleetres.cfg left at 0 can beat the command line - and the command line
+    carries one value, not the pin and the knob that happen to agree."""
+    q3 = bench.Quake3()
+    q3.cvars = bench.parse_cvar_args(["r_ext_compressed_textures=1", "r_primitives=2"])
+    assert 'seta r_ext_compressed_textures "1"' in q3.fleetres_cfg(1024, 768, 32).splitlines()
+    bat = q3.launch_bat(1024, 768, 32, {})
+    assert _sets(bat, "r_ext_compressed_textures") == ["1"]
+    assert "+set r_primitives 2 +exec bench.cfg" in bat                # the other knobs still ride
+    q3.cvars = {"R_EXT_COMPRESSED_TEXTURES": "1"}                     # the engine ignores case
+    assert q3.texcomp() == "1"
+    assert len(re.findall(r"(?i)\+set r_ext_compressed_textures ", q3.launch_bat(1024, 768, 32, {}))) == 1
+    rt = bench.TITLES["rtcw"]("retrogl")
+    rt.cvars = {"r_ext_compressed_textures": "1"}
+    assert _sets(rt.launch_bat(1024, 768, 32, {}), "r_ext_compressed_textures") == ["1"]
+    tag = bench.knob_tag({}, {}, {"r_ext_compressed_textures": "1"})
+    assert tag == "[cvar r_ext_compressed_textures=1]"                # on the row, in the resume key
+    assert bench.knob_tag({}, {}, None) == ""                          # the pinned rows carry no tag
+
+
+def test_a_row_whose_log_shows_other_texture_compression_is_refused(bench):
+    """The engine decides at GL init from the cvar AND the ICD's extensions,
+    and prints `compressed textures: enabled|disabled` at every R_Init. The
+    LAST block is the run's. A missing line is unknown, never a pass."""
+    off_q3, off_rt, on_rt = _texcomp_log("q3_off"), _texcomp_log("rtcw_off"), _texcomp_log("rtcw_on")
+    assert bench.texcomp_logged(off_q3) == "disabled" and "...ignoring GL_S3_s3tc" in off_q3
+    assert bench.texcomp_logged(off_rt) == "disabled"
+    assert bench.texcomp_logged(on_rt) == "enabled" and "...using GL_EXT_texture_compression_s3tc" in on_rt
+    q3, rt = bench.Quake3(), bench.RTCW()
+    assert q3.verify_texcomp(off_q3) is None and rt.verify_texcomp(off_rt) is None
+    bad = rt.verify_texcomp(on_rt)
+    assert bad and "asked r_ext_compressed_textures 0" in bad and "enabled" in bad
+    rt.cvars = {"r_ext_compressed_textures": "1"}
+    assert rt.verify_texcomp(on_rt) is None
+    assert "disabled" in rt.verify_texcomp(off_rt)                     # a knob that did not take
+    two = "compressed textures: enabled\r\nRE_Shutdown( 0 )\r\ncompressed textures: disabled\r\n"
+    assert bench.texcomp_logged(two) == "disabled"
+    assert "unknown" in q3.verify_texcomp("GL_RENDERER: Mesa Glide v0.62\r\n")
+    import inspect
+    src = inspect.getsource(bench.run_one)
+    assert src.index('getattr(title, "verify_texcomp", None)') > src.index('getattr(title, "verify_mode", None)')
+    assert 'row["status"] = "wrong-texture-compression"' in src
+
+
+def test_cfg_helpers_never_confuse_the_two_spellings(bench):
+    text = ('seta r_picmip "0"\r\nseta r_ext_compressed_textures "1"\r\n'
+            'seta r_ext_compress_textures "0"\r\nset r_ext_compressed_textures_x "9"\r\n')
+    assert bench.cfg_cvar(text, "r_ext_compressed_textures") == "1"
+    assert bench.cfg_cvar(text, "r_ext_compress_textures") == "0"
+    assert bench.cfg_cvar(text, "r_ext_compress") is None
+    put = bench.cfg_put_cvar(text, "r_ext_compressed_textures", "0")
+    assert put == text.replace('compressed_textures "1"', 'compressed_textures "0"')
+    gone = bench.cfg_put_cvar(text, "r_ext_compressed_textures", None)
+    assert gone == ('seta r_picmip "0"\r\nseta r_ext_compress_textures "0"\r\n'
+                    'set r_ext_compressed_textures_x "9"\r\n')
+    assert bench.cfg_put_cvar('seta r_picmip "0"', "r_ext_compressed_textures", "1") == \
+        'seta r_picmip "0"\nseta r_ext_compressed_textures "1"\n'
+    assert bench.cfg_cvar('seta r_ext_compressed_textures 1 // x\n', "r_ext_compressed_textures") == "1"
+
+
+class _CfgBox:
+    """An agent over an in-memory file table: every call recorded in order,
+    uploads to `drop` lost (an upload that does not land)."""
+    def __init__(self, files=None, ip="10.0.0.9"):
+        self.files, self.ip, self.drop, self.calls = dict(files or {}), ip, None, []
+
+    async def download(self, path):
+        self.calls.append(("download", path))
+        return self.files.get(path)
+
+    async def upload(self, path, data):
+        self.calls.append(("upload", path))
+        if path != self.drop:
+            self.files[path] = data.encode("latin-1") if isinstance(data, str) else data
+
+    async def exec_(self, cmd, timeout=90):
+        self.calls.append(("exec", cmd))
+        return "Y"
+
+    async def text(self, cmd, timeout=60):
+        self.calls.append(("text", cmd))
+        return "OK"
+
+
+def test_a_run_puts_the_boxs_own_texture_compression_back(bench):
+    """The cvar is ARCHIVE: at quit the engine writes the run's pinned 0 into
+    q3config.cfg, which would undo the user's compressed default after every
+    bench. prepare() keeps the box's line before anything else touches the
+    box; cleanup() puts it back, changes nothing else the engine wrote, and
+    reads it back."""
+    import asyncio
+    bench.TEXCOMP_KEPT.clear()
+    q3 = bench.Quake3()
+    cfg = q3.texcomp_cfg
+    box = _CfgBox({cfg: b'seta r_mode "4"\r\nseta r_ext_compressed_textures "1"\r\nseta r_picmip "0"\r\n'})
+    asyncio.run(q3.prepare(box, 1024, 768, 32, {}))
+    assert box.calls[0] == ("download", cfg), "the box's value is read before the run can touch it"
+    box.files[cfg] = b'seta r_mode "-1"\r\nseta r_ext_compressed_textures "0"\r\nseta r_picmip "0"\r\n'
+    what = asyncio.run(q3.cleanup(box))
+    assert box.files[cfg] == b'seta r_mode "-1"\r\nseta r_ext_compressed_textures "1"\r\nseta r_picmip "0"\r\n'
+    assert "back to the box's '1'" in what and "read back" in what
+    # a run the engine did not write (force-killed): nothing to put back, no write
+    uploads = box.calls.count(("upload", cfg))
+    asyncio.run(q3.prepare(box, 1024, 768, 32, {}))
+    assert "nothing to put back" in asyncio.run(q3.cleanup(box))
+    assert box.calls.count(("upload", cfg)) == uploads
+    # a restore that does not land is said ...
+    box.files[cfg] = b'seta r_ext_compressed_textures "0"\r\n'
+    box.drop = cfg
+    with pytest.raises(RuntimeError):
+        asyncio.run(q3.cleanup(box))
+    # ... and the next cell - this lane or another on the same file - does not
+    # take the run's 0 for the box's own value
+    box.drop = None
+    asyncio.run(bench.Quake3().keep_texcomp(box))
+    asyncio.run(q3.prepare(box, 1024, 768, 32, {}))
+    asyncio.run(q3.cleanup(box))
+    assert bench.cfg_cvar(box.files[cfg].decode("latin-1"), "r_ext_compressed_textures") == "1"
+
+
+def test_a_line_the_box_did_not_have_is_removed_again(bench):
+    """WolfMP.exe's own default is "1": a line the run leaves where there was
+    none would turn compression OFF for the box's next game, so the restore is
+    'no line', not a guessed value. The RtCW driver pin the bench writes into the
+    same file is left alone."""
+    import asyncio
+    bench.TEXCOMP_KEPT.clear()
+    rt = bench.RTCW()
+    cfg = rt.texcomp_cfg
+    box = _CfgBox({cfg: b'seta r_glDriver "gl/openglv5.dll"\r\nseta r_picmip "0"\r\n'})
+    asyncio.run(rt.prepare(box, 1024, 768, 32, {}))
+    assert box.calls[0] == ("download", cfg)
+    pinned = box.files[cfg]
+    assert b'r_glDriver "3dfxogl"' in pinned
+    box.files[cfg] = pinned + b'seta r_ext_compressed_textures "0"\r\n'      # written at quit
+    what = asyncio.run(rt.cleanup(box))
+    assert box.files[cfg] == pinned and "removed again" in what
+    # absent before and after: nothing to do
+    bench.TEXCOMP_KEPT.clear()
+    fresh = _CfgBox({})
+    asyncio.run(bench.RTCW().keep_texcomp(fresh))
+    assert "nothing to put back" in asyncio.run(bench.RTCW().cleanup(fresh))
+    # present before, gone after: said, never silently accepted
+    bench.TEXCOMP_KEPT.clear()
+    gone = _CfgBox({cfg: b'seta r_ext_compressed_textures "1"\r\n'})
+    asyncio.run(rt.keep_texcomp(gone))
+    del gone.files[cfg]
+    with pytest.raises(RuntimeError):
+        asyncio.run(rt.cleanup(gone))
+    assert "nothing kept" in asyncio.run(bench.RTCW().cleanup(_CfgBox({}, ip="10.0.0.10")))
+
+
+def test_every_caller_of_a_pinned_title_puts_the_value_back(bench):
+    """A tool that runs Quake III / RtCW through these classes and never calls
+    cleanup() leaves the box uncompressed after one run."""
+    import inspect
+    for cls in (bench.Quake3, bench.Quake3Cleanroom, bench.Quake3AllOurs,
+                bench.RTCW, bench.RTCWCleanroom, bench.RTCWAllOurs):
+        assert issubclass(cls, bench._TexCompPin) and cls.cleanup is bench._TexCompPin.cleanup, cls
+    run = inspect.getsource(bench.run_one)
+    assert run.index("await graceful_kill(box, title.proc)\n    except") < \
+        run.index('cleanup = getattr(title, "cleanup", None)') < run.index("    if not parsed:\n")
+    shots = _load("v56k_shots")
+    assert issubclass(shots.Q3Shot, shots.bench._TexCompPin)
+    cap = inspect.getsource(shots.ShotTitle.capture)
+    assert cap.count("await self._put_back(box)") == 2                 # the run and the failed launch
+    assert cap.index("await self._run(box, timeout)") < cap.index("await self._put_back(box)")
+    assert "CLEANUP FAILED" in inspect.getsource(shots.ShotTitle._put_back)
+    repro = (REPO / "scripts" / "benchmarks" / "v56k_repro_q3.py").read_text()
+    assert repro.index("await t.cleanup(box)") > repro.index("await t.start(box)")
+
+
+def test_the_bench_puts_back_the_files_v56k_tune_tunes(bench):
+    """The two tools must name the same file: the tune asks for compression
+    there, the bench pins its rows off and restores exactly that file."""
+    tune = _load("v56k_tune")
+    rows = {p.lower(): w for p, w in tune.TUNING}
+    for t in (bench.Quake3(), bench.RTCW()):
+        assert t.texcomp_cfg.lower() in rows, t.texcomp_cfg
+        assert rows[t.texcomp_cfg.lower()]["r_ext_compressed_textures"] == "1"
+    assert bench.TEXCOMP_BENCH == "0"
