@@ -1447,7 +1447,17 @@ it satisfies all of this:
      (`dx_installed`/`dx_failed`/`dx_reboot_pending` in STATUS). Half-Life
      needs 6.1 (user, 2026-12-15); 98 SE already ships 6.1a. **Never let a
      1997-99 game's own installer add DirectX** - stage the redist instead.
-     `agent/shared/dxprereq.h`, `tests/native/test_dxprereq.c`.
+     **And never make the run line a vendor DXSETUP.EXE** (measured in the
+     Win98 build VM): DX 6.1's knows only `install`/`reinstall` (runtime AND
+     Microsoft's display + sound drivers, with message boxes), `restore` and
+     `unattendedcore` - `/silent` exits -1 and installs nothing, and
+     `unattendedcore` calls `ExitWindowsEx(EWX_REBOOT)` when setup wants a
+     restart, which a 9x runtime install always does. The run line is our
+     `DIRECTX\DXCORE.EXE` (`agent/tools/dxcore.c`): the same DirectSetup call,
+     runtime only, answers its questions with no UI (never yes to a driver or
+     a restart) and exits; log `%TEMP%\DXCORE.LOG` on the box.
+     `agent/shared/dxprereq.h`, `tests/native/test_dxprereq.c`,
+     `tests/python/test_dxprereq.py`.
 3. **THE ICON, and ship it INSIDE THE TREE.** Auto-resolution is a fallback, not
    a plan: it cannot separate a title's several launchers (Red Alert 2 from
    Yuri's Revenge; Half-Life's five mods all reaching `hl.exe`), and it picks

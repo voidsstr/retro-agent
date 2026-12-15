@@ -15,6 +15,13 @@ What this pins:
     redist.txt (the C header is compiled and asked).
   * gamesync.c calls the prerequisite after install.reg and before the
     shortcut, and reports it in GAMESYNC STATUS.
+  * the redist runs agent/tools/dxcore.exe, never DXSETUP.EXE. Measured in the
+    Win98 SE build VM 2026-12-15: DX 6.1's DXSETUP answers "/silent" with -1
+    and installs nothing (the first run line), and its only silent word,
+    "unattendedcore", installs and then calls ExitWindowsEx(EWX_REBOOT) - the
+    VM started shutting down mid-sync. dxcore.exe makes the same DirectSetup
+    call and never restarts: dx_installed=1, dx_reboot_pending=true, registry
+    4.06.02.0436, the Cirrus and SB16 drivers byte-identical before/after.
 """
 import importlib.util
 import os
@@ -33,7 +40,7 @@ spec.loader.exec_module(vsl)
 
 RD61 = ("# DirectX 6.1 redistributable\r\n"
         "version\t4.06.02.0436\r\n"
-        "run\tDIRECTX\\DXSETUP.EXE /silent\r\n"
+        "run\tDIRECTX\\DXCORE.EXE\r\n"
         "max_os\twin9x\r\n")
 
 
@@ -42,7 +49,7 @@ def make_lib(tmp_path, redist_text=RD61, with_exe=True):
     (r / "DIRECTX").mkdir(parents=True)
     (r / "redist.txt").write_text(redist_text, newline="")
     if with_exe:
-        (r / "DIRECTX" / "dxsetup.exe").write_bytes(b"MZ")   # case differs on purpose
+        (r / "DIRECTX" / "dxcore.exe").write_bytes(b"MZ")   # case differs on purpose
     return str(tmp_path)
 
 
@@ -129,3 +136,122 @@ def test_gamesync_runs_it_between_reg_merge_and_shortcut():
     # it never reboots the box itself
     fn = src[src.index("static int gs_directx_prereq("):i_reg]
     assert "ExitWindowsEx" not in fn and "InitiateSystemShutdown" not in fn
+
+
+# ---------------------------------------------------------------- DXCORE.EXE
+DXCORE_C = os.path.join(REPO, "agent", "tools", "dxcore.c")
+DXCORE_EXE = os.path.join(REPO, "agent", "tools", "dxcore.exe")
+SHARE_RD = "/mnt/retro-share/Files/Games-Library/_redist/DirectX61"
+
+
+def pe_imports(path):
+    """{DLL (upper): set(function names)} from a PE32's import directory."""
+    import struct
+    f = open(path, "rb").read()
+    pe = struct.unpack_from("<I", f, 0x3C)[0]
+    assert f[pe:pe + 4] == b"PE\0\0"
+    nsec = struct.unpack_from("<H", f, pe + 6)[0]
+    optsz = struct.unpack_from("<H", f, pe + 20)[0]
+    opt = pe + 24
+    secs = [struct.unpack_from("<8sIIII", f, opt + optsz + 40 * i) for i in range(nsec)]
+
+    def off(rva):
+        for _n, vs, va, rs, ra in secs:
+            if va <= rva < va + max(vs, rs):
+                return rva - va + ra
+        raise ValueError(hex(rva))
+    out = {}
+    d = struct.unpack_from("<I", f, opt + 96 + 8)[0]
+    while True:
+        ilt, _ts, _fc, name, iat = struct.unpack_from("<IIIII", f, off(d))
+        if not name:
+            return out
+        dll = f[off(name):].split(b"\0")[0].decode().upper()
+        fns = out.setdefault(dll, set())
+        j = 0
+        while True:
+            e = struct.unpack_from("<I", f, off(ilt or iat) + 4 * j)[0]
+            if not e:
+                break
+            fns.add("#%d" % (e & 0xFFFF) if e & 0x80000000 else
+                    f[off(e) + 2:].split(b"\0")[0].decode())
+            j += 1
+        d += 20
+
+
+def test_dxcore_never_restarts_the_box():
+    src = open(DXCORE_C, encoding="latin-1").read()
+    code = "\n".join(l for l in src.splitlines() if not l.lstrip().startswith(("*", "/*")))
+    for bad in ("ExitWindowsEx", "InitiateSystemShutdown", "EWX_", "ExitWindows("):
+        assert bad not in code, bad
+    imps = pe_imports(DXCORE_EXE)
+    allfns = set().union(*imps.values())
+    assert not {"ExitWindowsEx", "ExitWindows", "InitiateSystemShutdownA"} & allfns
+    # DXSETUP's unattended call, from the shared (tested) header
+    assert "setup(NULL, NULL, DX_DSETUP_FLAGS_UNATTENDED_CORE)" in code
+    assert "setcb(answer)" in code and "dx_setup_answer(reason, msgtype)" in code
+
+
+def test_dxcore_imports_only_what_windows_95_has():
+    imps = pe_imports(DXCORE_EXE)
+    assert set(imps) == {"KERNEL32.DLL", "USER32.DLL"}, imps
+    assert imps["USER32.DLL"] == {"wsprintfA"}
+    assert imps["KERNEL32.DLL"] <= {
+        "CloseHandle", "CreateFileA", "ExitProcess", "GetLastError",
+        "GetModuleFileNameA", "GetProcAddress", "GetTempPathA", "LoadLibraryA",
+        "SetErrorMode", "SetFilePointer", "WriteFile", "lstrcatA", "lstrcpyA",
+        "lstrlenA"}, imps["KERNEL32.DLL"]
+
+
+def test_the_committed_dxcore_exe_is_its_source(tmp_path):
+    import hashlib, re, shlex
+    cc = shutil.which("i686-w64-mingw32-gcc")
+    if not cc:
+        pytest.skip("no i686-w64-mingw32-gcc")
+    src = open(DXCORE_C, encoding="latin-1").read()
+    m = re.search(r"\* Build .*?\n( \*   i686-w64-mingw32-gcc.*?)\n \* \(", src, re.S)
+    assert m, "dxcore.c no longer states its build line"
+    line = " ".join(l.strip(" *\\") for l in m.group(1).splitlines())
+    args = shlex.split(line)
+    assert "-Wl,--no-insert-timestamp" in args
+    out = tmp_path / "dxcore.exe"
+    args[args.index("-o") + 1] = str(out)
+    args = [a if a != "dxcore.c" else DXCORE_C for a in args]
+    subprocess.run(args, check=True, cwd=os.path.dirname(DXCORE_C))
+    md5 = lambda p: hashlib.md5(open(p, "rb").read()).hexdigest()
+    assert md5(out) == md5(DXCORE_EXE), "agent/tools/dxcore.exe is not what dxcore.c builds"
+
+
+def _share_redist():
+    if not os.path.isfile(os.path.join(SHARE_RD, "redist.txt")):
+        pytest.skip("the share is not mounted (/mnt/retro-share)")
+    return SHARE_RD
+
+
+def test_the_share_redist_runs_dxcore_not_dxsetup():
+    import hashlib
+    rd = _share_redist()
+    r = vsl.dx_redist_parse(open(os.path.join(rd, "redist.txt"), encoding="latin-1").read())
+    assert r, "share redist.txt does not parse"
+    prog = r["run"].split()[0]
+    assert prog.upper() == "DIRECTX\\DXCORE.EXE", r["run"]
+    assert "DXSETUP" not in r["run"].upper()
+    pub = os.path.join(rd, "DIRECTX", "DXCORE.EXE")
+    md5 = lambda p: hashlib.md5(open(p, "rb").read()).hexdigest()
+    assert md5(pub) == md5(DXCORE_EXE), "the published DXCORE.EXE is not the committed build"
+    # it needs DSETUP.DLL beside it, exactly where DXSETUP looks first
+    assert os.path.isfile(os.path.join(rd, "DIRECTX", "DSETUP.DLL"))
+
+
+def test_dxsetup_really_restarts_after_unattendedcore():
+    """The measurement this design rests on, read from the binary itself: the
+    command word, the push of DirectSetup flags 0x40010000, and an
+    ExitWindowsEx import. If the redist is ever swapped for another DXSETUP,
+    this says whether the reason still holds."""
+    rd = _share_redist()
+    exe = os.path.join(rd, "DIRECTX", "DXSETUP.EXE")
+    blob = open(exe, "rb").read()
+    assert b"unattendedcore" in blob
+    assert b"silent" not in blob.lower()
+    assert b"\x68\x00\x00\x01\x40" in blob            # push 0x40010000
+    assert "ExitWindowsEx" in pe_imports(exe).get("USER32.DLL", set())

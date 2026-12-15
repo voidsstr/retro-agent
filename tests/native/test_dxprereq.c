@@ -11,7 +11,13 @@
  *   - a win9x-only redist never runs on NT, and a redist older than the
  *     floor is refused (it would run and change nothing);
  *   - redist.txt parsing refuses a run line that escapes its folder, and
- *     directx_redist names cannot climb out of _redist.
+ *     directx_redist names cannot climb out of _redist;
+ *   - DXCORE.EXE's answers to DirectSetup (dx_setup_answer): measured in the
+ *     Win98 build VM 2026-12-15, DX 6.1's DXSETUP knows no "/silent" (exit -1,
+ *     nothing installed) and its "unattendedcore" restarts Windows by itself,
+ *     so the redist runs our DXCORE.EXE - which must never say yes to a driver
+ *     replacement or a restart, and must say OK only to the install it was
+ *     asked for.
  */
 #include "munit.h"
 #include <string.h>
@@ -21,7 +27,7 @@
 static const char *RD61 =
     "# DirectX 6.1 redistributable, from the NHL 2000 disc\r\n"
     "version\t4.06.02.0436\r\n"
-    "run\tDIRECTX\\DXSETUP.EXE /silent\r\n"
+    "run\tDIRECTX\\DXCORE.EXE\r\n"
     "max_os\twin9x\r\n";
 
 TEST(t_versions)
@@ -49,7 +55,7 @@ TEST(t_redist_parse)
     dx_redist_t r;
     CHECK((dx_redist_parse(RD61, &r)) == (1), "dx_redist_parse(RD61, &r) == 1");
     CHECK(!strcmp(r.version, "4.06.02.0436"), r.version);
-    CHECK(!strcmp(r.run, "DIRECTX\\DXSETUP.EXE /silent"), r.run);
+    CHECK(!strcmp(r.run, "DIRECTX\\DXCORE.EXE"), r.run);
     CHECK(!strcmp(r.max_os, "win9x"), r.max_os);
     CHECK((dx_redist_parse("version\t4.06.02.0436\n", &r)) == (0), "dx_redist_parse(\"version\t4.06.02.0436\n\", &r) == 0");   /* no run */
     CHECK((dx_redist_parse("run\tX.EXE\n", &r)) == (0), "dx_redist_parse(\"run\tX.EXE\n\", &r) == 0");              /* no version */
@@ -101,9 +107,40 @@ TEST(t_decide)
     CHECK(!strcmp(dx_decision_name(DX_WRONG_OS), "wrong-os"), dx_decision_name(DX_WRONG_OS));
 }
 
+TEST(t_setup_answers)
+{
+    /* status lines: 0, as DXSETUP's own callback (0x401000) returns */
+    CHECK((dx_setup_answer(14, 0)) == (0), "status message -> 0");
+    CHECK((dx_setup_answer(0, 0)) == (0), "no message -> 0");
+    /* MB_OK carries icon bits as a question (a bare 0 IS the status form,
+     * above) -> IDOK */
+    CHECK((dx_setup_answer(10, 0x10)) == (DX_IDOK), "MB_OK|MB_ICONSTOP -> IDOK");
+    CHECK((dx_setup_answer(10, 0x30)) == (DX_IDOK), "MB_OK|MB_ICONEXCLAMATION -> IDOK");
+    /* MB_OKCANCEL: OK only to the install that was asked for */
+    CHECK((dx_setup_answer(DX_CB_BEGIN_INSTALL, 0x01)) == (DX_IDOK), "BEGIN_INSTALL okcancel -> IDOK");
+    CHECK((dx_setup_answer(DX_CB_BEGIN_INSTALL_RUNTIME, 0x21)) == (DX_IDOK), "BEGIN_INSTALL_RUNTIME okcancel -> IDOK");
+    CHECK((dx_setup_answer(15, 0x01)) == (DX_IDCANCEL), "BEGIN_INSTALL_DRIVERS okcancel -> IDCANCEL (never drivers)");
+    CHECK((dx_setup_answer(16, 0x01)) == (DX_IDCANCEL), "BEGIN_RESTORE_DRIVERS okcancel -> IDCANCEL");
+    CHECK((dx_setup_answer(12, 0x01)) == (DX_IDCANCEL), "OUTOFDISKSPACE okcancel -> IDCANCEL");
+    /* yes/no: always NO - no driver replacement, no restart. The OLD failure
+     * (DXSETUP unattendedcore) answered a restart with ExitWindowsEx. */
+    CHECK((dx_setup_answer(11, 0x04)) == (DX_IDNO), "CHECK_DRIVER_UPGRADE yesno -> IDNO");
+    CHECK((dx_setup_answer(11, 0x03)) == (DX_IDNO), "CHECK_DRIVER_UPGRADE yesnocancel -> IDNO");
+    CHECK((dx_setup_answer(DX_CB_BEGIN_INSTALL, 0x24)) == (DX_IDNO), "even BEGIN_INSTALL yesno -> IDNO");
+    CHECK((dx_setup_answer(10, 0x04)) != (6), "never IDYES (6)");
+    /* errors fail loudly, never retry for ever */
+    CHECK((dx_setup_answer(17, 0x02)) == (DX_IDABORT), "FILECOPYERROR abortretryignore -> IDABORT");
+    CHECK((dx_setup_answer(17, 0x05)) == (DX_IDCANCEL), "retrycancel -> IDCANCEL");
+    CHECK((dx_setup_answer(17, 0x06)) == (DX_IDCANCEL), "unknown type -> IDCANCEL");
+    /* the flags are DXSETUP's own "unattendedcore" call: runtime, no drivers */
+    CHECK((DX_DSETUP_FLAGS_UNATTENDED_CORE) == (0x40010000UL), "unattended core flags");
+    CHECK((DX_DSETUP_FLAGS_UNATTENDED_CORE & 0x18UL) == (0UL), "no DDRAWDRV/DSOUNDDRV bits");
+}
+
 MUNIT_MAIN("gamesync: DirectX prerequisite (dxprereq.h)",
     RUN(t_versions);
     RUN(t_redist_parse);
     RUN(t_names);
     RUN(t_decide);
+    RUN(t_setup_answers);
 )

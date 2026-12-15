@@ -15,7 +15,9 @@
  * and <library>\_redist\<name>\redist.txt describes that redistributable:
  *
  *     version<TAB>4.06.02.0436              what it installs
- *     run<TAB>DIRECTX\DXSETUP.EXE /silent   relative to the redist folder
+ *     run<TAB>DIRECTX\DXCORE.EXE            relative to the redist folder
+ *                                           (never DXSETUP itself - see the
+ *                                           DXCORE section at the end)
  *     max_os<TAB>win9x                      the OS family it is FOR
  *
  * The version is HKLM\SOFTWARE\Microsoft\DirectX "Version" exactly as Windows
@@ -215,6 +217,66 @@ DX_FN int dx_decide(const char *min_ver, const char *box_ver, int os_is_9x,
     if (!strcmp(r->max_os, "win9x") && os_is_9x != 1)
         return DX_WRONG_OS;
     return DX_INSTALL;
+}
+
+/*
+ * DXCORE.EXE (agent/tools/dxcore.c) - the run line of _redist\DirectX61.
+ *
+ * WHY. Measured in the Win98 SE build VM, 2026-12-15: DirectX 6.1's DXSETUP.EXE
+ * knows exactly four command words (lstrcmpiA against its whole command line):
+ * "install" and "reinstall" (DirectSetup flags 0x10018 / 0x10098: the runtime
+ * AND Microsoft's display + sound drivers, through its own message boxes),
+ * "restore" (the restore-drivers dialog) and "unattendedcore". ANY other
+ * argument - "/silent", which this redist.txt named - returns -1 at once and
+ * installs nothing. "unattendedcore" is the silent one, DirectXSetupA(NULL,
+ * NULL, 0x40010000): runtime only, no UI. It installed 6.1 in under 15 s - and
+ * then, because DirectSetup answered 1 (restart needed), DXSETUP called
+ * ExitWindowsEx(EWX_REBOOT): the VM began shutting down mid-sync and stopped
+ * only at a console program's "You must quit this program" prompt.
+ *
+ * So GAMESYNC runs DXCORE.EXE, which makes DXSETUP's unattended call and
+ * NEVER restarts: it exits with DirectXSetupA's own answer and the agent
+ * reports dx_reboot_pending. The callback answers DirectSetup's questions
+ * with no UI - this function - and every question is logged to
+ * %TEMP%\DXCORE.LOG with the answer given.
+ *
+ *   status message (msgtype 0) ......... 0, as DXSETUP's own callback returns
+ *   MB_OK .............................. IDOK
+ *   MB_OKCANCEL ........................ IDOK only to BEGIN_INSTALL(_RUNTIME):
+ *                                        the install the title asked for;
+ *                                        IDCANCEL to anything else
+ *   MB_YESNO / MB_YESNOCANCEL .......... IDNO: never replace a driver, never
+ *                                        restart, never overwrite on a guess
+ *   MB_ABORTRETRYIGNORE ................ IDABORT: a copy error fails loudly
+ *                                        (the registry check then says so)
+ *   MB_RETRYCANCEL / anything else ..... IDCANCEL
+ */
+#define DX_DSETUP_FLAGS_UNATTENDED_CORE 0x40010000UL  /* DXSETUP "unattendedcore" */
+#define DX_CB_BEGIN_INSTALL          13   /* DSETUP_CB_MSG_BEGIN_INSTALL */
+#define DX_CB_BEGIN_INSTALL_RUNTIME  14   /* DSETUP_CB_MSG_BEGIN_INSTALL_RUNTIME */
+#define DX_IDOK     1
+#define DX_IDCANCEL 2
+#define DX_IDABORT  3
+#define DX_IDNO     7
+
+DX_FN int dx_setup_answer(unsigned long reason, unsigned long msgtype)
+{
+    if (msgtype == 0)
+        return 0;
+    switch (msgtype & 0x0FUL) {               /* MB_TYPEMASK */
+    case 0x0UL:                               /* MB_OK */
+        return DX_IDOK;
+    case 0x1UL:                               /* MB_OKCANCEL */
+        return (reason == DX_CB_BEGIN_INSTALL || reason == DX_CB_BEGIN_INSTALL_RUNTIME)
+               ? DX_IDOK : DX_IDCANCEL;
+    case 0x2UL:                               /* MB_ABORTRETRYIGNORE */
+        return DX_IDABORT;
+    case 0x3UL:                               /* MB_YESNOCANCEL */
+    case 0x4UL:                               /* MB_YESNO */
+        return DX_IDNO;
+    default:                                  /* MB_RETRYCANCEL, unknown */
+        return DX_IDCANCEL;
+    }
 }
 
 #endif /* RETRO_DXPREREQ_H */
