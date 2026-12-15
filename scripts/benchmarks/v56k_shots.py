@@ -272,29 +272,43 @@ class Q3Shot(ShotTitle, bench.Quake3):
 
 
 class Q2Shot(ShotTitle, bench.Quake2):
-    """Quake II 3.20 through the 3dfx MiniGL.
+    """Quake II 3.20 - photographed at the END of `demo1.dm2`.
 
-    `wait` here is id Tech 2's, which takes NO ARGUMENT and delays exactly one
-    frame - so N frames is N lines, not `wait N`. Writing `wait 300` would
-    delay one frame and photograph the first frame of the demo.
-    """
+    The first version put N `wait` lines straight after `demomap`. id Tech 2's
+    `wait` (which takes no argument: one line = one frame) stalls the command
+    buffer, and the demo's own `precache` stufftext is APPENDED behind it - so
+    the client parsed demo entities before the map was loaded and stopped with
+    "ERROR: CM_InlineModel: bad number", 0 frames, every time (measured on .124
+    2026-12-15; no Quake II shot this tool ever took was a game frame). The
+    bench's config works because nothing follows `demomap` but `set nextserver`.
+
+    So the capture rides the same mechanism the bench's clean exit does:
+    `nextserver` (set AFTER demomap - retail SV_Map clears an earlier value)
+    runs when the demo has played to its end. A few `wait`s first let the
+    client redraw the final, now static, frame: GL_ScreenShot_f reads the back
+    buffer AFTER the swap, which holds frame N-1 with two buffers and N-2 with
+    three, and only a static frame is the same picture whatever the swap chain
+    (AA modes may run a different buffer count). The last frame of a timedemo
+    is the same frame at every AA level, which is the point."""
 
     tid = "quake2"
     shotdir = r"baseq2\scrnshot"
 
-    def __init__(self, wait_frames=250, **kw):
+    def __init__(self, settle_frames=8, **kw):
         bench.Quake2.__init__(self, **kw)
-        self.wait_frames = wait_frames
+        self.settle_frames = settle_frames
         self.cfg = rf"{self.root}\baseq2\bench.cfg"
 
     def bench_cfg(self):
-        lines = ['// generated per capture by v56k_shots.py',
-                 'set cl_maxfps "1000"', 'set gl_swapinterval "0"',
-                 'set gl_picmip "0"', 'set timedemo "1"',
-                 'demomap demo1.dm2']
-        lines += ["wait"] * self.wait_frames
-        lines += ["screenshot", "wait", "wait", "wait", "quit", ""]
-        return "\r\n".join(lines)
+        end = "; ".join(["wait"] * self.settle_frames + ["screenshot", "wait", "wait", "killserver", "quit"])
+        return "\r\n".join([
+            '// generated per capture by v56k_shots.py',
+            'set cl_maxfps "1000"', 'set gl_swapinterval "0"',
+            'set gl_picmip "0"', 'set gl_finish "0"', 'set timedemo "1"',
+            'demomap demo1.dm2',
+            f'set nextserver "{end}"',
+            '',
+        ])
 
 
 class RTCWShot(ShotTitle):

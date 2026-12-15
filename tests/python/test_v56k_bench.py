@@ -867,15 +867,20 @@ def shots():
     return _load("v56k_shots")
 
 
-def test_quake2_waits_one_frame_per_line_because_its_wait_takes_no_argument(shots):
-    """id Tech 2's `wait` is not id Tech 3's. `wait 250` there delays a SINGLE
-    frame and photographs the opening frame of the demo - a shot that looks
-    perfectly fine and is the wrong scene at every AA level."""
-    cfg = shots.Q2Shot(wait_frames=250).bench_cfg()
-    lines = [l.strip() for l in cfg.splitlines()]
-    assert lines.count("wait") >= 250
-    assert not any(l.startswith("wait ") for l in lines), \
-        "an argument to id Tech 2's wait is silently ignored"
+def test_quake2_photographs_the_demo_end_and_never_stalls_the_precache(shots):
+    """id Tech 2's `wait` (no argument, one line = one frame) put straight after
+    `demomap` stalled the command buffer ahead of the demo's own `precache`
+    stufftext, so every Quake II shot died with "CM_InlineModel: bad number"
+    and 0 frames (.124, 2026-12-15). Nothing may follow demomap but the
+    nextserver line, which runs at the demo's end - set AFTER demomap, because
+    retail SV_Map clears a value set first."""
+    cfg = shots.Q2Shot().bench_cfg()
+    lines = [l.strip() for l in cfg.splitlines() if l.strip() and not l.startswith("//")]
+    i = lines.index("demomap demo1.dm2")
+    assert lines[i + 1:] and all(l.startswith("set nextserver") for l in lines[i + 1:]), lines[i + 1:]
+    tail = lines[-1]
+    assert "screenshot" in tail and tail.index("wait") < tail.index("screenshot") < tail.index("quit")
+    assert not any(l.startswith("wait ") for l in lines), "an argument to id Tech 2's wait is silently ignored"
 
 
 def test_quake3_keeps_the_latched_cvars_out_of_the_exec_file(shots):
@@ -923,7 +928,9 @@ def test_every_shot_title_photographs_a_fixed_scene(shots):
         cfg = g.bench_cfg() if hasattr(g, "bench_cfg") else g.shot_cfg()
         assert "screenshot" in cfg.lower()
         assert "wait" in cfg
-        assert cfg.strip().endswith("quit")
+        # Quake II quits from its nextserver string (the demo's end), so the
+        # last line is `set nextserver "...; quit"`.
+        assert cfg.strip().rstrip('"').endswith("quit")
 
 
 def test_the_sweep_refuses_a_results_directory_that_will_not_survive(sweep, tmp_path, capsys):
