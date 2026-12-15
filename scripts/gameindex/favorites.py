@@ -883,14 +883,25 @@ TITLES = {
     # where it found the executable. `subdir` is therefore appended only when
     # the directory is not already inside it (see target_path), which is right
     # either way round and is not specific to one agent version.
+    # Strict for the whole Unreal family, since 2026-12-15: the `unreal`
+    # bucket holds THREE games (UT99, Unreal Gold, Deus Ex) and now carries
+    # discovered internet rows as well as curated seeds, so the permissive
+    # rule would hand Unreal Gold and Deus Ex a list of UT99 servers no client
+    # of theirs can join. Strict is safe here because the gamename is not a
+    # mod taxonomy guess: it comes from the server's own `\status\` reply
+    # (`gamename\ut`, `\unreal`, `\deusex`, `\ut2004`).
     "ut99":      dict(engine="unreal", subdir="System", create=False,
-                      filename="UnrealTournament.ini", accepts={"ut"}),
+                      filename="UnrealTournament.ini", accepts={"ut"},
+                      strict_accepts=True),
     "unreal":    dict(engine="unreal", subdir="System", create=False,
-                      filename="Unreal.ini", accepts={"unreal"}),
+                      filename="Unreal.ini", accepts={"unreal"},
+                      strict_accepts=True),
     "ut2004":    dict(engine="ut2k4", subdir="System", create=False,
-                      filename="UT2004.ini", accepts={"ut2004"}),
+                      filename="UT2004.ini", accepts={"ut2004"},
+                      strict_accepts=True),
     "ut2003":    dict(engine="ut2k3", subdir="System", create=False,
-                      filename="UT2003.ini", accepts={"ut2003"}),
+                      filename="UT2003.ini", accepts={"ut2003"},
+                      strict_accepts=True),
 
     "cs16":      dict(engine="goldsrc", subdir="config", create=False,
                       filename="serverbrowser.vdf", accepts={"cstrike"},

@@ -79,7 +79,10 @@ def test_a_seeded_engine_never_claims_a_master_answered():
     # must say where the addresses came from - "17 alive of 18 listed" would
     # imply a master we do not have.
     spec = masters.ENGINES["unreal"]
+    # Since 2026-12-15 the list is the seeds PLUS what the 333networks browser
+    # lists, so the note has to name both rather than claiming either.
     assert spec["supported"] and spec.get("seeded")
+    assert "seeded" in spec["where"] and "333networks" in spec["where"]
     assert spec["list"](), "the seed list must not be empty"
 
 

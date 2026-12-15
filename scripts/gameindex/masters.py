@@ -434,6 +434,59 @@ UNREAL_SEEDS = [
 ]
 
 
+# --- Unreal engine 1 internet servers: the 333networks master ---------------
+#
+# 333networks (master.333networks.com) is the community master that took over
+# from GameSpy for the Unreal family. Its MASTER PROTOCOL on 28900 answers
+# `\list\` with the GameSpy `\basic\\secure\<challenge>` handshake, which
+# needs gsmsalg and each game's secret key, so the list is read from its
+# public browser instead: /s/<gamename> is one page of ~50 servers with the
+# address in each row's link (`href="/ut/1.2.3.4:7777"`), and `;p=N` pages
+# through the rest (16 pages for `ut` on 2026-12-15). Every address is still
+# probed like any other, so a stale row there costs one timeout.
+#
+# This is DISCOVERY, not curation: the seeds below stay, because a curated
+# address is kept in a box's favourites even while it is empty, and one of
+# these is dropped as soon as nobody is on it.
+U1_LIST_HOST = "master.333networks.com"
+U1_LIST_GAMES = ("ut", "unreal", "deusex")
+U1_LIST_PAGES = 8
+
+
+def _333_list(gamename, pages=U1_LIST_PAGES, host=U1_LIST_HOST, timeout=20.0):
+    """Addresses 333networks lists for one gamename, as ip:port."""
+    import urllib.request
+    out = []
+    for page in range(1, max(1, pages) + 1):
+        url = (f"https://{host}/s/{gamename}"
+               f"?o=a;s=gamename;q=;p={page}" if page > 1 else
+               f"https://{host}/s/{gamename}")
+        try:
+            req = urllib.request.Request(
+                url, headers={"User-Agent": "retro-gameindex/1.0"})
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                body = r.read(4 << 20).decode("utf-8", "replace")
+        except Exception:
+            break
+        found = re.findall(r'href="/%s/((?:\d{1,3}\.){3}\d{1,3}:\d{1,5})"'
+                           % re.escape(gamename), body)
+        new = [a for a in found if a not in out]
+        out.extend(new)
+        if not new:
+            break            # same page again, or the end of the list
+    return out
+
+
+def _unreal_list():
+    """The hand-kept seeds first, then everything 333networks lists."""
+    out = list(UNREAL_SEEDS)
+    for game in U1_LIST_GAMES:
+        for addr in _333_list(game):
+            if addr not in out:
+                out.append(addr)
+    return out
+
+
 def _gamespy_status(host, port):
     r"""UT-family GameSpy query, with the ONE fallback Unreal 227 needs.
 
@@ -510,8 +563,20 @@ def _gamespy_probe(addr, want_gamename=None, query_port=0):
     }
 
 
+# The `unreal` bucket carries three different GAMES (UT99 `ut`, Unreal Gold
+# `unreal`, Deus Ex `deusex`) - they share one engine and one query protocol,
+# and each title's `accepts` is what keeps them apart downstream. The probe
+# therefore records whichever of the three the server reports and rejects
+# anything else, instead of only ever accepting UT99.
+UNREAL_GAMENAMES = frozenset({"ut", "unreal", "deusex"})
+
+
 def _unreal_probe(addr):
-    return _gamespy_probe(addr, want_gamename="ut")
+    row = _gamespy_probe(addr)
+    if row and (row.get("gamename", "").strip().lower() not in
+                UNREAL_GAMENAMES):
+        return None
+    return row
 
 
 def _ut2k4_probe(addr):
@@ -582,7 +647,24 @@ def _idtech4_probe(addr):
 # network order), game port, query port (uint16 LE), then name/map/gametype.
 # The master's client table (docker-support/utmaster.xml): UT2004 is
 # "UT2K4CLIENT" 3369, UT2003 is "CLIENT" 2225. It does not check the CD key.
-UT2_MASTER = ("utmaster.openspy.net", 28902)
+#
+# 2026-12-15: utmaster.openspy.net STOPPED RESOLVING (NXDOMAIN at 1.1.1.1 and
+# 8.8.8.8, while openspy.net itself resolves), so every pass since listed 0
+# UT2004 servers and every box's UT2004 favourites held only the fleet server
+# -- silently, because "the master returned nothing" and "the master is gone"
+# read the same from one host. 333networks runs the replacement master the
+# community uses and it answers the SAME Epic protocol on the same port:
+# 614 UT2004 servers listed on 2026-12-15. Both are tried, in order, and the
+# first that lists anything wins; a dead host costs one connect timeout.
+#
+# UT2003: 333networks does not track it (its /g page lists UT, Unreal, UT2004,
+# Deus Ex, MOHAA, Serious Sam, Rune... and no UT2003), and the master answers
+# the 2225 "CLIENT" handshake with an empty list. So UT2003 has no internet
+# discovery today - the fleet's own server on .132:7757 is all its favourites
+# can honestly hold.
+UT2_MASTERS = [("utmaster.openspy.net", 28902),
+               ("master.333networks.com", 28902)]
+UT2_MASTER = UT2_MASTERS[0]
 UT2_CLIENTS = {"ut2k4": ("UT2K4CLIENT", 3369), "ut2k3": ("CLIENT", 2225)}
 
 
@@ -641,9 +723,18 @@ def _ue_read_fstring(buf, i):
     return s, i
 
 
+def _ut2_master_list_any(engine, masters=None, timeout=15.0):
+    """The first UT master that lists anything for this game."""
+    for host, port in (masters or UT2_MASTERS):
+        out = _ut2_master_list(engine, host=host, port=port, timeout=timeout)
+        if out:
+            return out
+    return []
+
+
 def _ut2_master_list(engine, host=UT2_MASTER[0], port=UT2_MASTER[1],
                      timeout=15.0):
-    """Every server the OpenSpy UT master lists for this game, as ip:port."""
+    """Every server ONE UT master lists for this game, as ip:port."""
     client, version = UT2_CLIENTS[engine]
 
     def recv_exact(s, n):
@@ -807,16 +898,19 @@ ENGINES = {
     # that is probed before anything is listed is a real discovery path, not a
     # guess, and `seeded` makes the log say so rather than implying a master
     # answered.
-    "unreal":  dict(list=lambda: list(UNREAL_SEEDS), probe=_unreal_probe,
-                    supported=True, seeded=True),
+    # Seeds PLUS the 333networks browser list (above): the seeds are curated
+    # and survive being empty, the listed ones must have people on them.
+    "unreal":  dict(list=_unreal_list, probe=_unreal_probe,
+                    supported=True, seeded=True,
+                    where="seeded + listed by the 333networks browser"),
     # UT2004 and UT2003 internet servers: the OpenSpy UT master (above), each
     # listed server then verified with the in-game browser's own query on
     # game port + 1. The fleet's own UT2004 is still pinned by the sync pass,
     # probed on its GameSpy port (probe_server). 2026-09-29: 245 UT2004 and
     # 8 UT2003 servers listed.
-    "ut2k4":   dict(list=lambda: _ut2_master_list("ut2k4"),
+    "ut2k4":   dict(list=lambda: _ut2_master_list_any("ut2k4"),
                     probe=_ut2k4_native_probe, supported=True),
-    "ut2k3":   dict(list=lambda: _ut2_master_list("ut2k3"),
+    "ut2k3":   dict(list=lambda: _ut2_master_list_any("ut2k3"),
                     probe=_ut2k3_native_probe, supported=True),
     "t2":      dict(list=None, probe=None, supported=False,
                     why="TribesNext master not implemented"),
@@ -869,5 +963,8 @@ def discover(engine, max_probe=900, workers=PROBE_WORKERS):
         for r in ex.map(spec["probe"], addrs):
             if r:
                 rows.append(r)
-    where = "seeded (no master)" if seeded else "listed"
+    # The note must name where the addresses came from: "17 alive of 18
+    # listed" would imply a master we do not have, and now that the Unreal
+    # bucket is PART curated and part discovered, neither word alone is true.
+    where = spec.get("where") or ("seeded (no master)" if seeded else "listed")
     return rows, f"{len(rows)} alive of {len(addrs)} {where}"
