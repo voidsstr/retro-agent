@@ -425,3 +425,134 @@ def test_new_voodoo2_titles_keep_what_the_vm_proved():
     i = lines.index("cd ROGUE")
     assert lines[i + 1] == 'start /w "Rogue Squadron.EXE"' and lines[i + 2] == "cd .."
     assert rs["launch"]["rows"][0][2] == "ROGUESQ.ICO"
+
+
+# --- the Voodoo 2 release-era titles (2026-12-15) ------------------------------
+
+ERA_DISC = {"Motorhead": ("MOTORV.BAT", "_DISC\\MOTORHD.CUE"),
+            "NeedForSpeed2SE": ("NFS2V.BAT", "_DISC\\NFSIISE.CUE"),
+            "PODGold": ("PODV.BAT", "_DISC\\PODGOLD.CUE"),
+            "Starsiege": ("SSV.BAT", "_DISC\\STARSIEG.ISO")}
+GDIR_CMDS = [l for l in sw9.GDIR_LINES if not l.startswith("rem")]
+
+
+def test_gdir_is_the_prompt_idiom_the_vm_measured():
+    """COMMAND.COM has no %~dp0. PROMPT $p printed by a child shell is the
+    current folder; $_ ends the line, so GDIR2.BAT is one `set GDIR=...` line.
+    Measured in the Win98 VM 2026-12-15: GDIR=C:\\GTITLE\\Starsiege - the LONG
+    name (advpack's %01% for the same folder is the 8.3 C:\\GTITLE\\STARSI~1)."""
+    assert GDIR_CMDS == ["echo @prompt set GDIR=$p$_> %TEMP%\\GDIR1.BAT",
+                         "%COMSPEC% /c %TEMP%\\GDIR1.BAT> %TEMP%\\GDIR2.BAT",
+                         "call %TEMP%\\GDIR2.BAT",
+                         "del %TEMP%\\GDIR1.BAT",
+                         "del %TEMP%\\GDIR2.BAT"]
+
+
+@pytest.mark.parametrize("name", sorted(ERA_DISC))
+def test_disc_titles_mount_the_image_in_their_own_folder(name):
+    """.243 keeps its games on E:\\GAMES, the build VM on C:\\GAMES, and a
+    launcher is copied byte-identically to both - so the image path is read at
+    run time, never written into the .bat."""
+    bat, disc = ERA_DISC[name]
+    spec = sw9.TITLES[name]
+    text = spec["bats"][bat]
+    lines = _cmds(text)
+    i = lines.index(GDIR_CMDS[0])
+    assert lines[i:i + len(GDIR_CMDS)] == GDIR_CMDS
+    assert lines[i + len(GDIR_CMDS)] == "set DISC=%GDIR%\\" + disc
+    assert not re.search(r"[A-Z]:\\GAMES", text, re.I), "a GamesDir path baked into %s" % bat
+    # COMMAND.COM runs a batch line of at most 127 characters AFTER expansion:
+    # GDIR is the long name, so measure every line with .243's longest folder
+    for line in lines:
+        x = line.replace("%GDIR%", "E:\\GAMES\\" + name).replace("%DISC%", "E:\\GAMES\\%s\\%s" % (name, disc))
+        assert len(x) <= 127, (bat, len(x), x)
+    mount = "C:\\PROGRA~1\\D-TOOLS\\DAEMON.EXE -mount 0,%DISC%"
+    m = [j for j, l in enumerate(lines) if l.endswith(mount)]
+    assert m and m[0] > i, "the mount must come after GDIR is set"
+    # a missing mounter is said out loud, and the game still starts
+    assert any("MOUNT FAILED" in l for l in lines)
+    # disc_mount = a mounter is installed (DAEMON Tools 3.47 on .243): without one
+    # the shortcut is withheld and the log names the remedy (CLAUDE.md, capabilities)
+    assert spec["requires"]["set"][bat] == {"requires_capabilities": ["glide", "disc_mount"],
+                                            "max_os": "win9x"}
+    assert spec["launch"]["rows"][0][0] == bat and NAME83.match(bat)
+
+
+def test_starsiege_writes_its_registry_path_through_advpack():
+    """A Starsiege mission page-faults without HKLM SOFTWARE Dynamix Starsiege
+    Path. Three ways to write it from a Win98 .bat were measured in the VM:
+    regedit silently drops a REG_SZ with single backslashes (key made, values
+    not); setupapi's InstallHinfSection gives %01% = C:\\WINDOWS\\OPTIONS\\CABS
+    and returns before it has run; advpack's LaunchINFSection under start /w,
+    with AdvancedINF=2.5, waits, shows nothing, and gives %01% = the INF's own
+    folder. Only the last is right."""
+    ss = sw9.TITLES["Starsiege"]
+    inf = ss["files"]["SSPATH.INF"].splitlines()
+    assert inf[inf.index("[Version]"):inf.index("[Version]") + 3] == [
+        "[Version]", 'Signature="$CHICAGO$"', "AdvancedINF=2.5"]
+    assert 'HKLM,"SOFTWARE\\Dynamix\\Starsiege","Path",,"%01%"' in inf
+    assert not any(re.search(r"[A-Z]:\\", l) for l in inf if not l.startswith(";"))
+    lines = _cmds(ss["bats"]["SSV.BAT"])
+    run = "start /w rundll32.exe advpack.dll,LaunchINFSection %GDIR%\\SSPATH.INF,DefaultInstall,1"
+    assert lines.index(GDIR_CMDS[2]) < lines.index(run) < lines.index("start /w Starsiege.exe")
+    assert "install.reg" not in ss.get("files", {}), "regedit cannot write this value on Win98"
+
+
+def test_nfs3_and_turok2_keep_what_the_vm_proved():
+    """Need for Speed III (Hot Pursuit, Modern Patch tree) and Turok 2's
+    multiplayer exe each rendered on the Voodoo 2 in the P166 W98BUILD VM
+    through these launchers (2026-12-15)."""
+    nfs3 = sw9.TITLES["NeedForSpeed3"]
+    assert "start /w nfs3.exe" in _cmds(nfs3["bats"]["NFS3V.BAT"])
+    assert nfs3["requires"]["set"]["NFS3V.BAT"] == sw9.GLIDE_RULE
+    assert nfs3["requires"]["set_top"]["max_os"] == "win9x"
+    assert nfs3["launch"]["rows"] == [("NFS3V.BAT", "Need for Speed III - 3dfx Voodoo", "NFS3HP.ICO")]
+
+    t2 = sw9.TITLES["Turok2"]
+    lines = _cmds(t2["bats"]["T2MPV.BAT"])
+    # the Voodoo settings go in before the exe reads them
+    assert lines.index("if exist T2V9X.NED copy T2V9X.NED Data\\config.ned > NUL") < \
+        lines.index("start /w Turok2MPEnglish.exe")
+    assert t2["requires"]["set"]["T2MPV.BAT"] == sw9.GLIDE_RULE
+    # the title-level GPU floor would keep the whole tree off a Voodoo 2 box,
+    # so it moved onto the NT shortcuts that need it (SCHEMA rule 6)
+    assert set(t2["requires"]["drop_top"]) == {"gpu_feature_level", "min_vram_mb"}
+    for nt in ("Play Turok 2.bat", "Play Turok 2 - Multiplayer.bat", "Join Turok 2 - LAN.bat"):
+        assert t2["requires"]["patch"][nt]["min_os"] == "win2k"
+
+
+def test_mots_reaches_the_voodoo_2_through_direct3d_under_directx_7():
+    """Mysteries of the Sith has no Glide; its 3D is Direct3D. Under 98 SE's 6.1a
+    the 3dfx 3.02.02 kit offers no Direct3D device at all; under DirectX 7 the
+    game's Setup lists '[HW:3D] Voodoo2 DirectX 7 Driver' + '[HW] Direct3D HAL'
+    and level 1 rendered fullscreen at 640x480x16 in the P166 VM (2026-12-15).
+    What it saved at a clean Quit - HKLM, not HKCU - goes in MOTSPATH.INF, so the
+    first launch on a Voodoo 2 box is already accelerated."""
+    mots = sw9.TITLES["JediKnightMotS"]
+    # the title floor decides whether the tree is copied at all: the library's 200
+    # MHz kept MotS off the P166 it was proven on - README.TXT's Pentium 133 is the
+    # title's, and the 200 stays on the XP launcher (gamegate SCHEMA rule 6)
+    assert mots["requires"]["set_top"] == dict(sw9.DX7_TOP, min_cpu_mhz=133)
+    assert mots["requires"]["patch"] == {"Play Mysteries of the Sith.bat": {"min_cpu_mhz": 200}}
+    assert mots["requires"]["set"]["MOTSV.BAT"] == sw9.GLIDE_RULE
+    inf = mots["files"]["MOTSPATH.INF"].splitlines()
+    key = 'HKLM,"SOFTWARE\\LucasArts Entertainment Company LLC\\Mysteries of the Sith\\v1.0",'
+    want = {
+        # JKM.EXE formats "%sGAMEDATA\RESOURCE\%s": CD Path keeps its trailing backslash
+        '"CD Path",,"%01%\\Resource\\"', '"InstallType",,"Full"', '"InstallData",,"%01%"',
+        '"viewSize",1,0a,00,00,00',
+        '"b3DAccel",1,01,00,00,00',
+        # the DirectDraw driver the kit's VOODOO2.INF registers - the same on every box
+        # with that kit: hardware\DirectDrawDrivers\472BEA00-40DF-11D1-A9DF-006097C2EDB2
+        '"displayDeviceGUID",1,00,ea,2b,47,df,40,d1,11,a9,df,00,60,97,c2,ed,b2',
+        # IID_IDirect3DHALDevice {84E63DE0-46AA-11CF-816F-0000C020156E}
+        '"3DDeviceGUID",1,e0,3d,e6,84,aa,46,cf,11,81,6f,00,00,c0,20,15,6e',
+        # the third mode listed: 512x384, 640x400, 640x480 (16 bpp)
+        '"displayMode",1,02,00,00,00'}
+    got = {l[len(key):] for l in inf if l.startswith(key)}
+    assert got == want
+    assert inf[inf.index("[Version]") + 2] == "AdvancedINF=2.5"
+    lines = _cmds(mots["bats"]["MOTSV.BAT"])
+    run = "start /w rundll32.exe advpack.dll,LaunchINFSection %GDIR%\\MOTSPATH.INF,DefaultInstall,1"
+    assert lines.index(GDIR_CMDS[2]) < lines.index(run) < lines.index("start /w JKM.EXE")
+    assert mots["launch"]["rows"] == [("MOTSV.BAT", "Mysteries of the Sith - 3dfx Voodoo", "JKM.EXE")]

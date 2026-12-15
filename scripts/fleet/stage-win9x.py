@@ -468,6 +468,23 @@ DX7_TOP = {"min_directx": "4.07.00.0700", "directx_redist": "DirectX7"}
 NT_ONLY = {"min_os": "win2k"}
 
 
+# COMMAND.COM has no percent-tilde: a launcher cannot name its own folder. The
+# desktop shortcut starts it IN the title's folder, and PROMPT $p prints that
+# folder, so a child shell's prompt becomes a one-line batch that sets GDIR -
+# measured in the Win98 VM 2026-12-15 (GDIR=[C:\\WINDOWS\\TEMP\\GTEST]). A path a
+# tool needs absolute (a disc image for DAEMON Tools) is built from GDIR, so the
+# title works wherever GamesDir puts it (.243 E:\\GAMES, W98BUILD C:\\Games).
+GDIR_LINES = [
+    "rem This folder, read at run time - PROMPT $p in a child shell - so the title",
+    "rem works wherever GamesDir puts it.",
+    "echo @prompt set GDIR=$p$_> %TEMP%\\GDIR1.BAT",
+    "%COMSPEC% /c %TEMP%\\GDIR1.BAT> %TEMP%\\GDIR2.BAT",
+    "call %TEMP%\\GDIR2.BAT",
+    "del %TEMP%\\GDIR1.BAT",
+    "del %TEMP%\\GDIR2.BAT",
+]
+
+
 def voodoo_bat(title, check, body, header, missing=None):
     """A Win9x Voodoo launcher: header REM lines, the tree check, the Glide
     check, `body` (the lines that run the game), DESKFIX9, CLS-free end."""
@@ -1112,6 +1129,424 @@ ROGUESQUADRON = {
 }
 
 # ==========================================================================
+# Need for Speed III: Hot Pursuit (1998) - NeedForSpeed3, NEW, Win9x Voodoo
+# ==========================================================================
+# tree/ = the disc's FeData + GameData + renderer DLLs with the community
+# "Modern Patch" (Files/Game Updates/nfs3-modern-patch.7z) laid over it -
+# its nfs3.exe imports only system DLLs (no msvcrt), its readme says Win98/Me
+# support is kept, and it needs NO CD: the original v1.0 exe stopped at "Need
+# For Speed 3 files are corrupted" in W98BUILD after a normal Maximum install.
+# nfs3.ini ThrashDriver=glide3x -> drivers\glide3x\voodoo2a.dll over the kit's
+# GLIDE3X.DLL in SYSTEM. The patch's nGlide/dgVoodoo folders (which carry their
+# own glide3x.dll) are left out. No registry needed: the patch reads nfs3.ini,
+# not install.win or HKLM. Verified in W98BUILD 2026-12-15 from C:\GAMES\NFS3
+# with the HKLM key deleted and no disc in the drive.
+NEEDFORSPEED3 = {
+    "copies": {"DESKFIX9.EXE": DESKFIX9},
+    "bats": {
+        "NFS3V.BAT": voodoo_bat(
+            "Need for Speed III", "nfs3.exe", ["start /w nfs3.exe"],
+            ["Need for Speed III: Hot Pursuit - EA Canada, 1998 - Modern Patch build on",
+             "its Glide 3 thrash driver, nfs3.ini ThrashDriver=glide3x. No disc needed:",
+             "FeData and GameData are in this folder. It writes saves and config here."]),
+    },
+    "launch": {"rows": [("NFS3V.BAT", "Need for Speed III - 3dfx Voodoo", "NFS3HP.ICO")]},
+    "requires": {
+        "version": 1,
+        "set_top": {"min_cpu_mhz": 150, "min_ram_mb": 32, "disk_mb": 480, "max_os": "win9x"},
+        "set": {"NFS3V.BAT": GLIDE_RULE},
+        "notes": ("Need for Speed III, 1998: EA's minimum is a P166 with a 3D card. Modern "
+                  "Patch over the disc data, disc-free, Glide 3 thrash driver - intro FMV, "
+                  "menu and the attract-mode race rendered on the Voodoo 2 in the W98BUILD "
+                  "VM 2026-12-15."),
+    },
+}
+
+
+# ==========================================================================
+# Turok 2: Seeds of Evil (1998) - Turok2, EXISTING title: Win9x Voodoo launcher
+# ==========================================================================
+# Measured in W98BUILD 2026-12-15 (P166 P54C, Voodoo 2, kit 3.02.02): the
+# multiplayer exe Turok2MPEnglish.exe picks its own Glide back end -
+# Video_3DFx.dll, "T2-Glide3 v1.0", glide3x.dll from the kit - with no switch
+# and no registry value: the launcher window's title says T2-Glide3. Its 2D
+# menus draw on the Cirrus; LAN -> Host a Game -> OK -> Start Game put a
+# Rok Match arena on the Voodoo in ~70 s. The single-player exe has the CD
+# check in README-FLEET (GetDriveType + MCI) and the share has no Turok 2
+# disc image, so it gets no Win9x shortcut - a media gap, not DAEMON Tools.
+# Data\config.ned pins 800x600 at 32 bits for the NT boxes; a Voodoo 2 has
+# no 32-bit mode, so T2V9X.NED (the same keys at 640x480, 16 bits) is
+# copied over it before every start - FLEETRES.EXE is msvcrt and stays off
+# Win9x (memory note win98-mingw-msvcrt-hangs).
+
+T2V9X_NED = "\n".join([
+    "Acclaim\\Turok\\VideoD3D\\Filtering 1",
+    "Acclaim\\Turok\\VideoD3D\\Screen^tint 1",
+    "Acclaim\\Turok\\VideoD3D\\Mipmapping 1",
+    "Acclaim\\Turok\\VideoD3D\\Fog 1",
+    "Acclaim\\Turok\\VideoD3D\\Wait^for^VSync 0",
+    "Acclaim\\Turok\\VideoD3D\\Filtered^Plants 0",
+    "Acclaim\\Turok\\VideoD3D\\Render^Overlap 1",
+    "Acclaim\\Turok\\VideoD3D\\Full^Sky 0",
+    "Acclaim\\Turok\\VideoD3D\\320^x^240 0",
+    "Acclaim\\Turok\\VideoD3D\\512^x^384 0",
+    "Acclaim\\Turok\\VideoD3D\\640^x^480 1",
+    "Acclaim\\Turok\\VideoD3D\\800^x^600 0",
+    "Acclaim\\Turok\\VideoD3D\\1024^x^768 0",
+    "Acclaim\\Turok\\VideoD3D\\1280^x^1024 0",
+    "Acclaim\\Turok\\VideoD3D\\Windowed 0",
+    "Acclaim\\Turok\\VideoD3D\\TripleBuffer 0",
+    "Acclaim\\Turok\\VideoD3D\\Brightness 50",
+    "Acclaim\\Turok\\VideoD3D\\Render^16^bit 1",
+    "Acclaim\\Turok\\VideoD3D\\Render^24^bit 0",
+    "Acclaim\\Turok\\VideoD3D\\Render^32^bit 0",
+    "Acclaim\\Turok\\VideoD3D\\3D^Card default",
+    ""])
+
+TUROK2 = {
+    "copies": {"DESKFIX9.EXE": DESKFIX9},
+    "files": {"T2V9X.NED": T2V9X_NED},
+    "bats": {
+        "T2MPV.BAT": voodoo_bat(
+            "Turok 2 Multiplayer", "Turok2MPEnglish.exe",
+            ["rem 640x480 at 16 bits - the NT boxes' config.ned asks for 32 bits.",
+             "if exist T2V9X.NED copy T2V9X.NED Data\\config.ned > NUL",
+             "start /w Turok2MPEnglish.exe"],
+            ["Turok 2 multiplayer - Acclaim/Iguana, 1998 - on its own Glide 3 back end,",
+             "Video_3DFx.dll, which the exe picks by itself when glide3x.dll loads.",
+             "LAN, Host a Game or Find a Game, then Start Game. Single player needs",
+             "the Turok 2 CD and the library has no image of it, so it is not offered."],
+            missing="Turok 2"),
+    },
+    "launch": {"rows": [("T2MPV.BAT", "Turok 2 - Multiplayer - 3dfx Voodoo", "turok2.ico")]},
+    "requires": {
+        "version": 4,
+        # a title-level 'fixed' is a hard NO on a Voodoo 1/2 box (the active
+        # adapter is the 2D chip, level none) - move it onto the NT shortcuts
+        "drop_top": ["gpu_feature_level", "min_vram_mb"],
+        "set": {"T2MPV.BAT": GLIDE_RULE},
+        "patch": {n: {"gpu_feature_level": "fixed", "min_vram_mb": 4, "min_os": "win2k"}
+                  for n in ("Play Turok 2.bat", "Play Turok 2 - Multiplayer.bat",
+                            "Join Turok 2 - LAN.bat")},
+        "notes": (
+            "WIN9X VOODOO LANE 2026-12-15 (era243): T2MPV.BAT runs Turok2MPEnglish.exe "
+            "on its own Glide 3 back end (Video_3DFx.dll, kit glide3x.dll) at 640x480x16 "
+            "(T2V9X.NED copied over Data\\config.ned) - a Rok Match arena rendered on the "
+            "Voodoo 2 in the P166 W98BUILD VM. The GPU floor moved from the title onto the "
+            "three cmd.exe shortcuts. Single player stays CD-gated with no image."),
+    },
+}
+
+
+# ==========================================================================
+# Motorhead (1998) - Motorhead, NEW, Win9x Voodoo (Glide)
+# ==========================================================================
+# tree/ = the InstallShield cab's Data + Program_Executable_Files groups
+# (motor.exe, its Data/Cars/Tracks/Sounds/Game/League/Demos, SMACKW32.DLL,
+# a3dapi.dll) + the disc's Movies\movies.pak, assembled from _work/motorhead/cab
+# (the Mplayer extras left out). motor.exe has no MMX code (mmxdis.sh: 0).
+# First run writes Game\MotorHead.CFG and picked "Renderer voodoo" at 512x384
+# by itself - not staged, so each box writes its own (PlayerName = the
+# Windows user). No registry is used. Without a disc: "Please insert
+# Motorhead CD." With the share's BIN/CUE mounted by DAEMON Tools 3.47 the
+# intro, menus and a quick race (Goldbridge, Resonic) ran on the Voodoo 2
+# (W98BUILD DT rehearsal disk, 2026-12-15). The CUE carries the 10 CD-audio
+# tracks (in-game music). The share's own CUE names "Motorhead.bin".
+MH_DISC = "%GDIR%\\_DISC\\MOTORHD.CUE"
+MH_CUE = "\n".join([
+    'FILE "MOTORHD.BIN" BINARY',
+    '  TRACK 01 MODE1/2352',
+    '    INDEX 01 00:00:00',
+    '  TRACK 02 AUDIO',
+    '    PREGAP 00:02:00',
+    '    INDEX 01 30:45:40',
+    '  TRACK 03 AUDIO',
+    '    INDEX 00 31:28:50',
+    '    INDEX 01 31:30:50',
+    '  TRACK 04 AUDIO',
+    '    INDEX 00 36:13:06',
+    '    INDEX 01 36:15:06',
+    '  TRACK 05 AUDIO',
+    '    INDEX 00 40:39:61',
+    '    INDEX 01 40:41:61',
+    '  TRACK 06 AUDIO',
+    '    INDEX 00 44:50:03',
+    '    INDEX 01 44:52:02',
+    '  TRACK 07 AUDIO',
+    '    INDEX 00 49:48:19',
+    '    INDEX 01 49:50:19',
+    '  TRACK 08 AUDIO',
+    '    INDEX 00 55:12:70',
+    '    INDEX 01 55:14:70',
+    '  TRACK 09 AUDIO',
+    '    INDEX 00 58:52:26',
+    '    INDEX 01 58:54:26',
+    '  TRACK 10 AUDIO',
+    '    INDEX 00 63:07:60',
+    '    INDEX 01 63:09:60',
+    '  TRACK 11 AUDIO',
+    '    INDEX 00 68:12:68',
+    '    INDEX 01 68:14:68',
+    ""])
+MOTORHEAD = {
+    "copies": {"DESKFIX9.EXE": DESKFIX9,
+               "_DISC/MOTORHD.BIN": {"share": "Files/Games/Windows 98 & Earlier/Motorhead (1998).bin",
+                                     "md5": "cfd4ae0409e10bbae74eb840890f8dc6"}},
+    "files": {"_DISC/MOTORHD.CUE": MH_CUE},
+    "bats": {
+        "MOTORV.BAT": voodoo_bat(
+            "Motorhead", "motor.exe",
+            GDIR_LINES + ["set DISC=" + MH_DISC,
+             "rem Motorhead will not start without its disc: DAEMON Tools 3.47, device 0.",
+             "if not exist C:\\PROGRA~1\\D-TOOLS\\DAEMON.EXE echo *** MOUNT FAILED: no DAEMON Tools 3.47 - Motorhead will ask for its CD ***",
+             "if not exist C:\\PROGRA~1\\D-TOOLS\\DAEMON.EXE pause",
+             "if exist C:\\PROGRA~1\\D-TOOLS\\DAEMON.EXE C:\\PROGRA~1\\D-TOOLS\\DAEMON.EXE -mount 0,%DISC%",
+             "choice /c:y /t:y,3 /n > NUL",
+             "start /w motor.exe"],
+            ["Motorhead - Digital Illusions, 1998, v2.2 - its own Glide renderer,",
+             "chosen automatically when a Voodoo is present."]),
+    },
+    "launch": {"rows": [("MOTORV.BAT", "Motorhead - 3dfx Voodoo", "MOTORHD.ICO")]},
+    "requires": {
+        "version": 1,
+        "set_top": {"min_cpu_mhz": 133, "min_ram_mb": 16, "disk_mb": 980, "max_os": "win9x"},
+        "set": {"MOTORV.BAT": dict(GLIDE_RULE, requires_capabilities=["glide", "disc_mount"])},
+        "notes": ("Motorhead 2.2: intro, menus and a race verified on the Voodoo 2 in W98BUILD "
+                  "2026-12-15 with the BIN/CUE mounted by DAEMON Tools 3.47 (DT rehearsal disk)."),
+    },
+}
+
+
+# ==========================================================================
+# Need for Speed II SE (1997) - NeedForSpeed2SE, NEW, Win9x Voodoo (Glide 2)
+# ==========================================================================
+# tree/ = the disc's FEDATA + GAMEDATA + the 3Dfx build NFS2SEA.EXE and its
+# DLLs (DSETUP.DLL included - the exe LoadLibrary's it to check DirectX and
+# says "A required DLL was not found" without it). install.win is the disc's
+# own INSTALL.NFS, which points every data folder at .\ - i.e. a "Maximum"
+# install with the movies and audio also local, so nothing is read from the
+# disc. The retail setup only installs the software exe (nfs2sen.exe), so the
+# tree is assembled, not captured. No registry: ran with HKLM\SOFTWARE\
+# Electronic Arts deleted. It still REFUSES to start without the disc in a CD
+# drive ("you must have the game CD in the CD-ROM drive"), so the launcher
+# mounts it. With the ISO in 86Box's ATAPI drive the intro FMV, the menu and a
+# race rendered on the Voodoo 2 (W98BUILD 2026-12-15).
+#
+# The share's image is MODE2/2352 raw sectors despite the .iso name (723,806,832
+# = 307,741 x 2352; mode byte 02), so it is staged as a .BIN with a CUE that
+# says so. A MODE1 CUE makes DT 3.47 show one AUDIO track and the check fails.
+# With this CUE the DT mount passed the CD check (DT rehearsal disk, measured).
+N2_DISC = "%GDIR%\\_DISC\\NFSIISE.CUE"
+N2_CUE = "\n".join(['FILE "NFSIISE.BIN" BINARY',
+                    '  TRACK 01 MODE2/2352',
+                    '    INDEX 01 00:00:00', ''])
+NFS2SE = {
+    "copies": {"DESKFIX9.EXE": DESKFIX9,
+               "_DISC/NFSIISE.BIN": {"zip": "Files/Games/Windows XP/Need For Speed 2 SE.zip",
+                                     "member": "NeedForSpeedIISE/NFSIISE.iso",
+                                     "md5": "0bcd9a598e0f3419dc4f6b2ef06ca630"}},
+    "files": {"_DISC/NFSIISE.CUE": N2_CUE},
+    "bats": {
+        "NFS2V.BAT": voodoo_bat(
+            "Need for Speed II SE", "NFS2SEA.EXE",
+            GDIR_LINES + ["set DISC=" + N2_DISC,
+             "rem The exe will not start without its disc: DAEMON Tools 3.47, device 0.",
+             "if not exist C:\\PROGRA~1\\D-TOOLS\\DAEMON.EXE echo *** MOUNT FAILED: no DAEMON Tools 3.47 - the game will ask for its CD ***",
+             "if not exist C:\\PROGRA~1\\D-TOOLS\\DAEMON.EXE pause",
+             "if exist C:\\PROGRA~1\\D-TOOLS\\DAEMON.EXE C:\\PROGRA~1\\D-TOOLS\\DAEMON.EXE -mount 0,%DISC%",
+             "choice /c:y /t:y,3 /n > NUL",
+             "start /w NFS2SEA.EXE"],
+            ["Need for Speed II SE - EA Canada, 1997 - its 3Dfx build, Glide 2.",
+             "All data is local; the disc is mounted only for the CD check."]),
+    },
+    "launch": {"rows": [("NFS2V.BAT", "Need for Speed II SE - 3dfx Voodoo", "NFS2SEA.ICO")]},
+    "requires": {
+        "version": 1,
+        "set_top": {"min_cpu_mhz": 90, "min_ram_mb": 16, "disk_mb": 1300, "max_os": "win9x"},
+        "set": {"NFS2V.BAT": dict(GLIDE_RULE, requires_capabilities=["glide", "disc_mount"])},
+        "notes": ("NFS II SE 3Dfx build: menu and race verified on the Voodoo 2 in W98BUILD "
+                  "2026-12-15 with the disc in an ATAPI drive; DAEMON Tools 3.47 "
+                  "mount of _DISC\\NFSIISE.CUE passes the CD check - verified (DT rehearsal disk)."),
+    },
+}
+
+
+# ==========================================================================
+# POD Gold (1997) - PODGold, NEW, Win9x Voodoo (Glide 2)
+# ==========================================================================
+# tree/ = the disc's DATA + WPOD3DFX.EXE (the Pentium/3Dfx build - no MMX
+# instructions, unlike PODX3DFX.EXE/PODFXM64.EXE) + GS.DLL, LOADER.INI and the
+# Indeo IR32_32/IR41_32 codecs the exe loads by name. Not captured from the
+# installer: UBISETUP only copies these. No registry used. This disc is the
+# Brazilian Ubi Soft pressing (Portuguese autorun) - the game itself is English.
+# Without a disc it stops at "Please insert POD CD-ROM"; with the share's
+# BIN/CUE mounted by DAEMON Tools 3.47 the menus and a Beltane single race ran
+# on the Voodoo 2 (W98BUILD DT rehearsal disk, 2026-12-15, desktop 16 bpp -
+# at 8 bpp it refuses: "POD cannot run in Win95 8/24/32 bits graphic mode").
+POD_DISC = "%GDIR%\\_DISC\\PODGOLD.CUE"
+POD_CUE = "\n".join(['FILE "PODGOLD.BIN" BINARY',
+                     '  TRACK 01 MODE1/2352',
+                     '    INDEX 01 00:00:00',
+                     '  TRACK 02 AUDIO',
+                     '    PREGAP 00:02:00',
+                     '    INDEX 01 51:22:30', ''])
+PODGOLD = {
+    "copies": {"DESKFIX9.EXE": DESKFIX9,
+               "_DISC/PODGOLD.BIN": {"share": "Files/Games/Windows 98 & Earlier/POD Gold (1997).bin",
+                                     "md5": "9c427d46b06c337812736103793dcab7"}},
+    "files": {"_DISC/PODGOLD.CUE": POD_CUE},
+    "bats": {
+        "PODV.BAT": voodoo_bat(
+            "POD Gold", "WPOD3DFX.EXE",
+            GDIR_LINES + ["set DISC=" + POD_DISC,
+             "rem POD will not start without its disc: DAEMON Tools 3.47, device 0.",
+             "if not exist C:\\PROGRA~1\\D-TOOLS\\DAEMON.EXE echo *** MOUNT FAILED: no DAEMON Tools 3.47 - POD will ask for its CD ***",
+             "if not exist C:\\PROGRA~1\\D-TOOLS\\DAEMON.EXE pause",
+             "if exist C:\\PROGRA~1\\D-TOOLS\\DAEMON.EXE C:\\PROGRA~1\\D-TOOLS\\DAEMON.EXE -mount 0,%DISC%",
+             "choice /c:y /t:y,3 /n > NUL",
+             "start /w WPOD3DFX.EXE"],
+            ["POD Gold - Ubi Soft, 1997 - the Pentium 3Dfx build, Glide 2.",
+             "If the disc's autorun menu opens over the game, pick Sair - Exit."]),
+    },
+    "launch": {"rows": [("PODV.BAT", "POD Gold - 3dfx Voodoo", "ICO_POD_.ICO")]},
+    "requires": {
+        "version": 1,
+        "set_top": {"min_cpu_mhz": 120, "min_ram_mb": 16, "disk_mb": 1120, "max_os": "win9x"},
+        "set": {"PODV.BAT": dict(GLIDE_RULE, requires_capabilities=["glide", "disc_mount"])},
+        "notes": ("POD Gold 2.8, WPOD3DFX.EXE (non-MMX): menus and a race verified on the "
+                  "Voodoo 2 in W98BUILD 2026-12-15 with the BIN/CUE mounted by DAEMON Tools 3.47. "
+                  "Needs a 16 bpp desktop (.243 runs 800x600x16)."),
+    },
+}
+
+
+# ==========================================================================
+# Starsiege (1999) - Starsiege, NEW, Win9x Voodoo (Glide 2)
+# ==========================================================================
+# tree/ = C:\Dynamix\Starsiege after the disc's InstallShield setup (v1.004r,
+# OEM, 313 MB) in W98BUILD 2026-12-15, Uninst.isu removed. Starsiege.exe loads
+# glide2x.dll at run time (no import) and picks Glide on its own - intro,
+# menus and the Basic Navigation training mission rendered on the Voodoo 2.
+# It runs with NO registry key (HKLM\SOFTWARE\Dynamix\Starsiege deleted and
+# the menus still came up), but starting a mission without the disc gives
+# "PLEASE INSERT THE STARSIEGE CD" - so the launcher mounts the share's ISO
+# (Freeware & Open Source/Classic Freeware/Starsiege_and_Tribes.iso, 545 MB,
+# staged as _DISC\STARSIEG.ISO) with DAEMON Tools 3.47 first. The DT mount
+# satisfying this check IS verified: on the DT rehearsal disk (DT 3.47) the
+# mounted ISO passed it and the training mission rendered. HKLM\SOFTWARE\
+# Dynamix\Starsiege Path is REQUIRED - without it Starsiege.exe page-faults
+# in KERNEL32 the moment a mission starts (twice); with it, the mission runs.
+SS_DISC = "%GDIR%\\_DISC\\STARSIEG.ISO"
+# HKLM\\SOFTWARE\\Dynamix\\Starsiege Path must be the game's folder, which differs per
+# box (GamesDir). Win98's regedit drops a string value with single backslashes, so a
+# launcher cannot write it as a .reg; advpack's LaunchINFSection can: its %01% is the
+# INF's own folder (Win98 VM 2026-12-15: written as C:\\WINDOWS\\TEMP\\GTEST, no
+# dialog). The values are the ones the draft's verified install.reg carried.
+SS_INF = "\n".join([
+    "; Starsiege's registry key - run by SSV.BAT through advpack at every launch.",
+    "; Generated by retro-agent scripts/fleet/stage-win9x.py - fix it there.",
+    "[Version]", 'Signature="$CHICAGO$"', "AdvancedINF=2.5", "",
+    "[DefaultInstall]", "AddReg=Starsiege.Reg", "",
+    "[Starsiege.Reg]",
+    'HKLM,"SOFTWARE\\Dynamix\\Starsiege","Path",,"%01%"',
+    'HKLM,"SOFTWARE\\Dynamix\\Starsiege","Version",,"1.004"',
+    'HKLM,"SOFTWARE\\Dynamix\\Starsiege","InstallType",,"OEM"', ""])
+STARSIEGE = {
+    "copies": {"DESKFIX9.EXE": DESKFIX9,
+               "_DISC/STARSIEG.ISO": {"share": "Files/Games/Freeware & Open Source/Classic Freeware/Starsiege_and_Tribes.iso",
+                                      "md5": "da25c4e76a13420324396f50fca48dda"}},
+    "files": {"SSPATH.INF": SS_INF},
+    "bats": {
+        "SSV.BAT": voodoo_bat(
+            "Starsiege", "Starsiege.exe",
+            GDIR_LINES + ["set DISC=" + SS_DISC,
+             "rem Missions check for the disc: DAEMON Tools 3.47 mounts it on device 0.",
+             "if not exist C:\\PROGRA~1\\D-TOOLS\\DAEMON.EXE echo *** MOUNT FAILED: no DAEMON Tools 3.47 - missions will ask for the CD ***",
+             "if not exist C:\\PROGRA~1\\D-TOOLS\\DAEMON.EXE pause",
+             "if exist C:\\PROGRA~1\\D-TOOLS\\DAEMON.EXE C:\\PROGRA~1\\D-TOOLS\\DAEMON.EXE -mount 0,%DISC%",
+             "choice /c:y /t:y,3 /n > NUL",
+             "rem A mission page-faults without HKLM SOFTWARE Dynamix Starsiege Path.",
+             "start /w rundll32.exe advpack.dll,LaunchINFSection %GDIR%\\SSPATH.INF,DefaultInstall,1",
+             "start /w Starsiege.exe"],
+            ["Starsiege - Dynamix, 1999 - on its own Glide 2 renderer, which it picks",
+             "when the Voodoo is present. 640x480 16-bit. The menus run disc-free;",
+             "starting a mission asks for the CD, so the ISO is mounted first."]),
+    },
+    "launch": {"rows": [("SSV.BAT", "Starsiege - 3dfx Voodoo", "Starsiege.exe")]},
+    "requires": {
+        "version": 1,
+        "set_top": {"min_cpu_mhz": 150, "min_ram_mb": 32, "disk_mb": 870, "max_os": "win9x"},
+        "set": {"SSV.BAT": dict(GLIDE_RULE, requires_capabilities=["glide", "disc_mount"])},
+        "notes": ("Starsiege 1.004r, 1999: Dynamix minimum P166 + 3D card. Glide - menus "
+                  "and training mission verified on the Voodoo 2 in W98BUILD 2026-12-15; "
+                  "missions need the disc - DAEMON Tools 3.47 mount of _DISC\\STARSIEG.ISO verified in W98BUILD (DT rehearsal disk) with the registry Path set - now SSPATH.INF, at each launch."),
+    },
+}
+
+
+# ==========================================================================
+# Jedi Knight: Mysteries of the Sith (1998) - existing title, Win9x Voodoo (Direct3D)
+# ==========================================================================
+# The Sith engine has no Glide: on a Voodoo 2 its 3D is Direct3D through the 3dfx
+# kit's D3D HAL, which exists only under DirectX 7 (absent under 98 SE's 6.1a on .243
+# and in the Win98 VM; present under 7.0 in the VM, 2026-12-15) - DX7_TOP brings it. install.reg pins C:\\Games for the NT boxes; this launcher writes
+# the same key through advpack at every launch, %01% being this folder. CD Path keeps
+# its TRAILING backslash: JKM.EXE formats "%sGAMEDATA\\RESOURCE\\%s" (install.reg).
+MOTS_INF = "\n".join([
+    "; Mysteries of the Sith's registry key - run by MOTSV.BAT through advpack at every launch.",
+    "; Generated by retro-agent scripts/fleet/stage-win9x.py - fix it there.",
+    "[Version]", 'Signature="$CHICAGO$"', "AdvancedINF=2.5", "",
+    "[DefaultInstall]", "AddReg=MotS.Reg", "",
+    "[MotS.Reg]",
+    'HKLM,"SOFTWARE\\LucasArts Entertainment Company LLC\\Mysteries of the Sith\\v1.0","CD Path",,"%01%\\Resource\\"',
+    'HKLM,"SOFTWARE\\LucasArts Entertainment Company LLC\\Mysteries of the Sith\\v1.0","InstallType",,"Full"',
+    'HKLM,"SOFTWARE\\LucasArts Entertainment Company LLC\\Mysteries of the Sith\\v1.0","InstallData",,"%01%"',
+    'HKLM,"SOFTWARE\\LucasArts Entertainment Company LLC\\Mysteries of the Sith\\v1.0","viewSize",1,0a,00,00,00',
+    "; Direct3D on the Voodoo 2 at 640x480x16 from the first launch - what the game's own",
+    "; Setup > Display > Enable 3D Acceleration saved at a clean Quit in the Win98 VM:",
+    "; the display device is the one the 3dfx kit's VOODOO2.INF registers (DirectDrawDrivers",
+    "; 472BEA00-40DF-11D1-A9DF-006097C2EDB2, Voodoo2 DirectX 7 Driver), the 3D device is",
+    "; Microsoft's Direct3D HAL, displayMode 2 is the third mode listed, 640x480 16 bpp.",
+    'HKLM,"SOFTWARE\\LucasArts Entertainment Company LLC\\Mysteries of the Sith\\v1.0","b3DAccel",1,01,00,00,00',
+    'HKLM,"SOFTWARE\\LucasArts Entertainment Company LLC\\Mysteries of the Sith\\v1.0","displayDeviceGUID",1,00,ea,2b,47,df,40,d1,11,a9,df,00,60,97,c2,ed,b2',
+    'HKLM,"SOFTWARE\\LucasArts Entertainment Company LLC\\Mysteries of the Sith\\v1.0","3DDeviceGUID",1,e0,3d,e6,84,aa,46,cf,11,81,6f,00,00,c0,20,15,6e',
+    'HKLM,"SOFTWARE\\LucasArts Entertainment Company LLC\\Mysteries of the Sith\\v1.0","displayMode",1,02,00,00,00', ""])
+JEDIKNIGHTMOTS = {
+    "copies": {"DESKFIX9.EXE": DESKFIX9},
+    "files": {"MOTSPATH.INF": MOTS_INF},
+    "bats": {
+        "MOTSV.BAT": voodoo_bat(
+            "Mysteries of the Sith", "JKM.EXE",
+            GDIR_LINES + [
+             "rem The game needs its LucasArts key - CD Path names the Resource folder.",
+             "start /w rundll32.exe advpack.dll,LaunchINFSection %GDIR%\\MOTSPATH.INF,DefaultInstall,1",
+             "start /w JKM.EXE"],
+            ["Jedi Knight: Mysteries of the Sith - LucasArts, 1998 - Direct3D on the",
+             "Voodoo 2's own D3D driver, which needs DirectX 7. The Glide check stays:",
+             "without the 3dfx kit there is no Voodoo Direct3D device either."]),
+    },
+    "launch": {"rows": [("MOTSV.BAT", "Mysteries of the Sith - 3dfx Voodoo", "JKM.EXE")]},
+    "requires": {
+        "version": 4,
+        # The title-level floor decides whether the tree is copied at all (SCHEMA
+        # rule 6): the library's 200 MHz kept it off the P166 it was just proven on.
+        # README.TXT: above 512x384 "at least a Pentium 133 with a good 3D
+        # accelerator card". The 200 stays on the XP launcher it was set for.
+        "set_top": dict(DX7_TOP, min_cpu_mhz=133),
+        "set": {"MOTSV.BAT": dict(GLIDE_RULE)},
+        "patch": {"Play Mysteries of the Sith.bat": {"min_cpu_mhz": 200}},
+        "notes": ("MOTSV.BAT 2026-12-15: Direct3D on the Voodoo 2 through the 3dfx kit's "
+                  "DirectX 7 HAL - level 1 rendered fullscreen at 640x480x16 in the P166 "
+                  "W98BUILD VM under DirectX 7 (it cannot under 98 SE's 6.1a, which is why "
+                  "the title asks for 7.0); MOTSPATH.INF sets the paths, the Voodoo 2 "
+                  "display device, the Direct3D HAL and 640x480 at each launch. The title "
+                  "floor is README.TXT's 'at least a Pentium 133 with a good 3D accelerator "
+                  "card' for 640x480; the 200 MHz the title carried before stays on Play "
+                  "Mysteries of the Sith.bat, the XP launcher it was set for."),
+    },
+}
+
+# ==========================================================================
 
 TITLES = {
     "Quake1": QUAKE1,
@@ -1124,6 +1559,13 @@ TITLES = {
     "WCProphecy": WCPROPHECY,
     "DieByTheSword": DIEBYTHESWORD,
     "RogueSquadron": ROGUESQUADRON,
+    "Turok2": TUROK2,
+    "NeedForSpeed3": NEEDFORSPEED3,
+    "Motorhead": MOTORHEAD,
+    "NeedForSpeed2SE": NFS2SE,
+    "PODGold": PODGOLD,
+    "Starsiege": STARSIEGE,
+    "JediKnightMotS": JEDIKNIGHTMOTS,
 }
 
 # Payload first, launchers next, rules after them, launch.txt LAST.
