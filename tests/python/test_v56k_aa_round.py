@@ -202,6 +202,69 @@ def test_a_cell_file_must_warm_every_title_first(rnd, tmp_path):
         rnd.load_cells(bad)
 
 
+def test_every_rounds_knob_beats_the_benchs_pins_and_is_on_the_row(rnd):
+    """The round's cells pass `--cvar r_ext_compressed_textures=0|1` (Quake III)
+    and, in the pass-B cell files, `--env RETROGL_COLOR16=1` /
+    `--env FX_GLIDE_SWAPPENDINGCOUNT=3`. The bench pins texture compression ("0")
+    and r_textureMode per title, and every launch batch states the 3dfx Control
+    Panel's environment rows (BENCH_ENV: RETROGL_TEXCOMPRESS and
+    FX_GLIDE_SWAPPENDINGCOUNT unset). An explicit knob must still WIN - in the
+    launch batch, on the command line and in fleetres.cfg - and be on the row:
+    a knob that differs from its pin in the engine tag (the resume key), one
+    equal to its pin as the pinned row, both checked against the log's
+    `compressed textures:` line; and the round's own FX_GLIDE_SWAPINTERVAL=0 tag
+    is the vsync mark v56k_dataset.py reads."""
+    bench = sys.modules.get("v56k_bench") or _load("v56k_bench")
+    files = sorted((REPO / "voodoo-cleanroom" / "vcr-kmd" / "evidence" / "perf_1215" /
+                    "aa_rounds").glob("cells_*.json"))
+    assert files, "the pass-B cell files are gone"
+    cells = list(rnd.DEFAULT_CELLS) + [c for f in files for c in rnd.load_cells(f)]
+    seen = set()
+    for cell in cells:
+        name, tid, res, depth, _ = cell
+        argv = rnd.bench_argv(cell, 7, "192.168.1.124", "/x")
+        extra = dict(argv[i + 1].split("=", 1) for i, a in enumerate(argv) if a == "--env")
+        cvars = bench.parse_cvar_args([argv[i + 1] for i, a in enumerate(argv) if a == "--cvar"])
+        base, _, api = tid.partition(":")
+        t = bench.TITLES[base](api) if api else bench.TITLES[base]()
+        if cvars:
+            assert getattr(t, "takes_cvars", False), f"{name}: run_one refuses --cvar for {tid}"
+            t.cvars = cvars
+        env = bench.bench_env(7, extra)
+        w, h = (int(x) for x in res.split("x"))
+        try:
+            bat = t.launch_bat(w, h, depth, env)
+        except TypeError:
+            bat = t.launch_bat(env)
+        lines = bat.split("\r\n")
+        for k, v in extra.items():                       # the cell's own value, never the stated one
+            assert f"set {k}={v}" in lines and f"set {k}=" not in [ln for ln in lines if ln != f"set {k}={v}"], (name, k)
+        for k, v in bench.BENCH_ENV.items():             # the rest stated as the bench's default
+            if k not in extra:
+                assert f"set {k}={v}" in lines, (name, k)
+        tag = bench.knob_tag(extra, {}, cvars, t)
+        assert "FX_GLIDE_SWAPINTERVAL=0" in tag, f"{name}: the row would lose v56k_dataset's vsync mark"
+        for k, v in extra.items():
+            assert f"{k}={v}" in tag, (name, k)
+        if "r_ext_compressed_textures" in cvars:
+            want = cvars["r_ext_compressed_textures"]
+            cmd = lines[-2]
+            assert cmd.count("+set r_ext_compressed_textures ") == 1, (name, cmd)
+            assert f"+set r_ext_compressed_textures {want} " in cmd, (name, cmd)
+            assert f'seta r_ext_compressed_textures "{want}"' in t.fleetres_cfg(w, h, depth), name
+            on = want != "0"
+            assert ("[cvar r_ext_compressed_textures=1]" in tag) is on, (name, tag)
+            assert "r_ext_compressed_textures=0" not in tag, f"{name}: a knob equal to its pin is the pinned row"
+            assert t.verify_texcomp(f"compressed textures: {'enabled' if on else 'disabled'}") is None, name
+            assert t.verify_texcomp(f"compressed textures: {'disabled' if on else 'enabled'}"), name
+            seen.add(want)
+        if extra.get("RETROGL_COLOR16") == "1":
+            seen.add("color16")
+        if extra.get("FX_GLIDE_SWAPPENDINGCOUNT") == "3":
+            seen.add("spc3")
+    assert seen == {"0", "1", "color16", "spc3"}, seen
+
+
 def test_the_aa_read_opt_in_reaches_only_the_shots_and_only_when_asked():
     """Our Glide refuses an LFB READ lock in multi-chip AA unless the process
     has RETRO_GLIDE_AA_LFB_READ=1 (such a read froze .124 with READ_EN off).
