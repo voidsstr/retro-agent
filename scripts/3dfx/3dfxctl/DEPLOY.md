@@ -261,6 +261,16 @@ The comctl32 v6 manifest (XP visual styles) and the icon (`make icon` →
 `make_icon.py`, DIB entries XP can read) are resources. Rebuilds when
 `vcr_pace.h` or `vcr_ioctl.h` change.
 
+**A new binary gets a new number.** `CTL_VERSION` (`3dfxctl.c`: the title bar,
+`/report`, the Apply summary) and the `VERSIONINFO` block in `3dfxctl.rc` (file
+Properties) say the same version - `check_pe` fails a build where they differ
+(2.1.2 and 2.2.0 shipped with the block still at 2.1.1). Once a build is on the
+share, the next different build bumps the version: the 2.2.0 review fixes were
+built as **2.2.1** because 2.2.0 (md5 `7862c191`, 429,057 bytes) is the one
+published to `Utility\Retro Automation\3dfx\` (2026-12-15, 10:34); 2.2.1's
+import list is that build's (158 names, same six DLLs). 2.2.1 is built and
+committed, NOT published.
+
 ## The agent deploys it (agent 1.94.0+)
 
 Every XP/2000 box with a present Banshee/Voodoo3/4/5 gets `3dfxctl.exe` and

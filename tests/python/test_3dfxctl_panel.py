@@ -370,6 +370,29 @@ def check_pe(path):
     ver = re.search(r'#define CTL_VERSION\s+"([^"]+)"', SRC).group(1)
     if ver.encode() not in data:
         problems.append(f"the exe does not carry CTL_VERSION {ver}")
+    # the VERSIONINFO block (file Properties) names the same version: 2.1.2 and
+    # 2.2.0 shipped with it still saying 2.1.1, so two different binaries carried
+    # one version there
+    want = tuple(int(x) for x in ver.split(".")) + (0,) * (4 - len(ver.split(".")))
+    fixed = getattr(pe, "VS_FIXEDFILEINFO", None)
+    if not fixed:
+        problems.append("no VERSIONINFO block")
+    else:
+        f = fixed[0]
+        for what, ms, ls in (("FILEVERSION", f.FileVersionMS, f.FileVersionLS),
+                             ("PRODUCTVERSION", f.ProductVersionMS, f.ProductVersionLS)):
+            got = (ms >> 16, ms & 0xFFFF, ls >> 16, ls & 0xFFFF)
+            if got != want:
+                problems.append(f"VERSIONINFO {what} {got}, CTL_VERSION is {ver}")
+        strings = {}
+        for fi in (getattr(pe, "FileInfo", None) or [[]])[0]:
+            if fi.Key == b"StringFileInfo":
+                for st in fi.StringTable:
+                    strings.update(st.entries)
+        for key in (b"FileVersion", b"ProductVersion"):
+            if strings.get(key) != ver.encode():
+                problems.append(f"VERSIONINFO {key.decode()} {strings.get(key)!r}, "
+                                f"CTL_VERSION is {ver}")
     return problems
 
 
