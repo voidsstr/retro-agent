@@ -28,8 +28,19 @@ branch retro3dfx-089, src/mesa/drivers/glide/fxtexcomp.h):
   to uncompressed BEFORE Mesa checks the call (dispatch wrappers installed only
   in this mode - Mesa refuses or mis-stores an unaligned update of a compressed
   level), as do a glCopyTexImage2D and a same-size re-upload, and the texture
-  is never forced again; a texture is forced whole or not at all, so its
-  completeness is 0.1.91's.
+  stays uncompressed while the game keeps writing it; a texture is forced
+  whole or not at all, so its completeness is 0.1.91's.
+* the 0.1.92 review: an update in place is writes that KEEP COMING. The first
+  build marked a texture at any same-size re-upload of a forced level and
+  never forced it again - and Quake II re-specifies every lightmap page at
+  each map load and never deletes one, so from the second map no page was
+  FXT1, and a single-level texture's turn-back was logged nowhere. Now the
+  re-upload marks only within FXTC_QUICK_SWAPS SwapBuffers (rgl_swaps) of the
+  level's previous one, the mark expires once the texture's last write
+  (tfxMipMapLevel.fxtcWriteSwap, renewed by every specification and every
+  sub-image into a marked texture) is older than that, a level forced again
+  is counted (fxtc_reforced) and logged, and the re-specified level's own
+  turn-back is counted and logged.
 
 tests/native/test_icd_texcompress.c proves the decision (every format value x
 mode x both inputs; game mode = the two 0.1.86 blocks with those inputs). This
@@ -44,8 +55,11 @@ Mesa's / fxDDChooseTextureFormat's own source, the guard on every force path
 (with the switch unset no new code runs and the dispatch table is Mesa's), the
 Mesa facts the design rests on (the compressed-level checks and the FXT1
 store's 8x4 alignment, the decoder's addressing, the dispatch through
-ctx->Exec), and the way a forced level goes back. Skips loudly when no fork
-clone carrying fxtexcomp.h exists.
+ctx->Exec), and the way a forced level goes back; for the review fix, where
+each write time is taken and set, that the clock is wglSwapBuffers' own
+counter, that the native test's model takes the ages the way fxddtex.c does,
+and that its copy of the first build's decision is fork 3200a5f's. Skips
+loudly when no fork clone carrying fxtexcomp.h exists.
 """
 import re
 import subprocess
@@ -284,8 +298,8 @@ def test_the_call_site_decides_before_the_format_choice_and_the_allocation():
                      r"fxtcWas, fxtcOldW, fxtcOldH, &fxtcLv, &fxtcPlain\)\s*: NULL;\s*"
                      r"const fxtc_store tc = fxtc_teximage\(fxtc_mode_cur, \(unsigned int\) internalFormat,\s*"
                      r"FX_COMPRESS_S3TC_AS_FXT1_HACK, tcNapalm, fxtcForce\);\s*"
-                     r"if \(fxtcForce\)\s*fxtc_force_apply\(ctx, texObj, level, mml, &tc, internalFormat, "
-                     r"format, type,\s*fxtcPlain\);\s*"
+                     r"if \(fxtcForce\)\s*fxtc_force_apply\(ctx, texObj, level, mml, &tc, fxtcForce, fxtcWas, "
+                     r"internalFormat,\s*format, type, fxtcPlain\);\s*"
                      r"if \(tc\.format != \(unsigned int\) internalFormat\)\s*"
                      r"texImage->IntFormat = internalFormat = \(GLint\) tc\.format;\s*"
                      r"texImage->IsCompressed = tc\.compressed \? GL_TRUE : GL_FALSE;\s*"
@@ -339,11 +353,13 @@ def test_precompressed_uploads_and_the_format_choice_are_untouched():
     for fn in ("fxDDCompressedTexSubImage2D", "fxDDChooseTextureFormat", "fxDDTexSubImage2D"):
         assert "fxtc_" not in _function(tex, fn), fn
     # glCompressedTexImage2D stores its data as it arrives in every mode; its
-    # one 0.1.92 line runs only under force: the level is no longer forced and
-    # the texture's other forced levels go back (a texture is never left mixed)
+    # 0.1.92 lines run only under force: the level is no longer forced, its
+    # write is timed ([0.1.92 review]: a specification is a write) and the
+    # texture's other forced levels go back (a texture is never left mixed)
     comp = _function(tex, "fxDDCompressedTexImage2D")
     m = re.search(r"if \(fxtc_mode_cur == FXTC_FORCE\) \{\s*mml->fxtcForced = GL_FALSE;\s*"
-                  r"fxtc_unforce_object\(ctx, texObj, level, GL_FALSE, \"[^\"]+\"\);\s*\}", comp)
+                  r"mml->fxtcWriteSwap = rgl_swaps;\s*"
+                  r"fxtc_unforce_object\(ctx, texObj, level, GL_FALSE, 0, \"[^\"]+\"\);\s*\}", comp)
     assert m, "the force-only block of fxDDCompressedTexImage2D moved or grew"
     assert "fxtc" not in comp[:m.start()] + comp[m.end():], "fxtc_ outside the force-only block"
     choose = _function(tex, "fxDDChooseTextureFormat")
@@ -456,8 +472,11 @@ def test_the_log_says_which_mode_ran_and_what_it_did():
     for var in ("fxtc_forced", "fxtc_fkept[FXTC_WHY_INPLACE]", "fxtc_fkept[FXTC_WHY_COPY]",
                 "fxtc_fkept[FXTC_WHY_RESPEC]", "fxtc_fkept[FXTC_WHY_MIXED]", "fxtc_fkept[FXTC_WHY_TARGET]",
                 "fxtc_fkept[FXTC_WHY_SIZE]", "fxtc_unforced", "fxtc_unforced_tex", "fxtc_unforce_fail",
-                "fxtc_stored", "fxtc_nofxt1"):
+                "fxtc_stored", "fxtc_nofxt1", "fxtc_reforced", "FXTC_QUICK_SWAPS"):
         assert var in ft, var
+    # [review] the context line names the window - the header's own number
+    window = int(re.search(r"#define FXTC_QUICK_SWAPS (\d+)ul", _header()).group(1))
+    assert f" one specified anew more than {window} swaps after its" in line, line
     tex = _function(_strip_comments(_src("fxddtex.c")), "fxDDTexImage2D")
     # a forced level is counted as forced, never as a compressed request stored
     assert re.search(r"if \(tc\.kept\)\s*fxtc_kept\+\+;\s*else if \(tc\.forced\)\s*fxtc_forced\+\+;"
@@ -466,7 +485,7 @@ def test_the_log_says_which_mode_ran_and_what_it_did():
     # the counters exist once, as the header's comments say
     setup = _strip_comments(_src("fxsetup.c"))
     for var in ("fxtc_stored", "fxtc_kept", "fxtc_nofxt1", "fxtc_forced", "fxtc_unforced",
-                "fxtc_unforced_tex", "fxtc_unforce_fail"):
+                "fxtc_unforced_tex", "fxtc_unforce_fail", "fxtc_reforced"):
         assert len(re.findall(r"^unsigned long " + var + r";", setup, re.M)) == 1, var
     assert len(re.findall(r"^unsigned long fxtc_fkept\[FXTC_WHY_N\];", setup, re.M)) == 1
 
@@ -519,7 +538,7 @@ def test_the_0191_decision_is_kept_intact_as_fxtc_compressed():
         pytest.skip(f"{_repo()} has no commit {BASELINE_0191}: the 0.1.91 decision is NOT compared")
     old = _function(_strip_comments(r.stdout), "fxtc_teximage")
     new = _function(_header(), "fxtc_compressed")
-    new = re.sub(r"\n\s*s\.(forced|fkept|why|unforce|mark) = 0;", "", new)
+    new = re.sub(r"\n\s*s\.(forced|fkept|why|unforce|mark|expire|again) = 0;", "", new)
     norm = lambda t: re.sub(r"\s+", " ", t).strip()
     assert norm(new) == norm(old), (norm(old), norm(new))
     # and fxtc_teximage() returns it untouched outside force
@@ -727,7 +746,10 @@ def test_with_the_switch_unset_no_force_code_runs_and_the_dispatch_is_mesas():
     # the flags: written only by the force functions (and the force-only block
     # of fxDDCompressedTexImage2D)
     for flag, writers in (("fxtcForced", {"fxtc_unforce_level", "fxtc_force_apply", "fxDDCompressedTexImage2D"}),
-                          ("fxtcInplace", {"fxtc_unforce_object"}),
+                          ("fxtcInplace", {"fxtc_unforce_object", "fxtc_force_apply"}),
+                          ("fxtcWriteSwap", {"fxtc_force_apply", "fxtc_before_subimage",
+                                             "fxDDCompressedTexImage2D"}),
+                          ("fxtc_reforced", {"fxtc_force_apply"}),
                           ("fxtc_copying", {"fxtc_CopyTexImage2D"})):
         found = {name for name, a, b in _defs(tex)
                  if re.search(r"\b" + flag + r"\s*(=[^=]|\+\+|--)", tex[a:b])}
@@ -777,7 +799,7 @@ def test_a_forced_level_goes_back_as_0191_would_have_stored_it():
     assert re.search(r"target != GL_TEXTURE_2D \|\| level < 0 \|\| level >= MAX_TEXTURE_LEVELS \|\|\s*"
                      r"width <= 0 \|\| height <= 0 \|\|\s*"
                      r"ctx->Driver\.CurrentExecPrimitive != PRIM_OUTSIDE_BEGIN_END\)", before)
-    assert re.search(r"FLUSH_VERTICES\(ctx, _NEW_TEXTURE\);\s*fxtc_unforce_object\(ctx, tObj, -1, GL_TRUE,\s*"
+    assert re.search(r"FLUSH_VERTICES\(ctx, _NEW_TEXTURE\);\s*fxtc_unforce_object\(ctx, tObj, -1, GL_TRUE, 0,\s*"
                      r"\"updated in place \(glTexSubImage2D/glCopyTexSubImage2D\)\"\);", before)
     # what force did is on disk as it happens (a force-killed game writes no
     # totals): the first forced level, and the first textures turned back
@@ -787,3 +809,104 @@ def test_a_forced_level_goes_back_as_0191_would_have_stored_it():
     wgl = _strip_comments(_src("fxwgl.c"))
     assert re.search(r"_vsnprintf\(buf, sizeof\(buf\) - 1, fmt, ap\);.*?rgl_log\(\"%s\", buf\);",
                      _function(wgl, "rgl_log_x"), re.S)
+
+
+# ---- the 0.1.92 review: a reload is not an update in place --------------------
+
+BASELINE_0192A = "3200a5f"    # the first 0.1.92 build, whose decision ref_0192a_teximage() copies
+
+
+def test_a_reload_is_told_from_an_update_in_place_by_the_swap_clock():
+    """[0.1.92 review] where fxddtex.c takes the ages the decision reads and
+    where it records each write, so a texture's mark lives only while the
+    writes keep coming: fxtc_force_inputs takes the texture's newest write
+    (this level's previous one and every level holding an image) and this
+    level's previous specification from rgl_swaps, BEFORE fxtc_force_apply
+    stamps the level; fxtc_force_apply clears an expired mark before it acts,
+    counts the re-specified level's own turn-back with the others, and counts
+    and logs a level forced again; the wrapper stamps a write into a marked
+    texture or a forced level before it turns anything back; and the clock is
+    wglSwapBuffers' own counter, which nothing in the texture code writes"""
+    tex = _strip_comments(_src("fxddtex.c"))
+    inp = _function(tex, "fxtc_force_inputs")
+    assert "unsigned long newest = rgl_swaps - mml->fxtcWriteSwap;" in inp
+    assert re.search(r"if \(peer\[i\]\.holds && rgl_swaps - m->fxtcWriteSwap < newest\)\s*"
+                     r"newest = rgl_swaps - m->fxtcWriteSwap;", inp)
+    assert "lv->inplace_age = lv->inplace ? newest : 0;" in inp
+    assert "lv->respec_age = lv->respec ? rgl_swaps - mml->fxtcWriteSwap : 0;" in inp
+    assert "fxtcWriteSwap =" not in inp, "the inputs read the clock, they never stamp it"
+    img = _function(tex, "fxDDTexImage2D")
+    assert img.index("fxtc_force_inputs(") < img.index("fxtc_teximage(") < img.index("fxtc_force_apply(")
+    assert re.search(r"fxtc_force_apply\(ctx, texObj, level, mml, &tc, fxtcForce, fxtcWas, internalFormat,\s*"
+                     r"format, type, fxtcPlain\);", img)
+    app = _function(tex, "fxtc_force_apply")
+    expire = app.index("if (tc->expire && ti)\n      ti->fxtcInplace = GL_FALSE;")
+    unforce = app.index("fxtc_unforce_object(ctx, texObj, level, tc->mark ? GL_TRUE : GL_FALSE,")
+    stamp = app.index("mml->fxtcWriteSwap = rgl_swaps;")
+    assert expire < unforce < stamp, "the mark is cleared, then acted on, then the level stamped"
+    assert re.search(r"fxtc_unforce_object\(ctx, texObj, level, tc->mark \? GL_TRUE : GL_FALSE,\s*"
+                     r"\(tc->mark && wasForced\) \? 1 : 0,", app), "the level's own turn-back counts"
+    assert re.search(r"if \(tc->again\) \{\s*fxtc_reforced\+\+;\s*"
+                     r"if \(fxtc_reforced <= 16 \|\| \(fxtc_reforced & 255\) == 0\)\s*rgl_log_x\(", app)
+    assert app.index("if (tc->forced) {") < app.index("if (tc->again) {"), "again is counted with forced"
+    obj = _function(tex, "fxtc_unforce_object")
+    assert re.search(r"if \(n \+ self\) \{\s*fxtc_unforced \+= n \+ self;\s*fxtc_unforced_tex\+\+;\s*"
+                     r"if \(fxtc_unforced_tex <= 16 \|\| \(fxtc_unforced_tex & 255\) == 0\)\s*rgl_log_x\(", obj)
+    assert re.search(r"if \(n\) \{\s*ti->info\.format = glideFormat;", obj), \
+        "only levels really turned back change the texture's Glide format"
+    before = _function(tex, "fxtc_before_subimage")
+    m = re.search(r"forced = fxtc_level_forced\(img\);\s*if \(forced \|\| \(ti && ti->fxtcInplace\)\)\s*"
+                  r"FX_MIPMAP_DATA\(img\)->fxtcWriteSwap = rgl_swaps;\s*if \(!forced\)\s*return;\s*"
+                  r"FLUSH_VERTICES\(ctx, _NEW_TEXTURE\);", before)
+    assert m, "a write into a marked texture or a forced level is stamped, before any turn-back"
+    # the clock: wglSwapBuffers' counter, defined once, written only there
+    for path in sorted(_glide_dir().glob("*.[ch]")):
+        code = _strip_comments(path.read_text(encoding="latin-1"))
+        writes = re.findall(r"\brgl_swaps\s*(?:\+\+|--|[-+]?=[^=])", code)
+        assert len(writes) == (1 if path.name == "fxwgl.c" else 0), (path.name, writes)
+    wgl = _strip_comments(_src("fxwgl.c"))
+    assert "rgl_swaps++;" in _function(wgl, "wglSwapBuffers")
+    assert re.search(r"^unsigned long rgl_swaps;", wgl, re.M)
+
+
+def test_the_native_model_takes_the_ages_as_the_driver_does():
+    """the native test's texture model (sim_teximage / sim_subimage /
+    sim_compressed / sim_unforce) stamps and reads the write times where
+    fxddtex.c does - its Quake II, window, CPU-bound and random-lives tests
+    stand for the driver only if it does"""
+    nat = _strip_comments(_native())
+    sim = _function(nat, "sim_teximage")
+    assert "unsigned long newest = sim_now - t->l[level].write;" in sim
+    assert re.search(r"if \(i != level && t->l\[i\]\.holds && sim_now - t->l\[i\]\.write < newest\)\s*"
+                     r"newest = sim_now - t->l\[i\]\.write;", sim)
+    assert "lv.inplace_age = lv.inplace ? newest : 0;" in sim
+    assert "lv.respec_age = lv.respec ? sim_now - t->l[level].write : 0;" in sim
+    assert sim.index("if (tc.expire)") < sim.index("sim_unforce(t, level, tc.mark, tc.mark && was);") < \
+        sim.index("t->l[level].write = sim_now;")
+    sub = _function(nat, "sim_subimage")
+    assert re.search(r"if \(forced \|\| t->inplace\)\s*t->l\[level\]\.write = sim_now;\s*"
+                     r"if \(forced\)\s*sim_unforce\(t, -1, 1, 0\);", sub)
+    comp = _function(nat, "sim_compressed")
+    assert "t->l[level].write = sim_now;" in comp and "sim_unforce(t, level, 0, 0);" in comp
+    unf = _function(nat, "sim_unforce")
+    assert re.search(r"if \(n \+ self\) \{.*?t->unforced_tex\+\+;", unf, re.S)
+
+
+def test_the_first_0192_build_copy_is_fork_3200a5f():
+    """ref_0192a_teximage() in the native test - against which a frozen swap
+    counter must answer field for field - is fork 3200a5f's fxtc_teximage()
+    body, statement for statement"""
+    r = subprocess.run(["git", "-C", str(_repo()), "show", BASELINE_0192A + ":src/mesa/drivers/glide/fxtexcomp.h"],
+                       capture_output=True, text=True, encoding="latin-1")
+    if r.returncode != 0:
+        pytest.skip(f"{_repo()} has no commit {BASELINE_0192A}: the first 0.1.92 decision is NOT compared")
+    norm = lambda t: re.sub(r"\s+", " ", _strip_comments(t)).strip()
+    old = _function(r.stdout, "fxtc_teximage")
+    copy = _function(_native(), "ref_0192a_teximage")
+    assert norm(copy) == norm(old), (norm(old), norm(copy))
+    # and the fix reads the ages only through fxtc_quick(), the one window
+    dec = _function(_header(), "fxtc_teximage")
+    assert re.findall(r"lv->(?:inplace|respec)_age", dec) == ["lv->inplace_age", "lv->respec_age"]
+    assert "inplace = lv->inplace && fxtc_quick(lv->inplace_age);" in dec
+    assert "respec = lv->respec && fxtc_quick(lv->respec_age);" in dec
+    assert re.search(r"return age <= FXTC_QUICK_SWAPS;", _function(_header(), "fxtc_quick"))

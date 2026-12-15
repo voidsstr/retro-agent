@@ -12,7 +12,7 @@ injected into `GL_RENDERER` so logs and benchmarks self-document. The stamp is
 specpicks DB (`retro_benchmark_runs`) carries a `driver_stack` JSON naming the
 exact composition of all three layers, and `driver_version` = the ICD version.
 
-## 0.1.92 — `RETROGL_TEXCOMPRESS=force`: a plain RGB/RGBA texture is stored as FXT1 too, until the game updates it in place (2026-12-15, opt-in, NOT yet run on hardware)
+## 0.1.92 — `RETROGL_TEXCOMPRESS=force`: a plain RGB/RGBA texture is stored as FXT1 too, except while the game updates it in place (2026-12-15, opt-in, NOT yet run on hardware; review fix the same day: a reload is not an update in place)
 
 **Why.** On this card anti-aliasing multiplies the memory traffic per pixel, and
 FXT1 textures cut it. Quake III's own compressed request (stored as FXT1 since
@@ -27,8 +27,9 @@ game mode never compresses their textures. A 2026 project (ReinventFX, a
 CPU-side "glide3x HSR" on VSA-100 cards) lists "FXT1 now forceable" among its
 gains; this is ours, in the ICD, opt-in.
 
-**What it is.** Fork branch `retro3dfx-092`, commit `3200a5f` on 0.1.91's
-`841ae17`. `RETROGL_TEXCOMPRESS` gains a third word:
+**What it is.** Fork branch `retro3dfx-092`, commits `3200a5f` and `a82c7e1`
+(the review fix, below) on 0.1.91's `841ae17`. `RETROGL_TEXCOMPRESS` gains a
+third word:
 - unset / `1` / `game`: 0.1.91 exactly (the decision is 0.1.91's field for
   field, and no new code runs - below);
 - `0` / `off`: 0.1.91's off;
@@ -61,7 +62,8 @@ blocks from the block it rounds the offset down to (`texstore_rgb_fxt1`; its
 `ASSERT(dstXoffset % 8 == 0)` is compiled out of this build). Built from the
 fork and run on the host, a 4x4 update 4 texels in rewrote texels it was never
 given (`test_icd_fxt1_codec_host.py`). And re-encoding per update costs CPU:
-Quake II re-uploads its dynamic lightmap every frame. So, in force mode only:
+Quake II re-fills its dynamic lightmap every frame a dynamic light shows. So,
+in force mode only:
 - **three wrappers in the context's execute table** (`fxddtex.c`
   `fxtcForceInstall`, called from `fxMesaCreateContext` only when the mode is
   force on a Voodoo4/5; every caller of `glTexSubImage2D` reaches them - the
@@ -80,13 +82,23 @@ Quake II re-uploads its dynamic lightmap every frame. So, in force mode only:
   functions and the Glide format are what 0.1.91 gives that `glTexImage2D`.
   The texture leaves texture memory and Mesa re-tests its completeness;
 - **a `glCopyTexImage2D`** (a texture drawn from the framebuffer) **and a
-  same-size re-specification of a forced level** (a cinematic re-uploaded
-  every frame - Quake II's `Draw_StretchRaw`) are stored as asked and turn the
-  texture's other forced levels back. Quake II's cinematic texture is encoded
-  once, not once a frame;
-- the texture is then marked (`tfxTexInfo.fxtcInplace`) and **never forced
-  again** until it is deleted. A Quake II lightmap page is forced at map load
-  and goes back at its first dynamic light;
+  same-size re-specification of a forced level within 64 SwapBuffers of its
+  previous one** (a cinematic re-uploaded every frame - Quake II's
+  `Draw_StretchRaw`) are stored as asked and turn the texture's other forced
+  levels back. Quake II's cinematic texture is encoded once, not once a frame;
+- the texture is then marked (`tfxTexInfo.fxtcInplace`) and kept uncompressed
+  **while the game keeps writing it**. Every write renews the mark. A
+  specification more than 64 swaps after the texture's last write is a reload,
+  decided afresh, so it can be FXT1 again (the review fix below). The first
+  build never forced a marked texture again until it was deleted. Quake II
+  deletes no lightmap page, so from the second map of a session no page was
+  FXT1. Corrected claim: **a Quake II lightmap page is FXT1 from each map
+  load** until the game writes it in place. Per the 3.20 ref_gl source (not
+  re-read here), that happens when a switchable light changes the page. One
+  dynamic-lightmap texture, re-filled every frame a dynamic light or an
+  animated light style shows, goes back at the first such frame. The first
+  build's sentence here ("goes back at its first dynamic light") held only for
+  the first map;
 - **forced whole or not at all** (`fxtc_peers`). Mesa's completeness test
   compares each level's texel format with the base level's
   (`texobj.c`), so a level stored another way turns the texture's forced
@@ -96,6 +108,76 @@ Quake II re-uploads its dynamic lightmap every frame. So, in force mode only:
   exactly when 0.1.91 makes it complete. A random-sequence model of
   uploads, updates, copies and precompressed levels (96,000 steps) holds this
   after every step.
+
+**Review fix (fork `a82c7e1`): a reload is not an update in place.** Same
+version: the first 0.1.92 build (`8b4be19e`, from `3200a5f`) never ran on
+hardware, and this one replaces it.
+- **The finding.** The first build marked a texture "updated in place" at ANY
+  same-size re-specification of a forced level, and never forced a marked
+  texture again. Quake II re-specifies every lightmap page at each map load:
+  `LM_UploadBlock`'s `glTexImage2D` of `TEXNUM_LIGHTMAPS+n`, 128x128, format
+  3. It never deletes a page.
+- **What the review's harness showed** (the true header, with the inputs
+  `fxDDTexImage2D` computes). A page never written in place was FXT1 on map 1,
+  kept as "same-size re-upload" on map 2, and kept as "inplace" from map 3. A
+  page with one `glTexSubImage2D` on map 1 was "inplace" from map 2. None of it
+  reached the log. A single-level texture has no other level to turn back, so
+  its turn-back line was never written. GLQuake-lineage renderers that keep
+  fixed `lightmap_textures` names take the same path (GoldSrc derives from
+  GLQuake; not checked here).
+- **The fix: an update in place is writes that keep coming.** The clock is
+  `rgl_swaps`, the `wglSwapBuffers` counter `fxwgl.c` already keeps.
+  `fxtexcomp.h`:
+  - `FXTC_QUICK_SWAPS` = 64 and `fxtc_quick(age)`;
+  - `fxtc_lvl.inplace_age`: swaps since the texture's last write;
+  - `fxtc_lvl.respec_age`: swaps since the forced level's previous
+    specification.
+- **The rule.** A same-size re-specification of a forced level marks the
+  texture only within the window, so a cinematic is still caught on its 2nd
+  frame. A mark whose last write is older than the window expires
+  (`fxtc_store.expire`; the caller clears it). The level is then decided as a
+  new texture's, and is forced again (`fxtc_store.again`). Forced whole or not
+  at all still holds: a mipmapped texture whose levels were turned back keeps
+  meeting plain levels beside each one it re-specifies, so it stays
+  uncompressed, as it did in the first build. Single-level textures (Quake II's
+  and GLQuake's lightmap pages) and chains still forced when reloaded are the
+  ones forced again.
+- **The write times.** Each level keeps one: `tfxMipMapLevel.fxtcWriteSwap`, in
+  force mode only. It is not kept in `tfxTexInfo`, whose size the 0.1.92 flag
+  left unchanged (it took a padding byte), so no function outside force mode
+  changes. It is stamped at every specification (`fxtc_force_apply`, the force
+  block of `fxDDCompressedTexImage2D`). The sub-image wrapper stamps a write
+  into a forced level, or into a texture carrying the mark, so the mark lives
+  while such writes keep coming. `fxtc_force_inputs` reads the texture's
+  newest write (this level's previous one, and every level holding an image)
+  before `fxtc_force_apply` stamps the level.
+- **Why 64.** A 15 Hz video stays a stream up to 960 frames a second, and Quake
+  II's per-frame cinematic is 1 swap apart. 64 swaps is 0.37 s of Quake II at
+  the 171 fps it read on `.124`, and no map is reloaded that soon in play. A
+  reload that soon (`map base1; map base2` on one line) is kept uncompressed
+  for that map and decided afresh at the next one.
+- **The CPU bound.** A level re-specified at one size is FXT1-encoded once if
+  its writes come within the window, and at most once per 65 swaps if they do
+  not. Written by `glTexSubImage2D` instead, it is encoded once and decoded
+  once, whatever the period. Unchanged from the first build: a texture
+  re-specified at ALTERNATING sizes is not caught by either rule, and each of
+  its specifications is encoded.
+- **A swap counter that never moves** makes every age 0, and then the answer is
+  `3200a5f`'s field for field. That would be a game presenting through no
+  `wglSwapBuffers` of this DLL, for instance through the exported
+  `wglSwapLayerBuffers`, which does not count.
+- **After the fix,** the harness reads: both pages FXT1 at every map load
+  ("again: a reload" from map 2), and one turn-back log line per in-place write
+  that ended a forced page. `test_icd_texcompress.c`
+  `quake2_lightmap_pages_are_fxt1_at_every_map_load` replays a three-map
+  session (5,000 frames a map), with the dynamic lightmap re-filled and a page
+  written in place once a map. Held still, its clock reproduces the review's
+  result exactly.
+- **The log.** The re-specified level's own turn-back is counted with the
+  others and logged. A level forced again is counted (`fxtc_reforced`) and
+  logged (the first 16 and every 256th):
+  `texture N level L specified again S swap(s) after the texture's last write
+  (more than 64: a reload, not an update in place) - stored as FXT1 again (#k)`.
 
 **A decoder finding.** Mesa's `fxt1_decode_1(texture, width, i, j)` finds a
 texel's block as `(j/4)*(width/8)+i/8`, while the encoder writes `ceil(w/8)`
@@ -114,29 +196,37 @@ like an S3TC level stored as FXT1: `GL_TEXTURE_INTERNAL_FORMAT` reads the FXT1
 format and `GL_TEXTURE_COMPRESSED` true. Once turned back, it reads what it
 asked for. FXT1 is lossy at 4 bits a texel. With force, the lightmaps, HUD and
 font textures a game never updates are compressed too, as the period drivers'
-"force compression" options did. A texture re-uploaded whole at the same size
-by a game is not forced again, even a static one, so it just stays
-uncompressed.
+"force compression" options did. A texture the game re-uploads whole at the
+same size within 64 swaps of the last upload is not forced again while the
+re-uploads keep coming, even a static one. One re-uploaded a map later is
+forced again.
 
 **Cost.** Every forced level is FXT1-encoded when it is specified. Mesa's encoder
 measured 0.36 ms for an RGB and 0.36-0.68 ms for an RGBA 256x256 level on the
 dev host (0.17-0.33 us per 8x4 block). The decoder took 5.7 ns a texel, 0.37 ms
 for a 256x256 level turned back. The Athlon XP in `.124` will be several times
 slower; that is not measured. It is a level-load cost, plus one decode per
-texture turned back.
+texture turned back. Since the review fix it is paid at every level load, not
+only the first: a Quake II lightmap page costs one encode per map load, plus
+one decode if the game then writes it in place.
 
 **Log.**
 - The context's `texcompress:` line names force.
 - The first plain level force stores is logged as it happens, and so are the
-  first 16 textures turned back and every 256th after (cause and level count:
+  first 16 turn-backs and every 256th after (cause and level count:
   `texture N updated in place (glTexSubImage2D/glCopyTexSubImage2D) - 1 forced
-  level(s) back to uncompressed`). They go through `rgl_log_x` in `fxwgl.c`
-  (`_vsnprintf`, already imported), because a game force-killed at its quit
-  writes no totals.
-- `texcompress totals` in force mode gives the levels forced, the levels kept by
-  reason (in place, framebuffer copy, same-size re-upload, mixed, 1D, size),
-  the levels converted back and how many textures they came from, and the
-  compressed requests as game mode counts them.
+  level(s) back to uncompressed`). Since the review fix this includes a
+  texture whose only forced level is re-uploaded uncompressed as an update in
+  place (`re-uploaded at the same size soon after its last upload`), and the
+  first 16 levels forced again after a reload, and every 256th after. They go
+  through `rgl_log_x` in `fxwgl.c` (`_vsnprintf`, already imported), because a
+  game force-killed at its quit writes no totals.
+- `texcompress totals` in force mode gives the levels forced (and how many of
+  them were specified again more than 64 swaps after the texture's last
+  write: a reload), the levels kept by reason (in place, framebuffer copy,
+  same-size re-upload, mixed, 1D, size), the levels that went back to
+  uncompressed and in how many turn-backs, and the compressed requests as
+  game mode counts them.
 - The other modes' lines are 0.1.91's.
 
 **Unset = 0.1.91 call for call.**
@@ -159,6 +249,12 @@ texture turned back.
   `fxtc_before_subimage`, `fxtc_unforce_object` and `rgl_log_x`.
 - The 0.1.91 compared is `841ae17` rebuilt here. It differs from `ecfe084e` only
   in the PE timestamp and checksum bytes.
+- The review build compares the same way against `ecfe084e`: the same 5,864
+  functions identical, the same 5 differ, the same 7 are new. Against the
+  first 0.1.92 build (`3200a5f` rebuilt here, 6 bytes from `8b4be19e`: the
+  timestamps and checksum), only the 5 functions the fix touches differ:
+  `fxDDTexImage2D`, `fxDDCompressedTexImage2D`, `fxMesaDestroyContext`,
+  `fxtc_before_subimage` and `fxtc_unforce_object`.
 
 **3dfx Control Panel: not changed.** The Texture compression row cannot take a
 third choice cleanly. The panel checks an ICD per setting NAME
@@ -173,37 +269,53 @@ also not on master yet. Recorded, not built.
 
 **Build.**
 - `build-mesafx-retail.sh` with `.buildnum` 91 → 92 (the stamp is not
-  committed): 2,798,465 bytes, md5 **`8b4be19e790d613bdbd128d164e85715`**,
-  `GL_VERSION` carries `[voodoo-cleanroom 0.1.92]`.
+  committed), from `a82c7e1`: 2,800,034 bytes, md5
+  **`e51a87e962ad687fa1c4f51a34ebc877`**, `GL_VERSION` carries
+  `[voodoo-cleanroom 0.1.92]`. It replaces the first 0.1.92 build (`3200a5f`:
+  2,798,465 bytes, md5 `8b4be19e790d613bdbd128d164e85715`, never run on
+  hardware).
 - `-march=pentium3 -mtune=pentium4 -mfpmath=sse` on all 167 compile lines.
-- Rebuilt from the commit, the DLL differs from `8b4be19e` only in the PE
-  timestamp and checksum bytes.
+- Rebuilt from the commit, the DLL differs from `e51a87e9` only in the PE
+  timestamp and checksum bytes (7 bytes).
 - The import table is identical to 0.1.91 `ecfe084e`: 188 imports (glide3x 66,
   GDI32 17, KERNEL32 39, msvcrt 50, USER32 16). The 966 exports are identical.
 - No SSE2, SSE3, SSSE3 or SSE4 instruction (operand-based scan, the classes of
   `scripts/gamegate/isascan.py`, with the mingw objdump). The SSE1 count is
   62,852, the same as 0.1.91.
 - No new compiler warning: 284 warnings, the same 81 distinct ones as 0.1.91
-  built the same way.
+  built the same way (and as `3200a5f`, compared line for line without the
+  line numbers).
 
 **Hardware A/B (operator).** NOT yet run on hardware.
 - Install it as the system ICD and as the Quake II / Quake III `retrogl.dll`.
   With `RETROGL_TEXCOMPRESS=force`, `C:\retrogl.log` should show the force
-  `texcompress:` line, the first forced level, and (Quake II) lightmap textures
-  turned back as dynamic lights hit them.
+  `texcompress:` line, the first forced level, and (Quake II) the
+  dynamic-lightmap texture turned back at the first dynamic light.
 - A/B unset against force: Quake II 1024x768x32 without AA and at 2x/4x/8x,
   Counter-Strike 1.6, Unreal Tournament (OpenGL). Quake III with
   `r_ext_compressed_textures 0` under force, against `1` under game.
+- **The single-map A/B covers the first map load only.** That is `v56k_bench.py`
+  Quake2's one `demomap demo1.dm2` (review finding). After the fix, every later
+  load should start from the same state, but only a second load on hardware
+  shows it. Run the same timedemo twice in one Quake II session. The second run
+  should read like the first under force. Its load should log
+  `specified again ... stored as FXT1 again` for the lightmap pages, and the
+  totals should give a non-zero `(N of them specified again ...)`. Under the
+  first 0.1.92 build, every page of that second run would have been
+  uncompressed.
 - Matched screenshots: lightmaps, HUD and font text under force, and Quake II's
   dynamic lights still lighting walls (the turn-back path).
 - Note the level-load time.
 - Unset should read as 0.1.91.
 
 **Tests** (against a `retro3dfx-092` clone in this worktree):
-- `tests/native/test_icd_texcompress.c` (18 tests, true source):
+- `tests/native/test_icd_texcompress.c` (22 tests since the review fix, true
+  source):
   - the `force` words; `2` and `forced` are not;
-  - unset is 0.1.91 whatever the force input: every format value with eight
-    one-per-answer inputs, and `fxDDChooseTextureFormat`'s formats with all 256;
+  - unset is 0.1.91 whatever the force input: every format value with ten
+    one-per-answer inputs, and `fxDDChooseTextureFormat`'s formats with all
+    1,024 (the review fix added the two ages, each inside and outside the
+    window);
   - force stores every plain RGB/RGBA format as FXT1 on a free level, and
     decides every other format exactly as game;
   - the reasons in their order, with unforce/mark;
@@ -213,7 +325,17 @@ also not on master yet. Recorded, not built.
   - the forced-whole and completes-as-0.1.91 model (96,000 random steps);
   - Quake II lightmaps and cinematics, Quake III's scratch image, a mipmapped
     wall;
-  - 9 deliberate header breaks each fail it.
+  - 9 deliberate header breaks each fail it;
+  - review fix (4 new tests, the model gaining `rgl_swaps`):
+    - `quake2_lightmap_pages_are_fxt1_at_every_map_load` (the review's harness,
+      before and after);
+    - `the_window_edges` (64 swaps in place, 65 a reload, the newest write of
+      any level keeps the mark);
+    - `an_fxt1_encode_at_most_once_per_window_per_level` (periods 0-192);
+    - `a_frozen_swap_counter_is_the_first_0192_build_field_for_field` (against
+      `ref_0192a_teximage`, a literal copy of `3200a5f`'s decision).
+    The random-lives model also gains the clock (133 levels forced again
+    after a reload in 96,000 steps). 11 header breaks each fail it.
 - `tests/python/test_icd_texcompress_source.py` (23 tests):
   - pin == fork; 32 enums against the GL headers;
   - `fxtc_compressed()` is 0.1.91's `fxtc_teximage()` body (fork `841ae17`)
@@ -227,7 +349,15 @@ also not on master yet. Recorded, not built.
     addressing; the dispatch through `ctx->Exec`);
   - every force path guarded, and who calls each force function;
   - how a level goes back; the log lines;
-  - 8 deliberate source breaks each fail it.
+  - 8 deliberate source breaks each fail it;
+  - review fix (3 new tests):
+    - `test_a_reload_is_told_from_an_update_in_place_by_the_swap_clock`:
+      where each age is read and each write stamped, the order inputs →
+      decision → stamp, the self count and the again log, and that only
+      `wglSwapBuffers` writes `rgl_swaps`;
+    - `test_the_native_model_takes_the_ages_as_the_driver_does`;
+    - `test_the_first_0192_build_copy_is_fork_3200a5f`.
+    13 source breaks each fail them.
 - `tests/python/test_icd_fxt1_codec_host.py` (3, new): Mesa's own FXT1 codec,
   built from the clone on the host (32-bit `unsigned long` mapped to `uint32_t`
   / `uintptr_t`, nothing else). Encode → decode keeps a smooth image (41 dB)
