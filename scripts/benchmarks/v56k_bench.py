@@ -706,6 +706,104 @@ class Quake3:
         return out
 
 
+
+class Doom3:
+    """DOOM 3 1.3 (the official id patch - its DOOM3.exe has no SafeDisc), the
+    industry-standard `timedemo demo1 usecache`: demo1 played once untimed to
+    precache every image and model ("Precaching...", #str_04852), then again
+    timed - the run HardOCP and the 2004-05 reviews reported. The engine prints
+    "N frames rendered in S seconds = F fps" and shows a result box; the runner
+    then closes it with WM_CLOSE (graceful_kill), which id Tech 4 turns into a
+    clean quit.
+
+    Preset: the game's own Low spec - `com_machineSpec 0` + `execMachineSpec`,
+    the cvars its menu applies (texture downsizing for a 255 MB box with 64 MB
+    per chip). `base\\config.spec` is written before every run: without it the
+    engine's first-run detection runs its own machine spec inside InitGame,
+    AFTER the command line's startup variables were applied and BEFORE the
+    renderer starts, and that spec sets r_mode 3 - the run would draw 640x480
+    whatever the cell asked. With it, `+execMachineSpec` runs as a buffered
+    startup command after the renderer is up: it sets the image cvars before
+    the demo loads them, and its r_mode only reaches DoomConfig.cfg, which the
+    next run's +set overrides again (id Tech 4 re-applies +set after the cfg).
+
+    DOOM 3 opens 32-bit colour with an 8-bit stencil only (its shadow volumes),
+    so a 16-bit cell is refused rather than mislabelled. It refuses to start
+    at all without GL_ARB_multitexture, GL_ARB_texture_env_combine,
+    GL_ARB_texture_cube_map and GL_ARB_texture_env_dot3 (#str_06780: "The
+    current video card / driver combination does not support the necessary
+    features.")."""
+
+    takes_cvars = True      # --cvar NAME=VAL -> +set (id Tech 4 applies them after the cfg)
+    tid = "doom3"
+    name = "DOOM 3"
+    engine = "DOOM3.exe (1.3)"
+    proc = "DOOM3.exe"
+    api = "opengl-icd"
+    up_re = r"GL_RENDERER"
+    SPEC_MARKER = ("// written by v56k_bench.py before every DOOM 3 run: its presence stops the\r\n"
+                   "// engine's first-run machine-spec detection from setting r_mode 3 before R_Init\r\n")
+
+    def __init__(self, root=r"C:\Games\Doom3", spec=0):
+        self.root = root
+        self.spec = spec
+        self.log = rf"{root}\base\qconsole.log"
+        self.bat = rf"{root}\V56KBENCH.BAT"
+
+    def supports(self, w, h, depth):
+        if depth != 32:
+            return "DOOM 3 renders 32-bit colour with an 8-bit stencil only (its shadow volumes need it)"
+        return None
+
+    def setargs(self, w, h, depth):
+        return (f"+set r_mode -1 +set r_customWidth {w} +set r_customHeight {h} +set r_fullscreen 1 "
+                f"+set r_swapInterval 0 +set com_machineSpec {self.spec} +execMachineSpec")
+
+    def launch_bat(self, w, h, depth, env):
+        lines = ["@echo off"]
+        for k, v in env.items():
+            lines.append(f"set {k}={v}")
+        lines += [
+            f'cd /d "{self.root}"',
+            (f'DOOM3.exe +set fs_basepath "{self.root}" +set fs_savepath "{self.root}" +set logFile 2 '
+             f'{self.setargs(w, h, depth)}{cvar_args(getattr(self, "cvars", None))} +timedemo demo1 usecache'),
+        ]
+        return "\r\n".join(lines) + "\r\n"
+
+    async def prepare(self, box, w, h, depth, env):
+        await box.upload(rf"{self.root}\base\config.spec", self.SPEC_MARKER)
+        await box.upload(self.bat, self.launch_bat(w, h, depth, env))
+        await box.exec_(f'cmd /c del /f /q "{self.log}"')
+
+    async def start(self, box):
+        await box.text(f"LAUNCH {self.bat}")
+
+    DOOM3_FPS_RE = re.compile(r"(\d+)\s+frames rendered in\s+([\d.]+)\s+seconds\s*=\s*([\d.]+)\s*fps", re.I)
+    FATAL_RE = re.compile(r"(?im)^.*(?:ERROR:|does not support the necessary features).*$")
+
+    def parse(self, raw):
+        m = None
+        for m in self.DOOM3_FPS_RE.finditer(raw):
+            pass
+        if not m:
+            return None
+        return {"frames": int(m.group(1)), "seconds": float(m.group(2)), "avg_fps": float(m.group(3))}
+
+    def verify_mode(self, raw, w, h, depth):
+        return None
+
+    def attribution(self, raw):
+        out = {}
+        for key, pat in (("gl_renderer", r"GL_RENDERER:\s*(.+)"), ("gl_vendor", r"GL_VENDOR:\s*(.+)"),
+                         ("gl_version", r"GL_VERSION:\s*(.+)")):
+            hits = re.findall(pat, raw)
+            if hits:
+                out[key] = hits[-1].strip()
+        fatal = self.FATAL_RE.findall(raw)
+        if fatal:
+            out["fatal"] = fatal[-1].strip()[:200]
+        return out
+
 class Quake2:
     """Quake II 3.20, `timedemo 1` + `demomap demo1.dm2`.
 
@@ -2287,6 +2385,42 @@ class RTCWCleanroom(_Cleanroom, RTCW):
                        else f"GL_RENDERER is '{rend[:60]}' and no GL line names a voodoo-cleanroom "
                             f"build - not our ICD {self._ver}")
 
+class Doom3Cleanroom(Doom3):
+    """DOOM 3 on OUR ICD - reached as the SYSTEM ICD, the RtCW route.
+
+    id Tech 4 sets its pixel format through GDI (ChoosePixelFormat /
+    SetPixelFormat -> Microsoft's opengl32 -> the registered ICD) whatever
+    r_glDriver names, so a game-local copy loaded by name would never see its
+    own pixel format and its wglCreateContext would refuse. So this lane stages
+    system32\\retroicd.dll (RTCWCleanroom.stage_icd: registration checked, md5
+    read back), removes any stray game-local glide3x.dll, and refuses a row
+    whose GL strings name another build."""
+    icd_path = SYSTEM_ICD_DLL
+
+    def __init__(self):
+        Doom3.__init__(self)
+        self.tid = "doom3:retrogl"
+        self.api = "opengl-cleanroom"
+        self._ver = None
+
+    async def stage_icd(self, box):
+        return await RTCWCleanroom.stage_icd(self, box)
+
+    async def identify(self, box):
+        await self.stage_icd(box)
+        await _stage_local_glide(box, self.root, False)
+
+    async def prepare(self, box, w, h, depth, env):
+        ver = await self.stage_icd(box)
+        await _stage_local_glide(box, self.root, False)
+        self.engine = (f"DOOM3.exe (1.3, timedemo demo1 usecache; system ICD retroicd.dll = voodoo-cleanroom "
+                       f"{ver} over {await glide_label(box)})")
+        await Doom3.prepare(self, box, w, h, depth, env)
+
+    def verify_driver(self, raw):
+        return RTCWCleanroom.verify_driver(self, raw)
+
+
 class RTCWAllOurs(_AllOursLog, RTCWCleanroom):
     """RtCW on the whole clean-room stack: our ICD beside WolfMP.exe and OUR
     h5 glide3x.dll beside it too (the ICD's import resolves from the exe's
@@ -2316,6 +2450,7 @@ def run_stem(tid, res, depth, cfg):
 
 TITLES = {
     "cs16": lambda api=None: CS16(),
+    "doom3": lambda api=None: Doom3Cleanroom() if api == "retrogl" else Doom3(),
     "quake3": lambda api=None: {"retrogl": Quake3Cleanroom, "allours": Quake3AllOurs}.get(api, Quake3)(),
     "quake2": lambda api=None: {"retrogl": Quake2Cleanroom, "allours": Quake2AllOurs}.get(api, Quake2)(),
     "glquake": lambda api=None: GLQuake(),

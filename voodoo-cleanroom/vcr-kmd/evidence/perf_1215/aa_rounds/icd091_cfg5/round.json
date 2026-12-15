@@ -1,0 +1,173 @@
+{
+ "host": "192.168.1.124",
+ "cfg": 5,
+ "label": "4chip-noaa",
+ "started": "2026-12-15T15:11:06",
+ "cells": [
+  {
+   "name": "q3_warm",
+   "title": "quake3:retrogl",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--cvar",
+    "r_ext_compressed_textures=0"
+   ],
+   "fps": 121.7,
+   "seconds": 49.8
+  },
+  {
+   "name": "q3_1024x32",
+   "title": "quake3:retrogl",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--cvar",
+    "r_ext_compressed_textures=0"
+   ],
+   "fps": 121.8,
+   "seconds": 40.6
+  },
+  {
+   "name": "q3_1024x32_tc",
+   "title": "quake3:retrogl",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--cvar",
+    "r_ext_compressed_textures=1"
+   ],
+   "fps": 133.7,
+   "seconds": 41.0
+  },
+  {
+   "name": "q2_warm",
+   "title": "quake2:retrogl",
+   "res": "1024x768",
+   "depth": 16,
+   "extra": [
+    "--env",
+    "RETROGL_COLOR16=1"
+   ],
+   "fps": 216.3,
+   "seconds": 35.9
+  },
+  {
+   "name": "q2_1024x16_c16",
+   "title": "quake2:retrogl",
+   "res": "1024x768",
+   "depth": 16,
+   "extra": [
+    "--env",
+    "RETROGL_COLOR16=1"
+   ],
+   "fps": 219.7,
+   "seconds": 28.7
+  },
+  {
+   "name": "q2_1024x32",
+   "title": "quake2:retrogl",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [],
+   "fps": 174.3,
+   "seconds": 28.7
+  },
+  {
+   "name": "tse_warm",
+   "title": "serioussam2",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [],
+   "fps": 42.5,
+   "seconds": 222.9
+  },
+  {
+   "name": "tse_1024x32",
+   "title": "serioussam2",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [],
+   "fps": 43.5,
+   "seconds": 228.6
+  },
+  {
+   "name": "rtcw_warm",
+   "title": "rtcw:retrogl",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [],
+   "fps": 61.9,
+   "seconds": 78.8
+  },
+  {
+   "name": "rtcw_1024x32",
+   "title": "rtcw:retrogl",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [],
+   "fps": 68.2,
+   "seconds": 69.1
+  },
+  {
+   "name": "cs_warm",
+   "title": "cs16",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [],
+   "fps": 54.99,
+   "seconds": 74.8
+  },
+  {
+   "name": "cs_1024x32_a",
+   "title": "cs16",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [],
+   "fps": 103.93,
+   "seconds": 48.4
+  },
+  {
+   "name": "cs_1024x32_b",
+   "title": "cs16",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [],
+   "fps": 133.995,
+   "seconds": 41.0
+  }
+ ],
+ "shots": {
+  "files": [
+   "quake2_1024x768x32_cfg5_4chip-noaa.png",
+   "quake3_1024x768x32_cfg5_4chip-noaa.png"
+  ],
+  "tail": [
+   "[15:33:00] captures:",
+   "[15:33:00]   cfg 5  quake3   quake3_1024x768x32_cfg5_4chip-noaa.png",
+   "[15:33:00]   cfg 5  quake2   quake2_1024x768x32_cfg5_4chip-noaa.png",
+   "[15:33:00] 2 capture(s) of 2 attempted -> voodoo-cleanroom/vcr-kmd/evidence/perf_1215/aa_rounds/icd091_cfg5/shots"
+  ]
+ },
+ "stopped": null,
+ "reboot": "activation ok: activated (LICSTATUS/WMI), no activation nag\n  192.168.1.124 MACs: 00:d0:b7:40:96:a9\n  hold armed for 00:d0:b7:40:96:a9\n  rebooting 192.168.1.124: OK\n  agent gone after 10s - waiting for it to come back\n  192.168.1.124 is BACK, agent answering, 93s after going down",
+ "diag_before": {
+  "SliAA": 0,
+  "SliAALive": 0,
+  "SliAAAutoOff": 55,
+  "SliPersistAll": 0,
+  "SliAAVendorRecipe": 1,
+  "PalGuard": 1,
+  "ClutRead": 1,
+  "D3DSafe": 19,
+  "D3DFeat": 3
+ },
+ "updated": "2026-12-15T15:33:01",
+ "diag_after": {
+  "SliAALive": 0,
+  "SliAA": 0,
+  "SliAAAutoOff": 55,
+  "SliPersistAll": 0
+ },
+ "finished": "2026-12-15T15:33:01"
+}

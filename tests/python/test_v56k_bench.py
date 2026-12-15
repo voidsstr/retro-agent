@@ -2099,3 +2099,65 @@ def test_every_run_records_the_glide_settings_that_live_outside_the_dlls(bench):
     assert g["sources"][r"HKCU\Software\3Dfx Interactive\Voodoo5\glide"] is None   # unreadable, said so
     import inspect
     assert "collect_glide_settings(box)" in inspect.getsource(bench.collect_versions)
+
+
+# --------------------------------------------------------------------------- #
+# DOOM 3 (2026-12-15): the industry-standard `timedemo demo1 usecache`, on our
+# ICD through the SYSTEM ICD route.
+# --------------------------------------------------------------------------- #
+
+def test_doom3_runs_the_cached_timedemo_on_our_system_icd():
+    """id Tech 4 sets its pixel format through GDI -> Microsoft's opengl32 ->
+    the REGISTERED ICD whatever r_glDriver names, so a game-local ICD loaded by
+    name would never see its own pixel format. The lane must be the system ICD
+    (the RtCW route), never a game-local retrogl.dll, and the run must be the
+    cached timedemo the 2004 reviews reported."""
+    b = _load("v56k_bench")
+    d = b.TITLES["doom3"]("retrogl")
+    assert type(d).__name__ == "Doom3Cleanroom"
+    assert d.icd_path == b.SYSTEM_ICD_DLL
+    assert d.tid == "doom3:retrogl" and d.proc == "DOOM3.exe"
+    line = [l for l in d.launch_bat(1024, 768, 32, {}).splitlines() if l.startswith("DOOM3.exe")][0]
+    assert "r_glDriver" not in line, "a game-local ICD by name never gets its pixel format in id Tech 4"
+    for need in ("+set r_mode -1", "+set r_customWidth 1024", "+set r_customHeight 768",
+                 "+set r_fullscreen 1", "+set r_swapInterval 0", "+set logFile 2"):
+        assert need in line, need
+    assert line.endswith("+timedemo demo1 usecache"), "the cached run, last, so it starts after the spec"
+    assert line.index("+set com_machineSpec 0") < line.index("+execMachineSpec") < line.index("+timedemo")
+    # 32-bit only (8-bit stencil for the shadow volumes): a 16-bit cell is refused, not mislabelled
+    assert d.supports(1024, 768, 16) and d.supports(1024, 768, 32) is None
+
+
+def test_doom3_writes_config_spec_before_it_launches():
+    """Without base\\config.spec the first-run machine-spec detection sets
+    r_mode 3 inside InitGame, after the command line's startup variables and
+    before R_Init - the run would draw 640x480 whatever the cell asked."""
+    import asyncio
+    b = _load("v56k_bench")
+    d = b.Doom3()
+    calls = []
+
+    class FakeBox:
+        async def upload(self, path, data):
+            calls.append(("upload", path, data))
+
+        async def exec_(self, cmd, timeout=60):
+            calls.append(("exec", cmd))
+            return ""
+
+    asyncio.run(d.prepare(FakeBox(), 1024, 768, 32, {}))
+    ups = [c[1] for c in calls if c[0] == "upload"]
+    assert ups[0] == r"C:\Games\Doom3\base\config.spec"
+    assert ups[1] == r"C:\Games\Doom3\V56KBENCH.BAT"
+    assert any(c[0] == "exec" and r"C:\Games\Doom3\base\qconsole.log" in c[1] for c in calls)
+
+
+def test_doom3_parses_the_timed_pass_and_reports_the_refusal():
+    b = _load("v56k_bench")
+    d = b.Doom3()
+    assert d.parse("Precaching...\n") is None
+    got = d.parse("x\n1000 frames rendered in 99.0 seconds = 10.1 fps\n2062 frames rendered in 51.2 seconds = 40.3 fps\n")
+    assert got == {"frames": 2062, "seconds": 51.2, "avg_fps": 40.3}
+    att = d.attribution("GL_RENDERER: Mesa Glide v0.62 Voodoo5 (tm)\n"
+                        "ERROR: The current video card / driver combination does not support the necessary features.\n")
+    assert "does not support the necessary features" in att["fatal"]

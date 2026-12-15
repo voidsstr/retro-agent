@@ -1,0 +1,22 @@
+=== 15:11:05 install 0.1.91 as the system ICD
+system32 retroicd.dll -> ecfe084e OK
+=== 15:11:06 0.1.91 check -> voodoo-cleanroom/vcr-kmd/evidence/perf_1215/aa_rounds/icd091_cfg5
+=== 15:33:01 0.1.91 check exit 0
+[15:32:14]   [13/13] cs_1024x32_b   cs16            1024x768x32  134.0 fps
+[15:32:14]   shots: --host 192.168.1.124 --configs 5 --games quake3,quake2 --res 1024x768 --depth 32 --no-reboot --outdir voodoo-cleanroom/vcr-kmd/evidence/perf_1215/aa_rounds/icd091_cfg5/shots
+[15:33:00]   shots: 2 PNG(s)
+[15:33:01]   diag after: {'SliAALive': 0, 'SliAA': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0}; ring 321969 bytes
+[15:33:01] round done -> voodoo-cleanroom/vcr-kmd/evidence/perf_1215/aa_rounds/icd091_cfg5/round.json
+[15:33:01]   q3_warm        1024x768x32  121.7
+[15:33:01]   q3_1024x32     1024x768x32  121.8
+[15:33:01]   q3_1024x32_tc  1024x768x32  133.7
+[15:33:01]   q2_warm        1024x768x16  216.3
+[15:33:01]   q2_1024x16_c16 1024x768x16  219.7
+[15:33:01]   q2_1024x32     1024x768x32  174.3
+[15:33:01]   tse_warm       1024x768x32  42.5
+[15:33:01]   tse_1024x32    1024x768x32  43.5
+[15:33:01]   rtcw_warm      1024x768x32  61.9
+[15:33:01]   rtcw_1024x32   1024x768x32  68.2
+[15:33:01]   cs_warm        1024x768x32  54.99
+[15:33:01]   cs_1024x32_a   1024x768x32  103.93
+[15:33:01]   cs_1024x32_b   1024x768x32  133.995

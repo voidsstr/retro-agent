@@ -1,0 +1,11 @@
+[15:32:15] image-quality pass on 192.168.1.124: 1 config(s) x 2 game(s) at 1024x768 x32, stack retrogl, lossless
+[15:32:15] output -> voodoo-cleanroom/vcr-kmd/evidence/perf_1215/aa_rounds/icd091_cfg5/shots
+[15:32:15] 
+[15:32:15] ===== [1/1] cfg 5 (4chip-noaa) =====
+[15:32:39]   Quake III Arena                  quake3_1024x768x32_cfg5_4chip-noaa.png  2359314 bytes  1024x768
+[15:33:00]   Quake II                         quake2_1024x768x32_cfg5_4chip-noaa.png  2359314 bytes  1024x768
+[15:33:00] 
+[15:33:00] captures:
+[15:33:00]   cfg 5  quake3   quake3_1024x768x32_cfg5_4chip-noaa.png
+[15:33:00]   cfg 5  quake2   quake2_1024x768x32_cfg5_4chip-noaa.png
+[15:33:00] 2 capture(s) of 2 attempted -> voodoo-cleanroom/vcr-kmd/evidence/perf_1215/aa_rounds/icd091_cfg5/shots
