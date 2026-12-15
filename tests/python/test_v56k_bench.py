@@ -2071,3 +2071,24 @@ def test_cvar_knob_is_strict_tagged_and_reaches_the_id_tech_3_command_lines(benc
     assert "+set r_primitives 1 " in bat and bat.index("r_primitives") < bat.index("+set timedemo 1")
     assert bench.Quake3.takes_cvars and bench.RTCW.takes_cvars
     assert not getattr(bench.CS16, "takes_cvars", False)            # refused there, never ignored
+
+
+def test_every_run_records_the_glide_settings_that_live_outside_the_dlls(bench):
+    """2026-12-15: FX_GLIDE_LOD_DITHER=1 in HKLM ...\\3dfxvs\\Device0\\glide (the 3dfx Control
+    Panel's "MIP Map Dithering") cost Quake III 11% at 1024x768x32 and no row recorded it.
+    versions.json now carries every Glide/ICD value from the four places Glide reads, and the
+    effective value by Glide's precedence (environment > HKCU > HKLM)."""
+    hk = r"HKLM\SYSTEM\CurrentControlSet\Services\3dfxvs\Device0\glide"
+    env_m = r"HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Environment"
+    env_u = r"HKCU\Environment"
+    reads = {hk: {"FX_GLIDE_LOD_DITHER": "1", "FX_GLIDE_SWAPINTERVAL": "0", "Localisation": "OpenGL/Glide"},
+             env_m: {"FX_GLIDE_SWAPINTERVAL": "1", "Path": "C:\\x"},
+             env_u: {}, r"HKCU\Software\3Dfx Interactive\Voodoo5\glide": None}
+    g = bench.glide_settings_from(reads)
+    assert g["sources"][hk] == {"FX_GLIDE_LOD_DITHER": "1", "FX_GLIDE_SWAPINTERVAL": "0"}   # non-Glide values dropped
+    assert g["sources"][env_m] == {"FX_GLIDE_SWAPINTERVAL": "1"}
+    assert g["effective"]["FX_GLIDE_LOD_DITHER"] == "1"
+    assert g["effective"]["FX_GLIDE_SWAPINTERVAL"] == "1"          # the environment beats the HKLM key
+    assert g["sources"][r"HKCU\Software\3Dfx Interactive\Voodoo5\glide"] is None   # unreadable, said so
+    import inspect
+    assert "collect_glide_settings(box)" in inspect.getsource(bench.collect_versions)

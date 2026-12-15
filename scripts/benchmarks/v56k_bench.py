@@ -350,7 +350,60 @@ async def collect_versions(box, glide_key):
                 v.setdefault("display_class", {})[val["name"]] = val["data"]
     except Exception:
         pass
+    v["glide_settings"] = await collect_glide_settings(box)
     return v
+
+
+# Where Glide takes its settings from, outside every DLL (hwcGetenv: the process
+# environment first, then HKCU, then HKLM at the device's Glide path). The 3dfx
+# Control Panel writes the HKLM key. On 2026-12-15 its FX_GLIDE_LOD_DITHER=1
+# ("MIP Map Dithering", set by 12-05) turned out to cost Quake III 11% at
+# 1024x768x32 (97.5 -> 108.2), and ten days of rows and a two-reboot kernel
+# bisect had missed it, because no row recorded that key.
+GLIDE_SETTING_KEYS = (
+    ("HKLM", r"SYSTEM\CurrentControlSet\Services\3dfxvs\Device0\glide"),
+    ("HKCU", r"Software\3Dfx Interactive\Voodoo5\glide"),
+    ("HKCU", r"Environment"),
+    ("HKLM", r"SYSTEM\CurrentControlSet\Control\Session Manager\Environment"),
+)
+GLIDE_SETTING_PREFIXES = ("FX_", "SSTH3_", "SSTV2_", "SST_", "MESA_", "RETROGL_", "GLIDE")
+
+
+def glide_settings_from(reads):
+    """{"HKLM\\...": {name: data}} -> only the Glide/ICD-relevant values, and the
+    effective value of each setting by Glide's precedence (machine/user
+    environment > HKCU > HKLM key). `reads` maps the KEY STRINGS of
+    GLIDE_SETTING_KEYS to REGREAD's parsed values (or None when unreadable)."""
+    out = {"sources": {}, "effective": {}}
+    for root, path in GLIDE_SETTING_KEYS:
+        k = f"{root}\\{path}"
+        vals = reads.get(k)
+        if vals is None:
+            out["sources"][k] = None
+            continue
+        keep = {n: d for n, d in vals.items() if n.upper().startswith(GLIDE_SETTING_PREFIXES)}
+        out["sources"][k] = keep
+    # lowest precedence first: the HKLM key, the HKCU key, then the environment a process
+    # gets (the machine's, then the user's, which wins over the machine's)
+    order = [f"{r}\\{p}" for r, p in (GLIDE_SETTING_KEYS[0], GLIDE_SETTING_KEYS[1],
+                                        GLIDE_SETTING_KEYS[3], GLIDE_SETTING_KEYS[2])]
+    for k in order:
+        for n, d in (out["sources"].get(k) or {}).items():
+            out["effective"][n] = d
+    return out
+
+
+async def collect_glide_settings(box):
+    reads = {}
+    for root, path in GLIDE_SETTING_KEYS:
+        try:
+            q = f'REGREAD {root} "{path}"' if " " in path else f"REGREAD {root} {path}"
+            j = json.loads(await box.text(q))
+            reads[f"{root}\\{path}"] = {x["name"]: x.get("data") for x in j.get("values", [])
+                                         if x.get("type") != "REG_BINARY"}
+        except Exception:
+            reads[f"{root}\\{path}"] = None
+    return glide_settings_from(reads)
 
 
 async def title_identity(box, title):
@@ -3010,6 +3063,9 @@ async def amain(args):
     # ---- what is under test, captured before a single frame is drawn ------ #
     log("capturing software versions (driver files, game binaries, OS, agent)")
     versions = await collect_versions(box, glide_key)
+    eff = (versions.get("glide_settings") or {}).get("effective") or {}
+    log("  Glide settings in force (env > HKCU > HKLM 3dfxvs\\Device0\\glide): " +
+        (" ".join(f"{k}={eff[k]}" for k in sorted(eff)) or "none found"))
     versions["titles"] = {}
     for t in titles:
         versions["titles"][t.tid] = await title_identity(box, t)
