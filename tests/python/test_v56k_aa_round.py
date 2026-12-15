@@ -275,3 +275,13 @@ def test_the_aa_read_opt_in_reaches_only_the_shots_and_only_when_asked():
     shots_src = (BENCH / "v56k_shots.py").read_text()
     assert 'env.update(a.env)' in shots_src
     assert 'default=[], metavar="K=V"' in shots_src
+
+
+def test_the_q3_repro_tool_never_force_kills_a_glide_game_first():
+    """v56k_repro_q3's only close of quake3.exe was `taskkill /f` - the close
+    bench.graceful_kill exists to avoid (a Glide process killed with
+    TerminateProcess never unmaps the board). WM_CLOSE goes first there too."""
+    src = (BENCH / "v56k_repro_q3.py").read_text()
+    body = src[src.index("async def main_async"):]
+    assert "taskkill /f" not in body
+    assert "await graceful_kill(box, t.proc)" in body
