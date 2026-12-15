@@ -12,6 +12,69 @@ injected into `GL_RENDERER` so logs and benchmarks self-document. The stamp is
 specpicks DB (`retro_benchmark_runs`) carries a `driver_stack` JSON naming the
 exact composition of all three layers, and `driver_version` = the ICD version.
 
+## 0.1.88 — RETROGL_EXT_SHADOW / RETROGL_EAGER_TEX, both opt-in (2026-12-15, NOT yet measured on hardware)
+
+Two switches for the card/bus-bound Quake III cell (1024x768x32, vsync off, 97.5
+fps; the profile put ~17 % of render-thread samples in Glide waiting on the card).
+Each is read once, at the first board open, and is ON only when set to exactly
+`1`; unset (or any other value) the ICD makes the same Glide calls as 0.1.86, in
+the same order with the same arguments - every site tests one int and falls
+through to the old call. Fork branch `retro3dfx-statetex`, commit `baebcbc`
+(decisions in the new `src/mesa/drivers/glide/fxstatetex.h`). The import table
+is identical to the 0.1.86 source build; no SSE2.
+
+**`RETROGL_EXT_SHADOW=1`** - skip a repeated combine-extension call. Every
+`glBindTexture` raises `FX_NEW_TEXTURING`, and on a Voodoo4/5 each texture setup
+re-sent `grColorCombineExt`, `grAlphaCombineExt`, `grTexAlphaCombineExt` +
+`grTexColorCombineExt` per TMU, `grConstantColorValueExt` (GL_BLEND / GL_COMBINE)
+and `FX_grHints_NoLock`'s three `grVertexLayout` calls, even when only the
+texture object changed. In our h5 Glide (104fa84) each one INVALIDATEs register
+groups that `_grValidateState` rewrites into the command FIFO at the next draw
+(fbzColorPath, combineMode, the TMU's textureMode/tLOD/tDetail through
+`_grValidateTMUState`, two chip-mask writes, `_grUpdateParamIndex`) without
+comparing with what the card holds. The wrappers skip a call whose arguments
+equal the last ones that reached Glide; after a setup that only changed the
+texture object, only `grTexSource` (and whichever 0.1.5-shadowed texture-mode
+call actually changed) reaches Glide.
+- The TMU pair is shadowed **as a pair**: TAC and TCC rebuild Glide's
+  `tmuMaskShadow` (which forces an unused TMU's LOD to 1x1 and picks 2PPC), and
+  only a whole TAC+TCC pair is a no-op when repeated.
+- Dropped wherever Glide state changes behind it (every ICD call site was
+  checked): board open and `grGlideSetState` (`fxSetupShadowReset`), a classic
+  `grColorCombine` / `grAlphaCombine` (COMBINEEXT mode off), a classic
+  `grTexCombine` (drops both TMUs' pairs), `grReset` + the direct layout calls in
+  `FX_setupGrVertexLayout`. An extended call that reaches Glide drops the
+  classic shadows it invalidates.
+- That last rule fixes a **pre-existing defect, with the switch on only**: the
+  0.1.52 classic `grTexCombine` shadow remembers TMU0's passthrough from the
+  first TMU1-texture setup; a multitextured setup then puts TMU0 on an extended
+  combine, and the next TMU1-texture setup skips the passthrough as "unchanged",
+  leaving TMU0 modulating by a stale texture. Off, this is kept as it was.
+- Test: `tests/native/test_icd_statetex.c` carries a model of the h5 Glide
+  routines (fields, tmuMaskShadow/tactmuMask/tcctmuMask, passthrough flags) and
+  checks the shadowed stream leaves Glide exactly as the unshadowed one over
+  200k random ICD steps (and that a per-call TAC/TCC shadow would not).
+
+**`RETROGL_EAGER_TEX=1`** - download a texture when it is specified: after the
+unchanged `fxTexInvalidate` in `glTexImage1D/2D` (and `glCopyTexImage` through
+swrast's `Driver.TexImage2D`), `glCompressedTexImage2D`, and the `glTexParameter`
+changes that complete or re-shape a texture (MIN_FILTER, BASE_LEVEL, MAX_LEVEL).
+Only a Mesa-complete texture, with the placement `fxSetupSingleTMU_NoLock` would
+choose (TMU0; without UMA, TMU1 when TMU0 has no room), and only when a free
+range fits: it never evicts. Allocate-only calls, `GL_SGIS_generate_mipmap`,
+LODblend (TMU split) and the big-texture rescale hack stay lazy;
+`lastTimeUsed` / `texBindNumber` are untouched. Q3 sets MIN_FILTER after its
+mip levels, so a mipmapped image is downloaded twice at LOAD time (the filter
+change moves it out, as before); a texture first used as multitexture unit 0
+still moves to TMU1 at that first use, as it did lazily.
+
+Diagnostics, only when a switch is on: a `statetex:` banner at context creation,
+`statetex totals:` at destroy (calls issued/skipped per family; eager loads and
+why the rest stayed lazy), and with `FX_PROFILE=1` a `STATETEX` line every 100
+frames in `C:\retrogl.log` (issued/skipped, eager loads, texture uploads in the
+frames). For the A/B: the same demo with neither, each, then both.
+Tests: `tests/native/test_icd_statetex.c`, `tests/python/test_icd_statetex_source.py`.
+
 ## 0.1.86 — no forced LOD bias by default: RtCW +21.5%, Quake III +3.7% (2026-12-06)
 
 `fxsetup.c` re-applied a -0.5 "sharpening" LOD bias at every texture setup, on
