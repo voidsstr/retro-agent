@@ -1811,12 +1811,19 @@ class SeriousSam:
     DEMO_FIRST = "auto-0000v56k.dem"     # sorts before auto-demo0001 in the engine's Demos\\Auto-*.dem scan
 
     def __init__(self, tid, name, root, api="opengl", demo=None):
+        # "+ours" (e.g. opengl-quality+ours): the pinned h5 Glide (V56K_CLEANROOM_GLIDE) beside
+        # Bin\\SeriousSam.exe for the run - it shadows system32's for the system ICD's import
+        api_full = api or "opengl"
+        api, _, ours = api_full.partition("+")
+        if ours not in ("", "ours"):
+            raise SystemExit(f"{tid}: the only suffix is +ours, not +{ours}")
+        self.local_glide = ours == "ours"
         base, _, preset = (api or "opengl").partition("-")
         if base not in ("opengl", "d3d"):
             raise SystemExit(f"{tid}: api must be opengl or d3d (optionally -speed/-normal/-quality), not {api!r}")
         if preset and preset not in self.PRESETS:
             raise SystemExit(f"{tid}: unknown preset {preset!r} - one of {sorted(self.PRESETS)}")
-        self.tid = f"{tid}:{api}"
+        self.tid = f"{tid}:{api_full}"
         self.name = name
         self.api = base
         self.preset = preset or None
@@ -1905,6 +1912,9 @@ class SeriousSam:
         # the player's settings first: nothing below may run without them kept
         self._persist_backup = await box.download(self.persist)
         self._persist_saved = True
+        g = await _stage_local_glide(box, rf"{self.root}\Bin", self.local_glide)
+        if g and "OUR h5 glide3x" not in self.engine:
+            self.engine = self.engine.rstrip(")") + f"; OUR h5 glide3x md5 {g} game-local in Bin)"
         if self.demo:
             src = rf"{self.root}\Demos\{self.demo}.dem"
             await box.exec_(f'cmd /c copy /Y "{src}" "{self.demo_copy}" < nul')
@@ -2941,9 +2951,12 @@ class Doom3Cleanroom(Doom3):
     whose GL strings name another build."""
     icd_path = SYSTEM_ICD_DLL
 
-    def __init__(self, exe="DOOM3.exe"):
+    def __init__(self, exe="DOOM3.exe", local_glide=False):
         Doom3.__init__(self, exe=exe)
-        self.tid = f"{self.tid}:retrogl"
+        # local_glide: the pinned h5 Glide (V56K_CLEANROOM_GLIDE) beside DOOM3.exe - a game-local
+        # glide3x.dll shadows system32's for the ICD's import too; taken away at the end of the run
+        self.local_glide = local_glide
+        self.tid = f"{self.tid}:{'allours' if local_glide else 'retrogl'}"
         self.api = "opengl-cleanroom"
         self._ver = None
 
@@ -2952,15 +2965,15 @@ class Doom3Cleanroom(Doom3):
 
     async def identify(self, box):
         await self.stage_icd(box)
-        await _stage_local_glide(box, self.root, False)
+        await _stage_local_glide(box, self.root, self.local_glide)
 
     async def prepare(self, box, w, h, depth, env):
         ver = await self.stage_icd(box)
-        await _stage_local_glide(box, self.root, False)
+        await _stage_local_glide(box, self.root, self.local_glide)
         exe = (self.exe if self.exe.lower() == "doom3.exe" else
                f"{self.exe} = DOOM3.exe 1.3 with the cube-map/DOT3 start check bypassed, 2 bytes, doom3_v5patch")
         self.engine = (f"{exe} (timedemo demo1 usecache; system ICD retroicd.dll = voodoo-cleanroom "
-                       f"{ver} over {await glide_label(box)})")
+                       f"{ver} over {await glide_label(box, self.root)})")
         await Doom3.prepare(self, box, w, h, depth, env)
 
     def verify_driver(self, raw):
@@ -2997,8 +3010,8 @@ def run_stem(tid, res, depth, cfg):
 TITLES = {
     "cs16": lambda api=None: CS16(),
     "doom3": lambda api=None: Doom3Cleanroom() if api == "retrogl" else Doom3(),
-    "doom3v5": lambda api=None: (Doom3Cleanroom(exe="DOOM3_V5.exe") if api == "retrogl"
-                                 else Doom3(exe="DOOM3_V5.exe")),
+    "doom3v5": lambda api=None: (Doom3Cleanroom(exe="DOOM3_V5.exe", local_glide=(api == "allours"))
+                                 if api in ("retrogl", "allours") else Doom3(exe="DOOM3_V5.exe")),
     "quake3": lambda api=None: {"retrogl": Quake3Cleanroom, "allours": Quake3AllOurs}.get(api, Quake3)(),
     "quake2": lambda api=None: {"retrogl": Quake2Cleanroom, "allours": Quake2AllOurs}.get(api, Quake2)(),
     "glquake": lambda api=None: GLQuake(),

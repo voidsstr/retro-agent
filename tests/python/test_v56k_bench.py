@@ -3153,3 +3153,44 @@ def test_serious_sam_plays_a_named_demo_first_and_takes_the_copy_away():
     plain = b.TITLES["serioussam"]("opengl")
     assert plain.demo is None and plain.demo_copy is None
     assert plain.verify_mode("Started playing demo: Demos\\auto-demo0001.dem\n", 1024, 768, 32) is None
+
+
+def test_local_glide_variants_stage_beside_the_exe_and_plain_lanes_remove_strays(monkeypatch):
+    """The pixel-counter Glide (and any pinned h5 build) is staged beside the EXE -
+    DOOM 3's root, Serious Sam's Bin - where it shadows system32's for the system
+    ICD's import; a plain lane removes a stray copy instead of silently using it."""
+    import asyncio
+    b = _load("v56k_bench")
+    seen = []
+
+    async def fake_stage(box, root, want):
+        seen.append((root, want))
+        return "deadbeef" if want else None
+    monkeypatch.setattr(b, "_stage_local_glide", fake_stage)
+
+    class FakeBox:
+        async def download(self, path):
+            return None
+
+        async def upload(self, path, data):
+            pass
+
+        async def exec_(self, cmd, timeout=60):
+            return "ok"
+
+        async def text(self, cmd, timeout=60):
+            return "OK"
+
+    ss = b.TITLES["serioussam"]("opengl-quality+ours")
+    assert ss.local_glide and ss.tid.endswith("+ours")
+    asyncio.run(ss.prepare(FakeBox(), 1024, 768, 16, {}))
+    assert seen[-1] == (r"C:\Games\SeriousSamFirstEncounter\Bin", True)
+    assert "OUR h5 glide3x md5 deadbeef game-local in Bin" in ss.engine
+    plain = b.TITLES["serioussam"]("opengl")
+    asyncio.run(plain.prepare(FakeBox(), 1024, 768, 32, {}))
+    assert seen[-1] == (r"C:\Games\SeriousSamFirstEncounter\Bin", False)
+    with pytest.raises(SystemExit):
+        b.TITLES["serioussam"]("opengl+theirs")
+    d3 = b.TITLES["doom3v5"]("allours")
+    assert d3.local_glide and d3.tid == "doom3v5:allours"
+    assert not b.TITLES["doom3v5"]("retrogl").local_glide
