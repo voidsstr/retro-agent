@@ -436,6 +436,25 @@ class Q2ShotRetrogl(Q2Shot, bench.Quake2Cleanroom):
     """Quake II on OUR ICD (`quake2:retrogl`)."""
 
 
+class _AllOursShot:
+    """Mixin: after our ICD, OUR pinned h5 Glide (V56K_CLEANROOM_GLIDE) beside the exe - the
+    `quake3:allours` / `quake2:allours` rows - so a Glide build's A/B (an opt-in switch on vs off,
+    same DLL) can be checked frame for frame. amain() takes the copy away again (finally)."""
+
+    async def stage_icd(self, box):
+        ver = await super().stage_icd(box)
+        await bench._stage_local_glide(box, self.root, True)
+        return ver
+
+
+class Q3ShotAllOurs(_AllOursShot, Q3ShotRetrogl):
+    """Quake III on our ICD + our pinned h5 Glide, both game-local."""
+
+
+class Q2ShotAllOurs(_AllOursShot, Q2ShotRetrogl):
+    """Quake II on our ICD + our pinned h5 Glide, both game-local."""
+
+
 GAMES = {
     "quake3": lambda: Q3Shot(),
     "quake2": lambda: Q2Shot(),
@@ -449,6 +468,12 @@ GAMES_RETROGL = {
     "quake3": lambda: Q3ShotRetrogl(),
     "quake2": lambda: Q2ShotRetrogl(),
     "rtcw": lambda: RTCWShot(),
+}
+
+# --stack allours: our ICD AND our pinned h5 Glide game-local (Quake III, Quake II).
+GAMES_ALLOURS = {
+    "quake3": lambda: Q3ShotAllOurs(),
+    "quake2": lambda: Q2ShotAllOurs(),
 }
 
 AA_CONFIGS = (1, 3, 4, 6, 7, 8)
@@ -495,7 +520,7 @@ async def amain(a):
     outdir = Path(a.outdir) if a.outdir else (HERE / "results" / f"shots_{a.host}")
     outdir.mkdir(parents=True, exist_ok=True)
     key = await glide_key(a.host)
-    table = GAMES_RETROGL if a.stack == "retrogl" else GAMES
+    table = {"retrogl": GAMES_RETROGL, "allours": GAMES_ALLOURS}.get(a.stack, GAMES)
     games = [table[g]() for g in a.games]
     for g in games:
         g.jpeg = a.jpeg
@@ -581,6 +606,18 @@ async def amain(a):
     return 0
 
 
+async def amain_cleanup(a):
+    """amain, then take away every game-local Glide the allours stack staged - left behind, a
+    game-local glide3x.dll silently replaces the box's own Glide in normal play
+    (bench.unstage_local_glide), whatever the run did."""
+    try:
+        return await amain(a)
+    finally:
+        if bench.STAGED_LOCAL_GLIDE:
+            gone = await bench.unstage_local_glide(bench.Box(a.host))
+            log(f"removed the staged game-local Glide: {', '.join(gone) or 'nothing'}")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -590,7 +627,7 @@ def main():
     ap.add_argument("--res", default="1024x768",
                     help="comma list; each AA level is compared against the SAME "
                          "resolution - edge quality at a fixed resolution is the point")
-    ap.add_argument("--stack", choices=("retrogl", "retail"), default="retrogl",
+    ap.add_argument("--stack", choices=("retrogl", "allours", "retail"), default="retrogl",
                     help="retrogl = OUR ICD game-local, the lane the fps rows use (default); "
                          "retail = whatever r_glDriver the title's plain launcher names")
     ap.add_argument("--env", action="append", default=[], metavar="K=V",
@@ -616,7 +653,7 @@ def main():
     bad = [g for g in a.games if g not in GAMES]
     if bad:
         ap.error(f"unknown game(s) {bad}; have {sorted(GAMES)}")
-    raise SystemExit(asyncio.run(amain(a)))
+    raise SystemExit(asyncio.run(amain_cleanup(a)))
 
 
 if __name__ == "__main__":

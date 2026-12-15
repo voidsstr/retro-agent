@@ -309,3 +309,49 @@ def test_the_q3_repro_tool_never_force_kills_a_glide_game_first():
     body = src[src.index("async def main_async"):]
     assert "taskkill /f" not in body
     assert "await graceful_kill(box, t.proc)" in body
+
+
+def test_the_shots_allours_stack_stages_our_glide_and_always_takes_it_away():
+    """A Glide build's switch (the HSR culler, 2026-12-15) is checked frame for frame
+    with the SAME pinned DLL beside the game in both arms: v56k_shots --stack allours.
+    The copy must be removed at the end whatever happened, or it silently replaces
+    the box's own Glide in normal play."""
+    import asyncio
+    sh = _load("v56k_shots")
+    for g in ("quake3", "quake2"):
+        t = sh.GAMES_ALLOURS[g]()
+        assert isinstance(t, sh._AllOursShot)
+    calls = []
+
+    async def fake_stage(box, root, want):
+        calls.append(("stage", root, want))
+        sh.bench.STAGED_LOCAL_GLIDE.add(rf"{root}\glide3x.dll")
+
+    async def fake_unstage(box):
+        calls.append(("unstage",))
+        sh.bench.STAGED_LOCAL_GLIDE.clear()
+        return ["x"]
+
+    async def parent_stage(self, box):
+        return "0.1.91"
+    orig = (sh.bench._stage_local_glide, sh.bench.unstage_local_glide, sh.Q3ShotRetrogl.stage_icd)
+    try:
+        sh.bench._stage_local_glide, sh.bench.unstage_local_glide = fake_stage, fake_unstage
+        sh.Q3ShotRetrogl.stage_icd = parent_stage
+        t = sh.GAMES_ALLOURS["quake3"]()
+        assert asyncio.run(t.stage_icd(object())) == "0.1.91"
+        assert calls[-1] == ("stage", t.root, True)
+
+        async def boom(a):
+            raise RuntimeError("capture died")
+        orig_amain = sh.amain
+        sh.amain = boom
+        try:
+            with pytest.raises(RuntimeError):
+                asyncio.run(sh.amain_cleanup(type("A", (), {"host": "192.0.2.1"})()))
+        finally:
+            sh.amain = orig_amain
+        assert calls[-1] == ("unstage",), "the staged Glide goes even when the capture failed"
+    finally:
+        sh.bench._stage_local_glide, sh.bench.unstage_local_glide, sh.Q3ShotRetrogl.stage_icd = orig
+        sh.bench.STAGED_LOCAL_GLIDE.clear()
