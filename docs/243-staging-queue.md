@@ -63,6 +63,8 @@ Glide and Direct3D follows once the staging above is done.
 | DOS-IndyAtlantis | floppy build's manual stone-disk copy protection, no manual/CD build on the share | find the CD talkie build |
 | DOS-Heroes, DOS-Heroes2 | each needs its CD in the drive; the rip's crack file is absent | once DAEMON Tools is on .243 (user decision 2026-12-15), mount the disc image before the game - a Win98 DOS box sees Windows' virtual CD drive. Needs the images located |
 | DOS-CrusaderNoRemorse | reads its data from the drive letter in `crusader.cfg` | launcher `SUBST`s the title folder to that letter (SUBST is in `C:\WINDOWS\COMMAND`) - DOSBox has no SUBST, so prove it in the Win98 build VM |
+| DOS-Screamer2 (a racer) | STAGED but gated `no` for .243 in `scripts/gamegate/overrides.txt`: Hybrid's cracked `STARTH.EXE` hangs in real DOS and page-faults in a Win98 DOS box (W98BUILD, 2026-09-30); the retail `START0\STARTH.EXE` from the CD image plays its intro and title | once DAEMON Tools is on .243: stage the retail exe plus the CD image, mount it before the game, prove it in W98BUILD, then flip the override to `run` |
+| DOS-CommandConquer | the share's only build still asks for its CD with every data file in the folder; its own workaround is a fake-CD driver loaded before Windows | the DAEMON Tools mount route, with the GDI disc image located |
 
 Staged with caveats: DOS-Worms and DOS-Rayman need a CD-ROM drive LETTER (empty is fine - .243 has one,
 untested); DOS-UltimaUnderworld is real_dos + EMS (restarts into DOS); DOS-Daggerfall launches
