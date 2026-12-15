@@ -130,6 +130,23 @@ def bench_argv(cell, cfg, host, outdir, python=sys.executable):
 FPS_RE = re.compile(r"->\s+([0-9.]+)\s+fps")
 
 
+def load_cells(path):
+    """A cell list from JSON: [[name, title, "WxH", depth, [extra v56k_bench args]], ...].
+    Every title must get a warm-up before its first real cell (a cold first run
+    reads low), so a list whose first cell for a title is not *_warm is refused."""
+    cells = [tuple(c[:4]) + (list(c[4]) if len(c) > 4 else [],) for c in json.loads(Path(path).read_text())]
+    seen = set()
+    for name, title, res, depth, extra in cells:
+        if not re.fullmatch(r"\d+x\d+", str(res)) or int(depth) not in (16, 32):
+            raise ValueError(f"{name}: bad resolution/depth {res}/{depth}")
+        base = title.split(":")[0]
+        if base not in seen:
+            if not name.endswith("_warm"):
+                raise ValueError(f"{name}: the first {title} cell must be a *_warm warm-up")
+            seen.add(base)
+    return [(n, t, r, int(d), x) for n, t, r, d, x in cells]
+
+
 def parse_fps(text):
     """The last `-> N fps` line v56k_bench printed, or None."""
     m = FPS_RE.findall(text or "")
@@ -275,7 +292,9 @@ async def amain(a):
     outdir = Path(a.outdir)
     outdir.mkdir(parents=True, exist_ok=True)
     cfg = a.cfg
-    cells = DEFAULT_CELLS if not a.only else [c for c in DEFAULT_CELLS if c[0] in a.only]
+    cells = load_cells(a.cells_file) if a.cells_file else DEFAULT_CELLS
+    if a.only:
+        cells = [c for c in cells if c[0] in a.only]
     rec = {"host": a.host, "cfg": cfg, "label": LABEL.get(cfg), "started": datetime.now().isoformat(timespec="seconds"),
            "cells": [], "shots": None, "stopped": None}
     plan = [" ".join(bench_argv(c, cfg, a.host, outdir)[1:]) for c in cells]
@@ -371,7 +390,7 @@ async def amain(a):
         if not a.no_shots:
             shot_dir = outdir / "shots"
             argv = [sys.executable, str(HERE / "v56k_shots.py"), "--host", a.host, "--configs", str(cfg),
-                    "--games", DEFAULT_SHOTS["games"], "--res", DEFAULT_SHOTS["res"],
+                    "--games", a.shots_games or DEFAULT_SHOTS["games"], "--res", DEFAULT_SHOTS["res"],
                     "--depth", str(DEFAULT_SHOTS["depth"]), "--no-reboot", "--outdir", str(shot_dir)]
             log(f"  shots: {' '.join(argv[2:])}")
             try:
@@ -419,6 +438,9 @@ def main():
     ap.add_argument("--settle", type=int, default=150)
     ap.add_argument("--cell-timeout", type=int, default=1500)
     ap.add_argument("--only", default="", help="comma list of cell names")
+    ap.add_argument("--cells-file", default=None,
+                    help="JSON cell list instead of DEFAULT_CELLS: [[name, title, WxH, depth, [extra args]], ...]")
+    ap.add_argument("--shots-games", default=None, help="override the shot games (comma list), e.g. quake2")
     ap.add_argument("--no-shots", action="store_true")
     ap.add_argument("--allow-suspect", action="store_true")
     ap.add_argument("--dry-run", action="store_true")

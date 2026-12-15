@@ -183,3 +183,20 @@ def test_the_cleanroom_lanes_name_the_glide_from_its_bytes():
         body = body[:body.index("\nclass ", 10)]
         assert "over AmigaMerlin glide3x" not in body, lane
         assert "glide_label(box" in body, lane
+
+
+def test_a_cell_file_must_warm_every_title_first(rnd, tmp_path):
+    """A second, shorter AA pass takes its own cell list - and the warm-up rule
+    holds for it too: a cold first run reads low."""
+    import json as _j
+    good = tmp_path / "good.json"
+    good.write_text(_j.dumps([["q2_warm", "quake2:retrogl", "1024x768", 16, ["--env", "RETROGL_COLORBITS=16"]],
+                              ["q2_1024x16", "quake2:retrogl", "1024x768", 16, ["--env", "RETROGL_COLORBITS=16"]]]))
+    cells = rnd.load_cells(good)
+    assert cells[1][4] == ["--env", "RETROGL_COLORBITS=16"]
+    argv = rnd.bench_argv(cells[1], 7, "h", "/x")
+    assert argv[-4:-2] == ["--env", "RETROGL_COLORBITS=16"] or "RETROGL_COLORBITS=16" in argv
+    bad = tmp_path / "bad.json"
+    bad.write_text(_j.dumps([["q2_1024x16", "quake2:retrogl", "1024x768", 16, []]]))
+    with pytest.raises(ValueError):
+        rnd.load_cells(bad)
