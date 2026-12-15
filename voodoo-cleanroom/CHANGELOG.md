@@ -12,7 +12,7 @@ injected into `GL_RENDERER` so logs and benchmarks self-document. The stamp is
 specpicks DB (`retro_benchmark_runs`) carries a `driver_stack` JSON naming the
 exact composition of all three layers, and `driver_version` = the ICD version.
 
-## 0.1.92 — `RETROGL_TEXCOMPRESS=force`: a plain RGB/RGBA texture is stored as FXT1 too, except while the game updates it in place (2026-12-15, opt-in, NOT yet run on hardware; review fix the same day: a reload is not an update in place)
+## 0.1.92 — `RETROGL_TEXCOMPRESS=force`: a plain RGB/RGBA texture is stored as FXT1 too, except while the game updates it in place (2026-12-15, opt-in; review fix the same day: a reload is not an update in place; measured on `.124` the same day: +9 to +31 % without AA)
 
 **Why.** On this card anti-aliasing multiplies the memory traffic per pixel, and
 FXT1 textures cut it. Quake III's own compressed request (stored as FXT1 since
@@ -286,7 +286,19 @@ also not on master yet. Recorded, not built.
   built the same way (and as `3200a5f`, compared line for line without the
   line numbers).
 
-**Hardware A/B (operator).** NOT yet run on hardware.
+**Hardware A/B (2026-12-15, `.124`, e51a87e9, 4 chips no AA, one clean boot, the same DLL in every
+cell - `vcr-kmd/evidence/perf_1215/forcefxt1/`).** Unset against `force`:
+- Quake II 1024x768x32 174.3 / 174.2 -> **190.6** (+9.4 %); real 16-bit (`RETROGL_COLOR16=1`) 219.5 -> 225.1
+  (+2.6 %); 1600x1200x32 88.5 -> **104.5** (+18.1 %).
+- Quake III 1024x768x32 uncompressed 121.6 -> **134.8** (+10.9 %) - above even the game's own S3TC
+  request (133.2): force also reaches the lightmaps; 1600x1200x32 54.3 -> **70.9** (+30.6 %).
+- Image: 35.4 dB PSNR on Quake II's (deterministic) demo-end frame, 0.19 % of pixels moved by more
+  than 24 levels; lightmaps slightly blotchier, texture detail slightly softer, HUD intact.
+- Under AA: `force_cfg6_2x/`, `force_cfg7_4x/` (see that folder's README).
+Still open from the plan below: a second map load in one Quake II session, Counter-Strike 1.6 and UT
+(OpenGL).
+
+Original operator plan:
 - Install it as the system ICD and as the Quake II / Quake III `retrogl.dll`.
   With `RETROGL_TEXCOMPRESS=force`, `C:\retrogl.log` should show the force
   `texcompress:` line, the first forced level, and (Quake II) the
@@ -470,7 +482,13 @@ whether a switch did anything.
 - No new compiler warning: 284 warnings, the same 81 distinct ones the
   `d10bcc6` and `eda63f9` sources give built the same way.
 
-**Hardware A/B (operator).** NOT yet run on hardware.
+**Hardware (2026-12-15, `.124`, ecfe084e).** Run as the deployed ICD (game-local and system): Quake
+III 1024x768x32 121.8 fps uncompressed and 133.7 with `r_ext_compressed_textures 1` in a clean boot;
+in ONE boot against 0.1.89: 147.4 vs 147.6 (640x480x32) and 122.1 vs 122.1 (1024x768x32); Quake II
+real 16-bit 219.7, 32-bit 174.3; Serious Sam TSE 43.5; RtCW 68.2 (`perf_1215/aa_rounds/icd091_cfg5`,
+`icd_ab_089`, `icd_ab_091`). The fork's master is 841ae17 since then.
+
+Original operator plan:
 - Quake III 1024x768x32 should read as 0.1.89 did (109.7 uncompressed, 116.7
   with `r_ext_compressed_textures 1`): its paths are unchanged.
 - Read the `statetex:` / `texcompress:` / `color16:` lines in `C:\retrogl.log`,
@@ -503,7 +521,7 @@ Tests (run against a `retro3dfx-091` clone):
 - 0.1.90's `tests/native/test_icd_color16.c` and
   `tests/python/test_icd_color16_source.py`, unchanged, pass against the merge.
 
-## 0.1.90 — `RETROGL_COLOR16=1`: a game on a 16-bit display gets a 16-bit colour buffer, as on the period ICDs (2026-12-15, opt-in, NOT yet run on hardware)
+## 0.1.90 — `RETROGL_COLOR16=1`: a game on a 16-bit display gets a 16-bit colour buffer, as on the period ICDs (2026-12-15, opt-in; measured on `.124` the same day: real 16-bit Quake II 219.8 vs 174.2 fps 32-bit at 1024x768, +32-53 % under AA - `perf_1215/aa_rounds/passB_*`)
 
 **What Quake II's "16-bit" rows really ran.** Quake II's `ref_gl` (3.20, and
 every engine built on it) asks every ICD for one fixed pixel format: 24-bit
