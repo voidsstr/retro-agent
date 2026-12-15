@@ -1274,12 +1274,25 @@ class Doom3:
         return {"frames": int(m.group(1)), "seconds": float(m.group(2)), "avg_fps": float(m.group(3))}
 
     def verify_mode(self, raw, w, h, depth):
+        """gfxInfo prints `MODE: <r_mode>, W x H fullscreen` from the mode the
+        renderer really opened (its r_mode field shows 3 after execMachineSpec;
+        the size is what counts), and `PIXELFORMAT: color(32-bits) ...`."""
+        modes = re.findall(r"MODE:\s*-?\d+,\s*(\d+)\s*x\s*(\d+)", raw)
+        if not modes:
+            return "no gfxInfo 'MODE:' line in the log"
+        mw, mh = map(int, modes[-1])
+        if (mw, mh) != (w, h):
+            return f"asked {w}x{h}, the demo ran at {mw}x{mh}"
+        pf = re.findall(r"PIXELFORMAT:\s*color\((\d+)-bits\)", raw)
+        if pf and int(pf[-1]) != depth:
+            return f"asked {depth}-bit colour, the engine got {pf[-1]}-bit"
         return None
 
     def attribution(self, raw):
         out = {}
         for key, pat in (("gl_renderer", r"GL_RENDERER:\s*(.+)"), ("gl_vendor", r"GL_VENDOR:\s*(.+)"),
-                         ("gl_version", r"GL_VERSION:\s*(.+)")):
+                         ("gl_version", r"GL_VERSION:\s*(.+)"), ("mode_line", r"(MODE:\s*.+)"),
+                         ("pixelformat", r"(PIXELFORMAT:\s*.+)")):
             hits = re.findall(pat, raw)
             if hits:
                 out[key] = hits[-1].strip()

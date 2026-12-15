@@ -3091,3 +3091,17 @@ def test_every_launch_pins_the_icds_texture_storage(bench):
     assert am.index("env.update(a.env)") < am.index("g.capture(")
     repro = (REPO / "scripts" / "benchmarks" / "v56k_repro_q3.py").read_text()
     assert "env = bench_env(cfg)" in repro and "from v56k_bench import" in repro
+
+
+def test_doom3_checks_the_mode_gfxinfo_reports():
+    """The first DOOM3_V5 cell with gfxInfo printed `MODE: 3, 800 x 600 fullscreen`
+    (r_mode reads 3 after execMachineSpec; the size is the opened mode) and
+    `PIXELFORMAT: color(32-bits) Z(24-bit) stencil(8-bits)`."""
+    b = _load("v56k_bench")
+    d = b.Doom3()
+    ok = "MODE: 3, 800 x 600 fullscreen hz:N/A\nPIXELFORMAT: color(32-bits) Z(24-bit) stencil(8-bits)\n"
+    assert d.verify_mode(ok, 800, 600, 32) is None
+    assert "ran at 800x600" in d.verify_mode(ok, 1024, 768, 32)
+    assert "no gfxInfo" in d.verify_mode("x\n", 800, 600, 32)
+    assert "16-bit" in d.verify_mode(ok.replace("color(32-bits)", "color(16-bits)"), 800, 600, 32)
+    assert d.attribution(ok)["pixelformat"].startswith("PIXELFORMAT: color(32-bits)")
