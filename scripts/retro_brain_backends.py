@@ -42,6 +42,8 @@ logged at ERROR and the Claude-only default is used instead):
     mark_answered(backend)            -> None           (it answered: forget the silence)
     cfg.names_auto(requested_id)      -> bool           (it names an auto entry - the shape
                                                          only; the bridge's reply label)
+    fold_id(text)                     -> str            (an id as it is compared: ASCII
+                                                         letters lower-cased)
     read_key_file(path)               -> (key, problem) (an openai backend's bearer key)
     Registry(path=None).current()     -> BackendConfig  (re-reads the file when it changes)
 
@@ -94,18 +96,26 @@ per name + digest), keeping only a model whose "capabilities" include "tools"
 and not "embedding" - the brain needs tool calls. An Ollama too old to report
 capabilities keeps every model (logged once). "include"/"exclude" are lists of
 fnmatch patterns on the model name (include also orders the rows: by the first
-pattern a model matches, then by name), "max_models" caps the rows (30). A
-row's id is "<entry id>:<model>" - a name that cannot form a valid id is
-skipped with one log line, never mangled into another model. A server that
+pattern a model matches, then by name, case aside), "max_models" caps the rows
+(30). A row's id is "<entry id>:<model>" with the model's name LOWER-CASED -
+the site, the bridge and the daemon take lower-case ids only - while its label
+and every request to the server keep the name exactly as /api/tags lists it
+("rtx5090:qwen3:4b-instruct-2507-q4_k_m" is qwen3:4b-instruct-2507-q4_K_M).
+Two names that differ only in case would share one id: only one is offered
+(the name already in lower case, else the first listed), and that is logged
+once. A name that cannot form a valid id even so (too long, or "@" / "+") is
+skipped with one log line, never mangled into another model's id. A server that
 does not answer, or offers no tool-capable model, is ONE placeholder row
 (id = the entry's id, available false). Such an entry cannot be the default.
 
     {"id": "rtx5090", "kind": "ollama", "label": "RTX 5090", "group": "rtx5090",
      "groupLabel": "RTX 5090", "url": "http://127.0.0.1:11434", "models": "auto"}
 
-A request names one of its models as "rtx5090:<model>": it resolves only to a
-model on the entry's current list (re-read once on a miss), so a requested id
-can never reach a model, URL or path the server did not list. While the server
+A request names one of its models as "rtx5090:<model>", in any case (a
+requested id is compared with its ASCII letters lower-cased - fold_id - so the
+name typed as listed works too): it resolves only to a model on the entry's
+current list (re-read once on a miss), so a requested id can never reach a
+model, URL or path the server did not list. While the server
 is down, a model on its last list still resolves (and the fallback answers);
 anything else naming the entry - its placeholder, or a model never seen - never
 reaches the server at all: the brain answers with the fallback (or the
@@ -134,6 +144,7 @@ import re
 import socket
 import ssl
 import stat
+import string
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -149,6 +160,7 @@ ENV_PATH = "RETRO_BRAIN_BACKENDS"      # path of backends.json
 ENV_DEFAULT = "RETRO_BRAIN_BACKEND"    # overrides "default"
 
 ID_RE = re.compile(r"[a-z0-9:._/-]{1,80}")
+_ASCII_FOLD = str.maketrans(string.ascii_uppercase, string.ascii_lowercase)
 KINDS = ("claude", "ollama", "openai")
 LOCAL_KINDS = ("ollama", "openai")     # answered by retro_brain_ollama.py, not the Agent SDK
 _MODEL_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:/@+-]{0,159}")
@@ -185,6 +197,19 @@ CAPS_CACHE_MAX = 4096
 
 class ConfigError(ValueError):
     """backends.json says something this module will not guess about."""
+
+
+def fold_id(text):
+    """`text` the way a backend id is compared: ASCII letters lower-cased and
+    nothing else touched (one character for one, so offsets still line up).
+
+    Every id is lower case - a configured one by ID_RE, an auto entry's row by
+    AutoModels.row_id, which lower-cases its model's name because the site, the
+    bridge and the daemon take nothing else - so a request in any case names the
+    same backend. Not str.lower(): that also folds some non-ASCII letters INTO
+    ASCII (U+212A KELVIN SIGN -> "k"), so a request no client can send would
+    name a model."""
+    return text.translate(_ASCII_FOLD)
 
 
 @dataclass(frozen=True)
@@ -298,7 +323,8 @@ CLAUDE = Backend(id="claude", kind="claude", label="Claude")
 class AutoModels:
     """An ollama entry with "models": "auto": its rows are the server's
     tool-capable models, read live (auto_models). It is not itself a backend:
-    each of its models answers as backend_for(model), id "<entry id>:<model>"."""
+    each of its models answers as backend_for(model), id "<entry id>:<model>"
+    with the model's name lower-cased (row_id)."""
     id: str
     label: str
     url: str
@@ -327,17 +353,24 @@ class AutoModels:
         return self.group_label or self.label
 
     def row_id(self, model):
-        return f"{self.id}:{model}"
+        """"<entry id>:<model>" with the model's name lower-cased (fold_id): the
+        site takes lower-case ids only (2026-12-15: qwen3:4b-instruct-2507-q4_K_M
+        and openbmb/minicpm5-2b:q4_K_M were never offered). The row's label and
+        every request to the server keep the name as listed (backend_for)."""
+        return f"{self.id}:{fold_id(model)}"
 
     def model_ok(self, model):
         """Could `model` be one of this entry's rows? The name's SHAPE only (an
-        Ollama model name that also forms a valid "<entry id>:<model>" id) -
-        nothing is read; a name that fails this is never offered and never routed."""
+        Ollama model name that also forms a valid "<entry id>:<model>" id once
+        lower-cased) - nothing is read; a name that fails this is never offered
+        and never routed."""
         return (isinstance(model, str) and bool(_MODEL_RE.fullmatch(model))
                 and bool(ID_RE.fullmatch(self.row_id(model))))
 
     def backend_for(self, model):
-        """The Backend that answers with `model`, one of this entry's models."""
+        """The Backend that answers with `model`, one of this entry's models, named
+        EXACTLY as the server lists it: that name goes into every API call and the
+        label; only the id lower-cases it."""
         return Backend(id=self.row_id(model), kind="ollama", label=model, url=self.url,
                        model=model, settings=self.settings, group=self.group_id,
                        group_label=self.group_name, entry=self.id)
@@ -411,9 +444,13 @@ class BackendConfig:
     entries: tuple = ()        # every entry in config order (() = just `backends`)
 
     def get(self, backend_id):
-        """The FIXED backend with this id, or None (an auto entry's model: resolve())."""
+        """The FIXED backend with this id, in any case (fold_id), or None (an auto
+        entry's model: resolve())."""
+        if not isinstance(backend_id, str):
+            return None
+        want = fold_id(backend_id)
         for b in self.backends:
-            if b.id == backend_id:
+            if b.id == want:
                 return b
         return None
 
@@ -427,24 +464,27 @@ class BackendConfig:
 
     def auto_entry_for(self, requested):
         """-> (auto entry, model) for "<entry id>:<model>", (entry, None) for the
-        entry's own id (its placeholder), else (None, None). Ids never overlap
-        (parse_config refuses an id that starts with an auto entry's "<id>:")."""
+        entry's own id (its placeholder), else (None, None). Any case: `model` is
+        the id's model part lower-cased (fold_id) - the listed name it stands for
+        is found case-insensitively (_listed_as). Ids never overlap (parse_config
+        refuses an id that starts with an auto entry's "<id>:")."""
         if not isinstance(requested, str):
             return None, None
+        want = fold_id(requested)
         for a in self.auto:
-            if requested == a.id:
+            if want == a.id:
                 return a, None
-            if requested.startswith(a.id + ":"):
-                return a, requested[len(a.id) + 1:]
+            if want.startswith(a.id + ":"):
+                return a, want[len(a.id) + 1:]
         return None, None
 
     def names_auto(self, requested):
         """True when `requested` names an auto entry: its own id (the placeholder)
         or "<entry id>:<model>" with a model name its list COULD hold - the shape
-        only, nothing is read. The web bridge labels such a reply with the id
-        itself, whatever its own (separate, possibly stale) cache says: the brain
-        sends a note naming the backend that answers whenever it is not that one,
-        and says nothing when it is."""
+        only, in any case, nothing is read. The web bridge labels such a reply with
+        the id itself, whatever its own (separate, possibly stale) cache says: the
+        brain sends a note naming the backend that answers whenever it is not that
+        one, and says nothing when it is."""
         entry, model = self.auto_entry_for(requested)
         return entry is not None and (model is None or entry.model_ok(model))
 
@@ -468,7 +508,9 @@ class BackendConfig:
         it is on the entry's current list (refresh=True re-reads a cached list
         once when the model is not on it; refresh=False never touches the
         network); while the server is down, a model on its last list still
-        resolves, and the fallback rules then apply. Never raises."""
+        resolves, and the fallback rules then apply. Either is matched in any
+        case (fold_id): the backend's id is the lower-case one, its model the
+        name exactly as listed. Never raises."""
         want = requested.strip() if isinstance(requested, str) else ""
         if not want:
             return Resolution()
@@ -496,9 +538,11 @@ class BackendConfig:
         an auto entry is its first listed model (the list's order: "include"
         patterns, then name) - or, with no model listed, the entry's own id, its
         placeholder, which resolve() turns into the fallback with a note.
-        refresh=False never touches the network. Never raises."""
+        The group is matched in any case, like an id. refresh=False never
+        touches the network. Never raises."""
         if not isinstance(group, str) or not group:
             return ""
+        group = fold_id(group)
         for e in self.all_entries:
             if e.group_id != group:
                 continue
@@ -1606,6 +1650,40 @@ def _capabilities(url, cands, fetch, timeout, ttl):
     return out
 
 
+def _listed_as(names, model):
+    """The name in `names` (as the server lists them) that `model` - a requested
+    id's model part, in any case - stands for, or None. Names that differ only in
+    case are one id: the one already in lower case wins, else the first listed.
+    An entry's offered list holds one name per id (_one_per_id makes the same
+    choice); its unchecked list may hold both."""
+    want = fold_id(model)
+    hits = [n for n in names if fold_id(n) == want]
+    if not hits:
+        return None
+    return want if want in hits else hits[0]
+
+
+def _one_per_id(entry, names):
+    """`names` (in the server's order) with ONE name per row id. Two names that
+    differ only in case would share "<entry>:<name lower-cased>"; offering both
+    would give the site two rows with one id and route that id to either. The
+    name already in lower case is kept, else the first listed (_listed_as), and
+    the clash is logged once."""
+    by_id = {}
+    for n in names:
+        by_id.setdefault(fold_id(n), []).append(n)
+    out = []
+    for key, same in by_id.items():
+        kept = _listed_as(same, key)
+        if len(same) > 1:
+            _log_once(("case", entry.id, tuple(sorted(same))), logging.WARNING,
+                      "%s: the models %s on %s differ only in case and would share the id %r "
+                      "- offering %r only", entry.id, ", ".join(repr(n) for n in same),
+                      entry.server, entry.row_id(kept), kept)
+        out.append(kept)
+    return out
+
+
 def _expand(entry, tags, fetch, timeout, ttl):
     """-> (models, unchecked, why none): what `entry` offers from one /api/tags list."""
     server = entry.server
@@ -1614,8 +1692,8 @@ def _expand(entry, tags, fetch, timeout, ttl):
         if not entry.model_ok(name):
             _log_once(("name", entry.id, name), logging.WARNING,
                       "%s: the model %r on %s is not offered - %r is not a valid backend id "
-                      "(a-z 0-9 : . _ / -, at most 80 characters)", entry.id, name[:100], server,
-                      entry.row_id(name)[:120])
+                      "(a-z 0-9 : . _ / -, at most 80 characters, the name lower-cased)",
+                      entry.id, name[:100], server, entry.row_id(name)[:120])
             continue
         if entry.include and not any(fnmatchcase(name, p) for p in entry.include):
             filtered += 1
@@ -1638,13 +1716,15 @@ def _expand(entry, tags, fetch, timeout, ttl):
         _log_once(("old", entry.url), logging.WARNING,
                   "Ollama on %s does not say what its models can do (older than 0.6?) - "
                   "offering them without checking that they can use tools", server)
+    keep = _one_per_id(entry, keep)
+    # by name as the ids read (case aside), the listed name last only to make it total
     if entry.include:
         def rank(n):
             first = next((i for i, p in enumerate(entry.include) if fnmatchcase(n, p)), 0)
-            return first, _natural(n)
+            return first, _natural(fold_id(n)), n
     else:
         def rank(n):
-            return 0, _natural(n)
+            return 0, _natural(fold_id(n)), n
     keep.sort(key=rank)
     if len(keep) > entry.max_models:
         _log_once(("cap", entry.id, len(keep), entry.max_models), logging.INFO,
@@ -1724,23 +1804,28 @@ def _why_no_model(al):
 
 
 def _resolve_auto(entry, model, refresh, timeout, ttl):
-    """BackendConfig.resolve() for an id naming `entry` (model None = the entry itself)."""
+    """BackendConfig.resolve() for an id naming `entry` (model None = the entry
+    itself). `model` is matched against the list in any case, and the backend
+    answers with the name exactly as listed (_listed_as)."""
     if model is None:
         return Resolution(entry=entry, reason=_why_no_model(
             auto_models(entry, timeout, ttl, cached_only=not refresh)))
     if not entry.model_ok(model):
         return Resolution()
     al = auto_models(entry, timeout, ttl, cached_only=not refresh)
-    if al is not None and model in al.models:
-        return Resolution(backend=entry.backend_for(model))
+    name = _listed_as(al.models, model) if al is not None else None
+    if name is not None:
+        return Resolution(backend=entry.backend_for(name))
     if refresh and al is not None and al.ok:
         al = auto_models(entry, timeout, ttl, force=True)       # once: the list may be old
-        if model in al.models:
-            return Resolution(backend=entry.backend_for(model))
+        name = _listed_as(al.models, model)
+        if name is not None:
+            return Resolution(backend=entry.backend_for(name))
     if al is None:
         return Resolution(entry=entry, reason="its models have not been listed yet")
-    if model in al.unchecked:
-        return Resolution(entry=entry, reason=f"what {model} can do could not be read")
+    name = _listed_as(al.unchecked, model)
+    if name is not None:
+        return Resolution(entry=entry, reason=f"what {name} can do could not be read")
     if al.ok:
         return Resolution()        # the server answered and does not offer it: not configured
     return Resolution(entry=entry, reason=al.reason)
@@ -1785,7 +1870,8 @@ def describe_for_site(cfg=None, probe=True, timeout=PROBE_TIMEOUT_S, ttl=PROBE_T
     without touching the network.
 
     An entry with "models": "auto" is one row per tool-capable model it offers
-    (id "<entry>:<model>", label and model = the model's name, with its group),
+    (id "<entry>:<model>" with the name lower-cased, label and model = the
+    model's name as listed, with its group),
     or ONE placeholder row (id = the entry's id, label = its group label,
     reachable False) when the server does not answer or offers none. A fixed
     entry carries "group"/"groupLabel" only when the config names them (the
@@ -1854,6 +1940,6 @@ __all__ = [
     "ollama_reachable", "openai_reachable", "backend_available", "mark_unavailable",
     "mark_answered", "silent_level", "read_key_file", "clear_probe_cache", "claude_only",
     "host_of", "AutoModels", "AutoList", "Resolution", "auto_models", "GROUP_RE",
-    "AUTO_MAX_MODELS",
+    "AUTO_MAX_MODELS", "fold_id",
 ]
 

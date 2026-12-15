@@ -1179,6 +1179,106 @@ def test_the_backend_view_offers_spark_the_5090s_models_live_and_claude(tmp_path
     assert view.effective("rtx5090:llava:7b") == "rtx5090:llava:7b"
 
 
+# The host's two models with upper case in their names (2026-12-15). The bridge logged
+# for each, at every start: "rtx5090: the model 'openbmb/minicpm5-2b:q4_K_M' on <host>
+# is not offered - 'rtx5090:openbmb/minicpm5-2b:q4_K_M' is not a valid backend id".
+UPPER_MODELS = ("qwen3:4b-instruct-2507-q4_K_M", "openbmb/minicpm5-2b:q4_K_M")
+
+
+def test_a_model_with_upper_case_in_its_name_reaches_the_site_under_a_lower_case_id(tmp_path,
+                                                                                    caplog):
+    """The site takes lower-case ids only (brain.ts BACKEND_ID_RE, and it refuses the
+    WHOLE poll for one bad row), and so do the bridge and the daemon - so the id
+    lower-cases the name, never the alphabet widened. The row keeps the real name
+    as its label and model, and the poll still passes the site's own validator."""
+    path = tmp_path / "backends.json"
+    with FakeOllama([], models=["qwen3:14b", *UPPER_MODELS]) as gpu:
+        path.write_text(json.dumps(_three_groups(gpu.url)))
+        wb.backends.clear_probe_cache()
+        view = wb.BackendsView(registry=wb.backends.Registry(path=path), probe=True)
+        with caplog.at_level(logging.WARNING):
+            run(view.refresh())
+        shows = sorted(gpu.shows)
+    group5090 = {"kind": "ollama", "group": "rtx5090", "groupLabel": "RTX 5090", "available": True}
+    assert view.rows[1:-1] == [
+        {"id": "rtx5090:openbmb/minicpm5-2b:q4_k_m", "label": "openbmb/minicpm5-2b:q4_K_M",
+         "model": "openbmb/minicpm5-2b:q4_K_M", **group5090},
+        {"id": "rtx5090:qwen3:4b-instruct-2507-q4_k_m", "label": "qwen3:4b-instruct-2507-q4_K_M",
+         "model": "qwen3:4b-instruct-2507-q4_K_M", **group5090},
+        {"id": "rtx5090:qwen3:14b", "label": "qwen3:14b", "model": "qwen3:14b", **group5090}]
+    assert site_contract.problem({"backends": view.rows, "defaultBackend": view.default_id}) == ""
+    assert shows == sorted(["qwen3:14b", *UPPER_MODELS]), "the server is asked by the real name"
+    assert not [r for r in caplog.records if "not offered" in r.getMessage()
+                or "cannot be offered to the site" in r.getMessage()], caplog.text
+    for bid in ("rtx5090:qwen3:4b-instruct-2507-q4_k_m", "rtx5090:openbmb/minicpm5-2b:q4_k_m"):
+        assert wb.SITE_ID_RE.fullmatch(bid) and wb.SITE_BACKEND_RE.fullmatch(bid)
+        assert view.effective(bid) == bid, "a reply from that model is labelled with its row's id"
+    # what the registry hands over is passed through as is - nothing re-cased, nothing dropped
+    raw = wb.backends.describe_for_site(view.cfg, probe=False)
+    out, default = wb.site_backends(raw, view.cfg.default_id)
+    assert [r["id"] for r in out] == [r["id"] for r in view.rows] and default == "spark-deepseek"
+
+
+def test_a_5090_model_with_upper_case_in_its_name_answers_a_site_chat(tmp_path, monkeypatch):
+    """The real brain and the real bridge: a chat set to "rtx5090:<name lower-cased>"
+    - the only form the site can send - is answered by that model, asked for by the
+    name EXACTLY as the server lists it, with no "not configured" note, and every
+    update is labelled with the row's id."""
+    async def behave(account, prompt, client):
+        return answer(mod.sdk, "claude here\n")
+
+    mod = load_brain(tmp_path, monkeypatch, behave, tag="upper5090")
+    assert mod.write_features()
+    monkeypatch.setenv("RETRO_BRAIN_OLLAMA_STATE", str(tmp_path / "ollama-state"))
+    monkeypatch.setenv("RETRO_BRAIN_WEB_STATE", str(tmp_path / "web-state"))
+    ollama_mod = load_module(monkeypatch, "retro_brain_ollama_upper5090_t",
+                             REPO / "scripts" / "retro_brain_ollama.py")
+    path = tmp_path / "backends.json"
+
+    async def go(site, gpu):
+        path.write_text(json.dumps(_three_groups(gpu.url)))
+        reg = mod.backends.Registry(path, check_every_s=0)
+        mod.BACKENDS = reg
+        mod.backends.clear_probe_cache()
+        sessions, accounts, pool = (mod.SessionStore(mod.SESSIONS_FILE), mod.AccountManager(),
+                                    mod.SessionPool())
+        router = mod.BackendRouter(reg, (sessions, accounts, pool), ollama_module=ollama_mod)
+        brain = mod.Brain(accounts, sessions, pool, router=router)
+
+        async def brain_loop():
+            while True:
+                mod.beat()
+                brain.dispatch()
+                await asyncio.sleep(0.01)
+        loop_task = asyncio.create_task(brain_loop())
+        wb.backends.clear_probe_cache()
+        bridge = make_bridge(tmp_path, site.url, root=mod.ROOT, backends_json=path,
+                             probe_backends=True)
+        try:
+            return await drive(bridge, None, lambda: {7, 8} <= set(site.final), timeout=30)
+        finally:
+            loop_task.cancel()
+            for t in brain.tasks.values():
+                t.cancel()
+
+    with FakeOllama([ollama_answer("The 5090 answered."), ollama_answer("The 5090 answered.")],
+                    models=["qwen3:14b", *UPPER_MODELS]) as gpu, FakeSite() as site:
+        site.add(backend="rtx5090:qwen3:4b-instruct-2507-q4_k_m")
+        site.add(replyId=8, userMessageId=1002, chatId=43,
+                 backend="rtx5090:openbmb/minicpm5-2b:q4_k_m")
+        assert run(go(site, gpu), timeout=60)
+        asked = sorted(r["model"] for r in gpu.requests)
+        offered = [r["id"] for r in site.polls[-1]["backends"]]
+    assert asked == sorted(UPPER_MODELS), "each chat asked the server for the listed name"
+    assert offered == ["spark-deepseek", "rtx5090:openbmb/minicpm5-2b:q4_k_m",
+                       "rtx5090:qwen3:4b-instruct-2507-q4_k_m", "rtx5090:qwen3:14b", "claude"]
+    for rid, bid in ((7, "rtx5090:qwen3:4b-instruct-2507-q4_k_m"),
+                     (8, "rtx5090:openbmb/minicpm5-2b:q4_k_m")):
+        assert site.final[rid] == {"state": "done", "backend": bid,
+                                   "content": "The 5090 answered.", "statusLine": ""}, rid
+        assert all(p["backend"] == bid for p in site.replies(rid)), "never another label"
+
+
 def test_a_5090_reply_carries_its_full_id_and_the_placeholders_carries_claude(tmp_path,
                                                                              monkeypatch):
     """The real brain (stub SDK) and the real bridge, the 5090 a fake Ollama, the

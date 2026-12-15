@@ -240,6 +240,25 @@ def test_selection_uses_a_configured_request_else_the_default(B, tmp_path):
         assert B.backend_for(asked, cfg).id == "claude", asked
 
 
+def test_a_request_names_a_backend_in_any_case_and_every_id_stays_lower_case(B, tmp_path):
+    """Every id is lower case - a configured one by ID_RE (an upper-case one breaks
+    the file), an auto entry's model by row_id - so a REQUEST is compared with its
+    ASCII letters lower-cased (fold_id): "SPARK" is spark. Nothing but ASCII folds,
+    so a request no client can send (U+212A KELVIN SIGN, which str.lower() turns
+    into "k") names nothing."""
+    cfg = B.load_config(write(tmp_path, {"backends": [CLAUDE, ollama()]}))
+    for asked in ("spark", "SPARK", " Spark ", "sPaRk"):
+        assert B.backend_for(asked, cfg).id == "spark", asked
+        assert cfg.resolve(asked).backend is cfg.get("spark"), asked
+    assert cfg.get("CLAUDE") is cfg.get("claude") is cfg.select("Claude")
+    assert cfg.get(None) is None and cfg.get(7) is None and cfg.get("sparkK") is None
+    assert B.fold_id("RTX5090:Qwen3:4B-Q4_K_M") == "rtx5090:qwen3:4b-q4_k_m"
+    for odd in ("K", "İ", "Ümlaut"):
+        assert B.fold_id(odd) == odd and len(B.fold_id(odd)) == len(odd), odd
+    with pytest.raises(B.ConfigError):
+        B.parse_config({"backends": [CLAUDE, ollama("Spark")]})
+
+
 def test_the_env_override_moves_the_default(B, tmp_path, monkeypatch, caplog):
     p = write(tmp_path, {"backends": [CLAUDE, ollama()]})
     monkeypatch.setenv("RETRO_BRAIN_BACKEND", "spark")

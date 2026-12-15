@@ -586,12 +586,21 @@ for a group with several rows, and a status dot from each row's `available`:
   reachability check (60 s); one bridge pass reads `/api/tags` once per server.
 - **A row** is `{id: "<entry id>:<model>", label: <model>, model: <model>, kind:
   "ollama", group, groupLabel}` - e.g. `rtx5090:qwen3:14b`,
-  `rtx5090:openbmb/minicpm-v4.5:latest`. A model whose name cannot form a valid
-  id (upper case - `qwen3:4b-instruct-2507-q4_K_M`, `openbmb/minicpm5-2b:q4_K_M`
-  on the host today - or too long, or other characters) is **skipped with one
-  log line, never mangled** into a different id. The entry's own id must leave
-  room (at most 60 characters) and, without a `group`, be a valid group itself;
-  no other entry's id may start with `<entry id>:`.
+  `rtx5090:openbmb/minicpm-v4.5:latest`. **The id lower-cases the model's name**
+  (the site, the bridge and the daemon take lower-case ids only), while the
+  label, `model` and every request to the server keep the name exactly as
+  `/api/tags` lists it: `qwen3:4b-instruct-2507-q4_K_M` is the row
+  `rtx5090:qwen3:4b-instruct-2507-q4_k_m`, and a request for it in any case
+  (the name as listed too) is mapped back to that name. Until 2026-12-15 such a
+  name was skipped (the bridge logged `... is not a valid backend id` for it and
+  for `openbmb/minicpm5-2b:q4_K_M` at every start). Two names that differ only
+  in case would share one id: ONE is offered - the name already in lower case,
+  else the first listed - and the clash is logged once. A name that cannot form
+  a valid id even lower-cased (too long, `@`, `+`) is **skipped with one log
+  line, never mangled** into a different id. `include`/`exclude` match the name
+  as listed. The entry's own id must leave room (at most 60 characters) and,
+  without a `group`, be a valid group itself; no other entry's id may start
+  with `<entry id>:`.
 - **The placeholder**: a server that does not answer, or offers no tool-capable
   model, is ONE row `{id: "<entry id>", label: <groupLabel>, kind: "ollama",
   group, groupLabel}` with `reachable: false` and the reason in `detail`
@@ -833,7 +842,9 @@ site chat's - as the inbox file's `"backend"`:
 
 1. **retro_chat.exe** asks at start-up - `1) SPARK  2) RTX 5090  3) Claude`,
    Enter = SPARK - and again on `:model`; `:model <id>` picks one backend by id
-   (`:model rtx5090:qwen3:14b`). Every prompt then goes out as
+   (`:model rtx5090:qwen3:14b`), typed in LOWER case - the client takes
+   nothing else, so `qwen3:4b-instruct-2507-q4_K_M` is
+   `:model rtx5090:qwen3:4b-instruct-2507-q4_k_m`. Every prompt then goes out as
    `PROMPT_PUSH [[backend:@spark]] <prompt>` (`@rtx5090`, `@claude`, or the id).
 2. **The daemon** (`split_backend_tag`) cuts a leading
    `[[backend:(@?[a-z0-9:._/-]{1,80})]] ` off the prompt - inbox and history
@@ -896,10 +907,12 @@ llama-server, `fake_openai.py`, shaped by a real SPARK stream),
 Claude end to end through the brain - both local kinds, a server that goes
 silent, the hand-over to Claude for a retro PC and the consent rule, a key
 quoted back across a cut), `test_brain_model_groups.py` (groups,
-`"models": "auto"` - the tool filter, include/exclude/cap, names that cannot be
-ids, the caches, the placeholder - and routing `rtx5090:<model>` through the
-brain), `test_brain_web_bridge.py` (also: every poll checked against a port of
-the site's strict validator, `site_contract.py`; hostile rows; the 40-row cap;
-a 5090 reply labelled with its full id), `test_brain_tools_omen.py`. They run
+`"models": "auto"` - the tool filter, include/exclude/cap, upper case in a
+name (a lower-case id, a request in any case, a case-only clash), names that
+cannot be ids, the caches, the placeholder - and routing `rtx5090:<model>`
+through the brain), `test_brain_web_bridge.py` (also: every poll checked
+against a port of the site's strict validator, `site_contract.py`; hostile
+rows; the 40-row cap; a 5090 reply labelled with its full id, upper case in the
+model's name included), `test_brain_tools_omen.py`. They run
 under the suite's python; under `.brain-venv` two more tests build the real SDK
 message classes.

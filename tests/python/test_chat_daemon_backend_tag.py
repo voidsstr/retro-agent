@@ -31,6 +31,10 @@ def run(coro, timeout=30):
     ("[[backend:@spark]] hi", "hi", "@spark"),
     ("[[backend:@claude]]hi", "hi", "@claude"),
     ("[[backend:rtx5090:qwen3:14b]] hi", "hi", "rtx5090:qwen3:14b"),
+    # a model with upper case in its name (qwen3:4b-instruct-2507-q4_K_M) has a lower-case
+    # id since 2026-12-15 - the brain maps it back to the name as listed
+    ("[[backend:rtx5090:qwen3:4b-instruct-2507-q4_k_m]] hi", "hi",
+     "rtx5090:qwen3:4b-instruct-2507-q4_k_m"),
     ("[[backend:spark-deepseek]] two  spaces kept", "two  spaces kept", "spark-deepseek"),
     # not a tag: left alone, no backend
     ("install quake", "install quake", None),

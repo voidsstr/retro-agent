@@ -88,6 +88,12 @@ int main(void)
     push_ok("one model");
     sent_prompt(buf, sizeof buf);
     printf("SENT id\t%%s\n", buf);
+    /* a model with upper case in its name: its id lower-cases it (2026-12-15) */
+    set_backend("rtx5090:qwen3:4b-instruct-2507-q4_k_m", "rtx5090:qwen3:4b-instruct-2507-q4_k_m");
+    push_ok("upper model");
+    sent_prompt(buf, sizeof buf);
+    printf("SENT lowered\t%%s\n", buf);
+    printf("LOWERED %%d\n", backend_id_ok("rtx5090:qwen3:4b-instruct-2507-q4_k_m"));
     printf("OK %%d %%d %%d %%d %%d\n", backend_id_ok("rtx5090:qwen3:14b"), backend_id_ok("Upper"),
            backend_id_ok("a b"), backend_id_ok(""),
            backend_id_ok("xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"));
@@ -131,11 +137,14 @@ def test_every_prompt_carries_the_pick_and_spark_is_the_start_value(client_outpu
     assert sent["2"] == "PROMPT_PUSH [[backend:@rtx5090]] hello there"
     assert sent["3"] == "PROMPT_PUSH [[backend:@claude]] hello there"
     assert sent["id"] == "PROMPT_PUSH [[backend:rtx5090:qwen3:14b]] one model"
+    assert sent["lowered"] == ("PROMPT_PUSH [[backend:rtx5090:qwen3:4b-instruct-2507-q4_k_m]] "
+                               "upper model")
 
 
 def test_backend_id_ok_matches_the_brains_id_rule(client_output):
     _, other = client_output
     assert other["OK"] == "1 0 0 0 0"
+    assert other["LOWERED"] == "1", "the id of a model with upper case in its name"
     assert other.get("NOTICE", "") == "", "a delivered prompt raises no notice"
 
 
@@ -145,7 +154,8 @@ def test_the_daemon_turns_what_the_client_sends_into_the_backend_field(client_ou
     mod = load_daemon(tmp_path)
     want = {"default": ("is the fleet up?", "@spark"), "1": ("hello there", "@spark"),
             "2": ("hello there", "@rtx5090"), "3": ("hello there", "@claude"),
-            "id": ("one model", "rtx5090:qwen3:14b")}
+            "id": ("one model", "rtx5090:qwen3:14b"),
+            "lowered": ("upper model", "rtx5090:qwen3:4b-instruct-2507-q4_k_m")}
     for k, (prompt, backend) in want.items():
         text = sent[k][len("PROMPT_PUSH "):]          # what PROMPT_WAIT hands the daemon
         assert mod.split_backend_tag(text) == (prompt, backend), k

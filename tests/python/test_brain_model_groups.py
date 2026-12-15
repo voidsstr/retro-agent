@@ -15,13 +15,16 @@ claude". What this file pins (the bridge's half is in test_brain_web_bridge.py):
     GET /api/tags, then POST /api/show per model (cached per name + digest) -
     keeping only a model whose capabilities include "tools" and not "embedding";
     an Ollama too old to say keeps every model (logged once); include/exclude
-    patterns (include also orders) and a cap; a name that cannot form a valid id
-    is skipped with one log line, never mangled into another model; cached like
+    patterns (include also orders) and a cap; a row's id lower-cases the model's
+    name (the site takes lower-case ids only) while its label, its model and every
+    request to the server keep the name as listed - two names that differ only in
+    case are ONE row (logged once); a name that cannot form a valid id even so is
+    skipped with one log line, never mangled into another model; cached like
     the reachability check; a server that is down, or offers no tool-capable
     model, is ONE placeholder row (reachable False);
-  * routing a web chat's "rtx5090:<tag>": that model only when <tag> is on the
-    server's current tool-capable list (re-read once on a miss, at most every
-    5 s); anything else is "not configured" (the default answers, with a note) -
+  * routing a web chat's "rtx5090:<tag>" (in any case): that model only when <tag>
+    is on the server's current tool-capable list (re-read once on a miss, at most
+    every 5 s); anything else is "not configured" (the default answers, with a note) -
     a requested id never reaches a model, URL or path the server did not list;
     the placeholder, or a model on a server that is down, falls back to Claude
     with a note; a retro PC still always gets the default; a 5090 model gets the
@@ -79,19 +82,25 @@ HOST_MODELS = {
     "nomic-embed-text:latest": ["embedding"],
     "qwen2.5-coder:7b-instruct": ["completion", "tools", "insert"],
     "qwen3:14b": ["completion", "tools", "thinking"],
-    "qwen3:4b-instruct-2507-q4_K_M": ["completion", "tools"],     # upper case: no valid id
+    "qwen3:4b-instruct-2507-q4_K_M": ["completion", "tools"],     # upper case: a lower-case id
     "qwen3:8b": ["completion", "tools", "thinking"],
     "qwen3.5:9b": ["completion", "tools", "thinking"],
     "qwen3.6:27b": ["completion", "tools", "thinking"],
     "qwen3.8:27b": ["completion", "tools", "thinking"],
     "qwen3-vl:8b": ["completion", "vision", "tools", "thinking"],
-    "openbmb/minicpm5-2b:q4_K_M": ["completion", "tools"],        # upper case: no valid id
+    "openbmb/minicpm5-2b:q4_K_M": ["completion", "tools"],        # upper case: a lower-case id
     "openbmb/minicpm-v4.5:latest": ["completion", "vision", "tools"],
 }
-# ...of which these can be offered, in the order the picker shows them
+# ...of which these can be offered, in the order the picker shows them (by name, case
+# aside). Each row's id is "rtx5090:" + the name LOWER-CASED; its label and model, and
+# every request to the server, keep the name as listed. Until 2026-12-15 the two
+# upper-case names were never offered at all (the bridge logged "is not a valid
+# backend id" for both at every start).
 HOST_OFFER = ["gemma4:26b", "gemma4:31b", "granite4.2:8b", "muse-glimmer:30b",
-              "openbmb/minicpm-v4.5:latest", "qwen2.5-coder:7b-instruct", "qwen3-vl:8b",
-              "qwen3.5:9b", "qwen3.6:27b", "qwen3.8:27b", "qwen3:8b", "qwen3:14b"]
+              "openbmb/minicpm5-2b:q4_K_M", "openbmb/minicpm-v4.5:latest",
+              "qwen2.5-coder:7b-instruct", "qwen3-vl:8b", "qwen3.5:9b", "qwen3.6:27b",
+              "qwen3.8:27b", "qwen3:4b-instruct-2507-q4_K_M", "qwen3:8b", "qwen3:14b"]
+UPPER = ("qwen3:4b-instruct-2507-q4_K_M", "openbmb/minicpm5-2b:q4_K_M")
 
 
 @pytest.fixture
@@ -293,8 +302,9 @@ def test_misplaced_or_pointless_keys_are_warnings_not_a_broken_file(B, tmp_path,
 def test_auto_lists_only_the_models_that_can_use_tools_and_says_why_not_once(B, tmp_path,
                                                                             caplog):
     too_long = "a" * 73                  # "rtx5090:" + 73 = 81 characters
-    models = list(HOST_MODELS) + [too_long, "embed-and-tools:1b"]
-    caps = dict(HOST_MODELS, **{too_long: ["completion", "tools"],
+    plus = "Phi4-mini+Custom:latest"     # "+" is no id character, lower-cased or not
+    models = list(HOST_MODELS) + [too_long, plus, "embed-and-tools:1b"]
+    caps = dict(HOST_MODELS, **{too_long: ["completion", "tools"], plus: ["completion", "tools"],
                                "embed-and-tools:1b": ["embedding", "tools"]})
     with FakeOllama(models=models, capabilities=caps) as fake:
         cfg = B.load_config(write(tmp_path, grouped(fake.url)))
@@ -302,20 +312,25 @@ def test_auto_lists_only_the_models_that_can_use_tools_and_says_why_not_once(B, 
             rows = [r for r in rows_of(B, cfg, probe=True) if r["kind"] == "ollama"]
             again = [r for r in rows_of(B, cfg) if r["kind"] == "ollama"]
         assert rows == again
-        assert [r["id"] for r in rows] == [f"rtx5090:{m}" for m in HOST_OFFER]
+        assert [r["id"] for r in rows] == [f"rtx5090:{m.lower()}" for m in HOST_OFFER]
         assert rows[0] == {"id": "rtx5090:gemma4:26b", "label": "gemma4:26b", "kind": "ollama",
                            "reachable": True, "detail": "ok", "group": "rtx5090",
                            "groupLabel": "RTX 5090", "model": "gemma4:26b"}
-        assert all(r["label"] == r["model"] == r["id"][len("rtx5090:"):] for r in rows)
+        assert all(r["label"] == r["model"] and r["id"] == "rtx5090:" + r["model"].lower()
+                   for r in rows)
+        qwen4b = next(r for r in rows if r["model"] == "qwen3:4b-instruct-2507-q4_K_M")
+        assert qwen4b == {"id": "rtx5090:qwen3:4b-instruct-2507-q4_k_m",
+                          "label": "qwen3:4b-instruct-2507-q4_K_M", "kind": "ollama",
+                          "reachable": True, "detail": "ok", "group": "rtx5090",
+                          "groupLabel": "RTX 5090", "model": "qwen3:4b-instruct-2507-q4_K_M"}, \
+            "upper case in a name: a lower-case id, the name kept for the label and the model"
         skipped = [r.getMessage() for r in caplog.records if "is not offered" in r.getMessage()]
-        assert len(skipped) == 3, "one line per name that cannot form an id - and only once"
-        assert any("qwen3:4b-instruct-2507-q4_K_M" in m for m in skipped)
-        assert any("openbmb/minicpm5-2b:q4_K_M" in m for m in skipped)
-        assert any(too_long in m for m in skipped)
-        valid = [m for m in models if m not in ("qwen3:4b-instruct-2507-q4_K_M",
-                                                "openbmb/minicpm5-2b:q4_K_M", too_long)]
+        assert len(skipped) == 2, "one line per name that cannot form an id - and only once"
+        assert any(too_long in m for m in skipped) and any(plus in m for m in skipped)
+        assert not any(u in m for m in skipped for u in UPPER), "upper case alone is no reason"
+        valid = [m for m in models if m not in (too_long, plus)]
         assert sorted(fake.shows) == sorted(valid), \
-            "every valid name asked once; a name that cannot be offered is not even asked"
+            "every valid name asked once, AS LISTED; a name that cannot be offered is not asked"
         assert fake.tag_hits == 1, "the list is cached like the reachability check"
 
 
@@ -349,12 +364,13 @@ def test_include_orders_exclude_removes_and_the_cap_cuts(B, tmp_path, caplog):
             al = B.auto_models(cfg.auto_entry("rtx5090"))
             B.auto_models(cfg.auto_entry("rtx5090"))
         assert al.ok and al.models == ("qwen3:14b", "qwen3.5:9b", "qwen3.6:27b", "qwen3.8:27b",
-                                       "qwen3:8b"), "the first pattern a name matches, then by name"
+                                       "qwen3:4b-instruct-2507-q4_K_M"), \
+            "the first pattern a name matches, then by name"
         assert not any(n.startswith(("granite", "llava", "nomic")) for n in fake.shows), \
             "a model the patterns leave out is never asked about"
         assert "qwen3-vl:8b" not in fake.shows
         cut = [r.getMessage() for r in caplog.records if "max_models" in r.getMessage()]
-        assert cut == ["rtx5090: 7 models on 127.0.0.1 can use tools - offering the first 5 "
+        assert cut == ["rtx5090: 8 models on 127.0.0.1 can use tools - offering the first 5 "
                        "(max_models)"], "said once"
 
 
@@ -436,8 +452,8 @@ def test_a_server_that_is_down_is_one_placeholder_row(B, tmp_path):
     ([], {}, "127.0.0.1 has no models"),
     (["gemma3:12b", "nomic-embed-text:latest"], HOST_MODELS,
      "none of the models on 127.0.0.1 can use tools (the brain needs tool calls)"),
-    (["Big:Model"], {}, "none of the model names on 127.0.0.1 can be offered (not valid "
-                        "backend ids)"),
+    (["Big+Model:latest", "Qwen3@sha256:abc", "b" * 73], {},
+     "none of the model names on 127.0.0.1 can be offered (not valid backend ids)"),
 ])
 def test_a_server_with_nothing_to_offer_is_the_placeholder_and_says_why(B, tmp_path, models,
                                                                         caps, why):
@@ -593,6 +609,111 @@ def test_a_bug_while_resolving_is_never_a_crash(B, tmp_path, monkeypatch, caplog
             res = cfg.resolve("rtx5090:qwen3:14b")
     assert res.backend is None and res.entry is not None
     assert res.reason == "its model list could not be read (RuntimeError)"
+
+
+# --- upper case in a model's name: a lower-case id (2026-12-15) ----------------------------
+
+def test_an_upper_case_model_is_offered_under_a_lower_case_id_and_resolves_to_its_name(B, tmp_path,
+                                                                                      caplog):
+    """The web bridge logged at every start "rtx5090: the model 'openbmb/minicpm5-2b:q4_K_M'
+    on <host> is not offered - 'rtx5090:openbmb/minicpm5-2b:q4_K_M' is not a valid backend
+    id" (the same for qwen3:4b-instruct-2507-q4_K_M): the site, the bridge and the daemon
+    take lower-case ids only, and they stay that way. The id lower-cases the name; the
+    label, the model and every request to the server keep the name exactly as listed."""
+    with FakeOllama(models=["qwen3:14b", *UPPER]) as fake:
+        cfg = B.load_config(write(tmp_path, grouped(fake.url, num_ctx=8192)))
+        with caplog.at_level(logging.WARNING):
+            rows = [r for r in rows_of(B, cfg) if r["kind"] == "ollama"]
+        assert [(r["id"], r["label"], r["model"], r["reachable"]) for r in rows] == [
+            ("rtx5090:openbmb/minicpm5-2b:q4_k_m", "openbmb/minicpm5-2b:q4_K_M",
+             "openbmb/minicpm5-2b:q4_K_M", True),
+            ("rtx5090:qwen3:4b-instruct-2507-q4_k_m", "qwen3:4b-instruct-2507-q4_K_M",
+             "qwen3:4b-instruct-2507-q4_K_M", True),
+            ("rtx5090:qwen3:14b", "qwen3:14b", "qwen3:14b", True)]
+        assert all(B.ID_RE.fullmatch(r["id"]) for r in rows), "the site's own id rule"
+        assert not [r for r in caplog.records if "is not offered" in r.getMessage()]
+        assert sorted(fake.shows) == sorted(["qwen3:14b", *UPPER]), "asked by the name as listed"
+        b = cfg.resolve("rtx5090:qwen3:4b-instruct-2507-q4_k_m").backend
+        assert (b.id, b.label, b.model, b.url, b.entry) == (
+            "rtx5090:qwen3:4b-instruct-2507-q4_k_m", "qwen3:4b-instruct-2507-q4_K_M",
+            "qwen3:4b-instruct-2507-q4_K_M", fake.url, "rtx5090"), \
+            "the id resolves back to the EXACT name - the one the API call must carry"
+        assert b.settings.num_ctx == 8192 and b.is_local and cfg.fallback_for(b).id == "claude"
+        assert B.backend_available(b) == (True, ""), "/api/tags lists the name as it is"
+        hits = fake.tag_hits
+        mini = cfg.resolve("rtx5090:openbmb/minicpm5-2b:q4_k_m", refresh=False).backend
+        assert mini.model == "openbmb/minicpm5-2b:q4_K_M" and fake.tag_hits == hits, \
+            "found on the cached list - no re-read"
+        assert cfg.names_auto("rtx5090:openbmb/minicpm5-2b:q4_k_m")
+
+
+@pytest.mark.parametrize("asked", [
+    "rtx5090:qwen3:4b-instruct-2507-q4_K_M",         # the name as listed - typed into /model
+    "RTX5090:QWEN3:4B-INSTRUCT-2507-Q4_K_M",
+    "Rtx5090:Qwen3:4b-Instruct-2507-q4_k_M",
+    "  rtx5090:qwen3:4b-instruct-2507-q4_K_M  ",
+])
+def test_a_request_in_any_case_resolves_to_the_listed_model(B, tmp_path, asked):
+    with FakeOllama(models=["qwen3:14b", *UPPER]) as fake:
+        cfg = B.load_config(write(tmp_path, grouped(fake.url)))
+        b = cfg.resolve(asked).backend
+        assert (b.id, b.model, b.label) == ("rtx5090:qwen3:4b-instruct-2507-q4_k_m",
+                                            "qwen3:4b-instruct-2507-q4_K_M",
+                                            "qwen3:4b-instruct-2507-q4_K_M"), asked
+        assert cfg.auto_entry_for(asked.strip()) == (cfg.auto_entry("rtx5090"),
+                                                     "qwen3:4b-instruct-2507-q4_k_m")
+        assert cfg.names_auto(asked.strip())
+        assert set(fake.shows) <= set(fake.models), "only names the server listed reach it"
+
+
+def test_ids_groups_and_placeholders_match_in_any_case_and_only_ascii_folds(B, tmp_path):
+    with FakeOllama(models=["qwen3:14b", *UPPER]) as fake:
+        cfg = B.load_config(write(tmp_path, grouped(fake.url, include=UPPER[0:1] + ("*",))))
+        assert cfg.resolve("CLAUDE").backend is cfg.get("claude") is cfg.get("Claude")
+        assert cfg.resolve("Spark-DeepSeek").backend.id == "spark-deepseek"
+        assert B.backend_for("CLAUDE", cfg).id == "claude"
+        res = cfg.resolve("RTX5090")
+        assert res.backend is None and res.entry is cfg.auto_entry("rtx5090"), "its placeholder"
+        assert cfg.for_group("RTX5090") == cfg.for_group("rtx5090") == \
+            "rtx5090:qwen3:4b-instruct-2507-q4_k_m", "the group's first model, by its id"
+        kelvin = "rtx5090:qwen3:4b-instruct-2507-q4_K_M"     # KELVIN SIGN
+        assert kelvin.lower() == "rtx5090:qwen3:4b-instruct-2507-q4_k_m", "str.lower() would match"
+        assert cfg.resolve(kelvin) == B.Resolution() and not cfg.names_auto(kelvin), \
+            "only ASCII letters fold: a request no client can send names nothing"
+
+
+def test_two_names_that_differ_only_in_case_offer_exactly_one(B, tmp_path, caplog):
+    """Both would be one id: offered twice, the id would route to either (the bridge
+    keeps only the first row of an id). ONE is offered - the name already in lower
+    case, else the first listed - its id routes to it in any case, and the clash is
+    logged once, however often the list is read."""
+    models = ["Gemma4:26B", "qwen3:4b-Q4_K_M", "GEMMA4:26b", "qwen3:4b-q4_k_m", "qwen3:14b"]
+    with FakeOllama(models=models) as fake:
+        cfg = B.load_config(write(tmp_path, grouped(fake.url)))
+        with caplog.at_level(logging.WARNING):
+            rows = [r for r in rows_of(B, cfg) if r["kind"] == "ollama"]
+            expire_list(B, fake.url)
+            again = [r for r in rows_of(B, cfg) if r["kind"] == "ollama"]
+        assert rows == again and fake.tag_hits == 2
+        assert [(r["id"], r["model"]) for r in rows] == [
+            ("rtx5090:gemma4:26b", "Gemma4:26B"),            # neither in lower case: the first
+            ("rtx5090:qwen3:4b-q4_k_m", "qwen3:4b-q4_k_m"),  # in lower case, though listed second
+            ("rtx5090:qwen3:14b", "qwen3:14b")]
+        clashes = [r.getMessage() for r in caplog.records if "differ only in case" in r.getMessage()]
+        assert sorted(clashes) == [
+            "rtx5090: the models 'Gemma4:26B', 'GEMMA4:26b' on 127.0.0.1 differ only in case and "
+            "would share the id 'rtx5090:gemma4:26b' - offering 'Gemma4:26B' only",
+            "rtx5090: the models 'qwen3:4b-Q4_K_M', 'qwen3:4b-q4_k_m' on 127.0.0.1 differ only in "
+            "case and would share the id 'rtx5090:qwen3:4b-q4_k_m' - offering 'qwen3:4b-q4_k_m' "
+            "only"], "each clash once"
+        for asked, model in (("rtx5090:qwen3:4b-Q4_K_M", "qwen3:4b-q4_k_m"),
+                             ("rtx5090:qwen3:4b-q4_k_m", "qwen3:4b-q4_k_m"),
+                             ("rtx5090:GEMMA4:26b", "Gemma4:26B"),
+                             ("rtx5090:gemma4:26b", "Gemma4:26B")):
+            b = cfg.resolve(asked).backend
+            assert (b.id, b.model) == (B.fold_id(asked), model), asked
+        assert B.auto_models(cfg.auto_entry("rtx5090"), cached_only=True).models == (
+            "Gemma4:26B", "qwen3:4b-q4_k_m", "qwen3:14b")
 
 
 # --- routing through the brain -------------------------------------------------------------
@@ -956,6 +1077,35 @@ def test_a_retro_pc_picking_claude_or_a_model_id_gets_it(tmp_path, monkeypatch, 
         assert ds.requests == [] and fake.requests == []
 
 
+def test_an_upper_case_model_answers_a_retro_pc_and_a_web_chat_by_its_listed_name(
+        tmp_path, monkeypatch, local_mod, caplog):
+    """A retro PC sends the lower-case id (retro_chat and the daemon take nothing
+    else); the brain itself takes any case (a web chat here asks with the name as
+    listed). Both are answered by that model, asked for by its EXACT name, with no
+    "not configured" note."""
+    with FakeOpenAI([], key=KEY) as ds, \
+            FakeOllama([qwen_answer("The 5090 answered."), qwen_answer("The 5090 answered.")],
+                       models=["qwen3:14b", *UPPER]) as fake:
+        mod, b = make_brain(tmp_path, monkeypatch, local_mod, grouped(fake.url, ds.url))
+
+        async def go():
+            ask_box_with(mod, b, 1, "hi", "rtx5090:qwen3:4b-instruct-2507-q4_k_m")
+            ask_web(mod, b, 1, "hello", backend="rtx5090:openbmb/minicpm5-2b:q4_K_M")
+            assert await answered(mod, BOX, "The 5090 answered.")
+            assert await answered(mod, WEB, "The 5090 answered.")
+
+        with caplog.at_level(logging.INFO):
+            run(go())
+        asked = sorted(r["model"] for r in fake.requests)
+    assert asked == sorted(UPPER), "the API call carries the name as the server lists it"
+    assert ds.requests == [] and mod.claude_prompts == []
+    assert "not configured" not in chat_text(mod, BOX) + chat_text(mod, WEB)
+    assert all("backend" not in c for c in outbox(mod, WEB).values()), \
+        "no note: the bridge's own label (the lower-case id) stands"
+    lines = [r.getMessage() for r in caplog.records]
+    assert f"host={WEB} seq=1: web prompt (5 chars) -> rtx5090:openbmb/minicpm5-2b:q4_k_m" in lines
+
+
 def test_a_retro_pc_picking_the_5090_while_it_is_down_gets_the_fallback_with_a_note(
         tmp_path, monkeypatch, local_mod):
     with FakeOpenAI([], key=KEY) as ds:
@@ -1051,25 +1201,32 @@ def test_every_row_the_site_is_offered_routes_to_that_row(tmp_path, monkeypatch,
                 assert chosen.id == row["id"] and chosen.model == row["model"] and note is None
             else:
                 assert chosen.id == row["id"]
-        assert [row["id"] for row in rows][1:-1] == [f"rtx5090:{m}" for m in HOST_OFFER]
+        assert [row["id"] for row in rows][1:-1] == [f"rtx5090:{m.lower()}" for m in HOST_OFFER]
 
 
 def test_random_requested_ids_never_select_an_unlisted_model(tmp_path, monkeypatch, local_mod):
+    """Requests in ANY case (an id is compared lower-cased): a hit is only ever a
+    listed model, its id the request lower-cased, its model the name as listed."""
     rnd = random.Random(5090)
-    alphabet = "abcdefghijklmnopqrstuvwxyz0123456789:._/-"
-    with FakeOllama([], models=["qwen3:14b", "qwen3:8b"]) as fake:
+    alphabet = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789:._/-"
+    models = ["qwen3:14b", "qwen3:8b", "qwen3:4b-Q4_K_M"]
+    with FakeOllama([], models=models) as fake:
         mod, b = make_brain(tmp_path, monkeypatch, local_mod, grouped(fake.url))
         r = b.router
-        listed = {"rtx5090:qwen3:14b", "rtx5090:qwen3:8b"}
+        listed = {"rtx5090:qwen3:14b", "rtx5090:qwen3:8b", "rtx5090:qwen3:4b-q4_k_m"}
         assert run(r.pick_async(WEB, "rtx5090:qwen3:8b"))[0].id == "rtx5090:qwen3:8b"
         hits = 0
-        for _ in range(300):
+        for _ in range(600):
             tail = "".join(rnd.choice(alphabet) for _ in range(rnd.randint(0, 20)))
-            asked = rnd.choice(["rtx5090:", "rtx5090", "rtx5090:qwen3", "rtx5090:qwen3:1"]) + tail
+            asked = rnd.choice(["rtx5090:", "rtx5090", "rtx5090:qwen3", "rtx5090:qwen3:1",
+                                "RTX5090:QWEN3:", "Rtx5090:Qwen3:4b-q4_", "rtx5090:qwen3:4B-Q"]) + tail
             chosen, _, _ = r.pick(WEB, asked)
             assert chosen.id in listed | {"spark-deepseek", "claude"}, asked
             if chosen.id in listed:
-                assert asked == chosen.id
+                assert asked.lower() == chosen.id and chosen.model in models, asked
                 hits += 1
-        assert set(fake.shows) <= {"qwen3:14b", "qwen3:8b"}
+        assert set(fake.shows) <= set(models)
         assert r.pick(WEB, "rtx5090:qwen3:14b")[0].id == "rtx5090:qwen3:14b"
+        for asked in ("rtx5090:qwen3:4b-q4_k_m", "rtx5090:qwen3:4b-Q4_K_M", "RTX5090:QWEN3:4B-Q4_K_M"):
+            chosen = r.pick(WEB, asked)[0]
+            assert (chosen.id, chosen.model) == ("rtx5090:qwen3:4b-q4_k_m", "qwen3:4b-Q4_K_M"), asked
