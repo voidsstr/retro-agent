@@ -145,6 +145,9 @@ CSV_COLS = ["stamp", "title", "engine", "api", "res", "width", "height",
             "driver_pkg", "driver_ver", "glide3x_md5", "icd_md5",
             "os_build", "agent_ver", "gpu", "cpu_mhz",
             "mem_avail_mb", "mem_load_pct",
+            # id Tech 3 rows: the texture filtering and compression the engine
+            # REPORTED (its last gfxinfo), which every row is pinned to
+            "texture_mode", "texture_compression",
             "status", "notes"]
 
 # The INSTALLED driver package on this box - what the display class registered
@@ -557,45 +560,87 @@ FPS_RE = re.compile(
 
 
 # --------------------------------------------------------------------------- #
-# id Tech 3 texture compression: pinned for the bench's rows, and the box's
-# own value put back after every run
+# id Tech 3 (Quake III, RtCW): the texture settings every row is pinned to,
+# and the game's own config files put back byte for byte after every run
 # --------------------------------------------------------------------------- #
-# Since 2026-12-15 the box's own default is COMPRESSED (v56k_tune.py, the
-# user's decision: our ICD stores an S3TC request as FXT1, Quake III +6%). The
-# comparison rows stay like-for-like with the published reviews, which ran
-# uncompressed: id's own default (quake3.exe 1.32c registers
-# r_ext_compressed_textures "0", ARCHIVE|LATCH) and what every campaign log on
-# .124 records ("...ignoring GL_S3_s3tc", "...ignoring
-# GL_EXT_texture_compression_s3tc", "compressed textures: disabled"). Until
-# 2026-12-15 the Quake III fleetres.cfg wrote r_ext_compress_textures, a name
-# quake3.exe does not have, so the line did nothing and every row took
-# whatever q3config.cfg held. A compressed row is the A/B knob
-# `--cvar r_ext_compressed_textures=1`, tagged on the row like any knob.
+# TEXTURE COMPRESSION, r_ext_compressed_textures 0 on every row. Since
+# 2026-12-15 the box's own default is COMPRESSED (v56k_tune.py, the user's
+# decision: our ICD stores an S3TC request as FXT1, Quake III +6%).
+#   * Quake III: quake3.exe's own default ("0", ARCHIVE|LATCH), the like-for-
+#     like review rows, and every committed Quake III bench log on .124
+#     ("compressed textures: disabled").
+#   * RtCW: NOT id's default - WolfMP.exe registers "1" - and RtCW has no
+#     published number to match, so the basis is this box's own rows: every
+#     committed RtCW bench log since v56k_tune.py's first run (2026-10-02,
+#     which wrote "0") ran uncompressed. The September rows in
+#     voodoo-cleanroom/README.md §13.3 (ICD 0.1.74/0.1.75) very probably ran
+#     COMPRESSED (.124's wolfconfig_mp.cfg held "1" then and its log said
+#     "compressed textures: enabled") and are not like-for-like with these.
+# Until 2026-12-15 the Quake III fleetres.cfg wrote r_ext_compress_textures, a
+# name quake3.exe does not have, and every row took whatever q3config.cfg held.
+# A compressed row is the A/B knob `--cvar r_ext_compressed_textures=1`.
 #
-# The cvar is ARCHIVE, so the engine saves the run's value in its own config -
-# on its FIRST FRAME, not at quit: id's Com_Frame calls Com_WriteConfiguration,
-# which writes q3config.cfg as soon as any ARCHIVE cvar has changed (Quake III
-# 1.32 GPL source, qcommon/common.c), and the run's +set changed this one.
-# Every launch that got its renderer up has saved the pin, however the run
-# then ended (timedemo quit, taskkill, crash, a game that will not die). Left
-# alone, every bench run would set the box back to uncompressed.
-# keep_texcomp() reads the box's line before the first run; put_back_texcomp()
-# writes it back after every run and reads it back - from the title's
-# cleanup() right after the kill, and again from the campaign loop after EVERY
-# cell (amain), which also covers a run that raised and a game that would not
-# die, where run_one never reaches the cleanup.
+# TEXTURE FILTERING, r_textureMode, pinned per title to what that title's
+# committed rows ran with - the box's own value moves under the rows:
+# v56k_tune.py writes trilinear, and the engine's new-renderer reset
+# (GLimp_Init: GL_RENDERER differs from r_lastValidRenderer -> Cvar_Set
+# r_textureMode GL_LINEAR_MIPMAP_NEAREST; quake3.exe file 0x5ad65, WolfMP.exe
+# 0x78269) writes bilinear whenever a run reaches another ICD. The Quake III
+# rows of 2026-12-05 logged trilinear and those of 2026-12-15 bilinear, with
+# the same renderer string.
+#   * Quake III: bilinear - id's default and every 2026-12-15 row (the non-AA
+#     matrix, and the compression A/B that set the box's default).
+#   * RtCW: trilinear - every RtCW row since 2026-12-05 (no lane switch reset
+#     the tune's value there).
+# A `+set` beats both the configs and the reset: the command line's `set`
+# lines run again from the command buffer after R_Init, before the demo
+# loads, and r_textureMode is not latched. The demo load runs R_Init again
+# (RE_Shutdown(0) -> R_Init, gfxinfo printed again), so the log's LAST
+# `texturemode:` line is what the timedemo ran with - verify_texmode().
 #
-# The cvar is what the GAME asks for, and verify_texcomp() checks that. What
-# our ICD then STORES is the 3dfx Control Panel's Texture compression row
-# (RETROGL_TEXCOMPRESS in HKCU\Environment, read by ICD 0.1.89+; "0" = stored
-# uncompressed), an ICD environment value that versions.json records with the
-# other Glide/ICD settings (collect_glide_settings keeps every RETROGL_ name).
+# What our ICD then STORES for a compressed request is its own switch, the
+# 3dfx Control Panel's Texture compression row (RETROGL_TEXCOMPRESS, ICD
+# 0.1.89+, read with getenv). A game inherits the AGENT's environment from the
+# agent's start (LAUNCH passes no environment block), not HKCU\Environment as
+# it is now, so every launch pins it instead: ICD_ENV_PINS. A row that wants
+# the panel's "Off" says `--env RETROGL_TEXCOMPRESS=0`, tagged on the row.
+# versions.json's glide_settings records the box's own (panel) value, which
+# these runs do NOT inherit.
+#
+# THE CONFIG FILES. Every cvar a run sets is ARCHIVE, and the engine writes its
+# config on its FIRST FRAME (id's Com_Frame calls Com_WriteConfiguration as
+# soon as an ARCHIVE cvar changed - Quake III 1.32 GPL qcommon/common.c), not
+# at quit: every launch that got its renderer up leaves the run's resolution,
+# depth, driver, compression, filtering and r_lastValidRenderer in the box's
+# config, however it then ended (.124's q3config.cfg was found holding
+# r_colorbits 16, r_texturebits 16 and r_glDriver 3dfxogl). So each file the
+# engine or prepare() writes (`kept_cfgs`) is kept before the run and put back
+# BYTE FOR BYTE after it, read back: from the title's cleanup() right after the
+# kill, and again from the campaign loop after EVERY cell (put_back_after_cell)
+# - run_one's cleanup is never reached when the launch or the run raised or the
+# game would not die. Until the file is back, a KEEP FILE beside it on the box
+# (`<config>.v56kkeep`, KEEP_SUFFIX) holds the original: an agent that dies
+# mid-cell (routine on .124, why v56k_sweep runs one process per boot), a Ctrl-C
+# or a host crash leaves it, and the next run restores from it instead of
+# keeping the dead run's leftovers as the box's own. v56k_tune.py restores from
+# a keep file it finds before it tunes, and deletes it.
 TEXCOMP_CVAR = "r_ext_compressed_textures"
 TEXCOMP_BENCH = "0"
-# (box ip, config path lowercased) -> the box's own value before this process's
-# first run of a title using that config (None: no line). First-seen, so a
-# restore that failed is not taken for the box's value by the next cell.
-TEXCOMP_KEPT = {}
+TEXMODE_CVAR = "r_textureMode"
+BILINEAR = "GL_LINEAR_MIPMAP_NEAREST"
+TRILINEAR = "GL_LINEAR_MIPMAP_LINEAR"
+# every launch's environment: our ICD's texture storage as the game asks
+# ("game", the default; an empty `set` removes it from the game's environment)
+ICD_ENV_PINS = {"RETROGL_TEXCOMPRESS": ""}
+KEEP_SUFFIX = ".v56kkeep"
+KEEP_MAGIC = b"v56k_bench keep file"
+# (box ip, path lowercased) -> the file's bytes from before this process's
+# first run that wrote it (None: it was not there). First-seen per process, so
+# a put-back that failed is never taken for the box's own by the next cell.
+KEPT = {}
+# the keys whose keep file may be on the box - written by this process, or
+# found from an earlier one - and has not been removed yet
+KEEP_LIVE = set()
 
 
 def _cvar_line_re(name):
@@ -618,29 +663,29 @@ def cfg_cvar(text, name):
     return val
 
 
-def cfg_put_cvar(text, name, value):
-    """`text` with `name` set to `value` on every line that sets it (each line
-    keeps its verb, spelling and line ending), or with those lines removed when
-    `value` is None. A value with no line yet is appended as `seta`, in the
-    file's own line ending."""
-    if value is None:
-        return re.sub(r'(?im)^[ \t]*(?:seta|set)[ \t]+' + re.escape(name) +
-                      r'(?=[ \t]|\r?$)[^\r\n]*(?:\r?\n|\Z)', "", text)
-    rx = _cvar_line_re(name)
-    if rx.search(text):
-        return rx.sub(lambda m: f'{m.group("lead")}{m.group("name")} "{value}"', text)
-    nl = "\r\n" if "\r\n" in text else "\n"
-    if text and not text.endswith(("\n", "\r")):
-        text += nl
-    return text + f'seta {name} "{value}"{nl}'
+def _last_logged(raw, label):
+    hits = re.findall(r"(?im)^" + re.escape(label) + r":[ \t]*(\S+)", raw or "")
+    return hits[-1] if hits else None
 
 
 def texcomp_logged(raw):
     """'enabled' / 'disabled' from the engine's LAST renderer init - Quake III
     1.32c and RtCW print "compressed textures: %s" at every R_Init, decided at
     GL init from the cvar AND the ICD's extension list - or None."""
-    hits = re.findall(r"(?im)^compressed textures:[ \t]*(\w+)", raw or "")
-    return hits[-1].lower() if hits else None
+    got = _last_logged(raw, "compressed textures")
+    return got.lower() if got else None
+
+
+def texmode_logged(raw):
+    """r_textureMode as the engine's LAST R_Init printed it ("texturemode: %s",
+    gfxinfo) - the demo load's, after the command line's `set` lines - or None."""
+    return _last_logged(raw, "texturemode")
+
+
+def texture_attribution(raw):
+    """The texture settings a row RAN with, in the engine's own words."""
+    return {k: v for k, v in (("texture_mode", texmode_logged(raw)),
+                              ("texture_compression", texcomp_logged(raw))) if v}
 
 
 def _atoi(s):
@@ -649,33 +694,91 @@ def _atoi(s):
     return int(m.group(1)) if m else 0
 
 
-class _TexCompPin:
-    """id Tech 3 texture compression for a bench run (Quake III, RtCW).
+def keep_blob(name, data):
+    """The keep file for `data`, the bytes of the config `name` before a run
+    (None: it was not there): a header that says which, then the bytes."""
+    head = (KEEP_MAGIC + b" - " + name.encode("latin-1", "replace") +
+            b" as it was before a bench run; v56k_bench puts it back from here\r\n")
+    if data is None:
+        return head + b"absent\r\n"
+    import hashlib
+    return head + b"present %d %s\r\n" % (len(data), hashlib.md5(data).hexdigest().encode()) + data
 
-    The run asks for texcomp(): TEXCOMP_BENCH, unless the row's own --cvar
-    r_ext_compressed_textures=V is the knob being measured. verify_texcomp()
-    refuses a row whose log says the engine ran otherwise, and cleanup() puts
-    the box's own line back in the config the engine rewrote on its first
-    frame. Every caller that runs prepare() must call cleanup() after the game
-    has gone: v56k_bench.run_one (and amain after every cell), v56k_shots
-    (Quake III and RtCW), v56k_repro_q3."""
 
-    texcomp_cfg = None        # the title's config, which the engine rewrites
+def parse_keep_blob(blob):
+    """(True, bytes or None) from a whole keep file; (False, why) from anything
+    else - a torn keep file is never taken for the box's config."""
+    import hashlib
+    if not blob or not blob.startswith(KEEP_MAGIC):
+        return False, "not a v56k_bench keep file"
+    i = blob.find(b"\r\n")
+    j = blob.find(b"\r\n", i + 2) if i >= 0 else -1
+    if j < 0:
+        return False, "its header is cut short"
+    state, body = blob[i + 2:j].split(), blob[j + 2:]
+    if state == [b"absent"]:
+        return (True, None) if not body else (False, "says absent but carries bytes")
+    if len(state) == 3 and state[0] == b"present" and state[1].isdigit():
+        md5 = hashlib.md5(body).hexdigest().encode()
+        if len(body) == int(state[1]) and md5 == state[2]:
+            return True, body
+        return False, (f"its header says {int(state[1])} bytes md5 {state[2][:8].decode()}, "
+                       f"it holds {len(body)} bytes md5 {md5[:8].decode()}")
+    return False, "its header is not one this script writes"
+
+
+def _pin_name(name):
+    """A pinned cvar's canonical spelling for `name` (the engine ignores case),
+    or None."""
+    for pin in (TEXCOMP_CVAR, TEXMODE_CVAR):
+        if name.lower() == pin.lower():
+            return pin
+    return None
+
+
+def _same_as_pin(name, value, pin):
+    if name == TEXCOMP_CVAR:
+        return (_atoi(value) != 0) == (_atoi(pin) != 0)
+    return value.lower() == pin.lower()
+
+
+class _IdTech3Bench:
+    """Quake III and RtCW bench runs (see the section above): the texture
+    settings every row is pinned to, their check in the log, and the configs
+    the run writes, kept and put back.
+
+    Every caller that runs prepare() must call cleanup() once the game has
+    gone: v56k_bench.run_one (and amain after every cell,
+    put_back_after_cell), v56k_shots (Quake III and RtCW), v56k_repro_q3."""
+
+    texcomp_cfg = None        # the engine's own config - its pins are logged when kept
     texcomp_default = "0"     # what the engine registers when no line sets it
+    texmode_pin = BILINEAR    # this title's r_textureMode on every row
+    kept_cfgs = ()            # every file the engine or prepare() writes
+
+    def pinned(self, name, pin):
+        """The row's own --cvar knob for `name` (case-insensitive, as the
+        engine reads it), else the pin."""
+        for k, v in (getattr(self, "cvars", None) or {}).items():
+            if k.lower() == name.lower():
+                return v
+        return pin
 
     def texcomp(self):
-        """The value this run asks for: the row's own knob (cvar names are
-        case-insensitive to the engine, so here too), else TEXCOMP_BENCH."""
-        for k, v in (getattr(self, "cvars", None) or {}).items():
-            if k.lower() == TEXCOMP_CVAR:
-                return v
-        return TEXCOMP_BENCH
+        return self.pinned(TEXCOMP_CVAR, TEXCOMP_BENCH)
+
+    def texmode(self):
+        return self.pinned(TEXMODE_CVAR, self.texmode_pin)
+
+    def pin_args(self):
+        """The pins as `+set` - one value per cvar: a knob replaces its pin."""
+        return f"+set {TEXCOMP_CVAR} {self.texcomp()} +set {TEXMODE_CVAR} {self.texmode()}"
 
     def knob_args(self):
-        """The row's --cvar knobs as `+set`, less the one texcomp() already put
-        on the line - one value per cvar, never two that happen to agree."""
+        """The row's --cvar knobs as `+set`, less the ones pin_args() already
+        put on the line - never two values that happen to agree."""
         return cvar_args({k: v for k, v in (getattr(self, "cvars", None) or {}).items()
-                          if k.lower() != TEXCOMP_CVAR})
+                          if not _pin_name(k)})
 
     def verify_texcomp(self, raw):
         """None when the engine's last renderer init ran with the texture
@@ -690,93 +793,202 @@ class _TexCompPin:
             return f"asked {TEXCOMP_CVAR} {want}, the engine ran with compressed textures {got}"
         return None
 
-    def _texcomp_key(self, box):
-        return (getattr(box, "ip", ""), (self.texcomp_cfg or "").lower())
+    def verify_texmode(self, raw):
+        """None when the engine's last R_Init printed the texture filtering
+        this row asked for, else why not."""
+        want = self.texmode()
+        got = texmode_logged(raw)
+        if got is None:
+            return ("no 'texturemode:' line in the log - the texture filtering "
+                    "this row ran with is unknown")
+        if got.lower() != want.lower():
+            return f"asked {TEXMODE_CVAR} {want}, the engine ran with texturemode {got}"
+        return None
 
-    def _texcomp_name(self):
-        return (self.texcomp_cfg or "?").rsplit("\\", 1)[-1]
+    # ---- the configs: kept before the run, put back after it --------------- #
 
-    async def _texcomp_cfg_exists(self, box):
+    @staticmethod
+    def _key(box, path):
+        return (getattr(box, "ip", ""), path.lower())
+
+    @staticmethod
+    def _name(path):
+        return path.rsplit("\\", 1)[-1]
+
+    @staticmethod
+    async def _exists(box, path):
         """Asked only when DOWNLOAD returned nothing: Box.download answers None
         both for a file that is not there and for one the agent could not
-        read, and only the first may be taken for 'no line'."""
-        out = await box.exec_(f'cmd /c if exist "{self.texcomp_cfg}" (echo TEXCOMP-CFG-PRESENT) '
-                              f'else (echo TEXCOMP-CFG-ABSENT)')
-        if "TEXCOMP-CFG-ABSENT" in (out or ""):
+        read, and only the first may be taken for 'not there'."""
+        out = await box.exec_(f'cmd /c if exist "{path}" (echo V56K-CFG-PRESENT) '
+                              f'else (echo V56K-CFG-ABSENT)')
+        if "V56K-CFG-ABSENT" in (out or ""):
             return False
-        if "TEXCOMP-CFG-PRESENT" in (out or ""):
+        if "V56K-CFG-PRESENT" in (out or ""):
             return True
-        raise RuntimeError(f"could not tell whether {self.texcomp_cfg} exists "
+        raise RuntimeError(f"could not tell whether {path} exists "
                            f"(the agent answered {(out or '').strip()[-60:]!r})")
 
-    async def keep_texcomp(self, box):
-        """Remember the box's own line - once per process and config, before
-        anything of the run's can have reached the file - and say what it is.
-        A config that is there but cannot be read stops the cell: 'no line'
-        would be a guess, and putting a guess back can turn compression off."""
-        key = self._texcomp_key(box)
-        if key in TEXCOMP_KEPT:
+    async def _read(self, box, path):
+        """The file's bytes, or None when it is not there. A file that is there
+        but could not be read raises: 'not there' would be a guess, and putting
+        a guess back deletes the box's config."""
+        raw = await box.download(path)
+        if raw is None and await self._exists(box, path):
+            raise RuntimeError(f"{path} is on the box but could not be read")
+        return raw
+
+    def _say_kept(self, path, data, source):
+        name = self._name(path)
+        size = "not there" if data is None else f"{len(data)} bytes"
+        log(f"    {name}: {size}{source} - kept, put back byte for byte after every run")
+        if path != self.texcomp_cfg:
             return
-        raw = await box.download(self.texcomp_cfg)
-        if raw is None and await self._texcomp_cfg_exists(box):
-            raise RuntimeError(f"{self.texcomp_cfg} is on the box but could not be read - not "
-                               f"running a cell whose {TEXCOMP_CVAR} could not be put back")
-        val = None if raw is None else cfg_cvar(raw.decode("latin-1"), TEXCOMP_CVAR)
-        TEXCOMP_KEPT[key] = val
+        val = None if data is None else cfg_cvar(data.decode("latin-1"), TEXCOMP_CVAR)
         eff = self.texcomp_default if val is None else val
-        log(f"    {self._texcomp_name()}: " +
-            (f"the box asks for {TEXCOMP_CVAR} {val!r}" if val is not None else
-             f"no {TEXCOMP_CVAR} line (the engine's own default, {eff!r})") +
-            " - kept, put back after every run")
+        log(f"    {name}: " + (f"the box asks for {TEXCOMP_CVAR} {val!r}" if val is not None else
+                               f"no {TEXCOMP_CVAR} line (the engine's own default, {eff!r})"))
         if _atoi(eff) == 0:
-            # A box nobody re-tuned since 2026-12-15 - or one where an earlier run
-            # died before its pin went back (an agent that died mid-cell): the
-            # value is the bench's own then, and this process cannot tell.
             log(f"    !! that is UNCOMPRESSED, not v56k_tune.py's compressed default - if the "
                 f"box should be compressed, re-run v56k_tune.py after this campaign")
 
-    async def put_back_texcomp(self, box):
-        """Put the box's own r_ext_compressed_textures line back (the engine
-        saved the run's value on its first frame) and read it back; a line
-        that was not there before is removed again. Returns (changed, what):
-        changed is False when there was nothing to do, `what` is for the run
-        log."""
-        key = self._texcomp_key(box)
-        name = self._texcomp_name()
-        if key not in TEXCOMP_KEPT:
-            return False, f"{name}: {TEXCOMP_CVAR} - nothing kept, prepare() never ran"
-        was = TEXCOMP_KEPT[key]
-        raw = await box.download(self.texcomp_cfg)
-        if raw is None:
-            if await self._texcomp_cfg_exists(box):
-                raise RuntimeError(f"{self.texcomp_cfg} could not be read after the run - its "
-                                   f"{TEXCOMP_CVAR} may be the run's, not the box's {was!r}")
-            if was is None:
-                return False, f"{name}: absent before and after the run - nothing to put back"
-            raise RuntimeError(f"{self.texcomp_cfg} is gone after the run; the box's "
-                               f"{TEXCOMP_CVAR} was {was!r} - re-run v56k_tune.py")
-        text = raw.decode("latin-1")
-        now = cfg_cvar(text, TEXCOMP_CVAR)
+    async def keep_configs(self, box):
+        """Before anything of the run's can reach them: remember each config's
+        bytes (once per process) and leave them in its keep file on the box,
+        read back - the copy a run that never puts the file back leaves behind.
+        A keep file already there is an earlier run's that never got that far:
+        it, not the file, holds the box's own - and it is never rewritten, so a
+        write torn by a dying agent can never cost the only copy. A keep file
+        this script cannot read as whole stops the cell."""
+        for path in self.kept_cfgs:
+            key = self._key(box, path)
+            keep = path + KEEP_SUFFIX
+            name = self._name(path)
+            on_box = await self._read(box, keep)
+            if on_box is not None:
+                ok, data = parse_keep_blob(on_box)
+                if not ok:
+                    raise RuntimeError(
+                        f"{keep}: {data}. It is the copy an earlier bench run kept of {name} "
+                        f"and never put back, and it cannot be trusted - check {path} by hand "
+                        f"(or re-run v56k_tune.py), then delete the keep file; not running a "
+                        f"cell that could not be undone")
+                if key not in KEPT:
+                    KEPT[key] = data
+                    self._say_kept(path, data, " in its keep file: an earlier run never put "
+                                               "the file back, so the box's own is THAT")
+                elif data != KEPT[key]:
+                    raise RuntimeError(f"{keep} holds other bytes than this run kept of {name} - "
+                                       f"another bench on this box? not running")
+                KEEP_LIVE.add(key)
+                continue
+            if key not in KEPT:
+                KEPT[key] = await self._read(box, path)
+                self._say_kept(path, KEPT[key], "")
+            blob = keep_blob(name, KEPT[key])
+            KEEP_LIVE.add(key)        # before the upload: a torn one is removed again too
+            await box.upload(keep, blob)
+            if await box.download(keep) != blob:
+                raise RuntimeError(f"{keep}: the keep file did not read back - not running a "
+                                   f"cell whose {name} could not be put back")
+
+    def _pins_said(self, before, after):
+        """'r_ext_compressed_textures '0' -> '1'' for each pin the put-back
+        changed in the engine's config (for the run log)."""
+        if before is None or after is None:
+            return ""
+        out = []
+        for name in (TEXCOMP_CVAR, TEXMODE_CVAR):
+            a, b = (cfg_cvar(x.decode("latin-1"), name) for x in (before, after))
+            if a != b:
+                out.append(f"{name} {a!r} -> {b!r}")
+        return f" ({', '.join(out)})" if out else ""
+
+    async def put_back_configs(self, box):
+        """Every kept config back to its bytes from before the run, read back
+        (one there was none of: deleted again), and its keep file removed once
+        it is. Returns (changed, what): changed is False when everything was
+        already back; `what` is for the run log. Every file is tried; then the
+        first that could not be put back raises - its keep file stays, for
+        the next run."""
+        changed, said, failed = False, [], []
+        for path in self.kept_cfgs:
+            key = self._key(box, path)
+            name = self._name(path)
+            if key not in KEPT:
+                said.append(f"{name}: nothing kept, prepare() never ran")
+                continue
+            try:
+                this = await self._put_back_one(box, path, KEPT[key], said)
+                changed = changed or this
+                if key in KEEP_LIVE or this:
+                    keep = path + KEEP_SUFFIX
+                    await box.exec_(f'cmd /c if exist "{keep}" del /f /q "{keep}"')
+                    if await self._exists(box, keep):
+                        raise RuntimeError(f"{keep}: could not be removed (the file is back; "
+                                           f"the next run restores the same bytes from it)")
+                    KEEP_LIVE.discard(key)
+            except Exception as e:                  # noqa: BLE001 - every file is tried
+                failed.append(e)
+        if failed:
+            raise failed[0]
+        return changed, "; ".join(said)
+
+    async def _put_back_one(self, box, path, was, said):
+        """One config back as `was` (None: removed), read back. True when it
+        had to be written."""
+        name = self._name(path)
+        now = await self._read(box, path)
         if now == was:
-            return False, f"{name}: {TEXCOMP_CVAR} {now!r} is the box's own - nothing to put back"
-        new = cfg_put_cvar(text, TEXCOMP_CVAR, was).encode("latin-1")
-        await box.upload(self.texcomp_cfg, new)
-        if await box.download(self.texcomp_cfg) != new:
-            raise RuntimeError(f"{self.texcomp_cfg}: the {TEXCOMP_CVAR} restore did not read back - "
-                               f"the box may be left at the run's {now!r}, not its own {was!r}")
+            said.append(f"{name}: as it was")
+            return False
         if was is None:
-            return True, (f"{name}: {TEXCOMP_CVAR} {now!r} written by the run removed again "
-                          f"(no line before), read back")
-        return True, f"{name}: {TEXCOMP_CVAR} back to the box's {was!r} (the run left {now!r}), read back"
+            await box.exec_(f'cmd /c del /f /q "{path}"')
+            if await self._exists(box, path):
+                raise RuntimeError(f"{path}: the run created it and it could not be removed")
+            said.append(f"{name}: the run's copy removed (there was none before)")
+            return True
+        await box.upload(path, was)
+        if await box.download(path) != was:
+            raise RuntimeError(f"{path}: the put-back did not read back - the box may keep "
+                               f"the run's settings; its keep file stays")
+        said.append(f"{name}: put back, {len(was)} bytes, read back" + self._pins_said(now, was))
+        return True
 
     async def cleanup(self, box):
         """The title's cleanup (run_one after the kill, v56k_shots,
-        v56k_repro_q3): the box's own texture compression back, see
-        put_back_texcomp(). Returns what it did, for the run log."""
-        return (await self.put_back_texcomp(box))[1]
+        v56k_repro_q3): put_back_configs(). Returns what it did, for the run
+        log."""
+        return (await self.put_back_configs(box))[1]
 
 
-class Quake3(_TexCompPin):
+async def put_back_after_cell(box, title):
+    """The campaign loop's look after EVERY cell (amain): put the title's
+    configs back - run_one's cleanup is not reached when the launch or the run
+    raised, or the game would not die, and the engine saved the run's settings
+    on its first frame. Silent when everything is already back; a failure is
+    said and never ends the campaign (every later row pins and checks its own
+    settings, so no number can carry it; the keep file stays for the next
+    run). Returns the line it logged ('' when nothing), for the tests."""
+    put_back = getattr(title, "put_back_configs", None)
+    if put_back is None:
+        return ""
+    try:
+        changed, what = await put_back(box)
+    except Exception as e:                          # noqa: BLE001 - said, never fatal
+        line = (f"!! GAME CONFIG NOT PUT BACK for {getattr(title, 'name', '?')}: "
+                f"{type(e).__name__}: {e}")
+        log(line)
+        log(f"   its keep file (<config>{KEEP_SUFFIX}) stays on the box: the next bench run of "
+            f"this title puts it back (or re-run v56k_tune.py)")
+        return line
+    if changed:
+        log(f"    {what}")
+        return what
+    return ""
+
+
+class Quake3(_IdTech3Bench):
     takes_cvars = True      # --cvar NAME=VAL: +set on the command line (Com_StartupVariable)
     """Retail Quake III Arena 1.32c, `demo four` timedemo.
 
@@ -801,9 +1013,15 @@ class Quake3(_TexCompPin):
         self.cfg = rf"{root}\baseq3\bench.cfg"
         self.bat = rf"{root}\V56KBENCH.BAT"
         # fs_homepath is the root (launch_bat): the config the engine rewrites
-        # on its first frame, and the one v56k_tune.py tunes. quake3.exe
-        # registers the cvar "0" (texcomp_default).
+        # on its first frame, and the one v56k_tune.py tunes (quake3.exe
+        # registers r_ext_compressed_textures "0": texcomp_default). Kept and
+        # put back after every run with the fleetres.cfg prepare() overwrites,
+        # which the staged autoexec.cfg execs at EVERY start - a pin left there
+        # would ride into any start that does not rewrite it first (a bare
+        # quake3.exe, benchmark_runner's quake3_bench). Rows run bilinear
+        # (texmode_pin): see the id Tech 3 section.
         self.texcomp_cfg = rf"{root}\baseq3\q3config.cfg"
+        self.kept_cfgs = (self.texcomp_cfg, rf"{root}\baseq3\fleetres.cfg")
 
     # r_mode / r_customwidth / r_customheight / r_colorbits and friends are
     # CVAR_LATCH: read once at R_Init.  The first design set them in a cfg
@@ -820,14 +1038,15 @@ class Quake3(_TexCompPin):
     #     left holding the launcher's last per-box resolution);
     #   - `+set` on the command line, which Com_StartupVariable applies.
     # Whichever wins, the number is identical, and the renderer is built once.
-    # r_ext_compressed_textures rides both routes for the same reason (it is
-    # LATCH too, and the box's q3config.cfg holds "1" since 2026-12-15): see
-    # TEXCOMP_CVAR.
+    # The texture pins ride both routes too (r_ext_compressed_textures is LATCH,
+    # and the box's q3config.cfg asks for "1" since 2026-12-15; r_textureMode
+    # is also reset by a renderer change, which only the `+set` re-run after
+    # R_Init survives): see the id Tech 3 section.
     def fleetres_cfg(self, w, h, depth):
         zbits = 24 if depth >= 32 else 16
         return "\r\n".join([
-            '// written per run by v56k_bench.py - the launcher rewrites this',
-            '// file at every start, so overwriting it is harmless.',
+            '// written per run by v56k_bench.py - the box\'s own copy is kept',
+            '// before the run and put back after it (Quake3.kept_cfgs).',
             'seta r_glDriver "3dfxogl"',
             'seta r_mode "-1"',
             f'seta r_customwidth "{w}"',
@@ -841,6 +1060,7 @@ class Quake3(_TexCompPin):
             'seta r_fullscreen "1"',
             'seta r_picmip "0"',
             f'seta {TEXCOMP_CVAR} "{self.texcomp()}"',
+            f'seta {TEXMODE_CVAR} "{self.texmode()}"',
             'seta r_vertexLight "0"',
             'seta r_subdivisions "4"',
             '',
@@ -877,7 +1097,7 @@ class Quake3(_TexCompPin):
                 f'+set r_customaspect 1 +set r_colorbits {depth} '
                 f'+set r_depthbits {zbits} +set r_texturebits {depth} '
                 f'+set r_stencilbits 0 +set r_fullscreen 1 +set r_picmip 0 '
-                f'+set {TEXCOMP_CVAR} {self.texcomp()}')
+                f'{self.pin_args()}')
 
     def launch_bat(self, w, h, depth, env):
         # `start` does not inherit the caller's working directory here - a bare
@@ -896,7 +1116,7 @@ class Quake3(_TexCompPin):
         return "\r\n".join(lines) + "\r\n"
 
     async def prepare(self, box, w, h, depth, env):
-        await self.keep_texcomp(box)      # the box's own value first, before any run
+        await self.keep_configs(box)      # the box's own configs first, before any run
         if not getattr(self, "local_glide", False):
             await _stage_local_glide(box, self.root, False)   # never a stray copy
         await box.upload(rf"{self.root}\baseq3\fleetres.cfg",
@@ -932,6 +1152,7 @@ class Quake3(_TexCompPin):
             hits = re.findall(pat, raw)
             if hits:
                 out[key] = hits[-1].strip()
+        out.update(texture_attribution(raw))
         return out
 
 
@@ -1916,7 +2137,7 @@ class UT99Bench(Unreal1):
         return out
 
 
-class RTCW(_TexCompPin):
+class RTCW(_IdTech3Bench):
     takes_cvars = True
     """Return to Castle Wolfenstein multiplayer engine, `timedemo 1 +demo wolfbench`.
 
@@ -1958,9 +2179,15 @@ class RTCW(_TexCompPin):
         # r_ext_compressed_textures - "1" since 2026-12-15, and WolfMP.exe's own
         # default is "1" as well - and the engine rewrites it once it is up. A
         # `+set` beats it on this engine (measured on .240: `+set r_mode -1` ran
-        # at mode -1 over a wolfconfig_mp.cfg and fleetres.cfg saying 7).
+        # at mode -1 over a wolfconfig_mp.cfg and fleetres.cfg saying 7). Both
+        # configs are kept and put back after every run: the engine writes the
+        # MP one, _pin_gldriver both (prepare() pins the driver again before
+        # every launch). Rows run trilinear (texmode_pin): see the id Tech 3
+        # section.
         self.texcomp_cfg = self.cfgs[0]
         self.texcomp_default = "1"
+        self.texmode_pin = TRILINEAR
+        self.kept_cfgs = self.cfgs
 
     def supports(self, w, h, depth):
         if (w, h) not in self.MODES:
@@ -1989,7 +2216,7 @@ class RTCW(_TexCompPin):
                    f'+set logfile 2 +set r_glIgnoreWicked3D {self.ignore_wicked} '
                    f'+set r_glDriver {self.gldriver} +set r_mode {mode} +set r_fullscreen 1 '
                    f'+set r_colorbits {depth} +set r_texturebits {depth} +set r_depthbits {zbits} '
-                   f'+set r_picmip 0 +set {TEXCOMP_CVAR} {self.texcomp()} '
+                   f'+set r_picmip 0 {self.pin_args()} '
                    f'+set r_swapInterval 0 +set com_maxfps 0 +set sv_pure 0 '
                    f'+set s_initsound 0{self.knob_args()} '
                    f'+set timedemo 1 +demo wolfbench')]
@@ -2026,7 +2253,7 @@ class RTCW(_TexCompPin):
                 await box.upload(cfg, new.encode("latin-1"))
 
     async def prepare(self, box, w, h, depth, env):
-        await self.keep_texcomp(box)      # the box's own value first, before any run
+        await self.keep_configs(box)      # the box's own configs first, before any run
         chk = await box.exec_(f'cmd /c if exist "{self.demo_path}" (echo Y) else (echo N)')
         if "Y" not in chk:
             await box.exec_(rf'cmd /c if not exist "{self.root}\main\demos" mkdir "{self.root}\main\demos"')
@@ -2091,6 +2318,7 @@ class RTCW(_TexCompPin):
             hits = re.findall(pat, raw)
             if hits:
                 out[key] = hits[-1].strip()
+        out.update(texture_attribution(raw))
         return out
 
 
@@ -2967,8 +3195,11 @@ async def run_one(box, title, w, h, depth, cfg, glide_key, args, versions=None):
         log(f"    AA config did not take (read back {got!r}) - not recording a number")
         return row
 
-    # 2. stage config + launcher, clear the log
-    env = {"SSTH3_SLI_AA_CONFIGURATION": str(cfg), "FX_GLIDE_SWAPINTERVAL": "0"}
+    # 2. stage config + launcher, clear the log. ICD_ENV_PINS: our ICD's texture
+    # storage is the game's choice on every row, whatever the 3dfx Control Panel
+    # left in the environment the agent started with; --env replaces a pin and
+    # is tagged on the row.
+    env = {"SSTH3_SLI_AA_CONFIGURATION": str(cfg), "FX_GLIDE_SWAPINTERVAL": "0", **ICD_ENV_PINS}
     extra = dict(e.split("=", 1) for e in (getattr(args, "env", None) or []))
     env.update(extra)
     ini = parse_ini_args(getattr(args, "ini", None))
@@ -2988,7 +3219,7 @@ async def run_one(box, title, w, h, depth, cfg, glide_key, args, versions=None):
     # "opengl-minigl" reached a row that ran on the Mesa ICD this way.
     row["api"] = getattr(title, "api", row["api"])
     row["engine"] = getattr(title, "engine", row["engine"])
-    tag = knob_tag(extra, ini, cvars)
+    tag = knob_tag(extra, ini, cvars, title)
     if tag:     # an A/B knob belongs to the row, not to the operator's memory
         row["engine"] += " " + tag
     await graceful_kill(box, title.proc)
@@ -3222,19 +3453,22 @@ async def run_one(box, title, w, h, depth, cfg, glide_key, args, versions=None):
         if bad:
             row["status"] = "wrong-mode"
             row["notes"] = (row.get("notes", "") + "; " if row.get("notes") else "") + bad
-    # And which TEXTURE COMPRESSION (Quake III, RtCW). The box's own configs
-    # ask for it since 2026-12-15 and it is worth ~6%, so a pin that did not
-    # take would be a compressed number filed under an uncompressed label.
-    vtc = getattr(title, "verify_texcomp", None)
-    if vtc is not None:
-        bad = vtc(raw)
+    # And which TEXTURES (Quake III, RtCW): compression - the box's own configs
+    # ask for it since 2026-12-15 and it is worth ~6%, so a pin that did not take
+    # would be a compressed number filed under an uncompressed label - and
+    # filtering, which the box's config and the engine's new-renderer reset move.
+    for hook, status in (("verify_texcomp", "wrong-texture-compression"),
+                         ("verify_texmode", "wrong-texture-mode")):
+        vt = getattr(title, hook, None)
+        bad = vt(raw) if vt is not None else None
         if bad:
-            row["status"] = "wrong-texture-compression"
+            row["status"] = status
             row["notes"] = (row.get("notes", "") + "; " if row.get("notes") else "") + bad
     log(f"    -> {parsed['avg_fps']} fps   [{row.get('gl_renderer','?')}]"
         f"  free={row.get('mem_avail_mb','?')}MB"
         + ("  !! " + row["notes"] if row["status"] in ("driver-mismatch", "wrong-mode",
-                                                       "wrong-texture-compression") else ""))
+                                                       "wrong-texture-compression",
+                                                       "wrong-texture-mode") else ""))
     return row
 
 
@@ -3341,25 +3575,59 @@ def cvar_args(cvars):
     return "".join(f" +set {k} {v}" for k, v in (cvars or {}).items())
 
 
-def knob_tag(env_extra, ini, cvars=None):
+def cvar_knobs(cvars, title=None):
+    """The --cvar knobs as a row records them. A cvar every row of `title` is
+    pinned to (the id Tech 3 texture pins; with no title, texture compression,
+    the one pin every such title shares) is spelled as the pin is - the engine
+    reads names case-insensitively - and DROPPED when it asks for the pinned
+    value: that is the same measurement as the row without it, and must not
+    split into a second group or a second resume key."""
+    pins = {TEXCOMP_CVAR: TEXCOMP_BENCH}
+    if getattr(title, "texmode_pin", None):
+        pins[TEXMODE_CVAR] = title.texmode_pin
+    out = {}
+    for k, v in (cvars or {}).items():
+        name = _pin_name(k)
+        if name in pins:
+            if _same_as_pin(name, v, pins[name]):
+                continue
+            k = name
+        out[k] = v
+    return out
+
+
+def knob_tag(env_extra, ini, cvars=None, title=None):
     """The A/B knobs a cell runs with, in the form the row's `engine` carries
     them. It is part of the RESUME KEY: until 2026-12-05 the key ignored the
     knobs, so a cell measured with one value made a later run with ANOTHER
-    value in the same outdir skip that cell as "already measured"."""
+    value in the same outdir skip that cell as "already measured". The cvar
+    knobs as cvar_knobs() records them."""
     parts = []
     if env_extra:
         parts.append("[env " + " ".join(f"{k}={v}" for k, v in env_extra.items()) + "]")
     flat = [(sec, k, v) for sec, kv in (ini or {}).items() for k, v in kv.items()]
     if flat:
         parts.append("[ini " + " ".join(f"{sec}:{k}={v}" for sec, k, v in flat) + "]")
-    if cvars:
-        parts.append("[cvar " + " ".join(f"{k}={v}" for k, v in cvars.items()) + "]")
+    cv = cvar_knobs(cvars, title)
+    if cv:
+        parts.append("[cvar " + " ".join(f"{k}={v}" for k, v in cv.items()) + "]")
     return " ".join(parts)
 
 
 def row_knobs(engine):
-    """The knob tag a recorded row was measured with (see knob_tag)."""
-    return " ".join(re.findall(r"\[(?:env|ini|cvar) [^\]]*\]", engine or ""))
+    """The knob tag a recorded row was measured with (see knob_tag), its cvar
+    knobs as cvar_knobs() records them now - a row an earlier run tagged
+    `[cvar r_ext_compressed_textures=0]` (the 2026-12-15 matrix) is the pinned
+    measurement, and resumes as one."""
+    out = []
+    for tag in re.findall(r"\[(?:env|ini|cvar) [^\]]*\]", engine or ""):
+        if tag.startswith("[cvar "):
+            cv = cvar_knobs(dict(kv.split("=", 1) for kv in tag[6:-1].split() if "=" in kv))
+            if not cv:
+                continue
+            tag = "[cvar " + " ".join(f"{k}={v}" for k, v in cv.items()) + "]"
+        out.append(tag)
+    return " ".join(out)
 
 
 def load_done(csv_path):
@@ -3568,7 +3836,7 @@ async def amain(args):
             continue
 
         key = (t.name, getattr(t, "api", ""), f"{w}x{h}", str(d), str(c),
-               knob_tag(env_extra, ini, parse_cvar_args(getattr(args, "cvar", None))))
+               knob_tag(env_extra, ini, parse_cvar_args(getattr(args, "cvar", None)), t))
         if args.resume and key in done:
             log(f"[{i}/{len(matrix)}] skip (already measured) {key}")
             continue
@@ -3617,26 +3885,13 @@ async def amain(args):
                     log("AGENT IS NOT ANSWERING - that is why; it needs restarting on the machine.")
                 return 5
 
-        # The texture-compression pin goes back after EVERY cell as well, from
-        # the loop (Quake III, RtCW - see TEXCOMP_CVAR). The engine saved the
-        # run's value on its first frame, and run_one's own cleanup is never
-        # reached when the launch or the run raised, or the game would not die.
-        # Already back: one read, nothing logged. Before the board and agent
-        # checks below, which may end the campaign. (No --ini campaign gets
-        # here with one of these titles: amain refuses that combination.) A
-        # failure is said and the campaign goes on - every later row pins and
-        # checks its own value, so no number can carry it.
-        put_back = getattr(t, "put_back_texcomp", None)
-        if put_back is not None:
-            try:
-                changed, what = await put_back(box)
-                if changed:
-                    log(f"    {what}")
-            except Exception as e:
-                log(f"!! TEXTURE COMPRESSION NOT PUT BACK in {getattr(t, 'texcomp_cfg', '?')}: "
-                    f"{type(e).__name__}: {e}")
-                log("   the box keeps the run's value for normal play until a later cell puts it "
-                    "back - or re-run v56k_tune.py")
+        # The game's configs go back after EVERY cell as well (Quake III, RtCW -
+        # see the id Tech 3 section): the engine saved the run's settings on its
+        # first frame, and run_one's own cleanup is never reached when the
+        # launch or the run raised, or the game would not die. Whatever the
+        # row's status; before the board and agent checks below, which may end
+        # the campaign; a failure is said and the campaign goes on.
+        await put_back_after_cell(box, t)
 
         # A wedged fullscreen Glide context can take the agent process with it,
         # and on XP nothing restarts it - the Run key only fires at logon.  So
@@ -3708,13 +3963,16 @@ def main():
     ap.add_argument("--no-quiesce", action="store_true")
     ap.add_argument("--env", action="append", default=[], metavar="KEY=VAL",
                     help="extra environment for the game's launch .bat (repeatable); "
-                         "recorded in the row's notes so an A/B is never anonymous")
+                         "recorded in the row's notes so an A/B is never anonymous. Every launch "
+                         "clears RETROGL_TEXCOMPRESS (our ICD stores what the game asks for); "
+                         "RETROGL_TEXCOMPRESS=0 measures the 3dfx Control Panel's 'Off'")
     ap.add_argument("--cvar", action="append", default=[], metavar="NAME=VAL",
                     help="an engine cvar for this run, as +set on the command line (repeatable; "
                          "Quake III and RtCW), e.g. r_primitives=1. Recorded in the row and "
-                         "the resume key. The rows pin r_ext_compressed_textures 0 (uncompressed, "
-                         "as the reviews ran); r_ext_compressed_textures=1 measures the "
-                         "compressed arm, and the log must say it ran that way")
+                         "the resume key. The rows pin r_ext_compressed_textures 0 and r_textureMode "
+                         "(Quake III GL_LINEAR_MIPMAP_NEAREST, RtCW GL_LINEAR_MIPMAP_LINEAR); a knob "
+                         "replaces its pin (r_ext_compressed_textures=1 is the compressed arm), the "
+                         "log must say it ran that way, and a knob equal to the pin is no knob")
     ap.add_argument("--ini", action="append", default=[], metavar="SECTION:KEY=VAL",
                     help="a key in the game's own ini for this run (repeatable; "
                          "Unreal Engine 1 titles), e.g. Engine.GameEngine:CacheSizeMegs=32. "

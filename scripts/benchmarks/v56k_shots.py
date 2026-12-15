@@ -202,10 +202,12 @@ class ShotTitle:
 
     async def _put_back(self, box):
         """A title whose launch half changed the box's own settings puts them
-        back once the game has gone: the Quake III and RtCW captures pin
-        r_ext_compressed_textures 0, like the fps rows, and the engine saves
-        that in its config on its first frame - the box's own value is
-        compressed (v56k_bench._TexCompPin). Said loudly when it fails."""
+        back once the game has gone: the Quake III and RtCW captures pin the
+        fps rows' texture settings (and their resolution, depth, driver ...),
+        and the engine saves every one of them in its config on its first
+        frame - v56k_bench._IdTech3Bench keeps each config before the run and
+        puts it back byte for byte. Said loudly when it fails; the keep file
+        stays on the box for the next run."""
         cleanup = getattr(self, "cleanup", None)
         if cleanup is None:
             return
@@ -215,7 +217,7 @@ class ShotTitle:
                 log(f"    cleanup: {what}")
         except Exception as e:                      # noqa: BLE001
             log(f"    !! CLEANUP FAILED: {type(e).__name__}: {e} - the box may keep the run's "
-                f"settings; re-run v56k_tune.py")
+                f"settings; its keep file (<config>{bench.KEEP_SUFFIX}) stays for the next run")
 
     async def capture(self, ip, w, h, depth, env, timeout=240):
         why = self.supports(w, h, depth)
@@ -336,16 +338,16 @@ class Q2Shot(ShotTitle, bench.Quake2):
         ])
 
 
-class RTCWShot(ShotTitle, bench._TexCompPin):
+class RTCWShot(ShotTitle, bench._IdTech3Bench):
     """Return to Castle Wolfenstein.
 
-    Texture compression is pinned off, as on every fps row and every Quake III
-    capture (v56k_bench._TexCompPin): WolfSP.exe reads the box's
+    Its textures are pinned like the RtCW fps rows' (v56k_bench._IdTech3Bench):
+    uncompressed and trilinear. WolfSP.exe reads the box's
     main\\wolfconfig.cfg, which v56k_tune.py sets compressed since 2026-12-15
     (and WolfSP.exe's own default is compressed too), so a capture left to the
-    box would not be the uncompressed image the reviews and our rows show.
-    The engine saves the pin in that file, so capture() puts the box's own
-    line back afterwards.
+    box would not be the image our rows measured. The engine saves the run's
+    settings in that file on its first frame, so capture() puts the box's own
+    file back afterwards, byte for byte.
 
     TWO engine limits decide the whole shape of this one, and both are real:
 
@@ -376,9 +378,11 @@ class RTCWShot(ShotTitle, bench._TexCompPin):
         self.cfg = rf"{root}\main\v56kshot.cfg"
         self.bat = rf"{root}\V56KSHOT.BAT"
         # WolfSP.exe's own config (fs_homepath is the root), the one v56k_tune.py
-        # tunes; WolfSP.exe registers the cvar "1" (ARCHIVE|LATCH)
+        # tunes; WolfSP.exe registers r_ext_compressed_textures "1" (ARCHIVE|LATCH)
         self.texcomp_cfg = rf"{root}\main\wolfconfig.cfg"
         self.texcomp_default = "1"
+        self.texmode_pin = bench.TRILINEAR      # the RtCW fps rows' (v56k_bench.RTCW)
+        self.kept_cfgs = (self.texcomp_cfg,)
 
     def supports(self, w, h, depth):
         if (w, h) not in IDTECH3_MODES:
@@ -412,13 +416,13 @@ class RTCWShot(ShotTitle, bench._TexCompPin):
              f'+set r_glDriver 3dfxogl +set r_mode {mode} '
              f'+set r_colorbits {depth} +set r_texturebits {depth} '
              f'+set r_depthbits {zbits} +set r_fullscreen 1 +set r_picmip 0 '
-             f'+set {bench.TEXCOMP_CVAR} {self.texcomp()} '
+             f'{self.pin_args()} '
              f'+set sv_cheats 1 +exec v56kshot.cfg'),
         ]
         return "\r\n".join(lines) + "\r\n"
 
     async def prepare(self, box, w, h, depth, env):
-        await self.keep_texcomp(box)      # the box's own value first, before any run
+        await self.keep_configs(box)      # the box's own config first, before any run
         await box.upload(self.cfg, self.shot_cfg())
         await box.upload(self.bat, self.launch_bat(w, h, depth, env))
 
@@ -531,7 +535,10 @@ async def amain(a):
                 " this AA level - arm it for the round (v56k_aa_round.py does) - skipping")
             rows.append((cfg, "-", "aa-not-armed"))
             continue
-        env = {"FX_GLIDE_SWAPINTERVAL": "0", "SSTH3_SLI_AA_CONFIGURATION": str(cfg)}
+        # the fps rows' ICD pins (bench.ICD_ENV_PINS) first; an explicit --env
+        # replaces one (env.update below) - the run log says which won.
+        env = {"FX_GLIDE_SWAPINTERVAL": "0", "SSTH3_SLI_AA_CONFIGURATION": str(cfg),
+               **bench.ICD_ENV_PINS}
         env.update(a.env)
         for (w, h) in resolutions:
             res_label = f"{w}x{h}x{a.depth}"

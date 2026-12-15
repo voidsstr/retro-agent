@@ -2245,11 +2245,14 @@ def test_doom3_up_detector_reads_an_error_as_not_up():
 
 
 # --------------------------------------------------------------------------- #
-# id Tech 3 texture compression (2026-12-15). The user made COMPRESSED the box's
-# own default (v56k_tune.py: our ICD stores S3TC as FXT1, Quake III +6%); the
-# comparison rows stay uncompressed like the reviews. Until then the Quake III
-# fleetres.cfg wrote `r_ext_compress_textures` - a name quake3.exe does not
-# have - so every row took whatever q3config.cfg held.
+# id Tech 3 (Quake III, RtCW) texture pins and config put-back (2026-12-15).
+# The user made COMPRESSED the box's own default (v56k_tune.py: our ICD stores
+# S3TC as FXT1, Quake III +6%); the rows stay uncompressed. Until then the
+# Quake III fleetres.cfg wrote `r_ext_compress_textures` - a name quake3.exe
+# does not have - so every row took whatever q3config.cfg held. Texture
+# FILTERING moved under the rows the same way (trilinear rows on 12-05,
+# bilinear on 12-15, one renderer string), and every ARCHIVE cvar a run set
+# stayed in the box's config: the engine writes it on its first frame.
 # --------------------------------------------------------------------------- #
 
 TEXCOMP_LOGS = {
@@ -2264,6 +2267,17 @@ TEXCOMP_LOGS = {
     # compressed, labelled like every uncompressed row
     "q3_on_unpinned": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/matrix_noaa/aborted_compressed/"
                       "q3_warm/quake3-retrogl_1024x768_32_cfg5.log",
+    # the non-AA matrix of 2026-12-15, the rows the pins keep like-for-like
+    "q3_matrix": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/matrix_noaa/q3_1024x32/"
+                 "quake3-retrogl_1024x768_32_cfg5.log",
+    "rtcw_matrix": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/matrix_noaa/rtcw_1024x32/"
+                   "rtcw-retrogl_1024x768_32_cfg5.log",
+    # the compression A/B that set the box's default (compressed arm)
+    "q3_compressed_ab": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/q3_compress/c1a/"
+                        "quake3-retrogl_1024x768_32_cfg5.log",
+    # a Quake III row of 2026-12-05: TRILINEAR, same renderer string
+    "q3_trilinear_1205": "voodoo-cleanroom/vcr-kmd/evidence/perf_1205/lodbias_ab/icd_0186/"
+                         "quake3-allours_1024x768_32_cfg5.log",
 }
 
 
@@ -2279,61 +2293,122 @@ def _sets(line, name):
     return re.findall(r"\+set " + re.escape(name) + r" (\S*)", line)
 
 
-def test_quake3_pins_the_real_texture_compression_cvar_by_both_routes(bench):
-    """r_ext_compressed_textures is LATCH like r_mode, so it rides both routes
-    the latched cvars take (fleetres.cfg, which the staged autoexec execs, and
-    `+set`): the box's q3config.cfg now holds "1"."""
+def test_quake3_pins_the_real_texture_settings_by_both_routes(bench):
+    """r_ext_compressed_textures is LATCH like r_mode, so the pins ride both
+    routes the latched cvars take (fleetres.cfg, which the staged autoexec
+    execs, and `+set`): the box's q3config.cfg asks for "1" and trilinear."""
     assert bench.TEXCOMP_CVAR == "r_ext_compressed_textures" and bench.TEXCOMP_BENCH == "0"
+    assert bench.TEXMODE_CVAR == "r_textureMode"
+    assert (bench.BILINEAR, bench.TRILINEAR) == ("GL_LINEAR_MIPMAP_NEAREST", "GL_LINEAR_MIPMAP_LINEAR")
     for api in (None, "retrogl", "allours"):
         t = bench.TITLES["quake3"](api)
-        cfg = t.fleetres_cfg(1024, 768, 32)
-        assert 'seta r_ext_compressed_textures "0"' in cfg.splitlines()
-        assert "r_ext_compress_textures" not in cfg, "the misspelling quake3.exe does not have"
+        assert t.texmode_pin == bench.BILINEAR
+        cfg = t.fleetres_cfg(1024, 768, 32).splitlines()
+        assert 'seta r_ext_compressed_textures "0"' in cfg
+        assert 'seta r_textureMode "GL_LINEAR_MIPMAP_NEAREST"' in cfg
+        assert not any("r_ext_compress_textures" in line for line in cfg), "the misspelling"
         assert _sets(t.setargs(1024, 768, 32), "r_ext_compressed_textures") == ["0"]
         bat = t.launch_bat(1024, 768, 32, {})
         assert _sets(bat, "r_ext_compressed_textures") == ["0"]
-        assert bat.index("r_ext_compressed_textures") < bat.index("+exec bench.cfg")
+        assert _sets(bat, "r_textureMode") == ["GL_LINEAR_MIPMAP_NEAREST"]
+        assert bat.index("+set r_textureMode") < bat.index("+exec bench.cfg")
         assert "r_ext_compress_textures" not in bat
-        assert t.texcomp_cfg.endswith(r"\baseq3\q3config.cfg")
+        # the engine's config AND the fleetres.cfg the staged autoexec execs
+        assert [p.rsplit("\\", 1)[-1] for p in t.kept_cfgs] == ["q3config.cfg", "fleetres.cfg"]
+        assert t.texcomp_cfg == t.kept_cfgs[0] and t.texcomp_cfg.endswith(r"\baseq3\q3config.cfg")
 
 
-def test_rtcw_pins_it_on_the_command_line_on_every_lane(bench):
+def test_rtcw_pins_them_on_the_command_line_on_every_lane(bench):
     """WolfMP.exe inherits the box's wolfconfig_mp.cfg ("1" since 2026-12-15,
     and its own default is "1" too). A `+set` beats that file on this engine:
-    on .240 `+set r_mode -1` ran at mode -1 over a saved r_mode 7."""
+    on .240 `+set r_mode -1` ran at mode -1 over a saved r_mode 7. RtCW rows
+    run TRILINEAR - what every RtCW row since 2026-12-05 logged."""
     for api in ("amigamerlin", "openglv5", "retrogl", "allours"):
         t = bench.TITLES["rtcw"](api)
+        assert t.texmode_pin == bench.TRILINEAR, api
         bat = t.launch_bat(1024, 768, 32, {})
         assert _sets(bat, "r_ext_compressed_textures") == ["0"], api
+        assert _sets(bat, "r_textureMode") == ["GL_LINEAR_MIPMAP_LINEAR"], api
         assert bat.index("r_ext_compressed_textures") < bat.index("+set timedemo 1")
-        assert t.texcomp_cfg.endswith(r"\main\wolfconfig_mp.cfg")
+        assert t.texcomp_cfg.endswith(r"\main\wolfconfig_mp.cfg") and t.texcomp_default == "1"
+        # the engine writes the MP config, _pin_gldriver both
+        assert [p.rsplit("\\", 1)[-1] for p in t.kept_cfgs] == ["wolfconfig_mp.cfg", "wolfconfig.cfg"]
 
 
-def test_a_compressed_row_is_only_the_explicit_cvar_knob(bench):
-    """--cvar r_ext_compressed_textures=V replaces the pin on BOTH routes - a
-    fleetres.cfg left at 0 can beat the command line - and the command line
-    carries one value, not the pin and the knob that happen to agree."""
+def test_each_titles_filtering_pin_is_what_its_committed_rows_ran_with(bench):
+    """The pin is not a taste: it keeps the rows comparable with the ones on
+    record. Quake III's 2026-12-15 rows - the non-AA matrix and the compression
+    A/B that set the box's default - ran bilinear; RtCW's rows ran trilinear.
+    A Quake III row of 2026-12-05 ran trilinear with the same renderer string,
+    which is the drift the pin ends: it is refused now."""
+    q3, rt = bench.Quake3(), bench.RTCW()
+    for key, t in (("q3_matrix", q3), ("q3_compressed_ab", q3), ("q3_off", q3),
+                   ("rtcw_matrix", rt), ("rtcw_off", rt)):
+        raw = _texcomp_log(key)
+        assert bench.texmode_logged(raw).lower() == t.texmode_pin.lower(), key
+        assert t.verify_texmode(raw) is None, key
+    old = _texcomp_log("q3_trilinear_1205")
+    assert bench.texmode_logged(old) == bench.TRILINEAR
+    assert "asked r_textureMode GL_LINEAR_MIPMAP_NEAREST" in q3.verify_texmode(old)
+    assert "unknown" in q3.verify_texmode("GL_RENDERER: Mesa Glide v0.62\r\n")
+    # the demo load runs R_Init again: the LAST line is the run's, after the
+    # command line's `set` lines ran again from the command buffer
+    two = "texturemode: GL_LINEAR_MIPMAP_NEAREST\r\nRE_Shutdown( 0 )\r\ntexturemode: GL_LINEAR_MIPMAP_LINEAR\r\n"
+    assert bench.texmode_logged(two) == bench.TRILINEAR and rt.verify_texmode(two) is None
+
+
+def test_a_knob_replaces_a_pin_on_both_routes_with_one_value(bench):
+    """--cvar NAME=V replaces the pin on BOTH routes - a fleetres.cfg left at
+    the pin can beat the command line - and the command line carries one value,
+    not the pin and the knob that happen to agree. The engine ignores the
+    case of a cvar's name, and so does the pin."""
     q3 = bench.Quake3()
-    q3.cvars = bench.parse_cvar_args(["r_ext_compressed_textures=1", "r_primitives=2"])
-    assert 'seta r_ext_compressed_textures "1"' in q3.fleetres_cfg(1024, 768, 32).splitlines()
+    q3.cvars = bench.parse_cvar_args(["r_ext_compressed_textures=1", "r_primitives=2",
+                                      "R_TEXTUREMODE=GL_LINEAR_MIPMAP_LINEAR"])
+    cfg = q3.fleetres_cfg(1024, 768, 32).splitlines()
+    assert 'seta r_ext_compressed_textures "1"' in cfg
+    assert 'seta r_textureMode "GL_LINEAR_MIPMAP_LINEAR"' in cfg
     bat = q3.launch_bat(1024, 768, 32, {})
     assert _sets(bat, "r_ext_compressed_textures") == ["1"]
+    assert len(re.findall(r"(?i)\+set r_texturemode ", bat)) == 1
     assert "+set r_primitives 2 +exec bench.cfg" in bat                # the other knobs still ride
-    q3.cvars = {"R_EXT_COMPRESSED_TEXTURES": "1"}                     # the engine ignores case
-    assert q3.texcomp() == "1"
-    assert len(re.findall(r"(?i)\+set r_ext_compressed_textures ", q3.launch_bat(1024, 768, 32, {}))) == 1
     rt = bench.TITLES["rtcw"]("retrogl")
     rt.cvars = {"r_ext_compressed_textures": "1"}
     assert _sets(rt.launch_bat(1024, 768, 32, {}), "r_ext_compressed_textures") == ["1"]
-    tag = bench.knob_tag({}, {}, {"r_ext_compressed_textures": "1"})
-    assert tag == "[cvar r_ext_compressed_textures=1]"                # on the row, in the resume key
-    assert bench.knob_tag({}, {}, None) == ""                          # the pinned rows carry no tag
 
 
-def test_a_row_whose_log_shows_other_texture_compression_is_refused(bench):
-    """The engine decides at GL init from the cvar AND the ICD's extensions,
-    and prints `compressed textures: enabled|disabled` at every R_Init. The
-    LAST block is the run's. A missing line is unknown, never a pass."""
+def test_a_knob_that_asks_for_the_pin_is_the_pinned_measurement(bench):
+    """An explicit `--cvar r_ext_compressed_textures=0`, in any case, is what a
+    row without it measures: one row group and one resume key, not two. A
+    pinned name is spelled as the pin is; RtCW's trilinear is its pin, Quake
+    III's is not. Rows an earlier run tagged `[cvar r_ext_compressed_textures=0]`
+    (the 2026-12-15 matrix) resume as the pinned ones."""
+    q3, rt = bench.Quake3(), bench.RTCW()
+    assert bench.knob_tag({}, {}, {"r_ext_compressed_textures": "1"}, q3) == \
+        "[cvar r_ext_compressed_textures=1]"
+    assert bench.knob_tag({}, {}, {"R_EXT_COMPRESSED_TEXTURES": "1"}, q3) == \
+        "[cvar r_ext_compressed_textures=1]"
+    for knob in ({"r_ext_compressed_textures": "0"}, {"R_Ext_Compressed_Textures": "0"}, None):
+        assert bench.knob_tag({}, {}, knob, q3) == "", knob
+    tri = {"r_texturemode": "gl_linear_mipmap_linear"}
+    assert bench.knob_tag({}, {}, tri, q3) == "[cvar r_textureMode=gl_linear_mipmap_linear]"
+    assert bench.knob_tag({}, {}, tri, rt) == ""
+    assert bench.knob_tag({}, {}, {"r_primitives": "2", "r_ext_compressed_textures": "0"}, q3) == \
+        "[cvar r_primitives=2]"
+    assert bench.row_knobs("quake3.exe (retail 1.32c) [cvar r_ext_compressed_textures=0]") == ""
+    assert bench.row_knobs("x [env A=1] [cvar r_ext_compressed_textures=0 r_primitives=2]") == \
+        "[env A=1] [cvar r_primitives=2]"
+    assert bench.row_knobs("x [cvar R_EXT_COMPRESSED_TEXTURES=1]") == "[cvar r_ext_compressed_textures=1]"
+    import inspect
+    assert "knob_tag(extra, ini, cvars, title)" in inspect.getsource(bench.run_one)
+    assert 'parse_cvar_args(getattr(args, "cvar", None)), t))' in inspect.getsource(bench.amain)
+
+
+def test_a_row_whose_log_shows_other_textures_is_refused(bench):
+    """The engine decides compression at GL init from the cvar AND the ICD's
+    extensions, and prints `compressed textures: enabled|disabled` and
+    `texturemode: <mode>` at every R_Init. The LAST block is the run's. A
+    missing line is unknown, never a pass."""
     off_q3, off_rt, on_rt = _texcomp_log("q3_off"), _texcomp_log("rtcw_off"), _texcomp_log("rtcw_on")
     assert bench.texcomp_logged(off_q3) == "disabled" and "...ignoring GL_S3_s3tc" in off_q3
     assert bench.texcomp_logged(off_rt) == "disabled"
@@ -2353,24 +2428,47 @@ def test_a_row_whose_log_shows_other_texture_compression_is_refused(bench):
     assert "unknown" in q3.verify_texcomp("GL_RENDERER: Mesa Glide v0.62\r\n")
     import inspect
     src = inspect.getsource(bench.run_one)
-    assert src.index('getattr(title, "verify_texcomp", None)') > src.index('getattr(title, "verify_mode", None)')
-    assert 'row["status"] = "wrong-texture-compression"' in src
+    loop = src[src.index('for hook, status in (("verify_texcomp", "wrong-texture-compression"),'):]
+    assert '("verify_texmode", "wrong-texture-mode")' in loop[:200]
+    assert src.index("verify_texcomp") > src.index('getattr(title, "verify_mode", None)')
+    assert '"wrong-texture-mode") else ""' in src                    # said in the run log too
 
 
-def test_cfg_helpers_never_confuse_the_two_spellings(bench):
+def test_a_row_records_the_texture_settings_it_ran_with(bench):
+    """What the engine REPORTED, on the row (like gl_renderer and mode_line):
+    the CSV a reader has without this file cannot tell a trilinear row from a
+    bilinear one."""
+    i = bench.CSV_COLS.index("status")
+    assert bench.CSV_COLS[i - 2:i] == ["texture_mode", "texture_compression"]
+    raw = _texcomp_log("q3_matrix")
+    for t in (bench.Quake3(), bench.RTCW()):
+        got = t.attribution(raw)
+        assert got["texture_mode"] == "GL_LINEAR_MIPMAP_NEAREST" and got["texture_compression"] == "disabled"
+    assert bench.texture_attribution("nothing") == {}
+
+
+def test_cfg_cvar_never_confuses_the_two_spellings(bench):
     text = ('seta r_picmip "0"\r\nseta r_ext_compressed_textures "1"\r\n'
             'seta r_ext_compress_textures "0"\r\nset r_ext_compressed_textures_x "9"\r\n')
     assert bench.cfg_cvar(text, "r_ext_compressed_textures") == "1"
     assert bench.cfg_cvar(text, "r_ext_compress_textures") == "0"
     assert bench.cfg_cvar(text, "r_ext_compress") is None
-    put = bench.cfg_put_cvar(text, "r_ext_compressed_textures", "0")
-    assert put == text.replace('compressed_textures "1"', 'compressed_textures "0"')
-    gone = bench.cfg_put_cvar(text, "r_ext_compressed_textures", None)
-    assert gone == ('seta r_picmip "0"\r\nseta r_ext_compress_textures "0"\r\n'
-                    'set r_ext_compressed_textures_x "9"\r\n')
-    assert bench.cfg_put_cvar('seta r_picmip "0"', "r_ext_compressed_textures", "1") == \
-        'seta r_picmip "0"\nseta r_ext_compressed_textures "1"\n'
     assert bench.cfg_cvar('seta r_ext_compressed_textures 1 // x\n', "r_ext_compressed_textures") == "1"
+
+
+def test_the_keep_file_says_absent_or_carries_the_exact_bytes(bench):
+    """The keep file is the only copy once a run has written the config, so a
+    torn or foreign one is never taken for it."""
+    for data in (b"", b'seta r_mode "4"\r\n', bytes(range(256)) * 3):
+        blob = bench.keep_blob("q3config.cfg", data)
+        assert blob.startswith(bench.KEEP_MAGIC) and bench.parse_keep_blob(blob) == (True, data)
+    absent = bench.keep_blob("fleetres.cfg", None)
+    assert bench.parse_keep_blob(absent) == (True, None)
+    blob = bench.keep_blob("q3config.cfg", b'seta r_mode "4"\r\nseta r_picmip "0"\r\n')
+    for bad in (blob[:-3], blob[:20], absent + b"x", b"seta r_mode 4", b"", None,
+                blob.replace(b"present", b"presnet")):
+        ok, why = bench.parse_keep_blob(bad)
+        assert ok is False and why, bad
 
 
 class _CfgBox:
@@ -2380,7 +2478,7 @@ class _CfgBox:
     then answers None, exactly as for a missing file)."""
     def __init__(self, files=None, ip="10.0.0.9"):
         self.files, self.ip, self.drop, self.calls = dict(files or {}), ip, None, []
-        self.unreadable = set()
+        self.unreadable, self.undeletable = set(), set()
 
     async def download(self, path):
         self.calls.append(("download", path))
@@ -2393,10 +2491,15 @@ class _CfgBox:
 
     async def exec_(self, cmd, timeout=90):
         self.calls.append(("exec", cmd))
-        m = re.search(r'if exist "([^"]+)" \(echo TEXCOMP-CFG-PRESENT\)', cmd)
+        m = re.search(r'if exist "([^"]+)" \(echo V56K-CFG-PRESENT\)', cmd)
         if m:   # the pin's own existence probe, answered from the file table
             there = m.group(1) in self.files or m.group(1) in self.unreadable
-            return "TEXCOMP-CFG-PRESENT\r\n" if there else "TEXCOMP-CFG-ABSENT\r\n"
+            return "V56K-CFG-PRESENT\r\n" if there else "V56K-CFG-ABSENT\r\n"
+        m = re.search(r'del /f /q "([^"]+)"', cmd)
+        if m:
+            if m.group(1) not in self.undeletable:
+                self.files.pop(m.group(1), None)
+            return ""
         return "Y"
 
     async def text(self, cmd, timeout=60):
@@ -2404,97 +2507,364 @@ class _CfgBox:
         return "OK"
 
 
-def test_a_run_puts_the_boxs_own_texture_compression_back(bench):
-    """The cvar is ARCHIVE: the engine writes the run's pinned 0 into
-    q3config.cfg on its first frame (Com_Frame -> Com_WriteConfiguration,
-    whenever an ARCHIVE cvar changed), which would undo the user's compressed
-    default after every bench. prepare() keeps the box's line before anything
-    else touches the box; cleanup() puts it back, changes nothing else the
-    engine wrote, and reads it back."""
+def _fresh(bench):
+    bench.KEPT.clear()
+    bench.KEEP_LIVE.clear()
+
+
+OWN_Q3 = (b'seta r_mode "4"\r\nseta r_ext_compressed_textures "1"\r\n'
+          b'seta r_textureMode "GL_LINEAR_MIPMAP_LINEAR"\r\nseta r_colorbits "32"\r\n')
+RUN_Q3 = (b'seta r_mode "-1"\r\nseta r_ext_compressed_textures "0"\r\n'
+          b'seta r_textureMode "GL_LINEAR_MIPMAP_NEAREST"\r\nseta r_colorbits "16"\r\n')
+OWN_FR = b'// written by the launcher at every start - do not edit\r\nseta r_customwidth "1280"\r\n'
+
+
+def test_a_run_puts_the_configs_back_byte_for_byte(bench):
+    """Every ARCHIVE cvar a run sets is in the box's config after its first
+    frame - the pins, r_mode, r_colorbits (.124's q3config.cfg was found at
+    r_colorbits 16, r_glDriver 3dfxogl) - and prepare() overwrites fleetres.cfg,
+    which the staged autoexec execs at every start. prepare() keeps both
+    before anything else touches the box, with a keep file beside each;
+    cleanup() puts both back exactly, reads them back and removes the keep
+    files."""
     import asyncio
-    bench.TEXCOMP_KEPT.clear()
+    _fresh(bench)
     q3 = bench.Quake3()
-    cfg = q3.texcomp_cfg
-    box = _CfgBox({cfg: b'seta r_mode "4"\r\nseta r_ext_compressed_textures "1"\r\nseta r_picmip "0"\r\n'})
-    asyncio.run(q3.prepare(box, 1024, 768, 32, {}))
-    assert box.calls[0] == ("download", cfg), "the box's value is read before the run can touch it"
-    box.files[cfg] = b'seta r_mode "-1"\r\nseta r_ext_compressed_textures "0"\r\nseta r_picmip "0"\r\n'
+    cfg, fr = q3.kept_cfgs
+    box = _CfgBox({cfg: OWN_Q3, fr: OWN_FR})
+    asyncio.run(q3.prepare(box, 1024, 768, 16, {}))
+    keep = cfg + bench.KEEP_SUFFIX
+    assert [c[0] for c in box.calls[:4]] == ["download", "exec", "download", "upload"]
+    assert box.calls[0] == ("download", keep) and f'if exist "{keep}"' in box.calls[1][1]
+    assert box.calls[2:4] == [("download", cfg), ("upload", keep)], "kept before the run can touch it"
+    for p in (cfg, fr):
+        assert bench.parse_keep_blob(box.files[p + bench.KEEP_SUFFIX]) == (True, {cfg: OWN_Q3, fr: OWN_FR}[p])
+    assert box.files[fr] != OWN_FR                       # the bench's fleetres.cfg is staged
+    box.files[cfg] = RUN_Q3                              # the engine's first frame
     what = asyncio.run(q3.cleanup(box))
-    assert box.files[cfg] == b'seta r_mode "-1"\r\nseta r_ext_compressed_textures "1"\r\nseta r_picmip "0"\r\n'
-    assert "back to the box's '1'" in what and "read back" in what
-    # a run that never got its renderer up (Com_WriteConfiguration writes nothing
-    # before com_fullyInitialized): nothing to put back, no write
+    assert box.files[cfg] == OWN_Q3 and box.files[fr] == OWN_FR
+    assert not [p for p in box.files if p.endswith(bench.KEEP_SUFFIX)]
+    assert "q3config.cfg: put back" in what and "read back" in what
+    assert "r_ext_compressed_textures '0' -> '1'" in what and "r_textureMode" in what
+    # a run that never got its renderer up: q3config.cfg as it was - only the
+    # staged fleetres.cfg goes back
+    asyncio.run(q3.prepare(box, 1024, 768, 16, {}))
     uploads = box.calls.count(("upload", cfg))
-    asyncio.run(q3.prepare(box, 1024, 768, 32, {}))
-    assert "nothing to put back" in asyncio.run(q3.cleanup(box))
-    assert box.calls.count(("upload", cfg)) == uploads
-    # a restore that does not land is said ...
-    box.files[cfg] = b'seta r_ext_compressed_textures "0"\r\n'
-    box.drop = cfg
-    with pytest.raises(RuntimeError):
-        asyncio.run(q3.cleanup(box))
-    # ... and the next cell - this lane or another on the same file - does not
-    # take the run's 0 for the box's own value
-    box.drop = None
-    asyncio.run(bench.Quake3().keep_texcomp(box))
-    asyncio.run(q3.prepare(box, 1024, 768, 32, {}))
-    asyncio.run(q3.cleanup(box))
-    assert bench.cfg_cvar(box.files[cfg].decode("latin-1"), "r_ext_compressed_textures") == "1"
+    what = asyncio.run(q3.cleanup(box))
+    assert "q3config.cfg: as it was" in what and box.calls.count(("upload", cfg)) == uploads
+    assert box.files[fr] == OWN_FR
 
 
-def test_a_line_the_box_did_not_have_is_removed_again(bench):
-    """WolfMP.exe's own default is "1": a line the run leaves where there was
-    none would turn compression OFF for the box's next game, so the restore is
-    'no line', not a guessed value. The RtCW driver pin the bench writes into the
-    same file is left alone."""
+def test_a_config_that_was_not_there_is_removed_again(bench):
+    """A config the run created was not the box's: it goes again. WolfMP.exe's
+    default is compressed, and a wolfconfig_mp.cfg the run leaves would hold
+    its pinned 0."""
     import asyncio
-    bench.TEXCOMP_KEPT.clear()
+    _fresh(bench)
     rt = bench.RTCW()
-    cfg = rt.texcomp_cfg
-    box = _CfgBox({cfg: b'seta r_glDriver "gl/openglv5.dll"\r\nseta r_picmip "0"\r\n'})
+    mp, sp = rt.kept_cfgs
+    box = _CfgBox({sp: b'seta r_glDriver "gl/openglv5.dll"\r\n'})
     asyncio.run(rt.prepare(box, 1024, 768, 32, {}))
-    assert box.calls[0] == ("download", cfg)
-    pinned = box.files[cfg]
-    assert b'r_glDriver "3dfxogl"' in pinned
-    box.files[cfg] = pinned + b'seta r_ext_compressed_textures "0"\r\n'      # saved once the engine was up
+    assert bench.parse_keep_blob(box.files[mp + bench.KEEP_SUFFIX]) == (True, None)
+    assert b'r_glDriver "3dfxogl"' in box.files[mp] and b'r_glDriver "3dfxogl"' in box.files[sp]
+    box.files[mp] += b'seta r_ext_compressed_textures "0"\r\n'          # saved once the engine was up
     what = asyncio.run(rt.cleanup(box))
-    assert box.files[cfg] == pinned and "removed again" in what
-    # absent before and after: nothing to do
-    bench.TEXCOMP_KEPT.clear()
+    assert mp not in box.files and "removed (there was none before)" in what
+    assert box.files[sp] == b'seta r_glDriver "gl/openglv5.dll"\r\n'
+    assert not [p for p in box.files if p.endswith(bench.KEEP_SUFFIX)]
+    # one that will not go (a running game holds it) is said, its keep file kept
+    asyncio.run(rt.prepare(box, 1024, 768, 32, {}))
+    box.files[mp] = b'seta r_ext_compressed_textures "0"\r\n'
+    box.undeletable.add(mp)
+    with pytest.raises(RuntimeError, match="could not be removed"):
+        asyncio.run(rt.cleanup(box))
+    assert bench.parse_keep_blob(box.files[mp + bench.KEEP_SUFFIX]) == (True, None)
+    box.undeletable.clear()
+    # absent before and after: nothing to do, no write
+    _fresh(bench)
     fresh = _CfgBox({})
-    asyncio.run(bench.RTCW().keep_texcomp(fresh))
-    assert "nothing to put back" in asyncio.run(bench.RTCW().cleanup(fresh))
-    # present before, gone after: said, never silently accepted
-    bench.TEXCOMP_KEPT.clear()
-    gone = _CfgBox({cfg: b'seta r_ext_compressed_textures "1"\r\n'})
-    asyncio.run(rt.keep_texcomp(gone))
-    del gone.files[cfg]
-    with pytest.raises(RuntimeError):
-        asyncio.run(rt.cleanup(gone))
+    rt2 = bench.RTCW()
+    asyncio.run(rt2.keep_configs(fresh))
+    for p in rt2.kept_cfgs:
+        fresh.files.pop(p, None)
+    changed, what = asyncio.run(rt2.put_back_configs(fresh))
+    assert changed is False and what.count("as it was") == 2
     assert "nothing kept" in asyncio.run(bench.RTCW().cleanup(_CfgBox({}, ip="10.0.0.10")))
 
 
-def test_every_caller_of_a_pinned_title_puts_the_value_back(bench):
+def test_a_keep_file_left_by_a_run_that_died_is_the_boxs_own(bench, capsys):
+    """An agent that dies mid-cell (routine on .124), a Ctrl-C or a host crash
+    ends a process before its put-back: the config holds the dead run's
+    settings. The next process restores from the keep file the dead one left,
+    instead of keeping those settings as the box's own - and never rewrites a
+    good keep file, so a write torn by a dying agent cannot cost the only
+    copy."""
+    import asyncio
+    _fresh(bench)
+    q3 = bench.Quake3()
+    cfg, fr = q3.kept_cfgs
+    box = _CfgBox({cfg: OWN_Q3, fr: OWN_FR})
+    asyncio.run(q3.prepare(box, 1024, 768, 16, {}))
+    box.files[cfg] = RUN_Q3                              # first frame - then the agent died
+    _fresh(bench)                                        # a new process
+    capsys.readouterr()
+    q3b = bench.Quake3()
+    n = len(box.calls)
+    asyncio.run(q3b.keep_configs(box))
+    assert ("upload", cfg + bench.KEEP_SUFFIX) not in box.calls[n:], "a good keep file is never rewritten"
+    out = capsys.readouterr().out
+    assert "an earlier run never put the file back" in out
+    assert "the box asks for r_ext_compressed_textures '1'" in out and "UNCOMPRESSED" not in out
+    box.files[cfg] = RUN_Q3
+    asyncio.run(q3b.cleanup(box))
+    assert box.files[cfg] == OWN_Q3 and box.files[fr] == OWN_FR
+    assert not [p for p in box.files if p.endswith(bench.KEEP_SUFFIX)]
+
+
+def test_a_keep_file_that_cannot_be_trusted_stops_the_cell(bench):
+    """A torn or foreign keep file is not the box's config, and nothing else
+    on the box is either once the config holds a run's settings: the cell
+    does not run (nothing staged), and the operator is told what to check."""
+    import asyncio
+    _fresh(bench)
+    q3 = bench.Quake3()
+    cfg, fr = q3.kept_cfgs
+    blob = bench.keep_blob("q3config.cfg", OWN_Q3)
+    box = _CfgBox({cfg: RUN_Q3, cfg + bench.KEEP_SUFFIX: blob[:-5]})
+    with pytest.raises(RuntimeError, match="cannot be trusted"):
+        asyncio.run(q3.prepare(box, 1024, 768, 16, {}))
+    assert not [c for c in box.calls if c[0] == "upload"], "nothing staged for a cell it cannot undo"
+    assert box.files[cfg + bench.KEEP_SUFFIX] == blob[:-5] and box.files[cfg] == RUN_Q3
+
+
+def test_a_config_that_is_there_but_cannot_be_read_is_never_taken_for_not_there(bench):
+    """Box.download answers None for a missing file AND for one the agent could
+    not read. Only the first is 'not there': a guessed one put back would
+    DELETE the box's config. So the pin asks whether the file exists before it
+    believes a None, when it keeps it and after the run, and a cell whose
+    config it could not keep does not run."""
+    import asyncio
+    _fresh(bench)
+    q3 = bench.Quake3()
+    cfg, fr = q3.kept_cfgs
+    box = _CfgBox({cfg: OWN_Q3})
+    box.unreadable.add(cfg)
+    with pytest.raises(RuntimeError, match="could not be read"):
+        asyncio.run(q3.prepare(box, 1024, 768, 32, {}))
+    assert bench._IdTech3Bench._key(box, cfg) not in bench.KEPT                # nothing guessed
+    assert not [c for c in box.calls if c[0] == "upload"], "nothing staged for a cell it cannot undo"
+    # kept while readable, unreadable after the run: said - never 'not there'
+    box.unreadable.clear()
+    asyncio.run(q3.keep_configs(box))
+    box.unreadable.add(cfg)
+    with pytest.raises(RuntimeError, match="could not be read"):
+        asyncio.run(q3.cleanup(box))
+    assert cfg in box.files and cfg + bench.KEEP_SUFFIX in box.files      # the keep file stays
+
+
+def test_a_put_back_that_does_not_land_keeps_the_keep_file(bench):
+    """The keep file goes only once the config is back: a put-back that does
+    not read back raises, and the next run - this process or the next -
+    restores from the keep file."""
+    import asyncio
+    _fresh(bench)
+    q3 = bench.Quake3()
+    cfg, fr = q3.kept_cfgs
+    box = _CfgBox({cfg: OWN_Q3, fr: OWN_FR})
+    asyncio.run(q3.prepare(box, 1024, 768, 16, {}))
+    box.files[cfg] = RUN_Q3
+    box.drop = cfg
+    with pytest.raises(RuntimeError, match="did not read back"):
+        asyncio.run(q3.cleanup(box))
+    assert bench.parse_keep_blob(box.files[cfg + bench.KEEP_SUFFIX]) == (True, OWN_Q3)
+    box.drop = None
+    _fresh(bench)                                        # the next process
+    asyncio.run(bench.Quake3().prepare(box, 1024, 768, 16, {}))
+    asyncio.run(bench.Quake3().cleanup(box))
+    assert box.files[cfg] == OWN_Q3
+
+
+def test_the_keep_says_what_the_box_asks_for_and_says_uncompressed_loudly(bench, capsys):
+    """The box's own compression is logged once, when the config is kept. An
+    UNCOMPRESSED box is said with the fix: one nobody re-tuned since
+    2026-12-15 (a run that died no longer leaves one: its keep file holds the
+    box's own)."""
+    import asyncio
+    _fresh(bench)
+    q3, rt = bench.Quake3(), bench.RTCW()
+    box = _CfgBox({q3.texcomp_cfg: b'seta r_ext_compressed_textures "1"\r\n',
+                   rt.texcomp_cfg: b'seta r_picmip "0"\r\n'})
+    asyncio.run(q3.keep_configs(box))
+    asyncio.run(rt.keep_configs(box))
+    out = capsys.readouterr().out
+    assert "q3config.cfg: the box asks for r_ext_compressed_textures '1'" in out
+    assert "wolfconfig_mp.cfg: no r_ext_compressed_textures line (the engine's own default, '1')" in out
+    assert "kept, put back byte for byte after every run" in out and "UNCOMPRESSED" not in out
+    for files in ({q3.texcomp_cfg: b'seta r_ext_compressed_textures "0"\r\n'}, {}):
+        _fresh(bench)
+        stale = _CfgBox(files)
+        asyncio.run(q3.keep_configs(stale))
+        out = capsys.readouterr().out
+        assert "!! that is UNCOMPRESSED" in out and "re-run v56k_tune.py" in out, files
+        asyncio.run(q3.keep_configs(stale))                     # once per process and config
+        assert "UNCOMPRESSED" not in capsys.readouterr().out
+
+
+def test_put_back_says_whether_it_changed_anything(bench):
+    """The loop's second look after run_one's cleanup is one read per config
+    and says nothing; only a put-back that changed a file - a run whose
+    cleanup was never reached - is logged."""
+    import asyncio
+    _fresh(bench)
+    q3 = bench.Quake3()
+    cfg, fr = q3.kept_cfgs
+    box = _CfgBox({cfg: OWN_Q3, fr: OWN_FR})
+    asyncio.run(q3.prepare(box, 1024, 768, 16, {}))
+    assert asyncio.run(q3.put_back_configs(box))[0] is True          # fleetres.cfg was staged
+    n = len(box.calls)
+    assert asyncio.run(q3.put_back_configs(box)) == (False, "q3config.cfg: as it was; fleetres.cfg: as it was")
+    assert box.calls[n:] == [("download", cfg), ("download", fr)], "the second look is one read each"
+
+
+def test_every_caller_of_a_pinned_title_puts_the_configs_back(bench):
     """A tool that runs Quake III / RtCW through these classes and never calls
-    cleanup() leaves the box uncompressed after one run."""
+    cleanup() leaves the box with the run's settings after one run."""
     import inspect
     for cls in (bench.Quake3, bench.Quake3Cleanroom, bench.Quake3AllOurs,
                 bench.RTCW, bench.RTCWCleanroom, bench.RTCWAllOurs):
-        assert issubclass(cls, bench._TexCompPin) and cls.cleanup is bench._TexCompPin.cleanup, cls
+        assert issubclass(cls, bench._IdTech3Bench) and cls.cleanup is bench._IdTech3Bench.cleanup, cls
+    for cls in (bench.Quake3, bench.RTCW):
+        prep = inspect.getsource(cls.prepare)
+        assert prep.index("await self.keep_configs(box)") < prep.index("await box."), cls
     run = inspect.getsource(bench.run_one)
     assert run.index("await graceful_kill(box, title.proc)\n    except") < \
         run.index('cleanup = getattr(title, "cleanup", None)') < run.index("    if not parsed:\n")
     shots = _load("v56k_shots")
     for cls in (shots.Q3Shot, shots.RTCWShot):
-        assert issubclass(cls, shots.bench._TexCompPin), cls
+        assert issubclass(cls, shots.bench._IdTech3Bench), cls
         prep = inspect.getsource(cls.prepare if cls is shots.RTCWShot else shots.bench.Quake3.prepare)
-        assert prep.index("await self.keep_texcomp(box)") < prep.index("await box.upload("), cls
+        assert prep.index("await self.keep_configs(box)") < prep.index("await box.upload("), cls
     cap = inspect.getsource(shots.ShotTitle.capture)
     assert cap.count("await self._put_back(box)") == 2                 # the run and the failed launch
     assert cap.index("await self._run(box, timeout)") < cap.index("await self._put_back(box)")
     assert "CLEANUP FAILED" in inspect.getsource(shots.ShotTitle._put_back)
     repro = (REPO / "scripts" / "benchmarks" / "v56k_repro_q3.py").read_text()
     assert repro.index("await t.cleanup(box)") > repro.index("await t.start(box)")
+
+
+def _amain_box(bench, monkeypatch, tmp_path, run_one):
+    """amain() over a fake agent and stubbed probes: only the campaign loop
+    and the title's configs are real."""
+    import argparse
+    import types
+    q3 = bench.Quake3()
+    cfg, fr = q3.kept_cfgs
+    box = _CfgBox({cfg: OWN_Q3, fr: OWN_FR})
+
+    async def yes(*a, **k):
+        return True
+
+    async def nothing(*a, **k):
+        return {}
+
+    async def fdi(b):
+        return "0000", {"hostname": "T", "agent_version": "x",
+                        "gpu": {"name": "3dfx Voodoo5", "pci_ven": "121a", "pci_dev": "0009"}}
+
+    async def versions(b, k):
+        return {"files": {}, "glide_settings": {"effective": {}}}
+
+    async def preflight(b, t, allow=False):
+        return True, ""
+
+    async def effective(b, t):
+        return {"icd": {"path": "x", "md5": "y"}, "glide3x": {"path": "x", "md5": "y"}}
+
+    async def aa(b, k, c):
+        return True, str(c)
+
+    async def quiet(b):
+        return "stub"
+
+    monkeypatch.setitem(sys.modules, "v56k_diag", types.SimpleNamespace(errors_quiet=quiet))
+    for name, fn in (("Box", lambda ip: box), ("_take_box_lock", lambda ip, outdir: None),
+                     ("find_display_instance", fdi), ("collect_versions", versions),
+                     ("title_identity", nothing), ("preflight_title_dlls", preflight),
+                     ("collect_effective_drivers", effective), ("run_one", run_one),
+                     ("board_alive", yes), ("agent_alive", yes), ("apply_aa_config", aa)):
+        monkeypatch.setattr(bench, name, fn)
+    args = argparse.Namespace(host="10.0.0.9", outdir=tmp_path, no_quiesce=True,
+                              titles=[("quake3", None)], env=[], ini=[], cvar=[],
+                              allow_hazards=False, configs=[5],
+                              resolutions=[(1024, 768), (800, 600)], depths=[32],
+                              resume=False, allow_open_glide=False, max_run=1, stall_after=1)
+    return box, cfg, fr, args
+
+
+def test_the_campaign_loop_puts_the_configs_back_after_a_cell_that_raised(bench, monkeypatch,
+                                                                          tmp_path, capsys):
+    """run_one's cleanup is never reached when the launch or the run raised -
+    and the engine has saved the run's settings by then (its first frame). So
+    amain puts the configs back after EVERY cell, whatever the row's status,
+    and a failed put-back is said and never ends the campaign: driven through
+    amain() itself, with run_one raising after the engine 'wrote' q3config.cfg."""
+    import asyncio
+    _fresh(bench)
+    runs = []
+
+    async def run_one(b, title, w, h, d, c, glide_key, args, versions=None):
+        runs.append((w, h))
+        await title.keep_configs(b)                             # what prepare() does first
+        b.files[title.kept_cfgs[0]] = RUN_Q3                    # the engine's first frame
+        b.files[title.kept_cfgs[1]] = b"// the bench's fleetres.cfg\r\n"
+        raise RuntimeError("the launch failed after the engine came up")
+
+    box, cfg, fr, args = _amain_box(bench, monkeypatch, tmp_path, run_one)
+    assert asyncio.run(bench.amain(args)) == 0
+    assert runs == [(1024, 768), (800, 600)]
+    assert box.files[cfg] == OWN_Q3 and box.files[fr] == OWN_FR
+    assert not [p for p in box.files if p.endswith(bench.KEEP_SUFFIX)]
+    assert "q3config.cfg: put back" in capsys.readouterr().out
+    # a put-back that does not land: said, the keep file stays, the campaign goes on
+    _fresh(bench)
+    runs.clear()
+    box, cfg, fr, args = _amain_box(bench, monkeypatch, tmp_path / "b", run_one)
+    box.drop = cfg
+    assert asyncio.run(bench.amain(args)) == 0
+    assert runs == [(1024, 768), (800, 600)], "a failed put-back never ends the campaign"
+    assert bench.parse_keep_blob(box.files[cfg + bench.KEEP_SUFFIX]) == (True, OWN_Q3)
+    assert box.files[fr] == OWN_FR, "every file is tried: the one that failed stops no other"
+    assert capsys.readouterr().out.count("GAME CONFIG NOT PUT BACK") == 2
+
+
+def test_put_back_after_cell_is_silent_when_back_and_never_raises(bench, capsys):
+    """The loop's helper: '' when everything is already back (nothing logged),
+    the line it logged when it changed something, and a failure said - never
+    raised, which would end the campaign."""
+    import asyncio
+    import types
+    _fresh(bench)
+    q3 = bench.Quake3()
+    cfg, fr = q3.kept_cfgs
+    box = _CfgBox({cfg: OWN_Q3, fr: OWN_FR})
+    asyncio.run(q3.keep_configs(box))
+    capsys.readouterr()
+    assert asyncio.run(bench.put_back_after_cell(box, q3)) == "" and capsys.readouterr().out == ""
+    assert not [p for p in box.files if p.endswith(bench.KEEP_SUFFIX)], "the keep files go once all is back"
+    box.files[cfg] = RUN_Q3
+    assert "q3config.cfg: put back" in asyncio.run(bench.put_back_after_cell(box, q3))
+    box.files[cfg] = RUN_Q3
+    box.drop = cfg
+    line = asyncio.run(bench.put_back_after_cell(box, q3))
+    assert line.startswith("!! GAME CONFIG NOT PUT BACK") and "did not read back" in line
+    assert asyncio.run(bench.put_back_after_cell(box, types.SimpleNamespace(name="Quake II"))) == ""
+    import inspect
+    loop = inspect.getsource(bench.amain)
+    loop = loop[loop.index("for i, (t, w, h, d, c) in enumerate(matrix, 1):"):]
+    call = loop.index("\n        await put_back_after_cell(box, t)\n")      # the loop body, unconditional
+    assert loop.index("append_row(csv_path, row)\n\n        # An --ini knob") < call
+    assert call < loop.index("health = await board_alive(box)") < loop.index("return 4")
+    assert call < loop.index("AGENT IS NOT ANSWERING - stopping the campaign here.")
 
 
 def test_the_bench_puts_back_the_files_v56k_tune_tunes(bench):
@@ -2507,138 +2877,130 @@ def test_the_bench_puts_back_the_files_v56k_tune_tunes(bench):
     for t in (bench.Quake3(), bench.RTCW(), shots.RTCWShot()):
         assert t.texcomp_cfg.lower() in rows, t.texcomp_cfg
         assert rows[t.texcomp_cfg.lower()]["r_ext_compressed_textures"] == "1"
+        assert t.texcomp_cfg in t.kept_cfgs
     assert bench.TEXCOMP_BENCH == "0"
-    # what each engine registers when no line sets it, read out of the binaries
-    # (2026-12-15): quake3.exe "0", WolfMP.exe and WolfSP.exe "1"
     assert (bench.Quake3().texcomp_default, bench.RTCW().texcomp_default,
             shots.RTCWShot().texcomp_default) == ("0", "1", "1")
+    assert shots.RTCWShot().texmode_pin == bench.RTCW().texmode_pin == bench.TRILINEAR
 
 
-def test_a_config_that_is_there_but_cannot_be_read_is_never_taken_for_no_line(bench):
-    """Box.download answers None for a missing file AND for one the agent could
-    not read. Only the first is 'no line': a guessed 'no line' put back would
-    delete the box's own value - compression OFF for quake3.exe, whose default
-    is "0". So the pin asks whether the file exists before it believes a None,
-    when it keeps the value and after the run, and a cell whose value it could
-    not keep does not run."""
-    import asyncio
-    bench.TEXCOMP_KEPT.clear()
-    q3 = bench.Quake3()
-    cfg = q3.texcomp_cfg
-    box = _CfgBox({cfg: b'seta r_ext_compressed_textures "1"\r\n'})
-    box.unreadable.add(cfg)
-    with pytest.raises(RuntimeError, match="could not be read"):
-        asyncio.run(q3.keep_texcomp(box))
-    assert q3._texcomp_key(box) not in bench.TEXCOMP_KEPT                 # nothing guessed
-    with pytest.raises(RuntimeError):
-        asyncio.run(q3.prepare(box, 1024, 768, 32, {}))
-    assert not [c for c in box.calls if c[0] == "upload"], "nothing staged for a cell it cannot undo"
-    # kept while readable, unreadable after the run: said - never 'absent'
-    box.unreadable.clear()
-    asyncio.run(q3.keep_texcomp(box))
-    box.unreadable.add(cfg)
-    with pytest.raises(RuntimeError, match="could not be read after the run"):
-        asyncio.run(q3.cleanup(box))
-    # really absent, before and after: no line kept, nothing to put back, no write
-    bench.TEXCOMP_KEPT.clear()
-    gone = _CfgBox({})
-    asyncio.run(q3.keep_texcomp(gone))
-    assert bench.TEXCOMP_KEPT[q3._texcomp_key(gone)] is None
-    assert asyncio.run(q3.put_back_texcomp(gone)) == (
-        False, "q3config.cfg: absent before and after the run - nothing to put back")
-    assert not [c for c in gone.calls if c[0] == "upload"]
+LIB = Path("/mnt/retro-share/Files/Games-Library")
 
 
-def test_the_keep_says_what_the_box_asks_for_and_says_uncompressed_loudly(bench, capsys):
-    """The box's own value is logged once, when it is kept. An UNCOMPRESSED
-    box is said with the fix: one nobody re-tuned since 2026-12-15, or one an
-    earlier run left on its pin (an agent that died mid-cell) - this process
-    cannot tell which, and the cell's put-back would keep that value."""
-    import asyncio
-    bench.TEXCOMP_KEPT.clear()
-    q3, rt = bench.Quake3(), bench.RTCW()
-    box = _CfgBox({q3.texcomp_cfg: b'seta r_ext_compressed_textures "1"\r\n',
-                   rt.texcomp_cfg: b'seta r_picmip "0"\r\n'})
-    asyncio.run(q3.keep_texcomp(box))
-    asyncio.run(rt.keep_texcomp(box))
-    out = capsys.readouterr().out
-    assert "q3config.cfg: the box asks for r_ext_compressed_textures '1' - kept" in out
-    assert "wolfconfig_mp.cfg: no r_ext_compressed_textures line (the engine's own default, '1')" in out
-    assert "UNCOMPRESSED" not in out
-    for files in ({q3.texcomp_cfg: b'seta r_ext_compressed_textures "0"\r\n'},   # a pin left behind
-                  {}):                                                          # quake3.exe's default
-        bench.TEXCOMP_KEPT.clear()
-        stale = _CfgBox(files)
-        asyncio.run(q3.keep_texcomp(stale))
-        out = capsys.readouterr().out
-        assert "!! that is UNCOMPRESSED" in out and "re-run v56k_tune.py" in out, files
-        calls = len(stale.calls)
-        asyncio.run(q3.keep_texcomp(stale))                     # once per process and config
-        assert len(stale.calls) == calls and capsys.readouterr().out == ""
+def _pe_layout(data):
+    """(image base, [(rva, raw offset, raw size)]) of a PE image."""
+    e = struct.unpack_from("<I", data, 0x3C)[0]
+    nsec, opt = struct.unpack_from("<H", data, e + 6)[0], struct.unpack_from("<H", data, e + 20)[0]
+    base = struct.unpack_from("<I", data, e + 24 + 28)[0]
+    secs = []
+    for i in range(nsec):
+        rva, rsize, roff = struct.unpack_from("<III", data, e + 24 + opt + 40 * i + 12)
+        secs.append((rva, roff, rsize))
+    return base, secs
 
 
-def test_put_back_says_whether_it_changed_anything(bench):
-    """The loop's second look after run_one's cleanup is one read and says
-    nothing; only a put-back that changed the file - a run whose cleanup was
-    never reached - is logged."""
-    import asyncio
-    bench.TEXCOMP_KEPT.clear()
-    q3 = bench.Quake3()
-    cfg = q3.texcomp_cfg
-    assert asyncio.run(q3.put_back_texcomp(_CfgBox({cfg: b"x"})))[0] is False   # nothing kept
-    box = _CfgBox({cfg: b'seta r_ext_compressed_textures "1"\r\n'})
-    asyncio.run(q3.prepare(box, 1024, 768, 32, {}))
-    assert asyncio.run(q3.put_back_texcomp(box)) == (
-        False, "q3config.cfg: r_ext_compressed_textures '1' is the box's own - nothing to put back")
-    box.files[cfg] = b'seta r_ext_compressed_textures "0"\r\n'     # a run nobody cleaned up after
-    changed, what = asyncio.run(q3.put_back_texcomp(box))
-    assert changed is True and "back to the box's '1'" in what
-    assert box.files[cfg] == b'seta r_ext_compressed_textures "1"\r\n'
-    uploads = box.calls.count(("upload", cfg))
-    assert asyncio.run(q3.put_back_texcomp(box))[0] is False
-    assert box.calls.count(("upload", cfg)) == uploads
+def cvar_pushes(data, name):
+    """What the MSVC id Tech 3 binaries pass with `name`: [(default, flags)] for
+    every `push flags; push "default"; push "name"` (Cvar_Get - flags None for
+    a two-argument call such as Cvar_Set), read from the image itself."""
+    base, secs = _pe_layout(data)
+
+    def va(off):
+        for rva, roff, rsize in secs:
+            if roff <= off < roff + rsize:
+                return base + rva + off - roff
+        return None
+
+    def cstr(v):
+        for rva, roff, rsize in secs:
+            if rva <= v - base < rva + rsize:
+                o = roff + v - base - rva
+                return data[o:data.index(b"\0", o)].decode("latin-1")
+        return None
+
+    out = []
+    i = data.find(b"\0" + name.encode() + b"\0")
+    while i >= 0:
+        v = va(i + 1)
+        j = data.find(b"\x68" + struct.pack("<I", v)) if v else -1
+        while j >= 0:
+            if data[j - 5] == 0x68:
+                flags = data[j - 6] if data[j - 7] == 0x6A else None
+                out.append((cstr(struct.unpack_from("<I", data, j - 4)[0]), flags))
+            j = data.find(b"\x68" + struct.pack("<I", v), j + 1)
+        i = data.find(b"\0" + name.encode() + b"\0", i + 1)
+    return out
 
 
-def test_texture_compression_goes_back_after_every_cell_from_the_loop(bench):
-    """run_one's cleanup is not reached when the launch or the run raised, or
-    the game would not die - and the engine has saved the pin by then (its
-    first frame). So the campaign loop puts it back after EVERY cell, like an
-    --ini knob, before the board and agent checks that can end the campaign,
-    and says a failure without stopping."""
-    import inspect
-    src = inspect.getsource(bench.amain)
-    loop = src[src.index("for i, (t, w, h, d, c) in enumerate(matrix, 1):"):]
-    pb = loop.index('put_back = getattr(t, "put_back_texcomp", None)')
-    assert loop.index("append_row(csv_path, row)\n\n        # An --ini knob") < pb
-    assert pb < loop.index("health = await board_alive(box)") < loop.index("return 4")
-    assert pb < loop.index("AGENT IS NOT ANSWERING - stopping the campaign here.")
-    block = loop[pb:loop.index("health = await board_alive(box)")]
-    assert "changed, what = await put_back(box)" in block and "if changed:" in block
-    assert "TEXTURE COMPRESSION NOT PUT BACK" in block
-    assert not re.search(r"(?m)^\s*return\b", block), "a failed put-back never ends the campaign"
-    # the run_one hook stays: right after the kill is when the game has gone
-    run = inspect.getsource(bench.run_one)
-    assert 'cleanup = getattr(title, "cleanup", None)' in run
+def test_each_engine_default_the_bench_assumes_is_in_its_binary(bench):
+    """texcomp_default decides what a config with no line means (whether a
+    'no line' put back is compressed), and the filtering reset is why the
+    texture mode must be pinned: both read out of the staged binaries, not
+    remembered. quake3.exe registers r_ext_compressed_textures "0", WolfMP.exe
+    and WolfSP.exe "1" (all ARCHIVE|LATCH, 0x21); each registers r_textureMode
+    GL_LINEAR_MIPMAP_NEAREST and sets it back to that on a new renderer."""
+    if not LIB.is_dir():
+        pytest.skip(f"SKIPPED LOUDLY: {LIB} is not mounted - the engines' defaults were NOT "
+                    f"checked against their binaries")
+    shots = _load("v56k_shots")
+    for rel, t in (("Quake3-TeamArena/quake3.exe", bench.Quake3()),
+                   ("ReturnToCastleWolfenstein/WolfMP.exe", bench.RTCW()),
+                   ("ReturnToCastleWolfenstein/WolfSP.exe", shots.RTCWShot())):
+        exe = LIB / rel
+        if not exe.is_file():
+            pytest.skip(f"SKIPPED LOUDLY: {exe} absent - not checked")
+        data = exe.read_bytes()
+        assert cvar_pushes(data, bench.TEXCOMP_CVAR) == [(t.texcomp_default, 0x21)], rel
+        modes = cvar_pushes(data, bench.TEXMODE_CVAR)
+        assert (bench.BILINEAR, 1) in modes, (rel, modes)               # Cvar_Get, ARCHIVE
+        assert (bench.BILINEAR, None) in modes, (rel, modes)            # the new-renderer reset
 
 
-def test_the_rtcw_capture_pins_it_too_and_puts_wolfconfig_back(bench):
+def test_the_rtcw_capture_pins_like_the_rtcw_rows_and_puts_wolfconfig_back(bench):
     """v56k_shots' RtCW capture runs WolfSP.exe, which reads main\\wolfconfig.cfg -
-    compressed on the box since 2026-12-15, and WolfSP.exe's default too. Left
-    alone, its shots would be compressed beside uncompressed Quake III shots and
-    fps rows. Pinned on its command line like the fps lane, kept before the
-    run, put back after it."""
+    compressed on the box since 2026-12-15, and WolfSP.exe's default too. Its
+    shots are taken with the RtCW rows' textures (uncompressed, trilinear), and
+    the box's config goes back afterwards, byte for byte."""
     import asyncio
     shots = _load("v56k_shots")
     sb = shots.bench
     t = shots.RTCWShot()
-    assert isinstance(t, sb._TexCompPin) and t.cleanup.__func__ is sb._TexCompPin.cleanup
+    assert isinstance(t, sb._IdTech3Bench) and t.cleanup.__func__ is sb._IdTech3Bench.cleanup
     bat = t.launch_bat(1024, 768, 32, {})
     assert _sets(bat, "r_ext_compressed_textures") == ["0"]
+    assert _sets(bat, "r_textureMode") == ["GL_LINEAR_MIPMAP_LINEAR"]
     assert bat.index("r_ext_compressed_textures") < bat.index("+exec v56kshot.cfg")
-    sb.TEXCOMP_KEPT.clear()
-    box = _CfgBox({t.texcomp_cfg: b'seta r_ext_compressed_textures "1"\r\nseta r_mode "6"\r\n'})
+    sb.KEPT.clear()
+    sb.KEEP_LIVE.clear()
+    own = b'seta r_ext_compressed_textures "1"\r\nseta r_mode "6"\r\n'
+    box = _CfgBox({t.texcomp_cfg: own})
     asyncio.run(t.prepare(box, 1024, 768, 32, {}))
-    assert box.calls[0] == ("download", t.texcomp_cfg), "kept before anything is staged"
+    assert box.calls[0] == ("download", t.texcomp_cfg + sb.KEEP_SUFFIX), "kept before anything is staged"
     box.files[t.texcomp_cfg] = b'seta r_ext_compressed_textures "0"\r\nseta r_mode "6"\r\n'
-    assert "back to the box's '1'" in asyncio.run(t.cleanup(box))
-    assert box.files[t.texcomp_cfg] == b'seta r_ext_compressed_textures "1"\r\nseta r_mode "6"\r\n'
+    assert "wolfconfig.cfg: put back" in asyncio.run(t.cleanup(box))
+    assert box.files[t.texcomp_cfg] == own
+
+
+def test_every_launch_pins_the_icds_texture_storage(bench):
+    """Our ICD (0.1.89+) stores a compressed request as the 3dfx Control
+    Panel's RETROGL_TEXCOMPRESS says - read with getenv, from the environment
+    the AGENT started with (LAUNCH passes no environment block), not from
+    HKCU\\Environment as it is now. So every launch says it: unset (`set X=`
+    removes it from the game's environment) = what the game asks for; --env
+    replaces it and is tagged on the row. versions.json's glide_settings is the
+    box's own value, which the runs do not inherit."""
+    import inspect
+    assert bench.ICD_ENV_PINS == {"RETROGL_TEXCOMPRESS": ""}
+    run = inspect.getsource(bench.run_one)
+    assert '"FX_GLIDE_SWAPINTERVAL": "0", **ICD_ENV_PINS}' in run
+    assert run.index("**ICD_ENV_PINS}") < run.index("env.update(extra)") < run.index("title.prepare(")
+    env = {"SSTH3_SLI_AA_CONFIGURATION": "5", "FX_GLIDE_SWAPINTERVAL": "0", **bench.ICD_ENV_PINS}
+    for t in (bench.Quake3(), bench.RTCW(), bench.TITLES["quake2"]("retrogl")):
+        assert "set RETROGL_TEXCOMPRESS=\r\n" in t.launch_bat(1024, 768, 32, env), t.tid
+    env.update({"RETROGL_TEXCOMPRESS": "0"})                    # --env RETROGL_TEXCOMPRESS=0
+    assert "set RETROGL_TEXCOMPRESS=0\r\n" in bench.Quake3().launch_bat(1024, 768, 32, env)
+    assert bench.knob_tag({"RETROGL_TEXCOMPRESS": "0"}, {}) == "[env RETROGL_TEXCOMPRESS=0]"
+    shots = (REPO / "scripts" / "benchmarks" / "v56k_shots.py").read_text()
+    assert '{"FX_GLIDE_SWAPINTERVAL": "0", **bench.ICD_ENV_PINS}' in shots
+    repro = (REPO / "scripts" / "benchmarks" / "v56k_repro_q3.py").read_text()
+    assert "**ICD_ENV_PINS}" in repro

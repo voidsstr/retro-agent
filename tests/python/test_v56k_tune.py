@@ -86,14 +86,14 @@ def test_the_pinned_renderer_follows_the_icds_own_format(tmp_path):
 
 def _row(suffix):
     hits = [w for p, w in tune.TUNING if p.lower().endswith(suffix.lower())]
-    assert len(hits) == 1, suffix
+    assert len(hits) == 1, (suffix, len(hits))
     return hits[0]
 
 
 # config -> what its engine needs to ASK for compressed textures (None: a line
 # the engine does not know, removed), read out of each binary on the share
 TEXCOMP_WANT = {
-    r"\baseq3\q3config.cfg": {"r_ext_compressed_textures": "1", "r_ext_compress_textures": None},
+    r"Quake3-TeamArena\baseq3\q3config.cfg": {"r_ext_compressed_textures": "1", "r_ext_compress_textures": None},
     r"\base\jaconfig.cfg": {"r_ext_compress_textures": "1", "r_ext_compressed_textures": None},
     r"\base\jampconfig.cfg": {"r_ext_compress_textures": "1", "r_ext_compressed_textures": None},
     r"\base\sof2sp.cfg": {"r_tf_solid_compressed": "GL_COMPRESSED_RGBA_DXT5",
@@ -102,17 +102,21 @@ TEXCOMP_WANT = {
     r"\base\mp\sof2mp.cfg": {"r_ext_compressed_textures": "1"},
     r"\main\wolfconfig.cfg": {"r_ext_compressed_textures": "1"},
     r"\main\wolfconfig_mp.cfg": {"r_ext_compressed_textures": "1"},
+    r"%APPDATA%\Quake3\baseq3\q3config.cfg": {"r_ext_compressed_textures": "1"},
+    r"%APPDATA%\Quake3\missionpack\q3config.cfg": {"r_ext_compressed_textures": "1"},
 }
 
 # config -> the binary that reads it, in the staged library
 TEXCOMP_EXE = {
-    r"\baseq3\q3config.cfg": "Quake3-TeamArena/quake3.exe",
+    r"Quake3-TeamArena\baseq3\q3config.cfg": "Quake3-TeamArena/quake3.exe",
     r"\base\jaconfig.cfg": "JediAcademy/jasp.exe",
     r"\base\jampconfig.cfg": "JediAcademy/jamp.exe",
     r"\base\sof2sp.cfg": "SoldierOfFortune2/SoF2.exe",
     r"\base\mp\sof2mp.cfg": "SoldierOfFortune2/sof2mp.exe",
     r"\main\wolfconfig.cfg": "ReturnToCastleWolfenstein/WolfSP.exe",
     r"\main\wolfconfig_mp.cfg": "ReturnToCastleWolfenstein/WolfMP.exe",
+    r"%APPDATA%\Quake3\baseq3\q3config.cfg": "Quake3-TeamArena/ioquake3.x86.exe",
+    r"%APPDATA%\Quake3\missionpack\q3config.cfg": "Quake3-TeamArena/ioquake3.x86.exe",
 }
 
 
@@ -128,6 +132,30 @@ def test_every_id_tech_3_config_asks_for_compressed_textures_by_its_own_engines_
         for k, v in wanted.items():
             if "compress" in k.lower() and v is not None:
                 assert v != "0", (path, k)
+
+
+def test_the_desktop_quake_iii_shortcuts_ioquake3_get_the_default_too(monkeypatch):
+    """The user plays Quake III and Team Arena from the desktop shortcuts, and
+    those run ioquake3 (FLEETGL.BAT on a box without a Voodoo 2), whose config
+    is %APPDATA%\\Quake3\\<mod>\\q3config.cfg - .124's said "0" (ioquake3's own
+    default) on both. Only compression: ioquake3 has no r_lastValidRenderer,
+    and its other settings are its own. %APPDATA% is the agent's, asked on
+    the box; anything but a path is not resolved (those rows are skipped)."""
+    import asyncio
+    for mod in ("baseq3", "missionpack"):
+        assert _row(rf"%APPDATA%\Quake3\{mod}\q3config.cfg") == {"r_ext_compressed_textures": "1"}
+    assert all(p.startswith(tune.APPDATA) for p, _ in tune.IOQ3)
+    for out, want in ((r"C:\Documents and Settings\Administrator\Application Data" + "\r\n",
+                       r"C:\Documents and Settings\Administrator\Application Data"),
+                      ("%APPDATA%\r\n", None), ("", None), ("ERR timeout", None)):
+        async def call(host, cmd, payload=None, raw=False, timeout=60, out=out):
+            assert cmd == "EXEC cmd /c echo %APPDATA%"
+            return out
+        monkeypatch.setattr(tune, "call", call)
+        assert asyncio.run(tune.resolve_appdata("x")) == want, out
+    import inspect
+    src = inspect.getsource(tune.amain)
+    assert "path = path.replace(APPDATA, appdata)" in src and "%APPDATA% not resolved" in src
 
 
 def test_a_name_the_engine_does_not_have_is_removed_whole():
@@ -161,30 +189,121 @@ def test_sof2_sp_takes_its_compressed_slots_from_sof2_mp():
     assert len(ch) == 2
 
 
+def test_sof2_sp_full_quality_is_its_formats_not_names_it_does_not_have():
+    """SoF2.exe has no r_texturebits and no r_vertexLight, so the preset's
+    lines did nothing there (they are removed); SoF II SP's Voodoo5 profile
+    (therest.pk3 scalability/card_voodoo5.cfg, run when the renderer changes)
+    left its uncompressed, lightmap and cinematic formats at 16-bit
+    GL_RGB5 / GL_RGBA4 - they get SoF II MP's own defaults, 32-bit."""
+    row = _row(r"\base\sof2sp.cfg")
+    assert row["r_texturebits"] is None and row["r_vertexLight"] is None
+    assert {k: row[k] for k in ("r_tf_solid_uncompressed", "r_tf_alpha_uncompressed",
+                                "r_tf_lightmap", "r_tf_cinematic")} == {
+        "r_tf_solid_uncompressed": "GL_RGB8", "r_tf_alpha_uncompressed": "GL_RGBA8",
+        "r_tf_lightmap": "GL_RGB8", "r_tf_cinematic": "GL_RGB8"}
+    profile = ('seta r_texturebits "32"\nseta r_vertexLight "0"\nseta r_tf_solid_uncompressed "GL_RGB5"\n'
+               'seta r_tf_alpha_uncompressed "GL_RGBA4"\nseta r_tf_lightmap "GL_RGB5"\n'
+               'seta r_tf_cinematic "GL_RGB5"\n')
+    new, _ = tune.set_cvars(profile, tune.SOF2SP_HQ)
+    assert new == ('seta r_tf_solid_uncompressed "GL_RGB8"\nseta r_tf_alpha_uncompressed "GL_RGBA8"\n'
+                   'seta r_tf_lightmap "GL_RGB8"\nseta r_tf_cinematic "GL_RGB8"\n')
+
+
 LIB = "/mnt/retro-share/Files/Games-Library"
 
 
-def test_every_compression_name_the_tune_writes_is_in_that_games_own_binary():
+def test_every_name_the_tune_writes_is_in_that_games_own_binary():
     """The guard that would have caught the preset this replaces: a cvar the
-    binary does not register is a line that does nothing, and a value the
-    format table does not know is refused. Reads the staged binaries."""
+    binary does not register is a line that does nothing - EVERY name, not
+    only compression's (SoF2.exe has no r_texturebits and no r_vertexLight) -
+    and a value the format table does not know is refused. A name the tune
+    REMOVES must be one the engine does not have. Reads the staged binaries."""
     import os
     import pytest
     if not os.path.isdir(LIB):
-        pytest.skip(f"SKIPPED LOUDLY: {LIB} is not mounted - the compression cvar names were "
+        pytest.skip(f"SKIPPED LOUDLY: {LIB} is not mounted - the tune's cvar names were "
                     f"NOT checked against the games' own binaries")
     for suffix, rel in TEXCOMP_EXE.items():
         exe = os.path.join(LIB, rel)
         if not os.path.isfile(exe):
             pytest.skip(f"SKIPPED LOUDLY: {exe} absent - not checked")
-        data = open(exe, "rb").read()
+        data = open(exe, "rb").read().lower()
         for name, value in _row(suffix).items():
-            if not ("compress" in name or name.startswith("r_tf_")):
-                continue
-            there = (b"\0" + name.encode() + b"\0") in data
+            there = _has_string(data, name)
             if value is None:
                 assert not there, f"{rel} DOES have {name} - removing it would undo a real setting"
             else:
                 assert there, f"{rel} has no {name}: writing it does nothing"
-                if value.startswith("GL_"):
-                    assert (b"\0" + value.encode() + b"\0") in data, f"{rel} knows no format {value}"
+                if isinstance(value, str) and value.startswith("GL_"):
+                    assert _has_string(data, value), f"{rel} knows no format {value}"
+
+
+def _has_string(data, s):
+    """`s` as a whole C string in a binary (case-insensitive: `data` is
+    lowercased) - ended by a NUL and not the tail of a longer identifier. The
+    start is not always a NUL: WolfSP.exe keeps GL_LINEAR_MIPMAP_LINEAR right
+    after a 0x80 byte."""
+    import re
+    return re.search(rb"(?<![a-z0-9_])" + re.escape(s.lower().encode()) + rb"\x00", data) is not None
+
+
+def test_a_bench_keep_file_is_put_back_before_the_tune_and_removed(monkeypatch):
+    """v56k_bench leaves <config>.v56kkeep while a run's settings are in the
+    config; one still there is a run that never put them back. The tune puts
+    the file back from it and removes it FIRST - tuning the leftovers would
+    keep them, and the keep file left behind would have the next bench run
+    restore the untuned copy over the tune. A torn one is never trusted."""
+    import asyncio
+    import re
+    bench = tune._bench()
+    cfg = r"C:\Games\Quake3-TeamArena\baseq3\q3config.cfg"
+    keep = cfg + bench.KEEP_SUFFIX
+    own = b'seta r_mode "4"\r\nseta r_ext_compressed_textures "1"\r\n'
+
+    def box(files):
+        calls = []
+
+        async def call(host, cmd, payload=None, raw=False, timeout=60):
+            calls.append(cmd)
+            m = re.match(r'EXEC cmd /c if exist "(.+?)" \(echo V56K-KEEP-PRESENT\)', cmd)
+            if m:
+                return "V56K-KEEP-PRESENT" if m.group(1) in files else "V56K-KEEP-ABSENT"
+            m = re.match(r'EXEC cmd /c del /f /q "(.+)"$', cmd)
+            if m:
+                files.pop(m.group(1), None)
+                return ""
+            if cmd.startswith("UPLOAD "):
+                files[cmd[7:]] = payload
+                return b"OK" if raw else "OK"
+            if cmd.startswith("DOWNLOAD "):
+                got = files.get(cmd[9:], b"Cannot open file")
+                return got if raw else got.decode("latin-1")
+            raise AssertionError(cmd)
+        return call, calls
+
+    def run(files, dry=False):
+        call, calls = box(files)
+        monkeypatch.setattr(tune, "call", call)
+        return asyncio.run(tune.put_back_bench_keep("x", cfg, dry, bench)), calls
+
+    files = {cfg: b'seta r_mode "-1"\r\nseta r_ext_compressed_textures "0"\r\n',
+             keep: bench.keep_blob("q3config.cfg", own)}
+    assert run(files)[0] == (True, None) and files == {cfg: own}
+    # a dry run writes nothing and tunes what the file would hold
+    files = {cfg: b"run", keep: bench.keep_blob("q3config.cfg", own)}
+    got, calls = run(files, dry=True)
+    assert got == (True, own) and files[cfg] == b"run" and keep in files
+    assert not [c for c in calls if c.startswith(("UPLOAD", "EXEC cmd /c del"))]
+    # torn: not trusted, nothing written, the config not tuned
+    files = {cfg: b"run", keep: bench.keep_blob("q3config.cfg", own)[:-4]}
+    assert run(files)[0] == (False, None) and files[cfg] == b"run" and keep in files
+    # a config that was not there before the run: removed again, not tuned
+    files = {cfg: b"run", keep: bench.keep_blob("q3config.cfg", None)}
+    assert run(files)[0] == (False, None) and files == {}
+    # no keep file: one look, go on
+    files = {cfg: own}
+    got, calls = run(files)
+    assert got == (True, None) and len(calls) == 1
+    import inspect
+    src = inspect.getsource(tune.amain)
+    assert src.index("await put_back_bench_keep(") < src.index('f"DOWNLOAD {path}"')

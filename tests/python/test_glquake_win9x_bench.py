@@ -59,3 +59,29 @@ def test_a_refused_glquake_launch_still_makes_a_fail_row(monkeypatch):
     assert res["demo"] == "demo2" and res["asked"] == "640x480x16", res
     row = m.csv_row(res, a, {"os": {"product": "Windows 98", "version": "4.10.2222"}}, "20260928")
     assert row["status"] == "fail" and row["os_build"] == "Windows 98 4.10.2222"
+
+
+def test_rows_appended_to_an_older_csv_land_under_their_own_columns(tmp_path):
+    """append_csv writes v56k_bench.CSV_COLS rows; a results.csv started before
+    a column was added (texture_mode / texture_compression, 2026-12-15) is
+    migrated first. Appended under the OLD header, every field after the new
+    columns would shift by one in a file that still looks well-formed."""
+    import csv
+    m = load()
+    cols = m._csv_cols()
+    old = [c for c in cols if c not in ("texture_mode", "texture_compression")]
+    assert len(old) == len(cols) - 2
+    path = tmp_path / "voodoo2_x" / "results.csv"
+    path.parent.mkdir()
+    with path.open("w", newline="") as fh:
+        w = csv.DictWriter(fh, fieldnames=old)
+        w.writeheader()
+        w.writerow({c: "" for c in old} | {"title": "Quake II", "status": "ok", "notes": "old row"})
+    m.append_csv(str(path), [{"title": "GLQuake", "status": "fail", "notes": "new row"}])
+    with path.open(newline="") as fh:
+        rows = list(csv.DictReader(fh))
+        fh.seek(0)
+        assert next(csv.reader(fh)) == cols
+    assert [(r["title"], r["status"], r["notes"]) for r in rows] == [
+        ("Quake II", "ok", "old row"), ("GLQuake", "fail", "new row")]
+    assert path.with_suffix(".csv.pre-migration").exists()
