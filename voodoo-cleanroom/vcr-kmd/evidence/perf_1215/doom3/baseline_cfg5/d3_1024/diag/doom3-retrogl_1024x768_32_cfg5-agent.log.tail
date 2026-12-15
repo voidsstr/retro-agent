@@ -1,0 +1,1091 @@
+EC ] CreateProcessA OK, PID=1872
+[16:02:16][EXEC ] Process 1872 exited: code=0, output=53 bytes, 109ms elapsed
+[16:02:16][MAIN ] Client disconnected
+[16:02:19][MAIN ] Connection from 192.168.1.132:54982
+[16:02:19][MAIN ] handle_client: starting auth on socket 668
+[16:02:19][PROTO] AUTH: success
+[16:02:19][MAIN ] Client authenticated
+[16:02:19][MAIN ] CMD: "EXEC cmd /c if not exist "C:\RETRO_AGENT\v56k-deploy" mkdir "C:\RETRO_AGENT\v56k"... (88 bytes)
+[16:02:19][EXEC ] EXEC: cmdline="cmd.exe /c cmd /c if not exist "C:\RETRO_AGENT\v56k-deploy" mkdir "C:\RETRO_AGENT\v56k-deploy""
+[16:02:19][EXEC ] CreateProcessA OK, PID=336
+[16:02:19][EXEC ] Process 336 exited: code=0, output=0 bytes, 47ms elapsed
+[16:02:19][MAIN ] Client disconnected
+[16:02:19][MAIN ] Connection from 192.168.1.132:54996
+[16:02:19][MAIN ] handle_client: starting auth on socket 772
+[16:02:19][PROTO] AUTH: success
+[16:02:19][MAIN ] Client authenticated
+[16:02:19][MAIN ] CMD: "EXEC cmd /c for %I in ("C:\RETRO_AGENT\v56k-deploy\fxscan2.exe") do @echo %~zI" (78 bytes)
+[16:02:19][EXEC ] EXEC: cmdline="cmd.exe /c cmd /c for %I in ("C:\RETRO_AGENT\v56k-deploy\fxscan2.exe") do @echo %~zI"
+[16:02:19][EXEC ] CreateProcessA OK, PID=812
+[16:02:19][EXEC ] Process 812 exited: code=0, output=8 bytes, 47ms elapsed
+[16:02:19][MAIN ] Client disconnected
+[16:02:19][MAIN ] Connection from 192.168.1.132:55000
+[16:02:19][MAIN ] handle_client: starting auth on socket 800
+[16:02:19][PROTO] AUTH: success
+[16:02:19][MAIN ] Client authenticated
+[16:02:19][MAIN ] CMD: "EXECW 40 C:\RETRO_AGENT\v56k-deploy\fxscan2.exe dump" (52 bytes)
+[16:02:19][EXEC ] EXEC: cmdline="cmd.exe /c C:\RETRO_AGENT\v56k-deploy\fxscan2.exe dump"
+[16:02:19][EXEC ] CreateProcessA OK, PID=460
+[16:02:19][EXEC ] Process 460 exited: code=3, output=267 bytes, 32ms elapsed
+[16:02:19][MAIN ] Client disconnected
+[16:02:19][MAIN ] Connection from 192.168.1.132:55014
+[16:02:19][MAIN ] handle_client: starting auth on socket 668
+[16:02:19][PROTO] AUTH: success
+[16:02:19][MAIN ] Client authenticated
+[16:02:19][MAIN ] CMD: "DOWNLOAD C:\Documents and Settings\All Users\Application Data\Microsoft\Dr Watso"... (94 bytes)
+[16:02:19][FILE ] DOWNLOAD: CreateFileA("C:\Documents and Settings\All Users\Application Data\Microsoft\Dr Watson\drwtsn32.log") failed, error 2
+[16:02:19][MAIN ] Client disconnected
+[16:02:19][MAIN ] Connection from 192.168.1.132:55026
+[16:02:19][MAIN ] handle_client: starting auth on socket 772
+[16:02:19][PROTO] AUTH: success
+[16:02:19][MAIN ] Client authenticated
+[16:02:19][MAIN ] CMD: "DOWNLOAD C:\Documents and Settings\All Users\Application Data\Microsoft\Dr Watso"... (90 bytes)
+[16:02:19][FILE ] DOWNLOAD: CreateFileA("C:\Documents and Settings\All Users\Application Data\Microsoft\Dr Watson\user.dmp") failed, error 2
+[16:02:19][MAIN ] Client disconnected
+[16:02:19][MAIN ] Connection from 192.168.1.132:55042
+[16:02:19][MAIN ] handle_client: starting auth on socket 800
+[16:02:19][PROTO] AUTH: success
+[16:02:19][MAIN ] Client authenticated
+[16:02:19][MAIN ] CMD: "DOWNLOAD C:\RETRO_AGENT\agent.log" (33 bytes)
+[16:02:19][FILE ] DOWNLOAD: CreateFileA("C:\RETRO_AGENT\agent.log") = OK
+[16:02:19][FILE ] DOWNLOAD: GetFileSize = 185612 bytes
+[16:02:19][PROTO] frame_send: 185613 bytes
+[16:02:19][MAIN ] Client disconnected
+[16:02:19][MAIN ] Connection from 192.168.1.132:55044
+[16:02:19][MAIN ] handle_client: starting auth on socket 668
+[16:02:19][PROTO] AUTH: success
+[16:02:19][MAIN ] Client authenticated
+[16:02:19][MAIN ] CMD: "HWPROFILE" (9 bytes)
+[16:02:19][HWPROFILE] hash=ee277ab842acd71b cpu="AuthenticAMD" 2004MHz(registry) x1 ram=255MB gpu=121A:0009 "vcr-kmd Voodoo 5 6000 (open driver)" vram=64MB level=fixed os=winxp caps=3
+[16:02:19][PROTO] frame_send: 2067 bytes
+[16:02:19][MAIN ] Client disconnected
+[16:02:19][MAIN ] Connection from 192.168.1.132:55054
+[16:02:19][MAIN ] handle_client: starting auth on socket 820
+[16:02:19][PROTO] AUTH: success
+[16:02:19][MAIN ] Client authenticated
+[16:02:19][MAIN ] CMD: "EXEC cmd /c reg query "HKLM\SYSTEM\CurrentControlSet\Control\Class\{4D36E968-E32"... (132 bytes)
+[16:02:19][EXEC ] EXEC: cmdline="cmd.exe /c cmd /c reg query "HKLM\SYSTEM\CurrentControlSet\Control\Class\{4D36E968-E325-11CE-BFC1-08002BE10318}\0001\Settings\Glide" 2>nul"
+[16:02:19][EXEC ] CreateProcessA OK, PID=416
+[16:02:19][EXEC ] Process 416 exited: code=0, output=186 bytes, 78ms elapsed
+[16:02:19][MAIN ] Client disconnected
+[16:02:19][MAIN ] Connection from 192.168.1.132:55060
+[16:02:19][MAIN ] handle_client: starting auth on socket 772
+[16:02:19][PROTO] AUTH: success
+[16:02:19][MAIN ] Client authenticated
+[16:02:19][MAIN ] CMD: "EXECW 90 C:\RETRO_AGENT\glideprobe.exe --res 640x480 --noopen --dll C:\WINDOWS\s"... (137 bytes)
+[16:02:19][EXEC ] EXEC: cmdline="cmd.exe /c C:\RETRO_AGENT\glideprobe.exe --res 640x480 --noopen --dll C:\WINDOWS\system32\glide3x.dll --log C:\RETRO_AGENT\probe-health.log"
+[16:02:19][EXEC ] CreateProcessA OK, PID=1776
+[16:02:19][EXEC ] Process 1776 exited: code=0, output=803 bytes, 62ms elapsed
+[16:02:19][MAIN ] Client disconnected
+[16:02:19][MAIN ] Connection from 192.168.1.132:55076
+[16:02:19][MAIN ] handle_client: starting auth on socket 764
+[16:02:19][PROTO] AUTH: success
+[16:02:19][MAIN ] Client authenticated
+[16:02:19][MAIN ] CMD: "PING" (4 bytes)
+[16:02:19][MAIN ] Client disconnected
+[16:02:19][MAIN ] Connection from 192.168.1.132:55090
+[16:02:19][MAIN ] handle_client: starting auth on socket 820
+[16:02:19][PROTO] AUTH: success
+[16:02:19][MAIN ] Client authenticated
+[16:02:19][MAIN ] CMD: "REGWRITE HKLM SYSTEM\CurrentControlSet\Control\Class\{4D36E968-E325-11CE-BFC1-08"... (147 bytes)
+[16:02:19][REG  ] REGWRITE: key="HKLM\SYSTEM\CurrentControlSet\Control\Class\{4D36E968-E325-11CE-BFC1-08002BE10318}\0001\Settings\Glide" name="SSTH3_SLI_AA_CONFIGURATION" type=REG_SZ
+[16:02:19][REG  ] REGWRITE: RegSetValueExA = OK
+[16:02:19][MAIN ] Client disconnected
+[16:02:19][MAIN ] Connection from 192.168.1.132:55106
+[16:02:19][MAIN ] handle_client: starting auth on socket 772
+[16:02:19][PROTO] AUTH: success
+[16:02:19][MAIN ] Client authenticated
+[16:02:19][MAIN ] CMD: "REGREAD HKLM SYSTEM\CurrentControlSet\Control\Class\{4D36E968-E325-11CE-BFC1-080"... (110 bytes)
+[16:02:19][REG  ] REGREAD: RegOpenKeyExA("HKLM\SYSTEM\CurrentControlSet\Control\Class\{4D36E968-E325-11CE-BFC1-08002BE10318}\0001\Settings\Glide") = OK
+[16:02:19][REG  ]   Value: "SSTH3_SLI_AA_CONFIGURATION" type=REG_SZ size=2
+[16:02:19][MAIN ] Client disconnected
+[16:02:19][MAIN ] Connection from 192.168.1.132:55120
+[16:02:19][MAIN ] handle_client: starting auth on socket 764
+[16:02:19][PROTO] AUTH: success
+[16:02:19][MAIN ] Client authenticated
+[16:02:19][MAIN ] CMD: "PING" (4 bytes)
+[16:02:19][MAIN ] Client disconnected
+[16:02:19][MAIN ] Connection from 192.168.1.132:55124
+[16:02:19][MAIN ] handle_client: starting auth on socket 820
+[16:02:19][PROTO] AUTH: success
+[16:02:19][MAIN ] Client authenticated
+[16:02:19][MAIN ] CMD: "REGREAD HKLM SYSTEM\CurrentControlSet\Services\vcrmp\Diag" (57 bytes)
+[16:02:19][REG  ] REGREAD: RegOpenKeyExA("HKLM\SYSTEM\CurrentControlSet\Services\vcrmp\Diag") = OK
+[16:02:19][REG  ]   Value: "MaxBootAttempts" type=REG_DWORD size=4
+[16:02:19][REG  ]   Value: "LogLevel" type=REG_DWORD size=4
+[16:02:19][REG  ]   Value: "DebugPort" type=REG_DWORD size=4
+[16:02:19][REG  ]   Value: "AllowPoke" type=REG_DWORD size=4
+[16:02:19][REG  ]   Value: "OpenGLName" type=REG_SZ size=5
+[16:02:19][REG  ]   Value: "BootAttempts" type=REG_DWORD size=4
+[16:02:19][REG  ]   Value: "BootCount" type=REG_DWORD size=4
+[16:02:19][REG  ]   Value: "LastPhase" type=REG_DWORD size=4
+[16:02:19][REG  ]   Value: "LastPhaseA" type=REG_DWORD size=4
+[16:02:19][REG  ]   Value: "LastPhaseMs" type=REG_DWORD size=4
+[16:02:19][REG  ]   Value: "PhaseCount" type=REG_DWORD size=4
+[16:02:19][REG  ]   Value: "PhaseLog" type=REG_BINARY size=1024
+[16:02:19][REG  ]   Value: "LastDecline" type=REG_DWORD size=4
+[16:02:19][REG  ]   Value: "GoodBoots" type=REG_DWORD size=4
+[16:02:19][REG  ]   Value: "PrevPhaseLog" type=REG_BINARY size=1024
+[16:02:19][REG  ]   Value: "PrevPhaseCount" type=REG_DWORD size=4
+[16:02:19][REG  ]   Value: "PrevLastPhase" type=REG_DWORD size=4
+[16:02:19][REG  ]   Value: "PrevLastPhaseA" type=REG_DWORD size=4
+[16:02:19][REG  ]   Value: "PrevLastPhaseMs" type=REG_DWORD size=4
+[16:02:19][REG  ]   Value: "PrevBootCount" type=REG_DWORD size=4
+[16:02:19][REG  ]   Value: "MonHminKhz" type=REG_DWORD size=4
+[16:02:19][REG  ]   Value: "MonHmaxKhz" type=REG_DWORD size=4
+[16:02:19][REG  ]   Value: "MonVminHz" type=REG_DWORD size=4
+[16:02:19][REG  ]   Value: "MonVmaxHz" type=REG_DWORD size=4
+[16:02:19][REG  ]   Value: "MonMaxPixclkKhz" type=REG_DWORD size=4
+[16:02:19][REG  ]   Value: "MonId" type=REG_DWORD size=4
+[16:02:19][REG  ]   Value: "D3D32" type=REG_DWORD size=4
+[16:02:19][REG  ]   Value: "D3DBigTex" type=REG_DWORD size=4
+[16:02:19][REG  ]   Value: "SliAALive" type=REG_DWORD size=4
+[16:02:19][REG  ]   Value: "SliAA" type=REG_DWORD size=4
+[16:02:19][REG  ]   Value: "SliAAAutoOff" type=REG_DWORD size=4
+[16:02:19][REG  ]   Value: "SliPersistAll" type=REG_DWORD size=4
+[16:02:19][REG  ]   Value: "SliAAVendorRecipe" type=REG_DWORD size=4
+[16:02:19][REG  ]   Value: "LogEntries" type=REG_DWORD size=4
+[16:02:19][REG  ]   Value: "D3DSafe" type=REG_DWORD size=4
+[16:02:19][REG  ]   Value: "D3DFeat" type=REG_DWORD size=4
+[16:02:19][REG  ]   Value: "ClutRead" type=REG_DWORD size=4
+[16:02:19][REG  ]   Value: "PalGuard" type=REG_DWORD size=4
+[16:02:19][PROTO] frame_send: 8209 bytes
+[16:02:19][MAIN ] Client disconnected
+[16:02:19][MAIN ] Connection from 192.168.1.132:55132
+[16:02:19][MAIN ] handle_client: starting auth on socket 772
+[16:02:19][PROTO] AUTH: success
+[16:02:19][MAIN ] Client authenticated
+[16:02:19][MAIN ] CMD: "HWPROFILE" (9 bytes)
+[16:02:19][HWPROFILE] hash=ee277ab842acd71b cpu="AuthenticAMD" 2004MHz(registry) x1 ram=255MB gpu=121A:0009 "vcr-kmd Voodoo 5 6000 (open driver)" vram=64MB level=fixed os=winxp caps=3
+[16:02:19][PROTO] frame_send: 2067 bytes
+[16:02:19][MAIN ] Client disconnected
+[16:02:19][MAIN ] Connection from 192.168.1.132:55140
+[16:02:19][MAIN ] handle_client: starting auth on socket 668
+[16:02:19][PROTO] AUTH: success
+[16:02:19][MAIN ] Client authenticated
+[16:02:19][MAIN ] CMD: "EXEC cmd /c reg add "HKLM\SOFTWARE\Microsoft\PCHealth\ErrorReporting" /v DoRepor"... (102 bytes)
+[16:02:19][EXEC ] EXEC: cmdline="cmd.exe /c cmd /c reg add "HKLM\SOFTWARE\Microsoft\PCHealth\ErrorReporting" /v DoReport /t REG_DWORD /d 0 /f"
+[16:02:19][EXEC ] CreateProcessA OK, PID=1876
+[16:02:19][EXEC ] Process 1876 exited: code=0, output=40 bytes, 78ms elapsed
+[16:02:19][MAIN ] Client disconnected
+[16:02:19][MAIN ] Connection from 192.168.1.132:55146
+[16:02:19][MAIN ] handle_client: starting auth on socket 764
+[16:02:19][PROTO] AUTH: success
+[16:02:19][MAIN ] Client authenticated
+[16:02:19][MAIN ] CMD: "EXEC cmd /c reg add "HKLM\SOFTWARE\Microsoft\PCHealth\ErrorReporting" /v ShowUI "... (100 bytes)
+[16:02:19][EXEC ] EXEC: cmdline="cmd.exe /c cmd /c reg add "HKLM\SOFTWARE\Microsoft\PCHealth\ErrorReporting" /v ShowUI /t REG_DWORD /d 0 /f"
+[16:02:19][EXEC ] CreateProcessA OK, PID=2024
+[16:02:20][EXEC ] Process 2024 exited: code=0, output=40 bytes, 78ms elapsed
+[16:02:20][MAIN ] Client disconnected
+[16:02:20][MAIN ] Connection from 192.168.1.132:55148
+[16:02:20][MAIN ] handle_client: starting auth on socket 800
+[16:02:20][PROTO] AUTH: success
+[16:02:20][MAIN ] Client authenticated
+[16:02:20][MAIN ] CMD: "EXEC cmd /c reg add "HKLM\SYSTEM\CurrentControlSet\Control\Windows" /v ErrorMode"... (101 bytes)
+[16:02:20][EXEC ] EXEC: cmdline="cmd.exe /c cmd /c reg add "HKLM\SYSTEM\CurrentControlSet\Control\Windows" /v ErrorMode /t REG_DWORD /d 2 /f"
+[16:02:20][EXEC ] CreateProcessA OK, PID=1604
+[16:02:20][EXEC ] Process 1604 exited: code=0, output=40 bytes, 78ms elapsed
+[16:02:20][MAIN ] Client disconnected
+[16:02:20][MAIN ] Connection from 192.168.1.132:55150
+[16:02:20][MAIN ] handle_client: starting auth on socket 668
+[16:02:20][PROTO] AUTH: success
+[16:02:20][MAIN ] Client authenticated
+[16:02:20][MAIN ] CMD: "EXEC cmd /c reg add "HKLM\SOFTWARE\Microsoft\DrWatson" /v VisualNotification /t "... (97 bytes)
+[16:02:20][EXEC ] EXEC: cmdline="cmd.exe /c cmd /c reg add "HKLM\SOFTWARE\Microsoft\DrWatson" /v VisualNotification /t REG_DWORD /d 0 /f"
+[16:02:20][EXEC ] CreateProcessA OK, PID=1368
+[16:02:20][EXEC ] Process 1368 exited: code=0, output=40 bytes, 78ms elapsed
+[16:02:20][MAIN ] Client disconnected
+[16:02:20][MAIN ] Connection from 192.168.1.132:55162
+[16:02:20][MAIN ] handle_client: starting auth on socket 764
+[16:02:20][PROTO] AUTH: success
+[16:02:20][MAIN ] Client authenticated
+[16:02:20][MAIN ] CMD: "EXEC cmd /c reg query "HKLM\SOFTWARE\Microsoft\PCHealth\ErrorReporting" /v DoRep"... (89 bytes)
+[16:02:20][EXEC ] EXEC: cmdline="cmd.exe /c cmd /c reg query "HKLM\SOFTWARE\Microsoft\PCHealth\ErrorReporting" /v DoReport 2>nul"
+[16:02:20][EXEC ] CreateProcessA OK, PID=1284
+[16:02:20][EXEC ] Process 1284 exited: code=0, output=120 bytes, 63ms elapsed
+[16:02:20][MAIN ] Client disconnected
+[16:02:20][MAIN ] Connection from 192.168.1.132:55166
+[16:02:20][MAIN ] handle_client: starting auth on socket 800
+[16:02:20][PROTO] AUTH: success
+[16:02:20][MAIN ] Client authenticated
+[16:02:20][MAIN ] CMD: "EXEC cmd /c reg query "HKLM\SOFTWARE\Microsoft\PCHealth\ErrorReporting" /v ShowU"... (87 bytes)
+[16:02:20][EXEC ] EXEC: cmdline="cmd.exe /c cmd /c reg query "HKLM\SOFTWARE\Microsoft\PCHealth\ErrorReporting" /v ShowUI 2>nul"
+[16:02:20][EXEC ] CreateProcessA OK, PID=224
+[16:02:20][EXEC ] Process 224 exited: code=0, output=118 bytes, 63ms elapsed
+[16:02:20][MAIN ] Client disconnected
+[16:02:20][MAIN ] Connection from 192.168.1.132:55176
+[16:02:20][MAIN ] handle_client: starting auth on socket 668
+[16:02:20][PROTO] AUTH: success
+[16:02:20][MAIN ] Client authenticated
+[16:02:20][MAIN ] CMD: "EXEC cmd /c reg query "HKLM\SYSTEM\CurrentControlSet\Control\Windows" /v ErrorMo"... (88 bytes)
+[16:02:20][EXEC ] EXEC: cmdline="cmd.exe /c cmd /c reg query "HKLM\SYSTEM\CurrentControlSet\Control\Windows" /v ErrorMode 2>nul"
+[16:02:20][EXEC ] CreateProcessA OK, PID=1708
+[16:02:20][EXEC ] Process 1708 exited: code=0, output=119 bytes, 63ms elapsed
+[16:02:20][MAIN ] Client disconnected
+[16:02:20][MAIN ] Connection from 192.168.1.132:55184
+[16:02:20][MAIN ] handle_client: starting auth on socket 764
+[16:02:20][PROTO] AUTH: success
+[16:02:20][MAIN ] Client authenticated
+[16:02:20][MAIN ] CMD: "EXEC cmd /c reg query "HKLM\SOFTWARE\Microsoft\DrWatson" /v VisualNotification 2"... (84 bytes)
+[16:02:20][EXEC ] EXEC: cmdline="cmd.exe /c cmd /c reg query "HKLM\SOFTWARE\Microsoft\DrWatson" /v VisualNotification 2>nul"
+[16:02:20][EXEC ] CreateProcessA OK, PID=1620
+[16:02:20][EXEC ] Process 1620 exited: code=0, output=115 bytes, 63ms elapsed
+[16:02:20][MAIN ] Client disconnected
+[16:02:20][MAIN ] Connection from 192.168.1.132:55198
+[16:02:20][MAIN ] handle_client: starting auth on socket 800
+[16:02:20][PROTO] AUTH: success
+[16:02:20][MAIN ] Client authenticated
+[16:02:20][MAIN ] CMD: "AI_DISABLE" (10 bytes)
+[16:02:20][FILE ] AI: engine DISABLED via AI_DISABLE
+[16:02:20][MAIN ] Client disconnected
+[16:02:20][MAIN ] Connection from 192.168.1.132:55206
+[16:02:20][MAIN ] handle_client: starting auth on socket 668
+[16:02:20][PROTO] AUTH: success
+[16:02:20][MAIN ] Client authenticated
+[16:02:20][MAIN ] CMD: "EXEC cmd /c taskkill /f /im "retro-infer.exe"" (45 bytes)
+[16:02:20][EXEC ] EXEC: cmdline="cmd.exe /c cmd /c taskkill /f /im "retro-infer.exe""
+[16:02:20][EXEC ] CreateProcessA OK, PID=816
+[16:02:20][EXEC ] Process 816 exited: code=128, output=49 bytes, 110ms elapsed
+[16:02:20][MAIN ] Client disconnected
+[16:02:20][MAIN ] Connection from 192.168.1.132:55220
+[16:02:20][MAIN ] handle_client: starting auth on socket 764
+[16:02:20][PROTO] AUTH: success
+[16:02:20][MAIN ] Client authenticated
+[16:02:20][MAIN ] CMD: "EXEC cmd /c taskkill /f /im "rotate_wall.exe"" (45 bytes)
+[16:02:20][EXEC ] EXEC: cmdline="cmd.exe /c cmd /c taskkill /f /im "rotate_wall.exe""
+[16:02:20][EXEC ] CreateProcessA OK, PID=564
+[16:02:20][EXEC ] Process 564 exited: code=128, output=49 bytes, 110ms elapsed
+[16:02:20][MAIN ] Client disconnected
+[16:02:20][MAIN ] Connection from 192.168.1.132:55226
+[16:02:20][MAIN ] handle_client: starting auth on socket 800
+[16:02:20][PROTO] AUTH: success
+[16:02:20][MAIN ] Client authenticated
+[16:02:20][MAIN ] CMD: "EXEC cmd /c taskkill /f /im "wuauclt.exe"" (41 bytes)
+[16:02:20][EXEC ] EXEC: cmdline="cmd.exe /c cmd /c taskkill /f /im "wuauclt.exe""
+[16:02:20][EXEC ] CreateProcessA OK, PID=440
+[16:02:20][EXEC ] Process 440 exited: code=128, output=45 bytes, 109ms elapsed
+[16:02:20][MAIN ] Client disconnected
+[16:02:20][MAIN ] Connection from 192.168.1.132:55230
+[16:02:20][MAIN ] handle_client: starting auth on socket 668
+[16:02:20][PROTO] AUTH: success
+[16:02:20][MAIN ] Client authenticated
+[16:02:20][MAIN ] CMD: "EXEC cmd /c taskkill /f /im "3dfxMan.exe"" (41 bytes)
+[16:02:20][EXEC ] EXEC: cmdline="cmd.exe /c cmd /c taskkill /f /im "3dfxMan.exe""
+[16:02:20][EXEC ] CreateProcessA OK, PID=1468
+[16:02:21][EXEC ] Process 1468 exited: code=128, output=45 bytes, 110ms elapsed
+[16:02:21][MAIN ] Client disconnected
+[16:02:21][MAIN ] Connection from 192.168.1.132:55240
+[16:02:21][MAIN ] handle_client: starting auth on socket 764
+[16:02:21][PROTO] AUTH: success
+[16:02:21][MAIN ] Client authenticated
+[16:02:21][MAIN ] CMD: "EXEC cmd /c taskkill /f /im "daemon.exe"" (40 bytes)
+[16:02:21][EXEC ] EXEC: cmdline="cmd.exe /c cmd /c taskkill /f /im "daemon.exe""
+[16:02:21][EXEC ] CreateProcessA OK, PID=892
+[16:02:21][EXEC ] Process 892 exited: code=128, output=44 bytes, 109ms elapsed
+[16:02:21][MAIN ] Client disconnected
+[16:02:21][MAIN ] Connection from 192.168.1.132:55252
+[16:02:21][MAIN ] handle_client: starting auth on socket 800
+[16:02:21][PROTO] AUTH: success
+[16:02:21][MAIN ] Client authenticated
+[16:02:21][MAIN ] CMD: "EXEC cmd /c taskkill /f /im "wmiprvse.exe"" (42 bytes)
+[16:02:21][EXEC ] EXEC: cmdline="cmd.exe /c cmd /c taskkill /f /im "wmiprvse.exe""
+[16:02:21][EXEC ] CreateProcessA OK, PID=1936
+[16:02:21][EXEC ] Process 1936 exited: code=0, output=71 bytes, 125ms elapsed
+[16:02:21][MAIN ] Client disconnected
+[16:02:21][MAIN ] Connection from 192.168.1.132:55268
+[16:02:21][MAIN ] handle_client: starting auth on socket 668
+[16:02:21][PROTO] AUTH: success
+[16:02:21][MAIN ] Client authenticated
+[16:02:21][MAIN ] CMD: "EXEC cmd /c taskkill /f /im "dwwin.exe"" (39 bytes)
+[16:02:21][EXEC ] EXEC: cmdline="cmd.exe /c cmd /c taskkill /f /im "dwwin.exe""
+[16:02:21][EXEC ] CreateProcessA OK, PID=1592
+[16:02:21][EXEC ] Process 1592 exited: code=128, output=43 bytes, 187ms elapsed
+[16:02:21][MAIN ] Client disconnected
+[16:02:21][MAIN ] Connection from 192.168.1.132:55270
+[16:02:21][MAIN ] handle_client: starting auth on socket 764
+[16:02:21][PROTO] AUTH: success
+[16:02:21][MAIN ] Client authenticated
+[16:02:21][MAIN ] CMD: "EXEC cmd /c taskkill /f /im "dumprep.exe"" (41 bytes)
+[16:02:21][EXEC ] EXEC: cmdline="cmd.exe /c cmd /c taskkill /f /im "dumprep.exe""
+[16:02:21][EXEC ] CreateProcessA OK, PID=1400
+[16:02:21][EXEC ] Process 1400 exited: code=128, output=45 bytes, 109ms elapsed
+[16:02:21][MAIN ] Client disconnected
+[16:02:21][MAIN ] Connection from 192.168.1.132:55276
+[16:02:21][MAIN ] handle_client: starting auth on socket 800
+[16:02:21][PROTO] AUTH: success
+[16:02:21][MAIN ] Client authenticated
+[16:02:21][MAIN ] CMD: "EXEC cmd /c taskkill /f /im "ssstars.scr"" (41 bytes)
+[16:02:21][EXEC ] EXEC: cmdline="cmd.exe /c cmd /c taskkill /f /im "ssstars.scr""
+[16:02:21][EXEC ] CreateProcessA OK, PID=2032
+[16:02:21][EXEC ] Process 2032 exited: code=128, output=45 bytes, 110ms elapsed
+[16:02:21][MAIN ] Client disconnected
+[16:02:21][MAIN ] Connection from 192.168.1.132:55290
+[16:02:21][MAIN ] handle_client: starting auth on socket 668
+[16:02:21][PROTO] AUTH: success
+[16:02:21][MAIN ] Client authenticated
+[16:02:21][MAIN ] CMD: "EXEC cmd /c taskkill /f /fi "windowtitle eq Found New Hardware Wizard"" (70 bytes)
+[16:02:21][EXEC ] EXEC: cmdline="cmd.exe /c cmd /c taskkill /f /fi "windowtitle eq Found New Hardware Wizard""
+[16:02:21][EXEC ] CreateProcessA OK, PID=916
+[16:02:21][EXEC ] Process 916 exited: code=0, output=53 bytes, 110ms elapsed
+[16:02:21][MAIN ] Client disconnected
+[16:02:21][MAIN ] Connection from 192.168.1.132:55294
+[16:02:21][MAIN ] handle_client: starting auth on socket 764
+[16:02:21][PROTO] AUTH: success
+[16:02:21][MAIN ] Client authenticated
+[16:02:21][MAIN ] CMD: "EXEC cmd /c if exist "C:\WINDOWS\system32\glide3x.dll" (for %I in ("C:\WINDOWS\s"... (130 bytes)
+[16:02:21][EXEC ] EXEC: cmdline="cmd.exe /c cmd /c if exist "C:\WINDOWS\system32\glide3x.dll" (for %I in ("C:\WINDOWS\system32\glide3x.dll") do @echo %~zI) else (echo -)"
+[16:02:21][EXEC ] CreateProcessA OK, PID=2004
+[16:02:21][EXEC ] Process 2004 exited: code=0, output=9 bytes, 47ms elapsed
+[16:02:21][MAIN ] Client disconnected
+[16:02:21][MAIN ] Connection from 192.168.1.132:55308
+[16:02:21][MAIN ] handle_client: starting auth on socket 800
+[16:02:21][PROTO] AUTH: success
+[16:02:21][MAIN ] Client authenticated
+[16:02:21][MAIN ] CMD: "DOWNLOAD C:\WINDOWS\system32\glide3x.dll" (40 bytes)
+[16:02:21][FILE ] DOWNLOAD: CreateFileA("C:\WINDOWS\system32\glide3x.dll") = OK
+[16:02:21][FILE ] DOWNLOAD: GetFileSize = 1028030 bytes
+[16:02:21][PROTO] frame_send: 1028031 bytes
+[16:02:22][MAIN ] Client disconnected
+[16:02:22][MAIN ] Connection from 192.168.1.132:55316
+[16:02:22][MAIN ] handle_client: starting auth on socket 668
+[16:02:22][PROTO] AUTH: success
+[16:02:22][MAIN ] Client authenticated
+[16:02:22][MAIN ] CMD: "EXEC cmd /c if exist "C:\WINDOWS\system32\glide2x.dll" (for %I in ("C:\WINDOWS\s"... (130 bytes)
+[16:02:22][EXEC ] EXEC: cmdline="cmd.exe /c cmd /c if exist "C:\WINDOWS\system32\glide2x.dll" (for %I in ("C:\WINDOWS\system32\glide2x.dll") do @echo %~zI) else (echo -)"
+[16:02:22][EXEC ] CreateProcessA OK, PID=1392
+[16:02:22][EXEC ] Process 1392 exited: code=0, output=7 bytes, 46ms elapsed
+[16:02:22][MAIN ] Client disconnected
+[16:02:22][MAIN ] Connection from 192.168.1.132:55320
+[16:02:22][MAIN ] handle_client: starting auth on socket 764
+[16:02:22][PROTO] AUTH: success
+[16:02:22][MAIN ] Client authenticated
+[16:02:22][MAIN ] CMD: "DOWNLOAD C:\WINDOWS\system32\glide2x.dll" (40 bytes)
+[16:02:22][FILE ] DOWNLOAD: CreateFileA("C:\WINDOWS\system32\glide2x.dll") = OK
+[16:02:22][FILE ] DOWNLOAD: GetFileSize = 94208 bytes
+[16:02:22][PROTO] frame_send: 94209 bytes
+[16:02:22][MAIN ] Client disconnected
+[16:02:22][MAIN ] Connection from 192.168.1.132:55332
+[16:02:22][MAIN ] handle_client: starting auth on socket 800
+[16:02:22][PROTO] AUTH: success
+[16:02:22][MAIN ] Client authenticated
+[16:02:22][MAIN ] CMD: "EXEC cmd /c if exist "C:\WINDOWS\system32\3dfxOGL.dll" (for %I in ("C:\WINDOWS\s"... (130 bytes)
+[16:02:22][EXEC ] EXEC: cmdline="cmd.exe /c cmd /c if exist "C:\WINDOWS\system32\3dfxOGL.dll" (for %I in ("C:\WINDOWS\system32\3dfxOGL.dll") do @echo %~zI) else (echo -)"
+[16:02:22][EXEC ] CreateProcessA OK, PID=380
+[16:02:22][EXEC ] Process 380 exited: code=0, output=9 bytes, 47ms elapsed
+[16:02:22][MAIN ] Client disconnected
+[16:02:22][MAIN ] Connection from 192.168.1.132:55340
+[16:02:22][MAIN ] handle_client: starting auth on socket 668
+[16:02:22][PROTO] AUTH: success
+[16:02:22][MAIN ] Client authenticated
+[16:02:22][MAIN ] CMD: "DOWNLOAD C:\WINDOWS\system32\3dfxOGL.dll" (40 bytes)
+[16:02:22][FILE ] DOWNLOAD: CreateFileA("C:\WINDOWS\system32\3dfxOGL.dll") = OK
+[16:02:22][FILE ] DOWNLOAD: GetFileSize = 2646009 bytes
+[16:02:22][PROTO] frame_send: 2646010 bytes
+[16:02:22][MAIN ] Client disconnected
+[16:02:22][MAIN ] Connection from 192.168.1.132:55354
+[16:02:22][MAIN ] handle_client: starting auth on socket 764
+[16:02:22][PROTO] AUTH: success
+[16:02:22][MAIN ] Client authenticated
+[16:02:22][MAIN ] CMD: "EXEC cmd /c if exist "C:\WINDOWS\system32\3dfxvs.dll" (for %I in ("C:\WINDOWS\sy"... (128 bytes)
+[16:02:22][EXEC ] EXEC: cmdline="cmd.exe /c cmd /c if exist "C:\WINDOWS\system32\3dfxvs.dll" (for %I in ("C:\WINDOWS\system32\3dfxvs.dll") do @echo %~zI) else (echo -)"
+[16:02:22][EXEC ] CreateProcessA OK, PID=1432
+[16:02:22][EXEC ] Process 1432 exited: code=0, output=8 bytes, 46ms elapsed
+[16:02:22][MAIN ] Client disconnected
+[16:02:22][MAIN ] Connection from 192.168.1.132:55356
+[16:02:22][MAIN ] handle_client: starting auth on socket 800
+[16:02:22][PROTO] AUTH: success
+[16:02:22][MAIN ] Client authenticated
+[16:02:22][MAIN ] CMD: "DOWNLOAD C:\WINDOWS\system32\3dfxvs.dll" (39 bytes)
+[16:02:22][FILE ] DOWNLOAD: CreateFileA("C:\WINDOWS\system32\3dfxvs.dll") = OK
+[16:02:22][FILE ] DOWNLOAD: GetFileSize = 610240 bytes
+[16:02:22][PROTO] frame_send: 610241 bytes
+[16:02:22][MAIN ] Client disconnected
+[16:02:22][MAIN ] Connection from 192.168.1.132:55370
+[16:02:22][MAIN ] handle_client: starting auth on socket 668
+[16:02:22][PROTO] AUTH: success
+[16:02:22][MAIN ] Client authenticated
+[16:02:22][MAIN ] CMD: "EXEC cmd /c if exist "C:\WINDOWS\system32\drivers\3dfxvsm.sys" (for %I in ("C:\W"... (146 bytes)
+[16:02:22][EXEC ] EXEC: cmdline="cmd.exe /c cmd /c if exist "C:\WINDOWS\system32\drivers\3dfxvsm.sys" (for %I in ("C:\WINDOWS\system32\drivers\3dfxvsm.sys") do @echo %~zI) else (echo -)"
+[16:02:22][EXEC ] CreateProcessA OK, PID=452
+[16:02:22][EXEC ] Process 452 exited: code=0, output=8 bytes, 47ms elapsed
+[16:02:22][MAIN ] Client disconnected
+[16:02:22][MAIN ] Connection from 192.168.1.132:55378
+[16:02:22][MAIN ] handle_client: starting auth on socket 764
+[16:02:22][PROTO] AUTH: success
+[16:02:22][MAIN ] Client authenticated
+[16:02:22][MAIN ] CMD: "DOWNLOAD C:\WINDOWS\system32\drivers\3dfxvsm.sys" (48 bytes)
+[16:02:22][FILE ] DOWNLOAD: CreateFileA("C:\WINDOWS\system32\drivers\3dfxvsm.sys") = OK
+[16:02:22][FILE ] DOWNLOAD: GetFileSize = 174720 bytes
+[16:02:22][PROTO] frame_send: 174721 bytes
+[16:02:22][MAIN ] Client disconnected
+[16:02:22][MAIN ] Connection from 192.168.1.132:55390
+[16:02:22][MAIN ] handle_client: starting auth on socket 800
+[16:02:22][PROTO] AUTH: success
+[16:02:22][MAIN ] Client authenticated
+[16:02:22][MAIN ] CMD: "EXEC cmd /c if exist "C:\WINDOWS\system32\vcrdd.dll" (for %I in ("C:\WINDOWS\sys"... (126 bytes)
+[16:02:22][EXEC ] EXEC: cmdline="cmd.exe /c cmd /c if exist "C:\WINDOWS\system32\vcrdd.dll" (for %I in ("C:\WINDOWS\system32\vcrdd.dll") do @echo %~zI) else (echo -)"
+[16:02:22][EXEC ] CreateProcessA OK, PID=652
+[16:02:22][EXEC ] Process 652 exited: code=0, output=8 bytes, 47ms elapsed
+[16:02:22][MAIN ] Client disconnected
+[16:02:22][MAIN ] Connection from 192.168.1.132:55400
+[16:02:22][MAIN ] handle_client: starting auth on socket 668
+[16:02:22][PROTO] AUTH: success
+[16:02:22][MAIN ] Client authenticated
+[16:02:22][MAIN ] CMD: "DOWNLOAD C:\WINDOWS\system32\vcrdd.dll" (38 bytes)
+[16:02:22][FILE ] DOWNLOAD: CreateFileA("C:\WINDOWS\system32\vcrdd.dll") = OK
+[16:02:22][FILE ] DOWNLOAD: GetFileSize = 136299 bytes
+[16:02:22][PROTO] frame_send: 136300 bytes
+[16:02:22][MAIN ] Client disconnected
+[16:02:22][MAIN ] Connection from 192.168.1.132:55416
+[16:02:22][MAIN ] handle_client: starting auth on socket 764
+[16:02:22][PROTO] AUTH: success
+[16:02:22][MAIN ] Client authenticated
+[16:02:22][MAIN ] CMD: "EXEC cmd /c if exist "C:\WINDOWS\system32\drivers\vcrmp.sys" (for %I in ("C:\WIN"... (142 bytes)
+[16:02:22][EXEC ] EXEC: cmdline="cmd.exe /c cmd /c if exist "C:\WINDOWS\system32\drivers\vcrmp.sys" (for %I in ("C:\WINDOWS\system32\drivers\vcrmp.sys") do @echo %~zI) else (echo -)"
+[16:02:22][EXEC ] CreateProcessA OK, PID=436
+[16:02:22][EXEC ] Process 436 exited: code=0, output=8 bytes, 47ms elapsed
+[16:02:22][MAIN ] Client disconnected
+[16:02:22][MAIN ] Connection from 192.168.1.132:55424
+[16:02:22][MAIN ] handle_client: starting auth on socket 800
+[16:02:22][PROTO] AUTH: success
+[16:02:22][MAIN ] Client authenticated
+[16:02:22][MAIN ] CMD: "DOWNLOAD C:\WINDOWS\system32\drivers\vcrmp.sys" (46 bytes)
+[16:02:22][FILE ] DOWNLOAD: CreateFileA("C:\WINDOWS\system32\drivers\vcrmp.sys") = OK
+[16:02:22][FILE ] DOWNLOAD: GetFileSize = 138035 bytes
+[16:02:22][PROTO] frame_send: 138036 bytes
+[16:02:22][MAIN ] Client disconnected
+[16:02:22][MAIN ] Connection from 192.168.1.132:55440
+[16:02:22][MAIN ] handle_client: starting auth on socket 668
+[16:02:22][PROTO] AUTH: success
+[16:02:22][MAIN ] Client authenticated
+[16:02:22][MAIN ] CMD: "HWPROFILE" (9 bytes)
+[16:02:22][HWPROFILE] hash=ee277ab842acd71b cpu="AuthenticAMD" 2004MHz(registry) x1 ram=255MB gpu=121A:0009 "vcr-kmd Voodoo 5 6000 (open driver)" vram=64MB level=fixed os=winxp caps=3
+[16:02:22][PROTO] frame_send: 2067 bytes
+[16:02:22][MAIN ] Client disconnected
+[16:02:22][MAIN ] Connection from 192.168.1.132:55448
+[16:02:22][MAIN ] handle_client: starting auth on socket 820
+[16:02:22][PROTO] AUTH: success
+[16:02:22][MAIN ] Client authenticated
+[16:02:22][MAIN ] CMD: "REGREAD HKLM SYSTEM\CurrentControlSet\Control\Class\{4D36E968-E325-11CE-BFC1-080"... (95 bytes)
+[16:02:22][REG  ] REGREAD: RegOpenKeyExA("HKLM\SYSTEM\CurrentControlSet\Control\Class\{4D36E968-E325-11CE-BFC1-08002BE10318}\0001") = OK
+[16:02:22][REG  ]   Value: "InfPath" type=REG_SZ size=9
+[16:02:22][REG  ]   Value: "InfSection" type=REG_SZ size=4
+[16:02:22][REG  ]   Value: "ProviderName" type=REG_SZ size=39
+[16:02:22][REG  ]   Value: "DriverDateData" type=REG_BINARY size=8
+[16:02:22][REG  ]   Value: "DriverDate" type=REG_SZ size=10
+[16:02:22][REG  ]   Value: "DriverVersion" type=REG_SZ size=8
+[16:02:22][REG  ]   Value: "MatchingDeviceId" type=REG_SZ size=38
+[16:02:22][REG  ]   Value: "DriverDesc" type=REG_SZ size=36
+[16:02:22][MAIN ] Client disconnected
+[16:02:22][MAIN ] Connection from 192.168.1.132:55456
+[16:02:22][MAIN ] handle_client: starting auth on socket 764
+[16:02:22][PROTO] AUTH: success
+[16:02:22][MAIN ] Client authenticated
+[16:02:22][MAIN ] CMD: "REGREAD HKLM SYSTEM\CurrentControlSet\Services\3dfxvs\Device0\glide" (67 bytes)
+[16:02:22][REG  ] REGREAD: RegOpenKeyExA("HKLM\SYSTEM\CurrentControlSet\Services\3dfxvs\Device0\glide") = OK
+[16:02:22][REG  ]   Value: "Localisation" type=REG_SZ size=13
+[16:02:22][REG  ]   Value: "HTML Help" type=REG_SZ size=110
+[16:02:22][REG  ]   Value: "SSTH3_ALPHADITHERMODE" type=REG_SZ size=2
+[16:02:22][REG  ]   Value: "FX_GL_16BPP_ZPRECISION" type=REG_SZ size=2
+[16:02:22][REG  ]   Value: "FX_GL_32BPP_ZPRECISION" type=REG_SZ size=2
+[16:02:22][REG  ]   Value: "FX_GL_COMPRESS_LEGACY_TEXTURES" type=REG_SZ size=2
+[16:02:22][REG  ]   Value: "FX_GLIDE_LOD_BIAS" type=REG_SZ size=2
+[16:02:22][REG  ]   Value: "FX_GLIDE_SWAPPENDINGCOUNT" type=REG_SZ size=2
+[16:02:22][REG  ]   Value: "FX_GLIDE_BPP" type=REG_SZ size=3
+[16:02:22][REG  ]   Value: "FX_GLIDE_ALLOC_COLOR" type=REG_SZ size=3
+[16:02:22][REG  ]   Value: "FX_GLIDE_SWAPINTERVAL" type=REG_SZ size=2
+[16:02:22][REG  ]   Value: "FX_GL_FORCE_16BPP_TEXTURES" type=REG_SZ size=2
+[16:02:22][REG  ]   Value: "FX_GL_GUARDBAND_ENABLED" type=REG_SZ size=2
+[16:02:22][REG  ]   Value: "FX_GL_HSR" type=REG_SZ size=2
+[16:02:22][REG  ]   Value: "FX_GLIDE_2PPC" type=REG_SZ size=2
+[16:02:22][REG  ]   Value: "FX_GLIDE_TAA_TOGGLE_KEY" type=REG_SZ size=2
+[16:02:22][REG  ]   Value: "FX_GLIDE_ANALOG_SLI" type=REG_SZ size=2
+[16:02:22][REG  ]   Value: "SSTH3_SLI_AA_CONFIGURATION" type=REG_SZ size=2
+[16:02:22][REG  ]   Value: "FX_GLIDE_LOD_DITHER" type=REG_SZ size=2
+[16:02:22][PROTO] frame_send: 1818 bytes
+[16:02:22][MAIN ] Client disconnected
+[16:02:22][MAIN ] Connection from 192.168.1.132:55470
+[16:02:22][MAIN ] handle_client: starting auth on socket 816
+[16:02:22][PROTO] AUTH: success
+[16:02:22][MAIN ] Client authenticated
+[16:02:22][MAIN ] CMD: "REGREAD HKCU "Software\3Dfx Interactive\Voodoo5\glide"" (54 bytes)
+[16:02:22][REG  ] REGREAD: RegOpenKeyExA("HKCU\Software\3Dfx Interactive\Voodoo5\glide") failed, error 0
+[16:02:22][MAIN ] Client disconnected
+[16:02:22][MAIN ] Connection from 192.168.1.132:55476
+[16:02:22][MAIN ] handle_client: starting auth on socket 820
+[16:02:22][PROTO] AUTH: success
+[16:02:22][MAIN ] Client authenticated
+[16:02:22][MAIN ] CMD: "REGREAD HKCU Environment" (24 bytes)
+[16:02:22][REG  ] REGREAD: RegOpenKeyExA("HKCU\Environment") = OK
+[16:02:22][REG  ]   Value: "TEMP" type=REG_EXPAND_SZ size=34
+[16:02:22][REG  ]   Value: "TMP" type=REG_EXPAND_SZ size=34
+[16:02:22][REG  ]   Value: "FX_GLIDE_SWAPINTERVAL" type=REG_SZ size=2
+[16:02:22][MAIN ] Client disconnected
+[16:02:22][MAIN ] Connection from 192.168.1.132:55480
+[16:02:22][MAIN ] handle_client: starting auth on socket 764
+[16:02:22][PROTO] AUTH: success
+[16:02:22][MAIN ] Client authenticated
+[16:02:22][MAIN ] CMD: "REGREAD HKLM "SYSTEM\CurrentControlSet\Control\Session Manager\Environment"" (75 bytes)
+[16:02:22][REG  ] REGREAD: RegOpenKeyExA("HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Environment") = OK
+[16:02:22][REG  ]   Value: "ComSpec" type=REG_EXPAND_SZ size=30
+[16:02:22][REG  ]   Value: "Path" type=REG_EXPAND_SZ size=62
+[16:02:22][REG  ]   Value: "windir" type=REG_EXPAND_SZ size=13
+[16:02:22][REG  ]   Value: "FP_NO_HOST_CHECK" type=REG_SZ size=3
+[16:02:22][REG  ]   Value: "OS" type=REG_SZ size=11
+[16:02:22][REG  ]   Value: "PROCESSOR_ARCHITECTURE" type=REG_SZ size=4
+[16:02:22][REG  ]   Value: "PROCESSOR_LEVEL" type=REG_SZ size=2
+[16:02:22][REG  ]   Value: "PROCESSOR_IDENTIFIER" type=REG_SZ size=46
+[16:02:22][REG  ]   Value: "PROCESSOR_REVISION" type=REG_SZ size=5
+[16:02:22][REG  ]   Value: "NUMBER_OF_PROCESSORS" type=REG_SZ size=2
+[16:02:22][REG  ]   Value: "PATHEXT" type=REG_SZ size=49
+[16:02:22][REG  ]   Value: "TEMP" type=REG_EXPAND_SZ size=18
+[16:02:22][REG  ]   Value: "TMP" type=REG_EXPAND_SZ size=18
+[16:02:22][REG  ]   Value: "FX_GLIDE_SWAPINTERVAL" type=REG_SZ size=2
+[16:02:22][PROTO] frame_send: 1104 bytes
+[16:02:22][MAIN ] Client disconnected
+[16:02:22][MAIN ] Connection from 192.168.1.132:55482
+[16:02:22][MAIN ] handle_client: starting auth on socket 816
+[16:02:22][PROTO] AUTH: success
+[16:02:22][MAIN ] Client authenticated
+[16:02:22][MAIN ] CMD: "EXEC cmd /c if exist "C:\Games\Doom3\DOOM3.exe" (for %I in ("C:\Games\Doom3\DOOM"... (116 bytes)
+[16:02:22][EXEC ] EXEC: cmdline="cmd.exe /c cmd /c if exist "C:\Games\Doom3\DOOM3.exe" (for %I in ("C:\Games\Doom3\DOOM3.exe") do @echo %~zI) else (echo -)"
+[16:02:22][EXEC ] CreateProcessA OK, PID=1464
+[16:02:22][EXEC ] Process 1464 exited: code=0, output=9 bytes, 47ms elapsed
+[16:02:22][MAIN ] Client disconnected
+[16:02:22][MAIN ] Connection from 192.168.1.132:55492
+[16:02:22][MAIN ] handle_client: starting auth on socket 820
+[16:02:22][PROTO] AUTH: success
+[16:02:22][MAIN ] Client authenticated
+[16:02:22][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\DOOM3.exe" (33 bytes)
+[16:02:22][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\DOOM3.exe") = OK
+[16:02:22][FILE ] DOWNLOAD: GetFileSize = 5832704 bytes
+[16:02:23][PROTO] frame_send: 5832705 bytes
+[16:02:23][MAIN ] Client disconnected
+[16:02:23][MAIN ] Connection from 192.168.1.132:55506
+[16:02:23][MAIN ] handle_client: starting auth on socket 764
+[16:02:23][PROTO] AUTH: success
+[16:02:23][MAIN ] Client authenticated
+[16:02:23][MAIN ] CMD: "DOWNLOAD C:\WINDOWS\system32\retroicd.dll" (41 bytes)
+[16:02:23][FILE ] DOWNLOAD: CreateFileA("C:\WINDOWS\system32\retroicd.dll") = OK
+[16:02:23][FILE ] DOWNLOAD: GetFileSize = 2791589 bytes
+[16:02:23][PROTO] frame_send: 2791590 bytes
+[16:02:24][MAIN ] Client disconnected
+[16:02:24][MAIN ] Connection from 192.168.1.132:55512
+[16:02:24][MAIN ] handle_client: starting auth on socket 816
+[16:02:24][PROTO] AUTH: success
+[16:02:24][MAIN ] Client authenticated
+[16:02:24][MAIN ] CMD: "EXEC cmd /c reg query "HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\OpenGLD"... (99 bytes)
+[16:02:24][EXEC ] EXEC: cmdline="cmd.exe /c cmd /c reg query "HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\OpenGLDrivers\3dfx" /v DLL"
+[16:02:24][EXEC ] CreateProcessA OK, PID=1912
+[16:02:24][EXEC ] Process 1912 exited: code=0, output=142 bytes, 78ms elapsed
+[16:02:24][MAIN ] Client disconnected
+[16:02:24][MAIN ] Connection from 192.168.1.132:55528
+[16:02:24][MAIN ] handle_client: starting auth on socket 820
+[16:02:24][PROTO] AUTH: success
+[16:02:24][MAIN ] Client authenticated
+[16:02:24][MAIN ] CMD: "DOWNLOAD C:\WINDOWS\system32\retroicd.dll" (41 bytes)
+[16:02:24][FILE ] DOWNLOAD: CreateFileA("C:\WINDOWS\system32\retroicd.dll") = OK
+[16:02:24][FILE ] DOWNLOAD: GetFileSize = 2791589 bytes
+[16:02:24][PROTO] frame_send: 2791590 bytes
+[16:02:24][MAIN ] Client disconnected
+[16:02:24][MAIN ] Connection from 192.168.1.132:55542
+[16:02:24][MAIN ] handle_client: starting auth on socket 764
+[16:02:24][PROTO] AUTH: success
+[16:02:24][MAIN ] Client authenticated
+[16:02:24][MAIN ] CMD: "EXEC cmd /c del /f /q "C:\retrogl.log"" (38 bytes)
+[16:02:24][EXEC ] EXEC: cmdline="cmd.exe /c cmd /c del /f /q "C:\retrogl.log""
+[16:02:24][EXEC ] CreateProcessA OK, PID=1828
+[16:02:24][EXEC ] Process 1828 exited: code=0, output=0 bytes, 47ms elapsed
+[16:02:24][MAIN ] Client disconnected
+[16:02:24][MAIN ] Connection from 192.168.1.132:55556
+[16:02:24][MAIN ] handle_client: starting auth on socket 816
+[16:02:24][PROTO] AUTH: success
+[16:02:24][MAIN ] Client authenticated
+[16:02:24][MAIN ] CMD: "EXEC cmd /c if exist "C:\Games\Doom3\glide3x.dll" del /f /q "C:\Games\Doom3\glid"... (88 bytes)
+[16:02:24][EXEC ] EXEC: cmdline="cmd.exe /c cmd /c if exist "C:\Games\Doom3\glide3x.dll" del /f /q "C:\Games\Doom3\glide3x.dll""
+[16:02:24][EXEC ] CreateProcessA OK, PID=1696
+[16:02:24][EXEC ] Process 1696 exited: code=0, output=0 bytes, 47ms elapsed
+[16:02:24][MAIN ] Client disconnected
+[16:02:24][MAIN ] Connection from 192.168.1.132:35850
+[16:02:24][MAIN ] handle_client: starting auth on socket 820
+[16:02:24][PROTO] AUTH: success
+[16:02:24][MAIN ] Client authenticated
+[16:02:24][MAIN ] CMD: "EXEC cmd /c dir /s /b /-c "C:\Games\Doom3\glide2x.dll" "C:\Games\Doom3\glide3x.d"... (88 bytes)
+[16:02:24][EXEC ] EXEC: cmdline="cmd.exe /c cmd /c dir /s /b /-c "C:\Games\Doom3\glide2x.dll" "C:\Games\Doom3\glide3x.dll" 2>&1"
+[16:02:24][EXEC ] CreateProcessA OK, PID=540
+[16:02:24][EXEC ] Process 540 exited: code=1, output=16 bytes, 47ms elapsed
+[16:02:24][MAIN ] Client disconnected
+[16:02:24][MAIN ] Connection from 192.168.1.132:35860
+[16:02:24][MAIN ] handle_client: starting auth on socket 764
+[16:02:24][PROTO] AUTH: success
+[16:02:24][MAIN ] Client authenticated
+[16:02:24][MAIN ] CMD: "EXEC cmd /c if exist "C:\WINDOWS\system32\retroicd.dll" (for %I in ("C:\WINDOWS\"... (132 bytes)
+[16:02:24][EXEC ] EXEC: cmdline="cmd.exe /c cmd /c if exist "C:\WINDOWS\system32\retroicd.dll" (for %I in ("C:\WINDOWS\system32\retroicd.dll") do @echo %~zI) else (echo -)"
+[16:02:24][EXEC ] CreateProcessA OK, PID=888
+[16:02:24][EXEC ] Process 888 exited: code=0, output=9 bytes, 47ms elapsed
+[16:02:24][MAIN ] Client disconnected
+[16:02:24][MAIN ] Connection from 192.168.1.132:35870
+[16:02:24][MAIN ] handle_client: starting auth on socket 816
+[16:02:24][PROTO] AUTH: success
+[16:02:24][MAIN ] Client authenticated
+[16:02:24][MAIN ] CMD: "DOWNLOAD C:\WINDOWS\system32\retroicd.dll" (41 bytes)
+[16:02:24][FILE ] DOWNLOAD: CreateFileA("C:\WINDOWS\system32\retroicd.dll") = OK
+[16:02:24][FILE ] DOWNLOAD: GetFileSize = 2791589 bytes
+[16:02:24][PROTO] frame_send: 2791590 bytes
+[16:02:25][MAIN ] Client disconnected
+[16:02:25][MAIN ] Connection from 192.168.1.132:35886
+[16:02:25][MAIN ] handle_client: starting auth on socket 820
+[16:02:25][PROTO] AUTH: success
+[16:02:25][MAIN ] Client authenticated
+[16:02:25][MAIN ] CMD: "EXEC cmd /c if exist "C:\WINDOWS\system32\glide3x.dll" (for %I in ("C:\WINDOWS\s"... (130 bytes)
+[16:02:25][EXEC ] EXEC: cmdline="cmd.exe /c cmd /c if exist "C:\WINDOWS\system32\glide3x.dll" (for %I in ("C:\WINDOWS\system32\glide3x.dll") do @echo %~zI) else (echo -)"
+[16:02:25][EXEC ] CreateProcessA OK, PID=564
+[16:02:25][EXEC ] Process 564 exited: code=0, output=9 bytes, 47ms elapsed
+[16:02:25][MAIN ] Client disconnected
+[16:02:25][MAIN ] Connection from 192.168.1.132:35890
+[16:02:25][MAIN ] handle_client: starting auth on socket 764
+[16:02:25][PROTO] AUTH: success
+[16:02:25][MAIN ] Client authenticated
+[16:02:25][MAIN ] CMD: "DOWNLOAD C:\WINDOWS\system32\glide3x.dll" (40 bytes)
+[16:02:25][FILE ] DOWNLOAD: CreateFileA("C:\WINDOWS\system32\glide3x.dll") = OK
+[16:02:25][FILE ] DOWNLOAD: GetFileSize = 1028030 bytes
+[16:02:25][PROTO] frame_send: 1028031 bytes
+[16:02:25][MAIN ] Client disconnected
+[16:02:25][MAIN ] Connection from 192.168.1.132:35898
+[16:02:25][MAIN ] handle_client: starting auth on socket 816
+[16:02:25][PROTO] AUTH: success
+[16:02:25][MAIN ] Client authenticated
+[16:02:25][MAIN ] CMD: "SYSINFO" (7 bytes)
+[16:02:30][MAIN ] Client disconnected
+[16:02:30][MAIN ] Connection from 192.168.1.132:35904
+[16:02:30][MAIN ] handle_client: starting auth on socket 820
+[16:02:30][PROTO] AUTH: success
+[16:02:30][MAIN ] Client authenticated
+[16:02:30][MAIN ] CMD: "REGWRITE HKLM SYSTEM\CurrentControlSet\Control\Class\{4D36E968-E325-11CE-BFC1-08"... (147 bytes)
+[16:02:30][REG  ] REGWRITE: key="HKLM\SYSTEM\CurrentControlSet\Control\Class\{4D36E968-E325-11CE-BFC1-08002BE10318}\0001\Settings\Glide" name="SSTH3_SLI_AA_CONFIGURATION" type=REG_SZ
+[16:02:30][REG  ] REGWRITE: RegSetValueExA = OK
+[16:02:30][MAIN ] Client disconnected
+[16:02:30][MAIN ] Connection from 192.168.1.132:35910
+[16:02:30][MAIN ] handle_client: starting auth on socket 764
+[16:02:30][PROTO] AUTH: success
+[16:02:30][MAIN ] Client authenticated
+[16:02:30][MAIN ] CMD: "REGREAD HKLM SYSTEM\CurrentControlSet\Control\Class\{4D36E968-E325-11CE-BFC1-080"... (110 bytes)
+[16:02:30][REG  ] REGREAD: RegOpenKeyExA("HKLM\SYSTEM\CurrentControlSet\Control\Class\{4D36E968-E325-11CE-BFC1-08002BE10318}\0001\Settings\Glide") = OK
+[16:02:30][REG  ]   Value: "SSTH3_SLI_AA_CONFIGURATION" type=REG_SZ size=2
+[16:02:30][MAIN ] Client disconnected
+[16:02:30][MAIN ] Connection from 192.168.1.132:35912
+[16:02:30][MAIN ] handle_client: starting auth on socket 816
+[16:02:30][PROTO] AUTH: success
+[16:02:30][MAIN ] Client authenticated
+[16:02:30][MAIN ] CMD: "DOWNLOAD C:\WINDOWS\system32\retroicd.dll" (41 bytes)
+[16:02:30][FILE ] DOWNLOAD: CreateFileA("C:\WINDOWS\system32\retroicd.dll") = OK
+[16:02:30][FILE ] DOWNLOAD: GetFileSize = 2791589 bytes
+[16:02:30][PROTO] frame_send: 2791590 bytes
+[16:02:31][MAIN ] Client disconnected
+[16:02:31][MAIN ] Connection from 192.168.1.132:35922
+[16:02:31][MAIN ] handle_client: starting auth on socket 820
+[16:02:31][PROTO] AUTH: success
+[16:02:31][MAIN ] Client authenticated
+[16:02:31][MAIN ] CMD: "EXEC cmd /c reg query "HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\OpenGLD"... (99 bytes)
+[16:02:31][EXEC ] EXEC: cmdline="cmd.exe /c cmd /c reg query "HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\OpenGLDrivers\3dfx" /v DLL"
+[16:02:31][EXEC ] CreateProcessA OK, PID=1068
+[16:02:31][EXEC ] Process 1068 exited: code=0, output=142 bytes, 78ms elapsed
+[16:02:31][MAIN ] Client disconnected
+[16:02:31][MAIN ] Connection from 192.168.1.132:35934
+[16:02:31][MAIN ] handle_client: starting auth on socket 764
+[16:02:31][PROTO] AUTH: success
+[16:02:31][MAIN ] Client authenticated
+[16:02:31][MAIN ] CMD: "DOWNLOAD C:\WINDOWS\system32\retroicd.dll" (41 bytes)
+[16:02:31][FILE ] DOWNLOAD: CreateFileA("C:\WINDOWS\system32\retroicd.dll") = OK
+[16:02:31][FILE ] DOWNLOAD: GetFileSize = 2791589 bytes
+[16:02:31][PROTO] frame_send: 2791590 bytes
+[16:02:31][MAIN ] Client disconnected
+[16:02:31][MAIN ] Connection from 192.168.1.132:35946
+[16:02:31][MAIN ] handle_client: starting auth on socket 816
+[16:02:31][PROTO] AUTH: success
+[16:02:31][MAIN ] Client authenticated
+[16:02:31][MAIN ] CMD: "EXEC cmd /c del /f /q "C:\retrogl.log"" (38 bytes)
+[16:02:31][EXEC ] EXEC: cmdline="cmd.exe /c cmd /c del /f /q "C:\retrogl.log""
+[16:02:31][EXEC ] CreateProcessA OK, PID=1836
+[16:02:31][EXEC ] Process 1836 exited: code=0, output=31 bytes, 47ms elapsed
+[16:02:31][MAIN ] Client disconnected
+[16:02:31][MAIN ] Connection from 192.168.1.132:35960
+[16:02:31][MAIN ] handle_client: starting auth on socket 820
+[16:02:31][PROTO] AUTH: success
+[16:02:31][MAIN ] Client authenticated
+[16:02:31][MAIN ] CMD: "EXEC cmd /c if exist "C:\Games\Doom3\glide3x.dll" del /f /q "C:\Games\Doom3\glid"... (88 bytes)
+[16:02:31][EXEC ] EXEC: cmdline="cmd.exe /c cmd /c if exist "C:\Games\Doom3\glide3x.dll" del /f /q "C:\Games\Doom3\glide3x.dll""
+[16:02:31][EXEC ] CreateProcessA OK, PID=1308
+[16:02:31][EXEC ] Process 1308 exited: code=0, output=0 bytes, 63ms elapsed
+[16:02:31][MAIN ] Client disconnected
+[16:02:31][MAIN ] Connection from 192.168.1.132:35972
+[16:02:31][MAIN ] handle_client: starting auth on socket 764
+[16:02:31][PROTO] AUTH: success
+[16:02:31][MAIN ] Client authenticated
+[16:02:31][MAIN ] CMD: "DOWNLOAD C:\WINDOWS\system32\glide3x.dll" (40 bytes)
+[16:02:31][FILE ] DOWNLOAD: CreateFileA("C:\WINDOWS\system32\glide3x.dll") = OK
+[16:02:31][FILE ] DOWNLOAD: GetFileSize = 1028030 bytes
+[16:02:31][PROTO] frame_send: 1028031 bytes
+[16:02:31][MAIN ] Client disconnected
+[16:02:31][MAIN ] Connection from 192.168.1.132:35988
+[16:02:31][MAIN ] handle_client: starting auth on socket 816
+[16:02:31][PROTO] AUTH: success
+[16:02:31][MAIN ] Client authenticated
+[16:02:31][MAIN ] CMD: "UPLOAD C:\Games\Doom3\base\config.spec" (38 bytes)
+[16:02:31][FILE ] UPLOAD: CreateFileA("C:\Games\Doom3\base\config.spec") = OK
+[16:02:31][FILE ] UPLOAD: Complete, 159 bytes to "C:\Games\Doom3\base\config.spec"
+[16:02:31][MAIN ] Client disconnected
+[16:02:31][MAIN ] Connection from 192.168.1.132:36000
+[16:02:31][MAIN ] handle_client: starting auth on socket 820
+[16:02:31][PROTO] AUTH: success
+[16:02:31][MAIN ] Client authenticated
+[16:02:31][MAIN ] CMD: "UPLOAD C:\Games\Doom3\V56KBENCH.BAT" (35 bytes)
+[16:02:31][FILE ] UPLOAD: CreateFileA("C:\Games\Doom3\V56KBENCH.BAT") = OK
+[16:02:31][FILE ] UPLOAD: Complete, 362 bytes to "C:\Games\Doom3\V56KBENCH.BAT"
+[16:02:31][MAIN ] Client disconnected
+[16:02:31][MAIN ] Connection from 192.168.1.132:36006
+[16:02:31][MAIN ] handle_client: starting auth on socket 764
+[16:02:31][PROTO] AUTH: success
+[16:02:31][MAIN ] Client authenticated
+[16:02:31][MAIN ] CMD: "EXEC cmd /c del /f /q "C:\Games\Doom3\base\qconsole.log"" (56 bytes)
+[16:02:31][EXEC ] EXEC: cmdline="cmd.exe /c cmd /c del /f /q "C:\Games\Doom3\base\qconsole.log""
+[16:02:31][EXEC ] CreateProcessA OK, PID=860
+[16:02:31][EXEC ] Process 860 exited: code=0, output=0 bytes, 47ms elapsed
+[16:02:31][MAIN ] Client disconnected
+[16:02:31][MAIN ] Connection from 192.168.1.132:36020
+[16:02:31][MAIN ] handle_client: starting auth on socket 816
+[16:02:31][PROTO] AUTH: success
+[16:02:31][MAIN ] Client authenticated
+[16:02:31][MAIN ] CMD: "EXEC cmd /c taskkill /im "DOOM3.exe" 2>nul" (42 bytes)
+[16:02:31][EXEC ] EXEC: cmdline="cmd.exe /c cmd /c taskkill /im "DOOM3.exe" 2>nul"
+[16:02:31][EXEC ] CreateProcessA OK, PID=1080
+[16:02:32][EXEC ] Process 1080 exited: code=128, output=0 bytes, 93ms elapsed
+[16:02:32][MAIN ] Client disconnected
+[16:02:32][MAIN ] Connection from 192.168.1.132:36026
+[16:02:32][MAIN ] handle_client: starting auth on socket 820
+[16:02:32][PROTO] AUTH: success
+[16:02:32][MAIN ] Client authenticated
+[16:02:32][MAIN ] CMD: "EXEC cmd /c tasklist /fi "imagename eq DOOM3.exe" /nh" (53 bytes)
+[16:02:32][EXEC ] EXEC: cmdline="cmd.exe /c cmd /c tasklist /fi "imagename eq DOOM3.exe" /nh"
+[16:02:32][EXEC ] CreateProcessA OK, PID=1824
+[16:02:32][EXEC ] Process 1824 exited: code=0, output=53 bytes, 109ms elapsed
+[16:02:32][MAIN ] Client disconnected
+[16:02:34][MAIN ] Connection from 192.168.1.132:36036
+[16:02:34][MAIN ] handle_client: starting auth on socket 764
+[16:02:34][PROTO] AUTH: success
+[16:02:34][MAIN ] Client authenticated
+[16:02:34][MAIN ] CMD: "DOWNLOAD C:\Documents and Settings\All Users\Application Data\Microsoft\Dr Watso"... (94 bytes)
+[16:02:34][FILE ] DOWNLOAD: CreateFileA("C:\Documents and Settings\All Users\Application Data\Microsoft\Dr Watson\drwtsn32.log") failed, error 2
+[16:02:34][MAIN ] Client disconnected
+[16:02:34][MAIN ] Connection from 192.168.1.132:36052
+[16:02:34][MAIN ] handle_client: starting auth on socket 816
+[16:02:34][PROTO] AUTH: success
+[16:02:34][MAIN ] Client authenticated
+[16:02:34][MAIN ] CMD: "DOWNLOAD C:\Documents and Settings\All Users\Application Data\Microsoft\Dr Watso"... (90 bytes)
+[16:02:34][FILE ] DOWNLOAD: CreateFileA("C:\Documents and Settings\All Users\Application Data\Microsoft\Dr Watson\user.dmp") failed, error 2
+[16:02:34][MAIN ] Client disconnected
+[16:02:34][MAIN ] Connection from 192.168.1.132:36054
+[16:02:34][MAIN ] handle_client: starting auth on socket 820
+[16:02:34][PROTO] AUTH: success
+[16:02:34][MAIN ] Client authenticated
+[16:02:34][MAIN ] CMD: "EXEC cmd /c del /f /q "C:\Documents and Settings\All Users\Application Data\Micr"... (209 bytes)
+[16:02:34][EXEC ] EXEC: cmdline="cmd.exe /c cmd /c del /f /q "C:\Documents and Settings\All Users\Application Data\Microsoft\Dr Watson\drwtsn32.log" "C:\Documents and Settings\All Users\Application Data\Microsoft\Dr Watson\user.dmp" 2>nul & echo ok"
+[16:02:34][EXEC ] CreateProcessA OK, PID=1608
+[16:02:34][EXEC ] Process 1608 exited: code=0, output=4 bytes, 47ms elapsed
+[16:02:34][MAIN ] Client disconnected
+[16:02:34][MAIN ] Connection from 192.168.1.132:36064
+[16:02:34][MAIN ] handle_client: starting auth on socket 764
+[16:02:34][PROTO] AUTH: success
+[16:02:34][MAIN ] Client authenticated
+[16:02:34][MAIN ] CMD: "LAUNCH C:\Games\Doom3\V56KBENCH.BAT" (35 bytes)
+[16:02:34][EXEC ] LAUNCH: cmdline="cmd.exe /c C:\Games\Doom3\V56KBENCH.BAT"
+[16:02:34][EXEC ] LAUNCH OK, PID=1400
+[16:02:34][MAIN ] Client disconnected
+[16:02:46][MAIN ] Connection from 192.168.1.132:59394
+[16:02:46][MAIN ] handle_client: starting auth on socket 816
+[16:02:46][PROTO] AUTH: success
+[16:02:46][MAIN ] Client authenticated
+[16:02:46][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[16:02:46][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[16:02:46][FILE ] DOWNLOAD: GetFileSize = 3736 bytes
+[16:02:46][PROTO] frame_send: 3737 bytes
+[16:02:46][MAIN ] Client disconnected
+[16:02:52][MAIN ] Connection from 192.168.1.132:59402
+[16:02:52][MAIN ] handle_client: starting auth on socket 820
+[16:02:52][PROTO] AUTH: success
+[16:02:52][MAIN ] Client authenticated
+[16:02:52][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[16:02:52][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[16:02:52][FILE ] DOWNLOAD: GetFileSize = 3736 bytes
+[16:02:52][PROTO] frame_send: 3737 bytes
+[16:02:52][MAIN ] Client disconnected
+[16:02:57][MAIN ] Connection from 192.168.1.132:41586
+[16:02:57][MAIN ] handle_client: starting auth on socket 764
+[16:02:57][PROTO] AUTH: success
+[16:02:57][MAIN ] Client authenticated
+[16:02:57][MAIN ] Client disconnected
+[16:02:58][MAIN ] Connection from 192.168.1.132:41588
+[16:02:58][MAIN ] handle_client: starting auth on socket 816
+[16:02:58][PROTO] AUTH: success
+[16:02:58][MAIN ] Client authenticated
+[16:02:58][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[16:02:58][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[16:02:58][FILE ] DOWNLOAD: GetFileSize = 3736 bytes
+[16:02:58][PROTO] frame_send: 3737 bytes
+[16:02:58][MAIN ] Client disconnected
+[16:02:58][MAIN ] Connection from 192.168.1.132:41594
+[16:02:58][MAIN ] handle_client: starting auth on socket 820
+[16:02:58][PROTO] AUTH: success
+[16:02:58][MAIN ] Client authenticated
+[16:02:58][MAIN ] CMD: "PROCLIST" (8 bytes)
+[16:02:58][PROTO] frame_send: 1450 bytes
+[16:02:58][MAIN ] Client disconnected
+[16:02:58][MAIN ] Connection from 192.168.1.132:41606
+[16:02:58][MAIN ] handle_client: starting auth on socket 764
+[16:02:58][PROTO] AUTH: success
+[16:02:58][MAIN ] Client authenticated
+[16:02:58][MAIN ] CMD: "WINLIST" (7 bytes)
+[16:02:58][INPUT] WINLIST: found 4 visible windows
+[16:02:58][MAIN ] Client disconnected
+[16:03:04][MAIN ] Connection from 192.168.1.132:41616
+[16:03:04][MAIN ] handle_client: starting auth on socket 800
+[16:03:04][PROTO] AUTH: success
+[16:03:04][MAIN ] Client authenticated
+[16:03:04][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[16:03:04][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[16:03:04][FILE ] DOWNLOAD: GetFileSize = 3736 bytes
+[16:03:04][PROTO] frame_send: 3737 bytes
+[16:03:04][MAIN ] Client disconnected
+[16:03:10][MAIN ] Connection from 192.168.1.132:58880
+[16:03:10][MAIN ] handle_client: starting auth on socket 764
+[16:03:10][PROTO] AUTH: success
+[16:03:10][MAIN ] Client authenticated
+[16:03:10][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[16:03:10][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[16:03:10][FILE ] DOWNLOAD: GetFileSize = 3736 bytes
+[16:03:10][PROTO] frame_send: 3737 bytes
+[16:03:10][MAIN ] Client disconnected
+[16:03:15][MAIN ] Connection from 192.168.1.132:46706
+[16:03:15][MAIN ] handle_client: starting auth on socket 780
+[16:03:15][PROTO] AUTH: success
+[16:03:15][MAIN ] Client authenticated
+[16:03:15][MAIN ] CMD: "PING" (4 bytes)
+[16:03:15][MAIN ] Client disconnected
+[16:03:16][MAIN ] Connection from 192.168.1.132:46716
+[16:03:16][MAIN ] handle_client: starting auth on socket 800
+[16:03:16][PROTO] AUTH: success
+[16:03:16][MAIN ] Client authenticated
+[16:03:16][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[16:03:16][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[16:03:16][FILE ] DOWNLOAD: GetFileSize = 3736 bytes
+[16:03:16][PROTO] frame_send: 3737 bytes
+[16:03:16][MAIN ] Client disconnected
+[16:03:22][MAIN ] Connection from 192.168.1.132:46730
+[16:03:22][MAIN ] handle_client: starting auth on socket 764
+[16:03:22][PROTO] AUTH: success
+[16:03:22][MAIN ] Client authenticated
+[16:03:22][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[16:03:22][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[16:03:22][FILE ] DOWNLOAD: GetFileSize = 3736 bytes
+[16:03:22][PROTO] frame_send: 3737 bytes
+[16:03:22][MAIN ] Client disconnected
+[16:03:28][MAIN ] Connection from 192.168.1.132:36268
+[16:03:28][MAIN ] handle_client: starting auth on socket 780
+[16:03:28][PROTO] AUTH: success
+[16:03:28][MAIN ] Client authenticated
+[16:03:28][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[16:03:28][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[16:03:28][FILE ] DOWNLOAD: GetFileSize = 3736 bytes
+[16:03:28][PROTO] frame_send: 3737 bytes
+[16:03:28][MAIN ] Client disconnected
+[16:03:28][MAIN ] Connection from 192.168.1.132:36282
+[16:03:28][MAIN ] handle_client: starting auth on socket 800
+[16:03:28][PROTO] AUTH: success
+[16:03:28][MAIN ] Client authenticated
+[16:03:28][MAIN ] CMD: "PROCLIST" (8 bytes)
+[16:03:28][PROTO] frame_send: 1450 bytes
+[16:03:28][MAIN ] Client disconnected
+[16:03:28][MAIN ] Connection from 192.168.1.132:36296
+[16:03:28][MAIN ] handle_client: starting auth on socket 764
+[16:03:28][PROTO] AUTH: success
+[16:03:28][MAIN ] Client authenticated
+[16:03:28][MAIN ] CMD: "WINLIST" (7 bytes)
+[16:03:28][INPUT] WINLIST: found 4 visible windows
+[16:03:28][MAIN ] Client disconnected
+[16:03:34][MAIN ] Connection from 192.168.1.132:36300
+[16:03:34][MAIN ] handle_client: starting auth on socket 780
+[16:03:34][PROTO] AUTH: success
+[16:03:34][MAIN ] Client authenticated
+[16:03:34][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[16:03:34][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[16:03:34][FILE ] DOWNLOAD: GetFileSize = 3736 bytes
+[16:03:34][PROTO] frame_send: 3737 bytes
+[16:03:34][MAIN ] Client disconnected
+[16:03:40][MAIN ] Connection from 192.168.1.132:43402
+[16:03:40][MAIN ] handle_client: starting auth on socket 764
+[16:03:40][PROTO] AUTH: success
+[16:03:40][MAIN ] Client authenticated
+[16:03:40][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[16:03:40][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[16:03:40][FILE ] DOWNLOAD: GetFileSize = 3736 bytes
+[16:03:40][PROTO] frame_send: 3737 bytes
+[16:03:40][MAIN ] Client disconnected
+[16:03:46][MAIN ] Connection from 192.168.1.132:59318
+[16:03:46][MAIN ] handle_client: starting auth on socket 816
+[16:03:46][PROTO] AUTH: success
+[16:03:46][MAIN ] Client authenticated
+[16:03:46][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[16:03:46][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[16:03:46][FILE ] DOWNLOAD: GetFileSize = 3736 bytes
+[16:03:46][PROTO] frame_send: 3737 bytes
+[16:03:46][MAIN ] Client disconnected
+[16:03:46][MAIN ] Connection from 192.168.1.132:59328
+[16:03:46][MAIN ] handle_client: starting auth on socket 780
+[16:03:46][PROTO] AUTH: success
+[16:03:46][MAIN ] Client authenticated
+[16:03:46][MAIN ] Client disconnected
+[16:03:52][MAIN ] Connection from 192.168.1.132:59338
+[16:03:52][MAIN ] handle_client: starting auth on socket 764
+[16:03:52][PROTO] AUTH: success
+[16:03:52][MAIN ] Client authenticated
+[16:03:52][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[16:03:52][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[16:03:52][FILE ] DOWNLOAD: GetFileSize = 3736 bytes
+[16:03:52][PROTO] frame_send: 3737 bytes
+[16:03:52][MAIN ] Client disconnected
+[16:03:58][MAIN ] Connection from 192.168.1.132:59492
+[16:03:58][MAIN ] handle_client: starting auth on socket 816
+[16:03:58][PROTO] AUTH: success
+[16:03:58][MAIN ] Client authenticated
+[16:03:58][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[16:03:58][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[16:03:58][FILE ] DOWNLOAD: GetFileSize = 3736 bytes
+[16:03:58][PROTO] frame_send: 3737 bytes
+[16:03:58][MAIN ] Client disconnected
+[16:03:58][MAIN ] Connection from 192.168.1.132:59508
+[16:03:58][MAIN ] handle_client: starting auth on socket 780
+[16:03:58][PROTO] AUTH: success
+[16:03:58][MAIN ] Client authenticated
+[16:03:58][MAIN ] CMD: "PROCLIST" (8 bytes)
+[16:03:58][PROTO] frame_send: 1386 bytes
+[16:03:58][MAIN ] Client disconnected
+[16:03:58][MAIN ] Connection from 192.168.1.132:59516
+[16:03:58][MAIN ] handle_client: starting auth on socket 764
+[16:03:58][PROTO] AUTH: success
+[16:03:58][MAIN ] Client authenticated
+[16:03:58][MAIN ] CMD: "WINLIST" (7 bytes)
+[16:03:58][INPUT] WINLIST: found 4 visible windows
+[16:03:58][MAIN ] Client disconnected
+[16:04:04][MAIN ] Connection from 192.168.1.132:59522
+[16:04:04][MAIN ] handle_client: starting auth on socket 820
+[16:04:04][PROTO] AUTH: success
+[16:04:04][MAIN ] Client authenticated
+[16:04:04][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[16:04:04][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[16:04:04][FILE ] DOWNLOAD: GetFileSize = 3736 bytes
+[16:04:04][PROTO] frame_send: 3737 bytes
+[16:04:04][MAIN ] Client disconnected
+[16:04:10][MAIN ] Connection from 192.168.1.132:55630
+[16:04:10][MAIN ] handle_client: starting auth on socket 764
+[16:04:10][PROTO] AUTH: success
+[16:04:10][MAIN ] Client authenticated
+[16:04:10][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[16:04:10][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[16:04:10][FILE ] DOWNLOAD: GetFileSize = 3736 bytes
+[16:04:10][PROTO] frame_send: 3737 bytes
+[16:04:10][MAIN ] Client disconnected
+[16:04:16][MAIN ] Connection from 192.168.1.132:56218
+[16:04:16][MAIN ] handle_client: starting auth on socket 724
+[16:04:16][PROTO] AUTH: success
+[16:04:16][MAIN ] Client authenticated
+[16:04:16][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[16:04:16][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[16:04:16][FILE ] DOWNLOAD: GetFileSize = 3736 bytes
+[16:04:16][PROTO] frame_send: 3737 bytes
+[16:04:16][MAIN ] Client disconnected
+[16:04:22][MAIN ] Connection from 192.168.1.132:56232
+[16:04:22][MAIN ] handle_client: starting auth on socket 820
+[16:04:22][PROTO] AUTH: success
+[16:04:22][MAIN ] Client authenticated
+[16:04:22][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[16:04:22][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[16:04:22][FILE ] DOWNLOAD: GetFileSize = 3736 bytes
+[16:04:22][PROTO] frame_send: 3737 bytes
+[16:04:22][MAIN ] Client disconnected
+[16:04:28][MAIN ] Connection from 192.168.1.132:44752
+[16:04:28][MAIN ] handle_client: starting auth on socket 764
+[16:04:28][PROTO] AUTH: success
+[16:04:28][MAIN ] Client authenticated
+[16:04:28][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[16:04:28][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[16:04:28][FILE ] DOWNLOAD: GetFileSize = 3736 bytes
+[16:04:28][PROTO] frame_send: 3737 bytes
+[16:04:28][MAIN ] Client disconnected
+[16:04:28][MAIN ] Connection from 192.168.1.132:44766
+[16:04:28][MAIN ] handle_client: starting auth on socket 724
+[16:04:28][PROTO] AUTH: success
+[16:04:28][MAIN ] Client authenticated
+[16:04:28][MAIN ] CMD: "PROCLIST" (8 bytes)
+[16:04:28][PROTO] frame_send: 1386 bytes
+[16:04:28][MAIN ] Client disconnected
+[16:04:28][MAIN ] Connection from 192.168.1.132:44778
+[16:04:28][MAIN ] handle_client: starting auth on socket 820
+[16:04:28][PROTO] AUTH: success
+[16:04:28][MAIN ] Client authenticated
+[16:04:28][MAIN ] CMD: "MKDIR C:\RETRO_AGENT\cr" (23 bytes)
+[16:04:28][FILE ] MKDIR: CreateDirectoryA("C:") = 183
+[16:04:28][FILE ] MKDIR: CreateDirectoryA("C:\RETRO_AGENT") = 183
+[16:04:28][FILE ] MKDIR: CreateDirectoryA("C:\RETRO_AGENT\cr") final = OK
+[16:04:28][MAIN ] Client disconnected
+[16:04:28][MAIN ] Connection from 192.168.1.132:44780
+[16:04:28][MAIN ] handle_client: starting auth on socket 764
+[16:04:28][PROTO] AUTH: success
+[16:04:28][MAIN ] Client authenticated
+[16:04:28][MAIN ] CMD: "UPLOAD C:\RETRO_AGENT\cr\hangstk.cmd" (36 bytes)
+[16:04:28][FILE ] UPLOAD: CreateFileA("C:\RETRO_AGENT\cr\hangstk.cmd") = OK
+[16:04:28][FILE ] UPLOAD: Complete, 13 bytes to "C:\RETRO_AGENT\cr\hangstk.cmd"
+[16:04:28][MAIN ] Client disconnected
+[16:04:28][MAIN ] Connection from 192.168.1.132:44790
+[16:04:28][MAIN ] handle_client: starting auth on socket 724
+[16:04:28][PROTO] AUTH: success
+[16:04:28][MAIN ] Client authenticated
+[16:04:28][MAIN ] CMD: "UPLOAD C:\RETRO_AGENT\cr\hangstk.bat" (36 bytes)
+[16:04:28][FILE ] UPLOAD: CreateFileA("C:\RETRO_AGENT\cr\hangstk.bat") = OK
+[16:04:28][FILE ] UPLOAD: Complete, 207 bytes to "C:\RETRO_AGENT\cr\hangstk.bat"
+[16:04:28][MAIN ] Client disconnected
+[16:04:28][MAIN ] Connection from 192.168.1.132:44802
+[16:04:28][MAIN ] handle_client: starting auth on socket 820
+[16:04:28][PROTO] AUTH: success
+[16:04:28][MAIN ] Client authenticated
+[16:04:28][MAIN ] CMD: "EXECW 90 C:\RETRO_AGENT\cr\hangstk.bat 812" (42 bytes)
+[16:04:28][EXEC ] EXEC: cmdline="cmd.exe /c C:\RETRO_AGENT\cr\hangstk.bat 812"
+[16:04:28][EXEC ] CreateProcessA OK, PID=132
+[16:04:28][EXEC ] Process 132 exited: code=0, output=0 bytes, 297ms elapsed
+[16:04:28][MAIN ] Client disconnected
+[16:04:28][MAIN ] Connection from 192.168.1.132:44814
+[16:04:28][MAIN ] handle_client: starting auth on socket 764
+[16:04:28][PROTO] AUTH: success
+[16:04:28][MAIN ] Client authenticated
+[16:04:28][MAIN ] CMD: "DOWNLOAD C:\RETRO_AGENT\cr\hangstk.txt" (38 bytes)
+[16:04:28][FILE ] DOWNLOAD: CreateFileA("C:\RETRO_AGENT\cr\hangstk.txt") = OK
+[16:04:28][FILE ] DOWNLOAD: GetFileSize = 10538 bytes
+[16:04:28][PROTO] frame_send: 10539 bytes
+[16:04:28][MAIN ] Client disconnected
+[16:04:28][MAIN ] Connection from 192.168.1.132:44820
+[16:04:28][MAIN ] handle_client: starting auth on socket 724
+[16:04:28][PROTO] AUTH: success
+[16:04:28][MAIN ] Client authenticated
+[16:04:28][MAIN ] CMD: "EXEC cmd /c taskkill /im "DOOM3.exe" 2>nul" (42 bytes)
+[16:04:28][EXEC ] EXEC: cmdline="cmd.exe /c cmd /c taskkill /im "DOOM3.exe" 2>nul"
+[16:04:28][EXEC ] CreateProcessA OK, PID=1440
+[16:04:28][EXEC ] Process 1440 exited: code=0, output=68 bytes, 234ms elapsed
+[16:04:28][MAIN ] Client disconnected
+[16:04:28][MAIN ] Connection from 192.168.1.132:44834
+[16:04:28][MAIN ] handle_client: starting auth on socket 820
+[16:04:28][PROTO] AUTH: success
+[16:04:28][MAIN ] Client authenticated
+[16:04:28][MAIN ] CMD: "EXEC cmd /c tasklist /fi "imagename eq DOOM3.exe" /nh" (53 bytes)
+[16:04:28][EXEC ] EXEC: cmdline="cmd.exe /c cmd /c tasklist /fi "imagename eq DOOM3.exe" /nh"
+[16:04:28][EXEC ] CreateProcessA OK, PID=1084
+[16:04:29][EXEC ] Process 1084 exited: code=0, output=75 bytes, 250ms elapsed
+[16:04:29][MAIN ] Client disconnected

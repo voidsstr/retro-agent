@@ -1,0 +1,34 @@
+[
+ [
+  "d3v5_warm",
+  "doom3v5:retrogl",
+  "640x480",
+  32,
+  [
+   "--max-run",
+   "1800"
+  ]
+ ],
+ [
+  "d3v5_640",
+  "doom3v5:retrogl",
+  "640x480",
+  32,
+  [
+   "--max-run",
+   "1800"
+  ]
+ ],
+ [
+  "d3v5_640_prof",
+  "doom3v5:retrogl",
+  "640x480",
+  32,
+  [
+   "--max-run",
+   "1800",
+   "--env",
+   "RETROGL_PROF=C:\\Games\\Doom3\\prof.txt"
+  ]
+ ]
+]

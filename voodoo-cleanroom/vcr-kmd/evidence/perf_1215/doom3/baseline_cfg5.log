@@ -1,0 +1,12 @@
+[15:54:45] AA round cfg 5 (4chip-noaa) on 192.168.1.124: 4 timed cell(s), shots none
+[15:54:45]   preflight ok: {'SliAA': 0, 'SliAALive': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0, 'SliAAVendorRecipe': 1, 'PalGuard': 1, 'ClutRead': 1, 'D3DSafe': 19, 'D3DFeat': 3}
+[15:57:08]   [1/4] d3_warm        doom3:retrogl   640x480x32  NO RESULT: [15:57:08] done. results: voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3/baseline_cfg5/d3_warm/results.csv
+[15:59:23]   [2/4] d3_640         doom3:retrogl   640x480x32  NO RESULT: [15:59:23] done. results: voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3/baseline_cfg5/d3_640/results.csv
+[16:01:39]   [3/4] d3_800         doom3:retrogl   800x600x32  NO RESULT: [16:01:39] done. results: voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3/baseline_cfg5/d3_800/results.csv
+[16:03:54]   [4/4] d3_1024        doom3:retrogl   1024x768x32  NO RESULT: [16:03:54] done. results: voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3/baseline_cfg5/d3_1024/results.csv
+[16:03:54]   diag after: {'SliAALive': 0, 'SliAA': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0}; ring 693995 bytes
+[16:03:54] round done -> voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3/baseline_cfg5/round.json
+[16:03:54]   d3_warm        640x480x32  -
+[16:03:54]   d3_640         640x480x32  -
+[16:03:54]   d3_800         800x600x32  -
+[16:03:54]   d3_1024        1024x768x32  -

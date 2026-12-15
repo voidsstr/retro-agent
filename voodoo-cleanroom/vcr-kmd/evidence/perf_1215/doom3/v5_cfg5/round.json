@@ -1,0 +1,77 @@
+{
+ "host": "192.168.1.124",
+ "cfg": 5,
+ "label": "4chip-noaa",
+ "started": "2026-12-15T16:03:58",
+ "cells": [
+  {
+   "name": "d3v5_warm",
+   "title": "doom3v5:retrogl",
+   "res": "640x480",
+   "depth": 32,
+   "extra": [
+    "--max-run",
+    "1800"
+   ],
+   "fps": 12.7,
+   "seconds": 252.9
+  },
+  {
+   "name": "d3v5_640",
+   "title": "doom3v5:retrogl",
+   "res": "640x480",
+   "depth": 32,
+   "extra": [
+    "--max-run",
+    "1800"
+   ],
+   "fps": 12.7,
+   "seconds": 263.2
+  },
+  {
+   "name": "d3v5_800",
+   "title": "doom3v5:retrogl",
+   "res": "800x600",
+   "depth": 32,
+   "extra": [
+    "--max-run",
+    "1800"
+   ],
+   "fps": 12.4,
+   "seconds": 281.5
+  },
+  {
+   "name": "d3v5_1024",
+   "title": "doom3v5:retrogl",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--max-run",
+    "1800"
+   ],
+   "fps": 10.7,
+   "seconds": 301.3
+  }
+ ],
+ "shots": null,
+ "stopped": null,
+ "diag_before": {
+  "SliAA": 0,
+  "SliAALive": 0,
+  "SliAAAutoOff": 55,
+  "SliPersistAll": 0,
+  "SliAAVendorRecipe": 1,
+  "PalGuard": 1,
+  "ClutRead": 1,
+  "D3DSafe": 19,
+  "D3DFeat": 3
+ },
+ "updated": "2026-12-15T16:22:19",
+ "diag_after": {
+  "SliAALive": 0,
+  "SliAA": 0,
+  "SliAAAutoOff": 55,
+  "SliPersistAll": 0
+ },
+ "finished": "2026-12-15T16:22:19"
+}

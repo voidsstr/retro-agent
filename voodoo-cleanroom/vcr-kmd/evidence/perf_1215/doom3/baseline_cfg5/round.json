@@ -1,0 +1,81 @@
+{
+ "host": "192.168.1.124",
+ "cfg": 5,
+ "label": "4chip-noaa",
+ "started": "2026-12-15T15:54:45",
+ "cells": [
+  {
+   "name": "d3_warm",
+   "title": "doom3:retrogl",
+   "res": "640x480",
+   "depth": 32,
+   "extra": [
+    "--max-run",
+    "1800"
+   ],
+   "fps": null,
+   "seconds": 143.6,
+   "note": "[15:57:08] done. results: voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3/baseline_cfg5/d3_warm/results.csv"
+  },
+  {
+   "name": "d3_640",
+   "title": "doom3:retrogl",
+   "res": "640x480",
+   "depth": 32,
+   "extra": [
+    "--max-run",
+    "1800"
+   ],
+   "fps": null,
+   "seconds": 134.8,
+   "note": "[15:59:23] done. results: voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3/baseline_cfg5/d3_640/results.csv"
+  },
+  {
+   "name": "d3_800",
+   "title": "doom3:retrogl",
+   "res": "800x600",
+   "depth": 32,
+   "extra": [
+    "--max-run",
+    "1800"
+   ],
+   "fps": null,
+   "seconds": 135.8,
+   "note": "[16:01:39] done. results: voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3/baseline_cfg5/d3_800/results.csv"
+  },
+  {
+   "name": "d3_1024",
+   "title": "doom3:retrogl",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--max-run",
+    "1800"
+   ],
+   "fps": null,
+   "seconds": 134.8,
+   "note": "[16:03:54] done. results: voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3/baseline_cfg5/d3_1024/results.csv"
+  }
+ ],
+ "shots": null,
+ "stopped": null,
+ "diag_before": {
+  "SliAA": 0,
+  "SliAALive": 0,
+  "SliAAAutoOff": 55,
+  "SliPersistAll": 0,
+  "SliAAVendorRecipe": 1,
+  "PalGuard": 1,
+  "ClutRead": 1,
+  "D3DSafe": 19,
+  "D3DFeat": 3
+ },
+ "updated": "2026-12-15T16:03:54",
+ "diag_after": {
+  "SliAALive": 0,
+  "SliAA": 0,
+  "SliAAAutoOff": 55,
+  "SliPersistAll": 0
+ },
+ "finished": "2026-12-15T16:03:54"
+}
