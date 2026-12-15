@@ -163,6 +163,22 @@ Each of these was a failure in the journals before it was a rule.
 - On SIGTERM the daemon closes every agent connection with a FIN and drains it
   before exiting (a systemd restart used to reset them all).
 
+**A host reboot loses nothing (2026-12-15).** `/tmp` is tmpfs on this host,
+and `/tmp/retro-chat` holds the queued prompts, the running one and the answers
+held for a box that is off - so a reboot used to wipe them all. It is now a
+**symlink to `~/.retro-fleet/chat`** (`scripts/install-chat-durable-root.sh`,
+idempotent: stops the three chat units, moves the live state, links, starts
+them). Every tool keeps the `/tmp/retro-chat` path. The link comes back at boot
+from `~/.config/user-tmpfiles.d/retro-chat.conf` (the user manager runs it
+before `basic.target`, so before the chat services; linger starts that manager
+at boot), and the brain re-creates it if missing and refreshes its timestamps
+on every heartbeat, so the 10-day `/tmp` age cleanup cannot take it. If the
+root is a plain directory the brain logs `CHAT STATE IS NOT DURABLE` and never
+moves it itself. After the reboot: a queued prompt runs; the one that was
+running gets the "interrupted - send it again" notice; held answers go out when
+the box is claimed again; the agents (1.85.0+) hand back a prompt the daemon
+took but never confirmed. Test: `test_chat_brain_resilience.py` (`chat_root`).
+
 **Prompts are bounded.** A prompt queued behind another on the same machine
 says `queued behind your previous request` on the status line, and a prompt is
 stopped after `RETRO_BRAIN_PROMPT_TIMEOUT` (default 2 h) of wall clock with a

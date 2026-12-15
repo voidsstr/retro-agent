@@ -377,3 +377,33 @@ def test_a_runaway_prompt_is_stopped_and_the_user_is_told(tmp_path, monkeypatch)
     first = mod.sdk.ClaudeSDKClient.instances[0]
     assert first.disconnected, "the runaway claude process (and its tools) must be stopped"
     assert "" in statuses(mod)
+
+
+# -- a HOST reboot (2026-12-15): /tmp is tmpfs, so the chat root must be a
+#    symlink into a durable directory, kept alive by the brain ---------------
+
+def test_chat_root_link_is_created_refreshed_and_never_moves_a_real_dir(tmp_path, monkeypatch):
+    import os
+    brain = load_brain(tmp_path, monkeypatch, behave=lambda *a, **k: None)
+    link, durable = tmp_path / "retro-chat", tmp_path / "durable" / "chat"
+    # missing (just after a reboot cleared /tmp) -> created, pointing at durable
+    assert brain.ensure_durable_root(link, durable) == "created"
+    assert link.is_symlink() and Path(os.readlink(link)) == durable
+    (link / "inbox").mkdir()
+    (link / "inbox" / "p.json").write_text("{}")
+    assert (durable / "inbox" / "p.json").exists(), "state must land on the durable disk"
+    # present -> refreshed (its own mtime moves, so /tmp age cleanup never takes it)
+    os.utime(link, (1, 1), follow_symlinks=False)
+    assert brain.ensure_durable_root(link, durable) == "linked"
+    assert link.lstat().st_mtime > 1
+    # a REAL directory is reported, never moved or replaced while it is live
+    real = tmp_path / "real-chat"
+    (real / "inbox").mkdir(parents=True)
+    assert brain.ensure_durable_root(real, durable) == "tmpfs"
+    assert real.is_dir() and not real.is_symlink()
+
+
+def test_a_custom_chat_root_is_left_alone(tmp_path, monkeypatch):
+    brain = load_brain(tmp_path, monkeypatch, behave=lambda *a, **k: None)
+    assert brain.ensure_durable_root() == "custom"
+    assert not brain.ROOT.is_symlink()

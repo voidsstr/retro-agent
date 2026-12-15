@@ -478,7 +478,41 @@ def publish_json(path, payload):
         raise
 
 
+# The chat's whole state - prompts waiting, the one running, answers held for a
+# box that is off - lives under ROOT, and /tmp is tmpfs on this host, so a host
+# reboot used to wipe it. /tmp/retro-chat is therefore a SYMLINK to a durable
+# directory (scripts/install-chat-durable-root.sh makes it; a user tmpfiles.d
+# line re-creates it at every boot before any chat service starts). Every tool
+# keeps using /tmp/retro-chat. The brain re-creates the link if it is missing
+# and refreshes its timestamps on every heartbeat, because systemd-tmpfiles'
+# 10-day age cleanup of /tmp would otherwise remove a link nobody writes to.
+DEFAULT_ROOT = Path("/tmp/retro-chat")
+DURABLE_ROOT = Path(os.environ.get("RETRO_CHAT_DURABLE_ROOT",
+                                   str(Path.home() / ".retro-fleet" / "chat")))
+
+
+def ensure_durable_root(root=None, durable=None):
+    """-> 'linked' | 'created' | 'tmpfs' (a real directory, NOT durable) | 'custom'.
+    Never moves files: migrating a live directory is the installer's job."""
+    root = Path(root) if root is not None else ROOT
+    durable = Path(durable) if durable is not None else DURABLE_ROOT
+    if root != DEFAULT_ROOT and durable == DURABLE_ROOT:
+        return "custom"          # RETRO_CHAT_ROOT set elsewhere (tests, a second brain)
+    try:
+        durable.mkdir(parents=True, exist_ok=True)
+        if root.is_symlink():
+            os.utime(root, follow_symlinks=False)
+            return "linked"
+        if not root.exists():
+            os.symlink(durable, root)
+            return "created"
+    except OSError:
+        return "tmpfs"
+    return "tmpfs"
+
+
 def setup():
+    state = ensure_durable_root()
     for d in (ROOT, INBOX, OUTBOX, STATUS_OUTBOX, QUEUED, PROCESSING, INTERRUPTED):
         d.mkdir(parents=True, exist_ok=True)
     logging.basicConfig(
@@ -486,6 +520,11 @@ def setup():
         format="%(asctime)s [%(levelname)s] %(message)s",
         handlers=[logging.FileHandler(str(BRAIN_LOG)), logging.StreamHandler(sys.stderr)],
     )
+    if state == "tmpfs":
+        logging.getLogger("retro_chat_brain").warning(
+            "CHAT STATE IS NOT DURABLE: %s is a real directory on tmpfs, so a host "
+            "reboot loses queued prompts and held answers - run "
+            "scripts/install-chat-durable-root.sh", ROOT)
 
 
 log = logging.getLogger("retro_chat_brain")
@@ -1871,6 +1910,7 @@ class WebMemory:
 async def heartbeat_loop():
     while True:
         beat()
+        ensure_durable_root()
         if not features_current():
             write_features()
         await asyncio.sleep(HEARTBEAT_INTERVAL)
