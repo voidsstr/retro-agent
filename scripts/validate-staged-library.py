@@ -839,6 +839,71 @@ def title_is_vista_or_later(req):
     return m in OS_ORDER and OS_ORDER.index(m) >= OS_ORDER.index("vista")
 
 
+
+# --- DirectX prerequisite (agent 1.103.0, agent/shared/dxprereq.h) ----------
+DX_NAME_RE = re.compile(r"^[A-Za-z0-9_-]{1,47}$")
+
+
+def dx_ver(s):
+    """'4.06.02.0436' -> (4, 6, 2, 436); None unless 2-4 numeric parts -
+    the same acceptance as dx_ver_parse() in the agent."""
+    if not isinstance(s, str):
+        return None
+    parts = s.strip().split(".")
+    if not 2 <= len(parts) <= 4 or not all(p.isdigit() for p in parts):
+        return None
+    return tuple(int(p) for p in parts) + (0,) * (4 - len(parts))
+
+
+def dx_redist_parse(text):
+    """redist.txt -> dict(version, run, max_os) or None, as dx_redist_parse()."""
+    r = {"version": "", "run": "", "max_os": ""}
+    for line in text.splitlines():
+        if line.startswith("#") or "\t" not in line:
+            continue
+        k, v = line.split("\t", 1)
+        if k in r:
+            r[k] = v.rstrip("\r ")
+    if dx_ver(r["version"]) is None or not r["run"]:
+        return None
+    prog = r["run"].split(" ", 1)[0]
+    if prog.startswith(("\\", "/")) or (len(prog) > 1 and prog[1] == ":") or ".." in prog:
+        return None
+    return r
+
+
+def directx_problems(lib, req):
+    """Problems with a title's min_directx / directx_redist, [] when fine."""
+    mn = req.get("min_directx")
+    name = req.get("directx_redist")
+    if mn is None and name is None:
+        return []
+    if mn is None:
+        return ["directx_redist without min_directx does nothing"]
+    if dx_ver(mn) is None:
+        return ["min_directx %r is not the registry form (e.g. 4.06.02.0436)" % (mn,)]
+    if name is None:
+        return []
+    if not isinstance(name, str) or not DX_NAME_RE.match(name):
+        return ["directx_redist %r is not a plain folder name" % (name,)]
+    rdir = find_ci(lib, "_redist")
+    rdir = find_ci(rdir, name) if rdir else None
+    rtxt = find_ci(rdir, "redist.txt") if rdir else None
+    if not rtxt:
+        return ["_redist/%s/redist.txt is missing - a box below DirectX %s gets "
+                "nothing installed" % (name, mn)]
+    r = dx_redist_parse(read_text(rtxt))
+    if r is None:
+        return ["_redist/%s/redist.txt does not parse (version + relative run line)" % name]
+    if dx_ver(r["version"]) < dx_ver(mn):
+        return ["_redist/%s installs %s, below the title's min_directx %s"
+                % (name, r["version"], mn)]
+    prog = r["run"].split(" ", 1)[0]
+    if not find_ci_path(rdir, prog.replace("\\", "/")):
+        return ["_redist/%s/%s (its run line) does not exist" % (name, prog)]
+    return []
+
+
 def check_title(lib, title):
     """Every check below is a defect that really reached a box."""
     out = []
@@ -891,6 +956,8 @@ def check_title(lib, title):
     except (OSError, ValueError):
         req = {}
     icons_9x_cannot_draw = set()
+    for prob in directx_problems(lib, req):
+        fail("directx", prob)
 
     for _, line in data_lines:
         parts = line.rstrip("\r\n").split("\t")

@@ -1433,6 +1433,17 @@ it satisfies all of this:
      `DOS-*` title from `scripts/dosgames/stage_win9x_dos.py` goes in
      `DOS Games` (user, 2026-12-15); `Flight-*` stays flat.
      `agent/shared/deskset.h`, `tests/native/test_desk_folders.c`.
+   - **A DirectX prerequisite goes in `requires.json`** (agent 1.103.0+):
+     title-level `"min_directx": "4.06.02.0436"` (the registry Version
+     form; 6.1 is 4.06.02, not mechanical) plus `"directx_redist":
+     "DirectX61"`, a folder under `Games-Library\_redist\` whose
+     `redist.txt` gives `version`, `run` (relative) and `max_os`. GAMESYNC runs
+     it only on a box BELOW the floor and only on the OS it is for, never
+     reboots, never blocks the title, and reads the registry back
+     (`dx_installed`/`dx_failed`/`dx_reboot_pending` in STATUS). Half-Life
+     needs 6.1 (user, 2026-12-15); 98 SE already ships 6.1a. **Never let a
+     1997-99 game's own installer add DirectX** - stage the redist instead.
+     `agent/shared/dxprereq.h`, `tests/native/test_dxprereq.c`.
 3. **THE ICON, and ship it INSIDE THE TREE.** Auto-resolution is a fallback, not
    a plan: it cannot separate a title's several launchers (Red Alert 2 from
    Yuri's Revenge; Half-Life's five mods all reaching `hl.exe`), and it picks

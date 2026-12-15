@@ -50,6 +50,7 @@
 #include "../shared/grledger.h"
 #include "../shared/audiofix.h"
 #include "../shared/regmerge.h"
+#include "../shared/dxprereq.h"
 #include "../shared/deskview.h"
 #include "../shared/deskset.h"
 #include "../shared/toolpath.h"
@@ -156,6 +157,10 @@ typedef struct {
     /* QBINDS in the last finished run: FLEETKEY.CFG files written (a settled
      * box: 0) and Quake gamedirs whose autoexec.cfg does not exec it. */
     int     qb_written, qb_notexec;
+    /* DirectX prerequisites in the last finished run (agent/shared/dxprereq.h):
+     * redists run and verified, ones that failed or could not be run, and
+     * whether a run installed one that takes effect at the next restart. */
+    int     dx_installed, dx_failed, dx_reboot;
 } gs_state_t;
 
 static CRITICAL_SECTION g_gs_lock;
@@ -5810,6 +5815,156 @@ static void gs_write_marker(int titles)
     CloseHandle(h);
 }
 
+/* ------------------------------------------------------------------ */
+/* DirectX prerequisite (agent 1.103.0) - see agent/shared/dxprereq.h  */
+/* ------------------------------------------------------------------ */
+
+/* A DirectX setup copies ~50 MB and rebuilds its driver database; on a
+ * Pentium 166 that is minutes, not seconds. Past this it is on a dialog. */
+#define GS_DX_WAIT_MS   (15u * 60u * 1000u)
+
+/* Redists already run (or refused) in THIS sync: Half-Life, Opposing Force
+ * and Blue Shift all naming DirectX61 must run it once, not three times. */
+static char g_gs_dx_done[8][DX_NAME_MAX];
+static int  g_gs_dx_ndone;
+
+static void gs_dx_box_version(char *ver, DWORD cch)
+{
+    HKEY h;
+    DWORD type = 0, n = cch - 1;
+    ver[0] = 0;
+    if (RegOpenKeyExA(HKEY_LOCAL_MACHINE, "SOFTWARE\\Microsoft\\DirectX", 0,
+                      KEY_READ, &h) != ERROR_SUCCESS)
+        return;
+    if (RegQueryValueExA(h, "Version", NULL, &type, (BYTE *)ver, &n) != ERROR_SUCCESS ||
+        type != REG_SZ)
+        ver[0] = 0;
+    else
+        ver[n < cch ? n : cch - 1] = 0;
+    RegCloseKey(h);
+}
+
+/* Returns +1 installed and verified, -1 failed, 0 nothing to do. */
+static int gs_directx_prereq(const char *library, const char *dst_dir,
+                             const char *title, int *reboot)
+{
+    char *req, min_ver[DX_VER_MAX], name[DX_NAME_MAX], box[DX_VER_MAX];
+    char dir[MAX_PATH], path[MAX_PATH], cmd[MAX_PATH + DX_RUN_MAX];
+    char *txt;
+    dx_redist_t rd;
+    int have_rd = 0, d, i, is_9x = (GetVersion() & 0x80000000UL) != 0;
+
+    req = gs_gate_requires(dst_dir, NULL);
+    if (!req)
+        return 0;
+    min_ver[0] = name[0] = 0;
+    gg_json_str_n(req, "min_directx", min_ver, sizeof(min_ver), 0);
+    gg_json_str_n(req, "directx_redist", name, sizeof(name), 0);
+    free(req);
+    if (!min_ver[0])
+        return 0;
+
+    gs_dx_box_version(box, sizeof(box));
+    if (name[0] && !dx_name_ok(name)) {
+        log_msg(LOG_GS, "%s: DIRECTX: directx_redist \"%s\" is not a plain folder "
+                "name - ignored", title, name);
+        name[0] = 0;
+    }
+    if (name[0]) {
+        _snprintf(dir, sizeof(dir) - 1, "%s\\_redist\\%s", library, name);
+        dir[sizeof(dir) - 1] = 0;
+        _snprintf(path, sizeof(path) - 1, "%s\\redist.txt", dir);
+        path[sizeof(path) - 1] = 0;
+        txt = gs_slurp(path, 4096);
+        if (txt) {
+            have_rd = dx_redist_parse(txt, &rd);
+            free(txt);
+        }
+        if (!have_rd)
+            log_msg(LOG_GS, "%s: DIRECTX: %s is missing or unreadable", title, path);
+    }
+    d = dx_decide(min_ver, box, is_9x ? 1 : 0, have_rd ? &rd : NULL);
+    switch (d) {
+    case DX_MET:
+        log_msg(LOG_GS, "%s: DirectX %s on this box meets the title's %s",
+                title, box, min_ver);
+        return 0;
+    case DX_BAD_REQ:
+        log_msg(LOG_GS, "%s: DIRECTX: min_directx \"%s\" is not a version - ignored",
+                title, min_ver);
+        return 0;
+    case DX_INSTALL:
+        break;
+    default:
+        log_msg(LOG_GS, "%s: DIRECTX BELOW THE TITLE'S MINIMUM: box has %s, title needs "
+                "%s, and it cannot be installed here (%s%s%s) - the game may not start",
+                title, box[0] ? box : "none", min_ver, dx_decision_name(d),
+                have_rd ? ", redist " : "", have_rd ? rd.version : "");
+        return -1;
+    }
+
+    for (i = 0; i < g_gs_dx_ndone; i++)
+        if (!lstrcmpiA(g_gs_dx_done[i], name)) {
+            log_msg(LOG_GS, "%s: DirectX %s already attempted this sync - box reads %s",
+                    title, name, box[0] ? box : "none");
+            return 0;
+        }
+    if (g_gs_dx_ndone < (int)(sizeof(g_gs_dx_done) / sizeof(g_gs_dx_done[0])))
+        lstrcpynA(g_gs_dx_done[g_gs_dx_ndone++], name, DX_NAME_MAX);
+
+    _snprintf(cmd, sizeof(cmd) - 1, "%s\\%s", dir, rd.run);
+    cmd[sizeof(cmd) - 1] = 0;
+    log_msg(LOG_GS, "%s: installing DirectX %s (box has %s, title needs %s): %s",
+            title, rd.version, box[0] ? box : "none", min_ver, cmd);
+    gs_set_msg("installing DirectX %s for %s", rd.version, title);
+    {
+        STARTUPINFOA si;
+        PROCESS_INFORMATION pi;
+        DWORD code = 0, gle;
+        HANDLE me = GetCurrentThread();
+        int prio = GetThreadPriority(me), ok = 0;
+
+        memset(&si, 0, sizeof(si));
+        si.cb = sizeof(si);
+        memset(&pi, 0, sizeof(pi));
+        SetThreadPriority(me, THREAD_PRIORITY_NORMAL);
+        if (!CreateProcessA(NULL, cmd, NULL, NULL, FALSE, 0, NULL, dir, &si, &pi)) {
+            gle = GetLastError();
+            log_msg(LOG_GS, "%s: DIRECTX SETUP DID NOT START: CreateProcess failed, "
+                    "error %lu", title, (unsigned long)gle);
+        } else if (!gs_wait_pumping(pi.hProcess, GS_DX_WAIT_MS)) {
+            TerminateProcess(pi.hProcess, 1);
+            log_msg(LOG_GS, "%s: DIRECTX SETUP STILL RUNNING after %u min - killed "
+                    "(it is probably on a dialog)", title, GS_DX_WAIT_MS / 60000u);
+        } else {
+            GetExitCodeProcess(pi.hProcess, &code);
+            ok = 1;
+        }
+        if (pi.hProcess) {
+            CloseHandle(pi.hThread);
+            CloseHandle(pi.hProcess);
+        }
+        if (prio != THREAD_PRIORITY_ERROR_RETURN)
+            SetThreadPriority(me, prio);
+        if (!ok)
+            return -1;
+        /* Verify the post-condition, not the exit code: the registry Version
+         * is what every game (and HWPROFILE) reads. */
+        gs_dx_box_version(box, sizeof(box));
+        if (box[0] && dx_ver_cmp(box, min_ver) >= 0) {
+            log_msg(LOG_GS, "%s: DirectX installed - box now reads %s (setup exit %lu); "
+                    "it takes effect at the next restart", title, box,
+                    (unsigned long)code);
+            *reboot = 1;
+            return 1;
+        }
+        log_msg(LOG_GS, "%s: DIRECTX SETUP RAN BUT DID NOT INSTALL: exit %lu, box "
+                "still reads %s, title needs %s", title, (unsigned long)code,
+                box[0] ? box : "none", min_ver);
+        return -1;
+    }
+}
+
 static void gs_run(const char *library)
 {
     WIN32_FIND_DATAA fd;
@@ -5826,6 +5981,7 @@ static void gs_run(const char *library)
     /* QBINDS (agent/src/qbinds.c): bind files written this run, and Quake
      * gamedirs whose autoexec.cfg does not exec FLEETKEY.CFG. */
     int    qb_written = 0, qb_notexec = 0;
+    int    dx_installed = 0, dx_failed = 0, dx_reboot = 0;
     int    listing_complete = 0;
     int    titles_failed = 0;   /* "finished with errors" - see ds_run_may_sweep */
     DWORD  enum_err = 0;
@@ -5873,6 +6029,7 @@ static void gs_run(const char *library)
 
     EnterCriticalSection(&g_gs_lock);
     memset(&g_gs, 0, sizeof(g_gs));
+    g_gs_dx_ndone = 0;
     g_gs.state   = GS_SIZING;
     g_gs.started = GetTickCount();
     /* The progress heartbeat starts now (gs_beat, agent/shared/gsstall.h). */
@@ -6261,6 +6418,13 @@ static void gs_run(const char *library)
             int gr_absent = 0;
             ok_titles++;
             gs_merge_reg(dst, titles[i]);
+            /* DirectX before anything that might start the game; it never
+             * blocks the title - agent/shared/dxprereq.h. */
+            {
+                int dxr = gs_directx_prereq(library, dst, titles[i], &dx_reboot);
+                if (dxr > 0) dx_installed++;
+                else if (dxr < 0) dx_failed++;
+            }
             /*
              * THE RESOLUTION PASS RUNS AFTER gs_merge_reg(), AND THE ORDER IS
              * THE POINT. A staged install.reg is a byte-identical constant
@@ -6321,6 +6485,9 @@ static void gs_run(const char *library)
     g_gs.gr_changed = gr_changed;
     g_gs.gr_kept    = g_gs_gr_kept;
     g_gs.qb_written = qb_written;
+    g_gs.dx_installed = dx_installed;
+    g_gs.dx_failed = dx_failed;
+    g_gs.dx_reboot = dx_reboot;
     g_gs.qb_notexec = qb_notexec;
     if (gr_vok >= 0) {
         g_gs.gr_vwrong   = gr_vwrong;
@@ -8023,6 +8190,9 @@ void handle_gamesync(SOCKET sock, const char *args)
         /* QBINDS in the last finished run: bind files written (a settled
          * box: 0) and Quake gamedirs that do not exec fleetkey.cfg. */
         "\"qbinds_written\":%d,\"qbinds_not_executed\":%d,"
+        /* DirectX prerequisites (dxprereq.h): installed+verified, failed or
+         * impossible, and whether a restart is needed for them to take. */
+        "\"dx_installed\":%d,\"dx_failed\":%d,\"dx_reboot_pending\":%s,"
         /* Is the run MOVING? since_progress_s is how long ago the worker last
          * made progress; stalled_s is time lost in gaps of >= 3 s, starved_s
          * the part of it with the CPU saturated (idle priority; a running game
@@ -8039,6 +8209,7 @@ void handle_gamesync(SOCKET sock, const char *args)
         s.gr_changed, s.gr_kept,
         s.gr_verified ? s.gr_vwrong : -1, s.gr_verified ? s.gr_vabsent : -1,
         s.qb_written, s.qb_notexec,
+        s.dx_installed, s.dx_failed, s.dx_reboot ? "true" : "false",
         since_ms / 1000, st.total_stall_ms / 1000, st.total_starved_ms / 1000,
         busy,
         gs_file_exists(GS_NEWIMAGE_FLAG) ? "true" : "false",

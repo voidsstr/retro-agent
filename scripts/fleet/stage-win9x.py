@@ -456,6 +456,9 @@ DESCENT2 = {
 
 DESKFIX9 = {"lib": "Quake2Win9x/DESKFIX9.EXE", "md5": "7b71bd5bc0a322072d214778243d9059"}
 GLIDE_RULE = {"requires_capabilities": ["glide"], "max_os": "win9x"}
+# DirectX 6.1 (4.06.02.0436) from <library>\_redist\DirectX61 - a title-level
+# prerequisite GAMESYNC installs on a Windows 9x box below it (agent 1.103.0).
+DX61_TOP = {"min_directx": "4.06.02.0436", "directx_redist": "DirectX61"}
 NT_ONLY = {"min_os": "win2k"}
 
 
@@ -658,6 +661,11 @@ HALFLIFE1 = {
                 "Play Deathmatch Classic - Voodoo.bat": GLIDE_RULE},
         "patch": {n: NT_ONLY for n in ("Half-Life.bat", "Opposing Force.bat", "Blue Shift.bat",
                                        "Team Fortress Classic.bat", "Deathmatch Classic.bat")},
+        # The user, 2026-12-15: "when half life is installed it also installs the
+        # right direct x version - this computer needs direct x 6". GAMESYNC
+        # (agent 1.103.0, agent/shared/dxprereq.h) runs _redist\DirectX61 on a 9x
+        # box below 6.1; 98 SE ships 6.1a, NT boxes are far above - both no-ops.
+        "set_top": DX61_TOP,
         "notes": (
             "WIN9X VOODOO LANE 2026-10-01 (scripts/fleet/stage-win9x.py, research R1): "
             "Half-Life, Team Fortress Classic and Deathmatch Classic each get a "
