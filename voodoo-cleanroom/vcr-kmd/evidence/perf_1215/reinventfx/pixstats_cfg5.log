@@ -1,0 +1,22 @@
+[16:49:11] AA round cfg 5 (4chip-noaa) on 192.168.1.124: 8 timed cell(s), shots none
+[16:49:11] safe-reboot ...
+[16:51:59]   agent back; settling 150 s
+[16:54:29]   preflight ok: {'SliAA': 0, 'SliAALive': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0, 'SliAAVendorRecipe': 1, 'PalGuard': 1, 'ClutRead': 1, 'D3DSafe': 19, 'D3DFeat': 3}
+[16:57:40]   [1/8] ss1mp_warm     serioussam_mp1:opengl-quality 1024x768x16  75.0 fps
+[17:00:40]   [2/8] ss1mp_1024x16  serioussam_mp1:opengl-quality 1024x768x16  75.3 fps
+[17:03:38]   [3/8] ss1mp_1024x16_px serioussam_mp1:opengl-quality+ours 1024x768x16  74.7 fps
+[17:04:27]   [4/8] q3_warm        quake3:allours  1024x768x32  122.1 fps
+[17:05:08]   [5/8] q3_1024x32_px  quake3:allours  1024x768x32  121.9 fps
+[17:05:44]   [6/8] q3_640x32_px   quake3:allours  640x480x32  146.6 fps
+[17:10:19]   [7/8] d3v5_warm      doom3v5:allours 640x480x32  12.7 fps
+[17:14:53]   [8/8] d3v5_640_px    doom3v5:allours 640x480x32  12.5 fps
+[17:14:56]   diag after: {'SliAALive': 0, 'SliAA': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0}; ring 249633 bytes
+[17:14:56] round done -> voodoo-cleanroom/vcr-kmd/evidence/perf_1215/reinventfx/pixstats_cfg5/round.json
+[17:14:56]   ss1mp_warm     1024x768x16  75.0
+[17:14:56]   ss1mp_1024x16  1024x768x16  75.3
+[17:14:56]   ss1mp_1024x16_px 1024x768x16  74.7
+[17:14:56]   q3_warm        1024x768x32  122.1
+[17:14:56]   q3_1024x32_px  1024x768x32  121.9
+[17:14:56]   q3_640x32_px   640x480x32  146.6
+[17:14:56]   d3v5_warm      640x480x32  12.7
+[17:14:56]   d3v5_640_px    640x480x32  12.5

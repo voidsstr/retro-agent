@@ -88,3 +88,28 @@ Context only (different card, CPU and game version): a 2-chip 5500 on their CPU 
 card is not idle either. The pixel counters (next) measure how much of that fill is hidden geometry.
 Caveats: our staged TFE reports v1.00 (`Serious Sam version: v1.00`), theirs 1.05; their "lens flares
 off" was not set here.
+
+## Measured: how much of the fill is hidden pixels (the VSA-100's own counters, `pixstats_cfg5/`)
+
+Our h5 Glide with the chip's pixel counters read at every swap (fork `retro3dfx-pixstats` b187da7,
+`FX_GLIDE_STATS`; reviewed: nits only), one clean boot, 4 chips no AA. `pixstats_report.py` prints the
+steady (timed-demo) block of each run; all three below have wrap_unsure 0, app_resets 0 and an even
+four-way chip split, so they are trustworthy. The instrumented Glide costs < 1 % (TFE 74.7 vs 75.3 fps,
+Quake III 121.9 vs 122.1).
+
+| demo | depth complexity | rejected by the depth test | pixels drawn / written per frame |
+|---|---|---|---|
+| TFE auto-demoMP0001, 1024x768x16 (ReinventFX's demo) | **3.46** | **20.6 %** | 2.72 M / 2.14 M |
+| Quake III demo four, 1024x768x32 | **3.10** | **19.7 %** (+6.1 % alpha-test) | 2.44 M / 1.81 M |
+| Quake III demo four, 640x480x32 | 3.13 | 19.5 % | 0.96 M / 0.71 M |
+
+- **The ceiling:** about a fifth of the pixels these games send fail the depth test - full-cost fill
+  on a chip without early Z. That is the most a hidden-geometry culler could save in fill, and it can
+  only drop triangles that are ENTIRELY hidden, so it realises less.
+- **Whether that becomes fps depends on the bottleneck:** TFE at 75 fps pushes ~204 Mpix/s through
+  four chips - about a third of their single-texture peak - so at 1024x768 without AA our box is mostly
+  CPU-bound, and culling should pay mainly under AA (2x/4x/8x multiply the fill) or at high
+  resolution. A 2-chip 5500 is far more fill-bound, which fits ReinventFX's +27 %.
+- **DOOM 3: no usable reading.** At 12 fps the reads are > 40 ms apart (the 24-bit counters can wrap
+  unseen: wrap_unsure 69), the "steady" stretch picked was the loading screen (one full-screen pass a
+  frame), and stencil rejects - DOOM 3's main overdraw - are not counted (the sixth counter is not read).

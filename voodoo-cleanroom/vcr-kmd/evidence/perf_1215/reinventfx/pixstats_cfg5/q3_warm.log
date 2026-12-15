@@ -1,0 +1,26 @@
+[17:03:38] box 192.168.1.124 NSC-C543575F526  agent 1.103.1
+[17:03:39] crash dialogs suppressed: {'DoReport': '0x0', 'ShowUI': '0x0', 'ErrorMode': '0x2', 'VisualNotification': '0x0'}
+[17:03:39] gpu  vcr-kmd Voodoo 5 6000 (open driver)  64 MB  (0x121A:0x0009)
+[17:03:39] glide settings key: HKLM\SYSTEM\CurrentControlSet\Control\Class\{4D36E968-E325-11CE-BFC1-08002BE10318}\0001\Settings\Glide
+[17:03:39] quiescing background processes
+[17:03:40] matrix: 1 run(s)
+[17:03:40] capturing software versions (driver files, game binaries, OS, agent)
+[17:03:41]   Glide settings in force (env > HKCU > HKLM 3dfxvs\Device0\glide): FX_GLIDE_2PPC=1 FX_GLIDE_ALLOC_COLOR=-1 FX_GLIDE_ANALOG_SLI=1 FX_GLIDE_BPP=16 FX_GLIDE_LOD_BIAS=0 FX_GLIDE_LOD_DITHER=0 FX_GLIDE_SWAPINTERVAL=1 FX_GLIDE_SWAPPENDINGCOUNT=1 FX_GLIDE_TAA_TOGGLE_KEY=* FX_GL_16BPP_ZPRECISION=1 FX_GL_32BPP_ZPRECISION=1 FX_GL_COMPRESS_LEGACY_TEXTURES=1 FX_GL_FORCE_16BPP_TEXTURES=0 FX_GL_GUARDBAND_ENABLED=0 FX_GL_HSR=0 SSTH3_ALPHADITHERMODE=3 SSTH3_SLI_AA_CONFIGURATION=5
+[17:03:41]   every launch batch sets: SSTH3_SLI_AA_CONFIGURATION=<per cell> FX_GLIDE_SWAPINTERVAL=0 FX_GLIDE_SWAPPENDINGCOUNT=(unset) FX_GLIDE_NO_PLUGIN=(unset) FX_GAMMA=(unset) FX_DITHER=(unset) FX_LOD_BIAS=(unset) RETROGL_TEXCOMPRESS=(unset) - a value above for one of these names does not reach a run
+[17:03:42]   Quake III Arena: C:\Games\Quake3-TeamArena\quake3.exe  872448 B  md5 b5cf3dd55e04
+[17:03:42]   glide3x: 1028030 B  md5 0fa2da0a996f
+[17:03:42]   icd: 2646009 B  md5 8912a1388a15
+[17:03:42]   vcr_display: 136299 B  md5 f8364ee63bf1
+[17:03:42]   vcr_miniport: 138035 B  md5 a47e964cbc51
+[17:03:42] versions -> voodoo-cleanroom/vcr-kmd/evidence/perf_1215/reinventfx/pixstats_cfg5/q3_warm/versions.json
+[17:03:45]     quake3:allours loads icd C:\Games\Quake3-TeamArena\retrogl.dll md5 ecfe084e28b6, glide3x C:\Games\Quake3-TeamArena\glide3x.dll md5 deb3a58407f8
+[17:03:45] [1/1]
+[17:03:50] --- Quake III Arena [opengl-allours-0.1.91-pixstats_b187da7_deb3a584]  1024x768x32  cfg=5 (4chip-noaa)
+[17:03:51]     q3config.cfg: 6438 bytes - kept, put back byte for byte after every run
+[17:03:51]     q3config.cfg: the box asks for r_ext_compressed_textures '0'
+[17:03:51]     !! that is UNCOMPRESSED, not v56k_tune.py's compressed default - if the box should be compressed, re-run v56k_tune.py after this campaign
+[17:03:51]     fleetres.cfg: 258 bytes - kept, put back byte for byte after every run
+[17:04:27]     cleanup: q3config.cfg: put back, 6438 bytes, read back; fleetres.cfg: put back, 258 bytes, read back (r_ext_compressed_textures '0' -> None, r_textureMode 'GL_LINEAR_MIPMAP_NEAREST' -> None)
+[17:04:27]     -> 122.1 fps   [Mesa Glide v0.62 Voodoo5 6000 (tm)]  free=177MB
+[17:04:27] removed the staged C:\Games\Quake3-TeamArena\glide3x.dll - the title is back on the box's own Glide
+[17:04:27] done. results: voodoo-cleanroom/vcr-kmd/evidence/perf_1215/reinventfx/pixstats_cfg5/q3_warm/results.csv
