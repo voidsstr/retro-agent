@@ -79,18 +79,32 @@ Companion documents:
     (2026-12-15). The user made compressed textures `.124`'s default
     (`v56k_tune.py`: our ICD stores an S3TC request as FXT1; Quake III demo four
     1024x768x32 went 108.2 -> 114.9). The 3dfx Control Panel's Texture
-    compression row turns the ICD's storage back to full quality. Each engine
+    compression row turns the ICD's storage back to full quality
+    (`RETROGL_TEXCOMPRESS`, read by ICD 0.1.89+). Each engine
     has its own switch, read out of its binary: `r_ext_compressed_textures`
     for Quake III, SoF II MP and RtCW; `r_ext_compress_textures` for Jedi
     Academy; and SoF II SP's `r_tf_*_compressed` formats. The tune had written
     the Quake III name into Jedi Academy and SoF II SP since 2026-10-02, where
-    it did nothing. `v56k_bench.py` pins its Quake III and RtCW rows to
+    it did nothing. The tune's Quake III file is retail quake3.exe's; the
+    desktop's "Quake III Arena" and "Team Arena" shortcuts run ioquake3, whose
+    `%APPDATA%\Quake3` config the tune has never touched (ioquake3's own
+    default is uncompressed). `v56k_bench.py` pins its Quake III and RtCW rows to
     `r_ext_compressed_textures 0` (id's default, and every review row so far
-    ran that way) in fleetres.cfg and on the command line. Until 2026-12-15 its
-    fleetres.cfg line was misspelled `r_ext_compress_textures` and did nothing.
+    ran that way) in fleetres.cfg and on the command line; `v56k_shots.py`
+    pins its Quake III captures the same way and its RtCW (WolfSP) captures on
+    the command line. Until
+    2026-12-15 the fleetres.cfg line was misspelled `r_ext_compress_textures`
+    and did nothing.
     The bench refuses a row whose log says otherwise (`wrong-texture-compression`)
     and writes the box's own value back into q3config.cfg / wolfconfig_mp.cfg
-    after every run; the engine saves the pinned 0 there at quit. A compressed
+    (the capture: wolfconfig.cfg) after every run, read back. The engine saves
+    the pinned 0 there on its FIRST FRAME (id's `Com_Frame` writes the config
+    whenever an ARCHIVE cvar changed), not at quit, so every launch leaves it -
+    killed, crashed or wedged - and the campaign loop puts it back after every
+    cell as well as the title's cleanup. One case it cannot see: an agent that
+    died mid-cell leaves the pin on the box, and the next process keeps that as
+    the box's value - the keep line then reads `!! that is UNCOMPRESSED`; re-run
+    `v56k_tune.py` after that campaign. A compressed
     row is the knob `--cvar r_ext_compressed_textures=1`, tagged on the row.
 
 ## 1. Tools and how to run them

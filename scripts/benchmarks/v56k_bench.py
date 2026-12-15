@@ -572,15 +572,24 @@ FPS_RE = re.compile(
 # whatever q3config.cfg held. A compressed row is the A/B knob
 # `--cvar r_ext_compressed_textures=1`, tagged on the row like any knob.
 #
-# The cvar is ARCHIVE, so the engine writes the run's value into its own config
-# at exit: left alone, every bench run would set the box back to uncompressed.
-# keep_texcomp() reads the box's line before the first run and cleanup() puts
-# it back after each one, read back.
+# The cvar is ARCHIVE, so the engine saves the run's value in its own config -
+# on its FIRST FRAME, not at quit: id's Com_Frame calls Com_WriteConfiguration,
+# which writes q3config.cfg as soon as any ARCHIVE cvar has changed (Quake III
+# 1.32 GPL source, qcommon/common.c), and the run's +set changed this one.
+# Every launch that got its renderer up has saved the pin, however the run
+# then ended (timedemo quit, taskkill, crash, a game that will not die). Left
+# alone, every bench run would set the box back to uncompressed.
+# keep_texcomp() reads the box's line before the first run; put_back_texcomp()
+# writes it back after every run and reads it back - from the title's
+# cleanup() right after the kill, and again from the campaign loop after EVERY
+# cell (amain), which also covers a run that raised and a game that would not
+# die, where run_one never reaches the cleanup.
 #
 # The cvar is what the GAME asks for, and verify_texcomp() checks that. What
-# our ICD then STORES is the 3dfx Control Panel's Texture compression row, an
-# ICD environment value that versions.json records with the other Glide/ICD
-# settings (collect_glide_settings).
+# our ICD then STORES is the 3dfx Control Panel's Texture compression row
+# (RETROGL_TEXCOMPRESS in HKCU\Environment, read by ICD 0.1.89+; "0" = stored
+# uncompressed), an ICD environment value that versions.json records with the
+# other Glide/ICD settings (collect_glide_settings keeps every RETROGL_ name).
 TEXCOMP_CVAR = "r_ext_compressed_textures"
 TEXCOMP_BENCH = "0"
 # (box ip, config path lowercased) -> the box's own value before this process's
@@ -646,11 +655,13 @@ class _TexCompPin:
     The run asks for texcomp(): TEXCOMP_BENCH, unless the row's own --cvar
     r_ext_compressed_textures=V is the knob being measured. verify_texcomp()
     refuses a row whose log says the engine ran otherwise, and cleanup() puts
-    the box's own line back in the config the engine rewrote at exit. Every
-    caller that runs prepare() must call cleanup() after the game has gone:
-    v56k_bench.run_one, v56k_shots, v56k_repro_q3."""
+    the box's own line back in the config the engine rewrote on its first
+    frame. Every caller that runs prepare() must call cleanup() after the game
+    has gone: v56k_bench.run_one (and amain after every cell), v56k_shots
+    (Quake III and RtCW), v56k_repro_q3."""
 
-    texcomp_cfg = None        # the title's config the engine writes at exit
+    texcomp_cfg = None        # the title's config, which the engine rewrites
+    texcomp_default = "0"     # what the engine registers when no line sets it
 
     def texcomp(self):
         """The value this run asks for: the row's own knob (cvar names are
@@ -682,42 +693,87 @@ class _TexCompPin:
     def _texcomp_key(self, box):
         return (getattr(box, "ip", ""), (self.texcomp_cfg or "").lower())
 
+    def _texcomp_name(self):
+        return (self.texcomp_cfg or "?").rsplit("\\", 1)[-1]
+
+    async def _texcomp_cfg_exists(self, box):
+        """Asked only when DOWNLOAD returned nothing: Box.download answers None
+        both for a file that is not there and for one the agent could not
+        read, and only the first may be taken for 'no line'."""
+        out = await box.exec_(f'cmd /c if exist "{self.texcomp_cfg}" (echo TEXCOMP-CFG-PRESENT) '
+                              f'else (echo TEXCOMP-CFG-ABSENT)')
+        if "TEXCOMP-CFG-ABSENT" in (out or ""):
+            return False
+        if "TEXCOMP-CFG-PRESENT" in (out or ""):
+            return True
+        raise RuntimeError(f"could not tell whether {self.texcomp_cfg} exists "
+                           f"(the agent answered {(out or '').strip()[-60:]!r})")
+
     async def keep_texcomp(self, box):
         """Remember the box's own line - once per process and config, before
-        anything of the run's can have reached the file."""
+        anything of the run's can have reached the file - and say what it is.
+        A config that is there but cannot be read stops the cell: 'no line'
+        would be a guess, and putting a guess back can turn compression off."""
         key = self._texcomp_key(box)
         if key in TEXCOMP_KEPT:
             return
         raw = await box.download(self.texcomp_cfg)
-        TEXCOMP_KEPT[key] = None if raw is None else cfg_cvar(raw.decode("latin-1"), TEXCOMP_CVAR)
+        if raw is None and await self._texcomp_cfg_exists(box):
+            raise RuntimeError(f"{self.texcomp_cfg} is on the box but could not be read - not "
+                               f"running a cell whose {TEXCOMP_CVAR} could not be put back")
+        val = None if raw is None else cfg_cvar(raw.decode("latin-1"), TEXCOMP_CVAR)
+        TEXCOMP_KEPT[key] = val
+        eff = self.texcomp_default if val is None else val
+        log(f"    {self._texcomp_name()}: " +
+            (f"the box asks for {TEXCOMP_CVAR} {val!r}" if val is not None else
+             f"no {TEXCOMP_CVAR} line (the engine's own default, {eff!r})") +
+            " - kept, put back after every run")
+        if _atoi(eff) == 0:
+            # A box nobody re-tuned since 2026-12-15 - or one where an earlier run
+            # died before its pin went back (an agent that died mid-cell): the
+            # value is the bench's own then, and this process cannot tell.
+            log(f"    !! that is UNCOMPRESSED, not v56k_tune.py's compressed default - if the "
+                f"box should be compressed, re-run v56k_tune.py after this campaign")
 
-    async def cleanup(self, box):
+    async def put_back_texcomp(self, box):
         """Put the box's own r_ext_compressed_textures line back (the engine
-        wrote the run's value at exit) and read it back; a line that was not
-        there before is removed again. Returns what it did, for the run log."""
+        saved the run's value on its first frame) and read it back; a line
+        that was not there before is removed again. Returns (changed, what):
+        changed is False when there was nothing to do, `what` is for the run
+        log."""
         key = self._texcomp_key(box)
-        name = (self.texcomp_cfg or "?").rsplit("\\", 1)[-1]
+        name = self._texcomp_name()
         if key not in TEXCOMP_KEPT:
-            return f"{name}: {TEXCOMP_CVAR} - nothing kept, prepare() never ran"
+            return False, f"{name}: {TEXCOMP_CVAR} - nothing kept, prepare() never ran"
         was = TEXCOMP_KEPT[key]
         raw = await box.download(self.texcomp_cfg)
         if raw is None:
+            if await self._texcomp_cfg_exists(box):
+                raise RuntimeError(f"{self.texcomp_cfg} could not be read after the run - its "
+                                   f"{TEXCOMP_CVAR} may be the run's, not the box's {was!r}")
             if was is None:
-                return f"{name}: absent before and after the run - nothing to put back"
+                return False, f"{name}: absent before and after the run - nothing to put back"
             raise RuntimeError(f"{self.texcomp_cfg} is gone after the run; the box's "
                                f"{TEXCOMP_CVAR} was {was!r} - re-run v56k_tune.py")
         text = raw.decode("latin-1")
         now = cfg_cvar(text, TEXCOMP_CVAR)
         if now == was:
-            return f"{name}: {TEXCOMP_CVAR} {now!r} is the box's own - nothing to put back"
+            return False, f"{name}: {TEXCOMP_CVAR} {now!r} is the box's own - nothing to put back"
         new = cfg_put_cvar(text, TEXCOMP_CVAR, was).encode("latin-1")
         await box.upload(self.texcomp_cfg, new)
         if await box.download(self.texcomp_cfg) != new:
             raise RuntimeError(f"{self.texcomp_cfg}: the {TEXCOMP_CVAR} restore did not read back - "
                                f"the box may be left at the run's {now!r}, not its own {was!r}")
         if was is None:
-            return f"{name}: {TEXCOMP_CVAR} {now!r} written by the run removed again (no line before), read back"
-        return f"{name}: {TEXCOMP_CVAR} back to the box's {was!r} (the run left {now!r}), read back"
+            return True, (f"{name}: {TEXCOMP_CVAR} {now!r} written by the run removed again "
+                          f"(no line before), read back")
+        return True, f"{name}: {TEXCOMP_CVAR} back to the box's {was!r} (the run left {now!r}), read back"
+
+    async def cleanup(self, box):
+        """The title's cleanup (run_one after the kill, v56k_shots,
+        v56k_repro_q3): the box's own texture compression back, see
+        put_back_texcomp(). Returns what it did, for the run log."""
+        return (await self.put_back_texcomp(box))[1]
 
 
 class Quake3(_TexCompPin):
@@ -745,7 +801,8 @@ class Quake3(_TexCompPin):
         self.cfg = rf"{root}\baseq3\bench.cfg"
         self.bat = rf"{root}\V56KBENCH.BAT"
         # fs_homepath is the root (launch_bat): the config the engine rewrites
-        # at exit, and the one v56k_tune.py tunes
+        # on its first frame, and the one v56k_tune.py tunes. quake3.exe
+        # registers the cvar "0" (texcomp_default).
         self.texcomp_cfg = rf"{root}\baseq3\q3config.cfg"
 
     # r_mode / r_customwidth / r_customheight / r_colorbits and friends are
@@ -1899,10 +1956,11 @@ class RTCW(_TexCompPin):
         self.cfgs = (rf"{root}\main\wolfconfig_mp.cfg", rf"{root}\main\wolfconfig.cfg")
         # WolfMP.exe's own config (fs_homepath is the root): it holds the box's
         # r_ext_compressed_textures - "1" since 2026-12-15, and WolfMP.exe's own
-        # default is "1" as well - and the engine rewrites it at exit. A `+set`
-        # beats it on this engine (measured on .240: `+set r_mode -1` ran at
-        # mode -1 over a wolfconfig_mp.cfg and fleetres.cfg saying 7).
+        # default is "1" as well - and the engine rewrites it once it is up. A
+        # `+set` beats it on this engine (measured on .240: `+set r_mode -1` ran
+        # at mode -1 over a wolfconfig_mp.cfg and fleetres.cfg saying 7).
         self.texcomp_cfg = self.cfgs[0]
+        self.texcomp_default = "1"
 
     def supports(self, w, h, depth):
         if (w, h) not in self.MODES:
@@ -3558,6 +3616,27 @@ async def amain(args):
                 if not await agent_alive(box):
                     log("AGENT IS NOT ANSWERING - that is why; it needs restarting on the machine.")
                 return 5
+
+        # The texture-compression pin goes back after EVERY cell as well, from
+        # the loop (Quake III, RtCW - see TEXCOMP_CVAR). The engine saved the
+        # run's value on its first frame, and run_one's own cleanup is never
+        # reached when the launch or the run raised, or the game would not die.
+        # Already back: one read, nothing logged. Before the board and agent
+        # checks below, which may end the campaign. (No --ini campaign gets
+        # here with one of these titles: amain refuses that combination.) A
+        # failure is said and the campaign goes on - every later row pins and
+        # checks its own value, so no number can carry it.
+        put_back = getattr(t, "put_back_texcomp", None)
+        if put_back is not None:
+            try:
+                changed, what = await put_back(box)
+                if changed:
+                    log(f"    {what}")
+            except Exception as e:
+                log(f"!! TEXTURE COMPRESSION NOT PUT BACK in {getattr(t, 'texcomp_cfg', '?')}: "
+                    f"{type(e).__name__}: {e}")
+                log("   the box keeps the run's value for normal play until a later cell puts it "
+                    "back - or re-run v56k_tune.py")
 
         # A wedged fullscreen Glide context can take the agent process with it,
         # and on XP nothing restarts it - the Run key only fires at logon.  So
