@@ -1,18 +1,22 @@
-/* fxstatetex.h - [retro3dfx 0.1.88] the decisions behind two opt-in switches:
+/* fxstatetex.h - [retro3dfx 0.1.88] the decisions behind two switches:
  *
- *   RETROGL_EXT_SHADOW=1  skip a Napalm combine-extension call (and the
+ *   RETROGL_EXT_SHADOW    skip a Napalm combine-extension call (and the
  *                         grVertexLayout STW hints) whose arguments equal the
- *                         last ones that reached Glide;
+ *                         last ones that reached Glide. ON BY DEFAULT since
+ *                         0.1.89 (+1.3-1.6 % in Quake III on .124's V5 6000,
+ *                         2026-12-15): unset, or any value but "0" / "off",
+ *                         is on (fxst_shadow_switch below); "0" or "off" is
+ *                         the 0.1.86 code path, call for call.
  *   RETROGL_EAGER_TEX=1   download a texture once its specification is done
  *                         (glTexImage / glCopyTexImage / mipmap levels /
  *                         filters, coalesced until the application binds or
  *                         specifies another texture or swaps) instead of at
- *                         its first bind inside the frame loop.
+ *                         its first bind inside the frame loop. Opt-in: on
+ *                         only when set to exactly "1" (no gain measured).
  *
- * Unset (or any value but "1") both are off and the ICD runs exactly the code
- * it ran before: fxsetup.c reads the variables once, at the first board open,
- * and every call site tests one int before falling through to the unchanged
- * Glide call.
+ * Off, the ICD runs exactly the code it ran before: fxsetup.c reads the
+ * variables once, at the first board open, and every call site tests one int
+ * before falling through to the unchanged Glide call.
  *
  * Pure C - no Win32, no Glide headers - so the host test compiles this same
  * file (retro-agent tests/native/test_icd_statetex.c; a byte-identical pinned
@@ -56,6 +60,38 @@
  */
 #ifndef FXSTATETEX_H
 #define FXSTATETEX_H
+
+/* [retro3dfx 0.1.89] RETROGL_EXT_SHADOW's value (NULL = unset) -> 1 = on,
+ * 0 = off. ON unless the value is "0" or "off" - either case, the blanks
+ * (space, tab) around it ignored, since a batch file's `set X=0 ` keeps its
+ * trailing space. Unset, empty, "1" and any other value are on. (0.1.88 had
+ * it the other way round: on only for exactly "1".) */
+static __inline int
+fxst_shadow_switch(const char *e)
+{
+   static const char *const off[2] = { "0", "off" };
+   const char *b, *end, *w, *p;
+   int i;
+
+   if (!e)
+      return 1;
+   for (b = e; *b == ' ' || *b == '\t'; b++)
+      ;
+   for (end = b; *end; end++)
+      ;
+   while (end > b && (end[-1] == ' ' || end[-1] == '\t'))
+      end--;
+   for (i = 0; i < 2; i++) {
+      for (w = off[i], p = b; *w && p < end; w++, p++) {
+         const char c = (*p >= 'A' && *p <= 'Z') ? (char) (*p - 'A' + 'a') : *p;
+         if (c != *w)
+            break;
+      }
+      if (!*w && p == end)
+         return 0;
+   }
+   return 1;
+}
 
 /* (a, a_mode, b, b_mode, c, c_invert, d, d_invert, shift, invert) - the ten
  * arguments every Napalm combine-extension call takes after its TMU */

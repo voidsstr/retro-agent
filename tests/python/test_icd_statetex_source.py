@@ -1,21 +1,24 @@
-"""voodoo-cleanroom ICD 0.1.88: RETROGL_EXT_SHADOW=1 and RETROGL_EAGER_TEX=1.
+"""voodoo-cleanroom ICD 0.1.88/0.1.89: RETROGL_EXT_SHADOW and RETROGL_EAGER_TEX.
 
-Two opt-in switches (fork retro3dfx-gl, branch retro3dfx-statetex):
+Two switches (fork retro3dfx-gl, branch retro3dfx-statetex; carried into 0.1.89
+on branch retro3dfx-089):
 
-* RETROGL_EXT_SHADOW=1 skips a Napalm combine-extension call
+* RETROGL_EXT_SHADOW skips a Napalm combine-extension call
   (grColorCombineExt, grAlphaCombineExt, the grTexAlphaCombineExt +
   grTexColorCombineExt pair of a TMU, grConstantColorValueExt) and the three
   grVertexLayout calls of FX_grHints_NoLock when the arguments repeat the last
   ones that reached Glide - every texture bind re-sent all of them, and our h5
-  Glide turns each into register writes in the command FIFO at the next draw;
+  Glide turns each into register writes in the command FIFO at the next draw.
+  0.1.88 made it opt-in (exactly "1"); 0.1.89 turns it ON BY DEFAULT (Quake III
+  108.0 -> 109.7 fps on .124) and "0" / "off" turns it off;
 * RETROGL_EAGER_TEX=1 downloads a texture once its specification is done (the
   hooks only note it; the download is decided when the application binds or
   specifies another texture or swaps) instead of at the first bind, which
-  inside a timedemo is a frame.
+  inside a timedemo is a frame. Still opt-in: exactly "1".
 
-Unset (or anything but "1") the ICD must make exactly the Glide calls it made
-before. tests/native/test_icd_statetex.c proves the decision logic (on a model
-of the h5 Glide routines, that the shadow leaves Glide in the state the
+Off, the ICD must make exactly the Glide calls it made before.
+tests/native/test_icd_statetex.c proves the decision logic (the shadow's
+default; on a model of the h5 Glide routines, that the shadow leaves Glide in the state the
 unshadowed stream does; on a model of the texture manager, that the eager path
 coalesces, never evicts and never sends a level without texels); this file
 pins the TRUE source to that test's copy of the header and checks the wiring
@@ -178,16 +181,31 @@ def test_the_native_test_pins_the_true_header_byte_for_byte():
         "fork fxstatetex.h differs from tests/native/fxstatetex_pin.h - copy the fork's over the pin"
 
 
-def test_switches_are_read_once_exactly_1_means_on():
+def test_switches_are_read_once_shadow_by_default_eager_only_for_exactly_1():
+    """0.1.89: the shadow is read through fxst_shadow_switch (on unless "0" /
+    "off"; the native test pins every value against 0.1.88's exactly-"1" rule),
+    from a plain getenv() of the literal name, so the 3dfx Control Panel's
+    checker sees the ICD read it; RETROGL_EAGER_TEX keeps 0.1.88's exactly-"1"
+    rule; RETROGL_TEXCOMPRESS is read in the same once-block
+    (tests/python/test_icd_texcompress_source.py)"""
     src = _strip_comments(_src("fxsetup.c"))
     assert re.search(r"^int fxst_on = -1;", src, re.M)
     assert re.search(r"^int fxst_eager = -1;", src, re.M)
     is1 = _function(src, "fxst_env_is_1")
     assert re.search(r"e != NULL && e\[0\] == '1' && e\[1\] == '\\0'", is1), is1
     reset = _function(src, "fxSetupShadowReset")
-    assert re.search(r'if \(fxst_on < 0\) \{\s*fxst_on = fxst_env_is_1\("RETROGL_EXT_SHADOW"\);\s*'
-                     r'fxst_eager = fxst_env_is_1\("RETROGL_EAGER_TEX"\);\s*\}', reset), reset
+    assert re.search(r'if \(fxst_on < 0\) \{\s*'
+                     r'fxst_on = fxst_shadow_switch\(getenv\("RETROGL_EXT_SHADOW"\)\);\s*'
+                     r'fxst_eager = fxst_env_is_1\("RETROGL_EAGER_TEX"\);\s*'
+                     r'fxtc_mode_cur = fxtc_mode\(getenv\("RETROGL_TEXCOMPRESS"\), &fxtc_known\);\s*\}',
+                     reset), reset
     assert "fxst_reset(&fxst);" in reset
+    assert 'fxst_env_is_1("RETROGL_EXT_SHADOW")' not in src, "0.1.88's opt-in read is back"
+    # the default lives in the header the native test compiles: unset is ON,
+    # only the words "0" / "off" turn it off
+    sw = _function(_strip_comments(_src("fxstatetex.h")), "fxst_shadow_switch")
+    assert re.search(r'off\[2\] = \{ "0", "off" \};', sw), sw
+    assert re.search(r"if \(!e\)\s*return 1;", sw), "unset must be ON"
     # nobody else reads them
     for f in ("fxsetup.c", "fxsetup.h", "fxglidew.c", "fxddtex.c", "fxapi.c", "fxtexman.c", "fxdd.c"):
         body = _strip_comments(_src(f))
