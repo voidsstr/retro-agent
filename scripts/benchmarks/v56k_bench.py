@@ -740,13 +740,23 @@ class Doom3:
     engine = "DOOM3.exe (1.3)"
     proc = "DOOM3.exe"
     api = "opengl-icd"
-    up_re = r"GL_RENDERER"
+    # "up" = the context is current and no ERROR line followed: id Tech 4 prints
+    # nothing during a timedemo, while a refused start sits at its error console
+    # with the same silent log - only the ERROR line tells them apart.
+    up_re = r"(?s)\A(?!.*\nERROR:).*making context current: succeeded"
     SPEC_MARKER = ("// written by v56k_bench.py before every DOOM 3 run: its presence stops the\r\n"
                    "// engine's first-run machine-spec detection from setting r_mode 3 before R_Init\r\n")
 
-    def __init__(self, root=r"C:\Games\Doom3", spec=0):
+    def __init__(self, root=r"C:\Games\Doom3", spec=0, exe="DOOM3.exe"):
         self.root = root
         self.spec = spec
+        self.exe = exe
+        if exe.lower() != "doom3.exe":
+            # DOOM3_V5.exe: the stock exe with the cube-map/DOT3 start check bypassed
+            # (doom3_v5patch.py) - the ARB path without bump mapping
+            self.tid = "doom3v5"
+            self.name = "DOOM 3 (cube-map/DOT3 start check bypassed)"
+            self.proc = exe
         self.log = rf"{root}\base\qconsole.log"
         self.bat = rf"{root}\V56KBENCH.BAT"
 
@@ -765,12 +775,31 @@ class Doom3:
             lines.append(f"set {k}={v}")
         lines += [
             f'cd /d "{self.root}"',
-            (f'DOOM3.exe +set fs_basepath "{self.root}" +set fs_savepath "{self.root}" +set logFile 2 '
+            (f'{self.exe} +set fs_basepath "{self.root}" +set fs_savepath "{self.root}" +set logFile 2 '
              f'{self.setargs(w, h, depth)}{cvar_args(getattr(self, "cvars", None))} +timedemo demo1 usecache'),
         ]
         return "\r\n".join(lines) + "\r\n"
 
+    async def stage_exe(self, box):
+        """DOOM3_V5.exe is made ON THE BOX from that box's own stock DOOM3.exe
+        (doom3_v5patch.patch refuses anything but the stock 1.3 bytes), read
+        back and md5-checked - id's binary never leaves the box or enters git."""
+        if self.exe.lower() == "doom3.exe":
+            return
+        import hashlib
+        import doom3_v5patch as p
+        dest = rf"{self.root}\{self.exe}"
+        have = await box.download(dest)
+        if have and hashlib.md5(have).hexdigest() == p.PATCHED_MD5:
+            return
+        out = p.patch(await box.download(rf"{self.root}\DOOM3.exe"))
+        await box.upload(dest, out)
+        have = await box.download(dest)
+        if not have or hashlib.md5(have).hexdigest() != p.PATCHED_MD5:
+            raise RetroProtocolError(f"{dest}: the patched exe did not land intact")
+
     async def prepare(self, box, w, h, depth, env):
+        await self.stage_exe(box)
         await box.upload(rf"{self.root}\base\config.spec", self.SPEC_MARKER)
         await box.upload(self.bat, self.launch_bat(w, h, depth, env))
         await box.exec_(f'cmd /c del /f /q "{self.log}"')
@@ -2397,9 +2426,9 @@ class Doom3Cleanroom(Doom3):
     whose GL strings name another build."""
     icd_path = SYSTEM_ICD_DLL
 
-    def __init__(self):
-        Doom3.__init__(self)
-        self.tid = "doom3:retrogl"
+    def __init__(self, exe="DOOM3.exe"):
+        Doom3.__init__(self, exe=exe)
+        self.tid = f"{self.tid}:retrogl"
         self.api = "opengl-cleanroom"
         self._ver = None
 
@@ -2413,7 +2442,9 @@ class Doom3Cleanroom(Doom3):
     async def prepare(self, box, w, h, depth, env):
         ver = await self.stage_icd(box)
         await _stage_local_glide(box, self.root, False)
-        self.engine = (f"DOOM3.exe (1.3, timedemo demo1 usecache; system ICD retroicd.dll = voodoo-cleanroom "
+        exe = (self.exe if self.exe.lower() == "doom3.exe" else
+               f"{self.exe} = DOOM3.exe 1.3 with the cube-map/DOT3 start check bypassed, 2 bytes, doom3_v5patch")
+        self.engine = (f"{exe} (timedemo demo1 usecache; system ICD retroicd.dll = voodoo-cleanroom "
                        f"{ver} over {await glide_label(box)})")
         await Doom3.prepare(self, box, w, h, depth, env)
 
@@ -2451,6 +2482,8 @@ def run_stem(tid, res, depth, cfg):
 TITLES = {
     "cs16": lambda api=None: CS16(),
     "doom3": lambda api=None: Doom3Cleanroom() if api == "retrogl" else Doom3(),
+    "doom3v5": lambda api=None: (Doom3Cleanroom(exe="DOOM3_V5.exe") if api == "retrogl"
+                                 else Doom3(exe="DOOM3_V5.exe")),
     "quake3": lambda api=None: {"retrogl": Quake3Cleanroom, "allours": Quake3AllOurs}.get(api, Quake3)(),
     "quake2": lambda api=None: {"retrogl": Quake2Cleanroom, "allours": Quake2AllOurs}.get(api, Quake2)(),
     "glquake": lambda api=None: GLQuake(),

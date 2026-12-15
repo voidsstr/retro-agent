@@ -1,0 +1,3533 @@
+{
+ "generated_by": "scripts/benchmarks/v56k_dataset.py",
+ "paths": "relative to the repository root when inside it, else absolute",
+ "inputs": {
+  "rounds": [
+   "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/virtual_rounds/B_cfg5",
+   "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/virtual_rounds/B_passB_cfg6_2x",
+   "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/virtual_rounds/B_passB_cfg7_4x",
+   "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/virtual_rounds/B_passB_cfg8_8x"
+  ],
+  "targets": "voodoo-cleanroom/vcr-kmd/evidence/perf_1205/targets.json",
+  "matrix_0186": null,
+  "plan": null,
+  "plan_problem": null
+ },
+ "data_window": {
+  "first": "2026-12-15T18:34:56Z",
+  "last": "2026-12-15T19:12:28Z"
+ },
+ "driver_labels": {
+  "none": "cfg 5 \"Quad Chip, Fastest Performance\"",
+  "2x": "cfg 6 \"Quad Chip, 2-Sample AA\"",
+  "4x": "cfg 7 \"Quad Chip, 4-Sample AA\"",
+  "8x": "cfg 8 \"Quad Chip, 8-Sample AA\""
+ },
+ "box": {
+  "host": [
+   "192.168.1.124"
+  ],
+  "hostname": [
+   "NSC-C543575F526"
+  ],
+  "cpu": [
+   "AMD Athlon(tm) XP 2400+ at 2004 MHz"
+  ],
+  "os": [
+   "Windows XP 5.1.2600 Service Pack 3"
+  ],
+  "agent_ver": [
+   "1.103.0"
+  ],
+  "gpu": [
+   "vcr-kmd Voodoo 5 6000 (open driver) 0.1.0.0"
+  ],
+  "warnings": []
+ },
+ "stack": {
+  "icd": [
+   {
+    "md5": "88cda2af6bf1469c7bd90bfa77e1baca",
+    "version": "0.1.90",
+    "lane_versions": [
+     "0.1.90"
+    ],
+    "known_as": null,
+    "lanes": [
+     "opengl-cleanroom-0.1.90"
+    ],
+    "rows": 8
+   }
+  ],
+  "glide3x": [
+   {
+    "md5": "0fa2da0a996f4bb8bb10dd0522aed02f",
+    "known_as": "our h5 Glide, retro3dfx-samemode build (fork 104fa84; voodoo-cleanroom/FORKS.md)",
+    "rows": 8
+   }
+  ],
+  "glide2x": [],
+  "kernel": [
+   {
+    "source": "versions.json",
+    "bound": "vcr-kmd",
+    "bound_from": "versions.json display_class",
+    "driver": "vcr-kmd Voodoo 5 6000 (open driver) 0.1.0.0",
+    "provider": "vcr-kmd (retro-agent voodoo-cleanroom)",
+    "inf": "oem6.inf",
+    "miniport_file": "vcrmp.sys",
+    "miniport_md5": "a47e964cbc51541f80111b8d58f0e2aa",
+    "display_file": "vcrdd.dll",
+    "display_md5": "f8364ee63bf1341166534e4190058760",
+    "known_as": [
+     "vcr-kmd vcrmp.sys, master f1b3673f (docs/v56k-benchmark-plan.md)",
+     "vcr-kmd vcrdd.dll, master f1b3673f (docs/v56k-benchmark-plan.md)"
+    ],
+    "rows": 8,
+    "recorded": true
+   }
+  ],
+  "game_exe_unrecorded": [],
+  "warnings": [],
+  "notes": []
+ },
+ "rounds": [
+  {
+   "dir": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/virtual_rounds/B_cfg5",
+   "name": "B_cfg5",
+   "cfg": 5,
+   "aa": "none",
+   "label": "4chip-noaa",
+   "driver_label": "cfg 5 \"Quad Chip, Fastest Performance\"",
+   "host": "192.168.1.124",
+   "started": "2026-12-15T14:00:09",
+   "finished": "2026-12-15T14:48:08",
+   "updated": "2026-12-15T14:48:08",
+   "stopped": null,
+   "state": "finished",
+   "clean_boot": true,
+   "boot": "a clean boot: safe-reboot.py, then the agent answered (192.168.1.124 is BACK, agent answering, 98s after going down)",
+   "cells_attempted": 2,
+   "cells_reported": 2,
+   "warmups": 1,
+   "unrecorded_dirs": [],
+   "diag": {
+    "before": {
+     "SliAA": 0,
+     "SliAALive": 0,
+     "SliAAAutoOff": 55,
+     "SliPersistAll": 0,
+     "SliAAVendorRecipe": 1,
+     "PalGuard": 1,
+     "ClutRead": 1,
+     "D3DSafe": 19,
+     "D3DFeat": 3
+    },
+    "arm": null,
+    "disarm": null,
+    "after": {
+     "SliAALive": 0,
+     "SliAA": 0,
+     "SliAAAutoOff": 55,
+     "SliPersistAll": 0
+    }
+   },
+   "shots": null
+  },
+  {
+   "dir": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/virtual_rounds/B_passB_cfg6_2x",
+   "name": "B_passB_cfg6_2x",
+   "cfg": 6,
+   "aa": "2x",
+   "label": "4chip-2xaa",
+   "driver_label": "cfg 6 \"Quad Chip, 2-Sample AA\"",
+   "host": "192.168.1.124",
+   "started": "2026-12-15T13:26:30",
+   "finished": "2026-12-15T13:36:18",
+   "updated": "2026-12-15T13:36:18",
+   "stopped": null,
+   "state": "finished",
+   "clean_boot": true,
+   "boot": "a clean boot: safe-reboot.py, then the agent answered (192.168.1.124 is BACK, agent answering, 105s after going down)",
+   "cells_attempted": 2,
+   "cells_reported": 2,
+   "warmups": 1,
+   "unrecorded_dirs": [],
+   "diag": {
+    "before": {
+     "SliAA": 0,
+     "SliAALive": 0,
+     "SliAAAutoOff": 55,
+     "SliPersistAll": 0,
+     "SliAAVendorRecipe": 1,
+     "PalGuard": 1,
+     "ClutRead": 1,
+     "D3DSafe": 19,
+     "D3DFeat": 3
+    },
+    "arm": {
+     "SliAA": 1,
+     "ok": true
+    },
+    "disarm": {
+     "SliAA": 0,
+     "glide_svc_cfg": "5",
+     "glide_class_cfg": "5",
+     "ok": true
+    },
+    "after": {
+     "SliAALive": 0,
+     "SliAA": 0,
+     "SliAAAutoOff": 55,
+     "SliPersistAll": 0
+    }
+   },
+   "shots": null
+  },
+  {
+   "dir": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/virtual_rounds/B_passB_cfg7_4x",
+   "name": "B_passB_cfg7_4x",
+   "cfg": 7,
+   "aa": "4x",
+   "label": "4chip-4xaa",
+   "driver_label": "cfg 7 \"Quad Chip, 4-Sample AA\"",
+   "host": "192.168.1.124",
+   "started": "2026-12-15T13:36:18",
+   "finished": "2026-12-15T13:46:49",
+   "updated": "2026-12-15T13:46:49",
+   "stopped": null,
+   "state": "finished",
+   "clean_boot": true,
+   "boot": "a clean boot: safe-reboot.py, then the agent answered (192.168.1.124 is BACK, agent answering, 98s after going down)",
+   "cells_attempted": 2,
+   "cells_reported": 2,
+   "warmups": 1,
+   "unrecorded_dirs": [],
+   "diag": {
+    "before": {
+     "SliAA": 0,
+     "SliAALive": 0,
+     "SliAAAutoOff": 55,
+     "SliPersistAll": 0,
+     "SliAAVendorRecipe": 1,
+     "PalGuard": 1,
+     "ClutRead": 1,
+     "D3DSafe": 19,
+     "D3DFeat": 3
+    },
+    "arm": {
+     "SliAA": 1,
+     "ok": true
+    },
+    "disarm": {
+     "SliAA": 0,
+     "glide_svc_cfg": "5",
+     "glide_class_cfg": "5",
+     "ok": true
+    },
+    "after": {
+     "SliAALive": 0,
+     "SliAA": 0,
+     "SliAAAutoOff": 55,
+     "SliPersistAll": 0
+    }
+   },
+   "shots": null
+  },
+  {
+   "dir": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/virtual_rounds/B_passB_cfg8_8x",
+   "name": "B_passB_cfg8_8x",
+   "cfg": 8,
+   "aa": "8x",
+   "label": "4chip-8xaa",
+   "driver_label": "cfg 8 \"Quad Chip, 8-Sample AA\"",
+   "host": "192.168.1.124",
+   "started": "2026-12-15T13:46:49",
+   "finished": "2026-12-15T14:00:09",
+   "updated": "2026-12-15T14:00:09",
+   "stopped": null,
+   "state": "finished",
+   "clean_boot": true,
+   "boot": "a clean boot: safe-reboot.py, then the agent answered (192.168.1.124 is BACK, agent answering, 98s after going down)",
+   "cells_attempted": 2,
+   "cells_reported": 2,
+   "warmups": 1,
+   "unrecorded_dirs": [],
+   "diag": {
+    "before": {
+     "SliAA": 0,
+     "SliAALive": 0,
+     "SliAAAutoOff": 55,
+     "SliPersistAll": 0,
+     "SliAAVendorRecipe": 1,
+     "PalGuard": 1,
+     "ClutRead": 1,
+     "D3DSafe": 19,
+     "D3DFeat": 3
+    },
+    "arm": {
+     "SliAA": 1,
+     "ok": true
+    },
+    "disarm": {
+     "SliAA": 0,
+     "glide_svc_cfg": "5",
+     "glide_class_cfg": "5",
+     "ok": true
+    },
+    "after": {
+     "SliAALive": 0,
+     "SliAA": 0,
+     "SliAAAutoOff": 55,
+     "SliPersistAll": 0
+    }
+   },
+   "shots": null
+  }
+ ],
+ "cells": [
+  {
+   "round": "B_cfg5",
+   "round_cfg": 5,
+   "name": "q3_800x32_tc",
+   "title_key": "quake3:retrogl",
+   "title": "Quake III Arena",
+   "lane": "opengl-cleanroom-0.1.90",
+   "res": "800x600",
+   "depth": 32,
+   "aa": "none",
+   "aa_cfg": 5,
+   "driver_label": "cfg 5 \"Quad Chip, Fastest Performance\"",
+   "fps": 144.0,
+   "status": "ok",
+   "notes": "",
+   "reported": true,
+   "excluded_because": null,
+   "granted_depth": 32,
+   "granted_depth_source": "the pixelformat column",
+   "vsync_off": true,
+   "aa_verified": "reg-readback-only",
+   "settings": [
+    "--cvar",
+    "r_ext_compressed_textures=1"
+   ],
+   "cold": null,
+   "round_clean_boot": true,
+   "icd_md5": "88cda2af6bf1469c7bd90bfa77e1baca",
+   "icd_version": "0.1.90",
+   "icd_in_path": true,
+   "glide3x_md5": "0fa2da0a996f4bb8bb10dd0522aed02f",
+   "glide2x_md5": "a0d0841a178acda0dfc200ef9e31f5db",
+   "kernel": {
+    "source": "versions.json",
+    "bound": "vcr-kmd",
+    "bound_from": "versions.json display_class",
+    "driver": "vcr-kmd Voodoo 5 6000 (open driver) 0.1.0.0",
+    "provider": "vcr-kmd (retro-agent voodoo-cleanroom)",
+    "inf": "oem6.inf",
+    "miniport_file": "vcrmp.sys",
+    "miniport_md5": "a47e964cbc51541f80111b8d58f0e2aa",
+    "display_file": "vcrdd.dll",
+    "display_md5": "f8364ee63bf1341166534e4190058760"
+   },
+   "game_md5": "b5cf3dd55e045aac6096ff97379d0cab",
+   "engine": "quake3.exe (retail 1.32c; game-local retrogl.dll = voodoo-cleanroom 0.1.90 over OUR h5 glide3x (system32) md5 0fa2da0a) [env FX_GLIDE_SWAPINTERVAL=0] [cvar r_ext_compressed_textures=1]",
+   "os_build": "Windows XP 5.1.2600 Service Pack 3",
+   "agent_ver": "1.103.0",
+   "cpu_mhz": "2004",
+   "driver_pkg": "vcr-kmd Voodoo 5 6000 (open driver)",
+   "driver_ver": "0.1.0.0",
+   "gl_renderer": "Mesa Glide v0.62 Voodoo5 6000 (tm)",
+   "stamp": "2026-12-15T19:11:52Z",
+   "csv": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/aa_rounds/passB_cfg5/q3_800x32_tc/results.csv",
+   "round_json_fps": 144.0
+  },
+  {
+   "round": "B_cfg5",
+   "round_cfg": 5,
+   "name": "q3_1024x32_tc",
+   "title_key": "quake3:retrogl",
+   "title": "Quake III Arena",
+   "lane": "opengl-cleanroom-0.1.90",
+   "res": "1024x768",
+   "depth": 32,
+   "aa": "none",
+   "aa_cfg": 5,
+   "driver_label": "cfg 5 \"Quad Chip, Fastest Performance\"",
+   "fps": 134.0,
+   "status": "ok",
+   "notes": "",
+   "reported": true,
+   "excluded_because": null,
+   "granted_depth": 32,
+   "granted_depth_source": "the pixelformat column",
+   "vsync_off": true,
+   "aa_verified": "reg-readback-only",
+   "settings": [
+    "--cvar",
+    "r_ext_compressed_textures=1"
+   ],
+   "cold": null,
+   "round_clean_boot": true,
+   "icd_md5": "88cda2af6bf1469c7bd90bfa77e1baca",
+   "icd_version": "0.1.90",
+   "icd_in_path": true,
+   "glide3x_md5": "0fa2da0a996f4bb8bb10dd0522aed02f",
+   "glide2x_md5": "a0d0841a178acda0dfc200ef9e31f5db",
+   "kernel": {
+    "source": "versions.json",
+    "bound": "vcr-kmd",
+    "bound_from": "versions.json display_class",
+    "driver": "vcr-kmd Voodoo 5 6000 (open driver) 0.1.0.0",
+    "provider": "vcr-kmd (retro-agent voodoo-cleanroom)",
+    "inf": "oem6.inf",
+    "miniport_file": "vcrmp.sys",
+    "miniport_md5": "a47e964cbc51541f80111b8d58f0e2aa",
+    "display_file": "vcrdd.dll",
+    "display_md5": "f8364ee63bf1341166534e4190058760"
+   },
+   "game_md5": "b5cf3dd55e045aac6096ff97379d0cab",
+   "engine": "quake3.exe (retail 1.32c; game-local retrogl.dll = voodoo-cleanroom 0.1.90 over OUR h5 glide3x (system32) md5 0fa2da0a) [env FX_GLIDE_SWAPINTERVAL=0] [cvar r_ext_compressed_textures=1]",
+   "os_build": "Windows XP 5.1.2600 Service Pack 3",
+   "agent_ver": "1.103.0",
+   "cpu_mhz": "2004",
+   "driver_pkg": "vcr-kmd Voodoo 5 6000 (open driver)",
+   "driver_ver": "0.1.0.0",
+   "gl_renderer": "Mesa Glide v0.62 Voodoo5 6000 (tm)",
+   "stamp": "2026-12-15T19:12:28Z",
+   "csv": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/aa_rounds/passB_cfg5/q3_1024x32_tc/results.csv",
+   "round_json_fps": 134.0
+  },
+  {
+   "round": "B_passB_cfg6_2x",
+   "round_cfg": 6,
+   "name": "q3_800x32_tc",
+   "title_key": "quake3:retrogl",
+   "title": "Quake III Arena",
+   "lane": "opengl-cleanroom-0.1.90",
+   "res": "800x600",
+   "depth": 32,
+   "aa": "2x",
+   "aa_cfg": 6,
+   "driver_label": "cfg 6 \"Quad Chip, 2-Sample AA\"",
+   "fps": 118.5,
+   "status": "ok",
+   "notes": "",
+   "reported": true,
+   "excluded_because": null,
+   "granted_depth": 32,
+   "granted_depth_source": "the pixelformat column",
+   "vsync_off": true,
+   "aa_verified": "reg-readback-only",
+   "settings": [
+    "--cvar",
+    "r_ext_compressed_textures=1"
+   ],
+   "cold": null,
+   "round_clean_boot": true,
+   "icd_md5": "88cda2af6bf1469c7bd90bfa77e1baca",
+   "icd_version": "0.1.90",
+   "icd_in_path": true,
+   "glide3x_md5": "0fa2da0a996f4bb8bb10dd0522aed02f",
+   "glide2x_md5": "a0d0841a178acda0dfc200ef9e31f5db",
+   "kernel": {
+    "source": "versions.json",
+    "bound": "vcr-kmd",
+    "bound_from": "versions.json display_class",
+    "driver": "vcr-kmd Voodoo 5 6000 (open driver) 0.1.0.0",
+    "provider": "vcr-kmd (retro-agent voodoo-cleanroom)",
+    "inf": "oem6.inf",
+    "miniport_file": "vcrmp.sys",
+    "miniport_md5": "a47e964cbc51541f80111b8d58f0e2aa",
+    "display_file": "vcrdd.dll",
+    "display_md5": "f8364ee63bf1341166534e4190058760"
+   },
+   "game_md5": "b5cf3dd55e045aac6096ff97379d0cab",
+   "engine": "quake3.exe (retail 1.32c; game-local retrogl.dll = voodoo-cleanroom 0.1.90 over OUR h5 glide3x (system32) md5 0fa2da0a) [env FX_GLIDE_SWAPINTERVAL=0] [cvar r_ext_compressed_textures=1]",
+   "os_build": "Windows XP 5.1.2600 Service Pack 3",
+   "agent_ver": "1.103.0",
+   "cpu_mhz": "2004",
+   "driver_pkg": "vcr-kmd Voodoo 5 6000 (open driver)",
+   "driver_ver": "0.1.0.0",
+   "gl_renderer": "Mesa Glide v0.62 Voodoo5 6000 (tm)",
+   "stamp": "2026-12-15T18:34:56Z",
+   "csv": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/aa_rounds/passB_cfg6_2x/q3_800x32_tc/results.csv",
+   "round_json_fps": 118.5
+  },
+  {
+   "round": "B_passB_cfg6_2x",
+   "round_cfg": 6,
+   "name": "q3_1024x32_tc",
+   "title_key": "quake3:retrogl",
+   "title": "Quake III Arena",
+   "lane": "opengl-cleanroom-0.1.90",
+   "res": "1024x768",
+   "depth": 32,
+   "aa": "2x",
+   "aa_cfg": 6,
+   "driver_label": "cfg 6 \"Quad Chip, 2-Sample AA\"",
+   "fps": 77.3,
+   "status": "ok",
+   "notes": "",
+   "reported": true,
+   "excluded_because": null,
+   "granted_depth": 32,
+   "granted_depth_source": "the pixelformat column",
+   "vsync_off": true,
+   "aa_verified": "reg-readback-only",
+   "settings": [
+    "--cvar",
+    "r_ext_compressed_textures=1"
+   ],
+   "cold": null,
+   "round_clean_boot": true,
+   "icd_md5": "88cda2af6bf1469c7bd90bfa77e1baca",
+   "icd_version": "0.1.90",
+   "icd_in_path": true,
+   "glide3x_md5": "0fa2da0a996f4bb8bb10dd0522aed02f",
+   "glide2x_md5": "a0d0841a178acda0dfc200ef9e31f5db",
+   "kernel": {
+    "source": "versions.json",
+    "bound": "vcr-kmd",
+    "bound_from": "versions.json display_class",
+    "driver": "vcr-kmd Voodoo 5 6000 (open driver) 0.1.0.0",
+    "provider": "vcr-kmd (retro-agent voodoo-cleanroom)",
+    "inf": "oem6.inf",
+    "miniport_file": "vcrmp.sys",
+    "miniport_md5": "a47e964cbc51541f80111b8d58f0e2aa",
+    "display_file": "vcrdd.dll",
+    "display_md5": "f8364ee63bf1341166534e4190058760"
+   },
+   "game_md5": "b5cf3dd55e045aac6096ff97379d0cab",
+   "engine": "quake3.exe (retail 1.32c; game-local retrogl.dll = voodoo-cleanroom 0.1.90 over OUR h5 glide3x (system32) md5 0fa2da0a) [env FX_GLIDE_SWAPINTERVAL=0] [cvar r_ext_compressed_textures=1]",
+   "os_build": "Windows XP 5.1.2600 Service Pack 3",
+   "agent_ver": "1.103.0",
+   "cpu_mhz": "2004",
+   "driver_pkg": "vcr-kmd Voodoo 5 6000 (open driver)",
+   "driver_ver": "0.1.0.0",
+   "gl_renderer": "Mesa Glide v0.62 Voodoo5 6000 (tm)",
+   "stamp": "2026-12-15T18:35:37Z",
+   "csv": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/aa_rounds/passB_cfg6_2x/q3_1024x32_tc/results.csv",
+   "round_json_fps": 77.3
+  },
+  {
+   "round": "B_passB_cfg7_4x",
+   "round_cfg": 7,
+   "name": "q3_800x32_tc",
+   "title_key": "quake3:retrogl",
+   "title": "Quake III Arena",
+   "lane": "opengl-cleanroom-0.1.90",
+   "res": "800x600",
+   "depth": 32,
+   "aa": "4x",
+   "aa_cfg": 7,
+   "driver_label": "cfg 7 \"Quad Chip, 4-Sample AA\"",
+   "fps": 59.0,
+   "status": "ok",
+   "notes": "",
+   "reported": true,
+   "excluded_because": null,
+   "granted_depth": 32,
+   "granted_depth_source": "the pixelformat column",
+   "vsync_off": true,
+   "aa_verified": "reg-readback-only",
+   "settings": [
+    "--cvar",
+    "r_ext_compressed_textures=1"
+   ],
+   "cold": null,
+   "round_clean_boot": true,
+   "icd_md5": "88cda2af6bf1469c7bd90bfa77e1baca",
+   "icd_version": "0.1.90",
+   "icd_in_path": true,
+   "glide3x_md5": "0fa2da0a996f4bb8bb10dd0522aed02f",
+   "glide2x_md5": "a0d0841a178acda0dfc200ef9e31f5db",
+   "kernel": {
+    "source": "versions.json",
+    "bound": "vcr-kmd",
+    "bound_from": "versions.json display_class",
+    "driver": "vcr-kmd Voodoo 5 6000 (open driver) 0.1.0.0",
+    "provider": "vcr-kmd (retro-agent voodoo-cleanroom)",
+    "inf": "oem6.inf",
+    "miniport_file": "vcrmp.sys",
+    "miniport_md5": "a47e964cbc51541f80111b8d58f0e2aa",
+    "display_file": "vcrdd.dll",
+    "display_md5": "f8364ee63bf1341166534e4190058760"
+   },
+   "game_md5": "b5cf3dd55e045aac6096ff97379d0cab",
+   "engine": "quake3.exe (retail 1.32c; game-local retrogl.dll = voodoo-cleanroom 0.1.90 over OUR h5 glide3x (system32) md5 0fa2da0a) [env FX_GLIDE_SWAPINTERVAL=0] [cvar r_ext_compressed_textures=1]",
+   "os_build": "Windows XP 5.1.2600 Service Pack 3",
+   "agent_ver": "1.103.0",
+   "cpu_mhz": "2004",
+   "driver_pkg": "vcr-kmd Voodoo 5 6000 (open driver)",
+   "driver_ver": "0.1.0.0",
+   "gl_renderer": "Mesa Glide v0.62 Voodoo5 6000 (tm)",
+   "stamp": "2026-12-15T18:45:03Z",
+   "csv": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/aa_rounds/passB_cfg7_4x/q3_800x32_tc/results.csv",
+   "round_json_fps": 59.0
+  },
+  {
+   "round": "B_passB_cfg7_4x",
+   "round_cfg": 7,
+   "name": "q3_1024x32_tc",
+   "title_key": "quake3:retrogl",
+   "title": "Quake III Arena",
+   "lane": "opengl-cleanroom-0.1.90",
+   "res": "1024x768",
+   "depth": 32,
+   "aa": "4x",
+   "aa_cfg": 7,
+   "driver_label": "cfg 7 \"Quad Chip, 4-Sample AA\"",
+   "fps": 41.8,
+   "status": "ok",
+   "notes": "",
+   "reported": true,
+   "excluded_because": null,
+   "granted_depth": 32,
+   "granted_depth_source": "the pixelformat column",
+   "vsync_off": true,
+   "aa_verified": "reg-readback-only",
+   "settings": [
+    "--cvar",
+    "r_ext_compressed_textures=1"
+   ],
+   "cold": null,
+   "round_clean_boot": true,
+   "icd_md5": "88cda2af6bf1469c7bd90bfa77e1baca",
+   "icd_version": "0.1.90",
+   "icd_in_path": true,
+   "glide3x_md5": "0fa2da0a996f4bb8bb10dd0522aed02f",
+   "glide2x_md5": "a0d0841a178acda0dfc200ef9e31f5db",
+   "kernel": {
+    "source": "versions.json",
+    "bound": "vcr-kmd",
+    "bound_from": "versions.json display_class",
+    "driver": "vcr-kmd Voodoo 5 6000 (open driver) 0.1.0.0",
+    "provider": "vcr-kmd (retro-agent voodoo-cleanroom)",
+    "inf": "oem6.inf",
+    "miniport_file": "vcrmp.sys",
+    "miniport_md5": "a47e964cbc51541f80111b8d58f0e2aa",
+    "display_file": "vcrdd.dll",
+    "display_md5": "f8364ee63bf1341166534e4190058760"
+   },
+   "game_md5": "b5cf3dd55e045aac6096ff97379d0cab",
+   "engine": "quake3.exe (retail 1.32c; game-local retrogl.dll = voodoo-cleanroom 0.1.90 over OUR h5 glide3x (system32) md5 0fa2da0a) [env FX_GLIDE_SWAPINTERVAL=0] [cvar r_ext_compressed_textures=1]",
+   "os_build": "Windows XP 5.1.2600 Service Pack 3",
+   "agent_ver": "1.103.0",
+   "cpu_mhz": "2004",
+   "driver_pkg": "vcr-kmd Voodoo 5 6000 (open driver)",
+   "driver_ver": "0.1.0.0",
+   "gl_renderer": "Mesa Glide v0.62 Voodoo5 6000 (tm)",
+   "stamp": "2026-12-15T18:45:55Z",
+   "csv": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/aa_rounds/passB_cfg7_4x/q3_1024x32_tc/results.csv",
+   "round_json_fps": 41.8
+  },
+  {
+   "round": "B_passB_cfg8_8x",
+   "round_cfg": 8,
+   "name": "q3_800x32_tc",
+   "title_key": "quake3:retrogl",
+   "title": "Quake III Arena",
+   "lane": "opengl-cleanroom-0.1.90",
+   "res": "800x600",
+   "depth": 32,
+   "aa": "8x",
+   "aa_cfg": 8,
+   "driver_label": "cfg 8 \"Quad Chip, 8-Sample AA\"",
+   "fps": 30.5,
+   "status": "ok",
+   "notes": "",
+   "reported": true,
+   "excluded_because": null,
+   "granted_depth": 32,
+   "granted_depth_source": "the pixelformat column",
+   "vsync_off": true,
+   "aa_verified": "reg-readback-only",
+   "settings": [
+    "--cvar",
+    "r_ext_compressed_textures=1"
+   ],
+   "cold": null,
+   "round_clean_boot": true,
+   "icd_md5": "88cda2af6bf1469c7bd90bfa77e1baca",
+   "icd_version": "0.1.90",
+   "icd_in_path": true,
+   "glide3x_md5": "0fa2da0a996f4bb8bb10dd0522aed02f",
+   "glide2x_md5": "a0d0841a178acda0dfc200ef9e31f5db",
+   "kernel": {
+    "source": "versions.json",
+    "bound": "vcr-kmd",
+    "bound_from": "versions.json display_class",
+    "driver": "vcr-kmd Voodoo 5 6000 (open driver) 0.1.0.0",
+    "provider": "vcr-kmd (retro-agent voodoo-cleanroom)",
+    "inf": "oem6.inf",
+    "miniport_file": "vcrmp.sys",
+    "miniport_md5": "a47e964cbc51541f80111b8d58f0e2aa",
+    "display_file": "vcrdd.dll",
+    "display_md5": "f8364ee63bf1341166534e4190058760"
+   },
+   "game_md5": "b5cf3dd55e045aac6096ff97379d0cab",
+   "engine": "quake3.exe (retail 1.32c; game-local retrogl.dll = voodoo-cleanroom 0.1.90 over OUR h5 glide3x (system32) md5 0fa2da0a) [env FX_GLIDE_SWAPINTERVAL=0] [cvar r_ext_compressed_textures=1]",
+   "os_build": "Windows XP 5.1.2600 Service Pack 3",
+   "agent_ver": "1.103.0",
+   "cpu_mhz": "2004",
+   "driver_pkg": "vcr-kmd Voodoo 5 6000 (open driver)",
+   "driver_ver": "0.1.0.0",
+   "gl_renderer": "Mesa Glide v0.62 Voodoo5 6000 (tm)",
+   "stamp": "2026-12-15T18:57:16Z",
+   "csv": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/aa_rounds/passB_cfg8_8x/q3_800x32_tc/results.csv",
+   "round_json_fps": 30.5
+  },
+  {
+   "round": "B_passB_cfg8_8x",
+   "round_cfg": 8,
+   "name": "q3_1024x32_tc",
+   "title_key": "quake3:retrogl",
+   "title": "Quake III Arena",
+   "lane": "opengl-cleanroom-0.1.90",
+   "res": "1024x768",
+   "depth": 32,
+   "aa": "8x",
+   "aa_cfg": 8,
+   "driver_label": "cfg 8 \"Quad Chip, 8-Sample AA\"",
+   "fps": 16.3,
+   "status": "ok",
+   "notes": "",
+   "reported": true,
+   "excluded_because": null,
+   "granted_depth": 32,
+   "granted_depth_source": "the pixelformat column",
+   "vsync_off": true,
+   "aa_verified": "reg-readback-only",
+   "settings": [
+    "--cvar",
+    "r_ext_compressed_textures=1"
+   ],
+   "cold": null,
+   "round_clean_boot": true,
+   "icd_md5": "88cda2af6bf1469c7bd90bfa77e1baca",
+   "icd_version": "0.1.90",
+   "icd_in_path": true,
+   "glide3x_md5": "0fa2da0a996f4bb8bb10dd0522aed02f",
+   "glide2x_md5": "a0d0841a178acda0dfc200ef9e31f5db",
+   "kernel": {
+    "source": "versions.json",
+    "bound": "vcr-kmd",
+    "bound_from": "versions.json display_class",
+    "driver": "vcr-kmd Voodoo 5 6000 (open driver) 0.1.0.0",
+    "provider": "vcr-kmd (retro-agent voodoo-cleanroom)",
+    "inf": "oem6.inf",
+    "miniport_file": "vcrmp.sys",
+    "miniport_md5": "a47e964cbc51541f80111b8d58f0e2aa",
+    "display_file": "vcrdd.dll",
+    "display_md5": "f8364ee63bf1341166534e4190058760"
+   },
+   "game_md5": "b5cf3dd55e045aac6096ff97379d0cab",
+   "engine": "quake3.exe (retail 1.32c; game-local retrogl.dll = voodoo-cleanroom 0.1.90 over OUR h5 glide3x (system32) md5 0fa2da0a) [env FX_GLIDE_SWAPINTERVAL=0] [cvar r_ext_compressed_textures=1]",
+   "os_build": "Windows XP 5.1.2600 Service Pack 3",
+   "agent_ver": "1.103.0",
+   "cpu_mhz": "2004",
+   "driver_pkg": "vcr-kmd Voodoo 5 6000 (open driver)",
+   "driver_ver": "0.1.0.0",
+   "gl_renderer": "Mesa Glide v0.62 Voodoo5 6000 (tm)",
+   "stamp": "2026-12-15T18:58:27Z",
+   "csv": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/aa_rounds/passB_cfg8_8x/q3_1024x32_tc/results.csv",
+   "round_json_fps": 16.3
+  }
+ ],
+ "measured": [
+  {
+   "title_key": "quake3:retrogl",
+   "title": "Quake III Arena",
+   "res": "800x600",
+   "depth": 32,
+   "aa": "none",
+   "fps": 144.0,
+   "n": 1,
+   "values": [
+    144.0
+   ],
+   "lanes": [
+    "opengl-cleanroom-0.1.90"
+   ],
+   "depth_note": null,
+   "flags": [],
+   "info": [],
+   "cold": []
+  },
+  {
+   "title_key": "quake3:retrogl",
+   "title": "Quake III Arena",
+   "res": "800x600",
+   "depth": 32,
+   "aa": "2x",
+   "fps": 118.5,
+   "n": 1,
+   "values": [
+    118.5
+   ],
+   "lanes": [
+    "opengl-cleanroom-0.1.90"
+   ],
+   "depth_note": null,
+   "flags": [],
+   "info": [],
+   "cold": []
+  },
+  {
+   "title_key": "quake3:retrogl",
+   "title": "Quake III Arena",
+   "res": "800x600",
+   "depth": 32,
+   "aa": "4x",
+   "fps": 59.0,
+   "n": 1,
+   "values": [
+    59.0
+   ],
+   "lanes": [
+    "opengl-cleanroom-0.1.90"
+   ],
+   "depth_note": null,
+   "flags": [],
+   "info": [],
+   "cold": []
+  },
+  {
+   "title_key": "quake3:retrogl",
+   "title": "Quake III Arena",
+   "res": "800x600",
+   "depth": 32,
+   "aa": "8x",
+   "fps": 30.5,
+   "n": 1,
+   "values": [
+    30.5
+   ],
+   "lanes": [
+    "opengl-cleanroom-0.1.90"
+   ],
+   "depth_note": null,
+   "flags": [],
+   "info": [],
+   "cold": []
+  },
+  {
+   "title_key": "quake3:retrogl",
+   "title": "Quake III Arena",
+   "res": "1024x768",
+   "depth": 32,
+   "aa": "none",
+   "fps": 134.0,
+   "n": 1,
+   "values": [
+    134.0
+   ],
+   "lanes": [
+    "opengl-cleanroom-0.1.90"
+   ],
+   "depth_note": null,
+   "flags": [],
+   "info": [],
+   "cold": []
+  },
+  {
+   "title_key": "quake3:retrogl",
+   "title": "Quake III Arena",
+   "res": "1024x768",
+   "depth": 32,
+   "aa": "2x",
+   "fps": 77.3,
+   "n": 1,
+   "values": [
+    77.3
+   ],
+   "lanes": [
+    "opengl-cleanroom-0.1.90"
+   ],
+   "depth_note": null,
+   "flags": [],
+   "info": [],
+   "cold": []
+  },
+  {
+   "title_key": "quake3:retrogl",
+   "title": "Quake III Arena",
+   "res": "1024x768",
+   "depth": 32,
+   "aa": "4x",
+   "fps": 41.8,
+   "n": 1,
+   "values": [
+    41.8
+   ],
+   "lanes": [
+    "opengl-cleanroom-0.1.90"
+   ],
+   "depth_note": null,
+   "flags": [],
+   "info": [],
+   "cold": []
+  },
+  {
+   "title_key": "quake3:retrogl",
+   "title": "Quake III Arena",
+   "res": "1024x768",
+   "depth": 32,
+   "aa": "8x",
+   "fps": 16.3,
+   "n": 1,
+   "values": [
+    16.3
+   ],
+   "lanes": [
+    "opengl-cleanroom-0.1.90"
+   ],
+   "depth_note": null,
+   "flags": [],
+   "info": [],
+   "cold": []
+  }
+ ],
+ "warmups": [
+  {
+   "round": "B_cfg5",
+   "name": "q3_warm",
+   "title_key": "quake3:retrogl",
+   "res": "1024x768",
+   "depth": 32,
+   "aa": "none",
+   "fps": 121.9,
+   "status": "ok",
+   "ok": true
+  },
+  {
+   "round": "B_passB_cfg6_2x",
+   "name": "q3_warm",
+   "title_key": "quake3:retrogl",
+   "res": "1024x768",
+   "depth": 32,
+   "aa": "2x",
+   "fps": 77.1,
+   "status": "ok",
+   "ok": true
+  },
+  {
+   "round": "B_passB_cfg7_4x",
+   "name": "q3_warm",
+   "title_key": "quake3:retrogl",
+   "res": "1024x768",
+   "depth": 32,
+   "aa": "4x",
+   "fps": 41.8,
+   "status": "ok",
+   "ok": true
+  },
+  {
+   "round": "B_passB_cfg8_8x",
+   "name": "q3_warm",
+   "title_key": "quake3:retrogl",
+   "res": "1024x768",
+   "depth": 32,
+   "aa": "8x",
+   "fps": 16.3,
+   "status": "ok",
+   "ok": true
+  }
+ ],
+ "unrecorded": [],
+ "aa_cost": [
+  {
+   "title_key": "quake3:retrogl",
+   "title": "Quake III Arena",
+   "res": "800x600",
+   "depth": 32,
+   "aa": "2x",
+   "fps": 118.5,
+   "noaa_fps": 144.0,
+   "ratio": 0.8229166666666666,
+   "retained_pct": 82.29166666666666,
+   "retained_text": "82.3%",
+   "cost_pct": 17.708333333333343,
+   "flag": null,
+   "why": null,
+   "notes": [],
+   "aa_evidence": "it costs 17.7% against the no-AA cell of the same stack",
+   "aa_unproven": null
+  },
+  {
+   "title_key": "quake3:retrogl",
+   "title": "Quake III Arena",
+   "res": "800x600",
+   "depth": 32,
+   "aa": "4x",
+   "fps": 59.0,
+   "noaa_fps": 144.0,
+   "ratio": 0.4097222222222222,
+   "retained_pct": 40.97222222222222,
+   "retained_text": "41.0%",
+   "cost_pct": 59.02777777777778,
+   "flag": null,
+   "why": null,
+   "notes": [],
+   "aa_evidence": "it costs 59.0% against the no-AA cell of the same stack",
+   "aa_unproven": null
+  },
+  {
+   "title_key": "quake3:retrogl",
+   "title": "Quake III Arena",
+   "res": "800x600",
+   "depth": 32,
+   "aa": "8x",
+   "fps": 30.5,
+   "noaa_fps": 144.0,
+   "ratio": 0.21180555555555555,
+   "retained_pct": 21.180555555555554,
+   "retained_text": "21.2%",
+   "cost_pct": 78.81944444444444,
+   "flag": null,
+   "why": null,
+   "notes": [],
+   "aa_evidence": "it costs 78.8% against the no-AA cell of the same stack",
+   "aa_unproven": null
+  },
+  {
+   "title_key": "quake3:retrogl",
+   "title": "Quake III Arena",
+   "res": "1024x768",
+   "depth": 32,
+   "aa": "2x",
+   "fps": 77.3,
+   "noaa_fps": 134.0,
+   "ratio": 0.576865671641791,
+   "retained_pct": 57.6865671641791,
+   "retained_text": "57.7%",
+   "cost_pct": 42.3134328358209,
+   "flag": null,
+   "why": null,
+   "notes": [],
+   "aa_evidence": "it costs 42.3% against the no-AA cell of the same stack",
+   "aa_unproven": null
+  },
+  {
+   "title_key": "quake3:retrogl",
+   "title": "Quake III Arena",
+   "res": "1024x768",
+   "depth": 32,
+   "aa": "4x",
+   "fps": 41.8,
+   "noaa_fps": 134.0,
+   "ratio": 0.3119402985074627,
+   "retained_pct": 31.19402985074627,
+   "retained_text": "31.2%",
+   "cost_pct": 68.80597014925374,
+   "flag": null,
+   "why": null,
+   "notes": [],
+   "aa_evidence": "it costs 68.8% against the no-AA cell of the same stack",
+   "aa_unproven": null
+  },
+  {
+   "title_key": "quake3:retrogl",
+   "title": "Quake III Arena",
+   "res": "1024x768",
+   "depth": 32,
+   "aa": "8x",
+   "fps": 16.3,
+   "noaa_fps": 134.0,
+   "ratio": 0.12164179104477613,
+   "retained_pct": 12.164179104477613,
+   "retained_text": "12.2%",
+   "cost_pct": 87.83582089552239,
+   "flag": null,
+   "why": null,
+   "notes": [],
+   "aa_evidence": "it costs 87.8% against the no-AA cell of the same stack",
+   "aa_unproven": null
+  }
+ ],
+ "vs_published": [
+  {
+   "title_key": "quake3:retrogl",
+   "title": "Quake III Arena",
+   "published_title": "Quake III Arena",
+   "res": "800x600",
+   "depth": 32,
+   "aa": "none",
+   "ours": 144.0,
+   "ours_n": 1,
+   "published_res": "800x600",
+   "published_depth": "32",
+   "published_fsaa": "0",
+   "published_cell_label": {
+    "res": "800x600",
+    "depth": "32",
+    "fsaa": "0"
+   },
+   "matched_on_correction": false,
+   "cell_params_match": true,
+   "same_demo_reference": "yes",
+   "like_for_like_cell": true,
+   "flags": [],
+   "like_for_like": {
+    "value": 141.8,
+    "src": "X86",
+    "srcname": "x86-secret - Retro-test: Voodoo 5 6000",
+    "url": "http://www.x86-secret.com/articles/divers/v5-6000/v56kgb-7.htm",
+    "cpu": "Athlon XP 2800+ Barton @ 2142 MHz",
+    "cpu_class": "comparable",
+    "cpu_mhz": 2142,
+    "card_mhz": 166,
+    "driver": "Amigamerlin 3.1 R6 + MesaFX 6.2.0.2",
+    "api": "OpenGL",
+    "test": "timedemo four",
+    "settings": "no FSAA; all options max",
+    "date": "2005-05-23",
+    "fact_check": "confirmed/corrected",
+    "demo": "same demo (four)",
+    "same_demo": "yes",
+    "cpu_flag": "fair: comparable CPU",
+    "ids": [
+     53,
+     192,
+     327
+    ],
+    "cell_label": {
+     "res": "800x600",
+     "depth": "32",
+     "fsaa": "0"
+    },
+    "effective": {
+     "res": "800x600",
+     "depth": "32",
+     "fsaa": "0"
+    },
+    "correction": null
+   },
+   "primary": {
+    "value": 141.8,
+    "src": "X86",
+    "srcname": "x86-secret - Retro-test: Voodoo 5 6000",
+    "url": "http://www.x86-secret.com/articles/divers/v5-6000/v56kgb-7.htm",
+    "cpu": "Athlon XP 2800+ Barton @ 2142 MHz",
+    "cpu_class": "comparable",
+    "cpu_mhz": 2142,
+    "card_mhz": 166,
+    "driver": "Amigamerlin 3.1 R6 + MesaFX 6.2.0.2",
+    "api": "OpenGL",
+    "test": "timedemo four",
+    "settings": "no FSAA; all options max",
+    "date": "2005-05-23",
+    "fact_check": "confirmed/corrected",
+    "demo": "same demo (four)",
+    "same_demo": "yes",
+    "cpu_flag": "fair: comparable CPU",
+    "ids": [
+     53,
+     192,
+     327
+    ],
+    "cell_label": {
+     "res": "800x600",
+     "depth": "32",
+     "fsaa": "0"
+    },
+    "effective": {
+     "res": "800x600",
+     "depth": "32",
+     "fsaa": "0"
+    },
+    "correction": null
+   },
+   "best": {
+    "value": 197.0,
+    "src": "ML21",
+    "srcname": "ModLabs.net - Return of the King! zx-c64 Voodoo 5 6000 Review",
+    "url": "https://www.modlabs.net/page/return-of-the-king-zx-c64-voodoo-5-6000-review",
+    "cpu": "AMD Phenom II X4 980 BE @ 3.7 GHz",
+    "cpu_class": "much-faster",
+    "cpu_mhz": 3700,
+    "card_mhz": 166,
+    "driver": "Raziel64 Evolution 1.01.16 (+3dfx Tools 1.00.09)",
+    "api": "OpenGL",
+    "test": "Q3A v1.11 demo1",
+    "settings": "no AA; max in-game quality",
+    "date": "2021",
+    "fact_check": "confirmed",
+    "demo": "different (Q3 1.11 demo1)",
+    "same_demo": "no",
+    "cpu_flag": "stretch: shape unknown on a faster host; PCI card, Windows ME",
+    "ids": [
+     210,
+     415,
+     572
+    ],
+    "cell_label": {
+     "res": "800x600",
+     "depth": "32",
+     "fsaa": "0"
+    },
+    "effective": {
+     "res": "800x600",
+     "depth": "32",
+     "fsaa": "0"
+    },
+    "correction": null
+   },
+   "delta_pct": {
+    "like_for_like": 1.551480959097312,
+    "primary": 1.551480959097312,
+    "best": -26.903553299492383
+   },
+   "delta_text": {
+    "like_for_like": "ahead +1.6%",
+    "primary": "ahead +1.6%",
+    "best": "behind -26.9%"
+   },
+   "verdict": "ahead X86 141.8 (+1.6%) [like-for-like, fair target; demo: same demo (four); CPU comparable]; behind ML21 197 (-26.9%) [best credible; demo: different (Q3 1.11 demo1); CPU much-faster]"
+  },
+  {
+   "title_key": "quake3:retrogl",
+   "title": "Quake III Arena",
+   "published_title": "Quake III Arena",
+   "res": "800x600",
+   "depth": 32,
+   "aa": "2x",
+   "ours": 118.5,
+   "ours_n": 1,
+   "published_res": "800x600",
+   "published_depth": "32",
+   "published_fsaa": "2",
+   "published_cell_label": {
+    "res": "800x600",
+    "depth": "32",
+    "fsaa": "2"
+   },
+   "matched_on_correction": false,
+   "cell_params_match": true,
+   "same_demo_reference": "yes",
+   "like_for_like_cell": true,
+   "flags": [],
+   "like_for_like": {
+    "value": 99.6,
+    "src": "X86",
+    "srcname": "x86-secret - Retro-test: Voodoo 5 6000",
+    "url": "http://www.x86-secret.com/articles/divers/v5-6000/v56kgb-7.htm",
+    "cpu": "Athlon XP 2800+ Barton @ 2142 MHz",
+    "cpu_class": "comparable",
+    "cpu_mhz": 2142,
+    "card_mhz": 166,
+    "driver": "Amigamerlin 3.1 R6 + MesaFX 6.2.0.2",
+    "api": "OpenGL",
+    "test": "timedemo four",
+    "settings": "FSAA 2x; all options max",
+    "date": "2005-05-23",
+    "fact_check": "confirmed/corrected",
+    "demo": "same demo (four)",
+    "same_demo": "yes",
+    "cpu_flag": "fair: comparable CPU",
+    "ids": [
+     57,
+     196,
+     328
+    ],
+    "cell_label": {
+     "res": "800x600",
+     "depth": "32",
+     "fsaa": "2"
+    },
+    "effective": {
+     "res": "800x600",
+     "depth": "32",
+     "fsaa": "2"
+    },
+    "correction": null
+   },
+   "primary": {
+    "value": 99.6,
+    "src": "X86",
+    "srcname": "x86-secret - Retro-test: Voodoo 5 6000",
+    "url": "http://www.x86-secret.com/articles/divers/v5-6000/v56kgb-7.htm",
+    "cpu": "Athlon XP 2800+ Barton @ 2142 MHz",
+    "cpu_class": "comparable",
+    "cpu_mhz": 2142,
+    "card_mhz": 166,
+    "driver": "Amigamerlin 3.1 R6 + MesaFX 6.2.0.2",
+    "api": "OpenGL",
+    "test": "timedemo four",
+    "settings": "FSAA 2x; all options max",
+    "date": "2005-05-23",
+    "fact_check": "confirmed/corrected",
+    "demo": "same demo (four)",
+    "same_demo": "yes",
+    "cpu_flag": "fair: comparable CPU",
+    "ids": [
+     57,
+     196,
+     328
+    ],
+    "cell_label": {
+     "res": "800x600",
+     "depth": "32",
+     "fsaa": "2"
+    },
+    "effective": {
+     "res": "800x600",
+     "depth": "32",
+     "fsaa": "2"
+    },
+    "correction": null
+   },
+   "best": {
+    "value": 111.0,
+    "src": "ML21",
+    "srcname": "ModLabs.net - Return of the King! zx-c64 Voodoo 5 6000 Review",
+    "url": "https://www.modlabs.net/page/return-of-the-king-zx-c64-voodoo-5-6000-review",
+    "cpu": "AMD Phenom II X4 980 BE @ 3.7 GHz",
+    "cpu_class": "much-faster",
+    "cpu_mhz": 3700,
+    "card_mhz": 166,
+    "driver": "Raziel64 1.01.16",
+    "api": "OpenGL",
+    "test": "Q3A v1.11 demo1",
+    "settings": "2x AA; max quality",
+    "date": "2021",
+    "fact_check": "confirmed",
+    "demo": "different (Q3 1.11 demo1)",
+    "same_demo": "no",
+    "cpu_flag": "stretch: shape unknown on a faster host; PCI card, Windows ME",
+    "ids": [
+     213,
+     418,
+     578
+    ],
+    "cell_label": {
+     "res": "800x600",
+     "depth": "32",
+     "fsaa": "2"
+    },
+    "effective": {
+     "res": "800x600",
+     "depth": "32",
+     "fsaa": "2"
+    },
+    "correction": null
+   },
+   "delta_pct": {
+    "like_for_like": 18.975903614457838,
+    "primary": 18.975903614457838,
+    "best": 6.756756756756757
+   },
+   "delta_text": {
+    "like_for_like": "ahead +19.0%",
+    "primary": "ahead +19.0%",
+    "best": "ahead +6.8%"
+   },
+   "verdict": "ahead X86 99.6 (+19.0%) [like-for-like, fair target; demo: same demo (four); CPU comparable]; ahead ML21 111 (+6.8%) [best credible; demo: different (Q3 1.11 demo1); CPU much-faster]"
+  },
+  {
+   "title_key": "quake3:retrogl",
+   "title": "Quake III Arena",
+   "published_title": "Quake III Arena",
+   "res": "800x600",
+   "depth": 32,
+   "aa": "4x",
+   "ours": 59.0,
+   "ours_n": 1,
+   "published_res": "800x600",
+   "published_depth": "32",
+   "published_fsaa": "4",
+   "published_cell_label": {
+    "res": "800x600",
+    "depth": "32",
+    "fsaa": "4"
+   },
+   "matched_on_correction": false,
+   "cell_params_match": true,
+   "same_demo_reference": "yes",
+   "like_for_like_cell": true,
+   "flags": [],
+   "like_for_like": {
+    "value": 54.6,
+    "src": "X86",
+    "srcname": "x86-secret - Retro-test: Voodoo 5 6000",
+    "url": "http://www.x86-secret.com/articles/divers/v5-6000/v56kgb-7.htm",
+    "cpu": "Athlon XP 2800+ Barton @ 2142 MHz",
+    "cpu_class": "comparable",
+    "cpu_mhz": 2142,
+    "card_mhz": 166,
+    "driver": "Amigamerlin 3.1 R6 + MesaFX 6.2.0.2",
+    "api": "OpenGL",
+    "test": "timedemo four",
+    "settings": "FSAA 4x; all options max",
+    "date": "2005-05-23",
+    "fact_check": "confirmed/corrected",
+    "demo": "same demo (four)",
+    "same_demo": "yes",
+    "cpu_flag": "fair: comparable CPU",
+    "ids": [
+     61,
+     200,
+     329
+    ],
+    "cell_label": {
+     "res": "800x600",
+     "depth": "32",
+     "fsaa": "4"
+    },
+    "effective": {
+     "res": "800x600",
+     "depth": "32",
+     "fsaa": "4"
+    },
+    "correction": null
+   },
+   "primary": {
+    "value": 56.6,
+    "src": "VE",
+    "srcname": "VoodooExtreme - Voodoo 5 6000 Preview",
+    "url": "https://web.archive.org/web/20010124092900/http://www.voodooextreme.com/hw/previews/v5_6000/5.html",
+    "cpu": "Pentium III 800 (dual-P3 box, Win98 uses one CPU)",
+    "cpu_class": "much-slower",
+    "cpu_mhz": 800,
+    "card_mhz": 166,
+    "driver": "3dfx V5-6000 reference drivers (pre-release)",
+    "api": "OpenGL",
+    "test": "timedemo (demo not named)",
+    "settings": "FSAA 4x; same Custom high settings",
+    "date": "2000-12-06",
+    "fact_check": "confirmed",
+    "demo": "demo not named / different",
+    "same_demo": "no",
+    "cpu_flag": "should be beatable: slower host",
+    "ids": [
+     4
+    ],
+    "cell_label": {
+     "res": "800x600",
+     "depth": "32",
+     "fsaa": "4"
+    },
+    "effective": {
+     "res": "800x600",
+     "depth": "32",
+     "fsaa": "4"
+    },
+    "correction": null
+   },
+   "best": {
+    "value": 63.0,
+    "src": "ML21",
+    "srcname": "ModLabs.net - Return of the King! zx-c64 Voodoo 5 6000 Review",
+    "url": "https://www.modlabs.net/page/return-of-the-king-zx-c64-voodoo-5-6000-review",
+    "cpu": "AMD Phenom II X4 980 BE @ 3.7 GHz",
+    "cpu_class": "much-faster",
+    "cpu_mhz": 3700,
+    "card_mhz": 166,
+    "driver": "Raziel64 1.01.16",
+    "api": "OpenGL",
+    "test": "Q3A v1.11 demo1",
+    "settings": "4x AA; max quality",
+    "date": "2021",
+    "fact_check": "confirmed",
+    "demo": "different (Q3 1.11 demo1)",
+    "same_demo": "no",
+    "cpu_flag": "stretch: shape unknown on a faster host; PCI card, Windows ME",
+    "ids": [
+     216,
+     421,
+     584
+    ],
+    "cell_label": {
+     "res": "800x600",
+     "depth": "32",
+     "fsaa": "4"
+    },
+    "effective": {
+     "res": "800x600",
+     "depth": "32",
+     "fsaa": "4"
+    },
+    "correction": null
+   },
+   "delta_pct": {
+    "like_for_like": 8.058608058608057,
+    "primary": 4.240282685512365,
+    "best": -6.349206349206349
+   },
+   "delta_text": {
+    "like_for_like": "ahead +8.1%",
+    "primary": "ahead +4.2%",
+    "best": "behind -6.3%"
+   },
+   "verdict": "ahead X86 54.6 (+8.1%) [like-for-like; demo: same demo (four); CPU comparable]; ahead VE 56.6 (+4.2%) [fair target; demo: demo not named / different; CPU much-slower]; behind ML21 63 (-6.3%) [best credible; demo: different (Q3 1.11 demo1); CPU much-faster]"
+  },
+  {
+   "title_key": "quake3:retrogl",
+   "title": "Quake III Arena",
+   "published_title": "Quake III Arena",
+   "res": "800x600",
+   "depth": 32,
+   "aa": "8x",
+   "ours": 30.5,
+   "ours_n": 1,
+   "published_res": "800x600",
+   "published_depth": "32",
+   "published_fsaa": "8",
+   "published_cell_label": {
+    "res": "800x600",
+    "depth": "32",
+    "fsaa": "8"
+   },
+   "matched_on_correction": false,
+   "cell_params_match": true,
+   "same_demo_reference": "yes",
+   "like_for_like_cell": true,
+   "flags": [],
+   "like_for_like": {
+    "value": 27.8,
+    "src": "X86",
+    "srcname": "x86-secret - Retro-test: Voodoo 5 6000",
+    "url": "http://www.x86-secret.com/articles/divers/v5-6000/v56kgb-7.htm",
+    "cpu": "Athlon XP 2800+ Barton @ 2142 MHz",
+    "cpu_class": "comparable",
+    "cpu_mhz": 2142,
+    "card_mhz": 166,
+    "driver": "Amigamerlin 3.1 R6 + MesaFX 6.2.0.2",
+    "api": "OpenGL",
+    "test": "timedemo four",
+    "settings": "FSAA 8x; all options max",
+    "date": "2005-05-23",
+    "fact_check": "confirmed/corrected",
+    "demo": "same demo (four)",
+    "same_demo": "yes",
+    "cpu_flag": "fair: comparable CPU",
+    "ids": [
+     65,
+     204,
+     330
+    ],
+    "cell_label": {
+     "res": "800x600",
+     "depth": "32",
+     "fsaa": "8"
+    },
+    "effective": {
+     "res": "800x600",
+     "depth": "32",
+     "fsaa": "8"
+    },
+    "correction": null
+   },
+   "primary": {
+    "value": 27.8,
+    "src": "X86",
+    "srcname": "x86-secret - Retro-test: Voodoo 5 6000",
+    "url": "http://www.x86-secret.com/articles/divers/v5-6000/v56kgb-7.htm",
+    "cpu": "Athlon XP 2800+ Barton @ 2142 MHz",
+    "cpu_class": "comparable",
+    "cpu_mhz": 2142,
+    "card_mhz": 166,
+    "driver": "Amigamerlin 3.1 R6 + MesaFX 6.2.0.2",
+    "api": "OpenGL",
+    "test": "timedemo four",
+    "settings": "FSAA 8x; all options max",
+    "date": "2005-05-23",
+    "fact_check": "confirmed/corrected",
+    "demo": "same demo (four)",
+    "same_demo": "yes",
+    "cpu_flag": "fair: comparable CPU",
+    "ids": [
+     65,
+     204,
+     330
+    ],
+    "cell_label": {
+     "res": "800x600",
+     "depth": "32",
+     "fsaa": "8"
+    },
+    "effective": {
+     "res": "800x600",
+     "depth": "32",
+     "fsaa": "8"
+    },
+    "correction": null
+   },
+   "best": {
+    "value": 31.0,
+    "src": "ML21",
+    "srcname": "ModLabs.net - Return of the King! zx-c64 Voodoo 5 6000 Review",
+    "url": "https://www.modlabs.net/page/return-of-the-king-zx-c64-voodoo-5-6000-review",
+    "cpu": "AMD Phenom II X4 980 BE @ 3.7 GHz",
+    "cpu_class": "much-faster",
+    "cpu_mhz": 3700,
+    "card_mhz": 166,
+    "driver": "Raziel64 1.01.16",
+    "api": "OpenGL",
+    "test": "Q3A v1.11 demo1",
+    "settings": "8x AA; max quality",
+    "date": "2021",
+    "fact_check": "confirmed",
+    "demo": "different (Q3 1.11 demo1)",
+    "same_demo": "no",
+    "cpu_flag": "stretch: shape unknown on a faster host; PCI card, Windows ME",
+    "ids": [
+     219,
+     424,
+     589
+    ],
+    "cell_label": {
+     "res": "800x600",
+     "depth": "32",
+     "fsaa": "8"
+    },
+    "effective": {
+     "res": "800x600",
+     "depth": "32",
+     "fsaa": "8"
+    },
+    "correction": null
+   },
+   "delta_pct": {
+    "like_for_like": 9.712230215827335,
+    "primary": 9.712230215827335,
+    "best": -1.6129032258064515
+   },
+   "delta_text": {
+    "like_for_like": "ahead +9.7%",
+    "primary": "ahead +9.7%",
+    "best": "behind -1.6%"
+   },
+   "verdict": "ahead X86 27.8 (+9.7%) [like-for-like, fair target; demo: same demo (four); CPU comparable]; behind ML21 31 (-1.6%) [best credible; demo: different (Q3 1.11 demo1); CPU much-faster]"
+  },
+  {
+   "title_key": "quake3:retrogl",
+   "title": "Quake III Arena",
+   "published_title": "Quake III Arena",
+   "res": "1024x768",
+   "depth": 32,
+   "aa": "none",
+   "ours": 134.0,
+   "ours_n": 1,
+   "published_res": "1024x768",
+   "published_depth": "32",
+   "published_fsaa": "0",
+   "published_cell_label": {
+    "res": "1024x768",
+    "depth": "32",
+    "fsaa": "0"
+   },
+   "matched_on_correction": false,
+   "cell_params_match": true,
+   "same_demo_reference": "yes",
+   "like_for_like_cell": true,
+   "flags": [],
+   "like_for_like": {
+    "value": 130.3,
+    "src": "X86",
+    "srcname": "x86-secret - Retro-test: Voodoo 5 6000",
+    "url": "http://www.x86-secret.com/articles/divers/v5-6000/v56kgb-7.htm",
+    "cpu": "Athlon XP 2800+ Barton @ 2142 MHz",
+    "cpu_class": "comparable",
+    "cpu_mhz": 2142,
+    "card_mhz": 166,
+    "driver": "Amigamerlin 3.1 R6 + MesaFX 6.2.0.2",
+    "api": "OpenGL",
+    "test": "timedemo four",
+    "settings": "no FSAA; all options max",
+    "date": "2005-05-23",
+    "fact_check": "confirmed/corrected",
+    "demo": "same demo (four)",
+    "same_demo": "yes",
+    "cpu_flag": "fair: comparable CPU",
+    "ids": [
+     54,
+     193,
+     331
+    ],
+    "cell_label": {
+     "res": "1024x768",
+     "depth": "32",
+     "fsaa": "0"
+    },
+    "effective": {
+     "res": "1024x768",
+     "depth": "32",
+     "fsaa": "0"
+    },
+    "correction": null
+   },
+   "primary": {
+    "value": 144.0,
+    "src": "RG",
+    "srcname": "Voodoo 5 6000 Resource Group benchmarks (3dfx-interactive.com)",
+    "url": "https://web.archive.org/web/20031005041502/http://www.3dfx-interactive.com/voodoo5-6000/benchmarks.html",
+    "cpu": "AMD Athlon XP 1600+",
+    "cpu_class": "slower",
+    "cpu_mhz": 1400,
+    "card_mhz": 166,
+    "driver": "leaked Voodoo5 6000 reference drivers",
+    "api": "OpenGL",
+    "test": "'Timedemo 1'",
+    "settings": "no FSAA, vsync OFF, Max Details/Quality",
+    "date": "2002 (page (c) 2002; archived 2003-10-05)",
+    "fact_check": "confirmed",
+    "demo": "demo not named / different",
+    "same_demo": "no",
+    "cpu_flag": "should be beatable: slower host",
+    "ids": [
+     24
+    ],
+    "cell_label": {
+     "res": "1024x768",
+     "depth": "32",
+     "fsaa": "0"
+    },
+    "effective": {
+     "res": "1024x768",
+     "depth": "32",
+     "fsaa": "0"
+    },
+    "correction": null
+   },
+   "best": {
+    "value": 160.0,
+    "src": "DGv",
+    "srcname": "The Dodge Garage V6K benchmark brawl",
+    "url": "http://www.thedodgegarage.com/3dfx/bench_v6k.htm",
+    "cpu": "Athlon XP Barton 3000+",
+    "cpu_class": "faster",
+    "cpu_mhz": 2167,
+    "card_mhz": 183,
+    "driver": "Metabyte Wicked3D GL",
+    "api": "OpenGL (WickedGL)",
+    "test": "timedemo 1, the only demo supplied",
+    "settings": "OVERCLOCKED 183 MHz + Metabyte Wicked3D GL driver; no AA",
+    "date": "c.2005",
+    "fact_check": "confirmed",
+    "demo": "probably four (inferred)",
+    "same_demo": "inferred",
+    "cpu_flag": "stretch: shape unknown on a faster host; card at 183 MHz (x1.10 our 166.8 on fill-bound work)",
+    "ids": [
+     392
+    ],
+    "cell_label": {
+     "res": "1024x768",
+     "depth": "32",
+     "fsaa": "0"
+    },
+    "effective": {
+     "res": "1024x768",
+     "depth": "32",
+     "fsaa": "0"
+    },
+    "correction": null
+   },
+   "delta_pct": {
+    "like_for_like": 2.839600920951641,
+    "primary": -6.944444444444445,
+    "best": -16.25
+   },
+   "delta_text": {
+    "like_for_like": "ahead +2.8%",
+    "primary": "behind -6.9%",
+    "best": "behind -16.2%"
+   },
+   "verdict": "ahead X86 130.3 (+2.8%) [like-for-like; demo: same demo (four); CPU comparable]; behind RG 144 (-6.9%) [fair target; demo: demo not named / different; CPU slower]; behind DGv 160 (-16.2%) [best credible; demo: probably four (inferred); CPU faster]"
+  },
+  {
+   "title_key": "quake3:retrogl",
+   "title": "Quake III Arena",
+   "published_title": "Quake III Arena",
+   "res": "1024x768",
+   "depth": 32,
+   "aa": "none",
+   "ours": 134.0,
+   "ours_n": 1,
+   "published_res": "1024x768",
+   "published_depth": "n/s",
+   "published_fsaa": "0",
+   "published_cell_label": {
+    "res": "1024x768",
+    "depth": "n/s",
+    "fsaa": "0"
+   },
+   "matched_on_correction": false,
+   "cell_params_match": false,
+   "same_demo_reference": "no",
+   "like_for_like_cell": false,
+   "flags": [
+    "the published colour depth is not stated (n/s)"
+   ],
+   "like_for_like": null,
+   "primary": {
+    "value": 90.0,
+    "src": "FS",
+    "srcname": "FiringSquad - Comdex '00 Report Part 3",
+    "url": "https://web.archive.org/web/20010611165740/http://firingsquad.gamers.com/features/2000comdexpart3/page6.asp",
+    "cpu": "Pentium III 800E (3dfx/Quantum3D demo system)",
+    "cpu_class": "much-slower",
+    "cpu_mhz": 800,
+    "card_mhz": 166,
+    "driver": "3dfx pre-release (not stated)",
+    "api": "OpenGL",
+    "test": "timedemo (not named), 3dfx Comdex suite",
+    "settings": "no FSAA; 'All tests are in High Quality'",
+    "date": "2000-11-22",
+    "fact_check": "confirmed",
+    "demo": "demo not named / different",
+    "same_demo": "no",
+    "cpu_flag": "should be beatable: slower host",
+    "ids": [
+     19
+    ],
+    "cell_label": {
+     "res": "1024x768",
+     "depth": "n/s",
+     "fsaa": "0"
+    },
+    "effective": {
+     "res": "1024x768",
+     "depth": "n/s",
+     "fsaa": "0"
+    },
+    "correction": null
+   },
+   "best": {
+    "value": 90.0,
+    "src": "FS",
+    "srcname": "FiringSquad - Comdex '00 Report Part 3",
+    "url": "https://web.archive.org/web/20010611165740/http://firingsquad.gamers.com/features/2000comdexpart3/page6.asp",
+    "cpu": "Pentium III 800E (3dfx/Quantum3D demo system)",
+    "cpu_class": "much-slower",
+    "cpu_mhz": 800,
+    "card_mhz": 166,
+    "driver": "3dfx pre-release (not stated)",
+    "api": "OpenGL",
+    "test": "timedemo (not named), 3dfx Comdex suite",
+    "settings": "no FSAA; 'All tests are in High Quality'",
+    "date": "2000-11-22",
+    "fact_check": "confirmed",
+    "demo": "demo not named / different",
+    "same_demo": "no",
+    "cpu_flag": "should be beatable: slower host",
+    "ids": [
+     19
+    ],
+    "cell_label": {
+     "res": "1024x768",
+     "depth": "n/s",
+     "fsaa": "0"
+    },
+    "effective": {
+     "res": "1024x768",
+     "depth": "n/s",
+     "fsaa": "0"
+    },
+    "correction": null
+   },
+   "delta_pct": {
+    "like_for_like": null,
+    "primary": 48.888888888888886,
+    "best": 48.888888888888886
+   },
+   "delta_text": {
+    "like_for_like": null,
+    "primary": "ahead +48.9%",
+    "best": "ahead +48.9%"
+   },
+   "verdict": "NOT LIKE-FOR-LIKE (the published colour depth is not stated (n/s)): ahead FS 90 (+48.9%) [fair target, best credible; demo: demo not named / different; CPU much-slower]"
+  },
+  {
+   "title_key": "quake3:retrogl",
+   "title": "Quake III Arena",
+   "published_title": "Quake III Arena",
+   "res": "1024x768",
+   "depth": 32,
+   "aa": "2x",
+   "ours": 77.3,
+   "ours_n": 1,
+   "published_res": "1024x768",
+   "published_depth": "32",
+   "published_fsaa": "2",
+   "published_cell_label": {
+    "res": "1024x768",
+    "depth": "32",
+    "fsaa": "2"
+   },
+   "matched_on_correction": false,
+   "cell_params_match": true,
+   "same_demo_reference": "yes",
+   "like_for_like_cell": true,
+   "flags": [],
+   "like_for_like": {
+    "value": 66.6,
+    "src": "X86",
+    "srcname": "x86-secret - Retro-test: Voodoo 5 6000",
+    "url": "http://www.x86-secret.com/articles/divers/v5-6000/v56kgb-7.htm",
+    "cpu": "Athlon XP 2800+ Barton @ 2142 MHz",
+    "cpu_class": "comparable",
+    "cpu_mhz": 2142,
+    "card_mhz": 166,
+    "driver": "Amigamerlin 3.1 R6 + MesaFX 6.2.0.2",
+    "api": "OpenGL",
+    "test": "timedemo four",
+    "settings": "FSAA 2x; all options max",
+    "date": "2005-05-23",
+    "fact_check": "confirmed/corrected",
+    "demo": "same demo (four)",
+    "same_demo": "yes",
+    "cpu_flag": "fair: comparable CPU",
+    "ids": [
+     58,
+     197,
+     332
+    ],
+    "cell_label": {
+     "res": "1024x768",
+     "depth": "32",
+     "fsaa": "2"
+    },
+    "effective": {
+     "res": "1024x768",
+     "depth": "32",
+     "fsaa": "2"
+    },
+    "correction": null
+   },
+   "primary": {
+    "value": 70.0,
+    "src": "DG21",
+    "srcname": "The Dodge Garage 21-card shootout",
+    "url": "http://www.thedodgegarage.com/3dfx/bench.htm",
+    "cpu": "Celeron 1000MHz",
+    "cpu_class": "much-slower",
+    "cpu_mhz": 1000,
+    "card_mhz": 166,
+    "driver": "last available 3dfx driver",
+    "api": "OpenGL",
+    "test": "not stated",
+    "settings": "2x FSAA",
+    "date": null,
+    "fact_check": "confirmed",
+    "demo": "demo not named / different",
+    "same_demo": "no",
+    "cpu_flag": "should be beatable: slower host",
+    "ids": [
+     410
+    ],
+    "cell_label": {
+     "res": "1024x768",
+     "depth": "32",
+     "fsaa": "2"
+    },
+    "effective": {
+     "res": "1024x768",
+     "depth": "32",
+     "fsaa": "2"
+    },
+    "correction": null
+   },
+   "best": {
+    "value": 85.0,
+    "src": "DGv",
+    "srcname": "The Dodge Garage V6K benchmark brawl",
+    "url": "http://www.thedodgegarage.com/3dfx/bench_v6k.htm",
+    "cpu": "Athlon XP Barton 3000+",
+    "cpu_class": "faster",
+    "cpu_mhz": 2167,
+    "card_mhz": 183,
+    "driver": "Metabyte Wicked3D GL",
+    "api": "OpenGL (WickedGL)",
+    "test": "timedemo 1, the only demo supplied",
+    "settings": "OVERCLOCKED 183 MHz + Wicked3D GL; 2x FSAA",
+    "date": "c.2005",
+    "fact_check": "confirmed",
+    "demo": "probably four (inferred)",
+    "same_demo": "inferred",
+    "cpu_flag": "stretch: shape unknown on a faster host; card at 183 MHz (x1.10 our 166.8 on fill-bound work)",
+    "ids": [
+     393
+    ],
+    "cell_label": {
+     "res": "1024x768",
+     "depth": "32",
+     "fsaa": "2"
+    },
+    "effective": {
+     "res": "1024x768",
+     "depth": "32",
+     "fsaa": "2"
+    },
+    "correction": null
+   },
+   "delta_pct": {
+    "like_for_like": 16.06606606606607,
+    "primary": 10.428571428571425,
+    "best": -9.058823529411768
+   },
+   "delta_text": {
+    "like_for_like": "ahead +16.1%",
+    "primary": "ahead +10.4%",
+    "best": "behind -9.1%"
+   },
+   "verdict": "ahead X86 66.6 (+16.1%) [like-for-like; demo: same demo (four); CPU comparable]; ahead DG21 70 (+10.4%) [fair target; demo: demo not named / different; CPU much-slower]; behind DGv 85 (-9.1%) [best credible; demo: probably four (inferred); CPU faster]"
+  },
+  {
+   "title_key": "quake3:retrogl",
+   "title": "Quake III Arena",
+   "published_title": "Quake III Arena",
+   "res": "1024x768",
+   "depth": 32,
+   "aa": "2x",
+   "ours": 77.3,
+   "ours_n": 1,
+   "published_res": "1024x768",
+   "published_depth": "n/s",
+   "published_fsaa": "2",
+   "published_cell_label": {
+    "res": "1024x768",
+    "depth": "n/s",
+    "fsaa": "2"
+   },
+   "matched_on_correction": false,
+   "cell_params_match": false,
+   "same_demo_reference": "no",
+   "like_for_like_cell": false,
+   "flags": [
+    "the published colour depth is not stated (n/s)"
+   ],
+   "like_for_like": null,
+   "primary": {
+    "value": 89.3,
+    "src": "FS",
+    "srcname": "FiringSquad - Comdex '00 Report Part 3",
+    "url": "https://web.archive.org/web/20010611165740/http://firingsquad.gamers.com/features/2000comdexpart3/page6.asp",
+    "cpu": "Pentium III 800E (3dfx/Quantum3D demo system)",
+    "cpu_class": "much-slower",
+    "cpu_mhz": 800,
+    "card_mhz": 166,
+    "driver": "3dfx pre-release (not stated)",
+    "api": "OpenGL",
+    "test": "timedemo (not named), 3dfx Comdex suite",
+    "settings": "FSAA 2x; High Quality",
+    "date": "2000-11-22",
+    "fact_check": "confirmed",
+    "demo": "demo not named / different",
+    "same_demo": "no",
+    "cpu_flag": "should be beatable: slower host",
+    "ids": [
+     20
+    ],
+    "cell_label": {
+     "res": "1024x768",
+     "depth": "n/s",
+     "fsaa": "2"
+    },
+    "effective": {
+     "res": "1024x768",
+     "depth": "n/s",
+     "fsaa": "2"
+    },
+    "correction": null
+   },
+   "best": {
+    "value": 89.3,
+    "src": "FS",
+    "srcname": "FiringSquad - Comdex '00 Report Part 3",
+    "url": "https://web.archive.org/web/20010611165740/http://firingsquad.gamers.com/features/2000comdexpart3/page6.asp",
+    "cpu": "Pentium III 800E (3dfx/Quantum3D demo system)",
+    "cpu_class": "much-slower",
+    "cpu_mhz": 800,
+    "card_mhz": 166,
+    "driver": "3dfx pre-release (not stated)",
+    "api": "OpenGL",
+    "test": "timedemo (not named), 3dfx Comdex suite",
+    "settings": "FSAA 2x; High Quality",
+    "date": "2000-11-22",
+    "fact_check": "confirmed",
+    "demo": "demo not named / different",
+    "same_demo": "no",
+    "cpu_flag": "should be beatable: slower host",
+    "ids": [
+     20
+    ],
+    "cell_label": {
+     "res": "1024x768",
+     "depth": "n/s",
+     "fsaa": "2"
+    },
+    "effective": {
+     "res": "1024x768",
+     "depth": "n/s",
+     "fsaa": "2"
+    },
+    "correction": null
+   },
+   "delta_pct": {
+    "like_for_like": null,
+    "primary": -13.437849944008958,
+    "best": -13.437849944008958
+   },
+   "delta_text": {
+    "like_for_like": null,
+    "primary": "behind -13.4%",
+    "best": "behind -13.4%"
+   },
+   "verdict": "NOT LIKE-FOR-LIKE (the published colour depth is not stated (n/s)): behind FS 89.3 (-13.4%) [fair target, best credible; demo: demo not named / different; CPU much-slower]"
+  },
+  {
+   "title_key": "quake3:retrogl",
+   "title": "Quake III Arena",
+   "published_title": "Quake III Arena",
+   "res": "1024x768",
+   "depth": 32,
+   "aa": "4x",
+   "ours": 41.8,
+   "ours_n": 1,
+   "published_res": "1024x768",
+   "published_depth": "32",
+   "published_fsaa": "4",
+   "published_cell_label": {
+    "res": "1024x768",
+    "depth": "32",
+    "fsaa": "4"
+   },
+   "matched_on_correction": false,
+   "cell_params_match": true,
+   "same_demo_reference": "yes",
+   "like_for_like_cell": true,
+   "flags": [],
+   "like_for_like": {
+    "value": 37.0,
+    "src": "X86",
+    "srcname": "x86-secret - Retro-test: Voodoo 5 6000",
+    "url": "http://www.x86-secret.com/articles/divers/v5-6000/v56kgb-7.htm",
+    "cpu": "Athlon XP 2800+ Barton @ 2142 MHz",
+    "cpu_class": "comparable",
+    "cpu_mhz": 2142,
+    "card_mhz": 166,
+    "driver": "Amigamerlin 3.1 R6 + MesaFX 6.2.0.2",
+    "api": "OpenGL",
+    "test": "timedemo four",
+    "settings": "FSAA 4x; all options max",
+    "date": "2005-05-23",
+    "fact_check": "confirmed/corrected",
+    "demo": "same demo (four)",
+    "same_demo": "yes",
+    "cpu_flag": "fair: comparable CPU",
+    "ids": [
+     62,
+     201,
+     333
+    ],
+    "cell_label": {
+     "res": "1024x768",
+     "depth": "32",
+     "fsaa": "4"
+    },
+    "effective": {
+     "res": "1024x768",
+     "depth": "32",
+     "fsaa": "4"
+    },
+    "correction": null
+   },
+   "primary": {
+    "value": 38.0,
+    "src": "DG21",
+    "srcname": "The Dodge Garage 21-card shootout",
+    "url": "http://www.thedodgegarage.com/3dfx/bench.htm",
+    "cpu": "Celeron 1000MHz",
+    "cpu_class": "much-slower",
+    "cpu_mhz": 1000,
+    "card_mhz": 166,
+    "driver": "last available 3dfx driver",
+    "api": "OpenGL",
+    "test": "not stated",
+    "settings": "4x FSAA",
+    "date": null,
+    "fact_check": "confirmed",
+    "demo": "demo not named / different",
+    "same_demo": "no",
+    "cpu_flag": "should be beatable: slower host",
+    "ids": [
+     412
+    ],
+    "cell_label": {
+     "res": "1024x768",
+     "depth": "32",
+     "fsaa": "4"
+    },
+    "effective": {
+     "res": "1024x768",
+     "depth": "32",
+     "fsaa": "4"
+    },
+    "correction": null
+   },
+   "best": {
+    "value": 49.0,
+    "src": "DGv",
+    "srcname": "The Dodge Garage V6K benchmark brawl",
+    "url": "http://www.thedodgegarage.com/3dfx/bench_v6k.htm",
+    "cpu": "Athlon XP Barton 3000+",
+    "cpu_class": "faster",
+    "cpu_mhz": 2167,
+    "card_mhz": 183,
+    "driver": "Metabyte Wicked3D GL",
+    "api": "OpenGL (WickedGL)",
+    "test": "timedemo 1, the only demo supplied",
+    "settings": "OVERCLOCKED 183 MHz + Wicked3D GL; 4x FSAA",
+    "date": "c.2005",
+    "fact_check": "confirmed",
+    "demo": "probably four (inferred)",
+    "same_demo": "inferred",
+    "cpu_flag": "stretch: shape unknown on a faster host; card at 183 MHz (x1.10 our 166.8 on fill-bound work)",
+    "ids": [
+     394
+    ],
+    "cell_label": {
+     "res": "1024x768",
+     "depth": "32",
+     "fsaa": "4"
+    },
+    "effective": {
+     "res": "1024x768",
+     "depth": "32",
+     "fsaa": "4"
+    },
+    "correction": null
+   },
+   "delta_pct": {
+    "like_for_like": 12.972972972972965,
+    "primary": 9.999999999999993,
+    "best": -14.693877551020416
+   },
+   "delta_text": {
+    "like_for_like": "ahead +13.0%",
+    "primary": "ahead +10.0%",
+    "best": "behind -14.7%"
+   },
+   "verdict": "ahead X86 37 (+13.0%) [like-for-like; demo: same demo (four); CPU comparable]; ahead DG21 38 (+10.0%) [fair target; demo: demo not named / different; CPU much-slower]; behind DGv 49 (-14.7%) [best credible; demo: probably four (inferred); CPU faster]"
+  },
+  {
+   "title_key": "quake3:retrogl",
+   "title": "Quake III Arena",
+   "published_title": "Quake III Arena",
+   "res": "1024x768",
+   "depth": 32,
+   "aa": "4x",
+   "ours": 41.8,
+   "ours_n": 1,
+   "published_res": "1024x768",
+   "published_depth": "n/s",
+   "published_fsaa": "4",
+   "published_cell_label": {
+    "res": "1024x768",
+    "depth": "n/s",
+    "fsaa": "4"
+   },
+   "matched_on_correction": false,
+   "cell_params_match": false,
+   "same_demo_reference": "no",
+   "like_for_like_cell": false,
+   "flags": [
+    "the published colour depth is not stated (n/s)"
+   ],
+   "like_for_like": null,
+   "primary": {
+    "value": 86.9,
+    "src": "FS",
+    "srcname": "FiringSquad - Comdex '00 Report Part 3",
+    "url": "https://web.archive.org/web/20010611165740/http://firingsquad.gamers.com/features/2000comdexpart3/page6.asp",
+    "cpu": "Pentium III 800E (3dfx/Quantum3D demo system)",
+    "cpu_class": "much-slower",
+    "cpu_mhz": 800,
+    "card_mhz": 166,
+    "driver": "3dfx pre-release (not stated)",
+    "api": "OpenGL",
+    "test": "timedemo (not named), 3dfx Comdex suite",
+    "settings": "FSAA 4x; High Quality (figure suspiciously close to no-FSAA; CPU-bound or FSAA not engaged?)",
+    "date": "2000-11-22",
+    "fact_check": "confirmed",
+    "demo": "demo not named / different",
+    "same_demo": "no",
+    "cpu_flag": "should be beatable: slower host",
+    "ids": [
+     21
+    ],
+    "cell_label": {
+     "res": "1024x768",
+     "depth": "n/s",
+     "fsaa": "4"
+    },
+    "effective": {
+     "res": "1024x768",
+     "depth": "n/s",
+     "fsaa": "4"
+    },
+    "correction": null
+   },
+   "best": {
+    "value": 86.9,
+    "src": "FS",
+    "srcname": "FiringSquad - Comdex '00 Report Part 3",
+    "url": "https://web.archive.org/web/20010611165740/http://firingsquad.gamers.com/features/2000comdexpart3/page6.asp",
+    "cpu": "Pentium III 800E (3dfx/Quantum3D demo system)",
+    "cpu_class": "much-slower",
+    "cpu_mhz": 800,
+    "card_mhz": 166,
+    "driver": "3dfx pre-release (not stated)",
+    "api": "OpenGL",
+    "test": "timedemo (not named), 3dfx Comdex suite",
+    "settings": "FSAA 4x; High Quality (figure suspiciously close to no-FSAA; CPU-bound or FSAA not engaged?)",
+    "date": "2000-11-22",
+    "fact_check": "confirmed",
+    "demo": "demo not named / different",
+    "same_demo": "no",
+    "cpu_flag": "should be beatable: slower host",
+    "ids": [
+     21
+    ],
+    "cell_label": {
+     "res": "1024x768",
+     "depth": "n/s",
+     "fsaa": "4"
+    },
+    "effective": {
+     "res": "1024x768",
+     "depth": "n/s",
+     "fsaa": "4"
+    },
+    "correction": null
+   },
+   "delta_pct": {
+    "like_for_like": null,
+    "primary": -51.8987341772152,
+    "best": -51.8987341772152
+   },
+   "delta_text": {
+    "like_for_like": null,
+    "primary": "behind -51.9%",
+    "best": "behind -51.9%"
+   },
+   "verdict": "NOT LIKE-FOR-LIKE (the published colour depth is not stated (n/s)): behind FS 86.9 (-51.9%) [fair target, best credible; demo: demo not named / different; CPU much-slower]"
+  },
+  {
+   "title_key": "quake3:retrogl",
+   "title": "Quake III Arena",
+   "published_title": "Quake III Arena",
+   "res": "1024x768",
+   "depth": 32,
+   "aa": "8x",
+   "ours": 16.3,
+   "ours_n": 1,
+   "published_res": "1024x768",
+   "published_depth": "32",
+   "published_fsaa": "8",
+   "published_cell_label": {
+    "res": "1024x768",
+    "depth": "32",
+    "fsaa": "8"
+   },
+   "matched_on_correction": false,
+   "cell_params_match": true,
+   "same_demo_reference": "yes",
+   "like_for_like_cell": true,
+   "flags": [],
+   "like_for_like": {
+    "value": 14.2,
+    "src": "X86",
+    "srcname": "x86-secret - Retro-test: Voodoo 5 6000",
+    "url": "http://www.x86-secret.com/articles/divers/v5-6000/v56kgb-7.htm",
+    "cpu": "Athlon XP 2800+ Barton @ 2142 MHz",
+    "cpu_class": "comparable",
+    "cpu_mhz": 2142,
+    "card_mhz": 166,
+    "driver": "Amigamerlin 3.1 R6 + MesaFX 6.2.0.2",
+    "api": "OpenGL",
+    "test": "timedemo four",
+    "settings": "FSAA 8x; all options max (1280x1024 8x not run)",
+    "date": "2005-05-23",
+    "fact_check": "confirmed/corrected",
+    "demo": "same demo (four)",
+    "same_demo": "yes",
+    "cpu_flag": "fair: comparable CPU",
+    "ids": [
+     66,
+     205,
+     334
+    ],
+    "cell_label": {
+     "res": "1024x768",
+     "depth": "32",
+     "fsaa": "8"
+    },
+    "effective": {
+     "res": "1024x768",
+     "depth": "32",
+     "fsaa": "8"
+    },
+    "correction": null
+   },
+   "primary": {
+    "value": 17.0,
+    "src": "DG21",
+    "srcname": "The Dodge Garage 21-card shootout",
+    "url": "http://www.thedodgegarage.com/3dfx/bench.htm",
+    "cpu": "Celeron 1000MHz",
+    "cpu_class": "much-slower",
+    "cpu_mhz": 1000,
+    "card_mhz": 166,
+    "driver": "last available 3dfx driver",
+    "api": "OpenGL",
+    "test": "not stated",
+    "settings": "8x FSAA",
+    "date": null,
+    "fact_check": "confirmed",
+    "demo": "demo not named / different",
+    "same_demo": "no",
+    "cpu_flag": "should be beatable: slower host",
+    "ids": [
+     414
+    ],
+    "cell_label": {
+     "res": "1024x768",
+     "depth": "32",
+     "fsaa": "8"
+    },
+    "effective": {
+     "res": "1024x768",
+     "depth": "32",
+     "fsaa": "8"
+    },
+    "correction": null
+   },
+   "best": {
+    "value": 18.0,
+    "src": "ML21",
+    "srcname": "ModLabs.net - Return of the King! zx-c64 Voodoo 5 6000 Review",
+    "url": "https://www.modlabs.net/page/return-of-the-king-zx-c64-voodoo-5-6000-review",
+    "cpu": "AMD Phenom II X4 980 BE @ 3.7 GHz",
+    "cpu_class": "much-faster",
+    "cpu_mhz": 3700,
+    "card_mhz": 166,
+    "driver": "Raziel64 1.01.16",
+    "api": "OpenGL",
+    "test": "Q3A v1.11 demo1",
+    "settings": "8x AA; max quality (1600x1200 8x not run)",
+    "date": "2021",
+    "fact_check": "confirmed",
+    "demo": "different (Q3 1.11 demo1)",
+    "same_demo": "no",
+    "cpu_flag": "stretch: shape unknown on a faster host; PCI card, Windows ME",
+    "ids": [
+     220,
+     425,
+     590
+    ],
+    "cell_label": {
+     "res": "1024x768",
+     "depth": "32",
+     "fsaa": "8"
+    },
+    "effective": {
+     "res": "1024x768",
+     "depth": "32",
+     "fsaa": "8"
+    },
+    "correction": null
+   },
+   "delta_pct": {
+    "like_for_like": 14.788732394366209,
+    "primary": -4.117647058823525,
+    "best": -9.44444444444444
+   },
+   "delta_text": {
+    "like_for_like": "ahead +14.8%",
+    "primary": "behind -4.1%",
+    "best": "behind -9.4%"
+   },
+   "verdict": "ahead X86 14.2 (+14.8%) [like-for-like; demo: same demo (four); CPU comparable]; behind DG21 17 (-4.1%) [fair target; demo: demo not named / different; CPU much-slower]; behind ML21 18 (-9.4%) [best credible; demo: different (Q3 1.11 demo1); CPU much-faster]"
+  }
+ ],
+ "same_box_amigamerlin": [
+  {
+   "title_key": "quake3:retrogl",
+   "title": "Quake III Arena",
+   "res": "800x600",
+   "depth": 32,
+   "ours": 144.0,
+   "amigamerlin": 110.3,
+   "note": "cfg 5",
+   "evidence": "docs/v56k-benchmark-plan.md:1411",
+   "delta_pct": 30.553037171350866,
+   "delta_text": "ahead +30.6%",
+   "flags": []
+  },
+  {
+   "title_key": "quake3:retrogl",
+   "title": "Quake III Arena",
+   "res": "1024x768",
+   "depth": 32,
+   "ours": 134.0,
+   "amigamerlin": 101.1,
+   "note": "cfg 5",
+   "evidence": "docs/v56k-benchmark-plan.md:93,1411",
+   "delta_pct": 32.54203758654798,
+   "delta_text": "ahead +32.5%",
+   "flags": []
+  }
+ ],
+ "no_published": [],
+ "same_icd_path": [],
+ "matrix_0186": null,
+ "shots": [],
+ "shots_missing": [],
+ "not_measured": [],
+ "published_not_covered": [
+  {
+   "title_key": "quake3:retrogl",
+   "published_title": "Quake III Arena",
+   "res": "640x480",
+   "depth": 16,
+   "aa": "8x",
+   "best": {
+    "value": 51.6,
+    "src": "VE",
+    "cpu_class": "much-slower"
+   },
+   "published_cell_label": null,
+   "also_filed_under": {},
+   "reason": "not in the AA round's cell list"
+  },
+  {
+   "title_key": "quake3:retrogl",
+   "published_title": "Quake III Arena",
+   "res": "640x480",
+   "depth": 32,
+   "aa": "none",
+   "best": {
+    "value": 148.2,
+    "src": "X86",
+    "cpu_class": "comparable"
+   },
+   "published_cell_label": null,
+   "also_filed_under": {},
+   "reason": "not in the AA round's cell list"
+  },
+  {
+   "title_key": "quake3:retrogl",
+   "published_title": "Quake III Arena",
+   "res": "640x480",
+   "depth": 32,
+   "aa": "2x",
+   "best": {
+    "value": 143.8,
+    "src": "X86",
+    "cpu_class": "comparable"
+   },
+   "published_cell_label": null,
+   "also_filed_under": {},
+   "reason": "not in the AA round's cell list"
+  },
+  {
+   "title_key": "quake3:retrogl",
+   "published_title": "Quake III Arena",
+   "res": "640x480",
+   "depth": 32,
+   "aa": "4x",
+   "best": {
+    "value": 84.1,
+    "src": "X86",
+    "cpu_class": "comparable"
+   },
+   "published_cell_label": null,
+   "also_filed_under": {},
+   "reason": "not in the AA round's cell list"
+  },
+  {
+   "title_key": "quake3:retrogl",
+   "published_title": "Quake III Arena",
+   "res": "640x480",
+   "depth": 32,
+   "aa": "8x",
+   "best": {
+    "value": 43.9,
+    "src": "X86",
+    "cpu_class": "comparable"
+   },
+   "published_cell_label": null,
+   "also_filed_under": {},
+   "reason": "not in the AA round's cell list"
+  },
+  {
+   "title_key": "quake3:retrogl",
+   "published_title": "Quake III Arena",
+   "res": "1024x768",
+   "depth": 16,
+   "aa": "none",
+   "best": {
+    "value": 192.0,
+    "src": "SUD",
+    "cpu_class": "comparable"
+   },
+   "published_cell_label": null,
+   "also_filed_under": {},
+   "reason": "not in the AA round's cell list"
+  },
+  {
+   "title_key": "quake3:retrogl",
+   "published_title": "Quake III Arena",
+   "res": "1024x768",
+   "depth": 16,
+   "aa": "2x",
+   "best": {
+    "value": 79.9,
+    "src": "VE",
+    "cpu_class": "much-slower"
+   },
+   "published_cell_label": null,
+   "also_filed_under": {},
+   "reason": "not in the AA round's cell list"
+  },
+  {
+   "title_key": "quake3:retrogl",
+   "published_title": "Quake III Arena",
+   "res": "1024x768",
+   "depth": 16,
+   "aa": "4x",
+   "best": {
+    "value": 63.0,
+    "src": "DG21",
+    "cpu_class": "much-slower"
+   },
+   "published_cell_label": null,
+   "also_filed_under": {},
+   "reason": "not in the AA round's cell list"
+  },
+  {
+   "title_key": "quake3:retrogl",
+   "published_title": "Quake III Arena",
+   "res": "1024x768",
+   "depth": 16,
+   "aa": "8x",
+   "best": {
+    "value": 31.0,
+    "src": "DG21",
+    "cpu_class": "much-slower"
+   },
+   "published_cell_label": null,
+   "also_filed_under": {},
+   "reason": "not in the AA round's cell list"
+  },
+  {
+   "title_key": "quake3:retrogl",
+   "published_title": "Quake III Arena",
+   "res": "1280x1024",
+   "depth": 16,
+   "aa": "none",
+   "best": {
+    "value": 84.1,
+    "src": "VE",
+    "cpu_class": "much-slower"
+   },
+   "published_cell_label": null,
+   "also_filed_under": {},
+   "reason": "not in the AA round's cell list"
+  },
+  {
+   "title_key": "quake3:retrogl",
+   "published_title": "Quake III Arena",
+   "res": "1280x1024",
+   "depth": 16,
+   "aa": "2x",
+   "best": {
+    "value": 52.2,
+    "src": "VE",
+    "cpu_class": "much-slower"
+   },
+   "published_cell_label": null,
+   "also_filed_under": {},
+   "reason": "not in the AA round's cell list"
+  },
+  {
+   "title_key": "quake3:retrogl",
+   "published_title": "Quake III Arena",
+   "res": "1280x1024",
+   "depth": 16,
+   "aa": "4x",
+   "best": {
+    "value": 24.6,
+    "src": "VE",
+    "cpu_class": "much-slower"
+   },
+   "published_cell_label": null,
+   "also_filed_under": {},
+   "reason": "not in the AA round's cell list"
+  },
+  {
+   "title_key": "quake3:retrogl",
+   "published_title": "Quake III Arena",
+   "res": "1280x1024",
+   "depth": 32,
+   "aa": "none",
+   "best": {
+    "value": 103.9,
+    "src": "RG",
+    "cpu_class": "slower"
+   },
+   "published_cell_label": null,
+   "also_filed_under": {},
+   "reason": "not in the AA round's cell list"
+  },
+  {
+   "title_key": "quake3:retrogl",
+   "published_title": "Quake III Arena",
+   "res": "1280x1024",
+   "depth": 32,
+   "aa": "2x",
+   "best": {
+    "value": 44.4,
+    "src": "VE",
+    "cpu_class": "much-slower"
+   },
+   "published_cell_label": null,
+   "also_filed_under": {},
+   "reason": "not in the AA round's cell list"
+  },
+  {
+   "title_key": "quake3:retrogl",
+   "published_title": "Quake III Arena",
+   "res": "1280x1024",
+   "depth": 32,
+   "aa": "4x",
+   "best": {
+    "value": 20.6,
+    "src": "X86",
+    "cpu_class": "comparable"
+   },
+   "published_cell_label": null,
+   "also_filed_under": {},
+   "reason": "not in the AA round's cell list"
+  },
+  {
+   "title_key": "quake3:retrogl",
+   "published_title": "Quake III Arena",
+   "res": "1600x1200",
+   "depth": 16,
+   "aa": "none",
+   "best": {
+    "value": 87.0,
+    "src": "SUD",
+    "cpu_class": "comparable"
+   },
+   "published_cell_label": null,
+   "also_filed_under": {},
+   "reason": "not in the AA round's cell list"
+  },
+  {
+   "title_key": "quake3:retrogl",
+   "published_title": "Quake III Arena",
+   "res": "1600x1200",
+   "depth": 16,
+   "aa": "2x",
+   "best": {
+    "value": 34.7,
+    "src": "VE",
+    "cpu_class": "much-slower"
+   },
+   "published_cell_label": null,
+   "also_filed_under": {},
+   "reason": "not in the AA round's cell list"
+  },
+  {
+   "title_key": "quake3:retrogl",
+   "published_title": "Quake III Arena",
+   "res": "1600x1200",
+   "depth": 16,
+   "aa": "4x",
+   "best": {
+    "value": 15.3,
+    "src": "VE",
+    "cpu_class": "much-slower"
+   },
+   "published_cell_label": null,
+   "also_filed_under": {},
+   "reason": "not in the AA round's cell list"
+  },
+  {
+   "title_key": "quake3:retrogl",
+   "published_title": "Quake III Arena",
+   "res": "1600x1200",
+   "depth": 32,
+   "aa": "none",
+   "best": {
+    "value": 63.0,
+    "src": "SUD",
+    "cpu_class": "comparable"
+   },
+   "published_cell_label": null,
+   "also_filed_under": {},
+   "reason": "not in the AA round's cell list"
+  },
+  {
+   "title_key": "quake3:retrogl",
+   "published_title": "Quake III Arena",
+   "res": "1600x1200",
+   "depth": 32,
+   "aa": "2x",
+   "best": {
+    "value": 30.0,
+    "src": "ML21",
+    "cpu_class": "much-faster"
+   },
+   "published_cell_label": null,
+   "also_filed_under": {},
+   "reason": "not in the AA round's cell list"
+  },
+  {
+   "title_key": "quake3:retrogl",
+   "published_title": "Quake III Arena",
+   "res": "1600x1200",
+   "depth": 32,
+   "aa": "4x",
+   "best": {
+    "value": 14.0,
+    "src": "ML21",
+    "cpu_class": "much-faster"
+   },
+   "published_cell_label": null,
+   "also_filed_under": {},
+   "reason": "not in the AA round's cell list"
+  },
+  {
+   "title_key": "quake2:retrogl",
+   "published_title": "Quake II",
+   "res": "640x480",
+   "depth": 16,
+   "aa": "none",
+   "best": {
+    "value": 159.2,
+    "src": "VAS",
+    "cpu_class": "same"
+   },
+   "published_cell_label": null,
+   "also_filed_under": {},
+   "reason": "not in the AA round's cell list"
+  },
+  {
+   "title_key": "quake2:retrogl",
+   "published_title": "Quake II",
+   "res": "800x600",
+   "depth": 16,
+   "aa": "none",
+   "best": {
+    "value": 271.0,
+    "src": "ML21",
+    "cpu_class": "much-faster"
+   },
+   "published_cell_label": null,
+   "also_filed_under": {},
+   "reason": "not in the AA round's cell list"
+  },
+  {
+   "title_key": "quake2:retrogl",
+   "published_title": "Quake II",
+   "res": "800x600",
+   "depth": 16,
+   "aa": "2x",
+   "best": {
+    "value": 212.0,
+    "src": "ML21",
+    "cpu_class": "much-faster"
+   },
+   "published_cell_label": null,
+   "also_filed_under": {},
+   "reason": "not in the AA round's cell list"
+  },
+  {
+   "title_key": "quake2:retrogl",
+   "published_title": "Quake II",
+   "res": "800x600",
+   "depth": 16,
+   "aa": "4x",
+   "best": {
+    "value": 129.0,
+    "src": "ML21",
+    "cpu_class": "much-faster"
+   },
+   "published_cell_label": null,
+   "also_filed_under": {},
+   "reason": "not in the AA round's cell list"
+  },
+  {
+   "title_key": "quake2:retrogl",
+   "published_title": "Quake II",
+   "res": "800x600",
+   "depth": 16,
+   "aa": "8x",
+   "best": {
+    "value": 67.0,
+    "src": "ML21",
+    "cpu_class": "much-faster"
+   },
+   "published_cell_label": null,
+   "also_filed_under": {},
+   "reason": "not in the AA round's cell list"
+  },
+  {
+   "title_key": "quake2:retrogl",
+   "published_title": "Quake II",
+   "res": "1024x768",
+   "depth": 16,
+   "aa": "none",
+   "best": {
+    "value": 248.0,
+    "src": "ML21",
+    "cpu_class": "much-faster"
+   },
+   "published_cell_label": null,
+   "also_filed_under": {},
+   "reason": "not in the AA round's cell list"
+  },
+  {
+   "title_key": "quake2:retrogl",
+   "published_title": "Quake II",
+   "res": "1024x768",
+   "depth": 16,
+   "aa": "2x",
+   "best": {
+    "value": 157.0,
+    "src": "ML21",
+    "cpu_class": "much-faster"
+   },
+   "published_cell_label": null,
+   "also_filed_under": {},
+   "reason": "not in the AA round's cell list"
+  },
+  {
+   "title_key": "quake2:retrogl",
+   "published_title": "Quake II",
+   "res": "1024x768",
+   "depth": 16,
+   "aa": "4x",
+   "best": {
+    "value": 86.0,
+    "src": "ML21",
+    "cpu_class": "much-faster"
+   },
+   "published_cell_label": null,
+   "also_filed_under": {},
+   "reason": "not in the AA round's cell list"
+  },
+  {
+   "title_key": "quake2:retrogl",
+   "published_title": "Quake II",
+   "res": "1024x768",
+   "depth": 16,
+   "aa": "8x",
+   "best": {
+    "value": 43.0,
+    "src": "ML21",
+    "cpu_class": "much-faster"
+   },
+   "published_cell_label": null,
+   "also_filed_under": {},
+   "reason": "not in the AA round's cell list"
+  },
+  {
+   "title_key": "quake2:retrogl",
+   "published_title": "Quake II",
+   "res": "1024x768",
+   "depth": 32,
+   "aa": "none",
+   "best": {
+    "value": 138.9,
+    "src": "VAS",
+    "cpu_class": "same"
+   },
+   "published_cell_label": {
+    "res": "1024x768",
+    "depth": "16(22pf)",
+    "fsaa": "0"
+   },
+   "also_filed_under": {},
+   "reason": "not in the AA round's cell list"
+  },
+  {
+   "title_key": "quake2:retrogl",
+   "published_title": "Quake II",
+   "res": "1024x768",
+   "depth": 32,
+   "aa": "none",
+   "best": {
+    "value": 131.5,
+    "src": "ML14",
+    "cpu_class": "faster"
+   },
+   "published_cell_label": null,
+   "also_filed_under": {},
+   "reason": "not in the AA round's cell list"
+  },
+  {
+   "title_key": "quake2:retrogl",
+   "published_title": "Quake II",
+   "res": "1024x768",
+   "depth": 32,
+   "aa": "4x",
+   "best": {
+    "value": 60.7,
+    "src": "ML14",
+    "cpu_class": "faster"
+   },
+   "published_cell_label": null,
+   "also_filed_under": {},
+   "reason": "not in the AA round's cell list"
+  },
+  {
+   "title_key": "quake2:retrogl",
+   "published_title": "Quake II",
+   "res": "1280x960",
+   "depth": 32,
+   "aa": "none",
+   "best": {
+    "value": 107.1,
+    "src": "ML14",
+    "cpu_class": "faster"
+   },
+   "published_cell_label": null,
+   "also_filed_under": {
+    "1280x1024": [
+     499
+    ]
+   },
+   "reason": "not in the AA round's cell list"
+  },
+  {
+   "title_key": "quake2:retrogl",
+   "published_title": "Quake II",
+   "res": "1280x960",
+   "depth": 32,
+   "aa": "4x",
+   "best": {
+    "value": 44.7,
+    "src": "ML14",
+    "cpu_class": "faster"
+   },
+   "published_cell_label": null,
+   "also_filed_under": {
+    "1280x1024": [
+     509
+    ]
+   },
+   "reason": "not in the AA round's cell list"
+  },
+  {
+   "title_key": "quake2:retrogl",
+   "published_title": "Quake II",
+   "res": "1280x1024",
+   "depth": 32,
+   "aa": "none",
+   "best": {
+    "value": 107.1,
+    "src": "ML14",
+    "cpu_class": "faster"
+   },
+   "published_cell_label": null,
+   "also_filed_under": {
+    "1280x960": [
+     714
+    ]
+   },
+   "reason": "not in the AA round's cell list"
+  },
+  {
+   "title_key": "quake2:retrogl",
+   "published_title": "Quake II",
+   "res": "1280x1024",
+   "depth": 32,
+   "aa": "4x",
+   "best": {
+    "value": 44.7,
+    "src": "ML14",
+    "cpu_class": "faster"
+   },
+   "published_cell_label": null,
+   "also_filed_under": {
+    "1280x960": [
+     724
+    ]
+   },
+   "reason": "not in the AA round's cell list"
+  },
+  {
+   "title_key": "quake2:retrogl",
+   "published_title": "Quake II",
+   "res": "1600x1200",
+   "depth": 16,
+   "aa": "none",
+   "best": {
+    "value": 128.0,
+    "src": "ML21",
+    "cpu_class": "much-faster"
+   },
+   "published_cell_label": null,
+   "also_filed_under": {},
+   "reason": "not in the AA round's cell list"
+  },
+  {
+   "title_key": "quake2:retrogl",
+   "published_title": "Quake II",
+   "res": "1600x1200",
+   "depth": 16,
+   "aa": "2x",
+   "best": {
+    "value": 73.0,
+    "src": "ML21",
+    "cpu_class": "much-faster"
+   },
+   "published_cell_label": null,
+   "also_filed_under": {},
+   "reason": "not in the AA round's cell list"
+  },
+  {
+   "title_key": "quake2:retrogl",
+   "published_title": "Quake II",
+   "res": "1600x1200",
+   "depth": 16,
+   "aa": "4x",
+   "best": {
+    "value": 38.0,
+    "src": "ML21",
+    "cpu_class": "much-faster"
+   },
+   "published_cell_label": null,
+   "also_filed_under": {},
+   "reason": "not in the AA round's cell list"
+  },
+  {
+   "title_key": "quake2:retrogl",
+   "published_title": "Quake II",
+   "res": "1600x1200",
+   "depth": 16,
+   "aa": "8x",
+   "best": {
+    "value": 17.0,
+    "src": "ML21",
+    "cpu_class": "much-faster"
+   },
+   "published_cell_label": null,
+   "also_filed_under": {},
+   "reason": "not in the AA round's cell list"
+  },
+  {
+   "title_key": "ut99:glide",
+   "published_title": "Unreal Tournament (UT99)",
+   "res": "640x480",
+   "depth": 16,
+   "aa": "none",
+   "best": {
+    "value": 163.11,
+    "src": "VAS",
+    "cpu_class": "same"
+   },
+   "published_cell_label": null,
+   "also_filed_under": {},
+   "reason": "not in the AA round's cell list"
+  },
+  {
+   "title_key": "ut99:glide",
+   "published_title": "Unreal Tournament (UT99)",
+   "res": "800x600",
+   "depth": 16,
+   "aa": "none",
+   "best": {
+    "value": 206.0,
+    "src": "RG",
+    "cpu_class": "slower"
+   },
+   "published_cell_label": null,
+   "also_filed_under": {},
+   "reason": "not in the AA round's cell list"
+  },
+  {
+   "title_key": "ut99:glide",
+   "published_title": "Unreal Tournament (UT99)",
+   "res": "800x600",
+   "depth": 16,
+   "aa": "2x",
+   "best": {
+    "value": 89.0,
+    "src": "ML21",
+    "cpu_class": "much-faster"
+   },
+   "published_cell_label": null,
+   "also_filed_under": {},
+   "reason": "not in the AA round's cell list"
+  },
+  {
+   "title_key": "ut99:glide",
+   "published_title": "Unreal Tournament (UT99)",
+   "res": "800x600",
+   "depth": 16,
+   "aa": "4x",
+   "best": {
+    "value": 71.0,
+    "src": "ML21",
+    "cpu_class": "much-faster"
+   },
+   "published_cell_label": null,
+   "also_filed_under": {},
+   "reason": "not in the AA round's cell list"
+  },
+  {
+   "title_key": "ut99:glide",
+   "published_title": "Unreal Tournament (UT99)",
+   "res": "800x600",
+   "depth": 16,
+   "aa": "8x",
+   "best": {
+    "value": 41.0,
+    "src": "ML21",
+    "cpu_class": "much-faster"
+   },
+   "published_cell_label": null,
+   "also_filed_under": {},
+   "reason": "not in the AA round's cell list"
+  },
+  {
+   "title_key": "ut99:glide",
+   "published_title": "Unreal Tournament (UT99)",
+   "res": "1024x768",
+   "depth": 16,
+   "aa": "none",
+   "best": {
+    "value": 187.0,
+    "src": "RG",
+    "cpu_class": "slower"
+   },
+   "published_cell_label": null,
+   "also_filed_under": {},
+   "reason": "not in the AA round's cell list"
+  },
+  {
+   "title_key": "ut99:glide",
+   "published_title": "Unreal Tournament (UT99)",
+   "res": "1024x768",
+   "depth": 16,
+   "aa": "2x",
+   "best": {
+    "value": 81.0,
+    "src": "ML21",
+    "cpu_class": "much-faster"
+   },
+   "published_cell_label": null,
+   "also_filed_under": {},
+   "reason": "not in the AA round's cell list"
+  },
+  {
+   "title_key": "ut99:glide",
+   "published_title": "Unreal Tournament (UT99)",
+   "res": "1024x768",
+   "depth": 16,
+   "aa": "4x",
+   "best": {
+    "value": 51.0,
+    "src": "ML21",
+    "cpu_class": "much-faster"
+   },
+   "published_cell_label": null,
+   "also_filed_under": {},
+   "reason": "not in the AA round's cell list"
+  },
+  {
+   "title_key": "ut99:glide",
+   "published_title": "Unreal Tournament (UT99)",
+   "res": "1024x768",
+   "depth": 16,
+   "aa": "8x",
+   "best": {
+    "value": 27.0,
+    "src": "ML21",
+    "cpu_class": "much-faster"
+   },
+   "published_cell_label": null,
+   "also_filed_under": {},
+   "reason": "not in the AA round's cell list"
+  },
+  {
+   "title_key": "ut99:glide",
+   "published_title": "Unreal Tournament (UT99)",
+   "res": "1024x768",
+   "depth": 32,
+   "aa": "none",
+   "best": {
+    "value": 133.0,
+    "src": "3DC",
+    "cpu_class": "faster"
+   },
+   "published_cell_label": null,
+   "also_filed_under": {},
+   "reason": "not in the AA round's cell list"
+  },
+  {
+   "title_key": "ut99:glide",
+   "published_title": "Unreal Tournament (UT99)",
+   "res": "1024x768",
+   "depth": 32,
+   "aa": "4x",
+   "best": {
+    "value": 36.0,
+    "src": "3DC",
+    "cpu_class": "faster"
+   },
+   "published_cell_label": null,
+   "also_filed_under": {},
+   "reason": "not in the AA round's cell list"
+  },
+  {
+   "title_key": "ut99:glide",
+   "published_title": "Unreal Tournament (UT99)",
+   "res": "1280x1024",
+   "depth": 16,
+   "aa": "none",
+   "best": {
+    "value": 149.9,
+    "src": "RG",
+    "cpu_class": "slower"
+   },
+   "published_cell_label": null,
+   "also_filed_under": {},
+   "reason": "not in the AA round's cell list"
+  },
+  {
+   "title_key": "ut99:glide",
+   "published_title": "Unreal Tournament (UT99)",
+   "res": "1280x1024",
+   "depth": 32,
+   "aa": "none",
+   "best": {
+    "value": 54.3,
+    "src": "ML14",
+    "cpu_class": "faster"
+   },
+   "published_cell_label": null,
+   "also_filed_under": {},
+   "reason": "not in the AA round's cell list"
+  },
+  {
+   "title_key": "ut99:glide",
+   "published_title": "Unreal Tournament (UT99)",
+   "res": "1280x1024",
+   "depth": 32,
+   "aa": "4x",
+   "best": {
+    "value": 22.9,
+    "src": "ML14",
+    "cpu_class": "faster"
+   },
+   "published_cell_label": null,
+   "also_filed_under": {},
+   "reason": "not in the AA round's cell list"
+  },
+  {
+   "title_key": "ut99:glide",
+   "published_title": "Unreal Tournament (UT99)",
+   "res": "1600x1200",
+   "depth": 16,
+   "aa": "none",
+   "best": {
+    "value": 85.0,
+    "src": "3DC",
+    "cpu_class": "faster"
+   },
+   "published_cell_label": null,
+   "also_filed_under": {},
+   "reason": "not in the AA round's cell list"
+  },
+  {
+   "title_key": "ut99:glide",
+   "published_title": "Unreal Tournament (UT99)",
+   "res": "1600x1200",
+   "depth": 16,
+   "aa": "2x",
+   "best": {
+    "value": 42.0,
+    "src": "ML21",
+    "cpu_class": "much-faster"
+   },
+   "published_cell_label": null,
+   "also_filed_under": {},
+   "reason": "not in the AA round's cell list"
+  },
+  {
+   "title_key": "ut99:glide",
+   "published_title": "Unreal Tournament (UT99)",
+   "res": "1600x1200",
+   "depth": 16,
+   "aa": "4x",
+   "best": {
+    "value": 23.0,
+    "src": "ML21",
+    "cpu_class": "much-faster"
+   },
+   "published_cell_label": null,
+   "also_filed_under": {},
+   "reason": "not in the AA round's cell list"
+  },
+  {
+   "title_key": "ut99:glide",
+   "published_title": "Unreal Tournament (UT99)",
+   "res": "1600x1200",
+   "depth": 16,
+   "aa": "8x",
+   "best": {
+    "value": 12.0,
+    "src": "ML21",
+    "cpu_class": "much-faster"
+   },
+   "published_cell_label": null,
+   "also_filed_under": {},
+   "reason": "not in the AA round's cell list"
+  },
+  {
+   "title_key": "ut99:glide",
+   "published_title": "Unreal Tournament (UT99)",
+   "res": "1600x1200",
+   "depth": 32,
+   "aa": "none",
+   "best": {
+    "value": 67.0,
+    "src": "3DC",
+    "cpu_class": "faster"
+   },
+   "published_cell_label": null,
+   "also_filed_under": {},
+   "reason": "not in the AA round's cell list"
+  },
+  {
+   "title_key": "serioussam2",
+   "published_title": "Serious Sam TSE",
+   "res": "800x600",
+   "depth": 32,
+   "aa": "none",
+   "best": {
+    "value": 52.2,
+    "src": "RG",
+    "cpu_class": "slower"
+   },
+   "published_cell_label": null,
+   "also_filed_under": {},
+   "reason": "not in the AA round's cell list"
+  },
+  {
+   "title_key": "serioussam2",
+   "published_title": "Serious Sam TSE",
+   "res": "1024x768",
+   "depth": 16,
+   "aa": "none",
+   "best": {
+    "value": 80.2,
+    "src": "3DC",
+    "cpu_class": "faster"
+   },
+   "published_cell_label": null,
+   "also_filed_under": {},
+   "reason": "not in the AA round's cell list"
+  },
+  {
+   "title_key": "serioussam2",
+   "published_title": "Serious Sam TSE",
+   "res": "1024x768",
+   "depth": 16,
+   "aa": "4x",
+   "best": {
+    "value": 34.6,
+    "src": "3DC",
+    "cpu_class": "faster"
+   },
+   "published_cell_label": null,
+   "also_filed_under": {},
+   "reason": "not in the AA round's cell list"
+  },
+  {
+   "title_key": "serioussam2",
+   "published_title": "Serious Sam TSE",
+   "res": "1024x768",
+   "depth": 32,
+   "aa": "none",
+   "best": {
+    "value": 104.0,
+    "src": "DGv",
+    "cpu_class": "faster"
+   },
+   "published_cell_label": null,
+   "also_filed_under": {},
+   "reason": "not in the AA round's cell list"
+  },
+  {
+   "title_key": "serioussam2",
+   "published_title": "Serious Sam TSE",
+   "res": "1024x768",
+   "depth": 32,
+   "aa": "4x",
+   "best": {
+    "value": 34.0,
+    "src": "DGv",
+    "cpu_class": "faster"
+   },
+   "published_cell_label": null,
+   "also_filed_under": {},
+   "reason": "not in the AA round's cell list"
+  },
+  {
+   "title_key": "serioussam2",
+   "published_title": "Serious Sam TSE",
+   "res": "1280x1024",
+   "depth": 16,
+   "aa": "none",
+   "best": {
+    "value": 45.2,
+    "src": "RG",
+    "cpu_class": "slower"
+   },
+   "published_cell_label": null,
+   "also_filed_under": {},
+   "reason": "not in the AA round's cell list"
+  },
+  {
+   "title_key": "serioussam2",
+   "published_title": "Serious Sam TSE",
+   "res": "1600x1200",
+   "depth": 16,
+   "aa": "none",
+   "best": {
+    "value": 46.5,
+    "src": "3DC",
+    "cpu_class": "faster"
+   },
+   "published_cell_label": null,
+   "also_filed_under": {},
+   "reason": "not in the AA round's cell list"
+  }
+ ],
+ "published_rules": {
+  "usable": "verdict confirmed or corrected (a merged confirmed/unverifiable also counts, flagged in verdict)",
+  "context_only": "not_found, unverifiable, and every unchecked EXTRA row",
+  "shape": "inferred per source series (same source, driver, CPU, card clock, demo label), elasticity e=ln(v_lower/v)/ln(pixels/pixels_lower): e>=0.6 fill, e<=0.3 cpu, else mixed; lowest cell: cpu if the next step e<=0.3",
+  "primary_target": "best usable value from a same/comparable/slower host, or from any host where the cell is fill-bound",
+  "best_credible": "best usable value from any host (flagged)"
+ },
+ "published_box": {
+  "host": "192.168.1.124",
+  "cpu": "Athlon XP 2400+ (Thoroughbred), 2004 MHz, FSB266, 256 KB L2, SSE, no SSE2",
+  "ram_mb": 255,
+  "os": "Windows XP SP3",
+  "card": "Voodoo 5 6000 (Strange God AGP reproduction), 4x VSA-100 at 166.8 MHz",
+  "display": "1998 CRT, desktop 1024x768x32@100",
+  "vsync": "ON box-wide (FX_GLIDE_SWAPINTERVAL=1); published numbers are vsync OFF"
+ }
+}

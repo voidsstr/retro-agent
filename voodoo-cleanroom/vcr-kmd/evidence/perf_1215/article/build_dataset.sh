@@ -33,7 +33,10 @@ if [ "$USE_READBACK" = 1 ]; then
   # (method-and-corrections.md, "The AA read-back experiment")
   [ -f $R/readback_cfg6_2x/round.json ] && ROUNDS_A="$ROUNDS_A --round $R/readback_cfg6_2x"
 fi
-python3 scripts/benchmarks/v56k_dataset.py $ROUNDS_A --targets $T --no-plan \
+# The 2x/4x/8x rounds ran ICD 0.1.89 (d1bcbea3); the clean no-AA reference (pass B cfg 5) ran 0.1.90
+# (88cda2af). The pairing is DECLARED, with its evidence, never implied (v56k_dataset.py --same-icd-path).
+SAME_8990="d1bcbea3b8768bfad998438def1b7481,88cda2af6bf1469c7bd90bfa77e1baca:ICD 0.1.90 is 0.1.89 plus one opt-in switch (RETROGL_COLOR16, fork d10bcc6), unset in every cell paired here; measured in one boot, 0.1.89 and 0.1.91 (0.1.90 + the 0.1.89 review fixes) ran Quake III at 147.4 vs 147.6 fps (640x480x32) and 122.1 vs 122.1 (1024x768x32), and 0.1.91 reproduced 0.1.90's clean-boot 121.8 at 1024x768x32 (aa_rounds/icd_ab_089, icd_ab_091, icd091_cfg5)."
+python3 scripts/benchmarks/v56k_dataset.py $ROUNDS_A --targets $T --no-plan --same-icd-path "$SAME_8990" \
     --out-md $O/dataset_A_main.md --out-json $O/dataset_A_main.json
 
 # B - Quake III with FXT1 compression

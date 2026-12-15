@@ -515,6 +515,51 @@ def test_aa_cost_needs_the_same_stack_and_flags_near_free_aa(ds, tmp_path):
     assert "40.0%" in md and "not computed: not the same stack" in md
 
 
+def test_a_declared_same_icd_path_pairs_two_builds_only_where_declared(ds, tmp_path):
+    """--same-icd-path (2026-12-15): the AA rounds ran ICD 0.1.89 and the clean
+    no-AA reference 0.1.90, which differ only by an opt-in switch and measured
+    identical in one boot. A declaration lets the AA cost pair exactly that
+    pair, says so on every row it touched and in the provenance, needs its
+    evidence note, and never makes a MEDIAN of two builds look clean."""
+    r5 = make_round(tmp_path, "cfg5", 5, [
+        cell("q3_640x32", "quake3:retrogl", "640x480", 32, 100.0, icd=ICD_OLD),
+        cell("q3_800x32", "quake3:retrogl", "800x600", 32, 80.0, icd=ICD_OLD)])
+    r7 = make_round(tmp_path, "cfg7", 7, [
+        cell("q3_640x32", "quake3:retrogl", "640x480", 32, 40.0),
+        cell("q3_800x32", "quake3:retrogl", "800x600", 32, 30.0)])
+    # undeclared: refused exactly as before
+    d = build(ds, tmp_path, [r5, r7])
+    assert all(e["ratio"] is None and "not the same stack" in e["why"] for e in d["aa_cost"])
+    # declared: paired, and every touched row says so
+    sp = ds.parse_same_icd_path([f"{ICD},{ICD_OLD}:same-boot A/B 147.4 vs 147.6 fps"])
+    d = ds.build_dataset([r5, r7], write_targets(tmp_path), None, None, sp)
+    cost = {e["res"]: e for e in d["aa_cost"]}
+    assert cost["640x480"]["ratio"] == pytest.approx(0.4) and cost["800x600"]["ratio"] == pytest.approx(30 / 80)
+    assert all("--same-icd-path" in " ".join(e["notes"]) and e["same_icd_path"] for e in d["aa_cost"])
+    assert d["same_icd_path"] == [{"md5": sorted([ICD, ICD_OLD]), "note": "same-boot A/B 147.4 vs 147.6 fps",
+                                   "used_by": 2}]
+    md = ds.render_markdown(d, tmp_path)
+    assert "Declared same code path" in md and "same-boot A/B 147.4 vs 147.6 fps" in md
+    # a declaration for some OTHER pair waives nothing
+    other = ds.parse_same_icd_path([f"{ICD},{'0' * 32}:unrelated"])
+    d = ds.build_dataset([r5, r7], write_targets(tmp_path), None, None, other)
+    assert all(e["ratio"] is None for e in d["aa_cost"])
+    # the evidence is required, and only full md5s are accepted
+    for bad in ([f"{ICD},{ICD_OLD}:"], [f"{ICD},{ICD_OLD}"], [f"{ICD[:8]},{ICD_OLD[:8]}:x"], [f"{ICD},{ICD}:x"]):
+        with pytest.raises(ds.DatasetError):
+            ds.parse_same_icd_path(bad)
+
+
+def test_a_declared_same_icd_path_never_cleans_a_mixed_median(ds, tmp_path):
+    r5a = make_round(tmp_path, "cfg5a", 5, [cell("q3_640x32", "quake3:retrogl", "640x480", 32, 100.0)])
+    r5b = make_round(tmp_path, "cfg5b", 5, [cell("q3_640x32", "quake3:retrogl", "640x480", 32, 102.0,
+                                                 icd=ICD_OLD)])
+    sp = ds.parse_same_icd_path([f"{ICD},{ICD_OLD}:x"])
+    d = ds.build_dataset([r5a, r5b], write_targets(tmp_path), None, None, sp)
+    m = [a for a in d["measured"] if a["res"] == "640x480"][0]
+    assert any("median of rows from different builds" in x and "ICD" in x for x in m["flags"])
+
+
 def test_a_row_lands_at_the_depth_the_engine_got_not_the_one_asked_for(ds, tmp_path):
     """Quake II asks for 16 bits and our ICD grants 32 ('GL PFD: color(32-bits)'
     in the game log). That row is a 32-bit RESULT: it is keyed, gridded and

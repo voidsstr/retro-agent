@@ -706,6 +706,45 @@ def stack_diff(a, b):
     return differ + [f"{n} not recorded" for n in unrec]
 
 
+def parse_same_icd_path(specs):
+    """--same-icd-path MD5A,MD5B:NOTE -> {frozenset({a, b}): note}. A declaration
+    that two ICD builds take the SAME code path in this dataset's cells, with the
+    evidence in NOTE - required, and printed in the dataset. Full 32-hex md5s
+    only: a prefix that later matched a third build would waive a difference
+    nobody looked at."""
+    out = {}
+    for spec in specs or []:
+        pair, sep, note = spec.partition(":")
+        md5s = [x.strip().lower() for x in pair.split(",")]
+        if not sep or not note.strip():
+            raise DatasetError(f"--same-icd-path {spec!r}: give MD5A,MD5B:NOTE - the note (the evidence) is required")
+        if len(md5s) != 2 or md5s[0] == md5s[1] or not all(re.fullmatch(r"[0-9a-f]{32}", x) for x in md5s):
+            raise DatasetError(f"--same-icd-path {spec!r}: two different full md5s (32 hex digits), comma-separated")
+        out[frozenset(md5s)] = note.strip()
+    return out
+
+
+def declared_same_path(a_cells, b_cells, same_path):
+    """The note(s) when every ICD pair between two row sets is either the same
+    build or a declared same-path pair; None when no declaration was needed or
+    any pair is undeclared (then the ordinary stack check refuses as before).
+    Only the AA-cost pairing consults this - a MEDIAN of rows from two builds is
+    still reported as a mixed stack."""
+    if not same_path:
+        return None
+    notes = set()
+    for x in a_cells:
+        for y in b_cells:
+            p, q = stack_key(x)[0], stack_key(y)[0]
+            if p == q:
+                continue
+            n = same_path.get(frozenset((p, q))) if p not in (None, "n/a") and q not in (None, "n/a") else None
+            if not n:
+                return None
+            notes.add(n)
+    return "; ".join(sorted(notes)) or None
+
+
 def settings_text(c):
     return " ".join(c.get("settings") or []) or "nothing pinned"
 
@@ -1362,7 +1401,7 @@ def aggregate(cells):
     return agg
 
 
-def aa_costs(agg, shots):
+def aa_costs(agg, shots, same_path=None):
     """The cost of each AA level against the same stack's no-AA cell - and,
     for every AA cell, whether anything shows that AA reached the card at all.
     A cell where nothing does gets an own flag ('AA application unproven'), so
@@ -1402,6 +1441,12 @@ def aa_costs(agg, shots):
         else:
             refuse = []
             differ, unrec = stack_compare(a["cells"], base["cells"])
+            sp = declared_same_path(a["cells"], base["cells"], same_path)
+            if sp:
+                differ = [d for d in differ if not d.startswith("ICD ")]
+                e["same_icd_path"] = sp
+                e["notes"].append("the AA and no-AA rows ran different ICD builds, declared to take the same "
+                                  f"code path in these cells (--same-icd-path): {sp}")
             if differ:
                 refuse.append("not the same stack: " + ", ".join(differ))
             va, vb = {c["vsync_off"] for c in a["cells"]}, {c["vsync_off"] for c in base["cells"]}
@@ -1511,7 +1556,8 @@ def reference_figures(text):
     return keep, withheld
 
 
-def build_dataset(round_dirs, targets_path=DEFAULT_TARGETS, matrix_dir=None, plan_path=DEFAULT_PLAN):
+def build_dataset(round_dirs, targets_path=DEFAULT_TARGETS, matrix_dir=None, plan_path=DEFAULT_PLAN,
+                  same_path=None):
     if not round_dirs:
         raise DatasetError("no --round directory given")
     rounds = [load_round(d) for d in round_dirs]
@@ -1538,7 +1584,7 @@ def build_dataset(round_dirs, targets_path=DEFAULT_TARGETS, matrix_dir=None, pla
 
     agg = aggregate(cells)
     shots, shots_missing = collect_shots(rounds, plan_shots)
-    aa_cost = aa_costs(agg, shots)          # adds 'AA application unproven' to agg's own flags
+    aa_cost = aa_costs(agg, shots, same_path)   # adds 'AA application unproven' to agg's own flags
 
     groups, alias = published_groups(targets) if targets else ([], {})
     vs_pub = compare_published(agg, groups, alias)
@@ -1694,6 +1740,9 @@ def build_dataset(round_dirs, targets_path=DEFAULT_TARGETS, matrix_dir=None, pla
         "cells": cells, "measured": agg_out, "warmups": warmups, "unrecorded": unrecorded,
         "aa_cost": aa_cost, "vs_published": vs_pub, "same_box_amigamerlin": amerlin,
         "no_published": no_pub,
+        "same_icd_path": [{"md5": sorted(k), "note": v,
+                           "used_by": sum(1 for e in aa_cost if e.get("same_icd_path"))}
+                          for k, v in sorted((same_path or {}).items(), key=lambda kv: sorted(kv[0]))],
         "matrix_0186": load_matrix(matrix_dir, agg) if matrix_dir else None,
         "shots": shots, "shots_missing": shots_missing,
         "not_measured": not_measured, "published_not_covered": pub_uncovered,
@@ -1882,6 +1931,10 @@ def render_markdown(ds, md_dir=None):
           + f": {e['rows']} reported row(s), lane(s) {', '.join(f'`{x}`' for x in e['lanes'])}.")
     if not st["icd"]:
         w("  - OpenGL ICD: no reported row went through an ICD.")
+    for d in ds.get("same_icd_path") or []:
+        w(f"- **Declared same code path** (`--same-icd-path`): ICD `{d['md5'][0]}` and `{d['md5'][1]}` - "
+          f"{d['note']} Used by {d['used_by']} AA-cost row(s); every such row says so. A median never "
+          "mixes the two builds.")
     for e in st["glide3x"]:
         if not e["md5"]:
             w(f"  - glide3x: md5 **NOT RECORDED** on {e['rows']} reported row(s).")
@@ -2350,13 +2403,17 @@ def main(argv=None):
                     help="the round tool whose DEFAULT_CELLS name the planned cells")
     ap.add_argument("--no-plan", action="store_true",
                     help="name as not measured only the cells some round attempted")
+    ap.add_argument("--same-icd-path", action="append", default=[], metavar="MD5A,MD5B:NOTE",
+                    help="declare two ICD builds to take the same code path in these cells, so an AA "
+                         "cost may pair them; NOTE (the evidence) is required and printed (repeatable)")
     a = ap.parse_args(argv)
     if not a.round:
         ap.error("give at least one --round DIR")
     try:
         ds = build_dataset([Path(x) for x in a.round], Path(a.targets) if a.targets else None,
                            Path(a.matrix_0186) if a.matrix_0186 else None,
-                           None if a.no_plan else Path(a.plan))
+                           None if a.no_plan else Path(a.plan),
+                           parse_same_icd_path(a.same_icd_path))
     except DatasetError as e:
         print(f"v56k_dataset: {e}", file=sys.stderr)
         return 2

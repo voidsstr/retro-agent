@@ -2161,3 +2161,83 @@ def test_doom3_parses_the_timed_pass_and_reports_the_refusal():
     att = d.attribution("GL_RENDERER: Mesa Glide v0.62 Voodoo5 (tm)\n"
                         "ERROR: The current video card / driver combination does not support the necessary features.\n")
     assert "does not support the necessary features" in att["fatal"]
+
+
+def _d3patch():
+    sys.path.insert(0, str(REPO / "scripts" / "benchmarks"))
+    import doom3_v5patch
+    return doom3_v5patch
+
+
+def test_doom3_v5_patch_changes_exactly_the_start_check():
+    """Two bytes, at the cube-map compare, turned into `jmp 0x4aac88` (the
+    'all present' label); multitexture and texture_env_combine stay required.
+    Anything but the stock bytes is refused, never patched blind."""
+    p = _d3patch()
+    blob = bytearray(b"\x90" * (p.OFF + 64))
+    blob[p.OFF:p.OFF + len(p.ORIG)] = p.ORIG
+    out = p.patch(bytes(blob), check_md5=False)
+    assert sum(a != b for a, b in zip(out, blob)) == 2
+    assert out[p.OFF:p.OFF + 2] == b"\xeb\x35" and 0x4aac51 + 2 + 0x35 == 0x4aac88
+    with pytest.raises(p.NotStock):
+        p.patch(bytes(blob))                       # not the stock exe's md5
+    bad = bytearray(blob)
+    bad[p.OFF] = 0
+    with pytest.raises(p.NotStock):
+        p.patch(bytes(bad), check_md5=False)       # not the expected instruction
+
+
+def test_doom3_v5_patch_against_the_library_exe():
+    import hashlib
+    p = _d3patch()
+    stock = Path("/mnt/retro-share/Files/Games-Library/Doom3/DOOM3.exe")
+    if not stock.exists():
+        pytest.skip("SHARE NOT MOUNTED: the stock DOOM3.exe half of the patch is untested")
+    out = p.patch(stock.read_bytes())
+    assert hashlib.md5(out).hexdigest() == p.PATCHED_MD5
+
+
+def test_doom3_v5_is_made_on_the_box_and_read_back(monkeypatch):
+    """The patched exe is built from the BOX's own stock DOOM3.exe and its md5
+    read back before the run; a box that already has it is not rewritten."""
+    import asyncio
+    import hashlib
+    b = _load("v56k_bench")
+    p = _d3patch()
+    monkeypatch.setattr(p, "patch", lambda data: b"patched:" + data)
+    monkeypatch.setattr(p, "PATCHED_MD5", hashlib.md5(b"patched:stock").hexdigest())
+    d = b.TITLES["doom3v5"]("retrogl")
+    assert d.proc == "DOOM3_V5.exe" and d.tid == "doom3v5:retrogl"
+    line = [l for l in d.launch_bat(800, 600, 32, {}).splitlines() if "timedemo" in l][0]
+    assert line.startswith("DOOM3_V5.exe ")
+    files = {r"C:\Games\Doom3\DOOM3.exe": b"stock"}
+    ups = []
+
+    class FakeBox:
+        async def download(self, path):
+            return files.get(path)
+
+        async def upload(self, path, data):
+            ups.append(path)
+            files[path] = data if isinstance(data, bytes) else data.encode()
+
+        async def exec_(self, cmd, timeout=60):
+            return ""
+
+    asyncio.run(b.Doom3.prepare(d, FakeBox(), 800, 600, 32, {}))
+    assert ups[0] == r"C:\Games\Doom3\DOOM3_V5.exe" and files[ups[0]] == b"patched:stock"
+    ups.clear()
+    asyncio.run(b.Doom3.prepare(d, FakeBox(), 800, 600, 32, {}))
+    assert r"C:\Games\Doom3\DOOM3_V5.exe" not in ups, "an intact patched exe is not rewritten"
+
+
+def test_doom3_up_detector_reads_an_error_as_not_up():
+    """id Tech 4 is silent through a timedemo AND at its error console; the
+    stall detector must keep waiting on the first and give up on the second."""
+    b = _load("v56k_bench")
+    d = b.Doom3()
+    up = "x\n...making context current: succeeded\n...using GL_ARB_multitexture\n"
+    assert re.search(d.up_re, up)
+    assert not re.search(d.up_re, up + "********************\nERROR: The current video card / driver "
+                                        "combination does not support the necessary features.\n")
+    assert not re.search(d.up_re, "Initializing OpenGL subsystem\n")
