@@ -1,0 +1,989 @@
+[
+ {
+  "rank": 1,
+  "lib": "DOS-DarkForces",
+  "title": "Dark Forces",
+  "category": "shooter",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/S-Z/Star Wars Dark Forces (1995)(Lucas Arts)(Rev1).zip"
+ },
+ {
+  "rank": 2,
+  "lib": "DOS-Doom2",
+  "title": "Doom II",
+  "category": "shooter",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/D-L/Doom II Hell On Earth (1994)(Atari Inc)(Rev1.7).zip"
+ },
+ {
+  "rank": 3,
+  "lib": "DOS-Warcraft2",
+  "title": "Warcraft II",
+  "category": "strategy",
+  "zip": "/mnt/retro-share/Files/Games/DOS/More Dos Games/Warcraft 2 Tides Of Darkness (1995)(Blizzard Entertainment).zip"
+ },
+ {
+  "rank": 4,
+  "lib": "DOS-CommandConquer",
+  "title": "Command and Conquer",
+  "category": "strategy",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/1-C/Command and Conquer (1995)(Westwood Studios).zip"
+ },
+ {
+  "rank": 5,
+  "lib": "DOS-RedAlert",
+  "title": "Command and Conquer Red Alert",
+  "category": "strategy",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/1-C/Command and Conquer Red Alert (1996)(Westwood Studios).zip"
+ },
+ {
+  "rank": 6,
+  "lib": "DOS-NFSSE",
+  "title": "Need for Speed Special Edition",
+  "category": "racing",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/M-R/Need for Speed Special Edition (1996)(Electronic Arts).zip"
+ },
+ {
+  "rank": 7,
+  "lib": "DOS-XCOM",
+  "title": "X-COM UFO Defense",
+  "category": "strategy",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/S-Z/UFO Enemy Unknown (1994)(Microprose).zip"
+ },
+ {
+  "rank": 8,
+  "lib": "DOS-Civilization",
+  "title": "Civilization",
+  "category": "strategy",
+  "zip": "/mnt/retro-share/Files/Games/DOS/More Dos Games/Sid Meiers Civilization (1991)(Microprose Software Inc).zip"
+ },
+ {
+  "rank": 9,
+  "lib": "DOS-SimCity2000",
+  "title": "SimCity 2000",
+  "category": "strategy",
+  "zip": "/mnt/retro-share/Files/Games/DOS/More Dos Games/Sim City 2000 (1993)(Maxis Software Inc).zip"
+ },
+ {
+  "rank": 10,
+  "lib": "DOS-MonkeyIsland",
+  "title": "The Secret of Monkey Island",
+  "category": "adventure",
+  "zip": "/mnt/retro-share/Files/Games/DOS/More Dos Games/Monkey Island Vga (1990)(Lucas Arts).zip"
+ },
+ {
+  "rank": 11,
+  "lib": "DOS-MonkeyIsland2",
+  "title": "Monkey Island 2",
+  "category": "adventure",
+  "zip": "/mnt/retro-share/Files/Games/DOS/More Dos Games/Monkey Island 2 Lechucks Revenge (1991)(Lucas Arts).zip"
+ },
+ {
+  "rank": 12,
+  "lib": "DOS-DayOfTentacle",
+  "title": "Day of the Tentacle",
+  "category": "adventure",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/D-L/Day Of The Tentacle Talkie (1993)(Lucas Arts).zip"
+ },
+ {
+  "rank": 13,
+  "lib": "DOS-Warcraft",
+  "title": "Warcraft Orcs and Humans",
+  "category": "strategy",
+  "zip": "/mnt/retro-share/Files/Games/DOS/More Dos Games/Warcraft Orcs And Humans 1.2 (1994)(Blizzard Entertainment).zip"
+ },
+ {
+  "rank": 14,
+  "lib": "DOS-PrinceOfPersia",
+  "title": "Prince of Persia",
+  "category": "platform",
+  "zip": "/mnt/retro-share/Files/Games/DOS/More Dos Games/Prince Of Persia 1 (1992)(Broderbund).zip"
+ },
+ {
+  "rank": 15,
+  "lib": "DOS-Keen4",
+  "title": "Commander Keen 4",
+  "category": "platform",
+  "zip": "/mnt/retro-share/Files/Games/DOS/More Dos Games/Commander Keen 4 Secret Of The Oracle (1991)(Apogee Software Ltd).zip"
+ },
+ {
+  "rank": 16,
+  "lib": "DOS-Lemmings",
+  "title": "Lemmings",
+  "category": "puzzle",
+  "zip": "/mnt/retro-share/Files/Games/DOS/More Dos Games/Lemmings (1990)(Psygnosis).zip"
+ },
+ {
+  "rank": 17,
+  "lib": "DOS-Dune2",
+  "title": "Dune II",
+  "category": "strategy",
+  "zip": "/mnt/retro-share/Files/Games/DOS/More Dos Games/Dune 2 The Building Of A Dynasty (1992)(Westwood Studios).zip"
+ },
+ {
+  "rank": 18,
+  "lib": "DOS-MortalKombat",
+  "title": "Mortal Kombat",
+  "category": "fighting",
+  "zip": "/mnt/retro-share/Files/Games/DOS/More Dos Games/Mortal Kombat (1993)(Acclaim Entertainment Inc).zip"
+ },
+ {
+  "rank": 19,
+  "lib": "DOS-MortalKombat2",
+  "title": "Mortal Kombat II",
+  "category": "fighting",
+  "zip": "/mnt/retro-share/Files/Games/DOS/More Dos Games/Mortal Kombat 2 (1994)(Midway).zip"
+ },
+ {
+  "rank": 20,
+  "lib": "DOS-IndyAtlantis",
+  "title": "Indiana Jones and the Fate of Atlantis",
+  "category": "adventure",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/D-L/Indiana Jones and the Fate of Atlantis (1995)(Lucas Arts).zip"
+ },
+ {
+  "rank": 21,
+  "lib": "DOS-SamAndMax",
+  "title": "Sam and Max Hit the Road",
+  "category": "adventure",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/S-Z/Sam And Max Hit the Road CDROM (1993)(Lucas Arts).zip"
+ },
+ {
+  "rank": 22,
+  "lib": "DOS-TombRaider",
+  "title": "Tomb Raider",
+  "category": "action",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/S-Z/Tomb Raider (1996)(Eidos).zip"
+ },
+ {
+  "rank": 23,
+  "lib": "DOS-SystemShock",
+  "title": "System Shock",
+  "category": "shooter",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/S-Z/System Shock (1994)(Looking Glass Technologies).zip"
+ },
+ {
+  "rank": 24,
+  "lib": "DOS-Raptor",
+  "title": "Raptor Call of the Shadows",
+  "category": "shooter",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/M-R/Raptor Call of the Shadows 1 to 3 v1.2 Final (1994)(Apogee Software).zip"
+ },
+ {
+  "rank": 25,
+  "lib": "DOS-JazzJackrabbit",
+  "title": "Jazz Jackrabbit",
+  "category": "platform",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/D-L/Jazz Jackrabbit CD (1995)(Epic Megagames)(M4).zip"
+ },
+ {
+  "rank": 26,
+  "lib": "DOS-Tyrian",
+  "title": "Tyrian",
+  "category": "shooter",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/S-Z/Tyrian (1995)(Epic Megagames Inc).zip"
+ },
+ {
+  "rank": 27,
+  "lib": "DOS-OMF2097",
+  "title": "One Must Fall 2097",
+  "category": "fighting",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/M-R/One Must Fall 2097 (1994)(Epic Megagames Inc).zip"
+ },
+ {
+  "rank": 28,
+  "lib": "DOS-MagicCarpet",
+  "title": "Magic Carpet",
+  "category": "action",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/M-R/Magic Carpet (1994)(Bullfrog Productions)(Rev1).zip"
+ },
+ {
+  "rank": 29,
+  "lib": "DOS-Syndicate",
+  "title": "Syndicate",
+  "category": "strategy",
+  "zip": "/mnt/retro-share/Files/Games/DOS/More Dos Games/Syndicate (1993)(Electronic Arts Inc).zip"
+ },
+ {
+  "rank": 30,
+  "lib": "DOS-ThemePark",
+  "title": "Theme Park",
+  "category": "strategy",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/S-Z/Theme Park (1994)(Bullfrog Productions).zip"
+ },
+ {
+  "rank": 31,
+  "lib": "DOS-TransportTycoon",
+  "title": "Transport Tycoon Deluxe",
+  "category": "strategy",
+  "zip": "/mnt/retro-share/Files/Games/DOS/More Dos Games/Transport Tycoon Deluxe (1995)(Microprose Software Inc).zip"
+ },
+ {
+  "rank": 32,
+  "lib": "DOS-MasterOfOrion2",
+  "title": "Master of Orion II",
+  "category": "strategy",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/M-R/Master Of Orion 2 Battle At Antares (1996)(Microprose Software Inc).zip"
+ },
+ {
+  "rank": 33,
+  "lib": "DOS-MasterOfOrion",
+  "title": "Master of Orion",
+  "category": "strategy",
+  "zip": "/mnt/retro-share/Files/Games/DOS/More Dos Games/Master Of Orion 1.3 (1992)(Microprose Software Inc).zip"
+ },
+ {
+  "rank": 34,
+  "lib": "DOS-Heroes2",
+  "title": "Heroes of Might and Magic II",
+  "category": "strategy",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/D-L/Heroes of Might and Magic 2 (1996)(New World Computing).zip"
+ },
+ {
+  "rank": 35,
+  "lib": "DOS-Heroes",
+  "title": "Heroes of Might and Magic",
+  "category": "strategy",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/D-L/Heroes Of Might And Magic (1995)(New World Computing).zip"
+ },
+ {
+  "rank": 36,
+  "lib": "DOS-CrusaderNoRemorse",
+  "title": "Crusader No Remorse",
+  "category": "action",
+  "zip": "/mnt/retro-share/Files/Games/DOS/More Dos Games/Crusader No Remorse (1995)(Origin).zip"
+ },
+ {
+  "rank": 37,
+  "lib": "DOS-Worms",
+  "title": "Worms",
+  "category": "strategy",
+  "zip": "/mnt/retro-share/Files/Games/DOS/More Dos Games/Worms (1995)(Team 17)(Rev1).zip"
+ },
+ {
+  "rank": 38,
+  "lib": "DOS-UltimaUnderworld",
+  "title": "Ultima Underworld",
+  "category": "rpg",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/S-Z/Ultima Underworld 1 The Stygian Abyss (1992)(Blue Sky Productions)(Rev1).zip"
+ },
+ {
+  "rank": 39,
+  "lib": "DOS-Daggerfall",
+  "title": "Daggerfall",
+  "category": "rpg",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/D-L/Elder Scrolls, The Daggerfall (1996)(Bethesda Softworks).zip"
+ },
+ {
+  "rank": 40,
+  "lib": "DOS-EarthwormJim",
+  "title": "Earthworm Jim",
+  "category": "platform",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/D-L/Earthworm Jim (1994)(Shiny Entertainment).zip"
+ },
+ {
+  "rank": 41,
+  "lib": "DOS-Rayman",
+  "title": "Rayman",
+  "category": "platform",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/M-R/Rayman (1995)(Ubisoft).zip"
+ },
+ {
+  "rank": 42,
+  "lib": "DOS-LBA",
+  "title": "Little Big Adventure",
+  "category": "adventure",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/D-L/Little Big Adventure (1994)(Adeline Software International).zip"
+ },
+ {
+  "rank": 43,
+  "lib": "DOS-StreetFighter2",
+  "title": "Street Fighter II",
+  "category": "fighting",
+  "zip": "/mnt/retro-share/Files/Games/DOS/More Dos Games/Street Fighter II Championship Edition (1992)(Capcom).zip"
+ },
+ {
+  "rank": 44,
+  "lib": "DOS-LostVikings",
+  "title": "The Lost Vikings",
+  "category": "platform",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/S-Z/The Lost Vikings 1 (1993)(Interplay).zip"
+ },
+ {
+  "rank": 45,
+  "lib": "DOS-StarControl2",
+  "title": "Star Control II",
+  "category": "action",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/S-Z/Star Control 2 (1992)(Accolade).zip"
+ },
+ {
+  "rank": 46,
+  "lib": "DOS-Settlers2",
+  "title": "The Settlers II",
+  "category": "strategy",
+  "zip": "/mnt/retro-share/Files/Games/DOS/More Dos Games/Settlers 2 Gold Edition (1997)(Blue Byte).zip"
+ },
+ {
+  "rank": 47,
+  "lib": "DOS-JaggedAlliance",
+  "title": "Jagged Alliance",
+  "category": "strategy",
+  "zip": "/mnt/retro-share/Files/Games/DOS/More Dos Games/Jagged Alliance (1994)(Sir Tech).zip"
+ },
+ {
+  "rank": 48,
+  "lib": "DOS-LandsOfLore",
+  "title": "Lands of Lore",
+  "category": "rpg",
+  "zip": "/mnt/retro-share/Files/Games/DOS/More Dos Games/Lands Of Lore The Throne Of Chaos (1993)(Avalon Interactive).zip"
+ },
+ {
+  "rank": 49,
+  "lib": "DOS-UltimaVII",
+  "title": "Ultima VII The Black Gate",
+  "category": "rpg",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/S-Z/Ultima Vii The Black Gate (1992)(Origin Systems Inc).zip"
+ },
+ {
+  "rank": 50,
+  "lib": "DOS-Discworld",
+  "title": "Discworld",
+  "category": "adventure",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/D-L/Discworld (1995)(Perfect 10 Productions)(Rev1).zip"
+ },
+ {
+  "rank": 51,
+  "lib": "DOS-Arena",
+  "title": "The Elder Scrolls Arena",
+  "category": "rpg",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/D-L/Elder Scrolls Arena (1992)(Bethesda Softworks).zip"
+ },
+ {
+  "rank": 52,
+  "lib": "DOS-Keen1",
+  "title": "Commander Keen 1",
+  "category": "platform",
+  "zip": "/mnt/retro-share/Files/Games/DOS/More Dos Games/Commander Keen 1 Marooned On Mars (1990)(Apogee Software).zip"
+ },
+ {
+  "rank": 53,
+  "lib": "DOS-PrinceOfPersia2",
+  "title": "Prince of Persia 2",
+  "category": "platform",
+  "zip": "/mnt/retro-share/Files/Games/DOS/More Dos Games/Prince Of Persia 2 The Shadow And The Flame (1993)(Broderbund Software Inc).zip"
+ },
+ {
+  "rank": 54,
+  "lib": "DOS-Lemmings2",
+  "title": "Lemmings 2",
+  "category": "puzzle",
+  "zip": "/mnt/retro-share/Files/Games/DOS/More Dos Games/Lemmings 2 The Tribes (1993)(Psygnosis).zip"
+ },
+ {
+  "rank": 55,
+  "lib": "DOS-Duke2",
+  "title": "Duke Nukem II",
+  "category": "platform",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/D-L/Duke Nukem 2 (1991)(Apogee Software Ltd).zip"
+ },
+ {
+  "rank": 56,
+  "lib": "DOS-CosmoAdventure",
+  "title": "Cosmos Cosmic Adventure",
+  "category": "platform",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/1-C/Cosmos Cosmic Adventure Forbidden Planet (1992)(Apogee Software Ltd).zip"
+ },
+ {
+  "rank": 57,
+  "lib": "DOS-HocusPocus",
+  "title": "Hocus Pocus",
+  "category": "platform",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/D-L/Hocus Pocus (1994)(Apogee Software Ltd).zip"
+ },
+ {
+  "rank": 58,
+  "lib": "DOS-EpicPinball",
+  "title": "Epic Pinball",
+  "category": "pinball",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/D-L/Epic Pinball Enhanced (1995)(Epic Megagames)[13 tables].zip"
+ },
+ {
+  "rank": 59,
+  "lib": "DOS-PinballFantasies",
+  "title": "Pinball Fantasies",
+  "category": "pinball",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/M-R/Pinball Fantasies Deluxe CD (1995)(21st Century Entertainment).zip"
+ },
+ {
+  "rank": 60,
+  "lib": "DOS-NBAJamTE",
+  "title": "NBA Jam Tournament Edition",
+  "category": "sports",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/M-R/NBA Jam Tournament Edition (1995)(Acclaim).zip"
+ },
+ {
+  "rank": 61,
+  "lib": "DOS-FIFA97",
+  "title": "FIFA 97",
+  "category": "sports",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/D-L/FIFA 97 (1996)(Electronic Arts).zip"
+ },
+ {
+  "rank": 62,
+  "lib": "DOS-AlienBreedTA",
+  "title": "Alien Breed Tower Assault",
+  "category": "action",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/1-C/Alien Breed Tower Assault (1994)(Psygnosis Team 17).zip"
+ },
+ {
+  "rank": 63,
+  "lib": "DOS-Incredible",
+  "title": "The Incredible Machine",
+  "category": "puzzle",
+  "zip": "/mnt/retro-share/Files/Games/DOS/More Dos Games/Incredible Machine (1993)(Sierra Online).zip"
+ },
+ {
+  "rank": 64,
+  "lib": "DOS-SimCity",
+  "title": "SimCity",
+  "category": "strategy",
+  "zip": "/mnt/retro-share/Files/Games/DOS/More Dos Games/Sim City (1989)(Maxis).zip"
+ },
+ {
+  "rank": 65,
+  "lib": "DOS-ScorchedEarth",
+  "title": "Scorched Earth",
+  "category": "strategy",
+  "zip": "/mnt/retro-share/Files/Games/DOS/More Dos Games/Scorched Earth (1995)(Wendell Hicken).zip"
+ },
+ {
+  "rank": 66,
+  "lib": "DOS-Z",
+  "title": "Z",
+  "category": "strategy",
+  "zip": "/mnt/retro-share/Files/Games/DOS/More Dos Games/Z (1996)(Bitmap Brothers).zip"
+ },
+ {
+  "rank": 67,
+  "lib": "DOS-Blackthorne",
+  "title": "Blackthorne",
+  "category": "platform",
+  "zip": "/mnt/retro-share/Files/Games/DOS/More Dos Games/Blackthorne (1994)(Interplay).zip"
+ },
+ {
+  "rank": 68,
+  "lib": "DOS-HexenDK",
+  "title": "Hexen Deathkings",
+  "category": "shooter",
+  "zip": "/mnt/retro-share/Files/Games/DOS/More Dos Games/Hexen Deathkings Of The Dark Citadel (1996)(Raven Software).zip"
+ },
+ {
+  "rank": 69,
+  "lib": "DOS-DestructionDerby",
+  "title": "Destruction Derby",
+  "category": "racing",
+  "zip": "/mnt/retro-share/Files/Games/DOS/More Dos Games/Destruction Derby (1996)(Reflections Interactive)(Rev1).zip"
+ },
+ {
+  "rank": 70,
+  "lib": "DOS-Screamer",
+  "title": "Screamer",
+  "category": "racing",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/S-Z/Screamer CD (1995)(Virgin).zip"
+ },
+ {
+  "rank": 71,
+  "lib": "DOS-Stunts",
+  "title": "Stunts",
+  "category": "racing",
+  "zip": "/mnt/retro-share/Files/Games/DOS/More Dos Games/Stunts 1.1 (1990)(Broderbund Software Inc).zip"
+ },
+ {
+  "rank": 72,
+  "lib": "DOS-MicroMachines2",
+  "title": "Micro Machines 2",
+  "category": "racing",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/M-R/Micro Machines 2 (1995)(Codemasters)(Rev2).zip"
+ },
+ {
+  "rank": 73,
+  "lib": "DOS-DeathRally",
+  "title": "Death Rally",
+  "category": "racing",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/D-L/Death Rally (1996)(Apogee Software Ltd).zip"
+ },
+ {
+  "rank": 74,
+  "lib": "DOS-WackyWheels",
+  "title": "Wacky Wheels",
+  "category": "racing",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/S-Z/Wacky Wheels (1994)(Apogee Software Ltd).zip"
+ },
+ {
+  "rank": 75,
+  "lib": "DOS-FatalRacing",
+  "title": "Fatal Racing",
+  "category": "racing",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/D-L/Fatal Racing CD (1995)(Gremlin Interactive).zip"
+ },
+ {
+  "rank": 76,
+  "lib": "DOS-GrandPrix2",
+  "title": "Grand Prix 2",
+  "category": "racing",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/D-L/Grand Prix 2 (1996)(Microprose Software Inc)(Rev1).zip"
+ },
+ {
+  "rank": 77,
+  "lib": "DOS-IndyCar2",
+  "title": "IndyCar Racing II",
+  "category": "racing",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/D-L/Indy Car Racing 2 (1995)(Papyrus).zip"
+ },
+ {
+  "rank": 78,
+  "lib": "DOS-IndyCar",
+  "title": "IndyCar Racing",
+  "category": "racing",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/D-L/Indy Car Racing (1993)(Papyrus).zip"
+ },
+ {
+  "rank": 79,
+  "lib": "DOS-Nascar2",
+  "title": "NASCAR Racing 2",
+  "category": "racing",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/M-R/Nascar 2 (1996)(Sierra).zip"
+ },
+ {
+  "rank": 80,
+  "lib": "DOS-Nascar",
+  "title": "NASCAR Racing",
+  "category": "racing",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/M-R/Nascar Racing (1994)(Papyrus Design Group).zip"
+ },
+ {
+  "rank": 81,
+  "lib": "DOS-HiOctane",
+  "title": "Hi-Octane",
+  "category": "racing",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/D-L/Hi Octane CD (1995)(Bullfrog).zip"
+ },
+ {
+  "rank": 82,
+  "lib": "DOS-TestDrive3",
+  "title": "Test Drive III",
+  "category": "racing",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/S-Z/Test Drive III The Passion (1990)(Accolade).zip"
+ },
+ {
+  "rank": 83,
+  "lib": "DOS-TestDrive2",
+  "title": "Test Drive II",
+  "category": "racing",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/S-Z/Test Drive II The Duel (1990)(Accolade).zip"
+ },
+ {
+  "rank": 84,
+  "lib": "DOS-TestDrive",
+  "title": "Test Drive",
+  "category": "racing",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/S-Z/Test Drive (1987)(Accolade).zip"
+ },
+ {
+  "rank": 85,
+  "lib": "DOS-TestDriveOffRoad",
+  "title": "Test Drive Off-Road",
+  "category": "racing",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/S-Z/Test Drive Off Road (1997)(Accolade).zip"
+ },
+ {
+  "rank": 86,
+  "lib": "DOS-Lotus3",
+  "title": "Lotus III",
+  "category": "racing",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/D-L/Lotus 3 (1993)(Gremlin Interactive Ltd).zip"
+ },
+ {
+  "rank": 87,
+  "lib": "DOS-Lotus",
+  "title": "Lotus The Ultimate Challenge",
+  "category": "racing",
+  "zip": "/mnt/retro-share/Files/Games/DOS/More Dos Games/Lotus The Ultimate Challenge (1992)(Gremlin Interactive Ltd).zip"
+ },
+ {
+  "rank": 88,
+  "lib": "DOS-MicroMachines",
+  "title": "Micro Machines",
+  "category": "racing",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/M-R/Micro Machines (1994)(Codemasters).zip"
+ },
+ {
+  "rank": 89,
+  "lib": "DOS-WipeoutCD",
+  "title": "Wipeout",
+  "category": "racing",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/S-Z/Wipeout CD (1995)(Psygnosis).zip"
+ },
+ {
+  "rank": 90,
+  "lib": "DOS-NetworkQRally",
+  "title": "Network Q RAC Rally Championship",
+  "category": "racing",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/M-R/Network Q Rac Rally Championship (1996)(Europress Software).zip"
+ },
+ {
+  "rank": 91,
+  "lib": "DOS-NetworkQRally93",
+  "title": "Network Q RAC Rally",
+  "category": "racing",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/M-R/Network Q Rac Rally (1993)(Magnetic Fields).zip"
+ },
+ {
+  "rank": 92,
+  "lib": "DOS-RallyChampionship",
+  "title": "Rally Championship",
+  "category": "racing",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/M-R/Rally Championship (1994)(Flair Software).zip"
+ },
+ {
+  "rank": 93,
+  "lib": "DOS-SuperKarts",
+  "title": "SuperKarts",
+  "category": "racing",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/S-Z/Superkarts (1995)(Atari Inc).zip"
+ },
+ {
+  "rank": 94,
+  "lib": "DOS-SkunnyKart",
+  "title": "Skunny Kart",
+  "category": "racing",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/S-Z/Skunny Kart (1993)(Copysoft).zip"
+ },
+ {
+  "rank": 95,
+  "lib": "DOS-BCRacers",
+  "title": "BC Racers",
+  "category": "racing",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/1-C/BC Racers (1995)(Core Design).zip"
+ },
+ {
+  "rank": 96,
+  "lib": "DOS-Overdrive",
+  "title": "Overdrive",
+  "category": "racing",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/M-R/Overdrive (1993)(Team 17).zip"
+ },
+ {
+  "rank": 97,
+  "lib": "DOS-Formula1",
+  "title": "Formula 1",
+  "category": "racing",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/D-L/Formula 1 (1994)(Domark).zip"
+ },
+ {
+  "rank": 98,
+  "lib": "DOS-PowerF1",
+  "title": "Power F1",
+  "category": "racing",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/M-R/Power F1 (1996)(Eidos).zip"
+ },
+ {
+  "rank": 99,
+  "lib": "DOS-F1GP2Racing",
+  "title": "Grand Prix Racing 2",
+  "category": "racing",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/D-L/Grand Prix Racing 2 CD (1995)(Spectrum Holobyte).zip"
+ },
+ {
+  "rank": 100,
+  "lib": "DOS-TeamF1",
+  "title": "Team F1",
+  "category": "racing",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/S-Z/Team F1 (1996)(Electronic Arts).zip"
+ },
+ {
+  "rank": 101,
+  "lib": "DOS-JohnnyHerbertGP",
+  "title": "Johnny Herberts Grand Prix",
+  "category": "racing",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/D-L/Johnny Herberts Grand Prix Championship 98 (1998)(Reality).zip"
+ },
+ {
+  "rank": 102,
+  "lib": "DOS-CarAndDriver",
+  "title": "Car and Driver",
+  "category": "racing",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/1-C/Car And Driver (1992)(Looking Glass Technologies).zip"
+ },
+ {
+  "rank": 103,
+  "lib": "DOS-CyberRace",
+  "title": "Cyber Race",
+  "category": "racing",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/1-C/Cyber Race 1.22 (1993)(Cyberdreams).zip"
+ },
+ {
+  "rank": 104,
+  "lib": "DOS-StreetRod2",
+  "title": "Street Rod 2",
+  "category": "racing",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/S-Z/Street Rod 2 The Next Generation (1991)(California Dreams).zip"
+ },
+ {
+  "rank": 105,
+  "lib": "DOS-StreetRod",
+  "title": "Street Rod",
+  "category": "racing",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/S-Z/Street Rod (1989)(California Dreams).zip"
+ },
+ {
+  "rank": 106,
+  "lib": "DOS-HardDrivin",
+  "title": "Hard Drivin",
+  "category": "racing",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/D-L/Hard Drivin (1989)(Domark).zip"
+ },
+ {
+  "rank": 107,
+  "lib": "DOS-HardDrivin2",
+  "title": "Hard Drivin II",
+  "category": "racing",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/D-L/Hard Drivin 2 Drive Harder (1991)(Tengen).zip"
+ },
+ {
+  "rank": 108,
+  "lib": "DOS-RaceDrivin",
+  "title": "Race Drivin",
+  "category": "racing",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/M-R/Race Drivin (1992)(Domark).zip"
+ },
+ {
+  "rank": 109,
+  "lib": "DOS-Vette",
+  "title": "Vette",
+  "category": "racing",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/S-Z/Vette (1989)(Spectrum Holobyte Inc).zip"
+ },
+ {
+  "rank": 110,
+  "lib": "DOS-OutRun",
+  "title": "Out Run",
+  "category": "racing",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/M-R/Outrun (1988)(Sega Entertainment Inc).zip"
+ },
+ {
+  "rank": 111,
+  "lib": "DOS-CrazyCars3",
+  "title": "Crazy Cars III",
+  "category": "racing",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/1-C/Crazy Cars 3 (1992)(Titus).zip"
+ },
+ {
+  "rank": 112,
+  "lib": "DOS-CrazyCars2",
+  "title": "Crazy Cars II",
+  "category": "racing",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/1-C/Crazy Cars 2 (1989)(Titus Interactive).zip"
+ },
+ {
+  "rank": 113,
+  "lib": "DOS-CrazyCars",
+  "title": "Crazy Cars",
+  "category": "racing",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/1-C/Crazy Cars (1987)(Titus).zip"
+ },
+ {
+  "rank": 114,
+  "lib": "DOS-SpeedHaste",
+  "title": "Speed Haste",
+  "category": "racing",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/S-Z/Speed Haste (1996)(Electronic Arts).zip"
+ },
+ {
+  "rank": 115,
+  "lib": "DOS-ToyotaCelica",
+  "title": "Toyota Celica GT Rally",
+  "category": "racing",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/S-Z/Toyota Celica Gt Rally (1990)(Gremlin Interactive Ltd).zip"
+ },
+ {
+  "rank": 116,
+  "lib": "DOS-TeamSuzuki",
+  "title": "Team Suzuki",
+  "category": "racing",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/S-Z/Team Suzuki (1991)(Gremlin).zip"
+ },
+ {
+  "rank": 117,
+  "lib": "DOS-GrandPrixCircuit",
+  "title": "Grand Prix Circuit",
+  "category": "racing",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/D-L/Grand Prixv Circuit (1988)(Microprose Software Inc).zip"
+ },
+ {
+  "rank": 118,
+  "lib": "DOS-Indy500",
+  "title": "Indianapolis 500",
+  "category": "racing",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/D-L/Indianapolis 500 (1989)(Papyrus Design).zip"
+ },
+ {
+  "rank": 119,
+  "lib": "DOS-Deathtrack",
+  "title": "Deathtrack",
+  "category": "racing",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/D-L/Deathtrack (1989)(Activision Publishing Inc).zip"
+ },
+ {
+  "rank": 120,
+  "lib": "DOS-SuperOffRoad",
+  "title": "Super Off Road",
+  "category": "racing",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/D-L/Ivan Iron Man Stewarts Super Off Road (1989)(Avalon Interactive).zip"
+ },
+ {
+  "rank": 121,
+  "lib": "DOS-MoonshineRacers",
+  "title": "Moonshine Racers",
+  "category": "racing",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/M-R/Moonshine Racers (1991)(Millenium).zip"
+ },
+ {
+  "rank": 122,
+  "lib": "DOS-RoadHog",
+  "title": "Road Hog",
+  "category": "racing",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/M-R/Road Hog 1 and 2 (1995)(Teacy Entertainment).zip"
+ },
+ {
+  "rank": 123,
+  "lib": "DOS-RaceMania",
+  "title": "Race Mania",
+  "category": "racing",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/M-R/Race Mania (1996)(Flair Software).zip"
+ },
+ {
+  "rank": 124,
+  "lib": "DOS-MaximumRoadkill",
+  "title": "Maximum Roadkill",
+  "category": "racing",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/M-R/Maximum Roadkill (1996)(Take 2 Interactive).zip"
+ },
+ {
+  "rank": 125,
+  "lib": "DOS-MotorCity",
+  "title": "Motor City",
+  "category": "racing",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/M-R/Motor City (1995)(Max Design).zip"
+ },
+ {
+  "rank": 126,
+  "lib": "DOS-PowerDrive",
+  "title": "Power Drive",
+  "category": "racing",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/M-R/Power Drive (1994)(Us Gold).zip"
+ },
+ {
+  "rank": 127,
+  "lib": "DOS-SuperbikeChallenge",
+  "title": "Superbike Challenge",
+  "category": "racing",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/S-Z/Superbike Challenge (1988)(Microids).zip"
+ },
+ {
+  "rank": 128,
+  "lib": "DOS-GrandPrix500",
+  "title": "Grand Prix 500 2",
+  "category": "racing",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/D-L/Grand Prix 500 2 (1991)(Mc2 Microids).zip"
+ },
+ {
+  "rank": 129,
+  "lib": "DOS-Cycles",
+  "title": "The Cycles",
+  "category": "racing",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/S-Z/The Cycles International Grand Prix Racing (1989)(Accolade).zip"
+ },
+ {
+  "rank": 130,
+  "lib": "DOS-GPCycles",
+  "title": "Grand Prix Cycles",
+  "category": "racing",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/D-L/Grand Prixv Cycles (1989)(Microprose Software Inc).zip"
+ },
+ {
+  "rank": 131,
+  "lib": "DOS-GPUnlimited",
+  "title": "Grand Prix Unlimited",
+  "category": "racing",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/D-L/Grand Prix Unlimited (1992)(Accolade).zip"
+ },
+ {
+  "rank": 132,
+  "lib": "DOS-MotoX",
+  "title": "International Moto X",
+  "category": "racing",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/D-L/International Moto X (1996)(Time Warner).zip"
+ },
+ {
+  "rank": 133,
+  "lib": "DOS-SpeedRacer",
+  "title": "Speed Racer",
+  "category": "racing",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/S-Z/Speed Racer (1993)(Accolade).zip"
+ },
+ {
+  "rank": 134,
+  "lib": "DOS-DeadlyRacer",
+  "title": "Deadly Racer",
+  "category": "racing",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/D-L/Deadly Racer (1994)(Flair Software).zip"
+ },
+ {
+  "rank": 135,
+  "lib": "DOS-Quarantine",
+  "title": "Quarantine",
+  "category": "racing",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/M-R/Quarantine (1994)(Gametek).zip"
+ },
+ {
+  "rank": 136,
+  "lib": "DOS-Cyberbykes",
+  "title": "Cyberbykes",
+  "category": "racing",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/1-C/Cyberbykes Shadow Racer VR (1995)(Gametek)[installed].zip"
+ },
+ {
+  "rank": 137,
+  "lib": "DOS-StuntDriver",
+  "title": "Stunt Driver",
+  "category": "racing",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/S-Z/Stunt Driver (1990)(Spectrum Holobyte Inc).zip"
+ },
+ {
+  "rank": 138,
+  "lib": "DOS-StuntCarRacer",
+  "title": "Stunt Car Racer",
+  "category": "racing",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/S-Z/Stunt Car Racer (1990)(Mikrostyle).zip"
+ },
+ {
+  "rank": 139,
+  "lib": "DOS-FordSim3",
+  "title": "Ford Simulator III",
+  "category": "racing",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/D-L/Ford Simulator III (1992)(Ford Motor Company).zip"
+ },
+ {
+  "rank": 140,
+  "lib": "DOS-4x4Offroad",
+  "title": "4x4 Off-Road Racing",
+  "category": "racing",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/1-C/4x4 Offroad Racing (1988)(Epyx).zip"
+ },
+ {
+  "rank": 141,
+  "lib": "DOS-Skyroads",
+  "title": "SkyRoads",
+  "category": "racing",
+  "zip": "/mnt/retro-share/Files/Games/DOS/DOS Games Collection/S-Z/Skyroads (1993)(Bluemoon Interactive).zip"
+ }
+]

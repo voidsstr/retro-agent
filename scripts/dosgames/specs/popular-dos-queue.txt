@@ -1,0 +1,152 @@
+# The Win9x DOS staging queue for .243 (Win98, P166, Voodoo 2), RANKED BY POPULARITY.
+# User, 2026-12-15: "install dark forces 1 ... and as many of the popular dos games as
+# possible", "order the dos game staging by popularity, make sure there are all the
+# racing games". Titles already staged (Doom, Duke3D, Wolf3D, Heretic, Hexen, ROTT,
+# Blake Stone, SoD, Powerslave, Alone in the Dark, GTA, Destruction Derby 2, Screamer 2,
+# the Flight-* sims) are not repeated. Every DOS racing game on the share is listed;
+# the well-known ones are ranked with the hits, the obscure ones follow at the bottom.
+# Ahead of ALL of these come the Voodoo 2-era 3D Windows games (docs/243-staging-queue.md).
+#
+# <lib>|<display title>|<category>|<share zip, preferred>|<fallback zip>...
+# Resolved and written as JSON by scripts/dosgames/build_queue.py.
+DOS-DarkForces|Dark Forces|shooter|Star Wars Dark Forces (1995)(Lucas Arts)(Rev1).zip
+DOS-Doom2|Doom II|shooter|Doom II Hell On Earth (1994)(Atari Inc)(Rev1.7).zip|Doom II Hell On Earth (1994)(Atari Inc).zip
+DOS-Warcraft2|Warcraft II|strategy|Warcraft 2 Tides Of Darkness (1995)(Blizzard Entertainment).zip
+DOS-CommandConquer|Command and Conquer|strategy|Command and Conquer (1995)(Westwood Studios).zip
+DOS-RedAlert|Command and Conquer Red Alert|strategy|Command and Conquer Red Alert (1996)(Westwood Studios).zip
+DOS-NFSSE|Need for Speed Special Edition|racing|Need for Speed Special Edition (1996)(Electronic Arts).zip|Need For Speed (1995)(Pioneer Productions).zip
+DOS-XCOM|X-COM UFO Defense|strategy|UFO Enemy Unknown (1994)(Microprose).zip|Ufo Enemy Unknown (1994)(Mythos Games).zip
+DOS-Civilization|Civilization|strategy|Sid Meiers Civilization (1991)(Microprose Software Inc).zip
+DOS-SimCity2000|SimCity 2000|strategy|Sim City 2000 (1993)(Maxis Software Inc).zip|Sim City 2000 (1993)(Maxis Software Inc)(Rev).zip
+DOS-MonkeyIsland|The Secret of Monkey Island|adventure|Monkey Island Vga (1990)(Lucas Arts).zip
+DOS-MonkeyIsland2|Monkey Island 2|adventure|Monkey Island 2 Lechucks Revenge (1991)(Lucas Arts).zip
+DOS-DayOfTentacle|Day of the Tentacle|adventure|Day Of The Tentacle Talkie (1993)(Lucas Arts).zip|Day Of The Tentacle (1993)(Lucas Arts).zip
+DOS-Warcraft|Warcraft Orcs and Humans|strategy|Warcraft Orcs And Humans 1.2 (1994)(Blizzard Entertainment).zip
+DOS-PrinceOfPersia|Prince of Persia|platform|Prince Of Persia 1 (1992)(Broderbund).zip
+DOS-Keen4|Commander Keen 4|platform|Commander Keen 4 Secret Of The Oracle (1991)(Apogee Software Ltd).zip
+DOS-Lemmings|Lemmings|puzzle|Lemmings (1990)(Psygnosis).zip
+DOS-Dune2|Dune II|strategy|Dune 2 The Building Of A Dynasty (1992)(Westwood Studios).zip
+DOS-MortalKombat|Mortal Kombat|fighting|Mortal Kombat (1993)(Acclaim Entertainment Inc).zip
+DOS-MortalKombat2|Mortal Kombat II|fighting|Mortal Kombat 2 (1994)(Midway).zip|Mortal Kombat 2 (1994)(Midway)(Rev1).zip
+DOS-IndyAtlantis|Indiana Jones and the Fate of Atlantis|adventure|Indiana Jones and the Fate of Atlantis (1995)(Lucas Arts).zip|Indiana Jones And The Fate Of Atlantis (1992)(Lucas Arts).zip
+DOS-SamAndMax|Sam and Max Hit the Road|adventure|Sam And Max Hit the Road CDROM (1993)(Lucas Arts).zip|Sam And Max Hit The Road (1993)(Lucas Arts).zip
+DOS-TombRaider|Tomb Raider|action|Tomb Raider (1996)(Eidos).zip
+DOS-SystemShock|System Shock|shooter|System Shock (1994)(Looking Glass Technologies).zip
+DOS-Raptor|Raptor Call of the Shadows|shooter|Raptor Call of the Shadows 1 to 3 v1.2 Final (1994)(Apogee Software).zip|Raptor Call Of The Shadows Episode 1 To 3 (1994)(Apogee Software Ltd).zip
+DOS-JazzJackrabbit|Jazz Jackrabbit|platform|Jazz Jackrabbit CD (1995)(Epic Megagames)(M4).zip|Jazz Jackrabbit (1994)(Epic Megagames Inc).zip
+DOS-Tyrian|Tyrian|shooter|Tyrian (1995)(Epic Megagames Inc).zip
+DOS-OMF2097|One Must Fall 2097|fighting|One Must Fall 2097 (1994)(Epic Megagames Inc).zip|One Must Fall 2097 (1994)(Diversions Entertainment).zip
+DOS-MagicCarpet|Magic Carpet|action|Magic Carpet (1994)(Bullfrog Productions)(Rev1).zip|Magic Carpet (1994)(Bullfrog Productions).zip
+DOS-Syndicate|Syndicate|strategy|Syndicate (1993)(Electronic Arts Inc).zip
+DOS-ThemePark|Theme Park|strategy|Theme Park (1994)(Bullfrog Productions).zip
+DOS-TransportTycoon|Transport Tycoon Deluxe|strategy|Transport Tycoon Deluxe (1995)(Microprose Software Inc).zip|Transport Tycoon Deluxe (1995)(Microprose).zip
+DOS-MasterOfOrion2|Master of Orion II|strategy|Master Of Orion 2 Battle At Antares (1996)(Microprose Software Inc).zip
+DOS-MasterOfOrion|Master of Orion|strategy|Master Of Orion 1.3 (1992)(Microprose Software Inc).zip
+DOS-Heroes2|Heroes of Might and Magic II|strategy|Heroes of Might and Magic 2 (1996)(New World Computing).zip
+DOS-Heroes|Heroes of Might and Magic|strategy|Heroes Of Might And Magic (1995)(New World Computing).zip
+DOS-CrusaderNoRemorse|Crusader No Remorse|action|Crusader No Remorse (1995)(Origin).zip
+DOS-Worms|Worms|strategy|Worms (1995)(Team 17)(Rev1).zip
+DOS-UltimaUnderworld|Ultima Underworld|rpg|Ultima Underworld 1 The Stygian Abyss (1992)(Blue Sky Productions)(Rev1).zip
+DOS-Daggerfall|Daggerfall|rpg|Elder Scrolls, The Daggerfall (1996)(Bethesda Softworks).zip
+DOS-EarthwormJim|Earthworm Jim|platform|Earthworm Jim (1994)(Shiny Entertainment).zip
+DOS-Rayman|Rayman|platform|Rayman (1995)(Ubisoft).zip|Rayman (1995)(UBI Soft).zip
+DOS-LBA|Little Big Adventure|adventure|Little Big Adventure (1994)(Adeline Software International).zip
+DOS-StreetFighter2|Street Fighter II|fighting|Street Fighter II Championship Edition (1992)(Capcom).zip
+DOS-LostVikings|The Lost Vikings|platform|The Lost Vikings 1 (1993)(Interplay).zip|Lost Vikings The (1992)(Interplay).zip
+DOS-StarControl2|Star Control II|action|Star Control 2 (1992)(Accolade).zip
+DOS-Settlers2|The Settlers II|strategy|Settlers 2 Gold Edition (1997)(Blue Byte).zip
+DOS-JaggedAlliance|Jagged Alliance|strategy|Jagged Alliance (1994)(Sir Tech).zip
+DOS-LandsOfLore|Lands of Lore|rpg|Lands Of Lore The Throne Of Chaos (1993)(Avalon Interactive).zip
+DOS-UltimaVII|Ultima VII The Black Gate|rpg|Ultima Vii The Black Gate (1992)(Origin Systems Inc).zip
+DOS-Discworld|Discworld|adventure|Discworld (1995)(Perfect 10 Productions)(Rev1).zip|Discworld (1995)(Perfect 10 Productions).zip
+DOS-Arena|The Elder Scrolls Arena|rpg|Elder Scrolls Arena (1992)(Bethesda Softworks).zip
+DOS-Keen1|Commander Keen 1|platform|Commander Keen 1 Marooned On Mars (1990)(Apogee Software).zip
+DOS-PrinceOfPersia2|Prince of Persia 2|platform|Prince Of Persia 2 The Shadow And The Flame (1993)(Broderbund Software Inc).zip
+DOS-Lemmings2|Lemmings 2|puzzle|Lemmings 2 The Tribes (1993)(Psygnosis).zip
+DOS-Duke2|Duke Nukem II|platform|Duke Nukem 2 (1991)(Apogee Software Ltd).zip
+DOS-CosmoAdventure|Cosmos Cosmic Adventure|platform|Cosmos Cosmic Adventure Forbidden Planet (1992)(Apogee Software Ltd).zip
+DOS-HocusPocus|Hocus Pocus|platform|Hocus Pocus (1994)(Apogee Software Ltd).zip
+DOS-EpicPinball|Epic Pinball|pinball|Epic Pinball Enhanced (1995)(Epic Megagames)[13 tables].zip|Epic Pinball (1993)(Epic Megagames Inc).zip
+DOS-PinballFantasies|Pinball Fantasies|pinball|Pinball Fantasies Deluxe CD (1995)(21st Century Entertainment).zip|Pinball Fantasies (1992)(21st Century Entertainment).zip
+DOS-NBAJamTE|NBA Jam Tournament Edition|sports|NBA Jam Tournament Edition (1995)(Acclaim).zip
+DOS-FIFA97|FIFA 97|sports|FIFA 97 (1996)(Electronic Arts).zip
+DOS-AlienBreedTA|Alien Breed Tower Assault|action|Alien Breed Tower Assault (1994)(Psygnosis Team 17).zip
+DOS-Incredible|The Incredible Machine|puzzle|Incredible Machine (1993)(Sierra Online).zip
+DOS-SimCity|SimCity|strategy|Sim City (1989)(Maxis).zip
+DOS-ScorchedEarth|Scorched Earth|strategy|Scorched Earth (1995)(Wendell Hicken).zip
+DOS-Z|Z|strategy|Z (1996)(Bitmap Brothers).zip
+DOS-Blackthorne|Blackthorne|platform|Blackthorne (1994)(Interplay).zip
+DOS-HexenDK|Hexen Deathkings|shooter|Hexen Deathkings Of The Dark Citadel (1996)(Raven Software).zip
+DOS-DestructionDerby|Destruction Derby|racing|Destruction Derby (1996)(Reflections Interactive)(Rev1).zip
+DOS-Screamer|Screamer|racing|Screamer CD (1995)(Virgin).zip
+DOS-Stunts|Stunts|racing|Stunts 1.1 (1990)(Broderbund Software Inc).zip
+DOS-MicroMachines2|Micro Machines 2|racing|Micro Machines 2 (1995)(Codemasters)(Rev2).zip|Micro Machines 2 (1995)(Codemasters).zip
+DOS-DeathRally|Death Rally|racing|Death Rally (1996)(Apogee Software Ltd).zip
+DOS-WackyWheels|Wacky Wheels|racing|Wacky Wheels (1994)(Apogee Software Ltd).zip
+DOS-FatalRacing|Fatal Racing|racing|Fatal Racing CD (1995)(Gremlin Interactive).zip|Fatal Racing (1995)(Gremlin Interactive).zip
+DOS-GrandPrix2|Grand Prix 2|racing|Grand Prix 2 (1996)(Microprose Software Inc)(Rev1).zip|Grand Prix 2 (1996)(Microprose Software Inc).zip
+DOS-IndyCar2|IndyCar Racing II|racing|Indy Car Racing 2 (1995)(Papyrus).zip
+DOS-IndyCar|IndyCar Racing|racing|Indy Car Racing (1993)(Papyrus).zip
+DOS-Nascar2|NASCAR Racing 2|racing|Nascar 2 (1996)(Sierra).zip
+DOS-Nascar|NASCAR Racing|racing|Nascar Racing (1994)(Papyrus Design Group).zip|Nascar Racing (1994)(Avalon Interactive).zip
+DOS-HiOctane|Hi-Octane|racing|Hi Octane CD (1995)(Bullfrog).zip
+DOS-TestDrive3|Test Drive III|racing|Test Drive III The Passion (1990)(Accolade).zip|Test Drive 3 (1990)(Accolade).zip
+DOS-TestDrive2|Test Drive II|racing|Test Drive II The Duel (1990)(Accolade).zip
+DOS-TestDrive|Test Drive|racing|Test Drive (1987)(Accolade).zip
+DOS-TestDriveOffRoad|Test Drive Off-Road|racing|Test Drive Off Road (1997)(Accolade).zip
+DOS-Lotus3|Lotus III|racing|Lotus 3 (1993)(Gremlin Interactive Ltd).zip
+DOS-Lotus|Lotus The Ultimate Challenge|racing|Lotus The Ultimate Challenge (1992)(Gremlin Interactive Ltd).zip
+DOS-MicroMachines|Micro Machines|racing|Micro Machines (1994)(Codemasters).zip
+DOS-WipeoutCD|Wipeout|racing|Wipeout CD (1995)(Psygnosis).zip
+DOS-NetworkQRally|Network Q RAC Rally Championship|racing|Network Q Rac Rally Championship (1996)(Europress Software).zip|Network Q RAC Rally Championship (1994)(Actualize).zip
+DOS-NetworkQRally93|Network Q RAC Rally|racing|Network Q Rac Rally (1993)(Magnetic Fields).zip
+DOS-RallyChampionship|Rally Championship|racing|Rally Championship (1994)(Flair Software).zip
+DOS-SuperKarts|SuperKarts|racing|Superkarts (1995)(Atari Inc).zip
+DOS-SkunnyKart|Skunny Kart|racing|Skunny Kart (1993)(Copysoft).zip
+DOS-BCRacers|BC Racers|racing|BC Racers (1995)(Core Design).zip|Bc Racers (1995)(Front Street Publishing).zip
+DOS-Overdrive|Overdrive|racing|Overdrive (1993)(Team 17).zip
+DOS-Formula1|Formula 1|racing|Formula 1 (1994)(Domark).zip
+DOS-PowerF1|Power F1|racing|Power F1 (1996)(Eidos).zip
+DOS-F1GP2Racing|Grand Prix Racing 2|racing|Grand Prix Racing 2 CD (1995)(Spectrum Holobyte).zip|F1 Grand Prix 2 Racing (1996)(Spectrum Holobyte).zip
+DOS-TeamF1|Team F1|racing|Team F1 (1996)(Electronic Arts).zip
+DOS-JohnnyHerbertGP|Johnny Herberts Grand Prix|racing|Johnny Herberts Grand Prix Championship 98 (1998)(Reality).zip
+DOS-CarAndDriver|Car and Driver|racing|Car And Driver (1992)(Looking Glass Technologies).zip
+DOS-CyberRace|Cyber Race|racing|Cyber Race 1.22 (1993)(Cyberdreams).zip|Cyber Race (1993)(Cyberdreams).zip
+DOS-StreetRod2|Street Rod 2|racing|Street Rod 2 The Next Generation (1991)(California Dreams).zip
+DOS-StreetRod|Street Rod|racing|Street Rod (1989)(California Dreams).zip
+DOS-HardDrivin|Hard Drivin|racing|Hard Drivin (1989)(Domark).zip
+DOS-HardDrivin2|Hard Drivin II|racing|Hard Drivin 2 Drive Harder (1991)(Tengen).zip
+DOS-RaceDrivin|Race Drivin|racing|Race Drivin (1992)(Domark).zip
+DOS-Vette|Vette|racing|Vette (1989)(Spectrum Holobyte Inc).zip
+DOS-OutRun|Out Run|racing|Outrun (1988)(Sega Entertainment Inc).zip
+DOS-CrazyCars3|Crazy Cars III|racing|Crazy Cars 3 (1992)(Titus).zip
+DOS-CrazyCars2|Crazy Cars II|racing|Crazy Cars 2 (1989)(Titus Interactive).zip
+DOS-CrazyCars|Crazy Cars|racing|Crazy Cars (1987)(Titus).zip
+DOS-SpeedHaste|Speed Haste|racing|Speed Haste (1996)(Electronic Arts).zip
+DOS-ToyotaCelica|Toyota Celica GT Rally|racing|Toyota Celica Gt Rally (1990)(Gremlin Interactive Ltd).zip
+DOS-TeamSuzuki|Team Suzuki|racing|Team Suzuki (1991)(Gremlin).zip
+DOS-GrandPrixCircuit|Grand Prix Circuit|racing|Grand Prixv Circuit (1988)(Microprose Software Inc).zip
+DOS-Indy500|Indianapolis 500|racing|Indianapolis 500 (1989)(Papyrus Design).zip
+DOS-Deathtrack|Deathtrack|racing|Deathtrack (1989)(Activision Publishing Inc).zip
+DOS-SuperOffRoad|Super Off Road|racing|Ivan Iron Man Stewarts Super Off Road (1989)(Avalon Interactive).zip
+DOS-MoonshineRacers|Moonshine Racers|racing|Moonshine Racers (1991)(Millenium).zip
+DOS-RoadHog|Road Hog|racing|Road Hog 1 and 2 (1995)(Teacy Entertainment).zip
+DOS-RaceMania|Race Mania|racing|Race Mania (1996)(Flair Software).zip
+DOS-MaximumRoadkill|Maximum Roadkill|racing|Maximum Roadkill (1996)(Take 2 Interactive).zip
+DOS-MotorCity|Motor City|racing|Motor City (1995)(Max Design).zip
+DOS-PowerDrive|Power Drive|racing|Power Drive (1994)(Us Gold).zip
+DOS-SuperbikeChallenge|Superbike Challenge|racing|Superbike Challenge (1988)(Microids).zip
+DOS-GrandPrix500|Grand Prix 500 2|racing|Grand Prix 500 2 (1991)(Mc2 Microids).zip
+DOS-Cycles|The Cycles|racing|The Cycles International Grand Prix Racing (1989)(Accolade).zip
+DOS-GPCycles|Grand Prix Cycles|racing|Grand Prixv Cycles (1989)(Microprose Software Inc).zip
+DOS-GPUnlimited|Grand Prix Unlimited|racing|Grand Prix Unlimited (1992)(Accolade).zip
+DOS-MotoX|International Moto X|racing|International Moto X (1996)(Time Warner).zip
+DOS-SpeedRacer|Speed Racer|racing|Speed Racer (1993)(Accolade).zip
+DOS-DeadlyRacer|Deadly Racer|racing|Deadly Racer (1994)(Flair Software).zip
+DOS-Quarantine|Quarantine|racing|Quarantine (1994)(Gametek).zip
+DOS-Cyberbykes|Cyberbykes|racing|Cyberbykes Shadow Racer VR (1995)(Gametek)[installed].zip
+DOS-StuntDriver|Stunt Driver|racing|Stunt Driver (1990)(Spectrum Holobyte Inc).zip
+DOS-StuntCarRacer|Stunt Car Racer|racing|Stunt Car Racer (1990)(Mikrostyle).zip
+DOS-FordSim3|Ford Simulator III|racing|Ford Simulator III (1992)(Ford Motor Company).zip
+DOS-4x4Offroad|4x4 Off-Road Racing|racing|4x4 Offroad Racing (1988)(Epyx).zip
+DOS-Skyroads|SkyRoads|racing|Skyroads (1993)(Bluemoon Interactive).zip

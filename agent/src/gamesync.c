@@ -3601,24 +3601,51 @@ static const char *gs_basename(const char *p)
     return b;
 }
 
-static void gs_desk_scan_dir(const char *desk, unsigned where)
+/* Sample the shortcuts in `desk` (or, with `sub`, in its folder `sub`, named
+ * "sub\file" - deskset.h "desktop FOLDERS"). On the All Users desktop, with
+ * no `sub`, every subfolder carrying our marker is sampled too: only those -
+ * a folder somebody else put on the desktop is never looked into. */
+static void gs_desk_scan_dir2(const char *desk, const char *sub, unsigned where)
 {
     WIN32_FIND_DATAA fd;
     HANDLE h;
-    char   pat[MAX_PATH];
+    char   pat[MAX_PATH], name[MAX_PATH];
 
-    _snprintf(pat, sizeof(pat) - 1, "%s\\*", desk);
+    if (sub)
+        _snprintf(pat, sizeof(pat) - 1, "%s\\%s\\*", desk, sub);
+    else
+        _snprintf(pat, sizeof(pat) - 1, "%s\\*", desk);
     pat[sizeof(pat) - 1] = 0;
     h = FindFirstFileA(pat, &fd);
     if (h == INVALID_HANDLE_VALUE)
         return;
     do {
+        if (fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) {
+            char mark[MAX_PATH];
+            if (sub || where != DS_COMMON || fd.cFileName[0] == '.')
+                continue;                       /* one level, ours only */
+            _snprintf(mark, sizeof(mark) - 1, "%s\\%s\\%s", desk, fd.cFileName,
+                      DS_FOLDER_MARK);
+            mark[sizeof(mark) - 1] = 0;
+            if (gs_file_exists(mark))
+                gs_desk_scan_dir2(desk, fd.cFileName, where);
+            continue;
+        }
         /* ds_add() keeps only .lnk/.pif/.url - the kinds the sweep takes -
          * and compares the WHOLE name, case-insensitively. */
-        if (!(fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY))
-            ds_add(&g_gs_dset, fd.cFileName, where);
+        if (sub)
+            _snprintf(name, sizeof(name) - 1, "%s\\%s", sub, fd.cFileName);
+        else
+            lstrcpynA(name, fd.cFileName, sizeof(name));
+        name[sizeof(name) - 1] = 0;
+        ds_add(&g_gs_dset, name, where);
     } while (FindNextFileA(h, &fd));
     FindClose(h);
+}
+
+static void gs_desk_scan_dir(const char *desk, unsigned where)
+{
+    gs_desk_scan_dir2(desk, NULL, where);
 }
 
 /* Sample the desktop BEFORE this run writes a single shortcut. Must be called
@@ -3674,11 +3701,22 @@ static const char *gs_desk_written_path(const char *lnk_path, char *buf, size_t 
 /* A shortcut was written. It is only a CHANGE if that icon was not on the
  * desktop when this run started - otherwise we have merely rewritten it in
  * place. Either way it is CLAIMED: the end-of-run sweep leaves it alone. */
+/* The name a written shortcut is claimed under - relative to the All Users
+ * desktop when it sits in one of our folders ("DOS Games\Doom.pif"), else its
+ * file name, which is what the snapshot sampled it as. */
+static const char *gs_desk_claim_name(const char *path, char *buf, size_t cap)
+{
+    unsigned where = gs_desk_where(path);
+    return ds_rel_name(where == DS_USER ? g_gs_desk_user : g_gs_desk_common,
+                       path, buf, (unsigned long)cap);
+}
+
 static void gs_desk_note_lnk_written(const char *lnk_path)
 {
-    char real[MAX_PATH];
+    char real[MAX_PATH], rel[MAX_PATH];
     lnk_path = gs_desk_written_path(lnk_path, real, sizeof(real));
-    if (ds_claim(&g_gs_dset, gs_basename(lnk_path), gs_desk_where(lnk_path), 1))
+    if (ds_claim(&g_gs_dset, gs_desk_claim_name(lnk_path, rel, sizeof(rel)),
+                 gs_desk_where(lnk_path), 1))
         /* Publish the running total so GAMESYNC STATUS is meaningful DURING a
          * run, not only after gs_desk_settle_lnks(). Reading 0 mid-run when the
          * final answer is 81 is worse than useless. */
@@ -3689,9 +3727,10 @@ static void gs_desk_note_lnk_written(const char *lnk_path)
  * (gs_tool_shortcut). Claimed - so the sweep keeps it - and never a change. */
 static void gs_desk_note_lnk_kept(const char *lnk_path)
 {
-    char real[MAX_PATH];
+    char real[MAX_PATH], rel[MAX_PATH];
     lnk_path = gs_desk_written_path(lnk_path, real, sizeof(real));
-    ds_claim(&g_gs_dset, gs_basename(lnk_path), gs_desk_where(lnk_path), 0);
+    ds_claim(&g_gs_dset, gs_desk_claim_name(lnk_path, rel, sizeof(rel)),
+             gs_desk_where(lnk_path), 0);
 }
 
 /* Net change in the icon set: icons added, plus icons that were there at the
@@ -3755,6 +3794,18 @@ static void gs_sweep_unclaimed(void)
             if (!made_dir) {
                 CreateDirectoryA(GS_DESK_BACKUP, NULL);
                 made_dir = 1;
+            }
+            /* A name from one of our desktop folders ("DOS Games\Doom.pif")
+             * keeps its folder in the backup too. */
+            {
+                char *bs = dst + lstrlenA(GS_DESK_BACKUP) + 1;
+                while (*bs && *bs != '\\')
+                    bs++;
+                if (*bs == '\\') {
+                    *bs = 0;
+                    CreateDirectoryA(dst, NULL);
+                    *bs = '\\';
+                }
             }
             SetFileAttributesA(src, FILE_ATTRIBUTE_NORMAL);
             DeleteFileA(dst);                  /* MoveFile will not overwrite */
@@ -4275,37 +4326,68 @@ static int gs_gate_allows_shortcut(const char *dst_dir, const char *title,
     return ok;
 }
 
+/* <desktop>\<folder>, created with its hidden marker (DS_FOLDER_MARK) when it
+ * is not there yet - the marker is what lets the snapshot sample the folder
+ * and the sweep tidy it. 0 when it cannot be made: the caller then puts the
+ * shortcut on the desktop itself rather than lose it. */
+static int gs_desk_folder(const char *desktop, const char *folder,
+                          char *out, DWORD cch)
+{
+    char   mark[MAX_PATH];
+    HANDLE h;
+
+    if (lstrlenA(desktop) + 1 + lstrlenA(folder) + 1 + lstrlenA(DS_FOLDER_MARK) >= MAX_PATH)
+        return 0;
+    _snprintf(out, cch - 1, "%s\\%s", desktop, folder);
+    out[cch - 1] = 0;
+    if (!gs_file_exists(out) && !CreateDirectoryA(out, NULL) &&
+        GetLastError() != ERROR_ALREADY_EXISTS) {
+        log_msg(LOG_GS, "cannot create desktop folder %s (error %lu)", out,
+                (unsigned long)GetLastError());
+        return 0;
+    }
+    _snprintf(mark, sizeof(mark) - 1, "%s\\%s", out, DS_FOLDER_MARK);
+    mark[sizeof(mark) - 1] = 0;
+    if (!gs_file_exists(mark)) {
+        static const char txt[] =
+            "This folder is made by the Retro Agent's GAMESYNC: a game whose\r\n"
+            "launch.txt names it puts its shortcut here. Shortcuts of games that\r\n"
+            "are no longer staged are moved to C:\\retro-desktop-backup.\r\n";
+        DWORD wr = 0;
+        h = CreateFileA(mark, GENERIC_WRITE, 0, NULL, CREATE_ALWAYS,
+                        FILE_ATTRIBUTE_HIDDEN, NULL);
+        if (h != INVALID_HANDLE_VALUE) {
+            WriteFile(h, txt, sizeof(txt) - 1, &wr, NULL);
+            CloseHandle(h);
+        }
+    }
+    return 1;
+}
+
 static void gs_shortcut_from_line(const char *dst_dir, const char *title,
                                   char *line)
 {
     char exe_rel[MAX_PATH], disp[128], target[MAX_PATH];
     char desktop[MAX_PATH], lnk[MAX_PATH], workdir[MAX_PATH];
-    char icon_rel[MAX_PATH], icon[MAX_PATH];
-    char *tab, *slash;
+    char icon_rel[MAX_PATH], icon[MAX_PATH], folder[DS_FOLDER_MAX + 1];
+    char *f_target, *f_disp, *f_icon, *f_folder;
+    char *slash;
 
-    while (*line == ' ' || *line == '\t')
-        line++;
-    if (!*line || *line == '#')
+    /* <target>[TAB<display>[TAB<icon>[TAB<desktop folder>]]] - deskset.h */
+    if (!ds_launch_split(line, &f_target, &f_disp, &f_icon, &f_folder))
         return;
-
-    disp[0] = 0;
-    icon_rel[0] = 0;
-    tab = line;
-    while (*tab && *tab != '\t')
-        tab++;
-    if (*tab == '\t') {
-        char *tab2;
-        *tab = 0;
-        tab2 = tab + 1;
-        while (*tab2 && *tab2 != '\t')
-            tab2++;
-        if (*tab2 == '\t') {          /* optional THIRD field: the icon */
-            *tab2 = 0;
-            lstrcpynA(icon_rel, tab2 + 1, sizeof(icon_rel));
-        }
-        lstrcpynA(disp, tab + 1, sizeof(disp));
+    lstrcpynA(disp, f_disp, sizeof(disp));
+    lstrcpynA(icon_rel, f_icon, sizeof(icon_rel));
+    folder[0] = 0;
+    if (f_folder[0]) {
+        if (ds_folder_ok(f_folder))
+            lstrcpynA(folder, f_folder, sizeof(folder));
+        else
+            log_msg(LOG_GS, "%s: launch.txt desktop folder \"%s\" is not a "
+                            "usable folder name - shortcut goes on the desktop",
+                    title, f_folder);
     }
-    lstrcpynA(exe_rel, line, sizeof(exe_rel));
+    lstrcpynA(exe_rel, f_target, sizeof(exe_rel));
     if (!exe_rel[0])
         return;
     if (!disp[0])
@@ -4342,6 +4424,11 @@ static void gs_shortcut_from_line(const char *dst_dir, const char *title,
 
     if (!gs_ole_load() || !gs_desktop_dir(desktop, sizeof(desktop)))
         return;
+    if (folder[0]) {
+        char sub[MAX_PATH];
+        if (gs_desk_folder(desktop, folder, sub, sizeof(sub)))
+            lstrcpynA(desktop, sub, sizeof(desktop));
+    }
     _snprintf(lnk, sizeof(lnk) - 1, "%s\\%s.lnk", desktop, disp);
     lnk[sizeof(lnk) - 1] = 0;
 

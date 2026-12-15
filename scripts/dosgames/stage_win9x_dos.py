@@ -23,6 +23,8 @@ Each title gets:
     shipping ICON.ICO all showed the first one's art on .243 (2026-09-29).
     BMP entries (a PNG-only .ico is a blank
     page on Windows 9x/XP);
+  * launch.txt - for a DOS-* title its 4th column puts the shortcut in the
+    desktop's "DOS Games" folder (desktop_folder below);
   * launch.txt and requires.json with max_os win9x: an NT box gets nothing
     (no DOSBox is staged - these want a real 486/Pentium, not an emulated one).
 
@@ -200,6 +202,24 @@ def rd_game_bat(t):
     return ("\r\n".join(lines) + "\r\n").encode("ascii")
 
 
+# Where a title's desktop shortcut goes (launch.txt's 4th column, agent
+# 1.102.0 - agent/shared/deskset.h "desktop FOLDERS"). The user, 2026-12-15:
+# "the dos game links can be in a subfolder on the desktop". The DOS flight
+# sims (Flight-*) stay on the desktop itself, where the user asked for them
+# on 2026-09-29; a spec's "desktop_folder" overrides either way ("" = flat).
+DOS_GAMES_FOLDER = "DOS Games"
+
+
+def desktop_folder(t):
+    if "desktop_folder" in t:
+        f = t["desktop_folder"]
+    else:
+        f = DOS_GAMES_FOLDER if t["lib"].startswith("DOS-") else ""
+    assert not f or (len(f) <= 64 and not re.search(r'[\\/:*?"<>|]', f)
+                     and f[0] not in " ." and f[-1] not in " ."), f
+    return f
+
+
 def icon_file_name(t):
     """An 8.3 icon name unique to the title: "icon_name" from the spec, else the
     title part of the library name - Flight-Falcon3 -> FALCON3.ICO. Windows 98
@@ -345,7 +365,8 @@ def generated(t, other_bytes):
     why = icon_problem(t["icon"])
     if why:
         raise SystemExit("%s: icon %s %s" % (lib, t["icon"], why))
-    launch = "%s\t%s\t%s\r\n" % (bat, disp, icon_name)
+    folder = desktop_folder(t)
+    launch = "%s\t%s\t%s%s\r\n" % (bat, disp, icon_name, "\t" + folder if folder else "")
     source = t.get("source_label") or os.path.basename(t.get("zip") or os.path.normpath(t["tree"]))
     launch += ("#\r\n# DOS game staged for Windows 9x by scripts/dosgames/stage_win9x_dos.py -\r\n"
                "# the desktop shortcut runs it natively in a DOS box. Source: %s\r\n" % source)

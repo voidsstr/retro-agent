@@ -250,10 +250,12 @@ import pytest
 _DESK_FUNCS = (
     "static const char *gs_basename(const char *p)",
     "static void gs_desk_reset(void)",
+    "static void gs_desk_scan_dir2(const char *desk, const char *sub, unsigned where)",
     "static void gs_desk_scan_dir(const char *desk, unsigned where)",
     "static void gs_desk_snapshot(void)",
     "static unsigned gs_desk_where(const char *lnk_path)",
     "static const char *gs_desk_written_path(const char *lnk_path, char *buf, size_t cap)",
+    "static const char *gs_desk_claim_name(const char *path, char *buf, size_t cap)",
     "static void gs_desk_note_lnk_written(const char *lnk_path)",
     "static void gs_desk_note_lnk_kept(const char *lnk_path)",
     "static void gs_desk_settle_lnks(void)",

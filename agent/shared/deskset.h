@@ -230,4 +230,150 @@ DS_UNUSED static long ds_changed(const ds_set_t *s)
     return s->added + gone;
 }
 
+/* ---------------------------------------------------------------------- */
+/* desktop FOLDERS (agent 1.102.0)                                         */
+/* ---------------------------------------------------------------------- */
+/*
+ * WHY. .243 (Win98, P166, Voodoo 2) was to get "as many of the popular DOS
+ * games as possible" (user, 2026-12-15), on a desktop that already carries 39
+ * DOS flight sims, the Windows games and the operator icons. The user asked
+ * for "the dos game links ... in a subfolder on the desktop". So a launch.txt
+ * line may name a FOLDER in an optional fourth TAB-separated column:
+ *
+ *     Play Dark Forces.bat<TAB>Dark Forces<TAB>DARKFRC.ICO<TAB>DOS Games
+ *
+ * and the shortcut is made in <desktop>\DOS Games\ instead of on the desktop
+ * itself. An agent older than this reads the fourth column as part of the
+ * icon path, finds no such file and falls back to resolving the icon - the
+ * shortcut still appears, flat, with a guessed icon. So publish the agent
+ * BEFORE restaging titles with the column.
+ *
+ * THE SWEEP. A folder the agent made carries a hidden marker file
+ * (DS_FOLDER_MARK). Only marked folders are sampled, so the end-of-run sweep
+ * can take stale game icons out of OUR folders and never looks inside a
+ * folder somebody else put on the desktop. Their entries are named
+ * RELATIVE to the desktop ("DOS Games\Doom.pif"), so a title that moves into
+ * a folder claims a DIFFERENT name than its old flat icon ("Doom.pif") - the
+ * flat one is unclaimed and swept, which is the migration.
+ */
+#define DS_FOLDER_MAX   64
+#define DS_FOLDER_MARK  "retro-agent-folder.txt"
+
+/* May `f` be a desktop folder name? One path component, a legal Windows
+ * filename, no leading/trailing blank or dot (Explorer strips them, so the
+ * name we write would not be the name we look up), not "." or "..". */
+DS_UNUSED static int ds_folder_ok(const char *f)
+{
+    int n = 0;
+    const char *p;
+    if (!f || !*f)
+        return 0;
+    for (p = f; *p; p++, n++) {
+        if ((unsigned char)*p < 32)
+            return 0;
+        switch (*p) {
+        case '\\': case '/': case ':': case '*': case '?':
+        case '"': case '<': case '>': case '|':
+            return 0;
+        }
+    }
+    if (n > DS_FOLDER_MAX)
+        return 0;
+    if (f[0] == ' ' || f[0] == '.' || f[n - 1] == ' ' || f[n - 1] == '.')
+        return 0;
+    return 1;
+}
+
+/* Split one launch.txt data line IN PLACE at its TABs:
+ *   <target>[TAB<display>[TAB<icon>[TAB<folder>]]]
+ * Missing columns come back as "". Leading blanks of the line are skipped;
+ * trailing blanks of each column are trimmed (a hand-edited file). Returns 0
+ * for a blank or '#' comment line, else 1. A fifth column and beyond is
+ * ignored, so a later format can add one without breaking this agent. */
+DS_UNUSED static char *ds_trim_tail(char *s)
+{
+    char *e = s;
+    while (*e)
+        e++;
+    while (e > s && (e[-1] == ' ' || e[-1] == '\r' || e[-1] == '\n'))
+        *--e = 0;
+    return s;
+}
+
+DS_UNUSED static int ds_launch_split(char *line, char **target, char **disp,
+                                     char **icon, char **folder)
+{
+    static char empty[1];
+    char *col[4];
+    int   k;
+    empty[0] = 0;
+    while (*line == ' ' || *line == '\t')
+        line++;
+    if (!*line || *line == '#')
+        return 0;
+    col[0] = line;
+    for (k = 1; k < 4; k++) {
+        char *t = col[k - 1];
+        if (t == empty) {
+            col[k] = empty;
+            continue;
+        }
+        while (*t && *t != '\t')
+            t++;
+        if (*t == '\t') {
+            *t = 0;
+            col[k] = t + 1;
+        } else {
+            col[k] = empty;
+        }
+    }
+    if (col[3] != empty) {               /* drop a 5th+ column */
+        char *t = col[3];
+        while (*t && *t != '\t')
+            t++;
+        *t = 0;
+    }
+    *target = ds_trim_tail(col[0]);
+    *disp   = ds_trim_tail(col[1]);
+    *icon   = ds_trim_tail(col[2]);
+    *folder = ds_trim_tail(col[3]);
+    return 1;
+}
+
+/* The name a desktop file is sampled and claimed under: its path RELATIVE to
+ * `desk` when it lies below it ("DOS Games\Doom.pif"), else its bare file
+ * name - which is what every name was before folders. Case-insensitive, as
+ * Windows paths are. Returns `out`, or the basename inside `path` when the
+ * relative name does not fit. */
+DS_UNUSED static const char *ds_rel_name(const char *desk, const char *path,
+                                         char *out, unsigned long cap)
+{
+    const char *b = path, *p;
+    unsigned long n = 0;
+    for (p = path; *p; p++)
+        if (*p == '\\')
+            b = p + 1;
+    if (desk && *desk) {
+        const char *d = desk, *q = path;
+        while (*d && *q && ds_fold(*d) == ds_fold(*q)) {
+            d++;
+            q++;
+        }
+        if (!*d && *q == '\\' && q[1]) {
+            q++;
+            while (q[n])
+                n++;
+            if (n < cap) {
+                for (p = q; ; p++) {
+                    *out++ = *p;
+                    if (!*p)
+                        break;
+                }
+                return out - n - 1;
+            }
+        }
+    }
+    return b;
+}
+
 #endif /* RETRO_DESKSET_H */

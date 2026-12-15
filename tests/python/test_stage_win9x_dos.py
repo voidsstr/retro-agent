@@ -579,3 +579,105 @@ def test_the_staged_flight_simulator_5_is_5_0a_with_a_crlf_ini():
     assert keys[b"SOUND_INTERRUPT"] == b"005" and keys[b"SOUND_XMS"] == b"000"
     assert keys[b"LOG_FILE"].upper() == b"PILOTS\\LOGBOOK.LOG"
     assert _ci(root, "PILOTS/LOGBOOK.LOG"), "without it every start opens a 'logbook file was unusable' dialog"
+
+
+# --- desktop folders (agent 1.102.0) -----------------------------------------
+# The user, 2026-12-15: install "as many of the popular dos games as possible"
+# on .243, and "the dos game links can be in a subfolder on the desktop".
+# launch.txt's optional 4th column names the folder (agent/shared/deskset.h);
+# every DOS-* title goes in "DOS Games", the Flight-* sims stay where the user
+# asked for them on 2026-09-29 - on the desktop itself.
+
+def _first_launch_line(t):
+    t.setdefault("source_label", "stage")
+    return sw.generated(t, 0)["launch.txt"].decode("latin-1").split("\r\n")[0].split("\t")
+
+
+def test_a_dos_title_s_shortcut_goes_in_the_dos_games_folder(tmp_path):
+    cols = _first_launch_line(_spec(tmp_path, lib="DOS-DarkForces", title="Dark Forces",
+                                    icon_name="DARKFRC.ICO"))
+    assert cols == ["Play Dark Forces.bat", "Dark Forces", "DARKFRC.ICO", "DOS Games"]
+
+
+def test_a_flight_sim_stays_on_the_desktop(tmp_path):
+    cols = _first_launch_line(_spec(tmp_path))
+    assert cols == ["Play Falcon 3.0.bat", "Falcon 3.0", "FALCON3.ICO"]
+
+
+@pytest.mark.parametrize("folder,cols", [("", 3), ("Sims", 4)])
+def test_the_spec_can_override_the_folder(tmp_path, folder, cols):
+    lib = "DOS-Doom" if folder == "" else "Flight-Falcon3"
+    got = _first_launch_line(_spec(tmp_path, lib=lib, desktop_folder=folder))
+    assert len(got) == cols and (cols == 3 or got[3] == folder)
+
+
+@pytest.mark.parametrize("bad", ["a\\b", "x/y", "..", "Games.", " Games", "C:", "a" * 65])
+def test_an_unusable_folder_name_stops_the_build(tmp_path, bad):
+    with pytest.raises(AssertionError):
+        sw.generated(_spec(tmp_path, lib="DOS-Doom", desktop_folder=bad, source_label="stage"), 0)
+
+
+def test_the_validator_and_the_agent_agree_on_folder_names():
+    """The validator's rule is the agent's ds_folder_ok - same cases as
+    tests/native/test_desk_folders.c."""
+    vspec = importlib.util.spec_from_file_location(
+        "vsl", os.path.join(REPO, "scripts", "validate-staged-library.py"))
+    vsl = importlib.util.module_from_spec(vspec)
+    vspec.loader.exec_module(vsl)
+    for ok in ("DOS Games", "DOS Flight Sims", "x" * 64):
+        assert vsl.desktop_folder_ok(ok), ok
+    for bad in ("", "a\\b", "a/b", "..", ".h", "G.", " G", "G ", "C:", "W?", "a\tb", "x" * 65):
+        assert not vsl.desktop_folder_ok(bad), bad
+    src = open(os.path.join(REPO, "agent", "shared", "deskset.h")).read()
+    assert "#define DS_FOLDER_MAX   %d" % vsl.DESKTOP_FOLDER_MAX in src
+
+
+def test_the_spec_rebuilt_from_a_dos_title_keeps_its_folder(tmp_path):
+    tree = tmp_path / "stage"
+    tree.mkdir()
+    (tree / "DARK.EXE").write_bytes(b"MZ")
+    for folder in (None, "", "Shooters"):
+        kw = {} if folder is None else {"desktop_folder": folder}
+        t = _spec(tmp_path, lib="DOS-DarkForces", title="Dark Forces", tree=str(tree),
+                  launch=["DARK.EXE"], icon_name="DARKFRC.ICO", **kw)
+        sub = tmp_path / ("s%s" % folder)
+        sub.mkdir()
+        lib_root, root = _staged(sub, t)
+        back = sfl.one(root)
+        assert sw.desktop_folder(back) == sw.desktop_folder(t)
+        wrote, rec = _recorder()
+        assert sw.update(back, rec, lib_root=lib_root) == [], wrote
+
+
+def test_dark_forces_is_in_the_spec_as_the_hard_disk_build():
+    spec_ = json.load(open(os.path.join(REPO, "scripts", "dosgames", "specs", "win9x-dos.json")))
+    df = [t for t in spec_ if t["lib"] == "DOS-DarkForces"]
+    assert len(df) == 1, "Dark Forces is the user's first DOS title (2026-12-15)"
+    df = df[0]
+    assert df["launch"] == ["DARK.EXE"]
+    assert "(Rev1)" in df["source_label"], "the CD build stops at CD-ROM ACCESS ERROR from a hard disk"
+    assert sw.desktop_folder(df) == "DOS Games"
+    assert sw.icon_file_name(df) == "DARKFRC.ICO"
+
+
+def test_make_icon_writes_an_icon_windows_98_can_draw(tmp_path):
+    from PIL import Image
+    mspec = importlib.util.spec_from_file_location(
+        "make_icon", os.path.join(REPO, "scripts", "dosgames", "make_icon.py"))
+    mi = importlib.util.module_from_spec(mspec)
+    mspec.loader.exec_module(mi)
+    pic = Image.new("RGB", (320, 200), (0, 0, 0))
+    for x in range(100, 220):
+        for y in range(60, 140):
+            pic.putpixel((x, y), (230, 190, 40))
+    data = mi.build_ico(mi.square(pic, (90, 50, 230, 150)))
+    p = tmp_path / "GAME.ICO"
+    p.write_bytes(data)
+    assert sw.icon_problem(str(p)) is None
+    count = struct.unpack_from("<H", data, 4)[0]
+    assert count == 3
+    for i in range(count):
+        w, h, _c, _r, _p, bpp, size, off = struct.unpack_from("<BBBBHHII", data, 6 + 16 * i)
+        assert bpp == 8 and w == h and w in (48, 32, 16)
+        assert struct.unpack_from("<H", data, off + 14)[0] == 8, "BMP entry, 8-bit"
+        assert off + size <= len(data)

@@ -38,6 +38,19 @@
   "notes": "sound: Reads BLASTER only (A220 I5 D1). The bundled SETBLAST.EXE (Argo Games SetBlaster 1.1) is not a game setup - it only edits the BLASTER line in C:\\AUTOEXEC.BAT; run in DOSBox it already showed SB16 / 220 / DMA 1 / IRQ 5 from the environment and was exited without saving, so the box's AUTOEXEC is untouched. The shipped CONFIG.VSI selects Sound Effects AdLib/Sound Blaster, Digitized Sound Blaster, Music AdLib/Sound Blaster (OPL FM) - confirmed in the in-game Sound Settings screen.; v1.00. Proven in DOSBox 0.74 with ems=false/umb=false: logos, title, menus, sound settings, gameplay in area 1, clean quit (no FILE_ID.DIZ check here). PLANET.BAT (bs_fire + jamerr error viewer) is kept but the launch runs BS_FIRE.EXE directly. Not tested in a real Win98 DOS box."
  },
  {
+  "lib": "DOS-DarkForces",
+  "title": "Dark Forces",
+  "year": 1995,
+  "tree": "/home/voidsstr/.retro-fleet/dosprep/DOS-DarkForces/tree",
+  "icon": "/home/voidsstr/.retro-fleet/dosprep/DOS-DarkForces/DARKFRC.ICO",
+  "icon_name": "DARKFRC.ICO",
+  "source_label": "Star Wars Dark Forces (1995)(Lucas Arts)(Rev1).zip",
+  "launch": [
+   "DARK.EXE"
+  ],
+  "notes": "sound: iMUSE setup (the CD's INSTALL.EXE, Change Sound Setup, Custom) run in DOSBox 0.74 with an SB16 at A220 I5 D1 H5: Sound card Sound Blaster 16, Detect - hardware version 4.05 - then Advanced: Music 4-OP FM (OPL3), Digital Sound Blaster 16. Only that IMUSE.INI (FM4.MDR + SB16.WDR) is taken from the install; the Rev1 tree shipped FM2 + SBPRO.; Rev1 is the hard-disk build of v1.0 that runs without the disc - the plain CD zip's DARK.EXE stops at CD-ROM ACCESS ERROR from a hard disk folder (seen in DOSBox). Dropped from Rev1: STEALTH and DIRINFO (the release group's text files) and DARKPILO.CFG (a saved agent named SERGEI - the game makes a fresh one). Proven in DOSBox 0.74 from E:\\DARK: intro crawl, agent menu, new agent, mission 1 briefing, in-game on Secret Base. Icon: the game's own STAR WARS and DARK FORCES title cards (scripts/dosgames/make_icon.py). Not yet run in a real Win98 DOS box."
+ },
+ {
   "lib": "DOS-DestructionDerby2",
   "title": "Destruction Derby 2",
   "year": 1996,

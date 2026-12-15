@@ -1422,6 +1422,17 @@ it satisfies all of this:
      yet fine from a desktop double-click, so it survives review.
    - **Keep every data line inside the agent's 1023-byte read** — put data
      lines above any comments.
+   - **Optional 4th column: a desktop FOLDER** (agent 1.102.0+):
+     `<target><TAB><display><TAB><icon><TAB>DOS Games` makes the shortcut in
+     `<desktop>\DOS Games\`. One folder level, a legal filename, ≤64 chars.
+     The agent marks folders it makes with a hidden `retro-agent-folder.txt`,
+     and the end-of-run sweep tidies only marked folders. A title moving into a
+     folder gets its old flat icon swept to `C:\retro-desktop-backup`. **An
+     older agent reads the column as part of the icon path and shows a guessed
+     icon, flat**, so publish the agent before restaging with it. Every
+     `DOS-*` title from `scripts/dosgames/stage_win9x_dos.py` goes in
+     `DOS Games` (user, 2026-12-15); `Flight-*` stays flat.
+     `agent/shared/deskset.h`, `tests/native/test_desk_folders.c`.
 3. **THE ICON, and ship it INSIDE THE TREE.** Auto-resolution is a fallback, not
    a plan: it cannot separate a title's several launchers (Red Alert 2 from
    Yuri's Revenge; Half-Life's five mods all reaching `hl.exe`), and it picks

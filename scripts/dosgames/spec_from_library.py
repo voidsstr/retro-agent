@@ -76,6 +76,9 @@ def one(lib_dir):
          "icon": os.path.join(lib_dir, icon)}
     if icon.upper() != st.icon_file_name({"lib": lib}):
         t["icon_name"] = icon.upper()
+    folder = first[3] if len(first) > 3 else ""
+    if folder != st.desktop_folder({"lib": lib}):
+        t["desktop_folder"] = folder        # "" = on the desktop itself
     src = re.search(r"Source: (.*?)\r\n", lt)
     if src and src.group(1) != lib:
         t["source_label"] = src.group(1)

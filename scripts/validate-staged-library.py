@@ -203,6 +203,18 @@ def icon_9x_problem(path):
             "an icon by path)" % " and ".join(sorted(depths)))
 
 
+DESKTOP_FOLDER_MAX = 64      # agent/shared/deskset.h DS_FOLDER_MAX
+
+
+def desktop_folder_ok(f):
+    """launch.txt's 4th column, by the agent's own rule (deskset.h ds_folder_ok)."""
+    if not f or len(f) > DESKTOP_FOLDER_MAX:
+        return False
+    if any(c in '\\/:*?"<>|' or ord(c) < 32 for c in f):
+        return False
+    return not (f[0] in " ." or f[-1] in " .")
+
+
 def shortcut_os_range(req, target):
     """(min_os, max_os) for one launch.txt target: its own rule, else the title's."""
     rules = req.get("shortcuts") if isinstance(req.get("shortcuts"), dict) else {}
@@ -906,6 +918,16 @@ def check_title(lib, title):
                                    "illegal in a filename — the .lnk cannot be "
                                    "created and that launcher silently never "
                                    "appears" % (disp, " ".join(repr(c) for c in bad)))
+
+        # The optional 4th column is a desktop FOLDER (agent 1.102.0,
+        # agent/shared/deskset.h ds_folder_ok). A name the agent refuses puts
+        # the icon flat on the desktop with only a log line to say why.
+        folder = parts[3].strip() if len(parts) >= 4 else ""
+        if folder and not desktop_folder_ok(folder):
+            fail("launch.txt", "desktop folder %r is not a usable folder name - one "
+                               "component, at most %d characters, none of \\ / : * ? \" < > |, "
+                               "no leading or trailing blank or dot; the agent puts the "
+                               "icon on the desktop instead" % (folder, DESKTOP_FOLDER_MAX))
 
         # ( and ) survive a desktop double-click and break agent launching,
         # so a broken launcher looks perfect to a human tester.
