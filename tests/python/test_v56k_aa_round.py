@@ -200,3 +200,15 @@ def test_a_cell_file_must_warm_every_title_first(rnd, tmp_path):
     bad.write_text(_j.dumps([["q2_1024x16", "quake2:retrogl", "1024x768", 16, []]]))
     with pytest.raises(ValueError):
         rnd.load_cells(bad)
+
+
+def test_the_aa_read_opt_in_reaches_only_the_shots_and_only_when_asked():
+    """Our Glide refuses an LFB READ lock in multi-chip AA unless the process
+    has RETRO_GLIDE_AA_LFB_READ=1 (such a read froze .124 with READ_EN off).
+    The opt-in must be explicit, per invocation, and never in the timed cells."""
+    src = (BENCH / "v56k_aa_round.py").read_text()
+    assert "--shots-env" in src
+    assert "RETRO_GLIDE_AA_LFB_READ" not in src.split("DEFAULT_CELLS = [")[1].split("]\nDEFAULT_SHOTS")[0]
+    shots_src = (BENCH / "v56k_shots.py").read_text()
+    assert 'env.update(a.env)' in shots_src
+    assert 'default=[], metavar="K=V"' in shots_src

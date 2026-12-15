@@ -493,6 +493,7 @@ async def amain(a):
             rows.append((cfg, "-", "aa-not-armed"))
             continue
         env = {"FX_GLIDE_SWAPINTERVAL": "0", "SSTH3_SLI_AA_CONFIGURATION": str(cfg)}
+        env.update(a.env)
         for (w, h) in resolutions:
             res_label = f"{w}x{h}x{a.depth}"
             for g in games:
@@ -536,6 +537,10 @@ def main():
     ap.add_argument("--stack", choices=("retrogl", "retail"), default="retrogl",
                     help="retrogl = OUR ICD game-local, the lane the fps rows use (default); "
                          "retail = whatever r_glDriver the title's plain launcher names")
+    ap.add_argument("--env", action="append", default=[], metavar="K=V",
+                    help="extra variables for the game's process, e.g. RETRO_GLIDE_AA_LFB_READ=1 "
+                         "(our Glide refuses an LFB READ in multi-chip AA without it: such a read "
+                         "froze .124 with cfgAALfbCtrl READ_EN off - the vendor recipe sets it)")
     ap.add_argument("--jpeg", action="store_true",
                     help="JPEG instead of lossless TGA - its artefacts sit on the very "
                          "edges AA is judged by")
@@ -548,6 +553,10 @@ def main():
     a = ap.parse_args()
     a.configs = [int(x) for x in a.configs.split(",")]
     a.games = [g.strip() for g in a.games.split(",") if g.strip()]
+    bad_env = [e for e in a.env if "=" not in e]
+    if bad_env:
+        ap.error(f"--env takes K=V, got {bad_env}")
+    a.env = dict(e.split("=", 1) for e in a.env)
     bad = [g for g in a.games if g not in GAMES]
     if bad:
         ap.error(f"unknown game(s) {bad}; have {sorted(GAMES)}")

@@ -392,6 +392,10 @@ async def amain(a):
             argv = [sys.executable, str(HERE / "v56k_shots.py"), "--host", a.host, "--configs", str(cfg),
                     "--games", a.shots_games or DEFAULT_SHOTS["games"], "--res", DEFAULT_SHOTS["res"],
                     "--depth", str(DEFAULT_SHOTS["depth"]), "--no-reboot", "--outdir", str(shot_dir)]
+            for e in a.shots_env:
+                argv += ["--env", e]
+            if a.shots_res:
+                argv[argv.index("--res") + 1] = a.shots_res
             log(f"  shots: {' '.join(argv[2:])}")
             try:
                 r = subprocess.run(argv, capture_output=True, text=True, timeout=a.cell_timeout * 3, cwd=str(REPO))
@@ -441,6 +445,9 @@ def main():
     ap.add_argument("--cells-file", default=None,
                     help="JSON cell list instead of DEFAULT_CELLS: [[name, title, WxH, depth, [extra args]], ...]")
     ap.add_argument("--shots-games", default=None, help="override the shot games (comma list), e.g. quake2")
+    ap.add_argument("--shots-res", default=None, help="override the shot resolutions (comma list)")
+    ap.add_argument("--shots-env", action="append", default=[], metavar="K=V",
+                    help="extra process environment for the SHOTS only (e.g. RETRO_GLIDE_AA_LFB_READ=1)")
     ap.add_argument("--no-shots", action="store_true")
     ap.add_argument("--allow-suspect", action="store_true")
     ap.add_argument("--dry-run", action="store_true")

@@ -1,0 +1,19 @@
+[11:13:56] image-quality pass on 192.168.1.124: 1 config(s) x 2 game(s) at 640x480,800x600,1024x768 x32, stack retrogl, lossless
+[11:13:56] output -> voodoo-cleanroom/vcr-kmd/evidence/perf_1215/aa_rounds/cfg6_2x/shots
+[11:13:56] 
+[11:13:56] ===== [1/1] cfg 6 (4chip-2xaa) =====
+[11:14:13]   Quake III Arena                  quake3_640x480x32_cfg6_4chip-2xaa.png  921618 bytes  640x480
+[11:14:36]   Quake II                         quake2_640x480x32_cfg6_4chip-2xaa.png  921618 bytes  640x480
+[11:14:53]   Quake III Arena                  quake3_800x600x32_cfg6_4chip-2xaa.png  1440018 bytes  800x600
+[11:15:16]   Quake II                         quake2_800x600x32_cfg6_4chip-2xaa.png  1440018 bytes  800x600
+[11:15:34]   Quake III Arena                  quake3_1024x768x32_cfg6_4chip-2xaa.png  2359314 bytes  1024x768
+[11:15:54]   Quake II                         quake2_1024x768x32_cfg6_4chip-2xaa.png  2359314 bytes  1024x768
+[11:15:54] 
+[11:15:54] captures:
+[11:15:54]   cfg 6  quake3   quake3_640x480x32_cfg6_4chip-2xaa.png
+[11:15:54]   cfg 6  quake2   quake2_640x480x32_cfg6_4chip-2xaa.png
+[11:15:54]   cfg 6  quake3   quake3_800x600x32_cfg6_4chip-2xaa.png
+[11:15:54]   cfg 6  quake2   quake2_800x600x32_cfg6_4chip-2xaa.png
+[11:15:54]   cfg 6  quake3   quake3_1024x768x32_cfg6_4chip-2xaa.png
+[11:15:54]   cfg 6  quake2   quake2_1024x768x32_cfg6_4chip-2xaa.png
+[11:15:54] 6 capture(s) of 6 attempted -> voodoo-cleanroom/vcr-kmd/evidence/perf_1215/aa_rounds/cfg6_2x/shots
