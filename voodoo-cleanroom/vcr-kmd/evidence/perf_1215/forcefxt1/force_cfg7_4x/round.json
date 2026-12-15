@@ -1,0 +1,146 @@
+{
+ "host": "192.168.1.124",
+ "cfg": 7,
+ "label": "4chip-4xaa",
+ "started": "2026-12-15T18:36:47",
+ "cells": [
+  {
+   "name": "q2_warm",
+   "title": "quake2:retrogl",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [],
+   "fps": 51.4,
+   "seconds": 43.4
+  },
+  {
+   "name": "q2_1024x32_game",
+   "title": "quake2:retrogl",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [],
+   "fps": 51.5,
+   "seconds": 40.8
+  },
+  {
+   "name": "q2_1024x32_force",
+   "title": "quake2:retrogl",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--env",
+    "RETROGL_TEXCOMPRESS=force"
+   ],
+   "fps": 63.9,
+   "seconds": 35.5
+  },
+  {
+   "name": "q2_1024x16_c16_game",
+   "title": "quake2:retrogl",
+   "res": "1024x768",
+   "depth": 16,
+   "extra": [
+    "--env",
+    "RETROGL_COLOR16=1"
+   ],
+   "fps": 76.9,
+   "seconds": 34.5
+  },
+  {
+   "name": "q2_1024x16_c16_force",
+   "title": "quake2:retrogl",
+   "res": "1024x768",
+   "depth": 16,
+   "extra": [
+    "--env",
+    "RETROGL_COLOR16=1",
+    "--env",
+    "RETROGL_TEXCOMPRESS=force"
+   ],
+   "fps": 92.5,
+   "seconds": 34.7
+  },
+  {
+   "name": "q3_warm",
+   "title": "quake3:retrogl",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--cvar",
+    "r_ext_compressed_textures=0"
+   ],
+   "fps": 32.9,
+   "seconds": 72.4
+  },
+  {
+   "name": "q3_1024x32_nc_game",
+   "title": "quake3:retrogl",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--cvar",
+    "r_ext_compressed_textures=0"
+   ],
+   "fps": 32.9,
+   "seconds": 71.6
+  },
+  {
+   "name": "q3_1024x32_nc_force",
+   "title": "quake3:retrogl",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--cvar",
+    "r_ext_compressed_textures=0",
+    "--env",
+    "RETROGL_TEXCOMPRESS=force"
+   ],
+   "fps": 44.3,
+   "seconds": 59.6
+  },
+  {
+   "name": "q3_1024x32_tc_game",
+   "title": "quake3:retrogl",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--cvar",
+    "r_ext_compressed_textures=1"
+   ],
+   "fps": 41.8,
+   "seconds": 59.0
+  }
+ ],
+ "shots": null,
+ "stopped": null,
+ "reboot": "activation ok: activated (LICSTATUS/WMI), no activation nag\n  192.168.1.124 MACs: 00:d0:b7:40:96:a9\n  hold armed for 00:d0:b7:40:96:a9\n  rebooting 192.168.1.124: OK\n  agent gone after 10s - waiting for it to come back\n  192.168.1.124 is BACK, agent answering, 98s after going down",
+ "diag_before": {
+  "SliAA": 0,
+  "SliAALive": 0,
+  "SliAAAutoOff": 55,
+  "SliPersistAll": 0,
+  "SliAAVendorRecipe": 1,
+  "PalGuard": 1,
+  "ClutRead": 1,
+  "D3DSafe": 19,
+  "D3DFeat": 3
+ },
+ "arm": {
+  "SliAA": 1,
+  "ok": true
+ },
+ "updated": "2026-12-15T18:49:04",
+ "disarm": {
+  "SliAA": 0,
+  "glide_svc_cfg": "5",
+  "glide_class_cfg": "5",
+  "ok": true
+ },
+ "diag_after": {
+  "SliAALive": 0,
+  "SliAA": 0,
+  "SliAAAutoOff": 55,
+  "SliPersistAll": 0
+ },
+ "finished": "2026-12-15T18:49:04"
+}

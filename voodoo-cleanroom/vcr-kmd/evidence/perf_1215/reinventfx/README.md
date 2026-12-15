@@ -161,7 +161,7 @@ statistics (`hsr_report.py`, `hsr_noaa_cfg5/stats/`) say why:
 
 | their idea | what we built | measured on `.124` (4 chips, Athlon XP 2400+) | verdict |
 |---|---|---|---|
-| "FXT1 now forceable" | ICD 0.1.92 `RETROGL_TEXCOMPRESS=force` | no AA: Quake II +9.4 % (1024x768x32) / +18.1 % (1600x1200), Quake III +10.9 % / +30.6 %; slightly blotchier lightmaps (32-35 dB) - `../forcefxt1/` | **a real gain**, opt-in (the box default stays "compressed when the game asks") |
+| "FXT1 now forceable" | ICD 0.1.92 `RETROGL_TEXCOMPRESS=force` | no AA: Quake II +9.4 % (1024x768x32) / +18.1 % (1600x1200), Quake III +10.9 % / +30.6 %; 2x AA +13-32 %, 4x AA +20-35 %; slightly blotchier lightmaps (32-35 dB) - `../forcefxt1/` | **a real gain**, opt-in (the box default stays "compressed when the game asks") |
 | HSR / "hidden geometry removal" in glide3x | `FX_GLIDE_HSR` levels 1-3, pixel-exact | -4 % to -20 % without AA; break-even only where fill-bound (Quake III 1600x1200); frames bit-identical | **no gain here**: only 1.4-4 % of triangles are wholly hidden, and testing costs 0.8-2.7 ms a frame on this CPU |
 | (measuring overdraw) | the VSA-100's own pixel counters in `FX_GLIDE_STATS` | depth complexity 3.1-3.5, ~20 % of drawn pixels fail Z (Quake III, TFE) | the tool that sized the HSR question before building it |
 | "needs very powerful CPUs" | - | our profiles: Quake III and DOOM 3 spend most of the frame on the CPU (DOOM 3: our ICD's software T&L 43 %) | consistent: their CPU-side work buys more on a CPU many times faster |

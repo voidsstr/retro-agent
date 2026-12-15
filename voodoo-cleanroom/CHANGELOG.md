@@ -294,7 +294,9 @@ cell - `vcr-kmd/evidence/perf_1215/forcefxt1/`).** Unset against `force`:
   request (133.2): force also reaches the lightmaps; 1600x1200x32 54.3 -> **70.9** (+30.6 %).
 - Image: 35.4 dB PSNR on Quake II's (deterministic) demo-end frame, 0.19 % of pixels moved by more
   than 24 levels; lightmaps slightly blotchier, texture detail slightly softer, HUD intact.
-- Under AA: `force_cfg6_2x/`, `force_cfg7_4x/` (see that folder's README).
+- Under AA (each level its own clean boot): Quake II 32-bit 89.8 -> 107.1 at 2x (+19.3 %), 51.5 -> 63.9 at
+  4x (+24.1 %); real 16-bit 124.6 -> 140.8 / 76.9 -> 92.5; Quake III uncompressed 61.7 -> 81.3 (+31.8 %)
+  / 32.9 -> 44.3 (+34.7 %) - above its own S3TC request (77.3 / 41.8). `force_cfg6_2x/`, `force_cfg7_4x/`.
 Still open from the plan below: a second map load in one Quake II session, Counter-Strike 1.6 and UT
 (OpenGL).
 

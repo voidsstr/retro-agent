@@ -1,0 +1,26 @@
+[18:25:42] AA round cfg 6 (4chip-2xaa) on 192.168.1.124: 9 timed cell(s), shots none
+[18:25:42] safe-reboot ...
+[18:28:04]   agent back; settling 150 s
+[18:30:34]   preflight ok: {'SliAA': 0, 'SliAALive': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0, 'SliAAVendorRecipe': 1, 'PalGuard': 1, 'ClutRead': 1, 'D3DSafe': 19, 'D3DFeat': 3}
+[18:30:34]   armed: Diag\SliAA = 1 (read back)
+[18:31:11]   [1/9] q2_warm        quake2:retrogl  1024x768x32  89.3 fps
+[18:31:46]   [2/9] q2_1024x32_game quake2:retrogl  1024x768x32  89.8 fps
+[18:32:21]   [3/9] q2_1024x32_force quake2:retrogl  1024x768x32  107.1 fps
+[18:32:55]   [4/9] q2_1024x16_c16_game quake2:retrogl  1024x768x16  124.6 fps
+[18:33:25]   [5/9] q2_1024x16_c16_force quake2:retrogl  1024x768x16  140.8 fps
+[18:34:19]   [6/9] q3_warm        quake3:retrogl  1024x768x32  61.8 fps
+[18:35:13]   [7/9] q3_1024x32_nc_game quake3:retrogl  1024x768x32  61.7 fps
+[18:36:00]   [8/9] q3_1024x32_nc_force quake3:retrogl  1024x768x32  81.3 fps
+[18:36:47]   [9/9] q3_1024x32_tc_game quake3:retrogl  1024x768x32  77.3 fps
+[18:36:47]   disarmed: SliAA=0 cfg(svc)=5 cfg(class)=5
+[18:36:47]   diag after: {'SliAALive': 0, 'SliAA': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0}; ring 182585 bytes
+[18:36:47] round done -> voodoo-cleanroom/vcr-kmd/evidence/perf_1215/forcefxt1/force_cfg6_2x/round.json
+[18:36:47]   q2_warm        1024x768x32  89.3
+[18:36:47]   q2_1024x32_game 1024x768x32  89.8
+[18:36:47]   q2_1024x32_force 1024x768x32  107.1
+[18:36:47]   q2_1024x16_c16_game 1024x768x16  124.6
+[18:36:47]   q2_1024x16_c16_force 1024x768x16  140.8
+[18:36:47]   q3_warm        1024x768x32  61.8
+[18:36:47]   q3_1024x32_nc_game 1024x768x32  61.7
+[18:36:47]   q3_1024x32_nc_force 1024x768x32  81.3
+[18:36:47]   q3_1024x32_tc_game 1024x768x32  77.3
