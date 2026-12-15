@@ -154,7 +154,7 @@ LOST_BEFORE_BRAIN = ("The bridge restarted before it handed this message to the 
                      "Send it again.")
 SETTINGS_CHANGED = ("The bridge's settings changed while the fleet brain was working on this, "
                     "so its answer could not be collected. Send it again.")
-TOO_LONG = "The fleet brain did not finish within an hour, so the bridge stopped waiting."
+TOO_LONG = "The fleet brain did not finish within two hours, so the bridge stopped waiting."
 BAD_JOB = "The bridge could not read this message from the site, so it was not run."
 BRIDGE_ERROR = "The bridge on the host hit an internal error while forwarding this answer."
 HANDED = "Handed to the fleet brain on the host"
@@ -435,8 +435,10 @@ class Settings:
     keepalive_s: float = 30.0             # the site wants one at least every 45 s
     done_quiet_s: float = 2.0
     heartbeat_stale_s: float = 120.0
-    job_hard_cap_s: float = 3600.0
-    discard_horizon_s: float = 4500.0
+    # above the brain's own 2 h prompt cap (RETRO_BRAIN_PROMPT_TIMEOUT=7200), so
+    # the brain stops a runaway prompt and says so before the bridge gives up
+    job_hard_cap_s: float = 7800.0
+    discard_horizon_s: float = 8700.0
     idle_poll_s: float = 20.0
     backends_refresh_s: float = 30.0
     status_write_s: float = 5.0

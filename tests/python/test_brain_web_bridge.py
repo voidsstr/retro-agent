@@ -1569,7 +1569,8 @@ def test_the_defaults_are_the_specs():
     assert d.keepalive_s <= 45 and d.max_jobs == 2
     assert d.root == Path("/tmp/retro-chat")
     assert d.status_file == Path("/tmp/retro-chat/web-bridge.status.json")
-    assert d.job_hard_cap_s > 900, "the brain's own cap is 900 s - never cut it off first"
+    assert d.job_hard_cap_s > 7200, "the brain's own cap is 7200 s - never cut it off first"
+    assert d.discard_horizon_s > d.job_hard_cap_s
     assert d.state_dir == Path.home() / ".retro-fleet" / "brain-web-bridge"
 
 
@@ -1942,3 +1943,11 @@ def test_the_status_file_says_what_host_duties_needs_and_nothing_secret(tmp_path
     path = tmp_path / "st.json"
     path.write_text(json.dumps(st))
     assert hd.check_web_bridge(str(path), now=st["updatedAt"] + 1)["state"] == "ok"
+
+
+def test_the_brain_prompt_cap_is_two_hours_and_the_bridge_outlasts_it():
+    """User directive 2026-12-15: a chat prompt runs for up to 2 hours, not 15 min."""
+    src = (Path(__file__).resolve().parents[2] / "scripts" / "retro_chat_brain.py").read_text()
+    m = re.search(r'RETRO_BRAIN_PROMPT_TIMEOUT", "(\d+)"', src)
+    assert m and int(m.group(1)) == 7200, "brain default prompt cap must be 7200 s"
+    assert wb.Settings().job_hard_cap_s > int(m.group(1))
