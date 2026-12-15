@@ -12,6 +12,140 @@ injected into `GL_RENDERER` so logs and benchmarks self-document. The stamp is
 specpicks DB (`retro_benchmark_runs`) carries a `driver_stack` JSON naming the
 exact composition of all three layers, and `driver_version` = the ICD version.
 
+## 0.1.90 — `RETROGL_COLOR16=1`: a game on a 16-bit display gets a 16-bit colour buffer, as on the period ICDs (2026-12-15, opt-in, NOT yet run on hardware)
+
+**What Quake II's "16-bit" rows really ran.** Quake II's `ref_gl` (3.20, and
+every engine built on it) asks every ICD for one fixed pixel format: 24-bit
+colour, 32-bit Z, `dwFlags` 0x25. `gl_bitdepth` never reaches that request. It
+only sets the display depth (`ChangeDisplaySettings`, `dmBitsPerPel`), before the
+pixel format is chosen. `fxwgl.c` `wglChoosePixelFormat` has always remapped a
+24/32-bit request to 32-bit on a Voodoo 4/5 without looking at the display
+(upstream MesaFX's "QUAKE2: 24+32" rule; 0.1.22 only changed its board test). So
+the match landed on format #6 (ARGB8888, 24-bit Z, 8-bit stencil), and
+`fxMesaCreateContext` opened the board `GR_PIXFMT_ARGB_8888`, or
+`GR_PIXFMT_AA_n_ARGB_8888` under an AA config. The `.124` ICD trace reads
+`REQUEST cColorBits=24 cDepthBits=32` -> `after card remap cColorBits=32
+cDepthBits=24` -> `SELECTED pixelformat #6` -> `colDepth=32 -> pixFmt=5`.
+154 of the campaign's 155 Quake II 16-bit logs print `using gl_bitdepth of 16`
+and then `GL PFD: color(32-bits) Z(24-bit)`; the other logged no pixel format
+(`scripts/benchmarks/results/`, gitignored, in the `v56k-bench` worktree).
+- So every Quake II "x16" row measured on this ICD was a 32-bit render. That is
+  why x16 equals x32 (1024x768 on `.124`: 174.0 / 173.8 fps). Every Quake II AA
+  row was 32-bit AA as well.
+- AmigaMerlin's Mesa ICD carries the same upstream remap, so its Quake II "x16"
+  rows are 32-bit too, and the two ICDs stay like-for-like.
+- Quake III really ran 16-bit. It builds its request from `r_colorbits` /
+  `r_depthbits` and picks format #2 itself.
+- A period ICD offered pixel formats that followed the display, and a MiniGL
+  that opens Glide with `grSstWinOpen` gets RGB565 (h5 `gsst.c`). So the
+  published 16-bit Quake II rows were RGB565 with a 16-bit Z, at half the
+  frame-buffer traffic per pixel.
+
+**`RETROGL_COLOR16=1`.** On a Voodoo 4/5, a 24/32-bit request is matched as a
+16-bit one when the display the game is in has 16 bits per pixel or fewer
+(1-16, read with `EnumDisplaySettingsA(ENUM_CURRENT_SETTINGS)` at the request;
+a fullscreen game has already set its mode). The depth rule after the remap is
+unchanged, so it then asks for a 16-bit Z. The match lands on #2 (RGB565, 16-bit
+Z, double-buffered; #1 single-buffered), and the board opens
+`GR_PIXFMT_RGB_565`, or `GR_PIXFMT_AA_2/4/8_RGB_565` under an
+`SSTH3_SLI_AA_CONFIGURATION` AA config. The format the game is described is the
+one it gets, so Quake II's own log then reads `GL PFD: color(16-bits) Z(16-bit)`.
+One decision, `fxcolor16.h` `fxc16_color_bits()`, made where 0.1.89's remap line
+stood.
+- **Unchanged with the switch on:**
+  - a display over 16 bpp, or one Windows cannot report: 32-bit as before, so a
+    `gl_bitdepth 32` row stays 32-bit and the switch can be set for both rows;
+  - a request that is not 24/32-bit (16-bit, or 0 "don't care");
+  - a Voodoo 2/3 (16-bit only, as before);
+  - a game that picks its format itself from `wglDescribePixelFormat` (Quake
+    III), or one that reaches this ICD as the system ICD (Microsoft's opengl32
+    matches over the six formats itself and never calls the remap). The six
+    formats, `pfd_tablen`, `wglDescribePixelFormat`/`wglSetPixelFormat` and
+    `fxicd.c` are untouched.
+- **What a 16-bit context lacks, as on the period cards:** a request that also
+  asks for destination alpha lands on #4 (ARGB1555, the 16-bit table's only alpha
+  format). A request for stencil gets none, because the hardware has stencil only
+  beside a 24-bit Z. The format the game is described says both.
+- **The value:** `1`, with blanks around it ignored (a batch file's `set X=1 `
+  keeps its trailing space). Unset, empty and `0` are off. Any other value is off
+  too, and the log says it was not understood: an opt-in switch never turns on
+  by accident.
+- **Read once, at its first use:** the first 24/32-bit request, else the first
+  context's log line (`fxsetup.c` `fxColor16Switch`, process environment only).
+  The pixel format is chosen before `wglCreateContext` opens the board, so the
+  first board open, where the other `RETROGL_*` switches are read, would be too
+  late.
+- **Off is 0.1.89, call for call:** the same single `fxMesaSelectCurrentBoard(0)`
+  query, no display query (the remap asks for it only through
+  `fxc16_needs_display()`), and no extra line in `wglChoosePixelFormat`'s log.
+  The display is read with `EnumDisplaySettingsA`, which 0.1.89 already imports
+  for `fxBestRefresh`, so the import table is unchanged.
+
+**Log.** With the switch on, for a 24/32-bit request on a Voodoo 4/5,
+`wglChoosePixelFormat` adds `RETROGL_COLOR16=1: the display is N bpp -> the
+24-bit request is matched as 16-bit` (or 32-bit). Every
+context writes a `color16:` line: `off`, or `1` with the requests it judged, the
+ones it matched 16-bit and the last display depth, or `1, but no 24/32-bit
+request has reached this ICD's wglChoosePixelFormat ... no effect`. This
+context's own depth is the existing `colDepth=.. fsaa=.. -> pixFmt=..` line
+(`GR_PIXFMT_RGB_565` = 3, `ARGB_1555` = 4, `ARGB_8888` = 5).
+
+**Build.** Fork branch `retro3dfx-090`, commit `d10bcc6` on `676acf3` (0.1.89).
+`build-mesafx-retail.sh` with `.buildnum` 89 -> 0.1.90 (the stamp is not
+committed): 2,789,444 bytes, md5 `88cda2af6bf1469c7bd90bfa77e1baca`, `GL_VERSION`
+tag `[voodoo-cleanroom 0.1.90]`.
+- The import table is identical to 0.1.89's `d1bcbea3`: 188 imports from
+  glide3x, GDI32, KERNEL32, msvcrt and USER32. The exports are identical too.
+- No SSE2 instruction, by an objdump mnemonic scan that also counts the `*pd`/
+  `*sd` forms and any integer SIMD on `%xmm`. It finds 0 in 0.1.89 and 0.1.90,
+  and 26 in a `-march=pentium4` probe build.
+- The same tree, toolchain and SDK headers first rebuilt 676acf3 byte-identical
+  to `d1bcbea3` (PE link timestamps aside). The committed `d10bcc6` rebuilds
+  byte-identical to the measured 0.1.90.
+
+**Off-box check (Wine 8, `retro-wine:bookworm`; new `tools/pfprobe_wine.sh`).**
+The built DLL's own `wglChoosePixelFormat` / `wglDescribePixelFormat` were driven
+over a fake retail `glide3x.dll` that reports a Voodoo5 (`tools/pfprobe.c`,
+`tools/glide3stub_gen.py`).
+- On a 16-bpp display (Xvfb depth 16), Quake II's request gave #6 (32/24/8)
+  unset, with `0` and with `yes`, and #2 (16/16/0) with `1` and `1 `.
+- On a 32-bpp display it gave #6 either way.
+- A 16/16 request gave #2 in every case, and a 32-bit + alpha + stencil request
+  with `1` on 16 bpp gave #4 (ARGB1555).
+- 0.1.89 (`d1bcbea3`) on the same probe chose the same format everywhere except
+  those three switch-on, 16-bpp scenarios (#6 there), and with the switch off
+  both builds wrote the same log lines.
+- Wine refused `ChangeDisplaySettings` to another depth (`DISP_CHANGE_BADMODE`),
+  so Quake II's own CDS route is for the hardware run. No context was created
+  and no board was opened.
+
+Evidence: `vcr-kmd/evidence/color16_1215/`.
+
+**Hardware A/B (operator).**
+- Quake II 1024x768 and 1600x1200, `gl_bitdepth 16`, `RETROGL_COLOR16=1`
+  against unset. Read `GL PFD: color(16-bits) Z(16-bit)` in Quake II's log, and
+  `pixFmt=3` and the `color16:` line in `C:\retrogl.log`.
+- `gl_bitdepth 32` with the switch on must still read `color(32-bits)`.
+- 16-bit AA through this ICD is new for Quake II: follow the AA rules, one AA
+  config per clean safe-reboot boot.
+- **Bench, not changed here:** `v56k_bench.py` `Quake2.verify_mode` checks
+  `using gl_bitdepth of N`, which is the display depth. It needs to check the
+  `GL PFD: color(N-bits)` line before a 16-bit row can be trusted.
+- Every earlier Quake II "x16" row, on either ICD, is a 32-bit render. Relabel
+  them, and never average them with rows that ran the switch.
+
+Tests: `tests/native/test_icd_color16.c` (+ `fxcolor16_pin.h`) covers the switch
+words, and off = 0.1.89 for every request x board x display depth. It checks
+that on moves only a Voodoo 4/5 24/32-bit request on a 1-16 bpp display, from
+32 to 16. Through a model of the table, the matcher and the board-open map, it
+checks that Quake II's request opens `RGB_565` / `AA_n_RGB_565` only with the
+switch and a 16-bit display. Eleven deliberate breaks of the header each fail
+it. `tests/python/test_icd_color16_source.py` holds that model to the fork's
+`pix[]`, matcher conditions, depth rule and `fxMesaCreateContext` switch. It
+also checks the 0.1.89 remap at 676acf3, the call site, the one read of the
+variable, the import guard, the log lines, and that the table and system-ICD
+route are untouched. Ten deliberate breaks of the source each fail it.
+
 ## 0.1.89 — the state shadow on by default; compressed textures by default, switchable off with `RETROGL_TEXCOMPRESS` (2026-12-15, NOT yet run on hardware)
 
 0.1.88 plus two defaults, from the measurements on `.124` (V5 6000, Quake III

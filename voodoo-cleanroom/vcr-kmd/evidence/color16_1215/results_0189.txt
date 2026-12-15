@@ -1,0 +1,67 @@
+pfprobe_wine: ICD md5 d1bcbea3b8768bfad998438def1b7481, checked against the 0.1.89 rule
+ok   d32_q2_unset   env=unset  display 32 bpp at the request -> #6 (colour 32, Z 24, stencil 8, alpha 8)
+       RESULT {"env":null,"bpp_before":32,"cds":0,"cds_rc":-999,"bpp_at_request":32,"chosen":6,"color":32,"depth":24,"stencil":8,"alpha":8,"double":1}
+       wglChoosePixelFormat: REQUEST cColorBits=24 cDepthBits=32 cAlphaBits=0 cStencilBits=0 iPixelType=0 dwFlags=0x25
+       wglChoosePixelFormat: after card remap cColorBits=32 cDepthBits=24 (tablen=6 formats)
+       wglChoosePixelFormat: SELECTED pixelformat #6 (1-based)
+ok   d32_q2_on      env='1'    display 32 bpp at the request -> #6 (colour 32, Z 24, stencil 8, alpha 8)
+       RESULT {"env":"1","bpp_before":32,"cds":0,"cds_rc":-999,"bpp_at_request":32,"chosen":6,"color":32,"depth":24,"stencil":8,"alpha":8,"double":1}
+       wglChoosePixelFormat: REQUEST cColorBits=24 cDepthBits=32 cAlphaBits=0 cStencilBits=0 iPixelType=0 dwFlags=0x25
+       wglChoosePixelFormat: after card remap cColorBits=32 cDepthBits=24 (tablen=6 formats)
+       wglChoosePixelFormat: SELECTED pixelformat #6 (1-based)
+ok   d32_q3_on      env='1'    display 32 bpp at the request -> #2 (colour 16, Z 16, stencil 0, alpha 0)
+       RESULT {"env":"1","bpp_before":32,"cds":0,"cds_rc":-999,"bpp_at_request":32,"chosen":2,"color":16,"depth":16,"stencil":0,"alpha":0,"double":1}
+       wglChoosePixelFormat: REQUEST cColorBits=16 cDepthBits=16 cAlphaBits=0 cStencilBits=0 iPixelType=0 dwFlags=0x25
+       wglChoosePixelFormat: after card remap cColorBits=16 cDepthBits=16 (tablen=6 formats)
+       wglChoosePixelFormat: SELECTED pixelformat #2 (1-based)
+ok   cds16_q2_on    env='1'    display 32 bpp at the request -> #6 (colour 32, Z 24, stencil 8, alpha 8)
+       RESULT {"env":"1","bpp_before":32,"cds":16,"cds_rc":-2,"bpp_at_request":32,"chosen":6,"color":32,"depth":24,"stencil":8,"alpha":8,"double":1}
+       wglChoosePixelFormat: REQUEST cColorBits=24 cDepthBits=32 cAlphaBits=0 cStencilBits=0 iPixelType=0 dwFlags=0x25
+       wglChoosePixelFormat: after card remap cColorBits=32 cDepthBits=24 (tablen=6 formats)
+       wglChoosePixelFormat: SELECTED pixelformat #6 (1-based)
+ok   d16_q2_unset   env=unset  display 16 bpp at the request -> #6 (colour 32, Z 24, stencil 8, alpha 8)
+       RESULT {"env":null,"bpp_before":16,"cds":0,"cds_rc":-999,"bpp_at_request":16,"chosen":6,"color":32,"depth":24,"stencil":8,"alpha":8,"double":1}
+       wglChoosePixelFormat: REQUEST cColorBits=24 cDepthBits=32 cAlphaBits=0 cStencilBits=0 iPixelType=0 dwFlags=0x25
+       wglChoosePixelFormat: after card remap cColorBits=32 cDepthBits=24 (tablen=6 formats)
+       wglChoosePixelFormat: SELECTED pixelformat #6 (1-based)
+ok   d16_q2_off0    env='0'    display 16 bpp at the request -> #6 (colour 32, Z 24, stencil 8, alpha 8)
+       RESULT {"env":"0","bpp_before":16,"cds":0,"cds_rc":-999,"bpp_at_request":16,"chosen":6,"color":32,"depth":24,"stencil":8,"alpha":8,"double":1}
+       wglChoosePixelFormat: REQUEST cColorBits=24 cDepthBits=32 cAlphaBits=0 cStencilBits=0 iPixelType=0 dwFlags=0x25
+       wglChoosePixelFormat: after card remap cColorBits=32 cDepthBits=24 (tablen=6 formats)
+       wglChoosePixelFormat: SELECTED pixelformat #6 (1-based)
+ok   d16_q2_on      env='1'    display 16 bpp at the request -> #6 (colour 32, Z 24, stencil 8, alpha 8)
+       RESULT {"env":"1","bpp_before":16,"cds":0,"cds_rc":-999,"bpp_at_request":16,"chosen":6,"color":32,"depth":24,"stencil":8,"alpha":8,"double":1}
+       wglChoosePixelFormat: REQUEST cColorBits=24 cDepthBits=32 cAlphaBits=0 cStencilBits=0 iPixelType=0 dwFlags=0x25
+       wglChoosePixelFormat: after card remap cColorBits=32 cDepthBits=24 (tablen=6 formats)
+       wglChoosePixelFormat: SELECTED pixelformat #6 (1-based)
+ok   d16_q2_onsp    env='1 '   display 16 bpp at the request -> #6 (colour 32, Z 24, stencil 8, alpha 8)
+       RESULT {"env":"1 ","bpp_before":16,"cds":0,"cds_rc":-999,"bpp_at_request":16,"chosen":6,"color":32,"depth":24,"stencil":8,"alpha":8,"double":1}
+       wglChoosePixelFormat: REQUEST cColorBits=24 cDepthBits=32 cAlphaBits=0 cStencilBits=0 iPixelType=0 dwFlags=0x25
+       wglChoosePixelFormat: after card remap cColorBits=32 cDepthBits=24 (tablen=6 formats)
+       wglChoosePixelFormat: SELECTED pixelformat #6 (1-based)
+ok   d16_q2_yes     env='yes'  display 16 bpp at the request -> #6 (colour 32, Z 24, stencil 8, alpha 8)
+       RESULT {"env":"yes","bpp_before":16,"cds":0,"cds_rc":-999,"bpp_at_request":16,"chosen":6,"color":32,"depth":24,"stencil":8,"alpha":8,"double":1}
+       wglChoosePixelFormat: REQUEST cColorBits=24 cDepthBits=32 cAlphaBits=0 cStencilBits=0 iPixelType=0 dwFlags=0x25
+       wglChoosePixelFormat: after card remap cColorBits=32 cDepthBits=24 (tablen=6 formats)
+       wglChoosePixelFormat: SELECTED pixelformat #6 (1-based)
+ok   d16_q3_unset   env=unset  display 16 bpp at the request -> #2 (colour 16, Z 16, stencil 0, alpha 0)
+       RESULT {"env":null,"bpp_before":16,"cds":0,"cds_rc":-999,"bpp_at_request":16,"chosen":2,"color":16,"depth":16,"stencil":0,"alpha":0,"double":1}
+       wglChoosePixelFormat: REQUEST cColorBits=16 cDepthBits=16 cAlphaBits=0 cStencilBits=0 iPixelType=0 dwFlags=0x25
+       wglChoosePixelFormat: after card remap cColorBits=16 cDepthBits=16 (tablen=6 formats)
+       wglChoosePixelFormat: SELECTED pixelformat #2 (1-based)
+ok   d16_q3_on      env='1'    display 16 bpp at the request -> #2 (colour 16, Z 16, stencil 0, alpha 0)
+       RESULT {"env":"1","bpp_before":16,"cds":0,"cds_rc":-999,"bpp_at_request":16,"chosen":2,"color":16,"depth":16,"stencil":0,"alpha":0,"double":1}
+       wglChoosePixelFormat: REQUEST cColorBits=16 cDepthBits=16 cAlphaBits=0 cStencilBits=0 iPixelType=0 dwFlags=0x25
+       wglChoosePixelFormat: after card remap cColorBits=16 cDepthBits=16 (tablen=6 formats)
+       wglChoosePixelFormat: SELECTED pixelformat #2 (1-based)
+ok   d16_sdl_unset  env=unset  display 16 bpp at the request -> #6 (colour 32, Z 24, stencil 8, alpha 8)
+       RESULT {"env":null,"bpp_before":16,"cds":0,"cds_rc":-999,"bpp_at_request":16,"chosen":6,"color":32,"depth":24,"stencil":8,"alpha":8,"double":1}
+       wglChoosePixelFormat: REQUEST cColorBits=32 cDepthBits=24 cAlphaBits=8 cStencilBits=8 iPixelType=0 dwFlags=0x25
+       wglChoosePixelFormat: after card remap cColorBits=32 cDepthBits=24 (tablen=6 formats)
+       wglChoosePixelFormat: SELECTED pixelformat #6 (1-based)
+ok   d16_sdl_on     env='1'    display 16 bpp at the request -> #6 (colour 32, Z 24, stencil 8, alpha 8)
+       RESULT {"env":"1","bpp_before":16,"cds":0,"cds_rc":-999,"bpp_at_request":16,"chosen":6,"color":32,"depth":24,"stencil":8,"alpha":8,"double":1}
+       wglChoosePixelFormat: REQUEST cColorBits=32 cDepthBits=24 cAlphaBits=8 cStencilBits=8 iPixelType=0 dwFlags=0x25
+       wglChoosePixelFormat: after card remap cColorBits=32 cDepthBits=24 (tablen=6 formats)
+       wglChoosePixelFormat: SELECTED pixelformat #6 (1-based)
+pfprobe_wine: ALL SCENARIOS MATCH
