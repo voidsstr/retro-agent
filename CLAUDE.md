@@ -3395,10 +3395,41 @@ See the case studies in `docs/case-studies/` (index: [`docs/case-studies/README.
 General pattern:
 1. `SYSFIX apply` (always first on Win98)
 2. Clean ghost PCI entries via `PCISCAN` + `.reg` file
-3. Stage driver files (UPLOAD or copy from SMB share)
+3. Stage driver files: copy a vendor package from the SMB share (publish it there first - see the next section); `UPLOAD` is for our own builds
 4. `LAUNCH` installer, walk GUI via screenshot-click loop
 5. Post-install registry cleanup (broken Run keys, CPL extensions)
 6. `REBOOT` and verify with `VIDEODIAG`
+
+### Every driver you bring in goes on the share FIRST (REQUIRED, user directive 2026-12-15)
+
+**Any driver package downloaded for a fleet box is published to the share
+before it is installed, and installed FROM the share** - never left only in a
+scratch dir, a box's `C:\Windows\Temp`, or a worktree. The next session (and
+the next box with the same card) must find it there instead of re-hunting it.
+
+* **Look first.** The share already holds two driver libraries: the older
+  `Files\Drivers\<Vendor or board>\` (`Nvidia\`, `ATI\`, `3DFX\`, per-board
+  packs such as `Asus P5QL EPU\`) and `Utility\Drivers\` below. Search both,
+  case-insensitively, before downloading anything.
+* **Where a new package goes:** `\\192.168.1.122\files\Utility\Drivers\<Vendor>-<version>-<os>-<arch>\`
+  at the **share root** (`/mnt/retro-share/Utility/Drivers/...` on the host),
+  e.g. `NVIDIA-472.12-win7-x64\`, `AMD-22.6.1-win7-x64\`,
+  `NVIDIA-270.61-winxp-x86\`. The vendor's installer keeps its original file
+  name. Prerequisites shared by many drivers go in `_`-prefixed folders
+  (`_win7-sha2\`, `_certs\`). **NOT** `Files\Utility\Drivers\` - that is a
+  different, per-model folder (`OptiPlex-390-XP\`), and a `sharewrite.py` path
+  that starts `Files/Utility/` lands there.
+* **How:** `scripts/fleet/sharewrite.py put <file> "Utility/Drivers/<folder>/<name>"`
+  (md5 read back through `/mnt`). A headless session whose own `~/.azure` has no
+  login can use `AZURE_CONFIG_DIR=/home/voidsstr/.azure` for the vault creds.
+* **Record it:** name the share path in the fleetbook `log` entry for the box,
+  and in the hardware recipe if the package is the answer for that card.
+* **Read the signer** before publishing a Windows 7 x64 driver
+  (`openssl pkcs7 -inform DER -in <cat> -print_certs`): the catalog and the
+  `.sys` must be signed by **Microsoft Windows Hardware Compatibility
+  Publisher** (-> Microsoft Root Certificate Authority 2010), or carry a vendor
+  signature with a Microsoft cross-certificate. A package with neither
+  (474.30: DigiCert Trusted Root G4 only) gets Code 52 - see fleetbook recipe 113.
 
 ### 3dfx Driver Installation (Voodoo 3/4/5) — Critical Notes
 
