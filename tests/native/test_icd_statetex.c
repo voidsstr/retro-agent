@@ -1,14 +1,20 @@
 /* test_icd_statetex.c
  *
- * Guards voodoo-cleanroom ICD 0.1.88's two opt-in switches (fork retro3dfx-gl,
- * branch retro3dfx-statetex: src/mesa/drivers/glide/fxstatetex.h, wired in
- * fxsetup.c / fxsetup.h / fxglidew.c / fxddtex.c / fxapi.c):
+ * Guards voodoo-cleanroom ICD 0.1.88's two switches (fork retro3dfx-gl, branch
+ * retro3dfx-statetex, carried into 0.1.89 on branch retro3dfx-089:
+ * src/mesa/drivers/glide/fxstatetex.h, wired in fxsetup.c / fxsetup.h /
+ * fxglidew.c / fxddtex.c / fxapi.c):
  *
- *   RETROGL_EXT_SHADOW=1  skip a Napalm combine-extension call - and the three
+ *   RETROGL_EXT_SHADOW    skip a Napalm combine-extension call - and the three
  *                         grVertexLayout calls of an STW hint - whose arguments
- *                         repeat the last ones that reached Glide;
+ *                         repeat the last ones that reached Glide. ON BY
+ *                         DEFAULT since 0.1.89 (Quake III 108.0 -> 109.7 fps on
+ *                         .124, 2026-12-15): off only for "0" / "off"
+ *                         (fxst_shadow_switch, pinned below against 0.1.88's
+ *                         exactly-"1" rule);
  *   RETROGL_EAGER_TEX=1   download a texture when it is specified instead of at
- *                         its first bind inside the frame loop.
+ *                         its first bind inside the frame loop. Still opt-in
+ *                         (no gain measured: 107.8 fps).
  *
  * TRUE SOURCE when this checkout's fork clone (voodoo-cleanroom/build/
  * retro3dfx-gl) carries fxstatetex.h, else the pinned byte-identical copy
@@ -489,6 +495,46 @@ TEST(header_under_test)
 {
     printf("    (fxstatetex.h from the %s)\n", FXST_FROM);
     CHECK(FXST_NARG == 10, "ten arguments after the TMU");
+}
+
+/* 0.1.88's rule, withdrawn as the shadow's in 0.1.89: on only for exactly "1"
+ * (fxsetup.c fxst_env_is_1 - which RETROGL_EAGER_TEX still uses, unchanged) */
+static int env_is_1_0188(const char *e)
+{
+    return e != NULL && e[0] == '1' && e[1] == '\0';
+}
+
+TEST(shadow_is_on_by_default_and_0_or_off_turns_it_off)
+{
+    static const struct { const char *e; int on; } t[] = {
+        /* unset, empty and every value but the two words: on */
+        { NULL, 1 }, { "", 1 }, { "  ", 1 }, { "\t", 1 }, { "1", 1 }, { " 1 ", 1 },
+        { "2", 1 }, { "-1", 1 }, { "on", 1 }, { "ON", 1 }, { "yes", 1 }, { "true", 1 },
+        { "no", 1 }, { "false", 1 }, { "00", 1 }, { "0.0", 1 }, { "0 0", 1 },
+        { "o", 1 }, { "of", 1 }, { "offf", 1 }, { "o ff", 1 }, { "0off", 1 },
+        /* "0" / "off", either case, blanks around ignored: off */
+        { "0", 0 }, { " 0", 0 }, { "0 ", 0 }, { "\t0\t", 0 },
+        { "off", 0 }, { "OFF", 0 }, { "Off", 0 }, { " oFf\t", 0 },
+    };
+    int i;
+    for (i = 0; i < (int) (sizeof t / sizeof t[0]); i++) {
+        const int on = fxst_shadow_switch(t[i].e);
+        if (on != t[i].on) {
+            munit_fails++;
+            fprintf(stderr, "    FAIL RETROGL_EXT_SHADOW \"%s\": %d, want %d\n",
+                    t[i].e ? t[i].e : "(unset)", on, t[i].on);
+        }
+    }
+    /* the change, both ways: unset was OFF in 0.1.88 and is ON now; "1" stays
+     * on; "0" was off and stays off; a junk value flips from off to on */
+    CHECK_EQ_I(env_is_1_0188(NULL), 0);
+    CHECK_EQ_I(fxst_shadow_switch(NULL), 1);
+    CHECK_EQ_I(env_is_1_0188("1"), 1);
+    CHECK_EQ_I(fxst_shadow_switch("1"), 1);
+    CHECK_EQ_I(env_is_1_0188("0"), 0);
+    CHECK_EQ_I(fxst_shadow_switch("0"), 0);
+    CHECK_EQ_I(env_is_1_0188("yes"), 0);
+    CHECK_EQ_I(fxst_shadow_switch("yes"), 1);
 }
 
 TEST(per_call_shadow_skips_repeats_until_dropped)
@@ -1459,8 +1505,9 @@ TEST(random_streams_keep_every_eager_invariant)
           "every stay-lazy reason the streams can reach was reached");
 }
 
-MUNIT_MAIN("ICD 0.1.88 RETROGL_EXT_SHADOW / RETROGL_EAGER_TEX (fxstatetex.h)", {
+MUNIT_MAIN("ICD 0.1.88/0.1.89 RETROGL_EXT_SHADOW (default on) / RETROGL_EAGER_TEX (fxstatetex.h)", {
     RUN(header_under_test);
+    RUN(shadow_is_on_by_default_and_0_or_off_turns_it_off);
     RUN(per_call_shadow_skips_repeats_until_dropped);
     RUN(tmu_pair_skips_only_when_both_halves_repeat);
     RUN(constant_colour_and_hints);
