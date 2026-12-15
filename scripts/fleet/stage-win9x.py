@@ -459,6 +459,12 @@ GLIDE_RULE = {"requires_capabilities": ["glide"], "max_os": "win9x"}
 # DirectX 6.1 (4.06.02.0436) from <library>\_redist\DirectX61 - a title-level
 # prerequisite GAMESYNC installs on a Windows 9x box below it (agent 1.103.0).
 DX61_TOP = {"min_directx": "4.06.02.0436", "directx_redist": "DirectX61"}
+# DirectX 7.0 (4.07.00.0700) from <library>\_redist\DirectX7. The Voodoo 2's 3dfx
+# 3.02.02 kit is a DirectX 7 driver: under Win98 SE's own 6.1a its DirectDraw
+# device reports NOHARDWARE and Direct3D offers only the RGB software emulator
+# (D3DPROBE on .243 and in W98BUILD, 2026-12-15); with 7.0 it is a Direct3D HAL.
+# So a title whose Direct3D renderer has to reach the Voodoo 2 needs 7.
+DX7_TOP = {"min_directx": "4.07.00.0700", "directx_redist": "DirectX7"}
 NT_ONLY = {"min_os": "win2k"}
 
 
@@ -662,11 +668,13 @@ HALFLIFE1 = {
         "patch": {n: NT_ONLY for n in ("Half-Life.bat", "Opposing Force.bat", "Blue Shift.bat",
                                        "Team Fortress Classic.bat", "Deathmatch Classic.bat")},
         # The user, 2026-12-15: "when half life is installed it also installs the
-        # right direct x version - this computer needs direct x 6". GAMESYNC
-        # (agent 1.103.0, agent/shared/dxprereq.h) runs _redist\DirectX61 on a 9x
-        # box below 6.1; 98 SE ships 6.1a, NT boxes are far above - both no-ops.
-        "set_top": DX61_TOP,
-        "notes": (
+        # right direct x version - this computer needs direct x 6". 6.1 runs its
+        # software, OpenGL and Glide paths; its Direct3D renderer reaches the
+        # Voodoo 2 only under 7.0 (DX7_TOP, measured the same day). GAMESYNC (agent
+        # 1.103.0, agent/shared/dxprereq.h) runs _redist\DirectX7 on a 9x box below
+        # 7.0; NT boxes are far above it - a no-op there.
+        "set_top": DX7_TOP,
+        "notes": ((
             "WIN9X VOODOO LANE 2026-10-01 (scripts/fleet/stage-win9x.py, research R1): "
             "Half-Life, Team Fortress Classic and Deathmatch Classic each get a "
             "COMMAND.COM Voodoo launcher (glide capability, max_os win9x) running "
@@ -674,6 +682,12 @@ HALFLIFE1 = {
             "3Dfx Mini Driver drvmap.txt always named is now staged (gldrv\\3dfxgl.dll, "
             "and 3dfxgl.dll in the root, the name -gldrv loads). The five cmd.exe "
             "launchers are min_os win2k."),
+            ("DIRECTX 7 2026-12-15: min_directx 4.07.00.0700 from _redist/DirectX7 (was "
+             "6.1). The user asked for Half-Life to bring the DirectX this box needs; 6.1 "
+             "runs the software, OpenGL and Glide renderers, but the Voodoo 2 kit 3.02.02 is "
+             "a DirectX 7 driver - under 98 SE's 6.1a its DirectDraw device reports "
+             "NOHARDWARE and -d3d gets only the RGB software emulator (D3DPROBE on .243). "
+             "GAMESYNC installs 7.0 on a 9x box below it and never restarts.")),
     },
 }
 

@@ -137,10 +137,108 @@ TEST(t_setup_answers)
     CHECK((DX_DSETUP_FLAGS_UNATTENDED_CORE & 0x18UL) == (0UL), "no DDRAWDRV/DSOUNDDRV bits");
 }
 
+/* DXCORE 2 (2026-12-15): DirectX 7's DirectSetup crashed / returned at once
+ * when run from \\192.168.1.122\... (the share GAMESYNC runs it from) and
+ * installed from a local copy - so DXCORE copies a folder that is not on a
+ * fixed disk to %TEMP% and runs that copy with /local. DXCORE 1 ran DirectSetup
+ * in place, always: the UNC case below is the one it got wrong. */
+TEST(t_local_copy)
+{
+    const char *unc = "\\\\192.168.1.122\\FILES\\FILES\\GAMES-LIBRARY\\_REDIST\\DIRECTX7\\DIRECTX";
+    CHECK((dx_needs_local_copy(unc, 0)) == (1), "UNC share -> copy first (DXCORE 1 ran it in place)");
+    CHECK((dx_needs_local_copy(unc, DX_DRIVE_FIXED)) == (1), "UNC -> copy whatever the drive type says");
+    CHECK((dx_needs_local_copy("//srv/share/DIRECTX", 0)) == (1), "forward-slash UNC -> copy");
+    CHECK((dx_needs_local_copy("C:\\DX7L", DX_DRIVE_FIXED)) == (0), "fixed disk -> run in place (proven)");
+    CHECK((dx_needs_local_copy("C:\\WINDOWS\\TEMP\\DXCORE.TMP", DX_DRIVE_FIXED)) == (0), "the copy itself is local");
+    CHECK((dx_needs_local_copy("R:\\DX", DX_DRIVE_RAMDISK)) == (0), "RAM disk -> local");
+    CHECK((dx_needs_local_copy("Z:\\_redist\\DirectX7\\DIRECTX", 4)) == (1), "mapped network drive -> copy");
+    CHECK((dx_needs_local_copy("D:\\DIRECTX", 5)) == (1), "CD-ROM -> copy");
+    CHECK((dx_needs_local_copy("A:\\DIRECTX", 2)) == (1), "removable -> copy");
+    CHECK((dx_needs_local_copy("Q:\\DIRECTX", 1)) == (1), "no such root -> copy");
+    CHECK((dx_needs_local_copy("", DX_DRIVE_FIXED)) == (0), "no folder -> nothing to copy");
+    CHECK((dx_needs_local_copy(0, 0)) == (0), "NULL -> nothing to copy");
+
+    CHECK((dx_cmdline_has_local("\"C:\\WINDOWS\\TEMP\\DXCORE.TMP\\DXCORE.EXE\" /local")) == (1), "the child's own command line");
+    CHECK((dx_cmdline_has_local("C:\\DX7L\\DXCORE.EXE /LOCAL")) == (1), "any case");
+    CHECK((dx_cmdline_has_local("C:\\DX7L\\DXCORE.EXE /local\r\n")) == (1), "trailing CR/LF");
+    CHECK((dx_cmdline_has_local("\"x.exe\"/local")) == (1), "right after the quoted name");
+    CHECK((dx_cmdline_has_local("\\\\192.168.1.122\\files\\_redist\\DirectX7\\DIRECTX\\DXCORE.EXE")) == (0), "the agent's own launch -> not local");
+    CHECK((dx_cmdline_has_local("C:\\DX7L\\DXCORE.EXE /localx")) == (0), "a longer word does not count");
+    CHECK((dx_cmdline_has_local("C:\\DX7L\\DXCORE.EXE x/local")) == (0), "inside a word does not count");
+    CHECK((dx_cmdline_has_local("\"C:\\odd /local dir\\DXCORE.EXE\"")) == (0), "inside the quoted program name does not count");
+    CHECK((dx_cmdline_has_local("")) == (0), "empty");
+    CHECK((dx_cmdline_has_local(0)) == (0), "NULL");
+}
+
+/* DXCORE.LST (DXCORE 2, 2026-12-15): the second rehearsal copied 771 of
+ * DirectX 6.1's 1,469 files by LISTING the share - the listing ended with "no
+ * more files" after a dropped SMB session - and called the copy whole. DXCORE
+ * now copies exactly the host-written list, and a list without its end line is
+ * a list that was cut short. */
+TEST(t_manifest)
+{
+    char l[256];
+    unsigned long a = 0, b = 0;
+    char *p = 0;
+
+    strcpy(l, "7053745\tdirectx.cab\r");
+    CHECK((dx_lst_line(l, &a, &b, &p)) == (1), "a file line (CR dropped)");
+    CHECK((a) == (7053745UL), "its size");
+    CHECK(!strcmp(p, "directx.cab"), p);
+    strcpy(l, "3\tDRIVERS/ENG/ATI.VXD");
+    CHECK((dx_lst_line(l, &a, &b, &p)) == (1), "a nested file");
+    CHECK(!strcmp(p, "DRIVERS\\ENG\\ATI.VXD"), "slashes become backslashes");
+    strcpy(l, "end\t1463\t52869159\r");
+    CHECK((dx_lst_line(l, &a, &b, &p)) == (2), "the end line");
+    CHECK((a) == (1463UL) && (b) == (52869159UL), "count and total");
+    strcpy(l, "");
+    CHECK((dx_lst_line(l, &a, &b, &p)) == (0), "blank");
+    strcpy(l, "# DXCORE.LST - comment");
+    CHECK((dx_lst_line(l, &a, &b, &p)) == (0), "comment");
+    strcpy(l, "\r");
+    CHECK((dx_lst_line(l, &a, &b, &p)) == (0), "a bare CR is blank");
+    /* refused: the whole list is refused with them */
+    strcpy(l, "end\t1463");
+    CHECK((dx_lst_line(l, &a, &b, &p)) == (-1), "end line without the total");
+    strcpy(l, "end\t1463\t52869159x");
+    CHECK((dx_lst_line(l, &a, &b, &p)) == (-1), "end line with junk");
+    strcpy(l, "12 A.DLL");
+    CHECK((dx_lst_line(l, &a, &b, &p)) == (-1), "space, not TAB");
+    strcpy(l, "\tA.DLL");
+    CHECK((dx_lst_line(l, &a, &b, &p)) == (-1), "no size");
+    strcpy(l, "12\t");
+    CHECK((dx_lst_line(l, &a, &b, &p)) == (-1), "no path");
+    strcpy(l, "4294967295\tA.DLL");
+    CHECK((dx_lst_line(l, &a, &b, &p)) == (1), "the largest DWORD");
+    strcpy(l, "4294967296\tA.DLL");
+    CHECK((dx_lst_line(l, &a, &b, &p)) == (-1), "past 32 bits");
+    strcpy(l, "12\t..\\..\\WINDOWS\\SYSTEM\\DDRAW.DLL");
+    CHECK((dx_lst_line(l, &a, &b, &p)) == (-1), "a list cannot write outside the copy");
+    CHECK((dx_lst_line(0, &a, &b, &p)) == (-1), "NULL");
+
+    CHECK((dx_lst_path_ok("DXCORE.EXE")) == (1), "plain");
+    CHECK((dx_lst_path_ok("DRIVERS\\ENG\\ATI.VXD")) == (1), "nested");
+    CHECK((dx_lst_path_ok("..A")) == (1), "a name that starts with dots");
+    CHECK((dx_lst_path_ok("C:\\X.DLL")) == (0), "drive");
+    CHECK((dx_lst_path_ok("\\X.DLL")) == (0), "root");
+    CHECK((dx_lst_path_ok("A\\..\\X.DLL")) == (0), "..");
+    CHECK((dx_lst_path_ok("A\\.\\X.DLL")) == (0), ".");
+    CHECK((dx_lst_path_ok("A\\\\X.DLL")) == (0), "empty segment");
+    CHECK((dx_lst_path_ok("A\\")) == (0), "trailing separator");
+    CHECK((dx_lst_path_ok("X*.DLL")) == (0), "wildcard");
+    /* DXCORE wipes its copy to DX_LST_SEGS_MAX parts: deeper would strand files */
+    CHECK((dx_lst_path_ok("A\\B\\C\\D\\E.DLL")) == (1), "five parts");
+    CHECK((dx_lst_path_ok("A\\B\\C\\D\\E\\F.DLL")) == (0), "six parts");
+    CHECK((dx_lst_path_ok("A/B/C/D/E/F.DLL")) == (0), "six parts, slashes");
+    CHECK((dx_lst_path_ok("")) == (0), "empty");
+}
+
 MUNIT_MAIN("gamesync: DirectX prerequisite (dxprereq.h)",
     RUN(t_versions);
     RUN(t_redist_parse);
     RUN(t_names);
     RUN(t_decide);
     RUN(t_setup_answers);
+    RUN(t_local_copy);
+    RUN(t_manifest);
 )

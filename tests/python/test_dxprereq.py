@@ -1,4 +1,4 @@
-"""The DirectX prerequisite of a staged title (agent 1.103.0).
+r"""The DirectX prerequisite of a staged title (agent 1.103.0).
 
 The user, 2026-12-15: "make sure that when half life is installed it also
 installs the right direct x version - this computer needs direct x 6".
@@ -22,6 +22,13 @@ What this pins:
     VM started shutting down mid-sync. dxcore.exe makes the same DirectSetup
     call and never restarts: dx_installed=1, dx_reboot_pending=true, registry
     4.06.02.0436, the Cirrus and SB16 drivers byte-identical before/after.
+  * DXCORE 2 never runs DirectSetup from a network path. GAMESYNC starts it
+    from \\192.168.1.122\..., and there DirectX 7's DirectSetup crashed in the
+    redist's SETUPAPI.DLL (DXCORE) or returned at once (DX7's DXSETUP /silent)
+    - while the same files from C:\DX7L installed 7.0 in ~50 s in the build VM
+    and on .243 (2026-12-15). The 6.1 proof had run from a LOCAL test library
+    (D:\MINILIB), so it never saw this. DXCORE copies such a folder to
+    %TEMP%\DXCORE.TMP and runs the copy with /local.
 """
 import importlib.util
 import os
@@ -44,12 +51,22 @@ RD61 = ("# DirectX 6.1 redistributable\r\n"
         "max_os\twin9x\r\n")
 
 
-def make_lib(tmp_path, redist_text=RD61, with_exe=True):
+dxm_spec = importlib.util.spec_from_file_location(
+    "dxmanifest", os.path.join(REPO, "scripts", "fleet", "dxmanifest.py"))
+dxm = importlib.util.module_from_spec(dxm_spec)
+dxm_spec.loader.exec_module(dxm)
+
+
+def make_lib(tmp_path, redist_text=RD61, with_exe=True, with_list=True):
     r = tmp_path / "_redist" / "DirectX61"
-    (r / "DIRECTX").mkdir(parents=True)
+    (r / "DIRECTX" / "DRIVERS" / "ENG").mkdir(parents=True)
     (r / "redist.txt").write_text(redist_text, newline="")
+    (r / "DIRECTX" / "DSETUP.DLL").write_bytes(b"MZdsetup")
+    (r / "DIRECTX" / "DRIVERS" / "ENG" / "ATI.VXD").write_bytes(b"vxd")
     if with_exe:
         (r / "DIRECTX" / "dxcore.exe").write_bytes(b"MZ")   # case differs on purpose
+    if with_list:
+        (r / "DIRECTX" / "DXCORE.LST").write_bytes(dxm.build(str(r / "DIRECTX")))
     return str(tmp_path)
 
 
@@ -81,6 +98,116 @@ def test_missing_setup_exe_fails(tmp_path):
     probs = vsl.directx_problems(lib, {"min_directx": "4.06.02.0436",
                                        "directx_redist": "DirectX61"})
     assert probs and "does not exist" in probs[0]
+
+
+def test_a_dxcore_redist_needs_a_current_manifest(tmp_path):
+    """DXCORE 2 copies its folder off the share by DXCORE.LST and refuses to run
+    without one - so the validator fails a redist without one, or with one that
+    no longer matches the folder (DXCORE would refuse that too)."""
+    req = {"min_directx": "4.06.02.0436", "directx_redist": "DirectX61"}
+    assert vsl.directx_problems(make_lib(tmp_path / "a"), req) == []
+    probs = vsl.directx_problems(make_lib(tmp_path / "b", with_list=False), req)
+    assert probs and "no DXCORE.LST" in probs[0], probs
+    lib = make_lib(tmp_path / "c")
+    vxd = os.path.join(lib, "_redist", "DirectX61", "DIRECTX", "DRIVERS", "ENG", "ATI.VXD")
+    open(vxd, "wb").write(b"a longer vxd")                 # the folder changed
+    probs = vsl.directx_problems(lib, req)
+    assert probs and "ATI.VXD is 3 bytes, the folder has 12" in probs[0], probs
+    lib = make_lib(tmp_path / "d")
+    open(os.path.join(lib, "_redist", "DirectX61", "DIRECTX", "NEW.DLL"), "wb").write(b"x")
+    probs = vsl.directx_problems(lib, req)
+    assert probs and "does not list NEW.DLL" in probs[0], probs
+
+
+def test_the_manifest_round_trips(tmp_path):
+    lib = make_lib(tmp_path)
+    folder = os.path.join(lib, "_redist", "DirectX61", "DIRECTX")
+    data = open(os.path.join(folder, "DXCORE.LST"), "rb").read()
+    ents, (count, total) = dxm.parse(data)
+    assert count == 3 and total == len(b"MZdsetup") + len(b"vxd") + len(b"MZ")
+    assert ("DRIVERS\\ENG\\ATI.VXD", 3) in ents            # backslashes, as Windows
+    assert all(not r.upper().endswith("DXCORE.LST") for r, _ in ents)
+    assert data.endswith(b"end\t3\t%d\r\n" % total)
+    with pytest.raises(ValueError, match="cut short"):
+        dxm.parse(data[:data.rindex(b"end")])                # a truncated read
+    assert dxm.check(folder) == []
+
+
+LST_PATHS = ["DXCORE.EXE", "DRIVERS\\ENG\\ATI.VXD", "DRIVERS/ENG/ATI.VXD", "a b\\c d.txt",
+             "", "\\ROOT.DLL", "/ROOT.DLL", "C:\\X.DLL", "..\\X.DLL", "A\\..\\X.DLL",
+             "A\\.\\X.DLL", ".", "..", "A\\\\X.DLL", "A\\", "X*.DLL", "X?.DLL", 'X".DLL',
+             "X<.DLL", "X|.DLL", "TAB\tX", "A" * 199, "A" * 200, "A" * 201, "...", "..A", "A..",
+             "A\\B\\C\\D\\E.DLL", "A\\B\\C\\D\\E\\F.DLL", "A/B/C/D/E/F.DLL"]
+LST_LINES = ["7053745\tdirectx.cab", "7053745\tdirectx.cab\r", "12\tDRIVERS/ENG/X.VXD",
+             "", "# comment", "end\t9\t8020197", "end\t9\t8020197\r", "end\t9", "end\t9\t1x",
+             "end 9 8020197", "x12\tA.DLL", "12 A.DLL", "12\t", "12\t..\\A.DLL",
+             "4294967295\tA.DLL", "4294967296\tA.DLL", "\tA.DLL"]
+
+
+def _c_lst_answers(tmp_path):
+    cc = shutil.which("gcc") or shutil.which("cc") or shutil.which("clang")
+    if not cc:
+        pytest.skip("no host C compiler")
+    src = tmp_path / "lstprobe.c"
+    esc = lambda s: s.replace("\\", "\\\\").replace("\"", "\\\"").replace("\r", "\\r") \
+                     .replace("\t", "\\t").replace("\n", "\\n")
+    body = ['#include <stdio.h>', '#include "%s"' % os.path.join(
+        REPO, "agent", "shared", "dxprereq.h"),
+        "int main(void){unsigned long a,b;char *p;char buf[512];int k;"]
+    for t in LST_PATHS:
+        body.append('printf("P %%d\\n", dx_lst_path_ok("%s"));' % esc(t))
+    for t in LST_LINES:
+        body.append('strcpy(buf, "%s"); a=b=0; p=0; k=dx_lst_line(buf,&a,&b,&p);'
+                    'printf("L %%d %%lu %%lu %%s\\n", k, k>0?a:0UL, k==2?b:0UL, k==1?p:"-");' % esc(t))
+    body.append("return 0;}")
+    src.write_text("\n".join(body))
+    exe = tmp_path / "lstprobe"
+    subprocess.run([cc, "-std=c11", "-Wall", "-Werror", "-o", str(exe), str(src)], check=True)
+    return subprocess.run([str(exe)], capture_output=True, text=True, check=True).stdout.splitlines()
+
+
+def _py_lst_line(t):
+    try:
+        ents, (count, total) = dxm.parse((t + "\nend\t0\t0\n").encode("latin-1")) \
+            if not t.startswith("end") else dxm.parse(t.encode("latin-1"))
+    except ValueError:
+        return "L -1 0 0 -"
+    line = t[:-1] if t.endswith("\r") else t
+    if not line or line.startswith("#"):
+        return "L 0 0 0 -"
+    if t.startswith("end"):
+        return "L 2 %d %d -" % (count, total)
+    return "L 1 %d 0 %s" % (ents[0][1], ents[0][0])
+
+
+def test_the_agent_and_the_publisher_read_the_manifest_alike(tmp_path):
+    c = _c_lst_answers(tmp_path)
+    py = ["P %d" % (1 if dxm.path_ok(t) else 0) for t in LST_PATHS] + \
+         [_py_lst_line(t) for t in LST_LINES]
+    assert c == py
+    # and both say what the depth rule says (DXCORE wipes its copy to 5 parts)
+    assert dxm.SEGS_MAX == 5
+    assert dxm.path_ok("A\\B\\C\\D\\E.DLL") and not dxm.path_ok("A\\B\\C\\D\\E\\F.DLL")
+    h = open(os.path.join(REPO, "agent", "shared", "dxprereq.h")).read()
+    assert "#define DX_LST_SEGS_MAX %d" % dxm.SEGS_MAX in h
+
+
+def test_a_redist_txt_the_agent_will_not_read_fails(tmp_path):
+    """gs_slurp(path, 4096) returns NOTHING for a bigger file, so comments that
+    grow past 4 KB silently stop every DirectX install while the file still
+    parses here. The validator measures what the agent reads."""
+    g = open(os.path.join(REPO, "agent", "src", "gamesync.c"), encoding="latin-1").read()
+    i = g.index('"%s\\\\redist.txt"')
+    assert "gs_slurp(path, %d)" % vsl.DX_REDIST_READ_BYTES in g[i:i + 300]
+    body = "version\t4.06.02.0436\r\nrun\tDIRECTX\\DXCORE.EXE\r\nmax_os\twin9x\r\n"
+    req = {"min_directx": "4.06.02.0436", "directx_redist": "DirectX61"}
+    pad = "# " + "x" * 76 + "\r\n"
+    fits = pad * ((vsl.DX_REDIST_READ_BYTES - len(body)) // len(pad)) + body
+    assert len(fits) <= vsl.DX_REDIST_READ_BYTES
+    assert vsl.directx_problems(make_lib(tmp_path / "a", redist_text=fits), req) == []
+    big = pad * (vsl.DX_REDIST_READ_BYTES // len(pad) + 1) + body
+    probs = vsl.directx_problems(make_lib(tmp_path / "b", redist_text=big), req)
+    assert probs and "reads NONE" in probs[0]
 
 
 def test_unparsable_redist_fails(tmp_path):
@@ -142,6 +269,10 @@ def test_gamesync_runs_it_between_reg_merge_and_shortcut():
 DXCORE_C = os.path.join(REPO, "agent", "tools", "dxcore.c")
 DXCORE_EXE = os.path.join(REPO, "agent", "tools", "dxcore.exe")
 SHARE_RD = "/mnt/retro-share/Files/Games-Library/_redist/DirectX61"
+SHARE_REDISTS = {   # every redist on the share, and the version it must install
+    "DirectX61": "4.06.02.0436",
+    "DirectX7": "4.07.00.0700",   # the Voodoo 2 kit is a DX7 driver (.243, 2026-12-15)
+}
 
 
 def pe_imports(path):
@@ -200,7 +331,58 @@ def test_dxcore_imports_only_what_windows_95_has():
         "CloseHandle", "CreateFileA", "ExitProcess", "GetLastError",
         "GetModuleFileNameA", "GetProcAddress", "GetTempPathA", "LoadLibraryA",
         "SetErrorMode", "SetFilePointer", "WriteFile", "lstrcatA", "lstrcpyA",
-        "lstrlenA"}, imps["KERNEL32.DLL"]
+        "lstrlenA",
+        # DXCORE 2's local copy: every one of these is in Windows 95's KERNEL32
+        "CopyFileA", "CreateDirectoryA", "CreateProcessA", "DeleteFileA",
+        "FindClose", "FindFirstFileA", "FindNextFileA", "GetCommandLineA",
+        "GetDriveTypeA", "GetExitCodeProcess", "RemoveDirectoryA",
+        "SetFileAttributesA", "WaitForSingleObject",
+        # ...and its resumable read (a dropped SMB session is error 55, not EOF)
+        "ReadFile", "SetFileTime", "SetLastError", "Sleep"}, imps["KERNEL32.DLL"]
+
+
+def test_dxcore_never_runs_directsetup_from_a_network_path():
+    """The local-copy decision comes BEFORE DSETUP.DLL is loaded, the copy is
+    started with /local (so it cannot copy itself again), and the child's
+    exit code is what DXCORE returns - the agent logs it."""
+    src = open(DXCORE_C, encoding="latin-1").read()
+    body = src[src.index("void __cdecl dxcoreStartup"):]
+    assert body.index("dx_needs_local_copy(dir, type)") < body.index('"\\\\DSETUP.DLL"')
+    assert body.index("dx_cmdline_has_local(GetCommandLineA())") < body.index("dx_needs_local_copy(dir, type)")
+    assert "GetDriveTypeA(root)" in body
+    run = src[src.index("static DXC_NOINLINE DWORD run_from_local_copy"):src.index("void __cdecl dxcoreStartup")]
+    assert '\" /local"' in run                       # the child's marker
+    assert "GetExitCodeProcess(pi.hProcess, &code)" in run and "return code;" in run
+    # the copy does not stay behind - every wipe reaches as deep as a listed path may go
+    assert run.count("wipe_tree(") == run.count("wipe_tree(top, DX_LST_SEGS_MAX)") == 5
+    # DX 6.1's DSETUP32 wants a folder called DirectX at its root (-8 otherwise,
+    # measured 2026-12-15): the copy keeps the redist folder's own name (never a
+    # drive root's "D:"), and the child runs INSIDE it - DX7's DSETUP.DLL reads
+    # the current directory and its redist is flat
+    assert "join(local, top, leaf)" in run
+    assert "leaf[i] != ':'" in run and 'leaf = "DIRECTX";' in run
+    assert "CreateProcessA(NULL, cmd, NULL, NULL, FALSE, 0, NULL, local, &si, &pi)" in run
+    # Win98's network client drops long SMB reads from the NAS (error 55): on
+    # .243 every GAMESYNC run, and in the first DXCORE 2 rehearsal mid-tree. A
+    # failed read reopens and RESUMES; a failed attempt starts the copy again.
+    cp = src[src.index("static DXC_NOINLINE int copy_file_resume"):src.index("static DXC_NOINLINE HANDLE find_first_retry")]
+    assert "SetFilePointer(hs, (LONG)done, NULL, FILE_BEGIN)" in cp and "Sleep(3000)" in cp
+    assert "++tries > DXC_RETRIES" in cp
+    assert "ERROR_HANDLE_EOF" in cp            # 0 bytes before the end is not the end
+    assert "attempt >= 3" in run
+    assert "CopyFileA" not in src.split("void __cdecl dxcoreStartup")[0]
+    # it copies exactly what DXCORE.LST lists - never by listing the share (the
+    # second rehearsal's listing ended at 771 of 1,469 files and looked whole)
+    assert "read_list(lst)" in run and "copy_listed(dir, local, &bytes)" in run
+    assert "a folder listing over this link" in run          # no list: refuse
+    lst = src[src.index("static DXC_NOINLINE int copy_listed"):src.index("/* DirectSetup cannot install")]
+    assert "dx_lst_line(line, &a, &b, &path)" in lst
+    assert "copy_file_resume(s, d, &fd)" in lst
+    assert "FindNextFileA" not in lst                         # no listing in the copy
+    assert "a != (unsigned long)n || b != (unsigned long)*bytes" in lst
+    assert "the list is stale" in lst                         # share size != listed
+    # no CRT: a frame over 4 KB would need __chkstk_ms, which nothing provides
+    assert "__chkstk" not in set().union(*pe_imports(DXCORE_EXE).values())
 
 
 def test_the_committed_dxcore_exe_is_its_source(tmp_path):
@@ -222,25 +404,58 @@ def test_the_committed_dxcore_exe_is_its_source(tmp_path):
     assert md5(out) == md5(DXCORE_EXE), "agent/tools/dxcore.exe is not what dxcore.c builds"
 
 
-def _share_redist():
+def test_dxcore_runs_on_a_p54c():
+    """DXCORE runs on .243, a Pentium P54C: no CMOV, no FCOMI, no MMX. A default
+    i686 mingw build uses CMOV, and a probe built that way died there with
+    c000001d (2026-12-15). The build line says -march=i586, and the committed exe
+    carries no P6/MMX/SSE instruction."""
+    import re
+    src = open(DXCORE_C, encoding="latin-1").read()
+    m = re.search(r"\* Build .*?\n( \*   i686-w64-mingw32-gcc.*?)\n \* \(", src, re.S)
+    assert m and "-march=i586" in m.group(1)
+    od = shutil.which("i686-w64-mingw32-objdump")
+    if not od:
+        pytest.skip("no i686-w64-mingw32-objdump")
+    dis = subprocess.run([od, "-d", DXCORE_EXE], capture_output=True, text=True, check=True).stdout
+    bad = [l for l in dis.splitlines()
+           if re.search(r"\t(cmov[a-z]*|fcmov[a-z]*|fcomip?|fucomip?|emms|movq|movd)\b|%x?mm[0-7]", l)]
+    assert bad == [], "instructions a P54C does not have: %s" % bad[:5]
+
+
+def _share_redist(name="DirectX61"):
+    rd = os.path.join(os.path.dirname(SHARE_RD), name)
     if not os.path.isfile(os.path.join(SHARE_RD, "redist.txt")):
         pytest.skip("the share is not mounted (/mnt/retro-share)")
-    return SHARE_RD
+    return rd
 
 
-def test_the_share_redist_runs_dxcore_not_dxsetup():
+def _ci(folder, name):
+    """A file in a Windows folder, found case-insensitively (or None)."""
+    for n in os.listdir(folder):
+        if n.lower() == name.lower():
+            return os.path.join(folder, n)
+    return None
+
+
+@pytest.mark.parametrize("name", sorted(SHARE_REDISTS))
+def test_the_share_redist_runs_dxcore_not_dxsetup(name):
     import hashlib
-    rd = _share_redist()
+    rd = _share_redist(name)
     r = vsl.dx_redist_parse(open(os.path.join(rd, "redist.txt"), encoding="latin-1").read())
     assert r, "share redist.txt does not parse"
+    assert r["version"] == SHARE_REDISTS[name], r
+    assert r["max_os"] == "win9x", r
     prog = r["run"].split()[0]
     assert prog.upper() == "DIRECTX\\DXCORE.EXE", r["run"]
     assert "DXSETUP" not in r["run"].upper()
-    pub = os.path.join(rd, "DIRECTX", "DXCORE.EXE")
+    pub = _ci(os.path.join(rd, "DIRECTX"), "DXCORE.EXE")
+    assert pub, "no DXCORE.EXE in %s" % rd
     md5 = lambda p: hashlib.md5(open(p, "rb").read()).hexdigest()
     assert md5(pub) == md5(DXCORE_EXE), "the published DXCORE.EXE is not the committed build"
     # it needs DSETUP.DLL beside it, exactly where DXSETUP looks first
-    assert os.path.isfile(os.path.join(rd, "DIRECTX", "DSETUP.DLL"))
+    assert _ci(os.path.join(rd, "DIRECTX"), "DSETUP.DLL")
+    # and the list of what it copies, matching the folder as published
+    assert dxm.check(os.path.join(rd, "DIRECTX")) == []
 
 
 def test_dxsetup_really_restarts_after_unattendedcore():

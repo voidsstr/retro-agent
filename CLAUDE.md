@@ -1395,7 +1395,10 @@ dialog **preselects Stand by**. Tests: `tests/python/test_w98vm_build.py`.
   was lost once with a session scratchpad and rebuilt from the library
   (`spec_from_library.py`). Fix a title there and run
   `stage_win9x_dos.py --spec ... --update --only <lib>`; `--update --dry-run`
-  says whether the library matches the spec.
+  says whether the library matches the spec. **After staging new DOS titles,
+  run `python3 scripts/dosgames/dos_priority.py`** - it places each in
+  `_priority.txt` by its popularity rank (user, 2026-12-15: "order the dos game
+  staging by popularity"), never past the agent's 8191-byte read.
 
 **`vmagent.py`'s own note is the general rule, not a VM detail:** *"A bare TCP
 connect to the forwarded port proves nothing about the guest — QEMU binds
@@ -1444,8 +1447,10 @@ it satisfies all of this:
      `redist.txt` gives `version`, `run` (relative) and `max_os`. GAMESYNC runs
      it only on a box BELOW the floor and only on the OS it is for, never
      reboots, never blocks the title, and reads the registry back
-     (`dx_installed`/`dx_failed`/`dx_reboot_pending` in STATUS). Half-Life
-     needs 6.1 (user, 2026-12-15); 98 SE already ships 6.1a. **Never let a
+     (`dx_installed`/`dx_failed`/`dx_reboot_pending` in STATUS). **Half-Life
+     asks for 7.0 (`_redist\DirectX7`), not 6.1**: the Voodoo 2's 3dfx 3.02.02
+     kit is a DirectX 7 driver, and under 98 SE's own 6.1a Direct3D offers only
+     the RGB emulator (D3DPROBE, .243, 2026-12-15). **Never let a
      1997-99 game's own installer add DirectX** - stage the redist instead.
      **And never make the run line a vendor DXSETUP.EXE** (measured in the
      Win98 build VM): DX 6.1's knows only `install`/`reinstall` (runtime AND
@@ -1456,6 +1461,18 @@ it satisfies all of this:
      `DIRECTX\DXCORE.EXE` (`agent/tools/dxcore.c`): the same DirectSetup call,
      runtime only, answers its questions with no UI (never yes to a driver or
      a restart) and exits; log `%TEMP%\DXCORE.LOG` on the box.
+     **DirectSetup never runs from the share (DXCORE 2):** DX7's cannot install
+     from a UNC path, so DXCORE copies its folder to
+     `%TEMP%\DXCORE.TMP\DIRECTX` and runs the copy from inside it. It copies
+     exactly the files **`DIRECTX\DXCORE.LST`** lists - Win98's client drops
+     long SMB reads here (error 55) and a listing open at that moment just
+     ENDS, which once made 771 of 1,463 files look whole. **Regenerate the list
+     whenever anything in a DIRECTX folder changes**
+     (`python3 scripts/fleet/dxmanifest.py write <folder>`; `check` verifies,
+     and so does the validator): DXCORE refuses a stale or missing one. **Keep
+     the folder named `DIRECTX`** - DX 6.1's DSETUP32 finds its files only under
+     a folder of that name (-8 otherwise) - and `redist.txt` under 4096 bytes,
+     or the agent reads none of it.
      `agent/shared/dxprereq.h`, `tests/native/test_dxprereq.c`,
      `tests/python/test_dxprereq.py`.
 3. **THE ICON, and ship it INSIDE THE TREE.** Auto-resolution is a fallback, not
@@ -2290,6 +2307,11 @@ for pc in pcs:
   parallel session caused six reinstalls in an hour on 2026-08-29. The agent's
   `REBOOT` cannot know any of this — it just reboots.
 - **Win98 RST crash**: Abrupt TCP disconnects crash Win98 Winsock. Always `await conn.close()` gracefully. Never kill connections to Win98 agents.
+- **Never PROCKILL a FAULTED Win9x process** (one with an illegal-operation
+  dialog up): in the Win98 build VM it froze the whole guest - most likely a
+  held Win16Mutex - and the agent reset every connection (2026-12-15). Close
+  the dialog instead (its OK button / `UIKEY RETURN`); a process that is merely
+  spinning has been killed safely.
 
 ## A Modern Windows Box Is NOT Managed (agent v1.82.0+) (REQUIRED)
 

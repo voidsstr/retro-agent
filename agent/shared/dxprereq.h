@@ -279,4 +279,168 @@ DX_FN int dx_setup_answer(unsigned long reason, unsigned long msgtype)
     }
 }
 
+/*
+ * DXCORE NEVER RUNS DIRECTSETUP FROM A NETWORK PATH (DXCORE 2, 2026-12-15).
+ *
+ * GAMESYNC runs the redist where it lies - <library>\_redist\<name>\, which on
+ * every fleet box is \\192.168.1.122\files\... - and DirectX 7's DirectSetup
+ * cannot install from there. Measured in the Win98 SE build VM, same files:
+ *   from \\192.168.1.122\...\DirectX7\DIRECTX  DXCORE crashed inside the
+ *       redist's SETUPAPI.DLL ("illegal operation") and DX7's own
+ *       DXSETUP /silent returned at once - nothing installed either way;
+ *   from C:\DX7L (a local copy)                DXCORE installed 7.0 in ~50 s,
+ *       DirectXSetupA = 1, no question asked - and the same on .243.
+ * The DirectX 6.1 proof never saw this: it ran from a library on a local disk
+ * (D:\MINILIB). So DXCORE, started from anywhere that is not a FIXED disk,
+ * copies its own folder to %TEMP%\DXCORE.TMP, runs that copy as
+ * "DXCORE.EXE /local" - the exact configuration proven twice - waits, deletes
+ * the copy and exits with the child's code. These two decide it; GetDriveType
+ * gives the drive type (DRIVE_FIXED 3, DRIVE_RAMDISK 6 count as local).
+ */
+#define DX_DRIVE_FIXED   3
+#define DX_DRIVE_RAMDISK 6
+
+DX_FN int dx_needs_local_copy(const char *dir, unsigned drive_type)
+{
+    if (!dir || !dir[0])
+        return 0;
+    if ((dir[0] == '\\' || dir[0] == '/') && (dir[1] == '\\' || dir[1] == '/'))
+        return 1;                             /* UNC: \\server\share\... */
+    return drive_type != DX_DRIVE_FIXED && drive_type != DX_DRIVE_RAMDISK;
+}
+
+/* Is "/local" (any case) a separate word of this command line? The program
+ * name may be quoted and may contain spaces; a word "/localx" does not count. */
+DX_FN int dx_cmdline_has_local(const char *cl)
+{
+    const char *p = cl;
+    if (!p)
+        return 0;
+    while (*p) {
+        if (*p == '"') {                      /* skip a quoted run */
+            p++;
+            while (*p && *p != '"')
+                p++;
+            if (*p)
+                p++;
+            continue;
+        }
+        if ((p == cl || p[-1] == ' ' || p[-1] == '\t' || p[-1] == '"') && p[0] == '/' &&
+            (p[1] | 0x20) == 'l' && (p[2] | 0x20) == 'o' && (p[3] | 0x20) == 'c' &&
+            (p[4] | 0x20) == 'a' && (p[5] | 0x20) == 'l' &&
+            (p[6] == 0 || p[6] == ' ' || p[6] == '\t' || p[6] == '\r' || p[6] == '\n'))
+            return 1;
+        p++;
+    }
+    return 0;
+}
+
+/*
+ * DXCORE.LST - EXACTLY WHAT DXCORE COPIES (DXCORE 2, 2026-12-15).
+ * DXCORE 2's first rehearsals from the share copied 771 of DirectX 6.1's 1,469
+ * files and called the copy complete: Win98's network client dropped the SMB
+ * session (error 55) mid-copy, the read was resumed - and the folder listing
+ * that was open at the time just ENDED, with ERROR_NO_MORE_FILES. Over this
+ * link a listing cannot tell a short folder from a whole one. So the publisher
+ * lists the folder once, on the host (scripts/fleet/dxmanifest.py), into
+ * DIRECTX\DXCORE.LST, and DXCORE copies exactly that, checking every file
+ * against the share and the totals against the end line:
+ *     # comments
+ *     <bytes><TAB><path relative to the folder, '\' or '/'>
+ *     end<TAB><file count><TAB><total bytes>
+ * A file with no end line was cut short and is read again.
+ * A listed path has at most DX_LST_SEGS_MAX parts (4 folders and the file):
+ * DXCORE deletes its copy with a bounded walk of exactly that depth, so a
+ * deeper path would leave files in %TEMP% on every box it ran on.
+ */
+#define DX_LST_PATH_MAX 200
+#define DX_LST_SEGS_MAX 5
+
+DX_FN int dx_lst_dots(const char *seg_end, int seg)
+{
+    return (seg == 1 && seg_end[-1] == '.') ||
+           (seg == 2 && seg_end[-1] == '.' && seg_end[-2] == '.');
+}
+
+/* a path inside the folder: relative, no drive, no "." or ".." segment, no
+ * empty segment, no wildcard or control character, under DX_LST_PATH_MAX,
+ * at most DX_LST_SEGS_MAX parts */
+DX_FN int dx_lst_path_ok(const char *p)
+{
+    int i, seg = 0, parts = 1;
+
+    if (!p || !p[0] || p[0] == '\\' || p[0] == '/')
+        return 0;
+    for (i = 0; p[i]; i++) {
+        char c = p[i];
+        if (i >= DX_LST_PATH_MAX)
+            return 0;
+        if ((unsigned char)c < 32 || c == ':' || c == '*' || c == '?' || c == '"' ||
+            c == '<' || c == '>' || c == '|')
+            return 0;
+        if (c == '\\' || c == '/') {
+            if (seg == 0 || dx_lst_dots(p + i, seg) || ++parts > DX_LST_SEGS_MAX)
+                return 0;
+            seg = 0;
+            continue;
+        }
+        seg++;
+    }
+    return seg != 0 && !dx_lst_dots(p + i, seg);
+}
+
+/* a decimal number that fits 32 bits; advances *s past it */
+DX_FN int dx_lst_num(const char **s, unsigned long *out)
+{
+    unsigned long v = 0;
+    int n = 0;
+
+    while (**s >= '0' && **s <= '9') {
+        unsigned long d = (unsigned long)(**s - '0');
+        if (v > (0xFFFFFFFFUL - d) / 10UL)
+            return 0;
+        v = v * 10UL + d;
+        (*s)++;
+        n++;
+    }
+    if (!n)
+        return 0;
+    *out = v;
+    return 1;
+}
+
+/* One line of DXCORE.LST, NUL-terminated (a trailing CR is dropped in place):
+ *   0  blank or a comment
+ *   1  a file: *a = its bytes, *path points INTO line, '/' turned into '\'
+ *   2  the end line: *a = the file count, *b = the total bytes
+ *  -1  anything else - the whole list is refused */
+DX_FN int dx_lst_line(char *line, unsigned long *a, unsigned long *b, char **path)
+{
+    const char *s;
+    char *e;
+
+    if (!line)
+        return -1;
+    for (e = line; *e; e++)
+        ;
+    if (e > line && e[-1] == '\r')
+        *--e = 0;
+    if (!line[0] || line[0] == '#')
+        return 0;
+    if (line[0] == 'e' && line[1] == 'n' && line[2] == 'd' && line[3] == '\t') {
+        s = line + 4;
+        if (!dx_lst_num(&s, a) || *s++ != '\t' || !dx_lst_num(&s, b) || *s)
+            return -1;
+        return 2;
+    }
+    s = line;
+    if (!dx_lst_num(&s, a) || *s != '\t')
+        return -1;
+    *path = line + (s - line) + 1;
+    for (e = *path; *e; e++)
+        if (*e == '/')
+            *e = '\\';
+    return dx_lst_path_ok(*path) ? 1 : -1;
+}
+
 #endif /* RETRO_DXPREREQ_H */

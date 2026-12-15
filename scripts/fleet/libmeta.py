@@ -141,7 +141,9 @@ def merge_requires(text, version=None, set_shortcuts=None, patch_shortcuts=None,
                                      not in launch.txt can never fire, and
                                      `gamegate.py lint` FAILS it
     set_top/drop_top                 title-level keys
-    notes_add                        a sentence appended to "notes" once
+    notes_add                        a sentence appended to "notes" once - or a
+                                     list/tuple of them, each appended once (so a
+                                     later sentence never re-appends an earlier one)
     version                          requirements_version (the host verdict
                                      cache is keyed on it - bump it whenever a
                                      rule changes)
@@ -153,10 +155,10 @@ def merge_requires(text, version=None, set_shortcuts=None, patch_shortcuts=None,
         doc[k] = v
     for k in drop_top:
         doc.pop(k, None)
-    if notes_add:
+    for add in ([notes_add] if isinstance(notes_add, str) else list(notes_add or ())):
         notes = doc.get("notes", "")
-        if notes_add.strip() not in notes:
-            doc["notes"] = (notes.rstrip() + " " + notes_add.strip()).strip()
+        if add and add.strip() not in notes:
+            doc["notes"] = (notes.rstrip() + " " + add.strip()).strip()
     sc = doc.get("shortcuts")
     if set_shortcuts or patch_shortcuts or drop_shortcuts:
         sc = dict(sc or {})

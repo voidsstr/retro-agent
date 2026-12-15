@@ -147,6 +147,38 @@ def test_merge_requires_touches_only_what_it_is_told():
     assert again == out, "not idempotent"
 
 
+def test_notes_add_takes_several_sentences_each_once():
+    """HalfLife1 carries two notes (the Voodoo lane, then DirectX 7): a tuple
+    appends each sentence once, keeps their order, and a re-run adds nothing."""
+    out = lm.merge_requires(REQ, notes_add=("First.", "Second."))
+    assert json.loads(out)["notes"] == "old. First. Second."
+    assert lm.merge_requires(out, notes_add=("First.", "Second.")) == out
+    # a sentence already present is not doubled when a new one joins it
+    out2 = lm.merge_requires(out, notes_add=("First.", "Third."))
+    assert json.loads(out2)["notes"] == "old. First. Second. Third."
+    assert lm.merge_requires(REQ, notes_add="old.") == lm.merge_requires(REQ)
+
+
+def test_half_life_brings_directx_7_for_the_voodoo_2():
+    """The user, 2026-12-15: Half-Life must install the DirectX the box needs.
+    The Voodoo 2's 3dfx 3.02.02 kit is a DirectX 7 driver - under 98 SE's 6.1a
+    Direct3D offered only the RGB emulator (D3DPROBE, .243 and W98BUILD) - so
+    the title asks for 7.0 from _redist\\DirectX7, not 6.1."""
+    hl = sw9.TITLES["HalfLife1"]["requires"]
+    assert hl["set_top"] == sw9.DX7_TOP
+    assert sw9.DX7_TOP == {"min_directx": "4.07.00.0700", "directx_redist": "DirectX7"}
+    notes = hl["notes"]
+    assert isinstance(notes, tuple) and len(notes) == 2
+    assert notes[0].startswith("WIN9X VOODOO LANE") and notes[1].startswith("DIRECTX 7")
+    # the redist it names is the one the DirectX tests pin to that version
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(
+        "test_dxprereq", os.path.join(os.path.dirname(os.path.abspath(__file__)), "test_dxprereq.py"))
+    tdx = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(tdx)
+    assert tdx.SHARE_REDISTS[sw9.DX7_TOP["directx_redist"]] == sw9.DX7_TOP["min_directx"]
+
+
 # --- md5-pinned sources --------------------------------------------------------
 
 def _zip(members):

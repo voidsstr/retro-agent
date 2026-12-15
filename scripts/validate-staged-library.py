@@ -855,6 +855,11 @@ def dx_ver(s):
     return tuple(int(p) for p in parts) + (0,) * (4 - len(parts))
 
 
+# agent/src/gamesync.c reads redist.txt with gs_slurp(path, 4096), which returns
+# NOTHING for a larger file - not the first 4096 bytes. Must match.
+DX_REDIST_READ_BYTES = 4096
+
+
 def dx_redist_parse(text):
     """redist.txt -> dict(version, run, max_os) or None, as dx_redist_parse()."""
     r = {"version": "", "run": "", "max_os": ""}
@@ -892,6 +897,12 @@ def directx_problems(lib, req):
     if not rtxt:
         return ["_redist/%s/redist.txt is missing - a box below DirectX %s gets "
                 "nothing installed" % (name, mn)]
+    size = os.path.getsize(rtxt)
+    if size > DX_REDIST_READ_BYTES:
+        return ["_redist/%s/redist.txt is %d bytes: the agent reads NONE of a redist.txt "
+                "over %d (gs_slurp refuses it), so a box below DirectX %s logs it as "
+                "missing and gets nothing installed - shorten the comments"
+                % (name, size, DX_REDIST_READ_BYTES, mn)]
     r = dx_redist_parse(read_text(rtxt))
     if r is None:
         return ["_redist/%s/redist.txt does not parse (version + relative run line)" % name]
@@ -899,9 +910,29 @@ def directx_problems(lib, req):
         return ["_redist/%s installs %s, below the title's min_directx %s"
                 % (name, r["version"], mn)]
     prog = r["run"].split(" ", 1)[0]
-    if not find_ci_path(rdir, prog.replace("\\", "/")):
+    exe = find_ci_path(rdir, prog.replace("\\", "/"))
+    if not exe:
         return ["_redist/%s/%s (its run line) does not exist" % (name, prog)]
+    # DXCORE 2 copies its folder off the share by DXCORE.LST and refuses to run
+    # without one (a listing over Win98's client can end early and look whole)
+    if os.path.basename(exe).upper() == "DXCORE.EXE":
+        return ["_redist/%s: %s" % (name, p) for p in _dxmanifest().check(os.path.dirname(exe))]
     return []
+
+
+_DXMANIFEST = None
+
+
+def _dxmanifest():
+    """scripts/fleet/dxmanifest.py, loaded by path (no sys.path change)."""
+    global _DXMANIFEST
+    if _DXMANIFEST is None:
+        import importlib.util
+        path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fleet", "dxmanifest.py")
+        spec = importlib.util.spec_from_file_location("dxmanifest", path)
+        _DXMANIFEST = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(_DXMANIFEST)
+    return _DXMANIFEST
 
 
 def check_title(lib, title):
