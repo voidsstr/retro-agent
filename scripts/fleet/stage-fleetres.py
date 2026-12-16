@@ -1906,8 +1906,13 @@ TITLES = {
         "reg_values": {"install.reg": [jk_viewsize(
             "HKEY_LOCAL_MACHINE\\SOFTWARE\\LucasArts Entertainment Company"
             "\\JediKnight\\v1.0")]},
-        "requires": {"version": 3,
-                     "set": {"Play Jedi Knight.bat": JK_LAUNCHER_RULE},
+        # The XP launcher's rule is OWNED here (set whole), so the floor the
+        # title-level used to carry lives here too: stage-win9x.py lowered the
+        # title floor to the P90 the box names so the Voodoo 2 P166 (.243) gets
+        # the tree, and must never patch this rule - each generator's run undid
+        # the other's (test_no_launcher_rule_is_written_by_two_generators).
+        "requires": {"version": 4,
+                     "set": {"Play Jedi Knight.bat": dict(JK_LAUNCHER_RULE, min_cpu_mhz=166)},
                      "notes": JK_REQUIRES_NOTE},
         "launch_txt_line0": ("Play Jedi Knight.bat",
                              "Jedi Knight - Dark Forces II", "JK.EXE"),
@@ -1919,8 +1924,10 @@ TITLES = {
         "reg_values": {"install.reg": [jk_viewsize(
             "HKEY_LOCAL_MACHINE\\SOFTWARE\\LucasArts Entertainment Company LLC"
             "\\Mysteries of the Sith\\v1.0", mots=True)]},
-        "requires": {"version": 3,
-                     "set": {"Play Mysteries of the Sith.bat": JK_LAUNCHER_RULE},
+        # As DF2: the 200 the title carried stays on the XP launcher this rule
+        # owns; stage-win9x.py's title floor is the README's Pentium 133.
+        "requires": {"version": 4,
+                     "set": {"Play Mysteries of the Sith.bat": dict(JK_LAUNCHER_RULE, min_cpu_mhz=200)},
                      "notes": JK_REQUIRES_NOTE},
         "launch_txt_line0": ("Play Mysteries of the Sith.bat",
                              "Jedi Knight - Mysteries of the Sith", "JKM.EXE"),

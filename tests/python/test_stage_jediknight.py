@@ -144,11 +144,18 @@ def test_launch_txt_row_keeps_the_games_icon(title):
     assert '\t'.join(row) == jk.launch_txt_line(title)
 
 
+# The XP launcher keeps the CPU floor its title used to carry: stage-win9x.py
+# lowered the TITLE floor so the Voodoo 2 P166 (.243) gets the tree (2026-12-15),
+# and this rule is set whole here, so the number lives here too.
+XP_LAUNCHER_FLOOR = {'JediKnightDF2': 166, 'JediKnightMotS': 200}
+
+
 @pytest.mark.parametrize('title', sorted(TITLES))
 def test_requires_rule_is_nt_only(title):
     req = sf.TITLES[title]['requires']
-    assert req['set'] == {TITLES[title]['bat']: {'min_os': 'win2k'}}
-    assert req['version'] >= 3                         # the verdict cache key moves
+    assert req['set'] == {TITLES[title]['bat']: {'min_os': 'win2k',
+                                                 'min_cpu_mhz': XP_LAUNCHER_FLOOR[title]}}
+    assert req['version'] >= 4                         # the verdict cache key moves
 
 
 @pytest.mark.parametrize('title', sorted(TITLES))

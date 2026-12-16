@@ -1531,10 +1531,11 @@ JEDIKNIGHTMOTS = {
         # The title-level floor decides whether the tree is copied at all (SCHEMA
         # rule 6): the library's 200 MHz kept it off the P166 it was just proven on.
         # README.TXT: above 512x384 "at least a Pentium 133 with a good 3D
-        # accelerator card". The 200 stays on the XP launcher it was set for.
+        # accelerator card". The 200 stays on the XP launcher it was set for -
+        # in stage-fleetres.py, which OWNS that rule (sets it whole): patching it
+        # here made each generator's run undo the other's (2026-12-15).
         "set_top": dict(DX7_TOP, min_cpu_mhz=133),
         "set": {"MOTSV.BAT": dict(GLIDE_RULE)},
-        "patch": {"Play Mysteries of the Sith.bat": dict(NT_ONLY, min_cpu_mhz=200)},
         "notes": ("MOTSV.BAT 2026-12-15: Direct3D on the Voodoo 2 through the 3dfx kit's "
                   "DirectX 7 HAL - level 1 rendered fullscreen at 640x480x16 in the P166 "
                   "W98BUILD VM under DirectX 7 (it cannot under 98 SE's 6.1a, which is why "
@@ -1587,10 +1588,10 @@ JEDIKNIGHTDF2 = {
     "requires": {
         "version": 4,
         # LucasArts' own support page: "Pentium 90 or faster required" (133 MHz
-        # for multiplayer). The library's 166 is the XP launcher's, and stays there.
+        # for multiplayer). The library's 166 is the XP launcher's, and stays
+        # there - in stage-fleetres.py, which owns that launcher's rule.
         "set_top": dict(DX7_TOP, min_cpu_mhz=90),
         "set": {"JKV.BAT": dict(GLIDE_RULE)},
-        "patch": {"Play Jedi Knight.bat": dict(NT_ONLY, min_cpu_mhz=166)},
         "notes": ("JKV.BAT 2026-12-15: Direct3D on the Voodoo 2 through the 3dfx kit's "
                   "DirectX 7 HAL - purged, resynced and started from its desktop shortcut, "
                   "level 1 ran fullscreen at 640x480x16 accelerated in the P166 W98BUILD VM "

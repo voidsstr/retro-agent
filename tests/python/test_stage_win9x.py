@@ -42,6 +42,7 @@ def _load(name, path):
 lm = _load("libmeta", os.path.join(FLEET, "libmeta.py"))
 ls = _load("libsource", os.path.join(FLEET, "libsource.py"))
 sw9 = _load("stage_win9x", os.path.join(FLEET, "stage-win9x.py"))
+sf = _load("stage_fleetres", os.path.join(FLEET, "stage-fleetres.py"))
 
 LIB = "/mnt/retro-share/Files/Games-Library"
 _share = pytest.mark.skipif(not os.path.isdir(LIB),
@@ -533,7 +534,10 @@ def test_mots_reaches_the_voodoo_2_through_direct3d_under_directx_7():
     # MHz kept MotS off the P166 it was proven on - README.TXT's Pentium 133 is the
     # title's, and the 200 stays on the XP launcher (gamegate SCHEMA rule 6)
     assert mots["requires"]["set_top"] == dict(sw9.DX7_TOP, min_cpu_mhz=133)
-    assert mots["requires"]["patch"] == {"Play Mysteries of the Sith.bat": {"min_os": "win2k", "min_cpu_mhz": 200}}
+    # ...in the rule stage-fleetres.py owns: a patch from here was undone by its next run
+    assert "patch" not in mots["requires"]
+    assert sf.TITLES["JediKnightMotS"]["requires"]["set"] == {
+        "Play Mysteries of the Sith.bat": {"min_os": "win2k", "min_cpu_mhz": 200}}
     assert mots["requires"]["set"]["MOTSV.BAT"] == sw9.GLIDE_RULE
     inf = mots["files"]["MOTSPATH.INF"].splitlines()
     key = 'HKLM,"SOFTWARE\\LucasArts Entertainment Company LLC\\Mysteries of the Sith\\v1.0",'
@@ -567,7 +571,9 @@ def test_jedi_knight_reaches_the_voodoo_2_through_direct3d_under_directx_7():
     own ("%s\\gamedata\\resource")."""
     jk = sw9.TITLES["JediKnightDF2"]
     assert jk["requires"]["set_top"] == dict(sw9.DX7_TOP, min_cpu_mhz=90)
-    assert jk["requires"]["patch"] == {"Play Jedi Knight.bat": {"min_os": "win2k", "min_cpu_mhz": 166}}
+    assert "patch" not in jk["requires"]       # the XP launcher's rule is stage-fleetres.py's
+    assert sf.TITLES["JediKnightDF2"]["requires"]["set"] == {
+        "Play Jedi Knight.bat": {"min_os": "win2k", "min_cpu_mhz": 166}}
     assert jk["requires"]["set"]["JKV.BAT"] == sw9.GLIDE_RULE
     inf = jk["files"]["JKPATH.INF"].splitlines()
     key = 'HKLM,"SOFTWARE\\LucasArts Entertainment Company\\JediKnight\\v1.0",'
@@ -638,6 +644,41 @@ def test_rainbow_six_reaches_the_voodoo_2_through_direct3d_under_directx_7():
     assert r6["launch"]["rows"] == [("R6V.BAT", "Rainbow Six - 3dfx Voodoo", "RainbowSix.exe")]
     assert "UsePrimaryDisplay=FALSE" in r6["requires"]["notes"]
     assert "UNPROVEN" not in r6["requires"]["notes"]
+
+
+def _rule_owners(req):
+    """{launcher, lower case: [set|patch|drop]} - the launcher rules one generator writes."""
+    out = {}
+    for how in ("set", "patch", "drop"):
+        v = req.get(how) or {}
+        for name in (v if isinstance(v, (list, tuple)) else list(v)):
+            out.setdefault(name.lower(), []).append(how)
+    return out
+
+
+def test_no_launcher_rule_is_written_by_two_generators():
+    """stage-fleetres.py SETS the XP launcher rule of Jedi Knight and MotS whole;
+    stage-win9x.py PATCHED a min_cpu_mhz into that same rule (2026-12-15, 16:56).
+    Each run of one undid the other, and merge_requires stamps its caller's
+    requirements_version, so stage-fleetres.py's 3 downgraded the file as well:
+    the favourites rollout at 19:04 reverted both titles and no tool said so -
+    test_the_share_is_what_the_generator_makes found it in the next suite run.
+    One rule, one owner; and a title both write carries ONE version, or every
+    run of either flips the gate's verdict-cache key."""
+    shared = sorted(t for t in set(sw9.TITLES) & set(sf.TITLES)
+                    if sw9.TITLES[t].get("requires") and sf.TITLES[t].get("requires"))
+    assert {"JediKnightDF2", "JediKnightMotS"} <= set(shared)      # the case that bit
+    for t in shared:
+        a, b = sw9.TITLES[t]["requires"], sf.TITLES[t]["requires"]
+        both = set(_rule_owners(a)) & set(_rule_owners(b))
+        assert not both, "%s: %s written by stage-win9x.py AND stage-fleetres.py" % (t, sorted(both))
+        tops = (set(a.get("set_top") or {}) | set(a.get("drop_top") or ())) & \
+               (set(b.get("set_top") or {}) | set(b.get("drop_top") or ()))
+        assert not tops, "%s: title-level %s written by both generators" % (t, sorted(tops))
+        if a.get("version") is not None and b.get("version") is not None:
+            assert a["version"] == b["version"], (
+                "%s: stage-win9x.py stamps requirements_version %s and stage-fleetres.py %s"
+                % (t, a["version"], b["version"]))
 
 def test_every_patched_launcher_is_kept_off_win9x():
     """Every staged Play *.bat is cmd.exe dialect (cd /d, %~dp0) and Win9x runs
