@@ -24,7 +24,10 @@ glide3x/h5/minihwc/h5aafilter.h and are proven by tests/native/test_h5_aafilter.
       writes) and BEFORE aaCtrl is programmed from the jitter row; the close's
       restore in hwcRestoreVideo after the idle check and BEFORE the SLI/AA
       disable escape, and a logged skip on the not-idle path; the swap hook in
-      the fullscreen grBufferSwap; the LOD bias inside grTexLodBiasValue;
+      the fullscreen grBufferSwap; the LOD bias inside grTexLodBiasValue; the
+      origin hook in grSstOrigin; and every exit of the open AFTER the hook
+      that the h5 build compiles goes through hwcRestoreVideo (checked on the
+      preprocessed source - review 2026-12-16);
   (d) the switches are read with hwcGetenv (environment, HKCU, HKLM glide key)
       like every Glide switch; the kill switch is HKLM ...\\vcrmp\\Diag
       AaFilter (REG_DWORD 0);
@@ -34,16 +37,28 @@ glide3x/h5/minihwc/h5aafilter.h and are proven by tests/native/test_h5_aafilter.
   (f) the capability markers (RETRO3DFX_CAPS) are one NUL-separated blob, each
       a value its parser knows (compiled and run here), and no other literal
       of the fork starts with the prefixes;
-  (g) the glue calls nothing the deployed DLL does not import already;
+  (g) the glue calls nothing the deployed DLL does not import already, and
+      the log takes no C runtime lock (it also runs at DLL_PROCESS_DETACH):
+      WriteFile on handles opened at an open, no fopen/vfprintf/getenv after
+      it (review 2026-12-16);
   (h) the stock row-11 words the native test anchors to are the ones .124's
       Glide traced (FX_GLIDE_TRACE=2) in a 4-chip 4x Quake II session, as is
       the vidProcCfg its mock board starts from.
 
-Reads the fork clone under voodoo-cleanroom/build/ (gitignored; the main
-tree's when a worktree has none) and SKIPS loudly when no clone carries
-h5aafilter.h or git cannot show 104fa84.
+WHERE THE FORK SOURCE COMES FROM (review 2026-12-16: the branch is not merged,
+so on most checkouts no clone carries it and these checks used to SKIP): the
+fork clone's working tree when it has h5aafilter.h (this worktree's
+voodoo-cleanroom/build/, else the main tree's; GLIDE_AAF_TEST_VENDORED=1 skips
+that step); otherwise base 104fa84 - every clone of the fork has it, it is the
+Glide .124 runs - read from a clone's object store, plus the change vendored at
+voodoo-cleanroom/patches/h5-glide-aaf/. test_the_vendored_patch_is_the_fork_branch
+pins the vendored patch to the branch wherever a clone has it. With no clone
+at all they SKIP loudly.
 """
+import atexit
+import functools
 import gzip
+import os
 import re
 import shutil
 import subprocess
@@ -53,7 +68,8 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-CRS = (ROOT / "voodoo-cleanroom", Path("/home/voidsstr/development/retro-agent/voodoo-cleanroom"))
+CR = ROOT / "voodoo-cleanroom"
+MAIN_CR = Path("/home/voidsstr/development/retro-agent/voodoo-cleanroom")
 H5 = "glide3x/h5"
 SRC = f"{H5}/glide3/src"
 HWC = f"{H5}/minihwc"
@@ -63,9 +79,84 @@ BASE = "104fa84"
 MARK = "/* [retro3dfx AAF] */"
 TRACE = ROOT / "voodoo-cleanroom/vcr-kmd/evidence/glidelab/aa_vendor_0930/q2aa4x.trace.gz"
 NOTE = ROOT / "voodoo-cleanroom/docs/research/doom3-v5/impl-quincunx.md"
+VENDOR = CR / "patches" / "h5-glide-aaf"
+PATCH = VENDOR / "h5-glide-aaf.patch"
+GIT = shutil.which("git")
+I686 = shutil.which("i686-w64-mingw32-gcc")
 
-CLONE = next((p / "build/retro3dfx-glide" for p in CRS
-              if (p / "build/retro3dfx-glide" / HWC / "h5aafilter.h").is_file()), None)
+
+# ---- where the fork source is ------------------------------------------------------------
+
+def _clones():
+    seen = []
+    for p in (CR, MAIN_CR):
+        c = p / "build/retro3dfx-glide"
+        if (c / ".git").exists() and c.resolve() not in seen:
+            seen.append(c.resolve())
+            yield c
+
+
+def _has_commit(clone, sha):
+    return bool(GIT) and subprocess.run([GIT, "-C", str(clone), "cat-file", "-e", sha + "^{commit}"],
+                                        capture_output=True).returncode == 0
+
+
+def _patch_header():
+    """base and tip commits named in the vendored patch's header."""
+    head = PATCH.read_text(encoding="latin-1").split("\ndiff --git ", 1)[0]
+    base = re.search(r"^base ([0-9a-f]{40})\b", head, re.M)
+    tip = re.search(r"^tip ([0-9a-f]{40})\b", head, re.M)
+    assert base and tip, f"{PATCH}: the header must name 'base <sha>' and 'tip <sha>'"
+    return base.group(1), tip.group(1)
+
+
+@functools.lru_cache(maxsize=None)
+def _live_root():
+    """a fork clone whose working tree has the AAF code"""
+    if os.environ.get("GLIDE_AAF_TEST_VENDORED"):
+        return None
+    for c in _clones():
+        if (c / HWC / "h5aafilter.h").is_file():
+            return c
+    return None
+
+
+@functools.lru_cache(maxsize=None)
+def _patched_root():
+    """base (from any clone's object store) + the vendored patch, in a temp dir"""
+    if not PATCH.is_file() or not GIT:
+        return None
+    base, _ = _patch_header()
+    for c in _clones():
+        if not _has_commit(c, base):
+            continue
+        tmp = Path(tempfile.mkdtemp(prefix="glide_aaf_tree_"))
+        atexit.register(shutil.rmtree, tmp, True)
+        arch = subprocess.run([GIT, "-C", str(c), "archive", "--format=tar", base,
+                               "glide3x/h5", "swlibs"], capture_output=True)
+        assert arch.returncode == 0, arch.stderr.decode(errors="replace")
+        subprocess.run(["tar", "-x", "-C", str(tmp)], input=arch.stdout, check=True)
+        # outside any repository, so git apply patches the files under cwd
+        env = dict(os.environ, GIT_CEILING_DIRECTORIES=str(tmp.parent))
+        r = subprocess.run([GIT, "apply", "--whitespace=nowarn", str(PATCH)], cwd=tmp,
+                           env=env, capture_output=True, text=True)
+        assert r.returncode == 0, f"the vendored patch no longer applies to {base}: {r.stderr}"
+        return tmp
+    return None
+
+
+@functools.lru_cache(maxsize=None)
+def _root():
+    return _live_root() or _patched_root()
+
+
+@functools.lru_cache(maxsize=None)
+def _base_clone():
+    for c in _clones():
+        if _has_commit(c, BASE):
+            return c
+    return None
+
 
 # every hook: (file, the marked code, how many, the function it must sit in)
 HOOKS = [
@@ -75,14 +166,15 @@ HOOKS = [
     (f"{SRC}/gglide.c", "if (hwcAafOn) _grAafSwap(gc);", 1, "grBufferSwap"),
     (f"{SRC}/gtex.c", "if (_grAafLodAdd && gc->grPixelSample > 1) lodBias += _grAafLodAdd;", 1,
      "grTexLodBiasValue"),
+    (f"{SRC}/distate.c", "if (hwcAafOn) _grAafOrigin(gc, origin);", 1, "grSstOrigin"),
     (f"{HWC}/minihwc.c", 'if (hwcAafOn) hwcAafRestore(bInfo, "close");', 1, "hwcRestoreVideo"),
     (f"{HWC}/minihwc.c", 'if (hwcAafOn) hwcAafRestoreSkipped(bInfo, "the board never went idle");',
      1, "hwcRestoreVideo"),
 ]
 EDITED = [f"{SRC}/gpci.c", f"{SRC}/gsst.c", f"{SRC}/gglide.c", f"{SRC}/gtex.c",
-          f"{SRC}/fxglide.h", f"{HWC}/minihwc.c"]
+          f"{SRC}/distate.c", f"{SRC}/fxglide.h", f"{HWC}/minihwc.c"]
 GUARDED = [
-    re.compile(r"\s*if \(hwcAafOn\) _grAaf\w+\(gc\);"),
+    re.compile(r"\s*if \(hwcAafOn\) _grAaf\w+\(gc(, origin)?\);"),
     re.compile(r'\s*if \(hwcAafOn\) hwcAafRestore(Skipped)?\(bInfo, "[^"]+"\);'),
     re.compile(r"\s*if \(_grAafLodAdd && gc->grPixelSample > 1\) lodBias \+= _grAafLodAdd;"),
 ]
@@ -90,27 +182,33 @@ DECLS = [
     re.compile(r"/\* FX_GLIDE_AA_FILTER / FX_GLIDE_AA_LOD_BIAS / FX_GLIDE_AA8_ROOKS: .*\*/"),
     re.compile(r"extern FxU32 hwcAafOn;"),
     re.compile(r"extern FxI32 _grAafLodAdd;"),
-    re.compile(r"void\s+(hwcAafEnv\(void\)|_grAaf(Open|Close|Swap)\(GrGC \*gc\));"),
+    re.compile(r"void\s+(hwcAafEnv\(void\)|_grAaf(Open|Close|Swap)\(GrGC \*gc\)|"
+               r"_grAafOrigin\(GrGC \*gc, FxU32 origin\));"),
 ]
 FUNC_RE = re.compile(r"^(?:GR_\w*ENTRY\((\w+)|(?:FxBool|void|static \w+|FxU32)\s*\n?(\w+)\s*\(|"
                      r"(\w+)\((?:hwcBoardInfo|void|GrGC)|(_GlideInitEnvironment)\(|DllMain\()")
 
 
 def need_clone():
-    if CLONE is None:
+    if _root() is None:
         pytest.skip("no retro3dfx-glide clone carrying minihwc/h5aafilter.h (fork branch "
-                    "retro3dfx-quincunx) - the FX_GLIDE_AA_FILTER hooks were NOT checked")
+                    "retro3dfx-quincunx) and none with base 104fa84 to apply "
+                    "voodoo-cleanroom/patches/h5-glide-aaf/ to - the FX_GLIDE_AA_FILTER hooks were "
+                    "NOT checked")
 
 
 def base(rel):
-    r = subprocess.run(["git", "-C", str(CLONE), "show", f"{BASE}:{rel}"], capture_output=True)
+    c = _base_clone()
+    if c is None:
+        pytest.skip(f"no clone can show {BASE} - the off path was NOT checked")
+    r = subprocess.run([GIT, "-C", str(c), "show", f"{BASE}:{rel}"], capture_output=True)
     if r.returncode != 0:
-        pytest.skip(f"git cannot show {BASE}:{rel} in {CLONE} - the off path was NOT checked")
+        pytest.skip(f"git cannot show {BASE}:{rel} in {c} - the off path was NOT checked")
     return r.stdout.decode("latin-1")
 
 
 def now(rel):
-    return (CLONE / rel).read_text(encoding="latin-1")
+    return (_root() / rel).read_text(encoding="latin-1")
 
 
 def code_only(text):
@@ -144,8 +242,40 @@ def test_the_pin_exists():
 
 def test_pinned_header_is_the_source():
     need_clone()
-    assert PIN.read_bytes() == (CLONE / HWC / "h5aafilter.h").read_bytes(), (
+    assert PIN.read_bytes() == (_root() / HWC / "h5aafilter.h").read_bytes(), (
         "tests/native/h5aafilter_pin.h differs from the fork's minihwc/h5aafilter.h - copy it over")
+
+
+def test_the_vendored_patch_is_the_fork_branch():
+    """voodoo-cleanroom/patches/h5-glide-aaf/ = base 104fa84 + the branch's change;
+    it applies to base, its h5aafilter.h is the pin, and base + patch = the
+    branch wherever a clone has the branch (its working tree, else its tip)"""
+    assert PATCH.is_file(), f"{PATCH} is missing - the checks above would skip on every checkout"
+    base_sha, tip = _patch_header()
+    assert base_sha.startswith(BASE)
+    pt = _patched_root()
+    if pt is None:
+        pytest.skip("no retro3dfx-glide clone has base 104fa84 - the vendored patch was NOT checked")
+    assert (pt / HWC / "h5aafilter.h").read_bytes() == PIN.read_bytes(), \
+        "the vendored patch's h5aafilter.h is not the pin - regenerate the patch"
+    touched = re.findall(r"^diff --git a/(\S+) b/", PATCH.read_text(encoding="latin-1"), re.M)
+    assert touched and all(t.startswith(f"{H5}/") for t in touched), touched
+    live = _live_root()
+    if live is not None:
+        differ = [t for t in touched if (live / t).read_bytes() != (pt / t).read_bytes()]
+        assert not differ, (f"the fork clone at {live} differs from base + the vendored patch in "
+                            f"{differ}: regenerate voodoo-cleanroom/patches/h5-glide-aaf/ "
+                            f"(see the patch header)")
+        return
+    for c in _clones():
+        if _has_commit(c, tip):
+            for t in touched:
+                blob = subprocess.run([GIT, "-C", str(c), "show", f"{tip}:{t}"],
+                                      capture_output=True, check=True).stdout
+                assert blob == (pt / t).read_bytes(), (tip, t)
+            return
+    pytest.skip(f"no clone has the branch tip {tip[:7]} (git fetch origin retro3dfx-quincunx) - "
+                "the vendored patch was checked to apply, not against the branch")
 
 
 # ---- (b) off is the old code ------------------------------------------------------------
@@ -260,9 +390,12 @@ def test_the_glide3_glue_follows_the_application_and_restores_its_tables():
     assert "gc->state.grEnableArgs.aaMultisampleDisableCount == 0" in swap
     close = body_of(glue, "_grAafClose(GrGC *gc)", "\n}")
     assert "aafTablesBack();" in close and "*gc->lostContext" in close
-    # it runs before grSstWinClose's own context check: gc is read only once it is Glide's
-    assert close.index("gc >= _GlideRoot.GCs && gc <= _GlideRoot.GCs + MAX_NUM_SST") < \
+    # it runs before grSstWinClose's own context check: gc is read only once it is
+    # one of Glide's - a pointer INTO GCs[MAX_NUM_SST], never one past it (review
+    # 2026-12-16: the first version copied grSstWinClose's '<=')
+    assert close.index("gc >= _GlideRoot.GCs && gc < _GlideRoot.GCs + MAX_NUM_SST") < \
         close.index("gc->open")
+    assert "<= _GlideRoot.GCs + MAX_NUM_SST" not in close
     opn = body_of(glue, "_grAafOpen(GrGC *gc)", "\n}")
     assert opn.index("aafTablesBack();") < opn.index("hwcAafOpen(")
     # the row Glide picked for the open is the one replaced, never past the table
@@ -274,6 +407,46 @@ def test_the_glide3_glue_follows_the_application_and_restores_its_tables():
     assert "gc->state.origin == GR_ORIGIN_LOWER_LEFT" in opn
     # FX_GLIDE_AA_CLIP is turned off only for an active filter the user did not set it for
     assert 'o.filterActive && _GlideRoot.environment.aaClip == FXTRUE && !GETENV("FX_GLIDE_AA_CLIP")' in opn
+    # the open remembers which context and which origin the row was made for
+    assert "aafRowGc = gc;" in opn
+    assert "aafRowLowerLeft = gc->state.origin == GR_ORIGIN_LOWER_LEFT ? 1 : 0;" in opn
+    assert opn.index("aafRowLowerLeft =") < opn.index("aafInstallRow(")
+
+
+def test_grSstOrigin_after_the_open_remakes_the_row_for_the_new_origin():
+    """review 2026-12-16: the table's y offsets are negated for the open's
+    origin; a later grSstOrigin to the other one mirrored every sample (the
+    filtered chip's corner sample to the corner below). The row is made again
+    for the new origin - Glide's own row (aafSaved*) is not touched, so the
+    close still puts it back - and aaCtrl is programmed from it at once only
+    when the chips use the row (AA enabled, no texture buffer), the way
+    grRenderBuffer does it."""
+    need_clone()
+    glue = code_only(now(f"{SRC}/gaaf.c"))
+    org = body_of(glue, "_grAafOrigin(GrGC *gc, FxU32 origin)", "\n}")
+    assert "if (aafRow < 0 || gc != aafRowGc || ll == aafRowLowerLeft)\n    return;" in org
+    assert "hwcAafRelayout(gc->bInfo, ll, &o)" in org
+    assert org.index("hwcAafRelayout(") < org.index("aafInstallRow(") < org.index("_grAAOffsetValue(")
+    assert "aafSaved" not in org, "Glide's own row stays saved for the close"
+    cond = ("gc->grPixelSample > 1 && gc->state.grEnableArgs.aaMultisampleDisableCount == 0 &&\n"
+            "      !gc->textureBuffer.on")
+    assert cond in org
+    assert ("_grAAOffsetValue(_GlideRoot.environment.aaXOffset[aafRow],\n"
+            "                     _GlideRoot.environment.aaYOffset[aafRow],\n"
+            "                     0, gc->chipCount - 1, FXTRUE, gc->enableSecondaryBuffer);") in org
+    # Glide programs that row the same way on grEnable / at a texture buffer's end
+    di = now(f"{SRC}/distate.c")
+    assert "_grAAOffsetValue(_GlideRoot.environment.aaXOffset[gc->sampleOffsetIndex]," in di
+    # the relayout fills the same layout again, for the new origin only
+    hw = code_only(now(f"{HWC}/hwcaaf.c"))
+    rel = body_of(hw, "hwcAafRelayout(hwcBoardInfo *b, FxU32 lowerLeft, hwcAafOpenT *out)", "\n}")
+    assert "if (!s || !s->decided || !s->jitter)\n    return 0;" in rel
+    assert "h5AafFillRow(&s->st.lay, lowerLeft ? 1 : 0);" in rel
+    assert "h5AafW" not in rel and "aafWr" not in rel, "no register is written"
+    # and the hook is the deferred grSstOrigin: after its own STOREARG
+    body = body_of(now(f"{SRC}/distate.c"), "GR_DIENTRY(grSstOrigin, void , (GrOriginLocation_t origin) )",
+                   "} /* grSstOrigin */")
+    assert body.index("STOREARG(grSstOrigin, origin);") < body.index("if (hwcAafOn) _grAafOrigin(gc, origin);")
 
 
 # ---- (d) the switches ---------------------------------------------------------------------------
@@ -348,7 +521,7 @@ def test_the_caps_are_one_nul_separated_blob():
 
 def test_no_other_literal_starts_with_the_prefixes():
     need_clone()
-    for path in sorted((CLONE / H5).rglob("*.[ch]")):
+    for path in sorted((_root() / H5).rglob("*.[ch]")):
         text = path.read_text(encoding="latin-1")
         if path.name == "hwcaaf.c":
             text = text.replace(body_of(text, "static const char hwcAafCaps[]", ";"), "")
@@ -371,7 +544,7 @@ def test_every_cap_value_is_one_its_parser_knows():
               "FX_GLIDE_AA8_ROOKS": "h5AafOnOff(v, 0, &k)"}[var]
         checks.append(f'  v = "{val}"; k = 0; (void) {fn}; if (!k) {{ printf("unknown %s\\n", v); bad++; }}')
     src = ('#include <stdio.h>\n#include "%s"\nint main(void) {\n  const char *v; int k, bad = 0; long q;\n'
-           '%s\n  (void) q; return bad;\n}\n') % (CLONE / HWC / "h5aafilter.h", "\n".join(checks))
+           '%s\n  (void) q; return bad;\n}\n') % (_root() / HWC / "h5aafilter.h", "\n".join(checks))
     with tempfile.TemporaryDirectory() as d:
         c = Path(d) / "caps.c"
         c.write_text(src)
@@ -382,16 +555,20 @@ def test_every_cap_value_is_one_its_parser_knows():
         assert r.returncode == 0, r.stdout
 
 
-# ---- (g) nothing new imported ----------------------------------------------------------------------
+# ---- (g) nothing new imported, no C runtime lock in the log ---------------------------------------
 def test_the_glue_imports_nothing_new():
-    """the deployed glide3x (0fa2da0a) imports _snprintf, vfprintf, fopen, getenv,
-    GetLocalTime, RegOpenKeyA/RegQueryValueExA/RegCloseKey - and no strtod,
-    snprintf, sscanf, GetFileSize (tools/pe_compare.py checks the built DLL)"""
+    """the deployed glide3x (0fa2da0a) imports _snprintf, getenv, GetLocalTime,
+    CreateFileA/FlushFileBuffers/GetModuleHandleA/GetProcAddress,
+    RegOpenKeyA/RegQueryValueExA/RegCloseKey - and no strtod, snprintf,
+    sscanf, GetFileSize, WriteFile, SetFilePointer, _vsnprintf: the last three
+    are resolved through GetProcAddress (tools/pe_compare.py checks the built
+    DLL)"""
     need_clone()
     texts = code_only(now(f"{HWC}/hwcaaf.c") + now(f"{SRC}/gaaf.c"))
     hdr = code_only(now(f"{HWC}/h5aafilter.h"))
     for fn in ("strtod", "strtof", "sscanf", "sprintf", "GetFileSize", "SetFilePointer",
-               "RegOpenKeyExA", "floor", "ceil", "sqrt", "atof"):
+               "WriteFile", "_vsnprintf", "vsnprintf", "RegOpenKeyExA", "floor", "ceil", "sqrt",
+               "atof"):
         assert not re.search(r"(?<![\w.])%s\s*\(" % fn, texts + hdr), fn
     # snprintf only through H5AAF_SNPRINTF, which is _snprintf on Win32
     assert re.search(r"#if defined\(_WIN32\)\s*\n#\s*define H5AAF_SNPRINTF _snprintf", now(f"{HWC}/h5aafilter.h"))
@@ -401,13 +578,14 @@ def test_the_glue_imports_nothing_new():
 # what the deployed glide3x.dll (0fa2da0a) imports that the glue may call
 DEPLOYED_IMPORTS = {
     "RegCloseKey", "RegOpenKeyA", "RegQueryValueExA", "GetLocalTime", "GetCurrentProcessId",
-    "_snprintf", "fopen", "fclose", "fprintf", "fputc", "fwrite", "vfprintf", "getenv",
-    "strcmp", "strlen", "memcpy", "memset"}
+    "CreateFileA", "FlushFileBuffers", "GetLastError", "GetModuleHandleA", "GetProcAddress",
+    "OutputDebugStringA", "_snprintf", "getenv", "strcmp", "strlen", "memcpy", "memset"}
 # language, macros, and the Glide/minihwc functions the glue calls
 NOT_IMPORTS = {
     "if", "for", "while", "switch", "return", "sizeof", "va_start", "va_end", "defined",
     "GETENV", "hwcGetenv", "hwcTrace", "H5AAF_SNPRINTF", "H5AAF_SCREEN_W", "H5AAF_SCREEN_H",
-    "H5AAF_COORD_X", "H5AAF_COORD_Y", "AAF_SAME", "__attribute__", "used", "BIT"}
+    "H5AAF_COORD_X", "H5AAF_COORD_Y", "AAF_SAME", "__attribute__", "used", "BIT",
+    "_grAAOffsetValue", "WINAPI", "__cdecl"}
 
 
 def test_every_call_the_glue_makes_is_its_own_or_already_imported():
@@ -421,20 +599,166 @@ def test_every_call_the_glue_makes_is_its_own_or_already_imported():
     own = {c for c in called if re.match(r"(h5Aaf|h5Aa8|h5AaFilter|hwcAaf|aaf|_grAaf|b_|st_)", c)}
     macros = {c for c in called if re.fullmatch(r"[A-Z0-9_]+", c)}        # #defines, casts to them
     ctypes = {"void", "long", "int", "char", "unsigned", "signed", "short", "const", "else",
-              "case", "FxU32", "FxI32", "FxBool", "DWORD", "LPBYTE", "HKEY"}
+              "case", "FxU32", "FxI32", "FxBool", "DWORD", "LPBYTE", "HKEY", "BOOL", "HANDLE",
+              "size_t"}
     rest = called - own - macros - ctypes - NOT_IMPORTS
     assert rest <= DEPLOYED_IMPORTS, sorted(rest - DEPLOYED_IMPORTS)
 
 
+def test_the_log_takes_no_c_runtime_lock():
+    """review 2026-12-16: hwcRestoreVideo - and so the close's log lines - also
+    runs at DLL_PROCESS_DETACH (grGlideShutdown), under the loader lock, after
+    ExitProcess killed every other thread wherever it stood; an fopen there
+    waits forever on a stream-table lock a killed thread held, and the game
+    hangs at exit with SLI/AA still on. So: no stdio in hwcaaf.c at all,
+    getenv only where the switches are read (init) and at the open, files
+    opened (CreateFileA) only by hwcAafOpen, written with WriteFile resolved
+    through GetProcAddress, the line formatted by msvcrt's _vsnprintf (also
+    resolved) into a stack buffer."""
+    need_clone()
+    glue = code_only(now(f"{HWC}/hwcaaf.c"))
+    for fn in ("fopen", "fclose", "fprintf", "vfprintf", "fputc", "fwrite", "fflush", "fputs",
+               "malloc", "free"):
+        assert not re.search(r"(?<![\w.])%s\s*\(" % fn, glue), f"hwcaaf.c calls {fn}"
+    # getenv: the switches' read at init and the ICD-bias note at the open - never the log
+    getenvs = [m.start() for m in re.finditer(r"(?<![\w.])getenv\s*\(", glue)]
+    env_body = body_of(glue, "hwcAafEnv(void)\n{", "\n}")
+    opn = body_of(glue, "hwcAafOpen(hwcBoardInfo *b,", "\n}")
+    assert len(getenvs) == 2, getenvs
+    assert 'getenv("RETRO_GLIDE_MAPLOG")' in env_body and 'getenv("RETROGL_AA_LOD_BIAS")' in opn
+    # CreateFileA in exactly one helper, called only from aafLogFiles, called only from hwcAafOpen
+    assert len(re.findall(r"(?<![\w.])CreateFileA\s*\(", glue)) == 1
+    assert "CreateFileA(" in body_of(glue, "aafOpenAppend(const char *path)", "\n}")
+    assert len(re.findall(r"(?<![\w.])aafOpenAppend\s*\(", glue)) == 3      # definition + 2 calls
+    files = body_of(glue, "aafLogFiles(void)\n{", "\n}")
+    assert files.count("aafOpenAppend(") == 2
+    assert len(re.findall(r"(?<![\w.])aafLogFiles\s*\(", glue)) == 2          # definition + 1 call
+    assert "aafLogFiles();" in opn and opn.index("aafLogFiles();") < opn.index("aafLogCapsOnce();")
+    # WriteFile / SetFilePointer / _vsnprintf: resolved, never imported
+    api = body_of(now(f"{HWC}/hwcaaf.c"), "aafApi(void)\n{", "\n}")
+    for name, dll in (("WriteFile", "kernel32.dll"), ("SetFilePointer", "kernel32.dll"),
+                      ("_vsnprintf", "msvcrt.dll")):
+        assert f'GetProcAddress(m, "{name}")' in api, name
+        assert f'GetModuleHandleA("{dll}")' in api, dll
+    put = body_of(glue, "aafPut(HANDLE h, const char *p, DWORD n, int flush)", "\n}")
+    assert "aafSeek(h, 0, NULL, FILE_END)" in put and "aafWrite(h, p, n, &done, NULL)" in put
+    assert put.index("aafWrite(") < put.index("FlushFileBuffers(h)")
+    emit = body_of(glue, "aafEmit(int flush, const char *fmt, va_list ap)", "\n}")
+    assert "aafVsn(line + pre, sizeof line - pre - 3, fmt, ap);" in emit
+    assert "line[sizeof line - 3] = '\\0';" in emit, "the _vsnprintf cut-short case is terminated"
+    log = body_of(glue, "aafLogV(int flush, const char *fmt, va_list ap)", "\n}")
+    assert log.index("if (!hwcAafOn") < log.index("aafEmit("), "nothing is written while unset"
+
+
 def test_the_log_also_goes_where_glides_other_opt_in_lines_go():
     """RETRO_GLIDE_MAPLOG (process environment, as minihwc.c hwcLogLine reads
-    it), prefixed "aaf: " - the bench's all-ours titles set it"""
+    it - read once, at init), prefixed "aaf: " - the bench's all-ours titles
+    set it; never the same file twice (Windows paths: case does not count)"""
     need_clone()
-    log = code_only(body_of(now(f"{HWC}/hwcaaf.c"), "hwcAafLog(const char *fmt, ...)", "\n}\n"))
-    assert 'maplog = getenv("RETRO_GLIDE_MAPLOG");' in log
-    assert 'fwrite("aaf: ", 1, 5, f);' in log
-    assert "strcmp(maplog, aafLogPath) != 0" in log, "never the same file twice"
-    assert log.index("if (!hwcAafOn") < log.index("fopen("), "nothing is written while the switches are unset"
+    glue = code_only(now(f"{HWC}/hwcaaf.c"))
+    env = body_of(glue, "hwcAafEnv(void)\n{", "\n}")
+    assert 'aafCopy(aafMapPath, sizeof aafMapPath, getenv("RETRO_GLIDE_MAPLOG"));' in env
+    assert "aafSamePath(aafMapPath, aafLogPath)" in env
+    emit = body_of(glue, "aafEmit(int flush, const char *fmt, va_list ap)", "\n}")
+    assert 'aafPut(aafMapH, "aaf: ", 5, 0);' in emit
+    same = body_of(glue, "aafSamePath(const char *a, const char *b)", "\n}")
+    assert "'A'" in same and "'/'" in same
+
+
+def test_the_register_writes_are_bracketed_by_flushed_log_lines():
+    """review 2026-12-16 (the major: a hard freeze in a filter round): before
+    and after each chip's register writes the AA log gets a line pushed to the
+    disk with FlushFileBuffers - so with no FX_GLIDE_TRACE its last line still
+    names the chip being written; the sequence calls the step on every write
+    path (open, close, the first toggles - test_h5_aafilter.c counts them)"""
+    need_clone()
+    glue = code_only(now(f"{HWC}/hwcaaf.c"))
+    step = body_of(glue, "aafTraceStep(void *ctx, const char *step, unsigned long chip, unsigned long val)",
+                   "\n}")
+    assert step.index("aafLogFlushed(") < step.index("hwcTrace(")
+    flushed = body_of(glue, "aafLogFlushed(const char *fmt, ...)", "\n}")
+    assert "aafLogV(1, fmt, ap);" in flushed
+    io = body_of(glue, "aafIoOf(hwcBoardInfo *b)", "\n}")
+    assert "io.trace = aafTraceStep;" in io
+    hdr = code_only(now(f"{HWC}/h5aafilter.h"))
+    wchip = body_of(hdr, "h5AafWriteChip(const h5AafIo *io, h5AafState *st, unsigned long c, unsigned long pulse)", "\n}")
+    rchip = body_of(hdr, "h5AafRestoreChip(const h5AafIo *io, h5AafState *st, unsigned long c)", "\n}")
+    for body in (wchip, rchip):
+        first_w = body.index("h5AafW(")
+        assert body.index("io->trace(") < first_w, "a step BEFORE the first write"
+        assert body.rindex("io->trace(") > body.rindex("h5AafW("), "and one after the last"
+
+
+# ---- (c) again: every live exit of the open after the hook restores the video ---------------------
+# glide3x/h5/glide3/src/Makefile.mingw CDEFS for a release h5 build (as test_h5_glide_trace.py)
+CDEFS = ("-D__WIN32__ -DFX_DLL_ENABLE -DHWC_ACCESS_DDRAW=1 -DHWC_EXT_INIT=1 -DGLIDE_ALT_TAB=1 "
+         "-DBETA=1 -DHWC_MINIVDD_HACK=1 -DWIN40COMPAT=1 -DWINXP_ALT_TAB_FIX=1 "
+         "-DWINXP_SAFER_ALT_TAB_FIX=1 -DNEED_MSGFILE_ASSIGN -UWINNT -DGLIDE3 -DGLIDE3_ALPHA "
+         "-DGLIDE_HW_TRI_SETUP=1 -DGLIDE_INIT_HWC -DGLIDE_PACKED_RGB=0 "
+         "-DGLIDE_PACKET3_TRI_SETUP=1 -DGLIDE_TRI_CULLING=1 -DUSE_PACKET_FIFO=1 "
+         "-DGLIDE_CHECK_CONTEXT -DH3 -DFX_GLIDE_H5_CSIM=1 -DFX_GLIDE_NAPALM=1 "
+         "-DGLIDE_PLUG -DGLIDE_SPLASH -DGLIDE_USE_C_TRISETUP").split()
+
+
+@functools.lru_cache(maxsize=None)
+def _open_after_hook():
+    """grSstWinOpenExt as the h5 build compiles it, from the AAF hook to its end"""
+    need_clone()
+    if not I686:
+        pytest.skip("no i686-w64-mingw32-gcc - the open's exits were NOT checked on the "
+                    "preprocessed source")
+    root = _root()
+    src = root / SRC
+    sw = root / "swlibs"
+    r = subprocess.run([I686, "-E", "-P", "-m32", *CDEFS, "-I.", "-I../../incsrc", "-I../../minihwc",
+                        f"-I{sw}/fxmisc", f"-I{sw}/newpci/pcilib", f"-I{sw}/fxmemmap",
+                        f"-I{sw}/texus2/lib", "gsst.c"], cwd=src, capture_output=True, text=True,
+                       timeout=600)
+    assert r.returncode == 0, r.stderr[-2000:]
+    text = r.stdout
+    hook = text.index("if (hwcAafOn) _grAafOpen(gc);")
+    # the function's end: brace-match from the hook's enclosing body (the hook
+    # sits one block deep: count from the function's opening brace)
+    start = text.rindex("grSstWinOpenExt(", 0, hook)
+    o = text.index("{", start)
+    depth = 0
+    for i in range(o, len(text)):
+        depth += {"{": 1, "}": -1}.get(text[i], 0)
+        if depth == 0:
+            return text[hook:i + 1]
+    raise AssertionError("unbalanced braces in the preprocessed grSstWinOpenExt")
+
+
+def _exits_without_restore(segment):
+    """every `return` after the hook but the function's last (its success
+    path) must have a hwcRestoreVideo( since the previous return"""
+    rets = [m.start() for m in re.finditer(r"\breturn\b", segment)]
+    bad, prev = [], 0
+    for r in rets[:-1]:
+        if "hwcRestoreVideo(" not in segment[prev:r]:
+            bad.append(segment[max(prev, r - 200):r + 20].strip())
+        prev = r
+    return rets, bad
+
+
+def test_every_exit_of_the_open_after_the_hook_restores_the_video():
+    """review 2026-12-16 claimed four failure exits after _grAafOpen (gsst.c
+    hwcAllocBuffers, fxHalGetDeviceInfo, fxHalInitCmdFifo) return without
+    hwcRestoreVideo, leaving the filter on. They sit in `#elif defined(
+    GLIDE_INIT_HAL )` and `#else /* !defined( USE_PACKET_FIFO ) */`, which the
+    h5 build (GLIDE_INIT_HWC, USE_PACKET_FIFO=1) does not compile. Every exit
+    it DOES compile goes through hwcRestoreVideo - and so through
+    hwcAafRestore. Checked on the preprocessed source, so a new exit cannot
+    slip past it."""
+    seg = _open_after_hook()
+    rets, bad = _exits_without_restore(seg)
+    assert len(rets) >= 4, f"expected the failure exits and the success return, found {len(rets)}"
+    assert re.search(r"return\s+retVal\s*;\s*\}\s*$", seg), "the last return is the success path"
+    assert not bad, "an exit after the AAF hook skips hwcRestoreVideo:\n" + "\n---\n".join(bad)
+    # the check bites: drop the first hwcRestoreVideo after the hook
+    i = seg.index("hwcRestoreVideo(")
+    mutated = seg[:i] + "hwcRestoreNothing(" + seg[i + len("hwcRestoreVideo("):]
+    assert _exits_without_restore(mutated)[1], "the check does not see a missing restore"
 
 
 # ---- (h) the hardware anchors -----------------------------------------------------------------------

@@ -37,7 +37,14 @@
  *     the filter's fields; grDisable/grEnable(GR_AA_MULTI_SAMPLE) take it off
  *     and put it back at the swap, a per-frame toggler cannot flood the log,
  *     a resume that fails gives up for the open, and a suspend whose restore
- *     did not read back is retried by the close.
+ *     did not read back is retried by the close;
+ *  8. review fixes (2026-12-16): after a rollback every UNfiltered chip is
+ *     read again, and one a leaked write left changed is a "BOARD STATE
+ *     CHANGED" banner, never "rolled back"; a resume is computed and checked
+ *     from the chips as they are then (a new format/width written, a feeder
+ *     whose processor went off or whose geometry moved refused, no resume
+ *     over a restore that did not read back); trace steps (a FlushFileBuffers
+ *     each in the DLL) stop with the toggle log lines.
  *
  * TRUE SOURCE when this checkout's fork clone (voodoo-cleanroom/build/
  * retro3dfx-glide) carries h5aafilter.h, else the pinned byte-identical copy
@@ -663,8 +670,10 @@ typedef struct {
    int snoopAll;                        /* a write reaches every chip (must be caught) */
    int dropReg;                         /* a register of dropChip that ignores writes, -1 none */
    unsigned long dropChip;
+   int leakFrom, leakTo;                /* a write to chip leakFrom also lands on leakTo, -1 none */
+   int traces;                          /* trace steps (each a FlushFileBuffers in the DLL) */
    int lines;
-   char log[8192];
+   char log[16384];
 } board;
 
 static unsigned long
@@ -690,6 +699,15 @@ b_wr(void *ctx, unsigned long chip, int reg, unsigned long v)
       for (c = 0; c < 4; c++)
          if (c != chip)
             b->reg[c][reg] = v;
+   if (b->leakFrom >= 0 && chip == (unsigned long) b->leakFrom)
+      b->reg[b->leakTo][reg] = v;
+}
+
+static void
+b_trace(void *ctx, const char *step, unsigned long chip, unsigned long val)
+{
+   (void) step; (void) chip; (void) val;
+   ((board *) ctx)->traces++;
 }
 
 static void
@@ -718,6 +736,7 @@ b_init(board *b, unsigned long chips, unsigned long w, unsigned long h)
    unsigned long c;
    memset(b, 0, sizeof *b);
    b->dropReg = -1;
+   b->leakFrom = b->leakTo = -1;
    for (c = 0; c < chips; c++) {
       b->reg[c][H5AAF_R_PROCCFG] = CFG0;
       b->reg[c][H5AAF_R_SIZE] = w | (h << 12);
@@ -1079,6 +1098,183 @@ TEST(a_resume_that_does_not_read_back_gives_up_for_the_open)
    CHECK_EQ_I(b.nseq, n);                                     /* nothing more is written */
 }
 
+/* review 2026-12-16 (issue: "the rollback over-claims after a cross-chip
+ * write"): a write that reaches ANOTHER chip is what the read-back exists
+ * for, so after the rollback every unfiltered chip is read again. A one-way
+ * leak (writes to feeder chip 1 also land on DAC chip 0, whose own step and
+ * Y phase differ from chip 1's): the rollback's own writes carry chip 1's
+ * values into chip 0 again. The old header logged "every filtered chip rolled
+ * back" here and left chip 0 changed; now a banner says the board is NOT as
+ * found, and nothing claims it was rolled back. */
+TEST(a_rollback_that_leaves_another_chip_changed_says_so)
+{
+   board b;
+   h5AafState st;
+   b_init(&b, 4, 1024, 768);
+   b.reg[0][H5AAF_R_DUDX] = 0x55UL;          /* chip 0's own, not chip 1's */
+   b.reg[0][H5AAF_R_DVDYOFS] = 0x77UL;
+   st_init(&st, 4, H5AAF_QX_SHARP, 1024, 768);
+   b.leakFrom = 1;
+   b.leakTo = 0;
+   CHECK_EQ_I(open_on(&b, &st, 0xF), 0);
+   CHECK_EQ_I(st.active, 0);
+   CHECK(strstr(b.log, "CHANGED - a write reached a chip it was not for") != NULL, "caught");
+   /* the filtered chip did go back... */
+   CHECK_EQ_U(b.reg[1][H5AAF_R_PROCCFG], CFG0);
+   CHECK_EQ_U(b.reg[1][H5AAF_R_DUDX], 0UL);
+   /* ...the DAC chip did not: it holds chip 1's values, not its own */
+   CHECK_EQ_U(b.reg[0][H5AAF_R_DUDX], 0UL);
+   CHECK(b.reg[0][H5AAF_R_DUDX] != st.saved[0].r[H5AAF_R_DUDX], "the leak is real");
+   CHECK(strstr(b.log, "chip0 master (DAC, analog pair) (not filtered) after the rollback STILL "
+                       "CHANGED") != NULL, "the chip is named");
+   CHECK(strstr(b.log, "vidOverlayDudx 00000055->00000000") != NULL, "and the register");
+   CHECK(strstr(b.log, "BOARD STATE CHANGED") != NULL, "the banner");
+   CHECK(strstr(b.log, "Diag\\AaFilter=0") != NULL, "with what to do");
+   CHECK_EQ_I(st.boardChanged, 1);
+   CHECK(strstr(b.log, "rolled back - every filtered chip") == NULL, "no success claim");
+   CHECK(strstr(b.log, "every filtered chip rolled back") == NULL, "the old claim is gone");
+
+   /* the control: a leak the rollback undoes completely IS rolled back */
+   b_init(&b, 4, 1024, 768);
+   st_init(&st, 4, H5AAF_QX_SHARP, 1024, 768);
+   b.leakFrom = 1;
+   b.leakTo = 0;
+   CHECK_EQ_I(open_on(&b, &st, 0xF), 0);
+   CHECK(strstr(b.log, "rolled back - every filtered chip reads its stock scaler again and every "
+                       "other chip what it held") != NULL, "said only when every chip reads it");
+   CHECK(strstr(b.log, "BOARD STATE CHANGED") == NULL, "no banner");
+   CHECK_EQ_I(st.boardChanged, 0);
+}
+
+/* review 2026-12-16 (issue: "resume writes stale full words"): the open's
+ * words carried the whole vidProcCfg and vidOverlayDudxOffsetSrcWidth as they
+ * were at the open. A resume now starts from the chips as they are. */
+TEST(a_resume_starts_from_the_chips_as_they_are_now)
+{
+   board b;
+   h5AafState st;
+   h5AafIo io;
+   unsigned long c, fmt = 1UL << 21, w16 = ((1024UL * 2) << 19);
+   int n;
+
+   /* (a) a new pixel format and source width meanwhile, the same on every
+    * chip (the geometry still matches): the resume writes the NEW ones */
+   b_init(&b, 4, 1024, 768);
+   st_init(&st, 4, H5AAF_QX_SHARP, 1024, 768);
+   CHECK_EQ_I(open_on(&b, &st, 0xF), 1);
+   io = b_io(&b);
+   h5AafSwap(&io, &st, 0);
+   CHECK_EQ_I(st.suspended, 1);
+   for (c = 0; c < 4; c++) {
+      b.reg[c][H5AAF_R_PROCCFG] = (b.reg[c][H5AAF_R_PROCCFG] & ~H5AAF_VPC_PIXFMT_MASK) | fmt;
+      b.reg[c][H5AAF_R_DUDXOFS] = w16;
+   }
+   h5AafSwap(&io, &st, 1);
+   CHECK_EQ_I(st.suspended, 0);
+   CHECK_EQ_I(st.active, 1);
+   CHECK(h5AafScalerIsFiltering(b.reg[1][H5AAF_R_PROCCFG], b.reg[1][H5AAF_R_DUDX],
+                                b.reg[1][H5AAF_R_DVDY]), "filtering again");
+   CHECK_EQ_U(b.reg[1][H5AAF_R_PROCCFG] & H5AAF_VPC_PIXFMT_MASK, fmt);       /* not the open's */
+   CHECK_EQ_U(b.reg[1][H5AAF_R_DUDXOFS], w16 | (0x40000UL + 512));          /* the new width */
+   /* and the close puts back the state the resume found, not the open's */
+   h5AafClose(&io, &st, "close");
+   CHECK_EQ_U(b.reg[1][H5AAF_R_PROCCFG] & H5AAF_VPC_PIXFMT_MASK, fmt);
+   CHECK_EQ_U(b.reg[1][H5AAF_R_PROCCFG] & H5AAF_VPC_SCALER_BITS, CFG0 & H5AAF_VPC_SCALER_BITS);
+   CHECK_EQ_U(b.reg[1][H5AAF_R_DUDXOFS], w16);
+
+   /* (b) the feeder's video processor turned off meanwhile: refused, nothing
+    * written - the old resume wrote the open's vidProcCfg and switched it on */
+   b_init(&b, 4, 1024, 768);
+   st_init(&st, 4, H5AAF_QX_SHARP, 1024, 768);
+   CHECK_EQ_I(open_on(&b, &st, 0xF), 1);
+   io = b_io(&b);
+   h5AafSwap(&io, &st, 0);
+   b.reg[1][H5AAF_R_PROCCFG] &= ~H5AAF_VPC_VIDEO_PROCESSOR_EN;
+   n = b.nseq;
+   h5AafSwap(&io, &st, 1);
+   CHECK_EQ_I(b.nseq, n);
+   CHECK_EQ_U(b.reg[1][H5AAF_R_PROCCFG] & H5AAF_VPC_VIDEO_PROCESSOR_EN, 0UL);
+   CHECK(strstr(b.log, "resume: REFUSED - chip1 (feeder -> chip 0): video processor off") != NULL,
+         "said, with the chip and why");
+   CHECK_EQ_I(st.suspended, 1);
+   CHECK_EQ_I(st.resumeOff, 1);
+   h5AafSwap(&io, &st, 0);                     /* off for the rest of the open */
+   h5AafSwap(&io, &st, 1);
+   CHECK_EQ_I(b.nseq, n);
+   b.log[0] = '\0';
+   h5AafClose(&io, &st, "close");
+   CHECK_EQ_I(b.nseq, n);
+   CHECK(strstr(b.log, "nothing to restore") != NULL, "the chips are in their stock state");
+
+   /* (c) a geometry the master no longer shares: refused, never "fixed" */
+   b_init(&b, 4, 1024, 768);
+   st_init(&st, 4, H5AAF_QX_SHARP, 1024, 768);
+   CHECK_EQ_I(open_on(&b, &st, 0xF), 1);
+   io = b_io(&b);
+   h5AafSwap(&io, &st, 0);
+   b.reg[1][H5AAF_R_STRIDE] = 0x00100010UL;
+   n = b.nseq;
+   h5AafSwap(&io, &st, 1);
+   CHECK_EQ_I(b.nseq, n);
+   CHECK(strstr(b.log, "resume: REFUSED") != NULL && strstr(b.log, "Stride") != NULL, "said");
+
+   /* (d) the suspend's own restore did not read back: no resume on top of a
+    * half-restored chip; the close tries the restore again */
+   b_init(&b, 4, 1024, 768);
+   st_init(&st, 4, H5AAF_QX_SHARP, 1024, 768);
+   CHECK_EQ_I(open_on(&b, &st, 0xF), 1);
+   io = b_io(&b);
+   b.dropReg = H5AAF_R_DUDX;
+   b.dropChip = 1;
+   h5AafSwap(&io, &st, 0);
+   CHECK_EQ_I(st.restoreFailed, 1);
+   h5AafSwap(&io, &st, 1);
+   CHECK_EQ_I(st.suspended, 1);
+   CHECK(strstr(b.log, "resume: REFUSED - the suspend's restore did not read back") != NULL, "said");
+   b.dropReg = -1;
+   h5AafClose(&io, &st, "close");
+   CHECK_EQ_U(b.reg[1][H5AAF_R_DUDX], 0UL);
+   CHECK_EQ_U(b.reg[1][H5AAF_R_PROCCFG], CFG0);
+}
+
+/* review 2026-12-16 (issue: "trace flushes on toggles are uncapped"): a trace
+ * step is a FlushFileBuffers in the DLL (15-30 ms). The open and the close
+ * are traced; a toggling application only for the first
+ * H5AAF_TOGGLES_LOGGED toggles, like the log lines. */
+TEST(trace_steps_stop_with_the_toggle_lines)
+{
+   board b;
+   h5AafState st;
+   h5AafIo io;
+   int i, atOpen, beforeToggles, perToggle;
+
+   b_init(&b, 4, 1024, 768);
+   st_init(&st, 4, H5AAF_QX_SHARP, 1024, 768);
+   io = b_io(&b);
+   io.trace = b_trace;
+   {
+      char why[200];
+      CHECK(h5AafCheckAndSave(&io, &st, 0xF, why, sizeof why) == NULL, "checked");
+      CHECK_EQ_I(h5AafWriteAll(&io, &st, 0, "open", 1), 1);
+      st.active = 1;
+   }
+   atOpen = b.traces;
+   CHECK_EQ_I(atOpen, 2);                       /* before and after chip 1's writes */
+   beforeToggles = b.traces;
+   h5AafSwap(&io, &st, 0);
+   perToggle = b.traces - beforeToggles;
+   CHECK_EQ_I(perToggle, 2);                    /* a suspend is traced (toggle 1) */
+   for (i = 1; i < 200; i++)
+      h5AafSwap(&io, &st, i & 1);
+   CHECK_EQ_U(st.toggles, 200UL);
+   CHECK_EQ_I(b.traces - beforeToggles, (int) H5AAF_TOGGLES_LOGGED * 2);   /* 32, not 400 */
+   CHECK(h5AafScalerIsFiltering(b.reg[1][H5AAF_R_PROCCFG], b.reg[1][H5AAF_R_DUDX],
+                                b.reg[1][H5AAF_R_DVDY]), "toggle 200 put it back on, untraced");
+   i = b.traces;
+   h5AafClose(&io, &st, "close");
+   CHECK_EQ_I(b.traces - i, 2);                 /* the close is traced again */
+}
+
 MUNIT_MAIN("h5 Glide AA resolve filters (Quincunx / Q4 / 8-rooks)", {
    RUN(header_under_test);
    RUN(the_filter_switch_reads_its_words_and_defaults_to_the_stock_merge);
@@ -1107,4 +1303,7 @@ MUNIT_MAIN("h5 Glide AA resolve filters (Quincunx / Q4 / 8-rooks)", {
    RUN(grDisable_takes_the_filter_off_at_the_swap_and_grEnable_puts_it_back);
    RUN(a_resume_that_does_not_read_back_gives_up_for_the_open);
    RUN(a_suspend_that_does_not_read_back_is_retried_by_the_close);
+   RUN(a_rollback_that_leaves_another_chip_changed_says_so);
+   RUN(a_resume_starts_from_the_chips_as_they_are_now);
+   RUN(trace_steps_stop_with_the_toggle_lines);
 })

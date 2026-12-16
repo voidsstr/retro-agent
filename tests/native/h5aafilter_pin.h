@@ -747,7 +747,11 @@ h5AafScalerIsFiltering(unsigned long procCfg, unsigned long dudx, unsigned long 
  * set of filtered chips, with these departures (hwcaaf.c's header says why):
  * no geometry write ever (a chip not already scanning the master's picture is
  * refused), the video-processor pulse only when asked, vidPixelBufThold only
- * when asked, and a restore that writes back only the fields it changed. */
+ * when asked, a restore that writes back only the fields it changed, a
+ * rollback that reads EVERY chip again (one that still differs is a "BOARD
+ * STATE CHANGED" banner, never "rolled back"), and a swap-time resume
+ * computed and checked from the chips as they are then, not from the open's
+ * words. */
 #define H5AAF_R_PROCCFG   0     /* vidProcCfg */
 #define H5AAF_R_SIZE      1     /* vidScreenSize */
 #define H5AAF_R_START     2     /* vidOverlayStartCoords */
@@ -780,6 +784,8 @@ typedef struct {
   int           active;         /* the filtered chips carry the scaler words, read back */
   int           suspended;      /* GR_AA_MULTI_SAMPLE disabled: taken off at a swap */
   int           restoreFailed;  /* a suspend's restore did not read back: the close tries again */
+  int           resumeOff;      /* a resume was refused: the filter stays off for the open */
+  int           boardChanged;   /* after a rollback a chip still did not read what it held */
   h5AafLayoutT  lay;
   unsigned long filterMode;     /* H5AAF_FILTER_* (FX_GLIDE_AA_FILTER_MODE) */
   unsigned long pulse;          /* FX_GLIDE_AA_FILTER_PULSE */
@@ -827,6 +833,39 @@ h5AafRole(unsigned long chips, unsigned long c)
   return c == 0 ? "master" : "slave -> chip 0";
 }
 
+/* the register names, for the lines that say which register of a chip moved */
+static __inline const char *
+h5AafRegName(int reg)
+{
+  static const char *const n[H5AAF_R_COUNT] = {
+    "vidProcCfg", "vidScreenSize", "vidOverlayStartCoords", "vidOverlayEndScreenCoord",
+    "vidDesktopOverlayStride", "vidOverlayDudxOffsetSrcWidth", "vidOverlayDudx",
+    "vidOverlayDvdy", "vidOverlayDvdyOffset", "vidPixelBufThold" };
+  return reg >= 0 && reg < H5AAF_R_COUNT ? n[reg] : "?";
+}
+
+/* the registers of r that differ from was, as "name was->now ..." into buf;
+ * returns how many differ */
+static __inline int
+h5AafDiff(char *buf, unsigned long size, const h5AafChipRegs *was, const h5AafChipRegs *r)
+{
+  unsigned long used = 0;
+  int i, n = 0;
+  buf[0] = '\0';
+  for (i = 0; i < H5AAF_R_COUNT; i++)
+    if (r->r[i] != was->r[i]) {
+      n++;
+      if (used + 1 < size) {
+        H5AAF_SNPRINTF(buf + used, size - used, "%s%s %08lx->%08lx", used ? " " : "",
+                       h5AafRegName(i), was->r[i], r->r[i]);
+        buf[size - 1] = '\0';
+        while (used < size && buf[used])
+          used++;
+      }
+    }
+  return n;
+}
+
 static __inline const char *
 h5AafFmt(char *buf, unsigned long size, const h5AafChipRegs *r)
 {
@@ -837,6 +876,51 @@ h5AafFmt(char *buf, unsigned long size, const h5AafChipRegs *r)
                  r->r[H5AAF_R_SIZE], r->r[H5AAF_R_END], r->r[H5AAF_R_STRIDE]);
   buf[size - 1] = '\0';
   return buf;
+}
+
+/* The chips of a layout, as read in regs, against what the tables were made
+ * for: the master always, a slave when it is filtered. Returns NULL, or why
+ * nothing may be written (written into whyBuf). */
+static __inline const char *
+h5AafCheckRegs(const h5AafState *st, const h5AafChipRegs *regs, char *whyBuf,
+               unsigned long whySize)
+{
+  unsigned long c;
+  const char *why;
+
+  for (c = 0; c < st->lay.chips; c++) {
+    const h5AafChipRegs *m = &regs[0], *r = &regs[c];
+    if (c && !(st->lay.filterMask & (1UL << c)))
+      continue;                 /* the master is always checked; slaves when filtered */
+    why = h5AafChipWhyNot(r->r[H5AAF_R_PROCCFG], r->r[H5AAF_R_SIZE], r->r[H5AAF_R_START],
+                          r->r[H5AAF_R_END], st->xRes, st->yRes);
+    if (!why && c)
+      why = h5AafSameGeometry(m->r[H5AAF_R_PROCCFG], m->r[H5AAF_R_SIZE], m->r[H5AAF_R_START],
+                              m->r[H5AAF_R_END], m->r[H5AAF_R_STRIDE], m->r[H5AAF_R_DUDXOFS],
+                              r->r[H5AAF_R_PROCCFG], r->r[H5AAF_R_SIZE], r->r[H5AAF_R_START],
+                              r->r[H5AAF_R_END], r->r[H5AAF_R_STRIDE], r->r[H5AAF_R_DUDXOFS]);
+    if (why) {
+      H5AAF_SNPRINTF(whyBuf, whySize, "chip%lu (%s): %s", c, h5AafRole(st->lay.chips, c), why);
+      whyBuf[whySize - 1] = '\0';
+      return whyBuf;
+    }
+  }
+  return 0;
+}
+
+/* the words each filtered chip gets, from its own registers as saved */
+static __inline void
+h5AafScalerWords(h5AafState *st)
+{
+  unsigned long c;
+  for (c = 0; c < st->lay.chips; c++)
+    if (st->lay.filterMask & (1UL << c)) {
+      h5AafScaler(st->saved[c].r[H5AAF_R_PROCCFG], st->saved[c].r[H5AAF_R_DUDXOFS], st->xRes,
+                  st->yRes, st->filterMode, st->phaseX, st->phaseY, &st->sc[c]);
+      st->tholdWord[c] = st->tholdWant == H5AAF_THOLD_MASTER ? st->saved[0].r[H5AAF_R_THOLD]
+                       : st->tholdWant >= 0 ? h5AafTholdWord((unsigned long) st->tholdWant)
+                       : st->saved[c].r[H5AAF_R_THOLD];
+    }
 }
 
 /* The chips against what the tables were made for, then the save of every
@@ -858,32 +942,36 @@ h5AafCheckAndSave(const h5AafIo *io, h5AafState *st, unsigned long mapped, char 
     }
     h5AafReadChip(io, c, &st->saved[c]);
   }
-  for (c = 0; c < st->lay.chips; c++) {
-    const h5AafChipRegs *m = &st->saved[0], *r = &st->saved[c];
-    if (c && !(st->lay.filterMask & (1UL << c)))
-      continue;                 /* the master is always checked; slaves when filtered */
-    why = h5AafChipWhyNot(r->r[H5AAF_R_PROCCFG], r->r[H5AAF_R_SIZE], r->r[H5AAF_R_START],
-                          r->r[H5AAF_R_END], st->xRes, st->yRes);
-    if (!why && c)
-      why = h5AafSameGeometry(m->r[H5AAF_R_PROCCFG], m->r[H5AAF_R_SIZE], m->r[H5AAF_R_START],
-                              m->r[H5AAF_R_END], m->r[H5AAF_R_STRIDE], m->r[H5AAF_R_DUDXOFS],
-                              r->r[H5AAF_R_PROCCFG], r->r[H5AAF_R_SIZE], r->r[H5AAF_R_START],
-                              r->r[H5AAF_R_END], r->r[H5AAF_R_STRIDE], r->r[H5AAF_R_DUDXOFS]);
-    if (why) {
-      H5AAF_SNPRINTF(whyBuf, whySize, "chip%lu (%s): %s", c, h5AafRole(st->lay.chips, c), why);
-      whyBuf[whySize - 1] = '\0';
-      return whyBuf;
-    }
-  }
-  /* the words each filtered chip gets, from its own saved registers */
-  for (c = 0; c < st->lay.chips; c++)
-    if (st->lay.filterMask & (1UL << c)) {
-      h5AafScaler(st->saved[c].r[H5AAF_R_PROCCFG], st->saved[c].r[H5AAF_R_DUDXOFS], st->xRes,
-                  st->yRes, st->filterMode, st->phaseX, st->phaseY, &st->sc[c]);
-      st->tholdWord[c] = st->tholdWant == H5AAF_THOLD_MASTER ? st->saved[0].r[H5AAF_R_THOLD]
-                       : st->tholdWant >= 0 ? h5AafTholdWord((unsigned long) st->tholdWant)
-                       : st->saved[c].r[H5AAF_R_THOLD];
-    }
+  why = h5AafCheckRegs(st, st->saved, whyBuf, whySize);
+  if (why)
+    return why;
+  h5AafScalerWords(st);
+  return 0;
+}
+
+/* A resume (grEnable(GR_AA_MULTI_SAMPLE) again, at a swap) starts from the
+ * chips as they are NOW, never from the words computed at the open: every
+ * chip of the layout is read again and checked as the open checks it (the
+ * master and each filtered slave - a video processor turned off, a format or
+ * a geometry changed meanwhile is refused, not overwritten), the read becomes
+ * the state the next restore puts back and the "unchanged" reference for the
+ * other chips, and the filtered chips' words are computed again from it.
+ * Returns NULL, or why the filter must stay off (st is then unchanged). */
+static __inline const char *
+h5AafRecheck(const h5AafIo *io, h5AafState *st, char *whyBuf, unsigned long whySize)
+{
+  h5AafChipRegs now[4];
+  unsigned long c;
+  const char *why;
+
+  for (c = 0; c < st->lay.chips && c < 4; c++)
+    h5AafReadChip(io, c, &now[c]);
+  why = h5AafCheckRegs(st, now, whyBuf, whySize);
+  if (why)
+    return why;
+  for (c = 0; c < st->lay.chips && c < 4; c++)
+    st->saved[c] = now[c];
+  h5AafScalerWords(st);
   return 0;
 }
 
@@ -975,11 +1063,55 @@ h5AafRestoreAll(const h5AafIo *io, h5AafState *st, const char *when, int verbose
   return ok;
 }
 
+/* After a rollback: every UNfiltered chip read again against what it held
+ * before the first write. A write that reached another chip (the case the
+ * read-back exists for) may have changed one - and the rollback's own writes
+ * may have reached it again - so "rolled back" is only said when every chip of
+ * the layout reads what it held. Returns 1 when they all do; otherwise the
+ * board is NOT in the state the open found it in, said in a banner, and
+ * st->boardChanged is set. Nothing is written here: the register map is
+ * evidently not what this code assumes, and another write is a guess. */
+static __inline int
+h5AafRollbackCheck(const h5AafIo *io, h5AafState *st, const char *when, int filteredOk)
+{
+  unsigned long c;
+  int intact = 1;
+  char line[700], diff[480];
+  h5AafChipRegs r;
+
+  for (c = 0; c < st->lay.chips; c++)
+    if (!(st->lay.filterMask & (1UL << c))) {
+      h5AafReadChip(io, c, &r);
+      if (h5AafDiff(diff, sizeof diff, &st->saved[c], &r)) {
+        intact = 0;
+        H5AAF_SNPRINTF(line, sizeof line, "%s: chip%lu %s (not filtered) after the rollback STILL "
+                       "CHANGED: %s", when, c, h5AafRole(st->lay.chips, c), diff);
+        h5AafLogf(io, line, sizeof line);
+      }
+    }
+  if (intact && filteredOk) {
+    H5AAF_SNPRINTF(line, sizeof line, "%s: rolled back - every filtered chip reads its stock "
+                   "scaler again and every other chip what it held; the stock jitter and merge stay",
+                   when);
+  } else {
+    st->boardChanged = 1;
+    H5AAF_SNPRINTF(line, sizeof line, "%s: !!! BOARD STATE CHANGED - %s did not read back what it "
+                   "held before the first write. The register map is not what this code assumes: "
+                   "nothing more is written. Set Diag\\AaFilter=0 and reboot (safe-reboot.py) "
+                   "before another AA round", when,
+                   !intact && !filteredOk ? "a filtered chip and an unfiltered chip"
+                   : !intact ? "an unfiltered chip" : "a filtered chip");
+  }
+  h5AafLogf(io, line, sizeof line);
+  return intact && filteredOk;
+}
+
 /* write every filtered chip (master first), then read every chip of the
  * layout: a filtered chip must read what was written, an unfiltered one what
  * it held before - a write that reached another chip is a failure, not a
- * curiosity. On any mismatch every filtered chip is restored. Returns 1 when
- * the filter runs. verbose 0 logs only a mismatch. */
+ * curiosity. On any mismatch every filtered chip is restored and every chip
+ * read again (h5AafRollbackCheck). Returns 1 when the filter runs. verbose 0
+ * logs only a mismatch. */
 static __inline int
 h5AafWriteAll(const h5AafIo *io, h5AafState *st, unsigned long pulse, const char *when,
               int verbose)
@@ -1026,36 +1158,61 @@ h5AafWriteAll(const h5AafIo *io, h5AafState *st, unsigned long pulse, const char
     ok &= good;
   }
   if (!ok) {
-    H5AAF_SNPRINTF(line, sizeof line, "%s: read-back MISMATCH - every filtered chip rolled back, "
-                   "the stock jitter and merge stay", when);
+    H5AAF_SNPRINTF(line, sizeof line, "%s: read-back MISMATCH - rolling every filtered chip back",
+                   when);
     h5AafLogf(io, line, sizeof line);
-    h5AafRestoreAll(io, st, "rollback", 1);
+    h5AafRollbackCheck(io, st, "rollback", h5AafRestoreAll(io, st, "rollback", 1));
   }
   return ok;
 }
 
 /* grBufferSwap, once a frame: GR_AA_MULTI_SAMPLE disabled takes the filter
  * off (the close's restore), enabled again puts it back (no pulse: the
- * board is scanning out a game). A resume that does not read back gives up:
- * the filter stays off for the rest of the open. */
+ * board is scanning out a game). A resume starts from the chips as they are
+ * now (h5AafRecheck), never from the words of the open: refused - a chip
+ * changed meanwhile, or the suspend's own restore did not read back - the
+ * filter stays off for the rest of the open, and so it does when the resume
+ * does not read back. Past H5AAF_TOGGLES_LOGGED toggles neither log lines nor
+ * trace steps are written (each trace step is a FlushFileBuffers): a failure
+ * is still logged. */
 static __inline void
 h5AafSwap(const h5AafIo *io, h5AafState *st, int wantOn)
 {
-  char line[160];
+  char line[400], why[200];
   int verbose;
+  h5AafIo q;
   if (!st->active)
     return;
   if (wantOn && st->suspended) {
+    if (st->resumeOff)
+      return;                   /* refused once: off for the rest of the open */
     st->toggles++;
     verbose = st->toggles <= H5AAF_TOGGLES_LOGGED;
+    q = *io;
+    if (!verbose)
+      q.trace = 0;
     if (verbose) {
       H5AAF_SNPRINTF(line, sizeof line, "swap: GR_AA_MULTI_SAMPLE enabled again - the filter goes "
                      "back on (toggle %lu)", st->toggles);
       h5AafLogf(io, line, sizeof line);
     }
+    if (st->restoreFailed) {
+      st->resumeOff = 1;
+      H5AAF_SNPRINTF(line, sizeof line, "resume: REFUSED - the suspend's restore did not read back; "
+                     "the filter stays off for the rest of this open (the close tries the restore "
+                     "again)");
+      h5AafLogf(io, line, sizeof line);
+      return;
+    }
+    if (h5AafRecheck(&q, st, why, sizeof why)) {
+      st->resumeOff = 1;
+      H5AAF_SNPRINTF(line, sizeof line, "resume: REFUSED - %s; nothing written, the filter stays "
+                     "off for the rest of this open", why);
+      h5AafLogf(io, line, sizeof line);
+      return;
+    }
     st->suspended = 0;
-    st->restoreFailed = 0;
-    if (!h5AafWriteAll(io, st, 0, "resume", verbose)) {
+    if (!h5AafWriteAll(&q, st, 0, "resume", verbose)) {
       st->active = 0;
       H5AAF_SNPRINTF(line, sizeof line, "resume: FAILED - the filter stays off for the rest of "
                      "this open");
@@ -1064,12 +1221,15 @@ h5AafSwap(const h5AafIo *io, h5AafState *st, int wantOn)
   } else if (!wantOn && !st->suspended) {
     st->toggles++;
     verbose = st->toggles <= H5AAF_TOGGLES_LOGGED;
+    q = *io;
+    if (!verbose)
+      q.trace = 0;
     if (verbose) {
       H5AAF_SNPRINTF(line, sizeof line, "swap: GR_AA_MULTI_SAMPLE disabled - the filter comes off "
                      "(toggle %lu)", st->toggles);
       h5AafLogf(io, line, sizeof line);
     }
-    if (!h5AafRestoreAll(io, st, "suspend", verbose))
+    if (!h5AafRestoreAll(&q, st, "suspend", verbose))
       st->restoreFailed = 1;    /* logged by the restore; the close tries again */
     st->suspended = 1;
   }
@@ -1106,12 +1266,14 @@ h5AafClose(const h5AafIo *io, h5AafState *st, const char *why)
       }
     h5AafRestoreAll(io, st, why, 1);
   }
-  H5AAF_SNPRINTF(line, sizeof line, "%s: %s done, %lu suspend/resume toggle(s)", why,
-                 st->lay.name, st->toggles);
+  H5AAF_SNPRINTF(line, sizeof line, "%s: %s done, %lu suspend/resume toggle(s)%s", why,
+                 st->lay.name, st->toggles,
+                 st->resumeOff ? " (a resume was refused: off since then)" : "");
   h5AafLogf(io, line, sizeof line);
   st->active = 0;
   st->suspended = 0;
   st->restoreFailed = 0;
+  st->resumeOff = 0;
 }
 
 #endif /* H5AAFILTER_H_INCLUDED */
