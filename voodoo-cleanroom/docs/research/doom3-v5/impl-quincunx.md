@@ -399,12 +399,18 @@ system32 removes the code.
   It reads the fork clone's working tree when it carries the branch, else base `104fa84`
   + `voodoo-cleanroom/patches/h5-glide-aaf/` (pinned to the branch) - so off the branch
   nothing skips (`GLIDE_AAF_TEST_VENDORED=1` forces that path).
-- `tests/python/test_v56k_aa_round.py` (the `--aaf` lane, 11 tests): only our switches,
+- `tests/python/test_v56k_aa_round.py` (the `--aaf` lane, 13 tests): only our switches,
   attended until proven, PULSE/THOLD attended only, the first rounds traced, the switches
   on every cell's environment and row knob tag, leftovers refused with the `reg delete`
   line, Glide 2 and non-AAF `:allours` cells refused, the per-cell `glideaa.log` verdict,
-  the disarm deleting every AAF value (a fake agent registry) and reading it back - all
-  fail on the round tool before the fix.
+  the disarm deleting every AAF value (a fake agent registry that answers an absent key as
+  the agent does, `Cannot open key: error N`) and reading it back - all fail on the round
+  tool before the fix; and (second pass, same day) a read that FAILED is never "nothing
+  there": a key the agent did not answer refuses the preflight and fails the disarm's
+  read-back (`aaf_unreadable`), a `DOWNLOAD` that failed is "unknown", never a deleted or
+  missing `C:\glideaa.log`, and an empty log is said as EMPTY - both new tests fail on
+  `92450c5a`'s tool, which returned "deleted" and a disarm `ok` with
+  `FX_GLIDE_AA_FILTER=qx_sharp` still set when the check itself failed.
 - The C-variant DLL: same imports and exports as `0fa2da0a`, 0 SSE2 (`tools/pe_compare.py`).
 
 ## Review of 2026-12-16 - what changed, and what did not
@@ -412,8 +418,8 @@ system32 removes the code.
 | finding | resolution |
 |---|---|
 | plan said "unattended is fine"; no hard-freeze risk (major) | Risk 0; first B/C rounds `--attended` + `FX_GLIDE_TRACE=2`, PULSE/THOLD attended only - enforced by `v56k_aa_round.py`; the AA log flushes a `step:` line before/after each chip's writes |
-| `FX_GLIDE_AA_*` values outlive the round, on no row (major) | switches through `--aaf` (process environment, row knob tag); preflight refuses leftovers in every key Glide or a reboot reads; the disarm deletes every one and reads it back |
-| `:allours` cells shadow the system32 AAF DLL | refused unless `V56K_CLEANROOM_GLIDE` is an AAF build; Glide 2 lanes refused; `C:\glideaa.log` per cell is the pass condition |
+| `FX_GLIDE_AA_*` values outlive the round, on no row (major) | switches through `--aaf` (process environment, row knob tag); preflight refuses leftovers in every key Glide or a reboot reads; the disarm deletes every one and reads it back. Second pass: a key whose read FAILED (3 tries; anything but the agent's JSON or its own `Cannot open key`) is UNREADABLE - the preflight refuses it and the disarm is not `ok` - where the first pass had counted it as an empty key |
+| `:allours` cells shadow the system32 AAF DLL | refused unless `V56K_CLEANROOM_GLIDE` is an AAF build; Glide 2 lanes refused; `C:\glideaa.log` per cell is the pass condition. Second pass: a file is absent only on the agent's `Cannot open file: error 2/3` - a check that failed neither proves the log deleted before a cell nor reads as "no log" after one (the round stops: the cell cannot be judged) |
 | rollback over-claims after a cross-chip write | every unfiltered chip re-read; BOARD STATE CHANGED banner, `st->boardChanged`, never "rolled back" |
 | resume writes stale full words | resume re-reads, re-checks and recomputes from the chips as they are; refused when a chip moved |
 | CRT stdio in the log at DLL detach | WriteFile on handles opened at the open; no fopen/getenv after it; imports unchanged |
