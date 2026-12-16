@@ -14,7 +14,10 @@ becomes a counted drop, the render routing and its guards, the texture hooks
 and the lifetime of the hidden textures, the counters and their log line.
 Skips loudly when no fork clone carries fxcube.h.
 """
+import os
 import re
+import shutil
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -24,6 +27,10 @@ CANDIDATES = (ROOT / "voodoo-cleanroom/build/retro3dfx-gl/src/mesa/drivers/glide
               Path("/home/voidsstr/development/retro-agent/voodoo-cleanroom/build/"
                    "retro3dfx-gl/src/mesa/drivers/glide"))
 PIN = ROOT / "tests" / "native" / "fxcube_pin.h"
+NATIVE = ROOT / "tests" / "native"
+# fork retro3dfx-094 as integrated, before the final review's fixes (the
+# release candidate be8b587e was built from it)
+PRE_REVIEW = "43b2e84ea44650e14a3c54584c221da3e3ef5a91"
 
 
 def _glide_dir():
@@ -265,10 +272,62 @@ def test_the_binner_uses_the_tested_decisions():
     # the fast path (one face) before the split, the split binned as key 2f+1
     assert tri.index("fxcf_room(ctx, f * 2, 3)") < tri.index("fxcf_split++")
     assert "fxcf_room(ctx, face * 2 + 1, 3)" in tri
-    assert "rank[0] = e0;" in tri, "the canonical edge order is the element index"
+    assert "rank[0] = e0;" in tri, "the element index is the edge order's tie-break"
+    # [0.1.94 review] which end an original edge is cut from is decided by the
+    # endpoints' VALUES (fxcf_first), never by the element index alone: the
+    # same edge reaches the binner through separate vertex copies at other
+    # indices (glDrawArrays, immediate mode, the compaction's gather chunks)
+    edge = _code(_func_body(_read("fxcube.h"), "fxcf_edge_point"))
+    assert "int lo = fxcf_first(rr[a], rr[b], rank[a], rank[b]) ? a : b;" in edge, \
+        "the cut end must be chosen by the values (fxcf_first)"
+    assert "rank[a] <= rank[b]" not in edge, "the element-index order is back"
     quad = _code(_func_body(_read("fxcube.c"), "fxcf_quad"))
     assert "fxcf_tri(ctx, e3, e0, e1);" in quad and "fxcf_tri(ctx, e3, e1, e2);" in quad, \
         "a quad as the fx path draws it (fan v3, v0, v1, v2): the depth pass's own triangles"
+
+
+def test_the_separate_copies_check_fails_on_the_element_index_order(tmp_path):
+    """[0.1.94 review] tests/native/test_icd_cubeface.c's
+    a_shared_edge_through_separate_vertex_copies_is_cut_at_the_same_bits, built
+    over the fork's fxcube.h as integrated (43b2e84: an original edge cut from
+    the end with the lower ELEMENT INDEX), must FAIL - the check sees the defect
+    - while every other check of that file still passes there. The two
+    headers' fxdoom3.h are the same file; both come from 43b2e84."""
+    d = _glide_dir()
+    cc = os.environ.get("CC") or shutil.which("gcc") or shutil.which("cc") or shutil.which("clang")
+    if not cc:
+        pytest.skip("no host C compiler - the failing-first run of the separate-copies check did NOT run")
+    old = {}
+    for name in ("fxcube.h", "fxdoom3.h"):
+        r = subprocess.run(["git", "-C", str(d), "show", f"{PRE_REVIEW}:src/mesa/drivers/glide/{name}"],
+                           capture_output=True)
+        if r.returncode:
+            pytest.skip(f"the fork clone has no {PRE_REVIEW[:7]} - the failing-first run of the "
+                        "separate-copies check did NOT run")
+        old[name] = r.stdout
+    assert b"fxcf_first" not in old["fxcube.h"], "43b2e84 is the header BEFORE the fix"
+    # two levels down: the test's own ../../voodoo-cleanroom/build include
+    # (the true source) must resolve nowhere, so it takes the pins given here
+    w = tmp_path / "a" / "b"
+    w.mkdir(parents=True)
+    (w / "fxcube_pin.h").write_bytes(old["fxcube.h"])
+    (w / "fxdoom3_pin.h").write_bytes(old["fxdoom3.h"])
+    for name in ("munit.h", "test_icd_cubeface.c"):
+        shutil.copy(NATIVE / name, w / name)
+    exe = w / "t"
+    r = subprocess.run([cc, "-std=c11", "-O0", "-Wall", "-DOLD_HEADER", "-I", str(w),
+                        str(w / "test_icd_cubeface.c"), "-lm", "-o", str(exe)],
+                       capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr[-3000:]
+    run = subprocess.run([str(exe)], capture_output=True, text=True, timeout=300)
+    out = run.stdout
+    assert "pinned copies" in out, "the run did not take the 43b2e84 header:\n" + out[-2000:]
+    fails = [ln.strip() for ln in out.splitlines() if "[FAIL]" in ln]
+    assert fails == ["[FAIL] a_shared_edge_through_separate_vertex_copies_is_cut_at_the_same_bits"], \
+        "the element-index order must fail exactly the separate-copies check:\n" + out[-3000:]
+    m = re.search(r"\((\d+) edges cut, (\d+) cut points on them, (\d+) mismatched\)", out)
+    assert m and int(m.group(3)) > int(m.group(2)), \
+        "most cut points of an edge reached through separate copies differ on 43b2e84:\n" + out[-2000:]
 
 
 def test_the_counters_reach_the_totals_line_and_the_mode_its_log_line():

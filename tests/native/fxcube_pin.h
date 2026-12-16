@@ -30,9 +30,12 @@
  * them, so a piece is a convex polygon of (l, r) vertices and the driver
  * makes its GrVertex from the parent's three. A piece vertex on an ORIGINAL
  * edge is always computed from that edge's two original vertices in a fixed
- * order (the lower rank first, fxcf_edge_point), so the two triangles that
- * share an edge cut it at bit-identical points: no crack, no double hit
- * under additive blending. Directions are used as (s, t, r); q is ignored,
+ * order - an order of the two endpoints' VALUES (fxcf_first), never of their
+ * element indices, which differ when two triangles reach one edge through
+ * separate copies of its vertices (glDrawArrays and immediate mode, the
+ * compaction's gather chunks, two draws) - so every triangle that shares an
+ * edge cuts it at bit-identical points: no crack, no double hit under
+ * additive blending. Directions are used as (s, t, r); q is ignored,
  * as a cube-mapping GPU does (DOOM 3's reflection texture matrix leaves q =
  * t.r + 1, which may be negative).
  */
@@ -191,17 +194,44 @@ typedef struct {
 
 #define FXCF_ON_SLOT(i) ((1u << (i)) | (1u << (((i) + 2) % 3)))
 
+/* [0.1.94 review] whether original direction ra is the end an edge is cut
+ * from, before rb: their bits, component by component, compared as unsigned -
+ * a total order on the VALUES (safe for -0, NaN and -ffast-math: no float
+ * compare), the same in every triangle and every draw that holds the two
+ * vertices. The element indices (ka, kb) only break a full tie, which no cut
+ * edge reaches: equal directions give equal plane values, so no crossing.
+ * 0.1.94 as integrated ordered by the element index alone - the same edge
+ * through separate vertex copies (glDrawArrays / immediate mode: a neighbour
+ * lists it the other way round at higher indices; the compaction's gather
+ * renumbers each chunk; two draws) was cut from opposite ends, t against
+ * 1 - t, which almost never gives the same bits: a crack or a double hit
+ * along the seam. */
+static __inline int
+fxcf_first(const float *ra, const float *rb, unsigned ka, unsigned kb)
+{
+   int c;
+   for (c = 0; c < 3; c++) {
+      union { float f; unsigned u; } x, y;
+      x.f = ra[c];
+      y.f = rb[c];
+      if (x.u != y.u)
+         return x.u < y.u;
+   }
+   return ka <= kb;
+}
+
 /* the point where original edge e (slots e and (e + 1) % 3) crosses face f's
- * plane p, computed from the edge's two ORIGINAL vertices in rank order
- * (rank: a key unique to each original vertex, the element index), so every
- * triangle sharing that edge - whichever way round it lists it, whichever of
- * the two faces across the plane it is cutting for - gets the same bits */
+ * plane p, computed from the edge's two ORIGINAL vertices in a fixed order of
+ * their values (fxcf_first; rank, a key unique to each original vertex - the
+ * element index - breaks a tie only), so every triangle sharing that edge -
+ * whichever way round it lists it, at whichever indices, whichever of the two
+ * faces across the plane it is cutting for - gets the same bits */
 static __inline void
 fxcf_edge_point(int f, int p, int e, const float *const rr[3],
                 const unsigned rank[3], fxcf_pv *out)
 {
    int a = e, b = (e + 1) % 3;
-   int lo = rank[a] <= rank[b] ? a : b;
+   int lo = fxcf_first(rr[a], rr[b], rank[a], rank[b]) ? a : b;
    int hi = lo == a ? b : a;
    float glo = fxcf_plane(f, p, rr[lo]);
    float ghi = fxcf_plane(f, p, rr[hi]);
@@ -233,7 +263,8 @@ fxcf_one_edge(unsigned on)
 }
 
 /* The piece of the triangle (r0, r1, r2) - directions at its three vertices,
- * rank[] their element indices - that face f's cone holds: Sutherland-Hodgman
+ * rank[] their element indices (a tie-break only, fxcf_first) - that face f's
+ * cone holds: Sutherland-Hodgman
  * against the face's 4 planes in direction space. out[] receives the polygon
  * (at most FXCF_MAXPOLY vertices, the parent's winding); returns its vertex
  * count, 0 when it has no area. A cut between two points of one original edge

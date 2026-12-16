@@ -442,6 +442,78 @@ TEST(a_shared_edge_is_cut_at_the_same_bits_from_both_sides)
    CHECK_EQ_I(bad, 0);
 }
 
+/* [0.1.94 review] The same shared edge reached through SEPARATE copies of its
+ * vertices: glDrawArrays(GL_TRIANGLES) and immediate mode give each triangle
+ * its own elements, so a consistently wound neighbour lists AB the other way
+ * round at higher indices; Mesa's glArrayElement loopback does the same;
+ * RETROGL_TNL_COMPACT's gather renumbers every chunk in first-use order; and
+ * an edge can be shared by two draws. A and B carry the same values and
+ * different element indices in each triangle; the cut must still be the same
+ * bits (fxcf_first: the endpoints' values decide which end an edge is cut
+ * from). The fork as integrated (43b2e84) ordered by the element index alone
+ * and FAILS this: T2 cut AB from B, T1 from A - t against 1 - t
+ * (tests/python/test_icd_cubeface_source.py builds this file over that
+ * header and requires it). */
+TEST(a_shared_edge_through_separate_vertex_copies_is_cut_at_the_same_bits)
+{
+   int n, bad = 0, cut = 0, pts = 0;
+   for (n = 0; n < 20000; n++) {
+      float A[3], B[3], C[3], D[3];
+      edgept p1[64], p2[64], p3[64];
+      int n1, n2, n3, i;
+      /* T1 = (A, B, C) at elements 0, 1, 2; T2 = (B, A, D) at 3, 4, 5 (B's copy
+       * before A's); T3 = (D, B, A) in another chunk or draw where B was used
+       * first: 9, 2, 6 */
+      const unsigned rk1[3] = { 0, 1, 2 }, rk2[3] = { 3, 4, 5 }, rk3[3] = { 9, 2, 6 };
+      rdir(A); rdir(B); rdir(C); rdir(D);
+      if (fxcf_face(A) == fxcf_face(B))
+         continue;
+      n1 = edge_points(A, B, C, rk1, 0, 1, p1, 64);
+      n2 = edge_points(B, A, D, rk2, 1, 0, p2, 64);
+      n3 = edge_points(D, B, A, rk3, 2, 1, p3, 64);
+      if (n1)
+         cut++;
+      pts += n1;
+      for (i = 0; i < n1; i++)
+         if (!has_point(p2, n2, &p1[i]) || !has_point(p3, n3, &p1[i]))
+            bad++;
+      for (i = 0; i < n2; i++)
+         if (!has_point(p1, n1, &p2[i]))
+            bad++;
+      for (i = 0; i < n3; i++)
+         if (!has_point(p1, n1, &p3[i]))
+            bad++;
+   }
+   printf("    (%d edges cut, %d cut points on them, %d mismatched)\n", cut, pts, bad);
+   CHECK(cut > 5000, "edges across faces are cut");
+   CHECK_EQ_I(bad, 0);
+}
+
+/* fxcf_first is a total order on the values: antisymmetric, the element
+ * indices only for a full tie, and blind to which triangle asks. (Not built
+ * with -DOLD_HEADER: the failing-first run over 43b2e84's header, which has no
+ * fxcf_first.) */
+#ifndef OLD_HEADER
+TEST(the_edge_order_is_one_of_the_values_never_of_the_element_indices)
+{
+   int n, bad = 0;
+   const float z[3] = { 0.0f, 0.0f, 0.0f }, nz[3] = { -0.0f, 0.0f, 0.0f };
+   for (n = 0; n < 20000; n++) {
+      float a[3], b[3];
+      rdir(a); rdir(b);
+      if (!memcmp(a, b, sizeof(a)))
+         continue;
+      if (fxcf_first(a, b, 0, 1) == fxcf_first(b, a, 1, 0))
+         bad++;                                   /* both or neither first */
+      if (fxcf_first(a, b, 0, 1) != fxcf_first(a, b, 7, 3))
+         bad++;                                   /* the indices changed the answer */
+   }
+   CHECK_EQ_I(bad, 0);
+   CHECK(fxcf_first(z, z, 2, 5) && !fxcf_first(z, z, 5, 2), "a full tie: the lower index");
+   CHECK(fxcf_first(z, nz, 9, 1) != fxcf_first(nz, z, 1, 9), "+0 and -0 are ordered, both ways");
+}
+#endif
+
 TEST(a_rejected_face_really_has_nothing)
 {
    int n, bad = 0, rejected = 0;
@@ -645,6 +717,10 @@ MUNIT_MAIN("ICD 0.1.94 RETROGL_CUBEMAP=face (fxcube.h)", {
    RUN(the_split_is_an_exact_partition_by_face);
    RUN(a_triangle_on_one_face_is_drawn_as_it_is);
    RUN(a_shared_edge_is_cut_at_the_same_bits_from_both_sides);
+   RUN(a_shared_edge_through_separate_vertex_copies_is_cut_at_the_same_bits);
+#ifndef OLD_HEADER
+   RUN(the_edge_order_is_one_of_the_values_never_of_the_element_indices);
+#endif
    RUN(a_rejected_face_really_has_nothing);
    RUN(the_draw_scale_is_one_over_the_largest_component);
    RUN(the_cube_unit_is_found_only_where_the_binner_can_draw_it);
