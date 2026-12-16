@@ -561,12 +561,13 @@ async def amain(a):
     for row in rec["cells"]:
         log(f"  {row['name']:<14} {row['res']}x{row['depth']:<3} "
             f"{row['fps'] if row['fps'] is not None else '-'}"
-            f"{'  !!! NOT APPLIED (round.json)' if row.get('not_applied') else ''}")
+            f"{'  !!! NOT APPLIED/CHECKED (round.json)' if row.get('not_applied') else ''}")
     n_na = sum(1 for row in rec["cells"] if row.get("not_applied"))
     if n_na or (rec.get("shots") or {}).get("not_applied"):
         log(f"!!! {n_na} cell(s){' and the shots' if (rec.get('shots') or {}).get('not_applied') else ''} "
-            f"ran with a Glide-key value NOT APPLIED (blanked by the launch) - they show the "
-            f"build's DEFAULT path for it, not the value in the key; see round.json")
+            f"said NOT APPLIED (a Glide-key value the launch blanked: they show the build's "
+            f"DEFAULT path for it, not the value in the key) or NOT CHECKED (the key could not "
+            f"be read) - see round.json")
     return 0
 
 
