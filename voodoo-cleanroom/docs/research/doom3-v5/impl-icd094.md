@@ -158,8 +158,17 @@ are the same set as r10's (no new warning; no `-Wformat`).
   visibly different. `tnlreuse_wine.sh` - PASS: the vertex stream and the Glide state the same with
   reuse off/on/`doom3`, and r10's with reuse off; under `RETROGL_DOT3=skip` only a palette no draw
   samples differs (170 of 2,095 draws), checked draw by draw; reuse counted as expected (59/24/34/2/0/1).
-- **Full suite**: `bash tests/run_all.sh` in the worktree - failures listed in the integration report
-  with which of them also fail on `origin/master` alone.
+- **Full suite** (`bash tests/run_all.sh` in the worktree, 17 min 42 s on the loaded host): python
+  6,154 passed, 103 skipped, 3 failed; native 117/117; retro-3dfx native, DOS (162), dashboard (64 + 68),
+  PXE and the staged-library validator (181 titles, DEPLOYABLE, 7 warnings) pass but for one PXE check.
+  The four failures:
+  - `test_icd_caps_fit_panel.py::test_the_checkout_table_fits_the_panel_with_room_to_spare` and
+    `test_icd_cubeface_source.py::test_the_marker_table_still_fits_the_panels_capability_list` - this
+    release's 47 markers against master's panel 2.3.0 (section 7); new with the merge, by design;
+  - `test_patch_favourites.py::test_an_ioquake3_that_never_ran_is_not_seeded` - fails the same on
+    `origin/master` `8cb032c8` alone (pre-existing, not ICD);
+  - `tests/test_pxe_drivers.py` "every preference directory is also in DevicePath" - fails the same on
+    `origin/master` `8cb032c8` alone (pre-existing, not ICD).
 
 ## 6. The `.124` test plan (the lead)
 
