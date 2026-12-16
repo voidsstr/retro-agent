@@ -107,7 +107,7 @@ rc=0
 "$PY" scripts/benchmarks/v56k_aa_round.py --host "$HOST" --cfg 5 --no-shots --cell-timeout 2400 \
   --stop-on-cell-failure --cells-file "$CELLS" --outdir "$OUT" > "$OUT/round.log" 2>&1 || rc=$?
 grep -h -E "\] +\[[0-9]+/[0-9]+\]|round done|!!!|PREFLIGHT" "$OUT/round.log" || true
-[ "$rc" = 0 ] || stop "v56k_aa_round.py exit $rc (see $OUT/round.log). Safe-reboot $HOST before anything else; then \`ab_check.py post --host $HOST --out $OUT --games $GAMES --cells $CELLS --icd $ICD\` (read-only) lists a glide3x.dll a stopped cell left beside a game exe - delete it, or the next preflight refuses" "$rc"
+[ "$rc" = 0 ] || stop "v56k_aa_round.py exit $rc (see $OUT/round.log). Safe-reboot $HOST before anything else; then \`python3 $D/ab_check.py post --host $HOST --out $OUT --games $GAMES --cells $CELLS --icd $ICD\` (read-only) lists a glide3x.dll a stopped cell left beside a game exe - delete it, or the next preflight refuses" "$rc"
 
 "$PY" "$D/ab_check.py" post --host "$HOST" --out "$OUT" --games "$GAMES" --cells "$CELLS" --icd "$ICD" \
   || stop "ab_check.py post found a problem (exit $?)"
