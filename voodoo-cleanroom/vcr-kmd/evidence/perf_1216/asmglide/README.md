@@ -317,8 +317,9 @@ directory: an earlier attempt's `ab_quake/` or `ab_doom3/` is moved aside, whole
    without `SUPERVISED=1`.
 
 The stop-on-failure behaviour is tested without a box (`tests/python/test_h5_glide_asm_ab.py`:
-`run_ab.sh` run with a stub interpreter; `ab_check.py` against a fake agent). Neither script has
-run against `.124`.
+`run_ab.sh` run with a stub interpreter; `ab_check.py` against a fake agent;
+`tests/python/test_v56k_aa_round_stop.py`: the round's own `amain` over these cells, a real
+subprocess per cell running a stub `v56k_bench.py`). Neither script has run against `.124`.
 
 The quake stage: Quake III 1.32c `demo four` timedemo (uncompressed textures) and Quake II
 timedemo, A-B-A-B at 640x480 (the CPU-bound size), one pair at 1024x768, then `q3_c_prof` /
