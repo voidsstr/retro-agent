@@ -8,7 +8,7 @@ The tracks' own notes, which this one builds on: [`impl-glideosd.md`](impl-glide
 
 ## 1. What the build is
 
-Fork `voidsstr/retro3dfx-glide`, branch **`retro3dfx-094g`**, head `b9f3343` (pushed). It starts
+Fork `voidsstr/retro3dfx-glide`, branch **`retro3dfx-094g`**, head `dd7bd26` (pushed). It starts
 from `104fa84`, the code of `.124`'s `system32\glide3x.dll` (md5 `0fa2da0a`), and adds:
 
 | commit | from | what it adds |
@@ -19,23 +19,30 @@ from `104fa84`, the code of `.124`'s `system32\glide3x.dll` (md5 `0fa2da0a`), an
 | `4e66757` | merge of `retro3dfx-asm-104fa84` `7af6bd5` | **PARTIALROW-4BIT** (with r2): a 4-bit partial row with an odd dword count gets column 1, because the asm build's MMX/3DNow! routines never ended there. **CPU-PATH**: one `cpu:` line in `RETRO_GLIDE_MAPLOG` (asm build only). |
 | `34482ec` | the integration's own | **One `RETRO3DFX_CAPS` table** for the whole build (section 2). |
 | `b9f3343` | the integration's own | Comments only: a marker is named without quotes. |
+| `dd7bd26` | merge of `retro3dfx-asm-104fa84` `b11235b` | **LFB-DSTALIGN** (README 16.1 H11): the GCC `MMX_DSTLINE4`/`FPU_DSTLINE4` in `glfb.c` test `testl $4, %edi`, as 3dfx's MSVC and Watcom versions do, so `grLfbWriteRegion`'s 32 bpp row copy 8-aligns the LFB destination. Asm build only; the C build never expands these macros. |
 
 **No merge conflicted.** Six files are edited by more than one track: `fxglide.h`, `gglide.c`,
 `gsst.c`, `gpci.c`, `minihwc.c` and `Makefile.mingw`. Each merged automatically. The proof that
 nothing was lost or doubled is mechanical: delete the overlay's `[retro3dfx OSD]` lines and the
 filters' `/* [retro3dfx AAF] */` lines from each of those files, and you get the asm tip
-`7af6bd5`'s file back, byte for byte. The asm tip is the one track that does not mark its lines;
-it is `104fa84` plus exactly TLS64-GUARD, PARTIALROW-4BIT and CPU-PATH. The Makefile gains exactly
-the three objects `gosd.o`, `gaaf.o` and `hwcaaf.o`. `tests/python/test_h5_glide_094g.py` checks
-both facts.
+`b11235b`'s file back, byte for byte. The asm tip is the one track that does not mark its lines;
+it is `104fa84` plus exactly TLS64-GUARD, PARTIALROW-4BIT, CPU-PATH and LFB-DSTALIGN. `glfb.c` is
+touched by the asm track alone and equals `b11235b`'s. The Makefile gains exactly the three
+objects `gosd.o`, `gaaf.o` and `hwcaaf.o`. `tests/python/test_h5_glide_094g.py` checks all of it.
 
 | built file | md5 | variant |
 |---|---|---|
-| `glide3x_h5_094g_c_56e37cb1.dll` | `56e37cb1ab868309a01b2a5ed1ba109d` | C triangle setup, the lane `.124` runs today. This is what goes in `system32` for every round below. |
-| `glide3x_h5_094g_x86_d6aaea31.dll` | `d6aaea312c1acaf7d1f11046ad560c92` | 3dfx's asm triangle setup, with 3DNow!/MMX/SSE chosen by CPUID. It is staged game-local, as the asm arm of the A/B (round 3). |
-| `vcrctl_094g_38d545ab.exe` | `38d545ab6f7fc7f05301e6d495fedd99` | `vcrctl` with `aafilter`, which reads the scalers live. Same code as the Quincunx track's `vcrctl_aaf_60094656.exe`; only the link time and checksum differ (4 bytes). |
+| `glide3x_h5_094g_c_7a2f2f69.dll` | `7a2f2f69ec715b43659cef99552f0adc` | C triangle setup, the lane `.124` runs today. This is what goes in `system32` for every round below. |
+| `glide3x_h5_094g_x86_3812581d.dll` | `3812581d1f58a0d19521c495800bad03` | 3dfx's asm triangle setup, with 3DNow!/MMX/SSE chosen by CPUID. It is staged game-local, as the asm arm of the A/B (round 3). |
+| `vcrctl_094g_38d545ab.exe` | `38d545ab6f7fc7f05301e6d495fedd99` | `vcrctl` with `aafilter`, which reads the scalers live. Same code as the Quincunx track's `vcrctl_aaf_60094656.exe`; only the link time and checksum differ. |
+
+An earlier build of this branch (`b9f3343`: C `56e37cb1`, asm `d6aaea31`) is superseded. Against
+it, the `dd7bd26` C variant is the same code in every section, and the asm variant differs in
+exactly the two `test` immediates of `__grLfbWriteRegion` (`lfb_dstalign_094g.txt`).
 
 ## 2. What the integration had to decide
+
+### In the fork
 
 **One capability table.** Each feature branch declared its switches to the 3dfx Control Panel
 with its own `"\0RETRO3DFX_CAPS 1"` blob: `gcaps.h` for the overlay, and `hwcAafCaps` in
@@ -85,6 +92,35 @@ now starts a `caps (more):` line rather than cut a marker.
   handle held from the open) and Glide's own `hwcLogLine` (`fopen "a"`, used by CPU-PATH) all
   open `RETRO_GLIDE_MAPLOG` with read and write sharing. None of them can lock the others out.
 
+### In the retro-agent tools (the merges of the three track branches)
+
+The track branches each changed the bench tooling against their own copy of it. Merged, four
+things needed a decision; each has a test that fails without it.
+
+1. **`run_ab.sh` and `ab_check.py` (the asm A/B).** This branch had made the arms selectable from
+   the environment (`ASM_DLL`, `C_DLL`, `AB_ASM_DLL`, `AB_C_MD5`) for `run_ab_094g.sh`; the asm
+   track's second review added the ICD checks, the empty start directory and a `STAGE_OK` that
+   binds host, asm DLL md5 and ICD md5. Both kept: the arms are chosen first, then the asm track's
+   `ASM_MD5` is computed from whatever DLL the `allours` lanes stage. So a quake pass of the asm
+   track's own pair (`9f294b84`) does **not** unlock the 094g pair's DOOM 3 stage.
+2. **The follow-up a stopped A/B prints.** The asm track's `run_ab.sh` prints a
+   `python3 .../ab_check.py post ...` command to run by hand after a stopped round. Run outside the
+   wrapper it has no `AB_C_MD5`, compares `system32` with `0fa2da0a` and would report the 094g C
+   build as a finding. The printed command now starts with `AB_C_MD5=<md5>` when the wrapper set
+   one; under the asm track's own pair it is unchanged.
+3. **`v56k_aa_round.py`, one cell loop with both tracks' stops.** Per cell, in this order: the
+   agent alive (exit 6), then the AA filter log's verdict (exit 8, Quincunx), then `SliAALive`
+   (exit 7), then a failed cell (exit 10, asm: THE BOARD IS WEDGED always, any failure with
+   `--stop-on-cell-failure`). The asm track's own stop tests were written against a round tool
+   without the `--aaf` work and failed on the merge (the preflight now reads the AAF keys through
+   the agent); their harness now answers that read as a clean box.
+4. **New: the round tool refuses a STORED `FX_GLIDE_OSD`, `_OSD_KEY`, `_OSD_POS` or
+   `FX_GLIDE_NO_CPU_EXTENSIONS`.** 094g is the first DLL that reads these beside the filters'
+   switches, through the same `hwcGetenv`. A stored value would put the overlay in every cell of
+   rounds 1-3 (and the old DLL would not draw it), or turn the asm arm's 3DNow! off, on no row. The
+   preflight already reads every key one could hide in (the AAF leftover check); it now refuses
+   these too, whatever the value, and never deletes one. Cells pass them with `--env`.
+
 ## 3. What OFF is
 
 "Off" means no `FX_GLIDE_OSD*`, `FX_GLIDE_AA_*` or `FX_GLIDE_NO_CPU_EXTENSIONS` value is set
@@ -104,20 +140,21 @@ state the **C variant** is `104fa84` plus:
   `FX_GLIDE_AA_LOG` and map-log reads happen only when one of their switches is set.
 
 No file is written and no register is touched. The **asm variant** is the asm track's A/B arm
-`44c63e2e` (fork `7af6bd5`) plus the same never-taken tests. Its MMX/3DNow! routines are the same
+`9f294b84` (fork `b11235b`) plus the same never-taken tests. Its MMX/3DNow! routines are the same
 17 routines with the same instructions (`cpu_paths_094g.txt`).
 
 ## 4. Every switch, and its default
 
 All are read through `hwcGetenv` (process environment, then HKCU, then HKLM at the glide key
 `getRegPath()` picks), unless the row says otherwise. **Never store one in a registry key for a
-benchmark**: a stored value reaches every Glide program, the benches included. Pass switches in
-each cell's environment, as the rounds below do.
+benchmark**: a stored value reaches every Glide program, the benches included, and
+`v56k_aa_round.py`'s preflight refuses it (section 2). Pass switches in each cell's environment,
+as the rounds below do.
 
 | variable | read | values | default | build |
 |---|---|---|---|---|
 | `FX_GLIDE_OSD` | once, at Glide init | absent / `0` / `off` = off. `fps` (or `1`) = frame rate. `full` (or `2`) = frame rate, average and longest frame time, triangles and texture downloads per frame, chips/SLI/AA, the mode. Anything else = off, logged. | off | both |
-| `FX_GLIDE_OSD_KEY` | once, at init. Polled once a swap, reading both `GetAsyncKeyState` bits; primed at the session open. | a virtual-key code 1-254, decimal or `0x` hex, that shows and hides the panel. `0` or anything else = no key; anything else is also logged. | no key | both |
+| `FX_GLIDE_OSD_KEY` | once, at init. Polled once a swap, reading both `GetAsyncKeyState` bits; primed at the session open. | a virtual-key code 1-254, decimal or `0x` hex, that shows and hides the panel. `0` = no key; anything else = no key, logged. | no key | both |
 | `FX_GLIDE_OSD_POS` | once, at init | `tl`, `tr`, `bl`, `br`. Anything else = `tl`, logged. | `tl` | both |
 | `FX_GLIDE_AA_FILTER` | once per process, at init | absent = the feature off, hooks inert. `stock` / `0` / `off` = 3dfx's box merge (hooks on, logged). `qx_sharp`: "Q4 sharper", chip 1 filtered at cfg 7; Quincunx sharper on 2 chips at cfg 3. `qx_smooth`: "Q4 smoother", chips 1 and 3; Quincunx smoother on 2 chips. Any other layout is refused and logged. | absent | both |
 | `FX_GLIDE_AA_LOD_BIAS` | once, at init | absent = off. `0` / `off` = no bias. `auto` = -0.5 (stock, 2-chip Quincunx, 8x), -0.75 (Q4 sharper), -1.0 (Q4 smoother). A number in [-2, 0], to the nearest quarter. Applied only while the game renders more than one sample; it adds to the ICD's `RETROGL_AA_LOD_BIAS`. | absent | both |
@@ -143,59 +180,60 @@ variable is absent (`tests/native/test_h5_glide_094g.c`).
 
 **Which panel can use them:**
 
-- **Panel 2.3.0, the deployed one,** collects only `RETROGL_` markers. Its list buffer
+- **Panel 2.3.0, the one on master,** collects only `RETROGL_` markers. Its list buffer
   (`CTL_CAPS_MAX` 1536) would hold this table: renamed, it is about 1,000 bytes.
-- **Panel 2.4.0** (branch `worktree-panel24`, not landed) reads `RETRO3DFX_` markers, with an
-  8 KB buffer. Its comment still names `hwcaaf.c` as a marker source, which is no longer true from
-  094g on.
+- **Panel 2.4.x** (branch `worktree-panel24`, 2.4.2 there, not on master) reads `RETRO3DFX_`
+  markers, with an 8 KB buffer. Its comments still name `hwcaaf.c` as a marker source, which is no
+  longer true from 094g on.
 - `FX_GLIDE_NO_CPU_EXTENSIONS` has no marker. The asm track's proposed panel row gates it on the
   name being in the DLL: it is in the asm variant and not in the C one.
 
 ## 5. Build and offline checks
 
-- **Build.** `build-stack.sh --h5-only`, run from a clean checkout of `b9f3343`, with the main
+- **Build.** `build-stack.sh --h5-only`, run from a clean checkout of `dd7bd26`, with the main
   tree's nasm 2.16.03 on `PATH`. It builds both variants with the shipping flags (`-O2
   -ffast-math -march=pentium3 -mtune=pentium3 -mfpmath=sse`, `FXGASM_CROSS=1`, the dual-ABI
   relink). There are 95 warnings over the two variants, all in 3dfx's own code. None is in
-  `gosd.c`, `gcaps.h`, `gaaf.c`, `hwcaaf.c`, `h5aafilter.h` or `h5partialrow.h`.
+  `gosd.c`, `gcaps.h`, `gaaf.c`, `hwcaaf.c`, `h5aafilter.h` or `h5partialrow.h`. The final
+  `make clean` deletes the tracked `glide.res`; it was restored from git afterwards.
 - **DLL checks** (`tools/glide_dll_check.py`, `check_094g.txt`):
   - Exports: 392 in each variant, with the names and ordinals of `104fa84`'s build (`fc681e11`).
-  - Imports: the C variant's are exactly `fc681e11`'s. The asm variant's are exactly `44c63e2e`'s:
-    the C set plus `_setjmp3`, `longjmp` and `signal`, the CPUID probe's. All are in XP SP3.
+  - Imports: the C variant's are exactly `fc681e11`'s. The asm variant's are exactly `9f294b84`'s
+    (the asm track's `b11235b` build): the C set plus `_setjmp3`, `longjmp` and `signal`, the
+    CPUID probe's. All are in XP SP3.
   - Instructions: the C variant has no SSE2, MMX, 3DNow! or CPUID. The asm variant's only SSE2
     instruction is the CPUID-guarded probe, which is never reached on the Athlon XP.
+  - LFB-DSTALIGN: the asm variant's `__grLfbWriteRegion` tests `%edi` with `2 4 2 4 4 4`; the
+    `b9f3343` build tested `2 4 2 4 1 1`. The C variant has none of these tests.
 - **The tables in the DLLs.** Each DLL holds one format line and 29 whole-string markers, and the
   panel's own scanner collects all 29.
 - **Each track's code in its build:**
   - The overlay's and the filters' log formats are in both DLLs.
   - The asm-only TLS64 message, the `cpu:` format and the `FX_GLIDE_NO_CPU_EXTENSIONS` name are
     only in the asm DLL.
-- **Tests**, all green on the integration:
-  - Native: `test_h5_glide_094g.c` (5), `test_h5_glide_osd.c` (31), `test_h5_aafilter.c` (30),
-    `test_h5_partialrow_4bit.c` (6), `test_vcr_kmd_aafilter.c` (3).
-  - Python: `test_h5_glide_094g.py`, `test_h5_glide_osd.py`, `test_h5_glide_aafilter.py` (also
-    with `GLIDE_AAF_TEST_VENDORED=1`, the standalone branch), `test_h5_glide_asm_build.py`,
-    `test_h5_glide_asm_ab.py`, `test_v56k_aa_round.py` and `test_readme_lists_every_test.py`.
-  - Mutation checks: the new native test was run on four broken tables and failed each: the
-    merge's OSD-only `gcaps.h`, a second format line, a wrong default and a split group.
-  - The Python test fails on the plain two-table merge (`4e66757`).
-  - The A/B wrapper test fails when `run_ab.sh` ignores `ASM_DLL`.
+- **vcrctl.** Its source has not changed since `38d545ab` was built; a rebuild differs only in
+  the PE link time and checksum (5 bytes).
 - **How the per-track tests know about the integration.** `tests/python/h5_glide_integration.py`
   (a helper) tells them when the fork clone they read is the integration. There, their off-path
-  rule compares against `7af6bd5` instead of `104fa84`.
-- **The A/B tooling.** `asmglide/run_ab.sh` and `ab_check.py` now take the arms from the
-  environment (`ASM_DLL`, `C_DLL`, `AB_C_MD5`). Unset, they behave exactly as before, and the asm
-  track's 110 tests still pass.
+  rule compares against `b11235b` instead of `104fa84`.
+- **The A/B tooling.** `asmglide/run_ab.sh` and `ab_check.py` take the arms from the environment
+  (`ASM_DLL`, `C_DLL`, `AB_ASM_DLL`, `AB_C_MD5`). Unset, they behave exactly as the asm track's own
+  version, and its tests pass.
 
 ## 6. The `.124` test plan (the lead runs it)
 
 V5 6000 on vcr-kmd, ICD 0.1.93 r10 (`opengl32_retail_v0.1.93_r10.dll`, md5 `def82204`, in
 `vcr-kmd/evidence/perf_1215/doom3_093/`). Every round is one clean `scripts/fleet/safe-reboot.py`
-boot, run through `scripts/benchmarks/v56k_aa_round.py`. That tool does the boot, its preflight
-(it refuses a running Glide program, `SliAALive`, or an `FX_GLIDE_AA_*` leftover), the cells, and
-the disarm. One setting per round.
+boot, run through `scripts/benchmarks/v56k_aa_round.py`. That tool does the boot, its preflight,
+the cells, and the disarm. Its preflight refuses:
 
-Throughout:
+- a running Glide program;
+- `Diag\SliAALive` 1 or `Diag\SliPersistAll` 1;
+- an `FX_GLIDE_AA_*` value in a glide or environment key;
+- a stored `FX_GLIDE_OSD*` or `FX_GLIDE_NO_CPU_EXTENSIONS` (section 2);
+- a key it could not read.
+
+One setting per round. Throughout:
 
 ```
 E=voodoo-cleanroom/vcr-kmd/evidence/perf_1216/glide094
@@ -205,22 +243,29 @@ ICD=$PWD/voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/opengl32_retail_v
 **Step 0 - read-only, before anything.**
 
 1. Check the files: `( cd $E && md5sum -c MD5SUMS )`.
-2. On the box, `system32\glide3x.dll` reads md5 `0fa2da0a`.
-3. No `glide3x.dll` sits beside `quake3.exe`, `quake2.exe` or `DOOM3_V5.exe`.
-4. `REGREAD` finds no `FX_GLIDE_OSD*`, `FX_GLIDE_AA_*` or `FX_GLIDE_NO_CPU_EXTENSIONS` value in:
-   - HKLM and HKCU `SYSTEM\CurrentControlSet\Services\3dfxvs\Device0\glide`,
-   - the `banshee` key,
-   - `HKCU\Environment`,
-   - `HKLM\...\Session Manager\Environment`.
+2. Run the asm track's read-only preflight, with the deployed Glide expected in `system32`:
 
-   `python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1216/asmglide/ab_check.py commands` prints
-   the reads for the third variable.
+   ```
+   python3 voodoo-cleanroom/vcr-kmd/evidence/perf_1216/asmglide/ab_check.py preflight \
+     --host 192.168.1.124 --out $E/step0 --games quake3,quake2,doom3v5 --icd $ICD
+   ```
+
+   It sends only `REGREAD`, `EXEC set`, `DIRLIST` and `DOWNLOAD` (`ab_check.py commands` prints
+   them). Exit 0 means:
+   - `system32\glide3x.dll` reads md5 `0fa2da0a`;
+   - no `glide3x.dll` sits beside `quake3.exe`, `quake2.exe` or `DOOM3_V5.exe`;
+   - every lane's ICD file is r10: Quake II and III's game-local `retrogl.dll`, and
+     `system32\retroicd.dll`. The rounds' lanes OVERWRITE a different one, and their downgrade
+     guard cannot tell r1 from r10;
+   - `FX_GLIDE_NO_CPU_EXTENSIONS` reads as off everywhere `hwcGetenv` looks: a non-zero value in
+     a glide key, the persisted environment or the agent's environment refuses (a stored `0` is
+     a warning).
 
 **Round 1 - off = old (cfg 5, unattended).** `system32` stays `0fa2da0a` (the `retrogl` lanes).
 The 094g C build is staged game-local (the `allours` lanes), with the same ICD in both:
 
 ```
-V56K_CLEANROOM_ICD=$ICD V56K_CLEANROOM_GLIDE=$PWD/$E/glide3x_h5_094g_c_56e37cb1.dll \
+V56K_CLEANROOM_ICD=$ICD V56K_CLEANROOM_GLIDE=$PWD/$E/glide3x_h5_094g_c_7a2f2f69.dll \
   python3 scripts/benchmarks/v56k_aa_round.py --host 192.168.1.124 --cfg 5 --no-shots \
   --cell-timeout 2400 --cells-file $E/cells_094g_off.json --outdir $E/r1_off
 ```
@@ -229,7 +274,7 @@ The cells are Quake III 1024x768x32 A-B three times, Quake II 1024x768x16 A-B tw
 640x480 A-B once. It passes when all of these hold:
 
 - Every `retrogl` row's `glide3x_md5` is `0fa2da0a...` and every `allours` row's is
-  `56e37cb1...`.
+  `7a2f2f69...`.
 - Each pair is within the spread of its own arm.
 - `C:\RETRO_AGENT\cr\maplog.txt` gained no `osd`, `OSD` or `aaf:` line.
 - No `C:\glideaa.log` appeared.
@@ -238,10 +283,11 @@ The cells are Quake III 1024x768x32 A-B three times, Quake II 1024x768x16 A-B tw
 **Deploy** (no reboot; a user-mode DLL). With no Glide program running (`PROCLIST`):
 
 1. Save `system32\glide3x.dll` as `C:\vcr\glide3x_0fa2da0a.dll` for the rollback.
-2. `UPLOAD` `glide3x_h5_094g_c_56e37cb1.dll` over `system32\glide3x.dll` and read its md5 back.
+2. `UPLOAD` `glide3x_h5_094g_c_7a2f2f69.dll` over `system32\glide3x.dll` and read its md5 back.
 3. `UPLOAD` `vcrctl_094g_38d545ab.exe` to `C:\vcr\vcrctl_aaf.exe` and read its md5 back.
 
-**Round 2 - the overlay (cfg 5).** Someone watches the first overlay cell (hazard 3).
+**Round 2 - the overlay, Quake III and DOOM 3 (cfg 5).** Someone watches the first overlay cell
+(hazard 3). The clean boot also gives the overlay a clean `aaCtrl`: no AA client has run since.
 
 ```
 V56K_CLEANROOM_ICD=$ICD python3 scripts/benchmarks/v56k_aa_round.py --host 192.168.1.124 --cfg 5 \
@@ -254,7 +300,7 @@ The cells:
 - Quake II 1024x768x16: `fps` and `full`.
 - DOOM 3 640x480: off and `full`.
 
-Every cell logs to the map log.
+Every cell logs to the map log (`RETRO_GLIDE_MAPLOG` in its environment).
 
 **What proves it:**
 
@@ -262,11 +308,14 @@ Every cell logs to the map log.
 - `fps` costs under 1 %, `full` under 3 % (`impl-glideosd.md` section 4).
 - The map log holds one session line per overlay cell:
   `OSD session ... drawn (timer QueryPerformanceCounter, ...)`.
-- Each overlay cell ends with an `OSD totals (close)` line:
+- Each overlay cell ends with an `OSD totals (close)` line (swaps, drawn, the frames skipped by
+  reason, key toggles, text rebuilds, rectangles and FIFO bytes a drawn frame):
   - `drawn` = swaps minus hidden frames,
   - `front`, `texbuf`, `lfb` and `masked` all 0,
-  - DOOM 3's `TRI` in the tens of thousands (the indexed path, counted by `GR_OSD_TRI`).
+  - the FIFO bytes a drawn frame, for the cost (`impl-glideosd.md` section 4).
 - The off cells wrote no OSD line.
+- The totals line counts no triangles. DOOM 3's `TRI` (the indexed path, counted by
+  `GR_OSD_TRI`) is read off the panel, in tens of thousands, only where a capture shows it.
 
 **Pictures, in the same boot** (cfg 5, so `--no-reboot` is safe after the checked round), judged
 only from the engines' own screenshots. `SCREENSHOT 0` (GDI) is never evidence here.
@@ -286,6 +335,10 @@ cd voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093
 python3 d3shots_093.py --tag osd094_off  --icd opengl32_retail_v0.1.93_r10.dll
 python3 d3shots_093.py --tag osd094_full --icd opengl32_retail_v0.1.93_r10.dll --env FX_GLIDE_OSD=full
 ```
+
+`d3shots_093.py` writes its PNGs to that folder's `shots/` (`osd094_off_<n>.png`,
+`osd094_full_<n>.png`); copy them under `$E/r2_osd/` afterwards. Its `--icd` is the ICD the box
+already runs, so it restages nothing.
 
 The expectation (`impl-glideosd.md` section 9) is read from the engines' code and **not yet
 measured**:
@@ -309,7 +362,7 @@ The hotkey (`FX_GLIDE_OSD_KEY=145` and `UIKEY SCROLLLOCK` between two Quake II s
 - C arm: `system32`, which is the 094g C build after the deploy.
 - asm arm: the 094g x86 build, staged game-local.
 
-The asm track's `0fa2da0a`-vs-`44c63e2e` pair is the same A/B without the guard in the C arm. It
+The asm track's `0fa2da0a`-vs-`9f294b84` pair is the same A/B without the guard in the C arm. It
 is superseded here, and its preflight would refuse anyway now that `system32` is no longer
 `0fa2da0a`.
 
@@ -318,21 +371,39 @@ ICD=$ICD bash $E/run_ab_094g.sh quake
 ICD=$ICD SUPERVISED=1 bash $E/run_ab_094g.sh doom3     # only after $E/ab_quake/STAGE_OK; hazard 2
 ```
 
-**What proves it** (`ab_check.py report`, exit 0; `impl-asmglide.md` lists the details):
+What the script does (`impl-asmglide.md` has the details):
 
-- Every row's `glide3x_md5` is its arm's: `retrogl` `56e37cb1...`, `allours` `d6aaea31...`.
+- Each stage starts from an empty `$E/ab_<stage>/`; an earlier attempt is moved aside whole.
+- `ab_check.py preflight` refuses unless:
+  - `system32` is the 094g C build `7a2f2f69` (the wrapper sets `AB_C_MD5`);
+  - no `glide3x.dll` sits beside a game exe;
+  - `FX_GLIDE_NO_CPU_EXTENSIONS` is not set;
+  - every lane's ICD file is `$ICD`. `ALLOW_ICD_RESTAGE=1` turns that one into a warning, for a
+    deliberate re-stage.
+- The round runs with `--stop-on-cell-failure`. A failed or wedged cell stops it with exit 10 and
+  launches nothing more. The stop message names the safe-reboot and a read-only
+  `AB_C_MD5=... python3 .../ab_check.py post ...` that lists a `glide3x.dll` the stopped cell
+  left beside a game exe. Delete that file before anything else.
+- The plain-x86 cells (`FX_GLIDE_NO_CPU_EXTENSIONS=1`) run last.
+- `ab_quake/STAGE_OK` names the host, the asm DLL's md5 (`3812581d...`) and the ICD's md5. The
+  DOOM 3 stage refuses any other.
+
+**What proves it** (`ab_check.py report`, exit 0; `post`, exit 0):
+
+- Every row's `glide3x_md5` is its arm's: `retrogl` `7a2f2f69...`, `allours` `3812581d...`.
 - The demo frame count is the same within each title.
 - There is a `cpu:` line for every asm launch, naming the 3DNow! routines (plain x86 in the
-  `FX_GLIDE_NO_CPU_EXTENSIONS=1` cell).
-- The asm profile has `__trisetup_3DNow_*`.
+  `FX_GLIDE_NO_CPU_EXTENSIONS=1` cells).
+- The asm profile has `__trisetup_3DNow_*`; both profiles were written by this round.
 - No asm cell is more than 5 % over its C pair; a cell that is gets marked SUSPECT, and the script
   stops.
 - The two arms' Quake frames are pixel-identical.
-- `system32` still reads `56e37cb1...` afterwards.
+- Afterwards `system32` still reads `7a2f2f69...` and every lane's ICD is still `$ICD`.
 
 On the TLS guard:
 
-- `.124` has handed out low TLS indices (18 measured), so the guard is not expected to fire.
+- `.124` has handed out low TLS indices (an h3 Glide measured 18), so the guard is not expected
+  to fire.
 - If an asm cell fails with no board, look in the ICD log for `initThreadStorage:  the asm
   triangle setup reads TLS slots 0-63 only - no board offered`. That is the guard working.
 - Expect 0 to +3 % where the CPU limits.
@@ -355,29 +426,52 @@ V56K_CLEANROOM_ICD=$ICD python3 scripts/benchmarks/v56k_aa_round.py --host 192.1
   --cells-file $E/cells_094g_aa.json --aaf FX_GLIDE_AA_FILTER=qx_smooth --attended --outdir $E/r6_qx_smooth
 ```
 
+Do not pass `--filter-proven` on the strength of the Quincunx track's rounds: those ran its own
+DLL (`13812fea`), and this one has never run on silicon.
+
 The cells are the round tool's `AAF_CELLS`: Quake III on our ICD, a warm-up, then 800x600x32,
 1024x768x32 and 1024x768x16. **The read-back log is the evidence.** The filter acts at scan-out,
 so no screenshot shows it. The round deletes `C:\glideaa.log` before each cell and downloads it
 after (`<cell>_glideaa.log`, the verdict on the row as `aaf`).
 
-**What proves round 5, per cell:**
+**What proves round 5, per cell.** These are the lines the Quincunx track's round B logged
+with `13812fea`. 094g carries the same filter code, so only the caps lines differ:
 
-- `caps:` / `caps (more):` lines carrying all 29 markers.
-- `open: ACTIVE Q4 sharper`.
-- `chip1 feeder -> chip 0 BILINEAR wrote ... -> ok`, and chips 0, 2 and 3 `unchanged`.
-- The `step:` lines around each chip's writes.
-- `jitter: row 11 now carries ...`.
-- At the close, `still the resolve filter`, then `ok (stock scaler)`.
+- A `caps:` line and `caps (more):` lines: the one table's 29 markers, the overlay's group first.
+- `open: FX_GLIDE_AA_FILTER=qx_sharp ...`, then each chip's `found` line.
+- `open: chip1 feeder -> chip 0 BILINEAR wrote ... | read back ...`. Chips 0, 2 and 3 read
+  `point (not written) read back ... -> unchanged`.
+- The `step: aafilter: scaler writes` / `scaler written` lines around chip 1's writes.
+- `open: ACTIVE Q4 sharper (4 chips, cfg 7, chip 1 filtered) (5 register writes)`.
+- `jitter: row 11 now carries the table's samples ...`.
+- At the close: `... -> still the resolve filter`, the restore's step lines, `... -> ok (stock
+  scaler)` and `... done, 0 suspend/resume toggle(s)`.
 - During play, `EXEC C:\vcr\vcrctl_aaf.exe aafilter` shows chip 1 as
   `RESOLVE (bilinear, 1:1, half phase)` with `"resolve_chips":"2"`. Once after the game, every
   chip reads `stock`.
-- Fps 2 to 4 % below round 4 at 32 bpp.
 
-**Round 6:** the same, with chips 1 and 3 filtered and `"resolve_chips":"a"`.
+**Round 6:** the same, with chips 1 and 3 filtered (10 register writes) and
+`"resolve_chips":"a"`.
+
+**The speed to expect.** The Quincunx track's rounds B and C (attended, `13812fea`, 2026-12-16)
+measured these. Its evidence is in `worktree-quincunx`, not yet committed when this note was
+written.
+
+| Quake III | Q4 sharper | Q4 smoother | stock 4x, the day before |
+|---|---|---|---|
+| 800x600x32 | 46.5 | 46.7 | 46.8 |
+| 1024x768x32 | 25.2 | 25.4 | 32.9 |
+| 1024x768x16 | 57.3 | 57.5 | 60.5 |
+
+The stock column comes from a different day's round, so it is not a same-procedure control.
+r08 predicted -2 to -4 % at 32 bpp. Against that stock column, 1024x768x32 is about -23 %, which
+r08 did not predict. Round 4 is the control that settles the cost: quote the filters' cost only
+against round 4. Expect rounds 5 and 6 to match B and C within noise.
 
 The round's own stop rules:
 
 - A cell that ran without a log stops the round.
+- A log that could not be read stops it; that is not "the Glide never ran".
 - A `BOARD STATE CHANGED` line stops it.
 - A filter round with no ACTIVE cell exits 8.
 
@@ -393,6 +487,8 @@ The round's own stop rules:
 - `--aaf FX_GLIDE_AA_LOD_BIAS=auto` with `qx_sharp --filter-proven`.
 - `--cfg 8 --aaf FX_GLIDE_AA8_ROOKS=1`.
 - The cfg 6 refusal.
+- DOOM 3 under the filter: a cells file of `doom3v5:retrogl` at 640x480 and 800x600, cfg 7 +
+  `qx_sharp`.
 
 PULSE and THOLD run only `--attended`, and only if round 5's registers read right but nothing is
 visible (PULSE), or the image sparkles (`THOLD=master`).
@@ -410,10 +506,13 @@ visible (PULSE), or the image sparkles (`THOLD=master`).
 
 ## 7. Hazards that need a person watching
 
-1. **Rounds 5 and 6, the first scaler-writing rounds: a hard freeze.** The PC dies with its NIC
-   down, until a power cycle. The filter puts feeders 1 and 3 of the live 4-chip merge into a video
-   state never run on a V5 6000, and this board has frozen the whole PC from one slave
-   video-timing field before (`impl-quincunx.md` risk 0).
+1. **Rounds 5 and 6, the first scaler-writing rounds of this DLL: a hard freeze.** The PC dies with
+   its NIC down, until a power cycle. The filter puts feeders 1 and 3 of the live 4-chip merge into a
+   video state that this board has frozen the whole PC over before (one slave video-timing field,
+   `impl-quincunx.md` risk 0).
+   - The Quincunx track's own DLL ran that state attended twice on 2026-12-16 (rounds B and C,
+     8 cells), with no freeze. 094g's filter code is the same `1addbe8` code, but this DLL has
+     never run.
    - Someone must be at the box, ready to cut the power. The tool refuses without `--attended`.
    - After a freeze: power-cycle. vcr-kmd disarms AA by itself at the next boot (`SliAALive`).
      Then `DOWNLOAD C:\glideaa.log` and `C:\glideaa_trace.log`; their last flushed line names the
@@ -421,7 +520,9 @@ visible (PULSE), or the image sparkles (`THOLD=master`).
    - PULSE and THOLD restart or reconfigure a live feeder: attended only, never in a sweep.
 2. **Round 3's DOOM 3 stage is the first DOOM 3 run on an asm Glide.** `SUPERVISED=1`, with
    someone able to power-cycle `.124`. The script refuses without it, and without a passed quake
-   stage.
+   stage of the same host, asm DLL and ICD. **The plain-x86 cells of the quake stage are new on
+   silicon too** (no record of `_trisetup_Default_*` or the x87 LFB copies on `.124`). They run
+   last, and a failure there stops the round; keep someone reachable.
 3. **Round 2's first overlay cell** is the first time the overlay's packet shape reaches silicon:
    a 4-vertex fan with no parameters (`BDDDDD`, `0x0040010B`). Each half of it already runs
    upstream, but this combination has not. Watch that cell. If the agent stops answering, the
@@ -433,7 +534,8 @@ visible (PULSE), or the image sparkles (`THOLD=master`).
    `foreground` first.
 6. **Never leave a switch stored.** An `FX_GLIDE_OSD*`, `FX_GLIDE_AA_*` or
    `FX_GLIDE_NO_CPU_EXTENSIONS` value in a glide or environment key reaches every later Glide
-   program, the benchmarks included. Read the keys before every benchmark round (step 0).
+   program, the benchmarks included. The round tool now refuses all of them in its preflight; a
+   benchmark run some other way must read the keys first.
 7. **Reboots only through `safe-reboot.py`**, which holds PXE and checks activation. The round
    tools call it themselves.
 
@@ -441,6 +543,9 @@ visible (PULSE), or the image sparkles (`THOLD=master`).
 
 - **H9 is still open in both variants** (`voodoo-cleanroom/README.md` 16.1). A 32-bit partial row
   two texels wide after alignment sends one texel. The integration does not touch it.
+- **LFB-DSTALIGN is not reached by these rounds.** Our ICD never calls `grLfbWriteRegion`, and
+  the C variant does not contain the macros at all. Only the asm track's alignment-check harness
+  has run the fixed code.
 - **Not built, not planned:**
   - **AA on the asm variant.** Under AA the asm build reads the frame buffer through its MMX AA
     helpers (`hwcAAReadRegion`, `hwcAAScreenShot`). Rounds 4 to 6 use the C variant for that
@@ -450,11 +555,12 @@ visible (PULSE), or the image sparkles (`THOLD=master`).
 - **The overlay's screenshots are an expectation, not a measurement.** That Quake II and III
   captures hold the panel is read from the engines' code; DOOM 3's may not hold it.
 - **The panel rows** for these switches are the tracks' proposals (`impl-glideosd.md` section 10,
-  `impl-quincunx.md`, `impl-asmglide.md`). They need panel 2.4.0's `RETRO3DFX_` scanner.
+  `impl-quincunx.md`, `impl-asmglide.md`). They need panel 2.4.x's `RETRO3DFX_` scanner.
 - **The capability table is about 1,060 bytes**, which panel 2.3.0's list buffer would hold. A
   future switch adds its group to `gcaps.h`, never a second table.
 - **The fork branch is not merged into `glide-devel-sezero`.** It is a branch built for this test.
-  Land it there only after the hardware rounds.
+  Land it there only after the hardware rounds. TLS64-GUARD and LFB-DSTALIGN reach the deployed
+  branch with it.
 
 ## 9. Tests
 
@@ -466,16 +572,23 @@ visible (PULSE), or the image sparkles (`THOLD=master`).
   - the panel's scanner over the array in 18 layouts;
   - the merge's two-table layout seen as two format lines.
 - `tests/python/test_h5_glide_094g.py` checks:
-  - the four tips merged;
+  - the four tips merged (the asm track's is `b11235b`);
   - the TLS pick matches `1ac2d04` by patch-id;
-  - off = `7af6bd5` in every shared file;
+  - off = `b11235b` in every shared file;
   - nothing outside the tracks' files changed;
   - one definition and no other marker literal;
   - the AA log's caps lines, run natively from the true source, against `1addbe8`'s walker;
-  - the built DLLs: table, exports, imports, ISA, each track's strings;
-  - `run_ab_094g.sh` driving the asm track's A/B with this pair (stub interpreter);
+  - the built DLLs: table, exports, imports, ISA, each track's strings, and LFB-DSTALIGN's
+    `%edi` tests (also run over the `b9f3343` build in git, where they read bit 0);
+  - `run_ab_094g.sh` driving the asm track's A/B with this pair (stub interpreter): the arms,
+    `STAGE_OK` naming the 094g asm DLL, the DOOM 3 stage refusing a pass of the other pair, and
+    the printed follow-up carrying `AB_C_MD5`;
   - `ab_check.py` demanding the 094g C build when `AB_C_MD5` names it;
+  - the rounds' cells files;
   - the evidence folder;
   - this note.
+- `tests/python/test_v56k_aa_round.py` and `tests/python/test_v56k_aa_round_stop.py` check the
+  merged round tool: both tracks' stop rules, and the refusal of a stored overlay or CPU switch
+  (exit 4, no cell launched, nothing armed, the value left in place).
 - `tests/python/h5_glide_integration.py` is the helper the per-track tests use to read the
   integration.
