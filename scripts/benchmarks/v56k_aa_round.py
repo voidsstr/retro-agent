@@ -545,11 +545,11 @@ def aaf_line_text(line):
 
 
 def aaf_close_proof(text):
-    """(filtered, still, back): the chips the open filtered ("filtered chips 0x.." - h5AafFmt's open
-    line), and those a `close:` line reads "-> still the resolve filter" for (the filter ran the
-    whole session) and "restored, read back ... -> ok (stock scaler)" for (the restore took). Only
-    the close's own lines count: a rollback's, a suspend's and a refused jitter row's restores say
-    "ok (stock scaler)" too."""
+    """(filtered, still, back): the chips the open filtered ("filtered chips 0x.." - hwcaaf.c
+    hwcAafOpen's line before the writes), and those a `close:` line reads "-> still the resolve
+    filter" for (the filter ran the whole session) and "restored, read back ... -> ok (stock
+    scaler)" for (the restore took). Only the close's own lines count: a rollback's, a suspend's
+    and a refused jitter row's restores say "ok (stock scaler)" too."""
     m = re.search(r"filtered chips 0x([0-9a-fA-F]+)", text)
     filtered = {c for c in range(8) if m and int(m.group(1), 16) >> c & 1}
     still = {int(c) for c in re.findall(r"(?:^|\s)close: chip(\d) [^\r\n]*-> still the resolve filter", text, re.M)}
