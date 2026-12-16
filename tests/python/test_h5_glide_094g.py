@@ -446,9 +446,12 @@ def test_the_built_dlls_need_nothing_past_sse1_but_the_asm_probe():
             assert not {"3dnow", "mmx", "mmxext", "cpuid"} & set(isa["classes"]), (dll, isa["classes"])
 
 
-# each track's code in the image, by a string only its code carries
+# each track's code in the image, by a string only its code carries (the last two: the final
+# review's AAF-KILLREAD, af8d5ce - not in the dd7bd26 pair 7a2f2f69 / 3812581d)
 EVERY_BUILD = [b"glide3x h5 OSD session:", b"glide3x h5 caps:", b"caps (more): %s",
-               b"the board never went idle", b"FX_GLIDE_AA_FILTER_MODE"]
+               b"the board never went idle", b"FX_GLIDE_AA_FILTER_MODE",
+               b"UNREADABLE (type %lu, %lu bytes, open %ld, query %ld): read as 0, the kill switch",
+               b"Diag\\AaFilter is set but is not a 4-byte REG_DWORD"]
 ASM_ONLY = [b"the asm triangle setup reads TLS slots 0-63 only", b"cpu: pid=%lu",
             b"FX_GLIDE_NO_CPU_EXTENSIONS"]
 

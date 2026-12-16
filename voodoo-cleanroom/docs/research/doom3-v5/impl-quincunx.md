@@ -203,7 +203,7 @@ request field. It stays the later stage.
 | `FX_GLIDE_AA_FILTER` | `qx_sharp`, `qx_smooth`; `stock`/`0`/`off` = stock | absent = stock box merge | init, `hwcGetenv` |
 | `FX_GLIDE_AA_LOD_BIAS` | `auto`, a number in [-2, 0] (quarter steps, nearest); `0`/`off` = none | absent = none | init, `hwcGetenv` |
 | `FX_GLIDE_AA8_ROOKS` | `1` / `0` | `0` | init, `hwcGetenv` |
-| `Diag\AaFilter` (HKLM `...\Services\vcrmp\Diag`, DWORD) | `0` = kill switch | absent = allowed | every open |
+| `Diag\AaFilter` (HKLM `...\Services\vcrmp\Diag`, DWORD) | `0` = kill switch; a value that is set but is not a 4-byte REG_DWORD (a REG_SZ `"0"` from `reg add` without `/t`), or a read that fails, kills too and the open line says `UNREADABLE (...)` (094g final review, fork `af8d5ce`; before, it read as absent) | absent = allowed | every open |
 | `FX_GLIDE_AA_LOG` | a path; `0`/`off` = no file | `C:\glideaa.log` (only when a switch above is set) | init |
 | `FX_GLIDE_AA_FILTER_MODE` (diagnostic) | `bilinear`, `point` (the jitter alone: isolates the second-line cost) | `bilinear` | open |
 | `FX_GLIDE_AA_FILTER_PULSE` (diagnostic) | `1` = Quincunx 1.1's video-processor off/on pulse | `0` | open |
@@ -287,6 +287,21 @@ log = the AAF Glide never ran there: the round STOPS. A `BOARD STATE CHANGED` li
 round STOPS. A filter asked for and neither `open: ACTIVE` nor an `open: ... REFUSED -`
 line: the cell fails. A scaler-writing round in which no cell went ACTIVE fails as a
 whole (exit 8). A 1600x1200 cell is expected to REFUSE (2x video mode) - said on the row.
+
+**Since the 094g final review (2026-12-16)** - this tool, now in `worktree-glide094` - the
+round also STOPS (exit 8) on any register failure the Glide logs without the banner
+(`AAF_FAIL_RE`): a chip that did not read back what was written (`-> MISMATCH`), an open
+that rolled back clean (`read-back MISMATCH`, `<layout> NOT active - rolled back`), a chip a
+write was not for that changed, a close that found something else than the open wrote
+(`NOT what the open wrote`), a restore the chip did not take or that was skipped (`the
+filtered chips were NOT restored`), a failed resume - the next cell is a new process that
+repeats the same writes. A cell whose game closed Glide must prove EVERY filtered chip on
+the close's own lines (still the filter, then restored and read back: before, chip 1's
+`ok (stock scaler)` covered a qx_smooth chip 3 that failed). Any AAF cell that failed its
+verdict fails the round (exit 8) even when another went ACTIVE. And an `--aaf` round takes
+no screenshots unless `--aaf-shots` (each is a filter-on Glide open no cell judges, and the
+filter acts at scan-out, so no shot shows it); with it, every capture is its own launch,
+judged like a cell.
 
 | round | `v56k_aa_round.py` | what proves it |
 |---|---|---|

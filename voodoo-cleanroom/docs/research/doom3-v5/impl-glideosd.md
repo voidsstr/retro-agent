@@ -121,7 +121,17 @@ Windowed Glide returns from `grBufferSwap` before the hook.
   count in the C build, as it always did in the asm build.
 - **Texture downloads per frame / KB**: `gc->stats.texDownloads` / `texBytes` (every
   `grTexDownloadMipMapLevelPartial*` call; the tiled-texture path adds no bytes -
-  upstream).
+  upstream). **Until the 094g final review (fork `57fed0a`, PARTIALROW-TEXBYTES) the
+  partial-ROW download counted `(max_s-min_s)*rows*4` with min_s in BYTES and max_s in
+  DWORDS** - negative for a row past about a quarter of its level, which is every
+  sub-rectangle our ICD sends that way (Quake II's lightmaps); `gosd_delta32` reads a counter
+  that went backwards as a `grResetTriStats`, so `full`'s TEX line read hundreds, then
+  ~135,000 KB a frame for 4. Only builds with that fix (the 094g pair `d2c099dc`/`dfc09847`)
+  show a true TEX line.
+- **Frames not drawn, by reason** (the 094g final review, fork `db99bd6`): a texture-buffer
+  frame is `texbuf` - it was counted `front`, since tbext sets `curBuffer = 0xffffffff` -
+  and the gate takes `curBuffer == backBuffer` alone: `|| num_buffers < 2` made a
+  single-buffered swap right after leaving tbext (no draw since) a drawn frame.
 - Counters are sampled at window edges; a 32-bit wrap is handled and an
   application's `grResetTriStats` reads as a restart from zero.
 - The overlay's own triangles are booked in `gc->stats.othertrisDrawn` (two per
