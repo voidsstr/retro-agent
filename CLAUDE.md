@@ -2641,6 +2641,22 @@ persistent connection and drives `CLICKSHOT`/`SCREENDIFF` deltas.
   "already provisioned - idle" return) and every GAMESYNC title do the same, and a settled
   box writes 0. The agent never writes autoexec.cfg - the staged autoexec execs the file.
   `HKLM\Software\RetroAgent\QuakeBinds`: absent/1 enforce, 0 neutral body, 2 hands off.
+- **FAVAPPLY [dir]** (agent 1.104.0) - put this box's STAGED game-server
+  favourites back into the game's own config, and answer with the counts
+  (`staged`, `considered`, `restored`, `settled`, `foreign`, `no_target`,
+  `failed`) rather than `OK`. `dir` restricts it to the targets belonging to
+  one folder, matched in either direction, because a launcher may sit a level
+  below the install folder. The HOST discovers and ranks the servers (a
+  Pentium III cannot query the masters) and stages what it rendered in
+  `C:\RETRO_AGENT\FAVS\`; the agent **never merges** - it replaces a file
+  whose fingerprint the host recorded and **leaves anything else alone**, so a
+  config somebody edited is the host's problem to re-render, not a launcher's
+  to overwrite. `retro_agent.exe -fav [dir]` is the same pass as a CLI mode,
+  which is what every staged title's `FLEETRES.BAT` calls (through the
+  host-staged `FAVS\FAVAPPLY.CMD`, never the agent directly - an agent that
+  does not know `-fav` would start a FULL AGENT in the launcher's console).
+  Why launch time and not process-start: an engine reads its config once at
+  startup. `agent/shared/favapply.h`, `scripts/gameindex/README.md`.
 - **IPXSETUP [status]** (agent 1.97.0) — the IPX/SPX protocol as JSON: `mechanism`
   (netcfg / win98se_template / none + `why`), `state` (active / pending_reboot / broken /
   not_installed / not_supported / ...), `winsock_ipx` (THE post-condition), `catalog_ipx`,

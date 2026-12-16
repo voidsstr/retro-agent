@@ -29,6 +29,7 @@ import re
 import socket
 import sys
 import time
+import zlib
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
@@ -589,6 +590,257 @@ def _record(con, ip, t, h, detail, force=False):
     con.commit()
 
 
+# --- staging, so the AGENT can put favourites back at game launch -----------
+#
+# The host push is every five minutes and cannot survive three ordinary
+# things: GAMESYNC copying the library's autoexec.cfg / UT2004.ini back over
+# ours, the host refusing to write while the game is running, and a box that
+# was switched on one minute ago being played before the first pass reaches
+# it. So each finished file is also staged on the box, and every staged
+# launcher's FLEETRES.BAT has the agent apply it before the engine reads its
+# config. The agent never merges - it replaces a file whose fingerprint we
+# recorded and leaves anything else alone. Rationale: agent/shared/favapply.h.
+
+STAGE_DIR = r"C:\RETRO_AGENT\FAVS"
+STAGE_INDEX = STAGE_DIR + "\\FAVS.TXT"
+
+
+def fingerprint(data):
+    """`<length>:<crc32>` of exact bytes - what the agent compares against."""
+    return "%d:%08x" % (len(data), zlib.crc32(data) & 0xFFFFFFFF)
+
+
+def payload_name(target):
+    """A stable 8.3-safe name for one target's staged copy.
+
+    8.3-safe because Win9x is in the fleet and the agent opens this path with
+    plain CreateFileA; and derived from the TARGET rather than the title, so
+    two titles sharing one file (quake3 + ioquake3 both mean baseq3's
+    autoexec.cfg) cannot stage two rival copies of it.
+    """
+    norm = target.replace("/", "\\").lower()
+    stem = norm.rpartition("\\")[2].rpartition(".")[0][:4] or "fav"
+    stem = "".join(c for c in stem if c.isalnum()) or "fav"
+    return "%s%04x.fav" % (stem, zlib.crc32(norm.encode()) & 0xFFFF)
+
+
+def stage_index_text(rows):
+    """FAVS.TXT, exactly as agent/shared/favapply.h's fa_parse_line reads it."""
+    out = ["# retro-gameindex: favourites staged for the agent to put back at",
+           "# game launch (FAVAPPLY / retro_agent.exe -fav). Written by the",
+           "# host's favourites agent - do not edit.",
+           "# gamedir<TAB>target<TAB>payload<TAB>want<TAB>accept,accept,..."]
+    for r in rows:
+        if not (r["gamedir"] and r["target"] and r["payload"] and r["want"]):
+            continue
+        out.append("\t".join([r["gamedir"], r["target"], r["payload"],
+                              r["want"], r["accepts"] or ""]))
+    return "\r\n".join(out) + "\r\n"
+
+
+# The LIBRARY's own copy of the file, fingerprinted on the host.
+#
+# This is what GAMESYNC puts back over ours, and it is the one unrecognised
+# state the agent can be told about IN ADVANCE instead of having to see a
+# revert happen first and be repaired by the host's next pass. GAMESYNC copies
+# byte for byte, so the library file's fingerprint is exactly what lands on the
+# box.
+LIBRARY_ROOT = "/mnt/retro-share/Files/Games-Library"
+
+
+def library_fingerprint(target, gamedir, root=None):
+    """The fingerprint GAMESYNC would leave on `target`, or None.
+
+    None when the share is not mounted, the title is not in the library, or the
+    file is not one the library ships. None means only "I cannot say" - it is
+    never allowed to become an accepted state (see agent/shared/favapply.h: an
+    unrecognised file is LEFT ALONE).
+    """
+    import os
+    root = root or LIBRARY_ROOT
+    t = target.replace("/", "\\")
+    g = gamedir.replace("/", "\\").rstrip("\\")
+    if not g or not t.lower().startswith(g.lower() + "\\"):
+        return None
+    rel = t[len(g) + 1:].replace("\\", "/")
+    title = g.rpartition("\\")[2]
+    if not title or not rel or ".." in rel.split("/"):
+        return None
+    path = _ci_path(root, [title] + rel.split("/"))
+    if not path:
+        return None
+    try:
+        with open(path, "rb") as f:
+            return fingerprint(f.read())
+    except OSError:
+        return None
+
+
+def _ci_path(root, parts):
+    """Resolve a Windows path under a CASE-SENSITIVE Linux mount.
+
+    The box reports `C:\\Games\\Quake3-TeamArena` and the share holds
+    `Quake3-TeamArena`, so an exact join usually works - but a case-sensitive
+    miss here reports a file that is sitting right there as absent, which in
+    this project has cost hours more than once. So each component is matched
+    case-insensitively, and the answer says `(case-insensitive)` by being one.
+    """
+    import os
+    cur = root
+    for part in parts:
+        cand = os.path.join(cur, part)
+        if os.path.exists(cand):
+            cur = cand
+            continue
+        try:
+            names = os.listdir(cur)
+        except OSError:
+            return None
+        hit = [n for n in names if n.lower() == part.lower()]
+        if len(hit) != 1:
+            return None
+        cur = os.path.join(cur, hit[0])
+    return cur
+
+
+async def _stage_index_bytes(c):
+    try:
+        return bytes(await c.command_binary(f"DOWNLOAD {STAGE_INDEX}", timeout=30))
+    except Exception:  # noqa: BLE001
+        return None
+
+
+async def stage_favorites(c, con, ip, target, gamedir, payload_bytes,
+                          existing_bytes, dry_run=False):
+    """Stage one finished file and refresh the box's index.
+
+    Returns a note to report, or None. A staging failure NEVER fails the push:
+    the file itself is already correct on the box, and this is only the repair
+    copy the agent uses at the next launch.
+    """
+    want = fingerprint(payload_bytes)
+    base = fingerprint(existing_bytes)
+    prev = db.staged_row(con, ip, target)
+    name = payload_name(target)
+    path = STAGE_DIR + "\\" + name
+    old_accepts = (prev["accepts"].split(",") if prev and prev["accepts"] else [])
+    # Newest first: the state this pass merged from, then everything we have
+    # accepted before. The library's own copy enters the list the first time we
+    # ever merge from it, which is what makes a GAMESYNC revert repairable
+    # without the agent knowing anything about merging.
+    accepts = [base] + [a for a in old_accepts if a]
+    lib = library_fingerprint(target, gamedir)
+    if lib:
+        accepts.append(lib)
+    if dry_run:
+        return None
+
+    if not prev or prev["want"] != want or prev["payload"] != path:
+        st, resp = await c.send_command("MKDIR " + STAGE_DIR)
+        if st == 0xFF:
+            return ("staging: MKDIR %s: %s"
+                    % (STAGE_DIR, resp[:40].decode("ascii", "replace")))
+        st, resp = await c.send_command("UPLOAD " + path,
+                                        binary_payload=payload_bytes)
+        if st == 0xFF:
+            return ("staging: %s: %s"
+                    % (path, resp[:40].decode("ascii", "replace")))
+    db.record_staged(con, ip, target, gamedir, path, want, accepts)
+
+    # The index is built from the DB, so a title not reached this pass keeps
+    # its entry. Rewrite it only when its bytes change, or a settled box would
+    # upload the same file every five minutes forever.
+    text = stage_index_text(db.staged_for(con, ip)).encode("latin-1", "replace")
+    if await _stage_index_bytes(c) == text:
+        return None
+    st, resp = await c.send_command("UPLOAD " + STAGE_INDEX, binary_payload=text)
+    if st == 0xFF:
+        return ("staging: %s: %s"
+                % (STAGE_INDEX, resp[:40].decode("ascii", "replace")))
+    return None
+
+
+# The launcher-side hook. A staged FLEETRES.BAT calls
+# `%SystemDrive%\RETRO_AGENT\FAVS\FAVAPPLY.CMD "%~dp0"` if it is there, and
+# this is the only thing that puts it there.
+#
+# WHY THE INDIRECTION, instead of FLEETRES.BAT calling the agent itself: an
+# agent older than 1.104.0 does not know `-fav`, ignores it - and on a box
+# whose agent is NOT running would then start a full agent in the launcher's
+# console and never return, costing that box its game. The host knows which
+# boxes understand the switch, because it asks, so the file's mere ABSENCE is
+# the version check and an old agent can never be handed the flag.
+HOOK_CMD = STAGE_DIR + "\\FAVAPPLY.CMD"
+HOOK_PROBE_DIR = "C:\\__retro_favapply_probe__"
+
+HOOK_BODY = (
+    "@echo off\r\n"
+    "rem Written by the host's favourites agent - scripts/gameindex/sync.py.\r\n"
+    "rem Called by every staged title's FLEETRES.BAT, with the launcher's own\r\n"
+    "rem folder as %1, so the agent puts this box's game-server favourites\r\n"
+    "rem back BEFORE the engine reads its config. It replaces only a file whose\r\n"
+    "rem fingerprint the host recorded and leaves anything else alone.\r\n"
+    "rem No parentheses anywhere in here, nor in anything it expands: a close\r\n"
+    "rem bracket inside an expanded value closes a cmd.exe block early.\r\n"
+    "set FAVEXE=%SystemDrive%\\RETRO_AGENT\\retro_agent.exe\r\n"
+    "if not exist \"%FAVEXE%\" set FAVEXE=C:\\RETRO_AGENT\\retro_agent.exe\r\n"
+    "if exist \"%FAVEXE%\" \"%FAVEXE%\" -fav %1\r\n"
+    "set FAVEXE=\r\n"
+).encode("latin-1")
+
+
+async def _hook_understood(c):
+    """Does this box's agent know `-fav`? Asked, never assumed.
+
+    FAVAPPLY against a folder no title lives in is the probe: a 1.104.0+ agent
+    answers JSON with `considered: 0` and writes nothing at all, and anything
+    older answers `Unknown command`. Reading a version string would have meant
+    a second source of truth for the same fact.
+    """
+    try:
+        await c.command_text("FAVAPPLY " + HOOK_PROBE_DIR, timeout=30)
+        return True, ""
+    except Exception as exc:  # noqa: BLE001
+        msg = str(exc)
+        if "Unknown command" in msg:
+            return False, ("agent predates FAVAPPLY; favourites are applied at "
+                           "game launch from 1.104.0 - it picks that up from "
+                           "the share on its next restart")
+        return None, f"could not ask whether the agent knows FAVAPPLY: {msg[:60]}"
+
+
+async def stage_launch_hook(c, con, ip):
+    """Put FAVAPPLY.CMD there, or take it away. Returns a note or None."""
+    ok, why = await _hook_understood(c)
+    if ok is None:
+        return why                      # unknown: change nothing
+    if not ok:
+        # Never leave a hook behind that this agent would mishandle. DELETE on
+        # a file that is not there is not an error worth reporting.
+        try:
+            await c.command_text("DELETE " + HOOK_CMD, timeout=30)
+        except Exception:  # noqa: BLE001
+            pass
+        return why
+    try:
+        have = bytes(await c.command_binary("DOWNLOAD " + HOOK_CMD, timeout=30))
+    except Exception:  # noqa: BLE001
+        have = None
+    if have == HOOK_BODY:
+        return None
+    st, resp = await c.send_command("MKDIR " + STAGE_DIR)
+    if st == 0xFF:
+        return "staging: MKDIR %s: %s" % (STAGE_DIR,
+                                          resp[:40].decode("ascii", "replace"))
+    st, resp = await c.send_command("UPLOAD " + HOOK_CMD,
+                                    binary_payload=HOOK_BODY)
+    if st == 0xFF:
+        return "staging: %s: %s" % (HOOK_CMD,
+                                    resp[:40].decode("ascii", "replace"))
+    return "staged the launch hook %s - launchers now apply favourites at " \
+           "game start" % HOOK_CMD
+
+
 async def push_favorites(con, ip, dry_run=False):
     """Write each favourites FILE the box's games read, but only when the game
     would see a difference."""
@@ -722,6 +974,15 @@ async def push_favorites(con, ip, dry_run=False):
                     else favorites.content_hash(existing)
                 results.append((keys, engine, f"unchanged: {path} ({on_box})"))
                 _record(con, ip, t, on_box, f"{len(servers)} servers -> {path}")
+                if not dry_run:
+                    # Stage it even though nothing was written: the staged copy
+                    # is what the agent puts back after GAMESYNC reverts the
+                    # file, and a settled box is exactly when that happens.
+                    on_disk = existing.encode("latin-1", "replace")
+                    note = await stage_favorites(c, con, ip, path, t["dirs"][0],
+                                                 on_disk, on_disk)
+                    if note:
+                        results.append((keys, engine, note))
                 continue
             if dry_run:
                 results.append((keys, engine,
@@ -742,8 +1003,20 @@ async def push_favorites(con, ip, dry_run=False):
                                 f"{resp[:60].decode('ascii', 'replace')}"))
                 continue
             _record(con, ip, t, h, f"{len(servers)} servers -> {path}", force=True)
+            note = await stage_favorites(c, con, ip, path, t["dirs"][0], payload,
+                                         existing.encode("latin-1", "replace"))
+            if note:
+                results.append((keys, engine, note))
             results.append((keys, engine,
                             f"wrote {len(servers)} servers -> {path} ({h})"))
+
+        if db.staged_for(con, ip) and not dry_run:
+            # Only once there is something for it to apply: a box with nothing
+            # staged has nothing for a launch hook to do, and the probe is a
+            # round trip the Win98 box's single-threaded agent need not take.
+            note = await stage_launch_hook(c, con, ip)
+            if note:
+                results.append(("*", "favapply", note))
 
         if games_root:
             # servercache.dat lives in the USER's %APPDATA%, never in the

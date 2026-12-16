@@ -175,6 +175,25 @@ rem round would move the nGlide wrapper aside on a box that has nothing else,
 rem costing six machines a working renderer to help two.
 if not defined FR_GLIDE set FR_GLIDE=0
 if not defined FR_UE1DEV set FR_UE1DEV=D3DDrv.D3DRenderDevice
+rem --------------------------------------------------------------------------
+rem  GAME-SERVER FAVOURITES, put back before the engine reads its config.
+rem
+rem  The host's favourites agent pushes the in-game server list every five
+rem  minutes, and three ordinary things undo it: GAMESYNC copies the library's
+rem  autoexec.cfg / UT2004.ini back over ours (measured on .171), the host
+rem  refuses to write while the game is running because UE1/UE2 rewrite their
+rem  ini from memory on exit, and a box powered on for a session is played
+rem  before the first pass ever reaches it. An engine reads its config ONCE at
+rem  startup, so this has to happen HERE, not when the process appears.
+rem
+rem  Through a host-staged FAVAPPLY.CMD rather than calling the agent
+rem  directly, for one reason that would otherwise cost a box its game: an
+rem  agent older than 1.104.0 does not know -fav, ignores it, and on a box
+rem  whose agent is not running would START A FULL AGENT IN THIS CONSOLE and
+rem  never return. The host writes FAVAPPLY.CMD only for a box whose agent
+rem  understands the switch, so its mere absence is the version check.
+rem --------------------------------------------------------------------------
+if exist "%SystemDrive%\\RETRO_AGENT\\FAVS\\FAVAPPLY.CMD" call "%SystemDrive%\\RETRO_AGENT\\FAVS\\FAVAPPLY.CMD" "%~dp0"
 """
 
 

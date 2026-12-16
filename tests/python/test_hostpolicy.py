@@ -152,6 +152,7 @@ EXPECTED_RECONFIGURING = {
     "DRVUPDATE",    # installs drivers
     "DOSSTAGE",     # stages DOS programs onto C:\
     "WPALOAD",      # restores Windows activation state
+    "FAVAPPLY",     # writes the games' own config files (1.104.0)
 }
 
 

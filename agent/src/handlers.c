@@ -96,6 +96,9 @@ static const cmd_entry_t commands[] = {
      * and the `apply` branch carries the host-policy guard itself. */
     { "QBINDS",     1, NULL,           handle_qbinds,    0 },
     { "IPXSETUP",   1, NULL,           handle_ipxsetup,  0 },
+    /* 1.104.0. Writes the box's game configs, so it carries the
+     * reconfigures_host flag; its own guard also refuses a modern host. */
+    { "FAVAPPLY",   1, NULL,           handle_favapply,  1 },
     { "PROMPT_PUSH",1, NULL,            handle_prompt_push, 0 },
     { "PROMPT_POP", 0, handle_prompt_pop, NULL, 0 },
     { "PROMPT_WAIT",1, NULL,            handle_prompt_wait, 0 },

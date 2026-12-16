@@ -83,6 +83,26 @@ CREATE TABLE IF NOT EXISTS favorites_state (
     detail       TEXT DEFAULT '',
     PRIMARY KEY (ip, game_key, dir)
 );
+
+-- What is STAGED on the box for the agent to put back at game launch
+-- (agent 1.104.0, FAVAPPLY). One row per favourites FILE:
+--   want    - the fingerprint of the bytes staged in `payload`
+--   accepts - the fingerprints of the states we are willing to REPLACE: the
+--             file as each render saw it, newest first. The library's own copy
+--             is in there, which is what makes a GAMESYNC revert repairable;
+--             anything NOT in the list is somebody's edit and is left alone.
+-- A fingerprint is `<length>:<crc32 hex>` - see agent/shared/favapply.h for
+-- why that, and not a cryptographic hash.
+CREATE TABLE IF NOT EXISTS favorites_staged (
+    ip        TEXT NOT NULL,
+    target    TEXT NOT NULL,
+    gamedir   TEXT DEFAULT '',
+    payload   TEXT DEFAULT '',
+    want      TEXT DEFAULT '',
+    accepts   TEXT DEFAULT '',
+    staged_at TEXT,
+    PRIMARY KEY (ip, target)
+);
 """
 
 
@@ -383,3 +403,37 @@ def record_applied(con, ip, game_key, dir_, h, detail=""):
         " applied_hash=excluded.applied_hash, applied_at=excluded.applied_at,"
         " detail=excluded.detail",
         (ip, game_key, dir_, h, now(), detail))
+
+
+# --- staged favourites (what the agent puts back at game launch) -------------
+
+MAX_ACCEPT = 8
+
+
+def staged_row(con, ip, target):
+    """The staged entry for one favourites file, or None."""
+    return con.execute(
+        "SELECT * FROM favorites_staged WHERE ip=? AND target=?",
+        (ip, target)).fetchone()
+
+
+def record_staged(con, ip, target, gamedir, payload, want, accepts):
+    """`accepts` is a list of fingerprints, newest first; it is capped here."""
+    acc = []
+    for a in accepts:
+        if a and a != want and a not in acc:
+            acc.append(a)
+    con.execute(
+        "INSERT INTO favorites_staged(ip,target,gamedir,payload,want,accepts,"
+        "staged_at) VALUES(?,?,?,?,?,?,?)"
+        " ON CONFLICT(ip,target) DO UPDATE SET gamedir=excluded.gamedir,"
+        " payload=excluded.payload, want=excluded.want,"
+        " accepts=excluded.accepts, staged_at=excluded.staged_at",
+        (ip, target, gamedir, payload, want, ",".join(acc[:MAX_ACCEPT]), now()))
+    con.commit()
+    return acc[:MAX_ACCEPT]
+
+
+def staged_for(con, ip):
+    return list(con.execute(
+        "SELECT * FROM favorites_staged WHERE ip=? ORDER BY target", (ip,)))

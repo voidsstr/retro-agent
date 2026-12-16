@@ -271,6 +271,69 @@ one file for every mod. `sync.push_servercache` writes it:
   sees `%APPDATA%\Quake3\servercache.dat`, so there Team Arena's Favorites
   stay empty (harmless; no LCD box takes that path).
 
+## The agent puts them back at GAME LAUNCH (agent 1.104.0)
+
+**A push every five minutes is not the same as favourites being there when
+somebody presses play**, and three ordinary things undo it:
+
+* **GAMESYNC copies the library's own `autoexec.cfg` / `UT2004.ini` back over
+  ours** whenever the staged file changes - measured on `.171`, where the list
+  went back to the three servers the library ships at 00:54 - and the host only
+  notices at its next pass.
+* **The host refuses to write while the game is running** (`busy_why`), because
+  UE1/UE2 rewrite their ini from memory on exit. A player who quits and
+  relaunches inside one pass reads a file that was never updated.
+* **A box that was off all day gets its first push up to five minutes after it
+  boots.** The fleet is powered on demand, so "the player launches a game in
+  the first minute" is the normal case, not an edge.
+
+So each finished file is also **staged on the box**, and every staged title's
+`FLEETRES.BAT` has the agent apply it **before the engine starts** - an engine
+reads its config once at startup, so applying on "the process appeared" is a
+race the agent loses.
+
+    C:\RETRO_AGENT\FAVS\FAVS.TXT      gamedir  target  payload  want  accepts
+    C:\RETRO_AGENT\FAVS\<name>.fav    the finished bytes for one target
+    C:\RETRO_AGENT\FAVS\FAVAPPLY.CMD  what FLEETRES.BAT calls
+
+**The agent does not merge, and that is the whole safety argument.** Merging is
+per-engine (a BEGIN/END block in a Quake cfg, a section rewrite in an Unreal
+ini, a vdf tree, a binary servercache record) and a second copy of that logic in
+C would drift from `favorites.py` and start destroying people's tuning. Instead
+the host stages the finished bytes plus the **fingerprints it is willing to
+replace**: the file as each pass saw it, newest first, the library's own copy
+among them - which is what makes a GAMESYNC revert repairable.
+
+| the file on disk | the agent |
+|---|---|
+| our staged bytes | settled - writes nothing |
+| a state we wrote, or merged from | restores the staged bytes |
+| **anything else** | **leaves it alone** - the host re-renders on its next pass |
+| not there at all | leaves it alone - the host creates files, a launcher never does |
+
+A fingerprint is `<length>:<crc32>`, not a cryptographic hash: it is only ever
+compared against a handful of values we recorded ourselves, and the agent
+already carries a CRC-32 while it carries no SHA. `tests/python/test_favapply_staging.py`
+**compiles `agent/shared/favapply.h`** and checks the host's fingerprint and
+index format against the agent's own C, so the two can never disagree about
+what a staged line means.
+
+Two traps that are load-bearing, not tidiness:
+
+* **FLEETRES.BAT calls `FAVAPPLY.CMD`, never the agent.** An agent older than
+  1.104.0 ignores `-fav`, and on a box whose agent is not running it would then
+  start a **full agent in the launcher's console and never return the game**.
+  The host writes `FAVAPPLY.CMD` only for a box that answered `FAVAPPLY`, and
+  deletes it from one that did not, so the file's absence is the version check.
+* **`-fav` is handled in `main()` ABOVE the single-instance mutex.** The serving
+  agent holds that mutex, so a launcher's second process would take the
+  "another retro_agent is already running" branch, exit having done nothing,
+  and report success to the launcher.
+
+On demand: `FAVAPPLY` applies every staged target on the box, `FAVAPPLY <dir>`
+only the ones belonging to that folder, and either answers with the counts
+(`restored` / `settled` / `foreign` / `no_target` / `failed`) rather than `OK`.
+
 ## A service, not a timer
 
 It used to be a `oneshot` behind `retro-gameindex.timer`. That met the

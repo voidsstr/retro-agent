@@ -158,6 +158,8 @@ static int cmd_is_longpoll(const char *buf, DWORD len)
 /* Held for the process lifetime so a second copy of the agent refuses to
  * start rather than racing this one for the ports. */
 static HANDLE g_instance_mutex = NULL;
+static int  g_fav_mode = 0;      /* -fav: apply staged favourites and exit */
+static char g_fav_dir[260] = "";
 #define AGENT_INSTANCE_MUTEX "RetroAgentSingleInstance"
 
 static client_slot_t g_clients[MAX_CLIENTS];
@@ -1626,7 +1628,31 @@ int main(int argc, char *argv[])
             g_client_mode = MODE_MULTIPLEX;
         } else if (strcmp(argv[i], "-1") == 0) {
             g_client_mode = MODE_SINGLE;
+        } else if (strcmp(argv[i], "-fav") == 0) {
+            g_fav_mode = 1;
+            if (i + 1 < argc && argv[i + 1][0] != '-')
+                safe_strncpy(g_fav_dir, argv[++i], sizeof(g_fav_dir));
         }
+    }
+
+    /*
+     * `-fav [dir]`: put the box's staged game-server favourites back into the
+     * game's config and exit. A staged launcher's FLEETRES.BAT runs this
+     * before starting the game, because an engine reads its config once at
+     * startup (favapply.c, agent/shared/favapply.h).
+     *
+     * IT MUST BE HANDLED HERE, ABOVE THE SINGLE-INSTANCE MUTEX. The serving
+     * agent already holds that mutex, so a second retro_agent.exe started by
+     * a launcher takes the "another retro_agent is already running" branch and
+     * exits having done nothing - while returning to the launcher exactly like
+     * a success. This mode serves no port and starts no thread, so it has no
+     * business competing for the mutex in the first place.
+     */
+    if (g_fav_mode) {
+        log_init(g_logfile[0] ? g_logfile : NULL);
+        favapply_cli(g_fav_dir);
+        log_shutdown();
+        return 0;
     }
 
     /* Bring logging up as the very first thing (file logging is on by

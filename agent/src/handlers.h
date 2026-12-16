@@ -54,6 +54,16 @@ int  qbinds_startup(void);
 int  qbinds_apply_title(const char *dst_dir, const char *title, int *not_executed);
 void handle_qbinds(SOCKET sock, const char *args);
 
+/* favapply.c (1.104.0) - FAVAPPLY [dir]: put the box's STAGED game-server
+ * favourites back into the game's own config, at game launch. The host stages
+ * them (scripts/gameindex/sync.py); the agent only ever replaces a file whose
+ * fingerprint the host recorded, and leaves anything else alone
+ * (agent/shared/favapply.h). favapply_cli() is the `-fav [dir]` mode a staged
+ * launcher's FLEETRES.BAT calls - it must run BEFORE main()'s single-instance
+ * mutex. */
+void handle_favapply(SOCKET sock, const char *args);
+int  favapply_cli(const char *dir);
+
 /* ipxsetup.c (1.97.0) - install the IPX/SPX protocol: NWLink through INetCfg
  * on Windows 2000/XP, the Win98 SE registry template + VxD payload on 9x
  * (gated by IpxSetup9xTemplateOk=1). IPXSETUP [status] reports; IPXSETUP apply
