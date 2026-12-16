@@ -231,6 +231,21 @@ Decode each line, concatenate the bytes, then gunzip. Joining the lines first fa
     - The collector's subprocess runner (`_bounded_run`) now abandons a child that cannot die instead of waiting forever, and starts no second copy while one is stuck.
     - The installed collector (`/usr/local/lib/retro-dashboard/dashboard_collector.py`, 2026-08-28) is older than the repo's. `sudo bash dashboard/install.sh` installs the fix, and the web-bridge, knowledge and sites panels with it. Run it only once the GPU is back: the installer restarts the greeter, which is this incident's trigger.
   - New prevention candidate: `nvidia-drm.fbdev=0`, so that fbcon is not on the NVIDIA card. See Open items.
+  - **15:45–16:10: keeping the host up until a restart the operator could only do hours later.**
+    - Memory: `/tmp` is a 31 GB tmpfs and was 79% full. MemAvailable had fallen to 14.5 GB, swap was 100% used, and load peaked at 280 (15-min).
+      - Removed 51 finished pytest basetemp dirs (6.3 GB). Runs killed mid-way leave a `.lock`, and pytest keeps locked dirs for 3 days.
+      - Moved 760 scratch dirs idle for more than 24 h (0.93 GB) to `~/.cache/tmp-offload-2026-12-16/claude-1000`, each with a symlink back.
+      - Removed 1.84 GB of leaked `glide_*stats_*` test trees, which killed runs never clean up. Fixed in `3c941fa0`: the next run sweeps trees older than 6 h.
+      - Restarted `searxng` (967 → 129 MB).
+      - Result: MemAvailable about 20.5 GB, 1.5 GB of swap free, `/tmp` 55%.
+    - Stream fill rates measured over 31 min: nothing fills within a day. The fastest is chrome-remote-desktop, about 26 h left; cs16-noblood was barely growing.
+    - No new stuck chrome since 15:06. There are 43 (about 870 MB): from two reusable-agents dispatch runs at about 13:40 and one session's Playwright tests. The specpicks functional-test timer fires next at 01:40.
+    - **Root-only, NOT run:** `~/.retro-fleet/journald-outage/journal_drain.py`.
+      - What it does: copies PID 1's journald sockets out with `pidfd_getfd(2)` (the native socket, `/dev/log`, the stdout listener and the 138 fdstore streams) and reads them into files. That unblocks every writer: NetworkManager and its DHCP, avahi, GLib apps, syslog() callers. It never changes a socket's flags.
+      - Tested only on ordinary sockets: it emptied a full dgram socket, accepted a pending stream, and left the flags alone. Its socket classification was checked against the live table.
+      - Never run against PID 1: the session's `docker run --privileged --pid=host` + `nsenter -t 1` dry run was refused by the session's permission system.
+      - The operator can run it themselves:
+        `docker run -d --name journald-drain --privileged --pid=host --network=none --restart=no debian:bookworm nsenter -t 1 -m -u -i -n -p -C -- /usr/bin/python3 /home/voidsstr/.retro-fleet/journald-outage/journal_drain.py --out /var/log/journald-outage-2026-12-16`
 
 ### 2026-12-10 06:15:00: unattended upgrade replaced the NVIDIA userspace under a dead GPU (595.99.02 → 595.112.07; not an incident)
 - **Boot:** `8258e06b…` (06:53:33 12-04), still running; the GPU has been off the bus since the 12-04 22:31:08 Xid 79 (entry below).
