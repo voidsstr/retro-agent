@@ -31,7 +31,17 @@
  *    start at 1 does not dereference the missing level 0 (run in a child
  *    process: 0.1.93 died of SIGSEGV there);
  *  - audit finding: a DOT3-state change made by a cube bind raises the
- *    texture setup itself in fxCheckIsInHardware (0.1.93 left it unset).
+ *    texture setup itself in fxCheckIsInHardware (0.1.93 left it unset) -
+ *    also for a face draw whose faces are already in step, where nothing
+ *    else raises it;
+ *  - a PALETTED cube (GL_COLOR_INDEX8): its hidden faces hold what a 2D
+ *    texture of the same call holds but carry no palette, so a face draw is
+ *    refused with the shared palette off (fork 21ecaae, fxcf_palette_ok) and
+ *    allowed with it on.
+ *
+ * Builds against an older fork too (the counters and the palette reason are
+ * defined here when the fork lacks them), so the same program shows which
+ * checks the earlier code fails: 16 on 78d7cc3, 1 on 6639574.
  *
  * Prints one "ok"/"FAIL" line per check and exits non-zero on any FAIL.
  */
