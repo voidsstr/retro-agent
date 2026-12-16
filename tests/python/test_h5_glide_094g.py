@@ -454,6 +454,141 @@ def test_every_tracks_code_is_in_the_build_it_belongs_to():
             assert (s in img) == (kind == "asm"), (dll, kind, s)
 
 
+# ---- (g) the asm-vs-C A/B of the 094g pair: the asm track's run_ab.sh, pointed here -------------
+RUN_094G = EVID / "run_ab_094g.sh"
+FAKE_PY = r'''#!/bin/bash
+# stub interpreter: record the call and the arms the A/B was handed, answer 0
+echo "$* || GLIDE=$V56K_CLEANROOM_GLIDE ASM=$AB_ASM_DLL CMD5=$AB_C_MD5" >> "$FAKE_LOG"
+exit 0
+'''
+
+
+def _ab_module():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("ab_check_094g", ASM_EVID / "ab_check.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def _pair():
+    c = sorted(EVID.glob("glide3x_h5_094g_c_*.dll"))
+    x = sorted(EVID.glob("glide3x_h5_094g_x86_*.dll"))
+    if len(c) != 1 or len(x) != 1 or not RUN_094G.is_file():
+        pytest.skip("the 094g evidence pair or run_ab_094g.sh is absent - NOT checked")
+    return c[0], x[0]
+
+
+def test_run_ab_094g_hands_the_asm_tracks_ab_this_pair(tmp_path):
+    if shutil.which("bash") is None or shutil.which("md5sum") is None:
+        pytest.skip("bash/md5sum absent - run_ab_094g.sh NOT exercised")
+    c, x = _pair()
+    stub = tmp_path / "fakepy"
+    stub.write_text(FAKE_PY)
+    stub.chmod(0o755)
+    log = tmp_path / "calls.log"
+    log.write_text("")
+    env = {k: v for k, v in __import__("os").environ.items()
+           if k not in ("SUPERVISED", "AB_C_MD5", "AB_ASM_DLL", "ASM_DLL", "C_DLL", "V56K_CLEANROOM_GLIDE")}
+    env.update({"PYTHON": str(stub), "FAKE_LOG": str(log), "OUTROOT": str(tmp_path / "out"),
+                "HOST": "192.0.2.1",                        # TEST-NET: nothing real is addressed
+                "ICD": str(c)})                             # any existing file: the stub never reads it
+    r = subprocess.run(["bash", str(RUN_094G), "quake"], cwd=str(ROOT), env=env, capture_output=True,
+                       text=True, timeout=180)
+    assert r.returncode == 0, r.stdout + r.stderr
+    calls = log.read_text().splitlines()
+    steps = [Path(l.split()[0]).name + (" " + l.split()[1] if l.split()[0].endswith("ab_check.py") else "")
+             for l in calls]
+    assert steps == ["ab_check.py commands", "ab_check.py preflight", "v56k_aa_round.py", "ab_check.py post",
+                     "ab_check.py report", "icdprof.py", "icdprof.py", "v56k_shots.py", "v56k_shots.py",
+                     "ab_check.py post", "ab_check.py report"], steps
+    md5c = hashlib.md5(c.read_bytes()).hexdigest()
+    for l in calls:                         # every step was handed THIS pair
+        assert f"GLIDE={x} " in l and f"ASM={x} " in l and l.endswith(f"CMD5={md5c}"), l
+    prof = [l for l in calls if "icdprof.py" in l]
+    assert f"--dll glide3x.dll={c} " in prof[0] and f"--dll glide3x.dll={x} " in prof[1], prof
+    assert "--cfg 5" in calls[2] and "cells_ab_quake.json" in calls[2]
+    assert (tmp_path / "out" / "ab_quake" / "STAGE_OK").is_file()
+    assert f"C arm system32 = {c.name}" in r.stdout
+
+
+def test_run_ab_094g_refuses_a_pair_that_is_not_the_one_described(tmp_path):
+    if shutil.which("bash") is None or shutil.which("md5sum") is None:
+        pytest.skip("bash/md5sum absent - run_ab_094g.sh NOT exercised")
+    _pair()
+    text = RUN_094G.read_text()
+    assert 'md5sum -c --quiet MD5SUMS' in text.split("exec bash")[0], "the pair is checked before the A/B"
+    assert "export C_DLL=$PWD/$C ASM_DLL=$PWD/$X" in text and "export AB_C_MD5=" in text
+
+
+def test_ab_check_demands_the_094g_c_build_in_system32_when_told_to(monkeypatch, tmp_path):
+    """AB_C_MD5 makes the C arm's system32 Glide the 094g C build: the deployed 0fa2da0a
+    (or anything else) there is refused - the A/B would measure the wrong pair"""
+    c, x = _pair()
+    ab = _ab_module()
+    monkeypatch.delenv("AB_C_MD5", raising=False)
+    monkeypatch.delenv("AB_ASM_DLL", raising=False)
+    assert ab.c_md5() == ab.DEPLOYED_C_MD5 and ab.asm_dll() == ab.ASM_DLL
+    assert ab.c_arm_name() == "the deployed C build"
+    md5c = hashlib.md5(c.read_bytes()).hexdigest()
+    monkeypatch.setenv("AB_C_MD5", md5c.upper())
+    monkeypatch.setenv("AB_ASM_DLL", str(x))
+    assert ab.c_md5() == md5c and ab.asm_dll() == x
+    # report: each row's glide3x_md5 is its arm's - here the 094g pair's
+    cells = [("q3_c", "quake3:retrogl", "640x480", 32, []), ("q3_x86", "quake3:allours", "640x480", 32, [])]
+    md5x = hashlib.md5(x.read_bytes()).hexdigest()
+    good = {"q3_c": [md5c], "q3_x86": [md5x]}
+    _, problems, _ = ab.analyze(cells, {"q3_c": 100.0, "q3_x86": 101.0}, good, md5x)
+    assert not [p for p in problems if "glide3x_md5" in p], problems
+    old = {"q3_c": [ab.DEPLOYED_C_MD5], "q3_x86": [md5x]}
+    _, problems, _ = ab.analyze(cells, {"q3_c": 100.0, "q3_x86": 101.0}, old, md5x)
+    assert any("q3_c" in p and md5c in p and "the C arm's build (AB_C_MD5)" in p for p in problems), problems
+
+
+# ---- (h) the rounds' cells files -----------------------------------------------------------------
+def _round_tool():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("v56k_aa_round_094g", ROOT / "scripts/benchmarks/v56k_aa_round.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def _envs(cell):
+    extra = list(cell[4])
+    return [extra[i + 1] for i, a in enumerate(extra[:-1]) if a == "--env"]
+
+
+def test_the_rounds_cells_load_and_switch_only_where_they_say():
+    files = [EVID / n for n in ("cells_094g_off.json", "cells_094g_osd.json", "cells_094g_aa.json")]
+    if not all(f.is_file() for f in files):
+        pytest.skip("the 094g cells files are absent - NOT checked")
+    rt = _round_tool()
+    off, osd, aa = (rt.load_cells(f) for f in files)      # the round's own loader: warm-up first per title
+    # round 1, off = old: no Glide switch anywhere; each title's old (system32) and new (game-local
+    # 094g C) cells pair up one to one
+    for c in off:
+        assert not any(e.split("=")[0].startswith(("FX_GLIDE_OSD", "FX_GLIDE_AA", "FX_GLIDE_NO_CPU"))
+                       for e in _envs(c)), c
+    for t in ("quake3", "quake2", "doom3v5"):
+        old = [c for c in off if c[1] == f"{t}:retrogl" and not c[0].endswith("_warm")]
+        new = [c for c in off if c[1] == f"{t}:allours"]
+        assert old and len(old) == len(new), t
+        assert {(c[2], c[3]) for c in old} == {(c[2], c[3]) for c in new}, t
+    # round 2, the overlay: system32 lanes only; FX_GLIDE_OSD exactly where the name says, every
+    # cell logging to the map log (an off cell that wrote an OSD line would show)
+    for c in osd:
+        assert c[1].endswith(":retrogl"), c
+        modes = [e.split("=", 1)[1] for e in _envs(c) if e.startswith("FX_GLIDE_OSD=")]
+        want = "fps" if "_fps" in c[0] else "full" if "_full" in c[0] else None
+        assert modes == ([want] if want else []), c
+        assert "RETRO_GLIDE_MAPLOG=C:\\RETRO_AGENT\\cr\\maplog.txt" in _envs(c), c
+    assert {c[1].split(":")[0] for c in osd if "_full" in c[0]} == {"quake3", "quake2", "doom3v5"}
+    # rounds 4-6: the round tool's own AAF cells, so control and filters run the same cells
+    assert [tuple(c[:4]) + (tuple(c[4]),) for c in aa] == \
+        [tuple(c[:4]) + (tuple(c[4]),) for c in rt.AAF_CELLS]
+
+
 # ---- (f) the evidence folder -------------------------------------------------------------------
 def test_the_evidence_folder_names_its_files():
     if not EVID.is_dir():
