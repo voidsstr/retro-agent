@@ -500,7 +500,10 @@ def cmd_lint(args):
         known = {"requirements_version", "title", "year", "notes",
                  "min_cpu_mhz", "min_ram_mb", "min_vram_mb", "disk_mb",
                  "gpu_feature_level", "cpu_features", "min_os", "max_os",
-                 "requires_capabilities", "shortcuts"}
+                 "requires_capabilities", "shortcuts",
+                 # not the gate's: GAMESYNC reads these (agent 1.103.0,
+                 # agent/shared/dxprereq.h) to install a DirectX redist
+                 "min_directx", "directx_redist"}
         for key in raw:
             if key not in known and not key.startswith("_"):
                 print(f"  {C['dim']}warn{C['off']}  {t.name}: unknown key "

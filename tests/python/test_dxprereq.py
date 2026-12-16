@@ -470,3 +470,27 @@ def test_dxsetup_really_restarts_after_unattendedcore():
     assert b"silent" not in blob.lower()
     assert b"\x68\x00\x00\x01\x40" in blob            # push 0x40010000
     assert "ExitWindowsEx" in pe_imports(exe).get("USER32.DLL", set())
+
+
+def test_gate_lint_knows_the_directx_prerequisite_keys(tmp_path, capsys):
+    """min_directx / directx_redist are GAMESYNC's (agent 1.103.0,
+    agent/shared/dxprereq.h), not the gate's - and the gate's lint called both
+    "unknown key ... (ignored by both implementations)" on every title carrying
+    one: 12 warnings on 2026-12-15, the noise that trains people to ignore a lint.
+    It must still warn on a key that nothing reads."""
+    import argparse
+    import json
+    import sys
+    sys.path.insert(0, os.path.join(REPO, "scripts"))
+    from gamegate import gamegate
+    t = tmp_path / "lib" / "HalfLife1"
+    t.mkdir(parents=True)
+    (t / "hl.exe").write_bytes(b"MZ")
+    (t / "launch.txt").write_bytes(b"hl.exe\tHalf-Life\thl.exe\r\n")
+    (t / "requires.json").write_text(json.dumps({
+        "requirements_version": 1, "title": "HalfLife1", "min_directx": "4.07.00.0700",
+        "directx_redist": "DirectX7", "min_glide_typo": 1}))
+    gamegate.cmd_lint(argparse.Namespace(library=str(tmp_path / "lib")))
+    out = capsys.readouterr().out
+    assert "'min_directx'" not in out and "'directx_redist'" not in out
+    assert "unknown key 'min_glide_typo'" in out     # a check that never fires is a lie
