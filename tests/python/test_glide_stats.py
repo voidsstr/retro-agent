@@ -134,6 +134,26 @@ def _live_tree():
     return None
 
 
+def _sweep_stale(prefix, root=None, max_age_h=6):
+    """Remove this prefix's trees left by earlier runs that were KILLED (atexit
+    never runs on SIGKILL; /tmp is tmpfs, i.e. RAM - 2026-12-16 found 48 leaked
+    28 MB trees here and in test_glide_pixstats.py). Own uid, older than any
+    test run, never a symlink. Returns the count. Same rule as test_glide_pixstats."""
+    import time
+    root = Path(root or tempfile.gettempdir())
+    cutoff, n = time.time() - max_age_h * 3600, 0
+    for p in root.glob(prefix + "*"):
+        try:
+            st = p.lstat()
+            if p.is_dir() and not p.is_symlink() and st.st_uid == os.getuid() \
+                    and st.st_mtime < cutoff:
+                shutil.rmtree(p, ignore_errors=True)
+                n += 1
+        except OSError:
+            continue
+    return n
+
+
 @functools.lru_cache(maxsize=None)
 def _patched_tree():
     """base (from any clone's object store) + the vendored patch, in a temp dir."""
@@ -141,6 +161,7 @@ def _patched_tree():
     for c in _clones():
         if not _has_commit(c, base):
             continue
+        _sweep_stale("glide_stats_tree_")      # trees of earlier runs that were killed
         tmp = Path(tempfile.mkdtemp(prefix="glide_stats_tree_"))
         atexit.register(shutil.rmtree, tmp, True)
         arch = subprocess.run([GIT, "-C", str(c), "archive", "--format=tar", base,
@@ -854,3 +875,36 @@ def test_gstats_o_imports_nothing_the_dll_did_not(stubdir, tmp_path):
     assert und <= ALLOWED_UNDEFINED, sorted(und - ALLOWED_UNDEFINED)
     # no C runtime file I/O: the DLL_PROCESS_DETACH write takes no CRT lock
     assert not und & {"_fopen", "_fwrite", "_fclose", "_fprintf", "_fflush"}, sorted(und)
+
+
+def test_a_killed_runs_tree_is_swept_and_a_live_one_is_not(tmp_path):
+    """2026-12-16: every suite run killed by `timeout -s KILL` left its 28 MB
+    tree in tmpfs /tmp, because atexit does not run on SIGKILL - 48 had piled up
+    (1.4 GB of RAM) while swap was full. The next run now removes trees older
+    than any run; a fresh tree (a concurrent run's), another prefix and a
+    symlink are left alone."""
+    import time
+    old = tmp_path / "glide_stats_tree_killedrun"
+    fresh = tmp_path / "glide_stats_tree_liverun"
+    other = tmp_path / "glide_pixstats_base_x"
+    for d in (old, fresh, other):
+        (d / "glide3x").mkdir(parents=True)
+    link = tmp_path / "glide_stats_tree_link"
+    link.symlink_to(old)
+    ago = time.time() - 7 * 3600
+    for d in (old, other):
+        os.utime(d, (ago, ago))
+    os.utime(link, (ago, ago), follow_symlinks=False)
+    assert _sweep_stale("glide_stats_tree_", root=tmp_path) == 1
+    assert not old.exists() and fresh.is_dir() and other.is_dir()
+    assert link.is_symlink()
+    # the old behaviour - nothing swept - is what filled /tmp
+    assert _sweep_stale("glide_stats_tree_", root=tmp_path) == 0
+
+
+def test_every_tree_maker_sweeps_first():
+    """Both files make 28 MB trees; each maker must sweep its prefix first."""
+    me = Path(__file__).read_text()
+    pix = (Path(__file__).parent / "test_glide_pixstats.py").read_text()
+    assert '_sweep_stale("glide_stats_tree_")' in me
+    assert "def _tmpdir(prefix):\n    _sweep_stale(prefix)" in pix

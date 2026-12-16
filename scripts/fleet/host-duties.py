@@ -140,12 +140,35 @@ def _systemctl(user, *args):
         return "ERROR:%s" % type(e).__name__
 
 
+# What `systemctl is-active` / `is-enabled` themselves print. Anything else -
+# _systemctl's "ERROR:TimeoutExpired", a "Failed to connect to bus" line,
+# "Transport endpoint is not connected", nothing at all - means the manager could
+# not be ASKED. That is "unknown", never "down": on 2026-12-16 the user manager
+# stalled 10-40 s per call (journald was dead, so every log line it wrote waited
+# out a 10 s send timeout) and this check printed five healthy services, the
+# chat brain among them, as DOWN.
+IS_ACTIVE_WORDS = {"active", "reloading", "inactive", "failed", "activating",
+                   "deactivating", "maintenance", "refreshing", "unknown",
+                   "not-found"}
+IS_ENABLED_WORDS = {"enabled", "enabled-runtime", "linked", "linked-runtime",
+                    "alias", "masked", "masked-runtime", "static", "indirect",
+                    "disabled", "generated", "transient", "bad", "not-found"}
+
+
 def check_unit(unit, user, name, why):
     active = _systemctl(user, "is-active", unit)
     enabled = _systemctl(user, "is-enabled", unit)
     row = {"unit": unit, "name": name, "why": why,
            "manager": "systemd --user" if user else "systemd (system)",
            "active": active, "enabled": enabled}
+    if active not in IS_ACTIVE_WORDS or enabled not in IS_ENABLED_WORDS:
+        bad = active if active not in IS_ACTIVE_WORDS else enabled
+        row.update(state="unknown",
+                   active=active if active in IS_ACTIVE_WORDS else "?",
+                   enabled=enabled if enabled in IS_ENABLED_WORDS else "?",
+                   detail="could not ask %s: %s" % (
+                       row["manager"], (bad or "no answer").splitlines()[0][:80]))
+        return row
     if enabled in ("not-found",) and active in ("inactive", "unknown", "not-found"):
         row["state"] = "absent" if unit in NEVER_INSTALLED_HERE else "missing"
     elif active != "active":
@@ -529,6 +552,8 @@ def main():
                    "%s/%s" % (r.get("active"), r.get("enabled")), r["why"]))
             if r["state"] == "absent":
                 print("             never installed on this host - not a fault")
+            if r["state"] == "unknown" and r.get("detail"):
+                print("             %s - not counted as a fault" % r["detail"])
             if r["state"] == "wont-survive-reboot":
                 print("             RUNNING BUT NOT ENABLED - it will not come back")
         print()

@@ -492,7 +492,7 @@ def test_unit_states_marks_a_missing_unit_absent_not_failed(dc, monkeypatch):
                   "ActiveState=inactive\nSubState=dead\nLoadState=not-found\n"
                   "UnitFileState=\nResult=success\nNRestarts=0\n"
                   "ExecMainStartTimestampMonotonic=0\n")
-    monkeypatch.setattr(dc.subprocess, "run", lambda *a, **k: Res())
+    monkeypatch.setattr(dc, "_bounded_run", lambda cmd, timeout, env=None: (0, Res.stdout))
     out = dc.unit_states(["there", "missing"], "system")
     assert out["there"]["state"] == "active"
     assert out["there"]["restarts"] == 2
@@ -502,9 +502,112 @@ def test_unit_states_marks_a_missing_unit_absent_not_failed(dc, monkeypatch):
 def test_unit_states_degrades_when_systemctl_cannot_run(dc, monkeypatch):
     def boom(*a, **k):
         raise OSError("no systemctl")
-    monkeypatch.setattr(dc.subprocess, "run", boom)
+    monkeypatch.setattr(dc.subprocess, "Popen", boom)
     out = dc.unit_states(["a", "b"], "user")
     assert out == {"a": {"state": "unknown"}, "b": {"state": "unknown"}}
+
+
+# ------------------------------------------------- a child that cannot die
+#
+# 2026-12-16 12:43: a `pgrep` the collector started blocked in the kernel behind
+# a console lock that a wedged systemd-logind held (GPU off the bus;
+# docs/host-issues-log.md, signature 2). Killing a process in uninterruptible
+# sleep does nothing until it wakes, and subprocess.run() follows its kill with a
+# wait() that has NO timeout - so the collector, and the status wall, froze for
+# good. These tests stand a fake child in for that pgrep.
+
+class _WaitedForever(BaseException):
+    """Raised by the fake child's untimed wait(). A BaseException, so a broad
+    `except Exception` cannot swallow it and hide the hang."""
+
+
+def _stuck_popen_factory(spawned, exited):
+    class StuckChild:
+        """communicate() overruns; kill() is ignored (D state); an untimed
+        wait() is the old freeze. poll() reports it gone only once exited[0]."""
+        def __init__(self, cmd, **kw):
+            spawned.append(list(cmd))
+            self.stdout = self
+            self.returncode = None
+
+        def communicate(self, input=None, timeout=None):
+            raise dc_subprocess.TimeoutExpired("fake", timeout)
+
+        def kill(self):
+            pass
+
+        def wait(self, timeout=None):
+            if timeout is None:
+                raise _WaitedForever("untimed wait() on a child that cannot die")
+            raise dc_subprocess.TimeoutExpired("fake", timeout)
+
+        def poll(self):
+            return 0 if exited[0] else None
+
+        def close(self):
+            pass
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            self.wait()
+    return StuckChild
+
+
+import subprocess as dc_subprocess  # noqa: E402  (the fake raises its exceptions)
+
+
+def test_a_child_that_cannot_die_is_abandoned_not_awaited(dc, monkeypatch):
+    spawned, exited = [], [False]
+    monkeypatch.setattr(dc, "_STUCK", {})
+    monkeypatch.setattr(dc.subprocess, "Popen", _stuck_popen_factory(spawned, exited))
+
+    # The old runner: subprocess.run() kills the child, then waits with no limit.
+    with pytest.raises(_WaitedForever):
+        dc.subprocess.run(["pgrep", "-af", "x"], capture_output=True, text=True, timeout=0.01)
+
+    spawned.clear()
+    assert dc._bounded_run(["pgrep", "-af", "x"], 0.01) == (None, "")
+    assert dc._run(["pgrep", "-x", "y"], timeout=0.01) == ""
+    # While the first pgrep is still stuck, no second one is started: a long
+    # wedge costs one stuck process per command name, not one per pass.
+    assert spawned == [["pgrep", "-af", "x"]]
+    # Another command is not held back by pgrep's stuck child.
+    assert dc._bounded_run(["ss", "-ulnH"], 0.01) == (None, "")
+    assert spawned[-1] == ["ss", "-ulnH"]
+    # Once the stuck child finally exits, the command is tried again.
+    exited[0] = True
+    dc._bounded_run(["pgrep", "-af", "x"], 0.01)
+    assert spawned.count(["pgrep", "-af", "x"]) == 2
+
+
+def test_bounded_run_returns_output_and_kills_an_overrun(dc, monkeypatch):
+    import time as _time
+    monkeypatch.setattr(dc, "_STUCK", {})
+    assert dc._bounded_run(["sh", "-c", "echo hi; exit 3"], 5) == (3, "hi\n")
+    t0 = _time.monotonic()
+    assert dc._bounded_run(["sleep", "30"], 0.2) == (None, "")
+    assert _time.monotonic() - t0 < 5, "an overrunning child must not hold the collector"
+    assert dc._bounded_run(["/nonexistent/binary"], 1) == (None, "")
+
+
+def test_remote_panel_says_unknown_when_pgrep_cannot_answer(dc, monkeypatch):
+    """A pgrep that overran or is stuck must read "unknown" - never "off", which
+    tells the operator nobody is connected when nobody could look."""
+    def fake(cmd, timeout, env=None):
+        return (None, "") if cmd[0] == "pgrep" else (0, "")
+    monkeypatch.setattr(dc, "_bounded_run", fake)
+    out = dc.collect_remote()
+    assert out["crd"] == {"state": "unknown"}
+    assert out["rdp"] == {"state": "unknown"}
+
+    def quiet(cmd, timeout, env=None):
+        return (1, "") if cmd[0] == "pgrep" else (0, "")   # pgrep: no match
+    monkeypatch.setattr(dc, "_bounded_run", quiet)
+    out = dc.collect_remote()
+    assert out["crd"] == {"state": "off"}
+    assert out["rdp"] == {"state": "off"}
 
 
 def test_user_scope_reaches_the_fleet_users_manager_when_root(dc, monkeypatch):

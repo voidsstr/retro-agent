@@ -1,0 +1,50 @@
+[14:53:59] connected: OK NSC-C575328353D Win5.1  ->  scripts/benchmarks/gpu-ab/NSC-C575328353D/9400gt_20261216-145359
+[14:54:00] GPU: {'gpu': 'NVIDIA GeForce 9400 GT', 'pci': '0x10DE:0x0641', 'hardware_id': 'PCI\\VEN_10DE&DEV_0641&SUBSYS_C9453842&REV_A1', 'driver': '6.14.12.7061', 'driver_date': '4-7-2011', 'vram_mb': 1024, 'desktop': '1920x1080x32@60', 'cpu': 'Intel(R) Xeon(R) CPU 2666 MHz', 'ram_mb': 3069}
+[14:54:02]   PROCKILL 6396: Cannot open process 6396: error 5
+[14:54:10]   AI_DISABLE: OK AI engine disabled and stopped
+[14:54:10]   net stop wuauserv: The Automatic Updates service is stopping. The Automatic Updates service was stopped successfully.
+[14:54:10]   killed wmiprvse.exe pid 6396: False
+[14:54:10]   processes: System, [System Process], alg.exe, csrss.exe, explorer.exe, lsass.exe, retro_agent.exe, services.exe, smss.exe, spoolsv.exe, svchost.exe, t
+[14:54:10]   idle CPU after quiesce: 0.0%
+[14:54:19] === UT2003 2225 - built-in flyby DM-Antalus, MaxDetail.ini [max]  idle CPU 0.0%
+[14:54:48]   warm-up: ok fps=[118.276825] 24.4s 
+[14:55:21]   run 1: ok fps=[118.263855] 24.4s 
+[14:55:54]   run 2: ok fps=[118.270966] 24.4s 
+[14:56:27]   run 3: ok fps=[118.271561] 24.4s 
+[14:56:33]   removed 12 file(s) the run created: ut2003-2026-12-16-14-56-22.log, ut2003-2026-12-16-14-55-49.log, ut2003-2026-12-16-14-55-16.log, ut2003-2026-12-16-14-54-43.log, stats-2026-12-16-14-56-22.csv, stats-2026-12-16-14-55-49.csv
+[14:56:41] === Halo PC - built-in -timedemo [profile]  idle CPU 0.0%
+[14:58:25]   warm-up: ok fps=[49.72] 96.5s 
+[15:00:11]   run 1: ok fps=[50.23] 98.0s 
+[15:01:57]   run 2: ok fps=[50.06] 98.0s 
+[15:03:43]   run 3: ok fps=[50.19] 98.0s 
+[15:03:55] === Quake III Arena 1.32c - demo four [high]  idle CPU 0.0%
+[15:04:12]   warm-up: ok fps=[187.9] 12.2s 
+[15:04:33]   run 1: ok fps=[188.1] 12.2s 
+[15:04:53]   run 2: ok fps=[188.3] 12.2s 
+[15:05:08]   link dropped during PROCLIST (IncompleteReadError); reconnecting
+[15:05:13]   run 3: ok fps=[188.2] 12.0s 
+[15:05:26] === DOOM 3 1.3.1 - timedemo demo1 usecache, High Quality [high]  idle CPU 0.2%
+[15:06:48]   warm-up: ok fps=[36.5] 74.3s 
+[15:08:14]   run 1: ok fps=[36.5] 74.2s 
+[15:09:43]   run 2: ok fps=[36.5] 77.9s 
+[15:11:12]   run 3: ok fps=[36.5] 77.8s 
+[15:11:25] === DOOM 3 1.3.1 - timedemo demo1 usecache, High Quality [high_4xaa]  idle CPU 0.0%
+[15:13:43]   warm-up: ok fps=[20.0] 130.2s 
+[15:16:01]   run 1: ok fps=[20.0] 127.0s 
+[15:18:18]   run 2: ok fps=[20.0] 124.1s 
+[15:20:32]   run 3: ok fps=[20.0] 123.4s 
+
+# 9400gt on NSC-C575328353D (192.168.4.138) - 20261216-145359
+
+- GPU: NVIDIA GeForce 9400 GT | driver 6.14.12.7061 | VRAM 1024 MB
+- resolution 1920x1080, vsync off, 1 warm-up + 3 timed launch(es) per setting; median shown
+- script 4c085cbe recipes 55f53e08e41c
+
+| title | setting | median fps | min - max | n | spread | warm-up fps | idle CPU | status |
+|---|---|---:|---|---:|---:|---:|---:|---|
+| UT2003 2225 - built-in flyby DM-Antalus, MaxDetail.ini | max | **118.3** | 118.263855 - 118.271561 | 3 | 0.0% | 118.276825 | 0.0% | ok |
+| Halo PC - built-in -timedemo | profile | **50.2** | 50.06 - 50.23 | 3 | 0.3% | 49.72 | 0.0% | ok |
+| Quake III Arena 1.32c - demo four | high | **188.2** | 188.1 - 188.3 | 3 | 0.1% | 187.9 | 0.0% | ok |
+| DOOM 3 1.3.1 - timedemo demo1 usecache, High Quality | high | **36.5** | 36.5 - 36.5 | 3 | 0.0% | 36.5 | 0.2% | ok |
+| DOOM 3 1.3.1 - timedemo demo1 usecache, High Quality | high_4xaa | **20.0** | 20.0 - 20.0 | 3 | 0.0% | 20.0 | 0.0% | ok |
+

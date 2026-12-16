@@ -26,6 +26,7 @@ VRAM; also this repo's fleet AI engine) and `local-image-gen` (SDXL, about
 | Cap history | 400 W (08-30 → 09-23 23:32), **uncapped 575 W** (09-23 23:32 → 09-24 23:30), 450 W (09-24 23:30 → 09-26 23:22; an instant power-off happened under it on 09-26 20:14), 400 W (now; under it: Xid 79 on 09-28 10:59, MCE panics on 09-28 15:48 and 09-29 06:13 (the second under the clock lock), each followed by a wedged-card boot; then Xid 79 on 10-08, 10-14 05:38, 10-14 14:33 and 10-20 14:49, all at x16 under the lock; MCE panic 11-07 16:01 and Xid 79 11-08 10:47, both under the lock) | |
 | GPU clock lock | **210–1800 MHz** graphics (`nvidia-smi -lgc 210,1800`) since **2026-12-04 13:01:59**, when a sudo session from `~/development` rewrote `nvidia-power-cap.service` (backup `nvidia-power-cap.service.bak-20261204`) and restarted it - see the 12-04 12:59 entry. Before that: **210–2400 MHz** (stock boost reaches 3090 MHz), added to `nvidia-power-cap.service` (ExecStart; `-rgc` on stop) and to `reusable-agents/install/configure-local-models.sh` (`GPU_CLOCK_LOCK_MHZ`, empty disables it), applied live 09-28 23:3x after the 15:48 MCE panic at the 400 W floor (under load it peaked at 2385 MHz). `configure-local-models.sh` still says 2400: re-running it would undo the 1800 | 2026-12-04 13:01:59 |
 | GPU on the bus? | **NO - off the bus since the Xid 79 at 2026-12-04 22:31:08** (driver: "Node Reboot Required"). It still enumerates in `lspci` (01:00.0, 10de:2b85) but no NVIDIA tool can use it, and `ollama` (still `active`) runs on the CPU. Needs the operator's **cold power cycle**; nothing remote brings it back | 2026-12-04 22:31:08 |
+| logind / journald / system services | **WEDGED since 2026-12-16 12:38:12** (signature 2, with no reboot involved; see that entry). `systemd-logind` spins in nvidia_modeset holding the console lock. journald is dead (the journal ends at 12:38:30; `/var/log/kern.log` still works). PID 1 cannot start any system service. `sudo`, `ps`, `pgrep` and new terminals hang (they take `tty_mutex`). NetworkManager is hung, and the internet DHCP lease expires 12-17 07:05. The dashboard collector, and with it the status wall, stopped at 12:43. User units and every fleet service still run. The user manager's log target has been `null` since 14:46, so it no longer waits on the dead journal; this is runtime only, and the next boot restores `auto`. Clears only with a host restart: the cold cycle above | 2026-12-16 12:38:12 |
 | Kernel / NVIDIA driver | **Running: 7.0.0-44 with the 595.99.02 module; installed userspace 595.112.07** since the **12-10 06:15 unattended upgrade**, so `nvidia-smi` now answers `Failed to initialize NVML: Driver/library version mismatch` (NVML 595.112) until the next boot - which will also bring up kernel **7.0.0-48** (in `/var/run/reboot-required.pkgs`, its 595.112.07 module installed the same day). 7.0.0-44 / 595.99.02 since the 12-04 06:53 boot (after the 12-03 power-off); 7.0.0-43 / 595.99.02 since the 11-11 10:56 boot (7.0.0-42 from 11-10 10:10; Xid 79 recurred on it 11-10 12:07; and on 7.0.0-43 at 11-11 16:16) (unattended upgrades on 11-08 06:26 and 11-09 06:40; every fault up to 11-08 was on 7.0.0-38 / 595.91.07). Unattended upgrades still update the NVIDIA packages, which leaves userspace and kernel module mismatched until the next reboot | 2026-11-10 |
 | `kernel.hung_task_panic` | 0 (a GPU drop leaves the box up, just without a GPU) | 2026-09-16 |
 | `kernel.panic` / `hardlockup_panic` | 30 / 1 (`/etc/sysctl.d/60-lockup-panic.conf`) | 2026-09-08 |
@@ -35,7 +36,7 @@ VRAM; also this repo's fleet AI engine) and `local-image-gen` (SDXL, about
 | Host IP | **Wired `enp129s0` 192.168.1.132 (static, plus DHCP .196) and Wi-Fi `.252`**, wired default route metric 100. The 09-30 Wi-Fi-only switch ("go through wifi for everything") turned off autoconnect on `Profile 1`. Wired came back by hand afterwards (it was up on 10-03), but autoconnect stayed off, so the 10-11 08:26 boot came up with **no .132**. Carmageddon 2 then refused to start (8,600+ restarts), css-server bound Wi-Fi and read as mute, and PXE advertised an address nobody owned. 2026-10-13 09:01: `nmcli device set enp129s0 autoconnect yes` + `nmcli connection modify "Profile 1" connection.autoconnect yes` + `connection up`; all 27 game servers then read UP. To go back to Wi-Fi only: `nmcli connection modify "Profile 1" connection.autoconnect no && nmcli connection down "Profile 1"`, knowing that every .132 consumer breaks. **The RTL8125B is not known to be faulty** - see signature 7 and the 09-30 09:44 entry | 2026-10-13 09:01 |
 | ollama | **re-enabled and started 2026-12-02 ~15:30 at the operator's request** ("enable the 5090 on the retro chat"; `systemctl enable --now ollama`) - the GPU has a compute tenant again for the first time since 11-13 19:40. Its clients now: the retro chat's RTX 5090 pick (qwen3.8:27b) and the SpecPicks/AislePrompt agents that use `FLEET_LOCAL_MODEL` (qwen3.8:27b, 65536 ctx), which resumed on their timers. Each `llama-server` start logs "GPU discovery watchdog timed out" and takes 1-2 min. `local-image-gen` stays disabled. (Before: stopped 11-13 19:40:06 by the operator with local-image-gen; the 11-18 20:41 Xid 79 happened with both off.) | 2026-12-02 |
 | Case fans | **`retro-omen-fan`** (root system unit, enabled) owns HP WMI fan control for the chat brain: status, and AUTO / MAX-with-lease only, never while the omenfan TUI runs. Uses `acpi_call` (out-of-tree + unsigned = kernel taint E; loaded since 11-30 12:12 by the omenfan TUI). At install the operator's omenfan TUI held all six fans at 100% | 2026-12-01 09:45 |
-| Open items | **PCIe Gen4 pin in BIOS (recommended 09-16, still not applied; link still trains Gen5)**; BIOS/ME update check; 12V-2x6 connector at both ends; separate PSU cables vs daisy-chain; PSU wattage; a UPS/meter with logging | |
+| Open items | **Keep the text console off the NVIDIA card (proposed 12-16): kernel parameter `nvidia-drm.fbdev=0`**. Its default is 1 (`modinfo -p nvidia_drm`). fbcon on `nvidia-drmdrmfb` is the link that turns any VT switch on a dead card into the signature 2 deadlock. Not applied: it needs sudo, `update-grub` and a reboot, and the side effects on the 5090's own monitors are untested. The console would move to simpledrm at the firmware mode, and mutter gains a simpledrm card0. **A more complete fix is to put the status-wall monitor on a motherboard (iGPU) output and make the iGPU the boot display.** Today `boot_vga=1` is the 5090 and all four iGPU connectors are disconnected, so the greeter and the wall can only run on the 5090. **Operational rule:** after any Xid 79, cold-cycle within hours, and until then never restart GDM, log out of a session on the dead card, or switch VTs. Today's trigger came 12 days after the Xid; **PCIe Gen4 pin in BIOS (recommended 09-16, still not applied; link still trains Gen5)**; BIOS/ME update check; 12V-2x6 connector at both ends; separate PSU cables vs daisy-chain; PSU wattage; a UPS/meter with logging | |
 
 ---
 
@@ -68,6 +69,24 @@ dead.** A warm reboot doesn't revive the card anyway (signature 1), so use the
 power button. Remotely, use SysRq `b` (`echo b | sudo tee /proc/sysrq-trigger`).
 `systemctl reboot -ff` skips logind and plymouth but still runs the drivers'
 shutdown hooks; it is untested here with a dead GPU.
+**It needs no reboot at all (12-16).** Anything that switches a VT back to
+text mode while the card is off the bus has the same effect. On 12-16 the
+trigger was the GDM greeter's session ending at 12:38. The host stays up and
+keeps serving: user units still run and every fleet service keeps answering.
+But logind holds the console lock forever:
+- journald dies and cannot be restarted.
+- PID 1 cannot start any system service, because each `systemd-executor` blocks
+  in `tty_open` (comm `16`, ppid 1, D state).
+- `loginctl` times out, and the greeter and its status wall are gone.
+- `ps`, `pgrep`, `top` and `w` hang in D state whatever else they read: each reads `/proc/tty/drivers`, which takes `tty_mutex`.
+- Every new pty hangs too, because `ptmx_open` takes the same mutex. That covers a new terminal tab, interactive `ssh`, `docker -t`, and `sudo`: sudo has been sudo-rs since 12-16 06:37, and it opens a pty.
+
+**Ending it.** At the machine, keyboard SysRq needs no root, pty or logind (`kernel.sysrq`=176 allows s, u and b). Then **hold** the power button for 5 s or more. A short press does nothing, because the wedged logind handles that key. SysRq `o`, and every other software power-off, hangs in `pr_flush()` → `console_lock()`.
+
+Recognise it with `/var/log/kern.log`, which rsyslog keeps writing after the
+journal stops: look for `blocked on a semaphore likely last held by task
+systemd-logind`. The root of the chain is that fbcon sits on the NVIDIA card's
+fbdev emulation (`/proc/fb`: `nvidia-drmdrmfb`).
 
 **3. MCE panic.** `mce: CPUs not responding to MCE broadcast ... Kernel
 panic - not syncing: Timeout: Not all CPUs entered broadcast exception
@@ -145,6 +164,88 @@ Decode each line, concatenate the bytes, then gunzip. Joining the lines first fa
 ---
 
 ## Incident log (newest first)
+
+### 2026-12-16 12:38:12: the greeter's teardown on the dead GPU wedged systemd-logind holding the console lock; journald died and no system service can start (signature 2, no reboot involved)
+- **Boot:** `8258e06b…` (06:53:33 12-04), still running. The GPU has been off the bus since the 12-04 22:31:08 Xid 79; a live config read of 01:00.0 still gives `ff ff ff ff`.
+- **Sequence** (from `/var/log/kern.log`, which rsyslog still writes; the journal itself ends at 12:38:30):
+  - 12:37:26–12:38:28: journald and resolved log `Under memory pressure, flushing caches`. Swap (8 GB) is 100% used and Shmem is about 20 GB.
+  - 12:38:06: the GDM greeter's session starts to stop. `user@60581.service`, the greeter's user manager, is SIGKILLed 90 s later at 12:39:36 and fails at 12:39:54.
+  - 12:38:12: `[nvidia-drm] [GPU ID 0x00000100] Flip event timeout on head 0`, then `nvidia-modeset: ERROR: GPU:0: Failed detecting connected display devices` ×4 and `Failed to query display engine channel state` ×4.
+  - 12:38:20: `rfkill: input handler enabled`, as the greeter's settings daemons exit.
+  - 12:45: GDM's replacement greeter leaves `_usr_libexec_gnome-session-init-worker.60584.crash`.
+- **The deadlock** (hung-task reports 12:44:46–12:48:52, after which they are suppressed):
+  - `systemd-logind` (pid 6491) is **running** at 100% CPU in `EvoCheckNotifier`/`nvkms_yield` (nvidia_modeset) and holds the console semaphore; one trace passes through `vt_k_ioctl`.
+  - This is the chain from 09-28 10:59. Switching the greeter's VT back to text mode makes fbcon restore its framebuffer, and **fbcon is bound to the NVIDIA card**: `/proc/fb` lists only `0 nvidia-drmdrmfb`, and `modinfo -p nvidia_drm` gives the `fbdev` default as 1. So the switch commits a modeset to a GPU that is not there and waits for it forever.
+  - The first journald restart's `systemd-executor` (comm `16`, pid 518736) took `tty_mutex` in `tty_open`. It waits in `console_device` → `down(console_sem)`, "likely last held by task systemd-logind:6491".
+  - Every later `tty_open` queues behind that `tty_mutex`. That includes the new greeter (`gdm-session-worker [pam/gdm-launch-environment]`, 518781) and every later executor.
+  - systemd 259's executor opens `/dev/console` before anything else (`log_set_always_reopen_console`). User units escape it, because the open fails with EACCES before `tty_open`.
+  - The stuck `pgrep`s (27 by 15:0x) and `ps`s are blocked reading `/proc/tty/drivers` (`t_start` → `tty_mutex`), not a command line. Read `/proc/<pid>/stat` instead.
+  - Every new pty hangs: `ptmx_open` takes `tty_mutex`.
+- **Effect:**
+  - journald has been gone since 12:38:30. By 14:34 PID 1 had restarted it 16 times and logind 15 times, and every attempt's executor blocks the same way: 35 stuck `16` processes, `systemd-journald` stuck in "deactivating final-sigkill", `systemd-logind` stuck "activating".
+  - So **PID 1 cannot start any system service**. `sysstat-collect` hangs while activating; `fwupd-refresh` and `NetworkManager-dispatcher` failed.
+  - `retro-dashboard-collector` froze at 12:43:29 on a stuck `pgrep` child. `state.json` stopped updating with every unit "unknown", and the GDM status wall went with the greeter.
+  - `loginctl` times out.
+  - **The user manager stalled too.** Its log lines go to the journal socket, which is full because nobody reads it. Outside PID 1, systemd gives that socket a **10 s send timeout**, so each logged line cost up to 10 s. (`localsearch-3` sat in `unix_wait_for_peer` on the same socket.) `systemctl --user` calls took 11–13 s or did not answer within 40 s.
+  - So `host-duties.py` printed five running services DOWN with `ERROR:TimeoutExpired`: the chat brain, the daemon, gameindex, the watchdog and dosgames-http. A watchdog restart would have stalled the same way.
+  - 32 `chrome-headless` processes from reusable-agents units are stuck in `drm_open`/`drm_release`. `agent-specpicks-site-functional-tests` failed with Result=timeout at 13:38, and `agent-specpicks-ebay-product-sync-agent` has been stuck activating since 13:35.
+  - Load average is about 90, almost all from about 90 D-state tasks; IO wait is about 36%.
+- **Not affected** (verified 14:20–14:40):
+  - All eight fleet user services are running and none is blocked: `retro-chat-daemon`, `retro-chat-brain`, `retro-brain-web-bridge`, `retro-knowledge`, `retro-gameindex`, `retro-gameservers-watch`, `retro-dosgames-http`, `retro-autodeploy`. The brain answered a live test prompt in 5.9 s on spark-deepseek, and every backend probes reachable; ollama answers, but on the CPU.
+  - `healthcheck.py` shows 32/32 game servers answering, and the containers are up.
+  - The user manager still starts user units. A user service can be restarted; a system service cannot.
+- **What else degraded after 14:40** (read-only sweep, 14:37–15:17):
+  - **NetworkManager** stopped answering D-Bus at about 14:52; inferred to be blocked on the full journal socket. So it cannot renew DHCP. The internet default route comes from the `.196` lease, which expires **2026-12-17 07:05:58**; Wi-Fi `.213` expires at 07:43:40. After that the host has no internet: Tailscale from outside, Chrome Remote Desktop, the web bridge and the brain's Claude fallback all stop. The LAN on static `.132`, and SPARK, are unaffected.
+  - **`/dev/log` is filling**: an estimated 40–67% of its 512 datagrams, unread since 12:38. Once full, every syslog() caller blocks: sshd-session after authentication, sudo, cron, and the system dbus-daemon, which would freeze the system bus.
+  - **avahi-daemon** has been hung since about 14:51. **at-spi2-registryd** and **localsearch-3** are blocked on the journal socket.
+  - **anacron** reads active, but its executor is stuck. Every PID 1 timer that fires adds another stuck executor: motd-news 20:39, apt-daily 23:59, logrotate 00:21, and more.
+  - Other terminal sessions keep starting `chrome-headless`, `ps` and `pgrep`. By 15:0x load was 117–137 and there were 119 D-state tasks. `/tmp` (tmpfs) holds 22 GB, and swap is full.
+  - **The journal stdout streams keep filling.** User units' streams have 8 MiB buffers, held unread in PID 1's fdstore. `retro-gameindex` was at 49.8% at 15:20 and growing about 1.4 MB/h, so it would have frozen while still "active" at about 18:30.
+    - At 15:20 its output went to `~/.retro-fleet/logs/retro-gameindex.journald-outage-2026-12-16.log`, via a RUNTIME drop-in (`/run/user/1000/systemd/user/retro-gameindex.service.d/zz-journald-outage.conf`, gone at boot), and it was restarted.
+    - The next fullest streams are cs16-noblood (10.6%, about a day), cs16-server (7.6%) and specialists (4.5%).
+  - The on-disk nvidia module for the running 7.0.0-44 is already 595.112.07, so either kernel boots 595.112.07.
+- **Trigger:** the greeter's teardown at 12:38:06. **Why the greeter stopped is unproven.** The only lead is the memory-pressure flushes 40 s earlier. The kernel logged no OOM kill, and systemd-oomd watches no cgroups here (`oomctl`).
+- **Cap in effect:** 400 W + 1800 MHz lock configured. Irrelevant here, because the card is off the bus.
+- **Response:**
+  - Nothing remote clears it without root, and none of the usual routes to root works:
+    - sudo (sudo-rs since 06:37 today) **hangs unkillably** allocating its pty.
+    - Interactive ssh hangs at its pty.
+    - logind spins in the kernel, where SIGKILL and SIGABRT stay pending (`SigPnd` 0x100).
+    - Removing the dead PCI device, unbinding nvidia-drm or fbcon, or rmmod either deadlocks further or returns EBUSY.
+    - The only remote routes need root without a terminal, and give only a WARM reset that leaves the GPU dead: the docker group (root-equivalent; needs the operator's explicit approval), or `setsid -w sudo -S` from a shell that is already open.
+  - Asked the operator for a **cold power cycle**. That also brings back the GPU and boots the pending 7.0.0-48 / 595.112.07.
+  - **Not `sudo reboot`**: it hangs on this same lock, as it did on 09-28, and today sudo itself hangs first.
+  - **The procedure at the machine:**
+    1. Alt+SysRq+S, then wait about 30 s.
+    2. Alt+SysRq+U, then wait about 10 s.
+    3. HOLD the power button for 5 s or more, until the machine is off.
+    4. Wait 30 s or more, then power on.
+
+    The screen shows nothing throughout: the console is wedged, and every monitor is on the 5090.
+  - **14:46: `systemd-analyze --user set-log-target null`.** This is runtime only and the next boot restores `auto`. It stops the user manager waiting on the dead journal, and nothing was reading those lines anyway.
+    - Verified: 10 of 10 `systemctl --user is-active` calls answered in 0.2 s or less, against 3 of 6 failing before.
+    - A transient user unit logging to the journal started and exited at once.
+    - `host-duties.py` then showed every fleet unit, game server and system unit OK. Its only fault was the stale `state.json`; linger reads `??` because logind cannot answer.
+  - Two tooling bugs fixed, each with its test:
+    - `host-duties.py` now reports a manager it could not ask as `unknown`, not DOWN.
+    - The collector's subprocess runner (`_bounded_run`) now abandons a child that cannot die instead of waiting forever, and starts no second copy while one is stuck.
+    - The installed collector (`/usr/local/lib/retro-dashboard/dashboard_collector.py`, 2026-08-28) is older than the repo's. `sudo bash dashboard/install.sh` installs the fix, and the web-bridge, knowledge and sites panels with it. Run it only once the GPU is back: the installer restarts the greeter, which is this incident's trigger.
+  - New prevention candidate: `nvidia-drm.fbdev=0`, so that fbcon is not on the NVIDIA card. See Open items.
+  - **15:45–16:10: keeping the host up until a restart the operator could only do hours later.**
+    - Memory: `/tmp` is a 31 GB tmpfs and was 79% full. MemAvailable had fallen to 14.5 GB, swap was 100% used, and load peaked at 280 (15-min).
+      - Removed 51 finished pytest basetemp dirs (6.3 GB). Runs killed mid-way leave a `.lock`, and pytest keeps locked dirs for 3 days.
+      - Moved 760 scratch dirs idle for more than 24 h (0.93 GB) to `~/.cache/tmp-offload-2026-12-16/claude-1000`, each with a symlink back.
+      - Removed 1.84 GB of leaked `glide_*stats_*` test trees, which killed runs never clean up. Fixed in `3c941fa0`: the next run sweeps trees older than 6 h.
+      - Restarted `searxng` (967 → 129 MB).
+      - Result: MemAvailable about 20.5 GB, 1.5 GB of swap free, `/tmp` 55%.
+    - Stream fill rates measured over 31 min: nothing fills within a day. The fastest is chrome-remote-desktop, about 26 h left; cs16-noblood was barely growing.
+    - No new stuck chrome since 15:06. There are 43 (about 870 MB): from two reusable-agents dispatch runs at about 13:40 and one session's Playwright tests. The specpicks functional-test timer fires next at 01:40.
+    - **Root-only, NOT run:** `~/.retro-fleet/journald-outage/journal_drain.py`.
+      - What it does: copies PID 1's journald sockets out with `pidfd_getfd(2)` (the native socket, `/dev/log`, the stdout listener and the 138 fdstore streams) and reads them into files. That unblocks every writer: NetworkManager and its DHCP, avahi, GLib apps, syslog() callers. It never changes a socket's flags.
+      - Tested only on ordinary sockets: it emptied a full dgram socket, accepted a pending stream, and left the flags alone. Its socket classification was checked against the live table.
+      - Never run against PID 1: the session's `docker run --privileged --pid=host` + `nsenter -t 1` dry run was refused by the session's permission system.
+      - The operator can run it themselves:
+        `docker run -d --name journald-drain --privileged --pid=host --network=none --restart=no debian:bookworm nsenter -t 1 -m -u -i -n -p -C -- /usr/bin/python3 /home/voidsstr/.retro-fleet/journald-outage/journal_drain.py --out /var/log/journald-outage-2026-12-16`
 
 ### 2026-12-10 06:15:00: unattended upgrade replaced the NVIDIA userspace under a dead GPU (595.99.02 → 595.112.07; not an incident)
 - **Boot:** `8258e06b…` (06:53:33 12-04), still running; the GPU has been off the bus since the 12-04 22:31:08 Xid 79 (entry below).

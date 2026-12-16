@@ -161,6 +161,40 @@ def test_cannot_ask_is_distinct_from_it_died():
     assert hd.check_linger()["state"] == "unknown"
 
 
+def test_a_manager_that_cannot_be_asked_reads_unknown_not_down():
+    """2026-12-16: journald died, the user manager stalled 10-40 s per call, and
+    `systemctl --user is-active` timed out - this check then printed the chat
+    brain, the daemon, the favourites agent, the game-server watchdog and the DOS
+    bridge as DOWN while every one of them was running and answering. A reply
+    that is not one of systemctl's own words means "could not ask"."""
+    could_not_ask = [
+        "ERROR:TimeoutExpired",                                   # _systemctl's marker
+        "Failed to connect to bus: No medium found",
+        "Failed to retrieve unit state: Transport endpoint is not connected",
+        "",
+    ]
+    for reply in could_not_ask:
+        hd._systemctl = _stub_systemctl({("u", "is-active"): reply,
+                                         ("u", "is-enabled"): "enabled"})
+        r = hd.check_unit("u", True, "u", "why")
+        assert r["state"] == "unknown", (reply, r)
+        assert r["state"] != "down"
+        assert "could not ask" in r["detail"], r
+        # Running, but enablement could not be read: still unknown, not OK.
+        hd._systemctl = _stub_systemctl({("u", "is-active"): "active",
+                                         ("u", "is-enabled"): reply})
+        r = hd.check_unit("u", True, "u", "why")
+        assert r["state"] == "unknown" and r["active"] == "active", (reply, r)
+    # The negative path is untouched: a unit systemctl SAYS is failed is down.
+    hd._systemctl = _stub_systemctl({("u", "is-active"): "failed",
+                                     ("u", "is-enabled"): "enabled"})
+    assert hd.check_unit("u", True, "u", "why")["state"] == "down"
+    # ...and a unit that does not exist is still missing, not unknown.
+    hd._systemctl = _stub_systemctl({("u", "is-active"): "inactive",
+                                     ("u", "is-enabled"): "not-found"})
+    assert hd.check_unit("u", True, "u", "why")["state"] == "missing"
+
+
 def test_systemctl_user_as_root_is_pointed_at_uid_1000():
     """`systemctl --user` under root queries ROOT's manager, which holds none
     of these -- every service then reads "not found", indistinguishable from

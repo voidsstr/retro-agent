@@ -1,0 +1,31 @@
+Date / Time: 12/16/2026 3:00:05 PM (194024015ms)
+2700MHz, 1024MB, 1024M nVidia Unknown (DeviceID=0x0641) Driver=6.14.12.7061 Shader=2.0
+C:\Games\Halo\halo.exe -novideo -vidmode 1920,1080,60 -use20 -timedemo   (Version=1.0.10.621)
+Frames=4700
+Total Time=93.57s
+Average frame rate=50.23fps
+Below  5fps= 2% (time)  0% (frames) (2.037s spent in 5 frames)
+Below 10fps= 3% (time)  0% (frames)
+Below 15fps= 3% (time)  0% (frames)
+Below 20fps= 4% (time)  0% (frames)
+Below 25fps= 7% (time)  2% (frames)
+Below 30fps= 16% (time)  6% (frames)
+Below 40fps= 32% (time)  17% (frames)
+Below 50fps= 46% (time)  30% (frames)
+Below 60fps= 68% (time)  54% (frames)
+###Sound Options###
+Hardware Acceleration= No
+Sound Quality= Normal
+Environmental Sound= No
+Sound Variety= Low
+###Video Options###
+Resolution= 1920 x 1080
+Refresh rate= 60 Hz
+Framerate throttle= No Vsync
+Specular= Yes
+Shadows= Yes
+Decals= Yes
+Particles= Off
+Texture Quality= High
+
+For further information, please visit the timedemo FAQ at: http://halo.bungie.net/site/halo/features/hpcperformancefaq.html 

@@ -647,13 +647,58 @@ def collect_agents():
 # remote — is anybody driving this box right now
 # --------------------------------------------------------------------------
 
-def _run(cmd, timeout=4):
+# A child that overruns is killed - but a process in uninterruptible sleep cannot
+# die until it wakes, and subprocess.run() then waits for it with no limit. That
+# froze this collector, and the wall with it, from 12:43 on 2026-12-16: a `pgrep`
+# started here blocked behind the console lock that a wedged systemd-logind held
+# (GPU off the bus; docs/host-issues-log.md, signature 2) and never returned. So
+# an overrunning child is ABANDONED, not awaited, and while one is still stuck no
+# second copy of that command is started - a wedge then costs one stuck process
+# per command name, not one per pass.
+_STUCK = {}                     # argv[0] -> Popen we gave up waiting for
+_STUCK_LOCK = threading.Lock()
+
+
+def _bounded_run(cmd, timeout, env=None):
+    """(returncode, stdout) of a short command; (None, "") when it could not run,
+    overran its timeout, or an earlier copy of the same command is still stuck.
+    Never blocks for much longer than `timeout` + 1 s."""
+    name = cmd[0]
+    with _STUCK_LOCK:
+        prev = _STUCK.get(name)
+        if prev is not None:
+            if prev.poll() is None:        # still stuck: do not start another
+                return None, ""
+            del _STUCK[name]               # it finally exited (and is reaped)
     try:
-        return subprocess.run(
-            cmd, capture_output=True, text=True, timeout=timeout
-        ).stdout
+        proc = subprocess.Popen(cmd, stdin=subprocess.DEVNULL,
+                                stdout=subprocess.PIPE,
+                                stderr=subprocess.DEVNULL, text=True,
+                                errors="replace", env=env)
     except Exception:
-        return ""
+        return None, ""
+    try:
+        out, _ = proc.communicate(timeout=timeout)
+        return proc.returncode, out or ""
+    except Exception:
+        try:
+            proc.kill()
+        except Exception:
+            pass
+        try:
+            proc.wait(timeout=1)
+        except Exception:
+            with _STUCK_LOCK:
+                _STUCK[name] = proc
+        try:
+            proc.stdout.close()
+        except Exception:
+            pass
+        return None, ""
+
+
+def _run(cmd, timeout=4):
+    return _bounded_run(cmd, timeout)[1]
 
 
 def collect_remote():
@@ -690,19 +735,32 @@ def collect_remote():
 
     # A CRD session is a logind session with no seat but Remote=yes; the host
     # also runs a --type=desktop child owned by whoever is logged in.
-    crd_desktop = _run(["pgrep", "-af", "chrome-remote-desktop-host --type=desktop"])
-    if crd_desktop.strip():
+    # A pgrep that could not answer (overran, or an earlier one is stuck) is
+    # "unknown" - never "off", which would claim nobody is connected.
+    rc, crd_desktop = _bounded_run(
+        ["pgrep", "-af", "chrome-remote-desktop-host --type=desktop"], 4)
+    if rc is None:
+        out["crd"] = {"state": "unknown"}
+    elif crd_desktop.strip():
         remote_sessions = [s for s in out["sessions"] if s["remote"]]
         out["crd"] = {
             "state": "connected" if remote_sessions else "hosting",
             "user": remote_sessions[0]["user"] if remote_sessions else None,
         }
-    elif _run(["pgrep", "-f", "chrome-remote-desktop-host --type=daemon"]).strip():
-        out["crd"] = {"state": "idle"}
+    else:
+        rc, crd_daemon = _bounded_run(
+            ["pgrep", "-f", "chrome-remote-desktop-host --type=daemon"], 4)
+        if rc is None:
+            out["crd"] = {"state": "unknown"}
+        elif crd_daemon.strip():
+            out["crd"] = {"state": "idle"}
 
     # --- RDP: gnome-remote-desktop, plus any ESTABLISHED peer on 3389 ---
-    grd = _run(["pgrep", "-x", "gnome-remote-de"]).strip()
-    if grd:
+    rc, grd = _bounded_run(["pgrep", "-x", "gnome-remote-de"], 4)
+    grd = grd.strip()
+    if rc is None:
+        out["rdp"] = {"state": "unknown"}
+    elif grd:
         peers = []
         for line in _run(["ss", "-tnH", "state", "established", "sport", "= :3389"]).splitlines():
             cols = line.split()
@@ -779,11 +837,10 @@ def unit_states(units, scope):
     cmd = _systemctl_prefix(scope) + ["show", "--no-pager",
                                       "-p", ",".join(_UNIT_PROPS)]
     cmd += [f"{u}.service" for u in units]
-    try:
-        res = subprocess.run(cmd, capture_output=True, text=True, timeout=8)
-    except Exception:
+    rc, stdout = _bounded_run(cmd, 8)
+    if rc is None:
         return out
-    blocks = [b for b in res.stdout.split("\n\n") if b.strip()]
+    blocks = [b for b in stdout.split("\n\n") if b.strip()]
     now_mono = _boot_monotonic_usec()
     for unit, blk in zip(units, blocks):
         props = {}
