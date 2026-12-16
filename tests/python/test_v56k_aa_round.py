@@ -516,11 +516,16 @@ def test_each_aaf_cell_is_judged_by_its_glideaa_log(rnd):
     assert rnd.aaf_cell_verdict(LOG_OPEN, {"FX_GLIDE_AA_LOD_BIAS": "auto"}, 7)["ok"]
 
 
-def _fake_registry(rnd, keys, deaf=()):
+def _fake_registry(rnd, keys, deaf=(), deaf_reads=None, garbled=()):
     """an agent's REGREAD/REGWRITE/EXEC reg delete over a dict; `deaf` names
-    values whose reg delete does nothing"""
+    values whose reg delete does nothing. A key that is not there answers what
+    the agent answers (agent/src/registry.c handle_regread: "Cannot open key:
+    error N"). deaf_reads: {(root, path): n} - the next n REGREADs of that key
+    fail (the connection drops); garbled: keys whose REGREAD answers an error
+    that is not the absent-key one."""
     import json as _j
     calls = []
+    deaf_reads = deaf_reads if deaf_reads is not None else {}
 
     async def text(ip, c, timeout=90):
         calls.append(c)
@@ -531,8 +536,13 @@ def _fake_registry(rnd, keys, deaf=()):
         if c.startswith("REGREAD "):
             root, path = c[len("REGREAD "):].split(" ", 1)
             path = path.strip('"')
+            if deaf_reads.get((root, path), 0) > 0:
+                deaf_reads[(root, path)] -= 1
+                raise ConnectionResetError("the agent dropped the connection")
+            if (root, path) in garbled:
+                return "Invalid registry root"
             if (root, path) not in keys:
-                return "ERR key not found"
+                return "Cannot open key: error 2"
             return _j.dumps({"values": [{"name": n, "type": "REG_SZ", "data": d}
                                         for n, d in keys[(root, path)].items()]})
         m = re.match(r'EXEC reg delete "(HKLM|HKCU)\\(.+)" /v (\S+) /f$', c)
@@ -586,12 +596,145 @@ def test_the_round_judges_every_aaf_cell_by_its_own_log_and_stops_on_a_changed_b
     body = src[src.index("async def amain"):src.index("\ndef main()")]
     loop = body[body.index("for i, cell in enumerate(cells, 1):"):]
     assert loop.index("await delete_file(a.host, aaf_log)") < loop.index("subprocess.run(argv")
-    assert loop.index("subprocess.run(argv") < loop.index("await fetch_file(a.host, aaf_log)")
+    assert loop.index("subprocess.run(argv") < loop.index("await probe_file(a.host, aaf_log)")
     assert 'if verdict["board_changed"] or (not data and fps is not None):' in loop
-    fetch = src[src.index("async def fetch_file"):src.index("async def delete_file")]
+    fetch = src[src.index("async def probe_file"):src.index("async def delete_file")]
     assert 'f"DOWNLOAD {path}"' in fetch and "type " not in fetch
     assert 'rec["aaf_never_active"] = True' in body
     assert "for e in list(aaf_env) + list(a.shots_env):" in body
-    # the preflight reads the leftovers before anything is armed
-    assert body.index("aaf_leftovers_from(await read_aaf(a.host, class_key))") < \
+    # the preflight reads the leftovers - and which keys it could not read -
+    # before anything is armed, and refuses on either
+    assert body.index("aaf_reads = await read_aaf(a.host, class_key)") < \
         body.index('await set_dword(a.host, DIAG, "SliAA", 1)')
+    assert "probs = preflight_problems(diag, await procs(a.host), leftovers, unread)" in body
+    # a log that could not be READ stops the round, before any verdict is made of it
+    unk = loop.index('if state == "unknown":')
+    assert loop.index("await probe_file(a.host, aaf_log)") < unk < loop.index("verdict = aaf_cell_verdict(")
+    assert "return 8" in loop[unk:loop.index("verdict = aaf_cell_verdict(")]
+
+
+# --- a read that FAILED is never "nothing there" (review follow-up 2026-12-16) -- #
+# The leftover check and the disarm's read-back read every key an AAF value could
+# hide in; a failed REGREAD was taken as an empty key, so a key nobody looked into
+# passed the preflight and a read-back that never happened reported the values
+# "removed and read back". The same for files: a DOWNLOAD that failed read as a
+# deleted C:\glideaa.log, and after a cell as "the AAF Glide never ran".
+
+def test_a_registry_read_that_failed_is_never_a_clean_key(rnd, monkeypatch):
+    import asyncio
+    import json as _j
+    # the agent's two answers, and everything that is neither
+    assert rnd.aaf_key_read(_j.dumps({"values": [{"name": "FX_GLIDE_AA_FILTER", "data": "qx_sharp"}],
+                                      "subkeys": []})) == {"FX_GLIDE_AA_FILTER": "qx_sharp"}
+    assert rnd.aaf_key_read('{"root": "HKLM", "values": [], "subkeys": []}') == {}
+    assert rnd.aaf_key_read("Cannot open key: error 2") == rnd.AAF_KEY_ABSENT
+    assert rnd.aaf_key_read("Cannot open key: error 0") == rnd.AAF_KEY_ABSENT
+    for bad in (None, "", "Invalid registry root", "REGREAD requires <root> <path> [value]",
+                '{"root": "HKLM"}', "[]", "OK"):
+        assert rnd.aaf_key_read(bad) is None, bad
+    reads = {("HKLM", "a"): {"FX_GLIDE_AA_FILTER": "qx_sharp", "X": "1"},
+             ("HKCU", "b"): rnd.AAF_KEY_ABSENT, ("HKCU", "c"): None, ("HKLM", "d"): {}}
+    assert rnd.aaf_leftovers_from(reads) == [("HKLM", "a", "FX_GLIDE_AA_FILTER", "qx_sharp")]
+    assert rnd.aaf_unreadable(reads) == [("HKCU", "c")]
+    probs = rnd.preflight_problems({}, [], [], [("HKCU", "c")])
+    assert len(probs) == 1 and "HKCU\\c could not be read" in probs[0] and "unread" in probs[0]
+    assert rnd.preflight_problems({}, [], [], []) == []
+
+    monkeypatch.setattr(rnd, "AAF_RETRY_S", 0)
+    cls = rnd.CLASS_GUID + r"\0000\Settings\Glide"
+    env = ("HKCU", "Environment")
+    base = {("HKLM", rnd.DIAG): {"SliAA": "1"},
+            ("HKLM", rnd.GLIDE_SVC_KEY): {"SSTH3_SLI_AA_CONFIGURATION": "7"},
+            ("HKLM", cls): {"SSTH3_SLI_AA_CONFIGURATION": "7"},
+            env: {"PATH": "x"}}
+    # a drop the next try gets past is read; one that never ends is UNREADABLE
+    keys = {k: dict(v) for k, v in base.items()}
+    text, calls = _fake_registry(rnd, keys, deaf_reads={env: rnd.AAF_READ_TRIES - 1})
+    monkeypatch.setattr(rnd, "text", text)
+    reads = asyncio.run(rnd.read_aaf("192.0.2.1", cls))
+    assert reads[env] == {"PATH": "x"}
+    assert reads[("HKCU", r"Software\3Dfx Interactive\Voodoo5\glide")] == rnd.AAF_KEY_ABSENT
+    text, calls = _fake_registry(rnd, keys, deaf_reads={env: 99},
+                                 garbled={("HKLM", rnd.GLIDE_SVC_KEY)})
+    monkeypatch.setattr(rnd, "text", text)
+    reads = asyncio.run(rnd.read_aaf("192.0.2.1", cls))
+    assert reads[env] is None and reads[("HKLM", rnd.GLIDE_SVC_KEY)] is None
+    assert sorted(rnd.aaf_unreadable(reads)) == sorted([env, ("HKLM", rnd.GLIDE_SVC_KEY)])
+    assert sum(1 for c in calls if c == "REGREAD HKCU Environment") == rnd.AAF_READ_TRIES
+
+    # the disarm: nothing found, but a key it could not read - NOT ok, and said
+    keys = {k: dict(v) for k, v in base.items()}
+    text, calls = _fake_registry(rnd, keys, deaf_reads={env: 99})
+    monkeypatch.setattr(rnd, "text", text)
+    rec = {}
+    asyncio.run(rnd.disarm("192.0.2.1", cls, rec))
+    assert not rec["disarm"]["ok"], rec
+    assert rec["disarm"]["aaf_unreadable"] == ["HKCU\\Environment"]
+    # a value deleted, then a read-back that fails: not "removed and read back"
+    keys = {k: dict(v) for k, v in base.items()}
+    keys[("HKLM", rnd.GLIDE_SVC_KEY)]["FX_GLIDE_AA_FILTER"] = "qx_sharp"
+    text, calls = _fake_registry(rnd, keys)
+
+    async def text_then_deaf(ip, c, timeout=90):
+        # once the value has been deleted, that key's read-back never answers
+        if c.startswith("REGREAD") and rnd.GLIDE_SVC_KEY in c and "HKLM" in c and \
+                any(x.startswith("EXEC reg delete") for x in calls):
+            raise ConnectionResetError("dropped")
+        return await text(ip, c, timeout)
+    monkeypatch.setattr(rnd, "text", text_then_deaf)
+    rec = {}
+    asyncio.run(rnd.disarm("192.0.2.1", cls, rec))
+    assert rec["disarm"]["aaf_removed"] == [f"HKLM\\{rnd.GLIDE_SVC_KEY}:FX_GLIDE_AA_FILTER=qx_sharp"]
+    assert not rec["disarm"]["ok"] and rec["disarm"]["aaf_unreadable"] == [f"HKLM\\{rnd.GLIDE_SVC_KEY}"]
+    # control: every key read, every value gone - ok
+    keys = {k: dict(v) for k, v in base.items()}
+    keys[("HKLM", rnd.GLIDE_SVC_KEY)]["FX_GLIDE_AA_FILTER"] = "qx_sharp"
+    text, calls = _fake_registry(rnd, keys)
+    monkeypatch.setattr(rnd, "text", text)
+    rec = {}
+    asyncio.run(rnd.disarm("192.0.2.1", cls, rec))
+    assert rec["disarm"]["ok"] and rec["disarm"]["aaf_unreadable"] == [], rec
+
+
+def test_a_file_check_that_failed_is_never_a_missing_file(rnd, monkeypatch):
+    import asyncio
+    replies = {
+        "C:\\gone.log": (rnd.RESP_ERROR, b"Cannot open file: error 2"),
+        "C:\\nodir\\x.log": (rnd.RESP_ERROR, b"Cannot open file: error 3"),
+        "C:\\busy.log": (rnd.RESP_ERROR, b"Cannot open file: error 32"),
+        "C:\\big.log": (rnd.RESP_ERROR, b"File too large or error getting size"),
+        "C:\\here.log": (rnd.RESP_OK_BINARY, b"open: ACTIVE ..."),
+        "C:\\empty.log": (rnd.RESP_OK_BINARY, b""),
+    }
+
+    async def cmd(ip, c, timeout=90, payload=None):
+        assert c.startswith("DOWNLOAD "), c
+        path = c[len("DOWNLOAD "):]
+        if path == "C:\\dropped.log":
+            raise ConnectionResetError("the agent dropped the connection")
+        return replies[path]
+
+    async def text(ip, c, timeout=90):
+        assert c.startswith("EXEC cmd /c if exist "), c
+        return ""
+    monkeypatch.setattr(rnd, "cmd", cmd)
+    monkeypatch.setattr(rnd, "text", text)
+    monkeypatch.setattr(rnd, "AAF_RETRY_S", 0)
+    probe = lambda p: asyncio.run(rnd.probe_file("192.0.2.1", p))   # noqa: E731
+    assert probe("C:\\gone.log") == ("absent", None)
+    assert probe("C:\\nodir\\x.log") == ("absent", None)
+    assert probe("C:\\here.log") == ("present", b"open: ACTIVE ...")
+    assert probe("C:\\empty.log") == ("present", b"")
+    for p in ("C:\\busy.log", "C:\\big.log", "C:\\dropped.log"):
+        state, why = probe(p)
+        assert state == "unknown" and why, p
+    # a deletion is proven by the agent saying the file is gone - nothing else
+    dele = lambda p: asyncio.run(rnd.delete_file("192.0.2.1", p))   # noqa: E731
+    assert dele("C:\\gone.log") is True
+    for p in ("C:\\here.log", "C:\\busy.log", "C:\\dropped.log", "C:\\big.log"):
+        assert dele(p) is False, p
+    assert asyncio.run(rnd.fetch_file("192.0.2.1", "C:\\here.log")) == b"open: ACTIVE ..."
+    assert asyncio.run(rnd.fetch_file("192.0.2.1", "C:\\dropped.log")) is None
+    # an EMPTY log is said as such - it is not "no log"
+    v = rnd.aaf_cell_verdict("", {"FX_GLIDE_AA_FILTER": "qx_sharp"}, 7)
+    assert not v["ok"] and "EMPTY" in v["why"] and "NO C:" not in v["why"]

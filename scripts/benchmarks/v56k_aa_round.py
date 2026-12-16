@@ -48,7 +48,13 @@ voodoo-cleanroom/docs/research/doom3-v5/impl-quincunx.md). Review 2026-12-16:
     own glide3x.dll beside the game - refused unless V56K_CLEANROOM_GLIDE is an
     AAF build; a Glide 2 lane never reaches glide3x - refused);
     a BOARD STATE CHANGED line stops the round; a filter round in which no cell
-    went ACTIVE fails.
+    went ACTIVE fails;
+  - a read that FAILED is never "nothing there": a key is absent only on the
+    agent's own "Cannot open key", a file only on its "Cannot open file: error
+    2/3". A key that could not be read refuses the preflight and makes the
+    disarm's read-back not "ok"; a log that could not be read stops the round
+    (it is not "the Glide never ran"); a deletion is proven by the agent saying
+    the file is gone.
 
 Usage:
     python3 v56k_aa_round.py --host 192.168.1.124 --cfg 7 --outdir <repo dir>
@@ -72,7 +78,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 sys.path.insert(0, str(REPO))
-from client.retro_protocol import RetroConnection  # noqa: E402
+from client.retro_protocol import RESP_ERROR, RESP_OK_BINARY, RetroConnection  # noqa: E402
 
 SECRET = "retro-agent-secret"
 DIAG = r"SYSTEM\CurrentControlSet\Services\vcrmp\Diag"
@@ -149,6 +155,17 @@ AAF_KEYS = (
 # V56K_CLEANROOM_GLIDE beside the game, which shadows system32.
 AAF_GLIDE2_API = "glide"
 AAF_MARKER = b"RETRO3DFX_CAP:FX_GLIDE_AA_FILTER="
+# A read or a file check that FAILED is never "nothing there" (review follow-up,
+# 2026-12-16): a key is ABSENT only when the agent answers its own "Cannot open
+# key: ..." (agent/src/registry.c handle_regread), a file only on its "Cannot
+# open file: error 2/3" (agent/src/files.c handle_download, CreateFileA's
+# not-found codes). Anything else - no answer, another error, an unparsable
+# reply - is UNREADABLE: the preflight refuses, the disarm is not "ok", the
+# cell is not judged. Each is asked AAF_READ_TRIES times, AAF_RETRY_S apart.
+AAF_KEY_ABSENT = "absent"
+AAF_READ_TRIES = 3
+AAF_RETRY_S = 2.0
+FILE_ABSENT_RE = re.compile(r"Cannot open file: error (2|3)\b")
 # an AAF round's default cells: Quake III on our ICD (the plan's first cells)
 AAF_CELLS = [
     ("q3_warm", "quake3:retrogl", "1024x768", 32, Q3NC),
@@ -232,8 +249,10 @@ def as_int(v, default=0):
         return default
 
 
-def preflight_problems(diag, procs, aaf_leftovers=None):
-    """Why the box is not in a state to start an AA round, as a list."""
+def preflight_problems(diag, procs, aaf_leftovers=None, aaf_unreadable=None):
+    """Why the box is not in a state to start an AA round, as a list.
+    aaf_unreadable: keys an AAF value could hide in whose read FAILED - not
+    "no leftovers", a key nobody looked into."""
     out = []
     running = sorted({p for p in procs if p.lower() in GLIDE_APPS})
     if running:
@@ -248,6 +267,10 @@ def preflight_problems(diag, procs, aaf_leftovers=None):
                    f"every AA open on this box and is on no row. Pass AAF switches with --aaf; "
                    f"delete this one with: EXEC reg delete \"{root}\\{path}\" /v {name} /f "
                    f"(or --remove-aaf-leftovers) - a VALUE, never the key")
+    for root, path in aaf_unreadable or ():
+        out.append(f"{root}\\{path} could not be read ({AAF_READ_TRIES} tries; the agent did not answer "
+                   f"with the key or with its own 'Cannot open key'): a FX_GLIDE_AA_* value there would "
+                   f"apply to every AA open on this box, unseen - not a clean key, an unread one")
     return out
 
 
@@ -346,15 +369,45 @@ def bench_glide_path(env=None):
     return icd.parent / "glide3x_h5.dll"
 
 
+def aaf_key_read(reply):
+    """One REGREAD reply (the agent's text) -> {name: data} when the agent read
+    the key ({} = a key with no values), AAF_KEY_ABSENT when it answered its own
+    "Cannot open key: ..." (no such key - or none its user, whose games run
+    under the same account, can open), None for anything else: an error that
+    is not that one, an unparsable reply, no reply. None is UNREADABLE, never
+    "no leftovers"."""
+    if reply is None:
+        return None
+    s = str(reply).strip()
+    if s.startswith("Cannot open key"):
+        return AAF_KEY_ABSENT
+    try:
+        j = json.loads(s)
+    except ValueError:
+        return None
+    if not isinstance(j, dict) or not isinstance(j.get("values"), list):
+        return None
+    return {v["name"]: v.get("data") for v in j["values"] if isinstance(v, dict) and "name" in v}
+
+
 def aaf_leftovers_from(reads):
-    """{(root, path): {name: data} or None} -> [(root, path, name, data)] of
-    every AAF name a key holds (case does not count: Windows)."""
+    """{(root, path): {name: data} | AAF_KEY_ABSENT | None} -> [(root, path,
+    name, data)] of every AAF name a key holds (case does not count: Windows).
+    An absent key holds nothing; an unreadable one (None) is aaf_unreadable's."""
     out = []
     for (root, path), vals in reads.items():
-        for name, data in (vals or {}).items():
+        if not isinstance(vals, dict):
+            continue
+        for name, data in vals.items():
             if str(name).upper() in AAF_NAMES:
                 out.append((root, path, name, data))
     return out
+
+
+def aaf_unreadable(reads):
+    """[(root, path)] of every key whose read FAILED (None) - a key nobody
+    looked into, which is not a key with no leftovers in it."""
+    return [(root, path) for (root, path), vals in reads.items() if vals is None]
 
 
 def aaf_cell_verdict(text, aaf, cfg):
@@ -363,9 +416,13 @@ def aaf_cell_verdict(text, aaf, cfg):
     the only proof the cell ran with it."""
     v = {"ok": False, "why": "", "active": None, "refused": None, "board_changed": False,
          "close_proof": False}
-    if not text:
+    if text is None:
         v["why"] = ("NO C:\\glideaa.log - the AAF Glide never ran in this cell (system32 holds "
                     "another glide3x, or a game-local one shadows it)")
+        return v
+    if not text.strip():
+        v["why"] = ("C:\\glideaa.log is EMPTY - the Glide opened it and wrote nothing (it died "
+                    "before its first line, or the disk did not take the writes)")
         return v
     if "open: FX_GLIDE_AA_FILTER=" not in text:
         v["why"] = "the log has no open line - the Glide never decided for this cell"
@@ -455,40 +512,85 @@ def _regread_cmd(root, path):
 
 
 async def read_aaf(ip, class_key):
-    """{(root, path): {name: data} or None} for every key an AAF value could
-    hide in (AAF_KEYS + this box's class key)."""
+    """{(root, path): {name: data} | AAF_KEY_ABSENT | None} for every key an AAF
+    value could hide in (AAF_KEYS + this box's class key). None = the read
+    FAILED AAF_READ_TRIES times (aaf_key_read) - unreadable, never clean."""
     reads = {}
     for root, path in AAF_KEYS + (("HKLM", class_key),):
-        try:
-            reads[(root, path)] = diag_values(await text(ip, _regread_cmd(root, path)))
-        except Exception:
-            reads[(root, path)] = None
+        got = None
+        for attempt in range(AAF_READ_TRIES):
+            if attempt:
+                await asyncio.sleep(AAF_RETRY_S)
+            try:
+                got = aaf_key_read(await text(ip, _regread_cmd(root, path)))
+            except Exception:
+                got = None
+            if got is not None:
+                break
+        reads[(root, path)] = got
     return reads
 
 
 async def remove_aaf(ip, class_key):
     """Delete every AAF VALUE (never a key - deleting the key would take the whole
     glide key, SSTH3_SLI_AA_CONFIGURATION with it) and read the keys back.
-    Returns (removed, still_there) as [(root, path, name, data)]."""
-    found = aaf_leftovers_from(await read_aaf(ip, class_key))
+    Returns (removed, still_there, unreadable): [(root, path, name, data)] twice,
+    and [(root, path)] of the keys the last read could NOT read - a delete there
+    is not proven, so it is not "removed and read back"."""
+    reads = await read_aaf(ip, class_key)
+    found = aaf_leftovers_from(reads)
     for root, path, name, _ in found:
-        await text(ip, f'EXEC reg delete "{root}\\{path}" /v {name} /f', 60)
-    left = aaf_leftovers_from(await read_aaf(ip, class_key)) if found else []
-    return found, left
+        try:
+            await text(ip, f'EXEC reg delete "{root}\\{path}" /v {name} /f', 60)
+        except Exception:
+            pass                        # the read-back below decides
+    if found:
+        reads = await read_aaf(ip, class_key)
+    left = aaf_leftovers_from(reads) if found else []
+    return found, left, aaf_unreadable(reads)
+
+
+async def probe_file(ip, path):
+    """("present", bytes) | ("absent", None) | ("unknown", why) - by DOWNLOAD,
+    never EXEC type. "absent" only on the agent's own "Cannot open file: error
+    2/3"; a check that failed (no answer, a sharing violation, any other error)
+    is "unknown" - never "not there"."""
+    try:
+        st, d = await cmd(ip, f"DOWNLOAD {path}", 120)
+    except Exception as e:
+        return "unknown", f"{type(e).__name__}: {e}"
+    if st == RESP_OK_BINARY:
+        return "present", d or b""
+    msg = (d or b"").decode("latin-1", "replace").strip()
+    if st == RESP_ERROR and FILE_ABSENT_RE.match(msg):
+        return "absent", None
+    return "unknown", msg or f"status 0x{st:02x}"
 
 
 async def fetch_file(ip, path):
-    """A file's bytes (DOWNLOAD - never EXEC type), or None when it is not there."""
-    try:
-        st, d = await cmd(ip, f"DOWNLOAD {path}", 120)
-        return d if st == 1 and d else None
-    except Exception:
-        return None
+    """A file's bytes (DOWNLOAD - never EXEC type), or None when it is not there
+    or could not be read (probe_file tells the two apart)."""
+    state, d = await probe_file(ip, path)
+    return d if state == "present" and d else None
 
 
 async def delete_file(ip, path):
-    await text(ip, f'EXEC cmd /c if exist "{path}" del /f /q "{path}"', 60)
-    return await fetch_file(ip, path) is None
+    """Delete a file on the box and PROVE it is gone: True only when the agent
+    says it is not there (probe_file "absent"); still there, or a check that
+    failed AAF_READ_TRIES times, is False - a failed check is not a deletion."""
+    try:
+        await text(ip, f'EXEC cmd /c if exist "{path}" del /f /q "{path}"', 60)
+    except Exception:
+        pass                            # the check below decides
+    for attempt in range(AAF_READ_TRIES):
+        if attempt:
+            await asyncio.sleep(AAF_RETRY_S)
+        state, _ = await probe_file(ip, path)
+        if state == "absent":
+            return True
+        if state == "present":
+            return False
+    return False
 
 
 async def glide_class_key(ip):
@@ -536,16 +638,20 @@ async def disarm(ip, class_key, rec):
     # our Glide's AA filter switches: none may outlive the round (any value,
     # "0" included, turns the hooks on at the next AA open) - each VALUE
     # deleted and read back absent, in every key Glide or a reboot reads
-    removed, left = await remove_aaf(ip, class_key)
+    removed, left, unread = await remove_aaf(ip, class_key)
     rec["disarm"] = {"SliAA": got1, "glide_svc_cfg": got2, "glide_class_cfg": got3,
                      "aaf_removed": [f"{r}\\{p}:{n}={d}" for r, p, n, d in removed],
                      "aaf_left": [f"{r}\\{p}:{n}={d}" for r, p, n, d in left],
-                     "ok": bool(ok1 and ok2 and ok3 and not left)}
+                     "aaf_unreadable": [f"{r}\\{p}" for r, p in unread],
+                     "ok": bool(ok1 and ok2 and ok3 and not left and not unread)}
     log(f"  disarmed: SliAA={got1} cfg(svc)={got2} cfg(class)={got3}"
         f"{f' AAF values removed: {len(removed)}' if removed else ''}"
         f"{'' if rec['disarm']['ok'] else '  <-- READ-BACK MISMATCH'}")
     if left:
         log("  !!! AAF values STILL SET after the delete: " + "; ".join(rec["disarm"]["aaf_left"]))
+    if unread:
+        log("  !!! these keys could NOT be read back - no FX_GLIDE_AA_* value there is proven gone: "
+            + "; ".join(rec["disarm"]["aaf_unreadable"]))
 
 
 async def amain(a):
@@ -610,13 +716,17 @@ async def amain(a):
     diag = await read_diag(a.host)
     rec["diag_before"] = {k: diag.get(k) for k in ("SliAA", "SliAALive", "SliAAAutoOff", "SliPersistAll",
                                                    "SliAAVendorRecipe", "PalGuard", "ClutRead", "D3DSafe", "D3DFeat")}
-    leftovers = aaf_leftovers_from(await read_aaf(a.host, class_key))
+    aaf_reads = await read_aaf(a.host, class_key)
+    leftovers = aaf_leftovers_from(aaf_reads)
+    unread = aaf_unreadable(aaf_reads)
     rec["aaf_leftovers_before"] = [f"{r}\\{p}:{n}={d}" for r, p, n, d in leftovers]
+    rec["aaf_unreadable_before"] = [f"{r}\\{p}" for r, p in unread]
     if leftovers and a.remove_aaf_leftovers:
-        removed, leftovers = await remove_aaf(a.host, class_key)
+        removed, leftovers, unread = await remove_aaf(a.host, class_key)
         log(f"  removed {len(removed)} AAF leftover value(s): {rec['aaf_leftovers_before']}"
-            f"{'' if not leftovers else ' - SOME STAYED'}")
-    probs = preflight_problems(diag, await procs(a.host), leftovers)
+            f"{'' if not leftovers else ' - SOME STAYED'}"
+            f"{'' if not unread else ' - SOME KEYS COULD NOT BE READ BACK'}")
+    probs = preflight_problems(diag, await procs(a.host), leftovers, unread)
     if probs:
         rec["stopped"] = "preflight: " + "; ".join(probs)
         save_rec()
@@ -679,14 +789,30 @@ async def amain(a):
                        f"register write the board died in." if aaf else ""))
                 return 6
             if aaf:
-                data = await fetch_file(a.host, aaf_log)
+                for attempt in range(AAF_READ_TRIES):
+                    if attempt:
+                        await asyncio.sleep(AAF_RETRY_S)
+                    state, data = await probe_file(a.host, aaf_log)
+                    if state != "unknown":
+                        break
+                if state == "unknown":
+                    # a check that failed is not "no log" (that would blame the Glide)
+                    why = (f"{aaf_log} could not be READ after {name} ({data}) - this cell cannot be "
+                           f"judged")
+                    row["aaf"] = {"ok": False, "why": why, "active": None, "refused": None,
+                                  "board_changed": False, "close_proof": False}
+                    rec["stopped"] = f"AAF after {name}: {why}"
+                    save_rec()
+                    log(f"  !!! {rec['stopped']} - stopping the round")
+                    return 8
                 if data:
                     (outdir / f"{name}_glideaa.log").write_bytes(data)
                 if traced:
                     tr = await fetch_file(a.host, AAF_TRACE)
                     if tr:
                         (outdir / f"{name}_glidetrace.log").write_bytes(tr)
-                verdict = aaf_cell_verdict(data.decode("latin-1", "replace") if data else None, aaf, cfg)
+                verdict = aaf_cell_verdict(data.decode("latin-1", "replace") if state == "present" else None,
+                                           aaf, cfg)
                 row["aaf"] = verdict
                 save_rec()
                 log(f"      AAF: {'ok' if verdict['ok'] else 'FAILED'} - {verdict['why']}")
