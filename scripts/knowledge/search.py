@@ -75,6 +75,14 @@ def _num(cfg: dict, dotted: str, default):
         return default
 
 
+def _flag(cfg: dict, dotted: str, default: bool) -> bool:
+    """A JSON true/false switch; anything else (a string, a number) is the default."""
+    v = config.get(cfg, dotted, None)
+    if v is None:
+        v = config.get(_public_cfg(), dotted, default)
+    return v if isinstance(v, bool) else default
+
+
 def _words(cfg: dict, dotted: str) -> set[str]:
     v = config.get(cfg, dotted, None)
     if v is None:
@@ -572,6 +580,61 @@ def _search(out: dict, skipped: list, t0: float, stores, vindexes, embedder, que
     elif not query.strip():
         skipped.append("empty query")
 
+    # -- the RARE NAMES' own FTS list (§7.2a): a rare identifier in the query
+    # (CmosIde2Type, gs_reclaim_drivers, 0x7051) is the strongest evidence a
+    # chunk is about it, and two weak signals used to bury it - every generic
+    # word of a long prompt OR-ed into one bm25 list, and vector neighbours of
+    # a token the embedder cannot read. When every term is such a name the main
+    # list IS this list, so its ranks count twice: lexical evidence then
+    # outweighs a vector-only neighbour, which is the point.
+    # RARE only (df <= search.specific_df_max): "16", "win98" or "640x480" in
+    # a plain question are specific by shape and common in fact - promoting
+    # every chunk that mentions them buried the answer (eval case 23). A bare
+    # number is never a name, however rare: "1986" put an unrelated chunk into
+    # a no-answer case's injection (case 63). A term not counted before the
+    # deadline counts as common: no list, as before.
+    spec_terms = ([t for t in terms if is_specific(t) and not t.isdigit()]
+                  if _flag(cfg, "search.specific_list", True) else [])
+    if spec_terms:
+        df_max = _num(cfg, "search.specific_df_max", 300)
+        df: dict[str, int] = {}
+        counted: dict[str, int] = {}
+        for st in stores.values():                # absent stores were dropped above
+            left = remaining()
+            if left <= 0:
+                break
+            try:
+                got = st.term_df(spec_terms, deadline_s=min(0.2, left))
+            except Exception as e:  # noqa: BLE001 - a ranking hint only
+                skipped.append(f"specific-df:{type(e).__name__}")
+                continue
+            for t, n in got.items():
+                df[t] = df.get(t, 0) + n
+                counted[t] = counted.get(t, 0) + 1
+        spec_terms = [t for t in spec_terms if counted.get(t) == len(stores) and df[t] <= df_max]
+    spec_rows: list[dict] = []
+    if spec_terms and len(spec_terms) == len(terms):
+        spec_rows = fts_rows
+    elif spec_terms:
+        match = fts_match(spec_terms)
+        for role in ROLE_ORDER:
+            st = stores.get(role)
+            if st is None:
+                continue
+            left = remaining()
+            if left <= 0:
+                skipped.append("deadline")
+                break
+            try:
+                rows = st.fts(match, limit=fts_limit, deadline_s=min(fts_deadline, left), **filt)
+            except Exception as e:  # noqa: BLE001
+                skipped.append(f"{role}-specific:{type(e).__name__}")
+                continue
+            for r in rows:
+                r["db"] = role
+            spec_rows.extend(rows)
+        spec_rows.sort(key=lambda r: (r["bm25"], r["db"], r["chunk_id"]))
+
     # -- vector candidates: top vec_limit per VIndex, merged into ONE list by cosine
     from .embed import is_usable
     qvec = None
@@ -607,12 +670,18 @@ def _search(out: dict, skipped: list, t0: float, stores, vindexes, embedder, que
     hybrid = qvec is not None and bool(snaps)
     out["mode"] = "hybrid" if hybrid else "keyword"
 
-    # -- candidates, identity (db, chunk_id); RRF over the two lists
+    # -- candidates, identity (db, chunk_id); RRF over the (up to) three lists
     cands: dict[tuple[str, int], dict] = {}
     for rank, r in enumerate(fts_rows, 1):
-        cands.setdefault((r["db"], r["chunk_id"]), {"row": r, "fts_rank": rank, "vec_rank": None})
+        cands.setdefault((r["db"], r["chunk_id"]),
+                         {"row": r, "fts_rank": rank, "vec_rank": None, "spec_rank": None})
+    for rank, r in enumerate(spec_rows, 1):
+        c = cands.setdefault((r["db"], r["chunk_id"]),
+                             {"row": r, "fts_rank": None, "vec_rank": None, "spec_rank": None})
+        if c["spec_rank"] is None:
+            c["spec_rank"] = rank
     for rank, (role, cid, _s) in enumerate(vec_list, 1):
-        c = cands.setdefault((role, cid), {"row": None, "fts_rank": None, "vec_rank": None})
+        c = cands.setdefault((role, cid), {"row": None, "fts_rank": None, "vec_rank": None, "spec_rank": None})
         if c["vec_rank"] is None:
             c["vec_rank"] = rank
     need: dict[str, list[int]] = {}
@@ -653,7 +722,7 @@ def _search(out: dict, skipped: list, t0: float, stores, vindexes, embedder, que
     now = time.time()
     for c in cands.values():
         row = c["row"]
-        rrf = sum(1.0 / (rrf_k + r) for r in (c["fts_rank"], c["vec_rank"]) if r)
+        rrf = sum(1.0 / (rrf_k + r) for r in (c["fts_rank"], c["vec_rank"], c["spec_rank"]) if r)
         try:
             w = float(weights.get(row.get("wclass"), 1.0))
         except (TypeError, ValueError):
@@ -667,7 +736,7 @@ def _search(out: dict, skipped: list, t0: float, stores, vindexes, embedder, que
         c["score"] = rrf * w * rec
 
     ordered = sorted(cands.values(), key=lambda c: (
-        -c["score"], min(r for r in (c["fts_rank"], c["vec_rank"]) if r),
+        -c["score"], min(r for r in (c["fts_rank"], c["vec_rank"], c["spec_rank"]) if r),
         c["row"]["db"], c["row"]["chunk_id"]))
 
     # -- caps
@@ -774,7 +843,8 @@ def _make_hit(c: dict, terms, matched: set, per_hit: int, stores: dict, cfg: dic
         "title": row.get("title"), "source": row.get("source"), "corpus": row.get("corpus"),
         "key": row.get("key"), "ts": row.get("ts"), "heading": row.get("heading"), "text": text,
         "score": float(c["score"]), "cos": None if c.get("cos") is None else float(c["cos"]),
-        "fts_rank": c["fts_rank"], "vec_rank": c["vec_rank"], "trusted": int(row.get("trusted") or 0),
+        "fts_rank": c["fts_rank"], "vec_rank": c["vec_rank"], "spec_rank": c.get("spec_rank"),
+        "trusted": int(row.get("trusted") or 0),
         "inject": int(row.get("inject") or 0), "by": by, "part": row.get("part"),
         "line_start": row.get("line_start"), "line_end": row.get("line_end"),
         "terms": [t for t in terms if t in matched],

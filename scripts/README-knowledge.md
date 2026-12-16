@@ -209,8 +209,18 @@ cannot mix versions mid-run; `status` reports the `code_rev` it runs.
 ## Measured
 
 Keyword-only, on the 2026-12-15 smoke store with the public eval set
-(`knowledge/eval.json`): recall@5 0.729, recall@10 0.875. The hybrid numbers and
-the calibrated `inject.min_cos` from the live store are recorded here at rollout.
+(`knowledge/eval.json`): recall@5 0.729, recall@10 0.875.
+
+The rare names' list (DESIGN.md §7.2a), measured 2026-12-16 on a frozen copy of
+the live index (78 cases with the private set, 16 % of chunks embedded):
+identifier cases recall@10 0.923 -> 1.0, every other recall unchanged, and no
+no-answer case injected at `min_cos` 0.68. The `CmosIde2Type` prompt that
+exposed the problem now injects its answer (rank 6 -> 1).
+
+`eval.json` is not indexed (since 2026-12-16): it holds the eval's questions and
+expected refs, and it ranked first for its own queries. The hybrid numbers and
+the calibrated `inject.min_cos` from the live store are recorded here once the
+embedding backfill completes.
 
 ## Tests
 

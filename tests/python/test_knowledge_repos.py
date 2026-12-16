@@ -258,6 +258,18 @@ def test_visibility_and_class_defaults(tmp_path):
     assert repos.doc_class(es["retro-agent"], "a.md") == ("repo-md", 3)
 
 
+def test_the_eval_labels_are_never_indexed(tmp_path):
+    """scripts/knowledge/eval.json holds the eval's own questions and expected
+    answers. Indexed, it was FTS rank 1 for its own queries (CmosIde2Type,
+    eval case 23's "640x480 ... win98") - test data posing as knowledge and
+    pushing every real chunk down. The public policy excludes it."""
+    cfg = kconfig.load_config(tmp_path / "no-override.json")
+    e = next(x for x in cfg["sources"]["repos"] if x["name"] == "retro-agent")
+    assert not repos.selected("scripts/knowledge/eval.json", 20000, e, cfg, None)
+    for kept in ("scripts/knowledge/sources.json", "scripts/knowledge/search.py", "scripts/README-knowledge.md"):
+        assert repos.selected(kept, 20000, e, cfg, None), kept
+
+
 def test_glob_double_star_matches_zero_directories():
     assert repos.glob_match("evidence/x.md", ["**/evidence*/**/*.md"])
     assert repos.glob_match("a/b/evidence-1/c/d.md", ["**/evidence*/**/*.md"])

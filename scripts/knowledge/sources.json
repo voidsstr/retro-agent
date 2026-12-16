@@ -45,6 +45,8 @@
     "fts_limit": 50,
     "vec_limit": 50,
     "rrf_k": 60,
+    "specific_list": true,
+    "specific_df_max": 300,
     "fts_deadline_ms": 400,
     "query_chars": 2000,
     "recency_boost": 0.05,
@@ -190,7 +192,8 @@
         "refs": ["origin/master", "HEAD"],
         "class": "retro",
         "visibility": "all",
-        "exclude": ["**/evidence*/**", "docs/fleet-inventory.md", "docs/fleet-inventory-history/**", "docs/staged-library.md"],
+        "exclude": ["**/evidence*/**", "docs/fleet-inventory.md", "docs/fleet-inventory-history/**", "docs/staged-library.md",
+                    "scripts/knowledge/eval.json"],
         "exclude_except": ["**/evidence*/**/*.md"]
       },
       {

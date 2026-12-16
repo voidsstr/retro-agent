@@ -732,8 +732,8 @@ def search(stores: dict, vindexes: dict | None, embedder, query: str, *, k=8,
 # exclude_since: float | None | "last_new" (resolved with memory.last_new(exclude_key))
 # -> {"mode": "hybrid"|"keyword", "hits": [hit...], "ms": int, "skipped": str|None}
 # hit = {"db","chunk_id","ref","label","title","source","corpus","key","ts","heading",
-#        "text","score","cos","fts_rank","vec_rank","trusted","inject","by","part",
-#        "line_start","line_end"}
+#        "text","score","cos","fts_rank","vec_rank","spec_rank","trusted","inject","by",
+#        "part","line_start","line_end"}    # spec_rank: the rare names' list, §7.2a
 def query_terms(text: str, cfg) -> list[str]
 def gate_pass(hit, terms, *, mode, min_cos) -> bool
 def label_for(doc_or_hit) -> str
@@ -751,9 +751,47 @@ embedding uses the first 2000 chars.
 ### 7.2 Candidates and fusion
 FTS top 50 per DB merged into ONE list by bm25; vector top 50 per VIndex (filters
 applied before the cut, §6.5) merged into ONE list by cosine; RRF `1/(60 + rank)` over
-those two lists; candidate identity is `(db, chunk_id)` everywhere. `cos` is computed
-for every candidate from its stored vector (None only in keyword mode). A candidate
-whose chunk no longer exists is dropped.
+those two lists and the rare names' list (§7.2a); candidate identity is
+`(db, chunk_id)` everywhere. `cos` is computed for every candidate from its stored
+vector (None only in keyword mode). A candidate whose chunk no longer exists is
+dropped.
+
+### 7.2a The rare names' own list (added 2026-12-16)
+A third RRF list: an FTS query over the query's RARE NAMES only - terms that are
+specific (§7.6), not a bare number, and in at most `search.specific_df_max` (300)
+chunks across both DBs (`term_df`, 0.2 s per DB; a term not counted in time is
+common). When every query term is such a name the main FTS list is reused, so its
+ranks count twice. `search.specific_list: false` turns it off; hits carry
+`spec_rank`. The gate (§7.6) is unchanged and still reads the main list's
+`fts_rank`.
+
+Why: the first live check after rollout asked a chat about `CmosIde2Type` on the
+Deskpro. The four hits it injected were about that box's CMOS and POST, and none of
+them mentioned `CmosIde2Type`. A long prompt OR-ed every generic word into one bm25
+list, and the vector side ranked neighbours of a token the embedder cannot read.
+Between them they outranked the two chunks that answer the question. Measured on a
+frozen copy of the live index (78 cases; `eval.json` deleted from the copy; 16 % of
+its chunks embedded at the time):
+
+| | answerable @5/@10 | identifier @5/@10 | gate at 0.68: answerable kept / no-answer injected | the CmosIde2Type prompt, replayed |
+|---|---|---|---|---|
+| two lists | 0.674 / 0.744 | 0.923 / 0.923 | 0.651 / 0.0 | first answering chunk at rank 6, not injected |
+| + rare names | 0.674 / 0.744 | 0.923 / 1.0 | 0.651 / 0.0 | rank 1, injected |
+
+A search took a median 147 ms, against 136 ms before (3 queries x 7 runs on the copy).
+
+What "rare" leaves out, and why:
+- **Common specific terms.** `16` (10,102 chunks), `win98` (2,709) and `640x480`
+  (1,655) are specific by shape. Given their own list, they pulled unrelated chunks
+  into plain questions and lost answerable case 23. `GAMERES` (1,372) is common here
+  too. The names this list exists for are rare: `CmosIde2Type` 15,
+  `gs_reclaim_drivers` 14, `0x7051` 17, `vcr_pace.h` 207. A cutoff of 150 lost case
+  43 (`vcr_pace.h`); 600 measured the same as 300.
+- **Bare numbers.** `1986` (99 chunks) put an unrelated chunk into the injection of
+  no-answer case 63.
+
+Letting the gate also accept `spec_rank <= 3` changed nothing on the eval or on the
+replayed prompt, so the gate was left as it was.
 
 ### 7.3 Score
 `score = RRF x weight(wclass, part) x recency`. Recency only for chat/note/digest with a

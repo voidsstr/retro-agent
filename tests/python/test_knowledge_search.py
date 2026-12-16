@@ -6,6 +6,7 @@ deterministic HashEmbedder; keyword mode with no VIndex at all.
 """
 from __future__ import annotations
 
+import copy
 import math
 import os
 import sqlite3
@@ -28,7 +29,8 @@ from knowledge.embed import HashEmbedder, NullEmbedder  # noqa: E402
 from knowledge.vindex import VIndex  # noqa: E402
 
 HIT_FIELDS = ("db", "chunk_id", "ref", "label", "title", "source", "corpus", "key", "ts", "heading", "text",
-              "score", "cos", "fts_rank", "vec_rank", "trusted", "inject", "by", "part", "line_start", "line_end")
+              "score", "cos", "fts_rank", "vec_rank", "spec_rank", "trusted", "inject", "by", "part", "line_start",
+              "line_end")
 DAY = 86400.0
 
 
@@ -109,7 +111,7 @@ def test_hybrid_end_to_end_fields_order_and_score_formula(tmp_path):
     assert [h["score"] for h in hits] == sorted((h["score"] for h in hits), reverse=True)
     weights = e.cfg["search"]["weights"]
     for h in hits:
-        rrf = sum(1.0 / (60 + r) for r in (h["fts_rank"], h["vec_rank"]) if r)
+        rrf = sum(1.0 / (60 + r) for r in (h["fts_rank"], h["vec_rank"], h["spec_rank"]) if r)
         w = weights[mkw(e, h)] * (0.5 if h["part"] == "tool" else 1.0)
         rec = 1.0
         if h["source"] in ("chat", "note", "digest") and h["ts"] is not None:
@@ -415,6 +417,108 @@ def test_apply_gate_on_a_keyword_result(tmp_path):
     res = e.search("jaguar leopard cheetah", purpose="inject-local", k=4)
     assert res["mode"] == "keyword"
     assert [h["ref"] for h in ks.apply_gate(res, e.cfg)] == ["repo:retro-agent:g1.md"]
+
+
+# --------------------------------------------------------------- rare names
+
+POSTSKIP = "repo:retro-agent:agent/src/postskip.c"
+LONG_Q = ("what does the agent do with the CmosIde2Type registry value at startup on the compaq deskpro, "
+          "and why was it needed")
+
+
+def _rare_corpus(e):
+    """One chunk names the identifier; four long chunks share every generic
+    word of the question and never name it (the shape that buried the answer
+    live on 2026-12-16: a chat asking about CmosIde2Type got four hits about
+    the Deskpro's CMOS and POST, and none of them named it)."""
+    e.add(POSTSKIP, ["CmosIde2Type holds CMOS 1Bh at the secondary IDE master type after a power loss"],
+          wclass="repo-code")
+    filler = ("the agent on the compaq deskpro box reads a registry value at startup and the agent "
+              "needed it because the registry value changed at startup on that box")
+    for i in range(4):
+        e.add(f"repo:retro-agent:docs/notes{i}.md", [f"{filler} note {i}"])
+    for i, w in enumerate(("banana bread with flour and yeast", "a kayak trip down the river",
+                           "tuning a cello string", "the moon landing in july", "planting tulip bulbs",
+                           "a chess opening for black")):
+        e.add(f"repo:retro-agent:docs/other{i}.md", [w])    # none of the question's words
+    e.embed()
+
+
+def test_a_rare_name_in_a_long_question_ranks_its_chunk_first(tmp_path):
+    e = Env(tmp_path)
+    _rare_corpus(e)
+    on = e.search(LONG_Q, purpose="tool", k=8)
+    assert on["mode"] == "hybrid" and refs(on)[0] == POSTSKIP
+    top = on["hits"][0]
+    assert top["spec_rank"] == 1 and top["fts_rank"] == 5     # the main bm25 list alone ranks it fifth
+    off_cfg = copy.deepcopy(e.cfg)
+    off_cfg["search"]["specific_list"] = False
+    off = e.search(LONG_Q, purpose="tool", k=8, cfg=off_cfg)
+    assert refs(off).index(POSTSKIP) == 4                       # the old ranking: found, but buried
+    assert all(h["spec_rank"] is None for h in off["hits"])
+    # the four hits an injection considers now include the answer; before, they did not
+    four = refs(e.search(LONG_Q, purpose="inject-local", k=4))
+    assert POSTSKIP in four
+    assert POSTSKIP not in refs(e.search(LONG_Q, purpose="inject-local", k=4, cfg=off_cfg))
+
+
+def test_a_query_of_only_rare_names_counts_its_lexical_ranks_twice(tmp_path):
+    e = Env(tmp_path)
+    _rare_corpus(e)
+    res = e.search("CmosIde2Type", purpose="tool", k=6)
+    lexical = [h for h in res["hits"] if h["fts_rank"] is not None]
+    assert [h["ref"] for h in lexical] == [POSTSKIP]
+    assert lexical[0]["spec_rank"] == lexical[0]["fts_rank"] == 1
+    assert refs(res)[0] == POSTSKIP
+    assert all(h["spec_rank"] is None for h in res["hits"] if h["fts_rank"] is None)
+
+
+def test_common_or_numeric_specific_terms_make_no_list(tmp_path):
+    e = Env(tmp_path)
+    for i in range(3):
+        e.add(f"repo:retro-agent:docs/v{i}.md", [f"the voodoo stays at 640x480 on win98 after build {i}"])
+    e.add("repo:retro-agent:docs/ws.md", ["the 1986 world series went to seven games"])
+    e.embed()
+    q = "voodoo stays at 640x480 on win98"
+    common = copy.deepcopy(e.cfg)
+    common["search"]["specific_df_max"] = 2                  # 640x480 and win98 are in three chunks
+    res = e.search(q, purpose="tool", cfg=common)
+    assert res["hits"] and all(h["spec_rank"] is None for h in res["hits"])
+    res = e.search(q, purpose="tool")                        # three <= 300: rare in this corpus
+    assert any(h["spec_rank"] for h in res["hits"])
+    res = e.search("who won the 1986 world series", purpose="tool")   # rare, but a bare number
+    assert res["hits"] and all(h["spec_rank"] is None for h in res["hits"])
+
+
+def test_a_failed_or_late_document_count_makes_no_list(tmp_path, monkeypatch):
+    e = Env(tmp_path)
+    _rare_corpus(e)
+
+    def boom(self, terms, *, deadline_s=0.4):
+        raise sqlite3.OperationalError("disk I/O error")
+    monkeypatch.setattr(type(e.ctx.index), "term_df", boom)
+    res = e.search(LONG_Q, purpose="tool", k=6)
+    assert res["hits"] and all(h["spec_rank"] is None for h in res["hits"])
+    assert "specific-df:OperationalError" in (res["skipped"] or "")
+    monkeypatch.setattr(type(e.ctx.index), "term_df", lambda self, terms, *, deadline_s=0.4: {})
+    res = e.search(LONG_Q, purpose="tool", k=6)               # nothing counted in time = common
+    assert res["hits"] and all(h["spec_rank"] is None for h in res["hits"])
+
+
+def test_an_absent_store_does_not_cost_the_list(tmp_path):
+    e = Env(tmp_path, vectors=False)
+    _rare_corpus(e)
+    res = ks.search({"memory": None, "index": e.ctx.index}, None, None, LONG_Q, k=6, purpose="tool",
+                    cfg=e.cfg, deadline_s=10)
+    assert res["mode"] == "keyword" and refs(res)[0] == POSTSKIP and res["hits"][0]["spec_rank"] == 1
+    assert "specific-df" not in (res["skipped"] or "")
+
+
+def test_flag_takes_only_a_json_boolean():
+    assert ks._flag({"search": {"specific_list": False}}, "search.specific_list", True) is False
+    assert ks._flag({"search": {"specific_list": True}}, "search.specific_list", False) is True
+    for odd in ("false", 0, None, [], {}):
+        assert ks._flag({"search": {"specific_list": odd}}, "search.specific_list", True) is True
 
 
 # ------------------------------------------------------------------- labels
