@@ -30,12 +30,21 @@ tests/native/test_h5_aadump.c):
       are read the way Glide reads them (hwcGetenv: environment and keys);
   (f) NO REGISTER WRITE anywhere in the dump: no MMIO store, no config write,
       no escape of its own, no FIFO write; config reads only through
-      hwcReadConfigRegister; its only lock/unlock calls are the ICD's exact
-      arguments, in the swap trigger;
+      hwcReadConfigRegister; its only lock call is the ICD's exact arguments,
+      in the swap trigger (ATTENDED only), and its only unlock calls give back
+      a READ lock (the swap trigger's own, the guard's);
   (g) the lock trigger takes the ICD's lock and nothing else - checked against
       the ICD's own fxDDReadPixels8888 when the ICD clone is here;
   (h) inside the capture the precondition is read before the copy, the
       registers only after the unlock, and the close touches no hardware;
+  (k) THE GUARD: when the dump finds an AA LFB read unsafe (read controls not
+      the vendor recipe's at the open or before a read, an unproven shape, a
+      scaler running) it reads nothing AND every READ lock of that open is
+      given back and refused - the engine's own read included;
+  (l) the slaves' video registers are read only with vcr-kmd
+      Diag\\AaDumpSlaveRegs = 1 (never before Round B), each register read is
+      announced by its own flushed line, REGS defaults to 0; the origin a frame
+      is drawn with is grSstOrigin's last argument, not the open's;
   (i) nothing new imported (the rest through GetProcAddress), no C runtime
       stdio, no getenv after the init (a close can run at DLL_PROCESS_DETACH);
       the evidence DLL has the AAF DLL's import/export tables and no SSE2;
@@ -406,7 +415,8 @@ def test_every_dump_switch_is_the_process_environment_only():
     names = set(re.findall(r'"(RETRO_GLIDE_AA_\w+)"', glue))
     assert names >= {"RETRO_GLIDE_AA_DUMP", "RETRO_GLIDE_AA_LFB_READ", "RETRO_GLIDE_AA_DUMP_AT",
                      "RETRO_GLIDE_AA_DUMP_MAX", "RETRO_GLIDE_AA_DUMP_REGS", "RETRO_GLIDE_AA_DUMP_AS",
-                     "RETRO_GLIDE_AA_DUMP_TAG", "RETRO_GLIDE_AA_DUMP_ATTENDED"}, names
+                     "RETRO_GLIDE_AA_DUMP_TAG", "RETRO_GLIDE_AA_DUMP_ATTENDED",
+                     "RETRO_GLIDE_AA_DUMP_ENVELOPE_OFF"}, names
     for n in names:
         for m in re.finditer(r'(\w+)\("%s"\)' % n, glue):
             assert m.group(1) == "getenv", f"{n} read with {m.group(1)}"
@@ -428,7 +438,10 @@ def test_the_forbidden_switches_are_read_the_way_glide_reads_them():
     for f in ("f.screenshotKey = aad.screenshotKey;", "f.a0ReadAbort = aad.a0ReadAbort;",
               "f.aafFilter = aad.aafFilter;", "f.lfbReadOptIn = aad.lfbReadOptIn;",
               'f.killPresent = aadDiag("AaDump", &f.kill);',
-              'f.recipePresent = aadDiag("SliAAVendorRecipe", &f.recipe);'):
+              'f.recipePresent = aadDiag("SliAAVendorRecipe", &f.recipe);',
+              'f.slaveRegsPresent = aadDiag("AaDumpSlaveRegs", &f.slaveRegs);',
+              "f.atKind = aad.at.kind;", "f.envelopeOff = aad.envelopeOff;",
+              "f.envelopeOffOk = aad.envOk;"):
         assert f in opn, f
     assert opn.count("h5AadArmWhyNot(&f)") == 2, "software facts first, then the hardware facts"
     assert opn.index("h5AadArmWhyNot(&f)") < opn.index("aadIoRead(b, 0,"), \
@@ -455,14 +468,18 @@ def test_the_dump_writes_no_register():
         line = glue[glue.rfind("\n", 0, m.start()) + 1:glue.find("\n", m.start())]
         assert "=" not in line.split(m.group(1))[1].split(";")[0].replace("==", "").replace("!=", "") \
             or "const FxU32 base =" in line, f"a register base used for a store? {line!r}"
-    # the only lock/unlock calls: the ICD's arguments, in the swap trigger
+    # the only lock call: the ICD's arguments, in the swap trigger; the only
+    # unlocks give back a READ lock - the swap trigger's own, and the guard's
     locks = [re.sub(r"\s+", " ", x) for x in re.findall(r"\bgrLfbLock\s*\(([^;]*)\);", glue)]
     assert locks == ["GR_LFB_READ_ONLY, GR_BUFFER_BACKBUFFER, GR_LFBWRITEMODE_ANY, GR_ORIGIN_UPPER_LEFT, "
                      "FXFALSE, &info"], locks
     unlocks = re.findall(r"\bgrLfbUnlock\s*\(([^;]*)\);", glue)
-    assert unlocks == ["GR_LFB_READ_ONLY, GR_BUFFER_BACKBUFFER"], unlocks
+    assert sorted(unlocks) == ["GR_LFB_READ_ONLY, GR_BUFFER_BACKBUFFER", "GR_LFB_READ_ONLY, buffer"], unlocks
     swap = body_of(glue, "_grAadSwap(GrGC *gc)", "\n}")
-    assert "grLfbLock(" in swap and "grLfbUnlock(" in swap
+    assert "grLfbLock(" in swap and "grLfbUnlock(GR_LFB_READ_ONLY, GR_BUFFER_BACKBUFFER)" in swap
+    refuse = body_of(glue, "aadRefuseRead(GrBuffer_t buffer)", "\n}")
+    assert re.search(r"aad\.inOwnLock = 1;\s*grLfbUnlock\(GR_LFB_READ_ONLY, buffer\);\s*aad\.inOwnLock = 0;"
+                     r"\s*return FXFALSE;", refuse), "the guard gives the READ lock back and refuses it"
     # config reads: only hwcReadConfigRegister
     assert "hwcReadConfigRegister(" in glue
     hdr = no_strings(now(f"{HWC}/h5aadump.h"))
@@ -489,7 +506,8 @@ def test_the_lock_trigger_takes_the_icds_lock_and_nothing_else():
     assert ("if (type != GR_LFB_READ_ONLY || buffer != GR_BUFFER_BACKBUFFER || writeMode != "
             "GR_LFBWRITEMODE_ANY || origin != GR_ORIGIN_UPPER_LEFT || pixelPipeline) return rv;") in cond
     assert "if (!rv || !aad.gc || gc != aad.gc || aad.inOwnLock || !info) return rv;" in cond
-    assert cond.index("aad.locks++;") < cond.index("aadCapture(gc, info, 1, aad.locks);")
+    assert cond.index("aad.locks++;") < cond.index("aadCapture(gc, info, 1, aad.locks)")
+    assert "if (aadCapture(gc, info, 1, aad.locks) == AAD_UNSAFE) return aadRefuseRead(buffer);" in cond
     assert "h5AadAtHits(&aad.at, H5AAD_AT_LOCK, aad.locks)" in cond
     assert "aad.dumps >= aad.max" in cond
 
@@ -523,10 +541,12 @@ def test_the_precondition_is_read_before_the_copy_and_the_registers_after_the_un
     assert i_pre < i_why < i_copy and i_pre < i_cmp < i_copy
     # a running resolve filter (the AAF's own state) refuses before any read
     i_filt = cap.index("if (hwcAafFilterRunning(b)) {")
-    assert i_filt < i_pre and "return;" in cap[i_filt:i_pre]
-    # a failed precondition returns before the copy, saying NOTHING READ
+    assert i_filt < i_pre and "return AAD_UNSAFE;" in cap[i_filt:i_pre] and "NOTHING READ" in cap[i_filt:i_pre]
+    # a failed precondition returns before the copy: the dump read nothing, the
+    # guard is set and the lock it was called in is refused (AAD_UNSAFE)
     refuse = cap[i_why:i_copy]
-    assert "NOTHING READ" in refuse and "return;" in refuse
+    assert "read NOTHING" in refuse and "the engine's own read does not happen either" in refuse
+    assert refuse.index("aadGuard(gc, st);") < refuse.index("return AAD_UNSAFE;")
     # no register read inside the lock but the precondition
     assert "aadIoRead(" not in cap and "aadReadRegs(" not in cap
     assert cap.count("hwcReadConfigRegister(") == 0
@@ -550,6 +570,91 @@ def test_the_open_reads_the_precondition_and_refuses_before_arming():
     i_arm = opn.index("aad.gc = gc;")
     assert i_pre < i_why < i_arm
     assert opn.index("_GlideRoot.environment.taaToggleKey") < i_arm
+
+
+# ---- (k) the guard ----------------------------------------------------------------------------------------------
+def test_an_unsafe_read_is_refused_to_the_engine_too():
+    """review 2026-12-16: the dump refused its own read on a dangerous state and
+    then let the engine's read (RETRO_GLIDE_AA_LFB_READ=1) go ahead through the
+    very same lock. Now every READ lock of a guarded open is given back and
+    refused - the September freeze state never meets an LFB read"""
+    need_clone()
+    glue = code_only(now(f"{SRC}/gaadump.c"))
+    lock = re.sub(r"\s+", " ", body_of(glue, "_grAadLock(FxBool rv, GrLock_t type", "\n}"))
+    # the guard is the first thing the lock hook decides, READ locks only (NOIDLE too)
+    i_guard = lock.index("if (rv && aad.guardGc && gc == aad.guardGc && !aad.inOwnLock && "
+                         "(type & ~GR_LFB_NOIDLE) == GR_LFB_READ_ONLY) return aadRefuseRead(buffer);")
+    assert i_guard < lock.index("if (!rv || !aad.gc")
+    # who sets it: the open's precondition, an unproven shape with the opt-in, a
+    # running scaler (multi-chip AA), and the capture's precondition / a running filter
+    opn = body_of(glue, "_grAadOpen(GrGC *gc)", "\n}")
+    assert re.search(r"if \(shape == H5AAD_SHAPE_OTHER && aad\.lfbReadOptIn\)\s*aadGuard\(gc,", opn)
+    pre = opn[opn.index("h5AadPreWhyNot(aad.shape, &aad.preOpen"):opn.index("aad.w = f.xRes;")]
+    assert pre.index("aadGuard(gc, st);") < pre.index("return;")
+    scal = opn[opn.index("h5AadScalerWhyNot(aad.openProc[c])"):opn.index("aad.shape = shape;")]
+    assert "if (shape != H5AAD_SHAPE_PLAIN)" in scal and "aadGuard(gc, buf);" in scal and "return;" in scal
+    cap = body_of(glue, "aadCapture(GrGC *gc, const GrLfbInfo_t *info", "\n}")
+    assert cap.count("aadGuard(gc,") == 2 and cap.count("return AAD_UNSAFE;") == 2
+    # the guard ends with this context's close (and its next open), nothing else
+    close = body_of(glue, "_grAadClose(GrGC *gc)", "\n}")
+    assert close.index("if (aad.guardGc && gc == aad.guardGc) {") < close.index("if (!aad.gc || gc != aad.gc)")
+    sets = re.findall(r"aad\.guardGc\s*=\s*([^;=][^;]*);", glue)
+    assert sorted(x.strip() for x in sets) == ["NULL", "NULL", "gc"], sets
+    # the swap trigger takes no lock of a guarded open, nor one an application holds
+    swap = body_of(glue, "_grAadSwap(GrGC *gc)", "\n}")
+    i_lock = swap.index("grLfbLock(")
+    assert swap.index("gc->lockPtrs[GR_LFB_WRITE_ONLY] != (unsigned long) -1") < i_lock
+    assert swap.index("gc->lockPtrs[GR_LFB_READ_ONLY] != (unsigned long) -1") < i_lock
+    assert swap.index("if (aad.guardGc == gc) {") < i_lock
+
+
+# ---- (l) the slaves' registers, the steps, the origin -------------------------------------------------------------
+def test_the_slaves_video_registers_wait_for_round_b():
+    """REGS defaults to 0; the slaves' video registers (never read on .124
+    before impl-quincunx's Round B) are read only with Diag\\AaDumpSlaveRegs = 1,
+    and each register read is announced by its own flushed line"""
+    need_clone()
+    glue = code_only(now(f"{SRC}/gaadump.c"))
+    regs = body_of(glue, "aadReadRegs(GrGC *gc)", "\n}")
+    i_gate = regs.index("if (!aad.slaveGate) {")
+    first_read = min(regs.index("aadIoRead("), regs.index("hwcReadConfigRegister("))
+    assert i_gate < first_read and "return;" in regs[i_gate:first_read]
+    for read in ("aad.ioRead[c][i] = aadIoRead(", "aad.cfg[c][i] = hwcReadConfigRegister("):
+        i = regs.index(read)
+        loop = regs[regs.rfind("for (i = 0;", 0, i):i]
+        assert "aadStep(st," in loop, f"{read}: no flushed line of its own before it"
+    # at the open: the slaves' vidProcCfg only with the gate, in multi-chip AA
+    opn = body_of(glue, "_grAadOpen(GrGC *gc)", "\n}")
+    i_if = opn.index("if (aad.slaveGate && shape != H5AAD_SHAPE_PLAIN)")
+    i_slave = opn.index("aadIoRead(b, c, offsetof(SstIORegs, vidProcCfg), &v)")
+    assert i_if < i_slave < opn.index("aad.shape = shape;")
+    assert "aad.slaveGate = f.slaveRegsPresent && f.slaveRegs == 1;" in opn
+    # the master's vidCurrOverlayStartAddr was never read under AA: REGS=2 only
+    assert re.search(r'\{ "vidCurrOverlayStartAddr",\s*offsetof\(SstIORegs, vidCurrOverlayStartAddr\), 2, 2 \}',
+                     glue)
+    hdr = code_only(now(f"{HWC}/h5aadump.h"))
+    parse = body_of(hdr, "h5AadParseRegs(const char *s, int *regs)", "\n}")
+    assert re.search(r"if \(h5AadUnset\(s\)\) \{\s*\*regs = 0;", parse), "REGS unset is 0"
+
+
+def test_the_origin_is_the_one_the_frame_was_drawn_with():
+    """gc->state.origin is the open's argument; grSstOrigin only stores its own
+    (STOREARG) - and every open calls grSstOrigin(gc->state.origin) in
+    assertDefaultState, so the stored one is always set"""
+    need_clone()
+    glue = code_only(now(f"{SRC}/gaadump.c"))
+    assert "return gc->state.stateArgs.grSstOriginArgs.origin == GR_ORIGIN_LOWER_LEFT;" in \
+        body_of(glue, "aadOriginLL(GrGC *gc)", "\n}")
+    assert "aad.originLL = aadOriginLL(gc);" in body_of(glue, "aadCapture(GrGC *gc, const GrLfbInfo_t *info",
+                                                        "\n}")
+    assert "gc->state.origin == GR_ORIGIN_LOWER_LEFT" not in glue.replace(
+        "aad.originLLOpen = gc->state.origin == GR_ORIGIN_LOWER_LEFT;", "")
+    gsst = now(f"{SRC}/gsst.c")
+    assert "grSstOrigin(gc->state.origin);" in body_of(gsst, "assertDefaultState( void )", "} /* assertDefaultState */")
+    open_ = body_of(gsst, "GR_EXT_ENTRY(grSstWinOpenExt", "} /* grSstWinOpenExt */")
+    assert open_.index("assertDefaultState();") < open_.index("if (_grAadOn) _grAadOpen(gc);")
+    dist = now(f"{SRC}/distate.c")
+    assert "STOREARG(grSstOrigin, origin);" in body_of(dist, "GR_DIENTRY(grSstOrigin, void", "} /* grSstOrigin */")
 
 
 # ---- (i) imports, the C runtime --------------------------------------------------------------------------------
@@ -656,5 +761,14 @@ def test_the_design_note_documents_the_switches_and_the_rules():
               "RETRO_GLIDE_AA_DUMP_MAX", "RETRO_GLIDE_AA_DUMP_REGS", "RETRO_GLIDE_AA_DUMP_AS",
               "RETRO_GLIDE_AA_DUMP_ATTENDED", "Diag\\AaDump", "FX_GLIDE_SCREENSHOT_KEY",
               "FX_GLIDE_A0_READ_ABORT", "aaf_scanout.py", "--aa-dump", "f<frame>_chip<n>.raw",
-              "f<frame>_glide_readback.raw", "f<frame>_regs.json"):
+              "f<frame>_glide_readback.raw", "f<frame>_regs.json",
+              # review 2026-12-16
+              "RETRO_GLIDE_AA_DUMP_ENVELOPE_OFF", "Diag\\AaDumpSlaveRegs", "**The guard.**", "aadump_proven.json",
+              "--aa-dump stock,q4,cfg6,a1", "NOTHING VALIDATED", "V2b", "V2c", "feeder_dy"):
         assert s in text, s
+    # REGS stays 0 until Round B, and D6 is its own attended first round
+    assert "**REGS stays 0 (the default) until Round B.**" in text
+    run = text[text.index("```bash", text.index("## How to run it on .124")):]
+    run = run[:run.index("```", 8)]
+    assert "--dump-regs" not in run and "--dump-proven" not in run, "the documented rounds: REGS 0, attended"
+    assert run.count("--attended") == 2

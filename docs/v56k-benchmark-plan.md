@@ -209,15 +209,21 @@ The durable host-2 set is `v56k_sweep_192.168.1.124/`.
 - **Corrected premise:** no software combine exists on our read path - at cfg 7/8 glReadPixels
   returns chip 0's raw sample (the vendor's "punt"); cfg 6's read is the one hardware merge a read
   sees, so the stock-merge validation is V4 (cfg 6 read-back vs the model of its merge).
-- **Built:** glide fork `retro3dfx-aafscan` `3d0c3be` (on `retro3dfx-quincunx`): `RETRO_GLIDE_AA_DUMP`
-  + `RETRO_GLIDE_AA_LFB_READ=1`, reads only through the proven lock after checking every chip's
-  cfgAALfbCtrl/aperture against the vendor recipe, chips 1-3 by permutation, writes no register;
-  DLL `vcr-kmd/evidence/perf_1216/aafscan/` (`b2327503`, the AAF build's imports/exports, 0 SSE2).
-  Host model `voodoo-cleanroom/tools/aaf_scanout.py`; rounds `v56k_aa_round.py --aa-dump`.
+- **Built:** glide fork `retro3dfx-aafscan` `c638eb9` (on `retro3dfx-quincunx`; the adversarial
+  review's fixes over `3d0c3be`): `RETRO_GLIDE_AA_DUMP` + `RETRO_GLIDE_AA_LFB_READ=1`, reads only
+  through the proven lock after checking every chip's cfgAALfbCtrl/aperture against the vendor recipe,
+  chips 1-3 by permutation, writes no register; `RETRO_GLIDE_AA_DUMP_REGS` defaults to 0 - the
+  slaves' video registers (never read on `.124`) only with vcr-kmd `Diag\AaDumpSlaveRegs`=1 after
+  Round B; an open found unsafe refuses every READ lock, the engine's too (the guard).
+  DLL `vcr-kmd/evidence/perf_1216/aafscan/` (`7486738c`, the AAF build's imports/exports, 0 SSE2).
+  Host model `voodoo-cleanroom/tools/aaf_scanout.py` (V0 per cell, V1/V2 by field + clip + LOD,
+  V2b/V2c the read is chip 0's sample, A1, V4 with the sessions' buffer counts; NOTHING VALIDATED
+  exits 2); rounds `v56k_aa_round.py --aa-dump` (proven per cfg in `vcr-kmd/evidence/aadump_proven.json`).
   Worktree `.claude/worktrees/aafscan` (branch `worktree-aafscan`, contains `worktree-quincunx`).
-- **Next (attended first):** impl-quincunx's Round B, then D7 (`--cfg 7 --aa-dump stock,q4,cfg6
-  --attended`) and D6 (`--cfg 6 --aa-dump plain --dump-proven`), then `aaf_scanout.py` over both
-  (V1/V2/V4). The Q4 scan-out stays UNVERIFIED until an external capture of the analog output.
+- **Next (attended, REGS 0):** D7 (`--cfg 7 --aa-dump stock,q4,cfg6,a1 --attended`) and D6 (`--cfg 6
+  --aa-dump plain --attended` - its own first round), then `aaf_scanout.py` over both. Round B of
+  impl-quincunx before any `--dump-regs 1` round (then set `Diag\AaDumpSlaveRegs`=1). The Q4 scan-out
+  stays UNVERIFIED until an external capture of the analog output.
 
 ### Resume point (2026-12-16 13:40) - PAUSED by the user: everything except the README rewrite
 

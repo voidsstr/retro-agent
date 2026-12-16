@@ -16,8 +16,12 @@
  *  2. OFF unless BOTH RETRO_GLIDE_AA_DUMP and RETRO_GLIDE_AA_LFB_READ=1, and
  *     every refusal of the design (kill switch, vendor recipe, the screenshot
  *     key's BAR remap, the A0 read toggles, a resolve filter, 2X mode, an
- *     unproven SLI/AA shape, 16 bpp / > 1024x768 / REGS=2 unless attended,
- *     the disk) refuses on its own;
+ *     unproven SLI/AA shape, 16 bpp / > 1024x768 unless ENVELOPE_OFF (which
+ *     needs ATTENDED - being attended alone does not lift it), REGS >= 1
+ *     unless vcr-kmd Diag\AaDumpSlaveRegs = 1 (the slaves' video registers
+ *     were never read before Round B; REGS is 0 unless asked), REGS=2 and
+ *     swap:<n> unless attended, the disk) refuses on its own; a scaler left
+ *     running on any chip (H/V scaling, bilinear) refuses the read;
  *  3. the precondition accepts EXACTLY the read controls .124 read back
  *     under the vendor recipe (FX_GLIDE_TRACE=2 traces of 2026-09-30: cfg 7
  *     0xdf1ee000/0xcf1ee000 + 0x400031ee, cfg 6 0xdf8f6000 + 0x4f7647f6, cfg 8
@@ -96,8 +100,9 @@ armed_facts(void)
    f.dirShapeOk = 1;
    f.dirExists = 1;
    f.lfbReadOptIn = 1;
-   f.atOk = f.maxOk = f.regsOk = f.asOk = f.attendedOk = 1;
-   f.regs = 1;
+   f.atOk = f.maxOk = f.regsOk = f.asOk = f.attendedOk = f.envelopeOffOk = 1;
+   f.atKind = H5AAD_AT_LOCK;
+   f.regs = 0;                                  /* the default: the safety reads only */
    f.chips = 4;
    f.pixelSample = 4;
    f.sli = 1;
@@ -156,9 +161,10 @@ TEST(max_regs_flags_and_the_sample_name_parse_strictly)
    CHECK(h5AadParseMax("4", &max) && max == 4, "MAX 4");
    CHECK(!h5AadParseMax("5", &max) && !h5AadParseMax("0", &max) && !h5AadParseMax("2x", &max),
          "MAX is 1..4");
-   CHECK(h5AadParseRegs(NULL, &regs) && regs == 1, "REGS unset = 1");
-   CHECK(h5AadParseRegs("0", &regs) && regs == 0 && h5AadParseRegs("2", &regs) && regs == 2,
-         "REGS 0 and 2");
+   CHECK(h5AadParseRegs(NULL, &regs) && regs == 0, "REGS unset = 0 (the slave reads are asked, never default)");
+   CHECK(h5AadParseRegs("", &regs) && regs == 0, "REGS empty = 0");
+   CHECK(h5AadParseRegs("1", &regs) && regs == 1 && h5AadParseRegs("2", &regs) && regs == 2 &&
+         h5AadParseRegs("0", &regs) && regs == 0, "REGS 0, 1 and 2");
    CHECK(!h5AadParseRegs("3", &regs) && !h5AadParseRegs("10", &regs), "REGS is 0..2");
    CHECK(h5AadFlag("1", &known) == 1 && known, "ATTENDED=1");
    CHECK(h5AadFlag(NULL, &known) == 0 && known && h5AadFlag("0", &known) == 0 && known,
@@ -248,8 +254,20 @@ TEST(every_refusal_of_the_design_refuses_on_its_own)
    REFUSED(f.regsOk = 0, "a bad REGS");
    REFUSED(f.asOk = 0, "a bad AS");
    REFUSED(f.attendedOk = 0, "a bad ATTENDED");
-   REFUSED(f.regs = 2, "REGS=2 unattended");
-   ARMED(f.regs = 2; f.attended = 1, "REGS=2 attended");
+   REFUSED(f.envelopeOffOk = 0, "a bad ENVELOPE_OFF");
+   /* REGS >= 1 reads the slaves' video registers: never read before Round B */
+   REFUSED(f.regs = 1, "REGS=1 without Diag\\AaDumpSlaveRegs");
+   REFUSED(f.regs = 1; f.slaveRegsPresent = 1; f.slaveRegs = 0, "REGS=1, AaDumpSlaveRegs = 0");
+   REFUSED(f.regs = 1; f.slaveRegsPresent = 1; f.slaveRegs = 2, "REGS=1, AaDumpSlaveRegs = 2 (not 1)");
+   REFUSED(f.regs = 1; f.attended = 1, "attended does not lift the slave-register gate");
+   ARMED(f.regs = 1; f.slaveRegsPresent = 1; f.slaveRegs = 1, "REGS=1 once Round B proved the reads");
+   ARMED(f.slaveRegsPresent = 1; f.slaveRegs = 0, "REGS=0 needs no gate");
+   REFUSED(f.regs = 2; f.slaveRegsPresent = 1; f.slaveRegs = 1, "REGS=2 unattended");
+   REFUSED(f.regs = 2; f.attended = 1, "REGS=2 attended but without the gate");
+   ARMED(f.regs = 2; f.attended = 1; f.slaveRegsPresent = 1; f.slaveRegs = 1, "REGS=2 attended, gate");
+   /* swap:<n> takes the dump's own lock (FIFO writes of its own) */
+   REFUSED(f.atKind = H5AAD_AT_SWAP, "swap:<n> unattended");
+   ARMED(f.atKind = H5AAD_AT_SWAP; f.attended = 1, "swap:<n> attended");
    REFUSED(f.screenshotKey = 1, "FX_GLIDE_SCREENSHOT_KEY (BAR remap, READ_EN zeroed)");
    REFUSED(f.a0ReadAbort = 1, "FX_GLIDE_A0_READ_ABORT (READ_EN toggles)");
    REFUSED(f.aafFilter = 1, "an AA resolve filter: an LFB read never meets a filtered feeder");
@@ -266,11 +284,16 @@ TEST(every_refusal_of_the_design_refuses_on_its_own)
            "4 chips SLI + 4 samples: never read");
    ARMED(f.pixelSample = 2; f.sli = 2, "cfg 6");
    ARMED(f.pixelSample = 8; f.samplesPerChip = 2, "cfg 8");
-   REFUSED(f.bytesPerPixel = 2, "16 bpp unattended");
-   ARMED(f.bytesPerPixel = 2; f.attended = 1, "16 bpp attended");
-   REFUSED(f.bytesPerPixel = 3; f.attended = 1, "an unknown pixel size");
-   REFUSED(f.xRes = 1280; f.yRes = 1024, "1280x1024 unattended");
-   ARMED(f.xRes = 1280; f.yRes = 1024; f.attended = 1, "1280x1024 attended");
+   REFUSED(f.bytesPerPixel = 2, "16 bpp");
+   REFUSED(f.bytesPerPixel = 2; f.attended = 1, "being attended does NOT lift the envelope");
+   REFUSED(f.bytesPerPixel = 2; f.envelopeOff = 1, "ENVELOPE_OFF without ATTENDED");
+   ARMED(f.bytesPerPixel = 2; f.attended = 1; f.envelopeOff = 1, "16 bpp, ENVELOPE_OFF + ATTENDED");
+   REFUSED(f.envelopeOff = 1, "ENVELOPE_OFF alone, even inside the envelope");
+   ARMED(f.envelopeOff = 1; f.attended = 1, "ENVELOPE_OFF + ATTENDED inside the envelope");
+   REFUSED(f.bytesPerPixel = 3; f.attended = 1; f.envelopeOff = 1, "an unknown pixel size");
+   REFUSED(f.xRes = 1280; f.yRes = 1024, "1280x1024");
+   REFUSED(f.xRes = 1280; f.yRes = 1024; f.attended = 1, "1280x1024 attended: still the envelope");
+   ARMED(f.xRes = 1280; f.yRes = 1024; f.attended = 1; f.envelopeOff = 1, "1280x1024, ENVELOPE_OFF");
    ARMED(f.xRes = 800; f.yRes = 600, "800x600");
    REFUSED(f.freeMB = 20, "not enough free space");
    ARMED(f.freeKnown = 0, "unknown free space does not refuse (it was asked; GetDiskFreeSpaceEx failed)");
@@ -632,6 +655,26 @@ TEST(the_json_writer_is_well_formed)
    CHECK(strlen(small) < sizeof small, "and the buffer stays terminated");
 }
 
+/* the open reads every chip's vidProcCfg (the slaves' once Round B proved
+ * them): an LFB read never meets a running scaler - one an earlier process
+ * left on a feeder included */
+TEST(a_running_scaler_refuses_the_read)
+{
+   const unsigned long stock = 0x026e0181UL;    /* .124's traced stock 4x vidProcCfg: filter mode 10 */
+   CHECK(h5AadScalerWhyNot(stock) == NULL, "stock 4x at 32 bpp: the 4x1 dither-subtract mode, no scaler");
+   CHECK(h5AadScalerWhyNot((stock & ~H5AAF_VPC_FILTER_MASK) | (1UL << 16)) == NULL, "2x2 mode 01");
+   CHECK(h5AadScalerWhyNot(stock & ~H5AAF_VPC_FILTER_MASK) == NULL, "point");
+   CHECK(h5AadScalerWhyNot((stock & ~H5AAF_VPC_FILTER_MASK) | (3UL << 16)) != NULL,
+         "bilinear (mode 11) is refused even without scaling");
+   CHECK(h5AadScalerWhyNot(stock | H5AAF_VPC_HSCALE_EN) != NULL, "H scaling");
+   CHECK(h5AadScalerWhyNot(stock | H5AAF_VPC_VSCALE_EN) != NULL, "V scaling");
+   /* the RESOLVE words h5AafScaler writes on a Q4 feeder */
+   CHECK(h5AadScalerWhyNot((stock & ~0x3c000UL) | H5AAF_VPC_HSCALE_EN | H5AAF_VPC_VSCALE_EN |
+                           (3UL << 16)) != NULL, "a Q4 feeder's resolve scaler");
+   CHECK(strstr(h5AadScalerWhyNot(stock | H5AAF_VPC_VSCALE_EN), "earlier process") != NULL,
+         "the reason names the leftover case");
+}
+
 MUNIT_MAIN("h5 Glide per-chip AA sample dump (RETRO_GLIDE_AA_DUMP)", {
    RUN(header_under_test);
    RUN(the_trigger_list_parses_strictly);
@@ -641,6 +684,7 @@ MUNIT_MAIN("h5 Glide per-chip AA sample dump (RETRO_GLIDE_AA_DUMP)", {
    RUN(off_unless_both_switches);
    RUN(every_refusal_of_the_design_refuses_on_its_own);
    RUN(the_shapes_are_the_proven_ones);
+   RUN(a_running_scaler_refuses_the_read);
    RUN(the_precondition_is_exactly_what_124_read_back);
    RUN(every_one_field_change_of_the_read_controls_is_refused);
    RUN(the_stock_rows_are_gpcis_strings);

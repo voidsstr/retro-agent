@@ -8,6 +8,7 @@ screenshots are lossless, from OUR ICD, and never force-kill a Glide game.
 """
 import importlib.util
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -782,7 +783,7 @@ def test_the_dump_cells(rnd):
     c6 = rnd.dump_cells(["cfg6"])
     assert [(c["as"], c["env"]["FX_GLIDE_AA4_OFFSET_X0"]) for c in c6] == [("cfg6:0", "-0.2500"),
                                                                            ("cfg6:1", "0.2500")]
-    assert rnd.parse_dump_sets("all") == ["stock", "q4", "cfg6"]
+    assert rnd.parse_dump_sets("all") == ["stock", "q4", "cfg6", "a1"], "D7 carries the A1 control"
     a1 = rnd.dump_cells(["a1"])
     assert all(c["env"]["SSTH3_OVERLAYMODE"] == "-1" for c in a1)
     for bad in ("", "stock,bogus", "everything"):
@@ -792,12 +793,19 @@ def test_the_dump_cells(rnd):
 
 def test_both_switches_reach_every_dump_cell_and_nothing_more(rnd):
     cell = rnd.dump_cells(["q4"])[1]
-    env = rnd.dump_cell_env(cell, r"C:\aadump\x", 1, attended=True, traced=True)
+    env = rnd.dump_cell_env(cell, r"C:\aadump\x", 0, traced=True)
     kv = dict(e.split("=", 1) for e in env)
     assert kv["RETRO_GLIDE_AA_LFB_READ"] == "1" and kv["RETRO_GLIDE_AA_DUMP"] == r"C:\aadump\x"
     assert kv["RETRO_GLIDE_AA_DUMP_AT"] == "lock:1" and kv["RETRO_GLIDE_AA_DUMP_MAX"] == "1"
     assert kv["RETRO_GLIDE_AA_DUMP_AS"] == cell["as"] and kv["RETRO_GLIDE_AA_DUMP_TAG"] == cell["name"]
-    assert kv["FX_GLIDE_TRACE"] == "2" and kv["RETRO_GLIDE_AA_DUMP_ATTENDED"] == "1"
+    assert kv["FX_GLIDE_TRACE"] == "2" and kv["RETRO_GLIDE_AA_DUMP_REGS"] == "0"
+    # review: an ATTENDED round keeps the envelope - the Glide's ATTENDED goes
+    # only where REGS=2 or the lifted envelope needs it
+    assert "RETRO_GLIDE_AA_DUMP_ATTENDED" not in kv and "RETRO_GLIDE_AA_DUMP_ENVELOPE_OFF" not in kv
+    kv = dict(e.split("=", 1) for e in rnd.dump_cell_env(cell, r"C:\aadump\x", 2, traced=True))
+    assert kv["RETRO_GLIDE_AA_DUMP_ATTENDED"] == "1" and "RETRO_GLIDE_AA_DUMP_ENVELOPE_OFF" not in kv
+    kv = dict(e.split("=", 1) for e in rnd.dump_cell_env(cell, r"C:\aadump\x", 0, envelope_off=True))
+    assert kv["RETRO_GLIDE_AA_DUMP_ATTENDED"] == "1" and kv["RETRO_GLIDE_AA_DUMP_ENVELOPE_OFF"] == "1"
     env = rnd.dump_cell_env(cell, r"C:\aadump\x", 1)
     assert not any(e.startswith(("FX_GLIDE_TRACE", "RETRO_GLIDE_AA_DUMP_ATTENDED")) for e in env)
     assert not any(e.startswith(("FX_GLIDE_SCREENSHOT_KEY", "FX_GLIDE_A0_READ_ABORT", "FX_GLIDE_AA_FILTER="))
@@ -806,16 +814,109 @@ def test_both_switches_reach_every_dump_cell_and_nothing_more(rnd):
 
 def test_the_dump_round_refusals(rnd):
     ok = dict(attended=True)
-    assert rnd.dump_refusal(7, ["stock", "q4", "cfg6"], {}, **ok) is None
-    assert rnd.dump_refusal(7, ["stock"], {}, dump_proven=True) is None
+    assert rnd.dump_refusal(7, ["stock", "q4", "cfg6", "a1"], {}, **ok) is None
     why = rnd.dump_refusal(7, ["stock"], {})
     assert why and "--attended" in why, "the first dump round is attended"
+    assert "--no-trace" in rnd.dump_refusal(7, ["stock"], {}, attended=True, no_trace=True), \
+        "the first round at a cfg carries the flushed trace"
+    assert rnd.dump_refusal(7, ["stock"], {}, regs=2), "REGS=2 is attended only"
+    assert rnd.dump_refusal(7, ["stock"], {}, attended=True, regs=2) is None
+    assert rnd.dump_refusal(7, ["stock"], {}, dump_proven=True, envelope_off=True,
+                            proven_rows=[_proven_row(7, 2)], host="h", regs=0), "the envelope: attended only"
+    assert rnd.dump_refusal(7, ["stock"], {}, attended=True, dump_proven=True)
     assert "filtered feeder" in rnd.dump_refusal(7, ["stock"], {"FX_GLIDE_AA_FILTER": "qx_sharp"}, **ok)
     assert rnd.dump_refusal(7, ["stock"], {"FX_GLIDE_AA_FILTER": "stock"}, **ok) is None
     assert rnd.dump_refusal(7, ["stock"], {"FX_GLIDE_AA_FILTER_PULSE": "1"}, **ok)
     assert rnd.dump_refusal(6, ["plain"], {}, **ok) is None and rnd.dump_refusal(5, ["plain"], {}, **ok) is None
     assert "cfg 7 sessions" in rnd.dump_refusal(6, ["stock"], {}, **ok)
     assert rnd.dump_refusal(3, ["plain"], {}, **ok)
+
+
+def _proven_row(cfg, regs, host="h", **kw):
+    row = {"host": host, "cfg": cfg, "regs": regs, "attended": True, "traced": True, "clean": True,
+           "finished": "2026-12-17T10:00:00", "outdir": "x"}
+    row.update(kw)
+    return row
+
+
+def test_dump_proven_is_recorded_per_cfg_and_regs_level(rnd, tmp_path, monkeypatch):
+    """review: --dump-proven was one global flag - the first dump at cfg 6
+    (2-way SLI plus AA, READ_EN on every chip) ran untraced because cfg 7 had
+    run clean. Now only a clean attended (traced) round OF THAT CFG, on that
+    box, at that --dump-regs level or higher, proves it"""
+    rows = [_proven_row(7, 0)]
+    proven = dict(dump_proven=True, host="h", proven_rows=rows)
+    assert rnd.dump_refusal(7, ["stock"], {}, regs=0, **proven) is None
+    why = rnd.dump_refusal(6, ["plain"], {}, regs=0, **proven)
+    assert why and "cfg 6" in why and "--attended" in why, "cfg 7 proves nothing about cfg 6"
+    assert rnd.dump_refusal(7, ["stock"], {}, regs=1, **proven), "REGS 0 proves nothing about REGS 1"
+    assert rnd.dump_refusal(7, ["stock"], {}, regs=0, dump_proven=True, host="other", proven_rows=rows)
+    assert rnd.dump_refusal(7, ["stock"], {}, regs=0, dump_proven=True, host="h",
+                            proven_rows=[_proven_row(7, 1)]) is None, "a higher level proves the lower"
+    for bad in (dict(clean=False), dict(traced=False), dict(attended=False)):
+        assert rnd.dump_refusal(7, ["stock"], {}, regs=0, dump_proven=True, host="h",
+                                proven_rows=[_proven_row(7, 0, **bad)]), bad
+    # the ledger: absent = nothing proven; unreadable = refused, never "nothing"
+    led = tmp_path / "aadump_proven.json"
+    assert rnd.load_dump_proven(led) == []
+    assert rnd.record_dump_proven(_proven_row(6, 0), led) and rnd.load_dump_proven(led)[-1]["cfg"] == 6
+    assert rnd.record_dump_proven(_proven_row(7, 1), led) and len(rnd.load_dump_proven(led)) == 2
+    led.write_text("{not json")
+    with pytest.raises(ValueError):
+        rnd.load_dump_proven(led)
+    assert rnd.DUMP_PROVEN.name == "aadump_proven.json" and "evidence" in rnd.DUMP_PROVEN.parts
+
+
+def test_the_dump_preflight_reads_the_kill_switch_and_the_slave_register_gate(rnd):
+    """--dump-regs defaults to 0; 1 reads the slaves' video registers, never
+    read on .124 before Round B: refused unless the box's vcr-kmd
+    Diag\\AaDumpSlaveRegs is 1 (the Glide refuses it too)"""
+    base = {"SliAA": "0", "SliAALive": "0"}
+    assert rnd.dump_diag_problems(base, 0) == []
+    probs = rnd.dump_diag_problems(base, 1)
+    assert len(probs) == 1 and "AaDumpSlaveRegs" in probs[0] and "REGWRITE" in probs[0] and "Round B" in probs[0]
+    assert rnd.dump_diag_problems(dict(base, AaDumpSlaveRegs="0x1"), 1) == []
+    assert rnd.dump_diag_problems(dict(base, AaDumpSlaveRegs="0x0"), 2)
+    assert any("kill switch" in p for p in rnd.dump_diag_problems(dict(base, AaDump="0x0"), 0))
+    assert rnd.dump_diag_problems({}, 0), "a Diag that could not be read is never clean"
+    src = (BENCH / "v56k_aa_round.py").read_text()
+    assert 'ap.add_argument("--dump-regs", type=int, default=0, choices=(0, 1, 2),' in src
+    am = src[src.index("async def amain"):src.index("\ndef main()")]
+    assert am.index("probs += dump_diag_problems(diag, a.dump_regs)") < am.index("if probs:")
+
+
+def test_a_clean_attended_round_is_what_writes_the_ledger(rnd):
+    src = (BENCH / "v56k_aa_round.py").read_text()
+    am = src[src.index("async def amain"):src.index("\ndef main()")]
+    i_fin = am.index("await disarm(a.host, class_key, rec, dump=bool(dump_sets))")
+    i_rec = am.index("ok = record_dump_proven(row)")
+    assert i_fin < i_rec < am.index("run_scanout(outdir, rec)")
+    block = am[am.index("if dump_sets and a.attended:"):i_rec]
+    for need in ('all(c.get("ok") for c in rec["dump"]["cells"])', "traced = not a.no_trace",
+                 '(rec.get("disarm") or {}).get("ok") is True if (cfg in AA_CFGS or rec.get("arm")) else True',
+                 "clean = cells_ok and traced and disarmed and not rec.get(\"stopped\")", "if clean:"):
+        assert need in block, need
+
+
+def test_the_round_refuses_dump_proven_without_its_row_and_prints_the_cells(tmp_path):
+    """the command line: --dump-proven with no ledger row is refused before
+    anything runs; a dry run prints REGS=0, the trace and no ATTENDED"""
+    tool = BENCH / "v56k_aa_round.py"
+    r = subprocess.run([sys.executable, str(tool), "--host", "192.0.2.77", "--cfg", "6", "--aa-dump", "plain",
+                        "--dump-proven", "--outdir", str(tmp_path / "o"), "--dry-run"],
+                       capture_output=True, text=True, timeout=120)
+    assert r.returncode == 2 and "no clean attended dump round" in r.stderr, r.stderr
+    r = subprocess.run([sys.executable, str(tool), "--host", "192.0.2.77", "--cfg", "7", "--aa-dump",
+                        "stock,q4,cfg6,a1", "--attended", "--outdir", str(tmp_path / "o"), "--dry-run"],
+                       capture_output=True, text=True, timeout=120)
+    assert r.returncode == 0, r.stdout + r.stderr
+    cells = [l for l in r.stdout.splitlines() if l.strip().startswith("dump ")]
+    assert len(cells) == 20
+    assert all("RETRO_GLIDE_AA_DUMP_REGS=0" in l and "FX_GLIDE_TRACE=2" in l and "ATTENDED" not in l for l in cells)
+    r = subprocess.run([sys.executable, str(tool), "--host", "192.0.2.77", "--cfg", "7", "--aa-dump", "stock",
+                        "--attended", "--dump-res", "1280x960", "--outdir", str(tmp_path / "o"), "--dry-run"],
+                       capture_output=True, text=True, timeout=120)
+    assert r.returncode == 2 and "--dump-envelope-off" in r.stderr
 
 
 def test_the_dump_rounds_leftovers(rnd):

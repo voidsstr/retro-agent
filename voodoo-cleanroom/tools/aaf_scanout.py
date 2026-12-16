@@ -22,11 +22,21 @@ INPUTS. Dump directories (searched recursively) holding the Glide's files:
   f<frame>_glide_readback.raw/.json  what glReadPixels returned (cfg 6: the
                                   pair's read merge - the one hardware merge a
                                   read can see)
-  f<frame>_regs.json              the registers read back (or --regs: a dump
-                                  regs.json, or `vcrctl aafilter` JSON taken
-                                  during a filtered session)
-Captures are matched to chips by the aaCtrl field chip 0 REALLY carried (the
-header's sample.reg_x/reg_y), not by their names.
+  f<frame>_regs.json              the registers read back and the session's
+                                  state (colour buffers, SSTH3_OVERLAYMODE, the
+                                  gamma ramp); --regs: a dump regs.json or a
+                                  `vcrctl aafilter` JSON taken during a filtered
+                                  session - for the SCALERS only: the gamma is
+                                  always the dumps' own
+  *.tga                           the engine's own screenshot of the same lock,
+                                  in the cell's directory (v56k_aa_round keeps it
+                                  under <cell>/shot/) - V0, per cell
+A capture is identified by the aaCtrl field chip 0 REALLY carried (the header's
+sample.reg_x/reg_y), never by its name - together with what else changes the
+bytes: FX_GLIDE_AA_CLIP (row 0 / column 0 undrawn), the AAF LOD bias, the
+session's SSTH3_OVERLAYMODE, the frame (unless --any-frame). Where several
+captures carry one field (D7's qx_sharp_k3 and cfg6_A are both 04/04), a set
+prefers the capture whose stands_for names it.
 
 THE MODEL (cfg 7, 1X video, 32 bpp; voodoo-cleanroom/tools/aafscan_model.h is
 the C reference, tests/native/test_aaf_scanout_model.c its hand-checked cases):
@@ -41,28 +51,38 @@ the C reference, tests/native/test_aaf_scanout_model.c its hand-checked cases):
 The last row and column of a bilinear chip read past the buffer (QX's
 "faint bottom line"): computed with a clamp, MASKED, excluded from metrics.
 
-VALIDATION (the design's V-checks a dump can carry out):
+VALIDATION (the design's V-checks a dump can carry out; only a check that
+PASSED or FAILED counts - "not run" and "not comparable" never do):
+  V0  each cell's own TGA (found under the dump directories, or --tga) against
+      the read-back IN THAT CELL'S DIRECTORY: 0 differing channels. Any V0
+      failure marks everything below UNTRUSTED.
+  V1/V2 captures of the same sample (same field, clip, LOD, overlay mode,
+      size, frame) must be byte-identical: determinism, and the permutation's
+      exactness. The same field under a different clip/LOD is reported as not
+      comparable, never as a failure.
+  V2b captures of DIFFERENT chip-0 fields must differ (else the read is not
+      chip 0's sample, or the override never took), and V2c their measured
+      displacements (edge-free least squares, the aggregate over every pair)
+      must follow the field differences: slope 0.6..1.4 on each axis.
+  A1  the a1 cells (SSTH3_OVERLAYMODE=-1) render the same bytes as the stock
+      cells - the overlay mode changes the scan-out only, so the a1 session's
+      picture is the model's exactly (no A1) and the stock session's is not.
   V4  the STOCK MERGE check: a cfg 6 glide_readback R against the model of its
-      read merge, from cfg 7 captures A' (row 10 sample A, chips 0/2) and B'
-      (sample B, chips 1/3): R = floor((A+B)/2) or floor((A+B+1)/2). Pass: one
-      hypothesis differs in 0 channels across the whole frame (--tolerance N
-      allows N). Max/mean error and PSNR are reported for both.
-  V1/V2 any two chip captures of the same sample (same aaCtrl field, frame,
-      size) must be byte-identical: determinism, and the permutation's
-      exactness (an explicit X0/Y0 = chip 0's own string vs none). Captures of
-      one sample at DIFFERENT frames are reported as not compared (pass null)
-      unless --any-frame.
-  input  a cfg 7 glide_readback is chip 0's own buffer: identical to the
-      chip file of its process (an INPUT check - R6: never a merge check).
-  V0  --tga: the engine's own lossless TGA of the same lock vs the dump.
-Exit 0 = every check that ran passed; 1 = a check failed its bound; 2 = the
-inputs were refused (16 bpp, an unknown scaler state, a CRC mismatch, ...).
+      read merge, from cfg 7 captures A' (row 10 sample A) and B' (sample B)
+      with R's clip and LOD, from sessions with R's colour-buffer count (and
+      frame, unless --any-frame): R = floor((A+B)/2) or floor((A+B+1)/2).
+      Pass: one hypothesis differs in 0 channels (--tolerance N allows N).
+  file consistency (not a validation): a cfg 7 read-back and its own chip
+      file are copies of one buffer (R6: never a merge check).
+Exit 0 = every check that ran passed (the verdict says when none ran);
+1 = a check failed its bound; 2 = the inputs were refused, or there was nothing
+to rebuild and nothing to validate (NOTHING VALIDATED).
 
 USAGE
   aaf_scanout.py --out DIR [--filter as-dumped|stock|qx_sharp|qx_smooth|all]
                  [--variant floor|round|exact] [--divide floor|round]
-                 [--frame N | --any-frame] [--regs FILE] [--tga FILE]
-                 [--profiles N] [--tolerance N] SRC [SRC ...]
+                 [--frame N | --any-frame] [--regs FILE] [--tga FILE ...]
+                 [--no-tga-search] [--profiles N] [--tolerance N] SRC [SRC ...]
 """
 import argparse
 import json
@@ -91,7 +111,9 @@ Q4 = {
 FILTERS = ("stock", "qx_sharp", "qx_smooth")
 ASSUMPTIONS = {
     "A1": "the stock 2x2/4x1 dither-subtract overlay filters do nothing at 32 bpp (measured 2x2 "
-          "on a 5500 slave only; 4x1 never) - SSTH3_OVERLAYMODE=-1 removes it",
+          "on a 5500 slave only; 4x1 - stock 4x at 1024x768x32 in our fork - never) - the a1 cells "
+          "(SSTH3_OVERLAYMODE=-1) run the same buffers with point filters: their picture is the model's "
+          "exactly, and an external capture of both sessions settles A1",
     "A2": "the DAC chip's divide truncates (DIV4 of the 9-bit pair sum)",
     "A3": "chip 2's CLUT equals chip 0's (slaves snoop the master's DAC writes)",
     "A4": "chips 0 and 2 drive the analog sum with equal gain",
@@ -100,6 +122,13 @@ ASSUMPTIONS = {
 }
 RESOLVE_STEP = 0x000FFFFF
 HALF_PHASE = 0x00040000
+# Glide's FX_GLIDE_AA_CLIP default is 1 (gpci.c); a filtered open turns it off,
+# so the round captures the Q4 positions with FX_GLIDE_AA_CLIP=0
+LAYOUT_CLIP = {"stock": True, "cfg6": True, "qx_sharp": False, "qx_smooth": False}
+# V2c: the aggregate displacement slope bound, and the edge-free estimate's knobs
+SLOPE_BOUND = (0.6, 1.4)
+EDGE_LEVEL = 12.0           # luma levels per pixel: stronger gradients are edges (aliased)
+MIN_SMOOTH_PIXELS = 500
 
 
 class Refused(Exception):
@@ -181,15 +210,38 @@ class Capture:
         else:
             self.reg = None
         self.stands_for = self.hdr.get("stands_for")
+        self.tag = self.hdr.get("tag")
+        # what else changes the bytes chip 0 renders, beside its field
+        self.aa_clip = bool(jit.get("aa_clip"))
+        self.lod = int(jit.get("aaf_lod_quarters") or 0)
+        self.session = {}           # attach_sessions: the same cell's f<frame>_regs.json
 
     @property
     def is_chip(self):
         return self.kind.startswith("chip")
 
+    @property
+    def overlay(self):
+        """the session's SSTH3_OVERLAYMODE as Glide read it ("-1": the a1 cells,
+        point filters; None: unset, or no regs.json recorded it)"""
+        v = self.session.get("overlaymode")
+        return None if v in (None, "") else str(v).strip()
+
+    @property
+    def is_a1(self):
+        return self.overlay == "-1"
+
+    def ident(self, any_frame):
+        """everything that decides the bytes chip 0 renders (V1/V2's identity)"""
+        return (self.reg, self.lower_left, self.width, self.height, self.bpp, self.aa_clip, self.lod,
+                self.overlay, None if any_frame else self.frame)
+
     def describe(self):
         return {"file": str(self.raw_path), "kind": self.kind, "frame": self.frame, "cfg": self.cfg,
                 "size": f"{self.width}x{self.height}x{self.bpp}", "aactrl_field": self.reg,
                 "stands_for": self.stands_for, "origin": self.hdr.get("origin"),
+                "aa_clip": self.aa_clip, "aaf_lod_quarters": self.lod, "overlaymode": self.overlay,
+                "n_col_buffers": self.session.get("n_col_buffers"),
                 "tag": self.hdr.get("tag"), "crc32": self.hdr.get("crc32")}
 
 
@@ -246,11 +298,15 @@ def chip_regs(regs_doc):
     return out
 
 
-def decode_scaler(r, width, height):
+def decode_scaler(r, width, height, chip=None):
     """('point' | 'dither' | 'bilinear', note) - or Refused: any state the model
-    does not cover (r08 3.3 / h5aafilter.h's resolve words)"""
+    does not cover (r08 3.3 / h5aafilter.h's resolve words), and any register it
+    needs that was NOT READ (a read that failed is never "as modelled")"""
+    who = f"chip {chip}: " if chip is not None else ""
     if r is None or "vidProcCfg" not in r:
-        raise Refused("no vidProcCfg read for this chip")
+        raise Refused(f"{who}no vidProcCfg read for this chip (RETRO_GLIDE_AA_DUMP_REGS=0, or the read failed)")
+    if "vidScreenSize" not in r:
+        raise Refused(f"{who}vidScreenSize was not read - the scaler cannot be checked against the capture")
     cfg = r["vidProcCfg"]
     if not cfg & 1:
         raise Refused(f"vidProcCfg {cfg:08x}: video processor off")
@@ -265,8 +321,8 @@ def decode_scaler(r, width, height):
     if ((cfg >> 21) & 7) != 3:
         raise Refused(f"vidProcCfg {cfg:08x}: overlay format {(cfg >> 21) & 7} is not RGB32 - 16 bpp "
                       f"is refused (the dither filters act there by design)")
-    size = r.get("vidScreenSize")
-    if size is not None and ((size & 0xfff) != width or ((size >> 12) & 0xfff) != height):
+    size = r["vidScreenSize"]
+    if (size & 0xfff) != width or ((size >> 12) & 0xfff) != height:
         raise Refused(f"vidScreenSize {size:08x} is not the capture's {width}x{height}")
     mode, hs, vs = (cfg >> 16) & 3, (cfg >> 14) & 1, (cfg >> 15) & 1
     if not hs and not vs:
@@ -301,10 +357,13 @@ CFG7_MUX = {  # chip: (EN, SLV, localmux, othermux true, othermux false, divide 
 
 
 def check_merge(chips):
-    """differences of every read cfgVideoCtrl0 from cfg 7's table (empty = as modelled)"""
+    """differences of every chip's cfgVideoCtrl0 from cfg 7's table (empty = as
+    modelled); a chip whose cfgVideoCtrl0 was NOT READ is a difference too"""
     out = []
-    for c, r in enumerate(chips[:4]):
+    for c in range(4):
+        r = chips[c] if c < len(chips) else None
         if not r or "cfgVideoCtrl0" not in r:
+            out.append(f"chip {c}: cfgVideoCtrl0 was not read (a read that failed is never 'as modelled')")
             continue
         v = r["cfgVideoCtrl0"]
         got = (v & 1, (v >> 1) & 1, (v >> 3) & 1, (v >> 4) & 3, (v >> 6) & 3, (v >> 12) & 7)
@@ -321,7 +380,7 @@ def gamma_tables(regs_doc):
     ramps = [g.get(k) for k in ("ramp_r", "ramp_g", "ramp_b")]
     if not g.get("loaded") or not all(isinstance(x, list) and len(x) == 256 for x in ramps):
         ident = np.minimum(np.arange(256), 127)
-        return [ident, ident, ident], "identity (no ramp recorded)"
+        return [ident, ident, ident], "ASSUMED identity: no ramp recorded (no regs.json, or Glide loaded none)"
     if int(g.get("dac_failed", 0)):
         note = f"!! {g['dac_failed']} CLUT entries never read back - the table is not what the DAC holds"
     else:
@@ -407,19 +466,26 @@ def monitor(buffers, kinds, variant="floor", divide="floor", tables=None):
     return merge(p, divide, tables), undef
 
 
-def feeder_shifted(buffers, kinds, dx, variant="floor", divide="floor", tables=None):
+def feeder_shifted(buffers, kinds, dx, variant="floor", divide="floor", tables=None, axis=1):
     """the 'ghost' prediction: every filtered feeder's stream dx pixels late
-    (+1) or early (-1) against its DAC chip (A5 broken); the column the shift
-    empties is undefined"""
+    (+1) or early (-1) against its DAC chip (A5 broken) - along a line
+    (axis 1) or a whole line late / early (axis 0, a vertical phase or tap
+    error); the column / row the shift empties is undefined"""
     p, undef = scaled(buffers, kinds, variant)
     for c, k in enumerate(kinds):
         if k == "bilinear":
-            p[c] = np.roll(p[c], dx, axis=1)
+            p[c] = np.roll(p[c], dx, axis=axis)
     undef = undef.copy()
-    if dx > 0:
-        undef[:, :dx] = True
-    elif dx < 0:
-        undef[:, dx:] = True
+    if axis == 1:
+        if dx > 0:
+            undef[:, :dx] = True
+        elif dx < 0:
+            undef[:, dx:] = True
+    else:
+        if dx > 0:
+            undef[:dx, :] = True
+        elif dx < 0:
+            undef[dx:, :] = True
     return merge(p, divide, tables), undef
 
 
@@ -533,27 +599,67 @@ def plot_profiles(path, profiles):
 
 
 # --------------------------------------------------------------------------- #
-# the run
+# the run: sessions, identity, sets
 # --------------------------------------------------------------------------- #
 
-def chip_sets(caps, frame, any_frame):
-    """{(layout, origin): [Capture x4]} of every complete set; by the aaCtrl
-    field chip 0 carried, never by a name"""
-    chips = [c for c in caps if c.is_chip and c.reg is not None and c.cfg == 7 and c.bpp == 32]
+def attach_sessions(caps, regs_files):
+    """each capture's own session - its cell's f<frame>_regs.json: the colour
+    buffers, SSTH3_OVERLAYMODE, the master's vidProcCfg at the open, the gamma"""
+    by_dir = {}
+    for f, d in regs_files:
+        if d.get("kind") == "regs":
+            by_dir.setdefault(Path(f).resolve().parent, []).append((f, d))
+    for c in caps:
+        here = [(f, d) for f, d in by_dir.get(c.json_path.resolve().parent, [])
+                if int(d.get("frame", -1)) == c.frame]
+        if not here:
+            continue
+        f, d = here[0]
+        sw = d.get("software") or {}
+        chips = d.get("chip") or []
+        at_open = ((chips[0] if chips else {}).get("at_open") or {}).get("vidProcCfg")
+        c.session = {"regs": str(f), "n_col_buffers": sw.get("n_col_buffers"),
+                     "overlaymode": sw.get("SSTH3_OVERLAYMODE"),
+                     "master_vidproccfg_at_open": at_open, "doc": d}
+
+
+def _prefers(cap, layout, c):
+    """does this capture's stands_for name chip c of the layout (own:0 is stock's chip 0)"""
+    sf = str(cap.stands_for or "")
+    return sf == f"{layout}:{c}" or (layout == "stock" and c == 0 and sf in ("own", "own:0"))
+
+
+def chip_sets(caps, frame, any_frame, a1=False):
+    """{(layout, origin): [Capture x4]} of every complete set - by the aaCtrl
+    field chip 0 carried, never by a name; one clip and LOD bias for all four
+    (FX_GLIDE_AA_CLIP leaves row 0 / column 0 undrawn: a set mixing them is no
+    one session's picture); where several captures carry one field (D7's
+    qx_sharp_k3 and cfg6_A are both 04/04), the one whose stands_for names
+    that chip of that layout. a1: the a1 cells' sets (SSTH3_OVERLAYMODE=-1)"""
+    chips = [c for c in caps if c.is_chip and c.reg is not None and c.cfg == 7 and c.bpp == 32
+             and c.is_a1 == a1]
     if not any_frame:
         chips = [c for c in chips if c.frame == frame]
     sets = {}
     for layout in FILTERS:
         for ll in (True, False):
             regs = layout_regs(layout, ll)
-            got = []
-            for want in regs:
-                m = [c for c in chips if c.reg == want and c.lower_left == ll]
-                got.append(m[0] if m else None)
-            if all(got):
-                sizes = {(c.width, c.height) for c in got}
-                if len(sizes) == 1:
-                    sets[(layout, ll)] = got
+            best = None
+            for variant in sorted({(c.aa_clip, c.lod) for c in chips}):
+                got, named = [], 0
+                for ci, want in enumerate(regs):
+                    cand = sorted((c for c in chips if c.reg == want and c.lower_left == ll
+                                   and (c.aa_clip, c.lod) == variant), key=lambda c: str(c.raw_path))
+                    pref = [c for c in cand if _prefers(c, layout, ci)]
+                    got.append((pref or cand or [None])[0])
+                    named += bool(pref)
+                if not all(got) or len({(c.width, c.height) for c in got}) != 1:
+                    continue
+                score = (named, variant[0] == LAYOUT_CLIP[layout], variant[1] == 0)
+                if best is None or score > best[0]:
+                    best = (score, got)
+            if best:
+                sets[(layout, ll)] = best[1]
     return sets
 
 
@@ -577,10 +683,404 @@ def regs_for(regs_files, explicit, frame):
     return (regs_files[0] if regs_files else (None, None))
 
 
+def set_gamma(caps):
+    """the CLUT of a capture set: its chip-0 cell's own recorded ramp (always the
+    dumps' own, also when --regs supplies the scalers); said when the cells
+    disagree or recorded none"""
+    docs = [c.session.get("doc") for c in caps]
+    have = [d for d in docs if d]
+    tables, note = gamma_tables(have[0] if have else None)
+    sigs = {json.dumps(d.get("gamma"), sort_keys=True) for d in have}
+    if len(sigs) > 1:
+        note += " - !! the cells' recorded gamma ramps DIFFER: chip 0's cell's is used"
+    if len(have) < len(caps):
+        note += f" - {len(caps) - len(have)} of {len(caps)} cell(s) recorded no regs.json"
+    return tables, note
+
+
+# --------------------------------------------------------------------------- #
+# the checks
+# --------------------------------------------------------------------------- #
+
+def _clip_lod_text(k1, k2):
+    names = (("aa_clip", 5), ("aaf_lod_quarters", 6), ("overlaymode", 7))
+    return [f"{n} {k1[i]!r} vs {k2[i]!r}" for n, i in names if k1[i] != k2[i]]
+
+
+def check_same_sample(caps, a, report):
+    """V1/V2: captures with the same identity hold the same bytes; the same
+    field under another clip / LOD bias is said NOT COMPARABLE (never a
+    failure); the same sample at different frames is said not compared"""
+    status = 0
+    groups = {}
+    for c in caps:
+        if c.is_chip and c.reg is not None:
+            groups.setdefault(c.ident(a.any_frame), []).append(c)
+    for key, group in groups.items():
+        group.sort(key=lambda c: str(c.raw_path))
+        for other in group[1:]:
+            same = other.raw == group[0].raw
+            v = {"check": "V1/V2 same sample, same bytes", "a": str(group[0].raw_path),
+                 "b": str(other.raw_path), "aactrl_field": list(key[0]), "aa_clip": key[5],
+                 "aaf_lod_quarters": key[6], "pass": same}
+            if not same and group[0].rgb is not None and other.rgb is not None:
+                v.update(compare(other.rgb, group[0].rgb))
+            report["validations"].append(v)
+            if not same:
+                status = 1
+    fields = {}
+    for key, group in groups.items():
+        fields.setdefault((key[:5], key[8]), []).append((key, group[0]))
+    for _, idents in fields.items():
+        idents.sort(key=lambda kc: str(kc[1].raw_path))
+        for k2, c2 in idents[1:]:
+            k1, c1 = idents[0]
+            what = _clip_lod_text(k1, k2)
+            if not what or what[0].startswith("overlaymode") and len(what) == 1:
+                continue            # an overlay-mode-only difference is the A1 check's
+            report["validations"].append({
+                "check": "V1/V2 same sample, same bytes", "aactrl_field": list(k1[0]), "a": str(c1.raw_path),
+                "b": str(c2.raw_path), "pass": None,
+                "why": f"NOT COMPARABLE - the same aaCtrl field, but {', '.join(what)}: a different rendering "
+                       f"(FX_GLIDE_AA_CLIP leaves row 0 and column 0 undrawn), not a determinism failure"})
+    if not a.any_frame:
+        frames = {}
+        for c in caps:
+            if c.is_chip and c.reg is not None:
+                frames.setdefault(c.ident(True), set()).add(c.frame)
+        for key, fs in frames.items():
+            if len(fs) > 1:
+                report["validations"].append({
+                    "check": "V1/V2 same sample, same bytes", "aactrl_field": list(key[0]), "pass": None,
+                    "why": f"captures of this sample at frames {sorted(fs)}: NOT compared - the frame index "
+                           f"differs between processes; --any-frame compares their bytes (V1 decides "
+                           f"whether they are the same picture)"})
+    return status
+
+
+def _grads(g):
+    gx = np.zeros_like(g)
+    gy = np.zeros_like(g)
+    gx[:, 1:-1] = (g[:, 2:] - g[:, :-2]) / 2
+    gy[1:-1, :] = (g[2:, :] - g[:-2, :]) / 2
+    return gx, gy
+
+
+def _dilate(m, r):
+    out = m.copy()
+    for dy in range(-r, r + 1):
+        for dx in range(-r, r + 1):
+            out |= np.roll(np.roll(m, dy, 0), dx, 1)
+    return out
+
+
+def displacement(a, b):
+    """B(x) ~ A(x + d): the global shift (px; x right, y down) between two
+    renders of one frame, by least squares on the luma gradients of the pixels
+    AWAY from every edge - an aliased edge or a thin line jumps by whole pixels
+    and would dominate. -> ((dx, dy), smooth pixels) or (None, n) when too few"""
+    la, lb = luma(a), luma(b)
+    gxa, gya = _grads(la)
+    gxb, gyb = _grads(lb)
+    strong = (np.hypot(gxa, gya) > EDGE_LEVEL) | (np.hypot(gxb, gyb) > EDGE_LEVEL) | \
+        (np.abs(lb - la) > EDGE_LEVEL)
+    m = ~_dilate(strong, 2)
+    m[:2, :] = m[-2:, :] = False
+    m[:, :2] = m[:, -2:] = False
+    n = int(m.sum())
+    if n < MIN_SMOOTH_PIXELS:
+        return None, n
+    gx, gy = (gxa + gxb)[m] / 2, (gya + gyb)[m] / 2
+    it = (lb - la)[m]
+    A = np.array([[gx @ gx, gx @ gy], [gx @ gy, gy @ gy]])
+    if abs(np.linalg.det(A)) < 1e-9 * max(1.0, float(np.trace(A)) ** 2):
+        return None, n
+    d = np.linalg.solve(A, np.array([gx @ it, gy @ it]))
+    return (float(d[0]), float(d[1])), n
+
+
+def check_premise(caps, a, report):
+    """V2b / V2c: the cfg 7 read IS chip 0's sample - captures of different
+    chip-0 fields differ, and move by the field difference (the aggregate
+    slope of the measured displacements against the fields', per axis)"""
+    status = 0
+    chips = [c for c in caps if c.is_chip and c.reg is not None and c.cfg == 7 and c.rgb is not None
+             and not c.is_a1]
+    groups = {}
+    for c in sorted(chips, key=lambda c: str(c.raw_path)):
+        k = (c.lower_left, c.width, c.height, c.aa_clip, c.lod, None if a.any_frame else c.frame)
+        groups.setdefault(k, {}).setdefault(c.reg, c)       # one capture per field
+    for k, byfield in groups.items():
+        caps_ = list(byfield.values())
+        if len(caps_) < 2:
+            continue
+        pairs = [(x, y) for i, x in enumerate(caps_) for y in caps_[i + 1:]]
+        same = [[str(x.raw_path), str(y.raw_path), [list(x.reg), list(y.reg)]] for x, y in pairs if x.raw == y.raw]
+        report["validations"].append({
+            "check": "V2b different chip-0 fields give different frames (the read follows chip 0's sample)",
+            "fields": [list(r) for r in byfield], "aa_clip": k[3], "pairs": len(pairs), "identical": same,
+            "pass": not same,
+            **({"why": "two different chip-0 fields gave the same bytes: the read is not chip 0's sample (another "
+                       "chip's buffer?) or FX_GLIDE_AA4_OFFSET_X0/_Y0 never reached the chip"} if same else {})})
+        if same:
+            status = 1
+        E, D, rows = [], [], []
+        for x, y in pairs:
+            sx = (s16(x.reg[0], False, x.lower_left), s16(x.reg[1], True, x.lower_left))
+            sy = (s16(y.reg[0], False, y.lower_left), s16(y.reg[1], True, y.lower_left))
+            e = ((sy[0] - sx[0]) / 16.0, (sy[1] - sx[1]) / 16.0)
+            d, n = displacement(x.rgb, y.rgb)
+            rows.append({"a": list(x.reg), "b": list(y.reg), "expected_px": list(e),
+                         "measured_px": None if d is None else [round(d[0], 4), round(d[1], 4)], "smooth_pixels": n})
+            if d is not None and (e[0] or e[1]):
+                E.append(e)
+                D.append(d)
+        v = {"check": "V2c the frames move by the field difference (aggregate least-squares slope per axis)",
+             "bound": f"slope in [{SLOPE_BOUND[0]}, {SLOPE_BOUND[1]}] on each axis the fields vary along, "
+                      f"correlation > 0.5", "aa_clip": k[3], "pairs": rows, "slope": {}, "correlation": {}}
+        if len(E) < 3:
+            v.update({"pass": None, "why": f"{len(E)} pair(s) measurable (too few smooth pixels, or fields that do "
+                                           f"not differ) - not decided"})
+        else:
+            E_, D_ = np.array(E), np.array(D)
+            ok = True
+            for ax, name in ((0, "x"), (1, "y")):
+                ee = E_[:, ax] @ E_[:, ax]
+                if ee == 0:
+                    continue
+                slope = float((D_[:, ax] @ E_[:, ax]) / ee)
+                corr = float(np.corrcoef(D_[:, ax], E_[:, ax])[0, 1]) if np.std(D_[:, ax]) > 0 and \
+                    np.std(E_[:, ax]) > 0 else 0.0
+                v["slope"][name] = round(slope, 4)
+                v["correlation"][name] = round(corr, 4)
+                ok = ok and SLOPE_BOUND[0] <= slope <= SLOPE_BOUND[1] and corr > 0.5
+            v["pass"] = ok
+            if not ok:
+                v["read_it"] = ("a slope near -1 on an axis: the field->screen convention (s16) is mirrored there; "
+                                "near 0.5: the read is a merge of two chips, not chip 0's sample; near 0: the "
+                                "frames do not follow chip 0's field")
+                status = 1
+        report["validations"].append(v)
+    return status
+
+
+def _filter_mode(v):
+    if v is None:
+        return None
+    m = (reg16(v) >> 16) & 3
+    return {0: "00 point", 1: "01 2x2 dither-subtract", 2: "10 4x1 dither-subtract", 3: "11 bilinear"}[m]
+
+
+def check_a1(caps, a, report):
+    """A1: the a1 cells (SSTH3_OVERLAYMODE=-1) render the same bytes as their
+    stock twins - the overlay filter acts at scan-out only - so the a1 session's
+    picture is exactly the model's, and A1 is the one difference between it and
+    the stock session's (only an external capture can show that difference)"""
+    a1 = [c for c in caps if c.is_chip and c.reg is not None and c.is_a1]
+    if not a1:
+        return 0
+    status = 0
+    stock = [c for c in caps if c.is_chip and c.reg is not None and not c.is_a1]
+    for c1 in sorted(a1, key=lambda c: str(c.raw_path)):
+        twins = sorted((c for c in stock if c.ident(a.any_frame)[:7] == c1.ident(a.any_frame)[:7]
+                        and (a.any_frame or c.frame == c1.frame)), key=lambda c: str(c.raw_path))
+        v = {"check": "A1 an a1 cell renders its stock twin's bytes (SSTH3_OVERLAYMODE changes the scan-out only)",
+             "a1": str(c1.raw_path), "aactrl_field": list(c1.reg)}
+        if not twins:
+            v.update({"pass": None, "why": "no stock capture of this field with the same clip / LOD / frame"})
+        else:
+            same = twins[0].raw == c1.raw
+            v.update({"stock": str(twins[0].raw_path), "pass": same})
+            if not same:
+                v.update(compare(c1.rgb, twins[0].rgb) if c1.rgb is not None and twins[0].rgb is not None else {})
+                status = 1
+        report["validations"].append(v)
+    st = [c for c in stock if c.cfg == 7 and c.session.get("master_vidproccfg_at_open")]
+    a1s = [c for c in a1 if c.session.get("master_vidproccfg_at_open")]
+    report["a1"] = {
+        "stock_session_master_filter": sorted({_filter_mode(c.session["master_vidproccfg_at_open"]) for c in st}),
+        "a1_session_master_filter": sorted({_filter_mode(c.session["master_vidproccfg_at_open"]) for c in a1s}),
+        "note": "the model treats the stock 2x2/4x1 modes as point (A1): predicted_stock is the a1 session's "
+                "picture exactly; the stock session's differs from it only by what its filter mode does at "
+                "scan-out - compare external captures of the two sessions (V6c) to settle A1"}
+    return status
+
+
+def check_consistency(caps, report):
+    """NOT a validation: a cfg 7/8 read-back and its own process's chip file are
+    two copies of one buffer (R6: never a merge check) - their files, nothing more"""
+    status = 0
+    for r in [c for c in caps if c.kind == "glide_readback" and c.cfg in (7, 8)]:
+        for t in [c for c in caps if c.is_chip and c.json_path.parent == r.json_path.parent and c.frame == r.frame]:
+            same = t.raw == r.raw
+            report["validations"].append({
+                "check": "file consistency: a cfg 7/8 read-back and its own chip file hold the same bytes "
+                         "(two copies of one buffer - not a validation, R6)",
+                "kind": "consistency", "readback": str(r.raw_path), "chip_file": str(t.raw_path), "pass": same})
+            if not same:
+                status = 1
+    return status
+
+
+def find_tgas(srcs):
+    out = []
+    for s in srcs:
+        p = Path(s)
+        if p.is_dir():
+            out += sorted(x for x in p.rglob("*") if x.is_file() and x.suffix.lower() == ".tga")
+    return out
+
+
+def cell_readbacks(tga, readbacks):
+    """the read-back(s) of the TGA's OWN cell: the nearest directory above the
+    TGA that holds a glide_readback header (v56k_aa_round: <cell>/shot/*.tga
+    beside <cell>/f<F>_glide_readback.json) -> ([Capture], that directory)"""
+    d = Path(tga).resolve().parent
+    while True:
+        here = [r for r in readbacks if r.json_path.resolve().parent == d]
+        if here or d.parent == d:
+            return here, d
+        d = d.parent
+
+
+def check_v0(caps, a, report):
+    """V0, per cell: the engine's own lossless TGA of the same lock vs the
+    read-back of THAT cell - 0 differing channels"""
+    from PIL import Image
+    status, failed = 0, []
+    readbacks = [c for c in caps if c.kind == "glide_readback" and c.rgb is not None]
+    explicit = [Path(t) for t in (a.tga or [])]
+    found = [] if a.no_tga_search else find_tgas(a.src)
+    seen, covered = set(), set()
+    for t in explicit + found:
+        if t.resolve() in seen:
+            continue
+        seen.add(t.resolve())
+        here, d = cell_readbacks(t, readbacks)
+        v = {"check": "V0 the dump decodes what the engine read", "tga": str(t)}
+        if not here:
+            v.update({"pass": False if t in explicit else None,
+                      "why": "no read-back in the TGA's own cell directory (or above it) - a TGA is never "
+                             "compared with another cell's read-back"})
+            if t in explicit:
+                status, failed = 1, failed + [str(t)]
+            report["validations"].append(v)
+            continue
+        if len(here) > 1:
+            v.update({"pass": None, "cell": str(d),
+                      "why": f"{len(here)} read-backs in this cell (RETRO_GLIDE_AA_DUMP_MAX > 1): which lock the "
+                             f"engine's screenshot read cannot be told - not compared"})
+            report["validations"].append(v)
+            continue
+        r = here[0]
+        covered.add(r.json_path.resolve().parent)
+        tga = np.array(Image.open(t).convert("RGB"))
+        v.update({"cell": str(d), "capture": str(r.raw_path)})
+        if tga.shape != r.rgb.shape:
+            v.update({"pass": False, "why": f"the TGA is {tga.shape[1]}x{tga.shape[0]}, the read-back "
+                                           f"{r.width}x{r.height}"})
+        else:
+            cmp = compare(r.rgb, tga)
+            v.update({"pass": cmp["differing"] == 0, **cmp})
+        if v["pass"] is False:
+            status = 1
+            failed.append(str(d))
+        report["validations"].append(v)
+    report["v0_not_run"] = sorted(str(r.json_path.parent) for r in readbacks
+                                  if r.json_path.resolve().parent not in covered)
+    if failed:
+        report["untrusted"] = (f"V0 FAILED for {len(failed)} cell(s) ({', '.join(failed[:4])}"
+                               f"{' ...' if len(failed) > 4 else ''}): the dump does not decode what the engine "
+                               f"read, so nothing below rests on known inputs - every prediction is UNTRUSTED")
+    return status
+
+
+def check_v4(caps, regs_files, a, report, out):
+    """V4, the stock merge check: a cfg 6 read-back vs the model of its read
+    merge from cfg 7 captures of row 10's samples - same clip, LOD bias and
+    colour-buffer count as the read-back's session (and frame, unless
+    --any-frame); a mismatch is refused (not comparable), never compared"""
+    status = 0
+    for r in [c for c in caps if c.kind == "glide_readback" and c.cfg == 6 and c.rgb is not None]:
+        chips7 = [c for c in caps if c.is_chip and c.cfg == 7 and c.rgb is not None and not c.is_a1
+                  and (a.any_frame or c.frame == r.frame) and c.rgb.shape == r.rgb.shape]
+        v = {"check": "V4 stock merge: cfg 6 read-back vs the model of its read merge",
+             "readback": str(r.raw_path), "bound": f"one hypothesis with <= {a.tolerance} differing channels"}
+
+        def pick(reg, idx):
+            cand = sorted((c for c in chips7 if c.reg == reg), key=lambda c: str(c.raw_path))
+            same = [c for c in cand if c.aa_clip == r.aa_clip and c.lod == r.lod]
+            pref = [c for c in same if str(c.stands_for or "") == f"cfg6:{idx}"]
+            return (pref or same or [None])[0], cand
+
+        A, candA = pick(CFG6_REGS[0], 0)
+        B, candB = pick(CFG6_REGS[1], 1)
+        if not A or not B:
+            if (candA and not A) or (candB and not B):
+                c = (candA if not A else candB)[0]
+                why = (f"NOT COMPARABLE - row 10's sample was captured with aa_clip {c.aa_clip} / LOD {c.lod}, the "
+                       f"read-back's session ran aa_clip {r.aa_clip} / LOD {r.lod}")
+            else:
+                why = ("no cfg 7 capture of row 10's sample A (04/04) and B (0c/0c) at this frame - run the cfg6:0 / "
+                       "cfg6:1 cells")
+            v.update({"pass": None, "why": why})
+            report["validations"].append(v)
+            continue
+        v.update({"a": str(A.raw_path), "b": str(B.raw_path)})
+        ncb = {"readback": r.session.get("n_col_buffers"), "a": A.session.get("n_col_buffers"),
+               "b": B.session.get("n_col_buffers")}
+        v["n_col_buffers"] = ncb
+        v["frames"] = {"readback": r.frame, "a": A.frame, "b": B.frame}
+        if any(x is None for x in ncb.values()):
+            v.update({"pass": None, "why": "a session recorded no colour-buffer count (no regs.json beside it): "
+                                           "whether the screenshots read the same demo frame is unknown - not "
+                                           "compared"})
+            report["validations"].append(v)
+            continue
+        if len(set(ncb.values())) > 1:
+            v.update({"pass": None, "why": f"NOT COMPARABLE - the sessions ran different colour-buffer counts {ncb}: "
+                                           f"Quake III's screenshot reads frame N-2 or N-3 depending on it, so the "
+                                           f"read-back is another demo frame than A'/B'"})
+            report["validations"].append(v)
+            continue
+        if len({r.frame, A.frame, B.frame}) > 1:
+            v["note"] = (f"the frame indices differ ({v['frames']}) - compared only because --any-frame was given: "
+                         f"V1 must show those frames are one picture")
+        v["hypotheses"] = {}
+        best = None
+        for hyp in ("floor", "round"):
+            cmp = compare(cfg6_read(A.rgb, B.rgb, hyp), r.rgb)
+            v["hypotheses"][hyp] = cmp
+            if best is None or cmp["differing"] < v["hypotheses"][best]["differing"]:
+                best = hyp
+        v["best"] = best
+        v["pass"] = v["hypotheses"][best]["differing"] <= a.tolerance
+        if not v["pass"]:
+            diff = np.abs(cfg6_read(A.rgb, B.rgb, best).astype(np.int64) - r.rgb).sum(axis=2) > 0
+            rows = np.nonzero(diff.any(axis=1))[0]
+            sw = (r.session.get("doc") or {}).get("software") or {}
+            band = int(sw.get("sli_band_height") or 32)
+            v["band_height"] = band
+            v["mismatch_rows"] = int(len(rows))
+            v["mismatch_band0_rows"] = int(sum(1 for y in rows if (y // band) % 2 == 0))
+            v["mismatch_band1_rows"] = int(sum(1 for y in rows if (y // band) % 2 == 1))
+            v["read_the_map"] = ("only band-1 lines: chips 2/3; only at edges: sample positions; +-1 at odd "
+                                 "sums everywhere: the other rounding; scattered: back to V1 (determinism)")
+            save_png(out / "v4_mismatch.png", np.repeat((diff * 255).astype(np.uint8)[:, :, None], 3, axis=2))
+            status = 1
+        report["validations"].append(v)
+    return status
+
+
+# --------------------------------------------------------------------------- #
+# the run
+# --------------------------------------------------------------------------- #
+
 def run(a):
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     caps, regs_files, errors = gather(a.src)
+    attach_sessions(caps, regs_files)
     report = {"label": LABEL, "inputs": [c.describe() for c in caps], "refused_inputs": errors,
               "assumptions": dict(ASSUMPTIONS), "reconstructions": {}, "validations": [],
               "verdict": None}
@@ -593,129 +1093,30 @@ def run(a):
         report["refused_inputs"].append("16 bpp captures are not modelled (the dither filters act there "
                                         "by design): " + ", ".join(str(c.raw_path) for c in sixteen))
 
-    # ---- V1/V2: captures of the same sample must be the same bytes
-    seen = {}
-    for c in caps:
-        if not c.is_chip or c.reg is None:
-            continue
-        key = (c.reg, c.lower_left, c.width, c.height, c.bpp, c.frame if not a.any_frame else None)
-        seen.setdefault(key, []).append(c)
-    for key, group in seen.items():
-        for other in group[1:]:
-            same = other.raw == group[0].raw
-            v = {"check": "V1/V2 same sample, same bytes", "a": str(group[0].raw_path),
-                 "b": str(other.raw_path), "aactrl_field": list(key[0]), "pass": same}
-            if not same and group[0].rgb is not None and other.rgb is not None:
-                v.update(compare(other.rgb, group[0].rgb))
-            report["validations"].append(v)
-            if not same:
-                status = max(status, 1)
-
-    # the same sample at DIFFERENT frames is not compared above - said, never silent
-    if not a.any_frame:
-        frames = {}
-        for c in caps:
-            if c.is_chip and c.reg is not None:
-                frames.setdefault((c.reg, c.lower_left, c.width, c.height, c.bpp), set()).add(c.frame)
-        for key, fs in frames.items():
-            if len(fs) > 1:
-                report["validations"].append({
-                    "check": "V1/V2 same sample, same bytes", "aactrl_field": list(key[0]), "pass": None,
-                    "why": f"captures of this sample at frames {sorted(fs)}: NOT compared - the frame index "
-                           f"differs between processes; --any-frame compares their bytes (V1 decides "
-                           f"whether they are the same picture)"})
-
-    # ---- input check: a cfg 7 read-back is chip 0's own buffer
-    for r in [c for c in caps if c.kind == "glide_readback" and c.cfg in (7, 8)]:
-        twins = [c for c in caps if c.is_chip and c.json_path.parent == r.json_path.parent
-                 and c.frame == r.frame]
-        for t in twins:
-            same = t.raw == r.raw
-            report["validations"].append({
-                "check": "input: a cfg 7/8 read-back is chip 0's buffer (R6: not a merge check)",
-                "readback": str(r.raw_path), "chip_file": str(t.raw_path), "pass": same})
-            if not same:
-                status = max(status, 1)
-
-    # ---- V0: the engine's own TGA of the same lock
-    if a.tga:
-        from PIL import Image
-        tga = np.array(Image.open(a.tga).convert("RGB"))
-        cand = [c for c in caps if c.rgb is not None and c.rgb.shape == tga.shape]
-        if not cand:
-            report["validations"].append({"check": "V0 TGA", "pass": False,
-                                          "why": f"no capture of the TGA's size {tga.shape}"})
-            status = max(status, 1)
-        else:
-            c = sorted(cand, key=lambda c: (c.kind != "glide_readback", c.frame))[0]
-            cmp = compare(c.rgb, tga)
-            ok = cmp["differing"] == 0
-            report["validations"].append({"check": "V0 the dump decodes what the engine read",
-                                          "tga": str(a.tga), "capture": str(c.raw_path), "pass": ok, **cmp})
-            if not ok:
-                status = max(status, 1)
-
-    # ---- V4: the stock merge check (cfg 6's read merge)
-    for r in [c for c in caps if c.kind == "glide_readback" and c.cfg == 6 and c.rgb is not None]:
-        chips = [c for c in caps if c.is_chip and c.cfg == 7 and c.rgb is not None
-                 and (a.any_frame or c.frame == r.frame) and c.rgb.shape == r.rgb.shape]
-        A = [c for c in chips if c.reg == CFG6_REGS[0]]
-        B = [c for c in chips if c.reg == CFG6_REGS[1]]
-        v = {"check": "V4 stock merge: cfg 6 read-back vs the model of its read merge",
-             "readback": str(r.raw_path), "bound": f"one hypothesis with <= {a.tolerance} differing channels"}
-        if not A or not B:
-            v.update({"pass": None, "why": "no cfg 7 capture of row 10's sample A (04/04) and B (0c/0c) "
-                      "at this frame - run the cfg6:0 / cfg6:1 cells"})
-            report["validations"].append(v)
-            continue
-        A, B = A[0], B[0]
-        v.update({"a": str(A.raw_path), "b": str(B.raw_path), "hypotheses": {}})
-        best = None
-        for hyp in ("floor", "round"):
-            pred = cfg6_read(A.rgb, B.rgb, hyp)
-            cmp = compare(pred, r.rgb)
-            v["hypotheses"][hyp] = cmp
-            if best is None or cmp["differing"] < v["hypotheses"][best]["differing"]:
-                best = hyp
-        v["best"] = best
-        v["pass"] = v["hypotheses"][best]["differing"] <= a.tolerance
-        if not v["pass"]:
-            diff = np.abs(cfg6_read(A.rgb, B.rgb, best).astype(np.int64) - r.rgb).sum(axis=2) > 0
-            rows = np.nonzero(diff.any(axis=1))[0]
-            own = [d for f, d in regs_files if d.get("kind") == "regs" and f.parent == r.json_path.parent
-                   and int(d.get("frame", -1)) == r.frame]
-            band = int(((own[0] if own else {}).get("software") or {}).get("sli_band_height") or 32)
-            v["band_height"] = band
-            v["mismatch_rows"] = int(len(rows))
-            v["mismatch_band0_rows"] = int(sum(1 for y in rows if (y // band) % 2 == 0))
-            v["mismatch_band1_rows"] = int(sum(1 for y in rows if (y // band) % 2 == 1))
-            v["read_the_map"] = ("only band-1 lines: chips 2/3; only at edges: sample positions; +-1 at odd "
-                                 "sums everywhere: the other rounding; scattered: back to V1 (determinism)")
-            save_png(out / "v4_mismatch.png", np.repeat((diff * 255).astype(np.uint8)[:, :, None], 3, axis=2))
-            status = max(status, 1)
-        report["validations"].append(v)
+    status = max(status, check_v0(caps, a, report))
+    status = max(status, check_same_sample(caps, a, report))
+    status = max(status, check_premise(caps, a, report))
+    status = max(status, check_a1(caps, a, report))
+    status = max(status, check_consistency(caps, report))
+    status = max(status, check_v4(caps, regs_files, a, report, out))
 
     # ---- reconstruction
     frame = a.frame if a.frame is not None else pick_frame(caps)
     sets = chip_sets(caps, frame, a.any_frame) if frame is not None else {}
     report["frame"] = frame
-    report["complete_sets"] = [f"{k[0]} ({'lower' if k[1] else 'upper'}-left)" for k in sets]
+    report["complete_sets"] = {f"{k[0]} ({'lower' if k[1] else 'upper'}-left)": [str(c.raw_path) for c in v]
+                               for k, v in sets.items()}
     regs_path, regs_doc = regs_for(regs_files, a.regs, frame)
-    report["regs"] = str(regs_path) if regs_path else None
-    tables, gamma_note = gamma_tables(regs_doc if regs_doc and regs_doc.get("kind") == "regs" else None)
-    report["gamma"] = gamma_note
+    report["scaler_regs"] = str(regs_path) if regs_path else None
     wanted = list(FILTERS) + ["as-dumped"] if a.filter == "all" else [a.filter]
     if not sets:
         report["reconstructions"]["none"] = ("no complete cfg 7 set of four chip samples at this frame "
-                                             "(stock: fields 06/02 0a/0e 02/0a 0e/06; Q4: the tables'): "
-                                             "nothing to rebuild")
-        if not report["validations"] and status == 0:
-            status = 2
-            report["verdict"] = report["verdict"] or "REFUSED - nothing to rebuild and nothing to validate"
+                                             "(stock: fields 06/02 0a/0e 02/0a 0e/06; Q4: the tables') with one "
+                                             "clip and LOD bias: nothing to rebuild")
     built = {}                     # filter -> (image, mask, the capture set)
     for f in wanted:
         try:
-            rec = reconstruct_one(f, sets, regs_doc, tables, a, out)
+            rec = reconstruct_one(f, sets, regs_doc, a, out, report.get("untrusted"))
         except Refused as e:
             report["reconstructions"][f] = {"refused": str(e)}
             if a.filter != "all":
@@ -741,12 +1142,40 @@ def run(a):
                 d = np.abs(img.astype(np.int64) - built["stock"][0].astype(np.int64))
                 save_png(out / f"diff_{f}_vs_stock.png", np.minimum(d * 8, 255))
                 report["reconstructions"][f]["vs_stock"] = compare(img, built["stock"][0], mask)
+
+    # ---- the verdict: only a check that PASSED or FAILED counts
+    real = [v for v in report["validations"] if v.get("kind", "validation") == "validation"]
+    ran = [v for v in real if v.get("pass") in (True, False)]
+    failed = [v for v in ran if v["pass"] is False]
+    report["validated"] = sorted({v["check"].split(" ")[0] for v in ran if v["pass"] is True})
+    report["not_decided"] = len(real) - len(ran)
     if report["verdict"] is None:
-        report["verdict"] = {0: "OK", 1: "FAILED - a validation is beyond its bound", 2: "REFUSED"}[status]
+        refusals = [f"{k}: {v['refused']}" for k, v in report["reconstructions"].items()
+                    if isinstance(v, dict) and "refused" in v]
+        if failed:
+            status = max(status, 1)
+        if status == 2:
+            report["verdict"] = ("REFUSED - " + ("; ".join(refusals) or "the inputs") +
+                                 (" - and FAILED: " + "; ".join(sorted({v["check"] for v in failed}))
+                                  if failed else ""))
+        elif status == 1:
+            report["verdict"] = ("FAILED - " + "; ".join(sorted({v["check"] for v in failed})) if failed
+                                 else "FAILED - a file consistency check")
+            if report.get("untrusted"):
+                report["verdict"] += " - UNTRUSTED: V0 failed"
+        elif not ran and not built:
+            status = 2
+            report["verdict"] = ("NOTHING VALIDATED - nothing to rebuild and no check passed or failed "
+                                 f"({report['not_decided']} not decided: see each one's 'why')")
+        elif not ran:
+            report["verdict"] = ("OK - PREDICTIONS ONLY: no check passed or failed (V0, V1/V2, V2b/V2c, A1, V4 "
+                                 f"- {report['not_decided']} not decided)")
+        else:
+            report["verdict"] = "OK - validated: " + ", ".join(report["validated"])
     report["exit"] = status
     (out / "report.json").write_text(json.dumps(report, indent=1, default=str))
     print(json.dumps({"verdict": report["verdict"], "exit": status, "frame": frame,
-                      "sets": report["complete_sets"],
+                      "sets": list(report["complete_sets"]),
                       "validations": [{k: v.get(k) for k in ("check", "pass", "best")} for v in report["validations"]],
                       "reconstructions": {k: (v.get("label") if isinstance(v, dict) else v)
                                           for k, v in report["reconstructions"].items()},
@@ -754,7 +1183,7 @@ def run(a):
     return status
 
 
-def reconstruct_one(f, sets, regs_doc, tables, a, out):
+def reconstruct_one(f, sets, regs_doc, a, out, untrusted=None):
     """one filter's predicted monitor image -> {"report": ..., "image": ...}"""
     if not sets:
         return None
@@ -766,7 +1195,7 @@ def reconstruct_one(f, sets, regs_doc, tables, a, out):
         if len(regs) < 4:
             raise Refused(f"as-dumped: {len(regs)} chip(s) of registers, cfg 7 needs 4")
         size = next(iter(sets.values()))[0]
-        decoded = [decode_scaler(r, size.width, size.height) for r in regs[:4]]
+        decoded = [decode_scaler(r, size.width, size.height, c) for c, r in enumerate(regs[:4])]
         kinds = ["bilinear" if k == "bilinear" else "point" for k, _ in decoded]
         filt = {1: "qx_sharp", 2: "qx_smooth"}.get(sum(1 for k in kinds if k == "bilinear"))
         if filt and kinds[0] == "point" and kinds[2] == "point" and \
@@ -778,9 +1207,9 @@ def reconstruct_one(f, sets, regs_doc, tables, a, out):
         else:
             layout = None           # no filter running: any captured positions are its picture
         scal = [n for _, n in decoded]
-        merge = check_merge(regs)
-        if merge:
-            raise Refused("as-dumped: the merge registers are not cfg 7's table - " + "; ".join(merge))
+        merge_diffs = check_merge(regs)
+        if merge_diffs:
+            raise Refused("as-dumped: the merge registers are not cfg 7's table - " + "; ".join(merge_diffs))
     else:
         layout = f
         kinds = ["bilinear" if c in Q4[f][1] else "point" for c in range(4)] if f in Q4 else ["point"] * 4
@@ -810,8 +1239,9 @@ def reconstruct_one(f, sets, regs_doc, tables, a, out):
                     f"{layout}:<c>)")
     caps = sets[key]
     ll = key[1]
+    tables, gamma_note = set_gamma(caps)
     m, undef = monitor([c.rgb for c in caps], kinds, a.variant, a.divide, tables)
-    aa_clip = any(bool((c.hdr.get("jitter") or {}).get("aa_clip")) for c in caps)
+    aa_clip = any(c.aa_clip for c in caps)
     mask = valid_mask(m.shape[0], m.shape[1], undef, aa_clip)
     png = f"predicted_{f}.png"
     save_png(out / png, m)
@@ -824,9 +1254,12 @@ def reconstruct_one(f, sets, regs_doc, tables, a, out):
     if matched and "bilinear" in kinds:
         # V6c: what an external capture of the analog output is compared with
         bufs = [c.rgb for c in caps]
-        for name, (img, u) in (("not_latched", monitor(bufs, ["point"] * 4, a.variant, a.divide, tables)),
-                               ("feeder+1", feeder_shifted(bufs, kinds, 1, a.variant, a.divide, tables)),
-                               ("feeder-1", feeder_shifted(bufs, kinds, -1, a.variant, a.divide, tables))):
+        for name, (img, u) in (
+                ("not_latched", monitor(bufs, ["point"] * 4, a.variant, a.divide, tables)),
+                ("feeder+1", feeder_shifted(bufs, kinds, 1, a.variant, a.divide, tables)),
+                ("feeder-1", feeder_shifted(bufs, kinds, -1, a.variant, a.divide, tables)),
+                ("feeder_dy+1", feeder_shifted(bufs, kinds, 1, a.variant, a.divide, tables, axis=0)),
+                ("feeder_dy-1", feeder_shifted(bufs, kinds, -1, a.variant, a.divide, tables, axis=0))):
             alt_png = f"predicted_{f}_{name}.png"
             save_png(out / alt_png, img)
             alts[name] = {"png": alt_png, "vs_acting": compare(img, m, mask & ~u)}
@@ -836,10 +1269,12 @@ def reconstruct_one(f, sets, regs_doc, tables, a, out):
     cy = sum(y * w for x, y, w in taps)
     assumptions = ["A2", "A3", "A4"] + (["A5"] if "bilinear" in kinds else []) + \
         (["A1"] if any("A1" in s for s in scal) or f != "as-dumped" else [])
-    label = LABEL + ("; " + UNVERIFIED if "bilinear" in kinds else "")
+    label = LABEL + ("; " + UNVERIFIED if "bilinear" in kinds else "") + \
+        (" - UNTRUSTED: V0 failed (the dump did not decode what the engine read)" if untrusted else "")
     rep = {"label": label, "png": png, "mask": f"mask_{f}.npy", "layout": layout,
            "buffers_carry": key[0], "matched_positions": matched,
            "origin": "lower-left" if ll else "upper-left", "variant": a.variant, "divide": a.divide,
+           "aa_clip": aa_clip, "aaf_lod_quarters": caps[0].lod, "gamma": gamma_note,
            "scalers": scal, "kinds": kinds, "samples_s16": pos,
            "kernel": {"taps_s16": taps, "centroid_s16": [cx, cy]},
            "assumptions_in_play": sorted(set(assumptions)),
@@ -863,8 +1298,14 @@ def main(argv=None):
     ap.add_argument("--frame", type=int, default=None)
     ap.add_argument("--any-frame", action="store_true",
                     help="match samples across frames (only after V1 showed the frames are the same)")
-    ap.add_argument("--regs", default=None, help="a dump regs.json or `vcrctl aafilter` JSON")
-    ap.add_argument("--tga", default=None, help="the engine's lossless TGA of the same lock (V0)")
+    ap.add_argument("--regs", default=None,
+                    help="the SCALER registers for as-dumped: a dump regs.json or `vcrctl aafilter` JSON "
+                         "(the gamma stays the dumps' own)")
+    ap.add_argument("--tga", action="append", default=[],
+                    help="an engine TGA for V0 beyond those found under the sources - compared only with the "
+                         "read-back of its own cell directory (the nearest one above it)")
+    ap.add_argument("--no-tga-search", action="store_true",
+                    help="do not look for the cells' TGAs under the sources (V0 then runs for --tga only)")
     ap.add_argument("--profiles", type=int, default=4)
     ap.add_argument("--tolerance", type=int, default=0,
                     help="V4: differing channels allowed (the design's bound is 0)")

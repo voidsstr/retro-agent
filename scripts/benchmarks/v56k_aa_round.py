@@ -64,9 +64,14 @@ environment (RETRO_GLIDE_AA_DUMP + RETRO_GLIDE_AA_LFB_READ=1, lock:1 - the
 engine's own screenshot lock), chip 0 carrying the sample the cell names. Every
 file is DOWNLOADed, its size and CRC-32 checked, the remote copy removed and
 proven gone; each cell is judged by its own C:\\glideaa.log; the first cell
-that is not clean stops the round. The first dump round runs --attended (with
-FX_GLIDE_TRACE=2), later ones --dump-proven. voodoo-cleanroom/tools/
-aaf_scanout.py then runs over the dumps (scanout/report.json).
+that is not clean stops the round. The FIRST dump round AT EACH CFG (and each
+--dump-regs level) runs --attended with FX_GLIDE_TRACE=2; a clean one is
+recorded in voodoo-cleanroom/vcr-kmd/evidence/aadump_proven.json, and only a
+cfg recorded there may run --dump-proven. --dump-regs defaults to 0 (the
+safety reads only); 1 reads the slaves' video registers and needs the box's
+vcr-kmd Diag\\AaDumpSlaveRegs = 1, which the lead sets once impl-quincunx's
+Round B ran clean. voodoo-cleanroom/tools/aaf_scanout.py then runs over the
+dumps (scanout/report.json), V0 (each cell's own TGA) included.
 
 Usage:
     python3 v56k_aa_round.py --host 192.168.1.124 --cfg 7 --outdir <repo dir>
@@ -74,10 +79,10 @@ Usage:
     python3 v56k_aa_round.py ... --dry-run          # print the plan, touch nothing
     python3 v56k_aa_round.py --host 192.168.1.124 --cfg 7 --aaf FX_GLIDE_AA_FILTER=qx_sharp \\
         --attended --outdir <repo dir>                  # the FIRST Q4 sharper round
-    python3 v56k_aa_round.py --host 192.168.1.124 --cfg 7 --aa-dump stock,q4,cfg6 \\
-        --attended --outdir <repo dir>                  # the FIRST sample-dump round
+    python3 v56k_aa_round.py --host 192.168.1.124 --cfg 7 --aa-dump stock,q4,cfg6,a1 \\
+        --attended --outdir <repo dir>                  # the FIRST cfg 7 sample-dump round
     python3 v56k_aa_round.py --host 192.168.1.124 --cfg 6 --aa-dump plain \\
-        --dump-proven --outdir <repo dir>               # V4's cfg 6 read-back (after it)
+        --attended --outdir <repo dir>                  # V4's cfg 6 read-back (first at cfg 6)
 """
 
 import argparse
@@ -203,6 +208,10 @@ AAF_CELLS = [
 # voodoo-cleanroom/tools/aaf_scanout.py over what it got.
 DUMP_REMOTE = r"C:\aadump"
 DUMP_SETS = ("stock", "q4", "cfg6", "a1", "plain")
+# one row per clean ATTENDED dump round: a cfg (and a --dump-regs level) is
+# proven only on the box, at the cfg, where such a round ran - never globally
+DUMP_PROVEN = REPO / "voodoo-cleanroom" / "vcr-kmd" / "evidence" / "aadump_proven.json"
+DUMP_SLAVE_GATE = "AaDumpSlaveRegs"   # vcr-kmd Diag: 1 once impl-quincunx's Round B ran clean
 DUMP_GAME = "quake3"
 DUMP_RES = "1024x768"
 DUMP_CVARS = ("r_ignorehwgamma=1",)   # no game gamma ramp: the TGA is the raw frame (V0), the CLUT identity
@@ -285,12 +294,52 @@ def parse_dump_sets(text):
     if not sets or bad:
         raise ValueError(f"--aa-dump {text!r}: a comma list of {', '.join(DUMP_SETS)} (or all)")
     if "all" in sets:
-        return ["stock", "q4", "cfg6"]
+        return ["stock", "q4", "cfg6", "a1"]
     return sets
 
 
-def dump_refusal(cfg, sets, aaf, attended=False, dump_proven=False):
-    """why this --aa-dump round must not run as asked, or None"""
+def load_dump_proven(path=None):
+    """the rows of the proven ledger: [] when the file does not exist; a file
+    that is there and cannot be read is never "nothing proven" - ValueError"""
+    path = Path(path or DUMP_PROVEN)
+    if not path.exists():
+        return []
+    try:
+        rows = json.loads(path.read_text())
+    except (OSError, ValueError) as e:
+        raise ValueError(f"{path} could not be read ({e}) - no cfg can be taken as proven")
+    if not isinstance(rows, list) or not all(isinstance(r, dict) for r in rows):
+        raise ValueError(f"{path} is not a list of rows - no cfg can be taken as proven")
+    return rows
+
+
+def dump_proven_row(rows, host, cfg, regs):
+    """the clean attended round that proves (host, cfg) at this --dump-regs
+    level (a round at a higher level proves the lower ones), or None"""
+    for r in rows or ():
+        if r.get("host") == host and int(r.get("cfg", -1)) == int(cfg) and r.get("clean") is True \
+                and r.get("attended") is True and r.get("traced") is True \
+                and int(r.get("regs", -1)) >= int(regs):
+            return r
+    return None
+
+
+def record_dump_proven(row, path=None):
+    """append one clean attended round to the ledger (read back)"""
+    path = Path(path or DUMP_PROVEN)
+    rows = load_dump_proven(path)
+    rows.append(row)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(rows, indent=1) + "\n")
+    back = load_dump_proven(path)
+    return back[-1:] == [row]
+
+
+def dump_refusal(cfg, sets, aaf, attended=False, dump_proven=False, host=None, regs=0,
+                 proven_rows=None, no_trace=False, envelope_off=False):
+    """why this --aa-dump round must not run as asked, or None. proven_rows:
+    the ledger's rows (load_dump_proven) - --dump-proven needs a clean
+    attended round of THIS cfg (and a --dump-regs level >= regs) on THIS host"""
     if _word(aaf.get("FX_GLIDE_AA_FILTER")) not in ("", "stock", "0", "off"):
         return ("--aa-dump with an AA resolve filter: an LFB read never meets a filtered feeder (the Glide "
                 "refuses it too) - capture the samples with no filter; read a filtered session's registers "
@@ -302,22 +351,62 @@ def dump_refusal(cfg, sets, aaf, attended=False, dump_proven=False):
     if cfg != 7 and any(st != "plain" for st in sets):
         return (f"--aa-dump {','.join(sets)} at cfg {cfg}: the permutation cells are cfg 7 sessions "
                 f"(chip 0 carries another chip's 4x sample); at cfg {cfg} only 'plain'")
+    if regs not in (0, 1, 2):
+        return f"--dump-regs {regs}: 0, 1 or 2"
+    if regs == 2 and not attended:
+        return "--dump-regs 2 reads registers never read under AA on this board: --attended only"
+    if envelope_off and not attended:
+        return "--dump-envelope-off reads outside the proven envelope: --attended only"
+    if attended and dump_proven:
+        return "--attended and --dump-proven together: the first is the proving round, the second needs one"
     if not (attended or dump_proven):
-        return ("--aa-dump adds reads the proven path never made (config reads inside the read lock, slave "
-                "video registers after it, a second pass over the frame): its first round runs --attended "
-                "(with FX_GLIDE_TRACE=2); --dump-proven once an attended dump round ran clean")
+        return ("--aa-dump adds reads the proven path never made (config reads inside the read lock, a "
+                "second pass over the frame): its first round AT EACH CFG runs --attended (with "
+                "FX_GLIDE_TRACE=2); --dump-proven once an attended dump round of that cfg ran clean")
+    if attended and no_trace:
+        return (f"--no-trace on an attended (unproven) dump round at cfg {cfg}: the first round at a cfg "
+                f"carries FX_GLIDE_TRACE=2, so a freeze names the read it died in")
+    if dump_proven:
+        row = dump_proven_row(proven_rows, host, cfg, regs)
+        if row is None:
+            return (f"--dump-proven at cfg {cfg} (--dump-regs {regs}) on {host}: no clean attended dump round "
+                    f"of that cfg at that --dump-regs level (or higher) is recorded in "
+                    f"{DUMP_PROVEN.relative_to(REPO)} - run it --attended first (a cfg 7 round proves "
+                    f"nothing about cfg 6: 2-way SLI plus AA reads differently)")
     return None
 
 
-def dump_cell_env(cell, remote_dir, regs_level=1, attended=False, traced=False):
+def dump_diag_problems(diag, regs):
+    """the box's vcr-kmd Diag values a dump round depends on -> [problems]"""
+    out = []
+    if not diag:
+        out.append("vcr-kmd Diag could not be read (or holds nothing) - the dump's kill switch and gate unknown")
+        return out
+    if "AaDump" in diag and as_int(diag.get("AaDump"), -1) == 0:
+        out.append("Diag\\AaDump = 0 (the kill switch): every dump would be refused - delete it, or leave it "
+                   "and run no dump round")
+    if regs >= 1 and as_int(diag.get(DUMP_SLAVE_GATE), -1) != 1:
+        out.append(f"--dump-regs {regs} reads the slave chips' video registers, never read on this board "
+                   f"before impl-quincunx's Round B: Diag\\{DUMP_SLAVE_GATE} is "
+                   f"{diag.get(DUMP_SLAVE_GATE, 'absent')!r}. Once Round B ran clean: REGWRITE HKLM {DIAG} "
+                   f"{DUMP_SLAVE_GATE} REG_DWORD 1 (and read it back) - or run --dump-regs 0")
+    return out
+
+
+def dump_cell_env(cell, remote_dir, regs_level=0, traced=False, envelope_off=False):
     """K=V pairs for one dump cell's process (the shot tool's --env): both
-    switches the Glide needs, the cell's sample, its name"""
+    switches the Glide needs, the cell's sample, its name. The Glide's ATTENDED
+    goes only where something needs it (REGS=2, the envelope lifted): an
+    attended round keeps the envelope, so a game that opens at a mode it was
+    not asked for is still refused"""
     env = [f"RETRO_GLIDE_AA_LFB_READ=1", f"RETRO_GLIDE_AA_DUMP={remote_dir}",
            f"RETRO_GLIDE_AA_DUMP_AS={cell['as']}", f"RETRO_GLIDE_AA_DUMP_TAG={cell['name']}",
            "RETRO_GLIDE_AA_DUMP_AT=lock:1", "RETRO_GLIDE_AA_DUMP_MAX=1",
            f"RETRO_GLIDE_AA_DUMP_REGS={regs_level}"]
-    if attended:
+    if regs_level == 2 or envelope_off:
         env.append("RETRO_GLIDE_AA_DUMP_ATTENDED=1")
+    if envelope_off:
+        env.append("RETRO_GLIDE_AA_DUMP_ENVELOPE_OFF=1")
     env += [f"{k}={v}" for k, v in cell["env"].items()]
     if traced:
         env += ["FX_GLIDE_TRACE=2", f"FX_GLIDE_TRACE_FILE={AAF_TRACE}"]
@@ -900,7 +989,7 @@ async def run_dump_cells(a, outdir, cfg, rec, cells):
         if not await fresh_remote_dir(a.host, remote):
             row["why"] = f"{remote} could not be made empty (and proven so)"
             return 8
-        env = dump_cell_env(cell, remote, a.dump_regs, a.attended, traced)
+        env = dump_cell_env(cell, remote, a.dump_regs, traced, a.dump_envelope_off)
         argv = [sys.executable, str(HERE / "v56k_shots.py"), "--host", a.host, "--configs", str(cfg),
                 "--games", DUMP_GAME, "--res", a.dump_res, "--depth", "32", "--no-reboot",
                 "--outdir", str(local / "shot")]
@@ -965,15 +1054,26 @@ async def run_dump_cells(a, outdir, cfg, rec, cells):
 
 
 def run_scanout(outdir, rec):
-    """the host model over every downloaded dump (voodoo-cleanroom/tools/aaf_scanout.py)"""
+    """the host model over every downloaded dump (voodoo-cleanroom/tools/aaf_scanout.py):
+    V0 for EVERY cell - each cell's own TGA (its shot/ directory) against the
+    read-back in that cell's directory, never another cell's"""
     tool = REPO / "voodoo-cleanroom" / "tools" / "aaf_scanout.py"
     out = outdir / "scanout"
     argv = [sys.executable, str(tool), str(outdir / "dumps"), "--out", str(out), "--filter", "all"]
-    tgas = sorted((outdir / "dumps").rglob("*.tga"))
+    tgas = sorted(p for p in (outdir / "dumps").rglob("*") if p.suffix.lower() == ".tga")
     r = subprocess.run(argv, capture_output=True, text=True, timeout=1800)
     (outdir / "scanout.log").write_text(r.stdout + r.stderr)
     rec["scanout"] = {"exit": r.returncode, "report": str(out / "report.json"), "tgas": len(tgas)}
-    log(f"  scanout: exit {r.returncode} -> {out / 'report.json'}")
+    try:
+        rep = json.loads((out / "report.json").read_text())
+        v0 = [v for v in rep.get("validations", []) if str(v.get("check", "")).startswith("V0")]
+        rec["scanout"].update({"verdict": rep.get("verdict"),
+                               "v0": {"cells": len(v0), "pass": sum(1 for v in v0 if v.get("pass") is True),
+                                      "fail": sum(1 for v in v0 if v.get("pass") is False)}})
+    except (OSError, ValueError) as e:
+        rec["scanout"]["verdict"] = f"report.json could not be read ({e})"
+    log(f"  scanout: exit {r.returncode} - {rec['scanout'].get('verdict')} - V0 "
+        f"{rec['scanout'].get('v0')} ({len(tgas)} TGA(s)) -> {out / 'report.json'}")
     return r.returncode
 
 
@@ -1068,14 +1168,18 @@ async def amain(a):
                    if a.attended else "--filter-proven (an attended round of it ran clean)"))
     if dump_sets:
         log(f"  AA SAMPLE DUMP: {len(dcells)} cell(s) ({', '.join(dump_sets)}), {DUMP_GAME} {a.dump_res}x32, "
-            f"lock:1, REGS {a.dump_regs}{' - ATTENDED' if a.attended else ''}"
-            + ("" if a.dump_proven or a.no_trace else ", FX_GLIDE_TRACE=2"))
+            f"lock:1, REGS {a.dump_regs}{' - ATTENDED (the first round at cfg %d)' % cfg if a.attended else ''}"
+            f"{' - ENVELOPE OFF' if a.dump_envelope_off else ''}"
+            + ("" if a.dump_proven or a.no_trace else ", FX_GLIDE_TRACE=2")
+            + (f" - proven by {a.dump_proven_row.get('outdir')} ({a.dump_proven_row.get('finished')})"
+               if getattr(a, "dump_proven_row", None) else ""))
     if a.dry_run:
         for p in plan:
             print("  ", p)
         for c in dcells:
             print("   dump", c["name"], " ".join(dump_cell_env(c, f"{DUMP_REMOTE}\\{c['name']}", a.dump_regs,
-                                                            a.attended, not a.dump_proven and not a.no_trace)))
+                                                            not a.dump_proven and not a.no_trace,
+                                                            a.dump_envelope_off)))
         return 0
 
     def save_rec():
@@ -1117,6 +1221,8 @@ async def amain(a):
             f"{'' if not unread else ' - SOME KEYS COULD NOT BE READ BACK'}")
     probs = preflight_problems(diag, await procs(a.host), leftovers, unread)
     if dump_sets:
+        rec["diag_before"].update({k: diag.get(k) for k in ("AaDump", DUMP_SLAVE_GATE)})
+        probs += dump_diag_problems(diag, a.dump_regs)
         dleft = dump_leftovers_from(aaf_reads)
         rec["dump_leftovers_before"] = [f"{r}\\{p}:{n}={d}" for r, p, n, d in dleft]
         rec["overlaymode_in_keys"] = [f"{r}\\{p}:{n}={d}" for (r, p), vals in aaf_reads.items()
@@ -1276,6 +1382,30 @@ async def amain(a):
         rec["finished"] = datetime.now().isoformat(timespec="seconds")
         save_rec()
 
+    if dump_sets and a.attended:
+        # a clean ATTENDED (traced) round proves this cfg - at this --dump-regs
+        # level - on this box: the only thing --dump-proven accepts
+        cells_ok = bool(rec.get("dump", {}).get("cells")) and all(c.get("ok") for c in rec["dump"]["cells"])
+        traced = not a.no_trace
+        # the disarm runs (and must read back) wherever AA was armed; cfg 5 arms nothing
+        disarmed = (rec.get("disarm") or {}).get("ok") is True if (cfg in AA_CFGS or rec.get("arm")) else True
+        clean = cells_ok and traced and disarmed and not rec.get("stopped")
+        rec["dump_proves"] = clean
+        if clean:
+            row = {"host": a.host, "cfg": cfg, "regs": a.dump_regs, "envelope_off": bool(a.dump_envelope_off),
+                   "sets": list(dump_sets), "cells": len(rec["dump"]["cells"]), "attended": True,
+                   "traced": True, "clean": True, "finished": rec.get("finished"),
+                   "outdir": str(outdir.resolve().relative_to(REPO)) if str(outdir.resolve()).startswith(
+                       str(REPO)) else str(outdir)}
+            ok = record_dump_proven(row)
+            rec["dump_proven_recorded"] = ok
+            save_rec()
+            log(f"  cfg {cfg} (--dump-regs {a.dump_regs}) is now PROVEN on {a.host}: recorded in "
+                f"{DUMP_PROVEN.relative_to(REPO)}{'' if ok else ' - THE WRITE DID NOT READ BACK'} "
+                f"(commit it with the evidence)")
+        else:
+            log(f"  this attended round proves NOTHING (cells ok {cells_ok}, traced {traced}, disarmed "
+                f"{disarmed}, stopped {rec.get('stopped')!r}) - no ledger row")
     if dump_sets and not a.no_scanout:
         run_scanout(outdir, rec)
         save_rec()
@@ -1335,11 +1465,18 @@ def main():
                          "(stock again with SSTH3_OVERLAYMODE=-1), plain (one cell - cfg 5/6/8) or all; "
                          "Quake III 1024x768x32, the engine's own screenshot lock (impl-aafscan.md)")
     ap.add_argument("--dump-proven", action="store_true",
-                    help="an ATTENDED --aa-dump round already ran clean on this box (lifts --attended, "
-                         "no FX_GLIDE_TRACE added)")
-    ap.add_argument("--dump-regs", type=int, default=1, choices=(0, 1, 2),
-                    help="RETRO_GLIDE_AA_DUMP_REGS (2 = never-read registers, --attended only)")
-    ap.add_argument("--dump-res", default=DUMP_RES, help="the dump cells' resolution (x32), <= 1024x768")
+                    help="an ATTENDED --aa-dump round of THIS cfg (at this --dump-regs level or higher) "
+                         "already ran clean on this box - checked against "
+                         "voodoo-cleanroom/vcr-kmd/evidence/aadump_proven.json (no FX_GLIDE_TRACE added)")
+    ap.add_argument("--dump-regs", type=int, default=0, choices=(0, 1, 2),
+                    help="RETRO_GLIDE_AA_DUMP_REGS: 0 (default) the safety reads only; 1 + every chip's video "
+                         "registers - needs the box's Diag\\AaDumpSlaveRegs = 1, set once impl-quincunx's "
+                         "Round B ran clean; 2 + never-read ones (--attended only)")
+    ap.add_argument("--dump-envelope-off", action="store_true",
+                    help="lift the Glide's envelope (16 bpp, > 1024x768): --attended only; an attended round "
+                         "keeps the envelope without it")
+    ap.add_argument("--dump-res", default=DUMP_RES,
+                    help="the dump cells' resolution (x32), <= 1024x768 unless --dump-envelope-off")
     ap.add_argument("--no-scanout", action="store_true", help="do not run aaf_scanout.py after the round")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
@@ -1360,14 +1497,22 @@ def main():
             a.dump_sets = parse_dump_sets(a.aa_dump)
         except ValueError as e:
             ap.error(str(e))
-        why = dump_refusal(a.cfg, a.dump_sets, a.aaf_map, a.attended, a.dump_proven)
+        try:
+            rows = load_dump_proven() if a.dump_proven else []
+        except ValueError as e:
+            ap.error(str(e))
+        why = dump_refusal(a.cfg, a.dump_sets, a.aaf_map, a.attended, a.dump_proven, host=a.host,
+                           regs=a.dump_regs, proven_rows=rows, no_trace=a.no_trace,
+                           envelope_off=a.dump_envelope_off)
         if why:
             ap.error(why)
-        if a.dump_regs == 2 and not a.attended:
-            ap.error("--dump-regs 2 reads registers never read under AA on this board: --attended only")
+        a.dump_proven_row = dump_proven_row(rows, a.host, a.cfg, a.dump_regs) if a.dump_proven else None
         w, _, h = a.dump_res.lower().partition("x")
-        if not (w.isdigit() and h.isdigit()) or int(w) * int(h) > 1024 * 768:
-            ap.error(f"--dump-res {a.dump_res}: WxH, at most 1024x768 (the proven envelope)")
+        if not (w.isdigit() and h.isdigit()) or (int(w) * int(h) > 1024 * 768 and not a.dump_envelope_off):
+            ap.error(f"--dump-res {a.dump_res}: WxH, at most 1024x768 (the proven envelope) unless "
+                     f"--dump-envelope-off")
+    elif a.dump_envelope_off or a.dump_proven or a.dump_regs:
+        ap.error("--dump-envelope-off / --dump-proven / --dump-regs belong to --aa-dump")
     if "/tmp/" in str(Path(a.outdir).resolve()) and not a.dry_run:
         ap.error("REFUSING a results directory under /tmp: reboots are unrecoverable hardware time")
     raise SystemExit(asyncio.run(amain(a)))

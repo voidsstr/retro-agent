@@ -62,14 +62,21 @@
  *                        | swap:<n>[,<n>...]       back buffer (default lock:1), or the
  *                                                  top of the n-th grBufferSwap of the open
  * RETRO_GLIDE_AA_DUMP_MAX=1..4                     dumps per process (default 1)
- * RETRO_GLIDE_AA_DUMP_REGS=0|1|2                   0 the safety reads only, 1 + the video
- *                                                  registers read under AA before (default),
- *                                                  2 + never-read ones (needs ATTENDED)
+ * RETRO_GLIDE_AA_DUMP_REGS=0|1|2                   0 the safety reads only (DEFAULT); 1 + every
+ *                                                  chip's video registers - the slaves' were
+ *                                                  never read on .124 until Round B, so 1 needs
+ *                                                  vcr-kmd Diag\AaDumpSlaveRegs = 1 (the lead
+ *                                                  sets it once Round B ran clean); 2 + never-
+ *                                                  read ones (needs ATTENDED as well)
  * RETRO_GLIDE_AA_DUMP_AS=<layout>:<chip>           own (default) | stock | qx_sharp |
  *                                                  qx_smooth | cfg6, chip 0..3
  * RETRO_GLIDE_AA_DUMP_TAG=<text>                   recorded in every header
- * RETRO_GLIDE_AA_DUMP_ATTENDED=1                   lifts the envelope (16 bpp, > 1024x768,
- *                                                  REGS=2) - someone is at the box
+ * RETRO_GLIDE_AA_DUMP_ATTENDED=1                   someone is at the box: allows REGS=2 and
+ *                                                  swap:<n>; ENVELOPE_OFF needs it too
+ * RETRO_GLIDE_AA_DUMP_ENVELOPE_OFF=1               lifts the envelope (16 bpp, > 1024x768) -
+ *                                                  only with ATTENDED=1. Being attended does
+ *                                                  NOT lift it: a game that opens at a mode it
+ *                                                  was not asked for is still refused
  */
 #define H5AAD_AT_NONE      0
 #define H5AAD_AT_LOCK      1    /* inside the application's k-th matching READ lock */
@@ -209,12 +216,13 @@ h5AadParseMax(const char *s, unsigned long *max)
   return 1;
 }
 
-/* RETRO_GLIDE_AA_DUMP_REGS: unset -> 1; "0" / "1" / "2"; else 0 */
+/* RETRO_GLIDE_AA_DUMP_REGS: unset -> 0 (the safety reads only); "0" / "1" /
+ * "2"; else 0 (refused) */
 static __inline int
 h5AadParseRegs(const char *s, int *regs)
 {
   if (h5AadUnset(s)) {
-    *regs = 1;
+    *regs = 0;
     return 1;
   }
   if ((s[0] == '0' || s[0] == '1' || s[0] == '2') && s[1] == '\0') {
@@ -361,9 +369,13 @@ typedef struct {
   int           dirShapeOk;       /* ... of h5AadDirShapeOk's shape */
   int           dirExists;        /* ... and names an existing directory */
   int           lfbReadOptIn;     /* RETRO_GLIDE_AA_LFB_READ is exactly "1" */
-  int           atOk, maxOk, regsOk, asOk, attendedOk;
+  int           atOk, maxOk, regsOk, asOk, attendedOk, envelopeOffOk;
+  int           atKind;           /* H5AAD_AT_LOCK / H5AAD_AT_SWAP */
   int           regs;             /* 0 / 1 / 2 */
   int           attended;
+  int           envelopeOff;      /* RETRO_GLIDE_AA_DUMP_ENVELOPE_OFF=1 */
+  int           slaveRegsPresent; /* HKLM ...\vcrmp\Diag\AaDumpSlaveRegs present */
+  unsigned long slaveRegs;        /* ... and its value: 1 once Round B proved the slave reads */
   int           screenshotKey;    /* FX_GLIDE_SCREENSHOT_KEY set (environment or glide key) */
   int           a0ReadAbort;      /* FX_GLIDE_A0_READ_ABORT set (environment or glide key) */
   int           aafFilter;        /* FX_GLIDE_AA_FILTER asks for something but the stock merge */
@@ -407,9 +419,22 @@ h5AadArmWhyNot(const h5AadFacts *f)
     return "RETRO_GLIDE_AA_DUMP_AS is not own, or stock|qx_sharp|qx_smooth|cfg6:<0-3>";
   if (!f->attendedOk)
     return "RETRO_GLIDE_AA_DUMP_ATTENDED is not 0 or 1";
+  if (!f->envelopeOffOk)
+    return "RETRO_GLIDE_AA_DUMP_ENVELOPE_OFF is not 0 or 1";
+  if (f->envelopeOff && !f->attended)
+    return "RETRO_GLIDE_AA_DUMP_ENVELOPE_OFF=1 reads outside the proven envelope - only with "
+           "RETRO_GLIDE_AA_DUMP_ATTENDED=1 as well";
+  if (f->regs >= 1 && !(f->slaveRegsPresent && f->slaveRegs == 1))
+    return "RETRO_GLIDE_AA_DUMP_REGS>=1 reads the slave chips' video registers, never read on "
+           "this board until impl-quincunx's Round B - only with vcr-kmd Diag\\AaDumpSlaveRegs = 1 "
+           "(set once Round B ran clean); REGS=0 reads the safety controls only";
   if (f->regs == 2 && !f->attended)
     return "RETRO_GLIDE_AA_DUMP_REGS=2 reads registers never read under AA on this board - "
            "only with RETRO_GLIDE_AA_DUMP_ATTENDED=1";
+  if (f->atKind == H5AAD_AT_SWAP && !f->attended)
+    return "RETRO_GLIDE_AA_DUMP_AT=swap:<n> takes the dump's own READ lock (FIFO writes the "
+           "engine's read never made) - only with RETRO_GLIDE_AA_DUMP_ATTENDED=1; lock:<k> reads "
+           "inside the engine's own lock";
   if (f->screenshotKey)
     return "FX_GLIDE_SCREENSHOT_KEY is set: it leads to hwcAAReadRegion16 (a BAR remap and "
            "cfgAALfbCtrl READ_EN zeroed on every chip - the state that froze .124)";
@@ -432,13 +457,14 @@ h5AadArmWhyNot(const h5AadFacts *f)
   shape = h5AadShape(f->chips, f->pixelSample, f->sli, f->samplesPerChip);
   if (shape == H5AAD_SHAPE_OTHER)
     return "no AA LFB read has run on this SLI/AA shape on .124 (proven: cfg 6, 7, 8 on 4 chips)";
-  if (f->bytesPerPixel != 4 && !f->attended)
-    return "16 bpp: outside the proven envelope (32 bpp) - only with RETRO_GLIDE_AA_DUMP_ATTENDED=1";
+  if (f->bytesPerPixel != 4 && !f->envelopeOff)
+    return "16 bpp: outside the proven envelope (32 bpp) - only with "
+           "RETRO_GLIDE_AA_DUMP_ENVELOPE_OFF=1 (and ATTENDED=1)";
   if (f->bytesPerPixel != 2 && f->bytesPerPixel != 4)
     return "an unknown pixel size";
-  if (f->xRes * f->yRes > H5AAD_ENVELOPE_PIXELS && !f->attended)
+  if (f->xRes * f->yRes > H5AAD_ENVELOPE_PIXELS && !f->envelopeOff)
     return "larger than 1024x768: outside the proven envelope - only with "
-           "RETRO_GLIDE_AA_DUMP_ATTENDED=1";
+           "RETRO_GLIDE_AA_DUMP_ENVELOPE_OFF=1 (and ATTENDED=1)";
   if (f->freeKnown && f->freeMB < f->needMB)
     return "not enough free space on the dump directory's drive";
   return 0;
@@ -453,6 +479,21 @@ h5AadNeedMB(unsigned long xRes, unsigned long yRes, unsigned long bytesPerPixel,
   unsigned long frame = xRes * yRes * bytesPerPixel;
   unsigned long per = frame * (chipFile ? 2UL : 1UL) + 65536UL;
   return (per * dumps + (1UL << 20) - 1) / (1UL << 20) + 16UL;
+}
+
+/* A chip's vidProcCfg, read at the open (outside any lock): an LFB read never
+ * meets a running scaler - H or V scaling on (bits 14/15: a resolve filter, or
+ * one an earlier process left on a feeder) or the bilinear filter (17:16 = 11).
+ * The stock 2x2/4x1 dither-subtract modes (01/10) are no scaler. NULL = none. */
+static __inline const char *
+h5AadScalerWhyNot(unsigned long vidProcCfg)
+{
+  if (vidProcCfg & (H5AAF_VPC_HSCALE_EN | H5AAF_VPC_VSCALE_EN))
+    return "its overlay scaler is on (vidProcCfg bit 14/15: a resolve filter, or one an earlier "
+           "process left there)";
+  if (((vidProcCfg & H5AAF_VPC_FILTER_MASK) >> H5AAF_VPC_FILTER_SHIFT) == H5AAF_FILTER_BILINEAR)
+    return "its overlay filter is bilinear (vidProcCfg 17:16 = 11)";
+  return 0;
 }
 
 /* ---- 3. the proven AA read controls (the precondition of every read) ---------
