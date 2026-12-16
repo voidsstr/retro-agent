@@ -2887,6 +2887,11 @@ async def main():
     pool = SessionPool() if PERSISTENT else None
     recover_after_restart()
     router = make_router(sessions, accounts, pool)   # Claude-only without backends.json
+    if router is not None:
+        # Import the local-model module NOW, beside the brain and shared memory:
+        # it used to load at the first local prompt, so a fast-forward of this
+        # tree in between ran a newer module under an older brain.
+        router._ollama_module()
     if knowledge is None:
         log.error("shared memory unavailable - retro_knowledge_client failed to import (%s); "
                   "every prompt is answered without it", _KNOWLEDGE_IMPORT_ERROR)
