@@ -225,7 +225,12 @@ _VALUE = (r"(?:\"(?P<dq>" + _NOT_TOKEN + r"[^\"\n]{6,200})\""
 # so the scan starts at the keyword (no quadratic backtracking over long words).
 _NAME_RE = re.compile(_NAME_KW + r"[\w.-]*[\"']?\s*[:=]\s*" + _VALUE, re.I)
 # `pass=` / `pass:` as a whole name (the keyword list above needs `password`).
-_PASS_RE = re.compile(r"(?<![\w.-])(?P<kw>pass)[\"']?\s*[:=]\s*" + _VALUE, re.I)
+# "pass" is also an ordinary word here - "the resolution pass: detect the
+# monitor", "driver update pass: disabled by DriverUpdate=0" - so the COLON
+# form with a bare all-lowercase word is prose. `pass=` stays strict, and so do
+# `password:`/`pwd:` and any value with a digit, capital or symbol.
+_PASS_RE = re.compile(r"(?<![\w.-])(?P<kw>pass)[\"']?\s*(?P<sep>[:=])\s*" + _VALUE, re.I)
+_PASS_PROSE_RE = re.compile(r"[a-z]+")
 # --password X, --token=X on a command line.
 _FLAG_RE = re.compile(
     r"(?<![\w-])--?(?P<kw>password|passwd|pass|pwd|passphrase|token|secret|api-?key"
@@ -496,6 +501,9 @@ class Redactor:
                 grp = next(g for g in ("dq", "sq", "bare") if g in m.re.groupindex
                            and m.group(g) is not None)
                 if self._is_public(m.group(grp)):
+                    continue
+                if (rx is _PASS_RE and m.group("sep") == ":" and grp == "bare"
+                        and _PASS_PROSE_RE.fullmatch(m.group(grp))):
                     continue
                 spans.append((m.start(grp), m.end(grp), _kind_for_keyword(m.group("kw"))))
         return spans

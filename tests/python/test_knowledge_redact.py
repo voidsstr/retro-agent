@@ -266,3 +266,18 @@ def test_keyshapes_one_definition_two_readers():
     assert not any(rx.search(lower) for _l, rx in keyshapes.KEY_SHAPES)
     assert keyshapes.find_key_shapes(lower)
     assert not keyshapes.find_key_shapes("retro-agent-local-cache-files")
+
+
+def test_pass_colon_followed_by_a_plain_word_is_prose():
+    """"pass" is an ordinary word in this codebase (a GAMESYNC pass, a startup
+    pass). Only the colon form with a bare all-lowercase word is let through."""
+    R = kr.Redactor.from_config(None)
+    for prose in ("GAMESYNC's per-box resolution pass: detect the monitor, then write",
+                  'log_msg(LOG_GS, "driver update pass: disabled by DriverUpdate=0");',
+                  "the image pass: drivers only, never display"):
+        assert R.redact(prose) == (prose, 0), prose
+    for secret, value in (("pass: " + "hunter2xyz", "hunter2xyz"), ("pass=" + "detecting", "detecting"),
+                          ("password: " + "detecting", "detecting"), ("pass: " + "Detecting", "Detecting"),
+                          ("pass: '" + "letmein ok" + "'", "letmein ok"), ("--pass " + "hunter22", "hunter22")):
+        out, n = R.redact(secret)
+        assert value not in out and n == 1, secret
