@@ -662,6 +662,31 @@ ICD_ENV_PINS = {"RETROGL_TEXCOMPRESS": "",
 GLIDE_KEY_PINS = {"FX_GLIDE_OSD": " ", "FX_GLIDE_OSD_KEY": " ", "FX_GLIDE_OSD_POS": " ",
                   "FX_GLIDE_AA_FILTER": " ", "FX_GLIDE_AA_LOD_BIAS": " ",
                   "FX_GLIDE_AA8_ROOKS": " "}
+
+
+def glide_key_values_blanked(glide_settings, launch_env):
+    """{name: ["<where>=<value>", ...]} for each GLIDE_KEY_PINS name the box holds with
+    a real (non-blank) value anywhere Glide reads it - the HKLM and HKCU Glide keys, the
+    user and machine environment (`glide_settings["sources"]`, collect_glide_settings)
+    - while every launch batch BLANKS it (the pin is in force: the cell's --env gave it
+    no real value). Such a value never reaches a run; the run gets the build's absent
+    path. Said loudly at the start of a campaign (panel 2.4.1, the review of 2.4.0):
+    the quincunx and OSD tracks' hw plans set their switches in the Glide key, and with
+    the pins every one of those rounds would have run the stock path and read as "the
+    filter does nothing". An arm passes --env NAME=value per cell instead."""
+    out = {}
+    sources = (glide_settings or {}).get("sources") or {}
+    env = launch_env or {}
+    for name in GLIDE_KEY_PINS:
+        if str(env.get(name, "")).strip():
+            continue                            # the cell arms it: its --env wins
+        for where, vals in sources.items():
+            for n, d in (vals or {}).items():
+                if n.upper() == name and str("" if d is None else d).strip():
+                    out.setdefault(name, []).append(f"{where}={d}")
+    return out
+
+
 KEEP_SUFFIX = ".v56kkeep"
 KEEP_MAGIC = b"v56k_bench keep file"
 # (box ip, path lowercased) -> the file's bytes from before this process's
@@ -3910,6 +3935,14 @@ async def amain(args):
         " ".join(f"{k}={v}" if v.strip() else f"{k}=(blank: unset, over the Glide key)" if v
                  else f"{k}=(unset)" for k, v in launch.items()) +
         " - a value above for one of these names does not reach a run")
+    # ...and say it LOUDLY for the panel's gated Glide-key rows: a value set there for an
+    # A/B (the AA filter, the OSD) is blanked in every launch - the run is the stock path
+    blanked = glide_key_values_blanked(versions.get("glide_settings"), launch)
+    versions["glide_key_blanked"] = blanked
+    for name, where in sorted(blanked.items()):
+        log(f"  !!! NOT APPLIED: {name} is set ({', '.join(where)}), but every launch blanks it "
+            f"(GLIDE_KEY_PINS) - these runs get the build's DEFAULT path. To measure it, pass "
+            f"--env {name}=<value> per cell (tagged on the row).")
     versions["titles"] = {}
     for t in titles:
         versions["titles"][t.tid] = await title_identity(box, t)

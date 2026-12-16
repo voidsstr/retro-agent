@@ -64,7 +64,7 @@ environment (`HKCU\Environment`).
 | DOOM 3-class features (2.3.0): who gets them, DOT3 bump mapping, cube maps, two-sided stencil, constant polygon offset in hardware, texture sharpness under AA, indexed geometry | `HKCU\Environment` `RETROGL_EMULATE` / `RETROGL_DOT3` / `RETROGL_CUBEMAP` / `RETROGL_STENCIL2S` / `RETROGL_ZBIAS` / `RETROGL_AA_LOD_BIAS` / `RETROGL_TNL_COMPACT`; every value but the default gated ³. **2.4.0:** the cube map row's "On - skies and reflections drawn on the card, face by face" = `face` (ICD 0.1.94, fork branch `retro3dfx-094-cube` `fxcube.h`; NOT yet run on hardware) | ICD **0.1.93+** `fxdoom3.h`, read once at the first board open (`fxsetup.c` `fxDoom3ReadSwitches`) | same ¹ |
 | Reuse transformed vertices across passes (2.4.0, experimental) | `HKCU\Environment` `RETROGL_TNL_REUSE` = absent (off) / doom3 (only where `RETROGL_EMULATE` applies) / 1 (every OpenGL game), both gated ³ | ICD **0.1.94** (fork branch `retro3dfx-094-reuse`): `tnl/t_reuse.h` `tnlr_mode`, read in `fxDoom3ReadSwitches`. Measured on `.124` with `=1` (`voodoo-cleanroom/vcr-kmd/evidence/perf_1216/tnlreuse/`): no gain in DOOM 3 at 640x480 or 1024x768 - off by default, in no preset | same ¹ |
 | On-screen statistics, its hotkey and corner (2.4.0, experimental; 3D & Glide tab) | `HKLM\<key>` `FX_GLIDE_OSD` = absent (off) / fps / full; `FX_GLIDE_OSD_KEY` = absent (none) / 145 Scroll Lock / 122 F11 / 19 Pause; `FX_GLIDE_OSD_POS` = absent (top left) / tr / bl / br - all gated on our Glide's markers ³ | our h5 Glide, fork branch `retro3dfx-osd` (`glide3/src/gosd.c` `_grOsdEnv`, through `GETENV` = `hwcGetenv`, at `grGlideInit`); Glide and our-ICD OpenGL games; never drawn under anti-aliasing. NOT yet run on hardware | next game launch |
-| AA edge filter (Quincunx), AA texture sharpening, 8x rook sample pattern (2.4.0, experimental; AA tab) | `HKLM\<key>` `FX_GLIDE_AA_FILTER` = absent (stock) / qx_sharp / qx_smooth; `FX_GLIDE_AA_LOD_BIAS` = absent / auto / -0.25 / -0.5 / -0.75 / -1.0 / -1.5 / -2.0; `FX_GLIDE_AA8_ROOKS` = absent / 1 - all gated ³. Any written value, `0` and `stock` included, arms the filter hooks (`hwcaaf.c` `hwcAafEnv`), so the default is always the DELETED value | our h5 Glide, fork branch `retro3dfx-quincunx` (`minihwc/hwcaaf.c`, `hwcGetenv`, at every board open). The filter needs 4x AA on four chips (cfg 7) or 2x on two (cfg 3); any other setting is refused and the refusal is logged in `C:\glideaa.log`. Act only while a game renders with AA (the row above). NOT yet run on hardware | next game launch |
+| AA edge filter (Quincunx), AA texture sharpening, 8x rook sample pattern (2.4.0, experimental; AA tab) | `HKLM\<key>` `FX_GLIDE_AA_FILTER` = absent (stock) / qx_sharp / qx_smooth; `FX_GLIDE_AA_LOD_BIAS` = absent / auto / -0.25 / -0.5 / -0.75 / -1.0 / -1.5 / -2.0; `FX_GLIDE_AA8_ROOKS` = absent / 1 - all gated ³. Any written value, `0` and `stock` included, arms the filter hooks (`hwcaaf.c` `hwcAafEnv`), so the default is always the DELETED value | our h5 Glide, fork branch `retro3dfx-quincunx` (`minihwc/hwcaaf.c`, `hwcGetenv`, at every board open). The filter needs 4x AA on four chips (cfg 7) or 2x on two (cfg 3); any other setting is refused and the refusal is logged in `C:\glideaa.log`. Act only while a game renders with AA (the row above). **2.4.1:** their values are listed only while "Allow EXPERIMENTAL anti-aliasing modes" is ticked, a new one asks for the AA confirmation (Apply refuses one without it), removing one never asks, and "Disarm AA now" deletes them (HKLM and HKCU Glide keys, read back) - a filter writes never-run slave-chip scaler registers at the next AA open. NOT yet run on hardware | next game launch |
 | Desktop refresh rate | the display mode (`ChangeDisplaySettingsEx`, `CDS_UPDATEREGISTRY`), only rates the driver lists for the current resolution/depth, none when the list is not filtered by the monitor | vcr-kmd mode set | **now**: one paced switch, a 15 s keep-or-revert dialog, read back (current, saved, and the driver's `cur_hz`) |
 | Text / Pattern fills / Straight lines on the 2D engine | `HKLM\...\Services\vcrmp\Diag` `Accel2DText` / `Accel2DPattern` / `Accel2DLine` = absent / 1 (REG_DWORD) | kernel `vcrmp.c:436-438` (`fill_info`, answering `IOCTL_VCR_INFO`, `vcrmp.c:741-747`) → display `vcrdd_2d.c:446-448` (`VcrDd2dInit`, called from `DrvEnableSurface`, `vcrdd.c:524`) | **now**: two paced switches (below), confirmed from the driver's `VCR_ESC_2D_STATS` |
 | Graphics clock (the Clock tab) | nothing in the registry: `VCR_ESC_CLOCK` SET/RESTORE, 133-200 MHz, presets Stock / 150 / 175 / 183 | vcr-kmd `vcrmp_clock.c` `VcrCoreClock` (the master chip, <= 5 MHz steps, read back); every SLI enable copies it to the other chips (`vcrmp_sli.c` `init_slave`) | **now**: one press of Set; an overclock asks to be kept and goes back by itself after 15 s; chips 1-3 at the next game start |
@@ -153,7 +153,18 @@ allow me to change it in the 3dfx tool"*). Reviewed and corrected the same day
   build's own default whatever the panel left in the key (an unset name would
   let the key's value through; a default word would arm the AA filter hooks).
   An AA-filter round passes `--env FX_GLIDE_AA_FILTER=qx_sharp` (tagged); a
-  value only in the Glide key never reaches a bench run.
+  value only in the Glide key never reaches a bench run. **Since 2.4.1 the
+  campaign says so:** for each of these names the box holds with a real value
+  (either Glide key, either environment) and the cell does not arm, it logs
+  `!!! NOT APPLIED: <name> is set (...), but every launch blanks it` and records
+  it in `versions.json` as `glide_key_blanked` (`glide_key_values_blanked`).
+  **The quincunx and OSD tracks' hw plans set their switches in the Glide key**
+  (`impl-quincunx.md`, `impl-glideosd.md` on their branches): run their rounds
+  with the value per cell - in a `v56k_aa_round.py` cell, the extra args
+  `["--env", "FX_GLIDE_AA_FILTER=qx_sharp"]` (likewise `FX_GLIDE_AA_LOD_BIAS`,
+  `FX_GLIDE_AA8_ROOKS`, `FX_GLIDE_OSD`) - and before accepting a round, check
+  that it really armed: `open: ACTIVE` in `C:\glideaa.log` for a filter, the
+  `OSD session` line in the Glide map log for the statistics.
 
 ³ **Capability markers: a value is offered only where the DLL a game loads
 declares it** (2.3.0 for our ICD, 2.4.0 for our h5 Glide; research
@@ -167,16 +178,22 @@ each image - a whole C string, a NUL or binary data before it, a NUL after it,
 each marker once, up to 8,192 bytes - from **every image a game may load for
 that reader**: the system ICD and each `retrogl.dll` copy of ours in a game
 folder; `system32\glide3x.dll` and each game-local `glide3x.dll` of ours (one
-that carries a `RETRO3DFX_` literal; AmigaMerlin's or a wrapper is not judged).
+that carries a `RETRO3DFX_` literal; AmigaMerlin's or a wrapper is not judged)
+- in the game folder and, since 2.4.1, in its `Bin\` and `System\` folders
+(`ctl_game_dll_subdirs`): a game loads glide3x.dll from its EXE's folder, and
+the bench stages ours in Serious Sam's `Bin\`.
 Each gated value is then **all / some** (offered), **none** (every image read
 lists its values and lacks this one: not implemented there) or **unknown**
 (no image read lists it - an older build declares nothing, e.g. ICD 0.1.92
 implements force and declares nothing - or none could be read); none and
 unknown are not offered (fail-closed). What the panel says about it:
 - on the row: a STORED value an image lacks, naming the image and what can be
-  said ("does not implement it" / "declares no values - an older build, so it
-  cannot be told") - orange; the values not listed and why; an image whose list
-  overflowed the panel's (`3dfxctl.log` names it);
+  said - "does not implement it: a game that loads it gets the default
+  instead" (an image that lists its values: orange) or "declares no values (an
+  older build): whether a game that loads it honours "<value>" cannot be told"
+  (grey; 2.4.0 said "gets the default" of these too - of ICD 0.1.92, which
+  implements Force; `ctl_gated_note`, 2.4.1); the values not listed and why; an
+  image whose list overflowed the panel's (`3dfxctl.log` names it);
 - in `/report`: a `caps:` line under each image (`(none declared - ...)`, the
   markers, or OVERFLOW) and an `offered: <value>(all|some) ...; not offered:
   <value>(none|unknown) ...` line under each gated row;
@@ -319,7 +336,11 @@ committed, NOT published. **2.4.0** (2026-12-16: the 2.3.0 audit's seven finding
 the Glide rows and ICD 0.1.94's values; md5 `4fd5d80a`, 159 imports - one new,
 gdi32 `GetTextExtentPoint32A`, for the two-line labels) is built and committed,
 NOT published - nothing in it has run on a box yet; its `/report` and its tabs
-under Wine are in `evidence/20261216_wine/`.
+under Wine are in `evidence/20261216_wine/`. **2.4.1** (2026-12-16, the review of
+2.4.0: the stored-value note in two kinds, the AA quality rows behind the AA
+confirmation and removed by Disarm, the game-local Glide in `Bin\`/`System\`;
+`push_3dfxctl.py` publishes only with `--share`) is built and committed, NOT
+published - its import list is 2.4.0's (159 names).
 
 ## The agent deploys it (agent 1.94.0+)
 
@@ -490,5 +511,11 @@ keep-or-revert, the logon re-apply's stamp order),
 reads, every value the panel gates declared by the build that implements it -
 fork branches read through `tests/python/fork_source_support.py` - none a declared
 default, `tests/native/fxcaps_pin.h` byte-identical) and
-`tests/python/test_v56k_bench.py::test_every_launch_blanks_the_panels_gated_glide_key_rows`.
+`tests/python/test_v56k_bench.py::test_every_launch_blanks_the_panels_gated_glide_key_rows`
++ `::test_a_glide_key_value_the_pins_blank_is_said_not_silently_dropped` (2.4.1),
+`tests/python/test_push_3dfxctl.py` (2.4.1: nothing published without `--share`,
+`--hold`/`--release`, the report's version; a fake agent, no network). 2.4.1's
+native additions: `t_a_stored_value_an_older_build_may_implement_is_not_said_to_get_the_default`,
+`t_the_aa_quality_rows_are_listed_and_written_only_with_the_aa_confirmation`,
+`t_a_games_own_glide_is_looked_for_where_its_exe_is`.
 Evidence from the QEMU test bed: `evidence/`.

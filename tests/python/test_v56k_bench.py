@@ -3077,6 +3077,39 @@ def _panel_gated_glide_key_names():
     return names
 
 
+def test_a_glide_key_value_the_pins_blank_is_said_not_silently_dropped(bench):
+    """Review of panel 2.4.0: the quincunx and OSD tracks' hw plans set their switches
+    (FX_GLIDE_AA_FILTER=qx_sharp, FX_GLIDE_OSD=fps) in the Glide key and run the rounds
+    through v56k_bench / v56k_aa_round - and GLIDE_KEY_PINS blanks those names in every
+    launch, so each round would have run the stock path, no C:\\glideaa.log, fps equal
+    to the control, read as "the filter does nothing". The pins stay (a value the panel
+    left must not leak into a run); the campaign now says, per name, where the box holds
+    a value the runs will NOT get, and records it in versions.json."""
+    hklm = "HKLM\\SYSTEM\\CurrentControlSet\\Services\\3dfxvs\\Device0\\glide"
+    hkcu_env = "HKCU\\Environment"
+    gs = {"sources": {hklm: {"FX_GLIDE_AA_FILTER": "qx_sharp", "FX_GLIDE_LOD_DITHER": "1",
+                             "FX_GLIDE_AA8_ROOKS": " ", "FX_GLIDE_OSD_POS": ""},
+                      hkcu_env: {"fx_glide_osd": "fps"},
+                      "HKCU\\Software\\3Dfx Interactive\\Voodoo5\\glide": None}}
+    launch = bench.bench_env(7)
+    got = bench.glide_key_values_blanked(gs, launch)
+    assert got == {"FX_GLIDE_AA_FILTER": [f"{hklm}=qx_sharp"], "FX_GLIDE_OSD": [f"{hkcu_env}=fps"]}, got
+    # a cell that arms it per cell is not reported for that name (its --env wins)
+    armed = bench.bench_env(7, {"FX_GLIDE_AA_FILTER": "qx_sharp"})
+    assert set(bench.glide_key_values_blanked(gs, armed)) == {"FX_GLIDE_OSD"}
+    # nothing collected, nothing set: nothing said
+    assert bench.glide_key_values_blanked(None, launch) == {}
+    assert bench.glide_key_values_blanked({"sources": {hklm: {}}}, launch) == {}
+    # main says it, loudly, right after the launch environment, and records it
+    src = (REPO / "scripts" / "benchmarks" / "v56k_bench.py").read_text()
+    i = src.index('versions["launch_env"] = launch')
+    j = src.index('blanked = glide_key_values_blanked(versions.get("glide_settings"), launch)')
+    k = src.index('versions["glide_key_blanked"] = blanked')
+    assert i < j < k
+    assert "!!! NOT APPLIED: {name} is set" in src[k:k + 600]
+    assert "--env {name}=<value> per cell" in src[k:k + 600]
+
+
 def test_every_launch_blanks_the_panels_gated_glide_key_rows(bench):
     """Panel 2.4.0 adds Glide-KEY rows (FX_GLIDE_OSD*, FX_GLIDE_AA_FILTER,
     FX_GLIDE_AA_LOD_BIAS, FX_GLIDE_AA8_ROOKS) that the panel stores in the HKLM Glide
