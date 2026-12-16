@@ -71,6 +71,8 @@
  *                          each time. Exact when the two walks commute
  *                          (fxs2_exact below - DOOM 3's shadow volumes do);
  *                          any other two-sided state goes to software.
+ *                          Points and lines are not faces: they take the
+ *                          front state, once (fxs2_prim_face, 0.1.94).
  *                        "0" / "off" = not advertised.
  *   RETROGL_ZBIAS      glPolygonOffset(0, units) - a constant offset, which
  *                      every DOOM 3 offset is - as the chip's own depth bias
@@ -81,8 +83,13 @@
  *                        unset / "1" / "on" = on, in EVERY process (the
  *                          result is the same depth; nothing is advertised);
  *                        "0" / "off" = the 0.1.92 per-triangle path.
- *                      A factor other than 0, unfilled polygons, or offset
- *                      lines/points keep the software path.
+ *                      A factor other than 0, unfilled polygons, offset
+ *                      lines/points, stippled or smooth polygons (drawn by
+ *                      swrast, which the chip's bias never reaches), or a
+ *                      16-bit context Glide promoted to 32 bpp (its bias is
+ *                      then x256: fxzb_exact) keep the software path; points
+ *                      and lines drawn under the bias get none (GL offsets
+ *                      polygons only: fxzb_level_for, 0.1.94).
  *
  * Each value word matches in either case with blanks around it ignored (a
  * batch file's `set X=0 ` keeps its space); an empty value is unset; a value
@@ -123,6 +130,8 @@
 #define FXDM_GL_KEEP       0x1E00u
 #define FXDM_GL_INCR_WRAP  0x8507u
 #define FXDM_GL_DECR_WRAP  0x8508u
+#define FXDM_GL_REPLACE    0x1E01u
+#define FXDM_GL_MODULATE   0x2100u
 
 /* 1 when e, with the blanks (space, tab) around it ignored, is the lower-case
  * word w in either case; w = "" matches an empty or all-blank value. The same
@@ -249,8 +258,8 @@ fxdm_onoff(const char *e, int *known)
 }
 
 /* RETROGL_AA_LOD_BIAS: the texture LOD bias forced while a context renders
- * with anti-aliasing (an explicit FX_LOD_BIAS wins; fxsetup.c
- * fxForcedLodBias). Supersampling's resolve averages the samples, which
+ * with anti-aliasing (a non-zero FX_LOD_BIAS wins - 0 is the same as unset;
+ * fxsetup.c fxForcedLodBias). Supersampling's resolve averages the samples, which
  * softens textures; a negative bias gives the sharpness back at some fill
  * cost (research doom3-v5/r08 section 9):
  *   unset / "0" / "off" = none (the default);
@@ -521,17 +530,49 @@ fxs2_exact(const unsigned int func[2], const unsigned int wmask[2],
    return 1;
 }
 
+/* [0.1.94] The stencil state a raster primitive takes inside the split
+ * (fxsetup.c fxs2ProgramForPrim, at the split's start and at every raster
+ * primitive change). s2pass: 1 = walk 1 of 2 (the card culls GL front faces:
+ * back faces, back state), 3 = the only walk (GL itself culls the front
+ * faces), anything else = no split or walk 2 (front state for everything).
+ * EXT_stencil_two_side: a point or a line is not a face - it takes the FRONT
+ * state, once. Walk 2 draws the same vertices with the front state, so in
+ * walk 1 a point or line writes NOTHING (FXS2_PF_NONE: write mask 0 - the
+ * split is only taken when neither depth nor colour is written, fxs2_exact,
+ * so it then changes nothing at all). 0.1.93 programmed the back state for
+ * the whole of walk 1 and for the only walk: a line was applied with the back
+ * state and then again with the front one (+0 for INCR_WRAP/DECR_WRAP
+ * instead of +1), or with the back state alone (-1). triangles = the raster
+ * primitive is GL_TRIANGLES (Glide never culls a point or a line). */
+#define FXS2_PF_FRONT 0
+#define FXS2_PF_BACK  1
+#define FXS2_PF_NONE  2
+static __inline int
+fxs2_prim_face(int s2pass, int triangles)
+{
+   if (s2pass == 1)
+      return triangles ? FXS2_PF_BACK : FXS2_PF_NONE;
+   if (s2pass == 3)
+      return triangles ? FXS2_PF_BACK : FXS2_PF_FRONT;
+   return FXS2_PF_FRONT;
+}
+
 /* RETROGL_ZBIAS: whether a polygon offset can be the chip's constant depth
  * bias, and the level. Applies only to a constant offset (factor 0) on
  * filled polygons with no line/point offset and no unfilled mode; the level
  * is units x MRD (1.0) depth steps, rounded to nearest, clamped to the
- * signed 24-bit field. Returns 1 and sets *level when it applies. */
+ * signed 24-bit field. Returns 1 and sets *level when it applies.
+ * [0.1.94] soft_tris: polygon stipple or smooth is on (fxtris.c
+ * TRI_FALLBACK), so every triangle goes to swrast (fx_fallback_tri), which
+ * depth-tests through the LFB where the chip's bias never applies - those
+ * keep the per-triangle offset template, as in 0.1.92 (0.1.93 dropped the
+ * offset from them altogether). */
 static __inline int
 fxzb_applies(float factor, float units, int offset_fill, int offset_line,
-             int offset_point, int unfilled, long *level)
+             int offset_point, int unfilled, int soft_tris, long *level)
 {
    double l;
-   if (!offset_fill || offset_line || offset_point || unfilled)
+   if (!offset_fill || offset_line || offset_point || unfilled || soft_tris)
       return 0;
    if (factor != 0.0f)
       return 0;
@@ -541,6 +582,137 @@ fxzb_applies(float factor, float units, int offset_fill, int offset_line,
    if (l < -8388608.0) l = -8388608.0;
    *level = (long) l;
    return 1;
+}
+
+/* [0.1.94] The depth bias the chip gets for the raster primitive being drawn:
+ * the state's level for triangles, none for points and lines. GL's
+ * POLYGON_OFFSET_FILL offsets polygons only, and the chip adds zaColor's bias
+ * to every pixel it rasterizes - 0.1.93 left the level on for a whole render
+ * state, so GL_LINES/GL_POINTS drawn under a constant fill offset were pulled
+ * toward the viewer too. A wide point is drawn as two triangles but its raster
+ * primitive stays GL_POINTS: no bias, as GL. Programmed at every raster
+ * primitive change (fxtris.c fxRasterPrimitive -> fxsetup.c fxSetupZBias). */
+static __inline long
+fxzb_level_for(int state_on, int raster_is_tri, long level)
+{
+   return (state_on && raster_is_tri) ? level : 0;
+}
+
+/* [0.1.94] Whether the chip's bias is one step of the Z this context sends.
+ * Our h5 Glide (distate.c grDepthBiasLevel, as 3dfx's) multiplies the level by
+ * 256 when gc->state.forced32BPP is set, and gsst.c grSstWinOpen sets it only
+ * for a 16-bit open (RGB565/ARGB1555, AA or not) that FX_GLIDE_BPP=32 (the
+ * environment, HKCU or the 3dfx key, through hwcGetenv) promoted to ARGB8888.
+ * Nothing scales the vertex Z there: a 16-bit visual's Z stays in [0, 65535]
+ * (Mesa's DepthMaxF from 16 depth bits, window coordinates passed as they are;
+ * grBufferClear scales only a W-buffer clear), so one GL unit would be 256
+ * depth steps - a decal's glPolygonOffset(0, -600) -153,600 in a 65,536-step
+ * range. A 24/32-bit open never sets it (the ICD's 32-bit formats open
+ * ARGB8888), nor does a windowed surface context (gsfc.c: its own GC).
+ * visual_depth_bits: the context's depth bits; glide_depth_bits: grGet
+ * (GR_BITS_DEPTH) after the open = the pixel size x 8 (16, or 32 when
+ * promoted); <= 0 (Glide did not say) is not trusted. Not exact -> the
+ * per-triangle template, exact there (it adds units to the vertex Z). */
+static __inline int
+fxzb_exact(int visual_depth_bits, int glide_depth_bits)
+{
+   if (glide_depth_bits <= 0)
+      return 0;
+   return !(visual_depth_bits <= 16 && glide_depth_bits > 16);
+}
+
+/* [0.1.94] Whether the DOT3 emulation reproduces GL for unit 0's env, the
+ * colour writes and lighting (fxdd.c fxd3_classify; GL computes the dot of
+ * the light texel with PREVIOUS = unit 0's output, the normal x the primary
+ * colour under MODULATE):
+ *   draw (FXD3_DRAW): the palette holds the dot in A, R, G and B - MODULATE
+ *     (x a white primary colour) and REPLACE both give GL's value;
+ *   vertex (FXD3_VERTEX): the palette holds HALF a ratio and the iterated
+ *     alpha the per-vertex term - only MODULATE multiplies them, the combine
+ *     doubles the ALPHA only, and R, G, B carry ratio/2 (or, untextured,
+ *     white): so no R, G or B may be written (DOOM 3 writes alpha only, its
+ *     GLS_COLORMASK);
+ *   lighting on: the primary colour is the lit colour, never the white the
+ *     emulation stands for (the vertex mode replaces it, the draw mode
+ *     multiplies by it).
+ * A state it does not reproduce is dropped before T&L (why 4, counted).
+ * env = unit 0's GL_TEXTURE_ENV_MODE; rgb_writes = R, G or B unmasked. The
+ * primary colour itself is per draw, not state: counted when not white
+ * (fxsetup.c fxd3_primary_white). */
+static __inline int
+fxd3_state_served(int mode, unsigned int env, int rgb_writes, int lighting)
+{
+   if (lighting)
+      return 0;
+   if (mode == FXD3_VERTEX)
+      return env == FXDM_GL_MODULATE && !rgb_writes;
+   if (mode == FXD3_DRAW)
+      return env == FXDM_GL_MODULATE || env == FXDM_GL_REPLACE;
+   return 1;
+}
+
+/* [0.1.94] GL_SUBTRACT and GL_ADD_SIGNED (ARB_texture_env_combine) on the
+ * Napalm combiner, (mode_a(A) + mode_b(B)) x C + D with C = 1 and D = 0, then
+ * the scale (shift) and an optional inversion of the output (1 - x). A = Arg0,
+ * B = Arg1; i0/i1 = that operand is ONE_MINUS_SRC_COLOR/ALPHA; shift = log2
+ * of RGB_SCALE/ALPHA_SCALE. 0.1.93 took a ONE_MINUS operand on Arg1 as plain
+ * (fxsetup.h: "no B mode"); three of the four cases have an exact setting:
+ *   SUBTRACT   !i1: a0 - B                 = mode(A) + (-B)
+ *              i0 i1: (1-A) - (1-B)        = (-A) + B
+ *              !i0 i1, no scale: A - (1-B) = 1 - ((1-A) + (1-B)), inverted
+ *                (a clamp to [0,1] and 1 - x commute, so the order the chip
+ *                applies them in does not matter)
+ *              !i0 i1, scaled: (A - 1/2) + (B - 1/2), each half 128/255 on
+ *                the chip: one 8-bit step low before the scale
+ *   ADD_SIGNED !i1: a0 + B - 1/2          = mode(A) + (B - 1/2)
+ *              !i0 i1: A + (1-B) - 1/2    = (A - 1/2) + (1 - B)
+ *              i0 i1, no scale: (1-A) + (1-B) - 1/2 = 1 - ((A - 1/2) + B),
+ *                inverted (within one 8-bit step: 383 - A - B vs 382)
+ *              i0 i1, scaled: NO setting - returns 0, and fx_check_IsIn-
+ *                Hardware sends the state to software (ma, mb and invert are
+ *                0.1.93's, for the setup that is never drawn).
+ * Sets the modes (FXCB_*) and the inversion; returns 1 when served. */
+#define FXCB_X          0   /* GR_FUNC_MODE_X */
+#define FXCB_ONE_MINUS  1   /* GR_FUNC_MODE_ONE_MINUS_X */
+#define FXCB_NEG        2   /* GR_FUNC_MODE_NEGATIVE_X */
+#define FXCB_MINUS_HALF 3   /* GR_FUNC_MODE_X_MINUS_HALF */
+static __inline int
+fxcb_sub_addsigned(int subtract, int i0, int i1, int shift,
+                   int *ma, int *mb, int *invert)
+{
+   *ma = i0 ? FXCB_ONE_MINUS : FXCB_X;
+   *mb = subtract ? FXCB_NEG : FXCB_MINUS_HALF;
+   *invert = 0;
+   if (!i1)
+      return 1;
+   if (subtract) {
+      if (i0) {
+         *ma = FXCB_NEG;
+         *mb = FXCB_X;
+      }
+      else if (shift == 0) {
+         *ma = FXCB_ONE_MINUS;
+         *mb = FXCB_ONE_MINUS;
+         *invert = 1;
+      }
+      else {
+         *ma = FXCB_MINUS_HALF;
+         *mb = FXCB_MINUS_HALF;
+      }
+      return 1;
+   }
+   if (!i0) {
+      *ma = FXCB_MINUS_HALF;
+      *mb = FXCB_ONE_MINUS;
+      return 1;
+   }
+   if (shift == 0) {
+      *ma = FXCB_MINUS_HALF;
+      *mb = FXCB_X;
+      *invert = 1;
+      return 1;
+   }
+   return 0;
 }
 
 /* [0.1.93-fix] The GL texture units whose coordinates the vertex emit

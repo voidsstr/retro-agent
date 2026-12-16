@@ -150,7 +150,13 @@ def test_the_marker_prefixes_appear_in_no_other_literal():
 def test_the_caps_table_is_logged_at_context_creation():
     api = _read("fxapi.c")
     assert '#include "fxcaps.h"' in api
-    assert re.search(r"rgl_caps\[ci\]", api), "fxapi.c no longer walks rgl_caps"
+    # [0.1.94] the whole table on ONE line through fxrlog.h rgl_log_list (no buffer):
+    # 0.1.93 joined it into char caps[1024] and left the loop with `break` at the
+    # first marker that did not fit - 7 of 38 never reached C:\retrogl.log, unsaid
+    body = _func_body(api, "fxMesaCreateContext")
+    assert re.search(r'rgl_log_list\(\s*"caps: "\s*,\s*rgl_caps\s*\)', body), \
+        "fxapi.c must log the caps table through rgl_log_list"
+    assert not re.search(r"char\s+caps\s*\[", api), "a fixed caps buffer is back in fxapi.c"
 
 
 def test_the_extensions_are_advertised_only_inside_the_emulation_scope():
@@ -311,3 +317,226 @@ def test_a_cube_face_is_stored_as_four_bytes_a_texel_whatever_its_base():
     assert "fxcm_kinds[fxcm_kind_val[i]]++" in kind, "every classification is counted"
     assert "fxcm_kinds[1], fxcm_kinds[2], fxcm_kinds[0]" in _read("fxapi.c"), \
         "the doom3 totals line reports the cube kinds (the r8 shortcut is visible in the log)"
+
+
+# ===========================================================================
+# [0.1.94] the 0.1.93 audit's "auditfix" group (fork retro3dfx-093-fixes2).
+# The decisions are in fxdoom3.h (tests/native/test_icd_doom3.c); the two-sided
+# walk and the per-primitive bias RUN in test_icd_auditfix_walk_real.py, the
+# stencil pop in test_icd_stencil_popattrib_real.py. These tie the call sites.
+# ===========================================================================
+
+def _rgl_log_list_body():
+    return _func_body(_read("fxrlog.h"), "rgl_log_list")
+
+
+def _code(src):
+    """src without its comments (a comment may quote the old code)"""
+    return re.sub(r"//[^\n]*", "", re.sub(r"/\*.*?\*/", "", src, flags=re.S))
+
+
+def _ctx_func(src, name):
+    """a function taking a GLcontext - fxtris.c's one-line definitions, never the
+    RASTERIZE macro's call"""
+    m = re.search(r"\bvoid\s+%s\s*\(\s*GLcontext[^;{)]*\)\s*\{" % re.escape(name), src)
+    assert m, f"{name} not found"
+    i, depth = m.end(), 1
+    while depth:
+        depth += {"{": 1, "}": -1}.get(src[i], 0)
+        i += 1
+    return src[m.start():i]
+
+
+def test_the_caps_logger_has_no_buffer_to_cut():
+    """fxrlog.h rgl_log_list writes every item of the NULL-ended list, with no
+    fixed-size array and no early exit: nothing can be cut, however long the
+    table grows (0.1.93's 1 KB buffer dropped 7 of 38 markers)."""
+    body = _rgl_log_list_body()
+    assert not re.search(r"char\s+\w+\s*\[\s*\d+\s*\]", body), "rgl_log_list must not use a fixed buffer"
+    assert "break" not in body and "return" not in body.split("fopen", 1)[1].split("if (!f)", 1)[1][20:]
+    assert re.search(r"for\s*\(\s*i\s*=\s*0\s*;\s*items\[i\]\s*;\s*i\+\+\s*\)", body)
+    assert "fputs(items[i], f)" in body and "fputc('\\n', f)" in body
+
+
+def test_the_whole_caps_table_reaches_the_log_on_one_line(tmp_path):
+    """rgl_log_list RUN natively over the true fxcaps.h table: one line, every
+    marker; and 0.1.93's loop over the same table shown to drop markers."""
+    import shutil
+    import subprocess
+    cc = shutil.which("gcc") or shutil.which("cc") or shutil.which("clang")
+    if not cc:
+        pytest.skip("no host C compiler - the caps logger was NOT run")
+    d = _glide_dir()
+    log = tmp_path / "retrogl.log"
+    src = tmp_path / "caps.c"
+    src.write_text("#include <stdio.h>\n#define RGL_LOGFILE \"%s\"\n#include \"%s\"\n%s\n"
+                   "int main(void) { rgl_log_list(\"caps: \", rgl_caps); return 0; }\n"
+                   % (log, d / "fxcaps.h", "static void __attribute__((unused))\n" + _rgl_log_list_body()))
+    exe = tmp_path / "caps"
+    r = subprocess.run([cc, "-O0", "-w", str(src), "-o", str(exe)], capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    assert subprocess.run([str(exe)]).returncode == 0
+    markers = [m for m in _strings(_read("fxcaps.h")) if m.startswith("RETROGL_")]
+    lines = log.read_text().splitlines()
+    assert lines == ["caps: " + " ".join(markers)], lines
+    assert lines[0].endswith(markers[-1])
+    # 0.1.93's loop (char caps[1024], `if (used + n + 2 >= sizeof(caps)) break;`)
+    used, kept = 0, []
+    for m in markers:
+        if used + len(m) + 2 >= 1024:
+            break
+        used += (1 if used else 0) + len(m)
+        kept.append(m)
+    assert len(kept) < len(markers), "the old 1 KB loop would keep the whole table - no defect to see"
+
+
+def test_the_aa_lod_bias_line_reports_the_decision_fxForcedLodBias_takes():
+    """FX_LOD_BIAS=0 (the panel's 'Neutral - 0') is the same as unset: it does
+    not win over RETROGL_AA_LOD_BIAS (fxsetup.c fxForcedLodBias returns the AA
+    bias under AA). 0.1.93's line said 'FX_LOD_BIAS is set and wins' whenever
+    the variable existed. The behaviour is kept; the line now follows it."""
+    body = _code(_func_body(_read("fxapi.c"), "fxMesaCreateContext"))
+    i = body.index('"aa lod bias: ')
+    block = body[body.rindex("{", 0, i):body.index(";", body.index("does not win", i)) + 1]
+    assert "fxForcedLodBias(NULL)" in block, "the 'wins' branch must be decided by fxForcedLodBias(NULL)"
+    assert '"FX_LOD_BIAS is set and wins"' not in body, "0.1.93's literal"
+    assert '"a non-zero FX_LOD_BIAS is set and wins"' in block
+    assert not re.search(r'getenv\("FX_LOD_BIAS"\)\s*\?\s*"', body), \
+        "the variable's existence must not decide the 'wins' branch"
+    reader = _func_body(_read("fxsetup.c"), "fxForcedLodBias")
+    assert re.search(r"if \(lodbias != 0\.0f\)\s*return lodbias;", reader), \
+        "the precedence the line reports: a NON-ZERO FX_LOD_BIAS wins"
+
+
+def test_the_zbias_takes_triangles_only_and_never_a_scaled_bias():
+    """RETROGL_ZBIAS (0.1.94): the level reaches triangles only (fxSetupZBias at
+    every raster primitive change); stippled/smooth polygons keep the template;
+    a 16-bit context Glide promoted to 32 bpp (bias x256) keeps the template -
+    read back from Glide after the open (GR_BITS_DEPTH), counted."""
+    tris = _read("fxtris.c")
+    choose = _func_body(tris, "fxDDChooseRenderState")
+    zb = choose[choose.index("fxzb_applies("):choose.index("fxSetupZBias(ctx);") + 18]
+    assert "(flags & TRI_FALLBACK) != 0" in zb, "stipple/smooth must reach fxzb_applies (soft_tris)"
+    assert re.search(r"if \(fxMesa->zbiasExact\)\s*\{\s*zb = GL_TRUE;", zb)
+    assert "fxzb_inexact++" in zb
+    assert re.search(r"fxMesa->zbiasOn = zb;\s*fxMesa->zbiasWant = zb \? \(FxI32\) zlevel : 0;\s*"
+                     r"fxSetupZBias\(ctx\);", zb)
+    raster = _ctx_func(tris, "fxRasterPrimitive")
+    assert raster.index("fxSetupCull(ctx)") < raster.index("fxSetupZBias(ctx)")
+    assert re.search(r"if \(fxMesa->s2pass == 1 \|\| fxMesa->s2pass == 3\)\s*fxs2ProgramForPrim\(ctx\);",
+                     raster)
+    setz = _func_body(_read("fxsetup.c"), "fxSetupZBias")
+    assert re.search(r"fxzb_level_for\(fxMesa->zbiasOn,\s*fxMesa->raster_primitive == GL_TRIANGLES",
+                     setz)
+    api = _func_body(_read("fxapi.c"), "fxMesaCreateContext")
+    m = re.search(r"FxI32 gbits = FX_grGetInteger\(GR_BITS_DEPTH\);\s*"
+                  r"fxMesa->zbiasExact = \(GLboolean\) fxzb_exact\(\(int\) depthSize, \(int\) gbits\);", api)
+    assert m, "zbiasExact must come from Glide's own depth after the open"
+    assert api.index("glideContext=%lu windowed=%d (0 == open FAILED)") < m.start(), \
+        "decided after the board open"
+    assert m.start() < api.index("fxDDInitFxMesaContext(fxMesa)")
+    init = _func_body(_read("fxdd.c"), "fxDDInitFxMesaContext")
+    assert "zbiasExact" not in init.replace("(zbiasExact: fxapi.c", ""), \
+        "fxDDInitFxMesaContext must not reset what fxapi.c decided"
+    assert "fxMesa->zbiasOn = GL_FALSE" in init and "fxMesa->zbiasWant = 0" in init
+
+
+def test_the_dot3_classifier_drops_what_it_does_not_reproduce():
+    """[0.1.94] fxd3_classify asks fxdoom3.h fxd3_state_served (unit 0's env,
+    lighting, R/G/B writes) before BOTH ways of drawing a DOOM 3-shaped DOT3
+    draw; a refused one is dropped with why 4 and counted. The primary colour
+    is per draw: counted at the render start before the vertex mode replaces
+    the colour array."""
+    cl = _func_body(_read("fxdd.c"), "fxd3_classify")
+    gate = cl.index("fxd3_state_served(")
+    assert gate < cl.index("return FXD3S_DOT3;") and gate < cl.index("return FXD3S_DOT3V;")
+    call = cl[gate:cl.index(";", cl.index("*why = 4", gate))]
+    for need in ("u0->EnvMode", "ctx->Color.ColorMask[RCOMP]", "ctx->Color.ColorMask[GCOMP]",
+                 "ctx->Color.ColorMask[BCOMP]", "ctx->Light.Enabled", "fxd3_mode_cur"):
+        assert need in call, need
+    assert cl.index("FXD3_SKIP") < gate, "RETROGL_DOT3=skip still decides first"
+    drv = _read("fxdrv.h")
+    mask = drv[drv.index("#define _FX_NEW_IS_IN_HARDWARE"):drv.index("#define _FX_NEW_RENDERSTATE")]
+    for flag in ("_NEW_TEXTURE", "_NEW_COLOR", "_NEW_LIGHT"):
+        assert flag in mask, f"the gate's inputs must re-run it: {flag}"
+    run = _func_body(_read("fxtris.c"), "fxRunPipeline")
+    assert re.search(r"else if \(fxMesa->d3why == 4\)\s*fxd3_unserved\+\+;", run)
+    pal = _func_body(_read("fxsetup.c"), "fxd3PaletteForDraw")
+    assert pal.index("fxd3_primary_white(VB->ColorPtr[0], VB->Count)") < pal.index("VB->ColorPtr[0] = &fxd3_col")
+    totals = _func_body(_read("fxapi.c"), "fxMesaDestroyContext")
+    assert "fxd3_vonly,\n              fxd3_unserved, fxd3_tinted," in totals
+
+
+def test_subtract_and_add_signed_take_both_operands_from_one_decision():
+    """[0.1.94] fxsetup.h's GL_SUBTRACT / GL_ADD_SIGNED cases (RGB and alpha)
+    take both operand modes and the output inversion from fxdoom3.h
+    fxcb_sub_addsigned (0.1.93 forced Arg1's mode whatever its operand); the
+    state with no setting goes to software in fx_check_IsInHardware."""
+    sh = _read("fxsetup.h")
+    assert "? GR_FUNC_MODE_NEGATIVE_X : GR_FUNC_MODE_X_MINUS_HALF" not in sh, "0.1.93's forced Arg1 mode"
+    for comb, mode, ops, shift in (("colorComb", "ModeRGB", "OperandRGB", "ScaleShiftRGB"),
+                                   ("alphaComb", "ModeA", "OperandA", "ScaleShiftA")):
+        pat = (r"fxcb_sub_addsigned\(texUnit->Combine\.%s == GL_SUBTRACT_ARB,\s*"
+               r"TEXENV_OPERAND_INVERTED\(texUnit->Combine\.%s\[0\]\),\s*"
+               r"TEXENV_OPERAND_INVERTED\(texUnit->Combine\.%s\[1\]\),\s*"
+               r"texUnit->Combine\.%s, &ma, &mb, &inv\);" % (mode, ops, ops, shift))
+        m = re.search(pat, sh)
+        assert m, f"{comb}: the decision call"
+        case = sh[m.end():sh.index("break;", m.end())]
+        for need in ("%s.ModeA = fxcb_grmode(ma);" % comb, "%s.ModeB = fxcb_grmode(mb);" % comb,
+                     "%s.Invert = inv ? FXTRUE : FXFALSE;" % comb):
+            assert need in case, need
+    grmode = _func_body(sh, "fxcb_grmode")
+    for a, b in (("FXCB_ONE_MINUS", "GR_FUNC_MODE_ONE_MINUS_X"), ("FXCB_NEG", "GR_FUNC_MODE_NEGATIVE_X"),
+                 ("FXCB_MINUS_HALF", "GR_FUNC_MODE_X_MINUS_HALF")):
+        assert re.search(r"case %s:\s*return %s;" % (a, b), grmode), a
+    assert re.search(r"default:\s*return GR_FUNC_MODE_X;", grmode)
+    top = _func_body(sh, "fxSetupTextureEnvNapalm_NoLock")
+    assert top.index("colorComb.Invert  = FXFALSE;") < top.index("switch (texUnit->EnvMode)"), \
+        "the inversion is reset for every setup, so it cannot carry over"
+    chk = _func_body(_read("fxdd.c"), "fx_check_IsInHardware")
+    m = re.search(r"if \(fxMesa->HaveCmbExt\s*&& \(!fxcb_unit_served\(&ctx->Texture\.Unit\[0\]\)\s*"
+                  r"\|\| \(fxMesa->haveTwoTMUs && !fxcb_unit_served\(&ctx->Texture\.Unit\[1\]\)\)\)\)\s*\{\s*"
+                  r"fxcb_soft\+\+;\s*return FX_FALLBACK_TEXTURE_ENV;", chk)
+    assert m, "the unserved combine goes to software, counted"
+    served = _func_body(_read("fxdd.c"), "fxcb_unit_served")
+    for need in ("c->ModeRGB == GL_SUBTRACT_ARB", "c->ModeA == GL_SUBTRACT_ARB", "c->ScaleShiftRGB",
+                 "c->ScaleShiftA", "FXCB_INVERTED(c->OperandRGB[1])", "FXCB_INVERTED(c->OperandA[1])"):
+        assert need in served, need
+
+
+def test_the_two_sided_split_programs_the_face_per_raster_primitive():
+    """[0.1.94] fxs2Begin decides s2pass first and then programs the state of
+    the raster primitive in force (fxs2ProgramForPrim) - never the back state
+    for the whole walk, as 0.1.93 did; a point or a line writes nothing in
+    walk 1 (write mask 0) and takes the front state in the only walk."""
+    setup = _read("fxsetup.c")
+    begin = _func_body(setup, "fxs2Begin")
+    assert "fxs2ProgramFace(ctx, 1)" not in begin, "0.1.93's back state for the whole walk"
+    assert re.search(r"fxMesa->s2pass = 3;\s*fxs2ProgramForPrim\(ctx\);\s*return;", begin)
+    assert re.search(r"fxMesa->s2pass = 1;\s*fxs2ProgramForPrim\(ctx\);\s*\}\s*$", begin)
+    prim = _func_body(setup, "fxs2ProgramForPrim")
+    assert "fxs2_prim_face(fxMesa->s2pass, fxMesa->raster_primitive == GL_TRIANGLES)" in prim
+    assert re.search(r"if \(pf == FXS2_PF_NONE\)\s*\{\s*fxMesa->Glide\.grStencilMaskExt\(0\);", prim)
+    assert "fxs2ProgramFace(ctx, pf == FXS2_PF_BACK ? 1 : 0)" in prim
+    two = _func_body(setup, "fxMultipass_TwoSide")
+    assert re.search(r"if \(fxMesa->s2pass == 1 && pass == 1\)\s*\{\s*fxs2ProgramFace\(ctx, 0\);", two), \
+        "walk 2 programs the front state (its write mask too) for every primitive class"
+    totals = _func_body(_read("fxapi.c"), "fxMesaDestroyContext")
+    assert "fxs2_draws, fxs2_prims, fxs2_soft, fxzb_states, fxzb_inexact" in totals
+
+
+def test_the_stencil_hooks_raise_every_change_once_two_sided_stencil_is_on():
+    """[0.1.94] fxDDStencilFunc / Mask / Op compared with the LAST call, which
+    with GL_EXT_stencil_two_side may have been for the other face; with the
+    extension every call raises FX_NEW_STENCIL (Mesa calls a hook only on a
+    change). Without it: the old test, call for call."""
+    setup = _read("fxsetup.c")
+    for hook in ("fxDDStencilFunc", "fxDDStencilMask", "fxDDStencilOp"):
+        body = _func_body(setup, hook)
+        cond = body[body.index("if"):body.index("{", body.index("if"))]
+        assert "ctx->Extensions.EXT_stencil_two_side" in cond, hook
+        assert "fxMesa->new_state |= FX_NEW_STENCIL" in body, hook
+    pop = _live((_glide_dir().parents[1] / "main" / "attrib.c").read_text(errors="replace"))
+    assert "XXX stencil two side" not in pop
+    assert re.search(r"if \(ctx->Extensions\.EXT_stencil_two_side\) \{\s*/\*", pop)
