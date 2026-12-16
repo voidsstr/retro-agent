@@ -1,0 +1,965 @@
+{
+ "meta": {
+  "host": "192.168.4.138",
+  "hostname": "NSC-C575328353D",
+  "label": "9400gt",
+  "stamp": "20261216-145359",
+  "res": "1920x1080",
+  "warmups": 1,
+  "runs": 3,
+  "calibrate": false,
+  "git": "4c085cbe",
+  "recipes": "55f53e08e41c",
+  "titles": [
+   "ut2003",
+   "halo",
+   "quake3",
+   "doom3"
+  ],
+  "title_recipes": {
+   "ut2003": "5de79b7e18a8",
+   "halo": "b40fa571f61f",
+   "quake3": "01e159ea5b67",
+   "doom3": "0cc0670a5d24"
+  },
+  "gpu_start": {
+   "gpu": "NVIDIA GeForce 9400 GT",
+   "pci": "0x10DE:0x0641",
+   "hardware_id": "PCI\\VEN_10DE&DEV_0641&SUBSYS_C9453842&REV_A1",
+   "driver": "6.14.12.7061",
+   "driver_date": "4-7-2011",
+   "vram_mb": 1024,
+   "desktop": "1920x1080x32@60",
+   "cpu": "Intel(R) Xeon(R) CPU 2666 MHz",
+   "ram_mb": 3069
+  },
+  "quiesce": [
+   "AI_DISABLE: OK AI engine disabled and stopped",
+   "net stop wuauserv: The Automatic Updates service is stopping. The Automatic Updates service was stopped successfully.",
+   "killed wmiprvse.exe pid 6396: False",
+   "processes: System, [System Process], alg.exe, csrss.exe, explorer.exe, lsass.exe, retro_agent.exe, services.exe, smss.exe, spoolsv.exe, svchost.exe, taskmgr.exe, winlogon.exe, wmiprvse.exe, wscntfy.exe",
+   "idle CPU after quiesce: 0.0%"
+  ],
+  "wuauserv_restart": "The Automatic Updates service is starting. The Automatic Updates service was started successfully.",
+  "gpu_end": {
+   "gpu": "NVIDIA GeForce 9400 GT",
+   "pci": "0x10DE:0x0641",
+   "hardware_id": "PCI\\VEN_10DE&DEV_0641&SUBSYS_C9453842&REV_A1",
+   "driver": "6.14.12.7061",
+   "driver_date": "4-7-2011",
+   "vram_mb": 1024,
+   "desktop": "1920x1080x32@60",
+   "cpu": "Intel(R) Xeon(R) CPU 2666 MHz",
+   "ram_mb": 3069
+  }
+ },
+ "rows": [
+  {
+   "id": "ut2003",
+   "name": "UT2003 2225 - built-in flyby DM-Antalus, MaxDetail.ini",
+   "api": "Direct3D 8",
+   "variant": "max",
+   "subs": {
+    "w": 1920,
+    "h": 1080,
+    "ar": 1,
+    "aa": 0
+   },
+   "launches": [
+    {
+     "warmup": true,
+     "status": "ok",
+     "fps": [
+      118.276825
+     ],
+     "notes": [],
+     "command": "\"C:\\Games\\UT2003\\System\\ut2003.exe\" dm-antalus?game=engine.gameinfo exec=..\\Benchmark\\Stuff\\flybyexec.txt -benchmark -seconds=77 -nosound ini=GpuAB.ini userini=GpuABUser.ini",
+     "elapsed_s": 24.4,
+     "log_file": "C:\\Games\\UT2003\\Benchmark\\Results\\avgfps-2026-12-16-14-54-43.log",
+     "log_bytes": 401,
+     "result_lines": [
+      "57.654423 / 118.276825 / 533.372437 fps"
+     ],
+     "extra_logs": {
+      "System\\UT2003.log": 11629
+     },
+     "info": {
+      "Best-match display mode: (\\S+)": [
+       "1920x1080x32@60"
+      ],
+      "Enter SetRes: (.*)": [
+       "1920x1080 Fullscreen 1"
+      ],
+      "szDescription=(.*)": [
+       "NVIDIA GeForce 9400 GT"
+      ],
+      "(?i)(\\S+ processor @ \\d+ MHz)": [
+       "PentiumPro-class processor @ 2669 MHz"
+      ],
+      "Score = ([\\d.]+)": [
+       "118.265778"
+      ]
+     }
+    },
+    {
+     "warmup": false,
+     "status": "ok",
+     "fps": [
+      118.263855
+     ],
+     "notes": [],
+     "command": "\"C:\\Games\\UT2003\\System\\ut2003.exe\" dm-antalus?game=engine.gameinfo exec=..\\Benchmark\\Stuff\\flybyexec.txt -benchmark -seconds=77 -nosound ini=GpuAB.ini userini=GpuABUser.ini",
+     "elapsed_s": 24.4,
+     "log_file": "C:\\Games\\UT2003\\Benchmark\\Results\\avgfps-2026-12-16-14-55-16.log",
+     "log_bytes": 401,
+     "result_lines": [
+      "57.767258 / 118.263855 / 535.882690 fps"
+     ],
+     "extra_logs": {
+      "System\\UT2003.log": 11629
+     },
+     "info": {
+      "Best-match display mode: (\\S+)": [
+       "1920x1080x32@60"
+      ],
+      "Enter SetRes: (.*)": [
+       "1920x1080 Fullscreen 1"
+      ],
+      "szDescription=(.*)": [
+       "NVIDIA GeForce 9400 GT"
+      ],
+      "(?i)(\\S+ processor @ \\d+ MHz)": [
+       "PentiumPro-class processor @ 2669 MHz"
+      ],
+      "Score = ([\\d.]+)": [
+       "118.263626"
+      ]
+     }
+    },
+    {
+     "warmup": false,
+     "status": "ok",
+     "fps": [
+      118.270966
+     ],
+     "notes": [],
+     "command": "\"C:\\Games\\UT2003\\System\\ut2003.exe\" dm-antalus?game=engine.gameinfo exec=..\\Benchmark\\Stuff\\flybyexec.txt -benchmark -seconds=77 -nosound ini=GpuAB.ini userini=GpuABUser.ini",
+     "elapsed_s": 24.4,
+     "log_file": "C:\\Games\\UT2003\\Benchmark\\Results\\avgfps-2026-12-16-14-55-49.log",
+     "log_bytes": 401,
+     "result_lines": [
+      "57.752541 / 118.270966 / 529.053162 fps"
+     ],
+     "extra_logs": {
+      "System\\UT2003.log": 11629
+     },
+     "info": {
+      "Best-match display mode: (\\S+)": [
+       "1920x1080x32@60"
+      ],
+      "Enter SetRes: (.*)": [
+       "1920x1080 Fullscreen 1"
+      ],
+      "szDescription=(.*)": [
+       "NVIDIA GeForce 9400 GT"
+      ],
+      "(?i)(\\S+ processor @ \\d+ MHz)": [
+       "PentiumPro-class processor @ 2669 MHz"
+      ],
+      "Score = ([\\d.]+)": [
+       "118.259613"
+      ]
+     }
+    },
+    {
+     "warmup": false,
+     "status": "ok",
+     "fps": [
+      118.271561
+     ],
+     "notes": [],
+     "command": "\"C:\\Games\\UT2003\\System\\ut2003.exe\" dm-antalus?game=engine.gameinfo exec=..\\Benchmark\\Stuff\\flybyexec.txt -benchmark -seconds=77 -nosound ini=GpuAB.ini userini=GpuABUser.ini",
+     "elapsed_s": 24.4,
+     "log_file": "C:\\Games\\UT2003\\Benchmark\\Results\\avgfps-2026-12-16-14-56-22.log",
+     "log_bytes": 401,
+     "result_lines": [
+      "58.091476 / 118.271561 / 529.477112 fps"
+     ],
+     "extra_logs": {
+      "System\\UT2003.log": 11629
+     },
+     "info": {
+      "Best-match display mode: (\\S+)": [
+       "1920x1080x32@60"
+      ],
+      "Enter SetRes: (.*)": [
+       "1920x1080 Fullscreen 1"
+      ],
+      "szDescription=(.*)": [
+       "NVIDIA GeForce 9400 GT"
+      ],
+      "(?i)(\\S+ processor @ \\d+ MHz)": [
+       "PentiumPro-class processor @ 2669 MHz"
+      ],
+      "Score = ([\\d.]+)": [
+       "118.260170"
+      ]
+     }
+    }
+   ],
+   "idle_cpu": 0.0,
+   "derived_from_md5": {
+    "Benchmark\\Stuff\\MaxDetail.ini": "46e5ef2bfc6bab6fe86d09058b9c3088",
+    "Benchmark\\Stuff\\MaxDetailUser.ini": "d68dcd381a299ca4f1522e6e0b4c7441"
+   },
+   "removed_run_files": [
+    "ut2003-2026-12-16-14-56-22.log",
+    "ut2003-2026-12-16-14-55-49.log",
+    "ut2003-2026-12-16-14-55-16.log",
+    "ut2003-2026-12-16-14-54-43.log",
+    "stats-2026-12-16-14-56-22.csv",
+    "stats-2026-12-16-14-55-49.csv",
+    "stats-2026-12-16-14-55-16.csv",
+    "stats-2026-12-16-14-54-43.csv",
+    "avgfps-2026-12-16-14-56-22.log",
+    "avgfps-2026-12-16-14-55-49.log",
+    "avgfps-2026-12-16-14-55-16.log",
+    "avgfps-2026-12-16-14-54-43.log"
+   ]
+  },
+  {
+   "id": "halo",
+   "name": "Halo PC - built-in -timedemo",
+   "api": "Direct3D 9",
+   "variant": "profile",
+   "subs": {
+    "w": 1920,
+    "h": 1080,
+    "ar": 1,
+    "aa": 0
+   },
+   "launches": [
+    {
+     "warmup": true,
+     "status": "ok",
+     "fps": [
+      49.72
+     ],
+     "notes": [],
+     "command": "\"C:\\Games\\Halo\\halo.exe\" -novideo -vidmode 1920,1080,60 -use20 -timedemo",
+     "shots": [
+      {
+       "at_s": 49,
+       "foreground": {
+        "hwnd": "001D0102",
+        "pid": 10072,
+        "class": "Halo",
+        "title": "Halo"
+       },
+       "game_windows": [
+        {
+         "hwnd": "001D0102",
+         "title": "Halo",
+         "class": "Halo",
+         "rect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080
+         },
+         "visible": true,
+         "pid": 10072
+        }
+       ],
+       "file": "shots/halo_profile_45s.jpg",
+       "size": [
+        1920,
+        1080
+       ]
+      }
+     ],
+     "elapsed_s": 96.5,
+     "log_bytes": 1083,
+     "result_lines": [
+      "Average frame rate=49.72fps"
+     ],
+     "extra_logs": {},
+     "info": {
+      "Resolution= (.*)": [
+       "1920 x 1080"
+      ],
+      "Refresh rate= (.*)": [
+       "60 Hz"
+      ],
+      "Framerate throttle= (.*)": [
+       "No Vsync"
+      ],
+      "Specular= (.*)": [
+       "Yes"
+      ],
+      "Shadows= (.*)": [
+       "Yes"
+      ],
+      "Decals= (.*)": [
+       "Yes"
+      ],
+      "Particles= (.*)": [
+       "Off"
+      ],
+      "Texture Quality= (.*)": [
+       "High"
+      ],
+      "Shader=(\\S+)": [
+       "2.0"
+      ],
+      "(\\(DeviceID=.*)": [
+       "(DeviceID=0x0641) Driver=6.14.12.7061 Shader=2.0"
+      ],
+      "Total Time=(\\S+)": [
+       "94.53s"
+      ],
+      "Frames=(\\d+)": [
+       "4700"
+      ]
+     }
+    },
+    {
+     "warmup": false,
+     "status": "ok",
+     "fps": [
+      50.23
+     ],
+     "notes": [],
+     "command": "\"C:\\Games\\Halo\\halo.exe\" -novideo -vidmode 1920,1080,60 -use20 -timedemo",
+     "elapsed_s": 98.0,
+     "log_bytes": 1083,
+     "result_lines": [
+      "Average frame rate=50.23fps"
+     ],
+     "extra_logs": {},
+     "info": {
+      "Resolution= (.*)": [
+       "1920 x 1080"
+      ],
+      "Refresh rate= (.*)": [
+       "60 Hz"
+      ],
+      "Framerate throttle= (.*)": [
+       "No Vsync"
+      ],
+      "Specular= (.*)": [
+       "Yes"
+      ],
+      "Shadows= (.*)": [
+       "Yes"
+      ],
+      "Decals= (.*)": [
+       "Yes"
+      ],
+      "Particles= (.*)": [
+       "Off"
+      ],
+      "Texture Quality= (.*)": [
+       "High"
+      ],
+      "Shader=(\\S+)": [
+       "2.0"
+      ],
+      "(\\(DeviceID=.*)": [
+       "(DeviceID=0x0641) Driver=6.14.12.7061 Shader=2.0"
+      ],
+      "Total Time=(\\S+)": [
+       "93.57s"
+      ],
+      "Frames=(\\d+)": [
+       "4700"
+      ]
+     }
+    },
+    {
+     "warmup": false,
+     "status": "ok",
+     "fps": [
+      50.06
+     ],
+     "notes": [],
+     "command": "\"C:\\Games\\Halo\\halo.exe\" -novideo -vidmode 1920,1080,60 -use20 -timedemo",
+     "elapsed_s": 98.0,
+     "log_bytes": 1083,
+     "result_lines": [
+      "Average frame rate=50.06fps"
+     ],
+     "extra_logs": {},
+     "info": {
+      "Resolution= (.*)": [
+       "1920 x 1080"
+      ],
+      "Refresh rate= (.*)": [
+       "60 Hz"
+      ],
+      "Framerate throttle= (.*)": [
+       "No Vsync"
+      ],
+      "Specular= (.*)": [
+       "Yes"
+      ],
+      "Shadows= (.*)": [
+       "Yes"
+      ],
+      "Decals= (.*)": [
+       "Yes"
+      ],
+      "Particles= (.*)": [
+       "Off"
+      ],
+      "Texture Quality= (.*)": [
+       "High"
+      ],
+      "Shader=(\\S+)": [
+       "2.0"
+      ],
+      "(\\(DeviceID=.*)": [
+       "(DeviceID=0x0641) Driver=6.14.12.7061 Shader=2.0"
+      ],
+      "Total Time=(\\S+)": [
+       "93.88s"
+      ],
+      "Frames=(\\d+)": [
+       "4700"
+      ]
+     }
+    },
+    {
+     "warmup": false,
+     "status": "ok",
+     "fps": [
+      50.19
+     ],
+     "notes": [],
+     "command": "\"C:\\Games\\Halo\\halo.exe\" -novideo -vidmode 1920,1080,60 -use20 -timedemo",
+     "elapsed_s": 98.0,
+     "log_bytes": 1083,
+     "result_lines": [
+      "Average frame rate=50.19fps"
+     ],
+     "extra_logs": {},
+     "info": {
+      "Resolution= (.*)": [
+       "1920 x 1080"
+      ],
+      "Refresh rate= (.*)": [
+       "60 Hz"
+      ],
+      "Framerate throttle= (.*)": [
+       "No Vsync"
+      ],
+      "Specular= (.*)": [
+       "Yes"
+      ],
+      "Shadows= (.*)": [
+       "Yes"
+      ],
+      "Decals= (.*)": [
+       "Yes"
+      ],
+      "Particles= (.*)": [
+       "Off"
+      ],
+      "Texture Quality= (.*)": [
+       "High"
+      ],
+      "Shader=(\\S+)": [
+       "2.0"
+      ],
+      "(\\(DeviceID=.*)": [
+       "(DeviceID=0x0641) Driver=6.14.12.7061 Shader=2.0"
+      ],
+      "Total Time=(\\S+)": [
+       "93.65s"
+      ],
+      "Frames=(\\d+)": [
+       "4700"
+      ]
+     }
+    }
+   ],
+   "idle_cpu": 0.0,
+   "derived_from_md5": {}
+  },
+  {
+   "id": "quake3",
+   "name": "Quake III Arena 1.32c - demo four",
+   "api": "OpenGL",
+   "variant": "high",
+   "subs": {
+    "w": 1920,
+    "h": 1080,
+    "ar": 1,
+    "aa": 0
+   },
+   "launches": [
+    {
+     "warmup": true,
+     "status": "ok",
+     "fps": [
+      187.9
+     ],
+     "notes": [],
+     "command": "\"C:\\Games\\Quake3-TeamArena\\quake3.exe\" +set fs_game baseq3 +set logfile 2 +exec gpuab.cfg",
+     "elapsed_s": 12.2,
+     "log_bytes": 18969,
+     "result_lines": [
+      "1260 frames, 6.7 seconds: 187.9 fps"
+     ],
+     "extra_logs": {},
+     "info": {
+      "GL_RENDERER: (.*)": [
+       "GeForce 9400 GT/PCI/SSE2",
+       "GeForce 9400 GT/PCI/SSE2",
+       "GeForce 9400 GT/PCI/SSE2"
+      ],
+      "\\.\\.\\.setting mode (-?\\d+):\\s*(\\d+ \\d+)": [
+       "-1 1920 1080",
+       "-1 1920 1080"
+      ]
+     }
+    },
+    {
+     "warmup": false,
+     "status": "ok",
+     "fps": [
+      188.1
+     ],
+     "notes": [],
+     "command": "\"C:\\Games\\Quake3-TeamArena\\quake3.exe\" +set fs_game baseq3 +set logfile 2 +exec gpuab.cfg",
+     "elapsed_s": 12.2,
+     "log_bytes": 18835,
+     "result_lines": [
+      "1260 frames, 6.7 seconds: 188.1 fps"
+     ],
+     "extra_logs": {},
+     "info": {
+      "GL_RENDERER: (.*)": [
+       "GeForce 9400 GT/PCI/SSE2",
+       "GeForce 9400 GT/PCI/SSE2",
+       "GeForce 9400 GT/PCI/SSE2"
+      ],
+      "\\.\\.\\.setting mode (-?\\d+):\\s*(\\d+ \\d+)": [
+       "-1 1920 1080",
+       "-1 1920 1080"
+      ]
+     }
+    },
+    {
+     "warmup": false,
+     "status": "ok",
+     "fps": [
+      188.3
+     ],
+     "notes": [],
+     "command": "\"C:\\Games\\Quake3-TeamArena\\quake3.exe\" +set fs_game baseq3 +set logfile 2 +exec gpuab.cfg",
+     "elapsed_s": 12.2,
+     "log_bytes": 18835,
+     "result_lines": [
+      "1260 frames, 6.7 seconds: 188.3 fps"
+     ],
+     "extra_logs": {},
+     "info": {
+      "GL_RENDERER: (.*)": [
+       "GeForce 9400 GT/PCI/SSE2",
+       "GeForce 9400 GT/PCI/SSE2",
+       "GeForce 9400 GT/PCI/SSE2"
+      ],
+      "\\.\\.\\.setting mode (-?\\d+):\\s*(\\d+ \\d+)": [
+       "-1 1920 1080",
+       "-1 1920 1080"
+      ]
+     }
+    },
+    {
+     "warmup": false,
+     "status": "ok",
+     "fps": [
+      188.2
+     ],
+     "notes": [],
+     "command": "\"C:\\Games\\Quake3-TeamArena\\quake3.exe\" +set fs_game baseq3 +set logfile 2 +exec gpuab.cfg",
+     "elapsed_s": 12.0,
+     "log_bytes": 18835,
+     "result_lines": [
+      "1260 frames, 6.7 seconds: 188.2 fps"
+     ],
+     "extra_logs": {},
+     "info": {
+      "GL_RENDERER: (.*)": [
+       "GeForce 9400 GT/PCI/SSE2",
+       "GeForce 9400 GT/PCI/SSE2",
+       "GeForce 9400 GT/PCI/SSE2"
+      ],
+      "\\.\\.\\.setting mode (-?\\d+):\\s*(\\d+ \\d+)": [
+       "-1 1920 1080",
+       "-1 1920 1080"
+      ]
+     }
+    }
+   ],
+   "idle_cpu": 0.0,
+   "derived_from_md5": {}
+  },
+  {
+   "id": "doom3",
+   "name": "DOOM 3 1.3.1 - timedemo demo1 usecache, High Quality",
+   "api": "OpenGL",
+   "variant": "high",
+   "subs": {
+    "w": 1920,
+    "h": 1080,
+    "ar": 1,
+    "aa": 0
+   },
+   "launches": [
+    {
+     "warmup": true,
+     "status": "ok",
+     "fps": [
+      36.5
+     ],
+     "notes": [],
+     "command": "\"C:\\Games\\Doom3\\DOOM3.exe\" +set logFile 2 +set com_allowConsole 1 +set r_mode -1 +set r_customWidth 1920 +set r_customHeight 1080 +set r_aspectRatio 1 +set r_fullscreen 1 +set r_multiSamples 0 +gfxInfo +timedemo demo1 usecache",
+     "shots": [
+      {
+       "at_s": 64,
+       "foreground": {
+        "hwnd": "003D002E",
+        "pid": 13204,
+        "class": "DOOM3",
+        "title": "DOOM 3"
+       },
+       "game_windows": [
+        {
+         "hwnd": "003D002E",
+         "title": "DOOM 3",
+         "class": "DOOM3",
+         "rect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080
+         },
+         "visible": true,
+         "pid": 13204
+        }
+       ],
+       "file": "shots/doom3_high_60s.jpg",
+       "size": [
+        1920,
+        1080
+       ]
+      }
+     ],
+     "elapsed_s": 74.3,
+     "log_bytes": 11720,
+     "result_lines": [
+      "2148 frames rendered in 58.9 seconds = 36.5 fps"
+     ],
+     "extra_logs": {},
+     "info": {
+      "GL_RENDERER: (.*)": [
+       "GeForce 9400 GT/PCI/SSE2"
+      ],
+      "(MODE: .*)": [
+       "MODE: -1, 1920 x 1080 fullscreen hz:N/A"
+      ],
+      "(\\S+) path ENABLED \\(ACTIVE\\)": [
+       "ARB2"
+      ],
+      "(\\.\\.\\.created window.*)": [
+       "...created window @ 0,0 (1920x1080)"
+      ]
+     }
+    },
+    {
+     "warmup": false,
+     "status": "ok",
+     "fps": [
+      36.5
+     ],
+     "notes": [],
+     "command": "\"C:\\Games\\Doom3\\DOOM3.exe\" +set logFile 2 +set com_allowConsole 1 +set r_mode -1 +set r_customWidth 1920 +set r_customHeight 1080 +set r_aspectRatio 1 +set r_fullscreen 1 +set r_multiSamples 0 +gfxInfo +timedemo demo1 usecache",
+     "elapsed_s": 74.2,
+     "log_bytes": 11720,
+     "result_lines": [
+      "2148 frames rendered in 58.9 seconds = 36.5 fps"
+     ],
+     "extra_logs": {},
+     "info": {
+      "GL_RENDERER: (.*)": [
+       "GeForce 9400 GT/PCI/SSE2"
+      ],
+      "(MODE: .*)": [
+       "MODE: -1, 1920 x 1080 fullscreen hz:N/A"
+      ],
+      "(\\S+) path ENABLED \\(ACTIVE\\)": [
+       "ARB2"
+      ],
+      "(\\.\\.\\.created window.*)": [
+       "...created window @ 0,0 (1920x1080)"
+      ]
+     }
+    },
+    {
+     "warmup": false,
+     "status": "ok",
+     "fps": [
+      36.5
+     ],
+     "notes": [],
+     "command": "\"C:\\Games\\Doom3\\DOOM3.exe\" +set logFile 2 +set com_allowConsole 1 +set r_mode -1 +set r_customWidth 1920 +set r_customHeight 1080 +set r_aspectRatio 1 +set r_fullscreen 1 +set r_multiSamples 0 +gfxInfo +timedemo demo1 usecache",
+     "elapsed_s": 77.9,
+     "log_bytes": 11720,
+     "result_lines": [
+      "2148 frames rendered in 58.9 seconds = 36.5 fps"
+     ],
+     "extra_logs": {},
+     "info": {
+      "GL_RENDERER: (.*)": [
+       "GeForce 9400 GT/PCI/SSE2"
+      ],
+      "(MODE: .*)": [
+       "MODE: -1, 1920 x 1080 fullscreen hz:N/A"
+      ],
+      "(\\S+) path ENABLED \\(ACTIVE\\)": [
+       "ARB2"
+      ],
+      "(\\.\\.\\.created window.*)": [
+       "...created window @ 0,0 (1920x1080)"
+      ]
+     }
+    },
+    {
+     "warmup": false,
+     "status": "ok",
+     "fps": [
+      36.5
+     ],
+     "notes": [],
+     "command": "\"C:\\Games\\Doom3\\DOOM3.exe\" +set logFile 2 +set com_allowConsole 1 +set r_mode -1 +set r_customWidth 1920 +set r_customHeight 1080 +set r_aspectRatio 1 +set r_fullscreen 1 +set r_multiSamples 0 +gfxInfo +timedemo demo1 usecache",
+     "elapsed_s": 77.8,
+     "log_bytes": 11720,
+     "result_lines": [
+      "2148 frames rendered in 58.9 seconds = 36.5 fps"
+     ],
+     "extra_logs": {},
+     "info": {
+      "GL_RENDERER: (.*)": [
+       "GeForce 9400 GT/PCI/SSE2"
+      ],
+      "(MODE: .*)": [
+       "MODE: -1, 1920 x 1080 fullscreen hz:N/A"
+      ],
+      "(\\S+) path ENABLED \\(ACTIVE\\)": [
+       "ARB2"
+      ],
+      "(\\.\\.\\.created window.*)": [
+       "...created window @ 0,0 (1920x1080)"
+      ]
+     }
+    }
+   ],
+   "idle_cpu": 0.2,
+   "derived_from_md5": {}
+  },
+  {
+   "id": "doom3",
+   "name": "DOOM 3 1.3.1 - timedemo demo1 usecache, High Quality",
+   "api": "OpenGL",
+   "variant": "high_4xaa",
+   "subs": {
+    "w": 1920,
+    "h": 1080,
+    "ar": 1,
+    "aa": 4
+   },
+   "launches": [
+    {
+     "warmup": true,
+     "status": "ok",
+     "fps": [
+      20.0
+     ],
+     "notes": [],
+     "command": "\"C:\\Games\\Doom3\\DOOM3.exe\" +set logFile 2 +set com_allowConsole 1 +set r_mode -1 +set r_customWidth 1920 +set r_customHeight 1080 +set r_aspectRatio 1 +set r_fullscreen 1 +set r_multiSamples 4 +gfxInfo +timedemo demo1 usecache",
+     "shots": [
+      {
+       "at_s": 113,
+       "foreground": {
+        "hwnd": "006400FA",
+        "pid": 7832,
+        "class": "DOOM3",
+        "title": "DOOM 3"
+       },
+       "game_windows": [
+        {
+         "hwnd": "006400FA",
+         "title": "DOOM 3",
+         "class": "DOOM3",
+         "rect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080
+         },
+         "visible": true,
+         "pid": 7832
+        }
+       ],
+       "file": "shots/doom3_high_4xaa_60s.jpg",
+       "size": [
+        1920,
+        1080
+       ]
+      },
+      {
+       "at_s": 124,
+       "foreground": {
+        "hwnd": "006400FA",
+        "pid": 7832,
+        "class": "DOOM3",
+        "title": "DOOM 3"
+       },
+       "game_windows": [
+        {
+         "hwnd": "006400FA",
+         "title": "DOOM 3",
+         "class": "DOOM3",
+         "rect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080
+         },
+         "visible": true,
+         "pid": 7832
+        }
+       ],
+       "file": "shots/doom3_high_4xaa_120s.jpg",
+       "size": [
+        1920,
+        1080
+       ]
+      }
+     ],
+     "elapsed_s": 130.2,
+     "log_bytes": 11694,
+     "result_lines": [
+      "2148 frames rendered in 107.2 seconds = 20.0 fps"
+     ],
+     "extra_logs": {},
+     "info": {
+      "GL_RENDERER: (.*)": [
+       "GeForce 9400 GT/PCI/SSE2"
+      ],
+      "(MODE: .*)": [
+       "MODE: -1, 1920 x 1080 fullscreen hz:N/A"
+      ],
+      "(\\S+) path ENABLED \\(ACTIVE\\)": [
+       "ARB2"
+      ],
+      "(\\.\\.\\.created window.*)": [
+       "...created window @ 0,0 (1920x1080)"
+      ]
+     }
+    },
+    {
+     "warmup": false,
+     "status": "ok",
+     "fps": [
+      20.0
+     ],
+     "notes": [],
+     "command": "\"C:\\Games\\Doom3\\DOOM3.exe\" +set logFile 2 +set com_allowConsole 1 +set r_mode -1 +set r_customWidth 1920 +set r_customHeight 1080 +set r_aspectRatio 1 +set r_fullscreen 1 +set r_multiSamples 4 +gfxInfo +timedemo demo1 usecache",
+     "elapsed_s": 127.0,
+     "log_bytes": 11694,
+     "result_lines": [
+      "2148 frames rendered in 107.6 seconds = 20.0 fps"
+     ],
+     "extra_logs": {},
+     "info": {
+      "GL_RENDERER: (.*)": [
+       "GeForce 9400 GT/PCI/SSE2"
+      ],
+      "(MODE: .*)": [
+       "MODE: -1, 1920 x 1080 fullscreen hz:N/A"
+      ],
+      "(\\S+) path ENABLED \\(ACTIVE\\)": [
+       "ARB2"
+      ],
+      "(\\.\\.\\.created window.*)": [
+       "...created window @ 0,0 (1920x1080)"
+      ]
+     }
+    },
+    {
+     "warmup": false,
+     "status": "ok",
+     "fps": [
+      20.0
+     ],
+     "notes": [],
+     "command": "\"C:\\Games\\Doom3\\DOOM3.exe\" +set logFile 2 +set com_allowConsole 1 +set r_mode -1 +set r_customWidth 1920 +set r_customHeight 1080 +set r_aspectRatio 1 +set r_fullscreen 1 +set r_multiSamples 4 +gfxInfo +timedemo demo1 usecache",
+     "elapsed_s": 124.1,
+     "log_bytes": 11694,
+     "result_lines": [
+      "2148 frames rendered in 107.3 seconds = 20.0 fps"
+     ],
+     "extra_logs": {},
+     "info": {
+      "GL_RENDERER: (.*)": [
+       "GeForce 9400 GT/PCI/SSE2"
+      ],
+      "(MODE: .*)": [
+       "MODE: -1, 1920 x 1080 fullscreen hz:N/A"
+      ],
+      "(\\S+) path ENABLED \\(ACTIVE\\)": [
+       "ARB2"
+      ],
+      "(\\.\\.\\.created window.*)": [
+       "...created window @ 0,0 (1920x1080)"
+      ]
+     }
+    },
+    {
+     "warmup": false,
+     "status": "ok",
+     "fps": [
+      20.0
+     ],
+     "notes": [],
+     "command": "\"C:\\Games\\Doom3\\DOOM3.exe\" +set logFile 2 +set com_allowConsole 1 +set r_mode -1 +set r_customWidth 1920 +set r_customHeight 1080 +set r_aspectRatio 1 +set r_fullscreen 1 +set r_multiSamples 4 +gfxInfo +timedemo demo1 usecache",
+     "elapsed_s": 123.4,
+     "log_bytes": 11694,
+     "result_lines": [
+      "2148 frames rendered in 107.6 seconds = 20.0 fps"
+     ],
+     "extra_logs": {},
+     "info": {
+      "GL_RENDERER: (.*)": [
+       "GeForce 9400 GT/PCI/SSE2"
+      ],
+      "(MODE: .*)": [
+       "MODE: -1, 1920 x 1080 fullscreen hz:N/A"
+      ],
+      "(\\S+) path ENABLED \\(ACTIVE\\)": [
+       "ARB2"
+      ],
+      "(\\.\\.\\.created window.*)": [
+       "...created window @ 0,0 (1920x1080)"
+      ]
+     }
+    }
+   ],
+   "idle_cpu": 0.0,
+   "derived_from_md5": {}
+  }
+ ]
+}

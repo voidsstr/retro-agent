@@ -1,0 +1,9 @@
+UT2003 Build UT2003_Build_[2003-04-07_17.42]
+Windows XP 5.1 (Build: 2600)
+GenuineIntel PentiumPro-class processor @ 2669 MHz with 2047MB RAM
+NVIDIA GeForce 9400 GT  (7061)
+
+ dm-antalus?game=engine.gameinfo exec=..\Benchmark\Stuff\flybyexec.txt -benchmark -seconds=77 -nosound ini=GpuAB.ini userini=GpuABUser.ini
+
+57.654423 / 118.276825 / 533.372437 fps         rand[17235]
+Score = 118.265778

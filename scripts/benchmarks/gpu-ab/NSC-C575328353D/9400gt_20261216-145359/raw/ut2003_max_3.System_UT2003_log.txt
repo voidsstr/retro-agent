@@ -1,0 +1,264 @@
+Log: Log file open, 12/16/26 14:56:00
+Init: Name subsystem initialized
+Init: Detected: Microsoft Windows XP 5.1 (Build: 2600)
+Init: Version: 2225 (121.29)
+Init: Compiled: Apr 16 2003 22:59:27
+Init: Command line:  dm-antalus?game=engine.gameinfo exec=..\Benchmark\Stuff\flybyexec.txt -benchmark -seconds=77 -nosound ini=GpuAB.ini userini=GpuABUser.ini
+Init: Base directory: C:\Games\UT2003\System\
+Init: Character set: Unicode
+Init: Build label: UT2003 Build UT2003_Build_[2003-04-07_17.42]
+Log: Bound to Window.dll
+Log: Bound to Core.dll
+Log: Bound to Engine.dll
+Init: Object subsystem initialized
+Init: Computer: NSCC575328353D
+Init: User: Administrator
+Init: CPU Page size=4096, Processors=4
+Init: CPU Detected: PentiumPro-class processor (GenuineIntel)
+Init: CPU Features: CMov FPU RDTSC PAE MMX SSE
+Init: CPU Speed=2669.386480 MHz
+Init: Memory total: Phys=2097151K Pagef=4194303K Virt=2097024K
+Init: Working set: 32000 / 159000
+Init: Unreal engine initialized
+Log: Bound to WinDrv.dll
+Init: Client initialized
+Log: Bound to D3DDrv.dll
+Init: Direct3D adapters detected:
+Log: 	nv4_disp.dll/NVIDIA GeForce 9400 GT 
+Init: D3D Driver: MaxTextureBlendStages=8
+Init: D3D Driver: MaxSimultaneousTextures=8
+Init: D3D Driver: MaxActiveLights=8
+Init: D3D Driver: MaxPrimitiveCount=8388607
+Init: D3D Driver: MaxVertexIndex=16777215
+Init: D3D Driver: MaxStreams=16
+Init: D3D Driver: MaxStreamStride=255
+Init: D3D Driver: MaxVertexShaderConst=256
+Init: D3D Driver: VertexShaderVersion=1.1
+Init: D3D Driver: PixelShaderVersion=1.4
+Init: D3D Driver: AGP support detected
+Init: D3D Driver: Using w- pixel fog
+Init: D3D Driver: Supports trilinear
+Init: D3D Driver: Supports BLENDDIFFUSEALPHA
+Init: D3D Driver: Supports LOD biasing
+Init: D3D Driver: Supports Z biasing
+Init: D3D Driver: Supports D3DTOP_ADDSIGNED2X
+Init: D3D Driver: Supports D3DTOP_BUMPENVMAP
+Init: D3D Driver: Supports D3DTOP_BUMPENVMAPLUMINANCE
+Init: D3D Driver: Supports D3DTOP_DOTPRODUCT3
+Init: D3D Driver: Supports D3DTOP_MODULATEALPHA_ADDCOLOR
+Init: D3D Driver: Supports D3DTOP_MODULATECOLOR_ADDALPHA
+Init: Unreal Engine Direct3D support - internal version: SB3
+Init: D3D Device: szDriver=nv4_disp.dll
+Init: D3D Device: szDescription=NVIDIA GeForce 9400 GT 
+Init: D3D Device: wProduct=6
+Init: D3D Device: wVersion=14
+Init: D3D Device: wSubVersion=12
+Init: D3D Device: wBuild=7061
+Init: D3D Device: dwVendorId=4318
+Init: D3D Device: dwDeviceId=1601
+Init: D3D Device: dwSubSysId=-918210494
+Init: D3D Device: dwRevision=161
+Init: D3D Detected: NVidia video card
+Init: D3D Device: using cubemaps [with mipmaps]
+Log: (Karma): Beginning Karma for game.
+Log: (Karma): Creating MeAssetDB.
+Log: (Karma): Loading: Alien.ka
+Log: (Karma): Loading: Bot.ka
+Log: (Karma): Loading: Human.ka
+Log: (Karma): Loading: intro.ka
+Log: (Karma): Loading: jugg.ka
+Log: (Karma): Finished Creating MeAssetDB (12 Assets).
+Log: LoadMap: Entry
+Log: Bound to XGame.dll
+Log: Bound to Fire.dll
+Log: Bound to Editor.dll
+Log: Static mesh batches: 0 vertex bytes, 0 index bytes
+Log: Game class is 'GameInfo'
+Log: Level is Level Entry.myLevel
+Log: Bringing Level Entry.myLevel up for play (0) appSeconds: 0.000029...
+ScriptLog: Base Mutator is Entry.Mutator
+ScriptLog: GameInfo::InitGame : bEnableStatLogging False
+Log: 0 ANTIPORTALS
+Log: Browse: dm-antalus?Name=Player?Class=Engine.Pawn?Character=Gorge?team=255?game=engine.gameinfo
+Log: LoadMap: dm-antalus?Name=Player?Class=Engine.Pawn?Character=Gorge?team=255?game=engine.gameinfo
+Log: (Karma): Initialising Karma for Level.
+Log: (Karma): Autodetecting CPU for SSE
+Log: (Karma): Using SSE Optimizations
+Log: Static mesh batches: 2745936 vertex bytes, 380904 index bytes
+Log: Collecting garbage
+Log: Purging garbage
+Log: Garbage: objects: 21454->21444; refs: 259895
+Log: Game class is 'GameInfo'
+Log: Level is Level dm-antalus.myLevel
+Log: Bringing Level dm-antalus.myLevel up for play (0) appSeconds: 0.000024...
+ScriptLog: Base Mutator is dm-antalus.Mutator
+ScriptLog: GameInfo::InitGame : bEnableStatLogging False
+Log: 14 ANTIPORTALS
+Log: Bound to XInterface.dll
+Log: Bound to IpDrv.dll
+Log: Bound to UWeb.dll
+ScriptLog: Team 255
+ScriptLog: Login: Player
+Warning: Failed to load 'NULL': Can't resolve package name
+Warning: Failed to load 'Class None.': Can't resolve package name
+Security: Unknown security class [] -- System is no secure.
+Log: PlayerController got player WindowsViewport
+Log: No ScoreBoardType specified in GameInfo
+ScriptLog: New Player Player id= eb01c977c6498afa70b358fdfb22373a
+Init: Input system initialized for WindowsViewport
+Log: Opened viewport
+Log: Enter SetRes: 1920x1080 Fullscreen 1
+Init: Best-match display mode: 1920x1080x32@60
+Log: Using back-buffer format 22(32-bit)
+Log: Using depth-buffer format 77(32-bit)
+Log: Creating device
+Log: xD3DHelper::Init (QuadEmulation)
+Init: D3D Driver: CreateDevice: will use hardware transform and lighting.
+Init: D3D Driver: CreateDevice: will use hardware vertex processing
+Log: Creating IME context.
+Log: OS doesn't support IME.
+Init: Game engine initialized
+Log: Startup time: 0.330964 seconds
+Log: FactoryCreateText: TextBuffer with TextBufferFactory (0 1 ..\Benchmark\Stuff\flybyexec.txt)
+Log: Execing ..\Benchmark\Stuff\flybyexec.txt
+Log: Precaching: dm-antalus.LevelInfo0
+Log: Allocating 16384 byte dynamic index buffer.
+Log: Allocating 79944 byte dynamic index buffer.
+Log: Allocating 65536 byte dynamic vertex buffer.
+Log: Allocating 99624 byte dynamic vertex buffer.
+Log: Finished precaching geometry in 0.308 seconds
+Log: Finished precaching textures in 0.287 seconds
+Log: appRequestExit(0)
+Exit: Preparing to exit.
+Log: Purging garbage
+Log: Unbound to Window.dll
+Log: Unbound to Core.dll
+Log: Unbound to Engine.dll
+Log: 20548.7ms Unloading: Package Engine
+Log: 20549.3ms Unloading: Package Core
+Exit: Game engine shut down
+Log: Unbound to WinDrv.dll
+Exit: Windows client shut down
+Log: Unbound to D3DDrv.dll
+Log: 21066.2ms Unloading: Package Packages
+Log: 21066.3ms Unloading: Package Entry
+Log: Unbound to XGame.dll
+Log: 21066.4ms Unloading: Package XGame
+Log: 21066.5ms Unloading: Package TauntPack
+Log: 21066.6ms Unloading: Package UnrealGame
+Log: 21067.1ms Unloading: Package Gameplay
+Log: 21067.1ms Unloading: Package AnnouncerMain
+Log: 21067.2ms Unloading: Package GameSounds
+Log: 21067.2ms Unloading: Package InterfaceContent
+Log: 21067.2ms Unloading: Package intro_characters
+Log: 21067.2ms Unloading: Package PlayerSounds
+Log: 21067.3ms Unloading: Package NewDeath
+Log: 21067.3ms Unloading: Package XEffects
+Log: 21067.4ms Unloading: Package XEffectMat
+Log: 21067.4ms Unloading: Package EpicParticles
+Log: 21067.5ms Unloading: Package WeaponSounds
+Log: 21067.5ms Unloading: Package BloodFX
+Log: 21067.5ms Unloading: Package ParticleMeshes
+Log: 21067.5ms Unloading: Package AWGlobal
+Log: 21067.6ms Unloading: Package UCGeneric
+Log: 21067.6ms Unloading: Package CubeMaps
+Log: 21067.6ms Unloading: Package XGameShaders
+Log: 21067.6ms Unloading: Package PlayerSkins
+Log: 21067.7ms Unloading: Package Shiptech
+Log: 21067.7ms Unloading: Package XGameTextures
+Log: 21067.7ms Unloading: Package TeamSymbols_UT2003
+Log: 21067.7ms Unloading: Package AlleriaArchitecture
+Log: 21067.7ms Unloading: Package TowerTerrain
+Log: 21067.7ms Unloading: Package AbaddonArchitecture
+Log: 21067.8ms Unloading: Package AbaddonTerrain
+Log: 21067.8ms Unloading: Package AbaddonArchitecture-epic
+Log: 21067.8ms Unloading: Package SkyRenders
+Log: 21067.8ms Unloading: Package dom-goose
+Log: 21067.8ms Unloading: Package FireEngine
+Log: Unbound to Fire.dll
+Log: 21067.9ms Unloading: Package Fire
+Log: 21067.9ms Unloading: Package MikeDemoLevel
+Log: 21067.9ms Unloading: Package ArboreaArchitecture
+Log: 21067.9ms Unloading: Package H_E_L_Ltx
+Log: 21067.9ms Unloading: Package Egypt_tech_Epic
+Log: 21067.9ms Unloading: Package ArboreaTerrain
+Log: 21068.0ms Unloading: Package PickupSkins
+Log: 21068.0ms Unloading: Package XGameShadersB
+Log: 21068.0ms Unloading: Package DefaultFluid
+Log: 21068.0ms Unloading: Package EmitterTextures
+Log: 21068.0ms Unloading: Package GeneralAmbience
+Log: Unbound to Editor.dll
+Log: 21068.3ms Unloading: Package Editor
+Log: 21068.3ms Unloading: Package WeaponStaticMesh
+Log: 21068.4ms Unloading: Package WeaponSkins
+Log: 21068.4ms Unloading: Package XGame_rc
+Log: 21068.4ms Unloading: Package SC_Volcano_T
+Log: 21068.4ms Unloading: Package XPickups
+Log: 21068.5ms Unloading: Package PickupSounds
+Log: 21068.5ms Unloading: Package E_Pickups
+Log: 21068.5ms Unloading: Package XPickups_rc
+Log: 21068.5ms Unloading: Package XGame_StaticMeshes
+Log: 21068.5ms Unloading: Package DanFX
+Log: 21068.5ms Unloading: Package Phobos2_cp
+Log: 21068.6ms Unloading: Package CP_Effects1
+Log: 21068.6ms Unloading: Package TeamSymbols
+Log: 21068.6ms Unloading: Package GeneralImpacts
+Log: 21068.6ms Unloading: Package DeRez
+Log: 21068.6ms Unloading: Package MenuSounds
+Log: 21068.6ms Unloading: Package Jugg
+Log: 21068.7ms Unloading: Package dm-antalus
+Log: 21069.3ms Unloading: Package ArboreaLanscape
+Log: 21069.3ms Unloading: Package XWeapons
+Log: 21069.6ms Unloading: Package XWeapons_rc
+Log: 21069.6ms Unloading: Package Weapons
+Log: 21069.6ms Unloading: Package InstagibEffects
+Log: 21069.6ms Unloading: Package IndoorAmbience
+Log: 21069.6ms Unloading: Package AntalusStatic
+Log: 21069.7ms Unloading: Package AntalusTextures
+Log: 21069.7ms Unloading: Package ArboreaHardware
+Log: 21069.7ms Unloading: Package ArboreaHardwareBrush
+Log: 21069.7ms Unloading: Package AlleriaTerrain
+Log: 21069.7ms Unloading: Package OutdoorAmbience
+Log: 21069.8ms Unloading: Package cp_wasteland
+Log: 21069.8ms Unloading: Package cf_tex02
+Log: 21069.8ms Unloading: Package BarrensTerrain
+Log: 21069.8ms Unloading: Package Face3_deco
+Log: 21069.8ms Unloading: Package BarrensArchitecture-epic
+Log: 21069.9ms Unloading: Package BarrensArchitecture
+Log: 21069.9ms Unloading: Package cf_tex01
+Log: 21069.9ms Unloading: Package AW-Alleria
+Log: 21069.9ms Unloading: Package Pipe_Set
+Log: 21069.9ms Unloading: Package TowerStatic
+Log: 21069.9ms Unloading: Package cassTextures2
+Log: 21069.9ms Unloading: Package Shiptech2
+Log: 21070.0ms Unloading: Package HumanoidArchitecture
+Log: (Karma): Terminating Karma for Level.
+Log: (Karma): Level Karma Terminated.
+Log: (Karma): Ending Karma for game.
+Log: (Karma): Destroying Geometry Manager.
+Log: (Karma): Destroying Asset Database.
+Log: (Karma): Destroying Framework.
+Log: 21097.6ms Unloading: Package UT2003Fonts
+Log: Unbound to XInterface.dll
+Log: 21097.8ms Unloading: Package XInterface
+Log: Unbound to IpDrv.dll
+Log: 21098.4ms Unloading: Package IpDrv
+Log: 21098.5ms Unloading: Package Laddershots
+Log: 21098.5ms Unloading: Package ExitScreen
+Log: Unbound to UWeb.dll
+Log: 21098.5ms Unloading: Package UWeb
+Log: 21098.5ms Unloading: Package Crosshairs
+Log: 21098.5ms Unloading: Package ServerIcons
+Log: 21098.6ms Unloading: Package MenuEffects
+Log: 21098.6ms Unloading: Package LastManStanding
+Log: 21098.6ms Unloading: Package SinglePlayerThumbs
+Log: Garbage: objects: 25874->0; refs: 259895
+Exit: Object subsystem successfully closed.
+Exit: Exiting.
+Log: Waiting for file streaming thread to finish...
+Uninitialized: Name subsystem shut down
+Uninitialized: Memory Allocation Status
+Uninitialized: Curr Memory  0.115M /  2.121M
+Uninitialized: Peak Memory  90.824M /  92.801M
+Uninitialized: Allocs         645 Current /  1296999 Total
+Uninitialized: Log file closed, 12/16/26 14:56:23
