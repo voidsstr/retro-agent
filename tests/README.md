@@ -988,7 +988,7 @@ knowledge paths at tmp).
 | **the embedder interface** - FastEmbedder skips loudly without fastembed; the hash embedder is deterministic | `python/test_knowledge_embed.py` |
 | **chat ingestion** - the brain's spool, the daemon history, interrupted prompts, the local-model stores; one turn arrives once | `python/test_knowledge_chat.py` |
 | **Claude transcript backfill** - the operator's OWN Claude Code sessions share the directory and are never ingested | `python/test_knowledge_transcripts.py` |
-| **machine digests of quiet chats** - stored untrusted, never injected, labelled unverified; a non-`all` chat only over https/loopback | `python/test_knowledge_digest.py` |
+| **machine digests of quiet chats** - stored untrusted, never injected, labelled unverified; a non-`all` chat only over https/loopback; **`reasoning_effort` "low" is sent (2026-12-16)**, because SPARK's model otherwise spent all 4,096 tokens thinking and every digest came back empty; a reply cut off that way is reported as `CutOffBeforeSummary` | `python/test_knowledge_digest.py` |
 | **fleet and host sources** - read, never written; deletes only after a complete listing | `python/test_knowledge_fleet.py` |
 | **repositories from git objects only** - nothing in a repo written; include/exclude/never-read rules; the eval's own labels (`scripts/knowledge/eval.json`) are never indexed | `python/test_knowledge_repos.py` |
 | **the service and the operator CLI** - socket ops over a 0600 socket, one writer (a second service or the CLI refused while one holds the lock - exit 3, never a restart loop), status and logs carry counts never content, redaction fails CLOSED, backups keep 7, the shareable export holds only `visibility='all'` | `python/test_knowledge_service.py` |

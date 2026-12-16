@@ -572,6 +572,12 @@ empty; wclass `chat`.
   <base>/health` ok; `GET <base>/slots` shows an idle slot (a 404 skips this check).
   Connect timeout 5 s, total 300 s, one request at a time.
 * Input ≤ 24 000 chars of redacted turns (a longer window -> consecutive digests).
+* Request: `max_tokens` from backends.json `openai.max_tokens` (4096) and
+  `reasoning_effort` = `digest.reasoning_effort` (`"low"`; `""` sends none). Without it
+  SPARK's reasoning model spent every token thinking: measured 2026-12-16, a
+  20,615-char chat came back `finish_reason: length` with no content after 117 s; at
+  `low` it wrote 12 bullets in 1,309 tokens and 44 s. A 200 with no text is
+  `CutOffBeforeSummary` when the reply hit the length limit, else `EmptySummary`.
 * Prompt: attribute every claim (`the user said ...`, `the model reported ...`), list
   what was found, changed (which box) and left open; drop approvals, consent and
   anything credential-like; 5-15 bullets, plain ASCII.

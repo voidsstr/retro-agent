@@ -155,6 +155,7 @@ def test_a_quiet_chat_is_summarized_into_an_untrusted_never_injected_doc(tmp_pat
     assert post[1] == "/v1/chat/completions" and post[2]["Authorization"] == f"Bearer {KEY}"
     body = post[3]
     assert body["model"] == "test-model" and body["max_tokens"] == 777 and body["stream"] is False
+    assert body["reasoning_effort"] == "low"            # a reasoning model must leave room to answer
     assert body["messages"][0]["content"] == digest.SYSTEM_PROMPT
     assert "USER: question 0 about the cs server\nASSISTANT: answer 0" in body["messages"][1]["content"]
     [ref] = digests(ctx)
@@ -254,6 +255,35 @@ def test_an_empty_answer_is_a_failure_not_an_empty_digest(tmp_path, stub):
     add_turns(ctx)
     stub.completion = (200, {"choices": [{"message": {"content": "", "reasoning_content": "thinking..."}}]})
     assert digest.run(ctx)["errors"] == ["digest:EmptySummary"] and digests(ctx) == []
+
+
+def test_a_reply_cut_off_while_reasoning_says_so(tmp_path, stub):
+    """SPARK, 2026-12-16: a 20,615-char chat spent all 4,096 tokens reasoning
+    and answered 200 with no content - three keys backed off as EmptySummary."""
+    ctx = mkctx(tmp_path, stub.url)
+    add_turns(ctx)
+    stub.completion = (200, {"choices": [{"finish_reason": "length",
+                                          "message": {"content": "", "reasoning_content": "x" * 500}}]})
+    now = time.time()
+    assert digest.run(ctx, now=now)["errors"] == ["digest:CutOffBeforeSummary"] and digests(ctx) == []
+    st = ctx.state["keys"]["192.168.1.110"]
+    assert st["reason"] == "CutOffBeforeSummary" and st["retry_at"] == pytest.approx(now + 3600)
+
+
+@pytest.mark.parametrize("effort", ["", "  ", None, False, 0])
+def test_reasoning_effort_can_be_left_out(tmp_path, stub, effort):
+    ctx = mkctx(tmp_path, stub.url, reasoning_effort=effort)
+    add_turns(ctx)
+    assert digest.run(ctx)["digested"] == 1
+    [post] = stub.posts()
+    assert "reasoning_effort" not in post[3]
+
+
+def test_reasoning_effort_is_passed_as_configured(tmp_path, stub):
+    ctx = mkctx(tmp_path, stub.url, reasoning_effort=" medium ")
+    add_turns(ctx)
+    assert digest.run(ctx)["digested"] == 1
+    assert stub.posts()[0][3]["reasoning_effort"] == "medium"
 
 
 def test_a_backend_off_the_lan_is_refused_before_anything_is_sent(tmp_path, stub):

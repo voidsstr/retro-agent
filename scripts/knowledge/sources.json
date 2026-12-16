@@ -111,6 +111,7 @@
     "min_turns": 2,
     "idle_s": 1800,
     "input_chars": 24000,
+    "reasoning_effort": "low",
     "connect_timeout_s": 5,
     "timeout_s": 300,
     "backoff_s": 3600,

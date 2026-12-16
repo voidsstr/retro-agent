@@ -169,6 +169,13 @@ venv (`~/.retro-fleet/knowledge/venv/bin/python`); `status`, `search`, `get` and
 **From a retro PC's chat the CLI is refused by the guard** - those chats use the
 tools and the `/recall` command, which carry the right audience.
 
+**A digest error in `status`** backs that chat off (1 h, doubling to a day); the
+reason is the error class. `CutOffBeforeSummary` means the model spent the whole
+`max_tokens` reasoning and wrote nothing. That was every digest on SPARK until
+2026-12-16, when digests started sending `"reasoning_effort": "low"`
+(`digest.reasoning_effort` in `sources.json`; `""` leaves it out for a server
+that rejects it). `EmptySummary` is an answer with no text and no length cut.
+
 ## Rollout runbook
 
 1. Land on master with the suite green.

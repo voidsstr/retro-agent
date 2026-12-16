@@ -242,6 +242,8 @@ def run(ctx, now: float | None = None) -> dict:
         out["busy"] = 1
         return out
     key = _read_key(b)
+    effort = config.get(cfg, "digest.reasoning_effort", "low")
+    effort = effort.strip() if isinstance(effort, str) else ""
     ct = float(config.get(cfg, "digest.connect_timeout_s", 5) or 5)
     total = float(config.get(cfg, "digest.timeout_s", 300) or 300)
     try:
@@ -274,15 +276,22 @@ def run(ctx, now: float | None = None) -> dict:
                    "max_tokens": int(b.get("_max_tokens") or 4096),
                    "messages": [{"role": "system", "content": SYSTEM_PROMPT},
                                 {"role": "user", "content": "The chat:\n\n" + text}]}
+        if effort:
+            payload["reasoning_effort"] = effort
         try:
             code, body = _http(base + "/v1/chat/completions", data=json.dumps(payload).encode("utf-8"),
                                key=key, timeout=total)
             if code != 200:
                 raise RuntimeError(f"HTTP{code}")
-            msg = json.loads(body)["choices"][0]["message"]
-            summary = _clean_summary(msg.get("content") or "")
+            choice = json.loads(body)["choices"][0]
+            summary = _clean_summary(choice["message"].get("content") or "")
             if not summary:
-                raise RuntimeError("EmptySummary")
+                # A reasoning model that spends the whole max_tokens thinking
+                # answers 200 with no content - not a model with nothing to say.
+                # Measured 2026-12-16 on SPARK: a 20,615-char chat used all 4,096
+                # tokens reasoning; with reasoning_effort "low", 1,309 and 12 bullets.
+                raise RuntimeError("CutOffBeforeSummary" if choice.get("finish_reason") == "length"
+                                   else "EmptySummary")
         except Exception as e:  # noqa: BLE001 - one key's failure backs off that key only
             reason = str(e) if isinstance(e, RuntimeError) else type(e).__name__
             _fail(st, now, cfg, reason[:40])
