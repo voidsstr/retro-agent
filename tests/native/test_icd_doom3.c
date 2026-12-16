@@ -59,7 +59,8 @@ TEST(header_under_test)
 {
    printf("    (%s)\n", FXD3_FROM);
    CHECK(FXEM_NONE == 0 && FXEM_DOOM3 == 1 && FXEM_ALL == 2, "RETROGL_EMULATE values");
-   CHECK(FXD3_OFF == 0 && FXD3_SKIP == 1 && FXD3_DRAW == 2, "RETROGL_DOT3 values");
+   CHECK(FXD3_OFF == 0 && FXD3_SKIP == 1 && FXD3_DRAW == 2 && FXD3_VERTEX == 3,
+         "RETROGL_DOT3 values");
    CHECK(FXCM_OFF == 0 && FXCM_SKIP == 1, "RETROGL_CUBEMAP values");
    CHECK(FXDM_OFF == 0 && FXDM_ON == 1, "on/off values");
    CHECK_EQ_U(FXDM_GL_INCR_WRAP, 0x8507u);
@@ -79,14 +80,15 @@ TEST(the_switches_read_their_words_and_default_otherwise)
    CHECK_EQ_I(fxem_mode("Off", &k), FXEM_NONE);      CHECK_EQ_I(k, 1);
    CHECK_EQ_I(fxem_mode("none", &k), FXEM_NONE);     CHECK_EQ_I(k, 1);
    CHECK_EQ_I(fxem_mode("quake", &k), FXEM_DOOM3);   CHECK_EQ_I(k, 0);
-   /* RETROGL_DOT3: default draw */
-   CHECK_EQ_I(fxd3_mode(NULL, &k), FXD3_DRAW);       CHECK_EQ_I(k, 1);
+   /* RETROGL_DOT3: default vertex (per-vertex light x per-draw bumps) */
+   CHECK_EQ_I(fxd3_mode(NULL, &k), FXD3_VERTEX);     CHECK_EQ_I(k, 1);
+   CHECK_EQ_I(fxd3_mode("Vertex", &k), FXD3_VERTEX); CHECK_EQ_I(k, 1);
    CHECK_EQ_I(fxd3_mode("draw", &k), FXD3_DRAW);     CHECK_EQ_I(k, 1);
    CHECK_EQ_I(fxd3_mode("palette", &k), FXD3_DRAW);  CHECK_EQ_I(k, 1);
    CHECK_EQ_I(fxd3_mode("SKIP", &k), FXD3_SKIP);     CHECK_EQ_I(k, 1);
    CHECK_EQ_I(fxd3_mode("flat", &k), FXD3_SKIP);     CHECK_EQ_I(k, 1);
    CHECK_EQ_I(fxd3_mode("0", &k), FXD3_OFF);         CHECK_EQ_I(k, 1);
-   CHECK_EQ_I(fxd3_mode("bake", &k), FXD3_DRAW);     CHECK_EQ_I(k, 0);
+   CHECK_EQ_I(fxd3_mode("bake", &k), FXD3_VERTEX);   CHECK_EQ_I(k, 0);
    /* RETROGL_CUBEMAP: default skip */
    CHECK_EQ_I(fxcm_mode(NULL, &k), FXCM_SKIP);       CHECK_EQ_I(k, 1);
    CHECK_EQ_I(fxcm_mode("stub", &k), FXCM_SKIP);     CHECK_EQ_I(k, 1);
@@ -332,6 +334,68 @@ TEST(a_constant_offset_becomes_the_same_depth_steps_in_hardware)
    CHECK(!fxzb_applies(0.f, 1.f, 1, 0, 0, 1, &l), "unfilled polygons");
 }
 
+/* RETROGL_DOT3=vertex: per vertex the flat normal's term, per draw each
+ * normal's term as a ratio to it, halved (the combine doubles it). Their
+ * doubled product is N.L at the draw's light for a coherent draw - the
+ * defect it answers: one light direction per draw lit DOOM 3's player hand
+ * and weapon black (.124, 2026-12-15) */
+TEST(the_vertex_mode_splits_n_dot_l_into_a_vertex_term_and_a_bump_ratio)
+{
+   unsigned int src[256], dst[256];
+   int i, bad = 0;
+   unsigned int L[3] = { 170, 140, 235 };       /* a light ~45 degrees off +Z */
+   float flat;
+   for (i = 0; i < 256; i++)
+      src[i] = 0xff000000u | ((unsigned) ((i * 37) & 0xff) << 16)
+             | ((unsigned) ((i * 91) & 0xff) << 8) | 200u;
+   src[0] = 0xff8080ffu;                         /* the flat normal */
+   src[255] = 0xff808080u;                       /* DOOM 3's null normal */
+   fxd3_build_palette_ratio(src, L[0], L[1], L[2], 1, dst);
+   CHECK(abs((int) (dst[0] >> 24) - 128) <= 1, "the flat normal's ratio is 1 (byte 128)");
+   CHECK((dst[255] >> 24) <= 2, "the null normal reflects nothing");
+   flat = fxd3_vertex_alpha(L[0], L[1], L[2]);
+   for (i = 0; i < 255; i++) {
+      unsigned int c = src[i];
+      double want = fxd3_dot8((c >> 16) & 0xff, (c >> 8) & 0xff, c & 0xff, L[0], L[1], L[2]) / 255.0;
+      double got = 2.0 * ((dst[i] >> 24) / 255.0) * flat;    /* what the card computes */
+      if (got > 1.0) got = 1.0;
+      if (want > 1.0) want = 1.0;
+      if (fabs(got - want) > 0.02)
+         bad++;
+   }
+   CHECK_EQ_I(bad, 0);
+   /* incoherent: every entry 1.0 - the per-vertex term lights the draw alone */
+   fxd3_build_palette_ratio(src, L[0], L[1], L[2], 0, dst);
+   for (i = 0; i < 256; i++)
+      if ((dst[i] >> 24) != 128)
+         bad++;
+   CHECK_EQ_I(bad, 0);
+   /* a grazing light: the flat term floors at 1/8, the ratio stays bounded */
+   fxd3_build_palette_ratio(src, 255, 128, 128, 1, dst);
+   for (i = 0; i < 256; i++)
+      if ((dst[i] >> 24) > 255)
+         bad++;
+   CHECK_EQ_I(bad, 0);
+   CHECK(fxd3_vertex_alpha(128, 128, 255) > 0.99f, "lit straight on: 1");
+   CHECK(fxd3_vertex_alpha(128, 128, 1) == 0.0f, "from behind: 0");
+}
+
+TEST(coherence_is_the_length_of_the_mean_unit_vector)
+{
+   float a[3], v[3 * 4];
+   /* 4 vectors the same way: mean length 1 */
+   int i, n;
+   for (i = 0; i < 4; i++) { v[i * 3] = 0; v[i * 3 + 1] = 0; v[i * 3 + 2] = 1; }
+   n = fxd3_mean_dir(v, 4, 3, 3, a);
+   CHECK(n == 4 && fxd3_coherent(a, n), "aligned");
+   /* around a cylinder (+X, -X, +Y, -Y): they cancel - a skinned model */
+   v[0] = 1; v[1] = 0; v[2] = 0.1f;  v[3] = -1; v[4] = 0; v[5] = 0.1f;
+   v[6] = 0; v[7] = 1; v[8] = 0.1f;  v[9] = 0; v[10] = -1; v[11] = 0.1f;
+   n = fxd3_mean_dir(v, 4, 3, 3, a);
+   CHECK(n == 4 && !fxd3_coherent(a, n), "opposed vectors are not one direction");
+   CHECK(!fxd3_coherent(a, 0), "no vectors");
+}
+
 TEST(the_aa_lod_bias_is_none_auto_or_a_clamped_negative_number)
 {
    int k;
@@ -362,5 +426,7 @@ MUNIT_MAIN("ICD 0.1.93 DOOM 3-class features (fxdoom3.h)", {
    RUN(normcube_end_to_end_flat_normal_gets_the_lights_z);
    RUN(two_sided_split_is_taken_only_when_the_walks_commute);
    RUN(a_constant_offset_becomes_the_same_depth_steps_in_hardware);
+   RUN(the_vertex_mode_splits_n_dot_l_into_a_vertex_term_and_a_bump_ratio);
+   RUN(coherence_is_the_length_of_the_mean_unit_vector);
    RUN(the_aa_lod_bias_is_none_auto_or_a_clamped_negative_number);
 })

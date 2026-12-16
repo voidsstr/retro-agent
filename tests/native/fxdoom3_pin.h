@@ -19,7 +19,22 @@
  *                      string unless "all": a game that finds cube maps or
  *                      DOT3 takes a path this emulation may not serve.
  *   RETROGL_DOT3       GL_ARB_texture_env_dot3 + GL_EXT_texture_env_dot3:
- *                        unset / "draw" = advertised; a DOT3 draw of the
+ *                        unset / "vertex" = advertised; as "draw" below, and
+ *                          the light's cosine on the flat normal is computed
+ *                          PER VERTEX (the cube sampled at each vertex's own
+ *                          light vector) into the iterated alpha, while the
+ *                          palette carries only the bump detail - each
+ *                          normal's term as a ratio to the flat normal's,
+ *                          halved, the combine doubling it back. One light
+ *                          direction per draw cannot light a curved, skinned
+ *                          model: its vertices' light vectors are each in
+ *                          their own tangent frame, their mean is short and
+ *                          points nowhere, and "draw" rendered DOOM 3's
+ *                          player hand and weapon black (.124, 2026-12-15).
+ *                          Where the vectors disagree (fxd3_coherent) the
+ *                          palette is flat and the per-vertex term lights
+ *                          the draw alone. The default.
+ *                        "draw" / "palette" = advertised; a DOT3 draw of the
  *                          DOOM 3 shape (unit 1: COMBINE DOT3_RGBA of a cube
  *                          texture and PREVIOUS; unit 0: an 8-bit PALETTED
  *                          texture) is drawn in ONE pass on the card: the
@@ -90,6 +105,7 @@
 #define FXD3_OFF     0
 #define FXD3_SKIP    1
 #define FXD3_DRAW    2
+#define FXD3_VERTEX  3
 /* RETROGL_CUBEMAP */
 #define FXCM_OFF     0
 #define FXCM_SKIP    1
@@ -177,13 +193,15 @@ fxem_mode(const char *e, int *known)
    return mode;
 }
 
-/* RETROGL_DOT3 -> FXD3_*; default FXD3_DRAW */
+/* RETROGL_DOT3 -> FXD3_*; default FXD3_VERTEX */
 static __inline int
 fxd3_mode(const char *e, int *known)
 {
-   int mode = FXD3_DRAW, k = 1;
+   int mode = FXD3_VERTEX, k = 1;
 
-   if (fxdm_unset(e) || fxdm_word(e, "draw") || fxdm_word(e, "palette"))
+   if (fxdm_unset(e) || fxdm_word(e, "vertex"))
+      mode = FXD3_VERTEX;
+   else if (fxdm_word(e, "draw") || fxdm_word(e, "palette"))
       mode = FXD3_DRAW;
    else if (fxdm_word(e, "skip") || fxdm_word(e, "flat"))
       mode = FXD3_SKIP;
@@ -343,6 +361,52 @@ fxd3_build_palette(const unsigned int src[256], unsigned int lr,
    }
 }
 
+/* RETROGL_DOT3=vertex: the bump detail as a ratio to the flat normal's term
+ * (128, 128, 255 = +Z), HALVED - byte 255 is 2.0, so a bump facing the light
+ * more than the flat normal keeps up to twice its light; the combine doubles
+ * it back (fxsetup.h). The flat normal's own entry is 1.0 (byte 128). The
+ * flat term is floored at 32 (1/8): a light grazing the surface does not blow
+ * the ratio up. coherent = 0: every entry 1.0 - the per-vertex term alone
+ * (a mean light direction of disagreeing vectors means nothing). */
+static __inline void
+fxd3_build_palette_ratio(const unsigned int src[256], unsigned int lr,
+                         unsigned int lg, unsigned int lb, int coherent,
+                         unsigned int dst[256])
+{
+   unsigned int z = fxd3_dot8(128, 128, 255, lr, lg, lb);
+   int i;
+   if (z < 32)
+      z = 32;
+   for (i = 0; i < 256; i++) {
+      unsigned int d = 128;
+      if (coherent) {
+         unsigned int c = src[i];
+         unsigned long n = fxd3_dot8((c >> 16) & 0xff, (c >> 8) & 0xff, c & 0xff,
+                                     lr, lg, lb);
+         unsigned long v = (n * 255 + z) / (2 * z);
+         d = v > 255 ? 255 : (unsigned int) v;
+      }
+      dst[i] = (d << 24) | (d << 16) | (d << 8) | d;
+   }
+}
+
+/* The per-vertex term of RETROGL_DOT3=vertex: the flat normal's DOT3 with the
+ * light texel at that vertex, as a float in [0, 1] for the iterated alpha. */
+static __inline float
+fxd3_vertex_alpha(unsigned int lr, unsigned int lg, unsigned int lb)
+{
+   return (float) fxd3_dot8(128, 128, 255, lr, lg, lb) / 255.0f;
+}
+
+/* Whether the draw's light vectors agree enough for one direction to stand for
+ * them: the length of the mean of n unit vectors (|sum| / n) at least 1/2. */
+static __inline int
+fxd3_coherent(const float sum[3], int n)
+{
+   float l2 = sum[0] * sum[0] + sum[1] * sum[1] + sum[2] * sum[2];
+   return n > 0 && l2 * 4.0f >= (float) n * (float) n;
+}
+
 /* ARB_texture_cube_map table 3.21: the face (0..5 = +X -X +Y -Y +Z -Z, i.e.
  * GL_TEXTURE_CUBE_MAP_POSITIVE_X + face) and (s, t) in [0,1] for direction d.
  * Ties go to X, then Y. Returns 0 for a zero vector (no face). */
@@ -393,7 +457,8 @@ fxcm_texel(float s, float t, int w, int h, int *x, int *y)
 /* The mean direction of up to FXD3_SAMPLES evenly spaced vectors of a
  * texture-coordinate array (stride in floats, 3 components read; a 2-
  * component array has r = 0), each normalised first so a long vector does
- * not outweigh a short one. Returns 0 when nothing usable was found. */
+ * not outweigh a short one: out = their SUM. Returns how many were used
+ * (0 when nothing usable was found). */
 #define FXD3_SAMPLES 32
 static __inline int
 fxd3_mean_dir(const float *data, int count, int stride, int size, float out[3])
@@ -417,7 +482,7 @@ fxd3_mean_dir(const float *data, int count, int stride, int size, float out[3])
    if (!n || (sx * sx + sy * sy + sz * sz) < 1e-12f)
       return 0;
    out[0] = sx; out[1] = sy; out[2] = sz;
-   return 1;
+   return n;
 }
 
 /* The two-sided stencil split is exact - walking every back face of a draw

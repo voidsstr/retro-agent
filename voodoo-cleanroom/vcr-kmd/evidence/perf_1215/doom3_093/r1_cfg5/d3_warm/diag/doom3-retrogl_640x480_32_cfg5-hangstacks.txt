@@ -1,0 +1,178 @@
+Opened log file 'C:\RETRO_AGENT\cr\hangstk.txt'
+
+Microsoft (R) Windows User-Mode Debugger  Version 5.1.2600.0
+Copyright (c) Microsoft Corporation. All rights reserved.
+
+*** wait with pending attach
+Symbol search path is: *** Invalid *** : Verify _NT_SYMBOL_PATH setting
+Executable search path is: 
+WARNING: Process 1068 is not attached as a debuggee
+         The process can be examined but debug events will not be received
+Loaded dbghelp extension DLL
+The call to LoadLibrary(ext) failed with error 2.
+Please check your debugger configuration and/or network access
+Loaded exts extension DLL
+The call to LoadLibrary(uext) failed with error 2.
+Please check your debugger configuration and/or network access
+Loaded ntsdexts extension DLL
+........................................................
+Wake debugger - code 80000007 (first chance)
+eax=00000000 ebx=7e4196b8 ecx=008f2b30 edx=00002263 esi=02ffbc50 edi=7e418bf6
+eip=7c90e4f4 esp=02ffbc08 ebp=02ffbc2c iopl=0         nv up ei pl zr na po nc
+cs=001b  ss=0023  ds=0023  es=0023  fs=003b  gs=0000             efl=00200246
+*** ERROR: Symbol file could not be found.  Defaulted to export symbols for C:\WINDOWS\system32\ntdll.dll - 
+ntdll!KiFastSystemCallRet:
+7c90e4f4 c3               ret
+0:000> $<C:\RETRO_AGENT\cr\hangstk.cmd
+0:000> ~*kb 48
+
+.  0  id: 42c.bc   Suspend: 1 Teb 7ffdf000 Unfrozen
+*** WARNING: Unable to verify checksum for C:\Games\Doom3\DOOM3.exe
+*** ERROR: Module load completed but symbols could not be loaded for C:\Games\Doom3\DOOM3.exe
+ChildEBP RetAddr  Args to Child              
+WARNING: Stack unwind information not available. Following frames may be wrong.
+02ffbc2c 0050d342 02ffbc50 00000000 00000000 ntdll!KiFastSystemCallRet
+02fffe74 0050dccd 00000020 00000000 00042362 DOOM3+0x10d342
+00042362 5f736620 65736162 68746170 3a432220 DOOM3+0x10dccd
+7465732b 00000000 00000000 00000000 00000000 0x5f736620
+
+   1  id: 42c.378   Suspend: 1 Teb 7ffde000 Unfrozen
+*** ERROR: Symbol file could not be found.  Defaulted to export symbols for C:\WINDOWS\system32\RPCRT4.dll - 
+ChildEBP RetAddr  Args to Child              
+WARNING: Stack unwind information not available. Following frames may be wrong.
+07d3ff80 77e76caf 07d3ffa8 77e76ad1 00043180 ntdll!KiFastSystemCallRet
+07d3ff88 77e76ad1 00043180 00000000 02ffe18c RPCRT4!I_RpcBCacheFree+0x61c
+07d3ffa8 77e76c97 0007a788 07d3ffec 7c80b713 RPCRT4!I_RpcBCacheFree+0x43e
+*** ERROR: Symbol file could not be found.  Defaulted to export symbols for C:\WINDOWS\system32\kernel32.dll - 
+07d3ffb4 7c80b713 00080410 00000000 02ffe18c RPCRT4!I_RpcBCacheFree+0x604
+07d3ffec 00000000 77e76c7d 00080410 00000000 kernel32!GetModuleFileNameA+0x1b4
+
+   2  id: 42c.f8   Suspend: 1 Teb 7ffdc000 Unfrozen
+ChildEBP RetAddr  Args to Child              
+WARNING: Stack unwind information not available. Following frames may be wrong.
+0813ff78 7c802455 0000ea60 00000000 0813ffb4 ntdll!KiFastSystemCallRet
+*** ERROR: Symbol file could not be found.  Defaulted to export symbols for C:\WINDOWS\system32\ole32.dll - 
+0813ff88 774fe32f 0000ea60 00082b28 774fe3ee kernel32!Sleep+0xf
+0813ffb4 7c80b713 00082b28 7c910415 7c91041e ole32!StringFromGUID2+0x51d
+0813ffec 00000000 774fe43b 00082b28 00000000 kernel32!GetModuleFileNameA+0x1b4
+
+   3  id: 42c.4cc   Suspend: 1 Teb 7ffdb000 Unfrozen
+ChildEBP RetAddr  Args to Child              
+WARNING: Stack unwind information not available. Following frames may be wrong.
+0853ff80 77e76caf 0853ffa8 77e76ad1 00043180 ntdll!KiFastSystemCallRet
+0853ff88 77e76ad1 00043180 00000000 00000000 RPCRT4!I_RpcBCacheFree+0x61c
+0853ffa8 77e76c97 0007a788 0853ffec 7c80b713 RPCRT4!I_RpcBCacheFree+0x43e
+0853ffb4 7c80b713 00088a38 00000000 00000000 RPCRT4!I_RpcBCacheFree+0x604
+0853ffec 00000000 77e76c7d 00088a38 00000000 kernel32!GetModuleFileNameA+0x1b4
+
+   4  id: 42c.724   Suspend: 1 Teb 7ffda000 Unfrozen
+ChildEBP RetAddr  Args to Child              
+WARNING: Stack unwind information not available. Following frames may be wrong.
+0893ff80 77e76caf 0893ffa8 77e76ad1 00043180 ntdll!KiFastSystemCallRet
+0893ff88 77e76ad1 00043180 00000000 00000000 RPCRT4!I_RpcBCacheFree+0x61c
+0893ffa8 77e76c97 0007a788 0893ffec 7c80b713 RPCRT4!I_RpcBCacheFree+0x43e
+0893ffb4 7c80b713 0008eab0 00000000 00000000 RPCRT4!I_RpcBCacheFree+0x604
+0893ffec 00000000 77e76c7d 0008eab0 00000000 kernel32!GetModuleFileNameA+0x1b4
+
+   5  id: 42c.708   Suspend: 1 Teb 7ffd9000 Unfrozen
+ChildEBP RetAddr  Args to Child              
+WARNING: Stack unwind information not available. Following frames may be wrong.
+0933fe78 7c802542 000005f0 ffffffff 00000000 ntdll!KiFastSystemCallRet
+0933fe8c 0050d28d 000005f0 ffffffff 0933ffec kernel32!WaitForSingleObject+0x12
+0933fe9c 00442da1 00000000 00000000 02ffec18 DOOM3+0x10d28d
+0933ffec 00000000 00442d70 00000000 00000000 DOOM3+0x42da1
+
+   6  id: 42c.720   Suspend: 1 Teb 7ffd7000 Unfrozen
+ChildEBP RetAddr  Args to Child              
+WARNING: Stack unwind information not available. Following frames may be wrong.
+0694ff6c 7c80a105 00000002 0694ffa4 00000000 ntdll!KiFastSystemCallRet
+*** ERROR: Symbol file could not be found.  Defaulted to export symbols for C:\WINDOWS\system32\wdmaud.drv - 
+0694ff88 72d2312a 00000002 0694ffa4 00000000 kernel32!WaitForMultipleObjects+0x18
+0694ffb4 7c80b713 00000000 00000000 00040000 wdmaud!midMessage+0x348
+0694ffec 00000000 72d230e8 00000000 00000000 kernel32!GetModuleFileNameA+0x1b4
+
+   7  id: 42c.7a8   Suspend: 1 Teb 7ffd6000 Unfrozen
+ChildEBP RetAddr  Args to Child              
+WARNING: Stack unwind information not available. Following frames may be wrong.
+06d4fe24 7c80a105 00000040 06d4fe78 00000000 ntdll!KiFastSystemCallRet
+*** ERROR: Symbol file could not be found.  Defaulted to export symbols for C:\WINDOWS\system32\DSOUND.dll - 
+06d4fe40 73f114a2 00000040 06d4fe78 00000000 kernel32!WaitForMultipleObjects+0x18
+06d4fe58 73f12862 00000040 ffffffff 00000000 DSOUND+0x14a2
+06d4ff78 73f198df ffffffff 0000003f 074192b0 DSOUND+0x2862
+06d4ff98 73f12896 074125b8 07419264 73f1b2e9 DSOUND!DirectSoundCreate+0x51a4
+06d4ffb4 7c80b713 07419264 074125b8 02ffe110 DSOUND+0x2896
+06d4ffec 00000000 73f1b2a1 07419264 00000000 kernel32!GetModuleFileNameA+0x1b4
+
+   8  id: 42c.79c   Suspend: 1 Teb 7ffd5000 Unfrozen
+ChildEBP RetAddr  Args to Child              
+WARNING: Stack unwind information not available. Following frames may be wrong.
+0724fe2c 7c80a105 00000001 0724fe80 00000000 ntdll!KiFastSystemCallRet
+0724fe48 73f114a2 00000001 0724fe80 00000000 kernel32!WaitForMultipleObjects+0x18
+0724fe60 73f12862 00000001 000001f4 00000000 DSOUND+0x14a2
+0724ff80 73f1292b 000001f4 00000000 00000000 DSOUND+0x2862
+0724ffb4 7c80b713 07411efc 01000001 02ffdf08 DSOUND+0x292b
+0724ffec 00000000 73f1b2a1 07411efc 00000000 kernel32!GetModuleFileNameA+0x1b4
+0:000> lm
+start    end        module name
+00400000 02bf3000   doom3      C (no symbolic information)  
+07670000 07935000   xpsp2res     (deferred)                 
+5b860000 5b8b5000   netapi32     (deferred)                 
+5d090000 5d12a000   comctl32     (deferred)                 
+5ed00000 5edcc000   opengl32     (deferred)                 
+63380000 63656000   retroicd     (deferred)                 
+688f0000 688f9000   hid          (deferred)                 
+68b20000 68b40000   glu32        (deferred)                 
+6f6c0000 6f88b000   glide3x      (deferred)                 
+71aa0000 71aa8000   ws2help      (deferred)                 
+71ab0000 71ac7000   ws2_32       (deferred)                 
+71ad0000 71ad9000   wsock32      (deferred)                 
+72280000 722aa000   dinput       (deferred)                 
+72d10000 72d18000   msacm32      (deferred)                 
+72d20000 72d29000   wdmaud       (export symbols)           <none>
+73000000 73026000   winspool     (deferred)                 
+73760000 737ab000   ddraw        (deferred)                 
+73bc0000 73bc6000   dciman32     (deferred)                 
+73ee0000 73ee4000   ksuser       (deferred)                 
+73f10000 73f6c000   dsound       (export symbols)           <none>
+74c80000 74cac000   oleacc       (deferred)                 
+74ed0000 74ede000   wbemsvc      (deferred)                 
+74ef0000 74ef8000   wbemprox     (deferred)                 
+75290000 752c7000   wbemcomn     (deferred)                 
+75690000 75706000   fastprox     (deferred)                 
+76080000 760e5000   msvcp60      (deferred)                 
+763b0000 763f9000   comdlg32     (deferred)                 
+767a0000 767b3000   ntdsapi      (deferred)                 
+76b40000 76b6d000   winmm        (deferred)                 
+76c30000 76c5e000   wintrust     (deferred)                 
+76c90000 76cb8000   imagehlp     (deferred)                 
+76d60000 76d79000   iphlpapi     (deferred)                 
+76f20000 76f47000   dnsapi       (deferred)                 
+76f60000 76f8c000   wldap32      (deferred)                 
+76fd0000 7704f000   clbcatq      (deferred)                 
+77050000 77115000   comres       (deferred)                 
+77120000 771ab000   oleaut32     (deferred)                 
+773d0000 774d3000   comctl32_773d0000     (deferred)                 
+774e0000 7761d000   ole32        (export symbols)           <none>
+77920000 77a13000   setupapi     (deferred)                 
+77a80000 77b15000   crypt32      (deferred)                 
+77b20000 77b32000   msasn1       (deferred)                 
+77bd0000 77bd7000   midimap      (deferred)                 
+77be0000 77bf5000   msacm32_77be0000     (deferred)                 
+77c00000 77c08000   version      (deferred)                 
+77c10000 77c68000   msvcrt       (deferred)                 
+77dd0000 77e6b000   advapi32     (deferred)                 
+77e70000 77f02000   rpcrt4       (export symbols)           <none>
+77f10000 77f59000   gdi32        (deferred)                 
+77f60000 77fd6000   shlwapi      (deferred)                 
+77fe0000 77ff1000   secur32      (deferred)                 
+7c800000 7c8f6000   kernel32     (export symbols)           <none>
+7c900000 7c9af000   ntdll        (export symbols)           <none>
+7c9c0000 7d1d7000   shell32      (deferred)                 
+7df70000 7df92000   oledlg       (deferred)                 
+7e410000 7e4a1000   user32       (deferred)                 
+
+0:000> q
+quit:
+Unloading dbghelp extension DLL
+Unloading exts extension DLL
+Unloading ntsdexts extension DLL

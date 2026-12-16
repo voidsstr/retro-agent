@@ -1,0 +1,136 @@
+{
+ "host": "192.168.1.124",
+ "cfg": 5,
+ "label": "4chip-noaa",
+ "started": "2026-12-15T22:05:09",
+ "cells": [
+  {
+   "name": "d3_warm",
+   "title": "doom3:retrogl",
+   "res": "640x480",
+   "depth": 32,
+   "extra": [
+    "--max-run",
+    "1800",
+    "--env",
+    "RETROGL_DOT3=skip"
+   ],
+   "fps": null,
+   "seconds": 143.4,
+   "note": "[22:12:19] done. results: voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/r1_cfg5/d3_warm/results.csv"
+  },
+  {
+   "name": "d3_skip",
+   "title": "doom3:retrogl",
+   "res": "640x480",
+   "depth": 32,
+   "extra": [
+    "--max-run",
+    "1800",
+    "--env",
+    "RETROGL_DOT3=skip"
+   ],
+   "fps": null,
+   "seconds": 134.9,
+   "note": "[22:14:34] done. results: voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/r1_cfg5/d3_skip/results.csv"
+  },
+  {
+   "name": "d3_bump",
+   "title": "doom3:retrogl",
+   "res": "640x480",
+   "depth": 32,
+   "extra": [
+    "--max-run",
+    "1800",
+    "--cvar",
+    "image_useNormalCompression=1"
+   ],
+   "fps": null,
+   "seconds": 134.8,
+   "note": "[22:16:48] done. results: voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/r1_cfg5/d3_bump/results.csv"
+  },
+  {
+   "name": "d3_skip_1side",
+   "title": "doom3:retrogl",
+   "res": "640x480",
+   "depth": 32,
+   "extra": [
+    "--max-run",
+    "1800",
+    "--env",
+    "RETROGL_DOT3=skip",
+    "--cvar",
+    "r_useTwoSidedStencil=0"
+   ],
+   "fps": null,
+   "seconds": 134.7,
+   "note": "[22:19:03] done. results: voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/r1_cfg5/d3_skip_1side/results.csv"
+  },
+  {
+   "name": "d3v5_warm",
+   "title": "doom3v5:retrogl",
+   "res": "640x480",
+   "depth": 32,
+   "extra": [
+    "--max-run",
+    "1800",
+    "--env",
+    "RETROGL_EMULATE=0"
+   ],
+   "fps": 12.9,
+   "seconds": 274.3
+  },
+  {
+   "name": "d3v5_noemu",
+   "title": "doom3v5:retrogl",
+   "res": "640x480",
+   "depth": 32,
+   "extra": [
+    "--max-run",
+    "1800",
+    "--env",
+    "RETROGL_EMULATE=0"
+   ],
+   "fps": 12.9,
+   "seconds": 255.9
+  },
+  {
+   "name": "d3v5_noemu_nozb",
+   "title": "doom3v5:retrogl",
+   "res": "640x480",
+   "depth": 32,
+   "extra": [
+    "--max-run",
+    "1800",
+    "--env",
+    "RETROGL_EMULATE=0",
+    "--env",
+    "RETROGL_ZBIAS=0"
+   ],
+   "fps": 12.8,
+   "seconds": 263.3
+  }
+ ],
+ "shots": null,
+ "stopped": null,
+ "reboot": "activation ok: activated (LICSTATUS/WMI), no activation nag\n  192.168.1.124 MACs: 00:d0:b7:40:96:a9\n  hold armed for 00:d0:b7:40:96:a9\n  rebooting 192.168.1.124: OK\n  agent gone after 10s - waiting for it to come back\n  192.168.1.124 is BACK, agent answering, 99s after going down",
+ "diag_before": {
+  "SliAA": 0,
+  "SliAALive": 0,
+  "SliAAAutoOff": 55,
+  "SliPersistAll": 0,
+  "SliAAVendorRecipe": 1,
+  "PalGuard": 1,
+  "ClutRead": 1,
+  "D3DSafe": 19,
+  "D3DFeat": 3
+ },
+ "updated": "2026-12-15T22:32:19",
+ "diag_after": {
+  "SliAALive": 0,
+  "SliAA": 0,
+  "SliAAAutoOff": 55,
+  "SliPersistAll": 0
+ },
+ "finished": "2026-12-15T22:32:19"
+}

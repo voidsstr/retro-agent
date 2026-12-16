@@ -12,6 +12,136 @@ injected into `GL_RENDERER` so logs and benchmarks self-document. The stamp is
 specpicks DB (`retro_benchmark_runs`) carries a `driver_stack` JSON naming the
 exact composition of all three layers, and `driver_version` = the ICD version.
 
+## 0.1.93 — DOOM 3 on the stock exe: cube maps + DOT3 + two-sided stencil emulated, constant polygon offset in hardware, glDrawElements without the per-index loopback, AA-only LOD bias, capability markers (2026-12-15)
+
+**Why.** DOOM 3 1.3 refuses to start without `GL_ARB_texture_cube_map` and
+`GL_ARB_texture_env_dot3` (`R_CheckPortableExtensions`), and the VSA-100 has
+neither: no cube sampler, and combiners that work per channel - nothing sums
+R+G+B, so no dot product. 0.1.92 ran DOOM 3 only through a patched exe
+(`DOOM3_V5.exe`, the start check skipped), which never draws the bump pass, and
+the game was CPU-bound (12.7 fps at 640x480, software T&L 43 % of the frame).
+The user asked for the features DOOM 3 needs, the ReinventFX article's feature
+set, and the right balance of work between the 2 GHz CPU and the 4-chip card.
+Research: `docs/research/doom3-v5/` (r01-r14; r14 is our own GL trace of one
+frame).
+
+**What it is.** Fork branch `retro3dfx-093` on 0.1.92's `a82c7e1`, landed on fork
+master as `975be02` (built `d72360b1`; the hardware rounds ran r1, r4-r8 - each
+build's md5 is in `vcr-kmd/evidence/perf_1215/doom3_093/README.md`). Every
+feature has a switch, read once at the first board open (`fxdoom3.h`), logged
+at context creation, counted in the context totals, and declared as capability
+markers for the 3dfx Control Panel (`fxcaps.h`):
+
+- `RETROGL_EMULATE` (default `doom3`): which process sees the emulated
+  extensions - an image named `doom3*.exe` by default, `all`, or none. Every
+  other game keeps 0.1.92's extension string.
+- `RETROGL_DOT3` (default `vertex`): `GL_ARB_texture_env_dot3` (+ the EXT name).
+  DOOM 3's bump pass (unit 1: COMBINE `DOT3_RGBA` of a cube texture and
+  PREVIOUS; unit 0: the normal map) is drawn in ONE hardware pass: unit 0's
+  palette is replaced, for that draw, by GL's DOT3 formula applied to every
+  palette normal and the cube texel at the draw's mean light direction, in the
+  palette's alpha (ARGB 6666), so the TMU's palette lookup IS the dot product.
+  The CPU work is 256 dot products when the light texel changes, plus one
+  ~1 KB palette download; the card does the rest. Exact where the light vector
+  is constant over a draw (DOOM 3's ambient cube), one direction per surface
+  for point lights. That one direction per draw (`draw`, the first builds)
+  rendered DOOM 3's player hand and weapon BLACK on `.124`: on a curved,
+  skinned model every vertex's light vector is in its own tangent frame, their
+  mean is short and points nowhere, and N.L came out ~0 for the whole model.
+  So the default, `vertex` (r6), splits the product: per VERTEX the light's
+  cosine on the flat normal (the cube sampled at that vertex's own light
+  vector) goes into the iterated alpha; per DRAW the palette holds each
+  normal's term as a RATIO to the flat normal's, halved, and the combine
+  doubles their product back (room for bumps facing the light more than the
+  surface). A draw whose light vectors disagree (mean length under 1/2) gets a
+  flat palette, the per-vertex term lighting it alone. The hand is lit again.
+  The per-vertex cube lookup cost 6 % of the frame (r6: 11.3 fps against 12.0
+  for one direction per draw), so r8 computes the term without one when the
+  cube is DOOM 3's normalisation cube (max(0, z/|v|)) or one colour on every
+  face (the ambient cube: one term per draw), told by sampling four directions
+  once per texture object.
+  DOOM 3 sends paletted normal maps only with `image_useNormalCompression 1`.
+  A DOT3 draw on an UNPALETTED normal map - DOOM 3's generated flat one (12 %
+  of the bump draws on `.124`), or every map under the game's default
+  `image_useNormalCompression 2` - is drawn untextured with the per-vertex
+  term as its alpha (r7): exact for the flat map, and without the cvar the
+  game still gets per-vertex lighting instead of none. `draw` drops such a draw
+  (it has no per-vertex term). `skip` drops every DOT3 draw before T&L.
+- `RETROGL_CUBEMAP` (default `skip`): `GL_ARB_texture_cube_map`. Faces are kept
+  in system memory (level 0, RGBA8, at most 256 x 256) for the DOT3 lookup and
+  never reach texture memory; a draw that samples a cube map any other way
+  (skies, reflections) is dropped before T&L.
+- `RETROGL_STENCIL2S` (default on): `GL_EXT_stencil_two_side`, hardware
+  stencil only. A two-sided draw is transformed ONCE and walked twice over the
+  same vertices (Mesa's multipass hook): GL back faces with the back stencil
+  state, then front faces with the front state, the card culling the other
+  facing each time. Exact when the faces' stencil updates commute (ALWAYS/NEVER,
+  full write mask, KEEP/INCR_WRAP/DECR_WRAP, no depth or colour writes -
+  DOOM 3's shadow volumes); any other two-sided state goes to software. The
+  stencil state is now read from Mesa per face (the hooks used to keep
+  whichever face was set last), and a stencil clear uses the front write mask.
+- `RETROGL_ZBIAS` (default on, every process): `glPolygonOffset(0, units)` -
+  every offset DOOM 3 sets - is the chip's depth bias (`grDepthBiasLevel`, one
+  unit = one depth step, which is what Mesa's software offset adds), so shadow
+  volumes and decals keep the batched path.
+- `RETROGL_TNL_COMPACT` (default on, every process; `tnl/t_array_api.c`):
+  Mesa 6.2 sent a `glDrawElements` whose largest index is 3000 or more, or not
+  below the index count, through `glArrayElement` per INDEX - every shared
+  vertex transformed once per reference. DOOM 3's light-culled interactions and
+  capless shadow volumes are that case. A dense referenced range is rebased
+  (arrays pointed at the first vertex, no copy); a sparse one is gathered into
+  compact arrays in whole-triangle chunks under the vertex-buffer size.
+- `RETROGL_AA_LOD_BIAS` (default none): a texture LOD bias forced only while
+  the context renders with anti-aliasing (`auto` = -0.5, or a number in
+  [-2, 0]); `FX_LOD_BIAS`, when set, still wins.
+- Without a switch: `glPrioritizeTextures` no longer raises `_NEW_TEXTURE`
+  when the driver has no priority hook (DOOM 3 calls it ~2,800 times a frame);
+  the Napalm combine maps `SUBTRACT` and `ADD_SIGNED` and passes Arg0 through
+  for any other mode instead of sending uninitialised structs to Glide.
+
+**Measured** on `.124` (V5 6000, 4 chips no AA, 32-bit, Athlon XP 2400+,
+`timedemo demo1 usecache`, Low spec, one clean boot per round,
+`vcr-kmd/evidence/perf_1215/doom3_093/`):
+
+| arm (stock `DOOM3.exe` unless named) | 640x480 | 1024x768 |
+|---|---|---|
+| 0.1.92, `DOOM3_V5.exe` (start check patched out: no bump pass; other boots) | 12.7 | 10.7 |
+| 0.1.93 r1, `DOOM3_V5.exe`, `RETROGL_EMULATE=0` (0.1.92's path + depth bias + priority fix) | 12.9 (12.8 with `RETROGL_ZBIAS=0`) | - |
+| **0.1.93, bump pass skipped** (`RETROGL_DOT3=skip`) | **13.3** | **11.0** |
+| **0.1.93, bump mapping ON** (`image_useNormalCompression 1`) | **12.1** | **9.7** |
+| skipped / bump ON with `r_useTwoSidedStencil 0` | 12.9 / 11.7 | - |
+| skipped / bump ON with `RETROGL_TNL_COMPACT=0` | 13.3 / 12.0 | - |
+| **r8 (the release), bump pass skipped** | **13.2** | - |
+| **r8, bump mapping ON, `vertex`** (`image_useNormalCompression 1`) | **11.3** | **9.5** |
+| **r8, DOOM 3's default normal maps** (no cvar: per-vertex lighting alone) | **12.1** | - |
+| r6, bump ON, `draw` (one light direction per draw) / `vertex` | 12.0 / 11.3 | - / 9.5 |
+
+The first rows are round 2 (build r4, one light direction per draw); the r8 rows
+are round 5, the r6 row round 4 - each a single boot. Same boot (round 2):
+two-sided stencil **+3.1 % / +3.4 %**; bump mapping costs 9 % at
+640x480 and 12 % at 1024x768, and with it on the stock exe runs within 5 % of what
+0.1.92 did without it. The stock exe reports `...using GL_ARB_texture_cube_map`,
+`...using GL_ARB_texture_env_dot3`, `...using GL_EXT_stencil_two_side`,
+`ARB path ENABLED (ACTIVE)` and `Using two sided stencil`. The ICD's totals for the
+bump-on 1024x768 run: 794,785 DOT3 draws with 790,099 palette downloads (the light
+texel changes from draw to draw), 107,406 dropped because DOOM 3 had not palettized
+that normal map, 36 cube faces stored, 4,750 sky/reflection draws dropped, 253,373
+two-sided draws walked twice over one transform. **Compaction measured nothing**
+(13.3 / 13.3, 12.1 / 12.0) although it handled 1.8 million draws with no per-index
+loopback left: Mesa's own range path already took most of DOOM 3's draws, so the
+loopback it removes was a small share - the estimate (+4.5-7 %) was wrong. It stays
+on: same picture (see the captures), no cost.
+
+**The first build advertised nothing.** Its extension block sat inside
+`fxDDInitExtensions`' `#if 0` region (the `EXT_cull_vertex` anchor), so DOOM 3
+printed `GL_ARB_texture_cube_map not found` while `C:\retrogl.log` said the
+process GETS the emulated extensions. A text-only source check passed it; the
+check now strips `#if 0` regions first. r2 (`8ad8425d`) fixed it.
+
+Tests: `tests/native/test_icd_doom3.c` (15) + `fxdoom3_pin.h`,
+`tests/python/test_icd_doom3_source.py` (12); the panel's in
+`tests/native/test_3dfxctl_logic.c` and `tests/python/test_3dfxctl_*.py`.
+
 ## 0.1.92 — `RETROGL_TEXCOMPRESS=force`: a plain RGB/RGBA texture is stored as FXT1 too, except while the game updates it in place (2026-12-15, opt-in; review fix the same day: a reload is not an update in place; measured on `.124` the same day: +9 to +31 % without AA)
 
 **Why.** On this card anti-aliasing multiplies the memory traffic per pixel, and

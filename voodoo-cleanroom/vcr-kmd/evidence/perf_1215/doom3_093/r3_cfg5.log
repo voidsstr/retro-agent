@@ -1,0 +1,22 @@
+[23:34:04] AA round cfg 5 (4chip-noaa) on 192.168.1.124: 8 timed cell(s), shots none
+[23:34:04] safe-reboot ...
+[23:37:03]   agent back; settling 150 s
+[23:39:33]   preflight ok: {'SliAA': 0, 'SliAALive': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0, 'SliAAVendorRecipe': 1, 'PalGuard': 1, 'ClutRead': 1, 'D3DSafe': 19, 'D3DFeat': 3}
+[23:40:10]   [1/8] q2_warm        quake2:retrogl  1024x768x32  169.3 fps
+[23:40:39]   [2/8] q2_1024x32     quake2:retrogl  1024x768x32  172.3 fps
+[23:41:08]   [3/8] q2_1024x32_off quake2:retrogl  1024x768x32  172.3 fps
+[23:41:37]   [4/8] q2_1024x32_b   quake2:retrogl  1024x768x32  172.3 fps
+[23:42:26]   [5/8] q3_warm        quake3:retrogl  1024x768x32  121.3 fps
+[23:43:08]   [6/8] q3_1024x32     quake3:retrogl  1024x768x32  121.3 fps
+[23:43:51]   [7/8] q3_1024x32_off quake3:retrogl  1024x768x32  121.6 fps
+[23:44:32]   [8/8] q3_1024x32_b   quake3:retrogl  1024x768x32  121.1 fps
+[23:44:32]   diag after: {'SliAALive': 0, 'SliAA': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0}; ring 161720 bytes
+[23:44:32] round done -> voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/r3_cfg5/round.json
+[23:44:32]   q2_warm        1024x768x32  169.3
+[23:44:32]   q2_1024x32     1024x768x32  172.3
+[23:44:32]   q2_1024x32_off 1024x768x32  172.3
+[23:44:32]   q2_1024x32_b   1024x768x32  172.3
+[23:44:32]   q3_warm        1024x768x32  121.3
+[23:44:32]   q3_1024x32     1024x768x32  121.3
+[23:44:32]   q3_1024x32_off 1024x768x32  121.6
+[23:44:32]   q3_1024x32_b   1024x768x32  121.1

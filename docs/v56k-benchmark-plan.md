@@ -201,6 +201,34 @@ The durable host-2 set is `v56k_sweep_192.168.1.124/`.
 | 128 MB vs 256 MB VBIOS switch | untouched under AmigaMerlin | — | physical switch; user action |
 | Other drivers: official 3dfx 1.04.00 (Win2K), SFFT, in-house stacks | not run | — | each is a full re-run of the matrix |
 
+### Resume point (2026-12-16 01:05) - the STOCK DOOM 3 runs on ICD 0.1.93: bump mapping (light per vertex), two-sided stencil; panel 2.3.0
+
+- **ICD 0.1.93 is the build** (fork master `975be02`, DLL `d72360b1`; `voodoo-cleanroom/CHANGELOG.md`,
+  evidence `voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/`, research
+  `voodoo-cleanroom/docs/research/doom3-v5/`). For an image named `doom3*.exe` (`RETROGL_EMULATE`):
+  cube maps (faces kept in system memory for the bump lookup; skies/reflections dropped before T&L),
+  DOT3 in ONE pass (`RETROGL_DOT3=vertex`: the light's cosine per vertex in the iterated alpha, the bump
+  detail per draw in the palette - the TMU's palette lookup is the dot product), two-sided stencil
+  (one transform, two walks; +3 %). For every game: constant `glPolygonOffset` as the chip's depth
+  bias, `glDrawElements` compaction (both neutral: Quake II 172.3 / 172.3, Quake III 121.3 / 121.6,
+  DOOM 3 13.3 / 13.3). Opt-in: `RETROGL_AA_LOD_BIAS`.
+- **DOOM 3, stock exe, 4 chips no AA, 32-bit (r8):** 13.2 fps at 640x480 with the bump pass skipped,
+  11.3 / 9.5 (640x480 / 1024x768) with full bump mapping, 12.1 with DOOM 3's default normal maps
+  (per-vertex lighting alone). 0.1.92 needed `DOOM3_V5.exe` for 12.7 / 10.7 with no bump pass.
+- **For play on `.124`:** the desktop DOOM 3 uses the system ICD (0.1.93 installed). Bump mapping
+  with full bump detail wants `image_useNormalCompression 1` (set it once in DOOM 3's console - it is
+  archived in `DoomConfig.cfg`); without it every bump draw gets the per-vertex lighting alone. Putting
+  it in the staged launcher for boxes on our ICD is a LIBRARY change - after the campaign (no GAMESYNC
+  of `.124` now).
+- **Panel 2.3.0** (capability markers, Force texture compression, real 16-bit colour, the DOOM 3-class
+  rows, constant offset, AA texture sharpness, compaction): on `.124` and the share.
+- **Open (the article's remaining items, in value order):** Quincunx for the 6000 = r08's Q4
+  sharper/smoother at cfg 7 (jitter + the overlay scaler's half-phase bilinear on feeder chips 1/3, a
+  port of Quincunx 1.1's GPL `hwcQuincunxApply`; verify on the video capture - screenshots cannot see
+  it); an asm Glide built from the DEPLOYED commit (the article's "faster Glide3"; the Sep-25
+  `glide3x_h5_x86.dll` is stale); skies/reflections by face-select cube sampling (r03); ICD vertex
+  reuse across DOOM 3's passes (r07 T4); a Glide on-screen dashboard (r10 R14).
+
 ### Resume point (2026-12-15 19:00) - the ReinventFX ideas measured: forced FXT1 pays (+9 to +35 %), CPU culling does not; ICD 0.1.92 is the build
 
 - **ICD 0.1.92 is the build** (fork master `a82c7e1`, DLL e51a87e9): `.124`'s system `retroicd.dll` and

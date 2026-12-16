@@ -33,7 +33,10 @@ def test_both_forced_bias_defaults_are_zero():
     src = (_glide_dir() / "fxsetup.c").read_text(encoding="latin-1")
     reads = re.findall(r'getenv\("FX_LOD_BIAS"\);\s*\n\s*(\w+)\s*=\s*e \? \(float\) atof\(e\) : ([-0-9.]+f);',
                        src)
-    assert len(reads) == 2, reads                     # the two-TMU and the single-TMU block
+    # ICD 0.1.93: ONE reader, fxForcedLodBias, serves the two-TMU and the
+    # single-TMU block (it adds RETROGL_AA_LOD_BIAS, only while AA renders)
+    assert len(reads) == 1, reads
+    assert src.count("fxForcedLodBias(fxMesa)") == 2, "both blocks must ask the one reader"
     assert all(default == "0.0f" for _, default in reads), reads
     assert "-0.5f" not in src                          # the old default, anywhere
 

@@ -1,0 +1,448 @@
+[22:17:55][MAIN ] handle_client: starting auth on socket 580
+[22:17:55][PROTO] AUTH: success
+[22:17:55][MAIN ] Client authenticated
+[22:17:55][MAIN ] CMD: "GAMESYNC STATUS" (15 bytes)
+[22:17:55][MAIN ] CMD: "PROCLIST" (8 bytes)
+[22:17:55][PROTO] frame_send: 1383 bytes
+[22:17:55][MAIN ] CMD: "DOWNLOAD C:\Games\CounterStrike16\config\serverbrowser.vdf" (58 bytes)
+[22:17:55][FILE ] DOWNLOAD: CreateFileA("C:\Games\CounterStrike16\config\serverbrowser.vdf") = OK
+[22:17:55][FILE ] DOWNLOAD: GetFileSize = 350 bytes
+[22:17:55][MAIN ] CMD: "DOWNLOAD C:\RETRO_AGENT\FAVS\FAVS.TXT" (37 bytes)
+[22:17:55][FILE ] DOWNLOAD: CreateFileA("C:\RETRO_AGENT\FAVS\FAVS.TXT") = OK
+[22:17:55][FILE ] DOWNLOAD: GetFileSize = 1369 bytes
+[22:17:55][PROTO] frame_send: 1370 bytes
+[22:17:55][MAIN ] CMD: "DOWNLOAD C:\Games\Quake3-TeamArena\baseq3\autoexec.cfg" (54 bytes)
+[22:17:55][FILE ] DOWNLOAD: CreateFileA("C:\Games\Quake3-TeamArena\baseq3\autoexec.cfg") = OK
+[22:17:55][FILE ] DOWNLOAD: GetFileSize = 3369 bytes
+[22:17:55][PROTO] frame_send: 3370 bytes
+[22:17:55][MAIN ] CMD: "DOWNLOAD C:\RETRO_AGENT\FAVS\FAVS.TXT" (37 bytes)
+[22:17:55][FILE ] DOWNLOAD: CreateFileA("C:\RETRO_AGENT\FAVS\FAVS.TXT") = OK
+[22:17:55][FILE ] DOWNLOAD: GetFileSize = 1369 bytes
+[22:17:55][PROTO] frame_send: 1370 bytes
+[22:17:55][MAIN ] CMD: "DOWNLOAD C:\Games\Quake2Complete\baseq2\autoexec.cfg" (52 bytes)
+[22:17:55][FILE ] DOWNLOAD: CreateFileA("C:\Games\Quake2Complete\baseq2\autoexec.cfg") = OK
+[22:17:55][FILE ] DOWNLOAD: GetFileSize = 4810 bytes
+[22:17:55][PROTO] frame_send: 4811 bytes
+[22:17:55][MAIN ] Connection from 192.168.1.132:40754
+[22:17:55][MAIN ] handle_client: starting auth on socket 504
+[22:17:55][PROTO] AUTH: success
+[22:17:55][MAIN ] Client authenticated
+[22:17:55][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[22:17:55][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[22:17:55][FILE ] DOWNLOAD: GetFileSize = 3729 bytes
+[22:17:55][PROTO] frame_send: 3730 bytes
+[22:17:55][MAIN ] Client disconnected
+[22:17:55][MAIN ] CMD: "DOWNLOAD C:\RETRO_AGENT\FAVS\FAVS.TXT" (37 bytes)
+[22:17:55][FILE ] DOWNLOAD: CreateFileA("C:\RETRO_AGENT\FAVS\FAVS.TXT") = OK
+[22:17:55][FILE ] DOWNLOAD: GetFileSize = 1369 bytes
+[22:17:55][PROTO] frame_send: 1370 bytes
+[22:17:55][MAIN ] CMD: "DOWNLOAD C:\Games\Quake2Complete\fleetres-res\stock\baseq2\autoexec.cfg" (71 bytes)
+[22:17:55][FILE ] DOWNLOAD: CreateFileA("C:\Games\Quake2Complete\fleetres-res\stock\baseq2\autoexec.cfg") failed, error 3
+[22:17:55][MAIN ] CMD: "DIRLIST C:\Games\Quake2Complete\fleetres-res\stock\baseq2" (57 bytes)
+[22:17:55][FILE ] DIRLIST: FindFirstFileA("C:\Games\Quake2Complete\fleetres-res\stock\baseq2\*")
+[22:17:55][MAIN ] CMD: "DIRLIST C:\Games\Quake2Complete\fleetres-res\stock" (50 bytes)
+[22:17:55][FILE ] DIRLIST: FindFirstFileA("C:\Games\Quake2Complete\fleetres-res\stock\*")
+[22:17:55][FILE ] DIRLIST: entry: quake2.exe (362496 bytes)
+[22:17:55][MAIN ] CMD: "DOWNLOAD C:\Games\Quake2Complete\fleetres-res\wide\baseq2\autoexec.cfg" (70 bytes)
+[22:17:55][FILE ] DOWNLOAD: CreateFileA("C:\Games\Quake2Complete\fleetres-res\wide\baseq2\autoexec.cfg") failed, error 3
+[22:17:55][MAIN ] CMD: "DIRLIST C:\Games\Quake2Complete\fleetres-res\wide\baseq2" (56 bytes)
+[22:17:55][FILE ] DIRLIST: FindFirstFileA("C:\Games\Quake2Complete\fleetres-res\wide\baseq2\*")
+[22:17:55][MAIN ] CMD: "DIRLIST C:\Games\Quake2Complete\fleetres-res\wide" (49 bytes)
+[22:17:55][FILE ] DIRLIST: FindFirstFileA("C:\Games\Quake2Complete\fleetres-res\wide\*")
+[22:17:55][FILE ] DIRLIST: entry: quake2.exe (362496 bytes)
+[22:17:55][MAIN ] CMD: "DOWNLOAD C:\Games\UnrealGold\System\Unreal.ini" (46 bytes)
+[22:17:55][FILE ] DOWNLOAD: CreateFileA("C:\Games\UnrealGold\System\Unreal.ini") = OK
+[22:17:55][FILE ] DOWNLOAD: GetFileSize = 10683 bytes
+[22:17:55][PROTO] frame_send: 10684 bytes
+[22:17:55][MAIN ] CMD: "DOWNLOAD C:\RETRO_AGENT\FAVS\FAVS.TXT" (37 bytes)
+[22:17:55][FILE ] DOWNLOAD: CreateFileA("C:\RETRO_AGENT\FAVS\FAVS.TXT") = OK
+[22:17:55][FILE ] DOWNLOAD: GetFileSize = 1369 bytes
+[22:17:55][PROTO] frame_send: 1370 bytes
+[22:17:55][MAIN ] CMD: "DOWNLOAD C:\Games\UT2003\System\UT2003.ini" (42 bytes)
+[22:17:55][FILE ] DOWNLOAD: CreateFileA("C:\Games\UT2003\System\UT2003.ini") = OK
+[22:17:55][FILE ] DOWNLOAD: GetFileSize = 13275 bytes
+[22:17:55][PROTO] frame_send: 13276 bytes
+[22:17:55][MAIN ] CMD: "DOWNLOAD C:\RETRO_AGENT\FAVS\FAVS.TXT" (37 bytes)
+[22:17:55][FILE ] DOWNLOAD: CreateFileA("C:\RETRO_AGENT\FAVS\FAVS.TXT") = OK
+[22:17:55][FILE ] DOWNLOAD: GetFileSize = 1369 bytes
+[22:17:55][PROTO] frame_send: 1370 bytes
+[22:17:55][MAIN ] CMD: "DOWNLOAD C:\Games\UT2004\System\UT2004.ini" (42 bytes)
+[22:17:55][FILE ] DOWNLOAD: CreateFileA("C:\Games\UT2004\System\UT2004.ini") = OK
+[22:17:55][FILE ] DOWNLOAD: GetFileSize = 21729 bytes
+[22:17:55][PROTO] frame_send: 21730 bytes
+[22:17:55][MAIN ] CMD: "UPLOAD C:\Games\UT2004\System\UT2004.ini" (40 bytes)
+[22:17:55][PROTO] frame_recv: 21690 bytes
+[22:17:55][FILE ] UPLOAD: CreateFileA("C:\Games\UT2004\System\UT2004.ini") = OK
+[22:17:55][FILE ] UPLOAD: Complete, 21690 bytes to "C:\Games\UT2004\System\UT2004.ini"
+[22:17:55][MAIN ] CMD: "MKDIR C:\RETRO_AGENT\FAVS" (25 bytes)
+[22:17:55][FILE ] MKDIR: CreateDirectoryA("C:") = 183
+[22:17:55][FILE ] MKDIR: CreateDirectoryA("C:\RETRO_AGENT") = 183
+[22:17:55][FILE ] MKDIR: CreateDirectoryA("C:\RETRO_AGENT\FAVS") final = OK
+[22:17:55][MAIN ] CMD: "UPLOAD C:\RETRO_AGENT\FAVS\ut20141e.fav" (39 bytes)
+[22:17:55][PROTO] frame_recv: 21690 bytes
+[22:17:55][FILE ] UPLOAD: CreateFileA("C:\RETRO_AGENT\FAVS\ut20141e.fav") = OK
+[22:17:55][FILE ] UPLOAD: Complete, 21690 bytes to "C:\RETRO_AGENT\FAVS\ut20141e.fav"
+[22:17:55][MAIN ] CMD: "DOWNLOAD C:\RETRO_AGENT\FAVS\FAVS.TXT" (37 bytes)
+[22:17:55][FILE ] DOWNLOAD: CreateFileA("C:\RETRO_AGENT\FAVS\FAVS.TXT") = OK
+[22:17:55][FILE ] DOWNLOAD: GetFileSize = 1369 bytes
+[22:17:55][PROTO] frame_send: 1370 bytes
+[22:17:55][MAIN ] CMD: "UPLOAD C:\RETRO_AGENT\FAVS\FAVS.TXT" (35 bytes)
+[22:17:55][PROTO] frame_recv: 1369 bytes
+[22:17:55][FILE ] UPLOAD: CreateFileA("C:\RETRO_AGENT\FAVS\FAVS.TXT") = OK
+[22:17:55][FILE ] UPLOAD: Complete, 1369 bytes to "C:\RETRO_AGENT\FAVS\FAVS.TXT"
+[22:17:55][MAIN ] CMD: "DOWNLOAD C:\Games\UnrealTournament436\System\UnrealTournament.ini" (65 bytes)
+[22:17:55][FILE ] DOWNLOAD: CreateFileA("C:\Games\UnrealTournament436\System\UnrealTournament.ini") = OK
+[22:17:55][FILE ] DOWNLOAD: GetFileSize = 18378 bytes
+[22:17:55][PROTO] frame_send: 18379 bytes
+[22:17:55][MAIN ] CMD: "DOWNLOAD C:\RETRO_AGENT\FAVS\FAVS.TXT" (37 bytes)
+[22:17:55][FILE ] DOWNLOAD: CreateFileA("C:\RETRO_AGENT\FAVS\FAVS.TXT") = OK
+[22:17:55][FILE ] DOWNLOAD: GetFileSize = 1369 bytes
+[22:17:55][PROTO] frame_send: 1370 bytes
+[22:17:55][MAIN ] CMD: "FAVAPPLY C:\__retro_favapply_probe__" (36 bytes)
+[22:17:55][MAIN ] CMD: "DOWNLOAD C:\RETRO_AGENT\FAVS\FAVAPPLY.CMD" (41 bytes)
+[22:17:55][FILE ] DOWNLOAD: CreateFileA("C:\RETRO_AGENT\FAVS\FAVAPPLY.CMD") = OK
+[22:17:55][FILE ] DOWNLOAD: GetFileSize = 688 bytes
+[22:17:55][MAIN ] CMD: "DIRLIST C:\Games\Quake3-TeamArena" (33 bytes)
+[22:17:55][FILE ] DIRLIST: FindFirstFileA("C:\Games\Quake3-TeamArena\*")
+[22:17:55][FILE ] DIRLIST: entry: AAMENU.BAT (225 bytes)
+[22:17:55][FILE ] DIRLIST: entry: baseq3 (0 bytes, dir)
+[22:17:55][FILE ] DIRLIST: entry: COPYING.txt (15429 bytes)
+[22:17:55][FILE ] DIRLIST: entry: defrag (0 bytes, dir)
+[22:17:55][FILE ] DIRLIST: entry: FLEETGL.BAT (4094 bytes)
+[22:17:55][FILE ] DIRLIST: entry: FLEETRES.BAT (6266 bytes)
+[22:17:55][FILE ] DIRLIST: entry: FLEETRES.EXE (33280 bytes)
+[22:17:55][FILE ] DIRLIST: entry: glide3x.dll.sep25 (1005435 bytes)
+[22:17:55][FILE ] DIRLIST: entry: id-readme.txt (6910 bytes)
+[22:17:55][FILE ] DIRLIST: entry: id_patch_pk3s_Q3A_EULA.txt (9930 bytes)
+[22:17:55][FILE ] DIRLIST: entry: instaunlagged (0 bytes, dir)
+[22:17:55][FILE ] DIRLIST: entry: ioq3ded.x86.exe (687104 bytes)
+[22:17:55][FILE ] DIRLIST: entry: ioquake3.x86.exe (1363456 bytes)
+[22:17:55][FILE ] DIRLIST: entry: LANCHECK.BAT (307 bytes)
+[22:17:55][FILE ] DIRLIST: entry: launch.txt (203 bytes)
+[22:17:55][FILE ] DIRLIST: entry: libcurl-4.dll (224256 bytes)
+[22:17:55][FILE ] DIRLIST: entry: missionpack (0 bytes, dir)
+[22:17:55][FILE ] DIRLIST: entry: openal32.dll (135168 bytes)
+[22:17:55][FILE ] DIRLIST: entry: Play Quake III Arena - retail 1.32c.bat (2162 bytes)
+[22:17:55][FILE ] DIRLIST: entry: Play Quake III Arena.bat (1432 bytes)
+[22:17:55][FILE ] DIRLIST: entry: Play Team Arena.bat (1594 bytes)
+[22:17:55][FILE ] DIRLIST: entry: q3key (167 bytes)
+[22:17:55][FILE ] DIRLIST: entry: Q3LAT.BAT (498 bytes)
+[22:17:55][FILE ] DIRLIST: entry: Quake III Arena Complete - READ ME.txt (953 bytes)
+[22:17:55][FILE ] DIRLIST: entry: quake3.exe (872448 bytes)
+[22:17:55][FILE ] DIRLIST: entry: README.txt (26823 bytes)
+[22:17:55][FILE ] DIRLIST: entry: requires.json (268 bytes)
+[22:17:55][FILE ] DIRLIST: entry: retrogl.dll (2800034 bytes)
+[22:17:55][FILE ] DIRLIST: entry: retrogl.dll.0176 (2773020 bytes)
+[22:17:55][FILE ] DIRLIST: entry: SDL.dll (338432 bytes)
+[22:17:55][FILE ] DIRLIST: entry: SERVERS-fleet.txt (948 bytes)
+[22:17:55][FILE ] DIRLIST: entry: SERVERS-online.txt (1377 bytes)
+[22:17:55][FILE ] DIRLIST: entry: uninstall-ioquake3-q3a.exe (100114 bytes)
+[22:17:55][FILE ] DIRLIST: entry: uninstall.exe (103463 bytes)
+[22:17:55][FILE ] DIRLIST: entry: unlagged (0 bytes, dir)
+[22:17:55][FILE ] DIRLIST: entry: V56KBENCH.BAT (679 bytes)
+[22:17:55][FILE ] DIRLIST: entry: voip-readme.txt (9947 bytes)
+[22:17:55][FILE ] DIRLIST: entry: VSYNCTEST.BAT (349 bytes)
+[22:17:55][PROTO] frame_send: 4503 bytes
+[22:17:55][MAIN ] CMD: "REGREAD HKCU "Software\Microsoft\Windows\CurrentVersion\Explorer\Shell Folders" "... (87 bytes)
+[22:17:55][REG  ] REGREAD: RegOpenKeyExA("HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Shell Folders") = OK
+[22:17:55][REG  ]   Value: "AppData" type=REG_SZ size=57
+[22:17:55][MAIN ] CMD: "DOWNLOAD C:\Documents and Settings\Administrator\Application Data\Quake3\serverc"... (88 bytes)
+[22:17:55][FILE ] DOWNLOAD: CreateFileA("C:\Documents and Settings\Administrator\Application Data\Quake3\servercache.dat") = OK
+[22:17:55][FILE ] DOWNLOAD: GetFileSize = 692748 bytes
+[22:17:55][PROTO] frame_send: 692749 bytes
+[22:17:56][MAIN ] Client disconnected
+[22:18:01][MAIN ] Connection from 192.168.1.132:40770
+[22:18:01][MAIN ] handle_client: starting auth on socket 592
+[22:18:01][PROTO] AUTH: success
+[22:18:01][MAIN ] Client authenticated
+[22:18:01][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[22:18:01][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[22:18:01][FILE ] DOWNLOAD: GetFileSize = 3729 bytes
+[22:18:01][PROTO] frame_send: 3730 bytes
+[22:18:01][MAIN ] Client disconnected
+[22:18:07][MAIN ] Connection from 192.168.1.132:59560
+[22:18:07][MAIN ] handle_client: starting auth on socket 608
+[22:18:07][PROTO] AUTH: success
+[22:18:07][MAIN ] Client authenticated
+[22:18:07][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[22:18:07][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[22:18:07][FILE ] DOWNLOAD: GetFileSize = 3729 bytes
+[22:18:07][PROTO] frame_send: 3730 bytes
+[22:18:07][MAIN ] Client disconnected
+[22:18:07][MAIN ] Connection from 192.168.1.132:59566
+[22:18:07][MAIN ] handle_client: starting auth on socket 580
+[22:18:07][PROTO] AUTH: success
+[22:18:07][MAIN ] Client authenticated
+[22:18:07][MAIN ] CMD: "PROCLIST" (8 bytes)
+[22:18:07][PROTO] frame_send: 1383 bytes
+[22:18:07][MAIN ] Client disconnected
+[22:18:07][MAIN ] Connection from 192.168.1.132:59578
+[22:18:07][MAIN ] handle_client: starting auth on socket 592
+[22:18:07][PROTO] AUTH: success
+[22:18:07][MAIN ] Client authenticated
+[22:18:07][MAIN ] CMD: "WINLIST" (7 bytes)
+[22:18:07][INPUT] WINLIST: found 3 visible windows
+[22:18:07][MAIN ] Client disconnected
+[22:18:08][MAIN ] Connection from 192.168.1.132:59584
+[22:18:08][MAIN ] handle_client: starting auth on socket 560
+[22:18:08][PROTO] AUTH: success
+[22:18:08][MAIN ] Client authenticated
+[22:18:08][MAIN ] CMD: "PING" (4 bytes)
+[22:18:08][MAIN ] Client disconnected
+[22:18:11][MAIN ] CMD: "PING" (4 bytes)
+[22:18:13][MAIN ] Connection from 192.168.1.132:59588
+[22:18:13][MAIN ] handle_client: starting auth on socket 592
+[22:18:13][PROTO] AUTH: success
+[22:18:13][MAIN ] Client authenticated
+[22:18:13][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[22:18:13][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[22:18:13][FILE ] DOWNLOAD: GetFileSize = 3729 bytes
+[22:18:13][PROTO] frame_send: 3730 bytes
+[22:18:13][MAIN ] Client disconnected
+[22:18:19][MAIN ] Connection from 192.168.1.132:53496
+[22:18:19][MAIN ] handle_client: starting auth on socket 572
+[22:18:19][PROTO] AUTH: success
+[22:18:19][MAIN ] Client authenticated
+[22:18:19][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[22:18:19][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[22:18:19][FILE ] DOWNLOAD: GetFileSize = 3729 bytes
+[22:18:19][PROTO] frame_send: 3730 bytes
+[22:18:19][MAIN ] Client disconnected
+[22:18:25][MAIN ] Connection from 192.168.1.132:43882
+[22:18:25][MAIN ] handle_client: starting auth on socket 560
+[22:18:25][PROTO] AUTH: success
+[22:18:25][MAIN ] Client authenticated
+[22:18:25][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[22:18:25][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[22:18:25][FILE ] DOWNLOAD: GetFileSize = 3729 bytes
+[22:18:25][PROTO] frame_send: 3730 bytes
+[22:18:25][MAIN ] Client disconnected
+[22:18:31][MAIN ] Connection from 192.168.1.132:43892
+[22:18:31][MAIN ] handle_client: starting auth on socket 592
+[22:18:31][PROTO] AUTH: success
+[22:18:31][MAIN ] Client authenticated
+[22:18:31][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[22:18:31][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[22:18:31][FILE ] DOWNLOAD: GetFileSize = 3729 bytes
+[22:18:31][PROTO] frame_send: 3730 bytes
+[22:18:31][MAIN ] Client disconnected
+[22:18:37][MAIN ] Connection from 192.168.1.132:53598
+[22:18:37][MAIN ] handle_client: starting auth on socket 572
+[22:18:37][PROTO] AUTH: success
+[22:18:37][MAIN ] Client authenticated
+[22:18:37][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[22:18:37][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[22:18:37][FILE ] DOWNLOAD: GetFileSize = 3729 bytes
+[22:18:37][PROTO] frame_send: 3730 bytes
+[22:18:37][MAIN ] Client disconnected
+[22:18:37][MAIN ] Connection from 192.168.1.132:53600
+[22:18:37][MAIN ] handle_client: starting auth on socket 560
+[22:18:37][PROTO] AUTH: success
+[22:18:37][MAIN ] Client authenticated
+[22:18:37][MAIN ] CMD: "PROCLIST" (8 bytes)
+[22:18:37][PROTO] frame_send: 1383 bytes
+[22:18:37][MAIN ] Client disconnected
+[22:18:37][MAIN ] Connection from 192.168.1.132:53602
+[22:18:37][MAIN ] handle_client: starting auth on socket 592
+[22:18:37][PROTO] AUTH: success
+[22:18:37][MAIN ] Client authenticated
+[22:18:37][MAIN ] CMD: "WINLIST" (7 bytes)
+[22:18:37][INPUT] WINLIST: found 3 visible windows
+[22:18:37][MAIN ] Client disconnected
+[22:18:39][MAIN ] Connection from 192.168.1.132:53614
+[22:18:39][MAIN ] handle_client: starting auth on socket 564
+[22:18:39][PROTO] AUTH: success
+[22:18:39][MAIN ] Client authenticated
+[22:18:39][MAIN ] Client disconnected
+[22:18:43][MAIN ] Connection from 192.168.1.132:53624
+[22:18:43][MAIN ] handle_client: starting auth on socket 592
+[22:18:43][PROTO] AUTH: success
+[22:18:43][MAIN ] Client authenticated
+[22:18:43][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[22:18:43][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[22:18:43][FILE ] DOWNLOAD: GetFileSize = 3729 bytes
+[22:18:43][PROTO] frame_send: 3730 bytes
+[22:18:43][MAIN ] Client disconnected
+[22:18:49][MAIN ] Connection from 192.168.1.132:55060
+[22:18:49][MAIN ] handle_client: starting auth on socket 608
+[22:18:49][PROTO] AUTH: success
+[22:18:49][MAIN ] Client authenticated
+[22:18:49][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[22:18:49][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[22:18:49][FILE ] DOWNLOAD: GetFileSize = 3729 bytes
+[22:18:49][PROTO] frame_send: 3730 bytes
+[22:18:49][MAIN ] Client disconnected
+[22:18:55][MAIN ] Connection from 192.168.1.132:56280
+[22:18:55][MAIN ] handle_client: starting auth on socket 564
+[22:18:55][PROTO] AUTH: success
+[22:18:55][MAIN ] Client authenticated
+[22:18:55][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[22:18:55][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[22:18:55][FILE ] DOWNLOAD: GetFileSize = 3729 bytes
+[22:18:55][PROTO] frame_send: 3730 bytes
+[22:18:55][MAIN ] Client disconnected
+[22:19:01][MAIN ] Connection from 192.168.1.132:56288
+[22:19:01][MAIN ] handle_client: starting auth on socket 592
+[22:19:01][PROTO] AUTH: success
+[22:19:01][MAIN ] Client authenticated
+[22:19:01][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[22:19:01][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[22:19:01][FILE ] DOWNLOAD: GetFileSize = 3729 bytes
+[22:19:01][PROTO] frame_send: 3730 bytes
+[22:19:01][MAIN ] Client disconnected
+[22:19:07][MAIN ] Connection from 192.168.1.132:53000
+[22:19:07][MAIN ] handle_client: starting auth on socket 608
+[22:19:07][PROTO] AUTH: success
+[22:19:07][MAIN ] Client authenticated
+[22:19:07][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[22:19:07][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[22:19:07][FILE ] DOWNLOAD: GetFileSize = 3729 bytes
+[22:19:07][PROTO] frame_send: 3730 bytes
+[22:19:07][MAIN ] Client disconnected
+[22:19:07][MAIN ] Connection from 192.168.1.132:53010
+[22:19:07][MAIN ] handle_client: starting auth on socket 564
+[22:19:07][PROTO] AUTH: success
+[22:19:07][MAIN ] Client authenticated
+[22:19:07][MAIN ] CMD: "PROCLIST" (8 bytes)
+[22:19:07][PROTO] frame_send: 1319 bytes
+[22:19:07][MAIN ] Client disconnected
+[22:19:07][MAIN ] Connection from 192.168.1.132:53026
+[22:19:07][MAIN ] handle_client: starting auth on socket 592
+[22:19:07][PROTO] AUTH: success
+[22:19:07][MAIN ] Client authenticated
+[22:19:07][MAIN ] CMD: "WINLIST" (7 bytes)
+[22:19:07][INPUT] WINLIST: found 3 visible windows
+[22:19:07][MAIN ] Client disconnected
+[22:19:13][MAIN ] Connection from 192.168.1.132:53040
+[22:19:13][MAIN ] handle_client: starting auth on socket 580
+[22:19:13][PROTO] AUTH: success
+[22:19:13][MAIN ] Client authenticated
+[22:19:13][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[22:19:13][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[22:19:13][FILE ] DOWNLOAD: GetFileSize = 3729 bytes
+[22:19:13][PROTO] frame_send: 3730 bytes
+[22:19:13][MAIN ] Client disconnected
+[22:19:19][MAIN ] Connection from 192.168.1.132:57562
+[22:19:19][MAIN ] handle_client: starting auth on socket 592
+[22:19:19][PROTO] AUTH: success
+[22:19:19][MAIN ] Client authenticated
+[22:19:19][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[22:19:19][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[22:19:19][FILE ] DOWNLOAD: GetFileSize = 3729 bytes
+[22:19:19][PROTO] frame_send: 3730 bytes
+[22:19:19][MAIN ] Client disconnected
+[22:19:25][MAIN ] Connection from 192.168.1.132:42606
+[22:19:25][MAIN ] handle_client: starting auth on socket 572
+[22:19:25][PROTO] AUTH: success
+[22:19:25][MAIN ] Client authenticated
+[22:19:25][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[22:19:25][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[22:19:25][FILE ] DOWNLOAD: GetFileSize = 3729 bytes
+[22:19:25][PROTO] frame_send: 3730 bytes
+[22:19:25][MAIN ] Client disconnected
+[22:19:28][MAIN ] Connection from 192.168.1.132:42612
+[22:19:28][MAIN ] handle_client: starting auth on socket 580
+[22:19:28][PROTO] AUTH: success
+[22:19:28][MAIN ] Client authenticated
+[22:19:28][MAIN ] Client disconnected
+[22:19:31][MAIN ] Connection from 192.168.1.132:42622
+[22:19:31][MAIN ] handle_client: starting auth on socket 592
+[22:19:31][PROTO] AUTH: success
+[22:19:31][MAIN ] Client authenticated
+[22:19:31][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[22:19:31][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[22:19:31][FILE ] DOWNLOAD: GetFileSize = 3729 bytes
+[22:19:31][PROTO] frame_send: 3730 bytes
+[22:19:31][MAIN ] Client disconnected
+[22:19:37][MAIN ] Connection from 192.168.1.132:56482
+[22:19:37][MAIN ] handle_client: starting auth on socket 572
+[22:19:37][PROTO] AUTH: success
+[22:19:37][MAIN ] Client authenticated
+[22:19:37][MAIN ] CMD: "DOWNLOAD C:\Games\Doom3\base\qconsole.log" (41 bytes)
+[22:19:37][FILE ] DOWNLOAD: CreateFileA("C:\Games\Doom3\base\qconsole.log") = OK
+[22:19:37][FILE ] DOWNLOAD: GetFileSize = 3729 bytes
+[22:19:37][PROTO] frame_send: 3730 bytes
+[22:19:37][MAIN ] Client disconnected
+[22:19:37][MAIN ] Connection from 192.168.1.132:56484
+[22:19:37][MAIN ] handle_client: starting auth on socket 580
+[22:19:37][PROTO] AUTH: success
+[22:19:37][MAIN ] Client authenticated
+[22:19:37][MAIN ] CMD: "PROCLIST" (8 bytes)
+[22:19:37][PROTO] frame_send: 1319 bytes
+[22:19:37][MAIN ] Client disconnected
+[22:19:37][MAIN ] Connection from 192.168.1.132:56492
+[22:19:37][MAIN ] handle_client: starting auth on socket 592
+[22:19:37][PROTO] AUTH: success
+[22:19:37][MAIN ] Client authenticated
+[22:19:37][MAIN ] CMD: "MKDIR C:\RETRO_AGENT\cr" (23 bytes)
+[22:19:37][FILE ] MKDIR: CreateDirectoryA("C:") = 183
+[22:19:37][FILE ] MKDIR: CreateDirectoryA("C:\RETRO_AGENT") = 183
+[22:19:37][FILE ] MKDIR: CreateDirectoryA("C:\RETRO_AGENT\cr") final = OK
+[22:19:37][MAIN ] Client disconnected
+[22:19:37][MAIN ] Connection from 192.168.1.132:56504
+[22:19:37][MAIN ] handle_client: starting auth on socket 572
+[22:19:37][PROTO] AUTH: success
+[22:19:37][MAIN ] Client authenticated
+[22:19:37][MAIN ] CMD: "UPLOAD C:\RETRO_AGENT\cr\hangstk.cmd" (36 bytes)
+[22:19:37][FILE ] UPLOAD: CreateFileA("C:\RETRO_AGENT\cr\hangstk.cmd") = OK
+[22:19:37][FILE ] UPLOAD: Complete, 13 bytes to "C:\RETRO_AGENT\cr\hangstk.cmd"
+[22:19:37][MAIN ] Client disconnected
+[22:19:37][MAIN ] Connection from 192.168.1.132:56518
+[22:19:37][MAIN ] handle_client: starting auth on socket 580
+[22:19:37][PROTO] AUTH: success
+[22:19:37][MAIN ] Client authenticated
+[22:19:37][MAIN ] CMD: "UPLOAD C:\RETRO_AGENT\cr\hangstk.bat" (36 bytes)
+[22:19:37][FILE ] UPLOAD: CreateFileA("C:\RETRO_AGENT\cr\hangstk.bat") = OK
+[22:19:37][FILE ] UPLOAD: Complete, 207 bytes to "C:\RETRO_AGENT\cr\hangstk.bat"
+[22:19:37][MAIN ] Client disconnected
+[22:19:37][MAIN ] Connection from 192.168.1.132:56528
+[22:19:37][MAIN ] handle_client: starting auth on socket 592
+[22:19:37][PROTO] AUTH: success
+[22:19:37][MAIN ] Client authenticated
+[22:19:37][MAIN ] CMD: "EXECW 90 C:\RETRO_AGENT\cr\hangstk.bat 1068" (43 bytes)
+[22:19:37][EXEC ] EXEC: cmdline="cmd.exe /c C:\RETRO_AGENT\cr\hangstk.bat 1068"
+[22:19:37][EXEC ] CreateProcessA OK, PID=128
+[22:19:38][EXEC ] Process 128 exited: code=0, output=0 bytes, 329ms elapsed
+[22:19:38][MAIN ] Client disconnected
+[22:19:38][MAIN ] Connection from 192.168.1.132:56540
+[22:19:38][MAIN ] handle_client: starting auth on socket 572
+[22:19:38][PROTO] AUTH: success
+[22:19:38][MAIN ] Client authenticated
+[22:19:38][MAIN ] CMD: "DOWNLOAD C:\RETRO_AGENT\cr\hangstk.txt" (38 bytes)
+[22:19:38][FILE ] DOWNLOAD: CreateFileA("C:\RETRO_AGENT\cr\hangstk.txt") = OK
+[22:19:38][FILE ] DOWNLOAD: GetFileSize = 9978 bytes
+[22:19:38][PROTO] frame_send: 9979 bytes
+[22:19:38][MAIN ] Client disconnected
+[22:19:38][MAIN ] Connection from 192.168.1.132:56546
+[22:19:38][MAIN ] handle_client: starting auth on socket 580
+[22:19:38][PROTO] AUTH: success
+[22:19:38][MAIN ] Client authenticated
+[22:19:38][MAIN ] CMD: "EXEC cmd /c taskkill /im "DOOM3.exe" 2>nul" (42 bytes)
+[22:19:38][EXEC ] EXEC: cmdline="cmd.exe /c cmd /c taskkill /im "DOOM3.exe" 2>nul"
+[22:19:38][EXEC ] CreateProcessA OK, PID=708
+[22:19:38][EXEC ] Process 708 exited: code=0, output=69 bytes, 234ms elapsed
+[22:19:38][MAIN ] Client disconnected
+[22:19:38][MAIN ] Connection from 192.168.1.132:56554
+[22:19:38][MAIN ] handle_client: starting auth on socket 592
+[22:19:38][PROTO] AUTH: success
+[22:19:38][MAIN ] Client authenticated
+[22:19:38][MAIN ] CMD: "EXEC cmd /c tasklist /fi "imagename eq DOOM3.exe" /nh" (53 bytes)
+[22:19:38][EXEC ] EXEC: cmdline="cmd.exe /c cmd /c tasklist /fi "imagename eq DOOM3.exe" /nh"
+[22:19:38][EXEC ] CreateProcessA OK, PID=184
+[22:19:38][EXEC ] Process 184 exited: code=0, output=75 bytes, 281ms elapsed
+[22:19:38][MAIN ] Client disconnected
+[22:19:38][MAIN ] Connection from 192.168.1.132:56564
+[22:19:38][MAIN ] handle_client: starting auth on socket 572
+[22:19:38][PROTO] AUTH: success
+[22:19:38][MAIN ] Client authenticated
+[22:19:38][MAIN ] CMD: "PING" (4 bytes)
+[22:19:38][MAIN ] Client disconnected
+[22:19:40][MAIN ] Connection from 192.168.1.132:56576
+[22:19:40][MAIN ] handle_client: starting auth on socket 580
+[22:19:40][PROTO] AUTH: success
+[22:19:40][MAIN ] Client authenticated
+[22:19:40][MAIN ] CMD: "EXEC cmd /c tasklist /fi "imagename eq DOOM3.exe" /nh" (53 bytes)
+[22:19:40][EXEC ] EXEC: cmdline="cmd.exe /c cmd /c tasklist /fi "imagename eq DOOM3.exe" /nh"
+[22:19:40][EXEC ] CreateProcessA OK, PID=852
+[22:19:40][EXEC ] Process 852 exited: code=0, output=53 bytes, 109ms elapsed
+[22:19:40][MAIN ] Client disconnected

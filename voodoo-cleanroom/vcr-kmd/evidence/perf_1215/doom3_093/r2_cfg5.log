@@ -1,0 +1,24 @@
+[22:32:22] AA round cfg 5 (4chip-noaa) on 192.168.1.124: 9 timed cell(s), shots none
+[22:32:22] safe-reboot ...
+[22:34:52]   agent back; settling 150 s
+[22:37:23]   preflight ok: {'SliAA': 0, 'SliAALive': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0, 'SliAAVendorRecipe': 1, 'PalGuard': 1, 'ClutRead': 1, 'D3DSafe': 19, 'D3DFeat': 3}
+[22:41:40]   [1/9] d3_warm        doom3:retrogl   640x480x32  13.1 fps
+[22:45:44]   [2/9] d3_skip_640    doom3:retrogl   640x480x32  13.3 fps
+[22:50:22]   [3/9] d3_bump_640    doom3:retrogl   640x480x32  12.1 fps
+[22:54:42]   [4/9] d3_skip_640_1side doom3:retrogl   640x480x32  12.9 fps
+[22:59:59]   [5/9] d3_bump_640_1side doom3:retrogl   640x480x32  11.7 fps
+[23:04:49]   [6/9] d3_skip_640_nocompact doom3:retrogl   640x480x32  13.3 fps
+[23:09:39]   [7/9] d3_bump_640_nocompact doom3:retrogl   640x480x32  12.0 fps
+[23:14:26]   [8/9] d3_skip_1024   doom3:retrogl   1024x768x32  11.0 fps
+[23:19:55]   [9/9] d3_bump_1024   doom3:retrogl   1024x768x32  9.7 fps
+[23:19:57]   diag after: {'SliAALive': 0, 'SliAA': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0}; ring 535763 bytes
+[23:19:57] round done -> voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/r2_cfg5/round.json
+[23:19:57]   d3_warm        640x480x32  13.1
+[23:19:57]   d3_skip_640    640x480x32  13.3
+[23:19:57]   d3_bump_640    640x480x32  12.1
+[23:19:57]   d3_skip_640_1side 640x480x32  12.9
+[23:19:57]   d3_bump_640_1side 640x480x32  11.7
+[23:19:57]   d3_skip_640_nocompact 640x480x32  13.3
+[23:19:57]   d3_bump_640_nocompact 640x480x32  12.0
+[23:19:57]   d3_skip_1024   1024x768x32  11.0
+[23:19:57]   d3_bump_1024   1024x768x32  9.7

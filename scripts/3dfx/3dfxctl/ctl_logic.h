@@ -276,7 +276,9 @@ static const ctl_choice ctl_c_emulate[] = {
     { "No game - the plain extension list", "0", CTL_CAP_ICD("RETROGL_EMULATE", "0") },
     { NULL, NULL } };
 static const ctl_choice ctl_c_dot3[] = {
-    { "Bump mapping on - one pass per light (default)", NULL },
+    { "Bump mapping on - per-vertex light, per-surface bumps (default)", NULL },
+    { "Bump mapping on - one light direction per surface", "draw",
+      CTL_CAP_ICD("RETROGL_DOT3", "draw") },
     { "Skip the bump pass - fastest, flat lighting", "skip",
       CTL_CAP_ICD("RETROGL_DOT3", "skip") },
     { "Off - not offered (DOOM 3 will not start)", "0", CTL_CAP_ICD("RETROGL_DOT3", "0") },
@@ -466,12 +468,13 @@ static const ctl_row ctl_rows[] = {
       "a game that finds them may take a path this emulation does not draw. ICD 0.1.93+." },
     { CTL_ID_GL_DOT3, CTL_LANE_VCR, CTL_TAB_GL, CTL_ST_ENV, "RETROGL_DOT3", CTL_K_CHOICE, CTL_WHEN_EXPLORER, CTL_F_R_ICD, ctl_c_dot3, 0, 0, 0,
       "DOOM 3-class features (emulated)", "DOT3 bump mapping",
-      "The card has no dot product, so each light's bump pass is drawn with a palette "
-      "computed per draw: the CPU works out one light direction for the surface (256 dot "
-      "products), the card does the rest in one pass. Exact for ambient light, one "
-      "direction per surface for point lights. DOOM 3 needs image_useNormalCompression 1 "
-      "for it. Skip drops the bump pass before any CPU work: fastest, the flat look of "
-      "the patched exe." },
+      "The card has no dot product, so each light's bump pass is drawn in one pass with a "
+      "palette computed per surface: the CPU works out the light at every vertex and the "
+      "bump detail for the surface (256 dot products), the card does the rest. 'One light "
+      "direction per surface' skips the per-vertex part (curved models such as the "
+      "player's hands can go dark). DOOM 3 needs image_useNormalCompression 1 for it. "
+      "Skip drops the bump pass before any CPU work: fastest, the flat look of the "
+      "patched exe." },
     { CTL_ID_GL_CUBEMAP, CTL_LANE_VCR, CTL_TAB_GL, CTL_ST_ENV, "RETROGL_CUBEMAP", CTL_K_CHOICE, CTL_WHEN_EXPLORER, CTL_F_R_ICD, ctl_c_cubemap, 0, 0, 0,
       "DOOM 3-class features (emulated)", "Cube maps",
       "The card cannot sample a cube map. Its faces are kept in system memory for the "

@@ -239,3 +239,20 @@ def test_drawelements_compaction_is_switchable_and_counted():
     assert de.index("ctx->Array.LockCount") < de.index("tnl_compact_drawelements")
     caps = _read("fxcaps.h")
     assert '"RETROGL_DEFAULT:RETROGL_TNL_COMPACT=1"' in caps
+
+
+def test_an_unpaletted_dot3_draw_gets_the_per_vertex_term_untextured():
+    """r7: in the vertex mode a DOT3 draw on an unpaletted normal map (DOOM 3's
+    generated flat one - 12 % of the bump draws on .124 - or every one under
+    image_useNormalCompression 2) is drawn UNTEXTURED with the per-vertex term
+    as its alpha, not dropped: exact for a flat map. The per-draw mode still
+    drops it (no per-vertex term there)."""
+    dd = _read("fxdd.c")
+    cl = _func_body(dd, "fxd3_classify")
+    v = cl.index("return FXD3S_DOT3V;")
+    assert "fxd3_mode_cur == FXD3_VERTEX" in cl[cl.rindex("if", 0, v):v]
+    assert cl.index("img->Format == GL_COLOR_INDEX") < v < cl.index("*why = 2;")
+    st = _func_body(_read("fxsetup.c"), "fxSetupTexture_NoLock")
+    assert re.search(r"if \(fxMesa->d3state == FXD3S_DOT3V\)\s*fxSetupTextureNoneNapalm_NoLock\(ctx\);", st)
+    vb = _func_body(_read("fxvb.c"), "fxCheckTexSizes")
+    assert "fxMesa->d3state == FXD3S_DOT3V" in vb, "its render start must still set the per-vertex term"

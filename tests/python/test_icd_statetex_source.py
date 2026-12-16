@@ -200,7 +200,9 @@ def test_switches_are_read_once_shadow_by_default_eager_only_for_exactly_1():
     assert re.search(r'if \(fxst_on < 0\) \{\s*'
                      r'fxst_on = fxst_shadow_switch\(getenv\("RETROGL_EXT_SHADOW"\), &fxst_known\);\s*'
                      r'fxst_eager = fxst_env_is_1\("RETROGL_EAGER_TEX"\);\s*'
-                     r'fxtc_mode_cur = fxtc_mode\(getenv\("RETROGL_TEXCOMPRESS"\), &fxtc_known\);\s*\}',
+                     r'fxtc_mode_cur = fxtc_mode\(getenv\("RETROGL_TEXCOMPRESS"\), &fxtc_known\);\s*'
+                     # ICD 0.1.93 reads its fxdoom3.h switches in the same once-only block
+                     r'(?:fxDoom3ReadSwitches\(\);[^\n]*\s*)?\}',
                      reset), reset
     assert "fxst_reset(&fxst);" in reset
     assert 'fxst_env_is_1("RETROGL_EXT_SHADOW")' not in src, "0.1.88's opt-in read is back"
