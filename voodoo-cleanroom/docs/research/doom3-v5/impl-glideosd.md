@@ -274,7 +274,12 @@ glide3x/h5/lib/glide3x.dll` - so a rebuild in another checkout relocates the who
 differs in 6 bytes: the COFF and export-directory timestamps and the header checksum
 (measured: 7889f81 rebuilt here = `ccfc1ec1`, against `cad72fe6`, those 6 bytes only). So
 check a deployed file against the md5 of the FILE that was copied, and compare two
-builds by imports, exports and disassembly, not by md5.
+builds by imports, exports and disassembly, not by md5. **Re-checked 15:46 the same day:** the
+fork clone's sources were touched (mutation runs, restored) after the 14:34 build, so both
+variants were rebuilt clean from the committed `60f2a0e` tree at the same path; each rebuild
+differs from the shipped `6de3cc7d` / `700c4f9f` in exactly those 6 bytes (COFF and
+export-directory timestamps, header checksum) and nowhere else - the shipped files are
+`60f2a0e`'s.
 
 ## 8. Tests
 
@@ -426,3 +431,9 @@ found one major and four minor issues and a nit; all are fixed or corrected here
 
 Mutation check of the fixes: 19 targeted mutants of `gosd.h`/`gcaps.h` (6 hotkey, 7 fog mask,
 6 blob), each caught by the native test; the unmutated source passes.
+
+The findings log entries (`retro-3dfx/FINDINGS.md`: the hotkey's two bits, the linker's choice
+of a separate literal's leading byte, the C setup's uncounted `grDrawTriangle`, code after
+`TRISETUP`, `fogMode` per chip under AA, the same-path md5 rule - the review's item (i)) are on
+the retro-3dfx branch **`findings-glideosd`** for the lead to land (`b22fd24`, rebased onto
+retro-3dfx master `d1481cc`; it was `b04854e`).
