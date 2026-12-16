@@ -121,6 +121,11 @@ rem  FR_Q2WIDE         gl_mode for the PATCHED id Tech 2 exes - Quake II, SiN,
 rem                    Soldier of Fortune - whose entry 9 is 1920x1080: 9 on a
 rem                    16:9 box that offers 1920x1080, else the FR_Q2MODE
 rem                    selector capped at entry 8. Never hand it a stock exe.
+rem  FR_D3MODE         id Tech 4 (DOOM 3) r_mode index when the target is one
+rem                    of ITS table entries, else -1 (the custom mode). An index
+rem                    is what makes DOOM 3's Video menu report the resolution
+rem                    it is actually rendering; -1 renders right and reads
+rem                    wrong. A THIRD table again: no 960x720, no 1280x960.
 rem  FR_Q3MODE         id Tech 3 r_mode index - a DIFFERENT TABLE: id Tech 2's
 rem                    mode 8 is 1280x960 (4:3), id Tech 3's is 1280x1024 (5:4),
 rem                    so handing FR_Q2MODE to a Quake III-family engine asks a
@@ -146,6 +151,7 @@ set FR_Q2WIDE=
 set FR_DOSFULLRES=
 set FR_PANEL=
 set FR_Q3MODE=
+set FR_D3MODE=
 set FR_HZ=
 set FR_SE1HZ=
 set FR_EDID=
@@ -164,6 +170,10 @@ if not defined FR_FOV set FR_FOV=90
 if not defined FR_Q2MODE set FR_Q2MODE=6
 if not defined FR_Q2WIDE set FR_Q2WIDE=6
 if not defined FR_Q3MODE set FR_Q3MODE=6
+rem -1 is id Tech 4's custom mode, which renders correctly on any resolution.
+rem It is the safe fallback precisely because it is never wrong about pixels -
+rem only about what DOOM 3's menu then claims it is showing.
+if not defined FR_D3MODE set FR_D3MODE=-1
 if not defined FR_HZ set FR_HZ=60
 rem 0 = "ask for no rate", which starts Serious Sam on every Windows; only a
 rem working FLEETRES.EXE can say a box is old enough for a rate to be safe.
@@ -398,8 +408,18 @@ def doom3_args(extra=""):
     r_aspectRatio is a separate cvar (0=4:3, 1=16:9, 2=16:10) and the engine
     derives its horizontal FOV from it, so a 16:9 panel driven at the right pixel
     count with the default 0 is still stretched. FR_D3AR is computed in the
-    launcher from FR_W/FR_H."""
-    a = ("+set r_mode -1 +set r_customWidth %FR_W% +set r_customHeight %FR_H% "
+    launcher from FR_W/FR_H.
+
+    r_mode IS NOT HARDCODED TO -1 (2026-12-15). It was, and -1 - this engine's
+    working custom-mode branch - is why the game REPORTS THE WRONG RESOLUTION IN
+    ITS OWN VIDEO MENU: that widget is a choice bound to r_mode over the stock
+    table, so -1 shows a table entry the game is not rendering at. Reported from
+    .171. FR_D3MODE is the table index when the box's target IS a table entry
+    (800x600 is index 4) and -1 otherwise, so the menu tells the truth wherever
+    it can and the picture is unchanged where it cannot. r_customWidth/Height are
+    still passed either way - the engine reads them only at -1, and leaving them
+    correct keeps DoomConfig.cfg honest about what a -1 box is doing."""
+    a = ("+set r_mode %FR_D3MODE% +set r_customWidth %FR_W% +set r_customHeight %FR_H% "
          "+set r_aspectRatio %FR_D3AR% +set r_fullscreen 1")
     return (a + " " + extra).strip() if extra else a
 

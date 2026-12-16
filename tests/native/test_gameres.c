@@ -1426,6 +1426,83 @@ TEST(t_verify_launcher_scan)
     CHECK(cw == 800 && ch == 600, "no launcher cap: ResCap");
 }
 
+/*
+ * The per-box PER-TITLE ceiling (HKLM\Software\RetroAgent\ResCap\<Title>),
+ * 1.105.0: DOOM 3 on .171 had to come down to 800x600 without dragging every
+ * other title on that box down with it, and without taking 2560x1440 away from
+ * .252 by capping the staged tree. Smallest of the three wins.
+ */
+TEST(t_title_cap)
+{
+    int cw, ch;
+
+    /* the title's own ceiling is the smallest -> it wins */
+    gr_title_cap(0, 0, 0, 0, 800, 600, &cw, &ch);
+    CHECK(cw == 800 && ch == 600, "title cap alone");
+    gr_title_cap(1280, 960, 0, 0, 800, 600, &cw, &ch);
+    CHECK(cw == 800 && ch == 600, "title cap beats a bigger launcher cap");
+    gr_title_cap(0, 0, 1024, 768, 800, 600, &cw, &ch);
+    CHECK(cw == 800 && ch == 600, "title cap beats a bigger box ResCap");
+
+    /* ...and loses when it is the LARGER: a ceiling protects hardware, so the
+     * most pessimistic one is the one that knows something. */
+    gr_title_cap(640, 480, 0, 0, 800, 600, &cw, &ch);
+    CHECK(cw == 640 && ch == 480, "a smaller launcher cap still wins");
+    gr_title_cap(0, 0, 640, 480, 800, 600, &cw, &ch);
+    CHECK(cw == 640 && ch == 480, "a smaller box ResCap still wins");
+
+    /* no title cap at all is the behaviour that shipped for a year */
+    gr_title_cap(1280, 960, 800, 600, 0, 0, &cw, &ch);
+    CHECK(cw == 800 && ch == 600, "no title cap: gr_launch_cap unchanged");
+    gr_title_cap(0, 0, 0, 0, 0, 0, &cw, &ch);
+    CHECK(cw == 0 && ch == 0, "no ceiling anywhere");
+
+    /* A HALF-WRITTEN PAIR IS IGNORED, NOT GUESSED AT. Inventing the missing
+     * side gives a stretched picture and says nothing about why. */
+    gr_title_cap(0, 0, 0, 0, 800, 0, &cw, &ch);
+    CHECK(cw == 0 && ch == 0, "W with no H is not a ceiling");
+    gr_title_cap(0, 0, 0, 0, 0, 600, &cw, &ch);
+    CHECK(cw == 0 && ch == 0, "H with no W is not a ceiling");
+    gr_title_cap(0, 0, 0, 0, -800, -600, &cw, &ch);
+    CHECK(cw == 0 && ch == 0, "a negative pair is not a ceiling");
+}
+
+/*
+ * id TECH 4's mode index - the fix for "DOOM 3 reports an incorrect resolution
+ * in game" (.171, 2026-12-15). The menu's resolution widget is a choice bound
+ * to r_mode over the stock table, so r_mode -1 - this engine's working custom
+ * mode - makes it display a table entry the game is not rendering at.
+ */
+TEST(t_d3_mode)
+{
+    /* EXACT matches only: these are the indices DOOM 3's own menu lists */
+    CHECK_EQ_I(gr_d3_mode_for(800, 600),   4);
+    CHECK_EQ_I(gr_d3_mode_for(640, 480),   3);
+    CHECK_EQ_I(gr_d3_mode_for(1024, 768),  5);
+    CHECK_EQ_I(gr_d3_mode_for(1152, 864),  6);
+    CHECK_EQ_I(gr_d3_mode_for(1280, 1024), 7);
+    CHECK_EQ_I(gr_d3_mode_for(1600, 1200), 8);
+    CHECK_EQ_I(gr_d3_mode_for(320, 240),   0);
+
+    /* NOT in id Tech 4's table, so -1 (custom) - and it must NOT be rounded to
+     * a neighbour: an index that is not the target would change the resolution
+     * to make the menu pretty, which is the wrong trade. 1280x960 is the 4:3
+     * target on most of this fleet's tubes and 1920x1080 on the LCD boxes, so
+     * these two are the common case, not a corner. */
+    CHECK_EQ_I(gr_d3_mode_for(1280, 960),  -1);
+    CHECK_EQ_I(gr_d3_mode_for(1920, 1080), -1);
+    CHECK_EQ_I(gr_d3_mode_for(2560, 1440), -1);
+    CHECK_EQ_I(gr_d3_mode_for(960, 720),   -1);   /* id Tech 2 has it; 4 does not */
+    CHECK_EQ_I(gr_d3_mode_for(0, 0),       -1);
+
+    /* the two tables that already existed disagree with this one at the same
+     * index, which is exactly why it is a third table and not a reuse */
+    CHECK(gr_q2tab[5].w == 960 && gr_d3tab[5].w == 1024,
+          "id Tech 2 index 5 is 960x720, id Tech 4's is 1024x768");
+    CHECK(gr_q3tab[7].w == 1152 && gr_d3tab[7].w == 1280,
+          "id Tech 3 index 7 is 1152x864, id Tech 4's is 1280x1024");
+}
+
 /* launch.txt read the way the shortcut maker reads it. */
 TEST(t_verify_launch_txt)
 {
@@ -1559,6 +1636,8 @@ MUNIT_MAIN("gameres (per-box monitor detection and per-title resolution)",
     RUN(t_verify_title_kinds_and_engine_caps);
     RUN(t_verify_launcher_scan);
     RUN(t_verify_launch_txt);
+    RUN(t_title_cap);
+    RUN(t_d3_mode);
     RUN(t_ssam_refresh_is_zero_on_nt6_and_the_desktop_rate_before);
     RUN(t_ssam_tse_writes_the_refresh_variable_its_engine_declares);
     RUN(t_ue1_glidedrv_rate_matches_the_launchers);

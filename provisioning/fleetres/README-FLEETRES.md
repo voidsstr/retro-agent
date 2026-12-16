@@ -101,6 +101,53 @@ python3 scripts/fleet/stage-fleetres.py --check    # exit 1 if not applied
 one machine without touching the staged tree. Intended for **.171**, whose 3D
 is a Voodoo 2 (hard 800x600 ceiling) hiding behind an Intel 865G.
 
+### ...and a ceiling for ONE TITLE on one machine (2026-12-15)
+`HKLM\Software\RetroAgent\ResCap\<Title>` with REG_DWORD **`W`** and **`H`**
+caps a single title on a single box. `<Title>` is the tree's own folder name -
+the library name GAMESYNC copies - so no launcher has to pass it;
+`FLEETRES.EXE -info` prints what it read as `title` and `ceiling`.
+
+**Smallest of the three ceilings wins** (launcher `-cap`, box-wide `ResCap`,
+this one), because a ceiling exists to protect hardware and the most
+pessimistic one is the one that knows something. Both values must be present
+and positive; a half-written pair is ignored rather than guessed at, since
+inventing the other side gives a stretched picture and says nothing about why.
+
+It exists because neither older ceiling fits "this title, on this machine".
+DOOM 3 on **.171** (GeForce FX 5500, 509 MB) was being launched at the panel's
+1280x960 and is not playable there. A box-wide `ResCap` would also drop Quake
+III, CS 1.6 and UT99 - all fine at 1280x960 on that card - and a `-cap` in the
+staged tree would take 2560x1440 away from .252 and 1920x1080 from the 1080p
+boxes. Recorded as an open question in the V5 6000 D3D plan
+(`designs/G19.md` Q2) before it was needed in anger.
+
+**Both writers read it**: FLEETRES.EXE for the launcher titles and the agent's
+GAMERES for the config ones (`gr_title_cap()`, agent **1.105.0**), so
+`GAMERES VERIFY` reports it as `title_cap` and can never name a target the
+launcher does not use.
+
+```
+REGWRITE HKLM Software\RetroAgent\ResCap\Doom3 W REG_DWORD 800
+REGWRITE HKLM Software\RetroAgent\ResCap\Doom3 H REG_DWORD 600
+```
+
+## FR_D3MODE - why DOOM 3 reported a resolution it was not rendering
+`FR_D3MODE` is id Tech 4's `r_mode`: the table index when this box's target IS
+one of its entries, and `-1` (the custom mode, `r_customWidth`/`Height`) when it
+is not. The launcher passed a hardcoded `-1` until 2026-12-15, and `-1` is not
+something DOOM 3's own Video menu can display - that widget is a choice bound to
+`r_mode` over the stock table - so the menu showed an entry the game was not
+rendering at, and a value picked there was re-overridden by the launcher at the
+next start. Reported from .171: *"doom 3 reports an incorrect resolution in game
+and doesnt allow me to change"*.
+
+Only an EXACT match gets an index. Rounding to the nearest would change the
+resolution to make the menu pretty, which is the wrong trade. id Tech 4's table
+is a THIRD table - `0 320x240 1 400x300 2 512x384 3 640x480 4 800x600
+5 1024x768 6 1152x864 7 1280x1024 8 1600x1200` - so it has no 960x720 (id Tech
+2 index 5) and no 1152x864 at index 7 (id Tech 3's), and **1280x960 is not in
+it at all**, which is why most of this fleet's tubes legitimately stay on -1.
+
 ## How it decides
 1. Current mode: `EnumDisplaySettings(ENUM_CURRENT_SETTINGS)`.
    **Not `wmic`** — measured 2026-08-29, XP's

@@ -279,11 +279,20 @@ def test_value_lexer_refuses_what_it_does_not_model():
 
 
 def test_launcher_premise_detects_a_launcher_that_drops_r_mode_minus_one():
-    good = (b'start "" DOOM3.exe +set r_mode -1 +set r_customWidth %FR_W% '
+    """Since 2026-12-15 the launcher passes FR_D3MODE, whose FLEETRES.BAT default
+    is -1, instead of the literal -1: it is a stock table index where the box's
+    target is one of id Tech 4's entries and -1 where it is not. Both spellings
+    satisfy the premise ("Native" is reachable); a launcher that hardcodes some
+    OTHER index does not, because the menu would then show that index and -1
+    would be unreachable - which is the regression this check exists for."""
+    good = (b'start "" DOOM3.exe +set r_mode %FR_D3MODE% +set r_customWidth %FR_W% '
             b'+set r_customHeight %FR_H% +set r_fullscreen 1\r\n')
     assert d3.launcher_premise(good) == []
     assert d3.launcher_premise(good.upper()) == []                     # cmd is case-blind
-    assert d3.launcher_premise(good.replace(b"r_mode -1", b"r_mode 5")) == ["+set r_mode -1"]
+    old = good.replace(b"%FR_D3MODE%", b"-1")                          # the pre-1.105.0 line
+    assert d3.launcher_premise(old) == []
+    bad = d3.launcher_premise(good.replace(b"r_mode %FR_D3MODE%", b"r_mode 5"))
+    assert bad == ["+set r_mode %FR_D3MODE% or +set r_mode -1"], bad
     assert "+set r_customWidth %FR_W%" in d3.launcher_premise(good.replace(b"r_customWidth", b"r_customwidthX"))
 
 

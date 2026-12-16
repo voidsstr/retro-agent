@@ -622,6 +622,46 @@ GR_FN int gr_q3_mode_for(const gr_modes_t *l, int w, int h)
          ? best : best_fit;
 }
 
+/*
+ * id TECH 4 (DOOM 3) - A THIRD TABLE, AND THE ONLY ONE WITH A WORKING CUSTOM
+ * MODE.  r_mode -1 really does mean "use r_customWidth/r_customHeight" in this
+ * engine (unlike several id Tech 3 forks, where the branch is missing and the
+ * engine quietly renders 640x480), so the launcher has always passed -1.
+ *
+ * THAT IS WHY DOOM 3 REPORTS THE WRONG RESOLUTION IN ITS OWN VIDEO MENU.
+ * Reported from .171 on 2026-12-15: the menu's resolution widget is a CHOICE
+ * bound to r_mode and its list is exactly the table below, so -1 is not one of
+ * the things it can display - it shows a table entry that is not what the game
+ * is rendering, and a value the user picks there is re-overridden by the
+ * launcher's command line at the next start ("doesnt allow me to change").
+ *
+ * So: when the box's target IS a table entry, hand the engine that INDEX and
+ * the menu reports the truth.  Only an EXACT match qualifies - returning the
+ * nearest index would change the resolution to make the menu pretty, which is
+ * the wrong trade.  Everything else still gets -1 + the custom pair, which
+ * renders correctly and misreports, as before.
+ *
+ *   idTech4 table (renderer/tr_init.cpp r_vidModes):
+ *     0 320x240  1 400x300  2 512x384  3 640x480  4 800x600
+ *     5 1024x768 6 1152x864 7 1280x1024 (5:4)  8 1600x1200
+ *
+ * Note 1280x960 - the 4:3 target on most of this fleet's tubes - is NOT in it,
+ * so those boxes legitimately stay on -1.
+ */
+GR_DATA const gr_res_t gr_d3tab[] = {
+    {320,240},{400,300},{512,384},{640,480},{800,600},
+    {1024,768},{1152,864},{1280,1024},{1600,1200}
+};
+#define GR_D3TAB_N 9
+
+GR_FN int gr_d3_mode_for(int w, int h)
+{
+    int i;
+    for (i = 0; i < GR_D3TAB_N; i++)
+        if (gr_d3tab[i].w == w && gr_d3tab[i].h == h) return i;
+    return -1;                              /* custom mode: r_customWidth/Height */
+}
+
 /* ------------------------------------------------------------------ */
 /* the decision                                                         */
 /* ------------------------------------------------------------------ */
@@ -1828,6 +1868,41 @@ GR_FN void gr_launch_cap(int cap_w, int cap_h, int box_w, int box_h,
     if (box_w && box_h && (!cap_w || box_w < cap_w)) { cap_w = box_w; cap_h = box_h; }
     *out_w = cap_w;
     *out_h = cap_h;
+}
+
+/*
+ * THE PER-BOX, PER-TITLE CEILING -  HKLM\Software\RetroAgent\ResCap\<Title>
+ * with REG_DWORD values W and H  (GR_RESCAP_SUBKEY below).
+ *
+ * The two ceilings that existed before this were both wrong for the case that
+ * produced it.  A launcher -cap is baked into the STAGED tree, so it is one
+ * answer for eight machines; the per-box ResCapW/ResCapH caps EVERY title on
+ * the box.  Neither can say "this title, on this machine" - recorded as an open
+ * question in the V5 6000 D3D plan (designs/G19.md Q2) before it was needed in
+ * anger.
+ *
+ * It was needed on 2026-12-15: DOOM 3 on .171 (GeForce FX 5500, 509 MB) was
+ * being launched at the panel's 1280x960, which that card cannot drive at a
+ * playable rate.  The box-wide ResCap of 800x600 it used to carry was correct
+ * for its old Voodoo 2 and was cleared when the card changed; putting it back
+ * would also drop Quake III, CS 1.6 and UT99 - which are all perfectly happy at
+ * 1280x960 there - to 800x600.  Capping DOOM 3 in the staged tree instead would
+ * take 2560x1440 away from .252.
+ *
+ * Smallest ceiling wins, which is the rule the other two already follow: a
+ * ceiling exists to protect the hardware, so the most pessimistic one is the
+ * one that knows something.  Both W and H must be present and positive - a
+ * half-written pair is ignored rather than guessed at, because guessing a
+ * height produces a stretched picture and says nothing about why.
+ */
+#define GR_RESCAP_SUBKEY "ResCap"
+
+GR_FN void gr_title_cap(int cap_w, int cap_h, int box_w, int box_h,
+                        int title_w, int title_h, int *out_w, int *out_h)
+{
+    if (title_w <= 0 || title_h <= 0) { title_w = 0; title_h = 0; }
+    gr_launch_cap(cap_w, cap_h, box_w, box_h, &cap_w, &cap_h);
+    gr_launch_cap(cap_w, cap_h, title_w, title_h, out_w, out_h);
 }
 
 /*

@@ -31,6 +31,12 @@
  *   FLEETRES.EXE -reg <HKLM|HKCU> <subkey> <value> <dword|sz> <data>
  *   FLEETRES.EXE -cap <w> <h>               cap the chosen mode (perf ceiling)
  *
+ * PER-BOX CEILINGS come from the registry, never from the staged tree:
+ *   HKLM\Software\RetroAgent  ResCapW / ResCapH          every title here
+ *   HKLM\Software\RetroAgent\ResCap\<Title>  W / H       ONE title here
+ * <Title> is this tree's own folder name, which GAMESYNC copies from the
+ * library unchanged, so nothing has to be passed in. Smallest ceiling wins.
+ *
  * WHY -kv AND -reg EXIST.  Three staged titles keep their mode somewhere none
  * of the first three modes can reach, and each was found by reading the game
  * rather than guessing:
@@ -597,6 +603,63 @@ static int do_reg(const char *root, const char *sub, const char *val,
  */
 typedef struct { ULONG sz, maj, mnr, bld, plat; WCHAR csd[128]; } FR_RTLOSV;
 typedef LONG (WINAPI *fr_rtlgetversion_t)(FR_RTLOSV *);
+/* ------------------------------------------------------- PER-TITLE CAP -- */
+/*
+ * The staged title's own folder name - "Doom3" out of C:\Games\Doom3 - taken
+ * from THIS EXE's path rather than from the current directory or an argument.
+ *
+ * FLEETRES.EXE is staged at the root of every title's tree beside FLEETRES.BAT,
+ * and GAMESYNC copies Games-Library\<Title> to <GamesDir>\<Title> unchanged, so
+ * the folder name IS the library title name. Not the CWD: a launcher that does
+ * its own `cd` before calling the block would then name the wrong title. Not an
+ * argument: FLEETRES.BAT forwards only %1 %2 %3, which -cap already uses, and a
+ * ceiling that silently stops working on the launcher that forgot to pass its
+ * name is worse than no ceiling at all.
+ */
+static int title_dir_name(char *out, int cap)
+{
+    char path[MAX_PATH];
+    DWORD n = GetModuleFileNameA(NULL, path, sizeof(path));
+    int i, end;
+    out[0] = 0;
+    if (!n || n >= sizeof(path)) return 0;
+    for (i = (int)n - 1; i >= 0; i--)                  /* strip FLEETRES.EXE */
+        if (path[i] == '\\' || path[i] == '/') { path[i] = 0; break; }
+    if (i < 0) return 0;
+    end = i;
+    for (i = end - 1; i >= 0; i--)
+        if (path[i] == '\\' || path[i] == '/') break;
+    i++;
+    if (end - i <= 0 || end - i >= cap) return 0;
+    memcpy(out, path + i, (size_t)(end - i));
+    out[end - i] = 0;
+    /* A drive root ("C:") is not a title - a tree that is not where we stage it */
+    if (out[0] && out[strlen(out) - 1] == ':') { out[0] = 0; return 0; }
+    return 1;
+}
+
+/* HKLM\Software\RetroAgent\ResCap\<title>  W / H  (both, both positive). */
+static void title_cap_read(const char *title, int *w, int *h)
+{
+    char sub[MAX_PATH];
+    HKEY hk;
+    DWORD v, n, t;
+    *w = 0; *h = 0;
+    if (!title || !title[0]) return;
+    if (strlen(title) + 32 >= sizeof(sub)) return;
+    sprintf(sub, "Software\\RetroAgent\\%s\\%s", GR_RESCAP_SUBKEY, title);
+    if (RegOpenKeyExA(HKEY_LOCAL_MACHINE, sub, 0, KEY_READ, &hk) != ERROR_SUCCESS)
+        return;
+    n = sizeof(v);
+    if (RegQueryValueExA(hk, "W", NULL, &t, (BYTE*)&v, &n) == ERROR_SUCCESS
+        && t == REG_DWORD) *w = (int)v;
+    n = sizeof(v);
+    if (RegQueryValueExA(hk, "H", NULL, &t, (BYTE*)&v, &n) == ERROR_SUCCESS
+        && t == REG_DWORD) *h = (int)v;
+    RegCloseKey(hk);
+    if (*w <= 0 || *h <= 0) { *w = 0; *h = 0; }
+}
+
 static int os_major(void)
 {
     OSVERSIONINFOA vi;
@@ -625,6 +688,8 @@ int main(int argc, char **argv)
     int desk_w = 1024, desk_h = 768, desk_bpp = 32, desk_hz = 60;
     int reg_w = 0, reg_h = 0, reg_hz = 0;  /* the PERSISTED desktop mode */
     int ov_w = 0, ov_h = 0;            /* per-box cap from the registry */
+    int tc_w = 0, tc_h = 0;            /* per-box PER-TITLE cap, ditto */
+    char title[128];
     int tgt_w, tgt_h;
     int t43_w, t43_h;
     int lcd, native_ok;
@@ -636,6 +701,7 @@ int main(int argc, char **argv)
     int hzw = 0, hz43 = 0, hzq2 = 0, hzq3 = 0, src_w = 0, src_43 = 0;
     int q2w = 3, hzq2w = 0;
     char asp[16], nasp[16];
+    char capstr[32], tcapstr[32];
     const char *mode = "-cmd";
 
     for (i = 1; i < argc; i++) {
@@ -784,7 +850,14 @@ int main(int argc, char **argv)
             RegCloseKey(hk);
         }
     }
-    if (ov_w && ov_h && (!cap_w || ov_w < cap_w)) { cap_w = ov_w; cap_h = ov_h; }
+    title_dir_name(title, sizeof(title));
+    title_cap_read(title, &tc_w, &tc_h);
+    /* launcher -cap, then the box-wide ResCap, then THIS TITLE's own ceiling -
+     * smallest wins. gr_title_cap() is the agent's own fold, so GAMERES VERIFY
+     * cannot report a target the launcher does not use. */
+    gr_title_cap(cap_w, cap_h, ov_w, ov_h, tc_w, tc_h, &cap_w, &cap_h);
+    sprintf(capstr, "%dx%d", cap_w, cap_h);
+    sprintf(tcapstr, "%dx%d", tc_w, tc_h);
 
     /* Real Glide silicon, and whether this box should RENDER on it.
      *
@@ -947,8 +1020,17 @@ int main(int argc, char **argv)
         printf("desktop now: %dx%d %dbpp @%dHz  aspect ", desk_w, desk_h, desk_bpp, desk_hz);
         { char a2[16]; aspect_str(desk_w, desk_h, a2); printf("%s%s\n", a2,
             (native_ok && (desk_w != p.native_w || desk_h != p.native_h)) ? "  *** NOT NATIVE ***" : ""); }
+        printf("title      : %s\n", title[0] ? title : "(not a staged tree)");
+        printf("ceiling    : %s%s%s%s\n",
+               (cap_w && cap_h) ? capstr : "none",
+               (tc_w && tc_h) ? "  (this title: " : "",
+               (tc_w && tc_h) ? tcapstr : "",
+               (tc_w && tc_h) ? ")" : "");
         printf("target     : %dx%d  aspect %s  fov(hor+) %d\n",
                tgt_w, tgt_h, asp, horplus_fov(tgt_w, tgt_h));
+        printf("doom 3     : r_mode %d%s\n", gr_d3_mode_for(tgt_w, tgt_h),
+               gr_d3_mode_for(tgt_w, tgt_h) < 0
+                 ? "  (custom mode - the Video menu will misreport it)" : "");
         printf("target 4:3 : %dx%d  (for the engines with no widescreen)  q2mode %d  q3mode %d (%dx%d)\n",
                t43_w, t43_h, q2_mode_for(t43_w, t43_h),
                q3_mode_for(t43_w, t43_h),
@@ -1039,6 +1121,11 @@ int main(int argc, char **argv)
     printf("set \"FR_Q2MODE=%d\"\n",   q2_mode_for(t43_w, t43_h));
     printf("set \"FR_Q2WIDE=%d\"\n",   q2w);
     printf("set \"FR_Q3MODE=%d\"\n",   q3_mode_for(t43_w, t43_h));
+    /* id Tech 4's index for the WIDE target, or -1 when it is not a table
+     * entry. -1 renders correctly and makes DOOM 3's own Video menu report a
+     * resolution it is not using; an index makes the menu tell the truth. See
+     * gr_d3_mode_for() in agent/shared/gameres.h. */
+    printf("set \"FR_D3MODE=%d\"\n",   gr_d3_mode_for(tgt_w, tgt_h));
     printf("set \"FR_WIDE=%d\"\n",     (tgt_w * 3 > tgt_h * 4 + tgt_h / 8) ? 1 : 0);
     printf("set \"FR_DOSFULLRES=%s\"\n", lcd ? "desktop" : "original");
     printf("set \"FR_MON=%s\"\n",      native_ok && p.name[0] ? p.name : "unknown");
@@ -1046,6 +1133,11 @@ int main(int argc, char **argv)
      * inference from the persisted desktop mode plus a 4:3 assumption. Two
      * different confidences should not look identical to a reader. */
     printf("set \"FR_EDID=%d\"\n",    native_ok ? 1 : 0);
+    /* What this tree calls itself, and the ceiling actually in force - so a
+     * per-title cap that is not being read is visible in -info rather than
+     * only in a resolution nobody expected. */
+    printf("set \"FR_TITLE=%s\"\n",    title[0] ? title : "unknown");
+    printf("set \"FR_CAP=%s\"\n",      (cap_w && cap_h) ? capstr : "none");
     printf("set \"FR_GLIDE=%d\"\n",   glide_n ? 1 : 0);
     printf("set \"FR_GLIDEDEV=%s\"\n", glide_n ? glide_dev : "none");
     printf("set \"FR_UE1DEV=%s\"\n",

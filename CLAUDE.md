@@ -4043,6 +4043,35 @@ Source and payload: `provisioning/fleetres/`. Tests:
 `.171`, whose 3D is a **Voodoo 2** with a hard 800x600 limit hiding behind the
 Intel 865G that every display-class scan reports instead.
 
+**Per-box ceiling for ONE TITLE** (agent 1.105.0):
+`HKLM\Software\RetroAgent\ResCap\<Title>` with REG_DWORD `W` and `H`, where
+`<Title>` is the library/tree folder name. **Smallest of the three ceilings
+wins** (launcher `-cap`, box `ResCap`, this one); both values must be present
+and positive or it is ignored, never half-guessed. Read by FLEETRES.EXE for the
+launcher titles and by GAMERES for the config ones through the one fold
+`gr_title_cap()`, so `GAMERES VERIFY` reports it (`title_cap`) and cannot name
+a target the launcher does not use. **Set on `.171`: `Doom3` = 800x600** - that
+box's GeForce FX 5500 cannot play DOOM 3 at the panel's 1280x960, while Quake
+III, CS 1.6 and UT99 are fine there, and a `-cap` in the staged tree would have
+taken 2560x1440 away from `.252`. `provisioning/fleetres/README-FLEETRES.md`.
+
+**`.171` no longer has the `ResCapW`/`ResCapH` above** - that was its Voodoo 2's
+ceiling and the card moved to `.243` (the box reads `cap 0x0`). Do not re-add a
+box-wide cap there to slow one title down.
+
+**DOOM 3's Video menu reported a resolution the game was not rendering at**
+(reported from `.171`, 2026-12-15, fixed in the same release). The launcher
+passed a hardcoded `r_mode -1` - id Tech 4's working custom-mode branch - and
+that menu is a choice widget bound to `r_mode` over the stock table, so it
+displayed a table entry instead, and anything picked there was re-overridden by
+the command line at the next start ("doesnt allow me to change"). It now passes
+**`FR_D3MODE`**: the table index when the box's target IS an entry (800x600 is
+4), `-1` otherwise. **id Tech 4's table is a THIRD table** - index 5 is
+1024x768 where id Tech 2's is 960x720, index 7 is 1280x1024 where id Tech 3's
+is 1152x864, and **1280x960 is not in it**, so the 4:3 tubes stay on -1 and
+still misreport. Only an exact match gets an index: rounding to the nearest
+would change the resolution to make the menu pretty.
+
 ### ⚠️ id Tech 4 IS THE OPPOSITE OF id Tech 3 HERE — the command line WINS
 
 Everything above about stripping a latched `seta r_mode` is an **id Tech 3**

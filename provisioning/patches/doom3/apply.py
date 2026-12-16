@@ -15,6 +15,16 @@ With r_mode -1 no value matches, so the control shows its index 0
 back short of relaunching. There is no 1920x1080 entry in the engine's
 r_vidModes table (Mode 0..8 end at 1600x1200) - r_mode -1 is the only route.
 
+2026-12-15: the user hit exactly this from .171 ("doom 3 reports an incorrect
+resolution in game and doesnt allow me to change") - THIS PK4 HAS NEVER BEEN
+STAGED, so the 640x480 above is what every box still shows. The launcher now
+passes FR_D3MODE, which is the stock table index wherever the box's target is
+one (so .171, capped to 800x600 per title, reads "800x600" from the stock list
+with no pk4 at all). That covers 800x600 / 1024x768 / 1152x864 / 1280x1024 /
+1600x1200 and NOT 1280x960, 1920x1080 or 2560x1440 - so this patch is still the
+only answer for the four LCD boxes and the 1280x960 tubes, and is still worth
+staging.
+
 THE FIX. A new pk4, base/zz_fleetvideo.pk4, holding copies of the two stock
 GUIs that carry that choiceDef, each with exactly TWO lines changed:
 
@@ -451,14 +461,32 @@ def quoted_field(line):
 
 
 # The launchers whose command line "Native" (r_mode -1) depends on.
+#
+# THE LAUNCHER STOPPED HARDCODING -1 ON 2026-12-15, and that does not weaken
+# this patch - it narrows which boxes need it. `+set r_mode %FR_D3MODE%` is the
+# stock table INDEX where the box's target is one of id Tech 4's entries
+# (800x600 is 4, so .171 with its per-title ceiling now shows "800x600" in this
+# very control, from the stock list) and **-1 where it is not** - which is every
+# box whose target is 1280x960, 1920x1080 or 2560x1440, i.e. most of the fleet.
+# On those, "Native" is still the only label that can mean the panel's mode.
+#
+# So the premise is now "the launcher asks for FR_D3MODE, and FR_D3MODE falls
+# back to -1" rather than "the launcher asks for -1". A launcher that hardcoded
+# some OTHER index would break it (the menu would show that index and -1 would
+# be unreachable), which is what this check still catches.
 LAUNCHERS = ("Play DOOM 3.bat", "Host DOOM 3 - LAN.bat")
-LAUNCHER_NEEDS = ("+set r_mode -1", "+set r_customWidth %FR_W%", "+set r_customHeight %FR_H%")
+LAUNCHER_NEEDS = ("+set r_customWidth %FR_W%", "+set r_customHeight %FR_H%")
+# Either the variable (whose FLEETRES.BAT default is -1) or the old literal.
+LAUNCHER_NEEDS_MODE = ("+set r_mode %FR_D3MODE%", "+set r_mode -1")
 
 
 def launcher_premise(bat_bytes):
     """The +set tokens LAUNCHER_NEEDS that a launcher is missing (case-insensitive)."""
     low = bat_bytes.decode("latin-1").lower()
-    return [t for t in LAUNCHER_NEEDS if t.lower() not in low]
+    missing = [t for t in LAUNCHER_NEEDS if t.lower() not in low]
+    if not any(t.lower() in low for t in LAUNCHER_NEEDS_MODE):
+        missing.insert(0, " or ".join(LAUNCHER_NEEDS_MODE))
+    return missing
 
 
 def build_pk4(members):

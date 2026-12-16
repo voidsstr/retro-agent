@@ -267,6 +267,61 @@ const gr_target_t *gameres_target(void)
     return &g_gr.t;
 }
 
+/*
+ * THE PER-BOX, PER-TITLE CEILING - HKLM\Software\RetroAgent\ResCap\<Title>,
+ * REG_DWORD W and H. Both must be there and positive; a half-written pair is
+ * ignored, because guessing the other half produces a stretched picture and
+ * says nothing about why.
+ *
+ * It exists because neither older ceiling fits "this title, on this machine":
+ * a launcher -cap is in the staged tree and so is one answer for every box,
+ * and ResCapW/ResCapH caps every title here. See gr_title_cap() in
+ * agent/shared/gameres.h for the case that produced it (DOOM 3 on .171).
+ *
+ * BOTH WRITERS READ IT. FLEETRES.EXE reads the same key for the launcher
+ * titles and GAMERES reads it here, so `GAMERES VERIFY` can never report a
+ * target the launcher does not use - the disagreement this file's own history
+ * says is the expensive one.
+ */
+static int gr_title_cap_read(const char *title, int *w, int *h)
+{
+    char sub[320];
+    DWORD v;
+    *w = 0; *h = 0;
+    if (!title || !title[0]) return 0;
+    if (lstrlenA(title) + 40 >= (int)sizeof(sub)) return 0;
+    _snprintf(sub, sizeof(sub) - 1, "%s\\%s\\%s", GR_REGKEY,
+              GR_RESCAP_SUBKEY, title);
+    sub[sizeof(sub) - 1] = 0;
+    if (gr_reg_dword(sub, "W", &v)) *w = (int)v;
+    if (gr_reg_dword(sub, "H", &v)) *h = (int)v;
+    if (*w <= 0 || *h <= 0) { *w = 0; *h = 0; return 0; }
+    return 1;
+}
+
+/*
+ * The target for ONE title: the box's, re-decided under the ceilings that
+ * apply to it. `cap_w`/`cap_h` is a launcher's -cap (0 when there is none);
+ * the box-wide ResCap and the title's own are folded in here by gr_title_cap,
+ * smallest first. Returns the global target unchanged when nothing narrows it,
+ * so a box with no caps allocates and decides nothing extra.
+ */
+static const gr_target_t *gr_target_for(const char *title, int cap_w, int cap_h,
+                                        gr_target_t *scratch)
+{
+    const gr_target_t *base = gameres_target();
+    int tc_w = 0, tc_h = 0, cw, ch;
+
+    gr_title_cap_read(title, &tc_w, &tc_h);
+    gr_title_cap(cap_w, cap_h, g_gr.cap_w, g_gr.cap_h, tc_w, tc_h, &cw, &ch);
+    if (cw == g_gr.cap_w && ch == g_gr.cap_h)
+        return base;                    /* nothing beyond what gr_decide used */
+    gr_decide(&g_gr.gp, &g_gr.modes, g_gr.reg_w, g_gr.reg_h, g_gr.reg_hz,
+              g_gr.live_bpp, cw, ch, scratch);
+    scratch->os_major = base->os_major; /* gr_decide cannot know the OS */
+    return scratch;
+}
+
 /* ---------------------------------------------------------------------- */
 /* the ledger: which files THIS pass rewrote, so GAMESYNC keeps them        */
 /* ---------------------------------------------------------------------- */
@@ -1108,7 +1163,10 @@ int gameres_apply_display(void)
 int gameres_apply_title(const char *dst_dir, const char *title,
                         int *absent_out)
 {
-    const gr_target_t *t = gameres_target();
+    gr_target_t capped;
+    /* A config title has no launcher -cap to read, so 0,0: the ceilings that
+     * can apply here are the box's and this title's own. */
+    const gr_target_t *t = gr_target_for(title, 0, 0, &capped);
     int i, changed = 0, absent = 0, failed = 0;
     int have_pre, deleted;
     long long pre_size = 0, pre_time = 0;
@@ -1561,7 +1619,9 @@ static void gr_verify_title(const char *root, const char *title,
                             gr_chk_t *c)
 {
     char dir[MAX_PATH], tgt[48], why[200];
+    gr_target_t ltgt;
     int  i, nrules = 0, ok = 0, wrong = 0, absent = 0, kind = GR_TK_NONE;
+    int  tcap_w = 0, tcap_h = 0;
     int  engine_cap = 0;
     const char *mech;
     const gr_incap_t *inc = gr_incapable_for(title);
@@ -1579,22 +1639,21 @@ static void gr_verify_title(const char *root, const char *title,
     why[0] = 0;
     res.w = res.h = 0;
 
+    /* THE TARGET IS RE-DECIDED PER TITLE, under exactly the ceilings its own
+     * writer uses - otherwise VERIFY reports a resolution nothing asks for.
+     * A launcher -cap counts only for a launcher title: gameres_apply_title()
+     * has no launcher to read, so folding one in here would make VERIFY
+     * disagree with APPLY on every config title that also ships a capped .bat.
+     * The box-wide ResCap and the title's own apply to both. */
+    gr_title_cap_read(title, &tcap_w, &tcap_h);
+    t = gr_target_for(title, nrules ? 0 : lr.cap_w, nrules ? 0 : lr.cap_h, &ltgt);
+
     if (nrules) {
         kind = gr_rules_kind(title);
         res  = gr_kind_res(kind, t);
     } else if (lr.with) {
         kind = lr.kind;
-        if (lr.cap_w && lr.cap_h) {
-            /* FLEETRES.EXE re-decides with the launcher's ceiling */
-            gr_target_t lt;
-            int cw, ch;
-            gr_launch_cap(lr.cap_w, lr.cap_h, g_gr.cap_w, g_gr.cap_h, &cw, &ch);
-            gr_decide(&g_gr.gp, &g_gr.modes, g_gr.reg_w, g_gr.reg_h,
-                      g_gr.reg_hz, g_gr.live_bpp, cw, ch, &lt);
-            res = gr_kind_res(kind, &lt);
-        } else {
-            res = gr_kind_res(kind, t);
-        }
+        res  = gr_kind_res(kind, t);
     }
     if (kind == GR_TK_DOS)
         _snprintf(tgt, sizeof(tgt) - 1, "dosbox:%s", t->lcd ? "desktop" : "original");
@@ -1612,7 +1671,13 @@ static void gr_verify_title(const char *root, const char *title,
         lstrcpynA(why, gr_kind_cap_reason(kind), sizeof(why));
     } else if (kind != GR_TK_NONE && (res.w != t->w || res.h != t->h)) {
         engine_cap = 1;
-        if (!nrules && lr.cap_w)
+        if (tcap_w)
+            _snprintf(why, sizeof(why) - 1,
+                      "this box caps %s at %dx%d (ResCap\\%s)%s%s",
+                      title, tcap_w, tcap_h, title,
+                      kind != GR_TK_WIDE ? "; " : "",
+                      kind != GR_TK_WIDE ? gr_kind_cap_reason(kind) : "");
+        else if (!nrules && lr.cap_w)
             _snprintf(why, sizeof(why) - 1, "launcher %s caps FLEETRES at %dx%d%s%s",
                       lr.via, lr.cap_w, lr.cap_h,
                       kind != GR_TK_WIDE ? "; " : "",
@@ -1643,6 +1708,12 @@ static void gr_verify_title(const char *root, const char *title,
         json_kv_str(j, "kind", gr_kind_name(kind));
         json_kv_str(j, "target", tgt[0] ? tgt : NULL);
         json_kv_bool(j, "engine_cap", engine_cap);
+        if (tcap_w) {
+            char tc[32];
+            _snprintf(tc, sizeof(tc) - 1, "%dx%d", tcap_w, tcap_h);
+            tc[sizeof(tc) - 1] = 0;
+            json_kv_str(j, "title_cap", tc);
+        }
         if (engine_cap) json_kv_str(j, "cap_reason", why);
         json_kv_int(j, "launchers_with_fleetres", lr.with);
         json_key(j, "launchers_without");

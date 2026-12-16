@@ -1362,3 +1362,55 @@ def test_won_halflife_is_capped_at_1280x960():
     assert "if %FR_W43% GTR" not in body
     for pb in t["post"]:
         assert pb["before"] == 'start "" hl.exe'
+
+# ---------------------------------------------------------------------------
+# 7. DOOM 3's own Video menu, and the per-box per-title ceiling (1.105.0)
+# ---------------------------------------------------------------------------
+
+def test_fleetres_bat_declares_and_defaults_fr_d3mode():
+    """Every FR_* the launchers consume is cleared at the top of the block (a
+    leaked value from the parent environment is a resolution nobody chose) and
+    defaulted at the bottom (a box whose FLEETRES.EXE is missing still has to
+    start its games). -1 is the safe default precisely because it is never
+    wrong about pixels - only about what the menu then claims."""
+    assert '\nset FR_D3MODE=\n' in sf.FLEETRES_BAT, 'FR_D3MODE is not cleared'
+    assert 'if not defined FR_D3MODE set FR_D3MODE=-1' in sf.FLEETRES_BAT
+
+
+def test_fleetres_emits_fr_d3mode_from_the_shared_header():
+    """The selector lives in agent/shared/gameres.h so the agent, FLEETRES.EXE
+    and the native test all run the SAME one - the mirror rule this file exists
+    to enforce for the refresh rate."""
+    src = open(FLEETRES_C, encoding='latin1').read()
+    assert 'FR_D3MODE' in src, 'FLEETRES.EXE does not emit FR_D3MODE'
+    assert 'gr_d3_mode_for(tgt_w, tgt_h)' in src, (
+        'FR_D3MODE is not coming from the shared header - a second copy of a '
+        'mode table is how id Tech 2 and 3 came to disagree at index 8')
+
+
+def test_fleetres_reads_the_per_title_cap_from_the_registry_not_the_tree():
+    """A ceiling in the STAGED tree is one answer for eight machines, which is
+    the defect the whole of FLEETRES exists to remove. The per-title ceiling is
+    therefore per box and in the registry, exactly like ResCapW/ResCapH, and the
+    title it keys on is the tree's own folder name so no launcher has to pass
+    it (FLEETRES.BAT forwards only %1 %2 %3, and -cap already uses them)."""
+    src = open(FLEETRES_C, encoding='latin1').read()
+    assert 'title_cap_read' in src and 'GR_RESCAP_SUBKEY' in src
+    assert 'GetModuleFileNameA' in src, (
+        'the title name must come from THIS EXE\'s path, not the CWD - a '
+        'launcher that cd\'s first would otherwise name the wrong title')
+    assert 'gr_title_cap(cap_w, cap_h, ov_w, ov_h, tc_w, tc_h' in src, (
+        'the three ceilings are not folded by the agent\'s own function, so '
+        'GAMERES VERIFY could report a target the launcher does not use')
+
+
+def test_no_staged_launcher_caps_doom3():
+    """The per-box ceiling must not be "fixed" by capping the staged tree
+    instead: DOOM 3 runs at 2560x1440 on .252 and at 1920x1080 on the 1080p
+    boxes, and a -cap in the library would take that away from all of them.
+    .171 gets its 800x600 from the registry, per box and per title."""
+    for name, (exe, extra) in sf.TITLES['Doom3']['new'].items():
+        text = sf.NEW_DOOM3.format(title='t', exe=exe, block=sf.CALL,
+                                   args=sf.doom3_args(extra or ''))
+        assert '-cap' not in text, '%s caps FLEETRES in the staged tree' % name
+        assert sf.MARK in text, '%s does not call FLEETRES.BAT' % name

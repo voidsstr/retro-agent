@@ -98,7 +98,12 @@ def test_doom3_args_use_the_idtech4_cvar_names():
     id Tech 3's lower-case r_customwidth is a DIFFERENT cvar name and setting it
     here is a silent no-op — the engine takes its default and renders small."""
     a = sf.doom3_args()
-    assert '+set r_mode -1' in a
+    # r_mode is FR_D3MODE since 1.105.0, not a hardcoded -1: the hardcode is why
+    # the game reported a resolution it was not rendering at in its own Video
+    # menu (.171, 2026-12-15). FR_D3MODE is a table index where the box's target
+    # is one, and -1 - the same custom mode as before - where it is not.
+    assert '+set r_mode %FR_D3MODE%' in a
+    assert '+set r_mode -1' not in a
     assert '+set r_customWidth %FR_W%' in a
     assert '+set r_customHeight %FR_H%' in a
     assert '+set r_aspectRatio %FR_D3AR%' in a
