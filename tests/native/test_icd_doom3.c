@@ -93,7 +93,13 @@ TEST(the_switches_read_their_words_and_default_otherwise)
    CHECK_EQ_I(fxcm_mode(NULL, &k), FXCM_SKIP);       CHECK_EQ_I(k, 1);
    CHECK_EQ_I(fxcm_mode("stub", &k), FXCM_SKIP);     CHECK_EQ_I(k, 1);
    CHECK_EQ_I(fxcm_mode("off", &k), FXCM_OFF);       CHECK_EQ_I(k, 1);
+#ifdef FXCM_FACE
+   /* 0.1.94: skies and reflections face by face (test_icd_cubeface.c) */
+   CHECK_EQ_I(fxcm_mode("face", &k), FXCM_FACE);     CHECK_EQ_I(k, 1);
+   CHECK_EQ_I(fxcm_mode("paraboloid", &k), FXCM_SKIP); CHECK_EQ_I(k, 0);
+#else
    CHECK_EQ_I(fxcm_mode("face", &k), FXCM_SKIP);     CHECK_EQ_I(k, 0);
+#endif
    /* RETROGL_STENCIL2S / RETROGL_ZBIAS: default on */
    CHECK_EQ_I(fxdm_onoff(NULL, &k), FXDM_ON);        CHECK_EQ_I(k, 1);
    CHECK_EQ_I(fxdm_onoff("1", &k), FXDM_ON);         CHECK_EQ_I(k, 1);

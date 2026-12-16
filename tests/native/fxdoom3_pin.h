@@ -61,6 +61,17 @@
  *                          any other way (skies, reflections) is dropped
  *                          before T&L - 0.1.92 drew those untextured or not
  *                          at all, and never with the cube.
+ *                        "face" = [0.1.94] as "skip" for the DOT3 lookups,
+ *                          and every face is ALSO stored as a hidden 2D
+ *                          texture (each level, the internal format the game
+ *                          asked for - compressed when it asked) that
+ *                          reaches texture memory at its first face draw; a
+ *                          draw sampling a cube map any other way is drawn
+ *                          on the card face by face (fxcube.h: each triangle
+ *                          on its directions' face with projective
+ *                          coordinates, split along the face boundaries when
+ *                          its directions disagree). The DOT3 pattern is
+ *                          decided first and is unchanged.
  *                        "0" / "off" = not advertised.
  *   RETROGL_STENCIL2S  GL_EXT_stencil_two_side (hardware stencil only):
  *                        unset / "1" / "on" = advertised; a two-sided draw is
@@ -109,6 +120,7 @@
 /* RETROGL_CUBEMAP */
 #define FXCM_OFF     0
 #define FXCM_SKIP    1
+#define FXCM_FACE    2   /* [0.1.94] skies/reflections drawn face by face (fxcube.h) */
 /* RETROGL_STENCIL2S / RETROGL_ZBIAS */
 #define FXDM_OFF     0
 #define FXDM_ON      1
@@ -222,6 +234,8 @@ fxcm_mode(const char *e, int *known)
 
    if (fxdm_unset(e) || fxdm_word(e, "skip") || fxdm_word(e, "stub"))
       mode = FXCM_SKIP;
+   else if (fxdm_word(e, "face"))
+      mode = FXCM_FACE;
    else if (fxdm_word(e, "0") || fxdm_word(e, "off"))
       mode = FXCM_OFF;
    else

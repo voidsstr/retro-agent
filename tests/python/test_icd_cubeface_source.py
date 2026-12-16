@@ -1,0 +1,266 @@
+"""voodoo-cleanroom ICD 0.1.94: RETROGL_CUBEMAP=face (fork retro3dfx-gl, branch
+retro3dfx-094-cube: src/mesa/drivers/glide/fxcube.h + fxcube.c, hooks in
+fxdd.c, fxtris.c, fxvb.c, fxsetup.c, fxddtex.c, fxapi.c, fxcaps.h).
+
+0.1.93 dropped every draw that samples a cube map other than DOOM 3's DOT3 bump
+pattern (skies, reflections). "face" draws them on the card: each face is ALSO
+stored as a hidden 2D texture, and each triangle is drawn with its directions'
+face as a projective 2D texture, split along the face boundaries when they
+disagree, binned per face. tests/native/test_icd_cubeface.c proves the
+decisions (fxcube.h); this file ties them to the TRUE source in the fork
+clone: the pin, the switch word and its marker, the build list, the order of
+the classification (the DOT3 pattern first, unchanged), the fallback that
+becomes a counted drop, the render routing and its guards, the texture hooks
+and the lifetime of the hidden textures, the counters and their log line.
+Skips loudly when no fork clone carries fxcube.h.
+"""
+import re
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+CANDIDATES = (ROOT / "voodoo-cleanroom/build/retro3dfx-gl/src/mesa/drivers/glide",
+              Path("/home/voidsstr/development/retro-agent/voodoo-cleanroom/build/"
+                   "retro3dfx-gl/src/mesa/drivers/glide"))
+PIN = ROOT / "tests" / "native" / "fxcube_pin.h"
+
+
+def _glide_dir():
+    d = next((p for p in CANDIDATES if (p / "fxcube.h").is_file()), None)
+    if d is None:
+        pytest.skip("no retro3dfx-gl clone carrying fxcube.h (branch retro3dfx-094-cube) - "
+                    "the ICD 0.1.94 RETROGL_CUBEMAP=face source checks did NOT run")
+    return d
+
+
+def _read(name):
+    return (_glide_dir() / name).read_text(errors="replace")
+
+
+def _func_body(src, name):
+    m = re.search(r"\b%s\s*\([^;{]*\)\s*\{" % re.escape(name), src)
+    assert m, f"{name} not found"
+    i, depth = m.end(), 1
+    while depth:
+        depth += {"{": 1, "}": -1}.get(src[i], 0)
+        i += 1
+    return src[m.start():i]
+
+
+def _code(src):
+    """src without comments: a call named only in a comment is not a call"""
+    src = re.sub(r"/\*.*?\*/", "", src, flags=re.S)
+    return re.sub(r"//[^\n]*", "", src)
+
+
+def _strings(src):
+    return re.findall(r'"((?:[^"\\\n]|\\.)*)"', _code(src))
+
+
+def test_the_pin_is_the_fork_header_byte_for_byte():
+    d = _glide_dir()
+    assert PIN.read_bytes() == (d / "fxcube.h").read_bytes(), \
+        "tests/native/fxcube_pin.h differs from the fork's fxcube.h - copy it again"
+
+
+def test_face_is_a_word_of_the_switch_and_skip_stays_the_default():
+    d3 = _read("fxdoom3.h")
+    parser = _func_body(d3, "fxcm_mode")
+    assert 'fxdm_word(e, "face")' in parser and "mode = FXCM_FACE;" in parser
+    assert re.search(r"int mode = FXCM_SKIP, k = 1;", parser), "the default is skip"
+    assert re.search(r"#define FXCM_FACE\s+2\b", d3)
+    caps = _strings(_read("fxcaps.h"))
+    assert "RETROGL_CAP:RETROGL_CUBEMAP=face" in caps
+    assert "RETROGL_DEFAULT:RETROGL_CUBEMAP=skip" in caps
+    assert "RETROGL_DEFAULT:RETROGL_CUBEMAP=face" not in caps
+
+
+def test_the_caps_log_line_holds_the_whole_table():
+    """The caps line at context creation joined the table into a 1024-byte
+    buffer and stopped when it was full: 0.1.93's table is 1,257 bytes, so the
+    tail of it never reached C:\\retrogl.log."""
+    caps = [s for s in _strings(_read("fxcaps.h")) if s.startswith("RETROGL_")]
+    joined = len(" ".join(caps))
+    m = re.search(r"char caps\[(\d+)\];", _read("fxapi.c"))
+    assert m, "the caps buffer moved"
+    assert joined + 2 < int(m.group(1)), f"caps table {joined} bytes, buffer {m.group(1)}"
+
+
+def test_fxcube_c_is_built():
+    mk = (_glide_dir().parents[1] / "Makefile.mgw").read_text(errors="replace")
+    fx = mk[mk.index("ifeq ($(FX),1)\nDRIVER_SOURCES"):]
+    fx = fx[:fx.index("else")]
+    assert "drivers/glide/fxcube.c" in fx, "fxcube.c is not in the FX driver sources"
+
+
+def test_the_dot3_pattern_is_decided_first_and_face_only_after_it():
+    cl = _code(_func_body(_read("fxdd.c"), "fxd3_classify"))
+    dot3 = cl.index("return FXD3S_DOT3;")
+    face = cl.index("fxcm_mode_cur == FXCM_FACE")
+    assert dot3 < cl.index("return FXD3S_DOT3V;") < face, "the DOT3 pattern must stay first"
+    blk = cl[face:]
+    for need in ("fxcf_cube_unit(", "!fxMesa->s2split", "!NEED_SECONDARY_COLOR(ctx)",
+                 "fxcfReady(ctx", "return FXD3S_CUBE;", "FXD3_WHY_CF_NOTREADY"):
+        assert need in blk, need
+    assert blk.index("fxcfReady(ctx") < blk.index("return FXD3S_CUBE;")
+    # skip mode (the default) keeps 0.1.93's answer: why 3
+    assert cl.rstrip().endswith("*why = 3;\n   return FXD3S_SKIP;\n}") or \
+        re.search(r"\*why = 3;\s*return FXD3S_SKIP;\s*\}\s*$", cl)
+
+
+def test_only_the_face_draws_cube_unit_escapes_the_texture_map_fallback():
+    chk = _code(_func_body(_read("fxdd.c"), "fx_check_IsInHardware"))
+    assert re.search(r"!\(fxMesa->d3state == FXD3S_CUBE && fxMesa->cfUnit == 0\)", chk)
+    assert re.search(r"!\(fxMesa->d3state == FXD3S_CUBE && fxMesa->cfUnit == 1\)", chk)
+    # both exceptions guard the FX_FALLBACK_TEXTURE_MAP returns they relax
+    for unit in ("0", "1"):
+        i = chk.index(f"fxMesa->cfUnit == {unit})")
+        assert chk.index("return FX_FALLBACK_TEXTURE_MAP;", i) - i < 200
+
+
+def test_a_face_draw_needing_software_is_dropped_never_sent_there():
+    ck = _code(_func_body(_read("fxtris.c"), "fxCheckIsInHardware"))
+    conv = ck.index("fxMesa->d3state == FXD3S_CUBE")
+    assert ck.index("fx_check_IsInHardware( ctx )") < conv < ck.index("fxMesa->fallback = newfallback;")
+    blk = ck[conv:ck.index("fxMesa->fallback = newfallback;")]
+    assert "fxMesa->d3state = FXD3S_SKIP;" in blk and "FXD3_WHY_CF_SOFT" in blk
+    assert "newfallback = 0;" in blk
+
+
+def test_render_routing_and_its_drop_come_before_tnl():
+    tris = _read("fxtris.c")
+    crs = _code(_func_body(tris, "fxDDChooseRenderState"))
+    cube = crs.index("fxMesa->d3state == FXD3S_CUBE")
+    assert crs.index("fxSetupZBias(") < cube, "the depth bias decides the offset flag first"
+    assert cube < crs.index("tnl->Driver.Render.Points = rast_tab")
+    blk = crs[cube:crs.index("tnl->Driver.Render.Points = rast_tab")]
+    assert "fxMesa->cfRasterOK = !(flags & (TRI_FALLBACK | ANY_RASTER_FLAGS));" in blk
+    assert "fxcfInstallRender(ctx);" in blk and "fxMesa->render_index = FX_CUBE_BIT;" in blk
+    run = _code(_func_body(tris, "fxRunPipeline"))
+    drop = run.index("!fxMesa->cfRasterOK")
+    assert drop < run.index("_tnl_run_pipeline"), "the drop must come before T&L"
+    assert "fxcf_noraster++" in run[drop:drop + 120]
+    for why, ctr in (("FXD3_WHY_CF_NOTREADY", "fxcf_notready++"), ("FXD3_WHY_CF_SOFT", "fxcf_soft++")):
+        i = run.index(why)
+        assert ctr in run[i:i + 80], why
+    fin = _code(_func_body(tris, "fxRenderFinish"))
+    assert fin.index("fxcfRenderFinish( ctx )") < fin.index("_swrast_flush( ctx )")
+    assert "FX_CUBE_BIT" in fin
+    inst = _code(_func_body(_read("fxcube.c"), "fxcfInstallRender"))
+    for hook in ("Triangle", "Quad", "ClippedPolygon", "Points", "Line", "ClippedLine"):
+        assert f"tnl->Driver.Render.{hook} = fxcf_" in inst, hook
+    assert "_tnl_render_tab_verts" in inst and "_tnl_render_tab_elts" in inst
+
+
+def test_the_render_start_wraps_the_interp_the_projective_switch_left():
+    start = _code(_func_body(_read("fxvb.c"), "fxCheckTexSizes"))
+    i = start.index("fxcfRenderStart(ctx)")
+    assert start.rindex("tnl->Driver.Render.Interp = setup_tab") < i, \
+        "the binner must wrap the interp AFTER the PTEX switch replaced it"
+    assert "FX_CUBE_BIT" in start[start.rindex("if", 0, i):i]
+    cube = _read("fxcube.c")
+    rs = _code(_func_body(cube, "fxcfRenderStart"))
+    assert "fxcf.next = tnl->Driver.Render.Interp;" in rs
+    assert "tnl->Driver.Render.Interp = fxcf_interp;" in rs
+    assert rs.index("fxcf.next = tnl->Driver.Render.Interp;") < rs.index(
+        "tnl->Driver.Render.Interp = fxcf_interp;")
+    rf = _code(_func_body(cube, "fxcfRenderFinish"))
+    assert "tnl->Driver.Render.Interp = fxcf.next;" in rf
+    assert "fxMesa->new_state |= FX_NEW_TEXTURING;" in rf, \
+        "the chip holds the last face: the next draw must set its textures up"
+    assert "fxcf_depth_restore(fxMesa)" in rf
+
+
+def test_each_face_is_set_up_through_the_ordinary_path():
+    setup = _read("fxsetup.c")
+    st = _code(_func_body(setup, "fxSetupTexture_NoLock"))
+    assert re.search(r"if \(fxMesa->d3state == FXD3S_CUBE && !fxMesa->cfFaceSetup\)\s*return;", st)
+    assert st.index("FXD3S_CUBE") < st.index("fxMesa->HaveCmbExt")
+    face = _code(_func_body(setup, "fxSetupTextureFace"))
+    for need in ("u->_Current = face;", "u->_ReallyEnabled = TEXTURE_2D_BIT;",
+                 "fxMesa->cfFaceSetup = GL_TRUE;", "fxSetupTexture_NoLock(ctx);",
+                 "fxMesa->cfFaceSetup = GL_FALSE;", "u->_Current = cur;",
+                 "u->_ReallyEnabled = enabled;"):
+        assert need in face, need
+    assert face.index("fxMesa->cfFaceSetup = GL_TRUE;") < face.index("fxSetupTexture_NoLock(ctx);") \
+        < face.index("fxMesa->cfFaceSetup = GL_FALSE;") < face.index("u->_Current = cur;")
+    flush = _code(_func_body(_read("fxcube.c"), "fxcf_flush"))
+    assert flush.index("fxSetupTextureFace(") < flush.index("grDrawVertexArrayContiguous(")
+    assert "FX_grHints(GR_HINT_STWHINT, FXCF_HINT)" in flush
+    assert "ti->sScale" in flush and "ti->tScale" in flush
+
+
+def test_the_faces_are_stored_after_0_1_93s_copy_and_only_in_face_mode():
+    tex = _read("fxddtex.c")
+    ti = _code(_func_body(tex, "fxDDTexImage2D"))
+    blk = ti[ti.index("if (fxcm_is_face(target))"):]
+    blk = blk[:blk.index("return;")]
+    assert blk.index("fxcmStoreFace(") < blk.index("fxcm_mode_cur == FXCM_FACE") \
+        < blk.index("fxcfTexImage("), "the DOT3 copy first, then the hidden face, in face mode"
+    sub = _code(_func_body(tex, "fxDDTexSubImage2D"))
+    assert re.search(r"fxcm_mode_cur == FXCM_FACE && pixels\)\s*fxcfTexSubImage\(", sub)
+    cti = _code(_func_body(tex, "fxDDCompressedTexImage2D"))
+    assert re.search(r"fxcm_mode_cur == FXCM_FACE\)\s*fxcfCompressedTexImage\(", cti)
+    cts = _code(_func_body(tex, "fxDDCompressedTexSubImage2D"))
+    assert re.search(r"fxcm_mode_cur == FXCM_FACE\)\s*fxcfCompressedTexSubImage\(", cts)
+    dl = _code(_func_body(tex, "fxDDTexDel"))
+    assert dl.index("fxcfCubeDeleted(ctx, tObj)") < dl.index("if (!ti)"), \
+        "a cube has no driver data: its faces must go before the early return"
+    assert "tObj->Target == GL_TEXTURE_CUBE_MAP_ARB" in dl
+
+
+def test_the_hidden_textures_live_on_the_eviction_list_and_die_with_the_context():
+    cube = _read("fxcube.c")
+    mk = _code(_func_body(cube, "fxcf_face_obj"))
+    assert "_mesa_new_texture_object(ctx, 0, GL_TEXTURE_2D)" in mk, "name 0: never in the name table"
+    assert "_mesa_save_texture_object(ctx, fo);" in mk, "the texture manager evicts from that list"
+    fr = _code(_func_body(cube, "fxcf_free_face"))
+    assert fr.index("_mesa_remove_texture_object(ctx, fo);") < fr.index("fxDDTexDel(ctx, fo);")
+    img = _code(_func_body(cube, "fxcfTexImage"))
+    assert img.index("fxst_eager = 0;") < img.index("fxDDTexImage2D(") < img.index("fxst_eager = eager;")
+    dd = _read("fxdd.c")
+    destroy = _code(_func_body(dd, "fxDDDestroyFxMesaContext"))
+    assert destroy.index("fxcfFreeAll(fxMesa->glCtx);") < destroy.index("_tnl_DestroyContext")
+    api = _code(_func_body(_read("fxapi.c"), "fxMesaDestroyContext"))
+    assert api.index("fxDDDestroyFxMesaContext(fxMesa);") < api.index("_mesa_destroy_context("), \
+        "the hidden faces must go while Mesa's shared texture list is whole"
+
+
+def test_the_binner_uses_the_tested_decisions():
+    cube = _code(_read("fxcube.c"))
+    for fn in ("fxcf_face(", "fxcf_coords(", "fxcf_reject(", "fxcf_clip(",
+               "fxcf_order_free(", "fxcf_relax("):
+        assert fn in cube, fn
+    tri = _code(_func_body(_read("fxcube.c"), "fxcf_tri"))
+    # the fast path (one face) before the split, the split binned as key 2f+1
+    assert tri.index("fxcf_room(ctx, f * 2, 3)") < tri.index("fxcf_split++")
+    assert "fxcf_room(ctx, face * 2 + 1, 3)" in tri
+    assert "rank[0] = e0;" in tri, "the canonical edge order is the element index"
+    quad = _code(_func_body(_read("fxcube.c"), "fxcf_quad"))
+    assert "fxcf_tri(ctx, e3, e0, e1);" in quad and "fxcf_tri(ctx, e3, e1, e2);" in quad, \
+        "a quad as the fx path draws it (fan v3, v0, v1, v2): the depth pass's own triangles"
+
+
+def test_the_counters_reach_the_totals_line_and_the_mode_its_log_line():
+    cube = _code(_read("fxcube.c"))
+    for ctr in ("fxcf_draws++", "fxcf_split++", "fxcf_switches++", "fxcf_tris++",
+                "fxcf_pieces++", "fxcf_relaxed++", "fxcf_levels++", "fxcf_prims"):
+        assert ctr in cube, ctr
+    api = _read("fxapi.c")
+    tot = api[api.index("cubeface totals"):]
+    tot = tot[:tot.index(");")]
+    for ctr in ("fxcf_draws", "fxcf_split", "fxcf_switches", "fxcf_notready", "fxcf_noraster",
+                "fxcf_soft", "fxcf_prims", "fxcf_lost", "fxcf_stale"):
+        assert ctr in tot, ctr
+    assert re.search(r'fxcm_mode_cur == FXCM_FACE \? "face"', api), \
+        "the context-creation line must name the mode"
+
+
+def test_the_dot3_path_is_untouched():
+    setup = _code(_read("fxsetup.c"))
+    for fn in ("fxd3PaletteForDraw", "fxd3_palette_for_setup", "fxcm_sample", "fxcm_kind",
+               "fxd3_download"):
+        assert "fxcf" not in _func_body(setup, fn), fn
+    store = _code(_func_body(_read("fxddtex.c"), "fxcmStoreFace"))
+    assert "fxcf" not in store
