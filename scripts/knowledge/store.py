@@ -969,6 +969,49 @@ class Store:
         params.append(int(limit))
         return [self._doc_dict(r) for r in self._conn().execute(sql, params)]
 
+    def newest_turn(self, key: str) -> dict | None:
+        """The key's newest chat turn (by ts; a turn of unknown time counts as
+        oldest), as doc(ref, unfiltered=True) returns it - /forget last."""
+        with self._read() as c:
+            row = c.execute(f"SELECT d.id, {_DOC_COLS} FROM docs d WHERE d.source = 'chat' AND d.key = ?"
+                            " ORDER BY d.ts IS NULL, d.ts DESC, d.id DESC LIMIT 1", (key,)).fetchone()
+            return None if row is None else self._full_doc(c, row)
+
+    def chat_activity(self) -> list[dict]:
+        """Per chat key with timed turns: {"key", "n", "last_ts"} (digests)."""
+        rows = self._conn().execute(
+            "SELECT key, count(*), max(ts) FROM docs WHERE source = 'chat' AND key IS NOT NULL"
+            " AND ts IS NOT NULL GROUP BY key").fetchall()
+        return [{"key": r[0], "n": int(r[1]), "last_ts": float(r[2])} for r in rows]
+
+    def count_turns_after(self, key: str, after_ts: float) -> int:
+        """How many timed chat turns of the key have ts > after_ts."""
+        row = self._conn().execute("SELECT count(*) FROM docs WHERE source = 'chat' AND key = ?"
+                                   " AND ts IS NOT NULL AND ts > ?", (key, float(after_ts))).fetchone()
+        return int(row[0])
+
+    def turns_after(self, key: str, after_ts: float, limit: int = 200) -> list[dict]:
+        """The key's timed chat turns with ts > after_ts, oldest first, as
+        doc(ref, unfiltered=True) returns them."""
+        with self._read() as c:
+            rows = c.execute(f"SELECT d.id, {_DOC_COLS} FROM docs d WHERE d.source = 'chat' AND d.key = ?"
+                             " AND d.ts IS NOT NULL AND d.ts > ? ORDER BY d.ts, d.id LIMIT ?",
+                             (key, float(after_ts), int(limit))).fetchall()
+            return [self._full_doc(c, r) for r in rows]
+
+    def last_session_end(self, key: str) -> float:
+        """ts of the key's newest session_end of any kind, else 0.0."""
+        row = self._conn().execute("SELECT max(ts) FROM sessions WHERE key = ?", (key,)).fetchone()
+        return float(row[0]) if row and row[0] is not None else 0.0
+
+    def meta_values(self, field: str, key: str) -> list:
+        """The distinct non-null meta[field] values of a key's docs (a key purge
+        collects its Claude session ids before the docs go)."""
+        rows = self._conn().execute("SELECT DISTINCT json_extract(meta, ?) FROM docs WHERE key = ?"
+                                    " AND json_extract(meta, ?) IS NOT NULL",
+                                    (_json_path(field), key, _json_path(field))).fetchall()
+        return [r[0] for r in rows]
+
     def _filter_sql(self, *, audience, caller_key, sources, inject_only, parts,
                     exclude_key, exclude_since, exclude_refs) -> tuple[str, list]:
         audience = "admin" if audience == "admin" else "all"

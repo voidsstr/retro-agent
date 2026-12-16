@@ -29,16 +29,19 @@ _LEADING_BTW_RE = re.compile(r"^\s*/btw\s+", re.I)
 _WS_RE = re.compile(r"\s+")
 
 
+def strip_blocks(text: str | None) -> str:
+    """The hand-over recap and every SHARED MEMORY block removed - strip_injected
+    without the '/btw ' step, for a caller that must still see the command."""
+    if not text:
+        return ""
+    return _SHARED_RE.sub("", _RECAP_RE.sub("", text)).strip()
+
+
 def strip_injected(text: str | None) -> str:
     """Remove what the brain injected into a prompt or answer: the hand-over
     recap, every SHARED MEMORY block, and a leading '/btw '. What remains is
     what the person (or the model) actually wrote."""
-    if not text:
-        return ""
-    out = _RECAP_RE.sub("", text)
-    out = _SHARED_RE.sub("", out)
-    out = _LEADING_BTW_RE.sub("", out, count=1)
-    return out.strip()
+    return _LEADING_BTW_RE.sub("", strip_blocks(text), count=1).strip()
 
 
 def normalize_prompt(text: str | None) -> str:
