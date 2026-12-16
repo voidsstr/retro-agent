@@ -51,6 +51,13 @@
  *   hwc                    any driver: the Glide HWCEXT handshake + mapping
  *                          validation exactly as our Glide checks it
  *   hwcregs                any driver: IO registers + CRTC through the mapping
+ *   aafilter               any driver: every chip's overlay scaler, read through
+ *                          the mappings Glide uses (GETLINEARADDR + GET_SLAVE_REGS)
+ *                          WHILE a game runs, decoded (include/vcr_aafilter.h):
+ *                          is the AA resolve filter of our Glide's
+ *                          FX_GLIDE_AA_FILTER on, on which chips, at which phase -
+ *                          the proof no screenshot can give (it acts at scan-out).
+ *                          Plus each chip's cfgVideoCtrl0 (our driver). Reads only
  *   golden W H BPP HZ      any driver: setmode, then hwcregs (paced, held)
  *   gdi                    any driver: GDI draw + read-back pattern test
  *   modetest W H BPP HZ    switch + GDI test + registers in ONE process (a
@@ -191,6 +198,7 @@
 #include "vcr_sliaa.h"          /* `sliaa`: parser, the at-the-box gate, Glide's request */
 #include "vcr_clock.h"          /* `clock`: decode the pllCtrl1 words */
 #include "vcr_fifoguard.h"      /* `fifo`: VCR_FG_*, VCR_PROC_*, the window and status bits */
+#include "vcr_aafilter.h"       /* `aafilter`: decode a chip's overlay scaler */
 
 static HDC g_dc;
 
@@ -1574,6 +1582,85 @@ static int cmd_hwcregs(const char *tag)
     return 0;
 }
 
+/* `aafilter`: the overlay scaler of every chip, read while a game runs. The
+ * master's register page through GETLINEARADDR (hwc_open), each slave's
+ * through GET_SLAVE_REGS - the same 4 KB pages our Glide's FX_GLIDE_AA_FILTER
+ * writes through. Reads only; the mapping is released before the exit
+ * (UNMAP). cfgVideoCtrl0 (our driver's PCI read, no AllowPoke) shows each
+ * chip's place in the merge: a feeder carries ENHANCED_VIDEO_SLV and PIPE. */
+static int cmd_aafilter(void)
+{
+    hwc_state st;
+    vcr_hwc_req rq;
+    vcr_hwc_res rs;
+    ULONG c, base[4], resolve = 0;
+    int n;
+
+    if (!hwc_open(&st, 0))
+        return fail("aafilter", "HWCEXT mapping refused");
+    if (st.nchips < 1 || st.nchips > 4)
+        st.nchips = 1;
+    memset(base, 0, sizeof base);
+    base[0] = st.base0;
+    for (c = 1; c < st.nchips; c++) {
+        memset(&rq, 0, sizeof rq);
+        memset(&rs, 0, sizeof rs);
+        rq.opt.slaveReg.DeviceId = c;
+        n = hwc(VCR_HWC_GET_SLAVE_REGS, &rq, &rs);
+        if (n > 0 && rs.resStatus == 1)
+            base[c] = rs.opt.slaveReg.Regs[0];
+    }
+    printf("{\"cmd\":\"aafilter\",\"ok\":true,\"chips\":%lu,\"chip\":[", st.nchips);
+    for (c = 0; c < st.nchips; c++) {
+        volatile UCHAR *b = (volatile UCHAR *)(ULONG_PTR)base[c];
+        vcr_pci_op op;
+        vcr_aaf_chip a;
+        ULONG cfg, size, dudx, dudxofs, dvdy, dvdyofs, thold, stride, vc0 = 0;
+        int have_vc0;
+        if (c)
+            printf(",");
+        if (!b) {
+            printf("{\"chip\":%lu,\"mapped\":false}", c);
+            continue;
+        }
+        cfg = *(volatile ULONG *)(b + VCR_R_VIDPROCCFG);
+        size = *(volatile ULONG *)(b + VCR_R_VIDSCREENSIZE);
+        dudx = *(volatile ULONG *)(b + VCR_R_VIDOVERLAYDUDX);
+        dudxofs = *(volatile ULONG *)(b + VCR_R_VIDOVERLAYDUDXOFFSETSRCWIDTH);
+        dvdy = *(volatile ULONG *)(b + VCR_R_VIDOVERLAYDVDY);
+        dvdyofs = *(volatile ULONG *)(b + VCR_R_VIDOVERLAYDVDYOFFSET);
+        thold = *(volatile ULONG *)(b + VCR_R_VIDPIXELBUFTHOLD);
+        stride = *(volatile ULONG *)(b + VCR_R_VIDDESKTOPOVERLAYSTRIDE);
+        memset(&op, 0, sizeof op);
+        op.target = c;
+        op.offset = VCR_CFG_VIDEOCTRL0;
+        op.size = 4;
+        have_vc0 = esc(VCR_ESC_PCI, &op, sizeof op, &op, sizeof op) > 0;
+        if (have_vc0)
+            vc0 = op.value;
+        vcr_aaf_decode(cfg, size, dudx, dudxofs, dvdy, dvdyofs, &a);
+        if (a.kind == VCR_AAF_RESOLVE)
+            resolve |= 1u << c;
+        printf("{\"chip\":%lu,\"mapped\":true,\"state\":\"%s\",\"filter\":\"%s\","
+               "\"hscale\":%u,\"vscale\":%u,\"step_x\":\"%05x\",\"step_y\":\"%05x\","
+               "\"phase_x\":\"%05x\",\"phase_y\":\"%05x\",\"screen\":\"%ux%u\",\"video2x\":%u,"
+               "\"processor\":%u,\"vidProcCfg\":\"%08lx\",\"vidOverlayDudx\":\"%08lx\","
+               "\"vidOverlayDudxOffsetSrcWidth\":\"%08lx\",\"vidOverlayDvdy\":\"%08lx\","
+               "\"vidOverlayDvdyOffset\":\"%08lx\",\"vidPixelBufThold\":\"%08lx\","
+               "\"vidDesktopOverlayStride\":\"%08lx\",\"cfgVideoCtrl0\":",
+               c, vcr_aaf_kind_name(a.kind), vcr_aaf_filter_name(a.filter), a.hscale, a.vscale,
+               a.stepx, a.stepy, a.phasex, a.phasey, a.width, a.height, a.video2x, a.processor,
+               cfg, dudx, dudxofs, dvdy, dvdyofs, thold, stride);
+        if (have_vc0)
+            printf("\"%08lx\"}", vc0);
+        else
+            printf("null}");
+    }
+    printf("],\"resolve_chips\":\"%lx\"}\n", resolve);
+    hwc_close();
+    return 0;
+}
+
 static int cmd_golden(DWORD w, DWORD h, DWORD bpp, DWORD hz)
 {
     char tag[64];
@@ -2459,6 +2546,8 @@ int main(int argc, char **argv)
         rc = cmd_sliaa(argc - 2, argv + 2);
     else if (!strcmp(cmd, "hwcregs"))
         rc = cmd_hwcregs(argc > 2 ? argv[2] : "current");
+    else if (!strcmp(cmd, "aafilter"))
+        rc = cmd_aafilter();
     else if (!strcmp(cmd, "golden") && argc > 5)
         rc = cmd_golden(atoi(argv[2]), atoi(argv[3]), atoi(argv[4]), atoi(argv[5]));
     else if (!strcmp(cmd, "ddraw") && argc > 4)
