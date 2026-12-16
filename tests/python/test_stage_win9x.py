@@ -436,6 +436,140 @@ def test_runner_refuses_a_launcher_that_fails_the_dialect_check(tmp_path):
         sw9.Runner(lib, writer=_Rec(), titles={"Quake1": bad}).run()
 
 
+# --- what a check reads from the NAS (2026-12-16) --------------------------------
+# test_the_share_is_what_the_generator_makes ran this generator in check mode,
+# which fetched every pinned payload - each disc image out of its source zip, the
+# WHOLE zip read for every member (eleven full reads of Midtown Madness's 585 MB
+# zip) - and then read the library's copy to compare. Every session's suite did
+# that on every run; with four sessions testing, the NAS stalled for all of them.
+
+def test_a_zip_member_is_read_without_reading_the_rest_of_the_zip(tmp_path, monkeypatch):
+    import builtins
+    d = tmp_path / "Files" / "Games"
+    d.mkdir(parents=True)
+    with zipfile.ZipFile(d / "Disc.zip", "w", zipfile.ZIP_STORED) as zf:
+        zf.writestr("Track 01.bin", b"\0" * (8 << 20))
+        zf.writestr("Track 02.bin", b"track two")
+    read = []
+
+    class Counting:
+        def __init__(self, fh):
+            self._fh = fh
+
+        def read(self, n=-1):
+            b = self._fh.read(n)
+            read.append(len(b))
+            return b
+
+        def __getattr__(self, name):
+            return getattr(self._fh, name)
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return self._fh.__exit__(*a)
+
+    real_open = io.open
+
+    def counting_open(file, mode="r", *a, **k):
+        fh = real_open(file, mode, *a, **k)
+        return Counting(fh) if str(file).endswith("Disc.zip") else fh
+
+    monkeypatch.setattr(io, "open", counting_open)          # zipfile opens with io.open
+    monkeypatch.setattr(builtins, "open", counting_open)    # the old code read it with open()
+    got = ls.fetch({"zip": "Files/Games/disc.zip", "member": "TRACK 02.BIN",
+                    "md5": ls.md5(b"track two")}, mnt=str(tmp_path))
+    assert got == b"track two"
+    assert 0 < sum(read) < (1 << 20), \
+        "read %d bytes of an 8 MB zip to take a 9-byte member" % sum(read)
+
+
+def test_md5_file_remembers_a_share_file_by_size_and_mtime(tmp_path, monkeypatch):
+    """Once per change, not once per run - the size+mtime trust GAMESYNC's resume
+    test places in this NAS. Off the share, and with LIBSOURCE_MD5_CACHE=0,
+    nothing is remembered."""
+    monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path / "cache"))
+    monkeypatch.delenv("LIBSOURCE_MD5_CACHE", raising=False)
+    share = tmp_path / "share"
+    share.mkdir()
+    f = share / "DISC.BIN"
+    f.write_bytes(b"one")
+    reads = []
+    real = ls._md5_stream
+    monkeypatch.setattr(ls, "_md5_stream", lambda p: reads.append(p) or real(p))
+
+    def md5():
+        return ls.md5_file(str(f), cache_under=str(share))
+
+    assert md5() == ls.md5(b"one") and len(reads) == 1
+    assert md5() == ls.md5(b"one") and len(reads) == 1, "an unchanged file is not read again"
+    st = f.stat()
+    f.write_bytes(b"two")                                   # the same size ...
+    os.utime(f, ns=(st.st_atime_ns, st.st_mtime_ns + 2_000_000_000))   # ... a new write time
+    assert md5() == ls.md5(b"two") and len(reads) == 2
+    f.write_bytes(b"three!")                                # a new size, the old time
+    os.utime(f, ns=(st.st_atime_ns, st.st_mtime_ns + 2_000_000_000))
+    assert md5() == ls.md5(b"three!") and len(reads) == 3
+    monkeypatch.setenv("LIBSOURCE_MD5_CACHE", "0")
+    assert md5() == ls.md5(b"three!") and len(reads) == 4, "LIBSOURCE_MD5_CACHE=0 reads it"
+    monkeypatch.delenv("LIBSOURCE_MD5_CACHE")
+    with open(ls.md5_cache_path()) as fh:
+        before = json.load(fh)
+    other = tmp_path / "local.bin"
+    other.write_bytes(b"x")
+    assert ls.md5_file(str(other), cache_under=str(share)) == ls.md5(b"x")
+    with open(ls.md5_cache_path()) as fh:
+        assert json.load(fh) == before, "a file off the share is never remembered"
+    assert ls.md5_file(str(share / "NOPE.BIN"), cache_under=str(share)) is None
+
+
+def test_a_check_reads_no_source_and_a_run_reads_only_what_is_stale(tmp_path, monkeypatch):
+    monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path / "cache"))
+    lib = tmp_path / "lib"
+    (lib / "T" / "_DISC").mkdir(parents=True)
+    good, stale = b"disc one", b"disc two"
+    (lib / "T" / "_DISC" / "ONE.BIN").write_bytes(good)
+    (lib / "T" / "_DISC" / "TWO.BIN").write_bytes(b"an older two")
+    spec = {"copies": {"_DISC/ONE.BIN": {"share": "x/one.bin", "md5": ls.md5(good)},
+                       "_DISC/TWO.BIN": {"share": "x/two.bin", "md5": ls.md5(stale)}}}
+    fetched = []
+
+    def fake_fetch(src, mnt=None, repo=None):
+        fetched.append(src["share"])
+        return {"x/one.bin": good, "x/two.bin": stale}[src["share"]]
+
+    monkeypatch.setattr(ls, "fetch", fake_fetch)
+    chk = sw9.Runner(str(lib), check=True, writer=_Rec(), titles={"T": spec}).run()
+    assert chk.problems == ["T/_DISC/TWO.BIN: not current"] and fetched == [], \
+        "a check compares with the pin and reads no source"
+    rec = _Rec()
+    r = sw9.Runner(str(lib), writer=rec, titles={"T": spec}).run()
+    assert fetched == ["x/two.bin"] and rec.order == ["TWO.BIN"] and r.current == 1
+    again = sw9.Runner(str(lib), check=True, writer=_Rec(), titles={"T": spec}).run()
+    assert again.problems == [] and fetched == ["x/two.bin"]
+
+
+def test_a_source_that_fails_its_pin_stops_the_title_before_any_write(tmp_path, monkeypatch):
+    """The sources are read lazily now - still all of them before the title's first
+    write, as when desired() read every one up front."""
+    (tmp_path / "T").mkdir()
+    spec = {"copies": {"A.BIN": {"share": "x/a", "md5": ls.md5(b"a")},
+                       "B.BIN": {"share": "x/b", "md5": ls.md5(b"b")}},
+            "files": {"NOTE.TXT": "new\n"}}
+
+    def fake_fetch(src, mnt=None, repo=None):
+        if src["share"] == "x/b":
+            raise ls.SourceError("x/b is not the pinned file")
+        return b"a"
+
+    monkeypatch.setattr(ls, "fetch", fake_fetch)
+    rec = _Rec()
+    with pytest.raises(ls.SourceError, match="not the pinned file"):
+        sw9.Runner(str(tmp_path), writer=rec, titles={"T": spec}).run()
+    assert rec.order == [], "nothing of a title is written while one of its sources is bad"
+
+
 @_share
 def test_the_share_is_what_the_generator_makes():
     r = sw9.Runner(LIB, check=True, writer=_Rec()).run()

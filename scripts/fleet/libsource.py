@@ -6,7 +6,14 @@ build imports, a copy of DOSBox for a second title) must not take "the file at
 that path" on trust: the share holds two byte-identical-sized builds of more
 than one exe (Doom 3's official 1.3 and a scene crack are both 5,832,704
 bytes), and a re-staged archive can change under a path. So every source names
-its md5, and fetch() refuses anything else. Nothing here writes anything.
+its md5, and fetch() refuses anything else. Nothing here writes the library;
+md5_file() keeps one local cache file (see there).
+
+A generator that only needs to know whether the library ALREADY holds a pinned
+file asks md5_file(path) == Pinned.md5 and never reads the source: a --check
+of the Win9x disc titles used to read every disc image twice, and each zip
+once per member (eleven full reads of Midtown Madness's 585 MB zip), on every
+run of the suite, in every session - enough to stall the NAS for everyone.
 
 Source specs (dicts):
 
@@ -25,6 +32,7 @@ Source specs (dicts):
 """
 import hashlib
 import io
+import json
 import os
 import shutil
 import subprocess
@@ -62,10 +70,9 @@ def md5(data):
     return hashlib.md5(data).hexdigest()
 
 
-def _zip_member(data, member):
-    """`member` of the zip in `data`; 'inner.zip/X' descends into a zip member."""
+def _zip_member_of(zf, member):
+    """`member` of the open zip `zf`; 'inner.zip/X' descends into a zip member."""
     parts = member.replace("\\", "/").split("/")
-    zf = zipfile.ZipFile(io.BytesIO(data))
     names = {i.filename.lower(): i for i in zf.infolist() if not i.is_dir()}
     # longest prefix that is a member: "CRACK/DESCENT2.EXE" or "crack.zip"
     for k in range(len(parts), 0, -1):
@@ -75,6 +82,19 @@ def _zip_member(data, member):
             rest = "/".join(parts[k:])
             return _zip_member(body, rest) if rest else body
     raise SourceError("zip has no member %r" % member)
+
+
+def _zip_member(data, member):
+    """`member` of the zip in `data` (a zip that is itself a member)."""
+    return _zip_member_of(zipfile.ZipFile(io.BytesIO(data)), member)
+
+
+def _zip_member_file(path, member):
+    """`member` of the zip at `path`, reading only that member: zipfile seeks to
+    it through the central directory. Reading the whole archive into memory
+    first cost a full read of the zip for EVERY member taken from it."""
+    with zipfile.ZipFile(path) as zf:
+        return _zip_member_of(zf, member)
 
 
 def _run7z(args):
@@ -125,8 +145,7 @@ def fetch(src, mnt=MNT, repo=REPO):
         with open(_share_file(src["share"], mnt), "rb") as fh:
             data = fh.read()
     elif "zip" in src:
-        with open(_share_file(src["zip"], mnt), "rb") as fh:
-            data = _zip_member(fh.read(), src["member"])
+        data = _zip_member_file(_share_file(src["zip"], mnt), src["member"])
     elif "iso" in src:
         data = _iso_member(_share_file(src["iso"], mnt), src["member"], src.get("arj"))
     elif "repo" in src:
@@ -141,6 +160,102 @@ def fetch(src, mnt=MNT, repo=REPO):
         raise SourceError("%r is not the pinned file: md5 %s, expected %s"
                           % (src, md5(data), want))
     return data
+
+
+class Pinned:
+    """A source not read yet. Its pin is enough to tell whether a library file
+    already IS it (md5_file(path) == p.md5); fetch() reads it only when not."""
+    __slots__ = ("src", "md5", "mnt", "repo")
+
+    def __init__(self, src, mnt=MNT, repo=REPO):
+        self.src, self.md5 = src, src["md5"].lower()
+        self.mnt, self.repo = mnt, repo
+
+    def fetch(self):
+        return fetch(self.src, mnt=self.mnt, repo=self.repo)
+
+    def __repr__(self):
+        return "Pinned(%s)" % describe(self.src)
+
+
+def pinned(src, mnt=MNT, repo=REPO):
+    """A Pinned for a source that pins its md5, else None (a repo file may
+    leave its md5 out - fetch it, it is local; a share source without one is
+    refused by fetch() as before)."""
+    return Pinned(src, mnt, repo) if src.get("md5") else None
+
+
+# ---- md5 of a library file, remembered by (size, mtime) ----------------------
+MD5_CACHE_ENV = "LIBSOURCE_MD5_CACHE"       # "0" = always read the file
+
+
+def md5_cache_path():
+    base = os.environ.get("XDG_CACHE_HOME") or os.path.join(os.path.expanduser("~"), ".cache")
+    return os.path.join(base, "retro-agent", "libsource-md5.json")
+
+
+def _md5_stream(path):
+    h = hashlib.md5()
+    with open(path, "rb") as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def _load_md5_cache(cpath):
+    try:
+        with open(cpath) as fh:
+            got = json.load(fh)
+        return got if isinstance(got, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def _save_md5_cache(cpath, cache):
+    """Best effort: a lost or failed write costs one re-read, never a wrong md5."""
+    try:
+        os.makedirs(os.path.dirname(cpath), exist_ok=True)
+        fd, tmp = tempfile.mkstemp(dir=os.path.dirname(cpath), prefix=".md5-")
+        with os.fdopen(fd, "w") as fh:
+            json.dump(cache, fh, sort_keys=True)
+        os.replace(tmp, cpath)
+    except OSError:
+        pass
+
+
+def md5_file(path, cache_under=MNT):
+    """The md5 of the file at `path` - streamed, never held in memory - or None
+    when there is no such file.
+
+    A file under `cache_under` (the share) is remembered by (size, mtime_ns) in
+    ~/.cache/retro-agent/libsource-md5.json, so a check comparing a library's
+    disc images with their pins reads each image once, not on every run. That
+    is the trust GAMESYNC's own resume test places in this NAS (size AND
+    last-write time, agent v1.62.0): every library writer stamps a new mtime
+    (libwrite, sharewrite, smbclient's 2007 date still moves the time of day).
+    A file rewritten while it was being hashed is not remembered.
+    LIBSOURCE_MD5_CACHE=0 reads every file."""
+    try:
+        st = os.stat(path)
+    except FileNotFoundError:
+        return None
+    key = os.path.abspath(path)
+    use = (os.environ.get(MD5_CACHE_ENV, "1") != "0" and cache_under
+           and key.startswith(os.path.abspath(cache_under) + os.sep))
+    if not use:
+        return _md5_stream(path)
+    stamp = [st.st_size, st.st_mtime_ns]
+    cpath = md5_cache_path()
+    hit = _load_md5_cache(cpath).get(key)
+    if isinstance(hit, list) and hit[:2] == stamp and len(hit) == 3:
+        return hit[2]
+    digest = _md5_stream(path)
+    st2 = os.stat(path)
+    if [st2.st_size, st2.st_mtime_ns] == stamp:
+        cache = _load_md5_cache(cpath)      # whatever another run added meanwhile
+        cache[key] = stamp + [digest]
+        _save_md5_cache(cpath, cache)
+    return digest
 
 
 def describe(src):

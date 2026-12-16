@@ -2695,8 +2695,11 @@ class Runner:
         """[(kind, rel, bytes)] in write order. Raises on a launcher that fails
         the COMMAND.COM check or a launch.txt that would lose a shortcut."""
         out = []
+        # A pinned source stays a libsource.Pinned: run() compares the library's
+        # copy with the pin and reads the source only when the copy is not it,
+        # so a --check reads no source at all.
         for rel, src in sorted(spec.get("copies", {}).items()):
-            out.append(("copies", rel, libsource.fetch(src)))
+            out.append(("copies", rel, libsource.pinned(src) or libsource.fetch(src)))
         for rel, text in sorted(spec.get("files", {}).items()):
             out.append(("files", rel, crlf(text).encode("latin-1")))
         # a file computed from another library file (Unreal Gold's Voodoo.ini
@@ -2749,15 +2752,27 @@ class Runner:
                 # directory with a fleet-wide GAMESYNC RESET + START
                 self.problems.append("%s: not in the library" % title)
                 continue
+            # Compare everything, and read every source a stale file needs,
+            # BEFORE the first write: a source that fails its pin still stops
+            # the title with the library untouched.
+            pending = []
             for kind, rel, data in self.desired(title, spec, tdir):
                 path = self._path(tdir, rel)
-                if self._read(path) == data:
+                if isinstance(data, libsource.Pinned):
+                    current = libsource.md5_file(path) == data.md5
+                else:
+                    current = self._read(path) == data
+                if current:
                     self.current += 1
                     continue
                 what = "%s/%s" % (title, rel)
                 if self.check:
                     self.problems.append("%s: not current" % what)
                     continue
+                if isinstance(data, libsource.Pinned):
+                    data = data.fetch()
+                pending.append((path, what, data))
+            for path, what, data in pending:
                 if not self.dry:
                     self.writer.write_bytes(path, data)
                 self.changed.append(what)
