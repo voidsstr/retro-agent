@@ -24,6 +24,13 @@ every asm cell into plain x86. No hardware here; pinned:
      gains, the profile breakdown, the frame comparison;
   4. the cells files: a fair pairing, a warm-up first per title, the plain-x86
      switch only on asm cells, RETRO_GLIDE_MAPLOG where the lane does not set it.
+
+Second review (same day), pinned here too: the round must STOP after a failed
+cell (run_ab.sh passes --stop-on-cell-failure; v56k_aa_round's own behaviour is
+tests/python/test_v56k_aa_round_stop.py), the ICD files the round would
+overwrite are checked before and after, a stage starts from an empty
+directory, STAGE_OK names the host/DLL/ICD the doom3 stage must match, the
+plain-x86 cells run last, and a fetched profile must be this round's.
 """
 import asyncio
 import hashlib
@@ -103,28 +110,83 @@ QUAKE_ALL = ["ab_check.py commands", "ab_check.py preflight", "v56k_aa_round.py"
              "ab_check.py post", "ab_check.py report"]
 
 
+ICD_FILE = EVID / "glide3x_h5.dll"                 # _run_ab's ICD: any existing file
+
+
+def _md5(path):
+    return hashlib.md5(Path(path).read_bytes()).hexdigest()
+
+
+def _stage_ok(path, **over):
+    """a quake STAGE_OK as run_ab.sh writes it for _run_ab's host, DLL and ICD"""
+    kv = {"stage": "quake", "host": "192.0.2.1", "asm_glide_md5": _md5(EVID / "glide3x_h5_x86.dll"),
+          "icd": str(ICD_FILE), "icd_md5": _md5(ICD_FILE), "when": "2026-12-16T00:00:00+00:00"}
+    kv.update(over)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("".join(f"{k}={v}\n" for k, v in kv.items()))
+
+
 def test_run_ab_quake_runs_every_step_in_order_when_all_pass(tmp_path, _need_bash_md5sum):
     rc, steps, out = _run_ab(tmp_path)
     assert rc == 0, out
     assert steps == QUAKE_ALL, steps
-    assert (tmp_path / "out" / "ab_quake" / "STAGE_OK").is_file()
+    ok = (tmp_path / "out" / "ab_quake" / "STAGE_OK").read_text().splitlines()
     calls = (tmp_path / "calls.log").read_text()
     round_line = next(ln for ln in calls.splitlines() if "v56k_aa_round.py" in ln)
-    for want in ("--cfg 5", "--no-shots", "cells_ab_quake.json", "--host 192.0.2.1"):
+    for want in ("--cfg 5", "--no-shots", "cells_ab_quake.json", "--host 192.0.2.1",
+                 "--stop-on-cell-failure"):           # a failed cell stops the round itself (review 2)
         assert want in round_line, round_line
     assert calls.count("--top 200") == 2                      # the profile lists the rarer Glide routines too
+    # every box check knows the ICD the round stages and the cells' profile paths
+    for ln in calls.splitlines():
+        if " preflight " in f" {ln} " or " post " in f" {ln} ":
+            assert f"--icd {ICD_FILE}" in ln and "--cells " in ln, ln
+            assert "--allow-icd-restage" not in ln, ln
+    # STAGE_OK names what passed: the doom3 stage compares all three
+    assert "host=192.0.2.1" in ok and "stage=quake" in ok, ok
+    assert f"asm_glide_md5={_md5(EVID / 'glide3x_h5_x86.dll')}" in ok, ok
+    assert f"icd_md5={_md5(ICD_FILE)}" in ok, ok
 
 
-@pytest.mark.parametrize("round_rc", [4, 6, 7, 1])
+def test_run_ab_allow_icd_restage_reaches_the_preflight_only(tmp_path, _need_bash_md5sum):
+    rc, steps, out = _run_ab(tmp_path, extra_env={"ALLOW_ICD_RESTAGE": "1"})
+    assert rc == 0, out
+    lines = (tmp_path / "calls.log").read_text().splitlines()
+    assert [ln for ln in lines if "--allow-icd-restage" in ln] == [ln for ln in lines if " preflight " in ln]
+
+
+@pytest.mark.parametrize("round_rc", [4, 6, 7, 10, 1])
 def test_run_ab_stops_after_a_failed_round_and_touches_nothing_else(tmp_path, _need_bash_md5sum, round_rc):
     """4 = the round's preflight refused (a Glide program running, SliAALive=1, ...),
-    6 = the agent stopped answering, 7 = an AA session never ended: in every case
-    NOTHING may launch afterwards - above all not v56k_shots --no-reboot."""
+    6 = the agent stopped answering, 7 = an AA session never ended, 10 = a CELL
+    failed (v56k_bench exit 4 = THE BOARD IS WEDGED, a timeout, no fps): in every
+    case NOTHING may launch afterwards - above all not v56k_shots --no-reboot."""
     rc, steps, out = _run_ab(tmp_path, rcs={"v56k_aa_round": round_rc})
     assert rc == round_rc, out
     assert steps == QUAKE_ALL[:3], steps
-    assert "STOPPING" in out
+    assert "STOPPING" in out and "Safe-reboot" in out
     assert not (tmp_path / "out" / "ab_quake" / "STAGE_OK").exists()
+
+
+def test_run_ab_starts_each_attempt_from_an_empty_directory(tmp_path, _need_bash_md5sum):
+    """review 2: a re-run reused OUT - v56k_bench appends to results.csv and a failed
+    capture leaves the last attempt's PNG, so the report compared this attempt's C
+    frame with an earlier attempt's asm frame and passed. The earlier attempt is
+    moved aside, whole, and the new run starts empty."""
+    out = tmp_path / "out" / "ab_quake"
+    rc, _, log = _run_ab(tmp_path, rcs={"ab_check_report": 3})       # attempt 1 stops at a SUSPECT
+    assert rc != 0, log
+    (out / "shots_allours").mkdir(parents=True)
+    (out / "shots_allours" / "q3_640.png").write_bytes(b"attempt 1's frame")
+    (out / "q3_c_640").mkdir()
+    (out / "q3_c_640" / "results.csv").write_text("attempt 1 row\n")
+    rc, steps, log = _run_ab(tmp_path)
+    assert rc == 0 and steps == QUAKE_ALL, log
+    assert not (out / "shots_allours").exists() and not (out / "q3_c_640").exists()
+    prev = sorted(p for p in out.parent.iterdir() if p.name.startswith("ab_quake.prev-"))
+    assert len(prev) == 1 and (prev[0] / "shots_allours" / "q3_640.png").read_bytes() == b"attempt 1's frame"
+    assert "moved aside" in log
+    assert ":" not in prev[0].name                       # a Windows-safe name (test_repo_paths_windows_safe)
 
 
 @pytest.mark.parametrize("step,rc_in,stopped_after", [
@@ -149,8 +211,17 @@ def test_run_ab_doom3_stage_needs_supervision_and_a_passed_quake_stage(tmp_path,
     assert rc != 0 and steps == [] and "SUPERVISED=1" in out
     rc, steps, out = _run_ab(tmp_path, stage="doom3", extra_env={"SUPERVISED": "1"})
     assert rc != 0 and steps == [] and "quake stage has not passed" in out
-    (tmp_path / "out" / "ab_quake").mkdir(parents=True)
-    (tmp_path / "out" / "ab_quake" / "STAGE_OK").write_text("x\n")
+    ok = tmp_path / "out" / "ab_quake" / "STAGE_OK"
+    # review 2: STAGE_OK was a bare timestamp - a pass with another DLL, ICD or host unlocked
+    # the first DOOM 3 run on an asm Glide. Each must match exactly.
+    for field, other in (("host", "192.0.2.99"), ("asm_glide_md5", "0" * 32), ("icd_md5", "f" * 32)):
+        _stage_ok(ok, **{field: other})
+        rc, steps, out = _run_ab(tmp_path, stage="doom3", extra_env={"SUPERVISED": "1"})
+        assert rc != 0 and steps == [] and f"not {field}=" in out and "re-run the quake stage" in out, (field, out)
+    ok.write_text("x\n")                                       # the old timestamp-only file
+    rc, steps, out = _run_ab(tmp_path, stage="doom3", extra_env={"SUPERVISED": "1"})
+    assert rc != 0 and steps == [] and "no host" in out, out
+    _stage_ok(ok)
     rc, steps, out = _run_ab(tmp_path, stage="doom3", extra_env={"SUPERVISED": "1"})
     assert rc == 0, out
     assert steps == ["ab_check.py commands", "ab_check.py preflight", "v56k_aa_round.py",
@@ -202,7 +273,10 @@ class FakeBox:
         return d if st == OK_BIN else None
 
 
-def _clean_box(device0=True, maplog=b"old line\n", games=("quake3", "quake2")):
+FAKE_ICD = b"MZ fake ICD build [voodoo-cleanroom 0.1.93]"
+
+
+def _clean_box(device0=True, maplog=b"old line\n", games=("quake3", "quake2"), icd=FAKE_ICD):
     a = {}
     if device0:
         a[AB.regread_cmd("HKLM", AB.KEY_3DFXVS_DEV)] = _regread(AB.KEY_3DFXVS_DEV, subkeys=("glide",))
@@ -213,6 +287,8 @@ def _clean_box(device0=True, maplog=b"old line\n", games=("quake3", "quake2")):
         a[f"DIRLIST {AB.GAME_DIRS[g]}"] = (OK_TEXT, json.dumps(
             [{"name": "quake3.exe" if g == "quake3" else "quake2.exe", "is_dir": False, "size": 1}]).encode())
     a[f"DOWNLOAD {AB.MAPLOG}"] = (OK_BIN, maplog)
+    for g in games:                                   # the box already runs the ICD the round is given
+        a[f"DOWNLOAD {AB.ICD_PATHS[g]}"] = (OK_BIN, icd)
     return a
 
 
@@ -221,9 +297,19 @@ def deployed_is_fake(monkeypatch):
     monkeypatch.setattr(AB, "DEPLOYED_C_MD5", hashlib.md5(FAKE_SYS32).hexdigest())
 
 
-def _preflight(tmp_path, answers, games="quake3,quake2"):
+QUAKE_CELLS = str(EVID / "cells_ab_quake.json")
+
+
+def _icd_file(tmp_path, data=FAKE_ICD):
+    f = tmp_path / "icd_under_test.dll"
+    f.write_bytes(data)
+    return str(f)
+
+
+def _preflight(tmp_path, answers, games="quake3,quake2", extra=()):
     box = FakeBox(answers)
-    rc = AB.main(["preflight", "--host", "192.0.2.1", "--out", str(tmp_path), "--games", games], box=box)
+    rc = AB.main(["preflight", "--host", "192.0.2.1", "--out", str(tmp_path), "--games", games,
+                  "--icd", _icd_file(tmp_path), "--cells", QUAKE_CELLS, *extra], box=box)
     return rc, box, json.loads((tmp_path / "preflight.json").read_text())
 
 
@@ -233,13 +319,19 @@ def test_preflight_passes_a_clean_box_and_sends_exactly_the_printed_commands(tmp
     assert state["glide_key"] == AB.KEY_3DFXVS and state["problems"] == []
     assert (tmp_path / "maplog_before.size").read_text() == str(len(b"old line\n"))
     capsys.readouterr()
-    assert AB.main(["commands", "--games", "quake3,quake2"]) == 0
+    assert AB.main(["commands", "--games", "quake3,quake2", "--cells", QUAKE_CELLS]) == 0
     printed = [ln for ln in capsys.readouterr().out.splitlines() if ln and not ln.startswith("#")]
     assert printed == box.sent                       # what the lead is shown is what is sent
     for c in printed:                                # and none of it writes anything
         assert c.split()[0] in ("REGREAD", "DIRLIST", "DOWNLOAD") or c == f"EXEC cmd /c set {AB.SWITCH}", c
     assert any(c.startswith('REGREAD HKLM "SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Environment"')
                for c in printed)                     # quoted: the path has a space
+    # review 2: the lanes' ICD files and the profiled cells' RETROGL_PROF files are read too
+    for g in ("quake3", "quake2"):
+        assert f"DOWNLOAD {AB.ICD_PATHS[g]}" in printed, g
+    assert {f"DOWNLOAD {p}" for p in AB.profile_paths(AB.load_cells(QUAKE_CELLS)).values()} <= set(printed)
+    assert state["icd_on_box"] == {"quake3": state["icd_md5"], "quake2": state["icd_md5"]}
+    assert set(state["profiles_before"].values()) == {None}             # none on this box yet
 
 
 def test_preflight_refuses_the_switch_in_the_glide_key_device0_decides(tmp_path, deployed_is_fake):
@@ -297,18 +389,65 @@ def test_preflight_warns_when_a_game_directory_lists_nothing(tmp_path, deployed_
     assert rc == 0 and any("listed nothing" in w for w in state["warnings"]), state
 
 
+def _post(tmp_path, answers, games="quake3,quake2"):
+    return AB.main(["post", "--host", "192.0.2.1", "--out", str(tmp_path), "--games", games,
+                    "--icd", _icd_file(tmp_path), "--cells", QUAKE_CELLS], box=FakeBox(answers))
+
+
 def test_post_keeps_this_rounds_maplog_and_flags_leftovers(tmp_path, deployed_is_fake):
     cpu = ("cpu: pid=1234 AuthenticAMD family 6 model 8 stepping 1 features=0x3b os_support=0x3b -> "
            "triangles 3DNow!, triangle arrays 3DNow!, strips/fans 3DNow!, texture downloads 3DNow!+MMX, "
            "LFB copies MMX\n")
     _preflight(tmp_path, _clean_box())
     a = _clean_box(maplog=b"old line\n" + cpu.encode())
+    assert _post(tmp_path, a) == 0                   # a clean round
     a[f"DIRLIST {AB.GAME_DIRS['quake3']}"] = (OK_TEXT, json.dumps([{"name": "glide3x.dll"}]).encode())
-    box = FakeBox(a)
-    rc = AB.main(["post", "--host", "192.0.2.1", "--out", str(tmp_path), "--games", "quake3,quake2"], box=box)
-    assert rc == 1                                   # the staged Glide was left behind
+    assert _post(tmp_path, a) == 1                   # the staged Glide was left behind
     assert (tmp_path / "maplog_ab.txt").read_text() == cpu
     assert len(AB.parse_cpu_lines(cpu)) == 1
+
+
+# --- review 2: the ICD the round would overwrite -------------------------------------
+@pytest.mark.parametrize("games,path", [("quake3,quake2", "quake2"), ("doom3v5", "doom3v5")])
+def test_preflight_refuses_an_icd_the_round_would_overwrite(tmp_path, deployed_is_fake, games, path):
+    """v56k_bench stages V56K_CLEANROOM_ICD over each lane's ICD whenever the md5
+    differs - Quake II/III's game-local retrogl.dll, DOOM 3's system32\\retroicd.dll
+    (every OpenGL title's) - and its downgrade guard cannot tell 0.1.93 r1 from r10.
+    So a box file that is not the given ICD refuses; ALLOW_ICD_RESTAGE turns it
+    into a warning; an ABSENT file is refused the same way."""
+    gl = tuple(games.split(","))
+    a = _clean_box(games=gl)
+    a[f"DOWNLOAD {AB.ICD_PATHS[path]}"] = (OK_BIN, b"MZ another 0.1.93 build [voodoo-cleanroom 0.1.93]")
+    rc, box, state = _preflight(tmp_path, a, games=games)
+    assert rc == 2 and any(AB.ICD_PATHS[path] in p and "OVERWRITE" in p for p in state["problems"]), state
+    assert f"DOWNLOAD {AB.ICD_PATHS[path]}" in box.sent
+    if path == "doom3v5":
+        assert AB.ICD_PATHS[path] == r"C:\WINDOWS\system32\retroicd.dll"
+    rc, _, state = _preflight(tmp_path, a, games=games, extra=("--allow-icd-restage",))
+    assert rc == 0 and any(AB.ICD_PATHS[path] in w for w in state["warnings"]), state
+    del a[f"DOWNLOAD {AB.ICD_PATHS[path]}"]          # absent: the agent's error answer
+    rc, _, state = _preflight(tmp_path, a, games=games)
+    assert rc == 2 and any("ABSENT" in p for p in state["problems"]), state
+
+
+def test_post_requires_every_lane_to_hold_the_given_icd(tmp_path, deployed_is_fake):
+    _preflight(tmp_path, _clean_box())
+    a = _clean_box()
+    a[f"DOWNLOAD {AB.ICD_PATHS['quake3']}"] = (OK_BIN, b"MZ something else")
+    assert _post(tmp_path, a) == 1
+    post = json.loads((tmp_path / "post.json").read_text())
+    assert any("after the round" in p and AB.ICD_PATHS["quake3"] in p for p in post["problems"]), post
+
+
+def test_the_icd_paths_are_where_the_lanes_stage_it():
+    """the lanes ab_check reads are the lanes v56k_bench writes"""
+    bench = (REPO / "scripts" / "benchmarks" / "v56k_bench.py").read_text()
+    assert 'dest = rf"{self.root}\\{self.icd_name}.dll"' in bench and 'icd_name = "retrogl"' in bench
+    assert 'SYSTEM_ICD_DLL = r"C:\\WINDOWS\\system32\\retroicd.dll"' in bench
+    assert "return await RTCWCleanroom.stage_icd(self, box)" in bench          # Doom3Cleanroom
+    assert AB.ICD_PATHS == {"quake3": AB.GAME_DIRS["quake3"] + "\\retrogl.dll",
+                            "quake2": AB.GAME_DIRS["quake2"] + "\\retrogl.dll",
+                            "doom3v5": r"C:\WINDOWS\system32\retroicd.dll"}
 
 
 # --- 3. the pure decisions ------------------------------------------------------------
@@ -421,6 +560,88 @@ def test_profiles_name_the_routines_and_break_down_every_difference():
     assert "triangle setup" in text and "C   7.0 %   asm   4.5 %" in text, text
     assert "LFB reads" in text and "C   0.2 %   asm   0.1 %" in text, text
     assert "texture downloads      C   1.3 %   asm   0.9 %" in text, text
+
+
+PROF_RAW = ("# retrogl fxprof v1 samples=1200 idle=3 dropped=0\n"
+            "66cc1234 700 66cc0000 C:\\Games\\Quake3-TeamArena\\glide3x.dll\n"
+            "00401000 500 00400000 C:\\Games\\Quake3-TeamArena\\quake3.exe\n").encode()
+
+
+def test_profile_problems_reject_absent_empty_sampleless_and_stale():
+    """review 2: icdprof.py --fetch writes an EMPTY file and exits 0 when the box has
+    none, and the box keeps an earlier attempt's prof_q3_*.txt - so a profiled cell
+    that wrote nothing was fetched as the old profile and believed."""
+    assert AB.profile_problems("c", PROF_RAW, None) == []
+    assert AB.profile_problems("c", PROF_RAW, "0" * 32) == []
+    assert "absent" in AB.profile_problems("c", None, None)[0]
+    assert "EMPTY" in AB.profile_problems("c", b"", None)[0]
+    assert any("no fxprof header" in p for p in AB.profile_problems("c", b"66cc1234 700 66cc0000 g.dll\n", None))
+    assert any("no samples" in p for p in
+               AB.profile_problems("c", b"# retrogl fxprof v1 samples=0 idle=0 dropped=0\n", None))
+    assert any("BEFORE this round" in p for p in
+               AB.profile_problems("x86", PROF_RAW, hashlib.md5(PROF_RAW).hexdigest()))
+    # the header is icdprof.py's own
+    spec = importlib.util.spec_from_file_location("icdprof_t", REPO / "scripts" / "benchmarks" / "icdprof.py")
+    icdprof = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(icdprof)
+    assert AB.PROF_HDR.pattern == icdprof._HDR.pattern
+    hdr, rows = icdprof.parse_profile(PROF_RAW.decode())
+    assert hdr["samples"] == 1200 and sum(r[1] for r in rows) == 1200
+
+
+def test_the_profile_paths_are_the_ones_run_ab_fetches():
+    """run_ab.sh fetches C:\\RETRO_AGENT\\cr\\prof_q3_<arm>.txt for arms c and x86; the
+    cells file's RETROGL_PROF must name exactly those (preflight records them)"""
+    paths = AB.profile_paths(AB.load_cells(QUAKE_CELLS))
+    assert paths == {"c": r"C:\RETRO_AGENT\cr\prof_q3_c.txt", "x86": r"C:\RETRO_AGENT\cr\prof_q3_x86.txt"}
+    run = RUN_AB.read_text()
+    assert 'for arm in c x86; do' in run and '"C:\\\\RETRO_AGENT\\\\cr\\\\prof_q3_$arm.txt"' in run
+    assert AB.profile_paths(AB.load_cells(EVID / "cells_ab_doom3.json")) == {}
+
+
+def _fake_round(d, before=None):
+    """a passing quake round directory as run_ab.sh leaves it before `report --prof`"""
+    cells = AB.load_cells(QUAKE_CELLS)
+    asm = _md5(EVID / "glide3x_h5_x86.dll")
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "round.json").write_text(json.dumps({"cells": [{"name": c[0], "fps": 100.0} for c in cells]}))
+    for c in cells:
+        (d / c[0]).mkdir(exist_ok=True)
+        md5 = AB.DEPLOYED_C_MD5 if c[1].endswith(":retrogl") else asm
+        frames = "1260" if c[1].startswith("quake3") else "688"
+        (d / c[0] / "results.csv").write_text(f"glide3x_md5,frames\n{md5},{frames}\n")
+    n_auto = sum(1 for c in cells if c[1].endswith(":allours") and AB.cell_kind(c) != "noext")
+    n_noext = sum(1 for c in cells if AB.cell_kind(c) == "noext")
+    (d / "maplog_ab.txt").write_text("\n".join([AUTO] * n_auto + [NOEXT] * n_noext) + "\n")
+    for arm, rep in (("c", PROF_C), ("x86", PROF_X86)):
+        (d / f"prof_q3_{arm}.txt").write_bytes(PROF_RAW)
+        (d / f"prof_q3_{arm}.report.txt").write_text(rep)
+    paths = AB.profile_paths(cells)
+    (d / "preflight.json").write_text(json.dumps(
+        {"profiles_before": before if before is not None else {p: None for p in paths.values()}}))
+    return paths
+
+
+def _report(d):
+    return AB.main(["report", "--out", str(d), "--cells", QUAKE_CELLS, "--prof", str(d)])
+
+
+def test_report_prof_believes_only_this_rounds_profiles(tmp_path, capsys):
+    d = tmp_path / "ab_quake"
+    paths = _fake_round(d)
+    assert _report(d) == 0, (d / "ab_report.txt").read_text()
+    # an earlier attempt's profile still on the box, fetched again: identical to preflight's copy
+    _fake_round(d, before={paths["c"]: None, paths["x86"]: hashlib.md5(PROF_RAW).hexdigest()})
+    assert _report(d) == 1
+    assert "prof_q3_x86.txt is byte-identical to the file the box held BEFORE" in (d / "ab_report.txt").read_text()
+    # icdprof wrote an empty file (the box had none)
+    _fake_round(d)
+    (d / "prof_q3_c.txt").write_bytes(b"")
+    assert _report(d) == 1 and "prof_q3_c.txt is EMPTY" in (d / "ab_report.txt").read_text()
+    # no record of what the box held: unproven, so refused
+    _fake_round(d)
+    (d / "preflight.json").write_text("{}")
+    assert _report(d) == 1 and "has no profiles_before" in (d / "ab_report.txt").read_text()
 
 
 def test_compare_shots(tmp_path):

@@ -25,6 +25,16 @@ middle of an AA round has frozen: the round stops, says so, and leaves the
 recovery to the kernel (SliAALive makes the next boot disarm AA by itself)
 and to a person (a frozen .124 needs its power cut).
 
+A cell whose v56k_bench said THE BOARD IS WEDGED (its own board check after a
+failed cell; it exits 4) also stops the round, always: every later cell would
+launch a Glide title fullscreen on a VSA-100 that will not initialise, and a
+wedge one safe-reboot clears can become a frozen box. With
+--stop-on-cell-failure ANY failed cell stops it - v56k_bench exited non-zero,
+the cell timed out, or it printed no fps (the asm Glide A/B, run_ab.sh). Exit
+10, the cell named in round.json's "stopped"; a staged game-local glide3x.dll
+may be left beside the game (v56k_bench removes it only when a cell list
+finishes).
+
 User authorisation, 2026-12-15: "the aa runs can be unsupervised - you have a
 process of restarting the right way before testing so you can do that."
 
@@ -151,6 +161,33 @@ def parse_fps(text):
     """The last `-> N fps` line v56k_bench printed, or None."""
     m = FPS_RE.findall(text or "")
     return float(m[-1]) if m else None
+
+
+# v56k_bench's own board check after a failed cell (it exits 4 after printing it)
+WEDGED_TEXT = "THE BOARD IS WEDGED"
+CELL_FAILED_RC = 10        # the round stopped after a failed cell (8 and 9 are the AA-filter rounds')
+
+
+def cell_failure(rc, out, fps):
+    """Why a finished cell counts as FAILED, or None. rc: v56k_bench's exit
+    status, None when the cell timed out (v56k_bench: 4 = THE BOARD IS WEDGED,
+    3 = the agent stopped answering, 5 = an ini knob not put back, 2 = a
+    refusal); out: what it printed; fps: parse_fps(out)."""
+    if WEDGED_TEXT in (out or ""):
+        return f"v56k_bench: {WEDGED_TEXT} (exit {rc})"
+    if rc is None:
+        return "the cell timed out"
+    if rc != 0:
+        return f"v56k_bench exit {rc}"
+    if fps is None:
+        return "no fps"
+    return None
+
+
+def stops_round(why, out, stop_on_cell_failure):
+    """A failed cell stops the round: always when the board is wedged, any
+    failure with --stop-on-cell-failure."""
+    return bool(why) and (stop_on_cell_failure or WEDGED_TEXT in (out or ""))
 
 
 def diag_values(regread_json):
@@ -357,22 +394,25 @@ async def amain(a):
             name = cell[0]
             argv = bench_argv(cell, cfg, a.host, outdir)
             t0 = time.time()
+            rc = None
             try:
                 r = subprocess.run(argv, capture_output=True, text=True, timeout=a.cell_timeout, cwd=str(REPO))
                 out = r.stdout + r.stderr
+                rc = r.returncode
             except subprocess.TimeoutExpired as e:
                 out = ((e.stdout or b"").decode("latin-1", "replace") if isinstance(e.stdout, bytes) else (e.stdout or "")) \
                     + f"\n[v56k_aa_round: cell timed out after {a.cell_timeout} s]"
             (outdir / f"{name}.log").write_text(out)
             fps = parse_fps(out)
             row = {"name": name, "title": cell[1], "res": cell[2], "depth": cell[3], "extra": cell[4],
-                   "fps": fps, "seconds": round(time.time() - t0, 1)}
+                   "fps": fps, "seconds": round(time.time() - t0, 1), "bench_rc": rc}
             st = re.findall(r"status[=:]\s*(\S+)", out)
             if fps is None:
                 row["note"] = (out.strip().splitlines() or ["(no output)"])[-1][:300]
             rec["cells"].append(row)
             log(f"  [{i}/{len(cells)}] {name:<14} {cell[1]:<15} {cell[2]}x{cell[3]}  "
-                f"{f'{fps:.1f} fps' if fps is not None else 'NO RESULT: ' + row.get('note', '')}")
+                f"{f'{fps:.1f} fps' if fps is not None else 'NO RESULT: ' + row.get('note', '')}"
+                f"{'' if rc == 0 else '  (timed out)' if rc is None else f'  (v56k_bench exit {rc})'}")
             save_rec()
             if not await alive(a.host):
                 rec["stopped"] = f"the agent stopped answering after {name} - the box has probably frozen"
@@ -386,6 +426,14 @@ async def amain(a):
                 save_rec()
                 log(f"  !!! {rec['stopped']} - stopping before anything else touches the board")
                 return 7
+            why = cell_failure(rc, out, fps)
+            if stops_round(why, out, getattr(a, "stop_on_cell_failure", False)):
+                rec["stopped"] = f"{name} failed: {why}"
+                save_rec()
+                log(f"  !!! {rec['stopped']} - stopping: no further Glide title is launched in this boot "
+                    f"({len(cells) - i} cell(s) not run). Safe-reboot the box before anything else; a "
+                    f"glide3x.dll this cell staged may still sit beside the game exe.")
+                return CELL_FAILED_RC
 
         if not a.no_shots:
             shot_dir = outdir / "shots"
@@ -449,6 +497,9 @@ def main():
     ap.add_argument("--shots-env", action="append", default=[], metavar="K=V",
                     help="extra process environment for the SHOTS only (e.g. RETRO_GLIDE_AA_LFB_READ=1)")
     ap.add_argument("--no-shots", action="store_true")
+    ap.add_argument("--stop-on-cell-failure", action="store_true",
+                    help="stop the round (exit 10) after ANY failed cell - v56k_bench exited non-zero, "
+                         "the cell timed out or printed no fps - not only after THE BOARD IS WEDGED")
     ap.add_argument("--allow-suspect", action="store_true")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()

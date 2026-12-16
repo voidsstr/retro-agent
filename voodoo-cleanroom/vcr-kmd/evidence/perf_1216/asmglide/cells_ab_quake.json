@@ -50,18 +50,6 @@
   ]
  ],
  [
-  "q3_x86noext_640",
-  "quake3:allours",
-  "640x480",
-  32,
-  [
-   "--cvar",
-   "r_ext_compressed_textures=0",
-   "--env",
-   "FX_GLIDE_NO_CPU_EXTENSIONS=1"
-  ]
- ],
- [
   "q3_c_1024",
   "quake3:retrogl",
   "1024x768",
@@ -117,16 +105,6 @@
   []
  ],
  [
-  "q2_x86noext_640",
-  "quake2:allours",
-  "640x480",
-  32,
-  [
-   "--env",
-   "FX_GLIDE_NO_CPU_EXTENSIONS=1"
-  ]
- ],
- [
   "q2_c_1024",
   "quake2:retrogl",
   "1024x768",
@@ -162,6 +140,28 @@
    "r_ext_compressed_textures=0",
    "--env",
    "RETROGL_PROF=C:\\RETRO_AGENT\\cr\\prof_q3_x86.txt"
+  ]
+ ],
+ [
+  "q3_x86noext_640",
+  "quake3:allours",
+  "640x480",
+  32,
+  [
+   "--cvar",
+   "r_ext_compressed_textures=0",
+   "--env",
+   "FX_GLIDE_NO_CPU_EXTENSIONS=1"
+  ]
+ ],
+ [
+  "q2_x86noext_640",
+  "quake2:allours",
+  "640x480",
+  32,
+  [
+   "--env",
+   "FX_GLIDE_NO_CPU_EXTENSIONS=1"
   ]
  ]
 ]
