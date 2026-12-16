@@ -38,7 +38,9 @@ DATA = 'ra-games'
 
 # Layout. Two columns of the 936-wide content area and a corridor between them
 # for the three elbow edges (validator -> library, HWPROFILE -> rules, verdict
-# file -> gate), each on its own x so no two of them cross.
+# file -> gate), each on its own x so no two of them cross. The two dashed elbows
+# join their targets in the upper and lower quarters, so their hooks do not
+# interlock into one staircase. The colour key sits top-left, as in every figure.
 LEFT_X, LEFT_W = 32, 496            # left column groups (x 32..528)
 RIGHT_X, RIGHT_W = 560, 408         # right column group (x 560..968)
 LN_X, LN_W = 48, 464                # left-column nodes (inside their groups)
@@ -167,8 +169,13 @@ def ra_games():
              'titles_skipped, failed_files, files_written and gameres_verify_wrong.'
              % (V('band-marginal'), V('llm-model')))
 
+    leg = f.legend([('agent', 'Retro agent and fleet tools'),
+                    ('ai', 'Language model: the MARGINAL band only'),
+                    ('neutral', 'Windows, games and files'),
+                    ('hardware', 'Hardware')], y=108, kind='node')
+
     # ---- band A: once per title ------------------------------------------------
-    a_top = 108
+    a_top = leg.y2 + 24
     fx.cite('vm-rule', 'vm-why', 'vm-permanent')
     vm_y, vm_w = a_top + 40, 220
     fx.cite('vm-xp-agent', 'vm-98-agent')
@@ -199,7 +206,8 @@ def ra_games():
                  ['would the library deploy cleanly to a',
                   'brand-new box? exit %s only when all pass' % V('validator-exit')],
                  role='agent')
-    f.edge([val.left, (CORRIDOR_X, val.cy), (CORRIDOR_X, lib.cy), lib.right], dashed=True)
+    lib_in = lib.port('right', 0.25)
+    f.edge([val.left, (CORRIDOR_X, val.cy), (CORRIDOR_X, lib_in.y), lib_in], dashed=True)
 
     # ---- retro-autodeploy: the hand-off from the library to every box -----------
     fx.cite('autodeploy-what', 'autodeploy-titles', 'autodeploy-gen', 'autodeploy-cmd',
@@ -274,7 +282,8 @@ def ra_games():
     # flow) and the published verdicts come back down to the gate. Each takes its
     # own x in the corridor between the columns, so neither crosses the other.
     fx.cite('profile-host')
-    f.edge([hwp.right, (PROFILE_X, hwp.cy), (PROFILE_X, rules.cy), rules.left], dashed=True)
+    rules_in = rules.port('left', 0.75)
+    f.edge([hwp.right, (PROFILE_X, hwp.cy), (PROFILE_X, rules_in.y), rules_in], dashed=True)
     f.edge([verdicts.left, (VERDICT_X, verdicts.cy), (VERDICT_X, gate.cy), gate.right])
 
     # The box's own monitor feeds GAMERES.
@@ -307,12 +316,6 @@ def ra_games():
         raise ValueError('the report panel (to y=%d) runs into the monitor node (y=%d)'
                          % (p_bot, mon.y))
     f.group(RIGHT_X, p_top, RIGHT_W, p_bot - p_top, 'What every sync reports')
-
-    f.legend([('agent', 'Retro agent and fleet tools'),
-              ('ai', 'Language model: the MARGINAL band only'),
-              ('neutral', 'Windows, games and files'),
-              ('hardware', 'Hardware')],
-             x=RN_X, y=mon.y2 + 32, kind='node', max_width=RN_W)
 
     fx.check_all_used()
     return f

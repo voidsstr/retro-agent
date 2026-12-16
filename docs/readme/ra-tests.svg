@@ -46,10 +46,11 @@
 <text x="380" y="373.27" font-size="13.5" fill="#a9b3be">no compiler is a fail, not a pass</text>
 <rect x="672" y="276" width="280" height="112" rx="10" fill="#342d1d" stroke="#d28e05" stroke-opacity="0.75" stroke-width="1.5"/>
 <path d="M677,277.34A10,10 0 0 0 672,286V378A10,10 0 0 0 677,386.66Z" fill="#d28e05"/>
-<text x="692" y="308.27" font-size="16" font-weight="600" fill="#eef1f4">3 · retro-3dfx · sibling</text>
-<text x="692" y="328.27" font-size="13.5" fill="#a9b3be">the vintage H5 / SGL lane's own</text>
-<text x="692" y="346.27" font-size="13.5" fill="#a9b3be">tests; an honest skip when no</text>
-<text x="692" y="364.27" font-size="13.5" fill="#a9b3be">retro-3dfx checkout is there</text>
+<text x="692" y="299.27" font-size="16" font-weight="600" fill="#eef1f4">3 · retro-3dfx · sibling</text>
+<text x="692" y="319.27" font-size="13.5" fill="#a9b3be">the vintage H5 / SGL lane's own</text>
+<text x="692" y="337.27" font-size="13.5" fill="#a9b3be">tests; an honest skip when no</text>
+<text x="692" y="355.27" font-size="13.5" fill="#a9b3be">retro-3dfx checkout is there</text>
+<text x="692" y="373.27" font-size="13.5" fill="#a9b3be"></text>
 <rect x="48" y="428" width="280" height="112" rx="10" fill="#143221" stroke="#0aac23" stroke-opacity="0.75" stroke-width="1.5"/>
 <path d="M53,429.34A10,10 0 0 0 48,438V530A10,10 0 0 0 53,538.66Z" fill="#0aac23"/>
 <text x="68" y="460.27" font-size="16" font-weight="600" fill="#eef1f4">4 · DOS lane</text>

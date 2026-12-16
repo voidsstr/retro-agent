@@ -2520,6 +2520,174 @@
    "file": "docs/fleet-auto-login.md",
    "line": 1,
    "quote": "# Fleet Auto-Login (agent survives reboots)"
+  },
+  {
+   "id": "sec-own",
+   "claim": "the agent is for machines you own, on an isolated LAN",
+   "file": "docs/agent-reference.md",
+   "line": 353,
+   "quote": "homelab of the maintainer's **own** vintage PCs on an **isolated LAN**"
+  },
+  {
+   "id": "sec-powers",
+   "claim": "whoever holds the secret can run commands, move files and change the registry",
+   "file": "docs/agent-reference.md",
+   "line": 396,
+   "quote": "The agent can execute commands, read/write files, and modify the registry."
+  },
+  {
+   "id": "sec-nospread",
+   "claim": "it never spreads; installation is a deliberate copy and run",
+   "file": "docs/agent-reference.md",
+   "line": 368,
+   "quote": "There is no self-propagation, no spreading"
+  },
+  {
+   "id": "sec-nostealth",
+   "claim": "it runs under its own name, logs and announces itself",
+   "file": "docs/agent-reference.md",
+   "line": 372,
+   "quote": "logs to a file (`-l`), announces itself on the LAN via UDP discovery"
+  },
+  {
+   "id": "sec-flag",
+   "claim": "-s sets the secret",
+   "file": "agent/src/main.c",
+   "line": 1623,
+   "quote": "if (strcmp(argv[i], \"-s\") == 0 && i + 1 < argc) {"
+  },
+  {
+   "id": "sec-default",
+   "claim": "the default secret is for first tests only",
+   "file": "docs/agent-reference.md",
+   "line": 394,
+   "quote": "The default is intentionally weak and meant only for initial testing"
+  },
+  {
+   "id": "sec-chatbus",
+   "claim": "the chat bus has no authentication beyond the secret",
+   "file": "docs/agent-reference.md",
+   "line": 399,
+   "quote": "has no additional authentication beyond the agent secret"
+  },
+  {
+   "id": "sec-bind-tcp",
+   "claim": "TCP 9898 is bound on every interface",
+   "file": "agent/src/main.c",
+   "line": 1209,
+   "quote": "server_addr.sin_addr.s_addr = INADDR_ANY;"
+  },
+  {
+   "id": "sec-bind-alt",
+   "claim": "TCP 9897 is bound on every interface",
+   "file": "agent/src/main.c",
+   "line": 1240,
+   "quote": "server_addr_alt.sin_addr.s_addr = INADDR_ANY;"
+  },
+  {
+   "id": "sec-bind-udp",
+   "claim": "UDP 9899 is bound on every interface",
+   "file": "agent/src/main.c",
+   "line": 515,
+   "quote": "bind_addr.sin_addr.s_addr = INADDR_ANY;"
+  },
+  {
+   "id": "sec-discover",
+   "claim": "9899 answers DISCOVER",
+   "file": "agent/src/main.c",
+   "line": 573,
+   "quote": "if (strcmp(probe, \"DISCOVER\") == 0) {"
+  },
+  {
+   "id": "sec-discover-fields",
+   "claim": "with the box's name, address, OS, CPU and RAM",
+   "file": "agent/src/main.c",
+   "line": 540,
+   "quote": "discovery_build_packet(packet, sizeof(packet), g_hostname, g_local_ip,",
+   "also": [
+    {
+     "file": "agent/src/main.c",
+     "line": 541,
+     "quote": "AGENT_TCP_PORT, g_os_str, g_cpu_str, g_ram_mb);"
+    }
+   ]
+  },
+  {
+   "id": "sec-authenc",
+   "claim": "AUTH_ENC is not a security boundary; tunnel over TLS/SSH beyond the LAN",
+   "file": "agent/src/crypto.c",
+   "line": 8,
+   "quote": "This is deliberately NOT presented as a security boundary",
+   "also": [
+    {
+     "file": "agent/src/crypto.c",
+     "line": 12,
+     "quote": "exposure beyond a trusted LAN, tunnel the connection over TLS/SSH instead"
+    }
+   ]
+  },
+  {
+   "id": "sec-share",
+   "claim": "a writable update share means fleet-wide code execution",
+   "file": "docs/agent-reference.md",
+   "line": 397,
+   "quote": "a writable share means fleet-wide code execution"
+  },
+  {
+   "id": "sec-posture",
+   "claim": "the security-posture skill checks secret strength, network exposure and update integrity",
+   "file": "docs/agent-reference.md",
+   "line": 384,
+   "quote": "runs an authorized self-assessment of the fleet (secret strength, network exposure, update integrity)"
+  },
+  {
+   "id": "gs-mingw",
+   "claim": "make -C agent needs mingw-w64 i686-w64-mingw32-gcc",
+   "file": "agent/Makefile",
+   "line": 4,
+   "quote": "CC = i686-w64-mingw32-gcc"
+  },
+  {
+   "id": "gs-version",
+   "claim": "the version compiled in is the highest v* tag",
+   "file": "agent/Makefile",
+   "line": 12,
+   "quote": "VERSION = $(shell git tag -l 'v*' --sort=-v:refname 2>/dev/null | head -1 | sed 's/^v//' || echo \"0.0.0\")"
+  },
+  {
+   "id": "gs-srcdir",
+   "claim": "install_agent.bat: set SRCDIR first",
+   "file": "provisioning/win98/install_agent.bat",
+   "line": 34,
+   "quote": "set SRCDIR=\\\\YOUR-SERVER\\share\\Retro Automation"
+  },
+  {
+   "id": "gs-start",
+   "claim": "it starts the agent",
+   "file": "provisioning/win98/install_agent.bat",
+   "line": 178,
+   "quote": "start %INSTALLDIR%\\retro_agent.exe"
+  },
+  {
+   "id": "gs-imports",
+   "claim": "it imports the share's auto-logon .reg files",
+   "file": "provisioning/win98/install_agent.bat",
+   "line": 119,
+   "quote": "regedit /s \"%SRCDIR%\\autologon_nt.reg\""
+  },
+  {
+   "id": "gs-runkey",
+   "claim": "whose RetroAgent Run value starts the agent without -s",
+   "file": "provisioning/win98/autologon_nt.reg",
+   "line": 5,
+   "quote": "\"RetroAgent\"=\"C:\\\\RETRO_AGENT\\\\retro_agent.exe -l C:\\\\RETRO_AGENT\\\\agent.log\""
+  },
+  {
+   "id": "gs-python",
+   "claim": "the Python connection snippet",
+   "file": "docs/agent-reference.md",
+   "line": 291,
+   "quote": "conn = RetroConnection('10.0.0.50', 9898)  # your agent's IP"
   }
  ]
 }

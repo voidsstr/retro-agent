@@ -167,9 +167,11 @@ def ra_provenance():
         f.text(x, hy, label, size=size, weight=weight, ink='group', upper=True,
                letter_spacing=1.2, max_width=w)
 
-    def node(col, y, h, keys, role):
+    def node(col, y, h, keys, role, pad=0):
+        # pad: empty detail lines, so a node beside a taller-text one keeps the row's
+        # title baseline (the kit centres each text block in its box)
         x, w = col
-        return f.node(x, y, w, h, t(keys[0]), lines(*keys[1:]), role=role)
+        return f.node(x, y, w, h, t(keys[0]), lines(*keys[1:]) + [''] * pad, role=role)
 
     # ---- row 1: the OpenGL ICD ---------------------------------------------------
     y1 = hy + 16
@@ -182,7 +184,7 @@ def ra_provenance():
 
     # ---- row 2: ddglide - DirectX 6 drawn by Glide, so it wears Glide's colour ----
     y2 = y1 + H3 + ROW_GAP
-    dx6 = node(C1, y2, H3, ('dx6-title', 'dx6-ifaces', 'dx6-darkengine'), 'neutral')
+    dx6 = node(C1, y2, H3, ('dx6-title', 'dx6-ifaces', 'dx6-darkengine'), 'neutral', pad=1)
     ddg = node(C3, y2, H3, ('ddglide-title', 'ddglide-what', 'ddglide-games', 'ddglide-chips'),
                'glide')
     f.edge([dx6.right, ddg.left], label=t('ddglide-cleanroom'))
@@ -190,9 +192,9 @@ def ra_provenance():
     # ---- row 3: Glide -------------------------------------------------------------
     y3 = y2 + H3 + ROW_GAP
     ggpl = node(C1, y3, H4, ('glidegpl-title', 'glidegpl-own', 'glidegpl-dates',
-                             'glidegpl-licence'), 'glide')
+                             'glidegpl-licence'), 'glide', pad=1)
     sezg = node(C2, y3, H4, ('sezglide-title', 'sezglide-what-1', 'sezglide-what-2',
-                             'sezglide-forkpoint'), 'glide')
+                             'sezglide-forkpoint'), 'glide', pad=1)
     glide = node(C3, y3, H4, ('glide-title', 'glide-h1h7', 'glide-g3', 'glide-dll',
                               'glide-sli'), 'glide')
     f.edge([ggpl.right, sezg.left])

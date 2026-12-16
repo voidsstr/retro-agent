@@ -169,7 +169,7 @@ def ra_tests():
          c(["the vintage H5 / SGL lane's own",
             'tests; an honest skip when no',
             'retro-3dfx checkout is there'],
-           'dfx_vintage', 'dfx_optional', 'dfx_skip')),
+           'dfx_vintage', 'dfx_optional', 'dfx_skip') + ['']),
         ('agent', c('4 · DOS lane', 's4'),
          c(['DOSGAME.EXE built with Open',
             'Watcom and run headless in',
@@ -297,11 +297,12 @@ def ra_tests_hardware():
                       'evidence; every label cites a file, a line and a verbatim quote in '
                       'docs/readme/src/data/ra-tests.json.')
 
-    leg = f.legend(['kernel', 'glide', 'hardware', 'neutral'], y=108, kind='node')
+    leg = f.legend(['kernel', 'glide', 'agent', 'hardware', 'neutral'], y=108, kind='node')
 
-    # ---- the results, as stat tiles --------------------------------------------------
+    # ---- the results, as stat tiles (measured results only; the bench rule is a
+    # method, stated in the Bench round card) ----------------------------------------------
     ys = _ceil4(leg.y2 + BAND_GAP)
-    tiles = columns(4, 24)
+    tiles = columns(3, 24)
     f.stat(tiles[0][0], ys, c('42/42', 'd3d_result'),
            c('d3dprobe pixel checks, windowed', 'd3d_result', 'd3d_gate'),
            w=tiles[0][1], h=STAT_H, role='kernel')
@@ -311,9 +312,6 @@ def ra_tests_hardware():
     f.stat(tiles[2][0], ys, c('13', 'mode_pin'),
            c('pinned byte for byte by a host test', 'mode_pin'),
            w=tiles[2][1], h=STAT_H, unit='modes', role='kernel')
-    f.stat(tiles[3][0], ys, c('1', 'bench_rule'),
-           c('per clean boot, in every bench round', 'bench_rule'),
-           w=tiles[3][1], h=STAT_H, unit='setting', role='hardware')
 
     # ---- test beds -------------------------------------------------------------------
     top1 = ys + STAT_H + BAND_GAP
@@ -326,7 +324,7 @@ def ra_tests_hardware():
         ('neutral', c('QEMU XP VM', 'qemu_bed'),
          c(['std-vga, debugcon captured: the',
             "driver's chassis on a Bochs VGA"],
-           'qemu_bed', 'qemu')),
+           'qemu_bed', 'qemu') + ['']),
         ('hardware', c('86Box Voodoo3 3000', 'box86'),
          c(["the driver's Voodoo paths; a",
             'wedge stops an emulator that a',
@@ -353,30 +351,30 @@ def ra_tests_hardware():
          c(['each vendor mode: switch, draw,',
             "read back; the chip's registers",
             "must equal the vendor driver's"],
-           'mode_pass', 'mode_golden')),
+           'mode_pass', 'mode_golden') + ['']),
         ('glide', c('glideprobe', 'gp_what'),
          c(['Glide one call at a time, each',
             'line flushed to disk first, so',
             'after a wedge the last line',
             'names the call'],
            'gp_step', 'gp_flush', 'gp_last', 'gp_board')),
-        ('hardware', c('Bench round', 'bench_boot'),
+        ('agent', c('Bench round', 'bench_boot'),
          c(['one setting per clean boot:',
             'safe-reboot, read back, quiesce,',
             'timed cells - and a row it',
             'cannot verify is refused'],
-           'bench_boot', 'bench_reset', 'bench_safe', 'bench_quiesce', 'bench_verify',
-           'bench_row')),
+           'bench_boot', 'bench_rule', 'bench_reset', 'bench_safe', 'bench_quiesce',
+           'bench_verify', 'bench_row')),
         ('neutral', c('Matched frames', 'shots_same'),
          c(["the engine's own screenshot at a",
             'fixed demo frame: the same',
             'scene at every AA level'],
-           'shots_engine', 'shots_same', 'shots_frames')),
+           'shots_engine', 'shots_same', 'shots_frames') + ['']),
         ('kernel', c('fbshot --clut', 'fb_lesson'),
          c(['the frame the video processor',
             'scans out, through the colour',
             'table the DAC is fed'],
-           'fb_what', 'fb_clut', 'fb_dac')),
+           'fb_what', 'fb_clut', 'fb_dac') + ['']),
     ]
     ph = max(need_h(d, COLS[0][1]) for _, _, d in probes)
     y_p1 = top2 + BAND_TOP
@@ -395,7 +393,7 @@ def ra_tests_hardware():
          c(["results, frames and the kernel's",
             'ring, kept in the repo tree -',
             'never in a scratchpad'],
-           'ev_repo', 'ev_ring')),
+           'ev_repo', 'ev_ring') + ['']),
         ('kernel', c('A host test pins it', 'pin_hw'),
          c(['test_vcr_kmd_colours_hw.py',
             'pins what the card said;',
@@ -405,7 +403,7 @@ def ra_tests_hardware():
         ('neutral', c('Back in run_all.sh', 'pin_runall'),
          c(['the vcr-kmd host tests run in',
             'tests/run_all.sh with the rest'],
-           'pin_runall')),
+           'pin_runall') + ['', '']),
     ]
     eh = max(need_h(d, COLS[0][1]) for _, _, d in ends)
     en = [card(f, COLS[i][0], y_e, COLS[i][1], eh, r, t, d) for i, (r, t, d) in enumerate(ends)]
@@ -416,7 +414,7 @@ def ra_tests_hardware():
     f.note('Results: d3dprobe passed 42 of 42 pixel checks windowed, and 40 of 40 at two '
            'fullscreen modes, on .124; mode_sweep --golden passed 123 of 123 vendor modes '
            "with the chip's registers equal to the vendor driver's; a host test pins 13 modes "
-           'byte for byte; every bench round makes one driver setting per clean boot.')
+           'byte for byte.')
     f.note('Test beds first: make check (every import of the built driver must exist in '
            'Windows XP SP3, then tests/run_all.sh), a QEMU XP VM on a Bochs VGA, then 86Box '
            'emulating a Voodoo3 3000, where a wedge stops an emulator that a script restarts.')

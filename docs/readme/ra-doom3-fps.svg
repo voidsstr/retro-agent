@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1000" height="788" viewBox="0 0 1000 788" role="img" aria-labelledby="ra-doom3-fps-title" aria-describedby="ra-doom3-fps-desc">
 <title id="ra-doom3-fps-title">DOOM 3 on .124: frame rates and the ICD's work</title>
-<desc id="ra-doom3-fps-desc">Frame rates of the unmodified DOOM 3 1.3 executable on the Voodoo 5 6000 in box .124, on the clean-room lane's all-ours stack, and the work our ICD counted in one demo1 run. Data - 640 x 480 Bump pass skipped (r8): All ours 13.2 fps; 640 x 480 Default normal maps (r10): All ours 12.4 fps; 640 x 480 Bump mapping ON (r10): All ours 11.6 fps; 1024 x 768 Bump mapping ON (r10): All ours 9.4 fps. Frame rates (stack: all ours - our ICD as the system ICD, our h5 Glide, our vcr-kmd kernel driver; box .124, Voodoo 5 6000, 4 chips, no AA, Athlon XP 2400+, stock DOOM3.exe 1.3, timedemo demo1 usecache, Low spec, 32-bit, vsync off): the r10 values are round 6, one clean boot; the skipped-bump value is r8, round 5, its own clean boot. In one demo1 run on r10 with bump mapping on at 640 x 480 the ICD counted 903,336 DOT3 draws, each one hardware pass, 791,959 palette downloads, ~1 KB each, 253,835 two-sided draws, one transform each, 339,519 polygon offsets sent as depth bias, 4,752 sky and reflection draws dropped.</desc>
+<desc id="ra-doom3-fps-desc">Frame rates of the unmodified DOOM 3 1.3 executable on the Voodoo 5 6000 in box .124, on the clean-room lane's all-ours stack, and the work our ICD counted in one demo1 run. Data - 640×480 Bump pass skipped (r8): All ours 13.2 fps; 640×480 Default normal maps (r10): All ours 12.4 fps; 640×480 Bump mapping ON (r10): All ours 11.6 fps; 1024×768 Bump mapping ON (r10): All ours 9.4 fps. Frame rates (stack: all ours - our ICD as the system ICD, our h5 Glide, our vcr-kmd kernel driver; box .124, Voodoo 5 6000, 4 chips, no AA, Athlon XP 2400+, stock DOOM3.exe 1.3, timedemo demo1 usecache, Low spec, 32-bit, vsync off): the r10 values are round 6, one clean boot; the skipped-bump value is r8, round 5, its own clean boot. In one demo1 run on r10 with bump mapping on at 640x480 the ICD counted 903,336 DOT3 draws, each one hardware pass, 791,959 palette downloads, ~1 KB each, 253,835 two-sided draws, one transform each, 339,519 polygon offsets sent as depth bias, 4,752 sky and reflection draws dropped.</desc>
 <defs>
 <linearGradient id="ra-doom3-fps-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#12161b"/><stop offset="1" stop-color="#0c0f13"/></linearGradient>
 </defs>
@@ -57,11 +57,11 @@
 <path d="M264,316H785.87A4,4 0 0 1 789.87,320V334A4,4 0 0 1 785.87,338H264Z" fill="#338ced"/>
 <text x="248" y="419.73" font-size="13.5" fill="#a9b3be" text-anchor="end">Bump mapping ON (r10)</text>
 <path d="M264,404H686.13A4,4 0 0 1 690.13,408V422A4,4 0 0 1 686.13,426H264Z" fill="#338ced"/>
-<rect x="49" y="228.6" width="74.4" height="13.2" rx="3" fill="#151a20"/>
-<text x="52" y="238.2" font-size="12" font-weight="700" fill="#8c97a4" letter-spacing="1.2">640 X 480</text>
+<rect x="49" y="228.6" width="62.28" height="13.2" rx="3" fill="#151a20"/>
+<text x="52" y="238.2" font-size="12" font-weight="700" fill="#8c97a4" letter-spacing="1.2">640×480</text>
 <path d="M52,356H948" stroke="#252c35" stroke-width="1" fill="none"/>
-<rect x="49" y="380.6" width="82.32" height="13.2" rx="3" fill="#151a20"/>
-<text x="52" y="390.2" font-size="12" font-weight="700" fill="#8c97a4" letter-spacing="1.2">1024 X 768</text>
+<rect x="49" y="380.6" width="70.2" height="13.2" rx="3" fill="#151a20"/>
+<text x="52" y="390.2" font-size="12" font-weight="700" fill="#8c97a4" letter-spacing="1.2">1024×768</text>
 <rect x="865.4" y="257.38" width="55.5" height="13.75" rx="3" fill="#151a20"/>
 <text x="868.4" y="267.38" font-size="12.5" font-weight="600" fill="#eef1f4">13.2 fps</text>
 <rect x="829.13" y="289.38" width="55.5" height="13.75" rx="3" fill="#151a20"/>
@@ -83,7 +83,7 @@
 <text x="52" y="176.55" font-size="13" fill="#a9b3be">All ours</text>
 <text x="32" y="526" font-size="12.5" fill="#7a8592">Bump mapping ON: image_useNormalCompression 1 - the light per vertex, the bumps by palette. Default normal maps: no cvar, so</text>
 <text x="32" y="544.1" font-size="12.5" fill="#7a8592">every bump draw is lit by the per-vertex term alone. r10 bars: round 6, one clean boot (2026-12-16). r8 bar: round 5, its own clean boot.</text>
-<text x="32" y="593" font-size="12" font-weight="700" fill="#8c97a4" letter-spacing="1.2">THE ICD'S OWN COUNT FOR ONE DEMO1 RUN (R10, BUMP MAPPING ON, 640 X 480)</text>
+<text x="32" y="593" font-size="12" font-weight="700" fill="#8c97a4" letter-spacing="1.2">THE ICD'S OWN COUNT FOR ONE DEMO1 RUN (R10, BUMP MAPPING ON, 640×480)</text>
 <text x="32" y="757" font-size="12" fill="#7a8592">Sources: voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/ (README.md, the r5_cfg5 and r10_cfg5 engine logs,</text>
 <text x="32" y="772" font-size="12" fill="#7a8592">shots/r10_bump_retrogl.log); every number with its line in docs/readme/src/data/ra-doom3.json.</text>
 </g>

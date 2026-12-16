@@ -1,10 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1156" viewBox="0 0 1000 1156" role="img" aria-labelledby="ra-bench-title" aria-describedby="ra-bench-desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1180" viewBox="0 0 1000 1180" role="img" aria-labelledby="ra-bench-title" aria-describedby="ra-bench-desc">
 <title id="ra-bench-title">Voodoo 5 6000 benchmarks</title>
-<desc id="ra-bench-desc">Box .124: Athlon XP 2400+ at 2004 MHz, Voodoo 5 6000 with 4x VSA-100 at 166.8 MHz Data - Quake III Arena · 32-bit colour 640x480: All ours: our OpenGL ICD, h5 Glide and vcr-kmd kernel driver 144.7 fps, AmigaMerlin 3.1-R11 115.0 fps; Quake III Arena · 32-bit colour 800x600: All ours: our OpenGL ICD, h5 Glide and vcr-kmd kernel driver 140.4 fps, AmigaMerlin 3.1-R11 110.3 fps; Quake III Arena · 32-bit colour 1024x768: All ours: our OpenGL ICD, h5 Glide and vcr-kmd kernel driver 121.8 fps, AmigaMerlin 3.1-R11 101.1 fps; Quake III Arena · 32-bit colour 1600x1200: All ours: our OpenGL ICD, h5 Glide and vcr-kmd kernel driver 54.4 fps, AmigaMerlin 3.1-R11 51.3 fps; Quake II · 32-bit colour 800x600: All ours: our OpenGL ICD, h5 Glide and vcr-kmd kernel driver 204.3 fps, AmigaMerlin 3.1-R11 152.1 fps; Quake II · 32-bit colour 1024x768: All ours: our OpenGL ICD, h5 Glide and vcr-kmd kernel driver 174.2 fps, AmigaMerlin 3.1-R11 113.4 fps; Quake II · 32-bit colour 1280x960: All ours: our OpenGL ICD, h5 Glide and vcr-kmd kernel driver 126.3 fps, AmigaMerlin 3.1-R11 84.7 fps; Quake II · 32-bit colour 1600x1200: All ours: our OpenGL ICD, h5 Glide and vcr-kmd kernel driver 88.7 fps, AmigaMerlin 3.1-R11 60.1 fps; Unreal Tournament 436 · Glide 2 via AmigaMerlin's GlideXP · 16-bit 800x600: All ours: our OpenGL ICD, h5 Glide and vcr-kmd kernel driver 64.8 fps, AmigaMerlin 3.1-R11 65.8 fps; Unreal Tournament 436 · Glide 2 via AmigaMerlin's GlideXP · 16-bit 1024x768: All ours: our OpenGL ICD, h5 Glide and vcr-kmd kernel driver 63.3 fps, AmigaMerlin 3.1-R11 65.0 fps. Every number was measured on .124 (Athlon XP 2400+ at 2004 MHz, a Voodoo 5 6000 with 4x VSA-100 at 166.8 MHz). Blue is our whole stack - our OpenGL ICD, our h5 Glide and our vcr-kmd kernel driver - on four chips; orange is AmigaMerlin 3.1-R11's own ICD, Glide and kernel driver on the same box, measured months earlier. Unreal Tournament runs Glide 2 through AmigaMerlin's GlideXP wrapper in both rows.</desc>
+<desc id="ra-bench-desc">Box .124: Athlon XP 2400+ at 2004 MHz, Voodoo 5 6000 with 4x VSA-100 at 166.8 MHz Data - Quake III Arena · 32-bit colour 640x480: All ours: our OpenGL ICD, h5 Glide and vcr-kmd kernel driver 144.7 fps, AmigaMerlin 3.1-R11 115.0 fps; Quake III Arena · 32-bit colour 800x600: All ours: our OpenGL ICD, h5 Glide and vcr-kmd kernel driver 140.4 fps, AmigaMerlin 3.1-R11 110.3 fps; Quake III Arena · 32-bit colour 1024x768: All ours: our OpenGL ICD, h5 Glide and vcr-kmd kernel driver 121.8 fps, AmigaMerlin 3.1-R11 101.1 fps; Quake III Arena · 32-bit colour 1600x1200: All ours: our OpenGL ICD, h5 Glide and vcr-kmd kernel driver 54.4 fps, AmigaMerlin 3.1-R11 51.3 fps; Quake II · 32-bit colour 800x600: All ours: our OpenGL ICD, h5 Glide and vcr-kmd kernel driver 204.3 fps, AmigaMerlin 3.1-R11 152.1 fps; Quake II · 32-bit colour 1024x768: All ours: our OpenGL ICD, h5 Glide and vcr-kmd kernel driver 174.2 fps, AmigaMerlin 3.1-R11 113.4 fps; Quake II · 32-bit colour 1280x960: All ours: our OpenGL ICD, h5 Glide and vcr-kmd kernel driver 126.3 fps, AmigaMerlin 3.1-R11 84.7 fps; Quake II · 32-bit colour 1600x1200: All ours: our OpenGL ICD, h5 Glide and vcr-kmd kernel driver 88.7 fps, AmigaMerlin 3.1-R11 60.1 fps; Unreal Tournament 436 · Glide 2 via AmigaMerlin's GlideXP · 16-bit 800x600: AmigaMerlin 3.1-R11 65.8 fps, Hybrid: Unreal Tournament through AmigaMerlin's Glide 2 wrapper, over our h5 Glide and vcr-kmd (no OpenGL ICD) 64.8 fps; Unreal Tournament 436 · Glide 2 via AmigaMerlin's GlideXP · 16-bit 1024x768: AmigaMerlin 3.1-R11 65.0 fps, Hybrid: Unreal Tournament through AmigaMerlin's Glide 2 wrapper, over our h5 Glide and vcr-kmd (no OpenGL ICD) 63.3 fps. Every number was measured on .124 (Athlon XP 2400+ at 2004 MHz, a Voodoo 5 6000 with 4x VSA-100 at 166.8 MHz). All ours: our OpenGL ICD, our h5 Glide and our vcr-kmd kernel driver, on four chips. AmigaMerlin 3.1-R11: its own ICD, Glide and kernel driver on the same box, measured months earlier. Unreal Tournament's rows are a hybrid: its Glide 2 calls go through AmigaMerlin's GlideXP wrapper to our h5 Glide and vcr-kmd, with no OpenGL ICD in the path. The tiles: Quake II 1024x768x32 174.2 fps, AmigaMerlin 113.4; Quake III 1024x768x32 121.8 fps, AmigaMerlin 101.1; Stock DOOM 3 1.3, bump mapping on, 640x480 11.6 fps; Glide fill on four chips 1,124.6 Mpix/s, AmigaMerlin 1,124.5.</desc>
 <defs>
 <linearGradient id="ra-bench-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#12161b"/><stop offset="1" stop-color="#0c0f13"/></linearGradient>
 </defs>
-<rect x="0.5" y="0.5" width="999" height="1155" rx="18" fill="url(#ra-bench-bg)" stroke="#262c35" stroke-width="1"/>
+<rect x="0.5" y="0.5" width="999" height="1179" rx="18" fill="url(#ra-bench-bg)" stroke="#262c35" stroke-width="1"/>
 <g font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', Arimo, 'Nimbus Sans', sans-serif">
 <text x="32" y="50" font-size="26" font-weight="700" fill="#eef1f4">Voodoo 5 6000 benchmarks</text>
 <text x="32" y="76" font-size="15" fill="#a9b3be">Box .124: Athlon XP 2400+ at 2004 MHz, Voodoo 5 6000 with 4x VSA-100 at 166.8 MHz</text>
@@ -30,117 +30,119 @@
 <text x="770" y="148.16" font-size="28" font-weight="600" fill="#eef1f4">1,124.6<tspan font-size="15" font-weight="400" fill="#a9b3be" dx="4">Mpix/s</tspan></text>
 <text x="770" y="172.16" font-size="13" fill="#a9b3be">Glide fill on four chips ·</text>
 <text x="770" y="189.16" font-size="13" fill="#a9b3be">AmigaMerlin 1,124.5</text>
-<rect x="32" y="340" width="936" height="742" rx="12" fill="#151a20"/>
-<path d="M148,388V598" stroke="#4a535e" stroke-width="1" fill="none"/>
-<path d="M148,652V862" stroke="#4a535e" stroke-width="1" fill="none"/>
-<path d="M148,916V1022" stroke="#4a535e" stroke-width="1" fill="none"/>
-<text x="148" y="1040" font-size="12.5" fill="#a9b3be" text-anchor="middle">0</text>
-<path d="M307.2,388V598" stroke="#252c35" stroke-width="1" fill="none"/>
-<path d="M307.2,652V862" stroke="#252c35" stroke-width="1" fill="none"/>
-<path d="M307.2,916V1022" stroke="#252c35" stroke-width="1" fill="none"/>
-<text x="307.2" y="1040" font-size="12.5" fill="#a9b3be" text-anchor="middle">50</text>
-<path d="M466.4,388V598" stroke="#252c35" stroke-width="1" fill="none"/>
-<path d="M466.4,652V862" stroke="#252c35" stroke-width="1" fill="none"/>
-<path d="M466.4,916V1022" stroke="#252c35" stroke-width="1" fill="none"/>
-<text x="466.4" y="1040" font-size="12.5" fill="#a9b3be" text-anchor="middle">100</text>
-<path d="M625.6,388V598" stroke="#252c35" stroke-width="1" fill="none"/>
-<path d="M625.6,652V862" stroke="#252c35" stroke-width="1" fill="none"/>
-<path d="M625.6,916V1022" stroke="#252c35" stroke-width="1" fill="none"/>
-<text x="625.6" y="1040" font-size="12.5" fill="#a9b3be" text-anchor="middle">150</text>
-<path d="M784.8,388V598" stroke="#252c35" stroke-width="1" fill="none"/>
-<path d="M784.8,652V862" stroke="#252c35" stroke-width="1" fill="none"/>
-<path d="M784.8,916V1022" stroke="#252c35" stroke-width="1" fill="none"/>
-<text x="784.8" y="1040" font-size="12.5" fill="#a9b3be" text-anchor="middle">200</text>
-<path d="M944,388V598" stroke="#252c35" stroke-width="1" fill="none"/>
-<path d="M944,652V862" stroke="#252c35" stroke-width="1" fill="none"/>
-<path d="M944,916V1022" stroke="#252c35" stroke-width="1" fill="none"/>
-<text x="944" y="1040" font-size="12.5" fill="#a9b3be" text-anchor="middle">250</text>
-<text x="944" y="1062" font-size="12.5" fill="#7a8592" text-anchor="end">frames per second, four chips, no anti-aliasing</text>
-<text x="132" y="419.73" font-size="13.5" fill="#a9b3be" text-anchor="end">640x480</text>
-<path d="M148,396H604.72A4,4 0 0 1 608.72,400V410A4,4 0 0 1 604.72,414H148Z" fill="#338ced"/>
-<path d="M148,416H510.16A4,4 0 0 1 514.16,420V430A4,4 0 0 1 510.16,434H148Z" fill="#e76624"/>
-<text x="132" y="471.73" font-size="13.5" fill="#a9b3be" text-anchor="end">800x600</text>
-<path d="M148,448H591.03A4,4 0 0 1 595.03,452V462A4,4 0 0 1 591.03,466H148Z" fill="#338ced"/>
-<path d="M148,468H495.2A4,4 0 0 1 499.2,472V482A4,4 0 0 1 495.2,486H148Z" fill="#e76624"/>
-<text x="132" y="523.73" font-size="13.5" fill="#a9b3be" text-anchor="end">1024x768</text>
-<path d="M148,500H531.81A4,4 0 0 1 535.81,504V514A4,4 0 0 1 531.81,518H148Z" fill="#338ced"/>
-<path d="M148,520H465.9A4,4 0 0 1 469.9,524V534A4,4 0 0 1 465.9,538H148Z" fill="#e76624"/>
-<text x="132" y="575.73" font-size="13.5" fill="#a9b3be" text-anchor="end">1600x1200</text>
-<path d="M148,552H317.21A4,4 0 0 1 321.21,556V566A4,4 0 0 1 317.21,570H148Z" fill="#338ced"/>
-<path d="M148,572H307.34A4,4 0 0 1 311.34,576V586A4,4 0 0 1 307.34,590H148Z" fill="#e76624"/>
-<text x="132" y="683.73" font-size="13.5" fill="#a9b3be" text-anchor="end">800x600</text>
-<path d="M148,660H794.49A4,4 0 0 1 798.49,664V674A4,4 0 0 1 794.49,678H148Z" fill="#338ced"/>
-<path d="M148,680H628.29A4,4 0 0 1 632.29,684V694A4,4 0 0 1 628.29,698H148Z" fill="#e76624"/>
-<text x="132" y="735.73" font-size="13.5" fill="#a9b3be" text-anchor="end">1024x768</text>
-<path d="M148,712H698.65A4,4 0 0 1 702.65,716V726A4,4 0 0 1 698.65,730H148Z" fill="#338ced"/>
-<path d="M148,732H505.07A4,4 0 0 1 509.07,736V746A4,4 0 0 1 505.07,750H148Z" fill="#e76624"/>
-<text x="132" y="787.73" font-size="13.5" fill="#a9b3be" text-anchor="end">1280x960</text>
-<path d="M148,764H546.14A4,4 0 0 1 550.14,768V778A4,4 0 0 1 546.14,782H148Z" fill="#338ced"/>
-<path d="M148,784H413.68A4,4 0 0 1 417.68,788V798A4,4 0 0 1 413.68,802H148Z" fill="#e76624"/>
-<text x="132" y="839.73" font-size="13.5" fill="#a9b3be" text-anchor="end">1600x1200</text>
-<path d="M148,816H426.42A4,4 0 0 1 430.42,820V830A4,4 0 0 1 426.42,834H148Z" fill="#338ced"/>
-<path d="M148,836H335.36A4,4 0 0 1 339.36,840V850A4,4 0 0 1 335.36,854H148Z" fill="#e76624"/>
-<text x="132" y="947.73" font-size="13.5" fill="#a9b3be" text-anchor="end">800x600</text>
-<path d="M148,924H350.32A4,4 0 0 1 354.32,928V938A4,4 0 0 1 350.32,942H148Z" fill="#338ced"/>
-<path d="M148,944H353.51A4,4 0 0 1 357.51,948V958A4,4 0 0 1 353.51,962H148Z" fill="#e76624"/>
-<text x="132" y="999.73" font-size="13.5" fill="#a9b3be" text-anchor="end">1024x768</text>
-<path d="M148,976H345.55A4,4 0 0 1 349.55,980V990A4,4 0 0 1 345.55,994H148Z" fill="#338ced"/>
-<path d="M148,996H350.96A4,4 0 0 1 354.96,1000V1010A4,4 0 0 1 350.96,1014H148Z" fill="#e76624"/>
-<rect x="49" y="372.6" width="268.32" height="13.2" rx="3" fill="#151a20"/>
-<text x="52" y="382.2" font-size="12" font-weight="700" fill="#8c97a4" letter-spacing="1.2">QUAKE III ARENA · 32-BIT COLOUR</text>
-<path d="M52,612H948" stroke="#252c35" stroke-width="1" fill="none"/>
-<rect x="49" y="636.6" width="206.64" height="13.2" rx="3" fill="#151a20"/>
-<text x="52" y="646.2" font-size="12" font-weight="700" fill="#8c97a4" letter-spacing="1.2">QUAKE II · 32-BIT COLOUR</text>
-<path d="M52,876H948" stroke="#252c35" stroke-width="1" fill="none"/>
-<rect x="49" y="900.6" width="578.76" height="13.2" rx="3" fill="#151a20"/>
-<text x="52" y="910.2" font-size="12" font-weight="700" fill="#8c97a4" letter-spacing="1.2">UNREAL TOURNAMENT 436 · GLIDE 2 VIA AMIGAMERLIN'S GLIDEXP · 16-BIT</text>
-<rect x="611.72" y="399.38" width="62.5" height="13.75" rx="3" fill="#151a20"/>
-<text x="614.72" y="409.38" font-size="12.5" font-weight="600" fill="#eef1f4">144.7 fps</text>
-<rect x="517.16" y="419.38" width="62.5" height="13.75" rx="3" fill="#151a20"/>
-<text x="520.16" y="429.38" font-size="12.5" font-weight="600" fill="#eef1f4">115.0 fps</text>
-<rect x="598.03" y="451.38" width="62.5" height="13.75" rx="3" fill="#151a20"/>
-<text x="601.03" y="461.38" font-size="12.5" font-weight="600" fill="#eef1f4">140.4 fps</text>
-<rect x="502.2" y="471.38" width="62.5" height="13.75" rx="3" fill="#151a20"/>
-<text x="505.2" y="481.38" font-size="12.5" font-weight="600" fill="#eef1f4">110.3 fps</text>
-<rect x="538.81" y="503.38" width="62.5" height="13.75" rx="3" fill="#151a20"/>
-<text x="541.81" y="513.38" font-size="12.5" font-weight="600" fill="#eef1f4">121.8 fps</text>
-<rect x="472.9" y="523.38" width="62.5" height="13.75" rx="3" fill="#151a20"/>
-<text x="475.9" y="533.38" font-size="12.5" font-weight="600" fill="#eef1f4">101.1 fps</text>
-<rect x="324.21" y="555.38" width="55.5" height="13.75" rx="3" fill="#151a20"/>
-<text x="327.21" y="565.38" font-size="12.5" font-weight="600" fill="#eef1f4">54.4 fps</text>
-<rect x="314.34" y="575.38" width="55.5" height="13.75" rx="3" fill="#151a20"/>
-<text x="317.34" y="585.38" font-size="12.5" font-weight="600" fill="#eef1f4">51.3 fps</text>
-<rect x="801.49" y="663.38" width="62.5" height="13.75" rx="3" fill="#151a20"/>
-<text x="804.49" y="673.38" font-size="12.5" font-weight="600" fill="#eef1f4">204.3 fps</text>
-<rect x="635.29" y="683.38" width="62.5" height="13.75" rx="3" fill="#151a20"/>
-<text x="638.29" y="693.38" font-size="12.5" font-weight="600" fill="#eef1f4">152.1 fps</text>
-<rect x="705.65" y="715.38" width="62.5" height="13.75" rx="3" fill="#151a20"/>
-<text x="708.65" y="725.38" font-size="12.5" font-weight="600" fill="#eef1f4">174.2 fps</text>
-<rect x="512.07" y="735.38" width="62.5" height="13.75" rx="3" fill="#151a20"/>
-<text x="515.07" y="745.38" font-size="12.5" font-weight="600" fill="#eef1f4">113.4 fps</text>
-<rect x="553.14" y="767.38" width="62.5" height="13.75" rx="3" fill="#151a20"/>
-<text x="556.14" y="777.38" font-size="12.5" font-weight="600" fill="#eef1f4">126.3 fps</text>
-<rect x="420.68" y="787.38" width="55.5" height="13.75" rx="3" fill="#151a20"/>
-<text x="423.68" y="797.38" font-size="12.5" font-weight="600" fill="#eef1f4">84.7 fps</text>
-<rect x="433.42" y="819.38" width="55.5" height="13.75" rx="3" fill="#151a20"/>
-<text x="436.42" y="829.38" font-size="12.5" font-weight="600" fill="#eef1f4">88.7 fps</text>
-<rect x="342.36" y="839.38" width="55.5" height="13.75" rx="3" fill="#151a20"/>
-<text x="345.36" y="849.38" font-size="12.5" font-weight="600" fill="#eef1f4">60.1 fps</text>
-<rect x="357.32" y="927.38" width="55.5" height="13.75" rx="3" fill="#151a20"/>
-<text x="360.32" y="937.38" font-size="12.5" font-weight="600" fill="#eef1f4">64.8 fps</text>
-<rect x="360.51" y="947.38" width="55.5" height="13.75" rx="3" fill="#151a20"/>
-<text x="363.51" y="957.38" font-size="12.5" font-weight="600" fill="#eef1f4">65.8 fps</text>
-<rect x="352.55" y="979.38" width="55.5" height="13.75" rx="3" fill="#151a20"/>
-<text x="355.55" y="989.38" font-size="12.5" font-weight="600" fill="#eef1f4">63.3 fps</text>
-<rect x="357.96" y="999.38" width="55.5" height="13.75" rx="3" fill="#151a20"/>
-<text x="360.96" y="1009.38" font-size="12.5" font-weight="600" fill="#eef1f4">65.0 fps</text>
+<rect x="32" y="364" width="936" height="742" rx="12" fill="#151a20"/>
+<path d="M148,412V622" stroke="#4a535e" stroke-width="1" fill="none"/>
+<path d="M148,676V886" stroke="#4a535e" stroke-width="1" fill="none"/>
+<path d="M148,940V1046" stroke="#4a535e" stroke-width="1" fill="none"/>
+<text x="148" y="1064" font-size="12.5" fill="#a9b3be" text-anchor="middle">0</text>
+<path d="M307.2,412V622" stroke="#252c35" stroke-width="1" fill="none"/>
+<path d="M307.2,676V886" stroke="#252c35" stroke-width="1" fill="none"/>
+<path d="M307.2,940V1046" stroke="#252c35" stroke-width="1" fill="none"/>
+<text x="307.2" y="1064" font-size="12.5" fill="#a9b3be" text-anchor="middle">50</text>
+<path d="M466.4,412V622" stroke="#252c35" stroke-width="1" fill="none"/>
+<path d="M466.4,676V886" stroke="#252c35" stroke-width="1" fill="none"/>
+<path d="M466.4,940V1046" stroke="#252c35" stroke-width="1" fill="none"/>
+<text x="466.4" y="1064" font-size="12.5" fill="#a9b3be" text-anchor="middle">100</text>
+<path d="M625.6,412V622" stroke="#252c35" stroke-width="1" fill="none"/>
+<path d="M625.6,676V886" stroke="#252c35" stroke-width="1" fill="none"/>
+<path d="M625.6,940V1046" stroke="#252c35" stroke-width="1" fill="none"/>
+<text x="625.6" y="1064" font-size="12.5" fill="#a9b3be" text-anchor="middle">150</text>
+<path d="M784.8,412V622" stroke="#252c35" stroke-width="1" fill="none"/>
+<path d="M784.8,676V886" stroke="#252c35" stroke-width="1" fill="none"/>
+<path d="M784.8,940V1046" stroke="#252c35" stroke-width="1" fill="none"/>
+<text x="784.8" y="1064" font-size="12.5" fill="#a9b3be" text-anchor="middle">200</text>
+<path d="M944,412V622" stroke="#252c35" stroke-width="1" fill="none"/>
+<path d="M944,676V886" stroke="#252c35" stroke-width="1" fill="none"/>
+<path d="M944,940V1046" stroke="#252c35" stroke-width="1" fill="none"/>
+<text x="944" y="1064" font-size="12.5" fill="#a9b3be" text-anchor="middle">250</text>
+<text x="944" y="1086" font-size="12.5" fill="#7a8592" text-anchor="end">frames per second, four chips, no anti-aliasing</text>
+<text x="132" y="443.73" font-size="13.5" fill="#a9b3be" text-anchor="end">640x480</text>
+<path d="M148,420H604.72A4,4 0 0 1 608.72,424V434A4,4 0 0 1 604.72,438H148Z" fill="#338ced"/>
+<path d="M148,440H510.16A4,4 0 0 1 514.16,444V454A4,4 0 0 1 510.16,458H148Z" fill="#e76624"/>
+<text x="132" y="495.73" font-size="13.5" fill="#a9b3be" text-anchor="end">800x600</text>
+<path d="M148,472H591.03A4,4 0 0 1 595.03,476V486A4,4 0 0 1 591.03,490H148Z" fill="#338ced"/>
+<path d="M148,492H495.2A4,4 0 0 1 499.2,496V506A4,4 0 0 1 495.2,510H148Z" fill="#e76624"/>
+<text x="132" y="547.73" font-size="13.5" fill="#a9b3be" text-anchor="end">1024x768</text>
+<path d="M148,524H531.81A4,4 0 0 1 535.81,528V538A4,4 0 0 1 531.81,542H148Z" fill="#338ced"/>
+<path d="M148,544H465.9A4,4 0 0 1 469.9,548V558A4,4 0 0 1 465.9,562H148Z" fill="#e76624"/>
+<text x="132" y="599.73" font-size="13.5" fill="#a9b3be" text-anchor="end">1600x1200</text>
+<path d="M148,576H317.21A4,4 0 0 1 321.21,580V590A4,4 0 0 1 317.21,594H148Z" fill="#338ced"/>
+<path d="M148,596H307.34A4,4 0 0 1 311.34,600V610A4,4 0 0 1 307.34,614H148Z" fill="#e76624"/>
+<text x="132" y="707.73" font-size="13.5" fill="#a9b3be" text-anchor="end">800x600</text>
+<path d="M148,684H794.49A4,4 0 0 1 798.49,688V698A4,4 0 0 1 794.49,702H148Z" fill="#338ced"/>
+<path d="M148,704H628.29A4,4 0 0 1 632.29,708V718A4,4 0 0 1 628.29,722H148Z" fill="#e76624"/>
+<text x="132" y="759.73" font-size="13.5" fill="#a9b3be" text-anchor="end">1024x768</text>
+<path d="M148,736H698.65A4,4 0 0 1 702.65,740V750A4,4 0 0 1 698.65,754H148Z" fill="#338ced"/>
+<path d="M148,756H505.07A4,4 0 0 1 509.07,760V770A4,4 0 0 1 505.07,774H148Z" fill="#e76624"/>
+<text x="132" y="811.73" font-size="13.5" fill="#a9b3be" text-anchor="end">1280x960</text>
+<path d="M148,788H546.14A4,4 0 0 1 550.14,792V802A4,4 0 0 1 546.14,806H148Z" fill="#338ced"/>
+<path d="M148,808H413.68A4,4 0 0 1 417.68,812V822A4,4 0 0 1 413.68,826H148Z" fill="#e76624"/>
+<text x="132" y="863.73" font-size="13.5" fill="#a9b3be" text-anchor="end">1600x1200</text>
+<path d="M148,840H426.42A4,4 0 0 1 430.42,844V854A4,4 0 0 1 426.42,858H148Z" fill="#338ced"/>
+<path d="M148,860H335.36A4,4 0 0 1 339.36,864V874A4,4 0 0 1 335.36,878H148Z" fill="#e76624"/>
+<text x="132" y="971.73" font-size="13.5" fill="#a9b3be" text-anchor="end">800x600</text>
+<path d="M148,948H353.51A4,4 0 0 1 357.51,952V962A4,4 0 0 1 353.51,966H148Z" fill="#e76624"/>
+<path d="M148,968H350.32A4,4 0 0 1 354.32,972V982A4,4 0 0 1 350.32,986H148Z" fill="#00a888"/>
+<text x="132" y="1023.73" font-size="13.5" fill="#a9b3be" text-anchor="end">1024x768</text>
+<path d="M148,1000H350.96A4,4 0 0 1 354.96,1004V1014A4,4 0 0 1 350.96,1018H148Z" fill="#e76624"/>
+<path d="M148,1020H345.55A4,4 0 0 1 349.55,1024V1034A4,4 0 0 1 345.55,1038H148Z" fill="#00a888"/>
+<rect x="49" y="396.6" width="268.32" height="13.2" rx="3" fill="#151a20"/>
+<text x="52" y="406.2" font-size="12" font-weight="700" fill="#8c97a4" letter-spacing="1.2">QUAKE III ARENA · 32-BIT COLOUR</text>
+<path d="M52,636H948" stroke="#252c35" stroke-width="1" fill="none"/>
+<rect x="49" y="660.6" width="206.64" height="13.2" rx="3" fill="#151a20"/>
+<text x="52" y="670.2" font-size="12" font-weight="700" fill="#8c97a4" letter-spacing="1.2">QUAKE II · 32-BIT COLOUR</text>
+<path d="M52,900H948" stroke="#252c35" stroke-width="1" fill="none"/>
+<rect x="49" y="924.6" width="578.76" height="13.2" rx="3" fill="#151a20"/>
+<text x="52" y="934.2" font-size="12" font-weight="700" fill="#8c97a4" letter-spacing="1.2">UNREAL TOURNAMENT 436 · GLIDE 2 VIA AMIGAMERLIN'S GLIDEXP · 16-BIT</text>
+<rect x="611.72" y="423.38" width="62.5" height="13.75" rx="3" fill="#151a20"/>
+<text x="614.72" y="433.38" font-size="12.5" font-weight="600" fill="#eef1f4">144.7 fps</text>
+<rect x="517.16" y="443.38" width="62.5" height="13.75" rx="3" fill="#151a20"/>
+<text x="520.16" y="453.38" font-size="12.5" font-weight="600" fill="#eef1f4">115.0 fps</text>
+<rect x="598.03" y="475.38" width="62.5" height="13.75" rx="3" fill="#151a20"/>
+<text x="601.03" y="485.38" font-size="12.5" font-weight="600" fill="#eef1f4">140.4 fps</text>
+<rect x="502.2" y="495.38" width="62.5" height="13.75" rx="3" fill="#151a20"/>
+<text x="505.2" y="505.38" font-size="12.5" font-weight="600" fill="#eef1f4">110.3 fps</text>
+<rect x="538.81" y="527.38" width="62.5" height="13.75" rx="3" fill="#151a20"/>
+<text x="541.81" y="537.38" font-size="12.5" font-weight="600" fill="#eef1f4">121.8 fps</text>
+<rect x="472.9" y="547.38" width="62.5" height="13.75" rx="3" fill="#151a20"/>
+<text x="475.9" y="557.38" font-size="12.5" font-weight="600" fill="#eef1f4">101.1 fps</text>
+<rect x="324.21" y="579.38" width="55.5" height="13.75" rx="3" fill="#151a20"/>
+<text x="327.21" y="589.38" font-size="12.5" font-weight="600" fill="#eef1f4">54.4 fps</text>
+<rect x="314.34" y="599.38" width="55.5" height="13.75" rx="3" fill="#151a20"/>
+<text x="317.34" y="609.38" font-size="12.5" font-weight="600" fill="#eef1f4">51.3 fps</text>
+<rect x="801.49" y="687.38" width="62.5" height="13.75" rx="3" fill="#151a20"/>
+<text x="804.49" y="697.38" font-size="12.5" font-weight="600" fill="#eef1f4">204.3 fps</text>
+<rect x="635.29" y="707.38" width="62.5" height="13.75" rx="3" fill="#151a20"/>
+<text x="638.29" y="717.38" font-size="12.5" font-weight="600" fill="#eef1f4">152.1 fps</text>
+<rect x="705.65" y="739.38" width="62.5" height="13.75" rx="3" fill="#151a20"/>
+<text x="708.65" y="749.38" font-size="12.5" font-weight="600" fill="#eef1f4">174.2 fps</text>
+<rect x="512.07" y="759.38" width="62.5" height="13.75" rx="3" fill="#151a20"/>
+<text x="515.07" y="769.38" font-size="12.5" font-weight="600" fill="#eef1f4">113.4 fps</text>
+<rect x="553.14" y="791.38" width="62.5" height="13.75" rx="3" fill="#151a20"/>
+<text x="556.14" y="801.38" font-size="12.5" font-weight="600" fill="#eef1f4">126.3 fps</text>
+<rect x="420.68" y="811.38" width="55.5" height="13.75" rx="3" fill="#151a20"/>
+<text x="423.68" y="821.38" font-size="12.5" font-weight="600" fill="#eef1f4">84.7 fps</text>
+<rect x="433.42" y="843.38" width="55.5" height="13.75" rx="3" fill="#151a20"/>
+<text x="436.42" y="853.38" font-size="12.5" font-weight="600" fill="#eef1f4">88.7 fps</text>
+<rect x="342.36" y="863.38" width="55.5" height="13.75" rx="3" fill="#151a20"/>
+<text x="345.36" y="873.38" font-size="12.5" font-weight="600" fill="#eef1f4">60.1 fps</text>
+<rect x="360.51" y="951.38" width="55.5" height="13.75" rx="3" fill="#151a20"/>
+<text x="363.51" y="961.38" font-size="12.5" font-weight="600" fill="#eef1f4">65.8 fps</text>
+<rect x="357.32" y="971.38" width="55.5" height="13.75" rx="3" fill="#151a20"/>
+<text x="360.32" y="981.38" font-size="12.5" font-weight="600" fill="#eef1f4">64.8 fps</text>
+<rect x="357.96" y="1003.38" width="55.5" height="13.75" rx="3" fill="#151a20"/>
+<text x="360.96" y="1013.38" font-size="12.5" font-weight="600" fill="#eef1f4">65.0 fps</text>
+<rect x="352.55" y="1023.38" width="55.5" height="13.75" rx="3" fill="#151a20"/>
+<text x="355.55" y="1033.38" font-size="12.5" font-weight="600" fill="#eef1f4">63.3 fps</text>
 <text x="32" y="260" font-size="16" font-weight="600" fill="#eef1f4">The same box, no anti-aliasing: our whole stack against AmigaMerlin's</text>
 <text x="32" y="284" font-size="13.5" fill="#a9b3be">Ours: ICD 0.1.89, 2026-12-15, vsync off. AmigaMerlin 3.1-R11 (its own ICD, Glide and kernel driver): by 2026-09-24.</text>
 <rect x="32" y="310" width="12" height="12" rx="3" fill="#338ced"/>
 <text x="52" y="320.55" font-size="13" fill="#a9b3be">All ours: our OpenGL ICD, h5 Glide and vcr-kmd kernel driver</text>
 <rect x="430" y="310" width="12" height="12" rx="3" fill="#e76624"/>
 <text x="450" y="320.55" font-size="13" fill="#a9b3be">AmigaMerlin 3.1-R11</text>
-<text x="32" y="1125" font-size="12" fill="#7a8592">Sources: docs/v56k-benchmark-plan.md; voodoo-cleanroom: README.md, vcr-kmd/evidence/ (gametune_1001, perf_1205, perf_1215). File,</text>
-<text x="32" y="1140" font-size="12" fill="#7a8592">line and quote of every number: docs/readme/src/data/ra-bench.json.</text>
+<rect x="32" y="334" width="12" height="12" rx="3" fill="#00a888"/>
+<text x="52" y="344.55" font-size="13" fill="#a9b3be">Hybrid: Unreal Tournament through AmigaMerlin's Glide 2 wrapper, over our h5 Glide and vcr-kmd (no OpenGL ICD)</text>
+<text x="32" y="1149" font-size="12" fill="#7a8592">Sources: docs/v56k-benchmark-plan.md; voodoo-cleanroom: README.md, vcr-kmd/evidence/ (gametune_1001, perf_1205, perf_1215). File,</text>
+<text x="32" y="1164" font-size="12" fill="#7a8592">line and quote of every number: docs/readme/src/data/ra-bench.json.</text>
 </g>
 </svg>

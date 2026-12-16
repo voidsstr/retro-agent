@@ -80,29 +80,31 @@ def node(f, box, role, title, lines):
 # Layout: three bands - the share, a fleet box, the dev host
 # ---------------------------------------------------------------------------
 
-# Band A - the NAS share (over the agent) and the colour key.
-NAS_GROUP = (32, 108, 608, 144)
-NAS = (56, 148, 560, 88)
-KEY_X, KEY_Y, KEY_W = 728, 172, 240           # left edge over the chat client
-A_GAP_Y = 276                       # centre of the gap between bands A and B
+# The colour key sits top-left under the header (y=108), as in every figure; the
+# bands start 40 below it.
+
+# Band A - the NAS share (over the agent).
+NAS_GROUP = (32, 148, 608, 144)
+NAS = (56, 188, 560, 88)
+A_GAP_Y = 316                       # centre of the gap between bands A and B
 SHARE_X = (392, 496, 600)           # auto-update, GAMESYNC, HWPROFILE (clear of the box label)
 
 # Band B - a fleet box.
-BOX_GROUP = (32, 300, 936, 164)
-AGENT = (56, 340, 560, 108)
-CHAT = (728, 348, 216, 92)
-B_GAP_Y = 488                       # centre of the gap between bands B and C
+BOX_GROUP = (32, 340, 936, 164)
+AGENT = (56, 380, 560, 108)
+CHAT = (728, 388, 216, 92)
+B_GAP_Y = 528                       # centre of the gap between bands B and C
 TCP_X, UDP_X, TOOLS_X = 176, 280, 520   # clear of the host label, under the agent
 
 # Band C - the dev host.
-HOST_GROUP = (32, 512, 936, 548)
-DAEMON = (56, 552, 280, 108)
-BRAIN = (436, 552, 508, 108)
-QUEUE = (56, 708, 280, 88)
-FLEETBOOK = (436, 708, 236, 88)
-MEMORY = (696, 708, 248, 88)
-DUTIES_GROUP = (56, 828, 888, 216)
-DUTY_TOP, DUTY_H, DUTY_GAP = 868, 72, 16
+HOST_GROUP = (32, 552, 936, 548)
+DAEMON = (56, 592, 280, 108)
+BRAIN = (436, 592, 508, 108)
+QUEUE = (56, 748, 280, 88)
+FLEETBOOK = (436, 748, 236, 88)
+MEMORY = (696, 748, 248, 88)
+DUTIES_GROUP = (56, 868, 888, 216)
+DUTY_TOP, DUTY_H, DUTY_GAP = 908, 72, 16
 
 
 def ra_fleet():
@@ -117,7 +119,10 @@ def ra_fleet():
                '(frameproto.h, autoupdate.c, handlers.c, the systemd units, '
                'scripts/README-chat-brain.md, dashboard/README.md); the build checks each quote.')
 
-    # ---- band A: the share and the key ---------------------------------
+    f.legend([('agent', 'Agent and fleet'), ('ai', 'AI and chat'),
+              ('neutral', 'Games, Windows, files')], y=108, kind='node')
+
+    # ---- band A: the share ---------------------------------------------
     f.group(*NAS_GROUP, 'NAS · SMB share')
     nas = node(f, NAS, 'neutral', ('\\\\NAS\\files', 'update-path', 'hw-path'), [
         ('Retro Automation: retro_agent.exe (latest) + its .ver, written last',
@@ -127,9 +132,6 @@ def ra_fleet():
         ("fleet-inventory\\<host>.json: each box's own hardware record",
          'hw-path', 'hw-every-start'),
     ])
-    f.legend([('agent', 'Agent and fleet'), ('ai', 'AI and chat'),
-              ('neutral', 'Games, Windows, files')],
-             x=KEY_X, y=KEY_Y, kind='node', max_width=KEY_W)
 
     # ---- band B: a fleet box -------------------------------------------
     f.group(*BOX_GROUP, cite('Every fleet box · Win9x / XP / 7', 'fleet-os'))
@@ -169,6 +171,7 @@ def ra_fleet():
         ('LAN bridge: claims each box', 'daemon-bridge'),
         ('found by probe or UDP 9899', 'daemon-probe', 'daemon-udp-claim'),
         ('PROMPT_WAIT, LOG_APPEND2', 'daemon-promptwait', 'daemon-logappend2'),
+        ('',),          # levels the title with the brain's four-line node beside it
     ])
     brain = node(f, BRAIN, 'ai', ('retro-chat-brain', 'brain-sdk'), [
         ('Claude Agent SDK: one worker per box, prompts in order',
@@ -186,10 +189,12 @@ def ra_fleet():
     fleetbook = node(f, FLEETBOOK, 'ai', ('Fleetbook', 'fb-memory'), [
         ('SQLite: fix recipes and', 'fb-sqlite', 'fb-recipes'),
         ('a change log per machine', 'fb-changes'),
+        ('',),          # levels the title with the three-line queue in this row
     ])
     memory = node(f, MEMORY, 'ai', ('Shared memory', 'mem-service'), [
         ('retro-knowledge: chat turns,', 'mem-service', 'mem-turns'),
         ('searched for every prompt', 'mem-retrieval'),
+        ('',),
     ])
 
     # box <-> host

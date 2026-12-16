@@ -172,7 +172,7 @@ def ra_hero():
     f.edge([(builds.cx, b1), (builds.cx, agent_y)],
            label=d['edge-smb']['label'], label_at=(builds.cx, gap12))
     xp = pcs[1]
-    ex = xp.x + 0.85 * xp.w
+    ex = xp.cx                                   # from the XP box's centre, like every drop
     f.edge([(ex, xp.y2), (ex, t3)], label=d['edge-124']['label'], label_at=(ex, (b2 + t3) / 2))
     for a, b in zip(chain, chain[1:]):
         f.edge([a.right, b.left])

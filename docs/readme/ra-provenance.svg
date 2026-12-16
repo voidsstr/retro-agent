@@ -43,9 +43,10 @@
 <text x="660" y="248.28" font-size="13.5" fill="#a9b3be">runs the stock DOOM 3 exe</text>
 <rect x="32" y="284" width="296" height="88" rx="10" fill="#292f36" stroke="#8b96a3" stroke-opacity="0.75" stroke-width="1.5"/>
 <path d="M37,285.34A10,10 0 0 0 32,294V362A10,10 0 0 0 37,370.66Z" fill="#8b96a3"/>
-<text x="52" y="313.27" font-size="16" font-weight="600" fill="#eef1f4">DirectX 6 interfaces</text>
-<text x="52" y="333.27" font-size="13.5" fill="#a9b3be">IDirectDraw4 · IDirect3DDevice3</text>
-<text x="52" y="351.27" font-size="13.5" fill="#a9b3be">the Dark Engine's renderer</text>
+<text x="52" y="304.27" font-size="16" font-weight="600" fill="#eef1f4">DirectX 6 interfaces</text>
+<text x="52" y="324.27" font-size="13.5" fill="#a9b3be">IDirectDraw4 · IDirect3DDevice3</text>
+<text x="52" y="342.27" font-size="13.5" fill="#a9b3be">the Dark Engine's renderer</text>
+<text x="52" y="360.27" font-size="13.5" fill="#a9b3be"></text>
 <rect x="640" y="284" width="328" height="88" rx="10" fill="#372721" stroke="#e76624" stroke-opacity="0.75" stroke-width="1.5"/>
 <path d="M645,285.34A10,10 0 0 0 640,294V362A10,10 0 0 0 645,370.66Z" fill="#e76624"/>
 <text x="660" y="304.27" font-size="16" font-weight="600" fill="#eef1f4">ddglide · ddraw.dll</text>
@@ -54,16 +55,18 @@
 <text x="660" y="360.27" font-size="13.5" fill="#a9b3be">all four chips of the V5 6000</text>
 <rect x="32" y="396" width="296" height="108" rx="10" fill="#372721" stroke="#e76624" stroke-opacity="0.75" stroke-width="1.5"/>
 <path d="M37,397.34A10,10 0 0 0 32,406V494A10,10 0 0 0 37,502.66Z" fill="#e76624"/>
-<text x="52" y="426.27" font-size="16" font-weight="600" fill="#eef1f4">3dfx Glide GPL release</text>
-<text x="52" y="446.27" font-size="13.5" fill="#a9b3be">3dfx's own open release</text>
-<text x="52" y="464.27" font-size="13.5" fill="#a9b3be">h3 Nov 1999 · h5 Jun 2000</text>
-<text x="52" y="482.27" font-size="13.5" fill="#a9b3be">3dfx Glide Source Code GPL</text>
+<text x="52" y="417.27" font-size="16" font-weight="600" fill="#eef1f4">3dfx Glide GPL release</text>
+<text x="52" y="437.27" font-size="13.5" fill="#a9b3be">3dfx's own open release</text>
+<text x="52" y="455.27" font-size="13.5" fill="#a9b3be">h3 Nov 1999 · h5 Jun 2000</text>
+<text x="52" y="473.27" font-size="13.5" fill="#a9b3be">3dfx Glide Source Code GPL</text>
+<text x="52" y="491.27" font-size="13.5" fill="#a9b3be"></text>
 <rect x="368" y="396" width="232" height="108" rx="10" fill="#372721" stroke="#e76624" stroke-opacity="0.75" stroke-width="1.5"/>
 <path d="M373,397.34A10,10 0 0 0 368,406V494A10,10 0 0 0 373,502.66Z" fill="#e76624"/>
-<text x="388" y="426.27" font-size="16" font-weight="600" fill="#eef1f4">sezero/glide</text>
-<text x="388" y="446.27" font-size="13.5" fill="#a9b3be">maintained fork of the</text>
-<text x="388" y="464.27" font-size="13.5" fill="#a9b3be">SourceForge CVS release</text>
-<text x="388" y="482.27" font-size="13.5" fill="#a9b3be">fork point ee38094</text>
+<text x="388" y="417.27" font-size="16" font-weight="600" fill="#eef1f4">sezero/glide</text>
+<text x="388" y="437.27" font-size="13.5" fill="#a9b3be">maintained fork of the</text>
+<text x="388" y="455.27" font-size="13.5" fill="#a9b3be">SourceForge CVS release</text>
+<text x="388" y="473.27" font-size="13.5" fill="#a9b3be">fork point ee38094</text>
+<text x="388" y="491.27" font-size="13.5" fill="#a9b3be"></text>
 <rect x="640" y="396" width="328" height="108" rx="10" fill="#372721" stroke="#e76624" stroke-opacity="0.75" stroke-width="1.5"/>
 <path d="M645,397.34A10,10 0 0 0 640,406V494A10,10 0 0 0 645,502.66Z" fill="#e76624"/>
 <text x="660" y="417.27" font-size="16" font-weight="600" fill="#eef1f4">voidsstr/retro3dfx-glide</text>

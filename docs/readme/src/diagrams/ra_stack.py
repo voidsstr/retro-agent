@@ -162,8 +162,9 @@ def ra_stack():
     need('kmd_xp', 'kmd_replaces', 'vcrdd', 'vcrdd_2d', 'vcrdd_ddraw', 'vcrdd_d3d', 'vcrmp',
          'vcrmp_sli', 'vcrmp_edid', 'vcrmp_clock', 'hwcext', 'glide_mapping', 'ioctl')
     # The pair spans the runtimes and our columns; AmigaMerlin's kernel driver sits left
-    # of it, under the games, so its A/B line crosses nothing; the gutter right of it
-    # stays free for Glide's own path to the board.
+    # of it, under the games, in a group of its own so it does not read as a game; its
+    # A/B line crosses nothing, and the gutter right of the pair stays free for Glide's
+    # own path to the board.
     ky = users_bottom + KERNEL_GAP
     kh = 40 + 108 + 16
     f.group(C2[0], ky, C3_RIGHT - C2[0], kh, 'vcr-kmd · XP kernel pair')
@@ -173,8 +174,10 @@ def ra_stack():
     vcrdd = f.node(C3_RIGHT - 16 - 176, ky + 40, 176, 108, 'vcrdd.dll',
                    ['display driver', 'GDI · 2D engine', 'DirectDraw HAL',
                     'DX7 Direct3D HAL'], role='kernel')
-    am_kmd = f.node(C1[0], ky + 40, C1[1], 108, '3dfxvs',
-                    ["AmigaMerlin's driver", '3dfxvsm.sys', '3dfxvs.dll'], role='vendor')
+    f.group(C1[0], ky, C1[1] + 16, kh, 'AmigaMerlin 3.1 · A/B')
+    am_kmd = f.node(C1[0] + 16, ky + 40, C1[1] - 16, 108, '3dfxvs',
+                    ["AmigaMerlin's driver", '3dfxvsm.sys', '3dfxvs.dll', 'kept for rollback'],
+                    role='vendor')
     # Two ways into the display driver, side by side: the D3D runtime (left) and
     # Glide's HWCEXT escapes (right) - neither crosses the other.
     rt_x, esc_x = vcrdd.x + 24, vcrdd.x + 120

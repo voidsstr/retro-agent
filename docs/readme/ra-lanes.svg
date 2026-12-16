@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1000" height="940" viewBox="0 0 1000 940" role="img" aria-labelledby="ra-lanes-title" aria-describedby="ra-lanes-desc">
 <title id="ra-lanes-title">Two driver lanes for the Voodoo 5</title>
-<desc id="ra-lanes-desc">Two driver stacks for 3dfx Voodoo 5 cards, drawn as two columns that mirror each other around a centre column of layer names. Left, the clean-room lane in this repository. Open source: Mesa 6.2.2 under MIT, 3dfx's Glide under its 1999–2000 GPL, and code we wrote. Its layers, top to bottom: MesaFX ICD (OpenGL, Mesa 6.2.2 fork, versions 0.1.x) beside ddglide (DirectX 6, ddraw.dll); h5 Glide 3 (fork of 3dfx's GPL Glide, glide3x.dll); vcrdd.dll (vcr-kmd display driver: 2D, DirectDraw, DX7 Direct3D HAL); vcrmp.sys (vcr-kmd miniport: modes, 4-chip SLI and AA, board clock); the Voodoo 5 6000 (4 × VSA-100 · box .124). Built with mingw gcc 13 on Linux; tests: tests/run_all.sh. Right, the vintage lane in voidsstr/retro-3dfx. 3dfx's own H5/Napalm driver source and SGI's 1991–97 OpenGL, rebuilt and fixed by us. Its layers, top to bottom: SGL ICD (OpenGL, SGI 1991–97 + 3dfx, versions 0.2.x and up); Glide 2 and 3 (from the H5 source tree, glide2x.dll · glide3x.dll); 3dfxv5d.dll (H5 display driver: 2D, DirectDraw, D3D 6/7/8 HAL); 3dfxv5m.sys (H5 miniport: 2-way SLI and AA); the Voodoo 5 5500 (2 × VSA-100 · box .143). Built with Wine + VC6 + W2K DDK; tests: predeploy gate, d3dlab goldens. A dashed arrow from the vintage miniport to vcrmp.sys says the vintage H5 source was read for guidance only. Both lanes are measured against a third driver, AmigaMerlin 3.1-R11; every benchmark row names its stack.</desc>
+<desc id="ra-lanes-desc">Two driver stacks for 3dfx Voodoo 5 cards, drawn as two columns that mirror each other around a centre column of layer names. Left, the clean-room lane in this repository. Open source: Mesa 6.2.2 under MIT, 3dfx's Glide under its 1999–2000 GPL, and code we wrote. Its layers, top to bottom: MesaFX ICD (OpenGL, Mesa 6.2.2 fork, versions 0.1.x) beside ddglide (DirectX 6, ddraw.dll); h5 Glide 3 (fork of 3dfx's GPL Glide, glide3x.dll); vcrdd.dll (vcr-kmd display driver: 2D, DirectDraw, DX7 Direct3D HAL); vcrmp.sys (vcr-kmd miniport: modes, 4-chip SLI and AA, board clock); the Voodoo 5 6000 (4 × VSA-100 · box .124). Built with mingw gcc 13 on Linux; tests: tests/run_all.sh. Right, the vintage lane in voidsstr/retro-3dfx. 3dfx's own H5/Napalm driver source and SGI's 1991–97 OpenGL, rebuilt and fixed by us. Its layers, top to bottom: SGL ICD (OpenGL, SGI 1991–97 + 3dfx, versions 0.1.0–0.5.0); Glide 2 and 3 (from the H5 source tree, glide2x.dll · glide3x.dll); 3dfxv5d.dll (H5 display driver: 2D, DirectDraw, DX7 Direct3D HAL); 3dfxv5m.sys (H5 miniport: 2-way SLI and AA); the Voodoo 5 5500 (2 × VSA-100 · box .143). Built with Wine + VC6 + W2K DDK; tests: predeploy gate, d3dlab goldens. A dashed arrow from the vintage miniport to vcrmp.sys says the vintage H5 source was read for guidance only. Both lanes are measured against a third driver, AmigaMerlin 3.1-R11; every benchmark row names its stack.</desc>
 <defs>
 <linearGradient id="ra-lanes-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#12161b"/><stop offset="1" stop-color="#0c0f13"/></linearGradient>
 <marker id="ra-lanes-ah-8a95a2" markerWidth="10" markerHeight="8" refX="1" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0L10,4L0,8Z" fill="#8a95a2"/></marker>
@@ -65,7 +65,7 @@
 <path d="M589,205.34A10,10 0 0 0 584,214V266A10,10 0 0 0 589,274.66Z" fill="#d28e05"/>
 <text x="604" y="225.28" font-size="16" font-weight="600" fill="#eef1f4">SGL ICD</text>
 <text x="604" y="245.28" font-size="13.5" fill="#a9b3be">OpenGL, SGI 1991–97 + 3dfx</text>
-<text x="604" y="263.27" font-size="13.5" fill="#a9b3be">versions 0.2.x and up</text>
+<text x="604" y="263.27" font-size="13.5" fill="#a9b3be">versions 0.1.0–0.5.0</text>
 <rect x="584" y="316" width="368" height="72" rx="10" fill="#342d1d" stroke="#d28e05" stroke-opacity="0.75" stroke-width="1.5"/>
 <path d="M589,317.34A10,10 0 0 0 584,326V378A10,10 0 0 0 589,386.66Z" fill="#d28e05"/>
 <text x="604" y="337.27" font-size="16" font-weight="600" fill="#eef1f4">Glide 2 and 3</text>
@@ -75,7 +75,7 @@
 <path d="M589,429.34A10,10 0 0 0 584,438V490A10,10 0 0 0 589,498.66Z" fill="#d28e05"/>
 <text x="604" y="449.27" font-size="16" font-weight="600" fill="#eef1f4">3dfxv5d.dll</text>
 <text x="604" y="469.27" font-size="13.5" fill="#a9b3be">H5 display driver</text>
-<text x="604" y="487.27" font-size="13.5" fill="#a9b3be">2D, DirectDraw, D3D 6/7/8 HAL</text>
+<text x="604" y="487.27" font-size="13.5" fill="#a9b3be">2D, DirectDraw, DX7 Direct3D HAL</text>
 <rect x="584" y="540" width="368" height="72" rx="10" fill="#342d1d" stroke="#d28e05" stroke-opacity="0.75" stroke-width="1.5"/>
 <path d="M589,541.34A10,10 0 0 0 584,550V602A10,10 0 0 0 589,610.66Z" fill="#d28e05"/>
 <text x="604" y="561.27" font-size="16" font-weight="600" fill="#eef1f4">3dfxv5m.sys</text>

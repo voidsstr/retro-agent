@@ -16,7 +16,7 @@ logs it links to.
 > directory is the **clean-room** stack. The sibling repo `~/development/retro-3dfx`
 > holds the **vintage** stack, built from 3dfx's own leaked H5/Napalm driver
 > source. That is a different display driver, a different OpenGL ICD (SGI/3dfx
-> "SGL", versions 0.2.x and up) and a different build (Wine + MSVC). Both lanes
+> "SGL", versions 0.1.0–0.5.0) and a different build (Wine + MSVC). Both lanes
 > are ours to build, deploy, fix and optimize (user directive 2026-09-23), and
 > every fix, deploy and benchmark row must say which lane it belongs to. See
 > [Telling the stacks apart](#18-telling-the-stacks-apart) and the Driver Stack
@@ -1963,7 +1963,7 @@ FIFO spins (G3) before the next Voodoo 5 attempt.
 | Origin | Mesa 6.2.2 (Brian Paul, MIT) + 3dfx GPL Glide | 3dfx's leaked/released H5 source; SGI 1991–97 OpenGL |
 | ICD files | `src/mesa/drivers/glide/fx*.c` | `SST_*.c`, `sst_export.c`, `__glSST*` |
 | Build | mingw gcc 13 on Linux | Wine + MSVC / Windows 2000 DDK |
-| ICD size / version | ~2.7 MB / **0.1.x** | ~704 KB / **0.2.x and up** |
+| ICD size / version | ~2.7 MB / **0.1.x** | ~704 KB / **0.1.0–0.5.0** (the version is in the renderer string from 0.2.0) |
 | Renderer string | `Mesa Glide v0.62 <board>`; the build is in `GL_VERSION` `… [voodoo-cleanroom 0.1.N]` since 0.1.83 (in the renderer string before; older: `[retro3dfx 0.1.N]`) | `3Dfx … [retro3dfx 0.x]` |
 | Display driver | fxD3D / vcr-disp (unfinished); borrows H5 or AmigaMerlin | its own H5 display driver + D3D HAL + miniport |
 | Tests | `../tests/` | `retro-3dfx/tests/` (`predeploy.sh`, `d3dlab` goldens) |
