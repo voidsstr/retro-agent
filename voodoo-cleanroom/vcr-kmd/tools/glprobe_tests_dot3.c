@@ -24,6 +24,14 @@
  * 6-bit palette's tolerance (DOT3_TOL below); their _varying twins put a light
  * vector on every vertex of one draw and are INFORMATIONAL (status "info", max
  * and mean error reported, never a failure).
+ * A "draw" is what the ICD gives ONE palette: one tnl pipeline run (fxvb.c
+ * fxCheckTexSizes -> fxsetup.c fxd3PaletteForDraw, the mean light of the run's
+ * vertices). DOOM 3 makes one per surface - glDrawElements over the surface's
+ * own arrays - and so does every cell here (cells_draw). Sixteen glBegin/glEnd
+ * pairs with no state change between them are ONE run in Mesa 6.2's tnl, one
+ * palette for sixteen lights: errors of 10-107 on the card that would read as
+ * an ICD regression (the review of 2026-12-16). glprobe_mesaref.sh counts each
+ * DOT3 test's pipeline runs on the ICD's own core: 16 a bump pass.
  * The cases the ICD's later builds made their own (0.1.93 r7-r10):
  *   dot3_tex2_rgb8 - the normalization cube uploaded as DOOM 3 uploads it,
  *     internal format GL_RGB8 from RGBA bytes: 0.1.93 stored those faces
@@ -416,27 +424,75 @@ static int bump_expect(int n, const double L[3])
 
 #define CELL(c, x0, y0) int x0 = 8 + 62 * ((c) & 3), y0 = 8 + 62 * ((c) >> 2)
 
+/* the gate of every test that draws cells (cells_draw: client arrays on two
+ * units) or the bump pass's immediate-mode light vectors */
 static int bump_need(void)
 {
     return dot3_need() && cube_ok() && gp_need_units(2) &&
            gp_need_fn((const void *)gpgl.p_glMultiTexCoord3fARB, "glMultiTexCoord3fARB") &&
+           gp_need_fn((const void *)gpgl.p_glClientActiveTextureARB, "glClientActiveTextureARB") &&
            gp_need_bits("destination alpha", gp.abits, 1);
 }
 
-/* the 16 cells of a bump pass: 56 x 56 each (7 px a normal-map texel), ONE draw
- * each; corner k's light vector Lk[c][k] */
-static void bump_cells(double Lk[16][4][3])
+/* ---- the 16 cells of a pass, ONE draw each - DOOM 3's shape ---------------------------------
+ * 56 x 56 a cell (7 px a normal-map texel). DOOM 3 draws every surface of every
+ * interaction pass as ONE glDrawElements(GL_TRIANGLES) over the surface's own
+ * arrays (RB_DrawElementsWithCounters; draw_arb.cpp's bump pass points unit 1's
+ * coordinates, three floats a vertex, at the surface's light vectors). So each
+ * cell is its own 4-vertex array - position and unit 0's (s, t) interleaved,
+ * the light vectors packed apart - with its own pointers and its own
+ * glDrawElements of 6 indices: one tnl pipeline run, so ONE DOT3 palette, per
+ * cell on our ICD. Corner k of cell c (k = 0..3: (x0, y0), (x0 + 56, y0),
+ * (x0 + 56, y0 + 56), (x0, y0 + 56), unit 0 (0,0) (1,0) (1,1) (0,1)) carries
+ * the light vector Lk[c][k] on unit 1; Lk NULL = no unit-1 array (the
+ * interaction's passes A and C). */
+typedef struct {
+    GLfloat x, y, z, s, t;
+} cellvtx;
+
+static void cells_draw(double (*Lk)[4][3])
 {
-    int c;
+    static const GLuint idx[6] = { 0, 1, 2, 0, 2, 3 };
+    static const int cx[4] = { 0, 1, 1, 0 }, cy[4] = { 0, 0, 1, 1 };
+    static cellvtx v[16][4];            /* every cell its own memory, as every surface has */
+    static GLfloat lv[16][4][3];
+    int c, k, m;
     for (c = 0; c < 16; c++) {
         CELL(c, x0, y0);
-        glBegin(GL_QUADS);
-        bump_vertex(x0, y0, 0, 0, Lk[c][0]);
-        bump_vertex(x0 + 56, y0, 1, 0, Lk[c][1]);
-        bump_vertex(x0 + 56, y0 + 56, 1, 1, Lk[c][2]);
-        bump_vertex(x0, y0 + 56, 0, 1, Lk[c][3]);
-        glEnd();
+        for (k = 0; k < 4; k++) {
+            v[c][k].x = (GLfloat)(x0 + 56 * cx[k]);
+            v[c][k].y = (GLfloat)(y0 + 56 * cy[k]);
+            v[c][k].z = 0.5f;
+            v[c][k].s = (GLfloat)cx[k];
+            v[c][k].t = (GLfloat)cy[k];
+            for (m = 0; m < 3; m++)
+                lv[c][k][m] = Lk ? (GLfloat)Lk[c][k][m] : 0.0f;
+        }
     }
+    glEnableClientState(GL_VERTEX_ARRAY);
+    glClientActiveTextureARB(GL_TEXTURE0_ARB);
+    glEnableClientState(GL_TEXTURE_COORD_ARRAY);
+    if (Lk) {
+        glClientActiveTextureARB(GL_TEXTURE1_ARB);
+        glEnableClientState(GL_TEXTURE_COORD_ARRAY);
+    }
+    for (c = 0; c < 16; c++) {
+        glVertexPointer(3, GL_FLOAT, sizeof(cellvtx), &v[c][0].x);
+        glClientActiveTextureARB(GL_TEXTURE0_ARB);
+        glTexCoordPointer(2, GL_FLOAT, sizeof(cellvtx), &v[c][0].s);
+        if (Lk) {
+            glClientActiveTextureARB(GL_TEXTURE1_ARB);
+            glTexCoordPointer(3, GL_FLOAT, 0, lv[c][0]);
+        }
+        glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, idx);
+    }
+    if (Lk) {
+        glClientActiveTextureARB(GL_TEXTURE1_ARB);
+        glDisableClientState(GL_TEXTURE_COORD_ARRAY);
+    }
+    glClientActiveTextureARB(GL_TEXTURE0_ARB);
+    glDisableClientState(GL_TEXTURE_COORD_ARRAY);
+    glDisableClientState(GL_VERTEX_ARRAY);
 }
 
 /* the grab after a bump pass, and whether it was drawn at all */
@@ -493,7 +549,7 @@ static void tex2_run(int cube)
     for (c = 0; c < 16; c++)
         for (k = 0; k < 4; k++)
             cell_light(c, Lk[c][k]);
-    bump_cells(Lk);
+    cells_draw(Lk);
     bump_units_end();
     glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
     gp_extra(",\"cube\":\"%s\"", cube == CUBE_NORM_RGB8 ? "rgb8_from_rgba" : "rgba8");
@@ -571,7 +627,7 @@ static void ambient_run(int spread)
     gp_frame(BG_R / 255.0f, BG_G / 255.0f, BG_B / 255.0f, BG_A / 255.0f);
     glColorMask(GL_FALSE, GL_FALSE, GL_FALSE, GL_TRUE);
     bump_units_begin(0, CUBE_AMBIENT, &paletted);
-    bump_cells(Lk);
+    cells_draw(Lk);
     bump_units_end();
     glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
     gp_extra(",\"cube\":\"ambient_rgb8\",\"vectors\":\"%s\"", spread ? "disagree" : "constant_agree");
@@ -628,7 +684,7 @@ void gpt_dot3_flatmap(void)
     for (c = 0; c < 16; c++)
         for (k = 0; k < 4; k++)
             cell_light(c, Lk[c][k]);
-    bump_cells(Lk);
+    cells_draw(Lk);
     bump_units_end();
     glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
     gp_extra(",\"cube\":\"rgb8_from_rgba\"");
@@ -803,47 +859,15 @@ static void interaction_textures(GLuint *fall, GLuint *diff, GLuint *proj)
     *proj = gp_tex2d(4, 4, pj, GL_NEAREST, GL_NEAREST, gp_clamp());
 }
 
-/* the geometry of one pass: 16 cells (constant light per cell, one draw each)
- * or the varying grid (one draw); unit 0 coordinates = the normal/diffuse
- * map's, unit 1 = the light vector (pass B) or nothing (texgen) */
-static void interaction_geometry(int varying, int pass)
+/* passes A and C of the varying interaction: the whole grid in ONE draw, unit
+ * 0's coordinates only (unit 1 is texgen) - pass B is varying_draw */
+static void varying_grid(void)
 {
-    int c;
-    double L[3];
-    if (varying) {
-        if (pass == 1) {
-            varying_draw();
-            return;
-        }
-        {
-            int qx, qy;
-            glBegin(GL_QUADS);
-            for (qy = 0; qy < 4; qy++)
-                for (qx = 0; qx < 4; qx++) {
-                    double x0 = 16 + 56 * qx, y0 = 16 + 56 * qy;
-                    glMultiTexCoord2fARB(GL_TEXTURE0_ARB, 0, 0);
-                    glVertex3f((GLfloat)x0, (GLfloat)y0, 0.5f);
-                    glMultiTexCoord2fARB(GL_TEXTURE0_ARB, 1, 0);
-                    glVertex3f((GLfloat)(x0 + 56), (GLfloat)y0, 0.5f);
-                    glMultiTexCoord2fARB(GL_TEXTURE0_ARB, 1, 1);
-                    glVertex3f((GLfloat)(x0 + 56), (GLfloat)(y0 + 56), 0.5f);
-                    glMultiTexCoord2fARB(GL_TEXTURE0_ARB, 0, 1);
-                    glVertex3f((GLfloat)x0, (GLfloat)(y0 + 56), 0.5f);
-                }
-            glEnd();
-        }
-        return;
-    }
-    for (c = 0; c < 16; c++) {
-        CELL(c, x0, y0);
-        cell_light(c, L);
-        glBegin(GL_QUADS);
-        if (pass == 1) {
-            bump_vertex(x0, y0, 0, 0, L);
-            bump_vertex(x0 + 56, y0, 1, 0, L);
-            bump_vertex(x0 + 56, y0 + 56, 1, 1, L);
-            bump_vertex(x0, y0 + 56, 0, 1, L);
-        } else {
+    int qx, qy;
+    glBegin(GL_QUADS);
+    for (qy = 0; qy < 4; qy++)
+        for (qx = 0; qx < 4; qx++) {
+            double x0 = 16 + 56 * qx, y0 = 16 + 56 * qy;
             glMultiTexCoord2fARB(GL_TEXTURE0_ARB, 0, 0);
             glVertex3f((GLfloat)x0, (GLfloat)y0, 0.5f);
             glMultiTexCoord2fARB(GL_TEXTURE0_ARB, 1, 0);
@@ -853,8 +877,28 @@ static void interaction_geometry(int varying, int pass)
             glMultiTexCoord2fARB(GL_TEXTURE0_ARB, 0, 1);
             glVertex3f((GLfloat)x0, (GLfloat)(y0 + 56), 0.5f);
         }
-        glEnd();
+    glEnd();
+}
+
+/* the geometry of one pass: 16 cells, ONE draw each as DOOM 3 draws a surface
+ * (cells_draw; pass B with the cell's constant light on unit 1, A and C with
+ * no unit-1 array - texgen), or the varying grid (one draw); unit 0
+ * coordinates = the normal/diffuse map's */
+static void interaction_geometry(int varying, int pass)
+{
+    double Lk[16][4][3];
+    int c, k;
+    if (varying) {
+        if (pass == 1)
+            varying_draw();
+        else
+            varying_grid();
+        return;
     }
+    for (c = 0; c < 16; c++)
+        for (k = 0; k < 4; k++)
+            cell_light(c, Lk[c][k]);
+    cells_draw(pass == 1 ? Lk : NULL);
 }
 
 /* the expected alphas after A and B and colour after C at pixel (x, y) of
@@ -885,9 +929,7 @@ static void interaction_run(int varying)
     int paletted, i, j, x, y, a1, a2, rgb[3], qx, qy, c;
     unsigned crc_a;
     double L[3];
-    if (!dot3_need() || !cube_ok() || !gp_need_units(2) ||
-        !gp_need_fn((const void *)gpgl.p_glMultiTexCoord3fARB, "glMultiTexCoord3fARB") ||
-        !gp_need_bits("destination alpha", gp.abits, 1))
+    if (!bump_need())
         return;
     make_normals();
     make_interaction_images();

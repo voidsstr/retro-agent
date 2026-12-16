@@ -27,6 +27,9 @@
 #                 an absent extension); the _varying DOT3 tests must be exact too
 #   render_again  the same again: glprobe_run.py --compare against the first must
 #                 find every frame identical (the comparison's own control)
+#   explicit      the named-only rows (GP_EXPLICIT: stencil2_ext_order and
+#                 stencil2_ext_fallback - our ICD's software paths, kept out of
+#                 the default run since 2026-12-16): both must pass here
 #   hide_all      --hide-ext all (a bare GL 1.1 ICD): every test that needs an
 #                 extension must SKIP - none may fail
 #   noalpha       --pfd 16,16,0,0 on the 24-bit display: no alpha, no stencil, a
@@ -108,6 +111,7 @@ run() {  # name, glprobe args...
 run list list
 run render render $T --dump 'Z:\\w\\dump_render'
 run render_again render $T --dump 'Z:\\w\\dump_render_again'
+run explicit render --tests stencil2_ext_order,stencil2_ext_fallback
 run hide_all render $T --hide-ext all
 run noalpha render $T --pfd 16,16,0,0
 run dll_route render --dll opengl32.dll --tests clear,flat,blend,draw_index_types,stencil2_ext
@@ -194,6 +198,19 @@ cmp = subprocess.run([sys.executable, "-I", str(here / "glprobe_run.py"), "--com
                       "--dump-a", str(out / "dump_render"), "--dump-b", str(out / "dump_render_again")],
                      capture_output=True, text=True)
 lines.append("compare render vs render_again: " + (cmp.stdout.strip().splitlines() or ["(nothing)"])[-1])
+# the window had the foreground (the RESULT says so: glprobe_run.py halts a run that took
+# the screen without it), and the default run holds no named-only row
+if ren.get("had_foreground") is not True:
+    bad(f"render: had_foreground {ren.get('had_foreground')!r} - the RESULT must say the window had it")
+EXPLICIT = ("stencil2_ext_order", "stencil2_ext_fallback")
+if any(t.get("name") in EXPLICIT for t in ren.get("tests", [])):
+    bad(f"render: the default run ran a named-only row ({', '.join(EXPLICIT)})")
+ex = result("explicit")
+exs = {t.get("name"): t for t in ex.get("tests", []) or []}
+if "error" in ex or any(exs.get(n, {}).get("status") != "pass" for n in EXPLICIT):
+    bad(f"explicit: {ex.get('error') or [(n, exs.get(n, {}).get('status'), exs.get(n, {}).get('first_bad')) for n in EXPLICIT]}")
+else:
+    lines.append("explicit: " + ", ".join("%s pass (max err %s)" % (n, exs[n].get("max_err")) for n in EXPLICIT))
 if cmp.returncode != 0:
     bad("glprobe_run.py --compare found the two reference runs different:\n" + cmp.stdout[-2000:]
         + cmp.stderr[-1000:])
@@ -256,8 +273,8 @@ else:
                          + (f" mtris_s {t.get('mtris_s')}" if "mtris_s" in t else ""))
 li = result("list")
 lines.append(f"list: {len(li.get('tests', []))} tests in the table")
-for name in ("render", "render_again", "hide_all", "noalpha", "rgb565", "dll_route", "full", "pace_refused",
-             "perf"):
+for name in ("render", "render_again", "explicit", "hide_all", "noalpha", "rgb565", "dll_route", "full",
+             "pace_refused", "perf"):
     f = out / (name + ".result")
     lines.append(f"RESULT {name}: " + (f.read_text(encoding='latin-1').strip()[:400] + " ..."
                                          if f.exists() else "(none)"))

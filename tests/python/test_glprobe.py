@@ -580,8 +580,20 @@ def test_the_builds_compile_every_area():
     assert glprobe_run.build_parser().get_default("exe") == str(KMD / "out" / "glprobe.exe")
 
 
-ICD_CLONE = REPO.parent.parent.parent / "voodoo-cleanroom" / "build" / "retro3dfx-gl" \
-    if REPO.parent.name == "worktrees" else REPO / "voodoo-cleanroom" / "build" / "retro3dfx-gl"
+def icd_clone():
+    """the shared ICD clone: this checkout's voodoo-cleanroom/build/retro3dfx-gl, else the
+    main checkout's - found through git's COMMON dir, as glprobe_mesaref.sh finds it (a path
+    heuristic on ".claude/worktrees" missed every other checkout and the test that needs
+    the clone passed without comparing anything, 2026-12-16) - or None"""
+    own = REPO / "voodoo-cleanroom" / "build" / "retro3dfx-gl"
+    if (own / ".git").exists():
+        return own
+    r = subprocess.run(["git", "-C", str(REPO), "rev-parse", "--path-format=absolute", "--git-common-dir"],
+                       capture_output=True, text=True)
+    if r.returncode != 0 or not r.stdout.strip():
+        return None
+    cand = Path(r.stdout.strip()).parent / "voodoo-cleanroom" / "build" / "retro3dfx-gl"
+    return cand if (cand / ".git").exists() else None
 
 
 def test_the_mesa_reference_is_the_icds_own_core_built_unchanged():
@@ -622,18 +634,52 @@ def test_the_mesa_reference_is_the_icds_own_core_built_unchanged():
     assert "unsigned long long fxp_imm_cycles;" in stub and "int fxp_enabled;" in stub
     assert "tnl_compact_mode = 0;" in stub and "tnl_compact_mode = 1;" in stub
     assert "GLPROBE_MESAREF_STATS" in stub and "rebase=%lu gather=%lu loopback=%lu" in stub
-    # ... and what the fork at REV really declares (when the shared ICD clone is here)
-    if (ICD_CLONE / ".git").exists():
-        r = subprocess.run(["git", "-C", str(ICD_CLONE), "show", "26d6ee5:src/mesa/tnl/t_vtx_api.c"],
-                           capture_output=True, text=True)
-        if r.returncode == 0:
-            for decl in re.findall(r"^extern ([^;(]*);", r.stdout, re.M):
-                for nm in re.findall(r"\b(fxp_\w+)\b", decl):
-                    assert re.search(r"\b%s\b" % nm, stub), nm
-            r2 = subprocess.run(["git", "-C", str(ICD_CLONE), "show", "26d6ee5:src/mesa/tnl/t_array_api.c"],
-                                capture_output=True, text=True)
-            assert "int tnl_compact_mode = -1;" in r2.stdout
-            assert re.search(r"unsigned long tnl_compact_n\[5\];", r2.stdout)
+    # the pipeline-run counter: a LINK option (--wrap), the real function still called
+    assert re.search(r"void __wrap__tnl_run_pipeline\(GLcontext \*ctx\)\s*\{.*__real__tnl_run_pipeline\(ctx\);"
+                     r"\s*\}", stub, re.S)
+    assert "dot3_runs=%lu" in stub and "GL_DOT3_RGBA_ARB" in stub and "TEXTURE_CUBE_BIT" in stub
+    # the link: the wrap and NO PE timestamp (two builds of one key gave 8c8f1ff0 and
+    # 754ab65e until 2026-12-16 - the evidence quoted an md5 nobody could rebuild); the
+    # cache key carries the link options
+    m = re.search(r'^LINK_LIBS="([^"]*)"$', sh, re.M)
+    assert m and m.group(1).split() == ["-lgdi32", "-Wl,--wrap=_tnl_run_pipeline", "-Wl,--no-insert-timestamp"]
+    assert 'LDLIBS="$LINK_LIBS"' in mk
+    assert re.search(r'^KEY="\$FULLREV .*\$LINK_LIBS', sh, re.M)
+    # --build-only: build, say the md5, run nothing (the reproducibility check)
+    bo = sh.index('if [ "$BUILD_ONLY" = 1 ]; then')
+    assert sh.index('md5sum "$OUT/mesa622.dll"') < bo < sh.index("docker run")
+    # every known deviation is seen or said gone - one no run reached FAILS; the named-only
+    # rows run on their own and are judged like the rest
+    assert "a known deviation no run reached" in sh
+    assert 'for t in r.get("tests", []) + rx.get("tests", []):' in sh
+
+
+def test_the_mesa_reference_stub_matches_the_forks_declarations():
+    """the stub defines what the fork's core at REV declares extern (fxp_* in
+    t_vtx_api.c) and the compaction word t_array_api.c defines. Needs the shared ICD
+    clone; without it this SKIPS, loudly - it never passes without comparing"""
+    clone = icd_clone()
+    if clone is None:
+        pytest.skip("no shared ICD clone (voodoo-cleanroom/build/retro3dfx-gl here or in the main "
+                    "checkout) - the stub was NOT compared with the fork's declarations")
+    r = subprocess.run(["git", "-C", str(clone), "show", "26d6ee5:src/mesa/tnl/t_vtx_api.c"],
+                       capture_output=True, text=True)
+    if r.returncode != 0:
+        pytest.skip(f"{clone} has no 26d6ee5 - the stub was NOT compared with the fork's declarations")
+    stub = _src("glprobe_mesaref_stubs.c")
+    names = [nm for decl in re.findall(r"^extern ([^;(]*);", r.stdout, re.M)
+             for nm in re.findall(r"\b(fxp_\w+)\b", decl)]
+    assert names, "t_vtx_api.c at 26d6ee5 declares no fxp_ counter - the check proves nothing"
+    for nm in names:
+        assert re.search(r"\b%s\b" % nm, stub), nm
+    r2 = subprocess.run(["git", "-C", str(clone), "show", "26d6ee5:src/mesa/tnl/t_array_api.c"],
+                        capture_output=True, text=True)
+    assert "int tnl_compact_mode = -1;" in r2.stdout
+    assert re.search(r"unsigned long tnl_compact_n\[5\];", r2.stdout)
+    # the wrap's target: wmesa.c points tnl->Driver.RunPipeline at it, t_pipeline.c defines it
+    w = subprocess.run(["git", "-C", str(clone), "show", "26d6ee5:src/mesa/drivers/windows/gdi/wmesa.c"],
+                       capture_output=True, text=True).stdout
+    assert "tnl->Driver.RunPipeline = _tnl_run_pipeline;" in w
 
 
 EXT_ENTRY_POINTS = ("glActiveTextureARB", "glMultiTexCoord2fARB", "glMultiTexCoord3fARB",
@@ -897,15 +943,45 @@ def test_env_rides_in_the_batch_as_set_lines():
             gr.parse_env([bad])
 
 
-class FakeBox:
-    """an agent: PROCLIST, MKDIR, UPLOAD, DELETE, DIRLIST, LAUNCH, EXEC, DOWNLOAD"""
+DONE_RESULT = {"mode": "render", "tests": [], "pass": 1, "fail": 0, "approx": 0, "stage": "done",
+               "closed": False, "deadline": False, "focus_lost": False, "had_foreground": True}
+DIAG_KEY = r"SYSTEM\CurrentControlSet\Services\vcrmp\Diag"
+GLIDE_CLASS_KEY = (r"SYSTEM\CurrentControlSet\Control\Class\{4D36E968-E325-11CE-BFC1-08002BE10318}"
+                   r"\0000\Settings\Glide")
+GLIDE_3DFXVS = r"SYSTEM\CurrentControlSet\Services\3dfxvs\Device0\glide"
+BOX_124_REGISTRY = {           # .124 as its evidence shows it: Diag disarmed, cfg 5, no refresh
+    ("HKLM", DIAG_KEY): {"SliAA": 0, "SliAALive": 0, "SliAAAutoOff": 55},
+    ("HKLM", GLIDE_3DFXVS): {"SSTH3_SLI_AA_CONFIGURATION": "5", "FX_GLIDE_BPP": "16"},
+}
 
-    def __init__(self, procs=(), finish=True, finish_after_close=False, result=None, files=()):
+
+class FakeBox:
+    """an agent: PROCLIST, MKDIR, UPLOAD, DELETE, DIRLIST, LAUNCH, EXEC, DOWNLOAD - and
+    REGREAD of `registry` ({(root, key): {name: data}}; any other key is absent, as .124
+    answers one: "Cannot open key: error 0" - GetLastError after a RegOpenKeyExA that does
+    not set it; a key in `reg_fail` does not answer at all), HWPROFILE (`hwprofile`: the
+    display-class instance driving the desktop, None = an unparsable answer), `vcrctl info`
+    (`info`), and `vcrctl pace-kill` under EXECW (the pid leaves PROCLIST; `old_vcrctl`:
+    the answer of a vcrctl.exe built before glprobe.exe joined vcr_pace.h's list). A run
+    that never finishes (finish False) leaves glprobe.exe (pid 4242) in PROCLIST; done.txt
+    says `rc`."""
+
+    def __init__(self, procs=(), finish=True, finish_after_close=False, result=None, files=(),
+                 registry=None, info=None, rc="rc=0", hwprofile="0000", reg_fail=(),
+                 old_vcrctl=False):
         self.files = set(files)         # what C:\\vcr\\glprobe holds before the run
-        self.procs = list(procs)
+        self.procs = [(100 + i, n) for i, n in enumerate(procs)]
+        self.killed = set()
         self.finish = finish
         self.finish_after_close = finish_after_close
-        self.result = result or {"mode": "render", "tests": [], "pass": 1, "fail": 0, "approx": 0}
+        self.result = result or dict(DONE_RESULT)
+        self.registry = {(r, k.upper()): v for (r, k), v in
+                         (BOX_124_REGISTRY if registry is None else registry).items()}
+        self.reg_fail = {(r, k.upper()) for r, k in reg_fail}
+        self.info = info
+        self.rc = rc
+        self.hwprofile = hwprofile
+        self.old_vcrctl = old_vcrctl
         self.cmds = []
         self.launched = False
         self.closed = False
@@ -913,9 +989,38 @@ class FakeBox:
     async def call(self, a, cmd, payload=None, timeout=60):
         self.cmds.append(cmd)
         if cmd == "PROCLIST":
-            return 0, json.dumps([{"pid": 100 + i, "name": n} for i, n in enumerate(self.procs)]).encode()
+            return 0, json.dumps([{"pid": p, "name": n} for p, n in self.procs
+                                  if p not in self.killed]).encode()
+        if cmd == "HWPROFILE":
+            if self.hwprofile is None:
+                return 0, b"not json"
+            return 0, json.dumps({"video_cards": [{"attached_to_desktop": True,
+                                                   "instance": self.hwprofile}]}).encode()
+        if cmd.startswith("REGREAD"):
+            m = re.fullmatch(r'REGREAD (\w+) "(.*)"', cmd)
+            if m and (m.group(1), m.group(2).upper()) in self.reg_fail:
+                raise ConnectionResetError("the agent dropped the connection")
+            vals = self.registry.get((m.group(1), m.group(2).upper())) if m else None
+            if vals is None:
+                return 0xFF, b"Cannot open key: error 0"
+            return 0, json.dumps({"root": m.group(1), "path": m.group(2), "subkeys": [],
+                                  "values": [{"name": n, "type": "REG_DWORD" if isinstance(v, int)
+                                              else "REG_SZ", "data": v}
+                                             for n, v in vals.items()]}).encode()
+        if cmd.startswith("EXECW") and " pace-kill " in cmd:
+            pid = int(cmd.rsplit(" ", 1)[1])
+            if self.old_vcrctl:
+                return 0, json.dumps({"cmd": "pace-kill", "ok": False, "pid": pid, "error":
+                                      "not a vcr-kmd tool - only vcrctl, ddlab, d3dprobe and glidelab "
+                                      "are killed"}).encode()
+            self.killed.add(pid)
+            return 0, json.dumps({"cmd": "pace-kill", "ok": True, "pid": pid, "exited": True}).encode()
+        if cmd.startswith("EXEC") and cmd.endswith(" info"):
+            return 0, json.dumps(self.info).encode() if self.info is not None else b""
         if cmd.startswith("LAUNCH"):
             self.launched = True
+            if not self.finish:
+                self.procs.append((4242, "glprobe.exe"))
             return 0, b'{"pid":4242}'
         if cmd.startswith("EXEC") and "taskkill" in cmd:
             self.closed = True
@@ -932,7 +1037,8 @@ class FakeBox:
             return 0, b"OK"
         if cmd.startswith("DOWNLOAD"):
             if cmd.endswith("done.txt"):
-                return 0x01, b"rc=0\r\n"
+                done = self.launched and (self.finish or (self.finish_after_close and self.closed))
+                return (0x01, f"{self.rc}\r\n".encode()) if done else (0xFF, b"no such file")
             if cmd.endswith(".result"):
                 return 0x01, json.dumps(self.result).encode()
             if cmd.endswith(".log"):
@@ -946,6 +1052,7 @@ def run_with(gr, monkeypatch, box, outdir, *extra):
     monkeypatch.setattr(gr, "POLL_S", 0)
     monkeypatch.setattr(gr, "CLOSE_GRACE_S", 0)
     monkeypatch.setattr(gr.ms, "switch_s", lambda pace=0: 0)
+    monkeypatch.setattr(gr.ms, "PACE_FLOOR_S", 0)       # reap's rest after a kill
     a = args(gr, "--test-bed", "--timeout", "0", "--outdir", str(outdir), *extra)
     a.host = "127.0.0.1"
     return asyncio.run(gr.run_box(a)), a
@@ -966,9 +1073,9 @@ def test_the_runner_refuses_a_box_with_a_game_up(monkeypatch, capsys, tmp_path):
 def test_the_runner_closes_with_wm_close_and_never_forces(monkeypatch, tmp_path):
     gr = runner()
     # glprobe overran, then ended on WM_CLOSE
-    box = FakeBox(finish=False, finish_after_close=True,
-                  result={"mode": "render", "tests": [], "pass": 3, "fail": 0, "approx": 0,
-                          "closed": True, "error": "stopped by WM_CLOSE - the run was cut short"})
+    box = FakeBox(finish=False, finish_after_close=True, rc="rc=6",
+                  result={**DONE_RESULT, "pass": 3, "closed": True,
+                          "error": "stopped by WM_CLOSE - the run was cut short"})
     rc, _ = run_with(gr, monkeypatch, box, tmp_path / "a")
     kills = [c for c in box.cmds if "taskkill" in c or "PROCKILL" in c or "pace-kill" in c]
     assert kills == ["EXEC cmd /c taskkill /im glprobe.exe"], kills
@@ -1138,12 +1245,21 @@ def test_every_switch_is_paced():
         body = fns[fn]
         assert body.index("vcr_pace_before_switch()") < body.index(call), fn
         assert "vcr_pace_after" in body[body.index(call):], fn
-    # a deactivation while a mode is held, after the window HAD the foreground, stamps
-    # the unpaced switch and ends the run; one before it ever had it (Wine maps a --full
-    # popup that way) is logged, not a loss - the 2026-12-16 Wine run ended --full there
-    assert re.search(r"if \(w\)\s*g_active = 1;\s*if \(!w && g_held && g_active\) \{\s*"
+    # a deactivation while a mode is held stamps the unpaced switch and ends the run -
+    # after the window HAD the foreground, or (the review of 2026-12-16) once
+    # wglCreateContext has been CALLED, foreground or not: XP's foreground lock may refuse
+    # SetForegroundWindow and DirectDraw's hook does not care. Only one BEFORE the context
+    # in a window that never had the foreground (Wine maps a --full popup that way) is
+    # logged, not a loss
+    assert re.search(r"if \(w\)\s*g_active = 1;\s*if \(!w && g_held && \(g_active \|\| g_ctx_begun\)\) \{\s*"
                      r"(/\*.*?\*/\s*)?vcr_pace_mark\(\);\s*(/\*.*?\*/\s*)?if \(!g_teardown\)\s*"
                      r"g_focus_lost = 1;", c, re.S)
+    mk = fns["make_context"]
+    assert mk.index("vcr_pace_before_switch()") < mk.index("g_ctx_begun = 1;") < mk.index("p_wglCreateContext(")
+    assert c.count("g_ctx_begun = 1;") == 1
+    # ... and the RESULT says whether the window ever had the foreground, said or failed early
+    assert 'g_active ? ",\\"had_foreground\\":true" : ",\\"had_foreground\\":false"' in fns["say_result"]
+    assert "had_foreground" in fns["fail_early"]
     # ... and the teardown flag is raised before the first paced release, never earlier
     body = c[c.index("teardown:\n"):]
     assert body.index("g_teardown = 1;") < body.index("release_context()")
@@ -1183,3 +1299,359 @@ def test_a_dll_left_by_an_earlier_run_is_removed(monkeypatch, tmp_path):
     assert rec["removed_dlls"] == ["retrogl.dll"]
     assert rec["staged"]["glide3x.dll"]["md5"] == hashlib.md5(b"MZ glide").hexdigest()
     assert rc == 0
+
+
+# ======================================================================================
+# the review of 2026-12-16: AA, how a run ended, the reap, the gate's blind spots
+# ======================================================================================
+def test_an_armed_aa_or_a_risky_glide_value_refuses_the_run(monkeypatch, tmp_path):
+    """glprobe reads the LFB back in every test, and an LFB read in a multi-chip AA mode
+    froze .124 (cfg 3, 2026-09-26): the runner refuses - before anything is uploaded -
+    while Diag\\SliAA is armed, while Diag\\SliAALive records an AA session that never
+    ended, or while a glide registry key holds an AA configuration (or another RISKY_ENV
+    value) the run does not shadow; and a key it cannot READ is unknown, never "nothing
+    armed". An absent key - "Cannot open key: error 0", .124's real answer - is absent"""
+    gr = runner()
+
+    def go(name, **kw):
+        box = FakeBox(**kw)
+        rc, _ = run_with(gr, monkeypatch, box, tmp_path / name)
+        return rc, box
+
+    # .124 as it is (cfg 5, Diag disarmed, the other glide keys absent with "error 0"): runs
+    rc, box = go("ok")
+    assert rc == 0 and box.launched
+    rec = json.loads((tmp_path / "ok" / "result.json").read_text())
+    assert rec["registry"]["Diag"]["SliAA"] == 0 and rec["registry"][f"HKLM\\{GLIDE_3DFXVS}"]
+    assert rec["registry"][f"HKCU\\{GLIDE_3DFXVS}"] == "absent"
+    for name, reg in (("sliaa", {**BOX_124_REGISTRY, ("HKLM", DIAG_KEY): {"SliAA": 1, "SliAALive": 0}}),
+                      ("live", {**BOX_124_REGISTRY, ("HKLM", DIAG_KEY): {"SliAA": 0, "SliAALive": 1}}),
+                      ("cfg7", {**BOX_124_REGISTRY, ("HKLM", GLIDE_3DFXVS): {"SSTH3_SLI_AA_CONFIGURATION": "7"}}),
+                      ("cfg3hkcu", {**BOX_124_REGISTRY, ("HKCU", GLIDE_3DFXVS): {"SSTH3_SLI_AA_CONFIGURATION": "3"}}),
+                      ("class", {**BOX_124_REGISTRY, ("HKLM", GLIDE_CLASS_KEY): {"SSTH3_SLI_AA_CONFIGURATION": "8"}}),
+                      ("lfbread", {**BOX_124_REGISTRY, ("HKLM", GLIDE_3DFXVS): {"RETRO_GLIDE_AA_LFB_READ": "1"}}),
+                      ("clock", {**BOX_124_REGISTRY, ("HKLM", GLIDE_3DFXVS): {"SSTH3_MEMCLOCK": "200"}})):
+        rc, box = go(name, registry=reg)
+        assert rc == 2, name
+        assert not any(c.startswith(("UPLOAD", "LAUNCH", "MKDIR")) for c in box.cmds), (name, box.cmds)
+    # a glide key that does not ANSWER is unknown: refused
+    rc, box = go("unread", reg_fail=[("HKLM", GLIDE_3DFXVS)])
+    assert rc == 2 and not box.launched
+    # no HWPROFILE and no class key list: which display-class key is live is unknown
+    rc, box = go("nohw", hwprofile=None)
+    assert rc == 2 and not box.launched
+    # an AA value shadowed by a safe --env value (hwcGetenv reads the environment first) runs
+    reg = {**BOX_124_REGISTRY, ("HKLM", GLIDE_3DFXVS): {"SSTH3_SLI_AA_CONFIGURATION": "7"}}
+    box = FakeBox(registry=reg)
+    rc, _ = run_with(gr, monkeypatch, box, tmp_path / "shadow", "--env", "SSTH3_SLI_AA_CONFIGURATION=5")
+    assert rc == 0 and box.launched
+    # the old reader called every "Cannot open key" but "error 2" unknown: .124 says "error 0"
+    assert 'startswith("Cannot open key")' in functions_py(_src("glprobe_run.py"))["reg_values"]
+
+
+def functions_py(src):
+    """{name: body} of a Python file's top-level (async) functions"""
+    out, starts = {}, list(re.finditer(r"^(?:async )?def (\w+)\(", src, re.M))
+    for i, m in enumerate(starts):
+        out[m.group(1)] = src[m.start():starts[i + 1].start() if i + 1 < len(starts) else len(src)]
+    return out
+
+
+def test_aa_settings_in_env_are_refused_and_the_batch_pins_the_lfb_read_off():
+    """--env SSTH3_SLI_AA_CONFIGURATION=7 / RETRO_GLIDE_AA_LFB_READ=1 (the review
+    demonstrated both riding into run.bat) are refused without --allow-risky-env NAME; the
+    configurations without AA are not. The batch PINS RETRO_GLIDE_AA_LFB_READ=0 (as
+    glidelab.exe does - an inherited 1 must never reach a program that reads the LFB in
+    every test) and removes every other risky and refresh name the run does not set"""
+    gr = runner()
+    for env in ("SSTH3_SLI_AA_CONFIGURATION=7", "SSTH3_SLI_AA_CONFIGURATION=1", "RETRO_GLIDE_AA_LFB_READ=1",
+                "FX_GLIDE_AA_SAMPLE=4", "FX_GLIDE_A0_READ_ABORT=1", "H3_MEM_CLOCK=166"):
+        why = gr.arg_refusal(args(gr, "--env", env))
+        assert why and "--allow-risky-env" in why, env
+        assert gr.arg_refusal(args(gr, "--env", env, "--allow-risky-env", env.split("=")[0])) is None, env
+    for env in ("SSTH3_SLI_AA_CONFIGURATION=5", "SSTH3_SLI_AA_CONFIGURATION=0", "RETRO_GLIDE_AA_LFB_READ=0",
+                "RETRO_GLIDE_AA_LFB_READ=", "RETROGL_EMULATE=all"):
+        assert gr.arg_refusal(args(gr, "--env", env)) is None, env
+    assert "not one of" in gr.arg_refusal(args(gr, "--allow-risky-env", "RETROGL_EMULATE"))
+    a = args(gr, "--env", "RETROGL_EMULATE=all")
+    bat = gr.launch_batch(a, gr.lab_args(a, "l", "r", None), r"C:\vcr\glprobe\done.txt").decode()
+    lines = bat.split("\r\n")
+    run = next(i for i, l in enumerate(lines) if l.startswith("glprobe.exe"))
+    assert lines.index('set "RETRO_GLIDE_AA_LFB_READ=0"') < run
+    for name in set(gr.RISKY_ENV) | set(gr.REFRESH_ENV):
+        if name != "RETRO_GLIDE_AA_LFB_READ":
+            assert lines.index(f'set "{name}="') < run, name
+    # a name the run gives itself is set once, to its value
+    a = args(gr, "--env", "SSTH3_SLI_AA_CONFIGURATION=5")
+    bat = gr.launch_batch(a, gr.lab_args(a, "l", "r", None), "d").decode()
+    assert bat.count("SSTH3_SLI_AA_CONFIGURATION") == 1 and 'set "SSTH3_SLI_AA_CONFIGURATION=5"' in bat
+
+
+def test_a_crash_in_the_release_is_not_a_pass(monkeypatch, tmp_path):
+    """glprobe says its RESULT before wglDeleteContext (stage before_release) and again,
+    last, after it. A crash in the ICD's or Glide's close leaves a RESULT full of passes
+    and done.txt `rc=-1073741819` (0xC0000005): the review of 2026-12-16 demonstrated the
+    runner exiting 0 on exactly that. done.txt's code is now held against the RESULT"""
+    gr = runner()
+    passing = {**DONE_RESULT, "tests": [{"name": "clear", "status": "pass"}], "stage": "before_release"}
+    box = FakeBox(result=passing, rc="rc=-1073741819")
+    rc, a = run_with(gr, monkeypatch, box, tmp_path / "crash")
+    rec = json.loads((tmp_path / "crash" / "result.json").read_text())
+    assert rc == 1 and "abnormally" in rec["ended"] and "0xC0000005" in rec["ended"]
+    assert "ended abnormally" in rec["result"]["error"]
+    # the same RESULT said to the end, then a crash at exit (a DLL's detach): not a pass either
+    box = FakeBox(result={**passing, "stage": "done"}, rc="rc=-1073741819")
+    assert run_with(gr, monkeypatch, box, tmp_path / "exit")[0] == 1
+    # the cases glprobe really ends with are consistent
+    b = args(gr)
+    ok = {**DONE_RESULT, "tests": [{"name": "clear", "status": "pass"}]}
+    assert gr.end_problem(b, ok, "rc=0") is None
+    assert gr.end_problem(b, {**ok, "fail": 1}, "rc=1") is None
+    assert gr.end_problem(b, {**ok, "focus_lost": True}, "rc=5") is None
+    assert gr.end_problem(b, {**ok, "closed": True}, "rc=6") is None
+    assert gr.end_problem(b, {**ok, "stage": "teardown_refused", "error": "x"}, "rc=4") is None
+    assert gr.end_problem(b, {"mode": "render", "error": "no window"}, "rc=3") is None
+    assert gr.end_problem(b, ok, None) is None             # no done.txt: the wait said why
+    # ... and the ones it does not
+    assert gr.end_problem(b, ok, "rc=1")                    # exit 1 with nothing failed
+    assert gr.end_problem(b, {**ok, "fail": 1}, "rc=0")     # exit 0 with a failure
+    assert gr.end_problem(b, {**ok, "stage": "before_release"}, "rc=0")
+    assert gr.end_problem(b, ok, "rc=5") and gr.end_problem(b, ok, "rc=4")
+    assert gr.end_problem(b, ok, "rc=3221225477")           # the unsigned spelling
+    assert gr.end_problem(b, ok, "garbage")
+    assert gr.rc_of("rc=-1073741819\r\n") == -1073741819
+
+
+def test_a_glprobe_that_outlives_wm_close_is_reaped_by_pid(monkeypatch, tmp_path, capsys):
+    """the runner's only recovery for a glprobe that ignores WM_CLOSE: `reap --pid N` (or
+    --reap on the run) - `vcrctl pace-kill` BY PID, paced and stamped. vcr_pace.h's
+    pace-kill list did not name glprobe.exe until 2026-12-16, so vcrctl refused it and
+    --reap could never work: the list names it now, and an OLD vcrctl.exe's refusal is
+    said, with what to deploy"""
+    gr = runner()
+    # --reap on the run: the glprobe it launched (4242) is pace-killed, nothing else
+    box = FakeBox(procs=["explorer.exe"], finish=False)
+    rc, _ = run_with(gr, monkeypatch, box, tmp_path / "reap", "--reap")
+    kills = [c for c in box.cmds if "pace-kill" in c]
+    assert kills == [rf"EXECW {gr.ms.PACE_KILL_EXECW_S} C:\vcr\vcrctl.exe pace-kill 4242"], kills
+    assert not any("taskkill /f" in c.lower() or c.startswith("PROCKILL") for c in box.cmds)
+    rec = json.loads((tmp_path / "reap" / "result.json").read_text())
+    assert rec["still_running"] == [4242] and rec["cleanup"]["gone"] and rc == 1
+    # `reap --pid N` on its own: only that pid, only a glprobe.exe
+    box = FakeBox(procs=["glprobe.exe", "glprobe.exe", "notepad.exe"])
+    monkeypatch.setattr(gr, "call", box.call)
+    monkeypatch.setattr(gr.ms, "PACE_FLOOR_S", 0)
+    assert gr.main(["192.168.1.124", "reap", "--pid", "101"]) == 0
+    assert [c for c in box.cmds if "pace-kill" in c][-1].endswith("pace-kill 101")
+    assert 100 not in box.killed and 101 in box.killed
+    assert gr.main(["192.168.1.124", "reap", "--pid", "102"]) == 2      # notepad: not ours
+    assert gr.main(["192.168.1.124", "reap"]) == 2                       # no --pid
+    # a vcrctl.exe built before glprobe.exe joined the list: said, with the remedy
+    box = FakeBox(procs=["glprobe.exe"], old_vcrctl=True)
+    monkeypatch.setattr(gr, "call", box.call)
+    assert gr.main(["192.168.1.124", "reap", "--pid", "100"]) == 1
+    assert "predates glprobe.exe" in capsys.readouterr().out
+    # vcr_pace.h's list itself (tests/native/test_vcr_kmd_pace.c pins its behaviour)
+    pace = _src("vcr_pace.h")
+    lst = re.search(r"vcr_pace_kill_images\[\] = \{(.*?)\};", pace, re.S).group(1)
+    assert '"glprobe.exe"' in lst
+
+
+def test_tests_and_hide_ext_are_plain_names():
+    """--tests and --hide-ext ride in the batch line: `--tests 'clear&calc'` ran calc after
+    glprobe and recorded ITS exit code (the review of 2026-12-16)"""
+    gr = runner()
+    for bad in ("clear&calc", "clear|x", "a>b", "a^b", "a%b", "clear calc", "clear,", ",clear", "a,,b"):
+        assert gr.arg_refusal(args(gr, "--tests", bad)), bad
+        assert gr.arg_refusal(args(gr, "--hide-ext", bad)), bad
+    for ok in ("clear", "clear,flat,dot3_tex2_rgb8"):
+        assert gr.arg_refusal(args(gr, "--tests", ok)) is None
+    assert gr.arg_refusal(args(gr, "--hide-ext", "all")) is None
+    assert gr.arg_refusal(args(gr, "--hide-ext", "GL_EXT_paletted_texture,GL_ARB_multitexture")) is None
+
+
+def test_expect_lets_a_known_defect_through_and_catches_its_disappearance():
+    """two rows encode ICD 0.1.93 r10 defects (dot3_ambient_spread, stencil2_ext_fallback):
+    without --expect every run on the card exits 1 and a NEW regression looks like
+    yesterday's. --expect TEST=STATUS: 0 when only the expected rows deviate - 1 when an
+    expectation is not borne out (a prediction that was wrong is news), or anything else fails"""
+    gr = runner()
+    res = {**DONE_RESULT, "fail": 1, "tests": [{"name": "dot3_tex2", "status": "pass"},
+                                               {"name": "dot3_ambient_spread", "status": "fail"}]}
+    assert gr.exit_code(args(gr), res) == 1
+    a = args(gr, "--expect", "dot3_ambient_spread=fail")
+    assert gr.exit_code(a, res) == 0
+    assert gr.expectations(a, res) == (["dot3_ambient_spread=fail"], [])
+    # a new failure is still a failure
+    res2 = {**res, "fail": 2, "tests": res["tests"] + [{"name": "dot3_tex2_rgb8", "status": "fail"}]}
+    assert gr.exit_code(a, res2) == 1
+    # the defect gone: the prediction was wrong - exit 1, said
+    res3 = {**res, "fail": 0, "tests": [{"name": "dot3_ambient_spread", "status": "pass"}]}
+    assert gr.exit_code(a, res3) == 1 and gr.expectations(a, res3)[1]
+    # an expected NOT_DRAWN for a named test (RETROGL_DOT3=draw drops the flat map)
+    b = args(gr, "--tests", "dot3_flatmap,dot3_tex2", "--expect", "dot3_flatmap=not_drawn")
+    res4 = {**DONE_RESULT, "tests": [{"name": "dot3_flatmap", "status": "not_drawn"},
+                                     {"name": "dot3_tex2", "status": "pass"}]}
+    assert gr.named_not_run(b, res4) == [] and gr.exit_code(b, res4) == 0
+    # an error is never excused
+    assert gr.exit_code(a, {**res, "error": "x"}) == 1 and gr.exit_code(a, {**res, "halt": "x"}) == 1
+    for bad in ("x", "x=passed", "a b=pass", "x=pass,y=fail"):
+        assert gr.arg_refusal(args(gr, "--expect", bad)), bad
+    assert gr.arg_refusal(args(gr, "--expect", "x=pass", "--expect", "x=fail"))
+
+
+def test_the_res_is_a_glide_resolution_and_full_is_gated_in_every_depth():
+    """a Glide ICD opens the SMALLEST Glide resolution the client fits at the refresh the
+    driver lists for the CLIENT's size (fxBestResolution / fxBestRefresh) - --res 1280x768
+    would open 1280x960 at 1280x768's rate, a mode the gate never checked; and
+    fxBestRefresh scans EVERY depth, so --full is gated at --bpp (the CDS) and in any depth
+    (the ICD)"""
+    gr = runner()
+    assert "not a Glide resolution" in gr.arg_refusal(args(gr, "--res", "1280x768"))
+    assert "not a Glide resolution" in gr.arg_refusal(args(gr, "--res", "1024x600", "--full"))
+    assert gr.arg_refusal(args(gr, "--res", "1280x768", "--no-switch-expected")) is None
+    for ok in ("640x480", "800x600", "1024x768", "1280x960", "1600x1200"):
+        assert gr.arg_refusal(args(gr, "--res", ok)) is None, ok
+    # the table is the ICD fork's fxResolutions inside --res's range
+    icd = {(320, 200), (320, 240), (400, 256), (512, 384), (640, 200), (640, 350), (640, 400), (640, 480),
+           (800, 600), (960, 720), (856, 480), (512, 256), (1024, 768), (1280, 1024), (1600, 1200),
+           (400, 300), (1152, 864), (1280, 960), (1600, 1024), (1792, 1344), (1856, 1392), (1920, 1440),
+           (2048, 1536), (2048, 2048)}
+    assert gr.GLIDE_RES == {(w, h) for w, h in icd if 256 <= w <= 2048 and 256 <= h <= 1536}
+    assert gr.gate_specs(args(gr), 640, 480) == [(640, 480, 32, True)]
+    assert gr.gate_specs(args(gr, "--full", "--bpp", "16"), 640, 480) == [(640, 480, 16, False),
+                                                                           (640, 480, 16, True)]
+
+
+def test_a_refresh_override_is_folded_into_the_gate():
+    """our Glide opens at FX_GLIDE_REFRESH whatever the ICD asks (hwcInitVideo, through
+    hwcGetenv: the environment, else the glide registry - .124 held 75 there until
+    2026-09-29); the ICD's own overrides are snapped down to a Glide rate. Every such rate
+    is gated too, and a value that is not a plain rate is refused"""
+    gr = runner()
+    assert gr.fixed_refreshes(args(gr)) == {}
+    assert gr.fixed_refreshes(args(gr, "--env", "FX_GLIDE_REFRESH=75")) == {75: "--env FX_GLIDE_REFRESH"}
+    assert gr.fixed_refreshes(args(gr), {75, 85}) == {75: "FX_GLIDE_REFRESH in a glide registry key",
+                                                      85: "FX_GLIDE_REFRESH in a glide registry key"}
+    # --env FX_GLIDE_REFRESH shadows the registry; it beats the ICD's own
+    assert list(gr.fixed_refreshes(args(gr, "--env", "FX_GLIDE_REFRESH=60", "--env",
+                                        "FX_GLIDE_REFRESH_RATE=120"), {75})) == [60]
+    assert list(gr.fixed_refreshes(args(gr, "--env", "SSTV2_REFRESH_RATE=119"))) == [100]   # snapped down
+    assert list(gr.fixed_refreshes(args(gr, "--env", "MESA_FX_REFRESH=50"))) == [60]
+    for hz, want in ((121, 120), (85, 85), (84, 80), (73, 72), (59, 60)):
+        assert gr.snap_rate(hz) == want, hz
+    for bad in ("FX_GLIDE_REFRESH=75Hz", "FX_GLIDE_REFRESH=0", "MESA_FX_REFRESH=9", "FX_GLIDE_REFRESH_RATE=1000"):
+        assert gr.arg_refusal(args(gr, "--env", bad)), bad
+    assert gr.arg_refusal(args(gr, "--env", "FX_GLIDE_REFRESH=")) is None
+    assert gr.hz_value("75") == 75 and gr.hz_value("75 Hz") is None and gr.hz_value("0") is None
+    # the run folds them into the gate's mode list and refuses one the monitor cannot prove
+    body = functions_py(_src("glprobe_run.py"))["run_box"]
+    assert "fixed_refreshes(a, reg_hz)" in body and "ms.out_of_range(extra, rng, calc)" in body
+    assert "gate_specs(a, w, h)" in body
+
+
+def test_the_mode_check_halts_what_nobody_gated():
+    """the mode the context really opened (mode_during) against the gated ones, by timing:
+    a gated one is quiet, another one inside the monitor a NOTE, one outside it - or any
+    screen taken under --no-switch-expected, or by a window that never had the foreground -
+    a HALT"""
+    gr = runner()
+    rng = {"monitor": "m", "h_khz": [30, 96], "v_hz": [50, 160], "pixclk_khz": 230000}
+    calc = {"640x480x16@85": {"hkhz_x1000": 43269, "vhz_x1000": 85008, "khz": 36000},
+            "640x480x32@200": {"hkhz_x1000": 101000, "vhz_x1000": 200000, "khz": 80000}}
+    a = args(gr)
+
+    def res(hz, bpp=32, took=True, fg=True):
+        return {"mode_during": {"w": 640, "h": 480, "bpp": bpp, "hz": hz}, "took_screen": took,
+                "had_foreground": fg}
+    gated = ["640x480x32@85"]
+    assert gr.mode_check(a, res(85), gated, rng, calc)[0] is None
+    assert gr.mode_check(a, res(85, bpp=16), gated, rng, calc)[0] is None     # same timing
+    halt, rep = gr.mode_check(a, res(200), gated, rng, calc)
+    assert halt and rep["verdict"] == "HALT"
+    halt, rep = gr.mode_check(a, res(75), gated, rng, calc)                    # no timing known
+    assert halt
+    assert gr.mode_check(a, res(85, fg=False), gated, rng, calc)[0]           # never had the foreground
+    assert gr.mode_check(a, res(85, took=False, fg=False), gated, rng, calc)[0] is None
+    assert gr.mode_check(args(gr, "--no-switch-expected"), res(85), None, None, None)[0]
+    assert gr.mode_check(a, {"took_screen": True}, gated, rng, calc)[0] is None   # nothing to judge
+
+
+def test_a_lost_context_cannot_spin_glprobe_for_ever():
+    """`while (glGetError() != GL_NO_ERROR);` (begin_test, query_context) spun for ever on
+    an ICD whose errors never clear - a mode held, no message pumped, so WM_CLOSE could not
+    end it either. Every drain is bounded now, and errors that never clear fail the test
+    and END the run (a lost context), or end it before any test"""
+    c = _src("glprobe.c")
+    code = re.sub(r"/\*.*?\*/", "", c, flags=re.S)  # the code, not the comments that quote it
+    assert not re.search(r"while\s*\(\s*glGetError\(\)\s*!=\s*GL_NO_ERROR\s*\)\s*;", code)
+    for m in re.finditer(r"while\s*\(([^)]*glGetError[^;{]*)\)", code):
+        assert "<" in m.group(1), m.group(0)            # every loop over it has a bound
+    fns = functions(c)
+    assert re.search(r"for \(n = 0; n < GP_ERR_DRAIN; n\+\+\)\s*if \(glGetError\(\) == GL_NO_ERROR\)\s*"
+                     r"return 1;\s*return 0;", fns["drain_gl_errors"])
+    assert "#define GP_ERR_DRAIN 16" in c
+    assert "if (!drain_gl_errors())" in fns["begin_test"] and "g_gl_lost = 1;" in fns["begin_test"]
+    assert "if (!drain_gl_errors())\n        return 0;" in fns["query_context"]
+    assert "if (!query_context())" in fns["main"]
+    assert "!g_gl_lost" in fns["gp_running"] and "if (!g_gl_lost)" in fns["run_one"]
+    assert "g_gl_lost" in fns["say_result"]
+
+
+def test_the_default_run_takes_no_software_path_of_our_icd():
+    """the review of 2026-12-16: the first silicon run must not be the first use of the
+    ICD's software span path on the 4-chip board (Mesa's swrast writing the aux buffer
+    through Glide LFB write locks). The two rows that send our ICD there are named-only
+    (GP_EXPLICIT), and both references run them in a run of their own"""
+    rows = {n: f for n, _, f in table_rows()}
+    for n in ("stencil2_ext_order", "stencil2_ext_fallback"):
+        assert rows[n] == "GP_EXPLICIT", n
+    # every OTHER correctness row is in the default run (what the references validate)
+    for n, f in rows.items():
+        if n not in ("stencil2_ext_order", "stencil2_ext_fallback"):
+            assert "GP_DEFAULT" in f or "GP_PERF" in f, n
+    # no default row turns a logic op on (FX_FALLBACK_LOGICOP) or two-sided state that does
+    # not commute (stencil2_ext_order's REPLACE / saturating INCR, DECR)
+    for area in AREAS:
+        fns = functions(_src(f"glprobe_tests_{area}.c"))
+        for n, f in rows.items():
+            if f != "GP_EXPLICIT" and f"gpt_{n}" in fns:
+                assert "GL_COLOR_LOGIC_OP" not in reach(fns, f"gpt_{n}") or n == "masks", n
+    w, m = _src("glprobe_wine.sh"), _src("glprobe_mesaref.sh")
+    assert "run explicit render --tests stencil2_ext_order,stencil2_ext_fallback" in w
+    assert "run mesa_explicit - render --tests stencil2_ext_order,stencil2_ext_fallback" in m
+
+
+def test_a_bump_pass_draws_one_pipeline_run_a_cell():
+    """our ICD gives a DOT3 bump draw ONE palette per tnl pipeline run (fxvb.c
+    fxCheckTexSizes -> fxsetup.c fxd3PaletteForDraw: the mean light of the run). Sixteen
+    glBegin/glEnd cells with no state change between them are ONE run in Mesa 6.2's tnl -
+    the constant-light tests would have drawn one palette for sixteen lights on the card,
+    errors that read as an ICD regression. Each cell is now drawn as DOOM 3 draws a surface:
+    its own arrays and its own glDrawElements (cells_draw), and glprobe_mesaref.sh COUNTS
+    the runs on the ICD's own core: 16 runs of 4 vertices a bump pass, 1 run of 64 for a
+    _varying twin (one draw by design)"""
+    src = _src("glprobe_tests_dot3.c")
+    fns = functions(src)
+    assert "bump_cells" not in src
+    cd = fns["cells_draw"]
+    assert re.search(r"for \(c = 0; c < 16; c\+\+\) \{\s*glVertexPointer\(.*?"
+                     r"glDrawElements\(GL_TRIANGLES, 6, GL_UNSIGNED_INT, idx\);\s*\}", cd, re.S)
+    assert "glBegin" not in cd
+    for fn in ("tex2_run", "ambient_run", "gpt_dot3_flatmap", "interaction_geometry"):
+        assert "cells_draw(" in fns[fn], fn
+        assert "glBegin" not in fns[fn], fn
+    # the client-array entry point it needs is gated (an ICD that lists multitexture
+    # without it FAILS, gp_need_fn)
+    assert 'gp_need_fn((const void *)gpgl.p_glClientActiveTextureARB, "glClientActiveTextureARB")' \
+        in fns["bump_need"]
+    assert "if (!bump_need())" in fns["interaction_run"]
+    # the reference counts every DOT3 bump row's runs
+    sh = _src("glprobe_mesaref.sh")
+    rows = dict((n, (int(r), int(v))) for n, r, v in re.findall(
+        r"(dot3_\w+):(\d+):(\d+)", re.search(r'DOT3_ROWS="([^"]*)"', sh, re.S).group(1)))
+    dot3 = [n for n, a, _ in table_rows() if a == "dot3" and n not in ("dot3_primary", "dot3_rgba")]
+    assert sorted(rows) == sorted(dot3), (sorted(rows), sorted(dot3))
+    for n, want in rows.items():
+        assert want == ((1, 64) if n.endswith("_varying") else (16, 4)), n
+    assert "run mesa_runs_\\$t - render --tests \\$t" in sh

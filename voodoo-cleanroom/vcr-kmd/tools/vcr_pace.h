@@ -541,10 +541,13 @@ static void vcr_pace_after_switch_ex(int temp)
 
 /* The images pace-kill will end: the tools that switch modes through this
  * gate, plus gdilab (it switches nothing, but lab_run's cleanup kills only
- * through pace-kill, so a hung gdilab would otherwise stay on the box) - and
- * nothing else: never the agent that ran it, never the system. */
+ * through pace-kill, so a hung gdilab would otherwise stay on the box) and
+ * glprobe (its context's create and delete are paced switches; a glprobe that
+ * ignores WM_CLOSE is ended only by `glprobe_run.py HOST reap --pid N`, which
+ * kills through here - 2026-12-16: without it in the list --reap could never
+ * work) - and nothing else: never the agent that ran it, never the system. */
 static const char *const vcr_pace_kill_images[] = {
-    "vcrctl.exe", "ddlab.exe", "d3dprobe.exe", "glidelab.exe", "gdilab.exe"
+    "vcrctl.exe", "ddlab.exe", "d3dprobe.exe", "glidelab.exe", "gdilab.exe", "glprobe.exe"
 };
 
 static int vcr_pace_same_name(const char *a, const char *b)
@@ -585,7 +588,8 @@ static const char *vcr_pace_kill_refusal(DWORD pid, DWORD self, const char *imag
     for (i = 0; i < sizeof vcr_pace_kill_images / sizeof vcr_pace_kill_images[0]; i++)
         if (vcr_pace_same_name(base, vcr_pace_kill_images[i]))
             return NULL;
-    return "not a vcr-kmd tool - only vcrctl, ddlab, d3dprobe and glidelab are killed";
+    return "not a vcr-kmd tool - only vcrctl, ddlab, d3dprobe, glidelab, gdilab and glprobe "
+           "are killed";
 }
 
 /* Kill `proc` as a switch: the victim may hold a temporary mode, and XP

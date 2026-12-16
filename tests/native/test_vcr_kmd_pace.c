@@ -1290,12 +1290,14 @@ TEST(the_wait_sleeps_in_chunks_and_reads_the_stamp_after_each) {
 TEST(pace_kill_refuses_anything_but_our_own_tools) {
     static const char *const ours[] = {
         "vcrctl.exe", "ddlab.exe", "d3dprobe.exe", "glidelab.exe", "DDLAB.EXE", "GlideLab.Exe",
-        "C:\\vcr\\d3dprobe.exe",
+        "C:\\vcr\\d3dprobe.exe", "gdilab.exe", "glprobe.exe", "GLPROBE.EXE",
+        "C:\\vcr\\glprobe\\glprobe.exe",
     };
     static const char *const not_ours[] = {
         "retro_agent.exe", "RETRO_AGENT.EXE", "cmd.exe", "csrss.exe", "winlogon.exe",
         "explorer.exe", "System", "", "vcrctl", "vcrctl.exe.old", "xvcrctl.exe", "vcrctl.ex",
-        "C:\\vcr\\retro_agent.exe", "C:\\vcrctl.exe\\cmd.exe",
+        "C:\\vcr\\retro_agent.exe", "C:\\vcrctl.exe\\cmd.exe", "glprobe", "glprobe.exe.old",
+        "xglprobe.exe", "doom3.exe",
     };
     const DWORD self = 1234;
     unsigned i;

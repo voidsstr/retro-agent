@@ -89,8 +89,9 @@
  *                          pace-mark: under the pace lock, a floor after the
  *                          latest stamp, TerminateProcess, up to 10 s for it
  *                          to be gone, the revert stamped 5 s ahead. Only a
- *                          vcrctl / ddlab / d3dprobe / glidelab process - never
- *                          pid 0 or 4, never itself, never the agent. Answers
+ *                          vcrctl / ddlab / d3dprobe / glidelab / gdilab /
+ *                          glprobe process (vcr_pace.h vcr_pace_kill_images) -
+ *                          never pid 0 or 4, never itself, never the agent. Answers
  *                          {"cmd":"pace-kill","ok":..,"pid":N,"exited":..};
  *                          "ok":false with "pace lock busy" when the victim
  *                          (or another tool) is stuck holding the lock - then

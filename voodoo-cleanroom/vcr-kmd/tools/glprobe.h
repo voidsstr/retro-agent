@@ -72,7 +72,21 @@
  * when named. GP_PERF: `glprobe perf` (timing - never part of correctness).
  * GP_INFO (with GP_DEFAULT): compared like any test, reported with its max and
  * mean error and exact_ok/approx_ok, but status "info": never a failure
- * (the cases an emulation is documented to approximate). */
+ * (the cases an emulation is documented to approximate).
+ * THE DEFAULT RUN STAYS ON OUR ICD'S HARDWARE PATHS at 32 bpp (the review of
+ * 2026-12-16). The two rows that send it into SOFTWARE are GP_EXPLICIT:
+ * stencil2_ext_order (two-sided state whose updates do not commute -
+ * fx_check_IsInHardware's FX_FALLBACK_STENCIL) and stencil2_ext_fallback (a
+ * logic op - FX_FALLBACK_LOGICOP). Mesa's swrast then reads AND WRITES the
+ * depth/stencil buffer through Glide LFB locks, write locks on the aux buffer
+ * that no game has taken on the 4-chip board (every DOOM 3 totals line of
+ * evidence/perf_1215/doom3_093 says 0 states sent to software; CHANGELOG
+ * 0.1.80: the ICD takes no LFB write lock in game) - so they are named, each in
+ * a run of its own, after the default run has passed. `masks` goes to software
+ * too at a 16-bit colour depth (FX_FALLBACK_COLORMASK: a per-channel RGB mask
+ * below 32 bpp) - the hw plan runs it alone at --bpp 16. The ORDER is the
+ * default run's: the stencil2 area last, after the draw rows (the
+ * RETROGL_TNL_COMPACT / ZBIAS A/B), which a wedge there must not cost. */
 enum { GP_DEFAULT = 1, GP_EXPLICIT = 2, GP_PERF = 4, GP_INFO = 8 };
 
 #define GLPROBE_TESTS(X)                                                                         \
@@ -118,16 +132,16 @@ enum { GP_DEFAULT = 1, GP_EXPLICIT = 2, GP_PERF = 4, GP_INFO = 8 };
     X(dot3_tex2_varying, dot3,     GP_DEFAULT | GP_INFO, "the same with the light vector varying per vertex in one draw (informational: one palette per draw is an approximation)") \
     X(dot3_doom3,        dot3,     GP_DEFAULT, "DOOM 3's ARB interaction, constant light per draw: falloff->alpha, DOT3 x DST_ALPHA->alpha, diffuse x projection x DST_ALPHA added") \
     X(dot3_doom3_varying, dot3,    GP_DEFAULT | GP_INFO, "the same interaction with per-vertex light vectors (informational)") \
-    X(stencil2_ext,      stencil2, GP_DEFAULT, "EXT_stencil_two_side shadow volumes, depth-fail and depth-pass: bit for bit the two one-sided passes, then a stencil-tested light") \
-    X(stencil2_ext_order, stencil2, GP_DEFAULT, "EXT_stencil_two_side with updates that do NOT commute (saturating INCR/DECR, REPLACE): primitive order, as one-sided draws give it") \
-    X(stencil2_ext_fallback, stencil2, GP_DEFAULT, "EXT_stencil_two_side switched on while a logic op (colour writes off) already holds the draws in software: back faces still take the back state") \
-    X(stencil2_ati,      stencil2, GP_DEFAULT, "ATI_separate_stencil shadow volumes, depth-fail and depth-pass, against two single-sided passes") \
     X(draw_index_types,  draw,     GP_DEFAULT, "glDrawElements UBYTE/USHORT/UINT, client arrays and VBOs: a dense grid from index 0 and every 7th triangle, flat-shaded per provoking vertex, identical frames") \
     X(draw_far,          draw,     GP_DEFAULT, "glDrawElements of indices 5000-5099 and of a sparse mesh at 10000+ in a 20,000-vertex array (client and VBO; DrawRangeElements)") \
     X(draw_big,          draw,     GP_DEFAULT, "glDrawElements of 3200 unique vertices in one call, at index 0 and at 15000 (client and VBO; DrawRangeElements)") \
     X(draw_strip_fan,    draw,     GP_DEFAULT, "glDrawElements TRIANGLE_STRIP and TRIANGLE_FAN (and TRIANGLES) with each index type, client and VBO") \
     X(draw_multipass,    draw,     GP_DEFAULT, "DOOM 3's pattern: a depth pre-pass, then the same VBO range drawn 3 times at DepthFunc EQUAL (texgen, colour array, constant): every pass covers exactly the pre-pass pixels") \
     X(draw_decal,        draw,     GP_DEFAULT, "glPolygonOffset(0, units) decals coplanar with a base: +-1 and +-600 units win/lose LESS and LEQUAL as the spec's offset does, never through a nearer occluder") \
+    X(stencil2_ext,      stencil2, GP_DEFAULT, "EXT_stencil_two_side shadow volumes, depth-fail and depth-pass: bit for bit the two one-sided passes, then a stencil-tested light") \
+    X(stencil2_ext_order, stencil2, GP_EXPLICIT, "EXT_stencil_two_side with updates that do NOT commute (saturating INCR/DECR, REPLACE): primitive order, as one-sided draws give it (our ICD: software, LFB write locks - named only)") \
+    X(stencil2_ext_fallback, stencil2, GP_EXPLICIT, "EXT_stencil_two_side switched on while a logic op (colour writes off) already holds the draws in software: back faces still take the back state (our ICD: software, LFB write locks - named only)") \
+    X(stencil2_ati,      stencil2, GP_DEFAULT, "ATI_separate_stencil shadow volumes, depth-fail and depth-pass, against two single-sided passes") \
     X(perf_fill,         perf,     GP_PERF,    "fill rate: --fill L textured full-window quads a frame") \
     X(perf_tris_va,      perf,     GP_PERF,    "triangle rate: glDrawElements, 16-bit indices, client vertex arrays") \
     X(perf_tris_vbo,     perf,     GP_PERF,    "triangle rate: glDrawElements, 16-bit indices, ARB_vertex_buffer_object") \

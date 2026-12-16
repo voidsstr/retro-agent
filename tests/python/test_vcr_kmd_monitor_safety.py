@@ -93,6 +93,7 @@ import d3dprobe_run  # noqa: E402
 import ddlab_run  # noqa: E402
 import glidelab_run  # noqa: E402
 import glidelab_sweep  # noqa: E402
+import glprobe_run  # noqa: E402
 import golden_capture  # noqa: E402
 import lab_run  # noqa: E402
 import mode_sweep  # noqa: E402
@@ -1122,8 +1123,11 @@ def test_vcrctl_pace_kill_is_a_kill_made_through_the_gate():
     # without case
     images = _kill_images(PACE_H)
     # gdilab switches nothing, but lab_run's cleanup kills only through
-    # pace-kill: without it a hung gdilab stayed on the box
-    assert images == {"vcrctl.exe", "ddlab.exe", "d3dprobe.exe", "glidelab.exe", "gdilab.exe"}
+    # pace-kill: without it a hung gdilab stayed on the box. glprobe's
+    # `reap --pid N` (and --reap) kill only through it too: without it in the
+    # list neither could ever end a glprobe (the review of 2026-12-16)
+    assert images == {"vcrctl.exe", "ddlab.exe", "d3dprobe.exe", "glidelab.exe", "gdilab.exe",
+                      "glprobe.exe"}
     ref = _body(PACE_H, "vcr_pace_kill_refusal")
     assert "vcr_pace_kill_pid_refusal(pid, self)" in ref and "strrchr(image, '\\\\')" in \
         _body(PACE_H, "vcr_pace_kill_refusal", strings=False)
@@ -1150,7 +1154,7 @@ def test_vcrctl_pace_kill_is_a_kill_made_through_the_gate():
     assert re.search(r"^ \*   pace-kill PID ", VCRCTL, re.M)       # in the usage
     # the host's images are all ones it will kill
     for images in (mode_sweep.VCRCTL_IMAGES, silicon_battery.ORPHANS, glidelab_run.IMAGES,
-                   ("ddlab.exe",), ("d3dprobe.exe",)):
+                   ("ddlab.exe",), ("d3dprobe.exe",), (glprobe_run.IMAGE,)):
         assert {i.lower() for i in images} <= _kill_images(PACE_H), images
 
 

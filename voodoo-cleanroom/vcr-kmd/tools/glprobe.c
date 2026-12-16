@@ -64,7 +64,11 @@
  * A switch the gate refuses is not made, by any route: no context release, no
  * restore - the run ends with a RESULT error and the exit hold paces XP's
  * revert. A window that loses the foreground while a mode is held records
- * that unpaced switch and ends the run ("focus_lost"). WM_CLOSE (the runner's
+ * that unpaced switch and ends the run ("focus_lost") - from the moment
+ * wglCreateContext is called whether or not it ever HAD the foreground, which
+ * the RESULT says too ("had_foreground": glprobe_run.py halts a run that took
+ * the screen without it). GL errors that never clear (16 drained) are a lost
+ * context: that test fails and the run ends ("gl_lost"). WM_CLOSE (the runner's
  * graceful stop - never a hard kill, which would skip the ICD's and Glide's
  * DLL_PROCESS_DETACH) ends the run between tests and leaves through the same
  * paced switches ("closed").
@@ -275,9 +279,12 @@ static HGLRC g_rc;
 static int g_full, g_w = 640, g_h = 480, g_bpp = 32;
 static int g_held;              /* a mode is (or may be) held: a CDS mode, a Glide context's */
 static int g_active;            /* the window has had the foreground (WM_ACTIVATEAPP TRUE) */
+static int g_ctx_begun;         /* wglCreateContext has been called: a Glide ICD's DirectDraw
+                                 * hook may hold the screen on this window from here on */
 static int g_focus_lost;        /* ... and lost it while a mode was held */
 static int g_teardown;          /* the run is over: the paced releases have begun */
 static int g_close_asked;       /* WM_CLOSE: the runner's graceful stop */
+static int g_gl_lost;           /* the GL error flags never cleared: the context is lost */
 static double g_t0, g_deadline_s;
 static int g_deadline_hit;
 
@@ -294,13 +301,20 @@ static LRESULT CALLBACK wndproc(HWND h, UINT m, WPARAM w, LPARAM l)
      * Glide ICD takes the screen through it) gives the desktop back right now
      * - a switch the gate did not pace. Record it, and end the run: carrying on
      * until something re-activates the window would switch the mode back in,
-     * unpaced too. A deactivation before the window ever HAD the foreground
-     * loses nothing (Wine sends one while it maps a --full popup) and is only
-     * logged. */
+     * unpaced too. Once wglCreateContext has been CALLED that holds whether or
+     * not the window ever had the foreground - XP's foreground lock may refuse
+     * SetForegroundWindow to a LAUNCHed program, and DirectDraw's hook does
+     * not care (the review of 2026-12-16; d3dprobe has no such exemption). Only
+     * a deactivation BEFORE the context, in a window that never had the
+     * foreground, loses nothing - Wine sends one while it maps a --full popup,
+     * and a CDS_FULLSCREEN mode is not taken back on a focus change - and is
+     * only logged. The RESULT says whether the window ever had the foreground
+     * ("had_foreground"); glprobe_run.py halts a run that took the screen
+     * without it. */
     if (m == WM_ACTIVATEAPP) {
         if (w)
             g_active = 1;
-        if (!w && g_held && g_active) {
+        if (!w && g_held && (g_active || g_ctx_begun)) {
             /* stamped whenever it comes: a switch may just have happened */
             vcr_pace_mark();
             /* ... but one our own paced release brings (Wine deactivates the
@@ -309,7 +323,8 @@ static LRESULT CALLBACK wndproc(HWND h, UINT m, WPARAM w, LPARAM l)
                 g_focus_lost = 1;
         }
         say("  focus: WM_ACTIVATEAPP %s%s", w ? "TRUE" : "FALSE",
-            !w && g_held && !g_active ? " (never had the foreground - nothing lost)" :
+            !w && g_held && !g_active && !g_ctx_begun ?
+                " (before the context, never had the foreground - nothing lost)" :
             !w && g_held && g_teardown ? " during the paced release - stamped, the run was over" :
             !w && g_held ? " - THE FOREGROUND WAS LOST, the run ends" : "");
     }
@@ -332,7 +347,24 @@ int gp_running(void)
 {
     if (g_deadline_s > 0 && !g_deadline_hit && gp_now() - g_t0 > g_deadline_s)
         g_deadline_hit = 1;
-    return !g_focus_lost && !g_close_asked && !g_deadline_hit;
+    return !g_focus_lost && !g_close_asked && !g_deadline_hit && !g_gl_lost;
+}
+
+/* Drains the GL error flags - at most GP_ERR_DRAIN of them (a GL has one a
+ * kind, eight kinds). 1 = clear. An ICD whose errors never clear - a lost
+ * context, a GL that answers an error to everything - kept the old unbounded
+ * `while (glGetError() != GL_NO_ERROR);` spinning for ever with a mode held
+ * and no message pumped, so not even WM_CLOSE could end it (the review of
+ * 2026-12-16). */
+#define GP_ERR_DRAIN 16
+
+static int drain_gl_errors(void)
+{
+    int n;
+    for (n = 0; n < GP_ERR_DRAIN; n++)
+        if (glGetError() == GL_NO_ERROR)
+            return 1;
+    return 0;
 }
 
 static int current_mode(DEVMODEA *dm)
@@ -388,6 +420,7 @@ static HGLRC make_context(void)
     HGLRC rc;
     if (!vcr_pace_before_switch())
         return NULL;
+    g_ctx_begun = 1;                    /* a deactivation from here on may be DirectDraw's */
     rc = p_wglCreateContext(g_dc);
     vcr_pace_after_switch();
     g_held = 1;
@@ -1210,8 +1243,17 @@ static void begin_test(const gp_test *t)
     T.flags = t->flags;
     T.perf = (t->flags & GP_PERF) != 0;
     T.tol = T.approx = 2;
-    while (glGetError() != GL_NO_ERROR)
-        ;                               /* not this test's */
+    /* an earlier call's errors are not this test's - but errors that never
+     * clear are a lost context: this test fails and the run ends (gp_running) */
+    if (!drain_gl_errors()) {
+        char line[128];
+        _snprintf(line, sizeof line - 1, "GL errors did not clear before the test (%d drained) - "
+                  "the context is lost, the run ends", GP_ERR_DRAIN);
+        line[sizeof line - 1] = 0;
+        T.hard_fail = 1;
+        g_gl_lost = 1;
+        record_bad(line);
+    }
 }
 
 static const char *kind_name(char k)
@@ -1328,7 +1370,8 @@ static void run_one(const gp_test *t)
     double t0 = gp_now();
     say("test %s (%s)", t->name, t->area);
     begin_test(t);
-    t->fn();
+    if (!g_gl_lost)                     /* a lost context draws nothing worth comparing */
+        t->fn();
     end_test(gp_now() - t0);
 }
 
@@ -1377,12 +1420,16 @@ static int took_screen(void)
 }
 
 /* the switches an ICD and the stack read from the environment: every
- * RETROGL_*, FX_*, MESA_*, SSTH3_* / SSTV2_* / SST_* and GLIDE* variable this
- * process sees - the evidence of which arm ran (glprobe_run.py --env sets them) */
+ * RETROGL_*, FX_*, MESA_*, SSTH3_* / SSTV2_* / SSTVB_* / SST_*, H3_*, GLIDE*,
+ * RETRO_GLIDE_* and RETRO3DFX_* variable this process sees - the evidence of
+ * which arm ran (glprobe_run.py --env sets them; our Glide's AA opt-in
+ * RETRO_GLIDE_AA_LFB_READ and the H3_MEM_CLOCK override among them). The Glide
+ * also reads the glide registry keys when a name is absent here (hwcGetenv):
+ * glprobe_run.py keeps those in its record. */
 static void js_env(void)
 {
-    static const char *const pre[] = { "RETROGL_", "FX_", "MESA_", "SSTH3_", "SSTV2_", "SST_",
-                                       "GLIDE" };
+    static const char *const pre[] = { "RETROGL_", "FX_", "MESA_", "SSTH3_", "SSTV2_", "SSTVB_",
+                                       "SST_", "H3_", "GLIDE", "RETRO_GLIDE_", "RETRO3DFX_" };
     char *blk = GetEnvironmentStringsA(), *p;
     int n = 0, k;
     js(",\"env\":{");
@@ -1545,14 +1592,20 @@ static void say_result(const char *stage)
 {
     char tail[1024], err[640] = "";
     _snprintf(tail, sizeof tail - 1, "],\"pass\":%d,\"approx\":%d,\"fail\":%d,\"skipped\":%d,"
-              "\"not_drawn\":%d,\"info\":%d,\"ran\":%d,\"stage\":\"%s\",\"seconds\":%.1f%s%s%s",
+              "\"not_drawn\":%d,\"info\":%d,\"ran\":%d,\"stage\":\"%s\",\"seconds\":%.1f%s%s%s%s%s",
               g_pass, g_approx, g_fail, g_skip, g_notdrawn, g_info, g_ran, stage, gp_now() - g_t0,
               g_close_asked ? ",\"closed\":true" : ",\"closed\":false",
               g_deadline_hit ? ",\"deadline\":true" : ",\"deadline\":false",
-              g_focus_lost ? ",\"focus_lost\":true" : ",\"focus_lost\":false");
+              g_focus_lost ? ",\"focus_lost\":true" : ",\"focus_lost\":false",
+              /* whether the window ever had the foreground: without it a deactivation
+               * (DirectDraw's unpaced revert) may never have been seen at all */
+              g_active ? ",\"had_foreground\":true" : ",\"had_foreground\":false",
+              g_gl_lost ? ",\"gl_lost\":true" : "");
     tail[sizeof tail - 1] = 0;
     if (g_focus_lost)
         strcat(err, "the window lost the foreground while a mode was held - run ended");
+    else if (g_gl_lost)
+        strcat(err, "GL errors did not clear - the context is lost, run ended");
     else if (g_close_asked)
         strcat(err, "stopped by WM_CLOSE - the run was cut short");
     else if (g_deadline_hit)
@@ -1607,6 +1660,13 @@ static int fail_early(int rc, const char *fmt, ...)
     js_str(why);
     if (g_dm_before.dmPelsWidth)
         js_mode("desktop", &g_dm_before);
+    /* a context that was made (and failed after): the mode it had, as say_result's */
+    if (g_have_during) {
+        js_mode("mode_during", &g_dm_during);
+        js(",\"took_screen\":%s", took_screen() ? "true" : "false");
+    }
+    if (g_ctx_begun)
+        js(",\"had_foreground\":%s", g_active ? "true" : "false");
     js_env();
     js("}");
     say_line_and_file("%s", g_json);
@@ -1656,7 +1716,8 @@ static HWND make_window(void)
                            rc.right - rc.left, rc.bottom - rc.top, NULL, NULL, wc.hInstance, NULL);
 }
 
-static void query_context(void)
+/* 0 = the GL error flags never cleared (drain_gl_errors): no test may run */
+static int query_context(void)
 {
     const char *e = (const char *)glGetString(GL_EXTENSIONS), *v = (const char *)glGetString(GL_VERSION);
     GLint i = 0;
@@ -1687,11 +1748,12 @@ static void query_context(void)
     g_have_vbo = real_has("GL_ARB_vertex_buffer_object");
     g_have_2side = real_has("GL_EXT_stencil_two_side");
     g_have_shpal = real_has("GL_EXT_shared_texture_palette");
-    while (glGetError() != GL_NO_ERROR)
-        ;
+    if (!drain_gl_errors())
+        return 0;
     glPixelStorei(GL_PACK_ALIGNMENT, 1);
     glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
     glReadBuffer((g_pfd.dwFlags & PFD_DOUBLEBUFFER) ? GL_BACK : GL_FRONT);
+    return 1;
 }
 
 int main(int argc, char **argv)
@@ -1815,6 +1877,20 @@ int main(int argc, char **argv)
         rc = fail_early(3, "no window (error %lu)", GetLastError());
         goto teardown;
     }
+    /* the client area IS --res, or no context is made: the scene sits at gp.vy =
+     * g_h - GP_BB, and a Glide ICD opens fxBestResolution / fxBestRefresh of the
+     * CLIENT's size. Windows caps an overlapped window at the desktop's tracking
+     * size (WM_GETMINMAXINFO): --res 1024x768 on a 1024x768 desktop gives a smaller
+     * client - a misplaced scene, and a mode and refresh nobody gated */
+    {
+        RECT cr = { 0, 0, 0, 0 };
+        if (!GetClientRect(g_hwnd, &cr) || cr.right - cr.left != g_w || cr.bottom - cr.top != g_h) {
+            rc = fail_early(2, "the window's client area is %ldx%ld, not --res %dx%d (a window "
+                            "may not be larger than the desktop allows) - no context made",
+                            (long)(cr.right - cr.left), (long)(cr.bottom - cr.top), g_w, g_h);
+            goto teardown;
+        }
+    }
     SetForegroundWindow(g_hwnd);
     pump();
 
@@ -1870,7 +1946,12 @@ int main(int argc, char **argv)
         (unsigned long)g_dm_during.dmDisplayFrequency,
         took_screen() ? " - THE CONTEXT TOOK THE SCREEN" : "");
     load_ext();
-    query_context();
+    if (!query_context()) {
+        g_gl_lost = 1;
+        rc = fail_early(3, "GL errors did not clear after the context was made (%d drained) - a lost "
+                        "context; no test run", GP_ERR_DRAIN);
+        goto teardown;
+    }
     collect_modules();
     say("GL_VENDOR %s", (const char *)glGetString(GL_VENDOR));
     say("GL_RENDERER %s", (const char *)glGetString(GL_RENDERER));
