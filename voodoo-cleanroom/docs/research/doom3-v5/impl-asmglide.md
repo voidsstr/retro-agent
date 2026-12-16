@@ -3,7 +3,8 @@
 2026-12-16, clean-room lane. Built and checked offline; **not yet run on silicon** - the A/B below
 is for the lead. Evidence, md5s and the full verification:
 [`vcr-kmd/evidence/perf_1216/asmglide/README.md`](../../../vcr-kmd/evidence/perf_1216/asmglide/README.md).
-Revised the same day after an independent review (the first version, commit `bedbe9fe`, overstated
+Revised the same day after an independent review (the first version, commit `2fb4f01b` - read by
+the review as `bedbe9fe`, before a rebase - overstated
 what the A/B isolates, shipped the asm build without the TLS guard, and its A/B script carried on
 after a failed round).
 
@@ -11,22 +12,27 @@ after a failed round).
 
 | | md5 | fork commit | role in the A/B |
 |---|---|---|---|
-| `glide3x_h5_x86.dll` | `15408d03` | **`c40e526`**, branch `retro3dfx-asm-104fa84` | asm arm: 3dfx's asm triangle setup + 3DNow!/MMX/SSE routines chosen by CPUID, game-local |
+| `glide3x_h5_x86.dll` | `44c63e2e` | **`7af6bd5`**, branch `retro3dfx-asm-104fa84` (pushed) | asm arm: 3dfx's asm triangle setup + 3DNow!/MMX/SSE routines chosen by CPUID, game-local |
 | `glide3x_h5.dll` | `fc681e11` | `104fa84` | proves the C arm: the same code as `.124`'s `system32\glide3x.dll` `0fa2da0a` (only the path-hashed image base, link time and checksum differ) |
 
-The branch is `104fa84` (what `.124` runs) plus three commits; `compare_commits.txt` shows the asm
+The branch is `104fa84` (what `.124` runs) plus four commits, which only add lines; `compare_commits.txt` shows the asm
 DLL is the reviewed `104fa84` asm build plus exactly five changed objects:
 
-1. **TLS64-GUARD** (`1ac2d04`, already pushed as `retro3dfx-tls64-guard`, cherry-picked unchanged):
+1. **TLS64-GUARD** (`1ac2d04`, pushed to GitHub as `retro3dfx-tls64-guard` - the first version of this
+   note called it unpushed, which was wrong - cherry-picked unchanged as `383140a`):
    the asm reads the GC from the TEB's 64 inline TLS slots, so an index >= 64 now withdraws every
    board - the ICD fails the context cleanly - instead of the first triangle jumping through
    garbage. Init only.
-2. **PARTIALROW-4BIT**: `grTexDownloadMipMapLevelPartialRowExt` sent a 4- or 8-wide FXT1/DXT1
-   level (`max_s` 1) to columns whose asm routines (`_grTexDownload_3DNow_MMX`, `_MMX`) copy two
-   dwords a step and stop only at exactly zero - an endless FIFO write. The column is now capped at
-   the dword count (`h5partialrow.h`). The C build's bytes are unchanged and every 8/16/32-bit row
-   - all our ICD sends - keeps its routine (`tests/native/test_h5_partialrow_4bit.c`, exhaustive).
-   One compare per partial-row call.
+2. **PARTIALROW-4BIT** (`14c8192`) and its **r2** (`7af6bd5`): `grTexDownloadMipMapLevelPartialRowExt`
+   sent a 4- or 8-wide FXT1/DXT1 level (`max_s` 1) to columns whose asm routines
+   (`_grTexDownload_3DNow_MMX`, `_MMX`) copy two dwords a step and stop only at exactly zero - an
+   endless FIFO write. Now a 4-bit row with an ODD dword count goes to column 1, the Default proc
+   `_grTexDownload_Default_4_8` in every table (`h5partialrow.h`; a table column rather than a direct
+   call, so a lost context still gets the null routine). The C build sends the same packets as before
+   and every even count and every 8/16/32-bit row - all our ICD sends - keeps its routine
+   (`tests/native/test_h5_partialrow_4bit.c`, exhaustive). r1 capped the column at `max_s`, which also
+   moved `max_s` 2; r2 is the rule the review asked for. One compare per partial-row call. README
+   16.1 H10.
 3. **CPU-PATH**: one line per process in the opt-in `RETRO_GLIDE_MAPLOG` naming the routines the
    CPU dispatch installed (read back from the pointers). Release builds compile `GDBG_INFO` out, so
    this is the only record on the box of which path a game ran. Init only; not in the C build.
@@ -115,11 +121,14 @@ Panel row (for the lead to add with the others; not added here):
 
 - **Label:** "Glide CPU path (asm Glide only)"; group "Other"; flags `CTL_F_R_GLIDE`,
   `CTL_F_EXPERIMENTAL`; when `CTL_WHEN_LAUNCH`.
-- **Variable / store:** `FX_GLIDE_NO_CPU_EXTENSIONS`, `CTL_ST_GLIDE` (REG_SZ under the Glide key,
-  `HKLM\SYSTEM\CurrentControlSet\Services\3dfxvs\Device0\glide`). The row must SHOW the value the
-  games will read: Glide takes HKCU's before HKLM's, so a value under either key (the HKCU one too)
-  is displayed, and "Plain x86" is never left set by accident - it silently changes every asm-Glide
-  game.
+- **Variable / store:** `FX_GLIDE_NO_CPU_EXTENSIONS`, `CTL_ST_GLIDE` (REG_SZ under the Glide key the
+  panel already picks by `getRegPath()`'s rule, `ctl_glide_regpath`:
+  `HKLM\SYSTEM\CurrentControlSet\Services\3dfxvs\Device0\glide` when HKLM has `3dfxvs\Device0`,
+  else the `banshee` one). The row must SHOW the value the
+  games will read: Glide takes the process environment first, then HKCU's key before HKLM's, so a
+  value under either key (the HKCU one too) or in the persisted environment is displayed, and
+  "Plain x86" is never left set by accident - it silently changes every asm-Glide game (the A/B's
+  preflight refuses to start while it is set; the CPU-PATH line names what ran).
 - **Choices:** "Auto - 3DNow!/MMX/SSE by CPUID" = absent (default); "Plain x86" = `1`. The
   variable NAME is in the asm build's image and not in the C build's (`strings`: present vs
   absent): a `mem_find` of `FX_GLIDE_NO_CPU_EXTENSIONS` in the Glide the games load, as `3dfxctl.c`
@@ -134,18 +143,23 @@ Panel row (for the lead to add with the others; not added here):
 ## How the lead tests it on `.124`
 
 ```bash
-ICD=<the ICD build .124 runs> bash voodoo-cleanroom/vcr-kmd/evidence/perf_1216/asmglide/run_ab.sh quake
+ICD=voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/opengl32_retail_v0.1.93_r10.dll \
+  bash voodoo-cleanroom/vcr-kmd/evidence/perf_1216/asmglide/run_ab.sh quake
 ICD=<same> SUPERVISED=1 bash voodoo-cleanroom/vcr-kmd/evidence/perf_1216/asmglide/run_ab.sh doom3
 ```
 
 Each stage is one clean safe-reboot round (`v56k_aa_round.py --cfg 5`): 4 chips no AA, 32-bit,
 vsync off, the same ICD in both arms. The script checks every step's exit status and stops at the
-first failure: `ab_check.py preflight` (no `FX_GLIDE_NO_CPU_EXTENSIONS` in the Glide key,
-`system32\glide3x.dll` = `0fa2da0a`, no stray game-local `glide3x.dll`) -> the round -> `post`
-(this round's `cpu:` lines, nothing left behind) -> `report` -> (quake) the two profiles and the
-matched frames -> `report` again -> `ab_quake/STAGE_OK`.
+first failure: `ab_check.py commands` (prints the read-only agent commands the checks send - the
+eight `REGREAD`/`EXEC set` reads of `FX_GLIDE_NO_CPU_EXTENSIONS` are listed in the evidence README,
+to run by hand first if wanted) -> `ab_check.py preflight` (the switch must not read as on in the
+Glide key `hwcGetenv` picks, the persisted environment or the agent's; `system32\glide3x.dll` =
+`0fa2da0a`; no stray game-local `glide3x.dll`) -> the round (its exit 4/6/7 stops everything) ->
+`post` (this round's `cpu:` lines, nothing left behind) -> `report` (SUSPECT stops too) ->
+(quake) the two profiles and the matched frames -> `report` again -> `ab_quake/STAGE_OK`. Tested
+without a box (`tests/python/test_h5_glide_asm_ab.py`); never run against `.124`.
 
-| cells | C arm (system32 `0fa2da0a`) | asm arm (game-local `15408d03`) |
+| cells | C arm (system32 `0fa2da0a`) | asm arm (game-local `44c63e2e`) |
 |---|---|---|
 | Quake III 1.32c `demo four` timedemo, uncompressed | `quake3:retrogl` 640x480 x2, 1024x768 x1 | `quake3:allours` 640x480 x2, 1024x768 x1, + 640x480 with `FX_GLIDE_NO_CPU_EXTENSIONS=1` |
 | Quake II timedemo | `quake2:retrogl` same | `quake2:allours` same, + the plain-x86 cell |
@@ -155,12 +169,13 @@ matched frames -> `report` again -> `ab_quake/STAGE_OK`.
 **What proves it worked** (`ab_check.py report` checks each; exit 0 only if all hold):
 
 1. every cell has fps, and every row's `glide3x_md5` is its arm's DLL (`retrogl` `0fa2da0a...`,
-   `allours` `15408d03...`);
+   `allours` `44c63e2e...`), and every cell of a title played the same demo frame count;
 2. a `cpu:` line for every asm launch naming `triangles 3DNow!, triangle arrays 3DNow!,
    strips/fans 3DNow!, texture downloads 3DNow!+MMX, LFB copies MMX` (plain-x86 cells:
    `x86 asm, C, x86 asm, C, x87`);
 3. the asm profile has `__trisetup_3DNow_*` and no `_internal_trisetup`; the C profile has
-   `_internal_trisetup`;
+   `_internal_trisetup`; both arms' shares of every routine group that differs (incl.
+   `_grLfbReadRegionOrigin`) are listed side by side;
 4. per title and size, the asm mean against the C mean beyond the spread of the C cells; no asm
    cell more than 5 % over C (SUSPECT otherwise);
 5. the Quake frames of the two arms pixel-identical;

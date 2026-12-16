@@ -1,27 +1,39 @@
 """The asm triangle-setup h5 Glide (glide3x_h5_x86.dll) for .124's Athlon XP.
 
-2026-12-16 (clean-room lane): both h5 variants rebuilt from the DEPLOYED fork
-commit 104fa84 (.124's system32 glide3x.dll is 0fa2da0a = the C variant of
-104fa84) with build-stack.sh's own arguments, for an A/B on the box. Evidence:
+2026-12-16 (clean-room lane), second pass after the review: the A/B's asm DLL
+is built from fork branch retro3dfx-asm-104fa84 (BUILT_FROM: 104fa84 - the
+commit .124's system32 glide3x.dll 0fa2da0a is the C build of - plus
+TLS64-GUARD, PARTIALROW-4BIT (+ r2) and CPU-PATH) with build-stack.sh's own
+arguments; the C DLL kept beside it is 104fa84's. Evidence:
 voodoo-cleanroom/vcr-kmd/evidence/perf_1216/asmglide/. Pinned here:
 
   1. build-stack.sh's h5 arguments - the asm variant is USE_X86=1 USE_3DNOW=1
      USE_MMX=1 USE_SSE=1 and NOT USE_SSE2, the Glide is compiled
      -march=pentium3 (SSE1, no SSE2: the Athlon XP has none), relinked with
      -static-libgcc; --h5-only stops before every other lane;
-  2. from the fork source (SKIPPED loudly without the clone): what those flags
-     select in Makefile.mingw, which procs gpci.c's CPUID dispatch installs on
-     the box's CPU (3DNow!, checked AFTER SSE, so it wins on an Athlon XP), and
-     that cpuid.c's one SSE2 encoding (the TEST_SSE2 probe) runs only when
-     CPUID reports SSE2;
+  2. the fork source AS COMMITTED at the DLLs' commits (`git show
+     <commit>:<path>` in a fork clone that has them - never a clone's
+     checked-out files, which can be any commit; SKIPPED loudly without one):
+     the asm commit is the deployed one plus exactly the reviewed files, and
+     every other file these checks read has the deployed commit's blob id;
+     what the build flags select in Makefile.mingw; which procs gpci.c's CPUID
+     dispatch installs on the box's CPU (3DNow!, checked AFTER SSE, so it wins
+     on an Athlon XP); cpuid.c's one SSE2 encoding runs only when CPUID reports
+     SSE2; the TLS64 guard; the partial-row lines and tables the native test
+     models (tests/native/test_h5_partialrow_4bit.c) and its pinned header; the
+     CPU-PATH line ab_check.py parses;
   3. the DLLs (the committed evidence copies, and out/ when a build is there;
      SKIPPED loudly when absent): no instruction that needs SSE2 or later but
      that probe, every import exported by XP SP3, the asm and C builds' exports
-     identical;
+     identical, the A/B DLL carrying the guard and the CPU-PATH line (the first
+     A/B DLL, 08255677, carried neither);
   4. the classifier those checks rest on (voodoo-cleanroom/tools/
      glide_dll_check.py), against instructions assembled here, and its
      rebased same-code comparison against a relocated and a mutated copy.
+The A/B scripts (run_ab.sh, ab_check.py, the cells files) are
+tests/python/test_h5_glide_asm_ab.py.
 """
+import functools
 import hashlib
 import importlib.util
 import re
@@ -36,10 +48,44 @@ CR = REPO / "voodoo-cleanroom"
 MAIN_CR = Path("/home/voidsstr/development/retro-agent/voodoo-cleanroom")
 BS = (CR / "build-stack.sh").read_text()
 EVID = CR / "vcr-kmd" / "evidence" / "perf_1216" / "asmglide"
-TREE = next((p / "build/retro3dfx-glide/glide3x/h5" for p in (CR, MAIN_CR)
-             if (p / "build/retro3dfx-glide/glide3x/h5/glide3/src/gpci.c").is_file()), None)
 OBJDUMP = shutil.which("i686-w64-mingw32-objdump")
 GAS = shutil.which("i686-w64-mingw32-as")
+
+# the commit each evidence DLL was built from, and the one .124 runs
+BUILT_FROM = {ln.split()[0]: ln.split()[1] for ln in (EVID / "BUILT_FROM").read_text().splitlines()
+              if ln.strip() and not ln.startswith("#")}
+ASM_COMMIT = BUILT_FROM["glide3x_h5_x86.dll"]
+C_COMMIT = BUILT_FROM["glide3x_h5.dll"]
+DEPLOYED = "104fa843ea940f6f85a8eb65de2849e0a57ef2f1"   # its C build = .124's system32 glide3x.dll 0fa2da0a
+CLONES = tuple(p / "build" / "retro3dfx-glide" for p in (CR, MAIN_CR))
+
+
+def _git(clone, *args):
+    return subprocess.run(["git", "-C", str(clone), *args], capture_output=True, text=True)
+
+
+@functools.lru_cache(maxsize=None)
+def _clone_with(*commits):
+    """the first fork clone (this checkout's, then the main tree's) that has every commit"""
+    for c in CLONES:
+        if (c / ".git").exists() and all(
+                _git(c, "cat-file", "-e", f"{x}^{{commit}}").returncode == 0 for x in commits):
+            return c
+    return None
+
+
+def _need(*commits):
+    clone = _clone_with(*commits)
+    if clone is None:
+        pytest.skip(f"no retro3dfx-glide clone has {', '.join(x[:7] for x in commits)} - the fork-source checks "
+                    "were NOT run (fetch fork branch retro3dfx-asm-104fa84 into voodoo-cleanroom/build/retro3dfx-glide)")
+    return clone
+
+
+def blob(rel, commit=ASM_COMMIT):
+    """the blob id of glide3x/h5/<rel> at commit, or None when the file is not there"""
+    r = _git(_need(commit), "rev-parse", "--verify", "-q", f"{commit}:glide3x/h5/{rel}")
+    return r.stdout.strip() or None
 
 
 def _tool():
@@ -52,10 +98,12 @@ def _tool():
 GC = _tool()
 
 
-def src(rel):
-    if TREE is None:
-        pytest.skip("retro3dfx-glide clone absent - the fork-source checks were NOT run (build-stack.sh fetches it)")
-    return (TREE / rel).read_text(errors="replace")
+def src(rel, commit=ASM_COMMIT):
+    """glide3x/h5/<rel> AS COMMITTED at `commit` (the asm DLL's commit by default) - never a clone's
+    checked-out file: the shared clone sat at e767d89 when the first version of this test read it"""
+    r = _git(_need(commit), "show", f"{commit}:glide3x/h5/{rel}")
+    assert r.returncode == 0, r.stderr
+    return r.stdout
 
 
 # --- 1. build-stack.sh's arguments ------------------------------------------
@@ -145,9 +193,9 @@ def test_makefile_flags_select_these_objects_and_defines():
 _ASSIGN = re.compile(r"_GlideRoot\.deviceArchProcs\.(cur\w+)\s*=\s*([^;]+);")
 
 
-def _dispatch(defines, features):
+def _dispatch(defines, features, commit=ASM_COMMIT):
     """gpci.c _GlideInitEnvironment's proc selection, replayed in source order"""
-    g = src("glide3/src/gpci.c")
+    g = src("glide3/src/gpci.c", commit)
     region = g.split("/* Default case - rasterization routines */", 1)[1].split("/* constant pool */", 1)[0]
     head, rest = region.split("#if GL_", 1)
     state = dict(_ASSIGN.findall(head))
@@ -160,9 +208,9 @@ def _dispatch(defines, features):
     return {k: v.strip() for k, v in state.items()}, order
 
 
-def _table_rows(table_decl, defines, pairs_per_row):
+def _table_rows(table_decl, defines, pairs_per_row, commit=ASM_COMMIT):
     """the rows of a gpci.c proc table that the given defines compile in, as tuples of names"""
-    g = src("glide3/src/gpci.c")
+    g = src("glide3/src/gpci.c", commit)
     body = g.split(table_decl, 1)[1].split("};", 1)[0]
     entries, guard = [], None
     for line in body.splitlines():
@@ -213,7 +261,7 @@ def test_other_cpus_and_the_c_build_take_the_other_procs():
     assert _dispatch(ASM, p3)[0] == sse
     assert _dispatch(ASM, p4)[0] == sse          # no GL_SSE2 in the build: the SSE2 tex procs are not there
     assert _dispatch(ASM, set())[0] == default   # FX_GLIDE_NO_CPU_EXTENSIONS=1 zeroes os_support
-    assert _dispatch(set(), ATHLON_XP)[0] == default   # the C build compiles none of the blocks
+    assert _dispatch(set(), ATHLON_XP, C_COMMIT)[0] == default   # the C build compiles none of the blocks
     g = src("glide3/src/gpci.c")
     x86 = g.split('#if GL_X86\n  /* No CPU Extensions Allowed */', 1)[1].split("#endif\n#endif", 1)[0]
     assert 'GLIDE_GETENV("FX_GLIDE_NO_CPU_EXTENSIONS", 0L)' in x86
@@ -423,35 +471,215 @@ def test_the_checker_flags_a_real_sse2_dll_and_a_post_xp_import(tmp_path):
                 isa["sse2_unexpected"][:5]
 
 
-def test_the_ab_round_is_a_fair_pairing():
-    """cells_ab.json (the lead's round, run_ab.sh): every asm (allours) cell has a C (retrogl) cell
-    of the same title, size and arguments; the plain-x86 switch only on asm cells; the profiled
-    cells apart; a warm-up first per title (v56k_aa_round.load_cells refuses a list without)"""
-    import json
-    cells = json.loads((EVID / "cells_ab.json").read_text())
-    names = [c[0] for c in cells]
-    assert len(names) == len(set(names))
-    first = {}
-    for name, title, res, depth, extra in cells:
-        first.setdefault(title.split(":")[0], name)
-        assert depth == 32 and title.split(":")[1] in ("retrogl", "allours"), name
-        assert ("FX_GLIDE_NO_CPU_EXTENSIONS=1" in extra) == ("noext" in name), name
-        assert ("FX_GLIDE_NO_CPU_EXTENSIONS=1" not in extra) or title.endswith(":allours"), name
-        assert any("RETROGL_PROF=" in x for x in extra) == name.endswith("_prof"), name
-    assert all(n.endswith("_warm") for n in first.values()), first
-    assert set(first) == {"quake3", "quake2", "doom3v5"}
-    def key(c):        # title, size and the bench arguments, without a profiler --env pair
-        args, out = list(c[4]), []
-        while args:
-            x = args.pop(0)
-            if x == "--env" and args and args[0].startswith("RETROGL_PROF="):
-                args.pop(0)
-                continue
-            out.append(x)
-        return c[1].split(":")[0], c[2], tuple(out)
-    c_arms = [key(c) for c in cells if c[1].endswith(":retrogl") and not c[0].endswith("_warm")]
-    asm = [c for c in cells if c[1].endswith(":allours") and "noext" not in c[0]]
-    assert len(asm) >= 9 and all(key(c) in c_arms for c in asm), [c[0] for c in asm if key(c) not in c_arms]
-    rs = (EVID / "run_ab.sh").read_text()
-    assert "V56K_CLEANROOM_GLIDE=$PWD/$D/glide3x_h5_x86.dll" in rs and "--cfg 5" in rs
-    assert "--cells-file $D/cells_ab.json" in rs and "md5sum -c MD5SUMS" in rs
+# --- 5. the A/B DLL's commit: the deployed one plus the reviewed changes only ------------
+# the files retro3dfx-asm-104fa84 changes over 104fa84 (compare_commits.txt lists their objects)
+CHANGED = {"glide3/src/diglide.c", "glide3/src/gthread.c",             # TLS64-GUARD
+           "glide3/src/gtexdl.c", "glide3/src/h5partialrow.h",         # PARTIALROW-4BIT (+ r2)
+           "glide3/src/gpci.c", "minihwc/minihwc.c", "minihwc/minihwc.h"}  # CPU-PATH
+# files these checks read or the asm build's triangle path is assembled from: the deployed blob
+SAME_AS_DEPLOYED = ("glide3/src/Makefile.mingw", "glide3/src/cpuid.c", "glide3/src/fxglide.h",
+                    "glide3/src/fxgasm.c", "glide3/src/xdraw2.asm", "glide3/src/xdraw3.asm",
+                    "glide3/src/xdrawtri.asm", "glide3/src/xtexdl.asm", "glide3/src/xos.inc",
+                    "glide3/src/gdraw.c", "glide3/src/gstrip.c", "glide3/src/glfb.c",
+                    "glide3/src/xtexdl_def.c")
+
+
+def test_built_from_names_the_commits_and_the_c_dll_is_the_deployed_commit():
+    assert set(BUILT_FROM) == {"glide3x_h5_x86.dll", "glide3x_h5.dll"}
+    assert C_COMMIT == DEPLOYED
+    assert re.fullmatch(r"[0-9a-f]{40}", ASM_COMMIT) and ASM_COMMIT != DEPLOYED
+    readme = (EVID / "README.md").read_text()
+    assert ASM_COMMIT[:7] in readme and DEPLOYED[:7] in readme
+
+
+def test_the_asm_commit_is_the_deployed_commit_plus_the_reviewed_files_only():
+    """compares BLOB IDS (the review's ask): the asm DLL's commit changes exactly the
+    reviewed files over 104fa84, only by adding lines, and every other file the checks
+    here read is the deployed commit's byte for byte"""
+    clone = _need(DEPLOYED, ASM_COMMIT)
+    names = _git(clone, "diff", "--name-only", DEPLOYED, ASM_COMMIT).stdout.split()
+    assert {n.split("glide3x/h5/", 1)[1] for n in names if n.startswith("glide3x/h5/")} == CHANGED
+    assert all(n.startswith("glide3x/h5/") for n in names), names
+    for ln in filter(None, _git(clone, "diff", "--numstat", DEPLOYED, ASM_COMMIT).stdout.splitlines()):
+        added, removed, path = ln.split("\t")
+        assert removed == "0" and int(added) > 0, ln            # the branch only adds
+    for rel in SAME_AS_DEPLOYED:
+        assert blob(rel, DEPLOYED) is not None and blob(rel, DEPLOYED) == blob(rel, ASM_COMMIT), rel
+    assert blob("glide3/src/h5partialrow.h", DEPLOYED) is None
+    # gpci.c gains the CPU-PATH lines; the CPU dispatch itself is the deployed one
+    region = lambda c: src("glide3/src/gpci.c", c).split("/* Default case - rasterization routines */", 1)[1] \
+        .split("/* constant pool */", 1)[0]
+    assert region(DEPLOYED) == region(ASM_COMMIT)
+
+
+def test_tls64_guard_is_in_the_asm_commit_and_not_in_the_deployed_one():
+    """1ac2d04 cherry-picked unchanged (383140a): an index the asm build cannot use
+    (>= 64: xdrawtri.asm/xdraw3.asm read the GC at [fs:18h] + tlsOffset, inside the
+    TEB's 64 inline slots only) or none at all withdraws every board, and grGlideInit
+    stops before grSstSelect - the ICD then fails the context instead of the first
+    triangle jumping through garbage while Glide holds the screen"""
+    init = src("glide3/src/gthread.c").split("initThreadStorage( void )", 1)[1].split("\n}\n", 1)[0]
+    assert ("if (_GlideRoot.tlsIndex == TLS_OUT_OF_INDEXES) {\n      _GlideRoot.hwConfig.num_sst = 0;\n"
+            "      return;\n    }") in init
+    asm_guard = init.split("#if GL_X86 && !USE_STANDARD_TLS_FUNC", 1)[1].split("#endif", 1)[0]
+    assert "if (_GlideRoot.tlsIndex >= TLS_MINIMUM_AVAILABLE) {" in asm_guard
+    assert "_GlideRoot.hwConfig.num_sst = 0;\n      return;" in asm_guard
+    # compiled into the asm build: the C side's USE_STANDARD_TLS_FUNC is 0
+    assert "#define USE_STANDARD_TLS_FUNC 0" in src("glide3/src/fxglide.h")
+    gi = src("glide3/src/diglide.c").split("GR_DIENTRY(grGlideInit, void, (void))", 1)[1]
+    i = gi.index("initThreadStorage();")
+    assert gi.index("if (!_GlideRoot.hwConfig.num_sst) {", i) < gi.index("initCriticalSection();", i) \
+        < gi.index("grSstSelect(0);", i)
+    old = src("glide3/src/gthread.c", DEPLOYED).split("initThreadStorage( void )", 1)[1].split("\n}\n", 1)[0]
+    assert "num_sst = 0" not in old and "TLS index higher than 64" in old     # 104fa84 only REPORTED it
+    gd = src("glide3/src/diglide.c", DEPLOYED).split("GR_DIENTRY(grGlideInit, void, (void))", 1)[1]
+    j = gd.index("initThreadStorage();")
+    assert "num_sst" not in gd[j:gd.index("initCriticalSection();", j)]      # nothing between them in 104fa84
+
+
+TLS_GUARD_MSG = b"the asm triangle setup reads TLS slots 0-63 only"
+CPU_PATH_FMT = b"cpu: pid=%lu %.12s family %d model %d stepping %d features=0x%x "
+
+
+def test_the_ab_dll_carries_the_guard_and_the_cpu_line_and_the_first_one_did_not():
+    asm, c = EVID / "glide3x_h5_x86.dll", EVID / "glide3x_h5.dll"
+    if not (asm.is_file() and c.is_file()):
+        pytest.skip("evidence DLLs absent - the built-in guard NOT checked")
+    a, cb = asm.read_bytes(), c.read_bytes()
+    assert TLS_GUARD_MSG in a and CPU_PATH_FMT in a
+    assert TLS_GUARD_MSG not in cb and CPU_PATH_FMT not in cb          # 104fa84's C build
+    assert b"FX_GLIDE_NO_CPU_EXTENSIONS" in a and b"FX_GLIDE_NO_CPU_EXTENSIONS" not in cb
+    # the first A/B DLL (08255677, 104fa84 unchanged; this directory at 2fb4f01b) had neither
+    r = subprocess.run(["git", "-C", str(REPO), "show",
+                        "2fb4f01b:voodoo-cleanroom/vcr-kmd/evidence/perf_1216/asmglide/glide3x_h5_x86.dll"],
+                       capture_output=True)
+    if r.returncode != 0:
+        pytest.skip("commit 2fb4f01b not in this clone - the first A/B DLL NOT compared")
+    assert hashlib.md5(r.stdout).hexdigest() == "08255677c6f3727912633e094385eb32"
+    assert TLS_GUARD_MSG not in r.stdout and CPU_PATH_FMT not in r.stdout
+
+
+# --- 6. what the native partial-row test models is the source -----------------------------
+def test_the_pinned_partialrow_header_is_the_asm_commits():
+    assert (REPO / "tests" / "native" / "h5partialrow_pin.h").read_text() == src("glide3/src/h5partialrow.h")
+
+
+GTEXDL_SELECTION = (            # grTexDownloadMipMapLevelPartialRowExt, in order (pr_select in the C test)
+    "// We increment this\n  max_s++;",
+    "width = max_s;",
+    "if (bitsPerTexel == 8) min_s &= ~7;", "else if (bitsPerTexel == 16) min_s &= ~3;",
+    "else if (bitsPerTexel == 32) min_s &= ~1;",
+    "width -= min_s;",
+    "if (bitsPerTexel == 8 && width == 3) width = (width+3)&(~3);",
+    "else if (bitsPerTexel == 8 && width > 4) width = (width+7)&(~7);",
+    "else if (bitsPerTexel == 16 && width > 2) width = (width+3)&(~3);",
+    "else if (bitsPerTexel == 32 && width > 1) width = (width+1)&(~1);",
+    "if (min_s + (int) width > real_width && real_width > min_s)", "width = real_width - min_s;",
+    "if (!width) goto all_done;",
+    "widthSel = (width >> 1);",
+    "formatSel = 0;\n          max_s = width >> 3;", "formatSel = 1;\n          max_s = width >> 2;",
+    "formatSel = 2;\n          max_s = width >> 1;", "formatSel = 3;\n          max_s = width;",
+    "if (max_s <= 0) max_s = 1;",
+    "if (widthSel > 3) widthSel = 4;",
+    "widthSel = (FxU32) h5PartialRowWidthSel(formatSel, widthSel, (unsigned long) max_s);",
+    "(*((*gc->archDispatchProcs.texDownloadProcs)[formatSel][widthSel]))",
+)
+
+
+@pytest.mark.parametrize("commit", ["asm", "deployed"])
+def test_the_partial_row_selection_is_what_the_native_test_replicates(commit):
+    c = ASM_COMMIT if commit == "asm" else DEPLOYED
+    fn = src("glide3/src/gtexdl.c", c).split("GR_EXT_ENTRY(grTexDownloadMipMapLevelPartialRowExt", 1)[1]
+    fn = fn.split("\nGR_", 1)[0]
+    pos = 0
+    for line in GTEXDL_SELECTION:
+        if commit == "deployed" and "h5PartialRowWidthSel" in line:
+            assert "h5PartialRowWidthSel" not in fn          # the old rule: no column fix at all
+            continue
+        pos = fn.index(line, pos)                            # present, and in this order
+    if commit == "asm":
+        assert '#include "h5partialrow.h"' in src("glide3/src/gtexdl.c")
+
+
+KIND = {"D4_4": "_grTexDownload_Default_4_4", "D4_8": "_grTexDownload_Default_4_8",
+        "D4_WIDE": "_grTexDownload_Default_4_WideS", "D8_1": "_grTexDownload_Default_8_1",
+        "D8_2": "_grTexDownload_Default_8_2", "D8_4": "_grTexDownload_Default_8_4",
+        "D8_WIDE": "_grTexDownload_Default_8_WideS", "D16_1": "_grTexDownload_Default_16_1",
+        "D16_2": "_grTexDownload_Default_16_2", "D16_WIDE": "_grTexDownload_Default_16_WideS",
+        "D32_1": "_grTexDownload_Default_32_1", "D32_WIDE": "_grTexDownload_Default_32_WideS",
+        "NULLP": "_grTexDownload_null"}
+ASM_X = {"ASM_X2": ("_grTexDownload_3DNow_MMX", "_grTexDownload_MMX", "_grTexDownload_SSE2_64"),
+         "ASM_X4": ("_grTexDownload_SSE2_128",)}
+
+
+def test_the_native_tests_proc_tables_are_gpcis():
+    """tests/native/test_h5_partialrow_4bit.c models _texDownloadProcs as four CPU
+    tables (C, 3DNow!, MMX, SSE2) and the null one; each entry must be the routine
+    gpci.c puts there, and each asm routine the copy-width class the model gives it
+    (xtexdl.asm: two dwords a step for 3DNow!/MMX/SSE2_64, four for SSE2_128)"""
+    t = (REPO / "tests" / "native" / "test_h5_partialrow_4bit.c").read_text()
+    model = re.findall(r"\b(D\d+_\w+|ASM_X\d|NULLP)\b",
+                       t.split("static const enum rk procs[NTAB][4][5] = {", 1)[1].split("};", 1)[0])
+    nulls = re.findall(r"\bNULLP\b", t.split("static const enum rk null_procs[4][5] = {", 1)[1].split("};", 1)[0])
+    assert len(model) == 80 and len(nulls) == 20
+    rows = _table_rows("static GrTexDownloadProc _texDownloadProcs[][4][5] =", ASM | {"GL_SSE2"}, 20)
+    assert len(rows) == 5                                    # C, 3DNow!, MMX, SSE2, null
+    for tab in range(4):
+        for i, kind in enumerate(model[tab * 20:(tab + 1) * 20]):
+            name = rows[tab][i]
+            if kind in ASM_X:
+                assert name in ASM_X[kind], (tab, i, kind, name)
+            else:
+                assert name == KIND[kind], (tab, i, kind, name)
+    assert set(rows[4]) == {KIND["NULLP"]}
+
+
+# --- 7. the CPU-PATH line is what ab_check.py parses -----------------------------------------
+def _guarded_strings(body, array):
+    """the string literals of `static const char *const <array>[] = {...}` with the #if guard
+    each sits under"""
+    part = body.split(f"{array}[] = {{", 1)[1].split("};", 1)[0]
+    out, guard = [], None
+    for line in part.splitlines():
+        s = line.strip()
+        m = re.match(r"#if (GL_\w+)", s)
+        if m:
+            guard = m.group(1)
+        elif s.startswith("#endif"):
+            guard = None
+        else:
+            out += [(guard, x) for x in re.findall(r'"([^"]*)"', s)]
+    return out
+
+
+def test_the_cpu_path_line_is_the_one_ab_check_parses_and_names_the_3dnow_routines():
+    spec = importlib.util.spec_from_file_location("ab_check", EVID / "ab_check.py")
+    ab = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(ab)
+    g = src("glide3/src/gpci.c")
+    body = g.split("retroLogCpuPath(void)\n{", 1)[1].split("} /* retroLogCpuPath */", 1)[0]
+    fmt = "".join(re.findall(r'"((?:[^"\\]|\\.)*)"', body.split("sprintf(line,", 1)[1]
+                             .split("(unsigned long) GetCurrentProcessId()", 1)[0])).replace("\\n", "\n")
+    arch = [x for gd, x in _guarded_strings(body, "archRow") if gd in (None, *ASM)]
+    tex = [x for gd, x in _guarded_strings(body, "texRow") if gd in (None, *ASM)]
+    assert arch == ["x86 asm", "3DNow!", "SSE", "null"] and tex == ["C", "3DNow!+MMX", "MMX", "null"]
+    dt = dict(re.findall(r"curDrawTrisProc == (\w+)\)\s*\n\s*dt = \"([^\"]+)\";", body))
+    noext = re.search(r'retroNoCpuExt \? "([^"]+)" : ""', body).group(1)
+    assert re.search(r'\(_GlideRoot\.CPUType\.os_support & _CPU_FEATURE_MMX\) \? "MMX" : "x87"', body)
+    idx = lambda v: int(re.search(r"(\d+)\]?$", v).group(1))
+    for features, suffix, want in ((ATHLON_XP, "", ab.EXPECT_AUTO), (set(), noext, ab.EXPECT_NOEXT)):
+        state = _dispatch(ASM, features)[0]
+        line = fmt % (1234, "AuthenticAMD", 6, 8, 1, 0x3b if features else 0, 0x3b if features else 0, suffix,
+                      arch[idx(state["curTriProcs"])], dt[state["curDrawTrisProc"]],
+                      arch[idx(state["curVertexListProcs"])], tex[idx(state["curTexProcs"])],
+                      "MMX" if "_CPU_FEATURE_MMX" in features else "x87")
+        m = ab.CPU_LINE.match(line.strip())
+        assert m, line
+        assert {k: m.group(k) for k in want} == want, line
+        assert bool(m.group("noext")) == bool(suffix)
+    # written once per process at init, to RETRO_GLIDE_MAPLOG from the PROCESS environment
+    assert g.split("} /* _GlideInitEnvironment */", 1)[0].rstrip().endswith(
+        "#if GL_X86 && (GLIDE_PLATFORM & GLIDE_OS_WIN32)\n  retroLogCpuPath();            /* [retro3dfx CPU-PATH] */\n#endif")
+    mh = src("minihwc/minihwc.c")
+    assert 'hwcLogCpuPath(const char *line)\n{\n  hwcLogLine("%s", line);\n}' in mh
+    assert 'const char *path = getenv("RETRO_GLIDE_MAPLOG");' in mh.split("hwcLogLine(const char *fmt, ...)", 1)[1][:200]
