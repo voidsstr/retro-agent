@@ -256,3 +256,25 @@ def test_an_unpaletted_dot3_draw_gets_the_per_vertex_term_untextured():
     assert re.search(r"if \(fxMesa->d3state == FXD3S_DOT3V\)\s*fxSetupTextureNoneNapalm_NoLock\(ctx\);", st)
     vb = _func_body(_read("fxvb.c"), "fxCheckTexSizes")
     assert "fxMesa->d3state == FXD3S_DOT3V" in vb, "its render start must still set the per-vertex term"
+
+
+def test_a_dot3_draw_emits_only_the_normal_maps_coordinates():
+    """[0.1.93-fix] fxChooseVertexState picks the emitted units through
+    fxdoom3.h fxd3_emit_units, fed the draw's DOT3 state. 975be02 read
+    ctx->Texture._EnabledUnits directly: a DOT3 draw has units 0x3, so the
+    sources were swapped and unit 1's light vector reached ST0, which the
+    single-TMU normal map samples (the 0.1.93 audit, confirmed). Every raw
+    _EnabledUnits test in the function is gone, so the mask cannot be bypassed."""
+    body = _func_body(_live(_read("fxvb.c")), "fxChooseVertexState")
+    m = re.search(r"units\s*=\s*fxd3_emit_units\s*\(\s*ctx->Texture\._EnabledUnits\s*,"
+                  r"\s*fxMesa->d3state\s*==\s*FXD3S_DOT3\s*,"
+                  r"\s*fxMesa->d3state\s*==\s*FXD3S_DOT3V\s*\)", body)
+    assert m, "fxChooseVertexState must take its units from fxd3_emit_units(d3state)"
+    rest = body[m.end():]
+    assert "_EnabledUnits" not in rest, \
+        "a raw _EnabledUnits read after the mask would bring the swapped sources back"
+    for cond in ("units & 0x2", "units & 0x1"):
+        assert cond in rest, f"tmu_source / SETUP_TMU* must be chosen from `{cond}`"
+    # the scale update follows tmu_source, so the fix also gives s0scale unit 0's scale
+    pipe = _func_body(_read("fxtris.c"), "fxRunPipeline")
+    assert "Unit[fxMesa->tmu_source[0]]" in pipe

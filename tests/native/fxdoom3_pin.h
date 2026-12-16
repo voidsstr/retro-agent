@@ -543,4 +543,23 @@ fxzb_applies(float factor, float units, int offset_fill, int offset_line,
    return 1;
 }
 
+/* [0.1.93-fix] The GL texture units whose coordinates the vertex emit
+ * (fxvb.c fxChooseVertexState) may carry, given the enabled units and the
+ * draw's DOT3 state. A palette DOT3 draw (dot3) consumes unit 1: the cube's
+ * light vectors are read on the CPU from VB->TexCoordPtr[1]
+ * (fxd3PaletteForDraw) and only unit 0's normal map reaches the card, drawn
+ * single-TMU - so it must get unit 0's own st on ST0. Emitting both units put
+ * unit 1's light vector on ST0 (tmu_source {1,0}) and the normal map was read
+ * at (L.x, L.y) times a stale scale instead of at st. A per-vertex DOT3 draw
+ * (dot3v) is drawn untextured and needs no coordinates. */
+static __inline unsigned int
+fxd3_emit_units(unsigned int enabled, int dot3, int dot3v)
+{
+   if (dot3v)
+      return 0u;
+   if (dot3)
+      return enabled & 0x1u;
+   return enabled;
+}
+
 #endif /* FXDOOM3_H */

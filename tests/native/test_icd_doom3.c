@@ -413,6 +413,30 @@ TEST(the_aa_lod_bias_is_none_auto_or_a_clamped_negative_number)
    CHECK(fxaalb_bias("auto", NULL) == -0.5f, "known is optional");
 }
 
+/* [0.1.93-fix] fxd3_emit_units (fxvb.c fxChooseVertexState). In a palette
+ * DOT3 draw both GL units are enabled (_EnabledUnits 0x3: unit 0 the normal
+ * map, unit 1 the cube), but only unit 0 reaches the card. 975be02 emitted
+ * both, which made tmu_source {1,0}: unit 1's light vector went to ST0 and the
+ * single-TMU normal map was sampled at (L.x, L.y) x a stale scale, not at its
+ * own st - found by the 0.1.93 audit, so every "bump ON" picture and number
+ * before the fix measured the wrong lookup. The buggy value is pinned too. */
+TEST(a_dot3_draw_emits_only_the_normal_maps_coordinates)
+{
+   /* the fixed rule */
+   CHECK(fxd3_emit_units(0x3u, 1, 0) == 0x1u, "palette DOT3: unit 0 only");
+   CHECK(fxd3_emit_units(0x3u, 0, 1) == 0x0u, "per-vertex DOT3: untextured");
+   CHECK(fxd3_emit_units(0x1u, 1, 0) == 0x1u, "unit 0 alone stays unit 0");
+   /* every other draw keeps what GL enabled */
+   CHECK(fxd3_emit_units(0x3u, 0, 0) == 0x3u, "an ordinary 2-unit draw");
+   CHECK(fxd3_emit_units(0x2u, 0, 0) == 0x2u, "unit 1 alone");
+   CHECK(fxd3_emit_units(0x1u, 0, 0) == 0x1u, "unit 0 alone");
+   CHECK(fxd3_emit_units(0x0u, 0, 0) == 0x0u, "untextured");
+   /* the old (buggy) choice for the same state: unit 1 present, so
+    * fxChooseVertexState swapped the sources and unit 1 went to ST0 */
+   CHECK((0x3u & 0x2u) && !(fxd3_emit_units(0x3u, 1, 0) & 0x2u),
+         "975be02 took unit 1 to ST0 here; the fix never does");
+}
+
 MUNIT_MAIN("ICD 0.1.93 DOOM 3-class features (fxdoom3.h)", {
    RUN(header_under_test);
    RUN(the_switches_read_their_words_and_default_otherwise);
@@ -429,4 +453,5 @@ MUNIT_MAIN("ICD 0.1.93 DOOM 3-class features (fxdoom3.h)", {
    RUN(the_vertex_mode_splits_n_dot_l_into_a_vertex_term_and_a_bump_ratio);
    RUN(coherence_is_the_length_of_the_mean_unit_vector);
    RUN(the_aa_lod_bias_is_none_auto_or_a_clamped_negative_number);
+   RUN(a_dot3_draw_emits_only_the_normal_maps_coordinates);
 })
