@@ -1655,3 +1655,54 @@ def test_a_bump_pass_draws_one_pipeline_run_a_cell():
     for n, want in rows.items():
         assert want == ((1, 64) if n.endswith("_varying") else (16, 4)), n
     assert "run mesa_runs_\\$t - render --tests \\$t" in sh
+
+
+def test_the_gate_checks_every_mode_the_context_may_open(monkeypatch, tmp_path, capsys):
+    """run_box through the monitor gate (fullscreen_gate stubbed with a monitor and the
+    driver's modes): --full hands it the CDS's spec AND the any-depth one; a refresh the
+    ICD is told to open at - here FX_GLIDE_REFRESH in .124's 3dfxvs glide key - is gated
+    too, and refused when the monitor cannot be proven to take it; the record keeps every
+    gated mode, and the context's real mode is held against all of them"""
+    gr = runner()
+    rng = {"monitor": "m", "h_khz": [30, 96], "v_hz": [50, 160], "pixclk_khz": 230000}
+    calc = {"640x480x32@120": {"hkhz_x1000": 61000, "vhz_x1000": 120000, "khz": 52000},
+            "640x480x32@75": {"hkhz_x1000": 37500, "vhz_x1000": 75000, "khz": 31500},
+            "640x480x32@200": {"hkhz_x1000": 101000, "vhz_x1000": 200000, "khz": 80000}}
+    seen = []
+
+    async def gate(call, tool, specs, saved=None, checked=False):
+        seen.append(specs)
+        return rng, calc, [f"{w}x{h}x{b}@120" for w, h, b, _ in specs], None
+    monkeypatch.setattr(gr.ms, "fullscreen_gate", gate)
+
+    def go(name, reg=None, extra=(), result=None):
+        box = FakeBox(registry=reg, result=result)
+        monkeypatch.setattr(gr, "call", box.call)
+        monkeypatch.setattr(gr, "POLL_S", 0)
+        monkeypatch.setattr(gr.ms, "switch_s", lambda pace=0: 0)
+        a = args(gr, "--timeout", "0", "--outdir", str(tmp_path / name), *extra)
+        rc = asyncio.run(gr.run_box(a))
+        rec = json.loads((tmp_path / name / "result.json").read_text()) if (tmp_path / name).exists() else None
+        return rc, box, rec
+
+    rc, box, rec = go("plain")
+    assert rc == 0 and seen[-1] == [(640, 480, 32, True)] and rec["gated_modes"] == ["640x480x32@120"]
+    rc, box, rec = go("full", extra=("--full",))
+    assert seen[-1] == [(640, 480, 32, False), (640, 480, 32, True)]
+    # .124's old FX_GLIDE_REFRESH=75: gated as well, inside the monitor - runs
+    reg75 = {**BOX_124_REGISTRY, ("HKLM", GLIDE_3DFXVS): {"SSTH3_SLI_AA_CONFIGURATION": "5",
+                                                          "FX_GLIDE_REFRESH": "75"}}
+    during = {**DONE_RESULT, "mode_during": {"w": 640, "h": 480, "bpp": 32, "hz": 75}, "took_screen": True}
+    rc, box, rec = go("reg75", reg=reg75, result=during)
+    assert rc == 0, rec
+    assert rec["gated_modes"] == ["640x480x32@120", "640x480x32@75"] and rec["fixed_refresh"] == {
+        "75": "FX_GLIDE_REFRESH in a glide registry key"}
+    assert rec["mode_check"]["verdict"] == "a gated mode"
+    # 200 Hz in --env: not provably inside the monitor - refused before anything is uploaded
+    rc, box, rec = go("env200", extra=("--env", "FX_GLIDE_REFRESH=200"))
+    assert rc == 2 and not box.launched and not any(c.startswith("UPLOAD") for c in box.cmds)
+    assert "640x480x32@200" in capsys.readouterr().out
+    # the context opened a mode outside the monitor: the run HALTS (and exits 1)
+    out = {**DONE_RESULT, "mode_during": {"w": 640, "h": 480, "bpp": 32, "hz": 200}, "took_screen": True}
+    rc, box, rec = go("halt", result=out)
+    assert rc == 1 and rec["mode_check"]["verdict"] == "HALT" and "halt" in rec["result"]

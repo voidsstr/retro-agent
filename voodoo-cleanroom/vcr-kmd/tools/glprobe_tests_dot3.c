@@ -29,9 +29,12 @@
  * vertices). DOOM 3 makes one per surface - glDrawElements over the surface's
  * own arrays - and so does every cell here (cells_draw). Sixteen glBegin/glEnd
  * pairs with no state change between them are ONE run in Mesa 6.2's tnl, one
- * palette for sixteen lights: errors of 10-107 on the card that would read as
- * an ICD regression (the review of 2026-12-16). glprobe_mesaref.sh counts each
- * DOT3 test's pipeline runs on the ICD's own core: 16 a bump pass.
+ * palette (the mean light's) for sixteen lights - wrong in nearly every cell on
+ * the card, and it would read as an ICD regression (found with the review of
+ * 2026-12-16; predicted from the ICD's rule, never drawn on the card).
+ * glprobe_mesaref.sh counts each DOT3 test's pipeline runs on the ICD's own
+ * core: 16 a bump pass (evidence/glprobe_1216/mesa622_oldexe_ab: the old
+ * glprobe drew 1 run of 64 vertices).
  * The cases the ICD's later builds made their own (0.1.93 r7-r10):
  *   dot3_tex2_rgb8 - the normalization cube uploaded as DOOM 3 uploads it,
  *     internal format GL_RGB8 from RGBA bytes: 0.1.93 stored those faces

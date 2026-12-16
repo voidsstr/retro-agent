@@ -1,0 +1,39 @@
+glprobe_mesaref: glprobe.exe md5 c8f97961cefdae59517cbc7d2ce89d0b, mesa622.dll md5 cf4e2237bc1807468002cedfcc2f22dd (ICD fork 26d6ee5e56c7de8751d1dc381f30994799c43564)
+reference GL: Brian Paul | Mesa Windows | 1.5 Mesa 6.2.2; via dll; bits {"r": 8, "g": 8, "b": 8, "a": 8, "depth": 16, "stencil": 8}
+FAIL mesa_render: the default run ran a named-only row (stencil2_ext_order, stencil2_ext_fallback)
+skip     fxt1: GL_3DFX_texture_compression_FXT1 not exposed
+skip     s3tc_dxt1: GL_EXT_texture_compression_s3tc not exposed
+skip     s3tc_dxt3: GL_EXT_texture_compression_s3tc not exposed
+skip     s3tc_dxt5: GL_EXT_texture_compression_s3tc not exposed
+known    dot3_primary: approx (max err 7) - Mesa 6.2.2: swrast/s_texture.c texture_combine: DOT3 on 8-bit channels as sum((a-128)(b-128)) >> 6 - up to ~5 under GL's 4(a-.5)(b-.5)
+known    dot3_rgba: fail (max err 192) - Mesa 6.2.2: swrast/s_texture.c texture_combine ends with alpha = red for DOT3_RGBA: the red AFTER RGB_SCALE (GL 1.3 3.8.13 scales alpha by ALPHA_SCALE, as llvmpipe does) - wrong at RGB_SCALE 2 and 4
+known    dot3_flatmap: approx (max err 4) - Mesa 6.2.2: swrast/s_texture.c texture_combine: DOT3 on 8-bit channels as sum((a-128)(b-128)) >> 6 - up to ~5 under GL's 4(a-.5)(b-.5)
+known    stencil2_ext: fail (max err 200) - Mesa 6.2.2: swrast_setup/ss_context.c: _SWSETUP_NEW_RENDERINDEX is _NEW_POLYGON|_NEW_LIGHT|_NEW_PROGRAM - switching two-sided stencil on re-picks no triangle path, ctx->_Facing stays 0 and back faces take the FRONT state (with _NEW_STENCIL added the three pass, 2026-12-16)
+known    stencil2_ext_order: fail (max err 0) - Mesa 6.2.2: swrast_setup/ss_context.c: _SWSETUP_NEW_RENDERINDEX is _NEW_POLYGON|_NEW_LIGHT|_NEW_PROGRAM - switching two-sided stencil on re-picks no triangle path, ctx->_Facing stays 0 and back faces take the FRONT state (with _NEW_STENCIL added the three pass, 2026-12-16)
+known    stencil2_ext_fallback: fail (max err 0) - Mesa 6.2.2: swrast_setup/ss_context.c: _SWSETUP_NEW_RENDERINDEX is _NEW_POLYGON|_NEW_LIGHT|_NEW_PROGRAM - switching two-sided stencil on re-picks no triangle path, ctx->_Facing stays 0 and back faces take the FRONT state (with _NEW_STENCIL added the three pass, 2026-12-16)
+skip     stencil2_ati: GL_ATI_separate_stencil not exposed
+known    stencil2_ext_order: fail (max err 0) - Mesa 6.2.2: swrast_setup/ss_context.c: _SWSETUP_NEW_RENDERINDEX is _NEW_POLYGON|_NEW_LIGHT|_NEW_PROGRAM - switching two-sided stencil on re-picks no triangle path, ctx->_Facing stays 0 and back faces take the FRONT state (with _NEW_STENCIL added the three pass, 2026-12-16)
+known    stencil2_ext_fallback: fail (max err 0) - Mesa 6.2.2: swrast_setup/ss_context.c: _SWSETUP_NEW_RENDERINDEX is _NEW_POLYGON|_NEW_LIGHT|_NEW_PROGRAM - switching two-sided stencil on re-picks no triangle path, ctx->_Facing stays 0 and back faces take the FRONT state (with _NEW_STENCIL added the three pass, 2026-12-16)
+mesa_render: pass 39 info 2 skipped 5 fail 4 approx 2 not_drawn 0 (5.0 s); known deviations seen 6/6
+mesa_compact0: {"mode": 0, "range": 0, "rebase": 0, "gather": 0, "loopback": 194, "chunks": 0, "indices": 0, "unique": 0, "runs": 954, "dot3_runs": 0, "dot3_verts": 0, "dot3_verts_min": 0, "dot3_verts_max": 0, "dot3_prims_max": 0}; pass 6 fail 0
+mesa_compact1: {"mode": 1, "range": 17, "rebase": 173, "gather": 21, "loopback": 0, "chunks": 69, "indices": 215589, "unique": 48985, "runs": 437, "dot3_runs": 0, "dot3_verts": 0, "dot3_verts_min": 0, "dot3_verts_max": 0, "dot3_prims_max": 0}; pass 6 fail 0
+runs     dot3_tex2: 1 DOT3 pipeline run(s) of 64-64 vertices (of 1 runs; want 16 of 4)
+FAIL dot3_tex2: 1 DOT3 pipeline run(s) of 64-64 vertices, want 16 of 4 - our ICD gives each run ONE DOT3 palette, so the cells meant as their own draws would share one light on the card
+runs     dot3_tex2_rgb8: 1 DOT3 pipeline run(s) of 64-64 vertices (of 1 runs; want 16 of 4)
+FAIL dot3_tex2_rgb8: 1 DOT3 pipeline run(s) of 64-64 vertices, want 16 of 4 - our ICD gives each run ONE DOT3 palette, so the cells meant as their own draws would share one light on the card
+runs     dot3_ambient: 1 DOT3 pipeline run(s) of 64-64 vertices (of 1 runs; want 16 of 4)
+FAIL dot3_ambient: 1 DOT3 pipeline run(s) of 64-64 vertices, want 16 of 4 - our ICD gives each run ONE DOT3 palette, so the cells meant as their own draws would share one light on the card
+runs     dot3_ambient_spread: 1 DOT3 pipeline run(s) of 64-64 vertices (of 1 runs; want 16 of 4)
+FAIL dot3_ambient_spread: 1 DOT3 pipeline run(s) of 64-64 vertices, want 16 of 4 - our ICD gives each run ONE DOT3 palette, so the cells meant as their own draws would share one light on the card
+runs     dot3_flatmap: 1 DOT3 pipeline run(s) of 64-64 vertices (of 1 runs; want 16 of 4)
+FAIL dot3_flatmap: 1 DOT3 pipeline run(s) of 64-64 vertices, want 16 of 4 - our ICD gives each run ONE DOT3 palette, so the cells meant as their own draws would share one light on the card
+runs     dot3_doom3: 1 DOT3 pipeline run(s) of 64-64 vertices (of 3 runs; want 16 of 4)
+FAIL dot3_doom3: 1 DOT3 pipeline run(s) of 64-64 vertices, want 16 of 4 - our ICD gives each run ONE DOT3 palette, so the cells meant as their own draws would share one light on the card
+runs     dot3_tex2_varying: 1 DOT3 pipeline run(s) of 64-64 vertices (of 1 runs; want 1 of 64)
+runs     dot3_doom3_varying: 1 DOT3 pipeline run(s) of 64-64 vertices (of 3 runs; want 1 of 64)
+compare RETROGL_TNL_COMPACT 0 vs 1: compare: 47/47 frames identical  - IDENTICAL
+RESULT mesa_render: {"mode":"render","tool":"glprobe","version":"1.0","via":"dll","dll":"mesa622.dll","window":"windowed","w":640,"h":480,"bpp":32,"desktop":{"w":1280,"h":1024,"bpp":32,"hz":60},"mode_during":{"w":1280,"h":1024,"bpp":32,"hz":60},"took_screen":false,"gl":{"vendor":"Brian Paul","renderer":"Mesa Windows","version":"1.5 Mesa 6.2.2","extensions":"GL_ARB_depth_texture GL_ARB_fragment_program GL_ARB_imaging  ...
+RESULT mesa_explicit: {"mode":"render","tool":"glprobe","version":"1.0","via":"dll","dll":"mesa622.dll","window":"windowed","w":640,"h":480,"bpp":32,"desktop":{"w":1280,"h":1024,"bpp":32,"hz":60},"mode_during":{"w":1280,"h":1024,"bpp":32,"hz":60},"took_screen":false,"gl":{"vendor":"Brian Paul","renderer":"Mesa Windows","version":"1.5 Mesa 6.2.2","extensions":"GL_ARB_depth_texture GL_ARB_fragment_program GL_ARB_imaging  ...
+RESULT mesa_compact0: {"mode":"render","tool":"glprobe","version":"1.0","via":"dll","dll":"mesa622.dll","window":"windowed","w":640,"h":480,"bpp":32,"desktop":{"w":1280,"h":1024,"bpp":32,"hz":60},"mode_during":{"w":1280,"h":1024,"bpp":32,"hz":60},"took_screen":false,"gl":{"vendor":"Brian Paul","renderer":"Mesa Windows","version":"1.5 Mesa 6.2.2","extensions":"GL_ARB_depth_texture GL_ARB_fragment_program GL_ARB_imaging  ...
+RESULT mesa_compact1: {"mode":"render","tool":"glprobe","version":"1.0","via":"dll","dll":"mesa622.dll","window":"windowed","w":640,"h":480,"bpp":32,"desktop":{"w":1280,"h":1024,"bpp":32,"hz":60},"mode_during":{"w":1280,"h":1024,"bpp":32,"hz":60},"took_screen":false,"gl":{"vendor":"Brian Paul","renderer":"Mesa Windows","version":"1.5 Mesa 6.2.2","extensions":"GL_ARB_depth_texture GL_ARB_fragment_program GL_ARB_imaging  ...
+glprobe_mesaref: 7 PROBLEM(S)

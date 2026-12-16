@@ -1,1 +1,1 @@
-tnl_compact mode=1 range=17 rebase=173 gather=21 loopback=0 chunks=69 indices=215589 unique=48985
+tnl_compact mode=1 range=17 rebase=173 gather=21 loopback=0 chunks=69 indices=215589 unique=48985 runs=437 dot3_runs=0 dot3_verts=0 dot3_verts_min=0 dot3_verts_max=0 dot3_prims_max=0

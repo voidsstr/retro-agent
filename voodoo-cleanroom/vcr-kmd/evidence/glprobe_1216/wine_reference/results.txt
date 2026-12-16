@@ -1,22 +1,24 @@
-glprobe_wine: glprobe.exe md5 c8f97961cefdae59517cbc7d2ce89d0b
+glprobe_wine: glprobe.exe md5 ee73c21f4fb5f9178bbbe6adc2ff285a
 reference GL: Mesa/X.org | llvmpipe (LLVM 15.0.6, 256 bits) | 4.5 (Compatibility Profile) Mesa 22.3.6
 pixel format: {"index": 29, "color": 32, "red": 8, "green": 8, "blue": 8, "alpha": 8, "depth": 24, "stencil": 8, "double": 1, "flags": "00000025", "accel": "icd"} bits {"r": 8, "g": 8, "b": 8, "a": 8, "depth": 24, "stencil": 8}
-render: pass 48 info 2 skipped 2 fail 0 approx 0 not_drawn 0 (5.1 s)
-render_again: pass 48 info 2 skipped 2 fail 0 approx 0 not_drawn 0 (6.0 s)
-compare render vs render_again: compare: 124/124 frames identical  - IDENTICAL
-hide_all: pass 21 skipped 31 fail 0
-noalpha: bits {"r": 8, "g": 8, "b": 8, "a": 0, "depth": 16, "stencil": 0} via opengl32 window windowed cds None pass 35 skipped 17 fail 0 approx 0
-rgb565: bits {"r": 5, "g": 6, "b": 5, "a": 0, "depth": 16, "stencil": 0} via opengl32 window windowed cds None pass 35 skipped 17 fail 0 approx 0
+render: pass 46 info 2 skipped 2 fail 0 approx 0 not_drawn 0 (5.3 s)
+render_again: pass 46 info 2 skipped 2 fail 0 approx 0 not_drawn 0 (6.0 s)
+compare render vs render_again: compare: 121/121 frames identical  - IDENTICAL
+explicit: stencil2_ext_order pass (max err 0), stencil2_ext_fallback pass (max err 0)
+hide_all: pass 21 skipped 29 fail 0
+noalpha: bits {"r": 8, "g": 8, "b": 8, "a": 0, "depth": 16, "stencil": 0} via opengl32 window windowed cds None pass 35 skipped 15 fail 0 approx 0
+rgb565: bits {"r": 5, "g": 6, "b": 5, "a": 0, "depth": 16, "stencil": 0} via opengl32 window windowed cds None pass 35 skipped 15 fail 0 approx 0
 dll_route: bits {"r": 8, "g": 8, "b": 8, "a": 8, "depth": 24, "stencil": 8} via dll window windowed cds None pass 5 skipped 0 fail 0 approx 0
 full: bits {"r": 8, "g": 8, "b": 8, "a": 8, "depth": 24, "stencil": 8} via opengl32 window fullscreen cds -2 pass 4 skipped 0 fail 0 approx 0
 pace_refused: release refused (context not released: pace lock busy - the mode is left for the exit hold); the 7 tests kept, all pass; exit 4
-perf/perf_fill: ran fps 259.91 mpix_s 638.76
-perf/perf_tris_va: ran fps 272.47 mtris_s 5.503
-perf/perf_tris_vbo: ran fps 384.14 mtris_s 7.758
-perf/perf_doom3: ran fps 93.32
+perf/perf_fill: ran fps 238.93 mpix_s 587.2
+perf/perf_tris_va: ran fps 280.03 mtris_s 5.655
+perf/perf_tris_vbo: ran fps 342.68 mtris_s 6.921
+perf/perf_doom3: ran fps 86.49
 list: 56 tests in the table
 RESULT render: {"mode":"render","tool":"glprobe","version":"1.0","via":"opengl32","dll":"opengl32.dll","window":"windowed","w":640,"h":480,"bpp":32,"desktop":{"w":1280,"h":1024,"bpp":32,"hz":60},"mode_during":{"w":1280,"h":1024,"bpp":32,"hz":60},"took_screen":false,"gl":{"vendor":"Mesa/X.org","renderer":"llvmpipe (LLVM 15.0.6, 256 bits)","version":"4.5 (Compatibility Profile) Mesa 22.3.6","extensions":"GL_ARB_mu ...
 RESULT render_again: {"mode":"render","tool":"glprobe","version":"1.0","via":"opengl32","dll":"opengl32.dll","window":"windowed","w":640,"h":480,"bpp":32,"desktop":{"w":1280,"h":1024,"bpp":32,"hz":60},"mode_during":{"w":1280,"h":1024,"bpp":32,"hz":60},"took_screen":false,"gl":{"vendor":"Mesa/X.org","renderer":"llvmpipe (LLVM 15.0.6, 256 bits)","version":"4.5 (Compatibility Profile) Mesa 22.3.6","extensions":"GL_ARB_mu ...
+RESULT explicit: {"mode":"render","tool":"glprobe","version":"1.0","via":"opengl32","dll":"opengl32.dll","window":"windowed","w":640,"h":480,"bpp":32,"desktop":{"w":1280,"h":1024,"bpp":32,"hz":60},"mode_during":{"w":1280,"h":1024,"bpp":32,"hz":60},"took_screen":false,"gl":{"vendor":"Mesa/X.org","renderer":"llvmpipe (LLVM 15.0.6, 256 bits)","version":"4.5 (Compatibility Profile) Mesa 22.3.6","extensions":"GL_ARB_mu ...
 RESULT hide_all: {"mode":"render","tool":"glprobe","version":"1.0","via":"opengl32","dll":"opengl32.dll","window":"windowed","w":640,"h":480,"bpp":32,"desktop":{"w":1280,"h":1024,"bpp":32,"hz":60},"mode_during":{"w":1280,"h":1024,"bpp":32,"hz":60},"took_screen":false,"gl":{"vendor":"Mesa/X.org","renderer":"llvmpipe (LLVM 15.0.6, 256 bits)","version":"4.5 (Compatibility Profile) Mesa 22.3.6","extensions":"GL_ARB_mu ...
 RESULT noalpha: {"mode":"render","tool":"glprobe","version":"1.0","via":"opengl32","dll":"opengl32.dll","window":"windowed","w":640,"h":480,"bpp":32,"desktop":{"w":1280,"h":1024,"bpp":32,"hz":60},"mode_during":{"w":1280,"h":1024,"bpp":32,"hz":60},"took_screen":false,"gl":{"vendor":"Mesa/X.org","renderer":"llvmpipe (LLVM 15.0.6, 256 bits)","version":"4.5 (Compatibility Profile) Mesa 22.3.6","extensions":"GL_ARB_mu ...
 RESULT rgb565: {"mode":"render","tool":"glprobe","version":"1.0","via":"opengl32","dll":"opengl32.dll","window":"windowed","w":640,"h":480,"bpp":16,"desktop":{"w":1280,"h":1024,"bpp":16,"hz":60},"mode_during":{"w":1280,"h":1024,"bpp":16,"hz":60},"took_screen":false,"gl":{"vendor":"Mesa/X.org","renderer":"llvmpipe (LLVM 15.0.6, 256 bits)","version":"4.5 (Compatibility Profile) Mesa 22.3.6","extensions":"GL_ARB_mu ...

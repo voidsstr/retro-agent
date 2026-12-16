@@ -1,1 +1,1 @@
-tnl_compact mode=0 range=0 rebase=0 gather=0 loopback=194 chunks=0 indices=0 unique=0
+tnl_compact mode=0 range=0 rebase=0 gather=0 loopback=194 chunks=0 indices=0 unique=0 runs=954 dot3_runs=0 dot3_verts=0 dot3_verts_min=0 dot3_verts_max=0 dot3_prims_max=0
