@@ -284,10 +284,14 @@ for a, want in creation.items() if has_switch else ():
 D3 = re.compile(r"doom3 totals: DOT3 draws (\d+) with (\d+) palette download\(s\), (\d+) kept the "
                 r"last palette .*?, (\d+) dropped by RETROGL_DOT3=skip, (\d+) dropped .*?, (\d+) drawn "
                 r"with the per-vertex term alone .*?; cube faces stored (\d+) .*?, (\d+) cube draw\(s\) "
-                r"dropped;(?: [^;]*;)? two-sided stencil draws (\d+) walked twice over one transform, "
+                r"dropped;(?: [^;]*;)? two-sided stencil draws (\d+) walked twice over one transform"
+                r"(?: \(\d+ point/line run\(s\) in them given the front state once\))?, "
                 r"(\d+) state\(s\) sent to software")
 # (the cube track, retro3dfx-094-cube, adds "; <n> DOT3-state change(s) raised the
-# texture setup themselves" before the stencil clause - checked on a merged tree)
+# texture setup themselves" before the stencil clause - checked on a merged tree;
+# the auditfix group, retro3dfx-093-fixes2, adds " (<n> point/line run(s) in them
+# given the front state once)" after "transform" - the 0.1.94 integration's line
+# carries both)
 d3 = {}
 for a in ("d3off", "d3on", "d3skip"):
     m = D3.search(runs[a][1])

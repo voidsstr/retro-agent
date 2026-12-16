@@ -1,0 +1,12 @@
+start Wed Dec 16 05:02:49 PM EST 2026
+=== auditfix 17:02:49
+auditfix exit=0 17:04:02
+=== d3pal 17:04:02
+d3pal exit=1 17:05:01
+=== tnlreuse 17:05:01
+tnlreuse exit=1 17:05:33
+rerun d3pal+tnlreuse with DOOM 3-shaped probes (alpha-only bump pass) and the widened totals parser 17:07:45
+=== d3pal 17:07:45
+d3pal exit=0 17:08:15
+=== tnlreuse 17:08:15
+tnlreuse exit=0 17:08:55

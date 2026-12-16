@@ -30,8 +30,11 @@ def main():
     cells = []
     if "--cells" in sys.argv:
         cells = json.loads(Path(sys.argv[sys.argv.index("--cells") + 1]).read_text())["cells"]
-    # (d3pal totals: ICD 0.1.94 RETROGL_DOT3PAL, perf_1216/d3palspeed)
-    keep = re.compile(r"^(doom3:|aa lod bias:|doom3 totals:|d3pal totals:|tnl compact totals:|"
+    # (d3pal totals: ICD 0.1.94 RETROGL_DOT3PAL, perf_1216/d3palspeed; ICD 0.1.94 integration,
+    # perf_1216/icd094: the caps line, RETROGL_TNL_REUSE's creation and totals lines, the
+    # cube track's cubeface totals and the auditfix group's combine totals)
+    keep = re.compile(r"^(doom3:|aa lod bias:|caps:|tnl reuse:|doom3 totals:|d3pal totals:|"
+                      r"cubeface totals:|combine totals:|tnl reuse totals:|tnl compact totals:|"
                       r"texcompress totals:)")
     d3 = [b for b in blocks(log) if re.search(r"doom3[^\\/]*\.exe", b["head"], re.I)]
     for i, b in enumerate(d3):
@@ -43,7 +46,9 @@ def main():
         for ln in b["lines"]:
             m = re.sub(r"^\S+ \S+ ", "", ln)          # drop a timestamp prefix, if any
             if keep.search(m) or keep.search(ln):
-                print("   ", ln[:400])
+                # whole lines: the 0.1.94 totals carry 20+ counters, and a cut at 400
+                # characters dropped the ones a hardware plan reads (the palette review)
+                print("   ", ln)
 
 
 if __name__ == "__main__":

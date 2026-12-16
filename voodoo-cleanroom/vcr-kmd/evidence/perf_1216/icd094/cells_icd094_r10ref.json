@@ -1,0 +1,9 @@
+[
+ ["d3_r10_warm", "doom3:retrogl", "640x480", 32, ["--max-run", "1800", "--cvar", "image_useNormalCompression=1"]],
+ ["d3_r10_bump_640", "doom3:retrogl", "640x480", 32, ["--max-run", "1800", "--cvar", "image_useNormalCompression=1"]],
+ ["d3_r10_skip_640", "doom3:retrogl", "640x480", 32, ["--max-run", "1800", "--cvar", "image_useNormalCompression=1", "--env", "RETROGL_DOT3=skip"]],
+ ["d3_r10_default_640", "doom3:retrogl", "640x480", 32, ["--max-run", "1800"]],
+ ["d3_r10_bump_1024", "doom3:retrogl", "1024x768", 32, ["--max-run", "1800", "--cvar", "image_useNormalCompression=1"]],
+ ["q3_r10_warm", "quake3:retrogl", "1024x768", 32, ["--cvar", "r_ext_compressed_textures=0"]],
+ ["q3_r10_1024", "quake3:retrogl", "1024x768", 32, ["--cvar", "r_ext_compressed_textures=0"]]
+]

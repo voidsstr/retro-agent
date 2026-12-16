@@ -1,0 +1,9 @@
+OPEN pixfmt=3
+MARK S7 a constant fill offset in a 16-bit context
+DRAW 1 0 3 bias=0 cull=0 zpass=-1 smask=-1
+DRAW 2 0 2 bias=0 cull=0 zpass=-1 smask=-1
+DRAW 2 0 2 bias=0 cull=0 zpass=-1 smask=-1
+DRAW 3 0 1 bias=0 cull=0 zpass=-1 smask=-1
+DRAW 3 0 1 bias=0 cull=0 zpass=-1 smask=-1
+DRAW 1 0 3 bias=0 cull=0 zpass=-1 smask=-1
+MARK S1 end

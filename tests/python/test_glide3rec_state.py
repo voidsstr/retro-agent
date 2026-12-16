@@ -202,3 +202,43 @@ def test_the_doom3_totals_parser_reads_r10_and_the_cube_tracks_format():
     real = (ROOT / "voodoo-cleanroom/vcr-kmd/evidence/tnlreuse_1216/wine_state_compactfix_b7ee55df/"
             "d3off.icdlog")
     assert d3.search(real.read_text(errors="replace")), "the committed r10-format log line"
+
+
+def test_the_doom3_totals_parser_reads_the_0_1_94_release_line():
+    """[0.1.94 integration] The release merges the auditfix group's clauses (a
+    dropped-state count and a tinted count after the per-vertex one, and
+    " (<n> point/line run(s) in them given the front state once)" after
+    "walked twice over one transform") with the cube track's: the parser the
+    landing rehearsal (reuse + palette + cube, no auditfix) left found no line in
+    the merged ICD's log, and every DOOM 3 run of tnlreuse_wine.sh failed with
+    'the DOOM 3 paths were not in scope'. The line here is the 0.1.94 format;
+    the committed log is the merged build's own (be8b587e, auditfix_wine.sh)."""
+    body = RUNNER.read_text().split("<<'PY'\n", 1)[1].rsplit("\nPY", 1)[0]
+    m = re.search(r"D3 = re\.compile\((.*?)\)\n#", body, re.S)
+    assert m, "the runner's D3 parser"
+    d3 = eval("re.compile(" + m.group(1) + ")", {"re": re})      # the runner's own pattern
+    line = ("doom3 totals: DOT3 draws 2 with 2 palette download(s), 0 kept the last palette "
+            "(no usable light), 1 dropped by RETROGL_DOT3=skip, 0 dropped (normal map not "
+            "paletted: set image_useNormalCompression 1), 1 drawn with the per-vertex term alone "
+            "(an unpaletted normal map, vertex mode), 0 dropped (a unit-0 env, colour mask or "
+            "lighting the emulation does not reproduce), 0 with a primary colour that is not "
+            "white (drawn as if white); cube faces stored 6 (0 too large, dimensions only; 0 "
+            "given no texels, zeroed for their sub-images), cube objects classified 0 "
+            "normalisation / 0 one colour / 1 per-vertex lookup, 0 cube object(s) freed, 1 cube "
+            "draw(s) dropped; 3 DOT3-state change(s) raised the texture setup themselves; "
+            "two-sided stencil draws 2 walked twice over one transform (0 point/line run(s) in "
+            "them given the front state once), 0 state(s) sent to software; constant polygon "
+            "offsets in hardware: 0 state(s), 0 left to the per-triangle path (Glide's bias x256 "
+            "in this context)")
+    g = d3.search(line)
+    assert g and g.groups() == ("2", "2", "0", "1", "0", "1", "6", "1", "2", "0"), line[-160:]
+    # the rehearsal's parser (reuse + palette + cube) on the same line: no match
+    old = re.compile(r"doom3 totals: DOT3 draws (\d+) with (\d+) palette download\(s\), (\d+) kept the "
+                     r"last palette .*?, (\d+) dropped by RETROGL_DOT3=skip, (\d+) dropped .*?, (\d+) drawn "
+                     r"with the per-vertex term alone .*?; cube faces stored (\d+) .*?, (\d+) cube draw\(s\) "
+                     r"dropped;(?: [^;]*;)? two-sided stencil draws (\d+) walked twice over one transform, "
+                     r"(\d+) state\(s\) sent to software")
+    assert not old.search(line), "the old parser reads the 0.1.94 line - this test checks nothing"
+    real = (ROOT / "voodoo-cleanroom/vcr-kmd/evidence/perf_1216/icd094/wine_be8b587e/auditfix/"
+            "main.icdlog")
+    assert d3.search(real.read_text(errors="replace")), "the merged build's own log line"

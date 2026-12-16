@@ -105,6 +105,7 @@ GLF(void, glDisable, (GLenum_))
 GLF(void, glDepthFunc, (GLenum_))
 GLF(void, glColor4f, (float, float, float, float))
 GLF(void, glClear, (unsigned))
+GLF(void, glColorMask, (unsigned char, unsigned char, unsigned char, unsigned char))
 GLF(void, glEnableClientState, (GLenum_))
 GLF(void, glDisableClientState, (GLenum_))
 GLF(void, glVertexPointer, (int, GLenum_, int, const void *))
@@ -385,6 +386,7 @@ int main(int argc, char **argv)
    del = (PFN_DELETE) need("wglDeleteContext");
    LOAD(glViewport); LOAD(glMatrixMode); LOAD(glLoadIdentity); LOAD(glFrustum);
    LOAD(glEnable); LOAD(glDisable); LOAD(glDepthFunc); LOAD(glColor4f); LOAD(glClear);
+   LOAD(glColorMask);
    LOAD(glEnableClientState); LOAD(glDisableClientState); LOAD(glVertexPointer);
    LOAD(glDrawElements); LOAD(glFinish); LOAD(glGetString); LOAD(glActiveTextureARB);
    LOAD(glClientActiveTextureARB); LOAD(glMultiTexCoord3fARB); LOAD(glGenTextures);
@@ -448,6 +450,12 @@ int main(int argc, char **argv)
    p_glDepthFunc(P_GL_LEQUAL);
    p_glClear(P_GL_COLOR_BUFFER_BIT | P_GL_DEPTH_BUFFER_BIT);
    p_glColor4f(1.0f, 1.0f, 1.0f, 0.75f);
+   /* [0.1.94 integration] DOOM 3's bump pass writes ALPHA only (its ARB path's
+    * GLS_COLORMASK): since the auditfix group (fxdoom3.h fxd3_state_served) the
+    * vertex mode draws a DOT3 state only with no R, G or B written - the palette
+    * holds half a ratio that only the alpha combine doubles - and drops any
+    * other. With RGB writes on, every vertex-mode draw of this probe was dropped */
+   p_glColorMask(0, 0, 0, 1);
    p_glEnableClientState(P_GL_VERTEX_ARRAY);
    p_glVertexPointer(3, P_GL_FLOAT, sizeof(struct vert), grid[0].xyz);
 

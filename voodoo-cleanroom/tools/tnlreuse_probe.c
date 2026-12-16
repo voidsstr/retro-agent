@@ -424,6 +424,22 @@ static void unit1_dot3(int on)
    p_glClientActiveTextureARB(P_GL_TEXTURE0);
 }
 
+/* [0.1.94 integration] DOOM 3's bump pass: alpha written alone (its ARB path's
+ * GLS_COLORMASK) under a white primary colour. Since the auditfix group
+ * (fxdoom3.h fxd3_state_served) the vertex mode draws a DOT3 state only with
+ * no R, G or B written, and drops any other - with this probe's RGBA writes
+ * both DOT3 passes were dropped and their steps no longer exercised the paths
+ * they name (steps 23/24). */
+static void bump_state(int on)
+{
+   if (on) {
+      p_glColorMask(0, 0, 0, 1);
+      p_glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
+   }
+   else
+      p_glColorMask(1, 1, 1, 1);
+}
+
 static void units_off(void)
 {
    unit1_dot3(0);
@@ -694,13 +710,13 @@ int main(int argc, char **argv)
        * pass, the DOT3 pass on an unpaletted normal map (FXD3S_DOT3V: the
        * per-vertex term), the diffuse pass */
       begin_step(23); color(1); DRAW(sparse, nsparse);
-      unit0_2d(tex_nmap); unit1_dot3(1); DRAW(sparse, nsparse);
+      unit0_2d(tex_nmap); unit1_dot3(1); bump_state(1); DRAW(sparse, nsparse); bump_state(0);
       unit1_dot3(0); unit0_2d(tex_diff); color(2); DRAW(sparse, nsparse);
       units_off(); step("dot3 vertex reused"); EXP(3, 2, 1, 0, 0, 0);
       /* 24: the same on a paletted normal map (FXD3S_DOT3: fxd3PaletteForDraw
        * builds the draw's palette at its render start) */
       begin_step(24); color(3); DRAW(dense, ndense);
-      unit0_2d(tex_npal); unit1_dot3(1); DRAW(dense, ndense);
+      unit0_2d(tex_npal); unit1_dot3(1); bump_state(1); DRAW(dense, ndense); bump_state(0);
       unit1_dot3(0); unit0_2d(tex_diff); color(4); DRAW(dense, ndense);
       units_off(); step("dot3 palette reused"); EXP(3, 2, 1, 0, 0, 0);
       /* 25: a cube-map draw between two passes is dropped before T&L
