@@ -355,7 +355,7 @@ def run_inventory(ctx) -> dict:
                 "card": card_short(rec), "agent": rec.get("agent_version"), "profile_hash": rec.get("profile_hash")}
         if kind == "vm":
             meta["state"] = "vm"
-            d = doc(f"inventory:{stem}", source="fleet", corpus="inventory-vm", key=host,
+            d = doc(f"inventory:{stem}", source="fleet", corpus="inventory-vm", key=host, trusted=1,
                     title=f"{host} (build VM record, NAT address only)", wclass="fleet", ts=mt, inject=0, meta=meta)
             prio = PRIO["fleet"]
         elif ip and newest.get(ip, (None,))[0] == stem:
@@ -365,13 +365,13 @@ def run_inventory(ctx) -> dict:
                 body += (f"\nOperator's roster note for {ip} (expected hostname {exp_host or '?'}): {note}")
                 meta["role"] = role_from(note)
             d = doc(f"inventory:{stem}", source="fleet", corpus="inventory", key=ip, title=f"{ip} {host}",
-                    wclass="fleet", ts=mt, meta=meta)
+                    wclass="fleet", ts=mt, trusted=1, meta=meta)
             prio = PRIO["fleet"]
         else:
             cur = newest.get(ip)
             meta["state"] = "superseded"
             sup = f"superseded by {cur[1].get('hostname')} at {ip}" if cur else "no fleet address"
-            d = doc(f"inventory:{stem}", source="fleet", corpus="inventory", key=ip,
+            d = doc(f"inventory:{stem}", source="fleet", corpus="inventory", key=ip, trusted=1,
                     title=f"{host} (old record, {sup})", wclass="superseded", ts=mt, inject=0, meta=meta)
             prio = PRIO["superseded"]
         s.put(d, chunk_plain(body, heading_prefix=f"inventory {d['title']}", max_chars=mc), prio=prio)
@@ -425,7 +425,7 @@ def library_doc(name: str, launch: str | None, req: str | None, ts: float | None
         parts.append("No launch.txt: GAMESYNC makes no shortcut for this title.")
     parts.append(_requires_text(req))
     return doc(f"library:{name}", source="fleet", corpus="library", title=title, wclass="fleet", ts=ts,
-               meta={"title": name, "shortcuts": len(sc)}), "\n\n".join(parts)
+               trusted=1, meta={"title": name, "shortcuts": len(sc)}), "\n\n".join(parts)
 
 
 def run_library(ctx) -> dict:
@@ -477,7 +477,7 @@ def run_library(ctx) -> dict:
             if text is None:
                 continue
             d = doc(ref, source="fleet", corpus="library", title=f"Games-Library _patches {f}", wclass="fleet",
-                    ts=st.st_mtime, meta={"file": f})
+                    ts=st.st_mtime, trusted=1, meta={"file": f})
             if s.put(d, chunk_markdown(text, heading_prefix=f"library _patches {f}", max_chars=mc),
                      prio=PRIO["fleet"]):
                 cur["_patches/" + f] = sig(st)
@@ -547,7 +547,7 @@ def run_compat(ctx) -> dict:
         text = head + "\n\n" + ("\n".join(lines) or "No box has a measured or derived result.") + (
             f"\n\nUntested on: {', '.join(untested)}" if untested else "")
         d = doc(f"compat:{title}", source="fleet", corpus="compat",
-                title=f"Fleet compatibility of {t.get('display_name') or title}", wclass="fleet",
+                title=f"Fleet compatibility of {t.get('display_name') or title}", wclass="fleet", trusted=1,
                 ts=max([local_ts(r.get("measured_at")) or 0 for r in rs] or [0]) or None,
                 meta={"title": title, "boxes": len(rs), "tested": len(lines)})
         s.put(d, chunk_markdown(text, heading_prefix=f"compat {title}", max_chars=mc), prio=PRIO["fleet"])
@@ -738,7 +738,8 @@ def run_host(ctx) -> dict:
             out["errors"].append(f"host:{name}-{type(e).__name__}")
             continue
         # State, not an event: no ts, so an unchanged host rewrites nothing.
-        d = doc(f"host:{name}", source="host", corpus="host", title=f"Dev host {name}", wclass="host", meta=meta)
+        d = doc(f"host:{name}", source="host", corpus="host", title=f"Dev host {name}", wclass="host",
+                trusted=1, meta=meta)
         s.put(d, chunk_markdown(text, heading_prefix=f"host {name}", max_chars=mc), prio=PRIO["fleet"])
     s.close(complete=False)              # fixed refs, never deleted
     return out
@@ -845,7 +846,7 @@ def run_hostfiles(ctx) -> dict:
                 if text is None:
                     continue
                 d = doc(ref, source="hostfile", corpus=f"hostfile:{name}", title=f"{name}/{rel} (host file)",
-                        wclass="hostfile", ts=st.st_mtime, visibility=ent.get("visibility") or "all",
+                        wclass="hostfile", ts=st.st_mtime, trusted=1, visibility=ent.get("visibility") or "all",
                         meta={"name": name, "path": rel})
                 if s.put(d, chunk_for_path(rel, text, heading_prefix=f"hostfile:{name}:{rel}", max_chars=mc),
                          prio=PRIO["fleet"]):

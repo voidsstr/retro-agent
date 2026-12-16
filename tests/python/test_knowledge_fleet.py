@@ -295,7 +295,7 @@ def test_compat_one_doc_per_title_with_measured_rows_only(tmp_path):
     out = fleet.run_compat(ctx)
     assert out["upserted"] == 1
     d = ctx.index.doc("compat:Halo", unfiltered=True)
-    assert d["title"] == "Fleet compatibility of Halo: Combat Evolved"
+    assert d["title"] == "Fleet compatibility of Halo: Combat Evolved" and d["trusted"] == 1
     assert "192.168.1.124 NSC-C5: deploy gated; gate refused; limited by cpu.sse2" in d["text"]
     assert "renderer d3d9 2560x1440@60" in d["text"] and "Untested on: 192.168.1.171" in d["text"]
     assert "Halo: engine Blam; multiplayer design lan; in the library." in d["text"]
@@ -462,3 +462,32 @@ def test_a_pass_that_is_stopped_part_way_deletes_nothing(tmp_path):
     ctx.stop.set()
     out = fleet.run_library(ctx)
     assert out["deleted"] == 0 and ctx.index.doc("library:Thief2", unfiltered=True) is not None
+
+
+def test_trust_follows_who_controls_the_text(tmp_path, monkeypatch):
+    """DESIGN §1.1: operator-controlled sources are trusted; fleetbook (sessions
+    write it on chat users' request) and task results are chat-derived."""
+    fleetbook(tmp_path)
+    fleet_fixture(tmp_path)
+    library(tmp_path)
+    n = tmp_path / "notes"
+    n.mkdir()
+    (n / "a.md").write_text("note\n")
+    (tmp_path / "vm").mkdir()
+    (tmp_path / "vm" / "run.sh").write_text("echo\n")
+    d = tmp_path / "tasks" / "192.168.1.243" / "done"
+    d.mkdir(parents=True)
+    (d / "t.json").write_text(json.dumps({"id": "t", "cmds": ["PING"], "results": []}))
+    (tmp_path / "backends.json").write_text(json.dumps({"backends": []}))
+    monkeypatch.setattr(fleet, "read_duties", lambda cfg: DUTIES)
+    monkeypatch.setattr(fleet, "read_facts", lambda: ("facts", {}))
+    monkeypatch.setattr(fleet, "_run", lambda cmd, timeout: (0, "unit"))
+    ctx = mkctx(tmp_path)
+    for run in (fleet.run_fleetbook, fleet.run_inventory, fleet.run_library, fleet.run_host, fleet.run_opnotes,
+                fleet.run_hostfiles, fleet.run_tasks):
+        run(ctx)
+    want = {"fleetbook:": 0, "task:": 0, "inventory:": 1, "library:": 1, "host:": 1, "opnote:": 1, "hostfile:": 1}
+    for prefix, trusted in want.items():
+        refs = ctx.index.refs(prefix)
+        assert refs, prefix
+        assert {ctx.index.doc(r, unfiltered=True, parts=())["trusted"] for r in refs} == {trusted}, prefix
