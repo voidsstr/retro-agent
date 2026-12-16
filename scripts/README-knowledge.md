@@ -174,16 +174,19 @@ tools and the `/recall` command, which carry the right audience.
 1. Land on master with the suite green.
 2. Fast-forward the main checkout only when it is clean and on master:
    `git -C ~/development/retro-agent merge --ff-only origin/master`.
-3. `bash scripts/knowledge/setup-venv.sh` - venv, model download, ACL strip.
-4. Install the override from the private runbook repo, then
-   `python3 scripts/retro_knowledge.py mirrors --fix-remotes`.
-5. `bash scripts/knowledge/install.sh` - installs and starts the unit, waits for
-   `phase != starting`; then restart `retro-gameservers-watch` so the wall lists it.
-6. Restart `retro-chat-brain` **only when `~/.retro-fleet/chat/inbox/processing/`
+3. `bash scripts/knowledge/install.sh` from that main checkout (it refuses a
+   worktree) does the whole host side in one go: the venv and the model
+   (`setup-venv.sh`, which also strips ACLs from the knowledge home), the
+   private override from the runbook repo (`$HOST_STANDUP_DIR/config/retro-knowledge/`,
+   installed 0600 only when different, JSON validated), `mirrors --clone-missing`
+   and `--fix-remotes`, the unit (enabled, started, and waited on until
+   `phase != starting`), and a restart of `retro-gameservers-watch` so it
+   watches the new service. `--dry-run` prints each step instead.
+4. Restart `retro-chat-brain` **only when `~/.retro-fleet/chat/inbox/processing/`
    is empty**. Restart `retro-brain-web-bridge` only if it changed, and always
    after the brain.
-7. Operator, in a terminal with sudo: `sudo bash dashboard/install.sh`.
-8. Live checks: `/remember <unique token>` from one chat and `/recall` it from
+5. Operator, in a terminal with sudo: `sudo bash dashboard/install.sh`.
+6. Live checks: `/remember <unique token>` from one chat and `/recall` it from
    another; an injection logged for a normal prompt; `audit` reports 0;
    host-duties ok; eval numbers recorded below.
 
