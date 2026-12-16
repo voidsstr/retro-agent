@@ -106,6 +106,21 @@ $(OUT)/gdilab.exe: tools/gdilab.c include/vcr_ioctl.h | $(OUT)
 $(OUT)/gammaprobe.exe: tools/gammaprobe.c | $(OUT)
 	$(CC) -O2 -Wall -march=i586 -DWINVER=0x0501 -D_WIN32_WINNT=0x0501 tools/gammaprobe.c -o $@ -static -lgdi32 -luser32
 
+# glprobe: the OpenGL counterpart of d3dprobe - tools/glprobe.c runs the test table in
+# tools/glprobe.h, one tools/glprobe_tests_<area>.c an area. It imports NO OpenGL: every
+# GL function comes from the ICD by GetProcAddress (opengl32.dll, or --dll's replacement).
+# -march=pentium3: .124's Athlon XP has SSE and no SSE2. The build is checked against
+# XP SP3's export tables. Run it with tools/glprobe_run.py; validate it against a full
+# GL with tools/glprobe_wine.sh (the same sources and flags).
+GLPROBE_SRC := tools/glprobe.c tools/glprobe_tests_base.c tools/glprobe_tests_cubemap.c \
+               tools/glprobe_tests_dot3.c tools/glprobe_tests_stencil2.c tools/glprobe_tests_draw.c \
+               tools/glprobe_tests_perf.c
+glprobe: $(OUT)/glprobe.exe
+$(OUT)/glprobe.exe: $(GLPROBE_SRC) tools/glprobe.h tools/glprobe_math.h $(PACE_H) | $(OUT)
+	$(CC) -O2 -march=pentium3 -Wall -Wextra -Wno-unused-parameter -DWINVER=0x0501 -D_WIN32_WINNT=0x0501 \
+	      -Itools $(GLPROBE_SRC) -o $@ -static -lgdi32 -luser32
+	python3 tools/check_imports.py $@
+
 imports: all
 	python3 tools/check_imports.py $(OUT)/vcrmp.sys $(OUT)/vcrdd.dll $(OUT)/vcrprobe.sys
 
@@ -115,4 +130,4 @@ check: imports
 clean:
 	rm -rf $(OUT)
 
-.PHONY: glidelab labs all imports check clean
+.PHONY: glidelab glprobe labs all imports check clean

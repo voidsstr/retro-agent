@@ -1938,6 +1938,10 @@ GATED = {
     "glidelab_sweep.py": ("gate_on_box(",),
     "ddlab_run.py": ("fullscreen_gate(",),
     "d3dprobe_run.py": ("fullscreen_gate(",),
+    # glprobe (2026-12-16): --full's CDS, and a Glide ICD's fullscreen open inside
+    # wglCreateContext even when windowed - every run gated unless --test-bed or the
+    # operator's --no-switch-expected
+    "glprobe_run.py": ("fullscreen_gate(",),
     "lab_run.py": ("fullscreen_gate(", "gate_on_box("),
     "sli_golden.py": ("fullscreen_gate(",),
     "sli_shot.py": ("fullscreen_gate(",),
@@ -1952,11 +1956,12 @@ def test_every_switching_script_gates_on_the_same_check():
     """Any host script that starts a switching tool (modeseq, a golden, a lab,
     Quake II through our ICD) goes through mode_sweep's gate - the round-2
     battery had it, the lab runners and the SLI scripts did not."""
-    starts = re.compile(r"(ddlab|d3dprobe|glidelab)\.exe|\bmodeseq\b|\} golden |Quake2|"
+    starts = re.compile(r"(ddlab|d3dprobe|glidelab|glprobe)\.exe|\bmodeseq\b|\} golden |Quake2|"
                         r"\{a\.lab\}\.exe")
     switching = {p.name for p in TOOLS.glob("*.py") if starts.search(p.read_text())}
     assert switching >= {"mode_sweep.py", "golden_capture.py", "ddlab_run.py", "d3dprobe_run.py",
-                         "lab_run.py", "glidelab_run.py", "sli_golden.py", "sli_shot.py"}
+                         "lab_run.py", "glidelab_run.py", "sli_golden.py", "sli_shot.py",
+                         "glprobe_run.py"}
     assert switching <= set(GATED), sorted(switching - set(GATED))
     for name, gates in GATED.items():
         src = (TOOLS / name).read_text()
