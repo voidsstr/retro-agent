@@ -201,6 +201,27 @@ The durable host-2 set is `v56k_sweep_192.168.1.124/`.
 | 128 MB vs 256 MB VBIOS switch | untouched under AmigaMerlin | — | physical switch; user action |
 | Other drivers: official 3dfx 1.04.00 (Win2K), SFFT, in-house stacks | not run | — | each is a full re-run of the matrix |
 
+### Resume point (2026-12-16 13:40) - PAUSED by the user: everything except the README rewrite
+
+The user paused all work except updating the READMEs. State to resume from:
+- **`.124`** runs the release ICD 0.1.93 r10 (`def82204`, read back), no game running.
+- **Vertex reuse measured: no gain** (`vcr-kmd/evidence/perf_1216/tnlreuse/`: DOOM 3 11.1 vs 11.0-11.1,
+  9.4 vs 9.4; Quake III neutral). Keep it opt-in or drop it.
+- **Stopped workflows** (each agent pushed its branch as it went; continue from the worktrees, never
+  restart from scratch): `v56k-094-finish-integrate` (run `wf_f093e408-3cf`) and `v56k-094-recover3`
+  (`wf_5aeca7d1-517`). Tracks and where they live (`.claude/worktrees/<name>`, fork branch):
+  palette speed (`d3palspeed`, `retro3dfx-094-palette`), cube faces (`cubeface`, `retro3dfx-094-cube`),
+  vertex reuse fixes (`tnlreuse`, `retro3dfx-094-reuse`), the 0.1.93 audit leftovers (`auditfix`,
+  `retro3dfx-093-fixes2`; handoff `voodoo-cleanroom/docs/research/doom3-v5/wf2/audit_*.json` in the
+  v5-hw1214 worktree), Glide OSD (`glideosd`, glide `retro3dfx-osd`), Quincunx (`quincunx`, glide
+  `retro3dfx-quincunx`), asm Glide (`asmglide`, glide `retro3dfx-asm-104fa84`; build it with the TLS64
+  guard `1ac2d04`), glprobe (`glprobe`), panel 2.4.0 (`panel24`). Then: integrate ICD 0.1.94 and Glide
+  094, adversarial review, hardware rounds, panel deploy.
+- **README rewrite (running):** workflow `readme-showcase-both-repos` (`wf_b1596c04-97c`), worktrees
+  `.claude/worktrees/readme2` and `retro-3dfx/.worktrees/readme2`, branch `worktree-readme2` in both
+  repos; built on the other session's plan (`~/.cache/readme-1216/plan.md`) and figure kit
+  (`docs/readme/src/`).
+
 ### Resume point (2026-12-16 12:30) - ICD 0.1.93 r10: the audit's two DOT3 defects fixed; 4x AA and SSE measured; six feature tracks built, not yet on silicon
 
 - **ICD 0.1.93 r10 is the build** (fork master `26d6ee5`, `def82204`, `.124`'s system ICD, verified by
