@@ -214,7 +214,12 @@ static int favapply_run(const char *only_dir, fav_sum_t *sum)
 int favapply_cli(const char *dir)
 {
     fav_sum_t s;
-    favapply_run(dir && *dir ? dir : NULL, &s);
+    char clean[FA_PATH];
+
+    safe_strncpy(clean, dir ? dir : "", sizeof(clean));
+    fa_trim_dir(clean);
+    dir = clean;
+    favapply_run(*clean ? clean : NULL, &s);
     log_msg(LOG_FAV, "launch pass%s%s: %d considered of %d staged, %d restored, "
             "%d settled, %d foreign, %d no-target, %d failed%s%s",
             dir && *dir ? " for " : "", dir && *dir ? dir : "",
@@ -230,11 +235,13 @@ int favapply_cli(const char *dir)
 void handle_favapply(SOCKET sock, const char *args)
 {
     fav_sum_t s;
-    const char *dir = args ? args : "";
+    char dirbuf[FA_PATH];
+    const char *dir = dirbuf;
     json_t j;
     char *out;
 
-    while (*dir == ' ' || *dir == '\t') dir++;
+    safe_strncpy(dirbuf, args ? args : "", sizeof(dirbuf));
+    fa_trim_dir(dirbuf);
     if (!host_manages_this_box()) {
         send_error_response(sock, "FAVAPPLY: this is a modern Windows host - the "
                                   "agent does not manage it");

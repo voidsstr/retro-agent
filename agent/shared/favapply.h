@@ -141,6 +141,32 @@ FA_UNUSED static int fa_dir_matches(const char *a, const char *b)
     return 0;
 }
 
+/* Clean up the folder a LAUNCHER passed us.
+ *
+ * `%~dp0` always ends with a backslash, so FLEETRES.BAT's `"%~dp0"` reaches
+ * argv as `C:\Games\Quake3-TeamArena"` - the trailing backslash escapes the
+ * closing quote, and every CRT's command-line parser hands the quote through
+ * as part of the argument. Measured on .240 (2026-12-15): without this the
+ * launch pass considered 0 of 8 staged targets and reported success, which is
+ * this project's signature failure exactly.
+ */
+FA_UNUSED static void fa_trim_dir(char *s)
+{
+    unsigned n;
+    char *p = s;
+    if (!s) return;
+    while (*p == ' ' || *p == '\t' || *p == '"')
+        p++;
+    if (p != s) memmove(s, p, strlen(p) + 1);
+    n = (unsigned)strlen(s);
+    while (n && (s[n - 1] == ' ' || s[n - 1] == '\t' || s[n - 1] == '"' ||
+                 s[n - 1] == '\r' || s[n - 1] == '\n'))
+        s[--n] = 0;
+    /* keep `C:\` a path, not a bare drive letter */
+    while (n > 3 && (s[n - 1] == '\\' || s[n - 1] == '/'))
+        s[--n] = 0;
+}
+
 /* --- the index file ------------------------------------------------------- */
 
 /* `<gamedir>\t<target>\t<payload>\t<len>:<crc>\t<len>:<crc>,...`

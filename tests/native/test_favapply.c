@@ -141,6 +141,31 @@ TEST(a_launcher_dir_matches_its_title_in_either_direction)
     CHECK_EQ_I(fa_dir_matches("", "C:\\Games\\Quake3"), 0);
 }
 
+TEST(a_launcher_dir_arrives_with_the_quote_percent_dp0_escaped)
+{
+    /* `%~dp0` always ends with a backslash, so `"%~dp0"` reaches argv as
+     * `C:\Games\Quake3-TeamArena"`. Measured on .240: without the trim the
+     * launch pass considered 0 of 8 staged targets and said success. */
+    char a[FA_PATH];
+    strcpy(a, "C:\\Games\\Quake3-TeamArena\"");
+    fa_trim_dir(a);
+    CHECK(strcmp(a, "C:\\Games\\Quake3-TeamArena") == 0, a);
+    CHECK_EQ_I(fa_dir_matches(a, "C:\\Games\\Quake3-TeamArena"), 1);
+
+    strcpy(a, "  \"C:\\Games\\UnrealTournament\\System\\\"  ");
+    fa_trim_dir(a);
+    CHECK(strcmp(a, "C:\\Games\\UnrealTournament\\System") == 0, a);
+
+    /* a bare drive stays a path */
+    strcpy(a, "C:\\");
+    fa_trim_dir(a);
+    CHECK(strcmp(a, "C:\\") == 0, a);
+
+    strcpy(a, "");
+    fa_trim_dir(a);
+    CHECK(a[0] == 0, "empty stays empty");
+}
+
 MUNIT_MAIN("favourites apply-at-launch (agent/shared/favapply.h, agent 1.104.0)",
     RUN(crc32_is_the_standard_reflected_one);
     RUN(an_index_line_parses_into_target_payload_and_fingerprints);
@@ -151,4 +176,5 @@ MUNIT_MAIN("favourites apply-at-launch (agent/shared/favapply.h, agent 1.104.0)"
     RUN(an_unrecognised_file_is_LEFT_ALONE);
     RUN(a_missing_target_is_never_created_by_the_launcher_hook);
     RUN(a_launcher_dir_matches_its_title_in_either_direction);
+    RUN(a_launcher_dir_arrives_with_the_quote_percent_dp0_escaped);
 )
