@@ -47,7 +47,7 @@ d931bfe6c33fae5e	MaxPayne	no	not wanted on .243: the user kept Quake/Quake II/UT
 d931bfe6c33fae5e	Postal	no	not wanted on .243: the user kept Quake/Quake II/UT, flight sims and 3D-noteworthy titles only (2026-09-29)
 d931bfe6c33fae5e	Quake2Complete	run	the user asked for the share's other 3dfx Voodoo 2 games (2026-10-01): the Reckoning and Ground Zero Voodoo launchers (Quake2Win9x's proven MiniGL path)
 d931bfe6c33fae5e	Quake3-TeamArena	no	not wanted on .243: the user kept Quake/Quake II/UT, flight sims and 3D-noteworthy titles only (2026-09-29)
-d931bfe6c33fae5e	RainbowSix	no	not wanted on .243: the user kept Quake/Quake II/UT, flight sims and 3D-noteworthy titles only (2026-09-29)
+d931bfe6c33fae5e	RainbowSix	run	the user asked for the Voodoo 2's cutting-edge release-era games that run on .243 (2026-12-15): 'Rainbow Six - 3dfx Voodoo' (R6V.BAT) runs RainbowSix.exe on the Voodoo 2's own Direct3D under DirectX 7 at 640x480 - the Shooting Range tutorial rendered in the P166 W98BUILD VM (GDI saw one black colour on the 2D card, so not the software renderer); the title asks GAMESYNC for DirectX 7
 d931bfe6c33fae5e	RedAlert2	no	not wanted on .243: the user kept Quake/Quake II/UT, flight sims and 3D-noteworthy titles only (2026-09-29)
 d931bfe6c33fae5e	RedFaction	no	not wanted on .243: the user kept Quake/Quake II/UT, flight sims and 3D-noteworthy titles only (2026-09-29)
 d931bfe6c33fae5e	RedneckRampage	no	not wanted on .243: the user kept Quake/Quake II/UT, flight sims and 3D-noteworthy titles only (2026-09-29)

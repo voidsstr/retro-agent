@@ -611,6 +611,34 @@ def test_thief_gold_reaches_the_voodoo_2_through_direct3d_under_directx_7():
     assert tg["launch"]["rows"] == [("THIEFV.BAT", "Thief Gold - 3dfx Voodoo", "THIEF.EXE")]
 
 
+
+def test_rainbow_six_reaches_the_voodoo_2_through_direct3d_under_directx_7():
+    """Rainbow Six (GOG 1.04) has no Glide - Direct3D or its software renderer.
+    Under DirectX 7, from its desktop shortcut after a fresh test-library sync,
+    the Shooting Range tutorial rendered at 640x480 on the Voodoo 2's HAL
+    (2026-12-15), and the engine chose it alone: its first run wrote
+    UsePrimaryDisplay=FALSE. A GDI capture of the 2D card held one colour while
+    the Voodoo showed the range, so not the software renderer. install.reg names
+    37 data paths under C:\\Games\\RainbowSix and 33 of the 34 paths compiled
+    into the exe point at the CD, so R6PATH.INF (advpack, %01% = the INF's own
+    folder) rewrites every one BEFORE each start; InstallationPath read back as
+    C:\\GAMES\\RAINBO~1\\\\ in the VM."""
+    r6 = sw9.TITLES["RainbowSix"]
+    assert r6["requires"]["set_top"] == sw9.DX7_TOP
+    assert r6["requires"]["set"]["R6V.BAT"] == sw9.GLIDE_RULE
+    assert r6["requires"]["patch"] == {"Play Rainbow Six.bat": {"min_os": "win2k"}}
+    lines = _cmds(r6["bats"]["R6V.BAT"])
+    inf_line = "start /w rundll32.exe advpack.dll,LaunchINFSection %GDIR%\\R6PATH.INF,DefaultInstall,1"
+    assert lines.index(inf_line) < lines.index("start /w RainbowSix.exe")
+    assert lines.index("call %TEMP%\\GDIR2.BAT") < lines.index(inf_line), "GDIR must be known first"
+    regs = [l for l in r6["files"]["R6PATH.INF"].splitlines() if l.startswith("HKLM,")]
+    assert len(regs) == len(sw9.R6_PATHS) == 37
+    assert all(',,"%01%\\' in l for l in regs)
+    assert 'HKLM,"%s","InstallationPath",,"%%01%%\\\\"' % sw9.R6_KEY in regs, "GOG's double trailing backslash"
+    assert r6["launch"]["rows"] == [("R6V.BAT", "Rainbow Six - 3dfx Voodoo", "RainbowSix.exe")]
+    assert "UsePrimaryDisplay=FALSE" in r6["requires"]["notes"]
+    assert "UNPROVEN" not in r6["requires"]["notes"]
+
 def test_every_patched_launcher_is_kept_off_win9x():
     """Every staged Play *.bat is cmd.exe dialect (cd /d, %~dp0) and Win9x runs
     COMMAND.COM. A title floor this generator moves onto such a launcher can be
