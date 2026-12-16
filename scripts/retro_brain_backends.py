@@ -68,7 +68,16 @@ example is config/retro-chat-brain/backends.example.json:
                 "allow_confirm": false, "host_file_tools": false},
      "openai": {"timeout_s": 300, "max_tool_rounds": 12, "max_tokens": 4096,
                 "context_tokens": 16384, "allow_confirm": false, "host_file_tools": false},
-     "omen": {"control_from_boxes": false}}
+     "omen": {"control_from_boxes": false},
+     "knowledge": {"capture": true, "inject": true}}
+
+"knowledge" switches the shared memory (scripts/knowledge/DESIGN.md §3.3):
+"capture" records every finished turn for the knowledge service, "inject"
+adds what other chats and the fleet records hold to a prompt. Absent = both
+on; read per prompt, so an edit needs no restart. Strict like "omen": a value
+that is not true/false breaks the file (Claude only, loudly) and leaves
+memory ON - RETRO_BRAIN_KNOWLEDGE=0 in the brain's environment is the switch
+that always turns both off.
 
 "ollama" holds the settings of every ollama backend and "openai" those of
 every openai backend; a backend entry may override any of its kind's
@@ -445,6 +454,8 @@ class BackendConfig:
     ollama: OllamaSettings = DEFAULT_OLLAMA
     openai: OpenAISettings = DEFAULT_OPENAI
     omen_control_from_boxes: bool = False
+    knowledge_capture: bool = True     # "knowledge": {"capture": ..} - see the module doc
+    knowledge_inject: bool = True
     path: str = ""
     error: str = ""            # non-empty: the file was broken and this is the fallback
     warnings: tuple = ()
@@ -938,6 +949,15 @@ def parse_config(raw, path="", env=None):
             raise ConfigError("omen must be an object")
         if "control_from_boxes" in omen_raw:
             control = _bool(omen_raw["control_from_boxes"], "omen.control_from_boxes")
+    knowledge_raw = raw.get("knowledge")
+    capture = inject = True
+    if knowledge_raw is not None:
+        if not isinstance(knowledge_raw, dict):
+            raise ConfigError("knowledge must be an object")
+        if "capture" in knowledge_raw:
+            capture = _bool(knowledge_raw["capture"], "knowledge.capture")
+        if "inject" in knowledge_raw:
+            inject = _bool(knowledge_raw["inject"], "knowledge.inject")
     warnings = []
     if "backends" in raw:
         items = raw["backends"]
@@ -988,7 +1008,8 @@ def parse_config(raw, path="", env=None):
                             f"- keeping default {default!r}")
     fallback = _fallback(raw.get("fallback"), entries, warnings)
     return BackendConfig(backends=backends, default_id=default, ollama=ollama, openai=openai,
-                         omen_control_from_boxes=control, path=str(path),
+                         omen_control_from_boxes=control, knowledge_capture=capture,
+                         knowledge_inject=inject, path=str(path),
                          warnings=tuple(warnings), fallback_id=fallback, auto=autos,
                          entries=entries if autos else ())
 
