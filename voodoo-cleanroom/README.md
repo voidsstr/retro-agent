@@ -791,7 +791,7 @@ Glide registry key (§6.4).
 | `FX_GLIDE_SHUTDOWN` | unset | Set: call `grGlideShutdown` when the last context goes (pre-0.1.31 behaviour) |
 | `FX_GAMMA` | `1.3` | Gamma ramp at context creation; `1.0` or `0` leaves the ramp alone; identity restored on exit |
 | `FX_DITHER` | 4×4 | `0` keeps Glide's 2×2 dither |
-| `FX_LOD_BIAS` | `-0.5` | Texture LOD bias on single-texture setups; `0` disables |
+| `FX_LOD_BIAS` | unset (no bias since 0.1.86; `-0.5` before) | Forces a texture LOD bias at every texture setup; unset, the application's own `GL_TEXTURE_LOD_BIAS_EXT` stands (CHANGELOG 0.1.86) |
 | `FX_NO_PALETTED_TEXTURE` | unset | Hide the paletted-texture extensions |
 | `FX_NO_MULTITEXTURE` | unset | Hide `ARB_multitexture` (and SGIS) |
 | `FX_POINT_PARAMS` | unset | Re-advertise `EXT_point_parameters` |

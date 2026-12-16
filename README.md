@@ -164,7 +164,7 @@ and no code from it is copied into `vcr-kmd`. Fork points, branches and
 licenses: [`FORKS.md`](voodoo-cleanroom/FORKS.md) and
 [the stack README](voodoo-cleanroom/README.md#19-provenance-and-licenses).
 
-<img src="docs/readme/ra-provenance.svg" alt="Where the clean-room code came from, in three columns: what each layer started from, the tree we forked, and our fork or our own code. Mesa's Glide driver, then sezero/MesaFX-6.2, then voidsstr/retro3dfx-gl; the DirectX 6 interfaces, then ddglide, written clean-room; 3dfx's Glide GPL release, then sezero/glide, then voidsstr/retro3dfx-glide; open register sources, plus the vendor driver read only, then vcr-kmd. Below, the earlier attempts vcr-disp and fxD3D, which never ran on a card." width="100%">
+<img src="docs/readme/ra-provenance.svg" alt="Where the clean-room code came from, in three columns: what each layer started from, the tree we forked, and our fork or our own code. Mesa's Glide driver, then sezero/MesaFX-6.2, then voidsstr/retro3dfx-gl; the DirectX 6 interfaces, then ddglide, written clean-room; 3dfx's Glide GPL release, then sezero/glide, then voidsstr/retro3dfx-glide; open register sources, among them the Glide GPL SLI sequence that vcr-kmd ports, plus the vendor driver read only, then vcr-kmd. Below, the earlier attempts vcr-disp and fxD3D, which never ran on a card." width="100%">
 
 *Solid arrows: what a layer was built from. Dashed arrows: what was read or
 checked against, never copied.*
