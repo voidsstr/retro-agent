@@ -6,9 +6,10 @@
 #
 #   ICD=<icd> bash run_ab.sh quake
 #       Quake III 1.32c demo four + Quake II timedemo: A-B-A-B at 640x480, one pair at
-#       1024x768, a plain-x86 arm (FX_GLIDE_NO_CPU_EXTENSIONS=1: no CPU extension anywhere),
-#       two RETROGL_PROF Quake III cells; then matched frames of both arms (v56k_shots, same
-#       boot). Writes ab_quake/STAGE_OK only when every check passed.
+#       1024x768, two RETROGL_PROF Quake III cells, and LAST a plain-x86 cell each
+#       (FX_GLIDE_NO_CPU_EXTENSIONS=1: no CPU extension anywhere - a path never run on
+#       silicon); then matched frames of both arms (v56k_shots, same boot). Writes
+#       ab_quake/STAGE_OK only when every check passed.
 #   ICD=<icd> SUPERVISED=1 bash run_ab.sh doom3
 #       DOOM 3 1.3 (DOOM3_V5.exe) A-B-A-B at 640x480. Only after the quake stage passed, and
 #       with someone able to power-cycle .124: no asm Glide has ever run DOOM 3.
@@ -17,11 +18,14 @@
 #   C   = the `retrogl` lanes: system32\glide3x.dll, the deployed C build of fork 104fa84
 #         (md5 0fa2da0a)
 #   asm = the `allours` lanes: THIS directory's glide3x_h5_x86.dll (fork branch
-#         retro3dfx-asm-104fa84, 7af6bd5 = 104fa84 + TLS64-GUARD + PARTIALROW-4BIT (+ r2) +
-#         CPU-PATH; md5 in MD5SUMS), staged beside the game exe by v56k_bench (md5 read back)
-#         and removed again; system32 is never touched
+#         retro3dfx-asm-104fa84, b11235b = 104fa84 + TLS64-GUARD + PARTIALROW-4BIT (+ r2) +
+#         CPU-PATH + LFB-DSTALIGN; md5 in MD5SUMS), staged beside the game exe by v56k_bench
+#         (md5 read back) and removed again when a cell list finishes; system32's Glide is
+#         never touched
 # Both arms run the same ICD (V56K_CLEANROOM_ICD: game-local retrogl.dll for Quake II/III,
-# system32\retroicd.dll for DOOM 3) - set ICD to the build the box runs now.
+# system32\retroicd.dll for DOOM 3) - set ICD to the build the box runs now: v56k_bench
+# OVERWRITES those files whenever the md5 differs, so the preflight refuses an ICD that is not
+# already there (ALLOW_ICD_RESTAGE=1 for a re-stage meant - DOOM 3's is the system ICD).
 #
 # Every step's exit status is checked and the first failure STOPS the script, so nothing
 # else touches the board after a refused or broken round:
@@ -29,17 +33,28 @@
 #                          of the Glide and Environment keys first) - to run by hand if wanted
 #   ab_check.py preflight  FX_GLIDE_NO_CPU_EXTENSIONS in the Glide key (HKCU/HKLM, 3dfxvs or
 #                          banshee), the persisted environment or the agent's, system32's md5,
-#                          a glide3x.dll left beside a game exe -> refuse
+#                          a glide3x.dll left beside a game exe, an ICD file the round would
+#                          overwrite -> refuse; records the RETROGL_PROF files already there
 #   v56k_aa_round.py       its own preflight + safe-reboot; exit 4 refused, 6 agent gone,
-#                          7 AA session never ended - any non-zero stops here
-#   ab_check.py post       this round's "cpu:" lines from maplog.txt, leftovers, system32 md5
+#                          7 AA session never ended, 10 a cell FAILED (--stop-on-cell-failure:
+#                          v56k_bench exited non-zero - 4 = THE BOARD IS WEDGED -, timed out
+#                          or printed no fps): the round launches nothing after it - any
+#                          non-zero stops here
+#   ab_check.py post       this round's "cpu:" lines from maplog.txt, leftovers, system32 md5,
+#                          every lane's ICD = ICD
 #   ab_check.py report     a result per cell, each row's Glide md5, the same demo frame count
 #                          in every cell of a title, the routines the asm arm ran, fps per
 #                          pair; SUSPECT (exit 3) also stops
-# The quake stage's profiles and shots run only after all of that passed.
+# The quake stage's profiles and shots run only after all of that passed; the report then
+# refuses a fetched profile that is empty, has no samples, or is the file the box held before.
+#
+# A stage starts EMPTY: an earlier attempt's ab_<stage>/ is moved aside to
+# ab_<stage>.prev-<time>-<pid> (v56k_bench appends to results.csv, and a failed capture would
+# leave the last attempt's frame to be compared). ab_quake/STAGE_OK names the host, the asm
+# DLL's md5 and the ICD's md5 it passed with; the doom3 stage refuses any other.
 #
 # OUTROOT (default: this directory) is where ab_quake/ and ab_doom3/ go;
-# tests/python/test_h5_glide_asm_build.py points it at a temporary directory and PYTHON at a
+# tests/python/test_h5_glide_asm_ab.py points it at a temporary directory and PYTHON at a
 # stub to prove the stop-on-failure behaviour without a box.
 set -euo pipefail
 STAGE=${1:-}
@@ -60,32 +75,48 @@ ASM_DLL=${ASM_DLL:-$PWD/$D/glide3x_h5_x86.dll}
 C_DLL=${C_DLL:-$PWD/$D/glide3x_h5.dll}
 [ -f "$ASM_DLL" ] && [ -f "$C_DLL" ] || { echo "no asm or C arm DLL at $ASM_DLL / $C_DLL"; exit 1; }
 export V56K_CLEANROOM_ICD=$ICD V56K_CLEANROOM_GLIDE=$ASM_DLL AB_ASM_DLL=$ASM_DLL
+ICD_MD5=$(md5sum < "$ICD" | cut -c1-32)
+ASM_MD5=$(md5sum < "$V56K_CLEANROOM_GLIDE" | cut -c1-32)     # the asm DLL the allours lanes stage
+RESTAGE=(); [ "${ALLOW_ICD_RESTAGE:-}" = 1 ] && RESTAGE=(--allow-icd-restage)
 
 stop(){ echo "!!! $1 - STOPPING (nothing more is run on $HOST)"; exit "${2:-1}"; }
+stage_ok(){ printf 'stage=%s\nhost=%s\nasm_glide_md5=%s\nicd=%s\nicd_md5=%s\nwhen=%s\n' \
+  "$1" "$HOST" "$ASM_MD5" "$ICD" "$ICD_MD5" "$(date -Iseconds)"; }
 
 case $STAGE in
   quake) OUT=$OUTROOT/ab_quake; CELLS=$D/cells_ab_quake.json; GAMES=quake3,quake2 ;;
   doom3)
     [ "${SUPERVISED:-}" = 1 ] || stop "the doom3 stage is the first DOOM 3 run on an asm Glide: run it with someone able to power-cycle $HOST, as SUPERVISED=1 bash $0 doom3"
-    [ -f "$OUTROOT/ab_quake/STAGE_OK" ] || stop "the quake stage has not passed (no $OUTROOT/ab_quake/STAGE_OK)"
+    Q=$OUTROOT/ab_quake/STAGE_OK
+    [ -f "$Q" ] || stop "the quake stage has not passed (no $Q)"
+    # the pass must be THIS DLL, ICD and host: the first DOOM 3 run on an asm Glide may only
+    # follow a quake stage that ran exactly what it is about to run
+    for kv in "host=$HOST" "asm_glide_md5=$ASM_MD5" "icd_md5=$ICD_MD5"; do
+      grep -qxF "$kv" "$Q" || stop "the quake stage passed with $(grep -m1 "^${kv%%=*}=" "$Q" || echo "no ${kv%%=*}"), not ${kv} ($Q) - re-run the quake stage with this DLL, ICD and host"
+    done
     OUT=$OUTROOT/ab_doom3; CELLS=$D/cells_ab_doom3.json; GAMES=doom3v5 ;;
   *) echo "usage: ICD=<icd> bash run_ab.sh quake | ICD=<icd> SUPERVISED=1 bash run_ab.sh doom3"; exit 1 ;;
 esac
+# an earlier attempt's directory is moved aside, never mixed into this one
+if [ -e "$OUT" ] && [ -n "$(ls -A "$OUT" 2>/dev/null)" ]; then
+  PREV="$OUT.prev-$(date +%Y%m%d-%H%M%S)-$$"
+  mv "$OUT" "$PREV"
+  echo "an earlier attempt's $OUT moved aside to $PREV - this run starts empty"
+fi
 mkdir -p "$OUT"
-rm -f "$OUT/STAGE_OK"
 
-"$PY" "$D/ab_check.py" commands --host "$HOST" --games "$GAMES" | tee "$OUT/commands.txt" \
+"$PY" "$D/ab_check.py" commands --host "$HOST" --games "$GAMES" --cells "$CELLS" | tee "$OUT/commands.txt" \
   || stop "ab_check.py commands failed"
-"$PY" "$D/ab_check.py" preflight --host "$HOST" --out "$OUT" --games "$GAMES" \
-  || stop "ab_check.py preflight refused (exit $?)"
+"$PY" "$D/ab_check.py" preflight --host "$HOST" --out "$OUT" --games "$GAMES" --cells "$CELLS" \
+  --icd "$ICD" ${RESTAGE[@]+"${RESTAGE[@]}"} || stop "ab_check.py preflight refused (exit $?)"
 
 rc=0
 "$PY" scripts/benchmarks/v56k_aa_round.py --host "$HOST" --cfg 5 --no-shots --cell-timeout 2400 \
-  --cells-file "$CELLS" --outdir "$OUT" > "$OUT/round.log" 2>&1 || rc=$?
+  --stop-on-cell-failure --cells-file "$CELLS" --outdir "$OUT" > "$OUT/round.log" 2>&1 || rc=$?
 grep -h -E "\] +\[[0-9]+/[0-9]+\]|round done|!!!|PREFLIGHT" "$OUT/round.log" || true
-[ "$rc" = 0 ] || stop "v56k_aa_round.py exit $rc (see $OUT/round.log)" "$rc"
+[ "$rc" = 0 ] || stop "v56k_aa_round.py exit $rc (see $OUT/round.log). Safe-reboot $HOST before anything else; then \`python3 $D/ab_check.py post --host $HOST --out $OUT --games $GAMES --cells $CELLS --icd $ICD\` (read-only) lists a glide3x.dll a stopped cell left beside a game exe - delete it, or the next preflight refuses" "$rc"
 
-"$PY" "$D/ab_check.py" post --host "$HOST" --out "$OUT" --games "$GAMES" \
+"$PY" "$D/ab_check.py" post --host "$HOST" --out "$OUT" --games "$GAMES" --cells "$CELLS" --icd "$ICD" \
   || stop "ab_check.py post found a problem (exit $?)"
 "$PY" "$D/ab_check.py" report --out "$OUT" --cells "$CELLS" \
   || stop "ab_check.py report: exit $? (1 = a check failed, 3 = SUSPECT gain)"
@@ -106,10 +137,10 @@ if [ "$STAGE" = quake ]; then
       --res 640x480 --depth 32 --stack $stack --no-reboot --outdir "$OUT/shots_$stack" \
       > "$OUT/shots_$stack.log" 2>&1 || stop "v56k_shots.py --stack $stack exit $?"
   done
-  "$PY" "$D/ab_check.py" post --host "$HOST" --out "$OUT" --games "$GAMES" \
+  "$PY" "$D/ab_check.py" post --host "$HOST" --out "$OUT" --games "$GAMES" --cells "$CELLS" --icd "$ICD" \
     || stop "ab_check.py post after the shots found a problem (exit $?)"
   "$PY" "$D/ab_check.py" report --out "$OUT" --cells "$CELLS" --prof "$OUT" --shots "$OUT" \
     || stop "ab_check.py report (profiles, frames): exit $?"
 fi
-date -Iseconds > "$OUT/STAGE_OK"
+stage_ok "$STAGE" > "$OUT/STAGE_OK"
 echo "stage $STAGE: every check passed -> $OUT/ab_report.txt"

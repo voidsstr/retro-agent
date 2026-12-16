@@ -3,17 +3,21 @@
 
 Written 2026-12-16 for the asmglide review fixes; its author had NO hardware
 access, so the box half (preflight/post) has only run against a fake agent in
-tests/python/test_h5_glide_asm_build.py - never against .124.
+tests/python/test_h5_glide_asm_ab.py - never against .124. Second review pass
+(same day): the ICD files the round would overwrite, and the profiles' freshness.
 
-  ab_check.py commands  [--games ...]         host only: prints every agent
+  ab_check.py commands  [--games ...] [--cells FILE]
+                                              host only: prints every agent
                                               command preflight/post send (all
                                               read-only: REGREAD, EXEC `set`,
                                               DIRLIST, DOWNLOAD), so the lead
                                               sees - or runs by hand - exactly
                                               what is read; run_ab.sh prints it
                                               first
-  ab_check.py preflight --host IP --out DIR   box, read-only
-  ab_check.py post      --host IP --out DIR   box, read-only
+  ab_check.py preflight --host IP --out DIR --icd FILE [--cells FILE] [--allow-icd-restage]
+                                              box, read-only
+  ab_check.py post      --host IP --out DIR --icd FILE [--cells FILE]
+                                              box, read-only
   ab_check.py report    --out DIR --cells FILE [--maplog FILE] [--prof DIR] [--shots DIR]
                                               host only
 
@@ -40,13 +44,22 @@ preflight - exit 2 (refuse) when the A/B would not measure what it claims:
     arm would measure something else.
   * a glide3x.dll already sits beside a game exe the round runs: the C arm
     (retrogl lanes, system32 Glide) would load it instead.
+  * an ICD file the round would OVERWRITE: v56k_bench stages --icd (its
+    V56K_CLEANROOM_ICD) over each lane's ICD whenever the md5 differs - Quake
+    II/III's game-local retrogl.dll, DOOM 3's system32\\retroicd.dll, the ICD
+    of every OpenGL title on the box - and its only guard compares version
+    tags (0.1.93 r1 to r10 all say 0.1.93). --allow-icd-restage (run_ab.sh:
+    ALLOW_ICD_RESTAGE=1) makes a difference a warning, for a re-stage meant.
   It also records the size of C:\\RETRO_AGENT\\cr\\maplog.txt, so `post` keeps
-  only what this round appended.
+  only what this round appended, and (--cells) the md5 of each RETROGL_PROF
+  file already on the box, so `report --prof` can tell a profile this round
+  wrote from one an earlier attempt left there.
 post - downloads maplog.txt and keeps this round's part (maplog_ab.txt: the
   asm Glide's "cpu:" lines, one per process, name the routines it installed -
   fork commit c40e526 CPU-PATH), lists the game directories again (a staged
   glide3x.dll left behind is a finding: it would replace system32's in normal
-  play) and re-reads system32\\glide3x.dll's md5. Exit 1 on a finding.
+  play), re-reads system32\\glide3x.dll's md5 and every lane's ICD (each must
+  now be exactly --icd). Exit 1 on a finding.
 report - from the round directory, no box: every cell produced fps; every row's
   glide3x_md5 is its arm's DLL (retrogl: the deployed 0fa2da0a...; allours:
   this directory's glide3x_h5_x86.dll); every cell of a title played the same
@@ -59,7 +72,9 @@ report - from the round directory, no box: every cell produced fps; every row's
   faster than C is SUSPECT - the asm grDrawTriangle (xdrawtri.asm) and the
   3DNow! routines skip their work while the context is lost (a window that
   takes the focus mid-cell), which reads as a speed-up with nothing drawn;
-  with --prof, the two profiled cells name the routines that ran, and the
+  with --prof, the two fetched profiles must hold samples and differ from
+  what the box held before the round (preflight's profiles_before), the two
+  profiled cells name the routines that ran, and the
   share of every Glide routine that differs between the arms is listed side
   by side - the setup, the triangle arrays, strips/fans, texture downloads
   and _grLfbReadRegionOrigin (MMX in the asm arm) - so a delta can be put
@@ -109,6 +124,14 @@ KEY_3DFXVS_DEV = r"SYSTEM\CurrentControlSet\Services\3dfxvs\Device0"
 # where each lane stages its game-local glide3x.dll (v56k_bench: title.root)
 GAME_DIRS = {"quake3": r"C:\Games\Quake3-TeamArena", "quake2": r"C:\Games\Quake2Complete",
              "doom3v5": r"C:\Games\Doom3"}
+# where each lane stages the ICD (V56K_CLEANROOM_ICD) - and OVERWRITES it whenever the md5
+# differs: Quake II/III beside the exe as retrogl.dll (v56k_bench _Cleanroom.stage_icd), DOOM 3
+# as the system ICD (Doom3Cleanroom -> RTCWCleanroom.stage_icd). Its only guard,
+# guard_icd_downgrade, compares version tags, and every 0.1.93 build r1..r10 says 0.1.93.
+SYSTEM_ICD = r"C:\WINDOWS\system32\retroicd.dll"
+ICD_PATHS = {"quake3": GAME_DIRS["quake3"] + r"\retrogl.dll",
+             "quake2": GAME_DIRS["quake2"] + r"\retrogl.dll",
+             "doom3v5": SYSTEM_ICD}
 # the agent's frame status bytes (client/retro_protocol.py): REGREAD, DIRLIST
 # and EXEC answer TEXT (0), DOWNLOAD answers BINARY (1), a failure ERROR
 RESP_OK_TEXT, RESP_OK_BINARY, RESP_ERROR = 0x00, 0x01, 0xFF
@@ -139,11 +162,13 @@ def regread_cmd(hive, key):
     return f'REGREAD {hive} "{key}"'
 
 
-def box_commands(games):
+def box_commands(games, profiles=()):
     """[(what, agent command, answer kind)] in the order box_state() sends them.
     what: ("glide", hive, key) / ("device0",) / ("env", hive, key) /
-    ("agent_env",) / ("system32",) / ("dir", game) / ("maplog",);
-    kind: text, raw (status + bytes) or binary (DOWNLOAD)."""
+    ("agent_env",) / ("system32",) / ("dir", game) / ("maplog",) /
+    ("icd", game) / ("profile", path on the box);
+    kind: text, raw (status + bytes) or binary (DOWNLOAD). profiles: the
+    RETROGL_PROF paths of the cells file (profile_paths())."""
     cmds = [(("glide", hive, key), regread_cmd(hive, key), "text")
             for hive in ("HKCU", "HKLM") for key in (KEY_3DFXVS, KEY_BANSHEE)]
     cmds.append((("device0",), regread_cmd("HKLM", KEY_3DFXVS_DEV), "raw"))
@@ -152,6 +177,8 @@ def box_commands(games):
     cmds.append((("system32",), f"DOWNLOAD {SYSTEM32_GLIDE}", "binary"))
     cmds += [(("dir", g), f"DIRLIST {GAME_DIRS[g]}", "text") for g in games]
     cmds.append((("maplog",), f"DOWNLOAD {MAPLOG}", "binary"))
+    cmds += [(("icd", g), f"DOWNLOAD {ICD_PATHS[g]}", "binary") for g in games]
+    cmds += [(("profile", p), f"DOWNLOAD {p}", "binary") for p in profiles]
     return cmds
 
 
@@ -282,6 +309,72 @@ def unlisted_games(listings):
         if not isinstance(rows, list) or not rows:
             out.append(game)
     return out
+
+
+def icd_findings(on_box, want, allow_restage=False, after=False):
+    """on_box: {game: md5 of the ICD file its lane loads (ICD_PATHS), or None
+    when absent}; want: md5 of the ICD the round is given (--icd). Before the
+    round a difference is a problem - the round would silently OVERWRITE that
+    file (a game-local retrogl.dll, or for DOOM 3 the system ICD every OpenGL
+    title loads) - unless allow_restage says the re-stage is meant (then a
+    warning). After the round every file must be exactly that ICD.
+    Returns (problems, warnings)."""
+    problems, warnings = [], []
+    for g, got in sorted(on_box.items()):
+        if got == want:
+            continue
+        have = "ABSENT" if got is None else f"md5 {got}"
+        if after:
+            problems.append(f"{ICD_PATHS[g]} {have} after the round - not the ICD it was given ({want})")
+        elif allow_restage:
+            warnings.append(f"{ICD_PATHS[g]} {have}: the round will put the ICD {want} there (--allow-icd-restage)")
+        else:
+            problems.append(f"{ICD_PATHS[g]} {have} - the round would OVERWRITE it with the ICD {want} "
+                            "(v56k_bench stages whenever the md5 differs; its downgrade guard cannot tell one "
+                            "0.1.93 build from another): pass ICD= the build the box runs, or set "
+                            "ALLOW_ICD_RESTAGE=1 for a deliberate re-stage")
+    return problems, warnings
+
+
+def profile_paths(cells):
+    """{arm: RETROGL_PROF path on the box} of the profiled cells (q3_<arm>_prof)"""
+    out = {}
+    for c in cells:
+        m = re.fullmatch(r"q3_(\w+?)_prof", c[0])
+        for x in c[4]:
+            if m and str(x).startswith("RETROGL_PROF="):
+                out[m.group(1)] = str(x).split("=", 1)[1]
+    return out
+
+
+PROF_HDR = re.compile(r"samples=(\d+)\s+idle=(\d+)\s+dropped=(\d+)")    # icdprof.py _HDR
+
+
+def profile_problems(arm, raw, before_md5):
+    """One fetched RETROGL_PROF file (icdprof.py --fetch writes an EMPTY file
+    when the box has none, and exits 0): absent, empty, no fxprof header, no
+    samples, or byte-identical to the file the box held BEFORE this round (a
+    profiled cell that wrote nothing leaves an earlier attempt's profile there,
+    which would otherwise be fetched and believed)."""
+    if raw is None or not raw:
+        return [f"prof_q3_{arm}.txt is {'absent' if raw is None else 'EMPTY'} - the profiled cell "
+                "left no profile on the box"]
+    text = raw.decode("latin-1", "replace")
+    hdr = next((PROF_HDR.search(ln) for ln in text.splitlines() if ln.startswith("#") and PROF_HDR.search(ln)), None)
+    rows = 0
+    for ln in text.splitlines():
+        parts = ln.split(None, 3)
+        if not ln.startswith("#") and len(parts) == 4 and parts[1].isdigit():
+            rows += int(parts[1])
+    probs = []
+    if hdr is None:
+        probs.append(f"prof_q3_{arm}.txt has no fxprof header - not a RETROGL_PROF profile")
+    elif int(hdr.group(1)) == 0 or rows == 0:
+        probs.append(f"prof_q3_{arm}.txt has no samples (header samples={hdr.group(1)}, rows {rows})")
+    if before_md5 and hashlib.md5(raw).hexdigest() == before_md5:
+        probs.append(f"prof_q3_{arm}.txt is byte-identical to the file the box held BEFORE this round "
+                     f"({before_md5}) - the profiled cell did not write a new one; it is an earlier attempt's")
+    return probs
 
 
 def new_maplog(before_size, data):
@@ -537,10 +630,12 @@ class Box:
         return d if st == RESP_OK_BINARY else None
 
 
-async def box_state(box, games):
-    """send box_commands(games) in order -> what preflight/post decide on"""
+async def box_state(box, games, profiles=()):
+    """send box_commands(games, profiles) in order -> what preflight/post decide on"""
     reads, listings, device0, agent_env, sys32, ml = {}, {}, False, None, None, None
-    for what, cmd, kind in box_commands(games):
+    icds, profs = {}, {}
+    md5 = lambda d: hashlib.md5(d).hexdigest() if d else None
+    for what, cmd, kind in box_commands(games, profiles):
         if what[0] in ("glide", "env"):
             reads[what[1:]] = await box.text(cmd)
         elif what[0] == "device0":
@@ -553,15 +648,24 @@ async def box_state(box, games):
             listings[what[1]] = await box.text(cmd)
         elif what[0] == "maplog":
             ml = await box.download(MAPLOG)
+        elif what[0] == "icd":
+            icds[what[1]] = md5(await box.download(ICD_PATHS[what[1]]))
+        elif what[0] == "profile":
+            profs[what[1]] = md5(await box.download(what[1]))
     return {"reads": reads, "device0": device0, "agent_env": agent_env,
-            "sys32": hashlib.md5(sys32).hexdigest() if sys32 else None,
-            "listings": listings, "maplog": ml}
+            "sys32": md5(sys32), "listings": listings, "maplog": ml, "icds": icds, "profiles": profs}
+
+
+def icd_md5(path):
+    return hashlib.md5(Path(path).read_bytes()).hexdigest()
 
 
 async def preflight(a):
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
-    st = await box_state(a.box or Box(a.host), a.games)
+    want_icd = icd_md5(a.icd)
+    profiles = sorted(set(profile_paths(load_cells(a.cells)).values())) if a.cells else []
+    st = await box_state(a.box or Box(a.host), a.games, profiles)
     device0, sys32, listings, ml = st["device0"], st["sys32"], st["listings"], st["maplog"]
     problems, warnings = switch_findings(st["reads"], device0, st["agent_env"])
     if sys32 != c_md5():
@@ -570,8 +674,13 @@ async def preflight(a):
         problems.append(f"{GAME_DIRS[g]}\\glide3x.dll exists - the C arm of {g} would load it; delete it first")
     for g in unlisted_games(listings):
         warnings.append(f"DIRLIST {GAME_DIRS[g]} listed nothing (absent?) - a stray glide3x.dll there was not checked")
+    p, w = icd_findings(st["icds"], want_icd, a.allow_icd_restage)
+    problems += p
+    warnings += w
     (out / "maplog_before.size").write_text(str(len(ml) if ml else 0))
     state = {"glide_key": KEY_3DFXVS if device0 else KEY_BANSHEE, "system32_glide3x_md5": sys32,
+             "icd": str(a.icd), "icd_md5": want_icd, "icd_on_box": st["icds"],
+             "profiles_before": st["profiles"],
              "problems": problems, "warnings": warnings}
     (out / "preflight.json").write_text(json.dumps(state, indent=1))
     for w in warnings:
@@ -584,7 +693,9 @@ async def preflight(a):
 
 async def post(a):
     out = Path(a.out)
-    st = await box_state(a.box or Box(a.host), a.games)
+    want_icd = icd_md5(a.icd)
+    profiles = sorted(set(profile_paths(load_cells(a.cells)).values())) if a.cells else []
+    st = await box_state(a.box or Box(a.host), a.games, profiles)
     sys32, listings, ml = st["sys32"], st["listings"], st["maplog"]
     problems = []
     if sys32 != c_md5():
@@ -592,6 +703,10 @@ async def post(a):
     for g in staged_glides(listings):
         problems.append(f"{GAME_DIRS[g]}\\glide3x.dll left behind - it replaces system32's Glide in "
                         "normal play; delete it")
+    problems += icd_findings(st["icds"], want_icd, after=True)[0]
+    (out / "post.json").write_text(json.dumps({"system32_glide3x_md5": sys32, "icd_md5": want_icd,
+                                               "icd_on_box": st["icds"], "profiles_after": st["profiles"],
+                                               "problems": problems}, indent=1))
     f = out / "maplog_before.size"
     before = int(f.read_text()) if f.exists() else None
     part, note = new_maplog(before, ml or b"")
@@ -623,6 +738,21 @@ def report(a):
     else:
         problems.append(f"{maplog} absent - which routines the asm arm ran is unproven (run `post`)")
     if a.prof:
+        # the fetched profiles themselves first: one that is empty, sample-less or the file the
+        # box held before this round says nothing about this round, whatever its report reads
+        pre = out / "preflight.json"
+        before = json.loads(pre.read_text()).get("profiles_before") if pre.exists() else None
+        if before is None:
+            problems.append(f"{pre} has no profiles_before - whether the fetched profiles are this "
+                            "round's is unproven (run preflight with --cells)")
+        remote = profile_paths(cells)
+        for arm in ("c", "x86"):
+            if arm not in remote:
+                problems.append(f"the cells file has no q3_{arm}_prof cell with RETROGL_PROF")
+                continue
+            raw = Path(a.prof) / f"prof_q3_{arm}.txt"
+            problems += profile_problems(arm, raw.read_bytes() if raw.exists() else None,
+                                         (before or {}).get(remote[arm]))
         pc, px = Path(a.prof) / "prof_q3_c.report.txt", Path(a.prof) / "prof_q3_x86.report.txt"
         if pc.exists() and px.exists():
             lines += prof_breakdown(pc.read_text(), px.read_text())
@@ -646,8 +776,11 @@ def commands(a):
     print(f"# ab_check.py preflight/post send these to {a.host}:9898, in this order - all read-only")
     print(f"# (REGREAD, EXEC `set`, DIRLIST, DOWNLOAD). Refused: {SWITCH} set to a non-zero number in")
     print("# any of the first four keys or the two Environment keys, or in the agent's environment;")
-    print(f"# system32 glide3x.dll not md5 {c_md5()}; a glide3x.dll in a game directory.")
-    for _, cmd, _ in box_commands(a.games):
+    print(f"# system32 glide3x.dll not md5 {c_md5()}; a glide3x.dll in a game directory; an ICD")
+    print("# file the round would overwrite (not the md5 of ICD=). The profile DOWNLOADs record what the")
+    print("# box held before the round, so a profile this round did not write is never believed.")
+    profiles = sorted(set(profile_paths(load_cells(a.cells)).values())) if a.cells else []
+    for _, cmd, _ in box_commands(a.games, profiles):
         print(cmd)
     return 0
 
@@ -660,9 +793,17 @@ def main(argv=None, box=None):
         p.add_argument("--host", required=True)
         p.add_argument("--out", required=True)
         p.add_argument("--games", default="quake3,quake2,doom3v5")
+        p.add_argument("--icd", required=True,
+                       help="the ICD build the round stages (V56K_CLEANROOM_ICD): its md5 must be the "
+                            "box's copy of every lane's ICD file, before and after")
+        p.add_argument("--cells", help="the cells file: its RETROGL_PROF paths are read too")
+        if n == "preflight":
+            p.add_argument("--allow-icd-restage", action="store_true",
+                           help="a box ICD file that differs is a warning, not a refusal (a deliberate re-stage)")
     p = sub.add_parser("commands")
     p.add_argument("--host", default="192.168.1.124")
     p.add_argument("--games", default="quake3,quake2,doom3v5")
+    p.add_argument("--cells")
     p = sub.add_parser("report")
     p.add_argument("--out", required=True, help="the round directory (round.json, <cell>/results.csv)")
     p.add_argument("--cells", required=True)
@@ -678,6 +819,8 @@ def main(argv=None, box=None):
         ap.error(f"unknown game(s) {unknown}; known: {sorted(GAME_DIRS)}")
     if a.cmd == "commands":
         return commands(a)
+    if not Path(a.icd).is_file():
+        ap.error(f"--icd {a.icd}: no such file")
     a.box = box
     return asyncio.run(preflight(a) if a.cmd == "preflight" else post(a))
 

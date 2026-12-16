@@ -1,0 +1,66 @@
+# The A/B asm DLL before and after fork commit b11235b LFB-DSTALIGN (2026-12-16 16:30).
+# old: 44c63e2e = fork 7af6bd5 (git show 375ef081:voodoo-cleanroom/vcr-kmd/evidence/perf_1216/asmglide/glide3x_h5_x86.dll)
+# new: 9f294b84 = fork b11235b (this directory's glide3x_h5_x86.dll); both linked at 0x66cc0000 in the same checkout
+
+## cmp -l old new (offset 1-based, old byte, new byte; octal) - 11 bytes:
+       137 120  75
+       138 337   2
+       139  42  43
+       217 311 244
+       218 164 300
+       219  21  20
+    111872   1   4
+    111976   1   4
+    418309 120  75
+    418310 337   2
+    418311  42  43
+   137-139    COFF header TimeDateStamp (link time)
+   217-219    optional header CheckSum
+   111872     .text 0x66cdbeff: the immediate of 'test $imm32,%edi' in MMX_DSTLINE4 (1 -> 4)
+   111976     .text 0x66cdbf67: the immediate of 'test $imm32,%edi' in FPU_DSTLINE4 (1 -> 4)
+   418309-311 export directory TimeDateStamp (link time)
+
+## i686-w64-mingw32-objdump -d, both DLLs (the only code that differs):
+   -- 44c63e2e
+   66cdbef0 <__grLfbWriteRegion+0x2b0>:
+   66cdbef0:	8b 4c 24 64          	mov    0x64(%esp),%ecx
+   66cdbef4:	89 ee                	mov    %ebp,%esi
+   66cdbef6:	89 d7                	mov    %edx,%edi
+   66cdbef8:	83 f9 02             	cmp    $0x2,%ecx
+   66cdbefb:	72 33                	jb     66cdbf30 <__grLfbWriteRegion+0x2f0>
+   66cdbefd:	f7 c7 01 00 00 00    	test   $0x1,%edi
+   66cdbf58 <__grLfbWriteRegion+0x318>:
+   66cdbf58:	8b 4c 24 64          	mov    0x64(%esp),%ecx
+   66cdbf5c:	89 ee                	mov    %ebp,%esi
+   66cdbf5e:	89 d7                	mov    %edx,%edi
+   66cdbf60:	83 f9 02             	cmp    $0x2,%ecx
+   66cdbf63:	72 33                	jb     66cdbf98 <__grLfbWriteRegion+0x358>
+   66cdbf65:	f7 c7 01 00 00 00    	test   $0x1,%edi
+   -- 9f294b84
+   66cdbef0 <__grLfbWriteRegion+0x2b0>:
+   66cdbef0:	8b 4c 24 64          	mov    0x64(%esp),%ecx
+   66cdbef4:	89 ee                	mov    %ebp,%esi
+   66cdbef6:	89 d7                	mov    %edx,%edi
+   66cdbef8:	83 f9 02             	cmp    $0x2,%ecx
+   66cdbefb:	72 33                	jb     66cdbf30 <__grLfbWriteRegion+0x2f0>
+   66cdbefd:	f7 c7 04 00 00 00    	test   $0x4,%edi
+   66cdbf58 <__grLfbWriteRegion+0x318>:
+   66cdbf58:	8b 4c 24 64          	mov    0x64(%esp),%ecx
+   66cdbf5c:	89 ee                	mov    %ebp,%esi
+   66cdbf5e:	89 d7                	mov    %edx,%edi
+   66cdbf60:	83 f9 02             	cmp    $0x2,%ecx
+   66cdbf63:	72 33                	jb     66cdbf98 <__grLfbWriteRegion+0x358>
+   66cdbf65:	f7 c7 04 00 00 00    	test   $0x4,%edi
+   (__grLfbWriteRegion at 0x66cdbc40: +0x2bd is the MMX row copy's alignment test, +0x325 the x87 one)
+
+## tools/glide_dll_check.py glide3x_h5_x86.dll --same-code <old>
+    same_code vs glide3x_h5_x86_44c63e2e.dll (44c63e2ec33499a4bd7cea31e6023dbc):
+        exports_only_here: none
+        exports_only_in_ref: none
+        ordinals_differ: none
+        imports_only_here: none
+        imports_only_in_ref: none
+        image-base delta 0x00000000; header fields differing beyond link time/checksum/base: none
+        rebased, differing bytes per section: .text 2, .data 0, .rdata 0, .eh_frame 0, .bss 0, .edata 0, .idata 0, .tls 0, .reloc 0, .debug_aranges 0, .debug_info 0, .debug_abbrev 0, .debug_line 0, .debug_str 0, .debug_line_str 0, .debug_loclists 0, .debug_rnglists 0
+        DWARF bytes differing 0, not explained by the base delta 0
+RESULT: PROBLEMS
