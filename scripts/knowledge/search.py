@@ -782,3 +782,85 @@ def _make_hit(c: dict, terms, matched: set, per_hit: int, stores: dict, cfg: dic
     }
     hit["label"] = label_for(hit)
     return hit
+
+
+# ------------------------------------------------------------ knowledge_get
+
+GET_DEFAULT_CHARS = 6000
+GET_MAX_CHARS = 20000
+GET_AROUND_LINES = 20
+_AROUND_RE = re.compile(r"#L(\d+)(?:-(\d+))?$")
+
+
+def split_ref(ref) -> tuple[str, str | None]:
+    """'repo:x:a.c#L40-80' -> ('repo:x:a.c', '#L40-80'); a bare ref -> (ref, None)."""
+    ref = str(ref or "").strip()
+    m = _AROUND_RE.search(ref)
+    if m:
+        return ref[:m.start()], m.group(0)
+    return ref, None
+
+
+def join_chunks(chunks: list[dict], *, lo: int | None = None, hi: int | None = None) -> tuple[str, int | None, int | None]:
+    """The text of a doc's chunks, in order, as one item: a chunk overlapping
+    the previous one's lines loses the overlap when its text maps 1:1 onto
+    its line range (code, plain text); a changed heading is shown as a
+    `[heading]` line. lo/hi keep only chunks overlapping those lines.
+    -> (text, first line, last line)."""
+    parts: list[str] = []
+    last_end = None
+    last_heading = None
+    first = last = None
+    for c in chunks:
+        ls, le = c.get("line_start"), c.get("line_end")
+        if lo is not None and hi is not None and ls is not None and le is not None:
+            if le < lo or ls > hi:
+                continue
+        text = c.get("text") or ""
+        if (last_end is not None and ls is not None and le is not None and ls <= last_end
+                and text.count("\n") + 1 == le - ls + 1):
+            drop = last_end - ls + 1
+            text = "\n".join(text.split("\n")[drop:])
+        heading = c.get("heading")
+        if heading and heading != last_heading:
+            parts.append(f"[{heading}]")
+            last_heading = heading
+        if c.get("part") == "tool":
+            parts.append("(tool) " + text)
+        elif text:
+            parts.append(text)
+        if ls is not None:
+            first = ls if first is None else min(first, ls)
+        if le is not None:
+            last = le if last is None else max(last, le)
+            last_end = le if last_end is None else max(last_end, le)
+    return "\n".join(parts), first, last
+
+
+def render_doc(doc: dict, *, around: str | None = None, max_chars: int = GET_DEFAULT_CHARS) -> dict:
+    """What knowledge_get returns for a doc Store.doc() handed back: its
+    text <= max_chars (a `#L<a>-<b>` window gives those lines +- 20; a chat
+    turn includes its tool parts), with the generated label."""
+    lo = hi = None
+    if around:
+        m = _AROUND_RE.search(str(around))
+        if m:
+            a = int(m.group(1))
+            b = int(m.group(2) or a)
+            lo, hi = max(1, min(a, b) - GET_AROUND_LINES), max(a, b) + GET_AROUND_LINES
+    chunks = doc.get("chunks") or []
+    text, first, last = join_chunks(chunks, lo=lo, hi=hi)
+    if lo is not None and not text:
+        text, first, last = join_chunks(chunks)
+    try:
+        cap = int(max_chars or GET_DEFAULT_CHARS)
+    except (TypeError, ValueError):
+        cap = GET_DEFAULT_CHARS
+    cap = max(200, min(GET_MAX_CHARS, cap))
+    truncated = len(text) > cap
+    if truncated:
+        text = text[:cap].rstrip() + "\n[... truncated - ask for a #L<start>-<end> window]"
+    return {"ref": doc.get("ref"), "label": label_for(doc), "title": doc.get("title"),
+            "source": doc.get("source"), "corpus": doc.get("corpus"), "key": doc.get("key"),
+            "ts": doc.get("ts"), "trusted": doc.get("trusted"), "line_start": first, "line_end": last,
+            "truncated": truncated, "text": text}

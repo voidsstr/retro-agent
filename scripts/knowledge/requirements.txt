@@ -1,0 +1,6 @@
+# The knowledge service's venv (~/.retro-fleet/knowledge/venv), built by
+# setup-venv.sh. Tests run under the system python3 and need none of these
+# beyond numpy (every test uses HashEmbedder or keyword mode).
+fastembed==0.10.0
+onnxruntime==1.32.0
+numpy
