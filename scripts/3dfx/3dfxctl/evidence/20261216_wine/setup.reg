@@ -1,0 +1,14 @@
+REGEDIT4
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion\OpenGLDrivers\3dfx]
+"Dll"="retroicd"
+
+[HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\3dfxvs\Device0\glide]
+"FX_GLIDE_OSD"="fps"
+
+[HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\banshee\Device0\glide]
+"FX_GLIDE_OSD"="fps"
+
+[HKEY_CURRENT_USER\Environment]
+"RETROGL_TEXCOMPRESS"="force"
+"RETROGL_TNL_REUSE"="doom3"
