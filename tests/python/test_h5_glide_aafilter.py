@@ -58,7 +58,7 @@ at all they SKIP loudly.
 ON THE INTEGRATION (branch retro3dfx-094g, 2026-12-16: this branch merged with
 the overlay and the asm track - tests/python/h5_glide_integration.py) the
 working tree carries every track, so: deleting the AAF's marked lines AND the
-overlay's gives back the asm track's tip 7af6bd5 (its changes are not marked
+overlay's gives back the asm track's tip b11235b (its changes are not marked
 line by line); the Makefile gains every track's objects; the markers are a
 group of the build's ONE table, gcaps.h (hwcaaf.c keeps none of its own); and
 the vendored patch is checked against the branch TIP's objects, not against

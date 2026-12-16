@@ -1,9 +1,11 @@
-# tools/glide_dll_check.py --cpu-paths: every routine of the 094g x86 build that uses MMX, MMX-ext or 3DNow!
-# (plus the x87 64-bit copies). The list - routine names and instruction counts - is identical to the
-# asm track's A/B arm 44c63e2e (fork 7af6bd5; ../asmglide/cpu_paths.txt): the overlay and the AA filters
-# add no CPU-dispatched code. Compared with addresses and identity lines removed: diff empty.
+# tools/glide_dll_check.py --cpu-paths: every routine of the 094g x86 build (fork retro3dfx-094g dd7bd26)
+# that uses MMX, MMX-ext or 3DNow! (plus the x87 64-bit copies). The list - routine names and instruction
+# counts - is identical to the asm track's A/B arm 9f294b84 (fork b11235b; ../asmglide/cpu_paths.txt):
+# the overlay and the AA filters add no CPU-dispatched code. Compared with addresses and identity lines
+# removed: diff empty. (LFB-DSTALIGN changes two `test` immediates in grLfbWriteRegion, no instruction
+# class, so the counts equal the 7af6bd5 build's too - lfb_dstalign_094g.txt.)
 
-DLL vcr-kmd/evidence/perf_1216/glide094/glide3x_h5_094g_x86_d6aaea31.dll (md5 d6aaea312c1acaf7d1f11046ad560c92): 17 routine(s) with MMX/MMX-ext/3DNow!
+DLL vcr-kmd/evidence/perf_1216/glide094/glide3x_h5_094g_x86_3812581d.dll (md5 3812581d1f58a0d19521c495800bad03): 17 routine(s) with MMX/MMX-ext/3DNow!
     check_feature                            3dnow 4, mmx 3, mmxext 1
     grDisplayStats                           x87-copy 4
     grDrawTriangles_3DNow                    3dnow 31, mmx 79

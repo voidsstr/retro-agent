@@ -461,6 +461,28 @@ def test_preflight_refuses_an_aaf_value_left_in_a_glide_key(rnd):
     assert ("HKLM", r"SYSTEM\CurrentControlSet\Control\Session Manager\Environment") in keys
 
 
+def test_preflight_refuses_a_stored_overlay_or_cpu_switch_and_never_deletes_it(rnd):
+    """the 094g integration (2026-12-16): the same DLL reads FX_GLIDE_OSD* (the on-screen
+    statistics) and, in its asm build, FX_GLIDE_NO_CPU_EXTENSIONS through the hwcGetenv the
+    AA filters use - a STORED value reaches every cell of every round on no row. The same
+    reads find it; the preflight refuses it whatever its value; it is not an AAF leftover,
+    so --remove-aaf-leftovers and the disarm leave it alone."""
+    reads = {
+        ("HKLM", rnd.GLIDE_SVC_KEY): {"SSTH3_SLI_AA_CONFIGURATION": "5", "FX_GLIDE_OSD": "0"},
+        ("HKCU", rnd.GLIDE_SVC_KEY): {"fx_glide_osd_key": "145", "FX_GLIDE_AA_FILTER": "qx_sharp"},
+        ("HKCU", "Environment"): {"FX_GLIDE_NO_CPU_EXTENSIONS": "1", "FX_GLIDE_OSDX": "1"},
+        ("HKLM", r"SYSTEM\CurrentControlSet\Control\Session Manager\Environment"): rnd.AAF_KEY_ABSENT,
+        ("HKLM", "x"): None}
+    stored = rnd.stored_glide_switches(reads)
+    assert sorted(n for _, _, n, _ in stored) == ["FX_GLIDE_NO_CPU_EXTENSIONS", "FX_GLIDE_OSD", "fx_glide_osd_key"]
+    assert [n for _, _, n, _ in rnd.aaf_leftovers_from(reads)] == ["FX_GLIDE_AA_FILTER"]
+    probs = rnd.preflight_problems({}, [], [], [], stored)
+    assert len(probs) == 3 and all("is stored in" in p and "--env" in p and "never the key" in p for p in probs)
+    assert "reg delete \"HKLM\\" + rnd.GLIDE_SVC_KEY + "\" /v FX_GLIDE_OSD /f" in " ".join(probs)
+    assert rnd.preflight_problems({}, [], [], [], []) == []
+    assert set(rnd.GLIDE_SWITCHES_NOT_STORED).isdisjoint(rnd.AAF_NAMES)       # the disarm keeps its own list
+
+
 def test_an_aaf_cell_that_cannot_reach_our_glide3x_is_refused(rnd, tmp_path):
     assert rnd.aaf_cell_problem(("ut_800x16", "ut99:glide", "800x600", 16, [])), "Glide 2"
     assert rnd.aaf_cell_problem(("q3", "quake3:retrogl", "800x600", 32, [])) is None
@@ -606,7 +628,9 @@ def test_the_round_judges_every_aaf_cell_by_its_own_log_and_stops_on_a_changed_b
     # before anything is armed, and refuses on either
     assert body.index("aaf_reads = await read_aaf(a.host, class_key)") < \
         body.index('await set_dword(a.host, DIAG, "SliAA", 1)')
-    assert "probs = preflight_problems(diag, await procs(a.host), leftovers, unread)" in body
+    # (the 094g integration adds the stored overlay/CPU switches the same reads find - `stored`)
+    assert "probs = preflight_problems(diag, await procs(a.host), leftovers, unread, stored)" in body
+    assert body.index("stored = stored_glide_switches(aaf_reads)") < body.index("probs = preflight_problems(")
     # a log that could not be READ stops the round, before any verdict is made of it
     unk = loop.index('if state == "unknown":')
     assert loop.index("await probe_file(a.host, aaf_log)") < unk < loop.index("verdict = aaf_cell_verdict(")

@@ -3,8 +3,9 @@ retro3dfx-094g (2026-12-16, clean-room lane; NOT yet run on silicon):
 104fa84 (the code of .124's system32 glide3x.dll, md5 0fa2da0a) + TLS64-GUARD
 (1ac2d04 cherry-picked) + the three Glide tracks merged - retro3dfx-osd 60f2a0e
 (FX_GLIDE_OSD), retro3dfx-quincunx 1addbe8 (the AA resolve filters),
-retro3dfx-asm-104fa84 7af6bd5 (PARTIALROW-4BIT, CPU-PATH) - + the integration's
-own commits: ONE RETRO3DFX_CAPS table (gcaps.h) for the whole build. Design note
+retro3dfx-asm-104fa84 b11235b (PARTIALROW-4BIT, CPU-PATH, LFB-DSTALIGN) - + the
+integration's own commits: ONE RETRO3DFX_CAPS table (gcaps.h) for the whole
+build. Design note
 and the .124 test plan: voodoo-cleanroom/docs/research/doom3-v5/impl-glide094.md.
 Built artifacts: voodoo-cleanroom/vcr-kmd/evidence/perf_1216/glide094/.
 
@@ -17,7 +18,7 @@ This file checks what no single track can:
       commit, and the TLS64-GUARD cherry-pick is 1ac2d04's change exactly;
   (b) OFF IS THE OLD CODE, tree-wide: in every file the integration shares
       with 104fa84, deleting the OSD's and the AA filters' marked lines gives
-      the asm track's tip 7af6bd5 back byte for byte (its changes are not
+      the asm track's tip b11235b back byte for byte (its changes are not
       marked line by line); nothing outside the tracks' files changed;
   (c) ONE capability table: gcaps.h's r3dfx_caps_blob, defined in exactly one
       translation unit (gosd.c, under GCAPS_DEFINE), no other marker literal in
@@ -31,7 +32,8 @@ This file checks what no single track can:
       export table of 104fa84's build (names and ordinals), the imports of the
       tracks' own builds, nothing past SSE1 but the asm build's CPUID-guarded
       probe, and each track's code present (the asm-only parts only in the asm
-      build);
+      build) - LFB-DSTALIGN's bit-2 tests in the asm build's __grLfbWriteRegion,
+      where the b9f3343 build (before the merge of b11235b) tested bit 0;
   (f) the evidence folder's MD5SUMS, BUILT_FROM and README agree with the files.
 
 Source checks read the fork clone under voodoo-cleanroom/build/ (this
@@ -61,7 +63,9 @@ SRC, HWC, H5 = INTEG.SRC, INTEG.HWC, INTEG.H5
 GIT = shutil.which("git")
 CC = shutil.which("gcc") or shutil.which("cc")
 
-TIPS = {"retro3dfx-osd": "60f2a0e", "retro3dfx-quincunx": "1addbe8", "retro3dfx-asm-104fa84": "7af6bd5"}
+# each track's final tip (the asm track's moved 7af6bd5 -> b11235b LFB-DSTALIGN in its second
+# review; the integration merged it as dd7bd26)
+TIPS = {"retro3dfx-osd": "60f2a0e", "retro3dfx-quincunx": "1addbe8", "retro3dfx-asm-104fa84": "b11235b"}
 TLS_PICK = "1ac2d04"
 
 sys.path.insert(0, str(CR / "tools"))
@@ -410,7 +414,7 @@ def test_the_built_dlls_export_104fa84s_table_and_import_what_the_tracks_did():
     dlls = need_dlls()
     ref_c, ref_asm = ASM_EVID / "glide3x_h5.dll", ASM_EVID / "glide3x_h5_x86.dll"
     if not (ref_c.is_file() and ref_asm.is_file()):
-        pytest.skip("the asm track's evidence DLLs (104fa84 C build fc681e11, 7af6bd5 asm build 44c63e2e) are "
+        pytest.skip("the asm track's evidence DLLs (104fa84 C build fc681e11, b11235b asm build 9f294b84) are "
                     "absent - the export/import comparison was NOT run")
     pc, pa = GC._pe(ref_c), GC._pe(ref_asm)
     flat = lambda d: {f"{k}!{n}" for k, v in d.items() for n in v}
@@ -452,6 +456,55 @@ def test_every_tracks_code_is_in_the_build_it_belongs_to():
             assert s in img, (dll, s)
         for s in ASM_ONLY:
             assert (s in img) == (kind == "asm"), (dll, kind, s)
+
+
+# LFB-DSTALIGN (the asm track's b11235b, merged into the integration as dd7bd26): the `test
+# $imm,%edi` steps of __grLfbWriteRegion, in order - the 16 bpp row copies (MMX_DSTLINE2 /
+# FPU_DSTLINE2: bit 1, then bit 2) and the 32 bpp ones (MMX_DSTLINE4 / FPU_DSTLINE4: bit 2, as
+# 3dfx's MSVC and Watcom `test edi, 4`). The b9f3343 build tested bit 0 there, which a dword-
+# aligned LFB pointer never sets. The C build expands none of these macros.
+LFBW_EDI_ASM = ["2", "4", "2", "4", "4", "4"]
+LFBW_EDI_B9F3343 = ["2", "4", "2", "4", "1", "1"]
+OLD_ASM_094G = "c3f5e2a9:voodoo-cleanroom/vcr-kmd/evidence/perf_1216/glide094/glide3x_h5_094g_x86_d6aaea31.dll"
+
+
+def _lfbw_edi_tests(path):
+    """the immediates of every `test $imm,%edi` in __grLfbWriteRegion, in order"""
+    r = subprocess.run([GC.OBJDUMP, "-d", "--no-show-raw-insn", str(path)], capture_output=True, text=True,
+                       timeout=1800)
+    assert r.returncode == 0, r.stderr
+    body, on = [], False
+    for ln in r.stdout.splitlines():
+        if re.match(r"^[0-9a-f]+ <__grLfbWriteRegion>:$", ln):
+            on = True
+        elif on and not ln.strip():
+            break
+        elif on:
+            body.append(ln)
+    assert body, f"{path}: no __grLfbWriteRegion in the disassembly"
+    return re.findall(r"\btest\s+\$0x([0-9a-f]+),%edi\b", "\n".join(body))
+
+
+def test_the_asm_build_aligns_the_lfb_destination_like_b11235b():
+    seen = set()
+    for dll, kind in need_dlls():
+        md5 = hashlib.md5(dll.read_bytes()).hexdigest()
+        if md5 in seen:                     # out/ and the evidence folder hold the same files
+            continue
+        seen.add(md5)
+        assert _lfbw_edi_tests(dll) == (LFBW_EDI_ASM if kind == "asm" else []), (dll, kind)
+    # the same check on the integration's build BEFORE it merged b11235b (kept in git)
+    if GIT is None:
+        pytest.skip("git absent - the b9f3343 build was NOT checked")
+    old = subprocess.run([GIT, "-C", str(ROOT), "show", OLD_ASM_094G], capture_output=True)
+    if old.returncode != 0 or not old.stdout:
+        pytest.skip(f"{OLD_ASM_094G} unreadable here - the check was NOT shown to bite on the old build")
+    with tempfile.TemporaryDirectory() as d:
+        p = Path(d) / "glide3x_h5_094g_x86_d6aaea31.dll"
+        p.write_bytes(old.stdout)
+        assert hashlib.md5(old.stdout).hexdigest() == "d6aaea312c1acaf7d1f11046ad560c92"
+        got = _lfbw_edi_tests(p)
+        assert got == LFBW_EDI_B9F3343 and got != LFBW_EDI_ASM, got
 
 
 # ---- (g) the asm-vs-C A/B of the 094g pair: the asm track's run_ab.sh, pointed here -------------
@@ -508,8 +561,82 @@ def test_run_ab_094g_hands_the_asm_tracks_ab_this_pair(tmp_path):
     prof = [l for l in calls if "icdprof.py" in l]
     assert f"--dll glide3x.dll={c} " in prof[0] and f"--dll glide3x.dll={x} " in prof[1], prof
     assert "--cfg 5" in calls[2] and "cells_ab_quake.json" in calls[2]
-    assert (tmp_path / "out" / "ab_quake" / "STAGE_OK").is_file()
+    assert "--stop-on-cell-failure" in calls[2]             # the asm track's round stop (review 2)
     assert f"C arm system32 = {c.name}" in r.stdout
+    # STAGE_OK binds the pass to THIS pair's asm DLL (run_ab.sh's ASM_MD5 is the md5 of whatever
+    # V56K_CLEANROOM_GLIDE stages - the merge put the asm track's line after ASM_DLL's)
+    ok = (tmp_path / "out" / "ab_quake" / "STAGE_OK").read_text().splitlines()
+    assert f"asm_glide_md5={hashlib.md5(x.read_bytes()).hexdigest()}" in ok and "host=192.0.2.1" in ok, ok
+
+
+def _run_094g(tmp_path, stage, stub_text, extra_env=None, script=None):
+    tmp_path.mkdir(parents=True, exist_ok=True)
+    stub = tmp_path / "fakepy"
+    stub.write_text(stub_text)
+    stub.chmod(0o755)
+    log = tmp_path / "calls.log"
+    log.write_text("")
+    env = {k: v for k, v in __import__("os").environ.items()
+           if k not in ("SUPERVISED", "AB_C_MD5", "AB_ASM_DLL", "ASM_DLL", "C_DLL", "V56K_CLEANROOM_GLIDE",
+                        "ALLOW_ICD_RESTAGE")}
+    env.update({"PYTHON": str(stub), "FAKE_LOG": str(log), "OUTROOT": str(tmp_path / "out"),
+                "HOST": "192.0.2.1", "ICD": str(_pair()[0])})
+    env.update(extra_env or {})
+    r = subprocess.run(["bash", str(script or RUN_094G), stage], cwd=str(ROOT), env=env, capture_output=True,
+                       text=True, timeout=180)
+    return r, log.read_text().splitlines()
+
+
+def test_run_ab_094g_doom3_needs_a_quake_pass_of_this_pair(tmp_path):
+    """the first DOOM 3 run on an asm Glide may only follow a quake stage that ran the same asm
+    DLL: a pass of the asm track's own pair (9f294b84) does not unlock the 094g pair's"""
+    if shutil.which("bash") is None or shutil.which("md5sum") is None:
+        pytest.skip("bash/md5sum absent - run_ab_094g.sh NOT exercised")
+    c, x = _pair()
+    q = tmp_path / "out" / "ab_quake" / "STAGE_OK"
+    q.parent.mkdir(parents=True)
+    md5 = lambda p: hashlib.md5(Path(p).read_bytes()).hexdigest()
+    kv = {"stage": "quake", "host": "192.0.2.1", "asm_glide_md5": md5(ASM_EVID / "glide3x_h5_x86.dll"),
+          "icd": str(c), "icd_md5": md5(c), "when": "2026-12-16T00:00:00+00:00"}
+    q.write_text("".join(f"{k}={v}\n" for k, v in kv.items()))
+    r, calls = _run_094g(tmp_path, "doom3", FAKE_PY, {"SUPERVISED": "1"})
+    assert r.returncode != 0 and calls == [] and "not asm_glide_md5=" in r.stdout, r.stdout + r.stderr
+    kv["asm_glide_md5"] = md5(x)
+    q.write_text("".join(f"{k}={v}\n" for k, v in kv.items()))
+    r, calls = _run_094g(tmp_path, "doom3", FAKE_PY, {"SUPERVISED": "1"})
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert [Path(l.split()[0]).name for l in calls][:3] == ["ab_check.py", "ab_check.py", "v56k_aa_round.py"]
+    assert "cells_ab_doom3.json" in calls[2] and all(l.endswith(f"CMD5={md5(c)}") for l in calls)
+
+
+STOP_ROUND_PY = r'''#!/bin/bash
+# stub interpreter: like FAKE_PY, but the round stops after a failed cell (exit 10)
+echo "$* || GLIDE=$V56K_CLEANROOM_GLIDE ASM=$AB_ASM_DLL CMD5=$AB_C_MD5" >> "$FAKE_LOG"
+case "$1" in *v56k_aa_round.py) exit 10;; esac
+exit 0
+'''
+
+
+def test_a_stopped_094g_round_prints_a_follow_up_that_checks_the_094g_c_build(tmp_path):
+    """after a stopped round run_ab.sh prints `python3 .../ab_check.py post ...` to run by
+    hand. Run outside the wrapper, that command has no AB_C_MD5 unless it says so - and then
+    compares system32 with the deployed 0fa2da0a and reports the 094g C build there as a
+    finding. Under run_ab_094g.sh the printed command carries the C arm's md5; under the asm
+    track's own run_ab.sh it is unchanged."""
+    if shutil.which("bash") is None or shutil.which("md5sum") is None:
+        pytest.skip("bash/md5sum absent - run_ab_094g.sh NOT exercised")
+    c, _ = _pair()
+    md5c = hashlib.md5(c.read_bytes()).hexdigest()
+    r, calls = _run_094g(tmp_path / "a", "quake", STOP_ROUND_PY)
+    assert r.returncode == 10 and len(calls) == 3, r.stdout + r.stderr
+    m = re.search(r"then `([^`]*)` \(read-only\)", r.stdout)
+    assert m, r.stdout
+    assert m.group(1).startswith(f"AB_C_MD5={md5c} python3 ") and " post --host 192.0.2.1 " in m.group(1), m.group(1)
+    # the asm track's own pair: no prefix, the command exactly as its review fixed it
+    r, calls = _run_094g(tmp_path / "b", "quake", STOP_ROUND_PY, script=ASM_EVID / "run_ab.sh")
+    assert r.returncode == 10 and len(calls) == 3, r.stdout + r.stderr
+    m = re.search(r"then `([^`]*)` \(read-only\)", r.stdout)
+    assert m and m.group(1).startswith("python3 ") and "AB_C_MD5" not in m.group(1), r.stdout
 
 
 def test_run_ab_094g_refuses_a_pair_that_is_not_the_one_described(tmp_path):
@@ -613,7 +740,7 @@ def test_the_evidence_folder_names_its_files():
 def test_the_design_note_names_the_build_switches_and_plan():
     assert NOTE.is_file(), "the design note is missing"
     text = NOTE.read_text(encoding="utf-8")
-    for word in ("retro3dfx-094g", "1ac2d04", "60f2a0e", "1addbe8", "7af6bd5", "FX_GLIDE_OSD", "FX_GLIDE_OSD_KEY",
+    for word in ("retro3dfx-094g", "1ac2d04", "60f2a0e", "1addbe8", "b11235b", "FX_GLIDE_OSD", "FX_GLIDE_OSD_KEY",
                  "FX_GLIDE_OSD_POS", "FX_GLIDE_AA_FILTER", "FX_GLIDE_AA_LOD_BIAS", "FX_GLIDE_AA8_ROOKS",
                  "FX_GLIDE_NO_CPU_EXTENSIONS", "RETRO_GLIDE_MAPLOG", "AaFilter", "qx_sharp", "qx_smooth",
                  "v56k_aa_round.py", "v56k_shots.py", "run_ab.sh", "safe-reboot.py", "0fa2da0a",

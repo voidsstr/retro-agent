@@ -50,8 +50,9 @@ or git cannot show 104fa84.
 ON THE INTEGRATION (branch retro3dfx-094g, 2026-12-16: this branch merged with
 the AA filters and the asm track - tests/python/h5_glide_integration.py) the
 same rules hold with one reference changed: deleting the OSD's marked lines AND
-the AA filters' gives back the asm track's tip 7af6bd5 (104fa84 + TLS64-GUARD +
-PARTIALROW-4BIT + CPU-PATH, none of it marked line by line), the Makefile gains
+the AA filters' gives back the asm track's tip b11235b (104fa84 + TLS64-GUARD +
+PARTIALROW-4BIT + CPU-PATH + LFB-DSTALIGN, none of it marked line by line), the
+Makefile gains
 every track's objects, and gcaps.h is the build's ONE table: its header, the
 overlay's group in order, then the other tracks' groups (checked with their own
 parsers by test_h5_glide_094g.py / native/test_h5_glide_094g.c).

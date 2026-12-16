@@ -2,9 +2,9 @@
 retro3dfx-094g (2026-12-16, clean-room lane): 104fa84 (the Glide .124 runs,
 system32 md5 0fa2da0a) + TLS64-GUARD (1ac2d04 cherry-picked) + the three
 Glide tracks merged - retro3dfx-osd (FX_GLIDE_OSD), retro3dfx-quincunx (the AA
-resolve filters) and retro3dfx-asm-104fa84 (PARTIALROW-4BIT, CPU-PATH; it
-carries the same TLS64-GUARD) - + one commit of its own: ONE RETRO3DFX_CAPS
-table (gcaps.h) for the whole build. Design note:
+resolve filters) and retro3dfx-asm-104fa84 (PARTIALROW-4BIT, CPU-PATH,
+LFB-DSTALIGN; it carries the same TLS64-GUARD) - + one commit of its own: ONE
+RETRO3DFX_CAPS table (gcaps.h) for the whole build. Design note:
 voodoo-cleanroom/docs/research/doom3-v5/impl-glide094.md.
 
 Not a test module: the per-track tests (test_h5_glide_osd.py,
@@ -15,18 +15,20 @@ Each track proves OFF IS THE OLD CODE on its own branch: deleting the lines it
 marks gives 104fa84's file back byte for byte. On the integration one track's
 marked lines are not the whole difference - the others' are there too - so the
 reference changes, not the rule: deleting EVERY per-line-marked track's lines
-(OSD, AAF) gives back the asm track's tip 7af6bd5, the one track whose changes
-are not marked line by line (TLS64-GUARD, PARTIALROW-4BIT r1+r2, CPU-PATH -
-104fa84 plus exactly those). Measured on the merge: true for every file the
-OSD and AAF tracks edit.
+(OSD, AAF) gives back the asm track's tip b11235b, the one track whose changes
+are not marked line by line (TLS64-GUARD, PARTIALROW-4BIT r1+r2, CPU-PATH,
+LFB-DSTALIGN - 104fa84 plus exactly those). Measured on the merge: true for
+every file the OSD and AAF tracks edit. (The tip was 7af6bd5 until the asm
+track's second review added b11235b LFB-DSTALIGN, merged into the integration
+as dd7bd26; glfb.c is touched by no other track.)
 """
 import subprocess
 from pathlib import Path
 
 INTEGRATION_BRANCH = "retro3dfx-094g"
 BASE = "104fa84"
-# retro3dfx-asm-104fa84: 104fa84 + TLS64-GUARD + PARTIALROW-4BIT (+ r2) + CPU-PATH
-UNMARKED_TIP = "7af6bd5"
+# retro3dfx-asm-104fa84: 104fa84 + TLS64-GUARD + PARTIALROW-4BIT (+ r2) + CPU-PATH + LFB-DSTALIGN
+UNMARKED_TIP = "b11235b"
 
 H5 = "glide3x/h5"
 SRC = f"{H5}/glide3/src"
@@ -49,7 +51,8 @@ TRACK_FILES = {
     "aaf": {f"{SRC}/{n}" for n in ("gpci.c", "gsst.c", "gglide.c", "gtex.c", "distate.c", "fxglide.h",
                                    "Makefile.mingw", "gaaf.c")}
            | {f"{HWC}/{n}" for n in ("minihwc.c", "hwcaaf.c", "hwcaaf.h", "h5aafilter.h")},
-    "asm": {f"{SRC}/{n}" for n in ("diglide.c", "gthread.c", "gpci.c", "gtexdl.c", "h5partialrow.h")}
+    "asm": {f"{SRC}/{n}" for n in ("diglide.c", "gthread.c", "gpci.c", "gtexdl.c", "h5partialrow.h",
+                                   "glfb.c")}
            | {f"{HWC}/{n}" for n in ("minihwc.c", "minihwc.h")},
 }
 # the files only the integration's own commit touches (the one capability table)

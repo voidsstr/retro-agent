@@ -1,0 +1,43 @@
+# The 094g pair before and after the integration merged the asm track's b11235b LFB-DSTALIGN (2026-12-16).
+# old: fork b9f3343 - glide3x_h5_094g_c_56e37cb1.dll, glide3x_h5_094g_x86_d6aaea31.dll
+#      (git show c3f5e2a9:voodoo-cleanroom/vcr-kmd/evidence/perf_1216/glide094/<name>)
+# new: fork dd7bd26 = b9f3343 + merge of b11235b - this directory's glide3x_h5_094g_c_7a2f2f69.dll and
+#      glide3x_h5_094g_x86_3812581d.dll. Both built by build-stack.sh --h5-only at the same output path
+#      (--enable-auto-image-base hashes it: base 0x6e440000 in all four).
+#
+# C variant: the C build never expands MMX_DSTLINE4/FPU_DSTLINE4, so it is the same code - every section 0.
+    same_code vs glide3x_h5_094g_c_56e37cb1.dll (56e37cb1ab868309a01b2a5ed1ba109d):
+        exports_only_here: none
+        exports_only_in_ref: none
+        ordinals_differ: none
+        imports_only_here: none
+        imports_only_in_ref: none
+        image-base delta 0x00000000; header fields differing beyond link time/checksum/base: none
+        rebased, differing bytes per section: .text 0, .data 0, .rdata 0, .eh_frame 0, .bss 0, .edata 0, .idata 0, .tls 0, .reloc 0, .debug_aranges 0, .debug_info 0, .debug_abbrev 0, .debug_line 0, .debug_str 0, .debug_line_str 0, .debug_loclists 0, .debug_rnglists 0
+        DWARF bytes differing 0, not explained by the base delta 0
+RESULT: OK
+
+# x86 variant: two .text bytes, the two `test` immediates of grLfbWriteRegion's 32 bpp row copy
+# (`testl $1, %%edi` -> `testl $4, %%edi` in the GCC MMX_DSTLINE4 and FPU_DSTLINE4); every other section 0.
+    same_code vs glide3x_h5_094g_x86_d6aaea31.dll (d6aaea312c1acaf7d1f11046ad560c92):
+        exports_only_here: none
+        exports_only_in_ref: none
+        ordinals_differ: none
+        imports_only_here: none
+        imports_only_in_ref: none
+        image-base delta 0x00000000; header fields differing beyond link time/checksum/base: none
+        rebased, differing bytes per section: .text 2, .data 0, .rdata 0, .eh_frame 0, .bss 0, .edata 0, .idata 0, .tls 0, .reloc 0, .debug_aranges 0, .debug_info 0, .debug_abbrev 0, .debug_line 0, .debug_str 0, .debug_line_str 0, .debug_loclists 0, .debug_rnglists 0
+        DWARF bytes differing 0, not explained by the base delta 0
+RESULT: PROBLEMS
+# (RESULT: PROBLEMS only because --same-code proves a link of the SAME objects, and glfb.o changed.)
+
+## i686-w64-mingw32-objdump -d __grLfbWriteRegion, old vs new, addresses stripped (diff):
+202c202
+< 	test   $0x1,%edi
+---
+> 	test   $0x4,%edi
+238c238
+< 	test   $0x1,%edi
+---
+> 	test   $0x4,%edi
+## count in __grLfbWriteRegion: old test $0x1,%edi 2, test $0x4,%edi 2; new test $0x1,%edi 0, test $0x4,%edi 4

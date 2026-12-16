@@ -22,6 +22,15 @@ cell - against a stub v56k_bench.py in a temporary directory (the round's HERE),
 with every agent call replaced: alive/read_diag/procs/glide_class_key/save_ring
 answer from the test, and cmd/text/reboot RAISE, so nothing can reach a box
 (the host is TEST-NET 192.0.2.1 besides).
+
+On the 094g integration (worktree-glide094, 2026-12-16) the round also carries
+the Quincunx track's --aaf work: its preflight reads every key a FX_GLIDE_AA_*
+value - or a stored FX_GLIDE_OSD* / FX_GLIDE_NO_CPU_EXTENSIONS - could hide in
+(read_aaf, through `text`, which raises here: every key would read UNREADABLE
+and the preflight would refuse), and amain reads --attended / --filter-proven /
+--no-trace / --remove-aaf-leftovers. So read_aaf answers from the test too - a
+clean box, every key "Cannot open key", unless a test plants a value - and the
+namespace carries those four, off.
 """
 import asyncio
 import importlib.util
@@ -98,11 +107,17 @@ def rnd(tmp_path, monkeypatch):
     def no_reboot(*a, **k):
         raise AssertionError("the test reached for safe-reboot")
 
+    planted = {}                    # {(root, path): {name: data}} - a test may plant a stored value
+
+    async def read_aaf(ip, class_key):
+        keys = R.AAF_KEYS + (("HKLM", class_key),)
+        return {k: dict(planted[k]) if k in planted else R.AAF_KEY_ABSENT for k in keys}
+
     for n, f in (("alive", alive), ("read_diag", read_diag), ("procs", procs),
-                 ("glide_class_key", class_key), ("save_ring", save_ring),
+                 ("glide_class_key", class_key), ("save_ring", save_ring), ("read_aaf", read_aaf),
                  ("cmd", no_network), ("text", no_network), ("reboot", no_reboot)):
         monkeypatch.setattr(R, n, f)
-    R._t_stub, R._t_calls = stub, calls
+    R._t_stub, R._t_calls, R._t_planted = stub, calls, planted
     return R
 
 
@@ -113,7 +128,8 @@ def _round(R, tmp_path, plan, stop_on_cell_failure=False, cell_timeout=600):
     a = types.SimpleNamespace(outdir=str(out), cfg=5, cells_file=str(CELLS_AB), only=[], host="192.0.2.1",
                               dry_run=False, no_reboot=True, settle=0, cell_timeout=cell_timeout,
                               no_shots=True, shots_games=None, shots_env=[], shots_res=None,
-                              stop_on_cell_failure=stop_on_cell_failure)
+                              stop_on_cell_failure=stop_on_cell_failure,
+                              attended=False, filter_proven=False, no_trace=False, remove_aaf_leftovers=False)
     rc = asyncio.run(R.amain(a))
     launched = (R._t_stub / "launched.log").read_text().split()
     rec = json.loads((out / "round.json").read_text())
@@ -174,6 +190,29 @@ def test_a_clean_round_runs_every_cell(rnd, tmp_path):
     rc, launched, rec = _round(rnd, tmp_path, {}, stop_on_cell_failure=True)
     assert rc == 0 and launched == _names() and rec["stopped"] is None
     assert all(c["fps"] == 100.0 and c["bench_rc"] == 0 for c in rec["cells"])
+    assert rec["glide_switches_stored_before"] == []
+
+
+@pytest.mark.parametrize("root,path,name,data", [
+    ("HKLM", None, "FX_GLIDE_OSD", "fps"),                            # the overlay in every cell
+    ("HKCU", "Environment", "fx_glide_no_cpu_extensions", "1"),       # the asm arm's 3DNow! off
+    ("HKCU", None, "FX_GLIDE_OSD_POS", "br"),
+])
+def test_a_stored_glide_switch_stops_the_round_at_its_preflight(rnd, tmp_path, root, path, name, data):
+    """the 094g integration (2026-12-16): one DLL reads the overlay's switches and the asm
+    build's CPU dispatch beside the AA filters', through the same hwcGetenv - a STORED value
+    of any reaches every cell of the round on no row (the A/B's C arm would draw the panel,
+    the old DLL would not; the asm arm would run without 3DNow!). The preflight refuses it,
+    nothing is armed and NO cell launches; the round never deletes it."""
+    key = (root, path or rnd.GLIDE_SVC_KEY)
+    rnd._t_planted[key] = {name: data, "SSTH3_SLI_AA_CONFIGURATION": "5"}
+    rc, launched, rec = _round(rnd, tmp_path, {}, stop_on_cell_failure=True)
+    assert rc == 4 and launched == [], (rc, launched)
+    assert rec["stopped"].startswith("preflight: ") and f"{name}={data!r} is stored in {key[0]}\\{key[1]}" \
+        in rec["stopped"], rec["stopped"]
+    assert rec["glide_switches_stored_before"] == [f"{key[0]}\\{key[1]}:{name}={data}"]
+    assert "arm" not in rec and rec["cells"] == []
+    assert rnd._t_planted[key][name] == data                          # refused, never deleted
 
 
 def test_the_plain_x86_cells_run_last(rnd, tmp_path):

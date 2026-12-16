@@ -1,10 +1,11 @@
-# tools/glide_dll_check.py over the 094g pair (2026-12-16), against the asm track's evidence builds:
+# tools/glide_dll_check.py over the 094g pair (2026-12-16, fork retro3dfx-094g dd7bd26), against the
+# asm track's evidence builds:
 #   C   vs vcr-kmd/evidence/perf_1216/asmglide/glide3x_h5.dll     (fc681e11 = fork 104fa84, the code of .124's system32 0fa2da0a)
-#   x86 vs vcr-kmd/evidence/perf_1216/asmglide/glide3x_h5_x86.dll (44c63e2e = fork 7af6bd5, the asm track's A/B arm)
+#   x86 vs vcr-kmd/evidence/perf_1216/asmglide/glide3x_h5_x86.dll (9f294b84 = fork b11235b, the asm track's A/B arm)
 #   x86 vs fc681e11 too: the export table is 104fa84's; the three extra imports are the CPUID probe's
 
-DLL vcr-kmd/evidence/perf_1216/glide094/glide3x_h5_094g_c_56e37cb1.dll
-    md5 56e37cb1ab868309a01b2a5ed1ba109d  1096413 B  base 0x6e440000  linked 2026-12-16 20:09:40 UTC  checksum 0x0010bb1c  subsystem 4.0
+DLL vcr-kmd/evidence/perf_1216/glide094/glide3x_h5_094g_c_7a2f2f69.dll
+    md5 7a2f2f69ec715b43659cef99552f0adc  1096413 B  base 0x6e440000  linked 2026-12-16 22:11:47 UTC  checksum 0x0010f45a  subsystem 4.0
     sections: .text 0x54a70, .data 0x710, .rdata 0x128a0, .eh_frame 0x858c, .bss 0x1099b4, .edata 0x2b1c, .idata 0xb8c, .tls 0x8, .reloc 0x3494, .debug_aranges 0x690, .debug_info 0x2a16f, .debug_abbrev 0x53fe, .debug_line 0x1000f, .debug_str 0x362, .debug_line_str 0x30cd, .debug_loclists 0x1347b, .debug_rnglists 0xc38
     exports 392; imports advapi32.dll 3, ddraw.dll 1, gdi32.dll 4, kernel32.dll 29, msvcrt.dll 54, user32.dll 14
     XP SP3 imports: all present
@@ -19,8 +20,8 @@ DLL vcr-kmd/evidence/perf_1216/glide094/glide3x_h5_094g_c_56e37cb1.dll
         imports_only_in_ref: none
 RESULT: OK
 
-DLL vcr-kmd/evidence/perf_1216/glide094/glide3x_h5_094g_x86_d6aaea31.dll
-    md5 d6aaea312c1acaf7d1f11046ad560c92  1160104 B  base 0x6e440000  linked 2026-12-16 20:09:50 UTC  checksum 0x0011f75d  subsystem 4.0
+DLL vcr-kmd/evidence/perf_1216/glide094/glide3x_h5_094g_x86_3812581d.dll
+    md5 3812581d1f58a0d19521c495800bad03  1160104 B  base 0x6e440000  linked 2026-12-16 22:11:56 UTC  checksum 0x00123699  subsystem 4.0
     sections: .text 0x590f0, .data 0x910, .rdata 0x12ba0, .eh_frame 0x8480, .bss 0x109a54, .edata 0x2b1c, .idata 0xbd0, .tls 0x8, .reloc 0x36e4, .debug_aranges 0x690, .debug_info 0x2a16f, .debug_abbrev 0x53fe, .debug_line 0x1000f, .debug_str 0x362, .debug_line_str 0x30cd, .debug_loclists 0x1347b, .debug_rnglists 0xc38
     exports 392; imports advapi32.dll 3, ddraw.dll 1, gdi32.dll 4, kernel32.dll 29, msvcrt.dll 57, user32.dll 14
     XP SP3 imports: all present
@@ -29,7 +30,7 @@ DLL vcr-kmd/evidence/perf_1216/glide094/glide3x_h5_094g_x86_d6aaea31.dll
     SSE2-or-later: 1 (0 outside the CPUID probe)
         _check_feature 0x6e4414a0 xorpd %xmm0,%xmm0
     rep bsf (objdump 'tzcnt') in: ___d2b_D2A, ___strtodg, ___trailz_D2A
-    same_exports vs vcr-kmd/evidence/perf_1216/asmglide/glide3x_h5_x86.dll (44c63e2ec33499a4bd7cea31e6023dbc):
+    same_exports vs vcr-kmd/evidence/perf_1216/asmglide/glide3x_h5_x86.dll (9f294b842689ca6cb54c1d2fa2fd3bf7):
         exports_only_here: none
         exports_only_in_ref: none
         ordinals_differ: none

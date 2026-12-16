@@ -65,6 +65,12 @@ voodoo-cleanroom/docs/research/doom3-v5/impl-quincunx.md). Review 2026-12-16:
     disarm's read-back not "ok"; a log that could not be read stops the round
     (it is not "the Glide never ran"); a deletion is proven by the agent saying
     the file is gone.
+  - the same keys may not hold a STORED value of our Glide's other switches
+    (GLIDE_SWITCHES_NOT_STORED: FX_GLIDE_OSD, _OSD_KEY, _OSD_POS - the on-screen
+    statistics - and FX_GLIDE_NO_CPU_EXTENSIONS - the asm build's CPU dispatch;
+    2026-12-16, the 094g integration, the first DLL that reads them beside the
+    filters'): every cell would carry it on no row, so the preflight refuses
+    it. This tool never deletes one - a cell passes them with --env.
 
 Usage:
     python3 v56k_aa_round.py --host 192.168.1.124 --cfg 7 --outdir <repo dir>
@@ -160,6 +166,16 @@ AAF_KEYS = (
     ("HKCU", r"Environment"),
     ("HKLM", r"SYSTEM\CurrentControlSet\Control\Session Manager\Environment"),
 )
+# Our Glide's OTHER switches, read through the same hwcGetenv and so from the same keys
+# (2026-12-16, the 094g integration - one DLL with the overlay, the AA filters and, in its asm
+# build, the CPU dispatch): a STORED value reaches every Glide program a round launches, on no
+# row - FX_GLIDE_OSD* draws the on-screen statistics in every non-AA cell (1-3 % and its pixels
+# in every capture; refused under AA), FX_GLIDE_NO_CPU_EXTENSIONS turns an asm Glide's
+# 3DNow!/MMX off. The preflight refuses one like an AAF leftover, whatever its value, and never
+# deletes it (--remove-aaf-leftovers is the filters' own): a cell passes these with --env, as
+# vcr-kmd/evidence/perf_1216/glide094/cells_094g_osd.json does.
+GLIDE_SWITCHES_NOT_STORED = ("FX_GLIDE_OSD", "FX_GLIDE_OSD_KEY", "FX_GLIDE_OSD_POS",
+                             "FX_GLIDE_NO_CPU_EXTENSIONS")
 # The resolve filter needs our h5 glide3x. Glide 2 lanes (UT/Unreal/Deus Ex
 # GlideDrv: glide2x.dll) never reach it; an :allours lane stages
 # V56K_CLEANROOM_GLIDE beside the game, which shadows system32.
@@ -286,10 +302,11 @@ def as_int(v, default=0):
         return default
 
 
-def preflight_problems(diag, procs, aaf_leftovers=None, aaf_unreadable=None):
+def preflight_problems(diag, procs, aaf_leftovers=None, aaf_unreadable=None, stored_switches=None):
     """Why the box is not in a state to start an AA round, as a list.
     aaf_unreadable: keys an AAF value could hide in whose read FAILED - not
-    "no leftovers", a key nobody looked into."""
+    "no leftovers", a key nobody looked into. stored_switches: the
+    GLIDE_SWITCHES_NOT_STORED values those keys hold (stored_glide_switches)."""
     out = []
     running = sorted({p for p in procs if p.lower() in GLIDE_APPS})
     if running:
@@ -308,6 +325,11 @@ def preflight_problems(diag, procs, aaf_leftovers=None, aaf_unreadable=None):
         out.append(f"{root}\\{path} could not be read ({AAF_READ_TRIES} tries; the agent did not answer "
                    f"with the key or with its own 'Cannot open key'): a FX_GLIDE_AA_* value there would "
                    f"apply to every AA open on this box, unseen - not a clean key, an unread one")
+    for root, path, name, data in stored_switches or ():
+        out.append(f"{name}={data!r} is stored in {root}\\{path}: every Glide program this round launches "
+                   f"reads it (hwcGetenv: the environment, HKCU, HKLM) and it is on no row. Pass it in a "
+                   f"cell's own environment (--env) instead; delete it with: EXEC reg delete \"{root}\\{path}\" "
+                   f"/v {name} /f - a VALUE, never the key")
     return out
 
 
@@ -437,6 +459,20 @@ def aaf_leftovers_from(reads):
             continue
         for name, data in vals.items():
             if str(name).upper() in AAF_NAMES:
+                out.append((root, path, name, data))
+    return out
+
+
+def stored_glide_switches(reads):
+    """the same reads -> [(root, path, name, data)] of every GLIDE_SWITCHES_NOT_STORED
+    value a key holds (case does not count). An absent key holds nothing; an
+    unreadable one (None) is aaf_unreadable's - it refuses the preflight anyway."""
+    out = []
+    for (root, path), vals in reads.items():
+        if not isinstance(vals, dict):
+            continue
+        for name, data in vals.items():
+            if str(name).upper() in GLIDE_SWITCHES_NOT_STORED:
                 out.append((root, path, name, data))
     return out
 
@@ -758,12 +794,14 @@ async def amain(a):
     unread = aaf_unreadable(aaf_reads)
     rec["aaf_leftovers_before"] = [f"{r}\\{p}:{n}={d}" for r, p, n, d in leftovers]
     rec["aaf_unreadable_before"] = [f"{r}\\{p}" for r, p in unread]
+    stored = stored_glide_switches(aaf_reads)
+    rec["glide_switches_stored_before"] = [f"{r}\\{p}:{n}={d}" for r, p, n, d in stored]
     if leftovers and a.remove_aaf_leftovers:
         removed, leftovers, unread = await remove_aaf(a.host, class_key)
         log(f"  removed {len(removed)} AAF leftover value(s): {rec['aaf_leftovers_before']}"
             f"{'' if not leftovers else ' - SOME STAYED'}"
             f"{'' if not unread else ' - SOME KEYS COULD NOT BE READ BACK'}")
-    probs = preflight_problems(diag, await procs(a.host), leftovers, unread)
+    probs = preflight_problems(diag, await procs(a.host), leftovers, unread, stored)
     if probs:
         rec["stopped"] = "preflight: " + "; ".join(probs)
         save_rec()

@@ -78,6 +78,10 @@ export V56K_CLEANROOM_ICD=$ICD V56K_CLEANROOM_GLIDE=$ASM_DLL AB_ASM_DLL=$ASM_DLL
 ICD_MD5=$(md5sum < "$ICD" | cut -c1-32)
 ASM_MD5=$(md5sum < "$V56K_CLEANROOM_GLIDE" | cut -c1-32)     # the asm DLL the allours lanes stage
 RESTAGE=(); [ "${ALLOW_ICD_RESTAGE:-}" = 1 ] && RESTAGE=(--allow-icd-restage)
+# the follow-up printed after a stopped round is run BY HAND, outside this script: it must carry
+# the C arm's md5 when one was given, or ab_check.py post compares system32 with the deployed
+# 0fa2da0a and reports the 094g pair's C build there as a finding (2026-12-16, glide094)
+POSTENV=""; [ -n "${AB_C_MD5:-}" ] && POSTENV="AB_C_MD5=$AB_C_MD5 "
 
 stop(){ echo "!!! $1 - STOPPING (nothing more is run on $HOST)"; exit "${2:-1}"; }
 stage_ok(){ printf 'stage=%s\nhost=%s\nasm_glide_md5=%s\nicd=%s\nicd_md5=%s\nwhen=%s\n' \
@@ -114,7 +118,7 @@ rc=0
 "$PY" scripts/benchmarks/v56k_aa_round.py --host "$HOST" --cfg 5 --no-shots --cell-timeout 2400 \
   --stop-on-cell-failure --cells-file "$CELLS" --outdir "$OUT" > "$OUT/round.log" 2>&1 || rc=$?
 grep -h -E "\] +\[[0-9]+/[0-9]+\]|round done|!!!|PREFLIGHT" "$OUT/round.log" || true
-[ "$rc" = 0 ] || stop "v56k_aa_round.py exit $rc (see $OUT/round.log). Safe-reboot $HOST before anything else; then \`python3 $D/ab_check.py post --host $HOST --out $OUT --games $GAMES --cells $CELLS --icd $ICD\` (read-only) lists a glide3x.dll a stopped cell left beside a game exe - delete it, or the next preflight refuses" "$rc"
+[ "$rc" = 0 ] || stop "v56k_aa_round.py exit $rc (see $OUT/round.log). Safe-reboot $HOST before anything else; then \`${POSTENV}python3 $D/ab_check.py post --host $HOST --out $OUT --games $GAMES --cells $CELLS --icd $ICD\` (read-only) lists a glide3x.dll a stopped cell left beside a game exe - delete it, or the next preflight refuses" "$rc"
 
 "$PY" "$D/ab_check.py" post --host "$HOST" --out "$OUT" --games "$GAMES" --cells "$CELLS" --icd "$ICD" \
   || stop "ab_check.py post found a problem (exit $?)"
