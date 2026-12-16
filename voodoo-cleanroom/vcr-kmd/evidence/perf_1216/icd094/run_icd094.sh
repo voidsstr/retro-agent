@@ -3,15 +3,19 @@
 # retro3dfx-094-palette + retro3dfx-094-cube on 0.1.93 r10 26d6ee5, head 43b2e84, built be8b587e) on
 # .124 - NOT RUN by the agent that wrote it (no hardware access); the lead runs it.
 # The plan, what each arm is for and the pass criteria: voodoo-cleanroom/docs/research/doom3-v5/impl-icd094.md
-# section 6. Order (the lead's proven one, perf_1216/d3palspeed/run_d3pal.sh with its review fixes):
+# section 6. Order (the lead's proven one, perf_1216/d3palspeed/run_d3pal.sh with its review fixes),
+# with RETROGL_CUBEMAP=face - the one new RENDERING path never run on silicon - last, so a face-mode
+# failure can cost only the face data:
 #   round A - this ICD as the system ICD, one clean boot (the round reboots first): DOOM 3 A-B-A-B
-#             RETROGL_DOT3PAL fast / 0 at 640x480, RETROGL_CUBEMAP=face, RETROGL_DOT3=skip, the default
-#             normal maps, nodl (a measurement: a WRONG picture on purpose), 1024x768 fast / 0 / face,
-#             Quake III (neutral);
+#             RETROGL_DOT3PAL fast / 0 at 640x480, RETROGL_DOT3=skip, the default normal maps, nodl (a
+#             measurement: a WRONG picture on purpose), 1024x768 fast / 0, Quake III (neutral);
 #   round B - the r10 release in the same boot (V56K_ALLOW_ICD_DOWNGRADE=1: 0.1.93 is older than the
 #             0.1.94 round A leaves, and v56k_bench.py refuses a downgrade otherwise);
-#   captures - d3shots_093.py, frames 300/900/1500, one per arm, each keeping C:\retrogl.log (the bench
-#             deletes that log before every cell, so the rounds keep none of the ICD's totals);
+#   captures - d3shots_093.py, frames 300/900/1500, one per arm (def, pal0, skip, reuse, nodl), each
+#             keeping C:\retrogl.log (the bench deletes that log before every cell, so the rounds keep
+#             none of the ICD's totals);
+#   face    - the face capture, then round C on this ICD in the same boot: face A-B-A-B against the
+#             defaults at 640x480, and A-B at 1024x768;
 #   then the release (r10, def82204) staged as the system ICD again and read back.
 # Every DOOM 3 arm of round A states RETROGL_DOT3PAL and RETROGL_TNL_REUSE (v56k_bench.py's ICD_ENV_PINS
 # does not carry these two 0.1.94 switches, so a value left in HKCU\Environment would otherwise ride in).
@@ -46,16 +50,23 @@ V56K_ALLOW_ICD_DOWNGRADE=1 V56K_CLEANROOM_ICD=$R10 \
 B="--cvar image_useNormalCompression=1"
 for arm in "def|$B --env RETROGL_DOT3PAL=fast --env RETROGL_TNL_REUSE=0" \
            "pal0|$B --env RETROGL_DOT3PAL=0 --env RETROGL_TNL_REUSE=0" \
-           "face|$B --env RETROGL_CUBEMAP=face --env RETROGL_DOT3PAL=fast --env RETROGL_TNL_REUSE=0" \
            "skip|$B --env RETROGL_DOT3=skip --env RETROGL_DOT3PAL=fast --env RETROGL_TNL_REUSE=0" \
            "reuse|$B --env RETROGL_TNL_REUSE=doom3 --env RETROGL_DOT3PAL=fast" \
-           "nodl|$B --env RETROGL_DOT3PAL=nodl --env RETROGL_TNL_REUSE=0"; do
+           "nodl|$B --env RETROGL_DOT3PAL=nodl --env RETROGL_TNL_REUSE=0" \
+           "face|$B --env RETROGL_CUBEMAP=face --env RETROGL_DOT3PAL=fast --env RETROGL_TNL_REUSE=0"; do
   tag=icd094_${arm%%|*}
   # shellcheck disable=SC2086
   python3 $S/d3shots_093.py --tag $tag --icd "$DLL" ${arm#*|} >> $D/shots.log 2>&1 \
     || echo "!!! capture $tag failed rc=$?" >> $D/shots.log
 done
 mkdir -p $D/shots && mv $S/shots/icd094_* $D/shots/ 2>/dev/null
+
+# round C: RETROGL_CUBEMAP=face against the defaults, this ICD again (an upgrade over what the captures
+# put back), same boot
+V56K_CLEANROOM_ICD=$DLL \
+  python3 scripts/benchmarks/v56k_aa_round.py --host 192.168.1.124 --cfg 5 --no-reboot --no-shots \
+  --cell-timeout 2400 --cells-file $D/cells_icd094_face.json --outdir $D/round_face_cfg5 \
+  > $D/round_face_cfg5.log 2>&1 || echo "!!! round C (face) failed rc=$?"
 
 # leave the release ICD (0.1.93 r10, def82204) as the system ICD, read back
 python3 - >> $D/shots.log 2>&1 <<'PY'
@@ -74,9 +85,9 @@ async def m():
 asyncio.run(m())
 PY
 
-grep -h -E "\] +\[[0-9]+/[0-9]+\]|round done|!!!" $D/round_cfg5.log $D/round_r10ref_cfg5.log
+grep -h -E "\] +\[[0-9]+/[0-9]+\]|round done|!!!" $D/round_cfg5.log $D/round_r10ref_cfg5.log $D/round_face_cfg5.log
 cat $D/shots.log
 # the ICD's own account of each capture run (creation lines, caps, every totals line - whole lines),
-# one block per DOOM 3 process: def, pal0, face, skip, reuse, nodl
-[ -f $D/shots/icd094_nodl_retrogl.log ] && python3 $S/split_retrogl.py $D/shots/icd094_nodl_retrogl.log \
+# one block per DOOM 3 process: def, pal0, skip, reuse, nodl, face (the last capture's download holds them all)
+[ -f $D/shots/icd094_face_retrogl.log ] && python3 $S/split_retrogl.py $D/shots/icd094_face_retrogl.log \
   > $D/shots/icd094_totals.txt && grep -c '^== process' $D/shots/icd094_totals.txt

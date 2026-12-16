@@ -163,15 +163,18 @@ are the same set as r10's (no new warning; no `-Wformat`).
 ## 6. The `.124` test plan (the lead)
 
 Everything is in `vcr-kmd/evidence/perf_1216/icd094/`: `run_icd094.sh` (checks both DLL md5s first),
-`cells_icd094.json` (round A, 14 cells), `cells_icd094_r10ref.json` (round B, 7 cells).
+`cells_icd094.json` (round A, 12 cells), `cells_icd094_r10ref.json` (round B, 7 cells),
+`cells_icd094_face.json` (round C, 7 cells). `RETROGL_CUBEMAP=face` - the one new RENDERING path never
+run on silicon (the cube review found no freeze risk) - runs LAST, so a failure there can cost only the
+face data.
 
 **Setup.** `.124`, V5 6000, cfg 5 (4 chips, no AA), our whole stack (vcr-kmd, h5 Glide `104fa84`,
 system32 `glide3x.dll` md5 `0fa2da0a`), the ICD as the SYSTEM ICD (`V56K_CLEANROOM_ICD`), stock
 `DOOM3.exe` 1.3, `timedemo demo1 usecache`, Low spec, 32-bit, vsync off, one clean `safe-reboot.py`
-boot for round A (the round reboots), round B in the same boot. Check activation first, as always.
-**Do not open the 3dfx Control Panel 2.3.0 with this ICD installed** (section 7). Every DOOM 3 arm of
-round A states `RETROGL_DOT3PAL` and `RETROGL_TNL_REUSE` (the bench's `ICD_ENV_PINS` does not carry
-these two new switches).
+boot for round A (the round reboots), everything after it in the same boot. Check activation first,
+as always. **Do not open the 3dfx Control Panel 2.3.0 with this ICD installed** (section 7). Every
+DOOM 3 arm of rounds A and C states `RETROGL_DOT3PAL` and `RETROGL_TNL_REUSE` (the bench's
+`ICD_ENV_PINS` does not carry these two new switches).
 
 **Round A - this ICD (`be8b587e`), one clean boot:**
 
@@ -180,23 +183,26 @@ these two new switches).
 | `d3_warm` | 640x480 | bump ON (`image_useNormalCompression 1`), defaults | warm-up (not counted) |
 | `d3_bump_640` / `_b` | 640x480 | bump ON, `DOT3PAL=fast` (the release default) | A-B-A-B against `pal0` |
 | `d3_bump_640_pal0` / `_b` | 640x480 | bump ON, `DOT3PAL=0` (0.1.93's palette policy) | the palette speed-up |
-| `d3_bump_640_face` | 640x480 | bump ON, `CUBEMAP=face` | skies/reflections on the card - fps cost |
 | `d3_skip_640` | 640x480 | bump ON, `DOT3=skip` | the reuse/compaction audit arm (0.1.93 r4/r8 read 13.3/13.2; round B measures r10) |
-| `d3_default_640` | 640x480 | DOOM 3's default normal maps (per-vertex term alone) | r10 read 12.4 |
+| `d3_default_640` | 640x480 | DOOM 3's default normal maps (per-vertex term alone) | r10 read 12.4 (round 6) |
 | `d3_bump_640_nodl` | 640x480 | bump ON, `DOT3PAL=nodl` | MEASUREMENT (wrong picture): what the remaining downloads cost |
-| `d3_bump_1024` | 1024x768 | bump ON, `fast` | r10 read 9.4 |
+| `d3_bump_1024` | 1024x768 | bump ON, `fast` | r10 read 9.4 (round 6) |
 | `d3_bump_1024_pal0` | 1024x768 | bump ON, `0` | |
-| `d3_bump_1024_face` | 1024x768 | bump ON, `face` | |
 | `q3_warm`, `q3_1024` | 1024x768x32 | Quake III four, `r_ext_compressed_textures 0` | every-process changes neutral (r10 ~121-122) |
 
 **Round B - r10 (`def82204`), same boot, `--no-reboot`, `V56K_ALLOW_ICD_DOWNGRADE=1`:** `d3_r10_warm`,
 `d3_r10_bump_640`, `d3_r10_skip_640`, `d3_r10_default_640`, `d3_r10_bump_1024`, `q3_r10_warm`,
-`q3_r10_1024` - the same-boot reference for every 0.1.94 arm.
+`q3_r10_1024` - the same-boot reference for the round-A arms.
 
 **Captures** (`d3shots_093.py`, frames 300/900/1500, each keeping `C:\retrogl.log`): `icd094_def`,
-`icd094_pal0`, `icd094_face`, `icd094_skip`, `icd094_reuse` (`RETROGL_TNL_REUSE=doom3`: its totals line),
-`icd094_nodl`; `split_retrogl.py` on the last download prints the six process blocks in that order
-(`shots/icd094_totals.txt`). Then r10 is staged as the system ICD again and read back.
+`icd094_pal0`, `icd094_skip`, `icd094_reuse` (`RETROGL_TNL_REUSE=doom3`: its totals line), `icd094_nodl`,
+then `icd094_face`; `split_retrogl.py` on the last download prints the six process blocks in that
+order (`shots/icd094_totals.txt`).
+
+**Round C - this ICD again, same boot (`cells_icd094_face.json`):** `d3_face_warm`, then
+`d3_bump_640_face` / `d3_bump_640_c` / `d3_bump_640_face_b` / `d3_bump_640_c_b` (face A-B-A-B against
+the defaults) and `d3_bump_1024_face` / `d3_bump_1024_c`. Then r10 is staged as the system ICD again
+and read back.
 
 **Pass criteria.**
 
@@ -204,7 +210,7 @@ these two new switches).
   `fxMesaDestroyContext: done`.
 - *Speed* (estimates, not measured): `d3_bump_640` >= `d3_bump_640_pal0` (palette track: about 2 %);
   `d3_bump_640` >= round B's `d3_r10_bump_640` (11.6 on r10 in round 6); `d3_skip_640` and
-  `d3_default_640` within noise of, or above, their r10 arms; `face` within noise of `fast`; Quake III
+  `d3_default_640` within noise of, or above, their r10 arms; round C's `face` arms within noise of its `_c` arms; Quake III
   within noise of r10. If `fast` = `pal0` within noise, the palette build was not the bottleneck;
   `nodl` then shows what the remaining downloads cost.
 - *The ICD's lines* (captures' log): `caps:` ONE line, 47 markers, ending
@@ -215,22 +221,24 @@ these two new switches).
   count here means a real DOOM 3 state the vertex mode drops: report the count), `0 with a primary colour
   that is not white`, `0 point/line run(s)`, `0 left to the per-triangle path`, `cube object(s) freed`
   (non-zero if DOOM 3 deletes cubes while the context lives), `DOT3-state change(s) raised the texture
-  setup themselves` 0 or small. `d3pal totals`: for `fast`, sent < built, the difference = `built but
-  not sent` plus the flat keeps; for `pal0`, built = sent; `0 with one constant light vector`.
-  `cubeface totals` (face): cube draws drawn about equal to the skip arm's `cube draw(s) dropped`, splits
+  setup themselves` 0 or small. `d3pal totals`: for `fast`, sent = built - `built but not sent`, and
+  fewer sent than `pal0`'s (the difference about `fast`'s flat keeps plus its built-but-not-sent; the
+  demo drifts); for `pal0`, built = sent; `0 with one constant light vector` in both.
+  `cubeface totals` (the `face` capture): cube draws drawn about equal to the `def` capture's `cube draw(s) dropped` (`RETROGL_CUBEMAP=skip` drops them), splits
   and pieces non-zero, every drop 0 or explained, `0 of a paletted cube`; its `doom3 totals ... cube
   draw(s) dropped` ~0. `tnl reuse totals` (reuse): keyed > 0, reused > 0, no `[COUNTS DISAGREE]`.
 - *Pictures* (`compare_shots.py` and by eye; the demo drifts a few frames): `def` and `pal0`
   indistinguishable from each other and from round 6's r10 bump captures, the player's hand and weapon
   lit; `face` shows the cloudy sky through the windows and the glass reflection where `def` shows
   nothing, with no speckles or holes in the sky, no bright pixels along the edges of the additive glass,
-  no mirrored or rotated sky; `skip` as r10's skip - look hardest at the PALETTED surfaces drawn right
-  after a dropped bump pass (the one state Wine saw differ, unsampled there); `reuse` the same as `def`;
+  no mirrored or rotated sky; `skip` as 0.1.93's skip captures (`perf_1215/doom3_093/shots/r5_skip_*`; no r10
+  skip capture exists) - look hardest at the PALETTED surfaces drawn right after a dropped bump pass
+  (the one state Wine saw differ, unsampled there); `reuse` the same as `def`;
   `nodl` visibly wrong (expected).
 
-**Box time**: about 2.5 h (round A ~75 min, round B ~35 min, captures ~35 min). If shorter is needed,
-in this order of value: the 640x480 A-B-A-B (+ warm) and round B's `d3_r10_bump_640`, the `def`/`face`
-captures, then the rest.
+**Box time**: about 2.5-3 h (round A ~65 min, round B ~35 min, captures ~35 min, round C ~40 min).
+If shorter is needed, in this order of value: round A's 640x480 A-B-A-B (+ warm) and round B's
+`d3_r10_bump_640`, the `def` and `face` captures, round C's 640x480 pairs, then the rest.
 
 **Optional, supervised**: `auditfix/auditfix_probe.exe C:\WINDOWS\system32\retroicd.dll` at the console
 with `RETROGL_EMULATE=all` (AA disarmed: it reads the stencil back through the LFB) - expect `CHECK ok`

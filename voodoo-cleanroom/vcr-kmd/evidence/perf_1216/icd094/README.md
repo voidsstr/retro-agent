@@ -32,13 +32,14 @@ reads the merged `doom3 totals` line. Re-run with:
 
 ## On `.124`: `run_icd094.sh` (the lead runs it; NOT run)
 
-Round A on this ICD (`cells_icd094.json`, 14 cells: DOOM 3 640x480 bump ON A-B-A-B `RETROGL_DOT3PAL`
-`fast` / `0`, `RETROGL_CUBEMAP=face`, `RETROGL_DOT3=skip`, the default normal maps, `nodl`, 1024x768
-`fast` / `0` / `face`, Quake III 1024x768x32), round B on r10 in the same boot
-(`cells_icd094_r10ref.json`, 7 cells, `V56K_ALLOW_ICD_DOWNGRADE=1`), six matched-frame captures
-(`def`, `pal0`, `face`, `skip`, `reuse`, `nodl`) each keeping `C:\retrogl.log`
-(`shots/icd094_totals.txt` via `split_retrogl.py`), then r10 back as the system ICD, read back. The
-pass criteria are impl-icd094.md section 6.
+Round A on this ICD (`cells_icd094.json`, 12 cells: DOOM 3 640x480 bump ON A-B-A-B `RETROGL_DOT3PAL`
+`fast` / `0`, `RETROGL_DOT3=skip`, the default normal maps, `nodl`, 1024x768 `fast` / `0`, Quake III
+1024x768x32), round B on r10 in the same boot (`cells_icd094_r10ref.json`, 7 cells,
+`V56K_ALLOW_ICD_DOWNGRADE=1`), six matched-frame captures (`def`, `pal0`, `skip`, `reuse`, `nodl`,
+`face`) each keeping `C:\retrogl.log` (`shots/icd094_totals.txt` via `split_retrogl.py`), round C on this
+ICD again (`cells_icd094_face.json`, 7 cells: `RETROGL_CUBEMAP=face` A-B-A-B against the defaults at
+640x480, A-B at 1024x768 - the never-run rendering path last), then r10 back as the system ICD, read
+back. The pass criteria are impl-icd094.md section 6.
 
 **Do not open the 3dfx Control Panel 2.3.0 with this ICD installed**: its 1,536-byte capability list
 overflows on this build's 47 markers (1,561 bytes) and it then offers no gated choice. Panel 2.4.x
