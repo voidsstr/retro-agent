@@ -12,8 +12,18 @@
 #   d3off  the fake's Napalm board (GLIDE3REC_BOARD=napalm: 32-bit, hardware
 #          stencil, COMBINE), RETROGL_EMULATE=all, probe --doom3  (DOOM 3's paths)
 #   d3on   as d3off with RETROGL_TNL_REUSE=doom3                  (on in scope)
+#   d3skip as d3off with RETROGL_DOT3=skip (the DOT3 passes dropped before T&L,
+#          each followed by a pass that IS drawn)
 #
-#   bash voodoo-cleanroom/tools/tnlreuse_wine.sh <icd.dll> [outdir]
+# and, given a REFERENCE build (the release, e.g. the 0.1.93 r10 DLL in
+# vcr-kmd/evidence/perf_1215/doom3_093/), the same probe over it with reuse
+# unset - rv3off, rd3off, rd3skip - whose vertex streams must be the SAME bits
+# as v3off, d3off and d3skip: this build changed nothing the card receives
+# with reuse off (0.1.94 also moved a dropped draw's return before the unit
+# setup; d3skip/rd3skip are where a pass drawn after a dropped one would show
+# a state the drop left stale).
+#
+#   bash voodoo-cleanroom/tools/tnlreuse_wine.sh <icd.dll> [outdir] [reference.dll]
 #
 # Exit 0 = every STEP line (the running hash of the vertex stream, the vertex
 # and draw-call counts) is the same in v3off, v3on and v3d3, and in d3off and
@@ -31,16 +41,22 @@ HERE="$(cd "$(dirname "$0")/.." && pwd)"
 CROSS=i686-w64-mingw32-
 IMAGE=retro-wine:bookworm
 ICD="${1:-}"
-[ -n "$ICD" ] && [ -f "$ICD" ] || { echo "usage: $0 <icd.dll> [outdir]"; exit 2; }
+[ -n "$ICD" ] && [ -f "$ICD" ] || { echo "usage: $0 <icd.dll> [outdir] [reference.dll]"; exit 2; }
 OUT="${2:-$HERE/out/tnlreuse_wine}"
+REF="${3:-}"
+[ -z "$REF" ] || [ -f "$REF" ] || { echo "no reference DLL: $REF"; exit 2; }
 mkdir -p "$OUT"
-rm -f "$OUT"/*.out "$OUT"/*.icdlog "$OUT"/results.txt
+rm -f "$OUT"/*.out "$OUT"/*.icdlog "$OUT"/results.txt "$OUT"/retrogl_ref.dll "$OUT"/ref.md5
 python3 -I "$HERE/tools/glide3rec_gen.py" "$ICD" "$OUT"
 ${CROSS}gcc -shared -O1 -Wall -Wno-unused-parameter -o "$OUT/glide3x.dll" \
     "$OUT/glide3rec.c" "$OUT/glide3x.def"
 ${CROSS}gcc -O1 -Wall -o "$OUT/tnlreuse_probe.exe" "$HERE/tools/tnlreuse_probe.c" \
     -lgdi32 -luser32
 cp "$ICD" "$OUT/retrogl.dll"
+if [ -n "$REF" ]; then
+  cp "$REF" "$OUT/retrogl_ref.dll"
+  md5sum "$REF" | cut -c1-32 > "$OUT/ref.md5"
+fi
 
 cat > "$OUT/run.sh" <<'EOS'
 #!/bin/sh
@@ -51,24 +67,30 @@ Xvfb :7 -screen 0 1024x768x24 -nolisten tcp >/dev/null 2>&1 &
 sleep 2
 export DISPLAY=:7 WINEPREFIX=/tmp/wp7
 timeout 300 wineboot -i >/dev/null 2>&1 || echo "wineboot rc=$?"
-run() {   # run <arm> <probe arg> [VAR=value ...]
-  arm=$1; parg=$2; shift 2
+run() {   # run <arm> <icd> <probe arg> [VAR=value ...]
+  arm=$1; dll=$2; parg=$3; shift 3
   rm -f "$WINEPREFIX/drive_c/retrogl.log"
-  env "$@" timeout 180 wine tnlreuse_probe.exe retrogl.dll $parg > "$arm.out" 2>/dev/null < /dev/null
+  env "$@" timeout 180 wine tnlreuse_probe.exe $dll $parg > "$arm.out" 2>/dev/null < /dev/null
   echo "$arm rc=$?"
   cp "$WINEPREFIX/drive_c/retrogl.log" "$arm.icdlog" 2>/dev/null || echo "(no retrogl.log)" > "$arm.icdlog"
 }
-run v3off ""
-run v3on  ""        RETROGL_TNL_REUSE=1
-run v3d3  ""        RETROGL_TNL_REUSE=doom3
-run d3off --doom3   GLIDE3REC_BOARD=napalm RETROGL_EMULATE=all
-run d3on  --doom3   GLIDE3REC_BOARD=napalm RETROGL_EMULATE=all RETROGL_TNL_REUSE=doom3
+run v3off  retrogl.dll ""
+run v3on   retrogl.dll ""      RETROGL_TNL_REUSE=1
+run v3d3   retrogl.dll ""      RETROGL_TNL_REUSE=doom3
+run d3off  retrogl.dll --doom3 GLIDE3REC_BOARD=napalm RETROGL_EMULATE=all
+run d3on   retrogl.dll --doom3 GLIDE3REC_BOARD=napalm RETROGL_EMULATE=all RETROGL_TNL_REUSE=doom3
+run d3skip retrogl.dll --doom3 GLIDE3REC_BOARD=napalm RETROGL_EMULATE=all RETROGL_DOT3=skip
+if [ -f retrogl_ref.dll ]; then
+  run rv3off  retrogl_ref.dll ""
+  run rd3off  retrogl_ref.dll --doom3 GLIDE3REC_BOARD=napalm RETROGL_EMULATE=all
+  run rd3skip retrogl_ref.dll --doom3 GLIDE3REC_BOARD=napalm RETROGL_EMULATE=all RETROGL_DOT3=skip
+fi
 wineserver -k 2>/dev/null
 chown -R "${HOSTUID:-1000}:${HOSTGID:-1000}" /w
 exit 0
 EOS
 chmod +x "$OUT/run.sh"
-timeout 1500 docker run --rm --init -e HOSTUID="$(id -u)" -e HOSTGID="$(id -g)" \
+timeout 3000 docker run --rm --init -e HOSTUID="$(id -u)" -e HOSTGID="$(id -g)" \
     -v "$OUT:/w" "$IMAGE" /w/run.sh
 
 python3 -I - "$OUT" "$(md5sum "$ICD" | cut -c1-32)" <<'PY'
@@ -82,9 +104,14 @@ def strip(l):
     return re.sub(r"^\[[^\]]*\]\s*", "", l)
 lines = ["tnlreuse_wine: ICD md5 %s" % md5]
 fail = []
-runs = {a: (read(a + ".out"), read(a + ".icdlog")) for a in ("v3off", "v3on", "v3d3", "d3off", "d3on")}
+ref = read("ref.md5").strip()
+arms = ["v3off", "v3on", "v3d3", "d3off", "d3on", "d3skip"] + (["rv3off", "rd3off", "rd3skip"] if ref else [])
+runs = {a: (read(a + ".out"), read(a + ".icdlog")) for a in arms}
 steps = {a: re.findall(r"^STEP .*$", o, re.M) for a, (o, _) in runs.items()}
-want_steps = {"v3off": 22, "v3on": 22, "v3d3": 22, "d3off": 26, "d3on": 26}
+want_steps = {"v3off": 22, "v3on": 22, "v3d3": 22, "d3off": 26, "d3on": 26, "d3skip": 26,
+              "rv3off": 22, "rd3off": 26, "rd3skip": 26}
+if ref:
+    lines.append("reference ICD md5 %s" % ref)
 for a, (o, log) in runs.items():
     for l in re.findall(r"^(?:ICD|RESULT) .*$", o, re.M):
         lines.append("  %-5s %s" % (a, l))
@@ -103,6 +130,10 @@ def same(base, others, label):
             fail.append("vertex stream differs at %s (%s)" % (s0.split()[1], o))
 same("v3off", ["v3on", "v3d3"], "the Voodoo3 runs")
 same("d3off", ["d3on"], "the DOOM 3 runs (Napalm, RETROGL_EMULATE=all, --doom3)")
+if ref:
+    same("v3off", ["rv3off"], "this build vs the reference, Voodoo3, reuse unset")
+    same("d3off", ["rd3off"], "this build vs the reference, DOOM 3 paths, reuse unset")
+    same("d3skip", ["rd3skip"], "this build vs the reference, RETROGL_DOT3=skip (passes drawn after dropped ones)")
 
 TOT = re.compile(r"tnl reuse totals: RETROGL_TNL_REUSE=(\S+) \(this context\) - (\d+) draw\(s\) "
                  r"keyed: (\d+) reused the draw before's transformed positions \((\d+) vertices "
@@ -152,7 +183,7 @@ D3 = re.compile(r"doom3 totals: DOT3 draws (\d+) with (\d+) palette download\(s\
                 r"dropped; two-sided stencil draws (\d+) walked twice over one transform, (\d+) "
                 r"state\(s\) sent to software")
 d3 = {}
-for a in ("d3off", "d3on"):
+for a in ("d3off", "d3on", "d3skip"):
     m = D3.search(runs[a][1])
     if not m:
         fail.append("%s: no 'doom3 totals' line - the DOOM 3 paths were not in scope" % a)
@@ -162,15 +193,18 @@ for a in ("d3off", "d3on"):
              "cube_dropped", "s2_walked", "s2_soft")
     lines.append("%s doom3 totals: %s" % (a, ", ".join("%s=%d" % kv for kv in zip(names, d3[a]))))
     v = dict(zip(names, d3[a]))
-    for k, lo in (("dot3_palette", 2), ("vertex_only", 1), ("cube_dropped", 1), ("s2_walked", 2)):
+    need = ((("skip", 2), ("cube_dropped", 1), ("s2_walked", 2)) if a == "d3skip" else
+            (("dot3_palette", 2), ("vertex_only", 1), ("cube_dropped", 1), ("s2_walked", 2)))
+    for k, lo in need:
         if v[k] < lo:
             fail.append("%s: %s=%d - the DOOM 3 step for it did not take its path" % (a, k, v[k]))
     if v["s2_soft"]:
         fail.append("%s: a two-sided stencil state went to software" % a)
-if len(d3) == 2 and d3["d3off"] != d3["d3on"]:
+if "d3off" in d3 and "d3on" in d3 and d3["d3off"] != d3["d3on"]:
     fail.append("the DOOM 3 paths ran differently with reuse on (doom3 totals differ)")
 lines.append("tnlreuse_wine: %s" % ("SAME VERTEX STREAM IN EVERY RUN, REUSE COUNTED AS EXPECTED, "
-                                    "DOOM 3 PATHS TAKEN" if not fail
+                                    "DOOM 3 PATHS TAKEN" + (", THE REFERENCE'S STREAM WITH REUSE OFF"
+                                                            if ref else "") if not fail
                                     else "FAILED: " + "; ".join(fail)))
 (out / "results.txt").write_text("\n".join(lines) + "\n")
 print("\n".join(lines))

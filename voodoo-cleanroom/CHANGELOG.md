@@ -12,6 +12,54 @@ injected into `GL_RENDERER` so logs and benchmarks self-document. The stamp is
 specpicks DB (`retro_benchmark_runs`) carries a `driver_stack` JSON naming the
 exact composition of all three layers, and `driver_version` = the ICD version.
 
+## 0.1.94 (experimental, NOT yet on hardware) — `RETROGL_TNL_REUSE`, and the 0.1.93 audit's "reuse" group fixed (2026-12-16)
+
+Fork branch `retro3dfx-094-reuse` on fork master `26d6ee5` (0.1.93 r10): `08ba675` the feature,
+`ffbf107` its review fixes, `6caafb4` the audit fixes. Built `dfce8fe3` (stamped 0.1.94).
+Design note, judgements and numbers: `docs/research/doom3-v5/impl-tnlreuse.md` sections 10-11.
+
+- **`RETROGL_TNL_REUSE` (default off).** A draw that transforms the same buffer-object vertices
+  with the same transform, clip planes and viewport as the draw just before it reuses that draw's
+  clip coordinates, projected coordinates and clip codes (the clip codes as the clip test left
+  them: Mesa's clipper ORs bits into them). The key holds every input of the vertex stage as
+  bits; a buffer object takes a fresh 64-bit data generation (`main/retrogen.h`) at creation and
+  at every write path. DOOM 3's second and third light-interaction passes are the target
+  (research r07 T4a, r14). Values: `0` (default), `doom3` = on only where `RETROGL_EMULATE`
+  applies (a value left in `HKCU\Environment` cannot touch another title), `1` = every process.
+  Counters are 64-bit and per context; `C:\retrogl.log` says what was reused at each context's
+  end. Expected: about +1.5-3 % in DOOM 3 with bump mapping; the counters prove it works, the
+  A-B-A judges the gain.
+- **Fixed (audit, major): a failed grow left a freed block in use.** Mesa 6.2's `_mesa_realloc`
+  frees the old block even when its malloc fails; `RETROGL_TNL_COMPACT`'s four scratch grows
+  (on by default in every OpenGL process since 0.1.93) kept the freed pointer and its old size,
+  so the next draw that fitted wrote into freed memory and the next grow freed it twice. Now
+  `tnlc_realloc` (C realloc's contract), and `fxd3PaletteForDraw` drops its pointer on failure.
+- **Fixed: the compaction's sums wrapped** (32-bit, about an hour of DOOM 3): 64-bit, printed as
+  doubles (no `%llu` in the Windows 98 / XP msvcrt), counted only for draws really compacted.
+- **The gather copies 4/8/12/16-byte elements inline** (it called `_mesa_memcpy` per vertex per
+  array). Same bytes.
+- **A dropped DOT3/cube draw returns before its texture units are set up.** It used to run
+  `fxSetupFXUnits` first: its normal map downloaded when not resident and stamped as just used
+  (ranking it above textures that ARE drawn when the texture manager evicts), its combine and
+  blend state sent. The state is left pending for the next draw that is drawn. The panel's DOT3
+  and cube-map help no longer say a dropped draw costs no CPU work.
+- **Not changed, with numbers** (impl note 11): one chunk for big gathered `GL_TRIANGLES` draws
+  (7,612 extra pipeline runs in a DOOM 3 demo1 run of 1,184,237 gathered draws, and not exact
+  for the per-run DOT3 palette), a cost model for range-path vs gather (the compaction measured
+  neutral on `.124`), a small-draw floor (no fleet title sends that pattern), dropping a skipped
+  draw at dispatch (skip mode ran 13.3 fps with the per-index loopback and with the compaction).
+
+**Off-box evidence** (`vcr-kmd/evidence/tnlreuse_1216/`): under Wine, over a recording fake
+glide3x, the vertex stream sent to Glide is the same bits with reuse off, on and `doom3`, over
+22 steps on a Voodoo3-like board and 26 with DOOM 3's paths on a Napalm-like one; the ICD's
+totals equal the probe's expectation; and with reuse unset this build sends the identical stream
+as the 0.1.93 r10 release (`def82204`), with `RETROGL_DOT3=skip` too.
+
+**Tests:** `native/test_icd_tnlreuse.c` + `native/t_reuse_pin.h` + `native/retrogen_pin.h`,
+`python/test_icd_tnlreuse_source.py`, `python/test_icd_compact_real_mesa.py` (the compaction region
+of `t_array_api.c` run verbatim over a failing, quarantining allocator; 0.1.93's grows shown
+wrong on the same data), `python/test_icd_audit_reuse_source.py`, `python/test_icd_doom3_source.py`.
+
 ## 0.1.93 r10 — the two DOT3 defects of 0.1.93, fixed: the normal map sampled at its own coordinates, cube faces stored whole (2026-12-16)
 
 Fork `retro3dfx-093-fixes` (`d67d4fe` r9 + `26d6ee5` r10 on 0.1.93's `975be02`), landed on fork

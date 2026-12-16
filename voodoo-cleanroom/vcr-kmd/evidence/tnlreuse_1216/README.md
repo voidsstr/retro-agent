@@ -4,7 +4,47 @@ Off-box evidence for transformed-vertex reuse across passes (clean-room lane; fo
 `retro3dfx-094-reuse` `573ce02`; design: `voodoo-cleanroom/docs/research/doom3-v5/impl-tnlreuse.md`).
 **No hardware was involved** - nothing here says anything about speed or the V5 6000.
 
-## The build
+## The current build: `dfce8fe3` (review fixes + the 0.1.93 audit's "reuse" group, on 0.1.93 r10)
+
+`opengl32_retail_v0.1.94_tnlreuse_dfce8fe3.dll` - md5 `dfce8fe3e907ecc2bc974be75c342080`,
+2,836,861 bytes, built from fork `retro3dfx-094-reuse` `6caafb4` (rebased onto fork master
+`26d6ee5` = 0.1.93 r10) with `build-mesafx-retail.sh` (`.buildnum` 93 -> stamped 0.1.94).
+Imports = 0.1.93 r10's (`def82204`) + `msvcrt!memcmp`; no libgcc import; exports identical (966);
+no SSE2 instruction (the same scan sees 43,038 SSE1 scalar instructions). It adds the value
+`RETROGL_TNL_REUSE=doom3`, per-context 64-bit counters and the audit fixes (impl note 10-11).
+
+**The check, nine runs (`wine_dfce8fe3/results.txt`, exit 0):** `tools/tnlreuse_wine.sh` now runs
+the probe on the fake's Voodoo3 with reuse unset / `1` / `doom3` (out of `RETROGL_EMULATE`'s scope:
+must stay off), on a fake Napalm board (`GLIDE3REC_BOARD=napalm`: 32-bit, hardware stencil, the
+combine extension) with `RETROGL_EMULATE=all` and `--doom3` (DOT3 per-vertex and palette draws as
+the REUSED pass, a cube draw dropped between two passes, a two-sided stencil volume drawn twice)
+with reuse unset / `doom3`, and with `RETROGL_DOT3=skip`; and the 0.1.93 r10 RELEASE over the same
+probe with reuse unset (the third argument, the reference DLL).
+
+- **Same vertex stream** at all 22 Voodoo3 steps off / on / doom3, and all 26 DOOM 3 steps off /
+  on - the two new Voodoo3 steps are two user clip planes and a vertex whose clip code Mesa's
+  clipper changes (a -0.0 plane distance: the clip test calls it inside, the clipper outside).
+- **The totals equal the probe's expectation**: Voodoo3 `=1` 48 keyed, 18 reused (4,152 vertices
+  not transformed again), 30 transformed, 2 client memory, 0 other; DOOM 3 `doom3` 59 keyed, 24
+  reused (5,132), 34 transformed, 1 dropped before the transform (the cube draw), 2 client
+  memory. `doom3` out of scope logs `off (this process is not in RETROGL_EMULATE's scope)` and
+  keys nothing.
+- **DOOM 3's paths were taken**, the same with reuse off and on: 2 DOT3 palette draws, 1
+  per-vertex-only, 1 cube draw dropped, 2 two-sided stencil walks, 0 to software; with
+  `RETROGL_DOT3=skip` the 2 DOT3 draws are dropped instead.
+- **This build with reuse unset sends the identical stream as the r10 release** - on the
+  Voodoo3 (22 steps), on DOOM 3's paths (26) and with `RETROGL_DOT3=skip` (26). The skip run is
+  the check for 0.1.94's other change: a dropped DOT3/cube draw now returns before its texture
+  units are set up, leaving the state to the next drawn pass, and the passes drawn right after
+  the dropped ones (steps 23-25) are the same bits as r10's.
+
+Files: `wine_dfce8fe3/` - `results.txt`, and per arm the probe's output (`*.out`) and the ICD's
+`C:\retrogl.log` (`*.icdlog`); arms `v3off v3on v3d3 d3off d3on d3skip` (this build) and `rv3off
+rd3off rd3skip` (r10).
+
+Rerun: `bash voodoo-cleanroom/tools/tnlreuse_wine.sh <icd.dll> [outdir] [reference.dll]`.
+
+## The first build: `79ebc029` (2026-12-16, superseded)
 
 `opengl32_retail_v0.1.94_tnlreuse_79ebc029.dll` - md5 `79ebc029fb337ca5862b67a51ee23e02`,
 2,832,112 bytes, built from `573ce02` with `build-mesafx-retail.sh` (`.buildnum` 93 -> stamped
