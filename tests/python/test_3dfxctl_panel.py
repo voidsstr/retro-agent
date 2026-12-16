@@ -494,11 +494,12 @@ def _game_icd_note_format(reads):
 def test_the_report_prints_the_texture_compression_row():
     # every loaded row is one settings line, in table order, nothing filtered
     w = _body("write_report", strings=False)
-    assert re.search(r'for \(i = 0; i < NR; i\+\+\)\s*fprintf\(f, "  %-28s %-34s %s = %s%s%s\\n", '
+    assert re.search(r'for \(i = 0; i < NR; i\+\+\) \{\s*fprintf\(f, "  %-28s %-34s %s = %s%s%s\\n", '
                      r'R\[i\]\.row->label, store_where\(R\[i\]\.row->store\),\s*'
                      r'R\[i\]\.row->name\[0\] \? R\[i\]\.row->name : "\(mode\)",\s*'
                      r'R\[i\]\.present \? R\[i\]\.cur : "\(absent: the stack default\)",\s*'
-                     r'R\[i\]\.note\[0\] \? "  NOTE: " : "", R\[i\]\.note\);', w), \
+                     r'R\[i\]\.note\[0\] \? "  NOTE: " : "", R\[i\]\.note\);\s*'
+                     r'if \(G\.lane == CTL_LANE_VCR\)\s*report_offered\(f, R\[i\]\.row\);\s*\}', w), \
         "write_report's settings line changed - re-derive the expected lines below"
     rl = _body("rows_load", strings=False)
     assert re.search(r"for \(r = ctl_rows; r->name && NR < MAXROWS; r\+\+\) \{\s*ROWSTATE \*s;\s*"
@@ -517,9 +518,11 @@ def test_the_report_prints_the_texture_compression_row():
     got = got[:next(i for i, ln in enumerate(got) if ln.startswith("overrides found:"))]
     # (2.3.0 added six more OpenGL rows after it: ICD 0.1.90's real 16-bit colour
     # and ICD 0.1.93's DOOM 3-class features - not in a 2.1.2 report either)
+    # (2.4.0 added seven: the on-screen statistics, the AA quality rows and vertex reuse)
     old = [r for r in _table() if r["id"] not in
            ("GL_TEXCOMPRESS", "GL_COLOR16", "GL_EMULATE", "GL_DOT3", "GL_CUBEMAP",
-            "GL_STENCIL2S", "GL_ZBIAS", "GL_AALODBIAS", "GL_TNLCOMPACT")]
+            "GL_STENCIL2S", "GL_ZBIAS", "GL_AALODBIAS", "GL_TNLCOMPACT", "GL_TNLREUSE",
+            "OSD", "OSD_KEY", "OSD_POS", "AA_FILTER", "AA_LODBIAS", "AA8_ROOKS")]
     assert len(got) == len(old) == 17
     for r, ln in zip(old, got):
         head = _report_line(r, _store_where(r["store"], key), "")
@@ -565,7 +568,8 @@ def test_an_icd_that_predates_a_row_only_it_reads_is_said_on_that_row():
     # searched while the system ICD's image is in memory, for every row it judges -
     # by icd_examine, the one examination the game-local copies get too
     assert "G.icd_present = 1;" in blk
-    assert "icd_examine(b, len, G.icd_ver, sizeof G.icd_ver, G.icd_reads, G.icd_caps);" in blk
+    assert re.search(r"icd_examine\(b, len, G\.icd_ver, sizeof G\.icd_ver, G\.icd_reads, "
+                     r"G\.icd_caps,\s*&G\.icd_ncaps, G\.icd_dll\);", blk)
     ex = _body("icd_examine", strings=False)
     assert re.search(r"for \(r = ctl_rows; r->name; r\+\+\)\s*if \(ctl_icd_only\(r\)\)\s*"
                      r"reads\[r - ctl_rows\] = \(unsigned char\)ctl_icd_names\(r, b, len\);", ex)
@@ -607,7 +611,7 @@ def test_game_local_copies_of_our_icd_are_judged_like_the_system_one():
     assert '"%s\\\\%s\\\\retrogl.dll", roots[k], fd.cFileName' in sc
     assert "FILE_ATTRIBUTE_DIRECTORY" in sc and "fd.cFileName[0] == '.'" in sc
     # examined exactly like the system ICD, and only OUR copies are counted
-    assert "icd_examine(b, len, g->ver, sizeof g->ver, g->reads, g->caps);" in sc
+    assert "icd_examine(b, len, g->ver, sizeof g->ver, g->reads, g->caps, &g->ncaps, g->path);" in sc
     assert re.search(r"if \(g->ver\[0\]\)\s*G\.ngicd\+\+;", sc)
     assert "free(b);" in sc and sc.index("free(b);") < sc.index("G.ngicd++")
     # bounded: never more copies than slots, never a run past the table
@@ -619,7 +623,8 @@ def test_game_local_copies_of_our_icd_are_judged_like_the_system_one():
     # whole STACK, copies included, is zeroed first
     d = _body("stack_detect", strings=False)
     assert d.index("memset(&G, 0, sizeof G);") < d.index("scan_game_icds();")
-    assert re.search(r"if \(G\.lane == CTL_LANE_VCR\)\s*scan_game_icds\(\);", d)
+    assert re.search(r"if \(G\.lane == CTL_LANE_VCR\) \{\s*scan_game_icds\(\);\s*"
+                     r"scan_game_glides\(\);\s*\}", d)
     # each copy judged by the same decision as the system ICD (ctl_icd_ignores)
     lg = _body("list_game_icds", strings=False)
     assert "ctl_icd_ignores(r, 1, g->reads[r - ctl_rows]) != ignoring" in lg
@@ -649,8 +654,9 @@ def test_game_local_copies_of_our_icd_are_judged_like_the_system_one():
     assert a[w:w + 400].count('summary("  [WARN] %s: game-local copies of our OpenGL driver') == 1
     # and /report lists every copy it judged, after the system ICD
     rep = _body("write_report", strings=False)
-    assert re.search(r'for \(i = 0; i < G\.ngicd; i\+\+\)\s*fprintf\(f, "game-local ICD: %s %s\\n", '
-                     r"G\.gicd\[i\]\.path, G\.gicd\[i\]\.ver\);", rep)
+    assert re.search(r'for \(i = 0; i < G\.ngicd; i\+\+\) \{\s*fprintf\(f, "game-local ICD: %s %s\\n", '
+                     r"G\.gicd\[i\]\.path, G\.gicd\[i\]\.ver\);\s*"
+                     r"report_caps\(f, G\.gicd\[i\]\.caps, G\.gicd\[i\]\.ncaps, CTL_RD_ICD\);", rep)
     assert rep.index('"system ICD: %s %s\\n"') < rep.index('"game-local ICD: %s %s\\n"')
 
 
@@ -682,8 +688,133 @@ def test_the_committed_exe_carries_the_texture_compression_row():
 def test_the_quality_preset_button_says_it_turns_compression_off():
     """Maximum quality writes RETROGL_TEXCOMPRESS=0 (the full-quality textures
     cost Quake III 6%): the button must say so, not only the tab."""
-    assert re.search(r'\{ CTL_ID_GL_TEXCOMPRESS, \{ CTL_ABSENT, "0",\s*CTL_ABSENT \} \},', LOGIC)
+    # (2.4.0, audit finding: Maximum speed DELETED a chosen Force - it now asks for
+    # Force, through the gate that falls back to the default where no ICD offers it)
+    assert re.search(r'\{ CTL_ID_GL_TEXCOMPRESS, \{ CTL_ABSENT, "0",\s*"force"\s*\} \},', LOGIC)
     assert '"Maximum quality\\nvsync, dithering, full textures"' in CODE_S
+
+
+# ---- panel 2.4.0 (2026-12-16): the 2.3.0 audit's findings, and our Glide's values ------
+#
+# The decisions are pinned natively (test_3dfxctl_logic.c section 9); here, the
+# Win32 half's wiring - what the row, /report, the combo, Apply and the presets do
+# with them, and that the Glide images are examined like the ICD's.
+
+def test_a_gated_values_verdict_reaches_the_row_before_the_override_scan():
+    """Audit finding 1: 2.3.0's capability verdicts reached neither the row nor
+    /report - a stored Force a game-local 0.1.89 copy ignores carried no note."""
+    rl = _body("rows_load", strings=False)
+    assert re.search(r"gated_notes\(s\);\s*row_scan_elsewhere\(s\);", rl), \
+        "the verdict is not noted on every row, before the override scan"
+    g = _body("gated_notes", strings=False)
+    # a STORED gated value only - and every image of ITS reader that lacks it is named
+    # with what can be said of it
+    stored = g.index("if (s->present && (c = ctl_choice_for(r, s->cur)) != NULL && c->cap) {")
+    assert g.index("ctl_choice_lacking(c, n, caps, lack);", stored) > stored
+    assert "n = reader_images(rd, caps, name, ver, MAXIMG);" in g
+    assert '"does not implement it"' in g and "declares no values - an older build" in g
+    assert g.count("s->note_level = 1;") >= 3            # lacking, unread, overflow: warnings
+    assert "reader_overflowed(rd)" in g
+
+
+def test_the_report_prints_each_images_capabilities_and_each_rows_offered_values():
+    """Audit finding 1 (r10 section 8): the agent reads /report (push_3dfxctl.py
+    --report); it now says what every examined image declares and where each gated
+    value stands."""
+    w = _body("write_report", strings=False)
+    for call in ("report_caps(f, G.glide_caps, G.glide_ncaps, CTL_RD_GLIDE);",
+                 "report_caps(f, G.gglide[i].caps, G.gglide[i].ncaps, CTL_RD_GLIDE);",
+                 "report_caps(f, G.icd_caps, G.icd_ncaps, CTL_RD_ICD);",
+                 "report_caps(f, G.gicd[i].caps, G.gicd[i].ncaps, CTL_RD_ICD);"):
+        assert call in w, call
+    assert w.index('"system ICD: %s %s\\n"') < w.index("report_caps(f, G.icd_caps")
+    rc = _body("report_caps", strings=False)
+    assert '"  caps: (none declared - %s)\\n"' in rc and "OVERFLOW" in rc
+    ro = _body("report_offered", strings=False)
+    assert "cs = choice_state(c);" in ro and "ctl_choice_state_name(cs)" in ro
+    assert '"    offered: %s; not offered: %s\\n"' in ro
+
+
+def test_a_stored_unoffered_value_says_not_implemented_only_when_that_is_known():
+    """Audit finding 2: ICD 0.1.92 implements force and declares nothing - "not
+    implemented ... behaves as the default" and Apply's [WARN] said it about it."""
+    b = _body("build_row", strings=False)
+    i = b.index("if (unoffered && unoffered_state == CTL_CS_NONE)")
+    assert b.index('"Current: \\"%s\\" - not implemented by the "', i) > i
+    j = b.index("else if (unoffered)", i)
+    assert b.index('"Current: \\"%s\\" - not offered: the "', j) > j
+    a = _body("apply_all", strings=False)
+    k = a.index("ctl_choice_lacking(wc, ni, caps, lack);")
+    assert a.index("if (lack[k] == CTL_LACK_NOT)", k) < a.index('does not implement \\"%s\\"', k) \
+        < a.index("else if (lack[k] == CTL_LACK_UNLISTED)", k) < a.index("declares no values", k)
+    # a system image that is not ours is a LISTED empty list ("does not implement"),
+    # an image of ours without a list is "cannot be told"
+    ri = _body("reader_images", strings=False)
+    assert "G.icd_ver[0] ? G.icd_caps : k_icd_empty_list" in ri
+    assert "G.glide_ours ? G.glide_caps : k_glide_empty_list" in ri
+    assert 'static const char k_icd_empty_list[] = "RETROGL_CAPS 1\\0";' in SRC
+    assert 'static const char k_glide_empty_list[] = "RETRO3DFX_CAPS 1\\0";' in SRC
+
+
+def test_a_preset_never_writes_a_value_no_installed_image_offers():
+    """Audit finding 3: Maximum speed now asks for Force - through ctl_preset_offered,
+    which turns it back into the default where no installed ICD declares it."""
+    pa = _body("preset_apply", strings=False)
+    assert re.search(r"want = v;\s*v = preset_gate\(R\[i\]\.row, v\);", pa)
+    # gated before anything is filled in: the AA same-mode check and set_pend see it
+    assert pa.index("v = preset_gate(") < pa.index("ctl_aa_same_mode(") < pa.index("set_pend(&R[i], v);")
+    pg = _body("preset_gate", strings=False)
+    assert "return ctl_preset_offered(r, v, n, caps);" in pg
+    assert "reader_images(ctl_cap_reader(c->cap), caps, name, ver, MAXIMG)" in pg
+
+
+def test_a_capability_list_overflow_is_said_and_keeps_what_fit():
+    """Audit finding 4: an overflow emptied the list without a word (2.3.0's
+    `caps[0] = caps[1] = 0`); now it is logged, reported and noted on the row."""
+    assert "caps[0] = caps[1] = 0" not in CODE_S
+    ce = _body("caps_examine", strings=False)
+    assert "int n = ctl_caps_collect(b, len, caps, CTL_CAPS_MAX);" in ce
+    assert re.search(r"if \(n < 0\)\s*ctl_log\(", ce) and "more capability markers" in ce
+    assert "*ncaps = caps_examine(b, len, caps, path);" in _body("icd_examine", strings=False)
+    assert "caps_examine(b, len, caps, path);" in _body("glide_dll_check", strings=False)
+    assert re.search(r"#define CTL_CAPS_MAX 8192", LOGIC)
+
+
+def test_our_glide_images_are_examined_like_the_icds():
+    """2.4.0: a Glide row's value is offered only where the Glide a game loads
+    declares it - system32's glide3x.dll and every game-local copy of OURS (a copy
+    that is not ours, a wrapper or AmigaMerlin's, is not judged)."""
+    d = _body("stack_detect", strings=False)
+    assert re.search(r"G\.glide_present = glide_dll_check\(G\.glide_dll, &G\.glide_guard, "
+                     r"&G\.glide_trace,\s*&G\.glide_noplugin, G\.glide_caps, &G\.glide_ncaps,"
+                     r"\s*&G\.glide_ours\);", d)
+    sg = _body("scan_game_glides", strings=False)
+    assert 'static const char *const roots[] = { "C:\\\\Games", "D:\\\\Games" };' in sg
+    assert '"%s\\\\%s\\\\glide3x.dll", roots[k], fd.cFileName' in sg
+    assert "&& ours)" in sg and "G.ngglide < MAXGAMEGLIDE" in sg
+    gd = _body("glide_dll_check", strings=False)
+    assert '*ours = mem_find(b, len, "RETRO3DFX_") != NULL;' in gd
+    ri = _body("reader_images", strings=False)
+    assert "if (reader == CTL_RD_ICD) {" in ri and "} else if (reader == CTL_RD_GLIDE) {" in ri
+    cs = _body("choice_state", strings=False)
+    assert "n = reader_images(ctl_cap_reader(c->cap), caps, name, ver, MAXIMG);" in cs
+
+
+def test_the_committed_exe_carries_the_2_4_0_rows():
+    data = EXE.read_bytes()
+    for s in (b"FX_GLIDE_OSD", b"FX_GLIDE_OSD_KEY", b"FX_GLIDE_OSD_POS", b"FX_GLIDE_AA_FILTER",
+              b"FX_GLIDE_AA_LOD_BIAS", b"FX_GLIDE_AA8_ROOKS", b"RETROGL_TNL_REUSE",
+              b"RETRO3DFX_CAP:FX_GLIDE_AA_FILTER=qx_sharp", b"RETROGL_CAP:RETROGL_CUBEMAP=face",
+              b"On - skies and reflections drawn on the card, face by face",
+              b"AA edge filter (Quincunx)", b"On-screen statistics",
+              b"Force - plain textures compressed too (FXT1, fastest)",
+              b"    offered: %s; not offered: %s", b"  caps: (none declared - %s)",
+              b"declares no values (an older build) - whether it implements",
+              b"game-local glide3x.dll (ours): %s"):
+        assert s in data, f"the committed 3dfxctl.exe lacks {s!r} - rebuild it (make)"
+    for s in (b"Force - every texture compressed", b"a real 16-bit buffer on a 16-bit desktop",
+              b"costs no CPU time", b"before any CPU work"):
+        assert s not in data, f"the committed 3dfxctl.exe still says {s!r} - rebuild it (make)"
 
 
 def test_the_native_suite_runs_every_logic_test():
