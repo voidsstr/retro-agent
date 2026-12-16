@@ -324,6 +324,32 @@ fxcf_cube_unit(int u0, int u1, int dot3_0, int dot3_1, int two_tmus)
    return unit;
 }
 
+/* Where a face draw's cube coordinates go in a GrVertex, from the units the
+ * vertex emit carries (`units`: fxdoom3.h fxd3_emit_units - the one function
+ * fxvb.c fxChooseVertexState takes them from; a face draw is neither DOT3
+ * state, so every enabled unit). fxChooseVertexState feeds TMU0 (tmuvtx slot
+ * 0) from unit 1 whenever unit 1 is carried - the Voodoo's TMU1 is upstream
+ * of TMU0, so GL's first stage, unit 0, sits on TMU1 (slot 1) - and from unit
+ * 0 otherwise. The binner writes its (s_h, t_h, q) into that slot; fxcf_single
+ * = the cube's unit is the only one carried, and then both slots carry it
+ * (the face texture may land on either TMU). -1 = the emit does not carry
+ * `unit` at all: no slot to write. */
+static __inline int
+fxcf_slot(unsigned int units, int unit)
+{
+   if (unit < 0 || unit > 1 || !(units & (1u << unit)))
+      return -1;
+   if (units & 0x2u)
+      return unit == 1 ? 0 : 1;
+   return 0;
+}
+
+static __inline int
+fxcf_single(unsigned int units, int unit)
+{
+   return unit >= 0 && unit <= 1 && (units & 0x3u) == (1u << unit);
+}
+
 /* whether a blend factor reads the destination */
 static __inline int
 fxcf_factor_reads_dst(unsigned f)

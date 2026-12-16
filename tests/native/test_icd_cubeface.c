@@ -553,6 +553,66 @@ TEST(only_a_split_piece_under_equal_without_depth_writes_is_relaxed)
    CHECK_EQ_I(fxcf_relax(0, 0, FXCF_GL_EQUAL), 0);
 }
 
+/* fxvb.c fxChooseVertexState's source choice, as a model of the source text
+ * (tests/python/test_icd_cubeface_source.py pins it): with unit 1 carried,
+ * TMU0 (slot 0) <- unit 1 and TMU1 (slot 1) <- unit 0; else slot 0 <- unit 0 */
+static void
+vertex_state_sources(unsigned int units, unsigned int src[2], int *tmu0, int *tmu1)
+{
+   src[0] = (units & 0x2u) ? 1u : 0u;
+   src[1] = (units & 0x2u) ? 0u : 1u;
+   *tmu0 = (units & 0x3u) != 0;           /* SETUP_TMU0 */
+   *tmu1 = (units & 0x3u) == 0x3u;        /* SETUP_TMU1 */
+}
+
+TEST(the_cube_coordinates_go_where_the_vertex_emit_puts_the_cubes_unit)
+{
+   /* r9 made fxChooseVertexState take the emitted units from fxdoom3.h
+    * fxd3_emit_units(d3state); the binner takes its slot from the SAME
+    * function (fxcube.c fxcfRenderStart) through fxcf_slot / fxcf_single, so
+    * the face's (s_h, t_h, q) land in the slot whose TMU samples the face. */
+   unsigned int enabled, src[2];
+   int unit, tmu0, tmu1, n = 0;
+
+   for (enabled = 1; enabled <= 3; enabled++)
+      for (unit = 0; unit <= 1; unit++) {
+         unsigned int units;
+         int slot;
+         if (!(enabled & (1u << unit)))
+            continue;
+         units = fxd3_emit_units(enabled, 0, 0);        /* a face draw: neither DOT3 state */
+         vertex_state_sources(units, src, &tmu0, &tmu1);
+         slot = fxcf_slot(units, unit);
+         CHECK(slot == 0 || slot == 1, "a face draw's cube unit always has a slot");
+         CHECK(src[slot] == (unsigned int) unit, "the slot fxChooseVertexState feeds from that unit");
+         CHECK(slot == 0 ? tmu0 : tmu1, "and that slot is in the emitted layout");
+         CHECK(fxcf_single(units, unit) == (units == (1u << unit)),
+               "single = the cube's unit is the only one carried");
+         if (!fxcf_single(units, unit))
+            CHECK(src[1 - slot] == (unsigned int) (1 - unit), "the other slot is the other unit's");
+         n++;
+      }
+   CHECK(n == 4, "all four layouts a face draw can have");
+   /* DOOM 3's sky / reflection: the cube alone on unit 0 -> slot 0, both slots */
+   CHECK_EQ_I(fxcf_slot(0x1u, 0), 0);
+   CHECK(fxcf_single(0x1u, 0), "alone");
+   /* a cube on unit 1 beside a 2D texture on unit 0: TMU0 samples it */
+   CHECK_EQ_I(fxcf_slot(0x3u, 1), 0);
+   CHECK_EQ_I(fxcf_slot(0x3u, 0), 1);
+   /* a DOT3 emit never carries the cube (unit 1): no slot - the binner drops
+    * such a state instead of writing a slot no TMU reads. The first 0.1.94
+    * build's rule, slot = (tmu_source[0] == unit ? 0 : 1) with single read
+    * from _EnabledUnits, would have written slot 1 here (tmu_source {0,1})
+    * while the emit carried only TMU0 */
+   CHECK_EQ_I(fxcf_slot(fxd3_emit_units(0x3u, 1, 0), 1), -1);
+   CHECK_EQ_I(fxcf_slot(fxd3_emit_units(0x3u, 0, 1), 1), -1);
+   CHECK_EQ_I(fxcf_slot(fxd3_emit_units(0x3u, 0, 1), 0), -1);
+   vertex_state_sources(fxd3_emit_units(0x3u, 1, 0), src, &tmu0, &tmu1);
+   CHECK((src[0] == 1u ? 0 : 1) == 1 && !tmu1, "the old rule's slot 1 is not in that layout");
+   CHECK_EQ_I(fxcf_slot(0x3u, 2), -1);
+   CHECK(!fxcf_single(0x0u, 0) && !fxcf_single(0x3u, 0), "nothing carried / both carried");
+}
+
 MUNIT_MAIN("ICD 0.1.94 RETROGL_CUBEMAP=face (fxcube.h)", {
    RUN(header_under_test);
    RUN(face_is_its_own_word_and_skip_stays_the_default);
@@ -568,4 +628,5 @@ MUNIT_MAIN("ICD 0.1.94 RETROGL_CUBEMAP=face (fxcube.h)", {
    RUN(the_cube_unit_is_found_only_where_the_binner_can_draw_it);
    RUN(the_faces_are_batched_only_when_the_order_of_triangles_cannot_matter);
    RUN(only_a_split_piece_under_equal_without_depth_writes_is_relaxed);
+   RUN(the_cube_coordinates_go_where_the_vertex_emit_puts_the_cubes_unit);
 })
