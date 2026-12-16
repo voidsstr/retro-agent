@@ -771,15 +771,15 @@ ranks count twice. `search.specific_list: false` turns it off; hits carry
 `spec_rank`. The gate (§7.6) is unchanged and still reads the main list's
 `fts_rank`.
 
-Why: the first live check after rollout asked a chat about `CmosIde2Type` on the
-Deskpro. The four hits it injected were about that box's CMOS and POST, and none of
-them mentioned `CmosIde2Type`. A long prompt OR-ed every generic word into one bm25
-list, and the vector side ranked neighbours of a token the embedder cannot read.
-Between them they outranked the two chunks that answer the question. Measured on a
-frozen copy of the live index (78 cases; `eval.json` deleted from the copy; 16 % of
-its chunks embedded at the time):
+Why: the first live check after rollout asked a chat what the agent does with one
+registry value on `.243`. The value's name is in 15 chunks, and two of them answer
+the question. The four injected hits were about that box's CMOS and POST, and none
+of them named the value. A long prompt OR-ed every generic word into one bm25 list,
+and the vector side ranked neighbours of a token the embedder cannot read. Between
+them they outranked the answer. Measured on a frozen copy of the live index (78
+cases; `eval.json` deleted from the copy; 16 % of its chunks embedded at the time):
 
-| | answerable @5/@10 | identifier @5/@10 | gate at 0.68: answerable kept / no-answer injected | the CmosIde2Type prompt, replayed |
+| | answerable @5/@10 | identifier @5/@10 | gate at 0.68: answerable kept / no-answer injected | that question, replayed |
 |---|---|---|---|---|
 | two lists | 0.674 / 0.744 | 0.923 / 0.923 | 0.651 / 0.0 | first answering chunk at rank 6, not injected |
 | + rare names | 0.674 / 0.744 | 0.923 / 1.0 | 0.651 / 0.0 | rank 1, injected |
@@ -789,15 +789,21 @@ A search took a median 147 ms, against 136 ms before (3 queries x 7 runs on the 
 What "rare" leaves out, and why:
 - **Common specific terms.** `16` (10,102 chunks), `win98` (2,709) and `640x480`
   (1,655) are specific by shape. Given their own list, they pulled unrelated chunks
-  into plain questions and lost answerable case 23. `GAMERES` (1,372) is common here
-  too. The names this list exists for are rare: `CmosIde2Type` 15,
-  `gs_reclaim_drivers` 14, `0x7051` 17, `vcr_pace.h` 207. A cutoff of 150 lost case
-  43 (`vcr_pace.h`); 600 measured the same as 300.
+  into plain questions and lost answerable case 23. A command name the docs use
+  everywhere is common too (1,372 chunks). The names the eval's identifier cases ask
+  about are rare: 14 to 207 chunks. A cutoff of 150 lost identifier case 43 (a header
+  named in 207 chunks); 600 measured the same as 300.
 - **Bare numbers.** `1986` (99 chunks) put an unrelated chunk into the injection of
   no-answer case 63.
 
 Letting the gate also accept `spec_rank <= 3` changed nothing on the eval or on the
-replayed prompt, so the gate was left as it was.
+replayed question, so the gate was left as it was.
+
+**This document, the search code's comments and the knowledge tests name no rare
+real identifier in an example.** All three are indexed, and a paragraph about a
+question competes with the answer to it. The first version of this section named
+the registry value above and restated the question; once indexed, it was the top
+hit for that question, with the answer third (2026-12-16).
 
 ### 7.3 Score
 `score = RRF x weight(wclass, part) x recency`. Recency only for chat/note/digest with a

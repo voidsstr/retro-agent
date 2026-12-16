@@ -221,8 +221,9 @@ Keyword-only, on the 2026-12-15 smoke store with the public eval set
 The rare names' list (DESIGN.md §7.2a), measured 2026-12-16 on a frozen copy of
 the live index (78 cases with the private set, 16 % of chunks embedded):
 identifier cases recall@10 0.923 -> 1.0, every other recall unchanged, and no
-no-answer case injected at `min_cos` 0.68. The `CmosIde2Type` prompt that
-exposed the problem now injects its answer (rank 6 -> 1).
+no-answer case injected at `min_cos` 0.68. The question that exposed the
+problem (what the agent does with one registry value on `.243`) now injects
+its answer (rank 6 -> 1).
 
 `eval.json` is not indexed (since 2026-12-16): it holds the eval's questions and
 expected refs, and it ranked first for its own queries. The hybrid numbers and

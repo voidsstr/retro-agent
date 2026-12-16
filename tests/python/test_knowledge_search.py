@@ -421,19 +421,21 @@ def test_apply_gate_on_a_keyword_result(tmp_path):
 
 # --------------------------------------------------------------- rare names
 
-POSTSKIP = "repo:retro-agent:agent/src/postskip.c"
-LONG_Q = ("what does the agent do with the CmosIde2Type registry value at startup on the compaq deskpro, "
+# A made-up name: this file is indexed too, and a real identifier here would
+# compete with the real answer for it (DESIGN.md §7.2a).
+POSTSKIP = "repo:retro-agent:agent/src/vexhold.c"
+LONG_Q = ("what does the agent do with the VexHold7Type registry value at startup on the vintage tower, "
           "and why was it needed")
 
 
 def _rare_corpus(e):
     """One chunk names the identifier; four long chunks share every generic
     word of the question and never name it (the shape that buried the answer
-    live on 2026-12-16: a chat asking about CmosIde2Type got four hits about
-    the Deskpro's CMOS and POST, and none of them named it)."""
-    e.add(POSTSKIP, ["CmosIde2Type holds CMOS 1Bh at the secondary IDE master type after a power loss"],
+    live on 2026-12-16: a chat asking about one registry value got four hits
+    about that box's CMOS and POST, and none of them named the value)."""
+    e.add(POSTSKIP, ["VexHold7Type holds the latch at the drive type it names after a power loss"],
           wclass="repo-code")
-    filler = ("the agent on the compaq deskpro box reads a registry value at startup and the agent "
+    filler = ("the agent on the vintage tower box reads a registry value at startup and the agent "
               "needed it because the registry value changed at startup on that box")
     for i in range(4):
         e.add(f"repo:retro-agent:docs/notes{i}.md", [f"{filler} note {i}"])
@@ -465,7 +467,7 @@ def test_a_rare_name_in_a_long_question_ranks_its_chunk_first(tmp_path):
 def test_a_query_of_only_rare_names_counts_its_lexical_ranks_twice(tmp_path):
     e = Env(tmp_path)
     _rare_corpus(e)
-    res = e.search("CmosIde2Type", purpose="tool", k=6)
+    res = e.search("VexHold7Type", purpose="tool", k=6)
     lexical = [h for h in res["hits"] if h["fts_rank"] is not None]
     assert [h["ref"] for h in lexical] == [POSTSKIP]
     assert lexical[0]["spec_rank"] == lexical[0]["fts_rank"] == 1

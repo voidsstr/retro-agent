@@ -260,9 +260,9 @@ def test_visibility_and_class_defaults(tmp_path):
 
 def test_the_eval_labels_are_never_indexed(tmp_path):
     """scripts/knowledge/eval.json holds the eval's own questions and expected
-    answers. Indexed, it was FTS rank 1 for its own queries (CmosIde2Type,
-    eval case 23's "640x480 ... win98") - test data posing as knowledge and
-    pushing every real chunk down. The public policy excludes it."""
+    answers. Indexed, it was FTS rank 1 for its own queries - test data posing
+    as knowledge and pushing every real chunk down. The public policy excludes
+    it."""
     cfg = kconfig.load_config(tmp_path / "no-override.json")
     e = next(x for x in cfg["sources"]["repos"] if x["name"] == "retro-agent")
     assert not repos.selected("scripts/knowledge/eval.json", 20000, e, cfg, None)

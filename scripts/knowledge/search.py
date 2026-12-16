@@ -581,8 +581,8 @@ def _search(out: dict, skipped: list, t0: float, stores, vindexes, embedder, que
         skipped.append("empty query")
 
     # -- the RARE NAMES' own FTS list (§7.2a): a rare identifier in the query
-    # (CmosIde2Type, gs_reclaim_drivers, 0x7051) is the strongest evidence a
-    # chunk is about it, and two weak signals used to bury it - every generic
+    # (a registry value's name, a C function, a hex constant) is the strongest
+    # evidence a chunk is about it, and two weak signals used to bury it - every generic
     # word of a long prompt OR-ed into one bm25 list, and vector neighbours of
     # a token the embedder cannot read. When every term is such a name the main
     # list IS this list, so its ranks count twice: lexical evidence then
