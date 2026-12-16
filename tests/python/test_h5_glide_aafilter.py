@@ -783,8 +783,13 @@ def test_the_design_note_says_how_to_test_it():
     text = NOTE.read_text(encoding="utf-8")
     for word in ("FX_GLIDE_AA_FILTER", "qx_sharp", "qx_smooth", "FX_GLIDE_AA_LOD_BIAS",
                  "FX_GLIDE_AA8_ROOKS", "Diag\\AaFilter", "C:\\glideaa.log", "SSTH3_SLI_AA_CONFIGURATION",
-                 "safe-reboot", "SliAA", "Hardware test plan", "Risks"):
+                 "safe-reboot", "SliAA", "Hardware test plan", "Risks",
+                 # review 2026-12-16: the first filter rounds attended, the freeze named,
+                 # the switches through the round tool (never a glide key)
+                 "--attended", "--filter-proven", "hard freeze", "--aaf", "FX_GLIDE_TRACE=2",
+                 "PULSE", "BOARD STATE CHANGED"):
         assert word in text, word
+    assert "Unattended is fine" not in text
 
 
 # ---- the live read-back: vcrctl aafilter ----------------------------------------------------------------

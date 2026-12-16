@@ -6,15 +6,32 @@ hardware test plan: [`docs/research/doom3-v5/impl-quincunx.md`](../../../../docs
 
 | file | md5 | what |
 |---|---|---|
-| `glide3x_h5_aaf_52d6aed_3b713ebe.dll` | `3b713ebe1b879bc883c5399805d692e1` | our h5 Glide, fork `voidsstr/retro3dfx-glide` branch `retro3dfx-quincunx` at `52d6aed` (from `104fa84`, the `0fa2da0a` build `.124` runs), C triangle setup, built by `voodoo-cleanroom/tools/build-h5-glide-c.sh` (the build-stack.sh flags). Same imports and exports as `0fa2da0a`, 0 SSE2 (`tools/pe_compare.py`). Deploy as `system32\glide3x.dll`; keep `0fa2da0a` as the rollback |
+| `glide3x_h5_aaf_1addbe8_13812fea.dll` | `13812fea978ac6f80ffb726332a9a78d` | our h5 Glide, fork `voidsstr/retro3dfx-glide` branch `retro3dfx-quincunx` at `1addbe8` (the review fixes of 2026-12-16 over `52d6aed`; from `104fa84`, the `0fa2da0a` build `.124` runs), C triangle setup, built by `voodoo-cleanroom/tools/build-h5-glide-c.sh` (the build-stack.sh flags). Same 105 imports and 393 exports as `0fa2da0a` (and as the `52d6aed` build `3b713ebe` it replaces), 0 SSE2 (`tools/pe_compare.py`). Deploy as `system32\glide3x.dll`; keep `0fa2da0a` as the rollback |
 | `vcrctl_aaf_60094656.exe` | `600946569b04aeffc497dfcc219d1269` | `vcr-kmd/tools/vcrctl.c` of this branch (adds `aafilter`), the Makefile's command line (`-O2 -Wall -Wextra -march=i586 ... -static -lgdi32 -luser32`). Deploy as `C:\vcr\vcrctl_aaf.exe` so the round tooling's `C:\vcr\vcrctl.exe` stays as it is |
+
+The `52d6aed` build (`glide3x_h5_aaf_52d6aed_3b713ebe.dll`, md5 `3b713ebe...`) was
+removed from this directory: it is the one the 2026-12-16 review read (in git history),
+and it lacks the fixes below. Do not deploy it.
+
+What `1addbe8` changed (review 2026-12-16): the rollback re-reads every chip and says
+`BOARD STATE CHANGED` instead of "rolled back" when a leaked write left a chip changed; a
+swap-time resume starts from the chips as they are then (refused when one moved); trace
+steps stop with the toggle log lines; `C:\glideaa.log` is written with WriteFile on
+handles opened at the open (no C runtime lock at DLL_PROCESS_DETACH) and carries a
+flushed `step:` line before and after each chip's register writes (a hard freeze is
+attributable without `FX_GLIDE_TRACE`); `grSstOrigin` after the open re-derives the
+jitter row.
 
 With no `FX_GLIDE_AA_FILTER` / `FX_GLIDE_AA_LOD_BIAS` / `FX_GLIDE_AA8_ROOKS` set, the
 DLL behaves as `104fa84` (every new statement is behind `hwcAafOn`, which those three
 switches alone set) and writes no file.
 
-What to collect per round: `C:\glideaa.log` (DOWNLOAD it; the same lines, prefixed
-`aaf: `, also land in `RETRO_GLIDE_MAPLOG` when a title sets it), `vcrctl_aaf.exe
-aafilter` output during play and once after the game, the round tool's own results, and
-the user's verdict on the CRT. Afterwards delete the `FX_GLIDE_AA_*` VALUES from both
-glide keys (`reg delete ... /v`, never `REGDELETE`) - see the design note.
+**Run it through `scripts/benchmarks/v56k_aa_round.py --aaf K=V`**, never by putting the
+switches in a glide key: the round passes them in each cell's process environment (on
+every row's knob tag), refuses a leftover `FX_GLIDE_AA_*` value in any key Glide or a
+reboot reads, deletes them all in its disarm tail, refuses a scaler-writing filter round
+that is not `--attended` (or `--filter-proven` after an attended one) and PULSE/THOLD
+unless `--attended`, refuses `:allours` / Glide 2 cells the filter cannot reach, and
+judges every cell by its own `C:\glideaa.log` (deleted before, downloaded after, kept as
+`<cell>_glideaa.log`). Collect besides: `vcrctl_aaf.exe aafilter` output during play and
+once after the game, and the user's verdict on the CRT.

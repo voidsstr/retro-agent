@@ -7,13 +7,13 @@ either a read of the source, a host test, or labelled as expected.
 
 | what | where |
 |---|---|
-| fork branch | `voidsstr/retro3dfx-glide` **`retro3dfx-quincunx`**, from `104fa84` (the build `.124` runs, `0fa2da0a`) |
+| fork branch | `voidsstr/retro3dfx-glide` **`retro3dfx-quincunx`** at `1addbe8` (review fixes of 2026-12-16 over `52d6aed`), from `104fa84` (the build `.124` runs, `0fa2da0a`); vendored for the tests as `voodoo-cleanroom/patches/h5-glide-aaf/h5-glide-aaf.patch` |
 | pure decisions + the register sequence | `glide3x/h5/minihwc/h5aafilter.h` (pinned in this repo as `tests/native/h5aafilter_pin.h`) |
 | hardware glue, switches, log, caps | `glide3x/h5/minihwc/hwcaaf.c` / `hwcaaf.h` |
 | jitter row, aaClip, LOD, swap | `glide3x/h5/glide3/src/gaaf.c` |
-| hooks (one marked line each) | `gpci.c` `_GlideInitEnvironment`, `gsst.c` open/close, `gglide.c` `grBufferSwap`, `gtex.c` `grTexLodBiasValue`, `minihwc.c` `hwcRestoreVideo`, `fxglide.h`, `Makefile.mingw` |
+| hooks (one marked line each) | `gpci.c` `_GlideInitEnvironment`, `gsst.c` open/close, `gglide.c` `grBufferSwap`, `gtex.c` `grTexLodBiasValue`, `distate.c` `grSstOrigin`, `minihwc.c` `hwcRestoreVideo`, `fxglide.h`, `Makefile.mingw` |
 | live read-back during play | `vcrctl aafilter` (`vcr-kmd/tools/vcrctl.c`, decode `vcr-kmd/include/vcr_aafilter.h`) |
-| tests | `tests/native/test_h5_aafilter.c`, `tests/native/test_vcr_kmd_aafilter.c`, `tests/python/test_h5_glide_aafilter.py` |
+| tests | `tests/native/test_h5_aafilter.c`, `tests/native/test_vcr_kmd_aafilter.c`, `tests/python/test_h5_glide_aafilter.py`, `tests/python/test_v56k_aa_round.py` (the `--aaf` round) |
 
 ## What
 
@@ -80,7 +80,12 @@ stock jitter). Absent or non-zero = allowed. Read at every open, as vcr-kmd read
      `vidProcCfg` LAST (H+V scaling, filter mode 3, everything else as found);
    - reads every chip back: a filtered chip must read what was written, an UNfiltered
      one exactly what it held (a write that reached another chip is a failure); any
-     mismatch restores every filtered chip and keeps the stock jitter;
+     mismatch restores every filtered chip, keeps the stock jitter and reads EVERY chip
+     again: "rolled back" is said only when every chip reads what it held - an unfiltered
+     chip a leaked write left changed (the rollback's own writes can leak too) is a
+     `!!! BOARD STATE CHANGED` banner that names the chip and register and tells the
+     operator to set `Diag\AaFilter=0` and reboot; nothing more is written then (the
+     register map is evidently not what the code assumes);
    - on success the jitter row Glide picked for the open (row 11 / 5) is written over
      with the table (saved, put back at the close and before the next open - process
      memory), `FX_GLIDE_AA_CLIP` goes off for the open unless the user set it (Quincunx
@@ -90,9 +95,25 @@ stock jitter). Absent or non-zero = allowed. Read at every open, as vcr-kmd read
    again puts it back (no pulse). At the swap, not inside `grEnable`/`grDisable`: the
    filter acts on the whole scanned frame, so an application that toggles around its
    HUD every frame costs one compare and the filter follows the state at the frame
-   boundary. Log lines stop after 16 toggles per open (counted, reported at the close).
+   boundary. Log lines AND the flushed step lines (a `FlushFileBuffers` each) stop after
+   16 toggles per open (counted, reported at the close). A resume starts from the chips
+   as they are THEN: every chip of the layout is read and checked again as the open
+   checks it, and the filtered chips' words are computed from that read - never the
+   open's whole `vidProcCfg`/`vidOverlayDudxOffsetSrcWidth` written back over a state
+   that moved; a chip that changed (a processor off, a format or geometry the master no
+   longer shares), or a suspend whose own restore did not read back, refuses the resume
+   (logged) and the filter stays off for the rest of the open.
+3a. `grSstOrigin` after the open (`distate.c`, after its `STOREARG`): the table's y
+   offsets were negated for the open's origin, so the other origin would mirror every
+   sample - the filtered chip's corner sample to the corner below. The row is made again
+   for the new origin (an explicit `FX_GLIDE_AA*_OFFSET_*` still wins) and `aaCtrl`
+   programmed from it at once when the chips use the row (AA enabled, no texture
+   buffer). Our ICD opens lower-left and never calls `grSstOrigin`; a native Glide title
+   may.
 4. `hwcRestoreVideo` (every close, including `DLL_PROCESS_DETACH` and Glide's fatal-error
-   paths via `grGlideShutdown`), after the idle check and BEFORE the SLI/AA disable
+   paths via `grGlideShutdown`; every exit of the open after the hook that the h5 build
+   compiles also goes through it - `test_h5_glide_aafilter.py` checks that on the
+   preprocessed source), after the idle check and BEFORE the SLI/AA disable
    escape: reads every filtered chip (the proof the filter ran the whole session: "still
    the resolve filter"), restores ONLY the fields it changed (the scaler bits of
    `vidProcCfg`, the phase bits of `vidOverlayDudxOffsetSrcWidth`, the steps, the Y
@@ -126,6 +147,14 @@ request field. It stays the later stage.
 
 1. **`C:\glideaa.log`** - written only when one of the three switches is set
    (`FX_GLIDE_AA_LOG=<path>` moves it, `0` turns it off; at most 4000 lines per process).
+   Opened at the open and written with `WriteFile` (resolved through `GetProcAddress`,
+   like `SetFilePointer` and msvcrt's `_vsnprintf`: the imports are unchanged) - never C
+   runtime stdio, because the close's lines are also written at `DLL_PROCESS_DETACH`,
+   under the loader lock after `ExitProcess` killed every other thread, where an `fopen`
+   can wait forever on a lock a killed thread held. Before and after each chip's
+   register writes a `step:` line is pushed to the disk (`FlushFileBuffers`), so after a
+   hard freeze the log's last line names the chip being written, with or without
+   `FX_GLIDE_TRACE`.
    Per open: the switches and `Diag\AaFilter` as read, the open's shape, every chip as
    found, every filtered chip's written words and read-back, every unfiltered chip's
    "unchanged", `ACTIVE <mode> (<n> register writes)`, the jitter row and each chip's
@@ -134,7 +163,7 @@ request field. It stays the later stage.
    open wrote") and after it ("ok (stock scaler)"). The first open of a process also
    prints the capability table. Every line is ALSO appended, prefixed `aaf: ` and
    without the timestamp, to `RETRO_GLIDE_MAPLOG` when that is set in the process
-   environment - the file Glide's other opt-in lines go to, which the bench's all-ours
+   environment (read once, at Glide's init) - the file Glide's other opt-in lines go to, which the bench's all-ours
    titles set (`C:\RETRO_AGENT\cr\maplog.txt`) and whose tail `v56k_bench.py` keeps
    beside a failed cell. With no AA switch set nothing is added to it.
 2. **`vcrctl aafilter`** - while the game runs: maps every chip's register page the way
@@ -154,8 +183,11 @@ request field. It stays the later stage.
 ## Cost
 
 - **CPU:** none per frame. At each open: ~40 MMIO reads and 5 writes per filtered chip
-  (Q4 sharper: 5 writes; smoother: 10), a registry read (`Diag\AaFilter`) and a few
-  log lines. At each swap: one compare (plus ~6 MMIO writes on a toggle).
+  (Q4 sharper: 5 writes; smoother: 10), a registry read (`Diag\AaFilter`), a few log
+  lines and two flushed step lines per filtered chip (a `FlushFileBuffers` each, ~15-30
+  ms on `.124`'s disk: ~50 ms at the open and at the close of Q4 sharper). At each swap:
+  one compare (plus ~40 MMIO reads and ~6 writes on a toggle; the first 16 toggles of an
+  open also flush their step lines).
 - **Card:** no fill beyond the base AA mode (the filter is at scan-out). Each filtered
   chip reads a second scanline: r08 estimates **-2 to -4 % vs stock 4x at 32 bpp, ~0 at
   16 bpp** for the 6000 (each chip has its own memory; the losses do not add). Measured on
@@ -192,57 +224,117 @@ Capability markers (for the 3dfx Control Panel; one NUL-separated blob in `hwcaa
 
 Under the AA rules: one AA configuration per clean `scripts/fleet/safe-reboot.py` boot,
 `Diag\SliAA` armed for that round only, through `scripts/benchmarks/v56k_aa_round.py`
-(its preflight and its always-disarm tail). Unattended is fine (user, 2026-12-15).
+(its preflight and its always-disarm tail).
+
+**NOT unattended at first (review 2026-12-16).** The user's authorisation for
+unsupervised AA rounds (2026-12-15) predates this filter and covers the restart process
+the round tool follows; the review asks that the first FILTER rounds be attended anyway,
+and the round tool enforces it (overriding it is an explicit `--filter-proven`, meant
+for after an attended round). A resolve filter writes feeder chips 1/3's overlay scalers in the live analog+digital 4-chip merge:
+H+V bilinear scaling and a second-line fetch (with the desktop overlay on, three fetch
+streams at 32 bpp) - a video state never run on a V5 6000 (Quincunx 1.1 proved it on a
+5500 slave only). This board has hard-frozen the whole PC, NIC dead until a power cycle,
+from ONE slave video-timing field (retro-3dfx `FINDINGS.md`: `cfgSliAaMisc`
+`vga_vsync_offset` 31 px). So:
+
+- **rounds B and C (the first of each filter) run with someone at the box** -
+  `v56k_aa_round.py --attended` - and with `FX_GLIDE_TRACE=2` from the start (the round
+  adds `FX_GLIDE_TRACE=2` and `FX_GLIDE_TRACE_FILE=C:\glideaa_trace.log` to every cell of
+  a scaler-writing round not yet `--filter-proven`, and downloads it after each cell);
+  the tool refuses a scaler-writing `--aaf` round that is neither `--attended` nor
+  `--filter-proven`. After an attended round of a filter ran clean, later rounds of it
+  may run `--filter-proven` (unattended, untraced);
+- **`FX_GLIDE_AA_FILTER_PULSE` and `FX_GLIDE_AA_FILTER_THOLD` run ONLY `--attended`,
+  never in a sweep**: the pulse restarts a LIVE feeder's video processor mid-session (the
+  vendor sequence, vcr-kmd `copy_video`, pulses a slave only inside the SLI/AA enable),
+  THOLD changes its pixel FIFO; `--filter-proven` does not lift that;
+- rounds A (control), D (LOD bias - no scaler beyond B's), E (8-rooks: jitter only, the
+  same `aaCtrl` register class as stock 8x) and F (a refusal: nothing written) may run
+  unattended once B has run clean.
 
 **Deploy (once):** keep `system32\glide3x.dll` (`0fa2da0a`) as the rollback copy; put
-`vcr-kmd/evidence/perf_1216/quincunx/glide3x_h5_aaf_52d6aed_3b713ebe.dll` (fork
-`retro3dfx-quincunx` `52d6aed`, C triangle setup, md5 `3b713ebe1b879bc883c5399805d692e1`)
-in `system32\glide3x.dll`, and `vcrctl_aaf_60094656.exe` (md5
-`600946569b04aeffc497dfcc219d1269`) at `C:\vcr\vcrctl_aaf.exe`. The ICD is unchanged.
-With no `FX_GLIDE_AA_*` set the DLL is `104fa84`'s behaviour; check that first:
+`vcr-kmd/evidence/perf_1216/quincunx/glide3x_h5_aaf_1addbe8_13812fea.dll` (fork
+`retro3dfx-quincunx` `1addbe8`, C triangle setup, md5 `13812fea978ac6f80ffb726332a9a78d`;
+same 105 imports / 393 exports as `0fa2da0a`, 0 SSE2) in `system32\glide3x.dll`, and
+`vcrctl_aaf_60094656.exe` (md5 `600946569b04aeffc497dfcc219d1269`) at
+`C:\vcr\vcrctl_aaf.exe`. The ICD is unchanged. With no `FX_GLIDE_AA_*` set the DLL is
+`104fa84`'s behaviour; check that first.
 
-| round | settings (both glide keys, REG_SZ, like `SSTH3_SLI_AA_CONFIGURATION`) | what proves it |
+**The switches go through the round tool, never the registry:**
+`v56k_aa_round.py --cfg 7 --aaf FX_GLIDE_AA_FILTER=qx_sharp --attended --outdir ...` puts
+each `--aaf K=V` into every cell's process environment (`--env`; Glide's `hwcGetenv`
+reads the environment FIRST), so the switches end with the game and every row's knob tag
+names them. A `FX_GLIDE_AA_*` VALUE found in the glide keys (HKLM and HKCU
+`...\3dfxvs\Device0\glide`, the class key), `HKCU\Software\3Dfx Interactive\Voodoo5\glide`
+or the environment keys is a leftover that would silently apply to every later AA open
+and reach no row: the preflight REFUSES it (`--remove-aaf-leftovers` deletes it and reads
+it back absent), and the disarm tail ALWAYS deletes every one (`reg delete ... /v`, a
+value, never the key - deleting the key takes `SSTH3_SLI_AA_CONFIGURATION` with it) and
+reads them back.
+
+**Lanes:** only the `:retrogl` lanes (system32 Glide) and other titles that load our
+glide3x. An `:allours` title stages `V56K_CLEANROOM_GLIDE` (default
+`voodoo-cleanroom/out/glide3x_h5.dll`, NOT the AAF build) beside the game, which shadows
+system32: the round refuses it unless `V56K_CLEANROOM_GLIDE` is an AAF build (it checks
+the bytes for the `RETRO3DFX_CAP:FX_GLIDE_AA_FILTER=` marker). A Glide 2 lane
+(`ut99:glide` - glide2x.dll) never reaches the filter: refused. With `--aaf` and no
+`--cells-file`, the round runs `AAF_CELLS` (Quake III on our ICD: a warm-up, 800x600x32,
+1024x768x32, 1024x768x16).
+
+**Each cell is judged by `C:\glideaa.log`**: the round deletes it before the cell and
+DOWNLOADs it after (kept as `<cell>_glideaa.log`, the verdict on the row as `aaf`). No
+log = the AAF Glide never ran there: the round STOPS. A `BOARD STATE CHANGED` line: the
+round STOPS. A filter asked for and neither `open: ACTIVE` nor an `open: ... REFUSED -`
+line: the cell fails. A scaler-writing round in which no cell went ACTIVE fails as a
+whole (exit 8). A 1600x1200 cell is expected to REFUSE (2x video mode) - said on the row.
+
+| round | `v56k_aa_round.py` | what proves it |
 |---|---|---|
-| A control | cfg 7, no `FX_GLIDE_AA_*` | no `C:\glideaa.log` is created; Quake III 1024x768x32 within noise of the published 4x row (32.9 fps); `vcrctl_aaf aafilter` during play: every chip `stock` |
-| B Q4 sharper | cfg 7, `FX_GLIDE_AA_FILTER=qx_sharp` | log: `open: ACTIVE Q4 sharper`, `chip1 feeder -> chip 0 BILINEAR wrote ... -> ok`, chips 0/2/3 `unchanged`, `jitter: row 11 now carries ...`; during play `vcrctl_aaf aafilter` -> chip 1 `RESOLVE (bilinear, 1:1, half phase)`, `"resolve_chips":"2"`; at the close `still the resolve filter` then `ok (stock scaler)`; fps -2..-4 % vs A at 32 bpp |
-| C Q4 smoother | cfg 7, `FX_GLIDE_AA_FILTER=qx_smooth` | as B with chips 1 and 3, `"resolve_chips":"a"`; fps a little lower than B |
-| D LOD | cfg 7, `qx_sharp` + `FX_GLIDE_AA_LOD_BIAS=auto` | log `FX_GLIDE_AA_LOD_BIAS=auto -> -0.75 (-3 quarter steps)`; textures visibly crisper than B; fps vs B |
-| E 8-rooks | cfg 8, `FX_GLIDE_AA8_ROOKS=1` | log `ACTIVE 8-rooks 8x ... no scaler write`; `vcrctl_aaf aafilter`: every chip `stock`; fps = stock 8x |
-| F refusal | cfg 6, `FX_GLIDE_AA_FILTER=qx_sharp` | log `REFUSED - 4 chips with 2 samples is banded SLI (cfg 6)`; nothing written; the game runs as stock 2x |
+| A control | `--cfg 7` (no `--aaf`) | no `C:\glideaa.log` is created; Quake III 1024x768x32 within noise of the published 4x row (32.9 fps); `vcrctl_aaf aafilter` during play: every chip `stock` |
+| B Q4 sharper | `--cfg 7 --aaf FX_GLIDE_AA_FILTER=qx_sharp --attended` | per cell: `open: ACTIVE Q4 sharper`, `chip1 feeder -> chip 0 BILINEAR wrote ... -> ok`, chips 0/2/3 `unchanged`, `jitter: row 11 now carries ...`, the `step:` lines; at the close `still the resolve filter` then `ok (stock scaler)`; during play `vcrctl_aaf aafilter` -> chip 1 `RESOLVE (bilinear, 1:1, half phase)`, `"resolve_chips":"2"`; fps -2..-4 % vs A at 32 bpp |
+| C Q4 smoother | `--cfg 7 --aaf FX_GLIDE_AA_FILTER=qx_smooth --attended` | as B with chips 1 and 3, `"resolve_chips":"a"`; fps a little lower than B |
+| D LOD | `--cfg 7 --aaf FX_GLIDE_AA_FILTER=qx_sharp --aaf FX_GLIDE_AA_LOD_BIAS=auto --filter-proven` (after B) | log `FX_GLIDE_AA_LOD_BIAS=auto -> -0.75 (-3 quarter steps)`; textures visibly crisper than B; fps vs B |
+| E 8-rooks | `--cfg 8 --aaf FX_GLIDE_AA8_ROOKS=1` | log `ACTIVE 8-rooks 8x ... no scaler write`; `vcrctl_aaf aafilter`: every chip `stock`; fps = stock 8x |
+| F refusal | `--cfg 6 --aaf FX_GLIDE_AA_FILTER=qx_sharp` | log `REFUSED - 4 chips with 2 samples is banded SLI (cfg 6)`; nothing written; the game runs as stock 2x |
 
 Cells: Quake III (our ICD) 1024x768x32, 800x600x32 and 1024x768x16 (the 16-bit cell
-shows the dither-filter interaction, r08 risk 5); then DOOM 3 at 640x480 / 800x600 with
-cfg 7 + `qx_sharp` (+ `r_skipCopyTexture 1`, r08 section 10). After each game: the
-desktop must be intact and `vcrctl_aaf aafilter` must show no chip still `RESOLVE`.
+shows the dither-filter interaction, r08 risk 5); then DOOM 3 (`doom3v5:retrogl`, a
+`--cells-file`) at 640x480 / 800x600 with cfg 7 + `qx_sharp` (+ `r_skipCopyTexture 1`,
+r08 section 10). After each game: the desktop must be intact and `vcrctl_aaf aafilter`
+must show no chip still `RESOLVE`.
 
 **Ask the user to look** (rounds A/B/C on the CRT, same scene): edges should look
 smoother than A (B), smoother still with softer textures (C); look for a 1-pixel ghost or
 double edge (feeder latency against chip 0's merge - r08 risk 2), a faint bottom line (the
 filter reads one line past the screen - expected, Quincunx 1.1), sparkle or break-up (the
-slave pixel FIFO starving - try `FX_GLIDE_AA_FILTER_THOLD=master` next), flicker.
+slave pixel FIFO starving - try `FX_GLIDE_AA_FILTER_THOLD=master` next, ATTENDED), flicker.
 
-**If B shows the registers right but no visible change:** one boot with
-`FX_GLIDE_AA_FILTER_PULSE=1` (Quincunx 1.1's exact sequence: the feeder's video processor
-pulsed). **If the image is wrong:** `FX_GLIDE_AA_FILTER_MODE=point` keeps the Q4 jitter
-and drops the averaging (separates "the samples" from "the filter").
+**If B shows the registers right but no visible change:** one ATTENDED boot with
+`--aaf FX_GLIDE_AA_FILTER_PULSE=1` (Quincunx 1.1's exact sequence: the feeder's video
+processor pulsed). **If the image is wrong:** `--aaf FX_GLIDE_AA_FILTER_MODE=point` keeps
+the Q4 jitter and drops the averaging (separates "the samples" from "the filter").
 
-**After each round, take the switches out again.** `v56k_aa_round.py`'s disarm tail resets
-only `SliAA` and the cfg; an `FX_GLIDE_AA_*` value left in a glide key applies again at
-the next AA open, and any value at all - `0` included - turns the hooks and
-`C:\glideaa.log` on (only an absent or empty value is "off"). Delete each VALUE with
-`EXEC reg delete "HKLM\<glide key>" /v FX_GLIDE_AA_FILTER /f` (and `FX_GLIDE_AA_LOD_BIAS`,
-`FX_GLIDE_AA8_ROOKS`), in both glide keys, then read them back absent. Never `REGDELETE`: it
-deletes the whole KEY, `SSTH3_SLI_AA_CONFIGURATION` with it. Glide reads the process
-environment first, then HKCU, then HKLM (`hwcGetenv`), so a stray HKCU copy also counts.
+**If the box freezes:** the round stops (the agent stops answering). After the power
+cycle, DOWNLOAD `C:\glideaa.log` (and `C:\glideaa_trace.log`): their last flushed line
+names the register write the board died in. vcr-kmd's boot guard (`SliAALive` ->
+`SliAA` = 0, cfg back to plain SLI) disarms AA by itself, which also leaves the filter
+nothing to apply to.
 
 **Kill / rollback:** `REGWRITE HKLM SYSTEM\CurrentControlSet\Services\vcrmp\Diag AaFilter
-REG_DWORD 0` (read it back) refuses every filter at the next open; deleting
-`FX_GLIDE_AA_FILTER` does the same; `0fa2da0a` back in system32 removes the code. A
-freeze in an AA round is disarmed by vcr-kmd's boot guard (`SliAALive` -> `SliAA` = 0 and
-cfg back to plain SLI), which also leaves the filter with nothing to apply to.
+REG_DWORD 0` (read it back) refuses every filter at the next open; `0fa2da0a` back in
+system32 removes the code.
 
 ## Risks
 
+0. **A hard freeze - the PC dead, NIC down, until someone power-cycles it** (review
+   2026-12-16). The filter puts feeders 1/3 of the live 4-chip analog+digital merge into
+   a video-pipeline state never run on a V5 6000: H+V bilinear scaling and a second-line
+   fetch (three fetch streams at 32 bpp with the desktop overlay on, which the spec puts
+   above the 1x mode's bandwidth). This board has frozen the whole PC from ONE slave
+   video-timing field before (retro-3dfx `FINDINGS.md`: `cfgSliAaMisc` `vga_vsync_offset`
+   31 px). No code defect is known that would hang it; the risk is the hardware's. Hence
+   the ATTENDED first rounds, `FX_GLIDE_TRACE=2` from the start, the flushed `step:`
+   lines in `C:\glideaa.log`, and PULSE/THOLD only with someone at the box.
 1. **Feeder latency in the 6000's merge** (r08 risk 2): a filtered feeder may deliver its
    pixels a little later; untested whether chip 0's AA FIFO absorbs it (Quincunx 1.1's
    slave did on the 5500). Symptom: a ghost/offset image. No register here changes
@@ -277,7 +369,7 @@ cfg back to plain SLI), which also leaves the filter with nothing to apply to.
 
 ## Tests (host, all green)
 
-- `tests/native/test_h5_aafilter.c` (27 tests): r08 7.1/7.3 register values for both
+- `tests/native/test_h5_aafilter.c` (30 tests): r08 7.1/7.3 register values for both
   origins against the stock rows (old vs new), the kernels' centring and 1-D taps, only
   feeders filtered and every uncovered layout refused, 8-rooks, Quincunx 1.1's DDA words
   simulated to stay on the half pixel, read-back/restore rules, chip checks, LOD table,
@@ -288,12 +380,46 @@ cfg back to plain SLI), which also leaves the filter with nothing to apply to.
   that reaches another chip and a register that does not latch are caught and rolled
   back, the close proves then restores only its fields, grDisable/grEnable at the swap,
   a per-frame toggler cannot flood the log, a failed resume gives up, a suspend whose
-  restore did not read back is retried by the close. 35 header mutants tried, all caught.
+  restore did not read back is retried by the close; and the 2026-12-16 review fixes: a
+  one-way leak that leaves the DAC chip changed is a BOARD STATE CHANGED banner (never
+  "rolled back"), a resume writes the format and width the chips have NOW and refuses a
+  chip that changed, 200 toggles make 32 trace steps (each would be a
+  `FlushFileBuffers`), not 400 - all three fail on `52d6aed`'s header.
 - `tests/native/test_vcr_kmd_aafilter.c`: `vcrctl aafilter`'s decode reads every word
   the Glide header writes as RESOLVE, at every resolution.
-- `tests/python/test_h5_glide_aafilter.py` (35 tests): the pin, off = `104fa84` call for
-  call, every hook's place and order, the switch reads, the kill switch, the accessor's
-  register map, the caps blob (each value run through its parser), nothing newly
-  imported (and every C-library/Win32 call the glue makes is on `0fa2da0a`'s import
-  list), the log mirrored to `RETRO_GLIDE_MAPLOG`, the trace anchors, this note.
+- `tests/python/test_h5_glide_aafilter.py` (42 tests): the pin, off = `104fa84` call for
+  call, every hook's place and order (the `grSstOrigin` hook included), every exit of the
+  open after the hook that the h5 build COMPILES going through `hwcRestoreVideo` (i686
+  `-E` with the Makefile's CDEFS; a dropped restore is caught), the switch reads, the kill
+  switch, the accessor's register map, the caps blob (each value run through its parser),
+  nothing newly imported (and every C-library/Win32 call the glue makes is on
+  `0fa2da0a`'s import list), no C runtime stdio in the log (WriteFile resolved through
+  GetProcAddress, files opened only at the open), the flushed step lines around every
+  chip's writes, the log mirrored to `RETRO_GLIDE_MAPLOG`, the trace anchors, this note.
+  It reads the fork clone's working tree when it carries the branch, else base `104fa84`
+  + `voodoo-cleanroom/patches/h5-glide-aaf/` (pinned to the branch) - so off the branch
+  nothing skips (`GLIDE_AAF_TEST_VENDORED=1` forces that path).
+- `tests/python/test_v56k_aa_round.py` (the `--aaf` lane, 11 tests): only our switches,
+  attended until proven, PULSE/THOLD attended only, the first rounds traced, the switches
+  on every cell's environment and row knob tag, leftovers refused with the `reg delete`
+  line, Glide 2 and non-AAF `:allours` cells refused, the per-cell `glideaa.log` verdict,
+  the disarm deleting every AAF value (a fake agent registry) and reading it back - all
+  fail on the round tool before the fix.
 - The C-variant DLL: same imports and exports as `0fa2da0a`, 0 SSE2 (`tools/pe_compare.py`).
+
+## Review of 2026-12-16 - what changed, and what did not
+
+| finding | resolution |
+|---|---|
+| plan said "unattended is fine"; no hard-freeze risk (major) | Risk 0; first B/C rounds `--attended` + `FX_GLIDE_TRACE=2`, PULSE/THOLD attended only - enforced by `v56k_aa_round.py`; the AA log flushes a `step:` line before/after each chip's writes |
+| `FX_GLIDE_AA_*` values outlive the round, on no row (major) | switches through `--aaf` (process environment, row knob tag); preflight refuses leftovers in every key Glide or a reboot reads; the disarm deletes every one and reads it back |
+| `:allours` cells shadow the system32 AAF DLL | refused unless `V56K_CLEANROOM_GLIDE` is an AAF build; Glide 2 lanes refused; `C:\glideaa.log` per cell is the pass condition |
+| rollback over-claims after a cross-chip write | every unfiltered chip re-read; BOARD STATE CHANGED banner, `st->boardChanged`, never "rolled back" |
+| resume writes stale full words | resume re-reads, re-checks and recomputes from the chips as they are; refused when a chip moved |
+| CRT stdio in the log at DLL detach | WriteFile on handles opened at the open; no fopen/getenv after it; imports unchanged |
+| Y flip stale after `grSstOrigin` | `distate.c` hook: the row made again for the new origin, `aaCtrl` reprogrammed |
+| trace flushes uncapped on toggles | no trace callback past 16 toggles |
+| open-failure exits leave the filter on | **not so in this build**: the four exits named (`gsst.c` 2577/2618/2661/2739) are in `#elif defined( GLIDE_INIT_HAL )` / `#else /* !defined( USE_PACKET_FIFO ) */`, which the h5 build (`GLIDE_INIT_HWC`, `USE_PACKET_FIFO=1`) does not compile; every compiled exit after the hook calls `hwcRestoreVideo` - now a test on the preprocessed source |
+| off-by-one in `_grAafClose`'s range check | `<` |
+| "read at grSstWinOpen" in the implementer's report | the three switches are read ONCE per process, at Glide's init (`grGlideInit` -> `_GlideInitEnvironment` -> `hwcAafEnv`); `Diag\AaFilter` and the `FX_GLIDE_AA_FILTER_*` diagnostics at every open (the switch table here always said so) |
+| python checks skip off the branch | vendored patch + base 104fa84; 0 skips off the branch |
