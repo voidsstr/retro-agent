@@ -319,19 +319,19 @@ TEST(a_constant_offset_becomes_the_same_depth_steps_in_hardware)
    long l = 12345;
    /* the software template adds units x MRD (1.0) to each vertex's window
     * z for factor 0, so the bias is the same number of depth steps */
-   CHECK(fxzb_applies(0.f, 1.f, 1, 0, 0, 0, &l) && l == 1, "DOOM 3 shadows (0, 1)");
-   CHECK(fxzb_applies(0.f, -600.f, 1, 0, 0, 0, &l) && l == -600, "decals (0, -600)");
-   CHECK(fxzb_applies(0.f, 600.f, 1, 0, 0, 0, &l) && l == 600, "(0, 600)");
-   CHECK(fxzb_applies(0.f, .6f, 1, 0, 0, 0, &l) && l == 1, "rounds to nearest");
-   CHECK(fxzb_applies(0.f, -.6f, 1, 0, 0, 0, &l) && l == -1, "rounds to nearest, negative");
-   CHECK(fxzb_applies(0.f, 1e9f, 1, 0, 0, 0, &l) && l == 8388607, "clamped to 24 bits");
+   CHECK(fxzb_applies(0.f, 1.f, 1, 0, 0, 0, 0, &l) && l == 1, "DOOM 3 shadows (0, 1)");
+   CHECK(fxzb_applies(0.f, -600.f, 1, 0, 0, 0, 0, &l) && l == -600, "decals (0, -600)");
+   CHECK(fxzb_applies(0.f, 600.f, 1, 0, 0, 0, 0, &l) && l == 600, "(0, 600)");
+   CHECK(fxzb_applies(0.f, .6f, 1, 0, 0, 0, 0, &l) && l == 1, "rounds to nearest");
+   CHECK(fxzb_applies(0.f, -.6f, 1, 0, 0, 0, 0, &l) && l == -1, "rounds to nearest, negative");
+   CHECK(fxzb_applies(0.f, 1e9f, 1, 0, 0, 0, 0, &l) && l == 8388607, "clamped to 24 bits");
    /* everything else keeps Mesa's per-triangle path (the old behaviour) */
    l = 7;
-   CHECK(!fxzb_applies(-1.f, -2.f, 1, 0, 0, 0, &l) && l == 7, "Quake III (-1,-2): slope term");
-   CHECK(!fxzb_applies(0.f, 1.f, 0, 0, 0, 0, &l), "fill offset off");
-   CHECK(!fxzb_applies(0.f, 1.f, 1, 1, 0, 0, &l), "line offset on");
-   CHECK(!fxzb_applies(0.f, 1.f, 1, 0, 1, 0, &l), "point offset on");
-   CHECK(!fxzb_applies(0.f, 1.f, 1, 0, 0, 1, &l), "unfilled polygons");
+   CHECK(!fxzb_applies(-1.f, -2.f, 1, 0, 0, 0, 0, &l) && l == 7, "Quake III (-1,-2): slope term");
+   CHECK(!fxzb_applies(0.f, 1.f, 0, 0, 0, 0, 0, &l), "fill offset off");
+   CHECK(!fxzb_applies(0.f, 1.f, 1, 1, 0, 0, 0, &l), "line offset on");
+   CHECK(!fxzb_applies(0.f, 1.f, 1, 0, 1, 0, 0, &l), "point offset on");
+   CHECK(!fxzb_applies(0.f, 1.f, 1, 0, 0, 1, 0, &l), "unfilled polygons");
 }
 
 /* RETROGL_DOT3=vertex: per vertex the flat normal's term, per draw each
@@ -437,6 +437,250 @@ TEST(a_dot3_draw_emits_only_the_normal_maps_coordinates)
          "975be02 took unit 1 to ST0 here; the fix never does");
 }
 
+/* ===================================================================
+ * [0.1.94] The 0.1.93 audit's "auditfix" group: each decision below is
+ * asserted with its fixed value AND the 0.1.93 (buggy) value for the same
+ * input, so a revert shows here.
+ * =================================================================== */
+
+/* fxdoom3.h fxs2_prim_face (fxsetup.c fxs2ProgramForPrim). The stencil change
+ * of ONE covered pixel under the audit's scenario - front zpass INCR_WRAP
+ * (+1), back zpass DECR_WRAP (-1), func ALWAYS, no depth/colour writes -
+ * walked as fxs2Begin / fxMultipass_TwoSide walk it:
+ *   cull = 0 (GL culling off): walk 1 (s2pass 1, the card culls GL front
+ *     faces), then walk 2 (front state, the card culls GL back faces);
+ *   cull = 1 (glCullFace(GL_FRONT)): the only walk (s2pass 3, GL culls front
+ *     faces). Glide never culls a point or a line.
+ * fixed = 1: the face fxs2_prim_face gives; 0: 0.1.93's back state for every
+ * primitive in walk 1 / the only walk. */
+static int
+face_delta(int face)
+{
+   return face == FXS2_PF_FRONT ? 1 : face == FXS2_PF_BACK ? -1 : 0;
+}
+
+static int
+split_delta(int cull, int tri, int back_facing, int fixed)
+{
+   int d = 0;
+   int first = cull ? 3 : 1;
+   /* walk 1 / the only walk: a triangle reaches the card only if it is a
+    * GL back face (the card, or GL, culls the front ones) */
+   if (!tri || back_facing)
+      d += face_delta(fixed ? fxs2_prim_face(first, tri) : FXS2_PF_BACK);
+   /* walk 2 (no GL culling only): front state; the card culls back faces */
+   if (!cull && (!tri || !back_facing))
+      d += face_delta(fixed ? fxs2_prim_face(2, tri) : FXS2_PF_FRONT);
+   return d;
+}
+
+TEST(two_sided_split_points_and_lines_take_the_front_state_once)
+{
+   int cull;
+   /* the table */
+   CHECK_EQ_I(fxs2_prim_face(1, 1), FXS2_PF_BACK);   /* walk 1: back faces, back state */
+   CHECK_EQ_I(fxs2_prim_face(1, 0), FXS2_PF_NONE);   /* walk 1: a point/line writes nothing */
+   CHECK_EQ_I(fxs2_prim_face(3, 1), FXS2_PF_BACK);   /* only walk: back faces, back state */
+   CHECK_EQ_I(fxs2_prim_face(3, 0), FXS2_PF_FRONT);  /* only walk: a point/line, front */
+   CHECK_EQ_I(fxs2_prim_face(2, 1), FXS2_PF_FRONT);  /* walk 2: front for everything */
+   CHECK_EQ_I(fxs2_prim_face(2, 0), FXS2_PF_FRONT);
+   CHECK_EQ_I(fxs2_prim_face(0, 0), FXS2_PF_FRONT);  /* no split */
+   CHECK_EQ_I(fxs2_prim_face(0, 1), FXS2_PF_FRONT);
+   for (cull = 0; cull < 2; cull++) {
+      /* EXT_stencil_two_side: a point or a line takes the FRONT state once: +1 */
+      CHECK_EQ_I(split_delta(cull, 0, 0, 1), 1);
+      /* triangles: unchanged - a back face -1, a front face +1 unless GL culls it */
+      CHECK_EQ_I(split_delta(cull, 1, 1, 1), -1);
+      CHECK_EQ_I(split_delta(cull, 1, 0, 1), cull ? 0 : 1);
+      CHECK_EQ_I(split_delta(cull, 1, 1, 1), split_delta(cull, 1, 1, 0));
+      CHECK_EQ_I(split_delta(cull, 1, 0, 1), split_delta(cull, 1, 0, 0));
+   }
+   /* 0.1.93: back then front (+0) with culling off, back only (-1) under
+    * glCullFace(GL_FRONT) - the audit's numbers */
+   CHECK_EQ_I(split_delta(0, 0, 0, 0), 0);
+   CHECK_EQ_I(split_delta(1, 0, 0, 0), -1);
+}
+
+/* fxdoom3.h fxzb_level_for (fxsetup.c fxSetupZBias at every raster primitive
+ * change): GL's POLYGON_OFFSET_FILL offsets polygons only. 0.1.93 programmed
+ * the state's level for the whole render state, i.e. for any primitive. */
+TEST(the_depth_bias_reaches_triangles_only)
+{
+   CHECK_EQ_I(fxzb_level_for(1, 1, -600), -600);   /* a triangle under (0, -600) */
+   CHECK_EQ_I(fxzb_level_for(1, 0, -600), 0);      /* GL_LINES / GL_POINTS: none */
+   CHECK_EQ_I(fxzb_level_for(0, 1, -600), 0);      /* the state does not take the bias */
+   CHECK_EQ_I(fxzb_level_for(0, 0, 12), 0);
+   CHECK_EQ_I(fxzb_level_for(1, 1, 1), 1);         /* DOOM 3's shadow volumes: unchanged */
+   {
+      /* the scenario: a line 300 steps BEHIND a quad, drawn under (0, -600) at
+       * 16-bit depth: biased it lands 300 in FRONT and shows through */
+      long quad = 30000, line = quad + 300;
+      long old_line = line + (-600), new_line = line + fxzb_level_for(1, 0, -600);
+      CHECK(old_line < quad, "0.1.93: the biased line passes LESS against the quad");
+      CHECK(!(new_line < quad), "fixed: the line stays hidden, as GL draws it");
+   }
+}
+
+/* fxdoom3.h fxzb_applies, soft_tris: polygon stipple / smooth send triangles
+ * to swrast, which depth-tests through the LFB - the chip's bias never reaches
+ * it. 0.1.93 took the bias for such a state, so those triangles got no offset
+ * at all (the template that used to add it was switched off). */
+TEST(stippled_or_smooth_polygons_keep_the_offset_template)
+{
+   long l = 5;
+   CHECK(!fxzb_applies(0.f, -600.f, 1, 0, 0, 0, 1, &l) && l == 5,
+         "stipple/smooth: not the chip's bias (the template offsets them)");
+   CHECK(fxzb_applies(0.f, -600.f, 1, 0, 0, 0, 0, &l) && l == -600,
+         "the same offset on filled hardware triangles: the bias");
+}
+
+/* fxdoom3.h fxzb_exact. Our h5 Glide's grDepthBiasLevel does `if
+ * (gc->state.forced32BPP) level *= 256` (distate.c), and grSstWinOpen sets
+ * forced32BPP only for a 16-bit open FX_GLIDE_BPP=32 promoted to 32 bpp
+ * (gsst.c); the vertex Z of a 16-bit visual is not scaled. */
+TEST(the_chips_bias_is_taken_only_where_glide_does_not_scale_it)
+{
+   CHECK_EQ_I(fxzb_exact(16, 16), 1);   /* a native 16-bit open */
+   CHECK_EQ_I(fxzb_exact(24, 32), 1);   /* the ICD's 32-bit formats (.124's modes) */
+   CHECK_EQ_I(fxzb_exact(16, 32), 0);   /* 16-bit visual, promoted: x256 */
+   CHECK_EQ_I(fxzb_exact(0, 32), 0);    /* no depth buffer, promoted (nothing to bias) */
+   CHECK_EQ_I(fxzb_exact(24, 16), 1);   /* a windowed 16-bit surface: never forced */
+   CHECK_EQ_I(fxzb_exact(16, -1), 0);   /* Glide did not say: not trusted */
+   CHECK_EQ_I(fxzb_exact(24, 0), 0);
+   {
+      /* what the chip adds for the audit's two offsets in the promoted case,
+       * against the 0..65535 Z of the 16-bit visual */
+      long decal = -600, shadow = 1;
+      CHECK_EQ_I(decal * 256, -153600);   /* out of the whole 16-bit range */
+      CHECK_EQ_I(shadow * 256, 256);
+      CHECK(decal * 256 < -65535, "the 0.1.93 bias leaves the Z range: x256 is not one step");
+   }
+}
+
+/* fxdoom3.h fxd3_state_served (fxdd.c fxd3_classify). DOOM 3's bump pass -
+ * unit 0 MODULATE, lighting off, alpha the only channel written - is served
+ * in both modes; the vertex mode's palette holds HALF a ratio (only the alpha
+ * combine doubles it) and its iterated alpha the per-vertex term, so REPLACE
+ * on unit 0 or an R/G/B write gives the wrong value there. */
+TEST(the_dot3_emulation_serves_only_the_states_it_reproduces)
+{
+   const unsigned MOD = FXDM_GL_MODULATE, REP = FXDM_GL_REPLACE;
+   const unsigned DECAL = 0x2101u, ADD = 0x0104u, COMBINE = 0x8570u;
+   CHECK_EQ_U(FXDM_GL_MODULATE, 0x2100u);
+   CHECK_EQ_U(FXDM_GL_REPLACE, 0x1E01u);
+   /* DOOM 3 */
+   CHECK_EQ_I(fxd3_state_served(FXD3_VERTEX, MOD, 0, 0), 1);
+   CHECK_EQ_I(fxd3_state_served(FXD3_DRAW, MOD, 0, 0), 1);
+   /* the vertex mode: MODULATE only, no RGB writes */
+   CHECK_EQ_I(fxd3_state_served(FXD3_VERTEX, REP, 0, 0), 0);
+   CHECK_EQ_I(fxd3_state_served(FXD3_VERTEX, MOD, 1, 0), 0);
+   CHECK_EQ_I(fxd3_state_served(FXD3_VERTEX, DECAL, 0, 0), 0);
+   CHECK_EQ_I(fxd3_state_served(FXD3_VERTEX, COMBINE, 0, 0), 0);
+   /* the draw mode: the dot is in every channel - MODULATE or REPLACE, any mask */
+   CHECK_EQ_I(fxd3_state_served(FXD3_DRAW, REP, 1, 0), 1);
+   CHECK_EQ_I(fxd3_state_served(FXD3_DRAW, MOD, 1, 0), 1);
+   CHECK_EQ_I(fxd3_state_served(FXD3_DRAW, ADD, 0, 0), 0);
+   /* lighting: the primary colour is not the white the emulation stands for */
+   CHECK_EQ_I(fxd3_state_served(FXD3_VERTEX, MOD, 0, 1), 0);
+   CHECK_EQ_I(fxd3_state_served(FXD3_DRAW, MOD, 0, 1), 0);
+   {
+      /* the vertex mode with REPLACE writes alpha = the halved ratio (no N.L):
+       * a flat normal lit at 45 degrees gives 0.5 instead of ~0.71 */
+      unsigned int src[256], dst[256];
+      int i;
+      double vterm = fxd3_vertex_alpha(218, 128, 218);    /* ~0.71 */
+      for (i = 0; i < 256; i++)
+         src[i] = 0xff8080ffu;                           /* flat normals */
+      fxd3_build_palette_ratio(src, 218, 128, 218, 1, dst);
+      CHECK(fabs((dst[0] >> 24) / 255.0 - 0.5) < 0.01, "REPLACE would write the ratio/2: 0.5");
+      CHECK(fabs(2.0 * ((dst[0] >> 24) / 255.0) * vterm - vterm) < 0.02,
+            "MODULATE + the doubled alpha gives N.L");
+   }
+}
+
+/* fxdoom3.h fxcb_sub_addsigned (fxsetup.h, fx_check_IsInHardware): the
+ * Napalm combiner, (mode_a(A) + mode_b(B)) x 1 + 0, shifted, clamped to a
+ * byte, optionally inverted - against swrast's own 8-bit formula
+ * (swrast/s_texture.c texture_combine: ONE_MINUS = 255 - x, half = 128) over
+ * every (A, B), both operations, all four operand pairs and the three scales.
+ * The chip's x - 1/2 is modelled as x - 128 (128/255, as swrast's half). */
+static int
+cb_mode(int m, int x)
+{
+   switch (m) {
+   case FXCB_X:         return x;
+   case FXCB_ONE_MINUS: return 255 - x;
+   case FXCB_NEG:       return -x;
+   default:             return x - 128;
+   }
+}
+
+static int
+cb_chip(int ma, int mb, int inv, int shift, int a, int b)
+{
+   int s = (cb_mode(ma, a) + cb_mode(mb, b)) * (1 << shift);
+   s = s < 0 ? 0 : s > 255 ? 255 : s;
+   return inv ? 255 - s : s;
+}
+
+static int
+cb_gl(int subtract, int i0, int i1, int shift, int a, int b)
+{
+   int a0 = i0 ? 255 - a : a, a1 = i1 ? 255 - b : b;
+   int r = (subtract ? a0 - a1 : a0 + a1 - 128) * (1 << shift);
+   return r < 0 ? 0 : r > 255 ? 255 : r;
+}
+
+TEST(subtract_and_add_signed_take_a_one_minus_arg1)
+{
+   int sub, i0, i1, shift;
+   for (sub = 0; sub < 2; sub++)
+   for (i0 = 0; i0 < 2; i0++)
+   for (i1 = 0; i1 < 2; i1++)
+   for (shift = 0; shift < 3; shift++) {
+      int ma, mb, inv, a, b, worst = 0, worst_old = 0, tol;
+      int served = fxcb_sub_addsigned(sub, i0, i1, shift, &ma, &mb, &inv);
+      /* 0.1.93: Arg0's operand honoured, Arg1 taken as plain, no inversion */
+      int ma_old = i0 ? FXCB_ONE_MINUS : FXCB_X, mb_old = sub ? FXCB_NEG : FXCB_MINUS_HALF;
+      for (a = 0; a < 256; a++)
+         for (b = 0; b < 256; b++) {
+            int gl = cb_gl(sub, i0, i1, shift, a, b);
+            int e = abs(cb_chip(ma, mb, inv, shift, a, b) - gl);
+            int eo = abs(cb_chip(ma_old, mb_old, 0, shift, a, b) - gl);
+            if (e > worst) worst = e;
+            if (eo > worst_old) worst_old = eo;
+         }
+      if (!sub && i0 && i1 && shift) {
+         /* ADD_SIGNED of two ONE_MINUS operands, scaled: no setting - software */
+         CHECK(!served, "ADD_SIGNED, both ONE_MINUS, scale 2/4: sent to software");
+         continue;
+      }
+      CHECK(served, "every other operand pair has a setting");
+      /* exact, except: SUBTRACT !i0 i1 scaled (two halves of 128: one step low
+       * before the scale) and ADD_SIGNED i0 i1 unscaled (one step high) */
+      tol = (sub && !i0 && i1 && shift) ? (1 << shift)
+          : (!sub && i0 && i1) ? 1 : 0;
+      if (worst > tol) {
+         fprintf(stderr, "    sub=%d i0=%d i1=%d shift=%d: worst %d > %d\n",
+                 sub, i0, i1, shift, worst, tol);
+         CHECK(0, "the fixed setting is GL's value within the stated steps");
+      }
+      if (!i1)
+         CHECK_EQ_I(worst_old, worst);   /* a plain Arg1: unchanged from 0.1.93 */
+      else
+         CHECK_EQ_I(worst_old, 255);     /* 0.1.93 took the ONE_MINUS Arg1 as plain */
+   }
+   {
+      /* the audit's example: SUBTRACT, Arg0 0.8 (204), Arg1 0.3 (77) with
+       * ONE_MINUS_SRC_COLOR: GL 0.1 (26); 0.1.93 wrote 0.5 (127) */
+      int ma, mb, inv;
+      fxcb_sub_addsigned(1, 0, 1, 0, &ma, &mb, &inv);
+      CHECK_EQ_I(cb_gl(1, 0, 1, 0, 204, 77), 26);
+      CHECK_EQ_I(cb_chip(ma, mb, inv, 0, 204, 77), 26);
+      CHECK_EQ_I(cb_chip(FXCB_X, FXCB_NEG, 0, 0, 204, 77), 127);
+   }
+}
+
 MUNIT_MAIN("ICD 0.1.93 DOOM 3-class features (fxdoom3.h)", {
    RUN(header_under_test);
    RUN(the_switches_read_their_words_and_default_otherwise);
@@ -454,4 +698,10 @@ MUNIT_MAIN("ICD 0.1.93 DOOM 3-class features (fxdoom3.h)", {
    RUN(coherence_is_the_length_of_the_mean_unit_vector);
    RUN(the_aa_lod_bias_is_none_auto_or_a_clamped_negative_number);
    RUN(a_dot3_draw_emits_only_the_normal_maps_coordinates);
+   RUN(two_sided_split_points_and_lines_take_the_front_state_once);
+   RUN(the_depth_bias_reaches_triangles_only);
+   RUN(stippled_or_smooth_polygons_keep_the_offset_template);
+   RUN(the_chips_bias_is_taken_only_where_glide_does_not_scale_it);
+   RUN(the_dot3_emulation_serves_only_the_states_it_reproduces);
+   RUN(subtract_and_add_signed_take_a_one_minus_arg1);
 })

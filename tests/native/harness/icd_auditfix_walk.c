@@ -1,0 +1,335 @@
+/* icd_auditfix_walk.c - runs the ICD's two-sided stencil walk and its
+ * per-primitive depth bias (voodoo-cleanroom ICD 0.1.94, fork retro3dfx-gl
+ * branch retro3dfx-093-fixes2) over simulated draws, with the TRUE source:
+ * tests/python/test_icd_auditfix_walk_real.py extracts, verbatim from the fork,
+ *   fxsetup.c: convertGLStencilOp, fxs2ProgramFace, fxs2_cull_for, fxs2Begin,
+ *              fxs2ProgramForPrim (0.1.94), fxMultipass_TwoSide, fxSetupZBias,
+ *              fxSetupCull
+ *   fxtris.c:  reduced_prim, fxRasterPrimitive, fxRenderPrimitive
+ * into auditfix_walk_extract.inc, and builds this file twice: over the fixed
+ * source, and (-DOLD_SOURCE) over 0.1.93 r10's (fork 26d6ee5), so the checks
+ * provably see the defects the 0.1.93 audit found:
+ *   - inside a two-sided split, GL_LINES/GL_POINTS were drawn with the BACK
+ *     stencil state in walk 1 and again with the front one in walk 2 (a
+ *     covered pixel +0 instead of +1 under front INCR_WRAP / back DECR_WRAP),
+ *     or with the back state alone under glCullFace(GL_FRONT) (-1);
+ *   - RETROGL_ZBIAS left the chip's depth bias on for every primitive, so
+ *     lines and points drawn under a constant fill offset were offset too.
+ *
+ * The "card" here is a recorder: the Glide calls the extracted code makes
+ * (grCullMode, grDepthBiasLevel, grStencilOp/Func/MaskExt) set its state, and
+ * a primitive "drawn" applies the recorded stencil op through the recorded
+ * write mask to the one pixel it covers (func ALWAYS, the depth test passes -
+ * the split only runs with no depth/colour writes), culls a triangle by the
+ * recorded cull mode, and notes the depth bias it was drawn with. The draw
+ * loop is Mesa's render stage: Render.Start (fxs2Begin), every primitive
+ * notified through Render.PrimitiveNotify (fxRenderPrimitive), repeated while
+ * Render.Multipass (fxMultipass_TwoSide) asks for another pass.
+ *
+ * Output: one "ok <check>" / "FAIL <check>: ..." line per check, then
+ * "PASSED: 0 failure(s)" or "FAILED: <n> failure(s)".
+ */
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <assert.h>
+#include <GL/gl.h>
+#include <GL/glext.h>
+
+/* ---- the Glide types and constants the extracted code uses (glide.h, g3ext.h) */
+typedef int FxI32;
+typedef unsigned int FxU32;
+typedef FxI32 GrCmpFnc_t;
+typedef FxI32 GrCullMode_t;
+typedef unsigned char GrStencil_t;
+typedef FxU32 GrStencilOp_t;
+#define GR_CMP_NEVER            0x0
+#define GR_CULL_DISABLE         0x0
+#define GR_CULL_NEGATIVE        0x1
+#define GR_CULL_POSITIVE        0x2
+#define GR_STENCILOP_KEEP       0x00
+#define GR_STENCILOP_ZERO       0x01
+#define GR_STENCILOP_REPLACE    0x02
+#define GR_STENCILOP_INCR_CLAMP 0x03
+#define GR_STENCILOP_DECR_CLAMP 0x04
+#define GR_STENCILOP_INVERT     0x05
+#define GR_STENCILOP_INCR_WRAP  0x06
+#define GR_STENCILOP_DECR_WRAP  0x07
+
+/* ---- Mesa bits the extracted code uses */
+#define DD_TRI_UNFILLED 0x10
+#define ASSERT(x) assert(x)
+static void _mesa_problem(void *ctx, const char *msg) { (void) ctx; fprintf(stderr, "problem: %s\n", msg); }
+
+/* ---- the "card" */
+static struct {
+   GrCullMode_t cull;
+   FxI32 bias;
+   GrStencil_t op_zpass;
+   GrStencil_t wmask;
+   int calls;
+} card;
+
+static void grCullMode(GrCullMode_t m) { card.cull = m; card.calls++; }
+static void grDepthBiasLevel(FxI32 level) { card.bias = level; card.calls++; }
+static void fake_grStencilOpExt(GrStencilOp_t f, GrStencilOp_t zf, GrStencilOp_t zp)
+{ (void) f; (void) zf; card.op_zpass = (GrStencil_t) zp; card.calls++; }
+static void fake_grStencilFuncExt(GrCmpFnc_t fn, GrStencil_t ref, GrStencil_t mask)
+{ (void) fn; (void) ref; (void) mask; card.calls++; }
+static void fake_grStencilMaskExt(GrStencil_t m) { card.wmask = m; card.calls++; }
+
+/* ---- the contexts, with exactly the fields the extracted code reads */
+typedef struct {
+   struct {
+      GLenum FailFunc[2], ZFailFunc[2], ZPassFunc[2], Function[2];
+      GLint Ref[2];
+      GLuint ValueMask[2], WriteMask[2];
+   } Stencil;
+   struct {
+      GLboolean CullFlag;
+      GLenum CullFaceMode, FrontFace;
+   } Polygon;
+   GLuint _TriangleCaps;
+   void *DriverCtx;
+} GLcontext;
+
+struct fake_glide {
+   void (*grStencilOpExt)(GrStencilOp_t, GrStencilOp_t, GrStencilOp_t);
+   void (*grStencilFuncExt)(GrCmpFnc_t, GrStencil_t, GrStencil_t);
+   void (*grStencilMaskExt)(GrStencil_t);
+};
+
+typedef struct {
+   GLint s2pass;
+   GLint s2cullOverride;
+   GLenum render_primitive;
+   GLenum raster_primitive;
+   GrCullMode_t cullMode;
+   FxI32 zbiasLevel;
+   GLboolean zbiasValid;
+   GLboolean zbiasOn;
+   FxI32 zbiasWant;
+   struct fake_glide Glide;
+} tfxMesaContext, *fxMesaContext;
+#define FX_CONTEXT(ctx) ((fxMesaContext)((ctx)->DriverCtx))
+
+unsigned long fxs2_draws, fxs2_prims;
+
+/* the decisions (fxs2_prim_face, fxzb_level_for): the fork's own header, -I'd
+ * by the test (0.1.93's functions use none of the 0.1.94 helpers) */
+#include "fxdoom3.h"
+
+/* the true source refers to these before their definitions */
+void fxSetupCull(GLcontext *ctx);
+void fxs2ProgramFace(GLcontext *ctx, GLint f);
+void fxs2ProgramForPrim(GLcontext *ctx);
+#ifdef OLD_SOURCE
+void fxSetupZBias(GLcontext *ctx, GLboolean on, FxI32 level);
+#else
+void fxSetupZBias(GLcontext *ctx);
+#endif
+
+#include "auditfix_walk_extract.inc"
+
+/* ---- the draws */
+typedef struct {
+   GLenum mode;        /* GL_POINTS, GL_LINES, GL_TRIANGLES */
+   int back_facing;    /* a triangle: a GL back face (FrontFace CCW: negative area) */
+   int pixel;          /* the pixel it covers */
+} prim_t;
+
+static unsigned char stencil_px[8];
+static FxI32 bias_seen[8];   /* the bias each primitive was drawn with (last walk) */
+static int drawn_count[8];
+
+static void
+draw_prim(fxMesaContext fxMesa, GLcontext *ctx, const prim_t *p, int idx)
+{
+   (void) fxMesa;
+   if (p->mode == GL_TRIANGLES) {
+      /* FrontFace CCW: a GL front face has positive area in this model;
+       * GR_CULL_NEGATIVE drops negative-area (back) triangles, POSITIVE the
+       * front ones (fxSetupCull's own mapping) */
+      int negative = ctx->Polygon.FrontFace == GL_CCW ? p->back_facing : !p->back_facing;
+      if ((card.cull == GR_CULL_NEGATIVE && negative) || (card.cull == GR_CULL_POSITIVE && !negative))
+         return;
+   }
+   drawn_count[idx]++;
+   bias_seen[idx] = card.bias;
+   {
+      unsigned char v = stencil_px[p->pixel], nv = v;
+      switch (card.op_zpass) {
+      case GR_STENCILOP_INCR_WRAP: nv = (unsigned char) (v + 1); break;
+      case GR_STENCILOP_DECR_WRAP: nv = (unsigned char) (v - 1); break;
+      case GR_STENCILOP_KEEP: break;
+      default: nv = v; break;
+      }
+      stencil_px[p->pixel] = (unsigned char) ((v & ~card.wmask) | (nv & card.wmask));
+   }
+}
+
+/* Mesa's render stage for one vertex buffer, with the fx driver's hooks */
+static void
+render_vb(GLcontext *ctx, const prim_t *prims, int n, int two_sided)
+{
+   fxMesaContext fxMesa = FX_CONTEXT(ctx);
+   GLuint pass = 0;
+   int i;
+   if (two_sided)
+      fxs2Begin(ctx);                       /* fxvb.c fxCheckTexSizes (Render.Start) */
+   do {
+      for (i = 0; i < n; i++) {
+         fxRenderPrimitive(ctx, prims[i].mode);   /* Render.PrimitiveNotify (INIT) */
+         draw_prim(fxMesa, ctx, &prims[i], i);
+      }
+   } while (two_sided && fxMultipass_TwoSide(ctx, ++pass));
+}
+
+static GLcontext ctx_s;
+static tfxMesaContext fx_s;
+static int failures;
+
+static void
+check(int ok, const char *name, const char *fmt, int a, int b)
+{
+   if (ok)
+      printf("ok %s\n", name);
+   else {
+      printf("FAIL %s: ", name);
+      printf(fmt, a, b);
+      printf("\n");
+      failures++;
+   }
+}
+
+/* the audit's scenario: two-sided, func ALWAYS, front zpass INCR_WRAP, back
+ * zpass DECR_WRAP, full write masks; raster_primitive = what the previous
+ * draw ended with */
+static GLcontext *
+setup(GLboolean cull, GLenum cullmode, GLenum last_raster)
+{
+   int f;
+   memset(&ctx_s, 0, sizeof(ctx_s));
+   memset(&fx_s, 0, sizeof(fx_s));
+   memset(&card, 0, sizeof(card));
+   memset(stencil_px, 0x80, sizeof(stencil_px));
+   memset(bias_seen, 0x7f, sizeof(bias_seen));
+   memset(drawn_count, 0, sizeof(drawn_count));
+   ctx_s.DriverCtx = &fx_s;
+   for (f = 0; f < 2; f++) {
+      ctx_s.Stencil.FailFunc[f] = GL_KEEP;
+      ctx_s.Stencil.ZFailFunc[f] = GL_KEEP;
+      ctx_s.Stencil.Function[f] = GL_ALWAYS;
+      ctx_s.Stencil.Ref[f] = 0;
+      ctx_s.Stencil.ValueMask[f] = 0xff;
+      ctx_s.Stencil.WriteMask[f] = 0xff;
+   }
+   ctx_s.Stencil.ZPassFunc[0] = GL_INCR_WRAP_EXT;
+   ctx_s.Stencil.ZPassFunc[1] = GL_DECR_WRAP_EXT;
+   ctx_s.Polygon.CullFlag = cull;
+   ctx_s.Polygon.CullFaceMode = cullmode;
+   ctx_s.Polygon.FrontFace = GL_CCW;
+   fx_s.s2cullOverride = -1;
+   fx_s.raster_primitive = last_raster;
+   fx_s.Glide.grStencilOpExt = fake_grStencilOpExt;
+   fx_s.Glide.grStencilFuncExt = fake_grStencilFuncExt;
+   fx_s.Glide.grStencilMaskExt = fake_grStencilMaskExt;
+   /* the one-sided state the card holds before the draw (fxSetupStencil) */
+   fxs2ProgramFace(&ctx_s, 0);
+   fxSetupCull(&ctx_s);
+   return &ctx_s;
+}
+
+static int
+d(int px)
+{
+   return (int) stencil_px[px] - 0x80;
+}
+
+int
+main(void)
+{
+   GLcontext *ctx;
+   static const prim_t mixed[] = {
+      { GL_LINES, 0, 0 }, { GL_TRIANGLES, 1, 1 }, { GL_TRIANGLES, 0, 2 },
+      { GL_POINTS, 0, 3 }, { GL_LINES, 0, 4 }, { GL_TRIANGLES, 1, 5 },
+   };
+   static const prim_t lines_only[] = { { GL_LINES, 0, 0 } };
+   static const prim_t points_only[] = { { GL_POINTS, 0, 0 } };
+
+   /* 1. GL culling off: walk 1 + walk 2 */
+   ctx = setup(GL_FALSE, GL_BACK, GL_TRIANGLES);
+   render_vb(ctx, mixed, 6, 1);
+   check(d(0) == 1 && d(4) == 1, "split, culling off: GL_LINES take the front state once (+1)",
+         "line pixels %+d %+d", d(0), d(4));
+   check(d(3) == 1, "split, culling off: GL_POINTS take the front state once (+1)",
+         "point pixel %+d (%d)", d(3), 0);
+   check(d(1) == -1 && d(5) == -1 && d(2) == 1,
+         "split, culling off: triangles unchanged (back face -1, front face +1)",
+         "back %+d front %+d", d(1), d(2));
+   check(card.wmask == 0xff && card.op_zpass == GR_STENCILOP_INCR_WRAP && card.cull == GR_CULL_DISABLE,
+         "split, culling off: the one-sided front state is back after the draw",
+         "wmask %#x op %d", card.wmask, card.op_zpass);
+
+   /* 2. glCullFace(GL_FRONT): the only walk */
+   ctx = setup(GL_TRUE, GL_FRONT, GL_TRIANGLES);
+   render_vb(ctx, mixed, 6, 1);
+   check(d(0) == 1 && d(4) == 1 && d(3) == 1,
+         "split, GL_FRONT culled: GL_LINES/GL_POINTS take the front state (+1)",
+         "line %+d point %+d", d(0), d(3));
+   check(d(1) == -1 && d(2) == 0, "split, GL_FRONT culled: back faces -1, front faces culled",
+         "back %+d front %+d", d(1), d(2));
+
+   /* 3. GL_BACK culled: no split - the front state for everything */
+   ctx = setup(GL_TRUE, GL_BACK, GL_TRIANGLES);
+   render_vb(ctx, mixed, 6, 1);
+   check(d(0) == 1 && d(3) == 1 && d(2) == 1 && d(1) == 0,
+         "split, GL_BACK culled: one-sided front state (lines/points/front faces +1)",
+         "line %+d back %+d", d(0), d(1));
+
+   /* 4. the draw starts with the class the previous draw ended with: no
+    *    primitive change is notified, so fxs2Begin itself must set it up */
+   ctx = setup(GL_FALSE, GL_BACK, GL_LINES);
+   render_vb(ctx, lines_only, 1, 1);
+   check(d(0) == 1, "split, a lines-only draw after lines: +1 (no primitive change notified)",
+         "line pixel %+d (%d)", d(0), 0);
+   ctx = setup(GL_TRUE, GL_FRONT, GL_POINTS);
+   render_vb(ctx, points_only, 1, 1);
+   check(d(0) == 1, "split, GL_FRONT culled, a points-only draw after points: +1",
+         "point pixel %+d (%d)", d(0), 0);
+
+   /* 5. RETROGL_ZBIAS: a constant fill offset (0, -600) is the chip's bias
+    *    for TRIANGLES only (fxdoom3.h fxzb_level_for) */
+   ctx = setup(GL_FALSE, GL_BACK, GL_POINTS);
+#ifdef OLD_SOURCE
+   fxSetupZBias(ctx, GL_TRUE, -600);        /* 0.1.93 fxDDChooseRenderState */
+#else
+   fx_s.zbiasOn = GL_TRUE;                   /* fxDDChooseRenderState */
+   fx_s.zbiasWant = -600;
+   fxSetupZBias(ctx);
+#endif
+   render_vb(ctx, mixed, 6, 0);
+   check(bias_seen[1] == -600 && bias_seen[2] == -600 && bias_seen[5] == -600,
+         "zbias: triangles drawn with the level (-600)", "tri bias %d %d", bias_seen[1], bias_seen[5]);
+   check(bias_seen[0] == 0 && bias_seen[4] == 0, "zbias: GL_LINES drawn with no bias",
+         "line bias %d %d", bias_seen[0], bias_seen[4]);
+   check(bias_seen[3] == 0, "zbias: GL_POINTS drawn with no bias",
+         "point bias %d (%d)", bias_seen[3], 0);
+   /* the state stops taking the bias: none for anything */
+#ifdef OLD_SOURCE
+   fxSetupZBias(ctx, GL_FALSE, 0);
+#else
+   fx_s.zbiasOn = GL_FALSE;
+   fx_s.zbiasWant = 0;
+   fxSetupZBias(ctx);
+#endif
+   render_vb(ctx, mixed, 6, 0);
+   check(bias_seen[1] == 0 && bias_seen[0] == 0, "zbias: off again for every primitive",
+         "tri %d line %d", bias_seen[1], bias_seen[0]);
+
+   if (failures)
+      printf("FAILED: %d failure(s)\n", failures);
+   else
+      printf("PASSED: 0 failure(s)\n");
+   return failures ? 1 : 0;
+}
