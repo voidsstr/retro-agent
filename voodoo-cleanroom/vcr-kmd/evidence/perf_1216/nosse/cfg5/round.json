@@ -1,0 +1,138 @@
+{
+ "host": "192.168.1.124",
+ "cfg": 5,
+ "label": "4chip-noaa",
+ "started": "2026-12-16T09:38:04",
+ "cells": [
+  {
+   "name": "d3_warm",
+   "title": "doom3:retrogl",
+   "res": "640x480",
+   "depth": 32,
+   "extra": [
+    "--max-run",
+    "1800",
+    "--env",
+    "RETROGL_DOT3=skip"
+   ],
+   "fps": 13.2,
+   "seconds": 261.1
+  },
+  {
+   "name": "d3_640_sse",
+   "title": "doom3:retrogl",
+   "res": "640x480",
+   "depth": 32,
+   "extra": [
+    "--max-run",
+    "1800",
+    "--env",
+    "RETROGL_DOT3=skip"
+   ],
+   "fps": 13.2,
+   "seconds": 260.9
+  },
+  {
+   "name": "d3_640_nosse",
+   "title": "doom3:retrogl",
+   "res": "640x480",
+   "depth": 32,
+   "extra": [
+    "--max-run",
+    "1800",
+    "--env",
+    "RETROGL_DOT3=skip",
+    "--env",
+    "MESA_NO_SSE=1"
+   ],
+   "fps": 13.4,
+   "seconds": 252.4
+  },
+  {
+   "name": "d3_640_sse_b",
+   "title": "doom3:retrogl",
+   "res": "640x480",
+   "depth": 32,
+   "extra": [
+    "--max-run",
+    "1800",
+    "--env",
+    "RETROGL_DOT3=skip"
+   ],
+   "fps": 13.3,
+   "seconds": 250.2
+  },
+  {
+   "name": "q3_warm",
+   "title": "quake3:retrogl",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--cvar",
+    "r_ext_compressed_textures=0"
+   ],
+   "fps": 122.1,
+   "seconds": 58.8
+  },
+  {
+   "name": "q3_1024_sse",
+   "title": "quake3:retrogl",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--cvar",
+    "r_ext_compressed_textures=0"
+   ],
+   "fps": 122.1,
+   "seconds": 41.1
+  },
+  {
+   "name": "q3_1024_nosse",
+   "title": "quake3:retrogl",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--cvar",
+    "r_ext_compressed_textures=0",
+    "--env",
+    "MESA_NO_SSE=1"
+   ],
+   "fps": 122.1,
+   "seconds": 41.1
+  },
+  {
+   "name": "q3_1024_sse_b",
+   "title": "quake3:retrogl",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--cvar",
+    "r_ext_compressed_textures=0"
+   ],
+   "fps": 122.0,
+   "seconds": 41.0
+  }
+ ],
+ "shots": null,
+ "stopped": null,
+ "reboot": "activation ok: activated (LICSTATUS/WMI), no activation nag\n  192.168.1.124 MACs: 00:d0:b7:40:96:a9\n  hold armed for 00:d0:b7:40:96:a9\n  rebooting 192.168.1.124: OK\n  agent gone after 10s - waiting for it to come back\n  192.168.1.124 is BACK, agent answering, 105s after going down",
+ "diag_before": {
+  "SliAA": 0,
+  "SliAALive": 0,
+  "SliAAAutoOff": 55,
+  "SliPersistAll": 0,
+  "SliAAVendorRecipe": 1,
+  "PalGuard": 1,
+  "ClutRead": 1,
+  "D3DSafe": 19,
+  "D3DFeat": 3
+ },
+ "updated": "2026-12-16T10:03:29",
+ "diag_after": {
+  "SliAALive": 0,
+  "SliAA": 0,
+  "SliAAAutoOff": 55,
+  "SliPersistAll": 0
+ },
+ "finished": "2026-12-16T10:03:29"
+}
