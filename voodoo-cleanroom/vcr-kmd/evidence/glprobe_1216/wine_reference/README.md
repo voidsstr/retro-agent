@@ -13,7 +13,7 @@ The binary: `out/glprobe.exe` as `make glprobe` built it, md5 in `glprobe.md5`
 (**ee73c21f4fb5f9178bbbe6adc2ff285a**; the build is reproducible - no PE timestamp -
 so a `make glprobe` of the same sources gives the same file) - the very file
 `glprobe_run.py` uploads. This is the build after the SECOND review of 2026-12-16
-(commit f0a5c9c6 and its evidence commit): the named-only stencil2 rows, every
+("glprobe second-review fixes" on branch worktree-glprobe): the named-only stencil2 rows, every
 constant-light DOT3 cell one glDrawElements, a deactivation counted from
 wglCreateContext on, `had_foreground` in the RESULT, bounded GL-error drains. (Earlier
 evidence here: 709c615f at 11:30, c8f97961 at 14:34 - in git history.)
