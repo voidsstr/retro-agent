@@ -98,7 +98,8 @@ def fxt1_host_port(src):
     level it was given (found by AddressSanitizer: a 16x16 FXT1 level written
     8 bytes beyond its 136-byte allocation). The port gives each use the width
     it has on the box: the pointer integers become uintptr_t, every other
-    `unsigned long` a GLuint. Nothing else changes."""
+    `unsigned long` a GLuint - the mapping test_icd_fxt1_codec_host.py makes
+    for the same codec. Nothing else changes."""
     ptr = ((r"\(unsigned long\)cc\b", "(uintptr_t)cc", 1),
            (r"\(unsigned long\)texture\b", "(uintptr_t)texture", 1),
            (r"\bunsigned long code\b", "uintptr_t code", 5),
