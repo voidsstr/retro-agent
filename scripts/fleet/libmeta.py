@@ -130,6 +130,46 @@ def launch_problems(text):
 # requires.json
 # --------------------------------------------------------------------------
 
+# A writer's note GROWS: a sentence is added to the end of its own paragraph
+# ("... Not yet run on .243."). merge_requires used to see a string it did not
+# hold and APPEND it whole - the old paragraph, then the new one, which opens
+# with the old one. Six Voodoo 2 titles (Dungeon Keeper Gold, Tomb Raider 2 and
+# 3, Incoming, Re-Volt, Midtown Madness) carried a repeated ~700-character
+# paragraph that way, found by the LAN party curator on 2026-12-16. A note is
+# recognised by its opening NOTE_HEAD characters; one shorter than that is too
+# short to tell from another writer's sentence and is appended as before.
+NOTE_HEAD = 100
+
+
+def _merge_note(notes, add):
+    """`notes` with the note `add` present once - see merge_requires."""
+    add = add.strip() if add else ""
+    if not add:
+        return notes
+    head = add[:NOTE_HEAD] if len(add) >= NOTE_HEAD else None
+    at = notes.find(add)
+    if at != -1:
+        # present - but an OLDER copy of it may sit right before it (the shape
+        # the append above left on the share): drop that copy, nothing else
+        stale = notes.find(head) if head else -1
+        if 0 <= stale < at and add.startswith(notes[stale:at].rstrip()):
+            return (notes[:stale] + notes[at:]).strip()
+        return notes
+    stale = notes.find(head) if head else -1
+    if stale != -1:
+        old = notes[stale:].rstrip()
+        if add.startswith(old):
+            # the older copy of this note ends the notes: grow it in place
+            return (notes[:stale] + add).strip()
+        raise ValueError(
+            "requires.json notes already hold an OLDER version of this note (the "
+            "same opening %d characters, at character %d) that is not simply a "
+            "shorter copy at the end - appending would repeat it. Pass the new "
+            "sentence as its own tuple item, or repair the library's notes first: "
+            "%r" % (NOTE_HEAD, stale, add[:60]))
+    return (notes.rstrip() + " " + add).strip()
+
+
 def merge_requires(text, version=None, set_shortcuts=None, patch_shortcuts=None,
                    drop_shortcuts=(), set_top=None, drop_top=(), notes_add=None):
     """requires.json with the named changes and nothing else.
@@ -143,7 +183,12 @@ def merge_requires(text, version=None, set_shortcuts=None, patch_shortcuts=None,
     set_top/drop_top                 title-level keys
     notes_add                        a sentence appended to "notes" once - or a
                                      list/tuple of them, each appended once (so a
-                                     later sentence never re-appends an earlier one)
+                                     later sentence never re-appends an earlier one).
+                                     A note that GREW (same opening NOTE_HEAD
+                                     characters, the older copy ending the notes)
+                                     replaces its older copy, an older copy left
+                                     right before the current one is dropped, and
+                                     an older copy that is neither raises ValueError
     version                          requirements_version (the host verdict
                                      cache is keyed on it - bump it whenever a
                                      rule changes)
@@ -157,8 +202,9 @@ def merge_requires(text, version=None, set_shortcuts=None, patch_shortcuts=None,
         doc.pop(k, None)
     for add in ([notes_add] if isinstance(notes_add, str) else list(notes_add or ())):
         notes = doc.get("notes", "")
-        if add and add.strip() not in notes:
-            doc["notes"] = (notes.rstrip() + " " + add.strip()).strip()
+        merged = _merge_note(notes, add)
+        if merged != notes:
+            doc["notes"] = merged
     sc = doc.get("shortcuts")
     if set_shortcuts or patch_shortcuts or drop_shortcuts:
         sc = dict(sc or {})

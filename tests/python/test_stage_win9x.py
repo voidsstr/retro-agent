@@ -16,6 +16,7 @@ them. These tests pin what was MEASURED on .243 and in the Win98 build VM:
 * The Win98 shell stores the 8.3 alias of a shortcut's target in its PIF - the
   Win9x launchers are 8.3 names.
 """
+import hashlib
 import importlib.util
 import io
 import json
@@ -158,6 +159,81 @@ def test_notes_add_takes_several_sentences_each_once():
     out2 = lm.merge_requires(out, notes_add=("First.", "Third."))
     assert json.loads(out2)["notes"] == "old. First. Second. Third."
     assert lm.merge_requires(REQ, notes_add="old.") == lm.merge_requires(REQ)
+
+
+# A writer's paragraph, long enough (>= libmeta.NOTE_HEAD) to be recognised by its opening.
+PARA = ("INCOMV.BAT 2026-12-15: menus and the Africa mission rendered fullscreen at 640x480 "
+        "on the Voodoo 2's Direct3D HAL in a DirectX 7 clone of W98BUILD.")
+GROWN = PARA + " Library proof 2026-12-16: GAMESYNC deployed the staged tree. Not yet run on .243."
+
+
+def _with_notes(notes):
+    return json.dumps({"requirements_version": 1, "notes": notes, "max_os": "win9x"},
+                      indent=2) + "\n"
+
+
+def test_a_grown_note_replaces_its_older_copy():
+    """The LAN party curator, 2026-12-16: six Voodoo 2 titles' notes repeated their
+    first paragraph word for word. A sentence was added to the END of a title's own
+    note, merge_requires did not find the grown string in the library, and appended
+    it whole - the old paragraph, then the new one opening with it. A grown note now
+    replaces its older copy; another writer's sentence before it is kept."""
+    assert len(PARA) >= lm.NOTE_HEAD
+    out = lm.merge_requires(_with_notes("Kept. " + PARA), notes_add=GROWN)
+    assert json.loads(out)["notes"] == "Kept. " + GROWN          # old: "Kept. PARA GROWN"
+    assert lm.merge_requires(out, notes_add=GROWN) == out, "not idempotent"
+    # the key stays where it was - a rewrite is a minimal diff
+    assert list(json.loads(out)) == ["requirements_version", "notes", "max_os"]
+
+
+def test_the_repeated_paragraph_on_the_share_heals_itself():
+    """The shape those six titles had on the share - the older copy, a space, the
+    current note - is repaired by the generator's ordinary run: the older copy is
+    dropped and nothing else changes, so republishing the title is the fix."""
+    broken = _with_notes("Kept. " + PARA + " " + GROWN)
+    out = lm.merge_requires(broken, notes_add=GROWN)
+    assert json.loads(out)["notes"] == "Kept. " + GROWN
+    # an older copy that is NOT a prefix of the note (another sentence between)
+    # is not this writer's to drop
+    other = _with_notes(PARA + " Another writer. " + GROWN)
+    assert lm.merge_requires(other, notes_add=GROWN) == other
+
+
+def test_an_older_copy_that_cannot_be_grown_is_refused_loudly():
+    """A note edited INSIDE its paragraph, or with another writer's sentence after
+    the older copy, cannot be told apart from someone else's text: appending would
+    repeat the paragraph, replacing might delete theirs - so it fails, saying how
+    to fix it, rather than publish either."""
+    trailing = _with_notes(PARA + " Another writer's sentence.")
+    with pytest.raises(ValueError, match="OLDER version"):
+        lm.merge_requires(trailing, notes_add=GROWN)
+    changed_late = PARA[:lm.NOTE_HEAD] + " - rewritten after the opening."
+    with pytest.raises(ValueError, match="tuple item"):
+        lm.merge_requires(_with_notes(PARA), notes_add=changed_late)
+
+
+@pytest.mark.skipif(not os.path.isdir(LIB), reason="staged library not mounted at %s - "
+                    "the share side was NOT checked" % LIB)
+def test_no_library_title_repeats_a_paragraph_in_its_notes():
+    """The LAN party site shows requires.json notes to friends, and the curator reads
+    them: a repeated paragraph is the shape of the append bug above, from ANY
+    generator. Every title in the library, not only this stager's."""
+    import glob
+    bad = []
+    for path in sorted(glob.glob(os.path.join(LIB, "*", "requires.json"))):
+        try:
+            with open(path, encoding="utf-8") as fh:
+                notes = json.load(fh).get("notes", "")
+        except (OSError, ValueError):
+            continue          # an unreadable file is the validator's to report
+        if not isinstance(notes, str):
+            continue
+        for i in range(0, max(0, len(notes) - 120), 20):
+            j = notes.find(notes[i:i + 120], i + 1)
+            if j != -1:
+                bad.append("%s: chars %d and %d" % (path.split("/")[-2], i, j))
+                break
+    assert bad == [], "requires.json notes repeat a 120-character block: %s" % bad
 
 
 def test_half_life_brings_directx_7_for_the_voodoo_2():
@@ -766,15 +842,63 @@ def test_incoming_points_the_cd_audio_device_at_daemon_tools_for_the_run_only():
     assert req["set_top"] == dict(sw9.DX7_TOP, min_cpu_mhz=133, min_ram_mb=16, disk_mb=600, max_os="win9x")
     lines = _cmds(inc["bats"]["INCOMV.BAT"])
     start = lines.index("start /w incoming.exe")
-    assert "set DTUNIT=1" in lines
-    assert _mci_unit(lines, "INCCD.REG") == ["0%DTUNIT%", "00"]
+    assert _mci_unit(lines, "INCCD.REG") == ["%CDUNIT%", "00"], "the unit CDFIND9 found"
+    assert lines.index("if exist CDFIND9.EXE start /w CDFIND9.EXE INCOMING %TEMP%\\CDFIND.BAT 20") < start
+    assert inc["copies"]["CDFIND9.EXE"] == sw9.CDFIND9
     merges = [j for j, l in enumerate(lines) if l == "start /w %windir%\\REGEDIT.EXE /s %TEMP%\\INCCD.REG"]
     assert len(merges) == 2 and merges[0] < start < merges[1], "set for the run, put back after"
     assert inc["copies"]["_DISC/INCOMING.BIN"]["md5"] == "583d48ff993ecb18b39a873c8d0487ca"
     cue = inc["files"]["_DISC/INCOMING.CUE"]
     assert cue.startswith('FILE "INCOMING.BIN" BINARY') and cue.count("TRACK ") == 12
     assert "install.reg" not in inc["files"]
-    assert inc["launch"]["rows"] == [("INCOMV.BAT", "Incoming - 3dfx Voodoo", "incoming.exe")]
+    assert inc["launch"]["rows"] == [("INCOMV.BAT", "Incoming - 3dfx Voodoo", "INCALIEN.ICO")]
+
+
+def _ppm(w, h, rgb_at):
+    """A P6 PPM with a comment line, as Paint Shop Pro wrote Incoming's."""
+    body = bytes(v for y in range(h) for x in range(w) for v in rgb_at(x, y))
+    return b"P6\n# Created by Paint Shop Pro\n%d %d\n255\n" % (w, h) + body
+
+
+def test_incoming_wears_its_alien_craft_not_the_publishers_logo():
+    """The LAN party curator, 2026-12-16: incoming.exe's icon is Rage's red publisher
+    logo, and the site's catalog takes the same file. The shortcut now wears the alien
+    craft's hull - ppm\\cweapons\\al-metal.ppm - cut AT STAGING TIME from the library's
+    own copy (no game art in this public repo), under a NEW name, because the shell
+    caches icons by path. The frames are 24-bit BMP, which Windows 98 draws, and the
+    validator's own rules accept them."""
+    inc = sw9.TITLES["Incoming"]
+    assert sw9.INC_ICON == "INCALIEN.ICO" and sw9.INC_ICON != "incoming.exe"
+    assert inc["derive"][sw9.INC_ICON][0] == "ppm/cweapons/al-metal.ppm"
+    # a 256x256 picture: left half red, right half blue; the box is the middle 192
+    ppm = _ppm(256, 256, lambda x, y: (200, 10, 10) if x < 128 else (10, 10, 200))
+    ico = inc["derive"][sw9.INC_ICON][1](ppm.decode("latin-1")).encode("latin-1")
+    import struct
+    assert struct.unpack_from("<HHH", ico, 0) == (0, 1, 3)
+    vsl = _load("vsl_icon", os.path.join(REPO, "scripts", "validate-staged-library.py"))
+    import tempfile
+    with tempfile.NamedTemporaryFile(suffix=".ico", delete=False) as fh:
+        fh.write(ico)
+    try:
+        assert vsl.icon_9x_problem(fh.name) is None and vsl.icon_xp_problem(fh.name) is None
+    finally:
+        os.unlink(fh.name)
+    for i, n in enumerate((48, 32, 16)):
+        w, h, _, _, planes, bpp, size, off = struct.unpack_from("<BBBBHHII", ico, 6 + 16 * i)
+        assert (w, h, planes, bpp) == (n, n, 1, 24)
+        assert struct.unpack_from("<iiHH", ico, off + 4) == (n, 2 * n, 1, 24)
+        xor = ico[off + 40:off + 40 + n * n * 3]
+        left, right = xor[0:3], xor[(n - 1) * 3:n * 3]       # bottom row, BGR
+        assert left == bytes((10, 10, 200)) and right == bytes((200, 10, 10)), "red left, blue right"
+        assert size == 40 + n * n * 3 + ((n + 31) // 32) * 4 * n
+    # integer arithmetic only, and pinned: the share check compares the library's
+    # INCALIEN.ICO with what this makes, so a change to the averaging or the frame
+    # layout fails here first - and republishing it reaches every Win98 box
+    assert hashlib.md5(ico).hexdigest() == "95609e720485c78c23a8cf99023a9aed"
+    with pytest.raises(SystemExit):
+        sw9.ppm_icon(ppm, 100, 100, 192)                      # outside the picture
+    with pytest.raises(SystemExit):
+        sw9.ppm_icon(b"P3\n2 2\n255\n" + b"0 " * 12, 0, 0, 2)  # an ASCII PPM
 
 
 def test_revolt_takes_the_voodoo_2_as_device_1_with_its_disc_mounted():
@@ -805,6 +929,54 @@ def test_revolt_takes_the_voodoo_2_as_device_1_with_its_disc_mounted():
     assert rv["launch"]["rows"] == [("REVOLTV.BAT", "Re-Volt - 3dfx Voodoo", "revolt.exe")]
 
 
+def test_disc_launchers_find_the_disc_by_its_label_not_the_build_vms_letter():
+    """2026-12-16: the disc launchers carried the build VM's answer - CD unit 1 (and
+    F: in the drafts) - as constants, and DAEMON Tools takes whatever letter was free
+    when it was installed, so on .243 they were a guess. Each now runs CDFIND9.EXE
+    after the mount: it finds the CD drive whose volume label is the disc's own and
+    writes CDDRV and CDUNIT (two hex digits, the MCI unit) for the launcher to CALL.
+    The stale answer is deleted BEFORE it runs, so a previous game's drive is never
+    used; when nothing is found the build VM's values stand and a banner says so.
+    No Win9x launcher still hard-codes a unit as hex:0%...%."""
+    seen = 0
+    for title, spec in sw9.TITLES.items():
+        for bat, text in spec.get("bats", {}).items():
+            assert "set DTUNIT=" not in text and "hex:0%" not in text, (title, bat)
+            if "CDFIND9.EXE" not in text:
+                continue
+            seen += 1
+            assert spec["copies"]["CDFIND9.EXE"] == sw9.CDFIND9, title
+            lines = _cmds(text)
+            mount = next(j for j, l in enumerate(lines) if " -mount 0,%DISC%" in l)
+            dele = lines.index("if exist %TEMP%\\CDFIND.BAT del %TEMP%\\CDFIND.BAT")
+            find = next(j for j, l in enumerate(lines) if l.startswith("if exist CDFIND9.EXE start /w CDFIND9.EXE "))
+            call = lines.index("if exist %TEMP%\\CDFIND.BAT call %TEMP%\\CDFIND.BAT")
+            banner = next(j for j, l in enumerate(lines) if re.search(r"\*\*\* DISC [A-Z0-9]+ NOT FOUND", l))
+            uses = [j for j, l in enumerate(lines) if "%CDUNIT%" in l or "%CDDRV%" in l]
+            assert mount < dele < find < call < banner, (title, bat)
+            assert lines[banner].startswith("if not exist %TEMP%\\CDFIND.BAT echo ***")
+            assert all(len(l) <= 110 for l in lines[dele:banner + 2]), "COMMAND.COM: 127, and %TEMP% grows"
+            assert uses and all(j >= banner for j in uses), "CDDRV/CDUNIT read only after the find"
+            assert not any(l.startswith("choice /c:y") for l in lines[mount:find]), \
+                "CDFIND9 waits for the mount itself"
+    assert seen >= 2, "Incoming and Midtown Madness at least"
+
+
+def test_the_finder_is_the_committed_exe_and_takes_only_plain_labels():
+    import hashlib
+    exe = os.path.join(REPO, sw9.CDFIND9["repo"])
+    assert hashlib.md5(open(exe, "rb").read()).hexdigest() == sw9.CDFIND9["md5"], \
+        "agent/tools/cdfind9.exe changed - pin its new md5 here and republish the titles"
+    lines = sw9.cdfind_lines("FORSAKEN", "Forsaken", "F", "01")
+    assert "set CDDRV=F" in lines and "set CDUNIT=01" in lines
+    for bad in (("Forsaken", "F", "01"), ("TWO WORDS", "F", "01"), ("A(B)", "F", "01"),
+                ("FORSAKEN", "f", "01"), ("FORSAKEN", "FF", "01"), ("FORSAKEN", "F", "1"),
+                ("FORSAKEN", "F", "0G")):
+        with pytest.raises(ValueError):
+            sw9.cdfind_lines(bad[0], "x", bad[1], bad[2])
+    assert all("(" not in l and ")" not in l for l in lines), "no parentheses in a .bat line"
+
+
 def test_midtown_madness_runs_safedisc_off_a_daemon_tools_mount():
     """Midtown Madness (1999): SafeDisc 1 needs the disc, so DAEMON Tools mounts the
     sixteen-track image; the music is CD audio through MCI cdaudio, pointed at DT's
@@ -819,7 +991,9 @@ def test_midtown_madness_runs_safedisc_off_a_daemon_tools_mount():
     lines = _cmds(mm["bats"]["MIDTOWNV.BAT"])
     start = lines.index("start /w midtown.exe")
     assert lines.index("if not exist video.cfg copy VIDEOV2.CFG video.cfg > NUL") < start
-    assert _mci_unit(lines, "MMCD.REG") == ["0%DTUNIT%", "00"]
+    assert _mci_unit(lines, "MMCD.REG") == ["%CDUNIT%", "00"], "the unit CDFIND9 found"
+    assert lines.index("if exist CDFIND9.EXE start /w CDFIND9.EXE MIDTOWN %TEMP%\\CDFIND.BAT 20") < start
+    assert mm["copies"]["CDFIND9.EXE"] == sw9.CDFIND9
     merges = [j for j, l in enumerate(lines) if l == "start /w %windir%\\REGEDIT.EXE /s %TEMP%\\MMCD.REG"]
     assert len(merges) == 2 and merges[0] < start < merges[1]
     reg = mm["files"]["install.reg"]

@@ -456,6 +456,64 @@ DESCENT2 = {
 
 DESKFIX9 = {"lib": "Quake2Win9x/DESKFIX9.EXE", "md5": "7b71bd5bc0a322072d214778243d9059"}
 GLIDE_RULE = {"requires_capabilities": ["glide"], "max_os": "win9x"}
+# CDFIND9.EXE (agent/tools/cdfind9.c, 2026-12-16): after a DAEMON Tools mount,
+# the CD drive holding the disc, found by its VOLUME LABEL at launch time. The
+# disc launchers used to carry the build VM's answer (F:, CD unit 1) as
+# constants, and DT takes whatever letter was free when it was installed - so
+# on .243 they were a guess, and a wrong one costs the game or its music.
+CDFIND9 = {"repo": "agent/tools/cdfind9.exe", "md5": "4e633796ab1d642848074d0890de7a2b"}
+
+
+def cdfind_lines(label, title, drv, unit):
+    """Launcher lines that set CDDRV (the drive letter) and CDUNIT (its index among
+    the CD drives, two hex digits: the MCI cdaudio "Default Drive" unit, ready for
+    a hex: value) for the drive holding the disc labelled `label`. CDFIND9 waits up
+    to 20 s for the mount, so no fixed wait is needed. `drv`/`unit` - the build
+    VM's measured answer - stay as the fallback, LOUDLY: a banner says the disc was
+    not found and what the game will try, and CDFIND.TXT lists every CD drive.
+    Every line fits COMMAND.COM's 127 characters with room for %TEMP% to expand."""
+    if not (label.isalnum() and label.isupper() and len(label) <= 16):
+        raise ValueError("a volume label CDFIND9 can take unquoted: %r" % label)
+    if not (len(drv) == 1 and drv.isalpha() and drv.isupper()):
+        raise ValueError("a drive letter: %r" % drv)
+    if not (len(unit) == 2 and all(c in "0123456789ABCDEF" for c in unit)):
+        raise ValueError("two hex digits: %r" % unit)
+    return [
+        "rem %s: CDFIND9.EXE, built from agent/tools/cdfind9.c, finds the CD drive" % title,
+        "rem whose volume label is %s and writes CDDRV, its letter, and CDUNIT, its" % label,
+        "rem CD-drive index as two hex digits - the MCI cdaudio unit. It waits up to 20 s",
+        "rem for DAEMON Tools to present the mount and logs C:\\RETRO_AGENT\\CDFIND.TXT.",
+        "rem %s: unit %s below is the build VM's answer, used only if it finds nothing." % (drv, unit),
+        "set CDDRV=" + drv,
+        "set CDUNIT=" + unit,
+        "if exist %TEMP%\\CDFIND.BAT del %TEMP%\\CDFIND.BAT",
+        "if exist CDFIND9.EXE start /w CDFIND9.EXE %s %%TEMP%%\\CDFIND.BAT 20" % label,
+        "if exist %TEMP%\\CDFIND.BAT call %TEMP%\\CDFIND.BAT",
+        "if not exist %%TEMP%%\\CDFIND.BAT echo *** DISC %s NOT FOUND - trying %%CDDRV%%: "
+        "unit %%CDUNIT%% ***" % label,
+        "if exist %TEMP%\\CDFIND.BAT del %TEMP%\\CDFIND.BAT",
+    ]
+
+
+MCI_CDAUDIO_KEY = "[HKEY_LOCAL_MACHINE\\System\\CurrentControlSet\\Control\\MediaResources\\mci\\cdaudio]"
+
+
+def mci_cdaudio_lines(reg, unit):
+    """Point the MCI cdaudio device at CD unit `unit` - two hex digits, or %CDUNIT% from
+    cdfind_lines. The device opens the drive mci\\cdaudio "Default Drive" names, a
+    CD-drive INDEX in letter order, not a letter (Kingpin's A/B, 2026-12-15); a game
+    that checks its disc or plays CD music through MCI opened by type alone uses it.
+    The .reg goes in %TEMP% and is merged with start /w - COMMAND.COM does not wait
+    for a Windows program, so without it the del races regedit (seen: "Cannot import
+    ... Error opening the file.") - then deleted. Set for the run, "00" after it."""
+    t = "%TEMP%\\" + reg
+    return ["echo REGEDIT4> " + t,
+            "echo.>> " + t,
+            "echo " + MCI_CDAUDIO_KEY + ">> " + t,
+            "echo \"Default Drive\"=hex:" + unit + ",00,00,00>> " + t,
+            "echo.>> " + t,
+            "start /w %windir%\\REGEDIT.EXE /s " + t,
+            "del " + t]
 # DirectX 6.1 (4.06.02.0436) from <library>\_redist\DirectX61 - a title-level
 # prerequisite GAMESYNC installs on a Windows 9x box below it (agent 1.103.0).
 DX61_TOP = {"min_directx": "4.06.02.0436", "directx_redist": "DirectX61"}
@@ -2078,7 +2136,6 @@ DUNGEONKEEPERGOLD = {
 # although the path it uses works: a test program that opens MCI "cdaudio" with no
 # drive played a track through DT (recorded, r 0.84 against the disc), and so did
 # CD Player (r 0.97). The SB16 sound effects play. See NOTES.md.
-INC_DTUNIT = "1"
 INC_DISC = "%GDIR%\\_DISC\\INCOMING.CUE"
 INC_ZIP = "Files/Games/Benchmarks & Tech Demos/Incoming_Voodoo2_Bundle.zip"
 # The zip's own CUE for its CloneCD image, the image renamed .BIN (a raw 2352 image)
@@ -2095,46 +2152,108 @@ INC_CUE = "\n".join(['FILE "INCOMING.BIN" BINARY',
                      '  TRACK 10 AUDIO', '    INDEX 01 49:28:73',
                      '  TRACK 11 AUDIO', '    INDEX 01 52:15:00',
                      '  TRACK 12 AUDIO', '    INDEX 01 54:16:02', ''])
-INC_MCIKEY = "[HKEY_LOCAL_MACHINE\\System\\CurrentControlSet\\Control\\MediaResources\\mci\\cdaudio]"
-INC_MCI_LINES = lambda unit: [
-    "echo REGEDIT4> %TEMP%\\INCCD.REG",
-    "echo.>> %TEMP%\\INCCD.REG",
-    "echo " + INC_MCIKEY + ">> %TEMP%\\INCCD.REG",
-    "echo \"Default Drive\"=hex:0" + unit + ",00,00,00>> %TEMP%\\INCCD.REG",
-    "echo.>> %TEMP%\\INCCD.REG",
-    "start /w %windir%\\REGEDIT.EXE /s %TEMP%\\INCCD.REG",
-    "del %TEMP%\\INCCD.REG"]
+INC_MCI_LINES = lambda unit: mci_cdaudio_lines("INCCD.REG", unit)
+
+
+def _ppm_rgb(data):
+    """(width, height, RGB bytes) of a binary PPM - P6, maxval 255, # comments."""
+    fields, i = [], 0
+    while len(fields) < 4:
+        while data[i:i + 1].isspace():
+            i += 1
+        if data[i:i + 1] == b"#":
+            i = data.index(b"\n", i) + 1
+            continue
+        j = i
+        while not data[j:j + 1].isspace():
+            j += 1
+        fields.append(data[i:j])
+        i = j
+    if fields[0] != b"P6" or fields[3] != b"255":
+        raise SystemExit("not a P6/255 PPM: %r" % fields)
+    w, h = int(fields[1]), int(fields[2])
+    px = data[i + 1:i + 1 + w * h * 3]          # one whitespace byte after maxval
+    if len(px) != w * h * 3:
+        raise SystemExit("PPM is short: %d of %d bytes" % (len(px), w * h * 3))
+    return w, h, px
+
+
+def ppm_icon(ppm, x0, y0, side, sizes=(48, 32, 16)):
+    """A Windows 9x-drawable .ico cut from a game's own PPM art: the side x side
+    square at (x0, y0), box-averaged in integers to each size (side divisible by
+    each), as 24-bit BMP frames with an opaque AND mask. Win98 draws BMP frames of
+    24 bits or fewer only (icon_9x_problem). Pure integer arithmetic, no Pillow:
+    the share check compares these bytes, so they must not move with a library."""
+    import struct
+    w, h, px = _ppm_rgb(ppm)
+    if x0 + side > w or y0 + side > h:
+        raise SystemExit("icon square %d,%d+%d is outside a %dx%d picture" % (x0, y0, side, w, h))
+    frames = []
+    for n in sizes:
+        if side % n:
+            raise SystemExit("icon square %d does not divide into %d" % (side, n))
+        k = side // n
+        kk = k * k
+        xor = bytearray()
+        for r in range(n - 1, -1, -1):              # bottom-up rows
+            for c in range(n):
+                sr = sg = sb = 0
+                for yy in range(y0 + r * k, y0 + (r + 1) * k):
+                    p = (yy * w + x0 + c * k) * 3
+                    for _ in range(k):
+                        sr += px[p]
+                        sg += px[p + 1]
+                        sb += px[p + 2]
+                        p += 3
+                xor += bytes(((sb + kk // 2) // kk, (sg + kk // 2) // kk, (sr + kk // 2) // kk))
+        mask = b"\x00" * (((n + 31) // 32) * 4 * n)  # all opaque; n*3 rows are 4-aligned
+        frames.append(struct.pack("<IiiHHIIiiII", 40, n, n * 2, 1, 24, 0, 0, 0, 0, 0, 0)
+                      + bytes(xor) + mask)
+    out = struct.pack("<HHH", 0, 1, len(frames))
+    off = 6 + 16 * len(frames)
+    for n, f in zip(sizes, frames):
+        out += struct.pack("<BBBBHHII", n % 256, n % 256, 0, 0, 1, 24, len(f), off)
+        off += len(f)
+    return out + b"".join(frames)
+
+
+# Incoming's exe icon is Rage's red publisher logo (the LAN party curator,
+# 2026-12-16), not the game's: the shortcut wears the alien craft's hull with
+# its green eye instead - ppm\cweapons\al-metal.ppm, 256x256 - cut at staging
+# time from the library's own file, so no game art sits in this repo.
+INC_ICON = "INCALIEN.ICO"
+INC_ICON_SRC = "ppm/cweapons/al-metal.ppm"
+INC_ICON_BOX = (32, 32, 192)
 INCOMING = {
-    "copies": {"DESKFIX9.EXE": DESKFIX9,
+    "copies": {"DESKFIX9.EXE": DESKFIX9, "CDFIND9.EXE": CDFIND9,
                "_DISC/INCOMING.BIN": {"zip": INC_ZIP, "member": "Incoming.img",
                                       "md5": "583d48ff993ecb18b39a873c8d0487ca"}},
     "files": {"_DISC/INCOMING.CUE": INC_CUE},
+    "derive": {INC_ICON: (INC_ICON_SRC, lambda text: ppm_icon(
+        text.encode("latin-1"), *INC_ICON_BOX).decode("latin-1"))},
     "bats": {
         "INCOMV.BAT": voodoo_bat(
             "Incoming", "incoming.exe",
             GDIR_LINES + ["set DISC=" + INC_DISC,
-             "rem DTUNIT = DAEMON Tools' drive as a CD-drive INDEX in letter order, 0 = first.",
-             "rem .243 has a physical CD drive first, so DT is 1. DT the only CD drive: 0.",
-             "set DTUNIT=" + INC_DTUNIT,
              "if not exist C:\\PROGRA~1\\D-TOOLS\\DAEMON.EXE echo *** MOUNT FAILED: no DAEMON Tools 3.47 - Incoming will say CD not present ***",
              "if not exist C:\\PROGRA~1\\D-TOOLS\\DAEMON.EXE pause",
              "if exist C:\\PROGRA~1\\D-TOOLS\\DAEMON.EXE C:\\PROGRA~1\\D-TOOLS\\DAEMON.EXE -mount 0,%DISC%",
-             "choice /c:y /t:y,5 /n > NUL",
+             ] + cdfind_lines("INCOMING", "Incoming", "F", "01") + [
              "rem Incoming checks its disc, and plays its music, through the MCI cdaudio device.",
              "rem start /w - COMMAND.COM does not wait for a Windows program, so without it the del",
              "rem races regedit - seen: Cannot import ... Error opening the file.",
-             ] + INC_MCI_LINES("%DTUNIT%") + [
-             "echo Incoming: CD audio device set to CD unit %DTUNIT% - if it says CD not present, DTUNIT is wrong.",
+             ] + INC_MCI_LINES("%CDUNIT%") + [
+             "echo Incoming: CD audio device set to CD unit %CDUNIT%, drive %CDDRV%: - C:\\RETRO_AGENT\\CDFIND.TXT says how it was found.",
              "echo If Incoming drops to the desktop, the disc's own menu opened: close it, click Incoming.",
              "start /w incoming.exe",
-             ] + INC_MCI_LINES("0"),
+             ] + INC_MCI_LINES("00"),
             ["Incoming - Rage, 1998 - Direct3D on the Voodoo 2's own D3D driver, which",
              "needs DirectX 7; the game picks it by itself. The Glide check stays:",
              "without the 3dfx kit there is no Voodoo Direct3D device either.",
              "DT's drive needs Auto insert notification off - Device Manager, then restart -",
              "otherwise the disc's own menu opens over the game and drops it to the desktop."]),
     },
-    "launch": {"rows": [("INCOMV.BAT", "Incoming - 3dfx Voodoo", "incoming.exe")]},
+    "launch": {"rows": [("INCOMV.BAT", "Incoming - 3dfx Voodoo", INC_ICON)]},
     "requires": {
         "version": 1,
         # 133 MHz / 16 MB: PCGamingWiki's Windows minimum for Incoming (Pentium 133, 16 MB, 3D
@@ -2366,7 +2485,6 @@ REVOLT = {
 # SafeDisc passed, menus and a Quick Race on the Voodoo 2, mci\cdaudio set to 1 and
 # put back to 0. Without that setting the way in is: OK on the message, then Play in
 # the disc's menu (verified; the game then runs, with Default Drive already back at 0).
-MM_DTUNIT = "1"
 MM_DISC = "%GDIR%\\_DISC\\MIDTOWN.CUE"
 MM_ZIP = "Files/Games/Windows XP/Racing/Midtown_Madness_USA.zip"
 MM_TRACK_MD5 = {1: "3d9cbd4b838b16a142c28060f7417fae", 2: "60256b60c2baad1132fd5457652a9030",
@@ -2427,15 +2545,7 @@ MM_CUE = "\n".join(['FILE "MM01.BIN" BINARY',
  'FILE "MM16.BIN" BINARY',
  '  TRACK 16 AUDIO',
  '    INDEX 01 00:00:00', ""])
-MM_MCIKEY = "[HKEY_LOCAL_MACHINE\\System\\CurrentControlSet\\Control\\MediaResources\\mci\\cdaudio]"
-MM_MCI_LINES = lambda unit: [
-    "echo REGEDIT4> %TEMP%\\MMCD.REG",
-    "echo.>> %TEMP%\\MMCD.REG",
-    "echo " + MM_MCIKEY + ">> %TEMP%\\MMCD.REG",
-    "echo \"Default Drive\"=hex:0" + unit + ",00,00,00>> %TEMP%\\MMCD.REG",
-    "echo.>> %TEMP%\\MMCD.REG",
-    "start /w %windir%\\REGEDIT.EXE /s %TEMP%\\MMCD.REG",
-    "del %TEMP%\\MMCD.REG"]
+MM_MCI_LINES = lambda unit: mci_cdaudio_lines("MMCD.REG", unit)
 # install.reg: only the disc's autorun menu reads it (InstalledTo set = Play, not
 # Install); midtown.exe reads only InstalledFrom, left out. E:\GAMES is .243's
 # GamesDir - the value is a label for that menu, not a path the game opens.
@@ -2452,7 +2562,7 @@ MM_REG = r"""REGEDIT4
 "Launched"="1"
 """
 MIDTOWNMADNESS = {
-    "copies": dict({"DESKFIX9.EXE": DESKFIX9},
+    "copies": dict({"DESKFIX9.EXE": DESKFIX9, "CDFIND9.EXE": CDFIND9},
                    **{"_DISC/MM%02d.BIN" % n: {"zip": MM_ZIP,
                                                "member": "Midtown Madness (USA) (Track %02d).bin" % n,
                                                "md5": MM_TRACK_MD5[n]} for n in range(1, 17)}),
@@ -2461,23 +2571,20 @@ MIDTOWNMADNESS = {
         "MIDTOWNV.BAT": voodoo_bat(
             "Midtown Madness", "midtown.exe",
             GDIR_LINES + ["set DISC=" + MM_DISC,
-             "rem DTUNIT = DAEMON Tools' drive as a CD-drive INDEX in letter order, 0 = first.",
-             "rem .243 has a physical CD drive first, so DT is 1. DT the only CD drive: 0.",
-             "set DTUNIT=" + MM_DTUNIT,
              "if not exist C:\\PROGRA~1\\D-TOOLS\\DAEMON.EXE echo *** MOUNT FAILED: no DAEMON Tools 3.47 - SafeDisc will ask for the CD ***",
              "if not exist C:\\PROGRA~1\\D-TOOLS\\DAEMON.EXE pause",
              "if exist C:\\PROGRA~1\\D-TOOLS\\DAEMON.EXE C:\\PROGRA~1\\D-TOOLS\\DAEMON.EXE -mount 0,%DISC%",
-             "choice /c:y /t:y,5 /n > NUL",
+             ] + cdfind_lines("MIDTOWN", "Midtown Madness", "F", "01") + [
              "rem First run on this box: the Voodoo 2 at 640x480, no detection prompt.",
              "if not exist video.cfg copy VIDEOV2.CFG video.cfg > NUL",
              "rem The music is CD audio through the MCI cdaudio device: point it at DT.",
              "rem start /w - COMMAND.COM does not wait for a Windows program, so without it the del",
              "rem races regedit - seen: Cannot import ... Error opening the file.",
-             ] + MM_MCI_LINES("%DTUNIT%") + [
+             ] + MM_MCI_LINES("%CDUNIT%") + [
              "echo If a box says Midtown Madness is already running, the disc's own menu has it:",
              "echo click OK, then Play in that menu. DT's drive needs Auto insert notification off.",
              "start /w midtown.exe",
-             ] + MM_MCI_LINES("0"),
+             ] + MM_MCI_LINES("00"),
             ["Midtown Madness - Angel Studios and Microsoft, 1999 - Direct3D on the",
              "Voodoo 2's own D3D driver, which needs DirectX 7; video.cfg picks it.",
              "The Glide check stays: without the 3dfx kit there is no Voodoo Direct3D",
