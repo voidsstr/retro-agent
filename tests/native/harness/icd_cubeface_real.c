@@ -96,6 +96,10 @@ void fxShadowInvalidateTexSource(void) { }
 
 #include "cubeface_extract.inc"   /* fxsetup.c: fxcm_sample, FXCM_KIND block, fxcmForget, fxcm_kind */
 
+#ifndef FXD3_WHY_CF_PALETTE
+#define FXD3_WHY_CF_PALETTE 6   /* a fork before the palette guard: the value the guard gives it */
+#endif
+
 /* ------------------------------------------------------------------ */
 static GLcontext *ctx;
 static fxMesaContext fxm;
@@ -691,6 +695,56 @@ state_checks(void)
          "the sky cube bound again with its faces in step: the face draw raises the setup itself "
          "(counted once; 0.1.93's hooks set nothing for a cube bind)");
 
+   /* a PALETTED cube (GL_COLOR_INDEX8_EXT faces): its hidden faces carry the
+    * indices but not the cube's palette (fxcube.h fxcf_palette_ok) - with the
+    * shared palette off a face draw would read each face's own, empty table
+    * and draw black, so it is dropped and counted; with it on, every face
+    * reads the shared table, as the cube itself does */
+   {
+      struct gl_texture_object *pcube = _mesa_new_texture_object(ctx, 505, GL_TEXTURE_CUBE_MAP_ARB);
+      static GLubyte idx[W * W];
+      int hidden = 0, nopal = 0;
+      for (f = 0; f < (int) sizeof idx; f++)
+         idx[f] = (GLubyte) (f * 13);
+      for (f = 0; f < 6; f++) {
+         struct gl_texture_object *before = ctx->Shared->TexObjectList;
+         struct gl_texture_image *ci = core_image(pcube, GL_TEXTURE_CUBE_MAP_POSITIVE_X_ARB + f, 0,
+                                                  GL_COLOR_INDEX8_EXT, W, W);
+         fxDDTexImage2D(ctx, GL_TEXTURE_CUBE_MAP_POSITIVE_X_ARB + f, 0, GL_COLOR_INDEX8_EXT, W, W, 0,
+                        GL_COLOR_INDEX, GL_UNSIGNED_BYTE, idx, &unpack, pcube, ci);
+         core_after(pcube, ci);
+         if (new_head(before)) {
+            const struct gl_texture_object *h = new_head(before);
+            hidden += h->Image[0][0]->TexFormat->MesaFormat == MESA_FORMAT_CI8;
+            nopal += h->Palette.Size == 0 && !h->Palette.Table;
+         }
+      }
+      pcube->MinFilter = GL_LINEAR;
+      CHECK(hidden == 6 && pcube->Image[0][0]->Format == GL_COLOR_INDEX && !pcube->Image[0][0]->Data,
+            "a GL_COLOR_INDEX8 cube: 6 paletted hidden faces, the system copy dimensions only (%d)",
+            hidden);
+      CHECK(nopal == 6, "... whose own palettes are empty - glColorTableEXT on the cube target "
+            "reaches the cube object only (%d of 6)", nopal);
+      memset(&ctx->Texture.Unit[0], 0, sizeof ctx->Texture.Unit[0]);
+      ctx->Texture.Unit[0]._ReallyEnabled = TEXTURE_CUBE_BIT;
+      ctx->Texture.Unit[0]._Current = pcube;
+      ctx->Texture.Unit[0].EnvMode = GL_MODULATE;
+      ctx->Texture._EnabledUnits = 0x1;
+      ctx->Texture.SharedPalette = GL_FALSE;
+      fxCheckIsInHardware(ctx);
+      CHECK(fxm->d3state == FXD3S_SKIP && fxm->d3why == FXD3_WHY_CF_PALETTE && fxm->fallback == 0,
+            "RETROGL_CUBEMAP=face: a paletted cube with the shared palette off is dropped "
+            "(its faces would read their own, empty palette: black), reason 6 (d3state %u why %u)",
+            fxm->d3state, fxm->d3why);
+      ctx->Texture.SharedPalette = GL_TRUE;
+      fxCheckIsInHardware(ctx);
+      CHECK(fxm->d3state == FXD3S_CUBE && fxm->cfUnit == 0,
+            "... and with GL_SHARED_TEXTURE_PALETTE_EXT on it is a face draw (every face reads "
+            "the shared table, as the cube does)");
+      ctx->Texture.SharedPalette = GL_FALSE;
+      delete_tex(pcube);
+   }
+
    delete_tex(sky);
    free(ctx->swtnl_context);
    ctx->swtnl_context = NULL;
@@ -721,6 +775,7 @@ main(void)
    ctx->Extensions.ARB_texture_compression = GL_TRUE;
    ctx->Extensions.TDFX_texture_compression_FXT1 = GL_TRUE;
    ctx->Extensions.EXT_texture_compression_s3tc = GL_TRUE;
+   ctx->Extensions.EXT_paletted_texture = GL_TRUE;   /* advertised unless FX_NO_PALETTED_TEXTURE */
    ctx->Const.MaxTextureLevels = 12;
    ctx->Const.MaxCubeTextureLevels = 12;
    ctx->Const.Max3DTextureLevels = 9;

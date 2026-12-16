@@ -104,6 +104,13 @@ def test_the_dot3_pattern_is_decided_first_and_face_only_after_it():
                  "fxcfReady(ctx", "return FXD3S_CUBE;", "FXD3_WHY_CF_NOTREADY"):
         assert need in blk, need
     assert blk.index("fxcfReady(ctx") < blk.index("return FXD3S_CUBE;")
+    # [0.1.94 review] a paletted cube with the shared palette off is refused
+    # BEFORE the readiness check (its faces do not carry its palette: black)
+    pal = blk.index("fxcf_palette_ok(")
+    assert pal < blk.index("fxcfReady(ctx"), "the palette test must come before a face draw is decided"
+    assert re.search(r"fxcf_palette_ok\(cb && cb->Format == GL_COLOR_INDEX,\s*"
+                     r"ctx->Texture\.SharedPalette\)", blk), "paletted = the BASE image's format"
+    assert "FXD3_WHY_CF_PALETTE" in blk[pal:blk.index("fxcfReady(ctx")]
     # skip mode (the default) keeps 0.1.93's answer: why 3
     assert cl.rstrip().endswith("*why = 3;\n   return FXD3S_SKIP;\n}") or \
         re.search(r"\*why = 3;\s*return FXD3S_SKIP;\s*\}\s*$", cl)
@@ -141,7 +148,8 @@ def test_render_routing_and_its_drop_come_before_tnl():
     drop = run.index("!fxMesa->cfRasterOK")
     assert drop < run.index("_tnl_run_pipeline"), "the drop must come before T&L"
     assert "fxcf_noraster++" in run[drop:drop + 120]
-    for why, ctr in (("FXD3_WHY_CF_NOTREADY", "fxcf_notready++"), ("FXD3_WHY_CF_SOFT", "fxcf_soft++")):
+    for why, ctr in (("FXD3_WHY_CF_NOTREADY", "fxcf_notready++"), ("FXD3_WHY_CF_SOFT", "fxcf_soft++"),
+                     ("FXD3_WHY_CF_PALETTE", "fxcf_paletted++")):
         i = run.index(why)
         assert ctr in run[i:i + 80], why
     fin = _code(_func_body(tris, "fxRenderFinish"))
@@ -206,7 +214,7 @@ def test_the_faces_are_stored_after_0_1_93s_copy_and_only_in_face_mode():
     assert re.search(r"fxcm_mode_cur == FXCM_FACE\)\s*fxcfCompressedTexSubImage\(", cts)
     dl = _code(_func_body(tex, "fxDDTexDel"))
     assert dl.index("fxcfCubeDeleted(ctx, tObj)") < dl.index("if (!ti)"), \
-        "a cube has no driver data: its faces must go before the early return"
+        "a cube has no driver data: its faces must go before the no-ti branch frees the object"
     assert "tObj->Target == GL_TEXTURE_CUBE_MAP_ARB" in dl
 
 
@@ -251,7 +259,8 @@ def test_the_counters_reach_the_totals_line_and_the_mode_its_log_line():
     tot = api[api.index("cubeface totals"):]
     tot = tot[:tot.index(");")]
     for ctr in ("fxcf_draws", "fxcf_split", "fxcf_switches", "fxcf_notready", "fxcf_noraster",
-                "fxcf_soft", "fxcf_prims", "fxcf_lost", "fxcf_stale"):
+                "fxcf_soft", "fxcf_prims", "fxcf_lost", "fxcf_stale", "fxcf_layout",
+                "fxcf_paletted"):
         assert ctr in tot, ctr
     assert re.search(r'fxcm_mode_cur == FXCM_FACE \? "face"', api), \
         "the context-creation line must name the mode"

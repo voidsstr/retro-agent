@@ -195,6 +195,10 @@ def test_both_copies_of_a_face_are_right_for_every_base_format(harness_run, fmt)
     "raises FX_NEW_TEXTURING itself",
     "a pending setup is not raised (or counted) twice",
     "the sky cube bound again with its faces in step: the face draw raises the setup itself",
+    "a GL_COLOR_INDEX8 cube: 6 paletted hidden faces, the system copy dimensions only",
+    "whose own palettes are empty",
+    "a paletted cube with the shared palette off is dropped",
+    "with GL_SHARED_TEXTURE_PALETTE_EXT on it is a face draw",
     "a complete sky cube alone on unit 0 is a face draw in hardware",
 ])
 def test_each_audit_check_ran_and_passed(harness_run, line):

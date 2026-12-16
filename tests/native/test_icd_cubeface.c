@@ -613,6 +613,28 @@ TEST(the_cube_coordinates_go_where_the_vertex_emit_puts_the_cubes_unit)
    CHECK(!fxcf_single(0x0u, 0) && !fxcf_single(0x3u, 0), "nothing carried / both carried");
 }
 
+/* A paletted cube (GL_COLOR_INDEX faces): its hidden faces carry the indices
+ * but not the cube's palette - glColorTableEXT on the cube target reaches the
+ * cube object only - so with the shared palette off a face draw would sample
+ * each face's own, empty table (black). fxcf_palette_ok keeps such a draw out
+ * of the binner (dropped, counted, as under skip); 6639574 had no such test and
+ * drew it. tests/python/test_icd_cubeface_real_driver.py runs the real
+ * classification over a GL_COLOR_INDEX8 cube both ways. */
+TEST(a_paletted_cube_is_drawn_face_by_face_only_under_the_shared_palette)
+{
+   int paletted, shared;
+   for (paletted = 0; paletted <= 1; paletted++)
+      for (shared = 0; shared <= 1; shared++) {
+         const int old = 1;   /* 6639574: no palette test, every complete cube drawn */
+         const int want = !paletted || shared;
+         CHECK_EQ_I(fxcf_palette_ok(paletted, shared), want);
+         if (paletted && !shared)
+            CHECK(old != want, "the case the guard changes: drawn black before");
+         else
+            CHECK(old == want, "every other case unchanged");
+      }
+}
+
 MUNIT_MAIN("ICD 0.1.94 RETROGL_CUBEMAP=face (fxcube.h)", {
    RUN(header_under_test);
    RUN(face_is_its_own_word_and_skip_stays_the_default);
@@ -629,4 +651,5 @@ MUNIT_MAIN("ICD 0.1.94 RETROGL_CUBEMAP=face (fxcube.h)", {
    RUN(the_faces_are_batched_only_when_the_order_of_triangles_cannot_matter);
    RUN(only_a_split_piece_under_equal_without_depth_writes_is_relaxed);
    RUN(the_cube_coordinates_go_where_the_vertex_emit_puts_the_cubes_unit);
+   RUN(a_paletted_cube_is_drawn_face_by_face_only_under_the_shared_palette);
 })

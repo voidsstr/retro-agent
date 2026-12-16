@@ -350,6 +350,20 @@ fxcf_single(unsigned int units, int unit)
    return unit >= 0 && unit <= 1 && (units & 0x3u) == (1u << unit);
 }
 
+/* Whether a face draw can show a cube whose faces are `paletted` (base format
+ * GL_COLOR_INDEX, GL_EXT_paletted_texture). Its hidden faces carry the
+ * indices, through the ordinary 2D path, but not the palette: glColorTableEXT
+ * on the cube target reaches the cube's own object only (fxddtex.c
+ * fxDDTexPalette), so with the shared palette off each face would be looked
+ * up in its own, empty table and drawn black. With GL_SHARED_TEXTURE_PALETTE_EXT
+ * on, the faces read the table every paletted 2D texture reads - the cube's
+ * own sampling too. Otherwise the draw is dropped and counted, as under skip. */
+static __inline int
+fxcf_palette_ok(int paletted, int shared_palette)
+{
+   return !paletted || shared_palette;
+}
+
 /* whether a blend factor reads the destination */
 static __inline int
 fxcf_factor_reads_dst(unsigned f)
