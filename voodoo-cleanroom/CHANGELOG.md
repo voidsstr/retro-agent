@@ -58,13 +58,37 @@ release that drops the switch. Design note, judgements and numbers:
 **Off-box evidence** (`vcr-kmd/evidence/tnlreuse_1216/`): under Wine, over a recording fake
 glide3x, the vertex stream sent to Glide is the same bits with reuse off, on and `doom3`, over
 22 steps on a Voodoo3-like board and 26 with DOOM 3's paths on a Napalm-like one; the ICD's
-totals equal the probe's expectation; and with reuse unset this build sends the identical stream
-as the 0.1.93 r10 release (`def82204`), with `RETROGL_DOT3=skip` too.
+totals equal the probe's expectation; and with reuse unset this build sends the identical VERTEX
+stream as the 0.1.93 r10 release (`def82204`), with `RETROGL_DOT3=skip` too. **Since the second
+review the recorder also hashes the effective Glide state each draw sees** (state calls, enables,
+texture sources by format and LOD, palettes and the fog table by content; the first runs hashed
+vertices only, so a stale state left by a dropped draw could not have shown): the state is the
+same bits too - reuse off/on/`doom3`, and this build or `b7ee55df` against r10 - except with
+`RETROGL_DOT3=skip`, where the palette differs from draw 1926 of 2095 to the end: r10 downloaded
+the DROPPED paletted normal map's palette during its setup, 0.1.94 does not; checked draw by
+draw, none of those 170 draws has a paletted texture source, and everything else is equal
+(`wine_state_*/`). On `.124`: look at the paletted surfaces drawn right after dropped bump passes
+in the `RETROGL_DOT3=skip` captures (impl note 12.3).
+
+- **Second review (2026-12-16).** (1) The guards of the audit fixes ran only where
+  `t_array_api.c` contained `tnlc_realloc(`, so taking the fix out again made them SKIP (31
+  passed, 46 skipped, 0 failed): they now ask the fork clone's git history
+  (`tests/python/icd_fork_history.py`), and the same revert FAILS (3 failed + 38 errors). (2) The
+  3dfx Control Panel holds the ICD's capability markers in 1536 bytes (panel 2.3.0, the published
+  one) and keeps none on an overflow: this branch alone needs 1395, but merged with the palette
+  and cube tracks 1561 - every gated choice would vanish from the panel. Land
+  `retro3dfx-094-compactfix` (1425 with both) or publish panel 2.4.x (8192, keeps what fit)
+  first; `tests/python/test_icd_caps_fit_panel.py` fails such a landing. If compactfix lands, the
+  `RETROGL_TNL_REUSE` bullet above and its tests describe an unlanded experiment: impl note 12.4
+  lists what to drop.
 
 **Tests:** `native/test_icd_tnlreuse.c` + `native/t_reuse_pin.h` + `native/retrogen_pin.h`,
 `python/test_icd_tnlreuse_source.py`, `python/test_icd_compact_real_mesa.py` (the compaction region
 of `t_array_api.c` run verbatim over a failing, quarantining allocator; 0.1.93's grows shown
-wrong on the same data), `python/test_icd_audit_reuse_source.py`, `python/test_icd_doom3_source.py`.
+wrong on the same data), `python/test_icd_audit_reuse_source.py`, `python/test_icd_doom3_source.py`,
+`python/test_icd_fork_history.py` (+ the helper `python/icd_fork_history.py`: the guards gated on
+the fork's history, a revert shown failing end to end), `python/test_icd_caps_fit_panel.py` (the
+capability table against the panel's list).
 
 ## 0.1.93 r10 — the two DOT3 defects of 0.1.93, fixed: the normal map sampled at its own coordinates, cube faces stored whole (2026-12-16)
 

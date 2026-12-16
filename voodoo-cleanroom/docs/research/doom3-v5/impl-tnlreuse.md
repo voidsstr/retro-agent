@@ -286,7 +286,8 @@ the fork's files.
    derives Glide state from the current GL state per dirty bit; the clear, bitmap and pixel
    paths call it themselves). Exactness: with reuse unset, this build and the r10 release send
    the identical vertex stream under Wine with `RETROGL_DOT3=skip`, including the passes drawn
-   right after the dropped ones. The panel's DOT3 and cube-map help no longer say a dropped draw
+   right after the dropped ones. (That run hashed vertices only; the effective Glide state was
+   compared later - section 13.3: equal but for a palette no later draw samples.) The panel's DOT3 and cube-map help no longer say a dropped draw
    costs "no CPU time". Not done: dropping at dispatch (section 11).
 4. **The gather's copy called `_mesa_memcpy` per vertex per array.** **Fixed:** 4/8/12/16-byte
    elements are copied by constant-size `__builtin_memcpy` (the release codegen for 16 bytes is
@@ -311,8 +312,8 @@ one fails `test_icd_compact_real_mesa.py` and/or `test_icd_audit_reuse_source.py
   off / `1` / `doom3` (out of scope: off), and 26 DOOM 3 steps off / `doom3`; the totals equal
   the probe's (Voodoo3: 48 keyed, 18 reused, 4,152 vertices not transformed again, 30
   transformed, 2 client; DOOM 3: 59 keyed, 24 reused, 5,132 vertices, 34 transformed, 1 dropped,
-  2 client); DOOM 3's paths taken alike off and on; and with reuse unset the stream of the r10
-  release, also under `RETROGL_DOT3=skip`.
+  2 client); DOOM 3's paths taken alike off and on; and with reuse unset the vertex stream of
+  the r10 release, also under `RETROGL_DOT3=skip` (vertices only; the state: section 13.3).
 - **Tests:** `native/test_icd_tnlreuse.c` (15), `python/test_icd_tnlreuse_source.py` (13),
   `python/test_icd_compact_real_mesa.py` (40 checks), `python/test_icd_audit_reuse_source.py` (7),
   `python/test_icd_doom3_source.py` (the switch checks gated on the parser header, two history
@@ -444,7 +445,8 @@ must land whatever is decided about reuse. They now exist twice:
   warnings. Under Wine (`vcr-kmd/evidence/tnlreuse_1216/wine_compactfix_b7ee55df/`) all 122 STEP
   lines agree, i.e. **the same vertex stream as the r10 release** on the Voodoo3 steps, on DOOM 3's
   paths and with `RETROGL_DOT3=skip`; the runner's verdict says FAILED only on the `tnl reuse` log
-  lines a build without the switch cannot write.
+  lines a build without the switch cannot write (since section 13.3 the runner tells such a build
+  from its image and does not ask for them; the state comparison is there too).
 - The retro-agent tests run on either branch: `test_icd_compact_real_mesa.py` reads from the region
   how many arguments its draws pass (8 with the reuse key, 5 without) and widens the 5 with a shim
   (`test_the_draw_arity_follows_the_tree`); on the compactfix tree the harness passes all 41, the
@@ -468,7 +470,9 @@ demo1 usecache`, one clean `safe-reboot.py` boot, every cell in it).
      downloads or stamps its normal map), the same `doom3 totals` (about 917,000 `dropped by
      RETROGL_DOT3=skip`), the same captures (`d3shots_093.py`, frames 300/900/1500, by eye). A
      difference after a dropped pass would be state the drop left pending that was never set up:
-     report the frame.
+     report the frame. Look hardest at the PALETTED surfaces (bump passes on paletted normal
+     maps) drawn right after a dropped one: the card's palette is the one place the Wine state
+     comparison found a difference (section 13.3 - a palette no draw sampled there).
    - bump ON (`image_useNormalCompression 1`), 640x480: the same fps (r10: 11.6) and captures.
    - `tnl compact totals` in `%.0f` numbers matching the earlier logs to drift (~206 M indices).
    - Quake II demo1 and Quake III four, 1024x768x32: neutral (immediate mode and locked arrays
@@ -481,8 +485,33 @@ demo1 usecache`, one clean `safe-reboot.py` boot, every cell in it).
    `[COUNTS DISAGREE]`). Leave the value set for a Quake III run: its log must say `off (this
    process is not in RETROGL_EMULATE's scope)`. No new fps A/B is needed.
 
-### 12.4 Landing with the other 0.1.94 tracks (overlaps found by reading their branches)
+### 12.4 Landing with the other 0.1.94 tracks (rewritten after the second review, section 13)
 
+- **The 3dfx Control Panel's marker list - read this before merging three ICD tracks.** The
+  panel collects an ICD's capability markers (fork `fxcaps.h`) into `CTL_CAPS_MAX` bytes
+  (`scripts/3dfx/3dfxctl/ctl_logic.h`). Panel 2.3.0 - the one on the share (md5 `77d483b4`), so
+  the one `.124` gets - holds **1536** and keeps **no** marker when they do not all fit: every
+  gated choice then disappears from the panel without a word, `RETROGL_DOT3=skip` (step 1 of
+  12.3) among them. Bytes the list needs, measured with the panel's own `ctl_caps_collect`:
+
+  | ICD table | markers | bytes | panel 2.3.0 (1536) |
+  |---|---|---|---|
+  | 0.1.93 r10 = `retro3dfx-094-compactfix` | 38 | 1259 | fits |
+  | `retro3dfx-094-cube` `21ecaae` | 39 | 1292 | fits |
+  | `retro3dfx-094-palette` `c1395e9` | 42 | 1392 | fits |
+  | `retro3dfx-094-reuse` `6caafb4` | 42 | 1395 | fits |
+  | compactfix + palette + cube | 43 | 1425 | fits (111 free) |
+  | **reuse + palette + cube** | **47** | **1561** | **OVERFLOWS: the panel offers no gated choice** |
+
+  Panel 2.4.0+ (branch `worktree-panel24`: `CTL_CAPS_MAX` 8192; an overflow keeps what fit and is
+  reported in the log, `/report` and the row) takes all of them, but it is not published. So:
+  **land `retro3dfx-094-compactfix`**, or publish panel 2.4.x before an ICD carrying reuse +
+  palette + cube reaches a box. The four `RETROGL_TNL_REUSE` markers stay on the reuse branch:
+  panel 2.4.x's `RETROGL_TNL_REUSE` row gates on `=doom3` and `=1` (`fork_source_support.py`
+  `PENDING_MARKERS`). `tests/python/test_icd_caps_fit_panel.py` compiles the TRUE collector of
+  the checkout's panel over the TRUE table of the clone's checkout - at a landing, the merged
+  table - and fails when it does not fit with 64 bytes free: merged reuse + palette + cube fails it
+  against panel 2.3.0 and passes against panel 2.4.x (checked).
 - **Palette track** (`retro3dfx-094-palette` `c1395e9`) fixes two of the same things: the
   `fxd3PaletteForDraw` realloc (`fxd3pal.h` `fxd3p_col_grow`, a new block before the old one is
   freed) and the `caps:` line cut at 1 KB (`fxapi.c`). Both hunks conflict textually with this
@@ -490,12 +519,143 @@ demo1 usecache`, one clean `safe-reboot.py` boot, every cell in it).
   `test_the_dot3_per_vertex_array_keeps_no_freed_pointer` accepts that version (no `_mesa_realloc`
   left in `fxd3PaletteForDraw`) and still fails r10's; `test_every_capability_marker_reaches_the_log`
   checks the loop's shape, which both versions have.
-- **Cube track** (`retro3dfx-094-cube` `6639574`) edits the same `FXD3S_SKIP` block of
-  `fxRunPipeline`, which this branch moved before `fxSetupFXUnits`: keep the block where this branch
-  put it and carry the cube track's two new `d3why` counters (`FXD3_WHY_CF_NOTREADY`,
-  `FXD3_WHY_CF_SOFT`) into it. The cube track's own `FXD3S_CUBE && !cfRasterOK` drop must STAY
-  after `fxDDChooseRenderState` (it reads `cfRasterOK`, which that function sets).
-  `test_icd_doom3_source.py`: take this branch's `test_a_dropped_draw_never_reaches_tnl` (the
-  cube worktree still has master's "state must be consumed first" line, which fails once the skip
-  moves).
+- **Cube track** (`retro3dfx-094-cube`, now `21ecaae`; the first version of this note read
+  `6639574`) edits the same `FXD3S_SKIP` block of `fxRunPipeline`, which this branch moved before
+  `fxSetupFXUnits`. Keep the block where this branch put it (the state left pending) and carry
+  **all three** of the cube track's new `d3why` reasons into it, before the final `else`:
+  `FXD3_WHY_CF_NOTREADY` -> `fxcf_notready++`, `FXD3_WHY_CF_SOFT` -> `fxcf_soft++`,
+  `FXD3_WHY_CF_PALETTE` -> `fxcf_paletted++` (a paletted-cube drop left to the `else` would count
+  as `fxcm_skipped`, so the totals' "cube draw(s) dropped" would be wrong and `fxcf_paletted`
+  would read 0). The cube track's own `FXD3S_CUBE && !cfRasterOK` drop must STAY after
+  `fxDDChooseRenderState` (it reads `cfRasterOK`, which that function sets). Its
+  `fxd3_resetup` (in `fxCheckIsInHardware`) raises `FX_NEW_TEXTURING` when `d3state` changes;
+  with the early return that bit stays pending with the others until the next drawn draw, which
+  is what the reorder relies on. `test_icd_doom3_source.py`: take this branch's
+  `test_a_dropped_draw_never_reaches_tnl` (the cube worktree still has master's "state must be
+  consumed first" line, which fails once the skip moves); `test_a_dropped_draw_is_dropped_before_its_units_are_set_up`
+  (`test_icd_audit_reuse_source.py`) accepts the extra counters.
+- **How the fork lands matters to the tests now** (section 13.2): the guards of the audit fixes
+  and of the switch run on a clone whose HISTORY holds their commits (`6caafb4` / `56d102b`;
+  `08ba675`) or a commit carrying one of their subject lines. A fast-forward, a merge, a
+  cherry-pick or a rebase keeps that; a squash with a NEW message does not - then add the landed
+  commit to `tests/python/icd_fork_history.py` (`AUDIT_FIXES` / `REUSE`, `commits`) in the same
+  change, or the guards skip loudly on the landed clone.
+- **If `retro3dfx-094-compactfix` lands** (the switch dropped), this retro-agent branch carries
+  material about code no shipped DLL has. Drop it, or keep it explicitly as the record of an
+  unlanded experiment:
+  - tests that describe the switch: `tests/native/test_icd_tnlreuse.c`, `tests/native/t_reuse_pin.h`,
+    `tests/native/retrogen_pin.h` (they test pinned copies and keep passing), and
+    `tests/python/test_icd_tnlreuse_source.py` (skips loudly on a compactfix clone, its message
+    says "an unlanded experiment"); `test_icd_doom3_source.py`'s `OTHER_PARSERS` /
+    `OTHER_CHANGES` entry for `RETROGL_TNL_REUSE` (dormant there); `icd_fork_history.py`'s `REUSE`
+    and the reuse cases of `test_icd_fork_history.py` (they read the fork's history and skip
+    loudly when the branch's commits are gone);
+  - prose: the `RETROGL_TNL_REUSE` bullet of CHANGELOG 0.1.94, README 15.2's 0.1.94 paragraph,
+    the tests/README rows - rewrite them to "0.1.94 = the audit fixes; `RETROGL_TNL_REUSE` was an
+    experiment that measured no gain (branch `retro3dfx-094-reuse`, not shipped)";
+  - the panel track: its `RETROGL_TNL_REUSE` row and the two `PENDING_MARKERS` lines (no shipped
+    ICD would declare them, so the row would never be offered);
+  - KEEP the tools (`tnlreuse_probe.c`, `tnlreuse_wine.sh`, `glide3rec_gen.py` drive any ICD; on
+    a build without the switch only the reuse-log checks fail, as in `wine_compactfix_b7ee55df`),
+    the evidence folders (`tnlreuse_1216/`, `perf_1216/tnlreuse/`; `test_icd_caps_fit_panel.py`
+    reads two of their DLLs), the audit-fix tests and `test_icd_caps_fit_panel.py`.
 - **Glide tracks**: no overlap (ICD only).
+
+## 13. Second review (2026-12-16, evening, off-box): four issues, what was done
+
+### 13.1 The 3dfx Control Panel's marker list (major)
+
+The four `RETROGL_TNL_REUSE` capability markers grow the ICD's table from 1259 to 1395 bytes; panel
+2.3.0 (the published one) holds 1536 and keeps none on an overflow, and merged with the palette
+(+4) and cube (+1) tracks the table needs 1561. Verified with the panel's own `ctl_caps_collect`
+over tables compiled from each branch's `fxcaps.h` (numbers in 12.4) and over the three committed
+DLLs (r10 `def82204` 38 markers / 1259 bytes, `dfce8fe3` 42 / 1395, `b7ee55df` 38 / 1259: each image
+carries exactly its commit's table). What was done:
+
+- the panel side is the panel track's, and it is done there: panel 2.4.0+ (`worktree-panel24`)
+  holds 8192 bytes, keeps what fit and reports an overflow (its audit finding 4); its collector
+  takes the 47-marker union (checked). Not duplicated here (it would conflict), not published
+  (the lead's call);
+- the markers stay on `retro3dfx-094-reuse`: panel 2.4.x has a `RETROGL_TNL_REUSE` row gated on
+  `=doom3` and `=1`, and the convention is one marker per value plus the default;
+- `tests/python/test_icd_caps_fit_panel.py` ties the two: the TRUE collector (this checkout's
+  `ctl_logic.h`) over the TRUE table (the clone's `fxcaps.h`, compiled and laid out as whole
+  strings) must collect every entry and leave 64 bytes free. At a landing the clone holds the
+  merged table, so merging reuse + palette + cube without panel 2.4.x FAILS it (checked with the
+  union swapped into a scratch clone: fails against panel 2.3.0, passes against 2.4.x); it also
+  checks the committed DLLs carry exactly their tables, and that the check fails one byte over its
+  budget;
+- 12.4 now says it first, with the table and the rule: land compactfix, or publish panel 2.4.x
+  before the union reaches a box.
+
+### 13.2 The audit-fix guards skipped when the fix was removed (major)
+
+Reproduced exactly: with `tnlc_realloc` taken out of `6caafb4` (the four grows back on
+`_mesa_realloc`), `test_icd_audit_reuse_source`, `test_icd_compact_real_mesa`,
+`test_icd_tnlreuse_source` and `test_icd_doom3_source` gave **31 passed, 46 skipped, 0 failed** -
+the gate was the fix itself (`tnlc_realloc(` in the file). Now every guard asks the clone's git
+HISTORY (`tests/python/icd_fork_history.py`): HEAD descends from `6caafb4` / `56d102b` (`08ba675`
+for the switch), or a commit in its history carries one of their subject lines (a cherry-pick, a
+rebase, git's squash message). A content probe can only make a check run, never skip it. A clone
+whose history cannot be read skips loudly and says so.
+
+| tree (scratch clone) | old gates | new gates |
+|---|---|---|
+| `6caafb4`, grows back on `_mesa_realloc` | 31 passed, 46 skipped | 3 failed, 38 errors, 37 passed, 0 skipped |
+| `56d102b` with r10's `t_array_api.c` | 17 passed, 60 skipped | 6 failed, 38 errors, 20 passed, 14 skipped (the reuse checks: no switch there) |
+| `56d102b` as committed | - | 80 passed, 14 skipped (reuse) |
+| `26d6ee5` (r10) | - | 33 passed, 61 skipped, all loudly |
+| `6caafb4` as committed (this worktree) | - | 94 passed |
+
+`tests/python/test_icd_fork_history.py` (16) pins it: the verdicts on the fork's real commits (r10
+before both changes; both fix branches after the fixes; only the reuse branch carries the switch -
+compactfix's message says "WITHOUT RETROGL_TNL_REUSE" and must not count); a merge, a cherry-pick
+(not a descendant) and git's squash message keep the verdict; a landing with a NEW message is not
+recognised (the documented limit: add its commit to the change); a revert on top of the fix is
+still "after"; and END TO END in a throwaway `git clone --shared` (the shared clone is never
+touched): a tree at `56d102b` with r10's `t_array_api.c` FAILS the audit guards, a tree at `6caafb4`
+without `t_reuse.h` FAILS the reuse guards, r10 and compactfix skip loudly where they should.
+Three of its tests fail against the old gates (checked). `test_icd_compact_real_mesa.py` gained a
+by-name check (`test_the_clone_still_has_the_fix`) so a lost fix is a named failure, not only a
+fixture error.
+
+### 13.3 The Wine evidence covered vertices only (minor)
+
+`tools/glide3rec_gen.py` now keeps a SECOND hash: the effective Glide state each draw sees - the
+last arguments of every state call (per TMU where the call takes one), grEnable/grDisable per
+mode, each texture source by format and LODs (not its address: one texture fewer moves the
+others), the two palettes and the fog table by content - folded in before every draw;
+`stubrec_state` hands it over, `GLIDE3REC_DUMP` writes every draw's state as a line
+(`glide3rec_ids.txt` names the ids). The vertex hash is unchanged, so the older STEP lines stay
+comparable. The probe prints `state=<hash> draws=<n>` on each STEP line when the recorder has it.
+`tools/tnlreuse_wine.sh` compares vertices and state; the one allowed difference is checked draw
+by draw: with `RETROGL_DOT3=skip` against the reference, everything but the palettes must be equal
+at every draw, and a palette may differ only at a draw none of whose texture sources is paletted
+(P_8, P_8_6666, AP_88) - a palette no draw samples. (Negative checks of that comparison on the real
+dumps: a changed colour combine at one draw, and a paletted source at a draw where the palettes
+differ, are both refused.) A build that does not read `RETROGL_TNL_REUSE` (told from its image)
+is no longer failed for the reuse log lines it cannot write.
+
+Results (`vcr-kmd/evidence/tnlreuse_1216/wine_state_dfce8fe3/`, `wine_state_compactfix_b7ee55df/`,
+both against r10 `def82204`): both exit 0. Of 122 STEP comparisons each, 119 are identical in
+vertices AND state; reuse off / `1` / `doom3` are identical in both (reuse build), and a build
+without the switch has identical "on" arms (compactfix). The other three - steps 24-26 of the
+`RETROGL_DOT3=skip` run against r10 - are identical in vertices and differ in the palette alone:
+from draw 1926 of 2095 to the end (170 draws) r10 has the DROPPED paletted normal map's palette in
+the card (it set that draw up before dropping it), 0.1.94 does not; none of those draws has a
+paletted texture source, and every other state entry is equal at all 2095 draws. That agrees
+with the reviewer's reading of the code - every paletted texture downloads its own palette at
+setup (`fxSetupSingleTMU_NoLock` / `fxSetupDoubleTMU_NoLock`), so a palette left by a dropped
+draw is never sampled, and fewer downloads is the intended effect - and holds draw by draw for
+this probe; it is not a proof for every frame DOOM 3 draws (the captures in 12.3 are). The per-draw dumps of that pair
+are kept (`wine_state_compactfix_b7ee55df/*.dump.gz`).
+
+The reviewer's independent state recorder found the same: the palette only, from the same draw.
+
+### 13.4 Section 12.4 was stale (minor)
+
+Rewritten: the cube track is `21ecaae` and its skip block counts three new reasons
+(`FXD3_WHY_CF_NOTREADY`, `FXD3_WHY_CF_SOFT`, `FXD3_WHY_CF_PALETTE`), all to be carried into the
+moved block; the panel overflow and the landing rule come first; what the retro-agent side drops
+or keeps if compactfix lands; how the fork must land for the history-gated tests.
+

@@ -1,9 +1,45 @@
-# ICD 0.1.94 `RETROGL_TNL_REUSE`: the same vertex stream to the card, off and on (off-box, 2026-12-16)
+# ICD 0.1.94 `RETROGL_TNL_REUSE`: the same vertex stream - and Glide state - to the card, off and on (off-box, 2026-12-16)
 
 Off-box evidence for transformed-vertex reuse across passes (clean-room lane; fork
 `retro3dfx-094-reuse` `573ce02`; design: `voodoo-cleanroom/docs/research/doom3-v5/impl-tnlreuse.md`).
 **No hardware was involved** - nothing here says anything about speed or the V5 6000. The
 hardware A/B of the switch (build `79ebc029`, no measurable gain) is `../perf_1216/tnlreuse/`.
+
+## The Glide state too (second review, 2026-12-16 evening): `wine_state_*/`
+
+**The runs further down (`wine_dfce8fe3/`, `wine_compactfix_b7ee55df/`) hashed only the VERTICES
+the ICD sends.** Every state call reached a no-op in the recorder, so a stale state left by a
+dropped draw - the thing 0.1.94's other change (a dropped DOT3/cube draw returns before
+`fxSetupFXUnits`) could break - could not have shown there; their "identical stream" means the
+identical vertex stream. The recorder (`tools/glide3rec_gen.py`) now keeps a SECOND hash, of the
+effective Glide state each draw sees: the last arguments of every state call (per TMU where the
+call takes a TMU), `grEnable`/`grDisable` per mode, each texture source by format and LODs (not by
+its address), the two palettes and the fog table by content - folded in before every draw - and
+writes every draw's state to `<arm>.dump`. The probe prints it on each STEP line
+(`state=<hash> draws=<n>`); `tools/tnlreuse_wine.sh` compares vertices and state.
+
+Both 0.1.94 builds against the 0.1.93 r10 release (`def82204`), the same nine runs as before:
+
+- **`wine_state_compactfix_b7ee55df/` (exit 0):** of 122 STEP comparisons, 119 are identical in
+  vertices AND state; the other three - steps 24-26 of the `RETROGL_DOT3=skip` run, the passes
+  after the dropped ones - are identical in vertices and differ in the state in ONE place, the
+  palette: from draw 1926 of 2095 to the end (170 draws) r10 has the DROPPED paletted normal map's
+  palette in the card (it set that draw up before dropping it) and 0.1.94 does not. Checked draw
+  by draw on the dumps: every other state entry is equal at all 2095 draws, and none of those 170
+  draws has a paletted texture source (no TMU's `grTexSource` is P_8, P_8_6666 or AP_88) - the
+  palette is one no draw samples. (The comparison itself was checked on these dumps: a changed
+  colour combine at one draw, and a paletted source where the palettes differ, are both refused.)
+  The build does not read `RETROGL_TNL_REUSE` (told from its image), so its "on" arms are its off
+  path - identical, as they must be. `d3skip.dump.gz`, `rd3skip.dump.gz` and `glide3rec_ids.txt`
+  are the per-draw states behind the palette check.
+- **`wine_state_dfce8fe3/` (exit 0):** the same against r10 (119 identical, the same three
+  palette-only steps, the same 170 draws), and reuse off / `1` / `doom3` identical in vertices AND
+  state on both boards; the reuse totals as the probe expects (48 keyed / 18 reused on the
+  Voodoo3, 59 / 24 with 1 dropped on DOOM 3's paths).
+
+This matches the reviewer's own state recorder (the same first differing draw, the palette only).
+On `.124` the corresponding look is at the paletted surfaces drawn right after dropped bump passes
+in the `RETROGL_DOT3=skip` captures (impl note 12.3).
 
 ## The audit fixes WITHOUT the switch: `b7ee55df` (fork `retro3dfx-094-compactfix`, 2026-12-16)
 
@@ -19,7 +55,7 @@ identical to r10's (`def82204`; no `memcmp`); no SSE2 instruction; the same comp
 the r10 and reuse builds.
 
 **The check (`wine_compactfix_b7ee55df/results.txt`):** the same nine runs with r10 as the
-reference. **All 122 STEP lines agree**: the stream with reuse unset equals r10's on the Voodoo3
+reference. **All 122 STEP lines agree**: the VERTEX stream with reuse unset equals r10's on the Voodoo3
 (22 steps), on DOOM 3's paths (26) and with `RETROGL_DOT3=skip` (26, the passes drawn after the
 dropped ones); DOOM 3's paths were taken (2 DOT3 palette draws, 1 per-vertex, 1 cube dropped, 2
 two-sided stencil walks; skip: 2 DOT3 draws dropped). The runner's verdict reads FAILED only on
@@ -55,11 +91,12 @@ probe with reuse unset (the third argument, the reference DLL).
 - **DOOM 3's paths were taken**, the same with reuse off and on: 2 DOT3 palette draws, 1
   per-vertex-only, 1 cube draw dropped, 2 two-sided stencil walks, 0 to software; with
   `RETROGL_DOT3=skip` the 2 DOT3 draws are dropped instead.
-- **This build with reuse unset sends the identical stream as the r10 release** - on the
-  Voodoo3 (22 steps), on DOOM 3's paths (26) and with `RETROGL_DOT3=skip` (26). The skip run is
-  the check for 0.1.94's other change: a dropped DOT3/cube draw now returns before its texture
-  units are set up, leaving the state to the next drawn pass, and the passes drawn right after
-  the dropped ones (steps 23-25) are the same bits as r10's.
+- **This build with reuse unset sends the identical VERTEX stream as the r10 release** - on the
+  Voodoo3 (22 steps), on DOOM 3's paths (26) and with `RETROGL_DOT3=skip` (26). The skip run was
+  meant as the check for 0.1.94's other change (a dropped DOT3/cube draw returns before its
+  texture units are set up, leaving the state to the next drawn pass), but this recorder hashed
+  vertices only, so it could not see a stale state: the state check is the section at the top
+  (equal but for a palette no later draw samples).
 
 Files: `wine_dfce8fe3/` - `results.txt`, and per arm the probe's output (`*.out`) and the ICD's
 `C:\retrogl.log` (`*.icdlog`); arms `v3off v3on v3d3 d3off d3on d3skip` (this build) and `rv3off
@@ -114,5 +151,6 @@ the same hash, vertex and call counts as this build with the switch off, and wit
 - `results_mutant_nogen_abafe233.txt` - the deliberately broken build's verdict.
 - `probe_r8_d72360b1.txt` - the probe's output on the 0.1.93 r8 release (no switch).
 
-Rerun: `bash voodoo-cleanroom/tools/tnlreuse_wine.sh <icd.dll> [outdir]` (exit 0 = same stream
-and the expected counts).
+Rerun: `bash voodoo-cleanroom/tools/tnlreuse_wine.sh <icd.dll> [outdir] [reference.dll]` (exit 0 =
+same vertex stream and Glide state, the expected counts; since the second review the runner also
+writes the per-draw state dumps and compares the state).

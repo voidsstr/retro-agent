@@ -1,0 +1,42 @@
+1 grTexCombine
+2 grTexClampMode
+3 grTexFilterMode
+4 grTexMipMapMode
+5 grTexLodBiasValue
+6 grTexColorCombineExt
+7 grTexAlphaCombineExt
+8 grConstantColorValueExt
+9 grAlphaBlendFunction
+10 grAlphaCombine
+11 grAlphaTestFunction
+12 grAlphaTestReferenceValue
+13 grClipWindow
+14 grColorCombine
+15 grColorMask
+16 grConstantColorValue
+17 grCoordinateSpace
+18 grCullMode
+19 grDepthBiasLevel
+20 grDepthBufferFunction
+21 grDepthBufferMode
+22 grDepthMask
+23 grDitherMode
+24 grFogColorValue
+25 grFogMode
+26 grRenderBuffer
+27 grLfbWriteColorFormat
+28 grTexNCCTable
+29 grStencilFuncExt
+30 grStencilMaskExt
+31 grStencilOpExt
+32 grLfbConstantStencilExt
+33 grColorMaskExt
+34 grAlphaBlendFunctionExt
+35 grTBufferWriteMaskExt
+36 grColorCombineExt
+37 grAlphaCombineExt
+38 grTexSource
+39 grFogTable
+800 grEnable/grDisable (key = mode)
+902 palette GR_TEXTABLE_PALETTE (content hash)
+903 palette GR_TEXTABLE_PALETTE_6666_EXT (content hash)

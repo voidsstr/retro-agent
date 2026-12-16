@@ -21,9 +21,12 @@
  * same transform twice) drawn twice.
  *
  * After each step it prints the recorder's running hash of every vertex the
- * ICD sent to Glide (the bytes the vertex layout enables):
+ * ICD sent to Glide (the bytes the vertex layout enables) and - when the
+ * recorder has it (stubrec_state, 2026-12-16) - its running hash of the
+ * effective Glide state each draw saw (state calls, enables, texture sources by
+ * format and LOD, palettes and the fog table by content):
  *
- *   STEP <n> <name> hash=<16 hex> verts=<n> calls=<n>
+ *   STEP <n> <name> hash=<16 hex> verts=<n> calls=<n> [state=<16 hex> draws=<n>]
  *
  * Run once with RETROGL_TNL_REUSE unset and once with it on: every line must
  * be the same (tools/tnlreuse_wine.sh). The expected reuse counts are in the
@@ -113,6 +116,7 @@ typedef HGLRC (WINAPI *PFN_CREATE)(HDC);
 typedef BOOL (WINAPI *PFN_MAKECUR)(HDC, HGLRC);
 typedef BOOL (WINAPI *PFN_DELETE)(HGLRC);
 typedef void (__cdecl *PFN_REPORT)(unsigned long long *, unsigned long *, unsigned long *);
+typedef void (__cdecl *PFN_STATE)(unsigned long long *, unsigned long *);
 
 #define GLF(ret, name, args) typedef ret (WINAPI *PFN_##name) args; static PFN_##name p_##name;
 GLF(void, glViewport, (int, int, int, int))
@@ -168,6 +172,7 @@ GLF(void, glColorMask, (unsigned char, unsigned char, unsigned char, unsigned ch
 
 static HMODULE icd;
 static PFN_REPORT report;
+static PFN_STATE report_state;      /* NULL: an older recorder, vertices only */
 static int failed;
 
 /* what the switch-on run's totals line must say: each step adds the draws it
@@ -306,7 +311,14 @@ static void step(const char *name)
    unsigned long nv, nc;
    p_glFinish();
    report(&h, &nv, &nc);
-   printf("STEP %02d %-22s hash=%016llx verts=%lu calls=%lu\n", ++stepno, name, h, nv, nc);
+   printf("STEP %02d %-22s hash=%016llx verts=%lu calls=%lu", ++stepno, name, h, nv, nc);
+   if (report_state) {
+      unsigned long long sh;
+      unsigned long nd;
+      report_state(&sh, &nd);
+      printf(" state=%016llx draws=%lu", sh, nd);
+   }
+   printf("\n");
    fflush(stdout);
 }
 
@@ -449,6 +461,7 @@ int main(int argc, char **argv)
    }
    rec = GetModuleHandleA("glide3x.dll");
    report = rec ? (PFN_REPORT) GetProcAddress(rec, "stubrec_report") : NULL;
+   report_state = rec ? (PFN_STATE) GetProcAddress(rec, "stubrec_state") : NULL;
    if (!report) {
       printf("RESULT {\"error\":\"the recording glide3x.dll is not the one loaded\"}\n");
       return 1;
