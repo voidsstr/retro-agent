@@ -41,8 +41,9 @@ ICD opens the smallest Glide resolution the client fits, at the refresh the driv
 for the CLIENT's size - for any other size, a mode the gate never checked) unless
 --no-switch-expected; Diag\\SliAA armed, or Diag\\SliAALive set (multi-chip AA and
 glprobe's read-back in every test is the cfg-3 freeze recipe); and a RISKY_ENV setting
-- the AA LFB-read opt-in, FX_GLIDE_A0_READ_ABORT, an AA configuration or sample count, a
-clock override - in --env, or in a Glide registry key (hwcGetenv reads the registry
+- the AA LFB-read opt-in, FX_GLIDE_A0_READ_ABORT, an AA configuration, sample count or
+path, a chip-count, clock or memory-timing override - in --env, or in a Glide registry
+key (hwcGetenv reads the registry
 when the environment lacks the name), without --allow-risky-env NAME. A Glide registry
 key the agent cannot open ("Cannot open key: error N" - N is GetLastError garbage, 0 on
 .124) is ABSENT; one it cannot READ (no answer, another error) refuses the run. The batch
@@ -174,13 +175,26 @@ RISKY_ENV = {
     "SSTH3_SLI_AA_CONFIGURATION": "an anti-aliasing configuration (1, 3, 4, 6, 7 or 8 - cfg 1 froze "
                                   ".124 on two kernels); 0, 2 and 5 are not AA",
     "FX_GLIDE_AA_SAMPLE": "forces an anti-aliasing sample count",
+    "FX_GLIDE_FORCE_OLD_AA": "forces 3dfx's old anti-aliasing path (gpci.c forceOldAA)",
+    "FX_GLIDE_NUM_CHIPS": "overrides the chip count the board is driven with (an SLI configuration "
+                          "the SLI/AA guards never saw)",
     "H3_MEM_CLOCK": "overrides the memory clock",
     "SSTH3_MEMCLOCK": "overrides the memory clock",
     "SSTH3_GRXCLOCK": "overrides the graphics clock",
+    # the memory timing and type the init code programs (cinit/h3cinit.c)
+    "SSTH3_DRAMINIT0": "overrides the memory timing (dramInit0)",
+    "SSTH3_DRAMINIT1": "overrides the memory timing (dramInit1)",
+    "SSTH3_SDRAM": "overrides the memory type",
+    "SSTH3_SGRAM_MODE": "overrides the SGRAM mode register",
+    "SSTH3_SGRAMMODE": "overrides the SGRAM mode register",
+    "SSTH3_SGRAM_222": "overrides the SGRAM timing",
+    "SSTH3_SGRAM_COLOR": "overrides the SGRAM colour register",
+    "SSTH3_SGRAM_MASK": "overrides the SGRAM mask register",
 }
 # the values of those that are NOT risky: the configurations without AA, no sample count
 SAFE_ENV_VALUES = {"SSTH3_SLI_AA_CONFIGURATION": frozenset(str(c) for c in gl.SAFE_CFGS),
                    "FX_GLIDE_AA_SAMPLE": frozenset({"0", "1"}),
+                   "FX_GLIDE_FORCE_OLD_AA": frozenset({"0"}),
                    "RETRO_GLIDE_AA_LFB_READ": frozenset({"0"})}
 # The batch PINS this one to 0 unless the run allows it (glidelab.exe does the same):
 # our Glide reads it with plain getenv and opts in only on "1" (fork glfb.c

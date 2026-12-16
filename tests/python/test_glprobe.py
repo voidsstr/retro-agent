@@ -1706,3 +1706,46 @@ def test_the_gate_checks_every_mode_the_context_may_open(monkeypatch, tmp_path, 
     out = {**DONE_RESULT, "mode_during": {"w": 640, "h": 480, "bpp": 32, "hz": 200}, "took_screen": True}
     rc, box, rec = go("halt", result=out)
     assert rc == 1 and rec["mode_check"]["verdict"] == "HALT" and "halt" in rec["result"]
+
+
+def _clone(name):
+    """a shared fork clone (voodoo-cleanroom/build/<name>) here or in the main checkout -
+    through git's common dir - or None"""
+    own = REPO / "voodoo-cleanroom" / "build" / name
+    if (own / ".git").exists():
+        return own
+    r = subprocess.run(["git", "-C", str(REPO), "rev-parse", "--path-format=absolute", "--git-common-dir"],
+                       capture_output=True, text=True)
+    cand = Path(r.stdout.strip()).parent / "voodoo-cleanroom" / "build" / name if r.returncode == 0 else None
+    return cand if cand and (cand / ".git").exists() else None
+
+
+def test_the_risky_and_refresh_names_are_what_the_stack_reads():
+    """every name the runner refuses, pins, removes or gates is one the code on the box
+    really reads - our Glide (fork 104fa84, the glide3x on .124) or the ICD (fork 26d6ee5):
+    a misspelt name would be a guard that guards nothing. Needs the shared clones; SKIPS,
+    loudly, without them"""
+    gr = runner()
+    glide, icd = _clone("retro3dfx-glide"), _clone("retro3dfx-gl")
+    if glide is None or icd is None:
+        pytest.skip("no shared fork clones (voodoo-cleanroom/build/retro3dfx-glide, -gl) - the names "
+                    "were NOT checked against the code that reads them")
+
+    def reads(clone, rev, path, name):
+        r = subprocess.run(["git", "-C", str(clone), "grep", "-c", "-F", f'"{name}"', rev, "--", path],
+                           capture_output=True, text=True)
+        if r.returncode not in (0, 1):
+            pytest.skip(f"{clone} has no {rev} - the names were NOT checked")
+        return r.returncode == 0
+    for name in sorted(gr.RISKY_ENV) + [gr.GLIDE_REFRESH]:
+        assert reads(glide, "104fa84", "glide3x/h5", name), name
+    for name in gr.REFRESH_ENV[1:]:
+        assert reads(icd, "26d6ee5", "src/mesa/drivers/glide/fxapi.c", name), name
+    # ... and the batch handles every one of them
+    a = args(gr)
+    bat = gr.launch_batch(a, gr.lab_args(a, "l", "r", None), "d").decode()
+    for name in set(gr.RISKY_ENV) | set(gr.REFRESH_ENV):
+        assert f'set "{name}=' in bat, name
+    for env in ("FX_GLIDE_NUM_CHIPS=2", "SSTH3_DRAMINIT0=0x0c17a9e9", "FX_GLIDE_FORCE_OLD_AA=1"):
+        assert "--allow-risky-env" in gr.arg_refusal(args(gr, "--env", env)), env
+    assert gr.arg_refusal(args(gr, "--env", "FX_GLIDE_FORCE_OLD_AA=0")) is None
