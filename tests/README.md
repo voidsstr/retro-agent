@@ -1006,3 +1006,15 @@ knowledge paths at tmp).
 | **the brain's client** - the SHARED MEMORY block framed as data, a dead or hung socket bounded (2 s socket, 1.5 s read-only fallback), the spool write never raises, `/forget` removes only that chat's own items | `python/test_knowledge_client.py` |
 | **host-duties / the status wall / chat_status see the service** - dead, stopped, stale or paused = DOWN; unreadable or starting = unknown, never down; answering worse = ok but degraded, never a fault | `python/test_host_duties.py`, `python/test_chat_status_knowledge.py`, `dashboard/tests/test_dashboard_collector.py` |
 | **the chat brain uses shared memory** - one turn record per prompt however it ends (ok, error, timeout, cancelled by `/stop`), holding only the MODEL's text and its tools with results, never the brain's notices; Claude gets refs through a `UserPromptSubmit` hook (only refs its conversation has not had; `/new` and a session change reset them), a local model a block before the prompt with a byte-identical system prompt (request N+1 begins with request N), `/btw` a block in its tool-less system prompt; web chats search as admin; `/remember` `/recall` `/forget` answered beside a running request (a web chat's processing file kept until the reply); the `knowledge_*` tools answer for the chat's key, never the model's arguments; the guard keeps a retro PC's chat off the store's files and the CLI; `/new` clears the local history even before a local model answered (the old `getattr(router, "history")` never matched); a dead or hung service gives a byte-identical answer and the turn waits in the spool; `brain.knowledge.json` holds counts, never text | `python/test_chat_brain_knowledge.py` |
+
+## README figures (`docs/readme/`)
+
+The top-level README's SVG figures are generated, never hand-drawn: short
+Python modules in `docs/readme/src/diagrams/` draw them through one kit,
+`docs/readme/src/svgkit.py`, and `docs/readme/src/build.py` writes the SVGs and
+each chart's markdown table twin into README.md (`build.py --check` exits 1 when
+anything committed is stale). Rules and tokens: `docs/readme/src/STYLE.md`.
+
+| Promise | Test |
+|-----|------|
+| **what is committed is what the source builds** (`build.py --check`), every SVG is a plain picture (role="img" + title/desc; no script, foreignObject, image, external href or url(http...)), the header badge is an original drawing in outlines with its provenance (never a vendor's logo artwork), the README carries the 3dfx trademark notice once it shows a figure, every chart has a `readme:gen` table twin, and the kit refuses a label that does not fit, overlapping boxes, a mark outside its axis, a series addressed by position instead of by driver stack, or brand red as a data colour (2026-12-16) | `python/test_readme_figures.py` |
