@@ -1749,3 +1749,26 @@ def test_the_risky_and_refresh_names_are_what_the_stack_reads():
     for env in ("FX_GLIDE_NUM_CHIPS=2", "SSTH3_DRAMINIT0=0x0c17a9e9", "FX_GLIDE_FORCE_OLD_AA=1"):
         assert "--allow-risky-env" in gr.arg_refusal(args(gr, "--env", env)), env
     assert gr.arg_refusal(args(gr, "--env", "FX_GLIDE_FORCE_OLD_AA=0")) is None
+
+
+def test_skip_tests_is_the_default_run_without_some():
+    """--skip-tests A,B runs glprobe.h's default run without A and B (masks at --bpp 16,
+    where our ICD draws it in software): glprobe gets the list as its --tests, but a test of
+    that run that SKIPS is not a named test that did not run. And no --tests list may be
+    longer than glprobe.c's list_buf, which would cut it off mid-name"""
+    gr = runner()
+    a = args(gr, "--skip-tests", "masks", "--full", "--bpp", "16")
+    assert gr.arg_refusal(a) is None
+    la = gr.lab_args(a, "l", "r", None)
+    got = la[la.index("--tests") + 1].split(",")
+    rows = table_rows()
+    assert got == [n for n, _, f in rows if "GP_DEFAULT" in f and n != "masks"]
+    assert "stencil2_ext_order" not in got and "masks" not in got
+    res = {**DONE_RESULT, "tests": [{"name": "stencil", "status": "skip"}, {"name": "flat", "status": "pass"}]}
+    assert gr.named_not_run(a, res) == [] and gr.exit_code(a, res) == 0
+    assert gr.arg_refusal(args(gr, "--skip-tests", "masks", "--tests", "clear"))
+    assert gr.arg_refusal(args(gr, "--skip-tests", "stencil2_ext_order"))          # not in the run
+    assert gr.arg_refusal(args(gr, "--skip-tests", "masks&calc"))
+    assert "list_buf" in gr.arg_refusal(args(gr, "--tests", "a" * 1024))
+    assert re.search(r"char list_buf\[%d\]" % (gr.TESTS_MAX + 1), _src("glprobe.c"))
+    assert gr.table_rows() == rows

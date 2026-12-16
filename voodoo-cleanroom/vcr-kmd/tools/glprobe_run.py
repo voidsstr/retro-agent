@@ -8,6 +8,11 @@
     glprobe_run.py 192.168.1.124 render --dll retrogl.dll --dll-file out/opengl32_retail.dll
                                           (the game-local route: glprobe loads the DLL by name
                                            and uses ITS wgl* - how Quake II/III reach our ICD)
+    glprobe_run.py 192.168.1.124 render --full --res 640x480 --bpp 16 --skip-tests masks
+                                          (the default run without masks: our ICD draws it in
+                                           software at 16 bpp - run it alone, after)
+    glprobe_run.py 192.168.1.124 render --env RETROGL_EMULATE=all --expect dot3_ambient_spread=fail
+                                          (a known defect: exit 0 while it stays, 1 when it goes)
     glprobe_run.py 192.168.1.124 perf --tests perf_doom3 --frames 200 --env FX_GLIDE_SWAPINTERVAL=0
     glprobe_run.py 192.168.1.124 info
     glprobe_run.py 192.168.1.124 reap --pid 1234            (a glprobe STILL RUNNING after WM_CLOSE)
@@ -320,6 +325,18 @@ def arg_refusal(a):
                 + " (or --no-switch-expected for an ICD that renders in a window)")
     if a.tests and not NAMES.match(a.tests):
         return f"--tests {a.tests!r}: test names separated by commas (it rides in a batch line)"
+    if getattr(a, "skip_tests", None):
+        if a.tests:
+            return "--skip-tests with --tests: name the tests, or skip some of the default run - not both"
+        if not NAMES.match(a.skip_tests):
+            return f"--skip-tests {a.skip_tests!r}: test names separated by commas"
+        try:
+            default_minus(a)
+        except ValueError as e:
+            return str(e)
+    if len(",".join(test_list(a))) > TESTS_MAX:
+        return (f"--tests: {len(','.join(test_list(a)))} characters - glprobe.c reads at most "
+                f"{TESTS_MAX} (list_buf), the rest would be cut off mid-name")
     if a.hide_ext and not NAMES.match(a.hide_ext):
         return f"--hide-ext {a.hide_ext!r}: all, or extension names separated by commas"
     if a.bpp not in (16, 32):
@@ -369,6 +386,41 @@ def arg_refusal(a):
     return None
 
 
+def table_rows(path=None):
+    """[(name, area, flags)] of glprobe.h's GLPROBE_TESTS, in the table's (the default
+    run's) order"""
+    src = Path(path or HERE / "glprobe.h").read_text()
+    return [(n, ar, f.strip()) for n, ar, f in re.findall(r"X\((\w+),\s*(\w+),\s*([A-Z_| ]+),\s*\"", src)]
+
+
+# glprobe.c main copies --tests into `char list_buf[1024]`
+TESTS_MAX = 1023
+
+
+def test_list(a):
+    """the tests glprobe is told to run: --tests as given, or --skip-tests' default run
+    minus the names; [] = glprobe's own default run"""
+    if a.tests:
+        return [a.tests]
+    if getattr(a, "skip_tests", None):
+        return default_minus(a)
+    return []
+
+
+def default_minus(a):
+    """--skip-tests: the default run of the mode (glprobe.h's GP_DEFAULT rows for render,
+    GP_PERF for perf, in the table's order) without the tests named - passed to glprobe as
+    its --tests, but NOT "named" (a test of the default run that skips is not an error,
+    as in the default run). ValueError for a name that is not in that run"""
+    want = "GP_PERF" if a.mode == "perf" else "GP_DEFAULT"
+    run = [n for n, _, f in table_rows() if want in f]
+    skip = [n.strip() for n in a.skip_tests.split(",") if n.strip()]
+    for n in skip:
+        if n not in run:
+            raise ValueError(f"--skip-tests {n}: not in the default {a.mode} run (glprobe.h)")
+    return [n for n in run if n not in skip]
+
+
 def stage_list(a):
     """[(local path, name on the box)] of --dll-file and every --stage PATH[:NAME]"""
     out = []
@@ -414,8 +466,8 @@ def lab_args(a, log, result, dump):
         args.append("--full")
     if a.pfd:
         args += ["--pfd", a.pfd]
-    if a.tests:
-        args += ["--tests", a.tests]
+    if test_list(a):
+        args += ["--tests", ",".join(test_list(a))]
     if a.dll:
         args += ["--dll", a.dll]
     if a.hide_ext:
@@ -1249,6 +1301,9 @@ def build_parser():
     ap.add_argument("--bpp", type=int, default=32)
     ap.add_argument("--pfd", help="the pixel format asked for: C,D,A,S bits")
     ap.add_argument("--tests", default="")
+    ap.add_argument("--skip-tests", metavar="A,B",
+                    help="the default run WITHOUT these (glprobe.h's table, e.g. masks at --bpp 16, where "
+                         "our ICD draws it in software); a default test that skips is not an error")
     ap.add_argument("--hide-ext", help="all, or a,b: tests needing them must skip")
     ap.add_argument("--frames", type=int)
     ap.add_argument("--fill", type=int)
