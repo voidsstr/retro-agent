@@ -326,18 +326,16 @@ def test_the_switch_and_its_totals_are_logged():
 
 def test_every_capability_marker_reaches_the_log():
     """The caps table passed 1024 bytes in 0.1.93 and the logging loop stopped at
-    the first marker that did not fit - the tail was dropped without a word. A
-    marker that does not fit now starts the next "caps:" line."""
+    the first marker that did not fit - the tail was dropped without a word.
+    This track fixed it with a loop that started the next "caps:" line; the
+    auditfix group fixed the same defect with fxrlog.h rgl_log_list (the whole
+    table on ONE line, no buffer), which the 0.1.94 integration keeps
+    (test_icd_doom3_source.py RUNS it over the true table). Asserted here: the
+    caps line goes through rgl_log_list and no fixed-size caps buffer is left."""
     api = _code(_read("drivers/glide/fxapi.c"))
-    i = api.index("for (ci = 0; rgl_caps[ci]; ci++) {")
-    j, depth = api.index("{", i) + 1, 1
-    while depth:
-        depth += {"{": 1, "}": -1}.get(api[j], 0)
-        j += 1
-    loop = api[i:j]
-    assert "break;" not in loop, "a full buffer must flush a line, not stop the walk"
-    assert loop.index('rgl_log("caps: %s", caps);') < loop.index("memcpy(caps + used"), \
-        "the full line is logged before the marker that did not fit starts the next"
-    tail = api[j:j + 120]
-    assert re.match(r'\s*if \(used\)\s*rgl_log\("caps: %s", caps\);', tail), \
-        "the last line is logged after the walk"
+    body = _func_body(api, "fxMesaCreateContext")
+    assert 'rgl_log_list("caps: ", rgl_caps);' in body, "the caps line must go through rgl_log_list"
+    assert not re.search(r"\bchar\s+caps\s*\[", api), "a fixed-size caps buffer is back"
+    lst = _func_body(_code(_read("drivers/glide/fxrlog.h")), "rgl_log_list")
+    assert "break" not in lst and not re.search(r"char\s+\w+\s*\[", lst), \
+        "rgl_log_list must walk the whole list with no buffer"

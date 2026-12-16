@@ -339,15 +339,17 @@ def test_the_capability_markers_name_every_value():
 def test_the_caps_log_no_longer_drops_its_tail():
     """0.1.93's table outgrew its one 1 KB log line: the loop broke off and the
     tail (RETROGL_AA_LOD_BIAS -1.5 on, RETROGL_TNL_COMPACT) never reached
-    C:\\retrogl.log. The loop now flushes a line and starts the next."""
+    C:\\retrogl.log. This track fixed it with a loop that flushed a line and
+    started the next; the auditfix group fixed the same defect with fxrlog.h
+    rgl_log_list (the whole table on ONE line, no buffer), and the 0.1.94
+    integration keeps that one (test_icd_doom3_source.py RUNS it over the true
+    table). Asserted here: the caps line goes through rgl_log_list and no
+    fixed-size caps buffer is left (0.1.93's char caps[1024] fails this)."""
     api = _strip_comments(_read("fxapi.c"))
-    loop = api[api.index("for (ci = 0; rgl_caps[ci]; ci++)"):]
-    loop = loop[:loop.index('rgl_log("caps: %s", caps);', loop.index("used = 0;")) + 40]
-    assert "break;" not in loop
-    assert loop.index('rgl_log("caps: %s", caps);') < loop.index("used = 0;")
-    after = api[api.index("for (ci = 0; rgl_caps[ci]; ci++)"):]
-    assert re.search(r"if \(used\)\s*rgl_log\(\"caps: %s\", caps\);", after)
-
+    body = _func_body(api, "fxMesaCreateContext")
+    assert 'rgl_log_list("caps: ", rgl_caps);' in body, "the caps line must go through rgl_log_list"
+    assert not re.search(r"\bchar\s+caps\s*\[", api), "a fixed-size caps buffer is back"
+    assert not re.search(r'rgl_log\("caps: %s"', api), "a second, buffered caps line is back"
 
 def test_the_comparison_models_glides_6666_download():
     """fxd3p_same6666 compares entries under 0xFCFCFCFC because Glide's 6666

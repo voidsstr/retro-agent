@@ -499,13 +499,15 @@ def test_the_zbias_takes_triangles_only_and_never_a_scaled_bias():
 def test_the_dot3_classifier_drops_what_it_does_not_reproduce():
     """[0.1.94] fxd3_classify asks fxdoom3.h fxd3_state_served (unit 0's env,
     lighting, R/G/B writes) before BOTH ways of drawing a DOOM 3-shaped DOT3
-    draw; a refused one is dropped with why 4 and counted. The primary colour
+    draw; a refused one is dropped with its own reason (FXD3_WHY_D3_UNSERVED:
+    the track used 4, which the cube track's FXD3_WHY_CF_NOTREADY also took -
+    the 0.1.94 integration gave it its own code) and counted. The primary colour
     is per draw: counted at the render start before the vertex mode replaces
     the colour array."""
     cl = _func_body(_read("fxdd.c"), "fxd3_classify")
     gate = cl.index("fxd3_state_served(")
     assert gate < cl.index("return FXD3S_DOT3;") and gate < cl.index("return FXD3S_DOT3V;")
-    call = cl[gate:cl.index(";", cl.index("*why = 4", gate))]
+    call = cl[gate:cl.index(";", cl.index("*why = FXD3_WHY_D3_UNSERVED", gate))]
     for need in ("u0->EnvMode", "ctx->Color.ColorMask[RCOMP]", "ctx->Color.ColorMask[GCOMP]",
                  "ctx->Color.ColorMask[BCOMP]", "ctx->Light.Enabled", "fxd3_mode_cur"):
         assert need in call, need
@@ -515,7 +517,7 @@ def test_the_dot3_classifier_drops_what_it_does_not_reproduce():
     for flag in ("_NEW_TEXTURE", "_NEW_COLOR", "_NEW_LIGHT"):
         assert flag in mask, f"the gate's inputs must re-run it: {flag}"
     run = _func_body(_read("fxtris.c"), "fxRunPipeline")
-    assert re.search(r"else if \(fxMesa->d3why == 4\)\s*fxd3_unserved\+\+;", run)
+    assert re.search(r"else if \(fxMesa->d3why == FXD3_WHY_D3_UNSERVED\)\s*fxd3_unserved\+\+;", run)
     pal = _func_body(_read("fxsetup.c"), "fxd3PaletteForDraw")
     assert pal.index("fxd3_primary_white(VB->ColorPtr[0], VB->Count)") < pal.index("VB->ColorPtr[0] = &fxd3_col")
     totals = _func_body(_read("fxapi.c"), "fxMesaDestroyContext")

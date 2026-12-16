@@ -83,6 +83,15 @@ unsigned long fxcm_skipped, fxcm_faces, fxcm_big, fxs2_draws, fxs2_soft, fxzb_st
 /* the 0.1.94 counters: defined here so this harness also builds against an
  * older fork (the failing-first run) */
 unsigned long fxcm_nulls, fxcm_freed, fxd3_resetups;
+/* [0.1.94 integration] what the OTHER 0.1.94 tracks' changes to the driver
+ * files compiled here reference, all defined in fxsetup.c (not compiled): the
+ * palette track's source-palette generation (fxddtex.c fxDDTexPalette and
+ * fxDDTexDel bump it) and the auditfix group's counters (fxdd.c, fxtris.c).
+ * The link ignores unresolved symbols (the harness drives the texture paths
+ * only), so a missing DATA symbol is address 0 and the first fxDDTexDel died
+ * of SIGSEGV on the merged tree. */
+unsigned long fxd3p_gen = 1;
+unsigned long fxs2_prims, fxzb_inexact, fxd3_unserved, fxd3_tinted, fxcb_soft;
 int fxp_enabled = 0;
 unsigned long fxp_pipeline_runs, fxp_verts;
 unsigned long long fxp_pipeline_cycles;

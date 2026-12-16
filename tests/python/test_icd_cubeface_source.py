@@ -79,13 +79,15 @@ def test_face_is_a_word_of_the_switch_and_skip_stays_the_default():
 def test_the_caps_log_line_holds_the_whole_table():
     """The caps line at context creation joined the table into a 1024-byte
     buffer and stopped when it was full: 0.1.93's table is 1,257 bytes, so the
-    tail of it never reached C:\\retrogl.log."""
-    caps = [s for s in _strings(_read("fxcaps.h")) if s.startswith("RETROGL_")]
-    joined = len(" ".join(caps))
-    m = re.search(r"char caps\[(\d+)\];", _read("fxapi.c"))
-    assert m, "the caps buffer moved"
-    assert joined + 2 < int(m.group(1)), f"caps table {joined} bytes, buffer {m.group(1)}"
-
+    tail of it never reached C:\\retrogl.log. This track widened the buffer to
+    2048; the auditfix group's fxrlog.h rgl_log_list (the whole table on ONE
+    line, no buffer at all) fixed the same defect and is what the 0.1.94
+    integration keeps (test_icd_doom3_source.py RUNS it over the true table).
+    Asserted here: rgl_log_list carries the caps line, no caps buffer is left."""
+    api = _code(_read("fxapi.c"))
+    assert 'rgl_log_list("caps: ", rgl_caps);' in _func_body(api, "fxMesaCreateContext"), \
+        "the caps line must go through rgl_log_list"
+    assert not re.search(r"\bchar\s+caps\s*\[", api), "a fixed-size caps buffer is back"
 
 def test_the_marker_table_still_fits_the_panels_capability_list():
     """[0.1.94 cube] "face" adds a marker. The 3dfx Control Panel collects an
