@@ -191,11 +191,14 @@ def test_the_extensions_are_advertised_only_inside_the_emulation_scope():
 
 
 def test_a_dropped_draw_never_reaches_tnl():
+    """The skip comes before T&L in every release. Where it sits relative to the
+    unit setup changed in 0.1.94 (before fxSetupFXUnits, the state left pending:
+    test_icd_audit_reuse_source.py pins that order); 0.1.93 consumed the state
+    first. This check holds for both, so it runs against either clone."""
     tris = _read("fxtris.c")
     run = _func_body(tris, "fxRunPipeline")
     skip = run.index("FXD3S_SKIP")
     assert skip < run.index("_tnl_run_pipeline"), "the skip must come before T&L"
-    assert run.index("fxMesa->new_gl_state = 0") < skip, "state must be consumed first"
 
 
 def test_cube_and_dot3_units_no_longer_fall_back_unconditionally():
