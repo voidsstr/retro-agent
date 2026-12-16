@@ -1,0 +1,22 @@
+# The C variant's objects (fork 104fa84, build-stack.sh H5ARGS), relinked by relink_at_base.sh
+# exactly as dual_abi_relink links them, plus -Wl,--image-base=0x6f6c0000 (the deployed DLL's base).
+deployed  0fa2da0a996f4bb8bb10dd0522aed02f  1028030 B  base 0x6f6c0000
+relinked  e79d12a0daedecd6f9f9fd20aa4158f8  1028030 B  base 0x6f6c0000
+bytes that differ: 9 (sizes equal)
+  file offset 0x000088: 14 -> ea  COFF header TimeDateStamp
+  file offset 0x000089: ca -> a3  COFF header TimeDateStamp
+  file offset 0x00008a: 20 -> 22  COFF header TimeDateStamp
+  file offset 0x0000d8: c7 -> 77  optional header CheckSum
+  file offset 0x0000d9: 19 -> cd  optional header CheckSum
+  file offset 0x0000da: 10 -> 0f  optional header CheckSum
+  file offset 0x061804: 14 -> ea  export directory TimeDateStamp
+  file offset 0x061805: ca -> a3  export directory TimeDateStamp
+  file offset 0x061806: 20 -> 22  export directory TimeDateStamp
+
+# Why the shipped glide3x_h5.dll (fc681e11) has another base: ld --enable-auto-image-base hashes the
+# OUTPUT PATH of the relink (-o "$D/lib/glide3x.dll"): base = 0x61500000 + ((strhash(path) << 16) & 0x0FFC0000),
+# strhash = binutils ld/emultempl/pe.em's; this formula reproduces all four bases seen:
+  0x66cc0000 (seen 0x66cc0000) /home/voidsstr/development/retro-agent/.claude/worktrees/asmglide/voodoo-cleanroom/build/retro3dfx-glide/glide3x/h5/lib/glide3x.dll
+  0x6f6c0000 (seen 0x6f6c0000) <session scratchpad>/gbuild/104fa84/src/glide3x/h5/lib/glide3x.dll
+  0x71400000 (seen 0x71400000) <session scratchpad>/gbuild/0401004/src/glide3x/h5/lib/glide3x.dll
+  0x6e280000 (seen 0x6e280000) <session scratchpad>/gbuild/e767d89/src/glide3x/h5/lib/glide3x.dll

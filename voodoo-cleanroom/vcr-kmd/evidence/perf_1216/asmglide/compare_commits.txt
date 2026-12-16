@@ -1,0 +1,49 @@
+# PATH=<nasm-install>/bin:$PATH bash compare_commits.sh <fork clone> 104fa84 retro3dfx-asm-104fa84 <workdir>   (2026-12-16 13:59; nasm 2.16.03, mingw gcc 13, binutils 2.45; 33 s)
+# 104fa84 = the deployed commit; retro3dfx-asm-104fa84 = 7af6bd5, the A/B asm DLL's commit
+== compare_commits.sh 104fa84 -> retro3dfx-asm-104fa84 (104fa84 -> 7af6bd5)
+== source: git diff --stat
+    glide3x/h5/glide3/src/diglide.c      |  7 +++
+    glide3x/h5/glide3/src/gpci.c         | 88 ++++++++++++++++++++++++++++++++++++
+    glide3x/h5/glide3/src/gtexdl.c       |  8 ++++
+    glide3x/h5/glide3/src/gthread.c      | 32 +++++++++++++
+    glide3x/h5/glide3/src/h5partialrow.h | 56 +++++++++++++++++++++++
+    glide3x/h5/minihwc/minihwc.c         | 11 +++++
+    glide3x/h5/minihwc/minihwc.h         |  2 +
+    7 files changed, 204 insertions(+)
+== commits
+   7af6bd5 h5: PARTIALROW-4BIT r2 - the rule keys on an ODD max_s: a 4-bit (FXT1/DXT1) partial row with an odd dword count goes to column 1, the Default proc _grTexDownload_Default_4_8 in every table; an even max_s keeps its column
+   c40e526 h5: CPU-PATH - the asm build writes the CPU routines it installed to RETRO_GLIDE_MAPLOG, the only record on the box of which triangle setup a game ran
+   14c8192 h5: PARTIALROW-4BIT - a 4-bit (FXT1/DXT1) partial-row download never gets a column wider than its dword count; the asm build's MMX/3DNow! routines looped without end on max_s = 1
+   383140a h5: TLS64-GUARD - a TLS index the build cannot use fails grGlideInit cleanly (no board), instead of only being reported
+== variant c: 30 objects at 104fa84
+   identical: 27; identical but for nasm's COFF timestamp: 0; differ: 3
+   DIFFERS: ./glide3/src/diglide.o
+   DIFFERS: ./glide3/src/gtexdl.o
+   DIFFERS: ./glide3/src/gthread.o
+   104fa84 c DLL (base 0x66cc0000): 05b0e75349180cb78ba2bf9442d68f28
+   retro3dfx-asm-104fa84 c DLL (base 0x66cc0000): 73639b3987b38fd72578df9efa4a8314
+== variant asm: 39 objects at 104fa84
+   identical: 25; identical but for nasm's COFF timestamp: 9; differ: 5
+   DIFFERS: ./glide3/src/diglide.o
+   DIFFERS: ./glide3/src/gpci.o
+   DIFFERS: ./glide3/src/gtexdl.o
+   DIFFERS: ./glide3/src/gthread.o
+   DIFFERS: ./minihwc/minihwc.o
+   104fa84 asm DLL (base 0x66cc0000): de41552d283d94cfd94a8d4f84959be3
+   retro3dfx-asm-104fa84 asm DLL (base 0x66cc0000): 42b80071279bfca10f866f89e74954b2
+== the DLLs above carry their link time, so their md5s are not meant to recur. tools/glide_dll_check.py
+   --same-code (relocated onto the reference's base; every loaded section and the DWARF compared), 2026-12-16 14:00:
+   104fa84 asm DLL vs 08255677 (the 104fa84 asm build first reviewed, this directory at commit 2fb4f01b):
+       every section 0 bytes differ - RESULT OK (the reviewed build is reproducible)
+   104fa84 c DLL   vs glide3x_h5.dll fc681e11 (= the deployed 0fa2da0a's code, check_c_vs_deployed.txt):
+       every section 0 bytes differ - RESULT OK
+   retro3dfx-asm-104fa84 asm DLL vs glide3x_h5_x86.dll 44c63e2e (THIS directory's A/B DLL, built by
+       build-stack.sh --h5-only from the same commit, 13:58): every section 0 bytes differ - RESULT OK
+       (and 44c63e2e vs f1288df8, the first build of 7af6bd5 at 13:15: every section 0 bytes differ - RESULT OK)
+   retro3dfx-asm-104fa84 c DLL vs the same build-stack.sh run's out/glide3x_h5.dll (854aaee4, not kept;
+       its own checks: 392 exports = fc681e11's, XP SP3 imports, 0 SSE2): every section 0 bytes differ - RESULT OK
+== so the A/B asm DLL = the reviewed 104fa84 asm build + exactly the 5 objects above: diglide.o and
+   gthread.o (TLS64-GUARD), gtexdl.o (PARTIALROW-4BIT and its r2), gpci.o and minihwc.o (CPU-PATH). The 9
+   asm objects differ only in the build time nasm stamps into their COFF header, which the link drops.
+   The C variant of the branch differs from 104fa84's in diglide.o, gthread.o and gtexdl.o; it is NOT
+   the A/B's C arm (that is the deployed 0fa2da0a, untouched).
