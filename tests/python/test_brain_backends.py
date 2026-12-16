@@ -114,6 +114,7 @@ def test_the_documented_example_parses(B):
     assert cfg.fallback_for(spark).id == "claude"
     assert cfg.fallback_for(gpu.backend_for("qwen3:14b")).id == "claude"
     assert cfg.omen_control_from_boxes is False
+    assert cfg.knowledge_capture is True and cfg.knowledge_inject is True
     assert "spark-qwen3-14b" not in EXAMPLE.read_text(), "SPARK no longer runs Ollama"
 
 
@@ -150,6 +151,9 @@ BROKEN = {
     "per-backend override wrong": {"backends": [ollama(num_ctx="big")]},
     "omen flag a string": {"omen": {"control_from_boxes": "yes"}},
     "omen not an object": {"omen": True},
+    "knowledge not an object": {"knowledge": "off"},
+    "knowledge capture a string": {"knowledge": {"capture": "no"}},
+    "knowledge inject a number": {"knowledge": {"inject": 0}},
     "openai without model": {"backends": [{"id": "x", "kind": "openai",
                                            "url": "http://h:9931"}]},
     "openai without url": {"backends": [{"id": "x", "kind": "openai", "model": "m"}]},
@@ -222,6 +226,21 @@ def test_settings_have_global_defaults_and_per_backend_overrides(B, tmp_path):
     assert (big.timeout_s, big.max_tool_rounds, big.num_ctx, big.think) == (120.0, 4, 32768, True)
     assert big.keep_alive == 600 and big.allow_confirm is True and fast.allow_confirm is False
     assert cfg.get("fast").label == "qwen3:14b on SPARK.attlocal.net"
+
+
+def test_shared_memory_is_on_unless_switched_off(B, tmp_path):
+    """scripts/knowledge/DESIGN.md §3.3: absent = capture and inject on; each
+    switch alone; a broken file falls back with memory ON (the env switch
+    RETRO_BRAIN_KNOWLEDGE=0 is the one that always turns it off)."""
+    cfg = B.load_config()
+    assert (cfg.knowledge_capture, cfg.knowledge_inject) == (True, True)
+    assert B.load_config(write(tmp_path, {"knowledge": {}})).knowledge_capture is True
+    cfg = B.load_config(write(tmp_path, {"knowledge": {"capture": False}}, "c.json"))
+    assert (cfg.knowledge_capture, cfg.knowledge_inject, cfg.error) == (False, True, "")
+    cfg = B.load_config(write(tmp_path, {"knowledge": {"inject": False, "extra": 1}}, "i.json"))
+    assert (cfg.knowledge_capture, cfg.knowledge_inject, cfg.error) == (True, False, "")
+    cfg = B.load_config(write(tmp_path, {"knowledge": {"capture": "off"}}, "bad.json"))
+    assert cfg.error and (cfg.knowledge_capture, cfg.knowledge_inject) == (True, True)
 
 
 def test_omen_control_from_boxes_is_off_unless_set(B, tmp_path):
