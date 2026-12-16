@@ -9,7 +9,7 @@ clone's checkout under voodoo-cleanroom/build/ - is checked AT THAT BRANCH, thro
 the clone's own object store (git grep / git show on the ref). The clone's working
 tree, index and refs are never touched.
 
-A ref the clone does not have is reported as None, so a caller can SKIP LOUDLY -
+A ref the clone does not have is reported (has_ref), so a caller can SKIP LOUDLY -
 never pass. Used by tests/python/test_3dfxctl_settings.py (a gated row's name is
 read by the build that declares its values) and tests/python/test_icd_caps_source.py
 (every marker the panel gates on is declared by the build that implements it).
@@ -20,16 +20,42 @@ from pathlib import Path
 
 MAIN_CR = Path("/home/voidsstr/development/retro-agent/voodoo-cleanroom")
 
-# Fork branches whose builds declare values the panel gates on before the branch
-# is on the fork's mainline (panel 2.4.0, 2026-12-16): the ICD's 0.1.94 tracks and
-# our h5 Glide's 104fa84+ tracks. A value the CHECKOUT declares never consults
-# them; once a branch is merged and the clone updated, delete its entry here.
-PENDING_REFS = {
-    "icd": ("origin/retro3dfx-094-cube",      # RETROGL_CUBEMAP=face (fxcube.h)
-            "origin/retro3dfx-094-reuse"),    # RETROGL_TNL_REUSE (tnl/t_reuse.h)
-    "glide": ("origin/retro3dfx-osd",         # FX_GLIDE_OSD* (gcaps.h, gosd.c)
-              "origin/retro3dfx-quincunx"),   # FX_GLIDE_AA_FILTER / _LOD_BIAS / AA8_ROOKS (hwcaaf.c)
+# The values the panel gates on that only a fork BRANCH declares so far - each
+# marker with the branch that implements it (panel 2.4.0, 2026-12-16: the ICD's
+# 0.1.94 tracks, our h5 Glide's tracks on 104fa84). Only a marker NAMED here may
+# be found at a branch: any other marker the panel gates on must be declared by
+# the clone's checkout - a typo on the mainline is not excused because some
+# older branch still spells the value right. A marker the checkout declares never
+# consults its branch; once a branch is merged and the clone updated, delete its
+# lines here (a stale line is harmless).
+PENDING_MARKERS = {
+    "RETROGL_CAP:RETROGL_CUBEMAP=face": "origin/retro3dfx-094-cube",        # fxcube.h
+    "RETROGL_CAP:RETROGL_TNL_REUSE=doom3": "origin/retro3dfx-094-reuse",    # tnl/t_reuse.h
+    "RETROGL_CAP:RETROGL_TNL_REUSE=1": "origin/retro3dfx-094-reuse",
+    "RETRO3DFX_CAP:FX_GLIDE_OSD=fps": "origin/retro3dfx-osd",               # gcaps.h, gosd.c
+    "RETRO3DFX_CAP:FX_GLIDE_OSD=full": "origin/retro3dfx-osd",
+    "RETRO3DFX_CAP:FX_GLIDE_OSD_KEY=*": "origin/retro3dfx-osd",
+    "RETRO3DFX_CAP:FX_GLIDE_OSD_POS=tr": "origin/retro3dfx-osd",
+    "RETRO3DFX_CAP:FX_GLIDE_OSD_POS=bl": "origin/retro3dfx-osd",
+    "RETRO3DFX_CAP:FX_GLIDE_OSD_POS=br": "origin/retro3dfx-osd",
+    "RETRO3DFX_CAP:FX_GLIDE_AA_FILTER=qx_sharp": "origin/retro3dfx-quincunx",  # hwcaaf.c
+    "RETRO3DFX_CAP:FX_GLIDE_AA_FILTER=qx_smooth": "origin/retro3dfx-quincunx",
+    "RETRO3DFX_CAP:FX_GLIDE_AA_LOD_BIAS=auto": "origin/retro3dfx-quincunx",
+    "RETRO3DFX_CAP:FX_GLIDE_AA_LOD_BIAS=-0.25": "origin/retro3dfx-quincunx",
+    "RETRO3DFX_CAP:FX_GLIDE_AA_LOD_BIAS=-0.5": "origin/retro3dfx-quincunx",
+    "RETRO3DFX_CAP:FX_GLIDE_AA_LOD_BIAS=-0.75": "origin/retro3dfx-quincunx",
+    "RETRO3DFX_CAP:FX_GLIDE_AA_LOD_BIAS=-1.0": "origin/retro3dfx-quincunx",
+    "RETRO3DFX_CAP:FX_GLIDE_AA_LOD_BIAS=-1.5": "origin/retro3dfx-quincunx",
+    "RETRO3DFX_CAP:FX_GLIDE_AA_LOD_BIAS=-2.0": "origin/retro3dfx-quincunx",
+    "RETRO3DFX_CAP:FX_GLIDE_AA8_ROOKS=1": "origin/retro3dfx-quincunx",
 }
+
+
+def pending_branch(markers):
+    """The one branch that declares every marker in `markers` - or None when one of
+    them is not a pending marker, or they are spread over several branches."""
+    refs = {PENDING_MARKERS.get(m) for m in markers}
+    return refs.pop() if len(refs) == 1 and None not in refs else None
 
 
 def clone_root(sub, probe, repo):

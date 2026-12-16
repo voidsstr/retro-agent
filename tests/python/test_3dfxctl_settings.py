@@ -174,7 +174,8 @@ def _between(text, start, end):
 # 2.3.0+: offered only where the installed DLL declares it) writes nothing on a box
 # whose build lacks the values. Its name must still be READ - by the build that
 # declares them. Until that build is on the fork's mainline, it is read at the fork
-# branch (fork_source_support.PENDING_REFS), through the clone's object store.
+# branch named for its values (fork_source_support.PENDING_MARKERS), through the clone's
+# object store.
 
 CHOICES = re.compile(r'\{\s*"([^"]+)",\s*("[^"]*"|NULL)\s*'
                      r'(?:,\s*CTL_CAP_(ICD|GLIDE)\(\s*"(\w+)"\s*,\s*"([^"]*)"\s*\)\s*)?\}')
@@ -202,46 +203,40 @@ def gated_markers(r):
     return {f"{pre[c[2]]}{c[3]}={c[4]}" for c in ch}
 
 
-def _pending_sources(kind, root, rel_dirs, markers, name, top_only=False):
-    """{path: comment-stripped text} at the first PENDING ref (fss.PENDING_REFS[kind])
-    that declares one of `markers`, limited to the files that mention "name" - with
-    the ref; (None, None) when the clone has none of the refs."""
-    refs = [ref for ref in fss.PENDING_REFS[kind] if fss.has_ref(root, ref)]
-    if not refs:
-        return None, None
-    prefix = next(iter(markers)).split(":", 1)[0].replace("_CAP", "_")
-    for ref in refs:
-        declared = set()
-        for f in fss.files_containing(root, ref, prefix, rel_dirs):
-            if f.endswith((".c", ".h")):
-                declared |= fss.declared_markers(fss.show(root, ref, f), prefix)
-        if not declared & markers:
+def _pending_sources(root, rel_dirs, markers, name, top_only=False):
+    """({path: comment-stripped text}, ref) at the branch fork_source_support names
+    for EVERY one of `markers` (PENDING_MARKERS), limited to the files that mention
+    "name"; ({}, None) when they are not all pending on one branch (the checkout
+    must read the name then); (None, ref) when the clone does not have that ref."""
+    ref = fss.pending_branch(markers)
+    if ref is None:
+        return {}, None
+    if not fss.has_ref(root, ref):
+        return None, ref
+    out = {}
+    for f in fss.files_containing(root, ref, '"%s"' % name, rel_dirs):
+        if not f.endswith((".c", ".h")):
             continue
-        out = {}
-        for f in fss.files_containing(root, ref, '"%s"' % name, rel_dirs):
-            if not f.endswith((".c", ".h")):
-                continue
-            if top_only and any(f.startswith(d + "/") and "/" in f[len(d) + 1:] for d in rel_dirs):
-                continue
-            out[f] = _strip_comments(fss.show(root, ref, f))
-        return out, ref
-    return {}, None
+        if top_only and any(f.startswith(d + "/") and "/" in f[len(d) + 1:] for d in rel_dirs):
+            continue
+        out[f] = _strip_comments(fss.show(root, ref, f))
+    return out, ref
 
 
 def gated_glide_reader(r, name):
     """[files] where the build declaring Glide row r's values reads `name` through
-    hwcGetenv: the checkout's, else the fork branch's; pytest.skip when neither is here."""
+    hwcGetenv: the checkout's, else the branch named for its values; pytest.skip when
+    the clone does not have that branch."""
     glide = _glide()
     found = glide_reads_via_registry(glide, name)
     marks = gated_markers(r)
     if found or not marks:
         return found
-    src, ref = _pending_sources("glide", GLIDE.parents[1], ["glide3x/h5/glide3/src",
-                                                            "glide3x/h5/minihwc"], marks, name)
+    src, ref = _pending_sources(GLIDE.parents[1], ["glide3x/h5/glide3/src", "glide3x/h5/minihwc"],
+                                marks, name)
     if src is None:
-        pytest.skip(f"{r['id']}: the build that declares {sorted(marks)} is on none of "
-                    f"{fss.PENDING_REFS['glide']} in this clone - its reader was NOT checked")
-    assert ref, f"{r['id']}: no build in reach declares {sorted(marks)} - nothing would offer them"
+        pytest.skip(f"{r['id']}: {ref}, the branch that declares {sorted(marks)}, is not in this "
+                    f"clone - its reader was NOT checked")
     return [f"{ref}:{f}" for f in glide_reads_via_registry(src, name)]
 
 
@@ -252,12 +247,11 @@ def gated_icd_reader(r, name):
     marks = gated_markers(r)
     if found or not marks:
         return found
-    src, ref = _pending_sources("icd", ICD.parents[3], ["src/mesa/drivers/glide"], marks, name,
+    src, ref = _pending_sources(ICD.parents[3], ["src/mesa/drivers/glide"], marks, name,
                                 top_only=True)
     if src is None:
-        pytest.skip(f"{r['id']}: the build that declares {sorted(marks)} is on none of "
-                    f"{fss.PENDING_REFS['icd']} in this clone - its reader was NOT checked")
-    assert ref, f"{r['id']}: no build in reach declares {sorted(marks)} - nothing would offer them"
+        pytest.skip(f"{r['id']}: {ref}, the branch that declares {sorted(marks)}, is not in this "
+                    f"clone - its reader was NOT checked")
     return [f"{ref}:{f}" for f in reads_via_getenv(src, name)]
 
 
@@ -383,12 +377,14 @@ def test_the_checker_fails_a_control_that_does_nothing():
     # - and a name that branch does not read comes back empty there as well
     osd = next(r for r in rows("CTL_LANE_VCR") if r["id"] == "OSD")
     assert gated_markers(osd) == {"RETRO3DFX_CAP:FX_GLIDE_OSD=fps", "RETRO3DFX_CAP:FX_GLIDE_OSD=full"}
-    src, ref = _pending_sources("glide", GLIDE.parents[1], ["glide3x/h5/glide3/src",
-                                                            "glide3x/h5/minihwc"],
+    src, ref = _pending_sources(GLIDE.parents[1], ["glide3x/h5/glide3/src", "glide3x/h5/minihwc"],
                                 gated_markers(osd), "FX_GLIDE_NOBODY_READS_THIS")
+    assert ref == "origin/retro3dfx-osd"
     if src is not None:
-        assert ref == "origin/retro3dfx-osd"
         assert glide_reads_via_registry(src, "FX_GLIDE_NOBODY_READS_THIS") == []
+    # a marker no branch is named for is never looked up at a branch
+    assert _pending_sources(GLIDE.parents[1], ["glide3x/h5"], {"RETRO3DFX_CAP:FX_GLIDE_X=1"},
+                            "FX_GLIDE_X") == ({}, None)
     # an ungated row is never sent to a branch: its reader must be in the checkout
     assert gated_markers(next(r for r in rows("CTL_LANE_VCR") if r["id"] == "LOD_DITHER")) == set()
 

@@ -20,7 +20,8 @@ hidden on every box). So, here:
      so a new switch cannot slip past unchecked;
  (b) every value the panel gates on our ICD (CTL_CAP_ICD in
      scripts/3dfx/3dfxctl/ctl_logic.h) is declared by the checkout's fxcaps.h or
-     by the fork branch that implements it (fork_source_support.PENDING_REFS);
+     by the fork branch named for it (fork_source_support.PENDING_MARKERS) - a
+     marker no branch is named for must be in the checkout;
  (c) the same for our h5 Glide (CTL_CAP_GLIDE: gcaps.h, hwcaaf.c's blob);
  (d) the panel never gates a value its build declares as the DEFAULT: that value
      is the panel's absent choice (writing it is pointless, and for the AA filter
@@ -122,18 +123,13 @@ def _glide_checkout_markers():
     return out
 
 
-def _at_refs(root, refs, paths, prefix):
-    """{ref: markers it declares} for each PENDING ref the clone has (None when it
-    has none of them)."""
-    got = {}
-    for ref in refs:
-        if not fss.has_ref(root, ref):
-            continue
-        got[ref] = set()
-        for f in fss.files_containing(root, ref, prefix, paths):
-            if f.endswith((".c", ".h")):
-                got[ref] |= fss.declared_markers(fss.show(root, ref, f), prefix)
-    return got or None
+def _at_ref(root, ref, paths, prefix):
+    """The markers `ref` declares (the files under `paths` that carry `prefix`)."""
+    got = set()
+    for f in fss.files_containing(root, ref, prefix, paths):
+        if f.endswith((".c", ".h")):
+            got |= fss.declared_markers(fss.show(root, ref, f), prefix)
+    return got
 
 
 # ---- (a) the ICD's markers are values their parsers read ------------------------------
@@ -181,25 +177,30 @@ def test_the_parser_registry_fails_a_typo_and_an_unregistered_switch():
 
 # ---- (b)/(c) every value the panel gates is declared by the build that implements it --
 
-def _check_declared(macro, checkout, root, kind, paths, prefix):
+def _check_declared(macro, checkout, root, paths, prefix):
+    """Every marker the panel gates on with `macro` is declared by the checkout - or,
+    for a marker fork_source_support.PENDING_MARKERS names, by THAT branch."""
     gated = _panel_gates(macro)
     missing = gated - checkout
-    if not missing:
-        return gated
-    refs = _at_refs(root, fss.PENDING_REFS[kind], paths, prefix)
-    if refs is None:
-        pytest.skip(f"the panel gates {sorted(missing)} on a build this clone's checkout does "
-                    f"not carry, and none of {fss.PENDING_REFS[kind]} is in {root} - those "
-                    f"markers were NOT checked")
-    anywhere = set().union(*refs.values())
-    assert not missing - anywhere, (
-        f"gated in the panel, declared by no build (hidden on every box): "
-        f"{sorted(missing - anywhere)} - checked the checkout and {sorted(refs)}")
+    unexcused = sorted(m for m in missing if m not in fss.PENDING_MARKERS)
+    assert not unexcused, (f"gated in the panel, not declared by the clone's checkout "
+                           f"(hidden on every box that runs that build): {unexcused}")
+    unchecked = []
+    for ref in sorted({fss.PENDING_MARKERS[m] for m in missing}):
+        if not fss.has_ref(root, ref):
+            unchecked.append(ref)
+            continue
+        want = {m for m in missing if fss.PENDING_MARKERS[m] == ref}
+        lack = want - _at_ref(root, ref, paths, prefix)
+        assert not lack, f"gated in the panel, not declared by {ref}, the branch named for it: {sorted(lack)}"
+    if unchecked:
+        pytest.skip(f"{unchecked} not in {root} - the markers the panel expects from them were "
+                    f"NOT checked")
     return gated
 
 
 def test_every_gated_icd_value_is_declared_by_the_icd():
-    gated = _check_declared("CTL_CAP_ICD", _icd_checkout_markers(), _icd(), "icd",
+    gated = _check_declared("CTL_CAP_ICD", _icd_checkout_markers(), _icd(),
                             [GL_DIR + "/fxcaps.h"], "RETROGL_")
     # the 2.3.0 values (13), 2.4.0's face mode and the two reuse values
     assert len(gated) >= 16, "the CTL_CAP_ICD pattern no longer matches ctl_logic.h"
@@ -207,7 +208,7 @@ def test_every_gated_icd_value_is_declared_by_the_icd():
 
 
 def test_every_gated_glide_value_is_declared_by_our_glide():
-    gated = _check_declared("CTL_CAP_GLIDE", _glide_checkout_markers(), _glide(), "glide",
+    gated = _check_declared("CTL_CAP_GLIDE", _glide_checkout_markers(), _glide(),
                             [H5], "RETRO3DFX_")
     # 2.4.0: OSD 2, its hotkeys 1 (three keys, one "=*" marker), corner 3, the AA
     # filter 2, its texture bias 7, the rook pattern 1
@@ -232,16 +233,18 @@ def _defaults(markers):
 
 
 def test_no_gated_value_is_the_declared_default():
-    icd = _icd_checkout_markers()
-    refs = _at_refs(_icd(), fss.PENDING_REFS["icd"], [GL_DIR + "/fxcaps.h"], "RETROGL_") or {}
     defaults = {}
-    for ms in [icd] + list(refs.values()):
-        defaults.update(_defaults(ms))
-    if GLIDE is not None:
-        gl = _glide_checkout_markers()
-        grefs = _at_refs(GLIDE, fss.PENDING_REFS["glide"], [H5], "RETRO3DFX_") or {}
-        for ms in [gl] + list(grefs.values()):
-            defaults.update(_defaults(ms))
+    branches = sorted(set(fss.PENDING_MARKERS.values()))
+    for root, paths, prefix, ours in ((_icd(), [GL_DIR + "/fxcaps.h"], "RETROGL_",
+                                       _icd_checkout_markers()),
+                                      (GLIDE, [H5], "RETRO3DFX_",
+                                       _glide_checkout_markers() if GLIDE else set())):
+        if root is None:
+            continue
+        for ref in branches:
+            if fss.has_ref(root, ref):
+                defaults.update(_defaults(_at_ref(root, ref, paths, prefix)))
+        defaults.update(_defaults(ours))        # the checkout's last: it wins
     assert defaults.get("RETROGL_TEXCOMPRESS") == "game"
     for m in _panel_gates("CTL_CAP_ICD") | _panel_gates("CTL_CAP_GLIDE"):
         var, val = m.split(":", 1)[1].split("=", 1)
