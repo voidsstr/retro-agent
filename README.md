@@ -203,6 +203,11 @@ and [its anti-aliasing modes](voodoo-cleanroom/docs/research/doom3-v5/r08-quincu
 
 ### How a frame reaches the monitor
 
+<img src="docs/readme/ra-frame.svg" alt="How a frame reaches the monitor on the Voodoo 5 6000, in three bands. User mode, three ways in: OpenGL games (Counter-Strike 1.6 and UT99 through the system opengl32.dll, Quake II and III loading our ICD by name) reach the MesaFX ICD, which transforms, clips and lights on the CPU, sends GL state to Glide only on change and hands Glide batches of triangles; the Dark Engine's DirectX 6 (System Shock 2, Thief Gold) goes through ddglide into the same h5 Glide 3; Direct3D games go through the DirectX runtime. Glide asks vcrdd.dll through HWCEXT escapes for the card and its memory, then writes its own command FIFO straight to the chips. Kernel mode, vcr-kmd: vcrdd.dll answers those escapes and carries the DirectDraw and Direct3D HALs, which write the PCI FIFO on one chip; vcrmp.sys sets the modes inside the monitor's EDID ranges, SLI and AA on all four chips, and the board clock. The board: chip 0, the master, takes the command stream, chips 1 to 3 snoop its writes, each chip draws its own bands or samples, and the video units scan out each chip's lines and sum the AA samples, digitally within a pair and in analog between the pairs, for the CRT." width="100%">
+
+*Three ways into the card, the kernel pair beside the path, and the four chips' work. Glide's
+command FIFO goes straight to the chips; the kernel driver keeps none of its own.*
+
 1. **Game to ICD.** Mesa transforms, clips and lights every vertex on the CPU;
    the card only rasterizes. The ICD turns GL state into Glide state, sent only
    when it changes, and hands Glide batches of triangles.
@@ -769,6 +774,11 @@ built on the [Claude Agent SDK](https://code.claude.com/docs/en/agent-sdk/overvi
 the engine Claude Code runs on. It answers whether or not anyone has a Claude
 Code session open.
 
+<img src="docs/readme/ra-chat.svg" alt="Retro Chat in three bands. On a retro PC, retro_chat.exe, the console client, talks to the agent's chat bus (one prompt slot, a response log and a status sequence) over three loopback connections; DOSCHAT.EXE carries the same engine on a DOS box. On the dev host, retro-chat-daemon claims each box over TCP 9898, writes each prompt to inbox/ before it takes the next and sends the answers back once, in order; retro-chat-brain moves the prompt from queued to processing, answers with DeepSeek on SPARK by default and Claude as the fallback, reaches the boxes with its fleet tools, and deletes the prompt only when its answer is done. Below, the memory: every turn goes to retro-knowledge, searched for every prompt; the fleetbook of fixes is searched before diagnosing; and the deferred task queue runs commands for a box that was off when it next connects, expiring after 24 hours." width="100%">
+
+*From the box's own console to the brain and back, and the memory every chat
+shares.*
+
 | | |
 |---|---|
 | **Who answers** | picked on the console at start-up (retro_chat 0.17.0): SPARK, a DeepSeek model server on the LAN and the default since 2026-12-01, with an automatic fallback to Claude; a model on the dev host's RTX 5090; or Claude |
@@ -870,6 +880,11 @@ run.
 Windows 98 boxes boot DOS 7.1 underneath, some machines run real MS-DOS, and
 DOSBox is a first-class target, so the fleet has a DOS lane: two 16-bit
 real-mode programs and the host tooling that feeds them.
+
+<img src="docs/readme/ra-dos.svg" alt="The DOS lane in three columns. The catalog, over HTTP: survey_share.py and gen_catalog.py turn 3,795 share archives into GAMES.CAT and gen_tiles.py draws preview tiles; retro-dosgames-http serves them on port 8181, because DOS cannot read the share's long names; DOSGAME.EXE searches about 3,000 titles as you type and installs with HTGET, UNZIP and the title's installer. The agent stages them: on Windows 9x only, dosstage.c copies DOSCHAT and DOSGAME from the share, the preview tiles only when opted in and nothing below 6 MB of free RAM; DOSCHAT.EXE is the agent and the chat in one 88 KB real-mode exe on TCP 9898 and UDP 9899. Real DOS: stage_win9x_dos.py gives a title that runs only in real MS-DOS a launcher that copies it to C:\GAMES, arms a one-shot rundos line in AUTOEXEC.BAT and restarts, so the game runs before Windows loads." width="100%">
+
+*The catalog over HTTP, the two DOS programs the agent stages, and the real-DOS
+route for a title a DOS box cannot run.*
 
 | | |
 |---|---|

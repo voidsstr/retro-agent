@@ -1,0 +1,238 @@
+{
+ "figure": "ra-chat",
+ "about": "Retro Chat end to end: the console client on a retro PC, the agent's chat bus, the daemon and the brain on the dev host, the files between them, and the memory the brain keeps. Every fact carries the file, line and verbatim quote it comes from.",
+ "rows": [
+  {
+   "id": "client_cmds",
+   "figure": "ra-chat",
+   "claim": "the client runs /help, /clear, /model, /status and /quit itself",
+   "file": "scripts/README-chat-brain.md",
+   "line": 222,
+   "quote": "The client runs `/help`, `/clear`, `/model`, `/status` and `/quit`"
+  },
+  {
+   "id": "client_btw",
+   "figure": "ra-chat",
+   "claim": "and sends /btw, /stop and /new to the brain",
+   "file": "scripts/README-chat-brain.md",
+   "line": 223,
+   "quote": "and sends three to the brain as"
+  },
+  {
+   "id": "three_conns",
+   "figure": "ra-chat",
+   "claim": "retro_chat holds three connections to the agent: command, log poll, status poll",
+   "file": "CLAUDE.md",
+   "line": 627,
+   "quote": "`retro_chat` holds three connections (command + log poll + status poll) and the"
+  },
+  {
+   "id": "chatcore",
+   "figure": "ra-chat",
+   "claim": "the agent carries the chat bus: one prompt slot, a response log, a status sequence",
+   "file": "agent/shared/chatcore.h",
+   "line": 4,
+   "quote": "The single prompt slot, growable response log, and status sequence that"
+  },
+  {
+   "id": "doschat_same",
+   "figure": "ra-chat",
+   "claim": "DOSCHAT runs the same chat engine",
+   "file": "agent/doschat/README.md",
+   "line": 29,
+   "quote": "DOSCHAT calls the same functions with no locking and services long polls from"
+  },
+  {
+   "id": "doschat_claimed",
+   "figure": "ra-chat",
+   "claim": "the daemon claims a DOS box exactly like a Windows box",
+   "file": "agent/doschat/README.md",
+   "line": 9,
+   "quote": "a DOS box exactly like a Windows box."
+  },
+  {
+   "id": "daemon_inbox",
+   "figure": "ra-chat",
+   "claim": "the daemon writes the prompt to inbox/ before its next PROMPT_WAIT",
+   "file": "scripts/README-chat-brain.md",
+   "line": 160,
+   "quote": "The daemon writes `inbox/<host>-<seq>.json` *before* its next `PROMPT_WAIT`"
+  },
+  {
+   "id": "daemon_append2",
+   "figure": "ra-chat",
+   "claim": "answers go out as LOG_APPEND2",
+   "file": "scripts/README-chat-brain.md",
+   "line": 176,
+   "quote": "text goes out as `LOG_APPEND2 <id> <text>`"
+  },
+  {
+   "id": "daemon_order",
+   "figure": "ra-chat",
+   "claim": "one sender per host",
+   "file": "scripts/README-chat-brain.md",
+   "line": 172,
+   "quote": "One sender per host. It stops at the first failure and **holds** that host's"
+  },
+  {
+   "id": "merge",
+   "figure": "ra-chat",
+   "claim": "answer chunks are merged up to 3000 bytes",
+   "file": "scripts/README-chat-brain.md",
+   "line": 175,
+   "quote": "Consecutive pending chunks are merged into one append (up to 3000 bytes)."
+  },
+  {
+   "id": "queued",
+   "figure": "ra-chat",
+   "claim": "inbox -> queued -> processing",
+   "file": "scripts/README-chat-brain.md",
+   "line": 163,
+   "quote": "The brain moves a prompt `inbox/` → `inbox/queued/` → `inbox/processing/`"
+  },
+  {
+   "id": "deleted_done",
+   "figure": "ra-chat",
+   "claim": "a prompt is deleted only when its answer is done",
+   "file": "scripts/README-chat-brain.md",
+   "line": 164,
+   "quote": "and deletes it only when the answer is done."
+  },
+  {
+   "id": "status_outbox",
+   "figure": "ra-chat",
+   "claim": "each tool call writes a live status",
+   "file": "scripts/README-chat-brain.md",
+   "line": 47,
+   "quote": "Live status: each tool call writes a `status_outbox` one-shot the daemon shows"
+  },
+  {
+   "id": "brain_loop",
+   "figure": "ra-chat",
+   "claim": "the brain: inbox, Agent SDK loop, outbox",
+   "file": "scripts/README-chat-brain.md",
+   "line": 335,
+   "quote": "| `retro_chat_brain.py` | The processor service: inbox → Agent SDK loop → outbox. |"
+  },
+  {
+   "id": "spark_default",
+   "figure": "ra-chat",
+   "claim": "DeepSeek on SPARK is the default since 2026-12-01",
+   "file": "scripts/README-chat-brain.md",
+   "line": 9,
+   "quote": "(the live setup since 2026-12-01: DeepSeek on SPARK), a retro PC's prompts go to"
+  },
+  {
+   "id": "fallback",
+   "figure": "ra-chat",
+   "claim": "Claude is the fallback",
+   "file": "scripts/README-chat-brain.md",
+   "line": 519,
+   "quote": "\"fallback\": \"claude\","
+  },
+  {
+   "id": "kinds",
+   "figure": "ra-chat",
+   "claim": "claude (full toolset), ollama, openai",
+   "file": "scripts/README-chat-brain.md",
+   "line": 537,
+   "quote": "`claude` (the Agent SDK path, full toolset); `ollama`"
+  },
+  {
+   "id": "local_tools",
+   "figure": "ra-chat",
+   "claim": "a local model gets the fleet tools only",
+   "file": "scripts/README-chat-brain.md",
+   "line": 10,
+   "quote": "that model instead, which has the fleet tools only"
+  },
+  {
+   "id": "tools",
+   "figure": "ra-chat",
+   "claim": "the fleet tools",
+   "file": "scripts/README-chat-brain.md",
+   "line": 336,
+   "quote": "The fleet tools (`retro_list_machines`, `retro_command`, `retro_screenshot`, `retro_upload`, `retro_download`"
+  },
+  {
+   "id": "protocol",
+   "figure": "ra-chat",
+   "claim": "the tools reach the boxes through client/retro_protocol.py",
+   "file": "scripts/README-chat-brain.md",
+   "line": 382,
+   "quote": "The brain can operate the retro PCs through `client/retro_protocol.py`:"
+  },
+  {
+   "id": "kn_embed",
+   "figure": "ra-chat",
+   "claim": "retro-knowledge: FTS5 and bge-small-en-v1.5, 384 dimensions",
+   "file": "scripts/README-knowledge.md",
+   "line": 24,
+   "quote": "CPU (`BAAI/bge-small-en-v1.5`, 384 dimensions, fastembed in its own venv). Search"
+  },
+  {
+   "id": "kn_spool",
+   "figure": "ra-chat",
+   "claim": "the brain writes one JSON file per turn into spool/",
+   "file": "scripts/README-knowledge.md",
+   "line": 29,
+   "quote": "one small JSON file per turn into `spool/` and the service ingests it within"
+  },
+  {
+   "id": "kn_fallback",
+   "figure": "ra-chat",
+   "claim": "when the service is down, a read-only keyword search",
+   "file": "scripts/README-knowledge.md",
+   "line": 31,
+   "quote": "read-only and keyword-only (`keyword-direct`)."
+  },
+  {
+   "id": "fb_db",
+   "figure": "ra-chat",
+   "claim": "the fleetbook",
+   "file": "scripts/README-chat-brain.md",
+   "line": 71,
+   "quote": "`~/.retro-fleet/fleetbook.db`) on every fix/change cycle: `search`/`show`"
+  },
+  {
+   "id": "fb_before",
+   "figure": "ra-chat",
+   "claim": "searched before diagnosing",
+   "file": "scripts/README-chat-brain.md",
+   "line": 72,
+   "quote": "before diagnosing (\"have we solved this before?\""
+  },
+  {
+   "id": "tasks_drain",
+   "figure": "ra-chat",
+   "claim": "the daemon drains a per-host task queue on (re)connect",
+   "file": "scripts/README-chat-brain.md",
+   "line": 119,
+   "quote": "The daemon also drains a **per-host task queue** whenever it (re)connects to a"
+  },
+  {
+   "id": "tasks_path",
+   "figure": "ra-chat",
+   "claim": "the queue on disk",
+   "file": "scripts/README-chat-brain.md",
+   "line": 127,
+   "quote": "~/.retro-fleet/chat-tasks/<ip>/<ts>-<slug>.json"
+  },
+  {
+   "id": "tasks_expire",
+   "figure": "ra-chat",
+   "claim": "a task expires after 24 h",
+   "file": "scripts/README-chat-brain.md",
+   "line": 129,
+   "quote": "expired (>24 h)"
+  },
+  {
+   "id": "agent_port",
+   "figure": "ra-chat",
+   "claim": "the agent's framed TCP protocol on port 9898",
+   "file": "agent/doschat/README.md",
+   "line": 7,
+   "quote": "the same framed-TCP protocol on port 9898 plus the UDP"
+  }
+ ]
+}

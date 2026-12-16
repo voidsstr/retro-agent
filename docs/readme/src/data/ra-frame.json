@@ -1,0 +1,254 @@
+{
+ "figure": "ra-frame",
+ "about": "How a frame reaches the monitor on the Voodoo 5 6000 in .124 (the clean-room lane): the three ways in from user mode, the kernel pair, the four chips and the video out. Every fact carries the file, line and verbatim quote it comes from; the figure draws no number its cited quotes do not contain.",
+ "rows": [
+  {
+   "id": "card",
+   "figure": "ra-frame",
+   "claim": "the card is the Voodoo 5 6000 in .124",
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1205/TARGETS.md",
+   "line": 27,
+   "quote": "Windows XP SP3, a 1998 CRT, and the Voodoo 5 6000 (Strange God AGP reproduction) at 166.8 MHz"
+  },
+  {
+   "id": "gl_system_games",
+   "figure": "ra-frame",
+   "claim": "games that link the system opengl32.dll",
+   "file": "voodoo-cleanroom/README.md",
+   "line": 929,
+   "quote": "Games that link the system `opengl32.dll` (GoldSrc / Counter-Strike 1.6, UT99 OpenGLDrv"
+  },
+  {
+   "id": "gl_byname",
+   "figure": "ra-frame",
+   "claim": "Quake II and Quake III name retrogl.dll themselves",
+   "file": "voodoo-cleanroom/README.md",
+   "line": 290,
+   "quote": "as `retrogl.dll`, named by the game's own driver cvar (`r_glDriver` in id Tech 3, `gl_driver` in Quake II)."
+  },
+  {
+   "id": "dark_engine",
+   "figure": "ra-frame",
+   "claim": "System Shock 2 (and Thief Gold) speak DirectX 6",
+   "file": "voodoo-cleanroom/ddglide/README.md",
+   "line": 4,
+   "quote": "translates its DirectX 6 calls (IDirectDraw4, IDirectDrawSurface4, IDirect3D3,"
+  },
+  {
+   "id": "ddglide_dll",
+   "figure": "ra-frame",
+   "claim": "ddglide is a ddraw.dll beside the game",
+   "file": "voodoo-cleanroom/ddglide/README.md",
+   "line": 3,
+   "quote": "a `ddraw.dll` that sits beside System Shock 2's engine and"
+  },
+  {
+   "id": "ddglide_glide",
+   "figure": "ra-frame",
+   "claim": "ddglide turns those calls into Glide 3 calls",
+   "file": "voodoo-cleanroom/ddglide/README.md",
+   "line": 5,
+   "quote": "into Glide 3 calls on our"
+  },
+  {
+   "id": "thief",
+   "figure": "ra-frame",
+   "claim": "Thief Gold runs through ddglide too",
+   "file": "voodoo-cleanroom/ddglide/README.md",
+   "line": 1,
+   "quote": "# ddglide - System Shock 2 on Glide (all four chips of the Voodoo 5 6000)"
+  },
+  {
+   "id": "d3d_runtime",
+   "figure": "ra-frame",
+   "claim": "Direct3D games go through the D3D runtime",
+   "file": "voodoo-cleanroom/vcr-kmd/docs/d3d-plan.md",
+   "line": 337,
+   "quote": "the D3D runtime clips every screen-edge triangle in software"
+  },
+  {
+   "id": "tnl_cpu",
+   "figure": "ra-frame",
+   "claim": "Mesa does transform and lighting on the CPU",
+   "file": "voodoo-cleanroom/README.md",
+   "line": 158,
+   "quote": "Mesa does the transform and lighting on the CPU; the Voodoo only rasterizes."
+  },
+  {
+   "id": "tnl_steps",
+   "figure": "ra-frame",
+   "claim": "transform, clip, light",
+   "file": "voodoo-cleanroom/README.md",
+   "line": 195,
+   "quote": "transform (SSE asm), clip (x86 asm), light (C), fog, texgen"
+  },
+  {
+   "id": "state_shadow",
+   "figure": "ra-frame",
+   "claim": "GL state becomes Glide state, sent only on change",
+   "file": "voodoo-cleanroom/README.md",
+   "line": 197,
+   "quote": "fxsetup.c turns GL state into Glide state (shadowed, sent only on change)"
+  },
+  {
+   "id": "batched",
+   "figure": "ra-frame",
+   "claim": "triangles go to Glide in batches",
+   "file": "voodoo-cleanroom/README.md",
+   "line": 199,
+   "quote": "grDrawVertexArrayContiguous / grDrawVertexArray (batched)"
+  },
+  {
+   "id": "swap",
+   "figure": "ra-frame",
+   "claim": "grBufferSwap ends the frame",
+   "file": "voodoo-cleanroom/README.md",
+   "line": 203,
+   "quote": "grBufferSwap(swapInterval)"
+  },
+  {
+   "id": "h5_glide",
+   "figure": "ra-frame",
+   "claim": "our h5 Glide 3, glide3x.dll",
+   "file": "voodoo-cleanroom/ddglide/README.md",
+   "line": 6,
+   "quote": "h5 `glide3x.dll`."
+  },
+  {
+   "id": "hwcext",
+   "figure": "ra-frame",
+   "claim": "Glide asks the display driver through HWCEXT for the card and its memory",
+   "file": "voodoo-cleanroom/README.md",
+   "line": 163,
+   "quote": "for the card's details and for the card's memory mapped into the game's process (\"HWCEXT\""
+  },
+  {
+   "id": "cmdfifo",
+   "figure": "ra-frame",
+   "claim": "the command FIFO is Glide's alone",
+   "file": "voodoo-cleanroom/vcr-kmd/README.md",
+   "line": 76,
+   "quote": "No command FIFO of our own and no interrupts: the CMDFIFO is Glide's alone"
+  },
+  {
+   "id": "fifo_packets",
+   "figure": "ra-frame",
+   "claim": "Glide sends command FIFO packets to the card",
+   "file": "voodoo-cleanroom/README.md",
+   "line": 200,
+   "quote": "Glide->>Card: command FIFO packets"
+  },
+  {
+   "id": "vcrdd_role",
+   "figure": "ra-frame",
+   "claim": "vcrdd.dll answers HWCEXT for Glide",
+   "file": "voodoo-cleanroom/vcr-kmd/README.md",
+   "line": 17,
+   "quote": "`vcrdd.dll`: GDI primary surface over the LFB, `DrvEscape` (HWCEXT for Glide"
+  },
+  {
+   "id": "pci_fifo",
+   "figure": "ra-frame",
+   "claim": "the 2D engine and the Direct3D HAL write the PCI FIFO",
+   "file": "voodoo-cleanroom/vcr-kmd/README.md",
+   "line": 68,
+   "quote": "the 2D engine (GDI copies and fills, DirectDraw blits) and the Direct3D HAL's setup unit write straight to the chip's PCI FIFO"
+  },
+  {
+   "id": "d3d_one_chip",
+   "figure": "ra-frame",
+   "claim": "our Direct3D HAL draws on one chip",
+   "file": "voodoo-cleanroom/ddglide/README.md",
+   "line": 32,
+   "quote": "| our Direct3D HAL, one chip, tiled targets (build P2) |"
+  },
+  {
+   "id": "edid",
+   "figure": "ra-frame",
+   "claim": "the miniport builds its mode list inside the monitor's EDID ranges",
+   "file": "voodoo-cleanroom/vcr-kmd/README.md",
+   "line": 380,
+   "quote": "At FindAdapter the miniport reads the EDID over the chip's DDC pair"
+  },
+  {
+   "id": "kernel_sliaa",
+   "figure": "ra-frame",
+   "claim": "the kernel programs the SLI/AA request",
+   "file": "voodoo-cleanroom/vcr-kmd/README.md",
+   "line": 79,
+   "quote": "SLI/AA request is programmed by the kernel (`miniport/vcrmp_sli.c`), behind"
+  },
+  {
+   "id": "ics307",
+   "figure": "ra-frame",
+   "claim": "the board clock for analog SLI",
+   "file": "voodoo-cleanroom/vcr-kmd/include/vcr_ics307.h",
+   "line": 4,
+   "quote": "The 6000 clocks its four VSA-100s for analog SLI from an ICS307-style"
+  },
+  {
+   "id": "snoop",
+   "figure": "ra-frame",
+   "claim": "the slaves snoop the master's writes",
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1205/reports/sli.md",
+   "line": 43,
+   "quote": "The slaves snoop the master's memBase0 (0xD0000000) and memBase1 (0xC0000000)"
+  },
+  {
+   "id": "band_owner",
+   "figure": "ra-frame",
+   "claim": "in SLI a chip owns bands of lines",
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1205/reports/sli.md",
+   "line": 46,
+   "quote": "Chip c owns frame line y when `((y >> lb) & 3) == c`."
+  },
+  {
+   "id": "scanout_own",
+   "figure": "ra-frame",
+   "claim": "each chip scans out only its own lines",
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1205/reports/sli.md",
+   "line": 336,
+   "quote": "Its fetch masks make it read only its own lines; its CRT masks make it drive only those lines"
+  },
+  {
+   "id": "aa_offsets",
+   "figure": "ra-frame",
+   "claim": "with AA each chip draws its samples at its own offset",
+   "file": "voodoo-cleanroom/docs/research/doom3-v5/r04-vsa100-capabilities.md",
+   "line": 139,
+   "quote": "Every triangle command is repeated with a per-buffer XY offset in signed 3.4 format"
+  },
+  {
+   "id": "aa_sum",
+   "figure": "ra-frame",
+   "claim": "the video units sum the samples and divide",
+   "file": "voodoo-cleanroom/docs/research/doom3-v5/r04-vsa100-capabilities.md",
+   "line": 141,
+   "quote": "The video units **sum** the samples, across chips over the digital AA bus, and divide by 2, 4 or 8."
+  },
+  {
+   "id": "aa_4x",
+   "figure": "ra-frame",
+   "claim": "at 4x: digital within each pair, analog between the pairs",
+   "file": "voodoo-cleanroom/docs/research/doom3-v5/r08-quincunx-aa.md",
+   "line": 275,
+   "quote": "1→0, 3→2 digital (DIV4); chips 0 and 2 analog-summed"
+  },
+  {
+   "id": "aa_8x",
+   "figure": "ra-frame",
+   "claim": "at 8x each chip draws the full frame",
+   "file": "voodoo-cleanroom/docs/research/doom3-v5/r08-quincunx-aa.md",
+   "line": 276,
+   "quote": "| 6000, 8x | 8 | 1 chip per 2 samples, full frame |"
+  },
+  {
+   "id": "crt",
+   "figure": "ra-frame",
+   "claim": "the CRT on .124",
+   "file": "voodoo-cleanroom/vcr-kmd/README.md",
+   "line": 384,
+   "quote": "On `.124`: the Sony CPD-G200 (H 30-96 kHz, V 48-120 Hz, 260 MHz)"
+  }
+ ]
+}
