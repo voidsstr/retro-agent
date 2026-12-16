@@ -149,22 +149,41 @@ allow me to change it in the 3dfx tool"*). Reviewed and corrected the same day
   RETROGL_TEXCOMPRESS=0`, which is tagged on the row; `versions.json` records it
   as `launch_env`. Since 2.4.0 it also SETS the gated Glide-KEY rows to one
   blank (`GLIDE_KEY_PINS`): `hwcGetenv` answers the environment before the Glide
-  key, and our Glide reads an all-blank value as unset - so a run gets the
+  key, and our Glide reads an all-blank value as unset - so a run renders the
   build's own default whatever the panel left in the key (an unset name would
   let the key's value through; a default word would arm the AA filter hooks).
+  One log line differs: the OSD build takes a set name as set whatever its
+  value (`gosd.c` `osdCopy`), so with the blanks every Glide process logs one
+  `glide3x h5 OSD (init): FX_GLIDE_OSD=" " -> 0 ...` line (hwcTrace and the
+  `RETRO_GLIDE_MAPLOG` file) and draws nothing - an "off" check looks for the
+  ABSENCE of a `glide3x h5 OSD session:` line, not of every OSD line. The
+  AA-filter build logs nothing for a blank.
   An AA-filter round passes `--env FX_GLIDE_AA_FILTER=qx_sharp` (tagged); a
   value only in the Glide key never reaches a bench run. **Since 2.4.1 the
   campaign says so:** for each of these names the box holds with a real value
-  (either Glide key, either environment) and the cell does not arm, it logs
+  (the HKLM or - since 2.4.2, `hwcGetenv`'s per-user half - the HKCU Glide key
+  `SYSTEM\CurrentControlSet\Services\3dfxvs\Device0\glide`, either environment)
+  and the cell does not arm, it logs
   `!!! NOT APPLIED: <name> is set (...), but every launch blanks it` and records
-  it in `versions.json` as `glide_key_blanked` (`glide_key_values_blanked`).
+  it in `versions.json` as `glide_key_blanked` (`glide_key_values_blanked`; `None`
+  and `!!! NOT CHECKED` when nothing Glide reads could be read). **Since 2.4.2
+  `v56k_shots.py` and `v56k_repro_q3.py` say it too** - they build their launch
+  from the same `bench_env()` and took the blanks silently.
   **The quincunx and OSD tracks' hw plans set their switches in the Glide key**
   (`impl-quincunx.md`, `impl-glideosd.md` on their branches): run their rounds
   with the value per cell - in a `v56k_aa_round.py` cell, the extra args
   `["--env", "FX_GLIDE_AA_FILTER=qx_sharp"]` (likewise `FX_GLIDE_AA_LOD_BIAS`,
-  `FX_GLIDE_AA8_ROOKS`, `FX_GLIDE_OSD`) - and before accepting a round, check
-  that it really armed: `open: ACTIVE` in `C:\glideaa.log` for a filter, the
-  `OSD session` line in the Glide map log for the statistics.
+  `FX_GLIDE_AA8_ROOKS`, `FX_GLIDE_OSD`) on EVERY cell, the `*_warm` ones too.
+  **Since 2.4.2 the round carries that value on to its screenshots**
+  (`shots_env_plan`): until then the shots took only `--shots-env`, so a
+  Quincunx round's shots were stock AA beside cells whose `C:\glideaa.log` said
+  ACTIVE. Cells that disagree on one of these names (some armed, some not, or
+  two values) stop the round before its reboot until `--shots-env
+  NAME=<value>` decides for the shots (`NAME= ` = the stock path); a
+  `!!! NOT APPLIED` line from a cell or the shots goes into `round.json`. Before
+  accepting a round, check that it really armed: `open: ACTIVE` in
+  `C:\glideaa.log` for a filter, a `glide3x h5 OSD session:` line in the Glide
+  map log for the statistics.
 
 ³ **Capability markers: a value is offered only where the DLL a game loads
 declares it** (2.3.0 for our ICD, 2.4.0 for our h5 Glide; research

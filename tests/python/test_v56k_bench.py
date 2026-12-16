@@ -2176,6 +2176,62 @@ def test_every_run_records_the_glide_settings_that_live_outside_the_dlls(bench):
     assert "collect_glide_settings(box)" in inspect.getsource(bench.collect_versions)
 
 
+
+def test_the_per_user_glide_key_glide_reads_is_recorded_and_said(bench):
+    """Review of panel 2.4.1: hwcGetenv (our h5 Glide's minihwc.c) reads the process
+    environment, then HKCU\\<getRegPath()>, then HKLM\\<getRegPath()> - on XP
+    SYSTEM\\...\\Services\\3dfxvs\\Device0\\glide under BOTH roots. GLIDE_SETTING_KEYS
+    recorded HKCU\\Software\\3Dfx Interactive\\Voodoo5\\glide instead, which no Glide of
+    ours reads: FX_GLIDE_AA_FILTER=qx_sharp in the per-user Glide key (read before the
+    panel's HKLM value) was neither recorded nor said "NOT APPLIED"."""
+    hk = bench.GLIDE_REG_PATH
+    assert hk == r"SYSTEM\CurrentControlSet\Services\3dfxvs\Device0\glide"
+    assert ("HKCU", hk) in bench.GLIDE_SETTING_KEYS and ("HKLM", hk) in bench.GLIDE_SETTING_KEYS
+    env_m = r"HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Environment"
+    env_u = r"HKCU\Environment"
+    v5 = r"HKCU\Software\3Dfx Interactive\Voodoo5\glide"
+    # Glide's precedence, by NAME (an added key must not slide into a slot): HKLM key <
+    # HKCU key < the machine environment < the user environment; the Voodoo5 key nowhere
+    assert [f"{r}\\{p}" for r, p in bench.GLIDE_PRECEDENCE] == [f"HKLM\\{hk}", f"HKCU\\{hk}", env_m, env_u]
+    reads = {f"HKLM\\{hk}": {"FX_GLIDE_AA_FILTER": "stock", "FX_GLIDE_LOD_DITHER": "1"},
+             f"HKCU\\{hk}": {"FX_GLIDE_AA_FILTER": "qx_sharp", "FX_GLIDE_LOD_DITHER": "0"},
+             v5: {"FX_GLIDE_AA_FILTER": "qx_smooth", "FX_GLIDE_OSD": "full"},
+             env_m: {"FX_GLIDE_LOD_DITHER": "2"}, env_u: {}}
+    g = bench.glide_settings_from(reads)
+    assert g["sources"][f"HKCU\\{hk}"] == {"FX_GLIDE_AA_FILTER": "qx_sharp", "FX_GLIDE_LOD_DITHER": "0"}
+    assert g["effective"]["FX_GLIDE_AA_FILTER"] == "qx_sharp"          # HKCU key over HKLM key
+    assert g["effective"]["FX_GLIDE_LOD_DITHER"] == "2"                # the environment over both
+    assert "FX_GLIDE_OSD" not in g["effective"], "a key Glide never reads counted in force"
+    assert g["sources"][v5] == {"FX_GLIDE_AA_FILTER": "qx_smooth", "FX_GLIDE_OSD": "full"}  # still recorded
+    # said: both Glide keys' values; the Voodoo5 key's not (it never reaches a run anyway)
+    got = bench.glide_key_values_blanked(g, bench.bench_env(7))
+    assert got == {"FX_GLIDE_AA_FILTER": [f"HKLM\\{hk}=stock", f"HKCU\\{hk}=qx_sharp"]}, got
+    # nothing Glide reads could be read: "not checked", never "nothing blanked"
+    none = bench.glide_settings_from({})
+    assert bench.glide_key_values_blanked(none, bench.bench_env(7)) == {}
+    assert bench.glide_settings_unread(none) and bench.glide_settings_unread(None)
+    assert not bench.glide_settings_unread(bench.glide_settings_from({env_m: {}}))
+    assert not bench.glide_settings_unread(g)
+    src = (REPO / "scripts" / "benchmarks" / "v56k_bench.py").read_text()
+    k = src.index('versions["glide_key_blanked"] = blanked')
+    assert src.index("if glide_settings_unread(versions.get(\"glide_settings\")):", k) < k + 200
+    # the Glide source says the same (minihwc.c hwcGetenv / getRegPath), when a clone is here
+    mh = None
+    for cr in (REPO / "voodoo-cleanroom", Path("/home/voidsstr/development/retro-agent/voodoo-cleanroom")):
+        f = cr / "build" / "retro3dfx-glide" / "glide3x" / "h5" / "minihwc" / "minihwc.c"
+        if f.exists():
+            mh = f.read_text(errors="replace")
+            break
+    if mh is None:
+        pytest.skip("no retro3dfx-glide clone: hwcGetenv's key order not re-read from the source")
+    body = mh[mh.index("hwcGetenv(const char *a)"):]
+    body = body[:body.index("return (char*)retVal;")]
+    assert body.index("getenv(a)") < body.index("RegOpenKey(HKEY_CURRENT_USER, regPath") \
+        < body.index("RegOpenKey(HKEY_LOCAL_MACHINE, regPath")
+    rp = mh[mh.index("getRegPath() "):mh.index("} /* getRegPath */")]
+    assert 'retVal = "' + hk.replace("\\", "\\\\") + '";' in rp
+
+
 # --------------------------------------------------------------------------- #
 # DOOM 3 (2026-12-15): the industry-standard `timedemo demo1 usecache`, on our
 # ICD through the SYSTEM ICD route.
@@ -3106,8 +3162,10 @@ def test_a_glide_key_value_the_pins_blank_is_said_not_silently_dropped(bench):
     j = src.index('blanked = glide_key_values_blanked(versions.get("glide_settings"), launch)')
     k = src.index('versions["glide_key_blanked"] = blanked')
     assert i < j < k
-    assert "!!! NOT APPLIED: {name} is set" in src[k:k + 600]
-    assert "--env {name}=<value> per cell" in src[k:k + 600]
+    loop = src.index("for name, where in sorted(blanked.items()):", k)
+    assert loop < k + 600, "the NOT APPLIED loop moved away from the record"
+    assert "!!! NOT APPLIED: {name} is set" in src[loop:loop + 400]
+    assert "--env {name}=<value> per cell" in src[loop:loop + 400]
 
 
 def test_every_launch_blanks_the_panels_gated_glide_key_rows(bench):
