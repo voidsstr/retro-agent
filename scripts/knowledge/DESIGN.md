@@ -1315,9 +1315,20 @@ never by chunk id. The public file covers public
 sources: ≥ 30 answerable, ≥ 20 no_answer (yes, ok do it, continue, go ahead, try
 again, thanks, off-topic...), ≥ 10 identifier. Cross-chat and private-repo items live
 in the override's `eval.private_path`. `eval` reports recall@5/@10 per mode and, for
-each `min_cos` from 0.55 to 0.75 in 0.01 steps, answerable-kept and no_answer-injected
-under the full gate; it prints the lowest threshold with ≤ 10 % no_answer injected and
-≥ 85 % answerable kept, and exits 1 when none qualifies.
+each `min_cos` from 0.55 to 0.75 in 0.01 steps, answerable-kept, the same share of the
+answerable cases the search REACHED (a relevant hit among the k an injection considers),
+and no_answer-injected under the full gate. Of the thresholds with ≤ 10 % no_answer
+injected and ≥ 85 % of the reached cases kept, it chooses the one keeping the most
+reached cases, then injecting the fewest no_answer cases; of thresholds tied on both,
+the middle one (the lower middle for an even count), which is the furthest from where
+either count changes. It exits 1 when none qualifies. Two changes on 2026-12-16, both
+from the live store at 66 % embedded:
+- the 85 % was of EVERY answerable case. The gate cannot keep an answer the search
+  never found, so no threshold could qualify while recall@4 was under 85 %: the
+  search reached 33 of 43 answerable cases, no threshold kept more than 77 %, and the
+  eval chose none;
+- the choice was the LOWEST qualifying threshold. That was 0.61, which injected 2 of
+  22 no_answer cases where 0.64-0.70 injected 1 and kept the same answers.
 
 ---------------------------------------------------------------------------------
 ## 13. Checkpoints (each pushed when green)

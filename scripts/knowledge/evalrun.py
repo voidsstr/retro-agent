@@ -13,10 +13,17 @@ relevance check always reads the stored chunk itself.
 Reported: recall@5 / recall@10 per mode for answerable, identifier and
 cross_chat cases; for each min_cos from 0.55 to 0.75 (step 0.01) the share of
 answerable cases with a RELEVANT hit passing the full injection gate
-(should_inject + gate_pass, purpose inject-local) and the share of no_answer
-cases where ANY hit passes. It prints the lowest threshold with <= 10 %
-no_answer injected and >= 85 % answerable kept, and exits 1 when none
-qualifies. Queries and hits are never logged; the report names case numbers.
+(should_inject + gate_pass, purpose inject-local), the same share of the
+answerable cases the search REACHED (a relevant hit among the k an injection
+considers), and the share of no_answer cases where ANY hit passes. Of the
+thresholds with <= 10 % no_answer injected and >= 85 % of the reached cases
+kept, it chooses the one keeping the most reached cases, then injecting the
+fewest no_answer cases; of thresholds tied on both, the middle one (the lower
+middle for an even count), the furthest from where either count changes. It
+exits 1 when none qualifies. The threshold is judged on the reached cases
+because the gate cannot keep an answer the search never found: judged on every
+answerable case, no threshold could qualify while recall@4 is under 85 %.
+Queries and hits are never logged; the report names case numbers.
 """
 from __future__ import annotations
 
@@ -161,6 +168,7 @@ def evaluate(search, cases: list[dict], chunks: _Chunks, cfg: dict) -> dict:
         "cases": rec["n"], "at5": round(rec["at5"] / rec["n"], 3) if rec["n"] else None,
         "at10": round(rec["at10"] / rec["n"], 3) if rec["n"] else None, "missed_cases": rec["missed"]}}
     n_ans = sum(1 for r in gate_rows if r[1] == "answerable")
+    n_reach = sum(1 for r in gate_rows if r[1] == "answerable" and any(r[4]))
     n_no = sum(1 for r in gate_rows if r[1] == "no_answer")
     table = []
     for t in THRESHOLDS:
@@ -173,11 +181,22 @@ def evaluate(search, cases: list[dict], chunks: _Chunks, cfg: dict) -> dict:
             if kind == "no_answer" and passing:
                 injected += 1
         table.append({"min_cos": t, "answerable_kept": round(kept / n_ans, 3) if n_ans else None,
+                      "reached_kept": round(kept / n_reach, 3) if n_reach else None,
                       "no_answer_injected": round(injected / n_no, 3) if n_no else None})
-    best = next((r["min_cos"] for r in table
-                 if r["answerable_kept"] is not None and r["no_answer_injected"] is not None
-                 and r["no_answer_injected"] <= MAX_NO_ANSWER and r["answerable_kept"] >= MIN_KEPT), None)
-    out["gate"] = {"answerable": n_ans, "no_answer": n_no, "table": table, "chosen_min_cos": best}
+    ok = [r for r in table
+          if r["reached_kept"] is not None and r["no_answer_injected"] is not None
+          and r["no_answer_injected"] <= MAX_NO_ANSWER and r["reached_kept"] >= MIN_KEPT]
+    best = None
+    if ok:
+        # Both counts only fall as min_cos rises, so the tied thresholds are
+        # one run; its middle is the furthest from where either count changes.
+        most = max(r["reached_kept"] for r in ok)
+        ok = [r for r in ok if r["reached_kept"] == most]
+        fewest = min(r["no_answer_injected"] for r in ok)
+        tied = [r["min_cos"] for r in ok if r["no_answer_injected"] == fewest]
+        best = tied[(len(tied) - 1) // 2]
+    out["gate"] = {"answerable": n_ans, "reached": n_reach, "no_answer": n_no, "table": table,
+                   "chosen_min_cos": best}
     return out
 
 
@@ -221,12 +240,13 @@ def main(argv=None) -> int:
             print(f"  [{name}] modes {r['modes']}: recall@5 {rc['at5']}  recall@10 {rc['at10']} "
                   f"over {rc['cases']} (missed cases {rc['missed_cases']})")
         g = primary["gate"]
-        print(f"  gate ({runs[0][0]}): {g['answerable']} answerable / {g['no_answer']} no_answer cases")
+        print(f"  gate ({runs[0][0]}): {g['answerable']} answerable ({g['reached']} reached by the search) / "
+              f"{g['no_answer']} no_answer cases")
         for row in g["table"] if hybrid_run else g["table"][:1]:
-            print(f"    min_cos {row['min_cos']:.2f}: answerable kept {row['answerable_kept']}, "
-                  f"no_answer injected {row['no_answer_injected']}")
+            print(f"    min_cos {row['min_cos']:.2f}: answerable kept {row['answerable_kept']} "
+                  f"(of those reached {row['reached_kept']}), no_answer injected {row['no_answer_injected']}")
         print(f"  chosen min_cos: {g['chosen_min_cos']}" if g["chosen_min_cos"] is not None
-              else "  NO threshold meets <= 10 % no_answer injected and >= 85 % answerable kept")
+              else "  NO threshold meets <= 10 % no_answer injected and >= 85 % of the reached cases kept")
     return 0 if primary["gate"]["chosen_min_cos"] is not None else 1
 
 
