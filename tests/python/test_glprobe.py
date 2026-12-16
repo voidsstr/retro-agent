@@ -601,26 +601,29 @@ def functions(src):
     return out
 
 
+def reach(fns, name, seen=None):
+    """every identifier the function `name` uses - itself or through the file's own
+    helpers it calls (fns = functions(src))"""
+    seen = set() if seen is None else seen
+    if name in seen or name not in fns:
+        return set()
+    seen.add(name)
+    got = set(re.findall(r"\b(\w+)\b", fns[name]))
+    for callee in list(got):
+        if callee in fns:
+            got |= reach(fns, callee, seen)
+    return got
+
+
 def test_a_test_that_uses_an_extension_is_gated_on_it():
     """every gpt_ function that reaches an extension entry point or token - itself or
     through the file's helpers - also reaches a gate, so an ICD without it SKIPS"""
     for area in AREAS:
         fns = functions(_src(f"glprobe_tests_{area}.c"))
-
-        def reach(name, seen):
-            if name in seen or name not in fns:
-                return set()
-            seen.add(name)
-            body = fns[name]
-            got = set(re.findall(r"\b(\w+)\b", body))
-            for callee in list(got):
-                if callee in fns:
-                    got |= reach(callee, seen)
-            return got
         for name in fns:
             if not name.startswith("gpt_"):
                 continue
-            used = reach(name, set())
+            used = reach(fns, name)
             exts = used & set(EXT_ENTRY_POINTS)
             if exts:
                 assert used & set(GATES), f"{name} uses {sorted(exts)} with no gp_need*/gp_has gate"
@@ -653,7 +656,66 @@ def test_a_dropped_cube_or_dot3_draw_is_not_drawn():
         assert "gp_not_drawn(" in functions(cube)[fn], fn
     dot3 = functions(_src("glprobe_tests_dot3.c"))
     assert "gp_not_drawn(" in dot3["primary_run"]
-    assert "gp_not_drawn(" in dot3["gpt_dot3_tex2"] and "gp_not_drawn(" in dot3["interaction_run"]
+    assert "gp_not_drawn(" in dot3["bump_grab"] and "gp_not_drawn(" in dot3["interaction_run"]
+    # EVERY DOT3 test reaches a not-drawn verdict - itself or through its helpers (the
+    # bump-pass tests share bump_grab): a dropped draw is never a pass
+    dot3_rows = [n for n, a, _ in table_rows() if a == "dot3"]
+    assert len(dot3_rows) >= 10, dot3_rows
+    for n in dot3_rows:
+        assert "gp_not_drawn" in reach(dot3, f"gpt_{n}"), n
+
+
+def test_the_dot3_cases_of_the_icds_later_builds():
+    """ICD 0.1.93 r7-r10 made three DOOM 3 shapes their own; glprobe draws each:
+    the normalization cube uploaded as DOOM 3 does (GL_RGB8 internal from RGBA bytes:
+    0.1.93 stored such faces garbled, r10's fxcm_store fix) - dot3_tex2_rgb8, and pass
+    B of dot3_doom3; the ambient cube (one colour on every face, r8's FXCM_KIND_CONST)
+    with agreeing vectors and, in a row of its own, DISAGREEING ones (graded, not
+    informational: the light is one texel, GL's DOT3 is exact); DOOM 3's unpaletted
+    flat normal map (r7's per-vertex path)"""
+    src = _src("glprobe_tests_dot3.c")
+    fns = functions(src)
+    rows = {n: f for n, a, f in table_rows() if a == "dot3"}
+    for n in ("dot3_tex2_rgb8", "dot3_ambient", "dot3_ambient_spread", "dot3_flatmap"):
+        assert n in rows and "GP_INFO" not in rows[n], n
+    # the RGB8 cube: internal GL_RGB8 from GL_RGBA bytes
+    assert re.search(r"which == CUBE_NORM_RGBA8 \? GL_RGBA8 : GL_RGB8, n, n, 0, GL_RGBA,", fns["cube_texture"])
+    assert "tex2_run(CUBE_NORM_RGB8)" in fns["gpt_dot3_tex2_rgb8"]
+    assert "bump_units_begin(0, CUBE_NORM_RGB8, &paletted)" in fns["interaction_run"]
+    # the ambient texel: DOOM 3's tr.ambientLightVector (0.5, 0.5 - 0.385, 0.8925) x 255,
+    # truncated by idImage's (byte) cast
+    m = re.search(r"AMB\[3\] = \{ (\d+), (\d+), (\d+) \}", src)
+    assert m and tuple(int(v) for v in m.groups()) == tuple(int(255 * v) for v in (0.5, 0.5 - 0.385, 0.8925))
+    # the spread vectors really disagree (mean of the normalised vectors < 1/2: the ICD's
+    # fxd3_coherent says no) and the agreeing ones really agree (>= 1/2)
+    def vecs(name):
+        body = re.search(name + r"\[4\]\[3\] = \{(.*?)\};", src, re.S).group(1)
+        return [[float(x) for x in t.split(",")] for t in re.findall(r"\{([^{}]*)\}", body)]
+
+    def mean_len(vs):
+        n = [[x / math.sqrt(sum(y * y for y in v)) for x in v] for v in vs]
+        s = [sum(v[i] for v in n) for i in range(3)]
+        return math.sqrt(sum(x * x for x in s)) / len(vs)
+    assert mean_len(vecs("AMB_SPREAD")) < 0.5 <= mean_len(vecs("AMB_AGREE"))
+    assert "gpt_dot3_ambient_spread" in fns and "ambient_run(1)" in fns["gpt_dot3_ambient_spread"]
+
+
+def test_the_flat_map_band_holds_for_the_icds_per_vertex_term():
+    """dot3_flatmap's exact band (2) is honest for our ICD's per-vertex path: its term,
+    max(0, z/|v|) when it recognises the normalization cube, is within 1 of GL's DOT3 of
+    (128, 128, 255) with the cube texel, for every cell light the test uses"""
+    src = _src("glprobe_tests_dot3.c")
+    ij = [tuple(int(v) for v in p) for p in
+          re.findall(r"\{ (\d+), (\d+) \}", re.search(r"ij\[16\]\[2\] = \{(.*?)\};", src, re.S).group(1))]
+    assert len(ij) == 16
+    assert re.search(r"gp_tol\(2, DOT3_APPROX\);", functions(src)["gpt_dot3_flatmap"])
+    for i, j in ij:
+        d = [2 * (i + 0.5) / 32 - 1, -(2 * (j + 0.5) / 32 - 1), 1.0]     # +Z face, texel centre
+        ln = math.sqrt(sum(x * x for x in d))
+        tx = [u8(x / ln * 0.5 + 0.5) for x in d]
+        gl = u8(min(1, max(0, 4 * sum((a / 255 - 0.5) * (b / 255 - 0.5)
+                                       for a, b in zip((128, 128, 255), tx)))))
+        assert abs(gl - u8(d[2] / ln)) <= 1 and abs(gl - int(d[2] / ln * 255)) <= 1, (i, j)
 
 
 def test_glprobe_imports_no_opengl_and_calls_through_the_icd():

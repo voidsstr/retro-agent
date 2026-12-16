@@ -106,6 +106,10 @@ enum { GP_DEFAULT = 1, GP_EXPLICIT = 2, GP_PERF = 4, GP_INFO = 8 };
     X(dot3_primary,      dot3,     GP_DEFAULT, "DOT3_RGB of a normal-map texture with the primary colour, RGB_SCALE 1/2/4") \
     X(dot3_rgba,         dot3,     GP_DEFAULT, "DOT3_RGBA of a normal-map texture with the primary colour: the dot in RGB and in alpha") \
     X(dot3_tex2,         dot3,     GP_DEFAULT, "DOOM 3's bump pass, a constant light per draw: alpha = DOT3_RGBA(normalization cube, normal map) within a 6-bit palette's tolerance") \
+    X(dot3_tex2_rgb8,    dot3,     GP_DEFAULT, "the same bump pass with the normalization cube uploaded as DOOM 3 does: GL_RGB8 from RGBA bytes (stored garbled before ICD 0.1.93 r10)") \
+    X(dot3_ambient,      dot3,     GP_DEFAULT, "DOOM 3's ambient cube (one colour on all faces), constant and agreeing per-vertex vectors: alpha = DOT3(N, the one texel)") \
+    X(dot3_ambient_spread, dot3,   GP_DEFAULT, "the ambient cube with per-vertex vectors that DISAGREE (a skinned model): still one texel, so GL's DOT3 is still exact") \
+    X(dot3_flatmap,      dot3,     GP_DEFAULT, "DOOM 3's flat normal map, unpaletted (GL_RGB8), constant light per draw: alpha = DOT3(128 128 255, L)") \
     X(dot3_tex2_varying, dot3,     GP_DEFAULT | GP_INFO, "the same with the light vector varying per vertex in one draw (informational: one palette per draw is an approximation)") \
     X(dot3_doom3,        dot3,     GP_DEFAULT, "DOOM 3's ARB interaction, constant light per draw: falloff->alpha, DOT3 x DST_ALPHA->alpha, diffuse x projection x DST_ALPHA added") \
     X(dot3_doom3_varying, dot3,    GP_DEFAULT | GP_INFO, "the same interaction with per-vertex light vectors (informational)") \

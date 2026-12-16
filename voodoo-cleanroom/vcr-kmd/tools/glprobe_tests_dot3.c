@@ -24,6 +24,25 @@
  * 6-bit palette's tolerance (DOT3_TOL below); their _varying twins put a light
  * vector on every vertex of one draw and are INFORMATIONAL (status "info", max
  * and mean error reported, never a failure).
+ * The cases the ICD's later builds made their own (0.1.93 r7-r10):
+ *   dot3_tex2_rgb8 - the normalization cube uploaded as DOOM 3 uploads it,
+ *     internal format GL_RGB8 from RGBA bytes: 0.1.93 stored those faces
+ *     garbled (r10's fxcm_store fix); dot3_doom3 uses that upload too;
+ *   dot3_ambient - DOOM 3's AMBIENT cube (one colour on every face) with
+ *     constant vectors and with per-vertex vectors that agree: the light is
+ *     one texel, so GL's DOT3 is exact (r8 classifies the cube "one term per
+ *     draw", FXCM_KIND_CONST);
+ *   dot3_ambient_spread - the same cube with per-vertex vectors that DISAGREE
+ *     (a skinned model around an ambient light): still one texel, still exact
+ *     in GL. ICD 0.1.93 r10 under RETROGL_DOT3=vertex gives such a draw a FLAT
+ *     palette (fxsetup.c fxd3PaletteForDraw: fxd3_coherent fails), which drops
+ *     the bump detail - right for the normalization cube, wrong for a
+ *     one-colour cube; =draw is exact there. Its own row, so a failure there
+ *     leaves dot3_ambient's verdict readable;
+ *   dot3_flatmap - DOOM 3's flat normal map, never palettized: the ICD draws
+ *     it untextured with the per-vertex term (r7, RETROGL_DOT3=vertex), exact
+ *     for the flat map (the term max(0, z/|v|) is within 1 of GL's DOT3 of the
+ *     texel for every light here); NOT_DRAWN under RETROGL_DOT3=draw.
  */
 #include "glprobe.h"
 
@@ -118,14 +137,50 @@ static int normal_map_texture(void)
     return paletted;
 }
 
-/* ---- the normalization cube: 32 x 32 a face, LINEAR (DOOM 3's) ------------------------------- */
-#define NC 32
+/* ---- DOOM 3's generated flat normal map (R_FlatNormalImage: every texel 128, 128, 255,
+ * 255 - with image_useNormalCompression 1, red in R) - a 2 x 2 image DOOM 3 does NOT
+ * palettize, uploaded as its internal format GL_RGB8 from RGBA bytes ------------------------ */
+static const unsigned char FLAT_N[3] = { 128, 128, 255 };
 
-static void normal_cube_texture(void)
+static void flat_normal_texture(void)
+{
+    static const unsigned char px[2 * 2 * 4] = { 128, 128, 255, 255, 128, 128, 255, 255,
+                                                 128, 128, 255, 255, 128, 128, 255, 255 };
+    GLuint t = 0;
+    glGenTextures(1, &t);
+    gp_track_tex(t);
+    glBindTexture(GL_TEXTURE_2D, t);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB8, 2, 2, 0, GL_RGBA, GL_UNSIGNED_BYTE, px);
+}
+
+/* ---- the cube maps on unit 1 ----------------------------------------------------------------- */
+#define NC 32
+/* DOOM 3's AMBIENT cube (R_AmbientNormalImage): every texel of every face is
+ * tr.ambientLightVector x 255, truncated to a byte as idImage's (byte) cast does:
+ * (0.5, 0.5 - 0.385, 0.8925) -> 127, 29, 227. One colour on all six faces, so the
+ * light is the SAME whatever the vector - GL's DOT3 is exact with any per-vertex
+ * vectors, and our ICD classifies it FXCM_KIND_CONST ("one term per draw"). */
+#define AMB_N 16
+static const unsigned char AMB[3] = { 127, 29, 227 };
+
+enum { CUBE_NORM_RGBA8, CUBE_NORM_RGB8, CUBE_AMBIENT };
+
+/* the cube on the current unit, LINEAR, CLAMP_TO_EDGE:
+ *   CUBE_NORM_RGBA8 - the normalization cube (32 x 32 a face) as GL_RGBA8;
+ *   CUBE_NORM_RGB8  - the same texels the way DOOM 3 uploads it: internal format
+ *                     GL_RGB8 from RGBA bytes (idImage::GenerateCubeImage: RGBA data,
+ *                     the format SelectInternalFormat picks for an all-255 alpha) -
+ *                     0.1.93 stored such faces garbled (the r10 fix, fxcm_store);
+ *   CUBE_AMBIENT    - the ambient cube, 16 x 16 a face, GL_RGB8 from RGBA bytes. */
+static void cube_texture(int which)
 {
     static unsigned char px[NC * NC * 4];
     GLuint t = 0;
-    int f, i, j;
+    int f, i, j, n = which == CUBE_AMBIENT ? AMB_N : NC;
     glGenTextures(1, &t);
     gp_track_tex(t);
     glBindTexture(GL_TEXTURE_CUBE_MAP_ARB, t);
@@ -134,12 +189,17 @@ static void normal_cube_texture(void)
     glTexParameteri(GL_TEXTURE_CUBE_MAP_ARB, GL_TEXTURE_WRAP_S, (GLint)gp_clamp());
     glTexParameteri(GL_TEXTURE_CUBE_MAP_ARB, GL_TEXTURE_WRAP_T, (GLint)gp_clamp());
     for (f = 0; f < 6; f++) {
-        for (j = 0; j < NC; j++)
-            for (i = 0; i < NC; i++) {
-                gpm_normcube_texel(f, NC, i, j, px + (j * NC + i) * 4);
-                px[(j * NC + i) * 4 + 3] = 255;
+        for (j = 0; j < n; j++)
+            for (i = 0; i < n; i++) {
+                unsigned char *p = px + (j * n + i) * 4;
+                if (which == CUBE_AMBIENT)
+                    memcpy(p, AMB, 3);
+                else
+                    gpm_normcube_texel(f, n, i, j, p);
+                p[3] = 255;
             }
-        glTexImage2D(GL_TEXTURE_CUBE_MAP_POSITIVE_X_ARB + f, 0, GL_RGBA8, NC, NC, 0, GL_RGBA,
+        glTexImage2D(GL_TEXTURE_CUBE_MAP_POSITIVE_X_ARB + f, 0,
+                     which == CUBE_NORM_RGBA8 ? GL_RGBA8 : GL_RGB8, n, n, 0, GL_RGBA,
                      GL_UNSIGNED_BYTE, px);
     }
 }
@@ -280,17 +340,24 @@ void gpt_dot3_rgba(void)
 
 /* ---- DOOM 3's bump pass: unit 0 the normal map, unit 1 DOT3_RGBA(cube, PREVIOUS) ---------------- */
 /* the state of draw_arb.cpp's bump pass on unit 1 (texture 0 = the bump map
- * through MODULATE, colour white; texture 1 = the normalization cube) */
-static void bump_units_begin(int *paletted)
+ * through MODULATE, colour white; texture 1 = the normalization cube, or the
+ * ambient cube for an ambient light). flat = DOOM 3's generated flat normal map
+ * (never paletted) instead of the 8 x 8 bumpy one; cube = CUBE_*. */
+static void bump_units_begin(int flat, int cube, int *paletted)
 {
     glColor4f(1, 1, 1, 1);
     glActiveTextureARB(GL_TEXTURE0_ARB);
     glEnable(GL_TEXTURE_2D);
-    *paletted = normal_map_texture();
+    if (flat) {
+        flat_normal_texture();
+        *paletted = 0;
+    } else {
+        *paletted = normal_map_texture();
+    }
     glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_MODULATE);
     glActiveTextureARB(GL_TEXTURE1_ARB);
     glEnable(GL_TEXTURE_CUBE_MAP_ARB);
-    normal_cube_texture();
+    cube_texture(cube);
     glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_COMBINE_ARB);
     glTexEnvi(GL_TEXTURE_ENV, GL_COMBINE_RGB_ARB, GL_DOT3_RGBA_ARB);
     glTexEnvi(GL_TEXTURE_ENV, GL_SOURCE0_RGB_ARB, GL_TEXTURE);
@@ -347,55 +414,227 @@ static int bump_expect(int n, const double L[3])
 
 #define CELL(c, x0, y0) int x0 = 8 + 62 * ((c) & 3), y0 = 8 + 62 * ((c) >> 2)
 
-void gpt_dot3_tex2(void)
+static int bump_need(void)
 {
-    int paletted, c, i, j, x, y, a;
+    return dot3_need() && cube_ok() && gp_need_units(2) &&
+           gp_need_fn((const void *)gpgl.p_glMultiTexCoord3fARB, "glMultiTexCoord3fARB") &&
+           gp_need_bits("destination alpha", gp.abits, 1);
+}
+
+/* the 16 cells of a bump pass: 56 x 56 each (7 px a normal-map texel), ONE draw
+ * each; corner k's light vector Lk[c][k] */
+static void bump_cells(double Lk[16][4][3])
+{
+    int c;
+    for (c = 0; c < 16; c++) {
+        CELL(c, x0, y0);
+        glBegin(GL_QUADS);
+        bump_vertex(x0, y0, 0, 0, Lk[c][0]);
+        bump_vertex(x0 + 56, y0, 1, 0, Lk[c][1]);
+        bump_vertex(x0 + 56, y0 + 56, 1, 1, Lk[c][2]);
+        bump_vertex(x0, y0 + 56, 0, 1, Lk[c][3]);
+        glEnd();
+    }
+}
+
+/* the grab after a bump pass, and whether it was drawn at all */
+static int bump_grab(int paletted, int flat)
+{
+    gp_grab();
+    gp_extra(",\"unit0\":\"%s\"", flat ? "flat_rgb8" : paletted ? "paletted_shared" : "rgba8");
+    if (gp_region_is(8, 8, 248, 248, BG_R, BG_G, BG_B, BG_A, 0)) {
+        gp_not_drawn("the bump pass left destination alpha untouched everywhere - the ICD dropped "
+                     "the DOT3 draws (RETROGL_DOT3=skip, or an unpaletted map under =draw)");
+        gp_show();
+        return 0;
+    }
+    return 1;
+}
+
+/* every pixel of cell c's normal-map texels (1 px inside each texel's edges)
+ * against want(n) - n the texel's normal; want < 0 = not checkable */
+static void bump_check_cell(int c, const char *what, int (*want)(int c, int n))
+{
+    int i, j, x, y, a;
+    CELL(c, x0, y0);
+    for (j = 0; j < NM; j++)
+        for (i = 0; i < NM; i++) {
+            a = want(c, j * NM + i);
+            if (a < 0)
+                continue;
+            for (y = y0 + 7 * j + 1; y < y0 + 7 * j + 6; y++)
+                for (x = x0 + 7 * i + 1; x < x0 + 7 * i + 6; x++)
+                    gp_check_rgba(what, x, y, BG_R, BG_G, BG_B, a);
+        }
+}
+
+static int want_cell_light(int c, int n)
+{
     double L[3];
-    if (!dot3_need() || !cube_ok() || !gp_need_units(2) ||
-        !gp_need_fn((const void *)gpgl.p_glMultiTexCoord3fARB, "glMultiTexCoord3fARB") ||
-        !gp_need_bits("destination alpha", gp.abits, 1))
+    cell_light(c, L);
+    return bump_expect(n, L);
+}
+
+/* dot3_tex2 / dot3_tex2_rgb8: the bump pass, a constant light per draw, the
+ * normalization cube uploaded as GL_RGBA8 or as DOOM 3 uploads it (GL_RGB8) */
+static void tex2_run(int cube)
+{
+    double Lk[16][4][3];
+    int paletted, c, k;
+    if (!bump_need())
         return;
     make_normals();
     gp_tol(DOT3_TOL, DOT3_APPROX);
     gp_frame(BG_R / 255.0f, BG_G / 255.0f, BG_B / 255.0f, BG_A / 255.0f);
     glColorMask(GL_FALSE, GL_FALSE, GL_FALSE, GL_TRUE);     /* DOOM 3: alpha only */
-    bump_units_begin(&paletted);
-    /* 16 cells of 56 x 56 (7 px a normal-map texel), one draw and one light each */
-    for (c = 0; c < 16; c++) {
-        CELL(c, x0, y0);
-        cell_light(c, L);
-        glBegin(GL_QUADS);
-        bump_vertex(x0, y0, 0, 0, L);
-        bump_vertex(x0 + 56, y0, 1, 0, L);
-        bump_vertex(x0 + 56, y0 + 56, 1, 1, L);
-        bump_vertex(x0, y0 + 56, 0, 1, L);
-        glEnd();
-    }
+    bump_units_begin(0, cube, &paletted);
+    for (c = 0; c < 16; c++)
+        for (k = 0; k < 4; k++)
+            cell_light(c, Lk[c][k]);
+    bump_cells(Lk);
     bump_units_end();
     glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
-    gp_grab();
-    gp_extra(",\"unit0\":\"%s\"", paletted ? "paletted_shared" : "rgba8");
-    if (gp_region_is(8, 8, 248, 248, BG_R, BG_G, BG_B, BG_A, 0)) {
-        gp_not_drawn("the bump pass left destination alpha untouched everywhere - the ICD dropped "
-                     "the DOT3 draws (RETROGL_DOT3=skip, or an unpaletted map under =draw)");
-        gp_show();
+    gp_extra(",\"cube\":\"%s\"", cube == CUBE_NORM_RGB8 ? "rgb8_from_rgba" : "rgba8");
+    if (!bump_grab(paletted, 0))
         return;
-    }
-    for (c = 0; c < 16; c++) {
-        CELL(c, x0, y0);
-        cell_light(c, L);
-        for (j = 0; j < NM; j++)
-            for (i = 0; i < NM; i++) {
-                a = bump_expect(j * NM + i, L);
-                if (a < 0)
-                    continue;
-                for (y = y0 + 7 * j + 1; y < y0 + 7 * j + 6; y++)
-                    for (x = x0 + 7 * i + 1; x < x0 + 7 * i + 6; x++) {
-                        gp_check_rgba("DOT3_RGBA(normalization cube, normal map), constant light: "
-                                      "alpha = GL's dot, colour masked", x, y, BG_R, BG_G, BG_B, a);
-                    }
+    for (c = 0; c < 16; c++)
+        bump_check_cell(c, cube == CUBE_NORM_RGB8 ?
+                        "DOT3_RGBA(normalization cube stored GL_RGB8 as DOOM 3 uploads it, normal "
+                        "map), constant light: alpha = GL's dot, colour masked" :
+                        "DOT3_RGBA(normalization cube, normal map), constant light: alpha = GL's "
+                        "dot, colour masked", want_cell_light);
+    gp_show();
+}
+
+void gpt_dot3_tex2(void)
+{
+    tex2_run(CUBE_NORM_RGBA8);
+}
+
+void gpt_dot3_tex2_rgb8(void)
+{
+    tex2_run(CUBE_NORM_RGB8);
+}
+
+/* ---- dot3_ambient / dot3_ambient_spread: DOOM 3's AMBIENT cube ----------------------------------
+ * One colour on every face, so GL's DOT3 is DOT3(N, AMB) for ANY light vector -
+ * the per-vertex vectors of a draw need not agree. 16 cells, one draw each:
+ *   dot3_ambient - cells 0-7 a CONSTANT vector (four directions near +Z, four
+ *     lengths 0.3 to 40), cells 8-15 vectors that vary per vertex but AGREE
+ *     (all within ~25 degrees of +Z: the mean of the normalised vectors is
+ *     ~0.95 long);
+ *   dot3_ambient_spread - every cell's four corners point +X, +Y, -X, -Y in
+ *     turn (a 0.05 z keeps every interpolated vector off zero), lengths mixed:
+ *     the mean of the normalised vectors is ~0.05 long - they DISAGREE.
+ * Every texel must be DOT3(N, AMB) in both: under RETROGL_DOT3=vertex our ICD
+ * (0.1.93 r10) builds a FLAT palette for a draw whose vectors disagree
+ * (fxd3_coherent) - right for the normalization cube, where such a draw has no
+ * one light direction, wrong here, where it has exactly one. */
+static const double AMB_AGREE[4][3] = { { 0.3, 0.2, 1.0 }, { -0.25, 0.3, 1.0 }, { -0.3, -0.2, 1.0 },
+                                        { 0.2, -0.35, 1.0 } };
+static const double AMB_SPREAD[4][3] = { { 1.0, 0.0, 0.05 }, { 0.0, 1.0, 0.05 }, { -1.0, 0.0, 0.05 },
+                                         { 0.0, -1.0, 0.05 } };
+static const double AMB_LEN[4] = { 1.0, 0.3, 7.5, 40.0 };
+
+static int want_ambient(int c, int n)
+{
+    (void)c;
+    return gpm_dot3_u8(g_nm[n], AMB, 1);
+}
+
+static void ambient_vectors(int spread, double Lk[16][4][3])
+{
+    int c, k, m;
+    for (c = 0; c < 16; c++)
+        for (k = 0; k < 4; k++)
+            for (m = 0; m < 3; m++) {
+                if (spread)             /* disagreeing, rotated and scaled per cell */
+                    Lk[c][k][m] = AMB_SPREAD[(k + c) & 3][m] * AMB_LEN[(c + 2 * k) & 3];
+                else if (c < 8)         /* constant per draw */
+                    Lk[c][k][m] = AMB_AGREE[c & 3][m] * AMB_LEN[(c >> 1) & 3];
+                else                    /* varying per vertex, agreeing */
+                    Lk[c][k][m] = AMB_AGREE[(k + c) & 3][m] * AMB_LEN[(k + c) & 3];
             }
-    }
+}
+
+static void ambient_run(int spread)
+{
+    double Lk[16][4][3];
+    int paletted, c;
+    if (!bump_need())
+        return;
+    make_normals();
+    ambient_vectors(spread, Lk);
+    gp_tol(DOT3_TOL, DOT3_APPROX);
+    gp_frame(BG_R / 255.0f, BG_G / 255.0f, BG_B / 255.0f, BG_A / 255.0f);
+    glColorMask(GL_FALSE, GL_FALSE, GL_FALSE, GL_TRUE);
+    bump_units_begin(0, CUBE_AMBIENT, &paletted);
+    bump_cells(Lk);
+    bump_units_end();
+    glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
+    gp_extra(",\"cube\":\"ambient_rgb8\",\"vectors\":\"%s\"", spread ? "disagree" : "constant_agree");
+    if (!bump_grab(paletted, 0))
+        return;
+    for (c = 0; c < 16; c++)
+        bump_check_cell(c, spread ? "ambient cube, per-vertex vectors that DISAGREE (the light is still "
+                                    "one texel): alpha = DOT3(N, ambient)" :
+                        c < 8 ? "ambient cube, a constant vector: alpha = DOT3(N, ambient)" :
+                        "ambient cube, per-vertex vectors that agree: alpha = DOT3(N, ambient)",
+                        want_ambient);
+    gp_show();
+}
+
+void gpt_dot3_ambient(void)
+{
+    ambient_run(0);
+}
+
+void gpt_dot3_ambient_spread(void)
+{
+    ambient_run(1);
+}
+
+/* ---- dot3_flatmap: DOOM 3's generated FLAT normal map, unpaletted -------------------------------
+ * DOOM 3 never palettizes its flat normal map (12 % of the bump draws on .124),
+ * and with image_useNormalCompression 2 (its default) no map at all. Our ICD
+ * draws such a DOT3 draw untextured with the per-vertex term (RETROGL_DOT3=vertex,
+ * the r7 path): exact for the flat map - DOT3(128 128 255, L) - and dropped under
+ * =draw (NOT_DRAWN there). Constant light per draw, the normalization cube as
+ * DOOM 3 uploads it (GL_RGB8). */
+static int want_flat(int c, int n)
+{
+    double L[3];
+    unsigned char l8[3];
+    (void)n;
+    cell_light(c, L);
+    if (!cube_lookup(L, l8))
+        return -1;
+    return gpm_dot3_u8(FLAT_N, l8, 1);
+}
+
+void gpt_dot3_flatmap(void)
+{
+    double Lk[16][4][3];
+    int paletted, c, k;
+    if (!bump_need())
+        return;
+    make_normals();
+    gp_tol(2, DOT3_APPROX);
+    gp_frame(BG_R / 255.0f, BG_G / 255.0f, BG_B / 255.0f, BG_A / 255.0f);
+    glColorMask(GL_FALSE, GL_FALSE, GL_FALSE, GL_TRUE);
+    bump_units_begin(1, CUBE_NORM_RGB8, &paletted);
+    for (c = 0; c < 16; c++)
+        for (k = 0; k < 4; k++)
+            cell_light(c, Lk[c][k]);
+    bump_cells(Lk);
+    bump_units_end();
+    glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
+    gp_extra(",\"cube\":\"rgb8_from_rgba\"");
+    if (!bump_grab(paletted, 1))
+        return;
+    for (c = 0; c < 16; c++)
+        bump_check_cell(c, "DOOM 3's flat normal map (unpaletted), constant light: alpha = "
+                        "DOT3(128 128 255, L)", want_flat);
     gp_show();
 }
 
@@ -444,7 +683,7 @@ void gpt_dot3_tex2_varying(void)
     gp_tol(3, DOT3_APPROX);
     gp_frame(BG_R / 255.0f, BG_G / 255.0f, BG_B / 255.0f, BG_A / 255.0f);
     glColorMask(GL_FALSE, GL_FALSE, GL_FALSE, GL_TRUE);
-    bump_units_begin(&paletted);
+    bump_units_begin(0, CUBE_NORM_RGBA8, &paletted);
     varying_draw();
     bump_units_end();
     glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
@@ -692,7 +931,7 @@ static void interaction_run(int varying)
     /* B: the bump map -> alpha, times the falloff in the destination */
     glEnable(GL_BLEND);
     glBlendFunc(GL_DST_ALPHA, GL_ZERO);
-    bump_units_begin(&paletted);
+    bump_units_begin(0, CUBE_NORM_RGB8, &paletted);     /* the cube as DOOM 3 uploads it */
     interaction_geometry(varying, 1);
     bump_units_end();
     gp_label("B-bump");
