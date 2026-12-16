@@ -1,11 +1,13 @@
 # impl-glideosd: `FX_GLIDE_OSD`, an on-screen statistics panel in our h5 Glide
 
 **Lane: clean-room** (`voodoo-cleanroom/`), the h5 (Voodoo 4/5) Glide fork
-`voidsstr/retro3dfx-glide`, branch **`retro3dfx-osd`**, head `7889f81` (`6b8968e` + `7889f81`) on top of
-`104fa84` (the build `.124` runs, `system32\glide3x.dll` md5 `0fa2da0a`). Implements
-r10 row **R14** ("On-screen statistics: Off / Frame rate / Full") and r13 C1's
-recommendation (a Glide on-screen dashboard drawn before the swap, plus one
-configurable hotkey). **Not yet run on silicon.**
+`voidsstr/retro3dfx-glide`, branch **`retro3dfx-osd`**, head `60f2a0e` (`6b8968e` + `7889f81` + the
+review fixes `60f2a0e`, section 11) on top of `104fa84` (the build `.124` runs, `system32\glide3x.dll`
+md5 `0fa2da0a`). Implements r10 row **R14** ("On-screen statistics: Off / Frame rate / Full") and r13
+C1's recommendation (a Glide on-screen dashboard drawn before the swap, plus one configurable hotkey).
+**Not yet run on silicon.** The build to test is the C variant `glide3x_h5_osd.dll`, md5
+`6de3cc7d60dfb870dec143f9fb29e4c6` (section 7) - **not** 7889f81's `cad72fe6`, whose hotkey cannot be
+driven by `UIKEY` and whose capability table the panel cannot fully read.
 
 ## 1. What it does
 
@@ -16,7 +18,7 @@ MesaFX ICD (the ICD renders through Glide).
 | switch | values | default |
 |---|---|---|
 | `FX_GLIDE_OSD` | absent / `0` / `off`: off. `fps` (or `1`): the frame rate. `full` (or `2`): the frame rate, average and longest frame time, triangles per frame, texture downloads per frame (count and KB), chips / SLI units / AA samples, the mode. Anything else: off, and the log says so | off |
-| `FX_GLIDE_OSD_KEY` | a Windows virtual-key code, decimal or `0x` hex, 1-254, that shows/hides the panel (polled once per swap with `GetAsyncKeyState`, one toggle per press). `0`/absent: no key | no key |
+| `FX_GLIDE_OSD_KEY` | a Windows virtual-key code, decimal or `0x` hex, 1-254, that shows/hides the panel (polled once per swap with `GetAsyncKeyState` - both of its bits, so a press and release between two swaps counts too; one toggle per press). `0`/absent: no key | no key |
 | `FX_GLIDE_OSD_POS` | `tl` / `tr` / `bl` / `br`: the corner | `tl` |
 
 All three are read once, in `_GlideInitEnvironment`, through `GETENV` = `hwcGetenv`:
@@ -183,9 +185,16 @@ there)`.
 `RETRO3DFX_CAP:FX_GLIDE_OSD=0|fps|full`, `RETRO3DFX_DEFAULT:FX_GLIDE_OSD=0`,
 `RETRO3DFX_CAP:FX_GLIDE_OSD_KEY=*`, `RETRO3DFX_DEFAULT:FX_GLIDE_OSD_KEY=0`,
 `RETRO3DFX_CAP:FX_GLIDE_OSD_POS=tl|tr|bl|br`, `RETRO3DFX_DEFAULT:FX_GLIDE_OSD_POS=tl`.
-They are in the DLL image (`strings`), logged once per process, and exist in no other
-literal of the h5 sources (tested). A later Glide switch adds its markers to the same
-table.
+They are **one array** (`r3dfx_caps_blob`, `__attribute__((used))`) that starts with a
+NUL, puts one between every two markers and ends in two, so every marker is a whole
+NUL-delimited C string wherever the linker places the array - the only form the 3dfx
+Control Panel's scanner (`ctl_logic.h` `ctl_caps_collect`) collects. 7889f81 had them as
+separate literals and the linker put `RETRO3DFX_CAP:FX_GLIDE_OSD=0` straight after
+`gosd_frame_name`'s six-pointer table in both builds (the byte before it `0x62`, the image
+base's high byte): the panel would have seen 11 of the 12. They are logged once per process
+(a marker that would not fit the line starts a `caps (more):` line, none is cut) and exist
+in no other literal of the h5 sources (tested). A later Glide switch adds its markers to
+the same array, each as its own `"\0<marker>"` line.
 
 ## 6. Risks
 
@@ -195,7 +204,10 @@ table.
 2. **The no-parameter fan.** `_grTriFill`'s fan form is compiled out upstream
    (`TWO_TRI_FILL 0`); its compiled form is a 3-vertex packet with the same zero
    parameter mask. If the 4-vertex fan misbehaves, `osdFans` switches to two
-   independent triangles (`SSTCP_PKT3_BDDBDD`, 6 vertices) at +12 bytes a rectangle.
+   independent triangles (`SSTCP_PKT3_BDDBDD`, 6 vertices) at +16 bytes a rectangle
+   (4 + 6 x 8 = 52 bytes against 4 + 4 x 8 = 36). Each half already runs upstream: the
+   zero-parameter BDDBDD triangle in `_grTriFill`, 4-vertex BDDDDD fans in every MesaFX
+   quad. This is the remaining silicon risk.
 3. **TMUs stay configured** with the game's texture while the FBI ignores them
    (texturing off in `fbzColorPath` only) - the normal state of every untextured Glide
    draw; the TMUs may fetch with stale coordinates (bandwidth only).
@@ -208,7 +220,23 @@ table.
    `FX_GLIDE_HSR` merged (another branch) the count stays "submitted".
 7. **Merge**: the swap hook, the `gdraw.c` count and the `gpci.c` init line sit
    near `retro3dfx-hsr` / `retro3dfx-stats` hooks (different lines, adjacent hunks).
+   The review's `git merge-tree`: conflicts with `retro3dfx-hsr` and `retro3dfx-pixstats`,
+   merges cleanly with the TLS64 guard `1ac2d04`, `retro3dfx-quincunx` and the asm branch.
+   `retro3dfx-quincunx` carries its own NUL-led `RETRO3DFX_CAPS` blob (`hwcaaf.c`, the AA
+   filter's markers): a merged DLL holds two `RETRO3DFX_CAPS 1` headers, which the panel
+   reads as one list, and both blobs satisfy this branch's "no marker literal without its
+   NUL" test.
 8. A game that runs **AA** shows no panel - by design; the session line says why.
+9. **The hotkey's "pressed since" bit is shared.** `GetAsyncKeyState`'s low bit is cleared
+   by ANY reader of that key (Win32's own caveat). A game that polls the same key with
+   `GetAsyncKeyState` takes it first; then only a press still down at a swap is seen (a
+   tap shorter than a frame can be missed). Pick a key the game does not read - Scroll
+   Lock. A game that takes the keyboard exclusively may hide the key from
+   `GetAsyncKeyState` altogether (not seen on the titles planned here; unmeasured).
+10. **`FX_GLIDE_OSD*` in the HKLM glide key reaches every Glide program** - benchmarks
+    included (1-3 % of a frame, and panel pixels in `FX_GLIDE_STATS`/PIXSTATS counts and
+    in AA screenshots). Set the switches in a launcher `.bat`, and before any benchmark
+    confirm none is set in the glide key or `HKCU\Environment`.
 
 ## 7. Build
 
@@ -223,89 +251,178 @@ make -C $G/glide3x -f Makefile.mingw CROSS=i686-w64-mingw32- FX_GLIDE_HW=h5 FXGA
 # then build-stack.sh's dual_abi_relink (exports grFoo@N and _grFoo@N, -static-libgcc)
 ```
 
-The asm variant adds `USE_X86=1 USE_3DNOW=1 USE_MMX=1 USE_SSE=1` (nasm on `PATH`).
-Built from `7889f81` (2026-12-16): C variant `glide3x_h5_osd.dll` md5
-`cad72fe6352ad25b4dcf1db13c426e1d`; asm variant `glide3x_h5_osd_x86.dll` md5
-`355abd0a4a33a0cf76e5e1fe68535798` (a rebuild differs only by the PE timestamp).
-Both: imports (105 C / 108 asm) and the 393 export names identical to the same
-variant built from 104fa84; no new compiler warning; no SSE2 instruction.
+The asm variant adds `USE_X86=1 USE_3DNOW=1 USE_MMX=1 USE_SSE=1` (nasm on `PATH`; this
+host has none installed, the build-stack one is `voodoo-cleanroom/build/nasm-install/bin`
+of the main tree).
+
+**Built from `60f2a0e` (2026-12-16, the review fixes), in this worktree's
+`voodoo-cleanroom/out/`:** C variant `glide3x_h5_osd.dll` md5
+`6de3cc7d60dfb870dec143f9fb29e4c6` (1,051,931 bytes) - **the one to deploy**; asm variant
+`glide3x_h5_osd_x86.dll` md5 `700c4f9ff53a540095d06c61c8ff802d` (1,114,969 bytes). Both: imports (105 C /
+108 asm) and every export name identical to 7889f81's builds of the same variant (which
+were identical to 104fa84's), the same warnings (48 C / 47 asm, none in `gosd.c`), no SSE2
+instruction, `grDrawTriangle` still ends in its tail `jmp`, all 12 capability markers
+whole NUL-delimited strings (7889f81's: 11). The earlier `7889f81` builds (C `cad72fe6`,
+asm `355abd0a`) are superseded: do not deploy them.
+
+**An md5 is reproducible only at the same absolute output path.**
+`--enable-auto-image-base` derives the image base from the output file NAME as given to
+the linker - here the absolute path of `<checkout>/voodoo-cleanroom/build/retro3dfx-glide/
+glide3x/h5/lib/glide3x.dll` - so a rebuild in another checkout relocates the whole image
+(the review's rebuild of 7889f81 elsewhere: ImageBase `0x681c0000` against `0x626c0000`,
+18,353 bytes different, imports and exports identical). At the same path a rebuild still
+differs in 6 bytes: the COFF and export-directory timestamps and the header checksum
+(measured: 7889f81 rebuilt here = `ccfc1ec1`, against `cad72fe6`, those 6 bytes only). So
+check a deployed file against the md5 of the FILE that was copied, and compare two
+builds by imports, exports and disassembly, not by md5.
 
 ## 8. Tests
 
-- `tests/native/test_h5_glide_osd.c` (26 checks, the true `gosd.h`/`gcaps.h` from the
+- `tests/native/test_h5_glide_osd.c` (31 tests, the true `gosd.h`/`gcaps.h` from the
   checkout's fork clone, else the byte-identical pins `gosd_pin.h`/`gcaps_pin.h`):
   every glyph and 20,000 random 5x7 bitmaps covered exactly once by their rectangles;
   a frame's rectangle list rendered into a buffer with the card's coverage rule equals
   its text pixel for pixel in every corner at seven modes and scales 1-4, inside the
   panel, inside the screen, no text pixel drawn twice; the lower-left origin's mirrored
   rows land on the same screen pixels; the switch parsers (the panel's values and
-  junk); AA refusal; the frame gate's order; the hotkey edge; the statistics window
-  (fps, frame times, per-frame counters, wrap, reset, a timer going back, no timer);
-  the text lines and their 24-column cap; the register values and which game
-  registers are touched; the clip words; the FIFO cost; the capability markers parse
-  to their switches. 17 mutants of `gosd.h` are each caught.
+  junk); AA refusal; the frame gate's order; the hotkey through a model of Win32's
+  async key state (a `UIKEY` press and release between two swaps toggles - 7889f81's
+  high-bit-only edge, kept in the test, sees none; a held autorepeating key toggles
+  once; a press from before the session does not toggle; a tap another reader took
+  first is lost, as documented); the statistics window (fps, frame times, per-frame
+  counters, wrap, reset, a timer going back, no timer); the text lines and their
+  24-column cap; the register values and which game registers are touched (fogMode bit
+  by bit against literal positions, `GOSD_FOG_OFF` = `0xF3F`); the clip words; the FIFO
+  cost; the capability markers parse to their switches, and the panel's own scanner
+  (`ctl_logic.h` `ctl_caps_collect`, true source) collects all 12 from the blob whatever
+  bytes sit around it - and 11 from 7889f81's layout. 17 mutants of `gosd.h` were caught
+  at 7889f81; the review's 23 left one survivor (the fog `A_BLEND_SUB` bit) - caught now,
+  among 19 targeted mutants of the fixes (6 hotkey, 7 fog mask, 6 blob), every one caught.
 - `tests/python/test_h5_glide_osd.py`: the pins = the fork; every line added to a
   104fa84 file is marked `[retro3dfx OSD]` and deleting the marked lines gives 104fa84
   back byte for byte; each hook in its function and order (after the plug, before the
   swap; before `TRISETUP`; the open on the success path; the close first); the
   switches through `GETENV`; no LFB access, no `gc->state` write, no Glide state call;
   every register set is restored from its shadow, in Glide's own packet forms; the AA
-  refusal precedes any drawing; nothing new imported; the markers live in `gcaps.h`
-  only and match the parsers; the docs name the switches.
+  refusal precedes any drawing; the hotkey passes both `GetAsyncKeyState` bits and is
+  primed at the open; nothing new imported; the markers are one NUL-led blob in
+  `gcaps.h` (no marker literal in the h5 sources without its own NUL) and match the
+  parsers; **every built DLL here that carries them** (`voodoo-cleanroom/out/glide3x*.dll`,
+  the clone's `lib/glide3x.dll`) has each as a whole NUL-delimited string and the
+  panel's scanner, compiled from the checkout's `ctl_logic.h`, collects all 12 (it
+  fails on 7889f81's `cad72fe6` and `355abd0a`); the docs name the switches and the
+  plan's capture method.
 
 ## 9. Hardware test plan for `.124` (the lead runs it)
 
-Setup: V5 6000 on vcr-kmd, ICD 0.1.93, 4-chip SLI, no AA. Keep the deployed
-`system32\glide3x.dll` (md5 `0fa2da0a`) as `glide3x_104fa84.dll` for rollback; copy
-`glide3x_h5_osd.dll` over `system32\glide3x.dll` with no Glide program running (no
-reboot: a user-mode DLL); confirm the md5 on the box. Set the switches in the game's
-launcher `.bat` (`set FX_GLIDE_OSD=...`) - the agent's `LAUNCH` keeps its own stale
-environment - and `set RETRO_GLIDE_MAPLOG=C:\vcr\glidemap.log` for the log lines.
+Setup: V5 6000 on vcr-kmd, ICD 0.1.93 r10, 4-chip SLI, no AA.
 
-1. **Off is the old Glide.** No `FX_GLIDE_OSD*` anywhere (environment, `REGREAD` of the
-   HKCU/HKLM glide key). Quake III 1.32c timedemo 1024x768x32, 3 runs on the new DLL and
-   3 on `0fa2da0a`: the same fps within run-to-run noise; screenshot has no panel; the
-   map log has no OSD line.
-2. **`fps`**: `FX_GLIDE_OSD=fps`, Quake II 1024x768x16 (our ICD + our Glide).
-   `SCREENSHOT 0` after ~5 s: a dark translucent box at the top-left (8,8), 114x22 px,
-   yellow `FPS nnn.n`; the value within ~5 % of the timedemo's own fps. Map log:
-   `OSD session ... drawn (timer QueryPerformanceCounter, scale 2, panel 102x22 at 8,8, 17
-   rectangles in the first text)` (the first text is `FPS --.-`).
-3. **`full` + SLI bands**: `FX_GLIDE_OSD=full`, same game: six lines; `CHIPS 4 SLI 4 AA 1`;
-   `1024X768X16`; `TRI` plausible and steady; `TEX` 0 in play, non-zero at level load;
-   `MAX` >= `MS`. Zoom the 222x112 panel: every row of every glyph present - the panel
-   spans several SLI bands, so a chip that did not draw shows as missing stripes.
-4. **DOOM 3** with `full`: `TRI` in the tens of thousands (the indexed path, counted
-   only by this build's `GR_OSD_TRI`); stencil shadows, bump passes and the HUD
-   unchanged with the panel on (toggle with the key and compare live): wrong
-   colours/untextured geometry/missing shadows in the next frame would mean a
-   register not restored.
+- **A clean `aaCtrl`.** Start from a clean boot (`scripts/fleet/safe-reboot.py`) in which no
+  AA client has run: a killed AA client leaves per-chip vertex offsets behind (`aaCtrl`,
+  rows 10-12 of the HSR review, up to 14/16 px a chip), which would shift the text per SLI
+  band and read as a stripe defect in step 3.
+- **No leftover switch.** `REGREAD` the HKLM and HKCU glide key and `HKCU\Environment`: no
+  `FX_GLIDE_OSD*` (a stored value arms the overlay in every Glide program, benchmarks
+  included). Set the switches in the game's launcher `.bat` only (`set FX_GLIDE_OSD=...`;
+  the agent's `LAUNCH` keeps its own stale environment), with
+  `set RETRO_GLIDE_MAPLOG=C:\vcr\glidemap.log` for the log lines - and remove any stored
+  `FX_GLIDE_OSD*` again before the next benchmark.
+- **Deploy the C variant built from `60f2a0e`**, md5 `6de3cc7d60dfb870dec143f9fb29e4c6` (not
+  7889f81's `cad72fe6`): keep the deployed `system32\glide3x.dll` (md5 `0fa2da0a`) as
+  `glide3x_104fa84.dll` for rollback, copy `glide3x_h5_osd.dll` over `system32\glide3x.dll`
+  with no Glide program running (no reboot: a user-mode DLL), confirm the md5 on the box.
+- **Judge every picture from the ENGINE's own screenshot**, not from the agent's GDI capture
+  (`SCREENSHOT 0` is never evidence here): a Glide exclusive-fullscreen surface is exactly
+  the case where what GDI hands back is not necessarily what was scanned out (`scripts/benchmarks/v56k_shots.py`'s
+  header), so a GDI capture with no panel is not evidence that the overlay drew nothing, and
+  one with a panel is not evidence it drew this frame. Use `v56k_shots.py`'s launchers
+  (Quake II 3.20 `screenshot` -> TGA, Quake III 1.32c `screenshot`/`screenshotJPEG`) with the
+  `FX_GLIDE_OSD*` switches in the launcher environment. **Expectation, from the engines'
+  code paths (not yet measured):** both run `screenshot` when the console command executes,
+  at the start of a frame and before that frame draws, so they read the back buffer as the
+  previous swap left it - a frame that had the panel drawn into it before its own swap. The
+  panel must therefore be in their captures (its text from an earlier frame). A capture
+  that is taken after the frame is drawn and before its swap cannot hold the panel (it is
+  drawn AT the swap): DOOM 3's `screenshot` renders its view for the capture, so whether
+  the panel lands in DOOM 3's TGA is unknown - there its capture judges the game image, and
+  a missing panel is not evidence either way.
+
+1. **Off is the old Glide.** No `FX_GLIDE_OSD*` anywhere. Quake III 1.32c timedemo
+   1024x768x32, 3 runs on the new DLL and 3 on `0fa2da0a`: the same fps within run-to-run
+   noise; the engine capture has no panel; the map log has no OSD line.
+2. **`fps`**: `FX_GLIDE_OSD=fps`, Quake II 1024x768x16 (our ICD + our Glide). Engine capture
+   after ~5 s of play: a dark translucent box at the top-left (8,8), 114x22 px, yellow
+   `FPS nnn.n`; the value within ~5 % of the timedemo's own fps. Map log: `OSD session ...
+   drawn (timer QueryPerformanceCounter, scale 2, panel 102x22 at 8,8, 17 rectangles in the
+   first text)` (the first text is `FPS --.-`).
+3. **`full` + SLI bands** (needs the clean `aaCtrl` above): `FX_GLIDE_OSD=full`, same game,
+   engine capture: six lines; `CHIPS 4 SLI 4 AA 1`; `1024X768X16`; `TRI` plausible and
+   steady; `TEX` 0 in play, non-zero at level load; `MAX` >= `MS`. Zoom the 222x112 panel:
+   every row of every glyph present - the panel spans several SLI bands, so a chip that did
+   not draw shows as missing stripes, and a text row shifted against its neighbours means a
+   stale per-chip offset, not the overlay.
+4. **DOOM 3** with `full` (the indexed path, counted only by this build's `GR_OSD_TRI`: `TRI`
+   should read in the tens of thousands where a capture shows the panel). The restore check:
+   DOOM 3's own matched-frame captures (the `d3shots_093.py` method) with the panel on and
+   off must show the same game image - stencil shadows, bump passes, the HUD. Wrong colours,
+   untextured geometry or missing shadows would mean a register not restored.
 5. **Cost**: Quake III timedemo off / `fps` / `full`, 3 runs each: expect `fps` < 1 %,
    `full` < 3 %. Record the totals line's FIFO bytes.
-6. **Hotkey**: `FX_GLIDE_OSD_KEY=145` (Scroll Lock; or `122` F11 if the agent's `UIKEY`
-   has no Scroll Lock): `UIKEY` once -> screenshot without the panel; again -> with it;
-   totals `2 key toggles`.
-7. **Corner and origin**: `FX_GLIDE_OSD_POS=br` -> bottom-right. In an OpenGL game
-   (lower-left origin) the panel must be upright at the chosen corner; mirrored or at
-   the opposite edge = the flip is wrong.
+6. **Hotkey**: `FX_GLIDE_OSD_KEY=145` (Scroll Lock - the agent's `UIKEY SCROLLLOCK`). Since
+   `60f2a0e` the poll reads `GetAsyncKeyState`'s "pressed since" bit too, so a `UIKEY` -
+   whose down and up are sent back to back and fall between two swaps - toggles it (7889f81
+   saw none: it read the "down now" bit alone). The game need not receive the key. Quake II
+   cfg with two screenshots ~10 s apart (Q2's `wait` is one frame: `wait` x N lines, as
+   `v56k_shots.py` builds them), one `UIKEY SCROLLLOCK` between them: the first capture has
+   the panel, the second not (or the panel of a frame before the toggle - the capture is of
+   an earlier frame); after quitting the totals read `1 key toggles` and `hidden` > 0. Two
+   UIKEYs: `2 key toggles`, the panel back. Scroll Lock's light changes too - harmless.
+7. **Corner and origin**: `FX_GLIDE_OSD_POS=br` -> bottom-right in the engine capture. In an
+   OpenGL game (lower-left origin) the panel must be upright at the chosen corner; mirrored
+   or at the opposite edge = the flip is wrong.
 8. **Totals**: after quitting, `OSD totals (close)`: `drawn` = `swaps` minus the hidden
-   frames, `front/texbuf/lfb/masked` 0 for these games (a non-zero `lfb` names a game
-   that holds an LFB lock across the swap).
-9. Optional, only under the AA rules (one config per clean safe-reboot boot):
-   `SSTH3_SLI_AA_CONFIGURATION=7` + `FX_GLIDE_OSD=fps` -> no panel, session line
-   `REFUSED - anti-aliasing`. The refusal happens before anything is written.
+   frames, `front/texbuf/lfb/masked` 0 for these games (a non-zero `lfb` names a game that
+   holds an LFB lock across the swap).
+9. **Skip unless an AA boot is planned anyway.** The AA refusal is proven offline and in the
+   code - nothing is written before `osd.gc` is set, and the session is refused before that
+   (`test_anti_aliasing_refuses_before_anything_is_drawn`) - so an AA session spent only on
+   it adds that session's risk for no new fact. If one is run (one config per clean
+   safe-reboot boot): `SSTH3_SLI_AA_CONFIGURATION=7` + `FX_GLIDE_OSD=fps` -> no panel,
+   session line `REFUSED - anti-aliasing`.
 
-**What proves it worked**: steps 2-4 screenshots show the panel with correct text and an
-unchanged game image around it, step 1 shows off = old, step 5's cost is within the
-estimate, step 8's totals are clean. Rollback: copy `glide3x_104fa84.dll` back.
+**What proves it worked**: the engine captures of steps 2, 3 and 7 show the panel with correct
+text and an unchanged game image around it, step 4's captures match with the panel on and off,
+step 1 shows off = old, step 5's cost is within the estimate, steps 6 and 8's totals are
+clean. Rollback: copy `glide3x_104fa84.dll` back.
 
 ## 10. Control Panel rows (proposed; the lead adds them)
 
 | label | variable | store | choices (value, marker) | help |
 |---|---|---|---|---|
 | On-screen statistics | `FX_GLIDE_OSD` | Glide key (`CTL_ST_GLIDE`) | Off (absent, default) / Frame rate (`fps`, `RETRO3DFX_CAP:FX_GLIDE_OSD=fps`) / Full statistics (`full`, `RETRO3DFX_CAP:FX_GLIDE_OSD=full`) | A small panel in a corner of every Glide and OpenGL game: the frame rate, or with Full also frame time, triangles and texture downloads per frame and the chips/SLI/AA mode. CPU: about 2 µs a frame plus a text rebuild twice a second; card: 35 (frame rate) to ~316 (full) tiny rectangles and ~40 register writes after the game's last draw, 1.3-11.4 KB of FIFO a frame. Not drawn under anti-aliasing. Experimental. |
-| Statistics hotkey | `FX_GLIDE_OSD_KEY` | Glide key | None (absent, default) / Scroll Lock (`145`) / F11 (`122`) / Pause (`19`), each `RETRO3DFX_CAP:FX_GLIDE_OSD_KEY=*` | Shows and hides the panel in game. Polled once a frame: no cost. Pick a key the game does not use. |
+| Statistics hotkey | `FX_GLIDE_OSD_KEY` | Glide key | None (absent, default) / Scroll Lock (`145`) / F11 (`122`) / Pause (`19`), each `RETRO3DFX_CAP:FX_GLIDE_OSD_KEY=*` | Shows and hides the panel in game. Polled once a frame: no cost. Pick a key the game does not use (a game that reads the same key can take a quick tap first). |
 | Statistics corner | `FX_GLIDE_OSD_POS` | Glide key | Top left (absent, default) / Top right (`tr`) / Bottom left (`bl`) / Bottom right (`br`), each `RETRO3DFX_CAP:FX_GLIDE_OSD_POS=<value>` | Where the panel sits. No cost difference. |
 
 `HKCU\Environment` works as well (hwcGetenv reads the environment first); the Glide key
-reaches programs the agent starts, which keep a stale environment.
+reaches programs the agent starts, which keep a stale environment. The panel's scanner must
+learn the `RETRO3DFX_` prefixes before these rows can be gated on the markers (panel 2.4.0,
+branch `worktree-panel24`, does); it then sees all 12 of `60f2a0e`'s markers - and would have
+seen 7889f81's `FX_GLIDE_OSD=0` only through 2.4.0's binary-lookback rule, never through
+2.3.0's NUL-before rule.
+
+## 11. Review fixes (`60f2a0e`, 2026-12-16)
+
+An independent review of `7889f81` (verdict: sound, no path that could hang or freeze the box)
+found one major and four minor issues and a nit; all are fixed or corrected here.
+
+| review finding | what was wrong | fix | test that fails on the old code |
+|---|---|---|---|
+| **major**: the hotkey missed a press and release between two swaps | `gosd_key_edge` read `GetAsyncKeyState`'s high bit ("down now") alone, once a swap; the agent's `UIKEY` sends down and up back to back (`agent/src/input.c` `send_key_press_ex`), and a tap shorter than a frame at ~10 fps is gone by the next swap: step 6 would have read `0 key toggles` from a DLL doing what it was written to do | `gosd_key_press`/`gosd_key_poll` take both bits (down-now edge, or up/up with "pressed since"); a held autorepeating key toggles once; the session open primes the state with one read (`gosd_key_prime`), dropping a low bit left from before the session | native `hotkey_*` (a model of Win32's async key state; 7889f81's edge kept in the test sees 0 of 2 `UIKEY`s); python `test_the_hotkey_reads_both_bits_and_is_primed_at_the_open`; 6 hotkey mutants caught |
+| minor: `RETRO3DFX_CAP:FX_GLIDE_OSD=0` not a whole C string in both builds | separate literals; the linker put that one right after `gosd_frame_name`'s pointer table (byte before it `0x62`); the panel's 2.3.0 scanner takes a marker only after a NUL: it would have collected 11 of 12 | one NUL-led, NUL-separated array (`r3dfx_caps_blob`, `used`), walked by the log; a caps line that would overflow continues on a `caps (more):` line | native `the_panel_collects_every_marker_wherever_the_linker_puts_the_blob` / `the_panel_missed_one_marker_in_7889f81s_layout` (the panel's own `ctl_caps_collect`); python `test_the_built_dlls_declare_every_marker_as_a_whole_string` fails on `cad72fe6` and `355abd0a` (11 collected, the marker's 8 bytes before named), passes on `6de3cc7d`/`700c4f9f` |
+| minor: the fog test passed a mutant without `A_BLEND_SUB` | `gosd_fogmode(0xffffffff)` was compared with `~GOSD_FOG_OFF`, which moves with the macro | every one of the 32 fogMode bits checked alone against literal positions; `GOSD_FOG_OFF` pinned to `0xF3F`; each blend-operation bit alone | 7 fog mutants caught (the review's survivor among them) |
+| minor: the plan judged the panel from `SCREENSHOT 0` | GDI is the one capture not to trust on a Glide exclusive-fullscreen surface | section 9: engine screenshots (`v56k_shots.py`'s launchers), the expectation written down, a clean `aaCtrl`, AA step skipped unless an AA boot is planned, no stored switch during benchmarks | python `test_docs_name_the_switches` (the plan names `v56k_shots.py`; every `SCREENSHOT 0` line says it is never evidence) |
+| minor: two figures | "a rebuild differs only by the PE timestamp" holds only at the same output path; the BDDBDD fallback costs +16 bytes a rectangle, not +12 | section 7 and risk 2 | - |
+| nit: `GR_OSD_TRI` was an unbraced `if` | a dangling `else` hazard | `do { ... } while (0)`; same code (`grDrawTriangle` still ends in its tail `jmp`) | python `test_the_triangle_count_precedes_trisetup_in_the_c_path_only` |
+
+Mutation check of the fixes: 19 targeted mutants of `gosd.h`/`gcaps.h` (6 hotkey, 7 fog mask,
+6 blob), each caught by the native test; the unmutated source passes.

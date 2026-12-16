@@ -27,19 +27,30 @@ gosd.c and the five files the branch touches:
       (gc->state) and never calls a Glide state entry point: it queues its own
       register writes and triangles, and puts back every register it set, from
       Glide's own shadow of it;
-  (f) anti-aliasing refuses the session before anything is drawn;
+  (f) anti-aliasing refuses the session before anything is drawn; the hotkey
+      reads BOTH GetAsyncKeyState bits (a press and release between two swaps
+      - the agent's UIKEY - sets only the low one) and the session open primes
+      it, so a press from before the session is not one;
   (g) nothing new is imported: QueryPerformanceCounter/Frequency and WriteFile
       come through GetProcAddress;
-  (h) the capability markers exist only in gcaps.h, are referenced (logged) by
-      gosd.c so they stay in the image, and match what gosd.c's parsers read;
-  (i) the docs name the switches.
+  (h) the capability markers are ONE NUL-led blob in gcaps.h (no marker
+      literal anywhere in the h5 sources starts without its own NUL), are
+      referenced (logged) by gosd.c so they stay in the image, and match what
+      gosd.c's parsers read; and in every BUILT DLL that carries them, each is
+      a whole NUL-delimited C string that the 3dfx Control Panel's own scanner
+      (ctl_logic.h ctl_caps_collect) collects - 7889f81's builds failed this:
+      the linker put FX_GLIDE_OSD=0 right after a pointer table;
+  (i) the docs name the switches, and the hardware plan judges the panel from
+      the engine's own screenshot, not from a GDI capture.
 
 Reads the fork clone under voodoo-cleanroom/build/ (gitignored; the main
 tree's when a worktree has none) and SKIPS loudly when no clone carries gosd.h
 or git cannot show 104fa84.
 """
 import re
+import shutil
 import subprocess
+import tempfile
 from pathlib import Path
 
 import pytest
@@ -70,7 +81,8 @@ DECLS = [
     re.compile(r"void _grOsd(Env|Swap)\(void\);"),
     re.compile(r"void _grOsd(Open|Close)\(GrGC \*gc\);"),
     re.compile(r"#if GLIDE_USE_C_TRISETUP"),
-    re.compile(r"#define GR_OSD_TRI\(__gc\) if \(_grOsdTriCount\) \(__gc\)->stats\.trisProcessed\+\+"),
+    re.compile(r"#define GR_OSD_TRI\(__gc\) do \{ if \(_grOsdTriCount\) \(__gc\)->stats\.trisProcessed\+\+; "
+               r"\} while \(0\)"),
     re.compile(r"#else"),
     re.compile(r"#define GR_OSD_TRI\(__gc\)"),
     re.compile(r"#endif"),
@@ -219,6 +231,9 @@ def test_the_triangle_count_precedes_trisetup_in_the_c_path_only():
     m = re.search(r"#if GLIDE_USE_C_TRISETUP[^\n]*\n#define GR_OSD_TRI\(__gc\) ([^\n]*)\n#else[^\n]*\n"
                   r"#define GR_OSD_TRI\(__gc\)( /\*[^\n]*)?\n#endif", h)
     assert m, "GR_OSD_TRI: counts with the C triangle setup, nothing otherwise"
+    # one statement, braced: an unbraced `if` in a macro takes the next `else`
+    assert re.fullmatch(r"do \{ if \(_grOsdTriCount\) \(__gc\)->stats\.trisProcessed\+\+; \} while \(0\)"
+                        r"( /\*.*\*/)?", m.group(1)), m.group(1)
     assert "%define STATS 1" in now(f"{SRC}/xdraw2.asm"), "the asm setup no longer counts triangles"
 
 
@@ -383,6 +398,26 @@ def test_anti_aliasing_refuses_before_anything_is_drawn():
     assert "why == GOSD_FRAME_DRAW && osd.nrects > 1" in sw
 
 
+def test_the_hotkey_reads_both_bits_and_is_primed_at_the_open():
+    need_clone()
+    glue = code_only(now(f"{SRC}/gosd.c"))
+    sw = glue[glue.index("_grOsdSwap(void)"):]
+    sw = sw[:sw.index("\n}\n")]
+    # the whole GetAsyncKeyState value reaches gosd_key_poll (gosd.h): the high
+    # bit alone never sees a press and release between two swaps
+    assert "const unsigned ks = (unsigned short) GetAsyncKeyState((int) osdEnv.key);" in sw
+    assert "if (gosd_key_poll(&osd.keyDown, ks)) {" in sw
+    assert not re.search(r"GetAsyncKeyState\([^;]*\)\s*&", glue), "a GetAsyncKeyState bit masked off in gosd.c"
+    assert "gosd_key_edge" not in glue + code_only(now(f"{SRC}/gosd.h")), "7889f81's high-bit-only edge is back"
+    assert glue.count("GetAsyncKeyState(") == 2, "one read per swap, one at the open"
+    # the open primes it, in the drawn branch, after the session state is reset
+    op = glue[glue.index("_grOsdOpen(GrGC *gc)"):]
+    op = op[:op.index("\n}\n")]
+    prime = op.index("gosd_key_prime(&osd.keyDown, (unsigned short) GetAsyncKeyState((int) osdEnv.key));")
+    assert op.index("memset(&osd, 0, sizeof(osd));") < op.index("if (why == GOSD_SESSION_DRAW) {") < prime
+    assert re.search(r"if \(osdEnv\.key\)\s*gosd_key_prime\(", op), "primed only when a key is set"
+
+
 # ---- (g) imports ------------------------------------------------------------------------
 def test_the_glue_imports_nothing_new():
     need_clone()
@@ -405,20 +440,52 @@ def test_the_glue_imports_nothing_new():
 
 
 # ---- (h) the capability markers ------------------------------------------------------------
-def test_capability_markers_live_in_gcaps_only_and_are_referenced():
+OSD_MARKERS = [
+    "RETRO3DFX_CAPS 1",
+    "RETRO3DFX_CAP:FX_GLIDE_OSD=0", "RETRO3DFX_CAP:FX_GLIDE_OSD=fps", "RETRO3DFX_CAP:FX_GLIDE_OSD=full",
+    "RETRO3DFX_DEFAULT:FX_GLIDE_OSD=0", "RETRO3DFX_CAP:FX_GLIDE_OSD_KEY=*",
+    "RETRO3DFX_DEFAULT:FX_GLIDE_OSD_KEY=0", "RETRO3DFX_CAP:FX_GLIDE_OSD_POS=tl",
+    "RETRO3DFX_CAP:FX_GLIDE_OSD_POS=tr", "RETRO3DFX_CAP:FX_GLIDE_OSD_POS=bl",
+    "RETRO3DFX_CAP:FX_GLIDE_OSD_POS=br", "RETRO3DFX_DEFAULT:FX_GLIDE_OSD_POS=tl",
+]
+
+
+def caps_blob(text):
+    """gcaps.h's blob: (the declaration up to '=', the literals, the markers)"""
+    start = text.index("static const char r3dfx_caps_blob[]")
+    end = text.index(";", start)
+    decl = text[start:text.index("=", start)]
+    body = code_only(text[start:end])
+    literals = re.findall(r'"((?:\\.|[^"\\])*)"', body)
+    return decl, literals, [l[2:] for l in literals if l.startswith("\\0") and len(l) > 2]
+
+
+def test_capability_markers_are_one_nul_led_blob_in_gcaps_only():
     need_clone()
     caps = now(f"{SRC}/gcaps.h")
-    markers = re.findall(r'"(RETRO3DFX_(?:CAPS|CAP:|DEFAULT:)[^"]*)"', caps)
-    assert markers[0] == "RETRO3DFX_CAPS 1"
+    decl, literals, markers = caps_blob(caps)
+    assert "__attribute__((used))" in decl, "the blob is kept even if nothing referenced it"
+    # every literal of the blob is "\0<marker>", the last one a bare "\0": the
+    # array starts with a NUL, puts one between every two markers and ends in two
+    assert literals[-1] == "\\0", literals[-1]
+    assert all(l.startswith("\\0") and l.count("\\") == 1 for l in literals[:-1]), literals
+    assert markers == OSD_MARKERS, markers
     for m in markers[1:]:
         assert re.fullmatch(r"RETRO3DFX_(CAP|DEFAULT):[A-Z0-9_]+=[A-Za-z0-9_.:*+-]+", m), m
+    # NO literal in the h5 sources starts with a marker prefix without its own NUL
+    # before it (gcaps.h included): such a literal's leading byte is the linker's
+    # choice. And the OSD's markers live in gcaps.h alone. (Comments may name them.)
     for path in sorted((CLONE / "glide3x/h5").rglob("*")):
-        if path.suffix.lower() not in (".c", ".h") or path.name == "gcaps.h":
+        if path.suffix.lower() not in (".c", ".h"):
             continue
-        text = path.read_text(encoding="latin-1")
-        assert not re.search(r'"RETRO3DFX_(CAPS|CAP:|DEFAULT:)', text), f"{path.name} carries a marker"
+        text = code_only(path.read_text(encoding="latin-1"))
+        assert not re.search(r'"RETRO3DFX_(CAPS|CAP:|DEFAULT:)', text), f"{path.name}: a marker without its NUL"
+        if path.name != "gcaps.h":
+            assert not re.search(r"RETRO3DFX_(CAP|DEFAULT):FX_GLIDE_OSD", text), f"{path.name} carries an OSD marker"
+    glue = code_only(now(f"{SRC}/gosd.c"))
     assert '#include "gcaps.h"' in now(f"{SRC}/gosd.c")
-    assert "r3dfx_caps[i]" in code_only(now(f"{SRC}/gosd.c")), "the table is logged (kept in the image)"
+    assert "r3dfx_caps_blob + 1" in glue, "the blob is walked and logged (kept in the image)"
+    assert "r3dfx_caps[" not in glue, "7889f81's array of separate literals is back"
     # the GR_EXTENSION string never carries one
     assert "RETRO3DFX_CAP" not in now(f"{SRC}/diget.c")
 
@@ -427,8 +494,8 @@ def test_capability_markers_cover_every_value_the_parsers_read():
     need_clone()
     caps = now(f"{SRC}/gcaps.h")
     hdr = code_only(now(f"{SRC}/gosd.h"))
-    got = set(re.findall(r'"RETRO3DFX_CAP:(FX_GLIDE_OSD(?:_KEY|_POS)?)=([^"]+)"', caps))
-    defaults = dict(re.findall(r'"RETRO3DFX_DEFAULT:(FX_GLIDE_OSD(?:_KEY|_POS)?)=([^"]+)"', caps))
+    got = set(re.findall(r'"\\0RETRO3DFX_CAP:(FX_GLIDE_OSD(?:_KEY|_POS)?)=([^"]+)"', caps))
+    defaults = dict(re.findall(r'"\\0RETRO3DFX_DEFAULT:(FX_GLIDE_OSD(?:_KEY|_POS)?)=([^"]+)"', caps))
     # the words gosd_parse_mode / gosd_parse_pos accept
     mode = hdr[hdr.index("gosd_parse_mode(const char *s, int *known)"):]
     mode = mode[:mode.index("\n}\n")]
@@ -442,6 +509,98 @@ def test_capability_markers_cover_every_value_the_parsers_read():
     assert defaults == {"FX_GLIDE_OSD": "0", "FX_GLIDE_OSD_KEY": "0", "FX_GLIDE_OSD_POS": "tl"}
 
 
+# ---- (h) the built DLLs, through the panel's own scanner ---------------------------------------
+# A C program around scripts/3dfx/3dfxctl/ctl_logic.h ctl_caps_collect - the
+# checkout's true source. That scanner knows the RETROGL_ prefixes; renaming
+# every "RETRO3DFX_" to "RETROGL_" (two bytes shorter) keeps every byte around a
+# marker (the byte before it, its characters, the NUL after it), so its verdict
+# on the renamed marker is its verdict on the original under the RETRO3DFX_
+# prefixes (its 96-character limit moves by two; these are under 40).
+SCAN_C = r'''
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include "ctl_logic.h"
+int main(int argc, char **argv)
+{
+    static char list[CTL_CAPS_MAX];
+    FILE *f = fopen(argv[1], "rb");
+    long n;
+    char *img, *ren;
+    const char *p;
+    size_t i = 0, o = 0;
+    int got;
+    if (!f) return 2;
+    fseek(f, 0, SEEK_END); n = ftell(f); fseek(f, 0, SEEK_SET);
+    img = malloc((size_t) n); ren = malloc((size_t) n);
+    if (!img || !ren || fread(img, 1, (size_t) n, f) != (size_t) n) return 3;
+    fclose(f);
+    while (i < (size_t) n) {
+        if ((size_t) n - i >= 10 && memcmp(img + i, "RETRO3DFX_", 10) == 0) {
+            memcpy(ren + o, "RETROGL_", 8); o += 8; i += 10;
+        } else {
+            ren[o++] = img[i++];
+        }
+    }
+    got = ctl_caps_collect(ren, (unsigned long) o, list, sizeof list);
+    printf("collected %d\n", got);
+    for (p = list; *p; p += strlen(p) + 1)
+        printf("%s\n", p);
+    return 0;
+}
+'''
+
+
+def osd_dlls():
+    """every built Glide DLL here that carries the OSD's markers"""
+    cands = sorted((ROOT / "voodoo-cleanroom/out").glob("glide3x*.dll"))
+    if CLONE is not None:
+        cands.append(CLONE / "glide3x/h5/lib/glide3x.dll")
+    return [p for p in cands if p.is_file() and b"RETRO3DFX_CAP:FX_GLIDE_OSD" in p.read_bytes()]
+
+
+def whole_string_markers(img):
+    """(whole, broken): every marker-prefixed string of the image, by whether it is a
+    whole C string - a NUL (or the image start) before it, [A-Za-z0-9_.:=*+- ] up to
+    96 characters, a NUL after it: the rule of every 3dfx Control Panel scanner"""
+    whole, broken = [], []
+    for m in re.finditer(rb"RETRO3DFX_(?:CAPS|CAP:|DEFAULT:)", img):
+        i = m.start()
+        j = img.find(b"\0", i)
+        text = img[i:j if j >= 0 else len(img)]
+        ok = (i == 0 or img[i - 1] == 0) and j >= 0 and re.fullmatch(rb"[A-Za-z0-9_.:=*+\- ]{1,96}", text)
+        (whole if ok else broken).append((i, text.decode("latin-1", "replace"), img[max(0, i - 8):i].hex()))
+    return whole, broken
+
+
+def test_the_built_dlls_declare_every_marker_as_a_whole_string():
+    dlls = osd_dlls()
+    if not dlls:
+        pytest.skip("no built Glide DLL with the OSD markers under voodoo-cleanroom/out or the fork clone's "
+                    "lib - the built-artifact markers were NOT checked")
+    cc = shutil.which("gcc") or shutil.which("cc")
+    if not cc:
+        pytest.skip("no host C compiler - the panel's scanner was NOT run over the built DLLs")
+    with tempfile.TemporaryDirectory() as d:
+        src = Path(d) / "scan.c"
+        src.write_text(SCAN_C)
+        exe = Path(d) / "scan"
+        r = subprocess.run([cc, "-std=c11", "-O1", "-Wall", f"-I{ROOT / 'scripts/3dfx/3dfxctl'}", str(src),
+                            "-o", str(exe)], capture_output=True, text=True)
+        assert r.returncode == 0, r.stderr
+        for dll in dlls:
+            img = dll.read_bytes()
+            whole, broken = whole_string_markers(img)
+            assert not broken, (f"{dll}: marker(s) that are not whole NUL-delimited strings "
+                                f"(offset, text, the 8 bytes before): {broken}")
+            r = subprocess.run([str(exe), str(dll)], capture_output=True, text=True)
+            assert r.returncode == 0, r.stderr
+            got = {l.replace("RETROGL_", "RETRO3DFX_", 1) for l in r.stdout.splitlines()[1:]}
+            missing = [m for m in OSD_MARKERS if m not in got]
+            assert not missing, f"{dll}: the panel's scanner does not collect {missing}"
+            assert len(whole) >= len(OSD_MARKERS), (dll, len(whole))
+
+
 # ---- (i) docs ---------------------------------------------------------------------------------
 def test_docs_name_the_switches():
     note = ROOT / "voodoo-cleanroom/docs/research/doom3-v5/impl-glideosd.md"
@@ -450,6 +609,15 @@ def test_docs_name_the_switches():
     for word in ("FX_GLIDE_OSD", "FX_GLIDE_OSD_KEY", "FX_GLIDE_OSD_POS", "retro3dfx-osd",
                  "anti-aliasing", "RETRO_GLIDE_MAPLOG", "test_h5_glide_osd"):
         assert word in text, word
+    # the hardware plan judges the panel from the ENGINE's screenshot (v56k_shots.py's
+    # rule for a Glide exclusive-fullscreen surface), never from a GDI capture
+    plan = text[text.index("## 9."):text.index("## 10.")]
+    assert "v56k_shots.py" in plan, "the plan does not take the engine's screenshot"
+    for line in plan.splitlines():
+        if "SCREENSHOT 0" in line:
+            assert "not evidence" in line or "never" in line, f"the plan judges from a GDI capture: {line!r}"
+    # the hotkey's low bit, so UIKEY can drive step 6
+    assert "pressed since" in text
     readme = (ROOT / "voodoo-cleanroom/README.md").read_text(encoding="utf-8")
     row = next((l for l in readme.splitlines() if l.startswith("| `FX_GLIDE_OSD`")), None)
     assert row, "voodoo-cleanroom/README.md has no FX_GLIDE_OSD row in the Glide switch table"

@@ -22,18 +22,28 @@
  *       inside the screen, with no text rectangle overlapping another; the
  *       lower-left origin's mirrored rows land on the same screen pixels;
  *   (c) the switch parsers (the values the panel writes, and junk), the
- *       session and frame gates (anti-aliasing refused), the hotkey edge;
+ *       session and frame gates (anti-aliasing refused), the hotkey - both
+ *       GetAsyncKeyState bits, through a model of Win32's async key state, so
+ *       a press and release between two swaps (the agent's UIKEY) toggles,
+ *       a held key toggles once and a press from before the session does not
+ *       (7889f81's high-bit-only edge is kept here to show what it missed);
  *   (d) the statistics window: fps, average and longest frame time, per-frame
  *       triangles/downloads/KB, counter wrap and reset, a timer that goes
  *       back, no timer;
  *   (e) the text formatting and its caps (a line never passes 24 columns);
  *   (f) the register values the overlay draws with and which of the game's
- *       registers it touches (fog/stencil/combine only when they must change),
- *       the clip words Glide itself writes for a full-screen window, the FIFO
- *       cost of a frame;
+ *       registers it touches (fog/stencil/combine only when they must change;
+ *       fogMode bit by bit against literal positions), the clip words Glide
+ *       itself writes for a full-screen window, the FIFO cost of a frame;
  *   (g) the capability markers (gcaps.h) are well formed, every CAP value is
- *       one its parser knows, and every DEFAULT is what the parser returns for
- *       an absent variable.
+ *       one its parser knows, every DEFAULT is what the parser returns for an
+ *       absent variable, and the 3dfx Control Panel's own scanner
+ *       (scripts/3dfx/3dfxctl/ctl_logic.h ctl_caps_collect, which takes a
+ *       marker only as a whole NUL-delimited C string) collects all twelve
+ *       from the blob whatever bytes the linker puts before and after it -
+ *       and misses one in 7889f81's layout (separate literals, one right after
+ *       a pointer table). tests/python/test_h5_glide_osd.py runs the same
+ *       scanner over the built DLLs.
  */
 #include "munit.h"
 #include <stdlib.h>
@@ -57,6 +67,8 @@
 #  include "gcaps_pin.h"
 #  define GCAPS_FROM "pinned copy: tests/native/gcaps_pin.h"
 #endif
+/* the 3dfx Control Panel's capability scanner, true source */
+#include "../../scripts/3dfx/3dfxctl/ctl_logic.h"
 
 /* ---- the card model: rasterise rectangles into a counter buffer ---------- */
 static unsigned char *canvas_new(int w, int h)
@@ -493,14 +505,172 @@ TEST(frame_gate_order_and_the_colour_mask)
     CHECK(strcmp(gosd_frame_name(99), "?") == 0, "names");
 }
 
-TEST(hotkey_toggles_once_per_press)
+/* A model of Win32's async key state for one key: down or up, and the
+ * "pressed since the last read" bit, which a key-down event sets (autorepeat
+ * ones too) and ANY GetAsyncKeyState read of the key clears. ak_read returns
+ * what (unsigned short) GetAsyncKeyState(vk) returns. */
+typedef struct { int down, since; } akey_t;
+static void ak_down(akey_t *k) { k->down = 1; k->since = 1; }
+static void ak_up(akey_t *k) { k->down = 0; }
+static unsigned ak_read(akey_t *k)
 {
-    int was = 0, toggles = 0, i;
-    static const int down[] = {0, 1, 1, 1, 0, 0, 1, 0, 1, 1, 0};
-    for (i = 0; i < (int) (sizeof down / sizeof down[0]); i++)
-        toggles += gosd_key_edge(&was, down[i]);
+    const unsigned v = (k->down ? GOSD_KEY_DOWN : 0u) | (k->since ? GOSD_KEY_SINCE : 0u);
+    k->since = 0;
+    return v;
+}
+/* the agent's UIKEY (agent/src/input.c send_key_press_ex): keybd_event down,
+ * then up, back to back - both between two swaps */
+static void ak_uikey(akey_t *k) { ak_down(k); ak_up(k); }
+
+/* 7889f81's hotkey, gosd_key_edge: GetAsyncKeyState's high bit alone. Kept
+ * to show what it missed; the DLL no longer has it. */
+static int old_key_edge_7889f81(int *wasDown, int downNow)
+{
+    const int press = downNow && !*wasDown;
+    *wasDown = downNow ? 1 : 0;
+    return press;
+}
+
+TEST(hotkey_raw_bits)
+{
+    int was;
+    CHECK_EQ_U(GOSD_KEY_DOWN, 0x8000u);
+    CHECK_EQ_U(GOSD_KEY_SINCE, 0x0001u);
+    was = 0; CHECK_EQ_I(gosd_key_poll(&was, 0x0000u), 0); CHECK_EQ_I(was, 0);
+    was = 0; CHECK_EQ_I(gosd_key_poll(&was, 0x8000u), 1); CHECK_EQ_I(was, 1);
+    was = 0; CHECK_EQ_I(gosd_key_poll(&was, 0x8001u), 1); CHECK_EQ_I(was, 1);
+    was = 0; CHECK_EQ_I(gosd_key_poll(&was, 0x0001u), 1); CHECK_EQ_I(was, 0);   /* down and up between */
+    was = 0; CHECK_EQ_I(gosd_key_poll(&was, (unsigned short) -1), 1); CHECK_EQ_I(was, 1); /* SHORT -1 */
+    was = 1; CHECK_EQ_I(gosd_key_poll(&was, 0x8001u), 0); CHECK_EQ_I(was, 1);   /* held, autorepeat */
+    was = 1; CHECK_EQ_I(gosd_key_poll(&was, 0x8000u), 0); CHECK_EQ_I(was, 1);   /* held */
+    was = 1; CHECK_EQ_I(gosd_key_poll(&was, 0x0001u), 0); CHECK_EQ_I(was, 0);   /* released after repeats */
+    was = 1; CHECK_EQ_I(gosd_key_poll(&was, 0x0000u), 0); CHECK_EQ_I(was, 0);   /* released */
+    was = 1; gosd_key_prime(&was, 0x0001u); CHECK_EQ_I(was, 0);                  /* a stale bit is dropped */
+    was = 0; gosd_key_prime(&was, 0x8000u); CHECK_EQ_I(was, 1);                  /* held at the open */
+    was = 0; gosd_key_prime(&was, 0x8001u); CHECK_EQ_I(was, 1);
+}
+
+TEST(hotkey_sees_a_press_and_release_between_two_swaps)
+{
+    akey_t k = {0, 0};
+    int was = 0, toggles = 0, oldWas = 0, oldToggles = 0, i;
+
+    /* the hardware plan's step 6: two UIKEYs, each between two swaps */
+    gosd_key_prime(&was, ak_read(&k));                  /* the session open */
+    for (i = 0; i < 6; i++) {
+        if (i == 1 || i == 4)
+            ak_uikey(&k);
+        toggles += gosd_key_poll(&was, ak_read(&k));    /* one swap */
+    }
+    CHECK_EQ_I(toggles, 2);                             /* the totals' "2 key toggles" */
+
+    /* 7889f81 read the same key state and saw nothing */
+    k.down = k.since = 0;
+    (void) ak_read(&k);
+    for (i = 0; i < 6; i++) {
+        if (i == 1 || i == 4)
+            ak_uikey(&k);
+        oldToggles += old_key_edge_7889f81(&oldWas, (ak_read(&k) & GOSD_KEY_DOWN) != 0);
+    }
+    CHECK_EQ_I(oldToggles, 0);
+
+    /* a quick tap at ~10 fps (DOOM 3 on the V5): down and up inside one frame */
+    k.down = k.since = 0;
+    was = 0; toggles = 0;
+    gosd_key_prime(&was, ak_read(&k));
+    ak_down(&k); ak_up(&k);
+    toggles += gosd_key_poll(&was, ak_read(&k));
+    toggles += gosd_key_poll(&was, ak_read(&k));
+    CHECK_EQ_I(toggles, 1);
+
+    /* two taps in two frames: two toggles; two taps inside ONE frame are one */
+    k.down = k.since = 0;
+    was = 0; toggles = 0;
+    ak_uikey(&k); toggles += gosd_key_poll(&was, ak_read(&k));
+    ak_uikey(&k); toggles += gosd_key_poll(&was, ak_read(&k));
+    ak_uikey(&k); ak_uikey(&k); toggles += gosd_key_poll(&was, ak_read(&k));
     CHECK_EQ_I(toggles, 3);
+}
+
+TEST(hotkey_a_held_key_toggles_once)
+{
+    akey_t k = {0, 0};
+    int was = 0, toggles = 0, i;
+
+    gosd_key_prime(&was, ak_read(&k));
+    ak_down(&k);                                        /* pressed */
+    toggles += gosd_key_poll(&was, ak_read(&k));
+    for (i = 0; i < 20; i++) {                          /* held: autorepeat between swaps */
+        ak_down(&k);
+        toggles += gosd_key_poll(&was, ak_read(&k));
+    }
+    ak_down(&k);                                        /* a repeat, then the release, */
+    ak_up(&k);                                          /* both before the next swap */
+    toggles += gosd_key_poll(&was, ak_read(&k));
+    toggles += gosd_key_poll(&was, ak_read(&k));
+    CHECK_EQ_I(toggles, 1);
     CHECK_EQ_I(was, 0);
+
+    /* level samples alone (the low bit always 0, as if another reader took
+     * it): one toggle per press seen down, as 7889f81 counted */
+    {
+        static const int down[] = {0, 1, 1, 1, 0, 0, 1, 0, 1, 1, 0};
+        int n = 0, o = 0, ow = 0;
+        was = 0;
+        for (i = 0; i < (int) (sizeof down / sizeof down[0]); i++) {
+            n += gosd_key_poll(&was, down[i] ? GOSD_KEY_DOWN : 0u);
+            o += old_key_edge_7889f81(&ow, down[i]);
+        }
+        CHECK_EQ_I(n, 3);
+        CHECK_EQ_I(o, 3);
+        /* the same with the low bit set at every down sample (autorepeat) */
+        n = 0; was = 0;
+        for (i = 0; i < (int) (sizeof down / sizeof down[0]); i++)
+            n += gosd_key_poll(&was, down[i] ? GOSD_KEY_DOWN | GOSD_KEY_SINCE : 0u);
+        CHECK_EQ_I(n, 3);
+    }
+}
+
+TEST(hotkey_a_press_from_before_the_session_is_not_one)
+{
+    akey_t k = {0, 0};
+    int was = 0, toggles = 0;
+
+    /* Scroll Lock pressed at the desktop, nobody read it since: the low bit
+     * is still set when the game opens Glide. The open's read drops it. */
+    ak_uikey(&k);
+    gosd_key_prime(&was, ak_read(&k));
+    toggles += gosd_key_poll(&was, ak_read(&k));
+    CHECK_EQ_I(toggles, 0);
+    /* without that read the first swap would have hidden the panel */
+    k.down = 0; k.since = 0;
+    ak_uikey(&k);
+    was = 0;
+    CHECK_EQ_I(gosd_key_poll(&was, ak_read(&k)), 1);
+
+    /* held through the open: not a press until released and pressed again */
+    k.down = k.since = 0;
+    was = 0; toggles = 0;
+    ak_down(&k);
+    gosd_key_prime(&was, ak_read(&k));
+    ak_down(&k);                                        /* autorepeat */
+    toggles += gosd_key_poll(&was, ak_read(&k));
+    ak_up(&k);
+    toggles += gosd_key_poll(&was, ak_read(&k));
+    CHECK_EQ_I(toggles, 0);
+    ak_down(&k);
+    toggles += gosd_key_poll(&was, ak_read(&k));
+    CHECK_EQ_I(toggles, 1);
+
+    /* the low bit is shared: if the game reads the same key first, a tap
+     * between two swaps is lost (the design note says so) - only a press
+     * still down at a swap is seen */
+    k.down = k.since = 0;
+    was = 0; toggles = 0;
+    ak_uikey(&k);
+    (void) ak_read(&k);                                 /* the game's own GetAsyncKeyState */
+    toggles += gosd_key_poll(&was, ak_read(&k));
+    CHECK_EQ_I(toggles, 0);
 }
 
 /* ==== (d) the statistics window ============================================ */
@@ -679,6 +849,37 @@ TEST(the_overlay_draws_flat_blended_and_unclipped)
 TEST(fog_stencil_and_combine_are_touched_only_when_they_must_change)
 {
     gosd_u32 v;
+    int b;
+    /* fogMode, bit by bit, against LITERAL positions (h3defs.h): bits 0-5 (the
+     * fog equation: enable, add, mult, alpha, z, constant) and 8-11 (the blend
+     * operation: RGB reverse, RGB subtract, alpha reverse, alpha subtract) go;
+     * bits 6-7 (fog dither, fog zones - nothing without fog) and 12 up (the
+     * dither rotation) stay. A mask that loses one of the ten fails here. */
+    CHECK_EQ_U(GOSD_FOG_OFF, 0xF3Fu);
+    for (b = 0; b < 32; b++) {
+        const gosd_u32 bit = 1u << b;
+        const int goes = b <= 5 || (b >= 8 && b <= 11);
+        const int touched = gosd_fogmode(bit, &v);
+        if (touched != goes || v != (goes ? 0u : bit))
+            fprintf(stderr, "    fogMode bit %d: touched %d value 0x%x\n", b, touched, v);
+        CHECK_EQ_I(touched, goes);
+        CHECK_EQ_U(v, goes ? 0u : bit);
+    }
+    /* each blend-operation bit alone forces the write and is cleared: a
+     * subtractive or reversed blend left by the game's last draw would
+     * otherwise blend the panel as 0*src - 1*dst */
+    {
+        static const gosd_u32 op[4] = { GOSD_FOG_RGB_BLEND_REVERSE, GOSD_FOG_RGB_BLEND_SUB,
+                                        GOSD_FOG_A_BLEND_REVERSE, GOSD_FOG_A_BLEND_SUB };
+        static const gosd_u32 at[4] = { 1u << 8, 1u << 9, 1u << 10, 1u << 11 };
+        for (b = 0; b < 4; b++) {
+            CHECK_EQ_U(op[b], at[b]);
+            CHECK_EQ_I(gosd_fogmode(op[b], &v), 1);
+            CHECK_EQ_U(v, 0);
+            CHECK_EQ_I(gosd_fogmode(op[b] | (3u << 12), &v), 1);
+            CHECK_EQ_U(v, 3u << 12);
+        }
+    }
     /* fog: the fog equation and the blend-operation bits go, dither rotation stays */
     CHECK_EQ_I(gosd_fogmode(0, &v), 0);
     CHECK_EQ_I(gosd_fogmode((3u << 12) | (1u << 6), &v), 0);            /* dither only */
@@ -761,12 +962,40 @@ static int cap_chars_ok(const char *s)
     return 1;
 }
 
+/* the markers of gcaps.h's blob, in order: from r3dfx_caps_blob + 1 to the
+ * empty string. Returns the count (at most max). */
+static int caps_walk(const char **out, int max)
+{
+    const char *m = r3dfx_caps_blob + 1;
+    int n = 0;
+    while (*m && n < max) {
+        out[n++] = m;
+        m += strlen(m) + 1;
+    }
+    return n;
+}
+
+/* every marker this build must declare, spelled out here (not read from the
+ * blob), in the blob's order */
+static const char *const want_caps[] = {
+    "RETRO3DFX_CAPS 1",
+    "RETRO3DFX_CAP:FX_GLIDE_OSD=0", "RETRO3DFX_CAP:FX_GLIDE_OSD=fps",
+    "RETRO3DFX_CAP:FX_GLIDE_OSD=full", "RETRO3DFX_DEFAULT:FX_GLIDE_OSD=0",
+    "RETRO3DFX_CAP:FX_GLIDE_OSD_KEY=*", "RETRO3DFX_DEFAULT:FX_GLIDE_OSD_KEY=0",
+    "RETRO3DFX_CAP:FX_GLIDE_OSD_POS=tl", "RETRO3DFX_CAP:FX_GLIDE_OSD_POS=tr",
+    "RETRO3DFX_CAP:FX_GLIDE_OSD_POS=bl", "RETRO3DFX_CAP:FX_GLIDE_OSD_POS=br",
+    "RETRO3DFX_DEFAULT:FX_GLIDE_OSD_POS=tl",
+};
+#define NWANT ((int) (sizeof want_caps / sizeof want_caps[0]))
+
 TEST(capability_markers_are_well_formed_and_parse)
 {
+    const char *list[64];
+    const int nlist = caps_walk(list, 64);
     int i, caps = 0, defaults = 0, haveMode = 0, haveKey = 0, havePos = 0;
-    CHECK(r3dfx_caps[0] && strcmp(r3dfx_caps[0], "RETRO3DFX_CAPS 1") == 0, "format line first");
-    for (i = 1; r3dfx_caps[i]; i++) {
-        const char *m = r3dfx_caps[i], *var, *eq;
+    CHECK(nlist > 0 && strcmp(list[0], "RETRO3DFX_CAPS 1") == 0, "format line first");
+    for (i = 1; i < nlist; i++) {
+        const char *m = list[i], *var, *eq;
         char name[64], val[64];
         int isDef = 0, k;
         size_t nlen;
@@ -805,22 +1034,120 @@ TEST(capability_markers_are_well_formed_and_parse)
         }
     }
     CHECK(haveMode && haveKey && havePos, "every variable declares its default");
-    /* all three modes, all four corners */
-    {
-        static const char *const want[] = {
-            "RETRO3DFX_CAP:FX_GLIDE_OSD=0", "RETRO3DFX_CAP:FX_GLIDE_OSD=fps",
-            "RETRO3DFX_CAP:FX_GLIDE_OSD=full", "RETRO3DFX_CAP:FX_GLIDE_OSD_KEY=*",
-            "RETRO3DFX_CAP:FX_GLIDE_OSD_POS=tl", "RETRO3DFX_CAP:FX_GLIDE_OSD_POS=tr",
-            "RETRO3DFX_CAP:FX_GLIDE_OSD_POS=bl", "RETRO3DFX_CAP:FX_GLIDE_OSD_POS=br", 0 };
-        int w;
-        for (w = 0; want[w]; w++) {
-            int found = 0;
-            for (i = 0; r3dfx_caps[i]; i++)
-                if (strcmp(r3dfx_caps[i], want[w]) == 0) found = 1;
-            CHECK(found, want[w]);
+    /* exactly the twelve, in order: all three modes, all four corners, the defaults */
+    CHECK_EQ_I(nlist, NWANT);
+    for (i = 0; i < NWANT && i < nlist; i++)
+        CHECK(strcmp(list[i], want_caps[i]) == 0, want_caps[i]);
+    printf("        %d CAP and %d DEFAULT markers\n", caps, defaults);
+}
+
+/* ---- the panel's scanner over the blob ---------------------------------------
+ * ctl_caps_collect (ctl_logic.h) collects RETROGL_ markers. Renaming every
+ * "RETRO3DFX_" to "RETROGL_" (two bytes shorter) keeps every byte around a
+ * marker - the byte before it, its characters, the NUL after it - so the
+ * scanner's verdict on a renamed marker is its verdict on the original under
+ * the RETRO3DFX_ prefixes (its 96-character limit moves by 2; these are under
+ * 40). */
+static size_t r3_rename(const char *in, size_t n, char *out)
+{
+    size_t i = 0, o = 0;
+    while (i < n) {
+        if (n - i >= 10 && memcmp(in + i, "RETRO3DFX_", 10) == 0) {
+            memcpy(out + o, "RETROGL_", 8);
+            o += 8;
+            i += 10;
+        } else {
+            out[o++] = in[i++];
         }
     }
-    printf("        %d CAP and %d DEFAULT markers\n", caps, defaults);
+    return o;
+}
+
+/* how many of want_caps the scanner collects from img (and the scanner's own count) */
+static int r3_collect(const char *img, size_t n, int *collected, char *missing, size_t mlen)
+{
+    static char ren[16384], list[CTL_CAPS_MAX];
+    char probe[128];
+    size_t rn;
+    int i, found = 0;
+
+    missing[0] = 0;
+    if (n > sizeof ren) return -1;
+    rn = r3_rename(img, n, ren);
+    *collected = ctl_caps_collect(ren, (unsigned long) rn, list, sizeof list);
+    for (i = 0; i < NWANT; i++) {
+        r3_rename(want_caps[i], strlen(want_caps[i]) + 1, probe);
+        if (ctl_caps_has(list, probe))
+            found++;
+        else if (!missing[0])
+            snprintf(missing, mlen, "%s", want_caps[i]);
+    }
+    return found;
+}
+
+TEST(the_panel_collects_every_marker_wherever_the_linker_puts_the_blob)
+{
+    /* what can sit before the blob: nothing, a NUL, text, and the two 7889f81
+     * builds' real bytes - a pointer table whose last byte is the image base's
+     * high byte (C variant d0 2d 71 62 d4 2d 71 62, asm variant "PnqbTnqb") */
+    static const char *const before[] = {
+        "", "\x00", "caps", "\xd0\x2d\x71\x62\xd4\x2d\x71\x62", "PnqbTnqb", "\x9cmqb<nqbCnqbInqbPnqbTnqb"
+    };
+    static const char *const after[] = { "", "tail", "\xff\xff" };
+    static char img[4096];
+    const size_t blobLen = sizeof r3dfx_caps_blob;      /* the literal's own NUL included */
+    int b, a;
+
+    CHECK_EQ_U(r3dfx_caps_blob[0], 0);                  /* starts with a NUL */
+    CHECK_EQ_U(r3dfx_caps_blob[blobLen - 1], 0);        /* ends in two */
+    CHECK_EQ_U(r3dfx_caps_blob[blobLen - 2], 0);
+    for (b = 1; b + 2 < (int) blobLen; b++)            /* no empty marker inside */
+        if (r3dfx_caps_blob[b] == 0 && r3dfx_caps_blob[b + 1] == 0)
+            CHECK(0, "two NULs before the end: an empty marker would end the walk early");
+    for (b = 0; b < (int) (sizeof before / sizeof before[0]); b++)
+        for (a = 0; a < (int) (sizeof after / sizeof after[0]); a++) {
+            const size_t nb = (b == 1) ? 1 : strlen(before[b]);
+            size_t n = 0;
+            int got, collected;
+            char missing[96];
+            memcpy(img + n, "MZ\x90\0", 4); n += 4;
+            memcpy(img + n, before[b], nb); n += nb;
+            memcpy(img + n, r3dfx_caps_blob, blobLen); n += blobLen;
+            memcpy(img + n, after[a], strlen(after[a])); n += strlen(after[a]);
+            got = r3_collect(img, n, &collected, missing, sizeof missing);
+            if (got != NWANT)
+                fprintf(stderr, "    before #%d after #%d: %d of %d, missing %s\n", b, a, got, NWANT, missing);
+            CHECK_EQ_I(got, NWANT);
+            CHECK_EQ_I(collected, NWANT);
+        }
+}
+
+TEST(the_panel_missed_one_marker_in_7889f81s_layout)
+{
+    /* 7889f81 had an array of separate literals; the linker put
+     * "...FX_GLIDE_OSD=0" right after gosd_frame_name's pointer table and the
+     * others after NUL padding. With pointers whose bytes are all text - as
+     * the last four of the asm build's six were ("CnqbInqbPnqbTnqb") - no
+     * panel scanner can tell the marker from the tail of a longer string:
+     * 2.3.0's needs a NUL right before it, and 2.4.0's (branch
+     * worktree-panel24), which also accepts binary data before it, finds only
+     * text back to a NUL. The same scanner, the same check as above: one
+     * marker short - so that check bites. */
+    static char img[2048];
+    size_t n = 0;
+    int i, got, collected;
+    char missing[96];
+    memcpy(img + n, "MZ\x90\0", 4); n += 4;
+    memcpy(img + n, "RETRO3DFX_CAPS 1\0\0\0\0", 20); n += 20;
+    memcpy(img + n, "masked\0\0CnqbInqbPnqbTnqb", 24); n += 24;
+    for (i = 1; i < NWANT; i++) {
+        const size_t len = strlen(want_caps[i]) + 1;
+        memcpy(img + n, want_caps[i], len); n += len;
+        while (n % 4) img[n++] = 0;
+    }
+    got = r3_collect(img, n, &collected, missing, sizeof missing);
+    CHECK_EQ_I(got, NWANT - 1);
+    CHECK(strcmp(missing, "RETRO3DFX_CAP:FX_GLIDE_OSD=0") == 0, missing);
 }
 
 MUNIT_MAIN("h5 Glide FX_GLIDE_OSD on-screen statistics (" GOSD_FROM "; " GCAPS_FROM ")", {
@@ -838,7 +1165,10 @@ MUNIT_MAIN("h5 Glide FX_GLIDE_OSD on-screen statistics (" GOSD_FROM "; " GCAPS_F
     RUN(position_switch_values);
     RUN(any_anti_aliasing_refuses_the_session);
     RUN(frame_gate_order_and_the_colour_mask);
-    RUN(hotkey_toggles_once_per_press);
+    RUN(hotkey_raw_bits);
+    RUN(hotkey_sees_a_press_and_release_between_two_swaps);
+    RUN(hotkey_a_held_key_toggles_once);
+    RUN(hotkey_a_press_from_before_the_session_is_not_one);
     RUN(statistics_window_fps_frame_times_and_counters);
     RUN(statistics_at_the_acpi_timer_and_high_rates);
     RUN(counter_wrap_and_reset);
@@ -850,4 +1180,6 @@ MUNIT_MAIN("h5 Glide FX_GLIDE_OSD on-screen statistics (" GOSD_FROM "; " GCAPS_F
     RUN(fifo_cost_of_a_frame);
     RUN(colours);
     RUN(capability_markers_are_well_formed_and_parse);
+    RUN(the_panel_collects_every_marker_wherever_the_linker_puts_the_blob);
+    RUN(the_panel_missed_one_marker_in_7889f81s_layout);
 })

@@ -241,14 +241,48 @@ gosd_frame_name(int why)
 }
 
 /* ==== 3. hotkey =============================================================
- * GetAsyncKeyState's high bit, polled once per swap: one toggle per press.
- * Returns 1 on the swap that first sees the key down. */
+ * GetAsyncKeyState, polled once per swap, both of its bits: the high bit is
+ * "down now", the low bit "pressed since the last read" - set by a key-down
+ * event (taken here to include autorepeat ones: the rule below is right
+ * either way) and cleared by ANY caller's read of that key (Win32's own
+ * caveat). One poll counts a press when
+ *   - the key is down and was up at the last poll (a press seen down), or
+ *   - the key is up, was up at the last poll, and was pressed in between: a
+ *     press AND release that both fell between two swaps. The high bit alone
+ *     never sees those - the agent's UIKEY sends the key down and up back to
+ *     back, and a tap shorter than one frame (DOOM 3 runs ~10 fps on the V5)
+ *     is gone by the next swap.
+ * A held key (autorepeat sets the low bit at every poll) counts once, and its
+ * release - up now, DOWN at the last poll, the low bit set by the last repeats
+ * - does not count again. The session open primes the state with one read
+ * (gosd_key_prime): that read consumes a low bit left by a press from BEFORE
+ * the session, which would otherwise hide the panel at the first swap. The
+ * low bit is shared: a game that reads the same key with GetAsyncKeyState
+ * takes it first, and then only a press still down at a swap is seen. */
+#define GOSD_KEY_DOWN  0x8000u        /* GetAsyncKeyState: down now */
+#define GOSD_KEY_SINCE 0x0001u        /* GetAsyncKeyState: pressed since the last read */
+
+/* Returns 1 when this poll sees a new press. */
 static __inline int
-gosd_key_edge(int *wasDown, int downNow)
+gosd_key_press(int *wasDown, int downNow, int pressedSince)
 {
-  const int press = downNow && !*wasDown;
+  const int press = downNow ? !*wasDown : (!*wasDown && pressedSince);
   *wasDown = downNow ? 1 : 0;
   return press;
+}
+
+/* the same, from GetAsyncKeyState's value (as unsigned short) */
+static __inline int
+gosd_key_poll(int *wasDown, unsigned ks)
+{
+  return gosd_key_press(wasDown, (ks & GOSD_KEY_DOWN) != 0, (ks & GOSD_KEY_SINCE) != 0);
+}
+
+/* the session open's read: a key held now is not a press, a stale low bit is dropped */
+static __inline void
+gosd_key_prime(int *wasDown, unsigned ks)
+{
+  *wasDown = (ks & GOSD_KEY_DOWN) != 0;
 }
 
 /* ==== 4. frame statistics ===================================================

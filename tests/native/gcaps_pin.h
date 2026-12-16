@@ -21,26 +21,43 @@
 ** tests/native/test_h5_glide_osd.c). gosd.c logs the table, which references
 ** it (so it stays in the image) and puts it in the log for the dashboard.
 **
-** A new Glide switch adds its markers here, next to the switch's reader.
+** ONE BLOB, NOT AN ARRAY OF LITERALS. The panel takes a marker only as a WHOLE
+** C string: a NUL before it and a NUL after it (scripts/3dfx/3dfxctl/
+** ctl_logic.h ctl_caps_collect). Separate literals leave the byte before each
+** one to the linker, and it put "RETRO3DFX_CAP:FX_GLIDE_OSD=0" straight after
+** the six-pointer table of gosd_frame_name in both 7889f81 builds (the byte
+** before it 0x62, the image base's high byte), so the panel would never have
+** collected it. So the table is one array that starts with a NUL and puts one
+** between every two markers - every marker has its own NUL before it, wherever
+** the linker puts the array - and ends in two (the last "\0" and the literal's
+** own), the panel's own list format. retro-agent's test runs the panel's
+** scanner over this array and over the built DLL. Walk it from
+** r3dfx_caps_blob + 1 to the empty string.
+**
+** A new Glide switch adds its markers here, next to the switch's reader, each
+** as its own "\0<marker>" line.
 */
 #ifndef GCAPS_H
 #define GCAPS_H
 
-static const char *const r3dfx_caps[] = {
-  "RETRO3DFX_CAPS 1",
+static const char r3dfx_caps_blob[]
+#ifdef __GNUC__
+  __attribute__((used))
+#endif
+  =
+  "\0RETRO3DFX_CAPS 1"
   /* gosd.h / gosd.c - the on-screen statistics overlay (retro3dfx-osd) */
-  "RETRO3DFX_CAP:FX_GLIDE_OSD=0",
-  "RETRO3DFX_CAP:FX_GLIDE_OSD=fps",
-  "RETRO3DFX_CAP:FX_GLIDE_OSD=full",
-  "RETRO3DFX_DEFAULT:FX_GLIDE_OSD=0",
-  "RETRO3DFX_CAP:FX_GLIDE_OSD_KEY=*",
-  "RETRO3DFX_DEFAULT:FX_GLIDE_OSD_KEY=0",
-  "RETRO3DFX_CAP:FX_GLIDE_OSD_POS=tl",
-  "RETRO3DFX_CAP:FX_GLIDE_OSD_POS=tr",
-  "RETRO3DFX_CAP:FX_GLIDE_OSD_POS=bl",
-  "RETRO3DFX_CAP:FX_GLIDE_OSD_POS=br",
-  "RETRO3DFX_DEFAULT:FX_GLIDE_OSD_POS=tl",
-  0
-};
+  "\0RETRO3DFX_CAP:FX_GLIDE_OSD=0"
+  "\0RETRO3DFX_CAP:FX_GLIDE_OSD=fps"
+  "\0RETRO3DFX_CAP:FX_GLIDE_OSD=full"
+  "\0RETRO3DFX_DEFAULT:FX_GLIDE_OSD=0"
+  "\0RETRO3DFX_CAP:FX_GLIDE_OSD_KEY=*"
+  "\0RETRO3DFX_DEFAULT:FX_GLIDE_OSD_KEY=0"
+  "\0RETRO3DFX_CAP:FX_GLIDE_OSD_POS=tl"
+  "\0RETRO3DFX_CAP:FX_GLIDE_OSD_POS=tr"
+  "\0RETRO3DFX_CAP:FX_GLIDE_OSD_POS=bl"
+  "\0RETRO3DFX_CAP:FX_GLIDE_OSD_POS=br"
+  "\0RETRO3DFX_DEFAULT:FX_GLIDE_OSD_POS=tl"
+  "\0";                         /* + the literal's own NUL: the blob ends in two */
 
 #endif /* GCAPS_H */
