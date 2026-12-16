@@ -34,6 +34,10 @@ PIN = NATIVE / "fxdoom3_pin.h"
 PARSERS = {"RETROGL_EMULATE": "fxem_mode", "RETROGL_DOT3": "fxd3_mode",
            "RETROGL_CUBEMAP": "fxcm_mode", "RETROGL_STENCIL2S": "fxdm_onoff",
            "RETROGL_ZBIAS": "fxdm_onoff", "RETROGL_TNL_COMPACT": "fxdm_onoff"}
+# [0.1.94] switches read in fxDoom3ReadSwitches but parsed in their own header:
+# variable -> (header, parser); checked when the clone carries that header
+# (tests/python/test_icd_d3palspeed_source.py has the rest of RETROGL_DOT3PAL)
+OWN_HEADER_PARSERS = {"RETROGL_DOT3PAL": ("fxd3pal.h", "fxd3p_mode")}
 
 
 def _glide_dir():
@@ -46,6 +50,17 @@ def _glide_dir():
 
 def _read(name):
     return (_glide_dir() / name).read_text(errors="replace")
+
+
+def _parsers():
+    """variable -> (header, parser): PARSERS from fxdoom3.h, plus each
+    OWN_HEADER_PARSERS switch whose header this clone carries."""
+    d = _glide_dir()
+    out = {var: ("fxdoom3.h", fn) for var, fn in PARSERS.items()}
+    for var, (hdr, fn) in OWN_HEADER_PARSERS.items():
+        if (d / hdr).is_file():
+            out[var] = (hdr, fn)
+    return out
 
 
 def _func_body(src, name):
@@ -93,7 +108,7 @@ def test_the_pin_is_the_fork_header_byte_for_byte():
 def test_every_switch_is_read_by_getenv_once_with_the_others():
     setup = _read("fxsetup.c")
     body = _func_body(setup, "fxDoom3ReadSwitches")
-    for var in list(PARSERS) + ["RETROGL_AA_LOD_BIAS"]:
+    for var in list(_parsers()) + ["RETROGL_AA_LOD_BIAS"]:
         assert re.search(r'\bgetenv\s*\(\s*"%s"\s*\)' % var, body), var
     # read once, inside the first board open, before the extension list
     reset = _func_body(setup, "fxSetupShadowReset")
@@ -105,6 +120,7 @@ def test_every_switch_is_read_by_getenv_once_with_the_others():
 def test_every_capability_marker_is_a_value_its_parser_knows():
     caps = _read("fxcaps.h")
     d3 = _read("fxdoom3.h")
+    parsers = _parsers()
     markers = [s for s in _strings(caps) if s.startswith("RETROGL_")]
     assert "RETROGL_CAPS 1" in markers
     seen = {}
@@ -122,16 +138,17 @@ def test_every_capability_marker_is_a_value_its_parser_knows():
             if val not in ("auto", "0", "*"):
                 assert -2.0 <= float(val) <= 0.0, m
             continue
-        if var not in PARSERS:
+        if var not in parsers:
             continue
-        body = _func_body(d3, PARSERS[var])
-        if PARSERS[var] == "fxdm_onoff":
+        hdr, fn = parsers[var]
+        body = _func_body(_read(hdr), fn)
+        if fn == "fxdm_onoff":
             words = set(re.findall(r'fxdm_word\(e, "([^"]*)"\)',
                                    _func_body(d3, "fxdm_on_word") + _func_body(d3, "fxdm_off_word")))
         else:
             words = set(re.findall(r'fxdm_word\(e, "([^"]*)"\)', body))
-        assert val in words, f"{m}: '{val}' is not a word {PARSERS[var]} reads"
-    for var in list(PARSERS) + ["RETROGL_AA_LOD_BIAS"]:
+        assert val in words, f"{m}: '{val}' is not a word {fn} reads"
+    for var in list(parsers) + ["RETROGL_AA_LOD_BIAS"]:
         kinds = seen.get(var, set())
         assert any(k == "RETROGL_DEFAULT" for k, _ in kinds), f"{var}: no default marker"
         assert sum(1 for k, _ in kinds if k == "RETROGL_CAP") >= 2, f"{var}: fewer than 2 choices"
