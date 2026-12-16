@@ -471,6 +471,35 @@ def test_forget_removes_only_this_chats_own_items(env):
         svc.close_oneshot()
 
 
+def test_forget_finds_this_chats_item_still_waiting_in_the_spool(env):
+    """Measured live 2026-12-16: /forget sent straight after /remember came back
+    "No such note" because the spool pass had not run yet. A pending item of
+    this chat's own is now found in the spool and the forget lands after it;
+    another chat's pending item still reads as missing (its existence is not
+    told), and an id nobody wrote stays "No such note"."""
+    svc = opened(env)
+    c = client(env)
+    try:
+        note = c.remember(A, "a note forgotten at once", by="user")["ref"]
+        c.record_turn(turn(A, 9, "a question asked just now"))
+        other = c.remember(B, "another chat's note, still in the spool", by="user")["ref"]
+        assert len(spooled(env)) == 3                     # nothing applied yet
+        assert run(c.forget(A, note, audience="all")) == \
+            f"[Forgetting {note} - gone from searches within a few seconds.]"
+        assert run(c.forget(A, f"chat:{A}:9", audience="all")).startswith(f"[Forgetting chat:{A}:9")
+        assert run(c.forget(A, other, audience="all")) == f"[No such note or turn in shared memory: {other}]"
+        assert run(c.forget(B, note, audience="admin")) == f"[No such note or turn in shared memory: {note}]"
+        assert run(c.forget(A, "note:ffffffffffff", audience="all")).startswith("[No such note")
+        assert len(spooled(env)) == 5                     # the two forgets, nothing else
+        apply(svc)
+        assert svc.ctx.memory.doc(note, unfiltered=True) is None
+        assert svc.ctx.memory.doc(f"chat:{A}:9", unfiltered=True) is None
+        assert svc.ctx.memory.doc(other, unfiltered=True) is not None
+    finally:
+        c.close()
+        svc.close_oneshot()
+
+
 def test_forget_last_names_this_chats_newest_turn(env):
     svc = opened(env)
     c = client(env)

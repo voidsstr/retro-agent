@@ -54,6 +54,7 @@ REQ_MAX = 1 << 20
 RESP_MAX = 4 << 20
 SPOOL_MAX_BYTES = kchat.SPOOL_MAX_BYTES
 SPOOL_PENDING_MAX = 20000                 # a service that never runs must not fill the disk
+SPOOL_SCAN_MAX = 500                      # /forget of an item not stored yet reads this many
 SPOOL_COUNT_EVERY_S = 60.0
 PROMPT_MAX = kchat.PROMPT_MAX
 ANSWER_MAX = kchat.ANSWER_MAX
@@ -535,6 +536,30 @@ class KnowledgeClient:
         except OSError:
             return False
 
+    def _spooled_owner(self, ref: str):
+        """The key of the note or turn named `ref` that is still waiting in the
+        spool, or None. Reads at most the newest SPOOL_SCAN_MAX records."""
+        sd = kconfig.spool_dir(self.home)
+        try:
+            names = [n for n in os.listdir(sd) if kchat.SPOOL_NAME_RE.match(n)]
+        except OSError:
+            return None
+        names.sort(key=lambda n: (int(n.split("-", 1)[0]), n), reverse=True)
+        for name in names[:SPOOL_SCAN_MAX]:
+            try:
+                with open(sd / name, "rb") as fh:
+                    rec = json.loads(fh.read(SPOOL_MAX_BYTES + 1).decode("utf-8"))
+            except (OSError, ValueError, UnicodeDecodeError):
+                continue
+            if not isinstance(rec, dict) or not isinstance(rec.get("key"), str):
+                continue
+            kind, key = rec.get("kind"), rec["key"]
+            if kind == "note" and rec.get("id") and f"note:{rec['id']}" == ref:
+                return key
+            if kind == "turn" and rec.get("seq") is not None and f"chat:{key}:{rec['seq']}" == ref:
+                return key
+        return None
+
     def _pending_full(self, sd: Path) -> bool:
         now = time.monotonic()
         if now - self._pending_checked > SPOOL_COUNT_EVERY_S:
@@ -735,12 +760,26 @@ class KnowledgeClient:
             return ("[/forget takes note:<id>, chat:<key>:<seq> or last - /recall shows the "
                     "refs.]")
         got = await self.get(ref, audience=audience, caller_key=key, max_chars=200)
-        if not got.get("ok"):
-            if got.get("error") == "unavailable":
-                return "[Shared memory is unavailable right now - nothing was removed.]"
-            return f"[No such note or turn in shared memory: {ref}]"
-        if got["doc"].get("key") != key:
-            return "[That belongs to another chat - not removed.]"
+        if got.get("ok"):
+            if got["doc"].get("key") != key:
+                return "[That belongs to another chat - not removed.]"
+        elif got.get("error") == "unavailable":
+            return "[Shared memory is unavailable right now - nothing was removed.]"
+        else:
+            # Not stored YET: /forget straight after /remember finds the note still
+            # waiting in the spool (measured live: the reply came back before the
+            # spool pass). Only this chat's own pending item counts - another
+            # chat's reads as missing, as a stored one it may not see does - and
+            # the service applies the spool in write order, so this forget lands
+            # after the record it removes.
+            try:
+                owner = await self._in_pool(self._spooled_owner, ref)
+            except asyncio.CancelledError:
+                raise
+            except Exception:  # noqa: BLE001 - an unreadable spool is "not found"
+                owner = None
+            if owner != key:
+                return f"[No such note or turn in shared memory: {ref}]"
         if not self._spool({"v": 1, "kind": "forget", "ref": ref, "key": key, "ts": time.time()},
                            "forget"):
             return "[Shared memory could not take that right now - nothing was removed.]"
