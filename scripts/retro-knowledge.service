@@ -1,0 +1,26 @@
+[Unit]
+Description=Retro fleet shared knowledge (chat memory + search index for the chat brain)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/voidsstr/development/retro-agent
+ExecStart=%h/.retro-fleet/knowledge/venv/bin/python /home/voidsstr/development/retro-agent/scripts/retro_knowledge.py serve
+Restart=always
+RestartSec=10
+RestartPreventExitStatus=2 3
+TimeoutStopSec=30
+Nice=10
+CPUWeight=20
+MemoryHigh=2G
+MemoryMax=3G
+RuntimeDirectory=retro-knowledge
+RuntimeDirectoryMode=0755
+UMask=0077
+Environment=OMP_NUM_THREADS=4
+Environment=HF_HUB_OFFLINE=1
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=default.target

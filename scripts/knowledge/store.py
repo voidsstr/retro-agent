@@ -977,6 +977,34 @@ class Store:
                             " ORDER BY d.ts IS NULL, d.ts DESC, d.id DESC LIMIT 1", (key,)).fetchone()
             return None if row is None else self._full_doc(c, row)
 
+    def list_docs(self, *, source: str | None = None, key: str | None = None, since: float | None = None,
+                  prefix: str | None = None, limit: int = 200) -> list[dict]:
+        """Doc rows WITHOUT chunk text, newest first (unknown time last) - the
+        CLI's list/export. Unfiltered: the operator's own tool."""
+        sql = f"SELECT d.id, {_DOC_COLS} FROM docs d WHERE 1=1"
+        params: list = []
+        if source:
+            sql += " AND d.source = ?"
+            params.append(str(source))
+        if key:
+            sql += " AND d.key = ?"
+            params.append(str(key))
+        if since is not None:
+            sql += " AND d.ts IS NOT NULL AND d.ts >= ?"
+            params.append(float(since))
+        if prefix:
+            upper = _prefix_upper(prefix)
+            if upper:
+                sql += " AND d.ref >= ? AND d.ref < ?"
+                params += [prefix, upper]
+            else:
+                sql += " AND substr(d.ref, 1, ?) = ?"
+                params += [len(prefix), prefix]
+        sql += " ORDER BY d.ts IS NULL, d.ts DESC, d.id DESC LIMIT ?"
+        params.append(max(1, int(limit)))
+        with self._read() as c:
+            return [self._doc_dict(r) for r in c.execute(sql, params)]
+
     def chat_activity(self) -> list[dict]:
         """Per chat key with timed turns: {"key", "n", "last_ts"} (digests)."""
         rows = self._conn().execute(
@@ -1156,6 +1184,13 @@ class Store:
             for r in c.execute(f"SELECT chunk_id, v FROM vecs WHERE chunk_id IN ({_qs(len(part))})", part):
                 out[r[0]] = bytes(r[1])
         return out
+
+    def todo_min_prio(self) -> int | None:
+        """The most urgent queued embedding priority (todo_prio index), or None
+        when nothing waits - the embed worker serves the database whose queue
+        holds the lower number first (DESIGN.md §6.4)."""
+        row = self._conn().execute("SELECT min(prio) FROM todo").fetchone()
+        return None if row is None or row[0] is None else int(row[0])
 
     def todo_batch(self, limit: int) -> list[tuple[int, str]]:
         """(chunk_id, heading + "\\n" + text) by prio, then id."""

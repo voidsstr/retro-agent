@@ -71,7 +71,9 @@ class Sync:
 
     def __init__(self, ctx, prefix: str, out: dict, *, role: str = "index", floor: float | None = None):
         self.ctx, self.prefix, self.out = ctx, prefix, out
-        self.floor = floor                   # None = config deletion_floor; the CLI's force passes 1.0
+        # None = config deletion_floor. The CLI's `ingest --force-deletes` runs the
+        # pass on a Ctx view carrying force_floor = 1.0 (Service.run_pass with force=True).
+        self.floor = floor if floor is not None else getattr(ctx, "force_floor", None)
         self.store = ctx.memory if role == "memory" else ctx.index
         self.existing = self.store.refs(prefix)
         self.seen: set[str] = set()
