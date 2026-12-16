@@ -635,7 +635,8 @@ exactness(void)
    CHECK(c[5] == idx && c[6] == uniq && c[7] == range,
          "the sums count the rebased and gathered draws only: %llu/%llu/%llu indices/unique/range "
          "(expected %llu/%llu/%llu)", c[5], c[6], c[7], idx, uniq, range);
-   CHECK(sizeof c[5] == 8, "the sums are 64-bit");
+   /* that the sums are 64-bit is a declaration (test_icd_audit_reuse_source.py): on a
+    * 64-bit host unsigned long is 8 bytes too, so no run here could tell */
 
    /* the switch: 0 declines everything */
    fixed_reset(0);

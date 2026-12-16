@@ -20,7 +20,8 @@ runs tests/native/harness/icd_compact_real.c over them: five failure
 scenarios on both (the fixed code falls back, then draws exactly with no freed
 block touched; the old code is shown writing a freed block / freeing one
 twice on the same data), plus exactness of every path and element size (the
-0.1.94 inline gather copy) and the 64-bit sums counting only compacted draws.
+0.1.94 inline gather copy) and the sums counting only compacted draws (that they
+are 64-bit is a declaration: test_icd_audit_reuse_source.py).
 
 Skips loudly when no fork clone carries tnlc_realloc, or there is no host C
 compiler.
@@ -186,7 +187,6 @@ SCENARIOS = ("S1 the index list (tnlc_grow elts)", "S2 the stamp map (tnlc_grow_
     "a sparse strip over 3000 vertices is declined",
     "the draw counters: 1 range, 1 rebased, 5 gathered in 7 chunks",
     "the sums count the rebased and gathered draws only",
-    "the sums are 64-bit",
     "RETROGL_TNL_COMPACT=0 declines",
     "no block freed that the allocator never handed out",
 ])
