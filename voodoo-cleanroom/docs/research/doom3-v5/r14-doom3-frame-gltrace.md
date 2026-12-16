@@ -43,3 +43,20 @@ mapping (no DOT3 / cube maps), no two-sided stencil, ARB_vertex_buffer_object in
 - **glPrioritizeTextures x2,799**: worth checking what our ICD does per call (hash lookup + driver hook);
   a no-op fast path could be free.
 - 32-bit indices: a 16-bit fast path does not apply; index handling must be cheap for small draws.
+
+## Per-draw waste found in the ICD (read in our fork, 0.1.92)
+
+- `_mesa_PrioritizeTextures` (`src/mesa/main/texobj.c:917-944`) does a hash lookup per name, stores the
+  priority, calls `ctx->Driver.PrioritizeTexture` - which our driver leaves **NULL**
+  (`src/mesa/drivers/common/driverfuncs.c:100`) - and then sets **`ctx->NewState |= _NEW_TEXTURE`
+  unconditionally**, after `ASSERT_OUTSIDE_BEGIN_END_AND_FLUSH`. DOOM 3 calls it 2,799 times a frame
+  (one texture each), so nearly every one of the 2,508 draws re-validates ALL texture state in Mesa
+  (`_mesa_update_texture`) and in the fx driver (`_NEW_TEXTURE` -> the Glide texture setup: grTexSource,
+  combine, TMU validation), although nothing that affects rendering changed. Fix: with no driver hook,
+  or an unchanged priority, set nothing (priority has no effect on our rendering).
+- `glTexGenfv` (4,872 a frame) also raises `_NEW_TEXTURE`, although an object-plane change only matters
+  to the T&L texgen stage; the Glide-side texture setup it triggers is wasted. A finer-grained flag (or
+  the fx driver's UpdateState noticing that only texgen state changed) avoids it.
+- Both show up spread thin in the CPU profile (`_mesa_update_texture`, `_mesa_HashLookup` 1.1 %,
+  grTexSource / _grValidateTMUState / grTexAlphaCombineExt ~0.5 % each, state validation) - the kind of
+  per-draw cost that 2,500 small draws a frame multiply.
