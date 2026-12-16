@@ -674,6 +674,76 @@ def test_shogo_reaches_the_voodoo_2_through_direct3d_under_directx_7():
     assert "UNPROVEN" not in req["notes"] and "NO disc mounted" in req["notes"]
 
 
+def test_tomb_raider_ii_reaches_the_voodoo_2_through_direct3d_under_directx_7():
+    """Tomb Raider II (GOG) on the Voodoo 2's Direct3D HAL under DirectX 7, 640x480x16 at
+    the engine's 30 fps cap (W98BUILD clone, 2026-12-15). Windows 98 refuses GOG's
+    sound.dll (a Visual C++ 2008 winmm proxy: "expects a newer version of Windows"),
+    and every function Tomb2.exe takes from it is a winmm export - so the staged exe's
+    import is renamed back to WINMM.dll. That exe belongs on Win9x only, and so does
+    the whole tree: max_os win9x at TITLE level. The renderer is HKCU; the launcher
+    merges TR2V.REG before every start, so the game's setup dialog never opens."""
+    tr = sw9.TITLES["TombRaider2"]
+    req = tr["requires"]
+    assert req["set_top"] == dict(sw9.DX7_TOP, min_cpu_mhz=90, min_ram_mb=16, disk_mb=240, max_os="win9x")
+    assert req["set"] == {"TR2V.BAT": sw9.GLIDE_RULE}
+    lines = _cmds(tr["bats"]["TR2V.BAT"])
+    assert lines.index("if exist TR2V.REG start /w regedit /s TR2V.REG") < lines.index("start /w Tomb2.exe")
+    reg = tr["files"]["TR2V.REG"]
+    assert reg.startswith("REGEDIT4\n"), "REGEDIT5 does nothing at all on Win9x"
+    assert "[HKEY_CURRENT_USER\\Software\\Core Design\\Tomb Raider II\\System]" in reg
+    # the Voodoo 2's DirectDraw device as VOODOO2.INF registers it, in the game's spelling
+    assert '"PreferredDisplayAdapterGUID"="{472BEA00-40DF-11D1-A9DF006097C2EDB2}"' in reg
+    for v in ('"RenderMode"=dword:00000002', '"FullScreen"=dword:00000001',
+              '"FullScreenWidth"=dword:00000280', '"FullScreenHeight"=dword:000001e0',
+              '"FullScreenBPP"=dword:00000010'):
+        assert v in reg, v
+    assert tr["launch"]["rows"] == [("TR2V.BAT", "Tomb Raider II - 3dfx Voodoo", "Tomb2.exe")]
+
+
+def test_tomb_raider_iii_reaches_the_voodoo_2_through_direct3d_under_directx_7():
+    """Tomb Raider III (GOG) keeps its renderer in config.txt beside tomb3.exe, never the
+    registry: GOG ships DD 0 - the Primary Display Driver, the Cirrus, no 3D - and with
+    that file tomb3.exe exits in 6 s with no window and no message. The staged tree
+    carries the config.txt the game itself wrote after its setup picked the Voodoo 2
+    (DD 1, D3D 1, VM 2, MMX 0), and 640x480x16 ran at the engine's 30 fps cap on the
+    non-MMX P54C (W98BUILD clone, 2026-12-15). DD and VM are list positions, so the
+    tree is Win9x-only at TITLE level: an XP box lists other devices."""
+    tr = sw9.TITLES["TombRaider3"]
+    req = tr["requires"]
+    assert req["set_top"] == dict(sw9.DX7_TOP, min_cpu_mhz=133, min_ram_mb=16, disk_mb=500, max_os="win9x")
+    assert req["set"] == {"TR3V.BAT": sw9.GLIDE_RULE}
+    lines = _cmds(tr["bats"]["TR3V.BAT"])
+    assert "start /w tomb3.exe" in lines
+    # the game rewrites config.txt at exit and keeps the player's keys there (USERKEY):
+    # the launcher must not overwrite it, and the generator does not own it
+    assert not any("config.txt" in l.lower() for l in lines)
+    assert "config.txt" not in {k.lower() for k in tr.get("files", {})}
+    assert tr["launch"]["rows"] == [("TR3V.BAT", "Tomb Raider III - 3dfx Voodoo", "tomb3.exe")]
+
+
+def test_dungeon_keeper_gold_reaches_the_voodoo_2_with_no_disc():
+    """Dungeon Keeper Gold's Direct3D build, keepd3d.exe, on the Voodoo 2's HAL under
+    DirectX 7 (W98BUILD clone, 2026-12-15) with NO disc: its CD test only looks for
+    INSTALL_PATH\\LDATA\\DKWIND00.DAT, so the disc's LDATA and LEVELS are in the tree
+    and DKV.BAT writes keeper.cfg with this folder's ABSOLUTE path before every start
+    (a relative .\\ passed the check before the intro and failed the one after it).
+    Save\\ ships empty and GAMESYNC copies files, never an empty folder, so the
+    launcher makes it. keepd3d.exe -fps divides by a zero frame time - never passed."""
+    dk = sw9.TITLES["DungeonKeeperGold"]
+    req = dk["requires"]
+    assert req["set_top"] == dict(sw9.DX7_TOP, min_cpu_mhz=150, min_ram_mb=16, disk_mb=180, max_os="win9x")
+    assert req["set"] == {"DKV.BAT": sw9.GLIDE_RULE}
+    lines = _cmds(dk["bats"]["DKV.BAT"])
+    start = lines.index("start /w keepd3d.exe")
+    assert lines.index("call %TEMP%\\GDIR2.BAT") < lines.index("echo INSTALL_PATH=%GDIR%\\> KEEPER.CFG") < start
+    assert lines.index("if not exist SAVE\\NUL md SAVE") < start
+    assert lines.index("if exist DKV.REG start /w regedit /s DKV.REG") < start
+    assert not any("-fps" in l.lower() for l in lines)
+    assert '"DeviceNumber"="0"' in dk["files"]["DKV.REG"] and dk["files"]["DKV.REG"].startswith("REGEDIT4\n")
+    assert dk["launch"]["rows"] == [("DKV.BAT", "Dungeon Keeper Gold - 3dfx Voodoo", "keepd3d.exe")], \
+        "deepd3d.exe (Deeper Dungeons) checks the CD's volume label - no row until DAEMON Tools"
+
+
 def _rule_owners(req):
     """{launcher, lower case: [set|patch|drop]} - the launcher rules one generator writes."""
     out = {}
