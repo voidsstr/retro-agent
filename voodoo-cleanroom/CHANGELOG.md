@@ -12,6 +12,83 @@ injected into `GL_RENDERER` so logs and benchmarks self-document. The stamp is
 specpicks DB (`retro_benchmark_runs`) carries a `driver_stack` JSON naming the
 exact composition of all three layers, and `driver_version` = the ICD version.
 
+## 0.1.94 auditfix (experimental, NOT yet on hardware) — the 0.1.93 audit's "auditfix" group fixed: two-sided stencil and the depth bias per raster primitive, the bias never where Glide scales it, SUBTRACT/ADD_SIGNED with a ONE_MINUS Arg1, the vertex-mode DOT3 gate, the two-sided stencil pop, two log lines (2026-12-16)
+
+Fork branch `retro3dfx-093-fixes2` on fork master `26d6ee5` (0.1.93 r10). Every finding of the 0.1.93
+audit's auditfix group (`docs/research/doom3-v5/audit-0.1.93.md`; 12 confirmed, several the same defect
+found twice), each fixed in the smallest change, with a test that fails on 0.1.93 r10. No new switch:
+each change makes an existing one (`RETROGL_STENCIL2S`, `RETROGL_ZBIAS`, `RETROGL_DOT3`) do what it
+already promised, and a game that never reaches the state renders exactly as before.
+
+- **Two-sided stencil: a point or a line takes the FRONT state, once.** The split programmed the back
+  state for the whole of walk 1 and walk 2 re-drew everything with the front state, but Glide never
+  culls a point or a line: under front INCR_WRAP / back DECR_WRAP a covered pixel ended at +0 instead
+  of +1, and at -1 under `glCullFace(GL_FRONT)` (the only walk, back state). Now `fxdoom3.h`
+  `fxs2_prim_face` per raster primitive (`fxsetup.c fxs2ProgramForPrim`, from `fxs2Begin` once the walk
+  is known - a draw that starts with the class the last one ended with notifies no change - and from
+  `fxtris.c fxRasterPrimitive`): triangles the back state as before, a point or a line a write mask of
+  0 in walk 1 (the split runs only with no depth or colour writes, so it changes nothing) and the front
+  state in the only walk. DOOM 3's shadow volumes are triangles: the same Glide calls. Counted
+  (`point/line run(s)` in `doom3 totals`).
+- **`RETROGL_ZBIAS`: triangles only, and not for stippled/smooth polygons.** The chip adds its bias to
+  every pixel, and 0.1.93 left the level on for the whole render state, so GL_LINES/GL_POINTS drawn
+  under a constant fill offset were pulled toward the viewer (GL offsets polygons only); and a
+  stippled or smooth polygon - swrast draws it through the LFB, which the bias never reaches - lost its
+  offset altogether. Now the level reaches triangles only (`fxzb_level_for`, `fxSetupZBias` at every
+  raster primitive change, as the cull mode) and `TRI_FALLBACK` keeps the 0.1.92 template
+  (`fxzb_applies` soft_tris).
+- **`RETROGL_ZBIAS` never where Glide scales the bias.** Our h5 Glide's `grDepthBiasLevel` (as 3dfx's)
+  multiplies the level by 256 when `forced32BPP` is set, and `grSstWinOpen` sets it only for a 16-bit
+  open (RGB565/ARGB1555, AA or not) that `FX_GLIDE_BPP=32` (environment, HKCU or the 3dfx key)
+  promoted to ARGB8888; nothing scales the vertex Z, so a 16-bit visual's Z stays in [0, 65535] and one
+  GL unit became 256 steps (a decal's -600: -153,600). The ICD's 32-bit formats open ARGB8888 (never
+  forced) and a windowed surface context never sets it, so `.124`'s 32-bit modes are not affected (its
+  registry holds `FX_GLIDE_BPP` 16, which Glide ignores); a 16-bit context (a game's 16-bit format, or
+  `RETROGL_COLOR16=1` on a 16-bit display) under `FX_GLIDE_BPP=32` is. Now `fxzb_exact`: Glide's depth
+  read back after the open (`grGet(GR_BITS_DEPTH)`); a 16-bit visual on a 32-bit buffer (or an unknown
+  depth) keeps the template, logged at context creation and counted (`left to the per-triangle path`).
+  Dividing the level by 256 is not a fix (offsets under 128 units would vanish); the Glide-side root
+  fix (x256 for a W-buffer only) is left to the Glide lane.
+- **GL_SUBTRACT / GL_ADD_SIGNED with a ONE_MINUS operand on Arg1** were computed as if it were plain
+  (SUBTRACT 0.8 - (1 - 0.3): 0.5, not 0.1). `fxcb_sub_addsigned` gives both operand modes and the output
+  inversion: SUBTRACT `(-A) + B` for two ONE_MINUS operands, `1 - ((1-A) + (1-B))` (inverted) unscaled,
+  `(A - 1/2) + (B - 1/2)` scaled (one 8-bit step low before the scale); ADD_SIGNED `(A - 1/2) + (1 - B)`,
+  and `1 - ((A - 1/2) + B)` for two ONE_MINUS operands unscaled (one step high); ADD_SIGNED of two
+  ONE_MINUS operands scaled has no setting and goes to software (`FX_FALLBACK_TEXTURE_ENV`, counted in
+  `combine totals`). A plain Arg1: unchanged.
+- **The vertex-mode DOT3 gate.** `RETROGL_DOT3=vertex` is right only for unit 0 MODULATE, no lighting
+  and no R/G/B writes (the palette holds half a ratio, only the alpha combine doubles it, the iterated
+  colour is white); `fxd3_classify` checked none of it. Now `fxd3_state_served` (draw mode: MODULATE or
+  REPLACE, any mask): anything else is dropped before T&L (`why 4`, counted), as a cube draw the
+  emulation cannot do. The primary colour is per draw: a DOT3 draw whose colour is not white is drawn
+  as if white and counted. DOOM 3's bump pass passes all of it.
+- **`glPopAttrib` with `GL_EXT_stencil_two_side`.** Mesa 6.2 restored face 0 through the setters, which
+  write the ACTIVE face: with GL_BACK active the saved front state went into the back face, and the
+  front, the active face and the two-side enable were not restored. Now (`main/attrib.c`, only while
+  the extension is advertised) both faces, the active face and the enable, and the enable group carries
+  the two-side enable too. The fx stencil hooks compared with the LAST call, which may have been the
+  other face's: a front face restored to the values the back face was last set to never reached the
+  card. With the extension advertised every hook call raises `FX_NEW_STENCIL` (Mesa calls a hook only
+  on a change); without it, the old test call for call.
+- **Two log lines.** `aa lod bias:` said `FX_LOD_BIAS is set and wins` for any value, the panel's
+  `Neutral - 0` included, while `FX_LOD_BIAS=0` is the same as unset and the AA bias was forced: the
+  line now reports what `fxForcedLodBias` decides (the behaviour is kept). `caps:` joined the table
+  into a 1 KB buffer and stopped at the first marker that did not fit - 7 of 38 never reached the log
+  (`RETROGL_AA_LOD_BIAS -1.0` on, every `RETROGL_TNL_COMPACT` marker): now one line through
+  `fxrlog.h rgl_log_list`, no buffer.
+
+**Not fixed here:** swrast-drawn primitives (polygon stipple/smooth, line stipple, smooth points) inside
+a two-sided split are still rasterized in both walks with a stale facing - moot today, because the fx
+driver's software stencil WRITES are unimplemented stubs (`fxddspan.c fxWriteStencilSpan` /
+`fxWriteStencilPixels`, `XXX todo`), so swrast cannot change the stencil at all (a separate, older
+defect, also behind every two-sided state the split sends to software).
+
+**Tests:** `native/test_icd_doom3.c` (+6, every decision with its 0.1.93 value; 12 mutations killed),
+`python/test_icd_doom3_source.py` (+8, all failing on 0.1.93 r10), `python/test_icd_auditfix_walk_real.py`
+(the walk and the bias RUN with the true source; 0.1.93 r10 shows the audit's +0 / -1 / -600),
+`python/test_icd_stencil_popattrib_real.py` (the fork's own attrib.c/stencil.c/enable.c; 0.1.93 fails 6
+of 8 checks, and the fixed pop with 0.1.93's hooks leaves the card stale).
+
 ## 0.1.93 r10 — the two DOT3 defects of 0.1.93, fixed: the normal map sampled at its own coordinates, cube faces stored whole (2026-12-16)
 
 Fork `retro3dfx-093-fixes` (`d67d4fe` r9 + `26d6ee5` r10 on 0.1.93's `975be02`), landed on fork
@@ -125,7 +202,8 @@ markers for the 3dfx Control Panel (`fxcaps.h`):
   compact arrays in whole-triangle chunks under the vertex-buffer size.
 - `RETROGL_AA_LOD_BIAS` (default none): a texture LOD bias forced only while
   the context renders with anti-aliasing (`auto` = -0.5, or a number in
-  [-2, 0]); `FX_LOD_BIAS`, when set, still wins.
+  [-2, 0]); a non-zero `FX_LOD_BIAS` still wins (`0` is the same as unset - corrected in
+  0.1.94, whose log line says so too).
 - Without a switch: `glPrioritizeTextures` no longer raises `_NEW_TEXTURE`
   when the driver has no priority hook (DOOM 3 calls it ~2,800 times a frame);
   the Napalm combine maps `SUBTRACT` and `ADD_SIGNED` and passes Arg0 through
