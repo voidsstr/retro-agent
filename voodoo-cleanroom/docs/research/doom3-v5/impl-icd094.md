@@ -53,9 +53,9 @@ context creation, counted at destruction where they act, declared in `fxcaps.h` 
 | `RETROGL_TNL_COMPACT` | `0`, `1` | `1` | 0.1.93 | 0.1.94: the use-after-free on a failed grow fixed; 64-bit sums |
 | `RETROGL_TNL_REUSE` | `0`, `doom3`, `1` | `0` | **0.1.94** | measured no gain on `.124` (`perf_1216/tnlreuse/`) |
 | `RETROGL_AA_LOD_BIAS` | `auto`, `-0.5`, `-1.0`, `-1.5`, a number in [-2, 0] | none | 0.1.93 | a NON-ZERO `FX_LOD_BIAS` wins; `FX_LOD_BIAS=0` is unset (the log now says so) |
-| `RETROGL_TEXCOMPRESS` | `0`, `game`, `force` | `game` | 0.1.86/0.1.92 | unchanged |
+| `RETROGL_TEXCOMPRESS` | `0`, `game`, `force` | `game` | 0.1.89 (`force`: 0.1.92) | unchanged |
 | `RETROGL_COLOR16` | `0`, `1` | `0` | 0.1.90 | unchanged |
-| `RETROGL_EXT_SHADOW` | `0`, `1` | `1` | 0.1.88 | unchanged |
+| `RETROGL_EXT_SHADOW` | `0`, `1` | `1` | 0.1.88 (on by default since 0.1.89) | unchanged |
 | `FX_LOD_BIAS` | a number | unset | - | unchanged |
 
 Creation lines (`C:\retrogl.log`, per context): `doom3: RETROGL_EMULATE=...`, `doom3: RETROGL_DOT3=...
@@ -144,7 +144,8 @@ are the same set as r10's (no new warning; no `-Wformat`).
   `..._stencil_popattrib_real`, `..._cube_store_real_mesa`, `..._compact_real_mesa`: 138 checks) built
   with `CC` set to an ASan/UBSan gcc.
 - **Python, the ICD/fork set** (`test_icd*.py`, `test_3dfxctl*.py`, `test_v56k_bench.py`,
-  `test_readme_lists_every_test.py`): every test passes but the two capability-list fit checks
+  `test_readme_lists_every_test.py`, `test_glide3rec_state.py`, `test_icd_fork_history.py`): 546 pass,
+  0 skip, 2 fail - every test passes but the two capability-list fit checks
   (`test_icd_caps_fit_panel.py::test_the_checkout_table_fits_the_panel_with_room_to_spare`,
   `test_icd_cubeface_source.py::test_the_marker_table_still_fits_the_panels_capability_list`), which
   fail BY DESIGN against master's panel 2.3.0 (47 markers, 1,561 bytes > 1,536) and pass against panel
