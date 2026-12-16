@@ -7,6 +7,8 @@ Findings: `docs/research/doom3-v5/audit-0.1.93.md` (and the workflow's `wf2/audi
 | file | what |
 |---|---|
 | `opengl32_retail_v0.1.94_auditfix.dll` | the build to test: md5 `5f79101d103f159347ab595caecd87bb`, 2,834,569 bytes, stamped 0.1.94; imports and exports identical to 0.1.93 r10 (`def82204`), no SSE2 instruction |
+| `auditfix_probe.exe` | `tools/auditfix_probe.c` built by `tools/auditfix_wine.sh` (md5 `86c28980132b266df260723735d4d51d`) - the GL program for item 4 below |
+| `wine_5f79101d/` | the off-box run of this DLL and of r10 under Wine (`results.txt`, each run's probe output, event log and `C:\retrogl.log`) |
 
 ## Off-box (done on the dev host, no hardware)
 
@@ -62,7 +64,12 @@ One clean boot, 32-bit desktop, this DLL as the system ICD (`retroicd.dll`), `C:
    off: `GL_LINES` and `GL_POINTS` must read 0x81 with culling off and with `glCullFace(GL_FRONT)`
    (r10: 0x80 and 0x7F); a constant offset `(0, -600)` on `GL_LINES` 300 depth steps behind a quad at
    16-bit depth must leave them hidden (r10: shown through). Optional - the decisions and the walk are
-   proven off-box above.
+   proven off-box above. `auditfix_probe.exe` (md5 `86c28980132b266df260723735d4d51d`, built from
+   `tools/auditfix_probe.c`, imports KERNEL32/USER32/msvcrt only, no SSE2) does S2-S4 on a real board:
+   `set RETROGL_EMULATE=all` then `auditfix_probe.exe C:\WINDOWS\system32\retroicd.dll` at the
+   console; it reads the stencil back after S2/S3 and queries S4's GL state, printing `CHECK ok|FAIL`
+   lines (with no event recorder present it reads back instead of marking). **That on-target mode has
+   never run** - Wine only exercised the recorder mode; treat a FAIL there as a probe question first.
 
 Risks: the changes are per-state; a game that never reaches one renders as r10. The one path every
 game takes anew is `fxSetupZBias` at a raster-primitive change (one compare, no Glide call while the
