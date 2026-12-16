@@ -746,11 +746,14 @@ def test_the_report_prints_each_images_capabilities_and_each_rows_offered_values
 def test_a_stored_unoffered_value_says_not_implemented_only_when_that_is_known():
     """Audit finding 2: ICD 0.1.92 implements force and declares nothing - "not
     implemented ... behaves as the default" and Apply's [WARN] said it about it."""
-    b = _body("build_row", strings=False)
+    # (2.4.1: the choice combo is filled by choice_fill_combo, from build_row and again
+    # when the experimental-AA checkbox changes)
+    assert "choice_fill_combo(s);" in _body("build_row", strings=False)
+    b = _body("choice_fill_combo", strings=False)
     i = b.index("if (unoffered && unoffered_state == CTL_CS_NONE)")
     assert b.index('"Current: \\"%s\\" - not implemented by the "', i) > i
     j = b.index("else if (unoffered)", i)
-    assert b.index('"Current: \\"%s\\" - not offered: the "', j) > j
+    assert b.index('"Current: \\"%s\\" - not offered: the installed %s "', j) > j
     a = _body("apply_all", strings=False)
     k = a.index("ctl_choice_lacking(wc, ni, caps, lack);")
     assert a.index("if (lack[k] == CTL_LACK_NOT)", k) < a.index('does not implement \\"%s\\"', k) \
@@ -798,14 +801,107 @@ def test_our_glide_images_are_examined_like_the_icds():
                      r"\s*&G\.glide_ours\);", d)
     sg = _body("scan_game_glides", strings=False)
     assert 'static const char *const roots[] = { "C:\\\\Games", "D:\\\\Games" };' in sg
-    assert '"%s\\\\%s\\\\glide3x.dll", roots[k], fd.cFileName' in sg
-    assert "&& ours)" in sg and "G.ngglide < MAXGAMEGLIDE" in sg
+    # 2.4.1: the game folder AND the folders a title keeps its exe in (Bin, System)
+    assert "for (sub = ctl_game_dll_subdirs; *sub && G.ngglide < MAXGAMEGLIDE; sub++) {" in sg
+    assert re.search(r'"%s\\\\%s%s\\\\glide3x\.dll", roots\[k\],\s*fd\.cFileName, \*sub\);', sg)
+    assert "&& ours)" in sg or re.search(r"&&\s*ours\)", sg)
+    assert "G.ngglide < MAXGAMEGLIDE" in sg
     gd = _body("glide_dll_check", strings=False)
     assert '*ours = mem_find(b, len, "RETRO3DFX_") != NULL;' in gd
+    # review of 2.4.0: the branches must read THEIR reader's copies - a Glide branch that
+    # took the ICD copies' lists (caps[n] = G.gicd[k].caps, indexed by the Glide copy
+    # count) passed every test; each branch is now held to its own arrays
     ri = _body("reader_images", strings=False)
     assert "if (reader == CTL_RD_ICD) {" in ri and "} else if (reader == CTL_RD_GLIDE) {" in ri
+    icd_b = ri[ri.index("if (reader == CTL_RD_ICD) {"):ri.index("} else if (reader == CTL_RD_GLIDE) {")]
+    gl_b = ri[ri.index("} else if (reader == CTL_RD_GLIDE) {"):]
+    for want in ("caps[n] = G.gicd[k].caps;", "name[n] = G.gicd[k].path;", "ver[n] = G.gicd[k].ver;",
+                 "k < G.ngicd", "G.icd_present", "name[n] = G.icd_dll;"):
+        assert want in icd_b, want
+    for want in ("caps[n] = G.gglide[k].caps;", "name[n] = G.gglide[k].path;", "k < G.ngglide",
+                 "G.glide_present", "name[n] = G.glide_dll;"):
+        assert want in gl_b, want
+    assert "gglide" not in icd_b and "glide_" not in icd_b
+    assert "gicd" not in gl_b and "icd_" not in gl_b
+    ro = _body("reader_overflowed", strings=False)
+    ro_icd = ro[ro.index("if (reader == CTL_RD_ICD) {"):ro.index("} else if (reader == CTL_RD_GLIDE) {")]
+    ro_gl = ro[ro.index("} else if (reader == CTL_RD_GLIDE) {"):]
+    assert "G.gicd[k].ncaps < 0" in ro_icd and "k < G.ngicd" in ro_icd and "gglide" not in ro_icd
+    assert "G.gglide[k].ncaps < 0" in ro_gl and "k < G.ngglide" in ro_gl and "gicd" not in ro_gl
     cs = _body("choice_state", strings=False)
     assert "n = reader_images(ctl_cap_reader(c->cap), caps, name, ver, MAXIMG);" in cs
+
+
+def test_a_games_own_glide_is_looked_for_where_the_bench_stages_it():
+    """Review of 2.4.0: the panel judged only <games>\\<title>\\glide3x.dll, while a game
+    loads glide3x.dll from its EXE's folder and v56k_bench stages our Glide in Serious
+    Sam's Bin\\ - that copy was never judged, so a Glide row read "(all)" with no note
+    while the game's copy ignored the value. Both scans (the capability one and the AA
+    warning's unguarded-Glide one) walk ctl_game_dll_subdirs, and every place the
+    bench stages a game-local Glide is in that list."""
+    subdirs = re.search(r'static const char \*const ctl_game_dll_subdirs\[\] = \{([^}]*)\};', LOGIC)
+    assert subdirs, "ctl_game_dll_subdirs is gone from ctl_logic.h"
+    listed = re.findall(r'"((?:[^"\\]|\\.)*)"', subdirs.group(1))
+    listed = {x.replace("\\\\", "\\") for x in listed}
+    assert listed == {"", "\\Bin", "\\System"}, listed
+    sd = _body("scan_glide_dirs", strings=False)
+    assert "for (sub = ctl_game_dll_subdirs; *sub && found < 200; sub++) {" in sd
+    assert re.search(r'"%s\\\\%s%s\\\\glide3x\.dll", roots\[k\], game, \*sub\);', sd)
+    bench = (REPO / "scripts" / "benchmarks" / "v56k_bench.py").read_text()
+    sites = re.findall(r'_stage_local_glide\(box, (rf"\{self\.root\}([^"]*)"|self\.root)', bench)
+    assert sites, "v56k_bench no longer stages a game-local Glide this test can read"
+    for whole, sub in sites:
+        assert sub in listed, f"v56k_bench stages a game-local Glide in <root>{sub}, where the panel never looks"
+
+
+def test_the_aa_quality_rows_need_the_aa_confirmation():
+    """Review of 2.4.0: the AA quality rows (FX_GLIDE_AA_FILTER, _AA_LOD_BIAS,
+    _AA8_ROOKS) went through the plain write path - no experimental-AA checkbox, no AA
+    confirmation - while a filter makes our Glide write never-run slave-chip scaler
+    registers at the next AA open; and "Disarm AA now" left them set. The decisions are
+    native (t_the_aa_quality_rows_are_listed_and_written_only_with_the_aa_confirmation);
+    here, that the Win32 half asks them at every door."""
+    # listed only while the checkbox is ticked: the combo goes through ctl_choice_listed
+    cf = _body("choice_fill_combo", strings=False)
+    assert "if (!ctl_choice_listed(r, c, cs, g_allow_exp)) {" in cf
+    assert "ctl_choice_offered(cs)" not in cf.replace("ctl_choice_offered(unoffered_state)", "")
+    assert '"Current: %s - kept; tick \\"Allow EXPERIMENTAL "' in cf
+    # ...and follow it: refilled when it changes; unticking takes back a NEW pending value
+    pp = _body("PageProc", strings=False)
+    allow = pp[pp.index("case IDC_AA_ALLOW: {"):pp.index("case IDC_AA_DISARM: {")]
+    assert allow.index("g_allow_exp = 1;") < allow.index("aa_quality_refresh(!g_allow_exp);")
+    rf = _body("aa_quality_refresh", strings=False)
+    assert re.search(r"if \(revert && ctl_aa_quality_needs_consent\(q->row, q->present, q->cur,\s*"
+                     r"q->pend_present \? q->pend : NULL\)\)\s*set_pend\(q, q->present \? q->cur : NULL\);", rf)
+    assert "choice_fill_combo(q);" in rf and "CTL_F_AA_QUALITY" in rf
+    # choosing one asks like an AA mode
+    sel = pp[pp.index("if (s && code == CBN_SELCHANGE) {"):pp.index("if (s && code == BN_CLICKED")]
+    assert re.search(r"if \(ctl_aa_quality_needs_consent\(s->row, s->present, s->cur, v\)\)\s*exp = 1;", sel)
+    assert sel.index("ctl_aa_quality_needs_consent(") < sel.index("if (exp && !g_aa_confirmed) {") \
+        < sel.index("aa_confirm(GetParent(h))")
+    # Apply refuses a new one without this session's confirmation, before the write
+    a = _body("apply_all", strings=False)
+    chk = a.index("if (ctl_aa_quality_needs_consent(r, s->present, s->cur,")
+    gen = a.index("/* a plain value, or three (R|G|B) written alike */") if \
+        "/* a plain value" in a else a.index("const char *p = r->name;")
+    assert chk < a.index("const char *p = r->name;")
+    seg = a[chk:chk + 600]
+    assert "&& !g_aa_confirmed) {" in seg and "fails++;" in seg and "continue;" in seg
+    assert '"  [NOT APPLIED] %s = %s: an anti-aliasing quality setting needs the "' in seg
+    # Disarm removes them (values, read back - never a key), HKLM and HKCU Glide keys,
+    # and says what is still set in the environment
+    dis = pp[pp.index("case IDC_AA_DISARM: {"):pp.index("case IDC_AA_SCAN: {")]
+    assert dis.index('"SliAA", NULL') < dis.index("aa_quality_disarm(gone, sizeof gone, left, sizeof left, bad, sizeof bad);")
+    dq = _body("aa_quality_disarm", strings=False)
+    assert "if (!(r->flags & CTL_F_AA_QUALITY) || !(r->lanes & G.lane))" in dq
+    assert "{ HKEY_LOCAL_MACHINE, \"HKLM\" }, { HKEY_CURRENT_USER, \"HKCU\" }" in dq
+    assert "write_value(where[k].root, G.glide_key, r->name, NULL, 0, why, sizeof why)" in dq
+    assert "CTL_KEY_USER_ENV" in dq and "CTL_KEY_SYSTEM_ENV" in dq
+    # the button is there while anything is armed
+    pb = _body("page_build", strings=False)
+    assert "EnableWindow(GetDlgItem(page, IDC_AA_DISARM), G.sliaa_present || aa_quality_stored());" in pb
+    st = _body("aa_quality_stored", strings=False)
+    assert "(R[i].row->flags & CTL_F_AA_QUALITY) && R[i].present" in st
 
 
 def test_the_aa_quality_rows_sit_below_the_chip_modes_own_controls():
@@ -855,6 +951,25 @@ def test_the_committed_exe_carries_the_2_4_0_rows():
     for s in (b"Force - every texture compressed", b"a real 16-bit buffer on a 16-bit desktop",
               b"costs no CPU time", b"before any CPU work"):
         assert s not in data, f"the committed 3dfxctl.exe still says {s!r} - rebuild it (make)"
+
+
+def test_the_committed_exe_carries_the_2_4_1_fixes():
+    """The review of 2.4.0, in the binary: the stored-value note in two kinds, the AA
+    quality gate and Disarm's removal, the subfolder scan - and the version 2.4.1."""
+    data = EXE.read_bytes()
+    for s in (b" declares no values (an older build): whether a game that loads it honours \"",
+              b" declare no values (older builds): whether a game that loads one of them honours \"",
+              b" does not implement it: a game that loads it gets the default instead. ",
+              b"Current: %s - kept; tick \"Allow EXPERIMENTAL anti-aliasing modes\" to change it",
+              b"an anti-aliasing quality setting needs the anti-aliasing confirmation",
+              b"Removed the anti-aliasing quality settings too",
+              b"%s\\%s%s\\glide3x.dll", b"\\Bin", b"\\System"):
+        assert s in data, f"the committed 3dfxctl.exe lacks {s!r} - rebuild it (make)"
+    for s in (b"declares no values - an older build, so it cannot be told",):
+        assert s not in data, f"the committed 3dfxctl.exe still says {s!r} - rebuild it (make)"
+    v = re.search(r'#define CTL_VERSION\s+"([0-9.]+)"', SRC).group(1)
+    assert v == "2.4.1", v
+    assert "2.4.1".encode("utf-16-le") in data, "the exe's VERSIONINFO is not 2.4.1"
 
 
 def test_the_native_suite_runs_every_logic_test():

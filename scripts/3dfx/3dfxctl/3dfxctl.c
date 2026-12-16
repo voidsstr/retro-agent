@@ -71,7 +71,7 @@ static void ctl_log(const char *fmt, ...);
 #include "vcr_pace.h"
 #include "ctl_logic.h"
 
-#define CTL_VERSION     "2.4.0"
+#define CTL_VERSION     "2.4.1"
 #define APP_TITLE       "3dfx Control Panel"
 
 /* ---- control ids ------------------------------------------------------------------ */
@@ -628,17 +628,25 @@ static void scan_game_glides(void)
         if (f == INVALID_HANDLE_VALUE)
             continue;
         do {
-            GAMEGLIDE *g = &G.gglide[G.ngglide];
-            int guard = 0, ours = 0;
+            const char *const *sub;
             if (!(fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) || fd.cFileName[0] == '.')
                 continue;
-            memset(g, 0, sizeof *g);
-            _snprintf(g->path, sizeof g->path, "%s\\%s\\glide3x.dll", roots[k], fd.cFileName);
-            g->path[sizeof g->path - 1] = 0;
-            if (GetFileAttributesA(g->path) == INVALID_FILE_ATTRIBUTES)
-                continue;
-            if (glide_dll_check(g->path, &guard, NULL, NULL, g->caps, &g->ncaps, &ours) && ours)
-                G.ngglide++;
+            /* 2.4.1: the game folder AND the folders a title keeps its exe in
+             * (ctl_game_dll_subdirs: Bin\, System\) - the exe's folder is where
+             * LoadLibrary finds a game's own glide3x.dll */
+            for (sub = ctl_game_dll_subdirs; *sub && G.ngglide < MAXGAMEGLIDE; sub++) {
+                GAMEGLIDE *g = &G.gglide[G.ngglide];
+                int guard = 0, ours = 0;
+                memset(g, 0, sizeof *g);
+                _snprintf(g->path, sizeof g->path, "%s\\%s%s\\glide3x.dll", roots[k],
+                          fd.cFileName, *sub);
+                g->path[sizeof g->path - 1] = 0;
+                if (GetFileAttributesA(g->path) == INVALID_FILE_ATTRIBUTES)
+                    continue;
+                if (glide_dll_check(g->path, &guard, NULL, NULL, g->caps, &g->ncaps, &ours) &&
+                    ours)
+                    G.ngglide++;
+            }
         } while (G.ngglide < MAXGAMEGLIDE && FindNextFileA(f, &fd));
         FindClose(f);
     }
@@ -1582,6 +1590,89 @@ static void aa_fill_combo(ROWSTATE *s)
     combo_select_pending(s);
 }
 
+/* A choice row's combo: the values its row lists here (ctl_choice_listed), and a
+ * stored value that is not listed shown as itself with the reason. Called by
+ * build_row, and (2.4.1) again for the anti-aliasing quality rows whenever the
+ * experimental-AA checkbox changes (aa_quality_refresh). */
+static void choice_fill_combo(ROWSTATE *s)
+{
+    const ctl_row *r = s->row;
+    const ctl_choice *c;
+    int matched = 0, unoffered_state = CTL_CS_UNGATED;
+    const char *unoffered = NULL, *unoffered_rd = "OpenGL driver";
+    SendMessageA(s->hctl, CB_RESETCONTENT, 0, 0);
+    s->nitems = 0;
+    for (c = r->choices; c && c->label; c++) {
+        /* 2.3.0: a value newer than its row is listed only where an installed image
+         * of its reader declares it (fail-closed); 2.4.1: an AA quality value only
+         * while experimental anti-aliasing is allowed */
+        int cs = choice_state(c);
+        if (!ctl_choice_listed(r, c, cs, g_allow_exp)) {
+            if (s->pend_present && c->value && streq(c->value, s->pend)) {
+                unoffered = c->label;
+                unoffered_state = cs;
+                unoffered_rd = reader_what(ctl_cap_reader(c->cap));
+            }
+            continue;
+        }
+        combo_add(s, c->label, c->value);
+        if (s->pend_present ? (c->value && streq(c->value, s->pend)) : !c->value)
+            matched = 1;
+    }
+    if (s->pend_present && !matched) {
+        char lab2[256];
+        /* 2.4.0 (audit finding): "not implemented" only where every image read lists
+         * its values and none lists this one (NONE); an image with no list at all -
+         * ICD 0.1.92 implements force and declares nothing - or none read at all is
+         * "cannot be told" (UNKNOWN). 2.4.1: an offered AA quality value while
+         * experimental AA is not allowed is kept as it is - choosing the default
+         * still removes it */
+        if (unoffered && ctl_choice_offered(unoffered_state))
+            _snprintf(lab2, sizeof lab2, "Current: %s - kept; tick \"Allow EXPERIMENTAL "
+                      "anti-aliasing modes\" to change it", unoffered);
+        else if (unoffered && unoffered_state == CTL_CS_NONE)
+            _snprintf(lab2, sizeof lab2, "Current: \"%s\" - not implemented by the "
+                      "installed %s: it behaves as the default", s->pend, unoffered_rd);
+        else if (unoffered)
+            _snprintf(lab2, sizeof lab2, "Current: \"%s\" - not offered: the installed %s "
+                      "declares no values (an older build) or could not be read", s->pend,
+                      unoffered_rd);
+        else
+            _snprintf(lab2, sizeof lab2, "Current: \"%s\" (set outside this panel)", s->pend);
+        lab2[sizeof lab2 - 1] = 0;
+        combo_add(s, lab2, s->pend);
+    }
+    combo_select_pending(s);
+}
+
+/* 2.4.1: the anti-aliasing quality rows follow the experimental-AA checkbox - their
+ * values are listed while it is ticked; unticking takes back a pending NEW value
+ * (the stored one stays, shown as kept, and choosing the default still removes it) */
+static void aa_quality_refresh(int revert)
+{
+    int i;
+    for (i = 0; i < NR; i++) {
+        ROWSTATE *q = &R[i];
+        if (!(q->row->flags & CTL_F_AA_QUALITY))
+            continue;
+        if (revert && ctl_aa_quality_needs_consent(q->row, q->present, q->cur,
+                                                   q->pend_present ? q->pend : NULL))
+            set_pend(q, q->present ? q->cur : NULL);
+        if (q->hctl)
+            choice_fill_combo(q);
+    }
+}
+
+/* 2.4.1: is an anti-aliasing quality value stored (the Disarm button removes them) */
+static int aa_quality_stored(void)
+{
+    int i;
+    for (i = 0; i < NR; i++)
+        if ((R[i].row->flags & CTL_F_AA_QUALITY) && R[i].present)
+            return 1;
+    return 0;
+}
+
 static void build_row(HWND page, ROWSTATE *s, int idx, int *y, int w)
 {
     const ctl_row *r = s->row;
@@ -1639,7 +1730,6 @@ static void build_row(HWND page, ROWSTATE *s, int idx, int *y, int w)
             SendMessageA(s->hctl, WM_SETFONT, (WPARAM)g_font, 0);
             break;
         default: {
-            const ctl_choice *c;
             int i;
             s->hctl = mk(page, "COMBOBOX", "", CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP, cx, *y,
                          cw, 300, id, NULL);
@@ -1693,44 +1783,7 @@ static void build_row(HWND page, ROWSTATE *s, int idx, int *y, int w)
                     combo_add(s, lab2, s->pend);
                 }
             } else {
-                int matched = 0, unoffered_state = CTL_CS_UNGATED;
-                const char *unoffered = NULL, *unoffered_rd = "OpenGL driver";
-                for (c = r->choices; c && c->label; c++) {
-                    /* 2.3.0: a value newer than its row is listed only where an
-                     * installed image of its reader declares it (fail-closed) */
-                    int cs = choice_state(c);
-                    if (!ctl_choice_offered(cs)) {
-                        if (s->pend_present && c->value && streq(c->value, s->pend)) {
-                            unoffered = c->label;
-                            unoffered_state = cs;
-                            unoffered_rd = reader_what(ctl_cap_reader(c->cap));
-                        }
-                        continue;
-                    }
-                    combo_add(s, c->label, c->value);
-                    if (s->pend_present ? (c->value && streq(c->value, s->pend)) : !c->value)
-                        matched = 1;
-                }
-                if (s->pend_present && !matched) {
-                    char lab2[256];
-                    /* 2.4.0 (audit finding): "not implemented" only where every image
-                     * read lists its values and none lists this one (NONE); an image
-                     * with no list at all - ICD 0.1.92 implements force and declares
-                     * nothing - or none read at all is "cannot be told" (UNKNOWN) */
-                    if (unoffered && unoffered_state == CTL_CS_NONE)
-                        _snprintf(lab2, sizeof lab2, "Current: \"%s\" - not implemented by the "
-                                  "installed %s: it behaves as the default", s->pend,
-                                  unoffered_rd);
-                    else if (unoffered)
-                        _snprintf(lab2, sizeof lab2, "Current: \"%s\" - not offered: the "
-                                  "installed %s declares no values (an older build) or could "
-                                  "not be read", s->pend, unoffered_rd);
-                    else
-                        _snprintf(lab2, sizeof lab2, "Current: \"%s\" (set outside this panel)",
-                                  s->pend);
-                    lab2[sizeof lab2 - 1] = 0;
-                    combo_add(s, lab2, s->pend);
-                }
+                choice_fill_combo(s);
             }
             combo_select_pending(s);
             break;
@@ -1851,6 +1904,46 @@ static void twod_state_text(char *b, size_t n)
 
 static int write_value(HKEY root, const char *path, const char *name, const char *val, int dword,
                        char *why, size_t whyn);
+
+/* 2.4.1: "Disarm AA now" also removes every anti-aliasing quality value from the
+ * Glide keys Glide reads (HKLM - where the panel writes - and HKCU), each read back
+ * absent: left there it would act again with the next AA mode (2.4.0 left them).
+ * Environment copies are not the panel's to delete here (Glide reads them first):
+ * they are named in `left`. Returns how many were removed. */
+static int aa_quality_disarm(char *gone, size_t gn, char *left, size_t ln, char *bad,
+                             size_t bn)
+{
+    static const struct { HKEY root; const char *tag; } where[] = {
+        { HKEY_LOCAL_MACHINE, "HKLM" }, { HKEY_CURRENT_USER, "HKCU" } };
+    const ctl_row *r;
+    char why[160], v[64];
+    unsigned k;
+    int n = 0;
+    for (r = ctl_rows; r->name; r++) {
+        if (!(r->flags & CTL_F_AA_QUALITY) || !(r->lanes & G.lane))
+            continue;
+        for (k = 0; k < sizeof where / sizeof where[0]; k++) {
+            LONG e = reg_get_sz(where[k].root, G.glide_key, r->name, v, sizeof v);
+            if (e != ERROR_SUCCESS && e != REG_WRONG_TYPE)
+                continue;                       /* not stored there */
+            if (write_value(where[k].root, G.glide_key, r->name, NULL, 0, why, sizeof why)) {
+                ctl_log("%s\\%s\\%s=%s deleted (Disarm AA now) - read back absent", where[k].tag,
+                        G.glide_key, r->name, v);
+                scat(gone, gn, "%s%s=%s (%s)", n ? ", " : "", r->name, v, where[k].tag);
+                n++;
+            } else {
+                ctl_log("Disarm AA: %s\\%s NOT deleted: %s", where[k].tag, r->name, why);
+                scat(bad, bn, "%s %s: %s. ", where[k].tag, r->name, why);
+            }
+        }
+        if (reg_get_sz(HKEY_CURRENT_USER, CTL_KEY_USER_ENV, r->name, v, sizeof v) ==
+                ERROR_SUCCESS ||
+            reg_get_sz(HKEY_LOCAL_MACHINE, CTL_KEY_SYSTEM_ENV, r->name, v, sizeof v) ==
+                ERROR_SUCCESS)
+            scat(left, ln, "%s%s=%s", left[0] ? ", " : "", r->name, v);
+    }
+    return n;
+}
 
 /* ---- the graphics clock: what the Clock tab shows (vcr-kmd VCR_ESC_CLOCK) ------------- */
 static HWND g_clk_now, g_clk_chips, g_clk_bar, g_clk_val, g_clk_tier, g_clk_set, g_clk_msg,
@@ -2318,10 +2411,12 @@ static int page_build(int tab, HWND page, int w, int h)
         }
         mk(page, "BUTTON", "Disarm AA now", BS_PUSHBUTTON | WS_TABSTOP, 14, y, 120, 24,
            IDC_AA_DISARM, NULL);
-        EnableWindow(GetDlgItem(page, IDC_AA_DISARM), G.sliaa_present);
+        EnableWindow(GetDlgItem(page, IDC_AA_DISARM), G.sliaa_present || aa_quality_stored());
         tip_add(page, GetDlgItem(page, IDC_AA_DISARM),
                 "Deletes Diag\\SliAA at once (no Apply needed): the kernel then refuses every "
-                "AA request before it writes anything. A game set to AA fails to open instead.");
+                "AA request before it writes anything. A game set to AA fails to open instead. "
+                "The anti-aliasing quality settings below are removed too, so they cannot act "
+                "again with the next AA mode.");
         mk(page, "BUTTON", "Check game folders for unguarded Glide DLLs", BS_PUSHBUTTON |
            WS_TABSTOP, 142, y, 280, 24, IDC_AA_SCAN, NULL);
         y += 30;
@@ -2702,15 +2797,21 @@ static void scan_glide_dirs(char *out, size_t n, int *unguarded)
         if (f == INVALID_HANDLE_VALUE)
             continue;
         do {
+            const char *const *sub;
+            char game[MAX_PATH];
             if (!(fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) || fd.cFileName[0] == '.')
                 continue;
-            _snprintf(path, sizeof path, "%s\\%s\\glide3x.dll", roots[k], fd.cFileName);
-            path[sizeof path - 1] = 0;
-            if (glide_dll_check(path, &g, NULL, NULL, NULL, NULL, NULL)) {
-                found++;
-                if (!g) {
-                    scat(out, n, "  %s\r\n", path);
-                    (*unguarded)++;
+            scpy(game, fd.cFileName, sizeof game);
+            /* 2.4.1: Bin\ and System\ too (ctl_game_dll_subdirs), as scan_game_glides */
+            for (sub = ctl_game_dll_subdirs; *sub && found < 200; sub++) {
+                _snprintf(path, sizeof path, "%s\\%s%s\\glide3x.dll", roots[k], game, *sub);
+                path[sizeof path - 1] = 0;
+                if (glide_dll_check(path, &g, NULL, NULL, NULL, NULL, NULL)) {
+                    found++;
+                    if (!g) {
+                        scat(out, n, "  %s\r\n", path);
+                        (*unguarded)++;
+                    }
                 }
             }
         } while (FindNextFileA(f, &fd) && found < 200);
@@ -3081,6 +3182,17 @@ static void apply_all(void)
                 fails++;
                 continue;
             }
+        }
+        /* 2.4.1: a NEW anti-aliasing quality value arms a never-run AA path - written
+         * only with this session's AA confirmation (the combo asks for it; this is the
+         * last line). A removal always goes through. */
+        if (ctl_aa_quality_needs_consent(r, s->present, s->cur,
+                                         s->pend_present ? s->pend : NULL) && !g_aa_confirmed) {
+            summary("  [NOT APPLIED] %s = %s: an anti-aliasing quality setting needs the "
+                    "anti-aliasing confirmation - tick \"Allow EXPERIMENTAL anti-aliasing "
+                    "modes\" on the Anti-aliasing tab first", r->label, lb);
+            fails++;
+            continue;
         }
         {
             /* a plain value, or three (R|G|B) written alike */
@@ -3690,6 +3802,10 @@ static INT_PTR CALLBACK PageProc(HWND h, UINT m, WPARAM wp, LPARAM lp)
                     exp = 1;
                 if (s->row->id == CTL_ID_V_SLIAA && v && atol(v) >= 6)
                     exp = 1;
+                /* 2.4.1: a new AA quality value arms a never-run AA path - the same
+                 * confirmation as an AA mode (removing one never asks) */
+                if (ctl_aa_quality_needs_consent(s->row, s->present, s->cur, v))
+                    exp = 1;
                 if (exp && !g_aa_confirmed) {
                     if (!aa_confirm(GetParent(h))) {
                         combo_select_pending(s);
@@ -3743,22 +3859,42 @@ static INT_PTR CALLBACK PageProc(HWND h, UINT m, WPARAM wp, LPARAM lp)
             }
             if (aa && aa->hctl)
                 aa_fill_combo(aa);
+            aa_quality_refresh(!g_allow_exp);   /* 2.4.1: listed while ticked */
             ui_update_buttons();
             return TRUE;
         }
         case IDC_AA_DISARM: {
-            char why[160];
-            if (write_value(HKEY_LOCAL_MACHINE, CTL_KEY_DIAG, "SliAA", NULL, 1, why, sizeof why)) {
+            char why[160], gone[600], left[600], bad[600], msg[2400];
+            int ok = write_value(HKEY_LOCAL_MACHINE, CTL_KEY_DIAG, "SliAA", NULL, 1, why,
+                                 sizeof why);
+            gone[0] = left[0] = bad[0] = msg[0] = 0;
+            if (ok)
                 ctl_log("Diag\\SliAA deleted (Disarm AA now) - read back absent");
-                MessageBoxA(GetParent(h), "The kernel's AA switch is off (Diag\\SliAA deleted and "
-                            "read back absent). Every anti-aliasing request is refused before "
-                            "the driver writes anything; a game set to AA fails to open instead.",
-                            APP_TITLE, MB_OK | MB_ICONINFORMATION);
-            } else {
+            else {
                 ctl_log("Disarm AA FAILED: %s", why);
-                MessageBoxA(GetParent(h), why, APP_TITLE " - could not disarm",
-                            MB_OK | MB_ICONERROR);
+                scat(bad, sizeof bad, "Diag\\SliAA: %s. ", why);
             }
+            /* 2.4.1: the anti-aliasing quality values go too - left in a Glide key
+             * they would act again with the next AA mode */
+            aa_quality_disarm(gone, sizeof gone, left, sizeof left, bad, sizeof bad);
+            if (ok)
+                scat(msg, sizeof msg, "The kernel's AA switch is off (Diag\\SliAA deleted and "
+                     "read back absent). Every anti-aliasing request is refused before the "
+                     "driver writes anything; a game set to AA fails to open instead.");
+            if (gone[0])
+                scat(msg, sizeof msg, "%sRemoved the anti-aliasing quality settings too (each "
+                     "read back absent): %s - left in place they would act again with the "
+                     "next anti-aliasing mode.", msg[0] ? "\r\n\r\n" : "", gone);
+            if (left[0])
+                scat(msg, sizeof msg, "%sStill set in the environment, which Glide reads first "
+                     "(not changed here - remove it on the Advanced tab): %s.",
+                     msg[0] ? "\r\n\r\n" : "", left);
+            if (bad[0])
+                scat(msg, sizeof msg, "%sNOT DONE: %s", msg[0] ? "\r\n\r\n" : "", bad);
+            MessageBoxA(GetParent(h), msg[0] ? msg : "Nothing was armed.",
+                        bad[0] ? APP_TITLE " - could not disarm everything" : APP_TITLE,
+                        MB_OK | (bad[0] ? MB_ICONERROR : left[0] ? MB_ICONWARNING
+                                                                 : MB_ICONINFORMATION));
             PostMessageA(g_main, WM_APP_REBUILD, 1, 0);
             return TRUE;
         }

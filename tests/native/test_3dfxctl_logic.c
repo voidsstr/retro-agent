@@ -1310,6 +1310,94 @@ TEST(t_a_stored_value_an_older_build_may_implement_is_not_said_to_get_the_defaul
           "ctl_short_ver");
 }
 
+/* Review of 2.4.0 (3dfxctl.c apply_all, the AA tab): the AA quality rows -
+ * FX_GLIDE_AA_FILTER, _AA_LOD_BIAS, _AA8_ROOKS - went through the plain write path:
+ * listed and written with neither the "Allow EXPERIMENTAL anti-aliasing modes"
+ * checkbox nor the AA confirmation the AA modes need, although any written value
+ * arms our Glide's filter hooks (hwcaaf.c hwcAafOn) and a filter makes it write
+ * slave-chip scaler and vidProc registers at the next AA open - never run on this
+ * board. And "Disarm AA now" left them in the key, so they acted again with the
+ * next AA mode. Now they are CTL_F_AA_QUALITY rows: their values are listed only
+ * while experimental AA is allowed (ctl_choice_listed), a new one needs the AA
+ * confirmation (ctl_aa_quality_needs_consent; the combo asks, Apply refuses
+ * without it), and Disarm removes them. Removing one never needs anything. */
+TEST(t_the_aa_quality_rows_are_listed_and_written_only_with_the_aa_confirmation)
+{
+    static const int aaq[] = { CTL_ID_AA_FILTER, CTL_ID_AA_LODBIAS, CTL_ID_AA8_ROOKS };
+    const ctl_row *r, *aaf = ctl_row_by_id(CTL_ID_AA_FILTER), *osd = ctl_row_by_id(CTL_ID_OSD);
+    const ctl_choice *qx = ctl_choice_for(aaf, "qx_sharp"), *stock = ctl_choice_for(aaf, NULL);
+    unsigned k;
+    int p, nflag = 0;
+    /* exactly the three AA quality rows carry the flag */
+    for (r = ctl_rows; r->name; r++)
+        if (r->flags & CTL_F_AA_QUALITY) {
+            nflag++;
+            CHECK(r->id == CTL_ID_AA_FILTER || r->id == CTL_ID_AA_LODBIAS ||
+                  r->id == CTL_ID_AA8_ROOKS, "a row that is no AA quality row carries the flag");
+            CHECK_EQ_I(r->tab, CTL_TAB_AA);
+            CHECK(strstr(r->help, "Allow EXPERIMENTAL anti-aliasing modes") &&
+                  strstr(r->help, "Disarm AA now"), "an AA quality row's help hides the gate");
+        }
+    CHECK_EQ_I(nflag, 3);
+    /* listed: an offered value only while experimental AA is allowed; the default always */
+    CHECK(!ctl_choice_listed(aaf, qx, CTL_CS_ALL, 0), "Quincunx listed without the AA checkbox");
+    CHECK(ctl_choice_listed(aaf, qx, CTL_CS_ALL, 1), "Quincunx not listed with it");
+    CHECK(ctl_choice_listed(aaf, qx, CTL_CS_SOME, 1), "SOME is offered");
+    CHECK(!ctl_choice_listed(aaf, qx, CTL_CS_NONE, 1) && !ctl_choice_listed(aaf, qx, CTL_CS_UNKNOWN, 1),
+          "an unoffered value listed because AA is allowed");
+    CHECK(ctl_choice_listed(aaf, stock, CTL_CS_UNGATED, 0), "the default (removal) hidden");
+    for (k = 0; k < sizeof aaq / sizeof aaq[0]; k++) {
+        const ctl_choice *c;
+        r = ctl_row_by_id(aaq[k]);
+        for (c = r->choices; c->label; c++)
+            CHECK(ctl_choice_listed(r, c, CTL_CS_ALL, 0) == (c->value == NULL),
+                  "an AA quality value listed without the AA checkbox");
+    }
+    /* every other row is as before: the OSD (gated, not AA) is listed either way */
+    CHECK(ctl_choice_listed(osd, ctl_choice_for(osd, "fps"), CTL_CS_ALL, 0), "the OSD gated by AA");
+    CHECK(!ctl_choice_listed(osd, ctl_choice_for(osd, "fps"), CTL_CS_NONE, 1), "the OSD offered");
+    CHECK(ctl_choice_listed(ctl_row_by_id(CTL_ID_VSYNC), ctl_row_by_id(CTL_ID_VSYNC)->choices,
+                            CTL_CS_UNGATED, 0), "vsync gated by AA");
+    /* the confirmation: a NEW non-default value only */
+    CHECK(ctl_aa_quality_needs_consent(aaf, 0, NULL, "qx_sharp"), "a first filter without asking");
+    CHECK(ctl_aa_quality_needs_consent(aaf, 1, "qx_sharp", "qx_smooth"), "another filter");
+    CHECK(!ctl_aa_quality_needs_consent(aaf, 1, "qx_sharp", "qx_sharp"), "keeping one asks");
+    CHECK(!ctl_aa_quality_needs_consent(aaf, 1, "qx_sharp", NULL), "removing one asks");
+    CHECK(!ctl_aa_quality_needs_consent(aaf, 0, NULL, NULL), "the default asks");
+    CHECK(ctl_aa_quality_needs_consent(ctl_row_by_id(CTL_ID_AA8_ROOKS), 0, NULL, "1") &&
+          ctl_aa_quality_needs_consent(ctl_row_by_id(CTL_ID_AA_LODBIAS), 0, NULL, "auto"),
+          "rooks / the AA LOD bias without asking");
+    CHECK(!ctl_aa_quality_needs_consent(osd, 0, NULL, "fps"), "the OSD asks for AA consent");
+    CHECK(!ctl_aa_quality_needs_consent(NULL, 0, NULL, "1"), "no row");
+    /* no preset ever writes one: quality and speed keep, Driver defaults removes */
+    for (k = 0; k < sizeof aaq / sizeof aaq[0]; k++)
+        for (p = 0; p < CTL_NPRESETS; p++) {
+            const char *v = "x";
+            char buf[8];
+            int got = ctl_preset_value(p, aaq[k], 4, &v, buf, sizeof buf);
+            CHECK(got == CTL_PRESET_KEEP || (got == CTL_PRESET_SET && v == CTL_ABSENT),
+                  "a preset writes an AA quality value");
+            if (got == CTL_PRESET_SET)
+                CHECK(!ctl_aa_quality_needs_consent(ctl_row_by_id(aaq[k]), 1, "qx_sharp", v),
+                      "a preset's value needs the AA confirmation");
+        }
+}
+
+/* Review of 2.4.0 (3dfxctl.c scan_game_glides): only <games>\<title>\glide3x.dll was
+ * judged, while a game loads glide3x.dll from its EXE's folder - Serious Sam's Bin\,
+ * where v56k_bench stages our Glide (tests/python/test_3dfxctl_panel.py holds every
+ * staging place to this list). */
+TEST(t_a_games_own_glide_is_looked_for_where_its_exe_is)
+{
+    unsigned n = 0;
+    while (ctl_game_dll_subdirs[n])
+        n++;
+    CHECK_EQ_U(n, 3u);
+    CHECK(n > 0 && strcmp(ctl_game_dll_subdirs[0], "") == 0, "the game folder itself first");
+    CHECK(n > 1 && strcmp(ctl_game_dll_subdirs[1], "\\Bin") == 0, "Serious Sam's Bin");
+    CHECK(n > 2 && strcmp(ctl_game_dll_subdirs[2], "\\System") == 0, "the Unreal engine's System");
+}
+
 /* Audit finding (2.3.0 ctl_logic.h, the Real 16-bit colour row): its label and
  * help said "a real 16-bit buffer on a 16-bit desktop", but fxcolor16.h follows the
  * display mode the GAME runs in, and only through the ICD's own
@@ -1355,7 +1443,8 @@ TEST(t_the_2_4_0_rows_are_where_their_readers_read_them)
         CHECK_EQ_I((int)r->lanes, CTL_LANE_VCR);
         CHECK_EQ_I(r->store, CTL_ST_GLIDE);         /* hwcGetenv: the env, HKCU, HKLM glide key */
         CHECK_EQ_I(r->when, CTL_WHEN_LAUNCH);
-        CHECK_EQ_U(r->flags, CTL_F_R_GLIDE | CTL_F_EXPERIMENTAL);
+        /* 2.4.1: the AA quality rows arm a never-run AA path (CTL_F_AA_QUALITY) */
+        CHECK_EQ_U(r->flags, CTL_F_R_GLIDE | CTL_F_EXPERIMENTAL | (k < 3 ? 0u : CTL_F_AA_QUALITY));
         CHECK_EQ_I(r->kind, CTL_K_CHOICE);
         CHECK_EQ_I(r->tab, k < 3 ? CTL_TAB_3D : CTL_TAB_AA);
         CHECK(strstr(r->group, "(experimental)") != NULL, "an experimental group says so");
@@ -1456,6 +1545,8 @@ MUNIT_MAIN("3dfxctl logic (the 3dfx Control Panel's decisions, true source)",
     RUN(t_an_image_without_a_capability_list_is_unknown_not_not_implemented);
     RUN(t_the_images_that_lack_a_value_are_named_with_what_can_be_said);
     RUN(t_a_stored_value_an_older_build_may_implement_is_not_said_to_get_the_default);
+    RUN(t_the_aa_quality_rows_are_listed_and_written_only_with_the_aa_confirmation);
+    RUN(t_a_games_own_glide_is_looked_for_where_its_exe_is);
     RUN(t_maximum_speed_forces_fxt1_only_where_an_icd_offers_it);
     RUN(t_the_caps_list_takes_the_real_table_twice_and_an_overflow_keeps_what_fit);
     RUN(t_a_marker_right_after_binary_data_is_collected);

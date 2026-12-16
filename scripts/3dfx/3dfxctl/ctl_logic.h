@@ -102,6 +102,12 @@ enum {
 #define CTL_F_NEEDS_PLUGIN  0x020   /* only meaningful when 3dfxspl3.dll is installed */
 #define CTL_F_TRIPLE        0x040   /* name is "A|B|C": one control writes all three */
 #define CTL_F_DESKTOP_GAMMA 0x080   /* vintage GammaTable: clamped so it cannot wash out */
+#define CTL_F_AA_QUALITY    0x100   /* 2.4.1: a value arms an anti-aliasing path never run on
+                                     * this board (our h5 Glide's AA resolve filters write
+                                     * slave-chip scaler registers at the next AA open):
+                                     * listed only while experimental AA is allowed, written
+                                     * only with the AA confirmation, deleted by "Disarm AA
+                                     * now" (ctl_choice_listed, ctl_aa_quality_needs_consent) */
 
 /* a choice's value: NULL = the value is ABSENT (deleted) = the stack's own default.
  * cap (2.3.0): NULL = honoured by every reader that carries the row's NAME (every
@@ -517,7 +523,7 @@ static const ctl_row ctl_rows[] = {
       "Anti-aliasing is EXPERIMENTAL on this driver stack." },
     /* 2.4.0: our h5 Glide's AA resolve filters (fork retro3dfx-quincunx). They act
      * only while a game renders with anti-aliasing, which the row above gates */
-    { CTL_ID_AA_FILTER, CTL_LANE_VCR, CTL_TAB_AA, CTL_ST_GLIDE, "FX_GLIDE_AA_FILTER", CTL_K_CHOICE, CTL_WHEN_LAUNCH, CTL_F_R_GLIDE | CTL_F_EXPERIMENTAL, ctl_c_aafilter, 0, 0, 0,
+    { CTL_ID_AA_FILTER, CTL_LANE_VCR, CTL_TAB_AA, CTL_ST_GLIDE, "FX_GLIDE_AA_FILTER", CTL_K_CHOICE, CTL_WHEN_LAUNCH, CTL_F_R_GLIDE | CTL_F_EXPERIMENTAL | CTL_F_AA_QUALITY, ctl_c_aafilter, 0, 0, 0,
       "Anti-aliasing quality (experimental)", "AA edge filter (Quincunx)",
       "Blends each pixel with its neighbours' anti-aliasing samples as the picture is sent "
       "to the monitor, so edges look smoother than stock anti-aliasing. It needs 4x AA on "
@@ -526,8 +532,10 @@ static const ctl_row ctl_rows[] = {
       "textures stay crisp. Smoother: the smoothest edges, textures a little softer. CPU: "
       "nothing per frame. Card: no extra fill; each filtered chip reads one more scanline "
       "at scan-out, estimated -2 to -4 % against stock 4x at 32-bit and about 0 at 16-bit. "
-      "Not yet run on this board." },
-    { CTL_ID_AA_LODBIAS, CTL_LANE_VCR, CTL_TAB_AA, CTL_ST_GLIDE, "FX_GLIDE_AA_LOD_BIAS", CTL_K_CHOICE, CTL_WHEN_LAUNCH, CTL_F_R_GLIDE | CTL_F_EXPERIMENTAL, ctl_c_aalod, 0, 0, 0,
+      "Not yet run on this board. "
+      "Listed while 'Allow EXPERIMENTAL anti-aliasing modes' is ticked (it asks for "
+      "the anti-aliasing confirmation); 'Disarm AA now' removes it." },
+    { CTL_ID_AA_LODBIAS, CTL_LANE_VCR, CTL_TAB_AA, CTL_ST_GLIDE, "FX_GLIDE_AA_LOD_BIAS", CTL_K_CHOICE, CTL_WHEN_LAUNCH, CTL_F_R_GLIDE | CTL_F_EXPERIMENTAL | CTL_F_AA_QUALITY, ctl_c_aalod, 0, 0, 0,
       "Anti-aliasing quality (experimental)", "AA texture sharpening",
       "Sharpens textures only while a game renders with anti-aliasing, to make up for the "
       "blur it adds. Automatic picks the amount for the mode: -0.5 for 2x, 8x and stock "
@@ -535,13 +543,17 @@ static const ctl_row ctl_rows[] = {
       "sharper mipmaps read more texture data (a Voodoo5 5500 lost 9 % at -1 and 20 % at "
       "-2; this board at -0.5 without AA lost 3.6 % in Quake III and 17.5 % in RtCW). With "
       "the OpenGL tab's 'Texture sharpness under anti-aliasing' also set, the two add up. "
-      "Not yet run on this board." },
-    { CTL_ID_AA8_ROOKS, CTL_LANE_VCR, CTL_TAB_AA, CTL_ST_GLIDE, "FX_GLIDE_AA8_ROOKS", CTL_K_CHOICE, CTL_WHEN_LAUNCH, CTL_F_R_GLIDE | CTL_F_EXPERIMENTAL, ctl_c_aa8rooks, 0, 0, 0,
+      "Not yet run on this board. "
+      "Listed while 'Allow EXPERIMENTAL anti-aliasing modes' is ticked (it asks for "
+      "the anti-aliasing confirmation); 'Disarm AA now' removes it." },
+    { CTL_ID_AA8_ROOKS, CTL_LANE_VCR, CTL_TAB_AA, CTL_ST_GLIDE, "FX_GLIDE_AA8_ROOKS", CTL_K_CHOICE, CTL_WHEN_LAUNCH, CTL_F_R_GLIDE | CTL_F_EXPERIMENTAL | CTL_F_AA_QUALITY, ctl_c_aa8rooks, 0, 0, 0,
       "Anti-aliasing quality (experimental)", "8x rook sample pattern",
       "Only with 8x anti-aliasing on four chips (Voodoo5 6000). Moves the 8 samples to a "
       "rook pattern - one per row and column - which smooths near-horizontal and "
       "near-vertical edges better. It changes only where the samples are taken. CPU and "
-      "card: no cost, the same fill as stock 8x. Not yet run on this board." },
+      "card: no cost, the same fill as stock 8x. Not yet run on this board. "
+      "Listed while 'Allow EXPERIMENTAL anti-aliasing modes' is ticked (it asks for "
+      "the anti-aliasing confirmation); 'Disarm AA now' removes it." },
     /* OpenGL */
     { CTL_ID_GL_GAMMA, CTL_LANE_VCR, CTL_TAB_GL, CTL_ST_ENV, "FX_GAMMA", CTL_K_FLOAT, CTL_WHEN_EXPLORER, CTL_F_R_ICD, NULL, 0.50f, 2.50f, 1.30f,
       "OpenGL image", "OpenGL gamma",
@@ -814,6 +826,17 @@ CTL_FN int ctl_icd_warn(const ctl_row *r, int icd_read, int icd_names, const cha
  * of silently dropping the whole list. */
 #define CTL_CAPS_MAX 8192
 
+/* 2.4.1 (review of 2.4.0): where under a game's folder - C:\Games\<title> or
+ * D:\Games\<title> - the panel looks for a glide3x.dll of the game's own. LoadLibrary searches
+ * the EXE's folder first, and several titles keep their exe one folder down: Serious
+ * Sam's Bin\ (v56k_bench stages our Glide at <root>\Bin\glide3x.dll for it), the
+ * Unreal engine's System\. 2.4.0 looked only at the game folder itself, so a copy in
+ * Bin\ was never judged: a Glide row was offered "(all)" with no note while that
+ * game's copy ignored the value. "" = the game folder; NULL ends the list.
+ * tests/python/test_3dfxctl_panel.py holds every place the bench stages a game-local
+ * Glide to this list. */
+static const char *const ctl_game_dll_subdirs[] = { "", "\\Bin", "\\System", NULL };
+
 /* the readers a capability marker names */
 enum { CTL_RD_NONE, CTL_RD_ICD, CTL_RD_GLIDE };
 
@@ -1020,6 +1043,35 @@ CTL_FN int ctl_choice_state(const ctl_choice *c, int nimg, const char *const *im
 CTL_FN int ctl_choice_offered(int state)
 {
     return state == CTL_CS_UNGATED || state == CTL_CS_ALL || state == CTL_CS_SOME;
+}
+
+/* 2.4.1 (review of 2.4.0): is choice c of row r LISTED in its combo? A gated value
+ * only where an image of its reader offers it (state, ctl_choice_offered) - and an
+ * anti-aliasing quality row's non-default values (CTL_F_AA_QUALITY) only while the
+ * person allowed experimental anti-aliasing (the AA tab's checkbox, which asks for
+ * the AA confirmation), exactly as the AA modes themselves (ctl_aa_choices). 2.4.0
+ * listed and wrote them with neither: picking "Quincunx sharper" on a box with AA
+ * armed made Glide write never-run slave-chip scaler registers at the next AA open,
+ * with no warning. The default (value NULL) is always listed - removing a value
+ * never needs a confirmation. */
+CTL_FN int ctl_choice_listed(const ctl_row *r, const ctl_choice *c, int state, int allow_exp)
+{
+    if (!ctl_choice_offered(state))
+        return 0;
+    if (r && (r->flags & CTL_F_AA_QUALITY) && c && c->value && !allow_exp)
+        return 0;
+    return 1;
+}
+
+/* 2.4.1: does changing row r from what is stored (cur_present, cur) to v need the
+ * experimental-AA confirmation? Only an AA quality row's NEW non-default value:
+ * removing one (v NULL) or keeping the stored one never does. */
+CTL_FN int ctl_aa_quality_needs_consent(const ctl_row *r, int cur_present, const char *cur,
+                                        const char *v)
+{
+    if (!r || !(r->flags & CTL_F_AA_QUALITY) || !v)
+        return 0;
+    return !(cur_present && cur && strcmp(cur, v) == 0);
 }
 
 /* 2.4.0: a state's word in /report's "offered:" lines (r10 section 8) */
