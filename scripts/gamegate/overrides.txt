@@ -55,7 +55,7 @@ d931bfe6c33fae5e	ReturnToCastleWolfenstein	no	not wanted on .243: the user kept 
 d931bfe6c33fae5e	SeriousSamFirstEncounter	no	not wanted on .243: the user kept Quake/Quake II/UT, flight sims and 3D-noteworthy titles only (2026-09-29)
 d931bfe6c33fae5e	SeriousSamSecondEncounter	no	not wanted on .243: the user kept Quake/Quake II/UT, flight sims and 3D-noteworthy titles only (2026-09-29)
 d931bfe6c33fae5e	ShadowWarrior	run	3D-noteworthy (Build engine, 1997), kept on .243: its "Shadow Warrior - DOS" shortcut runs SW.EXE natively; the DOSBox ones stay suppressed by their 350 MHz floor (2026-09-29)
-d931bfe6c33fae5e	Shogo	no	not wanted on .243: the user kept Quake/Quake II/UT, flight sims and 3D-noteworthy titles only (2026-09-29)
+d931bfe6c33fae5e	Shogo	run	the user asked for the Voodoo 2's cutting-edge release-era games that run on .243 (2026-12-15): 'Shogo - 3dfx Voodoo' (SHOGOV.BAT) runs Client.exe on the Voodoo 2's own Direct3D under DirectX 7 at 640x480x16 with no disc - the first mission rendered in the P166 W98BUILD VM (GDI saw only an empty LithTech window on the 2D card, so not the software renderer); the title asks GAMESYNC for DirectX 7
 d931bfe6c33fae5e	SiNGold	run	the user asked to stage SiN on the P1 (2026-10-01): 'Play SiN - Voodoo' / 'Play Wages of SiN - Voodoo' run the 3dfx MiniGL at 640x480, low detail
 d931bfe6c33fae5e	SoldierOfFortune	no	not wanted on .243: the user kept Quake/Quake II/UT, flight sims and 3D-noteworthy titles only (2026-09-29)
 d931bfe6c33fae5e	SoldierOfFortune2	no	not wanted on .243: the user kept Quake/Quake II/UT, flight sims and 3D-noteworthy titles only (2026-09-29)

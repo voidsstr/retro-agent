@@ -646,6 +646,34 @@ def test_rainbow_six_reaches_the_voodoo_2_through_direct3d_under_directx_7():
     assert "UNPROVEN" not in r6["requires"]["notes"]
 
 
+
+def test_shogo_reaches_the_voodoo_2_through_direct3d_under_directx_7():
+    """Shogo (LithTech 1, patch 2.2) has no Glide - Direct3D or soft.ren. Under
+    DirectX 7, from its desktop shortcut after a fresh test-library sync and with
+    NO disc mounted, the main menu and the first mission rendered at 640x480x16 on
+    the Voodoo 2's HAL (2026-12-15): autoexec.cfg names no carddesc and LithTech
+    took the Voodoo by itself - GDI saw an empty LithTech window. Client.exe needs
+    no CD (only Shogo.exe checks), so the title-level disc_mount - which hid EVERY
+    shortcut on a box with no mounter - moves to Play Shogo.bat alone; and the 200
+    MHz software figure moves to the XP launchers so the P166 gets the tree."""
+    sh = sw9.TITLES["Shogo"]
+    req = sh["requires"]
+    assert req["set_top"] == dict(sw9.DX7_TOP, min_cpu_mhz=166)
+    assert req["drop_top"] == ["requires_capabilities"]
+    assert req["set"] == {"SHOGOV.BAT": sw9.GLIDE_RULE}
+    assert req["patch"] == {
+        "Play Shogo.bat": {"min_os": "win2k", "min_cpu_mhz": 200, "requires_capabilities": ["disc_mount"]},
+        "Play Shogo - direct engine.bat": {"min_os": "win2k", "min_cpu_mhz": 200}}
+    lines = _cmds(sh["bats"]["SHOGOV.BAT"])
+    # LithTech -rez is LAST-WINS: CShell.dll v3 lives in SHOGOP3.REZ, so the chain is
+    # the XP direct-engine launcher's, base archives first and newest patch last
+    assert ("start /w Client.exe -rez shogo.rez -rez sound.rez -rez ShogoP.rez "
+            "-rez ShogoP2.rez -rez ShogoP3.rez -rez ShogoP4.rez") in lines
+    assert not any("shogo.exe" in l.lower() for l in lines), "Shogo.exe is the launcher that wants the CD"
+    assert sh["launch"]["rows"] == [("SHOGOV.BAT", "Shogo - 3dfx Voodoo", "Shogo.exe")]
+    assert "UNPROVEN" not in req["notes"] and "NO disc mounted" in req["notes"]
+
+
 def _rule_owners(req):
     """{launcher, lower case: [set|patch|drop]} - the launcher rules one generator writes."""
     out = {}
@@ -679,6 +707,7 @@ def test_no_launcher_rule_is_written_by_two_generators():
             assert a["version"] == b["version"], (
                 "%s: stage-win9x.py stamps requirements_version %s and stage-fleetres.py %s"
                 % (t, a["version"], b["version"]))
+
 
 def test_every_patched_launcher_is_kept_off_win9x():
     """Every staged Play *.bat is cmd.exe dialect (cd /d, %~dp0) and Win9x runs

@@ -1713,6 +1713,49 @@ RAINBOWSIX = {
     },
 }
 
+
+SHOGO = {
+    "copies": {"DESKFIX9.EXE": DESKFIX9},
+    "bats": {
+        "SHOGOV.BAT": voodoo_bat(
+            "Shogo", "Client.exe",
+            ["rem LithTech -rez is LAST-WINS: base archives first, newest patch last.",
+             "start /w Client.exe -rez shogo.rez -rez sound.rez -rez ShogoP.rez "
+             "-rez ShogoP2.rez -rez ShogoP3.rez -rez ShogoP4.rez"],
+            ["Shogo: Mobile Armor Division - Monolith, 1998 - LithTech's Direct3D",
+             "renderer on the Voodoo 2's own D3D driver, which needs DirectX 7. The",
+             "engine itself, as the NT direct-engine launcher runs it: no splash, no disc."]),
+    },
+    "launch": {"rows": [("SHOGOV.BAT", "Shogo - 3dfx Voodoo", "Shogo.exe")]},
+    "requires": {
+        "version": 4,
+        # the readme's Pentium 166 with a 3D card - the P166 the title is proven on
+        "set_top": dict(DX7_TOP, min_cpu_mhz=166),
+        # disc_mount was title-level, so it hid every shortcut on a box with no
+        # mounter - but only Shogo.exe checks for the CD; Client.exe, which the
+        # direct-engine launcher and SHOGOV.BAT run, starts without it
+        "drop_top": ["requires_capabilities"],
+        "set": {"SHOGOV.BAT": dict(GLIDE_RULE)},
+        # both NT launchers are cmd.exe only, and the 200 MHz the title carried is
+        # the software/XP figure (the readme: Pentium 233 for software rendering)
+        "patch": {"Play Shogo.bat": dict(NT_ONLY, min_cpu_mhz=200,
+                                         requires_capabilities=["disc_mount"]),
+                  "Play Shogo - direct engine.bat": dict(NT_ONLY, min_cpu_mhz=200)},
+        "notes": ("SHOGOV.BAT 2026-12-15: from its desktop shortcut after a fresh test-library "
+                  "sync, with NO disc mounted, the main menu, New Game and the first mission "
+                  "(The Ambush) rendered fullscreen at 640x480x16 on the Voodoo 2's Direct3D "
+                  "HAL in the W98BUILD clone under DirectX 7, and Quit returned to the "
+                  "desktop. LithTech picks the Voodoo by itself: autoexec.cfg names no "
+                  "carddesc, and the 2D card showed only an empty LithTech window (GDI: 5 "
+                  "colours) while the Voodoo output showed the game. Client.exe needs no "
+                  "CD - only Shogo.exe checks for it - so disc_mount is on Play Shogo.bat "
+                  "alone. Title floor: the readme's Pentium 166 with a 3D card; the 200 "
+                  "(software path; the readme says 233) stays on the XP launchers. Sound "
+                  "not listened to; no fps figure for .243 (86Box's P166 is not "
+                  "cycle-exact)."),
+    },
+}
+
 # ==========================================================================
 
 TITLES = {
@@ -1736,6 +1779,7 @@ TITLES = {
     "JediKnightDF2": JEDIKNIGHTDF2,
     "ThiefGold": THIEFGOLD,
     "RainbowSix": RAINBOWSIX,
+    "Shogo": SHOGO,
 }
 
 # Payload first, launchers next, rules after them, launch.txt LAST.
