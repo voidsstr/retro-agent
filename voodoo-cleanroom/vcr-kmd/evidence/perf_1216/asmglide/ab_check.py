@@ -10,14 +10,23 @@ tests/python/test_h5_glide_asm_build.py.
   ab_check.py report    --out DIR --cells FILE [--maplog FILE] [--prof DIR] [--shots DIR]
                                               host only
 
+  ab_check.py commands  [--games ...]           host only: the read-only agent
+                                              commands preflight/post send, for
+                                              the lead to see (or run by hand)
+
 preflight - exit 2 (refuse) when the A/B would not measure what it claims:
-  * FX_GLIDE_NO_CPU_EXTENSIONS is set in the Glide registry key the asm Glide
-    reads. hwcGetenv (minihwc.c) takes the process environment first, then
-    HKCU, then HKLM, at getRegPath()'s key: SYSTEM\\CurrentControlSet\\Services\\
-    3dfxvs\\Device0\\glide when HKLM has 3dfxvs\\Device0, else ...\\banshee\\
-    Device0\\glide. A value there silently turns every asm cell into plain x86.
-    (A value under the OTHER key is reported as a warning: Glide does not read
-    it on this box.)
+  * FX_GLIDE_NO_CPU_EXTENSIONS would be ON in the asm Glide. hwcGetenv
+    (minihwc.c) takes the PROCESS ENVIRONMENT first, then HKCU, then HKLM, at
+    getRegPath()'s key: SYSTEM\\CurrentControlSet\\Services\\3dfxvs\\Device0\\glide
+    when HKLM has 3dfxvs\\Device0, else ...\\banshee\\Device0\\glide. Only a
+    REG_SZ value counts, the first REG_SZ found wins (an HKCU "0" hides an
+    HKLM "1"), and GLIDE_GETENV turns it on when atol() of it is non-zero. The
+    round safe-reboots the box before its cells, so the environment the cells
+    inherit is the PERSISTED one (HKCU\\Environment, HKLM\\...\\Session Manager\\
+    Environment) - read too, with the agent's current one (EXEC cmd /c set).
+    A value that turns it on silently makes every asm cell plain x86. (A value
+    Glide does not read here - the other key, not REG_SZ, shadowed, atol 0 -
+    is a warning.)
   * system32\\glide3x.dll is not the deployed C build (md5 0fa2da0a...): the C
     arm would measure something else.
   * a glide3x.dll already sits beside a game exe the round runs: the C arm
@@ -66,6 +75,12 @@ KEY_3DFXVS_DEV = r"SYSTEM\CurrentControlSet\Services\3dfxvs\Device0"
 # where each lane stages its game-local glide3x.dll (v56k_bench: title.root)
 GAME_DIRS = {"quake3": r"C:\Games\Quake3-TeamArena", "quake2": r"C:\Games\Quake2Complete",
              "doom3v5": r"C:\Games\Doom3"}
+# the agent's frame status bytes (client/retro_protocol.py): REGREAD, DIRLIST
+# and EXEC answer TEXT (0), DOWNLOAD answers BINARY (1), a failure ERROR
+RESP_OK_TEXT, RESP_OK_BINARY, RESP_ERROR = 0x00, 0x01, 0xFF
+# where the environment a process inherits after the round's reboot comes from
+ENV_KEYS = (("HKCU", r"Environment"),
+            ("HKLM", r"SYSTEM\CurrentControlSet\Control\Session Manager\Environment"))
 SUSPECT_GAIN = 0.05
 
 CPU_LINE = re.compile(
@@ -83,34 +98,100 @@ EXPECT_NOEXT = {"tri": "x86 asm", "arr": "C", "vl": "x86 asm", "tex": "C", "lfb"
 # pure decisions (tested offline)
 # --------------------------------------------------------------------------- #
 
+def atol(text):
+    """C atol(), as GLIDE_GETENV applies it: leading white space, an optional
+    sign, decimal digits; 0 when there are none ("0x1" is 0, " 1" is 1)"""
+    m = re.match(r"[ \t\n\v\f\r]*([+-]?[0-9]+)", str(text))
+    return int(m.group(1)) if m else 0
+
+
 def regread_values(text):
-    """REGREAD output -> {lower-case name: data}; {} for a missing key or an error.
-    Registry value names are case-insensitive, so the lookup is too."""
+    """REGREAD output -> {lower-case name: (type, data)}; {} for a missing key or
+    an error. Registry value names are case-insensitive, so the lookup is too."""
     try:
-        return {str(v["name"]).lower(): v.get("data") for v in json.loads(text).get("values", [])}
+        return {str(v["name"]).lower(): (v.get("type"), v.get("data"))
+                for v in json.loads(text).get("values", [])}
     except Exception:
         return {}
 
 
-def switch_findings(reads, device0_present):
-    """reads: {(hive, key): REGREAD text}. Returns (problems, warnings): the
-    switch set in the key getRegPath() picks is a problem, in the other a
-    warning. An empty or "0" value is "unset" (GLIDE_GETENV: atol() == 0)."""
+def regread_ok(status, data):
+    """a REGREAD that found the key: status RESP_OK_TEXT and a JSON object.
+    (Not RESP_OK_BINARY: REGREAD answers TEXT - reading 1 there called every
+    present key absent.)"""
+    if status != RESP_OK_TEXT:
+        return False
+    try:
+        return isinstance(json.loads(data), dict)
+    except Exception:
+        return False
+
+
+def agent_env_value(set_output):
+    """`EXEC cmd /c set FX_GLIDE_NO_CPU_EXTENSIONS` -> the value in the agent's
+    environment, or None (cmd prints 'Environment variable ... not defined')"""
+    for ln in (set_output or "").splitlines():
+        k, sep, v = ln.partition("=")
+        if sep and k.strip().lower() == SWITCH.lower():
+            return v.rstrip("\r")
+    return None
+
+
+def switch_findings(reads, device0_present, agent_env=None):
+    """What FX_GLIDE_NO_CPU_EXTENSIONS the asm Glide will read in the round.
+
+    reads: {(hive, key): REGREAD text} for the two Glide keys under HKCU and
+    HKLM and the two ENV_KEYS; device0_present: HKLM has 3dfxvs\\Device0
+    (getRegPath's choice); agent_env: the value in the agent's environment now,
+    or None. Returns (problems, warnings): a value that turns the switch ON is a
+    problem; one Glide does not read here, or that reads as off, a warning.
+
+    minihwc.c hwcGetenv: getenv() first - the environment a launch inherits,
+    which after the round's reboot is the persisted one (ENV_KEYS) - then HKCU,
+    then HKLM at the chosen key; only REG_SZ counts and the first REG_SZ found
+    is returned even when it reads 0. GLIDE_GETENV: on when atol() != 0."""
     chosen = KEY_3DFXVS if device0_present else KEY_BANSHEE
     problems, warnings = [], []
-    for (hive, key), text in sorted(reads.items()):
-        v = regread_values(text).get(SWITCH.lower())
-        if v is None:
-            continue
-        try:
-            on = int(str(v).strip() or "0", 0) != 0
-        except ValueError:
-            on = True                   # atol("x") is 0, but say it: a value is there
-        msg = f"{hive}\\{key}\\{SWITCH} = {v!r}"
-        if key == chosen and on:
-            problems.append(f"{msg}: every asm cell would run plain x86 - delete it first")
-        elif on or key == chosen:
-            warnings.append(f"{msg} ({'not the key Glide reads here' if key != chosen else 'reads as off'})")
+
+    def val(hive, key):
+        return regread_values(reads.get((hive, key), "")).get(SWITCH.lower())
+
+    env = [(f"{h}\\{k}", v) for h, k in ENV_KEYS for v in [val(h, k)] if v is not None]
+    for where, (typ, data) in env:
+        if atol(data) != 0:
+            problems.append(f"{where}\\{SWITCH} = {data!r} ({typ}): every process started after the "
+                            "round's reboot inherits it - every asm cell would run plain x86; remove it")
+        else:
+            warnings.append(f"{where}\\{SWITCH} = {data!r} ({typ}) reads as off (atol 0)")
+    if agent_env is not None:
+        if atol(agent_env) != 0:
+            problems.append(f"{SWITCH} = {agent_env!r} in the agent's environment: every launch inherits "
+                            "it - every asm cell would run plain x86; find where it is set")
+        else:
+            warnings.append(f"{SWITCH} = {agent_env!r} in the agent's environment reads as off (atol 0)")
+
+    effective = None                    # the registry value hwcGetenv returns
+    for hive in ("HKCU", "HKLM"):
+        for key in (KEY_3DFXVS, KEY_BANSHEE):
+            got = val(hive, key)
+            if got is None:
+                continue
+            typ, data = got
+            where = f"{hive}\\{key}\\{SWITCH} = {data!r} ({typ})"
+            if key != chosen:
+                warnings.append(f"{where}: not the key Glide reads on this box ({chosen})")
+            elif typ != "REG_SZ":
+                warnings.append(f"{where}: hwcGetenv takes REG_SZ only - ignored")
+            elif effective is not None:
+                warnings.append(f"{where}: shadowed by {effective[0]} = {effective[1]!r}")
+            else:
+                effective = (f"{hive}\\{key}", data)
+    if effective is not None:
+        where, data = effective
+        if atol(data) != 0:
+            problems.append(f"{where}\\{SWITCH} = {data!r}: every asm cell would run plain x86 - delete it first")
+        else:
+            warnings.append(f"{where}\\{SWITCH} = {data!r} reads as off (atol 0) - harmless, but delete it")
     return problems, warnings
 
 

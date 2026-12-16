@@ -18,18 +18,30 @@
  * on an Athlon, _grTexDownload_MMX on a Pentium III (xtexdl.asm): two dwords a
  * step, stop at exactly zero bytes - from 4 bytes, never.
  *
+ * The fix (h5partialrow.h h5PartialRowWidthSel): an ODD max_s of a 4-bit
+ * level goes to column 1 - _grTexDownload_Default_4_8, the Default (C) proc
+ * there in every table; everything else keeps its column. A column of the
+ * dispatch table, not a direct call: while the context is lost the table is
+ * the null one, and its column 1 is _grTexDownload_null.
+ *
  * Model: gtexdl.c's selection arithmetic (104fa84, replicated below; the lines
- * it copies are pinned in the source by the python test) and the four proc
- * tables of gpci.c, each routine reduced to how many dwords it writes for a
- * single row and whether it ends. Asserted, fixed AND old values:
+ * it copies are pinned in the source by the python test) and the proc tables
+ * of gpci.c (the four CPU tables and the null one), each routine reduced to
+ * how many dwords it writes for a single row and whether it ends. Asserted,
+ * fixed AND old values:
  *  (a) the old rule sends max_s = 1 into the asm routines (endless);
- *  (b) the fixed rule ends in every table, for every 4-bit level width;
- *  (c) the C build writes the same dwords as before, for every 4-bit width;
+ *  (b) the fixed rule ends, with max_s dwords, in every table we build (C,
+ *      3DNow!, MMX) for every 4-bit level width; the only odd max_s a level
+ *      has is 1, and a hypothetical larger odd one is bounded too;
+ *  (c) the C build writes the same dwords as before for every 4-bit width,
+ *      and an even max_s keeps its column in every table;
  *  (d) every 8/16/32-bit partial row - what our ICD sends - picks the same
  *      routine as before, and in the C, 3DNow! and MMX tables none of them
  *      can loop (exhaustive); in the SSE2 table - never built - about half
- *      of them would (an SSE2 build needs this function fixed first);
- *  (e) KNOWN BUG, OPEN (voodoo-cleanroom README 16.1 H9), both builds, not
+ *      of them would, and a 16-wide 4-bit level still would (an SSE2 build
+ *      needs this function's column choice reworked first);
+ *  (e) the moved row stays in the table: the null table's column 1 is null;
+ *  (f) KNOWN BUG, OPEN (voodoo-cleanroom README 16.1 H9), both builds, not
  *      fixed here: a 32-bit row patch two texels wide goes to column 1,
  *      _grTexDownload_Default_32_1, which sends ONE texel.
  */
@@ -54,7 +66,8 @@ enum rk {
     D16_1, D16_2, D16_WIDE,
     D32_1, D32_WIDE,                /* 32_1 writes ONE dword whatever max_s says */
     ASM_X2,                         /* _grTexDownload_3DNow_MMX / _MMX / _SSE2_64: 2 a step, stop at 0 */
-    ASM_X4                          /* _grTexDownload_SSE2_128: 4 a step, stop at 0 */
+    ASM_X4,                         /* _grTexDownload_SSE2_128: 4 a step, stop at 0 */
+    NULLP                           /* _grTexDownload_null: the lost-context table */
 };
 enum tab { T_C, T_3DNOW, T_MMX, T_SSE2, NTAB };
 static const char *const tab_name[NTAB] = { "C", "3DNow!", "MMX", "SSE2" };
@@ -69,6 +82,12 @@ static const enum rk procs[NTAB][4][5] = {
       { D16_1, D16_2, ASM_X2, ASM_X2, ASM_X2 }, { D32_1, D32_1, ASM_X2, ASM_X2, ASM_X2 } },
     { { D4_4, D4_8, ASM_X2, ASM_X4, ASM_X4 }, { D8_1, D8_2, D8_4, ASM_X2, ASM_X4 },
       { D16_1, D16_2, ASM_X2, ASM_X4, ASM_X4 }, { D32_1, D32_1, ASM_X2, ASM_X4, ASM_X4 } },
+};
+/* the NULL download procs (gpci.c, the table's last row): what
+ * gc->archDispatchProcs.texDownloadProcs points at while the context is lost */
+static const enum rk null_procs[4][5] = {
+    { NULLP, NULLP, NULLP, NULLP, NULLP }, { NULLP, NULLP, NULLP, NULLP, NULLP },
+    { NULLP, NULLP, NULLP, NULLP, NULLP }, { NULLP, NULLP, NULLP, NULLP, NULLP },
 };
 
 #define ENDLESS  (-1)   /* never reaches zero: runs on through the FIFO */
@@ -86,6 +105,7 @@ static int row_dwords(enum rk r, int max_s)
         return (max_s & 1) ? OVERRUN : max_s;
     case ASM_X2:  return (max_s & 1) ? ENDLESS : max_s;
     case ASM_X4:  return (max_s & 3) ? ENDLESS : max_s;
+    case NULLP:   return 0;
     }
     return ENDLESS;
 }
@@ -138,18 +158,23 @@ static sel_t pr_select(int bpp, int compressed, int real_width, int s0, int s1, 
 static int dwords(enum tab t, sel_t s) { return row_dwords(procs[t][s.formatSel][s.widthSel], s.max_s); }
 
 /* ---- tests ------------------------------------------------------------------ */
-TEST(the_rule_caps_only_4bit_columns)
+TEST(the_rule_moves_only_an_odd_4bit_row_to_column_1)
 {
     unsigned long f, w, m;
     for (w = 0; w <= 4; w++)
-        for (m = 1; m <= 64; m++) {
-            CHECK_EQ_U(h5PartialRowWidthSel(0, w, m), w < m ? w : m);
+        for (m = 1; m <= 4096; m++) {
+            CHECK_EQ_U(h5PartialRowWidthSel(0, w, m), (w > 1 && (m & 1)) ? 1 : w);
             for (f = 1; f <= 3; f++)
                 CHECK_EQ_U(h5PartialRowWidthSel(f, w, m), w);
         }
-    for (m = 65; m <= 4096; m++)
-        for (f = 0; f <= 3; f++)
-            CHECK_EQ_U(h5PartialRowWidthSel(f, 4, m), 4);
+    /* column 1 of the 4-bit row is the Default proc _grTexDownload_Default_4_8
+     * in every CPU table, and the null proc in the lost-context table */
+    {
+        int t;
+        for (t = 0; t < NTAB; t++)
+            CHECK_EQ_I(procs[t][0][1], D4_8);
+        CHECK_EQ_I(null_procs[0][1], NULLP);
+    }
 }
 
 TEST(old_rule_sends_max_s_1_into_the_asm_routines)
@@ -170,18 +195,40 @@ TEST(old_rule_sends_max_s_1_into_the_asm_routines)
     CHECK_EQ_I(dwords(T_SSE2, pr_select(4, 1, 16, 0, 0, 0)), ENDLESS);
 }
 
-TEST(fixed_rule_ends_in_every_table_for_every_4bit_level)
+TEST(fixed_rule_ends_in_every_built_table_for_every_4bit_level)
 {
-    int w, t;
-    for (w = 4; w <= 2048; w <<= 1)
-        for (t = 0; t < NTAB; t++) {
-            sel_t s = pr_select(4, 1, w, 0, 0, 1);
-            int d = dwords((enum tab) t, s);
+    int w, t, odd = 0;
+    for (w = 4; w <= 2048; w <<= 1) {
+        sel_t s = pr_select(4, 1, w, 0, 0, 1);
+        CHECK(s.widthSel != 0, "a partial row never takes the 4x4-block column");
+        if (s.max_s & 1) {
+            /* level widths are powers of two: the only odd dword count is 1 */
+            CHECK_EQ_I(s.max_s, 1);
+            CHECK_EQ_U(s.widthSel, 1);
+            odd++;
+        }
+        for (t = T_C; t <= T_MMX; t++) {      /* the tables build-stack.sh compiles */
             char msg[96];
             sprintf(msg, "4-bit width %d, %s table: the row must end and send max_s dwords", w, tab_name[t]);
-            CHECK(d == s.max_s || (s.widthSel == 0 && d == 2), msg);
-            CHECK(s.widthSel != 0, "a partial row never takes the 4x4-block column");
+            CHECK(dwords((enum tab) t, s) == s.max_s, msg);
         }
+        /* while the context is lost the same column is the null proc */
+        CHECK_EQ_I(row_dwords(null_procs[s.formatSel][s.widthSel], s.max_s), 0);
+    }
+    CHECK_EQ_I(odd, 2);                         /* DXT1 4 and 8 wide, FXT1 8 wide */
+    /* a larger odd dword count (no level has one) still ends - one dword a
+     * row, short, but never an endless FIFO write */
+    {
+        unsigned long m;
+        for (m = 3; m <= 257; m += 2)
+            for (t = 0; t < NTAB; t++) {
+                CHECK_EQ_U(h5PartialRowWidthSel(0, 4, m), 1);
+                CHECK(row_dwords(procs[t][0][h5PartialRowWidthSel(0, 4, m)], (int) m) > 0,
+                      "an odd 4-bit row always ends");
+            }
+    }
+    /* the SSE2 table (USE_SSE2, never built) still loops on a 16-wide level */
+    CHECK_EQ_I(dwords(T_SSE2, pr_select(4, 1, 16, 0, 0, 1)), ENDLESS);
 }
 
 TEST(c_build_writes_the_same_dwords_as_before)
@@ -191,12 +238,13 @@ TEST(c_build_writes_the_same_dwords_as_before)
         sel_t old = pr_select(4, 1, w, 0, 0, 0), now = pr_select(4, 1, w, 0, 0, 1);
         CHECK_EQ_I(dwords(T_C, now), dwords(T_C, old));
         CHECK_EQ_I(now.max_s, old.max_s);
-        /* a wide level keeps its routine in the C, 3DNow! and MMX tables */
-        if (old.max_s >= 2) {
-            CHECK_EQ_I(procs[T_C][0][now.widthSel], procs[T_C][0][old.widthSel]);
-            CHECK_EQ_I(procs[T_3DNOW][0][now.widthSel], procs[T_3DNOW][0][old.widthSel]);
-            CHECK_EQ_I(procs[T_MMX][0][now.widthSel], procs[T_MMX][0][old.widthSel]);
-        }
+        /* an even dword count keeps its column - its routine in every table */
+        if (!(old.max_s & 1))
+            CHECK_EQ_U(now.widthSel, old.widthSel);
+        else    /* max_s 1: _grTexDownload_Default_4_WideS before, 4_8 now -
+                 * one dword a row at base + 4*t either way (xtexdl_def.c) */
+            CHECK(procs[T_C][0][old.widthSel] == D4_WIDE && procs[T_C][0][now.widthSel] == D4_8,
+                  "max_s 1: WideS before, 4_8 now");
     }
 }
 
@@ -276,9 +324,9 @@ TEST(known_bug_h9_32bit_two_texel_row_sends_one_texel)
 
 MUNIT_MAIN("h5 Glide partial-row 4-bit column (PARTIALROW-4BIT)",
     printf("  header: %s\n", H5PR_FROM);
-    RUN(the_rule_caps_only_4bit_columns);
+    RUN(the_rule_moves_only_an_odd_4bit_row_to_column_1);
     RUN(old_rule_sends_max_s_1_into_the_asm_routines);
-    RUN(fixed_rule_ends_in_every_table_for_every_4bit_level);
+    RUN(fixed_rule_ends_in_every_built_table_for_every_4bit_level);
     RUN(c_build_writes_the_same_dwords_as_before);
     RUN(uncompressed_rows_pick_what_they_picked_and_never_loop);
     RUN(known_bug_h9_32bit_two_texel_row_sends_one_texel);

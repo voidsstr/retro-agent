@@ -6,7 +6,9 @@
 # reviewed 104fa84 asm build plus exactly these commits" is a listing, not a
 # claim.
 #
-# Both commits are built in ONE temporary worktree path, one after the other
+# Both commits are built in ONE temporary directory, one after the other, each
+# exported there with `git archive` (read-only on the clone: no worktree entry
+# is ever added to it - an interrupted run used to leave a stale one behind)
 # (same path, same flags: the objects differ only where the source does; the
 # release build has no -g, and __LINE__ shifts show up as differing objects of
 # the files that were edited, nothing else). Per variant and commit the objects
@@ -35,7 +37,8 @@ TREE="$WORK/tree"          # the ONE path both commits are built at
 build_one(){   # commit variant
   local C=$1 V=$2 EXTRA=() D out
   [ "$V" = asm ] && EXTRA=(USE_X86=1 USE_3DNOW=1 USE_MMX=1 USE_SSE=1)
-  git -C "$FORK" worktree add -q --detach "$TREE" "$C"
+  rm -rf "$TREE"; mkdir -p "$TREE"
+  git -C "$FORK" archive "$C" | tar -x -C "$TREE"
   ln -sfn ../swlibs "$TREE/glide3x/swlibs"
   make -C "$TREE/glide3x" -f Makefile.mingw "${H5ARGS[@]}" clean >/dev/null 2>&1 || true
   make -j1 -C "$TREE/glide3x" -f Makefile.mingw "${H5ARGS[@]}" "${EXTRA[@]}" >/dev/null 2>"$WORK/make_${C}_${V}.log"
@@ -55,7 +58,7 @@ PY
   ${CROSS}gcc -shared -m32 -static-libgcc -Wl,--enable-auto-image-base -Wl,--no-undefined \
     -Wl,--add-stdcall-alias -Wl,--image-base="$IMAGE_BASE" -o "$out/glide3x.dll" "$out/glide3x_us.def" \
     $(find -L "$D" -name "*.o" | sort -u) -luser32 -lkernel32 -lddraw -lgdi32 -ldxguid -ladvapi32
-  git -C "$FORK" worktree remove --force "$TREE"
+  rm -rf "$TREE"
 }
 
 for V in "${VARIANTS[@]}"; do

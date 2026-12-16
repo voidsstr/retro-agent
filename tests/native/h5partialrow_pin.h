@@ -15,23 +15,31 @@
 **  - asm build (USE_X86, glide3x_h5_x86.dll): column 2..4 is
 **    _grTexDownload_3DNow_MMX (an Athlon) or _grTexDownload_MMX (a Pentium
 **    III), xtexdl.asm. Both copy TWO dwords a step and stop when the byte
-**    count reaches exactly zero: from max_s * 4 = 4 bytes it never does, and
-**    the copy runs on through the command FIFO until something faults.
-**    (_grTexDownload_SSE2_128, four dwords a step, would do the same with
-**    max_s = 2 - there is no SSE2 build, but the rule below covers it too.)
+**    count reaches exactly zero: from an odd max_s (4 bytes for max_s = 1)
+**    they never do, and the copy runs on through the command FIFO until
+**    something faults.
 **
-** The full-level download (gtexdl.c, grTexDownloadMipMapLevelPartial)
-** already chooses widthSel = width >> 3 - the dword count - for these
-** formats. Here the column is capped at max_s, AFTER its clamp to 1: max_s 1
-** goes to column 1, _grTexDownload_Default_4_8 in every table, one dword a
-** row at the address the C build's WideS wrote - the same bytes (column 0,
-** the full-level choice for a 4-wide DXT1 level, would send a whole 4x4
-** block instead). max_s 2 and 4 go to columns 2 and 4, which hold the same
-** routine as before in the C, 3DNow! and MMX tables (and an even-sized one
-** in the SSE2 table). Every other format keeps its column unchanged,
-** so the 8/16/32-bit partial rows our MesaFX ICD sends (fxtexman.c
+** The rule: an ODD max_s of a 4-bit level goes to the Default proc of column
+** 1, _grTexDownload_Default_4_8 - a C routine in the C, 3DNow!, MMX and SSE2
+** tables alike, one dword a row at base + 4*t: for max_s = 1 the same packets
+** the C build's _grTexDownload_Default_4_WideS sent. Level widths are powers of
+** two (_grMipMapHostWHCmp4Bit, _grMipMapHostWHDXT), so the only odd max_s that
+** occurs is 1; a larger odd one would get one dword a row - short, but never
+** an endless FIFO write.
+**
+** It stays a COLUMN of the dispatch table rather than a direct call to
+** _grTexDownload_Default_4_WideS on purpose: while the context is lost
+** (fifo.c, gsst.c) texDownloadProcs is the null table, whose column 1 is
+** _grTexDownload_null - a direct call would write into the FIFO of a lost
+** context.
+**
+** An even max_s keeps its column, and every 8/16/32-bit row keeps its column,
+** so the uncompressed partial rows our MesaFX ICD sends (fxtexman.c
 ** fxTMReloadSubRect; it never sends a compressed level this way) run exactly
-** what they ran before.
+** what they ran before (tests/native/test_h5_partialrow_4bit.c, exhaustive).
+** (_grTexDownload_SSE2_128, four dwords a step, loops on max_s = 2 and on
+** about half the uncompressed rows too: there is no SSE2 build - USE_SSE2
+** needs this function's column choice reworked first.)
 */
 #ifndef H5PARTIALROW_H
 #define H5PARTIALROW_H
@@ -40,8 +48,8 @@ static __inline unsigned long
 h5PartialRowWidthSel(unsigned long formatSel, unsigned long widthSel,
                      unsigned long max_s)
 {
-  if (formatSel == 0 && widthSel > max_s)
-    return max_s;
+  if (formatSel == 0 && widthSel > 1 && (max_s & 1))
+    return 1;
   return widthSel;
 }
 

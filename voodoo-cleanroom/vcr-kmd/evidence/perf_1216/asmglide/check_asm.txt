@@ -1,10 +1,10 @@
 # tools/glide_dll_check.py glide3x_h5_x86.dll --same-exports glide3x_h5.dll
 DLL glide3x_h5_x86.dll
-    md5 15408d0389a32ad51eb856784e1fac8a  1091721 B  base 0x66cc0000  linked 2026-12-16 16:28:15 UTC  checksum 0x0010b145  subsystem 4.0
-    sections: .text 0x4d510, .data 0x910, .rdata 0xff04, .eh_frame 0x7a88, .bss 0x102bd4, .edata 0x2b1c, .idata 0xbd0, .tls 0x8, .reloc 0x2e7c, .debug_aranges 0x690, .debug_info 0x2a16f, .debug_abbrev 0x53fe, .debug_line 0x1000f, .debug_str 0x362, .debug_line_str 0x30cd, .debug_loclists 0x1347b, .debug_rnglists 0xc38
+    md5 44c63e2ec33499a4bd7cea31e6023dbc  1091721 B  base 0x66cc0000  linked 2026-12-16 18:58:24 UTC  checksum 0x001174c9  subsystem 4.0
+    sections: .text 0x4d550, .data 0x910, .rdata 0xff04, .eh_frame 0x7a88, .bss 0x102bd4, .edata 0x2b1c, .idata 0xbd0, .tls 0x8, .reloc 0x2e70, .debug_aranges 0x690, .debug_info 0x2a16f, .debug_abbrev 0x53fe, .debug_line 0x1000f, .debug_str 0x362, .debug_line_str 0x30cd, .debug_loclists 0x1347b, .debug_rnglists 0xc38
     exports 392; imports advapi32.dll 3, ddraw.dll 1, gdi32.dll 4, kernel32.dll 29, msvcrt.dll 57, user32.dll 14
     XP SP3 imports: all present
-    instructions 82585: 3dnow 89, base 76735, cpuid 5, mmx 451, mmxext 2, repbsf 8, sse1 3054, sse2+ 1, x87 2240
+    instructions 82611: 3dnow 89, base 76761, cpuid 5, mmx 451, mmxext 2, repbsf 8, sse1 3054, sse2+ 1, x87 2240
     3DNow!/MMX/cpuid: cpuid 5, emms 19, femms 28, movd 202, movq 135, packuswb 4, paddd 4, paddsw 2, pand 4, pandn 1, pcmpeqd 1, pcmpgtw 1, pfadd 4, pfmul 40, pfrcp 2, pfrcpit1 2, pfrcpit2 2, pfsub 6, pfsubr 2, pminsw 2, por 1, prefetch 2, psllq 2, psrlw 5, psubsw 2, pswapd 1, punpckhdq 4, punpckldq 58, punpcklwd 2, pxor 4
     SSE2-or-later: 1 (0 outside the CPUID probe)
         _check_feature 0x66cc14a0 xorpd %xmm0,%xmm0
