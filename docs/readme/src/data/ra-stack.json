@@ -69,7 +69,7 @@
       "id": "doom3_system_icd",
       "claim": "The desktop DOOM 3 on .124 uses the system ICD.",
       "file": "docs/v56k-benchmark-plan.md",
-      "line": 247,
+      "line": 268,
       "quote": "the desktop DOOM 3 uses the system ICD (0.1.93 installed)"
     },
     {
@@ -90,7 +90,7 @@
       "id": "glide_mapping",
       "claim": "Glide asks the display driver, through ExtEscape (HWCEXT), for the card's details and for the card's memory mapped into the game's process.",
       "file": "voodoo-cleanroom/README.md",
-      "line": 162,
+      "line": 163,
       "quote": "for the card's details and for the card's memory mapped into the game's process (\"HWCEXT\""
     },
     {
@@ -118,7 +118,7 @@
       "id": "glidexp",
       "claim": "system32\\glide2x.dll is AmigaMerlin's GlideXP, a Glide 2 to Glide 3 wrapper that loads glide3x.dll, so Glide 2 titles run on our h5 Glide.",
       "file": "docs/v56k-benchmark-plan.md",
-      "line": 997,
+      "line": 1018,
       "quote": "`system32\\glide2x.dll` (AmigaMerlin, 94 KB) is a Glide2->Glide3 wrapper (\"GlideXP\", loads `glide3x.dll`), so Glide 2 titles run on our h5 Glide."
     },
     {
@@ -139,7 +139,7 @@
       "id": "glide3_runs",
       "claim": "Turok 2 on the Glide 3 route ran a hosted LAN game on 4 chips (2026-09-29 sweep).",
       "file": "docs/v56k-benchmark-plan.md",
-      "line": 1243,
+      "line": 1264,
       "quote": "| Turok 2 MP | T2-Glide3, 640x480x16, 4 chips | hosted LAN game runs"
     },
     {
@@ -307,14 +307,14 @@
       "id": "master_chips",
       "claim": "Chip 0 is the master; chips 1-3 follow it at every SLI enable.",
       "file": "docs/v56k-benchmark-plan.md",
-      "line": 1082,
+      "line": 1103,
       "quote": "set live on the master chip, carried to chips 1-3 at every SLI enable"
     },
     {
       "id": "chip_mem",
       "claim": "The card has 256 MB, 64 MB a chip.",
       "file": "docs/v56k-benchmark-plan.md",
-      "line": 338,
+      "line": 359,
       "quote": "use the card's 256 MB (64 MB a chip) wherever it helps"
     },
     {
@@ -335,7 +335,7 @@
       "id": "crt_now",
       "claim": "Still the CPD-G200 on 2026-12-08.",
       "file": "docs/v56k-benchmark-plan.md",
-      "line": 399,
+      "line": 420,
       "quote": "(1280x960@85 on `.124`'s CPD-G200)"
     },
     {

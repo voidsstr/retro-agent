@@ -814,3 +814,46 @@ def test_readme_image_paths_exist():
         return REPO / re.sub(r"^(\./)+", "", ref).lstrip("/")
     missing = [r for r in local if not path_of(r).exists()]
     assert missing == [], "README.md shows images that are not in the repository: %s" % missing
+
+
+def _build_module():
+    spec = importlib.util.spec_from_file_location("readme_build_under_test", BUILD)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def test_a_quote_that_moved_still_verifies_and_is_reported(tmp_path):
+    """Docs the README cites (the V5 6000 plan, the host log) grow at the TOP, so a
+    citation's line drifts with every edit. Until 2026-12-16 a quote more than 3 lines
+    from its cited line failed the whole build - one plan update shifted 28 citations
+    and would have turned master's suite red. A moved quote is now accepted, recorded
+    in DRIFT and reported; a quote that is GONE still fails (the fact changed)."""
+    b = _build_module()
+    doc = tmp_path / "doc.md"
+    doc.write_text("\n".join(["filler %d" % i for i in range(40)] +
+                             ["the measured value is 11.6 fps", "tail"]) + "\n")
+    row = {"file": "doc.md", "line": 2, "quote": "the measured value is 11.6 fps"}
+    b.DRIFT.clear()
+    assert b.verify_quote(row, roots=[str(tmp_path)])
+    assert b.DRIFT == [("doc.md", 2, 41)]
+    gone = {"file": "doc.md", "line": 41, "quote": "the measured value is 12.0 fps"}
+    assert not b.verify_quote(gone, roots=[str(tmp_path)])
+    at_line = {"file": "doc.md", "line": 41, "quote": "measured value"}
+    b.DRIFT.clear()
+    assert b.verify_quote(at_line, roots=[str(tmp_path)]) and b.DRIFT == []
+
+
+def test_fix_lines_rewrites_only_moved_citations(tmp_path, monkeypatch):
+    b = _build_module()
+    (tmp_path / "doc.md").write_text("a\nb\nc\nthe quote here\n")
+    data = tmp_path / "data"
+    data.mkdir()
+    (data / "x.json").write_text(
+        '{\n  "rows": [\n    {"file": "doc.md", "line": 1, "quote": "the quote here"},\n'
+        '    {"file": "doc.md", "line": 2, "quote": "b"}\n  ]\n}\n')
+    monkeypatch.setattr(b, "DATA_DIR", str(data))
+    assert b.fix_lines(roots=[str(tmp_path)]) == 1
+    import json
+    rows = json.loads((data / "x.json").read_text())["rows"]
+    assert [r["line"] for r in rows] == [4, 2]

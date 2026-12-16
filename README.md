@@ -291,7 +291,7 @@ other changes we tried, with what they measured.*
 | Kept | vcr-kmd | Four-chip SLI from our kernel | Quake II 640x480: 201.3 vs 201.5 fps on AmigaMerlin's | parity | [`voodoo-cleanroom/README.md`](voodoo-cleanroom/README.md), line 1764 |
 | Kept | vcr-kmd | Flips without a vsync wait | Direct3D · d3dprobe: 85.0 → 151.2 fps | +78% | [`voodoo-cleanroom/README.md`](voodoo-cleanroom/README.md), line 1767 |
 | Kept | vcr-kmd | READ_EN on the master pair | the vendor AA recipe: 2x, 4x and 8x in games | AA works | [`voodoo-cleanroom/vcr-kmd/README.md`](voodoo-cleanroom/vcr-kmd/README.md), line 102 |
-| Kept | OpenGL ICD | Bounded context pump | 0.1.76 · UT99 OpenGL start-up took 220 s | 5.9 s | [`docs/v56k-benchmark-plan.md`](docs/v56k-benchmark-plan.md), line 1238 |
+| Kept | OpenGL ICD | Bounded context pump | 0.1.76 · UT99 OpenGL start-up took 220 s | 5.9 s | [`docs/v56k-benchmark-plan.md`](docs/v56k-benchmark-plan.md), line 1259 |
 | Also tried | vcr-kmd | first kernel AA setup |  | wedged the box, replaced | [`voodoo-cleanroom/README.md`](voodoo-cleanroom/README.md), line 1769 |
 
 **October – December 2026 · all ours** · the Voodoo 5 6000 in .124 · OpenGL on four chips, Direct3D on one

@@ -99,7 +99,7 @@ def ra_dos():
                    'when Windows cannot', 'http', 'stage_what', 'rd_why'),
         source='Sources: scripts/dosgames/README.md and stage_win9x_dos.py, '
                'agent/doschat/README.md and CLAUDE.md; a file, line and quote per label in '
-               'docs/readme/src/data/ra-dos.json.')
+               'docs/readme/src/data/ra-dos.json.', logo=None)
     leg = f.legend([('neutral', 'On the dev host, or files'), ('agent', 'Agent and fleet programs'),
                     ('hardware', 'The box itself')], y=108, kind='node')
 

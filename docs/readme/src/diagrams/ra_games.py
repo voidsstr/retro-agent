@@ -167,7 +167,7 @@ def ra_games():
              'every agent start; and a desktop icon is made for every launch.txt line, '
              'auto-arranged and read back. Every sync reports titles_gated, '
              'titles_skipped, failed_files, files_written and gameres_verify_wrong.'
-             % (V('band-marginal'), V('llm-model')))
+             % (V('band-marginal'), V('llm-model')), logo=None)
 
     leg = f.legend([('agent', 'Retro agent and fleet tools'),
                     ('ai', 'Language model: the MARGINAL band only'),

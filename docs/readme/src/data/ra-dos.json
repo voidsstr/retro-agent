@@ -79,7 +79,7 @@
    "figure": "ra-dos",
    "claim": "the agent copies doschat\\ and dosgame\\ from the share",
    "file": "CLAUDE.md",
-   "line": 567,
+   "line": 568,
    "quote": "that actually boot DOS 7.x — a startup thread copies `doschat\\` and `dosgame\\`"
   },
   {
@@ -87,7 +87,7 @@
    "figure": "ra-dos",
    "claim": "into C:\\DOSCHAT and C:\\DOSGAME",
    "file": "CLAUDE.md",
-   "line": 568,
+   "line": 569,
    "quote": "from the share into `C:\\DOSCHAT` and `C:\\DOSGAME` (plus `C:\\DOSGAME.BAT`), so"
   },
   {
@@ -95,7 +95,7 @@
    "figure": "ra-dos",
    "claim": "staging runs on a Windows 9x/ME machine",
    "file": "CLAUDE.md",
-   "line": 566,
+   "line": 567,
    "quote": "On a Windows 9x/ME machine — the ones"
   },
   {
@@ -103,7 +103,7 @@
    "figure": "ra-dos",
    "claim": "on Windows 9x only; a no-op on the NT family",
    "file": "CLAUDE.md",
-   "line": 569,
+   "line": 570,
    "quote": "It is a **no-op on the NT family**"
   },
   {
@@ -111,7 +111,7 @@
    "figure": "ra-dos",
    "claim": "the tile payload is opt-in",
    "file": "CLAUDE.md",
-   "line": 572,
+   "line": 574,
    "quote": "opt-in** (`DosStageTiles`=1)"
   },
   {
@@ -119,7 +119,7 @@
    "figure": "ra-dos",
    "claim": "skipped below 6 MB of free RAM",
    "file": "CLAUDE.md",
-   "line": 573,
+   "line": 574,
    "quote": "skipped entirely below 6MB free"
   },
   {
@@ -127,7 +127,7 @@
    "figure": "ra-dos",
    "claim": "the agent module",
    "file": "CLAUDE.md",
-   "line": 566,
+   "line": 567,
    "quote": "`agent/src/dosstage.c`"
   },
   {
@@ -175,7 +175,7 @@
    "figure": "ra-dos",
    "claim": "a real-DOS title copies itself to C:\\GAMES\\<dir>",
    "file": "scripts/dosgames/stage_win9x_dos.py",
-   "line": 150,
+   "line": 151,
    "quote": "this copies it to C:\\\\GAMES\\\\%s, arms the one-shot rundos line in"
   },
   {
@@ -183,7 +183,7 @@
    "figure": "ra-dos",
    "claim": "the game runs before Windows loads, and Windows starts again when it quits",
    "file": "scripts/dosgames/stage_win9x_dos.py",
-   "line": 151,
+   "line": 152,
    "quote": "the game runs before Windows loads,"
   },
   {
@@ -191,7 +191,7 @@
    "figure": "ra-dos",
    "claim": "Windows starts again when it quits",
    "file": "scripts/dosgames/stage_win9x_dos.py",
-   "line": 152,
+   "line": 153,
    "quote": "and Windows starts again when it quits."
   },
   {
@@ -199,7 +199,7 @@
    "figure": "ra-dos",
    "claim": "for a game that runs only in real MS-DOS",
    "file": "scripts/dosgames/stage_win9x_dos.py",
-   "line": 147,
+   "line": 149,
    "quote": "a DOS game that runs ONLY in real MS-DOS."
   },
   {
@@ -207,7 +207,7 @@
    "figure": "ra-dos",
    "claim": "EMS titles pick the boot menu's EMS entry for that one boot",
    "file": "CLAUDE.md",
-   "line": 1432,
+   "line": 1431,
    "quote": "EMS titles pick the boot menu's EMS entry for that one boot (`MENUDEF9.EXE`)."
   },
   {

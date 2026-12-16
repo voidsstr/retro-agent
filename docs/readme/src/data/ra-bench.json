@@ -722,12 +722,12 @@
    "context": [
     {
      "file": "docs/v56k-benchmark-plan.md",
-     "line": 1844,
+     "line": 1865,
      "quote": "### Resume point (2026-09-24 night) — AmigaMerlin matrix done"
     },
     {
      "file": "docs/v56k-benchmark-plan.md",
-     "line": 1854,
+     "line": 1875,
      "quote": "| UT99 GlideDrv (16-bit only) | 56.0 · 62.7 · 65.0 · 65.8 · 67.1 |"
     }
    ]
@@ -1081,7 +1081,7 @@
    "context": [
     {
      "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
-     "line": 174,
+     "line": 155,
      "quote": "driver: Amigamerlin 3.1 R6 + MesaFX 6.2.0.2 (confirmed/corrected) | Athlon XP 2800+ Barton @ 2142 MHz (comparable) | same demo (four) | yes - our demo |"
     }
    ]
@@ -1110,7 +1110,7 @@
    "context": [
     {
      "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
-     "line": 178,
+     "line": 155,
      "quote": "driver: Amigamerlin 3.1 R6 + MesaFX 6.2.0.2 (confirmed/corrected) | Athlon XP 2800+ Barton @ 2142 MHz (comparable) | same demo (four) | yes - our demo |"
     }
    ]
@@ -1139,7 +1139,7 @@
    "context": [
     {
      "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
-     "line": 182,
+     "line": 155,
      "quote": "driver: Amigamerlin 3.1 R6 + MesaFX 6.2.0.2 (confirmed/corrected) | Athlon XP 2800+ Barton @ 2142 MHz (comparable) | same demo (four) | yes - our demo |"
     }
    ]
@@ -1168,7 +1168,7 @@
    "context": [
     {
      "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
-     "line": 186,
+     "line": 155,
      "quote": "driver: Amigamerlin 3.1 R6 + MesaFX 6.2.0.2 (confirmed/corrected) | Athlon XP 2800+ Barton @ 2142 MHz (comparable) | same demo (four) | yes - our demo |"
     }
    ]
@@ -1222,7 +1222,7 @@
    "context": [
     {
      "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
-     "line": 212,
+     "line": 209,
      "quote": "| Athlon XP Barton 3000+ (faster) | same demo (UTbench.dem) | yes - our demo |"
     }
    ]
@@ -1249,7 +1249,7 @@
    "context": [
     {
      "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
-     "line": 214,
+     "line": 209,
      "quote": "| Athlon XP Barton 3000+ (faster) | same demo (UTbench.dem) | yes - our demo |"
     }
    ]
@@ -1361,7 +1361,7 @@
    "context": [
     {
      "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
-     "line": 177,
+     "line": 168,
      "quote": "driver: 3dfx pre-release (not stated) (confirmed) | Pentium III 800E (3dfx/Quantum3D demo system) (much-slower) | demo not named / different |"
     }
    ]
@@ -1374,12 +1374,12 @@
    "claim": "FiringSquad's number is from its Comdex 2000 report: the 3dfx/Quantum3D demo system.",
    "value": "Comdex '00",
    "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
-   "line": 177,
+   "line": 168,
    "quote": "[FS - FiringSquad - Comdex '00 Report Part 3]",
    "context": [
     {
      "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
-     "line": 177,
+     "line": 168,
      "quote": "Pentium III 800E (3dfx/Quantum3D demo system)"
     }
    ]
@@ -1686,12 +1686,12 @@
     },
     {
      "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/README.md",
-     "line": 67,
+     "line": 21,
      "quote": "bump mapping ON (`image_useNormalCompression"
     },
     {
      "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1216/aa_lodbias/README.md",
-     "line": 33,
+     "line": 34,
      "quote": "frame (no SLI split), so it becomes fill-bound: -41 % at 640x480, and 1024x768 is not playable."
     }
    ]

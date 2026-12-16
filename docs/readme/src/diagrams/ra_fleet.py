@@ -117,7 +117,7 @@ def ra_fleet():
                  'current',
         source='Source: every label cites a file and line in docs/readme/src/data/ra-fleet.json '
                '(frameproto.h, autoupdate.c, handlers.c, the systemd units, '
-               'scripts/README-chat-brain.md, dashboard/README.md); the build checks each quote.')
+               'scripts/README-chat-brain.md, dashboard/README.md); the build checks each quote.', logo=None)
 
     f.legend([('agent', 'Agent and fleet'), ('ai', 'AI and chat'),
               ('neutral', 'Games, Windows, files')], y=108, kind='node')

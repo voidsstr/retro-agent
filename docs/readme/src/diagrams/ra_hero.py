@@ -105,7 +105,7 @@ def _describe(d):
 def ra_hero():
     d = _rows()
     f = Figure('ra-hero', title=d['title']['text'], subtitle=d['subtitle']['text'],
-               source=d['source']['text'], desc=_describe(d))
+               source=d['source']['text'], desc=_describe(d), logo=None)
 
     def node(x, y, w, h, rid, role):
         r = d[rid]

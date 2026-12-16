@@ -79,7 +79,7 @@ def ra_pxe():
                source='Source: docs/pxe-failure-catalogue.md, scripts/pxe/README.md and '
                       "stage-oem.sh, the agent's drvprefs.h, drvstore.h, clockguard.h, "
                       'licstatus.c, gamegate.h and gameres.h; every fact with its file and '
-                      'line in docs/readme/src/data/ra-pxe.json.')
+                      'line in docs/readme/src/data/ra-pxe.json.', logo=None)
     F.cite('blank_disk')
 
     leg = f.legend(['hardware', 'neutral', 'agent'], y=108, kind='node')

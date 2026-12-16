@@ -145,7 +145,7 @@ def ra_tests():
                           'verified fix gets a test', 'host', 'fix_hw', 'fix_rule'),
                source='Source: tests/run_all.sh, tests/pytest.ini, tests/README.md and the '
                       'tests named here; every label cites a file, a line and a verbatim '
-                      'quote in docs/readme/src/data/ra-tests.json.')
+                      'quote in docs/readme/src/data/ra-tests.json.', logo=None)
 
     leg = f.legend(['agent', 'vendor', 'hardware', 'neutral'], y=108, kind='node')
 

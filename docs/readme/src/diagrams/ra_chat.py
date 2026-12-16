@@ -114,7 +114,7 @@ def ra_chat():
                    'every chat shares', 'brain_loop', 'kn_spool'),
         source='Sources: scripts/README-chat-brain.md, scripts/README-knowledge.md, '
                'agent/shared/chatcore.h, agent/doschat/README.md and CLAUDE.md; a file, line '
-               'and quote per label in docs/readme/src/data/ra-chat.json.')
+               'and quote per label in docs/readme/src/data/ra-chat.json.', logo=None)
     leg = f.legend([('ai', 'Chat and the brain'), ('agent', 'Agent and fleet'),
                     ('neutral', 'Files on the host')], y=108, kind='node')
 
