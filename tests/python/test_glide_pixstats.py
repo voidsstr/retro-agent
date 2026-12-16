@@ -139,7 +139,33 @@ def _archive(sha, tmp):
     return False
 
 
+STALE_TREE_HOURS = 6
+
+
+def _sweep_stale(prefix, root=None, max_age_h=STALE_TREE_HOURS):
+    """Remove this prefix's trees left by earlier runs that were KILLED: atexit
+    never runs on SIGKILL, and a suite run under `timeout -s KILL` on the loaded
+    dev host leaves its 28 MB tree in /tmp - which is tmpfs, i.e. RAM. 2026-12-16:
+    48 such trees (1.4 GB) had piled up across this file and test_glide_stats.py
+    while swap was full. Only our own uid's dirs, and only ones far older than
+    any test run, so a concurrent run's tree is never touched. Returns the count."""
+    import time
+    root = Path(root or tempfile.gettempdir())
+    cutoff, n = time.time() - max_age_h * 3600, 0
+    for p in root.glob(prefix + "*"):
+        try:
+            st = p.lstat()
+            if p.is_dir() and not p.is_symlink() and st.st_uid == os.getuid() \
+                    and st.st_mtime < cutoff:
+                shutil.rmtree(p, ignore_errors=True)
+                n += 1
+        except OSError:
+            continue
+    return n
+
+
 def _tmpdir(prefix):
+    _sweep_stale(prefix)
     tmp = Path(tempfile.mkdtemp(prefix=prefix))
     atexit.register(shutil.rmtree, tmp, True)
     return tmp
