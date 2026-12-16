@@ -10,7 +10,8 @@ the host (vmshot.py), so a DOS title in mode 13h or SVGA is photographed
 exactly as it renders, and a title that hangs the machine costs one VM reset,
 not a walk to .243.
 
-For each .pif/.lnk on C:\\WINDOWS\\Desktop whose target is under C:\\GAMES:
+For each .pif/.lnk on C:\\WINDOWS\\Desktop - or one folder down, where every DOS-*
+title's shortcut goes ('DOS Games') - whose target is under C:\\GAMES:
   1. close anything left over; capture the idle desktop as the baseline
   2. START the shortcut (what a double-click does - it honours the PIF)
   3. frames at each settle time; WINLIST + PROCLIST each time
@@ -231,12 +232,25 @@ def lnk_target(b):
     return s[0].decode('latin-1') if s else ''
 
 
+def desk_entries(top, sub):
+    """The shortcut names to test, given DIRLIST of the desktop (`top`) and of each of its
+    folders (`sub`: folder name -> its DIRLIST): desktop-level .pif/.lnk, plus those one
+    folder down as 'Folder\\name'. The agent makes exactly ONE folder level (launch.txt's
+    4th column, agent 1.102.0+), and every DOS-* title puts its shortcut in 'DOS Games' -
+    a sweep that read only the desktop itself silently tested none of them."""
+    pick = lambda n: re.search(r'\.(pif|lnk)$', n, re.I)
+    names = [e['name'] for e in top if not e.get('is_dir') and pick(e['name'])]
+    for d in sorted(sub):
+        names += ['%s\\%s' % (d, e['name']) for e in sub[d] if not e.get('is_dir') and pick(e['name'])]
+    return names
+
+
 async def shortcuts(c):
+    top = json.loads(await cmd(c, 'DIRLIST ' + DESK))
+    sub = {e['name']: json.loads(await cmd(c, 'DIRLIST %s\\%s' % (DESK, e['name'])))
+           for e in top if e.get('is_dir') and e['name'] not in ('.', '..')}
     out = []
-    for e in json.loads(await cmd(c, 'DIRLIST ' + DESK)):
-        n = e['name']
-        if not re.search(r'\.(pif|lnk)$', n, re.I):
-            continue
+    for n in desk_entries(top, sub):
         b = await cmd(c, 'DOWNLOAD %s\\%s' % (DESK, n), binary=True)
         t = pif_target(b) if n.lower().endswith('.pif') else lnk_target(b)
         if t.upper().startswith('C:\\GAMES\\'):

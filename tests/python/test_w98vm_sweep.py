@@ -56,3 +56,20 @@ def test_the_agents_own_console_is_never_a_game_window():
           {"title": "Doom - DOOM", "class": "tty", "pid": -142737},
           {"title": "Welcome to Windows 98", "class": "WL98CLASS", "pid": -1}]
     assert [w["title"] for w in sw.game_windows(ws)] == ["Doom - DOOM"]
+
+
+def test_the_dos_games_folder_is_swept_too():
+    """Every DOS-* title's shortcut goes in the desktop's 'DOS Games' folder (launch.txt's
+    4th column, agent 1.102.0+). sweep.py read only the desktop itself, so it would have
+    reported '0 shortcut(s) to test' for every DOS title - found 2026-12-16 before the
+    racer sweep. One folder level is all the agent makes; '.'/'..' and files that are
+    not shortcuts are not tests."""
+    top = [{"name": "Play Quake.pif", "is_dir": False}, {"name": "DOS Games", "is_dir": True},
+           {"name": "readme.txt", "is_dir": False}]
+    sub = {"DOS Games": [{"name": ".", "is_dir": True}, {"name": "..", "is_dir": True},
+                         {"name": "Test Drive III.pif", "is_dir": False},
+                         {"name": "Stunts.PIF", "is_dir": False},
+                         {"name": "retro-agent-folder.txt", "is_dir": False}]}
+    assert sw.desk_entries(top, sub) == ["Play Quake.pif", "DOS Games\\Test Drive III.pif",
+                                         "DOS Games\\Stunts.PIF"]
+    assert sw.desk_entries(top, {}) == ["Play Quake.pif"]
