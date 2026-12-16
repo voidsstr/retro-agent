@@ -634,7 +634,13 @@ TRILINEAR = "GL_LINEAR_MIPMAP_LINEAR"
 # ("game", the default; an empty `set` removes it from the game's environment).
 # It rides in BENCH_ENV (the panel's environment rows, stated by bench_env() in
 # every launch batch: run_one, v56k_shots, v56k_repro_q3).
-ICD_ENV_PINS = {"RETROGL_TEXCOMPRESS": ""}
+ICD_ENV_PINS = {"RETROGL_TEXCOMPRESS": "",
+                # panel 2.3.0 rows (ICD 0.1.90 RETROGL_COLOR16, 0.1.93 fxdoom3.h): unset =
+                # the stack default, so a value the panel left in HKCU\\Environment never
+                # rides into an arm that did not ask for it
+                "RETROGL_COLOR16": "", "RETROGL_EMULATE": "", "RETROGL_DOT3": "",
+                "RETROGL_CUBEMAP": "", "RETROGL_STENCIL2S": "", "RETROGL_ZBIAS": "",
+                "RETROGL_AA_LOD_BIAS": ""}
 KEEP_SUFFIX = ".v56kkeep"
 KEEP_MAGIC = b"v56k_bench keep file"
 # (box ip, path lowercased) -> the file's bytes from before this process's

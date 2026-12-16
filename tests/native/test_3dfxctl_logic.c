@@ -480,17 +480,23 @@ TEST(t_texture_compression_is_an_icd_environment_choice_on_the_opengl_tab)
     CHECK_EQ_U(r->flags, CTL_F_R_ICD);
     CHECK(strcmp(r->label, "Texture compression") == 0, "label");
     CHECK(strcmp(r->group, "OpenGL image") == 0, "group: under the OpenGL tab's one section");
-    /* exactly two choices: the default (ABSENT - the game decides) and "0" */
+    /* three choices: the default (ABSENT - the game decides), "0", and since 2.3.0
+     * "force" - GATED on the ICD declaring it (ICD 0.1.89-0.1.91 read it as an
+     * unknown word and fall back to the default) */
     for (c = r->choices; c && c->label; c++)
         n++;
-    CHECK_EQ_I(n, 2);
+    CHECK_EQ_I(n, 3);
     CHECK(strcmp(r->choices[0].label, "Game decides (default)") == 0, "choice 0 label");
     CHECK(r->choices[0].value == NULL, "the default is not written: the value is DELETED");
     CHECK(strcmp(r->choices[1].label, "Off - full-quality textures") == 0, "choice 1 label");
     CHECK(r->choices[1].value && strcmp(r->choices[1].value, "0") == 0, "Off writes \"0\"");
-    /* nothing forces compression on: no choice writes anything but "0" */
+    /* only the gated Force writes anything but "0" (2.2.1 had no force at all) */
     for (c = r->choices; c && c->label; c++)
-        CHECK(c->value == NULL || strcmp(c->value, "0") == 0, "a choice writes another value");
+        CHECK(c->value == NULL || strcmp(c->value, "0") == 0 ||
+              (strcmp(c->value, "force") == 0 && c->cap &&
+               strcmp(c->cap, "RETROGL_CAP:RETROGL_TEXCOMPRESS=force") == 0),
+              "a choice writes another value");
+    CHECK(r->choices[0].cap == NULL && r->choices[1].cap == NULL, "the old choices are ungated");
     /* the help says what it costs, measured on the ICD that reads the row (0.1.89,
      * perf_1215/icd089: 116.7 / 109.7 - not 0.1.86's 114.9 / 108.2, which no
      * build that reads this row produced) */
@@ -551,10 +557,19 @@ TEST(t_the_table_keeps_each_tabs_groups_together)
         if (a->lanes == CTL_LANE_VINTAGE)
             for (b = a; b->name; b++)
                 CHECK(b->lanes == CTL_LANE_VINTAGE, "an our-stack row after the vintage rows");
-    /* Texture compression is the OpenGL tab's last row, right after Texture sharpness */
+    /* Texture compression right after Texture sharpness; then the 2.3.0 rows in
+     * this order, and nothing of the OpenGL tab after them */
     CHECK_EQ_I(row_index(CTL_ID_GL_TEXCOMPRESS), row_index(CTL_ID_GL_LODBIAS) + 1);
-    for (a = ctl_rows + row_index(CTL_ID_GL_TEXCOMPRESS) + 1; a->name; a++)
-        CHECK(!(a->lanes == CTL_LANE_VCR && a->tab == CTL_TAB_GL), "an OpenGL row after it");
+    {
+        static const int after[] = { CTL_ID_GL_COLOR16, CTL_ID_GL_EMULATE, CTL_ID_GL_DOT3,
+                                     CTL_ID_GL_CUBEMAP, CTL_ID_GL_STENCIL2S, CTL_ID_GL_ZBIAS,
+                                     CTL_ID_GL_AALODBIAS };
+        unsigned k;
+        for (k = 0; k < sizeof after / sizeof after[0]; k++)
+            CHECK_EQ_I(row_index(after[k]), row_index(CTL_ID_GL_TEXCOMPRESS) + 1 + (int)k);
+        for (a = ctl_rows + row_index(CTL_ID_GL_AALODBIAS) + 1; a->name; a++)
+            CHECK(!(a->lanes == CTL_LANE_VCR && a->tab == CTL_TAB_GL), "an OpenGL row after them");
+    }
 }
 
 TEST(t_presets_offer_only_a_rows_own_values_and_defaults_clear_every_value)
@@ -627,10 +642,14 @@ TEST(t_a_row_only_the_icd_reads_is_judged_against_the_installed_icd)
     const ctl_row *r, *tc = ctl_row_by_id(CTL_ID_GL_TEXCOMPRESS);
     unsigned long n86 = sizeof img_0186 - 1, nnew = sizeof img_new - 1;
     int ignored86 = 0, ignorednew = 0;
-    /* the rows only the ICD reads: the OpenGL tab's four */
+    /* the rows only the ICD reads: the OpenGL tab's four, and 2.3.0's six */
     for (r = ctl_rows; r->name; r++) {
         int want = r->id == CTL_ID_GL_GAMMA || r->id == CTL_ID_GL_DITHER ||
-                   r->id == CTL_ID_GL_LODBIAS || r->id == CTL_ID_GL_TEXCOMPRESS;
+                   r->id == CTL_ID_GL_LODBIAS || r->id == CTL_ID_GL_TEXCOMPRESS ||
+                   r->id == CTL_ID_GL_COLOR16 || r->id == CTL_ID_GL_EMULATE ||
+                   r->id == CTL_ID_GL_DOT3 || r->id == CTL_ID_GL_CUBEMAP ||
+                   r->id == CTL_ID_GL_STENCIL2S || r->id == CTL_ID_GL_ZBIAS ||
+                   r->id == CTL_ID_GL_AALODBIAS;
         CHECK_EQ_I(ctl_icd_only(r), want);
     }
     /* vsync and the queue are environment rows the ICD reads, but Glide reads them
@@ -689,18 +708,25 @@ TEST(t_a_row_only_the_icd_reads_is_judged_against_the_installed_icd)
         CHECK(!ctl_icd_names(g, rg, sizeof rg - 1), "two of three names");
         CHECK(!ctl_icd_names(g, rgcut, sizeof rgcut - 1), "the third name cut by the end");
     }
-    /* what .124 shows: ICD 0.1.86 ignores exactly the new row; a build that reads it
-     * ignores nothing */
+    /* what .124 shows: ICD 0.1.86 ignores the rows newer than it - texture
+     * compression (0.1.89), real 16-bit colour (0.1.90) and the 0.1.93 rows; the
+     * 0.1.89-shaped image reads texture compression and ignores only the later six */
     for (r = ctl_rows; r->name; r++) {
+        int later = r->id == CTL_ID_GL_COLOR16 || r->id == CTL_ID_GL_EMULATE ||
+                    r->id == CTL_ID_GL_DOT3 || r->id == CTL_ID_GL_CUBEMAP ||
+                    r->id == CTL_ID_GL_STENCIL2S || r->id == CTL_ID_GL_ZBIAS ||
+                    r->id == CTL_ID_GL_AALODBIAS;
         if (ctl_icd_ignores(r, 1, ctl_icd_names(r, img_0186, n86))) {
             ignored86++;
-            CHECK_EQ_I(r->id, CTL_ID_GL_TEXCOMPRESS);
+            CHECK(r->id == CTL_ID_GL_TEXCOMPRESS || later, "0.1.86 ignores an older row");
         }
-        if (ctl_icd_ignores(r, 1, ctl_icd_names(r, img_new, nnew)))
+        if (ctl_icd_ignores(r, 1, ctl_icd_names(r, img_new, nnew))) {
             ignorednew++;
+            CHECK(later, "the 0.1.89 image ignores a row it reads");
+        }
     }
-    CHECK_EQ_I(ignored86, 1);
-    CHECK_EQ_I(ignorednew, 0);
+    CHECK_EQ_I(ignored86, 8);
+    CHECK_EQ_I(ignorednew, 7);
     /* no ICD read (none registered, unreadable) proves nothing */
     CHECK(!ctl_icd_ignores(tc, 0, 0), "an unread ICD judged");
     /* a Glide-read row is never judged, whatever the ICD carries */
@@ -740,6 +766,79 @@ TEST(t_apply_warns_only_for_a_value_it_wrote)
     }
 }
 
+
+/* 2.3.0: per-choice capability markers (research doom3-v5/r10 section 4). The
+ * images are shaped like the real DLLs: 0.1.92 carries "force" only inside mingw
+ * CRT symbol names and the extension table names extensions it never implements;
+ * 0.1.93 declares its values as whole literals (fork fxcaps.h) and logs a
+ * "caps: %s" format that must NOT be collected. */
+static const char img_0192[] =
+    "MZ\x90\0__mingw_initltsdrot_force\0__mingw_initltssuo_force\0GL_ARB_texture_cube_map\0"
+    "RETROGL_TEXCOMPRESS\0force\0[voodoo-cleanroom 0.1.92]\0tail";
+static const char img_0193[] =
+    "MZ\x90\0__mingw_initltsdrot_force\0RETROGL_TEXCOMPRESS\0RETROGL_DOT3\0"
+    "RETROGL_CAPS 1\0RETROGL_CAP:RETROGL_TEXCOMPRESS=0\0RETROGL_CAP:RETROGL_TEXCOMPRESS=game\0"
+    "RETROGL_CAP:RETROGL_TEXCOMPRESS=force\0RETROGL_DEFAULT:RETROGL_TEXCOMPRESS=game\0"
+    "RETROGL_CAP:RETROGL_DOT3=skip\0RETROGL_CAP:RETROGL_DOT3=0\0RETROGL_DEFAULT:RETROGL_DOT3=draw\0"
+    "caps: %s\0xRETROGL_CAP:RETROGL_ZBIAS=0\0RETROGL_CAP:RETROGL_ZBIAS=%d\0"
+    "[voodoo-cleanroom 0.1.93]\0RETROGL_CAP:RETROGL_EMULATE=all";   /* no NUL: cut by the end */
+
+TEST(t_capability_markers_offer_a_value_only_where_an_icd_declares_it)
+{
+    char c92[CTL_CAPS_MAX], c93[CTL_CAPS_MAX], tiny[40];
+    const char *both[2], *one[1], *none[1];
+    const ctl_row *tc = ctl_row_by_id(CTL_ID_GL_TEXCOMPRESS), *r;
+    const ctl_choice *force = ctl_choice_for(tc, "force"), *c;
+    CHECK_EQ_I(ctl_caps_collect(img_0192, sizeof img_0192 - 1, c92, sizeof c92), 0);
+    CHECK_EQ_I(ctl_caps_collect(img_0193, sizeof img_0193 - 1, c93, sizeof c93), 8);
+    CHECK(ctl_caps_has(c93, "RETROGL_CAPS 1"), "the header");
+    CHECK(ctl_caps_has(c93, "RETROGL_CAP:RETROGL_TEXCOMPRESS=force"), "force declared");
+    CHECK(!ctl_caps_has(c93, "RETROGL_CAP:RETROGL_ZBIAS=0"), "a marker inside a longer string");
+    CHECK(!ctl_caps_has(c93, "RETROGL_CAP:RETROGL_ZBIAS=%d"), "% is no marker character");
+    CHECK(!ctl_caps_has(c93, "RETROGL_CAP:RETROGL_EMULATE=all"), "a marker cut by the end");
+    CHECK(!ctl_caps_has(c93, "RETROGL_CAP:RETROGL_TEXCOMPRESS"), "a bare name is no marker");
+    CHECK(!ctl_caps_has(c92, "RETROGL_CAP:RETROGL_TEXCOMPRESS=force"), "0.1.92 declares nothing");
+    CHECK(strcmp(ctl_caps_default(c93, "RETROGL_DOT3"), "draw") == 0, "the declared default");
+    CHECK(ctl_caps_default(c93, "RETROGL_DOT") == NULL, "a prefix of a name is not the name");
+    CHECK(ctl_caps_default(c92, "RETROGL_TEXCOMPRESS") == NULL, "no default declared");
+    CHECK_EQ_I(ctl_caps_collect(img_0193, sizeof img_0193 - 1, tiny, sizeof tiny), -1);
+    CHECK_EQ_I(ctl_caps_collect(NULL, 10, tiny, sizeof tiny), 0);
+    /* the states, fail-closed */
+    both[0] = c92; both[1] = c93; one[0] = c93; none[0] = c92;
+    CHECK(force != NULL && force->cap, "Force is gated");
+    CHECK_EQ_I(ctl_choice_state(force, 1, one), CTL_CS_ALL);
+    CHECK_EQ_I(ctl_choice_state(force, 2, both), CTL_CS_SOME);
+    CHECK_EQ_I(ctl_choice_state(force, 1, none), CTL_CS_NONE);
+    CHECK_EQ_I(ctl_choice_state(force, 0, NULL), CTL_CS_UNKNOWN);
+    {
+        const char *unread[1] = { NULL };
+        CHECK_EQ_I(ctl_choice_state(force, 1, unread), CTL_CS_UNKNOWN);
+    }
+    CHECK_EQ_I(ctl_choice_state(ctl_choice_for(tc, "0"), 1, none), CTL_CS_UNGATED);
+    CHECK(ctl_choice_offered(CTL_CS_ALL) && ctl_choice_offered(CTL_CS_SOME) &&
+          ctl_choice_offered(CTL_CS_UNGATED), "offered");
+    CHECK(!ctl_choice_offered(CTL_CS_NONE) && !ctl_choice_offered(CTL_CS_UNKNOWN),
+          "not offered without positive evidence");
+    /* every gated choice's marker is exactly prefix + its row's name + "=" + its value,
+     * and every default (absent) choice is ungated */
+    for (r = ctl_rows; r->name; r++)
+        for (c = r->choices; c && c->label; c++) {
+            if (!c->cap)
+                continue;
+            {
+                char want[128];
+                CHECK(c->value != NULL, "a gated choice that writes nothing");
+                if (!c->value)
+                    continue;
+                snprintf(want, sizeof want, "RETROGL_CAP:%s=%s", r->name, c->value);
+                CHECK(strcmp(c->cap, want) == 0, "a marker that is not prefix+name=value");
+                CHECK(ctl_icd_only(r), "a gated choice on a row the ICD does not read alone");
+            }
+        }
+    CHECK(ctl_choice_for(tc, NULL) == &tc->choices[0], "the absent choice");
+    CHECK(ctl_choice_for(tc, "bogus") == NULL, "an unknown value");
+}
+
 MUNIT_MAIN("3dfxctl logic (the 3dfx Control Panel's decisions, true source)",
     RUN(t_no_preset_ever_selects_aa);
     RUN(t_aa_modes_are_listed_only_when_allowed);
@@ -760,4 +859,5 @@ MUNIT_MAIN("3dfxctl logic (the 3dfx Control Panel's decisions, true source)",
     RUN(t_presets_offer_only_a_rows_own_values_and_defaults_clear_every_value);
     RUN(t_a_row_only_the_icd_reads_is_judged_against_the_installed_icd);
     RUN(t_apply_warns_only_for_a_value_it_wrote);
+    RUN(t_capability_markers_offer_a_value_only_where_an_icd_declares_it);
 )

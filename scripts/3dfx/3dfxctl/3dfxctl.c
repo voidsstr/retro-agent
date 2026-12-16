@@ -71,7 +71,7 @@ static void ctl_log(const char *fmt, ...);
 #include "vcr_pace.h"
 #include "ctl_logic.h"
 
-#define CTL_VERSION     "2.2.1"
+#define CTL_VERSION     "2.3.0"
 #define APP_TITLE       "3dfx Control Panel"
 
 /* ---- control ids ------------------------------------------------------------------ */
@@ -331,6 +331,8 @@ typedef struct {
     char          path[MAX_PATH];
     char          ver[40];          /* "voodoo-cleanroom 0.1.N" */
     unsigned char reads[64];        /* as STACK.icd_reads */
+    char          caps[CTL_CAPS_MAX]; /* 2.3.0: its capability markers (ctl_caps_collect;
+                                     * an ICD older than 0.1.93: none) */
 } GAMEICD;
 
 typedef struct {
@@ -351,6 +353,7 @@ typedef struct {
     int         glide_present, glide_guard, glide_trace, glide_noplugin;
     char        icd_name[64], icd_dll[MAX_PATH], icd_ver[64];
     int         icd_present;
+    char        icd_caps[CTL_CAPS_MAX]; /* 2.3.0: the system ICD's capability markers */
     unsigned char icd_reads[64];    /* per ctl_rows[] index, for the rows ctl_icd_only()
                                      * judges: the system ICD carries the name(s) (any
                                      * other row is not searched and reads 0) */
@@ -501,13 +504,18 @@ static int glide_dll_check(const char *path, int *guard, int *trace, int *noplug
  * literals in it, so a row only the ICD reads, with a name this build lacks,
  * would be ignored. Only those rows are searched (a few MB each); every other
  * slot of reads is left as it is. */
-static void icd_examine(const char *b, DWORD len, char *ver, size_t vn, unsigned char *reads)
+static void icd_examine(const char *b, DWORD len, char *ver, size_t vn, unsigned char *reads,
+                        char *caps)
 {
     const char *v = mem_find(b, len, "voodoo-cleanroom ");
     const ctl_row *r;
     for (r = ctl_rows; r->name; r++)
         if (ctl_icd_only(r))
             reads[r - ctl_rows] = (unsigned char)ctl_icd_names(r, b, len);
+    /* 2.3.0: the values this build declares (fxcaps.h); an overflow keeps none -
+     * fail-closed, a gated choice is then simply not offered */
+    if (ctl_caps_collect(b, len, caps, CTL_CAPS_MAX) < 0)
+        caps[0] = caps[1] = 0;
     ver[0] = 0;
     if (v) {
         size_t k;
@@ -548,7 +556,7 @@ static void scan_game_icds(void)
             b = read_file(g->path, &len);
             if (!b)
                 continue;
-            icd_examine(b, len, g->ver, sizeof g->ver, g->reads);
+            icd_examine(b, len, g->ver, sizeof g->ver, g->reads, g->caps);
             free(b);
             if (g->ver[0])
                 G.ngicd++;
@@ -650,7 +658,7 @@ static void stack_detect(int force_lane)
             char *b = read_file(G.icd_dll, &len);
             if (b) {
                 G.icd_present = 1;
-                icd_examine(b, len, G.icd_ver, sizeof G.icd_ver, G.icd_reads);
+                icd_examine(b, len, G.icd_ver, sizeof G.icd_ver, G.icd_reads, G.icd_caps);
                 free(b);
             }
         }
@@ -1272,6 +1280,19 @@ static void float_label(ROWSTATE *s, int pos)
         SetWindowTextA(s->hval, b);
 }
 
+/* 2.3.0: how a gated choice stands against every ICD image a game may load - the
+ * system ICD and each game-local copy of ours (ctl_choice_state) */
+static int choice_state(const ctl_choice *c)
+{
+    const char *caps[1 + MAXGAMEICD];
+    int n = 0, k;
+    if (G.icd_present)
+        caps[n++] = G.icd_caps;
+    for (k = 0; k < G.ngicd && n < 1 + MAXGAMEICD; k++)
+        caps[n++] = G.gicd[k].caps;
+    return ctl_choice_state(c, n, caps);
+}
+
 static int combo_add(ROWSTATE *s, const char *label, const char *value)
 {
     int i;
@@ -1438,15 +1459,27 @@ static void build_row(HWND page, ROWSTATE *s, int idx, int *y, int w)
                 }
             } else {
                 int matched = 0;
+                const char *unoffered = NULL;
                 for (c = r->choices; c && c->label; c++) {
+                    /* 2.3.0: a value newer than its row is listed only where an
+                     * installed ICD declares it (fail-closed) */
+                    if (!ctl_choice_offered(choice_state(c))) {
+                        if (s->pend_present && c->value && streq(c->value, s->pend))
+                            unoffered = c->label;
+                        continue;
+                    }
                     combo_add(s, c->label, c->value);
                     if (s->pend_present ? (c->value && streq(c->value, s->pend)) : !c->value)
                         matched = 1;
                 }
                 if (s->pend_present && !matched) {
-                    char lab2[120];
-                    _snprintf(lab2, sizeof lab2, "Current: \"%s\" (set outside this panel)",
-                              s->pend);
+                    char lab2[160];
+                    if (unoffered)
+                        _snprintf(lab2, sizeof lab2, "Current: \"%s\" - not implemented by the "
+                                  "installed OpenGL driver: it behaves as the default", s->pend);
+                    else
+                        _snprintf(lab2, sizeof lab2, "Current: \"%s\" (set outside this panel)",
+                                  s->pend);
                     lab2[sizeof lab2 - 1] = 0;
                     combo_add(s, lab2, s->pend);
                 }
@@ -2800,6 +2833,22 @@ static void apply_all(void)
             if (ctl_icd_warn(r, G.icd_present, G.icd_reads[r - ctl_rows], val))
                 summary("  [WARN] %s: the system OpenGL driver (%s) does not read %s - a game "
                         "that loads it will not see this change", r->label, G.icd_dll, r->name);
+            /* 2.3.0: a gated value written where an ICD does not declare it */
+            if (val && r->choices) {
+                const ctl_choice *wc = ctl_choice_for(r, val);
+                if (wc && wc->cap) {
+                    int k;
+                    if (G.icd_present && !ctl_caps_has(G.icd_caps, wc->cap))
+                        summary("  [WARN] %s: the system OpenGL driver (%s) does not implement "
+                                "\"%s\" - a game that loads it gets the default", r->label,
+                                G.icd_dll, val);
+                    for (k = 0; k < G.ngicd; k++)
+                        if (!ctl_caps_has(G.gicd[k].caps, wc->cap))
+                            summary("  [WARN] %s: %s (%s) does not implement \"%s\" - a game "
+                                    "that loads it gets the default", r->label, G.gicd[k].path,
+                                    G.gicd[k].ver, val);
+                }
+            }
             if (val && ctl_icd_only(r)) {
                 char lst[700];
                 lst[0] = 0;

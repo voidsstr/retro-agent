@@ -515,7 +515,11 @@ def test_the_report_prints_the_texture_compression_row():
     key = re.search(r"^glide key: HKLM\\(\S+) ", "\n".join(rep), re.M).group(1)
     got = rep[rep.index("settings:") + 1:]
     got = got[:next(i for i, ln in enumerate(got) if ln.startswith("overrides found:"))]
-    old = [r for r in _table() if r["id"] != "GL_TEXCOMPRESS"]
+    # (2.3.0 added six more OpenGL rows after it: ICD 0.1.90's real 16-bit colour
+    # and ICD 0.1.93's DOOM 3-class features - not in a 2.1.2 report either)
+    old = [r for r in _table() if r["id"] not in
+           ("GL_TEXCOMPRESS", "GL_COLOR16", "GL_EMULATE", "GL_DOT3", "GL_CUBEMAP",
+            "GL_STENCIL2S", "GL_ZBIAS", "GL_AALODBIAS")]
     assert len(got) == len(old) == 17
     for r, ln in zip(old, got):
         head = _report_line(r, _store_where(r["store"], key), "")
@@ -561,7 +565,7 @@ def test_an_icd_that_predates_a_row_only_it_reads_is_said_on_that_row():
     # searched while the system ICD's image is in memory, for every row it judges -
     # by icd_examine, the one examination the game-local copies get too
     assert "G.icd_present = 1;" in blk
-    assert "icd_examine(b, len, G.icd_ver, sizeof G.icd_ver, G.icd_reads);" in blk
+    assert "icd_examine(b, len, G.icd_ver, sizeof G.icd_ver, G.icd_reads, G.icd_caps);" in blk
     ex = _body("icd_examine", strings=False)
     assert re.search(r"for \(r = ctl_rows; r->name; r\+\+\)\s*if \(ctl_icd_only\(r\)\)\s*"
                      r"reads\[r - ctl_rows\] = \(unsigned char\)ctl_icd_names\(r, b, len\);", ex)
@@ -603,7 +607,7 @@ def test_game_local_copies_of_our_icd_are_judged_like_the_system_one():
     assert '"%s\\\\%s\\\\retrogl.dll", roots[k], fd.cFileName' in sc
     assert "FILE_ATTRIBUTE_DIRECTORY" in sc and "fd.cFileName[0] == '.'" in sc
     # examined exactly like the system ICD, and only OUR copies are counted
-    assert "icd_examine(b, len, g->ver, sizeof g->ver, g->reads);" in sc
+    assert "icd_examine(b, len, g->ver, sizeof g->ver, g->reads, g->caps);" in sc
     assert re.search(r"if \(g->ver\[0\]\)\s*G\.ngicd\+\+;", sc)
     assert "free(b);" in sc and sc.index("free(b);") < sc.index("G.ngicd++")
     # bounded: never more copies than slots, never a run past the table

@@ -103,11 +103,17 @@ enum {
 #define CTL_F_TRIPLE        0x040   /* name is "A|B|C": one control writes all three */
 #define CTL_F_DESKTOP_GAMMA 0x080   /* vintage GammaTable: clamped so it cannot wash out */
 
-/* a choice's value: NULL = the value is ABSENT (deleted) = the stack's own default */
+/* a choice's value: NULL = the value is ABSENT (deleted) = the stack's own default.
+ * cap (2.3.0): NULL = honoured by every reader that carries the row's NAME (every
+ * choice that predates 2.3.0); else the capability marker a reader must carry for
+ * this VALUE (CTL_CAP_ICD below) - a value newer than its row is offered only
+ * where an examined ICD declares it (ctl_choice_state). */
 typedef struct ctl_choice {
     const char *label;
     const char *value;
+    const char *cap;
 } ctl_choice;
+#define CTL_CAP_ICD(var, val) "RETROGL_CAP:" var "=" val
 
 typedef struct ctl_row {
     int         id;
@@ -132,6 +138,8 @@ enum {
     CTL_ID_NO_PLUGIN, CTL_ID_GL_GAMMA, CTL_ID_GL_DITHER, CTL_ID_GL_LODBIAS, CTL_ID_AA,
     CTL_ID_DESK_REFRESH, CTL_ID_2D_TEXT, CTL_ID_2D_PAT, CTL_ID_2D_LINE,
     CTL_ID_GL_TEXCOMPRESS,  /* new ids go last: an existing row keeps its number */
+    CTL_ID_GL_COLOR16, CTL_ID_GL_EMULATE, CTL_ID_GL_DOT3, CTL_ID_GL_CUBEMAP,
+    CTL_ID_GL_STENCIL2S, CTL_ID_GL_ZBIAS, CTL_ID_GL_AALODBIAS,   /* 2.3.0 */
     /* vintage lane */
     CTL_ID_V_CLOCK = 100, CTL_ID_V_VSYNC_GLIDE, CTL_ID_V_VSYNC_D3D, CTL_ID_V_REFRESH,
     CTL_ID_V_DESK_GAMMA, CTL_ID_V_GLIDE_GAMMA, CTL_ID_V_SLIAA, CTL_ID_V_BAND,
@@ -226,10 +234,15 @@ static const ctl_choice ctl_c_gldither[] = {
     { "4x4 - smoother gradients (default)", NULL },
     { "2x2 - Glide's own pattern", "0" },
     { NULL, NULL } };
+/* 2.3.0: the default label was "Sharp - a -0.5 bias" - the ICD's default until
+ * 0.1.86, which made it NO bias (fxsetup.c: FX_LOD_BIAS unset = 0; A/B/A on .124,
+ * 2026-12-06: RtCW 52.5 / 63.6 / 52.2 fps at -0.5 / 0 / -0.5). "0" stays a choice
+ * so a value stored by an older panel still matches. */
 static const ctl_choice ctl_c_lodbias[] = {
-    { "Sharp - a -0.5 bias (default)", NULL },
+    { "None - exactly what the game asks (default)", NULL },
+    { "Sharp - -0.5 (the pre-0.1.86 default; costs fill)", "-0.5" },
     { "Sharper - -1.0 (may shimmer)", "-1.0" },
-    { "Neutral - exactly what the game asks", "0" },
+    { "Neutral - 0 (the same as the default)", "0" },
     { "Softer - +0.5", "0.5" },
     { NULL, NULL } };
 /* texture compression (user decision 2026-12-15: "default to compressed, but
@@ -244,6 +257,49 @@ static const ctl_choice ctl_c_lodbias[] = {
 static const ctl_choice ctl_c_texcompress[] = {
     { "Game decides (default)", NULL },
     { "Off - full-quality textures", "0" },
+    /* 2.3.0: ICD 0.1.92 stores a plain RGB/RGBA texture as FXT1 too ("force"),
+     * measured +9 to +35 % (perf_1215/forcefxt1); 0.1.89-0.1.91 read "force" as
+     * an unknown word, so only an ICD that DECLARES it is offered it */
+    { "Force - every texture compressed (FXT1, fastest)", "force",
+      CTL_CAP_ICD("RETROGL_TEXCOMPRESS", "force") },
+    { NULL, NULL } };
+/* ---- 2.3.0: ICD 0.1.90+ real 16-bit colour, and ICD 0.1.93's DOOM 3-class
+ * features (fork retro3dfx-gl fxdoom3.h; research voodoo-cleanroom/docs/research/
+ * doom3-v5). Every value but the default is a gated choice (fxcaps.h). */
+static const ctl_choice ctl_c_color16[] = {
+    { "Off - 16-bit games get 32-bit colour (default)", NULL },
+    { "On - a real 16-bit buffer on a 16-bit desktop", "1" },
+    { NULL, NULL } };
+static const ctl_choice ctl_c_emulate[] = {
+    { "DOOM 3 only (default)", NULL },
+    { "Every OpenGL game", "all", CTL_CAP_ICD("RETROGL_EMULATE", "all") },
+    { "No game - the plain extension list", "0", CTL_CAP_ICD("RETROGL_EMULATE", "0") },
+    { NULL, NULL } };
+static const ctl_choice ctl_c_dot3[] = {
+    { "Bump mapping on - one pass per light (default)", NULL },
+    { "Skip the bump pass - fastest, flat lighting", "skip",
+      CTL_CAP_ICD("RETROGL_DOT3", "skip") },
+    { "Off - not offered (DOOM 3 will not start)", "0", CTL_CAP_ICD("RETROGL_DOT3", "0") },
+    { NULL, NULL } };
+static const ctl_choice ctl_c_cubemap[] = {
+    { "On - for bump mapping; skies/reflections not drawn (default)", NULL },
+    { "Off - not offered (DOOM 3 will not start)", "0", CTL_CAP_ICD("RETROGL_CUBEMAP", "0") },
+    { NULL, NULL } };
+static const ctl_choice ctl_c_stencil2s[] = {
+    { "On - each shadow volume transformed once (default)", NULL },
+    { "Off - the game draws every volume twice", "0", CTL_CAP_ICD("RETROGL_STENCIL2S", "0") },
+    { NULL, NULL } };
+/* ICD 0.1.93 RETROGL_AA_LOD_BIAS (fxdoom3.h fxaalb_bias), only while a game
+ * renders with anti-aliasing; research doom3-v5/r08 section 9 */
+static const ctl_choice ctl_c_aalodbias[] = {
+    { "None (default)", NULL },
+    { "Automatic - -0.5 under any AA", "auto", CTL_CAP_ICD("RETROGL_AA_LOD_BIAS", "auto") },
+    { "-1.0 - sharper (4x/8x)", "-1.0", CTL_CAP_ICD("RETROGL_AA_LOD_BIAS", "-1.0") },
+    { "-1.5 - sharpest (8x only; may shimmer)", "-1.5", CTL_CAP_ICD("RETROGL_AA_LOD_BIAS", "-1.5") },
+    { NULL, NULL } };
+static const ctl_choice ctl_c_zbias[] = {
+    { "On - the card's own depth bias (default)", NULL },
+    { "Off - computed for every triangle", "0", CTL_CAP_ICD("RETROGL_ZBIAS", "0") },
     { NULL, NULL } };
 static const ctl_choice ctl_c_2d[] = {
     { "Off - GDI draws it (default)", NULL },
@@ -390,6 +446,51 @@ static const ctl_row ctl_rows[] = {
       "defaults Jedi Academy, Return to Castle Wolfenstein and SoF II multiplayer ask; "
       "Quake III - its desktop icon too - and SoF II single player do not. A game's saved "
       "settings can change that." },
+    /* 2.3.0 */
+    { CTL_ID_GL_COLOR16, CTL_LANE_VCR, CTL_TAB_GL, CTL_ST_ENV, "RETROGL_COLOR16", CTL_K_CHOICE, CTL_WHEN_EXPLORER, CTL_F_R_ICD, ctl_c_color16, 0, 0, 0,
+      "OpenGL image", "Real 16-bit colour",
+      "When a game asks for 16-bit colour on a 16-bit desktop, give it a real 16-bit "
+      "(RGB565) buffer with a 16-bit Z, as a period card did. Off renders it in 32-bit "
+      "colour. A 16-bit buffer is half the memory traffic, which counts most with "
+      "anti-aliasing; it shows the 16-bit dither of the original card. ICD 0.1.90+." },
+    { CTL_ID_GL_EMULATE, CTL_LANE_VCR, CTL_TAB_GL, CTL_ST_ENV, "RETROGL_EMULATE", CTL_K_CHOICE, CTL_WHEN_EXPLORER, CTL_F_R_ICD, ctl_c_emulate, 0, 0, 0,
+      "DOOM 3-class features (emulated)", "Who gets them",
+      "Which games see the emulated cube maps, DOT3 bump mapping and two-sided stencil. "
+      "DOOM 3 will not start without the first two. The default gives them only to a "
+      "program called DOOM3*.exe; every other game keeps the plain extension list, because "
+      "a game that finds them may take a path this emulation does not draw. ICD 0.1.93+." },
+    { CTL_ID_GL_DOT3, CTL_LANE_VCR, CTL_TAB_GL, CTL_ST_ENV, "RETROGL_DOT3", CTL_K_CHOICE, CTL_WHEN_EXPLORER, CTL_F_R_ICD, ctl_c_dot3, 0, 0, 0,
+      "DOOM 3-class features (emulated)", "DOT3 bump mapping",
+      "The card has no dot product, so each light's bump pass is drawn with a palette "
+      "computed per draw: the CPU works out one light direction for the surface (256 dot "
+      "products), the card does the rest in one pass. Exact for ambient light, one "
+      "direction per surface for point lights. DOOM 3 needs image_useNormalCompression 1 "
+      "for it. Skip drops the bump pass before any CPU work: fastest, the flat look of "
+      "the patched exe." },
+    { CTL_ID_GL_CUBEMAP, CTL_LANE_VCR, CTL_TAB_GL, CTL_ST_ENV, "RETROGL_CUBEMAP", CTL_K_CHOICE, CTL_WHEN_EXPLORER, CTL_F_R_ICD, ctl_c_cubemap, 0, 0, 0,
+      "DOOM 3-class features (emulated)", "Cube maps",
+      "The card cannot sample a cube map. Its faces are kept in system memory for the "
+      "bump-mapping lookups; a surface that samples one any other way (skies, glass "
+      "reflections) is not drawn, as before - and costs no CPU time." },
+    { CTL_ID_GL_STENCIL2S, CTL_LANE_VCR, CTL_TAB_GL, CTL_ST_ENV, "RETROGL_STENCIL2S", CTL_K_CHOICE, CTL_WHEN_EXPLORER, CTL_F_R_ICD, ctl_c_stencil2s, 0, 0, 0,
+      "DOOM 3-class features (emulated)", "Two-sided stencil",
+      "Lets DOOM 3 send each shadow volume once instead of twice: the driver transforms "
+      "it once and the card draws its back faces, then its front faces, with the right "
+      "stencil step each time. Same picture, less CPU work. Needs 32-bit colour (the "
+      "stencil buffer)." },
+    { CTL_ID_GL_ZBIAS, CTL_LANE_VCR, CTL_TAB_GL, CTL_ST_ENV, "RETROGL_ZBIAS", CTL_K_CHOICE, CTL_WHEN_EXPLORER, CTL_F_R_ICD, ctl_c_zbias, 0, 0, 0,
+      "OpenGL performance", "Constant polygon offset in hardware",
+      "A polygon offset with no slope part - every one DOOM 3 sets for shadows and decals "
+      "- becomes the card's own depth bias, so those surfaces keep the fast drawing path "
+      "instead of a per-triangle calculation. Same depth. Every OpenGL game; Off only to "
+      "rule it out. ICD 0.1.93+." },
+    { CTL_ID_GL_AALODBIAS, CTL_LANE_VCR, CTL_TAB_GL, CTL_ST_ENV, "RETROGL_AA_LOD_BIAS", CTL_K_CHOICE, CTL_WHEN_EXPLORER, CTL_F_R_ICD, ctl_c_aalodbias, 0, 0, 0,
+      "OpenGL performance", "Texture sharpness under anti-aliasing",
+      "Anti-aliasing averages several samples per pixel, which also softens textures. A "
+      "negative mipmap bias, applied only while a game renders with anti-aliasing, gives the "
+      "sharpness back; it costs some fill (more texture reads). The aliasing-safe limit is "
+      "-0.5 at 2x, -1.0 at 4x, -1.5 at 8x. Texture sharpness above (FX_LOD_BIAS), when set, "
+      "wins. ICD 0.1.93+." },
     /* Display & 2D */
     { CTL_ID_DESK_REFRESH, CTL_LANE_VCR, CTL_TAB_DISPLAY, CTL_ST_DISPLAY, "", CTL_K_DESK_REFRESH, CTL_WHEN_NOW, 0, NULL, 0, 0, 0,
       "Desktop", "Desktop refresh rate",
@@ -529,6 +630,137 @@ CTL_FN int ctl_icd_ignores(const ctl_row *r, int icd_read, int icd_names)
 CTL_FN int ctl_icd_warn(const ctl_row *r, int icd_read, int icd_names, const char *written)
 {
     return written != NULL && ctl_icd_ignores(r, icd_read, icd_names);
+}
+
+/* ---- per-choice capability markers (2.3.0; research doom3-v5/r10 section 4) ----------
+ * The NAME check above cannot tell which VALUES a build understands: ICD
+ * 0.1.89-0.1.92 carry RETROGL_TEXCOMPRESS and read "force" as an unknown word,
+ * and a search for the value word is useless ("force" is in every mingw image).
+ * From ICD 0.1.93 each value is declared as its own NUL-terminated literal
+ * (fork fxcaps.h): "RETROGL_CAPS 1", "RETROGL_CAP:<VAR>=<value>",
+ * "RETROGL_DEFAULT:<VAR>=<value>". A gated choice (cap != NULL) is offered only
+ * on positive evidence: an examined ICD image declares it (fail-closed). */
+#define CTL_CAPS_MAX 1536
+
+/* One pass over img: every whole C string - after a NUL (or the image start) and
+ * ended by a NUL - that starts with "RETROGL_CAP" or "RETROGL_DEFAULT:", at most
+ * 96 characters from [A-Za-z0-9_.:=*+- ], copied into out NUL-separated and
+ * double-NUL terminated. A log format ("caps: %s") or a longer string that only
+ * contains a marker is not one. Returns the count, -1 when out overflowed. */
+CTL_FN int ctl_caps_collect(const char *img, unsigned long len, char *out, unsigned outlen)
+{
+    unsigned long i = 0;
+    unsigned used = 0;
+    int n = 0;
+    if (!out || outlen < 2)
+        return -1;
+    out[0] = out[1] = 0;
+    if (!img)
+        return 0;
+    while (i < len) {
+        if (img[i] == 'R' && (i == 0 || img[i - 1] == 0) &&
+            ((len - i > 11 && memcmp(img + i, "RETROGL_CAP", 11) == 0) ||
+             (len - i > 16 && memcmp(img + i, "RETROGL_DEFAULT:", 16) == 0))) {
+            unsigned long k = i;
+            int ok = 1;
+            while (k < len && img[k] && k - i <= 96) {
+                char c = img[k];
+                if (!((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') ||
+                      c == '_' || c == '.' || c == ':' || c == '=' || c == '*' || c == '+' ||
+                      c == '-' || c == ' ')) {
+                    ok = 0;
+                    break;
+                }
+                k++;
+            }
+            if (ok && k < len && img[k] == 0 && k - i <= 96) {
+                unsigned long m = k - i;
+                if (used + m + 2 > outlen)
+                    return -1;
+                memcpy(out + used, img + i, m);
+                used += (unsigned)m;
+                out[used++] = 0;
+                out[used] = 0;
+                n++;
+            }
+            i = k + 1;
+            continue;
+        }
+        i++;
+    }
+    return n;
+}
+
+/* 1 = the collected list holds exactly this marker */
+CTL_FN int ctl_caps_has(const char *caps, const char *marker)
+{
+    if (!caps || !marker)
+        return 0;
+    while (*caps) {
+        if (strcmp(caps, marker) == 0)
+            return 1;
+        caps += strlen(caps) + 1;
+    }
+    return 0;
+}
+
+/* the value a build declares as var's default ("RETROGL_DEFAULT:<var>=<value>"), or NULL */
+CTL_FN const char *ctl_caps_default(const char *caps, const char *var)
+{
+    size_t vn;
+    if (!caps || !var)
+        return NULL;
+    vn = strlen(var);
+    while (*caps) {
+        if (strncmp(caps, "RETROGL_DEFAULT:", 16) == 0 && strncmp(caps + 16, var, vn) == 0 &&
+            caps[16 + vn] == '=')
+            return caps + 16 + vn + 1;
+        caps += strlen(caps) + 1;
+    }
+    return NULL;
+}
+
+enum { CTL_CS_UNGATED, CTL_CS_ALL, CTL_CS_SOME, CTL_CS_NONE, CTL_CS_UNKNOWN };
+
+/* How a choice stands against the examined ICD images: img_caps[k] is the list
+ * collected from image k (an older ICD: an empty list), NULL = image k could not
+ * be read. ALL / SOME / NONE of the read images declare it; UNKNOWN = none read.
+ * An ungated choice is judged by its row's name, as before 2.3.0. */
+CTL_FN int ctl_choice_state(const ctl_choice *c, int nimg, const char *const *img_caps)
+{
+    int k, read = 0, has = 0;
+    if (!c || !c->cap)
+        return CTL_CS_UNGATED;
+    for (k = 0; k < nimg; k++) {
+        if (!img_caps || !img_caps[k])
+            continue;
+        read++;
+        if (ctl_caps_has(img_caps[k], c->cap))
+            has++;
+    }
+    if (!read)
+        return CTL_CS_UNKNOWN;
+    if (!has)
+        return CTL_CS_NONE;
+    return has == read ? CTL_CS_ALL : CTL_CS_SOME;
+}
+
+/* fail-closed: a gated value is listed only on positive evidence */
+CTL_FN int ctl_choice_offered(int state)
+{
+    return state == CTL_CS_UNGATED || state == CTL_CS_ALL || state == CTL_CS_SOME;
+}
+
+/* the choice of row r whose value is `value` (NULL = the absent/default one), or NULL */
+CTL_FN const ctl_choice *ctl_choice_for(const ctl_row *r, const char *value)
+{
+    const ctl_choice *c;
+    if (!r || !r->choices)
+        return NULL;
+    for (c = r->choices; c->label; c++)
+        if (value ? (c->value && strcmp(c->value, value) == 0) : !c->value)
+            return c;
+    return NULL;
 }
 
 /* ---- the SLI / anti-aliasing configurations -----------------------------------------
@@ -792,6 +1024,16 @@ static const ctl_preset_row ctl_presets[] = {
     /* compressed textures are the faster, slightly softer choice: Maximum quality
      * turns them off, speed and defaults leave them to the game (the default) */
     { CTL_ID_GL_TEXCOMPRESS, { CTL_ABSENT, "0",        CTL_ABSENT } },
+    /* 2.3.0: real 16-bit colour is the faster, period-looking choice (r10 R2);
+     * the DOOM 3-class rows are left as they are by quality and speed - their
+     * defaults are already each feature's best balance on this CPU */
+    { CTL_ID_GL_COLOR16,    { CTL_ABSENT, CTL_KEEP,    "1"        } },
+    { CTL_ID_GL_EMULATE,    { CTL_ABSENT, CTL_KEEP,    CTL_KEEP   } },
+    { CTL_ID_GL_DOT3,       { CTL_ABSENT, CTL_KEEP,    CTL_KEEP   } },
+    { CTL_ID_GL_CUBEMAP,    { CTL_ABSENT, CTL_KEEP,    CTL_KEEP   } },
+    { CTL_ID_GL_STENCIL2S,  { CTL_ABSENT, CTL_KEEP,    CTL_KEEP   } },
+    { CTL_ID_GL_ZBIAS,      { CTL_ABSENT, CTL_KEEP,    CTL_KEEP   } },
+    { CTL_ID_GL_AALODBIAS,  { CTL_ABSENT, CTL_KEEP,    CTL_KEEP   } },
     { CTL_ID_DESK_REFRESH,  { CTL_KEEP,   CTL_KEEP,    CTL_KEEP   } },
     { CTL_ID_2D_TEXT,       { CTL_ABSENT, CTL_KEEP,    CTL_KEEP   } },
     { CTL_ID_2D_PAT,        { CTL_ABSENT, CTL_KEEP,    CTL_KEEP   } },

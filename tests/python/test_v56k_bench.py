@@ -3065,7 +3065,11 @@ def test_every_launch_pins_the_icds_texture_storage(bench):
     replaces it and is tagged on the row. versions.json's glide_settings is the
     box's own value, which the runs do not inherit."""
     import inspect
-    assert bench.ICD_ENV_PINS == {"RETROGL_TEXCOMPRESS": ""}
+    # (panel 2.3.0: its real 16-bit colour and DOOM 3-class rows are pinned unset too)
+    assert bench.ICD_ENV_PINS == {"RETROGL_TEXCOMPRESS": "", "RETROGL_COLOR16": "",
+                                  "RETROGL_EMULATE": "", "RETROGL_DOT3": "",
+                                  "RETROGL_CUBEMAP": "", "RETROGL_STENCIL2S": "",
+                                  "RETROGL_ZBIAS": "", "RETROGL_AA_LOD_BIAS": ""}
     # the pin rides in BENCH_ENV (the panel's environment rows, stated in every
     # launch batch - test_every_launch_states_the_panels_environment_rows), so
     # bench_env() carries it and a cell's --env still replaces it

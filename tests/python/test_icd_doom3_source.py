@@ -1,0 +1,217 @@
+"""voodoo-cleanroom ICD 0.1.93: DOOM 3-class features (fork retro3dfx-gl, branch
+retro3dfx-093, src/mesa/drivers/glide/fxdoom3.h + fxcaps.h).
+
+DOOM 3 1.3 refuses to start without GL_ARB_texture_cube_map and
+GL_ARB_texture_env_dot3; the VSA-100 has neither. 0.1.93 advertises both to
+doom3*.exe only (RETROGL_EMULATE), draws DOOM 3's bump pass with a per-draw
+N.L palette (RETROGL_DOT3), stores cube faces for that lookup and drops other
+cube draws before T&L (RETROGL_CUBEMAP), emulates GL_EXT_stencil_two_side by
+walking one transform twice (RETROGL_STENCIL2S), maps a constant polygon
+offset to the chip's depth bias (RETROGL_ZBIAS), stops glPrioritizeTextures
+dirtying texture state with no driver hook, and declares per-value
+capability markers for the 3dfx Control Panel (fxcaps.h, research r10).
+
+tests/native/test_icd_doom3.c proves the decisions. This file ties them to
+the TRUE source in the fork clone: the pinned header, every switch read by
+getenv (the panel's name check), every capability marker against its parser,
+the marker prefix kept out of every other literal, the scope of the
+extension advertisement, the order of the call sites, and the two Mesa-core
+facts the design rests on. Skips loudly when no fork clone carries fxdoom3.h.
+"""
+import re
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+CANDIDATES = (ROOT / "voodoo-cleanroom/build/retro3dfx-gl/src/mesa/drivers/glide",
+              Path("/home/voidsstr/development/retro-agent/voodoo-cleanroom/build/"
+                   "retro3dfx-gl/src/mesa/drivers/glide"))
+NATIVE = ROOT / "tests" / "native"
+PIN = NATIVE / "fxdoom3_pin.h"
+
+# variable -> the fxdoom3.h function that parses it
+PARSERS = {"RETROGL_EMULATE": "fxem_mode", "RETROGL_DOT3": "fxd3_mode",
+           "RETROGL_CUBEMAP": "fxcm_mode", "RETROGL_STENCIL2S": "fxdm_onoff",
+           "RETROGL_ZBIAS": "fxdm_onoff"}
+
+
+def _glide_dir():
+    d = next((p for p in CANDIDATES if (p / "fxdoom3.h").is_file()), None)
+    if d is None:
+        pytest.skip("no retro3dfx-gl clone carrying fxdoom3.h (branch retro3dfx-093) - "
+                    "the ICD 0.1.93 source checks did NOT run")
+    return d
+
+
+def _read(name):
+    return (_glide_dir() / name).read_text(errors="replace")
+
+
+def _func_body(src, name):
+    m = re.search(r"\b%s\s*\([^;{]*\)\s*\{" % re.escape(name), src)
+    assert m, f"{name} not found"
+    i, depth = m.end(), 1
+    while depth:
+        depth += {"{": 1, "}": -1}.get(src[i], 0)
+        i += 1
+    return src[m.start():i]
+
+
+def _live(src):
+    """src without its `#if 0 ... #endif` regions (not nested): the first 0.1.93
+    build put the extension block inside one, and a text check passed it."""
+    out, depth = [], 0
+    for ln in src.splitlines(keepends=True):
+        t = ln.strip()
+        if depth:
+            if t.startswith("#if"):
+                depth += 1
+            elif t.startswith("#endif"):
+                depth -= 1
+            continue
+        if re.match(r"#\s*if\s+0\b", t):
+            depth = 1
+            continue
+        out.append(ln)
+    return "".join(out)
+
+
+def _strings(src):
+    """C string literals, comments removed."""
+    src = re.sub(r"/\*.*?\*/", "", src, flags=re.S)
+    src = re.sub(r"//[^\n]*", "", src)
+    return re.findall(r'"((?:[^"\\\n]|\\.)*)"', src)
+
+
+def test_the_pin_is_the_fork_header_byte_for_byte():
+    d = _glide_dir()
+    assert PIN.read_bytes() == (d / "fxdoom3.h").read_bytes(), \
+        "tests/native/fxdoom3_pin.h differs from the fork's fxdoom3.h - copy it again"
+
+
+def test_every_switch_is_read_by_getenv_once_with_the_others():
+    setup = _read("fxsetup.c")
+    body = _func_body(setup, "fxDoom3ReadSwitches")
+    for var in list(PARSERS) + ["RETROGL_AA_LOD_BIAS"]:
+        assert re.search(r'\bgetenv\s*\(\s*"%s"\s*\)' % var, body), var
+    # read once, inside the first board open, before the extension list
+    reset = _func_body(setup, "fxSetupShadowReset")
+    assert "fxDoom3ReadSwitches()" in reset
+    exts = _live(_func_body(_read("fxdd.c"), "fxDDInitExtensions"))
+    assert exts.index("fxDoom3ReadSwitches()") < exts.index("if (fxem_scope)")
+
+
+def test_every_capability_marker_is_a_value_its_parser_knows():
+    caps = _read("fxcaps.h")
+    d3 = _read("fxdoom3.h")
+    markers = [s for s in _strings(caps) if s.startswith("RETROGL_")]
+    assert "RETROGL_CAPS 1" in markers
+    seen = {}
+    for m in markers:
+        if m == "RETROGL_CAPS 1":
+            continue
+        kind, rest = m.split(":", 1)
+        assert kind in ("RETROGL_CAP", "RETROGL_DEFAULT"), m
+        var, val = rest.split("=", 1)
+        assert re.fullmatch(r"[A-Za-z0-9_.:=*+-]+", m), f"illegal character in {m}"
+        assert len(m) <= 96, m
+        seen.setdefault(var, set()).add((kind, val))
+        if var == "RETROGL_AA_LOD_BIAS":
+            # fxaalb_bias: "auto", "0", a number in [-2, 0], or "*" (any number)
+            if val not in ("auto", "0", "*"):
+                assert -2.0 <= float(val) <= 0.0, m
+            continue
+        if var not in PARSERS:
+            continue
+        body = _func_body(d3, PARSERS[var])
+        if PARSERS[var] == "fxdm_onoff":
+            words = set(re.findall(r'fxdm_word\(e, "([^"]*)"\)',
+                                   _func_body(d3, "fxdm_on_word") + _func_body(d3, "fxdm_off_word")))
+        else:
+            words = set(re.findall(r'fxdm_word\(e, "([^"]*)"\)', body))
+        assert val in words, f"{m}: '{val}' is not a word {PARSERS[var]} reads"
+    for var in list(PARSERS) + ["RETROGL_AA_LOD_BIAS"]:
+        kinds = seen.get(var, set())
+        assert any(k == "RETROGL_DEFAULT" for k, _ in kinds), f"{var}: no default marker"
+        assert sum(1 for k, _ in kinds if k == "RETROGL_CAP") >= 2, f"{var}: fewer than 2 choices"
+
+
+def test_the_marker_prefixes_appear_in_no_other_literal():
+    d = _glide_dir()
+    for p in sorted(d.glob("*.[ch]")):
+        if p.name == "fxcaps.h":
+            continue
+        for s in _strings(p.read_text(errors="replace")):
+            assert "RETROGL_CAP" not in s and "RETROGL_DEFAULT:" not in s, \
+                f"{p.name}: a literal carries a capability prefix: {s[:60]!r}"
+
+
+def test_the_caps_table_is_logged_at_context_creation():
+    api = _read("fxapi.c")
+    assert '#include "fxcaps.h"' in api
+    assert re.search(r"rgl_caps\[ci\]", api), "fxapi.c no longer walks rgl_caps"
+
+
+def test_the_extensions_are_advertised_only_inside_the_emulation_scope():
+    exts = _live(_func_body(_read("fxdd.c"), "fxDDInitExtensions"))
+    assert "if (fxem_scope)" in exts, "the extension block is compiled out (#if 0)"
+    block = exts[exts.index("if (fxem_scope)"):]
+    # every name must be in Mesa 6.2's table, or _mesa_enable_extension refuses it
+    table = (_glide_dir().parents[1] / "main" / "extensions.c").read_text(errors="replace")
+    for name in ("GL_ARB_texture_cube_map", "GL_ARB_texture_env_dot3",
+                 "GL_EXT_stencil_two_side", "GL_EXT_texture_env_dot3"):
+        assert f'"{name}"' in table, f"{name} is not in Mesa's extension table"
+        assert exts.count(f'"{name}"') == 1, name
+        assert f'"{name}"' in block, f"{name} advertised outside if (fxem_scope)"
+    assert re.search(r"GL_EXT_stencil_two_side.*", block)
+    assert "fxMesa->haveHwStencil" in block[:block.index('"GL_EXT_stencil_two_side"')]
+
+
+def test_a_dropped_draw_never_reaches_tnl():
+    tris = _read("fxtris.c")
+    run = _func_body(tris, "fxRunPipeline")
+    skip = run.index("FXD3S_SKIP")
+    assert skip < run.index("_tnl_run_pipeline"), "the skip must come before T&L"
+    assert run.index("fxMesa->new_gl_state = 0") < skip, "state must be consumed first"
+
+
+def test_cube_and_dot3_units_no_longer_fall_back_unconditionally():
+    chk = _func_body(_read("fxdd.c"), "fx_check_IsInHardware")
+    assert "fxd3_classify" in chk
+    assert chk.index("fxd3_classify") < chk.index("FX_FALLBACK_TEXTURE_MAP")
+    assert "fxMesa->d3state != FXD3S_DOT3" in chk
+
+
+def test_the_stencil_state_is_read_from_mesa_per_face():
+    setup = _read("fxsetup.c")
+    st = _func_body(setup, "fxSetupStencil")
+    # the old code programmed whichever face the hooks saw last
+    assert "us->stencilFailFunc" not in st and "us->stencilFunction" not in st
+    assert "fxs2ProgramFace(ctx, 0)" in st
+    face = _func_body(setup, "fxs2ProgramFace")
+    for f in ("FailFunc", "ZFailFunc", "ZPassFunc", "Function", "Ref", "ValueMask", "WriteMask"):
+        assert f"ctx->Stencil.{f}[f]" in face, f
+    clear = _func_body(_read("fxdd.c"), "fxDDClear_impl")
+    assert "ctx->Stencil.WriteMask[0]" in clear, "a stencil clear uses the FRONT write mask"
+
+
+def test_the_cull_override_starts_at_minus_one():
+    dd = _read("fxdd.c")
+    # 0 is GR_CULL_DISABLE: an override left at 0 would switch culling off everywhere
+    assert re.search(r"fxMesa->s2cullOverride\s*=\s*-1;", dd)
+    cull = _func_body(_read("fxsetup.c"), "fxSetupCull")
+    assert "fxMesa->s2cullOverride >= 0" in cull
+
+
+def test_prioritize_textures_dirties_texture_state_only_for_a_driver_hook():
+    texobj = (_glide_dir().parents[1] / "main" / "texobj.c").read_text(errors="replace")
+    body = _func_body(texobj, "_mesa_PrioritizeTextures")
+    tail = body[body.rindex("for (i = 0"):]
+    m = re.search(r"if\s*\(\s*ctx->Driver\.PrioritizeTexture\s*\)\s*\n\s*ctx->NewState \|= _NEW_TEXTURE;",
+                  tail)
+    assert m, "the _NEW_TEXTURE in _mesa_PrioritizeTextures must be guarded by the driver hook"
+    # and this driver has no hook, so DOOM 3's ~2,800 calls a frame dirty nothing
+    drv = (_glide_dir().parents[0] / "common" / "driverfuncs.c").read_text(errors="replace")
+    assert "driver->PrioritizeTexture = NULL;" in drv
+    assert "PrioritizeTexture" not in _read("fxdd.c")
