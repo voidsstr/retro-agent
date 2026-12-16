@@ -129,6 +129,9 @@ journalctl -b 0 -k | grep -iE 'BERT|Hardware Error'  # firmware-logged error fro
 ls -lat /var/crash/                                  # kdump output
 sudo sqlite3 /var/lib/rasdaemon/ras-mc_event.db 'select * from aer_event order by id desc limit 5'
 lspci -vv -s 01:00.0 | grep -E 'Region|LnkSta'       # card present? link width?
+od -An -tx1 -N4 /sys/bus/pci/devices/0000:01:00.0/config  # LIVE read: "ff ff ff ff" = off the bus
+#   lspci's id line and sysfs vendor/device are the kernel's CACHED ids and keep naming a dead card
+#   (2026-12-15: cached 10de:2b85, live all FF, eleven days after the 12-04 Xid 79)
 nvidia-smi --query-gpu=power.limit,power.draw,temperature.gpu --format=csv
 systemctl is-active nvidia-power-cap.service ollama
 ```
