@@ -559,6 +559,19 @@ demo1 usecache`, one clean `safe-reboot.py` boot, every cell in it).
     a build without the switch only the reuse-log checks fail, as in `wine_compactfix_b7ee55df`),
     the evidence folders (`tnlreuse_1216/`, `perf_1216/tnlreuse/`; `test_icd_caps_fit_panel.py`
     reads two of their DLLs), the audit-fix tests and `test_icd_caps_fit_panel.py`.
+- **Rehearsed (2026-12-16, a scratch clone; nothing pushed):** `6caafb4` + `c1395e9` + `21ecaae`
+  merged and resolved as above - `fxcaps.h` and the two `fxapi.c` additions (the reuse and
+  `d3pal` log lines, the include) keep both sides, the palette's realloc and `caps:`-line hunks,
+  the cube's `doom3 totals` arguments (18 `%lu`, 18 arguments: its format adds `fxcm_nulls`,
+  `fxcm_freed`, `fxd3_resetups`) followed by both new totals blocks, the cube's three counters in
+  the moved skip block and its `cfRasterOK` drop after `fxDDChooseRenderState`. On the merged
+  tree this track's tests pass (the history gates through the merge commits included), with two
+  EXPECTED landing failures: `tests/native/fxdoom3_pin.h` (the cube track changed `fxdoom3.h` -
+  copy it again) and `test_icd_caps_fit_panel.py` against panel 2.3.0 (47 markers, 1561 bytes; it
+  passes against panel 2.4.x). The rehearsal also found that `tools/tnlreuse_wine.sh` could not
+  read the cube track's longer `doom3 totals` line (a `; <n> DOT3-state change(s) raised the
+  texture setup themselves` clause before the stencil one): its parser now takes both formats
+  (`test_glide3rec_state.py`). Not built: the merged ICD was not compiled.
 - **Glide tracks**: no overlap (ICD only).
 
 ## 13. Second review (2026-12-16, evening, off-box): four issues, what was done
@@ -657,5 +670,8 @@ The reviewer's independent state recorder found the same: the palette only, from
 Rewritten: the cube track is `21ecaae` and its skip block counts three new reasons
 (`FXD3_WHY_CF_NOTREADY`, `FXD3_WHY_CF_SOFT`, `FXD3_WHY_CF_PALETTE`), all to be carried into the
 moved block; the panel overflow and the landing rule come first; what the retro-agent side drops
-or keeps if compactfix lands; how the fork must land for the history-gated tests.
+or keeps if compactfix lands; how the fork must land for the history-gated tests. A landing
+rehearsal on a scratch clone (the last item of 12.4) checked those instructions on a merged tree
+and found one more thing to fix before it bites: the Wine runner's parser for the cube track's
+longer `doom3 totals` line.
 

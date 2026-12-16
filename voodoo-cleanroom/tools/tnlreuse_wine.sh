@@ -284,8 +284,10 @@ for a, want in creation.items() if has_switch else ():
 D3 = re.compile(r"doom3 totals: DOT3 draws (\d+) with (\d+) palette download\(s\), (\d+) kept the "
                 r"last palette .*?, (\d+) dropped by RETROGL_DOT3=skip, (\d+) dropped .*?, (\d+) drawn "
                 r"with the per-vertex term alone .*?; cube faces stored (\d+) .*?, (\d+) cube draw\(s\) "
-                r"dropped; two-sided stencil draws (\d+) walked twice over one transform, (\d+) "
-                r"state\(s\) sent to software")
+                r"dropped;(?: [^;]*;)? two-sided stencil draws (\d+) walked twice over one transform, "
+                r"(\d+) state\(s\) sent to software")
+# (the cube track, retro3dfx-094-cube, adds "; <n> DOT3-state change(s) raised the
+# texture setup themselves" before the stencil clause - checked on a merged tree)
 d3 = {}
 for a in ("d3off", "d3on", "d3skip"):
     m = D3.search(runs[a][1])

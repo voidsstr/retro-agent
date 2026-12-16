@@ -173,3 +173,32 @@ def test_a_draw_count_mismatch_or_no_difference_is_refused(tmp_path):
     assert _palette_only(tmp_path, [_draw(1), _draw(2)], [_draw(1)])[0] is None
     assert _palette_only(tmp_path, [_draw(1)], [_draw(1)])[0] is None
     assert _palette_only(tmp_path, [_draw(1) + " FULL"], [_draw(1, pal="1 2") + " FULL"])[0] is None
+
+
+def test_the_doom3_totals_parser_reads_r10_and_the_cube_tracks_format():
+    """The runner proves DOOM 3's paths were taken from the ICD's own 'doom3
+    totals' line. The cube track (retro3dfx-094-cube) adds a clause before the
+    stencil one ('; <n> DOT3-state change(s) raised the texture setup
+    themselves'); a landing rehearsal (reuse + palette + cube merged) showed the
+    first parser would then find no line and fail every DOOM 3 run."""
+    body = RUNNER.read_text().split("<<'PY'\n", 1)[1].rsplit("\nPY", 1)[0]
+    m = re.search(r"D3 = re\.compile\((.*?)\)\n#", body, re.S)
+    assert m, "the runner's D3 parser"
+    d3 = eval("re.compile(" + m.group(1) + ")", {"re": re})      # the runner's own pattern
+    head = ("doom3 totals: DOT3 draws 2 with 2 palette download(s), 0 kept the last palette "
+            "(no usable light), 1 dropped by RETROGL_DOT3=skip, 0 dropped (normal map not "
+            "paletted: set image_useNormalCompression 1), 1 drawn with the per-vertex term alone "
+            "(an unpaletted normal map, vertex mode); cube faces stored 6 (0 too large, "
+            "dimensions only; 0 given no texels, zeroed for their sub-images), cube objects "
+            "classified 0 normalisation / 0 one colour / 1 per-vertex lookup, ")
+    tail = ("two-sided stencil draws 2 walked twice over one transform, 0 state(s) sent to "
+            "software; constant polygon offsets in hardware: 0 state(s)")
+    r10 = head + "1 cube draw(s) dropped; " + tail
+    cube = (head + "0 cube object(s) freed, 1 cube draw(s) dropped; 3 DOT3-state change(s) "
+            "raised the texture setup themselves; " + tail)
+    for line in (r10, cube):
+        g = d3.search(line)
+        assert g and g.groups() == ("2", "2", "0", "1", "0", "1", "6", "1", "2", "0"), line[-160:]
+    real = (ROOT / "voodoo-cleanroom/vcr-kmd/evidence/tnlreuse_1216/wine_state_compactfix_b7ee55df/"
+            "d3off.icdlog")
+    assert d3.search(real.read_text(errors="replace")), "the committed r10-format log line"
