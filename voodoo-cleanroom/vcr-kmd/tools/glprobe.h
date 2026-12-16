@@ -4,11 +4,22 @@
  *
  * ADDING A TEST - glprobe.c is not touched:
  *   1. write `void gpt_<name>(void)` in glprobe_tests_<area>.c (a new area is
- *      a new file: add it to GLPROBE_SRC in vcr-kmd/Makefile and to
- *      glprobe_wine.sh's build line);
+ *      a new file: add it to GLPROBE_SRC in vcr-kmd/Makefile, to the source
+ *      list in glprobe_wine.sh's comment and to AREAS in
+ *      tests/python/test_glprobe.py);
  *   2. add its row to GLPROBE_TESTS below: X(name, area, flags, "what it proves");
- *   3. tests/python/test_glprobe.py checks every row has its function, and
- *      glprobe_wine.sh must still PASS it on the reference GL.
+ *   3. a GL function nobody used yet: a row in GP_GL11_FUNCS (GL 1.1: exported
+ *      by every opengl32 and replacement) or GP_EXT_FUNCS (wglGetProcAddress)
+ *      AND its `#define name (gpgl.p_name)` redirect below - without the row it
+ *      does not link, without the redirect test_glprobe.py fails;
+ *   4. an expected-value rule that is more than a line goes into glprobe_math.h
+ *      (pure C, no Win32, no GL) with an INDEPENDENT Python computation of it in
+ *      test_glprobe.py's HARNESS - the C that draws the scene must not be the
+ *      only thing that ever computed its answer;
+ *   5. `make glprobe`, `python3 -m pytest tests/python/test_glprobe.py`, then
+ *      `bash tools/glprobe_wine.sh`: it must PASS (or SKIP for an extension the
+ *      reference lacks) on the reference GL before any box runs it. (Do not edit
+ *      glprobe_wine.sh while it runs: bash reads a script as it goes.)
  * Inside the function:
  *   - gate every extension, version and pixel-format need FIRST, with
  *     gp_need()/gp_need_either()/gp_need_core()/gp_need_bits(): an absent
@@ -25,6 +36,10 @@
  *     framebuffer's own quantum (one step of a 5-bit channel = 9) is added by
  *     the checks; `approx` > `exact` lets an emulation that is close but not
  *     exact show "approx" with its max and mean error instead of a bare fail;
+ *   - name each read-back with gp_label() before gp_grab*(): every grab is a
+ *     FRAME (its CRC-32 in the RESULT, its bytes with --dump), and frames are
+ *     compared between runs IN ORDER - keep a test's grabs deterministic (no
+ *     grab that depends on what an earlier check found);
  *   - a draw the ICD DROPS (our ICD's RETROGL_CUBEMAP=skip drops every cube
  *     map draw but DOOM 3's DOT3 lookup) leaves the background: test for it
  *     with gp_region_is() and say gp_not_drawn(why) - the status is then

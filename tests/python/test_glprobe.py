@@ -566,13 +566,18 @@ def test_every_row_has_its_function_and_every_function_a_row():
 
 
 def test_the_builds_compile_every_area():
+    """the Makefile builds every area (and checks the imports); the Wine reference runs
+    the Makefile's own out/glprobe.exe - the exe validated is the exe deployed"""
     mk = (KMD / "Makefile").read_text()
     wine = _src("glprobe_wine.sh")
     for area in AREAS:
         assert f"tools/glprobe_tests_{area}.c" in mk, area
         assert f"glprobe_tests_{area}.c" in wine, area
-    assert "-march=pentium3" in mk and "-march=pentium3" in wine
-    assert "check_imports.py $@" in mk
+    assert "-march=pentium3" in mk and "check_imports.py $@" in mk
+    assert 'make -s -C "$KMD" CROSS="$CROSS" glprobe' in wine
+    assert 'cp "$KMD/out/glprobe.exe" "$OUT/glprobe.exe"' in wine
+    import glprobe_run
+    assert glprobe_run.build_parser().get_default("exe") == str(KMD / "out" / "glprobe.exe")
 
 
 EXT_ENTRY_POINTS = ("glActiveTextureARB", "glMultiTexCoord2fARB", "glMultiTexCoord3fARB",
@@ -677,6 +682,18 @@ def test_check_imports_knows_xp_sp3_user_mode():
     # the kernel roles are unchanged
     assert check_imports.ALLOWED[".sys"] == {"videoprt.sys", "ntoskrnl.exe", "hal.dll"}
     assert "memcmp" not in check_imports.xp_exports("ntoskrnl.exe")
+
+
+def test_the_build_is_reproducible():
+    """no PE timestamp: the same sources give the same md5, so the md5 glprobe_wine.sh
+    validated (it heads results.txt and evidence/glprobe_*/) is the md5 deployed"""
+    mk = (KMD / "Makefile").read_text()
+    rule = mk[mk.index("$(OUT)/glprobe.exe:"):]
+    rule = rule[:rule.index("\n\n")]
+    assert "-Wl,--no-insert-timestamp" in rule
+    if EXE.exists():
+        pefile = pytest.importorskip("pefile")
+        assert pefile.PE(str(EXE), fast_load=True).FILE_HEADER.TimeDateStamp == 0
 
 
 def test_the_built_exe_loads_on_xp_sp3():

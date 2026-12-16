@@ -6,6 +6,9 @@
 #
 #   bash voodoo-cleanroom/vcr-kmd/tools/glprobe_wine.sh [outdir] [--keep] [--tests a,b]
 #
+# It builds out/glprobe.exe with `make glprobe` and runs THAT file (its md5 heads
+# results.txt): the exe validated here is the exe glprobe_run.py uploads.
+#
 # Which GL: the dev host's RTX 5090 is off the bus (docs/host-issues-log.md: Xid
 # 79 on 2026-12-04, a cold power cycle needed; its userspace is also mismatched
 # with the loaded module until the next boot) and the host has no Wine and no
@@ -55,11 +58,13 @@ OUT="${OUT:-$KMD/out/glprobe_wine}"
 mkdir -p "$OUT"
 rm -rf "$OUT"/*.log "$OUT"/*.result "$OUT"/*.out "$OUT"/dump_* "$OUT"/results.txt
 
-# the build: the same flags and sources as the Makefile's glprobe target
-SRC="glprobe.c glprobe_tests_base.c glprobe_tests_cubemap.c glprobe_tests_dot3.c
-     glprobe_tests_stencil2.c glprobe_tests_draw.c glprobe_tests_perf.c"
-( cd "$HERE" && ${CROSS}gcc -O2 -march=pentium3 -Wall -Wextra -Wno-unused-parameter \
-    -DWINVER=0x0501 -D_WIN32_WINNT=0x0501 -I. $SRC -o "$OUT/glprobe.exe" -static -lgdi32 -luser32 )
+# the build: the Makefile's own (make glprobe also checks the imports against XP
+# SP3), and the very out/glprobe.exe glprobe_run.py deploys is what runs here - the
+# binary validated is the binary shipped. The sources, for the test that pins this
+# list to the Makefile's: glprobe.c glprobe_tests_base.c glprobe_tests_cubemap.c
+# glprobe_tests_dot3.c glprobe_tests_stencil2.c glprobe_tests_draw.c glprobe_tests_perf.c
+make -s -C "$KMD" CROSS="$CROSS" glprobe
+cp "$KMD/out/glprobe.exe" "$OUT/glprobe.exe"
 md5sum "$OUT/glprobe.exe" | cut -c1-32 > "$OUT/glprobe.md5"
 
 if ! docker image inspect "$IMAGE" >/dev/null 2>&1; then

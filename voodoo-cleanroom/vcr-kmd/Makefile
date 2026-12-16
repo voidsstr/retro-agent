@@ -110,15 +110,16 @@ $(OUT)/gammaprobe.exe: tools/gammaprobe.c | $(OUT)
 # tools/glprobe.h, one tools/glprobe_tests_<area>.c an area. It imports NO OpenGL: every
 # GL function comes from the ICD by GetProcAddress (opengl32.dll, or --dll's replacement).
 # -march=pentium3: .124's Athlon XP has SSE and no SSE2. The build is checked against
-# XP SP3's export tables. Run it with tools/glprobe_run.py; validate it against a full
-# GL with tools/glprobe_wine.sh (the same sources and flags).
+# XP SP3's export tables, and reproducible (no PE timestamp): the same sources and
+# compiler give the same md5, so the exe tools/glprobe_wine.sh validated against a
+# full GL is byte for byte the exe tools/glprobe_run.py deploys.
 GLPROBE_SRC := tools/glprobe.c tools/glprobe_tests_base.c tools/glprobe_tests_cubemap.c \
                tools/glprobe_tests_dot3.c tools/glprobe_tests_stencil2.c tools/glprobe_tests_draw.c \
                tools/glprobe_tests_perf.c
 glprobe: $(OUT)/glprobe.exe
 $(OUT)/glprobe.exe: $(GLPROBE_SRC) tools/glprobe.h tools/glprobe_math.h $(PACE_H) | $(OUT)
 	$(CC) -O2 -march=pentium3 -Wall -Wextra -Wno-unused-parameter -DWINVER=0x0501 -D_WIN32_WINNT=0x0501 \
-	      -Itools $(GLPROBE_SRC) -o $@ -static -lgdi32 -luser32
+	      -Itools $(GLPROBE_SRC) -o $@ -static -lgdi32 -luser32 -Wl,--no-insert-timestamp
 	python3 tools/check_imports.py $@
 
 imports: all
