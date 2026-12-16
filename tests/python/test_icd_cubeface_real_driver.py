@@ -116,7 +116,12 @@ def fxt1_host_port(src):
 
 
 def _extract(fork):
-    setup = (fork / "src/mesa/drivers/glide/fxsetup.c").read_text(errors="replace")
+    return _extract_src((fork / "src/mesa/drivers/glide/fxsetup.c").read_text(errors="replace"))
+
+
+def _extract_src(setup):
+    """the cube-kind block of fxsetup.c's text `setup` (test_icd_cubeface_raster_real.py
+    also extracts it from an older commit's text)"""
     block_start = setup.index("#define FXCM_KIND_ANY")
     kind = _func(setup, "fxcm_kind")
     block = setup[block_start:setup.index(kind) + len(kind)]

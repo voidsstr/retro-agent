@@ -205,7 +205,11 @@ def test_the_render_start_wraps_the_interp_the_projective_switch_left():
     assert "tnl->Driver.Render.Interp = fxcf.next;" in rf
     assert "fxMesa->new_state |= FX_NEW_TEXTURING;" in rf, \
         "the chip holds the last face: the next draw must set its textures up"
-    assert "fxcf_depth_restore(fxMesa)" in rf
+    # [0.1.94 review] the finish draws the bins through the same function the
+    # raster-primitive change uses; it takes a split piece's relax back
+    assert "fxcf_flush_bins(ctx);" in rf
+    fb = _code(_func_body(cube, "fxcf_flush_bins"))
+    assert "if (fxcf.relaxed)\n      fxcf_depth_restore(FX_CONTEXT(ctx));" in fb
 
 
 def test_each_face_is_set_up_through_the_ordinary_path():
@@ -340,10 +344,39 @@ def test_the_counters_reach_the_totals_line_and_the_mode_its_log_line():
     tot = tot[:tot.index(");")]
     for ctr in ("fxcf_draws", "fxcf_split", "fxcf_switches", "fxcf_notready", "fxcf_noraster",
                 "fxcf_soft", "fxcf_prims", "fxcf_lost", "fxcf_stale", "fxcf_layout",
-                "fxcf_paletted"):
+                "fxcf_paletted", "fxcf_early"):
         assert ctr in tot, ctr
     assert re.search(r'fxcm_mode_cur == FXCM_FACE \? "face"', api), \
         "the context-creation line must name the mode"
+
+
+def test_the_bins_are_drawn_before_the_raster_primitive_leaves_triangles():
+    """[0.1.94 review] The face binner holds triangles and draws them later;
+    fxRasterPrimitive programs the cull mode and depth bias per raster primitive
+    (culling and the bias for GL_TRIANGLES only). A face draw whose vertex
+    buffer goes on from triangles to points or lines therefore draws its bins
+    when the raster primitive LEAVES GL_TRIANGLES - before raster_primitive,
+    fxSetupCull and fxSetupZBias change - and counts it (fxcf_early, in the
+    cubeface totals). RUN by test_icd_cubeface_raster_real.py; this ties the
+    call site."""
+    tris = _code(_read("fxtris.c"))
+    m = re.search(r"\bvoid\s+fxRasterPrimitive\s*\(\s*GLcontext[^;{)]*\)\s*\{", tris)
+    assert m, "fxRasterPrimitive's definition (not the RASTERIZE macro's call)"
+    rp = _func_body(tris[m.start():], "fxRasterPrimitive")
+    leave = rp.index("fxcfLeaveTriangles( ctx );")
+    assert leave < rp.index("fxMesa->raster_primitive = prim;") < rp.index("fxSetupCull(ctx);") \
+        < rp.index("fxSetupZBias(ctx);"), "the bins must be drawn before the new primitive's state"
+    guard = rp[:leave]
+    assert re.search(r"if \(\(fxMesa->render_index & FX_CUBE_BIT\)\s*&& fxMesa->raster_primitive == "
+                     r"GL_TRIANGLES && prim != GL_TRIANGLES\)\s*$", guard), \
+        "only a face draw, only when the raster primitive leaves GL_TRIANGLES"
+    cube = _read("fxcube.c")
+    lt = _code(_func_body(cube, "fxcfLeaveTriangles"))
+    assert re.search(r"if \(fxcf_flush_bins\(ctx\)\)\s*fxcf_early\+\+;", lt)
+    fb = _code(_func_body(cube, "fxcf_flush_bins"))
+    assert "if (!fxcf.cube)\n      return 0;" in fb, "outside a face draw it does nothing"
+    assert "fxcf.runKey = -1;" in fb, "ordered: the run drawn is over"
+    assert "extern void fxcfLeaveTriangles(GLcontext *ctx);" in _read("fxdrv.h")
 
 
 def test_the_dot3_path_is_untouched():

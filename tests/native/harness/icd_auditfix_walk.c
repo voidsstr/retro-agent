@@ -123,6 +123,7 @@ struct fake_glide {
 typedef struct {
    GLint s2pass;
    GLint s2cullOverride;
+   GLuint render_index;      /* [0.1.94 review] fxRasterPrimitive asks for FX_CUBE_BIT */
    GLenum render_primitive;
    GLenum raster_primitive;
    GrCullMode_t cullMode;
@@ -135,6 +136,14 @@ typedef struct {
 #define FX_CONTEXT(ctx) ((fxMesaContext)((ctx)->DriverCtx))
 
 unsigned long fxs2_draws, fxs2_prims;
+
+/* [0.1.94 review] fxRasterPrimitive draws a RETROGL_CUBEMAP=face draw's binned
+ * triangles before the raster primitive leaves GL_TRIANGLES (fxcube.c): no
+ * draw here is a face draw (render_index 0), so the binner must never be
+ * asked - counted, and checked */
+#define FX_CUBE_BIT 0x20
+static int cube_leaves;
+static void fxcfLeaveTriangles(GLcontext *ctx) { (void) ctx; cube_leaves++; }
 
 /* the decisions (fxs2_prim_face, fxzb_level_for): the fork's own header, -I'd
  * by the test (0.1.93's functions use none of the 0.1.94 helpers) */
@@ -475,6 +484,9 @@ main(void)
    render_vb(ctx, mixed, 6, 0);
    check(bias_seen[1] == 0 && bias_seen[0] == 0, "zbias: off again for every primitive",
          "tri %d line %d", bias_seen[1], bias_seen[0]);
+
+   check(cube_leaves == 0, "no face draw: the face binner is never asked to draw its bins",
+         "%d call(s) (%d)", cube_leaves, 0);
 
    if (failures)
       printf("FAILED: %d failure(s)\n", failures);
