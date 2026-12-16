@@ -21,6 +21,10 @@ For every DLL:
     addresses and is never loaded, so it may differ too - by exactly the
     image-base delta, which is checked word by word.
 --same-exports REF  export names and ordinals equal (the asm and C builds).
+--cpu-paths  only the routines that use MMX, MMX-ext or 3DNow! (nasm local
+    labels and gcc clones folded into their routine), plus the x87 64-bit
+    integer copies (fildll/fistpll) - everything a CPU-dispatched build runs
+    that a C build does not.
 
 Exit status 0 only when every import exists on XP SP3, no instruction needs
 SSE2 or later outside ALLOWED_SSE2 (the CPUID-guarded feature probe of
@@ -165,6 +169,36 @@ def functions_with(path, mnemonics):
     for f, _, m, _ in disassemble(path):
         if m in mnemonics:
             out.setdefault(f, Counter())[m] += 1
+    return out
+
+
+def proc_of(label):
+    """the routine an objdump label belongs to, undecorated: nasm's local labels
+    (`_grDrawTriangles_3DNow@12.clip_noderef`), gcc's clones (`.isra.0`), the
+    stdcall suffix and the leading underscores are folded away, so
+    `__trisetup_3DNow_win_cull_valid@12` and `_trisetup_3DNow_win_cull_valid@12.__cullFail`
+    are both `trisetup_3DNow_win_cull_valid`"""
+    return label.split(".", 1)[0].split("@", 1)[0].lstrip("_")
+
+
+# the instruction classes that only a CPU-specialised routine uses here: the C
+# code is compiled -march=pentium3 -mfpmath=sse, so SSE1 and x87 are everywhere
+CPU_EXT_CLASSES = ("mmx", "mmxext", "3dnow")
+# x87 64-bit integer loads/stores: glfb.c's FPU_SRCLINE/FPU_DSTLINE copy the
+# LFB with them when MMX is off; gcc also uses them for 64-bit integers
+X87_COPY = ("fildll", "fistpll")
+
+
+def cpu_paths(path):
+    """{routine: Counter(class)} of every routine using MMX, MMX-ext or 3DNow!
+    (+ 'x87-copy' for fildll/fistpll in those or any routine)"""
+    out = {}
+    for f, _, m, o in disassemble(path):
+        c = classify(m, o)
+        if c in CPU_EXT_CLASSES:
+            out.setdefault(proc_of(f), Counter())[c] += 1
+        elif m in X87_COPY:
+            out.setdefault(proc_of(f), Counter())["x87-copy"] += 1
     return out
 
 
@@ -335,7 +369,18 @@ def main(argv=None):
     ap.add_argument("--same-code", metavar="REF", help="prove a link of the same objects as REF")
     ap.add_argument("--same-exports", metavar="REF", help="export names and ordinals equal to REF's")
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--cpu-paths", action="store_true",
+                    help="only list the routines that use MMX, MMX-ext or 3DNow! (+ x87 64-bit copies)")
     a = ap.parse_args(argv)
+    if a.cpu_paths:
+        for p in a.dll:
+            paths = cpu_paths(Path(p))
+            print(f"DLL {p} (md5 {hashlib.md5(Path(p).read_bytes()).hexdigest()}): "
+                  f"{sum(1 for c in paths.values() if set(c) & set(CPU_EXT_CLASSES))} routine(s) "
+                  "with MMX/MMX-ext/3DNow!")
+            for r, c in sorted(paths.items()):
+                print(f"    {r:<40} " + ", ".join(f"{k} {v}" for k, v in sorted(c.items())))
+        return 0
     report, ok = check([Path(p) for p in a.dll], Path(a.same_code) if a.same_code else None,
                        Path(a.same_exports) if a.same_exports else None)
     if a.json:

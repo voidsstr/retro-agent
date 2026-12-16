@@ -1,0 +1,444 @@
+#!/usr/bin/env python3
+"""ab_check.py - the checks around the asm-vs-C Glide A/B on .124 (run_ab.sh).
+
+Written 2026-12-16 for the asmglide review fixes; its author had NO hardware
+access, so the box half (preflight/post) has only run against a fake agent in
+tests/python/test_h5_glide_asm_build.py.
+
+  ab_check.py preflight --host IP --out DIR   box, read-only
+  ab_check.py post      --host IP --out DIR   box, read-only
+  ab_check.py report    --out DIR --cells FILE [--maplog FILE] [--prof DIR] [--shots DIR]
+                                              host only
+
+preflight - exit 2 (refuse) when the A/B would not measure what it claims:
+  * FX_GLIDE_NO_CPU_EXTENSIONS is set in the Glide registry key the asm Glide
+    reads. hwcGetenv (minihwc.c) takes the process environment first, then
+    HKCU, then HKLM, at getRegPath()'s key: SYSTEM\\CurrentControlSet\\Services\\
+    3dfxvs\\Device0\\glide when HKLM has 3dfxvs\\Device0, else ...\\banshee\\
+    Device0\\glide. A value there silently turns every asm cell into plain x86.
+    (A value under the OTHER key is reported as a warning: Glide does not read
+    it on this box.)
+  * system32\\glide3x.dll is not the deployed C build (md5 0fa2da0a...): the C
+    arm would measure something else.
+  * a glide3x.dll already sits beside a game exe the round runs: the C arm
+    (retrogl lanes, system32 Glide) would load it instead.
+  It also records the size of C:\\RETRO_AGENT\\cr\\maplog.txt, so `post` keeps
+  only what this round appended.
+post - downloads maplog.txt and keeps this round's part (maplog_ab.txt: the
+  asm Glide's "cpu:" lines, one per process, name the routines it installed -
+  fork commit c40e526 CPU-PATH), lists the game directories again (a staged
+  glide3x.dll left behind is a finding: it would replace system32's in normal
+  play) and re-reads system32\\glide3x.dll's md5. Exit 1 on a finding.
+report - from the round directory, no box: every cell produced fps; every row's
+  glide3x_md5 is its arm's DLL (retrogl: the deployed 0fa2da0a...; allours:
+  this directory's glide3x_h5_x86.dll); the "cpu:" lines cover every asm cell
+  and name the 3DNow! routines (the noext cells: plain x86, C texture
+  downloads, x87 LFB copies); per title and size the asm mean against the C
+  mean and the spread between the C cells; an asm cell more than SUSPECT_GAIN
+  faster than C is SUSPECT - the asm grDrawTriangle (xdrawtri.asm) and the
+  3DNow! routines skip their work while the context is lost (a window that
+  takes the focus mid-cell), which reads as a speed-up with nothing drawn;
+  with --prof, the two profiled cells name the routines that ran; with
+  --shots, the matched frames of the two arms are compared pixel by pixel.
+  Exit 0 all checks pass, 1 a check failed, 3 only SUSPECT gains.
+"""
+import argparse
+import asyncio
+import csv
+import hashlib
+import json
+import re
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+REPO = HERE.parents[4]
+SECRET = "retro-agent-secret"
+
+DEPLOYED_C_MD5 = "0fa2da0a996f4bb8bb10dd0522aed02f"     # .124 system32\glide3x.dll, fork 104fa84, C setup
+ASM_DLL = HERE / "glide3x_h5_x86.dll"
+SYSTEM32_GLIDE = r"C:\WINDOWS\system32\glide3x.dll"
+MAPLOG = r"C:\RETRO_AGENT\cr\maplog.txt"                  # v56k_bench ALLOURS_MAPLOG
+SWITCH = "FX_GLIDE_NO_CPU_EXTENSIONS"
+KEY_3DFXVS = r"SYSTEM\CurrentControlSet\Services\3dfxvs\Device0\glide"
+KEY_BANSHEE = r"SYSTEM\CurrentControlSet\Services\banshee\Device0\glide"
+KEY_3DFXVS_DEV = r"SYSTEM\CurrentControlSet\Services\3dfxvs\Device0"
+# where each lane stages its game-local glide3x.dll (v56k_bench: title.root)
+GAME_DIRS = {"quake3": r"C:\Games\Quake3-TeamArena", "quake2": r"C:\Games\Quake2Complete",
+             "doom3v5": r"C:\Games\Doom3"}
+SUSPECT_GAIN = 0.05
+
+CPU_LINE = re.compile(
+    r"^cpu: pid=(?P<pid>\d+) (?P<vendor>.*?) family (?P<family>\d+) model (?P<model>\d+) "
+    r"stepping (?P<stepping>\d+) features=(?P<features>0x[0-9a-f]+) os_support=(?P<os>0x[0-9a-f]+)"
+    r"(?P<noext> FX_GLIDE_NO_CPU_EXTENSIONS \([^)]*\))? -> triangles (?P<tri>.+?), triangle arrays "
+    r"(?P<arr>.+?), strips/fans (?P<vl>.+?), texture downloads (?P<tex>.+?), LFB copies (?P<lfb>\S+)\s*$")
+# what the asm Glide installs on the Athlon XP (3DNow! is installed after SSE
+# and wins), and with FX_GLIDE_NO_CPU_EXTENSIONS=1 (os_support zeroed)
+EXPECT_AUTO = {"tri": "3DNow!", "arr": "3DNow!", "vl": "3DNow!", "tex": "3DNow!+MMX", "lfb": "MMX"}
+EXPECT_NOEXT = {"tri": "x86 asm", "arr": "C", "vl": "x86 asm", "tex": "C", "lfb": "x87"}
+
+
+# --------------------------------------------------------------------------- #
+# pure decisions (tested offline)
+# --------------------------------------------------------------------------- #
+
+def regread_values(text):
+    """REGREAD output -> {lower-case name: data}; {} for a missing key or an error.
+    Registry value names are case-insensitive, so the lookup is too."""
+    try:
+        return {str(v["name"]).lower(): v.get("data") for v in json.loads(text).get("values", [])}
+    except Exception:
+        return {}
+
+
+def switch_findings(reads, device0_present):
+    """reads: {(hive, key): REGREAD text}. Returns (problems, warnings): the
+    switch set in the key getRegPath() picks is a problem, in the other a
+    warning. An empty or "0" value is "unset" (GLIDE_GETENV: atol() == 0)."""
+    chosen = KEY_3DFXVS if device0_present else KEY_BANSHEE
+    problems, warnings = [], []
+    for (hive, key), text in sorted(reads.items()):
+        v = regread_values(text).get(SWITCH.lower())
+        if v is None:
+            continue
+        try:
+            on = int(str(v).strip() or "0", 0) != 0
+        except ValueError:
+            on = True                   # atol("x") is 0, but say it: a value is there
+        msg = f"{hive}\\{key}\\{SWITCH} = {v!r}"
+        if key == chosen and on:
+            problems.append(f"{msg}: every asm cell would run plain x86 - delete it first")
+        elif on or key == chosen:
+            warnings.append(f"{msg} ({'not the key Glide reads here' if key != chosen else 'reads as off'})")
+    return problems, warnings
+
+
+def staged_glides(listings):
+    """{game: DIRLIST json text} -> the games with a glide3x.dll beside the exe
+    (case-insensitive: Windows names)."""
+    out = []
+    for game, text in sorted(listings.items()):
+        try:
+            rows = json.loads(text or "[]")
+        except Exception:
+            continue
+        if any(isinstance(r, dict) and str(r.get("name", "")).lower() == "glide3x.dll" for r in rows):
+            out.append(game)
+    return out
+
+
+def new_maplog(before_size, data):
+    """the part of maplog.txt this round appended; (bytes, note)"""
+    if before_size is None:
+        return data, "no size recorded by preflight - the whole file"
+    if len(data) < before_size:
+        return data, f"the file SHRANK ({before_size} -> {len(data)} B) - the whole file"
+    return data[before_size:], ""
+
+
+def parse_cpu_lines(text):
+    return [m.groupdict() for m in (CPU_LINE.match(ln.strip()) for ln in text.splitlines()) if m]
+
+
+def check_cpu_lines(lines, n_auto, n_noext):
+    """Every "cpu:" line names the expected routines, and there is at least one
+    per asm launch of each kind (a cell may launch the game more than once)."""
+    problems = []
+    auto = [ln for ln in lines if not ln["noext"]]
+    noext = [ln for ln in lines if ln["noext"]]
+    for ln in auto:
+        bad = {k: ln[k] for k, want in EXPECT_AUTO.items() if ln[k] != want}
+        if bad:
+            problems.append(f"pid {ln['pid']}: not the 3DNow! routines: {bad}")
+    for ln in noext:
+        bad = {k: ln[k] for k, want in EXPECT_NOEXT.items() if ln[k] != want}
+        if bad:
+            problems.append(f"pid {ln['pid']} (FX_GLIDE_NO_CPU_EXTENSIONS): {bad}")
+    if len(auto) < n_auto:
+        problems.append(f"{len(auto)} 3DNow! launch line(s) for {n_auto} asm cell(s) - "
+                        "a cell ran without the asm Glide, or without RETRO_GLIDE_MAPLOG")
+    if len(noext) < n_noext:
+        problems.append(f"{len(noext)} FX_GLIDE_NO_CPU_EXTENSIONS line(s) for {n_noext} plain-x86 cell(s)")
+    if n_noext == 0 and noext:
+        problems.append(f"{len(noext)} launch(es) ran with FX_GLIDE_NO_CPU_EXTENSIONS set - "
+                        "the asm cells were not all 3DNow!")
+    return problems
+
+
+def cell_kind(cell):
+    """warm / prof / noext / c / asm"""
+    name, title = cell[0], cell[1]
+    if name.endswith("_warm"):
+        return "warm"
+    if name.endswith("_prof"):
+        return "prof"
+    if any(f"{SWITCH}=1" in x for x in cell[4]):
+        return "noext"
+    return "asm" if title.endswith(":allours") else "c"
+
+
+def pair_key(cell):
+    """title, size and the bench arguments that are not the arm's own"""
+    args, out = list(cell[4]), []
+    while args:
+        x = args.pop(0)
+        if x == "--env" and args and (args[0].startswith("RETROGL_PROF=") or args[0].startswith(SWITCH)
+                                      or args[0].startswith("RETRO_GLIDE_MAPLOG=")):
+            args.pop(0)
+            continue
+        out.append(x)
+    return cell[1].split(":")[0], cell[2], tuple(out)
+
+
+def analyze(cells, fps, md5s, asm_md5, suspect_gain=SUSPECT_GAIN):
+    """cells: the cells file; fps: {name: fps or None}; md5s: {name: [glide3x_md5 of each row]}.
+    Returns (report lines, problems, suspects)."""
+    lines, problems, suspects = [], [], []
+    for c in cells:
+        name, kind = c[0], cell_kind(c)
+        if fps.get(name) is None:
+            problems.append(f"{name}: no fps - the cell failed")
+        want = DEPLOYED_C_MD5 if c[1].endswith(":retrogl") else asm_md5
+        got = md5s.get(name) or []
+        if not got:
+            problems.append(f"{name}: no result row with a glide3x_md5")
+        elif any(m != want for m in got):
+            problems.append(f"{name}: glide3x_md5 {sorted(set(got))} - expected {want} "
+                            f"({'system32, deployed C build' if want == DEPLOYED_C_MD5 else 'game-local asm build'})")
+    groups = {}
+    for c in cells:
+        k = cell_kind(c)
+        if k in ("c", "asm", "noext") and fps.get(c[0]) is not None:
+            groups.setdefault(pair_key(c), {}).setdefault(k, []).append((c[0], fps[c[0]]))
+    for key, g in sorted(groups.items()):
+        if "c" not in g or "asm" not in g:
+            continue
+        cv = [v for _, v in g["c"]]
+        av = [v for _, v in g["asm"]]
+        cm, am = sum(cv) / len(cv), sum(av) / len(av)
+        spread = (max(cv) - min(cv)) / cm if len(cv) > 1 else None
+        delta = am / cm - 1.0
+        verdict = ("beyond the C spread" if spread is not None and abs(delta) > spread else
+                   "within the C spread" if spread is not None else "one C cell - no spread")
+        lines.append(f"{key[0]} {key[1]}: C {cm:.1f} ({', '.join(f'{v:.1f}' for v in cv)}) "
+                     f"asm {am:.1f} ({', '.join(f'{v:.1f}' for v in av)}) delta {delta * 100:+.1f} % "
+                     f"spread {'-' if spread is None else f'{spread * 100:.1f} %'} -> {verdict}")
+        for n, v in g["asm"] + g.get("noext", []):
+            if v / cm - 1.0 > suspect_gain:
+                suspects.append(f"{n}: {v:.1f} fps is {100 * (v / cm - 1):+.1f} % over C ({cm:.1f}) - "
+                                "SUSPECT: check that the cell drew (its frames, the agent log for a focus change)")
+        for n, v in g.get("noext", []):
+            lines.append(f"    plain x86 {n}: {v:.1f} ({(v / cm - 1) * 100:+.1f} % vs C, "
+                         f"{(v / am - 1) * 100:+.1f} % vs 3DNow!)")
+    return lines, problems, suspects
+
+
+def check_profiles(c_report, x86_report):
+    """icdprof.py reports of the two profiled Quake III cells"""
+    problems = []
+    def glide(text):
+        return [ln for ln in text.splitlines() if "glide3x.dll!" in ln]
+    cg, xg = glide(c_report), glide(x86_report)
+    if not any("_internal_trisetup" in ln for ln in cg):
+        problems.append("C profile: no _internal_trisetup - the C arm did not run the C setup")
+    if any("3DNow" in ln for ln in cg):
+        problems.append("C profile: 3DNow! routines in the C arm")
+    if any("_internal_trisetup" in ln for ln in xg):
+        problems.append("asm profile: _internal_trisetup - the asm arm ran the C setup")
+    if not any("_trisetup_3DNow" in ln for ln in xg):
+        problems.append("asm profile: no __trisetup_3DNow_* samples")
+    return problems
+
+
+def compare_shots(a_dir, b_dir):
+    """matched engine screenshots of the two arms: (lines, problems)"""
+    lines, problems = [], []
+    a = {p.name: p for p in Path(a_dir).glob("*.png")}
+    b = {p.name: p for p in Path(b_dir).glob("*.png")}
+    if not a or set(a) != set(b):
+        problems.append(f"shots: C {sorted(a)} vs asm {sorted(b)} - not one matched set")
+    try:
+        from PIL import Image, ImageChops
+    except ImportError:
+        Image = None
+    for name in sorted(set(a) & set(b)):
+        if Image is None:
+            same = a[name].read_bytes() == b[name].read_bytes()
+            diff = "byte-identical" if same else "bytes differ (no Pillow to compare pixels)"
+        else:
+            ia, ib = Image.open(a[name]).convert("RGB"), Image.open(b[name]).convert("RGB")
+            if ia.size != ib.size:
+                same, diff = False, f"sizes {ia.size} vs {ib.size}"
+            else:
+                box = ImageChops.difference(ia, ib).getbbox()
+                n = 0 if box is None else sum(1 for p in ImageChops.difference(ia, ib).getdata() if p != (0, 0, 0))
+                same, diff = n == 0, f"{n} pixel(s) differ" + (f" in {box}" if box else "")
+        lines.append(f"shot {name}: {diff}")
+        if not same:
+            problems.append(f"shot {name}: {diff} - a finding (the two arms should draw the same frame)")
+    return lines, problems
+
+
+def load_round(round_dir):
+    """round.json fps per cell, and each cell's results.csv glide3x_md5 values"""
+    rd = Path(round_dir)
+    rec = json.loads((rd / "round.json").read_text())
+    fps = {c["name"]: c.get("fps") for c in rec.get("cells", [])}
+    md5s = {}
+    for name in fps:
+        f = rd / name / "results.csv"
+        if f.exists():
+            with f.open(newline="") as fh:
+                md5s[name] = [r.get("glide3x_md5", "") for r in csv.DictReader(fh)]
+    return rec, fps, md5s
+
+
+def load_cells(path):
+    return [list(c[:4]) + [list(c[4]) if len(c) > 4 else []] for c in json.loads(Path(path).read_text())]
+
+
+# --------------------------------------------------------------------------- #
+# the box (read-only commands only)
+# --------------------------------------------------------------------------- #
+
+class Box:
+    def __init__(self, host):
+        sys.path.insert(0, str(REPO))
+        from client.retro_protocol import RetroConnection   # noqa: E402
+        self._cls, self.host = RetroConnection, host
+
+    async def cmd(self, c, timeout=90):
+        con = self._cls(self.host, 9898)
+        await con.connect(SECRET, timeout=20.0)
+        try:
+            return await con.send_command(c, timeout=timeout)
+        finally:
+            await con.close()
+
+    async def text(self, c, timeout=90):
+        st, d = await self.cmd(c, timeout)
+        return d.decode("latin-1", "replace")
+
+    async def download(self, path):
+        st, d = await self.cmd(f"DOWNLOAD {path}", 180)
+        return d if st == 1 else None
+
+
+async def box_state(box, games):
+    reads = {}
+    for hive in ("HKCU", "HKLM"):
+        for key in (KEY_3DFXVS, KEY_BANSHEE):
+            reads[(hive, key)] = await box.text(f"REGREAD {hive} {key}")
+    dev = await box.cmd(f"REGREAD HKLM {KEY_3DFXVS_DEV}")
+    device0 = dev[0] == 1 and dev[1].strip().startswith(b"{")
+    sys32 = await box.download(SYSTEM32_GLIDE)
+    listings = {g: await box.text(f"DIRLIST {GAME_DIRS[g]}") for g in games}
+    ml = await box.download(MAPLOG)
+    return reads, device0, (hashlib.md5(sys32).hexdigest() if sys32 else None), listings, ml
+
+
+async def preflight(a):
+    out = Path(a.out)
+    out.mkdir(parents=True, exist_ok=True)
+    reads, device0, sys32, listings, ml = await box_state(Box(a.host), a.games)
+    problems, warnings = switch_findings(reads, device0)
+    if sys32 != DEPLOYED_C_MD5:
+        problems.append(f"{SYSTEM32_GLIDE} md5 {sys32} - not the deployed C build {DEPLOYED_C_MD5}")
+    for g in staged_glides(listings):
+        problems.append(f"{GAME_DIRS[g]}\\glide3x.dll exists - the C arm of {g} would load it; delete it first")
+    (out / "maplog_before.size").write_text(str(len(ml) if ml else 0))
+    state = {"glide_key": KEY_3DFXVS if device0 else KEY_BANSHEE, "system32_glide3x_md5": sys32,
+             "problems": problems, "warnings": warnings}
+    (out / "preflight.json").write_text(json.dumps(state, indent=1))
+    for w in warnings:
+        print(f"  preflight warning: {w}")
+    for p in problems:
+        print(f"  PREFLIGHT: {p}")
+    print("  preflight " + ("REFUSED" if problems else "ok") + f" (Glide reads {state['glide_key']})")
+    return 2 if problems else 0
+
+
+async def post(a):
+    out = Path(a.out)
+    reads, device0, sys32, listings, ml = await box_state(Box(a.host), a.games)
+    problems = []
+    if sys32 != DEPLOYED_C_MD5:
+        problems.append(f"{SYSTEM32_GLIDE} md5 {sys32} after the round - not {DEPLOYED_C_MD5}")
+    for g in staged_glides(listings):
+        problems.append(f"{GAME_DIRS[g]}\\glide3x.dll left behind - it replaces system32's Glide in "
+                        "normal play; delete it")
+    f = out / "maplog_before.size"
+    before = int(f.read_text()) if f.exists() else None
+    part, note = new_maplog(before, ml or b"")
+    (out / "maplog_ab.txt").write_bytes(part)
+    if note:
+        print(f"  maplog: {note}")
+    print(f"  maplog: {len(part)} B this round, {len(parse_cpu_lines(part.decode('latin-1')))} cpu: line(s)")
+    for p in problems:
+        print(f"  POST: {p}")
+    return 1 if problems else 0
+
+
+def report(a):
+    out = Path(a.out)
+    cells = load_cells(a.cells)
+    rec, fps, md5s = load_round(out)
+    asm_md5 = hashlib.md5(ASM_DLL.read_bytes()).hexdigest()
+    lines, problems, suspects = analyze(cells, fps, md5s, asm_md5)
+    if rec.get("stopped"):
+        problems.insert(0, f"the round stopped: {rec['stopped']}")
+    maplog = Path(a.maplog) if a.maplog else out / "maplog_ab.txt"
+    kinds = [cell_kind(c) for c in cells if c[1].endswith(":allours")]
+    if maplog.exists():
+        cpu = parse_cpu_lines(maplog.read_text(encoding="latin-1"))
+        lines.append(f"cpu: lines {len(cpu)} - {sum(1 for c in cpu if not c['noext'])} 3DNow!, "
+                     f"{sum(1 for c in cpu if c['noext'])} plain x86")
+        problems += check_cpu_lines(cpu, sum(1 for k in kinds if k in ("asm", "prof", "warm")),
+                                    kinds.count("noext"))
+    else:
+        problems.append(f"{maplog} absent - which routines the asm arm ran is unproven (run `post`)")
+    if a.prof:
+        pc, px = Path(a.prof) / "prof_q3_c.report.txt", Path(a.prof) / "prof_q3_x86.report.txt"
+        if pc.exists() and px.exists():
+            problems += check_profiles(pc.read_text(), px.read_text())
+        else:
+            problems.append(f"profile reports absent in {a.prof}")
+    if a.shots:
+        sl, sp = compare_shots(Path(a.shots) / "shots_retrogl", Path(a.shots) / "shots_allours")
+        lines += sl
+        problems += sp
+    text = "\n".join(lines + [f"PROBLEM: {p}" for p in problems] + [f"SUSPECT: {s}" for s in suspects])
+    (out / "ab_report.txt").write_text(text + "\n")
+    print(text)
+    rc = 1 if problems else 3 if suspects else 0
+    print(f"RESULT: {'OK' if rc == 0 else 'PROBLEMS' if rc == 1 else 'SUSPECT - look before believing'}")
+    return rc
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    for n in ("preflight", "post"):
+        p = sub.add_parser(n)
+        p.add_argument("--host", required=True)
+        p.add_argument("--out", required=True)
+        p.add_argument("--games", default="quake3,quake2,doom3v5")
+    p = sub.add_parser("report")
+    p.add_argument("--out", required=True, help="the round directory (round.json, <cell>/results.csv)")
+    p.add_argument("--cells", required=True)
+    p.add_argument("--maplog")
+    p.add_argument("--prof")
+    p.add_argument("--shots")
+    a = ap.parse_args(argv)
+    if a.cmd == "report":
+        return report(a)
+    a.games = [g for g in a.games.split(",") if g]
+    unknown = [g for g in a.games if g not in GAME_DIRS]
+    if unknown:
+        ap.error(f"unknown game(s) {unknown}; known: {sorted(GAME_DIRS)}")
+    return asyncio.run(preflight(a) if a.cmd == "preflight" else post(a))
+
+
+if __name__ == "__main__":
+    sys.exit(main())
