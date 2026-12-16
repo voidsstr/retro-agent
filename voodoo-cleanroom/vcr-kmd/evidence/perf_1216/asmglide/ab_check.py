@@ -3,16 +3,19 @@
 
 Written 2026-12-16 for the asmglide review fixes; its author had NO hardware
 access, so the box half (preflight/post) has only run against a fake agent in
-tests/python/test_h5_glide_asm_build.py.
+tests/python/test_h5_glide_asm_build.py - never against .124.
 
+  ab_check.py commands  [--games ...]         host only: prints every agent
+                                              command preflight/post send (all
+                                              read-only: REGREAD, EXEC `set`,
+                                              DIRLIST, DOWNLOAD), so the lead
+                                              sees - or runs by hand - exactly
+                                              what is read; run_ab.sh prints it
+                                              first
   ab_check.py preflight --host IP --out DIR   box, read-only
   ab_check.py post      --host IP --out DIR   box, read-only
   ab_check.py report    --out DIR --cells FILE [--maplog FILE] [--prof DIR] [--shots DIR]
                                               host only
-
-  ab_check.py commands  [--games ...]           host only: the read-only agent
-                                              commands preflight/post send, for
-                                              the lead to see (or run by hand)
 
 preflight - exit 2 (refuse) when the A/B would not measure what it claims:
   * FX_GLIDE_NO_CPU_EXTENSIONS would be ON in the asm Glide. hwcGetenv
@@ -24,9 +27,15 @@ preflight - exit 2 (refuse) when the A/B would not measure what it claims:
     round safe-reboots the box before its cells, so the environment the cells
     inherit is the PERSISTED one (HKCU\\Environment, HKLM\\...\\Session Manager\\
     Environment) - read too, with the agent's current one (EXEC cmd /c set).
-    A value that turns it on silently makes every asm cell plain x86. (A value
-    Glide does not read here - the other key, not REG_SZ, shadowed, atol 0 -
-    is a warning.)
+    A value that turns it on silently makes every asm cell plain x86, so it
+    refuses: any environment value (persisted or the agent's) with a non-zero
+    atol(), and the registry value hwcGetenv would return (the first REG_SZ of
+    HKCU then HKLM at the chosen key) when its atol() is non-zero. (The
+    environment is judged on its own: a "1" there refuses even if the
+    registry says "0".) A value Glide does not read here - the other key, not
+    REG_SZ, shadowed by an earlier REG_SZ, atol 0 - is a warning. Which key is "here": getRegPath() asks whether HKLM\\...\\3dfxvs\\
+    Device0 opens; REGREAD answers TEXT (status 0) with a JSON object when it
+    does.
   * system32\\glide3x.dll is not the deployed C build (md5 0fa2da0a...): the C
     arm would measure something else.
   * a glide3x.dll already sits beside a game exe the round runs: the C arm
@@ -40,15 +49,22 @@ post - downloads maplog.txt and keeps this round's part (maplog_ab.txt: the
   play) and re-reads system32\\glide3x.dll's md5. Exit 1 on a finding.
 report - from the round directory, no box: every cell produced fps; every row's
   glide3x_md5 is its arm's DLL (retrogl: the deployed 0fa2da0a...; allours:
-  this directory's glide3x_h5_x86.dll); the "cpu:" lines cover every asm cell
+  this directory's glide3x_h5_x86.dll); every cell of a title played the same
+  number of demo frames (a timedemo's count is fixed - 1260 Quake III demo
+  four, 688 Quake II, 2148 DOOM 3 demo1 in every committed row - so a cell
+  that differs was cut short or played something else); the "cpu:" lines cover every asm cell
   and name the 3DNow! routines (the noext cells: plain x86, C texture
   downloads, x87 LFB copies); per title and size the asm mean against the C
   mean and the spread between the C cells; an asm cell more than SUSPECT_GAIN
   faster than C is SUSPECT - the asm grDrawTriangle (xdrawtri.asm) and the
   3DNow! routines skip their work while the context is lost (a window that
   takes the focus mid-cell), which reads as a speed-up with nothing drawn;
-  with --prof, the two profiled cells name the routines that ran; with
-  --shots, the matched frames of the two arms are compared pixel by pixel.
+  with --prof, the two profiled cells name the routines that ran, and the
+  share of every Glide routine that differs between the arms is listed side
+  by side - the setup, the triangle arrays, strips/fans, texture downloads
+  and _grLfbReadRegionOrigin (MMX in the asm arm) - so a delta can be put
+  where it came from; with --shots, the matched frames of the two arms are
+  compared pixel by pixel.
   Exit 0 all checks pass, 1 a check failed, 3 only SUSPECT gains.
 """
 import argparse
@@ -92,6 +108,33 @@ CPU_LINE = re.compile(
 # and wins), and with FX_GLIDE_NO_CPU_EXTENSIONS=1 (os_support zeroed)
 EXPECT_AUTO = {"tri": "3DNow!", "arr": "3DNow!", "vl": "3DNow!", "tex": "3DNow!+MMX", "lfb": "MMX"}
 EXPECT_NOEXT = {"tri": "x86 asm", "arr": "C", "vl": "x86 asm", "tex": "C", "lfb": "x87"}
+
+
+# --------------------------------------------------------------------------- #
+# the agent commands (all read-only) - ONE list, sent by box_state() and
+# printed by `commands`, so what the lead is shown is what is sent
+# --------------------------------------------------------------------------- #
+
+def regread_cmd(hive, key):
+    """REGREAD with the path QUOTED: the agent takes a quoted path as exactly
+    that path ("Session Manager" has a space; agent/src/registry.c)"""
+    return f'REGREAD {hive} "{key}"'
+
+
+def box_commands(games):
+    """[(what, agent command, answer kind)] in the order box_state() sends them.
+    what: ("glide", hive, key) / ("device0",) / ("env", hive, key) /
+    ("agent_env",) / ("system32",) / ("dir", game) / ("maplog",);
+    kind: text, raw (status + bytes) or binary (DOWNLOAD)."""
+    cmds = [(("glide", hive, key), regread_cmd(hive, key), "text")
+            for hive in ("HKCU", "HKLM") for key in (KEY_3DFXVS, KEY_BANSHEE)]
+    cmds.append((("device0",), regread_cmd("HKLM", KEY_3DFXVS_DEV), "raw"))
+    cmds += [(("env", hive, key), regread_cmd(hive, key), "text") for hive, key in ENV_KEYS]
+    cmds.append((("agent_env",), f"EXEC cmd /c set {SWITCH}", "text"))
+    cmds.append((("system32",), f"DOWNLOAD {SYSTEM32_GLIDE}", "binary"))
+    cmds += [(("dir", g), f"DIRLIST {GAME_DIRS[g]}", "text") for g in games]
+    cmds.append((("maplog",), f"DOWNLOAD {MAPLOG}", "binary"))
+    return cmds
 
 
 # --------------------------------------------------------------------------- #
@@ -209,6 +252,20 @@ def staged_glides(listings):
     return out
 
 
+def unlisted_games(listings):
+    """games whose directory listed nothing: the agent answers [] for a path
+    that does not exist, so "no glide3x.dll there" was not actually checked"""
+    out = []
+    for game, text in sorted(listings.items()):
+        try:
+            rows = json.loads(text or "[]")
+        except Exception:
+            rows = []
+        if not isinstance(rows, list) or not rows:
+            out.append(game)
+    return out
+
+
 def new_maplog(before_size, data):
     """the part of maplog.txt this round appended; (bytes, note)"""
     if before_size is None:
@@ -272,10 +329,24 @@ def pair_key(cell):
     return cell[1].split(":")[0], cell[2], tuple(out)
 
 
-def analyze(cells, fps, md5s, asm_md5, suspect_gain=SUSPECT_GAIN):
-    """cells: the cells file; fps: {name: fps or None}; md5s: {name: [glide3x_md5 of each row]}.
-    Returns (report lines, problems, suspects)."""
+def analyze(cells, fps, md5s, asm_md5, suspect_gain=SUSPECT_GAIN, frames=None):
+    """cells: the cells file; fps: {name: fps or None}; md5s: {name: [glide3x_md5 of each row]};
+    frames: {name: [frames of each row]} (results.csv). Returns (report lines, problems, suspects)."""
     lines, problems, suspects = [], [], []
+    # a timedemo plays a fixed number of frames: every cell of a title must
+    # report the same count (Quake III demo four 1260, Quake II 688, DOOM 3
+    # demo1 2148 in every committed row); a cell that differs was cut short or
+    # played something else, and its fps is not comparable
+    by_title = {}
+    for c in cells:
+        for fr in (frames or {}).get(c[0]) or []:
+            by_title.setdefault(c[1].split(":")[0], {}).setdefault(str(fr), []).append(c[0])
+    for title, counts in sorted(by_title.items()):
+        if len(counts) > 1:
+            problems.append(f"{title}: the cells played different numbers of frames - "
+                            + "; ".join(f"{n} frames: {', '.join(sorted(set(v)))}" for n, v in sorted(counts.items())))
+        else:
+            lines.append(f"{title}: every cell played {next(iter(counts))} frames")
     for c in cells:
         name, kind = c[0], cell_kind(c)
         if fps.get(name) is None:
@@ -315,6 +386,43 @@ def analyze(cells, fps, md5s, asm_md5, suspect_gain=SUSPECT_GAIN):
     return lines, problems, suspects
 
 
+# the Glide routines that differ between the arms, grouped as the README's
+# "Everything that differs" table: (label, C-arm symbol prefixes, asm-arm prefixes)
+PROF_GROUPS = (
+    ("triangle setup", ("_internal_trisetup", "__trisetup_Default", "__trisetup_cull", "__trisetup_nocull"),
+     ("__trisetup_3DNow", "__trisetup_Default", "__trisetup_SSE")),
+    ("grDrawTriangle entry", ("_grDrawTriangle@",), ("_grDrawTriangle@",)),
+    ("triangle arrays", ("__grDrawTriangles_Default", "_grDrawVertexArray@", "_grDrawVertexArrayContiguous@"),
+     ("__grDrawTriangles_3DNow", "__grDrawTriangles_Default", "_grDrawVertexArray@", "_grDrawVertexArrayContiguous@")),
+    ("strips/fans", ("__grDrawVertexList",), ("__grDrawVertexList", "__drawvertexlist")),
+    ("texture downloads", ("__grTexDownload_",), ("__grTexDownload_",)),
+    ("LFB reads", ("_grLfbReadRegionOrigin",), ("_grLfbReadRegionOrigin",)),
+)
+PROF_LINE = re.compile(r"^\s*([0-9.]+) %\s+(\d+)\s+glide3x\.dll!(\S+)\s*$")
+
+
+def prof_shares(text):
+    """icdprof.py report -> {symbol: percent} for glide3x.dll's functions"""
+    out = {}
+    for ln in text.splitlines():
+        m = PROF_LINE.match(ln)
+        if m:
+            out[m.group(3)] = out.get(m.group(3), 0.0) + float(m.group(1))
+    return out
+
+
+def prof_breakdown(c_report, x86_report):
+    """side-by-side share of each routine group that differs between the arms"""
+    cs, xs = prof_shares(c_report), prof_shares(x86_report)
+    pick = lambda shares, prefixes: sum(v for k, v in shares.items() if k.startswith(prefixes))
+    lines = ["profile (share of all samples; icdprof --top 200), C arm vs asm arm:"]
+    for label, cpre, apre in PROF_GROUPS:
+        lines.append(f"    {label:<22} C {pick(cs, cpre):5.1f} %   asm {pick(xs, apre):5.1f} %")
+    lines.append(f"    {'glide3x.dll total':<22} C {sum(cs.values()):5.1f} %   asm {sum(xs.values()):5.1f} %"
+                 "   (the listed functions only)")
+    return lines
+
+
 def check_profiles(c_report, x86_report):
     """icdprof.py reports of the two profiled Quake III cells"""
     problems = []
@@ -352,8 +460,10 @@ def compare_shots(a_dir, b_dir):
             if ia.size != ib.size:
                 same, diff = False, f"sizes {ia.size} vs {ib.size}"
             else:
-                box = ImageChops.difference(ia, ib).getbbox()
-                n = 0 if box is None else sum(1 for p in ImageChops.difference(ia, ib).getdata() if p != (0, 0, 0))
+                d = ImageChops.difference(ia, ib)
+                box = d.getbbox()
+                raw = d.tobytes()            # RGB: one pixel = 3 bytes
+                n = 0 if box is None else sum(1 for i in range(0, len(raw), 3) if raw[i] or raw[i + 1] or raw[i + 2])
                 same, diff = n == 0, f"{n} pixel(s) differ" + (f" in {box}" if box else "")
         lines.append(f"shot {name}: {diff}")
         if not same:
@@ -362,17 +472,20 @@ def compare_shots(a_dir, b_dir):
 
 
 def load_round(round_dir):
-    """round.json fps per cell, and each cell's results.csv glide3x_md5 values"""
+    """round.json fps per cell, and each cell's results.csv glide3x_md5 and
+    frames values"""
     rd = Path(round_dir)
     rec = json.loads((rd / "round.json").read_text())
     fps = {c["name"]: c.get("fps") for c in rec.get("cells", [])}
-    md5s = {}
+    md5s, frames = {}, {}
     for name in fps:
         f = rd / name / "results.csv"
         if f.exists():
             with f.open(newline="") as fh:
-                md5s[name] = [r.get("glide3x_md5", "") for r in csv.DictReader(fh)]
-    return rec, fps, md5s
+                rows = list(csv.DictReader(fh))
+            md5s[name] = [r.get("glide3x_md5", "") for r in rows]
+            frames[name] = [r.get("frames", "") for r in rows if r.get("frames", "")]
+    return rec, fps, md5s, frames
 
 
 def load_cells(path):
@@ -403,31 +516,42 @@ class Box:
 
     async def download(self, path):
         st, d = await self.cmd(f"DOWNLOAD {path}", 180)
-        return d if st == 1 else None
+        return d if st == RESP_OK_BINARY else None
 
 
 async def box_state(box, games):
-    reads = {}
-    for hive in ("HKCU", "HKLM"):
-        for key in (KEY_3DFXVS, KEY_BANSHEE):
-            reads[(hive, key)] = await box.text(f"REGREAD {hive} {key}")
-    dev = await box.cmd(f"REGREAD HKLM {KEY_3DFXVS_DEV}")
-    device0 = dev[0] == 1 and dev[1].strip().startswith(b"{")
-    sys32 = await box.download(SYSTEM32_GLIDE)
-    listings = {g: await box.text(f"DIRLIST {GAME_DIRS[g]}") for g in games}
-    ml = await box.download(MAPLOG)
-    return reads, device0, (hashlib.md5(sys32).hexdigest() if sys32 else None), listings, ml
+    """send box_commands(games) in order -> what preflight/post decide on"""
+    reads, listings, device0, agent_env, sys32, ml = {}, {}, False, None, None, None
+    for what, cmd, kind in box_commands(games):
+        if what[0] in ("glide", "env"):
+            reads[what[1:]] = await box.text(cmd)
+        elif what[0] == "device0":
+            device0 = regread_ok(*(await box.cmd(cmd)))
+        elif what[0] == "agent_env":
+            agent_env = agent_env_value(await box.text(cmd))
+        elif what[0] == "system32":
+            sys32 = await box.download(SYSTEM32_GLIDE)
+        elif what[0] == "dir":
+            listings[what[1]] = await box.text(cmd)
+        elif what[0] == "maplog":
+            ml = await box.download(MAPLOG)
+    return {"reads": reads, "device0": device0, "agent_env": agent_env,
+            "sys32": hashlib.md5(sys32).hexdigest() if sys32 else None,
+            "listings": listings, "maplog": ml}
 
 
 async def preflight(a):
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
-    reads, device0, sys32, listings, ml = await box_state(Box(a.host), a.games)
-    problems, warnings = switch_findings(reads, device0)
+    st = await box_state(a.box or Box(a.host), a.games)
+    device0, sys32, listings, ml = st["device0"], st["sys32"], st["listings"], st["maplog"]
+    problems, warnings = switch_findings(st["reads"], device0, st["agent_env"])
     if sys32 != DEPLOYED_C_MD5:
         problems.append(f"{SYSTEM32_GLIDE} md5 {sys32} - not the deployed C build {DEPLOYED_C_MD5}")
     for g in staged_glides(listings):
         problems.append(f"{GAME_DIRS[g]}\\glide3x.dll exists - the C arm of {g} would load it; delete it first")
+    for g in unlisted_games(listings):
+        warnings.append(f"DIRLIST {GAME_DIRS[g]} listed nothing (absent?) - a stray glide3x.dll there was not checked")
     (out / "maplog_before.size").write_text(str(len(ml) if ml else 0))
     state = {"glide_key": KEY_3DFXVS if device0 else KEY_BANSHEE, "system32_glide3x_md5": sys32,
              "problems": problems, "warnings": warnings}
@@ -442,7 +566,8 @@ async def preflight(a):
 
 async def post(a):
     out = Path(a.out)
-    reads, device0, sys32, listings, ml = await box_state(Box(a.host), a.games)
+    st = await box_state(a.box or Box(a.host), a.games)
+    sys32, listings, ml = st["sys32"], st["listings"], st["maplog"]
     problems = []
     if sys32 != DEPLOYED_C_MD5:
         problems.append(f"{SYSTEM32_GLIDE} md5 {sys32} after the round - not {DEPLOYED_C_MD5}")
@@ -464,9 +589,9 @@ async def post(a):
 def report(a):
     out = Path(a.out)
     cells = load_cells(a.cells)
-    rec, fps, md5s = load_round(out)
+    rec, fps, md5s, frames = load_round(out)
     asm_md5 = hashlib.md5(ASM_DLL.read_bytes()).hexdigest()
-    lines, problems, suspects = analyze(cells, fps, md5s, asm_md5)
+    lines, problems, suspects = analyze(cells, fps, md5s, asm_md5, frames=frames)
     if rec.get("stopped"):
         problems.insert(0, f"the round stopped: {rec['stopped']}")
     maplog = Path(a.maplog) if a.maplog else out / "maplog_ab.txt"
@@ -482,6 +607,7 @@ def report(a):
     if a.prof:
         pc, px = Path(a.prof) / "prof_q3_c.report.txt", Path(a.prof) / "prof_q3_x86.report.txt"
         if pc.exists() and px.exists():
+            lines += prof_breakdown(pc.read_text(), px.read_text())
             problems += check_profiles(pc.read_text(), px.read_text())
         else:
             problems.append(f"profile reports absent in {a.prof}")
@@ -497,7 +623,18 @@ def report(a):
     return rc
 
 
-def main(argv=None):
+def commands(a):
+    """print every agent command preflight/post send - none of them writes"""
+    print(f"# ab_check.py preflight/post send these to {a.host}:9898, in this order - all read-only")
+    print(f"# (REGREAD, EXEC `set`, DIRLIST, DOWNLOAD). Refused: {SWITCH} set to a non-zero number in")
+    print("# any of the first four keys or the two Environment keys, or in the agent's environment;")
+    print(f"# system32 glide3x.dll not md5 {DEPLOYED_C_MD5}; a glide3x.dll in a game directory.")
+    for _, cmd, _ in box_commands(a.games):
+        print(cmd)
+    return 0
+
+
+def main(argv=None, box=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
     for n in ("preflight", "post"):
@@ -505,6 +642,9 @@ def main(argv=None):
         p.add_argument("--host", required=True)
         p.add_argument("--out", required=True)
         p.add_argument("--games", default="quake3,quake2,doom3v5")
+    p = sub.add_parser("commands")
+    p.add_argument("--host", default="192.168.1.124")
+    p.add_argument("--games", default="quake3,quake2,doom3v5")
     p = sub.add_parser("report")
     p.add_argument("--out", required=True, help="the round directory (round.json, <cell>/results.csv)")
     p.add_argument("--cells", required=True)
@@ -518,6 +658,9 @@ def main(argv=None):
     unknown = [g for g in a.games if g not in GAME_DIRS]
     if unknown:
         ap.error(f"unknown game(s) {unknown}; known: {sorted(GAME_DIRS)}")
+    if a.cmd == "commands":
+        return commands(a)
+    a.box = box
     return asyncio.run(preflight(a) if a.cmd == "preflight" else post(a))
 
 
