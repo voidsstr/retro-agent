@@ -433,7 +433,10 @@ def test_new_voodoo2_titles_keep_what_the_vm_proved():
 ERA_DISC = {"Motorhead": ("MOTORV.BAT", "_DISC\\MOTORHD.CUE"),
             "NeedForSpeed2SE": ("NFS2V.BAT", "_DISC\\NFSIISE.CUE"),
             "PODGold": ("PODV.BAT", "_DISC\\PODGOLD.CUE"),
-            "Starsiege": ("SSV.BAT", "_DISC\\STARSIEG.ISO")}
+            "Starsiege": ("SSV.BAT", "_DISC\\STARSIEG.ISO"),
+            "Incoming": ("INCOMV.BAT", "_DISC\\INCOMING.CUE"),
+            "ReVolt": ("REVOLTV.BAT", "_DISC\\REVOLT.CUE"),
+            "MidtownMadness": ("MIDTOWNV.BAT", "_DISC\\MIDTOWN.CUE")}
 GDIR_CMDS = [l for l in sw9.GDIR_LINES if not l.startswith("rem")]
 
 
@@ -742,6 +745,91 @@ def test_dungeon_keeper_gold_reaches_the_voodoo_2_with_no_disc():
     assert '"DeviceNumber"="0"' in dk["files"]["DKV.REG"] and dk["files"]["DKV.REG"].startswith("REGEDIT4\n")
     assert dk["launch"]["rows"] == [("DKV.BAT", "Dungeon Keeper Gold - 3dfx Voodoo", "keepd3d.exe")], \
         "deepd3d.exe (Deeper Dungeons) checks the CD's volume label - no row until DAEMON Tools"
+
+
+def _mci_unit(lines, tmp):
+    """The Default Drive value each MCI cdaudio .reg the launcher writes sets, in order."""
+    return [l.split("=hex:")[1].split(",")[0] for l in lines
+            if l.startswith('echo "Default Drive"=hex:') and l.endswith(">> %TEMP%\\" + tmp)]
+
+
+def test_incoming_points_the_cd_audio_device_at_daemon_tools_for_the_run_only():
+    """Incoming (Rage, 1998) checks its disc - "CD not present." - and plays its music
+    through the MCI cdaudio device, which opens the drive HKLM ... mci\\cdaudio
+    Default Drive names (a CD-drive INDEX, not a letter). .243 has a physical CD
+    drive first, so DAEMON Tools is unit 1: the launcher points the device there for
+    the run and back at 0 afterwards (the Kingpin pattern). The engine reads no
+    registry and takes the Voodoo 2's Direct3D HAL by itself, 23-32 fps in-game in
+    the P166 clone (h2, 2026-12-15) - so no install.reg."""
+    inc = sw9.TITLES["Incoming"]
+    req = inc["requires"]
+    assert req["set_top"] == dict(sw9.DX7_TOP, min_cpu_mhz=133, min_ram_mb=16, disk_mb=600, max_os="win9x")
+    lines = _cmds(inc["bats"]["INCOMV.BAT"])
+    start = lines.index("start /w incoming.exe")
+    assert "set DTUNIT=1" in lines
+    assert _mci_unit(lines, "INCCD.REG") == ["0%DTUNIT%", "00"]
+    merges = [j for j, l in enumerate(lines) if l == "start /w %windir%\\REGEDIT.EXE /s %TEMP%\\INCCD.REG"]
+    assert len(merges) == 2 and merges[0] < start < merges[1], "set for the run, put back after"
+    assert inc["copies"]["_DISC/INCOMING.BIN"]["md5"] == "583d48ff993ecb18b39a873c8d0487ca"
+    cue = inc["files"]["_DISC/INCOMING.CUE"]
+    assert cue.startswith('FILE "INCOMING.BIN" BINARY') and cue.count("TRACK ") == 12
+    assert "install.reg" not in inc["files"]
+    assert inc["launch"]["rows"] == [("INCOMV.BAT", "Incoming - 3dfx Voodoo", "incoming.exe")]
+
+
+def test_revolt_takes_the_voodoo_2_as_device_1_with_its_disc_mounted():
+    """Re-Volt (Acclaim, 1999, v1.00): device 0 is the 2D card and stops at "No
+    Zbuffer", so the launcher passes -device 1 and install.reg sets DrawDevice 1 and
+    640x480x16. It looks for a CD labelled REVOLT on any drive: DAEMON Tools mounts
+    the fifteen-track image (CD-audio music played through DT, r 0.99 against the
+    disc). The best-lap and editor folders ship empty and GAMESYNC copies files,
+    never an empty folder, so the launcher makes them. The setup asks for a P200;
+    the P166 clone raced at 28-48 fps (h2, 2026-12-15)."""
+    rv = sw9.TITLES["ReVolt"]
+    req = rv["requires"]
+    assert req["set_top"] == dict(sw9.DX7_TOP, min_cpu_mhz=200, min_ram_mb=32, disk_mb=760, max_os="win9x")
+    lines = _cmds(rv["bats"]["REVOLTV.BAT"])
+    start = lines.index("start /w revolt.exe -device 1")
+    for d in ("TIMES\\NORMAL", "TIMES\\REVERSE", "TIMES\\MIRROR", "EDITOR\\TDF"):
+        assert lines.index("if not exist %s\\NUL md %s" % (d, d)) < start, d
+    reg = rv["files"]["install.reg"]
+    assert reg.startswith("REGEDIT4\n"), "REGEDIT5 does nothing at all on Win9x"
+    assert "[HKEY_LOCAL_MACHINE\\SOFTWARE\\Acclaim\\Re-Volt\\1.0]" in reg
+    for v in ('"DrawDevice"=dword:00000001', '"ScreenWidth"=dword:00000280',
+              '"ScreenHeight"=dword:000001e0', '"ScreenBpp"=dword:00000010'):
+        assert v in reg, v
+    tracks = sorted(k for k in rv["copies"] if k.startswith("_DISC/"))
+    assert tracks == ["_DISC/RV%02d.BIN" % n for n in range(1, 16)]
+    assert all(re.fullmatch(r"[0-9a-f]{32}", rv["copies"][k]["md5"]) for k in tracks)
+    assert rv["files"]["_DISC/REVOLT.CUE"].count("FILE ") == 15
+    assert rv["launch"]["rows"] == [("REVOLTV.BAT", "Re-Volt - 3dfx Voodoo", "revolt.exe")]
+
+
+def test_midtown_madness_runs_safedisc_off_a_daemon_tools_mount():
+    """Midtown Madness (1999): SafeDisc 1 needs the disc, so DAEMON Tools mounts the
+    sixteen-track image; the music is CD audio through MCI cdaudio, pointed at DT's
+    unit for the run. The renderer lives in video.cfg (the Voodoo 2's DirectDraw
+    GUID, 640x480): VIDEOV2.CFG is what the game's own detection wrote, copied in
+    only when there is no video.cfg, so a player's later changes stay. A Quick Race
+    ran at 26.6 fps in the P166 clone (h2, 2026-12-15), with DT's Auto insert
+    notification OFF - otherwise the disc's menu holds the game's mutex."""
+    mm = sw9.TITLES["MidtownMadness"]
+    req = mm["requires"]
+    assert req["set_top"] == dict(sw9.DX7_TOP, min_cpu_mhz=166, min_ram_mb=32, disk_mb=850, max_os="win9x")
+    lines = _cmds(mm["bats"]["MIDTOWNV.BAT"])
+    start = lines.index("start /w midtown.exe")
+    assert lines.index("if not exist video.cfg copy VIDEOV2.CFG video.cfg > NUL") < start
+    assert _mci_unit(lines, "MMCD.REG") == ["0%DTUNIT%", "00"]
+    merges = [j for j, l in enumerate(lines) if l == "start /w %windir%\\REGEDIT.EXE /s %TEMP%\\MMCD.REG"]
+    assert len(merges) == 2 and merges[0] < start < merges[1]
+    reg = mm["files"]["install.reg"]
+    assert reg.startswith("REGEDIT4\n")
+    assert "[HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Microsoft Games\\Midtown Madness\\1.0]" in reg
+    assert '"PID"' not in reg, "a Microsoft product ID carries the CD key's digits"
+    tracks = sorted(k for k in mm["copies"] if k.startswith("_DISC/"))
+    assert tracks == ["_DISC/MM%02d.BIN" % n for n in range(1, 17)]
+    assert mm["files"]["_DISC/MIDTOWN.CUE"].count("FILE ") == 16
+    assert mm["launch"]["rows"] == [("MIDTOWNV.BAT", "Midtown Madness - 3dfx Voodoo", "midtown.exe")]
 
 
 def _rule_owners(req):

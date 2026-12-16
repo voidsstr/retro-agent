@@ -2044,6 +2044,481 @@ DUNGEONKEEPERGOLD = {
 
 
 # ==========================================================================
+# Incoming (1998) - Incoming, NEW, Win9x Voodoo (Direct3D)
+# ==========================================================================
+# tree/ = C:\Games\Incoming as the disc's own setup left it in a DirectX 7 clone
+# of W98BUILD (P166 non-MMX, Voodoo 2 with the 3dfx 3.02.02 kit, SB16), minus
+# Uninst.isu and the setup's nine .lnk files (incoming.exe, and with -1.5mb, -2mb,
+# -nomipmap, -nosky, -nolensflare, -noa3d, -no3dsound, -nonbright); save\ is the 14
+# files the setup copies there (all dated 1998: Rage's own slots and
+# incoming.cfg/store.lev - none from testing). The disc is the Voodoo 2
+# bundle pressing, and despite that, incoming.exe is Direct3D only (DDRAW, no Glide
+# DLL anywhere on it). It takes the Voodoo 2's Direct3D HAL BY ITSELF: no registry
+# (no ADVAPI32 import at all), no switch, no menu visit - fullscreen 640x480.
+# CPU: 175 MMX-register instructions, every one inside 0x4133e0-0x41376e, reached
+# only when CPUID 80000001h EDX bit 31 (3DNow!) is set - never on a P54C.
+# Measured in that VM: menus 38-61 fps, in-game (Africa) 23-32, ~29 average, all
+# detail on; a GDI capture of the 2D card showed only the game's black window.
+#
+# THE DISC: without it the game stops at "CD not present." (-nocd does not help in
+# fullscreen). The check, and the in-game music (tracks 2-12, CD audio), go through
+# the MCI "cdaudio" device, which opens the drive named by
+# HKLM\System\CurrentControlSet\Control\MediaResources\mci\cdaudio
+#   "Default Drive" = REG_BINARY <unit>,00,00,00   (unit = CD drive INDEX, 0 = first)
+# - the Kingpin pattern (KPINV.BAT): set it to DT's unit for the run, 0 afterwards.
+# .243 has a physical CD drive first, so DT is unit 1 there.
+#
+# THE DISC'S AUTORUN (measured with DT 3.47 in the clone, 2026-12-15): each mount
+# fires its autorun, ISetup.exe, a Rage menu window. It came up OVER the running
+# game ~30 s in and dropped the game to the desktop (clicking Incoming on the taskbar
+# brought it back, still running). With Auto insert notification OFF on DT's own
+# drive (Device Manager, DT's CD drive, Settings; needs a restart) a mount opens
+# nothing, and INCOMV.BAT went disc check, menus, Africa without it.
+# MUSIC: not heard in any run - not through 86Box's own CD drive, not through DT -
+# although the path it uses works: a test program that opens MCI "cdaudio" with no
+# drive played a track through DT (recorded, r 0.84 against the disc), and so did
+# CD Player (r 0.97). The SB16 sound effects play. See NOTES.md.
+INC_DTUNIT = "1"
+INC_DISC = "%GDIR%\\_DISC\\INCOMING.CUE"
+INC_ZIP = "Files/Games/Benchmarks & Tech Demos/Incoming_Voodoo2_Bundle.zip"
+# The zip's own CUE for its CloneCD image, the image renamed .BIN (a raw 2352 image)
+INC_CUE = "\n".join(['FILE "INCOMING.BIN" BINARY',
+                     '  TRACK 01 MODE1/2352', '    INDEX 01 00:00:00',
+                     '  TRACK 02 AUDIO', '    INDEX 01 21:14:57',
+                     '  TRACK 03 AUDIO', '    INDEX 01 26:16:59',
+                     '  TRACK 04 AUDIO', '    INDEX 01 30:04:61',
+                     '  TRACK 05 AUDIO', '    INDEX 01 32:57:63',
+                     '  TRACK 06 AUDIO', '    INDEX 01 36:59:65',
+                     '  TRACK 07 AUDIO', '    INDEX 01 39:59:67',
+                     '  TRACK 08 AUDIO', '    INDEX 01 44:01:69',
+                     '  TRACK 09 AUDIO', '    INDEX 01 46:49:71',
+                     '  TRACK 10 AUDIO', '    INDEX 01 49:28:73',
+                     '  TRACK 11 AUDIO', '    INDEX 01 52:15:00',
+                     '  TRACK 12 AUDIO', '    INDEX 01 54:16:02', ''])
+INC_MCIKEY = "[HKEY_LOCAL_MACHINE\\System\\CurrentControlSet\\Control\\MediaResources\\mci\\cdaudio]"
+INC_MCI_LINES = lambda unit: [
+    "echo REGEDIT4> %TEMP%\\INCCD.REG",
+    "echo.>> %TEMP%\\INCCD.REG",
+    "echo " + INC_MCIKEY + ">> %TEMP%\\INCCD.REG",
+    "echo \"Default Drive\"=hex:0" + unit + ",00,00,00>> %TEMP%\\INCCD.REG",
+    "echo.>> %TEMP%\\INCCD.REG",
+    "start /w %windir%\\REGEDIT.EXE /s %TEMP%\\INCCD.REG",
+    "del %TEMP%\\INCCD.REG"]
+INCOMING = {
+    "copies": {"DESKFIX9.EXE": DESKFIX9,
+               "_DISC/INCOMING.BIN": {"zip": INC_ZIP, "member": "Incoming.img",
+                                      "md5": "583d48ff993ecb18b39a873c8d0487ca"}},
+    "files": {"_DISC/INCOMING.CUE": INC_CUE},
+    "bats": {
+        "INCOMV.BAT": voodoo_bat(
+            "Incoming", "incoming.exe",
+            GDIR_LINES + ["set DISC=" + INC_DISC,
+             "rem DTUNIT = DAEMON Tools' drive as a CD-drive INDEX in letter order, 0 = first.",
+             "rem .243 has a physical CD drive first, so DT is 1. DT the only CD drive: 0.",
+             "set DTUNIT=" + INC_DTUNIT,
+             "if not exist C:\\PROGRA~1\\D-TOOLS\\DAEMON.EXE echo *** MOUNT FAILED: no DAEMON Tools 3.47 - Incoming will say CD not present ***",
+             "if not exist C:\\PROGRA~1\\D-TOOLS\\DAEMON.EXE pause",
+             "if exist C:\\PROGRA~1\\D-TOOLS\\DAEMON.EXE C:\\PROGRA~1\\D-TOOLS\\DAEMON.EXE -mount 0,%DISC%",
+             "choice /c:y /t:y,5 /n > NUL",
+             "rem Incoming checks its disc, and plays its music, through the MCI cdaudio device.",
+             "rem start /w - COMMAND.COM does not wait for a Windows program, so without it the del",
+             "rem races regedit - seen: Cannot import ... Error opening the file.",
+             ] + INC_MCI_LINES("%DTUNIT%") + [
+             "echo Incoming: CD audio device set to CD unit %DTUNIT% - if it says CD not present, DTUNIT is wrong.",
+             "echo If Incoming drops to the desktop, the disc's own menu opened: close it, click Incoming.",
+             "start /w incoming.exe",
+             ] + INC_MCI_LINES("0"),
+            ["Incoming - Rage, 1998 - Direct3D on the Voodoo 2's own D3D driver, which",
+             "needs DirectX 7; the game picks it by itself. The Glide check stays:",
+             "without the 3dfx kit there is no Voodoo Direct3D device either.",
+             "DT's drive needs Auto insert notification off - Device Manager, then restart -",
+             "otherwise the disc's own menu opens over the game and drops it to the desktop."]),
+    },
+    "launch": {"rows": [("INCOMV.BAT", "Incoming - 3dfx Voodoo", "incoming.exe")]},
+    "requires": {
+        "version": 1,
+        # 133 MHz / 16 MB: PCGamingWiki's Windows minimum for Incoming (Pentium 133, 16 MB, 3D
+        # accelerator with 4 MB, DirectX 5); no box scan was found. .243 reports 165 MHz and 127 MB,
+        # so the gate passes it - no override needed. Measured on the P166 VM: 23-32 fps in-game.
+        "set_top": dict(DX7_TOP, min_cpu_mhz=133, min_ram_mb=16, disk_mb=600, max_os="win9x"),
+        "set": {"INCOMV.BAT": dict(GLIDE_RULE, requires_capabilities=["glide", "disc_mount"])},
+        "notes": ("INCOMV.BAT 2026-12-15: menus and the Africa mission rendered fullscreen at "
+                  "640x480 on the Voodoo 2's Direct3D HAL in a DirectX 7 clone of W98BUILD "
+                  "(P166 non-MMX) - the engine picks the HAL by itself; a GDI capture of the "
+                  "2D card held only the game's black window. 23-32 fps in-game, 38-61 in "
+                  "menus. The disc check and the music go through MCI cdaudio, so the "
+                  "launcher mounts _DISC\\INCOMING.CUE with DAEMON Tools 3.47 and points "
+                  "mci\\cdaudio Default Drive at DT's unit for the run. The floor is "
+                  "PCGamingWiki's Pentium 133 / 16 MB. DT's drive needs Auto insert "
+                  "notification off: the disc's autorun menu otherwise opens over the game and "
+                  "drops it to the desktop. The CD-audio music was not heard in any run. "
+                  "Library proof 2026-12-16: GAMESYNC deployed the staged tree (0 failed "
+                  "files) to a W98BUILD clone with DAEMON Tools 3.47, and its own shortcut "
+                  "reached the menu (45 s), Mission 1 in Kenya and back to the desktop. Not "
+                  "yet run on .243."),
+    },
+}
+
+
+# ==========================================================================
+# Re-Volt (1999) - ReVolt, NEW, Win9x Voodoo (Direct3D)
+# ==========================================================================
+# tree/ = C:\Games\ReVolt as the disc's InstallShield setup (US release, v1.00) left
+# it in a DirectX 7 clone of W98BUILD (P166 non-MMX, Voodoo 2 with the 3dfx 3.02.02
+# kit, SB16), Uninst.isu removed. No saved data: times\ holds four EMPTY folders the
+# game writes best laps into, and editor\tdf is empty too. GAMESYNC makes every folder
+# the library holds, but an upload can drop empty ones, so the launcher makes them.
+# revolt.exe is Direct3D only (no Glide): 0 MMX-register instructions and no CPUID;
+# Mss32.dll (Miles 5.0a) has 16, behind its own AIL_MMX_available check.
+# RENDERER: HKLM\SOFTWARE\Acclaim\Re-Volt\1.0 "DrawDevice" is the DirectDraw device
+# INDEX (DirectDrawEnumerate order). It defaults to 0 = the Cirrus "Primary Display
+# Driver", which has no 3D and stops the game with a "No Zbuffer" error; 1 is the
+# Voodoo 2 (the 3dfx kit's "Voodoo2 DirectX 7 Driver"). "-device 1" on the command
+# line wins over the registry - measured with DrawDevice=0 - so the launcher passes
+# it and install.reg sets DrawDevice=1 as well, at 640x480x16.
+# Measured in that VM at 640x480x16, default detail, its own fps counter: 28-31 on
+# the start grid, 29-48 driving; menus 60. A GDI capture of the 2D card held one
+# colour (black) while 86Box showed the race. Loading screens show garbled bars in
+# 86Box (every race load, for ~30 s, then the race is clean) - cosmetic.
+#
+# THE DISC: with another disc in the drive the game says "Please insert the Re-Volt
+# CD". It looks for a CD-ROM volume labelled REVOLT on ANY CD drive, so DAEMON
+# Tools' drive passes wherever it sorts; the music (tracks 2-15) is CD audio, played
+# through Miles' AIL_redbook_open_drive on the drive it found. No MCI setting needed.
+# Measured with DT 3.47 in the clone: the menu music matched the disc's track 2 at
+# r 0.99 (recording cross-correlated with the image). The first run after CD Player
+# had used DT's drive said "Please insert the Re-Volt CD" once; Retry went on, and
+# the next run had no prompt.
+# THE DISC'S AUTORUN is GO.EXE: it only opens HKLM\SOFTWARE\Acclaim\Re-Volt\1.0
+# (RegOpenKeyExA, nothing else from ADVAPI32) - key present: it exits; key missing:
+# it starts the disc's setup.exe. So install.reg is what keeps every launcher mount
+# from opening the installer. With the key present nothing opened in the DT runs.
+RV_DISC = "%GDIR%\\_DISC\\REVOLT.CUE"
+RV_ZIP = "Files/Games/Windows XP/Racing/Re-Volt_USA.zip"
+RV_TRACK_MD5 = {1: "dcf2b157046f9f7e5984d8f4b13c5459", 2: "dcf942c3ba19c1e33b1bec2b3735df2f",
+                3: "b5291bcae26656c519ced194791d98b0", 4: "cb189e4961713f03879e55ac42f30a46",
+                5: "3b5d99a1c558f91ddd16f8acd9148eab", 6: "0c66a2ff7292784a30733f1bd7adf3d5",
+                7: "c01bf841ba2c93217d5321af8763619a", 8: "aeb882df101c9e29c937eff08efaca2f",
+                9: "0a53946727a512b45b72d7f6ab7675d5", 10: "3e91a94b1577cdfd2ef3de4208514c14",
+                11: "721314985045166b98caac6a500548d7", 12: "79c8d45f248cb4e4112c240c4fecaa3a",
+                13: "d3c299fdcd318fa0cee460cabd87bfb3", 14: "0243fdb48cae36a7d025a1b32181e19f",
+                15: "db67e2b01a82d2fcee6c78bdd79397e8"}
+# The redump CUE, its FILE names shortened to 8.3 (RV01.BIN ... RV15.BIN)
+RV_CUE = "\n".join(['FILE "RV01.BIN" BINARY',
+ '  TRACK 01 MODE1/2352',
+ '    INDEX 01 00:00:00',
+ 'FILE "RV02.BIN" BINARY',
+ '  TRACK 02 AUDIO',
+ '    INDEX 00 00:00:00',
+ '    INDEX 01 00:02:00',
+ 'FILE "RV03.BIN" BINARY',
+ '  TRACK 03 AUDIO',
+ '    INDEX 01 00:00:00',
+ 'FILE "RV04.BIN" BINARY',
+ '  TRACK 04 AUDIO',
+ '    INDEX 01 00:00:00',
+ 'FILE "RV05.BIN" BINARY',
+ '  TRACK 05 AUDIO',
+ '    INDEX 01 00:00:00',
+ 'FILE "RV06.BIN" BINARY',
+ '  TRACK 06 AUDIO',
+ '    INDEX 01 00:00:00',
+ 'FILE "RV07.BIN" BINARY',
+ '  TRACK 07 AUDIO',
+ '    INDEX 01 00:00:00',
+ 'FILE "RV08.BIN" BINARY',
+ '  TRACK 08 AUDIO',
+ '    INDEX 01 00:00:00',
+ 'FILE "RV09.BIN" BINARY',
+ '  TRACK 09 AUDIO',
+ '    INDEX 01 00:00:00',
+ 'FILE "RV10.BIN" BINARY',
+ '  TRACK 10 AUDIO',
+ '    INDEX 01 00:00:00',
+ 'FILE "RV11.BIN" BINARY',
+ '  TRACK 11 AUDIO',
+ '    INDEX 01 00:00:00',
+ 'FILE "RV12.BIN" BINARY',
+ '  TRACK 12 AUDIO',
+ '    INDEX 01 00:00:00',
+ 'FILE "RV13.BIN" BINARY',
+ '  TRACK 13 AUDIO',
+ '    INDEX 01 00:00:00',
+ 'FILE "RV14.BIN" BINARY',
+ '  TRACK 14 AUDIO',
+ '    INDEX 01 00:00:00',
+ 'FILE "RV15.BIN" BINARY',
+ '  TRACK 15 AUDIO',
+ '    INDEX 01 00:00:00', ""])
+# install.reg: the renderer (DrawDevice 1 = the Voodoo 2) and 640x480x16; the
+# key also stops the disc's autorun (GO.EXE) from starting Setup on every mount.
+RV_REG = r"""REGEDIT4
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Acclaim\Re-Volt\1.0]
+"Version"="v1.00"
+"DrawDevice"=dword:00000001
+"ScreenWidth"=dword:00000280
+"ScreenHeight"=dword:000001e0
+"ScreenBpp"=dword:00000010
+"""
+REVOLT = {
+    "copies": dict({"DESKFIX9.EXE": DESKFIX9},
+                   **{"_DISC/RV%02d.BIN" % n: {"zip": RV_ZIP,
+                                               "member": "Re-Volt (USA) (En,Fr,De,Es,It) (Track %02d).bin" % n,
+                                               "md5": RV_TRACK_MD5[n]} for n in range(1, 16)}),
+    "files": {"_DISC/REVOLT.CUE": RV_CUE, "install.reg": RV_REG},
+    "bats": {
+        "REVOLTV.BAT": voodoo_bat(
+            "Re-Volt", "revolt.exe",
+            GDIR_LINES + ["set DISC=" + RV_DISC,
+             "rem Re-Volt will not start without its disc: DAEMON Tools 3.47, device 0.",
+             "if not exist C:\\PROGRA~1\\D-TOOLS\\DAEMON.EXE echo *** MOUNT FAILED: no DAEMON Tools 3.47 - Re-Volt will ask for its CD ***",
+             "if not exist C:\\PROGRA~1\\D-TOOLS\\DAEMON.EXE pause",
+             "if exist C:\\PROGRA~1\\D-TOOLS\\DAEMON.EXE C:\\PROGRA~1\\D-TOOLS\\DAEMON.EXE -mount 0,%DISC%",
+             "choice /c:y /t:y,5 /n > NUL",
+             "rem Best-lap and track-editor folders ship empty, so a sync may not make them.",
+             "if not exist TIMES\\NUL md TIMES",
+             "if not exist TIMES\\NORMAL\\NUL md TIMES\\NORMAL",
+             "if not exist TIMES\\REVERSE\\NUL md TIMES\\REVERSE",
+             "if not exist TIMES\\MIRROR\\NUL md TIMES\\MIRROR",
+             "if not exist TIMES\\REVERS~1\\NUL md TIMES\\ReverseMirror",
+             "if not exist EDITOR\\TDF\\NUL md EDITOR\\TDF",
+             "rem Device 1 = the Voodoo 2. Device 0 is the 2D card: no 3D, No Zbuffer.",
+             "start /w revolt.exe -device 1"],
+            ["Re-Volt - Acclaim, 1999, v1.00 - Direct3D on the Voodoo 2's own D3D driver,",
+             "which needs DirectX 7. The Glide check stays: without the 3dfx kit there is",
+             "no Voodoo Direct3D device either.",
+             "The disc's autorun starts Setup unless install.reg's Re-Volt key is present."]),
+    },
+    "launch": {"rows": [("REVOLTV.BAT", "Re-Volt - 3dfx Voodoo", "revolt.exe")]},
+    "requires": {
+        "version": 1,
+        # 200 MHz / 32 MB: the setup's own system-requirements page (P200, 32 MB, DirectX 6,
+        # a 3D card - Re-Volt has no software renderer). It ran acceptably on the P166 VM,
+        # but .243 (165 MHz) is 17.5% short of 200: MARGINAL to the gate. The override:
+        # d931bfe6c33fae5e<TAB>ReVolt<TAB>run<TAB>the user asked for the Voodoo 2's cutting-edge
+        #   release-era games that run on .243: 'Re-Volt - 3dfx Voodoo' (REVOLTV.BAT) runs
+        #   revolt.exe -device 1 on the Voodoo 2's own Direct3D under DirectX 7 at 640x480x16 -
+        #   28-48 fps racing in the P166 VM (under the 200 MHz floor); disc mounted by DAEMON Tools
+        "set_top": dict(DX7_TOP, min_cpu_mhz=200, min_ram_mb=32, disk_mb=760, max_os="win9x"),
+        "set": {"REVOLTV.BAT": dict(GLIDE_RULE, requires_capabilities=["glide", "disc_mount"])},
+        "notes": ("REVOLTV.BAT 2026-12-15: menus and races rendered fullscreen at 640x480x16 on "
+                  "the Voodoo 2's Direct3D HAL in a DirectX 7 clone of W98BUILD (P166 non-MMX): "
+                  "-device 1 picks the Voodoo 2 (device 0, the Cirrus, stops at No Zbuffer); a "
+                  "GDI capture of the 2D card held one colour. Its fps counter read 28-31 on the "
+                  "start grid and 29-48 driving - playable on a P166 although the setup asks for "
+                  "a P200. The disc check looks for a CD labelled REVOLT on any drive, so the "
+                  "launcher mounts _DISC\\REVOLT.CUE with DAEMON Tools 3.47 first; its CD-audio "
+                  "music played through DT (menu music matched the disc at r 0.99). install.reg's "
+                  "key also stops the disc's autorun (GO.EXE) from starting Setup on every mount. "
+                  "Library proof 2026-12-16: GAMESYNC deployed the staged tree (0 failed "
+                  "files) to a W98BUILD clone with DAEMON Tools 3.47, and its own shortcut "
+                  "reached the menu (32 s) and a single race on Toys in the Hood 1, then the "
+                  "desktop. Not yet run on .243."),
+    },
+}
+
+
+# ==========================================================================
+# Midtown Madness (1999) - MidtownMadness, NEW, Win9x Voodoo (Direct3D)
+# ==========================================================================
+# tree/ = C:\Games\MidtownMadness after the disc's own setup (full install) in a
+# DirectX 7 clone of W98BUILD (P166 non-MMX, Voodoo 2 with the 3dfx 3.02.02 kit,
+# SB16), minus uninstal.exe, setupenu.dll, the setup's four .lnk files, its empty
+# setup\ folder, and what the game wrote while it was tested: players\ (the player
+# profile and progress), chicago.csv and video.cfg - the last shipped as VIDEOV2.CFG.
+# midtown.exe is the SafeDisc 1 loader for MIDTOWN.icd. The game inside (read from
+# the share's unwrapped PC rip, never run) has 56 MMX instructions, all in one
+# routine at 0x503a30 entered only when CPUID 1 EDX bit 23 (MMX) is set - it ran on
+# the P54C. Direct3D only, no Glide.
+# RENDERER: video.cfg in the game's folder (text). RendererChoice=1 is its
+# [Voodoo2 3D Accelerator] section, InterfaceGuid 472bea00-40df-11d1-a9df-006097c2edb2
+# = the 3dfx kit's DirectDraw device; ResChoice=2 there is 640x480. The first run's
+# own detection (an OK box) picks the Voodoo 2 by itself but 512x384 "Recommended";
+# VIDEOV2.CFG is that file after Options, Graphics, 640 x 480. The launcher copies it
+# to video.cfg only when the box has none, so a player's later changes stay. It
+# records the VM's 12 MB Voodoo 2 - see NOTES.md if .243's card is an 8 MB one.
+# Registry: the exe itself reads one value, InstalledFrom, and only to find logos.avi
+# on the CD when it is not beside the exe - it is. install.reg still matters: the
+# disc's own menu reads InstalledTo, and offers Play (not Install) only when it is set.
+# Measured in that VM at 640x480: a Quick Race at 26.6 fps (24-29 each second),
+# counted from the race clock's redraws on 86Box's output; a GDI capture of the 2D
+# card held one colour (black) while 86Box showed the race; SB16 DirectSound.
+#
+# THE DISC: SafeDisc 1 - midtown.exe will not run the game without the original
+# disc. It finds the disc by scanning every CD-ROM drive (no letter is stored), so
+# DAEMON Tools' drive passes wherever it sorts. The music (tracks 2-16, CD audio)
+# goes through MCI "cdaudio" opened with NO drive, i.e. mci\cdaudio "Default
+# Drive" - so the launcher points that at DT's unit for the run, as Kingpin's does.
+#
+# THE DISC'S AUTORUN BLOCKS THE GAME (measured with DT 3.47 in the clone, 2026-12-15).
+# Mounting fires the disc's autorun, SETUP.EXE /autorun, and it holds the mutex
+# "MidtownMadnessMutex" for as long as its menu is open. The game takes the same
+# mutex at startup (CreateMutexA + WaitForSingleObject 1 ms at 0x40164e) and, when
+# it cannot, says "Midtown Madness is already running. Please activate it from the
+# task bar." and exits. The menu was up 12-18 s after the mount, the game's check
+# comes after SafeDisc's ~10 s disc check, so the launcher lost every time - with
+# install.reg merged too. DAEMON Tools 3.47 has no autoplay switch, and Win98 read
+# NoDriveTypeAutoRun only at logon (set live to B5: the menu still opened). What
+# works: Auto insert notification OFF on DT's own drive (Device Manager, the
+# "Generic DVD-ROM", Settings; = AutoInsertNotification=hex:00 under its Enum\SCSI
+# key; needs a restart). Then a mount opens nothing and MIDTOWNV.BAT ran the game:
+# SafeDisc passed, menus and a Quick Race on the Voodoo 2, mci\cdaudio set to 1 and
+# put back to 0. Without that setting the way in is: OK on the message, then Play in
+# the disc's menu (verified; the game then runs, with Default Drive already back at 0).
+MM_DTUNIT = "1"
+MM_DISC = "%GDIR%\\_DISC\\MIDTOWN.CUE"
+MM_ZIP = "Files/Games/Windows XP/Racing/Midtown_Madness_USA.zip"
+MM_TRACK_MD5 = {1: "3d9cbd4b838b16a142c28060f7417fae", 2: "60256b60c2baad1132fd5457652a9030",
+                3: "500972ef60c2fd5a31c8f25e6c9f3ac4", 4: "d3e7b7f138be373f56b8abba7a2600b0",
+                5: "e556204c26a37b121b3f89a9b2c3ed0e", 6: "827113699075723b353321a46a168043",
+                7: "d528c40a3998a470ff663014ba922cc4", 8: "34cbf01d1fb355551f22f8f073384d73",
+                9: "f7af11550c608dd04eb705193596d326", 10: "b1337d795a6fae83b0b0b9c00570e7a4",
+                11: "ac5bb88d7f8258974a507329195f9a45", 12: "0e9131a2dec6f2874b26190ff8546389",
+                13: "1d1370202f022d05834ea2d814fc8ca6", 14: "265daaa841694bc8faa8550420d52ffe",
+                15: "1fa1df2b3385e387d43af2bb5d3af207", 16: "d878d5f9628c7837157b91c5b8e3f2c0"}
+# The redump CUE, its FILE names shortened to 8.3 (MM01.BIN ... MM16.BIN)
+MM_CUE = "\n".join(['FILE "MM01.BIN" BINARY',
+ '  TRACK 01 MODE1/2352',
+ '    INDEX 01 00:00:00',
+ 'FILE "MM02.BIN" BINARY',
+ '  TRACK 02 AUDIO',
+ '    INDEX 00 00:00:00',
+ '    INDEX 01 00:02:00',
+ 'FILE "MM03.BIN" BINARY',
+ '  TRACK 03 AUDIO',
+ '    INDEX 01 00:00:00',
+ 'FILE "MM04.BIN" BINARY',
+ '  TRACK 04 AUDIO',
+ '    INDEX 01 00:00:00',
+ 'FILE "MM05.BIN" BINARY',
+ '  TRACK 05 AUDIO',
+ '    INDEX 01 00:00:00',
+ 'FILE "MM06.BIN" BINARY',
+ '  TRACK 06 AUDIO',
+ '    INDEX 01 00:00:00',
+ 'FILE "MM07.BIN" BINARY',
+ '  TRACK 07 AUDIO',
+ '    INDEX 01 00:00:00',
+ 'FILE "MM08.BIN" BINARY',
+ '  TRACK 08 AUDIO',
+ '    INDEX 01 00:00:00',
+ 'FILE "MM09.BIN" BINARY',
+ '  TRACK 09 AUDIO',
+ '    INDEX 01 00:00:00',
+ 'FILE "MM10.BIN" BINARY',
+ '  TRACK 10 AUDIO',
+ '    INDEX 01 00:00:00',
+ 'FILE "MM11.BIN" BINARY',
+ '  TRACK 11 AUDIO',
+ '    INDEX 01 00:00:00',
+ 'FILE "MM12.BIN" BINARY',
+ '  TRACK 12 AUDIO',
+ '    INDEX 01 00:00:00',
+ 'FILE "MM13.BIN" BINARY',
+ '  TRACK 13 AUDIO',
+ '    INDEX 01 00:00:00',
+ 'FILE "MM14.BIN" BINARY',
+ '  TRACK 14 AUDIO',
+ '    INDEX 01 00:00:00',
+ 'FILE "MM15.BIN" BINARY',
+ '  TRACK 15 AUDIO',
+ '    INDEX 01 00:00:00',
+ 'FILE "MM16.BIN" BINARY',
+ '  TRACK 16 AUDIO',
+ '    INDEX 01 00:00:00', ""])
+MM_MCIKEY = "[HKEY_LOCAL_MACHINE\\System\\CurrentControlSet\\Control\\MediaResources\\mci\\cdaudio]"
+MM_MCI_LINES = lambda unit: [
+    "echo REGEDIT4> %TEMP%\\MMCD.REG",
+    "echo.>> %TEMP%\\MMCD.REG",
+    "echo " + MM_MCIKEY + ">> %TEMP%\\MMCD.REG",
+    "echo \"Default Drive\"=hex:0" + unit + ",00,00,00>> %TEMP%\\MMCD.REG",
+    "echo.>> %TEMP%\\MMCD.REG",
+    "start /w %windir%\\REGEDIT.EXE /s %TEMP%\\MMCD.REG",
+    "del %TEMP%\\MMCD.REG"]
+# install.reg: only the disc's autorun menu reads it (InstalledTo set = Play, not
+# Install); midtown.exe reads only InstalledFrom, left out. E:\GAMES is .243's
+# GamesDir - the value is a label for that menu, not a path the game opens.
+MM_REG = r"""REGEDIT4
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Microsoft Games\Midtown Madness\1.0]
+"InstalledTo"="E:\\GAMES\\MidtownMadness"
+"path"="E:\\GAMES\\MidtownMadness"
+"Version"="1.0"
+"VersionType"="RetailVersion"
+"InstallType"="3"
+"InstalledGroup"="3"
+"LangID"=dword:00000009
+"Launched"="1"
+"""
+MIDTOWNMADNESS = {
+    "copies": dict({"DESKFIX9.EXE": DESKFIX9},
+                   **{"_DISC/MM%02d.BIN" % n: {"zip": MM_ZIP,
+                                               "member": "Midtown Madness (USA) (Track %02d).bin" % n,
+                                               "md5": MM_TRACK_MD5[n]} for n in range(1, 17)}),
+    "files": {"_DISC/MIDTOWN.CUE": MM_CUE, "install.reg": MM_REG},
+    "bats": {
+        "MIDTOWNV.BAT": voodoo_bat(
+            "Midtown Madness", "midtown.exe",
+            GDIR_LINES + ["set DISC=" + MM_DISC,
+             "rem DTUNIT = DAEMON Tools' drive as a CD-drive INDEX in letter order, 0 = first.",
+             "rem .243 has a physical CD drive first, so DT is 1. DT the only CD drive: 0.",
+             "set DTUNIT=" + MM_DTUNIT,
+             "if not exist C:\\PROGRA~1\\D-TOOLS\\DAEMON.EXE echo *** MOUNT FAILED: no DAEMON Tools 3.47 - SafeDisc will ask for the CD ***",
+             "if not exist C:\\PROGRA~1\\D-TOOLS\\DAEMON.EXE pause",
+             "if exist C:\\PROGRA~1\\D-TOOLS\\DAEMON.EXE C:\\PROGRA~1\\D-TOOLS\\DAEMON.EXE -mount 0,%DISC%",
+             "choice /c:y /t:y,5 /n > NUL",
+             "rem First run on this box: the Voodoo 2 at 640x480, no detection prompt.",
+             "if not exist video.cfg copy VIDEOV2.CFG video.cfg > NUL",
+             "rem The music is CD audio through the MCI cdaudio device: point it at DT.",
+             "rem start /w - COMMAND.COM does not wait for a Windows program, so without it the del",
+             "rem races regedit - seen: Cannot import ... Error opening the file.",
+             ] + MM_MCI_LINES("%DTUNIT%") + [
+             "echo If a box says Midtown Madness is already running, the disc's own menu has it:",
+             "echo click OK, then Play in that menu. DT's drive needs Auto insert notification off.",
+             "start /w midtown.exe",
+             ] + MM_MCI_LINES("0"),
+            ["Midtown Madness - Angel Studios and Microsoft, 1999 - Direct3D on the",
+             "Voodoo 2's own D3D driver, which needs DirectX 7; video.cfg picks it.",
+             "The Glide check stays: without the 3dfx kit there is no Voodoo Direct3D",
+             "device either. DT's drive needs Auto insert notification off - Device",
+             "Manager, then restart - otherwise the disc's own menu holds the game's",
+             "mutex and the game says it is already running."]),
+    },
+    "launch": {"rows": [("MIDTOWNV.BAT", "Midtown Madness - 3dfx Voodoo", "midtown.exe")]},
+    "requires": {
+        "version": 1,
+        # 166 MHz / 32 MB: Microsoft's own minimum (KB Q273831: "Pentium 166 MHz or higher",
+        # "32 MB of RAM", 4 MB video for hardware acceleration). .243 reports 165 MHz -
+        # MARGINAL to the gate by one MHz. The override:
+        # d931bfe6c33fae5e<TAB>MidtownMadness<TAB>run<TAB>the user asked for the Voodoo 2's
+        #   cutting-edge release-era games that run on .243: 'Midtown Madness - 3dfx Voodoo'
+        #   (MIDTOWNV.BAT) runs midtown.exe on the Voodoo 2's own Direct3D under DirectX 7 at
+        #   640x480 - a Quick Race at 26.6 fps in the P166 VM; disc mounted by DAEMON Tools
+        "set_top": dict(DX7_TOP, min_cpu_mhz=166, min_ram_mb=32, disk_mb=850, max_os="win9x"),
+        "set": {"MIDTOWNV.BAT": dict(GLIDE_RULE, requires_capabilities=["glide", "disc_mount"])},
+        "notes": ("MIDTOWNV.BAT 2026-12-15: menus and a Quick Race rendered fullscreen at 640x480 "
+                  "on the Voodoo 2's Direct3D HAL in a DirectX 7 clone of W98BUILD (P166 "
+                  "non-MMX), 26.6 fps; a GDI capture of the 2D card held one colour. The "
+                  "renderer and resolution live in video.cfg, written from VIDEOV2.CFG on the "
+                  "first run. SafeDisc 1 needs the disc, so the launcher mounts "
+                  "_DISC\\MIDTOWN.CUE with DAEMON Tools 3.47 and points mci\\cdaudio Default "
+                  "Drive at DT for the CD-audio music. The disc's autorun holds the game's own "
+                  "mutex, so on a box where DT's drive autoruns the game says it is already "
+                  "running: DT's drive needs Auto insert notification off (then verified end "
+                  "to end with DT), or the player clicks Play in the disc's menu. Library "
+                  "proof 2026-12-16: GAMESYNC deployed the staged tree (0 failed files) to a "
+                  "W98BUILD clone with DAEMON Tools 3.47, and its own shortcut reached the "
+                  "menu (60 s, no already-running box) and a Quick Race to the first "
+                  "checkpoint, then Exit to Windows; video.cfg came out byte-identical to "
+                  "VIDEOV2.CFG. Its default controls are the MOUSE - steering on mouse X, "
+                  "throttle on the left button - so the arrow keys do nothing until the "
+                  "keyboard is chosen in its options. Not yet run on .243."),
+    },
+}
+
+
+# ==========================================================================
 
 TITLES = {
     "Quake1": QUAKE1,
@@ -2070,6 +2545,9 @@ TITLES = {
     "TombRaider2": TOMBRAIDER2,
     "TombRaider3": TOMBRAIDER3,
     "DungeonKeeperGold": DUNGEONKEEPERGOLD,
+    "Incoming": INCOMING,
+    "ReVolt": REVOLT,
+    "MidtownMadness": MIDTOWNMADNESS,
 }
 
 # Payload first, launchers next, rules after them, launch.txt LAST.
