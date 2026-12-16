@@ -38,6 +38,10 @@ draws instead of 16 and its vertex stream left the switch-off one at step 06 (`s
 stale positions reused after `glBufferSubData` - even the clipped-vertex count changed, 11,879
 against 11,887), and every later step differs.
 
+**And it is 0.1.93's stream (`probe_r8_d72360b1.txt`):** the shipped 0.1.93 r8 build (`d72360b1`,
+`../perf_1215/doom3_093/`) driven by the same probe sends the identical stream at all 20 steps -
+the same hash, vertex and call counts as this build with the switch off, and with it on.
+
 ## Files
 
 - `opengl32_retail_v0.1.94_tnlreuse_79ebc029.dll` - the build that was checked.
@@ -45,6 +49,7 @@ against 11,887), and every later step differs.
   - the probe's output per arm; `retrogl_off_79ebc029.txt` / `retrogl_on_79ebc029.txt` - the ICD's
   `tnl reuse` log lines.
 - `results_mutant_nogen_abafe233.txt` - the deliberately broken build's verdict.
+- `probe_r8_d72360b1.txt` - the probe's output on the 0.1.93 r8 release (no switch).
 
 Rerun: `bash voodoo-cleanroom/tools/tnlreuse_wine.sh <icd.dll> [outdir]` (exit 0 = same stream
 and the expected counts).

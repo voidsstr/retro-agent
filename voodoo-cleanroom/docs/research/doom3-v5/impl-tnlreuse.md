@@ -207,7 +207,8 @@ per round, every arm in that one boot.
   switch off and on at every step**, and the ICD's own totals are exactly the probe's
   expectation: 44 keyed, 16 reused (3,896 vertices not transformed again), 28 transformed, 2 not
   keyed (client memory). A build with the data generation left out of the key fails it at
-  step 06 (`subdata between`).
+  step 06 (`subdata between`). The shipped 0.1.93 r8 (`d72360b1`) sends the identical stream at
+  all 20 steps - the off path, and the on path, are 0.1.93's output.
 - `tests/native/test_icd_tnlreuse.c` (13 tests: the switch words; which draws may be keyed;
   generations never repeat; every input of the stage in the key and nothing it does not read;
   bits not values (-0.0, NaN payloads, a signalling NaN); the gathered list entry by entry; the
