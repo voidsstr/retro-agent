@@ -33,7 +33,7 @@ PIN = NATIVE / "fxdoom3_pin.h"
 # variable -> the fxdoom3.h function that parses it
 PARSERS = {"RETROGL_EMULATE": "fxem_mode", "RETROGL_DOT3": "fxd3_mode",
            "RETROGL_CUBEMAP": "fxcm_mode", "RETROGL_STENCIL2S": "fxdm_onoff",
-           "RETROGL_ZBIAS": "fxdm_onoff"}
+           "RETROGL_ZBIAS": "fxdm_onoff", "RETROGL_TNL_COMPACT": "fxdm_onoff"}
 
 
 def _glide_dir():
@@ -215,3 +215,27 @@ def test_prioritize_textures_dirties_texture_state_only_for_a_driver_hook():
     drv = (_glide_dir().parents[0] / "common" / "driverfuncs.c").read_text(errors="replace")
     assert "driver->PrioritizeTexture = NULL;" in drv
     assert "PrioritizeTexture" not in _read("fxdd.c")
+
+
+def test_drawelements_compaction_is_switchable_and_counted():
+    """RETROGL_TNL_COMPACT (tnl/t_array_api.c, r07 T1): read by getenv, tried
+    only when the arrays are not locked, with 0.1.92's per-index loopback as
+    the path when it declines; new stamps are zeroed when the map grows (a
+    garbage stamp equal to the live generation would remap a vertex wrongly);
+    every array swapped for a draw is put back."""
+    api = (_glide_dir().parents[1] / "tnl" / "t_array_api.c").read_text(errors="replace")
+    body = _func_body(api, "tnl_compact_drawelements")
+    assert "tnl_compact_mode == 0" in body, "the off switch must stop it"
+    sw = _func_body(_read("fxsetup.c"), "fxDoom3ReadSwitches")
+    assert re.search(r'tnl_compact_mode = fxdm_onoff\(getenv\("RETROGL_TNL_COMPACT"\)', sw)
+    for guard in ("ctx->VertexProgram._Enabled", "ctx->Array.LockCount"):
+        assert guard in body, guard
+    grow = _func_body(api, "tnlc_grow_map")
+    assert re.search(r"tnlc\.stamp\[i\] = 0;", grow), "new stamps must be cleared"
+    draw = _func_body(api, "tnlc_draw")
+    assert "*a[k] = saved[k];" in draw, "the swapped arrays must be restored"
+    de = _func_body(api, "_tnl_DrawElements")
+    assert de.index("tnl_compact_drawelements") < de.rindex("fallback_drawelements")
+    assert de.index("ctx->Array.LockCount") < de.index("tnl_compact_drawelements")
+    caps = _read("fxcaps.h")
+    assert '"RETROGL_DEFAULT:RETROGL_TNL_COMPACT=1"' in caps

@@ -519,7 +519,7 @@ def test_the_report_prints_the_texture_compression_row():
     # and ICD 0.1.93's DOOM 3-class features - not in a 2.1.2 report either)
     old = [r for r in _table() if r["id"] not in
            ("GL_TEXCOMPRESS", "GL_COLOR16", "GL_EMULATE", "GL_DOT3", "GL_CUBEMAP",
-            "GL_STENCIL2S", "GL_ZBIAS", "GL_AALODBIAS")]
+            "GL_STENCIL2S", "GL_ZBIAS", "GL_AALODBIAS", "GL_TNLCOMPACT")]
     assert len(got) == len(old) == 17
     for r, ln in zip(old, got):
         head = _report_line(r, _store_where(r["store"], key), "")

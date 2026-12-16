@@ -563,11 +563,11 @@ TEST(t_the_table_keeps_each_tabs_groups_together)
     {
         static const int after[] = { CTL_ID_GL_COLOR16, CTL_ID_GL_EMULATE, CTL_ID_GL_DOT3,
                                      CTL_ID_GL_CUBEMAP, CTL_ID_GL_STENCIL2S, CTL_ID_GL_ZBIAS,
-                                     CTL_ID_GL_AALODBIAS };
+                                     CTL_ID_GL_AALODBIAS, CTL_ID_GL_TNLCOMPACT };
         unsigned k;
         for (k = 0; k < sizeof after / sizeof after[0]; k++)
             CHECK_EQ_I(row_index(after[k]), row_index(CTL_ID_GL_TEXCOMPRESS) + 1 + (int)k);
-        for (a = ctl_rows + row_index(CTL_ID_GL_AALODBIAS) + 1; a->name; a++)
+        for (a = ctl_rows + row_index(CTL_ID_GL_TNLCOMPACT) + 1; a->name; a++)
             CHECK(!(a->lanes == CTL_LANE_VCR && a->tab == CTL_TAB_GL), "an OpenGL row after them");
     }
 }
@@ -649,7 +649,7 @@ TEST(t_a_row_only_the_icd_reads_is_judged_against_the_installed_icd)
                    r->id == CTL_ID_GL_COLOR16 || r->id == CTL_ID_GL_EMULATE ||
                    r->id == CTL_ID_GL_DOT3 || r->id == CTL_ID_GL_CUBEMAP ||
                    r->id == CTL_ID_GL_STENCIL2S || r->id == CTL_ID_GL_ZBIAS ||
-                   r->id == CTL_ID_GL_AALODBIAS;
+                   r->id == CTL_ID_GL_AALODBIAS || r->id == CTL_ID_GL_TNLCOMPACT;
         CHECK_EQ_I(ctl_icd_only(r), want);
     }
     /* vsync and the queue are environment rows the ICD reads, but Glide reads them
@@ -715,7 +715,7 @@ TEST(t_a_row_only_the_icd_reads_is_judged_against_the_installed_icd)
         int later = r->id == CTL_ID_GL_COLOR16 || r->id == CTL_ID_GL_EMULATE ||
                     r->id == CTL_ID_GL_DOT3 || r->id == CTL_ID_GL_CUBEMAP ||
                     r->id == CTL_ID_GL_STENCIL2S || r->id == CTL_ID_GL_ZBIAS ||
-                    r->id == CTL_ID_GL_AALODBIAS;
+                    r->id == CTL_ID_GL_AALODBIAS || r->id == CTL_ID_GL_TNLCOMPACT;
         if (ctl_icd_ignores(r, 1, ctl_icd_names(r, img_0186, n86))) {
             ignored86++;
             CHECK(r->id == CTL_ID_GL_TEXCOMPRESS || later, "0.1.86 ignores an older row");
@@ -725,8 +725,8 @@ TEST(t_a_row_only_the_icd_reads_is_judged_against_the_installed_icd)
             CHECK(later, "the 0.1.89 image ignores a row it reads");
         }
     }
-    CHECK_EQ_I(ignored86, 8);
-    CHECK_EQ_I(ignorednew, 7);
+    CHECK_EQ_I(ignored86, 9);
+    CHECK_EQ_I(ignorednew, 8);
     /* no ICD read (none registered, unreadable) proves nothing */
     CHECK(!ctl_icd_ignores(tc, 0, 0), "an unread ICD judged");
     /* a Glide-read row is never judged, whatever the ICD carries */

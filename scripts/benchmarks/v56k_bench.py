@@ -640,7 +640,7 @@ ICD_ENV_PINS = {"RETROGL_TEXCOMPRESS": "",
                 # rides into an arm that did not ask for it
                 "RETROGL_COLOR16": "", "RETROGL_EMULATE": "", "RETROGL_DOT3": "",
                 "RETROGL_CUBEMAP": "", "RETROGL_STENCIL2S": "", "RETROGL_ZBIAS": "",
-                "RETROGL_AA_LOD_BIAS": ""}
+                "RETROGL_AA_LOD_BIAS": "", "RETROGL_TNL_COMPACT": ""}
 KEEP_SUFFIX = ".v56kkeep"
 KEEP_MAGIC = b"v56k_bench keep file"
 # (box ip, path lowercased) -> the file's bytes from before this process's

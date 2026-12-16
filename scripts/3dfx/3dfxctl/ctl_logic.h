@@ -139,7 +139,7 @@ enum {
     CTL_ID_DESK_REFRESH, CTL_ID_2D_TEXT, CTL_ID_2D_PAT, CTL_ID_2D_LINE,
     CTL_ID_GL_TEXCOMPRESS,  /* new ids go last: an existing row keeps its number */
     CTL_ID_GL_COLOR16, CTL_ID_GL_EMULATE, CTL_ID_GL_DOT3, CTL_ID_GL_CUBEMAP,
-    CTL_ID_GL_STENCIL2S, CTL_ID_GL_ZBIAS, CTL_ID_GL_AALODBIAS,   /* 2.3.0 */
+    CTL_ID_GL_STENCIL2S, CTL_ID_GL_ZBIAS, CTL_ID_GL_AALODBIAS, CTL_ID_GL_TNLCOMPACT, /* 2.3.0 */
     /* vintage lane */
     CTL_ID_V_CLOCK = 100, CTL_ID_V_VSYNC_GLIDE, CTL_ID_V_VSYNC_D3D, CTL_ID_V_REFRESH,
     CTL_ID_V_DESK_GAMMA, CTL_ID_V_GLIDE_GAMMA, CTL_ID_V_SLIAA, CTL_ID_V_BAND,
@@ -296,6 +296,11 @@ static const ctl_choice ctl_c_aalodbias[] = {
     { "Automatic - -0.5 under any AA", "auto", CTL_CAP_ICD("RETROGL_AA_LOD_BIAS", "auto") },
     { "-1.0 - sharper (4x/8x)", "-1.0", CTL_CAP_ICD("RETROGL_AA_LOD_BIAS", "-1.0") },
     { "-1.5 - sharpest (8x only; may shimmer)", "-1.5", CTL_CAP_ICD("RETROGL_AA_LOD_BIAS", "-1.5") },
+    { NULL, NULL } };
+/* ICD 0.1.93 RETROGL_TNL_COMPACT (tnl/t_array_api.c) */
+static const ctl_choice ctl_c_tnlcompact[] = {
+    { "On - shared vertices transformed once (default)", NULL },
+    { "Off - one transform per index, as before", "0", CTL_CAP_ICD("RETROGL_TNL_COMPACT", "0") },
     { NULL, NULL } };
 static const ctl_choice ctl_c_zbias[] = {
     { "On - the card's own depth bias (default)", NULL },
@@ -491,6 +496,12 @@ static const ctl_row ctl_rows[] = {
       "sharpness back; it costs some fill (more texture reads). The aliasing-safe limit is "
       "-0.5 at 2x, -1.0 at 4x, -1.5 at 8x. Texture sharpness above (FX_LOD_BIAS), when set, "
       "wins. ICD 0.1.93+." },
+    { CTL_ID_GL_TNLCOMPACT, CTL_LANE_VCR, CTL_TAB_GL, CTL_ST_ENV, "RETROGL_TNL_COMPACT", CTL_K_CHOICE, CTL_WHEN_EXPLORER, CTL_F_R_ICD, ctl_c_tnlcompact, 0, 0, 0,
+      "OpenGL performance", "Indexed geometry without the per-index path",
+      "A game that draws a subset of a big vertex array - DOOM 3's lit surfaces and shadow "
+      "volumes - used to have every index transformed as a new vertex. Now the vertices it "
+      "uses are transformed once each: less CPU work, the same picture. Off only to rule it "
+      "out. ICD 0.1.93+." },
     /* Display & 2D */
     { CTL_ID_DESK_REFRESH, CTL_LANE_VCR, CTL_TAB_DISPLAY, CTL_ST_DISPLAY, "", CTL_K_DESK_REFRESH, CTL_WHEN_NOW, 0, NULL, 0, 0, 0,
       "Desktop", "Desktop refresh rate",
@@ -1034,6 +1045,7 @@ static const ctl_preset_row ctl_presets[] = {
     { CTL_ID_GL_STENCIL2S,  { CTL_ABSENT, CTL_KEEP,    CTL_KEEP   } },
     { CTL_ID_GL_ZBIAS,      { CTL_ABSENT, CTL_KEEP,    CTL_KEEP   } },
     { CTL_ID_GL_AALODBIAS,  { CTL_ABSENT, CTL_KEEP,    CTL_KEEP   } },
+    { CTL_ID_GL_TNLCOMPACT, { CTL_ABSENT, CTL_KEEP,    CTL_KEEP   } },
     { CTL_ID_DESK_REFRESH,  { CTL_KEEP,   CTL_KEEP,    CTL_KEEP   } },
     { CTL_ID_2D_TEXT,       { CTL_ABSENT, CTL_KEEP,    CTL_KEEP   } },
     { CTL_ID_2D_PAT,        { CTL_ABSENT, CTL_KEEP,    CTL_KEEP   } },
