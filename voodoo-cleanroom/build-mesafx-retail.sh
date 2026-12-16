@@ -28,6 +28,8 @@
 # Prereqs: build-stack.sh has been run once (provides out/sdk/include headers).
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
+# the make log; MESA_LOG=<path> keeps builds in parallel checkouts from writing one file
+MESA_LOG="${MESA_LOG:-/tmp/mesa_retail.log}"
 CROSS=i686-w64-mingw32-
 CPU=pentium3            # -march floor: must stay P3, .124 has no SSE2
 TUNE="${TUNE:-pentium4}" # -mtune: schedule for the P4 that runs the Voodoo 2 box; override
@@ -78,8 +80,8 @@ echo "== building MesaFX (retail glide3x link) =="
 make -C "$GLTREE" -f Makefile.mgw FX=1 X86=1 CPU="$CPU" TUNE="$TUNE" GLIDE="$GLTREE/glide3" \
      CC="${CROSS}gcc" AR="${CROSS}ar rcu" RANLIB="${CROSS}ranlib" \
      DLLTOOL="${CROSS}dlltool" AS="${CROSS}gcc -c -x assembler-with-cpp" \
-     RC="${CROSS}windres" >/tmp/mesa_retail.log 2>&1 \
-  || { echo "BUILD FAILED (tail):"; tail -20 /tmp/mesa_retail.log; exit 1; }
+     RC="${CROSS}windres" >"$MESA_LOG" 2>&1 \
+  || { echo "BUILD FAILED (tail):"; tail -20 "$MESA_LOG"; exit 1; }
 DLL="$(find "$GLTREE" -iname '*mesa32.dll' -o -iname 'opengl32.dll' 2>/dev/null | head -1)"
 [ -n "$DLL" ] || { echo "no output dll"; exit 1; }
 cp "$DLL" "$OUT/opengl32_retail.dll"
