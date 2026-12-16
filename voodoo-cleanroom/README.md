@@ -219,7 +219,7 @@ Tracked in git:
 | `build-stack.sh` | Clones the two forks into `build/`, builds every Glide lane, applies `patches/mesafx-*.patch`, builds the ICD. [§8.2](#82-build-stacksh--every-glide-lane-and-the-icd) |
 | `build-mesafx-retail.sh` | Rebuilds only the ICD, stamps the next `0.1.N` into `GL_VERSION` (`GL_RENDERER` until 0.1.82), links the retail Glide naming. [§8.3](#83-build-mesafx-retailsh--the-shipping-icd) |
 | `patches/mesafx-voodoo2-icd.patch` | **All ICD work from 0.1.41 to 0.1.60** (the Voodoo 2 lane). Applied to the fork clone by `build-stack.sh`; it is not in any fork commit |
-| `patches/h5-bringup-wip.patch` | Three h3 fixes ported to the h5 Glide tree. **Not applied by anything** (§16) |
+| `patches/h5-bringup-wip.patch` | Three h3 fixes ported to the h5 Glide tree. **Superseded** by fork `839143c` (2026-09-24) and applied by nothing (§16) |
 | `tools/glideprobe.c` | Step-by-step Glide bring-up probe that survives a machine lock-up ([§11.3](#113-glideprobe--which-glide-call-hung-the-machine)) |
 | `tools/glide2probe.c` | The Glide 2 API through `glide2x.dll` (on a V5: AmigaMerlin's translator over our glide3x), step by step, flushed. `--ue1` replays Unreal Gold's re-open (13:0 3+1 ABGR, then 8:0 2+1 inside `WM_KILLFOCUS`, as WinDrv's EndFullscreen does); logs every focus message; a watchdog dumps the stuck main thread's stack (`--timeout`, `--hard-timeout`); every switch paced by `vcr-kmd/tools/vcr_pace.h`. Header = the evidence |
 | `tools/glide2stub.c`, `tools/glide2probe_wine.sh` | A fake `glide2x.dll` and a Wine run (local `retro-wine` image) that check glide2probe's harness off the box - never a driver |
@@ -684,8 +684,9 @@ What each step does, and the traps it encodes:
 - **No header dependency tracking** in the Glide Makefiles: after editing a
   header, delete the `.o` files or the change does not reach the DLL.
 - **It never fetches or checks out.** An existing clone is built as it stands,
-  uncommitted edits included — which is how the uncommitted h5 `hwcMapBoard`
-  guard got into `out/glide3x_h5.dll`.
+  uncommitted edits included — which is how the h5 `hwcMapBoard` guard reached
+  `out/glide3x_h5.dll` (2026-09-12) while it was still an uncommitted hand edit;
+  it has been committed since 2026-09-24 (fork `839143c`, H3 in §16).
 - **The ICD step does not `make clean`.** On 2026-09-12 nothing had changed, so
   it re-copied the previous retail-ABI build: today `out/opengl32.dll` is
   byte-identical to `out/opengl32_retail.dll` (md5 `bcf0b1bd…`). Because every one
@@ -1681,7 +1682,7 @@ it. Details: [`CHANGELOG.md`](CHANGELOG.md).
 | 2026-08-29 | `b15a75d` | `-static-libgcc` on every Glide relink | fix | no `libgcc_s_dw2-1.dll` import | ✅ tested |
 | 2026-08-29 | `a9d8e42` | Documented: `-mfpmath=387` alone still emits SSE; `-march` must drop too | build | `glide3x_cvg` has 2,840 SSE instructions | ✅ tested |
 | 2026-09-04 | — | Fork clone re-created from GitHub; whole stack rebuilt | build | — | 📌 |
-| 2026-09-12 | working tree | h5 `hwcMapBoard` zero-base guard (uncommitted hand edit, compiled into the current `glide3x_h5.dll`) | fix | never run on hardware | 📝 |
+| 2026-09-12 | working tree → `839143c` | h5 `hwcMapBoard` zero-base guard (an uncommitted hand edit at first; committed 2026-09-24 in fork `839143c` with H1-H6, §16) | fix | init verified on the V5 6000 (`839143c`) | ✅ |
 | 2026-09-12 | `out/` | All Glide lanes rebuilt; `glide3x.dll` is now 855,150 B | build | not yet run on hardware | ✅ |
 | 2026-09-23 | review | h5 TLS inline-asm bug (H1) and five more h5 init defects (H3–H7) | diagnostic | — | open (§16) |
 | 2026-09-24 | fork `839143c` | h5: TLS accessor (H1), `grGetString` guard, map/slave/SLI-AA guards, XP escape, `FX_GLIDE_BPP` (H1–H7) | fix | `glideprobe`: our h5 Glide initialises on the V5 6000 | ✅ |
@@ -1725,8 +1726,9 @@ in no source.
 
 **Lesson, now a rule:** a fork change is not done until it is pushed to the
 fork or captured in `patches/`; `build-stack.sh` builds whatever is checked out
-and a re-clone silently drops the rest. The uncommitted h5 `hwcMapBoard` guard
-is exposed to exactly this today.
+and a re-clone silently drops the rest. The h5 `hwcMapBoard` guard was exposed
+to exactly this from 2026-09-12 until it was committed on 2026-09-24 (fork
+`839143c`).
 
 ### 15.5 Display driver, tooling and hardware
 
@@ -1822,7 +1824,7 @@ objects (339 broken reads still in the DLL).
 | # | Defect | Where | Found | Effect |
 |---|---|---|---|---|
 | H1 | **(FIXED `839143c`.)** **`getThreadValueFast()` inline asm is broken.** With `"=a"(t)` as operand `%0`, the asm reads `fs:[eax]` from whatever is in `eax`, adds the TEB constant `0x18` where `_GlideRoot.tlsOffset` belongs, and never uses the TLS offset. Confirmed in `out/glide3x_h5.dll`: `mov %fs:(%eax),%eax; add $0x18,%eax; mov (%eax),%eax` — **365** such reads (plus 2 ordinary C-runtime `%fs` reads; the h3 build has only those 2) | `glide3x/h5/glide3/src/fxglide.h` ~2760 | 2026-09-23 (disassembly) | Every `GR_DCL_GC` reads a garbage pointer. h5's `grSstSelect` runs one **inside `grGlideInit`**, so the h5 DLL faults or wedges before any rendering. The same asm was the real cause of the Voodoo 3 crash that `a71eb3f` fixed by switching h3 to `TlsGetValue` (whose comment gives a different, wrong reason). **Correction (audit, 2026-09-24):** H1 is why the 09-04 cell could not render, not a proven cause of the freeze. That build faulted in `grSstSelect` inside `grGlideInit` and never reached `grSstWinOpen`, so "hard-froze at open" is unsupported. Every other observation of the H1 fault alone (h3 on the Voodoo 3, `.143`, `glideprobe` on `.124`) left the box up. What the 09-04 freeze followed was that fault's teardown: the second H1 fault in `DLL_PROCESS_DETACH` skipped `HWCEXT_UNMAP_MEMORY`, leaving the 4-chip mappings with the driver, while Quake II held a fullscreen mode |
-| H2 | The h3 fixes are not in h5: the `TlsGetValue` accessor and the `grGetString` `gc->bInfo` guard. `patches/h5-bringup-wip.patch` carries them and is **applied by nothing**; its third hunk conflicts with the uncommitted h5 `hwcMapBoard` guard | `patches/h5-bringup-wip.patch` | 2026-07-25 (the missing ports were noted with the naming trap; parked as the patch 2026-08-14) | As H1 |
+| H2 | **(FIXED `839143c`.)** The h3 fixes were not in h5: the `TlsGetValue` accessor and the `grGetString` `gc->bInfo` guard. `patches/h5-bringup-wip.patch` carried them and was **applied by nothing** (its third hunk conflicted with the then-uncommitted `hwcMapBoard` guard); `839143c` ports both, so the patch is superseded | `patches/h5-bringup-wip.patch` | 2026-07-25 (the missing ports were noted with the naming trap; parked as the patch 2026-08-14) | As H1 |
 | H3 | A failed board map is reported through the Glide error callback, and init continues if that callback returns. **Latent today:** `_GlideInitEnvironment` installs the default callback just before detection (which runs once), and the default shows a **modal MessageBox** before `exit(1)` — which has hung headless runs. The continue-into-`hwcInitRegisters`-with-a-zero-base path matters only if that forced reset is ever removed | `gpci.c` ~1100, ~1299 | 2026-09-23 | A modal dialog instead of a clean error; latent fault |
 | H4 | `GET_SLAVE_REGS` result is not zeroed, its return is not checked, zero slave bases are accepted | `minihwc.c` ~1936 | 2026-09-23 | Multi-chip boards map garbage for chips 1–3 |
 | H5 | `SLI_AA_REQUEST`'s return value is ignored and the log prints a constant `ExtEscape retVal=1` (`retVal` is initialised to `FXTRUE` and never assigned) | `minihwc.c` ~4797 | 2026-09-23 | A refused SLI/AA setup looks like success |
