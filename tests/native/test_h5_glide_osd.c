@@ -49,6 +49,11 @@
 #include <stdlib.h>
 #include <string.h>
 
+/* gcaps.h DEFINES the build's one capability table only where GCAPS_DEFINE is
+ * set (gosd.c in the DLL; this test here) - elsewhere it is an extern (094g
+ * integration, 2026-12-16). The standalone branch's gcaps.h ignores it. */
+#define GCAPS_DEFINE
+
 #if defined(__has_include)
 #  if __has_include("../../voodoo-cleanroom/build/retro3dfx-glide/glide3x/h5/glide3/src/gosd.h")
 #    include "../../voodoo-cleanroom/build/retro3dfx-glide/glide3x/h5/glide3/src/gosd.h"
@@ -992,7 +997,7 @@ TEST(capability_markers_are_well_formed_and_parse)
 {
     const char *list[64];
     const int nlist = caps_walk(list, 64);
-    int i, caps = 0, defaults = 0, haveMode = 0, haveKey = 0, havePos = 0;
+    int i, caps = 0, defaults = 0, haveMode = 0, haveKey = 0, havePos = 0, others = 0;
     CHECK(nlist > 0 && strcmp(list[0], "RETRO3DFX_CAPS 1") == 0, "format line first");
     for (i = 1; i < nlist; i++) {
         const char *m = list[i], *var, *eq;
@@ -1028,17 +1033,26 @@ TEST(capability_markers_are_well_formed_and_parse)
             const int pos = gosd_parse_pos(val, &k);
             CHECK(k, m);
             if (isDef) { int k2; CHECK_EQ_I(pos, gosd_parse_pos(NULL, &k2)); havePos = 1; }
+        } else if (strncmp(name, "FX_GLIDE_AA_", 12) == 0 || strcmp(name, "FX_GLIDE_AA8_ROOKS") == 0) {
+            /* the AA resolve filters' group of the 094g build's one table: parsed
+             * with h5aafilter.h by native/test_h5_glide_094g.c */
+            others++;
         } else {
             fprintf(stderr, "    marker for a variable this test does not know: %s\n", m);
             CHECK(0, "every marker's parser is checked here");
         }
     }
     CHECK(haveMode && haveKey && havePos, "every variable declares its default");
-    /* exactly the twelve, in order: all three modes, all four corners, the defaults */
-    CHECK_EQ_I(nlist, NWANT);
+    /* the overlay's twelve, in order, right at the start (the header and the
+     * overlay's group): all three modes, all four corners, the defaults; then
+     * only other tracks' markers (none on the standalone branch) */
+    CHECK_EQ_I(nlist, NWANT + others);
     for (i = 0; i < NWANT && i < nlist; i++)
         CHECK(strcmp(list[i], want_caps[i]) == 0, want_caps[i]);
-    printf("        %d CAP and %d DEFAULT markers\n", caps, defaults);
+    for (i = 1; i < nlist; i++)
+        if (strcmp(list[i], "RETRO3DFX_CAPS 1") == 0)
+            CHECK(0, "one header for the whole table");
+    printf("        %d CAP and %d DEFAULT markers (%d of them other tracks')\n", caps, defaults, others);
 }
 
 /* ---- the panel's scanner over the blob ---------------------------------------
@@ -1096,6 +1110,8 @@ TEST(the_panel_collects_every_marker_wherever_the_linker_puts_the_blob)
     static const char *const after[] = { "", "tail", "\xff\xff" };
     static char img[4096];
     const size_t blobLen = sizeof r3dfx_caps_blob;      /* the literal's own NUL included */
+    const char *all[64];
+    const int nall = caps_walk(all, 64);                /* every marker of the table */
     int b, a;
 
     CHECK_EQ_U(r3dfx_caps_blob[0], 0);                  /* starts with a NUL */
@@ -1118,7 +1134,7 @@ TEST(the_panel_collects_every_marker_wherever_the_linker_puts_the_blob)
             if (got != NWANT)
                 fprintf(stderr, "    before #%d after #%d: %d of %d, missing %s\n", b, a, got, NWANT, missing);
             CHECK_EQ_I(got, NWANT);
-            CHECK_EQ_I(collected, NWANT);
+            CHECK_EQ_I(collected, nall);                /* and every other track's too */
         }
 }
 

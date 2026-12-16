@@ -46,6 +46,15 @@ gosd.c and the five files the branch touches:
 Reads the fork clone under voodoo-cleanroom/build/ (gitignored; the main
 tree's when a worktree has none) and SKIPS loudly when no clone carries gosd.h
 or git cannot show 104fa84.
+
+ON THE INTEGRATION (branch retro3dfx-094g, 2026-12-16: this branch merged with
+the AA filters and the asm track - tests/python/h5_glide_integration.py) the
+same rules hold with one reference changed: deleting the OSD's marked lines AND
+the AA filters' gives back the asm track's tip 7af6bd5 (104fa84 + TLS64-GUARD +
+PARTIALROW-4BIT + CPU-PATH, none of it marked line by line), the Makefile gains
+every track's objects, and gcaps.h is the build's ONE table: its header, the
+overlay's group in order, then the other tracks' groups (checked with their own
+parsers by test_h5_glide_094g.py / native/test_h5_glide_094g.c).
 """
 import re
 import shutil
@@ -53,7 +62,12 @@ import subprocess
 import tempfile
 from pathlib import Path
 
+import sys
+
 import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import h5_glide_integration as INTEG  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 CRS = (ROOT / "voodoo-cleanroom", Path("/home/voidsstr/development/retro-agent/voodoo-cleanroom"))
@@ -97,11 +111,30 @@ def need_clone():
                     "the FX_GLIDE_OSD hooks were NOT checked")
 
 
+def integration():
+    """the clone is the 094g integration (every Glide track merged), not this branch"""
+    return INTEG.is_integration(CLONE)
+
+
+def reference():
+    """the commit the marked lines are taken off against: 104fa84 on this branch,
+    the asm track's tip on the integration (its changes are not marked line by line)"""
+    return INTEG.UNMARKED_TIP if integration() else BASE
+
+
 def base(rel):
-    r = subprocess.run(["git", "-C", str(CLONE), "show", f"{BASE}:{rel}"], capture_output=True)
+    ref = reference()
+    r = subprocess.run(["git", "-C", str(CLONE), "show", f"{ref}:{rel}"], capture_output=True)
     if r.returncode != 0:
-        pytest.skip(f"git cannot show {BASE}:{rel} in {CLONE} - the off path was NOT checked")
+        pytest.skip(f"git cannot show {ref}:{rel} in {CLONE} - the off path was NOT checked")
     return r.stdout.decode("latin-1")
+
+
+def unmarked(text):
+    """the file without the OSD's marked lines (and, on the integration, the AA filters')"""
+    lines = [l for l in text.split("\n") if MARK not in l]
+    kept = "\n".join(lines)
+    return INTEG.strip_track_lines(kept) if integration() else kept
 
 
 def now(rel):
@@ -150,8 +183,7 @@ def test_off_is_104fa84_line_for_line(name):
     rel = f"{SRC}/{name}"
     new, old = now(rel), base(rel)
     lines = new.split("\n")
-    kept = [l for l in lines if MARK not in l]
-    assert "\n".join(kept) == old, f"{name}: outside the marked lines it is not {BASE}'s file"
+    assert unmarked(new) == old, f"{name}: outside the marked lines it is not {reference()}'s file"
     marked = [l for l in lines if MARK in l]
     assert marked, f"{name}: no marked line - the hook is missing"
     for l in marked:
@@ -168,8 +200,11 @@ def test_the_makefile_adds_one_object():
     rel = f"{SRC}/Makefile.mingw"
     old, new = base(rel).split("\n"), now(rel).split("\n")
     added = [l for l in new if l not in old]
-    assert added == ["\tgosd.o \\"], added
-    assert [l for l in new if l != "\tgosd.o \\"] == old
+    # on the integration every track adds its own; gosd.o is this branch's one
+    want = INTEG.all_track_objects() if integration() else ["\tgosd.o \\"]
+    assert added == want, added
+    assert "\tgosd.o \\" in added
+    assert [l for l in new if l not in want] == old
 
 
 def test_nothing_else_in_the_tree_changed():
@@ -185,6 +220,8 @@ def test_nothing_else_in_the_tree_changed():
                         capture_output=True, text=True)
     changed |= set(r2.stdout.split())
     allowed = {f"{SRC}/{n}" for n in EDITED + ["Makefile.mingw", "gosd.c", "gosd.h", "gcaps.h"]}
+    if integration():                   # and every other track's files, nothing else
+        allowed |= INTEG.all_track_files()
     assert changed <= allowed, sorted(changed - allowed)
     assert {f"{SRC}/gosd.c", f"{SRC}/gosd.h", f"{SRC}/gcaps.h"} <= changed | {
         f for f in allowed if (CLONE / f).is_file()}
@@ -451,8 +488,12 @@ OSD_MARKERS = [
 
 
 def caps_blob(text):
-    """gcaps.h's blob: (the declaration up to '=', the literals, the markers)"""
-    start = text.index("static const char r3dfx_caps_blob[]")
+    """gcaps.h's blob: (the declaration up to '=', the literals, the markers). The
+    DEFINITION - `static const char r3dfx_caps_blob[]` on this branch, `const char
+    r3dfx_caps_blob[]` under GCAPS_DEFINE on the integration - never the extern"""
+    m = re.search(r"^(?:static )?const char r3dfx_caps_blob\[\]\s*\n(?:#ifdef __GNUC__|\s*=)", text, re.M)
+    assert m, "gcaps.h has no definition of r3dfx_caps_blob"
+    start = m.start()
     end = text.index(";", start)
     decl = text[start:text.index("=", start)]
     body = code_only(text[start:end])
@@ -469,7 +510,14 @@ def test_capability_markers_are_one_nul_led_blob_in_gcaps_only():
     # array starts with a NUL, puts one between every two markers and ends in two
     assert literals[-1] == "\\0", literals[-1]
     assert all(l.startswith("\\0") and l.count("\\") == 1 for l in literals[:-1]), literals
-    assert markers == OSD_MARKERS, markers
+    if integration():
+        # the build's ONE table: one header, first; the overlay's group right after it,
+        # in order; then only the other tracks' groups (their parsers: test_h5_glide_094g)
+        assert markers.count("RETRO3DFX_CAPS 1") == 1 and markers[0] == "RETRO3DFX_CAPS 1", markers
+        assert markers[:len(OSD_MARKERS)] == OSD_MARKERS, markers
+        assert not [m for m in markers[len(OSD_MARKERS):] if "FX_GLIDE_OSD" in m], markers
+    else:
+        assert markers == OSD_MARKERS, markers
     for m in markers[1:]:
         assert re.fullmatch(r"RETRO3DFX_(CAP|DEFAULT):[A-Z0-9_]+=[A-Za-z0-9_.:*+-]+", m), m
     # NO literal in the h5 sources starts with a marker prefix without its own NUL
@@ -485,6 +533,10 @@ def test_capability_markers_are_one_nul_led_blob_in_gcaps_only():
     glue = code_only(now(f"{SRC}/gosd.c"))
     assert '#include "gcaps.h"' in now(f"{SRC}/gosd.c")
     assert "r3dfx_caps_blob + 1" in glue, "the blob is walked and logged (kept in the image)"
+    if integration():
+        # defined once: gosd.c is the translation unit that defines GCAPS_DEFINE
+        assert re.search(r'#define GCAPS_DEFINE\s*\n#include "gcaps.h"', glue), "gosd.c defines the table"
+        assert re.search(r"^extern const char r3dfx_caps_blob\[\];", caps, re.M), "everyone else: extern"
     assert "r3dfx_caps[" not in glue, "7889f81's array of separate literals is back"
     # the GR_EXTENSION string never carries one
     assert "RETRO3DFX_CAP" not in now(f"{SRC}/diget.c")

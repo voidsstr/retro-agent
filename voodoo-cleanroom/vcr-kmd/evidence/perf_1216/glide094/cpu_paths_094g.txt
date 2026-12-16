@@ -1,0 +1,32 @@
+# tools/glide_dll_check.py --cpu-paths: every routine of the 094g x86 build that uses MMX, MMX-ext or 3DNow!
+# (plus the x87 64-bit copies). The list - routine names and instruction counts - is identical to the
+# asm track's A/B arm 44c63e2e (fork 7af6bd5; ../asmglide/cpu_paths.txt): the overlay and the AA filters
+# add no CPU-dispatched code. Compared with addresses and identity lines removed: diff empty.
+
+DLL vcr-kmd/evidence/perf_1216/glide094/glide3x_h5_094g_x86_d6aaea31.dll (md5 d6aaea312c1acaf7d1f11046ad560c92): 17 routine(s) with MMX/MMX-ext/3DNow!
+    check_feature                            3dnow 4, mmx 3, mmxext 1
+    grDisplayStats                           x87-copy 4
+    grDrawTriangles_3DNow                    3dnow 31, mmx 79
+    grDrawVertexList_3DNow_Clip              3dnow 25, mmx 47
+    grDrawVertexList_3DNow_Window            3dnow 7, mmx 32
+    grLfbReadRegionOrigin                    mmx 4, x87-copy 2
+    grLfbWriteRegion                         mmx 5, x87-copy 4
+    grRenderBuffer                           x87-copy 8
+    grTexDetailControl                       x87-copy 1
+    grTexDownload_3DNow_MMX                  3dnow 2, mmx 11
+    grTexDownload_MMX                        mmx 12
+    hwcAAReadRegion                          mmx 8
+    hwcAAScreenShot                          mmx 43, mmxext 1
+    hwcCalcSipValue                          x87-copy 2
+    hwcGammaRGB                              x87-copy 3
+    hwcGammaTable                            x87-copy 3
+    hwcInitVideo                             x87-copy 2
+    hwcReadRegion1555                        mmx 6
+    hwcReadRegion565                         mmx 6
+    hwcReadRegion8888                        mmx 3
+    hwcSetGrxClock                           x87-copy 1
+    strtodg                                  x87-copy 2
+    trisetup_3DNow_win_cull_invalid          3dnow 8, mmx 52
+    trisetup_3DNow_win_cull_valid            3dnow 8, mmx 52
+    trisetup_3DNow_win_nocull_invalid        3dnow 2, mmx 44
+    trisetup_3DNow_win_nocull_valid          3dnow 2, mmx 44

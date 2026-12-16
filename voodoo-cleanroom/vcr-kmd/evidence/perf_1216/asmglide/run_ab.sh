@@ -52,7 +52,14 @@ OUTROOT=${OUTROOT:-$D}
 case $ICD in /*) ;; *) ICD=$PWD/$ICD;; esac
 [ -f "$ICD" ] || { echo "no ICD build at $ICD"; exit 1; }
 ( cd "$D" && md5sum -c --quiet MD5SUMS ) || { echo "MD5SUMS do not match: not the DLLs the README describes"; exit 1; }
-export V56K_CLEANROOM_ICD=$ICD V56K_CLEANROOM_GLIDE=$PWD/$D/glide3x_h5_x86.dll
+# The arms' DLLs: this directory's pair by default. perf_1216/glide094/run_ab_094g.sh runs the
+# same A/B on the 094g integration pair (2026-12-16) by setting ASM_DLL (the asm arm, staged
+# game-local), C_DLL (the C arm's code, for the profile's symbols) and AB_C_MD5 (the C arm's
+# system32 md5, which ab_check.py demands); unset, nothing changes.
+ASM_DLL=${ASM_DLL:-$PWD/$D/glide3x_h5_x86.dll}
+C_DLL=${C_DLL:-$PWD/$D/glide3x_h5.dll}
+[ -f "$ASM_DLL" ] && [ -f "$C_DLL" ] || { echo "no asm or C arm DLL at $ASM_DLL / $C_DLL"; exit 1; }
+export V56K_CLEANROOM_ICD=$ICD V56K_CLEANROOM_GLIDE=$ASM_DLL AB_ASM_DLL=$ASM_DLL
 
 stop(){ echo "!!! $1 - STOPPING (nothing more is run on $HOST)"; exit "${2:-1}"; }
 
@@ -87,9 +94,9 @@ if [ "$STAGE" = quake ]; then
   # which routines ran, from the two profiled Quake III cells (symbols: the C arm's Glide is
   # code-identical to glide3x_h5.dll at the same RVAs - check_c_vs_deployed.txt)
   for arm in c x86; do
-    g=$D/glide3x_h5.dll; [ $arm = x86 ] && g=$D/glide3x_h5_x86.dll
+    g=$C_DLL; [ $arm = x86 ] && g=$ASM_DLL
     "$PY" scripts/benchmarks/icdprof.py --fetch "$HOST" "C:\\RETRO_AGENT\\cr\\prof_q3_$arm.txt" \
-      --top 200 --out "$OUT/prof_q3_$arm.txt" --dll "retrogl.dll=$ICD" --dll "glide3x.dll=$PWD/$g" \
+      --top 200 --out "$OUT/prof_q3_$arm.txt" --dll "retrogl.dll=$ICD" --dll "glide3x.dll=$g" \
       > "$OUT/prof_q3_$arm.report.txt" 2>&1 || stop "icdprof.py --fetch prof_q3_$arm failed"
   done
   # matched frames, same boot (cfg 5 only, so --no-reboot is safe after the checked round):

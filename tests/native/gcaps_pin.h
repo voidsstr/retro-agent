@@ -18,8 +18,10 @@
 ** prefixes appear in no other literal of the h5 sources, and every marker is
 ** a value its parser maps to a known setting - both enforced by the
 ** retro-agent tests (tests/python/test_h5_glide_osd.py,
-** tests/native/test_h5_glide_osd.c). gosd.c logs the table, which references
-** it (so it stays in the image) and puts it in the log for the dashboard.
+** tests/native/test_h5_glide_osd.c for the overlay's group,
+** tests/python/test_h5_glide_aafilter.py for the AA filters'). gosd.c logs
+** the table at the overlay's first session, hwcaaf.c in the AA log at its
+** first open, and the panel reads it from the DLL file.
 **
 ** ONE BLOB, NOT AN ARRAY OF LITERALS. The panel takes a marker only as a WHOLE
 ** C string: a NUL before it and a NUL after it (scripts/3dfx/3dfxctl/
@@ -34,13 +36,27 @@
 ** scanner over this array and over the built DLL. Walk it from
 ** r3dfx_caps_blob + 1 to the empty string.
 **
-** A new Glide switch adds its markers here, next to the switch's reader, each
-** as its own "\0<marker>" line.
+** ONE TABLE FOR THE WHOLE BUILD (retro3dfx-094g, 2026-12-16). The overlay
+** (retro3dfx-osd) and the AA resolve filters (retro3dfx-quincunx) each carried
+** a table of their own - this one, and hwcAafCaps in minihwc/hwcaaf.c - so
+** their merge put two RETRO3DFX_CAPS format lines into one DLL. Every Glide
+** switch's markers now live in this one array, under one header. It is DEFINED
+** in exactly one translation unit - gosd.c, which defines GCAPS_DEFINE before
+** it includes this header - and DECLARED extern for every other reader
+** (minihwc/hwcaaf.c, which prints it in the AA log). External linkage is the
+** point: a second definition is a duplicate-symbol link error, where a second
+** `static` copy would have been a second table in the image, silently.
+**
+** A new Glide switch adds its markers here, in its own group, each as its own
+** "\0<marker>" line.
 */
 #ifndef GCAPS_H
 #define GCAPS_H
 
-static const char r3dfx_caps_blob[]
+#ifndef GCAPS_DEFINE
+extern const char r3dfx_caps_blob[];
+#else
+const char r3dfx_caps_blob[]
 #ifdef __GNUC__
   __attribute__((used))
 #endif
@@ -58,6 +74,25 @@ static const char r3dfx_caps_blob[]
   "\0RETRO3DFX_CAP:FX_GLIDE_OSD_POS=bl"
   "\0RETRO3DFX_CAP:FX_GLIDE_OSD_POS=br"
   "\0RETRO3DFX_DEFAULT:FX_GLIDE_OSD_POS=tl"
+  /* minihwc/hwcaaf.c, h5aafilter.h - the AA resolve filters (retro3dfx-quincunx) */
+  "\0RETRO3DFX_CAP:FX_GLIDE_AA_FILTER=stock"
+  "\0RETRO3DFX_CAP:FX_GLIDE_AA_FILTER=qx_sharp"
+  "\0RETRO3DFX_CAP:FX_GLIDE_AA_FILTER=qx_smooth"
+  "\0RETRO3DFX_DEFAULT:FX_GLIDE_AA_FILTER=stock"
+  "\0RETRO3DFX_CAP:FX_GLIDE_AA_LOD_BIAS=0"
+  "\0RETRO3DFX_CAP:FX_GLIDE_AA_LOD_BIAS=auto"
+  "\0RETRO3DFX_CAP:FX_GLIDE_AA_LOD_BIAS=-0.25"
+  "\0RETRO3DFX_CAP:FX_GLIDE_AA_LOD_BIAS=-0.5"
+  "\0RETRO3DFX_CAP:FX_GLIDE_AA_LOD_BIAS=-0.75"
+  "\0RETRO3DFX_CAP:FX_GLIDE_AA_LOD_BIAS=-1.0"
+  "\0RETRO3DFX_CAP:FX_GLIDE_AA_LOD_BIAS=-1.5"
+  "\0RETRO3DFX_CAP:FX_GLIDE_AA_LOD_BIAS=-2.0"
+  "\0RETRO3DFX_CAP:FX_GLIDE_AA_LOD_BIAS=*"
+  "\0RETRO3DFX_DEFAULT:FX_GLIDE_AA_LOD_BIAS=0"
+  "\0RETRO3DFX_CAP:FX_GLIDE_AA8_ROOKS=0"
+  "\0RETRO3DFX_CAP:FX_GLIDE_AA8_ROOKS=1"
+  "\0RETRO3DFX_DEFAULT:FX_GLIDE_AA8_ROOKS=0"
   "\0";                         /* + the literal's own NUL: the blob ends in two */
+#endif /* GCAPS_DEFINE */
 
 #endif /* GCAPS_H */

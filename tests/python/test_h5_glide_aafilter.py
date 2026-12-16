@@ -54,6 +54,15 @@ Glide .124 runs - read from a clone's object store, plus the change vendored at
 voodoo-cleanroom/patches/h5-glide-aaf/. test_the_vendored_patch_is_the_fork_branch
 pins the vendored patch to the branch wherever a clone has it. With no clone
 at all they SKIP loudly.
+
+ON THE INTEGRATION (branch retro3dfx-094g, 2026-12-16: this branch merged with
+the overlay and the asm track - tests/python/h5_glide_integration.py) the
+working tree carries every track, so: deleting the AAF's marked lines AND the
+overlay's gives back the asm track's tip 7af6bd5 (its changes are not marked
+line by line); the Makefile gains every track's objects; the markers are a
+group of the build's ONE table, gcaps.h (hwcaaf.c keeps none of its own); and
+the vendored patch is checked against the branch TIP's objects, not against
+that working tree, which is more than the branch by design.
 """
 import atexit
 import functools
@@ -65,7 +74,12 @@ import subprocess
 import tempfile
 from pathlib import Path
 
+import sys
+
 import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import h5_glide_integration as INTEG  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 CR = ROOT / "voodoo-cleanroom"
@@ -197,13 +211,25 @@ def need_clone():
                     "NOT checked")
 
 
+def integration():
+    """the tree read is the 094g integration (every Glide track merged), not this branch"""
+    return INTEG.is_integration(_root())
+
+
+def reference():
+    """the commit the marked lines are taken off against: 104fa84 on this branch,
+    the asm track's tip on the integration (its changes are not marked line by line)"""
+    return INTEG.UNMARKED_TIP if integration() else BASE
+
+
 def base(rel):
-    c = _base_clone()
+    ref = reference()
+    c = _base_clone() if ref == BASE else _live_root()
     if c is None:
-        pytest.skip(f"no clone can show {BASE} - the off path was NOT checked")
-    r = subprocess.run([GIT, "-C", str(c), "show", f"{BASE}:{rel}"], capture_output=True)
+        pytest.skip(f"no clone can show {ref} - the off path was NOT checked")
+    r = subprocess.run([GIT, "-C", str(c), "show", f"{ref}:{rel}"], capture_output=True)
     if r.returncode != 0:
-        pytest.skip(f"git cannot show {BASE}:{rel} in {c} - the off path was NOT checked")
+        pytest.skip(f"git cannot show {ref}:{rel} in {c} - the off path was NOT checked")
     return r.stdout.decode("latin-1")
 
 
@@ -261,7 +287,7 @@ def test_the_vendored_patch_is_the_fork_branch():
     touched = re.findall(r"^diff --git a/(\S+) b/", PATCH.read_text(encoding="latin-1"), re.M)
     assert touched and all(t.startswith(f"{H5}/") for t in touched), touched
     live = _live_root()
-    if live is not None:
+    if live is not None and not INTEG.is_integration(live):
         differ = [t for t in touched if (live / t).read_bytes() != (pt / t).read_bytes()]
         assert not differ, (f"the fork clone at {live} differs from base + the vendored patch in "
                             f"{differ}: regenerate voodoo-cleanroom/patches/h5-glide-aaf/ "
@@ -285,8 +311,10 @@ def test_off_is_104fa84_call_for_call(rel):
     new = now(rel)
     old = base(rel)
     lines = new.split("\n")
-    kept = [l for l in lines if MARK not in l]
-    assert "\n".join(kept) == old, f"{rel}: outside the marked lines it is not {BASE}'s file"
+    kept = "\n".join(l for l in lines if MARK not in l)
+    if integration():
+        kept = INTEG.strip_track_lines(kept)
+    assert kept == old, f"{rel}: outside the marked lines it is not {reference()}'s file"
     marked = [l for l in lines if MARK in l]
     assert marked, f"{rel}: no marked line"
     for l in marked:
@@ -306,7 +334,10 @@ def test_the_makefile_adds_two_objects():
     rel = f"{SRC}/Makefile.mingw"
     old, new = base(rel).split("\n"), now(rel).split("\n")
     added = [l for l in new if l not in old]
-    assert added == ["\tgaaf.o \\", "\t../../minihwc/hwcaaf.o \\"], added
+    # on the integration every track adds its own; these two are this branch's
+    want = INTEG.all_track_objects() if integration() else ["\tgaaf.o \\", "\t../../minihwc/hwcaaf.o \\"]
+    assert added == want, added
+    assert "\tgaaf.o \\" in added and "\t../../minihwc/hwcaaf.o \\" in added
     assert [l for l in new if l not in added] == old
 
 
@@ -498,10 +529,26 @@ def test_the_accessor_reads_and_writes_the_right_registers_of_the_right_chip():
 
 
 # ---- (f) the capability markers --------------------------------------------------------------------
+AAF_VARS = ("FX_GLIDE_AA_FILTER", "FX_GLIDE_AA_LOD_BIAS", "FX_GLIDE_AA8_ROOKS")
+
+
+def caps_text():
+    """(file, the blob's text): hwcaaf.c's own hwcAafCaps on this branch; on the
+    integration the build's ONE table, gcaps.h's r3dfx_caps_blob (its definition)"""
+    if integration():
+        rel = f"{SRC}/gcaps.h"
+        text = now(rel)
+        m = re.search(r"^const char r3dfx_caps_blob\[\]", text, re.M)
+        assert m, "gcaps.h does not define r3dfx_caps_blob"
+        return rel, text[m.start():text.index(";", m.start())]
+    rel = f"{HWC}/hwcaaf.c"
+    return rel, body_of(now(rel), "static const char hwcAafCaps[]", ";")
+
+
 def caps_blob():
-    glue = now(f"{HWC}/hwcaaf.c")
-    blob = body_of(glue, "static const char hwcAafCaps[]", ";")
-    return re.findall(r'"\\0(RETRO3DFX_[^"]*)"', blob)
+    """the header, then this branch's markers (on the integration: its group of the table)"""
+    caps = re.findall(r'"\\0(RETRO3DFX_[^"]*)"', caps_text()[1])
+    return [c for c in caps if c == "RETRO3DFX_CAPS 1" or any(f":{v}=" in c for v in AAF_VARS)]
 
 
 def test_the_caps_are_one_nul_separated_blob():
@@ -509,6 +556,17 @@ def test_the_caps_are_one_nul_separated_blob():
     caps = caps_blob()
     assert caps[0] == "RETRO3DFX_CAPS 1"
     assert len(caps) == 18, caps
+    rel, blob = caps_text()
+    allcaps = re.findall(r'"\\0(RETRO3DFX_[^"]*)"', blob)
+    assert allcaps.count("RETRO3DFX_CAPS 1") == 1 and allcaps[0] == "RETRO3DFX_CAPS 1", allcaps
+    # this branch's group is contiguous, in the order it was declared
+    first = allcaps.index(caps[1])
+    assert allcaps[first:first + 17] == caps[1:], allcaps
+    if integration():
+        # hwcaaf.c keeps no table of its own: a second "RETRO3DFX_CAPS 1" in the DLL
+        glue = now(f"{HWC}/hwcaaf.c")
+        assert "hwcAafCaps" not in code_only(glue) and '"\\0RETRO3DFX' not in glue
+        assert '#include "gcaps.h"' in glue and "r3dfx_caps_blob + 1" in code_only(glue)
     for c in caps:
         assert re.fullmatch(r"[A-Za-z0-9_.:=*+\- ]{1,96}", c), c
         if c != "RETRO3DFX_CAPS 1":
@@ -516,16 +574,18 @@ def test_the_caps_are_one_nul_separated_blob():
                                 r"FX_GLIDE_AA8_ROOKS)=[^=]+", c), c
     for var in ("FX_GLIDE_AA_FILTER", "FX_GLIDE_AA_LOD_BIAS", "FX_GLIDE_AA8_ROOKS"):
         assert sum(1 for c in caps if c.startswith(f"RETRO3DFX_DEFAULT:{var}=")) == 1, var
-    assert "__attribute__((used))" in body_of(now(f"{HWC}/hwcaaf.c"), "static const char hwcAafCaps[]", "=")
+    assert "__attribute__((used))" in blob[:blob.index("=")]
 
 
 def test_no_other_literal_starts_with_the_prefixes():
     need_clone()
+    rel, blob = caps_text()
     for path in sorted((_root() / H5).rglob("*.[ch]")):
         text = path.read_text(encoding="latin-1")
-        if path.name == "hwcaaf.c":
-            text = text.replace(body_of(text, "static const char hwcAafCaps[]", ";"), "")
-        assert not re.search(r'"RETRO3DFX_(CAP|DEFAULT:)', text), path
+        if path.name == Path(rel).name:
+            text = text.replace(blob, "")
+        # literals, not comments: gcaps.h's own comment quotes the marker 7889f81 lost
+        assert not re.search(r'"RETRO3DFX_(CAP|DEFAULT:)', code_only(text)), path
 
 
 def test_every_cap_value_is_one_its_parser_knows():

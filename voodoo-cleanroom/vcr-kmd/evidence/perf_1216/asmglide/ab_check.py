@@ -72,6 +72,7 @@ import asyncio
 import csv
 import hashlib
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -82,6 +83,23 @@ SECRET = "retro-agent-secret"
 
 DEPLOYED_C_MD5 = "0fa2da0a996f4bb8bb10dd0522aed02f"     # .124 system32\glide3x.dll, fork 104fa84, C setup
 ASM_DLL = HERE / "glide3x_h5_x86.dll"
+
+
+# The two arms are this directory's pair unless the environment names another
+# (2026-12-16: perf_1216/glide094/run_ab_094g.sh runs the same A/B on the 094g
+# integration pair - both arms carry TLS64-GUARD there): AB_C_MD5 = the C arm's
+# system32 glide3x.dll, AB_ASM_DLL = the asm arm's game-local DLL. Read at each
+# use, so one import serves both.
+def c_md5():
+    return (os.environ.get("AB_C_MD5") or DEPLOYED_C_MD5).strip().lower()
+
+
+def asm_dll():
+    return Path(os.environ["AB_ASM_DLL"]) if os.environ.get("AB_ASM_DLL") else ASM_DLL
+
+
+def c_arm_name():
+    return "the C arm's build (AB_C_MD5)" if os.environ.get("AB_C_MD5") else "the deployed C build"
 SYSTEM32_GLIDE = r"C:\WINDOWS\system32\glide3x.dll"
 MAPLOG = r"C:\RETRO_AGENT\cr\maplog.txt"                  # v56k_bench ALLOURS_MAPLOG
 SWITCH = "FX_GLIDE_NO_CPU_EXTENSIONS"
@@ -351,13 +369,13 @@ def analyze(cells, fps, md5s, asm_md5, suspect_gain=SUSPECT_GAIN, frames=None):
         name, kind = c[0], cell_kind(c)
         if fps.get(name) is None:
             problems.append(f"{name}: no fps - the cell failed")
-        want = DEPLOYED_C_MD5 if c[1].endswith(":retrogl") else asm_md5
+        want = c_md5() if c[1].endswith(":retrogl") else asm_md5
         got = md5s.get(name) or []
         if not got:
             problems.append(f"{name}: no result row with a glide3x_md5")
         elif any(m != want for m in got):
             problems.append(f"{name}: glide3x_md5 {sorted(set(got))} - expected {want} "
-                            f"({'system32, deployed C build' if want == DEPLOYED_C_MD5 else 'game-local asm build'})")
+                            f"({'system32, ' + c_arm_name() if want == c_md5() else 'game-local asm build'})")
     groups = {}
     for c in cells:
         k = cell_kind(c)
@@ -546,8 +564,8 @@ async def preflight(a):
     st = await box_state(a.box or Box(a.host), a.games)
     device0, sys32, listings, ml = st["device0"], st["sys32"], st["listings"], st["maplog"]
     problems, warnings = switch_findings(st["reads"], device0, st["agent_env"])
-    if sys32 != DEPLOYED_C_MD5:
-        problems.append(f"{SYSTEM32_GLIDE} md5 {sys32} - not the deployed C build {DEPLOYED_C_MD5}")
+    if sys32 != c_md5():
+        problems.append(f"{SYSTEM32_GLIDE} md5 {sys32} - not {c_arm_name()} {c_md5()}")
     for g in staged_glides(listings):
         problems.append(f"{GAME_DIRS[g]}\\glide3x.dll exists - the C arm of {g} would load it; delete it first")
     for g in unlisted_games(listings):
@@ -569,8 +587,8 @@ async def post(a):
     st = await box_state(a.box or Box(a.host), a.games)
     sys32, listings, ml = st["sys32"], st["listings"], st["maplog"]
     problems = []
-    if sys32 != DEPLOYED_C_MD5:
-        problems.append(f"{SYSTEM32_GLIDE} md5 {sys32} after the round - not {DEPLOYED_C_MD5}")
+    if sys32 != c_md5():
+        problems.append(f"{SYSTEM32_GLIDE} md5 {sys32} after the round - not {c_md5()}")
     for g in staged_glides(listings):
         problems.append(f"{GAME_DIRS[g]}\\glide3x.dll left behind - it replaces system32's Glide in "
                         "normal play; delete it")
@@ -590,7 +608,7 @@ def report(a):
     out = Path(a.out)
     cells = load_cells(a.cells)
     rec, fps, md5s, frames = load_round(out)
-    asm_md5 = hashlib.md5(ASM_DLL.read_bytes()).hexdigest()
+    asm_md5 = hashlib.md5(asm_dll().read_bytes()).hexdigest()
     lines, problems, suspects = analyze(cells, fps, md5s, asm_md5, frames=frames)
     if rec.get("stopped"):
         problems.insert(0, f"the round stopped: {rec['stopped']}")
@@ -628,7 +646,7 @@ def commands(a):
     print(f"# ab_check.py preflight/post send these to {a.host}:9898, in this order - all read-only")
     print(f"# (REGREAD, EXEC `set`, DIRLIST, DOWNLOAD). Refused: {SWITCH} set to a non-zero number in")
     print("# any of the first four keys or the two Environment keys, or in the agent's environment;")
-    print(f"# system32 glide3x.dll not md5 {DEPLOYED_C_MD5}; a glide3x.dll in a game directory.")
+    print(f"# system32 glide3x.dll not md5 {c_md5()}; a glide3x.dll in a game directory.")
     for _, cmd, _ in box_commands(a.games):
         print(cmd)
     return 0
