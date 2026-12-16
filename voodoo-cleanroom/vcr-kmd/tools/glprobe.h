@@ -18,8 +18,13 @@
  *      only thing that ever computed its answer;
  *   5. `make glprobe`, `python3 -m pytest tests/python/test_glprobe.py`, then
  *      `bash tools/glprobe_wine.sh`: it must PASS (or SKIP for an extension the
- *      reference lacks) on the reference GL before any box runs it. (Do not edit
- *      glprobe_wine.sh while it runs: bash reads a script as it goes.)
+ *      reference lacks) on the reference GL before any box runs it. Then
+ *      `bash tools/glprobe_mesaref.sh`: Mesa 6.2.2's swrast from our ICD's own
+ *      fork (the only reference with EXT_paletted_texture; the ICD's software
+ *      fallback). A new failure there is glprobe's bug or Mesa 6.2.2's - find
+ *      which; a Mesa one goes into the script's KNOWN table WITH its source
+ *      line. (Do not edit either script while it runs: bash reads a script as
+ *      it goes.)
  * Inside the function:
  *   - gate every extension, version and pixel-format need FIRST, with
  *     gp_need()/gp_need_either()/gp_need_core()/gp_need_bits(): an absent
