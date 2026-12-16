@@ -569,5 +569,14 @@ default, `tests/native/fxcaps_pin.h` byte-identical) and
 `--hold`/`--release`, the report's version; a fake agent, no network). 2.4.1's
 native additions: `t_a_stored_value_an_older_build_may_implement_is_not_said_to_get_the_default`,
 `t_the_aa_quality_rows_are_listed_and_written_only_with_the_aa_confirmation`,
-`t_a_games_own_glide_is_looked_for_where_its_exe_is`.
+`t_a_games_own_glide_is_looked_for_where_its_exe_is`. 2.4.2's (the review of
+2.4.1): native `t_an_icd_that_does_not_read_the_row_does_not_implement_its_values`,
+`t_maximum_speed_says_it_forces_fxt1_compression`;
+`tests/python/test_3dfxctl_panel.py::test_the_committed_exe_carries_the_2_4_2_fixes`,
+`::test_the_aa_confirmation_names_the_quality_settings_and_speed_says_force`;
+`tests/python/test_push_3dfxctl.py::test_a_publish_that_cannot_be_read_back_is_never_reported_as_published`;
+the bench side in `tests/python/test_v56k_aa_round.py` (the cells' Glide-key
+switches reach the shots, a disagreement stops the round before its reboot,
+NOT APPLIED reaches round.json, the shots and the repro say the blanks) and
+`tests/python/test_v56k_bench.py::test_the_per_user_glide_key_glide_reads_is_recorded_and_said`.
 Evidence from the QEMU test bed: `evidence/`.
