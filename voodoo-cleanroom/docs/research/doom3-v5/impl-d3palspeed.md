@@ -157,19 +157,32 @@ gain the same way, which is the only thing that changes outside the palette path
 
 Box and method as round 6 (`vcr-kmd/evidence/perf_1215/doom3_093/README.md`): cfg 5 (4 chips no AA),
 our whole stack (vcr-kmd, our h5 Glide `0fa2da0a`), stock `DOOM3.exe` 1.3, `timedemo demo1 usecache`,
-Low spec, 32-bit, vsync off, one clean safe-reboot. Ready to run (I did not run it - no hardware
-here): `vcr-kmd/evidence/perf_1216/d3palspeed/` (`run_d3pal.sh`, `cells_d3pal.json`,
-`cells_d3pal_r10ref.json`, the DLL). **Before the round, add `"RETROGL_DOT3PAL": ""` to
-`v56k_bench.py`'s `ICD_ENV_PINS`** (I did not edit the bench tooling), so a panel value cannot leak
-into an arm.
+Low spec, 32-bit, vsync off, one clean safe-reboot. Ready to run (not run - no hardware here):
+`vcr-kmd/evidence/perf_1216/d3palspeed/` (`run_d3pal.sh`, `cells_d3pal.json`,
+`cells_d3pal_r10ref.json`, the DLL). It follows the order of the lead's own `run_r10.sh` and
+`tnlreuse/run.sh`: rounds first, captures after, the release put back last. Three traps it handles
+(the first version of this plan had all three):
+
+- **Round B must be allowed to downgrade.** Round A leaves 0.1.94 as `system32\retroicd.dll`, and
+  `v56k_bench.py` `guard_icd_downgrade` refuses to stage the older r10 (0.1.93) over it unless
+  `V56K_ALLOW_ICD_DOWNGRADE=1` - the script sets it for round B only.
+- **Every bump arm names its value** (`--env RETROGL_DOT3PAL=fast` / `0` / `nodl`): the bench's
+  `ICD_ENV_PINS` does not carry `RETROGL_DOT3PAL`, so an unset arm would inherit whatever the agent's
+  environment holds. `fast` and unset are the same mode (`fxd3p_mode`, tested).
+- **The ICD's totals are not in the rounds.** The bench deletes `C:\retrogl.log` before every cell
+  (`stage_icd`) and keeps no copy; the captures (`d3shots_093.py`) download it after each run, so the
+  `d3pal totals:` of the `fast`, `0` and `nodl` arms come from `shots/d3pal_*_retrogl.log`, split per
+  DOOM 3 process by `perf_1215/doom3_093/split_retrogl.py` (it now keeps the `d3pal totals:` line).
+  The captures put back the copy `d3shots_093.py` keeps beside itself (in the main tree an old 0.1.93
+  r4), so the script ends by staging r10 (`def82204`) as the system ICD and reading it back.
 
 Round A, this ICD, one clean boot:
 
-| cell | res | args | expect |
+| cell | res | args (all `--max-run 1800`) | expect |
 |---|---|---|---|
-| `d3_warm` | 640x480 | `--env RETROGL_DOT3=skip` | warm-up |
+| `d3_warm` | 640x480 | `--cvar image_useNormalCompression=1 --env RETROGL_DOT3PAL=fast` | warm-up |
 | `d3_bump_640_ref` | 640x480 | `--cvar image_useNormalCompression=1 --env RETROGL_DOT3PAL=0` | r10's 11.6 + the per-vertex gain |
-| `d3_bump_640_fast` | 640x480 | `--cvar image_useNormalCompression=1` | **> ref, ~+2 %** |
+| `d3_bump_640_fast` | 640x480 | `--cvar image_useNormalCompression=1 --env RETROGL_DOT3PAL=fast` | **> ref, ~+2 %** |
 | `d3_bump_640_nodl` | 640x480 | `--cvar image_useNormalCompression=1 --env RETROGL_DOT3PAL=nodl` | the remaining downloads' cost (upper bound of what quantising could win) |
 | `d3_bump_640_ref2` | 640x480 | as `_ref` | within 0.1 of `_ref` (drift check) |
 | `d3_bump_640_fast2` | 640x480 | as `_fast` | within 0.1 of `_fast` |
@@ -177,30 +190,44 @@ Round A, this ICD, one clean boot:
 | `d3_bump_1024_ref` | 1024x768 | as `_ref` | r10's 9.4 + |
 | `d3_bump_1024_fast` | 1024x768 | as `_fast` | > ref |
 
-Round B, the r10 ICD (`def82204`), the same boot (`--no-reboot`): `d3_r10_bump_640`,
-`d3_r10_default_640` - the per-vertex loop's own gain is round A's `ref`/`default` against these.
+Round B, the r10 ICD (`def82204`), the same boot (`--no-reboot`, `V56K_ALLOW_ICD_DOWNGRADE=1`):
+`d3_r10_warm`, `d3_r10_bump_640`, `d3_r10_default_640` - the per-vertex loop's own gain is round A's
+`ref`/`default` against these.
+
+Then the matched-frame captures (frames 300/900/1500) of `fast`, `0` and `nodl`, moved into
+`d3palspeed/shots/`, and r10 back as the system ICD.
 
 What to look at:
 
 1. **fps**: `fast` above `ref` in both pairs (A-B-A-B) and at 1024x768; `ref` and `default` at or
    above round B's r10 numbers.
-2. **`C:\retrogl.log`** (`DOWNLOAD C:\retrogl.log`; `split_retrogl.py` splits it per DOOM 3 process -
-   add `d3pal totals:` to its `keep` regex): per process `doom3: RETROGL_DOT3PAL=...` names the arm.
-   In `fast`: `D source palette(s) decoded` a handful; `S built but not sent` and the `N of them a
-   flat palette` keeps are what the new keys saved; `P sent` below `ref`'s downloads by about those
-   two. In `ref`: `B built` = `P sent`. Both: `0 with one constant light vector`, and `doom3 totals`
-   still `0 kept the last palette`.
+2. **The ICD's totals** (`shots/d3pal_totals.txt`, written by the script; the last three DOOM 3
+   blocks are the `fast`, `0` and `nodl` captures): each block's `doom3: RETROGL_DOT3PAL=...` names
+   the arm. In `fast`: `D source palette(s) decoded` a handful; `S built but not sent` and the
+   `N of them a flat palette` keeps are what the new keys saved; `P sent` below `0`'s downloads by
+   about those two. In `0`: `B built` = `P sent`. Both: `0 with one constant light vector`, and
+   `doom3 totals` still `0 kept the last palette`.
 3. **`caps:`** spans two lines and ends with `RETROGL_DEFAULT:RETROGL_DOT3PAL=fast`.
-4. **The picture**: matched-frame captures (`d3shots_093.py`) `fast`, `0` and `nodl` at frames
-   300/900/1500. `fast` and `0` must match each other and round 6's `r10_bump_*` (by eye: the demo
-   drifts a few frames between runs), the hand and weapon lit; `nodl` visibly WRONG (stale bump
-   shading) - proof the switch reaches the driver.
+4. **The picture**: `fast` and `0` must match each other and round 6's `r10_bump_*` (by eye: the
+   demo drifts a few frames between runs; `compare_shots.py`), the hand and weapon lit; `nodl`
+   visibly WRONG (stale bump shading) - proof the switch reaches the driver.
 
 **What proves it worked**: `fast` > `ref` at 640x480 (both pairs) and 1024x768, fewer `P sent` than
-`ref` with the flat-keep and 6-bit counts accounting for the difference, captures indistinguishable
-from `ref`, and round A's `ref`/`default` not below round B's r10. If `fast` = `ref` within noise, the
+`0` with the flat-keep and 6-bit counts accounting for the difference, captures indistinguishable
+from `0`, and round A's `ref`/`default` not below round B's r10. If `fast` = `ref` within noise, the
 palette build was never the bottleneck the estimate says and `nodl` shows how much of the remaining
 gap is the downloads.
+
+**Landing beside the other 0.1.94 tracks** (fork branches on the same `26d6ee5`; checked with
+`git merge-tree`): `retro3dfx-094-reuse` (`6caafb4`) conflicts in `fxsetup.c` - both fixed the
+per-vertex scratch's grow; keep this branch's `fxd3p_col_grow` (the old block stays live on a failed
+allocation, where `6caafb4`'s fix drops it), and its `test_icd_audit_reuse_source.py`
+`test_the_dot3_per_vertex_array_keeps_no_freed_pointer` (which looks for `_mesa_realloc(fxd3_col_data`)
+must then accept `fxd3p_col_grow` - this track's `test_the_scratch_grows_without_a_realloc` and the
+native `the_scratch_never_keeps_a_freed_block` cover the same finding; `fxcaps.h` and the two
+`fxapi.c` log blocks - keep both sides; and the caps-log loop, which both fixed - either. With
+`retro3dfx-094-cube` (`6639574`) only `fxapi.c` conflicts: keep the cube branch's longer
+`doom3 totals` argument list and add this branch's `d3pal totals` block after it.
 
 ## Files
 
