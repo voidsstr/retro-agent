@@ -1071,6 +1071,134 @@ CTL_FN const ctl_choice *ctl_choice_for(const ctl_row *r, const char *value)
     return NULL;
 }
 
+/* "voodoo-cleanroom 0.1.86" -> "0.1.86"; anything else as it is */
+CTL_FN const char *ctl_short_ver(const char *v)
+{
+    if (!v)
+        return "";
+    return strncmp(v, "voodoo-cleanroom ", 17) == 0 ? v + 17 : v;
+}
+
+/* append s to out (cap bytes, always NUL-terminated; what does not fit is cut) */
+CTL_FN void ctl_note_cat(char *out, unsigned cap, const char *s)
+{
+    unsigned n = (unsigned)strlen(out);
+    while (s && *s && n + 1 < cap)
+        out[n++] = *s++;
+    out[n] = 0;
+}
+
+/* append a non-negative number in decimal */
+CTL_FN void ctl_note_num(char *out, unsigned cap, int v)
+{
+    char b[12];
+    int k = (int)sizeof b - 1;
+    b[k] = 0;
+    if (v < 0)
+        v = 0;
+    do {
+        b[--k] = (char)('0' + v % 10);
+        v /= 10;
+    } while (v && k > 0);
+    ctl_note_cat(out, cap, b + k);
+}
+
+/* levels of ctl_gated_note: nothing to say / said in grey / said in orange */
+enum { CTL_NOTE_NONE, CTL_NOTE_INFO, CTL_NOTE_WARN };
+
+/* 2.4.1 (review of 2.4.0). The row note for a STORED gated value - choice c,
+ * judged against the images of its reader (img_caps[k] as for ctl_choice_state;
+ * name[k] / ver[k] say which image), with `what` the reader's word ("OpenGL
+ * driver", "Glide"). The images that lack c are said in two lists, because only
+ * one of them is known to ignore it:
+ *   CTL_LACK_NOT      the image lists its values and c is not one: "<images> does
+ *                     not implement it: a game that loads it gets the default
+ *                     instead."                                       -> WARN
+ *   CTL_LACK_UNLISTED the image lists no values at all (an older build - ICD
+ *                     0.1.92 implements force and declares nothing): "<images>
+ *                     declares no values (an older build): whether a game that
+ *                     loads it honours "<value>" cannot be told."    -> INFO
+ * 2.4.0's gated_notes ended EVERY list with "gets the default instead", so a
+ * stored Force beside a game-local 0.1.92 read as a fault in orange - the audit's
+ * finding 2, back in the row note and /report; the combo label and Apply's
+ * [WARN] had it right. No image read at all: "nothing shows it is implemented"
+ * (WARN, as 2.4.0). At most three images per list, then "and N more". Writes
+ * the note into out (cap bytes, "" when there is nothing to say) and returns
+ * its level. */
+CTL_FN int ctl_gated_note(char *out, unsigned cap, const ctl_choice *c, int nimg,
+                          const char *const *img_caps, const char *const *name,
+                          const char *const *ver, const char *what)
+{
+    unsigned char lack[64];
+    int k, kind, read = 0, cnt[3] = { 0, 0, 0 }, level = CTL_NOTE_NONE;
+    if (!out || cap < 1)
+        return CTL_NOTE_NONE;
+    out[0] = 0;
+    if (!c || !c->cap || !c->value)
+        return CTL_NOTE_NONE;
+    if (nimg > (int)sizeof lack)
+        nimg = (int)sizeof lack;
+    ctl_choice_lacking(c, nimg, img_caps, lack);
+    for (k = 0; k < nimg; k++) {
+        if (img_caps && img_caps[k])
+            read++;
+        cnt[lack[k] < 3 ? lack[k] : 0]++;
+    }
+    if (!read) {
+        ctl_note_cat(out, cap, "\"");
+        ctl_note_cat(out, cap, c->value);
+        ctl_note_cat(out, cap, "\" is set, but no ");
+        ctl_note_cat(out, cap, what ? what : "driver");
+        ctl_note_cat(out, cap, " could be read, so nothing shows it is implemented. ");
+        return CTL_NOTE_WARN;
+    }
+    if (!cnt[CTL_LACK_NOT] && !cnt[CTL_LACK_UNLISTED])
+        return CTL_NOTE_NONE;
+    ctl_note_cat(out, cap, "\"");
+    ctl_note_cat(out, cap, c->value);
+    ctl_note_cat(out, cap, "\" is set. ");
+    for (kind = CTL_LACK_NOT; kind <= CTL_LACK_UNLISTED; kind++) {
+        int shown = 0, many = cnt[kind] > 1;
+        if (!cnt[kind])
+            continue;
+        for (k = 0; k < nimg; k++) {
+            if (lack[k] != kind)
+                continue;
+            if (shown < 3) {
+                if (shown)
+                    ctl_note_cat(out, cap, ", ");
+                ctl_note_cat(out, cap, name && name[k] ? name[k] : "an image");
+                ctl_note_cat(out, cap, " (");
+                ctl_note_cat(out, cap, ctl_short_ver(ver ? ver[k] : NULL));
+                ctl_note_cat(out, cap, ")");
+            }
+            shown++;
+        }
+        if (shown > 3) {
+            ctl_note_cat(out, cap, " and ");
+            ctl_note_num(out, cap, shown - 3);
+            ctl_note_cat(out, cap, " more");
+        }
+        if (kind == CTL_LACK_NOT) {
+            ctl_note_cat(out, cap, many ? " do not implement it: a game that loads one of them "
+                                          "gets the default instead. "
+                                        : " does not implement it: a game that loads it gets "
+                                          "the default instead. ");
+            level = CTL_NOTE_WARN;
+        } else {
+            ctl_note_cat(out, cap, many ? " declare no values (older builds): whether a game "
+                                          "that loads one of them honours \""
+                                        : " declares no values (an older build): whether a "
+                                          "game that loads it honours \"");
+            ctl_note_cat(out, cap, c->value);
+            ctl_note_cat(out, cap, "\" cannot be told. ");
+            if (level < CTL_NOTE_INFO)
+                level = CTL_NOTE_INFO;
+        }
+    }
+    return level;
+}
+
 /* ---- the SLI / anti-aliasing configurations -----------------------------------------
  * SSTH3_SLI_AA_CONFIGURATION as our Glide maps it (h5sliaa.h h5SliAaConfigEnv):
  *   0 single chip  1 single chip + 2x AA  2/5 SLI  3/6 2x AA  4/7 4x AA  8 8x AA

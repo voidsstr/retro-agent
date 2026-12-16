@@ -1213,6 +1213,103 @@ TEST(t_glide_values_are_gated_on_the_glide_image)
     CHECK_EQ_I(ctl_choice_state(ctl_choice_for(tc, "force"), 1, a), CTL_CS_UNKNOWN);
 }
 
+/* Review of 2.4.0 (3dfxctl.c gated_notes, now ctl_gated_note): the row note ended
+ * EVERY list of images lacking a stored value with "a game that loads it gets the
+ * default instead" - also for an image that declares no values at all, which the
+ * combo label and Apply's [WARN] rightly call "cannot be told". The review's case,
+ * reproduced with the real 2.4.0 exe under Wine: system ICD r10 + a game-local
+ * C:\Games\Quake2\retrogl.dll 0.1.92 + RETROGL_TEXCOMPRESS=force printed "... (0.1.92)
+ * declares no values - an older build, so it cannot be told: a game that loads it
+ * gets the default instead." in orange - and 0.1.92 implements force (+9 to +35 %
+ * measured on that build). */
+TEST(t_a_stored_value_an_older_build_may_implement_is_not_said_to_get_the_default)
+{
+    char c92[CTL_CAPS_MAX], c93[CTL_CAPS_MAX], hdr[CTL_CAPS_MAX], g104[CTL_CAPS_MAX];
+    char note[700], tiny[24];
+    const ctl_choice *force = ctl_choice_for(ctl_row_by_id(CTL_ID_GL_TEXCOMPRESS), "force");
+    const ctl_choice *qx = ctl_choice_for(ctl_row_by_id(CTL_ID_AA_FILTER), "qx_sharp");
+    const char *a[6], *nm[6], *vr[6];
+    ctl_caps_collect(img_0192, sizeof img_0192 - 1, c92, sizeof c92);
+    ctl_caps_collect(img_0193, sizeof img_0193 - 1, c93, sizeof c93);
+    ctl_caps_collect(img_hdronly, sizeof img_hdronly - 1, hdr, sizeof hdr);
+    ctl_caps_collect(img_g104, sizeof img_g104 - 1, g104, sizeof g104);
+    a[0] = c93; nm[0] = "C:\\WINDOWS\\system32\\retroicd.dll"; vr[0] = "voodoo-cleanroom 0.1.93";
+    a[1] = c92; nm[1] = "C:\\Games\\Quake2\\retrogl.dll";       vr[1] = "voodoo-cleanroom 0.1.92";
+    /* the review's pair: said, in grey - never "gets the default" */
+    CHECK_EQ_I(ctl_gated_note(note, sizeof note, force, 2, a, nm, vr, "OpenGL driver"),
+               CTL_NOTE_INFO);
+    CHECK(strcmp(note, "\"force\" is set. C:\\Games\\Quake2\\retrogl.dll (0.1.92) declares no "
+                       "values (an older build): whether a game that loads it honours "
+                       "\"force\" cannot be told. ") == 0, "the 0.1.92 note");
+    CHECK(!strstr(note, "gets the default"), "an unlisted build said to get the default");
+    /* a build that LISTS its values and lacks Force: that one is known - orange */
+    vr[1] = "voodoo-cleanroom 0.1.95";
+    a[1] = hdr;
+    CHECK_EQ_I(ctl_gated_note(note, sizeof note, force, 2, a, nm, vr, "OpenGL driver"),
+               CTL_NOTE_WARN);
+    CHECK(strcmp(note, "\"force\" is set. C:\\Games\\Quake2\\retrogl.dll (0.1.95) does not "
+                       "implement it: a game that loads it gets the default instead. ") == 0,
+          "the listing build's note");
+    /* both kinds at once: each list says its own, NOT first */
+    a[2] = c92; nm[2] = "C:\\Games\\Quake3\\retrogl.dll"; vr[2] = "voodoo-cleanroom 0.1.92";
+    CHECK_EQ_I(ctl_gated_note(note, sizeof note, force, 3, a, nm, vr, "OpenGL driver"),
+               CTL_NOTE_WARN);
+    CHECK(strcmp(note, "\"force\" is set. C:\\Games\\Quake2\\retrogl.dll (0.1.95) does not "
+                       "implement it: a game that loads it gets the default instead. "
+                       "C:\\Games\\Quake3\\retrogl.dll (0.1.92) declares no values (an older "
+                       "build): whether a game that loads it honours \"force\" cannot be told. ")
+          == 0, "both kinds");
+    /* several of one kind: plural, three named, the rest counted; an unread image
+     * (NULL) is neither named nor counted */
+    a[0] = c92; nm[0] = "A"; vr[0] = "voodoo-cleanroom 0.1.89";
+    a[1] = c92; nm[1] = "B"; vr[1] = "voodoo-cleanroom 0.1.90";
+    a[2] = NULL; nm[2] = "UNREAD"; vr[2] = "?";
+    a[3] = c92; nm[3] = "C"; vr[3] = "voodoo-cleanroom 0.1.91";
+    a[4] = c92; nm[4] = "D"; vr[4] = "voodoo-cleanroom 0.1.92";
+    a[5] = c93; nm[5] = "E"; vr[5] = "voodoo-cleanroom 0.1.93";
+    CHECK_EQ_I(ctl_gated_note(note, sizeof note, force, 6, a, nm, vr, "OpenGL driver"),
+               CTL_NOTE_INFO);
+    CHECK(strcmp(note, "\"force\" is set. A (0.1.89), B (0.1.90), C (0.1.91) and 1 more declare "
+                       "no values (older builds): whether a game that loads one of them honours "
+                       "\"force\" cannot be told. ") == 0, "plural, counted");
+    a[0] = a[1] = a[3] = a[4] = hdr;
+    CHECK_EQ_I(ctl_gated_note(note, sizeof note, force, 6, a, nm, vr, "OpenGL driver"),
+               CTL_NOTE_WARN);
+    CHECK(strstr(note, "and 1 more do not implement it: a game that loads one of them gets the "
+                       "default instead. ") != NULL, "plural NOT");
+    /* every read image declares it: nothing to say */
+    a[0] = c93;
+    CHECK_EQ_I(ctl_gated_note(note, sizeof note, force, 1, a, nm, vr, "OpenGL driver"),
+               CTL_NOTE_NONE);
+    CHECK(note[0] == 0, "a note where nothing lacks it");
+    /* nothing read at all (no image, or every one unreadable): orange, as 2.4.0 */
+    CHECK_EQ_I(ctl_gated_note(note, sizeof note, force, 0, NULL, NULL, NULL, "OpenGL driver"),
+               CTL_NOTE_WARN);
+    CHECK(strcmp(note, "\"force\" is set, but no OpenGL driver could be read, so nothing shows "
+                       "it is implemented. ") == 0, "nothing read");
+    a[0] = NULL;
+    CHECK_EQ_I(ctl_gated_note(note, sizeof note, force, 1, a, nm, vr, "OpenGL driver"),
+               CTL_NOTE_WARN);
+    /* the Glide images: the deployed 104fa84 (ours, no list) cannot be judged */
+    a[0] = g104; nm[0] = "C:\\WINDOWS\\system32\\glide3x.dll"; vr[0] = "our h5 Glide";
+    CHECK_EQ_I(ctl_gated_note(note, sizeof note, qx, 1, a, nm, vr, "Glide"), CTL_NOTE_INFO);
+    CHECK(strstr(note, "glide3x.dll (our h5 Glide) declares no values") != NULL &&
+          !strstr(note, "gets the default"), "the Glide image without a list");
+    /* an ungated or default choice, or no choice: nothing */
+    CHECK_EQ_I(ctl_gated_note(note, sizeof note, ctl_choice_for(ctl_row_by_id(
+                   CTL_ID_GL_TEXCOMPRESS), "0"), 1, a, nm, vr, "x"), CTL_NOTE_NONE);
+    CHECK_EQ_I(ctl_gated_note(note, sizeof note, NULL, 1, a, nm, vr, "x"), CTL_NOTE_NONE);
+    /* a small buffer is cut and terminated, never overrun */
+    memset(tiny, 'Z', sizeof tiny);
+    a[0] = c92;
+    CHECK_EQ_I(ctl_gated_note(tiny, 16, force, 1, a, nm, vr, "OpenGL driver"), CTL_NOTE_INFO);
+    CHECK(strlen(tiny) == 15 && tiny[16] == 'Z', "the note overran its buffer");
+    /* the version shortened as the panel prints it */
+    CHECK(strcmp(ctl_short_ver("voodoo-cleanroom 0.1.86"), "0.1.86") == 0 &&
+          strcmp(ctl_short_ver("not ours"), "not ours") == 0 && ctl_short_ver(NULL)[0] == 0,
+          "ctl_short_ver");
+}
+
 /* Audit finding (2.3.0 ctl_logic.h, the Real 16-bit colour row): its label and
  * help said "a real 16-bit buffer on a 16-bit desktop", but fxcolor16.h follows the
  * display mode the GAME runs in, and only through the ICD's own
@@ -1358,6 +1455,7 @@ MUNIT_MAIN("3dfxctl logic (the 3dfx Control Panel's decisions, true source)",
     RUN(t_capability_markers_offer_a_value_only_where_an_icd_declares_it);
     RUN(t_an_image_without_a_capability_list_is_unknown_not_not_implemented);
     RUN(t_the_images_that_lack_a_value_are_named_with_what_can_be_said);
+    RUN(t_a_stored_value_an_older_build_may_implement_is_not_said_to_get_the_default);
     RUN(t_maximum_speed_forces_fxt1_only_where_an_icd_offers_it);
     RUN(t_the_caps_list_takes_the_real_table_twice_and_an_overflow_keeps_what_fit);
     RUN(t_a_marker_right_after_binary_data_is_collected);

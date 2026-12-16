@@ -733,10 +733,10 @@ static const char *preset_gate(const ctl_row *r, const char *v)
     return ctl_preset_offered(r, v, n, caps);
 }
 
-/* "voodoo-cleanroom 0.1.86" -> "0.1.86" */
+/* "voodoo-cleanroom 0.1.86" -> "0.1.86" (ctl_short_ver) */
 static const char *icd_short_ver(const char *v)
 {
-    return strncmp(v, "voodoo-cleanroom ", 17) == 0 ? v + 17 : v;
+    return ctl_short_ver(v);
 }
 
 /* The game-local copies of our ICD that IGNORE row r (ignoring = 1) or read it
@@ -1093,10 +1093,12 @@ static void row_scan_elsewhere(ROWSTATE *s)
 /* 2.4.0 (audit finding: 2.3.0's capability verdicts reached neither the row nor
  * /report - a stored Force that a game-local 0.1.89 copy ignores carried no note).
  * What the installed images of the row's reader say about its gated values:
- *  1. a STORED gated value that an image lacks: which images, and what can be said
- *     of each - "does not implement it" (a build that lists its values) or "declares
- *     no values" (an older build: cannot be told); a game that loads one of those
- *     gets the default (warning level);
+ *  1. a STORED gated value that an image lacks (ctl_gated_note, 2.4.1): the images
+ *     that list their values and lack it "do not implement it" - a game that loads
+ *     one gets the default (warning level); the images that list no values at all
+ *     (an older build) cannot be judged - "whether a game that loads it honours it
+ *     cannot be told" (info: 2.4.0 said "gets the default" of those too, of ICD
+ *     0.1.92, which implements force); no image read at all (warning);
  *  2. the gated values NOT listed here (fail-closed), and why (info);
  *  3. an image whose capability list overflowed the panel's (warning).
  * The /report settings line prints the note, so the agent sees it too. */
@@ -1105,9 +1107,8 @@ static void gated_notes(ROWSTATE *s)
     const ctl_row *r = s->row;
     const ctl_choice *c;
     const char *caps[MAXIMG], *name[MAXIMG], *ver[MAXIMG];
-    unsigned char lack[MAXIMG];
     char lst[700];
-    int rd = CTL_RD_NONE, n, k, shown, unoff = 0;
+    int rd = CTL_RD_NONE, n, unoff = 0;
     if (r->lanes != CTL_LANE_VCR || !r->choices)
         return;
     for (c = r->choices; c->label; c++)
@@ -1119,30 +1120,11 @@ static void gated_notes(ROWSTATE *s)
         return;                         /* no gated value: judged by its name, as before */
     n = reader_images(rd, caps, name, ver, MAXIMG);
     if (s->present && (c = ctl_choice_for(r, s->cur)) != NULL && c->cap) {
-        lst[0] = 0;
-        ctl_choice_lacking(c, n, caps, lack);
-        for (k = shown = 0; k < n; k++) {
-            if (lack[k] == CTL_LACK_NO)
-                continue;
-            if (shown < 3)
-                scat(lst, sizeof lst, "%s%s (%s) %s", shown ? "; " : "", name[k],
-                     icd_short_ver(ver[k]), lack[k] == CTL_LACK_NOT ? "does not implement it"
-                     : "declares no values - an older build, so it cannot be told");
-            shown++;
-        }
-        if (shown > 3)
-            scat(lst, sizeof lst, "; and %d more", shown - 3);
-        if (shown) {
-            scat(s->note, sizeof s->note, "\"%s\" is set, but %s: a game that loads it gets the "
-                 "default instead. ", s->cur, lst);
-            if (s->note_level < 1)
-                s->note_level = 1;
-        } else if (ctl_choice_state(c, n, caps) == CTL_CS_UNKNOWN) {
-            scat(s->note, sizeof s->note, "\"%s\" is set, but no %s could be read, so nothing "
-                 "shows it is implemented. ", s->cur, reader_what(rd));
-            if (s->note_level < 1)
-                s->note_level = 1;
-        }
+        int lv = ctl_gated_note(lst, sizeof lst, c, n, caps, name, ver, reader_what(rd));
+        if (lv != CTL_NOTE_NONE)
+            scat(s->note, sizeof s->note, "%s", lst);
+        if (lv == CTL_NOTE_WARN && s->note_level < 1)
+            s->note_level = 1;
     }
     lst[0] = 0;
     for (c = r->choices; c->label; c++) {

@@ -708,12 +708,20 @@ def test_a_gated_values_verdict_reaches_the_row_before_the_override_scan():
         "the verdict is not noted on every row, before the override scan"
     g = _body("gated_notes", strings=False)
     # a STORED gated value only - and every image of ITS reader that lacks it is named
-    # with what can be said of it
+    # with what can be said of it (ctl_gated_note, pinned natively:
+    # t_a_stored_value_an_older_build_may_implement_is_not_said_to_get_the_default)
     stored = g.index("if (s->present && (c = ctl_choice_for(r, s->cur)) != NULL && c->cap) {")
-    assert g.index("ctl_choice_lacking(c, n, caps, lack);", stored) > stored
+    call = "ctl_gated_note(lst, sizeof lst, c, n, caps, name, ver, reader_what(rd));"
+    assert g.index(call, stored) > stored
     assert "n = reader_images(rd, caps, name, ver, MAXIMG);" in g
-    assert '"does not implement it"' in g and "declares no values - an older build" in g
-    assert g.count("s->note_level = 1;") >= 3            # lacking, unread, overflow: warnings
+    # review of 2.4.0: an image that declares no values is "cannot be told" - grey; only
+    # the note's own WARN level (an image that lists its values and lacks this one, or
+    # none read) turns the row orange. 2.4.0 composed the note here and ended every
+    # list with "gets the default instead", the declares-nothing one included.
+    assert re.search(r"if \(lv == CTL_NOTE_WARN && s->note_level < 1\)\s*s->note_level = 1;", g)
+    assert "gets the default" not in g and "declares no values" not in g, \
+        "gated_notes composes the stored-value note itself again - it is ctl_gated_note's"
+    assert g.count("s->note_level = 1;") == 2            # the note's WARN, the overflow
     assert "reader_overflowed(rd)" in g
 
 
