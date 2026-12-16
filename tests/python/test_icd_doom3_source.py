@@ -34,6 +34,10 @@ PIN = NATIVE / "fxdoom3_pin.h"
 PARSERS = {"RETROGL_EMULATE": "fxem_mode", "RETROGL_DOT3": "fxd3_mode",
            "RETROGL_CUBEMAP": "fxcm_mode", "RETROGL_STENCIL2S": "fxdm_onoff",
            "RETROGL_ZBIAS": "fxdm_onoff", "RETROGL_TNL_COMPACT": "fxdm_onoff"}
+# [0.1.94] switches read in fxDoom3ReadSwitches whose parser lives in another
+# header: variable -> (that header, relative to the glide dir; the parser; the
+# word matcher it calls)
+OTHER_PARSERS = {"RETROGL_TNL_REUSE": ("../../tnl/t_reuse.h", "tnlr_mode", "tnlr_word")}
 
 
 def _glide_dir():
@@ -93,7 +97,7 @@ def test_the_pin_is_the_fork_header_byte_for_byte():
 def test_every_switch_is_read_by_getenv_once_with_the_others():
     setup = _read("fxsetup.c")
     body = _func_body(setup, "fxDoom3ReadSwitches")
-    for var in list(PARSERS) + ["RETROGL_AA_LOD_BIAS"]:
+    for var in list(PARSERS) + ["RETROGL_AA_LOD_BIAS"] + list(OTHER_PARSERS):
         assert re.search(r'\bgetenv\s*\(\s*"%s"\s*\)' % var, body), var
     # read once, inside the first board open, before the extension list
     reset = _func_body(setup, "fxSetupShadowReset")
@@ -122,6 +126,12 @@ def test_every_capability_marker_is_a_value_its_parser_knows():
             if val not in ("auto", "0", "*"):
                 assert -2.0 <= float(val) <= 0.0, m
             continue
+        if var in OTHER_PARSERS:
+            hdr, fn, word = OTHER_PARSERS[var]
+            body = _func_body((_glide_dir() / hdr).read_text(errors="replace"), fn)
+            words = set(re.findall(r'%s\(e, "([^"]*)"\)' % word, body))
+            assert val in words, f"{m}: '{val}' is not a word {fn} reads"
+            continue
         if var not in PARSERS:
             continue
         body = _func_body(d3, PARSERS[var])
@@ -131,7 +141,7 @@ def test_every_capability_marker_is_a_value_its_parser_knows():
         else:
             words = set(re.findall(r'fxdm_word\(e, "([^"]*)"\)', body))
         assert val in words, f"{m}: '{val}' is not a word {PARSERS[var]} reads"
-    for var in list(PARSERS) + ["RETROGL_AA_LOD_BIAS"]:
+    for var in list(PARSERS) + ["RETROGL_AA_LOD_BIAS"] + list(OTHER_PARSERS):
         kinds = seen.get(var, set())
         assert any(k == "RETROGL_DEFAULT" for k, _ in kinds), f"{var}: no default marker"
         assert sum(1 for k, _ in kinds if k == "RETROGL_CAP") >= 2, f"{var}: fewer than 2 choices"
