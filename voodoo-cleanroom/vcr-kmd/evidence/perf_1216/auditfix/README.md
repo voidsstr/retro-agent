@@ -22,6 +22,21 @@ Findings: `docs/research/doom3-v5/audit-0.1.93.md` (and the workflow's `wf2/audi
   front's saved values), and the fixed pop with 0.1.93's stencil hooks leaves the card on the old
   front state.
 - `tests/python/test_icd_doom3_source.py`: the call sites; every new check fails on 0.1.93 r10.
+- **The BUILT DLL under Wine** (`wine_5f79101d/`, `bash voodoo-cleanroom/tools/auditfix_wine.sh
+  <this dll> <outdir> <r10 dll>`): `tools/auditfix_probe.c` sets the audit's states through the ICD
+  over an event-recording fake glide3x (`tools/glide3evt_gen.py`: a Voodoo5 with no hardware, logging
+  the bias, stencil op and write mask of every draw and every combine call). This build: triangles
+  drawn with the bias -600 and lines/points with none (S1); in a two-sided split lines and points +1
+  each with culling off and under `glCullFace(GL_FRONT)`, triangles as before (S2/S3); the stencil pop
+  restores both faces, the active face and the enable, the enable group too (S4, GL queries);
+  SUBTRACT with a ONE_MINUS Arg1 programs `(1-A)+(1-B)` inverted, ADD_SIGNED of two ONE_MINUS operands
+  scaled goes to software and is counted (S5); the DOT3 gate drops REPLACE and RGB-writing states and
+  counts a grey primary colour (S6); a 16-bit context Glide reports at 32 bpp takes no chip bias, says
+  so and counts it, and the 16-bit control takes it (S7); `caps:` one line of 38 markers;
+  `FX_LOD_BIAS=0` reported as not winning. **The 0.1.93 r10 DLL (`def82204`) fails every one of those
+  defect checks**: lines/points biased -600, lines +0 / -1 each, the back face holding the front's
+  saved state, `(X, -B)` for the SUBTRACT, the ADD_SIGNED drawn on the card, the DOT3 states drawn,
+  31 caps markers, "FX_LOD_BIAS is set and wins", the promoted context biased -600 (`results.txt`).
 
 ## On `.124` (the lead runs it; nothing here has been on hardware)
 

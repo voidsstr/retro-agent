@@ -1,0 +1,25 @@
+ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.94] | Mesa Glide v0.62 Voodoo5 (tm) | 32-bit | event recorder
+EXT stencil_two_side=1 dot3+cube=1
+STEP S1 a constant fill offset over triangles, lines, points
+STEP S1 end
+STEP S2 two-sided, culling off
+STEP S2 end
+STEP S3 two-sided, GL_FRONT culled
+STEP S3 end
+STEP S4 glPopAttrib
+CHECK ok   S4 GL_STENCIL_BUFFER_BIT pop restores the two-side enable - two-side 1
+CHECK ok   S4 GL_STENCIL_BUFFER_BIT pop restores the BACK face - func 0x200 ref 5 vmask 0xf0 wmask 0x7f ops 0,0x150a,0x8508
+CHECK ok   S4 GL_STENCIL_BUFFER_BIT pop restores the FRONT face - func 0x207 ref 3 vmask 0xf wmask 0xff ops 0x1e00,0x1e00,0x8507
+CHECK ok   S4 GL_STENCIL_BUFFER_BIT pop restores the active face - active 0x404
+CHECK ok   S4 GL_ENABLE_BIT pop restores the two-side enable - two-side 1
+STEP S4 end
+STEP S5a SUBTRACT, Arg1 ONE_MINUS_SRC_COLOR
+STEP S5a end
+STEP S5b ADD_SIGNED, both ONE_MINUS, scale 2
+STEP S5b end
+STEP S6a DOT3, unit 0 MODULATE, alpha writes only (drawn)
+STEP S6b DOT3, unit 0 REPLACE (dropped)
+STEP S6c DOT3, RGB writes on (dropped)
+STEP S6d DOT3, a grey primary colour (drawn, counted)
+STEP S6 end
+DONE
