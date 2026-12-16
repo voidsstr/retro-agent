@@ -6,17 +6,21 @@ is for the lead. Evidence, md5s and the full verification:
 Revised the same day after an independent review (the first version, commit `2fb4f01b` - read by
 the review as `bedbe9fe`, before a rebase - overstated
 what the A/B isolates, shipped the asm build without the TLS guard, and its A/B script carried on
-after a failed round).
+after a failed round), and again after a second review: the round itself carried on after a cell
+said THE BOARD IS WEDGED, nothing checked the ICD the round overwrites, a re-run mixed attempts,
+`STAGE_OK` was a bare timestamp, the plain-x86 path was called proven on silicon, and the GCC LFB
+write copies never aligned their 8-byte stores (LFB-DSTALIGN).
 
 ## What
 
 | | md5 | fork commit | role in the A/B |
 |---|---|---|---|
-| `glide3x_h5_x86.dll` | `44c63e2e` | **`7af6bd5`**, branch `retro3dfx-asm-104fa84` (pushed) | asm arm: 3dfx's asm triangle setup + 3DNow!/MMX/SSE routines chosen by CPUID, game-local |
+| `glide3x_h5_x86.dll` | `9f294b84` | **`b11235b`**, branch `retro3dfx-asm-104fa84` (pushed) | asm arm: 3dfx's asm triangle setup + 3DNow!/MMX/SSE routines chosen by CPUID, game-local |
 | `glide3x_h5.dll` | `fc681e11` | `104fa84` | proves the C arm: the same code as `.124`'s `system32\glide3x.dll` `0fa2da0a` (only the path-hashed image base, link time and checksum differ) |
 
-The branch is `104fa84` (what `.124` runs) plus four commits, which only add lines; `compare_commits.txt` shows the asm
-DLL is the reviewed `104fa84` asm build plus exactly five changed objects:
+The branch is `104fa84` (what `.124` runs) plus five commits, which only add lines but for
+LFB-DSTALIGN's two immediates changed in place; `compare_commits.txt` shows the asm DLL is the
+reviewed `104fa84` asm build plus exactly six changed objects:
 
 1. **TLS64-GUARD** (`1ac2d04`, pushed to GitHub as `retro3dfx-tls64-guard` - the first version of this
    note called it unpushed, which was wrong - cherry-picked unchanged as `383140a`):
@@ -36,6 +40,17 @@ DLL is the reviewed `104fa84` asm build plus exactly five changed objects:
 3. **CPU-PATH**: one line per process in the opt-in `RETRO_GLIDE_MAPLOG` naming the routines the
    CPU dispatch installed (read back from the pointers). Release builds compile `GDBG_INFO` out, so
    this is the only record on the box of which path a game ran. Init only; not in the C build.
+4. **LFB-DSTALIGN** (`b11235b`, second review): the GCC versions of `MMX_DSTLINE4` and
+   `FPU_DSTLINE4` - `grLfbWriteRegion`'s 32 bpp row copy in the asm build - tested `testl $1,
+   %edi`, where 3dfx's MSVC and Watcom versions test `edi, 4`; a dword-aligned LFB pointer never has
+   bit 0 set, so the one-dword step that 8-aligns the destination never ran and a row at an odd pixel
+   stored every `movq`/`fistpq` 4 mod 8 (right pixels, two bus writes each). Two immediates in
+   place: the A/B DLL differs from the previous one (`44c63e2e`, `7af6bd5`) in exactly those two
+   bytes of code (`lfb_dstalign_vs_44c63e2e.txt`). Not reached by this A/B (our ICD never calls
+   `grLfbWriteRegion`); fixed because this DLL would become the system Glide. README 16.1 H11;
+   `tests/python/test_h5_lfb_dstalign.py` runs both macros, from the commit, in a 32-bit
+   freestanding program with EFLAGS.AC set - exact rows, no misaligned access, and `7af6bd5`'s
+   versions caught.
 
 Repo: `build-stack.sh --h5-only`; `tools/glide_dll_check.py` (XP SP3 imports, every instruction
 classified, a rebased same-code comparison, `--cpu-paths`); `tools/xp_exports/ddraw.dll.txt`; the
@@ -63,8 +78,8 @@ MMX/3DNow! in the asm build, none in the C build):
   8-align the FIFO (the card draws the same; the command stream is not byte-identical);
 - `grLfbReadRegion` -> MMX copies (`MMX_SRCLINE`), x87 `fildll`/`fistpll` copies without MMX - DOOM
   3 reaches it through `glCopyTexSubImage2D` (`_grLfbReadRegionOrigin` 1.9 % of its C profile);
-- `_grLfbWriteRegion` -> MMX/x87 (our ICD never calls it); the AA readback helpers -> MMX (not at
-  cfg 5);
+- `_grLfbWriteRegion` -> MMX/x87, the 32-bit rows 8-aligned since LFB-DSTALIGN (our ICD never
+  calls it); the AA readback helpers -> MMX (not at cfg 5);
 - a lost context: the asm `grDrawTriangle` and every 3DNow! routine skip their work per call; the C
   arm notices only at its next FIFO make-room.
 
@@ -92,7 +107,13 @@ vs without its 3DNow!/MMX routines", not "3DNow! setup vs plain setup".
 ## Risks
 
 1. **Not on silicon; DOOM 3 has never run on an asm Glide.** Its cells are a separate stage that
-   refuses without `SUPERVISED=1` and a passed quake stage.
+   refuses without `SUPERVISED=1` and a passed quake stage of the same host, asm DLL and ICD.
+   **The plain-x86 path is new on silicon too**: the 2026-09-25 A/B (`c41b50d`, commit `6180d437`)
+   ran only the CPUID-dispatched 3DNow! path, and nothing records a run of `xdraw2.asm`/`xdraw3.asm`
+   without `GL_AMD3D` (`_trisetup_Default_*`, `_drawvertexlist`) or of the x87 LFB copies on `.124`.
+   Its two cells run LAST in the unattended quake stage, and the round stops after any failed cell
+   (`--stop-on-cell-failure`, exit 10), so a defect there costs no other cell and launches nothing
+   more on that board.
 2. **A lost context reads as a speed-up** in the asm arm (it stops drawing at once). `ab_check.py`
    flags an asm cell more than 5 % over its C pair SUSPECT and the script stops.
 3. **A `FX_GLIDE_NO_CPU_EXTENSIONS` value in the Glide registry key** silently turns every asm cell
@@ -105,6 +126,13 @@ vs without its 3DNow!/MMX routines", not "3DNow! setup vs plain setup".
    the arms' frames differ; it needs its own change and A/B.
 6. An SSE2 build (not built) would loop on partial rows too (`_grTexDownload_SSE2_128`).
 7. Image base `0x66cc0000` instead of `0x6f6c0000`: no per-frame effect.
+8. **A stopped round can leave the asm DLL beside a game exe** (`v56k_bench` removes it only when
+   its cell list finishes). The next preflight refuses while it is there; `run_ab.sh`'s stop message
+   names the read-only `ab_check.py post` that lists it.
+9. **The ICD**: the lanes overwrite their ICD file - Quake II/III's game-local `retrogl.dll`, DOOM
+   3's `system32\retroicd.dll` - whenever its md5 differs from `ICD`, and their downgrade guard
+   cannot tell 0.1.93 r1 from r10. The preflight refuses a box file that is not `ICD`
+   (`ALLOW_ICD_RESTAGE=1`: a warning) and `post` requires it after.
 
 ## Switches
 
@@ -149,27 +177,33 @@ ICD=<same> SUPERVISED=1 bash voodoo-cleanroom/vcr-kmd/evidence/perf_1216/asmglid
 ```
 
 Each stage is one clean safe-reboot round (`v56k_aa_round.py --cfg 5`): 4 chips no AA, 32-bit,
-vsync off, the same ICD in both arms. The script checks every step's exit status and stops at the
-first failure: `ab_check.py commands` (prints the read-only agent commands the checks send - the
-eight `REGREAD`/`EXEC set` reads of `FX_GLIDE_NO_CPU_EXTENSIONS` are listed in the evidence README,
-to run by hand first if wanted) -> `ab_check.py preflight` (the switch must not read as on in the
-Glide key `hwcGetenv` picks, the persisted environment or the agent's; `system32\glide3x.dll` =
-`0fa2da0a`; no stray game-local `glide3x.dll`) -> the round (its exit 4/6/7 stops everything) ->
-`post` (this round's `cpu:` lines, nothing left behind) -> `report` (SUSPECT stops too) ->
-(quake) the two profiles and the matched frames -> `report` again -> `ab_quake/STAGE_OK`. Tested
-without a box (`tests/python/test_h5_glide_asm_ab.py`); never run against `.124`.
+vsync off, the same ICD in both arms (pass the build the box runs). A stage starts from an empty
+directory (an earlier attempt is moved aside, whole). The script checks every step's exit status
+and stops at the first failure: `ab_check.py commands` (prints the read-only agent commands the
+checks send - the eight `REGREAD`/`EXEC set` reads of `FX_GLIDE_NO_CPU_EXTENSIONS` are listed in
+the evidence README, to run by hand first if wanted) -> `ab_check.py preflight` (the switch must
+not read as on in the Glide key `hwcGetenv` picks, the persisted environment or the agent's;
+`system32\glide3x.dll` = `0fa2da0a`; no stray game-local `glide3x.dll`; every lane's ICD file =
+`ICD`; the `prof_q3_*.txt` already on the box recorded) -> the round with
+`--stop-on-cell-failure` (its exit 4/6/7, and 10 after a failed cell - nothing more launched -
+stop everything) -> `post` (this round's `cpu:` lines, nothing left behind, the ICD still `ICD`)
+-> `report` (SUSPECT stops too) -> (quake) the two profiles and the matched frames -> `report`
+again (a profile that is empty, sample-less or the box's old file is refused) ->
+`ab_quake/STAGE_OK` (host, asm DLL md5, ICD md5 - the doom3 stage requires all three). Tested
+without a box (`tests/python/test_h5_glide_asm_ab.py`, `tests/python/test_v56k_aa_round_stop.py`);
+never run against `.124`.
 
-| cells | C arm (system32 `0fa2da0a`) | asm arm (game-local `44c63e2e`) |
+| cells | C arm (system32 `0fa2da0a`) | asm arm (game-local `9f294b84`) |
 |---|---|---|
-| Quake III 1.32c `demo four` timedemo, uncompressed | `quake3:retrogl` 640x480 x2, 1024x768 x1 | `quake3:allours` 640x480 x2, 1024x768 x1, + 640x480 with `FX_GLIDE_NO_CPU_EXTENSIONS=1` |
-| Quake II timedemo | `quake2:retrogl` same | `quake2:allours` same, + the plain-x86 cell |
+| Quake III 1.32c `demo four` timedemo, uncompressed | `quake3:retrogl` 640x480 x2, 1024x768 x1 | `quake3:allours` 640x480 x2, 1024x768 x1, + 640x480 with `FX_GLIDE_NO_CPU_EXTENSIONS=1` (last in the round) |
+| Quake II timedemo | `quake2:retrogl` same | `quake2:allours` same, + the plain-x86 cell (last in the round) |
 | which routines ran | `q3_c_prof` (`RETROGL_PROF`) | `q3_x86_prof` |
 | DOOM 3 1.3 `timedemo demo1 usecache`, Low spec (second stage) | `doom3v5:retrogl` 640x480 x2 | `doom3v5:allours` 640x480 x2 |
 
 **What proves it worked** (`ab_check.py report` checks each; exit 0 only if all hold):
 
 1. every cell has fps, and every row's `glide3x_md5` is its arm's DLL (`retrogl` `0fa2da0a...`,
-   `allours` `44c63e2e...`), and every cell of a title played the same demo frame count;
+   `allours` `9f294b84...`), and every cell of a title played the same demo frame count;
 2. a `cpu:` line for every asm launch naming `triangles 3DNow!, triangle arrays 3DNow!,
    strips/fans 3DNow!, texture downloads 3DNow!+MMX, LFB copies MMX` (plain-x86 cells:
    `x86 asm, C, x86 asm, C, x87`);
@@ -179,7 +213,8 @@ without a box (`tests/python/test_h5_glide_asm_ab.py`); never run against `.124`
 4. per title and size, the asm mean against the C mean beyond the spread of the C cells; no asm
    cell more than 5 % over C (SUSPECT otherwise);
 5. the Quake frames of the two arms pixel-identical;
-6. no `glide3x.dll` left in a game directory; `system32\glide3x.dll` still `0fa2da0a`.
+6. no `glide3x.dll` left in a game directory; `system32\glide3x.dll` still `0fa2da0a`; every lane's
+   ICD still `ICD`; the two profiles written by this round.
 
 **Decision:** deploy the asm build only if it beats C beyond the noise with identical frames - and
 remember that as the system Glide it would run every Glide 3 title through these routines, a wider

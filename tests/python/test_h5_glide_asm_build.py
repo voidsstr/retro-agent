@@ -3,7 +3,8 @@
 2026-12-16 (clean-room lane), second pass after the review: the A/B's asm DLL
 is built from fork branch retro3dfx-asm-104fa84 (BUILT_FROM: 104fa84 - the
 commit .124's system32 glide3x.dll 0fa2da0a is the C build of - plus
-TLS64-GUARD, PARTIALROW-4BIT (+ r2) and CPU-PATH) with build-stack.sh's own
+TLS64-GUARD, PARTIALROW-4BIT (+ r2), CPU-PATH and, after the second review,
+LFB-DSTALIGN - tests/python/test_h5_lfb_dstalign.py) with build-stack.sh's own
 arguments; the C DLL kept beside it is 104fa84's. Evidence:
 voodoo-cleanroom/vcr-kmd/evidence/perf_1216/asmglide/. Pinned here:
 
@@ -475,13 +476,13 @@ def test_the_checker_flags_a_real_sse2_dll_and_a_post_xp_import(tmp_path):
 # the files retro3dfx-asm-104fa84 changes over 104fa84 (compare_commits.txt lists their objects)
 CHANGED = {"glide3/src/diglide.c", "glide3/src/gthread.c",             # TLS64-GUARD
            "glide3/src/gtexdl.c", "glide3/src/h5partialrow.h",         # PARTIALROW-4BIT (+ r2)
-           "glide3/src/gpci.c", "minihwc/minihwc.c", "minihwc/minihwc.h"}  # CPU-PATH
+           "glide3/src/gpci.c", "minihwc/minihwc.c", "minihwc/minihwc.h",  # CPU-PATH
+           "glide3/src/glfb.c"}                                        # LFB-DSTALIGN (b11235b)
 # files these checks read or the asm build's triangle path is assembled from: the deployed blob
 SAME_AS_DEPLOYED = ("glide3/src/Makefile.mingw", "glide3/src/cpuid.c", "glide3/src/fxglide.h",
                     "glide3/src/fxgasm.c", "glide3/src/xdraw2.asm", "glide3/src/xdraw3.asm",
                     "glide3/src/xdrawtri.asm", "glide3/src/xtexdl.asm", "glide3/src/xos.inc",
-                    "glide3/src/gdraw.c", "glide3/src/gstrip.c", "glide3/src/glfb.c",
-                    "glide3/src/xtexdl_def.c")
+                    "glide3/src/gdraw.c", "glide3/src/gstrip.c", "glide3/src/xtexdl_def.c")
 
 
 def test_built_from_names_the_commits_and_the_c_dll_is_the_deployed_commit():
@@ -494,15 +495,24 @@ def test_built_from_names_the_commits_and_the_c_dll_is_the_deployed_commit():
 
 def test_the_asm_commit_is_the_deployed_commit_plus_the_reviewed_files_only():
     """compares BLOB IDS (the review's ask): the asm DLL's commit changes exactly the
-    reviewed files over 104fa84, only by adding lines, and every other file the checks
-    here read is the deployed commit's byte for byte"""
+    reviewed files over 104fa84, only by adding lines - but for glfb.c, whose two
+    alignment-test immediates LFB-DSTALIGN changes in place (2 lines, nothing else) -
+    and every other file the checks here read is the deployed commit's byte for byte"""
     clone = _need(DEPLOYED, ASM_COMMIT)
     names = _git(clone, "diff", "--name-only", DEPLOYED, ASM_COMMIT).stdout.split()
     assert {n.split("glide3x/h5/", 1)[1] for n in names if n.startswith("glide3x/h5/")} == CHANGED
     assert all(n.startswith("glide3x/h5/") for n in names), names
     for ln in filter(None, _git(clone, "diff", "--numstat", DEPLOYED, ASM_COMMIT).stdout.splitlines()):
         added, removed, path = ln.split("\t")
+        if path == "glide3x/h5/glide3/src/glfb.c":
+            assert (added, removed) == ("2", "2"), ln
+            continue
         assert removed == "0" and int(added) > 0, ln            # the branch only adds
+    old, new = (src("glide3/src/glfb.c", c).splitlines() for c in (DEPLOYED, ASM_COMMIT))
+    changed = [(a, b) for a, b in zip(old, new) if a != b]
+    assert len(old) == len(new) and len(changed) == 2, changed  # in place: no __LINE__ moves
+    for a, b in changed:                                        # `testl $1, %%edi` -> `$4` (H11)
+        assert re.fullmatch(r"\s*testl\s+\$1, %%edi\s*\\n\\", a) and b == a.replace("$1,", "$4,"), (a, b)
     for rel in SAME_AS_DEPLOYED:
         assert blob(rel, DEPLOYED) is not None and blob(rel, DEPLOYED) == blob(rel, ASM_COMMIT), rel
     assert blob("glide3/src/h5partialrow.h", DEPLOYED) is None

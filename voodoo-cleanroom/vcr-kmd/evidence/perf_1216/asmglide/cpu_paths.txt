@@ -1,5 +1,5 @@
 # tools/glide_dll_check.py --cpu-paths glide3x_h5_x86.dll glide3x_h5.dll
-DLL glide3x_h5_x86.dll (md5 44c63e2ec33499a4bd7cea31e6023dbc): 17 routine(s) with MMX/MMX-ext/3DNow!
+DLL glide3x_h5_x86.dll (md5 9f294b842689ca6cb54c1d2fa2fd3bf7): 17 routine(s) with MMX/MMX-ext/3DNow!
     check_feature                            3dnow 4, mmx 3, mmxext 1
     grDisplayStats                           x87-copy 4
     grDrawTriangles_3DNow                    3dnow 31, mmx 79
