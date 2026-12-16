@@ -328,9 +328,35 @@ Every XP/2000 box with a present Banshee/Voodoo3/4/5 gets `3dfxctl.exe` and
 `3dfx_logo_src.ico`, 3dfx's own artwork) copied from the share's
 `Utility\Retro Automation\3dfx\` at agent start, plus a "3dfx Control Panel"
 desktop shortcut wearing the logo that GAMESYNC keeps. To ship a new build:
-`make`, then publish BOTH files there (`push_3dfxctl.py <ip>` does it through a
-box's Z:, or `sharewrite.py put`); each box picks it up at its next agent start.
+`make`, then publish BOTH files there (`push_3dfxctl.py <ip> --share` does it
+through a box's Z: and reads both back through `/mnt/retro-share`, or
+`sharewrite.py put`); each box picks it up at its next agent start.
 `FxPanelBoot` in `HKLM\Software\RetroAgent` says what the last start did.
+
+**Publishing is explicit (2.4.1).** Until 2.4.1 `push_3dfxctl.py <ip> --deploy`
+ALSO published to the share unless `--no-share` was given - so testing a build
+on one box sent it, unverified, to every applicable box at its next agent
+start. Now only `--share` publishes. **And the agent takes a test build back:**
+`fxpanel_ensure` copies whenever the box's `C:\RETRO_AGENT\3dfxctl.exe` differs
+from the share's in size or write time, so a build deployed to one box lasts
+until that box's next agent start (any reboot - every safe-reboot of an AA
+round). A test window therefore holds the box:
+
+```bash
+python3 scripts/3dfx/3dfxctl/push_3dfxctl.py <ip> --deploy --hold  # FxPanel=0, read back
+python3 scripts/3dfx/3dfxctl/push_3dfxctl.py <ip> --report         # before EACH step
+python3 scripts/3dfx/3dfxctl/push_3dfxctl.py <ip> --release        # the test is over
+python3 scripts/3dfx/3dfxctl/push_3dfxctl.py <ip> --share          # verified: the fleet
+```
+
+`--hold` writes `HKLM\Software\RetroAgent\FxPanel` = REG_DWORD 0 (the agent's
+off switch: `FxPanelBoot` then reads `off (...)`) and reads it back;
+`--release` removes that VALUE with `reg delete ... /v FxPanel /f` and reads the
+key back - never `REGDELETE`, which deletes the whole `Software\RetroAgent` key.
+Every report the script prints is checked against the exe's own VERSIONINFO
+(`3dfx Control Panel <version> report`, exit 3 when the box runs another
+build); after `--deploy` without `--hold` it says loudly when the share holds
+another build. Tests: `tests/python/test_push_3dfxctl.py`.
 
 ## Deploy to `.124` and verify (the owning session; nothing here was run on `.124`)
 
@@ -338,11 +364,13 @@ Preconditions: the V5 6000 on vcr-kmd, the user at the box (the panel is for a
 person; AA must never be armed unattended — see the memory note "AA tests need
 the user at the box").
 
-1. **Install** (no display or driver change):
+1. **Install** (no display or driver change) and **hold** it there for the
+   test (2.4.1: the agent would otherwise put the share's build back at the
+   box's next agent start; nothing is published without `--share`):
    ```bash
-   python3 scripts/3dfx/3dfxctl/push_3dfxctl.py 192.168.1.124 --deploy
+   python3 scripts/3dfx/3dfxctl/push_3dfxctl.py 192.168.1.124 --deploy --hold
    ```
-   It refuses while a `3dfxctl.exe` runs there, UPLOADs, copies to
+   It sets `FxPanel`=0 (read back), refuses while a `3dfxctl.exe` runs there, UPLOADs, copies to
    `C:\RETRO_AGENT\3dfxctl.exe`, **DOWNLOADs it back and compares md5**, makes
    "3dfx Control Panel" shortcuts in the All Users Start Menu and on the All
    Users desktop (icon from the exe; GAMESYNC sweeps desktop `.lnk`s it did
