@@ -106,14 +106,18 @@ enum {
 /* a choice's value: NULL = the value is ABSENT (deleted) = the stack's own default.
  * cap (2.3.0): NULL = honoured by every reader that carries the row's NAME (every
  * choice that predates 2.3.0); else the capability marker a reader must carry for
- * this VALUE (CTL_CAP_ICD below) - a value newer than its row is offered only
- * where an examined ICD declares it (ctl_choice_state). */
+ * this VALUE - a value newer than its row is offered only where an examined image
+ * of ITS reader declares it (ctl_choice_state): CTL_CAP_ICD for our ICD (fork
+ * retro3dfx-gl fxcaps.h, ICD 0.1.93+), CTL_CAP_GLIDE for our h5 Glide (2.4.0; fork
+ * retro3dfx-glide gcaps.h / hwcaaf.c). "=*" = the reader declares any value of the
+ * documented type (a key code, a number). */
 typedef struct ctl_choice {
     const char *label;
     const char *value;
     const char *cap;
 } ctl_choice;
-#define CTL_CAP_ICD(var, val) "RETROGL_CAP:" var "=" val
+#define CTL_CAP_ICD(var, val)   "RETROGL_CAP:" var "=" val
+#define CTL_CAP_GLIDE(var, val) "RETRO3DFX_CAP:" var "=" val
 
 typedef struct ctl_row {
     int         id;
@@ -140,6 +144,8 @@ enum {
     CTL_ID_GL_TEXCOMPRESS,  /* new ids go last: an existing row keeps its number */
     CTL_ID_GL_COLOR16, CTL_ID_GL_EMULATE, CTL_ID_GL_DOT3, CTL_ID_GL_CUBEMAP,
     CTL_ID_GL_STENCIL2S, CTL_ID_GL_ZBIAS, CTL_ID_GL_AALODBIAS, CTL_ID_GL_TNLCOMPACT, /* 2.3.0 */
+    CTL_ID_GL_TNLREUSE, CTL_ID_OSD, CTL_ID_OSD_KEY, CTL_ID_OSD_POS, CTL_ID_AA_FILTER,
+    CTL_ID_AA_LODBIAS, CTL_ID_AA8_ROOKS,                                           /* 2.4.0 */
     /* vintage lane */
     CTL_ID_V_CLOCK = 100, CTL_ID_V_VSYNC_GLIDE, CTL_ID_V_VSYNC_D3D, CTL_ID_V_REFRESH,
     CTL_ID_V_DESK_GAMMA, CTL_ID_V_GLIDE_GAMMA, CTL_ID_V_SLIAA, CTL_ID_V_BAND,
@@ -249,26 +255,33 @@ static const ctl_choice ctl_c_lodbias[] = {
  * allow me to change it"), read by ICD 0.1.89+ (fxtexcomp.h fxtc_mode, once at
  * the first board open): ABSENT = a game's compressed internal format is stored
  * compressed, S3TC/DXTn as FXT1 (0.1.86's storage, the default); "0" = stored
- * as plain GL_RGB/GL_RGBA. There is deliberately no "force it on" value:
- * whether a texture may be compressed is the game's call, and the ICD has no
- * such mode. So a game that does not ask - Quake III by its own default, the
- * desktop's ioquake3 included - stays uncompressed under "Game decides"; making
- * it ask is that game's own config (DEPLOY.md note 2). */
+ * as plain GL_RGB/GL_RGBA. ICD 0.1.92+ also reads "force" (fxtexcomp.h
+ * FXTC_FORCE): every compressed request as under the default, AND a plain
+ * RGB/RGBA 2D texture the game did not ask to compress stored as FXT1 too (not
+ * alpha, luminance or intensity textures, nor one the game keeps updating) - so
+ * under Force a game that does not ask, Quake III by its own default included,
+ * is compressed as well. 0.1.89-0.1.91 read "force" as an unknown word (the
+ * default), so Force is offered only where an ICD declares
+ * RETROGL_CAP:RETROGL_TEXCOMPRESS=force (0.1.93+; 0.1.92 implements it and
+ * declares nothing). */
 static const ctl_choice ctl_c_texcompress[] = {
     { "Game decides (default)", NULL },
     { "Off - full-quality textures", "0" },
-    /* 2.3.0: ICD 0.1.92 stores a plain RGB/RGBA texture as FXT1 too ("force"),
-     * measured +9 to +35 % (perf_1215/forcefxt1); 0.1.89-0.1.91 read "force" as
-     * an unknown word, so only an ICD that DECLARES it is offered it */
-    { "Force - every texture compressed (FXT1, fastest)", "force",
+    /* 2.3.0: measured +3 to +35 % on ICD 0.1.92 (perf_1215/forcefxt1). 2.4.0: the
+     * label no longer says "every texture" - alpha/luminance textures and ones the
+     * game updates in place stay as asked (fxtexcomp.h fxtc_plain_base) */
+    { "Force - plain textures compressed too (FXT1, fastest)", "force",
       CTL_CAP_ICD("RETROGL_TEXCOMPRESS", "force") },
     { NULL, NULL } };
 /* ---- 2.3.0: ICD 0.1.90+ real 16-bit colour, and ICD 0.1.93's DOOM 3-class
  * features (fork retro3dfx-gl fxdoom3.h; research voodoo-cleanroom/docs/research/
- * doom3-v5). Every value but the default is a gated choice (fxcaps.h). */
+ * doom3-v5). Every value but the default is a gated choice (fxcaps.h).
+ * 2.4.0: real 16-bit colour follows the GAME'S display mode, not the desktop's,
+ * and only through the ICD's own wglChoosePixelFormat (fxcolor16.h): the labels
+ * said "on a 16-bit desktop", which is neither. */
 static const ctl_choice ctl_c_color16[] = {
-    { "Off - 16-bit games get 32-bit colour (default)", NULL },
-    { "On - a real 16-bit buffer on a 16-bit desktop", "1" },
+    { "Off - a 24/32-bit request gets 32-bit colour (default)", NULL },
+    { "On - 16-bit colour when the game's display mode is 16-bit", "1" },
     { NULL, NULL } };
 static const ctl_choice ctl_c_emulate[] = {
     { "DOOM 3 only (default)", NULL },
@@ -285,6 +298,9 @@ static const ctl_choice ctl_c_dot3[] = {
     { NULL, NULL } };
 static const ctl_choice ctl_c_cubemap[] = {
     { "On - for bump mapping; skies/reflections not drawn (default)", NULL },
+    /* 2.4.0: ICD 0.1.94 (fork retro3dfx-094-cube, fxcube.h) */
+    { "On - skies and reflections drawn on the card, face by face", "face",
+      CTL_CAP_ICD("RETROGL_CUBEMAP", "face") },
     { "Off - not offered (DOOM 3 will not start)", "0", CTL_CAP_ICD("RETROGL_CUBEMAP", "0") },
     { NULL, NULL } };
 static const ctl_choice ctl_c_stencil2s[] = {
@@ -307,6 +323,64 @@ static const ctl_choice ctl_c_tnlcompact[] = {
 static const ctl_choice ctl_c_zbias[] = {
     { "On - the card's own depth bias (default)", NULL },
     { "Off - computed for every triangle", "0", CTL_CAP_ICD("RETROGL_ZBIAS", "0") },
+    { NULL, NULL } };
+/* ---- 2.4.0 ------------------------------------------------------------------------
+ * ICD 0.1.94 RETROGL_TNL_REUSE (fork retro3dfx-094-reuse, tnl/t_reuse.h tnlr_mode):
+ * unset/"0" = off, "doom3" = on only where RETROGL_EMULATE applies (an image called
+ * doom3*.exe by default), "1" = on in every process. Experimental: off until
+ * measured on .124, and never in a preset. */
+static const ctl_choice ctl_c_tnlreuse[] = {
+    { "Off - every draw transformed (default)", NULL },
+    { "On for DOOM 3 only (where the emulation applies)", "doom3",
+      CTL_CAP_ICD("RETROGL_TNL_REUSE", "doom3") },
+    { "On for every OpenGL game", "1", CTL_CAP_ICD("RETROGL_TNL_REUSE", "1") },
+    { NULL, NULL } };
+/* our h5 Glide's on-screen statistics (fork retro3dfx-osd, gosd.h gosd_parse_*,
+ * declared in gcaps.h), read through hwcGetenv - the Glide key, like the other
+ * Glide rows */
+static const ctl_choice ctl_c_osd[] = {
+    { "Off (default)", NULL },
+    { "Frame rate", "fps", CTL_CAP_GLIDE("FX_GLIDE_OSD", "fps") },
+    { "Full statistics", "full", CTL_CAP_GLIDE("FX_GLIDE_OSD", "full") },
+    { NULL, NULL } };
+/* a Windows virtual-key code, decimal (gosd_parse_key: 1..254); the build declares
+ * any code ("=*") */
+static const ctl_choice ctl_c_osdkey[] = {
+    { "None (default)", NULL },
+    { "Scroll Lock", "145", CTL_CAP_GLIDE("FX_GLIDE_OSD_KEY", "*") },
+    { "F11", "122", CTL_CAP_GLIDE("FX_GLIDE_OSD_KEY", "*") },
+    { "Pause", "19", CTL_CAP_GLIDE("FX_GLIDE_OSD_KEY", "*") },
+    { NULL, NULL } };
+static const ctl_choice ctl_c_osdpos[] = {
+    { "Top left (default)", NULL },
+    { "Top right", "tr", CTL_CAP_GLIDE("FX_GLIDE_OSD_POS", "tr") },
+    { "Bottom left", "bl", CTL_CAP_GLIDE("FX_GLIDE_OSD_POS", "bl") },
+    { "Bottom right", "br", CTL_CAP_GLIDE("FX_GLIDE_OSD_POS", "br") },
+    { NULL, NULL } };
+/* our h5 Glide's anti-aliasing resolve filters (fork retro3dfx-quincunx,
+ * minihwc/h5aafilter.h; declared in hwcaaf.c's capability blob). ANY value of the
+ * three - "0" included - arms the filter hooks (hwcAafOn), so the default is the
+ * ABSENT value, never an explicit "stock"/"0" */
+static const ctl_choice ctl_c_aafilter[] = {
+    { "Stock - the card's own sample merge (default)", NULL },
+    { "Quincunx sharper", "qx_sharp", CTL_CAP_GLIDE("FX_GLIDE_AA_FILTER", "qx_sharp") },
+    { "Quincunx smoother", "qx_smooth", CTL_CAP_GLIDE("FX_GLIDE_AA_FILTER", "qx_smooth") },
+    { NULL, NULL } };
+static const ctl_choice ctl_c_aalod[] = {
+    { "None (default)", NULL },
+    { "Automatic - by the anti-aliasing mode", "auto",
+      CTL_CAP_GLIDE("FX_GLIDE_AA_LOD_BIAS", "auto") },
+    { "-0.25", "-0.25", CTL_CAP_GLIDE("FX_GLIDE_AA_LOD_BIAS", "-0.25") },
+    { "-0.5", "-0.5", CTL_CAP_GLIDE("FX_GLIDE_AA_LOD_BIAS", "-0.5") },
+    { "-0.75", "-0.75", CTL_CAP_GLIDE("FX_GLIDE_AA_LOD_BIAS", "-0.75") },
+    { "-1.0", "-1.0", CTL_CAP_GLIDE("FX_GLIDE_AA_LOD_BIAS", "-1.0") },
+    { "-1.5 (may shimmer)", "-1.5", CTL_CAP_GLIDE("FX_GLIDE_AA_LOD_BIAS", "-1.5") },
+    { "-2.0 (shimmers)", "-2.0", CTL_CAP_GLIDE("FX_GLIDE_AA_LOD_BIAS", "-2.0") },
+    { NULL, NULL } };
+static const ctl_choice ctl_c_aa8rooks[] = {
+    { "Off - the stock 8x pattern (default)", NULL },
+    { "On - 8 rooks: one sample per row and column", "1",
+      CTL_CAP_GLIDE("FX_GLIDE_AA8_ROOKS", "1") },
     { NULL, NULL } };
 static const ctl_choice ctl_c_2d[] = {
     { "Off - GDI draws it (default)", NULL },
@@ -418,12 +492,56 @@ static const ctl_row ctl_rows[] = {
       "Do not load 3dfxspl3.dll, the plugin that plays the 3dfx logo animation when a game "
       "opens the board. Only offered when the plugin is installed: without it there is no "
       "splash to skip." },
+    /* 2.4.0: our h5 Glide's on-screen statistics (fork retro3dfx-osd). Every value
+     * but the default is offered only where the installed Glide declares it */
+    { CTL_ID_OSD, CTL_LANE_VCR, CTL_TAB_3D, CTL_ST_GLIDE, "FX_GLIDE_OSD", CTL_K_CHOICE, CTL_WHEN_LAUNCH, CTL_F_R_GLIDE | CTL_F_EXPERIMENTAL, ctl_c_osd, 0, 0, 0,
+      "On-screen statistics (experimental)", "On-screen statistics",
+      "A small panel in a corner of every Glide and OpenGL game: the frame rate, or with Full "
+      "also the average and longest frame time, triangles and texture downloads per frame and "
+      "the chips/SLI/AA mode. CPU: about 2 us a frame plus a text rebuild twice a second. "
+      "Card: 35 (frame rate) to about 316 (full) tiny rectangles and about 40 register writes "
+      "after the game's last draw, 1.3 to 11.4 KB of FIFO a frame. Not drawn under "
+      "anti-aliasing. Not yet run on this board." },
+    { CTL_ID_OSD_KEY, CTL_LANE_VCR, CTL_TAB_3D, CTL_ST_GLIDE, "FX_GLIDE_OSD_KEY", CTL_K_CHOICE, CTL_WHEN_LAUNCH, CTL_F_R_GLIDE | CTL_F_EXPERIMENTAL, ctl_c_osdkey, 0, 0, 0,
+      "On-screen statistics (experimental)", "Statistics hotkey",
+      "Shows and hides the statistics panel in a game. Polled once a frame, so it costs "
+      "nothing. Pick a key the game does not use." },
+    { CTL_ID_OSD_POS, CTL_LANE_VCR, CTL_TAB_3D, CTL_ST_GLIDE, "FX_GLIDE_OSD_POS", CTL_K_CHOICE, CTL_WHEN_LAUNCH, CTL_F_R_GLIDE | CTL_F_EXPERIMENTAL, ctl_c_osdpos, 0, 0, 0,
+      "On-screen statistics (experimental)", "Statistics corner",
+      "Where the panel sits. Every corner costs the same." },
     /* Anti-aliasing & SLI */
     { CTL_ID_AA, CTL_LANE_VCR, CTL_TAB_AA, CTL_ST_GLIDE, "SSTH3_SLI_AA_CONFIGURATION", CTL_K_AA, CTL_WHEN_LAUNCH, CTL_F_R_GLIDE | CTL_F_R_ICD, NULL, 0, 0, 0,
       "Chips and anti-aliasing", "SLI / anti-aliasing",
       "How the VSA-100 chips share the work. SLI splits the screen between the chips; the "
       "anti-aliasing modes make the chips draw the same picture at offset sample positions. "
       "Anti-aliasing is EXPERIMENTAL on this driver stack." },
+    /* 2.4.0: our h5 Glide's AA resolve filters (fork retro3dfx-quincunx). They act
+     * only while a game renders with anti-aliasing, which the row above gates */
+    { CTL_ID_AA_FILTER, CTL_LANE_VCR, CTL_TAB_AA, CTL_ST_GLIDE, "FX_GLIDE_AA_FILTER", CTL_K_CHOICE, CTL_WHEN_LAUNCH, CTL_F_R_GLIDE | CTL_F_EXPERIMENTAL, ctl_c_aafilter, 0, 0, 0,
+      "Anti-aliasing quality (experimental)", "AA edge filter (Quincunx)",
+      "Blends each pixel with its neighbours' anti-aliasing samples as the picture is sent "
+      "to the monitor, so edges look smoother than stock anti-aliasing. It needs 4x AA on "
+      "four chips (Voodoo5 6000) or 2x AA on two (Voodoo5 5500); with any other setting it "
+      "is refused and the refusal is logged (C:\\glideaa.log). Sharper: smoother edges, "
+      "textures stay crisp. Smoother: the smoothest edges, textures a little softer. CPU: "
+      "nothing per frame. Card: no extra fill; each filtered chip reads one more scanline "
+      "at scan-out, estimated -2 to -4 % against stock 4x at 32-bit and about 0 at 16-bit. "
+      "Not yet run on this board." },
+    { CTL_ID_AA_LODBIAS, CTL_LANE_VCR, CTL_TAB_AA, CTL_ST_GLIDE, "FX_GLIDE_AA_LOD_BIAS", CTL_K_CHOICE, CTL_WHEN_LAUNCH, CTL_F_R_GLIDE | CTL_F_EXPERIMENTAL, ctl_c_aalod, 0, 0, 0,
+      "Anti-aliasing quality (experimental)", "AA texture sharpening",
+      "Sharpens textures only while a game renders with anti-aliasing, to make up for the "
+      "blur it adds. Automatic picks the amount for the mode: -0.5 for 2x, 8x and stock "
+      "modes, -0.75 for Quincunx sharper, -1.0 for Quincunx smoother. CPU: none. Card: "
+      "sharper mipmaps read more texture data (a Voodoo5 5500 lost 9 % at -1 and 20 % at "
+      "-2; this board at -0.5 without AA lost 3.6 % in Quake III and 17.5 % in RtCW). With "
+      "the OpenGL tab's 'Texture sharpness under anti-aliasing' also set, the two add up. "
+      "Not yet run on this board." },
+    { CTL_ID_AA8_ROOKS, CTL_LANE_VCR, CTL_TAB_AA, CTL_ST_GLIDE, "FX_GLIDE_AA8_ROOKS", CTL_K_CHOICE, CTL_WHEN_LAUNCH, CTL_F_R_GLIDE | CTL_F_EXPERIMENTAL, ctl_c_aa8rooks, 0, 0, 0,
+      "Anti-aliasing quality (experimental)", "8x rook sample pattern",
+      "Only with 8x anti-aliasing on four chips (Voodoo5 6000). Moves the 8 samples to a "
+      "rook pattern - one per row and column - which smooths near-horizontal and "
+      "near-vertical edges better. It changes only where the samples are taken. CPU and "
+      "card: no cost, the same fill as stock 8x. Not yet run on this board." },
     /* OpenGL */
     { CTL_ID_GL_GAMMA, CTL_LANE_VCR, CTL_TAB_GL, CTL_ST_ENV, "FX_GAMMA", CTL_K_FLOAT, CTL_WHEN_EXPLORER, CTL_F_R_ICD, NULL, 0.50f, 2.50f, 1.30f,
       "OpenGL image", "OpenGL gamma",
@@ -449,17 +567,28 @@ static const ctl_row ctl_rows[] = {
       "Whether OpenGL games get the compressed textures they ask for. A compressed texture is "
       "stored in the card's own FXT1 format: lossy, and faster - Quake III 1.32c at "
       "1024x768x32 ran 116.7 fps compressed, 109.7 uncompressed (ICD 0.1.89). Off stores them "
-      "uncompressed, at full quality. Only a game that asks is affected: by their own "
-      "defaults Jedi Academy, Return to Castle Wolfenstein and SoF II multiplayer ask; "
-      "Quake III - its desktop icon too - and SoF II single player do not. A game's saved "
-      "settings can change that." },
+      "uncompressed, at full quality. Game decides and Off change only a game that asks: by "
+      "their own defaults Jedi Academy, Return to Castle Wolfenstein and SoF II multiplayer "
+      "ask; Quake III - its desktop icon too - and SoF II single player do not. A game's "
+      "saved settings can change that. Force (offered with ICD 0.1.93+) also stores the "
+      "plain RGB/RGBA textures of every game as FXT1, a game that does not ask included "
+      "(not alpha or luminance textures, nor one the game keeps updating): +3 to +35 % on "
+      "ICD 0.1.92 (perf_1215/forcefxt1); level loads may take longer (not measured)." },
     /* 2.3.0 */
     { CTL_ID_GL_COLOR16, CTL_LANE_VCR, CTL_TAB_GL, CTL_ST_ENV, "RETROGL_COLOR16", CTL_K_CHOICE, CTL_WHEN_EXPLORER, CTL_F_R_ICD, ctl_c_color16, 0, 0, 0,
       "OpenGL image", "Real 16-bit colour",
-      "When a game asks for 16-bit colour on a 16-bit desktop, give it a real 16-bit "
-      "(RGB565) buffer with a 16-bit Z, as a period card did. Off renders it in 32-bit "
-      "colour. A 16-bit buffer is half the memory traffic, which counts most with "
-      "anti-aliasing; it shows the 16-bit dither of the original card. ICD 0.1.90+." },
+      "Quake II and the games built on it ask our OpenGL driver for 24-bit colour whatever "
+      "their colour-depth setting (gl_bitdepth 16 only switches the display). On: when the "
+      "display mode the game runs in is 16-bit (its own setting, or the desktop's when it "
+      "keeps that), it gets a real 16-bit (RGB565) buffer with a 16-bit Z and no stencil, as "
+      "a period card gave it. Off renders it in 32-bit colour. Only a game that loads our "
+      "driver by name "
+      "and lets it choose the pixel format (gl_driver retrogl) is affected. A game that "
+      "reaches it through Windows' opengl32 (DOOM 3, Counter-Strike, UT99, ioquake3), or "
+      "picks its format itself (Quake III and its family), gets what it asks for either "
+      "way; the color16: line in C:\\retrogl.log says which. A 16-bit buffer is half the "
+      "memory traffic, which counts most with anti-aliasing; it shows the 16-bit dither of "
+      "the original card. ICD 0.1.90+." },
     { CTL_ID_GL_EMULATE, CTL_LANE_VCR, CTL_TAB_GL, CTL_ST_ENV, "RETROGL_EMULATE", CTL_K_CHOICE, CTL_WHEN_EXPLORER, CTL_F_R_ICD, ctl_c_emulate, 0, 0, 0,
       "DOOM 3-class features (emulated)", "Who gets them",
       "Which games see the emulated cube maps, DOT3 bump mapping and two-sided stencil. "
@@ -478,8 +607,14 @@ static const ctl_row ctl_rows[] = {
     { CTL_ID_GL_CUBEMAP, CTL_LANE_VCR, CTL_TAB_GL, CTL_ST_ENV, "RETROGL_CUBEMAP", CTL_K_CHOICE, CTL_WHEN_EXPLORER, CTL_F_R_ICD, ctl_c_cubemap, 0, 0, 0,
       "DOOM 3-class features (emulated)", "Cube maps",
       "The card cannot sample a cube map. Its faces are kept in system memory for the "
-      "bump-mapping lookups; a surface that samples one any other way (skies, glass "
-      "reflections) is not drawn, as before - and costs no CPU time." },
+      "bump-mapping lookups; by default a surface that samples one any other way (skies, "
+      "glass reflections) is not drawn - and costs no CPU time. 'Face by face' draws them: "
+      "each face is also kept as a 2D texture, the CPU picks the face for every triangle of "
+      "such a surface and splits a triangle that crosses a face edge (in DOOM 3's demo1 "
+      "about a thousand triangles a frame, well under a millisecond), and the card does the "
+      "lookup, filtering and blending with no extra pass or fill. It costs a second "
+      "system-memory copy of every cube face, and texture memory only for the faces drawn. "
+      "Face by face: ICD 0.1.94+, not yet run on this board." },
     { CTL_ID_GL_STENCIL2S, CTL_LANE_VCR, CTL_TAB_GL, CTL_ST_ENV, "RETROGL_STENCIL2S", CTL_K_CHOICE, CTL_WHEN_EXPLORER, CTL_F_R_ICD, ctl_c_stencil2s, 0, 0, 0,
       "DOOM 3-class features (emulated)", "Two-sided stencil",
       "Lets DOOM 3 send each shadow volume once instead of twice: the driver transforms "
@@ -505,6 +640,19 @@ static const ctl_row ctl_rows[] = {
       "volumes - used to have every index transformed as a new vertex. Now the vertices it "
       "uses are transformed once each: less CPU work, the same picture. Off only to rule it "
       "out. ICD 0.1.93+." },
+    /* 2.4.0: ICD 0.1.94 (fork retro3dfx-094-reuse) */
+    { CTL_ID_GL_TNLREUSE, CTL_LANE_VCR, CTL_TAB_GL, CTL_ST_ENV, "RETROGL_TNL_REUSE", CTL_K_CHOICE, CTL_WHEN_EXPLORER, CTL_F_R_ICD | CTL_F_EXPERIMENTAL, ctl_c_tnlreuse, 0, 0, 0,
+      "OpenGL performance", "Reuse transformed vertices across passes",
+      "A draw that transforms the same vertex-buffer vertices with the same matrices, clip "
+      "planes and viewport as the draw just before it - DOOM 3's second and third "
+      "light-interaction passes of a surface - reuses that draw's transformed positions, "
+      "projected coordinates and clip codes instead of computing them again. The bits are "
+      "the same, so the picture cannot change. CPU: each glDrawElements gains roughly 100-200 "
+      "cycles to build and compare a key; each repeated pass saves the transform, clip test "
+      "and divide, roughly 50-60 cycles a vertex. Card: no change. Games that draw from "
+      "client memory (Quake II, Quake III) are never affected. 'DOOM 3 only' keys draws only "
+      "where the emulation applies (Who gets them, above). ICD 0.1.94+, not yet measured on "
+      "this board." },
     /* Display & 2D */
     { CTL_ID_DESK_REFRESH, CTL_LANE_VCR, CTL_TAB_DISPLAY, CTL_ST_DISPLAY, "", CTL_K_DESK_REFRESH, CTL_WHEN_NOW, 0, NULL, 0, 0, 0,
       "Desktop", "Desktop refresh rate",
@@ -652,57 +800,37 @@ CTL_FN int ctl_icd_warn(const ctl_row *r, int icd_read, int icd_names, const cha
  * and a search for the value word is useless ("force" is in every mingw image).
  * From ICD 0.1.93 each value is declared as its own NUL-terminated literal
  * (fork fxcaps.h): "RETROGL_CAPS 1", "RETROGL_CAP:<VAR>=<value>",
- * "RETROGL_DEFAULT:<VAR>=<value>". A gated choice (cap != NULL) is offered only
- * on positive evidence: an examined ICD image declares it (fail-closed). */
-#define CTL_CAPS_MAX 1536
+ * "RETROGL_DEFAULT:<VAR>=<value>"; from 2.4.0 our h5 Glide's the same way with
+ * the RETRO3DFX_ prefix (fork gcaps.h / hwcaaf.c). A gated choice (cap != NULL)
+ * is offered only on positive evidence: an examined image OF ITS READER declares
+ * it (fail-closed).
+ *
+ * 2.4.0: the list holds 8192 bytes, not 1536 (the shipped 0.1.93 already used
+ * 1,258 for 38 markers, and a caps table compiled into two translation units
+ * emits every literal twice), a marker already collected is not collected again,
+ * and an overflow keeps what fit and is reported (log, /report, the row) instead
+ * of silently dropping the whole list. */
+#define CTL_CAPS_MAX 8192
 
-/* One pass over img: every whole C string - after a NUL (or the image start) and
- * ended by a NUL - that starts with "RETROGL_CAP" or "RETROGL_DEFAULT:", at most
- * 96 characters from [A-Za-z0-9_.:=*+- ], copied into out NUL-separated and
- * double-NUL terminated. A log format ("caps: %s") or a longer string that only
- * contains a marker is not one. Returns the count, -1 when out overflowed. */
-CTL_FN int ctl_caps_collect(const char *img, unsigned long len, char *out, unsigned outlen)
+/* the readers a capability marker names */
+enum { CTL_RD_NONE, CTL_RD_ICD, CTL_RD_GLIDE };
+
+CTL_FN int ctl_cap_reader(const char *cap)
 {
-    unsigned long i = 0;
-    unsigned used = 0;
-    int n = 0;
-    if (!out || outlen < 2)
-        return -1;
-    out[0] = out[1] = 0;
-    if (!img)
-        return 0;
-    while (i < len) {
-        if (img[i] == 'R' && (i == 0 || img[i - 1] == 0) &&
-            ((len - i > 11 && memcmp(img + i, "RETROGL_CAP", 11) == 0) ||
-             (len - i > 16 && memcmp(img + i, "RETROGL_DEFAULT:", 16) == 0))) {
-            unsigned long k = i;
-            int ok = 1;
-            while (k < len && img[k] && k - i <= 96) {
-                char c = img[k];
-                if (!((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') ||
-                      c == '_' || c == '.' || c == ':' || c == '=' || c == '*' || c == '+' ||
-                      c == '-' || c == ' ')) {
-                    ok = 0;
-                    break;
-                }
-                k++;
-            }
-            if (ok && k < len && img[k] == 0 && k - i <= 96) {
-                unsigned long m = k - i;
-                if (used + m + 2 > outlen)
-                    return -1;
-                memcpy(out + used, img + i, m);
-                used += (unsigned)m;
-                out[used++] = 0;
-                out[used] = 0;
-                n++;
-            }
-            i = k + 1;
-            continue;
-        }
-        i++;
-    }
-    return n;
+    if (!cap)
+        return CTL_RD_NONE;
+    if (strncmp(cap, "RETROGL_", 8) == 0)
+        return CTL_RD_ICD;
+    if (strncmp(cap, "RETRO3DFX_", 10) == 0)
+        return CTL_RD_GLIDE;
+    return CTL_RD_NONE;
+}
+
+/* the header a reader's capability list starts with */
+CTL_FN const char *ctl_caps_header(int reader)
+{
+    return reader == CTL_RD_ICD ? "RETROGL_CAPS 1" : reader == CTL_RD_GLIDE ? "RETRO3DFX_CAPS 1"
+                                                                            : NULL;
 }
 
 /* 1 = the collected list holds exactly this marker */
@@ -718,17 +846,132 @@ CTL_FN int ctl_caps_has(const char *caps, const char *marker)
     return 0;
 }
 
-/* the value a build declares as var's default ("RETROGL_DEFAULT:<var>=<value>"), or NULL */
+/* 1 = the image's list declares a capability list for `reader` at all (its header):
+ * an image without one - an ICD before 0.1.93, a Glide before its capability
+ * table - says nothing either way about a value it may still implement (ICD 0.1.92
+ * implements RETROGL_TEXCOMPRESS=force and declares nothing) */
+CTL_FN int ctl_caps_listed(const char *caps, int reader)
+{
+    const char *h = ctl_caps_header(reader);
+    return h && ctl_caps_has(caps, h);
+}
+
+/* the length of the marker prefix at img + i (0 = none): "RETROGL_CAP",
+ * "RETROGL_DEFAULT:", "RETRO3DFX_CAP", "RETRO3DFX_DEFAULT:" */
+CTL_FN unsigned long ctl_caps_prefix_at(const char *img, unsigned long len, unsigned long i)
+{
+    static const char *const pre[] = { "RETROGL_CAP", "RETROGL_DEFAULT:", "RETRO3DFX_CAP",
+                                       "RETRO3DFX_DEFAULT:" };
+    unsigned k;
+    if (img[i] != 'R')
+        return 0;
+    for (k = 0; k < sizeof pre / sizeof pre[0]; k++) {
+        unsigned long n = (unsigned long)strlen(pre[k]);
+        if (len - i > n && memcmp(img + i, pre[k], n) == 0)
+            return n;
+    }
+    return 0;
+}
+
+/* A byte a C text literal holds: printable ASCII, tab, CR, LF. */
+CTL_FN int ctl_caps_text_byte(unsigned char c)
+{
+    return (c >= 0x20 && c <= 0x7e) || c == '\t' || c == '\r' || c == '\n';
+}
+
+#define CTL_CAPS_LOOKBACK 64
+
+/* 1 = a string starting at img + i is a WHOLE C string, not the tail of a longer
+ * one: i is the image start, or the byte before is a NUL, or between the
+ * previous NUL (at most CTL_CAPS_LOOKBACK bytes back) and i there is a byte no
+ * text literal holds - the literal follows binary data. That last case is real:
+ * in the OSD Glide build (fork retro3dfx-osd 7889f81, md5 cad72fe6) the linker
+ * put "RETRO3DFX_CAP:FX_GLIDE_OSD=0" right after a pointer table whose last byte
+ * is 0x62 'b' (the image base's high byte; the bytes before it 0x2d 0x71 and 0xd4)
+ * - the 2.3.0 rule, a NUL before or nothing, never collected it. A marker inside
+ * a longer TEXT string ("xRETROGL_CAP:...", "caps: RETROGL_CAP:...") is still
+ * refused. */
+CTL_FN int ctl_caps_whole_string_at(const char *img, unsigned long i)
+{
+    unsigned long k;
+    if (i == 0 || img[i - 1] == 0)
+        return 1;
+    for (k = 1; k <= CTL_CAPS_LOOKBACK && k <= i; k++) {
+        unsigned char c = (unsigned char)img[i - k];
+        if (c == 0)
+            return 0;               /* text back to a NUL: the tail of a longer string */
+        if (!ctl_caps_text_byte(c))
+            return 1;               /* binary data before it */
+    }
+    return 0;                       /* text as far back as we look: inside a longer string */
+}
+
+/* One pass over img: every whole C string (ctl_caps_whole_string_at) ended by a
+ * NUL inside the image, that starts with a marker prefix (ctl_caps_prefix_at)
+ * and is at most 96 characters from [A-Za-z0-9_.:=*+- ], copied into out once
+ * (a duplicate is not copied again), NUL-separated and double-NUL terminated. A
+ * log format ("caps: %s") or a longer string that only contains a marker is not
+ * one. Returns how many were collected, or -1 when out overflowed - out then
+ * holds every marker that fit, double-NUL terminated. */
+CTL_FN int ctl_caps_collect(const char *img, unsigned long len, char *out, unsigned outlen)
+{
+    unsigned long i = 0;
+    unsigned used = 0;
+    int n = 0;
+    if (!out || outlen < 2)
+        return -1;
+    out[0] = out[1] = 0;
+    if (!img)
+        return 0;
+    while (i < len) {
+        if (ctl_caps_prefix_at(img, len, i) && ctl_caps_whole_string_at(img, i)) {
+            unsigned long k = i;
+            int ok = 1;
+            while (k < len && img[k] && k - i <= 96) {
+                char c = img[k];
+                if (!((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') ||
+                      c == '_' || c == '.' || c == ':' || c == '=' || c == '*' || c == '+' ||
+                      c == '-' || c == ' ')) {
+                    ok = 0;
+                    break;
+                }
+                k++;
+            }
+            if (ok && k < len && img[k] == 0 && k - i <= 96 && !ctl_caps_has(out, img + i)) {
+                unsigned long m = k - i;
+                if (used + m + 2 > outlen)
+                    return -1;      /* what fit stays, double-NUL terminated */
+                memcpy(out + used, img + i, m);
+                used += (unsigned)m;
+                out[used++] = 0;
+                out[used] = 0;
+                n++;
+            }
+            i = k + 1;
+            continue;
+        }
+        i++;
+    }
+    return n;
+}
+
+/* the value a build declares as var's default ("RETROGL_DEFAULT:<var>=<value>" or
+ * "RETRO3DFX_DEFAULT:<var>=<value>"), or NULL */
 CTL_FN const char *ctl_caps_default(const char *caps, const char *var)
 {
+    static const char *const pre[] = { "RETROGL_DEFAULT:", "RETRO3DFX_DEFAULT:" };
     size_t vn;
+    unsigned k;
     if (!caps || !var)
         return NULL;
     vn = strlen(var);
     while (*caps) {
-        if (strncmp(caps, "RETROGL_DEFAULT:", 16) == 0 && strncmp(caps + 16, var, vn) == 0 &&
-            caps[16 + vn] == '=')
-            return caps + 16 + vn + 1;
+        for (k = 0; k < 2; k++) {
+            size_t pn = strlen(pre[k]);
+            if (strncmp(caps, pre[k], pn) == 0 && strncmp(caps + pn, var, vn) == 0 &&
+                caps[pn + vn] == '=')
+                return caps + pn + vn + 1;
+        }
         caps += strlen(caps) + 1;
     }
     return NULL;
@@ -736,26 +979,38 @@ CTL_FN const char *ctl_caps_default(const char *caps, const char *var)
 
 enum { CTL_CS_UNGATED, CTL_CS_ALL, CTL_CS_SOME, CTL_CS_NONE, CTL_CS_UNKNOWN };
 
-/* How a choice stands against the examined ICD images: img_caps[k] is the list
- * collected from image k (an older ICD: an empty list), NULL = image k could not
- * be read. ALL / SOME / NONE of the read images declare it; UNKNOWN = none read.
- * An ungated choice is judged by its row's name, as before 2.3.0. */
+/* How a choice stands against the examined images of ITS reader (the ICD images
+ * for a RETROGL_ marker, the Glide images for a RETRO3DFX_ one): img_caps[k] is
+ * the list collected from image k, NULL = image k could not be read.
+ *   ALL / SOME - every / at least one read image declares the value: offered;
+ *   NONE       - every read image declares its reader's capability list and none
+ *                declares this value: it is NOT implemented there;
+ *   UNKNOWN    - no image was read, or none declares the value and at least one
+ *                declares no capability list at all (an older build - ICD 0.1.92
+ *                implements force and declares nothing): nothing shows it is
+ *                implemented, and nothing shows it is not.
+ * NONE and UNKNOWN are both not offered (fail-closed); they differ in what the
+ * panel may SAY about a stored value. An ungated choice is judged by its row's
+ * name, as before 2.3.0. */
 CTL_FN int ctl_choice_state(const ctl_choice *c, int nimg, const char *const *img_caps)
 {
-    int k, read = 0, has = 0;
+    int k, read = 0, has = 0, unlisted = 0, rd;
     if (!c || !c->cap)
         return CTL_CS_UNGATED;
+    rd = ctl_cap_reader(c->cap);
     for (k = 0; k < nimg; k++) {
         if (!img_caps || !img_caps[k])
             continue;
         read++;
         if (ctl_caps_has(img_caps[k], c->cap))
             has++;
+        else if (!ctl_caps_listed(img_caps[k], rd))
+            unlisted++;
     }
     if (!read)
         return CTL_CS_UNKNOWN;
     if (!has)
-        return CTL_CS_NONE;
+        return unlisted ? CTL_CS_UNKNOWN : CTL_CS_NONE;
     return has == read ? CTL_CS_ALL : CTL_CS_SOME;
 }
 
@@ -763,6 +1018,27 @@ CTL_FN int ctl_choice_state(const ctl_choice *c, int nimg, const char *const *im
 CTL_FN int ctl_choice_offered(int state)
 {
     return state == CTL_CS_UNGATED || state == CTL_CS_ALL || state == CTL_CS_SOME;
+}
+
+/* Which images do NOT declare choice c (2.4.0, for the row note, /report and
+ * Apply's [WARN]): lack[k] = CTL_LACK_NOT (its reader's list lacks c: a game that
+ * loads it gets the default), CTL_LACK_UNLISTED (it declares no list at all:
+ * whether it implements c cannot be told), CTL_LACK_NO (it declares c, or it was
+ * not read). An ungated choice lacks nowhere. Returns how many lack it. */
+enum { CTL_LACK_NO, CTL_LACK_NOT, CTL_LACK_UNLISTED };
+
+CTL_FN int ctl_choice_lacking(const ctl_choice *c, int nimg, const char *const *img_caps,
+                              unsigned char *lack)
+{
+    int k, n = 0, rd = c && c->cap ? ctl_cap_reader(c->cap) : CTL_RD_NONE;
+    for (k = 0; k < nimg; k++) {
+        lack[k] = CTL_LACK_NO;
+        if (!c || !c->cap || !img_caps || !img_caps[k] || ctl_caps_has(img_caps[k], c->cap))
+            continue;
+        lack[k] = ctl_caps_listed(img_caps[k], rd) ? CTL_LACK_NOT : CTL_LACK_UNLISTED;
+        n++;
+    }
+    return n;
 }
 
 /* the choice of row r whose value is `value` (NULL = the absent/default one), or NULL */
@@ -1035,9 +1311,11 @@ static const ctl_preset_row ctl_presets[] = {
     { CTL_ID_GL_GAMMA,      { CTL_ABSENT, CTL_KEEP,    CTL_KEEP   } },
     { CTL_ID_GL_DITHER,     { CTL_ABSENT, CTL_ABSENT,  CTL_ABSENT } },
     { CTL_ID_GL_LODBIAS,    { CTL_ABSENT, CTL_ABSENT,  CTL_ABSENT } },
-    /* compressed textures are the faster, slightly softer choice: Maximum quality
-     * turns them off, speed and defaults leave them to the game (the default) */
-    { CTL_ID_GL_TEXCOMPRESS, { CTL_ABSENT, "0",        CTL_ABSENT } },
+    /* Maximum quality turns compression off; Driver defaults leaves it to the game;
+     * Maximum speed (2.4.0, r10 R1) forces FXT1 where an installed ICD declares Force
+     * - elsewhere ctl_preset_offered turns it into "leave it to the game". 2.3.0 left
+     * speed at ABSENT, so pressing it DELETED a chosen Force (Quake III -11 to -31 %) */
+    { CTL_ID_GL_TEXCOMPRESS, { CTL_ABSENT, "0",        "force"    } },
     /* 2.3.0: real 16-bit colour is the faster, period-looking choice (r10 R2);
      * the DOOM 3-class rows are left as they are by quality and speed - their
      * defaults are already each feature's best balance on this CPU */
@@ -1049,6 +1327,16 @@ static const ctl_preset_row ctl_presets[] = {
     { CTL_ID_GL_ZBIAS,      { CTL_ABSENT, CTL_KEEP,    CTL_KEEP   } },
     { CTL_ID_GL_AALODBIAS,  { CTL_ABSENT, CTL_KEEP,    CTL_KEEP   } },
     { CTL_ID_GL_TNLCOMPACT, { CTL_ABSENT, CTL_KEEP,    CTL_KEEP   } },
+    /* 2.4.0: experimental and unmeasured - only Driver defaults touches them (it
+     * deletes every stored value); the AA quality rows act only under AA, which no
+     * preset ever selects */
+    { CTL_ID_GL_TNLREUSE,   { CTL_ABSENT, CTL_KEEP,    CTL_KEEP   } },
+    { CTL_ID_OSD,           { CTL_ABSENT, CTL_KEEP,    CTL_KEEP   } },
+    { CTL_ID_OSD_KEY,       { CTL_ABSENT, CTL_KEEP,    CTL_KEEP   } },
+    { CTL_ID_OSD_POS,       { CTL_ABSENT, CTL_KEEP,    CTL_KEEP   } },
+    { CTL_ID_AA_FILTER,     { CTL_ABSENT, CTL_KEEP,    CTL_KEEP   } },
+    { CTL_ID_AA_LODBIAS,    { CTL_ABSENT, CTL_KEEP,    CTL_KEEP   } },
+    { CTL_ID_AA8_ROOKS,     { CTL_ABSENT, CTL_KEEP,    CTL_KEEP   } },
     { CTL_ID_DESK_REFRESH,  { CTL_KEEP,   CTL_KEEP,    CTL_KEEP   } },
     { CTL_ID_2D_TEXT,       { CTL_ABSENT, CTL_KEEP,    CTL_KEEP   } },
     { CTL_ID_2D_PAT,        { CTL_ABSENT, CTL_KEEP,    CTL_KEEP   } },
@@ -1085,6 +1373,20 @@ CTL_FN int ctl_preset_value(int p, int id, unsigned nchips, const char **val, ch
         return CTL_PRESET_SET;
     }
     return CTL_PRESET_KEEP;
+}
+
+/* 2.4.0 (r10 section 4.4): a preset never writes a value nothing shows is
+ * implemented. A gated value (cap != NULL) the examined images of its reader do
+ * not offer falls back to the row's default (CTL_ABSENT); everything else - an
+ * ungated value, ABSENT itself - passes unchanged. img_caps = the images of the
+ * value's reader (the ICD's for a RETROGL_ marker, Glide's for a RETRO3DFX_ one). */
+CTL_FN const char *ctl_preset_offered(const ctl_row *r, const char *v, int nimg,
+                                      const char *const *img_caps)
+{
+    const ctl_choice *c = v ? ctl_choice_for(r, v) : NULL;
+    if (c && c->cap && !ctl_choice_offered(ctl_choice_state(c, nimg, img_caps)))
+        return CTL_ABSENT;
+    return v;
 }
 
 /* ---- refresh rates: only what the driver enumerates ------------------------------- */

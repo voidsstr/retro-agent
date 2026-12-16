@@ -71,7 +71,7 @@ static void ctl_log(const char *fmt, ...);
 #include "vcr_pace.h"
 #include "ctl_logic.h"
 
-#define CTL_VERSION     "2.3.0"
+#define CTL_VERSION     "2.4.0"
 #define APP_TITLE       "3dfx Control Panel"
 
 /* ---- control ids ------------------------------------------------------------------ */
@@ -333,7 +333,19 @@ typedef struct {
     unsigned char reads[64];        /* as STACK.icd_reads */
     char          caps[CTL_CAPS_MAX]; /* 2.3.0: its capability markers (ctl_caps_collect;
                                      * an ICD older than 0.1.93: none) */
+    int           ncaps;            /* 2.4.0: how many; -1 = more than the list holds
+                                     * (what fit is kept - ctl_caps_collect) */
 } GAMEICD;
+
+/* 2.4.0: a copy of OUR h5 Glide a game loads from its own folder before system32's
+ * (the all-ours lane stages one there; our ICD a game loads resolves glide3x.dll
+ * the same way). Its RETRO3DFX_ capability markers gate the Glide rows' values. */
+#define MAXGAMEGLIDE    16
+typedef struct {
+    char          path[MAX_PATH];
+    char          caps[CTL_CAPS_MAX];
+    int           ncaps;            /* -1 = overflow, as GAMEICD */
+} GAMEGLIDE;
 
 typedef struct {
     int         lane;               /* CTL_LANE_VCR / CTL_LANE_VINTAGE / 0 */
@@ -354,6 +366,12 @@ typedef struct {
     char        icd_name[64], icd_dll[MAX_PATH], icd_ver[64];
     int         icd_present;
     char        icd_caps[CTL_CAPS_MAX]; /* 2.3.0: the system ICD's capability markers */
+    int         icd_ncaps;          /* 2.4.0: how many; -1 = overflow (what fit is kept) */
+    char        glide_caps[CTL_CAPS_MAX]; /* 2.4.0: the system Glide's (RETRO3DFX_) markers */
+    int         glide_ncaps;        /* -1 = overflow */
+    int         glide_ours;         /* it carries a RETRO3DFX_ literal: our fork (e767d89+) */
+    GAMEGLIDE   gglide[MAXGAMEGLIDE]; /* game-local copies of OUR Glide (scan_game_glides) */
+    int         ngglide;
     unsigned char icd_reads[64];    /* per ctl_rows[] index, for the rows ctl_icd_only()
                                      * judges: the system ICD carries the name(s) (any
                                      * other row is not searched and reads 0) */
@@ -482,8 +500,27 @@ static const char *mem_find(const char *b, DWORD len, const char *s)
     return NULL;
 }
 
-/* 1 = a glide3x.dll carrying our fork's SLI/AA guard (GR_EXTENSION token) */
-static int glide_dll_check(const char *path, int *guard, int *trace, int *noplugin)
+/* 2.4.0: an image's capability markers into caps (ctl_caps_collect), and the count
+ * (-1 = more than the panel's list holds: what fit is kept, the values beyond it are
+ * not offered - fail-closed - and the log, /report and the rows say so; 2.3.0
+ * dropped the whole list without a word) */
+static int caps_examine(const char *b, DWORD len, char *caps, const char *path)
+{
+    int n = ctl_caps_collect(b, len, caps, CTL_CAPS_MAX);
+    if (n < 0)
+        ctl_log("%s: more capability markers than the panel's %u-byte list - the values "
+                "beyond it are not offered (fail-closed); the ones that fit are kept", path,
+                (unsigned)CTL_CAPS_MAX);
+    return n;
+}
+
+/* 1 = the glide3x.dll could be read; *guard = it carries our fork's SLI/AA guard
+ * (GR_EXTENSION token). 2.4.0: caps (CTL_CAPS_MAX bytes, may be NULL) = its RETRO3DFX_
+ * capability markers, *ncaps their count (-1 = overflow), *ours = it carries any
+ * RETRO3DFX_ literal (our fork since e767d89; a Glide that is not ours reads none of
+ * the Glide rows' 2.4.0 names) */
+static int glide_dll_check(const char *path, int *guard, int *trace, int *noplugin, char *caps,
+                           int *ncaps, int *ours)
 {
     DWORD len = 0;
     char *b = read_file(path, &len);
@@ -494,6 +531,13 @@ static int glide_dll_check(const char *path, int *guard, int *trace, int *noplug
         *trace = mem_find(b, len, "RETRO3DFX_AA_TRACE") != NULL;
     if (noplugin)
         *noplugin = mem_find(b, len, "FX_GLIDE_NO_PLUGIN") != NULL;
+    if (ours)
+        *ours = mem_find(b, len, "RETRO3DFX_") != NULL;
+    if (caps) {
+        int n = caps_examine(b, len, caps, path);
+        if (ncaps)
+            *ncaps = n;
+    }
     free(b);
     return 1;
 }
@@ -505,17 +549,16 @@ static int glide_dll_check(const char *path, int *guard, int *trace, int *noplug
  * would be ignored. Only those rows are searched (a few MB each); every other
  * slot of reads is left as it is. */
 static void icd_examine(const char *b, DWORD len, char *ver, size_t vn, unsigned char *reads,
-                        char *caps)
+                        char *caps, int *ncaps, const char *path)
 {
     const char *v = mem_find(b, len, "voodoo-cleanroom ");
     const ctl_row *r;
     for (r = ctl_rows; r->name; r++)
         if (ctl_icd_only(r))
             reads[r - ctl_rows] = (unsigned char)ctl_icd_names(r, b, len);
-    /* 2.3.0: the values this build declares (fxcaps.h); an overflow keeps none -
-     * fail-closed, a gated choice is then simply not offered */
-    if (ctl_caps_collect(b, len, caps, CTL_CAPS_MAX) < 0)
-        caps[0] = caps[1] = 0;
+    /* 2.3.0: the values this build declares (fxcaps.h). 2.4.0: an overflow keeps
+     * what fit and is said (caps_examine) - 2.3.0 emptied the list silently */
+    *ncaps = caps_examine(b, len, caps, path);
     ver[0] = 0;
     if (v) {
         size_t k;
@@ -556,13 +599,138 @@ static void scan_game_icds(void)
             b = read_file(g->path, &len);
             if (!b)
                 continue;
-            icd_examine(b, len, g->ver, sizeof g->ver, g->reads, g->caps);
+            icd_examine(b, len, g->ver, sizeof g->ver, g->reads, g->caps, &g->ncaps, g->path);
             free(b);
             if (g->ver[0])
                 G.ngicd++;
         } while (G.ngicd < MAXGAMEICD && FindNextFileA(f, &fd));
         FindClose(f);
     }
+}
+
+/* 2.4.0: every game-local copy of OUR Glide (GAMEGLIDE): <games>\<title>\glide3x.dll in
+ * the same game folders. A game - and our ICD a game loads - resolves glide3x.dll in
+ * the game's own folder before system32, so a Glide row's value reaches that game
+ * only if ITS copy implements it. A glide3x.dll that is not ours (no RETRO3DFX_
+ * literal: AmigaMerlin's, a wrapper) is not judged - nothing is claimed about it. */
+static void scan_game_glides(void)
+{
+    static const char *const roots[] = { "C:\\Games", "D:\\Games" };
+    unsigned k;
+    char path[MAX_PATH];
+    WIN32_FIND_DATAA fd;
+    HANDLE f;
+    G.ngglide = 0;
+    for (k = 0; k < 2 && G.ngglide < MAXGAMEGLIDE; k++) {
+        _snprintf(path, sizeof path, "%s\\*", roots[k]);
+        path[sizeof path - 1] = 0;
+        f = FindFirstFileA(path, &fd);
+        if (f == INVALID_HANDLE_VALUE)
+            continue;
+        do {
+            GAMEGLIDE *g = &G.gglide[G.ngglide];
+            int guard = 0, ours = 0;
+            if (!(fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) || fd.cFileName[0] == '.')
+                continue;
+            memset(g, 0, sizeof *g);
+            _snprintf(g->path, sizeof g->path, "%s\\%s\\glide3x.dll", roots[k], fd.cFileName);
+            g->path[sizeof g->path - 1] = 0;
+            if (GetFileAttributesA(g->path) == INVALID_FILE_ATTRIBUTES)
+                continue;
+            if (glide_dll_check(g->path, &guard, NULL, NULL, g->caps, &g->ncaps, &ours) && ours)
+                G.ngglide++;
+        } while (G.ngglide < MAXGAMEGLIDE && FindNextFileA(f, &fd));
+        FindClose(f);
+    }
+}
+
+/* 2.4.0: the capability lists of every image a game may load for `reader` (the ICD
+ * for a RETROGL_ marker, Glide for a RETRO3DFX_ one): the system one first (when it
+ * could be read), then each game-local copy of ours, with a name and version for
+ * the notes. A SYSTEM image that is not ours reads none of these values: it is
+ * given a listed, EMPTY list - "does not implement" (NONE), which is true - rather
+ * than none at all, which would read as "cannot be told". Returns the count. */
+static const char k_icd_empty_list[] = "RETROGL_CAPS 1\0";
+static const char k_glide_empty_list[] = "RETRO3DFX_CAPS 1\0";
+
+static int reader_images(int reader, const char **caps, const char **name, const char **ver,
+                         int max)
+{
+    int n = 0, k;
+    if (reader == CTL_RD_ICD) {
+        if (G.icd_present && n < max) {
+            caps[n] = G.icd_ver[0] ? G.icd_caps : k_icd_empty_list;
+            name[n] = G.icd_dll;
+            ver[n++] = G.icd_ver[0] ? G.icd_ver : "not ours";
+        }
+        for (k = 0; k < G.ngicd && n < max; k++, n++) {
+            caps[n] = G.gicd[k].caps;
+            name[n] = G.gicd[k].path;
+            ver[n] = G.gicd[k].ver;
+        }
+    } else if (reader == CTL_RD_GLIDE) {
+        if (G.glide_present && n < max) {
+            caps[n] = G.glide_ours ? G.glide_caps : k_glide_empty_list;
+            name[n] = G.glide_dll;
+            ver[n++] = G.glide_ours ? "our h5 Glide" : "not ours";
+        }
+        for (k = 0; k < G.ngglide && n < max; k++, n++) {
+            caps[n] = G.gglide[k].caps;
+            name[n] = G.gglide[k].path;
+            ver[n] = "our h5 Glide";
+        }
+    }
+    return n;
+}
+
+/* 1 = an image of `reader` overflowed the panel's list (some values cannot be offered) */
+static int reader_overflowed(int reader)
+{
+    int k;
+    if (reader == CTL_RD_ICD) {
+        if (G.icd_present && G.icd_ncaps < 0)
+            return 1;
+        for (k = 0; k < G.ngicd; k++)
+            if (G.gicd[k].ncaps < 0)
+                return 1;
+    } else if (reader == CTL_RD_GLIDE) {
+        if (G.glide_present && G.glide_ncaps < 0)
+            return 1;
+        for (k = 0; k < G.ngglide; k++)
+            if (G.gglide[k].ncaps < 0)
+                return 1;
+    }
+    return 0;
+}
+
+static const char *reader_what(int reader)
+{
+    return reader == CTL_RD_GLIDE ? "Glide" : "OpenGL driver";
+}
+
+/* the most images of one reader: the system one + every game-local copy */
+#define MAXIMG          (1 + (MAXGAMEICD > MAXGAMEGLIDE ? MAXGAMEICD : MAXGAMEGLIDE))
+
+/* 2.3.0: how a gated choice stands against every image a game may load for it -
+ * 2.4.0: of ITS reader (ctl_choice_state; an ungated choice: CTL_CS_UNGATED) */
+static int choice_state(const ctl_choice *c)
+{
+    const char *caps[MAXIMG], *name[MAXIMG], *ver[MAXIMG];
+    int n;
+    if (!c || !c->cap)
+        return CTL_CS_UNGATED;
+    n = reader_images(ctl_cap_reader(c->cap), caps, name, ver, MAXIMG);
+    return ctl_choice_state(c, n, caps);
+}
+
+/* 2.4.0: a preset's value for row r through ctl_preset_offered - a gated value no
+ * examined image of its reader offers becomes the row's default */
+static const char *preset_gate(const ctl_row *r, const char *v)
+{
+    const ctl_choice *c = v ? ctl_choice_for(r, v) : NULL;
+    const char *caps[MAXIMG], *name[MAXIMG], *ver[MAXIMG];
+    int n = c && c->cap ? reader_images(ctl_cap_reader(c->cap), caps, name, ver, MAXIMG) : 0;
+    return ctl_preset_offered(r, v, n, caps);
 }
 
 /* "voodoo-cleanroom 0.1.86" -> "0.1.86" */
@@ -625,7 +793,8 @@ static void stack_detect(int force_lane)
     _snprintf(G.glide_dll, sizeof G.glide_dll, "%s\\glide3x.dll", sys);
     G.glide_dll[sizeof G.glide_dll - 1] = 0;
     G.glide_present = glide_dll_check(G.glide_dll, &G.glide_guard, &G.glide_trace,
-                                      &G.glide_noplugin);
+                                      &G.glide_noplugin, G.glide_caps, &G.glide_ncaps,
+                                      &G.glide_ours);
     _snprintf(G.plugin_path, sizeof G.plugin_path, "%s\\3dfxspl3.dll", sys);
     G.plugin_path[sizeof G.plugin_path - 1] = 0;
     G.plugin_present = GetFileAttributesA(G.plugin_path) != INVALID_FILE_ATTRIBUTES;
@@ -658,14 +827,17 @@ static void stack_detect(int force_lane)
             char *b = read_file(G.icd_dll, &len);
             if (b) {
                 G.icd_present = 1;
-                icd_examine(b, len, G.icd_ver, sizeof G.icd_ver, G.icd_reads, G.icd_caps);
+                icd_examine(b, len, G.icd_ver, sizeof G.icd_ver, G.icd_reads, G.icd_caps,
+                            &G.icd_ncaps, G.icd_dll);
                 free(b);
             }
         }
     }
     /* and every game-local copy of ours: only our lane has the rows judged */
-    if (G.lane == CTL_LANE_VCR)
+    if (G.lane == CTL_LANE_VCR) {
         scan_game_icds();
+        scan_game_glides();
+    }
 
     /* every mode the driver enumerates */
     for (i = 0; G.nmodes < MAXMODES; i++) {
@@ -918,6 +1090,83 @@ static void row_scan_elsewhere(ROWSTATE *s)
     }
 }
 
+/* 2.4.0 (audit finding: 2.3.0's capability verdicts reached neither the row nor
+ * /report - a stored Force that a game-local 0.1.89 copy ignores carried no note).
+ * What the installed images of the row's reader say about its gated values:
+ *  1. a STORED gated value that an image lacks: which images, and what can be said
+ *     of each - "does not implement it" (a build that lists its values) or "declares
+ *     no values" (an older build: cannot be told); a game that loads one of those
+ *     gets the default (warning level);
+ *  2. the gated values NOT listed here (fail-closed), and why (info);
+ *  3. an image whose capability list overflowed the panel's (warning).
+ * The /report settings line prints the note, so the agent sees it too. */
+static void gated_notes(ROWSTATE *s)
+{
+    const ctl_row *r = s->row;
+    const ctl_choice *c;
+    const char *caps[MAXIMG], *name[MAXIMG], *ver[MAXIMG];
+    unsigned char lack[MAXIMG];
+    char lst[700];
+    int rd = CTL_RD_NONE, n, k, shown, unoff = 0;
+    if (r->lanes != CTL_LANE_VCR || !r->choices)
+        return;
+    for (c = r->choices; c->label; c++)
+        if (c->cap) {
+            rd = ctl_cap_reader(c->cap);
+            break;
+        }
+    if (rd == CTL_RD_NONE)
+        return;                         /* no gated value: judged by its name, as before */
+    n = reader_images(rd, caps, name, ver, MAXIMG);
+    if (s->present && (c = ctl_choice_for(r, s->cur)) != NULL && c->cap) {
+        lst[0] = 0;
+        ctl_choice_lacking(c, n, caps, lack);
+        for (k = shown = 0; k < n; k++) {
+            if (lack[k] == CTL_LACK_NO)
+                continue;
+            if (shown < 3)
+                scat(lst, sizeof lst, "%s%s (%s) %s", shown ? "; " : "", name[k],
+                     icd_short_ver(ver[k]), lack[k] == CTL_LACK_NOT ? "does not implement it"
+                     : "declares no values - an older build, so it cannot be told");
+            shown++;
+        }
+        if (shown > 3)
+            scat(lst, sizeof lst, "; and %d more", shown - 3);
+        if (shown) {
+            scat(s->note, sizeof s->note, "\"%s\" is set, but %s: a game that loads it gets the "
+                 "default instead. ", s->cur, lst);
+            if (s->note_level < 1)
+                s->note_level = 1;
+        } else if (ctl_choice_state(c, n, caps) == CTL_CS_UNKNOWN) {
+            scat(s->note, sizeof s->note, "\"%s\" is set, but no %s could be read, so nothing "
+                 "shows it is implemented. ", s->cur, reader_what(rd));
+            if (s->note_level < 1)
+                s->note_level = 1;
+        }
+    }
+    lst[0] = 0;
+    for (c = r->choices; c->label; c++) {
+        if (!c->cap || ctl_choice_offered(ctl_choice_state(c, n, caps)))
+            continue;
+        if (unoff < 3)
+            scat(lst, sizeof lst, "%s\"%s\"", unoff ? ", " : "", c->label);
+        unoff++;
+    }
+    if (unoff > 3)
+        scat(lst, sizeof lst, " and %d more", unoff - 3);
+    if (unoff)
+        scat(s->note, sizeof s->note, n ? "Not listed (no installed %s declares %s): %s. "
+                                        : "Not listed (no %s could be read%s): %s. ",
+             reader_what(rd), n ? (unoff > 1 ? "them" : "it") : "", lst);
+    if (reader_overflowed(rd)) {
+        scat(s->note, sizeof s->note, "The panel could not read an installed %s's whole "
+             "capability list (3dfxctl.log names it) - a value beyond it is not listed. ",
+             reader_what(rd));
+        if (s->note_level < 1)
+            s->note_level = 1;
+    }
+}
+
 static void rows_load(void)
 {
     const ctl_row *r;
@@ -1059,6 +1308,8 @@ static void rows_load(void)
                 scat(s->note, sizeof s->note, "Game-local copies that do read it (a game that "
                      "loads one follows this setting): %s. ", lst);
         }
+        /* 2.4.0: the capability verdicts on the row (and so in /report) */
+        gated_notes(s);
         row_scan_elsewhere(s);
     }
     /* settings the table does not offer that silently change the AA mode */
@@ -1280,19 +1531,6 @@ static void float_label(ROWSTATE *s, int pos)
         SetWindowTextA(s->hval, b);
 }
 
-/* 2.3.0: how a gated choice stands against every ICD image a game may load - the
- * system ICD and each game-local copy of ours (ctl_choice_state) */
-static int choice_state(const ctl_choice *c)
-{
-    const char *caps[1 + MAXGAMEICD];
-    int n = 0, k;
-    if (G.icd_present)
-        caps[n++] = G.icd_caps;
-    for (k = 0; k < G.ngicd && n < 1 + MAXGAMEICD; k++)
-        caps[n++] = G.gicd[k].caps;
-    return ctl_choice_state(c, n, caps);
-}
-
 static int combo_add(ROWSTATE *s, const char *label, const char *value)
 {
     int i;
@@ -1458,14 +1696,18 @@ static void build_row(HWND page, ROWSTATE *s, int idx, int *y, int w)
                     combo_add(s, lab2, s->pend);
                 }
             } else {
-                int matched = 0;
-                const char *unoffered = NULL;
+                int matched = 0, unoffered_state = CTL_CS_UNGATED;
+                const char *unoffered = NULL, *unoffered_rd = "OpenGL driver";
                 for (c = r->choices; c && c->label; c++) {
                     /* 2.3.0: a value newer than its row is listed only where an
-                     * installed ICD declares it (fail-closed) */
-                    if (!ctl_choice_offered(choice_state(c))) {
-                        if (s->pend_present && c->value && streq(c->value, s->pend))
+                     * installed image of its reader declares it (fail-closed) */
+                    int cs = choice_state(c);
+                    if (!ctl_choice_offered(cs)) {
+                        if (s->pend_present && c->value && streq(c->value, s->pend)) {
                             unoffered = c->label;
+                            unoffered_state = cs;
+                            unoffered_rd = reader_what(ctl_cap_reader(c->cap));
+                        }
                         continue;
                     }
                     combo_add(s, c->label, c->value);
@@ -1473,10 +1715,19 @@ static void build_row(HWND page, ROWSTATE *s, int idx, int *y, int w)
                         matched = 1;
                 }
                 if (s->pend_present && !matched) {
-                    char lab2[160];
-                    if (unoffered)
+                    char lab2[256];
+                    /* 2.4.0 (audit finding): "not implemented" only where every image
+                     * read lists its values and none lists this one (NONE); an image
+                     * with no list at all - ICD 0.1.92 implements force and declares
+                     * nothing - or none read at all is "cannot be told" (UNKNOWN) */
+                    if (unoffered && unoffered_state == CTL_CS_NONE)
                         _snprintf(lab2, sizeof lab2, "Current: \"%s\" - not implemented by the "
-                                  "installed OpenGL driver: it behaves as the default", s->pend);
+                                  "installed %s: it behaves as the default", s->pend,
+                                  unoffered_rd);
+                    else if (unoffered)
+                        _snprintf(lab2, sizeof lab2, "Current: \"%s\" - not offered: the "
+                                  "installed %s declares no values (an older build) or could "
+                                  "not be read", s->pend, unoffered_rd);
                     else
                         _snprintf(lab2, sizeof lab2, "Current: \"%s\" (set outside this panel)",
                                   s->pend);
@@ -2430,7 +2681,7 @@ static void scan_glide_dirs(char *out, size_t n, int *unguarded)
                 continue;
             _snprintf(path, sizeof path, "%s\\%s\\glide3x.dll", roots[k], fd.cFileName);
             path[sizeof path - 1] = 0;
-            if (glide_dll_check(path, &g, NULL, NULL)) {
+            if (glide_dll_check(path, &g, NULL, NULL, NULL, NULL, NULL)) {
                 found++;
                 if (!g) {
                     scat(out, n, "  %s\r\n", path);
@@ -2476,14 +2727,20 @@ static int aa_confirm(HWND owner)
 /* ---- presets --------------------------------------------------------------------------- */
 static void preset_apply(int p)
 {
-    int i, n = 0;
+    int i, n = 0, gated = 0;
     char buf[8];
-    const char *v;
+    const char *v, *want;
     for (i = 0; i < NR; i++) {
         if (ctl_preset_value(p, R[i].row->id, G.nchips, &v, buf, sizeof buf) != CTL_PRESET_SET)
             continue;
         if (R[i].disabled)
             continue;
+        /* 2.4.0 (r10 4.4): a preset never writes a value nothing shows is implemented -
+         * Maximum speed's Force becomes "Game decides" where no ICD declares it */
+        want = v;
+        v = preset_gate(R[i].row, v);
+        if (want && !v)
+            gated++;
         /* a chip mode that already means "all chips, no AA" is left as it is */
         if (R[i].row->kind == CTL_K_AA && v &&
             ctl_aa_same_mode(R[i].present, atol(R[i].cur), 1, atol(v), G.nchips)) {
@@ -2500,9 +2757,12 @@ static void preset_apply(int p)
     }
     /* the button that asked is on a page about to be rebuilt: not from inside its click */
     PostMessageA(g_main, WM_APP_REBUILD, 0, 0);
-    ui_set_status("Preset \"%s\" filled in %d setting(s) - press Apply or OK to write them.",
+    ui_set_status("Preset \"%s\" filled in %d setting(s)%s - press Apply or OK to write them.",
                   p == CTL_PRESET_QUALITY ? "Maximum quality" : p == CTL_PRESET_SPEED
-                  ? "Maximum speed" : "Driver defaults", n);
+                  ? "Maximum speed" : "Driver defaults", n,
+                  gated ? " (a value no installed driver declares was left at its default)" : "");
+    if (gated)
+        ctl_log("preset: %d value(s) no installed driver declares left at the default", gated);
 }
 
 /* ---- Apply ----------------------------------------------------------------------------- */
@@ -2833,20 +3093,31 @@ static void apply_all(void)
             if (ctl_icd_warn(r, G.icd_present, G.icd_reads[r - ctl_rows], val))
                 summary("  [WARN] %s: the system OpenGL driver (%s) does not read %s - a game "
                         "that loads it will not see this change", r->label, G.icd_dll, r->name);
-            /* 2.3.0: a gated value written where an ICD does not declare it */
+            /* 2.3.0: a gated value written where an image of its reader does not
+             * declare it. 2.4.0 (audit finding): "does not implement" only for an
+             * image that lists its values; one that lists none (ICD 0.1.92 implements
+             * force and declares nothing) cannot be judged - and the Glide images for
+             * a Glide value (ctl_choice_lacking) */
             if (val && r->choices) {
                 const ctl_choice *wc = ctl_choice_for(r, val);
                 if (wc && wc->cap) {
-                    int k;
-                    if (G.icd_present && !ctl_caps_has(G.icd_caps, wc->cap))
-                        summary("  [WARN] %s: the system OpenGL driver (%s) does not implement "
-                                "\"%s\" - a game that loads it gets the default", r->label,
-                                G.icd_dll, val);
-                    for (k = 0; k < G.ngicd; k++)
-                        if (!ctl_caps_has(G.gicd[k].caps, wc->cap))
+                    const char *caps[MAXIMG], *name[MAXIMG], *ver[MAXIMG];
+                    unsigned char lack[MAXIMG];
+                    int rd = ctl_cap_reader(wc->cap), k;
+                    int ni = reader_images(rd, caps, name, ver, MAXIMG);
+                    ctl_choice_lacking(wc, ni, caps, lack);
+                    for (k = 0; k < ni; k++)
+                        if (lack[k] == CTL_LACK_NOT)
                             summary("  [WARN] %s: %s (%s) does not implement \"%s\" - a game "
-                                    "that loads it gets the default", r->label, G.gicd[k].path,
-                                    G.gicd[k].ver, val);
+                                    "that loads it gets the default", r->label, name[k], ver[k],
+                                    val);
+                        else if (lack[k] == CTL_LACK_UNLISTED)
+                            summary("  [WARN] %s: %s (%s) declares no values (an older build) - "
+                                    "whether it implements \"%s\" cannot be told", r->label,
+                                    name[k], ver[k], val);
+                    if (!ni)
+                        summary("  [WARN] %s: no %s could be read - nothing shows \"%s\" is "
+                                "implemented", r->label, reader_what(rd), val);
                 }
             }
             if (val && ctl_icd_only(r)) {
