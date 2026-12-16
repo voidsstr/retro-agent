@@ -69,8 +69,9 @@ class Sync:
     """One source's writes in one pass: put() each doc, then close() with
     whether the listing was complete. Deletion is decided only in close()."""
 
-    def __init__(self, ctx, prefix: str, out: dict, *, role: str = "index"):
+    def __init__(self, ctx, prefix: str, out: dict, *, role: str = "index", floor: float | None = None):
         self.ctx, self.prefix, self.out = ctx, prefix, out
+        self.floor = floor                   # None = config deletion_floor; the CLI's force passes 1.0
         self.store = ctx.memory if role == "memory" else ctx.index
         self.existing = self.store.refs(prefix)
         self.seen: set[str] = set()
@@ -107,7 +108,7 @@ class Sync:
             self.out["errors"].append(f"{name}:empty-listing")
             self.out["refused_deletes"] = self.out.get("refused_deletes", 0) + len(stale)
             return
-        floor = float(config.get(self.ctx.cfg, "deletion_floor", 0.2) or 0.2)
+        floor = self.floor if self.floor is not None else float(config.get(self.ctx.cfg, "deletion_floor", 0.2) or 0.2)
         allowed = max(1, int(floor * len(self.existing)))
         if len(stale) > allowed:
             self.out["errors"].append(f"{name}:deletion-floor")
