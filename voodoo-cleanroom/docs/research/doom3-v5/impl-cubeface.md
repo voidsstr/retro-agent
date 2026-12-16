@@ -57,9 +57,15 @@ item highlight shells, goggles - is dropped before T&L. On `.124` that was **4,7
     the direction and so in the triangle's clip-space barycentrics), Sutherland-Hodgman against each
     touched face's four planes. Each piece is drawn with its own face: exact per pixel, the
     period-correct seams of a non-seamless cube map, no extra fill. A cut on an ORIGINAL edge is
-    always computed from that edge's two original vertices in element-index order, so the two
-    triangles that share an edge cut it at bit-identical points (no crack, no double hit under the
-    additive blends DOOM 3 uses). A piece vertex is made from the parent's three (clip coordinates,
+    always computed from that edge's two original vertices in an order of their VALUES (`fxcube.h
+    fxcf_first`: the bits of the directions, compared as unsigned; the element index breaks a full
+    tie only), so every triangle that shares an edge cuts it at bit-identical points (no crack, no
+    double hit under the additive blends DOOM 3 uses) - also when the two triangles reach the edge
+    through separate copies of its vertices at other indices (glDrawArrays, immediate mode, the
+    compaction's gather chunks, two draws). [0.1.94 review: the track's first version ordered by
+    the element index alone, which holds only for triangles indexing the same vertex-buffer
+    entries; through separate copies the edge was cut from opposite ends, t against 1 - t.] A piece
+    vertex is made from the parent's three (clip coordinates,
     colours, fog, the other unit's coordinates x w - linear in the barycentrics, as Mesa's clip
     interpolation treats them) and projected like the emit; an original vertex is copied bit for bit.
   - **Why split and not r03's fallback**: a triangle across a face boundary sampled with one face
@@ -73,7 +79,13 @@ item highlight shells, goggles - is dropped before T&L. On `.124` that was **4,7
   makes the order of the draw's triangles irrelevant (`fxcf_order_free`: additive blends, modulate, `DST_ALPHA,
   ONE` with alpha writes off, an opaque ordering depth test with writes; no stencil writes). Any other
   state (e.g. `blend blend`, or `DST_ALPHA, ONE` writing alpha) is drawn in SUBMISSION order,
-  switching faces as they change.
+  switching faces as they change. [0.1.94 review] The bins are also drawn when a face draw's raster
+  primitive LEAVES GL_TRIANGLES (`fxtris.c fxRasterPrimitive` -> `fxcube.c fxcfLeaveTriangles`,
+  counted as `fxcf_early`): Mesa batches glBegin/glEnd pairs and display lists into one vertex
+  buffer, and the cull mode and depth bias are per raster primitive (culling and the bias for
+  triangles only), so a buffer that went on to lines or points drew every binned triangle unculled at
+  bias 0 at the finish, and a GL_EQUAL split piece after the line lost its relax. The points and lines
+  themselves are still dropped (`fxcf_points`, `fxcf_line`).
 - **Depth.** DOOM 3 draws its sky stages `GL_EQUAL` against the depth pass. Unsplit triangles are
   the depth pass's own vertices in the same order, so they keep the exact EQUAL. A split piece is set
   up by the chip from new vertices and may miss the stored depth by a few steps, so under EQUAL with

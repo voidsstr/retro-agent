@@ -17,10 +17,11 @@ exact composition of all three layers, and `driver_version` = the ICD version.
 Fork branch `retro3dfx-094` on fork master `26d6ee5` (0.1.93 r10): `retro3dfx-093-fixes2` (`46f8330`),
 `retro3dfx-094-reuse` (`6caafb4`), `retro3dfx-094-palette` (`c1395e9`) and `retro3dfx-094-cube` (`21ecaae`)
 merged in that order (`396356a`, `3eadc45`, `76c8d91`, `34b2604`), then `c055c72` and `43b2e84` (the log
-lines printf-checked). Built **`be8b587e`** (2,871,204 bytes, stamped 0.1.94,
+lines printf-checked; the release candidate `be8b587e`), then the final review's three fixes (`6477f2c`,
+`539789a`, `867a435`). Built **`679f8c11`** (2,867,356 bytes, stamped 0.1.94,
 `vcr-kmd/evidence/perf_1216/icd094/`). The four entries below are the tracks' own, unchanged; this one
-says what the release is, what the merge itself changed, and what is known about it. Design note and the
-`.124` plan: `docs/research/doom3-v5/impl-icd094.md`.
+says what the release is, what the merge itself changed, what the final review fixed, and what is known
+about it. Design note and the `.124` plan: `docs/research/doom3-v5/impl-icd094.md`.
 
 **Switches** (every one read once in `fxDoom3ReadSwitches`, logged at context creation, counted at
 destruction, declared in `fxcaps.h`; 47 capability markers):
@@ -66,10 +67,41 @@ before it - `tests/python/test_icd094_merge_source.py`):
 - **The per-vertex scratch** grows through `fxd3pal.h fxd3p_col_grow` (the palette track's), not the
   reuse track's realloc-to-NULL: both fix the same audit finding; the first also keeps R, G, B = 1.0.
 
-**Built** `be8b587e`: against r10 `def82204` the imports gain `msvcrt!memcmp` (the reuse track's),
-the exports are identical (967), no SSE2 instruction, the build's 284 warnings the same set.
-**Off-box, on the built DLL** (`wine_be8b587e/`): `auditfix_wine.sh`, `d3pal_wine.sh` and
-`tnlreuse_wine.sh` all PASS against r10 - every auditfix check, `fast` = `0` at every draw with r10's
+**The final review** (an adversarial read of `43b2e84`; every fix with a test that fails when built
+over `43b2e84`, design note section 3b):
+- **`RETROGL_CUBEMAP=face` drew its bins under another primitive's raster state** (the cube track's
+  binner x the auditfix group's per-primitive cull mode and depth bias). Mesa batches glBegin/glEnd
+  pairs and display lists into one vertex buffer; a face draw whose buffer went on from triangles to
+  lines or points drew every binned triangle at the render finish with culling OFF and the depth bias 0
+  (back faces drawn, a constant polygon offset lost), and under GL_EQUAL a split piece after the line
+  lost its 16-step relax. `fxRasterPrimitive` now draws the bins (`fxcube.c fxcfLeaveTriangles`) before
+  the raster primitive leaves GL_TRIANGLES, the relax taken back first; counted in `cubeface totals`
+  (`N time(s) the bins were drawn early`, 0 for DOOM 3's single-primitive draws). The track's entry
+  below ("Bins per face are drawn at the render finish") reads: and before a face draw's triangles give
+  way to points or lines.
+- **`face`: a split edge was cut at the same bits only when both triangles indexed the same vertices.**
+  The cut end was the lower ELEMENT INDEX; glDrawArrays, immediate mode, the compaction's gather chunks
+  and two draws reach an edge through separate copies, cut from opposite ends (t against 1 - t: a crack
+  or a double hit). `fxcube.h fxcf_first` orders the endpoints by their values. (The track's entry's "a
+  shared original edge cut at bit-identical points" is now true for those too.)
+- **`RETROGL_STENCIL2S` counted point/line runs that never happened**: `fxs2Begin` runs before the
+  first PrimitiveNotify and judged the previous draw's raster class, so a triangles-only split after
+  lines/points counted one (`fxs2_prims`, the `0 point/line run(s)` the `.124` plan reads; the auditfix
+  probe's S2+S3 read 8 for 4). It now programs that class only when the draw's first primitive is it
+  (`fxsetup.c fxs2_first_class`); the pixels never changed.
+- The merge's own guard (`tests/python/test_icd094_merge_source.py`) now pins every drop reason and every
+  label of the `doom3`/`cubeface totals` lines to its own counter (two counters trading places passed
+  every test), and is gated on its clone's git history - it looked for a name its first check guards and
+  otherwise read the shared clone, passing on the wrong tree.
+
+**Built** `679f8c11` (`be8b587e` before the review): against r10 `def82204` the imports gain
+`msvcrt!memcmp` (the reuse track's), the exports are identical (967), no SSE2 instruction, the build's
+284 warnings the same set; against `be8b587e` imports and exports identical, `.text` 4,288 bytes
+smaller (`fxRasterPrimitive`, which now calls into `fxcube.c`, is no longer inlined into the 32
+rasterizer variants: `fxtris.o` 102,484 -> 97,708 bytes).
+**Off-box, on the built DLL** (`wine_be8b587e/`; `wine_679f8c11/` for the reviewed build, with
+`auditfix_wine.sh`'s new S2+S3 check: 4 point/line runs, `be8b587e` read 8): `auditfix_wine.sh`,
+`d3pal_wine.sh` and `tnlreuse_wine.sh` all PASS against r10 - every auditfix check, `fast` = `0` at every draw with r10's
 stream but for the two fixed steps (vertex-mode downloads 20 against 26), reuse off/on the same vertex
 stream and Glide state as each other and as r10 (under `RETROGL_DOT3=skip` only a palette no draw
 samples differs). The first runs of the last two FAILED: the probes drew their DOT3 bump passes with

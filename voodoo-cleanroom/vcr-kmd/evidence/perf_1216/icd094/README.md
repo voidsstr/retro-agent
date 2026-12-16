@@ -1,16 +1,26 @@
 # ICD 0.1.94 - the release build of the four 0.1.94 tracks (clean-room lane; NOT yet run on hardware)
 
-`opengl32_retail_v0.1.94_icd094.dll` - md5 `be8b587eccd03e66866f402dce72f2a6`, 2,871,204 bytes, stamped
-`[voodoo-cleanroom 0.1.94]`, built from fork `voidsstr/retro3dfx-gl` branch `retro3dfx-094` `43b2e84`
-(= `retro3dfx-093-fixes2` + `retro3dfx-094-reuse` + `retro3dfx-094-palette` + `retro3dfx-094-cube` on
-0.1.93 r10 `26d6ee5`, and the log lines printf-checked). What it is, every switch and default, the merge,
-and the plan below in full: `voodoo-cleanroom/docs/research/doom3-v5/impl-icd094.md`.
+`opengl32_retail_v0.1.94_icd094.dll` - md5 **`679f8c11698314beb68d59cc5643b8fb`**, 2,867,356 bytes,
+stamped `[voodoo-cleanroom 0.1.94]`, built from fork `voidsstr/retro3dfx-gl` branch `retro3dfx-094`
+**`867a435`** (= `retro3dfx-093-fixes2` + `retro3dfx-094-reuse` + `retro3dfx-094-palette` +
+`retro3dfx-094-cube` on 0.1.93 r10 `26d6ee5`, the log lines printf-checked - `43b2e84`, the release
+candidate `be8b587e` - and the final review's three fixes: the face binner's bins drawn under the
+triangles' raster state, a split edge cut by its endpoints' values, the two-sided split's point/line
+count). What it is, every switch and default, the merge, the review and the plan below in full:
+`voodoo-cleanroom/docs/research/doom3-v5/impl-icd094.md` (the review: section 3b).
 
 Against the release r10 (`../../perf_1215/doom3_093/opengl32_retail_v0.1.93_r10.dll`, `def82204`):
 imports + `msvcrt.dll!memcmp` (the reuse track's), exports identical (967), no SSE2 instruction, the
-build's warnings the same set.
+build's warnings the same set. Against `be8b587e`: imports and exports identical, `.text` 4,288 bytes
+smaller (`fxRasterPrimitive` no longer inlined into the rasterizer variants).
 
-## Off-box: `wine_be8b587e/` - the three track harnesses on THIS build, each against r10
+## Off-box: `wine_679f8c11/` - the three harnesses on THIS build, each against r10
+
+All three PASS (`RUNLOG.txt`). `tools/auditfix_wine.sh` gained one check with the review: S2+S3 are six
+separate two-sided draws, 4 point/line runs happened - this build's log reads `6 walked twice over one
+transform (4 point/line run(s) ...`; `be8b587e`'s (`wine_be8b587e/auditfix/main.icdlog`) reads 8.
+
+## Off-box: `wine_be8b587e/` - the three track harnesses on the release candidate, each against r10
 
 | harness | result |
 |---|---|
@@ -30,7 +40,7 @@ reads the merged `doom3 totals` line. Re-run with:
 
 (absolute paths: the runners mount the output directory into docker).
 
-## On `.124`: `run_icd094.sh` (the lead runs it; NOT run)
+## On `.124`: `run_icd094.sh` (the lead runs it; NOT run; it checks this DLL is `679f8c11` first)
 
 Round A on this ICD (`cells_icd094.json`, 12 cells: DOOM 3 640x480 bump ON A-B-A-B `RETROGL_DOT3PAL`
 `fast` / `0`, `RETROGL_DOT3=skip`, the default normal maps, `nodl`, 1024x768 `fast` / `0`, Quake III

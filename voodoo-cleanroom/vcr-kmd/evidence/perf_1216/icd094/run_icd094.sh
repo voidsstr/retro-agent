@@ -1,6 +1,7 @@
 #!/bin/bash
 # ICD 0.1.94 (the release: fork retro3dfx-094 = retro3dfx-093-fixes2 + retro3dfx-094-reuse +
-# retro3dfx-094-palette + retro3dfx-094-cube on 0.1.93 r10 26d6ee5, head 43b2e84, built be8b587e) on
+# retro3dfx-094-palette + retro3dfx-094-cube on 0.1.93 r10 26d6ee5, integrated at 43b2e84 - the release
+# candidate be8b587e - then the final review's three fixes, head 867a435, built 679f8c11) on
 # .124 - NOT RUN by the agent that wrote it (no hardware access); the lead runs it.
 # The plan, what each arm is for and the pass criteria: voodoo-cleanroom/docs/research/doom3-v5/impl-icd094.md
 # section 6. Order (the lead's proven one, perf_1216/d3palspeed/run_d3pal.sh with its review fixes),
@@ -28,7 +29,7 @@ D=voodoo-cleanroom/vcr-kmd/evidence/perf_1216/icd094
 S=voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093
 R10=$PWD/$S/opengl32_retail_v0.1.93_r10.dll
 DLL=$PWD/$D/opengl32_retail_v0.1.94_icd094.dll
-[ "$(md5sum < "$DLL" | cut -c1-32)" = be8b587eccd03e66866f402dce72f2a6 ] || { echo "!!! $DLL is not be8b587e"; exit 1; }
+[ "$(md5sum < "$DLL" | cut -c1-32)" = 679f8c11698314beb68d59cc5643b8fb ] || { echo "!!! $DLL is not 679f8c11"; exit 1; }
 [ "$(md5sum < "$R10" | cut -c1-32)" = def82204339fee3dfdb57d4a4a40c526 ] || { echo "!!! $R10 is not def82204"; exit 1; }
 
 # round A: this ICD as the system ICD, one clean boot

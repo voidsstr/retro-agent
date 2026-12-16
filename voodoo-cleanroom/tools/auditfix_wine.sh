@@ -184,6 +184,15 @@ def checks(arm, f32arm, f16arm):
     res.append(("S6 doom3 totals: 2 DOT3 states dropped, 1 non-white primary colour counted",
                 bool(m) and (int(m.group(1)), int(m.group(2))) == (2, 1),
                 m.group(0)[-120:] if m else "no such totals fields", True))
+    # [0.1.94 review] S2+S3 are six separate two-sided draws (lines, points,
+    # triangles, twice) after S1's triangles: 4 point/line runs happened. fxs2Begin
+    # judged the PREVIOUS draw's raster class at the render start, so the release
+    # candidate be8b587e counted 8 (fxsetup.c fxs2_first_class)
+    m = re.search(r"two-sided stencil draws (\d+) walked twice over one transform \((\d+) point/line "
+                  r"run\(s\)", log)
+    res.append(("S2+S3 doom3 totals: 6 two-sided draws, 4 point/line runs (each that happened, once)",
+                bool(m) and (int(m.group(1)), int(m.group(2))) == (6, 4),
+                m.group(0) if m else "no such totals fields", True))
     cl = [l for l in log.splitlines() if "caps: " in l]
     line = cl[0][cl[0].index("caps: ") + 6:] if cl else ""
     toks = line.split(" ") if line else []
