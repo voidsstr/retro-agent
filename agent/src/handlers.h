@@ -142,6 +142,17 @@ void handle_iconarrange(SOCKET sock, const char *args);
  * ---------------------------------------------------------------------- */
 void handle_gameres(SOCKET sock, const char *args);
 void gameres_probe(void);
+/* Is the display this agent sees the box's monitor? (1.104.2,
+ * agent/shared/dispblind.h) DB_SEEING (0) when it is; otherwise the DB_*
+ * reason, written to `why`: Safe Mode, base video, session 0, or - once
+ * gameres_probe() has run - no EDID on Windows' VGA fallback. Nothing
+ * derived from the display may be WRITTEN unless this says DB_SEEING. */
+int  gameres_display_verdict(char *why, int cch);
+/* 0 = Safe Mode or base video: the hardware profile reads gpu 0000:0000, so
+ * GAMESYNC's gate and the published inventory must wait for a normal boot. */
+int  gameres_profile_trustworthy(char *why, int cch);
+/* 1 = this process runs in Vista+ session 0 (no monitor). */
+int  gameres_in_session0(void);
 int  gameres_apply_title(const char *dst_dir, const char *title,
                          int *absent_out);
 int  gameres_has_rules(const char *title);

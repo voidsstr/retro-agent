@@ -39,7 +39,14 @@
 #include "util.h"
 #include "../shared/edid.h"
 #include "../shared/gameres.h"
+#include "../shared/dispblind.h"
 #include "hostpolicy.h"
+
+/* Built at WINVER=0x0410 for Win98SE, where wingdi.h leaves these out -
+ * defined here as hwprofile.c does, rather than raising WINVER. */
+#ifndef DISPLAY_DEVICE_PRIMARY_DEVICE
+#define DISPLAY_DEVICE_PRIMARY_DEVICE 0x00000004
+#endif
 #include "../shared/grledger.h"
 
 #ifndef ENUM_CURRENT_SETTINGS
@@ -724,6 +731,148 @@ static int gr_w_cfg(const char *file, const char *body)
 }
 
 /* ---------------------------------------------------------------------- */
+/* is the display this agent sees the box's monitor? (1.104.2)              */
+/* ---------------------------------------------------------------------- */
+
+/* 1 = this process runs in Vista+ SESSION 0, which has no monitor: Windows
+ * gives it a virtual 1024x768 display with no EDID. Found on .139 (Windows
+ * 10, agent 1.100.0, 2026-11-11): its agent started from a "run whether the
+ * user is logged on or not" scheduled task, and GAMERES read "NO EDID -
+ * assuming a 4:3 tube, 1024x768" for an LG 2560x1440 144 Hz panel. On XP,
+ * session 0 IS the console - not blind. ProcessIdToSessionId is
+ * LoadLibrary'd: Win98's kernel32 lacks it, and a static import would stop
+ * the agent loading there (ntdyn.h). Moved here from gamesync.c in 1.104.2 so
+ * the startup pass asks the same question GAMESYNC does. */
+int gameres_in_session0(void)
+{
+    typedef BOOL (WINAPI *pid2sess_t)(DWORD, DWORD *);
+    OSVERSIONINFOA v;
+    pid2sess_t f;
+    DWORD sess = 1;
+    HMODULE k = GetModuleHandleA("kernel32.dll");
+
+    memset(&v, 0, sizeof(v));
+    v.dwOSVersionInfoSize = sizeof(v);
+    if (!GetVersionExA(&v) || v.dwPlatformId != VER_PLATFORM_WIN32_NT ||
+        v.dwMajorVersion < 6 || !k)
+        return 0;
+    f = (pid2sess_t)GetProcAddress(k, "ProcessIdToSessionId");
+    if (!f || !f(GetCurrentProcessId(), &sess))
+        return 0;
+    return sess == 0;
+}
+
+/* HKLM\SYSTEM\CurrentControlSet\Control\SystemStartOptions: the boot's own
+ * switches (" NOEXECUTE=OPTIN  SAFEBOOT:NETWORK  BOOTLOG", " ... BASEVIDEO").
+ * NT only; Windows 9x has no such value and gets "". HKLM\SYSTEM is not
+ * WOW64-redirected, so the 32-bit agent reads the real one. */
+static void gr_start_options(char *out, DWORD cch)
+{
+    HKEY  h;
+    DWORD type = 0, n = cch - 1;
+
+    out[0] = 0;
+    if (RegOpenKeyExA(HKEY_LOCAL_MACHINE, "SYSTEM\\CurrentControlSet\\Control",
+                      0, KEY_READ, &h) != ERROR_SUCCESS)
+        return;
+    if (RegQueryValueExA(h, "SystemStartOptions", NULL, &type, (LPBYTE)out, &n)
+            != ERROR_SUCCESS || type != REG_SZ)
+        out[0] = 0;
+    else
+        out[n < cch ? n : cch - 1] = 0;
+    RegCloseKey(h);
+}
+
+/* What drives the PRIMARY display (shared/dispblind.h DB_PRIMARY_*):
+ *   DB_PRIMARY_VGASAVE - the legacy VgaSave device (DeviceKey ...\VgaSave\...):
+ *     a vendor driver is installed and is not running - .186's GeForce at
+ *     Code 43, a vcr-kmd Diag\Disable fallback. Its DeviceID is empty, which is
+ *     why HWPROFILE then reads gpu 0000:0000.
+ *   DB_PRIMARY_STDVGA - the PnP "Standard VGA Graphics Adapter": no vendor
+ *     driver installed at all.
+ *   DB_PRIMARY_VENDOR - anything else, including no answer.
+ * Looked up the way hwextra.c does it. (The binary also imports
+ * EnumDisplayDevicesA statically elsewhere - gr_enum_modes, main.c, ai.c - so
+ * this is not what keeps the agent loadable; Windows 98 is the floor.) */
+static int gr_primary_kind(void)
+{
+    typedef BOOL (WINAPI *edd_t)(LPCSTR, DWORD, PDISPLAY_DEVICEA, DWORD);
+    edd_t f = (edd_t)GetProcAddress(GetModuleHandleA("user32.dll"),
+                                    "EnumDisplayDevicesA");
+    DISPLAY_DEVICEA dd, best;
+    OSVERSIONINFOA  ov;
+    DWORD i;
+    int   found = 0, nt;
+
+    if (!f)
+        return DB_PRIMARY_VENDOR;
+    /* The SAME entry hwprofile.c's gpu_identify() names the GPU from - the
+     * primary attached to the desktop, else the first attached one - so "no
+     * PCI id here" is exactly "the profile reads gpu 0000:0000". */
+    memset(&best, 0, sizeof(best));
+    for (i = 0; i < 16; i++) {
+        memset(&dd, 0, sizeof(dd));
+        dd.cb = sizeof(dd);
+        if (!f(NULL, i, &dd, 0))
+            break;
+        if (!(dd.StateFlags & DISPLAY_DEVICE_ATTACHED_TO_DESKTOP))
+            continue;
+        if (!found || (dd.StateFlags & DISPLAY_DEVICE_PRIMARY_DEVICE)) {
+            best = dd;
+            found = 1;
+            if (dd.StateFlags & DISPLAY_DEVICE_PRIMARY_DEVICE)
+                break;
+        }
+    }
+    if (!found)
+        return DB_PRIMARY_VENDOR;
+    memset(&ov, 0, sizeof(ov));
+    ov.dwOSVersionInfoSize = sizeof(ov);
+    nt = GetVersionExA(&ov) && ov.dwPlatformId == VER_PLATFORM_WIN32_NT;
+    return db_primary_kind(nt && !gameres_in_session0(), best.DeviceID,
+                           best.DeviceKey, best.DeviceString);
+}
+
+/* THE QUESTION, with Windows' own answers (shared/dispblind.h): DB_SEEING (0)
+ * when the display is the box's monitor, else why not. Cheap enough to ask
+ * before every write. Before gameres_probe() has run it sees Safe Mode, base
+ * video, session 0 and a VgaSave primary (a vendor driver not running); once
+ * the probe has run it also sees the Standard VGA driver with no EDID. */
+int gameres_display_verdict(char *why, int cch)
+{
+    char opts[512];
+    int  v;
+
+    gr_start_options(opts, sizeof(opts));
+    v = db_decide(GetSystemMetrics(SM_CLEANBOOT), opts, gameres_in_session0(),
+                  g_gr.probed, g_gr.panel.ok, gr_primary_kind());
+    if (why && cch > 0)
+        lstrcpynA(why, db_why(v), cch);
+    return v;
+}
+
+/* 0 = Safe Mode, base video, or a VgaSave primary: the vendor display driver
+ * is not the one in use, so this box's hardware profile reads gpu 0000:0000
+ * and anything keyed on it - the GAMESYNC capability gate, the published
+ * inventory - must wait for the vendor driver. `why` gets the reason. */
+int gameres_profile_trustworthy(char *why, int cch)
+{
+    char opts[512];
+    int  v;
+
+    gr_start_options(opts, sizeof(opts));
+    v = db_profile_verdict(GetSystemMetrics(SM_CLEANBOOT), opts, gr_primary_kind());
+    if (v == DB_SEEING) {
+        if (why && cch > 0)
+            why[0] = 0;
+        return 1;
+    }
+    if (why && cch > 0)
+        lstrcpynA(why, db_why(v), cch);
+    return 0;
+}
+
+/* ---------------------------------------------------------------------- */
 /* the desktop's own refresh rate                                           */
 /* ---------------------------------------------------------------------- */
 
@@ -864,6 +1013,16 @@ static int gr_raise_desktop_refresh(void)
         log_msg(LOG_GR, "desktop refresh: RefreshMax=0, leaving it alone");
         return 0;
     }
+    {
+        /* Never on a display that is not the box's monitor (1.104.2): every
+         * caller already asks, and this is the one write that persists into
+         * the next boot's display configuration. */
+        char why[200];
+        if (gameres_display_verdict(why, sizeof(why)) != DB_SEEING) {
+            log_msg(LOG_GR, "desktop refresh: left alone - %s", why);
+            return 0;
+        }
+    }
     if (!g_gr.panel.ok) {
         log_msg(LOG_GR, "desktop refresh: no EDID, so no measured ceiling - "
                         "leaving %d Hz alone rather than guessing at a tube",
@@ -872,6 +1031,14 @@ static int gr_raise_desktop_refresh(void)
     }
     if (want <= 0 || want <= g_gr.t.fr_hz)
         return 0;                       /* already at the best on offer */
+    if (!gr_raise_worth(g_gr.t.fr_hz, want)) {
+        /* 59 -> 60 is 59.94 -> 60.00: the same rate to every engine, and on
+         * DELL2-PC the relabel alone broke every later boot (gameres.h). */
+        log_msg(LOG_GR, "desktop refresh: %d Hz is the same nominal rate as the "
+                        "persisted %d Hz (a 1000/1001 pair) - not a raise, "
+                        "left alone", want, g_gr.t.fr_hz);
+        return 0;
+    }
 
     memset(&dm, 0, sizeof(dm));
     dm.dmSize = sizeof(dm);
@@ -1817,7 +1984,21 @@ int gameres_startup(void)
         return -1;
     }
 
-    gameres_probe();                    /* the monitor may have changed */
+    /* A display that is not the box's monitor is never measured (1.104.2,
+     * shared/dispblind.h). On DELL2-PC a Safe Mode start read "NO EDID -
+     * assuming a 4:3 tube" and rewrote 65 game values to 800x600. Asked before
+     * the probe (Safe Mode, base video, session 0) and again after it (a
+     * vendor driver that failed and left Windows on its VGA fallback). */
+    if (gameres_display_verdict(why, sizeof(why)) == DB_SEEING)
+        gameres_probe();                /* the monitor may have changed */
+    if (gameres_display_verdict(why, sizeof(why)) != DB_SEEING) {
+        _snprintf(msg, sizeof(msg) - 1, "NOT APPLIED: %s - every game keeps "
+                  "its settings until a start on the real display", why);
+        msg[sizeof(msg) - 1] = 0;
+        log_msg(LOG_GR, "*** GAME RESOLUTIONS NOT APPLIED *** %s", msg);
+        gr_store_boot(msg);
+        return 0;
+    }
     log_msg(LOG_GR, "gameres: monitor %s%s, persisted desktop %dx%d@%d -> "
             "target %dx%d (4:3 %dx%d) @%dHz",
             g_gr.t.lcd ? "LCD" : "CRT",
@@ -1883,7 +2064,19 @@ void handle_gameres(SOCKET sock, const char *args)
         const char *want = str_skip_spaces(a + 5);
         int   titles = 0, changed = 0, absent = 0;
 
+        char  why[200];
+
         gameres_probe();                /* the monitor may have changed */
+        /* Not on a display that is not the box's monitor (1.104.2): the
+         * reason goes back to the caller instead of 800x600 into every game. */
+        if (gameres_display_verdict(why, sizeof(why)) != DB_SEEING) {
+            _snprintf(json, sizeof(json) - 1,
+                      "{\"applied\":false,\"titles\":0,\"values_changed\":0,"
+                      "\"reason\":\"%s\"}", why);
+            json[sizeof(json) - 1] = 0;
+            send_text_response(sock, json);
+            return;
+        }
         /* The SAME walker the startup pass uses - see gr_apply_all(). */
         changed = gr_apply_all(want, &titles, &absent);
         /* THE POST-CONDITION, not the count of writes: the same checks the

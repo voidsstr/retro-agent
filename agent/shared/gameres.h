@@ -338,6 +338,31 @@ GR_FN int gr_fr_hz(int reg_hz)
 }
 
 /*
+ * IS RAISING THE DESKTOP FROM cur_hz TO best_hz A REAL RAISE? (agent 1.104.2)
+ *
+ * Windows' legacy display API names a rate by its integer part, so the NTSC
+ * family's 1000/1001 rates arrive as one less than their partner: 59.94 Hz is
+ * "59" beside the panel's "60", and 119.88/143.86/29.97/23.976 are 119/143/
+ * 29/23. Those pairs are the SAME rate to every engine on this library. A
+ * "raise" between them changes only a label - and on DELL2-PC (.145, Windows 7
+ * x64, AMD RX 560 on Adrenalin 22.6.1, HP 2511 over HDMI, 2026-11-23) that
+ * label change was what broke the box: ChangeDisplaySettingsA(CDS_UPDATEREGISTRY)
+ * turned its GraphicsDrivers\Configuration record from VSyncFreq 60000/1001 into
+ * 60/1 at the SAME 148.352 MHz pixel clock, and every normal boot after it hung
+ * at a black screen before logon until the record was restored from Last Known
+ * Good (2026-12-15; 3 of 3 boots failed after the relabel, 2 of 2 worked after
+ * the restore). So a raise must buy at least GR_RAISE_MIN_GAIN whole hertz.
+ * A real raise - 60 -> 75 on a CRT, 85 -> 100 - is untouched.
+ */
+#define GR_RAISE_MIN_GAIN 2
+GR_FN int gr_raise_worth(int cur_hz, int best_hz)
+{
+    if (cur_hz <= 0 || best_hz <= 0)
+        return 0;
+    return best_hz >= cur_hz + GR_RAISE_MIN_GAIN;
+}
+
+/*
  * SERIOUS ENGINE 1's gfx_iRefreshRate - %SE1HZ% / FR_SE1HZ. One function,
  * called by GAMERES and by FLEETRES.EXE, for the one file both write
  * (Scripts\Game_startup.ini).

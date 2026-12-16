@@ -1055,6 +1055,30 @@ provisioned box means `GAMESYNC RESET` + `START`; the old copies under
 `C:\Games` stay (GAMESYNC never deletes). The title table grew 96 -> 256 in
 the same release. Tests: `native/test_gamesdir.c`, `python/test_gamesdir_agent.py`.
 
+### A box that cannot see its own display is left alone (agent 1.104.2)
+
+**In Safe Mode, a base-video boot (`bcdedit vga on`), Vista+ session 0, or with
+Windows' legacy VGA device as the primary display (a vendor driver at Code 43,
+or a card the OS has no driver for), the agent writes nothing derived from the
+display and trusts no hardware profile.** DELL2-PC (`.145`) was started in Safe
+Mode on 2026-12-15 and the agent rewrote 65 game values to 800x600 ("NO EDID -
+assuming a 4:3 tube"), autodeploy ran two full GAMESYNCs on a gpu 0000:0000
+profile, and hwpublish published that profile. Now GAMERES logs `NOT APPLIED:
+<why>`, `GAMESYNC START` answers `OK refused - NOT SYNCING: <why>` (never the
+word "started" - autodeploy reads that as a run it began), and hwpublish waits
+(`HWPUBLISH force` overrides). The legacy VGA device is recognised by **no PCI
+id on the display entry HWPROFILE names the GPU from** - its DeviceKey never
+says VgaSave on XP or Windows 7. **A box that says this needs its display
+driver fixed, not the agent switched off.**
+
+**GAMERES never "raises" 59 to 60 Hz** (nor 119/120, 143/144): Windows' 59 is
+59.94 Hz, so that is a label-only change to the persisted mode, and on DELL2's
+AMD driver it hung every later boot at a black screen. A raise must buy 2 Hz.
+Recovery recipe: fleetbook `agent-refresh-relabel-59-60-hangs-amd-win7-boot`.
+Decision: `agent/shared/dispblind.h`; tests `native/test_dispblind.c`,
+`native/test_gameres.c` (`t_raise_is_never_a_relabel`),
+`python/test_gameres_blind_display.py`.
+
 ## LAN / TCP Multiplayer Is Part of a Staged Game (REQUIRED)
 
 **User directive, 2026-08-29:** games that only offer IPX out of the box must be

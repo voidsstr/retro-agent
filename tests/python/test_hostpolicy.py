@@ -348,7 +348,10 @@ def test_a_session0_sync_never_guesses_the_monitor():
     """.139 (2026-11-11): a session-0 agent saw a virtual 1024x768 'CRT' and
     was about to pin every game to it. Session 0 must skip GAMERES, loudly."""
     s = read(SRC / "gamesync.c")
-    f = _function_body(s, "gs_session0_is_blind")
+    # 1.104.2: ONE copy of the session-0 test, in gameres.c, so the GAMERES
+    # startup pass asks the same question; gamesync's name delegates to it.
+    assert "gameres_in_session0()" in _function_body(s, "gs_session0_is_blind")
+    f = _function_body(read(SRC / "gameres.c"), "gameres_in_session0")
     assert 'GetProcAddress(k, "ProcessIdToSessionId")' in f   # never a static import
     assert "dwMajorVersion < 6" in f                          # XP session 0 is the console
     body = _function_body(s, "gs_run")

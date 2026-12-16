@@ -51,6 +51,7 @@
 #include "../shared/audiofix.h"
 #include "../shared/regmerge.h"
 #include "../shared/dxprereq.h"
+#include "../shared/dispblind.h"
 #include "../shared/deskview.h"
 #include "../shared/deskset.h"
 #include "../shared/toolpath.h"
@@ -168,6 +169,10 @@ static int       g_gs_lock_ready;
 static gs_state_t g_gs;
 static volatile LONG g_gs_running;
 static int g_gs_gr_blind;   /* this run cannot see a monitor - gs_session0_is_blind() */
+/* Why the last gs_start() refused (Safe Mode, base video, or a primary
+ * display with no PCI id - 1.104.2): the GAMESYNC START reply and the STATUS
+ * message (g_gs.message, 256 bytes - every refusal fits) carry it. */
+static char g_gs_refused[320];
 static int gs_session0_is_blind(void);
 static volatile LONG g_gs_abort;
 
@@ -6079,8 +6084,20 @@ static void gs_run(const char *library)
                         "title keeps the library's settings. Run the agent in the "
                         "logged-on user's session (an interactive scheduled task) "
                         "and sync again. ***");
-    else
-        gameres_probe();
+    else {
+        /* The same question for every other screen that is not the monitor
+         * (1.104.2, shared/dispblind.h): Safe Mode and base video before the
+         * probe, a vendor driver left on Windows' VGA fallback after it. */
+        char why[200];
+        if (gameres_display_verdict(why, sizeof(why)) == DB_SEEING)
+            gameres_probe();
+        if (gameres_display_verdict(why, sizeof(why)) != DB_SEEING) {
+            g_gs_gr_blind = 1;
+            log_msg(LOG_GS, "*** GAME RESOLUTIONS NOT SET: %s. Every title keeps "
+                            "the library's settings; a sync on the real display "
+                            "sets them. ***", why);
+        }
+    }
     /* Raise the desktop to the panel's best refresh BEFORE any title is
      * written: the id Tech 3 configs carry the persisted rate so they agree
      * with what each title's own launcher writes, so the desktop has to be on
@@ -6646,25 +6663,11 @@ static DWORD WINAPI gs_worker(LPVOID param)
  * be replaced by a guess, so the sync then leaves every game's resolution as
  * the library ships it and says so (the launchers' FLEETRES still runs in the
  * player's session at launch). On XP, session 0 IS the console - not blind.
- * ProcessIdToSessionId is LoadLibrary'd: Win98's kernel32 lacks it, and a
- * static import would stop the agent loading there (ntdyn.h). */
+ * The test itself lives in gameres.c (gameres_in_session0, 1.104.2) so the
+ * GAMERES startup pass asks the same question; one copy, not two. */
 static int gs_session0_is_blind(void)
 {
-    typedef BOOL (WINAPI *pid2sess_t)(DWORD, DWORD *);
-    OSVERSIONINFOA v;
-    pid2sess_t f;
-    DWORD sess = 1;
-    HMODULE k = GetModuleHandleA("kernel32.dll");
-
-    memset(&v, 0, sizeof(v));
-    v.dwOSVersionInfoSize = sizeof(v);
-    if (!GetVersionExA(&v) || v.dwPlatformId != VER_PLATFORM_WIN32_NT ||
-        v.dwMajorVersion < 6 || !k)
-        return 0;
-    f = (pid2sess_t)GetProcAddress(k, "ProcessIdToSessionId");
-    if (!f || !f(GetCurrentProcessId(), &sess))
-        return 0;
-    return sess == 0;
+    return gameres_in_session0();
 }
 
 static int gs_start(const char *library)
@@ -6681,6 +6684,35 @@ static int gs_start(const char *library)
                 "(HKLM\\Software\\RetroAgent\\ManageModernWindows=1 overrides, "
                 "or ModernGamesOnly=1 for games only)");
         return 0;
+    }
+
+    /* Safe Mode, base video, or a primary display with no PCI id (Windows'
+     * legacy VGA device: a vendor driver at Code 43, or none for this card)
+     * (1.104.2): this hardware profile is not the box's - it names no GPU,
+     * gpu 0000:0000 - so the capability gate would judge the wrong machine
+     * (a new hash: no published verdicts, no operator overrides) and
+     * GAMESYNC never deletes what that copies. DELL2-PC, 2026-12-15:
+     * autodeploy ran two full syncs against it in Safe Mode (4,323 files, 28
+     * resolution values, one more title gated). Refused loudly, BEFORE
+     * anything is copied; the first sync with the vendor driver running does
+     * the work. -1 = refused (the caller says so), never "running".
+     * The startup loop asks every 2 minutes on an unprovisioned box, so the
+     * log says it once per reason; STATUS and the reply always carry it. */
+    {
+        static char logged[sizeof(g_gs_refused)];
+        char why[200];
+        if (!gameres_profile_trustworthy(why, sizeof(why))) {
+            _snprintf(g_gs_refused, sizeof(g_gs_refused) - 1,
+                      "NOT SYNCING: %s - not this box's profile; the next sync "
+                      "with its display driver running does the work", why);
+            g_gs_refused[sizeof(g_gs_refused) - 1] = 0;
+            if (lstrcmpA(logged, g_gs_refused) != 0) {
+                log_msg(LOG_GS, "%s", g_gs_refused);
+                lstrcpynA(logged, g_gs_refused, sizeof(logged));
+            }
+            gs_set_msg("%s", g_gs_refused);
+            return -1;
+        }
     }
 
     if (InterlockedCompareExchange((LONG *)&g_gs_running, 1, 0) != 0)
@@ -8106,9 +8138,17 @@ void handle_gamesync(SOCKET sock, const char *args)
 
     if (str_starts_with(a, "START")) {
         const char *unc = str_skip_spaces(a + 5);
-        if (gs_start(unc[0] ? unc : NULL))
+        int r = gs_start(unc[0] ? unc : NULL);
+        if (r > 0)
             send_text_response(sock, "OK started");
-        else
+        else if (r < 0) {
+            /* Never the word "started": autodeploy reads that as a run it
+             * began (scripts/fleet/autodeploy.py start_run). */
+            char reply[360];
+            _snprintf(reply, sizeof(reply) - 1, "OK refused - %s", g_gs_refused);
+            reply[sizeof(reply) - 1] = 0;
+            send_text_response(sock, reply);
+        } else
             send_text_response(sock, "OK already running");
         return;
     }

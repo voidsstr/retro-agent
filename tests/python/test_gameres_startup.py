@@ -108,7 +108,12 @@ class TestOneWalkerNotTwo(unittest.TestCase):
 
     def test_the_apply_handler_no_longer_has_its_own_loop(self):
         blk = GAMERES[GAMERES.index('if (str_starts_with(a, "APPLY"))'):]
-        blk = blk[:blk.index("        return;")]
+        # The handler's OWN return: a newline and exactly 8 spaces. 1.104.2's
+        # blind-display refusal returns from a deeper block, and a plain
+        # "        return;" matched that 12-space line first - the slice then
+        # stopped before gr_apply_all and this test silently stopped looking.
+        blk = blk[:blk.index("\n        return;")]
+        self.assertIn("gr_apply_all(", blk, "the slice must reach the walker")
         self.assertNotIn("GR_RULE_COUNT", blk,
                          "the APPLY handler kept a private copy of the walk")
 

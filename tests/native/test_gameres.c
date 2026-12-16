@@ -890,6 +890,53 @@ TEST(t_target_rate_on_a_1080p_lcd)
     CHECK_EQ_I(t.fr_hz, 60);                            /* what FR_HZ said: 60 */
 }
 
+/* A RAISE IS NEVER A RELABEL (agent 1.104.2, agent/shared/gameres.h
+ * gr_raise_worth). DELL2-PC (.145, Windows 7 x64, AMD RX 560, HP 2511 over
+ * HDMI): the driver lists 1920x1080 at 50, 59 and 60 and the desktop was
+ * persisted at "59" - Windows' legacy name for 59.94 Hz. 1.104.1 raised it to
+ * 60 because desk_hz (60) > fr_hz (59); the CDS_UPDATEREGISTRY write turned the
+ * display record into 60/1 Hz at the same 148.352 MHz clock, and every normal
+ * boot after it hung at a black screen before logon (2026-11-23..12-15).
+ * BOTH halves are asserted: the old condition WAS true for this box (the bug
+ * reproduces), and the new one refuses it - while a real raise still raises. */
+TEST(t_raise_is_never_a_relabel)
+{
+    static const int dell2[][3] = {
+        {640,480,60},{800,600,60},{1024,768,60},{1280,720,50},{1280,720,59},
+        {1280,720,60},{1280,1024,60},{1920,1080,50},{1920,1080,59},
+        {1920,1080,60}
+    };
+    gr_modes_t l; gr_target_t t; gr_panel_t p = panel_1080p();
+    gr_modes_reset(&l);
+    l.hz_cap = p.vmax;
+    add_rows(&l, dell2, sizeof(dell2) / sizeof(dell2[0]));
+    gr_decide(&p, &l, 1920, 1080, 59, 32, 0, 0, &t);
+
+    CHECK_EQ_I(t.fr_hz, 59);                       /* persisted: 59.94 */
+    CHECK_EQ_I(t.desk_hz, 60);                     /* best listed: 60.00 */
+    CHECK(t.desk_hz > t.fr_hz,
+          "the 1.104.1 condition (want > fr_hz) is true here - the bug reproduces");
+    CHECK(!gr_raise_worth(t.fr_hz, t.desk_hz),
+          "59 -> 60 is a 1000/1001 relabel and must not be raised");
+
+    /* every 1000/1001 pair Windows names one less than its partner */
+    CHECK(!gr_raise_worth(59, 60),   "59.94 -> 60");
+    CHECK(!gr_raise_worth(119, 120), "119.88 -> 120");
+    CHECK(!gr_raise_worth(143, 144), "143.86 -> 144");
+    CHECK(!gr_raise_worth(29, 30),   "29.97 -> 30");
+    CHECK(!gr_raise_worth(23, 24),   "23.976 -> 24");
+    /* real raises are untouched */
+    CHECK(gr_raise_worth(60, 75),  "60 -> 75 on a CRT is a real raise");
+    CHECK(gr_raise_worth(85, 100), "85 -> 100");
+    CHECK(gr_raise_worth(70, 72),  "70 -> 72: two whole hertz");
+    CHECK(gr_raise_worth(59, 75),  "59.94 -> 75 is real");
+    /* never downward, never from or to nothing */
+    CHECK(!gr_raise_worth(60, 60), "equal");
+    CHECK(!gr_raise_worth(75, 60), "downward");
+    CHECK(!gr_raise_worth(0, 60),  "no current rate");
+    CHECK(!gr_raise_worth(60, 0),  "no best rate");
+}
+
 /* NO EDID: only the persisted desktop - the mode the tube is SHOWING - vouches
  * for a rate, at resolutions no bigger than itself, where the driver lists
  * that exact rate. Never the driver's unclamped best. */
@@ -1498,6 +1545,7 @@ MUNIT_MAIN("gameres (per-box monitor detection and per-title resolution)",
     RUN(t_shared_files_use_the_launchers_number);
     RUN(t_target_rate_on_a_crt_with_edid);
     RUN(t_target_rate_on_a_1080p_lcd);
+    RUN(t_raise_is_never_a_relabel);
     RUN(t_target_rate_without_edid_is_the_shown_rate_or_nothing);
     RUN(t_target_rate_on_win98_without_edid);
     RUN(t_listed_rates_respect_the_cap);

@@ -346,6 +346,20 @@ DWORD WINAPI hwpublish_thread(LPVOID param)
         log_msg(LOG_HWPUB, "disabled by HKLM\\%s\\%s", HWPUB_KEY, HWPUB_ENABLE);
         return 0;
     }
+    {
+        /* Safe Mode, base video, or a primary display with no PCI id (a
+         * vendor driver at Code 43, or none for this card) (1.104.2): no
+         * vendor display driver runs, so the record would say gpu 0000:0000
+         * and overwrite the box's real one in the fleet inventory - DELL2-PC
+         * published exactly that from Safe Mode on 2026-12-15. The next agent
+         * run with the display driver working publishes. */
+        char why[200];
+        if (!gameres_profile_trustworthy(why, sizeof(why))) {
+            log_msg(LOG_HWPUB, "not publishing: %s - this hardware profile is "
+                               "not the box's", why);
+            return 0;
+        }
+    }
 
     for (attempt = 0; attempt < HWPUB_MAX_ATTEMPTS && g_running; attempt++) {
         int wait = hwpub_retry_delay_sec(attempt);
@@ -403,6 +417,21 @@ void handle_hwpublish(SOCKET sock, const char *args)
             "hardware publish disabled (HKLM\\Software\\RetroAgent\\HwPublish"
             "=0); use HWPUBLISH force to override");
         return;
+    }
+    if (!force) {
+        /* The command, too (1.104.2): inventory.py tells an operator to run
+         * HWPUBLISH by hand for a box with no record, and in Safe Mode, base
+         * video or with no PCI id on the primary display (legacy VgaSave) that
+         * would overwrite the box's real record with gpu 0000:0000.
+         * "HWPUBLISH force" still publishes, deliberately. */
+        char why[200], e[320];
+        if (!gameres_profile_trustworthy(why, sizeof(why))) {
+            _snprintf(e, sizeof(e) - 1, "not publishing: %s - this hardware "
+                      "profile is not the box's (HWPUBLISH force overrides)", why);
+            e[sizeof(e) - 1] = 0;
+            send_error_response(sock, e);
+            return;
+        }
     }
     if (g_hwpub_running) {
         send_error_response(sock, "a publish is already in progress");
