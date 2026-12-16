@@ -800,6 +800,38 @@ def test_our_glide_images_are_examined_like_the_icds():
     assert "n = reader_images(ctl_cap_reader(c->cap), caps, name, ver, MAXIMG);" in cs
 
 
+def test_the_aa_quality_rows_sit_below_the_chip_modes_own_controls():
+    """2.4.0 (seen under Wine, evidence/20261216_wine): the AA tab built every row
+    first and the chip mode's experimental switch, mode list and Disarm after them,
+    which put the new AA quality rows between the chip mode and its mode list. The
+    rows up to the chip mode come first, its controls, then the rest."""
+    pb = _body("page_build", strings=False)
+    aa = pb[pb.index("case CTL_TAB_AA: {"):pb.index("case CTL_TAB_DISPLAY: {")]
+    assert re.search(r"for \(i = 0; i < NR && !aa; i\+\+\)", aa)
+    assert "aa_rest = i;" in aa
+    tail = aa.index("y = aa_rows_after(page, tab, aa_rest, y, w);\n        break;\n    }")
+    assert aa.index('"Disarm AA now"') < tail and aa.index("Hidden overrides of the chip mode") < tail
+    # the vintage lane (no chip-mode controls) still gets every row of the tab
+    v = aa.index("if (G.lane != CTL_LANE_VCR) {")
+    assert aa.index("y = aa_rows_after(page, tab, aa_rest, y, w);", v) < aa.index("break;", v)
+    rest = _body("aa_rows_after", strings=False)
+    assert "for (i = from; i < NR; i++) {" in rest and "build_row(page, &R[i], i, &y, w);" in rest
+
+
+def test_a_label_wider_than_its_column_gets_a_second_line():
+    """2.4.0 (seen under Wine): a row label is a one-line STATIC 16 px tall, so 2.3.0's
+    "Constant polygon offset in hardware", "Texture sharpness under anti-aliasing" and
+    "Indexed geometry without the per-index path" were cut after their first line.
+    The label is measured with the panel's own font, and one that does not fit gets
+    two lines and a taller row."""
+    b = _body("build_row", strings=False)
+    assert "GetTextExtentPoint32A(dc, r->label, (int)strlen(r->label), &sz)" in b
+    assert "sz.cx > cx - 18" in b and "SelectObject(dc, g_font)" in b
+    assert 'mk(page, "STATIC", r->label, SS_LEFT | SS_NOPREFIX, 14, *y + (two ? 0 : 4), cx - 18,' in b
+    assert "two ? 30 : 16" in b
+    assert re.search(r"if \(two && lh < 28\)\s*lh = 28;[^\n]*\n\s*\*y \+= lh \+ 4;", b)
+
+
 def test_the_committed_exe_carries_the_2_4_0_rows():
     data = EXE.read_bytes()
     for s in (b"FX_GLIDE_OSD", b"FX_GLIDE_OSD_KEY", b"FX_GLIDE_OSD_POS", b"FX_GLIDE_AA_FILTER",

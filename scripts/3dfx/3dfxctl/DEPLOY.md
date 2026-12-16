@@ -316,8 +316,10 @@ built as **2.2.1** because 2.2.0 (md5 `7862c191`, 429,057 bytes) is the one
 published to `Utility\Retro Automation\3dfx\` (2026-12-15, 10:34); 2.2.1's
 import list is that build's (158 names, same six DLLs). 2.2.1 is built and
 committed, NOT published. **2.4.0** (2026-12-16: the 2.3.0 audit's seven findings,
-the Glide rows and ICD 0.1.94's values) is built and committed, NOT published -
-nothing in it has run on a box yet.
+the Glide rows and ICD 0.1.94's values; md5 `4fd5d80a`, 159 imports - one new,
+gdi32 `GetTextExtentPoint32A`, for the two-line labels) is built and committed,
+NOT published - nothing in it has run on a box yet; its `/report` and its tabs
+under Wine are in `evidence/20261216_wine/`.
 
 ## The agent deploys it (agent 1.94.0+)
 

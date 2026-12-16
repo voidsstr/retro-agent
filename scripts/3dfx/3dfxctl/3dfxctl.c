@@ -1604,7 +1604,7 @@ static void build_row(HWND page, ROWSTATE *s, int idx, int *y, int w)
 {
     const ctl_row *r = s->row;
     int id = IDC_ROW_BASE + idx * 4;
-    int cx = 212, cw = w - cx - 118, lh = 22;
+    int cx = 212, cw = w - cx - 118, lh = 22, two = 0;
     HWND lab = NULL;
     s->hctl = s->hval = s->hwhen = NULL;
     if (r->kind == CTL_K_CHECK) {
@@ -1614,7 +1614,22 @@ static void build_row(HWND page, ROWSTATE *s, int idx, int *y, int w)
                      ctl_value_matches(r->choices[ctl_check_index(r->choices)].value,
                                        s->pend_present, s->pend) ? BST_CHECKED : BST_UNCHECKED, 0);
     } else {
-        lab = mk(page, "STATIC", r->label, SS_LEFT | SS_NOPREFIX, 14, *y + 4, cx - 18, 16, 0, NULL);
+        /* 2.4.0: a label wider than its column wraps onto a second line, and the row
+         * grows to show it - 2.3.0's "Constant polygon offset in hardware" and
+         * "Indexed geometry without the per-index path" were cut after one line
+         * (seen under Wine, evidence/20261216_wine) */
+        HDC dc = GetDC(page);
+        if (dc) {
+            SIZE sz;
+            HGDIOBJ of = SelectObject(dc, g_font);
+            if (GetTextExtentPoint32A(dc, r->label, (int)strlen(r->label), &sz) &&
+                sz.cx > cx - 18)
+                two = 1;
+            SelectObject(dc, of);
+            ReleaseDC(page, dc);
+        }
+        lab = mk(page, "STATIC", r->label, SS_LEFT | SS_NOPREFIX, 14, *y + (two ? 0 : 4), cx - 18,
+                 two ? 30 : 16, 0, NULL);
         switch (r->kind) {
         case CTL_K_FLOAT:
         case CTL_K_V_GAMMA: {
@@ -1760,6 +1775,8 @@ static void build_row(HWND page, ROWSTATE *s, int idx, int *y, int w)
                 ? "The panel applies it when you press Apply (one paced display re-set) and "
                   "checks that the driver took it."
                 : "The vintage driver reads it at boot, at a mode set or when a game starts.");
+    if (two && lh < 28)
+        lh = 28;                    /* a two-line label */
     *y += lh + 4;
     if (s->note[0]) {
         int lines = text_lines(s->note, w - 40);
@@ -2135,6 +2152,24 @@ static void clk_note_last(const char *fmt, ...)
     ctl_log("startup clock: %s", b);
 }
 
+/* 2.4.0: the rows of `tab` from R[from] on, under their group headings - the AA tab
+ * builds the rows after the chip mode below the chip mode's own AA controls */
+static int aa_rows_after(HWND page, int tab, int from, int y, int w)
+{
+    const char *grp = NULL;
+    int i;
+    for (i = from; i < NR; i++) {
+        if (R[i].row->tab != tab)
+            continue;
+        if (!grp || strcmp(grp, R[i].row->group)) {
+            section(page, R[i].row->group, &y, w);
+            grp = R[i].row->group;
+        }
+        build_row(page, &R[i], i, &y, w);
+    }
+    return y;
+}
+
 static int page_build(int tab, HWND page, int w, int h)
 {
     int y = 10, i;
@@ -2251,15 +2286,19 @@ static int page_build(int tab, HWND page, int w, int h)
     }
     case CTL_TAB_AA: {
         ROWSTATE *aa = NULL;
+        int aa_rest = 0;
         if (G.lane == CTL_LANE_VCR) {
             aa_live_text(b, sizeof b);
             g_aa_live = mk_col(page, b, 14, y, w - 28, 30,
                                G.sliaa_present && G.sliaa ? COL_RED : COL_GRAY, g_small);
             y += 34;
         }
+        /* 2.4.0: the rows up to the chip mode, then its AA controls (the experimental
+         * switch, the mode list, Disarm), then the rows after it - the AA quality
+         * rows - so the mode list stays under the row it belongs to */
         {
             const char *grp = NULL;
-            for (i = 0; i < NR; i++) {
+            for (i = 0; i < NR && !aa; i++) {
                 if (R[i].row->tab != tab)
                     continue;
                 if (!grp || strcmp(grp, R[i].row->group)) {
@@ -2270,9 +2309,12 @@ static int page_build(int tab, HWND page, int w, int h)
                     aa = &R[i];
                 build_row(page, &R[i], i, &y, w);
             }
+            aa_rest = i;
         }
-        if (G.lane != CTL_LANE_VCR)
+        if (G.lane != CTL_LANE_VCR) {
+            y = aa_rows_after(page, tab, aa_rest, y, w);
             break;
+        }
         mk(page, "BUTTON", "Allow EXPERIMENTAL anti-aliasing modes (can freeze this PC)",
            BS_AUTOCHECKBOX | WS_TABSTOP, 14, y, w - 28, 18, IDC_AA_ALLOW, NULL);
         CheckDlgButton(page, IDC_AA_ALLOW, g_allow_exp ? BST_CHECKED : BST_UNCHECKED);
@@ -2318,6 +2360,7 @@ static int page_build(int tab, HWND page, int w, int h)
                 y += 34;
             }
         }
+        y = aa_rows_after(page, tab, aa_rest, y, w);
         break;
     }
     case CTL_TAB_DISPLAY: {

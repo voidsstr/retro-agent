@@ -2,7 +2,8 @@
 ==========================================================================
 
 What: `3dfxctl.exe /vcr /report C:\report.txt` - the 2.4.0 build committed
-beside this folder (md5 db836a70a4eb09c19f5e96afc7c1d32c) - in the
+beside this folder (the /report run: md5 db836a70a4eb09c19f5e96afc7c1d32c; the GUI
+shots: the final 2.4.0, md5 4fd5d80ae7c0b9e00dfc72ef8b8ed2ed) - in the
 retro-wine:bookworm container (Wine 8, a WINEARCH=win32 prefix, Xvfb), with
 REAL images where a box keeps them:
 
@@ -40,5 +41,25 @@ C:\windows\syswow64 and its HKLM\SOFTWARE in the 32-bit view: there the panel
 correctly reports `system glide3x.dll: (absent)` and `system ICD: (none)` for
 files copied to system32 - use WINEARCH=win32, as run.sh does.
 
-Not covered here: the GUI (combo contents, colours), Apply and its [WARN]
-lines, the presets - Wine has no vcr-kmd, and nothing in this folder ran on a box.
+The GUI (run_gui.sh: the same prefix, the panel started with /vcr, tabs clicked
+and scrolled with xdotool per clicks.txt - the last token scrolls with the wheel
+over the scroll bar - and the screen dumped with xwd; xwd2png.py converts):
+- gui_overview.png - the title reads v2.4.0;
+- gui_3d_glide_osd.png - the On-screen statistics group closing the 3D & Glide
+  tab: the stored "Frame rate" selected, the orange note naming the game-local
+  copy that does not implement it;
+- gui_aa_quality.png - the AA tab: the chip mode, ITS experimental switch, mode
+  list and Disarm, then the Anti-aliasing quality group (the first 2.4.0 build
+  put that group between the chip mode and its mode list - fixed, and pinned by
+  test_the_aa_quality_rows_sit_below_the_chip_modes_own_controls);
+- gui_opengl_reuse.png - the OpenGL tab's last rows: labels too wide for their
+  column now take two lines (2.3.0 cut "Constant polygon offset in hardware",
+  "Texture sharpness under anti-aliasing" and "Indexed geometry without the
+  per-index path" after one - test_a_label_wider_than_its_column_gets_a_second_line);
+  the stored "doom3" shows as "Current: ... not implemented by the installed
+  OpenGL driver" with the note naming both ICDs.
+
+Not covered here: Apply and its [WARN] lines, the presets - Wine has no vcr-kmd -
+and Windows XP's own Tahoma (the label widths are measured at run time with the
+panel's font, so a narrower font only takes fewer two-line labels). Nothing in
+this folder ran on a box.
