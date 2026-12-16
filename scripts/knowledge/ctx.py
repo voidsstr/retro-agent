@@ -119,7 +119,8 @@ class Ctx:
                  log: logging.Logger | None = None, home: Path | None = None,
                  stop: threading.Event | None = None, state: dict | None = None, *,
                  vindexes: dict | None = None, locks: dict | None = None,
-                 deadline: float | None = None, share_check: Callable | None = None):
+                 deadline: float | None = None, share_check: Callable | None = None,
+                 pause_check: Callable | None = None):
         self.memory = memory
         self.index = index
         self.redactor = redactor
@@ -133,13 +134,17 @@ class Ctx:
                       for r in ROLES}
         self.deadline = deadline          # time.monotonic() value, or None
         self.share_check = share_check
+        # -> None, or the reason chat/note/digest ingestion must wait (a local
+        # literal source failed: DESIGN.md §5.3 fail-closed). Records then stay
+        # in the spool and backfill cursors do not move.
+        self.pause_check = pause_check
         self.pass_name: str | None = None
 
     # ------------------------------------------------------------ plumbing
 
     @classmethod
     def make_for_tests(cls, home, cfg: dict | None = None, *, redactor=..., vindexes=None,
-                       share_check=None) -> "Ctx":
+                       share_check=None, pause_check=None) -> "Ctx":
         """Real Stores under home (memory.db, index.db), no VIndex unless given,
         a Redactor built from cfg unless one (or None) is passed."""
         home = config.ensure_private_dir(home)
@@ -151,7 +156,8 @@ class Ctx:
         return cls(Store(config.db_path("memory", home), role="memory"),
                    Store(config.db_path("index", home), role="index"),
                    redactor, cfg, logging.getLogger("retro-knowledge.test"), home,
-                   threading.Event(), {}, vindexes=vindexes, share_check=share_check)
+                   threading.Event(), {}, vindexes=vindexes, share_check=share_check,
+                   pause_check=pause_check)
 
     def for_pass(self, name: str, deadline_s: float | None = None) -> "Ctx":
         """A view sharing everything but `state` (this pass's cursor dict,
@@ -301,3 +307,15 @@ class Ctx:
                 return bool(got[0]), str(got[1]) if len(got) > 1 else ""
             return bool(got), "ok" if got else "share check failed"
         return check_share(self.cfg)
+
+    def chat_paused(self) -> str | None:
+        """The reason chat-derived ingestion is paused, or None. A failing
+        check counts as paused: redaction that cannot be confirmed safe is
+        treated as unsafe."""
+        if self.pause_check is None:
+            return None
+        try:
+            got = self.pause_check()
+        except Exception as e:  # noqa: BLE001
+            return f"pause check failed ({type(e).__name__})"
+        return str(got) if got else None
