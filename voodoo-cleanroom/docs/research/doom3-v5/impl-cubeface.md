@@ -1,8 +1,10 @@
 # impl-cubeface: `RETROGL_CUBEMAP=face` - DOOM 3's skies and reflections drawn on the card
 
 Key: `impl-cubeface` · 2026-12-16 · ICD 0.1.94 experimental (clean-room lane) · fork
-`voidsstr/retro3dfx-gl` branch `retro3dfx-094-cube` on fork master `975be02` (0.1.93 r8) ·
-**NOT yet run on hardware** - the lead runs the round described in section 7.
+`voidsstr/retro3dfx-gl` branch `retro3dfx-094-cube` (`78d7cc3` face mode, `6639574` the cube path's
+four audit fixes, `21ecaae` the palette guard) on fork master `26d6ee5` (0.1.93 r10) · built
+`779a0d0a` (`vcr-kmd/evidence/perf_1216/cubeface/`) · **NOT yet run on hardware** - the lead runs
+the round described in section 7. Section 8 records the rebase onto r10 and the audit findings.
 
 Research this implements: `r03-cubemap-emulation.md` technique **T1** (exact per-face split with
 per-face projective 2D textures; T2 as its fast path), `r01` sections 8 and 10.B, `r11` section 3.2.
@@ -27,13 +29,16 @@ item highlight shells, goggles - is dropped before T&L. On `.124` that was **4,7
   lookups (`fxcmStoreFace`) is made first and is untouched. The hidden faces are freed with the
   cube (`fxDDTexDel`) or at context teardown (`fxcfFreeAll`, before Mesa frees the shared state -
   that loop frees named textures without unlinking them from the list, so a later unlink would
-  walk freed memory).
+  walk freed memory). Since `6639574` the cube object itself is freed too (section 8).
 - **Classification.** `fx_check_IsInHardware` -> `fxd3_classify`: the DOOM 3 DOT3 pattern is decided
   FIRST, exactly as 0.1.93; then, only in face mode, a draw whose one unit holds a cube and whose
   other unit holds nothing or a 1D/2D texture, with no DOT3 combine anywhere, no two-sided stencil
   walk and no colour-sum pass, becomes `FXD3S_CUBE` when all six faces are stored, complete with the
   cube's own sampling parameters (synced onto the faces through `fxDDTexParam`) and not stale.
-  Otherwise it is dropped exactly as before, counted by reason.
+  Otherwise it is dropped exactly as before, counted by reason. A PALETTED cube (`GL_COLOR_INDEX`
+  base) is a face draw only under `GL_SHARED_TEXTURE_PALETTE_EXT` (`fxcf_palette_ok`, `21ecaae`):
+  the hidden faces carry its indices but not its palette, so with the shared palette off they would
+  be looked up in empty tables (section 8).
 - **Rendering.** `fxDDChooseRenderState` routes every triangle of a face draw - unclipped, quads,
   frustum-clipped polygons - through tnl's generic tables to the face binner (`fxcube.c`). The
   render start reads each vertex's direction: (s, t, r) of the cube unit's coordinates after texgen
@@ -92,7 +97,8 @@ item highlight shells, goggles - is dropped before T&L. On `.124` that was **4,7
 | `RETROGL_CUBEMAP` | `0`/`off`: not advertised · unset/`skip`/`stub`: **default**, 0.1.93 exactly · **`face`**: this |
 | markers (`fxcaps.h`) | `RETROGL_CAP:RETROGL_CUBEMAP=0`, `=skip`, **`=face`**, `RETROGL_DEFAULT:RETROGL_CUBEMAP=skip` |
 | creation log | `doom3: ... RETROGL_CUBEMAP=face ...` |
-| totals log (context destruction) | `cubeface totals: RETROGL_CUBEMAP=face - N cube draw(s) drawn on the card face by face (N in submission order ...), N triangle(s), N of them split ... into N piece(s), N face texture switch(es), N split batch(es) drawn LEQUAL 16 steps nearer under GL_EQUAL; N face level(s) stored as hidden 2D textures, N left stale; dropped: N draw(s) whose faces were not all stored, N flat/..., N needing software ..., N point/line(s), N triangle(s) without a face texture` |
+| totals log (context destruction) | `cubeface totals: RETROGL_CUBEMAP=face - N cube draw(s) drawn on the card face by face (N in submission order ...), N triangle(s), N of them split ... into N piece(s), N face texture switch(es), N split batch(es) drawn LEQUAL 16 steps nearer under GL_EQUAL; N face level(s) stored as hidden 2D textures, N left stale; dropped: N draw(s) whose faces were not all stored, N flat/..., N needing software ..., N whose vertex layout did not carry the cube's unit where its TMU reads it, N of a paletted cube with the shared palette off ..., N point/line(s), N triangle(s) without a face texture` |
+| `doom3 totals` (every mode, `6639574`) | `cube faces stored N (N too large, dimensions only; N given no texels, zeroed for their sub-images), cube objects classified ..., N cube object(s) freed, N cube draw(s) dropped; N DOT3-state change(s) raised the texture setup themselves; ...` |
 
 The 0.1.93 `doom3 totals` line still counts `N cube draw(s) dropped` - in face mode it should read
 (near) zero. The caps log line's buffer grew 1024 -> 2048: 0.1.93's table is already 1,257 bytes, so
@@ -120,7 +126,7 @@ the same fill a real cube-mapping card spends).
 
 ## 4. Tests (retro-agent)
 
-- `tests/native/test_icd_cubeface.c` (14, true source or `fxcube_pin.h` + `fxdoom3_pin.h`): the face
+- `tests/native/test_icd_cubeface.c` (16, true source or `fxcube_pin.h` + `fxdoom3_pin.h`): the face
   word and the default; the face = `fxcm_select`'s over 200,000 directions; the planes bound each face
   and a boundary is one plane negated across it; (s_h/q, t_h/q) = table 3.21 at any scale and q <= 1;
   **the chip's per-pixel divide = GL's perspective-correct lookup** (80,000 samples on one-face
@@ -130,17 +136,36 @@ the same fill a real cube-mapping card spends).
   mutation that interpolates instead of cutting canonically fails it); a rejected face has nothing; the
   draw scale; the cube-unit decision table; the order-free decision both ways (DOOM 3's sky, shells,
   glass with and without alpha writes, `blend blend`, modulate, 2x modulate, opaque LESS/EQUAL,
-  depth-only, stencil writes, SUBTRACT); the EQUAL relax rule.
+  depth-only, stencil writes, SUBTRACT); the EQUAL relax rule; **the face draw's slot is the one
+  `fxChooseVertexState` feeds from the cube's unit** for every layout (`fxcf_slot` over
+  `fxd3_emit_units`; the first rule shown writing slot 1 outside a DOT3 layout); `fxcf_palette_ok` both
+  ways.
 - `tests/native/test_icd_doom3.c`: `face` is now a known word (`#ifdef FXCM_FACE`, so a 0.1.93 clone
-  still passes); `fxdoom3_pin.h` re-pinned.
+  still passes); `fxcm_keep` (NULL pixels get zeroed storage where r10 kept none, a compressed face
+  never) and `fxd3_resetup` (every change with no setup pending raises it, never twice), each against
+  the old behaviour; `fxdoom3_pin.h` re-pinned.
+- `tests/python/test_icd_cubeface_real_driver.py` + `tests/native/harness/icd_cubeface_real.c` - **the
+  cube path RUN on the host**: the fork's Mesa core (texstore, image, convolve, imports, texformat,
+  teximage, texobj, colortab, hash, texcompress*) and the TRUE `fxddtex.c`, `fxcube.c`, `fxdd.c`,
+  `fxtris.c`, `fxtexman.c` compiled natively, `fxsetup.c`'s cube-kind block extracted verbatim; 209
+  checks. For 23 internal formats (RGBA/RGB in 8/4/5/1-bit and generic forms, L, LA, A, I, the
+  S3TC/FXT1 requests) the system copy of every face is GL's expansion byte for byte, and every hidden
+  face holds exactly what a 2D texture given the same call holds (format, Glide format, size, bytes)
+  and decodes to GL's expansion within its format; level 1 and a sub-image likewise; a compressed
+  hidden face is marked stale on a sub-image. The four audit fixes by behaviour (section 8), and a
+  `GL_COLOR_INDEX8` cube both ways. 15 checks fail against `78d7cc3`, 1 against `6639574`. Mesa 6.2's
+  FXT1 codec is compiled from a host port: it uses `unsigned long` as a 32-bit word and writes every
+  block twice as long on an LP64 host (AddressSanitizer caught it) - 32 bits on the box, so the ICD is
+  unaffected.
 - `tests/python/test_icd_cubeface_source.py` (15): the pin; the switch word, default and marker; the
   caps buffer holds the table; `fxcube.c` in the build; the DOT3 pattern decided before face; the
   texture-map fallback relaxed only for the face draw's cube unit; a face draw needing software dropped;
   the routing and its drop before T&L; the interp wrapped after the projective switch and restored; each
   face set up through the ordinary path; the faces stored after 0.1.93's copy, only in face mode, the
-  cube's faces freed before `fxDDTexDel`'s early return; the hidden textures on the eviction list, freed
-  while the list is whole; the binner using the tested decisions; the counters reaching the totals
-  line; the DOT3 path untouched.
+  cube's faces freed before `fxDDTexDel`'s no-`ti` branch; the hidden textures on the eviction list,
+  freed while the list is whole; the binner using the tested decisions; the palette test before the
+  readiness check on the base image's format; the counters (`fxcf_layout`, `fxcf_paletted` included)
+  reaching the totals line; the DOT3 path untouched.
 
 ## 5. Risks
 
@@ -161,10 +186,12 @@ the same fill a real cube-mapping card spends).
 7. **Fast-math**: bit-identity of shared cuts rests on the same code computing the same inputs (one
    `fxcf_edge_point`, sums of two equal products in either order); the host test runs without
    `-ffast-math`.
-8. **Pre-existing, left alone**: 0.1.93 never frees a cube texture object (`fxDDTexDel` returns at
-   `if (!ti)`), only its hidden faces are freed now; `glCompressedTexSubImage2D` into a face, or a
-   sub-image into a compressed hidden level, marks that face stale (its draws drop, counted) instead
-   of updating it.
+8. **Left alone**: `glCompressedTexSubImage2D` into a face, or a sub-image into a compressed hidden
+   level, marks that face stale (its draws drop, counted) instead of updating it. (The cube object
+   leak this item used to record is fixed in `6639574` - section 8.)
+9. **Cubes whose levels start above 0** (`GL_TEXTURE_BASE_LEVEL` >= 1): `fxcfReady` requires each
+   face's level 0, so such a cube is never a face draw (dropped, counted as not stored). Safe; DOOM 3
+   never does it.
 
 ## 6. Panel row (for the lead to add to `ctl_c_cubemap`)
 
@@ -173,15 +200,17 @@ CTL_CAP_ICD("RETROGL_CUBEMAP", "face") }` - store `HKCU\Environment`, variable `
 
 ## 7. Hardware test on `.124` (the lead)
 
-Build: `out/opengl32_retail.dll` from branch `retro3dfx-094-cube` (stamped 0.1.94, identified by md5
-- see the report). Box, method and harness exactly as `vcr-kmd/evidence/perf_1215/doom3_093/`: V5 6000,
-4 chips no AA (cfg 5), our whole stack, the ICD as the SYSTEM ICD, stock `DOOM3.exe`, `timedemo demo1
-usecache`, Low spec, 32-bit, vsync off, one clean safe-reboot per round (`v56k_aa_round.py`), the
-0.1.93 r8 settings (`RETROGL_DOT3` default, `image_useNormalCompression 1`).
+Build: `vcr-kmd/evidence/perf_1216/cubeface/opengl32_retail_v0.1.94_cube.dll` (md5 `779a0d0a`,
+branch `retro3dfx-094-cube` `21ecaae`, stamped 0.1.94); the round is `run_cube.sh` beside it (captures,
+round A on this build, round B on r10 in the same boot, r10 back as the system ICD). Box, method
+and harness exactly as `vcr-kmd/evidence/perf_1215/doom3_093/`: V5 6000, 4 chips no AA (cfg 5), our
+whole stack, the ICD as the SYSTEM ICD, stock `DOOM3.exe`, `timedemo demo1 usecache`, Low spec,
+32-bit, vsync off, one clean safe-reboot per round (`v56k_aa_round.py`), the 0.1.93 r8/r10 settings
+(`RETROGL_DOT3` default, `image_useNormalCompression 1`).
 
 1. **Same boot, two arms each at 640x480 and 1024x768**: `RETROGL_CUBEMAP` unset (skip - must read
-   0.1.93 r8's 11.3 / 9.5 within noise) and `RETROGL_CUBEMAP=face`. A third arm at 640x480 with DOOM
-   3's default normal maps (no cvar; r8 read 12.1) is optional.
+   0.1.93 r10's 11.6 / 9.4 within noise; round B runs r10 itself in the same boot) and
+   `RETROGL_CUBEMAP=face`.
 2. **The ICD's own lines** (`C:\retrogl.log`, one per process - keep each run's): at creation
    `doom3: ... RETROGL_CUBEMAP=face`; at destruction `cubeface totals:` - **cube draws drawn ~ the
    4,750 the skip arm drops at 1024x768** (the skip arm's `doom3 totals ... cube draw(s) dropped`),
@@ -202,3 +231,42 @@ usecache`, Low spec, 32-bit, vsync off, one clean safe-reboot per round (`v56k_a
 5. **What proves it worked**: the totals line shows the draws reaching the card with ~0 dropped, the
    captures show sky and reflections the skip arm lacks without artefacts, and fps stays within
    noise of the skip arm.
+6. **The audit fixes, in every mode**: `doom3 totals ... N cube object(s) freed` - the cubes DOOM 3
+   deleted while the context lived (non-zero if its renderer purges its images before closing the
+   context, as the GPL source suggests - unverified); `N DOT3-state change(s) raised the texture setup
+   themselves` - 0 or small in DOOM 3. Optional, manual: the leak check in the evidence README (map
+   changes and `vid_restart`, `PrivatePageCount` per step) - r10 grows by the level's stored cube faces
+   at each map change, this build should not.
+
+## 8. On 0.1.93 r10, and the audit findings of the cube path (`6639574`, `21ecaae`)
+
+The first build (`2a5407b`, on r8) was rebased onto r10 (`26d6ee5`) as `78d7cc3`. r10 rewrote the
+system-memory store of a cube face (`fxcm_store`: Mesa's 32-bit store into `rgba8888_rev`, every colour
+base expanded the GL way; `fxcmForget` when a face is re-specified) and r9 made `fxChooseVertexState`
+take its units from `fxdoom3.h` `fxd3_emit_units`; both kept, and the face mode now takes its slot from
+the same function. Then the four open findings of the 0.1.93 audit's cube group:
+
+1. **Every deleted cube leaked** (`fxddtex.c` `fxDDTexDel` returned at `if (!ti)` before
+   `_mesa_delete_texture_object`; 0.1.93 gives a cube map no `tfxTexInfo`, and Mesa frees an object
+   only through this hook): the object, every face image and every stored face - DOOM 3 purges its
+   level cubes at each map load under `com_purgeAll` (`.124` has 255 MB). Now freed on the no-`ti`
+   branch, forgotten first by the cube-kind cache (`fxcmForget`: a later object at the same address
+   and name must not inherit a NORM/CONST classification), counted.
+2. **A face specified with NULL pixels got no storage** (`fxcmStoreFace`), so the
+   `glTexSubImage2D`/`glCopyTexSubImage2D` that fill it never reached the DOT3 lookups - now zeroed
+   storage (`fxdoom3.h` `fxcm_keep`), counted; a `glCompressedTexImage2D` face still keeps its
+   dimensions only (zeroed texels would read as a real black face).
+3. **`fx_check_IsInHardware` read `Image[0][0]->Border`** of a unit whose texture may now be a cube
+   (a DOT3 draw's unit 1, a face draw's cube unit): NULL when its levels start at 1 - now the base
+   level, the image Mesa's completeness test guarantees.
+4. **A cube bind, face upload or cube `glTexParameter` changed `d3state` with no texture setup**: the
+   hooks return early for cube targets, so the next draw ran on the previous state's setup (the
+   DOT3 palette, the untextured combine, the alpha shift). `fxCheckIsInHardware` now raises
+   `FX_NEW_TEXTURING` itself on a change with none pending (`fxdoom3.h` `fxd3_resetup`), counted.
+5. **Found by the host run (`21ecaae`)**: a paletted cube was a face draw whose hidden faces had
+   empty palettes (`glColorTableEXT` on the cube target reaches the cube object only) - black with the
+   shared palette off. Now dropped there, counted; a face draw under the shared palette.
+
+Each has a test that fails on the code before it (section 4): the host run of the real driver code
+fails 15 checks on `78d7cc3` (the NULL faces, the frees, the level-0 read - its child dies of SIGSEGV -
+and the setup raises) and 1 on `6639574` (the palette), and passes all 209 on `21ecaae`.

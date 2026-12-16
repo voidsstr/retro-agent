@@ -1,0 +1,9 @@
+[
+ ["d3_warm", "doom3:retrogl", "640x480", 32, ["--max-run", "1800", "--cvar", "image_useNormalCompression=1"]],
+ ["d3_cube_640_skip", "doom3:retrogl", "640x480", 32, ["--max-run", "1800", "--cvar", "image_useNormalCompression=1"]],
+ ["d3_cube_640_face", "doom3:retrogl", "640x480", 32, ["--max-run", "1800", "--cvar", "image_useNormalCompression=1", "--env", "RETROGL_CUBEMAP=face"]],
+ ["d3_cube_640_skip2", "doom3:retrogl", "640x480", 32, ["--max-run", "1800", "--cvar", "image_useNormalCompression=1"]],
+ ["d3_cube_640_face2", "doom3:retrogl", "640x480", 32, ["--max-run", "1800", "--cvar", "image_useNormalCompression=1", "--env", "RETROGL_CUBEMAP=face"]],
+ ["d3_cube_1024_skip", "doom3:retrogl", "1024x768", 32, ["--max-run", "1800", "--cvar", "image_useNormalCompression=1"]],
+ ["d3_cube_1024_face", "doom3:retrogl", "1024x768", 32, ["--max-run", "1800", "--cvar", "image_useNormalCompression=1", "--env", "RETROGL_CUBEMAP=face"]]
+]
