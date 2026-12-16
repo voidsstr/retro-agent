@@ -1,0 +1,43 @@
+tnlreuse_wine: ICD md5 abafe2339305122b8de5df7dd1be280c
+  ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.94] | Mesa Glide v0.62 Voodoo3 (tm) | RETROGL_TNL_REUSE=(unset)
+  ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.94] | Mesa Glide v0.62 Voodoo3 (tm) | RETROGL_TNL_REUSE=1
+ok   off STEP 01 fill                   hash=41e920b5b9b9eb78 verts=2607 calls=144
+ok   off STEP 02 3 passes gathered      hash=b2f36acaff07d514 verts=3714 calls=213
+ok   off STEP 03 3 passes rebased       hash=103af8b41c92b37b verts=4911 calls=240
+ok   off STEP 04 2 passes range         hash=99259baeca8e7bb7 verts=9815 calls=500
+ok   off STEP 05 matrix between         hash=a2532f69240403a6 verts=10850 calls=577
+DIFF off STEP 06 subdata between        hash=35679cababd6545b verts=11887 calls=655
+     on  STEP 06 subdata between        hash=39794da15ac3365b verts=11879 calls=655
+DIFF off STEP 07 bufferdata between     hash=47838c51f9e3c677 verts=12571 calls=711
+     on  STEP 07 bufferdata between     hash=c2e564dcfa342877 verts=12563 calls=711
+DIFF off STEP 08 client memory          hash=dcecbfea7b794b17 verts=13323 calls=733
+     on  STEP 08 client memory          hash=76f84072a263ed17 verts=13315 calls=733
+DIFF off STEP 09 drawarrays             hash=b49a45de96d53b87 verts=13643 calls=837
+     on  STEP 09 drawarrays             hash=6c108e1431aedd87 verts=13635 calls=837
+DIFF off STEP 10 drawrangeelements      hash=9932acb166e82d7f verts=18049 calls=1059
+     on  STEP 10 drawrangeelements      hash=cd8ee2d9ea5c4f7f verts=18041 calls=1059
+DIFF off STEP 11 clip plane             hash=1383648ea0084be1 verts=19018 calls=1166
+     on  STEP 11 clip plane             hash=df2c952afc746de1 verts=19010 calls=1166
+DIFF off STEP 12 depth range            hash=10e7260a94d7fb63 verts=19927 calls=1247
+     on  STEP 12 depth range            hash=72b51b36038ddd63 verts=19919 calls=1247
+DIFF off STEP 13 locked arrays          hash=f0465b8c0c0ebaeb verts=24141 calls=1457
+     on  STEP 13 locked arrays          hash=812a2022369a9ceb verts=24133 calls=1457
+DIFF off STEP 14 immediate between      hash=0142188094d7574b verts=24736 calls=1508
+     on  STEP 14 immediate between      hash=efe0f9e36bf6f94b verts=24728 calls=1508
+DIFF off STEP 15 all clipped            hash=0142188094d7574b verts=24736 calls=1508
+     on  STEP 15 all clipped            hash=efe0f9e36bf6f94b verts=24728 calls=1508
+DIFF off STEP 16 w=0 volume clipped     hash=de0df8c643379f7f verts=24998 calls=1572
+     on  STEP 16 w=0 volume clipped     hash=c33110fe1bcc817f verts=24990 calls=1572
+DIFF off STEP 17 ushort indices         hash=e0a3f1a4bc3c1f63 verts=25578 calls=1630
+     on  STEP 17 ushort indices         hash=c47e79897ce24163 verts=25570 calls=1630
+DIFF off STEP 18 lighting eye coords    hash=793f1e29ed36baa3 verts=26130 calls=1680
+     on  STEP 18 lighting eye coords    hash=bb92d53234e29ca3 verts=26122 calls=1680
+DIFF off STEP 19 mapped write between   hash=ac2a2656d51f2698 verts=26952 calls=1761
+     on  STEP 19 mapped write between   hash=e3319a09d72c8eb0 verts=26944 calls=1761
+DIFF off STEP 20 a b a                  hash=f1b8e7a290fc6faa verts=27800 calls=1821
+     on  STEP 20 a b a                  hash=d7007e58e575a6d2 verts=27792 calls=1821
+totals: keyed/reused/transformed/client/other = (44, 18, 26, 2, 0) (expected (44, 16, 28, 2, 0)); 4400 vertices not transformed again
+  on : tnl reuse: RETROGL_TNL_REUSE=1 - a draw that transforms the same buffer-object vertices with the same transform, clip planes and viewport as the draw before it reuses that draw's clip coordinates, projected coordinates and clip codes (exact
+  on : tnl reuse totals: RETROGL_TNL_REUSE=1 - 44 draw(s) keyed: 18 reused the draw before's transformed positions (4400 vertices not transformed again), 26 transformed (a new key), the rest dropped before the transform (the RETROGL_DOT3/CUBEMAP s
+  off: tnl reuse: RETROGL_TNL_REUSE=0 - every draw transforms its vertices (0.1.93's path) (tnl/t_reuse.h)
+tnlreuse_wine: FAILED: vertex stream differs at 06; vertex stream differs at 07; vertex stream differs at 08; vertex stream differs at 09; vertex stream differs at 10; vertex stream differs at 11; vertex stream differs at 12; vertex stream differs at 13; vertex stream differs at 14; vertex stream differs at 15; vertex stream differs at 16; vertex stream differs at 17; vertex stream differs at 18; vertex stream differs at 19; vertex stream differs at 20; the ICD's totals are not the probe's expectation

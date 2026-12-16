@@ -1,0 +1,24 @@
+ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.94] | Mesa Glide v0.62 Voodoo3 (tm) | RETROGL_TNL_REUSE=doom3 | plain
+STEP 01 fill                   hash=41e920b5b9b9eb78 verts=2607 calls=144 state=94ae185a363a81c3 draws=144
+STEP 02 3 passes gathered      hash=b2f36acaff07d514 verts=3714 calls=213 state=f4507f827c02df67 draws=213
+STEP 03 3 passes rebased       hash=103af8b41c92b37b verts=4911 calls=240 state=c929cdf019e4a343 draws=240
+STEP 04 2 passes range         hash=99259baeca8e7bb7 verts=9815 calls=500 state=40134a6d6816fd73 draws=500
+STEP 05 matrix between         hash=a2532f69240403a6 verts=10850 calls=577 state=f19fa4145598f1b7 draws=577
+STEP 06 subdata between        hash=35679cababd6545b verts=11887 calls=655 state=29f7498141b7619f draws=655
+STEP 07 bufferdata between     hash=47838c51f9e3c677 verts=12571 calls=711 state=8e9beac0d165e23f draws=711
+STEP 08 client memory          hash=dcecbfea7b794b17 verts=13323 calls=733 state=0067a60689ebd1c7 draws=733
+STEP 09 drawarrays             hash=b49a45de96d53b87 verts=13643 calls=837 state=7509ff9bc8a074a7 draws=837
+STEP 10 drawrangeelements      hash=9932acb166e82d7f verts=18049 calls=1059 state=aa10d90cb170ae4f draws=1059
+STEP 11 clip plane             hash=1383648ea0084be1 verts=19018 calls=1166 state=a80c97a5c817a6db draws=1166
+STEP 12 depth range            hash=10e7260a94d7fb63 verts=19927 calls=1247 state=f2e84fbfac30d95f draws=1247
+STEP 13 locked arrays          hash=f0465b8c0c0ebaeb verts=24141 calls=1457 state=24ab54dc84a6c3f7 draws=1457
+STEP 14 immediate between      hash=0142188094d7574b verts=24736 calls=1508 state=9b529d513d03c3b3 draws=1508
+STEP 15 all clipped            hash=0142188094d7574b verts=24736 calls=1508 state=9b529d513d03c3b3 draws=1508
+STEP 16 w=0 volume clipped     hash=de0df8c643379f7f verts=24998 calls=1572 state=86b2ac00863bb6b3 draws=1572
+STEP 17 ushort indices         hash=e0a3f1a4bc3c1f63 verts=25578 calls=1630 state=6134d4b06793e79b draws=1630
+STEP 18 lighting eye coords    hash=793f1e29ed36baa3 verts=26130 calls=1680 state=8df565be387905c3 draws=1680
+STEP 19 mapped write between   hash=ac2a2656d51f2698 verts=26952 calls=1761 state=0cfd80ba8ac38637 draws=1761
+STEP 20 a b a                  hash=f1b8e7a290fc6faa verts=27800 calls=1821 state=f87b685ed52664c7 draws=1821
+STEP 21 two clip planes        hash=f0796cff4afc23ca verts=28034 calls=1859 state=079f8249e2bc9acf draws=1859
+STEP 22 clipper-changed code   hash=4011038903466b92 verts=28046 calls=1863 state=834feca38593983f draws=1863
+EXPECT keyed=48 reused=18 transformed=30 client=2 other=0 dropped=0

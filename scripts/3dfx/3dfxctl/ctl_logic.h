@@ -473,13 +473,13 @@ static const ctl_row ctl_rows[] = {
       "bump detail for the surface (256 dot products), the card does the rest. 'One light "
       "direction per surface' skips the per-vertex part (curved models such as the "
       "player's hands can go dark). DOOM 3 needs image_useNormalCompression 1 for it. "
-      "Skip drops the bump pass before any CPU work: fastest, the flat look of the "
-      "patched exe." },
+      "Skip drops the bump pass before it is transformed or drawn: fastest, the flat look "
+      "of the patched exe." },
     { CTL_ID_GL_CUBEMAP, CTL_LANE_VCR, CTL_TAB_GL, CTL_ST_ENV, "RETROGL_CUBEMAP", CTL_K_CHOICE, CTL_WHEN_EXPLORER, CTL_F_R_ICD, ctl_c_cubemap, 0, 0, 0,
       "DOOM 3-class features (emulated)", "Cube maps",
       "The card cannot sample a cube map. Its faces are kept in system memory for the "
       "bump-mapping lookups; a surface that samples one any other way (skies, glass "
-      "reflections) is not drawn, as before - and costs no CPU time." },
+      "reflections) is not drawn, as before - it is dropped before it is transformed." },
     { CTL_ID_GL_STENCIL2S, CTL_LANE_VCR, CTL_TAB_GL, CTL_ST_ENV, "RETROGL_STENCIL2S", CTL_K_CHOICE, CTL_WHEN_EXPLORER, CTL_F_R_ICD, ctl_c_stencil2s, 0, 0, 0,
       "DOOM 3-class features (emulated)", "Two-sided stencil",
       "Lets DOOM 3 send each shadow volume once instead of twice: the driver transforms "

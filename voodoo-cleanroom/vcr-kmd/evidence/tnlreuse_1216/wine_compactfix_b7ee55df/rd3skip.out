@@ -1,0 +1,28 @@
+ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.93] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_TNL_REUSE=(unset) | --doom3
+STEP 01 fill                   hash=62f075740722338d verts=2607 calls=144
+STEP 02 3 passes gathered      hash=3c0449890461d7bb verts=3714 calls=213
+STEP 03 3 passes rebased       hash=a2de0ffac5d5e9d1 verts=4911 calls=240
+STEP 04 2 passes range         hash=e9dca351aa1b6e95 verts=9815 calls=500
+STEP 05 matrix between         hash=358a7e8e908d7596 verts=10850 calls=577
+STEP 06 subdata between        hash=1ec251feb3ae4dd7 verts=11887 calls=655
+STEP 07 bufferdata between     hash=8b79dc5605b07837 verts=12571 calls=711
+STEP 08 client memory          hash=c45bc1037d6d8eff verts=13323 calls=733
+STEP 09 drawarrays             hash=a6fe8403d9a00043 verts=13643 calls=837
+STEP 10 drawrangeelements      hash=5f305c677a062beb verts=18049 calls=1059
+STEP 11 clip plane             hash=993275df4d6d07f5 verts=19018 calls=1166
+STEP 12 depth range            hash=ea2fba440262d584 verts=19927 calls=1247
+STEP 13 locked arrays          hash=d4378ea88604f7d4 verts=24141 calls=1457
+STEP 14 immediate between      hash=01fbd2dfd4a195d6 verts=24736 calls=1508
+STEP 15 all clipped            hash=01fbd2dfd4a195d6 verts=24736 calls=1508
+STEP 16 w=0 volume clipped     hash=c2fe65b598a6619a verts=24998 calls=1572
+STEP 17 ushort indices         hash=ad9a49d4d0aeffea verts=25578 calls=1630
+STEP 18 lighting eye coords    hash=fd26d014fa34bae2 verts=26130 calls=1680
+STEP 19 mapped write between   hash=4e145157583b0267 verts=26952 calls=1761
+STEP 20 a b a                  hash=df39096227c7fcf1 verts=27800 calls=1821
+STEP 21 two clip planes        hash=dd8a88785503f651 verts=28034 calls=1859
+STEP 22 clipper-changed code   hash=902a6d4c611af225 verts=28046 calls=1863
+STEP 23 dot3 vertex reused     hash=c3b1e5a5800cbcbd verts=28554 calls=1915
+STEP 24 dot3 palette reused    hash=14b73b85dc71029d verts=29142 calls=1935
+STEP 25 cube skip between      hash=a2a1c87303bb1135 verts=29626 calls=1979
+STEP 26 two-sided stencil      hash=acaf4bed07607445 verts=30086 calls=2095
+EXPECT keyed=59 reused=24 transformed=34 client=2 other=0 dropped=1
