@@ -61,6 +61,17 @@
  *                          any other way (skies, reflections) is dropped
  *                          before T&L - 0.1.92 drew those untextured or not
  *                          at all, and never with the cube.
+ *                        "face" = [0.1.94] as "skip" for the DOT3 lookups,
+ *                          and every face is ALSO stored as a hidden 2D
+ *                          texture (each level, the internal format the game
+ *                          asked for - compressed when it asked) that
+ *                          reaches texture memory at its first face draw; a
+ *                          draw sampling a cube map any other way is drawn
+ *                          on the card face by face (fxcube.h: each triangle
+ *                          on its directions' face with projective
+ *                          coordinates, split along the face boundaries when
+ *                          its directions disagree). The DOT3 pattern is
+ *                          decided first and is unchanged.
  *                        "0" / "off" = not advertised.
  *   RETROGL_STENCIL2S  GL_EXT_stencil_two_side (hardware stencil only):
  *                        unset / "1" / "on" = advertised; a two-sided draw is
@@ -116,6 +127,7 @@
 /* RETROGL_CUBEMAP */
 #define FXCM_OFF     0
 #define FXCM_SKIP    1
+#define FXCM_FACE    2   /* [0.1.94] skies/reflections drawn face by face (fxcube.h) */
 /* RETROGL_STENCIL2S / RETROGL_ZBIAS */
 #define FXDM_OFF     0
 #define FXDM_ON      1
@@ -231,6 +243,8 @@ fxcm_mode(const char *e, int *known)
 
    if (fxdm_unset(e) || fxdm_word(e, "skip") || fxdm_word(e, "stub"))
       mode = FXCM_SKIP;
+   else if (fxdm_word(e, "face"))
+      mode = FXCM_FACE;
    else if (fxdm_word(e, "0") || fxdm_word(e, "off"))
       mode = FXCM_OFF;
    else
@@ -739,6 +753,49 @@ fxd3_emit_units(unsigned int enabled, int dot3, int dot3v)
    if (dot3)
       return enabled & 0x1u;
    return enabled;
+}
+
+/* [0.1.94] What fxddtex.c fxcmStoreFace keeps of a cube face level for the
+ * DOT3 lookups (fxsetup.c fxcm_sample):
+ *   FXCM_KEEP_TEXELS - its texels, as R,G,B,A bytes (fxcm_store);
+ *   FXCM_KEEP_ZERO   - zeroed storage: a glTexImage2D with NULL pixels leaves
+ *                      the texels undefined until glTexSubImage2D or
+ *                      glCopyTexSubImage2D define them, and those land only
+ *                      where there is storage (0.1.93 kept none, so a face
+ *                      filled that way was never seen by the lookups);
+ *   FXCM_KEEP_BIG    - dimensions only: the base level, wider or taller than
+ *                      FXCM_MAX_STORED;
+ *   FXCM_KEEP_DIMS   - dimensions only: not the base level, or compressed
+ *                      texels (glCompressedTexImage2D) this driver does not
+ *                      decode - zeroed storage there would be read as a real
+ *                      (black) face, which a missing one never is.
+ * Mesa's completeness test reads the dimensions alone. */
+#define FXCM_KEEP_DIMS    0
+#define FXCM_KEEP_TEXELS  1
+#define FXCM_KEEP_ZERO    2
+#define FXCM_KEEP_BIG     3
+static __inline int
+fxcm_keep(int level, int base_level, int w, int h, int have_pixels, int compressed)
+{
+   if (level != base_level || compressed)
+      return FXCM_KEEP_DIMS;
+   if (w > FXCM_MAX_STORED || h > FXCM_MAX_STORED)
+      return FXCM_KEEP_BIG;
+   return have_pixels ? FXCM_KEEP_TEXELS : FXCM_KEEP_ZERO;
+}
+
+/* [0.1.94] Whether fxtris.c fxCheckIsInHardware must raise FX_NEW_TEXTURING
+ * because the draw's DOT3 state changed (old -> now) with no texture setup
+ * already pending (texturing_pending). The texture setup reads d3state - the
+ * untextured combine of a per-vertex DOT3 draw, the DOT3 palette and the
+ * paletted source of a palette DOT3 draw, the alpha shift - but a cube bind,
+ * a cube face upload or a cube glTexParameter changes it through hooks that
+ * return early for cube targets (fxddtex.c), so 0.1.93 drew the next draw on
+ * the previous state's texture setup. */
+static __inline int
+fxd3_resetup(unsigned int old_state, unsigned int now_state, int texturing_pending)
+{
+   return old_state != now_state && !texturing_pending;
 }
 
 #endif /* FXDOOM3_H */

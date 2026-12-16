@@ -93,7 +93,13 @@ TEST(the_switches_read_their_words_and_default_otherwise)
    CHECK_EQ_I(fxcm_mode(NULL, &k), FXCM_SKIP);       CHECK_EQ_I(k, 1);
    CHECK_EQ_I(fxcm_mode("stub", &k), FXCM_SKIP);     CHECK_EQ_I(k, 1);
    CHECK_EQ_I(fxcm_mode("off", &k), FXCM_OFF);       CHECK_EQ_I(k, 1);
+#ifdef FXCM_FACE
+   /* 0.1.94: skies and reflections face by face (test_icd_cubeface.c) */
+   CHECK_EQ_I(fxcm_mode("face", &k), FXCM_FACE);     CHECK_EQ_I(k, 1);
+   CHECK_EQ_I(fxcm_mode("paraboloid", &k), FXCM_SKIP); CHECK_EQ_I(k, 0);
+#else
    CHECK_EQ_I(fxcm_mode("face", &k), FXCM_SKIP);     CHECK_EQ_I(k, 0);
+#endif
    /* RETROGL_STENCIL2S / RETROGL_ZBIAS: default on */
    CHECK_EQ_I(fxdm_onoff(NULL, &k), FXDM_ON);        CHECK_EQ_I(k, 1);
    CHECK_EQ_I(fxdm_onoff("1", &k), FXDM_ON);         CHECK_EQ_I(k, 1);
@@ -721,6 +727,90 @@ TEST(subtract_and_add_signed_take_a_one_minus_arg1)
    }
 }
 
+#ifdef FXCM_KEEP_ZERO
+/* [0.1.94] fxcm_keep - what fxddtex.c fxcmStoreFace keeps of a cube face
+ * level. The 0.1.93 audit: a face specified with NULL pixels got NO storage
+ * (fxcmStoreFace returned at `!pixels`), and fxDDTexSubImage2D's cube branch
+ * stores only where storage exists, so a face filled by glTexSubImage2D or
+ * glCopyTexSubImage2D never reached the DOT3 lookups. */
+static int
+keep_26d6ee5(int level, int base, int w, int h, int pixels)   /* the r10 rule, literally */
+{
+   if (level != base)
+      return FXCM_KEEP_DIMS;
+   if (w > FXCM_MAX_STORED || h > FXCM_MAX_STORED || !pixels)
+      return (pixels ? FXCM_KEEP_BIG : FXCM_KEEP_DIMS);
+   return FXCM_KEEP_TEXELS;
+}
+#endif
+
+TEST(a_face_specified_without_texels_gets_storage_for_its_sub_images)
+{
+#ifdef FXCM_KEEP_ZERO
+   static const int widths[] = { 1, 2, 64, FXCM_MAX_STORED - 1, FXCM_MAX_STORED,
+                                 FXCM_MAX_STORED + 1, 300 };
+   int lvl, wi, px, big = 0;
+   CHECK(FXCM_KEEP_DIMS != FXCM_KEEP_TEXELS && FXCM_KEEP_DIMS != FXCM_KEEP_ZERO
+         && FXCM_KEEP_DIMS != FXCM_KEEP_BIG && FXCM_KEEP_TEXELS != FXCM_KEEP_ZERO
+         && FXCM_KEEP_TEXELS != FXCM_KEEP_BIG && FXCM_KEEP_ZERO != FXCM_KEEP_BIG,
+         "four distinct answers");
+   /* the fix: NULL pixels at the base level -> zeroed storage */
+   CHECK(fxcm_keep(0, 0, 32, 32, 0, 0) == FXCM_KEEP_ZERO, "32x32 base level, NULL -> zeroed storage");
+   CHECK(keep_26d6ee5(0, 0, 32, 32, 0) == FXCM_KEEP_DIMS, "26d6ee5 kept nothing for it (the bug)");
+   CHECK(fxcm_keep(2, 2, 8, 8, 0, 0) == FXCM_KEEP_ZERO, "the base level is BaseLevel, not 0");
+   /* unchanged answers */
+   CHECK(fxcm_keep(0, 0, 32, 32, 1, 0) == FXCM_KEEP_TEXELS, "texels given -> stored");
+   CHECK(fxcm_keep(1, 0, 16, 16, 1, 0) == FXCM_KEEP_DIMS, "a mip level -> dimensions only");
+   CHECK(fxcm_keep(0, 1, 32, 32, 1, 0) == FXCM_KEEP_DIMS, "below the base level -> dimensions only");
+   CHECK(fxcm_keep(0, 0, FXCM_MAX_STORED + 1, 1, 1, 0) == FXCM_KEEP_BIG, "too wide -> too large");
+   CHECK(fxcm_keep(0, 0, 1, FXCM_MAX_STORED + 1, 0, 0) == FXCM_KEEP_BIG, "too tall, NULL -> too large");
+   CHECK(fxcm_keep(0, 0, FXCM_MAX_STORED, FXCM_MAX_STORED, 1, 0) == FXCM_KEEP_TEXELS, "256 fits");
+   /* a compressed upload is never zero-stored: zeroed texels would be read as
+    * a real black face where 0.1.93 (rightly) had no face at all */
+   CHECK(fxcm_keep(0, 0, 32, 32, 0, 1) == FXCM_KEEP_DIMS, "glCompressedTexImage2D -> dimensions only");
+   CHECK(fxcm_keep(0, 0, 512, 512, 0, 1) == FXCM_KEEP_DIMS, "compressed and large -> not counted as large");
+   /* everywhere else the fix agrees with r10, field for field */
+   for (lvl = 0; lvl < 3; lvl++)
+      for (wi = 0; wi < (int) (sizeof widths / sizeof widths[0]); wi++)
+         for (px = 0; px < 2; px++) {
+            const int w = widths[wi];
+            int now = fxcm_keep(lvl, 0, w, 4, px, 0), old = keep_26d6ee5(lvl, 0, w, 4, px);
+            if (lvl == 0 && w <= FXCM_MAX_STORED && !px)
+               CHECK(now == FXCM_KEEP_ZERO && old == FXCM_KEEP_DIMS, "the one change");
+            else if (!(lvl == 0 && w > FXCM_MAX_STORED && !px))
+               CHECK(now == old, "unchanged elsewhere");
+            else {
+               CHECK(now == FXCM_KEEP_BIG && old == FXCM_KEEP_DIMS, "a NULL large face now counts as large");
+               big++;
+            }
+         }
+   CHECK(big == 2, "the too-large widths were reached");
+#else
+   printf("    NOT RUN: this clone's fxdoom3.h predates ICD 0.1.94 (no fxcm_keep)\n");
+#endif
+}
+
+TEST(a_dot3_state_change_raises_the_texture_setup_itself)
+{
+#ifdef FXCM_KEEP_ZERO
+   unsigned int a, b;
+   /* the audit's scenario: unit 1's cube becomes complete through a cube bind
+    * (fxDDTexBind returns early for cube targets): NONE -> DOT3 with no setup
+    * pending. 0.1.93 ran none - the TMU kept decoding the normal map as P_8 */
+   CHECK(fxd3_resetup(0u /* FXD3S_NONE */, 1u /* FXD3S_DOT3 */, 0) == 1, "NONE -> DOT3: set up");
+   CHECK(fxd3_resetup(1u, 3u /* FXD3S_DOT3V */, 0) == 1, "DOT3 -> DOT3V: set up (untextured combine)");
+   CHECK(fxd3_resetup(1u, 1u, 0) == 0, "no change: nothing to do");
+   CHECK(fxd3_resetup(0u, 1u, 1) == 0, "a setup already pending is not raised (or counted) again");
+   for (a = 0; a < 5; a++)
+      for (b = 0; b < 5; b++) {
+         CHECK(fxd3_resetup(a, b, 0) == (a != b), "every change with nothing pending");
+         CHECK(fxd3_resetup(a, b, 1) == 0, "never when already pending");
+      }
+#else
+   printf("    NOT RUN: this clone's fxdoom3.h predates ICD 0.1.94 (no fxd3_resetup)\n");
+#endif
+}
+
 MUNIT_MAIN("ICD 0.1.93 DOOM 3-class features (fxdoom3.h)", {
    RUN(header_under_test);
    RUN(the_switches_read_their_words_and_default_otherwise);
@@ -745,4 +835,6 @@ MUNIT_MAIN("ICD 0.1.93 DOOM 3-class features (fxdoom3.h)", {
    RUN(the_chips_bias_is_taken_only_where_glide_does_not_scale_it);
    RUN(the_dot3_emulation_serves_only_the_states_it_reproduces);
    RUN(subtract_and_add_signed_take_a_one_minus_arg1);
+   RUN(a_face_specified_without_texels_gets_storage_for_its_sub_images);
+   RUN(a_dot3_state_change_raises_the_texture_setup_itself);
 })
