@@ -1,0 +1,1659 @@
+{
+ "figure": "ra-bench (ra-bench, ra-bench-aa, ra-bench-doom3)",
+ "about": "The Voodoo 5 6000 benchmark numbers the ra-bench figures draw (diagrams/ra_bench.py). Every row names the file in this repository, the line and the verbatim quote it came from; 'value' (a fact row) or every number in 'values' (a series row, in the quote's own order) must occur in the quote, and every string in 'texts' in the quote or in a 'context' quote. 'stack' is the driver stack of the measurement: all-ours = our ICD + our h5 Glide + our vcr-kmd kernel driver; amigamerlin = AmigaMerlin 3.1-R11's own ICD, Glide and kernel driver; hybrid = our ICD + our Glide over AmigaMerlin's kernel driver; published = a third-party run on another PC (context only, its CPU named). 'figures' names the figures that must draw the row; the module refuses a row they do not cite.",
+ "checked": "2026-12-16, every quote and context quote at its recorded line (build.verify_quote), every cited file tracked by git",
+ "rows": [
+  {
+   "id": "box-name",
+   "figures": [
+    "ra-bench",
+    "ra-bench-aa",
+    "ra-bench-doom3",
+    "ra-bench-published",
+    "ra-bench-kernel"
+   ],
+   "claim": "The benchmark box is the fleet's .124.",
+   "value": ".124",
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/README.md",
+   "line": 3,
+   "quote": "`.124`: Athlon XP 2400+ at 2004 MHz, V5 6000 (4x VSA-100, 64 MB a chip = 256 MB), 4-chip SLI cfg 5"
+  },
+  {
+   "id": "box-cpu",
+   "figures": [
+    "ra-bench",
+    "ra-bench-aa",
+    "ra-bench-doom3",
+    "ra-bench-published",
+    "ra-bench-kernel"
+   ],
+   "claim": ".124's CPU is an Athlon XP 2400+.",
+   "value": "Athlon XP 2400+",
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/README.md",
+   "line": 3,
+   "quote": "`.124`: Athlon XP 2400+ at 2004 MHz"
+  },
+  {
+   "id": "box-clock",
+   "figures": [
+    "ra-bench",
+    "ra-bench-aa",
+    "ra-bench-doom3",
+    "ra-bench-published",
+    "ra-bench-kernel"
+   ],
+   "claim": "The CPU runs at 2004 MHz.",
+   "value": "2004 MHz",
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/README.md",
+   "line": 3,
+   "quote": "`.124`: Athlon XP 2400+ at 2004 MHz"
+  },
+  {
+   "id": "card-chips",
+   "figures": [
+    "ra-bench"
+   ],
+   "claim": "The card is a Voodoo 5 6000 with four VSA-100 chips at 166.8 MHz.",
+   "value": "4x VSA-100 at 166.8 MHz",
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+   "line": 9,
+   "quote": "Voodoo 5 6000 (Strange God AGP reproduction), 4x VSA-100 at 166.8 MHz"
+  },
+  {
+   "id": "vsync-off",
+   "figures": [
+    "ra-bench",
+    "ra-bench-aa",
+    "ra-bench-published"
+   ],
+   "claim": "Every December row (and every published number) ran with vsync off.",
+   "value": "off",
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+   "line": 21,
+   "quote": "**Vsync:** off on every reported row (`FX_GLIDE_SWAPINTERVAL=0` in the run's environment), as on the published numbers."
+  },
+  {
+   "id": "dec-date",
+   "figures": [
+    "ra-bench",
+    "ra-bench-aa",
+    "ra-bench-published"
+   ],
+   "claim": "The December all-ours rows ran on 2026-12-15.",
+   "value": "2026-12-15",
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+   "line": 20,
+   "quote": "the reported rows' CSV stamps run from 2026-12-15T15:36:11Z to 2026-12-15T19:44:47Z"
+  },
+  {
+   "id": "dec-icd",
+   "figures": [
+    "ra-bench",
+    "ra-bench-aa",
+    "ra-bench-published"
+   ],
+   "claim": "The December rows ran our ICD 0.1.89 (and 0.1.90, the same code path in these cells).",
+   "value": "0.1.89",
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+   "line": 13,
+   "quote": "OpenGL ICD `d1bcbea3b8768bfad998438def1b7481` = 0.1.89 (voodoo-cleanroom ICD 0.1.89 (voodoo-cleanroom/CHANGELOG.md))",
+   "context": [
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+     "line": 14,
+     "quote": "**Declared same code path** (`--same-icd-path`): ICD `88cda2af6bf1469c7bd90bfa77e1baca` and `d1bcbea3b8768bfad998438def1b7481` - ICD 0.1.90 is 0.1.89 plus one opt-in switch (RETROGL_COLOR16, fork d10bcc6), unset in every cell paired here"
+    }
+   ]
+  },
+  {
+   "id": "aa-levels",
+   "figures": [
+    "ra-bench-aa"
+   ],
+   "claim": "The AA columns are the driver's own settings: none = cfg 5, 2x = cfg 6, 4x = cfg 7, 8x = cfg 8, all four chips.",
+   "value": "8x",
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+   "line": 45,
+   "quote": "**none** = cfg 5 \"Quad Chip, Fastest Performance\"; **2x** = cfg 6 \"Quad Chip, 2-Sample AA\"; **4x** = cfg 7 \"Quad Chip, 4-Sample AA\"; **8x** = cfg 8 \"Quad Chip, 8-Sample AA\""
+  },
+  {
+   "id": "q3-640x32",
+   "figures": [
+    "ra-bench"
+   ],
+   "claim": "Quake III Arena, 640x480x32, four chips, all ours (our ICD + our h5 Glide + vcr-kmd) on .124, vsync off, 2026-12-15: fps with no AA / 2x / 4x / 8x.",
+   "stack": "all-ours",
+   "values": {
+    "none": 144.7,
+    "2x": 137.7,
+    "4x": 76.6,
+    "8x": 40.0
+   },
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+   "line": 51,
+   "quote": "| 640x480x32 | 144.7 | 137.7 | 76.6 | 40.0 |",
+   "texts": {
+    "cell": "640x480x32"
+   },
+   "context": [
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+     "line": 47,
+     "quote": "### Quake III Arena (`quake3:retrogl`) - lane `opengl-cleanroom-0.1.89`, `opengl-cleanroom-0.1.90`"
+    },
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+     "line": 13,
+     "quote": "OpenGL ICD `d1bcbea3b8768bfad998438def1b7481` = 0.1.89"
+    },
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+     "line": 15,
+     "quote": "glide3x `0fa2da0a996f4bb8bb10dd0522aed02f` (our h5 Glide, retro3dfx-samemode build (fork 104fa84; voodoo-cleanroom/FORKS.md))"
+    },
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+     "line": 17,
+     "quote": "kernel, the pair the display class BINDS (vcr-kmd, read from versions.json display_class; both pairs can be installed)"
+    }
+   ]
+  },
+  {
+   "id": "q3-800x32",
+   "figures": [
+    "ra-bench"
+   ],
+   "claim": "Quake III Arena, 800x600x32, four chips, all ours (our ICD + our h5 Glide + vcr-kmd) on .124, vsync off, 2026-12-15: fps with no AA / 2x / 4x / 8x.",
+   "stack": "all-ours",
+   "values": {
+    "none": 140.4,
+    "2x": 93.0,
+    "4x": 46.8,
+    "8x": 24.1
+   },
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+   "line": 52,
+   "quote": "| 800x600x32 | 140.4 | 93.0 | 46.8 | 24.1 |",
+   "texts": {
+    "cell": "800x600x32"
+   },
+   "context": [
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+     "line": 47,
+     "quote": "### Quake III Arena (`quake3:retrogl`) - lane `opengl-cleanroom-0.1.89`, `opengl-cleanroom-0.1.90`"
+    },
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+     "line": 13,
+     "quote": "OpenGL ICD `d1bcbea3b8768bfad998438def1b7481` = 0.1.89"
+    },
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+     "line": 15,
+     "quote": "glide3x `0fa2da0a996f4bb8bb10dd0522aed02f` (our h5 Glide, retro3dfx-samemode build (fork 104fa84; voodoo-cleanroom/FORKS.md))"
+    },
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+     "line": 17,
+     "quote": "kernel, the pair the display class BINDS (vcr-kmd, read from versions.json display_class; both pairs can be installed)"
+    }
+   ]
+  },
+  {
+   "id": "q3-1024x32",
+   "figures": [
+    "ra-bench",
+    "ra-bench-aa",
+    "ra-bench-published"
+   ],
+   "claim": "Quake III Arena, 1024x768x32, four chips, all ours (our ICD + our h5 Glide + vcr-kmd) on .124, vsync off, 2026-12-15: fps with no AA / 2x / 4x / 8x.",
+   "stack": "all-ours",
+   "values": {
+    "none": 121.8,
+    "2x": 61.7,
+    "4x": 32.9,
+    "8x": 12.9
+   },
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+   "line": 54,
+   "quote": "| 1024x768x32 | 121.8 | 61.7 | 32.9 | 12.9 |",
+   "texts": {
+    "cell": "1024x768x32"
+   },
+   "context": [
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+     "line": 47,
+     "quote": "### Quake III Arena (`quake3:retrogl`) - lane `opengl-cleanroom-0.1.89`, `opengl-cleanroom-0.1.90`"
+    },
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+     "line": 13,
+     "quote": "OpenGL ICD `d1bcbea3b8768bfad998438def1b7481` = 0.1.89"
+    },
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+     "line": 15,
+     "quote": "glide3x `0fa2da0a996f4bb8bb10dd0522aed02f` (our h5 Glide, retro3dfx-samemode build (fork 104fa84; voodoo-cleanroom/FORKS.md))"
+    },
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+     "line": 17,
+     "quote": "kernel, the pair the display class BINDS (vcr-kmd, read from versions.json display_class; both pairs can be installed)"
+    }
+   ]
+  },
+  {
+   "id": "q3-1024x16",
+   "figures": [
+    "ra-bench-published"
+   ],
+   "claim": "Quake III Arena, 1024x768x16, four chips, all ours (our ICD + our h5 Glide + vcr-kmd) on .124, vsync off, 2026-12-15: fps with no AA / 2x / 4x / 8x.",
+   "stack": "all-ours",
+   "values": {
+    "none": 153.5,
+    "2x": 103.7,
+    "4x": 60.5,
+    "8x": 29.0
+   },
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+   "line": 53,
+   "quote": "| 1024x768x16 | 153.5 | 103.7 | 60.5 | 29.0 |",
+   "texts": {
+    "cell": "1024x768x16"
+   },
+   "context": [
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+     "line": 47,
+     "quote": "### Quake III Arena (`quake3:retrogl`) - lane `opengl-cleanroom-0.1.89`, `opengl-cleanroom-0.1.90`"
+    },
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+     "line": 13,
+     "quote": "OpenGL ICD `d1bcbea3b8768bfad998438def1b7481` = 0.1.89"
+    },
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+     "line": 15,
+     "quote": "glide3x `0fa2da0a996f4bb8bb10dd0522aed02f` (our h5 Glide, retro3dfx-samemode build (fork 104fa84; voodoo-cleanroom/FORKS.md))"
+    },
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+     "line": 17,
+     "quote": "kernel, the pair the display class BINDS (vcr-kmd, read from versions.json display_class; both pairs can be installed)"
+    }
+   ]
+  },
+  {
+   "id": "q3-1600x32",
+   "figures": [
+    "ra-bench"
+   ],
+   "claim": "Quake III Arena, 1600x1200x32, four chips, all ours (our ICD + our h5 Glide + vcr-kmd) on .124, vsync off, 2026-12-15: fps with no AA / 2x / 4x / 8x.",
+   "stack": "all-ours",
+   "values": {
+    "none": 54.4,
+    "2x": 25.0,
+    "4x": 12.1,
+    "8x": 3.4
+   },
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+   "line": 56,
+   "quote": "| 1600x1200x32 | 54.4 | 25.0 | 12.1 | 3.4 |",
+   "texts": {
+    "cell": "1600x1200x32"
+   },
+   "context": [
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+     "line": 47,
+     "quote": "### Quake III Arena (`quake3:retrogl`) - lane `opengl-cleanroom-0.1.89`, `opengl-cleanroom-0.1.90`"
+    },
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+     "line": 13,
+     "quote": "OpenGL ICD `d1bcbea3b8768bfad998438def1b7481` = 0.1.89"
+    },
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+     "line": 15,
+     "quote": "glide3x `0fa2da0a996f4bb8bb10dd0522aed02f` (our h5 Glide, retro3dfx-samemode build (fork 104fa84; voodoo-cleanroom/FORKS.md))"
+    },
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+     "line": 17,
+     "quote": "kernel, the pair the display class BINDS (vcr-kmd, read from versions.json display_class; both pairs can be installed)"
+    }
+   ]
+  },
+  {
+   "id": "q2-800x32",
+   "figures": [
+    "ra-bench"
+   ],
+   "claim": "Quake II, 800x600x32, four chips, all ours (our ICD + our h5 Glide + vcr-kmd) on .124, vsync off, 2026-12-15: fps with no AA / 2x / 4x / 8x.",
+   "stack": "all-ours",
+   "values": {
+    "none": 204.3,
+    "2x": 131.5,
+    "4x": 71.5,
+    "8x": 37.4
+   },
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+   "line": 62,
+   "quote": "| 800x600x32 | 204.3 | 131.5 | 71.5 | 37.4 |",
+   "texts": {
+    "cell": "800x600x32"
+   },
+   "context": [
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+     "line": 58,
+     "quote": "### Quake II (`quake2:retrogl`) - lane `opengl-cleanroom-0.1.89`, `opengl-cleanroom-0.1.90`"
+    },
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+     "line": 13,
+     "quote": "OpenGL ICD `d1bcbea3b8768bfad998438def1b7481` = 0.1.89"
+    },
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+     "line": 15,
+     "quote": "glide3x `0fa2da0a996f4bb8bb10dd0522aed02f` (our h5 Glide, retro3dfx-samemode build (fork 104fa84; voodoo-cleanroom/FORKS.md))"
+    },
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+     "line": 17,
+     "quote": "kernel, the pair the display class BINDS (vcr-kmd, read from versions.json display_class; both pairs can be installed)"
+    }
+   ]
+  },
+  {
+   "id": "q2-1024x32",
+   "figures": [
+    "ra-bench",
+    "ra-bench-aa"
+   ],
+   "claim": "Quake II, 1024x768x32, four chips, all ours (our ICD + our h5 Glide + vcr-kmd) on .124, vsync off, 2026-12-15: fps with no AA / 2x / 4x / 8x.",
+   "stack": "all-ours",
+   "values": {
+    "none": 174.2,
+    "2x": 89.8,
+    "4x": 51.5,
+    "8x": 20.3
+   },
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+   "line": 63,
+   "quote": "| 1024x768x32 | 174.2 | 89.8 | 51.5 | 20.3 |",
+   "texts": {
+    "cell": "1024x768x32"
+   },
+   "context": [
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+     "line": 58,
+     "quote": "### Quake II (`quake2:retrogl`) - lane `opengl-cleanroom-0.1.89`, `opengl-cleanroom-0.1.90`"
+    },
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+     "line": 13,
+     "quote": "OpenGL ICD `d1bcbea3b8768bfad998438def1b7481` = 0.1.89"
+    },
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+     "line": 15,
+     "quote": "glide3x `0fa2da0a996f4bb8bb10dd0522aed02f` (our h5 Glide, retro3dfx-samemode build (fork 104fa84; voodoo-cleanroom/FORKS.md))"
+    },
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+     "line": 17,
+     "quote": "kernel, the pair the display class BINDS (vcr-kmd, read from versions.json display_class; both pairs can be installed)"
+    }
+   ]
+  },
+  {
+   "id": "q2-1280x32",
+   "figures": [
+    "ra-bench"
+   ],
+   "claim": "Quake II, 1280x960x32, four chips, all ours (our ICD + our h5 Glide + vcr-kmd) on .124, vsync off, 2026-12-15: fps with no AA / 2x / 4x / 8x.",
+   "stack": "all-ours",
+   "values": {
+    "none": 126.3,
+    "2x": 59.7,
+    "4x": 31.9,
+    "8x": 10.3
+   },
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+   "line": 64,
+   "quote": "| 1280x960x32 | 126.3 | 59.7 | 31.9 | 10.3 |",
+   "texts": {
+    "cell": "1280x960x32"
+   },
+   "context": [
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+     "line": 58,
+     "quote": "### Quake II (`quake2:retrogl`) - lane `opengl-cleanroom-0.1.89`, `opengl-cleanroom-0.1.90`"
+    },
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+     "line": 13,
+     "quote": "OpenGL ICD `d1bcbea3b8768bfad998438def1b7481` = 0.1.89"
+    },
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+     "line": 15,
+     "quote": "glide3x `0fa2da0a996f4bb8bb10dd0522aed02f` (our h5 Glide, retro3dfx-samemode build (fork 104fa84; voodoo-cleanroom/FORKS.md))"
+    },
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+     "line": 17,
+     "quote": "kernel, the pair the display class BINDS (vcr-kmd, read from versions.json display_class; both pairs can be installed)"
+    }
+   ]
+  },
+  {
+   "id": "q2-1600x32",
+   "figures": [
+    "ra-bench"
+   ],
+   "claim": "Quake II, 1600x1200x32, four chips, all ours (our ICD + our h5 Glide + vcr-kmd) on .124, vsync off, 2026-12-15: fps with no AA / 2x / 4x / 8x.",
+   "stack": "all-ours",
+   "values": {
+    "none": 88.7,
+    "2x": 38.1,
+    "4x": 19.2,
+    "8x": 5.6
+   },
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+   "line": 65,
+   "quote": "| 1600x1200x32 | 88.7 | 38.1 | 19.2 | 5.6 |",
+   "texts": {
+    "cell": "1600x1200x32"
+   },
+   "context": [
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+     "line": 58,
+     "quote": "### Quake II (`quake2:retrogl`) - lane `opengl-cleanroom-0.1.89`, `opengl-cleanroom-0.1.90`"
+    },
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+     "line": 13,
+     "quote": "OpenGL ICD `d1bcbea3b8768bfad998438def1b7481` = 0.1.89"
+    },
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+     "line": 15,
+     "quote": "glide3x `0fa2da0a996f4bb8bb10dd0522aed02f` (our h5 Glide, retro3dfx-samemode build (fork 104fa84; voodoo-cleanroom/FORKS.md))"
+    },
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+     "line": 17,
+     "quote": "kernel, the pair the display class BINDS (vcr-kmd, read from versions.json display_class; both pairs can be installed)"
+    }
+   ]
+  },
+  {
+   "id": "ut-800x16",
+   "figures": [
+    "ra-bench"
+   ],
+   "claim": "Unreal Tournament 436 (GlideDrv), 800x600x16, four chips, all ours (our ICD + our h5 Glide + vcr-kmd) on .124, vsync off, 2026-12-15: fps with no AA / 2x / 4x / 8x.",
+   "stack": "all-ours",
+   "values": {
+    "none": 64.8,
+    "2x": 60.6,
+    "4x": 52.9,
+    "8x": 33.9
+   },
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+   "line": 71,
+   "quote": "| 800x600x16 | 64.8 | 60.6 | 52.9 | 33.9 |",
+   "texts": {
+    "cell": "800x600x16"
+   },
+   "context": [
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+     "line": 67,
+     "quote": "### Unreal Tournament 436 (`ut99:glide`) - lane `glide`"
+    },
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+     "line": 13,
+     "quote": "OpenGL ICD `d1bcbea3b8768bfad998438def1b7481` = 0.1.89"
+    },
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+     "line": 15,
+     "quote": "glide3x `0fa2da0a996f4bb8bb10dd0522aed02f` (our h5 Glide, retro3dfx-samemode build (fork 104fa84; voodoo-cleanroom/FORKS.md))"
+    },
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+     "line": 17,
+     "quote": "kernel, the pair the display class BINDS (vcr-kmd, read from versions.json display_class; both pairs can be installed)"
+    }
+   ]
+  },
+  {
+   "id": "ut-1024x16",
+   "figures": [
+    "ra-bench",
+    "ra-bench-aa"
+   ],
+   "claim": "Unreal Tournament 436 (GlideDrv), 1024x768x16, four chips, all ours (our ICD + our h5 Glide + vcr-kmd) on .124, vsync off, 2026-12-15: fps with no AA / 2x / 4x / 8x.",
+   "stack": "all-ours",
+   "values": {
+    "none": 63.3,
+    "2x": 57.4,
+    "4x": 42.0,
+    "8x": 23.6
+   },
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+   "line": 72,
+   "quote": "| 1024x768x16 | 63.3 | 57.4 | 42.0 | 23.6 |",
+   "texts": {
+    "cell": "1024x768x16"
+   },
+   "context": [
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+     "line": 67,
+     "quote": "### Unreal Tournament 436 (`ut99:glide`) - lane `glide`"
+    },
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+     "line": 13,
+     "quote": "OpenGL ICD `d1bcbea3b8768bfad998438def1b7481` = 0.1.89"
+    },
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+     "line": 15,
+     "quote": "glide3x `0fa2da0a996f4bb8bb10dd0522aed02f` (our h5 Glide, retro3dfx-samemode build (fork 104fa84; voodoo-cleanroom/FORKS.md))"
+    },
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+     "line": 17,
+     "quote": "kernel, the pair the display class BINDS (vcr-kmd, read from versions.json display_class; both pairs can be installed)"
+    }
+   ]
+  },
+  {
+   "id": "ss2-1024x32",
+   "figures": [
+    "ra-bench-aa"
+   ],
+   "claim": "Serious Sam: The Second Encounter, 1024x768x32, four chips, all ours (our ICD + our h5 Glide + vcr-kmd) on .124, vsync off, 2026-12-15: fps with no AA / 2x / 4x / 8x.",
+   "stack": "all-ours",
+   "values": {
+    "none": 42.6,
+    "2x": 32.0,
+    "4x": 16.7,
+    "8x": 6.6
+   },
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+   "line": 79,
+   "quote": "| 1024x768x32 | 42.6 | 32.0 | 16.7 | 6.6 |",
+   "texts": {
+    "cell": "1024x768x32"
+   },
+   "context": [
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+     "line": 74,
+     "quote": "### Serious Sam - The Second Encounter (`serioussam2`) - lane `opengl`"
+    },
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+     "line": 13,
+     "quote": "OpenGL ICD `d1bcbea3b8768bfad998438def1b7481` = 0.1.89"
+    },
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+     "line": 15,
+     "quote": "glide3x `0fa2da0a996f4bb8bb10dd0522aed02f` (our h5 Glide, retro3dfx-samemode build (fork 104fa84; voodoo-cleanroom/FORKS.md))"
+    },
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+     "line": 17,
+     "quote": "kernel, the pair the display class BINDS (vcr-kmd, read from versions.json display_class; both pairs can be installed)"
+    }
+   ]
+  },
+  {
+   "id": "ut-wrapper",
+   "figures": [
+    "ra-bench",
+    "ra-bench-aa"
+   ],
+   "claim": "UT 436's GlideDrv is Glide 2: on .124 it reaches our h5 Glide through AmigaMerlin's Glide2->Glide3 wrapper (GlideXP, glide2x a0d0841a), which the December rows also ran.",
+   "value": "GlideXP",
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/gametune_1001/README.md",
+   "line": 81,
+   "quote": "(\"GlideXP\": imports only KERNEL32/USER32, loads `glide3x.dll` by name) - so the Glide 2 titles (UE1 GlideDrv, Turok 2, Carmageddon 2, Descent 3) run on our h5 Glide too.",
+   "context": [
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/gametune_1001/README.md",
+     "line": 80,
+     "quote": "`system32\\glide2x.dll` (AmigaMerlin, 94 KB) is a **Glide2->Glide3 wrapper**"
+    },
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1205/reports/games.md",
+     "line": 67,
+     "quote": "glide2x = the GlideXP wrapper `a0d0841a`"
+    },
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+     "line": 16,
+     "quote": "glide2x `a0d0841a178acda0dfc200ef9e31f5db`: the Glide-lane rows (glide), 8 row(s)."
+    }
+   ]
+  },
+  {
+   "id": "aa-proof-q3",
+   "figures": [
+    "ra-bench-aa"
+   ],
+   "claim": "Quake III 1024x768x32: each AA level costs fps against the no-AA cell, so it reached the card.",
+   "value": "yes",
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+   "line": 106,
+   "quote": "| Quake III Arena | 1024x768x32 | 2x | 61.7 | 121.8 | 50.7% | yes: it costs 49.3% against the no-AA cell of the same stack |"
+  },
+  {
+   "id": "aa-proof-q2",
+   "figures": [
+    "ra-bench-aa"
+   ],
+   "claim": "Quake II 1024x768x32: AA reached the card.",
+   "value": "yes",
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+   "line": 118,
+   "quote": "| Quake II | 1024x768x32 | 2x | 89.8 | 174.2 | 51.5% | yes: it costs 48.5% against the no-AA cell of the same stack |"
+  },
+  {
+   "id": "aa-proof-ut",
+   "figures": [
+    "ra-bench-aa"
+   ],
+   "claim": "UT 436 1024x768x16: AA reached the card.",
+   "value": "yes",
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+   "line": 130,
+   "quote": "| Unreal Tournament 436 | 1024x768x16 | 2x | 57.4 | 63.3 | 90.7% | yes: it costs 9.3% against the no-AA cell of the same stack |"
+  },
+  {
+   "id": "aa-proof-ss2",
+   "figures": [
+    "ra-bench-aa"
+   ],
+   "claim": "Serious Sam TSE 1024x768x32: AA reached the card.",
+   "value": "yes",
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+   "line": 136,
+   "quote": "| Serious Sam - The Second Encounter | 1024x768x32 | 2x | 32.0 | 42.6 | 75.1% | yes: it costs 24.9% against the no-AA cell"
+  },
+  {
+   "id": "sep-date",
+   "figures": [
+    "ra-bench",
+    "ra-bench-published",
+    "ra-bench-kernel"
+   ],
+   "claim": "AmigaMerlin's own stack was measured on .124 by 2026-09-24: the Quake rows on that day (README 13.3), and its whole matrix, UT included, was done that night.",
+   "value": "2026-09-24",
+   "file": "voodoo-cleanroom/README.md",
+   "line": 1214,
+   "quote": "### 13.3 Voodoo 5 6000 (`.124`, Athlon XP 2400+, 2026-09-24)",
+   "context": [
+    {
+     "file": "docs/v56k-benchmark-plan.md",
+     "line": 1844,
+     "quote": "### Resume point (2026-09-24 night) — AmigaMerlin matrix done"
+    },
+    {
+     "file": "docs/v56k-benchmark-plan.md",
+     "line": 1854,
+     "quote": "| UT99 GlideDrv (16-bit only) | 56.0 · 62.7 · 65.0 · 65.8 · 67.1 |"
+    }
+   ]
+  },
+  {
+   "id": "am-version",
+   "figures": [
+    "ra-bench",
+    "ra-bench-published",
+    "ra-bench-kernel"
+   ],
+   "claim": "The reference driver is AmigaMerlin 3.1-R11.",
+   "value": "3.1-R11",
+   "file": "voodoo-cleanroom/README.md",
+   "line": 1217,
+   "quote": "`retrogl.dll` over **AmigaMerlin 3.1-R11's** `glide3x` and display driver"
+  },
+  {
+   "id": "am-q3",
+   "figures": [
+    "ra-bench",
+    "ra-bench-published"
+   ],
+   "claim": "Quake III, four chips, AmigaMerlin 3.1-R11's own ICD, Glide and display driver on .124, 2026-09-24: fps 16-bit / 32-bit at 1600x1200, 1280x960, 1024x768, 800x600, 640x480.",
+   "stack": "amigamerlin",
+   "values": {
+    "1600x1200": [
+     79.0,
+     51.3
+    ],
+    "1280x960": [
+     116.3,
+     75.1
+    ],
+    "1024x768": [
+     120.4,
+     101.1
+    ],
+    "800x600": [
+     119.9,
+     110.3
+    ],
+    "640x480": [
+     122.3,
+     115.0
+    ]
+   },
+   "file": "voodoo-cleanroom/README.md",
+   "line": 1229,
+   "quote": "| Quake III, 4 chips — AmigaMerlin ICD | 79.0 / 51.3 | 116.3 / 75.1 | 120.4 / 101.1 | 119.9 / 110.3 | 122.3 / 115.0 |",
+   "texts": {
+    "c1": "1600x1200",
+    "c2": "1280x960",
+    "c3": "1024x768",
+    "c4": "800x600",
+    "c5": "640x480"
+   },
+   "context": [
+    {
+     "file": "voodoo-cleanroom/README.md",
+     "line": 1214,
+     "quote": "### 13.3 Voodoo 5 6000 (`.124`, Athlon XP 2400+, 2026-09-24)"
+    },
+    {
+     "file": "voodoo-cleanroom/README.md",
+     "line": 1218,
+     "quote": "against AmigaMerlin's own Mesa 6.3 ICD on the same box,"
+    },
+    {
+     "file": "voodoo-cleanroom/README.md",
+     "line": 1220,
+     "quote": "renderer string read back on every row). fps, 16-bit / 32-bit:"
+    },
+    {
+     "file": "voodoo-cleanroom/README.md",
+     "line": 1222,
+     "quote": "| | 1600×1200 | 1280×960 | 1024×768 | 800×600 | 640×480 |"
+    }
+   ]
+  },
+  {
+   "id": "am-q2",
+   "figures": [
+    "ra-bench",
+    "ra-bench-kernel"
+   ],
+   "claim": "Quake II, four chips, AmigaMerlin 3.1-R11's own ICD, Glide and display driver on .124, 2026-09-24: fps 16-bit / 32-bit (both render 32-bit colour, README 13.3) at 1600x1200, 1280x960, 1024x768, 800x600, 640x480.",
+   "stack": "amigamerlin",
+   "values": {
+    "1600x1200": [
+     60.1,
+     60.1
+    ],
+    "1280x960": [
+     83.8,
+     84.7
+    ],
+    "1024x768": [
+     113.6,
+     113.4
+    ],
+    "800x600": [
+     148.6,
+     152.1
+    ],
+    "640x480": [
+     168.4,
+     175.2
+    ]
+   },
+   "file": "voodoo-cleanroom/README.md",
+   "line": 1225,
+   "quote": "| Quake II, 4 chips — AmigaMerlin ICD | 60.1 / 60.1 | 83.8 / 84.7 | 113.6 / 113.4 | 148.6 / 152.1 | 168.4 / 175.2 |",
+   "texts": {
+    "c1": "1600x1200",
+    "c2": "1280x960",
+    "c3": "1024x768",
+    "c4": "800x600",
+    "c5": "640x480"
+   },
+   "context": [
+    {
+     "file": "voodoo-cleanroom/README.md",
+     "line": 1214,
+     "quote": "### 13.3 Voodoo 5 6000 (`.124`, Athlon XP 2400+, 2026-09-24)"
+    },
+    {
+     "file": "voodoo-cleanroom/README.md",
+     "line": 1218,
+     "quote": "against AmigaMerlin's own Mesa 6.3 ICD on the same box,"
+    },
+    {
+     "file": "voodoo-cleanroom/README.md",
+     "line": 1220,
+     "quote": "renderer string read back on every row). fps, 16-bit / 32-bit:"
+    },
+    {
+     "file": "voodoo-cleanroom/README.md",
+     "line": 1222,
+     "quote": "| | 1600×1200 | 1280×960 | 1024×768 | 800×600 | 640×480 |"
+    }
+   ]
+  },
+  {
+   "id": "am-ut",
+   "figures": [
+    "ra-bench"
+   ],
+   "claim": "Unreal Tournament 436, GlideDrv, four chips (cfg 5), AmigaMerlin 3.1-R11's Glide on .124, 16-bit: fps at 1600x1200, 1280x960, 1024x768, 800x600, 640x480.",
+   "stack": "amigamerlin",
+   "values": {
+    "1600x1200": 56.0,
+    "1280x960": 62.7,
+    "1024x768": 65.0,
+    "800x600": 65.8,
+    "640x480": 67.1
+   },
+   "file": "docs/v56k-benchmark-plan.md",
+   "line": 194,
+   "quote": "| UT99 436 (GlideDrv, native Glide) | **cfg 5 done: 56.0 / 62.7 / 65.0 / 65.8 / 67.1** (1600x1200 -> 640x480)",
+   "texts": {
+    "from": "1600x1200",
+    "to": "640x480"
+   },
+   "context": [
+    {
+     "file": "docs/v56k-benchmark-plan.md",
+     "line": 186,
+     "quote": "## 2. Status of the matrix (host 2, `.124`, AmigaMerlin 3.1-R11)"
+    },
+    {
+     "file": "docs/v56k-benchmark-plan.md",
+     "line": 190,
+     "quote": "**cfg 5 done: 51.3 / 75.1 / 101.1 / 110.3 / 115.0** (1600x1200 -> 640x480)"
+    }
+   ]
+  },
+  {
+   "id": "kmd-q2",
+   "figures": [
+    "ra-bench-kernel"
+   ],
+   "claim": "Quake II single-pass, four chips, our ICD + our Glide on OUR kernel driver (vcr-kmd) vs on AmigaMerlin's, .124, 2026-09-26: fps (16-bit desktop mode), 640x480 to 1600x1200; 1024x768 and up with the refresh pinned to 60 Hz.",
+   "stack": "all-ours+hybrid",
+   "values": {
+    "640x480": [
+     201.3,
+     201.5
+    ],
+    "800x600": [
+     191.4,
+     193.4
+    ],
+    "1024x768": [
+     174.5,
+     176.8
+    ],
+    "1280x960": [
+     141.3,
+     140.1
+    ],
+    "1600x1200": [
+     98.2,
+     98.6
+    ]
+   },
+   "file": "voodoo-cleanroom/vcr-kmd/README.md",
+   "line": 370,
+   "quote": "AmigaMerlin's** (fps, 16-bit): 640x480 201.3 / 201.5, 800x600 191.4 / 193.4, and with the refresh pinned to 60 Hz 1024x768 174.5 / 176.8, 1280x960 141.3 / 140.1, 1600x1200 98.2 / 98.6",
+   "texts": {
+    "c1": "640x480",
+    "c2": "800x600",
+    "c3": "1024x768",
+    "c4": "1280x960",
+    "c5": "1600x1200"
+   },
+   "context": [
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/README.md",
+     "line": 369,
+     "quote": "**Quake II single-pass, 4 chips, our ICD + our Glide, our kernel vs"
+    },
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/README.md",
+     "line": 350,
+     "quote": "**FOUR CHIPS ON OUR KERNEL DRIVER (2026-09-26).**"
+    }
+   ]
+  },
+  {
+   "id": "q2-16bpp",
+   "figures": [
+    "ra-bench-kernel"
+   ],
+   "claim": "Quake II renders 32-bit colour whatever it is asked for: its \"16-bit\" rows are a 32-bit render on a 16 bpp display mode.",
+   "value": "16-bpp display mode",
+   "file": "voodoo-cleanroom/README.md",
+   "line": 1241,
+   "quote": "Quake II \"16-bit\" column is a 32-bit render on a 16-bpp display mode, not a",
+   "context": [
+    {
+     "file": "voodoo-cleanroom/README.md",
+     "line": 1238,
+     "quote": "render Quake II 32-bit whatever `gl_bitdepth` says**"
+    }
+   ]
+  },
+  {
+   "id": "kmd-date",
+   "figures": [
+    "ra-bench-kernel"
+   ],
+   "claim": "Four chips on our kernel driver: 2026-09-26.",
+   "value": "2026-09-26",
+   "file": "voodoo-cleanroom/vcr-kmd/README.md",
+   "line": 350,
+   "quote": "**FOUR CHIPS ON OUR KERNEL DRIVER (2026-09-26).**"
+  },
+  {
+   "id": "hybrid-def",
+   "figures": [
+    "ra-bench-kernel"
+   ],
+   "claim": "The hybrid rows: our ICD + our h5 Glide on AmigaMerlin's display driver (2026-09-25); the same numbers as the kernel A/B.",
+   "value": "AmigaMerlin's display driver",
+   "file": "voodoo-cleanroom/README.md",
+   "line": 1256,
+   "quote": "AmigaMerlin's display driver, Voodoo 5 6000 on `.124`, fps 16-bit / 32-bit,",
+   "context": [
+    {
+     "file": "voodoo-cleanroom/README.md",
+     "line": 1255,
+     "quote": "same code for these paths).** Our ICD + our h5 Glide (C triangle setup) +"
+    },
+    {
+     "file": "voodoo-cleanroom/README.md",
+     "line": 1263,
+     "quote": "| **Quake II single-pass** | 5 (4 chips) | 98.6 / 98.8 | 140.1 / 140.4 | 176.8 / 176.2 | 193.4 / 193.4 | 201.5 / 202.0 |"
+    }
+   ]
+  },
+  {
+   "id": "kmd-parity",
+   "figures": [
+    "ra-bench-kernel"
+   ],
+   "claim": "Glide and our ICD drive all four VSA-100s on vcr-kmd at AmigaMerlin parity.",
+   "value": "at AmigaMerlin parity",
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1205/reports/oglglide.md",
+   "line": 29,
+   "quote": "Glide and our ICD already drive all four VSA-100s on vcr-kmd, at AmigaMerlin parity."
+  },
+  {
+   "id": "kmd-singlepass",
+   "figures": [
+    "ra-bench-kernel"
+   ],
+   "claim": "The kernel A/B ran Quake II single-pass.",
+   "value": "single-pass",
+   "file": "voodoo-cleanroom/vcr-kmd/README.md",
+   "line": 369,
+   "quote": "**Quake II single-pass, 4 chips, our ICD + our Glide, our kernel vs"
+  },
+  {
+   "id": "fill",
+   "figures": [
+    "ra-bench"
+   ],
+   "claim": "Glide fill rate on four chips, our h5 Glide on vcr-kmd vs AmigaMerlin: Mpix/s.",
+   "stack": "all-ours+amigamerlin",
+   "values": {
+    "ours": 1124.6,
+    "amigamerlin": 1124.5
+   },
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1205/reports/oglglide.md",
+   "line": 30,
+   "quote": "Four-chip fill is **1124.6 vs 1124.5 Mpix/s**",
+   "texts": {
+    "unit": "Mpix/s"
+   },
+   "context": [
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1205/reports/oglglide.md",
+     "line": 29,
+     "quote": "Glide and our ICD already drive all four VSA-100s on vcr-kmd, at AmigaMerlin parity."
+    }
+   ]
+  },
+  {
+   "id": "x86-q3-none",
+   "figures": [
+    "ra-bench-aa",
+    "ra-bench-published"
+   ],
+   "claim": "Quake III Arena 1024x768x32, none: a published Voodoo 5 6000 run of the same demo (x86-secret, Athlon XP 2800+ Barton at 2142 MHz) - another PC, context only.",
+   "stack": "published",
+   "values": {
+    "none": 130.3
+   },
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+   "line": 174,
+   "quote": "| Quake III Arena | 1024x768x32 | none | 121.8 | like-for-like | 130.3 | [X86 - x86-secret - Retro-test: Voodoo 5 6000]",
+   "texts": {
+    "cell": "1024x768x32",
+    "source": "x86-secret",
+    "host": "Athlon XP 2800+ Barton @ 2142 MHz",
+    "demo": "same demo",
+    "driver": "Amigamerlin 3.1 R6 + MesaFX 6.2.0.2",
+    "demo_name": "four"
+   },
+   "context": [
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+     "line": 174,
+     "quote": "driver: Amigamerlin 3.1 R6 + MesaFX 6.2.0.2 (confirmed/corrected) | Athlon XP 2800+ Barton @ 2142 MHz (comparable) | same demo (four) | yes - our demo |"
+    }
+   ]
+  },
+  {
+   "id": "x86-q3-2x",
+   "figures": [
+    "ra-bench-aa"
+   ],
+   "claim": "Quake III Arena 1024x768x32, 2x: a published Voodoo 5 6000 run of the same demo (x86-secret, Athlon XP 2800+ Barton at 2142 MHz) - another PC, context only.",
+   "stack": "published",
+   "values": {
+    "2x": 66.6
+   },
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+   "line": 178,
+   "quote": "| Quake III Arena | 1024x768x32 | 2x | 61.7 | like-for-like | 66.6 | [X86 - x86-secret - Retro-test: Voodoo 5 6000]",
+   "texts": {
+    "cell": "1024x768x32",
+    "source": "x86-secret",
+    "host": "Athlon XP 2800+ Barton @ 2142 MHz",
+    "demo": "same demo",
+    "driver": "Amigamerlin 3.1 R6 + MesaFX 6.2.0.2",
+    "demo_name": "four"
+   },
+   "context": [
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+     "line": 178,
+     "quote": "driver: Amigamerlin 3.1 R6 + MesaFX 6.2.0.2 (confirmed/corrected) | Athlon XP 2800+ Barton @ 2142 MHz (comparable) | same demo (four) | yes - our demo |"
+    }
+   ]
+  },
+  {
+   "id": "x86-q3-4x",
+   "figures": [
+    "ra-bench-aa"
+   ],
+   "claim": "Quake III Arena 1024x768x32, 4x: a published Voodoo 5 6000 run of the same demo (x86-secret, Athlon XP 2800+ Barton at 2142 MHz) - another PC, context only.",
+   "stack": "published",
+   "values": {
+    "4x": 37
+   },
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+   "line": 182,
+   "quote": "| Quake III Arena | 1024x768x32 | 4x | 32.9 | like-for-like | 37 | [X86 - x86-secret - Retro-test: Voodoo 5 6000]",
+   "texts": {
+    "cell": "1024x768x32",
+    "source": "x86-secret",
+    "host": "Athlon XP 2800+ Barton @ 2142 MHz",
+    "demo": "same demo",
+    "driver": "Amigamerlin 3.1 R6 + MesaFX 6.2.0.2",
+    "demo_name": "four"
+   },
+   "context": [
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+     "line": 182,
+     "quote": "driver: Amigamerlin 3.1 R6 + MesaFX 6.2.0.2 (confirmed/corrected) | Athlon XP 2800+ Barton @ 2142 MHz (comparable) | same demo (four) | yes - our demo |"
+    }
+   ]
+  },
+  {
+   "id": "x86-q3-8x",
+   "figures": [
+    "ra-bench-aa"
+   ],
+   "claim": "Quake III Arena 1024x768x32, 8x: a published Voodoo 5 6000 run of the same demo (x86-secret, Athlon XP 2800+ Barton at 2142 MHz) - another PC, context only.",
+   "stack": "published",
+   "values": {
+    "8x": 14.2
+   },
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+   "line": 186,
+   "quote": "| Quake III Arena | 1024x768x32 | 8x | 12.9 | like-for-like | 14.2 | [X86 - x86-secret - Retro-test: Voodoo 5 6000]",
+   "texts": {
+    "cell": "1024x768x32",
+    "source": "x86-secret",
+    "host": "Athlon XP 2800+ Barton @ 2142 MHz",
+    "demo": "same demo",
+    "driver": "Amigamerlin 3.1 R6 + MesaFX 6.2.0.2",
+    "demo_name": "four"
+   },
+   "context": [
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+     "line": 186,
+     "quote": "driver: Amigamerlin 3.1 R6 + MesaFX 6.2.0.2 (confirmed/corrected) | Athlon XP 2800+ Barton @ 2142 MHz (comparable) | same demo (four) | yes - our demo |"
+    }
+   ]
+  },
+  {
+   "id": "dgv-ut-none",
+   "figures": [
+    "ra-bench-aa"
+   ],
+   "claim": "Unreal Tournament 436 1024x768x16, none: a published Voodoo 5 6000 run of the same demo (The Dodge Garage, Athlon XP Barton 3000+) - another PC, context only.",
+   "stack": "published",
+   "values": {
+    "none": 84
+   },
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+   "line": 209,
+   "quote": "| Unreal Tournament 436 | 1024x768x16 | none | 63.3 | like-for-like | 84 | [DGv - The Dodge Garage V6K benchmark brawl]",
+   "texts": {
+    "cell": "1024x768x16",
+    "source": "The Dodge Garage",
+    "host": "Athlon XP Barton 3000+",
+    "demo": "same demo"
+   },
+   "context": [
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+     "line": 209,
+     "quote": "| Athlon XP Barton 3000+ (faster) | same demo (UTbench.dem) | yes - our demo |"
+    }
+   ]
+  },
+  {
+   "id": "dgv-ut-2x",
+   "figures": [
+    "ra-bench-aa"
+   ],
+   "claim": "Unreal Tournament 436 1024x768x16, 2x: a published Voodoo 5 6000 run of the same demo (The Dodge Garage, Athlon XP Barton 3000+) - another PC, context only.",
+   "stack": "published",
+   "values": {
+    "2x": 63
+   },
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+   "line": 212,
+   "quote": "| Unreal Tournament 436 | 1024x768x16 | 2x | 57.4 | like-for-like | 63 | [DGv - The Dodge Garage V6K benchmark brawl]",
+   "texts": {
+    "cell": "1024x768x16",
+    "source": "The Dodge Garage",
+    "host": "Athlon XP Barton 3000+",
+    "demo": "same demo"
+   },
+   "context": [
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+     "line": 212,
+     "quote": "| Athlon XP Barton 3000+ (faster) | same demo (UTbench.dem) | yes - our demo |"
+    }
+   ]
+  },
+  {
+   "id": "dgv-ut-4x",
+   "figures": [
+    "ra-bench-aa"
+   ],
+   "claim": "Unreal Tournament 436 1024x768x16, 4x: a published Voodoo 5 6000 run of the same demo (The Dodge Garage, Athlon XP Barton 3000+) - another PC, context only.",
+   "stack": "published",
+   "values": {
+    "4x": 44
+   },
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+   "line": 214,
+   "quote": "| Unreal Tournament 436 | 1024x768x16 | 4x | 42.0 | like-for-like | 44 | [DGv - The Dodge Garage V6K benchmark brawl]",
+   "texts": {
+    "cell": "1024x768x16",
+    "source": "The Dodge Garage",
+    "host": "Athlon XP Barton 3000+",
+    "demo": "same demo"
+   },
+   "context": [
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+     "line": 214,
+     "quote": "| Athlon XP Barton 3000+ (faster) | same demo (UTbench.dem) | yes - our demo |"
+    }
+   ]
+  },
+  {
+   "id": "sud-q3-1024x16",
+   "figures": [
+    "ra-bench-published"
+   ],
+   "claim": "Quake III Arena 1024x768x16, no AA: a published Voodoo 5 6000 number (Sudhian, Athlon XP 2600+, driver 3DHQ 1.09.04 (community), demo: demo not named) - another PC, context only.",
+   "stack": "published",
+   "values": {
+    "none": 192
+   },
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+   "line": 167,
+   "quote": "| Quake III Arena | 1024x768x16 | none | 153.5 | fair target, best credible | 192 | [SUD - Sudhian - 3dfx Voodoo 5 6000 Review",
+   "texts": {
+    "cell": "1024x768x16",
+    "source": "Sudhian",
+    "host": "Athlon XP 2600+",
+    "driver": "3DHQ 1.09.04 (community)",
+    "demo": "demo not named"
+   },
+   "context": [
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+     "line": 167,
+     "quote": "driver: 3DHQ 1.09.04 (community) (confirmed) | Athlon XP 2600+ (333 MHz FSB) (comparable) | demo not named / different |"
+    }
+   ]
+  },
+  {
+   "id": "rg-q3-1024x32",
+   "figures": [
+    "ra-bench-published"
+   ],
+   "claim": "Quake III Arena 1024x768x32, no AA: a published Voodoo 5 6000 number (Resource Group, AMD Athlon XP 1600+, driver leaked Voodoo5 6000 reference drivers, demo: demo not named) - another PC, context only.",
+   "stack": "published",
+   "values": {
+    "none": 144
+   },
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+   "line": 175,
+   "quote": "| Quake III Arena | 1024x768x32 | none | 121.8 | fair target | 144 | [RG - Voodoo 5 6000 Resource Group benchmarks (3dfx-interactive.com)]",
+   "texts": {
+    "cell": "1024x768x32",
+    "source": "Resource Group",
+    "host": "AMD Athlon XP 1600+",
+    "driver": "leaked Voodoo5 6000 reference drivers",
+    "demo": "demo not named"
+   },
+   "context": [
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+     "line": 175,
+     "quote": "driver: leaked Voodoo5 6000 reference drivers (confirmed) | AMD Athlon XP 1600+ (slower) | demo not named / different |"
+    }
+   ]
+  },
+  {
+   "id": "dgv-q3-1024x32",
+   "figures": [
+    "ra-bench-published"
+   ],
+   "claim": "Quake III Arena 1024x768x32, no AA: a published Voodoo 5 6000 number (The Dodge Garage, Athlon XP Barton 3000+, driver Metabyte Wicked3D GL, demo: probably four (inferred)) - another PC, context only.",
+   "stack": "published",
+   "values": {
+    "none": 160
+   },
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+   "line": 176,
+   "quote": "| Quake III Arena | 1024x768x32 | none | 121.8 | best credible | 160 | [DGv - The Dodge Garage V6K benchmark brawl]",
+   "texts": {
+    "cell": "1024x768x32",
+    "source": "The Dodge Garage",
+    "host": "Athlon XP Barton 3000+",
+    "driver": "Metabyte Wicked3D GL",
+    "demo": "probably four (inferred)"
+   },
+   "context": [
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+     "line": 176,
+     "quote": "driver: Metabyte Wicked3D GL (confirmed) | Athlon XP Barton 3000+ (faster) | probably four (inferred) |"
+    }
+   ]
+  },
+  {
+   "id": "fs-q3-1024",
+   "figures": [
+    "ra-bench-published"
+   ],
+   "claim": "Quake III Arena 1024x768 (published depth `n/s`), no AA: a published Voodoo 5 6000 number (FiringSquad, Pentium III 800E, driver 3dfx pre-release (not stated), demo: demo not named) - another PC, context only.",
+   "stack": "published",
+   "values": {
+    "none": 90
+   },
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+   "line": 177,
+   "quote": "| Quake III Arena | 1024x768x32 (published depth `n/s`) | none | 121.8 | fair target, best credible | 90 | [FS - FiringSquad - Comdex '00 Report Part 3]",
+   "texts": {
+    "cell": "1024x768",
+    "source": "FiringSquad",
+    "host": "Pentium III 800E",
+    "driver": "3dfx pre-release (not stated)",
+    "demo": "demo not named"
+   },
+   "context": [
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+     "line": 177,
+     "quote": "driver: 3dfx pre-release (not stated) (confirmed) | Pentium III 800E (3dfx/Quantum3D demo system) (much-slower) | demo not named / different |"
+    }
+   ]
+  },
+  {
+   "id": "fs-comdex",
+   "figures": [
+    "ra-bench-published"
+   ],
+   "claim": "FiringSquad's number is from its Comdex 2000 report: the 3dfx/Quantum3D demo system.",
+   "value": "Comdex '00",
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+   "line": 177,
+   "quote": "[FS - FiringSquad - Comdex '00 Report Part 3]",
+   "context": [
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+     "line": 177,
+     "quote": "Pentium III 800E (3dfx/Quantum3D demo system)"
+    }
+   ]
+  },
+  {
+   "id": "pub-strict",
+   "figures": [
+    "ra-bench-published"
+   ],
+   "claim": "The published set is the fact-checked reference set; a published row whose colour depth is not stated is never matched as like-for-like.",
+   "value": "perf_1205/targets.json",
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+   "line": 150,
+   "quote": "From `perf_1205/targets.json`, the fact-checked reference set."
+  },
+  {
+   "id": "d3-version",
+   "figures": [
+    "ra-bench",
+    "ra-bench-doom3"
+   ],
+   "claim": "DOOM 3 1.3, timedemo demo1 usecache, Low spec, 32-bit, vsync off.",
+   "value": "DOOM 3 1.3",
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/README.md",
+   "line": 11,
+   "quote": "ICD), DOOM 3 1.3, `timedemo demo1 usecache`, Low spec, 32-bit, vsync off"
+  },
+  {
+   "id": "d3-icd",
+   "figures": [
+    "ra-bench-doom3"
+   ],
+   "claim": "The DOOM 3 rounds ran ICD 0.1.93.",
+   "value": "0.1.93",
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/README.md",
+   "line": 1,
+   "quote": "# DOOM 3 on ICD 0.1.93: the stock exe runs, with bump mapping and two-sided stencil"
+  },
+  {
+   "id": "d3-rev",
+   "figures": [
+    "ra-bench-doom3"
+   ],
+   "claim": "Round 6 ran r10, the release build of 0.1.93 (def82204).",
+   "value": "r10",
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/README.md",
+   "line": 75,
+   "quote": "## r10: the two DOT3 defects the audit found, fixed (round 6, `r10_cfg5/`, build `def82204`)"
+  },
+  {
+   "id": "d3-emulated",
+   "figures": [
+    "ra-bench-doom3"
+   ],
+   "claim": "For DOOM 3 the ICD emulates what the VSA-100 lacks: cube maps, DOT3 and two-sided stencil.",
+   "value": "cube maps, DOT3, two-sided stencil",
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/README.md",
+   "line": 4,
+   "quote": "DOOM 3 1.3 needs and the VSA-100 lacks - cube maps, DOT3, two-sided stencil",
+   "context": [
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/README.md",
+     "line": 33,
+     "quote": "- **The stock exe now starts** and takes the ARB path with every emulated extension:"
+    }
+   ]
+  },
+  {
+   "id": "d3-r10-bump-640",
+   "figures": [
+    "ra-bench",
+    "ra-bench-doom3"
+   ],
+   "claim": "DOOM 3, stock exe, ICD 0.1.93 r10, bump mapping on (vertex mode), 640x480x32, four chips, no AA: fps.",
+   "stack": "all-ours",
+   "values": {
+    "r10": 11.6,
+    "r10b": 11.6
+   },
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/README.md",
+   "line": 99,
+   "quote": "| bump mapping ON, vertex mode (`image_useNormalCompression 1`), 640x480 | **11.6** / 11.6 |",
+   "texts": {
+    "cell": "640x480"
+   },
+   "context": [
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/README.md",
+     "line": 10,
+     "quote": "(cfg 5), Athlon XP 2400+, our whole stack (vcr-kmd, our h5 Glide `0fa2da0a`, the ICD as the SYSTEM"
+    },
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/README.md",
+     "line": 11,
+     "quote": "ICD), DOOM 3 1.3, `timedemo demo1 usecache`, Low spec, 32-bit, vsync off"
+    },
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/README.md",
+     "line": 95,
+     "quote": "One boot (`r10_cfg5/`), stock exe, 4 chips no AA, 32-bit"
+    }
+   ]
+  },
+  {
+   "id": "d3-r10-bump-1024",
+   "figures": [
+    "ra-bench-doom3"
+   ],
+   "claim": "DOOM 3, stock exe, ICD 0.1.93 r10, bump mapping on (vertex mode), 1024x768x32, four chips, no AA: fps.",
+   "stack": "all-ours",
+   "values": {
+    "r10": 9.4
+   },
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/README.md",
+   "line": 102,
+   "quote": "| bump mapping ON, vertex mode, 1024x768 | 9.4 |",
+   "texts": {
+    "cell": "1024x768"
+   },
+   "context": [
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/README.md",
+     "line": 10,
+     "quote": "(cfg 5), Athlon XP 2400+, our whole stack (vcr-kmd, our h5 Glide `0fa2da0a`, the ICD as the SYSTEM"
+    },
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/README.md",
+     "line": 11,
+     "quote": "ICD), DOOM 3 1.3, `timedemo demo1 usecache`, Low spec, 32-bit, vsync off"
+    },
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/README.md",
+     "line": 95,
+     "quote": "One boot (`r10_cfg5/`), stock exe, 4 chips no AA, 32-bit"
+    }
+   ]
+  },
+  {
+   "id": "d3-v5exe",
+   "figures": [
+    "ra-bench-doom3"
+   ],
+   "claim": "Before 0.1.93 the stock exe did not start; DOOM3_V5.exe (the start check patched out, so no bump pass) on ICD 0.1.91: fps at 640x480 / 800x600 / 1024x768.",
+   "stack": "all-ours",
+   "values": {
+    "640x480": 12.7,
+    "800x600": 12.4,
+    "1024x768": 10.7
+   },
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3/README.md",
+   "line": 33,
+   "quote": "| `DOOM3_V5.exe` (2-byte start-check bypass) | **12.7 fps** | **12.4** | **10.7** | `v5_cfg5` (ICD 0.1.91) |",
+   "texts": {
+    "icd": "0.1.91",
+    "c1": "640x480",
+    "c3": "1024x768",
+    "patched": "start check patched out",
+    "nobump": "no bump pass"
+   },
+   "context": [
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3/README.md",
+     "line": 30,
+     "quote": "| exe | 640x480 | 800x600 | 1024x768 | round |"
+    },
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3/README.md",
+     "line": 32,
+     "quote": "| `DOOM3.exe` 1.3, stock | **does not start** |"
+    },
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3/README.md",
+     "line": 20,
+     "quote": "- **Our whole stack:** vcr-kmd kernel pair, our h5 Glide (`glide3x` 0fa2da0a, system32), our MesaFX ICD"
+    },
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3/README.md",
+     "line": 17,
+     "quote": "`r_mode -1` at the cell's size, fullscreen, vsync off for the run, 32-bit colour"
+    },
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/README.md",
+     "line": 28,
+     "quote": "`DOOM3_V5.exe` - the start check patched out, so no bump pass - read **12.7 / 10.7**"
+    }
+   ]
+  },
+  {
+   "id": "d3-aa4x-640",
+   "figures": [
+    "ra-bench-doom3"
+   ],
+   "claim": "DOOM 3, stock exe, ICD 0.1.93 r8, 4x AA (cfg 7), 640x480x32, the default normal maps: fps with 4x AA / without.",
+   "stack": "all-ours",
+   "values": {
+    "4x": 7.1,
+    "none": 12.1
+   },
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1216/aa_lodbias/README.md",
+   "line": 29,
+   "quote": "| 640x480, bump pass on (default `image_useNormalCompression 2`: unpaletted maps, the per-vertex term) | 7.1 | 12.1 |",
+   "texts": {
+    "cell": "640x480",
+    "icd": "0.1.93 r8"
+   },
+   "context": [
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1216/aa_lodbias/README.md",
+     "line": 3,
+     "quote": "Clean-room lane. ICD 0.1.93 r8 (`d72360b1`) over our h5 Glide (`104fa84`) and vcr-kmd, `.124`"
+    },
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1216/aa_lodbias/README.md",
+     "line": 4,
+     "quote": "(4 chips, Athlon XP 2400+), Glide `SSTH3_SLI_AA_CONFIGURATION` **7 = 4x AA, no SLI**, 32-bit"
+    }
+   ]
+  },
+  {
+   "id": "d3-aa4x-1024",
+   "figures": [
+    "ra-bench-doom3"
+   ],
+   "claim": "DOOM 3, stock exe, ICD 0.1.93 r8, 4x AA (cfg 7), 1024x768x32, bump pass on: fps with 4x AA / without.",
+   "stack": "all-ours",
+   "values": {
+    "4x": 3.0,
+    "none": 9.5
+   },
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1216/aa_lodbias/README.md",
+   "line": 31,
+   "quote": "| 1024x768, bump pass on | 3.0 | 9.5 (paletted maps, `nc 1`) |",
+   "texts": {
+    "cell": "1024x768",
+    "icd": "0.1.93 r8"
+   },
+   "context": [
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1216/aa_lodbias/README.md",
+     "line": 3,
+     "quote": "Clean-room lane. ICD 0.1.93 r8 (`d72360b1`) over our h5 Glide (`104fa84`) and vcr-kmd, `.124`"
+    }
+   ]
+  },
+  {
+   "id": "d3-dgv",
+   "figures": [
+    "ra-bench-doom3"
+   ],
+   "claim": "DOOM 3 640x480 (depth and settings not stated), timedemo demo1, on a published Voodoo 5 6000 PC: The Dodge Garage, Athlon XP Barton 3000+, c.2005 - context only.",
+   "stack": "published",
+   "values": {
+    "640x480": 20.0
+   },
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1205/targets.json",
+   "line": 1,
+   "quote": "{\"value\":20.0,\"raw\":20,\"unit\":\"fps\",\"src\":\"DGv\",\"srcname\":\"The Dodge Garage Quantum3D V5-6000 system\",\"url\":\"http://www.thedodgegarage.com/3dfx/q3d_v6k.htm\",\"cpu\":\"Athlon XP Barton 3000+\",\"cpu_class\":\"faster\"",
+   "texts": {
+    "source": "The Dodge Garage",
+    "host": "Athlon XP Barton 3000+"
+   },
+   "context": [
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1205/targets.json",
+     "line": 1,
+     "quote": "\"api\":\"OpenGL\",\"test\":\"timedemo demo1\",\"settings\":\"not stated\",\"date\":\"c.2005\",\"verdict\":\"confirmed\""
+    },
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1205/TARGETS.md",
+     "line": 1305,
+     "quote": "| Doom 3 | 640x480, depth n/s: 20 DGv confirmed |"
+    }
+   ]
+  },
+  {
+   "id": "d3-dgv-date",
+   "figures": [
+    "ra-bench-doom3"
+   ],
+   "claim": "The Dodge Garage page dates from about 2005.",
+   "value": "c.2005",
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1205/targets.json",
+   "line": 1,
+   "quote": "\"test\":\"timedemo demo1\",\"settings\":\"not stated\",\"date\":\"c.2005\""
+  }
+ ]
+}

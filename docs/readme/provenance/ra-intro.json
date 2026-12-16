@@ -1,0 +1,1145 @@
+{
+ "about": "Provenance of every number and checkable claim in README.md's opening (the title, pitch, hero caption, screenshot captions, highlights and contents): the file, the line the quote is on, and the verbatim quote; 'also' lists further sources a claim needs. retro-agent rows are checked at origin/master (a2b1e0b0, 2026-12-16) and at the worktree; two rows cite pages that move out of README.md in this same change (docs/retro-chat.md, docs/unattended-imaging.md), with the pre-rewrite README line in 'also'. 'retro-3dfx/' rows are checked at that repository's origin/master (d1481cc, 2026-12-16), resolved as the sibling checkout. One row (servers-28) cites the newest-first host log, whose lines move as entries are added: its line is this branch's. Benchmark rows name their stack and box. The hero figure carries its own provenance in docs/readme/src/data/ra-hero.json. Check: build.verify_quote(row) for every row and every 'also' entry with a line.",
+ "rows": [
+  {
+   "id": "agent-win98-xp",
+   "claim": "one C agent, built with MinGW for Windows 98 SE and XP",
+   "file": "agent/Makefile",
+   "line": 2,
+   "quote": "# Targets Win98SE (WINVER=0x0410) and WinXP"
+  },
+  {
+   "id": "agent-c",
+   "claim": "the agent is C, cross-compiled with MinGW",
+   "file": "agent/Makefile",
+   "line": 4,
+   "quote": "CC = i686-w64-mingw32-gcc"
+  },
+  {
+   "id": "agent-2000",
+   "claim": "boxes run Windows 98, 2000 and XP",
+   "file": "scripts/README-chat-brain.md",
+   "line": 5,
+   "quote": "a user on a Win98/2K/XP machine"
+  },
+  {
+   "id": "agent-win7",
+   "claim": "a Windows 7 box runs the agent",
+   "file": "docs/fleet-inventory.md",
+   "line": 51,
+   "quote": "AMD Radeon HD 5450 (`1002:68F9`), 512 MB, sm3.0 | Windows 7 |"
+  },
+  {
+   "id": "agent-linux",
+   "claim": "a Linux build of the agent",
+   "file": "agent-linux/Makefile",
+   "line": 2,
+   "quote": "# Builds retro_agent_linux for x86_64 (default) and ARM (make arm)"
+  },
+  {
+   "id": "agent-dos",
+   "claim": "a DOS build: the agent and the chat in one DOS exe",
+   "file": "agent/doschat/README.md",
+   "line": 1,
+   "quote": "# DOSCHAT — the retro agent AND the retro chat, in one DOS exe"
+  },
+  {
+   "id": "proto-framed",
+   "claim": "a framed TCP protocol",
+   "file": "agent/shared/frameproto.h",
+   "line": 4,
+   "quote": "Single source of truth for the framed TCP protocol spoken by:"
+  },
+  {
+   "id": "proto-9898",
+   "claim": "TCP port 9898",
+   "file": "agent/shared/frameproto.h",
+   "line": 19,
+   "quote": "#define AGENT_TCP_PORT      9898"
+  },
+  {
+   "id": "proto-9899",
+   "claim": "UDP discovery on 9899",
+   "file": "agent/shared/frameproto.h",
+   "line": 21,
+   "quote": "#define AGENT_UDP_PORT      9899  /* UDP discovery broadcast */"
+  },
+  {
+   "id": "cmd-hwprofile",
+   "claim": "hardware: the HWPROFILE command",
+   "file": "agent/src/handlers.c",
+   "line": 82,
+   "quote": "{ \"HWPROFILE\",  1, NULL,             handle_hwprofile, 0 },"
+  },
+  {
+   "id": "cmd-screenshot",
+   "claim": "screenshots",
+   "file": "agent/src/handlers.c",
+   "line": 44,
+   "quote": "{ \"SCREENSHOT\", 1, NULL,              handle_screenshot, 0 },"
+  },
+  {
+   "id": "cmd-clickshot",
+   "claim": "clicks",
+   "file": "agent/src/handlers.c",
+   "line": 46,
+   "quote": "{ \"CLICKSHOT\",  1, NULL,              handle_clickshot, 0 },"
+  },
+  {
+   "id": "cmd-drivers",
+   "claim": "drivers",
+   "file": "agent/src/handlers.c",
+   "line": 81,
+   "quote": "{ \"DRVUPDATE\",  1, NULL,             handle_drvupdate, 1 },"
+  },
+  {
+   "id": "cmd-gamesync",
+   "claim": "games",
+   "file": "agent/src/handlers.c",
+   "line": 78,
+   "quote": "{ \"GAMESYNC\",   1, NULL,              handle_gamesync, 1 },"
+  },
+  {
+   "id": "postcond-gameres",
+   "claim": "GAMERES answers with the post-condition",
+   "file": "agent/src/gameres.c",
+   "line": 2028,
+   "quote": "It never fails the start, and it reports the POST-CONDITION"
+  },
+  {
+   "id": "postcond-iconarrange",
+   "claim": "ICONARRANGE answers with the post-condition",
+   "file": "agent/src/gamesync.c",
+   "line": 5049,
+   "quote": "/* The same facts, read only - ICONARRANGE's post-condition. */"
+  },
+  {
+   "id": "autoupdate",
+   "claim": "every agent updates itself from the share",
+   "file": "agent/src/autoupdate.c",
+   "line": 463,
+   "quote": "Version-file check (primary): read \"<update_path>.ver\" from the share."
+  },
+  {
+   "id": "linux-host",
+   "claim": "the host behind the fleet runs Linux",
+   "file": "scripts/game-servers/README.md",
+   "line": 5,
+   "quote": "All fleet game servers are hosted on the Linux dev host"
+  },
+  {
+   "id": "servers-28",
+   "claim": "28 game servers on the dev host",
+   "file": "docs/host-issues-log.md",
+   "line": 214,
+   "quote": "28/28 game servers answered",
+   "also": [
+    {
+     "file": "scripts/game-servers/gameservers.py",
+     "note": "SERVERS declares 28 entries (cs16-server ... farcry-server) at origin/master; counted, not quoted"
+    }
+   ],
+   "note": "docs/host-issues-log.md is newest-first, so this line moves as entries are added; 214 on this branch (300 at master a2b1e0b0)"
+  },
+  {
+   "id": "pxe-blank-disk",
+   "claim": "PXE imaging from a blank disk",
+   "file": "scripts/pxe/README.md",
+   "line": 191,
+   "quote": "## The install is unattended on a BLANK disk, and only on a blank disk"
+  },
+  {
+   "id": "all-source-we-build",
+   "claim": "every layer between a game and the card is source we build",
+   "file": "voodoo-cleanroom/vcr-kmd/README.md",
+   "line": 3,
+   "quote": "everything between a game and the Voodoo is source we build: our MesaFX ICD, our h5 Glide, and now"
+  },
+  {
+   "id": "four-chips",
+   "claim": "the stack drives the four-chip Voodoo 5 6000",
+   "file": "voodoo-cleanroom/vcr-kmd/README.md",
+   "line": 350,
+   "quote": "**FOUR CHIPS ON OUR KERNEL DRIVER (2026-09-26).**"
+  },
+  {
+   "id": "brain-operates-fleet",
+   "claim": "the brain can operate the fleet",
+   "file": "scripts/README-chat-brain.md",
+   "line": 7,
+   "quote": "commands, search the web — and **operate the retro fleet directly**."
+  },
+  {
+   "id": "brain-sdk",
+   "claim": "the brain is a Claude Agent SDK service",
+   "file": "scripts/README-chat-brain.md",
+   "line": 13,
+   "quote": "It's built on the official **[Claude Agent SDK](https://code.claude.com/docs/en/agent-sdk/overview)**"
+  },
+  {
+   "id": "spark-lan",
+   "claim": "a local model on a LAN host, served by an OpenAI-compatible server",
+   "file": "scripts/README-chat-brain.md",
+   "line": 57,
+   "quote": "or a **local model** on a LAN host - served by **Ollama**, or by an"
+  },
+  {
+   "id": "spark-default",
+   "claim": "DeepSeek V4.1 Flash on SPARK is the default",
+   "file": "scripts/README-chat-brain.md",
+   "line": 61,
+   "quote": "makes **DeepSeek V4.1 Flash on SPARK the default, with an"
+  },
+  {
+   "id": "pick-at-startup",
+   "claim": "the PC picks SPARK, the RTX 5090 or Claude at start-up",
+   "file": "scripts/README-chat-brain.md",
+   "line": 894,
+   "quote": "1. **retro_chat.exe** asks at start-up - `1) SPARK  2) RTX 5090  3) Claude`,"
+  },
+  {
+   "id": "local-fleet-tools",
+   "claim": "the local models get the fleet tools only",
+   "file": "scripts/README-chat-brain.md",
+   "line": 786,
+   "quote": "default, a retro PC chats with a model that has the **fleet tools only** - no"
+  },
+  {
+   "id": "claude-toolset",
+   "claim": "Claude answers with a Claude Code-class toolset",
+   "file": "scripts/README-chat-brain.md",
+   "line": 6,
+   "quote": "chat and get a Claude-Code-equivalent agent that can read/edit files, run"
+  },
+  {
+   "id": "shared-memory",
+   "claim": "every chat shares one memory",
+   "file": "scripts/README-knowledge.md",
+   "line": 1,
+   "quote": "# Shared knowledge — one memory for every retro chat"
+  },
+  {
+   "id": "memory-searchable",
+   "claim": "the memory is searchable (full-text and vector)",
+   "file": "scripts/README-knowledge.md",
+   "line": 27,
+   "quote": "is hybrid: keyword and vector results fused, then boosted by recency and source."
+  },
+  {
+   "id": "status-wall",
+   "claim": "a status wall on the login screen",
+   "file": "dashboard/README.md",
+   "line": 3,
+   "quote": "A full-bleed status wall on this host's **GDM login screen** — everything going"
+  },
+  {
+   "id": "favourites-5min",
+   "claim": "favourites refreshed with live servers every five minutes",
+   "file": "scripts/gameindex/README.md",
+   "line": 7,
+   "quote": "into each box's favourites, refreshed every five minutes."
+  },
+  {
+   "id": "favourites-live",
+   "claim": "servers that actually have people on them",
+   "file": "scripts/gameindex/README.md",
+   "line": 6,
+   "quote": "current list of servers **that actually have people on them** and writes it"
+  },
+  {
+   "id": "watchdog",
+   "claim": "a watchdog restarts game servers that die",
+   "file": "scripts/game-servers/README.md",
+   "line": 21,
+   "quote": "a service that both publishes that status and restarts what has died."
+  },
+  {
+   "id": "autodeploy",
+   "claim": "library changes carried to boxes as they come online",
+   "file": "scripts/fleet/autodeploy.py",
+   "line": 2,
+   "quote": "Carry every library change to each box as it comes online."
+  },
+  {
+   "id": "inventory",
+   "claim": "each box writes its own hardware record at startup",
+   "file": "docs/fleet-inventory.md",
+   "line": 5,
+   "quote": "record (`agent/src/hwpublish.c`, on every agent startup) to"
+  },
+  {
+   "id": "gamesync",
+   "claim": "GAMESYNC deploys the staged library",
+   "file": "scripts/gamegate/README.md",
+   "line": 3,
+   "quote": "GAMESYNC used to copy the whole staged library onto every box."
+  },
+  {
+   "id": "installed-trees",
+   "claim": "titles are staged as installed trees",
+   "file": "docs/win10-compatibility.md",
+   "line": 254,
+   "quote": "stages **installed trees**"
+  },
+  {
+   "id": "install-reg",
+   "claim": "registry settings merged per title",
+   "file": "agent/src/gameres.c",
+   "line": 8,
+   "quote": "gs_merge_reg() has applied that title's staged install.reg. The ordering is"
+  },
+  {
+   "id": "shortcuts",
+   "claim": "desktop shortcuts from launch.txt",
+   "file": "agent/src/gamesync.c",
+   "line": 2891,
+   "quote": "into a desktop shortcut as soon as the title lands."
+  },
+  {
+   "id": "gate-rules",
+   "claim": "deterministic rules decide first",
+   "file": "scripts/gamegate/README.md",
+   "line": 25,
+   "quote": "## Deterministic rules decide alone wherever they can"
+  },
+  {
+   "id": "gate-llm",
+   "claim": "a local language model only for the borderline band",
+   "file": "scripts/gamegate/README.md",
+   "line": 17,
+   "quote": "| **decide (borderline)** | host, Python | `llm.py` — ollama, **only** for the marginal band |"
+  },
+  {
+   "id": "gameres",
+   "claim": "GAMERES writes each title's own config for the monitor",
+   "file": "agent/src/gameres.c",
+   "line": 2,
+   "quote": "gameres.c - GAMESYNC's per-box resolution pass: detect the monitor, then"
+  },
+  {
+   "id": "matrix-numbers",
+   "claim": "127 titles x 17 machines, 285 verified, 1764 untested",
+   "file": "docs/staged-library.md",
+   "line": 193,
+   "quote": "**127 titles × 17 machines = 2159 cells — 285 verified, 1764 untested.**"
+  },
+  {
+   "id": "matrix-date",
+   "claim": "the matrix was generated 2026-12-08",
+   "file": "docs/staged-library.md",
+   "line": 15,
+   "quote": "Generated 2026-12-08 12:57."
+  },
+  {
+   "id": "pxe-xp-sp3",
+   "claim": "installs Windows XP SP3",
+   "file": "scripts/pxe/README.md",
+   "line": 3,
+   "quote": "Serves a **Windows XP SP3"
+  },
+  {
+   "id": "pxe-win7",
+   "claim": "Windows 7 for a listed MAC",
+   "file": "scripts/pxe/README.md",
+   "line": 6,
+   "quote": "and, for a MAC listed in `bootfile_by_mac`, a **Windows 7** install instead"
+  },
+  {
+   "id": "pxe-binl",
+   "claim": "setup asks the server over BINL which NIC driver to load",
+   "file": "docs/pxe-failure-catalogue.md",
+   "line": 19,
+   "quote": "setupldr asks UDP 4011 which NIC driver to load. The SERVER answers."
+  },
+  {
+   "id": "pxe-binl-impl",
+   "claim": "BINL is the protocol",
+   "file": "scripts/pxe/binl.py",
+   "line": 5,
+   "quote": "[HardwareIdsDatabase], not from the INFs - it asks the SERVER, over BINL on UDP"
+  },
+  {
+   "id": "pxe-agent",
+   "claim": "the image carries the published agent",
+   "file": "scripts/pxe/README.md",
+   "line": 488,
+   "quote": "copies the *published* `retro_agent.exe` / `retro_chat.exe` (what"
+  },
+  {
+   "id": "pxe-provision",
+   "claim": "the agent provisions a freshly imaged box from the share",
+   "file": "agent/src/gamesync.c",
+   "line": 6897,
+   "quote": "FRESHLY IMAGED machine - provisioning game library"
+  },
+  {
+   "id": "dosgame-16bit",
+   "claim": "DOSGAME is a 16-bit DOS program",
+   "file": "scripts/dosgames/README.md",
+   "line": 3,
+   "quote": "A 16-bit real-mode DOS TUI"
+  },
+  {
+   "id": "dosgame-catalog",
+   "claim": "~3,000-title DOS catalog, typeahead search, LAN install",
+   "file": "scripts/dosgames/README.md",
+   "line": 5,
+   "quote": "share's ~3,000-title DOS catalog with typeahead search, install games with"
+  },
+  {
+   "id": "dosgame-lan",
+   "claim": "installs over the LAN",
+   "file": "scripts/dosgames/README.md",
+   "line": 6,
+   "quote": "scripted (non-interactive) steps over the LAN"
+  },
+  {
+   "id": "doschat-protocol",
+   "claim": "DOSCHAT speaks the same protocol",
+   "file": "agent/doschat/README.md",
+   "line": 7,
+   "quote": "the same framed-TCP protocol on port 9898 plus the UDP"
+  },
+  {
+   "id": "doschat-claimed",
+   "claim": "the host claims a DOS box like any other",
+   "file": "agent/doschat/README.md",
+   "line": 9,
+   "quote": "a DOS box exactly like a Windows box."
+  },
+  {
+   "id": "dosstage",
+   "claim": "the agent stages both on DOS-capable boxes",
+   "file": "agent/src/dosstage.c",
+   "line": 2,
+   "quote": "dosstage.c - Stage the DOS programs on DOS-capable machines"
+  },
+  {
+   "id": "dosstage-9x",
+   "claim": "Windows 9x boxes",
+   "file": "agent/src/dosstage.c",
+   "line": 10,
+   "quote": "A Windows 9x box boots into DOS 7.1 (and dual-boot boxes drop to real DOS),"
+  },
+  {
+   "id": "lan-proof",
+   "claim": "proven only with both ends captured on two machines",
+   "file": "docs/lan-multiplayer-status.md",
+   "line": 5,
+   "quote": "on box A, join from box B, and capture BOTH ends**"
+  },
+  {
+   "id": "lan-ten",
+   "claim": "ten boxes in one game, 2026-10-13",
+   "file": "docs/lan-multiplayer-status.md",
+   "line": 148,
+   "quote": "## ALL TEN BOXES IN ONE GAME — measured 2026-10-13"
+  },
+  {
+   "id": "lan-ten-158",
+   "claim": "ten of ten boxes in this title",
+   "file": "docs/lan-multiplayer-status.md",
+   "line": 158,
+   "quote": "| **Serious Sam TFE** | `:25600` | **10 of 10** |"
+  },
+  {
+   "id": "lan-ten-159",
+   "claim": "ten of ten boxes in this title",
+   "file": "docs/lan-multiplayer-status.md",
+   "line": 159,
+   "quote": "| **Serious Sam TSE** | `:25610` | **10 of 10** |"
+  },
+  {
+   "id": "lan-ten-160",
+   "claim": "ten of ten boxes in this title",
+   "file": "docs/lan-multiplayer-status.md",
+   "line": 160,
+   "quote": "| **Quake III Arena** | `:27961` | **10 of 10** |"
+  },
+  {
+   "id": "lan-ten-161",
+   "claim": "ten of ten boxes in this title",
+   "file": "docs/lan-multiplayer-status.md",
+   "line": 161,
+   "quote": "| **Quake II** | `:27910` | **10 of 10** |"
+  },
+  {
+   "id": "lan-ten-162",
+   "claim": "ten of ten boxes in this title",
+   "file": "docs/lan-multiplayer-status.md",
+   "line": 162,
+   "quote": "| **Counter-Strike 1.6** | `:27015` | **10 of 10** |"
+  },
+  {
+   "id": "lan-ten-163",
+   "claim": "ten of ten boxes in this title",
+   "file": "docs/lan-multiplayer-status.md",
+   "line": 163,
+   "quote": "| **Unreal Tournament (436 client)** | `:7797` | **10 of 10** |"
+  },
+  {
+   "id": "lan-ten-164",
+   "claim": "ten of ten boxes in this title",
+   "file": "docs/lan-multiplayer-status.md",
+   "line": 164,
+   "quote": "| **UT2004** | `:7777` | **10 of 10** |"
+  },
+  {
+   "id": "ipx-command",
+   "claim": "the agent installs IPX/SPX",
+   "file": "agent/src/handlers.c",
+   "line": 98,
+   "quote": "{ \"IPXSETUP\",   1, NULL,           handle_ipxsetup,  0 },"
+  },
+  {
+   "id": "ipx-98",
+   "claim": "IPX/SPX on Windows 98 SE",
+   "file": "scripts/vm/win98/README.md",
+   "line": 73,
+   "quote": "IPXSETUP (agent 1.97.0) installs IPX/SPX on Windows 98 SE by writing the"
+  },
+  {
+   "id": "ipx-xp",
+   "claim": "IPX/SPX on XP",
+   "file": "tests/README.md",
+   "line": 870,
+   "quote": "XP via INetCfg `Install(MS_NWIPX)`"
+  },
+  {
+   "id": "infer-130k",
+   "claim": "~130 KB static Win32 binary",
+   "file": "retro-infer/README.md",
+   "line": 4,
+   "quote": "a single ~130KB static Win32 binary (same MinGW i586 toolchain as the agent,"
+  },
+  {
+   "id": "infer-98",
+   "claim": "Windows 98 SE and up, 1998-2004 hardware",
+   "file": "retro-infer/README.md",
+   "line": 5,
+   "quote": "runs on Win98SE+) that trains and runs ML models on 1998–2004 hardware"
+  },
+  {
+   "id": "infer-dependency-free",
+   "claim": "dependency-free",
+   "file": "retro-infer/README.md",
+   "line": 1,
+   "quote": "# retro-infer — dependency-free ML engine for the retro fleet"
+  },
+  {
+   "id": "infer-models",
+   "claim": "classical, gradient-boosted and neural models",
+   "file": "retro-infer/docs/OVERVIEW.md",
+   "line": 12,
+   "quote": "machine-learning models — classical, gradient-boosted, and neural — on that"
+  },
+  {
+   "id": "infer-gpus",
+   "claim": "period GPUs as compute units, the agent protocol as transport",
+   "file": "retro-infer/docs/OVERVIEW.md",
+   "line": 13,
+   "quote": "hardware, using the period GPUs as compute units and the existing"
+  },
+  {
+   "id": "infer-optin",
+   "claim": "off unless enabled",
+   "file": "agent/src/ai.c",
+   "line": 25,
+   "quote": "Opt-in gate (2026-07-23): the AI engine (retro-infer.exe) must NOT run by"
+  },
+  {
+   "id": "infer-why",
+   "claim": "on a single-core box it would take cycles from games",
+   "file": "agent/src/ai.c",
+   "line": 26,
+   "quote": "default — on the single-core vintage fleet boxes it steals cycles from games/"
+  },
+  {
+   "id": "desk-wall-gen",
+   "claim": "the fleet wallpaper: green phosphor",
+   "file": "scripts/retro-wallpaper/gen_retro_wall.py",
+   "line": 2,
+   "quote": "Generate the fleet wallpaper: a green-phosphor CRT with a real icon bay."
+  },
+  {
+   "id": "desk-wallpaper-intro",
+   "claim": "drawn for the screen's resolution: the agent picks the one that matches the screen",
+   "file": "agent/src/retrowall.c",
+   "line": 825,
+   "quote": "picks retrowall_<W>x<H>.bmp to match the screen"
+  },
+  {
+   "id": "desk-wall-drawn",
+   "claim": "drawn, not sourced, at any resolution the fleet needs",
+   "file": "scripts/retro-wallpaper/gen_retro_wall.py",
+   "line": 23,
+   "quote": "Everything is drawn, not sourced - no assets to lose, and it regenerates at any"
+  },
+  {
+   "id": "theme-green",
+   "claim": "a green-on-black Windows Classic scheme",
+   "file": "scripts/retro-wallpaper/apply_hacker_theme.py",
+   "line": 3,
+   "quote": "Apply a dark \"hacker\" green-on-black Windows Classic color scheme to a retro XP"
+  },
+  {
+   "id": "theme-every-start",
+   "claim": "applied at every agent start",
+   "file": "agent/src/retrowall.c",
+   "line": 776,
+   "quote": "Apply the staged wallpaper rotation + icon layout. Safe to call every startup;"
+  },
+  {
+   "id": "theme-call",
+   "claim": "the theme and the starfield screensaver are applied there",
+   "file": "agent/src/retrowall.c",
+   "line": 800,
+   "quote": "apply_hacker_theme(); set_starfield_screensaver();"
+  },
+  {
+   "id": "auto-arrange",
+   "claim": "Auto Arrange re-asserted on every start",
+   "file": "agent/src/retrowall.c",
+   "line": 818,
+   "quote": "re-asserted on EVERY startup because Explorer rewrites its view state at"
+  },
+  {
+   "id": "monitor-awake",
+   "claim": "the monitor never sleeps under the screensaver",
+   "file": "agent/src/monpower.c",
+   "line": 2,
+   "quote": "keep the monitor awake; the screensaver is what runs when the"
+  },
+  {
+   "id": "modern-hands-off",
+   "claim": "a Windows 10/11 PC gets none of it",
+   "file": "agent/src/hostpolicy.h",
+   "line": 10,
+   "quote": "So: on Windows 10/11 the agent runs, answers questions and stays reachable,"
+  },
+  {
+   "id": "fork-gl",
+   "claim": "the ICD is our fork of MesaFX",
+   "file": "voodoo-cleanroom/FORKS.md",
+   "line": 9,
+   "quote": "| [voidsstr/retro3dfx-gl](https://github.com/voidsstr/retro3dfx-gl) | [sezero/MesaFX-6.2](https://github.com/sezero/MesaFX-6.2) |"
+  },
+  {
+   "id": "fork-glide",
+   "claim": "Glide is our fork of 3dfx's GPL Glide",
+   "file": "voodoo-cleanroom/FORKS.md",
+   "line": 10,
+   "quote": "| [voidsstr/retro3dfx-glide](https://github.com/voidsstr/retro3dfx-glide) | [sezero/glide](https://github.com/sezero/glide) |"
+  },
+  {
+   "id": "glide-gpl",
+   "claim": "3dfx's Glide under the 3dfx Glide Source Code GPL",
+   "file": "voodoo-cleanroom/README.md",
+   "line": 4,
+   "quote": "entirely from source we can read: 3dfx's own **Glide** (released under the 3dfx"
+  },
+  {
+   "id": "mesa-622",
+   "claim": "Mesa 6.2.2's Glide driver",
+   "file": "voodoo-cleanroom/README.md",
+   "line": 5,
+   "quote": "Glide Source Code GPL in 1999–2000), **Mesa 6.2.2**'s Glide driver (MIT"
+  },
+  {
+   "id": "kmd-pair",
+   "claim": "vcr-kmd is our XP kernel driver pair",
+   "file": "voodoo-cleanroom/vcr-kmd/README.md",
+   "line": 1,
+   "quote": "# vcr-kmd — our own XP kernel-mode driver pair for 3dfx cards"
+  },
+  {
+   "id": "kmd-engines",
+   "claim": "vcr-kmd carries 2D, DirectDraw and a Direct3D HAL",
+   "file": "voodoo-cleanroom/vcr-kmd/README.md",
+   "line": 69,
+   "quote": "(GDI copies and fills, DirectDraw blits) and the Direct3D HAL's setup unit"
+  },
+  {
+   "id": "board",
+   "claim": "the Voodoo 5 6000 has four VSA-100 chips",
+   "file": "voodoo-cleanroom/README.md",
+   "line": 103,
+   "quote": "Voodoo 5 6000 (Strange God AGP reproduction, `121A:0009`, 4 VSA-100 chips)"
+  },
+  {
+   "id": "modes-123",
+   "claim": "all 123 vendor modes pass",
+   "file": "voodoo-cleanroom/vcr-kmd/README.md",
+   "line": 313,
+   "quote": "`mode_sweep.py --golden` on `.124`: **123/123 of the"
+  },
+  {
+   "id": "modes-registers",
+   "claim": "the chip's registers equal the vendor's",
+   "file": "voodoo-cleanroom/vcr-kmd/README.md",
+   "line": 315,
+   "quote": "bpp, a recorder with no WARN/ERROR, and the registers READ BACK FROM THE CHIP"
+  },
+  {
+   "id": "sli-aa",
+   "claim": "four-chip SLI and 2x/4x/8x AA",
+   "file": "voodoo-cleanroom/README.md",
+   "line": 65,
+   "quote": "under our kernel driver: 4-chip SLI and 2x/4x/8x AA"
+  },
+  {
+   "id": "ddglide",
+   "claim": "ddglide translates System Shock 2's DirectX 6 calls into Glide",
+   "file": "voodoo-cleanroom/ddglide/README.md",
+   "line": 4,
+   "quote": "translates its DirectX 6 calls (IDirectDraw4, IDirectDrawSurface4, IDirect3D3,"
+  },
+  {
+   "id": "ddglide-ss2",
+   "claim": "System Shock 2",
+   "file": "voodoo-cleanroom/ddglide/README.md",
+   "line": 3,
+   "quote": "**Lane:** clean-room. **What:** a `ddraw.dll` that sits beside System Shock 2's engine and"
+  },
+  {
+   "id": "panel",
+   "claim": "the 3dfx Control Panel knows which stack drives the card",
+   "file": "scripts/3dfx/3dfxctl/DEPLOY.md",
+   "line": 3,
+   "quote": "A Win32 settings panel for a 3dfx card that knows **which driver stack** drives"
+  },
+  {
+   "id": "panel-no-reboot",
+   "claim": "applies settings without a reboot",
+   "file": "scripts/3dfx/3dfxctl/DEPLOY.md",
+   "line": 4,
+   "quote": "it, writes only values that stack reads, and applies them **without a reboot**."
+  },
+  {
+   "id": "d3-needs",
+   "claim": "DOOM 3 needs cube maps, DOT3 and two-sided stencil; the VSA-100 lacks them",
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/README.md",
+   "line": 4,
+   "quote": "DOOM 3 1.3 needs and the VSA-100 lacks - cube maps, DOT3, two-sided stencil"
+  },
+  {
+   "id": "d3-exe-only",
+   "claim": "emulated for doom3*.exe only",
+   "file": "voodoo-cleanroom/README.md",
+   "line": 63,
+   "quote": "DOOM 3-class features for `doom3*.exe` (`RETROGL_EMULATE`)"
+  },
+  {
+   "id": "d3-stock",
+   "claim": "the stock DOOM 3 1.3 exe runs",
+   "file": "voodoo-cleanroom/README.md",
+   "line": 63,
+   "quote": "**the stock DOOM 3 1.3 exe runs**"
+  },
+  {
+   "id": "d3-icd-093",
+   "claim": "ICD 0.1.93 emulates the three",
+   "file": "voodoo-cleanroom/CHANGELOG.md",
+   "line": 47,
+   "quote": "## 0.1.93 — DOOM 3 on the stock exe: cube maps + DOT3 + two-sided stencil emulated"
+  },
+  {
+   "id": "d3-method-box",
+   "claim": ".124, four chips, no AA",
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/README.md",
+   "line": 8,
+   "quote": "`.124`, Voodoo 5 6000, 4 chips no AA"
+  },
+  {
+   "id": "d3-method-stack",
+   "claim": "all-ours stack: vcr-kmd, our h5 Glide, our ICD",
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/README.md",
+   "line": 9,
+   "quote": "our whole stack (vcr-kmd, our h5 Glide `0fa2da0a`, the ICD as the SYSTEM"
+  },
+  {
+   "id": "d3-method-demo",
+   "claim": "timedemo demo1, 32-bit",
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/README.md",
+   "line": 10,
+   "quote": "`timedemo demo1 usecache`, Low spec, 32-bit, vsync off"
+  },
+  {
+   "id": "d3-r10",
+   "claim": "round 6 = ICD 0.1.93 r10",
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/README.md",
+   "line": 75,
+   "quote": "## r10: the two DOT3 defects the audit found, fixed (round 6, `r10_cfg5/`, build `def82204`)"
+  },
+  {
+   "id": "d3-11.6",
+   "claim": "11.6 fps at 640x480 with bump mapping on",
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/README.md",
+   "line": 99,
+   "quote": "| bump mapping ON, vertex mode (`image_useNormalCompression 1`), 640x480 | **11.6** / 11.6 | 11.3 |"
+  },
+  {
+   "id": "d3-9.4",
+   "claim": "9.4 fps at 1024x768 with bump mapping on",
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/README.md",
+   "line": 102,
+   "quote": "| bump mapping ON, vertex mode, 1024x768 | 9.4 |"
+  },
+  {
+   "id": "shot-arm",
+   "claim": "the capture: ICD 0.1.93 r10, bump mapping on",
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/run_r10.sh",
+   "line": 17,
+   "quote": "--tag r10_bump --icd opengl32_retail_v0.1.93_r10.dll"
+  },
+  {
+   "id": "shot-cvar",
+   "claim": "the capture: image_useNormalCompression=1",
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/run_r10.sh",
+   "line": 18,
+   "quote": "--cvar image_useNormalCompression=1"
+  },
+  {
+   "id": "shot-engine",
+   "claim": "the capture is the engine's own screenshot of demo1 on the stock exe",
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/d3shots_093.py",
+   "line": 3,
+   "quote": "plays demo1 and takes the engine's own screenshots (glReadPixels of"
+  },
+  {
+   "id": "shot-res",
+   "claim": "the capture is at 640x480",
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/d3shots_093.py",
+   "line": 106,
+   "quote": "ap.add_argument(\"--res\", default=\"640x480\")"
+  },
+  {
+   "id": "r3-source",
+   "claim": "3dfx's H5/Napalm source, built on Linux under Wine",
+   "file": "retro-3dfx/README.md",
+   "line": 4,
+   "quote": "Windows XP from the leaked H5/Napalm source tree, on Linux, under Wine, and"
+  },
+  {
+   "id": "r3-fixing",
+   "claim": "fixed",
+   "file": "retro-3dfx/README.md",
+   "line": 3,
+   "quote": "Building — and **fixing** — the original 3dfx Voodoo 3/4/5 drivers for"
+  },
+  {
+   "id": "r3-display",
+   "claim": "display driver with DirectDraw and a Direct3D HAL",
+   "file": "retro-3dfx/README.md",
+   "line": 24,
+   "quote": "XPDM display driver: 2D/GDI, DirectDraw, **Direct3D 6/7/8 HAL**"
+  },
+  {
+   "id": "r3-miniport",
+   "claim": "the miniport",
+   "file": "retro-3dfx/README.md",
+   "line": 25,
+   "quote": "video miniport: PCI/chip init, modes, SLI/AA, V5 6000 external clock"
+  },
+  {
+   "id": "r3-glide",
+   "claim": "Glide 2 and 3",
+   "file": "retro-3dfx/README.md",
+   "line": 26,
+   "quote": "Glide 2.x / 3.x runtimes (games talk straight to these)"
+  },
+  {
+   "id": "r3-sgl",
+   "claim": "the SGL OpenGL ICD",
+   "file": "retro-3dfx/README.md",
+   "line": 27,
+   "quote": "OpenGL ICD built from the vintage `SWLIBS/OPENGL` tree"
+  },
+  {
+   "id": "r3-toolchain",
+   "claim": "VC6 SP5, MASM 6.15, the Windows 2000 DDK under Wine",
+   "file": "retro-3dfx/README.md",
+   "line": 30,
+   "quote": "Builds run under Wine (`toolchain-3dfx/`, VC6 SP5 + MASM 6.15 + W2K DDK) and"
+  },
+  {
+   "id": "r3-optimized",
+   "claim": "optimized",
+   "file": "retro-3dfx/optimized/README.md",
+   "line": 1,
+   "quote": "# optimized/ — the .143 Voodoo5 driver-optimization campaign"
+  },
+  {
+   "id": "r3-predeploy",
+   "claim": "its own pre-deploy test gate",
+   "file": "retro-3dfx/tests/predeploy.sh",
+   "line": 2,
+   "quote": "# PRE-DEPLOY GATE for the 3dfx driver stack. Run this before copying any"
+  },
+  {
+   "id": "lanes-say-which",
+   "claim": "every fix, deploy and benchmark row says which lane it belongs to",
+   "file": "voodoo-cleanroom/README.md",
+   "line": 22,
+   "quote": "every fix, deploy and benchmark row must say which lane it belongs to."
+  },
+  {
+   "id": "tests-run-all",
+   "claim": "bash tests/run_all.sh runs the suite",
+   "file": "tests/README.md",
+   "line": 10,
+   "quote": "bash tests/run_all.sh          # everything (Python + native C), one exit code",
+   "also": [
+    {
+     "file": "tests/run_all.sh",
+     "line": 17,
+     "quote": "### [1] Python client protocol/discovery tests ###"
+    }
+   ]
+  },
+  {
+   "id": "tests-native",
+   "claim": "no hardware, no Wine, no network",
+   "file": "tests/README.md",
+   "line": 17,
+   "quote": "No hardware, no Wine, no network — everything runs natively on the dev host"
+  },
+  {
+   "id": "tests-true-source",
+   "claim": "C tests built from the agent's own sources",
+   "file": "tests/README.md",
+   "line": 58,
+   "quote": "TRUE-SOURCE: compiles agent/src/crypto.c"
+  },
+  {
+   "id": "tests-icd",
+   "claim": "the ICD's logic",
+   "file": "tests/README.md",
+   "line": 59,
+   "quote": "MesaFX ICD 0.1.2: SSE float->ubyte color clamp"
+  },
+  {
+   "id": "tests-sibling",
+   "claim": "the vintage lane's native tests when retro-3dfx is beside this repo",
+   "file": "tests/run_all.sh",
+   "line": 4,
+   "quote": "tests in the sibling retro-3dfx repo if present."
+  },
+  {
+   "id": "tests-both-values",
+   "claim": "a test asserts the fixed value and the old wrong one",
+   "file": "tests/README.md",
+   "line": 605,
+   "quote": "Assert both the fixed value AND"
+  },
+  {
+   "id": "shot-chat",
+   "claim": "the Retro Chat screenshot: a Windows XP box, asked for a GeForce 4 themed desktop",
+   "file": "docs/retro-chat.md",
+   "line": 16,
+   "quote": "the user types **\"change my desktop background themed for geforce 4\"** and the agent goes to work",
+   "also": [
+    {
+     "file": "README.md",
+     "ref": "origin/master a2b1e0b0 (the README before this rewrite)",
+     "line": 25,
+     "quote": "the user types **\"change my desktop background themed for geforce 4\"** and the agent goes to work"
+    }
+   ]
+  },
+  {
+   "id": "shot-imaged",
+   "claim": "the imaged-desktop screenshot: put there over the network, untouched by hand",
+   "file": "docs/unattended-imaging.md",
+   "line": 17,
+   "quote": "A freshly imaged box, untouched by hand",
+   "also": [
+    {
+     "file": "docs/unattended-imaging.md",
+     "line": 17,
+     "quote": "Everything on this screen was put there over the network."
+    },
+    {
+     "file": "README.md",
+     "ref": "origin/master a2b1e0b0 (the README before this rewrite)",
+     "line": 17,
+     "quote": "A freshly imaged box, untouched by hand"
+    }
+   ]
+  },
+  {
+   "id": "pitch-p166",
+   "claim": "the fleet reaches down to a Pentium 166",
+   "file": "docs/evidence/2026-10-03-243-metal-pass/README.md",
+   "line": 5,
+   "quote": "on the real Pentium 166 + Voodoo 2"
+  },
+  {
+   "id": "pitch-p166-win98",
+   "claim": "that box runs Windows 98 and reports itself to the inventory",
+   "file": "docs/fleet-inventory.md",
+   "line": 52,
+   "quote": "GenuineIntel, 165 MHz | 127 MB | Cirrus Logic 5436 PCI (`1013:00AC`), none | Windows 98 |",
+   "also": [
+    {
+     "file": "scripts/fleet/fleet-roster.txt",
+     "line": 30,
+     "quote": "Win98 SE: the agent is single-threaded"
+    }
+   ]
+  },
+  {
+   "id": "pitch-i5-win7",
+   "claim": "a Core i5 on Windows 7",
+   "file": "docs/fleet-inventory.md",
+   "line": 51,
+   "quote": "Intel(R) Core(TM) i5-2400 CPU @ 3.10GHz, 3093 MHz x4 | 3317 MB | AMD Radeon HD 5450 (`1002:68F9`), 512 MB, sm3.0 | Windows 7 |"
+  },
+  {
+   "id": "llm-operated",
+   "claim": "a language model operates the machine through the agent",
+   "file": "agent/src/input.c",
+   "line": 3,
+   "quote": "Used for driving installer wizards via screenshot-based LLM orchestration.",
+   "also": [
+    {
+     "file": "agent/src/screen.c",
+     "line": 423,
+     "quote": "so an LLM can drive a wizard in"
+    }
+   ]
+  },
+  {
+   "id": "cmd-files",
+   "claim": "files",
+   "file": "agent/src/handlers.c",
+   "line": 49,
+   "quote": "{ \"UPLOAD\",     1, NULL,              handle_upload, 0 },"
+  },
+  {
+   "id": "cmd-registry",
+   "claim": "registry",
+   "file": "agent/src/handlers.c",
+   "line": 54,
+   "quote": "{ \"REGREAD\",    1, NULL,              handle_regread, 0 },"
+  },
+  {
+   "id": "cmd-processes",
+   "claim": "processes",
+   "file": "agent/src/handlers.c",
+   "line": 58,
+   "quote": "{ \"PROCLIST\",   0, handle_proclist,   NULL, 0 },"
+  },
+  {
+   "id": "drivers-correct",
+   "claim": "the agent keeps a box's drivers correct",
+   "file": "agent/shared/drvsafe.h",
+   "line": 4,
+   "quote": "the agent keeps a box's drivers correct \"except"
+  },
+  {
+   "id": "drivers-not-3dfx",
+   "claim": "except 3dfx drivers, changed only when explicitly asked",
+   "file": "agent/shared/drvsafe.h",
+   "line": 5,
+   "quote": "for 3dfx since those drivers should not be touched unless explicitly asked"
+  },
+  {
+   "id": "reboot-no-reinstall",
+   "claim": "reboots go through a tool that stops the box reinstalling itself over the network",
+   "file": "scripts/fleet/safe-reboot.py",
+   "line": 2,
+   "quote": "Reboot a fleet machine without letting it reinstall itself."
+  },
+  {
+   "id": "reboot-activation",
+   "claim": "it refuses when Windows reports activation required",
+   "file": "scripts/fleet/safe-reboot.py",
+   "line": 122,
+   "quote": "Windows reports activation REQUIRED with",
+   "also": [
+    {
+     "file": "scripts/fleet/safe-reboot.py",
+     "line": 319,
+     "quote": "REFUSING to reboot"
+    }
+   ]
+  },
+  {
+   "id": "autologin",
+   "claim": "every box logs itself back in after a reboot",
+   "file": "docs/fleet-auto-login.md",
+   "line": 11,
+   "quote": "Every connected fleet machine is set up for **Windows XP auto-login** so that after a reboot it logs directly into the console session and the retro agent restarts on its own."
+  },
+  {
+   "id": "q2-ours-174",
+   "claim": "Quake II 1024x768x32, four chips, no AA: 174.2 fps on our whole stack (our ICD 0.1.89/0.1.90 + our h5 Glide + vcr-kmd) on .124, 2026-12-15",
+   "stack": "all ours",
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+   "line": 63,
+   "quote": "| 1024x768x32 | 174.2 | 89.8 | 51.5 | 20.3 |",
+   "also": [
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+     "line": 58,
+     "quote": "### Quake II (`quake2:retrogl`) - lane `opengl-cleanroom-0.1.89`, `opengl-cleanroom-0.1.90`"
+    },
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+     "line": 7,
+     "quote": "**Box:** 192.168.1.124"
+    },
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+     "line": 10,
+     "quote": "vcr-kmd Voodoo 5 6000 (open driver)"
+    },
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+     "line": 15,
+     "quote": "(our h5 Glide, retro3dfx-samemode build"
+    }
+   ]
+  },
+  {
+   "id": "q2-am-113",
+   "claim": "Quake II 1024x768, four chips: 113.6 / 113.4 fps (16 / 32-bit) on AmigaMerlin 3.1-R11's own ICD, Glide and display driver on .124, 2026-09-24",
+   "stack": "AmigaMerlin",
+   "file": "voodoo-cleanroom/README.md",
+   "line": 1225,
+   "quote": "| Quake II, 4 chips — AmigaMerlin ICD | 60.1 / 60.1 | 83.8 / 84.7 | 113.6 / 113.4 | 148.6 / 152.1 | 168.4 / 175.2 |",
+   "also": [
+    {
+     "file": "voodoo-cleanroom/README.md",
+     "line": 1214,
+     "quote": "### 13.3 Voodoo 5 6000 (`.124`, Athlon XP 2400+, 2026-09-24)"
+    },
+    {
+     "file": "voodoo-cleanroom/README.md",
+     "line": 1217,
+     "quote": "over **AmigaMerlin 3.1-R11's** `glide3x` and display driver"
+    },
+    {
+     "file": "voodoo-cleanroom/README.md",
+     "line": 1218,
+     "quote": "against AmigaMerlin's own Mesa 6.3 ICD on the same box,"
+    }
+   ]
+  },
+  {
+   "id": "am-yardstick",
+   "claim": "AmigaMerlin is the third-party driver both lanes are measured against",
+   "file": "voodoo-cleanroom/README.md",
+   "line": 1971,
+   "quote": "is a third, retail driver — the stable yardstick both lanes are measured against."
+  },
+  {
+   "id": "tests-dos",
+   "claim": "the suite runs the DOS lane",
+   "file": "tests/run_all.sh",
+   "line": 100,
+   "quote": "### [4] DOS game manager tests (DOSBox) ###"
+  }
+ ]
+}

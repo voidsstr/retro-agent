@@ -1,0 +1,802 @@
+{
+ "figure": "ra-tests, ra-tests-hardware",
+ "about": "Every fact the ra-tests figures (the host test suite and the fix -> test rule; driver builds proven on the hardware) draw, with the file, line and verbatim quote it comes from. diagrams/ra_tests.py checks each quote with verify_quote at build time, refuses a label whose numbers are not in the quotes it cites, and refuses a row no label cites.",
+ "rows": [
+  {
+   "id": "usage",
+   "figure": "ra-tests",
+   "claim": "the whole suite is one command",
+   "file": "tests/run_all.sh",
+   "line": 6,
+   "quote": "# Usage: bash tests/run_all.sh"
+  },
+  {
+   "id": "exit_any",
+   "figure": "ra-tests",
+   "claim": "it exits non-zero on any failure",
+   "file": "tests/run_all.sh",
+   "line": 4,
+   "quote": "Exit non-zero on any failure."
+  },
+  {
+   "id": "rc_one",
+   "figure": "ra-tests",
+   "claim": "a failing section sets rc=1 and the script carries on",
+   "file": "tests/run_all.sh",
+   "line": 19,
+   "quote": "( cd \"$HERE\" && pytest ) || rc=1"
+  },
+  {
+   "id": "banner",
+   "figure": "ra-tests",
+   "claim": "the last banner names the outcome",
+   "file": "tests/run_all.sh",
+   "line": 149,
+   "quote": "[ $rc -eq 0 ] && echo \" ALL SUITES PASSED\" || echo \" SOME SUITES FAILED (rc=$rc)\""
+  },
+  {
+   "id": "exit_rc",
+   "figure": "ra-tests",
+   "claim": "the script exits with that code",
+   "file": "tests/run_all.sh",
+   "line": 151,
+   "quote": "exit $rc"
+  },
+  {
+   "id": "host",
+   "figure": "ra-tests",
+   "claim": "the suite runs on the dev host",
+   "file": "tests/README.md",
+   "line": 17,
+   "quote": "everything runs natively on the dev host"
+  },
+  {
+   "id": "s1",
+   "figure": "ra-tests",
+   "claim": "section [1] runs pytest",
+   "file": "tests/run_all.sh",
+   "line": 17,
+   "quote": "echo; echo \"### [1] Python client protocol/discovery tests ###\""
+  },
+  {
+   "id": "s2",
+   "figure": "ra-tests",
+   "claim": "section [2] is the native C true-source suite",
+   "file": "tests/run_all.sh",
+   "line": 24,
+   "quote": "echo; echo \"### [2] Native C agent-logic tests (true-source) ###\""
+  },
+  {
+   "id": "s3",
+   "figure": "ra-tests",
+   "claim": "section [3] runs the sibling retro-3dfx tests",
+   "file": "tests/run_all.sh",
+   "line": 74,
+   "quote": "echo; echo \"### [3] Native C driver-logic tests (retro-3dfx/tests) ###\""
+  },
+  {
+   "id": "s4",
+   "figure": "ra-tests",
+   "claim": "section [4] is the DOS lane in DOSBox",
+   "file": "tests/run_all.sh",
+   "line": 100,
+   "quote": "echo; echo \"### [4] DOS game manager tests (DOSBox) ###\""
+  },
+  {
+   "id": "s5",
+   "figure": "ra-tests",
+   "claim": "section [5] is the login-screen dashboard",
+   "file": "tests/run_all.sh",
+   "line": 110,
+   "quote": "echo; echo \"### [5] Login-screen dashboard (collector + render) ###\""
+  },
+  {
+   "id": "s6",
+   "figure": "ra-tests",
+   "claim": "section [6] is the PXE / image / library scripts",
+   "file": "tests/run_all.sh",
+   "line": 141,
+   "quote": "echo; echo \"### [6] PXE / unattended-image invariants ###\""
+  },
+  {
+   "id": "py_paths",
+   "figure": "ra-tests",
+   "claim": "pytest collects tests/python",
+   "file": "tests/pytest.ini",
+   "line": 2,
+   "quote": "testpaths = python"
+  },
+  {
+   "id": "py_skips",
+   "figure": "ra-tests",
+   "claim": "every skip reason is printed",
+   "file": "tests/README.md",
+   "line": 25,
+   "quote": "-q -rfEs: every SKIPPED reason prints"
+  },
+  {
+   "id": "py_client",
+   "figure": "ra-tests",
+   "claim": "the protocol tests run the real client code",
+   "file": "tests/README.md",
+   "line": 170,
+   "quote": "exercise the real client code directly."
+  },
+  {
+   "id": "py_source",
+   "figure": "ra-tests",
+   "claim": "a source assertion pins WHERE the agent's C does something",
+   "file": "tests/python/test_gameres_startup.py",
+   "line": 27,
+   "quote": "What a unit test cannot see is WHERE in the startup thread this happens"
+  },
+  {
+   "id": "py_mirror",
+   "figure": "ra-tests",
+   "claim": "a mirror test compiles the C rule and compares it with the Python one",
+   "file": "tests/python/test_gamegate_mirror.py",
+   "line": 16,
+   "quote": "It COMPILES the C header into a small driver that dumps its answers, and compares them against the Python ones"
+  },
+  {
+   "id": "py_binary",
+   "figure": "ra-tests",
+   "claim": "a built-binary check reads the linked EXE's import table",
+   "file": "tests/python/test_agent_win9x_imports.py",
+   "line": 32,
+   "quote": "The only honest post-condition is the import table of the linked EXE"
+  },
+  {
+   "id": "nat_cc",
+   "figure": "ra-tests",
+   "claim": "every native test is compiled with the host compiler and run",
+   "file": "tests/run_all.sh",
+   "line": 64,
+   "quote": "\"$CC\" -std=c11 -O0 -g -Wall -I\"$NAT\" -I\"$NAT/stubs\" \"$src\" -lm -o \"$OBJ/$name\""
+  },
+  {
+   "id": "nat_truesrc",
+   "figure": "ra-tests",
+   "claim": "a true-source test compiles the agent's real C file",
+   "file": "tests/native/test_chatproxy.c",
+   "line": 1,
+   "quote": "TRUE-SOURCE test: compiles the REAL agent/src/chatproxy.c"
+  },
+  {
+   "id": "nat_fake",
+   "figure": "ra-tests",
+   "claim": "... against a fake single-threaded Win32/Winsock",
+   "file": "tests/native/test_chatproxy.c",
+   "line": 2,
+   "quote": "against a fake, single-threaded"
+  },
+  {
+   "id": "nat_win32",
+   "figure": "ra-tests",
+   "claim": "... the fake Win32/Winsock stubs",
+   "file": "tests/native/test_chatproxy.c",
+   "line": 3,
+   "quote": "Win32/Winsock (stubs/netfake_env.h)"
+  },
+  {
+   "id": "nat_vcrkmd",
+   "figure": "ra-tests",
+   "claim": "native tests compile vcr-kmd headers too",
+   "file": "tests/README.md",
+   "line": 62,
+   "quote": "TRUE-SOURCE: vcr-kmd include/vcr_gamma.h"
+  },
+  {
+   "id": "nat_fork",
+   "figure": "ra-tests",
+   "claim": "an ICD test includes the fork's own header when the clone is present",
+   "file": "tests/native/test_icd_color16.c",
+   "line": 51,
+   "quote": "#    define FXC16_FROM \"true source: voodoo-cleanroom/build/retro3dfx-gl fxcolor16.h\""
+  },
+  {
+   "id": "nat_pin_used",
+   "figure": "ra-tests",
+   "claim": "... and its pinned copy otherwise",
+   "file": "tests/native/test_icd_color16.c",
+   "line": 56,
+   "quote": "#  define FXC16_FROM \"pinned copy: tests/native/fxcolor16_pin.h\""
+  },
+  {
+   "id": "nat_pin",
+   "figure": "ra-tests",
+   "claim": "a pinned copy is held byte-identical to the fork's header",
+   "file": "tests/python/test_h5_glide_hsr.py",
+   "line": 8,
+   "quote": "tests/native/ghsr_pin.h is byte-identical to the fork's ghsr.h"
+  },
+  {
+   "id": "nat_nocc",
+   "figure": "ra-tests",
+   "claim": "no compiler is not a pass",
+   "file": "tests/run_all.sh",
+   "line": 58,
+   "quote": "the native suites did NOT run - this is not a pass"
+  },
+  {
+   "id": "dfx_vintage",
+   "figure": "ra-tests",
+   "claim": "the sibling harness is the vintage H5 / SGL lane",
+   "file": "tests/README.md",
+   "line": 156,
+   "quote": "also invokes the retro-3dfx harness (vintage H5 display driver +"
+  },
+  {
+   "id": "dfx_optional",
+   "figure": "ra-tests",
+   "claim": "it is an optional sibling",
+   "file": "tests/run_all.sh",
+   "line": 80,
+   "quote": "This one is a genuinely OPTIONAL sibling"
+  },
+  {
+   "id": "dfx_skip",
+   "figure": "ra-tests",
+   "claim": "... so an honest skip is fine",
+   "file": "tests/run_all.sh",
+   "line": 81,
+   "quote": "so an honest skip is fine"
+  },
+  {
+   "id": "dos_what",
+   "figure": "ra-tests",
+   "claim": "DOSGAME.EXE regression tests, run headlessly ...",
+   "file": "scripts/dosgames/tests/run_dos_tests.sh",
+   "line": 2,
+   "quote": "DOS-side regression tests for DOSGAME.EXE, run headlessly"
+  },
+  {
+   "id": "dos_where",
+   "figure": "ra-tests",
+   "claim": "... in DOSBox on the dev host",
+   "file": "scripts/dosgames/tests/run_dos_tests.sh",
+   "line": 3,
+   "quote": "in DOSBox on the dev host. No hardware, no keyboard, no network."
+  },
+  {
+   "id": "dos_watcom",
+   "figure": "ra-tests",
+   "claim": "built with Open Watcom",
+   "file": "scripts/dosgames/tests/run_dos_tests.sh",
+   "line": 9,
+   "quote": "DOSGAME_WATCOM  Open Watcom v2 root"
+  },
+  {
+   "id": "dos_skip",
+   "figure": "ra-tests",
+   "claim": "the DOS script skips when its tools are missing",
+   "file": "tests/run_all.sh",
+   "line": 99,
+   "quote": "and the script skips (exit 0) when they are missing."
+  },
+  {
+   "id": "dash_what",
+   "figure": "ra-tests",
+   "claim": "the login-screen dashboard collector ...",
+   "file": "tests/run_all.sh",
+   "line": 107,
+   "quote": "Login-screen fleet dashboard. Pure-logic tests: the collector's publish/merge"
+  },
+  {
+   "id": "dash_pytest",
+   "figure": "ra-tests",
+   "claim": "... under pytest",
+   "file": "tests/run_all.sh",
+   "line": 108,
+   "quote": "behaviour under pytest"
+  },
+  {
+   "id": "dash_gjs",
+   "figure": "ra-tests",
+   "claim": "... the render primitives under gjs",
+   "file": "tests/run_all.sh",
+   "line": 108,
+   "quote": "render primitives under gjs."
+  },
+  {
+   "id": "dash_panels",
+   "figure": "ra-tests",
+   "claim": "the service panels run under node",
+   "file": "tests/run_all.sh",
+   "line": 122,
+   "quote": "driven through node with the GI imports stubbed"
+  },
+  {
+   "id": "pxe_scripts",
+   "figure": "ra-tests",
+   "claim": "standalone scripts with their own PASS/FAIL",
+   "file": "tests/run_all.sh",
+   "line": 138,
+   "quote": "They are standalone scripts (their own PASS/FAIL + exit code), not pytest"
+  },
+  {
+   "id": "pxe_list",
+   "figure": "ra-tests",
+   "claim": "the PXE, BINL and staged-library scripts",
+   "file": "tests/run_all.sh",
+   "line": 142,
+   "quote": "for t in \"$HERE\"/test_pxe_*.py \"$HERE\"/test_binl.py \"$HERE\"/test_staged_library.py; do"
+  },
+  {
+   "id": "lib_share",
+   "figure": "ra-tests",
+   "claim": "the library check runs the validator against the real share",
+   "file": "tests/test_staged_library.py",
+   "line": 19,
+   "quote": "runs scripts/validate-staged-library.py against the real share"
+  },
+  {
+   "id": "lib_loud",
+   "figure": "ra-tests",
+   "claim": "... and skips loudly without it",
+   "file": "tests/test_staged_library.py",
+   "line": 23,
+   "quote": "and that skip is loud"
+  },
+  {
+   "id": "fix_hw",
+   "figure": "ra-tests",
+   "claim": "tests lock in verified fixes so a regression fails on the host, not the hardware",
+   "file": "tests/README.md",
+   "line": 4,
+   "quote": "fails here instead of on the retro hardware (where a regression means a reboot, a reflash, or a wedged Voodoo)."
+  },
+  {
+   "id": "fix_rule",
+   "figure": "ra-tests",
+   "claim": "when a fix is verified, add a test",
+   "file": "tests/README.md",
+   "line": 6,
+   "quote": "when a fix is verified, add a test here"
+  },
+  {
+   "id": "test_both",
+   "figure": "ra-tests",
+   "claim": "every test also asserts the old buggy computation",
+   "file": "tests/README.md",
+   "line": 167,
+   "quote": "Each test also asserts the *old buggy* computation to document the"
+  },
+  {
+   "id": "readme_map",
+   "figure": "ra-tests",
+   "claim": "tests/README.md carries the fix -> test map",
+   "file": "tests/python/test_readme_lists_every_test.py",
+   "line": 5,
+   "quote": "`tests/README.md` carries the fix -> test map: for each bug that was verified"
+  },
+  {
+   "id": "readme_what",
+   "figure": "ra-tests",
+   "claim": "... what broke and which test pins it",
+   "file": "tests/python/test_readme_lists_every_test.py",
+   "line": 6,
+   "quote": "fixed, what broke and which test pins it."
+  },
+  {
+   "id": "meta_every",
+   "figure": "ra-tests",
+   "claim": "every test file must be named in tests/README.md",
+   "file": "tests/python/test_readme_lists_every_test.py",
+   "line": 59,
+   "quote": "def test_every_test_file_is_named_in_the_readme():"
+  },
+  {
+   "id": "meta_stale",
+   "figure": "ra-tests",
+   "claim": "a row naming a deleted test fails too",
+   "file": "tests/python/test_readme_lists_every_test.py",
+   "line": 70,
+   "quote": "def test_the_readme_does_not_name_a_test_that_no_longer_exists():"
+  },
+  {
+   "id": "meta_audit",
+   "figure": "ra-tests",
+   "claim": "why: an audit found test files with no row",
+   "file": "tests/python/test_readme_lists_every_test.py",
+   "line": 10,
+   "quote": "On 2026-09-01 an audit found 53 Python and 11 native test files with no row"
+  },
+  {
+   "id": "ex_name",
+   "figure": "ra-tests",
+   "claim": "the example test",
+   "file": "tests/native/test_hwpublish.c",
+   "line": 185,
+   "quote": "TEST(a_mac_is_formatted_whole_not_truncated_to_its_first_octet)"
+  },
+  {
+   "id": "ex_fixed",
+   "figure": "ra-tests",
+   "claim": "the fixed value it asserts",
+   "file": "tests/native/test_hwpublish.c",
+   "line": 203,
+   "quote": "CHECK(strcmp(out, \"00-1A-2B-3C-4D-5E\") == 0, \"the whole address\");"
+  },
+  {
+   "id": "ex_buggy",
+   "figure": "ra-tests",
+   "claim": "the old-buggy value it asserts",
+   "file": "tests/native/test_hwpublish.c",
+   "line": 213,
+   "quote": "CHECK(strcmp(buggy, \"00\") == 0, \"the k*3 form really does truncate\");"
+  },
+  {
+   "id": "ex_differ",
+   "figure": "ra-tests",
+   "claim": "and that the two differ",
+   "file": "tests/native/test_hwpublish.c",
+   "line": 214,
+   "quote": "CHECK(strcmp(out, buggy) != 0, \"fixed and buggy differ\");"
+  },
+  {
+   "id": "imp_why",
+   "figure": "ra-tests-hardware",
+   "claim": "check_imports.py asks whether XP will load the driver",
+   "file": "voodoo-cleanroom/vcr-kmd/tools/check_imports.py",
+   "line": 2,
+   "quote": "check_imports.py - will XP actually LOAD this driver binary?"
+  },
+  {
+   "id": "imp_how",
+   "figure": "ra-tests-hardware",
+   "claim": "every import is checked against the real XP SP3 exports",
+   "file": "voodoo-cleanroom/vcr-kmd/tools/check_imports.py",
+   "line": 9,
+   "quote": "every import of every built binary is checked against the export tables of"
+  },
+  {
+   "id": "imp_sp3",
+   "figure": "ra-tests-hardware",
+   "claim": "... the real XP SP3 binaries",
+   "file": "voodoo-cleanroom/vcr-kmd/tools/check_imports.py",
+   "line": 10,
+   "quote": "the real XP SP3 binaries"
+  },
+  {
+   "id": "imp_make",
+   "figure": "ra-tests-hardware",
+   "claim": "make imports runs it on the built drivers",
+   "file": "voodoo-cleanroom/vcr-kmd/Makefile",
+   "line": 110,
+   "quote": "python3 tools/check_imports.py $(OUT)/vcrmp.sys $(OUT)/vcrdd.dll $(OUT)/vcrprobe.sys"
+  },
+  {
+   "id": "imp_check",
+   "figure": "ra-tests-hardware",
+   "claim": "make check also runs the repo suite",
+   "file": "voodoo-cleanroom/vcr-kmd/Makefile",
+   "line": 113,
+   "quote": "bash ../../tests/run_all.sh"
+  },
+  {
+   "id": "qemu",
+   "figure": "ra-tests-hardware",
+   "claim": "the QEMU VM exercises the chassis on a Bochs VGA",
+   "file": "voodoo-cleanroom/vcr-kmd/tools/86box/README.md",
+   "line": 5,
+   "quote": "The QEMU VM exercises the chassis on a Bochs VGA"
+  },
+  {
+   "id": "qemu_bed",
+   "figure": "ra-tests-hardware",
+   "claim": "the VM test bed",
+   "file": "voodoo-cleanroom/vcr-kmd/README.md",
+   "line": 170,
+   "quote": "the VM test bed: build VM disk through a throwaway overlay, std-vga, debugcon captured"
+  },
+  {
+   "id": "box86",
+   "figure": "ra-tests-hardware",
+   "claim": "86Box emulates a real Voodoo3 3000",
+   "file": "voodoo-cleanroom/vcr-kmd/tools/86box/README.md",
+   "line": 3,
+   "quote": "86Box v6.0 emulating a real 3dfx Voodoo3 3000 AGP"
+  },
+  {
+   "id": "box86_wedge",
+   "figure": "ra-tests-hardware",
+   "claim": "a wedge there stops an emulator a script restarts",
+   "file": "voodoo-cleanroom/vcr-kmd/tools/86box/README.md",
+   "line": 7,
+   "quote": "anything that wedges the chip wedges an emulator that a script restarts, not a box that needs a person at the power button."
+  },
+  {
+   "id": "v5_ping",
+   "figure": "ra-tests-hardware",
+   "claim": "between steps the agent must answer a PING",
+   "file": "scripts/benchmarks/v56k_aa_round.py",
+   "line": 23,
+   "quote": "Between steps the agent must answer a PING."
+  },
+  {
+   "id": "v5_frozen",
+   "figure": "ra-tests-hardware",
+   "claim": "a frozen .124 needs its power cut",
+   "file": "scripts/benchmarks/v56k_aa_round.py",
+   "line": 26,
+   "quote": "(a frozen .124 needs its power cut)"
+  },
+  {
+   "id": "v5_round",
+   "figure": "ra-tests-hardware",
+   "claim": "the AA round runs on the Voodoo 5 6000",
+   "file": "scripts/benchmarks/v56k_aa_round.py",
+   "line": 3,
+   "quote": "v56k_aa_round.py - ONE unattended anti-aliasing round on the Voodoo 5 6000."
+  },
+  {
+   "id": "d3d_what",
+   "figure": "ra-tests-hardware",
+   "claim": "d3dprobe is a self-checking Direct3D 8 test program",
+   "file": "voodoo-cleanroom/vcr-kmd/tools/d3dprobe.c",
+   "line": 2,
+   "quote": "d3dprobe.c - a self-checking Direct3D 8 test program for the display"
+  },
+  {
+   "id": "d3d_lock",
+   "figure": "ra-tests-hardware",
+   "claim": "the back buffer is locked and read back",
+   "file": "voodoo-cleanroom/vcr-kmd/tools/d3dprobe.c",
+   "line": 19,
+   "quote": "back buffer is LOCKED and read back, and the pixels are compared"
+  },
+  {
+   "id": "d3d_computed",
+   "figure": "ra-tests-hardware",
+   "claim": "... against values computed from an analytic scene",
+   "file": "voodoo-cleanroom/vcr-kmd/tools/d3dprobe.c",
+   "line": 20,
+   "quote": "with values computed here (the scene is analytic) - no golden"
+  },
+  {
+   "id": "d3d_notiming",
+   "figure": "ra-tests-hardware",
+   "claim": "... no golden screenshot and no timing",
+   "file": "voodoo-cleanroom/vcr-kmd/tools/d3dprobe.c",
+   "line": 21,
+   "quote": "screenshot and no timing: an emulated or slow box gets the same"
+  },
+  {
+   "id": "d3d_result",
+   "figure": "ra-tests-hardware",
+   "claim": "the latest run on .124: 42/42 windowed, 40/40 at both fullscreen modes",
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1205/tiledrt/README.md",
+   "line": 26,
+   "quote": "| d3dprobe windowed / 640x480x16 / 1024x768x32 | **a7b6c907** (the Z only beside a tiled colour buffer) | 1 | **42/42, 40/40, 40/40** |",
+   "value": "42/42"
+  },
+  {
+   "id": "d3d_gate",
+   "figure": "ra-tests-hardware",
+   "claim": "that render list is the correctness gate",
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1205/reports/perf.md",
+   "line": 408,
+   "quote": "the correctness gate: 40/40 fullscreen. Windowed (no `--full`) is 42/42."
+  },
+  {
+   "id": "mode_123",
+   "figure": "ra-tests-hardware",
+   "claim": "every vendor mode passes on .124",
+   "file": "voodoo-cleanroom/vcr-kmd/README.md",
+   "line": 313,
+   "quote": "**123/123 of the modes the vendor offers pass**",
+   "value": "123/123"
+  },
+  {
+   "id": "mode_pass",
+   "figure": "ra-tests-hardware",
+   "claim": "what a mode must do to pass",
+   "file": "voodoo-cleanroom/vcr-kmd/tools/mode_sweep.py",
+   "line": 8,
+   "quote": "A mode passes only when the switch succeeded, the CURRENT mode reads back as the one asked for, GDI read back what it drew, and the driver logged no WARN/ERROR while in it."
+  },
+  {
+   "id": "mode_golden",
+   "figure": "ra-tests-hardware",
+   "claim": "with --golden the chip's registers must equal the vendor's",
+   "file": "voodoo-cleanroom/vcr-kmd/tools/mode_sweep.py",
+   "line": 16,
+   "quote": "after each switch our driver's live registers (read back from the chip) must equal the vendor's for that mode"
+  },
+  {
+   "id": "mode_pin",
+   "figure": "ra-tests-hardware",
+   "claim": "a host test pins 13 modes byte for byte",
+   "file": "voodoo-cleanroom/vcr-kmd/README.md",
+   "line": 308,
+   "quote": "pinned by `test_vcr_kmd_modes.c`, 13 modes byte for byte)",
+   "value": "13"
+  },
+  {
+   "id": "gp_what",
+   "figure": "ra-tests-hardware",
+   "claim": "glideprobe asks Glide directly",
+   "file": "voodoo-cleanroom/tools/glideprobe.c",
+   "line": 2,
+   "quote": "glideprobe.c - ask Glide directly what a VSA-100 board will and will not do."
+  },
+  {
+   "id": "gp_step",
+   "figure": "ra-tests-hardware",
+   "claim": "one step at a time",
+   "file": "voodoo-cleanroom/tools/glideprobe.c",
+   "line": 15,
+   "quote": "question and calls Glide itself, ONE STEP AT A TIME, writing a line for each"
+  },
+  {
+   "id": "gp_flush",
+   "figure": "ra-tests-hardware",
+   "claim": "each line flushed to disk before the next",
+   "file": "voodoo-cleanroom/tools/glideprobe.c",
+   "line": 16,
+   "quote": "step and FLUSHING IT TO DISK BEFORE TAKING THE NEXT ONE."
+  },
+  {
+   "id": "gp_last",
+   "figure": "ra-tests-hardware",
+   "claim": "after a wedge the last line names the call",
+   "file": "voodoo-cleanroom/tools/glideprobe.c",
+   "line": 17,
+   "quote": "design: when the board wedges the machine, the last line in the log names the"
+  },
+  {
+   "id": "gp_board",
+   "figure": "ra-tests-hardware",
+   "claim": "every bench boot is confirmed by a Glide probe",
+   "file": "docs/v56k-benchmark-plan.md",
+   "line": 19,
+   "quote": "then a Glide probe (`glideprobe --noopen`) confirms the board."
+  },
+  {
+   "id": "bench_boot",
+   "figure": "ra-tests-hardware",
+   "claim": "one config per boot",
+   "file": "scripts/benchmarks/v56k_sweep.py",
+   "line": 3,
+   "quote": "v56k_sweep.py - the full chip x AA sweep, ONE CONFIG PER BOOT."
+  },
+  {
+   "id": "bench_reset",
+   "figure": "ra-tests-hardware",
+   "claim": "a reboot is the only reliable reset",
+   "file": "scripts/benchmarks/v56k_sweep.py",
+   "line": 21,
+   "quote": "A reboot is the only reliable reset, so each configuration gets a clean boot and exactly one topology write."
+  },
+  {
+   "id": "bench_rule",
+   "figure": "ra-tests-hardware",
+   "claim": "ground rule 1: one driver setting per clean boot",
+   "file": "docs/v56k-benchmark-plan.md",
+   "line": 17,
+   "quote": "1. **One driver setting per clean boot.**",
+   "value": "1"
+  },
+  {
+   "id": "bench_safe",
+   "figure": "ra-tests-hardware",
+   "claim": "each boot goes through safe-reboot.py",
+   "file": "scripts/benchmarks/v56k_aa_round.py",
+   "line": 8,
+   "quote": "1. scripts/fleet/safe-reboot.py (activation check + PXE hold), a completed"
+  },
+  {
+   "id": "bench_quiesce",
+   "figure": "ra-tests-hardware",
+   "claim": "quiesce before measuring",
+   "file": "docs/v56k-benchmark-plan.md",
+   "line": 43,
+   "quote": "6. **Quiesce before measuring**: AI engine, wallpaper rotator, Windows Update,"
+  },
+  {
+   "id": "bench_verify",
+   "figure": "ra-tests-hardware",
+   "claim": "a row it cannot verify is refused",
+   "file": "scripts/benchmarks/v56k_bench.py",
+   "line": 15,
+   "quote": "This runner applies the setting, reads it back, and refuses to record a row it could not verify."
+  },
+  {
+   "id": "bench_row",
+   "figure": "ra-tests-hardware",
+   "claim": "what ran is recorded on the row",
+   "file": "docs/v56k-benchmark-plan.md",
+   "line": 30,
+   "quote": "5. **Record what ran, on the row** (game md5, driver files by md5, OS, agent,"
+  },
+  {
+   "id": "shots_engine",
+   "figure": "ra-tests-hardware",
+   "claim": "every capture is taken by the engine",
+   "file": "scripts/benchmarks/v56k_shots.py",
+   "line": 16,
+   "quote": "So every capture here is taken by the ENGINE, through its own screenshot"
+  },
+  {
+   "id": "shots_same",
+   "figure": "ra-tests-hardware",
+   "claim": "AA is judged on the same scene at two settings",
+   "file": "scripts/benchmarks/v56k_shots.py",
+   "line": 21,
+   "quote": "Anti-aliasing can only be judged by comparing the SAME scene at two settings"
+  },
+  {
+   "id": "shots_frames",
+   "figure": "ra-tests-hardware",
+   "claim": "a frame count, not seconds",
+   "file": "scripts/benchmarks/v56k_shots.py",
+   "line": 27,
+   "quote": "the same N is the same scene whether the card manages 25 fps or 120."
+  },
+  {
+   "id": "fb_what",
+   "figure": "ra-tests-hardware",
+   "claim": "fbshot: the frame the video processor scans out",
+   "file": "voodoo-cleanroom/vcr-kmd/tools/vcrctl.c",
+   "line": 112,
+   "quote": "fbshot [path.bmp]      the frame the video processor scans out, as a BMP:"
+  },
+  {
+   "id": "fb_clut",
+   "figure": "ra-tests-hardware",
+   "claim": "--clut: through the colour table the layer reads",
+   "file": "voodoo-cleanroom/vcr-kmd/tools/vcrctl.c",
+   "line": 132,
+   "quote": "15-32 bpp go through the colour table the layer"
+  },
+  {
+   "id": "fb_dac",
+   "figure": "ra-tests-hardware",
+   "claim": "... what the DAC is fed",
+   "file": "voodoo-cleanroom/vcr-kmd/tools/vcrctl.c",
+   "line": 133,
+   "quote": "[b].B - what the DAC is"
+  },
+  {
+   "id": "fb_lesson",
+   "figure": "ra-tests-hardware",
+   "claim": "fbshot --clut let the session see the picture",
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/colours_1214/README.md",
+   "line": 38,
+   "quote": "`vcrctl fbshot --clut` let the session SEE the user's picture."
+  },
+  {
+   "id": "ev_repo",
+   "figure": "ra-tests-hardware",
+   "claim": "results go in the repo tree",
+   "file": "docs/v56k-benchmark-plan.md",
+   "line": 27,
+   "quote": "4. **Results go in the repo tree** (`scripts/benchmarks/results/...`), never the"
+  },
+  {
+   "id": "ev_ring",
+   "figure": "ra-tests-hardware",
+   "claim": "the kernel's ring is saved",
+   "file": "scripts/benchmarks/v56k_aa_round.py",
+   "line": 21,
+   "quote": "keys, each read back, and the kernel's ring saved."
+  },
+  {
+   "id": "pin_hw",
+   "figure": "ra-tests-hardware",
+   "claim": "a host test pins what the hardware said",
+   "file": "tests/python/test_vcr_kmd_colours_hw.py",
+   "line": 9,
+   "quote": "This file pins what the HARDWARE said, from the evidence committed with the fix"
+  },
+  {
+   "id": "pin_runall",
+   "figure": "ra-tests-hardware",
+   "claim": "the vcr-kmd host tests are all in run_all.sh",
+   "file": "voodoo-cleanroom/vcr-kmd/README.md",
+   "line": 193,
+   "quote": "(all in `tests/run_all.sh`)."
+  }
+ ]
+}

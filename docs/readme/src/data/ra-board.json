@@ -1,0 +1,440 @@
+{
+  "figure": "ra-board",
+  "about": "Every fact the ra-board figure (the Voodoo 5 6000 board: the HiNT bridge, the ICS307 clock, four VSA-100 chips, the SLI bands, the AA sample merge, the video out, and what each SSTH3_SLI_AA_CONFIGURATION value asks of the chips) draws, each with the file, line and verbatim quote it comes from in this repository. diagrams/ra_board.py refuses to build when a quote is no longer at its line (build.verify_quote). State of 2026-12-16.",
+  "rows": [
+    {
+      "id": "box",
+      "claim": ".124 runs Windows XP SP3 and the Voodoo 5 6000 (Strange God AGP reproduction) at 166.8 MHz.",
+      "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1205/TARGETS.md",
+      "line": 27,
+      "quote": "Windows XP SP3, a 1998 CRT, and the Voodoo 5 6000 (Strange God AGP reproduction) at 166.8 MHz"
+    },
+    {
+      "id": "bridge_hb1",
+      "claim": "The bridge is a HiNT HB1 PCI bridge; the clock synthesizer is wired to its GPIO pins.",
+      "file": "voodoo-cleanroom/vcr-kmd/include/vcr_ics307.h",
+      "line": 5,
+      "quote": "serially programmable clock wired to GPIO pins of its HiNT HB1 PCI bridge"
+    },
+    {
+      "id": "behind_bridge",
+      "claim": "The HAL sees the bridge, unlike the slave chips below it.",
+      "file": "voodoo-cleanroom/vcr-kmd/miniport/vcrmp_clock.c",
+      "line": 9,
+      "quote": "does see, unlike the slave chips below it."
+    },
+    {
+      "id": "routed_by_bridge",
+      "claim": "The slaves live inside the master's windows and are routed by the bridge.",
+      "file": "voodoo-cleanroom/vcr-kmd/README.md",
+      "line": 814,
+      "quote": "are routed by the bridge and videoprt maps them like any claimed range."
+    },
+    {
+      "id": "bridge_ppb",
+      "claim": "The HiNT part (vendor 0x3388) is the V5 6000 PCI-PCI bridge.",
+      "file": "voodoo-cleanroom/vcr-kmd/include/vcr_regs.h",
+      "line": 26,
+      "quote": "V5 6000 PCI-PCI bridge"
+    },
+    {
+      "id": "bridge_id",
+      "claim": "The bridge is 3388:0021 at bus 2 dev 0 on .124, an ordinary function 0 the HAL sees.",
+      "file": "voodoo-cleanroom/vcr-kmd/miniport/vcrmp_clock.c",
+      "line": 8,
+      "quote": "bridge (3388:0021, bus 2 dev 0 on .124) is an ordinary function 0 the HAL"
+    },
+    {
+      "id": "gpio_reg",
+      "claim": "The GPIO pins are the bridge's config register 0xC4.",
+      "file": "voodoo-cleanroom/vcr-kmd/include/vcr_ics307.h",
+      "line": 6,
+      "quote": "(config register 0xC4)"
+    },
+    {
+      "id": "ics_role",
+      "claim": "The 6000 clocks its four VSA-100s for analog SLI from an ICS307-style synthesizer.",
+      "file": "voodoo-cleanroom/vcr-kmd/include/vcr_ics307.h",
+      "line": 4,
+      "quote": "The 6000 clocks its four VSA-100s for analog SLI from an ICS307-style"
+    },
+    {
+      "id": "ics_target",
+      "claim": "The clock is set to the master's pixel clock / 4.",
+      "file": "voodoo-cleanroom/vcr-kmd/include/vcr_ics307.h",
+      "line": 18,
+      "quote": "the master's pixel clock / 4"
+    },
+    {
+      "id": "ics_enable",
+      "claim": "At the SLI enable chip 0 programs the HiNT bridge GPIO 0xC4 serially, setting the ICS307.",
+      "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1205/reports/sli.md",
+      "line": 120,
+      "quote": "Chip 0: programs the HiNT bridge GPIO 0xC4 serially, which sets the ICS307 to the master's pixel clock / 4."
+    },
+    {
+      "id": "slaves_fn",
+      "claim": "The slave chips are bus 3 dev 0 fn 1-3.",
+      "file": "voodoo-cleanroom/vcr-kmd/README.md",
+      "line": 847,
+      "quote": "slave chips are bus 3 dev 0 fn 1-3"
+    },
+    {
+      "id": "master_fn0",
+      "claim": "The master is function 0 of the same device; its header has no multifunction bit.",
+      "file": "voodoo-cleanroom/vcr-kmd/README.md",
+      "line": 848,
+      "quote": "function 0's header type has no multifunction bit"
+    },
+    {
+      "id": "chip_mem",
+      "claim": "The card has 256 MB, 64 MB a chip.",
+      "file": "docs/v56k-benchmark-plan.md",
+      "line": 338,
+      "quote": "use the card's 256 MB (64 MB a chip) wherever it helps;"
+    },
+    {
+      "id": "chip0_mem",
+      "claim": "Chip 0's 64 MB, read on .124 (2026-09-28).",
+      "file": "voodoo-cleanroom/vcr-kmd/README.md",
+      "line": 703,
+      "quote": "top of chip 0's 64 MB (0x4000000 - 640*400*4)"
+    },
+    {
+      "id": "one_stream",
+      "claim": "One write stream reaches all four chips.",
+      "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1205/reports/sli.md",
+      "line": 42,
+      "quote": "One write stream reaches all four chips."
+    },
+    {
+      "id": "snoop",
+      "claim": "The slaves snoop the master's memBase0 and memBase1.",
+      "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1205/reports/sli.md",
+      "line": 43,
+      "quote": "The slaves snoop the master's memBase0 (0xD0000000) and memBase1 (0xC0000000)"
+    },
+    {
+      "id": "fifo_copy",
+      "claim": "The CPU writes the command FIFO through the master; snoop puts a copy in every chip's memory.",
+      "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1205/reports/sli.md",
+      "line": 401,
+      "quote": "The CPU writes it through the master's memBase1, so memBase1 snoop puts a copy at the same offset in every chip's memory."
+    },
+    {
+      "id": "own_fifo",
+      "claim": "Each chip's command processor runs its own copy.",
+      "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1205/reports/sli.md",
+      "line": 401,
+      "quote": "Each chip's command processor runs its own copy."
+    },
+    {
+      "id": "band_owner",
+      "claim": "Chip c owns frame line y when ((y >> lb) & 3) == c.",
+      "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1205/reports/sli.md",
+      "line": 46,
+      "quote": "Chip c owns frame line y when `((y >> lb) & 3) == c`."
+    },
+    {
+      "id": "band_store",
+      "claim": "Each chip stores h/4 rows at the same offset.",
+      "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1205/reports/sli.md",
+      "line": 47,
+      "quote": "Each chip stores h/4 rows at the same offset."
+    },
+    {
+      "id": "band_range",
+      "claim": "A band is 2..128 lines, a power of two.",
+      "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1205/reports/sli.md",
+      "line": 304,
+      "quote": "It accepts 2..128 lines, powers of two only"
+    },
+    {
+      "id": "band_640",
+      "claim": "Glide's band at 640x480 on 4 chips: 8 lines.",
+      "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1205/reports/sli.md",
+      "line": 313,
+      "quote": "| 640x480 | 120 | 8 | 16 | 7.5 |"
+    },
+    {
+      "id": "band_1024",
+      "claim": "Glide's band at 1024x768 on 4 chips: 32 lines.",
+      "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1205/reports/sli.md",
+      "line": 315,
+      "quote": "| 1024x768 | 192 | 32 | 32 | 6 |"
+    },
+    {
+      "id": "own_vp",
+      "claim": "Every chip runs its own video processor and overlay.",
+      "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1205/reports/sli.md",
+      "line": 334,
+      "quote": "**Every chip runs its own video processor and overlay**"
+    },
+    {
+      "id": "scanout",
+      "claim": "Fetch masks make a chip read only its own lines; CRT masks make it drive only those lines.",
+      "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1205/reports/sli.md",
+      "line": 336,
+      "quote": "Its fetch masks make it read only its own lines; its CRT masks make it drive only those lines"
+    },
+    {
+      "id": "analog_sli",
+      "claim": "The 4-way shape is analog SLI.",
+      "file": "voodoo-cleanroom/vcr-kmd/miniport/vcrmp_sli.c",
+      "line": 722,
+      "quote": "2 or 4 chips, 2/4-way analog SLI"
+    },
+    {
+      "id": "aa_samples",
+      "claim": "Each chip renders a primary and an optional secondary sample.",
+      "file": "voodoo-cleanroom/docs/research/doom3-v5/r04-vsa100-capabilities.md",
+      "line": 139,
+      "quote": "Each chip renders a primary and an optional secondary sample."
+    },
+    {
+      "id": "aa_sum",
+      "claim": "The video units sum the samples across chips over the digital AA bus and divide by 2, 4 or 8.",
+      "file": "voodoo-cleanroom/docs/research/doom3-v5/r04-vsa100-capabilities.md",
+      "line": 141,
+      "quote": "The video units **sum** the samples, across chips over the digital AA bus, and divide by 2, 4 or 8."
+    },
+    {
+      "id": "aa_6_samples",
+      "claim": "cfg 6: chips 0,2 render sample A, chips 1,3 sample B.",
+      "file": "voodoo-cleanroom/docs/research/doom3-v5/r08-quincunx-aa.md",
+      "line": 274,
+      "quote": "chips 0,2 = sample A; 1,3 = sample B"
+    },
+    {
+      "id": "aa_6_merge",
+      "claim": "cfg 6: 1->0 and 3->2 digital /2; the pairs are analog-SLI bands.",
+      "file": "voodoo-cleanroom/docs/research/doom3-v5/r08-quincunx-aa.md",
+      "line": 274,
+      "quote": "1→0 and 3→2 digital /2; the pairs are analog-SLI bands"
+    },
+    {
+      "id": "aa_7_merge",
+      "claim": "cfg 7: one chip per sample, full frame each, no SLI; 1->0, 3->2 digital (DIV4); chips 0 and 2 analog-summed.",
+      "file": "voodoo-cleanroom/docs/research/doom3-v5/r08-quincunx-aa.md",
+      "line": 275,
+      "quote": "1→0, 3→2 digital (DIV4); chips 0 and 2 analog-summed"
+    },
+    {
+      "id": "aa_7_frame",
+      "claim": "cfg 7: one chip per sample, full frame each, no SLI.",
+      "file": "voodoo-cleanroom/docs/research/doom3-v5/r08-quincunx-aa.md",
+      "line": 275,
+      "quote": "1 chip per sample, **full frame each, no SLI**"
+    },
+    {
+      "id": "aa_8_merge",
+      "claim": "cfg 8: one chip per 2 samples, full frame; as 4x, DIV8.",
+      "file": "voodoo-cleanroom/docs/research/doom3-v5/r08-quincunx-aa.md",
+      "line": 276,
+      "quote": "| 6000, 8x | 8 | 1 chip per 2 samples, full frame | 2 (overlay+desktop LMUX) | as 4x, DIV8 |"
+    },
+    {
+      "id": "mux_6",
+      "claim": "The kernel programs cfg 6 as two units of 2-chip analog SLI.",
+      "file": "voodoo-cleanroom/vcr-kmd/miniport/vcrmp_sli.c",
+      "line": 755,
+      "quote": "Four chip, 2-sample AA. two units of 2 chip analog SLI,"
+    },
+    {
+      "id": "units_div",
+      "claim": "With 2 samples on 4 chips the band units pair the chips (div 2).",
+      "file": "voodoo-cleanroom/vcr-kmd/miniport/vcrmp_sli.c",
+      "line": 1093,
+      "quote": "div = samples == 2 ? 2 : 1;"
+    },
+    {
+      "id": "units_cmp",
+      "claim": "A chip's band compare is its unit, chip / div.",
+      "file": "voodoo-cleanroom/vcr-kmd/miniport/vcrmp_sli.c",
+      "line": 1101,
+      "quote": "(((chip / div) << lb) << VCR_SLICTRL_COMPARE_SHIFT) |"
+    },
+    {
+      "id": "mux_7",
+      "claim": "The kernel programs cfg 7 as 4-sample AA, 1 subsample per chip, analog.",
+      "file": "voodoo-cleanroom/vcr-kmd/miniport/vcrmp_sli.c",
+      "line": 780,
+      "quote": "Four chip, 4-sample AA. 1 subsample per chip analog"
+    },
+    {
+      "id": "mux_8",
+      "claim": "The kernel programs cfg 8 as 8-sample AA, 2 subsamples per chip, analog.",
+      "file": "voodoo-cleanroom/vcr-kmd/miniport/vcrmp_sli.c",
+      "line": 797,
+      "quote": "Four chip, 8-sample AA. 2 subsample per chip analog SLI'ed"
+    },
+    {
+      "id": "cfg_glide",
+      "claim": "Glide, not the display driver, reads the topology from SSTH3_SLI_AA_CONFIGURATION.",
+      "file": "voodoo-cleanroom/README.md",
+      "line": 477,
+      "quote": "Glide — not the display driver — reads the topology from"
+    },
+    {
+      "id": "cfg_request",
+      "claim": "Glide asks the driver to program it with SLI_AA_REQUEST.",
+      "file": "voodoo-cleanroom/README.md",
+      "line": 479,
+      "quote": "with `SLI_AA_REQUEST`:"
+    },
+    {
+      "id": "cfg5",
+      "claim": "cfg 5: 4-way SLI; the code falls through to the default, all chips SLI.",
+      "file": "voodoo-cleanroom/README.md",
+      "line": 487,
+      "quote": "| 5 | 4-way SLI (4-chip) | falls through to the default: all chips SLI |"
+    },
+    {
+      "id": "cfg6",
+      "claim": "cfg 6 on a 4-chip board: 2-way SLI + 2x AA.",
+      "file": "voodoo-cleanroom/README.md",
+      "line": 488,
+      "quote": "on a 4-chip board, 2-way SLI + 2× AA"
+    },
+    {
+      "id": "cfg7",
+      "claim": "cfg 7 on a 4-chip board: 4x AA with no SLI, 1 sample per chip.",
+      "file": "voodoo-cleanroom/README.md",
+      "line": 489,
+      "quote": "on a 4-chip board, 4× AA with **no** SLI (1 sample per chip)"
+    },
+    {
+      "id": "cfg8",
+      "claim": "cfg 8: 8x AA, no SLI, 2 samples per chip on a 4-chip board.",
+      "file": "voodoo-cleanroom/README.md",
+      "line": 490,
+      "quote": "| 8 | 8× AA, no SLI | 8 samples (2 per chip on a 4-chip board) |"
+    },
+    {
+      "id": "kmd_request",
+      "claim": "Glide's SLI_AA_REQUEST runs our port of the dos_mode.c sequence in the kernel.",
+      "file": "voodoo-cleanroom/vcr-kmd/README.md",
+      "line": 353,
+      "quote": "Glide's `SLI_AA_REQUEST` runs our"
+    },
+    {
+      "id": "kmd_clock",
+      "claim": "The kernel programs the V5 6000's external clock through the HiNT bridge GPIO.",
+      "file": "voodoo-cleanroom/vcr-kmd/README.md",
+      "line": 355,
+      "quote": "programs the V5 6000's external clock through the HiNT bridge GPIO"
+    },
+    {
+      "id": "slave_pll",
+      "claim": "A slave's video PLL locks to the master's sync clock.",
+      "file": "voodoo-cleanroom/vcr-kmd/miniport/vcrmp_sli.c",
+      "line": 1071,
+      "quote": "video PLL from master sync_clk_out"
+    },
+    {
+      "id": "slave_dac",
+      "claim": "Every slave's RAMDAC is powered down.",
+      "file": "voodoo-cleanroom/vcr-kmd/miniport/vcrmp_sli.c",
+      "line": 1073,
+      "quote": "slave RAMDAC powered down"
+    },
+    {
+      "id": "ramdac",
+      "claim": "The VSA-100's RAMDAC is integrated.",
+      "file": "voodoo-cleanroom/vcr-kmd/miniport/vcrmp.c",
+      "line": 67,
+      "quote": "3dfx integrated RAMDAC"
+    },
+    {
+      "id": "dac_merge",
+      "claim": "Analog SLI/AA: the video is merged in the DACs.",
+      "file": "voodoo-cleanroom/vcr-kmd/include/vcr_sli.h",
+      "line": 88,
+      "quote": "1 = analog SLI/AA (video merged in the DACs)"
+    },
+    {
+      "id": "open_q",
+      "claim": "How the slaves' lines reach the connector is not explained in any source (open question).",
+      "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1205/reports/sli.md",
+      "line": 341,
+      "quote": "How the slaves' lines reach the connector is not explained in any source read (open question)."
+    },
+    {
+      "id": "monitor",
+      "claim": "The monitor: the Sony CPD-G200, its EDID read over DDC.",
+      "file": "voodoo-cleanroom/vcr-kmd/README.md",
+      "line": 384,
+      "quote": "the Sony CPD-G200 (H 30-96 kHz, V 48-120 Hz, 260 MHz)"
+    },
+    {
+      "id": "monitor_edid",
+      "claim": "The miniport reads the EDID over the DDC pair.",
+      "file": "voodoo-cleanroom/vcr-kmd/README.md",
+      "line": 380,
+      "quote": "At FindAdapter the miniport reads the EDID over"
+    },
+    {
+      "id": "monitor_now",
+      "claim": "The CPD-G200 is still the monitor in the 2026-12-14 work.",
+      "file": "voodoo-cleanroom/vcr-kmd/evidence/colours_1214/README.md",
+      "line": 181,
+      "quote": "and only modes the CPD-G200 has already shown."
+    },
+    {
+      "id": "v_kmd4",
+      "claim": "Four chips on our kernel driver since 2026-09-26.",
+      "file": "voodoo-cleanroom/vcr-kmd/README.md",
+      "line": 350,
+      "quote": "FOUR CHIPS ON OUR KERNEL DRIVER (2026-09-26)."
+    },
+    {
+      "id": "v_cfg5",
+      "claim": "Quake II single-pass on 4 chips on our ICD + our Glide + our kernel.",
+      "file": "voodoo-cleanroom/vcr-kmd/README.md",
+      "line": 369,
+      "quote": "Quake II single-pass, 4 chips, our ICD + our Glide, our kernel vs"
+    },
+    {
+      "id": "v_cfg5_range",
+      "claim": "cfg 5 runs from 640x480 to 1600x1200.",
+      "file": "voodoo-cleanroom/vcr-kmd/README.md",
+      "line": 372,
+      "quote": "1600x1200 98.2 / 98.6 (`evidence/glide_q2_4chip_cfg5_*`)"
+    },
+    {
+      "id": "v_aa_date",
+      "claim": "In-game AA works at 2x, 4x and 8x (2026-09-30).",
+      "file": "docs/v56k-benchmark-plan.md",
+      "line": 954,
+      "quote": "### Resume point (2026-09-30 19:30) - in-game AA WORKS at 2x, 4x AND 8x; the to-do list"
+    },
+    {
+      "id": "v_aa_stack",
+      "claim": "The AA runs: Quake II 1280x960x32 on our ICD + Glide + vcr-kmd.",
+      "file": "docs/v56k-benchmark-plan.md",
+      "line": 966,
+      "quote": "| config | result (Quake II 1280x960x32, our ICD + Glide + vcr-kmd) |"
+    },
+    {
+      "id": "v_aa6",
+      "claim": "cfg 6 = 2x works; the user saw smooth AA.",
+      "file": "docs/v56k-benchmark-plan.md",
+      "line": 968,
+      "quote": "| 6 = 2x | **works**: 5 launches, splash + console + quit clean; user: smooth AA, looked right |"
+    },
+    {
+      "id": "v_aa7",
+      "claim": "cfg 7 = 4x works; the user saw smooth AA.",
+      "file": "docs/v56k-benchmark-plan.md",
+      "line": 969,
+      "quote": "| 7 = 4x | **works**: 2 launches, clean; user: smooth AA, looked right |"
+    },
+    {
+      "id": "v_aa8",
+      "claim": "cfg 8 = 8x works; the user saw smooth AA.",
+      "file": "docs/v56k-benchmark-plan.md",
+      "line": 970,
+      "quote": "| 8 = 8x | **works** (kernel with READ_EN, 16:43): 3 launches, clean; user: smooth AA, looked right |"
+    }
+  ]
+}
