@@ -75,6 +75,45 @@ after completing work, building a per-machine **change log** over time.
 `history --host <ip>` answers "what changed on this box?". New hard-won fixes
 get stored with `add`. Contract tests: `tests/python/test_fleetbook.py`.
 
+## Shared memory — every chat knows what every other chat learned (2026-12-15)
+
+One memory is shared by **every** retro PC chat and every web admin chat: the
+`retro-knowledge` service keeps each turn, `/remember` note and machine digest,
+plus the fleet records, the host and the code of the indexed repositories, and
+searches them (keyword + CPU embeddings). The full operator doc and runbook is
+[`README-knowledge.md`](README-knowledge.md); the contract is
+[`knowledge/DESIGN.md`](knowledge/DESIGN.md). What the brain does with it:
+
+* **Capture** - every prompt leaves ONE turn record in the knowledge spool,
+  however it ends (`ok`, `error`, `timeout`, `cancelled` by `/stop`): the prompt,
+  only what the MODEL said (never the brain's own notices), the tools it ran
+  with clipped inputs and results, the backend and its label. `/btw` side
+  questions are recorded too (`btw: true`). Writing is one small atomic file;
+  a failure is counted, never raised.
+* **Retrieval**, per prompt, with the raw prompt (never the recap): Claude gets
+  refs and labels through a `UserPromptSubmit` hook (only refs its conversation
+  has not had yet; `/new` and a new session id start the set again); a local
+  model gets a framed text block in front of the user message, with the system
+  prompt byte-identical so the prefix cache holds, plus the primer (one line per
+  box) in its system prompt; `/btw` gets a block in its tool-less system prompt.
+  Web chats search as `admin`, retro PCs as `all`.
+* **Tools** for both backends: `knowledge_search`, `knowledge_get`,
+  `knowledge_remember`. Audience and caller come from the chat's key, never from
+  the model's arguments.
+* **Commands**, for retro PCs and web chats, answered at once beside a running
+  request: `/remember <fact>`, `/recall <words>`, `/forget <ref>|last`.
+  (`/btw`, `/stop`, `/new` stay retro-only - the site has its own.)
+* **Guard**: a retro PC's chat is refused the store's files, its runtime
+  directory and the operator CLI (`protect_knowledge`). A speed bump, not a
+  boundary: a Claude-backed chat has a shell (README-knowledge.md, "Honest
+  limits").
+* **Never costs an answer**: the service dead or hung, the answer is
+  byte-identical to the no-knowledge path and the turn waits in the spool
+  (`tests/python/test_chat_brain_knowledge.py`).
+* **Switches**: `RETRO_BRAIN_KNOWLEDGE=0`, or `"knowledge": {"capture": false}` /
+  `{"inject": false}` in `backends.json` (re-read per prompt). Counts only (never
+  text) in `$RETRO_CHAT_ROOT/brain.knowledge.json`, rewritten by the heartbeat.
+
 ## Deferred task queue (run-on-next-connect)
 
 The daemon also drains a **per-host task queue** whenever it (re)connects to a
@@ -297,6 +336,8 @@ feature makes the tests FAIL rather than skip.
 | `retro_brain_tools.py` | The fleet tools (`retro_list_machines`, `retro_command`, `retro_screenshot`, `retro_upload`, `retro_download`, `ai_*`, plus the OMEN fan tools when present): `build_retro_tools()` returns them, `build_retro_server()` serves the same objects as the in-process MCP server. |
 | `retro_brain_backends.py` | The backend registry (Claude / Ollama / OpenAI-compatible, the fallback, reachability), shared with the web bridge. |
 | `retro_brain_ollama.py` | The local-model backends: one tool loop with `SessionPool`'s interface, over Ollama `/api/chat` (NDJSON) or OpenAI `/v1/chat/completions` (SSE, bearer key). |
+| `retro_knowledge_client.py` | The brain's side of shared memory: spool writer, the socket client with its read-only keyword fallback, the context formatter, and the helpers behind the `knowledge_*` tools and `/remember` `/recall` `/forget`. |
+| `retro_brain_guard.py` | The brain's tool policy, as a `can_use_tool` callback and a PreToolUse hook: no cloud deployment, no changes to the SpecPicks or AislePrompt systems, and - for retro PC chats only - not the shared-memory store's files or the operator CLI (`protect_knowledge`). |
 | `../config/retro-chat-brain/backends.example.json` | The documented backends config, to copy to `~/.config/retro-chat-brain/backends.json`. |
 | `retro-chat-brain.service` | `systemctl --user` unit (matches the game-server convention). |
 | `retro_chat_brain_supervisor.sh` | Bash auto-restart fallback if you don't use systemd. |
@@ -397,6 +438,8 @@ route origin-host tool calls through the daemon's existing connection.)
 | `RETRO_BRAIN_WEB_MAX_LIVE` | `4` | web chats that keep a live `claude` (280-650 MB each) at once; the least recently used idle one is closed first and resumes from its saved session (`0` = no cap) |
 | `RETRO_BRAIN_WEB_STATE` | `~/.retro-fleet/brain-web` | one backend-neutral transcript (0600) per web chat, for a change of model |
 | `RETRO_BRAIN_BOX_STATE` | `~/.retro-fleet/brain-handover` | a retro PC's local-model turns (0600, last 12), handed to Claude when it answers that box (the fallback); a box that only talks to Claude never writes one |
+| `RETRO_BRAIN_KNOWLEDGE` | `1` | `0` = no shared-memory capture or injection (the tools then answer "switched off"); see README-knowledge.md |
+| `RETRO_KNOWLEDGE_HOME` / `RETRO_KNOWLEDGE_SOCK` / `RETRO_KNOWLEDGE_STATUS` | `~/.retro-fleet/knowledge`, `$XDG_RUNTIME_DIR/retro-knowledge/{knowledge.sock,status.json}` | where the shared-memory store, socket and status live (the tests point all three at a tmp dir) |
 
 ## Web admin chats (the LAN party site)
 

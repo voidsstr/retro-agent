@@ -11,7 +11,7 @@ shows what the omenfan app shows, omen_set_fan changes the fans) join that set
 when the module is present. This file uses a FAKE omen module, so it holds
 whether or not the real one has landed:
 
-  * absent -> exactly the eight fleet tools, nothing else changes;
+  * absent -> exactly the fleet tools (eight + the three knowledge tools), nothing else changes;
   * present -> omen_status + omen_set_fan, in both backends, with
     allow_control True for a web admin chat and False for a retro PC unless
     backends.json says omen.control_from_boxes;
@@ -41,7 +41,8 @@ sys.path.insert(0, str(_HERE))
 from brain_test_support import SCRIPTS, load_brain, load_module, make_sdk  # noqa: E402
 
 FLEET = ["retro_list_machines", "retro_command", "retro_screenshot", "retro_upload",
-         "retro_download", "ai_list", "ai_load", "ai_infer"]
+         "retro_download", "ai_list", "ai_load", "ai_infer",
+         "knowledge_search", "knowledge_get", "knowledge_remember"]
 REFUSAL = "Fan control is only available from the site's admin chat."
 
 
@@ -104,7 +105,7 @@ async def call(tools, name, **args):
 
 # --- the tools module on its own --------------------------------------------
 
-def test_without_the_omen_module_there_are_exactly_the_eight_tools(sdk, monkeypatch):
+def test_without_the_omen_module_there_are_exactly_the_fleet_tools(sdk, monkeypatch):
     T = tools_module(monkeypatch, omen=None)
     assert names(T.build_retro_tools("192.168.1.150")) == FLEET
     assert names(T.build_retro_tools(None, omen_control=True)) == FLEET

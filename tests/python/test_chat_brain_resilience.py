@@ -132,6 +132,12 @@ def load_brain(tmp_path, monkeypatch, behave, persistent=True):
     monkeypatch.setenv("HOME", str(tmp_path / "home"))
     monkeypatch.setenv("CLAUDE_POOL_ROOT", str(tmp_path / "no-pool"))
     monkeypatch.setenv("RETRO_BRAIN_PERSISTENT", "1" if persistent else "0")
+    # Shared memory off unless a test turns it on - and never the real store or
+    # the real service's socket (RETRO_KNOWLEDGE_SOCK defaults to the runtime dir).
+    monkeypatch.setenv("RETRO_BRAIN_KNOWLEDGE", "0")
+    monkeypatch.setenv("RETRO_KNOWLEDGE_HOME", str(tmp_path / "knowledge"))
+    monkeypatch.setenv("RETRO_KNOWLEDGE_SOCK", str(tmp_path / "knowledge" / "none.sock"))
+    monkeypatch.setenv("RETRO_KNOWLEDGE_STATUS", str(tmp_path / "knowledge" / "status.json"))
     spec = importlib.util.spec_from_file_location(f"retro_chat_brain_t{next(_n)}", _BRAIN)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)

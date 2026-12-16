@@ -775,3 +775,174 @@ class KnowledgeClient:
     def close(self) -> None:
         self._drop_stores()
         self._pool.shutdown(wait=False, cancel_futures=True)
+
+
+# ------------------------------------------------- one client per process
+
+_SHARED: dict = {}
+_SHARED_LOCK = threading.Lock()
+
+
+def shared_client(log=None) -> KnowledgeClient:
+    """The process's one client: the brain, its chat commands and the
+    knowledge_* tools share it, so a chat's note limit is one limit. It is
+    made again when the knowledge home or socket the environment names
+    changes (a test's tmp home never reaches another test's client)."""
+    ident = (str(kconfig.home()), str(kconfig.sock_path()))
+    with _SHARED_LOCK:
+        c = _SHARED.get("client")
+        if c is None or _SHARED.get("ident") != ident:
+            c = KnowledgeClient(log=log)
+            _SHARED.update(client=c, ident=ident)
+        return c
+
+
+# ------------------------------------------------------------- the primer
+
+PRIMER_CHARS = 3500
+_PRIMER_CACHE: dict = {}
+
+
+def primer_text(max_chars: int = PRIMER_CHARS) -> str:
+    """primer.txt - the service's one line per current box - re-read only when
+    it changes; '' when there is none or it cannot be read. A local model's
+    system prompt carries it (DESIGN.md §9.6)."""
+    try:
+        p = kconfig.primer_path()
+        st = p.stat()
+    except OSError:
+        return ""
+    ident = (str(p), st.st_mtime_ns, st.st_size, max_chars)
+    if _PRIMER_CACHE.get("ident") != ident:
+        try:
+            text = p.read_text(encoding="utf-8", errors="replace").strip()
+        except OSError:
+            return ""
+        if len(text) > max_chars:
+            text = text[:max_chars].rsplit("\n", 1)[0] + "\n..."
+        _PRIMER_CACHE.update(ident=ident, text=_defuse(text))
+    return _PRIMER_CACHE.get("text", "")
+
+
+# ------------------------------------------- the knowledge_* tools (§9.4)
+
+# knowledge_search's `source` -> the docs.source values it means
+SOURCE_GROUPS = {"all": None, "chat": ("chat",), "note": ("note",), "fleet": ("fleet",),
+                 "host": ("host", "hostfile"), "repo": ("repo",), "digest": ("digest",),
+                 "opnote": ("opnote",), "task": ("task",)}
+SWITCHED_OFF = "shared memory is switched off"
+
+
+async def tool_search(client: KnowledgeClient, key, query, limit=RECALL_K, source="all") -> str:
+    """knowledge_search: audience and caller come from the chat's key, never
+    from the model's arguments."""
+    if switched_off():
+        return SWITCHED_OFF
+    q = str(query or "").strip()[:QUERY_MAX]
+    if not q:
+        return "ERROR: knowledge_search needs a query"
+    src = str(source or "all").strip().lower()
+    if src not in SOURCE_GROUPS:
+        return f"ERROR: source must be one of: {', '.join(SOURCE_GROUPS)}"
+    try:
+        k = max(1, min(TOOL_K_MAX, int(limit)))
+    except (TypeError, ValueError):
+        k = RECALL_K
+    res = await client.search(q, k=k, audience=audience_for(key), caller_key=key,
+                              sources=SOURCE_GROUPS[src], purpose="tool")
+    if res.get("mode") == "unavailable":
+        return f"shared memory unavailable: {res.get('error') or 'error'}"
+    return render_hits(res)
+
+
+async def tool_get(client: KnowledgeClient, key, ref) -> str:
+    """knowledge_get: one item; missing and not-visible-to-this-chat read the same."""
+    if switched_off():
+        return SWITCHED_OFF
+    ref = _one_line(ref, 400)
+    if not ref:
+        return "ERROR: knowledge_get needs a ref (knowledge_search lists them)"
+    got = await client.get(ref, audience=audience_for(key), caller_key=key)
+    if got.get("ok"):
+        return render_doc_text(got["doc"])
+    if got.get("error") == "unavailable":
+        return f"shared memory unavailable: {got.get('class') or 'error'}"
+    return "not found"
+
+
+def _tags(tags) -> list[str]:
+    raw = tags if isinstance(tags, (list, tuple)) else re.split(r"[,\s]+", str(tags or ""))
+    return [t for t in (_one_line(x, 40) for x in raw) if t][:10]
+
+
+async def tool_remember(client: KnowledgeClient, key, note, tags="", backend=None) -> str:
+    """knowledge_remember: a note every chat can find (by the model)."""
+    r = await asyncio.to_thread(client.remember, key, note, by="model", backend=backend,
+                                tags=_tags(tags))
+    if r.get("ok"):
+        return (f"remembered as {r['ref']} - every chat can find it (secrets are redacted "
+                "before storing)")
+    err = r.get("error")
+    if err == "switched off":
+        return SWITCHED_OFF
+    if err == "empty":
+        return "refused: the note is empty"
+    if err == "too long":
+        return f"refused: a note is at most {r.get('limit')} characters - keep one fact per note"
+    if err == "rate":
+        return "refused: this chat has stored too many notes this hour - try later"
+    if err == "key":
+        return "refused: this chat cannot store notes"
+    return "shared memory could not take the note right now - nothing was stored"
+
+
+# ------------------------------------------- the chat commands (§9.5)
+
+def remember_reply(r: dict) -> str:
+    """The line /remember's chat sees for client.remember(..., by="user")."""
+    if r.get("ok"):
+        return (f"[Remembered as {r['ref']} - every chat can find it. /forget {r['ref']} "
+                "removes it.]")
+    err = r.get("error")
+    if err == "empty":
+        return "[/remember needs the text to keep: /remember .124 now holds the V5 6000]"
+    if err == "rate":
+        return "[Too many notes from this chat this hour - try again later.]"
+    if err == "too long":
+        return f"[That note is too long - keep it under {r.get('limit')} characters.]"
+    if err == "switched off":
+        return "[Shared memory is switched off on the server.]"
+    if err == "key":
+        return "[This chat cannot store notes in shared memory.]"
+    return "[Shared memory could not take that right now - nothing was stored.]"
+
+
+def render_recall(res: dict, query, *, limit_chars: int = 2400) -> str:
+    """/recall's answer: numbered refs, labels and a short snippet each - for a
+    person on a small console, not for a model."""
+    if res.get("mode") == "unavailable":
+        return "[Shared memory is unavailable right now.]"
+    q = _one_line(query, 60)
+    hits = res.get("hits") or []
+    if not hits:
+        return f"[recall] nothing in shared memory for: {q}"
+    out = [f"[recall] {len(hits)} match(es) for: {q}"]
+    for n, h in enumerate(hits, 1):
+        ref = _defuse(_one_line(h.get("cite") or h.get("ref"), 160))
+        if not ref:
+            continue
+        label = _defuse(_one_line(h.get("label"), 90))
+        d = _date(h.get("ts"))
+        head = f"[{n}] {ref}" + (f" - {label}" if label else "")
+        if d and d not in head:
+            head += f" ({d})"
+        lines = [head]
+        snip = _defuse(_one_line(h.get("text"), 200))
+        if snip:
+            lines.append("    " + snip)
+        if _size(out) + _size(lines) > limit_chars:
+            out.append(f"[... {len(hits) - n + 1} more]")
+            break
+        out += lines
+    out.append("(/forget <ref> removes one of this chat's own; ask about a ref to see it whole)")
+    return "\n".join(out)

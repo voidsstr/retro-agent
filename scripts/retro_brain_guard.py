@@ -24,6 +24,14 @@ build, and run deploy scripts that target fleet machines.
 The read/write asymmetry is intentional. READING specpicks/aisleprompt is
 allowed: their code is often the reference for how something is done here, and
 reading changes nothing. Only mutation is blocked.
+
+A third rule applies to a retro PC's chat only (``protect_knowledge``): the
+shared memory's own files and the operator's CLI are not for it. Its
+knowledge_* tools answer for that chat's audience; the CLI defaults to the
+ADMIN audience and the store's databases hold every chat unfiltered, so going
+round the tools would hand a guest at a retro PC what only a site admin sees.
+This is a speed bump for a model reaching for the wrong door, not a security
+boundary: the brain's shell can read whatever its user can.
 """
 import os
 import re
@@ -64,6 +72,71 @@ CLOUD_SCRIPT_RE = re.compile(
     re.IGNORECASE)
 
 TOOLS_THAT_WRITE = {"Write", "Edit", "NotebookEdit", "MultiEdit"}
+
+# --- 3. The shared memory's files (retro PC chats only) ------------------------
+# Tools whose path arguments are checked against the knowledge roots.
+TOOLS_WITH_PATHS = TOOLS_THAT_WRITE | {"Read", "Grep", "Glob", "NotebookRead", "LS"}
+# The operator's CLI, the client, and the package run as a program.
+KNOWLEDGE_CODE_RE = re.compile(
+    r"retro_knowledge(?:_client)?(?:\.py)?\b|\bscripts[./]knowledge\b", re.IGNORECASE)
+_INTERPRETER_RE = re.compile(r"(?:^|[\s;&|(`/])(?:python[0-9.]*|py|pypy[0-9.]*)(?:\s|$)|\bimport\b|-m\s",
+                             re.IGNORECASE)
+KNOWLEDGE_REFUSAL = ("shared memory is read through the knowledge_search and knowledge_get "
+                     "tools from a retro PC's chat - the store's files and the operator's "
+                     "CLI (scripts/retro_knowledge.py) are not for this chat.")
+
+
+def knowledge_roots():
+    """The directories the shared memory keeps its data in: the knowledge
+    home (stores, spool, primer) and the runtime dir (socket, status)."""
+    roots = []
+    try:
+        from scripts.knowledge import config as kconfig
+        roots += [kconfig.home(), kconfig.sock_path().parent, kconfig.status_path().parent]
+    except Exception:  # noqa: BLE001 - fall back to the defaults the package uses
+        h = os.environ.get("RETRO_KNOWLEDGE_HOME")
+        roots.append(Path(h).expanduser() if h else Path.home() / ".retro-fleet" / "knowledge")
+        roots.append(Path(os.environ.get("XDG_RUNTIME_DIR") or f"/run/user/{os.getuid()}")
+                     / "retro-knowledge")
+    out = []
+    for r in roots:
+        try:
+            rr = Path(r).expanduser().resolve()
+        except (OSError, RuntimeError):
+            continue
+        if rr not in out and str(rr) not in ("/", str(Path.home().resolve())):
+            out.append(rr)
+    return out
+
+
+def knowledge_path(path_str, cwd=None):
+    """True when the path resolves inside one of the knowledge roots."""
+    p = _resolve(path_str, cwd)
+    if p is None:
+        return False
+    for root in knowledge_roots():
+        if p == root or root in p.parents:
+            return True
+    return False
+
+
+def check_knowledge_bash(command, cwd=None):
+    """A retro chat's shell command that reaches round its knowledge tools."""
+    if KNOWLEDGE_CODE_RE.search(command) and (_INTERPRETER_RE.search(command)
+                                              or re.search(r"retro_knowledge\.py", command)):
+        return KNOWLEDGE_REFUSAL
+    low = command.lower()
+    if ".retro-fleet/knowledge" in low or "retro-knowledge/" in low or "knowledge.sock" in low:
+        return KNOWLEDGE_REFUSAL
+    try:
+        tokens = shlex.split(command)
+    except ValueError:
+        tokens = re.findall(r"[A-Za-z0-9_.\-/~]+", command)
+    for t in tokens:
+        for part in re.split(r"[=:]", t):
+            if ("/" in part or part.startswith(("~", "."))) and knowledge_path(part, cwd):
+                return KNOWLEDGE_REFUSAL
+    return None
 
 
 def _resolve(path_str, cwd=None):
@@ -157,9 +230,23 @@ def _looks_mutating(command):
     return bool(_MUTATING_RE.search(command))
 
 
-def check_tool(tool_name, tool_input, cwd=None):
-    """Return a denial reason for this tool call, or None to allow it."""
+def check_tool(tool_name, tool_input, cwd=None, protect_knowledge=False):
+    """Return a denial reason for this tool call, or None to allow it.
+    `protect_knowledge` (a retro PC's chat) adds rule 3 above."""
     ti = tool_input or {}
+
+    if protect_knowledge:
+        if tool_name in TOOLS_WITH_PATHS:
+            for key in ("file_path", "path", "notebook_path"):
+                if ti.get(key) and knowledge_path(ti.get(key), cwd):
+                    return KNOWLEDGE_REFUSAL
+            if tool_name in ("Grep", "Glob") and isinstance(ti.get("pattern"), str) \
+                    and ".retro-fleet/knowledge" in ti["pattern"]:
+                return KNOWLEDGE_REFUSAL
+        elif tool_name == "Bash":
+            reason = check_knowledge_bash(ti.get("command", "") or "", cwd)
+            if reason:
+                return reason
 
     if tool_name in TOOLS_THAT_WRITE:
         for key in ("file_path", "path", "notebook_path"):
@@ -175,12 +262,12 @@ def check_tool(tool_name, tool_input, cwd=None):
     return None
 
 
-def build_can_use_tool(cwd=None, logger=None):
+def build_can_use_tool(cwd=None, logger=None, protect_knowledge=False):
     """Build the SDK `can_use_tool` callback enforcing the policy above."""
     from claude_agent_sdk import PermissionResultAllow, PermissionResultDeny
 
     async def can_use_tool(tool_name, tool_input, context):
-        reason = check_tool(tool_name, tool_input, cwd)
+        reason = check_tool(tool_name, tool_input, cwd, protect_knowledge=protect_knowledge)
         if reason is None:
             return PermissionResultAllow()
         msg = f"Blocked by fleet policy: {reason}"
@@ -193,7 +280,7 @@ def build_can_use_tool(cwd=None, logger=None):
     return can_use_tool
 
 
-def build_pretooluse_hook(cwd=None, logger=None):
+def build_pretooluse_hook(cwd=None, logger=None, protect_knowledge=False):
     """Build a PreToolUse hook enforcing the same policy.
 
     This, not `can_use_tool`, is the load-bearing control. The brain runs with
@@ -206,7 +293,7 @@ def build_pretooluse_hook(cwd=None, logger=None):
     async def pre_tool_use(input_data, tool_use_id, context):
         tool_name = (input_data or {}).get("tool_name", "")
         tool_input = (input_data or {}).get("tool_input", {})
-        reason = check_tool(tool_name, tool_input, cwd)
+        reason = check_tool(tool_name, tool_input, cwd, protect_knowledge=protect_knowledge)
         if reason is None:
             return {}
         if logger:
