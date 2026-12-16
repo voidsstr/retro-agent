@@ -51,20 +51,35 @@
  *
  *   RETROGL_TNL_REUSE   unset / "0" / "off" / "no" / "false" = off, the
  *                         default: 0.1.93's path, nothing keyed;
+ *                       "doom3" = on only where RETROGL_EMULATE applies
+ *                         (fxdoom3.h fxem_scope: an image called doom3*.exe
+ *                         by default), off in every other process - so a
+ *                         value left in the environment never touches another
+ *                         title's benchmark;
  *                       "1" / "on" / "yes" / "true" = on, in every process.
  *                       Any other value means off and C:\retrogl.log says so.
  *
  * Each value word matches in either case with the blanks around it ignored.
  * Read ONCE at the first board open with the other switches (fxsetup.c
- * fxDoom3ReadSwitches).
+ * fxDoom3ReadSwitches), after RETROGL_EMULATE (tnlr_active).
+ *
+ * The counters (TNLR_N_*) are 64-bit and kept per context (TNLcontext
+ * reuse_n): a long session cannot wrap them, and each context's totals line
+ * (fxapi.c, at its destruction) counts that context alone. The data
+ * generation a buffer object carries comes from main/retrogen.h (core Mesa
+ * does not include tnl/).
  */
 #ifndef T_REUSE_H
 #define T_REUSE_H
 
 #include <string.h>
 
-#define TNLR_OFF 0
-#define TNLR_ON  1
+#define TNLR_OFF   0
+#define TNLR_ON    1
+#define TNLR_DOOM3 2   /* on only in RETROGL_EMULATE's scope (tnlr_active) */
+
+/* a counter, a data generation: 64 bits, so neither can wrap in a session */
+typedef unsigned long long tnlr_u64;
 
 /* the user clip planes Mesa 6.2 has (main/config.h MAX_CLIP_PLANES) */
 #define TNLR_MAX_PLANES 6
@@ -78,8 +93,8 @@
 #define TNLR_NOKEY_MAPPED   6   /* the buffer is mapped: writable without a call */
 #define TNLR_NOKEY_COUNT    7   /* no vertices, or more than the store holds */
 
-/* the counters (t_array_api.c tnl_reuse_n[], the totals line at context
- * destruction) */
+/* the counters (TNLcontext reuse_n[], per context; the totals line at the
+ * context's destruction) */
 #define TNLR_N_ARMED     0   /* draws that ran the pipeline with a key */
 #define TNLR_N_HIT       1   /* ... whose positions were reused (not transformed) */
 #define TNLR_N_HITVERTS  2   /* vertices not transformed again */
@@ -129,6 +144,8 @@ tnlr_mode(const char *e, int *known)
    if (!e || tnlr_word(e, "") || tnlr_word(e, "0") || tnlr_word(e, "off")
        || tnlr_word(e, "no") || tnlr_word(e, "false"))
       mode = TNLR_OFF;
+   else if (tnlr_word(e, "doom3"))
+      mode = TNLR_DOOM3;
    else if (tnlr_word(e, "1") || tnlr_word(e, "on") || tnlr_word(e, "yes")
             || tnlr_word(e, "true"))
       mode = TNLR_ON;
@@ -137,6 +154,17 @@ tnlr_mode(const char *e, int *known)
    if (known)
       *known = k;
    return mode;
+}
+
+/* Whether this process keys draws at all: TNLR_ON everywhere, TNLR_DOOM3
+ * only inside RETROGL_EMULATE's scope (in_scope = fxdoom3.h fxem_scope).
+ * Returns TNLR_ON or TNLR_OFF - the value tnl_reuse_mode takes. */
+static __inline int
+tnlr_active(int mode, int in_scope)
+{
+   if (mode == TNLR_ON || (mode == TNLR_DOOM3 && in_scope))
+      return TNLR_ON;
+   return TNLR_OFF;
 }
 
 /* Whether a draw can be keyed: 0 when it can, else the TNLR_NOKEY_* reason.
@@ -164,17 +192,6 @@ tnlr_nokey(int mode, int locked, int program, int array_enabled,
    return 0;
 }
 
-/* The next data generation: never 0 (a counter that wraps skips it). One
- * global counter for every buffer object, so an object created at the address
- * of a deleted one can never take a generation the old one had. */
-static __inline unsigned int
-tnlr_gen_next(unsigned int *counter)
-{
-   if (++*counter == 0)
-      ++*counter;
-   return *counter;
-}
-
 /* The key: every input of the vertex stage, as bits. Fields are filled by
  * tnlr_key_source / tnlr_key_transform after tnlr_key_clear (the padding a
  * 64-bit host puts in must be zero for memcmp); the most likely to differ
@@ -185,7 +202,7 @@ struct tnlr_key {
    unsigned int first;       /* the VB's first vertex in the array (contiguous) */
    unsigned int count;       /* vertices in the VB */
    unsigned int gathered;    /* 1: the VB holds a gathered list (compared beside) */
-   unsigned int gen;         /* the buffer's data generation */
+   tnlr_u64 gen;             /* the buffer's data generation (main/retrogen.h) */
    const void *data;         /* the buffer's storage (moves on every glBufferData) */
    unsigned int name;        /* the buffer's GL name */
    unsigned int stride;      /* bytes between vertices */
@@ -216,7 +233,7 @@ tnlr_key_clear(struct tnlr_key *k)
  * list (the list is compared beside the key) */
 static __inline void
 tnlr_key_source(struct tnlr_key *k, const void *buf, const void *data,
-                unsigned int name, unsigned int gen, const void *offset,
+                unsigned int name, tnlr_u64 gen, const void *offset,
                 unsigned int stride, unsigned int size, unsigned int type,
                 unsigned int first, unsigned int count, int gathered)
 {
@@ -334,7 +351,7 @@ tnlr_stat_hash(const struct tnlr_key *k, const unsigned int *src)
    w[1] = (unsigned int) (unsigned long) k->offset;
    w[2] = k->first;
    w[3] = k->count;
-   w[4] = k->gen;
+   w[4] = (unsigned int) k->gen ^ (unsigned int) (k->gen >> 32);
    w[5] = k->stride;
    w[6] = k->mvp[12] ^ k->mvp[0];
    w[7] = k->mvp[13] ^ k->mvp[5];
@@ -347,6 +364,26 @@ tnlr_stat_hash(const struct tnlr_key *k, const unsigned int *src)
       h *= 16777619u;
    }
    return h ? h : 1;
+}
+
+/* A counter in decimal, for the totals line (C:\retrogl.log is written with
+ * the CRT's vsnprintf, and the msvcrt of Windows 98 and XP has no %llu). out
+ * must hold TNLR_DEC_LEN chars; returns out. */
+#define TNLR_DEC_LEN 21
+static __inline char *
+tnlr_u64_dec(char *out, tnlr_u64 v)
+{
+   char tmp[TNLR_DEC_LEN];
+   int n = 0, i = 0;
+
+   do {
+      tmp[n++] = (char) ('0' + (int) (v % 10u));
+      v /= 10u;
+   } while (v);
+   while (n)
+      out[i++] = tmp[--n];
+   out[i] = '\0';
+   return out;
 }
 
 #endif /* T_REUSE_H */

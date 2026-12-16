@@ -23,9 +23,17 @@
  * reuse OFF, bit for bit.
  *
  * TRUE SOURCE when this checkout's fork clone (voodoo-cleanroom/build/
- * retro3dfx-gl) carries tnl/t_reuse.h, else the pinned byte-identical copy
- * t_reuse_pin.h; tests/python/test_icd_tnlreuse_source.py keeps them equal and
- * ties the call sites, the switch and the capability markers to the source.
+ * retro3dfx-gl) carries tnl/t_reuse.h and main/retrogen.h (the buffer data
+ * generation), else the pinned byte-identical copies t_reuse_pin.h and
+ * retrogen_pin.h; tests/python/test_icd_tnlreuse_source.py keeps them equal
+ * and ties the call sites, the switch and the capability markers to the
+ * source.
+ *
+ * Review fixes pinned here (2026-12-16): the switch's "doom3" value (on only
+ * in RETROGL_EMULATE's scope - a value left in the environment cannot touch
+ * another title), 64-bit counters (a long session wrapped the 32-bit ones)
+ * printed without %llu (Windows 98 / XP msvcrt has none), and a 64-bit data
+ * generation that moved from tnl/ to main/ (core Mesa does not include tnl/).
  */
 #include "munit.h"
 #include <string.h>
@@ -40,6 +48,16 @@
 #ifndef T_REUSE_H
 #  include "t_reuse_pin.h"
 #  define TNLR_FROM "pinned copy: tests/native/t_reuse_pin.h"
+#endif
+#if defined(__has_include)
+#  if __has_include("../../voodoo-cleanroom/build/retro3dfx-gl/src/mesa/main/retrogen.h")
+#    include "../../voodoo-cleanroom/build/retro3dfx-gl/src/mesa/main/retrogen.h"
+#    define RGEN_FROM "true source: voodoo-cleanroom/build/retro3dfx-gl main/retrogen.h"
+#  endif
+#endif
+#ifndef RETROGEN_H
+#  include "retrogen_pin.h"
+#  define RGEN_FROM "pinned copy: tests/native/retrogen_pin.h"
 #endif
 
 #define T_GL_FLOAT   0x1406u
@@ -77,7 +95,8 @@ setbits(float *dst, unsigned int u)
 /* One draw's inputs, as plain values: what tnlr_arm reads from the GL state */
 struct inputs {
    const void *buf, *data, *offset;
-   unsigned int name, gen, stride, size, type, first, count;
+   unsigned long long gen;
+   unsigned int name, stride, size, type, first, count;
    int gathered;
    float mvp[16];
    unsigned int mvp_type;
@@ -151,9 +170,11 @@ same(const struct inputs *a, const struct inputs *b)
 TEST(header_under_test)
 {
    printf("    (%s)\n", TNLR_FROM);
-   CHECK(TNLR_OFF == 0 && TNLR_ON == 1, "RETROGL_TNL_REUSE values");
+   printf("    (%s)\n", RGEN_FROM);
+   CHECK(TNLR_OFF == 0 && TNLR_ON == 1 && TNLR_DOOM3 == 2, "RETROGL_TNL_REUSE values");
    CHECK(TNLR_MAX_PLANES == 6, "Mesa 6.2's MAX_CLIP_PLANES");
    CHECK(TNLR_N_NUM == 8, "the counters");
+   CHECK(sizeof(tnlr_u64) == 8, "the counters and the generation are 64-bit");
 }
 
 TEST(the_switch_is_off_unless_asked)
@@ -171,11 +192,34 @@ TEST(the_switch_is_off_unless_asked)
    CHECK_EQ_I(tnlr_mode("\tON", &k), TNLR_ON);    CHECK_EQ_I(k, 1);
    CHECK_EQ_I(tnlr_mode("yes", &k), TNLR_ON);     CHECK_EQ_I(k, 1);
    CHECK_EQ_I(tnlr_mode("True", &k), TNLR_ON);    CHECK_EQ_I(k, 1);
+   /* doom3: on only in RETROGL_EMULATE's scope (tnlr_active) */
+   CHECK_EQ_I(tnlr_mode("doom3", &k), TNLR_DOOM3);   CHECK_EQ_I(k, 1);
+   CHECK_EQ_I(tnlr_mode(" DOOM3\t", &k), TNLR_DOOM3); CHECK_EQ_I(k, 1);
+   CHECK_EQ_I(tnlr_mode("doom", &k), TNLR_OFF);      CHECK_EQ_I(k, 0);
+   CHECK_EQ_I(tnlr_mode("doom3.exe", &k), TNLR_OFF); CHECK_EQ_I(k, 0);
    /* anything else is the default, and said to be unknown */
    CHECK_EQ_I(tnlr_mode("2", &k), TNLR_OFF);      CHECK_EQ_I(k, 0);
    CHECK_EQ_I(tnlr_mode("onn", &k), TNLR_OFF);    CHECK_EQ_I(k, 0);
    CHECK_EQ_I(tnlr_mode("1 1", &k), TNLR_OFF);    CHECK_EQ_I(k, 0);
    CHECK_EQ_I(tnlr_mode("on", NULL), TNLR_ON);    /* known is optional */
+}
+
+TEST(doom3_keys_only_inside_the_emulation_scope)
+{
+   /* tnlr_active(mode, fxem_scope) -> the value tnl_reuse_mode takes */
+   CHECK_EQ_I(tnlr_active(TNLR_OFF, 0), TNLR_OFF);
+   CHECK_EQ_I(tnlr_active(TNLR_OFF, 1), TNLR_OFF);
+   CHECK_EQ_I(tnlr_active(TNLR_ON, 0), TNLR_ON);       /* "1": every process */
+   CHECK_EQ_I(tnlr_active(TNLR_ON, 1), TNLR_ON);
+   CHECK_EQ_I(tnlr_active(TNLR_DOOM3, 1), TNLR_ON);    /* doom3*.exe, or RETROGL_EMULATE=all */
+   CHECK_EQ_I(tnlr_active(TNLR_DOOM3, 0), TNLR_OFF);   /* Quake II with the value left set */
+   CHECK_EQ_I(tnlr_active(-1, 1), TNLR_OFF);
+   CHECK_EQ_I(tnlr_active(7, 1), TNLR_OFF);
+   /* and an active value is one tnlr_nokey keys with */
+   CHECK_EQ_I(tnlr_nokey(tnlr_active(TNLR_DOOM3, 1), 0, 0, 1, 7, 0, 96, 3025), 0);
+   CHECK_EQ_I(tnlr_nokey(tnlr_active(TNLR_DOOM3, 0), 0, 0, 1, 7, 0, 96, 3025), TNLR_NOKEY_OFF);
+   /* the raw value is never handed to tnlr_nokey: doom3 itself is "off" there */
+   CHECK_EQ_I(tnlr_nokey(TNLR_DOOM3, 0, 0, 1, 7, 0, 96, 3025), TNLR_NOKEY_OFF);
 }
 
 TEST(a_draw_is_keyed_only_from_a_buffer_object_nothing_writes_without_a_call)
@@ -198,19 +242,24 @@ TEST(a_draw_is_keyed_only_from_a_buffer_object_nothing_writes_without_a_call)
 
 TEST(a_data_generation_never_repeats_and_is_never_zero)
 {
-   unsigned int c = 0, g1, g2, g3;
-   g1 = tnlr_gen_next(&c);
-   g2 = tnlr_gen_next(&c);
+   /* main/retrogen.h: ONE 64-bit counter for every buffer object */
+   unsigned long long c = 0, g1, g2, g3;
+   g1 = retro_gen_next(&c);
+   g2 = retro_gen_next(&c);
    CHECK(g1 != 0 && g2 != 0 && g2 > g1, "fresh, increasing");
-   /* one counter for every object: what a new object at a deleted object's
-    * address takes was never handed out before */
-   c = 0xfffffffeu;
-   g1 = tnlr_gen_next(&c);
-   g2 = tnlr_gen_next(&c);
-   g3 = tnlr_gen_next(&c);
-   CHECK_EQ_U(g1, 0xffffffffu);
-   CHECK_EQ_U(g2, 1u);                /* the wrap skips 0 */
-   CHECK_EQ_U(g3, 2u);
+   /* past 2^32 - where 0.1.94's first 32-bit counter wrapped - it goes on */
+   c = 0xffffffffull;
+   g1 = retro_gen_next(&c);
+   CHECK(g1 == 0x100000000ull, "no wrap at 2^32");
+   CHECK((unsigned int) g1 == 0u, "(the old 32-bit counter would have read 0 here)");
+   /* and the one wrap there is (after 2^64 writes) skips 0 */
+   c = 0xfffffffffffffffeull;
+   g1 = retro_gen_next(&c);
+   g2 = retro_gen_next(&c);
+   g3 = retro_gen_next(&c);
+   CHECK(g1 == 0xffffffffffffffffull, "the last value");
+   CHECK(g2 == 1ull, "the wrap skips 0");
+   CHECK(g3 == 2ull, "then counts on");
 }
 
 TEST(equal_inputs_make_equal_keys_whatever_was_in_the_memory_before)
@@ -238,6 +287,7 @@ TEST(every_input_of_the_vertex_stage_is_in_the_key)
    DIFF(b.data = &data_b, "the buffer re-specified (new storage)");
    DIFF(b.name = 8, "another name");
    DIFF(b.gen = 42, "the buffer written (a new data generation)");
+   DIFF(b.gen = a.gen + (1ull << 32), "a generation that differs only above bit 31");
    DIFF(b.offset = (const void *) (unsigned long) 1260, "another offset");
    DIFF(b.stride = 64, "another stride");
    DIFF(b.size = 4, "4-component positions (shadow volumes)");
@@ -444,6 +494,23 @@ TEST(the_recent_key_statistic_is_never_zero_and_tells_draws_apart)
    CHECK(tnlr_stat_hash(&ka, list) != tnlr_stat_hash(&ka, NULL), "the list counts");
 }
 
+TEST(a_counter_prints_whole_past_32_bits)
+{
+   char d[TNLR_DEC_LEN];
+   CHECK(strcmp(tnlr_u64_dec(d, 0), "0") == 0, "0");
+   CHECK(strcmp(tnlr_u64_dec(d, 7), "7") == 0, "7");
+   CHECK(strcmp(tnlr_u64_dec(d, 10), "10") == 0, "10");
+   CHECK(strcmp(tnlr_u64_dec(d, 1600000), "1600000") == 0, "1600000");
+   CHECK(strcmp(tnlr_u64_dec(d, 4294967295ull), "4294967295") == 0, "2^32 - 1");
+   /* DOOM 3 at ~770,000 reused vertices a second passes 2^32 in ~93 minutes:
+    * 0.1.94's first 32-bit counter printed what is left after the wrap */
+   CHECK(strcmp(tnlr_u64_dec(d, 4294967296ull + 5u), "4294967301") == 0, "2^32 + 5");
+   CHECK((unsigned int) (4294967296ull + 5u) == 5u, "(the 32-bit counter would have said 5)");
+   CHECK(strcmp(tnlr_u64_dec(d, 18446744073709551615ull), "18446744073709551615") == 0,
+         "2^64 - 1 fits TNLR_DEC_LEN");
+   CHECK(strlen(d) + 1 == TNLR_DEC_LEN, "exactly");
+}
+
 /* =====================================================================
  * A model of the vertex stage and of what runs after it, driven the way
  * t_vb_vertex.c drives t_reuse.h: record before a compute; on a hit, the
@@ -586,6 +653,7 @@ TEST(model_reuse_on_hands_every_draw_the_bits_reuse_off_computes)
 MUNIT_MAIN("ICD 0.1.94 transformed-vertex reuse (tnl/t_reuse.h)", {
    RUN(header_under_test);
    RUN(the_switch_is_off_unless_asked);
+   RUN(doom3_keys_only_inside_the_emulation_scope);
    RUN(a_draw_is_keyed_only_from_a_buffer_object_nothing_writes_without_a_call);
    RUN(a_data_generation_never_repeats_and_is_never_zero);
    RUN(equal_inputs_make_equal_keys_whatever_was_in_the_memory_before);
@@ -596,5 +664,6 @@ MUNIT_MAIN("ICD 0.1.94 transformed-vertex reuse (tnl/t_reuse.h)", {
    RUN(the_store_reuses_only_what_it_holds);
    RUN(a_gathered_list_longer_than_the_copy_leaves_the_store_unkeyed);
    RUN(the_recent_key_statistic_is_never_zero_and_tells_draws_apart);
+   RUN(a_counter_prints_whole_past_32_bits);
    RUN(model_reuse_on_hands_every_draw_the_bits_reuse_off_computes);
 })

@@ -19,6 +19,8 @@ extension advertisement, the order of the call sites, and the two Mesa-core
 facts the design rests on. Skips loudly when no fork clone carries fxdoom3.h.
 """
 import re
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -36,8 +38,17 @@ PARSERS = {"RETROGL_EMULATE": "fxem_mode", "RETROGL_DOT3": "fxd3_mode",
            "RETROGL_ZBIAS": "fxdm_onoff", "RETROGL_TNL_COMPACT": "fxdm_onoff"}
 # [0.1.94] switches read in fxDoom3ReadSwitches whose parser lives in another
 # header: variable -> (that header, relative to the glide dir; the parser; the
-# word matcher it calls)
+# word matcher it calls). A clone that predates a switch has no such header
+# (ICD 0.1.93 = fork master 26d6ee5 has fxdoom3.h but no tnl/t_reuse.h): its
+# checks apply only where the header is (_other_parsers) - a missing header
+# is a clone of an earlier release, not a regression.
 OTHER_PARSERS = {"RETROGL_TNL_REUSE": ("../../tnl/t_reuse.h", "tnlr_mode", "tnlr_word")}
+
+
+def _other_parsers(d):
+    """OTHER_PARSERS restricted to the switches whose parser header this clone
+    carries (d = its glide dir)."""
+    return {var: ent for var, ent in OTHER_PARSERS.items() if (d / ent[0]).is_file()}
 
 
 def _glide_dir():
@@ -97,7 +108,7 @@ def test_the_pin_is_the_fork_header_byte_for_byte():
 def test_every_switch_is_read_by_getenv_once_with_the_others():
     setup = _read("fxsetup.c")
     body = _func_body(setup, "fxDoom3ReadSwitches")
-    for var in list(PARSERS) + ["RETROGL_AA_LOD_BIAS"] + list(OTHER_PARSERS):
+    for var in list(PARSERS) + ["RETROGL_AA_LOD_BIAS"] + list(_other_parsers(_glide_dir())):
         assert re.search(r'\bgetenv\s*\(\s*"%s"\s*\)' % var, body), var
     # read once, inside the first board open, before the extension list
     reset = _func_body(setup, "fxSetupShadowReset")
@@ -111,6 +122,7 @@ def test_every_capability_marker_is_a_value_its_parser_knows():
     d3 = _read("fxdoom3.h")
     markers = [s for s in _strings(caps) if s.startswith("RETROGL_")]
     assert "RETROGL_CAPS 1" in markers
+    others = _other_parsers(_glide_dir())
     seen = {}
     for m in markers:
         if m == "RETROGL_CAPS 1":
@@ -126,8 +138,8 @@ def test_every_capability_marker_is_a_value_its_parser_knows():
             if val not in ("auto", "0", "*"):
                 assert -2.0 <= float(val) <= 0.0, m
             continue
-        if var in OTHER_PARSERS:
-            hdr, fn, word = OTHER_PARSERS[var]
+        if var in others:
+            hdr, fn, word = others[var]
             body = _func_body((_glide_dir() / hdr).read_text(errors="replace"), fn)
             words = set(re.findall(r'%s\(e, "([^"]*)"\)' % word, body))
             assert val in words, f"{m}: '{val}' is not a word {fn} reads"
@@ -141,7 +153,7 @@ def test_every_capability_marker_is_a_value_its_parser_knows():
         else:
             words = set(re.findall(r'fxdm_word\(e, "([^"]*)"\)', body))
         assert val in words, f"{m}: '{val}' is not a word {PARSERS[var]} reads"
-    for var in list(PARSERS) + ["RETROGL_AA_LOD_BIAS"] + list(OTHER_PARSERS):
+    for var in list(PARSERS) + ["RETROGL_AA_LOD_BIAS"] + list(others):
         kinds = seen.get(var, set())
         assert any(k == "RETROGL_DEFAULT" for k, _ in kinds), f"{var}: no default marker"
         assert sum(1 for k, _ in kinds if k == "RETROGL_CAP") >= 2, f"{var}: fewer than 2 choices"
@@ -321,3 +333,71 @@ def test_a_cube_face_is_stored_as_four_bytes_a_texel_whatever_its_base():
     assert "fxcm_kinds[fxcm_kind_val[i]]++" in kind, "every classification is counted"
     assert "fxcm_kinds[1], fxcm_kinds[2], fxcm_kinds[0]" in _read("fxapi.c"), \
         "the doom3 totals line reports the cube kinds (the r8 shortcut is visible in the log)"
+
+
+# ---------------------------------------------------------------------------
+# [0.1.94] The checks above run against WHICHEVER clone is found first - this
+# checkout's, or the main tree's shared one, which may still be at ICD 0.1.93
+# (fork master 26d6ee5, r10) when a later release's tests land on master first.
+# Run the two checks that know 0.1.94's switches against real trees, built
+# from the fork's history: 0.1.93 must pass (a switch its clone predates is
+# not its failure), and a 0.1.94 tree that LOST the switch's getenv must still
+# fail (the gate on the header must not hide a real regression).
+# ---------------------------------------------------------------------------
+REL_093 = "26d6ee5"          # fork master = ICD 0.1.93 r10: fxdoom3.h, no tnl/t_reuse.h
+CHECKED_FILES = ("src/mesa/drivers/glide/fxsetup.c", "src/mesa/drivers/glide/fxdd.c",
+                 "src/mesa/drivers/glide/fxcaps.h", "src/mesa/drivers/glide/fxdoom3.h",
+                 "src/mesa/tnl/t_reuse.h")
+
+
+def _tree_at(dest, rev):
+    """CHECKED_FILES at fork revision rev (None = the clone's working tree)
+    under dest; returns dest's glide dir. A file the revision lacks is left
+    out. Skips loudly when the clone's git history does not hold rev."""
+    d = _glide_dir()
+    mesa_root = d.parents[3]          # .../retro3dfx-gl
+    for rel in CHECKED_FILES:
+        out = dest / rel
+        out.parent.mkdir(parents=True, exist_ok=True)
+        if rev is None:
+            src = mesa_root / rel
+            if src.is_file():
+                out.write_bytes(src.read_bytes())
+            continue
+        r = subprocess.run(["git", "-C", str(mesa_root), "show", f"{rev}:{rel}"],
+                           capture_output=True)
+        if r.returncode == 0:
+            out.write_bytes(r.stdout)
+        elif b"does not exist" not in r.stderr and b"exists on disk, but not in" not in r.stderr:
+            pytest.skip(f"the clone's git history has no {rev} ({r.stderr.decode()[:80]!r}) - "
+                        "the 0.1.93-clone check did NOT run")
+    return dest / "src/mesa/drivers/glide"
+
+
+def _run_the_switch_checks(monkeypatch, glide):
+    monkeypatch.setattr(sys.modules[__name__], "_glide_dir", lambda: glide)
+    test_every_switch_is_read_by_getenv_once_with_the_others()
+    test_every_capability_marker_is_a_value_its_parser_knows()
+
+
+def test_a_093_clone_passes_the_checks_that_know_later_switches(tmp_path, monkeypatch):
+    glide = _tree_at(tmp_path / "rel093", REL_093)
+    assert (glide / "fxdoom3.h").is_file(), "0.1.93 carries fxdoom3.h"
+    assert not (glide / "../../tnl/t_reuse.h").is_file(), "0.1.93 predates tnl/t_reuse.h"
+    assert _other_parsers(glide) == {}, "no 0.1.94 switch applies to a 0.1.93 clone"
+    _run_the_switch_checks(monkeypatch, glide)
+
+
+def test_a_clone_that_lost_a_later_switch_still_fails(tmp_path, monkeypatch):
+    glide = _tree_at(tmp_path / "head", None)
+    if not (glide / "../../tnl/t_reuse.h").is_file():
+        pytest.skip("this checkout's clone predates tnl/t_reuse.h (ICD 0.1.94) - "
+                    "the lost-switch check did NOT run")
+    assert set(_other_parsers(glide)) == {"RETROGL_TNL_REUSE"}
+    _run_the_switch_checks(monkeypatch, glide)          # the clone as it is: passes
+    setup = glide / "fxsetup.c"
+    src = setup.read_text(errors="replace")
+    assert 'getenv("RETROGL_TNL_REUSE")' in src
+    setup.write_text(src.replace('getenv("RETROGL_TNL_REUSE")', 'getenv("RETROGL_TNL_RE_USE")'))
+    with pytest.raises(AssertionError, match="RETROGL_TNL_REUSE"):
+        _run_the_switch_checks(monkeypatch, glide)

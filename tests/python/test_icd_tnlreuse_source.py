@@ -13,6 +13,11 @@ vertex stage's compute branch, the exact replay (clip codes from the copy taken
 after the user clip test, before the clipper), Mesa's own replay untouched; the
 data generation at every buffer write path; the log lines. Skips loudly when no
 fork clone carries tnl/t_reuse.h.
+
+Review fixes (2026-12-16) pinned here too: "doom3" keys only in RETROGL_EMULATE's
+scope (tnlr_active after fxem_scope); the counters are per context and 64-bit
+(TNLcontext reuse_n, printed with tnlr_u64_dec - no global, no %lu); the data
+generation is 64-bit and lives in main/retrogen.h (no main/ file includes tnl/).
 """
 import re
 from pathlib import Path
@@ -24,6 +29,7 @@ CANDIDATES = (ROOT / "voodoo-cleanroom/build/retro3dfx-gl/src/mesa",
               Path("/home/voidsstr/development/retro-agent/voodoo-cleanroom/build/"
                    "retro3dfx-gl/src/mesa"))
 PIN = ROOT / "tests" / "native" / "t_reuse_pin.h"
+PIN_GEN = ROOT / "tests" / "native" / "retrogen_pin.h"
 
 
 def _mesa():
@@ -64,12 +70,21 @@ def test_the_pin_is_the_fork_header_byte_for_byte():
     d = _mesa()
     assert PIN.read_bytes() == (d / "tnl" / "t_reuse.h").read_bytes(), \
         "tests/native/t_reuse_pin.h differs from the fork's tnl/t_reuse.h - copy it again"
+    assert PIN_GEN.read_bytes() == (d / "main" / "retrogen.h").read_bytes(), \
+        "tests/native/retrogen_pin.h differs from the fork's main/retrogen.h - copy it again"
 
 
 def test_the_switch_is_read_once_with_the_others_and_defaults_off():
-    body = _func_body(_read("drivers/glide/fxsetup.c"), "fxDoom3ReadSwitches")
-    assert re.search(r'tnl_reuse_mode\s*=\s*tnlr_mode\(getenv\("RETROGL_TNL_REUSE"\),'
-                     r'\s*&fxtnlr_known\)', body)
+    setup = _read("drivers/glide/fxsetup.c")
+    body = _func_body(setup, "fxDoom3ReadSwitches")
+    m = re.search(r'fxtnlr_cfg\s*=\s*tnlr_mode\(getenv\("RETROGL_TNL_REUSE"\),'
+                  r'\s*&fxtnlr_known\);\s*tnl_reuse_mode\s*=\s*tnlr_active\(fxtnlr_cfg,'
+                  r'\s*fxem_scope\);', body)
+    assert m, "the value, then whether this process keys (doom3: RETROGL_EMULATE's scope)"
+    scope = body.index("fxem_scope = fxem_in_scope(")
+    assert scope < m.start(), "the scope must be known before \"doom3\" is decided"
+    assert re.search(r"^int fxtnlr_cfg = TNLR_OFF;", setup, re.M)
+    assert re.search(r"^extern int fxtnlr_cfg;", _read("drivers/glide/fxdrv.h"), re.M)
     # a driver that never sets it never gets it: <= 0 is off everywhere
     api = _read("tnl/t_array_api.c")
     assert re.search(r"^int tnl_reuse_mode = -1;", api, re.M)
@@ -82,6 +97,7 @@ def test_the_capability_markers_are_values_the_parser_knows():
     caps = [s for s in _strings(_read("drivers/glide/fxcaps.h"))
             if "RETROGL_TNL_REUSE" in s]
     assert set(caps) == {"RETROGL_CAP:RETROGL_TNL_REUSE=0",
+                         "RETROGL_CAP:RETROGL_TNL_REUSE=doom3",
                          "RETROGL_CAP:RETROGL_TNL_REUSE=1",
                          "RETROGL_DEFAULT:RETROGL_TNL_REUSE=0"}, caps
     words = set(re.findall(r'tnlr_word\(e, "([^"]*)"\)',
@@ -198,8 +214,10 @@ def test_the_vertex_stage_replays_exactly_what_its_compute_leaves():
 
 def test_every_buffer_write_path_takes_a_fresh_generation():
     bo = _code(_read("main/bufferobj.c"))
-    assert len(re.findall(r"^static GLuint retro_bufobj_gen;", bo, re.M)) == 1, "ONE counter"
-    bump = "tnlr_gen_next(&retro_bufobj_gen)"
+    assert '#include "retrogen.h"' in bo
+    assert len(re.findall(r"^static unsigned long long retro_bufobj_gen;", bo, re.M)) == 1, \
+        "ONE 64-bit counter"
+    bump = "retro_gen_next(&retro_bufobj_gen)"
     init = _func_body(bo, "_mesa_initialize_buffer_object")
     assert init.index("_mesa_bzero") < init.index(bump), "a new object takes a fresh generation"
     data = _func_body(bo, "_mesa_BufferDataARB")
@@ -214,7 +232,44 @@ def test_every_buffer_write_path_takes_a_fresh_generation():
     mt = _read("main/mtypes.h")
     struct = mt[mt.index("struct gl_buffer_object {"):]
     struct = struct[:struct.index("};")]
-    assert re.search(r"GLuint RetroGen;", struct)
+    assert re.search(r"unsigned long long RetroGen;", struct), "the generation is 64-bit"
+    key = _func_body(_read("tnl/t_reuse.h"), "tnlr_key_source")
+    assert "tnlr_u64 gen" in key, "the key keeps all 64 bits of it"
+
+
+def test_core_mesa_includes_nothing_from_tnl():
+    """main/ is core Mesa and tnl/ a module on top of it: 0.1.94's first build had
+    main/bufferobj.c include tnl/t_reuse.h for a three-line counter."""
+    main = _mesa() / "main"
+    for p in sorted(main.glob("*.[ch]")):
+        src = _code(p.read_text(errors="replace"))
+        assert not re.search(r'#\s*include\s*"(?:\.\./)?tnl/', src), f"main/{p.name} includes tnl/"
+    assert "retro_gen_next" in _read("main/retrogen.h")
+    assert "tnlr_gen_next" not in _read("tnl/t_reuse.h"), "one generation function, in main/"
+
+
+def test_the_counters_are_per_context_and_64_bit():
+    """0.1.94's first build counted in process-global 32-bit `unsigned long`s:
+    DOOM 3 passes 2^32 reused vertices in about an hour and a half, and a
+    vid_restart's totals line included the first context's draws."""
+    ctxh = _read("tnl/t_context.h")
+    tnl = ctxh[ctxh.index("typedef struct\n{\n   /* Driver interface."):]
+    tnl = tnl[:tnl.index("} TNLcontext;")]
+    assert "tnlr_u64 reuse_n[TNLR_N_NUM];" in tnl
+    assert re.search(r"typedef unsigned long long tnlr_u64;", _read("tnl/t_reuse.h"))
+    root = _mesa()
+    for p in sorted(list(root.glob("tnl/*.[ch]")) + list(root.glob("drivers/glide/*.[ch]"))):
+        code = _code(p.read_text(errors="replace"))
+        assert "tnl_reuse_n" not in code, f"{p.name}: the process-global counters are gone"
+    vtx = _code(_read("tnl/t_vb_vertex.c"))
+    assert not re.search(r"^static GLuint tnlr_recent\[", vtx, re.M), "the recent table is per context"
+    store = vtx[vtx.index("struct vertex_stage_data {"):]
+    assert "GLuint reuse_recent[1024];" in store[:store.index("};")]
+    for name in ("TNLR_N_HIT", "TNLR_N_HITVERTS", "TNLR_N_MISS", "TNLR_N_RECENT", "TNLR_N_RECENTV"):
+        assert f"tnl->reuse_n[{name}]" in vtx, name
+    api = _code(_read("tnl/t_array_api.c"))
+    assert "tnl->reuse_n[TNLR_N_ARMED]++" in api
+    assert "tnl->reuse_n[why == TNLR_NOKEY_CLIENT ? TNLR_N_CLIENT : TNLR_N_OTHER]++" in api
 
 
 def test_the_other_pipeline_runners_never_arm():
@@ -228,12 +283,30 @@ def test_the_other_pipeline_runners_never_arm():
 
 def test_the_switch_and_its_totals_are_logged():
     api = _read("drivers/glide/fxapi.c")
-    assert re.search(r'rgl_log\("tnl reuse: RETROGL_TNL_REUSE=%d%s', api)
-    assert "fxtnlr_known" in api
-    assert re.search(r'if \(tnl_reuse_mode > 0\)\s*\n\s*rgl_log\("tnl reuse totals:', api)
+    code = _code(api)
+    assert '#include "tnl/t_context.h"' in code, "TNL_CONTEXT for this context's counters"
+    m = re.search(r'rgl_log\("tnl reuse: RETROGL_TNL_REUSE=%s%s - %s: %s \(tnl/t_reuse.h\)",'
+                  r'\s*fxtnlr_cfg == TNLR_ON \? "1" : fxtnlr_cfg == TNLR_DOOM3 \? "doom3" : "0",'
+                  r'\s*fxtnlr_known \?', code)
+    assert m, "the creation line names the value"
+    line = code[m.start():code.index(";", m.end())]
+    assert "not in RETROGL_EMULATE's scope" in line, "a doom3 value out of scope says so"
+    destroy = _func_body(code, "fxMesaDestroyContext")
+    i = destroy.index('rgl_log("tnl reuse totals: RETROGL_TNL_REUSE=%s (this context)')
+    assert i < destroy.index("fxDDDestroyFxMesaContext(fxMesa)"), \
+        "logged while the tnl context (its counters) still exists"
+    block = destroy[destroy.rindex("extern int tnl_reuse_mode;", 0, i):i]
+    assert re.search(r"if \(tnl_reuse_mode > 0 && fxMesa->glCtx && TNL_CONTEXT\(fxMesa->glCtx\)\)",
+                     block)
+    assert "TNL_CONTEXT(fxMesa->glCtx)->reuse_n" in block
+    totals = destroy[i:destroy.index("n[TNLR_N_RECENTV]));", i) + 20]
+    fmt = "".join(re.findall(r'"((?:[^"\\\n]|\\.)*)"', totals[:totals.index("fxtnlr_cfg")]))
+    assert "%lu" not in fmt and "%llu" not in fmt and "%I64" not in fmt, \
+        "the counters are printed by tnlr_u64_dec, not by the CRT"
     for n in ("TNLR_N_ARMED", "TNLR_N_HIT", "TNLR_N_HITVERTS", "TNLR_N_MISS",
               "TNLR_N_CLIENT", "TNLR_N_OTHER", "TNLR_N_RECENT", "TNLR_N_RECENTV"):
-        assert f"tnl_reuse_n[{n}]" in api, n
+        assert re.search(r"tnlr_u64_dec\(d\[\d\], n\[%s\]\)" % n, totals), n
+    assert "dropped before the transform" in fmt and "COUNTS DISAGREE" in totals
 
 
 def test_every_capability_marker_reaches_the_log():

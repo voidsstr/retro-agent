@@ -6,21 +6,36 @@
  * transformed positions: a matrix, a glBufferSubData / glBufferData / mapped
  * write, client memory, a user clip plane, the depth range, locked arrays, an
  * immediate-mode draw between, everything clipped away, w = 0 shadow-volume
- * vertices through the clipper, 16-bit indices, eye-space lighting.
+ * vertices through the clipper, 16-bit indices, eye-space lighting, two user
+ * clip planes, and a vertex whose clip code Mesa's clipper CHANGES (a -0.0
+ * plane distance: the clip test calls it inside, the clipper's sign-bit test
+ * outside) - the case the clip-code copy t_vb_vertex.c puts back exists for.
+ *
+ * With --doom3 (run it with RETROGL_EMULATE=all over the fake's Napalm board,
+ * GLIDE3REC_BOARD=napalm: 32-bit, hardware stencil, the COMBINE extension) it
+ * adds DOOM 3's own paths with reuse in play: a DOT3 bump pass on an
+ * unpaletted normal map (the per-vertex term, FXD3S_DOT3V) and on a paletted
+ * one (the per-draw palette, fxd3PaletteForDraw) as the REUSED pass of a
+ * surface, a cube-map draw dropped before T&L between two passes (keyed, never
+ * transformed), and a two-sided stencil shadow volume (fxs2Begin walks the
+ * same transform twice) drawn twice.
  *
  * After each step it prints the recorder's running hash of every vertex the
  * ICD sent to Glide (the bytes the vertex layout enables):
  *
  *   STEP <n> <name> hash=<16 hex> verts=<n> calls=<n>
  *
- * Run once with RETROGL_TNL_REUSE unset and once with it =1: every line must
- * be the same (tools/tnlreuse_wine.sh). The expected reuse counts are in
- * EXPECT lines, checked against the ICD's own totals in C:\retrogl.log.
+ * Run once with RETROGL_TNL_REUSE unset and once with it on: every line must
+ * be the same (tools/tnlreuse_wine.sh). The expected reuse counts are in the
+ * EXPECT line (each step adds its own), checked against the ICD's own totals
+ * in C:\retrogl.log.
  *
- *   tnlreuse_probe.exe <icd.dll>
+ *   tnlreuse_probe.exe <icd.dll> [--doom3]
  *
  * Public Win32 / WGL / OpenGL 1.2 + ARB_vertex_buffer_object +
- * EXT_compiled_vertex_array names only. */
+ * EXT_compiled_vertex_array (+ ARB_multitexture, ARB_texture_cube_map,
+ * ARB_texture_env_combine/dot3, EXT_paletted_texture, EXT_stencil_two_side
+ * with --doom3) names only. */
 #include <windows.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -52,6 +67,45 @@ typedef unsigned int GLenum_;
 #define P_GL_ARRAY_BUFFER       0x8892
 #define P_GL_STATIC_DRAW        0x88E4
 #define P_GL_WRITE_ONLY         0x88B9
+#define P_GL_EXTENSIONS         0x1F03
+#define P_GL_CLIP_PLANE1        0x3001
+#define P_GL_TEXTURE_2D         0x0DE1
+#define P_GL_TEXTURE_CUBE_MAP   0x8513
+#define P_GL_CUBE_POSITIVE_X    0x8515
+#define P_GL_TEXTURE0           0x84C0
+#define P_GL_TEXTURE1           0x84C1
+#define P_GL_TEXTURE_COORD_ARRAY 0x8078
+#define P_GL_TEXTURE_ENV        0x2300
+#define P_GL_TEXTURE_ENV_MODE   0x2200
+#define P_GL_MODULATE           0x2100
+#define P_GL_COMBINE            0x8570
+#define P_GL_COMBINE_RGB        0x8571
+#define P_GL_RGB_SCALE          0x8573
+#define P_GL_SOURCE0_RGB        0x8580
+#define P_GL_SOURCE1_RGB        0x8581
+#define P_GL_OPERAND0_RGB       0x8590
+#define P_GL_OPERAND1_RGB       0x8591
+#define P_GL_DOT3_RGBA          0x86AF
+#define P_GL_PREVIOUS           0x8578
+#define P_GL_TEXTURE            0x1702
+#define P_GL_SRC_COLOR          0x0300
+#define P_GL_TEXTURE_MIN_FILTER 0x2801
+#define P_GL_TEXTURE_MAG_FILTER 0x2800
+#define P_GL_LINEAR             0x2601
+#define P_GL_RGBA               0x1908
+#define P_GL_UNSIGNED_BYTE      0x1401
+#define P_GL_COLOR_INDEX        0x1900
+#define P_GL_COLOR_INDEX8       0x80E5
+#define P_GL_STENCIL_TEST       0x0B90
+#define P_GL_STENCIL_TWO_SIDE   0x8910
+#define P_GL_ALWAYS             0x0207
+#define P_GL_KEEP               0x1E00
+#define P_GL_INCR_WRAP          0x8507
+#define P_GL_DECR_WRAP          0x8508
+#define P_GL_FRONT              0x0404
+#define P_GL_BACK               0x0405
+#define P_GL_CULL_FACE          0x0B44
+#define P_GL_STENCIL_BUFFER_BIT 0x0400
 
 typedef int (WINAPI *PFN_CHOOSE)(HDC, const PIXELFORMATDESCRIPTOR *);
 typedef BOOL (WINAPI *PFN_SETPF)(HDC, int, const PIXELFORMATDESCRIPTOR *);
@@ -97,10 +151,31 @@ GLF(void, glBufferDataARB, (GLenum_, ptrdiff_t, const void *, GLenum_))
 GLF(void, glBufferSubDataARB, (GLenum_, ptrdiff_t, ptrdiff_t, const void *))
 GLF(void *, glMapBufferARB, (GLenum_, GLenum_))
 GLF(unsigned char, glUnmapBufferARB, (GLenum_))
+GLF(void, glActiveTextureARB, (GLenum_))
+GLF(void, glClientActiveTextureARB, (GLenum_))
+GLF(void, glGenTextures, (int, unsigned *))
+GLF(void, glBindTexture, (GLenum_, unsigned))
+GLF(void, glTexImage2D, (GLenum_, int, int, int, int, int, GLenum_, GLenum_, const void *))
+GLF(void, glTexParameteri, (GLenum_, GLenum_, int))
+GLF(void, glTexEnvi, (GLenum_, GLenum_, int))
+GLF(void, glTexCoordPointer, (int, GLenum_, int, const void *))
+GLF(void, glColorTableEXT, (GLenum_, GLenum_, int, GLenum_, GLenum_, const void *))
+GLF(void, glStencilFunc, (GLenum_, int, unsigned))
+GLF(void, glStencilOp, (GLenum_, GLenum_, GLenum_))
+GLF(void, glStencilMask, (unsigned))
+GLF(void, glActiveStencilFaceEXT, (GLenum_))
+GLF(void, glColorMask, (unsigned char, unsigned char, unsigned char, unsigned char))
 
 static HMODULE icd;
 static PFN_REPORT report;
 static int failed;
+
+/* what the switch-on run's totals line must say: each step adds the draws it
+ * keys (k), of them reused (r), transformed (t) and dropped before the
+ * transform (d), and the draws it does not key (c: positions in client
+ * memory, o: other) */
+static int ek, er, et, ec, eo, ed;
+#define EXP(k, r, t, c, o, d) (ek += (k), er += (r), et += (t), ec += (c), eo += (o), ed += (d))
 
 static void *need(const char *name)
 {
@@ -127,6 +202,24 @@ static int nfull, nsparse, ndense;
 #define NR 16
 static float vol[2 * NR][4];
 static unsigned volidx[6 * NR];
+/* step 22: four clip-space vertices (both matrices identity). V = (+0, +0,
+ * +0, 1) lies ON the plane (-1, -1, -1, -0): the user clip test computes
+ * -0.0 and calls it inside (dp < 0 is false), Mesa's clipper tests the sign
+ * BIT (IS_NEGATIVE) and calls it outside - so clipping T1 = (V, B, C), C
+ * outside, ORs the plane bit into V's clip code and it stays set. T0 =
+ * (V, A, B), drawn first, is then clipped in the next pass unless the codes
+ * are put back as the clip test left them. */
+static const float vz[4][4] = {
+   { 0.0f, 0.0f, 0.0f, 1.0f },          /* V: on the plane, as -0.0 */
+   { -0.5f, -0.2f, 0.1f, 1.0f },        /* A: inside (0.6) */
+   { -0.1f, -0.6f, -0.1f, 1.0f },       /* B: inside (0.8) */
+   { 0.5f, 0.5f, 0.5f, 1.0f } };        /* C: outside (-1.5) */
+static const unsigned vzidx[6] = { 0, 1, 2, 0, 2, 3 };
+/* --doom3: the light vector of each grid vertex (unit 1's texture coordinates,
+ * in client memory as DOOM 3's ARB path sends them) and the textures */
+static float lvec[NV][3];
+static unsigned char nmap[16 * 16 * 4], diff[16 * 16 * 4], cubef[8 * 8 * 4],
+                     nidx[16 * 16], npal[256 * 4];
 
 static void quad(unsigned *out, int *n, int i, int j)
 {
@@ -171,6 +264,34 @@ static void build(void)
       vol[NR + k][0] = d[0]; vol[NR + k][1] = d[1]; vol[NR + k][2] = d[2];
       vol[NR + k][3] = 0.0f;
    }
+   for (k = 0; k < NV; k++) {
+      lvec[k][0] = 2.0f - grid[k].xyz[0];
+      lvec[k][1] = 3.0f - grid[k].xyz[1];
+      lvec[k][2] = 1.0f - grid[k].xyz[2];
+   }
+   for (k = 0; k < 16 * 16; k++) {
+      nmap[4 * k + 0] = (unsigned char) (128 + 40 * sin(k * 0.3));   /* a bumpy normal map */
+      nmap[4 * k + 1] = (unsigned char) (128 + 40 * cos(k * 0.2));
+      nmap[4 * k + 2] = 230;
+      nmap[4 * k + 3] = 255;
+      diff[4 * k + 0] = (unsigned char) (k & 0xff);
+      diff[4 * k + 1] = (unsigned char) ((k * 3) & 0xff);
+      diff[4 * k + 2] = (unsigned char) ((k * 7) & 0xff);
+      diff[4 * k + 3] = 255;
+      nidx[k] = (unsigned char) ((k * 13) & 0xff);
+   }
+   for (k = 0; k < 256; k++) {                  /* the paletted normal map's palette */
+      npal[4 * k + 0] = (unsigned char) (128 + 60 * sin(k * 0.1));
+      npal[4 * k + 1] = (unsigned char) (128 + 60 * cos(k * 0.1));
+      npal[4 * k + 2] = 220;
+      npal[4 * k + 3] = 255;
+   }
+   for (k = 0; k < 8 * 8; k++) {
+      cubef[4 * k + 0] = (unsigned char) (100 + k);
+      cubef[4 * k + 1] = (unsigned char) (200 - k);
+      cubef[4 * k + 2] = 128;
+      cubef[4 * k + 3] = 255;
+   }
    for (k = 0; k < NR; k++) {
       unsigned a = k, b = (k + 1) % NR, ea = NR + a, eb = NR + b;
       volidx[6 * k + 0] = a; volidx[6 * k + 1] = b; volidx[6 * k + 2] = eb;
@@ -212,6 +333,93 @@ static void color(int k)
 
 #define DRAW(list, n) p_glDrawElements(P_GL_TRIANGLES, (n), P_GL_UNSIGNED_INT, (list))
 
+/* --doom3: textures and the units of a DOOM 3 ARB-path interaction */
+static unsigned tex_nmap, tex_npal, tex_diff, tex_cube;
+
+static void tex2d(unsigned *t, int fmt, int w, int h, int srcfmt, const void *pix)
+{
+   p_glGenTextures(1, t);
+   p_glBindTexture(P_GL_TEXTURE_2D, *t);
+   p_glTexParameteri(P_GL_TEXTURE_2D, P_GL_TEXTURE_MIN_FILTER, P_GL_LINEAR);
+   p_glTexParameteri(P_GL_TEXTURE_2D, P_GL_TEXTURE_MAG_FILTER, P_GL_LINEAR);
+   if (fmt == P_GL_COLOR_INDEX8)
+      p_glColorTableEXT(P_GL_TEXTURE_2D, P_GL_RGBA, 256, P_GL_RGBA, P_GL_UNSIGNED_BYTE, npal);
+   p_glTexImage2D(P_GL_TEXTURE_2D, 0, fmt, w, h, 0, srcfmt, P_GL_UNSIGNED_BYTE, pix);
+}
+
+static void make_textures(void)
+{
+   int f;
+   tex2d(&tex_nmap, P_GL_RGBA, 16, 16, P_GL_RGBA, nmap);
+   tex2d(&tex_npal, P_GL_COLOR_INDEX8, 16, 16, P_GL_COLOR_INDEX, nidx);
+   tex2d(&tex_diff, P_GL_RGBA, 16, 16, P_GL_RGBA, diff);
+   p_glGenTextures(1, &tex_cube);
+   p_glBindTexture(P_GL_TEXTURE_CUBE_MAP, tex_cube);
+   p_glTexParameteri(P_GL_TEXTURE_CUBE_MAP, P_GL_TEXTURE_MIN_FILTER, P_GL_LINEAR);
+   p_glTexParameteri(P_GL_TEXTURE_CUBE_MAP, P_GL_TEXTURE_MAG_FILTER, P_GL_LINEAR);
+   for (f = 0; f < 6; f++)
+      p_glTexImage2D(P_GL_CUBE_POSITIVE_X + f, 0, P_GL_RGBA, 8, 8, 0, P_GL_RGBA,
+                     P_GL_UNSIGNED_BYTE, cubef);
+}
+
+/* a texture-coordinate array in CLIENT memory: with a buffer bound, the
+ * pointer would be an offset into that buffer (ARB_vertex_buffer_object), and
+ * Mesa would read whatever lies there - so unbind for the call; the position
+ * array keeps the buffer it was specified with */
+static void client_texcoords3(const float (*tc)[3])
+{
+   p_glBindBufferARB(P_GL_ARRAY_BUFFER, 0);
+   p_glTexCoordPointer(3, P_GL_FLOAT, 0, tc);
+   p_glBindBufferARB(P_GL_ARRAY_BUFFER, vbo);
+}
+
+/* unit 0: a 2D texture over the grid's st (in the VBO, at offset 12) */
+static void unit0_2d(unsigned t)
+{
+   p_glActiveTextureARB(P_GL_TEXTURE0);
+   p_glClientActiveTextureARB(P_GL_TEXTURE0);
+   p_glBindTexture(P_GL_TEXTURE_2D, t);
+   p_glEnable(P_GL_TEXTURE_2D);
+   p_glTexEnvi(P_GL_TEXTURE_ENV, P_GL_TEXTURE_ENV_MODE, P_GL_MODULATE);
+   p_glEnableClientState(P_GL_TEXTURE_COORD_ARRAY);
+   p_glTexCoordPointer(2, P_GL_FLOAT, sizeof(struct vert), (const void *) (3 * sizeof(float)));
+}
+
+/* unit 1: DOOM 3's bump pass - the normalisation cube over the light vector,
+ * DOT3 of it with the normal map (fxdd.c fxd3_unit_doom3_dot3) */
+static void unit1_dot3(int on)
+{
+   p_glActiveTextureARB(P_GL_TEXTURE1);
+   p_glClientActiveTextureARB(P_GL_TEXTURE1);
+   if (on) {
+      p_glBindTexture(P_GL_TEXTURE_CUBE_MAP, tex_cube);
+      p_glEnable(P_GL_TEXTURE_CUBE_MAP);
+      p_glTexEnvi(P_GL_TEXTURE_ENV, P_GL_TEXTURE_ENV_MODE, P_GL_COMBINE);
+      p_glTexEnvi(P_GL_TEXTURE_ENV, P_GL_COMBINE_RGB, P_GL_DOT3_RGBA);
+      p_glTexEnvi(P_GL_TEXTURE_ENV, P_GL_SOURCE0_RGB, P_GL_TEXTURE);
+      p_glTexEnvi(P_GL_TEXTURE_ENV, P_GL_OPERAND0_RGB, P_GL_SRC_COLOR);
+      p_glTexEnvi(P_GL_TEXTURE_ENV, P_GL_SOURCE1_RGB, P_GL_PREVIOUS);
+      p_glTexEnvi(P_GL_TEXTURE_ENV, P_GL_OPERAND1_RGB, P_GL_SRC_COLOR);
+      p_glTexEnvi(P_GL_TEXTURE_ENV, P_GL_RGB_SCALE, 1);
+      p_glEnableClientState(P_GL_TEXTURE_COORD_ARRAY);
+      client_texcoords3(lvec);                           /* client memory, as DOOM 3 */
+   }
+   else {
+      p_glDisable(P_GL_TEXTURE_CUBE_MAP);
+      p_glDisableClientState(P_GL_TEXTURE_COORD_ARRAY);
+   }
+   p_glActiveTextureARB(P_GL_TEXTURE0);
+   p_glClientActiveTextureARB(P_GL_TEXTURE0);
+}
+
+static void units_off(void)
+{
+   unit1_dot3(0);
+   p_glDisable(P_GL_TEXTURE_2D);
+   p_glDisable(P_GL_TEXTURE_CUBE_MAP);
+   p_glDisableClientState(P_GL_TEXTURE_COORD_ARRAY);
+}
+
 int main(int argc, char **argv)
 {
    WNDCLASSA wc;
@@ -225,13 +433,14 @@ int main(int argc, char **argv)
    PFN_DELETE del;
    HGLRC ctx;
    HMODULE rec;
-   int n, k;
+   int n, k, doom3;
    const char *env = getenv("RETROGL_TNL_REUSE");
 
    if (argc < 2) {
-      fprintf(stderr, "usage: %s icd.dll\n", argv[0]);
+      fprintf(stderr, "usage: %s icd.dll [--doom3]\n", argv[0]);
       return 2;
    }
+   doom3 = argc > 2 && strcmp(argv[2], "--doom3") == 0;
    build();
    icd = LoadLibraryA(argv[1]);
    if (!icd) {
@@ -259,6 +468,10 @@ int main(int argc, char **argv)
    LOAD(glLockArraysEXT); LOAD(glUnlockArraysEXT); LOAD(glGenBuffersARB);
    LOAD(glBindBufferARB); LOAD(glBufferDataARB); LOAD(glBufferSubDataARB);
    LOAD(glMapBufferARB); LOAD(glUnmapBufferARB);
+   LOAD(glActiveTextureARB); LOAD(glClientActiveTextureARB); LOAD(glGenTextures);
+   LOAD(glBindTexture); LOAD(glTexImage2D); LOAD(glTexParameteri); LOAD(glTexEnvi);
+   LOAD(glTexCoordPointer); LOAD(glColorTableEXT); LOAD(glStencilFunc); LOAD(glStencilOp);
+   LOAD(glStencilMask); LOAD(glActiveStencilFaceEXT); LOAD(glColorMask);
    if (failed)
       return 1;
 
@@ -275,8 +488,9 @@ int main(int argc, char **argv)
    pfd.nVersion = 1;
    pfd.dwFlags = PFD_DRAW_TO_WINDOW | PFD_SUPPORT_OPENGL | PFD_DOUBLEBUFFER;
    pfd.iPixelType = PFD_TYPE_RGBA;
-   pfd.cColorBits = 16;
-   pfd.cDepthBits = 16;
+   pfd.cColorBits = doom3 ? 32 : 16;         /* DOOM 3: 32-bit, Z24 S8 */
+   pfd.cDepthBits = doom3 ? 24 : 16;
+   pfd.cStencilBits = doom3 ? 8 : 0;
    pfd.iLayerType = PFD_MAIN_PLANE;
    n = choose(dc, &pfd);
    if (n <= 0 || !setpf(dc, n, &pfd)) {
@@ -288,8 +502,23 @@ int main(int argc, char **argv)
       printf("RESULT {\"error\":\"context\"}\n");
       return 1;
    }
-   printf("ICD %s | %s | RETROGL_TNL_REUSE=%s\n", (const char *) p_glGetString(P_GL_VERSION),
-          (const char *) p_glGetString(P_GL_RENDERER), env ? env : "(unset)");
+   printf("ICD %s | %s | RETROGL_TNL_REUSE=%s | %s\n", (const char *) p_glGetString(P_GL_VERSION),
+          (const char *) p_glGetString(P_GL_RENDERER), env ? env : "(unset)",
+          doom3 ? "--doom3" : "plain");
+   if (doom3) {
+      /* the DOOM 3 steps need what DOOM 3 needs: refuse to report a pass
+       * that never took the paths it is for */
+      static const char *const need[] = { "GL_ARB_texture_cube_map", "GL_ARB_texture_env_dot3",
+                                           "GL_ARB_texture_env_combine", "GL_EXT_stencil_two_side",
+                                           "GL_EXT_paletted_texture", "GL_EXT_stencil_wrap", 0 };
+      const char *ext = (const char *) p_glGetString(P_GL_EXTENSIONS);
+      for (k = 0; need[k]; k++)
+         if (!ext || !strstr(ext, need[k])) {
+            printf("RESULT {\"error\":\"--doom3 but %s is not advertised (RETROGL_EMULATE=all "
+                   "and the fake's Napalm board, GLIDE3REC_BOARD=napalm?)\"}\n", need[k]);
+            return 1;
+         }
+   }
 
    p_glViewport(0, 0, 640, 480);
    p_glMatrixMode(P_GL_PROJECTION);
@@ -309,41 +538,41 @@ int main(int argc, char **argv)
    use_grid_vbo();
 
    /* 1: the depth fill (Mesa's own range path) */
-   begin_step(1); color(0); DRAW(full, nfull); step("fill");
+   begin_step(1); color(0); DRAW(full, nfull); step("fill"); EXP(1, 0, 1, 0, 0, 0);
    /* 2-4: a surface's passes - only the colour and the blend change */
    begin_step(2); p_glDepthMask(0); p_glEnable(P_GL_BLEND);
    for (k = 0; k < 3; k++) { color(k); p_glBlendFunc(k ? P_GL_ONE : P_GL_ZERO, P_GL_ONE); DRAW(sparse, nsparse); }
-   step("3 passes gathered");
+   step("3 passes gathered"); EXP(3, 2, 1, 0, 0, 0);
    begin_step(3);
    for (k = 0; k < 3; k++) { color(k + 3); DRAW(dense, ndense); }
-   step("3 passes rebased");
+   step("3 passes rebased"); EXP(3, 2, 1, 0, 0, 0);
    begin_step(4);
    for (k = 0; k < 2; k++) { color(k + 6); DRAW(full, nfull); }
-   step("2 passes range");
+   step("2 passes range"); EXP(2, 1, 1, 0, 0, 0);
    /* 5: a matrix between two passes */
    begin_step(5); DRAW(sparse, nsparse); p_glRotatef(1.0f, 0.0f, 1.0f, 0.0f);
-   DRAW(sparse, nsparse); DRAW(sparse, nsparse); step("matrix between");
+   DRAW(sparse, nsparse); DRAW(sparse, nsparse); step("matrix between"); EXP(3, 1, 2, 0, 0, 0);
    /* 6: the positions rewritten between two passes */
    begin_step(6); DRAW(sparse, nsparse);
    for (k = 0; k < NV; k++) grid[k].xyz[2] -= 0.05f;
    p_glBindBufferARB(P_GL_ARRAY_BUFFER, vbo);
    p_glBufferSubDataARB(P_GL_ARRAY_BUFFER, 0, sizeof(grid), grid);
-   DRAW(sparse, nsparse); DRAW(sparse, nsparse); step("subdata between");
+   DRAW(sparse, nsparse); DRAW(sparse, nsparse); step("subdata between"); EXP(3, 1, 2, 0, 0, 0);
    /* 7: the buffer re-specified with the same bytes */
    begin_step(7); DRAW(sparse, nsparse);
    p_glBufferDataARB(P_GL_ARRAY_BUFFER, sizeof(grid), grid, P_GL_STATIC_DRAW);
-   use_grid_vbo(); DRAW(sparse, nsparse); step("bufferdata between");
+   use_grid_vbo(); DRAW(sparse, nsparse); step("bufferdata between"); EXP(2, 0, 2, 0, 0, 0);
    /* 8: client memory is never keyed */
    begin_step(8); p_glBindBufferARB(P_GL_ARRAY_BUFFER, 0);
    p_glVertexPointer(3, P_GL_FLOAT, sizeof(struct vert), grid);
-   DRAW(dense, ndense); DRAW(dense, ndense); use_grid_vbo(); step("client memory");
+   DRAW(dense, ndense); DRAW(dense, ndense); use_grid_vbo(); step("client memory"); EXP(0, 0, 0, 2, 0, 0);
    /* 9-10: glDrawArrays (one chunk) and glDrawRangeElements */
    begin_step(9); p_glDrawArrays(P_GL_TRIANGLES, 0, 192); p_glDrawArrays(P_GL_TRIANGLES, 0, 192);
-   step("drawarrays");
+   step("drawarrays"); EXP(2, 1, 1, 0, 0, 0);
    begin_step(10);
    p_glDrawRangeElements(P_GL_TRIANGLES, 0, NV - 1, nfull, P_GL_UNSIGNED_INT, full);
    p_glDrawRangeElements(P_GL_TRIANGLES, 0, NV - 1, nfull, P_GL_UNSIGNED_INT, full);
-   step("drawrangeelements");
+   step("drawrangeelements"); EXP(2, 1, 1, 0, 0, 0);
    /* 11: a user clip plane - on, moved, off */
    begin_step(11);
    {
@@ -356,31 +585,31 @@ int main(int argc, char **argv)
       p_glDisable(P_GL_CLIP_PLANE0);
       DRAW(sparse, nsparse);
    }
-   step("clip plane");
+   step("clip plane"); EXP(4, 1, 3, 0, 0, 0);
    /* 12: the depth range between two passes */
    begin_step(12); DRAW(sparse, nsparse); p_glDepthRange(0.0, 0.5);
-   DRAW(sparse, nsparse); DRAW(sparse, nsparse); p_glDepthRange(0.0, 1.0); step("depth range");
+   DRAW(sparse, nsparse); DRAW(sparse, nsparse); p_glDepthRange(0.0, 1.0); step("depth range"); EXP(3, 1, 2, 0, 0, 0);
    /* 13: locked arrays - Mesa's own replay, never keyed */
    begin_step(13); p_glLockArraysEXT(0, NV); DRAW(full, nfull); DRAW(full, nfull);
-   p_glUnlockArraysEXT(); step("locked arrays");
+   p_glUnlockArraysEXT(); step("locked arrays"); EXP(0, 0, 0, 0, 0, 0);
    /* 14: an immediate-mode draw between two passes */
    begin_step(14); DRAW(sparse, nsparse);
    p_glBegin(P_GL_TRIANGLES); p_glVertex3f(0, 0, -5); p_glVertex3f(1, 0, -5); p_glVertex3f(0, 1, -5);
-   p_glEnd(); DRAW(sparse, nsparse); step("immediate between");
+   p_glEnd(); DRAW(sparse, nsparse); step("immediate between"); EXP(2, 0, 2, 0, 0, 0);
    /* 15: everything behind the eye (all clipped) */
    begin_step(15); p_glTranslatef(0.0f, 0.0f, 50.0f); DRAW(sparse, nsparse); DRAW(sparse, nsparse);
-   step("all clipped");
+   step("all clipped"); EXP(2, 1, 1, 0, 0, 0);
    /* 16: w = 0 extrusions through the clipper (a shadow volume) */
    begin_step(16); p_glBindBufferARB(P_GL_ARRAY_BUFFER, vbo4);
    p_glVertexPointer(4, P_GL_FLOAT, 16, (const void *) 0);
    p_glDrawElements(P_GL_TRIANGLES, 6 * NR, P_GL_UNSIGNED_INT, volidx);
    p_glDrawElements(P_GL_TRIANGLES, 6 * NR, P_GL_UNSIGNED_INT, volidx);
-   use_grid_vbo(); step("w=0 volume clipped");
+   use_grid_vbo(); step("w=0 volume clipped"); EXP(2, 1, 1, 0, 0, 0);
    /* 17: 16-bit indices */
    begin_step(17);
    p_glDrawElements(P_GL_TRIANGLES, nsparse, P_GL_UNSIGNED_SHORT, sparse16);
    p_glDrawElements(P_GL_TRIANGLES, nsparse, P_GL_UNSIGNED_SHORT, sparse16);
-   step("ushort indices");
+   step("ushort indices"); EXP(2, 1, 1, 0, 0, 0);
    /* 18: lighting with a positional light (eye coordinates) */
    begin_step(18);
    {
@@ -393,7 +622,7 @@ int main(int argc, char **argv)
       p_glDisableClientState(P_GL_NORMAL_ARRAY);
       p_glDisable(P_GL_LIGHTING); p_glDisable(P_GL_LIGHT0);
    }
-   step("lighting eye coords");
+   step("lighting eye coords"); EXP(2, 1, 1, 0, 0, 0);
    /* 19: a write through a mapped buffer between two passes */
    begin_step(19); DRAW(sparse, nsparse);
    {
@@ -402,14 +631,109 @@ int main(int argc, char **argv)
          for (k = 0; k < NV; k++) m[k].xyz[0] += 0.03f;
       p_glUnmapBufferARB(P_GL_ARRAY_BUFFER);
    }
-   DRAW(sparse, nsparse); DRAW(sparse, nsparse); step("mapped write between");
+   DRAW(sparse, nsparse); DRAW(sparse, nsparse); step("mapped write between"); EXP(3, 1, 2, 0, 0, 0);
    /* 20: one entry: a, b, a */
    begin_step(20); DRAW(sparse, nsparse); DRAW(dense, ndense); DRAW(sparse, nsparse);
-   step("a b a");
+   step("a b a"); EXP(3, 0, 3, 0, 0, 0);
+
+   /* 21: two user clip planes (one clip-code bit for both: CLIP_USER_BIT) */
+   begin_step(21);
+   {
+      double p0[4] = { 1.0, 0.2, 0.0, 1.0 }, p1[4] = { -0.3, 1.0, 0.0, 0.8 };
+      p_glClipPlane(P_GL_CLIP_PLANE0, p0);
+      p_glClipPlane(P_GL_CLIP_PLANE1, p1);
+      p_glEnable(P_GL_CLIP_PLANE0); p_glEnable(P_GL_CLIP_PLANE1);
+      DRAW(sparse, nsparse); DRAW(sparse, nsparse);
+      p_glDisable(P_GL_CLIP_PLANE0); p_glDisable(P_GL_CLIP_PLANE1);
+   }
+   step("two clip planes"); EXP(2, 1, 1, 0, 0, 0);
+   /* 22: a clip code the clipper changes (vz above): both matrices identity,
+    * so the clip coordinates ARE the positions and the clip-space plane is
+    * (-1, -1, -1, -0.0) exactly */
+   begin_step(22);
+   {
+      static const double pz[4] = { -1.0, -1.0, -1.0, -0.0 };
+      unsigned vbz;
+      p_glLoadIdentity();
+      p_glMatrixMode(P_GL_PROJECTION);
+      p_glLoadIdentity();
+      p_glMatrixMode(P_GL_MODELVIEW);
+      p_glClipPlane(P_GL_CLIP_PLANE0, pz);
+      p_glEnable(P_GL_CLIP_PLANE0);
+      p_glGenBuffersARB(1, &vbz);
+      p_glBindBufferARB(P_GL_ARRAY_BUFFER, vbz);
+      p_glBufferDataARB(P_GL_ARRAY_BUFFER, sizeof(vz), vz, P_GL_STATIC_DRAW);
+      p_glVertexPointer(4, P_GL_FLOAT, 16, (const void *) 0);
+      p_glDrawElements(P_GL_TRIANGLES, 6, P_GL_UNSIGNED_INT, vzidx);
+      p_glDrawElements(P_GL_TRIANGLES, 6, P_GL_UNSIGNED_INT, vzidx);
+      p_glDisable(P_GL_CLIP_PLANE0);
+      p_glMatrixMode(P_GL_PROJECTION);
+      p_glLoadIdentity();
+      p_glFrustum(-1.0, 1.0, -0.75, 0.75, 1.0, 100.0);
+      p_glMatrixMode(P_GL_MODELVIEW);
+      use_grid_vbo();
+   }
+   step("clipper-changed code"); EXP(2, 1, 1, 0, 0, 0);
+
+   if (doom3) {
+      make_textures();
+      /* 23: DOOM 3's interaction passes with the bump pass REUSED: a plain
+       * pass, the DOT3 pass on an unpaletted normal map (FXD3S_DOT3V: the
+       * per-vertex term), the diffuse pass */
+      begin_step(23); color(1); DRAW(sparse, nsparse);
+      unit0_2d(tex_nmap); unit1_dot3(1); DRAW(sparse, nsparse);
+      unit1_dot3(0); unit0_2d(tex_diff); color(2); DRAW(sparse, nsparse);
+      units_off(); step("dot3 vertex reused"); EXP(3, 2, 1, 0, 0, 0);
+      /* 24: the same on a paletted normal map (FXD3S_DOT3: fxd3PaletteForDraw
+       * builds the draw's palette at its render start) */
+      begin_step(24); color(3); DRAW(dense, ndense);
+      unit0_2d(tex_npal); unit1_dot3(1); DRAW(dense, ndense);
+      unit1_dot3(0); unit0_2d(tex_diff); color(4); DRAW(dense, ndense);
+      units_off(); step("dot3 palette reused"); EXP(3, 2, 1, 0, 0, 0);
+      /* 25: a cube-map draw between two passes is dropped before T&L
+       * (FXD3S_SKIP): keyed, never transformed, and the store still holds the
+       * first pass for the third */
+      begin_step(25); color(5); DRAW(sparse, nsparse);
+      p_glActiveTextureARB(P_GL_TEXTURE0);
+      p_glClientActiveTextureARB(P_GL_TEXTURE0);
+      p_glBindTexture(P_GL_TEXTURE_CUBE_MAP, tex_cube);
+      p_glEnable(P_GL_TEXTURE_CUBE_MAP);
+      p_glEnableClientState(P_GL_TEXTURE_COORD_ARRAY);
+      client_texcoords3(lvec);
+      DRAW(sparse, nsparse);
+      units_off(); color(6); DRAW(sparse, nsparse);
+      step("cube skip between"); EXP(3, 1, 1, 0, 0, 1);
+      /* 26: a two-sided stencil shadow volume, drawn twice (fxs2Begin walks
+       * the one transform twice, back faces then front faces) */
+      begin_step(26);
+      p_glBindBufferARB(P_GL_ARRAY_BUFFER, vbo4);
+      p_glVertexPointer(4, P_GL_FLOAT, 16, (const void *) 0);
+      p_glClear(P_GL_STENCIL_BUFFER_BIT);
+      p_glColorMask(0, 0, 0, 0);
+      p_glDisable(P_GL_CULL_FACE);
+      p_glEnable(P_GL_STENCIL_TEST);
+      p_glEnable(P_GL_STENCIL_TWO_SIDE);
+      p_glActiveStencilFaceEXT(P_GL_BACK);
+      p_glStencilFunc(P_GL_ALWAYS, 0, 0xff);
+      p_glStencilOp(P_GL_KEEP, P_GL_INCR_WRAP, P_GL_KEEP);
+      p_glStencilMask(0xff);
+      p_glActiveStencilFaceEXT(P_GL_FRONT);
+      p_glStencilFunc(P_GL_ALWAYS, 0, 0xff);
+      p_glStencilOp(P_GL_KEEP, P_GL_DECR_WRAP, P_GL_KEEP);
+      p_glStencilMask(0xff);
+      p_glDrawElements(P_GL_TRIANGLES, 6 * NR, P_GL_UNSIGNED_INT, volidx);
+      p_glDrawElements(P_GL_TRIANGLES, 6 * NR, P_GL_UNSIGNED_INT, volidx);
+      p_glDisable(P_GL_STENCIL_TWO_SIDE);
+      p_glDisable(P_GL_STENCIL_TEST);
+      p_glColorMask(1, 1, 1, 1);
+      use_grid_vbo();
+      step("two-sided stencil"); EXP(2, 1, 1, 0, 0, 0);
+   }
 
    /* the ICD's totals line for this run is written at context destruction;
     * with the switch on these are the counts it must report */
-   printf("EXPECT keyed=44 reused=16 transformed=28 client=2 other=0\n");
+   printf("EXPECT keyed=%d reused=%d transformed=%d client=%d other=%d dropped=%d\n",
+          ek, er, et, ec, eo, ed);
    makecur(NULL, NULL);
    del(ctx);
    ReleaseDC(w, dc);

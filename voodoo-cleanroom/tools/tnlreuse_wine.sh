@@ -2,18 +2,30 @@
 # tnlreuse_wine.sh - check ICD 0.1.94's RETROGL_TNL_REUSE off the box: under
 # Wine 8 (the local retro-wine:bookworm image) tools/tnlreuse_probe.c renders
 # DOOM 3-shaped passes and every invalidation case through the ICD over a
-# RECORDING fake glide3x (tools/glide3rec_gen.py: a Voodoo3 with no hardware,
-# hashing every vertex the ICD sends), once with RETROGL_TNL_REUSE unset and
-# once with it =1.
+# RECORDING fake glide3x (tools/glide3rec_gen.py: a board with no hardware,
+# hashing every vertex the ICD sends), in five runs:
+#
+#   v3off  the fake's Voodoo3, RETROGL_TNL_REUSE unset            (0.1.93's path)
+#   v3on   the fake's Voodoo3, RETROGL_TNL_REUSE=1                (on everywhere)
+#   v3d3   the fake's Voodoo3, RETROGL_TNL_REUSE=doom3, outside RETROGL_EMULATE's
+#          scope (the probe is no doom3*.exe)                     (must be off)
+#   d3off  the fake's Napalm board (GLIDE3REC_BOARD=napalm: 32-bit, hardware
+#          stencil, COMBINE), RETROGL_EMULATE=all, probe --doom3  (DOOM 3's paths)
+#   d3on   as d3off with RETROGL_TNL_REUSE=doom3                  (on in scope)
 #
 #   bash voodoo-cleanroom/tools/tnlreuse_wine.sh <icd.dll> [outdir]
 #
 # Exit 0 = every STEP line (the running hash of the vertex stream, the vertex
-# and draw-call counts) is the same in both runs - reuse changed nothing the
-# card would receive - AND the switch-on run's own "tnl reuse totals" line in
-# C:\retrogl.log reports the counts the probe expects (EXPECT line): the
-# passes were really reused, not just left alone. It proves nothing about
-# speed, a real board, or Glide; only that the vertices are the same bits.
+# and draw-call counts) is the same in v3off, v3on and v3d3, and in d3off and
+# d3on - reuse changed nothing the card would receive; the two "on" runs'
+# own "tnl reuse totals" lines in C:\retrogl.log report the counts the probe
+# expects (its EXPECT line: the passes were really reused, the cube draw really
+# dropped); the off runs, and doom3 out of scope, keyed nothing and said so;
+# and the DOOM 3 runs really took DOOM 3's paths (the ICD's own "doom3 totals"
+# line: DOT3 draws with a palette and with the per-vertex term, a dropped cube
+# draw, two-sided stencil walks, nothing sent to software), the same in both.
+# It proves nothing about speed, a real board, or Glide; only that the
+# vertices are the same bits.
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
 CROSS=i686-w64-mingw32-
@@ -39,22 +51,24 @@ Xvfb :7 -screen 0 1024x768x24 -nolisten tcp >/dev/null 2>&1 &
 sleep 2
 export DISPLAY=:7 WINEPREFIX=/tmp/wp7
 timeout 300 wineboot -i >/dev/null 2>&1 || echo "wineboot rc=$?"
-for arm in off on; do
+run() {   # run <arm> <probe arg> [VAR=value ...]
+  arm=$1; parg=$2; shift 2
   rm -f "$WINEPREFIX/drive_c/retrogl.log"
-  if [ "$arm" = on ]; then
-    RETROGL_TNL_REUSE=1 timeout 180 wine tnlreuse_probe.exe retrogl.dll > "$arm.out" 2>/dev/null < /dev/null
-  else
-    timeout 180 wine tnlreuse_probe.exe retrogl.dll > "$arm.out" 2>/dev/null < /dev/null
-  fi
+  env "$@" timeout 180 wine tnlreuse_probe.exe retrogl.dll $parg > "$arm.out" 2>/dev/null < /dev/null
   echo "$arm rc=$?"
   cp "$WINEPREFIX/drive_c/retrogl.log" "$arm.icdlog" 2>/dev/null || echo "(no retrogl.log)" > "$arm.icdlog"
-done
+}
+run v3off ""
+run v3on  ""        RETROGL_TNL_REUSE=1
+run v3d3  ""        RETROGL_TNL_REUSE=doom3
+run d3off --doom3   GLIDE3REC_BOARD=napalm RETROGL_EMULATE=all
+run d3on  --doom3   GLIDE3REC_BOARD=napalm RETROGL_EMULATE=all RETROGL_TNL_REUSE=doom3
 wineserver -k 2>/dev/null
 chown -R "${HOSTUID:-1000}:${HOSTGID:-1000}" /w
 exit 0
 EOS
 chmod +x "$OUT/run.sh"
-timeout 1200 docker run --rm --init -e HOSTUID="$(id -u)" -e HOSTGID="$(id -g)" \
+timeout 1500 docker run --rm --init -e HOSTUID="$(id -u)" -e HOSTGID="$(id -g)" \
     -v "$OUT:/w" "$IMAGE" /w/run.sh
 
 python3 -I - "$OUT" "$(md5sum "$ICD" | cut -c1-32)" <<'PY'
@@ -64,46 +78,99 @@ out, md5 = Path(sys.argv[1]), sys.argv[2]
 def read(name):
     p = out / name
     return p.read_text(encoding="latin-1") if p.exists() else ""
-off, on = read("off.out"), read("on.out")
+def strip(l):
+    return re.sub(r"^\[[^\]]*\]\s*", "", l)
 lines = ["tnlreuse_wine: ICD md5 %s" % md5]
 fail = []
-steps_off = re.findall(r"^STEP .*$", off, re.M)
-steps_on = re.findall(r"^STEP .*$", on, re.M)
-for l in (re.findall(r"^(?:ICD|RESULT) .*$", off, re.M) + re.findall(r"^(?:ICD|RESULT) .*$", on, re.M)):
-    lines.append("  " + l)
-if not steps_off or len(steps_off) != len(steps_on):
-    fail.append("the runs did not both finish (%d / %d steps)" % (len(steps_off), len(steps_on)))
-for a, b in zip(steps_off, steps_on):
-    same = a == b
-    lines.append("%s off %s" % ("ok  " if same else "DIFF", a))
-    if not same:
-        lines.append("     on  %s" % b)
-        fail.append("vertex stream differs at %s" % a.split()[1])
-m = re.search(r"EXPECT keyed=(\d+) reused=(\d+) transformed=(\d+) client=(\d+) other=(\d+)", on)
-log = read("on.icdlog")
-t = re.search(r"tnl reuse totals: RETROGL_TNL_REUSE=1 - (\d+) draw\(s\) keyed: (\d+) reused the "
-              r"draw before's transformed positions \((\d+) vertices not transformed again\), "
-              r"(\d+) transformed .*?not keyed: (\d+) with positions in client memory, (\d+) other", log)
-if not m:
-    fail.append("no EXPECT line from the probe")
-elif not t:
-    fail.append("no 'tnl reuse totals' line in the switch-on run's C:\\retrogl.log")
-else:
-    want = tuple(int(x) for x in m.groups())
-    got = (int(t.group(1)), int(t.group(2)), int(t.group(4)), int(t.group(5)), int(t.group(6)))
-    lines.append("totals: keyed/reused/transformed/client/other = %s (expected %s); %s vertices "
-                 "not transformed again" % (got, want, t.group(3)))
-    if got != want:
-        fail.append("the ICD's totals are not the probe's expectation")
-for l in read("on.icdlog").splitlines():
-    if "tnl reuse" in l:
-        lines.append("  on : " + re.sub(r"^\[[^\]]*\]\s*", "", l)[:240])
-for l in read("off.icdlog").splitlines():
-    if "tnl reuse" in l:
-        lines.append("  off: " + re.sub(r"^\[[^\]]*\]\s*", "", l)[:240])
-if "tnl reuse totals" in read("off.icdlog"):
-    fail.append("the switch-off run wrote a totals line")
-lines.append("tnlreuse_wine: %s" % ("SAME VERTEX STREAM, REUSE COUNTED AS EXPECTED" if not fail
+runs = {a: (read(a + ".out"), read(a + ".icdlog")) for a in ("v3off", "v3on", "v3d3", "d3off", "d3on")}
+steps = {a: re.findall(r"^STEP .*$", o, re.M) for a, (o, _) in runs.items()}
+want_steps = {"v3off": 22, "v3on": 22, "v3d3": 22, "d3off": 26, "d3on": 26}
+for a, (o, log) in runs.items():
+    for l in re.findall(r"^(?:ICD|RESULT) .*$", o, re.M):
+        lines.append("  %-5s %s" % (a, l))
+        if l.startswith("RESULT"):
+            fail.append("%s: %s" % (a, l))
+    if len(steps[a]) != want_steps[a]:
+        fail.append("%s did not finish (%d of %d steps)" % (a, len(steps[a]), want_steps[a]))
+
+def same(base, others, label):
+    lines.append("-- %s: %s vs %s" % (label, base, ", ".join(others)))
+    for i, s0 in enumerate(steps[base]):
+        bad = [o for o in others if i >= len(steps[o]) or steps[o][i] != s0]
+        lines.append("%s %s" % ("ok  " if not bad else "DIFF", s0))
+        for o in bad:
+            lines.append("     %-5s %s" % (o, steps[o][i] if i < len(steps[o]) else "(missing)"))
+            fail.append("vertex stream differs at %s (%s)" % (s0.split()[1], o))
+same("v3off", ["v3on", "v3d3"], "the Voodoo3 runs")
+same("d3off", ["d3on"], "the DOOM 3 runs (Napalm, RETROGL_EMULATE=all, --doom3)")
+
+TOT = re.compile(r"tnl reuse totals: RETROGL_TNL_REUSE=(\S+) \(this context\) - (\d+) draw\(s\) "
+                 r"keyed: (\d+) reused the draw before's transformed positions \((\d+) vertices "
+                 r"not transformed again\), (\d+) transformed \(a new key\), (\d+) dropped before "
+                 r"the transform [^;]*; not keyed: (\d+) with positions in client memory, (\d+) other")
+for a, word in (("v3on", "1"), ("d3on", "doom3")):
+    o, log = runs[a]
+    m = re.search(r"EXPECT keyed=(\d+) reused=(\d+) transformed=(\d+) client=(\d+) other=(\d+) "
+                  r"dropped=(\d+)", o)
+    t = TOT.search(log)
+    if not m:
+        fail.append("%s: no EXPECT line from the probe" % a)
+    elif not t:
+        fail.append("%s: no 'tnl reuse totals' line in C:\\retrogl.log" % a)
+    else:
+        want = tuple(int(x) for x in m.groups())
+        got = (int(t.group(2)), int(t.group(3)), int(t.group(5)), int(t.group(7)),
+               int(t.group(8)), int(t.group(6)))
+        lines.append("%s totals: keyed/reused/transformed/client/other/dropped = %s (expected %s); "
+                     "%s vertices not transformed again" % (a, got, want, t.group(4)))
+        if got != want:
+            fail.append("%s: the ICD's totals are not the probe's expectation" % a)
+        if t.group(1) != word:
+            fail.append("%s: the totals line names RETROGL_TNL_REUSE=%s, not %s" % (a, t.group(1), word))
+        if "COUNTS DISAGREE" in log:
+            fail.append("%s: the ICD's counts disagree" % a)
+creation = {
+    "v3off": "tnl reuse: RETROGL_TNL_REUSE=0 - off: every draw",
+    "v3on": "tnl reuse: RETROGL_TNL_REUSE=1 - on in every process: a draw",
+    "v3d3": "tnl reuse: RETROGL_TNL_REUSE=doom3 - off (this process is not in RETROGL_EMULATE's scope): every draw",
+    "d3off": "tnl reuse: RETROGL_TNL_REUSE=0 - off: every draw",
+    "d3on": "tnl reuse: RETROGL_TNL_REUSE=doom3 - on (this process is in RETROGL_EMULATE's scope): a draw",
+}
+for a, want in creation.items():
+    log = runs[a][1]
+    if want not in log:
+        fail.append("%s: the creation line is not %r" % (a, want))
+    if a in ("v3off", "v3d3", "d3off") and "tnl reuse totals" in log:
+        fail.append("%s: a run that keys nothing wrote a totals line" % a)
+    for l in log.splitlines():
+        if "tnl reuse" in l:
+            lines.append("  %-5s %s" % (a, strip(l)[:250]))
+
+D3 = re.compile(r"doom3 totals: DOT3 draws (\d+) with (\d+) palette download\(s\), (\d+) kept the "
+                r"last palette .*?, (\d+) dropped by RETROGL_DOT3=skip, (\d+) dropped .*?, (\d+) drawn "
+                r"with the per-vertex term alone .*?; cube faces stored (\d+) .*?, (\d+) cube draw\(s\) "
+                r"dropped; two-sided stencil draws (\d+) walked twice over one transform, (\d+) "
+                r"state\(s\) sent to software")
+d3 = {}
+for a in ("d3off", "d3on"):
+    m = D3.search(runs[a][1])
+    if not m:
+        fail.append("%s: no 'doom3 totals' line - the DOOM 3 paths were not in scope" % a)
+        continue
+    d3[a] = tuple(int(x) for x in m.groups())
+    names = ("dot3_palette", "palettes", "kept", "skip", "nopal", "vertex_only", "cube_faces",
+             "cube_dropped", "s2_walked", "s2_soft")
+    lines.append("%s doom3 totals: %s" % (a, ", ".join("%s=%d" % kv for kv in zip(names, d3[a]))))
+    v = dict(zip(names, d3[a]))
+    for k, lo in (("dot3_palette", 2), ("vertex_only", 1), ("cube_dropped", 1), ("s2_walked", 2)):
+        if v[k] < lo:
+            fail.append("%s: %s=%d - the DOOM 3 step for it did not take its path" % (a, k, v[k]))
+    if v["s2_soft"]:
+        fail.append("%s: a two-sided stencil state went to software" % a)
+if len(d3) == 2 and d3["d3off"] != d3["d3on"]:
+    fail.append("the DOOM 3 paths ran differently with reuse on (doom3 totals differ)")
+lines.append("tnlreuse_wine: %s" % ("SAME VERTEX STREAM IN EVERY RUN, REUSE COUNTED AS EXPECTED, "
+                                    "DOOM 3 PATHS TAKEN" if not fail
                                     else "FAILED: " + "; ".join(fail)))
 (out / "results.txt").write_text("\n".join(lines) + "\n")
 print("\n".join(lines))
