@@ -37,10 +37,10 @@
 #                 SetPixelFormat / SwapBuffers (the game-local route), a few tests
 #   full          --full --res 640x480: the CDS route (Xvfb may refuse the mode;
 #                 glprobe records the answer and goes on), a few tests
-#   pace_refused  `clear` while glprobe_pacehold.exe (a test helper, never
+#   pace_refused  a few tests while glprobe_pacehold.exe (a test helper, never
 #                 deployed) holds vcr_pace.h's switch lock: the paced
 #                 wglDeleteContext is REFUSED ("pace lock busy"), exit 4, and
-#                 the RESULT must still carry the test with the error (until
+#                 the RESULT must still carry every test with the error (until
 #                 2026-12-16 a bare error line replaced the tests in --result)
 #   perf          the perf rows, 20 frames each: "ran"
 # Exit 0 = every scenario as above. out/glprobe_wine/results.txt has the RESULTs
@@ -83,6 +83,11 @@ EOF
 fi
 
 T=""; [ -n "$TESTS" ] && T="--tests $TESTS"
+# pace_refused: tests that run for a second or more on the reference, so the helper
+# (it takes the lock once the log says "-> context;", i.e. once wglCreateContext's
+# paced switch has given it back) holds it before glprobe reaches wglDeleteContext.
+# `clear` alone took 11 ms: glprobe was already waiting out the floor INSIDE the lock.
+PACE_TESTS=clear,flat,gouraud,depth,scissor,masks,draw_index_types
 cat > "$OUT/run.sh" <<EOS
 #!/bin/sh
 # inside the container: /w holds glprobe.exe; Z:\\w is the same directory
@@ -107,9 +112,9 @@ run hide_all render $T --hide-ext all
 run noalpha render $T --pfd 16,16,0,0
 run dll_route render --dll opengl32.dll --tests clear,flat,blend,draw_index_types,stencil2_ext
 run full render --full --res 640x480 --tests clear,flat,depth,draw_decal
-wine glprobe_pacehold.exe 'Z:\\w\\pace_refused.log' 'test clear' 45 > pacehold.out 2>&1 &
+wine glprobe_pacehold.exe 'Z:\\w\\pace_refused.log' '-> context;' 45 > pacehold.out 2>&1 &
 HOLD=\$!
-run pace_refused render --tests clear
+run pace_refused render --tests $PACE_TESTS
 wait \$HOLD
 run perf perf --frames 20 --tris 20000
 wineserver -k 2>/dev/null
@@ -124,7 +129,7 @@ timeout 3000 docker run --rm --init -e HOSTUID="$(id -u)" -e HOSTGID="$(id -g)" 
     -v "$OUT:/w" "$IMAGE" /w/run.sh | tee "$OUT/container.txt"
 
 rc=0
-python3 -I - "$OUT" "$HERE" <<'PY' || rc=$?
+python3 -I - "$OUT" "$HERE" "$PACE_TESTS" <<'PY' || rc=$?
 import json, subprocess, sys
 from pathlib import Path
 out, here = Path(sys.argv[1]), Path(sys.argv[2])
@@ -226,15 +231,18 @@ pr = result("pace_refused")
 held = (out / "pacehold.out").read_text(errors="replace").strip() if (out / "pacehold.out").exists() else ""
 prt = {t.get("name"): t for t in pr.get("tests", []) or []}
 ctr = (out / "container.txt").read_text(errors="replace") if (out / "container.txt").exists() else ""
+want = sys.argv[3].split(",")
 if "holding the pace lock" not in held:
     bad(f"pace_refused: the helper never held the pace lock ({held or 'no output'}) - nothing was tested")
-elif not (prt.get("clear", {}).get("status") == "pass" and pr.get("stage") == "teardown_refused"
+elif not (all(prt.get(n, {}).get("status") == "pass" for n in want) and pr.get("stage") == "teardown_refused"
           and "context not released: pace lock busy" in (pr.get("error") or "")
           and "pace_refused rc=4" in ctr):
     bad(f"pace_refused: a refused wglDeleteContext must leave the tests and the error in the RESULT "
-        f"and exit 4 - got stage {pr.get('stage')!r}, error {pr.get('error')!r}, tests {sorted(prt)}")
+        f"and exit 4 - got stage {pr.get('stage')!r}, error {pr.get('error')!r}, tests "
+        f"{[(n, t.get('status')) for n, t in sorted(prt.items())]}")
 else:
-    lines.append(f"pace_refused: release refused ({pr.get('error')}), clear {prt['clear']['status']}, exit 4")
+    lines.append(f"pace_refused: release refused ({pr.get('error')}); the {len(want)} tests kept, all pass; "
+                 "exit 4")
 p = result("perf")
 if "error" in p:
     bad(f"perf: {p['error']}")

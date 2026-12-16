@@ -1082,7 +1082,10 @@ def test_a_refused_teardown_keeps_the_tests_in_the_result():
     # and the Wine reference PROVES it: glprobe_pacehold.exe holds the lock, the release is
     # refused, the RESULT must still carry `clear` and the error, exit 4
     w = _src("glprobe_wine.sh")
-    assert "glprobe_pacehold.c" in w and "run pace_refused render --tests clear" in w
+    assert "glprobe_pacehold.c" in w and "run pace_refused render --tests $PACE_TESTS" in w
+    # the helper takes the lock as soon as the context's switch gave it back - a later
+    # marker ("test clear") let glprobe take it first, inside its floor wait (2026-12-16)
+    assert "glprobe_pacehold.exe 'Z:\\\\w\\\\pace_refused.log' '-> context;'" in w
     assert "context not released: pace lock busy" in w and "pace_refused rc=4" in w
     hold = _src("glprobe_pacehold.c")
     assert 'CreateMutexA(NULL, FALSE, "vcr-pace")' in hold
