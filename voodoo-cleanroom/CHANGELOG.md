@@ -12,11 +12,14 @@ injected into `GL_RENDERER` so logs and benchmarks self-document. The stamp is
 specpicks DB (`retro_benchmark_runs`) carries a `driver_stack` JSON naming the
 exact composition of all three layers, and `driver_version` = the ICD version.
 
-## 0.1.94 (experimental, NOT yet on hardware) — `RETROGL_TNL_REUSE`, and the 0.1.93 audit's "reuse" group fixed (2026-12-16)
+## 0.1.94 (experimental) — `RETROGL_TNL_REUSE` (measured on `.124`: no gain, stays off), and the 0.1.93 audit's "reuse" group fixed (NOT yet on hardware) (2026-12-16)
 
 Fork branch `retro3dfx-094-reuse` on fork master `26d6ee5` (0.1.93 r10): `08ba675` the feature,
 `ffbf107` its review fixes, `6caafb4` the audit fixes. Built `dfce8fe3` (stamped 0.1.94).
-Design note, judgements and numbers: `docs/research/doom3-v5/impl-tnlreuse.md` sections 10-11.
+**The audit fixes alone** - the same changed lines, no reuse switch - are fork branch
+`retro3dfx-094-compactfix` `56d102b` on r10, built `b7ee55df` (Wine: r10's vertex stream), for a
+release that drops the switch. Design note, judgements and numbers:
+`docs/research/doom3-v5/impl-tnlreuse.md` sections 10-12.
 
 - **`RETROGL_TNL_REUSE` (default off).** A draw that transforms the same buffer-object vertices
   with the same transform, clip planes and viewport as the draw just before it reuses that draw's
@@ -27,8 +30,11 @@ Design note, judgements and numbers: `docs/research/doom3-v5/impl-tnlreuse.md` s
   (research r07 T4a, r14). Values: `0` (default), `doom3` = on only where `RETROGL_EMULATE`
   applies (a value left in `HKCU\Environment` cannot touch another title), `1` = every process.
   Counters are 64-bit and per context; `C:\retrogl.log` says what was reused at each context's
-  end. Expected: about +1.5-3 % in DOOM 3 with bump mapping; the counters prove it works, the
-  A-B-A judges the gain.
+  end. Expected: about +1.5-3 % in DOOM 3 with bump mapping. **Measured on `.124` (build
+  `79ebc029`, `vcr-kmd/evidence/perf_1216/tnlreuse/`): no gain** - 640x480 bump ON 11.1 / 11.1
+  fps off against 11.0 / 11.1 on (A-B-A-B), 1024x768 9.4 against 9.4, Quake III 121.4 against
+  121.8 (never keyed). That run did not keep `C:\retrogl.log`, so how often it reused on the card
+  is unrecorded. It stays off by default.
 - **Fixed (audit, major): a failed grow left a freed block in use.** Mesa 6.2's `_mesa_realloc`
   frees the old block even when its malloc fails; `RETROGL_TNL_COMPACT`'s four scratch grows
   (on by default in every OpenGL process since 0.1.93) kept the freed pointer and its old size,
@@ -44,7 +50,7 @@ Design note, judgements and numbers: `docs/research/doom3-v5/impl-tnlreuse.md` s
   blend state sent. The state is left pending for the next draw that is drawn. The panel's DOT3
   and cube-map help no longer say a dropped draw costs no CPU work.
 - **Not changed, with numbers** (impl note 11): one chunk for big gathered `GL_TRIANGLES` draws
-  (7,612 extra pipeline runs in a DOOM 3 demo1 run of 1,184,237 gathered draws, and not exact
+  (7,612 extra pipeline runs in a DOOM 3 demo1 run of 1,182,595 gathered draws, r10 bump ON, and not exact
   for the per-run DOT3 palette), a cost model for range-path vs gather (the compaction measured
   neutral on `.124`), a small-draw floor (no fleet title sends that pattern), dropping a skipped
   draw at dispatch (skip mode ran 13.3 fps with the per-index loopback and with the compaction).

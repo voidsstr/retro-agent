@@ -1,8 +1,11 @@
 # impl-tnlreuse — transformed-vertex reuse across passes (`RETROGL_TNL_REUSE`, ICD 0.1.94, clean-room lane)
 
 Implementation note for research r07 T4a (and the T4b estimate), r14 and r07 section 8.
-Fork `voidsstr/retro3dfx-gl`, branch `retro3dfx-094-reuse` (on fork master `975be02` = ICD 0.1.93).
-**Not yet run on hardware.** Default OFF; `RETROGL_TNL_REUSE=1` opts in.
+Fork `voidsstr/retro3dfx-gl`, branch `retro3dfx-094-reuse` (written on fork master `975be02` =
+ICD 0.1.93; rebased onto `26d6ee5` = 0.1.93 r10, section 10).
+**Measured on `.124` (2026-12-16, build `79ebc029`): no measurable gain** - DOOM 3 11.1 fps off
+against 11.0-11.1 on at 640x480, 9.4 against 9.4 at 1024x768 (section 12). Default OFF and it
+stays off; `RETROGL_TNL_REUSE=doom3` (only where `RETROGL_EMULATE` applies) or `=1` opts in.
 
 ## 1. What
 
@@ -24,7 +27,7 @@ sideeffects", `t_vb_vertex.c`), but only under `glLockArraysEXT`, which DOOM 3 n
 
 | piece | file | what it does |
 |---|---|---|
-| the decisions | `tnl/t_reuse.h` (new, pure C) | the switch parser; `tnlr_nokey` (may a draw be keyed); the key and `tnlr_key_source`/`tnlr_key_transform` (bits via `memcpy`); `tnlr_key_equal` (`memcmp` + the gathered list); `tnlr_hit`/`tnlr_record` (the one-entry store protocol); `tnlr_gen_next`; `tnlr_stat_hash` |
+| the decisions | `tnl/t_reuse.h` (new, pure C) | the switch parser; `tnlr_nokey` (may a draw be keyed); the key and `tnlr_key_source`/`tnlr_key_transform` (bits via `memcpy`); `tnlr_key_equal` (`memcmp` + the gathered list); `tnlr_hit`/`tnlr_record` (the one-entry store protocol); `tnlr_stat_hash`. The data generation's `retro_gen_next` is in `main/retrogen.h` since the review fixes (section 10.1: core Mesa includes nothing from `tnl/`) |
 | arm | `tnl/t_array_api.c` `tnlr_arm` | right before `RunPipeline`, an array draw builds its key into `TNLcontext.reuse` and arms it; disarmed right after. Called from `_tnl_draw_range_elements` (unlocked branch only) and the `glDrawArrays` chunk loop; both behind `if (tnl_reuse_mode > 0)` |
 | hit / replay | `tnl/t_vb_vertex.c` `run_vertex_stage` | first thing in the compute branch: armed and the key equals what the store holds -> `tnlr_replay` (the VB pointers and masks exactly as the compute leaves them, the clip codes from the copy); otherwise `tnlr_note_compute` records what the store will hold, and the compute runs unchanged |
 | data generation | `main/bufferobj.c`, `main/mtypes.h` | `gl_buffer_object.RetroGen`: a fresh value from ONE global counter at creation, `glBufferData`, `glBufferSubData`, `glMapBuffer`, `glUnmapBuffer` |
@@ -122,7 +125,7 @@ interactions keep computing positions exactly as in 0.1.93.
 | **CPU saved, per hit** | the SSE transform + x87 clip test/divide (+ user planes, + eye coordinates when used) of every vertex: ~50-60 cycles per vertex; a DOOM 3 interaction draw has tens of vertices -> ~1,000-3,500 cycles per hit, against ~200 |
 | **Card** | none: the same triangles and bytes reach Glide |
 | **Picture** | identical by construction (the same bits) |
-| **Expected** | r07 put T4a at 2-4 % of the frame; with 0.1.93's two-sided stencil and compaction already in, the repeated interaction passes are ~25 % (bump off) to ~40 % (bump on) of the transformed vertices, and transform + clip test were 6.9 % of the frame -> **+1.5-3 % fps** (bump ON 11.3 -> ~11.5-11.6 at 640x480). Close to a single run's resolution: the counters prove it works, an A-B-A judges the gain |
+| **Expected** | r07 put T4a at 2-4 % of the frame; with 0.1.93's two-sided stencil and compaction already in, the repeated interaction passes are ~25 % (bump off) to ~40 % (bump on) of the transformed vertices, and transform + clip test were 6.9 % of the frame -> **+1.5-3 % fps** (bump ON 11.3 -> ~11.5-11.6 at 640x480). Close to a single run's resolution: the counters prove it works, an A-B-A judges the gain. **Measured: no gain** (section 12) |
 | **Other games** | Quake II (immediate mode) and Quake III (locked arrays) are never keyed; a game drawing from client memory is counted "not keyed" and pays one test per draw |
 
 ## 6. Risks
@@ -155,6 +158,9 @@ interactions keep computing positions exactly as in 0.1.93.
   starts the next `caps:` line.
 
 ## 8. Hardware test plan (`.124`, run by the lead)
+
+*Run on 2026-12-16 with build `79ebc029` (cells 1-2 below, without the captures): no gain -
+section 12. What is left to run is section 10.4, as revised there.*
 
 Box and method as round 5 of `vcr-kmd/evidence/perf_1215/doom3_093/`: V5 6000, 4 chips no AA
 (cfg 5), 32-bit, vsync off, our whole stack (vcr-kmd, h5 Glide `0fa2da0a`, this ICD as the
@@ -243,7 +249,7 @@ the fork's files.
 | 3 | 32-bit process-global counters (wrap in a long session; a `vid_restart`'s totals included the first context) | `TNLcontext reuse_n`, 64-bit, per context; the recent-key table per vertex stage; printed by `tnlr_u64_dec` (Windows 98 / XP msvcrt has no `%llu`); a `[COUNTS DISAGREE]` flag if reused + transformed ever exceeds keyed |
 | 4 | `1` keys in every process: left in `HKCU\Environment` it changes every later GL benchmark | a third value, `doom3`: on only inside `RETROGL_EMULATE`'s scope (`tnlr_active(mode, fxem_scope)`, read after the scope); the logs name the value and say "on (this process is in RETROGL_EMULATE's scope)" or "off (... not in ...)". `1` still means every process; `0` stays the default |
 | 5 | window coordinates are not reused | unchanged, as section 4 argues (about 0.2 % of the frame, a second emit routine) |
-| 6 | housekeeping | the generation moved to `main/retrogen.h` (core Mesa includes nothing from `tnl/`; a test checks every `main/*.[ch]`); CHANGELOG 0.1.94 and README section 15.2; the findings entry is on a `retro-3dfx` branch for the lead (not master) |
+| 6 | housekeeping | the generation moved to `main/retrogen.h` (core Mesa includes nothing from `tnl/`; a test checks every `main/*.[ch]`); CHANGELOG 0.1.94 and README section 15.2; the findings entry is on `retro-3dfx` branch `findings-icd094-reuse` (`7b5aa6e`, pushed; for the lead to land - an earlier version of this row said a branch existed when none had been pushed) |
 
 ### 10.2 The audit's "reuse" group (`audit_reuse.json`)
 
@@ -315,6 +321,9 @@ one fails `test_icd_compact_real_mesa.py` and/or `test_icd_audit_reuse_source.py
 
 ### 10.4 Hardware test plan, revised (supersedes the build named in section 8)
 
+*Written before the A/B of section 12; section 12.3 is the plan now - it keeps the skip-reorder
+pair below as its first item and drops the reuse A/B, which has been run.*
+
 Stage `opengl32_retail_v0.1.94_tnlreuse_dfce8fe3.dll` as `system32\retroicd.dll`. Everything in
 section 8 stands, with these changes:
 
@@ -329,8 +338,9 @@ section 8 stands, with these changes:
   map downloaded or stamped for a dropped draw), the same `doom3 totals` (`dropped by
   RETROGL_DOT3=skip` about 917,000), and the same captures. A difference in the picture after a
   dropped pass would mean a state the drop left pending was never set up - report the frame.
-- `tnl compact totals` now prints `%.0f` numbers; they should match round 5's to within the
-  demo's run-to-run drift (about 206 M indices in a 640x480 run).
+- `tnl compact totals` now prints `%.0f` numbers; they should match the earlier runs' (the
+  `shots/*_retrogl.log` of `perf_1215/doom3_093/`) to within the demo's run-to-run drift (about
+  206 M indices in a 640x480 run).
 
 ## 11. The performance findings not changed, with their numbers
 
@@ -339,9 +349,11 @@ was exact and plainly cheaper it went in (section 10.2: the inline gather copy, 
 the unit setup). The rest, with what decided each:
 
 1. **One chunk for a gathered `GL_TRIANGLES` draw whose vertices fit** (the 3000-index step).
-   - *Frequency on DOOM 3:* r10's bump-ON demo1 log (`perf_1215/doom3_093/shots/r10_bump_retrogl.log`)
-     counts 1,184,237 gathered draws in 1,191,849 chunks: 7,612 extra pipeline runs in a run of
-     2,148 frames, 3.5 a frame (0.64 % of gathered draws).
+   - *Frequency on DOOM 3:* r10's bump-ON demo1 log (`perf_1215/doom3_093/shots/r10_bump_retrogl.log`,
+     two runs) counts 1,182,595 gathered draws in 1,190,207 chunks and 1,183,911 in 1,191,539: 7,612
+     and 7,628 extra pipeline runs in a run of 2,148 frames, 3.5 a frame (0.64 % of gathered draws;
+     the build-r5 capture log `r5_bump_retrogl.log` gives the same 7,612: 1,184,237 in 1,191,849 -
+     an earlier version of this note put those numbers under the r10 log's name).
    - *Cost:* at r07's ~0.9 us of per-run overhead (pipeline and array binding 1.6 ms + render
      dispatch 0.6 ms over ~2,500 runs a frame), about 3 us a frame - 0.004 % of an 86 ms frame.
      The vertices shared across a chunk boundary are transformed twice; at ~100 per boundary
@@ -353,8 +365,9 @@ the unit setup). The rest, with what decided each:
      microseconds a frame do not justify a picture change nobody has looked at on the card.
 2. **A cost model instead of the 1.25 density test** (Mesa's range path drew some 1.25-2 density
    draws more cheaply than the gather).
-   - *On the card:* the compaction as a whole measured neutral in DOOM 3 (round 5, r8: bump
-     skipped 13.3 fps with it and 13.3 with `RETROGL_TNL_COMPACT=0`; bump ON 12.1 and 12.0), so
+   - *On the card:* the compaction as a whole measured neutral in DOOM 3 (round 2, build r4
+     `1f7cf2aa`, one boot: bump skipped 13.3 fps with it and 13.3 with `RETROGL_TNL_COMPACT=0`;
+     bump ON 12.1 and 12.0 - an earlier version of this note said round 5, which had no such pair), so
      the draws it slows are at most balanced by those it speeds, within one run's resolution.
    - *What moved:* the auditor put the break-even near 2 (r07's own estimate was ~1.3) because
      of the out-of-line copy call per vertex per array; that call is gone (section 10.2), which
@@ -380,10 +393,109 @@ the unit setup). The rest, with what decided each:
 4. **Dropping a skipped draw at dispatch** (before the index scan, the compaction and the array
    binding; the setup part is fixed, section 10.2).
    - *On the card:* DOOM 3 with `RETROGL_DOT3=skip` drops 917,476 draws a run (26 % of
-     3,541,536 `glDrawElements`). Round 5 ran that mode at 13.3 fps with the dropped draws
-     compacted AND at 13.3 with them taken through the per-index loopback (`RETROGL_TNL_COMPACT=0`),
+     3,541,536 `glDrawElements`; the build-r5 capture log `r5_skip_retrogl.log`). Round 2 (build r4,
+     one boot) ran that mode at 13.3 fps with the dropped draws compacted AND at 13.3 with them
+     taken through the per-index loopback (`RETROGL_TNL_COMPACT=0`),
      the dearer path - a large change in what a dropped draw costs before the drop moved nothing
      the timedemo can see (about 0.1 fps, 0.75 %).
    - *Why not changed:* it needs a new driver hook in tnl's three draw entry points that runs
      the classification before the index scan; for less than the measurement's resolution it is
      not worth that coupling. The revised hardware plan (10.4) measures the setup part.
+
+## 12. Measured on `.124`: no gain (2026-12-16) - what is left, two branches, and landing them
+
+### 12.1 The A/B (run by the lead; `vcr-kmd/evidence/perf_1216/tnlreuse/`)
+
+Build `79ebc029` (the switch as first written: fork `573ce02` on 0.1.93 r8, before the review and
+audit fixes - none of which changes what a reused draw receives; the Wine runs of section 10.3 show
+the same stream). `.124`, 4 chips no AA (cfg 5), 32-bit, one clean boot, `RETROGL_TNL_REUSE=1`:
+
+| cell | reuse off | reuse on |
+|---|---|---|
+| DOOM 3 1.3 stock exe, bump ON (`image_useNormalCompression 1`), 640x480, A-B-A-B | 11.1 / 11.1 | 11.0 / 11.1 |
+| DOOM 3, 1024x768 | 9.4 | 9.4 |
+| Quake III timedemo 1024x768x32 (locked arrays: never keyed) | 121.4 | 121.8 |
+
+- **No gain at either resolution**; the A-B-A-B spread is 0.1 fps. Section 5's estimate was +1.5-3 %
+  (0.17-0.33 fps at 11.1) - twice to three times that spread - so a gain of that size would most
+  likely have shown.
+- **What the run does not say:** it did not keep `C:\retrogl.log`, so the `tnl reuse totals` line -
+  how many draws were keyed and reused on the card - is unrecorded. "No gain" fits two readings:
+  the draws were reused (as under Wine) and the transform they skip is not where this Athlon XP's
+  DOOM 3 frame goes (the compaction, which also removes vertex work, measured neutral too, round 2
+  of `perf_1215/doom3_093/`), or DOOM 3's real draws missed. Only a totals line from the card can
+  tell them apart (12.3, item 2). The matched-frame captures were not taken (the work was paused).
+- **So the switch stays OFF by default** (as it always was); nothing in the release depends on it.
+
+### 12.2 Two fork branches - the audit fixes do not depend on the switch
+
+The 0.1.93 audit's "reuse" group (section 10.2) is on the DEFAULT path of every OpenGL process - the
+MAJOR finding is a use-after-free in `RETROGL_TNL_COMPACT`, which is on by default - so those fixes
+must land whatever is decided about reuse. They now exist twice:
+
+| branch | head | what | build (stamped 0.1.94) |
+|---|---|---|---|
+| `retro3dfx-094-reuse` | `6caafb4` | `RETROGL_TNL_REUSE` (default off) + its review fixes + the audit fixes | `dfce8fe3` |
+| `retro3dfx-094-compactfix` | `56d102b` | the audit fixes alone, on 0.1.93 r10 (`26d6ee5`) | `b7ee55df` |
+
+- `56d102b` is `6caafb4` cherry-picked onto r10 with one conflict (`tnlc_draw`'s call in the rebase
+  branch, resolved to r10's signature); **its +/- lines are byte-identical to `6caafb4`'s**.
+- `b7ee55df`: imports and exports identical to r10's (no `memcmp`), no SSE2, the same compiler
+  warnings. Under Wine (`vcr-kmd/evidence/tnlreuse_1216/wine_compactfix_b7ee55df/`) all 122 STEP
+  lines agree, i.e. **the same vertex stream as the r10 release** on the Voodoo3 steps, on DOOM 3's
+  paths and with `RETROGL_DOT3=skip`; the runner's verdict says FAILED only on the `tnl reuse` log
+  lines a build without the switch cannot write.
+- The retro-agent tests run on either branch: `test_icd_compact_real_mesa.py` reads from the region
+  how many arguments its draws pass (8 with the reuse key, 5 without) and widens the 5 with a shim
+  (`test_the_draw_arity_follows_the_tree`); on the compactfix tree the harness passes all 41, the
+  audit source checks pass, and the reuse checks skip loudly (no `tnl/t_reuse.h`).
+- `dfce8fe3` was also rebuilt from `6caafb4` after the retro-agent rebase: 6 bytes differ (the two
+  link time stamps and the PE checksum), the code is the same.
+
+The choice is the lead's: land `retro3dfx-094-compactfix` if the switch is dropped, or
+`retro3dfx-094-reuse` to keep it as an opt-in experiment (its off path is r10's stream under Wine;
+what it costs switched off is a few flag tests per draw - `tnl_reuse_mode` around each pipeline
+run, `reuse.have` in the vertex stage - and one 64-bit increment per buffer-object write).
+
+### 12.3 Hardware plan, what is left (supersedes 8 and 10.4)
+
+Box and method as before (`.124`, cfg 5, 32-bit, our whole stack, stock `DOOM3.exe` 1.3, `timedemo
+demo1 usecache`, one clean `safe-reboot.py` boot, every cell in it).
+
+1. **The audit fixes** - whichever branch lands, reuse UNSET; that build against r10 (`def82204`)
+   in the same boot:
+   - `RETROGL_DOT3=skip`, 640x480: the same fps or slightly higher (a dropped draw no longer
+     downloads or stamps its normal map), the same `doom3 totals` (about 917,000 `dropped by
+     RETROGL_DOT3=skip`), the same captures (`d3shots_093.py`, frames 300/900/1500, by eye). A
+     difference after a dropped pass would be state the drop left pending that was never set up:
+     report the frame.
+   - bump ON (`image_useNormalCompression 1`), 640x480: the same fps (r10: 11.6) and captures.
+   - `tnl compact totals` in `%.0f` numbers matching the earlier logs to drift (~206 M indices).
+   - Quake II demo1 and Quake III four, 1024x768x32: neutral (immediate mode and locked arrays
+     never reach the compaction).
+   - The use-after-free fix needs a failed allocation and cannot be shown on the card: the harness
+     (`test_icd_compact_real_mesa.py`) is its proof.
+2. **Only if the switch is kept** (branch `retro3dfx-094-reuse`): one DOOM 3 run with
+   `RETROGL_TNL_REUSE=doom3`, keeping `C:\retrogl.log` (`split_retrogl.py`): the `tnl reuse totals`
+   line says whether DOOM 3's draws were reused on the card (H > 0, V in the tens of millions, no
+   `[COUNTS DISAGREE]`). Leave the value set for a Quake III run: its log must say `off (this
+   process is not in RETROGL_EMULATE's scope)`. No new fps A/B is needed.
+
+### 12.4 Landing with the other 0.1.94 tracks (overlaps found by reading their branches)
+
+- **Palette track** (`retro3dfx-094-palette` `c1395e9`) fixes two of the same things: the
+  `fxd3PaletteForDraw` realloc (`fxd3pal.h` `fxd3p_col_grow`, a new block before the old one is
+  freed) and the `caps:` line cut at 1 KB (`fxapi.c`). Both hunks conflict textually with this
+  branch; **keep the palette track's version of each** (the same fix). This branch's
+  `test_the_dot3_per_vertex_array_keeps_no_freed_pointer` accepts that version (no `_mesa_realloc`
+  left in `fxd3PaletteForDraw`) and still fails r10's; `test_every_capability_marker_reaches_the_log`
+  checks the loop's shape, which both versions have.
+- **Cube track** (`retro3dfx-094-cube` `6639574`) edits the same `FXD3S_SKIP` block of
+  `fxRunPipeline`, which this branch moved before `fxSetupFXUnits`: keep the block where this branch
+  put it and carry the cube track's two new `d3why` counters (`FXD3_WHY_CF_NOTREADY`,
+  `FXD3_WHY_CF_SOFT`) into it. The cube track's own `FXD3S_CUBE && !cfRasterOK` drop must STAY
+  after `fxDDChooseRenderState` (it reads `cfRasterOK`, which that function sets).
+  `test_icd_doom3_source.py`: take this branch's `test_a_dropped_draw_never_reaches_tnl` (the
+  cube worktree still has master's "state must be consumed first" line, which fails once the skip
+  moves).
+- **Glide tracks**: no overlap (ICD only).

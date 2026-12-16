@@ -82,7 +82,17 @@ def test_no_scratch_grow_keeps_a_pointer_across_a_failed_mesa_realloc():
 
 
 def test_the_dot3_per_vertex_array_keeps_no_freed_pointer():
+    """This branch's fix keeps the _mesa_realloc call and stores what it returns
+    (a NULL drops the freed block). The palette track (retro3dfx-094-palette)
+    fixes the same finding by moving the grow out of fxd3PaletteForDraw
+    (fxd3pal.h fxd3p_col_grow: a new block before the old one is freed - its
+    own tests cover it); merged with that track, fxd3PaletteForDraw calls no
+    _mesa_realloc at all, which keeps no freed pointer either. Any
+    _mesa_realloc left in it must have this branch's shape."""
     pal = _code(_func_body(_read("drivers/glide/fxsetup.c"), "fxd3PaletteForDraw"))
+    if "_mesa_realloc(" not in pal:
+        assert "fxd3_col_data" in pal, "the per-vertex array is still fxd3PaletteForDraw's"
+        return
     i = pal.index("_mesa_realloc(fxd3_col_data")
     after = pal[i:i + 600]
     assert re.search(r"fxd3_col_data\s*=\s*q;\s*fxd3_col_size\s*=\s*q\s*\?\s*want\s*:\s*0;", after), \

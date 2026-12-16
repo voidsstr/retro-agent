@@ -1,0 +1,142 @@
+tnlreuse_wine: ICD md5 b7ee55df738dde2768a937d38112acd6
+reference ICD md5 def82204339fee3dfdb57d4a4a40c526
+  v3off ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.94] | Mesa Glide v0.62 Voodoo3 (tm) | RETROGL_TNL_REUSE=(unset) | plain
+  v3on  ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.94] | Mesa Glide v0.62 Voodoo3 (tm) | RETROGL_TNL_REUSE=1 | plain
+  v3d3  ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.94] | Mesa Glide v0.62 Voodoo3 (tm) | RETROGL_TNL_REUSE=doom3 | plain
+  d3off ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.94] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_TNL_REUSE=(unset) | --doom3
+  d3on  ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.94] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_TNL_REUSE=doom3 | --doom3
+  d3skip ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.94] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_TNL_REUSE=(unset) | --doom3
+  rv3off ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.93] | Mesa Glide v0.62 Voodoo3 (tm) | RETROGL_TNL_REUSE=(unset) | plain
+  rd3off ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.93] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_TNL_REUSE=(unset) | --doom3
+  rd3skip ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.93] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_TNL_REUSE=(unset) | --doom3
+-- the Voodoo3 runs: v3off vs v3on, v3d3
+ok   STEP 01 fill                   hash=41e920b5b9b9eb78 verts=2607 calls=144
+ok   STEP 02 3 passes gathered      hash=b2f36acaff07d514 verts=3714 calls=213
+ok   STEP 03 3 passes rebased       hash=103af8b41c92b37b verts=4911 calls=240
+ok   STEP 04 2 passes range         hash=99259baeca8e7bb7 verts=9815 calls=500
+ok   STEP 05 matrix between         hash=a2532f69240403a6 verts=10850 calls=577
+ok   STEP 06 subdata between        hash=35679cababd6545b verts=11887 calls=655
+ok   STEP 07 bufferdata between     hash=47838c51f9e3c677 verts=12571 calls=711
+ok   STEP 08 client memory          hash=dcecbfea7b794b17 verts=13323 calls=733
+ok   STEP 09 drawarrays             hash=b49a45de96d53b87 verts=13643 calls=837
+ok   STEP 10 drawrangeelements      hash=9932acb166e82d7f verts=18049 calls=1059
+ok   STEP 11 clip plane             hash=1383648ea0084be1 verts=19018 calls=1166
+ok   STEP 12 depth range            hash=10e7260a94d7fb63 verts=19927 calls=1247
+ok   STEP 13 locked arrays          hash=f0465b8c0c0ebaeb verts=24141 calls=1457
+ok   STEP 14 immediate between      hash=0142188094d7574b verts=24736 calls=1508
+ok   STEP 15 all clipped            hash=0142188094d7574b verts=24736 calls=1508
+ok   STEP 16 w=0 volume clipped     hash=de0df8c643379f7f verts=24998 calls=1572
+ok   STEP 17 ushort indices         hash=e0a3f1a4bc3c1f63 verts=25578 calls=1630
+ok   STEP 18 lighting eye coords    hash=793f1e29ed36baa3 verts=26130 calls=1680
+ok   STEP 19 mapped write between   hash=ac2a2656d51f2698 verts=26952 calls=1761
+ok   STEP 20 a b a                  hash=f1b8e7a290fc6faa verts=27800 calls=1821
+ok   STEP 21 two clip planes        hash=f0796cff4afc23ca verts=28034 calls=1859
+ok   STEP 22 clipper-changed code   hash=4011038903466b92 verts=28046 calls=1863
+-- the DOOM 3 runs (Napalm, RETROGL_EMULATE=all, --doom3): d3off vs d3on
+ok   STEP 01 fill                   hash=62f075740722338d verts=2607 calls=144
+ok   STEP 02 3 passes gathered      hash=3c0449890461d7bb verts=3714 calls=213
+ok   STEP 03 3 passes rebased       hash=a2de0ffac5d5e9d1 verts=4911 calls=240
+ok   STEP 04 2 passes range         hash=e9dca351aa1b6e95 verts=9815 calls=500
+ok   STEP 05 matrix between         hash=358a7e8e908d7596 verts=10850 calls=577
+ok   STEP 06 subdata between        hash=1ec251feb3ae4dd7 verts=11887 calls=655
+ok   STEP 07 bufferdata between     hash=8b79dc5605b07837 verts=12571 calls=711
+ok   STEP 08 client memory          hash=c45bc1037d6d8eff verts=13323 calls=733
+ok   STEP 09 drawarrays             hash=a6fe8403d9a00043 verts=13643 calls=837
+ok   STEP 10 drawrangeelements      hash=5f305c677a062beb verts=18049 calls=1059
+ok   STEP 11 clip plane             hash=993275df4d6d07f5 verts=19018 calls=1166
+ok   STEP 12 depth range            hash=ea2fba440262d584 verts=19927 calls=1247
+ok   STEP 13 locked arrays          hash=d4378ea88604f7d4 verts=24141 calls=1457
+ok   STEP 14 immediate between      hash=01fbd2dfd4a195d6 verts=24736 calls=1508
+ok   STEP 15 all clipped            hash=01fbd2dfd4a195d6 verts=24736 calls=1508
+ok   STEP 16 w=0 volume clipped     hash=c2fe65b598a6619a verts=24998 calls=1572
+ok   STEP 17 ushort indices         hash=ad9a49d4d0aeffea verts=25578 calls=1630
+ok   STEP 18 lighting eye coords    hash=fd26d014fa34bae2 verts=26130 calls=1680
+ok   STEP 19 mapped write between   hash=4e145157583b0267 verts=26952 calls=1761
+ok   STEP 20 a b a                  hash=df39096227c7fcf1 verts=27800 calls=1821
+ok   STEP 21 two clip planes        hash=dd8a88785503f651 verts=28034 calls=1859
+ok   STEP 22 clipper-changed code   hash=902a6d4c611af225 verts=28046 calls=1863
+ok   STEP 23 dot3 vertex reused     hash=31ddd3e6f53840f1 verts=28808 calls=1941
+ok   STEP 24 dot3 palette reused    hash=400d4e3f9aac63bf verts=29690 calls=1971
+ok   STEP 25 cube skip between      hash=6c6262dec664234f verts=30174 calls=2015
+ok   STEP 26 two-sided stencil      hash=df73b847bbf9d75f verts=30634 calls=2131
+-- this build vs the reference, Voodoo3, reuse unset: v3off vs rv3off
+ok   STEP 01 fill                   hash=41e920b5b9b9eb78 verts=2607 calls=144
+ok   STEP 02 3 passes gathered      hash=b2f36acaff07d514 verts=3714 calls=213
+ok   STEP 03 3 passes rebased       hash=103af8b41c92b37b verts=4911 calls=240
+ok   STEP 04 2 passes range         hash=99259baeca8e7bb7 verts=9815 calls=500
+ok   STEP 05 matrix between         hash=a2532f69240403a6 verts=10850 calls=577
+ok   STEP 06 subdata between        hash=35679cababd6545b verts=11887 calls=655
+ok   STEP 07 bufferdata between     hash=47838c51f9e3c677 verts=12571 calls=711
+ok   STEP 08 client memory          hash=dcecbfea7b794b17 verts=13323 calls=733
+ok   STEP 09 drawarrays             hash=b49a45de96d53b87 verts=13643 calls=837
+ok   STEP 10 drawrangeelements      hash=9932acb166e82d7f verts=18049 calls=1059
+ok   STEP 11 clip plane             hash=1383648ea0084be1 verts=19018 calls=1166
+ok   STEP 12 depth range            hash=10e7260a94d7fb63 verts=19927 calls=1247
+ok   STEP 13 locked arrays          hash=f0465b8c0c0ebaeb verts=24141 calls=1457
+ok   STEP 14 immediate between      hash=0142188094d7574b verts=24736 calls=1508
+ok   STEP 15 all clipped            hash=0142188094d7574b verts=24736 calls=1508
+ok   STEP 16 w=0 volume clipped     hash=de0df8c643379f7f verts=24998 calls=1572
+ok   STEP 17 ushort indices         hash=e0a3f1a4bc3c1f63 verts=25578 calls=1630
+ok   STEP 18 lighting eye coords    hash=793f1e29ed36baa3 verts=26130 calls=1680
+ok   STEP 19 mapped write between   hash=ac2a2656d51f2698 verts=26952 calls=1761
+ok   STEP 20 a b a                  hash=f1b8e7a290fc6faa verts=27800 calls=1821
+ok   STEP 21 two clip planes        hash=f0796cff4afc23ca verts=28034 calls=1859
+ok   STEP 22 clipper-changed code   hash=4011038903466b92 verts=28046 calls=1863
+-- this build vs the reference, DOOM 3 paths, reuse unset: d3off vs rd3off
+ok   STEP 01 fill                   hash=62f075740722338d verts=2607 calls=144
+ok   STEP 02 3 passes gathered      hash=3c0449890461d7bb verts=3714 calls=213
+ok   STEP 03 3 passes rebased       hash=a2de0ffac5d5e9d1 verts=4911 calls=240
+ok   STEP 04 2 passes range         hash=e9dca351aa1b6e95 verts=9815 calls=500
+ok   STEP 05 matrix between         hash=358a7e8e908d7596 verts=10850 calls=577
+ok   STEP 06 subdata between        hash=1ec251feb3ae4dd7 verts=11887 calls=655
+ok   STEP 07 bufferdata between     hash=8b79dc5605b07837 verts=12571 calls=711
+ok   STEP 08 client memory          hash=c45bc1037d6d8eff verts=13323 calls=733
+ok   STEP 09 drawarrays             hash=a6fe8403d9a00043 verts=13643 calls=837
+ok   STEP 10 drawrangeelements      hash=5f305c677a062beb verts=18049 calls=1059
+ok   STEP 11 clip plane             hash=993275df4d6d07f5 verts=19018 calls=1166
+ok   STEP 12 depth range            hash=ea2fba440262d584 verts=19927 calls=1247
+ok   STEP 13 locked arrays          hash=d4378ea88604f7d4 verts=24141 calls=1457
+ok   STEP 14 immediate between      hash=01fbd2dfd4a195d6 verts=24736 calls=1508
+ok   STEP 15 all clipped            hash=01fbd2dfd4a195d6 verts=24736 calls=1508
+ok   STEP 16 w=0 volume clipped     hash=c2fe65b598a6619a verts=24998 calls=1572
+ok   STEP 17 ushort indices         hash=ad9a49d4d0aeffea verts=25578 calls=1630
+ok   STEP 18 lighting eye coords    hash=fd26d014fa34bae2 verts=26130 calls=1680
+ok   STEP 19 mapped write between   hash=4e145157583b0267 verts=26952 calls=1761
+ok   STEP 20 a b a                  hash=df39096227c7fcf1 verts=27800 calls=1821
+ok   STEP 21 two clip planes        hash=dd8a88785503f651 verts=28034 calls=1859
+ok   STEP 22 clipper-changed code   hash=902a6d4c611af225 verts=28046 calls=1863
+ok   STEP 23 dot3 vertex reused     hash=31ddd3e6f53840f1 verts=28808 calls=1941
+ok   STEP 24 dot3 palette reused    hash=400d4e3f9aac63bf verts=29690 calls=1971
+ok   STEP 25 cube skip between      hash=6c6262dec664234f verts=30174 calls=2015
+ok   STEP 26 two-sided stencil      hash=df73b847bbf9d75f verts=30634 calls=2131
+-- this build vs the reference, RETROGL_DOT3=skip (passes drawn after dropped ones): d3skip vs rd3skip
+ok   STEP 01 fill                   hash=62f075740722338d verts=2607 calls=144
+ok   STEP 02 3 passes gathered      hash=3c0449890461d7bb verts=3714 calls=213
+ok   STEP 03 3 passes rebased       hash=a2de0ffac5d5e9d1 verts=4911 calls=240
+ok   STEP 04 2 passes range         hash=e9dca351aa1b6e95 verts=9815 calls=500
+ok   STEP 05 matrix between         hash=358a7e8e908d7596 verts=10850 calls=577
+ok   STEP 06 subdata between        hash=1ec251feb3ae4dd7 verts=11887 calls=655
+ok   STEP 07 bufferdata between     hash=8b79dc5605b07837 verts=12571 calls=711
+ok   STEP 08 client memory          hash=c45bc1037d6d8eff verts=13323 calls=733
+ok   STEP 09 drawarrays             hash=a6fe8403d9a00043 verts=13643 calls=837
+ok   STEP 10 drawrangeelements      hash=5f305c677a062beb verts=18049 calls=1059
+ok   STEP 11 clip plane             hash=993275df4d6d07f5 verts=19018 calls=1166
+ok   STEP 12 depth range            hash=ea2fba440262d584 verts=19927 calls=1247
+ok   STEP 13 locked arrays          hash=d4378ea88604f7d4 verts=24141 calls=1457
+ok   STEP 14 immediate between      hash=01fbd2dfd4a195d6 verts=24736 calls=1508
+ok   STEP 15 all clipped            hash=01fbd2dfd4a195d6 verts=24736 calls=1508
+ok   STEP 16 w=0 volume clipped     hash=c2fe65b598a6619a verts=24998 calls=1572
+ok   STEP 17 ushort indices         hash=ad9a49d4d0aeffea verts=25578 calls=1630
+ok   STEP 18 lighting eye coords    hash=fd26d014fa34bae2 verts=26130 calls=1680
+ok   STEP 19 mapped write between   hash=4e145157583b0267 verts=26952 calls=1761
+ok   STEP 20 a b a                  hash=df39096227c7fcf1 verts=27800 calls=1821
+ok   STEP 21 two clip planes        hash=dd8a88785503f651 verts=28034 calls=1859
+ok   STEP 22 clipper-changed code   hash=902a6d4c611af225 verts=28046 calls=1863
+ok   STEP 23 dot3 vertex reused     hash=c3b1e5a5800cbcbd verts=28554 calls=1915
+ok   STEP 24 dot3 palette reused    hash=14b73b85dc71029d verts=29142 calls=1935
+ok   STEP 25 cube skip between      hash=a2a1c87303bb1135 verts=29626 calls=1979
+ok   STEP 26 two-sided stencil      hash=acaf4bed07607445 verts=30086 calls=2095
+d3off doom3 totals: dot3_palette=2, palettes=2, kept=0, skip=0, nopal=0, vertex_only=1, cube_faces=6, cube_dropped=1, s2_walked=2, s2_soft=0
+d3on doom3 totals: dot3_palette=2, palettes=2, kept=0, skip=0, nopal=0, vertex_only=1, cube_faces=6, cube_dropped=1, s2_walked=2, s2_soft=0
+d3skip doom3 totals: dot3_palette=0, palettes=0, kept=0, skip=2, nopal=0, vertex_only=0, cube_faces=6, cube_dropped=1, s2_walked=2, s2_soft=0
+tnlreuse_wine: FAILED: v3on: no 'tnl reuse totals' line in C:\retrogl.log; d3on: no 'tnl reuse totals' line in C:\retrogl.log; v3off: the creation line is not 'tnl reuse: RETROGL_TNL_REUSE=0 - off: every draw'; v3on: the creation line is not 'tnl reuse: RETROGL_TNL_REUSE=1 - on in every process: a draw'; v3d3: the creation line is not "tnl reuse: RETROGL_TNL_REUSE=doom3 - off (this process is not in RETROGL_EMULATE's scope): every draw"; d3off: the creation line is not 'tnl reuse: RETROGL_TNL_REUSE=0 - off: every draw'; d3on: the creation line is not "tnl reuse: RETROGL_TNL_REUSE=doom3 - on (this process is in RETROGL_EMULATE's scope): a draw"

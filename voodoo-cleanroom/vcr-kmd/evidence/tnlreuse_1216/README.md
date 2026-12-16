@@ -2,9 +2,29 @@
 
 Off-box evidence for transformed-vertex reuse across passes (clean-room lane; fork
 `retro3dfx-094-reuse` `573ce02`; design: `voodoo-cleanroom/docs/research/doom3-v5/impl-tnlreuse.md`).
-**No hardware was involved** - nothing here says anything about speed or the V5 6000.
+**No hardware was involved** - nothing here says anything about speed or the V5 6000. The
+hardware A/B of the switch (build `79ebc029`, no measurable gain) is `../perf_1216/tnlreuse/`.
 
-## The current build: `dfce8fe3` (review fixes + the 0.1.93 audit's "reuse" group, on 0.1.93 r10)
+## The audit fixes WITHOUT the switch: `b7ee55df` (fork `retro3dfx-094-compactfix`, 2026-12-16)
+
+The A/B found no gain, so the release may drop `RETROGL_TNL_REUSE`. The 0.1.93 audit's "reuse"
+group fixes are on the default path of every OpenGL process (the MAJOR one: a failed scratch grow
+left a freed block in use) and must land either way, so they were also put on their own branch:
+`retro3dfx-094-compactfix` `56d102b` = 0.1.93 r10 (`26d6ee5`) + exactly the changed lines of
+`6caafb4` (checked: the +/- lines of the two commits are byte-identical).
+
+`opengl32_retail_v0.1.94_compactfix_b7ee55df.dll` - md5 `b7ee55df738dde2768a937d38112acd6`,
+2,827,695 bytes, built with `build-mesafx-retail.sh`'s flags (stamped 0.1.94). Imports and exports
+identical to r10's (`def82204`; no `memcmp`); no SSE2 instruction; the same compiler warnings as
+the r10 and reuse builds.
+
+**The check (`wine_compactfix_b7ee55df/results.txt`):** the same nine runs with r10 as the
+reference. **All 122 STEP lines agree**: the stream with reuse unset equals r10's on the Voodoo3
+(22 steps), on DOOM 3's paths (26) and with `RETROGL_DOT3=skip` (26, the passes drawn after the
+dropped ones); DOOM 3's paths were taken (2 DOT3 palette draws, 1 per-vertex, 1 cube dropped, 2
+two-sided stencil walks; skip: 2 DOT3 draws dropped). The runner's verdict reads FAILED only on
+the checks a build without the switch cannot pass - no `tnl reuse` creation or totals line in
+`C:\retrogl.log` - which is what this build must do.
 
 `opengl32_retail_v0.1.94_tnlreuse_dfce8fe3.dll` - md5 `dfce8fe3e907ecc2bc974be75c342080`,
 2,836,861 bytes, built from fork `retro3dfx-094-reuse` `6caafb4` (rebased onto fork master
@@ -12,6 +32,9 @@ Off-box evidence for transformed-vertex reuse across passes (clean-room lane; fo
 Imports = 0.1.93 r10's (`def82204`) + `msvcrt!memcmp`; no libgcc import; exports identical (966);
 no SSE2 instruction (the same scan sees 43,038 SSE1 scalar instructions). It adds the value
 `RETROGL_TNL_REUSE=doom3`, per-context 64-bit counters and the audit fixes (impl note 10-11).
+A rebuild from `6caafb4` after the rebase onto retro-agent master (md5 `d226c587...`, not kept)
+differs from this file in 6 bytes only: the PE header's and the export directory's link time
+stamps and the PE checksum - the code is the same.
 
 **The check, nine runs (`wine_dfce8fe3/results.txt`, exit 0):** `tools/tnlreuse_wine.sh` now runs
 the probe on the fake's Voodoo3 with reuse unset / `1` / `doom3` (out of `RETROGL_EMULATE`'s scope:
