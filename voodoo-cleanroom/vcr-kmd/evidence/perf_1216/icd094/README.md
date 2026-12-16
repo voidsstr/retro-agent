@@ -12,7 +12,8 @@ count). What it is, every switch and default, the merge, the review and the plan
 Against the release r10 (`../../perf_1215/doom3_093/opengl32_retail_v0.1.93_r10.dll`, `def82204`):
 imports + `msvcrt.dll!memcmp` (the reuse track's), exports identical (967), no SSE2 instruction, the
 build's warnings the same set. Against `be8b587e`: imports and exports identical, `.text` 4,288 bytes
-smaller (`fxRasterPrimitive` no longer inlined into the rasterizer variants).
+smaller (`fxRasterPrimitive` no longer inlined at its 80 call sites; it runs only on a raster
+primitive change).
 
 ## Off-box: `wine_679f8c11/` - the three harnesses on THIS build, each against r10
 

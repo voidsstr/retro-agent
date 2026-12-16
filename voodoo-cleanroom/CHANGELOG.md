@@ -97,8 +97,9 @@ over `43b2e84`, design note section 3b):
 **Built** `679f8c11` (`be8b587e` before the review): against r10 `def82204` the imports gain
 `msvcrt!memcmp` (the reuse track's), the exports are identical (967), no SSE2 instruction, the build's
 284 warnings the same set; against `be8b587e` imports and exports identical, `.text` 4,288 bytes
-smaller (`fxRasterPrimitive`, which now calls into `fxcube.c`, is no longer inlined into the 32
-rasterizer variants: `fxtris.o` 102,484 -> 97,708 bytes).
+smaller (`fxRasterPrimitive`, which now calls into `fxcube.c`, is no longer inlined at its 80 call
+sites - `fxRenderPrimitive` and the unfilled-polygon branches of the rasterizer templates: `fxtris.o`
+102,484 -> 97,708 bytes; it runs only when a draw's raster primitive changes).
 **Off-box, on the built DLL** (`wine_be8b587e/`; `wine_679f8c11/` for the reviewed build, with
 `auditfix_wine.sh`'s new S2+S3 check: 4 point/line runs, `be8b587e` read 8): `auditfix_wine.sh`,
 `d3pal_wine.sh` and `tnlreuse_wine.sh` all PASS against r10 - every auditfix check, `fast` = `0` at every draw with r10's

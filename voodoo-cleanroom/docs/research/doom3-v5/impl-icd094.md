@@ -201,8 +201,9 @@ relax of 16 steps becomes 4,096 - not on `.124`'s 32-bit modes; the face mode is
 98/XP exports it), exports identical (967), **0 SSE2+ instructions** (the box's Athlon XP has none).
 Against the release candidate `be8b587e` (fork `43b2e84`): imports and exports identical, 0 SSE2;
 `.text` 4,288 bytes SMALLER - `fxRasterPrimitive` now calls into `fxcube.c` and gcc no longer inlines
-it into the 32 rasterizer variants (`fxtris.o` 102,484 -> 97,708 bytes; `fxcube.o` +256, `fxsetup.o`
-+104, `fxapi.o` +144; it runs only when a draw's raster primitive changes). The build log's 284
+it at its 80 call sites (`fxRenderPrimitive` and the unfilled-polygon branches of the rasterizer
+templates; `objdump -d`): `fxtris.o` 102,484 -> 97,708 bytes, `fxcube.o` +256, `fxsetup.o` +104,
+`fxapi.o` +144; it runs only when a draw's raster primitive changes. The build log's 284
 warnings are the same set as `be8b587e`'s and r10's (81 distinct, no new one, no `-Wformat`).
 
 ## 5. How it was checked (off-box)

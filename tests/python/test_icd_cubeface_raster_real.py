@@ -21,10 +21,11 @@ fxSetupZBias and fxSetupCull verbatim, and runs
 tests/native/harness/icd_cubeface_raster_real.c: whole vertex buffers through
 Render.Start / the render tables / Render.Finish, the chip's cull mode, depth bias
 and depth function recorded at every draw. It builds the same harness over the
-integration as reviewed (fork 43b2e84: fxtris.c, fxcube.c, fxdrv.h, fxcube.h and
-fxsetup.c's two functions from that commit) and requires the defect checks to
-FAIL there - so the harness provably sees the defect - and every other check to
-pass on both.
+integration as reviewed (fork 43b2e84: every driver file it compiles, every glide header and
+fxsetup.c's functions from that commit - one self-consistent driver, so a later
+change to fxdrv.h's structures cannot make the comparison lie) and requires the
+defect checks to FAIL there - so the harness provably sees the defect - and every
+other check to pass on both.
 
 Skips loudly when no fork clone carries fxcube.c, no Glide headers are found, or
 there is no host C compiler; the 43b2e84 half skips loudly on its own when the
@@ -45,7 +46,7 @@ HARNESS = ROOT / "tests" / "native" / "harness" / "icd_cubeface_raster_real.c"
 GLIDE = "src/mesa/drivers/glide"
 # fork retro3dfx-094 as integrated, before the final review's fixes (built be8b587e)
 PRE_REVIEW = "43b2e84ea44650e14a3c54584c221da3e3ef5a91"
-CHANGED = ("fxtris.c", "fxcube.c", "fxdrv.h", "fxcube.h", "fxsetup.c")
+DRIVER_FILES = tuple(f"{s}.c" for s in recipe.DRIVER_SOURCES) + ("fxsetup.c",)
 
 # fail on 43b2e84, pass on the fixed fork
 DEFECT_CHECKS = (
@@ -92,8 +93,8 @@ def _cc_obj(cc, flags, inc, src, obj):
 
 
 def _common_objects(fork, cc, out):
-    """the Mesa core, tnl/t_vb_render.c and the driver files the review did not
-    change - built once for both runs"""
+    """the Mesa core and tnl/t_vb_render.c (no driver header in them) - built once
+    for both runs"""
     m = fork / "src/mesa"
     flags, inc = _flags_and_inc(fork, out)
     (out / "texcompress_fxt1_host.c").write_text(
@@ -103,25 +104,23 @@ def _common_objects(fork, cc, out):
         c = out / "texcompress_fxt1_host.c" if s == "texcompress_fxt1" else m / "main" / f"{s}.c"
         objs.append(_cc_obj(cc, flags, inc, c, out / f"{s}.o"))
     objs.append(_cc_obj(cc, flags, inc, m / "tnl/t_vb_render.c", out / "t_vb_render.o"))
-    for s in recipe.DRIVER_SOURCES:
-        if f"{s}.c" in CHANGED:
-            continue
-        objs.append(_cc_obj(cc, flags, inc, m / "drivers/glide" / f"{s}.c", out / f"{s}.o"))
     return objs
 
 
 def _run(fork, cc, common, out, srcdir):
-    """build fxtris.c + fxcube.c from srcdir (its own fxdrv.h/fxcube.h first on
-    the include path), the extracts from srcdir's fxsetup.c, the harness; run it"""
+    """build the driver files from srcdir (its own headers first on the include
+    path, for the harness too), the extracts from srcdir's fxsetup.c, the harness;
+    run it"""
     out.mkdir(parents=True, exist_ok=True)
     (out / "cubeface_extract.inc").write_text(recipe._extract_src(
         (srcdir / "fxsetup.c").read_text(errors="replace")))
     (out / "raster_extract.inc").write_text(_raster_extract(
         (srcdir / "fxsetup.c").read_text(errors="replace")))
     flags, inc = _flags_and_inc(fork, out)
+    inc = ["-I", str(srcdir)] + inc
     objs = list(common)
-    for s in ("fxtris", "fxcube"):
-        objs.append(_cc_obj(cc, flags, ["-I", str(srcdir)] + inc, srcdir / f"{s}.c", out / f"{s}.o"))
+    for s in recipe.DRIVER_SOURCES:
+        objs.append(_cc_obj(cc, flags, inc, srcdir / f"{s}.c", out / f"{s}.o"))
     exe = out / "cubeface_raster"
     r = subprocess.run([cc, *flags, *inc, str(HARNESS), *objs, "-o", str(exe), "-lm", "-no-pie",
                         "-Wl,--unresolved-symbols=ignore-all"], capture_output=True, text=True)
@@ -138,13 +137,17 @@ def runs(tmp_path_factory):
     pre = None
     pdir = out / "pre_src"
     pdir.mkdir()
-    shows = {n: subprocess.run(["git", "-C", str(fork), "show", f"{PRE_REVIEW}:{GLIDE}/{n}"],
-                               capture_output=True) for n in CHANGED}
-    if all(s.returncode == 0 for s in shows.values()):
-        for n, s in shows.items():
-            (pdir / n).write_bytes(s.stdout)
-        assert b"fxcfLeaveTriangles" not in shows["fxtris.c"].stdout, "43b2e84 is BEFORE the fix"
-        pre = _run(fork, cc, common, out / "pre", pdir)
+    ls = subprocess.run(["git", "-C", str(fork), "ls-tree", "--name-only", f"{PRE_REVIEW}:{GLIDE}"],
+                        capture_output=True, text=True)
+    if ls.returncode == 0:
+        names = [n for n in ls.stdout.split() if n.endswith(".h")] + list(DRIVER_FILES)
+        shows = {n: subprocess.run(["git", "-C", str(fork), "show", f"{PRE_REVIEW}:{GLIDE}/{n}"],
+                                   capture_output=True) for n in names}
+        if all(s.returncode == 0 for s in shows.values()):
+            for n, s in shows.items():
+                (pdir / n).write_bytes(s.stdout)
+            assert b"fxcfLeaveTriangles" not in shows["fxtris.c"].stdout, "43b2e84 is BEFORE the fix"
+            pre = _run(fork, cc, common, out / "pre", pdir)
     return new, pre
 
 
