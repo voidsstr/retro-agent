@@ -316,6 +316,52 @@ void gpt_stencil2_ati(void)
     stencil2_run(1);
 }
 
+/* ---- two-sided stencil switched on while ALREADY drawing in software ----------------------------
+ * An ICD that sends some state to its software rasterizer, and is already
+ * there when two-sided stencil is switched on, must still give back faces the
+ * back state. Mesa 6.2's swrast_setup picks its triangle path - the one that
+ * computes the facing two-sided stencil reads (ctx->_Facing) - again only on a
+ * polygon, light or program change, NOT on a stencil change
+ * (swrast_setup/ss_context.c _SWSETUP_NEW_RENDERINDEX); our ICD (0.1.93)
+ * re-picks it when it ENTERS software (fxtris.c fxCheckIsInHardware:
+ * _swsetup_Wakeup), not while it stays there. So: a logic op (XOR, colour
+ * writes off - it changes no pixel) sends the draws to software, a one-sided
+ * primer draw (KEEP everywhere, behind every band - it changes nothing) takes
+ * them there, and only then are the faces' ops set and DOOM 3's depth-fail
+ * volume drawn. GL's answer is stencil2_ext's: a logic op touches colour only.
+ * (The Mesa 6.2.2 software reference, glprobe_mesaref.sh, fails this one and
+ * stencil2_ext alike: it never leaves software. With _NEW_STENCIL in
+ * _SWSETUP_NEW_RENDERINDEX both pass - checked 2026-12-16.) */
+void gpt_stencil2_ext_fallback(void)
+{
+    static const faceops df_front = { GPM_S_KEEP, GPM_S_DECR_WRAP, GPM_S_KEEP, 0 },
+                         df_back = { GPM_S_KEEP, GPM_S_INCR_WRAP, GPM_S_KEEP, 0 };
+    if (!stencil2_common_need() || !gp_need("GL_EXT_stencil_two_side") ||
+        !gp_need_fn((const void *)gpgl.p_glActiveStencilFaceEXT, "glActiveStencilFaceEXT") ||
+        !gp_need_core(1, 4, "GL_EXT_stencil_wrap"))
+        return;
+    gp_tol(0, 0);
+    expect_stencil(g_want, VOL, 8, &df_front, &df_back, 0);
+    prepass(0);
+    glEnable(GL_COLOR_LOGIC_OP);
+    glLogicOp(GL_XOR);
+    glStencilFunc(GL_ALWAYS, 0, ~0u);
+    glStencilOp(GL_KEEP, GL_KEEP, GL_KEEP);
+    gp_rect(0, 0, 256, 256, 0.95f);         /* the primer: one-sided, it changes nothing */
+    two_sided_state(0, &df_front, &df_back);
+    draw_rects(VOL, 8);
+    two_sided_off(0);
+    glLogicOp(GL_COPY);
+    glDisable(GL_COLOR_LOGIC_OP);
+    volume_state_end();
+    gp_label("fallback-two-sided");
+    if (!gp_grab_stencil())
+        return;
+    check_stencil_all("depth-fail, two-sided switched on while a logic op held the draws in "
+                      "software: the stencil count", g_want);
+    gp_show();
+}
+
 /* ---- the order-dependent state --------------------------------------------------------------- */
 void gpt_stencil2_ext_order(void)
 {

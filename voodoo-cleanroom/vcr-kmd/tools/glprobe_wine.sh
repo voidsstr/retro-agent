@@ -37,6 +37,11 @@
 #                 SetPixelFormat / SwapBuffers (the game-local route), a few tests
 #   full          --full --res 640x480: the CDS route (Xvfb may refuse the mode;
 #                 glprobe records the answer and goes on), a few tests
+#   pace_refused  `clear` while glprobe_pacehold.exe (a test helper, never
+#                 deployed) holds vcr_pace.h's switch lock: the paced
+#                 wglDeleteContext is REFUSED ("pace lock busy"), exit 4, and
+#                 the RESULT must still carry the test with the error (until
+#                 2026-12-16 a bare error line replaced the tests in --result)
 #   perf          the perf rows, 20 frames each: "ran"
 # Exit 0 = every scenario as above. out/glprobe_wine/results.txt has the RESULTs
 # and the summary; the dumps stay in the outdir with --keep.
@@ -65,6 +70,7 @@ rm -rf "$OUT"/*.log "$OUT"/*.result "$OUT"/*.out "$OUT"/dump_* "$OUT"/results.tx
 # glprobe_tests_dot3.c glprobe_tests_stencil2.c glprobe_tests_draw.c glprobe_tests_perf.c
 make -s -C "$KMD" CROSS="$CROSS" glprobe
 cp "$KMD/out/glprobe.exe" "$OUT/glprobe.exe"
+${CROSS}gcc -O1 -Wall "$HERE/glprobe_pacehold.c" -o "$OUT/glprobe_pacehold.exe" -static
 md5sum "$OUT/glprobe.exe" | cut -c1-32 > "$OUT/glprobe.md5"
 
 if ! docker image inspect "$IMAGE" >/dev/null 2>&1; then
@@ -101,6 +107,10 @@ run hide_all render $T --hide-ext all
 run noalpha render $T --pfd 16,16,0,0
 run dll_route render --dll opengl32.dll --tests clear,flat,blend,draw_index_types,stencil2_ext
 run full render --full --res 640x480 --tests clear,flat,depth,draw_decal
+wine glprobe_pacehold.exe 'Z:\\w\\pace_refused.log' 'test clear' 45 > pacehold.out 2>&1 &
+HOLD=\$!
+run pace_refused render --tests clear
+wait \$HOLD
 run perf perf --frames 20 --tris 20000
 wineserver -k 2>/dev/null
 export DISPLAY=:8 WINEPREFIX=/tmp/wp16
@@ -211,6 +221,20 @@ if rgb and (rgb.get("r"), rgb.get("g"), rgb.get("b")) != (5, 6, 5):
     bad(f"rgb565: the 16-bit display gave {json.dumps(rgb)} - not RGB565, proves nothing")
 if result("dll_route").get("via") != "dll":
     bad("dll_route: the RESULT does not say via dll")
+# a refused teardown switch keeps the tests in the RESULT, says why, exits 4
+pr = result("pace_refused")
+held = (out / "pacehold.out").read_text(errors="replace").strip() if (out / "pacehold.out").exists() else ""
+prt = {t.get("name"): t for t in pr.get("tests", []) or []}
+ctr = (out / "container.txt").read_text(errors="replace") if (out / "container.txt").exists() else ""
+if "holding the pace lock" not in held:
+    bad(f"pace_refused: the helper never held the pace lock ({held or 'no output'}) - nothing was tested")
+elif not (prt.get("clear", {}).get("status") == "pass" and pr.get("stage") == "teardown_refused"
+          and "context not released: pace lock busy" in (pr.get("error") or "")
+          and "pace_refused rc=4" in ctr):
+    bad(f"pace_refused: a refused wglDeleteContext must leave the tests and the error in the RESULT "
+        f"and exit 4 - got stage {pr.get('stage')!r}, error {pr.get('error')!r}, tests {sorted(prt)}")
+else:
+    lines.append(f"pace_refused: release refused ({pr.get('error')}), clear {prt['clear']['status']}, exit 4")
 p = result("perf")
 if "error" in p:
     bad(f"perf: {p['error']}")
@@ -224,7 +248,8 @@ else:
                          + (f" mtris_s {t.get('mtris_s')}" if "mtris_s" in t else ""))
 li = result("list")
 lines.append(f"list: {len(li.get('tests', []))} tests in the table")
-for name in ("render", "render_again", "hide_all", "noalpha", "rgb565", "dll_route", "full", "perf"):
+for name in ("render", "render_again", "hide_all", "noalpha", "rgb565", "dll_route", "full", "pace_refused",
+             "perf"):
     f = out / (name + ".result")
     lines.append(f"RESULT {name}: " + (f.read_text(encoding='latin-1').strip()[:400] + " ..."
                                          if f.exists() else "(none)"))

@@ -580,6 +580,62 @@ def test_the_builds_compile_every_area():
     assert glprobe_run.build_parser().get_default("exe") == str(KMD / "out" / "glprobe.exe")
 
 
+ICD_CLONE = REPO.parent.parent.parent / "voodoo-cleanroom" / "build" / "retro3dfx-gl" \
+    if REPO.parent.name == "worktrees" else REPO / "voodoo-cleanroom" / "build" / "retro3dfx-gl"
+
+
+def test_the_mesa_reference_is_the_icds_own_core_built_unchanged():
+    """glprobe_mesaref.sh - the SECOND reference: Mesa 6.2.2's swrast from OUR ICD's fork,
+    the GDI opengl32 its own Makefile.mgw builds without FX=1, run through --dll. It
+    draws what llvmpipe cannot (EXT_paletted_texture: the paletted tests and the DOT3
+    tests' paletted normal map) and A/Bs RETROGL_TNL_COMPACT on the ICD's own tnl. Its
+    changes to the source are BUILD-ONLY (portable includes, the stub); Mesa 6.2.2's own
+    deviations from GL are listed with their source and must each still be seen"""
+    sh = _src("glprobe_mesaref.sh")
+    assert re.search(r"^REV=26d6ee5$", sh, re.M)                 # ICD 0.1.93 r10: the evidence's
+    assert 'git -C "$CLONE" archive "$FULLREV" src/mesa include Makefile.mgw' in sh
+    assert "find \"$SRC\" -name '*.o' -delete" in sh              # the fork tracks the FX build's objects
+    mk = sh[sh.index('make -C "$SRC" -f Makefile.mgw'):]
+    mk = mk[:mk.index("||")]
+    assert "FX=" not in mk and "ICD=" not in mk and "X86=" not in mk     # the GDI software path, C only
+    assert re.search(r'DRIVER_SOURCES="drivers/windows/gdi/wmesa\.c drivers/windows/gdi/wgl\.c \\\s*'
+                     r'drivers/windows/gdi/mesaref_stubs\.c"', mk)
+    # the only edit of the fork's source: the include separators of drivers/windows/gdi
+    edits = re.findall(r"^\s*sed -i[^\n]*$", sh, re.M)
+    assert len(edits) == 1 and '"$SRC"/src/mesa/drivers/windows/gdi/*.[ch]' in edits[0], edits
+    assert "#include <GL\\\\' \"$SRC/src/mesa/drivers/windows/gdi/\"" in sh     # and none is left
+    # glprobe reaches it through --dll; the compaction A/B; the counters; the compare
+    assert "--dll mesa622.dll" in sh
+    assert "run mesa_compact0 RETROGL_TNL_COMPACT=0 render --tests $DRAW" in sh
+    assert "run mesa_compact1 RETROGL_TNL_COMPACT=1 render --tests $DRAW" in sh
+    assert 'GLPROBE_MESAREF_STATS="Z:' in sh and '"--compare"' in sh
+    assert "RETROGL_TNL_COMPACT=1 compacted nothing" in sh and "RETROGL_TNL_COMPACT=0 still compacted" in sh
+    # the known deviations, each with where it comes from; the paletted pair must PASS
+    for name in ("dot3_primary", "dot3_flatmap", "dot3_rgba", "stencil2_ext", "stencil2_ext_order",
+                 "stencil2_ext_fallback"):
+        assert f'"{name}": ({{' in sh, name
+    assert "_SWSETUP_NEW_RENDERINDEX" in sh and "sum((a-128)(b-128)) >> 6" in sh
+    assert 'for name in ("paletted", "paletted_shared"):' in sh and '!= "paletted_shared"' in sh
+    # the stub: the counters the fork's tnl counts into, the switch, the stats line
+    stub = _src("glprobe_mesaref_stubs.c")
+    assert "unsigned long fxp_fixup, fxp_choose, fxp_begins, fxp_vsize;" in stub
+    assert "unsigned long long fxp_imm_cycles;" in stub and "int fxp_enabled;" in stub
+    assert "tnl_compact_mode = 0;" in stub and "tnl_compact_mode = 1;" in stub
+    assert "GLPROBE_MESAREF_STATS" in stub and "rebase=%lu gather=%lu loopback=%lu" in stub
+    # ... and what the fork at REV really declares (when the shared ICD clone is here)
+    if (ICD_CLONE / ".git").exists():
+        r = subprocess.run(["git", "-C", str(ICD_CLONE), "show", "26d6ee5:src/mesa/tnl/t_vtx_api.c"],
+                           capture_output=True, text=True)
+        if r.returncode == 0:
+            for decl in re.findall(r"^extern ([^;(]*);", r.stdout, re.M):
+                for nm in re.findall(r"\b(fxp_\w+)\b", decl):
+                    assert re.search(r"\b%s\b" % nm, stub), nm
+            r2 = subprocess.run(["git", "-C", str(ICD_CLONE), "show", "26d6ee5:src/mesa/tnl/t_array_api.c"],
+                                capture_output=True, text=True)
+            assert "int tnl_compact_mode = -1;" in r2.stdout
+            assert re.search(r"unsigned long tnl_compact_n\[5\];", r2.stdout)
+
+
 EXT_ENTRY_POINTS = ("glActiveTextureARB", "glMultiTexCoord2fARB", "glMultiTexCoord3fARB",
                     "glCompressedTexImage2DARB", "glColorTableEXT", "glActiveStencilFaceEXT",
                     "glStencilOpSeparateATI", "glStencilFuncSeparateATI", "glGenBuffersARB",
@@ -590,12 +646,27 @@ GATES = ("gp_need", "gp_need_core", "gp_need_either", "gp_need_units", "gp_need_
 
 
 def functions(src):
-    """{name: body} of the top-level functions of a C file (brace matching)"""
+    """{name: body} of the top-level functions of a C file (brace matching that skips
+    string and character literals and comments - a '}' in `g_json[n] == '}'` is not
+    the end of the function)"""
     out = {}
     for m in re.finditer(r"^(?:static\s+)?[\w \*]+?\b(\w+)\(([^;{]*)\)\s*\{", src, re.M):
         depth, i = 1, m.end()
         while depth and i < len(src):
-            depth += {"{": 1, "}": -1}.get(src[i], 0)
+            ch = src[i]
+            if ch in "\"'":
+                j = i + 1
+                while j < len(src) and src[j] != ch:
+                    j += 2 if src[j] == "\\" else 1
+                i = j + 1
+                continue
+            if src.startswith("/*", i):
+                i = src.index("*/", i + 2) + 2
+                continue
+            if src.startswith("//", i):
+                i = src.index("\n", i)
+                continue
+            depth += {"{": 1, "}": -1}.get(ch, 0)
             i += 1
         out[m.group(1)] = src[m.end():i]
     return out
@@ -982,6 +1053,74 @@ def test_the_dump_format_matches_the_writer():
     assert "hdr[13] = (unsigned char)bpp;" in c
     assert "int i, k = f->kind == 'c' ? 1 : f->kind == 's' ? 2 : 3;" in c
     assert 'b[:4] != b"GLPD"' in _src("glprobe_run.py")
+
+
+def test_a_refused_teardown_keeps_the_tests_in_the_result():
+    """the pace gate may refuse the teardown's switches (the context release, --full's
+    restore - "pace lock busy" when another tool hangs holding the lock). The RESULT
+    then names the refusal AND keeps the tests: until 2026-12-16 a bare
+    {"mode","error"} line was said last, and --result's file - what glprobe_run.py
+    reads first - lost every test of the run"""
+    c = _src("glprobe.c")
+    fns = functions(c)
+    # the old bare lines are gone
+    assert 'error\\":\\"context not released' not in c and 'error\\":\\"desktop not restored' not in c
+    main = fns["main"]
+    for what, call in (("context not released", "release_context()"), ("desktop not restored", "restore_mode()")):
+        branch = main[main.index(f"if (!{call})"):]
+        branch = branch[:branch.index("return 4;")]
+        assert f'say_teardown_refused("{what}")' in branch, what
+        assert "say_line_and_file" not in branch, what
+    # ... which says the tests (an open list) with the error, or adds to fail_early's object
+    st = fns["say_teardown_refused"]
+    assert re.search(r"if \(g_tests_open\) \{\s*say_result\(", st) and "teardown_error" in st
+    assert main.count("g_tests_open = 1;") == 2              # render/perf and info both open the list
+    for opener in ('js(",\\"tests\\":[");', 'js("],\\"tests\\":[");'):
+        assert main.index(opener) < main.index("g_tests_open = 1;", main.index(opener)), opener
+    # say_result folds the teardown refusal into the one "error" member
+    assert "g_teardown_err" in fns["say_result"]
+    # and the Wine reference PROVES it: glprobe_pacehold.exe holds the lock, the release is
+    # refused, the RESULT must still carry `clear` and the error, exit 4
+    w = _src("glprobe_wine.sh")
+    assert "glprobe_pacehold.c" in w and "run pace_refused render --tests clear" in w
+    assert "context not released: pace lock busy" in w and "pace_refused rc=4" in w
+    hold = _src("glprobe_pacehold.c")
+    assert 'CreateMutexA(NULL, FALSE, "vcr-pace")' in hold
+    assert '#define VCR_PACE_MUTEX        "vcr-pace"' in _src("vcr_pace.h")
+
+
+def test_two_sided_stencil_switched_on_inside_a_software_fallback():
+    """stencil2_ext_fallback: Mesa 6.2's swrast_setup picks the triangle path that
+    computes the facing again on a polygon/light/program change only - our ICD re-picks
+    it on ENTERING software. So the test enters software FIRST (a logic op, colour writes
+    off, and a primer draw that changes nothing) and only then switches two-sided
+    stencil on; GL's answer is stencil2_ext's"""
+    fns = functions(_src("glprobe_tests_stencil2.c"))
+    body = fns["gpt_stencil2_ext_fallback"]
+    order = [body.index(s) for s in ("prepass(0)", "glEnable(GL_COLOR_LOGIC_OP)", "glLogicOp(GL_XOR)",
+                                     "gp_rect(0, 0, 256, 256, 0.95f)", "two_sided_state(0, &df_front, &df_back)",
+                                     "draw_rects(VOL, 8)", "glDisable(GL_COLOR_LOGIC_OP)", "gp_grab_stencil()")]
+    assert order == sorted(order), order
+    # the primer is behind every band (0.3..0.9) and KEEPs: it changes nothing
+    assert "glStencilOp(GL_KEEP, GL_KEEP, GL_KEEP);" in body
+    assert "expect_stencil(g_want, VOL, 8, &df_front, &df_back, 0)" in body
+    # colour writes are off during the volume (prepass): the logic op changes no pixel
+    assert "glColorMask(GL_FALSE, GL_FALSE, GL_FALSE, GL_FALSE);" in fns["prepass"]
+    # every frame starts with the logic op off
+    ds = functions(_src("glprobe.c"))["default_state"]
+    assert "glDisable(GL_COLOR_LOGIC_OP);" in ds and "glLogicOp(GL_COPY);" in ds
+    h = _src("glprobe.h")
+    assert "X(glLogicOp, void, (GLenum))" in h and "#define glLogicOp (gpgl.p_glLogicOp)" in h
+
+
+def test_a_listed_palette_without_its_entry_point_fails_the_dot3_tests():
+    """both paletted extensions listed and no glColorTableEXT is the ICD advertising what
+    it lacks: a FAILURE (gp_need_fn), never a quiet switch to the RGBA8 normal map - our
+    ICD draws an unpaletted map by another path entirely (r7's per-vertex term)"""
+    body = functions(_src("glprobe_tests_dot3.c"))["normal_map_texture"]
+    assert re.search(r'gp_has\("GL_EXT_shared_texture_palette"\) &&\s*'
+                     r'gp_need_fn\(\(const void \*\)gpgl\.p_glColorTableEXT, "glColorTableEXT"\)', body)
+    assert "gpgl.p_glColorTableEXT != NULL" not in body
 
 
 def test_every_switch_is_paced():

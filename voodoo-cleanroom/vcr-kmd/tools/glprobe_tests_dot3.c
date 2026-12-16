@@ -98,13 +98,15 @@ static void make_normals(void)
 /* the normal map as a texture on the current unit: COLOR_INDEX8 through the
  * SHARED palette (DOOM 3's image_useNormalCompression 1 - what our ICD's DOT3
  * draw needs) when the ICD has both paletted extensions, RGBA8 otherwise.
- * Returns 1 = paletted. */
+ * Returns 1 = paletted. Both listed and no glColorTableEXT is the ICD
+ * advertising what it lacks - the test FAILS (gp_need_fn) and goes on with the
+ * RGBA8 map; it never quietly takes the other path. */
 static int normal_map_texture(void)
 {
     static unsigned char pal[256 * 4], idx[NM * NM], rgba[NM * NM * 4];
     GLuint t = 0;
     int k, paletted = gp_has("GL_EXT_paletted_texture") && gp_has("GL_EXT_shared_texture_palette") &&
-                      gpgl.p_glColorTableEXT != NULL;
+                      gp_need_fn((const void *)gpgl.p_glColorTableEXT, "glColorTableEXT");
     glGenTextures(1, &t);
     gp_track_tex(t);
     glBindTexture(GL_TEXTURE_2D, t);

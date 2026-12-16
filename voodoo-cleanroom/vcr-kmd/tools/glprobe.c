@@ -835,6 +835,8 @@ static void default_state(void)
     glDisable(GL_SCISSOR_TEST);
     glDisable(GL_CULL_FACE);
     glDisable(GL_POLYGON_OFFSET_FILL);
+    glDisable(GL_COLOR_LOGIC_OP);
+    glLogicOp(GL_COPY);
     glDisable(GL_DITHER);
     glDisable(GL_LIGHTING);
     glDisable(GL_FOG);
@@ -1530,25 +1532,61 @@ static void say_line_and_file(const char *fmt, ...)
     write_result_file(g_line);
 }
 
+/* g_json holds the head and an OPEN "tests" list (say_result closes it); until
+ * then it holds nothing, or fail_early's whole object */
+static int g_tests_open;
+/* a paced switch the teardown was refused (the context release, the desktop
+ * restore): said in the RESULT's "error", with the tests kept */
+static char g_teardown_err[300];
+
 /* the closing members after the tests list: the counts, and what cut the run
- * short (an "error": not a pass) */
+ * short or went wrong after it (one "error": not a pass) */
 static void say_result(const char *stage)
 {
-    char tail[1024];
-    const char *why = g_close_asked ? "stopped by WM_CLOSE - the run was cut short"
-                      : g_deadline_hit ? "--deadline passed - the tests left were not run" : NULL;
+    char tail[1024], err[640] = "";
     _snprintf(tail, sizeof tail - 1, "],\"pass\":%d,\"approx\":%d,\"fail\":%d,\"skipped\":%d,"
               "\"not_drawn\":%d,\"info\":%d,\"ran\":%d,\"stage\":\"%s\",\"seconds\":%.1f%s%s%s",
               g_pass, g_approx, g_fail, g_skip, g_notdrawn, g_info, g_ran, stage, gp_now() - g_t0,
               g_close_asked ? ",\"closed\":true" : ",\"closed\":false",
               g_deadline_hit ? ",\"deadline\":true" : ",\"deadline\":false",
-              g_focus_lost ? ",\"focus_lost\":true,\"error\":\"the window lost the foreground while"
-                             " a mode was held - run ended\"" : ",\"focus_lost\":false");
+              g_focus_lost ? ",\"focus_lost\":true" : ",\"focus_lost\":false");
     tail[sizeof tail - 1] = 0;
-    if (why && !g_focus_lost)
-        say_line_and_file("%s%s,\"error\":\"%s\"}", g_json, tail, why);
+    if (g_focus_lost)
+        strcat(err, "the window lost the foreground while a mode was held - run ended");
+    else if (g_close_asked)
+        strcat(err, "stopped by WM_CLOSE - the run was cut short");
+    else if (g_deadline_hit)
+        strcat(err, "--deadline passed - the tests left were not run");
+    if (g_teardown_err[0]) {
+        if (err[0])
+            strcat(err, "; ");
+        strncat(err, g_teardown_err, sizeof err - strlen(err) - 1);
+    }
+    if (err[0])
+        say_line_and_file("%s%s,\"error\":\"%s\"}", g_json, tail, err);
     else
         say_line_and_file("%s%s}", g_json, tail);
+}
+
+/* a paced switch of the teardown refused: the RESULT says so - and keeps the
+ * tests (said once already, "before_release"; a bare error line written last
+ * to --result would have replaced them), or fail_early's error */
+static void say_teardown_refused(const char *what)
+{
+    _snprintf(g_teardown_err, sizeof g_teardown_err - 1, "%s: %s - the mode is left for the exit hold",
+              what, g_vcr_pace_why ? g_vcr_pace_why : "refused");
+    g_teardown_err[sizeof g_teardown_err - 1] = 0;
+    if (g_tests_open) {
+        say_result("teardown_refused");
+    } else if (g_jn > 0 && g_json[g_jn - 1] == '}') {
+        g_json[--g_jn] = 0;             /* fail_early's object: one more member */
+        js(",\"teardown_error\":");
+        js_str(g_teardown_err);
+        js("}");
+        say_line_and_file("%s", g_json);
+    } else {
+        say_line_and_file("{\"mode\":\"%s\",\"tool\":\"glprobe\",\"error\":\"%s\"}", g_mode, g_teardown_err);
+    }
 }
 
 /* a RESULT for a run that never got to its tests */
@@ -1853,8 +1891,10 @@ int main(int argc, char **argv)
             js_pf(k, &p);
         }
         js("],\"tests\":[");
+        g_tests_open = 1;
     } else {
         js(",\"tests\":[");
+        g_tests_open = 1;
         if (g_tests_arg) {
             char list_buf[1024], *p, *q;
             strncpy(list_buf, g_tests_arg, sizeof list_buf - 1);
@@ -1894,8 +1934,7 @@ teardown:
     if (g_rc) {
         say("step: wglDeleteContext (a Glide ICD gives the mode back here)");
         if (!release_context()) {
-            say_line_and_file("{\"mode\":\"%s\",\"error\":\"context not released: %s - the mode is "
-                              "left for the exit hold\"}", g_mode, g_vcr_pace_why);
+            say_teardown_refused("context not released");
             return 4;
         }
     }
@@ -1906,8 +1945,7 @@ teardown:
     if (g_full && g_held) {
         say("step: ChangeDisplaySettings(NULL) - the desktop back");
         if (!restore_mode()) {
-            say_line_and_file("{\"mode\":\"%s\",\"error\":\"desktop not restored: %s - the mode is "
-                              "left for the exit hold\"}", g_mode, g_vcr_pace_why);
+            say_teardown_refused("desktop not restored");
             return 4;
         }
     }

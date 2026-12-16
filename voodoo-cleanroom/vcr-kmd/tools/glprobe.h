@@ -115,6 +115,7 @@ enum { GP_DEFAULT = 1, GP_EXPLICIT = 2, GP_PERF = 4, GP_INFO = 8 };
     X(dot3_doom3_varying, dot3,    GP_DEFAULT | GP_INFO, "the same interaction with per-vertex light vectors (informational)") \
     X(stencil2_ext,      stencil2, GP_DEFAULT, "EXT_stencil_two_side shadow volumes, depth-fail and depth-pass: bit for bit the two one-sided passes, then a stencil-tested light") \
     X(stencil2_ext_order, stencil2, GP_DEFAULT, "EXT_stencil_two_side with updates that do NOT commute (saturating INCR/DECR, REPLACE): primitive order, as one-sided draws give it") \
+    X(stencil2_ext_fallback, stencil2, GP_DEFAULT, "EXT_stencil_two_side switched on while a logic op (colour writes off) already holds the draws in software: back faces still take the back state") \
     X(stencil2_ati,      stencil2, GP_DEFAULT, "ATI_separate_stencil shadow volumes, depth-fail and depth-pass, against two single-sided passes") \
     X(draw_index_types,  draw,     GP_DEFAULT, "glDrawElements UBYTE/USHORT/UINT, client arrays and VBOs: a dense grid from index 0 and every 7th triangle, flat-shaded per provoking vertex, identical frames") \
     X(draw_far,          draw,     GP_DEFAULT, "glDrawElements of indices 5000-5099 and of a sparse mesh at 10000+ in a 20,000-vertex array (client and VBO; DrawRangeElements)") \
@@ -191,6 +192,7 @@ extern gp_info gp;
     X(glGetTexLevelParameteriv, void, (GLenum, GLint, GLenum, GLint *))                    \
     X(glLoadIdentity, void, (void))                                                        \
     X(glLoadMatrixf, void, (const GLfloat *))                                              \
+    X(glLogicOp, void, (GLenum))                                                           \
     X(glMatrixMode, void, (GLenum))                                                        \
     X(glNormal3f, void, (GLfloat, GLfloat, GLfloat))                                       \
     X(glNormalPointer, void, (GLenum, GLsizei, const GLvoid *))                            \
@@ -287,6 +289,7 @@ extern gp_gl gpgl;
 #define glGetTexLevelParameteriv (gpgl.p_glGetTexLevelParameteriv)
 #define glLoadIdentity (gpgl.p_glLoadIdentity)
 #define glLoadMatrixf (gpgl.p_glLoadMatrixf)
+#define glLogicOp (gpgl.p_glLogicOp)
 #define glMatrixMode (gpgl.p_glMatrixMode)
 #define glNormal3f (gpgl.p_glNormal3f)
 #define glNormalPointer (gpgl.p_glNormalPointer)
