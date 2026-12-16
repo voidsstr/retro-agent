@@ -67,10 +67,16 @@ MAX_PER_HOUR = 4         # give up rather than flap a server that cannot start
 HOST_USER_SERVICES = [
     "retro-chat-daemon",
     "retro-chat-brain",
+    "retro-brain-web-bridge",
+    "retro-knowledge",
     "retro-gameindex",
     "retro-gameservers-watch",
     "retro-dosgames-http",
 ]
+# Every "user" row of the dashboard's HOST_SERVICES must be listed here: the
+# collector (root, sandboxed) cannot ask systemd --user itself, so a unit
+# missing from this list renders as "unknown" on the wall forever
+# (dashboard/tests/test_dashboard_collector.py pins the two lists together).
 
 
 def default_status_path():

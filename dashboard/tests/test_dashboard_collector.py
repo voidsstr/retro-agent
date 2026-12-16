@@ -528,6 +528,8 @@ def test_collect_services_counts_and_names_the_degraded(dc, monkeypatch, tmp_pat
         table = {
             "retro-chat-daemon": {"state": "active", "uptime_sec": 10},
             "retro-chat-brain": {"state": "active", "uptime_sec": 20},
+            "retro-brain-web-bridge": {"state": "active", "uptime_sec": 30},
+            "retro-knowledge": {"state": "active", "uptime_sec": 40},
             "retro-gameindex": {"state": "failed"},
             "retro-gameservers-watch": {"state": "absent"},
             "retro-dosgames-http": {"state": "active"},
@@ -539,7 +541,7 @@ def test_collect_services_counts_and_names_the_degraded(dc, monkeypatch, tmp_pat
     monkeypatch.setattr(dc, "unit_states", fake_states)
     out = dc.collect_services()
     assert out["total"] == len(dc.HOST_SERVICES)
-    assert out["up"] == 5
+    assert out["up"] == 7
     assert set(out["degraded"]) == {"retro-gameindex", "retro-gameservers-watch"}
     # Order is the declared one, so the wall's rows never shuffle between samples.
     assert [s["unit"] for s in out["services"]] == [u for _, u, _ in dc.HOST_SERVICES]
@@ -670,6 +672,23 @@ def _watchdog_file(tmp_path, host_services, ts=None, extra=None):
     f = tmp_path / "status.json"
     f.write_text(json.dumps(payload))
     return f
+
+
+def test_every_user_service_on_the_wall_is_reported_by_the_watchdog(dc):
+    """The collector cannot ask systemd --user (see above), so a user unit the
+    watchdog does not report reads "unknown" on the wall forever - which is
+    what retro-brain-web-bridge did from 2026-11-30 until 2026-12-15."""
+    spec = importlib.util.spec_from_file_location(
+        "gameservers_watch_for_wall",
+        os.path.join(os.path.dirname(_COLLECTOR), "..", "..", "scripts", "game-servers",
+                     "gameservers_watch.py"))
+    gw = importlib.util.module_from_spec(spec)
+    sys.path.insert(0, os.path.dirname(spec.origin))
+    spec.loader.exec_module(gw)
+    wall_user = [u for _, u, sc in dc.HOST_SERVICES if sc == "user"]
+    missing = [u for u in wall_user if u not in gw.HOST_USER_SERVICES]
+    assert not missing, f"on the wall but never reported by the watchdog: {missing}"
+    assert "retro-knowledge" in wall_user and "retro-brain-web-bridge" in wall_user
 
 
 def test_user_units_are_read_from_the_watchdog(dc, tmp_path, monkeypatch):

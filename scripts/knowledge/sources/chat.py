@@ -804,12 +804,26 @@ def run_spool(ctx) -> dict:
     return out
 
 
-def spool_counts(home: Path) -> dict:
-    """{"pending","bad","done"} file counts for status.json."""
+def spool_counts(home: Path, now: float | None = None) -> dict:
+    """{"pending","bad","done","oldest_s"} for status.json: file counts and the
+    age of the oldest pending record (None when nothing waits) - host-duties
+    reads a record older than 10 min as turns the service is not taking in."""
     sd = config.spool_dir(home)
-    out = {"pending": 0, "bad": 0, "done": 0}
+    out = {"pending": 0, "bad": 0, "done": 0, "oldest_s": None}
+    now = time.time() if now is None else now
     try:
-        out["pending"] = sum(1 for n in os.listdir(sd) if SPOOL_NAME_RE.match(n))
+        oldest = None
+        for n in os.listdir(sd):
+            if not SPOOL_NAME_RE.match(n):
+                continue
+            out["pending"] += 1
+            try:
+                m = os.stat(sd / n).st_mtime
+            except OSError:
+                continue
+            oldest = m if oldest is None else min(oldest, m)
+        if oldest is not None:
+            out["oldest_s"] = round(max(0.0, now - oldest), 1)
     except OSError:
         pass
     for sub in ("bad", "done"):

@@ -127,6 +127,8 @@ PXE_PORTS = {67: "proxyDHCP", 69: "TFTP", 4011: "BINL"}
 HOST_SERVICES = [
     ("chat daemon",  "retro-chat-daemon",        "user"),
     ("chat brain",   "retro-chat-brain",         "user"),
+    ("web bridge",   "retro-brain-web-bridge",   "user"),
+    ("knowledge",    "retro-knowledge",          "user"),
     ("favourites",   "retro-gameindex",          "user"),
     ("gamesrv watch", "retro-gameservers-watch", "user"),
     ("dos games",    "retro-dosgames-http",      "user"),
