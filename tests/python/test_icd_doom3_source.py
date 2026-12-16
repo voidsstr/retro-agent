@@ -570,8 +570,17 @@ def test_the_two_sided_split_programs_the_face_per_raster_primitive():
     setup = _read("fxsetup.c")
     begin = _func_body(setup, "fxs2Begin")
     assert "fxs2ProgramFace(ctx, 1)" not in begin, "0.1.93's back state for the whole walk"
-    assert re.search(r"fxMesa->s2pass = 3;\s*fxs2ProgramForPrim\(ctx\);\s*return;", begin)
-    assert re.search(r"fxMesa->s2pass = 1;\s*fxs2ProgramForPrim\(ctx\);\s*\}\s*$", begin)
+    # [0.1.94 review] ... and only when the draw's first primitive is the class
+    # in force: otherwise its notify programs (and counts) it, and programming
+    # the previous draw's class here counted a point/line run that never was
+    first = r"if \(fxs2_first_class\(ctx\) == \(GLint\) fxMesa->raster_primitive\)\s*"
+    assert re.search(r"fxMesa->s2pass = 3;\s*" + first + r"fxs2ProgramForPrim\(ctx\);\s*return;", begin)
+    assert re.search(r"fxMesa->s2pass = 1;\s*" + first + r"fxs2ProgramForPrim\(ctx\);\s*\}\s*$", begin)
+    assert len(re.findall(r"fxs2ProgramForPrim\(ctx\);", begin)) == 2, \
+        "every fxs2ProgramForPrim of the render start is behind the first-class test"
+    fc = _func_body(setup, "fxs2_first_class")
+    assert "VB->Primitive[i].count" in fc and "PRIM_MODE_MASK" in fc and "return -1;" in fc, \
+        "the first NON-EMPTY primitive's class, -1 (never GL_NONE = GL_POINTS) for none"
     prim = _func_body(setup, "fxs2ProgramForPrim")
     assert "fxs2_prim_face(fxMesa->s2pass, fxMesa->raster_primitive == GL_TRIANGLES)" in prim
     assert re.search(r"if \(pf == FXS2_PF_NONE\)\s*\{\s*fxMesa->Glide\.grStencilMaskExt\(0\);", prim)

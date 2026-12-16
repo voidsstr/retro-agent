@@ -26,6 +26,16 @@
  * notified through Render.PrimitiveNotify (fxRenderPrimitive), repeated while
  * Render.Multipass (fxMultipass_TwoSide) asks for another pass.
  *
+ * [0.1.94 review] fxs2Begin runs at the render start, BEFORE the draw's
+ * first PrimitiveNotify, so the raster class it saw was the previous draw's:
+ * after a draw that ended in lines or points a triangles-only split counted a
+ * point/line run that never happened (fxs2_prims, the "0 point/line run(s)"
+ * the .124 plan reads) - the auditfix probe's S2+S3 read 8 for 4. The fixed
+ * fxs2Begin programs (and counts) the class in force only when the draw's first
+ * primitive (fxs2_first_class, read from the vertex buffer) is that class. The
+ * test builds this file a third time over the integration as reviewed
+ * (fork 43b2e84) and requires those count checks to FAIL there.
+ *
  * Output: one "ok <check>" / "FAIL <check>: ..." line per check, then
  * "PASSED: 0 failure(s)" or "FAILED: <n> failure(s)".
  */
@@ -78,6 +88,15 @@ static void fake_grStencilFuncExt(GrCmpFnc_t fn, GrStencil_t ref, GrStencil_t ma
 { (void) fn; (void) ref; (void) mask; card.calls++; }
 static void fake_grStencilMaskExt(GrStencil_t m) { card.wmask = m; card.calls++; }
 
+/* ---- Mesa's vertex buffer, as much of it as fxs2_first_class reads
+ * (tnl/t_context.h): the primitives run_render will notify, in order */
+#define PRIM_MODE_MASK 0x0f
+#define PRIM_BEGIN     0x10
+#define PRIM_END       0x20
+struct tnl_prim { GLuint mode, start, count; };
+struct vertex_buffer { struct tnl_prim *Primitive; GLuint PrimitiveCount; };
+typedef struct { struct vertex_buffer vb; } TNLcontext;
+
 /* ---- the contexts, with exactly the fields the extracted code reads */
 typedef struct {
    struct {
@@ -91,7 +110,9 @@ typedef struct {
    } Polygon;
    GLuint _TriangleCaps;
    void *DriverCtx;
+   TNLcontext tnl;
 } GLcontext;
+#define TNL_CONTEXT(ctx) (&(ctx)->tnl)
 
 struct fake_glide {
    void (*grStencilOpExt)(GrStencilOp_t, GrStencilOp_t, GrStencilOp_t);
@@ -168,6 +189,34 @@ draw_prim(fxMesaContext fxMesa, GLcontext *ctx, const prim_t *p, int idx)
    }
 }
 
+/* the vertex buffer Mesa hands the render stage: one tnl_prim per primitive
+ * (a point 1 vertex, a line 2, a triangle 3), with the begin/end flags set as
+ * Mesa sets them; `empty_first` puts an empty primitive of another class in
+ * front, which run_render skips without a notify */
+static struct tnl_prim vbprims[16];
+
+static void
+fill_vb(GLcontext *ctx, const prim_t *prims, int n, int empty_first)
+{
+   GLuint start = 0, k = 0;
+   int i;
+   if (empty_first) {
+      vbprims[k].mode = (prims[0].mode == GL_POINTS ? GL_LINE_STRIP : GL_POINTS) | PRIM_BEGIN | PRIM_END;
+      vbprims[k].start = 0;
+      vbprims[k].count = 0;
+      k++;
+   }
+   for (i = 0; i < n; i++, k++) {
+      GLuint c = prims[i].mode == GL_POINTS ? 1 : prims[i].mode == GL_LINES ? 2 : 3;
+      vbprims[k].mode = prims[i].mode | PRIM_BEGIN | PRIM_END;
+      vbprims[k].start = start;
+      vbprims[k].count = c;
+      start += c;
+   }
+   ctx->tnl.vb.Primitive = vbprims;
+   ctx->tnl.vb.PrimitiveCount = k;
+}
+
 /* Mesa's render stage for one vertex buffer, with the fx driver's hooks */
 static void
 render_vb(GLcontext *ctx, const prim_t *prims, int n, int two_sided)
@@ -175,6 +224,7 @@ render_vb(GLcontext *ctx, const prim_t *prims, int n, int two_sided)
    fxMesaContext fxMesa = FX_CONTEXT(ctx);
    GLuint pass = 0;
    int i;
+   fill_vb(ctx, prims, n, 0);
    if (two_sided)
       fxs2Begin(ctx);                       /* fxvb.c fxCheckTexSizes (Render.Start) */
    do {
@@ -215,6 +265,7 @@ setup(GLboolean cull, GLenum cullmode, GLenum last_raster)
    memset(stencil_px, 0x80, sizeof(stencil_px));
    memset(bias_seen, 0x7f, sizeof(bias_seen));
    memset(drawn_count, 0, sizeof(drawn_count));
+   fxs2_draws = fxs2_prims = 0;
    ctx_s.DriverCtx = &fx_s;
    for (f = 0; f < 2; f++) {
       ctx_s.Stencil.FailFunc[f] = GL_KEEP;
@@ -297,6 +348,104 @@ main(void)
    render_vb(ctx, points_only, 1, 1);
    check(d(0) == 1, "split, GL_FRONT culled, a points-only draw after points: +1",
          "point pixel %+d (%d)", d(0), 0);
+
+#ifndef OLD_SOURCE
+   /* 4b. [0.1.94 review] the point/line runs fxs2_prims counts are runs that
+    *     really happened: a split whose first primitive is another class
+    *     than the one the previous draw ended with is programmed (and counted)
+    *     by that primitive's notify, never also at the render start. 0.1.93
+    *     has no such counter (not built with -DOLD_SOURCE). */
+   {
+      static const prim_t tris_only[] = { { GL_TRIANGLES, 1, 1 }, { GL_TRIANGLES, 0, 2 } };
+      static const GLenum before[] = { GL_LINES, GL_POINTS };
+      int k, ok_cnt = 1, ok_px = 1, cnt = 0;
+      for (k = 0; k < 2; k++) {
+         ctx = setup(GL_FALSE, GL_BACK, before[k]);
+         render_vb(ctx, tris_only, 2, 1);
+         ok_cnt &= fxs2_prims == 0;
+         ok_px &= d(1) == -1 && d(2) == 1;
+         cnt += (int) fxs2_prims;
+      }
+      check(ok_px, "split, culling off: a triangles-only draw after lines/points: back -1, front +1",
+            "pixels: count %d (%d)", cnt, 0);
+      check(ok_cnt, "split, culling off: a triangles-only draw after lines/points counts no point/line run",
+            "fxs2_prims %d over 2 draws (%d)", cnt, 0);
+      ok_cnt = ok_px = 1; cnt = 0;
+      for (k = 0; k < 2; k++) {
+         ctx = setup(GL_TRUE, GL_FRONT, before[k]);
+         render_vb(ctx, tris_only, 2, 1);
+         ok_cnt &= fxs2_prims == 0;
+         ok_px &= d(1) == -1 && d(2) == 0;
+         cnt += (int) fxs2_prims;
+      }
+      check(ok_px, "split, GL_FRONT culled: a triangles-only draw after lines/points: back -1, front culled",
+            "pixels: count %d (%d)", cnt, 0);
+      check(ok_cnt, "split, GL_FRONT culled: a triangles-only draw after lines/points counts no point/line run",
+            "fxs2_prims %d over 2 draws (%d)", cnt, 0);
+   }
+   ctx = setup(GL_FALSE, GL_BACK, GL_LINES);
+   render_vb(ctx, points_only, 1, 1);
+   check(fxs2_prims == 1 && d(0) == 1, "split, a points-only draw after lines: one run counted (+1)",
+         "fxs2_prims %d point %+d", (int) fxs2_prims, d(0));
+   ctx = setup(GL_FALSE, GL_BACK, GL_LINES);
+   render_vb(ctx, lines_only, 1, 1);
+   check(fxs2_prims == 1 && d(0) == 1, "split, a lines-only draw after lines: one run counted (+1)",
+         "fxs2_prims %d line %+d", (int) fxs2_prims, d(0));
+   /* the auditfix probe's S2 + S3 (tools/auditfix_probe.c two_sided): after
+    * S1's last triangle draw, three separate split draws - lines, points,
+    * triangles - culling off, then the same three under glCullFace(GL_FRONT);
+    * the raster class carries from draw to draw. 4 runs happened (the lines
+    * and the points, twice); 43b2e84 counted 8 (its .icdlog reads "8 point/line
+    * run(s)"). */
+   {
+      static const prim_t s_lines[] = { { GL_LINES, 0, 0 }, { GL_LINES, 0, 4 } };
+      static const prim_t s_points[] = { { GL_POINTS, 0, 3 }, { GL_POINTS, 0, 6 } };
+      static const prim_t s_tris[] = { { GL_TRIANGLES, 0, 2 }, { GL_TRIANGLES, 1, 1 } };
+      int pass;
+      ctx = setup(GL_FALSE, GL_BACK, GL_TRIANGLES);
+      for (pass = 0; pass < 2; pass++) {
+         if (pass) {                  /* S3: the state changes, the raster class stays */
+            ctx->Polygon.CullFlag = GL_TRUE;
+            ctx->Polygon.CullFaceMode = GL_FRONT;
+            memset(stencil_px, 0x80, sizeof(stencil_px));
+         }
+         render_vb(ctx, s_lines, 2, 1);
+         render_vb(ctx, s_points, 2, 1);
+         render_vb(ctx, s_tris, 2, 1);
+      }
+      check(fxs2_draws == 6 && fxs2_prims == 4,
+            "split, the auditfix probe's S2+S3 (6 split draws after a triangle draw): 4 point/line runs",
+            "fxs2_draws %d fxs2_prims %d", (int) fxs2_draws, (int) fxs2_prims);
+      check(d(0) == 1 && d(4) == 1 && d(3) == 1 && d(6) == 1 && d(1) == -1 && d(2) == 0,
+            "split, the auditfix probe's S3 pixels: lines/points +1, back -1, front culled",
+            "line %+d back %+d", d(0), d(1));
+   }
+#ifdef HAVE_FXS2_FIRST_CLASS
+   /* fxs2_first_class is fxtris.c reduced_prim of the first non-empty
+    * primitive, and -1 for a buffer that draws nothing */
+   {
+      GLenum m;
+      int bad = 0;
+      ctx = setup(GL_FALSE, GL_BACK, GL_TRIANGLES);
+      for (m = GL_POINTS; m <= GL_POLYGON; m++) {
+         prim_t one = { m == GL_POINTS ? GL_POINTS : m < GL_TRIANGLES ? GL_LINES : GL_TRIANGLES, 0, 0 };
+         fill_vb(ctx, &one, 1, 1);           /* an empty primitive of another class first */
+         vbprims[1].mode = m | PRIM_BEGIN | PRIM_END;
+         if (fxs2_first_class(ctx) != (GLint) reduced_prim[m])
+            bad++;
+      }
+      ctx->tnl.vb.PrimitiveCount = 0;
+      if (fxs2_first_class(ctx) != -1)
+         bad++;
+      fill_vb(ctx, lines_only, 1, 0);
+      vbprims[0].count = 0;                  /* only an empty primitive */
+      if (fxs2_first_class(ctx) != -1)
+         bad++;
+      check(bad == 0, "fxs2_first_class: reduced_prim of the first non-empty primitive, -1 for none",
+            "%d mismatch(es) (%d)", bad, 0);
+   }
+#endif
+#endif
 
    /* 5. RETROGL_ZBIAS: a constant fill offset (0, -600) is the chip's bias
     *    for TRIANGLES only (fxdoom3.h fxzb_level_for) */
