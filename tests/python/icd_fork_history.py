@@ -87,6 +87,24 @@ REUSE = {
 }
 
 
+# The ICD 0.1.94 release integration (fork retro3dfx-094): the four 0.1.94 tracks
+# merged, the merge's own d3why fix (34b2604: FXD3_WHY_D3_UNSERVED) and the log
+# lines printf-checked (c055c72 rgl_log/rgl_sync, 43b2e84 the rgl_log_x/rgl_sync_x
+# declarations). 43b2e84 is the head the final review read; the intermediate
+# merges (396356a .. c055c72) carry neither every printf attribute nor (before
+# 34b2604) the d3why fix, so test_icd094_merge_source gates on 43b2e84 itself -
+# never on the presence of FXD3_WHY_D3_UNSERVED, a name its own check guards
+# (a guard that looks for its fix skips when a later merge loses it).
+INTEGRATION_094 = {
+    "name": "the ICD 0.1.94 integration (fork retro3dfx-094 43b2e84)",
+    "commits": ("43b2e84ea44650e14a3c54584c221da3e3ef5a91",),
+    "subjects": (
+        "ICD 0.1.94 integration: the rgl_log_x / rgl_sync_x wrappers are printf-checked too "
+        "(fxdd.c, fxddtex.c, fxcube.c declarations)",
+    ),
+}
+
+
 def _git(where, *args):
     """(returncode, stdout bytes); returncode None when git cannot be run."""
     try:

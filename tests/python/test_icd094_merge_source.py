@@ -6,12 +6,12 @@ Each track's own tests check its own change. These check what only the merge
 can break, each found while merging:
 
   - every reason fxd3_classify gives for dropping a draw (fxMesa->d3why) has its
-    OWN code, and fxRunPipeline's skip block counts each in its own counter. The
-    auditfix and cube tracks both took reason 4 (a DOT3 state fxd3_state_served
-    refuses / FXD3_WHY_CF_NOTREADY): merged textually, the first branch of the
-    skip block that tests 4 took both, so one reason was counted as the other
-    and the totals line lied. The merge gave auditfix's reason its own code,
-    FXD3_WHY_D3_UNSERVED (7).
+    OWN code, and fxRunPipeline's skip block counts each in its OWN counter - the
+    one its name says (SKIP_COUNTERS). The auditfix and cube tracks both took
+    reason 4 (a DOT3 state fxd3_state_served refuses / FXD3_WHY_CF_NOTREADY):
+    merged textually, the first branch of the skip block that tests 4 took both,
+    so one reason was counted as the other and the totals line lied. The merge
+    gave auditfix's reason its own code, FXD3_WHY_D3_UNSERVED (7).
   - every rgl_log line still has one argument per conversion. Three tracks
     added counters to the same "doom3 totals" line (22 %lu, 22 arguments after
     the merge); a shifted %lu prints the wrong counter under the wrong name and
@@ -19,32 +19,65 @@ can break, each found while merging:
     the compiler checks every call; these tests run that check with the
     retail build's compiler (i686 mingw, -Werror=format) and, compiler-free, a
     conversion count of every rgl_log call in the driver.
+  - [0.1.94 review] ... and every LABEL of the totals lines the .124 plan reads
+    ("doom3 totals", "cubeface totals") prints its own counter (DOOM3_TOTALS,
+    CUBEFACE_TOTALS). The counts and the compiler cannot see two counters of
+    the same type trading places - fxcm_freed printed as "cube draw(s)
+    dropped", RETROGL_DOT3=skip drops counted as "normal map not paletted" -
+    and the review showed both mutations passing every test.
 
-Both are shown to FAIL on the defect they guard (the checks are run on a
-mutated copy of the merged source in each test). Skips loudly when no clone
-carries the 0.1.94 merge (FXD3_WHY_D3_UNSERVED), or - the mingw check only -
-when the cross compiler is missing.
+Each check is shown to FAIL on the defect it guards (run on a mutated copy of
+the merged source in each test).
+
+WHICH TREE (0.1.94 review): this checkout's own fork clone when it has one,
+else the shared clone - chosen by EXISTENCE only, never by what the tree
+contains, so a worktree's own defect is never checked against another tree.
+The checks that are 0.1.94's own run when that clone's git HISTORY is at or
+after the integration (icd_fork_history INTEGRATION_094, 43b2e84) and skip
+loudly before it; until the review they asked for FXD3_WHY_D3_UNSERVED - the
+name the first check guards - so losing it skipped every check here (the
+format checks too) or ran them on the shared clone. The conversion scan of
+every rgl_log call needs no release and always runs on the chosen clone.
+Skips loudly when there is no clone, or - the mingw check only - when the
+cross compiler is missing.
 """
 import re
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
 
-ROOT = Path(__file__).resolve().parents[2]
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import icd_fork_history as ifh  # noqa: E402
+
+ROOT = HERE.parents[1]
 CANDIDATES = (ROOT / "voodoo-cleanroom/build/retro3dfx-gl/src/mesa/drivers/glide",
               Path("/home/voidsstr/development/retro-agent/voodoo-cleanroom/build/"
                    "retro3dfx-gl/src/mesa/drivers/glide"))
 MINGW = "i686-w64-mingw32-gcc"
 
 
+def _clone():
+    """the glide directory of this checkout's fork clone, else the shared one: the
+    first that EXISTS - never another tree while this checkout has its own"""
+    d = next((p for p in CANDIDATES if (p / "fxdrv.h").is_file()), None)
+    if d is None:
+        pytest.skip("no retro3dfx-gl clone - the merge and log-format checks did NOT run")
+    return d
+
+
 def _glide_dir():
-    for d in CANDIDATES:
-        if (d / "fxdrv.h").is_file() and "FXD3_WHY_D3_UNSERVED" in (d / "fxdrv.h").read_text(errors="replace"):
-            return d
-    pytest.skip("no retro3dfx-gl clone carries the ICD 0.1.94 integration (fxdrv.h "
-                "FXD3_WHY_D3_UNSERVED; fork branch retro3dfx-094) - the merge checks did NOT run")
+    """_clone(), for the checks that are 0.1.94's own: only when that clone's git
+    history is at or after the integration (never judged by the code under test)"""
+    d = _clone()
+    state = ifh.at_or_after(d, ifh.INTEGRATION_094)
+    if not state:
+        pytest.skip(f"{d}: {'history unreadable' if state is None else 'before'} "
+                    f"{ifh.INTEGRATION_094['name']} - the 0.1.94 merge checks did NOT run")
+    return d
 
 
 def _code(src):
@@ -66,18 +99,30 @@ def _func_body(src, name):
 # 1. the drop reasons
 # ---------------------------------------------------------------------------
 
+# [0.1.94 review] each reason (the literal or FXD3_WHY_* name fxd3_classify /
+# fxCheckIsInHardware give) and the counter the doom3/cubeface totals name it by
+SKIP_COUNTERS = {"1": "fxd3_skipped",                  # RETROGL_DOT3=skip
+                 "2": "fxd3_nopal",                    # DOT3 on an unpaletted normal map
+                 "FXD3_WHY_D3_UNSERVED": "fxd3_unserved",
+                 "FXD3_WHY_CF_NOTREADY": "fxcf_notready",
+                 "FXD3_WHY_CF_SOFT": "fxcf_soft",
+                 "FXD3_WHY_CF_PALETTE": "fxcf_paletted"}
+
+
 def check_skip_reasons(drv, dd, tris):
-    """drv/dd/tris = the text of fxdrv.h, fxdd.c, fxtris.c. Raises AssertionError
-    unless every drop reason has its own code and its own counter."""
+    """drv/dd/tris = the text of the headers (fxdrv.h, fxdoom3.h, fxcube.h), fxdd.c,
+    fxtris.c. Raises AssertionError unless every drop reason has its own code and
+    its own counter - the one SKIP_COUNTERS names."""
     drv, dd, tris = _code(drv), _code(dd), _code(tris)
     named = {m.group(1): int(m.group(2))
              for m in re.finditer(r"#define\s+(FXD3_WHY_\w+)\s+(\d+)", drv)}
-    assert named, "no FXD3_WHY_* code in fxdrv.h"
+    assert named, "no FXD3_WHY_* code in the headers"
 
     def value(tok):
         return int(tok) if tok.isdigit() else named[tok]
 
-    set_at = re.findall(r"\*why\s*=\s*(\w+)\s*;", _func_body(dd, "fxd3_classify"))
+    classify = _func_body(dd, "fxd3_classify")
+    set_at = re.findall(r"\*why\s*=\s*(\w+)\s*;", classify)
     set_at += re.findall(r"fxMesa->d3why\s*=\s*(FXD3_WHY_\w+|\d+)\s*;", tris)
     reasons = sorted({t for t in set_at if t != "0"})
     assert set(named) <= set(reasons), \
@@ -103,10 +148,21 @@ def check_skip_reasons(drv, dd, tris):
         f"every reason but 3 (any other cube/DOT3 use: {tail.group(1)}) needs its own branch; " \
         f"left to the final else: {untested}"
     assert tail.group(1) == "fxcm_skipped"
+    # [0.1.94 review] ... and each reason's counter is the one its name says
+    got = {value(t): c for t, c in chain}
+    want = {value(t): c for t, c in SKIP_COUNTERS.items()}
+    assert got == want, f"a drop reason is counted in another reason's counter: {got} != {want}"
+    # reasons 1 and 2 are literals: pinned where they are SET, too
+    assert re.search(r"if \(fxd3_mode_cur == FXD3_SKIP\)\s*\{\s*\*why = 1;\s*return FXD3S_SKIP;",
+                     classify), "reason 1 is RETROGL_DOT3=skip"
+    assert re.search(r"return FXD3S_DOT3V;\s*\*why = 2;\s*return FXD3S_SKIP;", classify), \
+        "reason 2 is a DOT3 draw whose normal map is not paletted (outside the vertex mode)"
 
 
 def _skip_sources(d):
-    return tuple((d / n).read_text(errors="replace") for n in ("fxdrv.h", "fxdd.c", "fxtris.c"))
+    hdr = "\n".join((d / n).read_text(errors="replace") for n in ("fxdrv.h", "fxdoom3.h", "fxcube.h")
+                    if (d / n).is_file())
+    return (hdr,) + tuple((d / n).read_text(errors="replace") for n in ("fxdd.c", "fxtris.c"))
 
 
 def test_every_drop_reason_has_its_own_code_and_its_own_counter():
@@ -132,6 +188,32 @@ def test_the_reason_check_fails_on_the_textual_merge():
     j = tris.index(";", i) + 1
     with pytest.raises(AssertionError, match="left to the final else"):
         check_skip_reasons(drv, dd, tris[:i] + tris[j:])
+
+
+def test_the_reason_check_fails_on_two_reasons_trading_counters():
+    """[0.1.94 review] A merge that pairs a reason with ANOTHER reason's counter
+    keeps every code and every counter distinct - only the pairing sees it:
+    RETROGL_DOT3=skip drops counted as "normal map not paletted", and two cube
+    reasons swapped. Also the literal reasons moved where they are set."""
+    drv, dd, tris = _skip_sources(_glide_dir())
+    old = ("if (fxMesa->d3why == 1)\n         fxd3_skipped++;\n      else if (fxMesa->d3why == 2)\n"
+           "         fxd3_nopal++;")
+    assert old in tris
+    new = old.replace("fxd3_skipped", "@").replace("fxd3_nopal", "fxd3_skipped").replace("@", "fxd3_nopal")
+    with pytest.raises(AssertionError, match="another reason's counter"):
+        check_skip_reasons(drv, dd, tris.replace(old, new))
+    soft = "fxMesa->d3why == FXD3_WHY_CF_SOFT)\n         fxcf_soft++;"
+    pal = "fxMesa->d3why == FXD3_WHY_CF_PALETTE)\n         fxcf_paletted++;"
+    assert soft in tris and pal in tris
+    swapped = tris.replace(soft, "@1").replace(pal, soft.replace("fxcf_soft", "fxcf_paletted")) \
+        .replace("@1", pal.replace("fxcf_paletted", "fxcf_soft"))
+    with pytest.raises(AssertionError, match="another reason's counter"):
+        check_skip_reasons(drv, dd, swapped)
+    # the codes swapped where they are set (the skip block untouched)
+    assert "*why = 1;" in dd and "*why = 2;" in dd
+    with pytest.raises(AssertionError, match="reason 1 is RETROGL_DOT3=skip"):
+        check_skip_reasons(drv, dd.replace("*why = 1;", "*why = @;").replace("*why = 2;", "*why = 1;")
+                           .replace("*why = @;", "*why = 2;"), tris)
 
 
 # ---------------------------------------------------------------------------
@@ -199,15 +281,121 @@ def check_log_calls(src):
 
 
 def test_every_log_call_has_one_argument_per_conversion():
-    d = _glide_dir()
+    """No release needed: every rgl_log call of the chosen clone, whatever its
+    history (0 mismatches on 0.1.93 r10 26d6ee5 as on 0.1.94)."""
+    d = _clone()
     total = 0
     for p in sorted(d.glob("*.c")):
         total += check_log_calls(p.read_text(errors="replace"))
     assert total >= 100, f"only {total} rgl_log calls found - the scan is not reading the driver"
-    api = _func_body(_code((d / "fxapi.c").read_text(errors="replace")), "fxMesaDestroyContext")
+
+
+def test_the_doom3_totals_line_carries_its_22_counters():
+    api = _func_body(_code((_glide_dir() / "fxapi.c").read_text(errors="replace")),
+                     "fxMesaDestroyContext")
     i = api.index('"doom3 totals: ')
     args = _call_args(api, api.rindex("(", 0, i))
     assert len(args) - 1 == 22, f"the doom3 totals line carries {len(args) - 1} counters, 0.1.94 has 22"
+
+
+# [0.1.94 review] each label of a totals line - its text with the conversion
+# where its value goes - and the argument that must fill it
+DOOM3_TOTALS = (
+    ("DOT3 draws %lu", "fxd3_draws"),
+    ("with %lu palette download(s)", "fxd3_pals"),
+    ("%lu kept the last palette", "fxd3_noL"),
+    ("%lu dropped by RETROGL_DOT3=skip", "fxd3_skipped"),
+    ("%lu dropped (normal map not paletted", "fxd3_nopal"),
+    ("%lu drawn with the per-vertex term alone", "fxd3_vonly"),
+    ("%lu dropped (a unit-0 env", "fxd3_unserved"),
+    ("%lu with a primary colour that is not white", "fxd3_tinted"),
+    ("cube faces stored %lu", "fxcm_faces"),
+    ("(%lu too large", "fxcm_big"),
+    ("%lu given no texels", "fxcm_nulls"),
+    ("classified %lu normalisation", "fxcm_kinds[1]"),
+    ("/ %lu one colour", "fxcm_kinds[2]"),
+    ("/ %lu per-vertex lookup", "fxcm_kinds[0]"),
+    ("%lu cube object(s) freed", "fxcm_freed"),
+    ("%lu cube draw(s) dropped", "fxcm_skipped"),
+    ("%lu DOT3-state change(s)", "fxd3_resetups"),
+    ("stencil draws %lu walked twice", "fxs2_draws"),
+    ("(%lu point/line run(s)", "fxs2_prims"),
+    ("%lu state(s) sent to software", "fxs2_soft"),
+    ("in hardware: %lu state(s)", "fxzb_states"),
+    ("%lu left to the per-triangle path", "fxzb_inexact"),
+)
+CUBEFACE_TOTALS = (
+    ("RETROGL_CUBEMAP=face - %lu cube draw(s) drawn", "fxcf_draws"),
+    ("(%lu in submission order", "fxcf_ordered"),
+    ("order matters), %lu triangle(s)", "fxcf_tris"),
+    ("%lu of them split along the face boundaries", "fxcf_split"),
+    ("into %lu piece(s)", "fxcf_pieces"),
+    ("%lu face texture switch(es)", "fxcf_switches"),
+    ("%lu split batch(es) drawn LEQUAL", "fxcf_relaxed"),
+    ("LEQUAL %d steps nearer", "FXCF_SPLIT_BIAS"),
+    ("%lu time(s) the bins were drawn early", "fxcf_early"),
+    ("%lu face level(s) stored", "fxcf_levels"),
+    ("%lu left stale", "fxcf_stale"),
+    ("dropped: %lu draw(s) whose faces were not all stored", "fxcf_notready"),
+    ("%lu flat/two-side-lit", "fxcf_noraster"),
+    ("%lu needing software for another reason", "fxcf_soft"),
+    ("%lu whose vertex layout did not", "fxcf_layout"),
+    ("%lu of a paletted cube", "fxcf_paletted"),
+    ("%lu point/line(s)", "fxcf_prims"),
+    ("%lu triangle(s) without a face texture", "fxcf_lost"),
+)
+
+
+def check_totals_labels(api_src, prefix, table):
+    """the totals line of fxMesaDestroyContext whose format starts with `prefix`:
+    every label of `table` prints the argument the table gives it - once."""
+    api = _func_body(_code(api_src), "fxMesaDestroyContext")
+    i = api.index('"' + prefix)
+    args = _call_args(api, api.rindex("(", 0, i))
+    text = "".join(re.findall(r'"((?:[^"\\]|\\.)*)"', args[0]))
+    convs = [c for c in CONV.finditer(text) if c.group(1) != "%"]
+    assert len(convs) == len(args) - 1 == len(table), \
+        f"{prefix!r}: {len(convs)} conversion(s), {len(args) - 1} argument(s), {len(table)} label(s)"
+    assert len({c for _, c in table}) == len(table), "a counter named twice in the table"
+    filled, pos = [], 0
+    for c, a in zip(convs, args[1:]):
+        filled += [text[pos:c.start()], "{%s}" % a]
+        pos = c.end()
+    filled = "".join(filled + [text[pos:]])
+    bad = []
+    for label, ctr in table:
+        conv = CONV.search(label)
+        want = label[:conv.start()] + "{%s}" % ctr + label[conv.end():]
+        if filled.count(want) != 1:
+            bad.append(f"{label!r} -> {ctr}")
+    assert not bad, f"{prefix!r} labels printing another counter:\n" + "\n".join(bad)
+
+
+def test_every_totals_label_prints_its_own_counter():
+    api = (_glide_dir() / "fxapi.c").read_text(errors="replace")
+    check_totals_labels(api, "doom3 totals: ", DOOM3_TOTALS)
+    check_totals_labels(api, "cubeface totals: ", CUBEFACE_TOTALS)
+
+
+def test_the_label_check_fails_on_counters_trading_places():
+    """[0.1.94 review] The two mutations the review ran (both passed every test
+    then): cube objects freed printed as "cube draw(s) dropped", and the reverse;
+    the too-large and NULL face counts swapped. And one in the cubeface line."""
+    src = (_glide_dir() / "fxapi.c").read_text(errors="replace")
+    assert "fxcm_freed, fxcm_skipped," in src
+    with pytest.raises(AssertionError, match="cube draw"):
+        check_totals_labels(src.replace("fxcm_freed, fxcm_skipped,", "fxcm_skipped, fxcm_freed,"),
+                            "doom3 totals: ", DOOM3_TOTALS)
+    assert "fxcm_faces, fxcm_big, fxcm_nulls," in src
+    with pytest.raises(AssertionError, match="too large"):
+        check_totals_labels(src.replace("fxcm_faces, fxcm_big, fxcm_nulls,",
+                                        "fxcm_faces, fxcm_nulls, fxcm_big,"),
+                            "doom3 totals: ", DOOM3_TOTALS)
+    assert "FXCF_SPLIT_BIAS, fxcf_early, fxcf_levels," in src
+    with pytest.raises(AssertionError, match="drawn early"):
+        check_totals_labels(src.replace("FXCF_SPLIT_BIAS, fxcf_early, fxcf_levels,",
+                                        "FXCF_SPLIT_BIAS, fxcf_levels, fxcf_early,"),
+                            "cubeface totals: ", CUBEFACE_TOTALS)
 
 
 def test_the_count_check_fails_on_a_shifted_totals_line():
