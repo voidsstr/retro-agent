@@ -256,19 +256,25 @@ ICD=$PWD/voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/opengl32_retail_v
    - no `glide3x.dll` sits beside `quake3.exe`, `quake2.exe` or `DOOM3_V5.exe`;
    - every lane's ICD file is r10: Quake II and III's game-local `retrogl.dll`, and
      `system32\retroicd.dll`. The rounds' lanes OVERWRITE a different one, and their downgrade
-     guard cannot tell r1 from r10;
+     guard cannot tell r1 from r10. An ABSENT file is refused too; `--allow-icd-restage` turns
+     a difference into a warning when the re-stage is meant;
    - `FX_GLIDE_NO_CPU_EXTENSIONS` reads as off everywhere `hwcGetenv` looks: a non-zero value in
      a glide key, the persisted environment or the agent's environment refuses (a stored `0` is
      a warning).
 
 **Round 1 - off = old (cfg 5, unattended).** `system32` stays `0fa2da0a` (the `retrogl` lanes).
-The 094g C build is staged game-local (the `allours` lanes), with the same ICD in both:
+The 094g C build is staged game-local (the `allours` lanes), with the same ICD in both. This is
+the 094g DLL's first run on silicon, so any failed cell stops the round
+(`--stop-on-cell-failure`, exit 10) instead of launching the new DLL again:
 
 ```
 V56K_CLEANROOM_ICD=$ICD V56K_CLEANROOM_GLIDE=$PWD/$E/glide3x_h5_094g_c_7a2f2f69.dll \
   python3 scripts/benchmarks/v56k_aa_round.py --host 192.168.1.124 --cfg 5 --no-shots \
-  --cell-timeout 2400 --cells-file $E/cells_094g_off.json --outdir $E/r1_off
+  --stop-on-cell-failure --cell-timeout 2400 --cells-file $E/cells_094g_off.json --outdir $E/r1_off
 ```
+
+After an exit 10, safe-reboot first, then delete any `glide3x.dll` the stopped cell left beside a
+game exe (`ab_check.py preflight` from step 0 lists it).
 
 The cells are Quake III 1024x768x32 A-B three times, Quake II 1024x768x16 A-B twice, and DOOM 3
 640x480 A-B once. It passes when all of these hold:
@@ -291,8 +297,12 @@ The cells are Quake III 1024x768x32 A-B three times, Quake II 1024x768x16 A-B tw
 
 ```
 V56K_CLEANROOM_ICD=$ICD python3 scripts/benchmarks/v56k_aa_round.py --host 192.168.1.124 --cfg 5 \
-  --no-shots --cell-timeout 2400 --cells-file $E/cells_094g_osd.json --outdir $E/r2_osd
+  --no-shots --stop-on-cell-failure --cell-timeout 2400 --cells-file $E/cells_094g_osd.json \
+  --outdir $E/r2_osd
 ```
+
+A failed overlay cell stops the round (exit 10): run nothing more with `FX_GLIDE_OSD` until it is
+understood (hazard 3).
 
 The cells:
 
