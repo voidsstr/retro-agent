@@ -560,10 +560,10 @@ async def amain(a):
     # Panel 2.4.2 (review of 2.4.1, MAJOR): that batch BLANKS the panel's gated
     # Glide-key names (bench.GLIDE_KEY_PINS), so a value set only in the Glide key -
     # the quincunx and OSD rounds' switches - never reaches a capture: the shots show
-    # the build's DEFAULT path. Until 2.4.1 such a value DID reach the shots, and
-    # v56k_aa_round armed its cells alone - a Quincunx round's shots would have been
-    # stock 4x beside cells whose C:\glideaa.log said ACTIVE. Said here as the bench
-    # campaign says it (v56k_aa_round reads these lines into round.json).
+    # the build's DEFAULT path. Before panel 2.4.0's pins such a value DID reach the
+    # shots, and v56k_aa_round armed its cells alone - a Quincunx round's shots would
+    # have been stock 4x beside cells whose C:\glideaa.log said ACTIVE. Said here as
+    # the bench campaign says it (v56k_aa_round reads these lines into round.json).
     for line in await glide_key_not_applied(a.host, launch):
         log(line)
     log(f"output -> {outdir}")
