@@ -46,7 +46,8 @@ sys.path.insert(0, str(_HERE))
 from brain_test_support import (REPO, StepClock, load_brain, make_sdk, put_prompt,  # noqa: E402
                                 run, stub_guard, stub_tools, text_event, until)
 
-BASELINE = "f64e6be1a2e63e12b06d15fa08496a3862d88c5b"   # last brain commit before the change
+BASELINE = "cfe1d69eb6de47b28f708af442fad3343c0b9895"   # the shared-memory change (2026-12-15), the last deliberate
+                                                         # change to the Claude path; f64e6be1 before it
 HOST = "192.168.1.150"
 SIBLINGS = ["/x/retro-agent-private", "/x/nsc-assistant"]
 
