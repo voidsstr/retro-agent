@@ -26,7 +26,9 @@ So here:
 The fork's objects come from the clone under voodoo-cleanroom/build/ (this
 checkout's, else the main tree's), shared read-only (git clone --shared into a
 temporary directory: the clone's refs, index and working tree are never
-touched). Without one, every check here SKIPS loudly.
+touched). Without one, every check here SKIPS loudly; a check whose commits the
+clone no longer holds (a branch deleted and pruned after a landing) skips loudly
+on its own, the others still run.
 """
 import subprocess
 import sys
@@ -67,12 +69,21 @@ def source():
         if r.returncode:
             continue
         common = Path(r.stdout.strip())
-        if all(subprocess.run(["git", "--git-dir", str(common), "cat-file", "-e",
-                               f"{x}^{{commit}}"], capture_output=True).returncode == 0
-               for x in (R10, REUSE_HEAD, COMPACTFIX, FEATURE)):
+        if subprocess.run(["git", "--git-dir", str(common), "cat-file", "-e", f"{R10}^{{commit}}"],
+                          capture_output=True).returncode == 0:
             return common
-    pytest.skip("no retro3dfx-gl clone holding 26d6ee5, 6caafb4, 56d102b and 08ba675 under "
-                "voodoo-cleanroom/build/ - the fork-history checks did NOT run")
+    pytest.skip("no retro3dfx-gl clone holding 26d6ee5 (0.1.93 r10) under voodoo-cleanroom/build/ "
+                "- the fork-history checks did NOT run")
+
+
+def _need(repo, *revs):
+    """Skip THIS check loudly when the fork's object store lacks a commit it uses
+    (a branch deleted after a landing and pruned): the other checks still run."""
+    missing = [r[:7] for r in revs
+               if subprocess.run(["git", "-C", str(repo), "cat-file", "-e", r + "^{commit}"],
+                                 capture_output=True).returncode]
+    if missing:
+        pytest.skip(f"the fork clone's history has no {', '.join(missing)} - this check did NOT run")
 
 
 @pytest.fixture(scope="module")
@@ -100,16 +111,19 @@ def _subject(repo, rev):
 
 # ---- (a) the verdicts -----------------------------------------------------------
 def test_fork_master_r10_is_before_both_changes(scratch):
+    _need(scratch, R10)
     assert ifh.judge(scratch, ifh.AUDIT_FIXES, R10) is False
     assert ifh.judge(scratch, ifh.REUSE, R10) is False
 
 
 def test_both_fix_branches_are_after_the_audit_fixes(scratch):
+    _need(scratch, REUSE_HEAD, COMPACTFIX)
     assert ifh.judge(scratch, ifh.AUDIT_FIXES, REUSE_HEAD) is True
     assert ifh.judge(scratch, ifh.AUDIT_FIXES, COMPACTFIX) is True
 
 
 def test_only_the_reuse_branch_carries_the_switch(scratch):
+    _need(scratch, FEATURE, REUSE_HEAD, COMPACTFIX)
     assert ifh.judge(scratch, ifh.REUSE, FEATURE) is True
     assert ifh.judge(scratch, ifh.REUSE, REUSE_HEAD) is True
     # compactfix's message says "WITHOUT RETROGL_TNL_REUSE": no subject line matches
@@ -117,11 +131,13 @@ def test_only_the_reuse_branch_carries_the_switch(scratch):
 
 
 def test_a_merge_keeps_the_verdict(scratch):
+    _need(scratch, COMPACTFIX)
     merge = _commit(scratch, COMPACTFIX, [R10, COMPACTFIX], "Merge retro3dfx-094-compactfix\n")
     assert ifh.judge(scratch, ifh.AUDIT_FIXES, merge) is True
 
 
 def test_a_cherry_pick_keeps_the_verdict_by_its_subject(scratch):
+    _need(scratch, COMPACTFIX, FEATURE)
     msg = _git(scratch, "log", "-1", "--format=%B", COMPACTFIX) + "\n"
     pick = _commit(scratch, COMPACTFIX, [R10], msg)
     r = subprocess.run(["git", "-C", str(scratch), "merge-base", "--is-ancestor", COMPACTFIX, pick])
@@ -134,6 +150,7 @@ def test_a_cherry_pick_keeps_the_verdict_by_its_subject(scratch):
 def test_git_squash_message_keeps_the_verdict(scratch):
     """`git merge --squash` writes 'Squashed commit of the following:' with every
     squashed commit's message indented under it."""
+    _need(scratch, REUSE_HEAD)
     msg = ("Squashed commit of the following:\n\ncommit %s\nAuthor: x <x@invalid>\n\n    %s\n"
            % (REUSE_HEAD, _subject(scratch, REUSE_HEAD)))
     sq = _commit(scratch, REUSE_HEAD, [R10], msg)
@@ -141,6 +158,7 @@ def test_git_squash_message_keeps_the_verdict(scratch):
 
 
 def test_a_landing_with_a_new_message_is_not_recognised(scratch):
+    _need(scratch, COMPACTFIX)
     """The documented limit: neither the commit nor its subject survives. Whoever
     lands that way adds the landed commit to the change's `commits`."""
     sq = _commit(scratch, COMPACTFIX, [R10], "ICD 0.1.94 lands\n")
@@ -149,6 +167,7 @@ def test_a_landing_with_a_new_message_is_not_recognised(scratch):
 
 
 def test_a_revert_on_top_of_the_fix_is_still_after_it(scratch):
+    _need(scratch, REUSE_HEAD)
     """The point of the helper: a tree that LOST the fix after it landed is judged
     by its history, so the guards run - and fail."""
     lost = _commit(scratch, R10, [REUSE_HEAD], "merge conflict resolved the old way\n")
@@ -170,6 +189,7 @@ def test_a_tree_outside_a_fork_clone_is_unknown(tmp_path):
 @pytest.mark.parametrize("change", ["AUDIT_FIXES", "REUSE"])
 def test_every_subject_is_one_of_the_changes_commits(scratch, change):
     ch = getattr(ifh, change)
+    _need(scratch, *ch["commits"])
     own = {_subject(scratch, c) for c in ch["commits"]}
     for s in ch["subjects"]:
         assert s in own, f"{change}: a subject no listed commit carries: {s[:70]}..."
@@ -218,6 +238,7 @@ def _module(name):
 
 
 def test_the_audit_guards_fail_on_a_tree_that_lost_the_fix(scratch, tmp_path, monkeypatch):
+    _need(scratch, COMPACTFIX)
     lost = _tree(scratch, tmp_path, COMPACTFIX, AUDIT_FILES,
                  replace={"src/mesa/tnl/t_array_api.c": R10})
     audit = _module("test_icd_audit_reuse_source")
@@ -231,6 +252,7 @@ def test_the_audit_guards_fail_on_a_tree_that_lost_the_fix(scratch, tmp_path, mo
 
 
 def test_the_audit_guards_run_and_pass_on_both_fix_branches(scratch, tmp_path, monkeypatch):
+    _need(scratch, COMPACTFIX, REUSE_HEAD)
     audit = _module("test_icd_audit_reuse_source")
     compact = _module("test_icd_compact_real_mesa")
     for rev in (COMPACTFIX, REUSE_HEAD):
@@ -243,6 +265,7 @@ def test_the_audit_guards_run_and_pass_on_both_fix_branches(scratch, tmp_path, m
 
 
 def test_the_audit_guards_skip_loudly_before_the_fix(scratch, tmp_path, monkeypatch):
+    _need(scratch, R10)
     old = _tree(scratch, tmp_path, R10, AUDIT_FILES)
     audit = _module("test_icd_audit_reuse_source")
     monkeypatch.setattr(audit, "CANDIDATES", (old / "src/mesa",))
@@ -251,6 +274,7 @@ def test_the_audit_guards_skip_loudly_before_the_fix(scratch, tmp_path, monkeypa
 
 
 def test_the_reuse_guards_fail_on_a_tree_that_lost_the_switch(scratch, tmp_path, monkeypatch):
+    _need(scratch, REUSE_HEAD)
     lost = _tree(scratch, tmp_path, REUSE_HEAD, REUSE_FILES,
                  drop=("src/mesa/tnl/t_reuse.h",))
     reuse = _module("test_icd_tnlreuse_source")
@@ -260,6 +284,7 @@ def test_the_reuse_guards_fail_on_a_tree_that_lost_the_switch(scratch, tmp_path,
 
 
 def test_the_reuse_guards_skip_on_the_compactfix_branch(scratch, tmp_path, monkeypatch):
+    _need(scratch, COMPACTFIX)
     t = _tree(scratch, tmp_path, COMPACTFIX, AUDIT_FILES)
     reuse = _module("test_icd_tnlreuse_source")
     monkeypatch.setattr(reuse, "CANDIDATES", (t / "src/mesa",))
