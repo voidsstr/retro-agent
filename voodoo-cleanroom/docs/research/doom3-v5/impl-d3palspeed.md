@@ -153,6 +153,36 @@ gain the same way, which is the only thing that changes outside the palette path
   be offered by the panel.
 - **Memory**: the decode cache holds 16 KB (4 x 256 x 16 bytes), the context 1 KB more (`d3palHw`).
 
+## Off the box: the compiled DLL under Wine - PASS
+
+The host tests prove the arithmetic and model the table; they do not run the compiled DLL, and the
+per-vertex loop's claim (the same bytes as r10) rests on code generation. So a second agent ran the
+DLL itself (`d473a9a6`) under Wine over a recording fake glide3x: `tools/d3pal_wine.sh` builds
+`tools/glide3pal_gen.py`'s fake (a Voodoo5 with no hardware that hashes, per step, the vertex bytes
+the ICD sends and, at every draw call, the palette table as the card would hold it after h5 Glide's
+6666 conversion, with the table type and the TMUs' texture sources) and `tools/d3pal_probe.c`
+(14 steps of DOOM 3-shaped DOT3 draws: coherent light vectors with the texel repeating and
+changing, a run of incoherent draws, an ordinary paletted draw between, the one-colour ambient
+cube, a cube sampled per vertex, a 2-component light vector, an unrelated texture deleted between
+two equal draws, and the two 0.1.93 defects - a constant light vector and a texture palette
+rewritten in place). Result (`vcr-kmd/evidence/perf_1216/d3palspeed/wine_d473a9a6/`):
+
+- `fast`, `fast` named and `0` give the card the same vertices and the same table at every draw,
+  in both `RETROGL_DOT3` modes;
+- against the r10 release every step is the same, vertices included, except the two fixed cases,
+  which differ as they must - so the rewritten per-vertex loop sends r10's bytes on the compiled
+  code, for the normalisation cube (`rsqrtss`), the one-colour cube, the per-vertex cube lookup, a
+  2-component vector and incoherent draws;
+- `nodl` differs in the table at 12 of 14 steps and not in the vertices (the comparison sees a
+  stale palette);
+- downloads: vertex mode `fast` 20 / `0` 26 (the flat run 1 / 5; after a texture deletion 1 / 2,
+  r10 1), draw mode 24 / 26; the ICD's totals agree, and its `caps:` log is two lines ending with
+  the `RETROGL_DOT3PAL` default.
+
+It shows what the card would be sent and hold; it says nothing about speed, a real board or Glide.
+Rerun it on any rebuild: `bash voodoo-cleanroom/tools/d3pal_wine.sh <icd.dll> <outdir>
+vcr-kmd/evidence/perf_1215/doom3_093/opengl32_retail_v0.1.93_r10.dll` (exit 0 = pass).
+
 ## How the lead tests it on `.124`
 
 Box and method as round 6 (`vcr-kmd/evidence/perf_1215/doom3_093/README.md`): cfg 5 (4 chips no AA),
@@ -237,7 +267,9 @@ native `the_scratch_never_keeps_a_freed_block` cover the same finding; `fxcaps.h
   loop, the switch read, the counters), `fxddtex.c` (generation bumps, `d3palSerial` gone),
   `fxapi.c` (log lines, totals, teardown bump, `gl3DfxSetPaletteEXT`, the caps lines), `fxdrv.h`
   (include, `d3palGen`, `d3palHw[256]`, externs, `d3palSerial` gone), `fxcaps.h` (markers).
-- retro-agent: `tests/native/test_icd_d3palspeed.c` (22) + `tests/native/fxd3pal_pin.h`,
+- retro-agent: `voodoo-cleanroom/tools/d3pal_wine.sh`, `d3pal_probe.c`, `glide3pal_gen.py` (the
+  off-box check above; evidence `wine_d473a9a6/`),
+  `tests/native/test_icd_d3palspeed.c` (22) + `tests/native/fxd3pal_pin.h`,
   `tests/native/test_icd_doom3.c` (+1: the stride-0 light) + `tests/native/fxdoom3_pin.h`,
   `tests/python/test_icd_d3palspeed_source.py` (19), `tests/python/test_icd_doom3_source.py`
   (`RETROGL_DOT3PAL` in its getenv/marker checks when the clone carries `fxd3pal.h`), this note,

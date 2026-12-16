@@ -30,3 +30,37 @@ four open audit findings of the palette path and the cheaper per-vertex loop) on
   `../../perf_1215/doom3_093/split_retrogl.py` now keeps the `d3pal totals:` line.
 
 Written by agents without hardware access: nothing here has run on the box yet.
+
+## Off the box: the compiled DLL under Wine (2026-12-16) - PASS
+
+`wine_d473a9a6/` (`results.txt`, each run's probe output `*.out` and the ICD's own
+`C:\retrogl.log` `*.icdlog`), made by `voodoo-cleanroom/tools/d3pal_wine.sh <this DLL> <out>
+../../perf_1215/doom3_093/opengl32_retail_v0.1.93_r10.dll`: `tools/d3pal_probe.c` draws 14 steps of
+DOOM 3-shaped DOT3 bump draws (a paletted normal map through the shared palette, unit 1 a cube
+under COMBINE DOT3_RGBA over per-vertex light vectors) through the ICD over a RECORDING fake
+glide3x (`tools/glide3pal_gen.py`: a Voodoo5 with no hardware) that hashes, per step, the vertex
+bytes the ICD sends and, at every draw call, the palette table AS THE CARD WOULD HOLD IT after h5
+Glide's 6666 conversion (with the table type and both TMUs' texture sources).
+
+- `fast` (unset), `fast` (named) and `0`: the same vertices and the same table at every draw, in
+  all 14 steps; the same for `fast` and `0` under `RETROGL_DOT3=draw`. So the integer builders, the
+  flat-palette key and the skipped downloads change nothing the card holds when it draws.
+- Against the 0.1.93 r10 release (`def82204`): every step the same, vertices included, except the
+  two the audit fixes change - a constant (stride-0) light vector (r10 kept the previous draw's
+  palette and gave no per-vertex term) and a texture's own palette rewritten in place (r10 kept
+  the table built from the old entries) - which differ, as they must. The rewritten per-vertex loop
+  therefore sends the card r10's bytes on the compiled code (`rsqrtss` path, the one-colour cube,
+  the per-vertex cube lookup, a 2-component light vector, incoherent draws), not only in the host
+  test.
+- `nodl` sends the same vertices and a different table in 12 of 14 steps: the comparison sees a
+  stale palette.
+- Palette table downloads (the fake's count, including the real table put back): vertex mode
+  `fast` 20 against `0` 26 (the flat run 1 against 5; the rebuild after a texture deletion is
+  equal at 6666 precision and not sent: `fast` 1, `0` 2, r10 1; a map whose own palette holds the
+  shared palette's entries: `fast` 1, `0` 2), draw mode 24 against 26. The ICD's
+  totals agree (`fast`: 4 flat keeps, 2 built but not sent, 4 source palettes decoded, 1 draw with a
+  constant light vector; `0`: every palette built is sent), its `caps:` log is two lines ending
+  `RETROGL_DEFAULT:RETROGL_DOT3PAL=fast`, and the cube kinds read `1 normalisation / 1 one colour / 1
+  per-vertex lookup` in the vertex mode.
+
+It proves what the card would be sent and hold, not speed and not a real board or Glide.
