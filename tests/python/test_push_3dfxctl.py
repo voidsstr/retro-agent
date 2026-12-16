@@ -257,6 +257,40 @@ def test_share_is_explicit_and_read_back_through_the_mount(push, share, capsys):
     assert "NOT published" in str(e.value)
 
 
+
+def test_a_publish_that_cannot_be_read_back_is_never_reported_as_published(push, share, tmp_path,
+                                                                           monkeypatch, capsys):
+    """Review of panel 2.4.1: when the host could not read /mnt/retro-share, publish()
+    printed "copied, NOT verified" - and then the PUBLISHED banner, exit 0. A copy
+    through the box's Z: may be dropped or half-written on this NAS, and every NT 5.x
+    Voodoo box copies whatever is there at its next agent start. Now --share refuses
+    before anything is copied when the mount is not readable, unless --unverified;
+    then, or when a read-back fails part-way, the run ends NOT VERIFIED, exit 4."""
+    exe = push.EXE.read_bytes()
+    gone = tmp_path / "nomount" / "Utility" / "Retro Automation" / "3dfx"
+    monkeypatch.setattr(push, "SHARE_MNT", gone)
+    assert not push.share_readable() and push.share_readable(share)
+    box = FakeBox(share, _version_of_source())
+    with pytest.raises(SystemExit) as e:
+        run(push, box, ["--share"])
+    assert "--share refused" in str(e.value) and "--unverified" in str(e.value)
+    assert box.cmds == [] and not (share / "3dfxctl.exe").exists(), "copied before refusing"
+    # --unverified: published, and said NOT VERIFIED - never the plain banner, never 0
+    box = FakeBox(share, _version_of_source())
+    assert run(push, box, ["--share", "--unverified"]) == push.EXIT_UNVERIFIED
+    assert (share / "3dfxctl.exe").read_bytes() == exe
+    out = capsys.readouterr().out
+    assert "PUBLISHED - NOT VERIFIED" in out and "!!! PUBLISHED: every" not in out
+    # the mount was there at the start and a read-back still failed: the same ending
+    monkeypatch.setattr(push, "SHARE_MNT", share)
+    monkeypatch.setattr(push, "share_copy", lambda name="3dfxctl.exe", mnt=None: None)
+    box = FakeBox(share, _version_of_source())
+    assert run(push, box, ["--share"]) == push.EXIT_UNVERIFIED
+    assert "PUBLISHED - NOT VERIFIED: 3dfxctl.exe, 3dfxlogo.ico" in capsys.readouterr().out
+    # --unverified qualifies --share and nothing else
+    with pytest.raises(SystemExit):
+        push.check_args(push.parse([HOST, "--deploy", "--unverified"]))
+
 def test_a_panel_of_another_version_on_the_box_exits_3(push, share, capsys):
     want = _version_of_source()
     assert run(push, FakeBox(share, want), ["--report"]) == 0

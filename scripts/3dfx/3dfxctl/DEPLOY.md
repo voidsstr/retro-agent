@@ -396,7 +396,13 @@ key back - never `REGDELETE`, which deletes the whole `Software\RetroAgent` key.
 Every report the script prints is checked against the exe's own VERSIONINFO
 (`3dfx Control Panel <version> report`, exit 3 when the box runs another
 build); after `--deploy` without `--hold` it says loudly when the share holds
-another build. Tests: `tests/python/test_push_3dfxctl.py`.
+another build. **A publish that cannot be read back is not reported as one
+(2.4.2, the review of 2.4.1):** 2.4.1 printed "copied, NOT verified" and then
+the PUBLISHED banner, exit 0, when the host's `/mnt/retro-share` could not be
+read. Now `--share` refuses before anything is copied while that mount is not
+readable, unless `--unverified` is given; then - or when a read-back fails
+part-way - the run ends with `PUBLISHED - NOT VERIFIED`, exit 4. Tests:
+`tests/python/test_push_3dfxctl.py`.
 
 ## Deploy to `.124` and verify (the owning session; nothing here was run on `.124`)
 

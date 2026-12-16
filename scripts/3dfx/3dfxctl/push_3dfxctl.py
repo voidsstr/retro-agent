@@ -51,7 +51,13 @@ of a test plan.
 
 --share copies the exe and the logo to the share through the box's Z: and
 reads both back through the host's /mnt/retro-share (a different mount from
-the one written through) - md5, not a size in a `dir` listing.
+the one written through) - md5, not a size in a `dir` listing. A publish that
+cannot be read back is NOT a publish that worked (2.4.2, the review of 2.4.1:
+an unreadable mount printed "copied, NOT verified" and then the PUBLISHED
+banner, exit 0): --share refuses before anything is copied when the host's
+mount is not readable, unless --unverified is given - and then, or when a
+read-back fails part-way, the run ends with a "PUBLISHED - NOT VERIFIED"
+banner and exit 4.
 
 Nothing here changes a display mode or a driver setting. --hold/--release
 change one agent switch and nothing else.
@@ -93,6 +99,7 @@ HOLD_CMD = f"REGWRITE HKLM {FXPANEL_KEY} {FXPANEL_VALUE} REG_DWORD 0"
 RELEASE_CMD = f'EXEC reg delete "HKLM\\{FXPANEL_KEY}" /v {FXPANEL_VALUE} /f'
 
 EXIT_VERSION = 3                             # the box's panel is not this build
+EXIT_UNVERIFIED = 4                          # published, but the read-back was impossible
 SHARE_RETRY_S = 2                            # a CIFS mount can serve a stale page briefly
 
 
@@ -146,6 +153,18 @@ def share_copy(name="3dfxctl.exe", mnt=None):
     return len(b), hashlib.md5(b).hexdigest()
 
 
+def share_readable(mnt=None):
+    """1 = the host can read the share's publish folder back (its parent, Retro
+    Automation - the agents' own update folder, always there on a live share - is a
+    directory through the mount). An absent or dead CIFS mount reads as an empty or
+    missing directory: not readable."""
+    m = mnt or SHARE_MNT
+    try:
+        return m.parent.is_dir()
+    except OSError:
+        return False
+
+
 def check_args(args):
     """The flag combination, or exit with why (nothing is done by default)."""
     if args.share and args.no_share:
@@ -154,6 +173,8 @@ def check_args(args):
         sys.exit("--hold and --release contradict each other")
     if args.report and (args.deploy or args.share):
         sys.exit("--report only reads; --deploy and --share print a report themselves")
+    if args.unverified and not args.share:
+        sys.exit("--unverified only qualifies --share")
     if not (args.deploy or args.share or args.report or args.hold or args.release):
         sys.exit("nothing to do - say --deploy (this box), --share (the fleet's copy, after "
                  "the build is verified), --report, --hold or --release. Since 2.4.1 nothing "
@@ -233,6 +254,10 @@ def version_verdict(text, want):
 
 
 async def publish(conn, data, ico, md5):
+    """Copy the exe and the logo to the share and read each back through the host's
+    mount (md5). Returns 0, or EXIT_UNVERIFIED when a read-back was impossible - the
+    copy may have been dropped or half-written, and the banner says so."""
+    unverified = []
     await txt(conn, r'EXEC cmd /c net use Z: \\192.168.1.122\files /persistent:yes 2>nul')
     zc = await txt(conn, r'EXEC cmd /c if exist Z:\ (echo ZOK) else (echo ZDOWN)')
     if "ZOK" not in zc:
@@ -248,14 +273,23 @@ async def publish(conn, data, ico, md5):
                 break
             await asyncio.sleep(SHARE_RETRY_S)
         if got is None:
-            print(f"share {name}: copied, NOT verified - {SHARE_MNT} is not readable here")
+            unverified.append(name)
+            print(f"share {name}: copied, NOT verified - {SHARE_MNT / name} could not be read here")
         elif got[1] != want:
             sys.exit(f"share {name}: reads back md5 {got[1]} ({got[0]} bytes) through "
                      f"{SHARE_MNT}, not {want} - NOT published")
         else:
             print(f"share {name}: md5 {got[1]} ({got[0]} bytes), read back through {SHARE_MNT}")
+    if unverified:
+        banner(f"PUBLISHED - NOT VERIFIED: {', '.join(unverified)} could not be read back through "
+               f"{SHARE_MNT}.",
+               "The copy may have been dropped or half-written (this NAS has done both), and every",
+               "NT 5.x box with a Banshee/Voodoo3/4/5 (agent 1.94.0+) copies whatever is there at its",
+               "next agent start. Read the share's copy back (md5) before trusting it.")
+        return EXIT_UNVERIFIED
     banner("PUBLISHED: every NT 5.x box with a Banshee/Voodoo3/4/5 (agent 1.94.0+) copies",
            "this panel at its next agent start (fxpanel_ensure) - unless held (FxPanel=0).")
+    return 0
 
 
 async def amain(args, connect=RetroConnection):
@@ -265,6 +299,11 @@ async def amain(args, connect=RetroConnection):
     data = EXE.read_bytes()
     md5 = hashlib.md5(data).hexdigest()
     want = exe_version(data)
+    if args.share and not args.unverified and not share_readable():
+        sys.exit(f"--share refused: the host cannot read the share back through {SHARE_MNT.parent} "
+                 f"(mount absent or dead), so the publish could not be verified. Mount it, or say "
+                 f"--unverified to publish anyway (the run then ends NOT VERIFIED, exit "
+                 f"{EXIT_UNVERIFIED}). Nothing was copied.")
     conn = connect(args.host, PORT)
     await conn.connect(SECRET, timeout=15)
     print(f"connected: {conn.hostname} {conn.os_version}  (3dfxctl.exe {want or '?'}, "
@@ -352,7 +391,8 @@ async def amain(args, connect=RetroConnection):
                 else:
                     print("the share already holds this build (md5 matches)")
         if args.share:
-            await publish(conn, data, ICO.read_bytes(), md5)
+            prc = await publish(conn, data, ICO.read_bytes(), md5)
+            rc = rc or prc
         if args.release:
             await release(conn)
     finally:
@@ -368,6 +408,9 @@ def parse(argv=None):
     ap.add_argument("--share", action="store_true",
                     help="publish to the share - every applicable box takes it at its next "
                          "agent start; only once the build is verified")
+    ap.add_argument("--unverified", action="store_true",
+                    help="with --share: publish even though the host cannot read the share back "
+                         "(the run ends NOT VERIFIED, exit 4)")
     ap.add_argument("--no-share", action="store_true",
                     help="accepted for old command lines: nothing is published without --share")
     ap.add_argument("--hold", action="store_true",
