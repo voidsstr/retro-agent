@@ -147,13 +147,14 @@ the same fill a real cube-mapping card spends).
 - `tests/python/test_icd_cubeface_real_driver.py` + `tests/native/harness/icd_cubeface_real.c` - **the
   cube path RUN on the host**: the fork's Mesa core (texstore, image, convolve, imports, texformat,
   teximage, texobj, colortab, hash, texcompress*) and the TRUE `fxddtex.c`, `fxcube.c`, `fxdd.c`,
-  `fxtris.c`, `fxtexman.c` compiled natively, `fxsetup.c`'s cube-kind block extracted verbatim; 209
+  `fxtris.c`, `fxtexman.c` compiled natively, `fxsetup.c`'s cube-kind block extracted verbatim; 210
   checks. For 23 internal formats (RGBA/RGB in 8/4/5/1-bit and generic forms, L, LA, A, I, the
   S3TC/FXT1 requests) the system copy of every face is GL's expansion byte for byte, and every hidden
   face holds exactly what a 2D texture given the same call holds (format, Glide format, size, bytes)
   and decodes to GL's expansion within its format; level 1 and a sub-image likewise; a compressed
   hidden face is marked stale on a sub-image. The four audit fixes by behaviour (section 8), and a
-  `GL_COLOR_INDEX8` cube both ways. 15 checks fail against `78d7cc3`, 1 against `6639574`. Mesa 6.2's
+  `GL_COLOR_INDEX8` cube both ways (its hidden faces = a 2D texture of the same call). 16 checks fail
+  against `78d7cc3`, 1 against `6639574`. Mesa 6.2's
   FXT1 codec is compiled from a host port: it uses `unsigned long` as a 32-bit word and writes every
   block twice as long on an LP64 host (AddressSanitizer caught it) - 32 bits on the box, so the ICD is
   unaffected.
@@ -268,5 +269,5 @@ the same function. Then the four open findings of the 0.1.93 audit's cube group:
    shared palette off. Now dropped there, counted; a face draw under the shared palette.
 
 Each has a test that fails on the code before it (section 4): the host run of the real driver code
-fails 15 checks on `78d7cc3` (the NULL faces, the frees, the level-0 read - its child dies of SIGSEGV -
-and the setup raises) and 1 on `6639574` (the palette), and passes all 209 on `21ecaae`.
+fails 16 checks on `78d7cc3` (the NULL faces, the frees, the level-0 read - its child dies of SIGSEGV -
+the setup raises, and the palette) and 1 on `6639574` (the palette), and passes all 210 on `21ecaae`.

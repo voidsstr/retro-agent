@@ -702,10 +702,18 @@ state_checks(void)
     * reads the shared table, as the cube itself does */
    {
       struct gl_texture_object *pcube = _mesa_new_texture_object(ctx, 505, GL_TEXTURE_CUBE_MAP_ARB);
+      struct gl_texture_object *pref = _mesa_new_texture_object(ctx, 506, GL_TEXTURE_2D);
+      struct gl_texture_image *ri;
       static GLubyte idx[W * W];
-      int hidden = 0, nopal = 0;
+      int hidden = 0, nopal = 0, same = 0;
+      char why[64] = "";
       for (f = 0; f < (int) sizeof idx; f++)
          idx[f] = (GLubyte) (f * 13);
+      /* the same call made of a 2D texture: what every hidden face must hold */
+      ri = core_image(pref, GL_TEXTURE_2D, 0, GL_COLOR_INDEX8_EXT, W, W);
+      fxDDTexImage2D(ctx, GL_TEXTURE_2D, 0, GL_COLOR_INDEX8_EXT, W, W, 0, GL_COLOR_INDEX,
+                     GL_UNSIGNED_BYTE, idx, &unpack, pref, ri);
+      core_after(pref, ri);
       for (f = 0; f < 6; f++) {
          struct gl_texture_object *before = ctx->Shared->TexObjectList;
          struct gl_texture_image *ci = core_image(pcube, GL_TEXTURE_CUBE_MAP_POSITIVE_X_ARB + f, 0,
@@ -717,12 +725,16 @@ state_checks(void)
             const struct gl_texture_object *h = new_head(before);
             hidden += h->Image[0][0]->TexFormat->MesaFormat == MESA_FORMAT_CI8;
             nopal += h->Palette.Size == 0 && !h->Palette.Table;
+            same += same_level(h->Image[0][0], ri, why);
          }
       }
       pcube->MinFilter = GL_LINEAR;
       CHECK(hidden == 6 && pcube->Image[0][0]->Format == GL_COLOR_INDEX && !pcube->Image[0][0]->Data,
             "a GL_COLOR_INDEX8 cube: 6 paletted hidden faces, the system copy dimensions only (%d)",
             hidden);
+      CHECK(same == 6, "GL_COLOR_INDEX8: every hidden face holds what a 2D texture of the same call "
+            "holds (%s)", why);
+      delete_tex(pref);
       CHECK(nopal == 6, "... whose own palettes are empty - glColorTableEXT on the cube target "
             "reaches the cube object only (%d of 6)", nopal);
       memset(&ctx->Texture.Unit[0], 0, sizeof ctx->Texture.Unit[0]);

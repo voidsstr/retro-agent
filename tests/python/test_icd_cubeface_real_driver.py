@@ -28,8 +28,9 @@ runs tests/native/harness/icd_cubeface_real.c over them:
   - a compressed face keeps its dimensions only (never zeroed texels).
 
 Every one of the audit checks FAILS against the pre-fix fork (78d7cc3: 0.1.94
-cubeface on r10: 15 of 205 checks) - the run that showed it is in the commit
-that added this file. Mesa 6.2's FXT1 codec is compiled from a host port
+cubeface on r10: 16 of the 210 checks), and the palette check against 6639574
+(the audit fixes without the palette guard: 1 of 210) - the runs are recorded in
+the commits that added the checks. Mesa 6.2's FXT1 codec is compiled from a host port
 (fxt1_host_port: its 32-bit words stay 32 bits on this LP64 host, as they are
 on the box); everything else is the fork's file as it is.
 Skips loudly when no fork clone carries fxcube.c, no Glide headers are found,
@@ -197,6 +198,7 @@ def test_both_copies_of_a_face_are_right_for_every_base_format(harness_run, fmt)
     "a pending setup is not raised (or counted) twice",
     "the sky cube bound again with its faces in step: the face draw raises the setup itself",
     "a GL_COLOR_INDEX8 cube: 6 paletted hidden faces, the system copy dimensions only",
+    "GL_COLOR_INDEX8: every hidden face holds what a 2D texture of the same call holds",
     "whose own palettes are empty",
     "a paletted cube with the shared palette off is dropped",
     "with GL_SHARED_TEXTURE_PALETTE_EXT on it is a face draw",
