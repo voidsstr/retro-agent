@@ -378,5 +378,6 @@ cfg 7) needs its own clean boot.
    paragraph (the README rewrite was running; not touched here).
 5. **After `.124`**: record the rows in `docs/v56k-benchmark-plan.md`, the CHANGELOG 0.1.94 entry's
    "NOT yet on hardware", and `retro-3dfx/FINDINGS.md` (the tracks' entries are on branches
-   `findings-icd094-palette` `9f7ec8a` and `findings-icd094-reuse` `5c8a199`, the integration's and the
-   final review's on `findings-icd094-integration`, not master).
+   `findings-icd094-palette` `9f7ec8a` and `findings-icd094-reuse` `5c8a199`, the integration's on
+   `findings-icd094-integration` `0cf8bf0` and the final review's on `findings-icd094-review` `a32a227`
+   (on top of it), not master).
