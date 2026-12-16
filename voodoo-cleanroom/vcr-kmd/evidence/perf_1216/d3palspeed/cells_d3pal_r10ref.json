@@ -1,0 +1,5 @@
+[
+ ["d3_r10_warm", "doom3:retrogl", "640x480", 32, ["--max-run", "1800", "--cvar", "image_useNormalCompression=1"]],
+ ["d3_r10_bump_640", "doom3:retrogl", "640x480", 32, ["--max-run", "1800", "--cvar", "image_useNormalCompression=1"]],
+ ["d3_r10_default_640", "doom3:retrogl", "640x480", 32, ["--max-run", "1800"]]
+]

@@ -1,0 +1,11 @@
+[
+ ["d3_warm", "doom3:retrogl", "640x480", 32, ["--max-run", "1800", "--cvar", "image_useNormalCompression=1", "--env", "RETROGL_DOT3PAL=fast"]],
+ ["d3_bump_640_ref", "doom3:retrogl", "640x480", 32, ["--max-run", "1800", "--cvar", "image_useNormalCompression=1", "--env", "RETROGL_DOT3PAL=0"]],
+ ["d3_bump_640_fast", "doom3:retrogl", "640x480", 32, ["--max-run", "1800", "--cvar", "image_useNormalCompression=1", "--env", "RETROGL_DOT3PAL=fast"]],
+ ["d3_bump_640_nodl", "doom3:retrogl", "640x480", 32, ["--max-run", "1800", "--cvar", "image_useNormalCompression=1", "--env", "RETROGL_DOT3PAL=nodl"]],
+ ["d3_bump_640_ref2", "doom3:retrogl", "640x480", 32, ["--max-run", "1800", "--cvar", "image_useNormalCompression=1", "--env", "RETROGL_DOT3PAL=0"]],
+ ["d3_bump_640_fast2", "doom3:retrogl", "640x480", 32, ["--max-run", "1800", "--cvar", "image_useNormalCompression=1", "--env", "RETROGL_DOT3PAL=fast"]],
+ ["d3_default_640", "doom3:retrogl", "640x480", 32, ["--max-run", "1800"]],
+ ["d3_bump_1024_ref", "doom3:retrogl", "1024x768", 32, ["--max-run", "1800", "--cvar", "image_useNormalCompression=1", "--env", "RETROGL_DOT3PAL=0"]],
+ ["d3_bump_1024_fast", "doom3:retrogl", "1024x768", 32, ["--max-run", "1800", "--cvar", "image_useNormalCompression=1", "--env", "RETROGL_DOT3PAL=fast"]]
+]

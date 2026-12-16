@@ -30,7 +30,9 @@ def main():
     cells = []
     if "--cells" in sys.argv:
         cells = json.loads(Path(sys.argv[sys.argv.index("--cells") + 1]).read_text())["cells"]
-    keep = re.compile(r"^(doom3:|aa lod bias:|doom3 totals:|tnl compact totals:|texcompress totals:)")
+    # (d3pal totals: ICD 0.1.94 RETROGL_DOT3PAL, perf_1216/d3palspeed)
+    keep = re.compile(r"^(doom3:|aa lod bias:|doom3 totals:|d3pal totals:|tnl compact totals:|"
+                      r"texcompress totals:)")
     d3 = [b for b in blocks(log) if re.search(r"doom3[^\\/]*\.exe", b["head"], re.I)]
     for i, b in enumerate(d3):
         name = ""

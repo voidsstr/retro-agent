@@ -165,6 +165,47 @@ wrong on the same data), `python/test_icd_audit_reuse_source.py`, `python/test_i
 `python/test_icd_fork_history.py` (+ the helper `python/icd_fork_history.py`: the guards gated on
 the fork's history, a revert shown failing end to end), `python/test_icd_caps_fit_panel.py` (the
 capability table against the panel's list).
+## 0.1.94 (experimental, NOT yet on hardware) — `RETROGL_DOT3PAL`: the DOT3 palette made cheap, and the 0.1.93 audit's "palette" group fixed (2026-12-16)
+
+Fork branch `retro3dfx-094-palette` on fork master `26d6ee5` (0.1.93 r10): `3c5398e` the feature,
+`c1395e9` the audit fixes and the per-vertex loop. Built `d473a9a6` (stamped 0.1.94;
+`vcr-kmd/evidence/perf_1216/d3palspeed/`). Design note, proofs and the hardware plan:
+`docs/research/doom3-v5/impl-d3palspeed.md`.
+
+- **`RETROGL_DOT3PAL` (default `fast`).** On `.124` (r10) the palette path ran 6.5 % below the
+  per-vertex-only path (11.6 against 12.4 fps) with 791,959 palette downloads in 795,867 palette
+  draws, and 0.1.93's vertex-mode builder did a hardware division per entry. `fast`: each source
+  palette's normals decoded once (a 4-entry cache keyed by the table's address and a generation that
+  every palette change, texture deletion and context teardown bumps); an entry built with integer
+  multiplies only (x/255 = (x + 1 + (x >> 8)) >> 8, the ratio by one reciprocal per palette) -
+  bit-exact to 0.1.93's builders, proven over every value they can be given; a flat palette (light
+  vectors that disagree) keyed without its light texel, so a run of them shares one download; a
+  palette the table already holds at the card's 6-bit precision not sent again. `0` = 0.1.93's
+  builders and download policy for an A/B; `nodl` = a measurement (no download while a DOT3 palette
+  is in the table - a wrong picture on purpose).
+- **Fixed (audit, every mode):** a constant (stride-0) light vector - a unit whose texcoord array is
+  off - was "no light" (the draw kept another surface's palette and got no per-vertex term); a
+  texture's own palette rewritten in place, or a freed texture's palette address handed out again,
+  kept a stale DOT3 palette while the key matched (the generation is now compared in `0` too, and
+  the dead `d3palSerial` is gone); a failed grow of the per-vertex scratch left a freed block in use
+  (`_mesa_realloc` frees it when it fails - now a new block first, the old one freed on success); the
+  flat palette was re-sent for every incoherent draw (`fast`).
+- **Exact, every mode:** the per-vertex loop writes the alpha alone (R, G, B are 1.0 from the
+  allocation) and tests the array size and the cube kind once per draw (~27 instructions a vertex
+  against ~45; `rsqrtss` kept, pinned by a code-generation test). Also: `gl3DfxSetPaletteEXT` clears
+  the in-table flag; the `caps:` log line no longer drops its tail past 1 KB.
+
+**Off-box evidence** (`vcr-kmd/evidence/perf_1216/d3palspeed/wine_d473a9a6/`,
+`tools/d3pal_wine.sh`): under Wine, over a recording fake glide3x that hashes the vertex bytes and,
+at every draw call, the palette table as the card would hold it, `fast`, `fast` named and `0` give
+the card the same vertices and table at every draw in both `RETROGL_DOT3` modes, and the 0.1.93 r10
+release's except at the two fixed cases; `nodl` differs (the check sees a stale palette); downloads
+20 against 26 (vertex mode). Rebuilt from `c1395e9` by a second agent: the same bytes but the time
+stamps and the checksum.
+
+**Tests:** `native/test_icd_d3palspeed.c` + `native/fxd3pal_pin.h`, `native/test_icd_doom3.c`
+(+1: the stride-0 light) + `native/fxdoom3_pin.h`, `python/test_icd_d3palspeed_source.py`,
+`python/test_icd_doom3_source.py`.
 
 ## 0.1.93 r10 — the two DOT3 defects of 0.1.93, fixed: the normal map sampled at its own coordinates, cube faces stored whole (2026-12-16)
 
