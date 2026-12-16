@@ -1,7 +1,8 @@
 # Every staged title → does this host run a dedicated server for it?
 
-**One row per staged title in `Games-Library/`, 48 of them, and a verdict with
-a reason.** Three verdicts, never two, because they call for different things:
+**One row per staged title in `Games-Library/` (51 so far - see below), and a
+verdict with a reason.** Three verdicts, never two, because they call for different things
+(and, since 2026-12-15, a fourth for one row):
 
 * **SERVER** — `192.168.1.132` runs a dedicated server for it, and the row says
   which unit and which port.
@@ -13,9 +14,11 @@ a reason.** Three verdicts, never two, because they call for different things:
 * **NEEDS A DECISION** — a server binary exists and runs, but something outside
   the server stops the fleet's clients reaching it. Listed with the exact
   blocker rather than built.
+* **BLOCKED** — a server binary exists and will not run on this host; the row
+  names the failure (`Halo2`, row 14b).
 
-Measured 2026-09-01. `UT2003` (staged 2026-09-29) was added as row 42a with its server on 2026-10-01. **Still missing rows: `Halo2` and `RainbowSix`**, both
-staged after this table was written - said here rather than left to be
+Measured 2026-09-01. `UT2003` (staged 2026-09-29) was added as row 42a with its server on 2026-10-01, and `HaloCE` and `Halo2` as rows 14a/14b on 2026-12-15. **129 staged titles still have no row, `RainbowSix` among them**:
+the library held 180 title folders on 2026-12-16 against the 51 rows here - said here rather than left to be
 discovered, because a table that claims one row per title and has fewer is the
 failure this document exists to avoid. Check the servers with
 `python3 scripts/game-servers/healthcheck.py` — it sends **the right query
@@ -23,7 +26,7 @@ packet per engine**, which a single `getstatus` sweep does not.
 
 ---
 
-## The 48 staged titles
+## The 51 staged titles with a row
 
 | # | Staged title | Verdict | Unit / port | Note |
 |---|---|---|---|---|
@@ -41,6 +44,8 @@ packet per engine**, which a single `getstatus` sweep does not.
 | 12 | FarCry | **SERVER** | `farcry-server` :49001 | `FarCry_WinSV.exe` under Wine, driven by xdotool |
 | 13 | HalfLife1 | **needs a decision** | (`hldm-server` :27020 exists) | The staged tree is the **WON build, protocol 45/46**; every fleet GoldSrc server is protocol 48, so this tree cannot join them. The client that can is the `CounterStrike16` tree's engine |
 | 14 | Halo | **needs a decision** | — | `haloded.exe` is not on the share, and Halo allows **one simultaneous player per CD key** (seven keys vaulted) |
+| 14a | HaloCE | **SERVER ×2** | `haloce-coop-server` :2302, `haloce-mp-server` :2304 | SAPP 10.3.2 `haloceded.exe` under Wine. Co-op = Coop Evolved + Mimic (campaign AI synced to clients); MP = the 19 stock maps, added 2026-12-15. **A retail `Halo` client cannot join a Custom Edition server** — that is why row 14 still stands. **No bots**: no bot system exists for a Halo PC/CE server |
+| 14b | Halo2 | **blocked** | — | The disc's official `h2server.exe` runs under Wine and dies in `XLiveInitialize`, which it reports as *"Another instance of the game or the server is already running."* — the same GFWL failure that stops the client on `.252`. Multiplayer only: no co-op, no bots. `scripts/game-servers/halo2/README.md` |
 | 15 | HexenII | peer by design | — | `h2ded` (uhexen2) refuses the staged retail 1.03 data: "You must patch your installation with Raven's 1.11 update". Hosted box-to-box |
 | 16 | HiddenAndDangerous | peer by design | — | No dedicated server binary; the client stops at profile creation |
 | 17 | JediAcademy | **SERVER** | `jka-server` :29070 | OpenJK `openjkded`, protocol 26 = retail `jamp.exe` 1.01 |
@@ -111,13 +116,14 @@ pinned by `tests/python/test_server_bots.py`.
 
 | | |
 |---|---|
-| staged titles with a row here | 48 |
-| staged titles in `Games-Library/` | **50** — `Halo2` and `RainbowSix` still have no row |
-| titles with a dedicated server on this host | **19** (`UnrealTournament436` shares UT99's) |
+| staged titles with a row here | 51 |
+| staged titles in `Games-Library/` | **180** title folders on 2026-12-16 — 129 have no row yet, `RainbowSix` among them (`HaloCE` and `Halo2` gained rows 14a/14b on 2026-12-15) |
+| titles with a dedicated server on this host | **21** (`UnrealTournament436` shares UT99's; `HaloCE` has two) |
 | titles that cannot have one — peer by design or no multiplayer | **25** — Daggerfall (single-player) and Postal (peer, and gated off the pre-SSE2 boxes) added 2026-09-01 |
 | titles needing a decision (server possible, something else blocks it) | **4** — BF1942, HalfLife1, Halo, RedFaction |
+| titles whose server binary will not run here (blocked) | **1** — Halo2: `h2server.exe` dies in `XLiveInitialize` under Wine |
 
-Servers running on `192.168.1.132`: **23** game servers plus 3 A2S proxies.
+Servers running on `192.168.1.132`: **29** game servers plus 4 A2S proxies.
 
 ---
 

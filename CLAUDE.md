@@ -692,7 +692,7 @@ whether anything is down — walk past the monitor.
 | `retro-knowledge` | `--user` | **shared memory for every chat** - the one writer of `~/.retro-fleet/knowledge/{memory,index}.db`: every chat turn, `/remember` note and digest, plus the fleet records, the host and the code of the indexed repos, redacted then searchable (FTS5 + CPU embeddings) over a socket the brain queries per prompt; the brain degrades to read-only keyword search when it is down. Docs: [`scripts/README-knowledge.md`](scripts/README-knowledge.md) |
 | `retro-omen-fan` | system | root owner of the host's case fans (HP WMI, board 8D2C): status + AUTO/MAX-with-lease only, socket `/run/retro-omen-fan/omen.sock`, hands-off while the omenfan TUI runs; installed from a root-owned copy in `/opt` by `scripts/omen/install-omen-fan-service.sh` (sudo). Its first fan change loads `acpi_call` (out-of-tree: taints the kernel O+E - note it in crash triage) |
 | `retro-gameindex` | `--user` | **the favourites agent** — keeps every box's in-game server list full of live servers |
-| `retro-gameservers-watch` | `--user` | **game-server watchdog** — probes all 24 servers every 20s and restarts what dies |
+| `retro-gameservers-watch` | `--user` | **game-server watchdog** — probes all 29 servers every 20s and restarts what dies |
 | `retro-dosgames-http` | `--user` | HTTP bridge for the DOS game catalog |
 | `retro-pxe` | system | proxyDHCP + TFTP for network-installing the fleet |
 | `retro-dashboard-collector` | system | gathers everything into `/run/retro-dashboard/state.json` |
@@ -770,16 +770,39 @@ time the retro machines are switched off.
 
 ### The game servers have two process managers
 
-Twenty-three are `systemd --user` units; **Tribes 2 is a docker container**
-(`tribes2-server`), because it needs a 2001 userland. Six of the twenty-three
-run a WINDOWS server binary under Wine inside a container while still being an
+Twenty-eight are `systemd --user` units; **Tribes 2 is a docker container**
+(`tribes2-server`), because it needs a 2001 userland. Twelve of the twenty-eight
+run a WINDOWS binary under Wine inside a container while still being an
 ordinary user unit (`descent3-server`, `farcry-server`, `doom3-server`,
-`deusex-server`, `ssam-tfe-server`, `ssam-tse-server`, `shogo-server`) — the
-manager is systemd, only the payload is unusual. Anything enumerating the
+`deusex-server`, `unrealgold-server`, `ut2003-server`, `ssam-tfe-server`,
+`ssam-tse-server`, `shogo-server`, `carmageddon2-server`, `haloce-coop-server`,
+`haloce-mp-server`) — the manager is systemd, only the payload is unusual.
+Anything enumerating the
 game servers must ask the right manager — `systemctl show tribes2-server`
 returns `not-found` and silently drops a running server off the board.
 `scripts/game-servers/gameservers.py` declares each row's `manager` and
 dispatches; use it rather than assuming systemd.
+
+**Every Halo CE server also holds UDP 2303, whatever its `-port`, so no Halo
+server may use 2303.** No config file or log line says so, and
+`haloceded.exe` has no switch to move it (its only switches are `-port -cpu
+-checkfpu -exec -path`). The Halo CE multiplayer server started on 2303 came
+up, loaded its map and then answered no query at all, and nothing logged a bind
+failure, so it looked like a server that had failed to start. It is on
+**2304**. Against the co-op server alone (2302 + 2303) this read as "`-port` +
+1"; the second server settled it. Measured 2026-12-16 with `ss -lun --cgroup`,
+which names the container that opened each socket: co-op holds 2302 + 2303, MP
+holds 2304 + **2303**, nothing holds 2305 — the two live servers share 2303.
+`scripts/game-servers/haloce-mp/README.md` has the rest.
+
+**Halo bots do not exist.** No bot system exists for a Halo PC / Custom Edition
+dedicated server — SAPP has no bot API and no community Lua adds one. The only
+AI that survives Halo's network layer is the CAMPAIGN AI, synced by Mimic,
+which is what `haloce-coop-server` serves. **Halo 2 has no server here at all**
+and no co-op or bots to serve: its official `h2server.exe` runs under Wine and
+dies in `XLiveInitialize`, reporting it as the misleading *"Another instance of
+the game or the server is already running."* — the same GFWL failure that stops
+the Halo 2 client on `.252`. `scripts/game-servers/halo2/README.md`.
 
 **`rtcw-server` EXISTS as of 2026-09-01** — ioRTCW 1.51c on **:27963**, proven
 two-box. It spent months in the game-servers *skill's* table as a wish list and

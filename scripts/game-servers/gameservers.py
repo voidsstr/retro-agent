@@ -1008,6 +1008,20 @@ SERVERS = [
     # scripts/game-servers/haloce/.
     {"unit": "haloce-coop-server", "label": "Halo CE Co-op",  "engine": "halo",
      "probe": "halo", "port": 2302, "join": 2302, "slow_start_sec": 120},
+    # The same haloceded.exe build on the 19 STOCK multiplayer maps
+    # (2026-12-15), from its own tree and Wine prefix.  Its port is 2304, not
+    # 2303, because every haloceded.exe ALSO binds UDP 2303, whatever its
+    # -port is, and has no switch to move it (its only switches are -port
+    # -cpu -checkfpu -exec -path).  Measured 2026-12-16 with `ss -lun
+    # --cgroup`, which names the container that opened each socket: the
+    # co-op server holds 2302 + 2303, this one 2304 + 2303, and nothing
+    # holds 2305.  Started on -port 2303 it came up, loaded the map and then
+    # answered no query at all, and nothing logged a bind failure - it looked
+    # exactly like a server that had failed to start.  So no Halo server may
+    # use -port 2303; the two live servers share 2303 and each answers on its
+    # own game port.  scripts/game-servers/haloce-mp/.
+    {"unit": "haloce-mp-server",   "label": "Halo CE MP",     "engine": "halo",
+     "probe": "halo", "port": 2304, "join": 2304, "slow_start_sec": 120},
     # Docker, not systemd: Tribes 2 needs a 2001 userland. See docker_states().
     {"unit": "tribes2-server",     "label": "Tribes 2",        "engine": "t2",
      "probe": "t2",  "port": 28000, "join": 28000, "manager": "docker"},

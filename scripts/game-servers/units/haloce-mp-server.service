@@ -1,0 +1,17 @@
+[Unit]
+Description=Halo CE Multiplayer Dedicated Server (haloceded + SAPP, Wine in Docker) - NSC Retro Fleet
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/voidsstr/haloce-mp-server
+ExecStart=/home/voidsstr/haloce-mp-server/_run/run-haloce-mp-server.sh
+ExecStop=/usr/bin/docker stop -t 10 hcempsrv
+Restart=always
+RestartSec=20
+StandardOutput=append:/home/voidsstr/haloce-mp-server/server.log
+StandardError=append:/home/voidsstr/haloce-mp-server/server.log
+
+[Install]
+WantedBy=default.target

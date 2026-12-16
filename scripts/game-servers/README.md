@@ -37,8 +37,8 @@ displays it runs as a systemd `DynamicUser` and cannot see `/tmp` at all.
 
 ### Two process managers, declared not assumed
 
-Nine servers are `systemd --user` units; **Tribes 2 is a docker container**
-(it needs a 2001 userland). Asking systemd about `tribes2-server` returns
+Twenty-eight servers are `systemd --user` units; **Tribes 2 is a docker
+container** (it needs a 2001 userland). Asking systemd about `tribes2-server` returns
 `not-found`, which this module reports as "never installed here" — so a
 running game server was being dropped off the board entirely, and an outage on
 it would have been invisible. Each row therefore declares its `manager`, state
@@ -96,6 +96,7 @@ which of its players are bots, and each engine needs its own tell:
 | Unreal (UT99, UT2004, Unreal Gold) | `\game_property\NumBots\` (and `NumPlayers`). UT99/226 `numplayers` excludes bots; **UT2004's is padded up to MinPlayers** and read 3 on an empty server |
 | Quake 2 (3zb2), Quake 1 (FrikBot X) | the bots are game entities, not network clients: the query never lists them, so its count is already human (the server log / rcon show them) |
 | Tribes 2 | nothing is readable (TribesNext encrypts the info reply) - `-`, never `0` |
+| Halo CE (both servers) | **there are no bots to count.** No bot system exists for a Halo PC/CE dedicated server; GameSpy 2's `numplayers` is already human. The AI the co-op server serves is the game's own CAMPAIGN AI, synced by Mimic, and it is not a player |
 
 ### Reply layouts (all verified against the live servers)
 
@@ -134,6 +135,8 @@ every bound of the restart policy).
 | UT2003 **2225** | `ut2003-server` | **7757** (native query 7758, LAN 10777 shared with UT2004) | `~/ut2003-server` - the staged tree's own `UCC.exe` under Wine; see [`ut2003/`](ut2003/README.md) |
 | Unreal Gold **226** | `unrealgold-server` | **7807** (query 7808, beacon 7775) | `~/unrealgold-server` — the staged tree's own `UCC.exe` under Wine; see [`unrealgold/`](unrealgold/README.md) |
 | Tribes 2 | `tribes2-server` (docker) | **28000** | `retro-agent-private/.../tribes2-docker` |
+| Halo Custom Edition — campaign co-op | `haloce-coop-server` | **2302** (binds 2303 too) | `~/haloce-server` — SAPP 10.3.2 `haloceded.exe` under Wine + Coop Evolved/Mimic; see [`haloce/`](haloce/README.md) |
+| Halo Custom Edition — multiplayer | `haloce-mp-server` | **2304** (also binds 2303, shared with co-op) | `~/haloce-mp-server` — the same build on the 19 stock MP maps; see [`haloce-mp/`](haloce-mp/README.md) |
 
 ### Deus Ex and Unreal Gold 226 — once fleet-box-only, now Wine on this host
 
@@ -198,6 +201,18 @@ python3 scripts/game-servers/healthcheck.py     # exit 0 = all up
 Quake 2 answers `status`, not `getstatus`; UT answers GameSpy `\status\` on
 **game port + 1**; Tribes 2 answers only the Torque binary query
 (`0E 00 00 00 00 00`). `healthcheck.py` encodes all of this.
+
+**And read the socket table for the ports a server does not declare.** Every
+Halo CE server also binds UDP **2303**, whatever its `-port` — no config file,
+no log line, and `haloceded.exe` has no switch to move it — so
+`haloce-mp-server` is on 2304, not 2303: on 2303 it started, loaded
+`bloodgulch` and answered no query at all. No bind error was logged anywhere —
+it is indistinguishable from a server that failed to start, and three wrong
+hypotheses were chased before the socket table explained it. Against the co-op
+server alone, `ss -lun` showed 2302 + 2303, which reads as "`-port` + 1". With
+both running, `ss -lun --cgroup` (it names the container that opened each
+socket) shows co-op on 2302 + 2303, MP on 2304 + 2303 and nothing on 2305
+(measured 2026-12-16): the two servers share 2303.
 
 ### Four servers added 2026-08-31 — and why each one is its own server
 

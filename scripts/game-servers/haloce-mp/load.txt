@@ -1,0 +1,28 @@
+sv_public 0
+sv_name "Retro Fleet Halo"
+sv_rcon 1
+sv_rcon_password retroadmin
+sv_maxplayers 16
+sv_timelimit 15
+allow_client_side_weapon_projectiles 1
+load
+sv_mapcycle_add "bloodgulch" "Team Slayer"
+sv_mapcycle_add "sidewinder" "Classic CTF"
+sv_mapcycle_add "beavercreek" "Slayer"
+sv_mapcycle_add "hangemhigh" "Team Slayer"
+sv_mapcycle_add "prisoner" "Slayer"
+sv_mapcycle_add "damnation" "Team Slayer"
+sv_mapcycle_add "dangercanyon" "Classic CTF"
+sv_mapcycle_add "timberland" "Classic CTF"
+sv_mapcycle_add "wizard" "Slayer"
+sv_mapcycle_add "longest" "Slayer"
+sv_mapcycle_add "chillout" "Slayer"
+sv_mapcycle_add "putput" "Team Slayer"
+sv_mapcycle_add "ratrace" "Slayer"
+sv_mapcycle_add "icefields" "Team Slayer"
+sv_mapcycle_add "deathisland" "Team Slayer"
+sv_mapcycle_add "infinity" "Classic CTF"
+sv_mapcycle_add "gephyrophobia" "Classic CTF"
+sv_mapcycle_add "boardingaction" "Team Slayer"
+sv_mapcycle_add "carousel" "Slayer"
+sv_mapcycle_begin

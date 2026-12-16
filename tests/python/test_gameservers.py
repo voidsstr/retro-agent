@@ -1055,3 +1055,115 @@ def test_qw_ktx_bots_are_known_by_name_not_ping(canned):
     info = gameservers.probe_qw(27502)
     assert info["players"] == 4
     assert info["bots"] == 3
+
+
+# ---------------------------------------------------------------------------
+# The roster's ports must not overlap - including the ports an engine takes
+# WITHOUT declaring them (2026-12-15, mechanism corrected 2026-12-16).
+#
+# Every Halo CE server (haloceded.exe) also binds UDP 2303, whatever its
+# -port, and the binary has no switch to move it (its only switches are -port
+# -cpu -checkfpu -exec -path).  That is in no config file and no log line: the
+# Halo CE multiplayer server, started on 2303, came up, read its config,
+# loaded `bloodgulch` and then answered no query at all.  No bind error
+# anywhere - it is indistinguishable from a server that failed to start, and
+# three wrong hypotheses were chased first.  It is on 2304.
+#
+# It was first read as "Halo binds -port AND -port + 1", from `ss -lun`
+# against the co-op server alone: 2302 + 2303 fits both readings.  The second
+# server settled it.  Measured 2026-12-16 with `ss -lun --cgroup`, which names
+# the container that opened each socket: co-op holds 2302 + 2303, MP holds
+# 2304 + 2303, and nothing holds 2305.  So the two live servers SHARE 2303,
+# each as its own undeclared extra port, and that is the one allowance below.
+# A row whose game or join port IS 2303 is still a clash.
+#
+# The same shape is already all over this roster (UT answers GameSpy on
+# game port + 1; Serious Sam and Shogo have their own arrangements), so the
+# test is the general one: no two SERVERS may claim the same port, once each
+# row's extra ports are declared here.  PROXIES are deliberately excluded -
+# an A2S proxy exists to front the server it shares a join port with, so every
+# one of them collides by design.
+# ---------------------------------------------------------------------------
+
+# unit -> every ADDITIONAL udp/tcp port that unit binds beyond its "port" field.
+# A row absent from this map is assumed to bind only the port it declares; add
+# to it when you learn otherwise, with the measurement in the comment.
+_EXTRA_PORTS = {
+    # Measured 2026-12-16 with both servers running: `ss -lun --cgroup` puts
+    # 2302 + 2303 in the co-op container and 2304 + 2303 in the MP container
+    # (/proc/net/udp inodes 415580173/415580174 and 416368979/416368980);
+    # nothing is on 2305.
+    "haloce-coop-server": [2303],
+    "haloce-mp-server": [2303],
+}
+
+# port -> (units allowed to share it, why).  The ONLY ports two SERVERS may
+# both claim, and only as an _EXTRA_PORTS entry: a unit that declares one of
+# these as its game or join port still clashes (that was the bug).
+_SHARED_EXTRA_PORTS = {
+    2303: ({"haloce-coop-server", "haloce-mp-server"},
+           "every haloceded.exe binds UDP 2303 itself, whatever its -port"),
+}
+
+
+def _claimed_ports(gs):
+    """port -> {unit: set of how it claims it: 'port', 'join' or 'extra'}."""
+    claims = {}
+    for row in gs.SERVERS:
+        unit = row["unit"]
+        how = [(row["port"], "port")]
+        if row.get("join") is not None:
+            how.append((row["join"], "join"))
+        how += [(p, "extra") for p in _EXTRA_PORTS.get(unit, [])]
+        for port, kind in how:
+            claims.setdefault(port, {}).setdefault(unit, set()).add(kind)
+    return claims
+
+
+def _clashes(claims):
+    out = {}
+    for port, by_unit in claims.items():
+        if len(by_unit) < 2:
+            continue
+        allowed, _why = _SHARED_EXTRA_PORTS.get(port, (set(), ""))
+        if set(by_unit) <= allowed and all(k == {"extra"} for k in by_unit.values()):
+            continue
+        out[port] = {u: sorted(k) for u, k in sorted(by_unit.items())}
+    return out
+
+
+def test_no_two_game_servers_claim_the_same_port():
+    clashes = _clashes(_claimed_ports(gameservers))
+    assert not clashes, "ports claimed by more than one unit: %r" % (clashes,)
+
+
+def test_the_shared_halo_port_does_not_hide_a_server_on_2303():
+    """The allowance covers 2303 only as each server's own extra port.  The
+    bug this block exists for - the MP server's game port ON 2303 - must still
+    be a clash, or the allowance has swallowed the test."""
+    class Roster:
+        SERVERS = [dict(r) for r in gameservers.SERVERS]
+    for row in Roster.SERVERS:
+        if row["unit"] == "haloce-mp-server":
+            row["port"] = row["join"] = 2303
+    clashes = _clashes(_claimed_ports(Roster))
+    assert 2303 in clashes
+    assert clashes[2303]["haloce-mp-server"] == ["extra", "join", "port"]
+    assert clashes[2303]["haloce-coop-server"] == ["extra"]
+
+
+def test_halo_mp_is_two_ports_clear_of_the_coop_server():
+    """The specific regression: no Halo server may sit on 2303, the port every
+    haloceded.exe binds for itself - so the MP server is two ports clear of the
+    co-op server's 2302, on 2304.  (Measured on haloceded.exe, Custom Edition.)"""
+    by_unit = {r["unit"]: r for r in gameservers.SERVERS}
+    assert by_unit["haloce-coop-server"]["port"] == 2302
+    assert by_unit["haloce-mp-server"]["port"] == 2304
+    halo = [r for r in gameservers.SERVERS if r.get("engine") == "halo"]
+    assert {r["unit"] for r in halo} >= {"haloce-coop-server", "haloce-mp-server"}
+    for row in halo:
+        assert 2303 not in (row["port"], row.get("join")), (
+            "%s is on 2303, which every haloceded.exe binds for itself" % row["unit"])
+        assert 2303 in _EXTRA_PORTS.get(row["unit"], []), (
+            "%s: declare the 2303 every haloceded.exe binds, in _EXTRA_PORTS and "
+            "_SHARED_EXTRA_PORTS, so the clash test can see it" % row["unit"])

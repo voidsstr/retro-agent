@@ -276,6 +276,9 @@ CHECKS = [
     ("carmageddon2-server","Carmageddon 2 (IPX/UDP)", 54792, carma2),
     ("tribes2-server",     "Tribes 2",            28000, t2),
     ("haloce-coop-server", "Halo CE Co-op (Coop Evolved)", 2302, halo),
+    # Every haloceded also binds a fixed UDP 2303, so no Halo server may use
+    # -port 2303: the MP server is on 2304 (see the gameservers.py row).
+    ("haloce-mp-server",   "Halo CE MP (stock maps)", 2304, halo),
     # Wine-in-docker Windows servers. They were live on this host and absent
     # from THIS list, so the "one-shot check of every server" quietly checked
     # 18 of 20 -- an outage on either would have been invisible here.
