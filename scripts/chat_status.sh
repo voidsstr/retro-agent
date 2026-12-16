@@ -73,5 +73,26 @@ if [ -d "$HISTORY" ]; then
     fi
 fi
 
+# 5. Shared knowledge - the memory every chat shares (scripts/README-knowledge.md)
+KSTATUS="${RETRO_KNOWLEDGE_STATUS:-${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/retro-knowledge/status.json}"
+if [ -f "$KSTATUS" ]; then
+    python3 -I - "$KSTATUS" <<'PY' || echo "  knowledge: status unreadable ($KSTATUS)"
+import json, sys, time
+st = json.load(open(sys.argv[1], encoding="utf-8"))
+age = time.time() - float(st.get("ts", 0))
+emb = st.get("embedder") or {}
+print("  knowledge: %s (status %ds old) - %s chunks, %s%% embedded, embedder %s" % (
+    str(st.get("phase", "?")).upper(), age, st.get("chunks", "?"),
+    st.get("embedded_pct", "?"), emb.get("state", "?")))
+if age > 180:
+    print("  knowledge: STALE - systemctl --user restart retro-knowledge")
+elif st.get("phase") == "paused":
+    print("  fix:    python3 scripts/retro_knowledge.py status   (redaction paused chat memory)")
+PY
+else
+    echo "  knowledge: NOT RUNNING (no $KSTATUS)"
+    echo "  start:  systemctl --user start retro-knowledge  (see scripts/README-knowledge.md)"
+fi
+
 echo
 echo "Daemon log: $DAEMON_LOG"

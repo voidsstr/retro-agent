@@ -392,3 +392,146 @@ def test_the_web_bridge_probe_is_one_of_the_post_conditions_and_counts_as_a_faul
     assert len(bridge) == 1 and bridge[0]["state"] == "down"
     src = open(SRC).read()
     assert 'faults += [p for p in probes if p["state"] == "down"]' in src
+
+
+# --- the shared knowledge service (scripts/knowledge/, 2026-12-15) ----------------
+
+def _kstatus(tmp_path, **fields):
+    import json as _json
+    import time as _time
+    now = _time.time()
+    st = {"v": 1, "ts": now - 5, "phase": "ready", "pid": os.getpid(), "started": now - 7200,
+          "code_rev": "abc123def456", "home_private": True, "docs": 3200, "chunks": 41000,
+          "embedded_pct": 99.5, "todo": 10,
+          "embedder": {"state": "ready", "model": "BAAI/bge-small-en-v1.5", "reason": None,
+                       "last_embed_ts": now - 60},
+          "sources": {"repos": {"last_ok": now - 100, "last_error": None, "every_s": 900.0}},
+          "spool": {"pending": 0, "bad": 0, "done": 4, "oldest_s": None,
+                    "dir": str(tmp_path / "spool")},
+          "redaction": {"state": "ok", "problems": {}, "literals": {"secrets_env": 40}}}
+    for k, v in fields.items():
+        if isinstance(v, dict) and isinstance(st.get(k), dict):
+            st[k] = dict(st[k], **v)
+        else:
+            st[k] = v
+    p = tmp_path / "status.json"
+    p.write_text(_json.dumps(st))
+    return str(p), now
+
+
+def _kbrain(tmp_path, **fields):
+    import json as _json
+    b = {"v": 1, "ts": 1.0, "enabled": {"capture": True, "inject": True},
+         "spool_dir": str(tmp_path / "spool"), "turns_recorded": 12, "spool_failures": 0}
+    b.update(fields)
+    p = tmp_path / "brain.knowledge.json"
+    p.write_text(_json.dumps(b))
+    return str(p)
+
+
+def _kcheck(tmp_path, path, now, **kw):
+    kw.setdefault("brain_path", str(tmp_path / "no-brain-file.json"))
+    kw.setdefault("checkout_rev", "abc123def456")
+    return hd.check_knowledge(path, now, **kw)
+
+
+def test_the_knowledge_service_is_a_user_duty_and_its_probe_a_post_condition():
+    assert "retro-knowledge" in {u for u, _ in hd.USER_UNITS}
+    unit = _unit_text("scripts/retro-knowledge.service")
+    assert "WantedBy=default.target" in unit and "RestartPreventExitStatus=2 3" in unit
+    src = open(SRC).read()
+    assert "out.append(check_knowledge())" in src
+
+
+def test_a_healthy_knowledge_service_is_ok_and_not_degraded(tmp_path):
+    path, now = _kstatus(tmp_path)
+    r = _kcheck(tmp_path, path, now, brain_path=_kbrain(tmp_path))
+    assert r["state"] == "ok" and r["degraded"] is False and r["info"] is None, r
+    assert "41000 chunks" in r["detail"] and "99.5% embedded" in r["detail"]
+
+
+def test_a_dead_stopped_stale_or_paused_knowledge_service_is_DOWN(tmp_path):
+    r = _kcheck(tmp_path, str(tmp_path / "absent.json"), 1.0)
+    assert r["state"] == "down" and "not running" in r["detail"]
+    path, now = _kstatus(tmp_path)
+    r = _kcheck(tmp_path, path, now + 600)
+    assert r["state"] == "down" and "hung or dead" in r["detail"]
+    path, now = _kstatus(tmp_path, phase="stopped")
+    assert _kcheck(tmp_path, path, now)["state"] == "down"
+    path, now = _kstatus(tmp_path, pid=4194304 + 4321)         # above any pid_max: gone
+    r = _kcheck(tmp_path, path, now)
+    assert r["state"] == "down" and "is gone" in r["detail"], r
+    # fail-closed redaction pauses chat memory: an outage, with the way out named
+    path, now = _kstatus(tmp_path, phase="paused",
+                         redaction={"state": "paused",
+                                    "problems": {"secrets_env": "count dropped (40 -> 31)"}})
+    r = _kcheck(tmp_path, path, now)
+    assert r["state"] == "down" and "count dropped (40 -> 31)" in r["detail"]
+    assert "literals --accept" in r["detail"]
+
+
+def test_unreadable_or_starting_knowledge_status_is_unknown_not_down(tmp_path):
+    bad = tmp_path / "bad.json"
+    bad.write_text("{not json")
+    assert _kcheck(tmp_path, str(bad), 1.0)["state"] == "unknown"
+    assert _kcheck(tmp_path, str(tmp_path), 1.0)["state"] == "unknown"      # a directory
+    path, now = _kstatus(tmp_path, ts="yesterday")
+    assert _kcheck(tmp_path, path, now)["state"] == "unknown"
+    path, now = _kstatus(tmp_path, phase="starting")
+    assert _kcheck(tmp_path, path, now)["state"] == "unknown"
+
+
+def test_a_knowledge_service_that_answers_worse_is_ok_but_DEGRADED(tmp_path):
+    cases = [
+        (dict(embedder={"state": "unavailable", "reason": "ImportError"}), "keyword-only"),
+        (dict(todo=500, embedder={"last_embed_ts": 1.0}, started=1.0), "embedding stalled"),
+        (dict(home_private=False), "NOT private"),
+        (dict(spool={"pending": 3, "oldest_s": 900.0}), "not taken in"),
+    ]
+    for fields, words in cases:
+        path, now = _kstatus(tmp_path, **fields)
+        r = _kcheck(tmp_path, path, now)
+        assert r["state"] == "ok" and r["degraded"] is True and words in r["detail"], (fields, r)
+
+
+def test_a_failing_source_degrades_only_after_twice_its_interval_and_not_once_recovered(tmp_path):
+    import time as _time
+    now = _time.time()
+    failing = {"repos": {"last_ok": now - 1000, "last_error": "repos:OSError",
+                         "last_error_ts": now - 30, "every_s": 900.0}}
+    path, now = _kstatus(tmp_path, sources=failing)
+    assert _kcheck(tmp_path, path, now)["degraded"] is False            # 1000 s < 2 x 900 s
+    failing["repos"]["last_ok"] = now - 2000
+    path, now = _kstatus(tmp_path, sources=failing)
+    r = _kcheck(tmp_path, path, now)
+    assert r["degraded"] and "source repos failing" in r["detail"] and "repos:OSError" in r["detail"]
+    failing["repos"].update(last_ok=now - 5, last_error_ts=now - 2000)   # it recovered
+    path, now = _kstatus(tmp_path, sources=failing)
+    assert _kcheck(tmp_path, path, now)["degraded"] is False
+
+
+def test_the_brain_side_of_shared_memory_is_checked_too(tmp_path):
+    path, now = _kstatus(tmp_path)
+    r = _kcheck(tmp_path, path, now,
+                brain_path=_kbrain(tmp_path, spool_failures=2, last_spool_error="PermissionError"))
+    assert r["degraded"] and "failed to record 2 turn(s) (PermissionError)" in r["detail"]
+    r = _kcheck(tmp_path, path, now, brain_path=_kbrain(tmp_path, spool_dir="/elsewhere/spool"))
+    assert r["degraded"] and "/elsewhere/spool" in r["detail"]
+    (tmp_path / "brain.knowledge.json").write_text("{torn")
+    r = _kcheck(tmp_path, path, now, brain_path=str(tmp_path / "brain.knowledge.json"))
+    assert r["state"] == "ok" and r["degraded"] and "cannot be read" in r["detail"]
+
+
+def test_a_knowledge_service_running_older_code_gets_an_info_line(tmp_path):
+    path, now = _kstatus(tmp_path)
+    r = _kcheck(tmp_path, path, now, checkout_rev="fedcba987654")
+    assert r["state"] == "ok" and not r["degraded"]
+    assert "restart retro-knowledge" in r["info"] and "abc123def456" in r["info"]
+
+
+def test_a_dead_knowledge_service_counts_as_a_host_fault(tmp_path, monkeypatch):
+    monkeypatch.setattr(hd, "_run", lambda cmd, timeout=15: (1, "", ""))
+    monkeypatch.setenv("RETRO_KNOWLEDGE_STATUS", str(tmp_path / "absent.json"))
+    probes = hd.probe_outputs()
+    k = [p for p in probes if p["probe"] == "shared knowledge service (retro-knowledge)"]
+    assert len(k) == 1 and k[0]["state"] == "down"

@@ -232,6 +232,7 @@ class Service:
         self.emb_model: str | None = None
         self.bulk: _CountingEmbedder | None = None
         self.query_emb = None
+        self.last_embed_ts: float | None = None   # the last batch that stored a vector
         # socket
         self._listener: socket.socket | None = None
         self._sock_ino: tuple | None = None
@@ -289,7 +290,8 @@ class Service:
             self._passes[p.name] = p
             self._triggers[p.name] = threading.Event()
             self._pass_status[p.name] = {"last_ok": None, "last_error": None, "last_pass_s": None,
-                                         "running_since": None, "errors": 0, "runs": 0}
+                                         "running_since": None, "errors": 0, "runs": 0,
+                                         "every_s": float(p.every_s)}
         self._start_socket()
         self._spawn("knowledge-status", self._status_loop)
         self._spawn("knowledge-literals", self._literal_loop)
@@ -350,6 +352,7 @@ class Service:
                 except Exception:  # noqa: BLE001 - a busy checkpoint is not an error
                     pass
             if self._running:
+                self.phase = "stopped"          # host-duties: a stopped service is DOWN at once
                 self._write_status()
             self.ctx.close()
         self._release_lock()
@@ -632,6 +635,8 @@ class Service:
         batch = int(config.get(self.cfg, "embed.batch", 32) or 32)
         res = self.ctx.embed_todo(role, self.bulk, limit=batch)
         res["role"] = role
+        if res.get("embedded"):
+            self.last_embed_ts = self.clock()
         return res
 
     def _embed_worker(self) -> None:
@@ -681,7 +686,8 @@ class Service:
         daemon, the CLI's thread in oneshot mode). -> its counts."""
         p = self._passes[name]
         st = self._pass_status.setdefault(name, {"last_ok": None, "last_error": None, "last_pass_s": None,
-                                                 "running_since": None, "errors": 0, "runs": 0})
+                                                 "running_since": None, "errors": 0, "runs": 0,
+                                                 "every_s": float(p.every_s)})
         with self._force_lock:
             if force is None:
                 force = name in self._force
@@ -769,7 +775,7 @@ class Service:
     # ============================================================== status
 
     def _update_phase(self) -> None:
-        if self.phase in ("oneshot",):
+        if self.phase in ("oneshot", "stopped"):
             return
         if not self._running:
             return
@@ -815,8 +821,10 @@ class Service:
             "todo": total["todo"], "embedded_pct": pct,
             "embedder": {"state": self.emb_state, "model": self.emb_model, "reason": self.emb_reason,
                          "truncated": self.bulk.truncated if self.bulk else 0,
-                         "embedded_since_start": self.bulk.embedded if self.bulk else 0},
-            "spool": src_chat.spool_counts(self.home),
+                         "embedded_since_start": self.bulk.embedded if self.bulk else 0,
+                         "last_embed_ts": self.last_embed_ts},
+            "spool": dict(src_chat.spool_counts(self.home, now=self.clock()),
+                          dir=str(config.spool_dir(self.home))),
             "redaction": {"state": red_state, "problems": problems,
                           "literals": self.redactor.literal_counts() if self.redactor else {},
                           "vault": self._vault_state, "rescan": dict(self._rescan_status)},
