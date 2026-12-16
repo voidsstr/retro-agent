@@ -524,6 +524,13 @@ async def amain(a):
     games = [table[g]() for g in a.games]
     for g in games:
         g.jpeg = a.jpeg
+        # --cvar: `+set NAME VAL` on an id Tech 3 command line (v56k_bench's knob
+        # path); a title that takes none is refused rather than silently ignored
+        if a.cvar:
+            if not getattr(g, "takes_cvars", False):
+                log(f"--cvar is for the id Tech 3 titles; {g.tid} takes none - stopping")
+                return 2
+            g.cvars = dict(a.cvar)
     resolutions = [tuple(int(x) for x in r.lower().split("x")) for r in a.res.split(",") if r.strip()]
     log(f"image-quality pass on {a.host}: {len(a.configs)} config(s) x "
         f"{len(games)} game(s) at {a.res} x{a.depth}, stack {a.stack}, "
@@ -634,6 +641,10 @@ def main():
                     help="extra variables for the game's process, e.g. RETRO_GLIDE_AA_LFB_READ=1 "
                          "(our Glide refuses an LFB READ in multi-chip AA without it: such a read "
                          "froze .124 with cfgAALfbCtrl READ_EN off - the vendor recipe sets it)")
+    ap.add_argument("--cvar", action="append", default=[], metavar="NAME=VAL",
+                    help="an id Tech 3 cvar for the capture's command line (+set NAME VAL), e.g. "
+                         "r_ignorehwgamma=1: no game gamma ramp, so the engine's TGA is the raw frame "
+                         "(the AA sample dump's V0 check)")
     ap.add_argument("--jpeg", action="store_true",
                     help="JPEG instead of lossless TGA - its artefacts sit on the very "
                          "edges AA is judged by")
@@ -650,6 +661,7 @@ def main():
     if bad_env:
         ap.error(f"--env takes K=V, got {bad_env}")
     a.env = dict(e.split("=", 1) for e in a.env)
+    a.cvar = bench.parse_cvar_args(a.cvar)
     bad = [g for g in a.games if g not in GAMES]
     if bad:
         ap.error(f"unknown game(s) {bad}; have {sorted(GAMES)}")

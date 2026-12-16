@@ -201,6 +201,24 @@ The durable host-2 set is `v56k_sweep_192.168.1.124/`.
 | 128 MB vs 256 MB VBIOS switch | untouched under AmigaMerlin | — | physical switch; user action |
 | Other drivers: official 3dfx 1.04.00 (Win2K), SFFT, in-house stacks | not run | — | each is a full re-run of the matrix |
 
+### Resume point (2026-12-16 17:30) - the AA picture rebuilt in software: the per-chip sample dump + the scan-out model, built, NOT on silicon
+
+- **What it answers:** what the CRT shows at 4x (cfg 7) and with Quincunx Q4, without a person -
+  predicted from each chip's sample buffer and the registers read back, and validated where a
+  hardware read-back exists. Note `voodoo-cleanroom/docs/research/doom3-v5/impl-aafscan.md`.
+- **Corrected premise:** no software combine exists on our read path - at cfg 7/8 glReadPixels
+  returns chip 0's raw sample (the vendor's "punt"); cfg 6's read is the one hardware merge a read
+  sees, so the stock-merge validation is V4 (cfg 6 read-back vs the model of its merge).
+- **Built:** glide fork `retro3dfx-aafscan` `3d0c3be` (on `retro3dfx-quincunx`): `RETRO_GLIDE_AA_DUMP`
+  + `RETRO_GLIDE_AA_LFB_READ=1`, reads only through the proven lock after checking every chip's
+  cfgAALfbCtrl/aperture against the vendor recipe, chips 1-3 by permutation, writes no register;
+  DLL `vcr-kmd/evidence/perf_1216/aafscan/` (`b2327503`, the AAF build's imports/exports, 0 SSE2).
+  Host model `voodoo-cleanroom/tools/aaf_scanout.py`; rounds `v56k_aa_round.py --aa-dump`.
+  Worktree `.claude/worktrees/aafscan` (branch `worktree-aafscan`, contains `worktree-quincunx`).
+- **Next (attended first):** impl-quincunx's Round B, then D7 (`--cfg 7 --aa-dump stock,q4,cfg6
+  --attended`) and D6 (`--cfg 6 --aa-dump plain --dump-proven`), then `aaf_scanout.py` over both
+  (V1/V2/V4). The Q4 scan-out stays UNVERIFIED until an external capture of the analog output.
+
 ### Resume point (2026-12-16 13:40) - PAUSED by the user: everything except the README rewrite
 
 The user paused all work except updating the READMEs. State to resume from:

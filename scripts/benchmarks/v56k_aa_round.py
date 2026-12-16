@@ -56,12 +56,28 @@ voodoo-cleanroom/docs/research/doom3-v5/impl-quincunx.md). Review 2026-12-16:
     (it is not "the Glide never ran"); a deletion is proven by the agent saying
     the file is gone.
 
+OUR h5 Glide's per-chip AA SAMPLE DUMP (fork retro3dfx-aafscan, `--aa-dump
+SETS`; voodoo-cleanroom/docs/research/doom3-v5/impl-aafscan.md): the round's
+captures are dump cells instead of the shots - one Quake III matched-frame
+capture each (v56k_shots.py, r_ignorehwgamma 1), the dump armed in its process
+environment (RETRO_GLIDE_AA_DUMP + RETRO_GLIDE_AA_LFB_READ=1, lock:1 - the
+engine's own screenshot lock), chip 0 carrying the sample the cell names. Every
+file is DOWNLOADed, its size and CRC-32 checked, the remote copy removed and
+proven gone; each cell is judged by its own C:\\glideaa.log; the first cell
+that is not clean stops the round. The first dump round runs --attended (with
+FX_GLIDE_TRACE=2), later ones --dump-proven. voodoo-cleanroom/tools/
+aaf_scanout.py then runs over the dumps (scanout/report.json).
+
 Usage:
     python3 v56k_aa_round.py --host 192.168.1.124 --cfg 7 --outdir <repo dir>
     python3 v56k_aa_round.py --host 192.168.1.124 --cfg 5 --no-reboot --outdir ...  # no-AA reference
     python3 v56k_aa_round.py ... --dry-run          # print the plan, touch nothing
     python3 v56k_aa_round.py --host 192.168.1.124 --cfg 7 --aaf FX_GLIDE_AA_FILTER=qx_sharp \\
         --attended --outdir <repo dir>                  # the FIRST Q4 sharper round
+    python3 v56k_aa_round.py --host 192.168.1.124 --cfg 7 --aa-dump stock,q4,cfg6 \\
+        --attended --outdir <repo dir>                  # the FIRST sample-dump round
+    python3 v56k_aa_round.py --host 192.168.1.124 --cfg 6 --aa-dump plain \\
+        --dump-proven --outdir <repo dir>               # V4's cfg 6 read-back (after it)
 """
 
 import argparse
@@ -173,6 +189,212 @@ AAF_CELLS = [
     ("q3_1024x32", "quake3:retrogl", "1024x768", 32, Q3NC),
     ("q3_1024x16", "quake3:retrogl", "1024x768", 16, Q3NC),
 ]
+
+
+# ---- our h5 Glide's per-chip AA SAMPLE DUMP (--aa-dump) ----------------------
+# Fork branch retro3dfx-aafscan; voodoo-cleanroom/docs/research/doom3-v5/
+# impl-aafscan.md. Each dump cell is ONE matched-frame Quake III capture
+# (v56k_shots.py: timedemo, `wait 400`, the engine's own screenshot) whose
+# process environment arms the dump: the Glide copies the frame inside the
+# screenshot's own READ lock (lock:1 - the read proven on .124 on 2026-12-15),
+# chip 0 carrying the sample the cell names (FX_GLIDE_AA4_OFFSET_X0/_Y0), and
+# writes it with the registers it read back. The round downloads every file,
+# checks its size and CRC-32, deletes it from the box (proven gone), and runs
+# voodoo-cleanroom/tools/aaf_scanout.py over what it got.
+DUMP_REMOTE = r"C:\aadump"
+DUMP_SETS = ("stock", "q4", "cfg6", "a1", "plain")
+DUMP_GAME = "quake3"
+DUMP_RES = "1024x768"
+DUMP_CVARS = ("r_ignorehwgamma=1",)   # no game gamma ramp: the TGA is the raw frame (V0), the CLUT identity
+# the stock rows (gpci.c's strings) and r08 7.3's Q4 positions, lower-left (MesaFX)
+DUMP_STOCK_REGS = ((0x06, 0x02), (0x0a, 0x0e), (0x02, 0x0a), (0x0e, 0x06))
+DUMP_CFG6_REGS = ((0x04, 0x04), (0x0c, 0x0c))
+DUMP_Q4_POS = {"qx_sharp": ((-4, 0), (-8, -8), (0, 4), (4, -4)),
+               "qx_smooth": ((-2, 2), (-10, -10), (2, -2), (-6, -6))}
+# names a dump round passes per process, never through a key: one found in a
+# key would change the samples of every later AA game (hwcGetenv reads the
+# glide keys) - or, RETRO_GLIDE_AA_* in an environment key, arm a dump in
+# every process after the next reboot. The preflight refuses them; the disarm
+# deletes those that are never a user's setting (FX_GLIDE_AA_CLIP may be one:
+# refused, not deleted; SSTH3_OVERLAYMODE is the control panel's: recorded)
+DUMP_LEFTOVER_RE = re.compile(r"^(RETRO_GLIDE_AA_\w+|FX_GLIDE_AA[248]_OFFSET_[XY][0-7]|"
+                              r"FX_GLIDE_SCREENSHOT_KEY|FX_GLIDE_A0_READ_ABORT|FX_GLIDE_AA_CLIP)$", re.I)
+DUMP_DELETABLE_RE = re.compile(r"^(RETRO_GLIDE_AA_\w+|FX_GLIDE_AA[248]_OFFSET_[XY][0-7]|"
+                               r"FX_GLIDE_SCREENSHOT_KEY|FX_GLIDE_A0_READ_ABORT)$", re.I)
+
+
+def dump_reg_string(reg):
+    """the FX_GLIDE_AA*_OFFSET_* string Glide parses into this 3.4 field
+    (h5aadump.h h5AadRegString): (reg - 8) / 16 - GLIDE_34GETENV's inverse"""
+    r = reg & 0x7f
+    if r >= 64:
+        r -= 128
+    v = r - 8
+    sign = "-" if v < 0 else ""
+    v = abs(v)
+    return f"{sign}{v // 16}.{(v % 16) * 625:04d}"
+
+
+def dump_q4_regs(name):
+    """a Q4 table's aaCtrl fields for the lower-left origin (v = -s, v_y = +s_y)"""
+    return tuple(((-sx + 8) & 0x7f, (sy + 8) & 0x7f) for sx, sy in DUMP_Q4_POS[name])
+
+
+def dump_cells(sets):
+    """[{name, as, env}] for the asked sets. Every Q4 cell renders with the
+    filter OFF (an LFB read never meets a filtered feeder) and FX_GLIDE_AA_CLIP=0
+    as a filtered open would; the cfg6 cells are row 10's samples A and B,
+    captured at cfg 7 for the V4 check (the cfg 6 read-back is the 'plain'
+    cell of a cfg 6 boot)"""
+    out = []
+
+    def cell(name, as_, reg=None, extra=None):
+        env = {}
+        if reg is not None:
+            env["FX_GLIDE_AA4_OFFSET_X0"] = dump_reg_string(reg[0])
+            env["FX_GLIDE_AA4_OFFSET_Y0"] = dump_reg_string(reg[1])
+        env.update(extra or {})
+        out.append({"name": name, "as": as_, "env": env})
+
+    for st in sets:
+        if st == "plain":
+            cell("plain", "own")
+        elif st == "stock":
+            cell("stock_k0", "own")
+            cell("stock_k0_again", "own")                       # V1: the same cell twice
+            cell("stock_k0_explicit", "stock:0", DUMP_STOCK_REGS[0])   # V2: its own string, explicit
+            for c in (1, 2, 3):
+                cell(f"stock_k{c}", f"stock:{c}", DUMP_STOCK_REGS[c])
+        elif st == "q4":
+            for name in ("qx_sharp", "qx_smooth"):
+                for c, reg in enumerate(dump_q4_regs(name)):
+                    cell(f"{name}_k{c}", f"{name}:{c}", reg, {"FX_GLIDE_AA_CLIP": "0"})
+        elif st == "cfg6":
+            cell("cfg6_A", "cfg6:0", DUMP_CFG6_REGS[0])
+            cell("cfg6_B", "cfg6:1", DUMP_CFG6_REGS[1])
+        elif st == "a1":
+            for c in range(4):
+                cell(f"a1_k{c}", "own" if c == 0 else f"stock:{c}",
+                     None if c == 0 else DUMP_STOCK_REGS[c], {"SSTH3_OVERLAYMODE": "-1"})
+    return out
+
+
+def parse_dump_sets(text):
+    sets = [x.strip().lower() for x in str(text or "").split(",") if x.strip()]
+    bad = [x for x in sets if x not in DUMP_SETS + ("all",)]
+    if not sets or bad:
+        raise ValueError(f"--aa-dump {text!r}: a comma list of {', '.join(DUMP_SETS)} (or all)")
+    if "all" in sets:
+        return ["stock", "q4", "cfg6"]
+    return sets
+
+
+def dump_refusal(cfg, sets, aaf, attended=False, dump_proven=False):
+    """why this --aa-dump round must not run as asked, or None"""
+    if _word(aaf.get("FX_GLIDE_AA_FILTER")) not in ("", "stock", "0", "off"):
+        return ("--aa-dump with an AA resolve filter: an LFB read never meets a filtered feeder (the Glide "
+                "refuses it too) - capture the samples with no filter; read a filtered session's registers "
+                "with vcrctl aafilter")
+    if any(k in aaf for k in AAF_ATTENDED_ONLY):
+        return "--aa-dump never runs beside FX_GLIDE_AA_FILTER_PULSE/_THOLD"
+    if cfg not in (5, 6, 7, 8):
+        return f"--aa-dump at cfg {cfg}: the AA read is proven at cfg 6, 7 and 8 (and 5, no AA) on .124"
+    if cfg != 7 and any(st != "plain" for st in sets):
+        return (f"--aa-dump {','.join(sets)} at cfg {cfg}: the permutation cells are cfg 7 sessions "
+                f"(chip 0 carries another chip's 4x sample); at cfg {cfg} only 'plain'")
+    if not (attended or dump_proven):
+        return ("--aa-dump adds reads the proven path never made (config reads inside the read lock, slave "
+                "video registers after it, a second pass over the frame): its first round runs --attended "
+                "(with FX_GLIDE_TRACE=2); --dump-proven once an attended dump round ran clean")
+    return None
+
+
+def dump_cell_env(cell, remote_dir, regs_level=1, attended=False, traced=False):
+    """K=V pairs for one dump cell's process (the shot tool's --env): both
+    switches the Glide needs, the cell's sample, its name"""
+    env = [f"RETRO_GLIDE_AA_LFB_READ=1", f"RETRO_GLIDE_AA_DUMP={remote_dir}",
+           f"RETRO_GLIDE_AA_DUMP_AS={cell['as']}", f"RETRO_GLIDE_AA_DUMP_TAG={cell['name']}",
+           "RETRO_GLIDE_AA_DUMP_AT=lock:1", "RETRO_GLIDE_AA_DUMP_MAX=1",
+           f"RETRO_GLIDE_AA_DUMP_REGS={regs_level}"]
+    if attended:
+        env.append("RETRO_GLIDE_AA_DUMP_ATTENDED=1")
+    env += [f"{k}={v}" for k, v in cell["env"].items()]
+    if traced:
+        env += ["FX_GLIDE_TRACE=2", f"FX_GLIDE_TRACE_FILE={AAF_TRACE}"]
+    return env
+
+
+def dump_leftovers_from(reads):
+    """[(root, path, name, data)] of every dump-round name a key holds"""
+    out = []
+    for (root, path), vals in reads.items():
+        if isinstance(vals, dict):
+            out += [(root, path, n, d) for n, d in vals.items() if DUMP_LEFTOVER_RE.match(str(n))]
+    return out
+
+
+def dump_log_verdict(text):
+    """C:\\glideaa.log after one dump cell -> {ok, why, armed, done, refused, lines}"""
+    v = {"ok": False, "why": "", "armed": False, "done": False, "refused": None, "lines": []}
+    if text is None:
+        v["why"] = "NO C:\\glideaa.log - the dump Glide never opened (system32 holds another glide3x?)"
+        return v
+    lines = [l for l in text.splitlines() if " dump: " in l or l.startswith("aaf: dump: ")]
+    v["lines"] = lines[-40:]
+    v["armed"] = any("dump: ARMED" in l for l in lines)
+    v["done"] = any(re.search(r"dump: frame \d+ DONE", l) for l in lines)
+    m = [re.search(r"REFUSED - (.*)$", l) for l in lines if "REFUSED" in l]
+    v["refused"] = next((x.group(1) for x in m if x), None)
+    bad = [l for l in lines if "NOT WRITTEN" in l or "INCOMPLETE" in l or "NO chip file" in l]
+    if not lines:
+        v["why"] = "the log has no dump line - RETRO_GLIDE_AA_DUMP never reached the Glide"
+    elif v["refused"]:
+        v["why"] = "REFUSED - " + v["refused"]
+    elif bad:
+        v["why"] = bad[-1].split(" dump: ", 1)[-1]
+    elif not v["armed"]:
+        v["why"] = "never ARMED"
+    elif not v["done"]:
+        v["why"] = "ARMED, but no frame was dumped (the engine took no matching READ lock?)"
+    else:
+        v["ok"] = True
+        v["why"] = "ARMED, frame dumped"
+    return v
+
+
+def verify_dump_files(d):
+    """every header in a downloaded cell directory: its raw file there, the
+    size and CRC-32 it states. -> (problems, {kind: frame})"""
+    import zlib
+    probs, kinds = [], {}
+    for j in sorted(Path(d).glob("f*_*.json")):
+        try:
+            h = json.loads(j.read_text())
+        except ValueError as e:
+            probs.append(f"{j.name}: not JSON ({e})")
+            continue
+        if h.get("format") != "retro-aadump 1":
+            probs.append(f"{j.name}: not a dump header")
+            continue
+        kinds[h.get("kind")] = h.get("frame")
+        if h.get("kind") == "regs":
+            continue
+        raw = j.with_name(str(h.get("raw", "")))
+        if not raw.is_file():
+            probs.append(f"{j.name}: its raw file {raw.name} is missing")
+            continue
+        data = raw.read_bytes()
+        want = int(h["width"]) * int(h["height"]) * int(h["bpp"]) // 8
+        if len(data) != want:
+            probs.append(f"{raw.name}: {len(data)} bytes, the header says {want}")
+        crc = "0x%08x" % (zlib.crc32(data) & 0xffffffff)
+        if crc != str(h.get("crc32", "")).lower():
+            probs.append(f"{raw.name}: crc32 {crc}, the header says {h.get('crc32')}")
+    if "glide_readback" not in kinds:
+        probs.append("no f<frame>_glide_readback header")
+    if "regs" not in kinds:
+        probs.append("no f<frame>_regs.json")
+    return probs, kinds
 
 
 def log(m):
@@ -623,6 +845,138 @@ async def save_ring(ip, outdir, tag):
     return 0
 
 
+async def dirlist(ip, d):
+    """[{name, is_dir, size}] or None when the listing could not be read
+    (DIRLIST answers [] for a missing directory too - ask the parent)"""
+    try:
+        j = json.loads(await text(ip, f"DIRLIST {d}", 60))
+    except Exception:
+        return None
+    return j if isinstance(j, list) else None
+
+
+async def remote_dir_state(ip, d):
+    """'present' | 'absent' | 'unknown', from the parent's listing"""
+    parent, _, leaf = d.rstrip("\\").rpartition("\\")
+    ls = await dirlist(ip, parent)
+    if ls is None:
+        return "unknown"
+    return "present" if any(e.get("name", "").lower() == leaf.lower() and e.get("is_dir") for e in ls) \
+        else "absent"
+
+
+async def fresh_remote_dir(ip, d):
+    """d, empty, proven: removed if there, made, listed empty"""
+    await text(ip, f'EXEC cmd /c if exist "{d}" rd /s /q "{d}"', 60)
+    await text(ip, f"MKDIR {d}", 60)
+    if await remote_dir_state(ip, d) != "present":
+        return False
+    ls = await dirlist(ip, d)
+    return ls == []
+
+
+async def run_dump_cells(a, outdir, cfg, rec, cells):
+    """every dump cell: a fresh remote directory, one matched-frame capture with
+    the dump armed, every file DOWNLOADed and checked, the remote copy removed
+    (proven), the cell judged by its own C:\\glideaa.log. Stops at the first
+    cell that is not clean - a refusal repeats, a freeze needs the power cut."""
+    rec["dump"] = {"sets": a.dump_sets, "cells": [], "remote": DUMP_REMOTE}
+    traced = not a.dump_proven and not a.no_trace
+    base = outdir / "dumps"
+    base.mkdir(parents=True, exist_ok=True)
+    await text(a.host, f"MKDIR {DUMP_REMOTE}", 60)
+    for i, cell in enumerate(cells, 1):
+        name = cell["name"]
+        remote = f"{DUMP_REMOTE}\\{name}"
+        local = base / name
+        local.mkdir(parents=True, exist_ok=True)
+        row = {"name": name, "as": cell["as"], "env": cell["env"], "ok": False}
+        rec["dump"]["cells"].append(row)
+        if not await delete_file(a.host, AAF_LOG):
+            row["why"] = f"{AAF_LOG} could not be deleted before the cell - its verdict would mix cells"
+            return 8
+        if traced:
+            await delete_file(a.host, AAF_TRACE)
+        if not await fresh_remote_dir(a.host, remote):
+            row["why"] = f"{remote} could not be made empty (and proven so)"
+            return 8
+        env = dump_cell_env(cell, remote, a.dump_regs, a.attended, traced)
+        argv = [sys.executable, str(HERE / "v56k_shots.py"), "--host", a.host, "--configs", str(cfg),
+                "--games", DUMP_GAME, "--res", a.dump_res, "--depth", "32", "--no-reboot",
+                "--outdir", str(local / "shot")]
+        for e in env:
+            argv += ["--env", e]
+        for c in DUMP_CVARS:
+            argv += ["--cvar", c]
+        row["argv"] = " ".join(argv[2:])
+        log(f"  [dump {i}/{len(cells)}] {name}: AS {cell['as']} {cell['env'] or ''}")
+        try:
+            r = subprocess.run(argv, capture_output=True, text=True, timeout=a.cell_timeout, cwd=str(REPO))
+            out = r.stdout + r.stderr
+        except subprocess.TimeoutExpired:
+            out = "[v56k_aa_round: dump cell timed out]"
+        (local / "shot.log").write_text(out)
+        if not await alive(a.host):
+            row["why"] = "the agent stopped answering - the box has probably frozen"
+            log(f"  !!! {name}: {row['why']}. A frozen .124 needs its power cut; after it DOWNLOAD "
+                f"{AAF_LOG}{' and ' + AAF_TRACE if traced else ''}: the last flushed 'dump: step:' line "
+                f"names the read it died in.")
+            return 6
+        state, data = await probe_file(a.host, AAF_LOG)
+        if state == "present" and data is not None:
+            (local / "glideaa.log").write_bytes(data)
+        if traced:
+            tr = await fetch_file(a.host, AAF_TRACE)
+            if tr:
+                (local / "glidetrace.log").write_bytes(tr)
+        if state == "unknown":
+            row["why"] = f"{AAF_LOG} could not be READ - this cell cannot be judged"
+            return 8
+        verdict = dump_log_verdict(data.decode("latin-1", "replace") if state == "present" else None)
+        row["log"] = {k: verdict[k] for k in ("ok", "why", "armed", "done", "refused")}
+        # the files, whatever the log says: what is there is evidence
+        ls = await dirlist(a.host, remote)
+        got = []
+        for e in ls or []:
+            if e.get("is_dir"):
+                continue
+            st, blob = await cmd(a.host, f"DOWNLOAD {remote}\\{e['name']}", 300)
+            if st != RESP_OK_BINARY or blob is None or len(blob) != int(e.get("size", -1)):
+                row["why"] = f"DOWNLOAD {e['name']} failed or short - the remote copy is KEPT"
+                return 8
+            (local / e["name"]).write_bytes(blob)
+            got.append(e["name"])
+        row["files"] = got
+        probs, kinds = verify_dump_files(local)
+        row["file_problems"] = probs
+        row["kinds"] = kinds
+        if ls is None:
+            probs.append(f"{remote} could not be listed")
+        if not probs:
+            await text(a.host, f'EXEC cmd /c rd /s /q "{remote}"', 60)
+            row["remote_removed"] = await remote_dir_state(a.host, remote) == "absent"
+        row["ok"] = verdict["ok"] and not probs
+        row["why"] = verdict["why"] if not probs else "; ".join(probs)
+        log(f"      dump: {'ok' if row['ok'] else 'FAILED'} - {row['why']} - files {len(got)}"
+            f"{'' if row.get('remote_removed', True) else ' (remote copy NOT proven removed)'}")
+        if not row["ok"]:
+            return 8
+    return 0
+
+
+def run_scanout(outdir, rec):
+    """the host model over every downloaded dump (voodoo-cleanroom/tools/aaf_scanout.py)"""
+    tool = REPO / "voodoo-cleanroom" / "tools" / "aaf_scanout.py"
+    out = outdir / "scanout"
+    argv = [sys.executable, str(tool), str(outdir / "dumps"), "--out", str(out), "--filter", "all"]
+    tgas = sorted((outdir / "dumps").rglob("*.tga"))
+    r = subprocess.run(argv, capture_output=True, text=True, timeout=1800)
+    (outdir / "scanout.log").write_text(r.stdout + r.stderr)
+    rec["scanout"] = {"exit": r.returncode, "report": str(out / "report.json"), "tgas": len(tgas)}
+    log(f"  scanout: exit {r.returncode} -> {out / 'report.json'}")
+    return r.returncode
+
+
 # --------------------------------------------------------------------------- #
 
 def reboot(ip):
@@ -631,7 +985,24 @@ def reboot(ip):
     return r.returncode == 0, (r.stdout + r.stderr).strip()
 
 
-async def disarm(ip, class_key, rec):
+async def remove_dump_names(ip, class_key):
+    """a dump round's disarm: every name a dump round passes per process that
+    is never a user's setting (DUMP_DELETABLE_RE) - deleted where found, as a
+    VALUE, and read back. -> (removed, left, unreadable)"""
+    reads = await read_aaf(ip, class_key)
+    found = [x for x in dump_leftovers_from(reads) if DUMP_DELETABLE_RE.match(str(x[2]))]
+    for root, path, name, _ in found:
+        try:
+            await text(ip, f'EXEC reg delete "{root}\\{path}" /v {name} /f', 60)
+        except Exception:
+            pass
+    if found:
+        reads = await read_aaf(ip, class_key)
+    left = [x for x in dump_leftovers_from(reads) if DUMP_DELETABLE_RE.match(str(x[2]))] if found else []
+    return found, left, aaf_unreadable(reads)
+
+
+async def disarm(ip, class_key, rec, dump=False):
     ok1, got1 = await set_dword(ip, DIAG, "SliAA", 0)
     ok2, got2 = await set_sz(ip, GLIDE_SVC_KEY, "SSTH3_SLI_AA_CONFIGURATION", 5)
     ok3, got3 = await set_sz(ip, class_key, "SSTH3_SLI_AA_CONFIGURATION", 5)
@@ -644,6 +1015,14 @@ async def disarm(ip, class_key, rec):
                      "aaf_left": [f"{r}\\{p}:{n}={d}" for r, p, n, d in left],
                      "aaf_unreadable": [f"{r}\\{p}" for r, p in unread],
                      "ok": bool(ok1 and ok2 and ok3 and not left and not unread)}
+    if dump:
+        d_removed, d_left, d_unread = await remove_dump_names(ip, class_key)
+        rec["disarm"]["dump_removed"] = [f"{r}\\{p}:{n}={d}" for r, p, n, d in d_removed]
+        rec["disarm"]["dump_left"] = [f"{r}\\{p}:{n}={d}" for r, p, n, d in d_left]
+        if d_left or d_unread:
+            rec["disarm"]["ok"] = False
+            log("  !!! dump names STILL SET / unreadable after the delete: "
+                + "; ".join(rec["disarm"]["dump_left"] + [f"{r}\\{p}" for r, p in d_unread]))
     log(f"  disarmed: SliAA={got1} cfg(svc)={got2} cfg(class)={got3}"
         f"{f' AAF values removed: {len(removed)}' if removed else ''}"
         f"{'' if rec['disarm']['ok'] else '  <-- READ-BACK MISMATCH'}")
@@ -659,7 +1038,10 @@ async def amain(a):
     outdir.mkdir(parents=True, exist_ok=True)
     cfg = a.cfg
     aaf = getattr(a, "aaf_map", None) or {}
-    cells = load_cells(a.cells_file) if a.cells_file else (AAF_CELLS if aaf else DEFAULT_CELLS)
+    dump_sets = getattr(a, "dump_sets", None)
+    cells = load_cells(a.cells_file) if a.cells_file else \
+        ([] if dump_sets else (AAF_CELLS if aaf else DEFAULT_CELLS))
+    dcells = dump_cells(dump_sets) if dump_sets else []
     if a.only:
         cells = [c for c in cells if c[0] in a.only]
     aaf_env = aaf_cell_env(aaf, cfg, a.filter_proven, a.no_trace) if aaf else []
@@ -669,7 +1051,7 @@ async def amain(a):
            "filter_proven": bool(a.filter_proven)}
     plan = [" ".join(bench_argv(c, cfg, a.host, outdir, env=aaf_env)[1:]) for c in cells]
     log(f"AA round cfg {cfg} ({LABEL.get(cfg)}) on {a.host}: {len(cells)} timed cell(s), "
-        f"shots {DEFAULT_SHOTS if not a.no_shots else 'none'}"
+        f"shots {'none - the dump cells are the captures' if dump_sets else DEFAULT_SHOTS if not a.no_shots else 'none'}"
         + (f"; OUR GLIDE'S AA FILTER {aaf} -> every cell's environment {aaf_env}"
            f"{' - ATTENDED' if a.attended else ''}" if aaf else ""))
     if aaf:
@@ -684,9 +1066,16 @@ async def amain(a):
                 + ("ATTENDED - be ready to cut the power; C:\\glideaa.log and "
                    f"{AAF_TRACE} name the last register write after a freeze"
                    if a.attended else "--filter-proven (an attended round of it ran clean)"))
+    if dump_sets:
+        log(f"  AA SAMPLE DUMP: {len(dcells)} cell(s) ({', '.join(dump_sets)}), {DUMP_GAME} {a.dump_res}x32, "
+            f"lock:1, REGS {a.dump_regs}{' - ATTENDED' if a.attended else ''}"
+            + ("" if a.dump_proven or a.no_trace else ", FX_GLIDE_TRACE=2"))
     if a.dry_run:
         for p in plan:
             print("  ", p)
+        for c in dcells:
+            print("   dump", c["name"], " ".join(dump_cell_env(c, f"{DUMP_REMOTE}\\{c['name']}", a.dump_regs,
+                                                            a.attended, not a.dump_proven and not a.no_trace)))
         return 0
 
     def save_rec():
@@ -727,6 +1116,16 @@ async def amain(a):
             f"{'' if not leftovers else ' - SOME STAYED'}"
             f"{'' if not unread else ' - SOME KEYS COULD NOT BE READ BACK'}")
     probs = preflight_problems(diag, await procs(a.host), leftovers, unread)
+    if dump_sets:
+        dleft = dump_leftovers_from(aaf_reads)
+        rec["dump_leftovers_before"] = [f"{r}\\{p}:{n}={d}" for r, p, n, d in dleft]
+        rec["overlaymode_in_keys"] = [f"{r}\\{p}:{n}={d}" for (r, p), vals in aaf_reads.items()
+                                      if isinstance(vals, dict) for n, d in vals.items()
+                                      if str(n).upper() == "SSTH3_OVERLAYMODE"]
+        for r, p, n, d in dleft:
+            probs.append(f"{n}={d!r} is set in {r}\\{p}: a dump round passes it per process only - in a key it "
+                         f"would change the samples (or arm a dump) in every later game. Delete it with: "
+                         f'EXEC reg delete "{r}\\{p}" /v {n} /f')
     if probs:
         rec["stopped"] = "preflight: " + "; ".join(probs)
         save_rec()
@@ -830,7 +1229,16 @@ async def amain(a):
                 log(f"  !!! {rec['stopped']} - stopping before anything else touches the board")
                 return 7
 
-        if not a.no_shots:
+        if dump_sets:
+            rc = await run_dump_cells(a, outdir, cfg, rec, dcells)
+            save_rec()
+            if rc:
+                bad = next((c for c in rec["dump"]["cells"] if not c.get("ok")), {})
+                rec["stopped"] = f"dump cell {bad.get('name')}: {bad.get('why')}"
+                save_rec()
+                log(f"  !!! {rec['stopped']} - stopping the round")
+                return rc
+        elif not a.no_shots:
             shot_dir = outdir / "shots"
             argv = [sys.executable, str(HERE / "v56k_shots.py"), "--host", a.host, "--configs", str(cfg),
                     "--games", a.shots_games or DEFAULT_SHOTS["games"], "--res", DEFAULT_SHOTS["res"],
@@ -858,7 +1266,7 @@ async def amain(a):
     finally:
         if await alive(a.host, tries=2):
             if cfg in AA_CFGS or rec.get("arm"):
-                await disarm(a.host, class_key, rec)
+                await disarm(a.host, class_key, rec, dump=bool(dump_sets))
             rec["diag_after"] = {k: v for k, v in (await read_diag(a.host)).items()
                                  if k in ("SliAA", "SliAALive", "SliAAAutoOff", "SliPersistAll")}
             n = await save_ring(a.host, outdir, f"cfg{cfg}")
@@ -868,6 +1276,9 @@ async def amain(a):
         rec["finished"] = datetime.now().isoformat(timespec="seconds")
         save_rec()
 
+    if dump_sets and not a.no_scanout:
+        run_scanout(outdir, rec)
+        save_rec()
     log(f"round done -> {outdir}/round.json")
     for row in rec["cells"]:
         log(f"  {row['name']:<14} {row['res']}x{row['depth']:<3} "
@@ -917,6 +1328,19 @@ def main():
     ap.add_argument("--remove-aaf-leftovers", action="store_true",
                     help="delete FX_GLIDE_AA_* values the preflight finds in a glide/environment key "
                          "(read back absent) instead of refusing")
+    ap.add_argument("--aa-dump", default=None, metavar="SETS",
+                    help="our h5 Glide's per-chip AA sample dump instead of the shots: a comma list of "
+                         "stock (chip 0's own sample + chips 1-3 by permutation, V1/V2 repeats), q4 (Q4 "
+                         "sharper/smoother positions, no filter), cfg6 (row 10's samples A/B, for V4), a1 "
+                         "(stock again with SSTH3_OVERLAYMODE=-1), plain (one cell - cfg 5/6/8) or all; "
+                         "Quake III 1024x768x32, the engine's own screenshot lock (impl-aafscan.md)")
+    ap.add_argument("--dump-proven", action="store_true",
+                    help="an ATTENDED --aa-dump round already ran clean on this box (lifts --attended, "
+                         "no FX_GLIDE_TRACE added)")
+    ap.add_argument("--dump-regs", type=int, default=1, choices=(0, 1, 2),
+                    help="RETRO_GLIDE_AA_DUMP_REGS (2 = never-read registers, --attended only)")
+    ap.add_argument("--dump-res", default=DUMP_RES, help="the dump cells' resolution (x32), <= 1024x768")
+    ap.add_argument("--no-scanout", action="store_true", help="do not run aaf_scanout.py after the round")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
     a.only = [x for x in a.only.split(",") if x]
@@ -930,6 +1354,20 @@ def main():
     why = aaf_refusal(a.aaf_map, a.cfg, a.attended, a.filter_proven)
     if why:
         ap.error(why)
+    a.dump_sets = None
+    if a.aa_dump:
+        try:
+            a.dump_sets = parse_dump_sets(a.aa_dump)
+        except ValueError as e:
+            ap.error(str(e))
+        why = dump_refusal(a.cfg, a.dump_sets, a.aaf_map, a.attended, a.dump_proven)
+        if why:
+            ap.error(why)
+        if a.dump_regs == 2 and not a.attended:
+            ap.error("--dump-regs 2 reads registers never read under AA on this board: --attended only")
+        w, _, h = a.dump_res.lower().partition("x")
+        if not (w.isdigit() and h.isdigit()) or int(w) * int(h) > 1024 * 768:
+            ap.error(f"--dump-res {a.dump_res}: WxH, at most 1024x768 (the proven envelope)")
     if "/tmp/" in str(Path(a.outdir).resolve()) and not a.dry_run:
         ap.error("REFUSING a results directory under /tmp: reboots are unrecoverable hardware time")
     raise SystemExit(asyncio.run(amain(a)))

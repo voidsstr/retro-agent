@@ -45,6 +45,14 @@ glide3x/h5/minihwc/h5aafilter.h and are proven by tests/native/test_h5_aafilter.
       Glide traced (FX_GLIDE_TRACE=2) in a 4-chip 4x Quake II session, as is
       the vidProcCfg its mock board starts from.
 
+THE AA SAMPLE DUMP RIDES ON THIS BRANCH (fork branch retro3dfx-aafscan, from
+1addbe8; tests/python/test_h5_glide_aadump.py): every line it adds to a file
+carries `/* [retro3dfx AAD] */` (`# [retro3dfx AAD]` in the Makefile) or sits in
+a `[retro3dfx AAD] begin` ... `end` region. These checks are of the AAF layer,
+so they read a file WITHOUT those lines (strip_aad) - a clone carrying the dump
+is then exactly the AAF branch, which test_h5_glide_aadump.py proves byte for
+byte against 1addbe8.
+
 WHERE THE FORK SOURCE COMES FROM (review 2026-12-16: the branch is not merged,
 so on most checkouts no clone carries it and these checks used to SKIP): the
 fork clone's working tree when it has h5aafilter.h (this worktree's
@@ -207,8 +215,22 @@ def base(rel):
     return r.stdout.decode("latin-1")
 
 
+AAD_MARKS = ("/* [retro3dfx AAD] */", "# [retro3dfx AAD]")
+# a region is inserted as an empty line, then `... [retro3dfx AAD] begin ...` to
+# `... [retro3dfx AAD] end ...`: both go
+AAD_REGION = re.compile(r"^\n?[^\n]*\[retro3dfx AAD\] begin.*?\[retro3dfx AAD\] end[^\n]*\n",
+                        re.S | re.M)
+
+
+def strip_aad(text):
+    """the file as the AAF branch has it: without the AA sample dump's marked
+    lines and begin/end regions"""
+    text = AAD_REGION.sub("", text)
+    return "\n".join(l for l in text.split("\n") if not any(m in l for m in AAD_MARKS))
+
+
 def now(rel):
-    return (_root() / rel).read_text(encoding="latin-1")
+    return strip_aad((_root() / rel).read_text(encoding="latin-1"))
 
 
 def code_only(text):
@@ -262,7 +284,9 @@ def test_the_vendored_patch_is_the_fork_branch():
     assert touched and all(t.startswith(f"{H5}/") for t in touched), touched
     live = _live_root()
     if live is not None:
-        differ = [t for t in touched if (live / t).read_bytes() != (pt / t).read_bytes()]
+        differ = [t for t in touched
+                  if strip_aad((live / t).read_text(encoding="latin-1")) !=
+                  (pt / t).read_text(encoding="latin-1")]
         assert not differ, (f"the fork clone at {live} differs from base + the vendored patch in "
                             f"{differ}: regenerate voodoo-cleanroom/patches/h5-glide-aaf/ "
                             f"(see the patch header)")

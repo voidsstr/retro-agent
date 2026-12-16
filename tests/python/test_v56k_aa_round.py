@@ -738,3 +738,205 @@ def test_a_file_check_that_failed_is_never_a_missing_file(rnd, monkeypatch):
     # an EMPTY log is said as such - it is not "no log"
     v = rnd.aaf_cell_verdict("", {"FX_GLIDE_AA_FILTER": "qx_sharp"}, 7)
     assert not v["ok"] and "EMPTY" in v["why"] and "NO C:" not in v["why"]
+
+
+# --- our h5 Glide's per-chip AA SAMPLE DUMP (--aa-dump; fork retro3dfx-aafscan) -- #
+# voodoo-cleanroom/docs/research/doom3-v5/impl-aafscan.md. A dump round's cells
+# are matched-frame Quake III captures whose process environment arms the dump
+# (both switches, lock:1 - the engine's own screenshot lock), chip 0 carrying
+# the sample the cell names. These pin what keeps it inside the proven read.
+
+def _glide34(s):
+    """gpci.c GLIDE_34GETENV: ((signed char) (atof(v) * 16) + 8) & 0x7f"""
+    v = int(float(s) * 16.0)                  # C truncates toward zero, as int() does
+    return (v + 8) & 0x7f
+
+
+def test_every_jitter_string_parses_back_to_its_field(rnd):
+    for reg in range(128):
+        assert _glide34(rnd.dump_reg_string(reg)) == reg, reg
+    assert rnd.dump_reg_string(0x10) == "0.5000" and rnd.dump_reg_string(0x00) == "-0.5000"
+    assert rnd.dump_reg_string(0x7e) == "-0.6250"
+    # the stock row's own strings (h3defs.h) give the same fields
+    for c, (x, y) in enumerate(rnd.DUMP_STOCK_REGS):
+        sx, sy = (("-0.125", "-0.375"), ("0.125", "0.375"), ("-0.375", "0.125"), ("0.375", "-0.125"))[c]
+        assert (_glide34(sx), _glide34(sy)) == (x, y)
+    # Q4, lower-left: the design's register columns
+    assert rnd.dump_q4_regs("qx_sharp") == ((0x0c, 0x08), (0x10, 0x00), (0x08, 0x0c), (0x04, 0x04))
+
+
+def test_the_dump_cells(rnd):
+    st = rnd.dump_cells(["stock"])
+    assert [c["name"] for c in st] == ["stock_k0", "stock_k0_again", "stock_k0_explicit",
+                                       "stock_k1", "stock_k2", "stock_k3"]
+    assert st[0]["as"] == "own" and st[0]["env"] == {}
+    assert st[1]["env"] == {}, "V1: the same cell twice"
+    assert st[2]["as"] == "stock:0" and st[2]["env"] == {"FX_GLIDE_AA4_OFFSET_X0": "-0.1250",
+                                                         "FX_GLIDE_AA4_OFFSET_Y0": "-0.3750"}, "V2"
+    q4 = rnd.dump_cells(["q4"])
+    assert len(q4) == 8 and all(c["env"]["FX_GLIDE_AA_CLIP"] == "0" for c in q4)
+    assert all("FX_GLIDE_AA_FILTER" not in c["env"] for c in q4), "never with the filter running"
+    k1 = [c for c in q4 if c["name"] == "qx_sharp_k1"][0]
+    assert k1["as"] == "qx_sharp:1" and (k1["env"]["FX_GLIDE_AA4_OFFSET_X0"], k1["env"]["FX_GLIDE_AA4_OFFSET_Y0"]) \
+        == ("0.5000", "-0.5000")
+    c6 = rnd.dump_cells(["cfg6"])
+    assert [(c["as"], c["env"]["FX_GLIDE_AA4_OFFSET_X0"]) for c in c6] == [("cfg6:0", "-0.2500"),
+                                                                           ("cfg6:1", "0.2500")]
+    assert rnd.parse_dump_sets("all") == ["stock", "q4", "cfg6"]
+    a1 = rnd.dump_cells(["a1"])
+    assert all(c["env"]["SSTH3_OVERLAYMODE"] == "-1" for c in a1)
+    for bad in ("", "stock,bogus", "everything"):
+        with pytest.raises(ValueError):
+            rnd.parse_dump_sets(bad)
+
+
+def test_both_switches_reach_every_dump_cell_and_nothing_more(rnd):
+    cell = rnd.dump_cells(["q4"])[1]
+    env = rnd.dump_cell_env(cell, r"C:\aadump\x", 1, attended=True, traced=True)
+    kv = dict(e.split("=", 1) for e in env)
+    assert kv["RETRO_GLIDE_AA_LFB_READ"] == "1" and kv["RETRO_GLIDE_AA_DUMP"] == r"C:\aadump\x"
+    assert kv["RETRO_GLIDE_AA_DUMP_AT"] == "lock:1" and kv["RETRO_GLIDE_AA_DUMP_MAX"] == "1"
+    assert kv["RETRO_GLIDE_AA_DUMP_AS"] == cell["as"] and kv["RETRO_GLIDE_AA_DUMP_TAG"] == cell["name"]
+    assert kv["FX_GLIDE_TRACE"] == "2" and kv["RETRO_GLIDE_AA_DUMP_ATTENDED"] == "1"
+    env = rnd.dump_cell_env(cell, r"C:\aadump\x", 1)
+    assert not any(e.startswith(("FX_GLIDE_TRACE", "RETRO_GLIDE_AA_DUMP_ATTENDED")) for e in env)
+    assert not any(e.startswith(("FX_GLIDE_SCREENSHOT_KEY", "FX_GLIDE_A0_READ_ABORT", "FX_GLIDE_AA_FILTER="))
+                   for e in env)
+
+
+def test_the_dump_round_refusals(rnd):
+    ok = dict(attended=True)
+    assert rnd.dump_refusal(7, ["stock", "q4", "cfg6"], {}, **ok) is None
+    assert rnd.dump_refusal(7, ["stock"], {}, dump_proven=True) is None
+    why = rnd.dump_refusal(7, ["stock"], {})
+    assert why and "--attended" in why, "the first dump round is attended"
+    assert "filtered feeder" in rnd.dump_refusal(7, ["stock"], {"FX_GLIDE_AA_FILTER": "qx_sharp"}, **ok)
+    assert rnd.dump_refusal(7, ["stock"], {"FX_GLIDE_AA_FILTER": "stock"}, **ok) is None
+    assert rnd.dump_refusal(7, ["stock"], {"FX_GLIDE_AA_FILTER_PULSE": "1"}, **ok)
+    assert rnd.dump_refusal(6, ["plain"], {}, **ok) is None and rnd.dump_refusal(5, ["plain"], {}, **ok) is None
+    assert "cfg 7 sessions" in rnd.dump_refusal(6, ["stock"], {}, **ok)
+    assert rnd.dump_refusal(3, ["plain"], {}, **ok)
+
+
+def test_the_dump_rounds_leftovers(rnd):
+    reads = {
+        ("HKLM", rnd.GLIDE_SVC_KEY): {"SSTH3_SLI_AA_CONFIGURATION": "7", "FX_GLIDE_AA4_OFFSET_X0": "0.5",
+                                     "SSTH3_OVERLAYMODE": "2", "FX_GLIDE_LOD_DITHER": "0"},
+        ("HKCU", "Environment"): {"RETRO_GLIDE_AA_DUMP": r"C:\aadump", "RETRO_GLIDE_AA_LFB_READ": "1"},
+        ("HKCU", rnd.GLIDE_SVC_KEY): {"FX_GLIDE_SCREENSHOT_KEY": "123", "FX_GLIDE_AA_CLIP": "0"},
+        ("HKLM", "x"): None,
+    }
+    names = sorted(n for _, _, n, _ in rnd.dump_leftovers_from(reads))
+    assert names == ["FX_GLIDE_AA4_OFFSET_X0", "FX_GLIDE_AA_CLIP", "FX_GLIDE_SCREENSHOT_KEY",
+                     "RETRO_GLIDE_AA_DUMP", "RETRO_GLIDE_AA_LFB_READ"], names
+    # the control panel's SSTH3_OVERLAYMODE is recorded, never refused or deleted;
+    # Glide's own FX_GLIDE_AA_CLIP is refused but never deleted by the disarm
+    assert not rnd.DUMP_LEFTOVER_RE.match("SSTH3_OVERLAYMODE")
+    assert rnd.DUMP_LEFTOVER_RE.match("FX_GLIDE_AA_CLIP") and not rnd.DUMP_DELETABLE_RE.match("FX_GLIDE_AA_CLIP")
+    assert rnd.DUMP_DELETABLE_RE.match("RETRO_GLIDE_AA_LFB_READ")
+    assert rnd.DUMP_DELETABLE_RE.match("fx_glide_aa8_offset_y7")
+
+
+def test_the_dump_disarm_deletes_its_names_and_keeps_the_users(rnd, monkeypatch):
+    import asyncio
+    cls = rnd.CLASS_GUID + r"\0000\Settings\Glide"
+    keys = {
+        ("HKLM", rnd.DIAG): {"SliAA": "1"},
+        ("HKLM", rnd.GLIDE_SVC_KEY): {"SSTH3_SLI_AA_CONFIGURATION": "7", "SSTH3_OVERLAYMODE": "2",
+                                     "FX_GLIDE_AA4_OFFSET_Y0": "-0.5"},
+        ("HKLM", cls): {"SSTH3_SLI_AA_CONFIGURATION": "7"},
+        ("HKCU", "Environment"): {"RETRO_GLIDE_AA_DUMP": r"C:\aadump", "FX_GLIDE_AA_CLIP": "0", "PATH": "x"},
+    }
+    text, calls = _fake_registry(rnd, keys)
+    monkeypatch.setattr(rnd, "text", text)
+    rec = {}
+    asyncio.run(rnd.disarm("192.0.2.1", cls, rec, dump=True))
+    assert rec["disarm"]["ok"], rec
+    assert sorted(x.split(":")[1].split("=")[0] for x in rec["disarm"]["dump_removed"]) == \
+        ["FX_GLIDE_AA4_OFFSET_Y0", "RETRO_GLIDE_AA_DUMP"]
+    assert keys[("HKLM", rnd.GLIDE_SVC_KEY)] == {"SSTH3_SLI_AA_CONFIGURATION": "5", "SSTH3_OVERLAYMODE": "2"}
+    assert keys[("HKCU", "Environment")] == {"FX_GLIDE_AA_CLIP": "0", "PATH": "x"}
+    assert all(not c.startswith("REGDELETE") for c in calls), "a value, never the key"
+    # without dump=True the AAF disarm is what it was
+    keys[("HKCU", "Environment")]["RETRO_GLIDE_AA_DUMP"] = "x"
+    rec = {}
+    asyncio.run(rnd.disarm("192.0.2.1", cls, rec))
+    assert "dump_removed" not in rec["disarm"] and keys[("HKCU", "Environment")]["RETRO_GLIDE_AA_DUMP"] == "x"
+
+
+def test_a_dump_cells_log_verdict(rnd):
+    ok = ("2026-12-17 10:00:00.000 pid=9 dump: open: RETRO_GLIDE_AA_DUMP=C:\\aadump\\x ...\n"
+          "2026-12-17 10:00:00.001 pid=9 dump: ARMED - inside the application's READ lock(s) lock:1 ...\n"
+          "2026-12-17 10:00:09.001 pid=9 dump: step: dump: LFB copy - rows bottom-up (0 0)\n"
+          "2026-12-17 10:00:09.500 pid=9 dump: frame 412 DONE (lock:1, 1 of 1 dump(s) this process)\n")
+    v = rnd.dump_log_verdict(ok)
+    assert v["ok"] and v["armed"] and v["done"]
+    v = rnd.dump_log_verdict(ok.replace("ARMED - inside", "REFUSED - RETRO_GLIDE_AA_LFB_READ is not exactly 1 x"))
+    assert not v["ok"] and "REFUSED" in v["why"]
+    v = rnd.dump_log_verdict(ok + "2026 pid=9 dump: frame 412 - NO chip file: RETRO_GLIDE_AA_DUMP_AS=stock:2 ...\n")
+    assert not v["ok"] and "NO chip file" in v["why"]
+    v = rnd.dump_log_verdict(ok.replace("frame 412 DONE", "frame 412 INCOMPLETE - see above"))
+    assert not v["ok"]
+    assert not rnd.dump_log_verdict(None)["ok"]
+    assert "never reached" in rnd.dump_log_verdict("2026 pid=1 open: FX_GLIDE_AA_FILTER=...\n")["why"]
+
+
+def test_every_downloaded_file_is_checked(rnd, tmp_path):
+    import json as _j
+    import zlib
+    raw = bytes(range(256)) * 3                        # 16x12 x 32 bpp = 768 bytes
+    for kind in ("chip0", "glide_readback"):
+        (tmp_path / f"f7_{kind}.raw").write_bytes(raw)
+        (tmp_path / f"f7_{kind}.json").write_text(_j.dumps({
+            "format": "retro-aadump 1", "kind": kind, "frame": 7, "width": 16, "height": 12, "bpp": 32,
+            "raw": f"f7_{kind}.raw", "crc32": "0x%08x" % (zlib.crc32(raw) & 0xffffffff)}))
+    (tmp_path / "f7_regs.json").write_text(_j.dumps({"format": "retro-aadump 1", "kind": "regs", "frame": 7}))
+    probs, kinds = rnd.verify_dump_files(tmp_path)
+    assert probs == [] and kinds == {"chip0": 7, "glide_readback": 7, "regs": 7}
+    bad = bytearray(raw)
+    bad[5] ^= 1
+    (tmp_path / "f7_chip0.raw").write_bytes(bytes(bad))
+    probs, _ = rnd.verify_dump_files(tmp_path)
+    assert len(probs) == 1 and "crc32" in probs[0]
+    (tmp_path / "f7_chip0.raw").unlink()
+    (tmp_path / "f7_regs.json").unlink()
+    probs, _ = rnd.verify_dump_files(tmp_path)
+    assert any("missing" in p for p in probs) and any("regs" in p for p in probs)
+
+
+def test_the_dump_runner_order(rnd):
+    """the cell's log deleted before it, the remote directory made empty and
+    proven so, the capture, the agent alive, every file DOWNLOADed (never EXEC
+    type) and checked, the remote copy removed and proven gone - and the first
+    cell that is not clean stops the round"""
+    src = (BENCH / "v56k_aa_round.py").read_text()
+    body = src[src.index("async def run_dump_cells"):src.index("\ndef run_scanout")]
+    i_del = body.index("await delete_file(a.host, AAF_LOG)")
+    i_dir = body.index("await fresh_remote_dir(a.host, remote)")
+    i_run = body.index("subprocess.run(argv")
+    i_alive = body.index("await alive(a.host)")
+    i_log = body.index("await probe_file(a.host, AAF_LOG)")
+    i_dl = body.index('f"DOWNLOAD {remote}')
+    i_ver = body.index("verify_dump_files(local)")
+    i_rm = body.index("rd /s /q")
+    assert i_del < i_dir < i_run < i_alive < i_log < i_dl < i_ver < i_rm
+    assert "type " not in body.replace("is_dir", "")
+    assert 'if not probs:\n            await text(a.host, f\'EXEC cmd /c rd /s /q "{remote}"\'' in body, \
+        "the remote copy goes only once every file checked out"
+    assert body.count("return 8") >= 4 and "return 6" in body
+    assert 'argv += ["--cvar", c]' in body and rnd.DUMP_CVARS == ("r_ignorehwgamma=1",)
+    am = src[src.index("async def amain"):src.index("\ndef main()")]
+    assert am.index("rc = await run_dump_cells(") < am.index("elif not a.no_shots:")
+    assert "await disarm(a.host, class_key, rec, dump=bool(dump_sets))" in am
+    assert "REGWRITE" not in src[src.index("async def remove_dump_names"):src.index("async def disarm")]
+
+
+def test_the_shot_tool_passes_a_cvar_to_quake3(shots, monkeypatch):
+    bench = sys.modules.get("v56k_bench") or _load("v56k_bench")
+    t = shots.Q3ShotRetrogl()
+    t.cvars = bench.parse_cvar_args(["r_ignorehwgamma=1"])
+    bat = t.launch_bat(1024, 768, 32, {"RETRO_GLIDE_AA_DUMP": r"C:\aadump\x"})
+    assert "+set r_ignorehwgamma 1" in bat and r"set RETRO_GLIDE_AA_DUMP=C:\aadump\x" in bat
+    src = (BENCH / "v56k_shots.py").read_text()
+    assert 'ap.add_argument("--cvar"' in src and "a.cvar = bench.parse_cvar_args(a.cvar)" in src
+    assert 'if not getattr(g, "takes_cvars", False):' in src
