@@ -12,6 +12,83 @@ injected into `GL_RENDERER` so logs and benchmarks self-document. The stamp is
 specpicks DB (`retro_benchmark_runs`) carries a `driver_stack` JSON naming the
 exact composition of all three layers, and `driver_version` = the ICD version.
 
+## 0.1.94 — the release: the 0.1.93 audit's fixes in every DOOM 3 run, `RETROGL_DOT3PAL` (default `fast`), `RETROGL_CUBEMAP=face` and `RETROGL_TNL_REUSE` opt-in - four tracks integrated (2026-12-16, NOT yet on hardware)
+
+Fork branch `retro3dfx-094` on fork master `26d6ee5` (0.1.93 r10): `retro3dfx-093-fixes2` (`46f8330`),
+`retro3dfx-094-reuse` (`6caafb4`), `retro3dfx-094-palette` (`c1395e9`) and `retro3dfx-094-cube` (`21ecaae`)
+merged in that order (`396356a`, `3eadc45`, `76c8d91`, `34b2604`), then `c055c72` and `43b2e84` (the log
+lines printf-checked). Built **`be8b587e`** (2,871,204 bytes, stamped 0.1.94,
+`vcr-kmd/evidence/perf_1216/icd094/`). The four entries below are the tracks' own, unchanged; this one
+says what the release is, what the merge itself changed, and what is known about it. Design note and the
+`.124` plan: `docs/research/doom3-v5/impl-icd094.md`.
+
+**Switches** (every one read once in `fxDoom3ReadSwitches`, logged at context creation, counted at
+destruction, declared in `fxcaps.h`; 47 capability markers):
+
+| switch | values | default | in 0.1.94 |
+|---|---|---|---|
+| `RETROGL_DOT3PAL` | `fast`, `0` (0.1.93's builders and download policy), `nodl` (MEASUREMENT: a wrong picture) | `fast` | new (palette track) |
+| `RETROGL_CUBEMAP` | `0`, `skip`, `face` | `skip` | `face` new (cube track) |
+| `RETROGL_TNL_REUSE` | `0`, `doom3` (only in `RETROGL_EMULATE`'s scope), `1` | `0` | new (reuse track; measured no gain on `.124`) |
+| `RETROGL_EMULATE`, `RETROGL_DOT3`, `RETROGL_STENCIL2S`, `RETROGL_ZBIAS`, `RETROGL_TNL_COMPACT`, `RETROGL_AA_LOD_BIAS` | as 0.1.93 | `doom3`, `vertex`, `1`, `1`, `1`, none | the audit fixes below change what some of them do, no default |
+
+**What a default DOOM 3 run gets that 0.1.93 r10 did not:** the DOT3 palette built from cached decoded
+normals in integer arithmetic (bit-exact to 0.1.93's builders), a flat palette keyed without its light
+texel, no resend of a palette the table holds at 6666 precision, a cheaper per-vertex loop (exact); a
+dropped DOT3/cube draw returning before its texture units are set up; a constant (stride-0) light vector
+treated as one light; a texture's own palette changed in place reaching its DOT3 palette; deleted cube
+maps freed; a NULL-specified cube face given storage; the vertex-mode DOT3 state gate (DOOM 3's bump pass
+passes it); two-sided stencil and the depth bias per raster primitive; `glPopAttrib` of both stencil
+faces. Every OpenGL process: `RETROGL_TNL_COMPACT`'s use-after-free on a failed grow fixed and its sums
+64-bit; SUBTRACT/ADD_SIGNED with a ONE_MINUS Arg1 mapped exactly; `RETROGL_ZBIAS` on triangles only
+and never where Glide scales the bias x256; two log lines corrected.
+
+**What the merge itself changed** (each found while merging, each with a test that fails on the code
+before it - `tests/python/test_icd094_merge_source.py`):
+
+- **One drop reason, two codes.** The auditfix and cube tracks both took `d3why` 4 (a DOT3 state
+  `fxd3_state_served` refuses / `FXD3_WHY_CF_NOTREADY`), so the merged skip block of `fxRunPipeline`
+  would have counted one as the other. Auditfix's reason is now `FXD3_WHY_D3_UNSERVED` (7); the skip
+  block - where the reuse track moved it, before `fxSetupFXUnits` - counts each of the seven reasons in
+  its own counter; the cube's `FXD3S_CUBE && !cfRasterOK` drop stays after `fxDDChooseRenderState`.
+- **The `doom3 totals` line carries 22 counters** from three tracks (auditfix: dropped states, tinted
+  colours, point/line runs, inexact biases; cube: NULL faces, cubes freed, setups raised), and nothing
+  checked that conversions and arguments still lined up: `rgl_log`/`rgl_sync` (`fxrlog.h`) and the
+  `rgl_log_x`/`rgl_sync_x` declarations in `fxdd.c`, `fxddtex.c` and `fxcube.c` are now
+  `format(printf, 1, 2)`. The merged tree has no `-Wformat` warning; the object code of the seven files
+  is identical with and without the attribute (`objdump -d`).
+- **The caps line.** Three tracks fixed 0.1.93's 1 KB cut of the `caps:` line three ways (a multi-line
+  loop, a 2 KB buffer, `rgl_log_list`); the release keeps auditfix's `fxrlog.h rgl_log_list` - the whole
+  table on ONE line, no buffer - and the others' shape checks ask for it.
+- **Log lines kept from every track**: `doom3: RETROGL_DOT3PAL=`, the zbias line, `tnl reuse:`,
+  `aa lod bias:` (auditfix's), `caps:`; at destruction `doom3 totals`, `combine totals`, `d3pal
+  totals`, `cubeface totals`, `tnl reuse totals`, `tnl compact totals`.
+- **The per-vertex scratch** grows through `fxd3pal.h fxd3p_col_grow` (the palette track's), not the
+  reuse track's realloc-to-NULL: both fix the same audit finding; the first also keeps R, G, B = 1.0.
+
+**Built** `be8b587e`: against r10 `def82204` the imports gain `msvcrt!memcmp` (the reuse track's),
+the exports are identical (967), no SSE2 instruction, the build's 284 warnings the same set.
+**Off-box, on the built DLL** (`wine_be8b587e/`): `auditfix_wine.sh`, `d3pal_wine.sh` and
+`tnlreuse_wine.sh` all PASS against r10 - every auditfix check, `fast` = `0` at every draw with r10's
+stream but for the two fixed steps (vertex-mode downloads 20 against 26), reuse off/on the same vertex
+stream and Glide state as each other and as r10 (under `RETROGL_DOT3=skip` only a palette no draw
+samples differs). The first runs of the last two FAILED: the probes drew their DOT3 bump passes with
+R, G and B written, which auditfix's gate rightly drops in the vertex mode; DOOM 3 writes alpha alone,
+and the probes now do too.
+
+**Known before `.124`:**
+- **The 3dfx Control Panel's list overflows**: 47 markers need 1,561 bytes, panel 2.3.0 (the published
+  one) holds 1,536 and then offers NO gated choice. Publish panel 2.4.x (`worktree-panel24`, 8,192
+  bytes) before this ICD reaches a box where the panel is used. `test_icd_caps_fit_panel.py` and the
+  cube track's fit check fail on master until panel 2.4.x lands there (they pass with its
+  `ctl_logic.h`, checked); panel 2.4.x's own `tests/native/fxcaps_pin.h` must then be re-pinned to this
+  `fxcaps.h`.
+- `RETROGL_CUBEMAP=face` under a 16-bit context Glide promoted to 32 bpp (`FX_GLIDE_BPP=32`: the
+  auditfix group found Glide's depth bias is then x256): the face binner's GL_EQUAL relax of
+  `FXCF_SPLIT_BIAS` (16) steps becomes 4,096 - not changed (opt-in mode, unusual setup; not on `.124`'s
+  32-bit modes).
+- Nothing of it has run on silicon.
+
 ## 0.1.94 auditfix (experimental, NOT yet on hardware) — the 0.1.93 audit's "auditfix" group fixed: two-sided stencil and the depth bias per raster primitive, the bias never where Glide scales it, SUBTRACT/ADD_SIGNED with a ONE_MINUS Arg1, the vertex-mode DOT3 gate, the two-sided stencil pop, two log lines (2026-12-16)
 
 Fork branch `retro3dfx-093-fixes2` on fork master `26d6ee5` (0.1.93 r10). Every finding of the 0.1.93
@@ -206,6 +283,58 @@ stamps and the checksum.
 **Tests:** `native/test_icd_d3palspeed.c` + `native/fxd3pal_pin.h`, `native/test_icd_doom3.c`
 (+1: the stride-0 light) + `native/fxdoom3_pin.h`, `python/test_icd_d3palspeed_source.py`,
 `python/test_icd_doom3_source.py`.
+
+## 0.1.94 cube track (experimental, NOT yet on hardware) — `RETROGL_CUBEMAP=face`: DOOM 3's skies and reflections drawn on the card face by face (default stays `skip`), and the 0.1.93 audit's cube findings fixed in every mode (2026-12-16)
+
+Fork branch `retro3dfx-094-cube` on fork master `26d6ee5` (0.1.93 r10): `78d7cc3` the face mode,
+`6639574` the four audit fixes of the cube path (and the face slot taken from `fxd3_emit_units`),
+`21ecaae` the palette guard. Built `779a0d0a` (stamped 0.1.94, `vcr-kmd/evidence/perf_1216/cubeface/`).
+Design note, cost and the `.124` plan: `docs/research/doom3-v5/impl-cubeface.md` (research `r03` T1/T2).
+This entry was written at the 0.1.94 integration (the track left it to it).
+
+- **`RETROGL_CUBEMAP=face` (new value; default `skip` = 0.1.93 r10).** 0.1.93 samples a cube map
+  only inside DOOM 3's DOT3 pattern and DROPS every other cube draw before T&L - skies, glass
+  reflections, item shells: about 4,750 draws in the 1024x768 bump-on `timedemo demo1` on `.124`.
+  In face mode every cube face level is ALSO stored as a hidden 2D texture through the ordinary 2D
+  path (format, compression, every mip level; texture memory only at its first face draw), and a
+  draw whose one unit holds a complete cube (the other nothing or a 1D/2D texture, no DOT3 combine,
+  no two-sided walk, no colour-sum pass) becomes `FXD3S_CUBE`: its triangles go to a face binner
+  (`fxcube.c`). Per triangle (`fxcube.h`): all three directions on one face - drawn as it is with
+  that face's projective coordinates (s_h, t_h, q), so the chip's per-pixel divide gives ARB table
+  3.21's lookup at the perspective-correct direction; directions on different faces - split along
+  the face boundaries (Sutherland-Hodgman, a shared original edge cut at bit-identical points), each
+  piece drawn with its own face: exact per pixel, no extra fill. Bins per face are drawn at the
+  render finish, at most six texture switches a draw when the state makes the order irrelevant
+  (additive blends, modulate, an opaque depth test with writes), else in submission order. A split
+  piece under `GL_EQUAL` with depth writes off is drawn `GL_LEQUAL` `FXCF_SPLIT_BIAS` (16) steps
+  nearer, restored after. Not drawn, counted: points and lines, flat shading, two-sided lighting,
+  a software polygon offset, unfilled or stippled/smooth polygons, and anything needing software
+  (never sent to swrast). Cost: well under 1 ms of a ~80 ms DOOM 3 frame (estimate); a second
+  system copy of every cube face.
+- **Fixed, every mode (the 0.1.93 audit's cube group):** every deleted cube leaked
+  (`fxDDTexDel` returned before `_mesa_delete_texture_object` for an object with no `tfxTexInfo` -
+  every cube - so the object, its face images and its stored faces stayed; DOOM 3 purges its level
+  cubes at each map load): now freed and forgotten by the cube-kind cache, counted (`cube
+  object(s) freed`). A face specified with NULL pixels got no storage, so the sub-images that fill
+  it never reached the DOT3 lookups: now zeroed storage (`fxcm_keep`), counted. A NULL dereference
+  in `fx_check_IsInHardware` for a DOT3 cube unit with no level-0 image: the border test reads the
+  base level. A cube bind, face upload or cube `glTexParameter` changed `d3state` with no texture
+  setup: `fxCheckIsInHardware` raises `FX_NEW_TEXTURING` itself (`fxd3_resetup`), counted.
+- **Found by RUNNING the driver (`21ecaae`):** a paletted cube's hidden faces carry its indices but
+  not its palette, so with the shared palette off a face draw would read empty tables (black): such
+  a draw is dropped and counted (`fxcf_palette_ok`); under `GL_SHARED_TEXTURE_PALETTE_EXT` it is a
+  face draw.
+- **Logged and counted:** the creation line says `RETROGL_CUBEMAP=face`; `cubeface totals:` at
+  destruction (draws drawn, in submission order, triangles, splits and pieces, face switches, relaxed
+  batches, hidden levels and stale ones, and every drop by reason); `doom3 totals` gains the NULL
+  faces, the cube objects freed and the setups raised. Marker `RETROGL_CAP:RETROGL_CUBEMAP=face`.
+
+**Tests:** `native/test_icd_cubeface.c` (16) + `native/fxcube_pin.h`, `native/test_icd_doom3.c`
+(`fxcm_keep`, `fxd3_resetup`), `python/test_icd_cubeface_source.py`, and
+`python/test_icd_cubeface_real_driver.py` with `native/harness/icd_cubeface_real.c`: the fork's
+Mesa core and its true `fxddtex.c`/`fxcube.c`/`fxdd.c`/`fxtris.c`/`fxtexman.c` RUN natively - 23
+internal formats and colour index byte for byte in both copies, every audit fix by behaviour (16
+checks fail on `78d7cc3`, 1 on `6639574`, all pass on `21ecaae`, clean under AddressSanitizer).
 
 ## 0.1.93 r10 — the two DOT3 defects of 0.1.93, fixed: the normal map sampled at its own coordinates, cube faces stored whole (2026-12-16)
 
