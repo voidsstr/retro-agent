@@ -511,6 +511,10 @@ def test_the_round_finds_the_glide_v56k_bench_stages(rnd):
 
 LOG_OPEN = ("2026-12-16 10:00:00.000 pid=1 open: FX_GLIDE_AA_FILTER=qx_sharp FX_GLIDE_AA_LOD_BIAS=(unset) "
             "FX_GLIDE_AA8_ROOKS=(unset) Diag\\AaFilter=(absent)0 | board 0: 4 chips\r\n")
+# hwcaaf.c's line before the writes: the layout and the chips it filters (the close proves each)
+LOG_SHARP = ("2026-12-16 10:00:00.000 pid=1 open: Q4 sharper (4 chips, cfg 7, chip 1 filtered) - filtered "
+             "chips 0x2, filter bilinear, phase x 40190 y 4012c, step fffff, pulse off, thold left as the "
+             "kernel wrote it\r\n")
 
 
 def test_each_aaf_cell_is_judged_by_its_glideaa_log(rnd):
@@ -518,12 +522,13 @@ def test_each_aaf_cell_is_judged_by_its_glideaa_log(rnd):
     v = rnd.aaf_cell_verdict(None, sharp, 7)
     assert not v["ok"] and "NO C:\\glideaa.log" in v["why"]
     assert not rnd.aaf_cell_verdict("caps: ...\r\n", sharp, 7)["ok"], "no open line"
-    active = (LOG_OPEN + "... open: ACTIVE Q4 sharper (4 chips, cfg 7, chip 1 filtered) (5 register writes)\r\n"
+    active = (LOG_OPEN + LOG_SHARP +
+              "... open: ACTIVE Q4 sharper (4 chips, cfg 7, chip 1 filtered) (5 register writes)\r\n"
               "... close: chip1 feeder -> chip 0 before the restore cfg=... -> still the resolve filter\r\n"
               "... close: chip1 feeder -> chip 0 restored, read back cfg=... -> ok (stock scaler)\r\n")
     v = rnd.aaf_cell_verdict(active, sharp, 7)
-    assert v["ok"] and v["active"].startswith("Q4 sharper") and v["close_proof"]
-    v = rnd.aaf_cell_verdict(LOG_OPEN + "... open: ACTIVE Q4 sharper (...)\r\n", sharp, 7)
+    assert v["ok"] and v["active"].startswith("Q4 sharper") and v["close_proof"] and v["failures"] == []
+    v = rnd.aaf_cell_verdict(LOG_OPEN + LOG_SHARP + "... open: ACTIVE Q4 sharper (...)\r\n", sharp, 7)
     assert v["ok"] and "NO close-time proof" in v["why"]
     refused = LOG_OPEN + ("... open: Q4 sharper (4 chips, cfg 7, chip 1 filtered) REFUSED - chip0 (master "
                           "(DAC, analog pair)): 2x video mode; nothing written, the stock merge stays\r\n")
@@ -612,18 +617,32 @@ def test_the_disarm_deletes_every_aaf_value_and_reads_it_back(rnd, monkeypatch):
 
 def test_the_round_judges_every_aaf_cell_by_its_own_log_and_stops_on_a_changed_board(rnd):
     """the log is deleted before each cell (so it is that cell's alone) and
-    read with DOWNLOAD after it (never EXEC type); no log, or a BOARD STATE
-    CHANGED line, stops the round; a filter round with no ACTIVE cell fails"""
+    read with DOWNLOAD after it (never EXEC type); no log, a BOARD STATE
+    CHANGED line or any register failure the Glide logged stops the round; a
+    failed AAF cell, or a filter round with no ACTIVE cell, fails it. The cell
+    loop and --aaf-shots judge through the SAME two helpers, so their rules
+    cannot drift (094g final review, 2026-12-16)."""
     src = (BENCH / "v56k_aa_round.py").read_text()
     body = src[src.index("async def amain"):src.index("\ndef main()")]
     loop = body[body.index("for i, cell in enumerate(cells, 1):"):]
-    assert loop.index("await delete_file(a.host, aaf_log)") < loop.index("subprocess.run(argv")
-    assert loop.index("subprocess.run(argv") < loop.index("await probe_file(a.host, aaf_log)")
-    assert 'if verdict["board_changed"] or (not data and fps is not None):' in loop
+    assert loop.index("await aaf_before_launch(a.host, aaf_log, traced, name)") < loop.index("subprocess.run(argv")
+    assert loop.index("subprocess.run(argv") < loop.index("await aaf_judge_launch(a.host, aaf_log, traced, outdir, name,")
+    pre = src[src.index("async def aaf_before_launch"):src.index("async def aaf_judge_launch")]
+    assert "await delete_file(ip, aaf_log)" in pre and "return f\"{aaf_log} could not be deleted before {tag}" in pre
+    judge = src[src.index("async def aaf_judge_launch"):src.index("async def glide_class_key")]
+    assert judge.index("await probe_file(ip, aaf_log)") < judge.index('if state == "unknown":') \
+        < judge.index("aaf_cell_verdict(")
+    assert "aaf_stops_round(verdict, bool(data), ran)" in judge
+    stops = src[src.index("def aaf_stops_round"):src.index("# ----", src.index("def aaf_stops_round"))]
+    assert 'verdict["board_changed"] or verdict["failures"] or (not logged and ran)' in stops
     fetch = src[src.index("async def probe_file"):src.index("async def delete_file")]
     assert 'f"DOWNLOAD {path}"' in fetch and "type " not in fetch
     assert 'rec["aaf_never_active"] = True' in body
-    assert "for e in list(aaf_env) + list(a.shots_env):" in body
+    assert 'rec["aaf_cells_failed"] = failed' in body and "failed = aaf_failed_launches(rec)" in body
+    assert "shots_env = list(aaf_env) + list(a.shots_env)" in body
+    shots = body[body.index("shots_env = list(aaf_env) + list(a.shots_env)"):]
+    assert shots.index("await aaf_before_launch(a.host, aaf_log, traced, tag)") < \
+        shots.index("subprocess.run(argv") < shots.index("await aaf_judge_launch(a.host, aaf_log, traced, outdir, tag,")
     # the preflight reads the leftovers - and which keys it could not read -
     # before anything is armed, and refuses on either
     assert body.index("aaf_reads = await read_aaf(a.host, class_key)") < \
@@ -632,9 +651,109 @@ def test_the_round_judges_every_aaf_cell_by_its_own_log_and_stops_on_a_changed_b
     assert "probs = preflight_problems(diag, await procs(a.host), leftovers, unread, stored)" in body
     assert body.index("stored = stored_glide_switches(aaf_reads)") < body.index("probs = preflight_problems(")
     # a log that could not be READ stops the round, before any verdict is made of it
-    unk = loop.index('if state == "unknown":')
-    assert loop.index("await probe_file(a.host, aaf_log)") < unk < loop.index("verdict = aaf_cell_verdict(")
-    assert "return 8" in loop[unk:loop.index("verdict = aaf_cell_verdict(")]
+    unk = judge.index('if state == "unknown":')
+    assert "return (" in judge[unk:judge.index("aaf_cell_verdict(")] and "why)" in judge[unk:judge.index("aaf_cell_verdict(")]
+    assert "if stop:" in loop and "return 8" in loop[loop.index("if stop:"):loop.index("d = await read_diag")]
+
+
+# --- the Glide's own failure lines, and the close of EVERY filtered chip (094g final review) ---- #
+# The verdict treated only "BOARD STATE CHANGED" as a write failure. A read-back MISMATCH that the
+# rollback re-read clean (no banner; the open says "NOT active"), a close-time restore the chip did
+# not take, a chip that no longer held the filter at the close and a failed resume all passed or
+# merely failed the cell - and the round went on (the next cell is a new process repeating the same
+# writes) and exited 0 when any other cell went ACTIVE. close_proof was a whole-log substring test:
+# in qx_smooth chip 1's "ok (stock scaler)" covered chip 3's failed restore. The logs below are
+# the Quincunx track's own round B/C cells, measured on .124, edited with the DLL's own strings.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import aaf_q4_logs as Q4  # noqa: E402
+
+SHARP = {"FX_GLIDE_AA_FILTER": "qx_sharp"}
+SMOOTH = {"FX_GLIDE_AA_FILTER": "qx_smooth"}
+
+
+def test_the_real_q4_logs_pass_and_name_every_filtered_chip(rnd):
+    for text, aaf, chips in ((Q4.Q4_SHARP_800x32, SHARP, {1}), (Q4.Q4_SMOOTH_800x32, SMOOTH, {1, 3})):
+        v = rnd.aaf_cell_verdict(text, aaf, 7)
+        assert v["ok"] and v["close_proof"] and v["failures"] == [] and not v["board_changed"], v
+        assert rnd.aaf_close_proof(text) == (chips, chips, chips)
+        assert not rnd.aaf_stops_round(v, True, True)
+        assert not any(rnd.AAF_FAIL_RE.search(ln) for ln in text.split("\r\n")), "no false failure"
+
+
+@pytest.mark.parametrize("case,text,aaf,first", [
+    ("smooth: chip 3's close restore did not read back",
+     lambda: Q4.with_close_restore_mismatch(Q4.Q4_SMOOTH_800x32, 3), SMOOTH,
+     "close: chip3 feeder -> chip 2 restored, read back"),
+    ("smooth: chip 3 no longer held the filter at the close",
+     lambda: Q4.with_close_not_the_filter(Q4.Q4_SMOOTH_800x32, 3), SMOOTH,
+     "close: chip3 feeder -> chip 2 before the restore"),
+    ("sharp: chip 1's close restore did not read back",
+     lambda: Q4.with_close_restore_mismatch(Q4.Q4_SHARP_800x32, 1), SHARP,
+     "close: chip1 feeder -> chip 0 restored, read back"),
+    ("sharp: a resume failed", lambda: Q4.with_resume_failed(Q4.Q4_SHARP_800x32), SHARP, "resume: FAILED"),
+    ("sharp: the open's write leaked, the rollback read clean (no banner)",
+     lambda: Q4.with_rollback_at_the_open(Q4.Q4_SHARP_800x32), SHARP, "open: chip3 feeder -> chip 2 point"),
+    ("smooth: the open rolled back (no banner)",
+     lambda: Q4.with_rollback_at_the_open(Q4.Q4_SMOOTH_800x32), SMOOTH, "open: read-back MISMATCH"),
+])
+def test_a_register_failure_the_glide_logged_fails_the_cell_and_stops_the_round(rnd, case, text, aaf, first):
+    log = text()
+    v = rnd.aaf_cell_verdict(log, aaf, 7)
+    assert not v["ok"] and not v["board_changed"], (case, v)
+    assert v["failures"] and v["failures"][0].startswith(first), (case, v["failures"])
+    assert "register failure" in v["why"] and "did not close Glide" not in v["why"], (case, v["why"])
+    assert rnd.aaf_stops_round(v, True, True) and rnd.aaf_stops_round(v, True, False), case
+    if "rolled back" in case or "rollback" in case:
+        assert any(" NOT active - rolled back to the stock merge" in f for f in v["failures"]), v["failures"]
+
+
+def test_the_close_must_prove_every_filtered_chip(rnd):
+    """chip 1's close lines alone do not prove a qx_smooth cell (chips 1 and 3): the cell fails
+    (not a register failure - the round goes on and fails at its end); with no close line at all
+    (the game never closed Glide) the cell keeps its note, as before"""
+    cut = Q4.drop_lines(Q4.Q4_SMOOTH_800x32, r"close: chip3 ")
+    v = rnd.aaf_cell_verdict(cut, SMOOTH, 7)
+    assert not v["ok"] and not v["close_proof"] and v["failures"] == [], v
+    assert "close-time proof INCOMPLETE" in v["why"] and "[1, 3]" in v["why"] and "[1]" in v["why"], v["why"]
+    assert not rnd.aaf_stops_round(v, True, True)
+    v = rnd.aaf_cell_verdict(Q4.drop_lines(Q4.Q4_SHARP_800x32, r" close: "), SHARP, 7)
+    assert v["ok"] and not v["close_proof"] and "NO close-time proof" in v["why"], v
+    # a restore that says "ok (stock scaler)" outside the close (a rollback's) proves nothing
+    roll = Q4.with_rollback_at_the_open(Q4.Q4_SHARP_800x32)
+    assert "rollback: chip1" in roll and rnd.aaf_close_proof(roll)[2] == set()
+
+
+def test_every_failure_line_the_glide_can_write_is_caught(rnd):
+    """the failure strings in the fork's own h5aafilter.h / hwcaaf.c (the integration clone when
+    there is one) each match AAF_FAIL_RE; the success strings do not"""
+    clone = next((c for c in (REPO / "voodoo-cleanroom/build/retro3dfx-glide",
+                              Path("/home/voidsstr/development/retro-agent/voodoo-cleanroom/build/retro3dfx-glide"))
+                  if (c / "glide3x/h5/minihwc/h5aafilter.h").is_file()), None)
+    if clone is None:
+        pytest.skip("no retro3dfx-glide clone carries h5aafilter.h - the DLL's strings were NOT read")
+    src = ((clone / "glide3x/h5/minihwc/h5aafilter.h").read_text(encoding="latin-1") +
+           (clone / "glide3x/h5/minihwc/hwcaaf.c").read_text(encoding="latin-1"))
+    for s in ("MISMATCH - the chip did not take the restore", "read-back MISMATCH - rolling every filtered",
+              "CHANGED - a write reached a chip it was not for", "NOT what the open wrote",
+              "resume: FAILED - the filter stays off", "the filtered chips were NOT restored",
+              '"open: %s NOT active - %s"', 'good ? "ok" : "MISMATCH"'):
+        assert s in src, f"the DLL no longer writes {s!r} - re-read AAF_FAIL_RE against it"
+    for line in ("open: chip1 feeder -> chip 0 BILINEAR wrote ... | read back ... -> MISMATCH",
+                 "close: chip3 feeder -> chip 2 restored, read back ... -> MISMATCH - the chip did not take "
+                 "the restore", "open: read-back MISMATCH - rolling every filtered chip back",
+                 "open: chip2 analog pair (DAC) point (not written) read back ... -> CHANGED - a write reached "
+                 "a chip it was not for", "close: chip1 feeder -> chip 0 before the restore ... -> NOT what the "
+                 "open wrote", "resume: FAILED - the filter stays off for the rest of this open",
+                 "open: Q4 sharper (4 chips, cfg 7, chip 1 filtered) NOT active - rolled back to the stock merge",
+                 "close: the board never went idle - the filtered chips were NOT restored. The kernel's next"):
+        assert rnd.AAF_FAIL_RE.search(line), line
+    for line in ("open: chip1 feeder -> chip 0 BILINEAR wrote ... | read back ... -> ok",
+                 "close: chip1 feeder -> chip 0 restored, read back ... -> ok (stock scaler)",
+                 "close: chip1 feeder -> chip 0 before the restore ... -> still the resolve filter",
+                 "open: chip0 master (DAC, analog pair) point (not written) read back ... -> unchanged",
+                 "resume: REFUSED - a chip changed; nothing written, the filter stays off for the rest",
+                 "open: ACTIVE Q4 smoother (4 chips, cfg 7, chips 1 and 3 filtered) (10 register writes)"):
+        assert not rnd.AAF_FAIL_RE.search(line), line
 
 
 # --- a read that FAILED is never "nothing there" (review follow-up 2026-12-16) -- #

@@ -201,11 +201,17 @@ gosd_session_name(int why)
   return "REFUSED - unknown";
 }
 
-/* Per frame, in a session that is drawn. The order is the order of the
- * checks; the first that holds is the reason counted. */
+/* Per frame, in a session that is drawn. The first check that holds is the
+ * reason counted: hidden, then texbuf, front, lfb, masked (texbuf before
+ * front: tbext - grRenderBuffer(GR_BUFFER_TEXTUREBUFFER_EXT), grTextureBuffer -
+ * sets gc->curBuffer = 0xffffffff, so a texture-buffer frame never has
+ * toBackBuffer and was counted "front"; 094g final review, 2026-12-16). The
+ * numbers keep the totals line's order. */
 #define GOSD_FRAME_DRAW     0
 #define GOSD_FRAME_HIDDEN   1   /* hidden with the hotkey */
-#define GOSD_FRAME_FRONT    2   /* the game renders to the front buffer */
+#define GOSD_FRAME_FRONT    2   /* the frame's colour buffer is not the back buffer:
+                                 * the front buffer, or none chosen since a tbext
+                                 * switch (no draw has validated one yet) */
 #define GOSD_FRAME_TEXBUF   3   /* the game renders into a texture (tbext) */
 #define GOSD_FRAME_LFB      4   /* an LFB lock is held across the swap */
 #define GOSD_FRAME_MASKED   5   /* colour writes are masked (grColorMaskExt) */
@@ -220,10 +226,10 @@ gosd_frame(int visible, int toBackBuffer, int textureBufferOn,
 {
   if (!visible)
     return GOSD_FRAME_HIDDEN;
-  if (!toBackBuffer)
-    return GOSD_FRAME_FRONT;
   if (textureBufferOn)
     return GOSD_FRAME_TEXBUF;
+  if (!toBackBuffer)
+    return GOSD_FRAME_FRONT;
   if (lfbLocks)
     return GOSD_FRAME_LFB;
   if (napalm && (renderMode & GOSD_RM_RGB_WMASK) != GOSD_RM_RGB_WMASK)

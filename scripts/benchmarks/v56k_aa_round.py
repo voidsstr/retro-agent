@@ -16,7 +16,8 @@ One AA setting (Glide's SSTH3_SLI_AA_CONFIGURATION, 4 chips: 6 = 2x, 7 = 4x,
      a cold first run reads low), fill before any read-back;
   5. the matched-frame screenshots (v56k_shots.py --no-reboot): the engine's
      own capture at a fixed demo frame, lossless, our ICD - these READ the
-     anti-aliased framebuffer back, which is why they come last;
+     anti-aliased framebuffer back, which is why they come last (none in an
+     --aaf round unless --aaf-shots: see below);
   6. ALWAYS, if the box still answers: Diag\\SliAA = 0 and cfg 5 in both Glide
      keys, each read back, and the kernel's ring saved.
 
@@ -57,8 +58,23 @@ voodoo-cleanroom/docs/research/doom3-v5/impl-quincunx.md). Review 2026-12-16:
     after it): no log = the AAF Glide never ran (an :allours title stages its
     own glide3x.dll beside the game - refused unless V56K_CLEANROOM_GLIDE is an
     AAF build; a Glide 2 lane never reaches glide3x - refused);
-    a BOARD STATE CHANGED line stops the round; a filter round in which no cell
-    went ACTIVE fails;
+    a BOARD STATE CHANGED line stops the round (exit 8), and so - since the
+    094g final review, 2026-12-16 - does ANY register failure the Glide logged
+    (AAF_FAIL_RE: a chip that did not read back what was written, an open that
+    rolled back - "NOT active" - a chip a write was not for that changed, a
+    close that found something else than the open wrote, a restore the chip
+    did not take or that was skipped, a failed resume): a rollback that
+    re-reads clean writes no banner, and the next cell is a new process that
+    repeats the same writes. A cell whose game closed Glide must prove EVERY
+    filtered chip on the close's own lines (still the filter, then restored
+    and read back). Any AAF launch that failed its verdict fails the round
+    (exit 8) even when another went ACTIVE, and so does a filter round in
+    which no cell went ACTIVE;
+  - an --aaf round takes NO screenshots unless --aaf-shots: each capture is
+    one more filter-on Glide open (the scaler written again - 640x480 is in no
+    cell) and the filter acts at scan-out, so no engine screenshot shows it;
+    with --aaf-shots every capture is its own v56k_shots launch, judged like a
+    cell (aaf_before_launch / aaf_judge_launch, the same stops);
   - a read that FAILED is never "nothing there": a key is absent only on the
     agent's own "Cannot open key", a file only on its "Cannot open file: error
     2/3". A key that could not be read refuses the preflight and makes the
@@ -192,6 +208,25 @@ AAF_KEY_ABSENT = "absent"
 AAF_READ_TRIES = 3
 AAF_RETRY_S = 2.0
 FILE_ABSENT_RE = re.compile(r"Cannot open file: error (2|3)\b")
+# The AAF Glide's own FAILURE lines (094g final review, 2026-12-16; h5aafilter.h h5AafWriteAll /
+# h5AafRestoreAll / h5AafClose / h5AafSwap, hwcaaf.c hwcAafOpen / hwcAafRestoreSkipped): a chip
+# that did not read back what was written ("-> MISMATCH"), an open that rolled back ("read-back
+# MISMATCH", "<layout> NOT active - "), a chip a write was not for that CHANGED, a close that found
+# something else than the open wrote or a restore the chip did not take, a restore skipped because
+# the board never went idle, a resume that failed. A rollback that re-reads clean writes no BOARD
+# STATE CHANGED banner - and the next cell is a new process that repeats the same writes - so each
+# of these fails the cell AND stops the round (exit 8), like the banner.
+AAF_FAIL_RE = re.compile(r"-> MISMATCH|read-back MISMATCH| NOT active - |CHANGED - a write reached a chip|"
+                         r"NOT what the open wrote|the filtered chips were NOT restored|resume: FAILED")
+# a log line without its "<date> <time> pid=<n> " prefix
+AAF_LINE_PREFIX = re.compile(r"^\s*\S+ \S+ pid=\d+ ")
+# An --aaf round takes no screenshots unless --aaf-shots (094g final review): each capture is one
+# more filter-on Glide open - the scaler written again, 640x480 in no cell - and the filter acts at
+# scan-out, so no engine screenshot can show it (round 4's stock control photographs the same
+# frames). With --aaf-shots every capture is its own v56k_shots launch, judged like a cell.
+AAF_SHOTS_SKIPPED = ("an --aaf round takes no screenshots without --aaf-shots: each capture would be one "
+                     "more filter-on Glide open (the scaler written again) that no cell judges, and the "
+                     "filter acts at scan-out, so no engine screenshot shows it")
 # an AAF round's default cells: Quake III on our ICD (the plan's first cells)
 AAF_CELLS = [
     ("q3_warm", "quake3:retrogl", "1024x768", 32, Q3NC),
@@ -232,6 +267,27 @@ def bench_argv(cell, cfg, host, outdir, python=sys.executable, env=()):
     if cfg == 8:
         argv.insert(argv.index("--no-resume"), "--allow-hazards")
     return argv
+
+
+def shots_argv(a, cfg, shot_dir, env, games=None, res=None, python=sys.executable):
+    """v56k_shots.py's command line for this round: the round's games and resolutions - or ONE
+    of each (an --aaf-shots launch) - at its cfg, in this boot (--no-reboot), every K=V of env an
+    --env (an --aaf round's switches, then --shots-env)."""
+    argv = [python, str(HERE / "v56k_shots.py"), "--host", a.host, "--configs", str(cfg),
+            "--games", games or a.shots_games or DEFAULT_SHOTS["games"],
+            "--res", res or a.shots_res or DEFAULT_SHOTS["res"],
+            "--depth", str(DEFAULT_SHOTS["depth"]), "--no-reboot", "--outdir", str(shot_dir)]
+    for e in env:
+        argv += ["--env", e]
+    return argv
+
+
+def aaf_failed_launches(rec):
+    """the cells and --aaf-shots captures whose C:\\glideaa.log verdict failed"""
+    out = [row["name"] for row in rec.get("cells", []) if row.get("aaf") and not row["aaf"]["ok"]]
+    shots = rec.get("shots") or {}
+    out += [s["shot"] for s in (shots.get("aaf") or []) if not s["aaf"]["ok"]]
+    return out
 
 
 FPS_RE = re.compile(r"->\s+([0-9.]+)\s+fps")
@@ -483,12 +539,35 @@ def aaf_unreadable(reads):
     return [(root, path) for (root, path), vals in reads.items() if vals is None]
 
 
+def aaf_line_text(line):
+    """a log line's text, without its date, time and pid"""
+    return AAF_LINE_PREFIX.sub("", line.strip())[:300]
+
+
+def aaf_close_proof(text):
+    """(filtered, still, back): the chips the open filtered ("filtered chips 0x.." - h5AafFmt's open
+    line), and those a `close:` line reads "-> still the resolve filter" for (the filter ran the
+    whole session) and "restored, read back ... -> ok (stock scaler)" for (the restore took). Only
+    the close's own lines count: a rollback's, a suspend's and a refused jitter row's restores say
+    "ok (stock scaler)" too."""
+    m = re.search(r"filtered chips 0x([0-9a-fA-F]+)", text)
+    filtered = {c for c in range(8) if m and int(m.group(1), 16) >> c & 1}
+    still = {int(c) for c in re.findall(r"(?:^|\s)close: chip(\d) [^\r\n]*-> still the resolve filter", text, re.M)}
+    back = {int(c) for c in re.findall(r"(?:^|\s)close: chip(\d) [^\r\n]*restored, read back [^\r\n]*"
+                                       r"-> ok \(stock scaler\)", text, re.M)}
+    return filtered, still, back
+
+
 def aaf_cell_verdict(text, aaf, cfg):
     """C:\\glideaa.log after one cell -> {"ok", "why", "active", "refused",
-    "board_changed", "close_proof"}. The filter acts at scan-out: this log is
-    the only proof the cell ran with it."""
+    "board_changed", "close_proof", "failures"}. The filter acts at scan-out:
+    this log is the only proof the cell ran with it. failures: every line the
+    Glide logged as a register failure (AAF_FAIL_RE) - any one fails the cell
+    (and stops the round). close_proof: EVERY filtered chip read "still the
+    resolve filter" before the close's restore and "ok (stock scaler)" after
+    it, on the close's own lines."""
     v = {"ok": False, "why": "", "active": None, "refused": None, "board_changed": False,
-         "close_proof": False}
+         "close_proof": False, "failures": []}
     if text is None:
         v["why"] = ("NO C:\\glideaa.log - the AAF Glide never ran in this cell (system32 holds "
                     "another glide3x, or a game-local one shadows it)")
@@ -505,14 +584,27 @@ def aaf_cell_verdict(text, aaf, cfg):
     m = re.search(r"open: [^\r\n]*?REFUSED - ([^\r\n]*)", text)
     v["refused"] = m.group(1).strip() if m else None
     v["board_changed"] = "BOARD STATE CHANGED" in text
-    v["close_proof"] = "still the resolve filter" in text and "ok (stock scaler)" in text
+    v["failures"] = [aaf_line_text(ln) for ln in text.splitlines() if AAF_FAIL_RE.search(ln)]
+    filtered, still, back = aaf_close_proof(text)
+    v["close_proof"] = bool(filtered) and filtered <= still and filtered <= back
     if v["board_changed"]:
         v["why"] = "BOARD STATE CHANGED - a register write reached a chip it was not for"
+        return v
+    if v["failures"]:
+        v["why"] = (f"the Glide logged {len(v['failures'])} register failure(s), the first: "
+                    f"{v['failures'][0]}")
         return v
     wants = aaf_scaler_write(aaf, cfg) or (cfg == 8 and _word(aaf.get("FX_GLIDE_AA8_ROOKS")) in
                                            ("1", "on", "yes", "true"))
     if wants and not v["active"] and not v["refused"]:
         v["why"] = "a filter was asked for and the log says neither ACTIVE nor REFUSED"
+        return v
+    if v["active"] and aaf_scaler_write(aaf, cfg) and not v["close_proof"] and \
+            re.search(r"(?:^|\s)close: ", text, re.M):
+        # the game closed Glide and the close did not prove every filtered chip
+        v["why"] = (f"ACTIVE {v['active']} - close-time proof INCOMPLETE: filtered chips "
+                    f"{sorted(filtered) or '(none named)'}, still the filter at the close {sorted(still)}, "
+                    f"restored and read back {sorted(back)}")
         return v
     v["ok"] = True
     v["why"] = ("ACTIVE " + v["active"]) if v["active"] else \
@@ -520,6 +612,14 @@ def aaf_cell_verdict(text, aaf, cfg):
     if v["active"] and aaf_scaler_write(aaf, cfg) and not v["close_proof"]:
         v["why"] += " - NO close-time proof (the game did not close Glide: the kernel re-copies the slaves)"
     return v
+
+
+def aaf_stops_round(verdict, logged, ran):
+    """One judged launch stops the round (exit 8): a BOARD STATE CHANGED, any register failure the
+    Glide logged (the next launch is a new process that repeats the same writes), or a launch that
+    produced its result (ran: an fps, a PNG) with no log - the AAF Glide never ran there, and the
+    result would read as "the filter made no difference"."""
+    return bool(verdict["board_changed"] or verdict["failures"] or (not logged and ran))
 
 
 # --------------------------------------------------------------------------- #
@@ -666,6 +766,45 @@ async def delete_file(ip, path):
     return False
 
 
+async def aaf_before_launch(ip, aaf_log, traced, tag):
+    """Before one Glide launch of an --aaf round (a timed cell, or one capture of --aaf-shots):
+    C:\\glideaa.log must be that launch's alone - deleted and PROVEN gone (a failed check is not a
+    deletion), the trace too when the round is traced. Returns why the launch must not happen
+    (the round stops, exit 8), or None."""
+    if not await delete_file(ip, aaf_log):
+        return f"{aaf_log} could not be deleted before {tag} - its verdict would mix launches"
+    if traced:
+        await delete_file(ip, AAF_TRACE)
+    return None
+
+
+async def aaf_judge_launch(ip, aaf_log, traced, outdir, tag, aaf, cfg, ran):
+    """After one Glide launch of an --aaf round: read C:\\glideaa.log (DOWNLOAD, never EXEC type;
+    AAF_READ_TRIES tries), keep it as <tag>_glideaa.log (the trace as <tag>_glidetrace.log) and judge
+    it (aaf_cell_verdict). Returns (verdict, stop): stop is why the round must stop now (exit 8) or
+    None - a log that could not be READ (that is not "the Glide never ran"), or aaf_stops_round.
+    ran: the launch produced its result (an fps, a PNG). The cell loop and --aaf-shots both judge
+    through here, so their rules cannot drift."""
+    for attempt in range(AAF_READ_TRIES):
+        if attempt:
+            await asyncio.sleep(AAF_RETRY_S)
+        state, data = await probe_file(ip, aaf_log)
+        if state != "unknown":
+            break
+    if state == "unknown":
+        why = f"{aaf_log} could not be READ after {tag} ({data}) - this launch cannot be judged"
+        return ({"ok": False, "why": why, "active": None, "refused": None, "board_changed": False,
+                 "close_proof": False, "failures": []}, why)
+    if data:
+        (Path(outdir) / f"{tag}_glideaa.log").write_bytes(data)
+    if traced:
+        tr = await fetch_file(ip, AAF_TRACE)
+        if tr:
+            (Path(outdir) / f"{tag}_glidetrace.log").write_bytes(tr)
+    verdict = aaf_cell_verdict(data.decode("latin-1", "replace") if state == "present" else None, aaf, cfg)
+    return verdict, (verdict["why"] if aaf_stops_round(verdict, bool(data), ran) else None)
+
+
 async def glide_class_key(ip):
     prof = json.loads(await text(ip, "HWPROFILE", 60))
     inst = "0000"
@@ -741,8 +880,11 @@ async def amain(a):
            "aaf": aaf, "aaf_env": aaf_env, "attended": bool(a.attended),
            "filter_proven": bool(a.filter_proven)}
     plan = [" ".join(bench_argv(c, cfg, a.host, outdir, env=aaf_env)[1:]) for c in cells]
+    shots_plan = ("none" if a.no_shots else
+                  "none (an --aaf round: --aaf-shots takes them)" if aaf and not getattr(a, "aaf_shots", False)
+                  else DEFAULT_SHOTS)
     log(f"AA round cfg {cfg} ({LABEL.get(cfg)}) on {a.host}: {len(cells)} timed cell(s), "
-        f"shots {DEFAULT_SHOTS if not a.no_shots else 'none'}"
+        f"shots {shots_plan}"
         + (f"; OUR GLIDE'S AA FILTER {aaf} -> every cell's environment {aaf_env}"
            f"{' - ATTENDED' if a.attended else ''}" if aaf else ""))
     if aaf:
@@ -788,7 +930,8 @@ async def amain(a):
     class_key = await glide_class_key(a.host)
     diag = await read_diag(a.host)
     rec["diag_before"] = {k: diag.get(k) for k in ("SliAA", "SliAALive", "SliAAAutoOff", "SliPersistAll",
-                                                   "SliAAVendorRecipe", "PalGuard", "ClutRead", "D3DSafe", "D3DFeat")}
+                                                   "SliAAVendorRecipe", "PalGuard", "ClutRead", "D3DSafe", "D3DFeat",
+                                                   "AaFilter")}
     aaf_reads = await read_aaf(a.host, class_key)
     leftovers = aaf_leftovers_from(aaf_reads)
     unread = aaf_unreadable(aaf_reads)
@@ -829,13 +972,12 @@ async def amain(a):
             argv = bench_argv(cell, cfg, a.host, outdir, env=aaf_env)
             if aaf:
                 # the log is judged per cell: it must be this cell's alone
-                if not await delete_file(a.host, aaf_log):
-                    log(f"  {aaf_log} could not be deleted before {name} - its verdict would mix cells")
-                    rec["stopped"] = f"{aaf_log} could not be deleted before {name}"
+                why = await aaf_before_launch(a.host, aaf_log, traced, name)
+                if why:
+                    log(f"  {why}")
+                    rec["stopped"] = why
                     save_rec()
                     return 8
-                if traced:
-                    await delete_file(a.host, AAF_TRACE)
             t0 = time.time()
             rc = None
             try:
@@ -867,39 +1009,19 @@ async def amain(a):
                        f"register write the board died in." if aaf else ""))
                 return 6
             if aaf:
-                for attempt in range(AAF_READ_TRIES):
-                    if attempt:
-                        await asyncio.sleep(AAF_RETRY_S)
-                    state, data = await probe_file(a.host, aaf_log)
-                    if state != "unknown":
-                        break
-                if state == "unknown":
-                    # a check that failed is not "no log" (that would blame the Glide)
-                    why = (f"{aaf_log} could not be READ after {name} ({data}) - this cell cannot be "
-                           f"judged")
-                    row["aaf"] = {"ok": False, "why": why, "active": None, "refused": None,
-                                  "board_changed": False, "close_proof": False}
-                    rec["stopped"] = f"AAF after {name}: {why}"
-                    save_rec()
-                    log(f"  !!! {rec['stopped']} - stopping the round")
-                    return 8
-                if data:
-                    (outdir / f"{name}_glideaa.log").write_bytes(data)
-                if traced:
-                    tr = await fetch_file(a.host, AAF_TRACE)
-                    if tr:
-                        (outdir / f"{name}_glidetrace.log").write_bytes(tr)
-                verdict = aaf_cell_verdict(data.decode("latin-1", "replace") if state == "present" else None,
-                                           aaf, cfg)
+                # a log that could not be READ stops the round before any verdict is made of it
+                # (it is not "no log", which would blame the Glide); a changed board, any register
+                # failure the Glide logged, or an fps with no log stops it too (aaf_stops_round)
+                verdict, stop = await aaf_judge_launch(a.host, aaf_log, traced, outdir, name, aaf, cfg,
+                                                       fps is not None)
                 row["aaf"] = verdict
                 save_rec()
                 log(f"      AAF: {'ok' if verdict['ok'] else 'FAILED'} - {verdict['why']}")
-                # a cell whose game RAN (an fps) without the AAF Glide would be read as "the
-                # filter made no difference": stop; a cell that never ran is a failed cell
-                if verdict["board_changed"] or (not data and fps is not None):
-                    rec["stopped"] = f"AAF after {name}: {verdict['why']}"
+                if stop:
+                    rec["stopped"] = f"AAF after {name}: {stop}"
                     save_rec()
-                    log(f"  !!! {rec['stopped']} - stopping the round")
+                    log(f"  !!! {rec['stopped']} - stopping the round; no further Glide title is "
+                        f"launched in this boot")
                     return 8
             d = await read_diag(a.host)
             if as_int(d.get("SliAALive", 0)) and not any(p.lower() in GLIDE_APPS for p in await procs(a.host)):
@@ -916,15 +1038,64 @@ async def amain(a):
                     f"glide3x.dll this cell staged may still sit beside the game exe.")
                 return CELL_FAILED_RC
 
-        if not a.no_shots:
+        shots_env = list(aaf_env) + list(a.shots_env)
+        if not a.no_shots and aaf and not getattr(a, "aaf_shots", False):
+            rec["shots"] = {"skipped": AAF_SHOTS_SKIPPED}
+            log(f"  shots: none - {AAF_SHOTS_SKIPPED} (--aaf-shots takes them, each judged like a cell)")
+            save_rec()
+        elif not a.no_shots and aaf:
+            # --aaf-shots: ONE v56k_shots launch per game and resolution (its own order: resolution,
+            # then game), each wrapped exactly like a cell - log deleted before, the agent alive
+            # after, the log read and judged - and the same stops
             shot_dir = outdir / "shots"
-            argv = [sys.executable, str(HERE / "v56k_shots.py"), "--host", a.host, "--configs", str(cfg),
-                    "--games", a.shots_games or DEFAULT_SHOTS["games"], "--res", DEFAULT_SHOTS["res"],
-                    "--depth", str(DEFAULT_SHOTS["depth"]), "--no-reboot", "--outdir", str(shot_dir)]
-            for e in list(aaf_env) + list(a.shots_env):
-                argv += ["--env", e]
-            if a.shots_res:
-                argv[argv.index("--res") + 1] = a.shots_res
+            games = [g for g in (a.shots_games or DEFAULT_SHOTS["games"]).split(",") if g]
+            resl = [r_ for r_ in (a.shots_res or DEFAULT_SHOTS["res"]).split(",") if r_]
+            rec["shots"] = {"files": [], "aaf": []}
+            for res_ in resl:
+                for g in games:
+                    tag = f"shot_{g}_{res_}"
+                    why = await aaf_before_launch(a.host, aaf_log, traced, tag)
+                    if why:
+                        log(f"  {why}")
+                        rec["stopped"] = why
+                        save_rec()
+                        return 8
+                    pngs = lambda: set(shot_dir.glob("*.png")) if shot_dir.exists() else set()  # noqa: E731
+                    before = pngs()
+                    argv = shots_argv(a, cfg, shot_dir, shots_env, games=g, res=res_)
+                    log(f"  {tag}: {' '.join(argv[2:])}")
+                    try:
+                        r = subprocess.run(argv, capture_output=True, text=True, timeout=a.cell_timeout,
+                                           cwd=str(REPO))
+                        out = r.stdout + r.stderr
+                    except subprocess.TimeoutExpired:
+                        out = f"[v56k_aa_round: {tag} timed out after {a.cell_timeout} s]"
+                    (outdir / f"{tag}.log").write_text(out)
+                    new = sorted(p_.name for p_ in pngs() - before)
+                    rec["shots"]["files"] += new
+                    save_rec()
+                    if not await alive(a.host):
+                        rec["stopped"] = (f"the agent stopped answering after {tag} - the box has probably "
+                                          f"frozen")
+                        save_rec()
+                        log(f"  !!! {rec['stopped']}. A frozen .124 needs its power cut. After the power "
+                            f"cycle DOWNLOAD {aaf_log}{' and ' + AAF_TRACE if traced else ''}. Stopping.")
+                        return 6
+                    verdict, stop = await aaf_judge_launch(a.host, aaf_log, traced, outdir, tag, aaf, cfg,
+                                                           bool(new))
+                    rec["shots"]["aaf"].append({"shot": tag, "files": new, "aaf": verdict})
+                    save_rec()
+                    log(f"      {len(new)} PNG(s); AAF: {'ok' if verdict['ok'] else 'FAILED'} - {verdict['why']}")
+                    if stop:
+                        rec["stopped"] = f"AAF after {tag}: {stop}"
+                        save_rec()
+                        log(f"  !!! {rec['stopped']} - stopping the round; no further Glide title is "
+                            f"launched in this boot")
+                        return 8
+            log(f"  shots: {len(rec['shots']['files'])} PNG(s)")
+        elif not a.no_shots:
+            shot_dir = outdir / "shots"
+            argv = shots_argv(a, cfg, shot_dir, shots_env)
             log(f"  shots: {' '.join(argv[2:])}")
             try:
                 r = subprocess.run(argv, capture_output=True, text=True, timeout=a.cell_timeout * 3, cwd=str(REPO))
@@ -959,6 +1130,7 @@ async def amain(a):
         log(f"  {row['name']:<14} {row['res']}x{row['depth']:<3} "
             f"{row['fps'] if row['fps'] is not None else '-'}"
             + (f"  AAF {'ok' if row['aaf']['ok'] else 'FAILED'}: {row['aaf']['why']}" if row.get("aaf") else ""))
+    rc = 0
     if aaf and (aaf_scaler_write(aaf, cfg) or (cfg == 8 and _word(aaf.get("FX_GLIDE_AA8_ROOKS")) in
                                                ("1", "on", "yes", "true"))):
         if not any((row.get("aaf") or {}).get("active") for row in rec["cells"]):
@@ -966,8 +1138,17 @@ async def amain(a):
             save_rec()
             log("  !!! the filter was asked for and NO cell ran it ACTIVE - this round says nothing "
                 "about the filter (read the *_glideaa.log files)")
-            return 8
-    return 0
+            rc = 8
+    # one AAF launch that failed its own log's verdict fails the round: a failed cell never comes
+    # with exit 0, whatever another cell did (094g final review, 2026-12-16)
+    failed = aaf_failed_launches(rec)
+    if aaf and failed:
+        rec["aaf_cells_failed"] = failed
+        save_rec()
+        log(f"  !!! {len(failed)} AAF launch(es) FAILED their C:\\glideaa.log verdict: {', '.join(failed)} - "
+            f"this round is NOT a pass (read their *_glideaa.log files)")
+        rc = 8
+    return rc
 
 
 def main():
@@ -987,6 +1168,11 @@ def main():
     ap.add_argument("--shots-env", action="append", default=[], metavar="K=V",
                     help="extra process environment for the SHOTS only (e.g. RETRO_GLIDE_AA_LFB_READ=1)")
     ap.add_argument("--no-shots", action="store_true")
+    ap.add_argument("--aaf-shots", action="store_true",
+                    help="an --aaf round takes no screenshots by default (each is a filter-on Glide open, "
+                         "and the filter acts at scan-out, so no shot shows it); this takes them: one "
+                         "v56k_shots launch per game and resolution, each judged by its own C:\\glideaa.log "
+                         "like a cell, with the cells' stops")
     ap.add_argument("--stop-on-cell-failure", action="store_true",
                     help="stop the round (exit 10) after ANY failed cell - v56k_bench exited non-zero, "
                          "the cell timed out or printed no fps - not only after THE BOARD IS WEDGED")

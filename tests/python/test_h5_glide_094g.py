@@ -64,8 +64,12 @@ GIT = shutil.which("git")
 CC = shutil.which("gcc") or shutil.which("cc")
 
 # each track's final tip (the asm track's moved 7af6bd5 -> b11235b LFB-DSTALIGN in its second
-# review; the integration merged it as dd7bd26)
-TIPS = {"retro3dfx-osd": "60f2a0e", "retro3dfx-quincunx": "1addbe8", "retro3dfx-asm-104fa84": "b11235b"}
+# review, merged as dd7bd26; the 094g final review moved all three: osd 60f2a0e -> db99bd6
+# OSD-FRAMEGATE, quincunx 1addbe8 -> af8d5ce AAF-KILLREAD, asm b11235b -> 57fed0a
+# PARTIALROW-TEXBYTES, merged as 334f795, cc72588 and a845115)
+TIPS = {"retro3dfx-osd": "db99bd6", "retro3dfx-quincunx": "af8d5ce", "retro3dfx-asm-104fa84": "57fed0a"}
+# the tips the integration merged first (the final review's fixes sit on top of them)
+FIRST_TIPS = {"retro3dfx-osd": "60f2a0e", "retro3dfx-quincunx": "1addbe8", "retro3dfx-asm-104fa84": "b11235b"}
 TLS_PICK = "1ac2d04"
 
 sys.path.insert(0, str(CR / "tools"))
@@ -110,7 +114,7 @@ def code_only(text):
 # ---- (a) the branch is the four tracks ---------------------------------------------------
 def test_every_track_tip_is_merged():
     need_clone()
-    for branch, tip in list(TIPS.items()) + [("base", INTEG.BASE)]:
+    for branch, tip in list(TIPS.items()) + list(FIRST_TIPS.items()) + [("base", INTEG.BASE)]:
         r = git("merge-base", "--is-ancestor", tip, "HEAD", check=False)
         assert r.returncode == 0, f"{branch} {tip} is not in the integration's history"
 
@@ -291,7 +295,7 @@ def test_the_branchs_logger_dropped_the_tables_tail():
     need_clone()
     if not CC:
         pytest.skip("no host C compiler - NOT checked")
-    old = INTEG.show(CLONE, TIPS["retro3dfx-quincunx"], f"{HWC}/hwcaaf.c")
+    old = INTEG.show(CLONE, FIRST_TIPS["retro3dfx-quincunx"], f"{HWC}/hwcaaf.c")
     lines = _logger(old, alias="#define hwcAafCaps r3dfx_caps_blob")
     assert len(lines) == 1 and lines[0].startswith("caps: ")
     printed = lines[0][len("caps: "):].replace("RETRO3DFX_CAPS 1", "RETRO3DFX_CAPS_1").split(" ")
@@ -740,7 +744,8 @@ def test_the_evidence_folder_names_its_files():
 def test_the_design_note_names_the_build_switches_and_plan():
     assert NOTE.is_file(), "the design note is missing"
     text = NOTE.read_text(encoding="utf-8")
-    for word in ("retro3dfx-094g", "1ac2d04", "60f2a0e", "1addbe8", "b11235b", "FX_GLIDE_OSD", "FX_GLIDE_OSD_KEY",
+    for word in ("retro3dfx-094g", "1ac2d04", "60f2a0e", "1addbe8", "b11235b", "db99bd6", "af8d5ce", "57fed0a",
+                 "FX_GLIDE_OSD", "FX_GLIDE_OSD_KEY",
                  "FX_GLIDE_OSD_POS", "FX_GLIDE_AA_FILTER", "FX_GLIDE_AA_LOD_BIAS", "FX_GLIDE_AA8_ROOKS",
                  "FX_GLIDE_NO_CPU_EXTENSIONS", "RETRO_GLIDE_MAPLOG", "AaFilter", "qx_sharp", "qx_smooth",
                  "v56k_aa_round.py", "v56k_shots.py", "run_ab.sh", "safe-reboot.py", "0fa2da0a",

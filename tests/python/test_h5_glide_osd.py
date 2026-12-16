@@ -76,6 +76,7 @@ SRC = "glide3x/h5/glide3/src"
 BASE = "104fa84"
 MARK = "[retro3dfx OSD]"
 PINS = {"gosd.h": ROOT / "tests/native/gosd_pin.h", "gcaps.h": ROOT / "tests/native/gcaps_pin.h"}
+CC = shutil.which("gcc") or shutil.which("cc")
 
 CLONE = next((p / "build/retro3dfx-glide" for p in CRS
               if (p / "build/retro3dfx-glide" / SRC / "gosd.h").is_file()), None)
@@ -454,6 +455,162 @@ def test_the_hotkey_reads_both_bits_and_is_primed_at_the_open():
     prime = op.index("gosd_key_prime(&osd.keyDown, (unsigned short) GetAsyncKeyState((int) osdEnv.key));")
     assert op.index("memset(&osd, 0, sizeof(osd));") < op.index("if (why == GOSD_SESSION_DRAW) {") < prime
     assert re.search(r"if \(osdEnv\.key\)\s*gosd_key_prime\(", op), "primed only when a key is set"
+
+
+# The frame gate over Glide's own buffer bookkeeping (094g final review, 2026-12-16). tbext
+# (grRenderBuffer(GR_BUFFER_TEXTUREBUFFER_EXT), grTextureBuffer) sets gc->curBuffer =
+# 0xffffffff, so _grOsdSwap's toBackBuffer argument (curBuffer == backBuffer) is 0 there, and
+# 60f2a0e's gosd_frame tested "not the back buffer" BEFORE "a texture buffer": a frame ending in a
+# texture render was counted "front" in every double/triple-buffered session ("texbuf" never
+# appeared). And its `|| gc->state.num_buffers < 2` forced toBackBuffer on in a single-buffered
+# session, where it decides nothing but the 0xffffffff states: a swap right after leaving tbext
+# with no draw since (colBufferAddr still the texture's, its stride restored) was a DRAWN frame -
+# the panel's rectangles into texture memory. The model below replays initGC (non-DRI),
+# grRenderBuffer, the draw-time _grRenderBuffer, grTextureBuffer and grBufferSwap's index
+# rotation, and evaluates THE gosd_frame CALL OF gosd.c's _grOsdSwap, extracted verbatim, against
+# the gosd.h of the same tree.
+GATE_MODEL = r'''
+#include <stdio.h>
+#include <string.h>
+#include "gosd.h"
+#define IS_NAPALM(id) ((id) >= 4u)
+enum { BACK = 0, FRONT = 1, TEXBUF = 6 };
+typedef unsigned u32;
+static struct { int visible; } osd = { 1 };
+static struct {
+  u32 curBuffer, frontBuffer, backBuffer;
+  struct { u32 num_buffers; struct { u32 renderMode; } shadow; } state;
+  struct { int on; } textureBuffer;
+  struct { u32 lfbLockCount; } cmdTransportInfo;
+  struct { struct { u32 deviceID; } pciInfo; } *bInfo;
+} G, *gc = &G;
+static struct { struct { u32 deviceID; } pciInfo; } board = { { 9 } };
+static int prevValid, fbzInvalid, want;
+static void initGC(u32 n)
+{
+  memset(&G, 0, sizeof G);
+  G.bInfo = (void *) &board;
+  G.state.num_buffers = n;
+  G.state.shadow.renderMode = GOSD_RM_RGB_WMASK;
+  G.curBuffer = 0;                                         /* gsst.c, !DRI_BUILD */
+  G.frontBuffer = n > 1 ? 1 : 0;
+  G.backBuffer = n > 2 ? 2 : G.curBuffer;
+  prevValid = 0; fbzInvalid = 1; want = BACK;
+}
+static void renderBufferState(int b)                         /* gglide.c _grRenderBuffer */
+{
+  if (b != TEXBUF) G.curBuffer = b == FRONT ? G.frontBuffer : G.backBuffer;
+}
+static void grRenderBuffer(int b)                            /* distate.c */
+{
+  fbzInvalid = 1; want = b;
+  if (b == TEXBUF) { prevValid = 1; G.textureBuffer.on = 1; G.curBuffer = 0xffffffffu; }
+  else if (G.textureBuffer.on) {
+    G.textureBuffer.on = 0;
+    if (prevValid) { G.curBuffer = 0xffffffffu; prevValid = 0; }
+  }
+}
+static void grTextureBuffer(void)                            /* gtex.c */
+{
+  G.curBuffer = 0xffffffffu;
+  if (G.textureBuffer.on && prevValid) fbzInvalid = 1; else prevValid = 0;
+}
+static void draw(void) { if (fbzInvalid) { renderBufferState(want); fbzInvalid = 0; } }
+static const char *swap(void)                                /* gglide.c grBufferSwap */
+{
+  int why;
+  u32 *p[3], i, c;
+  why = __GATE__;
+  p[0] = &G.curBuffer; p[1] = &G.frontBuffer; p[2] = &G.backBuffer;
+  for (i = 0; i < 3; i++) { c = *p[i] + 1; if (c == G.state.num_buffers) c = 0; *p[i] = c; }
+  return gosd_frame_name(why);
+}
+int main(void)
+{
+  u32 n;
+  int k;
+  for (n = 1; n <= 3; n++) {
+    initGC(n); grRenderBuffer(BACK); draw();
+    printf("n=%u normal -> %s\n", n, swap());
+    if (n > 1) { grRenderBuffer(FRONT); draw(); printf("n=%u front -> %s\n", n, swap());
+                 grRenderBuffer(BACK); draw(); swap(); }
+    grTextureBuffer(); grRenderBuffer(TEXBUF); draw();
+    printf("n=%u tbext-on -> %s\n", n, swap());
+    for (k = 0; k < 3; k++) { draw(); printf("n=%u tbext-still-%d -> %s\n", n, k, swap()); }
+    grRenderBuffer(BACK);
+    printf("n=%u tbext-left-no-draw -> %s\n", n, swap());
+    draw();
+    printf("n=%u back-again -> %s\n", n, swap());
+    grTextureBuffer(); grRenderBuffer(TEXBUF); draw(); grRenderBuffer(BACK); draw();
+    printf("n=%u tbext-then-back-drawn -> %s\n", n, swap());
+  }
+  return 0;
+}
+'''
+GATE_WANT = {f"n={n} normal": "drawn" for n in (1, 2, 3)}
+GATE_WANT.update({f"n={n} front": "front" for n in (2, 3)})
+GATE_WANT.update({f"n={n} tbext-on": "texbuf" for n in (1, 2, 3)})
+GATE_WANT.update({f"n={n} tbext-still-{k}": "texbuf" for n in (1, 2, 3) for k in range(3)})
+GATE_WANT.update({f"n={n} back-again": "drawn" for n in (1, 2, 3)})
+GATE_WANT.update({f"n={n} tbext-then-back-drawn": "drawn" for n in (1, 2, 3)})
+OSD_TIP_BEFORE_GATE_FIX = "60f2a0e"
+
+
+def _gate_run(gosd_c, gosd_h, tmp):
+    """the model over one tree's gosd.c gate call and gosd.h -> {scenario: frame reason}"""
+    sw = code_only(gosd_c)
+    sw = sw[sw.index("_grOsdSwap(void)"):]
+    sw = sw[:sw.index("\n}\n")]
+    m = re.search(r"\bwhy\s*=\s*(gosd_frame\(.*?\));", sw, re.S)
+    assert m, "no `why = gosd_frame(...)` in _grOsdSwap"
+    (tmp / "gosd.h").write_text(gosd_h, encoding="latin-1")
+    (tmp / "gate.c").write_text(GATE_MODEL.replace("__GATE__", " ".join(m.group(1).split())))
+    exe = tmp / "gate"
+    r = subprocess.run([CC, "-std=gnu11", "-O0", "-Wall", "-Wno-unused-function", "-I", str(tmp),
+                        str(tmp / "gate.c"), "-o", str(exe)], capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    out = subprocess.run([str(exe)], capture_output=True, text=True, check=True).stdout
+    return dict(l.split(" -> ") for l in out.strip().splitlines())
+
+
+def test_the_frame_gate_over_glides_buffer_bookkeeping(tmp_path):
+    """a frame ending in a texture render reads "texbuf" with 1, 2 or 3 buffers; a swap right
+    after leaving tbext with no draw since is never drawn (single-buffered included); normal,
+    front-buffer and back-again frames read what they are - and 60f2a0e's gate fails both"""
+    need_clone()
+    if CC is None:
+        pytest.skip("no host C compiler - the frame gate model was NOT run")
+    got = _gate_run(now(f"{SRC}/gosd.c"), now(f"{SRC}/gosd.h"), tmp_path)
+    for k, want in GATE_WANT.items():
+        assert got.get(k) == want, (k, got.get(k), got)
+    for n in (1, 2, 3):
+        assert got[f"n={n} tbext-left-no-draw"] != "drawn", (n, got)
+    # the gate before the fix, on the same model: the check bites
+    old_c = subprocess.run(["git", "-C", str(CLONE), "show", f"{OSD_TIP_BEFORE_GATE_FIX}:{SRC}/gosd.c"],
+                           capture_output=True)
+    old_h = subprocess.run(["git", "-C", str(CLONE), "show", f"{OSD_TIP_BEFORE_GATE_FIX}:{SRC}/gosd.h"],
+                           capture_output=True)
+    if old_c.returncode or old_h.returncode:
+        pytest.skip(f"git cannot show {OSD_TIP_BEFORE_GATE_FIX} - the old gate was NOT run")
+    (tmp_path / "old").mkdir()
+    old = _gate_run(old_c.stdout.decode("latin-1"), old_h.stdout.decode("latin-1"), tmp_path / "old")
+    assert old["n=2 tbext-on"] == old["n=3 tbext-on"] == "front", old
+    assert old["n=1 tbext-left-no-draw"] == "drawn", old         # the panel into texture memory
+
+
+def test_the_gate_passes_only_the_back_buffer_comparison():
+    """toBackBuffer is curBuffer == backBuffer alone: `|| gc->state.num_buffers < 2` decided
+    nothing but the tbext states of a single-buffered session (initGC: front = back = cur = 0)"""
+    need_clone()
+    sw = code_only(now(f"{SRC}/gosd.c"))
+    sw = sw[sw.index("_grOsdSwap(void)"):]
+    sw = sw[:sw.index("\n}\n")]
+    call = " ".join(re.search(r"\bwhy\s*=\s*(gosd_frame\(.*?\));", sw, re.S).group(1).split())
+    assert "gc->curBuffer == gc->backBuffer," in call and "num_buffers" not in call, call
+    h = code_only(now(f"{SRC}/gosd.h"))
+    fr = h[h.index("gosd_frame(int visible"):]
+    fr = fr[:fr.index("\n}\n")]
+    assert fr.index("if (textureBufferOn)") < fr.index("if (!toBackBuffer)"), "tbext is checked first"
 
 
 # ---- (g) imports ------------------------------------------------------------------------

@@ -494,13 +494,127 @@ def test_the_switches_are_glide_switches():
 def test_the_kill_switch_is_the_vcr_kmd_diag_value():
     need_clone()
     glue = code_only(now(f"{HWC}/hwcaaf.c"))
-    diag = body_of(glue, "aafDiagAaFilter(unsigned long *val)", "\n}")
+    diag = body_of(glue, "aafDiagAaFilter(unsigned long *val,", "\n}")
     assert 'RegOpenKeyA(HKEY_LOCAL_MACHINE, "SYSTEM\\\\CurrentControlSet\\\\Services\\\\vcrmp\\\\Diag", &h)' in diag
-    assert 'RegQueryValueExA(h, "AaFilter"' in diag and "type == REG_DWORD" in diag
+    assert 'RegQueryValueExA(h, "AaFilter"' in diag
+    # the state is the pure header's decision (absent / a DWORD / UNREADABLE), never the glue's own
+    assert "return h5AafDiagState(" in diag and "REG_DWORD" not in diag
     opn = body_of(glue, "hwcAafOpen(hwcBoardInfo *b,", "\n}")
-    i_kill = opn.index("if (h5AafKilled(diagPresent, diag))")
+    i_kill = opn.index("if (h5AafKilled(diagState, diag))")
     assert i_kill < opn.index("h5AafCheckAndSave(") and i_kill < opn.index("h5AafWriteAll(")
     assert i_kill < opn.index("h5Aa8RooksLayout(")
+    assert "h5AafDiagShown(" in opn and "Diag\\\\AaFilter=%s " in opn
+    assert "is set but is not a 4-byte REG_DWORD" in now(f"{HWC}/hwcaaf.c")
+
+
+# hwcaaf.c's aafDiagAaFilter, extracted VERBATIM, against a mock registry that follows Win32's
+# RegOpenKeyA / RegQueryValueExA (094g final review, 2026-12-16): the kill switch must FAIL
+# CLOSED on a value that is there but is not a 4-byte REG_DWORD, or a read that failed with
+# anything but not-found. 1addbe8's read counted only an exact REG_DWORD, so `reg add ... /v
+# AaFilter /d 0` (a REG_SZ "0") read as absent: the filter ran and the open line said
+# "Diag\AaFilter=(absent)0" while the operator believed it killed.
+KILL_HARNESS = r'''
+#include <stdio.h>
+#include <string.h>
+#define __WIN32__ 1
+typedef unsigned int DWORD; typedef int LONG; typedef unsigned char *LPBYTE;
+typedef void *HKEY; typedef DWORD *LPDWORD;
+#define HKEY_LOCAL_MACHINE ((HKEY) 0x80000002UL)
+#define ERROR_SUCCESS 0
+#define ERROR_FILE_NOT_FOUND 2
+#define ERROR_ACCESS_DENIED 5
+#define ERROR_MORE_DATA 234
+#define REG_SZ 1U
+#define REG_BINARY 3U
+#define REG_DWORD 4U
+#define REG_QWORD 11U
+#include "h5aafilter.h"
+static struct { LONG openErr; int exists; DWORD type; unsigned char data[16]; DWORD size; } M;
+static LONG RegOpenKeyA(HKEY r, const char *p, HKEY *h)
+{ (void) r; *h = (HKEY) 1; return strcmp(p, "SYSTEM\\CurrentControlSet\\Services\\vcrmp\\Diag") ? 2 : M.openErr; }
+static LONG RegCloseKey(HKEY h) { (void) h; return 0; }
+static LONG RegQueryValueExA(HKEY h, const char *n, LPDWORD res, LPDWORD type, LPBYTE data, LPDWORD sz)
+{
+  (void) h; (void) res;
+  if (!M.exists || strcmp(n, "AaFilter")) return ERROR_FILE_NOT_FOUND;
+  *type = M.type;
+  if (M.size > *sz) { *sz = M.size; return ERROR_MORE_DATA; }
+  memcpy(data, M.data, M.size); *sz = M.size; return ERROR_SUCCESS;
+}
+__FUNC__
+static void run(const char *what)
+{
+  unsigned long diag = 1;                       /* hwcAafOpen: unsigned long diag = 1 */
+#ifdef NEW_SIG
+  unsigned long type = 0, size = 0;
+  long oe = 0, qe = 0;
+  char f[200];
+  int state = aafDiagAaFilter(&diag, &type, &size, &oe, &qe);
+  printf("%s | killed=%d | %s\n", what, h5AafKilled(state, diag),
+         h5AafDiagShown(f, sizeof f, state, diag, type, size, oe, qe));
+#else
+  int present = aafDiagAaFilter(&diag);
+  printf("%s | killed=%d | %s%lu\n", what, h5AafKilled(present, diag), present ? "" : "(absent)",
+         present ? diag : 0UL);
+#endif
+}
+int main(void)
+{
+  memset(&M, 0, sizeof M); M.exists = 0; run("value absent");
+  memset(&M, 0, sizeof M); M.openErr = ERROR_FILE_NOT_FOUND; run("key absent");
+  memset(&M, 0, sizeof M); M.exists = 1; M.type = REG_DWORD; M.size = 4; run("REG_DWORD 0");
+  memset(&M, 0, sizeof M); M.exists = 1; M.type = REG_DWORD; M.size = 4; M.data[0] = 1; run("REG_DWORD 1");
+  memset(&M, 0, sizeof M); M.exists = 1; M.type = REG_SZ; M.size = 2; M.data[0] = '0'; run("REG_SZ 0");
+  memset(&M, 0, sizeof M); M.exists = 1; M.type = REG_BINARY; M.size = 4; run("REG_BINARY 0");
+  memset(&M, 0, sizeof M); M.exists = 1; M.type = REG_QWORD; M.size = 8; run("REG_QWORD 0");
+  memset(&M, 0, sizeof M); M.openErr = ERROR_ACCESS_DENIED; M.exists = 1; M.type = REG_DWORD; M.size = 4;
+  run("open denied");
+  return 0;
+}
+'''
+KILL_OLD = "1addbe8"            # the quincunx tip before the fail-closed read
+
+
+def _kill_run(hwcaaf_c, header, tmp):
+    start = hwcaaf_c.index("static int\naafDiagAaFilter(")
+    func = hwcaaf_c[start:hwcaaf_c.index("\n}\n", start) + 3]
+    (tmp / "h5aafilter.h").write_text(header, encoding="latin-1")
+    (tmp / "k.c").write_text(KILL_HARNESS.replace("__FUNC__", func), encoding="latin-1")
+    new_sig = "aafDiagAaFilter(unsigned long *val)" not in func
+    exe = tmp / "k"
+    cc = shutil.which("gcc") or shutil.which("cc")
+    r = subprocess.run([cc, "-std=gnu11", "-O0", "-Wall", "-Wno-unused-function", "-I", str(tmp),
+                        *(["-DNEW_SIG"] if new_sig else []), str(tmp / "k.c"), "-o", str(exe)],
+                       capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    out = subprocess.run([str(exe)], capture_output=True, text=True, check=True).stdout
+    return {l.split(" | ")[0]: l.split(" | ")[1:] for l in out.strip().splitlines()}
+
+
+def test_the_kill_switch_fails_closed_through_the_true_glue(tmp_path):
+    need_clone()
+    if not (shutil.which("gcc") or shutil.which("cc")):
+        pytest.skip("no host C compiler - the kill switch's read was NOT run")
+    got = _kill_run(now(f"{HWC}/hwcaaf.c"), now(f"{HWC}/h5aafilter.h"), tmp_path)
+    assert got["value absent"] == ["killed=0", "(absent)0"], got
+    assert got["key absent"] == ["killed=0", "(absent)0"], got
+    assert got["REG_DWORD 0"] == ["killed=1", "0"], got
+    assert got["REG_DWORD 1"] == ["killed=0", "1"], got
+    for k, what in (("REG_SZ 0", "type 1, 2 bytes, open 0, query 0"), ("REG_BINARY 0", "type 3, 4 bytes"),
+                    ("REG_QWORD 0", "type 11, 8 bytes, open 0, query 234"), ("open denied", "open 5")):
+        assert got[k][0] == "killed=1" and got[k][1].startswith("UNREADABLE (") and what in got[k][1] \
+            and got[k][1].endswith("read as 0, the kill switch"), (k, got[k])
+    # the same harness over the read before the fix: the check bites (it failed OPEN)
+    c = next((c for c in _clones() if _has_commit(c, KILL_OLD)), None)
+    if c is None:
+        pytest.skip(f"no clone has {KILL_OLD} - the old read was NOT run")
+    show = lambda rel: subprocess.run([GIT, "-C", str(c), "show", f"{KILL_OLD}:{rel}"], capture_output=True,
+                                      check=True).stdout.decode("latin-1")
+    (tmp_path / "old").mkdir()
+    old = _kill_run(show(f"{HWC}/hwcaaf.c"), show(f"{HWC}/h5aafilter.h"), tmp_path / "old")
+    assert old["REG_DWORD 0"] == ["killed=1", "0"], old
+    for k in ("REG_SZ 0", "REG_BINARY 0", "REG_QWORD 0", "open denied"):
+        assert old[k] == ["killed=0", "(absent)0"], (k, old[k])         # allowed, and said "absent"
 
 
 # ---- (e) the accessor -----------------------------------------------------------------------------

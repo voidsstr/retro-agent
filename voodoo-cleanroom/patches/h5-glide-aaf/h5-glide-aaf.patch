@@ -3,7 +3,7 @@ FX_GLIDE_AA8_ROOKS) - the fork change, vendored for retro-agent's tests
 (clean-room lane; voidsstr/retro3dfx-glide, branch retro3dfx-quincunx)
 
 base 104fa843ea940f6f85a8eb65de2849e0a57ef2f1
-tip 1addbe8e1ef1e9bbef60715d750275c34b2fab3d
+tip af8d5cecbbcb7ac5b226b367d012dc04780c6d66
 
 base is glide-devel-sezero's 104fa84 (h5 SAMEMODE-TRUECOLOR), the source of
 the glide3x.dll .124 runs (md5 0fa2da0a); tip is the branch commit this file
@@ -378,10 +378,10 @@ index ae95735..0390f8e 100644
    /* Mask it back off. */
 diff --git a/glide3x/h5/minihwc/h5aafilter.h b/glide3x/h5/minihwc/h5aafilter.h
 new file mode 100644
-index 0000000..e4a909c
+index 0000000..60e09e9
 --- /dev/null
 +++ b/glide3x/h5/minihwc/h5aafilter.h
-@@ -0,0 +1,1279 @@
+@@ -0,0 +1,1324 @@
 +/*
 +** h5aafilter.h - [retro3dfx AAF] the anti-aliasing RESOLVE filters of the h5
 +** (VSA-100) Glide - Quincunx "sharper" / "smoother", and the 8-rooks 8x table -
@@ -740,14 +740,41 @@ index 0000000..e4a909c
 +}
 +
 +/* The kill switch: HKLM\SYSTEM\CurrentControlSet\Services\vcrmp\Diag, DWORD
-+ * AaFilter. Present and 0 = every filter and table refused, no scaler write;
-+ * absent or non-zero = allowed (the filter is opt-in through
-+ * FX_GLIDE_AA_FILTER anyway). Read at every open, as the kernel reads SliAA at
-+ * every request. */
++ * AaFilter. 0 = every filter and table refused, no scaler write; absent or
++ * non-zero = allowed (the filter is opt-in through FX_GLIDE_AA_FILTER anyway).
++ * Read at every open, as the kernel reads SliAA at every request.
++ *
++ * The read has THREE outcomes (094g final review, 2026-12-16): ABSENT - the
++ * key or the value is not there (Win32 2/3, file/path not found); a DWORD - a
++ * 4-byte REG_DWORD; UNREADABLE - there but anything else (`reg add ... /d 0`
++ * without /t stores the STRING "0"; REG_BINARY, a QWORD), or a read that
++ * failed with any other error. UNREADABLE KILLS: a safety switch that is set
++ * but cannot be read fails closed and says so. Before, everything but an exact
++ * 4-byte REG_DWORD read as absent - the filter ran, and the open line said
++ * "Diag\AaFilter=(absent)0". openErr/queryErr are RegOpenKeyA's and
++ * RegQueryValueExA's results (queryErr 0 when the open failed), type and size
++ * the query's. ABSENT = 0 and DWORD = 1, as the "present" flag they replace. */
++#define H5AAF_DIAG_ABSENT     0
++#define H5AAF_DIAG_DWORD      1
++#define H5AAF_DIAG_UNREADABLE 2
++
 +static __inline int
-+h5AafKilled(int present, unsigned long value)
++h5AafDiagState(long openErr, long queryErr, unsigned long type, unsigned long size)
 +{
-+  return present && value == 0;
++  if (openErr == 2L || openErr == 3L)   /* ERROR_FILE_NOT_FOUND, ERROR_PATH_NOT_FOUND */
++    return H5AAF_DIAG_ABSENT;
++  if (openErr != 0L)
++    return H5AAF_DIAG_UNREADABLE;
++  if (queryErr == 2L)                   /* the key is there, the value is not */
++    return H5AAF_DIAG_ABSENT;
++  return (queryErr == 0L && type == 4UL /* REG_DWORD */ && size == 4UL)
++         ? H5AAF_DIAG_DWORD : H5AAF_DIAG_UNREADABLE;
++}
++
++static __inline int
++h5AafKilled(int state, unsigned long value)
++{
++  return state == H5AAF_DIAG_UNREADABLE || (state == H5AAF_DIAG_DWORD && value == 0);
 +}
 +
 +/* ---- 2. the per-board layout ------------------------------------------------ */
@@ -1262,6 +1289,24 @@ index 0000000..e4a909c
 +  return buf;
 +}
 +
++/* the open line's "Diag\AaFilter=<this>": "(absent)0" (what every log before
++ * this read wrote), a DWORD's value, or an UNREADABLE one with what the read
++ * found and what it does (h5AafDiagState) */
++static __inline char *
++h5AafDiagShown(char *buf, unsigned long size, int state, unsigned long value, unsigned long type,
++               unsigned long bytes, long openErr, long queryErr)
++{
++  if (state == H5AAF_DIAG_ABSENT)
++    H5AAF_SNPRINTF(buf, size, "(absent)0");
++  else if (state == H5AAF_DIAG_DWORD)
++    H5AAF_SNPRINTF(buf, size, "%lu", value);
++  else
++    H5AAF_SNPRINTF(buf, size, "UNREADABLE (type %lu, %lu bytes, open %ld, query %ld): read as 0, "
++                   "the kill switch", type, bytes, openErr, queryErr);
++  buf[size - 1] = '\0';
++  return buf;
++}
++
 +/* The chips of a layout, as read in regs, against what the tables were made
 + * for: the master always, a slave when it is filtered. Returns NULL, or why
 + * nothing may be written (written into whyBuf). */
@@ -1481,8 +1526,8 @@ index 0000000..e4a909c
 +    st->boardChanged = 1;
 +    H5AAF_SNPRINTF(line, sizeof line, "%s: !!! BOARD STATE CHANGED - %s did not read back what it "
 +                   "held before the first write. The register map is not what this code assumes: "
-+                   "nothing more is written. Set Diag\\AaFilter=0 and reboot (safe-reboot.py) "
-+                   "before another AA round", when,
++                   "nothing more is written. Set Diag\\AaFilter=0 (REG_DWORD) and reboot "
++                   "(safe-reboot.py) before another AA round", when,
 +                   !intact && !filteredOk ? "a filtered chip and an unfiltered chip"
 +                   : !intact ? "an unfiltered chip" : "a filtered chip");
 +  }
@@ -1663,10 +1708,10 @@ index 0000000..e4a909c
 +#endif /* H5AAFILTER_H_INCLUDED */
 diff --git a/glide3x/h5/minihwc/hwcaaf.c b/glide3x/h5/minihwc/hwcaaf.c
 new file mode 100644
-index 0000000..a093794
+index 0000000..676c2e0
 --- /dev/null
 +++ b/glide3x/h5/minihwc/hwcaaf.c
-@@ -0,0 +1,758 @@
+@@ -0,0 +1,771 @@
 +/*
 +** THIS SOFTWARE IS SUBJECT TO COPYRIGHT PROTECTION AND IS OFFERED ONLY
 +** PURSUANT TO THE 3DFX GLIDE GENERAL PUBLIC LICENSE. THERE IS NO RIGHT
@@ -2047,27 +2092,33 @@ index 0000000..a093794
 +}
 +
 +/* HKLM\SYSTEM\CurrentControlSet\Services\vcrmp\Diag\AaFilter (REG_DWORD):
-+ * returns 1 and *val when present */
++ * the read's state - h5AafDiagState: absent, a DWORD, or UNREADABLE (there but
++ * not a 4-byte REG_DWORD, or a read that failed: the kill switch fails closed).
++ * *val, *type, *size and the two Win32 results are what the open line shows. */
 +static int
-+aafDiagAaFilter(unsigned long *val)
++aafDiagAaFilter(unsigned long *val, unsigned long *type, unsigned long *size, long *openErr,
++                long *queryErr)
 +{
 +#ifdef __WIN32__
 +  HKEY h;
-+  DWORD type = 0, v = 0, sz = sizeof(v);
-+  int present = 0;
-+  if (RegOpenKeyA(HKEY_LOCAL_MACHINE, "SYSTEM\\CurrentControlSet\\Services\\vcrmp\\Diag", &h) ==
-+      ERROR_SUCCESS) {
-+    if (RegQueryValueExA(h, "AaFilter", NULL, &type, (LPBYTE) &v, &sz) == ERROR_SUCCESS &&
-+        type == REG_DWORD && sz == sizeof(v)) {
-+      present = 1;
-+      *val = (unsigned long) v;
-+    }
++  DWORD t = 0, v = 0, sz = sizeof(v);
++  LONG o, q = ERROR_SUCCESS;
++  o = RegOpenKeyA(HKEY_LOCAL_MACHINE, "SYSTEM\\CurrentControlSet\\Services\\vcrmp\\Diag", &h);
++  if (o == ERROR_SUCCESS) {
++    q = RegQueryValueExA(h, "AaFilter", NULL, &t, (LPBYTE) &v, &sz);
 +    RegCloseKey(h);
 +  }
-+  return present;
++  *val = (unsigned long) v;
++  *type = (unsigned long) t;
++  *size = o == ERROR_SUCCESS ? (unsigned long) sz : 0UL;   /* nothing read: 0 bytes */
++  *openErr = (long) o;
++  *queryErr = (long) q;
++  return h5AafDiagState((long) o, (long) q, (unsigned long) t, (unsigned long) sz);
 +#else
-+  (void) val;
-+  return 0;
++  *val = *type = *size = 0;
++  *openErr = 2;                 /* no registry: absent */
++  *queryErr = 0;
++  return H5AAF_DIAG_ABSENT;
 +#endif
 +}
 +
@@ -2229,9 +2280,10 @@ index 0000000..a093794
 +  aafBoard *s = aafBoardOf(b);
 +  h5AafState *st;
 +  h5AafIo io;
-+  unsigned long diag = 1, analog, i, mapped;
-+  int diagPresent;
-+  char buf[200], why[200];
++  unsigned long diag = 1, diagType = 0, diagSize = 0, analog, i, mapped;
++  long diagOpenErr = 0, diagQueryErr = 0;
++  int diagState;
++  char buf[200], why[200], diagShown[160];
 +  const char *w;
 +
 +  memset(out, 0, sizeof(*out));
@@ -2253,26 +2305,32 @@ index 0000000..a093794
 +  st->yRes = b->vidInfo.yRes;
 +  io = aafIoOf(b);
 +  analog = b->h3analogSli ? 1 : 0;
-+  diagPresent = aafDiagAaFilter(&diag);
++  diagState = aafDiagAaFilter(&diag, &diagType, &diagSize, &diagOpenErr, &diagQueryErr);
 +  hwcTrace("aafilter: open (reg=filter<<8|rooks<<4|kill val=lod mode<<8|lod quarters&0xff)",
 +           ((FxU32) aafFilter << 8) | ((FxU32) aafRooks << 4) |
-+           (h5AafKilled(diagPresent, diag) ? 1u : 0u),
++           (h5AafKilled(diagState, diag) ? 1u : 0u),
 +           ((FxU32) aafLodMode << 8) | ((FxU32) aafLodNumber & 0xffu));
 +
 +  hwcAafLog("open: FX_GLIDE_AA_FILTER=%s%s FX_GLIDE_AA_LOD_BIAS=%s%s FX_GLIDE_AA8_ROOKS=%s%s "
-+            "Diag\\AaFilter=%s%lu | board %lu: %lu chips (board %lu), %lu samples, SLI %lu, "
++            "Diag\\AaFilter=%s | board %lu: %lu chips (board %lu), %lu samples, SLI %lu, "
 +            "%lu sample(s)/chip, analog %lu, %lux%lu, origin %s",
 +            aafShown(aafRawFilter), aafFilterKnown ? "" : " [unknown word: stock merge]",
 +            aafShown(aafRawLod), aafLodKnown ? "" : " [unknown value: no bias]",
 +            aafShown(aafRawRooks), aafRooksKnown ? "" : " [unknown value: off]",
-+            diagPresent ? "" : "(absent)", diagPresent ? diag : 0UL,
++            h5AafDiagShown(diagShown, sizeof diagShown, diagState, diag, diagType, diagSize,
++                           diagOpenErr, diagQueryErr),
 +            (unsigned long) b->boardNum, (unsigned long) chips,
 +            (unsigned long) b->pciInfo.numChips, (unsigned long) pixelSample,
 +            (unsigned long) sliCount, (unsigned long) samplesPerChip, analog, st->xRes, st->yRes,
 +            lowerLeft ? "lower-left" : "upper-left");
 +
-+  if (h5AafKilled(diagPresent, diag)) {
-+    hwcAafLog("open: REFUSED - Diag\\AaFilter = 0 (the kill switch): no scaler write, stock jitter");
++  if (h5AafKilled(diagState, diag)) {
++    if (diagState == H5AAF_DIAG_UNREADABLE)
++      hwcAafLog("open: REFUSED - Diag\\AaFilter is set but is not a 4-byte REG_DWORD, or could not "
++                "be read: the kill switch fails closed - no scaler write, stock jitter. Store it "
++                "with REGWRITE ... REG_DWORD, or delete the VALUE");
++    else
++      hwcAafLog("open: REFUSED - Diag\\AaFilter = 0 (the kill switch): no scaler write, stock jitter");
 +    goto lod;
 +  }
 +  if (taaArmed) {
@@ -2322,8 +2380,8 @@ index 0000000..a093794
 +          hwcAafLog("open: ACTIVE %s (%lu register writes)", st->lay.name, st->writes);
 +        } else
 +          hwcAafLog("open: %s NOT active - %s", st->lay.name,
-+                    st->boardChanged ? "BOARD STATE CHANGED (see above): set Diag\\AaFilter=0 and "
-+                                       "reboot before another AA round"
++                    st->boardChanged ? "BOARD STATE CHANGED (see above): set Diag\\AaFilter=0 "
++                                       "(REG_DWORD) and reboot before another AA round"
 +                                     : "rolled back to the stock merge");
 +      }
 +    }

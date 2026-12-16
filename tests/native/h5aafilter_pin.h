@@ -356,14 +356,41 @@ h5AafTholdWord(unsigned long t)
 }
 
 /* The kill switch: HKLM\SYSTEM\CurrentControlSet\Services\vcrmp\Diag, DWORD
- * AaFilter. Present and 0 = every filter and table refused, no scaler write;
- * absent or non-zero = allowed (the filter is opt-in through
- * FX_GLIDE_AA_FILTER anyway). Read at every open, as the kernel reads SliAA at
- * every request. */
+ * AaFilter. 0 = every filter and table refused, no scaler write; absent or
+ * non-zero = allowed (the filter is opt-in through FX_GLIDE_AA_FILTER anyway).
+ * Read at every open, as the kernel reads SliAA at every request.
+ *
+ * The read has THREE outcomes (094g final review, 2026-12-16): ABSENT - the
+ * key or the value is not there (Win32 2/3, file/path not found); a DWORD - a
+ * 4-byte REG_DWORD; UNREADABLE - there but anything else (`reg add ... /d 0`
+ * without /t stores the STRING "0"; REG_BINARY, a QWORD), or a read that
+ * failed with any other error. UNREADABLE KILLS: a safety switch that is set
+ * but cannot be read fails closed and says so. Before, everything but an exact
+ * 4-byte REG_DWORD read as absent - the filter ran, and the open line said
+ * "Diag\AaFilter=(absent)0". openErr/queryErr are RegOpenKeyA's and
+ * RegQueryValueExA's results (queryErr 0 when the open failed), type and size
+ * the query's. ABSENT = 0 and DWORD = 1, as the "present" flag they replace. */
+#define H5AAF_DIAG_ABSENT     0
+#define H5AAF_DIAG_DWORD      1
+#define H5AAF_DIAG_UNREADABLE 2
+
 static __inline int
-h5AafKilled(int present, unsigned long value)
+h5AafDiagState(long openErr, long queryErr, unsigned long type, unsigned long size)
 {
-  return present && value == 0;
+  if (openErr == 2L || openErr == 3L)   /* ERROR_FILE_NOT_FOUND, ERROR_PATH_NOT_FOUND */
+    return H5AAF_DIAG_ABSENT;
+  if (openErr != 0L)
+    return H5AAF_DIAG_UNREADABLE;
+  if (queryErr == 2L)                   /* the key is there, the value is not */
+    return H5AAF_DIAG_ABSENT;
+  return (queryErr == 0L && type == 4UL /* REG_DWORD */ && size == 4UL)
+         ? H5AAF_DIAG_DWORD : H5AAF_DIAG_UNREADABLE;
+}
+
+static __inline int
+h5AafKilled(int state, unsigned long value)
+{
+  return state == H5AAF_DIAG_UNREADABLE || (state == H5AAF_DIAG_DWORD && value == 0);
 }
 
 /* ---- 2. the per-board layout ------------------------------------------------ */
@@ -878,6 +905,24 @@ h5AafFmt(char *buf, unsigned long size, const h5AafChipRegs *r)
   return buf;
 }
 
+/* the open line's "Diag\AaFilter=<this>": "(absent)0" (what every log before
+ * this read wrote), a DWORD's value, or an UNREADABLE one with what the read
+ * found and what it does (h5AafDiagState) */
+static __inline char *
+h5AafDiagShown(char *buf, unsigned long size, int state, unsigned long value, unsigned long type,
+               unsigned long bytes, long openErr, long queryErr)
+{
+  if (state == H5AAF_DIAG_ABSENT)
+    H5AAF_SNPRINTF(buf, size, "(absent)0");
+  else if (state == H5AAF_DIAG_DWORD)
+    H5AAF_SNPRINTF(buf, size, "%lu", value);
+  else
+    H5AAF_SNPRINTF(buf, size, "UNREADABLE (type %lu, %lu bytes, open %ld, query %ld): read as 0, "
+                   "the kill switch", type, bytes, openErr, queryErr);
+  buf[size - 1] = '\0';
+  return buf;
+}
+
 /* The chips of a layout, as read in regs, against what the tables were made
  * for: the master always, a slave when it is filtered. Returns NULL, or why
  * nothing may be written (written into whyBuf). */
@@ -1097,8 +1142,8 @@ h5AafRollbackCheck(const h5AafIo *io, h5AafState *st, const char *when, int filt
     st->boardChanged = 1;
     H5AAF_SNPRINTF(line, sizeof line, "%s: !!! BOARD STATE CHANGED - %s did not read back what it "
                    "held before the first write. The register map is not what this code assumes: "
-                   "nothing more is written. Set Diag\\AaFilter=0 and reboot (safe-reboot.py) "
-                   "before another AA round", when,
+                   "nothing more is written. Set Diag\\AaFilter=0 (REG_DWORD) and reboot "
+                   "(safe-reboot.py) before another AA round", when,
                    !intact && !filteredOk ? "a filtered chip and an unfiltered chip"
                    : !intact ? "an unfiltered chip" : "a filtered chip");
   }

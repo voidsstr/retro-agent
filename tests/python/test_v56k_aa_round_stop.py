@@ -252,3 +252,194 @@ def test_the_wedge_text_is_v56k_benchs_own_and_the_flag_is_an_option(rnd, monkey
     with pytest.raises(SystemExit) as e:
         rnd.main()
     assert e.value.code == 0 and "--stop-on-cell-failure" in capsys.readouterr().out
+
+
+# --- an --aaf round, end to end (the 094g final review, 2026-12-16) ----------------------------------- #
+# The round judged an AAF cell's C:\glideaa.log, but only "BOARD STATE CHANGED" stopped it: an open
+# whose read-back mismatched and rolled back clean (no banner), a close-time restore the chip did
+# not take, a failed resume - each left the next cell (a new process, the same scaler writes) to run,
+# and the round exited 0 when any other cell went ACTIVE. And its screenshot phase ran six more
+# filter-on Glide opens (640x480 among them, in no cell) that nothing judged. Here the round runs
+# with --aaf (cfg 7, qx_sharp/qx_smooth, attended) against the stub bench, a stub v56k_shots.py and
+# a box whose C:\glideaa.log is the Quincunx track's real round B/C log - edited, per launch, with
+# the DLL's own failure strings.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import aaf_q4_logs as Q4  # noqa: E402
+
+STUB_SHOTS = r'''
+import json, sys
+from pathlib import Path
+argv = sys.argv[1:]
+out = Path(argv[argv.index("--outdir") + 1])
+games, res = argv[argv.index("--games") + 1], argv[argv.index("--res") + 1]
+here = Path(__file__).parent
+with open(here / "shots_launched.log", "a") as f:
+    f.write(" ".join(argv) + "\n")
+for r in res.split(","):
+    for g in games.split(","):
+        tag = f"shot_{g}_{r}"
+        with open(here / "events.log", "a") as f:
+            f.write("launch " + tag + "\n")
+        (here / "current.txt").write_text(tag)
+        out.mkdir(parents=True, exist_ok=True)
+        (out / f"{g}_{r}x32_cfg7_4chip-4xaa.png").write_bytes(b"\x89PNG fake")
+print("1 capture(s)")
+'''
+
+
+@pytest.fixture
+def aaf_rnd(rnd):
+    """rnd, plus a box that answers an --aaf round: SliAA armed and disarmed, C:\\glideaa.log
+    deleted (proven) before each launch and read after it - whatever logs.json names for the
+    launch that ran last ("*" = any other) - and a stub v56k_shots.py"""
+    R, stub = rnd, rnd._t_stub
+    (stub / "v56k_shots.py").write_text(STUB_SHOTS)
+    bench = (stub / "v56k_bench.py").read_text()
+    if "current.txt" not in bench:            # the bench stub names the cell it ran, for the box
+        bench = bench.replace('with open(Path(__file__).with_name("launched.log"), "a") as f:',
+                              'Path(__file__).with_name("current.txt").write_text(name)\n'
+                              'with open(Path(__file__).with_name("events.log"), "a") as e:\n'
+                              '    e.write("launch " + name + "\\n")\n'
+                              'with open(Path(__file__).with_name("launched.log"), "a") as f:')
+        (stub / "v56k_bench.py").write_text(bench)
+
+    def event(s):
+        with open(stub / "events.log", "a") as f:
+            f.write(s + "\n")
+
+    async def set_dword(ip, key, name, value):
+        return True, value
+
+    async def delete_file(ip, path):
+        event("delete " + path)
+        if path == R.AAF_LOG:
+            (stub / "current.txt").write_text("")
+        return True
+
+    async def probe_file(ip, path):
+        event("probe " + path)
+        cur = (stub / "current.txt").read_text().strip() if (stub / "current.txt").exists() else ""
+        if path != R.AAF_LOG or not cur:
+            return "absent", None
+        logs = json.loads((stub / "logs.json").read_text())
+        text = logs.get(cur, logs.get("*"))
+        return ("absent", None) if text is None else ("present", text.encode("latin-1"))
+
+    async def fetch_file(ip, path):
+        return None
+
+    async def disarm(ip, class_key, rec):
+        rec["disarm"] = {"ok": True}
+
+    for n, f in (("set_dword", set_dword), ("delete_file", delete_file), ("probe_file", probe_file),
+                 ("fetch_file", fetch_file), ("disarm", disarm)):
+        setattr(R, n, f)
+    return R
+
+
+def _aaf_round(R, tmp_path, logs, filt="qx_sharp", aaf_shots=False, no_shots=False, plan=None):
+    stub = R._t_stub
+    for f in ("launched.log", "shots_launched.log", "events.log", "current.txt"):
+        (stub / f).write_text("")
+    (stub / "plan.json").write_text(json.dumps(plan or {}))
+    (stub / "logs.json").write_text(json.dumps(logs))
+    out = tmp_path / "round"
+    a = types.SimpleNamespace(outdir=str(out), cfg=7, cells_file=None, only=[], host="192.0.2.1",
+                              dry_run=False, no_reboot=True, settle=0, cell_timeout=600,
+                              no_shots=no_shots, shots_games=None, shots_env=[], shots_res=None,
+                              stop_on_cell_failure=False, attended=True, filter_proven=False, no_trace=False,
+                              remove_aaf_leftovers=False, aaf_shots=aaf_shots,
+                              aaf_map={"FX_GLIDE_AA_FILTER": filt})
+    rc = asyncio.run(R.amain(a))
+    rec = json.loads((out / "round.json").read_text())
+    read = lambda n: (stub / n).read_text().split("\n")              # noqa: E731
+    return rc, [x for x in read("launched.log") if x], [x for x in read("shots_launched.log") if x], \
+        [x for x in read("events.log") if x], rec
+
+
+def _cells(R):
+    return [c[0] for c in R.AAF_CELLS]
+
+
+def test_a_clean_filter_round_passes_and_takes_no_screenshots(aaf_rnd, tmp_path):
+    """every cell ACTIVE with a full close: exit 0; the screenshots are SKIPPED (said why), so no
+    filter-on Glide open goes unjudged"""
+    R = aaf_rnd
+    rc, launched, shots, events, rec = _aaf_round(R, tmp_path, {"*": Q4.Q4_SHARP_800x32})
+    assert rc == 0 and launched == _cells(R) and rec["stopped"] is None, (rc, launched, rec["stopped"])
+    assert all(c["aaf"]["ok"] and c["aaf"]["close_proof"] for c in rec["cells"])
+    assert shots == [] and rec["shots"] == {"skipped": R.AAF_SHOTS_SKIPPED}
+    assert "aaf_cells_failed" not in rec
+    # each cell: its log deleted before it ran and read after it
+    for name in _cells(R):
+        i = events.index("launch " + name)
+        assert events[i - 1].startswith("delete ") and f"probe {R.AAF_LOG}" in events[i + 1:i + 3], events
+
+
+@pytest.mark.parametrize("filt,edit,why", [
+    ("qx_sharp", Q4.with_rollback_at_the_open, "open: chip3 feeder -> chip 2 point"),
+    ("qx_smooth", lambda t: Q4.with_close_restore_mismatch(t, 3), "close: chip3 feeder -> chip 2 restored"),
+    ("qx_sharp", Q4.with_resume_failed, "resume: FAILED"),
+])
+def test_a_register_failure_stops_the_round_at_that_cell(aaf_rnd, tmp_path, filt, edit, why):
+    """the review's round 5/6 case: the second timed cell's log records a failure the DLL wrote no
+    banner for - the round stops there (exit 8) and launches nothing more, though the other cells
+    are ACTIVE. Before: every cell ran and the round exited 0."""
+    R = aaf_rnd
+    clean = Q4.Q4_SHARP_800x32 if filt == "qx_sharp" else Q4.Q4_SMOOTH_800x32
+    bad = _cells(R)[1]
+    rc, launched, shots, _, rec = _aaf_round(R, tmp_path, {"*": clean, bad: edit(clean)}, filt=filt)
+    assert rc == 8 and launched == _cells(R)[:2], (rc, launched)
+    assert rec["stopped"].startswith(f"AAF after {bad}: the Glide logged") and why in rec["stopped"], rec["stopped"]
+    assert rec["cells"][1]["aaf"]["failures"] and not rec["cells"][1]["aaf"]["ok"]
+    assert shots == [] and rec.get("finished")                     # the finally still ran (the disarm)
+
+
+def test_a_cell_that_cannot_prove_its_close_fails_the_round_at_its_end(aaf_rnd, tmp_path):
+    """qx_smooth: one cell's log lost chip 3's close lines (a log cut short) - no register failure,
+    so the round goes on, but it may not end in exit 0: aaf_cells_failed names the cell"""
+    R = aaf_rnd
+    bad = _cells(R)[2]
+    rc, launched, _, _, rec = _aaf_round(R, tmp_path, {"*": Q4.Q4_SMOOTH_800x32,
+                                                       bad: Q4.drop_lines(Q4.Q4_SMOOTH_800x32, r"close: chip3 ")},
+                                         filt="qx_smooth")
+    assert launched == _cells(R) and rec["stopped"] is None, (launched, rec["stopped"])
+    assert rc == 8 and rec["aaf_cells_failed"] == [bad], (rc, rec.get("aaf_cells_failed"))
+    assert "close-time proof INCOMPLETE" in rec["cells"][2]["aaf"]["why"]
+
+
+def test_aaf_shots_are_judged_one_launch_at_a_time_and_stop_on_a_changed_board(aaf_rnd, tmp_path):
+    """--aaf-shots: one v56k_shots launch per game and resolution, each wrapped like a cell. The
+    review's round 6 case: the first capture (Quake III 640x480, in no cell) logs BOARD STATE
+    CHANGED - the round stops there: one capture launched, its log deleted before and read after"""
+    R = aaf_rnd
+    banner = Q4.Q4_SMOOTH_800x32.replace(
+        "open: ACTIVE ", "rollback: !!! BOARD STATE CHANGED - an unfiltered chip did not read back what it "
+        "held before the first write.\r\n2026-12-16 15:50:01.843 pid=1936 open: ACTIVE ", 1)
+    rc, launched, shots, events, rec = _aaf_round(
+        R, tmp_path, {"*": Q4.Q4_SMOOTH_800x32, "shot_quake3_640x480": banner}, filt="qx_smooth", aaf_shots=True)
+    assert launched == _cells(R), launched
+    assert rc == 8 and len(shots) == 1, (rc, shots)
+    assert "--games quake3 --res 640x480" in shots[0] and "--env FX_GLIDE_AA_FILTER=qx_smooth" in shots[0], shots
+    i = events.index("launch shot_quake3_640x480")
+    assert events[i - 1].startswith("delete ") and f"probe {R.AAF_LOG}" in events[i + 1:i + 3], events
+    assert rec["stopped"].startswith("AAF after shot_quake3_640x480: BOARD STATE CHANGED"), rec["stopped"]
+    assert rec["shots"]["aaf"][0]["shot"] == "shot_quake3_640x480" and rec["shots"]["aaf"][0]["aaf"]["board_changed"]
+
+
+def test_aaf_shots_clean_run_every_capture_once_each_judged(aaf_rnd, tmp_path):
+    R = aaf_rnd
+    rc, launched, shots, _, rec = _aaf_round(R, tmp_path, {"*": Q4.Q4_SHARP_800x32}, aaf_shots=True)
+    want = [f"shot_{g}_{r}" for r in R.DEFAULT_SHOTS["res"].split(",") for g in R.DEFAULT_SHOTS["games"].split(",")]
+    assert rc == 0 and [s["shot"] for s in rec["shots"]["aaf"]] == want, (rc, rec["shots"])
+    assert len(shots) == len(want) and all(s["aaf"]["ok"] and s["files"] for s in rec["shots"]["aaf"])
+    assert len(rec["shots"]["files"]) == len(want)
+
+
+def test_a_shot_with_a_picture_and_no_log_stops_the_round(aaf_rnd, tmp_path):
+    """a capture that produced its PNG while the AAF Glide wrote no log ran without the filter"""
+    R = aaf_rnd
+    rc, _, shots, _, rec = _aaf_round(R, tmp_path, {"*": Q4.Q4_SHARP_800x32, "shot_quake3_640x480": None},
+                                      aaf_shots=True)
+    assert rc == 8 and len(shots) == 1 and rec["stopped"].startswith("AAF after shot_quake3_640x480: NO C:"), \
+        (rc, rec["stopped"])

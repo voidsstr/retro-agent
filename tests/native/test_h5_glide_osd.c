@@ -499,8 +499,16 @@ TEST(frame_gate_order_and_the_colour_mask)
     const gosd_u32 all = GOSD_RM_RGB_WMASK | (1u << 20) | 2u;
     CHECK_EQ_I(gosd_frame(1, 1, 0, 0, 1, all), GOSD_FRAME_DRAW);
     CHECK_EQ_I(gosd_frame(0, 0, 1, 3, 1, 0), GOSD_FRAME_HIDDEN);       /* hidden wins */
-    CHECK_EQ_I(gosd_frame(1, 0, 1, 3, 1, 0), GOSD_FRAME_FRONT);
+    /* a texture-buffer frame is TEXBUF whatever toBackBuffer says: _grOsdSwap passes
+     * curBuffer == backBuffer, and tbext sets curBuffer = 0xffffffff (distate.c
+     * grRenderBuffer, gtex.c grTextureBuffer) - so (1, 0, 1, ...) is exactly the
+     * argument tuple of a tbext frame in a double-buffered session, which 60f2a0e
+     * counted as "front" (094g final review, 2026-12-16) */
+    CHECK_EQ_I(gosd_frame(1, 0, 1, 3, 1, 0), GOSD_FRAME_TEXBUF);
+    CHECK_EQ_I(gosd_frame(1, 0, 1, 0, 1, all), GOSD_FRAME_TEXBUF);
     CHECK_EQ_I(gosd_frame(1, 1, 1, 3, 1, 0), GOSD_FRAME_TEXBUF);
+    CHECK_EQ_I(gosd_frame(1, 0, 0, 0, 1, all), GOSD_FRAME_FRONT);      /* the plain front buffer */
+    CHECK_EQ_I(gosd_frame(1, 0, 0, 3, 1, 0), GOSD_FRAME_FRONT);        /* front before lfb/masked */
     CHECK_EQ_I(gosd_frame(1, 1, 0, 1, 1, 0), GOSD_FRAME_LFB);
     CHECK_EQ_I(gosd_frame(1, 1, 0, 0, 1, all & ~(1u << 18)), GOSD_FRAME_MASKED);
     CHECK_EQ_I(gosd_frame(1, 1, 0, 0, 1, (1u << 17) | (1u << 19)), GOSD_FRAME_MASKED);

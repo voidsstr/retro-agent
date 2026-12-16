@@ -215,11 +215,58 @@ TEST(the_small_switches_and_the_kill_switch)
    CHECK_EQ_U(h5AafTholdWord(48), 0x30UL | (0x30UL << 6) | (0x30UL << 12));
    CHECK_EQ_U(h5AafTholdWord(16), 0x10410UL);    /* vcr-kmd's slave value */
    CHECK_EQ_U(h5AafTholdWord(32), 0x20820UL);    /* Glide's master value */
-   /* Diag\AaFilter: only a PRESENT 0 kills */
+   /* Diag\AaFilter: absent (0) never kills, a DWORD (1) kills at 0 */
    CHECK_EQ_I(h5AafKilled(0, 0), 0);
    CHECK_EQ_I(h5AafKilled(1, 0), 1);
    CHECK_EQ_I(h5AafKilled(1, 1), 0);
    CHECK_EQ_I(h5AafKilled(0, 1), 0);
+}
+
+/* The kill switch FAILS CLOSED (094g final review, 2026-12-16). 1addbe8 counted the value
+ * only when the key opened and the query returned a 4-byte REG_DWORD; anything else - a
+ * REG_SZ "0" (`reg add ... /v AaFilter /d 0` without /t stores one), REG_BINARY, a QWORD, an
+ * open that failed with anything but not-found - read as ABSENT, the filter was ALLOWED, and
+ * the open line said "Diag\AaFilter=(absent)0" while the operator believed it killed.
+ * Win32 codes: 2/3 file/path not found, 5 access denied, 234 more data; types REG_SZ 1,
+ * REG_BINARY 3, REG_DWORD 4, REG_QWORD 11. tests/python/test_h5_glide_aafilter.py runs
+ * hwcaaf.c's own aafDiagAaFilter against a mock registry (and 1addbe8's, failing open). */
+TEST(the_kill_switch_fails_closed_on_a_value_it_cannot_read)
+{
+   char buf[200], small[12];
+   CHECK_EQ_I(H5AAF_DIAG_ABSENT, 0);              /* the old "present" 0/1 keep their meaning */
+   CHECK_EQ_I(H5AAF_DIAG_DWORD, 1);
+   CHECK_EQ_I(h5AafDiagState(2, 0, 0, 0), H5AAF_DIAG_ABSENT);        /* no Diag key: no vcr-kmd */
+   CHECK_EQ_I(h5AafDiagState(3, 0, 0, 0), H5AAF_DIAG_ABSENT);
+   CHECK_EQ_I(h5AafDiagState(0, 2, 0, 0), H5AAF_DIAG_ABSENT);        /* the key, no value */
+   CHECK_EQ_I(h5AafDiagState(0, 0, 4, 4), H5AAF_DIAG_DWORD);
+   CHECK_EQ_I(h5AafDiagState(0, 0, 1, 2), H5AAF_DIAG_UNREADABLE);    /* REG_SZ "0" */
+   CHECK_EQ_I(h5AafDiagState(0, 0, 3, 4), H5AAF_DIAG_UNREADABLE);    /* REG_BINARY 00 00 00 00 */
+   CHECK_EQ_I(h5AafDiagState(0, 234, 11, 8), H5AAF_DIAG_UNREADABLE); /* REG_QWORD 0 */
+   CHECK_EQ_I(h5AafDiagState(0, 0, 4, 2), H5AAF_DIAG_UNREADABLE);    /* a DWORD that is not 4 bytes */
+   CHECK_EQ_I(h5AafDiagState(0, 0, 5, 4), H5AAF_DIAG_UNREADABLE);    /* REG_DWORD_BIG_ENDIAN */
+   CHECK_EQ_I(h5AafDiagState(5, 0, 0, 0), H5AAF_DIAG_UNREADABLE);    /* the open: access denied */
+   CHECK_EQ_I(h5AafDiagState(0, 5, 4, 4), H5AAF_DIAG_UNREADABLE);    /* the query failed */
+   /* only absent, or a DWORD that is not 0, lets a filter run */
+   CHECK_EQ_I(h5AafKilled(H5AAF_DIAG_ABSENT, 0), 0);
+   CHECK_EQ_I(h5AafKilled(H5AAF_DIAG_ABSENT, 1), 0);
+   CHECK_EQ_I(h5AafKilled(H5AAF_DIAG_DWORD, 0), 1);
+   CHECK_EQ_I(h5AafKilled(H5AAF_DIAG_DWORD, 7), 0);
+   CHECK_EQ_I(h5AafKilled(H5AAF_DIAG_UNREADABLE, 0), 1);
+   CHECK_EQ_I(h5AafKilled(H5AAF_DIAG_UNREADABLE, 1), 1);
+   CHECK_EQ_I(h5AafKilled(H5AAF_DIAG_UNREADABLE, 0x30), 1);         /* "0" read into a DWORD */
+   /* the open line's "Diag\AaFilter=<field>": absent stays "(absent)0" (what every log so far
+    * reads), a DWORD its value, an unreadable value says so and what was found */
+   CHECK(strcmp(h5AafDiagShown(buf, sizeof buf, H5AAF_DIAG_ABSENT, 0, 0, 0, 2, 0), "(absent)0") == 0,
+         "absent");
+   CHECK(strcmp(h5AafDiagShown(buf, sizeof buf, H5AAF_DIAG_DWORD, 0, 4, 4, 0, 0), "0") == 0, "dword 0");
+   CHECK(strcmp(h5AafDiagShown(buf, sizeof buf, H5AAF_DIAG_DWORD, 7, 4, 4, 0, 0), "7") == 0, "dword 7");
+   h5AafDiagShown(buf, sizeof buf, H5AAF_DIAG_UNREADABLE, 0x30, 1, 2, 0, 0);
+   CHECK(strcmp(buf, "UNREADABLE (type 1, 2 bytes, open 0, query 0): read as 0, the kill switch") == 0,
+         "unreadable says what it found and what it does");
+   h5AafDiagShown(buf, sizeof buf, H5AAF_DIAG_UNREADABLE, 0, 0, 0, 5, 0);
+   CHECK(strstr(buf, "open 5, query 0") != NULL, "a failed open names its error");
+   CHECK(h5AafDiagShown(small, sizeof small, H5AAF_DIAG_UNREADABLE, 0, 1, 2, 0, 0) == small &&
+         strlen(small) == sizeof small - 1, "a short buffer is cut and terminated");
 }
 
 /* r08 7.1: Quincunx 1.1's two-chip tables (V5 5500, cfg 3, row 5) */
@@ -1280,6 +1327,7 @@ MUNIT_MAIN("h5 Glide AA resolve filters (Quincunx / Q4 / 8-rooks)", {
    RUN(the_filter_switch_reads_its_words_and_defaults_to_the_stock_merge);
    RUN(the_lod_switch_is_none_auto_or_a_clamped_negative_quarter);
    RUN(the_small_switches_and_the_kill_switch);
+   RUN(the_kill_switch_fails_closed_on_a_value_it_cannot_read);
    RUN(two_chips_cfg3_are_r08_section_7_1_exactly);
    RUN(four_chips_cfg7_are_r08_section_7_3_exactly);
    RUN(the_kernels_have_r08s_one_dimensional_taps);
