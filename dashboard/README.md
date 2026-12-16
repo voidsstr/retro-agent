@@ -445,6 +445,15 @@ The greeter is how you log in at the machine, so:
   both set `RefuseManualStart`, so neither can be restarted by hand either.
 - **What works:** `loginctl terminate-session <greeter-session-id>`. GDM notices
   seat0 has no greeter and builds a fresh one.
+- **Never touch the greeter while the RTX 5090 is off the bus.** That covers
+  `install.sh` too, because it restarts the greeter. Ending the greeter's session
+  switches its VT back to text mode, and the text console rides on the NVIDIA
+  card's framebuffer. `systemd-logind` then spins forever on the dead card,
+  holding the console lock. That happened on 2026-12-16: the journal died, no
+  system service could start, and this collector froze, all until a power cycle
+  (`docs/host-issues-log.md`, signature 2). Check first:
+  `od -An -tx1 -N4 /sys/bus/pci/devices/0000:01:00.0/config` must not read
+  `ff ff ff ff`.
 
 ## The monitor stays awake
 
