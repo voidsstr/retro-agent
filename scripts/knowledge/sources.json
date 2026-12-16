@@ -1,0 +1,239 @@
+{
+  "_about": "PUBLIC policy for the shared knowledge store (DESIGN.md §3.2). The private override (~/.config/retro-knowledge/config.json, untracked; canonical copy in the private host runbook repo) is deep-merged over this file and adds the operator's other repositories, mirrors and note directories. With no override only what is listed here is indexed. This file names no repository outside the public retro set (a test pins that).",
+  "version": 2,
+  "visibility": {
+    "web_chats": "all",
+    "default_public_repo": "all",
+    "default_override_repo": "admin"
+  },
+  "intervals": {
+    "spool_s": 2,
+    "status_s": 30,
+    "chat_backfill_s": 600,
+    "digest_s": 600,
+    "fleet_s": 1800,
+    "host_s": 1800,
+    "repos_s": 1800,
+    "mirrors_fetch_s": 86400,
+    "retention_s": 86400,
+    "backup_s": 86400,
+    "literals_vault_s": 21600
+  },
+  "chunk": {
+    "max_chars": 1000,
+    "heading_max": 160,
+    "tool_parts_max": 12,
+    "tool_result_chars": 600,
+    "tool_input_chars": 300,
+    "overlap_lines": 5,
+    "overlap_fraction": 0.15
+  },
+  "embed": {
+    "model": "BAAI/bge-small-en-v1.5",
+    "dim": 384,
+    "bulk_threads": 4,
+    "query_threads": 2,
+    "query_instruction": "Represent this sentence for searching relevant passages: ",
+    "query_chars": 2000,
+    "batch": 32,
+    "load_gate": 32,
+    "load_gate_sleep_s": 30,
+    "probe_min_cos": 0.999
+  },
+  "search": {
+    "max_terms": 24,
+    "fts_limit": 50,
+    "vec_limit": 50,
+    "rrf_k": 60,
+    "fts_deadline_ms": 400,
+    "query_chars": 2000,
+    "recency_boost": 0.05,
+    "recency_days": 30,
+    "tool_part_factor": 0.5,
+    "per_heading_cap": 2,
+    "per_chat_doc_cap": 1,
+    "chat_q_chars": 200,
+    "weights": {
+      "note-operator": 1.05,
+      "note-model": 1.0,
+      "note-user": 1.0,
+      "fleet": 1.05,
+      "fleetbook": 1.05,
+      "opnote": 1.05,
+      "chat": 1.0,
+      "host": 1.0,
+      "hostfile": 1.0,
+      "task": 0.9,
+      "digest": 0.95,
+      "repo-md": 1.0,
+      "repo-code": 0.95,
+      "repo-own": 0.9,
+      "mirror": 0.85,
+      "superseded": 0.5
+    },
+    "stopwords": ["a", "about", "above", "after", "again", "against", "all", "also", "am", "an", "and", "any", "are", "as", "at", "be", "because", "been", "before", "being", "below", "between", "both", "but", "by", "can", "could", "did", "do", "does", "doing", "done", "down", "during", "each", "else", "ever", "every", "few", "for", "from", "further", "get", "gets", "getting", "got", "had", "has", "have", "having", "he", "her", "here", "hers", "him", "his", "how", "i", "if", "in", "into", "is", "it", "its", "itself", "just", "let", "like", "me", "might", "more", "most", "much", "must", "my", "myself", "need", "no", "nor", "not", "now", "of", "off", "on", "once", "one", "only", "or", "other", "our", "ours", "out", "over", "own", "same", "she", "should", "so", "some", "such", "than", "that", "the", "their", "theirs", "them", "then", "there", "these", "they", "this", "those", "through", "to", "too", "under", "until", "up", "us", "very", "was", "way", "we", "were", "what", "when", "where", "which", "while", "who", "whom", "why", "will", "with", "would", "you", "your", "yours", "yourself", "can't", "don't", "doesn't", "didn't", "isn't", "it's", "i'm", "i've", "what's", "there's", "won't", "wouldn't"]
+  },
+  "inject": {
+    "min_cos": 0.68,
+    "min_prompt_chars": 15,
+    "min_content_terms": 3,
+    "fts_rank_max": 3,
+    "keyword_min_terms": 2,
+    "keyword_min_fraction": 0.6,
+    "hit_text_max": 700,
+    "fillers": ["ok", "okay", "yes", "yeah", "yep", "no", "sure", "thanks", "thank", "please", "go", "ahead", "continue", "again", "try", "retry", "now", "do", "it"],
+    "claude_exclude_refs": ["repo:retro-agent:CLAUDE.md"],
+    "purposes": {
+      "inject-claude": {"k": 8, "budget_chars": 1500},
+      "inject-local": {"k": 4, "budget_chars": 3000},
+      "inject-btw": {"k": 3, "budget_chars": 1200},
+      "tool": {"k": 6, "budget_chars": 6000}
+    }
+  },
+  "redact": {
+    "emails": true,
+    "min_literal_len": 12,
+    "literal_min_entropy": 3.0,
+    "entropy_min_len": 32,
+    "entropy_bits": 4.0,
+    "secrets_env_file": "~/.reusable-agents/secrets.env",
+    "secrets_env_bak_globs": ["~/.reusable-agents/secrets.env.bak*"],
+    "backends_file": "~/.config/retro-chat-brain/backends.json",
+    "vault": {"enabled": true, "prefix": "fleet-", "timeout_s": 600},
+    "keyvault_script": "~/development/retro-agent/scripts/fleet/keyvault.py",
+    "public_conventions": ["retro-agent-secret", "password", "retroadmin", "retro-vanilla", "retro-noblood"]
+  },
+  "digest": {
+    "enabled": true,
+    "backend": "spark-deepseek",
+    "min_turns": 2,
+    "idle_s": 1800,
+    "input_chars": 24000,
+    "connect_timeout_s": 5,
+    "timeout_s": 300,
+    "backoff_s": 3600,
+    "backoff_max_s": 86400
+  },
+  "retention": {
+    "spool_done_days": 14,
+    "spool_bad_days": 7,
+    "archive_days": 180,
+    "backups_keep": 7
+  },
+  "remember": {
+    "per_key_per_hour": 10,
+    "max_chars": 2000
+  },
+  "deletion_floor": 0.2,
+  "never_read": {
+    "globs": [".env", ".env.*", "*.env", "*.pem", "*.key", "*.pfx", "*.p12", "*.kdbx", "*.ppk", "*.jks", "*.keystore", "*.creds", "*.crt", "*.cer", "*.tfvars", "*.tfstate*", "*.sops.*", "id_rsa*", "id_ed25519*", "id_ecdsa*", "*credentials*", "secrets.*", "service-account*.json", "auth.json", "backends.json", ".npmrc", ".netrc", ".pgpass", ".htpasswd", ".git-credentials", "deploy.env", ".fleet-sudo", "*.key.*"],
+    "path_parts": ["/xp-activation/"],
+    "soft_words": ["secret", "token", "password", "passwd", "credential", "apikey", "api_key", "api-key"],
+    "soft_exts": [".json", ".yaml", ".yml", ".txt", ".ini", ".cfg", ".conf", ".toml", ".xml", ".dat", ""]
+  },
+  "generic_excludes": {
+    "vendor_dirs": ["node_modules", "vendor", "vendors", "third_party", "third-party", "thirdparty", "dist", ".next", "coverage", "__pycache__", "site-packages", "bower_components", ".venv", "venv", "target", ".terraform", ".yarn", ".nuxt", ".svelte-kit", ".turbo", ".pytest_cache", ".mypy_cache", "htmlcov", "playwright-report", "test-results", "build", "out", "obj", "Debug", "Release", "generated", ".git"],
+    "lockfiles": ["package-lock.json", "yarn.lock", "pnpm-lock.yaml", "poetry.lock", "Pipfile.lock", "Cargo.lock", "composer.lock", "Gemfile.lock", "go.sum", "uv.lock", "bun.lock", "npm-shrinkwrap.json"],
+    "minified_suffixes": [".min.js", ".min.css", ".js.map", ".css.map", ".map", ".bundle.js", ".chunk.js"],
+    "data_exts": [".csv", ".tsv", ".log", ".svg", ".har", ".ndjson", ".jsonl", ".dat", ".obj", ".mtl", ".ply", ".pdb", ".lst", ".cod", ".nms", ".hex", ".srec", ".out", ".snap", ".xml", ".sql", ".dump", ".bin", ".3df", ".bmp", ".png", ".jpg", ".gif", ".ico", ".pcx", ".tga", ".wav", ".mp3", ".zip", ".7z", ".xz", ".gz", ".exe", ".dll", ".sys", ".o", ".a", ".lib", ".pyc", ".pyz", ".doc", ".pdf"],
+    "max_bytes": 1048576,
+    "max_json_bytes": 204800,
+    "binary_probe_bytes": 8000
+  },
+  "sources": {
+    "chat": {
+      "project_slug": "-home-voidsstr-development-retro-agent",
+      "transcript_globs": [
+        "~/.claude/projects/-home-voidsstr-development-retro-agent/*.jsonl",
+        "~/.reusable-agents/claude-pool/profile-*/.claude/projects/-home-voidsstr-development-retro-agent/*.jsonl"
+      ],
+      "brain_markers": ["with you from a retro PC", "answering an ADMIN"],
+      "web_marker": "answering an ADMIN",
+      "cli_classify_max_bytes": 65536,
+      "marker_scan_bytes": 2097152,
+      "archive_drop_types": ["prompt_snapshot", "session_context", "credential_org", "api_request_shape", "api-request-shape"],
+      "archive_drop_substrings": ["\"userEmail\""],
+      "sessions_file": "~/.retro-fleet/brain-sessions.json",
+      "history_dir": "~/.retro-fleet/chat/history",
+      "local_store_dirs": ["~/.retro-fleet/brain-ollama", "~/.retro-fleet/brain-web", "~/.retro-fleet/brain-handover"],
+      "interrupted_dir": "~/.retro-fleet/chat/interrupted",
+      "journal_unit": "retro-chat-brain",
+      "attribution_window_s": 600
+    },
+    "fleet": {
+      "fleetbook_db": "~/.retro-fleet/fleetbook.db",
+      "share_root": "/mnt/retro-share",
+      "share_sentinel_paths": ["/mnt/retro-share/Files/Games-Library/_priority.txt", "/mnt/retro-share/Utility/Retro Automation/fleet-inventory"],
+      "share_timeout_s": 20,
+      "inventory_dir": "/mnt/retro-share/Utility/Retro Automation/fleet-inventory",
+      "library_dir": "/mnt/retro-share/Files/Games-Library",
+      "library_patch_files": ["README.txt", "PER-BOX-VALUES.txt"],
+      "roster_file": "~/development/retro-agent/scripts/fleet/fleet-roster.txt",
+      "tasks_dir": "~/.retro-fleet/chat-tasks",
+      "host_duties_script": "~/development/retro-agent/scripts/fleet/host-duties.py",
+      "host_duties_timeout_s": 240,
+      "backends_file": "~/.config/retro-chat-brain/backends.json",
+      "vm_addresses": ["10.0.2.15"],
+      "primer_max_chars": 3500,
+      "primer_max_age_days": 60
+    },
+    "opnotes": [
+      {"name": "retro-agent", "dir": "~/.claude/projects/-home-voidsstr-development-retro-agent/memory", "visibility": "all", "deny": ["MEMORY"]}
+    ],
+    "hostfiles": [
+      {"name": "retro-vm", "dir": "~/retro-vm", "depth": 2, "ext": [".sh", ".py", ".md"], "visibility": "all"}
+    ],
+    "repos": [
+      {
+        "name": "retro-agent",
+        "path": "~/development/retro-agent",
+        "refs": ["origin/master", "HEAD"],
+        "class": "retro",
+        "visibility": "all",
+        "exclude": ["**/evidence*/**", "docs/fleet-inventory.md", "docs/fleet-inventory-history/**", "docs/staged-library.md"],
+        "exclude_except": ["**/evidence*/**/*.md"]
+      },
+      {
+        "name": "retro-3dfx",
+        "path": "~/development/retro-3dfx",
+        "refs": ["origin/master", "HEAD"],
+        "class": "retro",
+        "visibility": "all",
+        "exclude": ["3dfx Driver Code/**"],
+        "exclude_except": [
+          "3dfx Driver Code/H5/W2K/Src/Video/Displays/H5/**",
+          "3dfx Driver Code/H5/W2K/Src/Video/Miniport/H5/**",
+          "3dfx Driver Code/H5/GLIDE3/**",
+          "3dfx Driver Code/H5/GLIDE/**",
+          "3dfx Driver Code/H5/MINIHWC/**",
+          "3dfx Driver Code/SWLIBS/OPENGL/GLIDE3X/**"
+        ]
+      },
+      {
+        "name": "retro3dfx-gl",
+        "path": "~/development/retro-agent/voodoo-cleanroom/build/retro3dfx-gl",
+        "refs": ["origin/master", "HEAD"],
+        "class": "retro",
+        "visibility": "all",
+        "include": ["src/mesa/drivers/glide/**"],
+        "include_changed_since": "fd191eb"
+      },
+      {
+        "name": "retro3dfx-glide",
+        "path": "~/development/retro-agent/voodoo-cleanroom/build/retro3dfx-glide",
+        "refs": ["origin/glide-devel-sezero", "HEAD"],
+        "class": "retro",
+        "visibility": "all",
+        "include": ["glide3x/h5/**"],
+        "include_changed_since": "ee38094"
+      },
+      {
+        "name": "omen-fan-control",
+        "path": "~/development/omen-fan-control",
+        "refs": ["origin/main", "HEAD"],
+        "class": "retro",
+        "visibility": "all"
+      }
+    ]
+  }
+}

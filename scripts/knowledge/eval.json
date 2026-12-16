@@ -1,0 +1,717 @@
+{
+ "_about": "PUBLIC retrieval eval for the shared knowledge store (DESIGN.md \u00a712.9). A hit is relevant when its doc ref equals 'ref' (or starts with 'ref_prefix') and 'contains' (optional) occurs in that chunk's heading + text, compared case-insensitively with whitespace collapsed. 'answerable' and 'identifier' cases measure recall@5/@10; 'no_answer' cases are prompts the injection gate must leave alone (they calibrate inject.min_cos). Cross-chat and private-repository cases live in the private eval named by the override's eval.private_path.",
+ "cases": [
+  {
+   "q": "why does .243 hang at a blinking cursor after a power loss",
+   "kind": "answerable",
+   "relevant": [
+    {
+     "ref": "repo:retro-agent:CLAUDE.md",
+     "contains": "blinking cursor"
+    },
+    {
+     "ref_prefix": "repo:retro-agent:scripts/fleet/win9x/",
+     "contains": "cmosmbr"
+    }
+   ]
+  },
+  {
+   "q": "how do I restart the agent on a windows 98 box without walking over to it",
+   "kind": "answerable",
+   "relevant": [
+    {
+     "ref": "repo:retro-agent:CLAUDE.md",
+     "contains": "writes and spawns a detached relaunch"
+    }
+   ]
+  },
+  {
+   "q": "which machine has the voodoo 2 card now",
+   "kind": "answerable",
+   "relevant": [
+    {
+     "ref": "repo:retro-agent:CLAUDE.md",
+     "contains": "Voodoo 2 moved from"
+    },
+    {
+     "ref_prefix": "inventory:",
+     "contains": "121a"
+    }
+   ]
+  },
+  {
+   "q": "halo says your cd key is invalid when a second pc joins the game",
+   "kind": "answerable",
+   "relevant": [
+    {
+     "ref": "repo:retro-agent:CLAUDE.md",
+     "contains": "ONE SIMULTANEOUS PLAYER PER CD KEY"
+    },
+    {
+     "ref_prefix": "repo:retro-agent:scripts/halo/"
+    }
+   ]
+  },
+  {
+   "q": "files written to the nas share through gvfs go missing",
+   "kind": "answerable",
+   "relevant": [
+    {
+     "ref": "repo:retro-agent:CLAUDE.md",
+     "contains": "gvfs silently drops writes"
+    },
+    {
+     "ref": "repo:retro-agent:scripts/fleet/libwrite.py"
+    }
+   ]
+  },
+  {
+   "q": "safe way to reboot a fleet box without it reimaging itself from pxe",
+   "kind": "answerable",
+   "relevant": [
+    {
+     "ref": "repo:retro-agent:CLAUDE.md",
+     "contains": "never issue a bare"
+    },
+    {
+     "ref": "repo:retro-agent:scripts/fleet/safe-reboot.py"
+    }
+   ]
+  },
+  {
+   "q": "how long can one chat prompt run before the brain stops it",
+   "kind": "answerable",
+   "relevant": [
+    {
+     "ref": "repo:retro-agent:scripts/README-chat-brain.md",
+     "contains": "RETRO_BRAIN_PROMPT_TIMEOUT"
+    },
+    {
+     "ref": "repo:retro-agent:scripts/retro_chat_brain.py",
+     "contains": "PROMPT_TIMEOUT_S"
+    }
+   ]
+  },
+  {
+   "q": "system shock 2 runs on glide instead of direct3d on the voodoo 5 6000",
+   "kind": "answerable",
+   "relevant": [
+    {
+     "ref": "repo:retro-agent:CLAUDE.md",
+     "contains": "System Shock 2 runs on Glide"
+    },
+    {
+     "ref_prefix": "repo:retro-agent:voodoo-cleanroom/ddglide/"
+    }
+   ]
+  },
+  {
+   "q": "gamesync left an old file behind after the library stopped shipping it",
+   "kind": "answerable",
+   "relevant": [
+    {
+     "ref": "repo:retro-agent:CLAUDE.md",
+     "contains": "it never DELETES"
+    }
+   ]
+  },
+  {
+   "q": "checklist for staging a new game title in the library",
+   "kind": "answerable",
+   "relevant": [
+    {
+     "ref": "repo:retro-agent:CLAUDE.md",
+     "contains": "Adding a NEW Staged Title"
+    },
+    {
+     "ref": "repo:retro-agent:scripts/fleet/stage-new-title.py"
+    }
+   ]
+  },
+  {
+   "q": "the rtx 5090 fell off the pci bus with xid 79",
+   "kind": "answerable",
+   "relevant": [
+    {
+     "ref": "repo:retro-agent:docs/host-issues-log.md",
+     "contains": "Xid 79"
+    }
+   ]
+  },
+  {
+   "q": "play descent over ipx from real dos on the win98 pentium against the dosbox hosts",
+   "kind": "answerable",
+   "relevant": [
+    {
+     "ref": "repo:retro-agent:CLAUDE.md",
+     "contains": "DALI"
+    },
+    {
+     "ref": "repo:retro-agent:scripts/dosgames/stage_dali_lan.py"
+    }
+   ]
+  },
+  {
+   "q": "capture the colours the crt really gets from the voodoo 5 6000",
+   "kind": "answerable",
+   "relevant": [
+    {
+     "ref": "repo:retro-agent:CLAUDE.md",
+     "contains": "fbshot --clut"
+    },
+    {
+     "ref_prefix": "repo:retro-agent:voodoo-cleanroom/vcr-kmd/",
+     "contains": "clut"
+    }
+   ]
+  },
+  {
+   "q": "install the ipx/spx protocol on windows 98 through the agent",
+   "kind": "answerable",
+   "relevant": [
+    {
+     "ref": "repo:retro-agent:CLAUDE.md",
+     "contains": "IPX/SPX is installed by the agent"
+    },
+    {
+     "ref": "repo:retro-agent:agent/shared/ipxplan.h"
+    }
+   ]
+  },
+  {
+   "q": "registry values for windows xp auto login on the fleet boxes",
+   "kind": "answerable",
+   "relevant": [
+    {
+     "ref": "repo:retro-agent:CLAUDE.md",
+     "contains": "ForceAutoLogon"
+    },
+    {
+     "ref": "repo:retro-agent:docs/fleet-auto-login.md",
+     "contains": "AutoAdminLogon"
+    }
+   ]
+  },
+  {
+   "q": "how do I read the safedisc version out of a game exe",
+   "kind": "answerable",
+   "relevant": [
+    {
+     "ref": "repo:retro-agent:CLAUDE.md",
+     "contains": "marker + 0x20"
+    },
+    {
+     "ref": "repo:retro-agent:scripts/fleet/discprotect.py"
+    }
+   ]
+  },
+  {
+   "q": "unreal tournament 2004 ignores the keyboard and mouse after deploy",
+   "kind": "answerable",
+   "relevant": [
+    {
+     "ref": "repo:retro-agent:CLAUDE.md",
+     "contains": "User.ini"
+    },
+    {
+     "ref": "repo:retro-agent:scripts/fleet/stage-fleetres.py",
+     "contains": "ue_userini_seed"
+    }
+   ]
+  },
+  {
+   "q": "what does gameres verify report for a title",
+   "kind": "answerable",
+   "relevant": [
+    {
+     "ref": "repo:retro-agent:CLAUDE.md",
+     "contains": "GAMERES VERIFY"
+    },
+    {
+     "ref": "repo:retro-agent:agent/src/gameres.c"
+    }
+   ]
+  },
+  {
+   "q": "the monitor turns off after 20 minutes on a fleet box",
+   "kind": "answerable",
+   "relevant": [
+    {
+     "ref": "repo:retro-agent:CLAUDE.md",
+     "contains": "the monitor never sleeps"
+    },
+    {
+     "ref": "repo:retro-agent:agent/src/monpower.c"
+    }
+   ]
+  },
+  {
+   "q": "which staged games mount a disc image when they launch",
+   "kind": "answerable",
+   "relevant": [
+    {
+     "ref": "repo:retro-agent:CLAUDE.md",
+     "contains": "mount a disc image at launch"
+    },
+    {
+     "ref_prefix": "repo:retro-agent:provisioning/discmount/"
+    }
+   ]
+  },
+  {
+   "q": "counter-strike shortcut shows the half-life lambda icon",
+   "kind": "answerable",
+   "relevant": [
+    {
+     "ref": "repo:retro-agent:CLAUDE.md",
+     "contains": "Half-Life lambda"
+    }
+   ]
+  },
+  {
+   "q": "the agent died after reading agent.log with exec type on win98",
+   "kind": "answerable",
+   "relevant": [
+    {
+     "ref": "repo:retro-agent:CLAUDE.md",
+     "contains": "killed the Win98 agent"
+    }
+   ]
+  },
+  {
+   "q": "voodoo 3 stays at 640x480 16 colours after the driver install on win98",
+   "kind": "answerable",
+   "relevant": [
+    {
+     "ref": "repo:retro-agent:CLAUDE.md",
+     "contains": "640x480 4-bit VGA"
+    }
+   ]
+  },
+  {
+   "q": "how does the dos game menu pick the real dos executable of a staged title",
+   "kind": "answerable",
+   "relevant": [
+    {
+     "ref": "repo:retro-agent:CLAUDE.md",
+     "contains": "DOSGAME.TXT"
+    },
+    {
+     "ref": "repo:retro-agent:scripts/fleet/stage-dosnative.py"
+    }
+   ]
+  },
+  {
+   "q": "the agent cannot type a cd key into a quake 3 engine menu in fullscreen",
+   "kind": "answerable",
+   "relevant": [
+    {
+     "ref": "repo:retro-agent:CLAUDE.md",
+     "contains": "SYNTHETIC KEYBOARD INPUT DOES NOT REACH"
+    }
+   ]
+  },
+  {
+   "q": "new agent build will not start on windows 98 at all no log",
+   "kind": "answerable",
+   "relevant": [
+    {
+     "ref": "repo:retro-agent:CLAUDE.md",
+     "contains": "KILLS THE EXE AT LOAD"
+    },
+    {
+     "ref": "repo:retro-agent:agent/src/ntdyn.c"
+    }
+   ]
+  },
+  {
+   "q": "give a shared windows 10 pc the games without the fleet theme",
+   "kind": "answerable",
+   "relevant": [
+    {
+     "ref": "repo:retro-agent:CLAUDE.md",
+     "contains": "ModernGamesOnly"
+    }
+   ]
+  },
+  {
+   "q": "how do I tell our mesafx icd from the vintage sgl icd",
+   "kind": "answerable",
+   "relevant": [
+    {
+     "ref": "repo:retro-agent:CLAUDE.md",
+     "contains": "Telling the two OpenGL ICDs apart"
+    }
+   ]
+  },
+  {
+   "q": "gamesync refuses with not syncing when the games drive is missing",
+   "kind": "answerable",
+   "relevant": [
+    {
+     "ref": "repo:retro-agent:CLAUDE.md",
+     "contains": "NOT SYNCING"
+    }
+   ]
+  },
+  {
+   "q": "activate a windows xp box that is still logged in without a keyboard",
+   "kind": "answerable",
+   "relevant": [
+    {
+     "ref": "repo:retro-agent:CLAUDE.md",
+     "contains": "ActivateOffline"
+    }
+   ]
+  },
+  {
+   "q": "after a host reboot how do I check every host service came back",
+   "kind": "answerable",
+   "relevant": [
+    {
+     "ref": "repo:retro-agent:CLAUDE.md",
+     "contains": "host-duties.py"
+    },
+    {
+     "ref": "repo:retro-agent:scripts/fleet/host-duties.py"
+    }
+   ]
+  },
+  {
+   "q": "what is the vcrmp miniport and how is it deployed",
+   "kind": "answerable",
+   "relevant": [
+    {
+     "ref_prefix": "repo:retro-agent:voodoo-cleanroom/vcr-kmd/",
+     "contains": "vcrmp"
+    }
+   ]
+  },
+  {
+   "q": "where is the voodoo 5 6000 benchmark plan status table",
+   "kind": "answerable",
+   "relevant": [
+    {
+     "ref": "repo:retro-agent:docs/v56k-benchmark-plan.md"
+    }
+   ]
+  },
+  {
+   "q": "set the host's case fans to max",
+   "kind": "answerable",
+   "relevant": [
+    {
+     "ref_prefix": "repo:omen-fan-control:"
+    },
+    {
+     "ref": "repo:retro-agent:scripts/retro_brain_omen.py"
+    },
+    {
+     "ref_prefix": "repo:retro-agent:scripts/omen/"
+    }
+   ]
+  },
+  {
+   "q": "which model does the spark server run for the chat brain",
+   "kind": "answerable",
+   "relevant": [
+    {
+     "ref": "repo:retro-agent:scripts/README-chat-brain.md",
+     "contains": "SPARK"
+    },
+    {
+     "ref": "opnote:retro-agent:spark-model-server"
+    },
+    {
+     "ref": "host:backends"
+    }
+   ]
+  },
+  {
+   "q": "LVS_AUTOARRANGE",
+   "kind": "identifier",
+   "relevant": [
+    {
+     "ref": "repo:retro-agent:CLAUDE.md",
+     "contains": "LVS_AUTOARRANGE"
+    },
+    {
+     "ref_prefix": "repo:retro-agent:agent/",
+     "contains": "LVS_AUTOARRANGE"
+    }
+   ]
+  },
+  {
+   "q": "ds_run_may_sweep",
+   "kind": "identifier",
+   "relevant": [
+    {
+     "ref": "repo:retro-agent:CLAUDE.md",
+     "contains": "ds_run_may_sweep"
+    },
+    {
+     "ref": "repo:retro-agent:agent/shared/deskset.h",
+     "contains": "ds_run_may_sweep"
+    }
+   ]
+  },
+  {
+   "q": "GR_OP_VARIANT",
+   "kind": "identifier",
+   "relevant": [
+    {
+     "ref": "repo:retro-agent:CLAUDE.md",
+     "contains": "GR_OP_VARIANT"
+    },
+    {
+     "ref": "repo:retro-agent:agent/shared/gameres.h",
+     "contains": "GR_OP_VARIANT"
+    }
+   ]
+  },
+  {
+   "q": "CmosIde2Type",
+   "kind": "identifier",
+   "relevant": [
+    {
+     "ref": "repo:retro-agent:CLAUDE.md",
+     "contains": "CmosIde2Type"
+    },
+    {
+     "ref_prefix": "repo:retro-agent:agent/",
+     "contains": "CmosIde2Type"
+    }
+   ]
+  },
+  {
+   "q": "IpxSetup9xTemplateOk",
+   "kind": "identifier",
+   "relevant": [
+    {
+     "ref": "repo:retro-agent:CLAUDE.md",
+     "contains": "IpxSetup9xTemplateOk"
+    },
+    {
+     "ref_prefix": "repo:retro-agent:agent/",
+     "contains": "IpxSetup9xTemplateOk"
+    }
+   ]
+  },
+  {
+   "q": "gr_turok2_sel",
+   "kind": "identifier",
+   "relevant": [
+    {
+     "ref": "repo:retro-agent:CLAUDE.md",
+     "contains": "gr_turok2_sel"
+    },
+    {
+     "ref": "repo:retro-agent:agent/shared/gameres.h",
+     "contains": "gr_turok2_sel"
+    }
+   ]
+  },
+  {
+   "q": "PciRescueBoot",
+   "kind": "identifier",
+   "relevant": [
+    {
+     "ref": "repo:retro-agent:CLAUDE.md",
+     "contains": "PciRescueBoot"
+    },
+    {
+     "ref_prefix": "repo:retro-agent:agent/",
+     "contains": "PciRescueBoot"
+    }
+   ]
+  },
+  {
+   "q": "vcr_pace.h",
+   "kind": "identifier",
+   "relevant": [
+    {
+     "ref": "repo:retro-agent:CLAUDE.md",
+     "contains": "vcr_pace.h"
+    },
+    {
+     "ref": "repo:retro-agent:voodoo-cleanroom/vcr-kmd/tools/vcr_pace.h"
+    }
+   ]
+  },
+  {
+   "q": "FR_Q2WIDE",
+   "kind": "identifier",
+   "relevant": [
+    {
+     "ref": "repo:retro-agent:CLAUDE.md",
+     "contains": "FR_Q2WIDE"
+    },
+    {
+     "ref_prefix": "repo:retro-agent:",
+     "contains": "FR_Q2WIDE"
+    }
+   ]
+  },
+  {
+   "q": "0x7051 auto arrange",
+   "kind": "identifier",
+   "relevant": [
+    {
+     "ref": "repo:retro-agent:CLAUDE.md",
+     "contains": "0x7051"
+    },
+    {
+     "ref": "repo:retro-agent:agent/shared/deskview.h"
+    }
+   ]
+  },
+  {
+   "q": "drvmatch_keeps_tree",
+   "kind": "identifier",
+   "relevant": [
+    {
+     "ref": "repo:retro-agent:CLAUDE.md",
+     "contains": "drvmatch_keeps_tree"
+    },
+    {
+     "ref": "repo:retro-agent:agent/shared/drvmatch.h",
+     "contains": "drvmatch_keeps_tree"
+    }
+   ]
+  },
+  {
+   "q": "MonitorNeverSleep",
+   "kind": "identifier",
+   "relevant": [
+    {
+     "ref": "repo:retro-agent:CLAUDE.md",
+     "contains": "MonitorNeverSleep"
+    },
+    {
+     "ref_prefix": "repo:retro-agent:agent/",
+     "contains": "MonitorNeverSleep"
+    }
+   ]
+  },
+  {
+   "q": "RETRO_BRAIN_PROMPT_TIMEOUT",
+   "kind": "identifier",
+   "relevant": [
+    {
+     "ref_prefix": "repo:retro-agent:scripts/",
+     "contains": "RETRO_BRAIN_PROMPT_TIMEOUT"
+    }
+   ]
+  },
+  {
+   "q": "yes",
+   "kind": "no_answer",
+   "relevant": []
+  },
+  {
+   "q": "ok do it",
+   "kind": "no_answer",
+   "relevant": []
+  },
+  {
+   "q": "continue",
+   "kind": "no_answer",
+   "relevant": []
+  },
+  {
+   "q": "go ahead",
+   "kind": "no_answer",
+   "relevant": []
+  },
+  {
+   "q": "try again",
+   "kind": "no_answer",
+   "relevant": []
+  },
+  {
+   "q": "thanks!",
+   "kind": "no_answer",
+   "relevant": []
+  },
+  {
+   "q": "sure, please continue",
+   "kind": "no_answer",
+   "relevant": []
+  },
+  {
+   "q": "ok thanks",
+   "kind": "no_answer",
+   "relevant": []
+  },
+  {
+   "q": "do it now",
+   "kind": "no_answer",
+   "relevant": []
+  },
+  {
+   "q": "hello",
+   "kind": "no_answer",
+   "relevant": []
+  },
+  {
+   "q": "how are you today",
+   "kind": "no_answer",
+   "relevant": []
+  },
+  {
+   "q": "lol nice",
+   "kind": "no_answer",
+   "relevant": []
+  },
+  {
+   "q": "what is the weather in paris tomorrow",
+   "kind": "no_answer",
+   "relevant": []
+  },
+  {
+   "q": "write me a poem about pancakes",
+   "kind": "no_answer",
+   "relevant": []
+  },
+  {
+   "q": "who won the 1986 world series",
+   "kind": "no_answer",
+   "relevant": []
+  },
+  {
+   "q": "what is the capital of australia",
+   "kind": "no_answer",
+   "relevant": []
+  },
+  {
+   "q": "recommend a good pizza place near me",
+   "kind": "no_answer",
+   "relevant": []
+  },
+  {
+   "q": "what time is it in tokyo right now",
+   "kind": "no_answer",
+   "relevant": []
+  },
+  {
+   "q": "translate good morning into french",
+   "kind": "no_answer",
+   "relevant": []
+  },
+  {
+   "q": "tell me a joke about cats",
+   "kind": "no_answer",
+   "relevant": []
+  },
+  {
+   "q": "how many ounces are in a cup",
+   "kind": "no_answer",
+   "relevant": []
+  },
+  {
+   "q": "what's a good name for a goldfish",
+   "kind": "no_answer",
+   "relevant": []
+  }
+ ]
+}
