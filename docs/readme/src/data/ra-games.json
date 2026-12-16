@@ -1,0 +1,534 @@
+{
+ "figure": "ra-games",
+ "about": "The facts the staged-game pipeline figure (diagrams/ra_games.py) draws. Every row names the file in this repository, the line and the verbatim quote it came from; 'value' is the exact text the figure prints and must occur in the quote. The module refuses a row whose quote is gone from its file, a value outside its quote, and a row nothing in the figure cites.",
+ "checked": "2026-12-16, every quote by build.verify_quote at the recorded line",
+ "rows": [
+  {
+   "id": "vm-rule",
+   "claim": "Every new title is installed in a build VM, its installed tree captured there, staged to the library and pushed to the boxes by GAMESYNC.",
+   "file": "CLAUDE.md",
+   "line": 1320,
+   "quote": "every new title is installed in the build VM, its installed tree captured from there, staged to the library, and pushed to the machines by GAMESYNC"
+  },
+  {
+   "id": "vm-xp-disk",
+   "claim": "The XP build VM runs from the disk image xp3.qcow2.",
+   "value": "xp3.qcow2",
+   "file": "CLAUDE.md",
+   "line": 1329,
+   "quote": "Disk **`xp3.qcow2`**, plus `d2disk.img` as a second IDE disk"
+  },
+  {
+   "id": "vm-xp-qemu",
+   "claim": "The XP build VM is a QEMU guest.",
+   "value": "QEMU",
+   "file": "CLAUDE.md",
+   "line": 1350,
+   "quote": "VNC on `:5`; QEMU monitor at"
+  },
+  {
+   "id": "vm-xp-agent",
+   "claim": "The retro agent runs inside the XP build VM.",
+   "file": "CLAUDE.md",
+   "line": 1343,
+   "quote": "**The same retro agent runs INSIDE the guest**"
+  },
+  {
+   "id": "vm-98",
+   "claim": "The Windows 98 SE build VM is an 86Box machine.",
+   "value": "86Box",
+   "file": "scripts/vm/win98/README.md",
+   "line": 1,
+   "quote": "# Windows 98 SE build VM (86Box)"
+  },
+  {
+   "id": "vm-98-shape",
+   "claim": "The Win98 build VM is shaped like the fleet Pentium 166 box: Pentium 166, Voodoo 2.",
+   "value": "Pentium 166",
+   "file": "scripts/vm/win98/README.md",
+   "line": 5,
+   "quote": "Pentium 166 (P54C), 64 MB, Cirrus Logic GD5436, **Voodoo 2** (4+4 MB)"
+  },
+  {
+   "id": "vm-98-agent",
+   "claim": "The retro agent runs inside the Win98 build VM.",
+   "file": "scripts/vm/win98/README.md",
+   "line": 6,
+   "quote": "The retro agent runs inside"
+  },
+  {
+   "id": "vm-why",
+   "claim": "A tree captured from a real machine carries that machine's fingerprints.",
+   "file": "CLAUDE.md",
+   "line": 1379,
+   "quote": "**A tree captured from a real machine carries that machine's fingerprints.**"
+  },
+  {
+   "id": "vm-permanent",
+   "claim": "A messy or failed install costs nothing in a VM and is permanent on a fleet box.",
+   "file": "CLAUDE.md",
+   "line": 1385,
+   "quote": "**A messy or failed install costs nothing in a VM** and is permanent on a fleet box."
+  },
+  {
+   "id": "stage-whole",
+   "claim": "stage-new-title.py publishes a captured tree as a new library title, whole.",
+   "file": "scripts/fleet/stage-new-title.py",
+   "line": 2,
+   "quote": "publish a captured tree as a NEW library title, whole."
+  },
+  {
+   "id": "stage-rename",
+   "claim": "One server-side rename makes the title appear complete.",
+   "file": "scripts/fleet/stage-new-title.py",
+   "line": 24,
+   "quote": "ONE server-side rename to Files/Games-Library/<Title> - the moment the title appears it is complete"
+  },
+  {
+   "id": "library-nas",
+   "claim": "The game library lives on the NAS.",
+   "file": "scripts/models/hfmirror.py",
+   "line": 26,
+   "quote": "THE NAS IS SHARED WITH THE GAME LIBRARY AND THE BACKUPS"
+  },
+  {
+   "id": "title-tree",
+   "claim": "A staged title is the installed tree, not the installer.",
+   "file": "CLAUDE.md",
+   "line": 1484,
+   "quote": "1. **The installed tree**, not the installer"
+  },
+  {
+   "id": "title-launch",
+   "claim": "launch.txt: one line per shortcut.",
+   "file": "CLAUDE.md",
+   "line": 1485,
+   "quote": "2. **`launch.txt`**, one line per shortcut:"
+  },
+  {
+   "id": "title-icon",
+   "claim": "The icon ships inside the tree.",
+   "file": "CLAUDE.md",
+   "line": 1541,
+   "quote": "3. **THE ICON, and ship it INSIDE THE TREE.**"
+  },
+  {
+   "id": "title-reg",
+   "claim": "install.reg carries every registry key the game needs.",
+   "file": "CLAUDE.md",
+   "line": 1560,
+   "quote": "4. **`install.reg`** for every registry key the game needs"
+  },
+  {
+   "id": "title-fullscreen",
+   "claim": "Fullscreen is set in the tree.",
+   "file": "CLAUDE.md",
+   "line": 1571,
+   "quote": "5. **Fullscreen**, set in the tree"
+  },
+  {
+   "id": "title-requires",
+   "claim": "requires.json: one requirement file per title.",
+   "file": "scripts/gamegate/SCHEMA.md",
+   "line": 3,
+   "quote": "One file per title, at `Games-Library/<Title>/requires.json`."
+  },
+  {
+   "id": "title-fleetres",
+   "claim": "FLEETRES, run by the title's launcher, reads this box's panel and writes the game's config before it starts.",
+   "file": "provisioning/fleetres/README-FLEETRES.md",
+   "line": 9,
+   "quote": "which reads *this* box's panel and writes the game's own config before the game starts."
+  },
+  {
+   "id": "validator-question",
+   "claim": "The validator answers: would this library deploy cleanly to a brand-new machine right now?",
+   "file": "scripts/validate-staged-library.py",
+   "line": 13,
+   "quote": "would this library deploy cleanly to a brand-new machine right now?"
+  },
+  {
+   "id": "validator-exit",
+   "claim": "Its exit status is 0 only when every title passes.",
+   "value": "0",
+   "file": "scripts/validate-staged-library.py",
+   "line": 23,
+   "quote": "Exit status is 0 only when every title passes."
+  },
+  {
+   "id": "autodeploy-what",
+   "claim": "retro-autodeploy carries every library change to each box as it comes online.",
+   "file": "scripts/fleet/autodeploy.py",
+   "line": 2,
+   "quote": "Carry every library change to each box as it comes online."
+  },
+  {
+   "id": "autodeploy-titles",
+   "claim": "It acts when the library's title set changed since the box last synced.",
+   "file": "scripts/fleet/autodeploy.py",
+   "line": 26,
+   "quote": "the library's TITLE SET has changed since that box was last synced, or"
+  },
+  {
+   "id": "autodeploy-gen",
+   "claim": "It acts when the library's deploy generation differs.",
+   "file": "scripts/fleet/autodeploy.py",
+   "line": 27,
+   "quote": "the library's DEPLOY GENERATION differs from the one the box last took,"
+  },
+  {
+   "id": "autodeploy-cmd",
+   "claim": "It issues GAMESYNC RESET + GAMESYNC START.",
+   "file": "scripts/fleet/autodeploy.py",
+   "line": 29,
+   "quote": "issues `GAMESYNC RESET` + `GAMESYNC START` and waits for the run to finish."
+  },
+  {
+   "id": "autodeploy-boxes",
+   "claim": "It finds every box that answers the protocol.",
+   "file": "scripts/fleet/autodeploy.py",
+   "line": 24,
+   "quote": "Finds every box answering the protocol, and when EITHER"
+  },
+  {
+   "id": "autodeploy-idle",
+   "claim": "Without it a provisioned box idles: a title staged today never reaches a box provisioned yesterday.",
+   "file": "scripts/fleet/autodeploy.py",
+   "line": 15,
+   "quote": "`gamesync.done` exists the thread idles FOREVER, so **a title staged today never reaches a box that was provisioned yesterday.**"
+  },
+  {
+   "id": "hwprofile",
+   "claim": "HWPROFILE reports CPUID, real clock, real RAM, the active display adapter, OS, DirectX and a reboot-stable profile_hash.",
+   "file": "scripts/gamegate/README.md",
+   "line": 15,
+   "quote": "`HWPROFILE` — CPUID, real clock, real RAM, the **active** display adapter, OS, DirectX, disc-mounter capability, and a reboot-stable `profile_hash`"
+  },
+  {
+   "id": "profile-agent",
+   "claim": "The agent collects HWPROFILE and carries the deterministic rules.",
+   "file": "scripts/gamegate/gamegate.py",
+   "line": 14,
+   "quote": "agent (C)   collects HWPROFILE, and carries the deterministic rules so a"
+  },
+  {
+   "id": "profile-host",
+   "claim": "The host planner asks each box for its HWPROFILE.",
+   "file": "scripts/gamegate/gamegate.py",
+   "line": 79,
+   "quote": "text = await conn.command_text(\"HWPROFILE\", timeout=timeout)"
+  },
+  {
+   "id": "dev-host",
+   "claim": "The language model runs on the dev host, which cannot see inside a fleet box.",
+   "file": "scripts/gamegate/README.md",
+   "line": 10,
+   "quote": "A Pentium III cannot call a language model, and the RTX 5090 in the dev host"
+  },
+  {
+   "id": "planner-host",
+   "claim": "The host plans the whole fleet and escalates only the borderline band.",
+   "file": "scripts/gamegate/gamegate.py",
+   "line": 16,
+   "quote": "host (here) plans the whole fleet, escalates ONLY the borderline band to"
+  },
+  {
+   "id": "rules-mirror",
+   "claim": "The agent's gamegate.h and the host's rules.py are the same arithmetic, pinned by a mirror test.",
+   "file": "scripts/gamegate/README.md",
+   "line": 16,
+   "quote": "`agent/shared/gamegate.h` and `scripts/gamegate/rules.py` — the same arithmetic, pinned together by a mirror test"
+  },
+  {
+   "id": "band-no",
+   "claim": "hard NO: decided by arithmetic, no model call.",
+   "file": "scripts/gamegate/README.md",
+   "line": 28,
+   "quote": "hard NO    OS floor unmet, a required CPU instruction absent, a GPU two whole"
+  },
+  {
+   "id": "band-arith",
+   "claim": "Hard NO is arithmetic, no model call.",
+   "file": "scripts/gamegate/README.md",
+   "line": 31,
+   "quote": "-> arithmetic, no model call"
+  },
+  {
+   "id": "band-marginal",
+   "claim": "MARGINAL: within 25% of a published minimum, or a GPU exactly one level short.",
+   "value": "25%",
+   "file": "scripts/gamegate/README.md",
+   "line": 32,
+   "quote": "MARGINAL   within 25% of a published minimum, or a GPU exactly one level short."
+  },
+  {
+   "id": "band-marginal-llm",
+   "claim": "MARGINAL is the only thing that reaches ollama.",
+   "file": "scripts/gamegate/README.md",
+   "line": 33,
+   "quote": "-> the ONLY thing that reaches ollama"
+  },
+  {
+   "id": "band-run",
+   "claim": "RUN: everything met, arithmetic, no model call.",
+   "file": "scripts/gamegate/README.md",
+   "line": 34,
+   "quote": "RUN        everything met.                  -> arithmetic, no model call"
+  },
+  {
+   "id": "llm-only",
+   "claim": "Ollama is asked for the borderline band only.",
+   "file": "scripts/gamegate/llm.py",
+   "line": 1,
+   "quote": "Ollama escalation for the borderline band ONLY."
+  },
+  {
+   "id": "llm-model",
+   "claim": "The model is qwen3:14b.",
+   "value": "qwen3:14b",
+   "file": "scripts/gamegate/llm.py",
+   "line": 3,
+   "quote": "MODEL CHOICE: qwen3:14b."
+  },
+  {
+   "id": "cache-profile",
+   "claim": "The host caches verdicts keyed on the hardware profile.",
+   "file": "scripts/gamegate/README.md",
+   "line": 18,
+   "quote": "`cache.py` — SQLite keyed on the hardware profile, not on an IP"
+  },
+  {
+   "id": "publish",
+   "claim": "The host publishes <library>/_gamegate/<profile_hash>.txt for the agent.",
+   "file": "scripts/gamegate/README.md",
+   "line": 96,
+   "quote": "publish <library>/_gamegate/<profile_hash>.txt for the agent"
+  },
+  {
+   "id": "publish-per-profile",
+   "claim": "The verdict file is per-profile and whole-library.",
+   "file": "scripts/gamegate/README.md",
+   "line": 112,
+   "quote": "`<library>/_gamegate/<profile_hash>.txt` is **per-profile and whole-library**."
+  },
+  {
+   "id": "host-wins",
+   "claim": "On the box the host's published verdict wins.",
+   "file": "agent/src/gamesync.c",
+   "line": 4223,
+   "quote": "/* The host's verdict wins: it saw the same rules plus, for the borderline"
+  },
+  {
+   "id": "only-no",
+   "claim": "Only a \"no\" blocks a title; run and marginal both deploy.",
+   "file": "agent/shared/gamegate.h",
+   "line": 1153,
+   "quote": "ONLY a \"no\" line blocks a title - \"run\" and \"marginal\" both deploy"
+  },
+  {
+   "id": "fail-open",
+   "claim": "Absent data never blocks a title.",
+   "file": "scripts/gamegate/SCHEMA.md",
+   "line": 19,
+   "quote": "**Absent data never blocks a title.**"
+  },
+  {
+   "id": "gated-logged",
+   "claim": "GAMESYNC skips a gated title and logs why.",
+   "file": "scripts/gamegate/README.md",
+   "line": 19,
+   "quote": "GAMESYNC skips a gated title and logs why"
+  },
+  {
+   "id": "copy-resume",
+   "claim": "A file is skipped only when its size and last-write time both match.",
+   "file": "agent/src/gamesync.c",
+   "line": 836,
+   "quote": "/* Resume: a destination that matches in BOTH size and last-write time is"
+  },
+  {
+   "id": "never-deletes",
+   "claim": "GAMESYNC never deletes.",
+   "file": "scripts/fleet/stage-new-title.py",
+   "line": 10,
+   "quote": "GAMESYNC never deletes, so whatever they copied of it stays."
+  },
+  {
+   "id": "merge-reg",
+   "claim": "The title's install.reg is merged right after the copy.",
+   "file": "agent/src/gamesync.c",
+   "line": 6440,
+   "quote": "gs_merge_reg(dst, titles[i]);"
+  },
+  {
+   "id": "gameres-what",
+   "claim": "GAMERES detects the monitor and writes each title's own configuration.",
+   "file": "agent/src/gameres.c",
+   "line": 2,
+   "quote": "GAMESYNC's per-box resolution pass: detect the monitor, then"
+  },
+  {
+   "id": "gameres-after",
+   "claim": "GAMERES runs after the copy and after install.reg is merged.",
+   "file": "agent/src/gameres.c",
+   "line": 7,
+   "quote": "of each title's sync - after the tree is copied and, crucially, AFTER"
+  },
+  {
+   "id": "gameres-probe",
+   "claim": "The probe reads EDID, the driver's full mode list and the persisted desktop mode.",
+   "file": "CLAUDE.md",
+   "line": 3782,
+   "quote": "— EDID, the driver's full mode list, the persisted desktop mode"
+  },
+  {
+   "id": "gameres-refresh",
+   "claim": "It picks the highest refresh the monitor supports at each resolution.",
+   "file": "agent/shared/gameres.h",
+   "line": 241,
+   "quote": "THE HIGHEST REFRESH THIS MONITOR SUPPORTS AT THIS RESOLUTION."
+  },
+  {
+   "id": "gameres-every-start",
+   "claim": "GAMERES also runs on every agent start.",
+   "file": "agent/src/gameres.c",
+   "line": 2005,
+   "quote": "it supports, on EVERY agent start."
+  },
+  {
+   "id": "monitor-edid",
+   "claim": "EDID gives the panel's native mode and whether it is an LCD.",
+   "file": "provisioning/fleetres/fleetres.c",
+   "line": 14,
+   "quote": "what is the PANEL's native mode and is it an LCD"
+  },
+  {
+   "id": "monitor-vrange",
+   "claim": "EDID also gives the vertical-refresh range.",
+   "file": "provisioning/fleetres/fleetres.c",
+   "line": 16,
+   "quote": "the vertical-refresh range)"
+  },
+  {
+   "id": "monitor-modes",
+   "claim": "The adapter's offered modes come from EnumDisplaySettings.",
+   "file": "provisioning/fleetres/fleetres.c",
+   "line": 13,
+   "quote": "what modes does this adapter actually offer"
+  },
+  {
+   "id": "status-gated",
+   "claim": "GAMESYNC STATUS reports titles_gated.",
+   "value": "titles_gated",
+   "file": "agent/src/gamesync.c",
+   "line": 8216,
+   "quote": "\"\\\"titles_gated\\\":%d,\""
+  },
+  {
+   "id": "status-skipped",
+   "claim": "GAMESYNC STATUS reports titles_skipped.",
+   "value": "titles_skipped",
+   "file": "agent/src/gamesync.c",
+   "line": 8215,
+   "quote": "\"\\\"titles_done\\\":%d,\\\"titles_total\\\":%d,\\\"titles_skipped\\\":%d,\""
+  },
+  {
+   "id": "status-failed",
+   "claim": "GAMESYNC STATUS reports failed_files.",
+   "value": "failed_files",
+   "file": "agent/src/gamesync.c",
+   "line": 8219,
+   "quote": "\"\\\"failed_files\\\":%d,\\\"failed_file\\\":\\\"%s\\\",\""
+  },
+  {
+   "id": "status-written",
+   "claim": "GAMESYNC STATUS reports files_written.",
+   "value": "files_written",
+   "file": "agent/src/gamesync.c",
+   "line": 8226,
+   "quote": "\"\\\"files_written\\\":%ld,\\\"shortcuts_changed\\\":%ld,\""
+  },
+  {
+   "id": "status-verify",
+   "claim": "GAMESYNC STATUS reports gameres_verify_wrong.",
+   "value": "gameres_verify_wrong",
+   "file": "agent/src/gamesync.c",
+   "line": 8232,
+   "quote": "\"\\\"gameres_verify_wrong\\\":%d,\\\"gameres_verify_absent\\\":%d,\""
+  },
+  {
+   "id": "meaning-skipped",
+   "claim": "A skipped title is one with no room on the disk.",
+   "value": "no room",
+   "file": "agent/src/gamesync.c",
+   "line": 6574,
+   "quote": "\"done: %d/%d title(s) copied, %d skipped (no room), \""
+  },
+  {
+   "id": "meaning-gated",
+   "claim": "A gated title is one the machine cannot run.",
+   "value": "machine cannot run",
+   "file": "agent/src/gamesync.c",
+   "line": 6575,
+   "quote": "\"%d gated (machine cannot run), %d file error(s), \""
+  },
+  {
+   "id": "meaning-failed",
+   "claim": "The box is marked provisioned only when nothing failed.",
+   "file": "agent/src/gamesync.c",
+   "line": 6624,
+   "quote": "/* Only claim the box is provisioned if nothing failed. A marker written"
+  },
+  {
+   "id": "meaning-written",
+   "claim": "A steady-state box reports 0 files written.",
+   "value": "0 file(s) written",
+   "file": "agent/src/gamesync.c",
+   "line": 6571,
+   "quote": "`0 file(s) written`, and one that reports the same small non-zero count"
+  },
+  {
+   "id": "meaning-verify",
+   "claim": "A settled box reports 0 resolution targets still wrong.",
+   "value": "a settled box: 0",
+   "file": "agent/src/gamesync.c",
+   "line": 8231,
+   "quote": "(a settled box: 0) and absent from this build; -1 = not yet."
+  },
+  {
+   "id": "shortcut-per-line",
+   "claim": "A desktop shortcut is made for every line in launch.txt.",
+   "file": "agent/src/gamesync.c",
+   "line": 4479,
+   "quote": "Make a desktop shortcut for EVERY line in launch.txt."
+  },
+  {
+   "id": "icon-explicit",
+   "claim": "Each shortcut names its icon explicitly.",
+   "file": "CLAUDE.md",
+   "line": 1546,
+   "quote": "**Give the third field explicitly for every shortcut**"
+  },
+  {
+   "id": "auto-arrange",
+   "claim": "Auto Arrange is the fleet default.",
+   "file": "agent/src/gamesync.c",
+   "line": 4568,
+   "quote": "AUTO-ARRANGE IS THE FLEET DEFAULT"
+  },
+  {
+   "id": "arrange-readback",
+   "claim": "Auto Arrange is verified by reading the bit back.",
+   "file": "agent/src/gamesync.c",
+   "line": 5072,
+   "quote": "verify by * reading the bit back rather than trusting either call."
+  },
+  {
+   "id": "icons-unchanged",
+   "claim": "Icons are left alone when nothing changed.",
+   "file": "agent/src/gamesync.c",
+   "line": 6564,
+   "quote": "nothing changed - icons left alone"
+  }
+ ]
+}

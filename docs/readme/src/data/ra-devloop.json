@@ -1,0 +1,590 @@
+{
+ "figure": "ra-devloop",
+ "about": "Every fact the ra-devloop figure (the clean-room driver loop: build and gate on the dev host, deploy and measure on .124 through the agent, debug, fix and round again) draws, with the file, line and verbatim quote it comes from. diagrams/ra_devloop.py checks each quote with verify_quote at build time, refuses a label showing a number that none of the quotes it cites contains, and refuses a row no label cites.",
+ "rows": [
+  {
+   "id": "tc_linux",
+   "figure": "ra-devloop",
+   "claim": "the clean-room stack builds with mingw gcc 13 on Linux",
+   "file": "voodoo-cleanroom/README.md",
+   "line": 1965,
+   "quote": "mingw gcc 13 on Linux"
+  },
+  {
+   "id": "tc_kmd",
+   "figure": "ra-devloop",
+   "claim": "the kernel pair is built with mingw-w64 i686, gcc 13",
+   "file": "voodoo-cleanroom/vcr-kmd/Makefile",
+   "line": 4,
+   "quote": "Toolchain: mingw-w64 i686 (gcc 13)."
+  },
+  {
+   "id": "gs_forks",
+   "figure": "ra-devloop",
+   "claim": "build-stack.sh builds the user-mode stack from our forks",
+   "file": "voodoo-cleanroom/build-stack.sh",
+   "line": 2,
+   "quote": "build-stack.sh - build the voodoo-cleanroom user-mode stack from OUR forks."
+  },
+  {
+   "id": "gs_h5c",
+   "figure": "ra-devloop",
+   "claim": "glide3x h5 is built with C triangle setup",
+   "file": "voodoo-cleanroom/build-stack.sh",
+   "line": 168,
+   "quote": "glide3x h5 (Voodoo4/5), C triangle setup"
+  },
+  {
+   "id": "gs_h5asm",
+   "figure": "ra-devloop",
+   "claim": "and again with the asm triangle setup",
+   "file": "voodoo-cleanroom/build-stack.sh",
+   "line": 173,
+   "quote": "glide3x h5 (Voodoo4/5), asm triangle setup (x86/3DNow!/MMX/SSE)"
+  },
+  {
+   "id": "gs_h3",
+   "figure": "ra-devloop",
+   "claim": "glide3x h3 (Voodoo3) is built",
+   "file": "voodoo-cleanroom/build-stack.sh",
+   "line": 183,
+   "quote": "glide3x h3 (Voodoo3)"
+  },
+  {
+   "id": "gs_cvg",
+   "figure": "ra-devloop",
+   "claim": "glide3x cvg (Voodoo2) is built",
+   "file": "voodoo-cleanroom/build-stack.sh",
+   "line": 190,
+   "quote": "glide3x cvg (Voodoo2)"
+  },
+  {
+   "id": "gs_g2",
+   "figure": "ra-devloop",
+   "claim": "glide2x is built",
+   "file": "voodoo-cleanroom/build-stack.sh",
+   "line": 201,
+   "quote": "glide2x (Napalm)"
+  },
+  {
+   "id": "gs_abi",
+   "figure": "ra-devloop",
+   "claim": "every glide3x build is relinked to export both grFoo@N and _grFoo@N",
+   "file": "voodoo-cleanroom/build-stack.sh",
+   "line": 128,
+   "quote": "exports BOTH `grFoo@N` (mingw) AND `_grFoo@N` (MSVC-style, underscore)."
+  },
+  {
+   "id": "gs_abi2",
+   "figure": "ra-devloop",
+   "claim": "glide2x gets the same dual-ABI relink",
+   "file": "voodoo-cleanroom/build-stack.sh",
+   "line": 203,
+   "quote": "dual-ABI relink for glide2x too"
+  },
+  {
+   "id": "mr_what",
+   "figure": "ra-devloop",
+   "claim": "build-mesafx-retail.sh builds our MesaFX OpenGL ICD",
+   "file": "voodoo-cleanroom/build-mesafx-retail.sh",
+   "line": 2,
+   "quote": "build our MesaFX OpenGL ICD (retro3dfx-gl) linked"
+  },
+  {
+   "id": "mr_bump",
+   "figure": "ra-devloop",
+   "claim": "every build increments the build number",
+   "file": "voodoo-cleanroom/build-mesafx-retail.sh",
+   "line": 53,
+   "quote": "BUILD auto-increments every build"
+  },
+  {
+   "id": "mr_tag",
+   "figure": "ra-devloop",
+   "claim": "the full version, 0.1.N, is stamped into GL_VERSION",
+   "file": "voodoo-cleanroom/build-mesafx-retail.sh",
+   "line": 56,
+   "quote": "GL_VERSION: \"1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.83]\""
+  },
+  {
+   "id": "mr_fatal",
+   "figure": "ra-devloop",
+   "claim": "the script stops (exit 1) when the version stamp did not go in",
+   "file": "voodoo-cleanroom/build-mesafx-retail.sh",
+   "line": 74,
+   "quote": "FATAL: version inject failed"
+  },
+  {
+   "id": "km_pair",
+   "figure": "ra-devloop",
+   "claim": "vcr-kmd is our XP kernel-mode driver pair",
+   "file": "voodoo-cleanroom/vcr-kmd/Makefile",
+   "line": 1,
+   "quote": "vcr-kmd - our XP kernel-mode driver pair for 3dfx Banshee / Voodoo 3 / VSA-100."
+  },
+  {
+   "id": "km_all",
+   "figure": "ra-devloop",
+   "claim": "make builds vcrmp.sys, vcrdd.dll, vcrctl.exe and vcrprobe.sys",
+   "file": "voodoo-cleanroom/vcr-kmd/Makefile",
+   "line": 48,
+   "quote": "all: $(OUT)/vcrmp.sys $(OUT)/vcrdd.dll $(OUT)/vcrctl.exe $(OUT)/vcrprobe.sys"
+  },
+  {
+   "id": "g_check",
+   "figure": "ra-devloop",
+   "claim": "make check runs the import check, then tests/run_all.sh",
+   "file": "voodoo-cleanroom/vcr-kmd/Makefile",
+   "line": 112,
+   "quote": "check: imports bash ../../tests/run_all.sh"
+  },
+  {
+   "id": "g_imports",
+   "figure": "ra-devloop",
+   "claim": "check_imports.py checks the kernel binaries",
+   "file": "voodoo-cleanroom/vcr-kmd/Makefile",
+   "line": 110,
+   "quote": "python3 tools/check_imports.py $(OUT)/vcrmp.sys $(OUT)/vcrdd.dll $(OUT)/vcrprobe.sys"
+  },
+  {
+   "id": "g_sp3",
+   "figure": "ra-devloop",
+   "claim": "imports are checked against the XP SP3 export tables",
+   "file": "voodoo-cleanroom/vcr-kmd/Makefile",
+   "line": 3,
+   "quote": "make check -> host tests + import check against the XP SP3 export tables"
+  },
+  {
+   "id": "g_700",
+   "figure": "ra-devloop",
+   "claim": "mingw offers ~700 kernel functions XP does not export",
+   "file": "voodoo-cleanroom/vcr-kmd/README.md",
+   "line": 39,
+   "quote": "offers ~700 functions XP does not export"
+  },
+  {
+   "id": "g_runall",
+   "figure": "ra-devloop",
+   "claim": "tests/run_all.sh exits non-zero on any failure",
+   "file": "tests/run_all.sh",
+   "line": 4,
+   "quote": "Exit non-zero on any failure."
+  },
+  {
+   "id": "d_tool",
+   "figure": "ra-devloop",
+   "claim": "deploy_box.py install: preflight, install, reboot, verify",
+   "file": "voodoo-cleanroom/vcr-kmd/tools/deploy_box.py",
+   "line": 4,
+   "quote": "deploy_box.py install  <ip> [--hwid ...]   preflight, install, reboot, verify"
+  },
+  {
+   "id": "d_pre_act",
+   "figure": "ra-devloop",
+   "claim": "preflight: the agent answers and activation is not pending",
+   "file": "voodoo-cleanroom/vcr-kmd/tools/deploy_box.py",
+   "line": 9,
+   "quote": "preflight  agent answers; activation is not pending"
+  },
+  {
+   "id": "d_pre_dump",
+   "figure": "ra-devloop",
+   "claim": "preflight: kernel dumps are on, because the recorder lives in non-paged pool",
+   "file": "voodoo-cleanroom/vcr-kmd/tools/deploy_box.py",
+   "line": 10,
+   "quote": "kernel dumps are on (the flight recorder lives in non-paged pool, a minidump has none);"
+  },
+  {
+   "id": "d_pre_rb",
+   "figure": "ra-devloop",
+   "claim": "preflight: a rollback package of the vendor driver is on the box",
+   "file": "voodoo-cleanroom/vcr-kmd/tools/deploy_box.py",
+   "line": 12,
+   "quote": "a ROLLBACK PACKAGE of the current vendor driver exists on the box"
+  },
+  {
+   "id": "d_install",
+   "figure": "ra-devloop",
+   "claim": "install: DRVUPDATE, then the service key is read back",
+   "file": "voodoo-cleanroom/vcr-kmd/tools/deploy_box.py",
+   "line": 16,
+   "quote": "then read the service key back - an OK is not proof."
+  },
+  {
+   "id": "d_allow",
+   "figure": "ra-devloop",
+   "claim": "the agent changes a 3dfx driver only on the explicit ALLOW3DFX request",
+   "file": "voodoo-cleanroom/vcr-kmd/tools/deploy_box.py",
+   "line": 103,
+   "quote": "ALLOW3DFX: agent 1.89.0+ changes a 3dfx device's driver only on this"
+  },
+  {
+   "id": "d_port",
+   "figure": "ra-devloop",
+   "claim": "the tools reach the agent on port 9898",
+   "file": "voodoo-cleanroom/vcr-kmd/tools/deploy_box.py",
+   "line": 50,
+   "quote": "def __init__(self, ip, port=9898):"
+  },
+  {
+   "id": "i_stage",
+   "figure": "ra-devloop",
+   "claim": "the bench puts our ICD beside the game as retrogl.dll, md5 compared",
+   "file": "scripts/benchmarks/v56k_bench.py",
+   "line": 2670,
+   "quote": "Mixin: put our ICD beside the exe as retrogl.dll and make sure the bytes on the box are the bytes we mean (md5 compared, never trusted)."
+  },
+  {
+   "id": "i_this",
+   "figure": "ra-devloop",
+   "claim": "the build staged is the one in this checkout",
+   "file": "scripts/benchmarks/v56k_bench.py",
+   "line": 2596,
+   "quote": "build it in THIS checkout"
+  },
+  {
+   "id": "i_down",
+   "figure": "ra-devloop",
+   "claim": "staging an older build than the box runs is refused",
+   "file": "scripts/benchmarks/v56k_bench.py",
+   "line": 2614,
+   "quote": "an older build than the newest one the box already runs is refused unless"
+  },
+  {
+   "id": "r_what",
+   "figure": "ra-devloop",
+   "claim": "safe-reboot.py reboots a fleet box without letting it reinstall itself",
+   "file": "scripts/fleet/safe-reboot.py",
+   "line": 2,
+   "quote": "Reboot a fleet machine without letting it reinstall itself."
+  },
+  {
+   "id": "r_pxe",
+   "figure": "ra-devloop",
+   "claim": "fleet boxes boot from the network first",
+   "file": "scripts/fleet/safe-reboot.py",
+   "line": 4,
+   "quote": "The fleet boxes boot from the network FIRST"
+  },
+  {
+   "id": "r_hold",
+   "figure": "ra-devloop",
+   "claim": "the PXE hold is armed before the reboot, or there is no reboot",
+   "file": "scripts/fleet/safe-reboot.py",
+   "line": 13,
+   "quote": "has to happen HERE, before the reboot, and the reboot must not proceed if the hold could not be armed."
+  },
+  {
+   "id": "r_act",
+   "figure": "ra-devloop",
+   "claim": "it reads Windows' own activation verdict",
+   "file": "scripts/fleet/safe-reboot.py",
+   "line": 138,
+   "quote": "Windows' own verdict from LICSTATUS's 'wpa' entry"
+  },
+  {
+   "id": "r_first",
+   "figure": "ra-devloop",
+   "claim": "activation is checked before anything else, and a risky box is not rebooted",
+   "file": "scripts/fleet/safe-reboot.py",
+   "line": 314,
+   "quote": "ACTIVATION BEFORE ANYTHING ELSE."
+  },
+  {
+   "id": "v_verify",
+   "figure": "ra-devloop",
+   "claim": "after the reboot: Diag phases, vcrctl info, the ring saved",
+   "file": "voodoo-cleanroom/vcr-kmd/tools/deploy_box.py",
+   "line": 18,
+   "quote": "report Diag (LastPhase, PhaseLog, LastDecline, BootAttempts), `vcrctl info`, and save `vcrctl log`"
+  },
+  {
+   "id": "v_evidence",
+   "figure": "ra-devloop",
+   "claim": "saved under the evidence directory",
+   "file": "voodoo-cleanroom/vcr-kmd/tools/deploy_box.py",
+   "line": 20,
+   "quote": "a screenshot under the evidence directory."
+  },
+  {
+   "id": "b_what",
+   "figure": "ra-devloop",
+   "claim": "v56k_aa_round.py runs one unattended AA round on the Voodoo 5 6000",
+   "file": "scripts/benchmarks/v56k_aa_round.py",
+   "line": 3,
+   "quote": "ONE unattended anti-aliasing round on the Voodoo 5 6000."
+  },
+  {
+   "id": "b_cfg",
+   "figure": "ra-devloop",
+   "claim": "one AA setting per clean boot",
+   "file": "scripts/benchmarks/v56k_aa_round.py",
+   "line": 5,
+   "quote": "One AA setting (Glide's SSTH3_SLI_AA_CONFIGURATION, 4 chips: 6 = 2x, 7 = 4x, 8 = 8x) per CLEAN boot"
+  },
+  {
+   "id": "b_arm",
+   "figure": "ra-devloop",
+   "claim": "SliAA is armed and read back; vcr-kmd refuses AA while it is 0",
+   "file": "scripts/benchmarks/v56k_aa_round.py",
+   "line": 13,
+   "quote": "SliAA = 1 and READ IT BACK (vcr-kmd refuses every AA request while it is 0"
+  },
+  {
+   "id": "b_cells",
+   "figure": "ra-devloop",
+   "claim": "timed cells, one v56k_bench.py per cell, a warm-up first",
+   "file": "scripts/benchmarks/v56k_aa_round.py",
+   "line": 15,
+   "quote": "the timed cells, one v56k_bench.py per cell (a warm-up first per title: a cold first run reads low)"
+  },
+  {
+   "id": "b_shots",
+   "figure": "ra-devloop",
+   "claim": "matched-frame screenshots",
+   "file": "scripts/benchmarks/v56k_aa_round.py",
+   "line": 17,
+   "quote": "the matched-frame screenshots (v56k_shots.py --no-reboot)"
+  },
+  {
+   "id": "b_disarm",
+   "figure": "ra-devloop",
+   "claim": "always disarmed, each value read back, the ring saved",
+   "file": "scripts/benchmarks/v56k_aa_round.py",
+   "line": 20,
+   "quote": "ALWAYS, if the box still answers: Diag\\\\SliAA = 0 and cfg 5 in both Glide keys, each read back, and the kernel's ring saved."
+  },
+  {
+   "id": "b_results",
+   "figure": "ra-devloop",
+   "claim": "results go to results.csv (+ versions.json) in the repo",
+   "file": "docs/v56k-benchmark-plan.md",
+   "line": 183,
+   "quote": "Results live in `scripts/benchmarks/results/<name>/results.csv` (+ `versions.json`)."
+  },
+  {
+   "id": "b_csv",
+   "figure": "ra-devloop",
+   "claim": "each bench cell writes its rows to results.csv in its outdir",
+   "file": "scripts/benchmarks/v56k_bench.py",
+   "line": 3844,
+   "quote": "csv_path = args.outdir / \"results.csv\""
+  },
+  {
+   "id": "b_tmp",
+   "figure": "ra-devloop",
+   "claim": "the round refuses a results directory outside the repo tree (/tmp)",
+   "file": "scripts/benchmarks/v56k_aa_round.py",
+   "line": 460,
+   "quote": "REFUSING a results directory under /tmp"
+  },
+  {
+   "id": "b_host",
+   "figure": "ra-devloop",
+   "claim": "the round targets .124",
+   "file": "scripts/benchmarks/v56k_aa_round.py",
+   "line": 32,
+   "quote": "python3 v56k_aa_round.py --host 192.168.1.124 --cfg 7 --outdir <repo dir>"
+  },
+  {
+   "id": "p_what",
+   "figure": "ra-devloop",
+   "claim": "the panel knows the driver stack, writes only what it reads, needs no reboot",
+   "file": "scripts/3dfx/3dfxctl/DEPLOY.md",
+   "line": 3,
+   "quote": "A Win32 settings panel for a 3dfx card that knows **which driver stack** drives it, writes only values that stack reads, and applies them **without a reboot**."
+  },
+  {
+   "id": "p_tabs",
+   "figure": "ra-devloop",
+   "claim": "its tabs include anti-aliasing and SLI, and the graphics clock",
+   "file": "scripts/3dfx/3dfxctl/DEPLOY.md",
+   "line": 16,
+   "quote": "**Anti-aliasing & SLI**"
+  },
+  {
+   "id": "p_clock",
+   "figure": "ra-devloop",
+   "claim": "the Clock tab sets the graphics clock",
+   "file": "scripts/3dfx/3dfxctl/DEPLOY.md",
+   "line": 65,
+   "quote": "Graphics clock (the Clock tab)"
+  },
+  {
+   "id": "p_vsync",
+   "figure": "ra-devloop",
+   "claim": "it sets vertical sync",
+   "file": "scripts/3dfx/3dfxctl/DEPLOY.md",
+   "line": 49,
+   "quote": "| Vertical sync |"
+  },
+  {
+   "id": "p_readback",
+   "figure": "ra-devloop",
+   "claim": "every write is read back",
+   "file": "scripts/3dfx/3dfxctl/DEPLOY.md",
+   "line": 24,
+   "quote": "Every write is read back and listed in an Apply summary"
+  },
+  {
+   "id": "p_agent",
+   "figure": "ra-devloop",
+   "claim": "the agent puts the panel on every box with a card it serves",
+   "file": "agent/src/fxpanel.c",
+   "line": 2,
+   "quote": "put the 3dfx Control Panel on every box that has a card it"
+  },
+  {
+   "id": "p_desktop",
+   "figure": "ra-devloop",
+   "claim": "as a desktop shortcut",
+   "file": "agent/src/fxpanel.c",
+   "line": 8,
+   "quote": "the \"3dfx Control Panel\" desktop shortcut down with the 3dfx logo"
+  },
+  {
+   "id": "x_head",
+   "figure": "ra-devloop",
+   "claim": "the debug harness answers where it failed",
+   "file": "voodoo-cleanroom/vcr-kmd/README.md",
+   "line": 45,
+   "quote": "The debug harness — \"where did it fail\""
+  },
+  {
+   "id": "x_ring",
+   "figure": "ra-devloop",
+   "claim": "the flight recorder: 128-byte entries in a non-paged ring, one timeline",
+   "file": "voodoo-cleanroom/vcr-kmd/README.md",
+   "line": 49,
+   "quote": "128-byte entries in a non-paged ring (miniport + display DLL, one timeline)"
+  },
+  {
+   "id": "x_ring_dump",
+   "figure": "ra-devloop",
+   "claim": "after a bugcheck the ring is in the kernel dump",
+   "file": "voodoo-cleanroom/vcr-kmd/README.md",
+   "line": 49,
+   "quote": "nothing — unless the box bugchecks: it is in the kernel dump"
+  },
+  {
+   "id": "x_log",
+   "figure": "ra-devloop",
+   "claim": "vcrctl log reads the recorder live",
+   "file": "voodoo-cleanroom/vcr-kmd/tools/vcrctl.c",
+   "line": 17,
+   "quote": "our driver: flight-recorder entries (TSV lines)"
+  },
+  {
+   "id": "x_dump",
+   "figure": "ra-devloop",
+   "claim": "vcrctl dump reads the recorder out of a crash dump",
+   "file": "voodoo-cleanroom/vcr-kmd/tools/vcrctl.c",
+   "line": 100,
+   "quote": "the flight recorder + bugcheck out of a crash dump,"
+  },
+  {
+   "id": "x_vcrdump",
+   "figure": "ra-devloop",
+   "claim": "vcrdump.py does it on the host, without WinDbg",
+   "file": "voodoo-cleanroom/vcr-kmd/tools/vcrdump.py",
+   "line": 2,
+   "quote": "what the driver was doing when XP bugchecked. No WinDbg."
+  },
+  {
+   "id": "x_phases",
+   "figure": "ra-devloop",
+   "claim": "flushed phases survive a hard hang and a power cycle, read by REGREAD",
+   "file": "voodoo-cleanroom/vcr-kmd/README.md",
+   "line": 50,
+   "quote": "and **flushed** | a hard hang and a power cycle | the agent's `REGREAD` (`LastPhase`, `PhaseLog`)"
+  },
+  {
+   "id": "x_phases_what",
+   "figure": "ra-devloop",
+   "claim": "phases are boot and mode-set milestones",
+   "file": "voodoo-cleanroom/vcr-kmd/README.md",
+   "line": 50,
+   "quote": "boot and mode-set milestones"
+  },
+  {
+   "id": "x_rlog_title",
+   "figure": "ra-devloop",
+   "claim": "C:\\retrogl.log is the ICD tracer",
+   "file": "voodoo-cleanroom/README.md",
+   "line": 955,
+   "quote": "### 11.1 `C:\\retrogl.log` — the ICD tracer"
+  },
+  {
+   "id": "x_rlog",
+   "figure": "ra-devloop",
+   "claim": "it opens, flushes and closes the file on every line, so it survives a crash",
+   "file": "voodoo-cleanroom/README.md",
+   "line": 957,
+   "quote": "opens, flushes and closes the file on every line**, so the log survives a crash."
+  },
+  {
+   "id": "x_rlog_glide",
+   "figure": "ra-devloop",
+   "claim": "it records which glide3x.dll was loaded",
+   "file": "voodoo-cleanroom/README.md",
+   "line": 963,
+   "quote": "which `glide3x.dll` was loaded"
+  },
+  {
+   "id": "x_rlog_open",
+   "figure": "ra-devloop",
+   "claim": "it records the grSstWinOpen arguments",
+   "file": "voodoo-cleanroom/README.md",
+   "line": 965,
+   "quote": "the exact `grSstWinOpen` arguments and return value"
+  },
+  {
+   "id": "x_rlog_fail",
+   "figure": "ra-devloop",
+   "claim": "and every failure branch",
+   "file": "voodoo-cleanroom/README.md",
+   "line": 966,
+   "quote": "every failure branch."
+  },
+  {
+   "id": "x_fb",
+   "figure": "ra-devloop",
+   "claim": "fbshot captures the frame the video processor scans out",
+   "file": "voodoo-cleanroom/vcr-kmd/tools/vcrctl.c",
+   "line": 112,
+   "quote": "the frame the video processor scans out, as a BMP:"
+  },
+  {
+   "id": "x_clut",
+   "figure": "ra-devloop",
+   "claim": "--clut puts every pixel through the CLUT the DAC uses: the colours the monitor gets",
+   "file": "CLAUDE.md",
+   "line": 2778,
+   "quote": "With `--clut` it puts every pixel through the colour table (CLUT) the DAC really uses, so the PNG holds the colours the monitor gets:"
+  },
+  {
+   "id": "f_title",
+   "figure": "ra-devloop",
+   "claim": "a verified fix gets a test",
+   "file": "tests/README.md",
+   "line": 600,
+   "quote": "## Adding a test when a fix is verified"
+  },
+  {
+   "id": "f_both",
+   "figure": "ra-devloop",
+   "claim": "the test asserts the fixed value and the old buggy one",
+   "file": "tests/README.md",
+   "line": 605,
+   "quote": "Assert both the fixed value AND the old buggy value (documents the failure mode)."
+  },
+  {
+   "id": "f_green",
+   "figure": "ra-devloop",
+   "claim": "tests/run_all.sh must stay green",
+   "file": "tests/README.md",
+   "line": 607,
+   "quote": "`bash tests/run_all.sh` must stay green."
+  }
+ ]
+}

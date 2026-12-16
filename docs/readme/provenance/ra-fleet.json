@@ -1,0 +1,2525 @@
+{
+ "about": "Provenance of every number and checkable claim in README.md's section \"The fleet agent\": the file, the line the quote is on, and the verbatim quote. Every file is tracked in this repository and every row is checked at HEAD (d5ac7293) and in the working tree. Check: build.verify_quote(row) for every row. The three figures carry their own provenance in docs/readme/src/data/ra-fleet.json, ra-games.json and ra-pxe.json.",
+ "rows": [
+  {
+   "id": "fleet-p166",
+   "claim": "the oldest box is a Pentium 166 under Windows 98 SE",
+   "file": "docs/voodoo2-243-benchmarks.md",
+   "line": 4,
+   "quote": "Pentium 166 (P54C, no MMX, no CMOV), 127 MB, Windows 98 SE"
+  },
+  {
+   "id": "fleet-win7",
+   "claim": "the newest Windows on the fleet is Windows 7",
+   "file": "docs/fleet-inventory.md",
+   "line": 290,
+   "quote": "The only Windows 7 machine on the fleet."
+  },
+  {
+   "id": "fleet-os-range",
+   "claim": "the agent is the product on Win9x, XP and 7",
+   "file": "agent/src/hostpolicy.h",
+   "line": 6,
+   "quote": "All of that is correct on a Win9x/XP/7"
+  },
+  {
+   "id": "linux-host",
+   "claim": "one Linux host",
+   "file": "scripts/pxe/README.md",
+   "line": 46,
+   "quote": "It runs on the Linux fleet host,"
+  },
+  {
+   "id": "drivers-startup",
+   "claim": "it keeps its drivers current (a startup pass)",
+   "file": "CLAUDE.md",
+   "line": 3345,
+   "quote": "runs the `missing` tier on every NT start"
+  },
+  {
+   "id": "games-gate",
+   "claim": "it installs the games its hardware can run",
+   "file": "agent/shared/gamegate.h",
+   "line": 2,
+   "quote": "the hardware capability gate: can THIS machine run THAT game?"
+  },
+  {
+   "id": "games-monitor",
+   "claim": "at its own monitor's resolution",
+   "file": "agent/src/gameres.c",
+   "line": 2,
+   "quote": "GAMESYNC's per-box resolution pass: detect the monitor, then"
+  },
+  {
+   "id": "mingw",
+   "claim": "cross-compiled with mingw",
+   "file": "agent/Makefile",
+   "line": 4,
+   "quote": "CC = i686-w64-mingw32-gcc"
+  },
+  {
+   "id": "i586",
+   "claim": "for the i586",
+   "file": "agent/Makefile",
+   "line": 104,
+   "quote": "-march=i586 -mtune=pentium3"
+  },
+  {
+   "id": "p1-safe",
+   "claim": "no instruction a genuine Pentium 1 lacks",
+   "file": "tests/python/test_agent_is_pentium1_safe.py",
+   "line": 1,
+   "quote": "The agent must execute no instruction a genuine Pentium 1 (P54C) lacks."
+  },
+  {
+   "id": "w9x-imports",
+   "claim": "it imports nothing Windows 98 cannot resolve",
+   "file": "tests/python/test_agent_win9x_imports.py",
+   "line": 1,
+   "quote": "The built agent must import NO entry point Windows 9x lacks."
+  },
+  {
+   "id": "import-load",
+   "claim": "one such import stops the exe at load",
+   "file": "tests/python/test_agent_win9x_imports.py",
+   "line": 21,
+   "quote": "A static import the loader cannot resolve kills the WHOLE PROCESS at load time."
+  },
+  {
+   "id": "import-nolog",
+   "claim": "before main() and without a log line",
+   "file": "tests/python/test_agent_win9x_imports.py",
+   "line": 6,
+   "quote": "would not start on it *at all* - no log file was created, so `main()`"
+  },
+  {
+   "id": "modern-observe",
+   "claim": "on Windows 10/11 it answers and observes",
+   "file": "agent/src/hostpolicy.h",
+   "line": 10,
+   "quote": "So: on Windows 10/11 the agent runs, answers questions and stays reachable,"
+  },
+  {
+   "id": "modern-switch",
+   "claim": "unless a registry switch says it may",
+   "file": "agent/src/hostpolicy.h",
+   "line": 46,
+   "quote": "HKLM\\Software\\RetroAgent\\ManageModernWindows (DWORD)."
+  },
+  {
+   "id": "frame",
+   "claim": "frames are [uint32 LE length][payload]",
+   "file": "agent/shared/frameproto.h",
+   "line": 10,
+   "quote": "Frame format (both directions): [uint32 LE payload length][payload]."
+  },
+  {
+   "id": "tcp-9898",
+   "claim": "TCP 9898",
+   "file": "agent/shared/frameproto.h",
+   "line": 19,
+   "quote": "#define AGENT_TCP_PORT 9898"
+  },
+  {
+   "id": "tcp-9897",
+   "claim": "a second listener on 9897",
+   "file": "agent/shared/frameproto.h",
+   "line": 20,
+   "quote": "#define AGENT_TCP_PORT_ALT 9897 /* Secondary port for direct script access */"
+  },
+  {
+   "id": "auth-first",
+   "claim": "the first frame must be AUTH <secret>",
+   "file": "agent/shared/frameproto.h",
+   "line": 11,
+   "quote": "First client frame must be \"AUTH <secret>\""
+  },
+  {
+   "id": "status-text",
+   "claim": "status byte: text",
+   "file": "agent/shared/frameproto.h",
+   "line": 30,
+   "quote": "#define RESP_OK_TEXT 0x00"
+  },
+  {
+   "id": "status-binary",
+   "claim": "status byte: binary",
+   "file": "agent/shared/frameproto.h",
+   "line": 31,
+   "quote": "#define RESP_OK_BINARY 0x01"
+  },
+  {
+   "id": "status-error",
+   "claim": "status byte: error",
+   "file": "agent/shared/frameproto.h",
+   "line": 32,
+   "quote": "#define RESP_ERROR 0xFF"
+  },
+  {
+   "id": "udp-9899",
+   "claim": "a UDP broadcast on 9899",
+   "file": "agent/shared/frameproto.h",
+   "line": 21,
+   "quote": "#define AGENT_UDP_PORT 9899 /* UDP discovery broadcast */"
+  },
+  {
+   "id": "udp-30s",
+   "claim": "every 30 seconds",
+   "file": "agent/shared/frameproto.h",
+   "line": 27,
+   "quote": "#define DISCOVERY_INTERVAL 30000 /* ms between discovery broadcasts */"
+  },
+  {
+   "id": "hwprofile",
+   "claim": "HWPROFILE: CPUID, real clock, the active display adapter, a reboot-stable profile_hash",
+   "file": "scripts/gamegate/README.md",
+   "line": 15,
+   "quote": "`HWPROFILE` — CPUID, real clock, real RAM, the **active** display adapter, OS, DirectX, disc-mounter capability, and a reboot-stable `profile_hash`"
+  },
+  {
+   "id": "exec-60",
+   "claim": "EXEC: 60 s",
+   "file": "agent/src/exec.c",
+   "line": 15,
+   "quote": "#define EXEC_TIMEOUT_MS 60000 /* default EXEC timeout (60s) */"
+  },
+  {
+   "id": "exec-hidden",
+   "claim": "EXEC: hidden, output captured",
+   "file": "agent/src/exec.c",
+   "line": 292,
+   "quote": "Unlike EXEC (hidden, blocking, pipe capture), LAUNCH is designed for"
+  },
+  {
+   "id": "execw-15",
+   "claim": "EXECW: up to 15 min",
+   "file": "agent/src/exec.c",
+   "line": 16,
+   "quote": "#define EXEC_MAX_MS 900000 /* EXECW clamp (15 min) - fast debug turnaround */"
+  },
+  {
+   "id": "launch-visible",
+   "claim": "LAUNCH: visible, for GUI programs",
+   "file": "agent/src/exec.c",
+   "line": 291,
+   "quote": "LAUNCH - Start a process visible and non-blocking."
+  },
+  {
+   "id": "screendiff-64",
+   "claim": "SCREENDIFF: only the 64x64 tiles that changed",
+   "file": "agent/src/screen.c",
+   "line": 4,
+   "quote": "SCREENDIFF: dirty-rectangle protocol — only sends changed 64x64 tiles."
+  },
+  {
+   "id": "clickshot",
+   "claim": "CLICKSHOT: a click and its visual result in one round trip",
+   "file": "agent/src/screen.c",
+   "line": 251,
+   "quote": "its resulting visual delta come back in a single round trip."
+  },
+  {
+   "id": "cmd-sysinfo",
+   "claim": "the command SYSINFO exists (command table)",
+   "file": "agent/src/handlers.c",
+   "line": 41,
+   "quote": "{ \"SYSINFO\","
+  },
+  {
+   "id": "cmd-hwprofile",
+   "claim": "the command HWPROFILE exists (command table)",
+   "file": "agent/src/handlers.c",
+   "line": 82,
+   "quote": "{ \"HWPROFILE\","
+  },
+  {
+   "id": "cmd-pciscan",
+   "claim": "the command PCISCAN exists (command table)",
+   "file": "agent/src/handlers.c",
+   "line": 57,
+   "quote": "{ \"PCISCAN\","
+  },
+  {
+   "id": "cmd-videodiag",
+   "claim": "the command VIDEODIAG exists (command table)",
+   "file": "agent/src/handlers.c",
+   "line": 42,
+   "quote": "{ \"VIDEODIAG\","
+  },
+  {
+   "id": "cmd-audioinfo",
+   "claim": "the command AUDIOINFO exists (command table)",
+   "file": "agent/src/handlers.c",
+   "line": 85,
+   "quote": "{ \"AUDIOINFO\","
+  },
+  {
+   "id": "cmd-smartinfo",
+   "claim": "the command SMARTINFO exists (command table)",
+   "file": "agent/src/handlers.c",
+   "line": 76,
+   "quote": "{ \"SMARTINFO\","
+  },
+  {
+   "id": "cmd-licstatus",
+   "claim": "the command LICSTATUS exists (command table)",
+   "file": "agent/src/handlers.c",
+   "line": 87,
+   "quote": "{ \"LICSTATUS\","
+  },
+  {
+   "id": "cmd-exec",
+   "claim": "the command EXEC exists (command table)",
+   "file": "agent/src/handlers.c",
+   "line": 47,
+   "quote": "{ \"EXEC\","
+  },
+  {
+   "id": "cmd-execw",
+   "claim": "the command EXECW exists (command table)",
+   "file": "agent/src/handlers.c",
+   "line": 48,
+   "quote": "{ \"EXECW\","
+  },
+  {
+   "id": "cmd-launch",
+   "claim": "the command LAUNCH exists (command table)",
+   "file": "agent/src/handlers.c",
+   "line": 67,
+   "quote": "{ \"LAUNCH\","
+  },
+  {
+   "id": "cmd-proclist",
+   "claim": "the command PROCLIST exists (command table)",
+   "file": "agent/src/handlers.c",
+   "line": 58,
+   "quote": "{ \"PROCLIST\","
+  },
+  {
+   "id": "cmd-prockill",
+   "claim": "the command PROCKILL exists (command table)",
+   "file": "agent/src/handlers.c",
+   "line": 59,
+   "quote": "{ \"PROCKILL\","
+  },
+  {
+   "id": "cmd-restart",
+   "claim": "the command RESTART exists (command table)",
+   "file": "agent/src/handlers.c",
+   "line": 63,
+   "quote": "{ \"RESTART\","
+  },
+  {
+   "id": "cmd-upload",
+   "claim": "the command UPLOAD exists (command table)",
+   "file": "agent/src/handlers.c",
+   "line": 49,
+   "quote": "{ \"UPLOAD\","
+  },
+  {
+   "id": "cmd-download",
+   "claim": "the command DOWNLOAD exists (command table)",
+   "file": "agent/src/handlers.c",
+   "line": 50,
+   "quote": "{ \"DOWNLOAD\","
+  },
+  {
+   "id": "cmd-dirlist",
+   "claim": "the command DIRLIST exists (command table)",
+   "file": "agent/src/handlers.c",
+   "line": 51,
+   "quote": "{ \"DIRLIST\","
+  },
+  {
+   "id": "cmd-filecopy",
+   "claim": "the command FILECOPY exists (command table)",
+   "file": "agent/src/handlers.c",
+   "line": 66,
+   "quote": "{ \"FILECOPY\","
+  },
+  {
+   "id": "cmd-delete",
+   "claim": "the command DELETE exists (command table)",
+   "file": "agent/src/handlers.c",
+   "line": 53,
+   "quote": "{ \"DELETE\","
+  },
+  {
+   "id": "cmd-regread",
+   "claim": "the command REGREAD exists (command table)",
+   "file": "agent/src/handlers.c",
+   "line": 54,
+   "quote": "{ \"REGREAD\","
+  },
+  {
+   "id": "cmd-regwrite",
+   "claim": "the command REGWRITE exists (command table)",
+   "file": "agent/src/handlers.c",
+   "line": 55,
+   "quote": "{ \"REGWRITE\","
+  },
+  {
+   "id": "cmd-regdelete",
+   "claim": "the command REGDELETE exists (command table)",
+   "file": "agent/src/handlers.c",
+   "line": 56,
+   "quote": "{ \"REGDELETE\","
+  },
+  {
+   "id": "cmd-netmap",
+   "claim": "the command NETMAP exists (command table)",
+   "file": "agent/src/handlers.c",
+   "line": 64,
+   "quote": "{ \"NETMAP\","
+  },
+  {
+   "id": "cmd-screenshot",
+   "claim": "the command SCREENSHOT exists (command table)",
+   "file": "agent/src/handlers.c",
+   "line": 44,
+   "quote": "{ \"SCREENSHOT\","
+  },
+  {
+   "id": "cmd-screendiff",
+   "claim": "the command SCREENDIFF exists (command table)",
+   "file": "agent/src/handlers.c",
+   "line": 45,
+   "quote": "{ \"SCREENDIFF\","
+  },
+  {
+   "id": "cmd-clickshot",
+   "claim": "the command CLICKSHOT exists (command table)",
+   "file": "agent/src/handlers.c",
+   "line": 46,
+   "quote": "{ \"CLICKSHOT\","
+  },
+  {
+   "id": "cmd-uiclick",
+   "claim": "the command UICLICK exists (command table)",
+   "file": "agent/src/handlers.c",
+   "line": 69,
+   "quote": "{ \"UICLICK\","
+  },
+  {
+   "id": "cmd-uikey",
+   "claim": "the command UIKEY exists (command table)",
+   "file": "agent/src/handlers.c",
+   "line": 71,
+   "quote": "{ \"UIKEY\","
+  },
+  {
+   "id": "cmd-winlist",
+   "claim": "the command WINLIST exists (command table)",
+   "file": "agent/src/handlers.c",
+   "line": 68,
+   "quote": "{ \"WINLIST\","
+  },
+  {
+   "id": "cmd-gamesync",
+   "claim": "the command GAMESYNC exists (command table)",
+   "file": "agent/src/handlers.c",
+   "line": 78,
+   "quote": "{ \"GAMESYNC\","
+  },
+  {
+   "id": "cmd-gameres",
+   "claim": "the command GAMERES exists (command table)",
+   "file": "agent/src/handlers.c",
+   "line": 80,
+   "quote": "{ \"GAMERES\","
+  },
+  {
+   "id": "cmd-iconarrange",
+   "claim": "the command ICONARRANGE exists (command table)",
+   "file": "agent/src/handlers.c",
+   "line": 79,
+   "quote": "{ \"ICONARRANGE\","
+  },
+  {
+   "id": "cmd-drivers",
+   "claim": "the command DRIVERS exists (command table)",
+   "file": "agent/src/handlers.c",
+   "line": 43,
+   "quote": "{ \"DRIVERS\","
+  },
+  {
+   "id": "cmd-ipxsetup",
+   "claim": "the command IPXSETUP exists (command table)",
+   "file": "agent/src/handlers.c",
+   "line": 98,
+   "quote": "{ \"IPXSETUP\","
+  },
+  {
+   "id": "cmd-sysfix",
+   "claim": "the command SYSFIX exists (command table)",
+   "file": "agent/src/handlers.c",
+   "line": 86,
+   "quote": "{ \"SYSFIX\","
+  },
+  {
+   "id": "cmd-dosstage",
+   "claim": "the command DOSSTAGE exists (command table)",
+   "file": "agent/src/handlers.c",
+   "line": 91,
+   "quote": "{ \"DOSSTAGE\","
+  },
+  {
+   "id": "cmd-favapply",
+   "claim": "the command FAVAPPLY exists (command table)",
+   "file": "agent/src/handlers.c",
+   "line": 101,
+   "quote": "{ \"FAVAPPLY\","
+  },
+  {
+   "id": "cmd-prompt_push",
+   "claim": "the command PROMPT_PUSH exists (command table)",
+   "file": "agent/src/handlers.c",
+   "line": 102,
+   "quote": "{ \"PROMPT_PUSH\","
+  },
+  {
+   "id": "cmd-prompt_wait",
+   "claim": "the command PROMPT_WAIT exists (command table)",
+   "file": "agent/src/handlers.c",
+   "line": 104,
+   "quote": "{ \"PROMPT_WAIT\","
+  },
+  {
+   "id": "cmd-log_append2",
+   "claim": "the command LOG_APPEND2 exists (command table)",
+   "file": "agent/src/handlers.c",
+   "line": 106,
+   "quote": "{ \"LOG_APPEND2\","
+  },
+  {
+   "id": "cmd-log_wait",
+   "claim": "the command LOG_WAIT exists (command table)",
+   "file": "agent/src/handlers.c",
+   "line": 108,
+   "quote": "{ \"LOG_WAIT\","
+  },
+  {
+   "id": "cmd-status_set",
+   "claim": "the command STATUS_SET exists (command table)",
+   "file": "agent/src/handlers.c",
+   "line": 112,
+   "quote": "{ \"STATUS_SET\","
+  },
+  {
+   "id": "cmd-status_wait",
+   "claim": "the command STATUS_WAIT exists (command table)",
+   "file": "agent/src/handlers.c",
+   "line": 114,
+   "quote": "{ \"STATUS_WAIT\","
+  },
+  {
+   "id": "cmd-ai_enable",
+   "claim": "the command AI_ENABLE exists (command table)",
+   "file": "agent/src/handlers.c",
+   "line": 117,
+   "quote": "{ \"AI_ENABLE\","
+  },
+  {
+   "id": "cmd-ai_hello",
+   "claim": "the command AI_HELLO exists (command table)",
+   "file": "agent/src/handlers.c",
+   "line": 115,
+   "quote": "{ \"AI_HELLO\","
+  },
+  {
+   "id": "cmd-model_load",
+   "claim": "the command MODEL_LOAD exists (command table)",
+   "file": "agent/src/handlers.c",
+   "line": 119,
+   "quote": "{ \"MODEL_LOAD\","
+  },
+  {
+   "id": "cmd-infer_run",
+   "claim": "the command INFER_RUN exists (command table)",
+   "file": "agent/src/handlers.c",
+   "line": 122,
+   "quote": "{ \"INFER_RUN\","
+  },
+  {
+   "id": "cmd-tensor",
+   "claim": "the command TENSOR exists (command table)",
+   "file": "agent/src/handlers.c",
+   "line": 123,
+   "quote": "{ \"TENSOR\","
+  },
+  {
+   "id": "gameres-apply-changed",
+   "claim": "GAMERES APPLY reports how many values it changed",
+   "file": "agent/src/gameres.c",
+   "line": 2161,
+   "quote": "{\\\"applied\\\":true,\\\"titles\\\":%d,\\\"values_changed\\\":%d,"
+  },
+  {
+   "id": "gameres-apply-wrong",
+   "claim": "and how many targets are still wrong",
+   "file": "CLAUDE.md",
+   "line": 2582,
+   "quote": "plus the post-apply `verify` counts (`wrong` must be 0)."
+  },
+  {
+   "id": "iconarrange-readback",
+   "claim": "ICONARRANGE reads the Auto Arrange bit back",
+   "file": "agent/src/gamesync.c",
+   "line": 5073,
+   "quote": "reading the bit back rather than trusting either call."
+  },
+  {
+   "id": "update-15s",
+   "claim": "15 seconds after it starts",
+   "file": "agent/src/autoupdate.c",
+   "line": 46,
+   "quote": "#define UPDATE_DELAY_SEC 15"
+  },
+  {
+   "id": "update-ver",
+   "claim": "it reads retro_agent.exe.ver on the share",
+   "file": "agent/src/autoupdate.c",
+   "line": 463,
+   "quote": "Version-file check (primary): read \"<update_path>.ver\" from the share."
+  },
+  {
+   "id": "update-once",
+   "claim": "it tries each version once",
+   "file": "agent/src/autoupdate.c",
+   "line": 469,
+   "quote": "Loop guard: a distinct remote version is attempted AT MOST ONCE."
+  },
+  {
+   "id": "update-refuse",
+   "claim": "and refuses an older one",
+   "file": "agent/src/autoupdate.c",
+   "line": 488,
+   "quote": "Refuse to go backwards."
+  },
+  {
+   "id": "update-9x-locked",
+   "claim": "on Windows 9x the running exe stays locked",
+   "file": "agent/src/autoupdate.c",
+   "line": 539,
+   "quote": "the exe stays locked, every rename in the restart batch fails, and the"
+  },
+  {
+   "id": "update-9x-staged",
+   "claim": "so the new build is staged and installed at the next logon",
+   "file": "agent/src/autoupdate.c",
+   "line": 544,
+   "quote": "any agent holds the exe, installs a staged retro_agent_new.exe, and has"
+  },
+  {
+   "id": "w9x-one-thread",
+   "claim": "one thread serves every client on Windows 9x",
+   "file": "agent/src/main.c",
+   "line": 1271,
+   "quote": "Multiplex (Win9x): one thread serves all clients, so a long-poll must"
+  },
+  {
+   "id": "w9x-parked",
+   "claim": "since agent 1.85.0 a long-poll is parked",
+   "file": "CLAUDE.md",
+   "line": 648,
+   "quote": "so since agent **1.85.0** multiplex long-polls are **PARKED** in the client slot"
+  },
+  {
+   "id": "uikey-191",
+   "claim": "since agent 1.91.0 UIKEY refuses keys",
+   "file": "agent/shared/uiguard.h",
+   "line": 2,
+   "quote": "uiguard.h - the synthetic keystrokes UIKEY refuses (agent 1.91.0)."
+  },
+  {
+   "id": "uikey-altf4",
+   "claim": "ALT+F4 aimed at the desktop",
+   "file": "agent/shared/uiguard.h",
+   "line": 15,
+   "quote": "ALT+F4 while the foreground is the shell itself (the desktop or the"
+  },
+  {
+   "id": "uikey-esc",
+   "claim": "every key but Esc into the Shut Down dialog",
+   "file": "agent/shared/uiguard.h",
+   "line": 19,
+   "quote": "REFUSED except ESCAPE, which cancels it"
+  },
+  {
+   "id": "safe-reboot",
+   "claim": "reboots go through safe-reboot.py",
+   "file": "scripts/fleet/safe-reboot.py",
+   "line": 2,
+   "quote": "Reboot a fleet machine without letting it reinstall itself."
+  },
+  {
+   "id": "pxe-first",
+   "claim": "the boxes boot from the network first",
+   "file": "scripts/fleet/safe-reboot.py",
+   "line": 4,
+   "quote": "The fleet boxes boot from the network FIRST"
+  },
+  {
+   "id": "repartitioned",
+   "claim": "an unguarded reboot has repartitioned one",
+   "file": "scripts/fleet/safe-reboot.py",
+   "line": 9,
+   "quote": "offer, and repartitioned itself - losing an hour of provisioning to a command"
+  },
+  {
+   "id": "hold-first",
+   "claim": "it arms the PXE boot hold first",
+   "file": "scripts/fleet/safe-reboot.py",
+   "line": 13,
+   "quote": "has to happen HERE, before the reboot, and the reboot must not proceed if the"
+  },
+  {
+   "id": "activation-check",
+   "claim": "and checks the box's activation",
+   "file": "scripts/fleet/safe-reboot.py",
+   "line": 88,
+   "quote": "locked activation screen, and there is no remote path back."
+  },
+  {
+   "id": "hw-publish",
+   "claim": "every agent publishes its hardware record when it starts",
+   "file": "agent/src/hwpublish.c",
+   "line": 2,
+   "quote": "every box publishes its own hardware record, on every startup."
+  },
+  {
+   "id": "inventory-generated",
+   "claim": "fleet-inventory.md is generated, never written by hand",
+   "file": "docs/fleet-inventory.md",
+   "line": 4,
+   "quote": "**This file is generated. Do not hand-edit it**"
+  },
+  {
+   "id": "py-client",
+   "claim": "an async Python client",
+   "file": "client/retro_protocol.py",
+   "line": 2,
+   "quote": "retro_protocol.py - TCP protocol client for communicating with retro_agent."
+  },
+  {
+   "id": "linux-agent",
+   "claim": "a Linux agent on the same wire protocol",
+   "file": "agent-linux/src/protocol.c",
+   "line": 3,
+   "quote": "Same wire protocol as Windows agent, using POSIX sockets."
+  },
+  {
+   "id": "doschat-agent",
+   "claim": "DOSCHAT.EXE: the agent in a real-mode DOS exe",
+   "file": "CLAUDE.md",
+   "line": 561,
+   "quote": "`DOSCHAT.EXE`, the retro **agent and chat in a single"
+  },
+  {
+   "id": "chat-statusline",
+   "claim": "a live status line streams back",
+   "file": "agent/tools/retro_chat.c",
+   "line": 1320,
+   "quote": "long-polls STATUS_WAIT for subagent status"
+  },
+  {
+   "id": "chat-stream",
+   "claim": "the reply streams back",
+   "file": "agent/tools/retro_chat.c",
+   "line": 1319,
+   "quote": "long-polls LOG_WAIT for response chunks"
+  },
+  {
+   "id": "chat-path",
+   "claim": "retro_chat -> agent -> daemon -> brain",
+   "file": "scripts/README-chat-brain.md",
+   "line": 26,
+   "quote": "retro_chat.exe ─ retro_agent.exe ─ retro_chat_daemon.py ─┬─ inbox/"
+  },
+  {
+   "id": "daemon-claims",
+   "claim": "the daemon claims every box on the LAN",
+   "file": "scripts/retro-chat-daemon.service",
+   "line": 2,
+   "quote": "Network bridge: discovers/claims retro agents on the LAN and shuttles prompts"
+  },
+  {
+   "id": "brain-sdk",
+   "claim": "the brain is built on the Claude Agent SDK",
+   "file": "scripts/README-chat-brain.md",
+   "line": 13,
+   "quote": "It's built on the official **[Claude Agent SDK](https://code.claude.com/docs/en/agent-sdk/overview)**"
+  },
+  {
+   "id": "brain-engine",
+   "claim": "the engine Claude Code runs on",
+   "file": "scripts/README-chat-brain.md",
+   "line": 14,
+   "quote": "(`claude-agent-sdk`), the same engine Claude Code runs on."
+  },
+  {
+   "id": "brain-no-session",
+   "claim": "it answers whether or not a Claude Code session is open",
+   "file": "scripts/README-chat-brain.md",
+   "line": 4,
+   "quote": "needing an interactive Claude Code session open on this machine**."
+  },
+  {
+   "id": "pick-017",
+   "claim": "picked on the console at start-up (retro_chat 0.17.0)",
+   "file": "scripts/README-chat-brain.md",
+   "line": 887,
+   "quote": "## A retro PC's pick (retro_chat 0.17.0, 2026-12-02)"
+  },
+  {
+   "id": "pick-options",
+   "claim": "SPARK, the RTX 5090 or Claude",
+   "file": "scripts/README-chat-brain.md",
+   "line": 894,
+   "quote": "1. **retro_chat.exe** asks at start-up - `1) SPARK  2) RTX 5090  3) Claude`,"
+  },
+  {
+   "id": "spark-lan",
+   "claim": "SPARK is a model server on the LAN",
+   "file": "scripts/README-chat-brain.md",
+   "line": 58,
+   "quote": "or a **local model** on a LAN host - served by **Ollama**, or by an"
+  },
+  {
+   "id": "spark-default",
+   "claim": "DeepSeek on SPARK, the default since 2026-12-01",
+   "file": "scripts/README-chat-brain.md",
+   "line": 61,
+   "quote": "(2026-12-01) makes **DeepSeek V4.1 Flash on SPARK the default, with an"
+  },
+  {
+   "id": "spark-fallback",
+   "claim": "with an automatic fallback to Claude",
+   "file": "scripts/README-chat-brain.md",
+   "line": 62,
+   "quote": "automatic fallback to Claude** (see \"Backends\")."
+  },
+  {
+   "id": "rtx5090-backend",
+   "claim": "a model on the dev host's RTX 5090 (its own ollama)",
+   "file": "scripts/README-chat-brain.md",
+   "line": 525,
+   "quote": "{\"id\": \"rtx5090\", \"kind\": \"ollama\", \"label\": \"RTX 5090\","
+  },
+  {
+   "id": "rtx5090-host",
+   "claim": "the 5090 backend is the dev host's own ollama",
+   "file": "scripts/README-chat-brain.md",
+   "line": 871,
+   "quote": "the dev host's own `ollama` service"
+  },
+  {
+   "id": "claude-full",
+   "claim": "answered by Claude: the full toolset",
+   "file": "scripts/README-chat-brain.md",
+   "line": 537,
+   "quote": "`claude` (the Agent SDK path, full toolset)"
+  },
+  {
+   "id": "claude-fleet-tools",
+   "claim": "plus mcp__retro__* fleet tools",
+   "file": "scripts/README-chat-brain.md",
+   "line": 31,
+   "quote": "built-in tools (Bash/Read/Edit/Web…) + mcp__retro__* fleet tools"
+  },
+  {
+   "id": "local-fleet-only",
+   "claim": "answered by a local model: the fleet tools only",
+   "file": "scripts/README-chat-brain.md",
+   "line": 10,
+   "quote": "that model instead, which has the fleet tools only"
+  },
+  {
+   "id": "gated-verbs",
+   "claim": "REBOOT, SHUTDOWN, QUIT, PROCKILL, DELETE, REGDELETE are gated",
+   "file": "scripts/retro_brain_tools.py",
+   "line": 105,
+   "quote": "_GATED_VERBS = {\"REBOOT\", \"SHUTDOWN\", \"QUIT\", \"PROCKILL\", \"DELETE\", \"REGDELETE\"}"
+  },
+  {
+   "id": "gated-exec",
+   "claim": "and destructive EXEC payloads",
+   "file": "scripts/retro_brain_tools.py",
+   "line": 107,
+   "quote": "Destructive shell substrings inside EXEC/EXECW/LAUNCH payloads."
+  },
+  {
+   "id": "gated-confirm",
+   "claim": "refused unless confirm=true",
+   "file": "scripts/retro_brain_tools.py",
+   "line": 96,
+   "quote": "is refused unless the caller passes confirm=true, and the system prompt only"
+  },
+  {
+   "id": "gated-user",
+   "claim": "which the brain may set only when the user asked",
+   "file": "scripts/retro_brain_tools.py",
+   "line": 97,
+   "quote": "permits confirm=true when the USER has explicitly asked for that action."
+  },
+  {
+   "id": "deliver-disk",
+   "claim": "a prompt is on disk before the next one is taken",
+   "file": "scripts/README-chat-brain.md",
+   "line": 160,
+   "quote": "The daemon writes `inbox/<host>-<seq>.json` *before* its next `PROMPT_WAIT`"
+  },
+  {
+   "id": "deliver-delete",
+   "claim": "deleted only when its answer is done",
+   "file": "scripts/README-chat-brain.md",
+   "line": 164,
+   "quote": "and deletes it only when the answer is done."
+  },
+  {
+   "id": "deliver-order",
+   "claim": "answers once and in order; one dead box never stalls another",
+   "file": "scripts/README-chat-brain.md",
+   "line": 171,
+   "quote": "**Answers arrive once, in order, and one dead box never stalls another.**"
+  },
+  {
+   "id": "deliver-reboot",
+   "claim": "a host reboot loses nothing",
+   "file": "scripts/README-chat-brain.md",
+   "line": 205,
+   "quote": "**A host reboot loses nothing (2026-12-15).**"
+  },
+  {
+   "id": "console-018",
+   "claim": "console commands (retro_chat 0.18.0)",
+   "file": "scripts/README-chat-brain.md",
+   "line": 221,
+   "quote": "**Chat commands from a retro PC (retro_chat 0.18.0, 2026-12-15).** Modelled on"
+  },
+  {
+   "id": "console-local",
+   "claim": "/help, /clear, /model, /status, /quit run in the client",
+   "file": "scripts/README-chat-brain.md",
+   "line": 222,
+   "quote": "Claude Code's. The client runs `/help`, `/clear`, `/model`, `/status` and `/quit`"
+  },
+  {
+   "id": "console-btw",
+   "claim": "/btw is answered at once, beside the running request",
+   "file": "scripts/README-chat-brain.md",
+   "line": 226,
+   "quote": "`/btw <question>` is answered **at once, beside the running request** - never"
+  },
+  {
+   "id": "console-stop",
+   "claim": "/stop cancels the running request",
+   "file": "scripts/README-chat-brain.md",
+   "line": 230,
+   "quote": "`/stop` (or **Esc** on an empty line) cancels the running request."
+  },
+  {
+   "id": "mem-turns",
+   "claim": "every turn from every chat, notes and digests",
+   "file": "scripts/README-knowledge.md",
+   "line": 19,
+   "quote": "every chat turn from every chat"
+  },
+  {
+   "id": "mem-digests",
+   "claim": "plus notes and digests",
+   "file": "scripts/README-knowledge.md",
+   "line": 19,
+   "quote": "notes, machine digests of finished chats"
+  },
+  {
+   "id": "mem-redacted",
+   "claim": "redacted",
+   "file": "scripts/README-knowledge.md",
+   "line": 22,
+   "quote": "Each text is **redacted before it is stored**"
+  },
+  {
+   "id": "mem-fts5",
+   "claim": "indexed with SQLite FTS5",
+   "file": "scripts/README-knowledge.md",
+   "line": 23,
+   "quote": "put in a full-text index (FTS5)"
+  },
+  {
+   "id": "mem-embed",
+   "claim": "CPU embeddings, bge-small-en-v1.5, 384 dimensions",
+   "file": "scripts/README-knowledge.md",
+   "line": 24,
+   "quote": "(`BAAI/bge-small-en-v1.5`, 384 dimensions"
+  },
+  {
+   "id": "mem-per-prompt",
+   "claim": "searched for each prompt",
+   "file": "scripts/README-chat-brain.md",
+   "line": 93,
+   "quote": "**Retrieval**, per prompt"
+  },
+  {
+   "id": "mem-degrade",
+   "claim": "a turn loses its memory, never its answer",
+   "file": "scripts/README-knowledge.md",
+   "line": 32,
+   "quote": "every failure degrades to \"no shared memory this turn\""
+  },
+  {
+   "id": "fb-sqlite",
+   "claim": "the fleetbook is SQLite",
+   "file": "scripts/retro_fleetbook.py",
+   "line": 4,
+   "quote": "A plain-SQLite knowledge base"
+  },
+  {
+   "id": "fb-recipes",
+   "claim": "reusable fixes",
+   "file": "scripts/retro_fleetbook.py",
+   "line": 6,
+   "quote": "reusable fixes: the problem, its symptoms, and the exact steps"
+  },
+  {
+   "id": "fb-changes",
+   "claim": "a per-machine change log",
+   "file": "scripts/retro_fleetbook.py",
+   "line": 8,
+   "quote": "a per-machine change log: what was changed on which computer,"
+  },
+  {
+   "id": "fb-search",
+   "claim": "searched before the brain diagnoses anything",
+   "file": "scripts/retro_fleetbook.py",
+   "line": 11,
+   "quote": "The retro chat brain is instructed to SEARCH this before diagnosing anything"
+  },
+  {
+   "id": "queue-what",
+   "claim": "agent commands queued for a box that is off",
+   "file": "scripts/retro_enqueue.py",
+   "line": 2,
+   "quote": "queue agent commands to run on a retro machine the next"
+  },
+  {
+   "id": "queue-when",
+   "claim": "run when the daemon next connects to it",
+   "file": "scripts/retro_enqueue.py",
+   "line": 3,
+   "quote": "time the chat daemon is connected to it."
+  },
+  {
+   "id": "queue-24h",
+   "claim": "and expire after 24 h",
+   "file": "scripts/README-chat-brain.md",
+   "line": 129,
+   "quote": "expired (>24 h)"
+  },
+  {
+   "id": "dos-chat",
+   "claim": "a DOS box gets the same chat through DOSCHAT.EXE",
+   "file": "agent/doschat/README.md",
+   "line": 14,
+   "quote": "the retro_chat-style console UI in the same process"
+  },
+  {
+   "id": "staged-def",
+   "claim": "a staged game simply works when the agent puts it on a machine",
+   "file": "CLAUDE.md",
+   "line": 1646,
+   "quote": "**A game is STAGED when it can be moved onto a retro PC by the agent and simply"
+  },
+  {
+   "id": "staged-def2",
+   "claim": "no installer, no wizard, nobody at the keyboard",
+   "file": "CLAUDE.md",
+   "line": 1647,
+   "quote": "work — no installer, no wizard, no operator at the keyboard.**"
+  },
+  {
+   "id": "vm-rule",
+   "claim": "each title is installed once in a build VM and published whole",
+   "file": "CLAUDE.md",
+   "line": 1320,
+   "quote": "every new title is installed in the build VM, its installed tree captured from there, staged to the library, and pushed to the machines by GAMESYNC"
+  },
+  {
+   "id": "stage-whole",
+   "claim": "published whole",
+   "file": "scripts/fleet/stage-new-title.py",
+   "line": 2,
+   "quote": "publish a captured tree as a NEW library title, whole."
+  },
+  {
+   "id": "title-launch",
+   "claim": "launch.txt names its shortcuts, one per line",
+   "file": "CLAUDE.md",
+   "line": 1485,
+   "quote": "2. **`launch.txt`**, one line per shortcut:"
+  },
+  {
+   "id": "title-reg",
+   "claim": "install.reg holds every registry key it needs",
+   "file": "CLAUDE.md",
+   "line": 1560,
+   "quote": "4. **`install.reg`** for every registry key the game needs"
+  },
+  {
+   "id": "title-icon",
+   "claim": "its own icon",
+   "file": "CLAUDE.md",
+   "line": 1541,
+   "quote": "3. **THE ICON, and ship it INSIDE THE TREE.**"
+  },
+  {
+   "id": "title-fullscreen",
+   "claim": "fullscreen set in its configs",
+   "file": "CLAUDE.md",
+   "line": 1571,
+   "quote": "5. **Fullscreen**, set in the tree"
+  },
+  {
+   "id": "title-requires",
+   "claim": "requires.json states the hardware it needs",
+   "file": "scripts/gamegate/SCHEMA.md",
+   "line": 3,
+   "quote": "One file per title, at `Games-Library/<Title>/requires.json`."
+  },
+  {
+   "id": "vm-xp-qemu",
+   "claim": "Windows XP under QEMU",
+   "file": "CLAUDE.md",
+   "line": 1350,
+   "quote": "VNC on `:5`; QEMU monitor at"
+  },
+  {
+   "id": "vm-xp-agent",
+   "claim": "the XP VM runs the same agent",
+   "file": "CLAUDE.md",
+   "line": 1343,
+   "quote": "**The same retro agent runs INSIDE the guest**"
+  },
+  {
+   "id": "vm-98",
+   "claim": "Windows 98 SE under 86Box",
+   "file": "scripts/vm/win98/README.md",
+   "line": 1,
+   "quote": "# Windows 98 SE build VM (86Box)"
+  },
+  {
+   "id": "vm-98-shape",
+   "claim": "a Pentium 166 with a Voodoo 2",
+   "file": "scripts/vm/win98/README.md",
+   "line": 5,
+   "quote": "Pentium 166 (P54C), 64 MB, Cirrus Logic GD5436, **Voodoo 2** (4+4 MB)"
+  },
+  {
+   "id": "vm-98-agent",
+   "claim": "the Win98 VM runs the same agent",
+   "file": "scripts/vm/win98/README.md",
+   "line": 6,
+   "quote": "The retro agent runs inside"
+  },
+  {
+   "id": "vm-why",
+   "claim": "a tree captured from a real box carries its fingerprints",
+   "file": "CLAUDE.md",
+   "line": 1379,
+   "quote": "**A tree captured from a real machine carries that machine's fingerprints.**"
+  },
+  {
+   "id": "validator-question",
+   "claim": "validate-staged-library.py: would it deploy cleanly to a brand-new machine",
+   "file": "scripts/validate-staged-library.py",
+   "line": 13,
+   "quote": "would this library deploy cleanly to a brand-new machine right now?"
+  },
+  {
+   "id": "validator-exit",
+   "claim": "exits 0 only when every title passes",
+   "file": "scripts/validate-staged-library.py",
+   "line": 23,
+   "quote": "Exit status is 0 only when every title passes."
+  },
+  {
+   "id": "autodeploy-titles",
+   "claim": "retro-autodeploy acts when the title set changes",
+   "file": "scripts/fleet/autodeploy.py",
+   "line": 26,
+   "quote": "the library's TITLE SET has changed since that box was last synced, or"
+  },
+  {
+   "id": "autodeploy-gen",
+   "claim": "or the deploy generation changes",
+   "file": "scripts/fleet/autodeploy.py",
+   "line": 27,
+   "quote": "the library's DEPLOY GENERATION differs from the one the box last took,"
+  },
+  {
+   "id": "autodeploy-cmd",
+   "claim": "it starts GAMESYNC",
+   "file": "scripts/fleet/autodeploy.py",
+   "line": 29,
+   "quote": "issues `GAMESYNC RESET` + `GAMESYNC START` and waits for the run to finish."
+  },
+  {
+   "id": "autodeploy-boxes",
+   "claim": "on every box that answers",
+   "file": "scripts/fleet/autodeploy.py",
+   "line": 24,
+   "quote": "Finds every box answering the protocol, and when EITHER"
+  },
+  {
+   "id": "copy-resume",
+   "claim": "GAMESYNC skips a file only when size and write time match",
+   "file": "agent/src/gamesync.c",
+   "line": 836,
+   "quote": "Resume: a destination that matches in BOTH size and last-write time is"
+  },
+  {
+   "id": "copy-162",
+   "claim": "agent 1.62.0",
+   "file": "CLAUDE.md",
+   "line": 1039,
+   "quote": "**v1.62.0 requires size AND last-write time**"
+  },
+  {
+   "id": "never-deletes",
+   "claim": "GAMESYNC never deletes",
+   "file": "scripts/fleet/stage-new-title.py",
+   "line": 10,
+   "quote": "GAMESYNC never deletes, so whatever they copied of it stays."
+  },
+  {
+   "id": "merge-reg",
+   "claim": "GAMESYNC merges each install.reg",
+   "file": "agent/src/gamesync.c",
+   "line": 6440,
+   "quote": "gs_merge_reg(dst, titles[i]);"
+  },
+  {
+   "id": "shortcut-per-line",
+   "claim": "one shortcut per launch.txt line",
+   "file": "agent/src/gamesync.c",
+   "line": 4479,
+   "quote": "Make a desktop shortcut for EVERY line in launch.txt."
+  },
+  {
+   "id": "status-gated",
+   "claim": "GAMESYNC reports titles_gated",
+   "file": "agent/src/gamesync.c",
+   "line": 8216,
+   "quote": "\"\\\"titles_gated\\\":%d,\""
+  },
+  {
+   "id": "status-skipped",
+   "claim": "GAMESYNC reports titles_skipped",
+   "file": "agent/src/gamesync.c",
+   "line": 8215,
+   "quote": "\\\"titles_skipped\\\":%d,"
+  },
+  {
+   "id": "status-failed",
+   "claim": "GAMESYNC reports failed_files",
+   "file": "agent/src/gamesync.c",
+   "line": 8219,
+   "quote": "\"\\\"failed_files\\\":%d,\\\"failed_file\\\":\\\"%s\\\",\""
+  },
+  {
+   "id": "status-written",
+   "claim": "GAMESYNC reports files_written",
+   "file": "agent/src/gamesync.c",
+   "line": 8226,
+   "quote": "\"\\\"files_written\\\":%ld,\\\"shortcuts_changed\\\":%ld,\""
+  },
+  {
+   "id": "settled-0",
+   "claim": "a settled box writes 0 files",
+   "file": "CLAUDE.md",
+   "line": 2279,
+   "quote": "**A steady-state box must report `0 file(s) written`.**"
+  },
+  {
+   "id": "gate-hwprofile",
+   "claim": "HWPROFILE gives each box a hardware profile",
+   "file": "scripts/gamegate/README.md",
+   "line": 18,
+   "quote": "`cache.py` — SQLite keyed on the hardware profile, not on an IP"
+  },
+  {
+   "id": "gate-no",
+   "claim": "rules decide a hard NO by arithmetic",
+   "file": "scripts/gamegate/README.md",
+   "line": 28,
+   "quote": "hard NO    OS floor unmet, a required CPU instruction absent, a GPU two whole"
+  },
+  {
+   "id": "gate-arith",
+   "claim": "by arithmetic, no model call",
+   "file": "scripts/gamegate/README.md",
+   "line": 31,
+   "quote": "-> arithmetic, no model call"
+  },
+  {
+   "id": "gate-run",
+   "claim": "rules decide RUN",
+   "file": "scripts/gamegate/README.md",
+   "line": 34,
+   "quote": "RUN        everything met."
+  },
+  {
+   "id": "gate-marginal",
+   "claim": "the marginal band: within 25% of a published minimum, or a GPU one level short",
+   "file": "scripts/gamegate/README.md",
+   "line": 32,
+   "quote": "MARGINAL   within 25% of a published minimum, or a GPU exactly one level short."
+  },
+  {
+   "id": "gate-llm-only",
+   "claim": "only the marginal band goes to the model",
+   "file": "scripts/gamegate/README.md",
+   "line": 33,
+   "quote": "-> the ONLY thing that reaches ollama"
+  },
+  {
+   "id": "gate-model",
+   "claim": "qwen3:14b",
+   "file": "scripts/gamegate/llm.py",
+   "line": 3,
+   "quote": "MODEL CHOICE: qwen3:14b."
+  },
+  {
+   "id": "gate-5090",
+   "claim": "on the dev host's RTX 5090",
+   "file": "scripts/gamegate/README.md",
+   "line": 10,
+   "quote": "the RTX 5090 in the dev host"
+  },
+  {
+   "id": "gate-publish",
+   "claim": "one verdict file per profile is published to the library",
+   "file": "scripts/gamegate/README.md",
+   "line": 112,
+   "quote": "`<library>/_gamegate/<profile_hash>.txt` is **per-profile and whole-library**."
+  },
+  {
+   "id": "gate-agent-rules",
+   "claim": "the agent carries the same rules for a box no host tool has seen",
+   "file": "scripts/gamegate/gamegate.py",
+   "line": 14,
+   "quote": "agent (C)   collects HWPROFILE, and carries the deterministic rules so a"
+  },
+  {
+   "id": "gate-fail-open",
+   "claim": "absent data never blocks a title",
+   "file": "scripts/gamegate/SCHEMA.md",
+   "line": 19,
+   "quote": "**Absent data never blocks a title.**"
+  },
+  {
+   "id": "gate-171",
+   "claim": "agent 1.71.0",
+   "file": "CLAUDE.md",
+   "line": 1905,
+   "quote": "## Hardware Capability Gate — only deploy a game a machine can RUN (agent v1.71.0+)"
+  },
+  {
+   "id": "gameres-after",
+   "claim": "GAMERES runs after install.reg is merged",
+   "file": "agent/src/gameres.c",
+   "line": 7,
+   "quote": "of each title's sync - after the tree is copied and, crucially, AFTER"
+  },
+  {
+   "id": "gameres-198",
+   "claim": "and at every agent start (1.98.0)",
+   "file": "tests/python/test_gameres_startup.py",
+   "line": 1,
+   "quote": "The per-box game resolutions must be applied on EVERY agent start (1.98.0)."
+  },
+  {
+   "id": "gameres-probe",
+   "claim": "it reads the monitor's EDID and the driver's mode list",
+   "file": "CLAUDE.md",
+   "line": 3782,
+   "quote": "— EDID, the driver's full mode list, the persisted desktop mode"
+  },
+  {
+   "id": "gameres-refresh",
+   "claim": "the monitor's best refresh for that mode",
+   "file": "agent/shared/gameres.h",
+   "line": 241,
+   "quote": "THE HIGHEST REFRESH THIS MONITOR SUPPORTS AT THIS RESOLUTION."
+  },
+  {
+   "id": "gameres-verify",
+   "claim": "GAMERES VERIFY checks every installed title",
+   "file": "CLAUDE.md",
+   "line": 2583,
+   "quote": "**`GAMERES VERIFY [title]`** (read-only) answers, for EVERY installed title,"
+  },
+  {
+   "id": "fleetres-launch",
+   "claim": "FLEETRES.EXE, run by each title's launcher, sets the mode before the game starts",
+   "file": "provisioning/fleetres/README-FLEETRES.md",
+   "line": 9,
+   "quote": "title's `Play <Game>.bat` runs a 54 KB helper staged beside it, which reads"
+  },
+  {
+   "id": "fleetres-cmdline",
+   "claim": "the only route for a title that takes its mode on the command line",
+   "file": "CLAUDE.md",
+   "line": 3913,
+   "quote": "change that looks like a fix. Those stay with `FLEETRES.BAT`, which is why that"
+  },
+  {
+   "id": "idtech2-wide",
+   "claim": "patched id Tech 2 exes: Quake II, SiN, Soldier of Fortune at 1920x1080",
+   "file": "provisioning/patches/idtech2/README.md",
+   "line": 1,
+   "quote": "# id Tech 2: 1920x1080 as mode 9 (Quake II 3.20, SiN 1.11, Soldier of Fortune)"
+  },
+  {
+   "id": "matrix-date",
+   "claim": "the generated matrix of 2026-12-08",
+   "file": "docs/staged-library.md",
+   "line": 15,
+   "quote": "Generated 2026-12-08 12:57."
+  },
+  {
+   "id": "matrix-counts",
+   "claim": "127 titles x 17 machines: 285 verified, 1764 untested",
+   "file": "docs/staged-library.md",
+   "line": 193,
+   "quote": "**127 titles × 17 machines = 2159 cells — 285 verified, 1764 untested.**"
+  },
+  {
+   "id": "matrix-verified",
+   "claim": "verified means seen rendering fullscreen, screenshot kept",
+   "file": "docs/staged-library.md",
+   "line": 45,
+   "quote": "**verified** — seen rendering fullscreen, screenshot kept"
+  },
+  {
+   "id": "pxe-blank",
+   "claim": "a machine with an empty disk",
+   "file": "scripts/pxe/README.md",
+   "line": 191,
+   "quote": "The install is unattended on a BLANK disk, and only on a blank disk"
+  },
+  {
+   "id": "pxe-nas",
+   "claim": "Windows XP installs from the NAS",
+   "file": "docs/case-studies/003-epox-nforce2-xp-pxe-0x7b.md",
+   "line": 30,
+   "quote": "image `XPSP3-FLEET` on the NAS"
+  },
+  {
+   "id": "pxe-activation",
+   "claim": "the agent restores the box's own saved activation",
+   "file": "agent/src/licstatus.c",
+   "line": 59,
+   "quote": "preserve an ALREADY-ACTIVATED machine's activation"
+  },
+  {
+   "id": "pxe-activation-keyed",
+   "claim": "a box's own saved activation (keyed by its hardware), if it has one",
+   "file": "agent/src/licstatus.c",
+   "line": 76,
+   "quote": "The backup is keyed by the machine's own hardware"
+  },
+  {
+   "id": "binl-server",
+   "claim": "setupldr asks the server over BINL (UDP 4011)",
+   "file": "scripts/pxe/binl.py",
+   "line": 5,
+   "quote": "it asks the SERVER, over BINL on UDP"
+  },
+  {
+   "id": "binl-catalogue",
+   "claim": "setupldr asks UDP 4011 which NIC driver to load",
+   "file": "docs/pxe-failure-catalogue.md",
+   "line": 19,
+   "quote": "setupldr asks UDP 4011 which NIC driver to load. The SERVER answers."
+  },
+  {
+   "id": "binl-disasm",
+   "claim": "found by disassembling the TFTP-served ntldr",
+   "file": "scripts/pxe/binl.py",
+   "line": 18,
+   "quote": "Established by disassembling SETUPLDR (the TFTP'd `ntldr`): the message is ID"
+  },
+  {
+   "id": "binl-impl",
+   "claim": "implemented in binl.py",
+   "file": "scripts/pxe/binl.py",
+   "line": 1,
+   "quote": "BINL NetCard Query responder - the piece that makes RIS text-mode setup work."
+  },
+  {
+   "id": "binl-hwid",
+   "claim": "the reply must carry the card's PnP hardware id",
+   "file": "scripts/pxe/binl.py",
+   "line": 57,
+   "quote": "offset of string 1: the device's PnP HARDWARE ID, <= 63 wchars."
+  },
+  {
+   "id": "binl-0xbb",
+   "claim": "otherwise the machine bugchecks 0xBB twenty seconds later",
+   "file": "scripts/pxe/binl.py",
+   "line": 64,
+   "quote": "machine bugchecks 0xBB because the IP device never got an interface."
+  },
+  {
+   "id": "binl-20s",
+   "claim": "twenty seconds later",
+   "file": "scripts/pxe/binl.py",
+   "line": 63,
+   "quote": "the driver loads, the stack loads, and twenty seconds later the"
+  },
+  {
+   "id": "pxe-ports",
+   "claim": "retro-pxe: proxyDHCP (UDP 67 and 4011) and TFTP (UDP 69)",
+   "file": "scripts/pxe/retro-pxe.service",
+   "line": 1,
+   "quote": "proxyDHCP (UDP 67 + 4011) + TFTP (UDP 69)."
+  },
+  {
+   "id": "pxe-router",
+   "claim": "the router still hands out the addresses",
+   "file": "docs/pxe-failure-catalogue.md",
+   "line": 16,
+   "quote": "It never assigns an address; the router still does DHCP."
+  },
+  {
+   "id": "pxe-cap",
+   "claim": "CAP_NET_BIND_SERVICE is the only capability granted",
+   "file": "scripts/pxe/README.md",
+   "line": 52,
+   "quote": "`CAP_NET_BIND_SERVICE` is the only capability granted,"
+  },
+  {
+   "id": "pxe-oem",
+   "claim": "$OEM$ lands the agent and C:\\D",
+   "file": "scripts/pxe/README.md",
+   "line": 429,
+   "quote": "`$OEM$\\$1\\*` -> `C:\\` (agent, `C:\\D`, wallpapers)"
+  },
+  {
+   "id": "pxe-493",
+   "claim": "493 driver directories",
+   "file": "scripts/pxe/README.md",
+   "line": 448,
+   "quote": "points at 493 directories that do not exist."
+  },
+  {
+   "id": "pxe-24gb",
+   "claim": "2.4 GB",
+   "file": "agent/shared/drvprefs.h",
+   "line": 12,
+   "quote": "may the 2.4 GB driver payload be reclaimed yet"
+  },
+  {
+   "id": "pxe-missing",
+   "claim": "the agent installs the drivers Windows left missing, from C:\\D",
+   "file": "agent/shared/drvmatch.h",
+   "line": 2,
+   "quote": "which INFs in the staged driver tree (C:\\D) could serve a device."
+  },
+  {
+   "id": "pxe-force",
+   "claim": "the agent force-installs the drivers XP's ranking passes over",
+   "file": "agent/shared/drvprefs.h",
+   "line": 3,
+   "quote": "agent must FORCE over the one Windows chose for itself."
+  },
+  {
+   "id": "pxe-rank",
+   "claim": "an unsigned driver loses to any trusted in-box match",
+   "file": "agent/shared/drvprefs.h",
+   "line": 18,
+   "quote": "penalised +0x8000 in XP's driver rank and loses to any trusted in-box match."
+  },
+  {
+   "id": "pxe-reclaim",
+   "claim": "then reclaims C:\\D",
+   "file": "scripts/pxe/stage-oem.sh",
+   "line": 312,
+   "quote": "logon, BEFORE it reclaims C:\\\\D."
+  },
+  {
+   "id": "pxe-index",
+   "claim": "from then on missing drivers come from an index on the share",
+   "file": "agent/shared/drvstore.h",
+   "line": 6,
+   "quote": "into DRVINDEX\\<bucket>.TXT so a box fetches only what its own devices need,"
+  },
+  {
+   "id": "pxe-textmode",
+   "claim": "text-mode setup: 15-50 min",
+   "file": "docs/pxe-failure-catalogue.md",
+   "line": 22,
+   "quote": "INVISIBLE to the PXE log. 15-50 min."
+  },
+  {
+   "id": "pxe-gui",
+   "claim": "GUI setup: 12-35 min",
+   "file": "docs/pxe-failure-catalogue.md",
+   "line": 23,
+   "quote": "reboots, runs from disk, 12-35 min, then reboots into the installed OS."
+  },
+  {
+   "id": "pxe-hold",
+   "claim": "the server holds the box for 6 h after the loader download",
+   "file": "scripts/pxe/README.md",
+   "line": 368,
+   "quote": "The hold covers the 6 h after the loader download"
+  },
+  {
+   "id": "pxe-win7",
+   "claim": "Windows 7 for a MAC listed in bootfile_by_mac",
+   "file": "scripts/pxe/README.md",
+   "line": 6,
+   "quote": "and, for a MAC listed in `bootfile_by_mac`, a **Windows 7** install instead"
+  },
+  {
+   "id": "diskimage",
+   "claim": "diskimage.py captures a box's OS disk to the NAS and restores it",
+   "file": "docs/disk-imaging.md",
+   "line": 3,
+   "quote": "`scripts/fleet/diskimage.py` captures a retro machine's OS disk to the NAS and"
+  },
+  {
+   "id": "dos-lane",
+   "claim": "the DOS lane: Win98's DOS 7.1, real MS-DOS and DOSBox",
+   "file": "CLAUDE.md",
+   "line": 551,
+   "quote": "There is a **DOS lane** alongside the Windows fleet, for Win98's DOS 7.1, real"
+  },
+  {
+   "id": "dosgame-catalog",
+   "claim": "~3,000-title catalog, typeahead search",
+   "file": "scripts/dosgames/README.md",
+   "line": 5,
+   "quote": "share's ~3,000-title DOS catalog with typeahead search, install games with"
+  },
+  {
+   "id": "dosgame-scan",
+   "claim": "it scans the drive for installed games",
+   "file": "CLAUDE.md",
+   "line": 554,
+   "quote": "`DOSGAME.EXE`, a 16-bit TUI that scans the drive"
+  },
+  {
+   "id": "dosgame-install",
+   "claim": "installs with mTCP HTGET, UNZIP and the title's installer",
+   "file": "CLAUDE.md",
+   "line": 556,
+   "quote": "installs games with scripted steps over the LAN (mTCP `HTGET` → `UNZIP` →"
+  },
+  {
+   "id": "dosgame-13h",
+   "claim": "VGA mode-13h preview tiles",
+   "file": "CLAUDE.md",
+   "line": 557,
+   "quote": "optional `INSTALL.EXE`), and shows VGA mode-13h gameplay preview tiles."
+  },
+  {
+   "id": "doschat-88k",
+   "claim": "DOSCHAT: ~88 KB",
+   "file": "agent/doschat/README.md",
+   "line": 46,
+   "quote": "cd agent/doschat && make # -> doschat.exe (~88 KB)"
+  },
+  {
+   "id": "doschat-proto",
+   "claim": "the same framed protocol on 9898 and discovery on 9899",
+   "file": "CLAUDE.md",
+   "line": 562,
+   "quote": "real-mode exe**: the same framed protocol on 9898 + discovery on 9899, so"
+  },
+  {
+   "id": "doschat-claimed",
+   "claim": "the host claims a DOS box like any other",
+   "file": "CLAUDE.md",
+   "line": 563,
+   "quote": "`retro_chat_daemon.py` claims a DOS box like any other, with the chat UI in"
+  },
+  {
+   "id": "doschat-shared",
+   "claim": "code shared with the Windows build in agent/shared/",
+   "file": "agent/doschat/README.md",
+   "line": 23,
+   "quote": "| `agent/shared/frameproto.h` | Windows agent (`src/protocol.h`) | ports, frame limits, `RESP_*` status bytes |"
+  },
+  {
+   "id": "dosstage-119",
+   "claim": "staged by the agent at startup (agent 1.19.0)",
+   "file": "CLAUDE.md",
+   "line": 567,
+   "quote": "**v1.19.0+**, `agent/src/dosstage.c`)."
+  },
+  {
+   "id": "dosstage-6mb",
+   "claim": "skipped below 6MB of free RAM",
+   "file": "CLAUDE.md",
+   "line": 574,
+   "quote": "staging is **skipped entirely below 6MB free"
+  },
+  {
+   "id": "dosstage-cosmetic",
+   "claim": "a cosmetic feature must never cost a box its agent",
+   "file": "CLAUDE.md",
+   "line": 577,
+   "quote": "A cosmetic feature must never cost a box its agent."
+  },
+  {
+   "id": "dos-http",
+   "claim": "retro-dosgames-http serves the share over HTTP",
+   "file": "scripts/dosgames/serve_dosgames.py",
+   "line": 2,
+   "quote": "tiny HTTP server bridging the SMB share to DOS boxes."
+  },
+  {
+   "id": "dos-8181",
+   "claim": "on port 8181",
+   "file": "scripts/dosgames/retro-dosgames-http.service",
+   "line": 5,
+   "quote": "serve_dosgames.py 8181"
+  },
+  {
+   "id": "dos-83",
+   "claim": "DOS mangles long filenames to 8.3",
+   "file": "scripts/dosgames/README.md",
+   "line": 58,
+   "quote": "SMB drive-mode copy can't: 8.3 mangling)"
+  },
+  {
+   "id": "dos-survey",
+   "claim": "a survey of 3,795 archives",
+   "file": "scripts/dosgames/README.md",
+   "line": 22,
+   "quote": "## Install patterns (from the 3,795-archive survey, 2026-07-28)"
+  },
+  {
+   "id": "dos-96",
+   "claim": "the installer is at the zip root in 96% of installer archives",
+   "file": "scripts/dosgames/README.md",
+   "line": 26,
+   "quote": "at the zip root in 96% of installer archives."
+  },
+  {
+   "id": "dos-realdos",
+   "claim": "a one-shot real-DOS boot that runs the title before Windows loads",
+   "file": "scripts/dosgames/stage_win9x_dos.py",
+   "line": 152,
+   "quote": "rem C:\\\\AUTOEXEC.BAT and restarts: the game runs before Windows loads,"
+  },
+  {
+   "id": "dos-gpl",
+   "claim": "DOSCHAT links mTCP, so the DOS build is GPLv3",
+   "file": "agent/doschat/README.md",
+   "line": 49,
+   "quote": "mTCP is GPLv3; DOSCHAT links it, so the DOS build is distributed under GPLv3."
+  },
+  {
+   "id": "lan-both",
+   "claim": "proven with screenshots of both ends",
+   "file": "docs/lan-multiplayer-status.md",
+   "line": 5,
+   "quote": "on box A, join from box B, and capture BOTH ends"
+  },
+  {
+   "id": "lan-notproof",
+   "claim": "a Network menu or a netstat line proves nothing",
+   "file": "CLAUDE.md",
+   "line": 1110,
+   "quote": "A Network menu is not proof; a"
+  },
+  {
+   "id": "lan-ten",
+   "claim": "ten fleet machines in one game, 2026-10-13",
+   "file": "docs/lan-multiplayer-status.md",
+   "line": 148,
+   "quote": "## ALL TEN BOXES IN ONE GAME — measured 2026-10-13"
+  },
+  {
+   "id": "lan-tfe",
+   "claim": "Serious Sam: The First Encounter, 10 of 10",
+   "file": "docs/lan-multiplayer-status.md",
+   "line": 158,
+   "quote": "| **Serious Sam TFE** | `:25600` | **10 of 10** |"
+  },
+  {
+   "id": "lan-tse",
+   "claim": "Serious Sam: The Second Encounter, 10 of 10",
+   "file": "docs/lan-multiplayer-status.md",
+   "line": 159,
+   "quote": "| **Serious Sam TSE** | `:25610` | **10 of 10** |"
+  },
+  {
+   "id": "lan-q3",
+   "claim": "Quake III Arena, 10 of 10",
+   "file": "docs/lan-multiplayer-status.md",
+   "line": 160,
+   "quote": "| **Quake III Arena** | `:27961` | **10 of 10** |"
+  },
+  {
+   "id": "lan-q2",
+   "claim": "Quake II, 10 of 10",
+   "file": "docs/lan-multiplayer-status.md",
+   "line": 161,
+   "quote": "| **Quake II** | `:27910` | **10 of 10** |"
+  },
+  {
+   "id": "lan-cs",
+   "claim": "Counter-Strike 1.6, 10 of 10",
+   "file": "docs/lan-multiplayer-status.md",
+   "line": 162,
+   "quote": "| **Counter-Strike 1.6** | `:27015` | **10 of 10** |"
+  },
+  {
+   "id": "lan-ut",
+   "claim": "Unreal Tournament (the 436 client), 10 of 10",
+   "file": "docs/lan-multiplayer-status.md",
+   "line": 163,
+   "quote": "| **Unreal Tournament (436 client)** | `:7797` | **10 of 10** |"
+  },
+  {
+   "id": "lan-ut2004",
+   "claim": "UT2004, 10 of 10",
+   "file": "docs/lan-multiplayer-status.md",
+   "line": 164,
+   "quote": "| **UT2004** | `:7777` | **10 of 10** |"
+  },
+  {
+   "id": "lan-30",
+   "claim": "30 titles verified with both ends screenshotted",
+   "file": "docs/lan-multiplayer-status.md",
+   "line": 144,
+   "quote": "**30 titles.**"
+  },
+  {
+   "id": "lan-30-heading",
+   "claim": "(the both-ends section)",
+   "file": "docs/lan-multiplayer-status.md",
+   "line": 106,
+   "quote": "## VERIFIED LAN — both ends screenshotted"
+  },
+  {
+   "id": "ipx-197",
+   "claim": "IPXSETUP installs IPX/SPX at every agent start (agent 1.97.0)",
+   "file": "agent/src/ipxsetup.c",
+   "line": 3,
+   "quote": "can have it, at every agent start and on demand (agent 1.97.0)."
+  },
+  {
+   "id": "ipx-inetcfg",
+   "claim": "through INetCfg on XP",
+   "file": "agent/src/ipxsetup.c",
+   "line": 4,
+   "quote": "NT 5.x installs through ipxnt.c (INetCfg),"
+  },
+  {
+   "id": "ipx-noreboot",
+   "claim": "with no reboot on XP",
+   "file": "agent/src/ipxsetup.c",
+   "line": 27,
+   "quote": "REBOOTS: never on NT"
+  },
+  {
+   "id": "ipx-98",
+   "claim": "on Windows 98 SE from a registry template",
+   "file": "scripts/vm/win98/README.md",
+   "line": 73,
+   "quote": "IPXSETUP (agent 1.97.0) installs IPX/SPX on Windows 98 SE by writing the"
+  },
+  {
+   "id": "ipx-0diff",
+   "claim": "the template matches the Network applet's own install with 0 differences",
+   "file": "CLAUDE.md",
+   "line": 1144,
+   "quote": "golden Network-applet install with 0 differences by"
+  },
+  {
+   "id": "ipxwrapper",
+   "claim": "IPX-only Windows titles carry IPXWrapper",
+   "file": "CLAUDE.md",
+   "line": 1113,
+   "quote": "**IPX-only Win32 titles → IPXWrapper**"
+  },
+  {
+   "id": "ipxnet",
+   "claim": "DOSBox titles get an ipxnet tunnel",
+   "file": "CLAUDE.md",
+   "line": 1118,
+   "quote": "adapter; a tunnel is still required — `ipxnet startserver` on one machine and"
+  },
+  {
+   "id": "dali",
+   "claim": "through DALI a Windows 98 box in real DOS joins the DOSBox boxes' IPX games",
+   "file": "provisioning/dali/README.md",
+   "line": 1,
+   "quote": "# provisioning/dali - the real-DOS IPX kit for a Win9x box's DOSBox LAN games"
+  },
+  {
+   "id": "ra2-serial",
+   "claim": "Red Alert 2's launcher derives the Westwood serial from the volume serial",
+   "file": "CLAUDE.md",
+   "line": 4502,
+   "quote": "the box** by the launcher `.bat` from the system drive's volume serial. One"
+  },
+  {
+   "id": "ra2-key",
+   "claim": "the Westwood serial",
+   "file": "CLAUDE.md",
+   "line": 4501,
+   "quote": "`HKLM\\SOFTWARE\\Westwood\\<game>\\Serial` is category 3."
+  },
+  {
+   "id": "servers-28",
+   "claim": "28 dedicated game servers",
+   "file": "docs/host-issues-log.md",
+   "line": 214,
+   "quote": "28/28 game servers answered"
+  },
+  {
+   "id": "servers-managers",
+   "claim": "systemd --user units, and Tribes 2 a docker container",
+   "file": "scripts/game-servers/README.md",
+   "line": 40,
+   "quote": "servers are `systemd --user` units; **Tribes 2 is a docker container**"
+  },
+  {
+   "id": "servers-own-query",
+   "claim": "each probed with its engine's own query",
+   "file": "scripts/game-servers/gameservers.py",
+   "line": 12,
+   "quote": "the **probe** result, from the game's own query protocol — is it answering?"
+  },
+  {
+   "id": "servers-20s",
+   "claim": "every 20 seconds",
+   "file": "scripts/game-servers/gameservers_watch.py",
+   "line": 47,
+   "quote": "INTERVAL_SEC = 20.0"
+  },
+  {
+   "id": "servers-restart",
+   "claim": "restarts what has died",
+   "file": "scripts/game-servers/gameservers_watch.py",
+   "line": 14,
+   "quote": "**Restart** what has actually died"
+  },
+  {
+   "id": "servers-bots",
+   "claim": "bots are counted apart from players",
+   "file": "scripts/game-servers/gameservers_watch.py",
+   "line": 10,
+   "quote": "up/down, players, bots, map, query RTT, unit"
+  },
+  {
+   "id": "favourites-5min",
+   "claim": "the favourites agent: live servers every five minutes",
+   "file": "scripts/gameindex/README.md",
+   "line": 7,
+   "quote": "into each box's favourites, refreshed every five minutes."
+  },
+  {
+   "id": "favourites-live",
+   "claim": "servers that actually have people on them",
+   "file": "scripts/gameindex/README.md",
+   "line": 6,
+   "quote": "current list of servers **that actually have people on them** and writes it"
+  },
+  {
+   "id": "infer-130k",
+   "claim": "a single ~130KB static Win32 binary",
+   "file": "retro-infer/README.md",
+   "line": 4,
+   "quote": "a single ~130KB static Win32 binary (same MinGW i586 toolchain as the agent,"
+  },
+  {
+   "id": "infer-98",
+   "claim": "Windows 98 SE and up; 1998-2004 hardware",
+   "file": "retro-infer/README.md",
+   "line": 5,
+   "quote": "runs on Win98SE+) that trains and runs ML models on 1998–2004 hardware"
+  },
+  {
+   "id": "infer-isa",
+   "claim": "SSE, MMX and 3DNow! kernels behind a CPUID dispatch",
+   "file": "retro-infer/README.md",
+   "line": 36,
+   "quote": "SSE/MMX/3DNow! TUs behind CPUID dispatch"
+  },
+  {
+   "id": "infer-mac",
+   "claim": "a Voodoo as a multiply-accumulate array through Glide",
+   "file": "docs/roadmap-fleet-ai.md",
+   "line": 65,
+   "quote": "(period GPU as MAC array)"
+  },
+  {
+   "id": "infer-glide",
+   "claim": "the 3dfx backend is glide-mac",
+   "file": "docs/roadmap-fleet-ai.md",
+   "line": 73,
+   "quote": "**GPU backends** — `glide-mac` (3dfx)"
+  },
+  {
+   "id": "infer-transport",
+   "claim": "the agent's protocol carries the tensors between machines",
+   "file": "retro-infer/docs/OVERVIEW.md",
+   "line": 14,
+   "quote": "hardware, using the period GPUs as compute units and the existing"
+  },
+  {
+   "id": "infer-tensor",
+   "claim": "TENSOR frames",
+   "file": "agent/src/handlers.c",
+   "line": 123,
+   "quote": "{ \"TENSOR\","
+  },
+  {
+   "id": "infer-optin",
+   "claim": "opt-in, off until AI_ENABLE",
+   "file": "agent/src/ai.c",
+   "line": 25,
+   "quote": "Opt-in gate (2026-07-23): the AI engine (retro-infer.exe) must NOT run by"
+  },
+  {
+   "id": "infer-117",
+   "claim": "agent 1.17.0",
+   "file": "CLAUDE.md",
+   "line": 530,
+   "quote": "**v1.17.0** it is gated behind a persisted registry flag and is **off unless"
+  },
+  {
+   "id": "infer-cpu",
+   "claim": "it would take CPU from games and benchmarks",
+   "file": "CLAUDE.md",
+   "line": 529,
+   "quote": "vintage fleet boxes it steals CPU from games and skews benchmarks. As of agent"
+  },
+  {
+   "id": "ai-status-date",
+   "claim": "status 2026-07-17",
+   "file": "docs/roadmap-fleet-ai.md",
+   "line": 8,
+   "quote": "## Implementation status (2026-07-17)"
+  },
+  {
+   "id": "ai-boxes",
+   "claim": "the two test boxes: .124 (then a Pentium III) and .143 (an Athlon)",
+   "file": "docs/roadmap-fleet-ai.md",
+   "line": 17,
+   "quote": "fleet-verified (.124 P3/SSE, .143 Athlon/3DNow!)"
+  },
+  {
+   "id": "ai-lenet",
+   "claim": "int8 LeNet-5 logits bit-exact against numpy on both boxes",
+   "file": "docs/roadmap-fleet-ai.md",
+   "line": 18,
+   "quote": "int8 LeNet-5 logits **bit-exact** vs numpy ref on both boxes"
+  },
+  {
+   "id": "ai-mlp-gbdt",
+   "claim": "MLP at least 96% on MNIST; GBDT val AUC 0.9216 vs 0.9205",
+   "file": "docs/roadmap-fleet-ai.md",
+   "line": 19,
+   "quote": "MLP ≥96% MNIST trained on both boxes; GBDT val AUC 0.9216 (sklearn ref 0.9205)"
+  },
+  {
+   "id": "ai-voodoo",
+   "claim": "exact binary/XNOR GEMM on a Voodoo5; BNN CIFAR-10 1000/1000",
+   "file": "docs/roadmap-fleet-ai.md",
+   "line": 22,
+   "quote": "**exact** binary/XNOR GEMM on a real Voodoo5 (0 error, hash-stable); BNN CIFAR-10 on-GPU = 1000/1000 label agreement vs CPU"
+  },
+  {
+   "id": "ai-dp",
+   "claim": "data-parallel SGD: 2-node bit-identical to single-node; failover verified",
+   "file": "docs/roadmap-fleet-ai.md",
+   "line": 24,
+   "quote": "data-parallel SGD (2-node result **bit-identical** to single-node; failover verified)"
+  },
+  {
+   "id": "ai-61",
+   "claim": "the Voodoo5 does binary GEMM at 61 MMAC/s",
+   "file": "docs/roadmap-fleet-ai.md",
+   "line": 27,
+   "quote": "on binary GEMM the Voodoo5 is exact at 61 MMAC/s"
+  },
+  {
+   "id": "ai-695",
+   "claim": "the Athlon's bit-packed XNOR does 695 MMAC/s",
+   "file": "docs/roadmap-fleet-ai.md",
+   "line": 28,
+   "quote": "but the Athlon's bit-packed XNOR does 695 MMAC/s"
+  },
+  {
+   "id": "desk-180",
+   "claim": "re-applied at every start (agent 1.8.0)",
+   "file": "CLAUDE.md",
+   "line": 2069,
+   "quote": "layout are applied by the agent's **`retrowall` thread on every startup** (v1.8.0+,"
+  },
+  {
+   "id": "desk-theme",
+   "claim": "a green-on-black Windows Classic colour scheme",
+   "file": "scripts/retro-wallpaper/apply_hacker_theme.py",
+   "line": 3,
+   "quote": "green-on-black Windows Classic color scheme"
+  },
+  {
+   "id": "desk-wallpaper",
+   "claim": "a wallpaper picked to match the screen",
+   "file": "agent/src/retrowall.c",
+   "line": 825,
+   "quote": "picks retrowall_<W>x<H>.bmp to match the screen"
+  },
+  {
+   "id": "desk-starfield",
+   "claim": "the starfield screensaver",
+   "file": "agent/src/retrowall.c",
+   "line": 800,
+   "quote": "apply_hacker_theme(); set_starfield_screensaver();"
+  },
+  {
+   "id": "desk-173",
+   "claim": "Windows' own Auto Arrange (agent 1.73.0)",
+   "file": "CLAUDE.md",
+   "line": 2101,
+   "quote": "### Desktop icons: AUTO ARRANGE is the fleet default (agent v1.73.0+)"
+  },
+  {
+   "id": "desk-two-boxes",
+   "claim": "on two boxes the shell's toggle silently did nothing",
+   "file": "CLAUDE.md",
+   "line": 2128,
+   "quote": "the shell toggle **silently failed on both `.171` and `.143`**."
+  },
+  {
+   "id": "desk-modern",
+   "claim": "a Windows 10/11 PC gets none of it",
+   "file": "agent/src/hostpolicy.h",
+   "line": 10,
+   "quote": "So: on Windows 10/11 the agent runs, answers questions and stays reachable,"
+  },
+  {
+   "id": "desk-icons",
+   "claim": "icons left alone when nothing changed",
+   "file": "agent/src/gamesync.c",
+   "line": 6564,
+   "quote": "nothing changed - icons left alone"
+  },
+  {
+   "id": "desk-monitor",
+   "claim": "the monitor never sleeps (agent 1.96.0)",
+   "file": "agent/src/monpower.c",
+   "line": 3,
+   "quote": "box is idle (agent 1.96.0)."
+  },
+  {
+   "id": "desk-monitor2",
+   "claim": "the screensaver is what an idle box shows",
+   "file": "agent/src/monpower.c",
+   "line": 2,
+   "quote": "keep the monitor awake; the screensaver is what runs when the"
+  },
+  {
+   "id": "panel-194",
+   "claim": "the 3dfx Control Panel deploys itself (agent 1.94.0)",
+   "file": "agent/src/fxpanel.c",
+   "line": 3,
+   "quote": "serves, at agent start (agent 1.94.0)."
+  },
+  {
+   "id": "panel-cards",
+   "claim": "a Banshee or a Voodoo 3, 4 or 5",
+   "file": "agent/shared/fxpanel.h",
+   "line": 5,
+   "quote": "The panel (scripts/3dfx/3dfxctl) tunes a Banshee / Voodoo3 / Voodoo4 /"
+  },
+  {
+   "id": "panel-windows",
+   "claim": "on Windows 2000 or XP",
+   "file": "agent/shared/fxpanel.h",
+   "line": 21,
+   "quote": "WHICH WINDOWS. NT 5.x only (2000/XP/2003)"
+  },
+  {
+   "id": "panel-share",
+   "claim": "copies the panel from the share and puts its shortcut on the desktop",
+   "file": "agent/src/fxpanel.c",
+   "line": 11,
+   "quote": "Source: the share's panel directory"
+  },
+  {
+   "id": "panel-shortcut",
+   "claim": "(the desktop shortcut)",
+   "file": "agent/src/fxpanel.c",
+   "line": 8,
+   "quote": "the \"3dfx Control Panel\" desktop shortcut down"
+  },
+  {
+   "id": "wallpaper-skill",
+   "claim": "the wallpaper: specs, the CPU's and GPU's release-year games, a milestone collage",
+   "file": ".claude/skills/retro-wallpaper/SKILL.md",
+   "line": 3,
+   "quote": "specs, era-appropriate games (CPU-release year + GPU-release year), and a tech/research-milestone collage for the CPU year"
+  },
+  {
+   "id": "wall-fleet",
+   "claim": "the fleet wallpaper wins over the old rotation",
+   "file": "agent/src/retrowall.c",
+   "line": 823,
+   "quote": "The FLEET wallpaper wins over the old rotation."
+  },
+  {
+   "id": "wall-imaged",
+   "claim": "every machine imaged over the network gets the fleet wallpaper",
+   "file": "agent/src/retrowall.c",
+   "line": 826,
+   "quote": "the image every newly-provisioned machine gets."
+  },
+  {
+   "id": "wall-fallback",
+   "claim": "a box without it shows the older per-machine rotation",
+   "file": "agent/src/retrowall.c",
+   "line": 834,
+   "quote": "The rotation is still there for a box that has no fleet"
+  },
+  {
+   "id": "wall-gen",
+   "claim": "gen_retro_wall.py draws the fleet wallpaper",
+   "file": "scripts/retro-wallpaper/gen_retro_wall.py",
+   "line": 2,
+   "quote": "Generate the fleet wallpaper: a green-phosphor CRT with a real icon bay."
+  },
+  {
+   "id": "wall-look",
+   "claim": "green phosphor on black",
+   "file": "scripts/retro-wallpaper/gen_retro_wall.py",
+   "line": 15,
+   "quote": "THE LOOK. Green phosphor on black"
+  },
+  {
+   "id": "wall-vector",
+   "claim": "wireframe art in the manner of Battlezone and Tempest",
+   "file": "scripts/retro-wallpaper/gen_retro_wall.py",
+   "line": 18,
+   "quote": "Battlezone, Asteroids, Tempest and Star Wars actually looked like"
+  },
+  {
+   "id": "wall-wireframe",
+   "claim": "(vector/wireframe)",
+   "file": "scripts/retro-wallpaper/gen_retro_wall.py",
+   "line": 16,
+   "quote": "The art is vector/wireframe"
+  },
+  {
+   "id": "wall-drawn",
+   "claim": "drawn, not sourced, at any resolution the fleet needs",
+   "file": "scripts/retro-wallpaper/gen_retro_wall.py",
+   "line": 23,
+   "quote": "Everything is drawn, not sourced - no assets to lose, and it regenerates at any"
+  },
+  {
+   "id": "svc-daemon",
+   "claim": "retro-chat-daemon: claims every agent on the LAN",
+   "file": "scripts/retro-chat-daemon.service",
+   "line": 2,
+   "quote": "Network bridge: discovers/claims retro agents on the LAN and shuttles prompts"
+  },
+  {
+   "id": "svc-daemon-user",
+   "claim": "retro-chat-daemon is a user unit",
+   "file": "scripts/retro-chat-daemon.service",
+   "line": 25,
+   "quote": "WantedBy=default.target"
+  },
+  {
+   "id": "svc-brain",
+   "claim": "retro-chat-brain: Claude Agent SDK",
+   "file": "scripts/retro-chat-brain.service",
+   "line": 16,
+   "quote": "Description=Retro Chat Brain (Claude Agent SDK processor for the retro fleet)"
+  },
+  {
+   "id": "svc-brain-user",
+   "claim": "retro-chat-brain is a user unit",
+   "file": "scripts/retro-chat-brain.service",
+   "line": 31,
+   "quote": "WantedBy=default.target"
+  },
+  {
+   "id": "svc-knowledge",
+   "claim": "retro-knowledge: the shared memory",
+   "file": "scripts/retro-knowledge.service",
+   "line": 2,
+   "quote": "Description=Retro fleet shared knowledge (chat memory + search index for the chat brain)"
+  },
+  {
+   "id": "svc-knowledge-user",
+   "claim": "retro-knowledge is a user unit",
+   "file": "scripts/README-knowledge.md",
+   "line": 14,
+   "quote": "`retro-knowledge` is a `systemd --user` service"
+  },
+  {
+   "id": "svc-autodeploy",
+   "claim": "retro-autodeploy: carries library changes to each box as it comes online",
+   "file": "scripts/game-servers/units/retro-autodeploy.service",
+   "line": 2,
+   "quote": "Description=Deploy newly staged retro titles to each fleet box as it comes online"
+  },
+  {
+   "id": "svc-autodeploy-user",
+   "claim": "retro-autodeploy is a user unit",
+   "file": "scripts/game-servers/units/retro-autodeploy.service",
+   "line": 19,
+   "quote": "WantedBy=default.target"
+  },
+  {
+   "id": "svc-gameindex",
+   "claim": "retro-gameindex: the favourites agent",
+   "file": "scripts/gameindex/retro-gameindex.service",
+   "line": 4,
+   "quote": "every five minutes (--interval 300)"
+  },
+  {
+   "id": "svc-gameindex-user",
+   "claim": "retro-gameindex is a user unit",
+   "file": "scripts/gameindex/retro-gameindex.service",
+   "line": 39,
+   "quote": "WantedBy=default.target"
+  },
+  {
+   "id": "svc-watch",
+   "claim": "retro-gameservers-watch: the watchdog",
+   "file": "scripts/game-servers/gameservers_watch.py",
+   "line": 2,
+   "quote": "keep every fleet game server up, and say so."
+  },
+  {
+   "id": "svc-watch-user",
+   "claim": "retro-gameservers-watch is a user unit",
+   "file": "scripts/game-servers/retro-gameservers-watch.service",
+   "line": 35,
+   "quote": "WantedBy=default.target"
+  },
+  {
+   "id": "svc-dosgames-user",
+   "claim": "retro-dosgames-http is a user unit",
+   "file": "scripts/dosgames/retro-dosgames-http.service",
+   "line": 11,
+   "quote": "WantedBy=default.target"
+  },
+  {
+   "id": "svc-pxe-system",
+   "claim": "retro-pxe is a system unit",
+   "file": "scripts/pxe/retro-pxe.service",
+   "line": 42,
+   "quote": "WantedBy=multi-user.target"
+  },
+  {
+   "id": "svc-dash",
+   "claim": "retro-dashboard-collector feeds the login-screen wall",
+   "file": "dashboard/systemd/retro-dashboard-collector.service",
+   "line": 2,
+   "quote": "Description=Retro fleet dashboard collector (feeds the GDM login screen)"
+  },
+  {
+   "id": "svc-dash-system",
+   "claim": "retro-dashboard-collector is a system unit",
+   "file": "dashboard/systemd/retro-dashboard-collector.service",
+   "line": 45,
+   "quote": "WantedBy=multi-user.target"
+  },
+  {
+   "id": "svc-ollama",
+   "claim": "ollama: a system service, the 5090 model server the gate asks",
+   "file": "CLAUDE.md",
+   "line": 699,
+   "quote": "| `ollama` | system | the 5090 inference engine the capability gate calls |"
+  },
+  {
+   "id": "wall-gdm",
+   "claim": "the dev host's GDM login screen is a status wall",
+   "file": "dashboard/README.md",
+   "line": 3,
+   "quote": "A full-bleed status wall on this host's **GDM login screen**"
+  },
+  {
+   "id": "wall-fade",
+   "claim": "a key or the mouse fades it out to the password prompt",
+   "file": "dashboard/README.md",
+   "line": 8,
+   "quote": "Press any key or move the mouse and it fades out to the normal password prompt."
+  },
+  {
+   "id": "duties-two",
+   "claim": "host-duties.py asks two questions",
+   "file": "scripts/fleet/host-duties.py",
+   "line": 10,
+   "quote": "IT ASKS TWO SEPARATE QUESTIONS, because they have different answers:"
+  },
+  {
+   "id": "duties-now",
+   "claim": "is it running now, by probing its output",
+   "file": "scripts/fleet/host-duties.py",
+   "line": 15,
+   "quote": "API, the brain's heartbeat) this PROBES THAT OUTPUT."
+  },
+  {
+   "id": "duties-next",
+   "claim": "will it come back after the next boot",
+   "file": "scripts/fleet/host-duties.py",
+   "line": 17,
+   "quote": "**Will it come back after the NEXT boot?**"
+  },
+  {
+   "id": "drv-status-188",
+   "claim": "DRIVERS STATUS: every device one state (agent 1.88.0)",
+   "file": "agent/shared/drvplan.h",
+   "line": 2,
+   "quote": "drvplan.h - what state is each device's driver in? (agent 1.88.0,"
+  },
+  {
+   "id": "drv-update-189",
+   "claim": "DRIVERS UPDATE (1.89.0)",
+   "file": "CLAUDE.md",
+   "line": 3304,
+   "quote": "## Keeping every other driver current — DRIVERS STATUS / UPDATE (agent 1.88.0 / 1.89.0)"
+  },
+  {
+   "id": "drv-update-xp",
+   "claim": "on XP",
+   "file": "CLAUDE.md",
+   "line": 3316,
+   "quote": "- **`DRIVERS UPDATE [missing|generic|all] [dry] [retry]`** (**Windows XP"
+  },
+  {
+   "id": "drv-store",
+   "claim": "from an indexed store on the share",
+   "file": "CLAUDE.md",
+   "line": 3324,
+   "quote": "`C:\\D` if a fresh image still has it, else the **share's store**"
+  },
+  {
+   "id": "drv-noui",
+   "claim": "with no UI",
+   "file": "CLAUDE.md",
+   "line": 3331,
+   "quote": "forced, non-interactive, 10-minute-watchdogged install the fresh-image pass"
+  },
+  {
+   "id": "drv-3dfx-187",
+   "claim": "never changes a 3dfx driver on its own (1.87.0)",
+   "file": "agent/shared/drvsafe.h",
+   "line": 2,
+   "quote": "drvsafe.h - the 3dfx rule every automatic driver path obeys (agent 1.87.0)."
+  },
+  {
+   "id": "drv-allow3dfx",
+   "claim": "that takes an explicit ALLOW3DFX for one device",
+   "file": "agent/shared/drvsafe.h",
+   "line": 28,
+   "quote": "ALLOW3DFX and names ONE device."
+  },
+  {
+   "id": "lic-status",
+   "claim": "LICSTATUS reports Windows' activation verdict",
+   "file": "agent/src/licstatus.c",
+   "line": 4,
+   "quote": "LICSTATUS"
+  },
+  {
+   "id": "clock-guard",
+   "claim": "the clock fix will not use up the activation grace",
+   "file": "agent/shared/clockguard.h",
+   "line": 18,
+   "quote": "Windows says it cannot use up the grace:"
+  },
+  {
+   "id": "clock-1852",
+   "claim": "agent 1.85.2",
+   "file": "CLAUDE.md",
+   "line": 154,
+   "quote": "**1.85.2: `clockfix` asks Windows first**"
+  },
+  {
+   "id": "pcirescan-183",
+   "claim": "PCIRESCAN (agent 1.83.0)",
+   "file": "CLAUDE.md",
+   "line": 2657,
+   "quote": "**PCIRESCAN [force]** (agent **v1.83.0+**, Win9x only)"
+  },
+  {
+   "id": "pcirescan-v2",
+   "claim": "for a Voodoo 2 the BIOS left unconfigured",
+   "file": "agent/src/pcirescue.c",
+   "line": 5,
+   "quote": "2026-09-24. On every observed boot the BIOS left the card unconfigured"
+  },
+  {
+   "id": "postskip-186",
+   "claim": "the POST skip-F1 bit set again at every start (1.86.0)",
+   "file": "agent/src/postskip.c",
+   "line": 2,
+   "quote": "postskip.c - keep a Compaq Deskpro 2000's POST from waiting for F1 (1.86.0;"
+  },
+  {
+   "id": "compaq-1997",
+   "claim": "a 1997 Compaq Deskpro 2000",
+   "file": "CLAUDE.md",
+   "line": 3067,
+   "quote": "a 1997 Compaq BIOS and an 80 GB drive (2026-09-27)"
+  },
+  {
+   "id": "goldsrc-4554",
+   "claim": "the GoldSrc 4554 patch",
+   "file": "provisioning/patches/goldsrc4554/README.md",
+   "line": 1,
+   "quote": "# GoldSrc build 4554: let a non-Valve mod join a ReHLDS server"
+  },
+  {
+   "id": "postskip-battery",
+   "claim": "a 1997 Compaq Deskpro 2000 with a dead CMOS battery",
+   "file": "scripts/fleet/win9x/cmosmbr/cmosmbr.S",
+   "line": 3,
+   "quote": "WHY: .243's CMOS battery is dead."
+  },
+  {
+   "id": "cmosmbr-440",
+   "claim": "440 bytes of boot code in the MBR",
+   "file": "scripts/fleet/win9x/cmosmbr/Makefile",
+   "line": 1,
+   "quote": "# cmosmbr: 440 bytes of boot code"
+  },
+  {
+   "id": "cmosmbr-before-os",
+   "claim": "before any OS code runs",
+   "file": "scripts/fleet/win9x/cmosmbr/cmosmbr.S",
+   "line": 11,
+   "quote": "WHAT: runs from LBA 0 of the boot disk after POST, before any OS code."
+  },
+  {
+   "id": "cmosmbr-1bh",
+   "claim": "it restores the second disk's CMOS drive type",
+   "file": "scripts/fleet/win9x/cmosmbr/cmosmbr.S",
+   "line": 4,
+   "quote": "defaults, which set CMOS 1Bh (secondary IDE master type) to \"auto\" (44h)."
+  },
+  {
+   "id": "autologin",
+   "claim": "every box logs itself in after a reboot",
+   "file": "docs/fleet-auto-login.md",
+   "line": 1,
+   "quote": "# Fleet Auto-Login (agent survives reboots)"
+  }
+ ]
+}

@@ -1,0 +1,631 @@
+{
+  "figure": "ra-provenance",
+  "about": "Every label the ra-provenance figure (where the clean-room driver code came from) draws, with the tracked file, line and verbatim quote that state it; 'also' lists further sources of the same label. diagrams/ra_provenance.py refuses to build when a quote is no longer at its line (build.verify_quote) or a cited file is not tracked in git. State of 2026-12-16.",
+  "rows": [
+    {
+      "id": "mesa-title",
+      "text": "Mesa's Glide driver",
+      "claim": "The ICD is a fork of Mesa's Glide driver.",
+      "file": "voodoo-cleanroom/README.md",
+      "line": 274,
+      "quote": "A fork of **Mesa 6.2.2's Glide driver** (`src/mesa/drivers/glide/`), from"
+    },
+    {
+      "id": "mesa-dir",
+      "text": "src/mesa/drivers/glide",
+      "claim": "The Glide driver lives in Mesa's src/mesa/drivers/glide.",
+      "file": "voodoo-cleanroom/README.md",
+      "line": 274,
+      "quote": "A fork of **Mesa 6.2.2's Glide driver** (`src/mesa/drivers/glide/`), from"
+    },
+    {
+      "id": "mesa-authors",
+      "text": "Brian Paul et al.",
+      "claim": "Mesa is Brian Paul et al.",
+      "file": "voodoo-cleanroom/FORKS.md",
+      "line": 39,
+      "quote": "- **MesaFX:** MIT / Mesa license (Brian Paul et al.)."
+    },
+    {
+      "id": "mesa-licence",
+      "text": "MIT / Mesa licence",
+      "claim": "MesaFX is under the MIT / Mesa licence.",
+      "file": "voodoo-cleanroom/FORKS.md",
+      "line": 39,
+      "quote": "- **MesaFX:** MIT / Mesa license (Brian Paul et al.)."
+    },
+    {
+      "id": "mesafx-title",
+      "text": "sezero/MesaFX-6.2",
+      "claim": "Our ICD fork is a fork of sezero/MesaFX-6.2.",
+      "md": "[sezero/MesaFX-6.2](https://github.com/sezero/MesaFX-6.2)",
+      "file": "voodoo-cleanroom/FORKS.md",
+      "line": 9,
+      "quote": "| [voidsstr/retro3dfx-gl](https://github.com/voidsstr/retro3dfx-gl) | [sezero/MesaFX-6.2](https://github.com/sezero/MesaFX-6.2) |"
+    },
+    {
+      "id": "mesafx-version",
+      "text": "Mesa 6.2.2",
+      "claim": "sezero's MesaFX-6.2 carries Mesa 6.2.2's Glide driver.",
+      "file": "voodoo-cleanroom/README.md",
+      "line": 274,
+      "quote": "A fork of **Mesa 6.2.2's Glide driver** (`src/mesa/drivers/glide/`), from sezero's [MesaFX-6.2](https://github.com/sezero/MesaFX-6.2)"
+    },
+    {
+      "id": "mesafx-forkpoint",
+      "text": "fork point fd191eb",
+      "claim": "The fork point is sezero's fd191eb.",
+      "md": "fork point `fd191eb`",
+      "file": "voodoo-cleanroom/FORKS.md",
+      "line": 9,
+      "quote": "sezero's `fd191eb` (2023-02-02)"
+    },
+    {
+      "id": "mesafx-date",
+      "text": "from 2023-02-02",
+      "claim": "fd191eb is dated 2023-02-02.",
+      "md": "(2023-02-02)",
+      "file": "voodoo-cleanroom/FORKS.md",
+      "line": 9,
+      "quote": "sezero's `fd191eb` (2023-02-02)"
+    },
+    {
+      "id": "gl-title",
+      "text": "voidsstr/retro3dfx-gl",
+      "claim": "Our ICD fork is voidsstr/retro3dfx-gl.",
+      "md": "[voidsstr/retro3dfx-gl](https://github.com/voidsstr/retro3dfx-gl)",
+      "file": "voodoo-cleanroom/FORKS.md",
+      "line": 9,
+      "quote": "| [voidsstr/retro3dfx-gl](https://github.com/voidsstr/retro3dfx-gl) | [sezero/MesaFX-6.2](https://github.com/sezero/MesaFX-6.2) |"
+    },
+    {
+      "id": "gl-version",
+      "text": "OpenGL ICD 0.1.93 r10",
+      "claim": "The current ICD build is 0.1.93 r10 (fork master 26d6ee5).",
+      "md": "OpenGL ICD **0.1.93 r10** (fork master `26d6ee5`)",
+      "file": "voodoo-cleanroom/README.md",
+      "line": 63,
+      "quote": "| **OpenGL ICD** (MesaFX 6.2.2 fork) | **0.1.93 r10** (fork master `26d6ee5`"
+    },
+    {
+      "id": "gl-files",
+      "text": "retroicd.dll · retrogl.dll",
+      "claim": "It runs the V5 6000 on .124 as the system ICD retroicd.dll and game-local retrogl.dll.",
+      "md": "the system ICD `retroicd.dll` and game-local `retrogl.dll` on .124",
+      "file": "voodoo-cleanroom/README.md",
+      "line": 63,
+      "quote": "**Runs the V5 6000 on `.124`** as the system ICD (`retroicd.dll`) and game-local (`retrogl.dll`)"
+    },
+    {
+      "id": "gl-doom3",
+      "text": "runs the stock DOOM 3 exe",
+      "claim": "The stock DOOM 3 1.3 exe runs on it.",
+      "md": "runs the stock DOOM 3 1.3 exe",
+      "file": "voodoo-cleanroom/README.md",
+      "line": 63,
+      "quote": "**the stock DOOM 3 1.3 exe runs**"
+    },
+    {
+      "id": "dx6-title",
+      "text": "DirectX 6 interfaces",
+      "claim": "ddglide translates System Shock 2's DirectX 6 calls.",
+      "file": "voodoo-cleanroom/ddglide/README.md",
+      "line": 4,
+      "quote": "translates its DirectX 6 calls (IDirectDraw4, IDirectDrawSurface4, IDirect3D3,"
+    },
+    {
+      "id": "dx6-ifaces",
+      "text": "IDirectDraw4 · IDirect3DDevice3",
+      "claim": "The interfaces include IDirectDraw4 and IDirect3DDevice3.",
+      "md": "IDirectDraw4, IDirectDrawSurface4, IDirect3D3, IDirect3DDevice3",
+      "file": "voodoo-cleanroom/ddglide/README.md",
+      "line": 4,
+      "quote": "translates its DirectX 6 calls (IDirectDraw4, IDirectDrawSurface4, IDirect3D3, IDirect3DDevice3, pre-transformed vertices"
+    },
+    {
+      "id": "dx6-darkengine",
+      "text": "the Dark Engine's renderer",
+      "claim": "The retail Dark Engine renders through DirectX 6.",
+      "md": "the retail Dark Engine's renderer",
+      "file": "voodoo-cleanroom/ddglide/README.md",
+      "line": 17,
+      "quote": "Neither the retail Dark Engine (`lgd3d\\d6*`, DirectX 6)"
+    },
+    {
+      "id": "ddglide-cleanroom",
+      "text": "clean-room, written by us",
+      "claim": "ddglide is clean-room lane code, not a fork.",
+      "md": "clean-room, written by us",
+      "file": "voodoo-cleanroom/ddglide/README.md",
+      "line": 3,
+      "quote": "**Lane:** clean-room. **What:** a `ddraw.dll` that sits beside"
+    },
+    {
+      "id": "ddglide-title",
+      "text": "ddglide · ddraw.dll",
+      "claim": "ddglide is a ddraw.dll that sits beside the game.",
+      "md": "[`ddglide`](voodoo-cleanroom/ddglide/README.md): a `ddraw.dll`",
+      "file": "voodoo-cleanroom/ddglide/README.md",
+      "line": 3,
+      "quote": "a `ddraw.dll` that sits beside System Shock 2's engine"
+    },
+    {
+      "id": "ddglide-what",
+      "text": "DirectX 6 to Glide 3, on our h5 Glide",
+      "claim": "It translates DirectX 6 into Glide 3 calls on our h5 glide3x.dll.",
+      "md": "DirectX 6 to Glide 3 calls on our h5 `glide3x.dll`",
+      "file": "voodoo-cleanroom/ddglide/README.md",
+      "line": 5,
+      "quote": "into Glide 3 calls on our h5 `glide3x.dll`."
+    },
+    {
+      "id": "ddglide-games",
+      "text": "System Shock 2 and Thief Gold",
+      "claim": "System Shock 2 and Thief Gold 1.37 run through it.",
+      "md": "System Shock 2 and Thief Gold 1.37",
+      "file": "voodoo-cleanroom/ddglide/README.md",
+      "line": 43,
+      "quote": "**Thief Gold 1.37** uses the same renderer and runs through the same DLL",
+      "also": [
+        {
+          "file": "voodoo-cleanroom/ddglide/README.md",
+          "line": 3,
+          "quote": "a `ddraw.dll` that sits beside System Shock 2's engine"
+        }
+      ]
+    },
+    {
+      "id": "ddglide-chips",
+      "text": "all four chips of the V5 6000",
+      "claim": "It puts System Shock 2 on all four chips of the Voodoo 5 6000.",
+      "md": "on all four chips of the V5 6000",
+      "file": "voodoo-cleanroom/ddglide/README.md",
+      "line": 1,
+      "quote": "# ddglide - System Shock 2 on Glide (all four chips of the Voodoo 5 6000)"
+    },
+    {
+      "id": "glidegpl-title",
+      "text": "3dfx Glide GPL release",
+      "claim": "Glide is 3dfx's open release under the 3dfx Glide Source Code GPL.",
+      "file": "voodoo-cleanroom/FORKS.md",
+      "line": 37,
+      "quote": "- **Glide:** 3dfx Glide Source Code General Public License — 3dfx's genuine"
+    },
+    {
+      "id": "glidegpl-own",
+      "text": "3dfx's own open release",
+      "claim": "It is 3dfx's genuine 1999-2000 open release.",
+      "md": "3dfx's own 1999–2000 open release",
+      "file": "voodoo-cleanroom/FORKS.md",
+      "line": 37,
+      "quote": "3dfx's genuine 1999–2000 open release"
+    },
+    {
+      "id": "glidegpl-dates",
+      "text": "h3 Nov 1999 · h5 Jun 2000",
+      "claim": "h3 from November 1999, cvg from December 1999, h5/Napalm from June 2000.",
+      "md": "h3 November 1999, cvg December 1999, h5 (Napalm) June 2000",
+      "file": "voodoo-cleanroom/FORKS.md",
+      "line": 38,
+      "quote": "(h3 from November 1999, cvg from December 1999, h5/Napalm from June 2000)."
+    },
+    {
+      "id": "glidegpl-licence",
+      "text": "3dfx Glide Source Code GPL",
+      "claim": "The licence is the 3dfx Glide Source Code General Public License.",
+      "md": "3dfx Glide Source Code GPL",
+      "file": "voodoo-cleanroom/FORKS.md",
+      "line": 37,
+      "quote": "- **Glide:** 3dfx Glide Source Code General Public License"
+    },
+    {
+      "id": "sezglide-title",
+      "text": "sezero/glide",
+      "claim": "Our Glide fork is a fork of sezero/glide.",
+      "md": "[sezero/glide](https://github.com/sezero/glide)",
+      "file": "voodoo-cleanroom/FORKS.md",
+      "line": 10,
+      "quote": "| [voidsstr/retro3dfx-glide](https://github.com/voidsstr/retro3dfx-glide) | [sezero/glide](https://github.com/sezero/glide) |"
+    },
+    {
+      "id": "sezglide-what-1",
+      "text": "maintained fork of the",
+      "claim": "sezero/glide is the maintained fork of 3dfx's SourceForge CVS release.",
+      "file": "scripts/3dfx/glide-sdk/README.md",
+      "line": 14,
+      "quote": "(the maintained fork of 3dfx's SourceForge CVS release)"
+    },
+    {
+      "id": "sezglide-what-2",
+      "text": "SourceForge CVS release",
+      "claim": "sezero/glide is the maintained fork of 3dfx's SourceForge CVS release.",
+      "md": "the maintained fork of 3dfx's SourceForge CVS release",
+      "file": "scripts/3dfx/glide-sdk/README.md",
+      "line": 14,
+      "quote": "(the maintained fork of 3dfx's SourceForge CVS release)"
+    },
+    {
+      "id": "sezglide-forkpoint",
+      "text": "fork point ee38094",
+      "claim": "Our Glide fork point is ee38094.",
+      "md": "fork point `ee38094`",
+      "file": "voodoo-cleanroom/FORKS.md",
+      "line": 10,
+      "quote": "`ee38094805f778566cc752c6d854f058253234de`"
+    },
+    {
+      "id": "glide-title",
+      "text": "voidsstr/retro3dfx-glide",
+      "claim": "Our Glide fork is voidsstr/retro3dfx-glide.",
+      "md": "[voidsstr/retro3dfx-glide](https://github.com/voidsstr/retro3dfx-glide)",
+      "file": "voodoo-cleanroom/FORKS.md",
+      "line": 10,
+      "quote": "| [voidsstr/retro3dfx-glide](https://github.com/voidsstr/retro3dfx-glide) | [sezero/glide](https://github.com/sezero/glide) |"
+    },
+    {
+      "id": "glide-h1h7",
+      "text": "h5 init fixes H1–H7: TLS, guards",
+      "claim": "Fork 839143c: h5 TLS accessor (H1), grGetString guard, map/slave/SLI-AA guards, XP escape, FX_GLIDE_BPP (H1-H7).",
+      "md": "h5 init fixes H1–H7 (TLS accessor, `grGetString` and map/slave/SLI-AA guards, XP escape)",
+      "file": "voodoo-cleanroom/README.md",
+      "line": 1688,
+      "quote": "h5: TLS accessor (H1), `grGetString` guard, map/slave/SLI-AA guards, XP escape, `FX_GLIDE_BPP` (H1–H7)"
+    },
+    {
+      "id": "glide-g3",
+      "text": "bounded FIFO waits (G3), SLI/AA guard",
+      "claim": "Fork 694e2e3 bounds the FIFO makeRoom stall and grSstIdle busy-wait (G3); SLIAA-GUARD refuses SLI/AA requests no kernel can program.",
+      "md": "bounded FIFO waits (G3), the SLI/AA guard",
+      "file": "voodoo-cleanroom/README.md",
+      "line": 1689,
+      "quote": "h5 G3: the FIFO `makeRoom` stall and `grSstIdle` busy-wait bounded",
+      "also": [
+        {
+          "file": "voodoo-cleanroom/README.md",
+          "line": 1695,
+          "quote": "SLIAA-GUARD: refuse SLI/AA requests no kernel can program"
+        }
+      ]
+    },
+    {
+      "id": "glide-dll",
+      "text": "glide3x.dll 104fa84 on .124",
+      "claim": "glide3x.dll from fork glide-devel-sezero 104fa84 is in .124's system32.",
+      "md": "`glide3x.dll` `104fa84` in .124's system32",
+      "file": "voodoo-cleanroom/README.md",
+      "line": 65,
+      "quote": "`glide3x.dll` md5 `0fa2da0a` (fork `glide-devel-sezero` `104fa84`, the samemode build) in `.124`'s system32"
+    },
+    {
+      "id": "glide-sli",
+      "text": "4-chip SLI · 2x, 4x and 8x AA",
+      "claim": "It drives the V5 6000 under our kernel driver: 4-chip SLI and 2x/4x/8x AA.",
+      "md": "4-chip SLI and 2x/4x/8x AA",
+      "file": "voodoo-cleanroom/README.md",
+      "line": 65,
+      "quote": "**Drives the V5 6000** under our kernel driver: 4-chip SLI and 2x/4x/8x AA"
+    },
+    {
+      "id": "regs-title",
+      "text": "Open register sources",
+      "claim": "vcr-kmd was written from open register sources (Glide GPL headers, tdfxfb, xf86-video-tdfx).",
+      "file": "CLAUDE.md",
+      "line": 332,
+      "quote": "open register sources (Glide GPL headers, tdfxfb, xf86-video-tdfx)"
+    },
+    {
+      "id": "regs-glide",
+      "text": "Glide GPL headers + SLI sequence",
+      "claim": "vcr-kmd's register offsets and bit values are the Glide GPL release's; its SLI code ports the Glide GPL dos_mode.c sequence.",
+      "md": "the Glide GPL headers' register offsets and its `dos_mode.c` SLI sequence",
+      "file": "voodoo-cleanroom/vcr-kmd/include/vcr_regs.h",
+      "line": 5,
+      "quote": "Offsets and bit values are the ones published in the 3dfx Glide GPL release",
+      "also": [
+        {
+          "file": "voodoo-cleanroom/vcr-kmd/README.md",
+          "line": 353,
+          "quote": "our port of the Glide GPL `dos_mode.c` sequence"
+        }
+      ]
+    },
+    {
+      "id": "regs-tdfxfb",
+      "text": "Linux tdfxfb mode-set recipe",
+      "claim": "The register recipe follows the open Linux tdfxfb driver.",
+      "md": "Linux tdfxfb's mode-set recipe",
+      "file": "voodoo-cleanroom/vcr-kmd/include/vcr_modes.h",
+      "line": 8,
+      "quote": "The register recipe follows the open Linux tdfxfb driver (GPL):"
+    },
+    {
+      "id": "regs-xf86",
+      "text": "xf86-video-tdfx PLL limits",
+      "claim": "xf86-video-tdfx's CalcPLL limits.",
+      "md": "xf86-video-tdfx's PLL limits",
+      "file": "voodoo-cleanroom/vcr-kmd/docs/research-xp-driver-toolchain.md",
+      "line": 69,
+      "quote": "- xf86-video-tdfx (MIT): `CalcPLL` keeps **M in 1..56 (higher jitters)** and"
+    },
+    {
+      "id": "regs-napalm",
+      "text": "3dfx Napalm spec and databook",
+      "claim": "3dfx's Napalm (V4/V5) spec r1.13 and databook r1.12.",
+      "md": "3dfx's Napalm spec and databook",
+      "file": "voodoo-cleanroom/vcr-kmd/docs/research-xp-driver-toolchain.md",
+      "line": 66,
+      "quote": "**Napalm (V4/V5) spec r1.13 and databook r1.12**."
+    },
+    {
+      "id": "regs-pill",
+      "text": "our code, written from them",
+      "claim": "Our own driver is written from open sources.",
+      "md": "our code, written from them",
+      "file": "voodoo-cleanroom/vcr-kmd/docs/survey-3dfx-h5-kmd.md",
+      "line": 6,
+      "quote": "so our own driver can be written from open sources (Glide GPL `h3cinit`, X.org"
+    },
+    {
+      "id": "vendor-title",
+      "text": "Vendor driver, read only",
+      "claim": "golden/ holds register captures from the vendor driver, the reference our math is checked against.",
+      "file": "voodoo-cleanroom/vcr-kmd/README.md",
+      "line": 22,
+      "quote": "| `golden/` | register captures from the vendor driver, the reference our math is checked against |"
+    },
+    {
+      "id": "vendor-am",
+      "text": "AmigaMerlin 3.1-R11 captures",
+      "claim": "The captures are AmigaMerlin 3.1-R11's registers on .124.",
+      "md": "AmigaMerlin 3.1-R11's registers, captured on the card",
+      "file": "voodoo-cleanroom/vcr-kmd/README.md",
+      "line": 304,
+      "quote": "`golden/amigamerlin-3.1-r11_192.168.1.124.json` holds the vendor's IO"
+    },
+    {
+      "id": "vendor-h5",
+      "text": "3dfx's H5 kernel source, surveyed",
+      "claim": "3dfx's H5 kernel driver was surveyed as a behavioural map, guidance only.",
+      "md": "3dfx's H5 kernel driver source, surveyed for behaviour",
+      "file": "voodoo-cleanroom/vcr-kmd/docs/survey-3dfx-h5-kmd.md",
+      "line": 1,
+      "quote": "# What 3dfx's H5 W2K/XP kernel driver does — a behavioural map (guidance only)"
+    },
+    {
+      "id": "vendor-pill",
+      "text": "checked against · no code copied",
+      "claim": "Our math is checked against the captures; no code is copied from the H5 driver.",
+      "md": "checked against, no code copied",
+      "file": "voodoo-cleanroom/vcr-kmd/README.md",
+      "line": 22,
+      "quote": "register captures from the vendor driver, the reference our math is checked against",
+      "also": [
+        {
+          "file": "voodoo-cleanroom/vcr-kmd/docs/survey-3dfx-h5-kmd.md",
+          "line": 4,
+          "quote": "**No code is copied from it"
+        }
+      ]
+    },
+    {
+      "id": "kmd-title",
+      "text": "vcr-kmd · XP kernel pair",
+      "claim": "vcr-kmd is our own XP kernel-mode driver pair for 3dfx cards.",
+      "md": "[`vcr-kmd`](voodoo-cleanroom/vcr-kmd/README.md)",
+      "file": "voodoo-cleanroom/vcr-kmd/README.md",
+      "line": 1,
+      "quote": "# vcr-kmd — our own XP kernel-mode driver pair for 3dfx cards"
+    },
+    {
+      "id": "kmd-pair",
+      "text": "vcrmp.sys miniport + vcrdd.dll",
+      "claim": "The miniport vcrmp.sys and the GDI display driver vcrdd.dll.",
+      "md": "the miniport `vcrmp.sys` and the display driver `vcrdd.dll`",
+      "file": "voodoo-cleanroom/vcr-kmd/README.md",
+      "line": 5,
+      "quote": "the **miniport** (`vcrmp.sys`) and **GDI display driver** (`vcrdd.dll`) that"
+    },
+    {
+      "id": "kmd-hals",
+      "text": "2D, DirectDraw, DX7 Direct3D HAL",
+      "claim": "The display DLL has a 2D engine, DirectDraw and a DX7 D3D HAL.",
+      "md": "2D engine, DirectDraw and a DX7 Direct3D HAL",
+      "file": "CLAUDE.md",
+      "line": 363,
+      "quote": "miniport + display DLL with 2D engine, DirectDraw and a DX7 D3D HAL"
+    },
+    {
+      "id": "kmd-build",
+      "text": "mingw-w64, no DDK",
+      "claim": "Built with mingw-w64 i686, no DDK.",
+      "md": "built with mingw-w64, no DDK",
+      "file": "voodoo-cleanroom/vcr-kmd/README.md",
+      "line": 37,
+      "quote": "mingw-w64 i686, no DDK."
+    },
+    {
+      "id": "kmd-modes",
+      "text": "123/123 vendor modes byte-identical",
+      "claim": "All 123 modes AmigaMerlin offers on .124 are byte-identical to what our driver computes.",
+      "md": "all 123 of the vendor's modes byte-identical",
+      "file": "voodoo-cleanroom/vcr-kmd/README.md",
+      "line": 307,
+      "quote": "**All 123 are byte-identical to what our driver computes**"
+    },
+    {
+      "id": "kmd-sli",
+      "text": "4-chip SLI config = the vendor's",
+      "claim": "Config space equals the vendor's under 4-chip SLI.",
+      "md": "4-chip SLI config space equal to the vendor's",
+      "file": "voodoo-cleanroom/vcr-kmd/README.md",
+      "line": 358,
+      "quote": "- **Config space equals the vendor's under 4-chip SLI** - all four chips'"
+    },
+    {
+      "id": "kmd-since",
+      "text": "drives the V5 6000 since 2026-09-26",
+      "claim": "On the V5 6000 since 2026-09-26: our driver drives the desktop.",
+      "md": "drives the V5 6000 since 2026-09-26",
+      "file": "voodoo-cleanroom/vcr-kmd/README.md",
+      "line": 311,
+      "quote": "**ON THE V5 6000 (2026-09-26): our driver drives the desktop.**"
+    },
+    {
+      "id": "earlier-header",
+      "text": "Earlier attempts · ours, never ran on a card",
+      "claim": "Neither vcr-disp nor fxD3D was ever proven on hardware.",
+      "file": "voodoo-cleanroom/README.md",
+      "line": 68,
+      "quote": "no GDI chassis | never |",
+      "also": [
+        {
+          "file": "voodoo-cleanroom/README.md",
+          "line": 592,
+          "quote": "It has **never run on a card**"
+        }
+      ]
+    },
+    {
+      "id": "tmpl-title",
+      "text": "Open drivers as templates",
+      "claim": "fxD3D used vmdisp9x, RISCyVoodoo and triatomic as host-driver templates.",
+      "file": "voodoo-cleanroom/FORKS.md",
+      "line": 48,
+      "quote": "RISCyVoodoo and triatomic as host-driver templates."
+    },
+    {
+      "id": "tmpl-a",
+      "text": "vmdisp9x · RISCyVoodoo",
+      "claim": "vcr-disp was modelled on Device3Dfx, RISCyVoodoo and vmdisp9x; fxD3D used vmdisp9x and RISCyVoodoo as templates.",
+      "md": "vcr-disp was modelled on Device3Dfx, RISCyVoodoo and vmdisp9x",
+      "file": "voodoo-cleanroom/FORKS.md",
+      "line": 45,
+      "quote": "original code modelled on the open Device3Dfx (Linux kernel driver), RISCyVoodoo (NT) and vmdisp9x (9x)",
+      "also": [
+        {
+          "file": "voodoo-cleanroom/FORKS.md",
+          "line": 47,
+          "quote": "with vmdisp9x, RISCyVoodoo and triatomic as host-driver templates."
+        }
+      ]
+    },
+    {
+      "id": "tmpl-b",
+      "text": "triatomic · Device3Dfx",
+      "claim": "fxD3D used triatomic as a host-driver template; vcr-disp was modelled on Device3Dfx.",
+      "md": "fxD3D used vmdisp9x, RISCyVoodoo and triatomic as host-driver templates",
+      "file": "voodoo-cleanroom/FORKS.md",
+      "line": 47,
+      "quote": "with vmdisp9x, RISCyVoodoo and triatomic as host-driver templates.",
+      "also": [
+        {
+          "file": "voodoo-cleanroom/FORKS.md",
+          "line": 45,
+          "quote": "original code modelled on the open Device3Dfx (Linux kernel driver), RISCyVoodoo (NT) and vmdisp9x (9x)"
+        }
+      ]
+    },
+    {
+      "id": "tmpl-c",
+      "text": "read for structure, not copied",
+      "claim": "Both were read for structure, not copied.",
+      "file": "voodoo-cleanroom/FORKS.md",
+      "line": 48,
+      "quote": "Both were read for structure, not copied."
+    },
+    {
+      "id": "vcrdisp-title",
+      "text": "vcr-disp",
+      "claim": "vcr-disp is our cooperative display-driver skeleton.",
+      "md": "[`vcr-disp`](voodoo-cleanroom/vcr-disp/README.md)",
+      "file": "voodoo-cleanroom/vcr-disp/README.md",
+      "line": 1,
+      "quote": "# vcr-disp — our cooperative display-driver skeleton"
+    },
+    {
+      "id": "vcrdisp-what",
+      "text": "HWCEXT escape-server skeleton",
+      "claim": "A display driver whose main job is to answer the HWCEXT escapes our Glide sends; a skeleton.",
+      "md": "an HWCEXT escape-server skeleton",
+      "file": "voodoo-cleanroom/vcr-disp/README.md",
+      "line": 17,
+      "quote": "a skeleton whose DDK driver cannot compile",
+      "also": [
+        {
+          "file": "voodoo-cleanroom/vcr-disp/README.md",
+          "line": 12,
+          "quote": "escapes our Glide sends (`ExtEscape` codes `0x3df3` / `0xfd3` / `0x13df3`)"
+        }
+      ]
+    },
+    {
+      "id": "vcrdisp-state",
+      "text": "cannot compile",
+      "claim": "Its DDK driver cannot compile.",
+      "md": "cannot compile",
+      "file": "voodoo-cleanroom/vcr-disp/README.md",
+      "line": 17,
+      "quote": "a skeleton whose DDK driver cannot compile"
+    },
+    {
+      "id": "fxd3d-title",
+      "text": "fxD3D · scripts/3dfx",
+      "claim": "fxD3D is the display driver + D3D HAL in scripts/3dfx.",
+      "md": "fxD3D ([`scripts/3dfx`](scripts/3dfx/README.md))",
+      "file": "voodoo-cleanroom/README.md",
+      "line": 69,
+      "quote": "| **Display driver + D3D HAL — fxD3D** (`../scripts/3dfx/`) |"
+    },
+    {
+      "id": "fxd3d-what",
+      "text": "D3D 6/7 HAL + kernel Glide backend",
+      "claim": "fxd3ddd.dll is a DirectX 6/7 Direct3D + DirectDraw HAL with a kernel-mode Glide backend.",
+      "md": "a Direct3D 6/7 HAL with a kernel-mode Glide backend",
+      "file": "voodoo-cleanroom/README.md",
+      "line": 589,
+      "quote": "`fxd3ddd.dll` is a real DirectX 6/7 **Direct3D + DirectDraw HAL** with a **kernel-mode Glide backend**"
+    },
+    {
+      "id": "fxd3d-state",
+      "text": "code-complete to M4c-2, host-tested",
+      "claim": "Code-complete through milestone M4c-2, host-tested only.",
+      "md": "code-complete through milestone M4c-2, host-tested only, never ran on a card",
+      "file": "voodoo-cleanroom/README.md",
+      "line": 69,
+      "quote": "**Code-complete through milestone M4c-2, host-tested only.**"
+    },
+    {
+      "id": "superseded",
+      "text": "superseded 2026-09-25",
+      "claim": "vcr-disp was superseded by vcr-kmd on 2026-09-25.",
+      "md": "superseded by vcr-kmd on 2026-09-25",
+      "file": "voodoo-cleanroom/vcr-disp/README.md",
+      "line": 3,
+      "quote": "**Superseded by [`../vcr-kmd/`](../vcr-kmd/README.md) (2026-09-25)**"
+    },
+    {
+      "id": "licences",
+      "text": "Both upstream licences allow redistribution, and our forks keep the upstream licence files.",
+      "claim": "Both upstream licences allow redistribution; the forks keep the upstream licence files.",
+      "file": "voodoo-cleanroom/FORKS.md",
+      "line": 41,
+      "quote": "Both allow redistribution; the forks keep the upstream license files."
+    },
+    {
+      "id": "h5-stopgap",
+      "text": "Not drawn: vcr-disp-h5/, prebuilt binaries of 3dfx's vintage H5 driver kept as a Voodoo 3 stopgap - not ours, not clean-room.",
+      "claim": "vcr-disp-h5/dist/ is not ours and not clean-room: a prebuilt vintage H5 driver package kept as a stopgap; Voodoo 3 only.",
+      "md": "[`vcr-disp-h5/`](voodoo-cleanroom/vcr-disp-h5/README.md), in the same directory, is not ours and not clean-room: prebuilt binaries of 3dfx's vintage H5 driver, kept as a Voodoo 3 stopgap.",
+      "file": "voodoo-cleanroom/FORKS.md",
+      "line": 50,
+      "quote": "**`vcr-disp-h5/dist/`** is *not* ours and not clean-room: a prebuilt vintage H5 driver package from the `retro-3dfx` lane, kept as a stopgap.",
+      "also": [
+        {
+          "file": "voodoo-cleanroom/vcr-disp-h5/README.md",
+          "line": 26,
+          "quote": "**Voodoo 3 only.**"
+        }
+      ]
+    }
+  ]
+}

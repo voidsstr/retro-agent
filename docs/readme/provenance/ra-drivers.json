@@ -1,0 +1,1348 @@
+{
+ "about": "Provenance of every number and factual claim in README.md's section \"The 3dfx driver work\": the file, the line the quote starts on, and the verbatim quote. Figures and generated tables carry their own provenance in docs/readme/src/data/*.json. Check: build.verify_quote(row) for every row.",
+ "rows": [
+  {
+   "id": "glide-gpl",
+   "claim": "Glide is a fork of 3dfx's own release under the 3dfx Glide Source Code GPL, 1999-2000",
+   "file": "voodoo-cleanroom/README.md",
+   "line": 4,
+   "quote": "3dfx's own **Glide** (released under the 3dfx Glide Source Code GPL in 1999–2000)"
+  },
+  {
+   "id": "mesa-fork",
+   "claim": "the OpenGL ICD is Mesa 6.2.2's Glide driver via sezero's MesaFX",
+   "file": "voodoo-cleanroom/README.md",
+   "line": 5,
+   "quote": "**Mesa 6.2.2**'s Glide driver (MIT, Brian Paul, via sezero's MesaFX)"
+  },
+  {
+   "id": "every-layer",
+   "claim": "every layer is source we can fix, instrument and optimize",
+   "file": "voodoo-cleanroom/README.md",
+   "line": 6,
+   "quote": "Every layer is source we can fix, instrument and optimize."
+  },
+  {
+   "id": "kmd-pair",
+   "claim": "vcr-kmd is our own XP kernel driver pair (vcrmp.sys + vcrdd.dll) replacing AmigaMerlin's 3dfxvs",
+   "file": "voodoo-cleanroom/vcr-kmd/README.md",
+   "line": 5,
+   "quote": "the **miniport** (`vcrmp.sys`) and **GDI display driver** (`vcrdd.dll`) that replace AmigaMerlin's `3dfxvs` on Windows XP."
+  },
+  {
+   "id": "four-chips",
+   "claim": "the Voodoo 5 6000 in .124 has four VSA-100 chips",
+   "file": "voodoo-cleanroom/README.md",
+   "line": 103,
+   "quote": "Voodoo 5 6000 (Strange God AGP reproduction, `121A:0009`, 4 VSA-100 chips)"
+  },
+  {
+   "id": "box-os-crt",
+   "claim": ".124 runs Windows XP SP3 on a CRT",
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1205/TARGETS.md",
+   "line": 27,
+   "quote": "Windows XP SP3, a 1998 CRT, and the Voodoo 5 6000 (Strange God AGP reproduction)"
+  },
+  {
+   "id": "box-cpu-mem",
+   "claim": ".124: Athlon XP 2400+ at 2004 MHz; 4x VSA-100, 64 MB a chip",
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/README.md",
+   "line": 3,
+   "quote": "`.124`: Athlon XP 2400+ at 2004 MHz, V5 6000 (4x VSA-100, 64 MB a chip = 256 MB)"
+  },
+  {
+   "id": "am-rollback-icd",
+   "claim": "AmigaMerlin's ICD stays on the box: rollback is one registry value",
+   "file": "voodoo-cleanroom/README.md",
+   "line": 938,
+   "quote": "rem rollback (AmigaMerlin on .124):"
+  },
+  {
+   "id": "am-rollback-pkg",
+   "claim": "deploy_box.py keeps AmigaMerlin 3.1's package (kernel driver, Glide, ICD) as the rollback package",
+   "file": "voodoo-cleanroom/vcr-kmd/tools/deploy_box.py",
+   "line": 324,
+   "quote": "default=\"am31.inf,3dfxvsm.sys,3dfxvs.dll,glide2x.dll,glide3x.dll,\""
+  },
+  {
+   "id": "sli-aa",
+   "claim": "our Glide drives the V5 6000 under our kernel driver: 4-chip SLI and 2x/4x/8x AA, in games",
+   "file": "voodoo-cleanroom/README.md",
+   "line": 65,
+   "quote": "**Drives the V5 6000** under our kernel driver: 4-chip SLI and 2x/4x/8x AA (`perf_1215/aa_rounds/`), Quake III / Quake II / RtCW / Serious Sam / DOOM 3"
+  },
+  {
+   "id": "kernel-programs-sliaa",
+   "claim": "Glide's SLI/AA request is programmed by our miniport",
+   "file": "voodoo-cleanroom/vcr-kmd/README.md",
+   "line": 79,
+   "quote": "SLI/AA request is programmed by the kernel (`miniport/vcrmp_sli.c`)"
+  },
+  {
+   "id": "chip-lacks",
+   "claim": "the VSA-100 has no cube maps, no DOT3 and no two-sided stencil",
+   "file": "voodoo-cleanroom/docs/research/doom3-v5/r04-vsa100-capabilities.md",
+   "line": 117,
+   "quote": "no cube maps, no DOT3/EMBM, no dependent reads, no vertex T&L, no two-sided stencil"
+  },
+  {
+   "id": "one-sided",
+   "claim": "its stencil is one-sided",
+   "file": "voodoo-cleanroom/docs/research/doom3-v5/r04-vsa100-capabilities.md",
+   "line": 91,
+   "quote": "Stencil is real but one-sided."
+  },
+  {
+   "id": "stock-doom3",
+   "claim": "the stock DOOM 3 1.3 exe runs on ICD 0.1.93",
+   "file": "voodoo-cleanroom/README.md",
+   "line": 63,
+   "quote": "**the stock DOOM 3 1.3 exe runs**"
+  },
+  {
+   "id": "emulated-three",
+   "claim": "ICD 0.1.93 emulates cube maps, DOT3 and two-sided stencil",
+   "file": "voodoo-cleanroom/CHANGELOG.md",
+   "line": 47,
+   "quote": "DOOM 3 on the stock exe: cube maps + DOT3 + two-sided stencil emulated"
+  },
+  {
+   "id": "ddglide-ss2",
+   "claim": "ddglide runs System Shock 2 on Glide on all four chips",
+   "file": "voodoo-cleanroom/ddglide/README.md",
+   "line": 1,
+   "quote": "System Shock 2 on Glide (all four chips of the Voodoo 5 6000)"
+  },
+  {
+   "id": "ddglide-thief",
+   "claim": "Thief Gold runs through the same DLL",
+   "file": "voodoo-cleanroom/ddglide/README.md",
+   "line": 43,
+   "quote": "**Thief Gold 1.37** uses the same renderer and runs through the same DLL"
+  },
+  {
+   "id": "mingw-no-ddk",
+   "claim": "vcr-kmd is built with mingw-w64, no DDK",
+   "file": "voodoo-cleanroom/vcr-kmd/README.md",
+   "line": 37,
+   "quote": "mingw-w64 i686, no DDK."
+  },
+  {
+   "id": "gcc13-icd",
+   "claim": "the clean-room lane builds with mingw gcc 13 on Linux",
+   "file": "voodoo-cleanroom/README.md",
+   "line": 1965,
+   "quote": "mingw gcc 13 on Linux"
+  },
+  {
+   "id": "gcc13-kmd",
+   "claim": "vcr-kmd toolchain: mingw-w64 i686, gcc 13",
+   "file": "voodoo-cleanroom/vcr-kmd/Makefile",
+   "line": 4,
+   "quote": "Toolchain: mingw-w64 i686 (gcc 13)."
+  },
+  {
+   "id": "gate",
+   "claim": "the pre-deploy gate: host tests and the import check against XP SP3",
+   "file": "voodoo-cleanroom/vcr-kmd/Makefile",
+   "line": 3,
+   "quote": "make check      -> host tests + import check against the XP SP3 export tables"
+  },
+  {
+   "id": "gate-target",
+   "claim": "make check = the import check, then tests/run_all.sh",
+   "file": "voodoo-cleanroom/vcr-kmd/Makefile",
+   "line": 112,
+   "quote": "check: imports bash ../../tests/run_all.sh"
+  },
+  {
+   "id": "lane-rows",
+   "claim": "every fix, deploy and benchmark row says which lane it belongs to",
+   "file": "voodoo-cleanroom/README.md",
+   "line": 21,
+   "quote": "every fix, deploy and benchmark row must say which lane it belongs to"
+  },
+  {
+   "id": "both-lanes-ours",
+   "claim": "both lanes are ours to build, deploy, fix and optimize",
+   "file": "voodoo-cleanroom/README.md",
+   "line": 20,
+   "quote": "are ours to build, deploy, fix and optimize"
+  },
+  {
+   "id": "vintage-tree",
+   "claim": "the vintage tree: display driver, D3D/DDraw HAL, miniport, SGL ICD, Glide",
+   "file": "CLAUDE.md",
+   "line": 290,
+   "quote": "miniport, vintage SGL ICD, vintage Glide) is an active lane of this project"
+  },
+  {
+   "id": "vintage-source",
+   "claim": "the vintage lane is 3dfx's own H5/Napalm driver source",
+   "file": "CLAUDE.md",
+   "line": 387,
+   "quote": "3dfx's own leaked/released **H5/Napalm** driver source."
+  },
+  {
+   "id": "vintage-sgl",
+   "claim": "the vintage ICD is the SGI/3dfx SGL ICD, versions 0.2.x and up",
+   "file": "voodoo-cleanroom/README.md",
+   "line": 19,
+   "quote": "\"SGL\", versions 0.2.x and up) and a different build (Wine + MSVC)"
+  },
+  {
+   "id": "vintage-build",
+   "claim": "the vintage lane builds with Wine + MSVC and the Windows 2000 DDK",
+   "file": "voodoo-cleanroom/README.md",
+   "line": 1965,
+   "quote": "Wine + MSVC / Windows 2000 DDK"
+  },
+  {
+   "id": "vintage-vc6",
+   "claim": "the vintage build is Wine-hosted VC6 + the W2K DDK",
+   "file": ".claude/skills/voodoo5-driver-dev/SKILL.md",
+   "line": 61,
+   "quote": "## Build (Wine-hosted VC6 + W2K DDK)"
+  },
+  {
+   "id": "vintage-tests",
+   "claim": "the vintage lane has its own tests (predeploy.sh, d3dlab goldens)",
+   "file": "voodoo-cleanroom/README.md",
+   "line": 1969,
+   "quote": "`retro-3dfx/tests/` (`predeploy.sh`, `d3dlab` goldens)"
+  },
+  {
+   "id": "vintage-board",
+   "claim": "the vintage lane's box: the Voodoo 5 5500 in .143",
+   "file": "voodoo-cleanroom/README.md",
+   "line": 104,
+   "quote": "| **`.143`** | Voodoo 5 5500, second adapter behind a GeForce 6800 | The vintage lane's box."
+  },
+  {
+   "id": "yardstick",
+   "claim": "AmigaMerlin 3.1-R11 is the yardstick both lanes are measured against",
+   "file": "voodoo-cleanroom/README.md",
+   "line": 1971,
+   "quote": "**AmigaMerlin** (3.1-R11 on `.124`) is a third, retail driver — the stable yardstick both lanes are measured against."
+  },
+  {
+   "id": "no-code-copied",
+   "claim": "no code of 3dfx's H5 kernel driver is copied into vcr-kmd; read for behaviour (guidance only)",
+   "file": "voodoo-cleanroom/vcr-kmd/docs/survey-3dfx-h5-kmd.md",
+   "line": 4,
+   "quote": "**No code is copied from it into `vcr-kmd`**"
+  },
+  {
+   "id": "icd-version",
+   "claim": "the ICD on .124 is MesaFX 0.1.93 r10",
+   "file": "voodoo-cleanroom/README.md",
+   "line": 63,
+   "quote": "**0.1.93 r10** (fork master `26d6ee5`, built `def82204`, 2026-12-16"
+  },
+  {
+   "id": "icd-files",
+   "claim": "the ICD runs as the system ICD retroicd.dll and game-local retrogl.dll",
+   "file": "voodoo-cleanroom/README.md",
+   "line": 63,
+   "quote": "as the system ICD (`retroicd.dll`) and game-local (`retrogl.dll`)"
+  },
+  {
+   "id": "opengl32-route",
+   "claim": "games that link opengl32.dll reach the DLL as the ICD Microsoft's opengl32 calls",
+   "file": "voodoo-cleanroom/README.md",
+   "line": 931,
+   "quote": "Since 0.1.63 the DLL carries the 17 `Drv*` entry points Microsoft's `opengl32` calls"
+  },
+  {
+   "id": "by-name",
+   "claim": "Quake II and id Tech 3 games name retrogl.dll in their driver cvar",
+   "file": "voodoo-cleanroom/README.md",
+   "line": 290,
+   "quote": "as `retrogl.dll`, named by the game's own driver cvar (`r_glDriver` in id Tech 3, `gl_driver` in Quake II)."
+  },
+  {
+   "id": "q3-retrogl",
+   "claim": "Quake III on .124 loads the game-local retrogl.dll",
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/README.md",
+   "line": 14,
+   "quote": "`quake3:retrogl` (game-local ICD 0.1.86 + system32 Glide)"
+  },
+  {
+   "id": "glidexp",
+   "claim": "Glide 2 titles reach our h5 Glide through AmigaMerlin's GlideXP wrapper",
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/gametune_1001/README.md",
+   "line": 81,
+   "quote": "(\"GlideXP\": imports only KERNEL32/USER32, loads `glide3x.dll` by name) - so the Glide 2 titles"
+  },
+  {
+   "id": "ddraw-hal",
+   "claim": "vcrdd.dll carries a DirectDraw HAL",
+   "file": "voodoo-cleanroom/vcr-kmd/README.md",
+   "line": 423,
+   "quote": "The display DLL carries a DirectDraw HAL (`display/vcrdd_ddraw.c`"
+  },
+  {
+   "id": "d3d-hal",
+   "claim": "vcrdd.dll carries a DX7-level Direct3D HAL",
+   "file": "voodoo-cleanroom/vcr-kmd/README.md",
+   "line": 722,
+   "quote": "`display/vcrdd_d3d.c` (DX7-level NT DDI"
+  },
+  {
+   "id": "tnl-cpu",
+   "claim": "Mesa does transform and lighting on the CPU; the Voodoo only rasterizes",
+   "file": "voodoo-cleanroom/README.md",
+   "line": 158,
+   "quote": "Mesa does the transform and lighting on the CPU; the Voodoo only rasterizes."
+  },
+  {
+   "id": "glide-build",
+   "claim": "our h5 glide3x.dll, fork build 104fa84, is in .124's system32",
+   "file": "voodoo-cleanroom/README.md",
+   "line": 65,
+   "quote": "`glide3x.dll` md5 `0fa2da0a` (fork `glide-devel-sezero` `104fa84`, the samemode build) in `.124`'s system32"
+  },
+  {
+   "id": "cmdfifo",
+   "claim": "the command FIFO is Glide's alone; the kernel driver keeps none",
+   "file": "voodoo-cleanroom/vcr-kmd/README.md",
+   "line": 76,
+   "quote": "No command FIFO of our own and no interrupts: the CMDFIFO is Glide's alone"
+  },
+  {
+   "id": "vcrdd-role",
+   "claim": "vcrdd.dll: GDI over the LFB, DrvEscape with HWCEXT for Glide",
+   "file": "voodoo-cleanroom/vcr-kmd/README.md",
+   "line": 17,
+   "quote": "`vcrdd.dll`: GDI primary surface over the LFB, `DrvEscape` (HWCEXT for Glide"
+  },
+  {
+   "id": "pci-fifo",
+   "claim": "the 2D engine and the Direct3D HAL write straight to the chip's PCI FIFO",
+   "file": "voodoo-cleanroom/vcr-kmd/README.md",
+   "line": 68,
+   "quote": "the 2D engine (GDI copies and fills, DirectDraw blits) and the Direct3D HAL's setup unit write straight to the chip's PCI FIFO"
+  },
+  {
+   "id": "vcrmp-role",
+   "claim": "vcrmp.sys: mode set, the flight recorder, the boot-safety counter",
+   "file": "voodoo-cleanroom/vcr-kmd/README.md",
+   "line": 16,
+   "quote": "`vcrmp.sys`: PCI discovery, mode set, CLUT, user mappings for Glide, the flight recorder, the boot-safety counter"
+  },
+  {
+   "id": "edid",
+   "claim": "the miniport reads the EDID and builds the mode list inside the monitor's declared ranges",
+   "file": "voodoo-cleanroom/vcr-kmd/README.md",
+   "line": 380,
+   "quote": "At FindAdapter the miniport reads the EDID over the chip's DDC pair"
+  },
+  {
+   "id": "edid-ranges",
+   "claim": "the mode list is built inside the monitor's declared ranges",
+   "file": "voodoo-cleanroom/vcr-kmd/README.md",
+   "line": 382,
+   "quote": "builds the mode list inside the monitor's declared ranges"
+  },
+  {
+   "id": "board-clock",
+   "claim": "the miniport programs the V5 6000's external clock through the HiNT bridge GPIO",
+   "file": "voodoo-cleanroom/vcr-kmd/README.md",
+   "line": 355,
+   "quote": "programs the V5 6000's external clock through the HiNT bridge GPIO"
+  },
+  {
+   "id": "panel-no-reboot",
+   "claim": "the 3dfx Control Panel writes only what the running stack reads, without a reboot",
+   "file": "scripts/3dfx/3dfxctl/DEPLOY.md",
+   "line": 4,
+   "quote": "writes only values that stack reads, and applies them **without a reboot**."
+  },
+  {
+   "id": "panel-readback",
+   "claim": "every panel write is read back",
+   "file": "scripts/3dfx/3dfxctl/DEPLOY.md",
+   "line": 24,
+   "quote": "Every write is read back and listed in an Apply summary"
+  },
+  {
+   "id": "panel-desktop",
+   "claim": "the agent copies the panel to every box with a Voodoo 3/4/5 and puts its shortcut on the desktop",
+   "file": "scripts/3dfx/3dfxctl/DEPLOY.md",
+   "line": 276,
+   "quote": "Every XP/2000 box with a present Banshee/Voodoo3/4/5 gets `3dfxctl.exe`"
+  },
+  {
+   "id": "voodoo2-box",
+   "claim": "the Voodoo 2 lane: our open Glide 2 for .243",
+   "file": "voodoo-cleanroom/voodoo2/README.md",
+   "line": 5,
+   "quote": "It is built for the fleet's Voodoo 2 box, **`.243`**"
+  },
+  {
+   "id": "voodoo2-cpu",
+   "claim": ".243 is a Pentium P54C 166 under Windows 98 SE",
+   "file": "voodoo-cleanroom/voodoo2/README.md",
+   "line": 6,
+   "quote": "Pentium P54C 166 (family 5: **no MMX, no CMOV, no FCOMI, no SSE, no MTRRs**), Windows 98 SE"
+  },
+  {
+   "id": "forks-table",
+   "claim": "our two forks: retro3dfx-gl from sezero/MesaFX-6.2 and retro3dfx-glide from sezero/glide",
+   "file": "voodoo-cleanroom/FORKS.md",
+   "line": 3,
+   "quote": "Our two forks are real GitHub forks under `voidsstr`."
+  },
+  {
+   "id": "golden",
+   "claim": "vcr-kmd is checked against register captures from the vendor driver",
+   "file": "voodoo-cleanroom/vcr-kmd/README.md",
+   "line": 22,
+   "quote": "register captures from the vendor driver, the reference our math is checked against"
+  },
+  {
+   "id": "open-sources",
+   "claim": "vcr-kmd is written from open sources",
+   "file": "voodoo-cleanroom/vcr-kmd/docs/survey-3dfx-h5-kmd.md",
+   "line": 6,
+   "quote": "so our own driver can be written from open sources (Glide GPL `h3cinit`, X.org"
+  },
+  {
+   "id": "hint-bridge",
+   "claim": "the board's chips sit behind a HiNT PCI bridge whose GPIO pins drive the clock",
+   "file": "voodoo-cleanroom/vcr-kmd/include/vcr_ics307.h",
+   "line": 5,
+   "quote": "serially programmable clock wired to GPIO pins of its HiNT HB1 PCI bridge"
+  },
+  {
+   "id": "ics307",
+   "claim": "the clock synthesizer clocks the four VSA-100s for analog SLI",
+   "file": "voodoo-cleanroom/vcr-kmd/include/vcr_ics307.h",
+   "line": 4,
+   "quote": "The 6000 clocks its four VSA-100s for analog SLI from an ICS307-style"
+  },
+  {
+   "id": "gpio-c4",
+   "claim": "the GPIO pins are config register 0xC4",
+   "file": "voodoo-cleanroom/vcr-kmd/include/vcr_ics307.h",
+   "line": 6,
+   "quote": "(config register 0xC4)"
+  },
+  {
+   "id": "chip0-master",
+   "claim": "chip 0 is the master",
+   "file": "voodoo-cleanroom/vcr-kmd/include/vcr_sli.h",
+   "line": 39,
+   "quote": "PCI config dword of chip 0..3 (chip 0 = the master ="
+  },
+  {
+   "id": "three-slaves",
+   "claim": "there are three slaves",
+   "file": "voodoo-cleanroom/vcr-kmd/README.md",
+   "line": 350,
+   "quote": "The miniport places the three slaves exactly where the vendor does"
+  },
+  {
+   "id": "one-stream",
+   "claim": "one write stream reaches all four chips",
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1205/reports/sli.md",
+   "line": 42,
+   "quote": "One write stream reaches all four chips."
+  },
+  {
+   "id": "snoop",
+   "claim": "the slaves snoop the master's memory windows",
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1205/reports/sli.md",
+   "line": 43,
+   "quote": "The slaves snoop the master's memBase0 (0xD0000000) and memBase1 (0xC0000000)"
+  },
+  {
+   "id": "own-copy",
+   "claim": "each chip's command processor runs its own copy",
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1205/reports/sli.md",
+   "line": 401,
+   "quote": "Each chip's command processor runs its own copy."
+  },
+  {
+   "id": "kmd-request",
+   "claim": "Glide's SLI_AA_REQUEST runs our miniport code",
+   "file": "voodoo-cleanroom/vcr-kmd/README.md",
+   "line": 353,
+   "quote": "Glide's `SLI_AA_REQUEST` runs our"
+  },
+  {
+   "id": "band-owner",
+   "claim": "in SLI a chip owns bands of lines",
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1205/reports/sli.md",
+   "line": 46,
+   "quote": "Chip c owns frame line y when `((y >> lb) & 3) == c`."
+  },
+  {
+   "id": "scanout-own",
+   "claim": "each chip scans out only its own lines",
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1205/reports/sli.md",
+   "line": 336,
+   "quote": "Its fetch masks make it read only its own lines; its CRT masks make it drive only those lines"
+  },
+  {
+   "id": "aa-sum",
+   "claim": "the video units average each pixel's samples (sum, then divide by 2, 4 or 8), across chips over the digital AA bus",
+   "file": "voodoo-cleanroom/docs/research/doom3-v5/r04-vsa100-capabilities.md",
+   "line": 141,
+   "quote": "The video units **sum** the samples, across chips over the digital AA bus, and divide by 2, 4 or 8."
+  },
+  {
+   "id": "aa-offsets",
+   "claim": "each chip draws its samples at its own XY offset",
+   "file": "voodoo-cleanroom/docs/research/doom3-v5/r04-vsa100-capabilities.md",
+   "line": 139,
+   "quote": "Every triangle command is repeated with a per-buffer XY offset in signed 3.4 format"
+  },
+  {
+   "id": "aa-pairs-4x",
+   "claim": "at 4x: digital within each pair (1->0, 3->2), then chips 0 and 2 summed in analog",
+   "file": "voodoo-cleanroom/docs/research/doom3-v5/r08-quincunx-aa.md",
+   "line": 275,
+   "quote": "1→0, 3→2 digital (DIV4); chips 0 and 2 analog-summed"
+  },
+  {
+   "id": "aa-pairs-8x",
+   "claim": "at 8x the merge is as at 4x",
+   "file": "voodoo-cleanroom/docs/research/doom3-v5/r08-quincunx-aa.md",
+   "line": 276,
+   "quote": "| 2 (overlay+desktop LMUX) | as 4x, DIV8 |"
+  },
+  {
+   "id": "aa-pairs-2x",
+   "claim": "at 2x the pairs merge digitally and are analog-SLI bands, not summed",
+   "file": "voodoo-cleanroom/docs/research/doom3-v5/r08-quincunx-aa.md",
+   "line": 274,
+   "quote": "1→0 and 3→2 digital /2; the pairs are analog-SLI bands"
+  },
+  {
+   "id": "aa-4x-full",
+   "claim": "at 4x each chip draws the full frame, no SLI",
+   "file": "voodoo-cleanroom/docs/research/doom3-v5/r08-quincunx-aa.md",
+   "line": 275,
+   "quote": "1 chip per sample, **full frame each, no SLI**"
+  },
+  {
+   "id": "aa-8x-full",
+   "claim": "at 8x each chip draws the full frame with 2 samples",
+   "file": "voodoo-cleanroom/docs/research/doom3-v5/r08-quincunx-aa.md",
+   "line": 276,
+   "quote": "| 6000, 8x | 8 | 1 chip per 2 samples, full frame |"
+  },
+  {
+   "id": "cfg5",
+   "claim": "cfg 5 = 4-way SLI",
+   "file": "voodoo-cleanroom/README.md",
+   "line": 487,
+   "quote": "| 5 | 4-way SLI (4-chip) | falls through to the default: all chips SLI |"
+  },
+  {
+   "id": "cfg6",
+   "claim": "cfg 6 = 2-way SLI + 2x AA on a 4-chip board",
+   "file": "voodoo-cleanroom/README.md",
+   "line": 488,
+   "quote": "on a 4-chip board, 2-way SLI + 2× AA"
+  },
+  {
+   "id": "cfg7",
+   "claim": "cfg 7 = 4x AA with no SLI on a 4-chip board",
+   "file": "voodoo-cleanroom/README.md",
+   "line": 489,
+   "quote": "on a 4-chip board, 4× AA with **no** SLI (1 sample per chip)"
+  },
+  {
+   "id": "cfg8",
+   "claim": "cfg 8 = 8x AA, no SLI",
+   "file": "voodoo-cleanroom/README.md",
+   "line": 490,
+   "quote": "| 8 | 8× AA, no SLI | 8 samples (2 per chip on a 4-chip board) |"
+  },
+  {
+   "id": "cfg-glide",
+   "claim": "Glide reads SSTH3_SLI_AA_CONFIGURATION",
+   "file": "voodoo-cleanroom/README.md",
+   "line": 477,
+   "quote": "Glide — not the display driver — reads the topology from"
+  },
+  {
+   "id": "crt",
+   "claim": "the monitor is a Sony CPD-G200",
+   "file": "voodoo-cleanroom/vcr-kmd/README.md",
+   "line": 384,
+   "quote": "the Sony CPD-G200 (H 30-96 kHz, V 48-120 Hz, 260 MHz)"
+  },
+  {
+   "id": "tnl-steps",
+   "claim": "Mesa transforms, clips and lights on the CPU",
+   "file": "voodoo-cleanroom/README.md",
+   "line": 195,
+   "quote": "transform (SSE asm), clip (x86 asm), light (C), fog, texgen"
+  },
+  {
+   "id": "state-shadow",
+   "claim": "GL state becomes Glide state, sent only on change",
+   "file": "voodoo-cleanroom/README.md",
+   "line": 197,
+   "quote": "fxsetup.c turns GL state into Glide state (shadowed, sent only on change)"
+  },
+  {
+   "id": "batched",
+   "claim": "triangles go to Glide in batches",
+   "file": "voodoo-cleanroom/README.md",
+   "line": 199,
+   "quote": "grDrawVertexArrayContiguous / grDrawVertexArray (batched)"
+  },
+  {
+   "id": "hwcext",
+   "claim": "Glide asks the display driver through ExtEscape (HWCEXT) for the card and its memory mapped into the game",
+   "file": "voodoo-cleanroom/README.md",
+   "line": 163,
+   "quote": "for the card's details and for the card's memory mapped into the game's process (\"HWCEXT\""
+  },
+  {
+   "id": "swap",
+   "claim": "the ICD swaps with grBufferSwap",
+   "file": "voodoo-cleanroom/README.md",
+   "line": 203,
+   "quote": "grBufferSwap(swapInterval)"
+  },
+  {
+   "id": "d3d-one-chip",
+   "claim": "our Direct3D HAL draws on one chip",
+   "file": "voodoo-cleanroom/ddglide/README.md",
+   "line": 32,
+   "quote": "| our Direct3D HAL, one chip, tiled targets (build P2) |"
+  },
+  {
+   "id": "skips-mesa",
+   "claim": "ddglide drives Glide directly and skips Mesa",
+   "file": "voodoo-cleanroom/ddglide/README.md",
+   "line": 20,
+   "quote": "the translator drives Glide directly. It skips Mesa"
+  },
+  {
+   "id": "changelog-measured",
+   "claim": "the ICD changelog is version by version with measurements",
+   "file": "voodoo-cleanroom/README.md",
+   "line": 233,
+   "quote": "ICD version-by-version log with measurements"
+  },
+  {
+   "id": "within-host",
+   "claim": "only comparisons within one host are valid",
+   "file": "docs/v56k-benchmark-plan.md",
+   "line": 26,
+   "quote": "Only within-host comparisons are valid."
+  },
+  {
+   "id": "reverted",
+   "claim": "a change with no measurable gain is kept in the record as reverted",
+   "file": "voodoo-cleanroom/CHANGELOG.md",
+   "line": 1312,
+   "quote": "clipped-path triangle batching: pixel-identical, no measurable gain, REVERTED"
+  },
+  {
+   "id": "withdrawn",
+   "claim": "a change can be withdrawn",
+   "file": "voodoo-cleanroom/CHANGELOG.md",
+   "line": 1137,
+   "quote": "three colour buffers under vsync (2026-10-02, withdrawn in 0.1.82)"
+  },
+  {
+   "id": "not-adopted",
+   "claim": "an A/B build not adopted stays in the record",
+   "file": "voodoo-cleanroom/CHANGELOG.md",
+   "line": 1074,
+   "quote": "an `-mtune=athlon-xp` A/B build, not adopted"
+  },
+  {
+   "id": "era-v3",
+   "claim": "the work started on a Voodoo 3 (.124, July-August 2026)",
+   "file": "voodoo-cleanroom/README.md",
+   "line": 1142,
+   "quote": "### 13.1 Voodoo 3 (`.124`, Pentium III 845 MHz, July–August 2026)"
+  },
+  {
+   "id": "era-v2",
+   "claim": "then a Voodoo 2 (.171)",
+   "file": "voodoo-cleanroom/README.md",
+   "line": 1186,
+   "quote": "### 13.2 Voodoo 2 (`.171`, Pentium 4 2.8 GHz, 2026-08-28 → 29)"
+  },
+  {
+   "id": "era-v5",
+   "claim": "the Voodoo 5 6000 from September 2026",
+   "file": "voodoo-cleanroom/README.md",
+   "line": 1214,
+   "quote": "### 13.3 Voodoo 5 6000 (`.124`, Athlon XP 2400+, 2026-09-24)"
+  },
+  {
+   "id": "era-all-ours",
+   "claim": "the whole stack ours from late September",
+   "file": "voodoo-cleanroom/README.md",
+   "line": 1763,
+   "quote": "**The whole stack ours**: Quake II on our ICD + h5 Glide + `vcr-kmd`"
+  },
+  {
+   "id": "start-check",
+   "claim": "DOOM 3 1.3 refuses to start without cube maps and DOT3",
+   "file": "voodoo-cleanroom/CHANGELOG.md",
+   "line": 49,
+   "quote": "DOOM 3 1.3 refuses to start without `GL_ARB_texture_cube_map` and `GL_ARB_texture_env_dot3` (`R_CheckPortableExtensions`)"
+  },
+  {
+   "id": "two-sided-once",
+   "claim": "DOOM 3 draws each shadow surface once when the driver exposes two-sided stencil",
+   "file": "voodoo-cleanroom/docs/research/doom3-v5/r06-two-sided-stencil-shadows.md",
+   "line": 27,
+   "quote": "draws each shadow surface **once**, with face culling disabled and front/back stencil ops set separately"
+  },
+  {
+   "id": "two-sided-exposed",
+   "claim": "... whenever the driver exposes GL_EXT_stencil_two_side",
+   "file": "voodoo-cleanroom/docs/research/doom3-v5/r06-two-sided-stencil-shadows.md",
+   "line": 28,
+   "quote": "the driver exposes `GL_EXT_stencil_two_side`"
+  },
+  {
+   "id": "doom3-only",
+   "claim": "the three go to doom3*.exe only; every other game keeps the old extension string",
+   "file": "voodoo-cleanroom/CHANGELOG.md",
+   "line": 68,
+   "quote": "an image named `doom3*.exe` by default, `all`, or none. Every other game keeps 0.1.92's extension string."
+  },
+  {
+   "id": "cube-sysmem",
+   "claim": "cube faces stay in system memory for the DOT3 lookup, never in texture memory",
+   "file": "voodoo-cleanroom/CHANGELOG.md",
+   "line": 102,
+   "quote": "Faces are kept in system memory (level 0, RGBA8, at most 256 x 256) for the DOT3 lookup and never reach texture memory"
+  },
+  {
+   "id": "cube-drop",
+   "claim": "other cube draws (skies, reflections) are dropped",
+   "file": "voodoo-cleanroom/CHANGELOG.md",
+   "line": 104,
+   "quote": "a draw that samples a cube map any other way (skies, reflections) is dropped before T&L."
+  },
+  {
+   "id": "dot3-pass",
+   "claim": "DOT3 in one hardware pass: the palette replaced by the DOT3 formula on every palette normal",
+   "file": "voodoo-cleanroom/CHANGELOG.md",
+   "line": 72,
+   "quote": "is drawn in ONE hardware pass: unit 0's palette is replaced, for that draw, by GL's DOT3 formula applied to every palette normal"
+  },
+  {
+   "id": "dot3-vertex",
+   "claim": "the light's cosine per vertex goes into the iterated alpha",
+   "file": "voodoo-cleanroom/CHANGELOG.md",
+   "line": 83,
+   "quote": "per VERTEX the light's cosine on the flat normal (the cube sampled at that vertex's own light vector) goes into the iterated alpha"
+  },
+  {
+   "id": "dot3-ratio",
+   "claim": "per draw the palette holds each normal's term as a ratio to the flat normal's; the combine multiplies the two",
+   "file": "voodoo-cleanroom/CHANGELOG.md",
+   "line": 85,
+   "quote": "per DRAW the palette holds each normal's term as a RATIO to the flat normal's, halved, and the combine doubles their product back"
+  },
+  {
+   "id": "dot3-256",
+   "claim": "the palette has 256 entries (256 dot products per light texel)",
+   "file": "voodoo-cleanroom/CHANGELOG.md",
+   "line": 76,
+   "quote": "The CPU work is 256 dot products when the light texel changes"
+  },
+  {
+   "id": "stencil2s",
+   "claim": "a two-sided draw is transformed once and walked twice, back then front, the card culling the other facing",
+   "file": "voodoo-cleanroom/CHANGELOG.md",
+   "line": 107,
+   "quote": "A two-sided draw is transformed ONCE and walked twice over the same vertices"
+  },
+  {
+   "id": "nc1",
+   "claim": "paletted normal maps only with image_useNormalCompression 1",
+   "file": "voodoo-cleanroom/CHANGELOG.md",
+   "line": 95,
+   "quote": "DOOM 3 sends paletted normal maps only with `image_useNormalCompression 1`."
+  },
+  {
+   "id": "nc-default",
+   "claim": "the default normal maps get the per-vertex term alone",
+   "file": "voodoo-cleanroom/CHANGELOG.md",
+   "line": 98,
+   "quote": "is drawn untextured with the per-vertex term as its alpha"
+  },
+  {
+   "id": "audit",
+   "claim": "an adversarial audit of 0.1.93: 40 confirmed, 5 refuted",
+   "file": "voodoo-cleanroom/CHANGELOG.md",
+   "line": 19,
+   "quote": "every finding independently verified: 40 confirmed, 5 refuted"
+  },
+  {
+   "id": "r10",
+   "claim": "r10 fixes the two DOT3 defects of 0.1.93",
+   "file": "voodoo-cleanroom/CHANGELOG.md",
+   "line": 15,
+   "quote": "the two DOT3 defects of 0.1.93, fixed: the normal map sampled at its own coordinates, cube faces stored whole"
+  },
+  {
+   "id": "d3-res",
+   "claim": "DOOM 3 timed at 640x480 and 1024x768 on r10",
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/README.md",
+   "line": 102,
+   "quote": "| bump mapping ON, vertex mode, 1024x768 | 9.4 |"
+  },
+  {
+   "id": "d3-run",
+   "claim": "the DOOM 3 run: stock exe 1.3, timedemo demo1, four chips no AA, 32-bit",
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/README.md",
+   "line": 11,
+   "quote": "ICD), DOOM 3 1.3, `timedemo demo1 usecache`, Low spec, 32-bit, vsync off"
+  },
+  {
+   "id": "d3-aa4x",
+   "claim": "DOOM 3 under 4x AA measured",
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1216/aa_lodbias/README.md",
+   "line": 1,
+   "quote": "# 4x AA on the V5 6000: the cost of the AA texture-LOD bias, and DOOM 3 (2026-12-16)"
+  },
+  {
+   "id": "d3-v5exe",
+   "claim": "before 0.1.93: a patched exe (DOOM3_V5.exe, start-check bypass), run on ICD 0.1.91",
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3/README.md",
+   "line": 33,
+   "quote": "| `DOOM3_V5.exe` (2-byte start-check bypass) |"
+  },
+  {
+   "id": "d3-v5exe-icd",
+   "claim": "... on ICD 0.1.91",
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3/README.md",
+   "line": 33,
+   "quote": "`v5_cfg5` (ICD 0.1.91)"
+  },
+  {
+   "id": "d3-nobump",
+   "claim": "the patched exe ran with no bump pass",
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/README.md",
+   "line": 28,
+   "quote": "`DOOM3_V5.exe` - the start check patched out, so no bump pass"
+  },
+  {
+   "id": "clock",
+   "claim": "the card runs four VSA-100 chips at 166.8 MHz",
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+   "line": 9,
+   "quote": "Voodoo 5 6000 (Strange God AGP reproduction), 4x VSA-100 at 166.8 MHz"
+  },
+  {
+   "id": "one-setting",
+   "claim": "one driver setting per clean boot",
+   "file": "docs/v56k-benchmark-plan.md",
+   "line": 17,
+   "quote": "**One driver setting per clean boot.**"
+  },
+  {
+   "id": "setting-steps",
+   "claim": "written, rebooted through safe-reboot.py, read back; resolutions and titles cycle in that boot",
+   "file": "docs/v56k-benchmark-plan.md",
+   "line": 18,
+   "quote": "the box is rebooted (`scripts/fleet/safe-reboot.py`, never bare `REBOOT`), read back"
+  },
+  {
+   "id": "cycle-boot",
+   "claim": "resolutions and titles cycle freely inside that boot",
+   "file": "docs/v56k-benchmark-plan.md",
+   "line": 20,
+   "quote": "Resolutions and titles cycle freely inside that boot."
+  },
+  {
+   "id": "picture-changes",
+   "claim": "a setting is applied only when the rendering changes",
+   "file": "docs/v56k-benchmark-plan.md",
+   "line": 21,
+   "quote": "**A setting is applied only when the rendering changes.**"
+  },
+  {
+   "id": "readback-not-aa",
+   "claim": "a registry read-back is not evidence; the AA cost and matched screenshots are",
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+   "line": 22,
+   "quote": "A value that reads back from the registry is not a card that anti-aliases - the AA-cost table and the matched screenshots are the evidence."
+  },
+  {
+   "id": "vsync-off",
+   "claim": "vsync off on every reported row, as on the published numbers",
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+   "line": 21,
+   "quote": "off on every reported row (`FX_GLIDE_SWAPINTERVAL=0` in the run's environment), as on the published numbers."
+  },
+  {
+   "id": "aa-levels",
+   "claim": "2x, 4x and 8x are the driver's cfg 6, 7 and 8",
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+   "line": 45,
+   "quote": "**2x** = cfg 6 \"Quad Chip, 2-Sample AA\"; **4x** = cfg 7 \"Quad Chip, 4-Sample AA\""
+  },
+  {
+   "id": "one-aa-per-boot",
+   "claim": "one AA setting per clean boot",
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+   "line": 27,
+   "quote": "### Rounds (one AA setting per clean boot)"
+  },
+  {
+   "id": "stack-colour",
+   "claim": "the colour follows the driver stack in every chart, never its rank",
+   "file": "docs/readme/src/STYLE.md",
+   "line": 118,
+   "quote": "the colour follows the driver stack in every chart, never its rank"
+  },
+  {
+   "id": "hybrid-def",
+   "claim": "hybrid = our ICD over the vendor Glide or kernel driver",
+   "file": "docs/readme/src/STYLE.md",
+   "line": 125,
+   "quote": "hybrid (our ICD over the vendor Glide or kernel driver)"
+  },
+  {
+   "id": "what-ran",
+   "claim": "what ran is recorded on the row: game md5, driver files by md5, OS, agent, renderer string",
+   "file": "docs/v56k-benchmark-plan.md",
+   "line": 30,
+   "quote": "**Record what ran, on the row** (game md5, driver files by md5, OS, agent, renderer string)."
+  },
+  {
+   "id": "never-compare-hosts",
+   "claim": "never compare hosts",
+   "file": "docs/v56k-benchmark-plan.md",
+   "line": 25,
+   "quote": "**Never compare hosts.**"
+  },
+  {
+   "id": "q3-cells",
+   "claim": "Quake III at 1024x768 at 32-bit and 16-bit, and a published row with depth not stated",
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+   "line": 177,
+   "quote": "| Quake III Arena | 1024x768x32 (published depth `n/s`) | none | 121.8 | fair target, best credible | 90 |"
+  },
+  {
+   "id": "aa-cells-q3",
+   "claim": "AA chart cell: Quake III 1024x768x32",
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+   "line": 54,
+   "quote": "| 1024x768x32 | 121.8 | 61.7 | 32.9 | 12.9 |"
+  },
+  {
+   "id": "aa-cells-ut",
+   "claim": "AA chart cell: Unreal Tournament 436 1024x768x16",
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+   "line": 72,
+   "quote": "| 1024x768x16 | 63.3 | 57.4 | 42.0 | 23.6 |"
+  },
+  {
+   "id": "ut-436",
+   "claim": "the title is Unreal Tournament 436",
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+   "line": 130,
+   "quote": "| Unreal Tournament 436 | 1024x768x16 | 2x | 57.4 | 63.3 | 90.7% |"
+  },
+  {
+   "id": "q2-1024",
+   "claim": "Quake II 1024x768x32 headline",
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+   "line": 63,
+   "quote": "| 1024x768x32 | 174.2 | 89.8 | 51.5 | 20.3 |"
+  },
+  {
+   "id": "fill",
+   "claim": "Glide fill rate on four chips",
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1205/reports/oglglide.md",
+   "line": 30,
+   "quote": "Four-chip fill is **1124.6 vs 1124.5 Mpix/s**"
+  },
+  {
+   "id": "kmd-range",
+   "claim": "the kernel swap ran Quake II from 640x480 to 1600x1200",
+   "file": "voodoo-cleanroom/vcr-kmd/README.md",
+   "line": 370,
+   "quote": "AmigaMerlin's** (fps, 16-bit): 640x480 201.3 / 201.5"
+  },
+  {
+   "id": "kmd-range-top",
+   "claim": "... up to 1600x1200",
+   "file": "voodoo-cleanroom/vcr-kmd/README.md",
+   "line": 372,
+   "quote": "1600x1200 98.2 / 98.6"
+  },
+  {
+   "id": "kmd-parity",
+   "claim": "our ICD and Glide on vcr-kmd run at AmigaMerlin parity",
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1205/reports/oglglide.md",
+   "line": 29,
+   "quote": "Glide and our ICD already drive all four VSA-100s on vcr-kmd, at AmigaMerlin parity."
+  },
+  {
+   "id": "every-glide-lane",
+   "claim": "build-stack.sh builds every Glide lane",
+   "file": "voodoo-cleanroom/README.md",
+   "line": 219,
+   "quote": "Clones the two forks into `build/`, builds every Glide lane"
+  },
+  {
+   "id": "only-icd",
+   "claim": "build-mesafx-retail.sh rebuilds only the ICD",
+   "file": "voodoo-cleanroom/README.md",
+   "line": 220,
+   "quote": "Rebuilds only the ICD"
+  },
+  {
+   "id": "import-check",
+   "claim": "check_imports.py checks every import against the XP SP3 export tables",
+   "file": "voodoo-cleanroom/vcr-kmd/README.md",
+   "line": 41,
+   "quote": "`tools/check_imports.py` checks every import of both binaries"
+  },
+  {
+   "id": "runall-exit",
+   "claim": "tests/run_all.sh exits non-zero on any failure",
+   "file": "tests/run_all.sh",
+   "line": 4,
+   "quote": "Exit non-zero on any failure."
+  },
+  {
+   "id": "qemu",
+   "claim": "the QEMU VM exercises the chassis; 86Box runs the Voodoo paths",
+   "file": "voodoo-cleanroom/vcr-kmd/tools/86box/README.md",
+   "line": 5,
+   "quote": "The QEMU VM exercises the chassis on a Bochs VGA; this one runs the driver's **Voodoo** paths"
+  },
+  {
+   "id": "86box",
+   "claim": "86Box emulates a real Voodoo3 3000; a wedge restarts an emulator, not a box",
+   "file": "voodoo-cleanroom/vcr-kmd/tools/86box/README.md",
+   "line": 7,
+   "quote": "wedges an emulator that a script restarts, not a box that needs a person at the power button"
+  },
+  {
+   "id": "86box-v3",
+   "claim": "86Box emulating a Voodoo3 3000",
+   "file": "voodoo-cleanroom/vcr-kmd/tools/86box/README.md",
+   "line": 4,
+   "quote": "v6.0 emulating a real 3dfx Voodoo3 3000 AGP"
+  },
+  {
+   "id": "deploy-box",
+   "claim": "deploy_box.py: preflight, install, read-back, rollback",
+   "file": "voodoo-cleanroom/vcr-kmd/README.md",
+   "line": 168,
+   "quote": "install / rollback / status on a real box: preflight (activation, kernel dumps, a complete rollback package), DRVUPDATE + read-back, safe-reboot, evidence"
+  },
+  {
+   "id": "safe-reboot-pxe",
+   "claim": "safe-reboot.py arms the PXE boot hold first",
+   "file": "CLAUDE.md",
+   "line": 2376,
+   "quote": "`safe-reboot.py` arms the PXE boot hold first and refuses to reboot if"
+  },
+  {
+   "id": "safe-reboot-wpa",
+   "claim": "safe-reboot.py reads Windows' activation verdict",
+   "file": "CLAUDE.md",
+   "line": 162,
+   "quote": "`safe-reboot.py` now reads it (LICSTATUS on 1.85.2+, `wmic`"
+  },
+  {
+   "id": "aa-round",
+   "claim": "v56k_aa_round.py: one AA setting per clean boot",
+   "file": "scripts/benchmarks/v56k_aa_round.py",
+   "line": 5,
+   "quote": "One AA setting (Glide's SSTH3_SLI_AA_CONFIGURATION, 4 chips: 6 = 2x, 7 = 4x, 8 = 8x) per CLEAN boot"
+  },
+  {
+   "id": "bench-dec-date",
+   "claim": "the December all-ours rows ran on 2026-12-15",
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+   "line": 20,
+   "quote": "the reported rows' CSV stamps run from 2026-12-15T15:36:11Z to 2026-12-15T19:44:47Z"
+  },
+  {
+   "id": "bench-sep-date",
+   "claim": "AmigaMerlin's own stack was measured on .124 by 2026-09-24",
+   "file": "voodoo-cleanroom/README.md",
+   "line": 1214,
+   "quote": "### 13.3 Voodoo 5 6000 (`.124`, Athlon XP 2400+, 2026-09-24)"
+  },
+  {
+   "id": "bench-sep-matrix",
+   "claim": "the AmigaMerlin matrix was done on the night of 2026-09-24",
+   "file": "docs/v56k-benchmark-plan.md",
+   "line": 1844,
+   "quote": "AmigaMerlin matrix done; CS 1.6 in; clean-room lane next",
+   "on_master": {
+    "commit": "cf8b66c0",
+    "line": 1865
+   }
+  },
+  {
+   "id": "am-context",
+   "claim": "the AmigaMerlin rows on this box are context, not a target",
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+   "line": 227,
+   "quote": "Same CPU and card; a different driver, so context, not a published target."
+  },
+  {
+   "id": "aa-evidence",
+   "claim": "the runs that made in-game AA work (2x, 4x, 8x, user at the box)",
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/glidelab/aa_vendor_0930/README.md",
+   "line": 1,
+   "quote": "# In-game AA on the V5 6000 - 2026-09-30 (user at the box for every AA run)"
+  },
+  {
+   "id": "bench-verify",
+   "claim": "v56k_bench.py applies each setting, reads it back and refuses a row it could not verify",
+   "file": "scripts/benchmarks/v56k_bench.py",
+   "line": 16,
+   "quote": "setting, reads it back, and refuses to record a row it could not verify."
+  },
+  {
+   "id": "bench-records",
+   "claim": "v56k_bench.py records what ran on the row",
+   "file": "docs/v56k-benchmark-plan.md",
+   "line": 31,
+   "quote": "`v56k_bench.py` does this"
+  },
+  {
+   "id": "recorder",
+   "claim": "the flight recorder: vcrctl log live, vcrdump.py on a crash dump",
+   "file": "voodoo-cleanroom/vcr-kmd/README.md",
+   "line": 49,
+   "quote": "`vcrctl log` live; `tools/vcrdump.py MEMORY.DMP` after a crash"
+  },
+  {
+   "id": "phases",
+   "claim": "the flushed boot and mode-set phases",
+   "file": "voodoo-cleanroom/vcr-kmd/README.md",
+   "line": 50,
+   "quote": "**phases**: boot and mode-set milestones, written to"
+  },
+  {
+   "id": "retrogl-log",
+   "claim": "C:\\retrogl.log survives a crash",
+   "file": "voodoo-cleanroom/README.md",
+   "line": 958,
+   "quote": "on every line**, so the log survives a crash."
+  },
+  {
+   "id": "fbshot",
+   "claim": "vcrctl fbshot",
+   "file": "voodoo-cleanroom/vcr-kmd/README.md",
+   "line": 159,
+   "quote": "**`fbshot [path.bmp]`**"
+  },
+  {
+   "id": "glideprobe",
+   "claim": "glideprobe finds which Glide call hung the machine",
+   "file": "voodoo-cleanroom/README.md",
+   "line": 987,
+   "quote": "### 11.3 `glideprobe` — which Glide call hung the machine"
+  },
+  {
+   "id": "boot-attempts",
+   "claim": "boot attempts flushed before the hardware is touched",
+   "file": "voodoo-cleanroom/vcr-kmd/README.md",
+   "line": 58,
+   "quote": "`Diag\\BootAttempts` is incremented and **flushed before the hardware is touched**"
+  },
+  {
+   "id": "max-boot-3",
+   "claim": "past three attempts the miniport declines the card and XP boots on VGA, reachable",
+   "file": "voodoo-cleanroom/vcr-kmd/README.md",
+   "line": 60,
+   "quote": "`MaxBootAttempts` (3) the miniport declines the card and XP boots on its VGA driver — reachable, with the recorder saying why."
+  },
+  {
+   "id": "never-auto-3dfx",
+   "claim": "the agent never changes a 3dfx driver on its own",
+   "file": "CLAUDE.md",
+   "line": 3270,
+   "quote": "## 3dfx DRIVERS ARE NEVER CHANGED AUTOMATICALLY (agent 1.87.0+) (REQUIRED)"
+  },
+  {
+   "id": "allow3dfx",
+   "claim": "a deploy carries an explicit ALLOW3DFX token",
+   "file": "voodoo-cleanroom/vcr-kmd/tools/deploy_box.py",
+   "line": 103,
+   "quote": "ALLOW3DFX: agent 1.89.0+ changes a 3dfx device's driver only on this"
+  },
+  {
+   "id": "branches-not-silicon",
+   "claim": "built on branches, not yet on silicon",
+   "file": "docs/v56k-benchmark-plan.md",
+   "line": 218,
+   "quote": "**Built on branches, NOT yet on silicon**",
+   "on_master": {
+    "commit": "cf8b66c0",
+    "line": 239
+   }
+  },
+  {
+   "id": "next-integrate",
+   "claim": "next: integrate 0.1.94, the audit's remaining minors, panel 2.4.0 rows",
+   "file": "docs/v56k-benchmark-plan.md",
+   "line": 226,
+   "quote": "**Next:** integrate 0.1.94 (093-fixes + reuse + cube; palette speed), the audit's remaining",
+   "on_master": {
+    "commit": "cf8b66c0",
+    "line": 247
+   }
+  },
+  {
+   "id": "panel-240",
+   "claim": "panel 2.4.0 rows",
+   "file": "docs/v56k-benchmark-plan.md",
+   "line": 227,
+   "quote": "minors + the 7 panel items, panel 2.4.0 rows",
+   "on_master": {
+    "commit": "cf8b66c0",
+    "line": 248
+   }
+  },
+  {
+   "id": "cube-face",
+   "claim": "RETROGL_CUBEMAP=face: skies and reflections on the card",
+   "file": "docs/v56k-benchmark-plan.md",
+   "line": 220,
+   "quote": "`RETROGL_CUBEMAP=face` (skies/reflections on the card",
+   "on_master": {
+    "commit": "cf8b66c0",
+    "line": 241
+   }
+  },
+  {
+   "id": "face-select",
+   "claim": "skies and reflections by face-select cube sampling (r03)",
+   "file": "docs/v56k-benchmark-plan.md",
+   "line": 258,
+   "quote": "skies/reflections by face-select cube sampling (r03)",
+   "on_master": {
+    "commit": "cf8b66c0",
+    "line": 279
+   }
+  },
+  {
+   "id": "osd",
+   "claim": "Glide FX_GLIDE_OSD, an on-screen display",
+   "file": "docs/v56k-benchmark-plan.md",
+   "line": 222,
+   "quote": "Glide `FX_GLIDE_OSD` (on-screen fps; glide `retro3dfx-osd`)",
+   "on_master": {
+    "commit": "cf8b66c0",
+    "line": 243
+   }
+  },
+  {
+   "id": "quincunx",
+   "claim": "Quincunx for the 4-chip board",
+   "file": "docs/v56k-benchmark-plan.md",
+   "line": 224,
+   "quote": "Quincunx Q4 for the 4-chip board (`FX_GLIDE_AA_FILTER`",
+   "on_master": {
+    "commit": "cf8b66c0",
+    "line": 245
+   }
+  },
+  {
+   "id": "quincunx-4x",
+   "claim": "Quincunx-class filters belong to the 4x mode (cfg 7)",
+   "file": "voodoo-cleanroom/docs/research/doom3-v5/r08-quincunx-aa.md",
+   "line": 68,
+   "quote": "The clean home for Quincunx-class filters on the 6000 is the **4x mode (cfg 7)**"
+  },
+  {
+   "id": "asm-deployed",
+   "claim": "an asm Glide built from the deployed commit",
+   "file": "docs/v56k-benchmark-plan.md",
+   "line": 257,
+   "quote": "an asm Glide built from the DEPLOYED commit",
+   "on_master": {
+    "commit": "cf8b66c0",
+    "line": 278
+   }
+  },
+  {
+   "id": "asm-setup",
+   "claim": "the asm build: 3dfx's asm triangle setup",
+   "file": "voodoo-cleanroom/build-stack.sh",
+   "line": 159,
+   "quote": "3dfx's asm triangle setup"
+  },
+  {
+   "id": "badge",
+   "claim": "the badge is an original drawing, not 3dfx's logo artwork",
+   "file": "docs/readme/src/STYLE.md",
+   "line": 36,
+   "quote": "It is an ORIGINAL drawing, not 3dfx's logo artwork"
+  },
+  {
+   "id": "glide-094",
+   "claim": "the next Glide build is called Glide 094, to be integrated with ICD 0.1.94",
+   "commit": "4c085cbe",
+   "file": "docs/v56k-benchmark-plan.md",
+   "line": 218,
+   "quote": "integrate ICD 0.1.94 and Glide 094",
+   "note": "in git at this commit (master); not yet in the branch this section was written on"
+  },
+  {
+   "id": "integrate-next",
+   "claim": "each track is on its own branch; next: integrate, review, hardware rounds, panel deploy",
+   "commit": "4c085cbe",
+   "file": "docs/v56k-benchmark-plan.md",
+   "line": 218,
+   "quote": "integrate ICD 0.1.94 and Glide 094, adversarial review, hardware rounds, panel deploy.",
+   "note": "in git at this commit (master); not yet in the branch this section was written on"
+  },
+  {
+   "id": "tracks-branches",
+   "claim": "each track lives on its own worktree and fork branch",
+   "commit": "4c085cbe",
+   "file": "docs/v56k-benchmark-plan.md",
+   "line": 212,
+   "quote": "Tracks and where they live (`.claude/worktrees/<name>`, fork branch):",
+   "note": "in git at this commit (master); not yet in the branch this section was written on"
+  },
+  {
+   "id": "reuse-nogain",
+   "claim": "vertex reuse across DOOM 3's passes was measured on .124: no gain",
+   "commit": "93bbba75",
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1216/tnlreuse/README.md",
+   "line": 1,
+   "quote": "# RETROGL_TNL_REUSE on .124: no measurable gain (2026-12-16)",
+   "note": "in git at this commit (master); not yet in the branch this section was written on"
+  },
+  {
+   "id": "reuse-what",
+   "claim": "the reuse track keeps transformed vertices across DOOM 3's passes, built on a fork branch",
+   "commit": "93bbba75",
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1216/tnlreuse/README.md",
+   "line": 4,
+   "quote": "transformed positions kept across DOOM 3's passes over the same VBO",
+   "note": "in git at this commit (master); not yet in the branch this section was written on"
+  },
+  {
+   "id": "reuse-nogain-d3",
+   "claim": "no gain in DOOM 3 at either resolution",
+   "commit": "93bbba75",
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1216/tnlreuse/README.md",
+   "line": 15,
+   "quote": "**No gain in DOOM 3 at either resolution**",
+   "note": "in git at this commit (master); not yet in the branch this section was written on"
+  }
+ ]
+}
