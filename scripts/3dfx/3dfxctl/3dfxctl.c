@@ -71,7 +71,7 @@ static void ctl_log(const char *fmt, ...);
 #include "vcr_pace.h"
 #include "ctl_logic.h"
 
-#define CTL_VERSION     "2.4.1"
+#define CTL_VERSION     "2.4.2"
 #define APP_TITLE       "3dfx Control Panel"
 
 /* ---- control ids ------------------------------------------------------------------ */
@@ -655,35 +655,46 @@ static void scan_game_glides(void)
 /* 2.4.0: the capability lists of every image a game may load for `reader` (the ICD
  * for a RETROGL_ marker, Glide for a RETRO3DFX_ one): the system one first (when it
  * could be read), then each game-local copy of ours, with a name and version for
- * the notes. A SYSTEM image that is not ours reads none of these values: it is
- * given a listed, EMPTY list - "does not implement" (NONE), which is true - rather
- * than none at all, which would read as "cannot be told". Returns the count. */
-static const char k_icd_empty_list[] = "RETROGL_CAPS 1\0";
-static const char k_glide_empty_list[] = "RETRO3DFX_CAPS 1\0";
-
-static int reader_images(int reader, const char **caps, const char **name, const char **ver,
-                         int max)
+ * the notes. Each list is the one the image counts with for row r's gated values
+ * (ctl_image_caps): a SYSTEM image that is not ours, and since 2.4.2 an ICD that
+ * does not carry r's NAME at all (the name check - a game-local 0.1.86 for
+ * RETROGL_TEXCOMPRESS), is given a listed, EMPTY list - "does not implement"
+ * (NONE), which is true - rather than its own, which before 0.1.93 lists nothing
+ * and would read as "cannot be told". named[k] (may be NULL) = 1 when the name
+ * check already says what image k lacks (ctl_image_named). Returns the count. */
+static int reader_images(const ctl_row *r, int reader, const char **caps, const char **name,
+                         const char **ver, unsigned char *named, int max)
 {
-    int n = 0, k;
+    int n = 0, k, ri = r ? (int)(r - ctl_rows) : -1;
     if (reader == CTL_RD_ICD) {
         if (G.icd_present && n < max) {
-            caps[n] = G.icd_ver[0] ? G.icd_caps : k_icd_empty_list;
+            int nm = ri >= 0 ? G.icd_reads[ri] : 1;
+            caps[n] = ctl_image_caps(r, reader, G.icd_ver[0] != 0, nm, G.icd_caps);
+            if (named)
+                named[n] = (unsigned char)ctl_image_named(r, reader, nm);
             name[n] = G.icd_dll;
             ver[n++] = G.icd_ver[0] ? G.icd_ver : "not ours";
         }
         for (k = 0; k < G.ngicd && n < max; k++, n++) {
-            caps[n] = G.gicd[k].caps;
+            int nm = ri >= 0 ? G.gicd[k].reads[ri] : 1;
+            caps[n] = ctl_image_caps(r, reader, 1, nm, G.gicd[k].caps);
+            if (named)
+                named[n] = (unsigned char)ctl_image_named(r, reader, nm);
             name[n] = G.gicd[k].path;
             ver[n] = G.gicd[k].ver;
         }
     } else if (reader == CTL_RD_GLIDE) {
         if (G.glide_present && n < max) {
-            caps[n] = G.glide_ours ? G.glide_caps : k_glide_empty_list;
+            caps[n] = ctl_image_caps(r, reader, G.glide_ours, 1, G.glide_caps);
+            if (named)
+                named[n] = 0;
             name[n] = G.glide_dll;
             ver[n++] = G.glide_ours ? "our h5 Glide" : "not ours";
         }
         for (k = 0; k < G.ngglide && n < max; k++, n++) {
-            caps[n] = G.gglide[k].caps;
+            caps[n] = ctl_image_caps(r, reader, 1, 1, G.gglide[k].caps);
+            if (named)
+                named[n] = 0;
             name[n] = G.gglide[k].path;
             ver[n] = "our h5 Glide";
         }
@@ -719,15 +730,16 @@ static const char *reader_what(int reader)
 /* the most images of one reader: the system one + every game-local copy */
 #define MAXIMG          (1 + (MAXGAMEICD > MAXGAMEGLIDE ? MAXGAMEICD : MAXGAMEGLIDE))
 
-/* 2.3.0: how a gated choice stands against every image a game may load for it -
- * 2.4.0: of ITS reader (ctl_choice_state; an ungated choice: CTL_CS_UNGATED) */
-static int choice_state(const ctl_choice *c)
+/* 2.3.0: how a gated choice of row r stands against every image a game may load for
+ * it - 2.4.0: of ITS reader (ctl_choice_state; an ungated choice: CTL_CS_UNGATED);
+ * 2.4.2: each image with the list it counts with for r (reader_images) */
+static int choice_state(const ctl_row *r, const ctl_choice *c)
 {
     const char *caps[MAXIMG], *name[MAXIMG], *ver[MAXIMG];
     int n;
     if (!c || !c->cap)
         return CTL_CS_UNGATED;
-    n = reader_images(ctl_cap_reader(c->cap), caps, name, ver, MAXIMG);
+    n = reader_images(r, ctl_cap_reader(c->cap), caps, name, ver, NULL, MAXIMG);
     return ctl_choice_state(c, n, caps);
 }
 
@@ -737,7 +749,8 @@ static const char *preset_gate(const ctl_row *r, const char *v)
 {
     const ctl_choice *c = v ? ctl_choice_for(r, v) : NULL;
     const char *caps[MAXIMG], *name[MAXIMG], *ver[MAXIMG];
-    int n = c && c->cap ? reader_images(ctl_cap_reader(c->cap), caps, name, ver, MAXIMG) : 0;
+    int n = c && c->cap ? reader_images(r, ctl_cap_reader(c->cap), caps, name, ver, NULL, MAXIMG)
+                        : 0;
     return ctl_preset_offered(r, v, n, caps);
 }
 
@@ -1115,6 +1128,7 @@ static void gated_notes(ROWSTATE *s)
     const ctl_row *r = s->row;
     const ctl_choice *c;
     const char *caps[MAXIMG], *name[MAXIMG], *ver[MAXIMG];
+    unsigned char named[MAXIMG];
     char lst[700];
     int rd = CTL_RD_NONE, n, unoff = 0;
     if (r->lanes != CTL_LANE_VCR || !r->choices)
@@ -1126,9 +1140,19 @@ static void gated_notes(ROWSTATE *s)
         }
     if (rd == CTL_RD_NONE)
         return;                         /* no gated value: judged by its name, as before */
-    n = reader_images(rd, caps, name, ver, MAXIMG);
+    n = reader_images(r, rd, caps, name, ver, named, MAXIMG);
     if (s->present && (c = ctl_choice_for(r, s->cur)) != NULL && c->cap) {
-        int lv = ctl_gated_note(lst, sizeof lst, c, n, caps, name, ver, reader_what(rd));
+        /* 2.4.2: an image the name check already reported (it does not read the row at
+         * all - "does not read <NAME>" above) is left out of the value note: 2.4.1
+         * said of the same copy "whether it honours ... cannot be told" */
+        const char *vc[MAXIMG], *vn[MAXIMG], *vv[MAXIMG];
+        int m, lv;
+        memcpy(vc, caps, sizeof vc);
+        memcpy(vn, name, sizeof vn);
+        memcpy(vv, ver, sizeof vv);
+        m = ctl_images_drop_named(n, vc, vn, vv, named);
+        lv = n && !m ? CTL_NOTE_NONE
+                     : ctl_gated_note(lst, sizeof lst, c, m, vc, vn, vv, reader_what(rd));
         if (lv != CTL_NOTE_NONE)
             scat(s->note, sizeof s->note, "%s", lst);
         if (lv == CTL_NOTE_WARN && s->note_level < 1)
@@ -1606,7 +1630,7 @@ static void choice_fill_combo(ROWSTATE *s)
         /* 2.3.0: a value newer than its row is listed only where an installed image
          * of its reader declares it (fail-closed); 2.4.1: an AA quality value only
          * while experimental anti-aliasing is allowed */
-        int cs = choice_state(c);
+        int cs = choice_state(r, c);
         if (!ctl_choice_listed(r, c, cs, g_allow_exp)) {
             if (s->pend_present && c->value && streq(c->value, s->pend)) {
                 unoffered = c->label;
@@ -2838,6 +2862,11 @@ static int aa_confirm(HWND owner)
               "driver's AA switch (Diag\\SliAA) and makes the next Glide or OpenGL game open "
               "in AA. Do this only with someone at the PC who can power-cycle it, and set the "
               "mode back to SLI afterwards (that disarms the switch).\r\n\r\n"
+              "Saying yes also lists the anti-aliasing quality settings below the chip mode "
+              "(Quincunx edge filter, AA texture sharpening, 8x rook pattern), where the "
+              "installed Glide offers them: at the next AA open they program the card's "
+              "scan-out filter registers, texture LOD bias and sample positions - never run "
+              "on this board. \"Disarm AA now\" removes them too.\r\n\r\n"
               "Glide DLLs WITHOUT the SLI/AA guard (a game using one can freeze the board even "
               "with the kernel switch):\r\n%s\r\n"
               "Allow experimental anti-aliasing?",
@@ -2854,8 +2883,9 @@ static int aa_confirm(HWND owner)
 static void preset_apply(int p)
 {
     int i, n = 0, gated = 0;
-    char buf[8];
-    const char *v, *want;
+    char buf[8], says[300];
+    const char *v, *want, *say;
+    says[0] = 0;
     for (i = 0; i < NR; i++) {
         if (ctl_preset_value(p, R[i].row->id, G.nchips, &v, buf, sizeof buf) != CTL_PRESET_SET)
             continue;
@@ -2875,6 +2905,12 @@ static void preset_apply(int p)
         }
         set_pend(&R[i], v);
         n++;
+        /* 2.4.2 (review of 2.4.1): what the button does not say - Maximum speed's Force
+         * compresses every OpenGL game's textures - is said when it is filled in */
+        if ((say = ctl_preset_says(p, R[i].row, v)) != NULL) {
+            scat(says, sizeof says, "; %s", say);
+            ctl_log("preset: %s = %s - %s", R[i].row->name, v, say);
+        }
     }
     if (p == CTL_PRESET_DEFAULTS || p == CTL_PRESET_QUALITY || p == CTL_PRESET_SPEED) {
         ROWSTATE *aa = rs_by_id(CTL_ID_AA);
@@ -2883,10 +2919,11 @@ static void preset_apply(int p)
     }
     /* the button that asked is on a page about to be rebuilt: not from inside its click */
     PostMessageA(g_main, WM_APP_REBUILD, 0, 0);
-    ui_set_status("Preset \"%s\" filled in %d setting(s)%s - press Apply or OK to write them.",
+    ui_set_status("Preset \"%s\" filled in %d setting(s)%s%s - press Apply or OK to write them.",
                   p == CTL_PRESET_QUALITY ? "Maximum quality" : p == CTL_PRESET_SPEED
                   ? "Maximum speed" : "Driver defaults", n,
-                  gated ? " (a value no installed driver declares was left at its default)" : "");
+                  gated ? " (a value no installed driver declares was left at its default)" : "",
+                  says);
     if (gated)
         ctl_log("preset: %d value(s) no installed driver declares left at the default", gated);
 }
@@ -3239,12 +3276,16 @@ static void apply_all(void)
                 const ctl_choice *wc = ctl_choice_for(r, val);
                 if (wc && wc->cap) {
                     const char *caps[MAXIMG], *name[MAXIMG], *ver[MAXIMG];
-                    unsigned char lack[MAXIMG];
+                    unsigned char lack[MAXIMG], named[MAXIMG];
                     int rd = ctl_cap_reader(wc->cap), k;
-                    int ni = reader_images(rd, caps, name, ver, MAXIMG);
+                    int ni = reader_images(r, rd, caps, name, ver, named, MAXIMG);
                     ctl_choice_lacking(wc, ni, caps, lack);
+                    /* 2.4.2: an image the name check reported (it does not read the row)
+                     * has its [WARN] from that check - not a second one here */
                     for (k = 0; k < ni; k++)
-                        if (lack[k] == CTL_LACK_NOT)
+                        if (named[k])
+                            continue;
+                        else if (lack[k] == CTL_LACK_NOT)
                             summary("  [WARN] %s: %s (%s) does not implement \"%s\" - a game "
                                     "that loads it gets the default", r->label, name[k], ver[k],
                                     val);
@@ -4282,7 +4323,7 @@ static void report_offered(FILE *f, const ctl_row *r)
         char *b;
         if (!c->cap || !c->value)
             continue;
-        cs = choice_state(c);
+        cs = choice_state(r, c);
         b = ctl_choice_offered(cs) ? on : off;
         scat(b, sizeof on, "%s%s(%s)", b[0] ? " " : "", c->value, ctl_choice_state_name(cs));
     }

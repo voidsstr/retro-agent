@@ -60,6 +60,12 @@
  *     reuse; our h5 Glide's on-screen statistics and AA resolve filters, gated
  *     on RETRO3DFX_ markers in the GLIDE image (an ICD image's markers never
  *     offer a Glide value, nor the reverse).
+ * 10. PANEL 2.4.2 (2026-12-16, the review of 2.4.1): an ICD the NAME check proved
+ *     does not read a row (0.1.86 and RETROGL_TEXCOMPRESS / RETROGL_CUBEMAP)
+ *     implements none of its values - a listed empty list, never "cannot be told"
+ *     (ctl_image_caps), and the value note leaves it to the name note
+ *     (ctl_image_named, ctl_images_drop_named); Maximum speed's status line says
+ *     it forces FXT1 in every OpenGL game (ctl_preset_says).
  */
 #include <stdio.h>
 #include <string.h>
@@ -1521,6 +1527,155 @@ TEST(t_the_2_4_0_rows_are_where_their_readers_read_them)
           "the 2.4.0 ids");
 }
 
+/* ---- 10. panel 2.4.2 (the review of 2.4.1) ------------------------------------------- */
+
+/* an r10-shaped ICD: it reads RETROGL_TEXCOMPRESS and RETROGL_CUBEMAP (getenv literals)
+ * and lists its values - Force, the cube map's Off, no "face" (0.1.94's) */
+static const char img_r10cube[] =
+    "MZ\x90\0RETROGL_TEXCOMPRESS\0RETROGL_CUBEMAP\0RETROGL_CAPS 1\0"
+    "RETROGL_CAP:RETROGL_TEXCOMPRESS=0\0RETROGL_CAP:RETROGL_TEXCOMPRESS=game\0"
+    "RETROGL_CAP:RETROGL_TEXCOMPRESS=force\0RETROGL_DEFAULT:RETROGL_TEXCOMPRESS=game\0"
+    "RETROGL_CAP:RETROGL_CUBEMAP=0\0RETROGL_DEFAULT:RETROGL_CUBEMAP=skip\0"
+    "[voodoo-cleanroom 0.1.93]\0tail";
+
+/* Review of 2.4.1 (3dfxctl.c reader_images; reproduced with the 2.4.1 exe under Wine:
+ * system r10, C:\Games\Quake2\retrogl.dll 0.1.86, C:\Games\Quake3\retrogl.dll r8,
+ * RETROGL_TEXCOMPRESS=force and RETROGL_CUBEMAP=face stored). A game-local copy the
+ * NAME check had proved does not read the row still counted with its own capability
+ * list - empty before 0.1.93, so "declares no values": the row note said "does not
+ * read RETROGL_TEXCOMPRESS" and then "whether a game that loads it honours "force"
+ * cannot be told" of the SAME copy, Apply printed both [WARN]s, and a cube "face" that
+ * every ICD reading the row lists its values without read UNKNOWN - "the installed
+ * OpenGL driver declares no values (an older build) or could not be read" beside a
+ * system ICD that lists its values - instead of NONE. Now such an image counts as a
+ * listed EMPTY list (ctl_image_caps) and the value note leaves it to the name note
+ * (ctl_image_named / ctl_images_drop_named). */
+TEST(t_an_icd_that_does_not_read_the_row_does_not_implement_its_values)
+{
+    char c10[CTL_CAPS_MAX], c86[CTL_CAPS_MAX], note[700];
+    const ctl_row *tc = ctl_row_by_id(CTL_ID_GL_TEXCOMPRESS), *cube = ctl_row_by_id(CTL_ID_GL_CUBEMAP);
+    const ctl_row *vs = ctl_row_by_id(CTL_ID_VSYNC), *aaf = ctl_row_by_id(CTL_ID_AA_FILTER);
+    const ctl_choice *force = ctl_choice_for(tc, "force"), *face = ctl_choice_for(cube, "face");
+    unsigned long n10 = sizeof img_r10cube - 1, n86 = sizeof img_0186 - 1;
+    const char *a[3], *old[3], *nm[3], *vr[3];
+    unsigned char named[3];
+    int tc10, cube10, tc86, cube86, m;
+    CHECK_EQ_I(ctl_caps_collect(img_r10cube, n10, c10, sizeof c10), 7);
+    CHECK_EQ_I(ctl_caps_collect(img_0186, n86, c86, sizeof c86), 0);
+    tc10 = ctl_icd_names(tc, img_r10cube, n10);
+    cube10 = ctl_icd_names(cube, img_r10cube, n10);
+    tc86 = ctl_icd_names(tc, img_0186, n86);
+    cube86 = ctl_icd_names(cube, img_0186, n86);
+    CHECK(tc10 && cube10 && !tc86 && !cube86, "the name check of the two images");
+    /* the rule */
+    CHECK(ctl_image_caps(tc, CTL_RD_ICD, 1, 1, c10) == c10, "a reader's own list taken away");
+    CHECK(ctl_image_caps(tc, CTL_RD_ICD, 1, 0, c86) == ctl_caps_empty(CTL_RD_ICD),
+          "an ICD without the row's name kept its own (unlisted) list");
+    CHECK(ctl_caps_listed(ctl_caps_empty(CTL_RD_ICD), CTL_RD_ICD) &&
+          ctl_caps_listed(ctl_caps_empty(CTL_RD_GLIDE), CTL_RD_GLIDE) &&
+          ctl_caps_empty(CTL_RD_NONE) == NULL, "the empty lists are listed");
+    CHECK(!ctl_caps_listed(ctl_caps_empty(CTL_RD_ICD), CTL_RD_GLIDE), "an ICD list for Glide");
+    CHECK(ctl_image_caps(tc, CTL_RD_ICD, 0, 1, c10) == ctl_caps_empty(CTL_RD_ICD),
+          "an ICD that is not ours offered a value");
+    CHECK(ctl_image_caps(tc, CTL_RD_ICD, 1, 0, NULL) == NULL, "an unread image turned read");
+    CHECK(ctl_image_caps(vs, CTL_RD_ICD, 1, 0, c86) == c86,
+          "a row Glide reads too judged by the ICD's name");
+    CHECK(ctl_image_caps(aaf, CTL_RD_GLIDE, 1, 0, c86) == c86, "a Glide image judged by a name");
+    CHECK(ctl_image_caps(aaf, CTL_RD_GLIDE, 0, 1, c86) == ctl_caps_empty(CTL_RD_GLIDE),
+          "a Glide that is not ours offered a value");
+    CHECK(ctl_image_named(tc, CTL_RD_ICD, 0) && !ctl_image_named(tc, CTL_RD_ICD, 1) &&
+          !ctl_image_named(vs, CTL_RD_ICD, 0) && !ctl_image_named(aaf, CTL_RD_GLIDE, 0) &&
+          !ctl_image_named(NULL, CTL_RD_ICD, 0), "ctl_image_named");
+    nm[0] = "C:\\WINDOWS\\system32\\retroicd.dll"; vr[0] = "voodoo-cleanroom 0.1.93";
+    nm[1] = "C:\\Games\\Quake2\\retrogl.dll";       vr[1] = "voodoo-cleanroom 0.1.86";
+    nm[2] = "C:\\Games\\Quake3\\retrogl.dll";       vr[2] = "voodoo-cleanroom 0.1.93";
+    /* the cube's "face": what 2.4.1 handed ctl_choice_state, and what 2.4.2 hands it */
+    old[0] = c10; old[1] = c86; old[2] = c10;
+    CHECK_EQ_I(ctl_choice_state(face, 3, old), CTL_CS_UNKNOWN);      /* the 2.4.1 verdict */
+    a[0] = ctl_image_caps(cube, CTL_RD_ICD, 1, cube10, c10);
+    a[1] = ctl_image_caps(cube, CTL_RD_ICD, 1, cube86, c86);
+    a[2] = ctl_image_caps(cube, CTL_RD_ICD, 1, cube10, c10);
+    CHECK_EQ_I(ctl_choice_state(face, 3, a), CTL_CS_NONE);
+    /* the cube's Off (gated too): every image that reads the row lists it, the 0.1.86
+     * copy does not read the row - offered where it is read (SOME), never "all" */
+    CHECK_EQ_I(ctl_choice_state(ctl_choice_for(cube, "0"), 3, a), CTL_CS_SOME);
+    /* a stored "face": the value note names the two images that list their values and
+     * lack it; the 0.1.86 copy is the name note's ("does not read RETROGL_CUBEMAP") */
+    named[0] = (unsigned char)ctl_image_named(cube, CTL_RD_ICD, cube10);
+    named[1] = (unsigned char)ctl_image_named(cube, CTL_RD_ICD, cube86);
+    named[2] = (unsigned char)ctl_image_named(cube, CTL_RD_ICD, cube10);
+    CHECK(!named[0] && named[1] && !named[2], "named");
+    m = ctl_images_drop_named(3, a, nm, vr, named);
+    CHECK_EQ_I(m, 2);
+    CHECK(strcmp(nm[0], "C:\\WINDOWS\\system32\\retroicd.dll") == 0 &&
+          strcmp(nm[1], "C:\\Games\\Quake3\\retrogl.dll") == 0 && a[1] == c10 &&
+          strcmp(vr[1], "voodoo-cleanroom 0.1.93") == 0, "the order kept, the arrays together");
+    CHECK_EQ_I(ctl_gated_note(note, sizeof note, face, m, a, nm, vr, "OpenGL driver"),
+               CTL_NOTE_WARN);
+    CHECK(strstr(note, "retroicd.dll (0.1.93), C:\\Games\\Quake3\\retrogl.dll (0.1.93) do not "
+                       "implement it") != NULL && !strstr(note, "Quake2") &&
+          !strstr(note, "cannot be told"), "the face note");
+    /* a stored Force: the system ICD and the r8 copy declare it, the 0.1.86 copy does not
+     * read the row. 2.4.1 said "cannot be told" of that copy - now nothing is left to say
+     * beyond the name note, and the value stays offered (SOME) */
+    old[0] = c10; old[1] = c86; old[2] = c10;
+    nm[0] = "S"; nm[1] = "Q2"; nm[2] = "Q3";
+    vr[0] = vr[2] = "voodoo-cleanroom 0.1.93"; vr[1] = "voodoo-cleanroom 0.1.86";
+    CHECK_EQ_I(ctl_gated_note(note, sizeof note, force, 3, old, nm, vr, "OpenGL driver"),
+               CTL_NOTE_INFO);
+    CHECK(strstr(note, "Q2 (0.1.86) declares no values") && strstr(note, "cannot be told"),
+          "the 2.4.1 note (the contradiction the review saw)");
+    a[0] = ctl_image_caps(tc, CTL_RD_ICD, 1, tc10, c10);
+    a[1] = ctl_image_caps(tc, CTL_RD_ICD, 1, tc86, c86);
+    a[2] = ctl_image_caps(tc, CTL_RD_ICD, 1, tc10, c10);
+    CHECK_EQ_I(ctl_choice_state(force, 3, a), CTL_CS_SOME);
+    named[0] = (unsigned char)ctl_image_named(tc, CTL_RD_ICD, tc10);
+    named[1] = (unsigned char)ctl_image_named(tc, CTL_RD_ICD, tc86);
+    named[2] = (unsigned char)ctl_image_named(tc, CTL_RD_ICD, tc10);
+    m = ctl_images_drop_named(3, a, nm, vr, named);
+    CHECK_EQ_I(m, 2);
+    CHECK_EQ_I(ctl_gated_note(note, sizeof note, force, m, a, nm, vr, "OpenGL driver"),
+               CTL_NOTE_NONE);
+    CHECK(note[0] == 0, "a value note beside the name note");
+    /* the preset gate sees the same lists: Force offered (SOME), "face" not (NONE) */
+    {
+        const char *b[3], *bc[3];
+        b[0] = b[2] = ctl_image_caps(tc, CTL_RD_ICD, 1, tc10, c10);
+        b[1] = ctl_image_caps(tc, CTL_RD_ICD, 1, tc86, c86);
+        bc[0] = bc[2] = ctl_image_caps(cube, CTL_RD_ICD, 1, cube10, c10);
+        bc[1] = ctl_image_caps(cube, CTL_RD_ICD, 1, cube86, c86);
+        CHECK(ctl_preset_offered(tc, "force", 3, b) != CTL_ABSENT, "the preset gate: Force");
+        CHECK(ctl_preset_offered(cube, "face", 3, bc) == CTL_ABSENT, "the preset gate: face");
+        /* NULL named: nothing dropped */
+        CHECK_EQ_I(ctl_images_drop_named(3, b, nm, vr, NULL), 3);
+    }
+}
+
+/* Review of 2.4.1: since 2.4.0 Maximum speed asks for Force, and where an installed ICD
+ * declares it (.124's 0.1.93 r10 does) the preset turns on lossy FXT1 storage of every
+ * OpenGL game's plain textures - DOOM 3, CS, UT99 never measured with it - while its
+ * button says "no vsync, deeper frame queue". The status line now says it. */
+TEST(t_maximum_speed_says_it_forces_fxt1_compression)
+{
+    const ctl_row *tc = ctl_row_by_id(CTL_ID_GL_TEXCOMPRESS);
+    const char *say = ctl_preset_says(CTL_PRESET_SPEED, tc, "force");
+    char buf[8];
+    const char *v = "x";
+    CHECK(say && strstr(say, "FXT1") && strstr(say, "every OpenGL game") &&
+          strstr(say, "DOOM 3") && strstr(say, "not measured"), "Maximum speed's Force unsaid");
+    /* the value the preset really fills in, end to end: Force where it is offered */
+    CHECK_EQ_I(ctl_preset_value(CTL_PRESET_SPEED, CTL_ID_GL_TEXCOMPRESS, 4, &v, buf, sizeof buf),
+               CTL_PRESET_SET);
+    CHECK(ctl_preset_says(CTL_PRESET_SPEED, tc, v) != NULL, "the preset's own value unsaid");
+    /* gated away (no ICD declares it: the default) - nothing to say */
+    CHECK(ctl_preset_says(CTL_PRESET_SPEED, tc, CTL_ABSENT) == NULL, "said for the default");
+    CHECK(ctl_preset_says(CTL_PRESET_SPEED, tc, "0") == NULL, "said for Off");
+    CHECK(ctl_preset_says(CTL_PRESET_QUALITY, tc, "force") == NULL, "said by another preset");
+    CHECK(ctl_preset_says(CTL_PRESET_SPEED, ctl_row_by_id(CTL_ID_VSYNC), "force") == NULL,
+          "said for another row");
+    CHECK(ctl_preset_says(CTL_PRESET_SPEED, NULL, "force") == NULL, "NULL row");
+}
+
 MUNIT_MAIN("3dfxctl logic (the 3dfx Control Panel's decisions, true source)",
     RUN(t_no_preset_ever_selects_aa);
     RUN(t_aa_modes_are_listed_only_when_allowed);
@@ -1553,4 +1708,6 @@ MUNIT_MAIN("3dfxctl logic (the 3dfx Control Panel's decisions, true source)",
     RUN(t_glide_values_are_gated_on_the_glide_image);
     RUN(t_the_real_16_bit_colour_row_says_what_it_does);
     RUN(t_the_2_4_0_rows_are_where_their_readers_read_them);
+    RUN(t_an_icd_that_does_not_read_the_row_does_not_implement_its_values);
+    RUN(t_maximum_speed_says_it_forces_fxt1_compression);
 )

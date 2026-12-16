@@ -63,3 +63,31 @@ Not covered here: Apply and its [WARN] lines, the presets - Wine has no vcr-kmd 
 and Windows XP's own Tahoma (the label widths are measured at run time with the
 panel's font, so a narrower font only takes fewer two-line labels). Nothing in
 this folder ran on a box.
+
+2.4.2 (2026-12-16, the review of 2.4.1) - report_2.4.2.txt
+-----------------------------------------------------------
+The review's own /report setup, re-run with the 2.4.2 exe (md5
+aa48849fbc39dd49ffe47ad676018d36): run_2.4.2.sh + setup_2.4.2.reg, the same
+container command. Images (md5):
+  C:\windows\system32\retroicd.dll   ICD 0.1.93 r10 (def82204), OpenGLDrivers\3dfx
+  C:\windows\system32\glide3x.dll    a Glide of ours with no capability list
+                                     (07c96fd9 - a stand-in for .124's 104fa84)
+  C:\Games\Quake2\retrogl.dll        ICD 0.1.86 (97ac2aae - reads neither
+                                     RETROGL_TEXCOMPRESS nor RETROGL_CUBEMAP)
+  C:\Games\Quake3\retrogl.dll        ICD 0.1.93 (d72360b1)
+  C:\Games\SeriousSamSecondEncounter\Bin\glide3x.dll   the AA-filter Glide (13812fea)
+  C:\Games\UnrealTournament436\System\glide3x.dll      the OSD Glide (6de3cc7d)
+and stored: RETROGL_TEXCOMPRESS=force, RETROGL_CUBEMAP=face (HKCU\Environment);
+FX_GLIDE_AA_FILTER=qx_sharp, FX_GLIDE_OSD=fps, FX_GLIDE_AA_LOD_BIAS=-1.0 (the
+3dfxvs\Device0 Glide key). report_2.4.1_review.txt is the reviewer's run of the
+2.4.1 exe on exactly these inputs. `diff` of the two is the whole fix:
+- Texture compression: 2.4.1 said of the Quake II 0.1.86 copy "does not read
+  RETROGL_TEXCOMPRESS" and then "declares no values (an older build): whether a
+  game that loads it honours "force" cannot be told"; 2.4.2 keeps only the first
+  (the name check's), `force(some)` unchanged;
+- Cube maps: `face(unknown)` -> `face(none)` (every ICD that reads the row lists
+  its values without "face", and the 0.1.86 copy does not read the row), and the
+  same "cannot be told" sentence is gone from the note;
+- Reuse transformed vertices: `doom3(unknown) 1(unknown)` -> `(none)` - no
+  examined ICD carries RETROGL_TNL_REUSE (it is 0.1.94's);
+- the first line names 2.4.2. Nothing else in the report changed.

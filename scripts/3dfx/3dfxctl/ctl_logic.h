@@ -810,7 +810,8 @@ CTL_FN int ctl_icd_warn(const ctl_row *r, int icd_read, int icd_names, const cha
 
 /* ---- per-choice capability markers (2.3.0; research doom3-v5/r10 section 4) ----------
  * The NAME check above cannot tell which VALUES a build understands: ICD
- * 0.1.89-0.1.92 carry RETROGL_TEXCOMPRESS and read "force" as an unknown word,
+ * 0.1.89-0.1.91 carry RETROGL_TEXCOMPRESS and read "force" as an unknown word
+ * (0.1.92 implements it and declares nothing - the CHANGELOG's 0.1.92 entry),
  * and a search for the value word is useless ("force" is in every mingw image).
  * From ICD 0.1.93 each value is declared as its own NUL-terminated literal
  * (fork fxcaps.h): "RETROGL_CAPS 1", "RETROGL_CAP:<VAR>=<value>",
@@ -1153,6 +1154,70 @@ CTL_FN void ctl_note_num(char *out, unsigned cap, int v)
         v /= 10;
     } while (v && k > 0);
     ctl_note_cat(out, cap, b + k);
+}
+
+/* 2.4.2: a reader's LISTED, EMPTY capability list - its header and nothing else: an
+ * image given it implements none of the gated values (NONE / CTL_LACK_NOT). */
+static const char ctl_caps_empty_icd[] = "RETROGL_CAPS 1\0";
+static const char ctl_caps_empty_glide[] = "RETRO3DFX_CAPS 1\0";
+
+CTL_FN const char *ctl_caps_empty(int reader)
+{
+    return reader == CTL_RD_ICD ? ctl_caps_empty_icd
+         : reader == CTL_RD_GLIDE ? ctl_caps_empty_glide : NULL;
+}
+
+/* 2.4.2 (review of 2.4.1). The capability list an examined image counts with for row
+ * r's gated values: `caps` is what it declares (NULL = not read: stays NULL), `ours`
+ * that it is our build (a voodoo-cleanroom tag / a RETRO3DFX_ literal), `names` the
+ * NAME check's verdict for r (ctl_icd_names; only judged for a row the ICD reads
+ * alone, ctl_icd_only).
+ *  - an image that is not ours reads none of the gated names: the listed EMPTY list,
+ *    "does not implement" (2.4.0, unchanged);
+ *  - an ICD image that does not carry r's NAME at all (ctl_icd_ignores: ICD 0.1.86
+ *    for RETROGL_TEXCOMPRESS or RETROGL_CUBEMAP) reads no value of the row: the same
+ *    EMPTY list. 2.4.1 counted it with its own list - empty for every build before
+ *    0.1.93, so UNLISTED: the row note said "does not read RETROGL_TEXCOMPRESS" and
+ *    "whether a game that loads it honours "force" cannot be told" of ONE copy, a cube
+ *    "face" every listing ICD lacks read UNKNOWN ("declares no values (an older
+ *    build) or could not be read" beside a system ICD that lists its values) instead
+ *    of NONE, and Apply printed both [WARN]s (reproduced with the 2.4.1 exe under
+ *    Wine: system r10, a Quake II 0.1.86 copy, a Quake III r8 copy);
+ *  - else its own list. The Glide reader has no name check. */
+CTL_FN const char *ctl_image_caps(const ctl_row *r, int reader, int ours, int names,
+                                  const char *caps)
+{
+    if (!caps)
+        return NULL;
+    if (!ours || (reader == CTL_RD_ICD && ctl_icd_ignores(r, 1, names)))
+        return ctl_caps_empty(reader);
+    return caps;
+}
+
+/* 2.4.2: 1 = what an image lacks of row r is ALREADY said by the name check - the
+ * system ICD's "does not read <NAME>" note and [WARN], and list_game_icds' copies -
+ * so the stored-value note and the value [WARN] leave it out instead of saying it a
+ * second time in other words */
+CTL_FN int ctl_image_named(const ctl_row *r, int reader, int names)
+{
+    return reader == CTL_RD_ICD && ctl_icd_ignores(r, 1, names);
+}
+
+/* 2.4.2: drop the images ctl_image_named() marked (named[k] != 0) from the parallel
+ * arrays, keeping the order; returns how many are left */
+CTL_FN int ctl_images_drop_named(int n, const char **caps, const char **name, const char **ver,
+                                 const unsigned char *named)
+{
+    int k, m = 0;
+    for (k = 0; k < n; k++) {
+        if (named && named[k])
+            continue;
+        caps[m] = caps[k];
+        name[m] = name[k];
+        ver[m] = ver[k];
+        m++;
+    }
+    return m;
 }
 
 /* levels of ctl_gated_note: nothing to say / said in grey / said in orange */
@@ -1585,6 +1650,22 @@ CTL_FN const char *ctl_preset_offered(const ctl_row *r, const char *v, int nimg,
     if (c && c->cap && !ctl_choice_offered(ctl_choice_state(c, nimg, img_caps)))
         return CTL_ABSENT;
     return v;
+}
+
+/* 2.4.2 (review of 2.4.1): what preset p's status line must add about the value v it
+ * filled into row r - NULL for nothing. Since 2.4.0 Maximum speed asks for Force
+ * (texture compression), and wherever an installed ICD declares it - .124's 0.1.93 r10
+ * does - the preset turns on lossy FXT1 storage of EVERY OpenGL game's plain textures,
+ * DOOM 3, CS 1.6 and UT99 included, which were never measured with Force (nor its
+ * level-load cost; r10 5.2 marks the DOOM 3 effect unmeasured). The button says "no
+ * vsync, deeper frame queue": said where it is filled in, not left to the row's help. */
+CTL_FN const char *ctl_preset_says(int p, const ctl_row *r, const char *v)
+{
+    if (p == CTL_PRESET_SPEED && r && r->id == CTL_ID_GL_TEXCOMPRESS && v &&
+        strcmp(v, "force") == 0)
+        return "it also FORCES lossy FXT1 compression of every OpenGL game's plain textures - "
+               "the picture and the level-load time are not measured in DOOM 3, CS or UT99";
+    return NULL;
 }
 
 /* ---- refresh rates: only what the driver enumerates ------------------------------- */

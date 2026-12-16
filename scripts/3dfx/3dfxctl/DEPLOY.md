@@ -63,7 +63,7 @@ environment (`HKCU\Environment`).
 | Real 16-bit colour (2.3.0) | `HKCU\Environment` `RETROGL_COLOR16` = absent / 1 | ICD **0.1.90+** `fxcolor16.h` `fxc16_switch`, applied ONLY in the ICD's own `wglChoosePixelFormat` when the display mode the game runs in is 16-bit or less (its own setting, or a desktop it keeps): a game that loads our driver by name and lets it choose the pixel format (Quake II `gl_driver retrogl`, whose 24-bit request becomes RGB565 with a 16-bit Z and no stencil). A game through Windows' `opengl32` (DOOM 3, CS 1.6, UT99 OpenGLDrv, ioquake3) or one that picks its own format (Quake III) gets what it asks for either way; `color16:` in `C:\retrogl.log` says which | same ¹ |
 | DOOM 3-class features (2.3.0): who gets them, DOT3 bump mapping, cube maps, two-sided stencil, constant polygon offset in hardware, texture sharpness under AA, indexed geometry | `HKCU\Environment` `RETROGL_EMULATE` / `RETROGL_DOT3` / `RETROGL_CUBEMAP` / `RETROGL_STENCIL2S` / `RETROGL_ZBIAS` / `RETROGL_AA_LOD_BIAS` / `RETROGL_TNL_COMPACT`; every value but the default gated ³. **2.4.0:** the cube map row's "On - skies and reflections drawn on the card, face by face" = `face` (ICD 0.1.94, fork branch `retro3dfx-094-cube` `fxcube.h`; NOT yet run on hardware) | ICD **0.1.93+** `fxdoom3.h`, read once at the first board open (`fxsetup.c` `fxDoom3ReadSwitches`) | same ¹ |
 | Reuse transformed vertices across passes (2.4.0, experimental) | `HKCU\Environment` `RETROGL_TNL_REUSE` = absent (off) / doom3 (only where `RETROGL_EMULATE` applies) / 1 (every OpenGL game), both gated ³ | ICD **0.1.94** (fork branch `retro3dfx-094-reuse`): `tnl/t_reuse.h` `tnlr_mode`, read in `fxDoom3ReadSwitches`. Measured on `.124` with `=1` (`voodoo-cleanroom/vcr-kmd/evidence/perf_1216/tnlreuse/`): no gain in DOOM 3 at 640x480 or 1024x768 - off by default, in no preset | same ¹ |
-| On-screen statistics, its hotkey and corner (2.4.0, experimental; 3D & Glide tab) | `HKLM\<key>` `FX_GLIDE_OSD` = absent (off) / fps / full; `FX_GLIDE_OSD_KEY` = absent (none) / 145 Scroll Lock / 122 F11 / 19 Pause; `FX_GLIDE_OSD_POS` = absent (top left) / tr / bl / br - all gated on our Glide's markers ³ | our h5 Glide, fork branch `retro3dfx-osd` (`glide3/src/gosd.c` `_grOsdEnv`, through `GETENV` = `hwcGetenv`, at `grGlideInit`); Glide and our-ICD OpenGL games; never drawn under anti-aliasing. NOT yet run on hardware | next game launch |
+| On-screen statistics, its hotkey and corner (2.4.0, experimental; 3D & Glide tab) | `HKLM\<key>` `FX_GLIDE_OSD` = absent (off) / fps / full; `FX_GLIDE_OSD_KEY` = absent (none) / 145 Scroll Lock / 122 F11 / 19 Pause; `FX_GLIDE_OSD_POS` = absent (top left) / tr / bl / br - all gated on our Glide's markers ³ | our h5 Glide, fork branch `retro3dfx-osd` (`glide3/src/gosd.c` `_grOsdEnv`, through `GETENV` = `hwcGetenv`, at `grGlideInit`); Glide and our-ICD OpenGL games; never drawn under anti-aliasing. Its values ask for NO confirmation (2.4.2 review: considered and left so - they are listed only once an OSD-capable Glide is installed, the group says "experimental" and the help "Not yet run on this board"; the OSD track's own hw plan, with the user present, is where it first runs). NOT yet run on hardware | next game launch |
 | AA edge filter (Quincunx), AA texture sharpening, 8x rook sample pattern (2.4.0, experimental; AA tab) | `HKLM\<key>` `FX_GLIDE_AA_FILTER` = absent (stock) / qx_sharp / qx_smooth; `FX_GLIDE_AA_LOD_BIAS` = absent / auto / -0.25 / -0.5 / -0.75 / -1.0 / -1.5 / -2.0; `FX_GLIDE_AA8_ROOKS` = absent / 1 - all gated ³. Any written value, `0` and `stock` included, arms the filter hooks (`hwcaaf.c` `hwcAafEnv`), so the default is always the DELETED value | our h5 Glide, fork branch `retro3dfx-quincunx` (`minihwc/hwcaaf.c`, `hwcGetenv`, at every board open). The filter needs 4x AA on four chips (cfg 7) or 2x on two (cfg 3); any other setting is refused and the refusal is logged in `C:\glideaa.log`. Act only while a game renders with AA (the row above). **2.4.1:** their values are listed only while "Allow EXPERIMENTAL anti-aliasing modes" is ticked, a new one asks for the AA confirmation (Apply refuses one without it), removing one never asks, and "Disarm AA now" deletes them (HKLM and HKCU Glide keys, read back) - a filter writes never-run slave-chip scaler registers at the next AA open. NOT yet run on hardware | next game launch |
 | Desktop refresh rate | the display mode (`ChangeDisplaySettingsEx`, `CDS_UPDATEREGISTRY`), only rates the driver lists for the current resolution/depth, none when the list is not filtered by the monitor | vcr-kmd mode set | **now**: one paced switch, a 15 s keep-or-revert dialog, read back (current, saved, and the driver's `cur_hz`) |
 | Text / Pattern fills / Straight lines on the 2D engine | `HKLM\...\Services\vcrmp\Diag` `Accel2DText` / `Accel2DPattern` / `Accel2DLine` = absent / 1 (REG_DWORD) | kernel `vcrmp.c:436-438` (`fill_info`, answering `IOCTL_VCR_INFO`, `vcrmp.c:741-747`) → display `vcrdd_2d.c:446-448` (`VcrDd2dInit`, called from `DrvEnableSurface`, `vcrdd.c:524`) | **now**: two paced switches (below), confirmed from the driver's `VCR_ESC_2D_STATS` |
@@ -143,6 +143,14 @@ allow me to change it in the 3dfx tool"*). Reviewed and corrected the same day
   the user); **Maximum speed asks for Force** where an installed ICD offers it
   and otherwise leaves it to the game (2.4.0: 2.3.0's Maximum speed DELETED a
   chosen Force - Quake III -11 to -31 %); Driver defaults deletes the value.
+  **On `.124` (0.1.93 r10 declares Force) Maximum speed therefore turns on lossy
+  FXT1 storage of EVERY OpenGL game's plain textures** - DOOM 3, CS 1.6 and UT99
+  included, none measured with Force, nor its level-load cost (r10 5.2) - while
+  its button says "no vsync, deeper frame queue": since 2.4.2 the status line
+  says so when the preset fills it in ("it also FORCES lossy FXT1 compression of
+  every OpenGL game's plain textures - the picture and the level-load time are
+  not measured in DOOM 3, CS or UT99"; `ctl_preset_says`, also in `3dfxctl.log`).
+  Measure DOOM 3's load time and picture under Force before relying on it.
 - **The bench does not follow the panel:** every `v56k_bench.py` launch batch
   states the panel's environment rows (`BENCH_ENV`: vsync off, the rest unset),
   so a row measures the stack default unless the cell sets `--env
@@ -217,6 +225,12 @@ unknown are not offered (fail-closed). What the panel says about it:
   markers, or OVERFLOW) and an `offered: <value>(all|some) ...; not offered:
   <value>(none|unknown) ...` line under each gated row;
 - in the Apply summary: a `[WARN]` per image that lacks a value it WROTE;
+- an ICD the NAME check proved does not read the row at all (a game-local
+  0.1.86 copy and RETROGL_TEXCOMPRESS / RETROGL_CUBEMAP) counts as implementing
+  none of its values (2.4.2, `ctl_image_caps`: a listed, empty list - NONE, not
+  "cannot be told"), and only the name check speaks of it: its "does not read
+  <NAME>" note and [WARN], not a second, contradicting value note (2.4.1 said
+  "whether it honours ... cannot be told" of the same copy);
 - the presets never write a gated value no installed image offers (it becomes
   the row's default, and the status line says so).
 
@@ -359,7 +373,20 @@ under Wine are in `evidence/20261216_wine/`. **2.4.1** (2026-12-16, the review o
 2.4.0: the stored-value note in two kinds, the AA quality rows behind the AA
 confirmation and removed by Disarm, the game-local Glide in `Bin\`/`System\`;
 `push_3dfxctl.py` publishes only with `--share`) is built and committed, NOT
-published - its import list is 2.4.0's (159 names).
+published - its import list is 2.4.0's (159 names). **2.4.2** (2026-12-16, the
+review of 2.4.1; md5 `aa48849f`, 459,716 bytes, the same 159 imports): an ICD
+the name check proved does not read a row (a game-local 0.1.86 and
+`RETROGL_TEXCOMPRESS` / `RETROGL_CUBEMAP`) counts as implementing none of its
+values - `ctl_image_caps` gives it a listed, empty list - so a cube `face`
+that every ICD reading the row lacks is "not implemented" (NONE) rather than
+"declares no values ... or could not be read", and the row note and Apply's
+[WARN] no longer say "cannot be told" of a copy the line before says does not
+read the row (`ctl_image_named`: the name check's note and [WARN] cover it);
+the AA confirmation names the AA quality settings it unlocks; Maximum speed's
+status line says it forces FXT1 in every OpenGL game (`ctl_preset_says`);
+`push_3dfxctl.py --share` never reports an unverified publish as one. Built
+and committed, NOT published, not run on a box; its `/report` under Wine with
+the review's images is in `evidence/20261216_wine/report_2.4.2.txt`.
 
 ## The agent deploys it (agent 1.94.0+)
 

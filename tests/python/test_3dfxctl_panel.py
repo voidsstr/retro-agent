@@ -711,9 +711,17 @@ def test_a_gated_values_verdict_reaches_the_row_before_the_override_scan():
     # with what can be said of it (ctl_gated_note, pinned natively:
     # t_a_stored_value_an_older_build_may_implement_is_not_said_to_get_the_default)
     stored = g.index("if (s->present && (c = ctl_choice_for(r, s->cur)) != NULL && c->cap) {")
-    call = "ctl_gated_note(lst, sizeof lst, c, n, caps, name, ver, reader_what(rd));"
+    call = "ctl_gated_note(lst, sizeof lst, c, m, vc, vn, vv, reader_what(rd));"
     assert g.index(call, stored) > stored
-    assert "n = reader_images(rd, caps, name, ver, MAXIMG);" in g
+    assert "n = reader_images(r, rd, caps, name, ver, named, MAXIMG);" in g
+    # 2.4.2 (review of 2.4.1): an image the NAME check already reported is left out of
+    # the value note (native: t_an_icd_that_does_not_read_the_row_does_not_implement_its_values)
+    drop = g.index("m = ctl_images_drop_named(n, vc, vn, vv, named);", stored)
+    assert drop < g.index(call, stored)
+    assert re.search(r"lv = n && !m \? CTL_NOTE_NONE\s*: ctl_gated_note\(", g), \
+        "every image named by the name check would read as 'no driver could be read'"
+    for a in ("vc", "vn", "vv"):
+        assert f"memcpy({a}, " in g[stored:drop], a
     # review of 2.4.0: an image that declares no values is "cannot be told" - grey; only
     # the note's own WARN level (an image that lists its values and lacks this one, or
     # none read) turns the row orange. 2.4.0 composed the note here and ended every
@@ -739,7 +747,7 @@ def test_the_report_prints_each_images_capabilities_and_each_rows_offered_values
     rc = _body("report_caps", strings=False)
     assert '"  caps: (none declared - %s)\\n"' in rc and "OVERFLOW" in rc
     ro = _body("report_offered", strings=False)
-    assert "cs = choice_state(c);" in ro and "ctl_choice_state_name(cs)" in ro
+    assert "cs = choice_state(r, c);" in ro and "ctl_choice_state_name(cs)" in ro
     assert '"    offered: %s; not offered: %s\\n"' in ro
 
 
@@ -758,13 +766,27 @@ def test_a_stored_unoffered_value_says_not_implemented_only_when_that_is_known()
     k = a.index("ctl_choice_lacking(wc, ni, caps, lack);")
     assert a.index("if (lack[k] == CTL_LACK_NOT)", k) < a.index('does not implement \\"%s\\"', k) \
         < a.index("else if (lack[k] == CTL_LACK_UNLISTED)", k) < a.index("declares no values", k)
-    # a system image that is not ours is a LISTED empty list ("does not implement"),
-    # an image of ours without a list is "cannot be told"
+    # 2.4.2 (review of 2.4.1): the lists are the ones each image counts with for THE ROW
+    # (ctl_image_caps) - every caller of choice_state/reader_images names its row
+    defs = {"choice_state": "const ctl_row *r", "reader_images": "const ctl_row *r"}
+    for fn, decl in defs.items():
+        args = re.findall(r"(?<![\w])" + fn + r"\(([^,()]+),", CODE)
+        assert decl in args and len(args) >= 3, (fn, args)
+        assert all(x.strip() == "r" for x in args if x != decl), (fn, args)
+    assert "int cs = choice_state(r, c);" in b
+    # 2.4.2 (review of 2.4.1): an image the name check reported - it does not read the row -
+    # gets its [WARN] from that check only (2.4.1 printed both)
+    assert "int ni = reader_images(r, rd, caps, name, ver, named, MAXIMG);" in a
+    assert re.search(r"if \(named\[k\]\)\s*continue;\s*else if \(lack\[k\] == CTL_LACK_NOT\)", a[k:])
+    # a system image that is not ours - and since 2.4.2 an ICD that does not carry the
+    # row's NAME - is a LISTED empty list ("does not implement"), an image of ours
+    # without a list is "cannot be told" (ctl_image_caps, pinned natively)
     ri = _body("reader_images", strings=False)
-    assert "G.icd_ver[0] ? G.icd_caps : k_icd_empty_list" in ri
-    assert "G.glide_ours ? G.glide_caps : k_glide_empty_list" in ri
-    assert 'static const char k_icd_empty_list[] = "RETROGL_CAPS 1\\0";' in SRC
-    assert 'static const char k_glide_empty_list[] = "RETRO3DFX_CAPS 1\\0";' in SRC
+    assert "caps[n] = ctl_image_caps(r, reader, G.icd_ver[0] != 0, nm, G.icd_caps);" in ri
+    assert "caps[n] = ctl_image_caps(r, reader, G.glide_ours, 1, G.glide_caps);" in ri
+    assert 'static const char ctl_caps_empty_icd[] = "RETROGL_CAPS 1\\0";' in LOGIC
+    assert 'static const char ctl_caps_empty_glide[] = "RETRO3DFX_CAPS 1\\0";' in LOGIC
+    assert "k_icd_empty_list" not in SRC and "k_glide_empty_list" not in SRC
 
 
 def test_a_preset_never_writes_a_value_no_installed_image_offers():
@@ -776,7 +798,7 @@ def test_a_preset_never_writes_a_value_no_installed_image_offers():
     assert pa.index("v = preset_gate(") < pa.index("ctl_aa_same_mode(") < pa.index("set_pend(&R[i], v);")
     pg = _body("preset_gate", strings=False)
     assert "return ctl_preset_offered(r, v, n, caps);" in pg
-    assert "reader_images(ctl_cap_reader(c->cap), caps, name, ver, MAXIMG)" in pg
+    assert "reader_images(r, ctl_cap_reader(c->cap), caps, name, ver, NULL, MAXIMG)" in pg
 
 
 def test_a_capability_list_overflow_is_said_and_keeps_what_fit():
@@ -815,12 +837,17 @@ def test_our_glide_images_are_examined_like_the_icds():
     assert "if (reader == CTL_RD_ICD) {" in ri and "} else if (reader == CTL_RD_GLIDE) {" in ri
     icd_b = ri[ri.index("if (reader == CTL_RD_ICD) {"):ri.index("} else if (reader == CTL_RD_GLIDE) {")]
     gl_b = ri[ri.index("} else if (reader == CTL_RD_GLIDE) {"):]
-    for want in ("caps[n] = G.gicd[k].caps;", "name[n] = G.gicd[k].path;", "ver[n] = G.gicd[k].ver;",
-                 "k < G.ngicd", "G.icd_present", "name[n] = G.icd_dll;"):
+    for want in ("caps[n] = ctl_image_caps(r, reader, 1, nm, G.gicd[k].caps);",
+                 "int nm = ri >= 0 ? G.gicd[k].reads[ri] : 1;", "name[n] = G.gicd[k].path;",
+                 "ver[n] = G.gicd[k].ver;", "k < G.ngicd", "G.icd_present", "name[n] = G.icd_dll;",
+                 "int nm = ri >= 0 ? G.icd_reads[ri] : 1;"):
         assert want in icd_b, want
-    for want in ("caps[n] = G.gglide[k].caps;", "name[n] = G.gglide[k].path;", "k < G.ngglide",
+    assert icd_b.count("named[n] = (unsigned char)ctl_image_named(r, reader, nm);") == 2
+    for want in ("caps[n] = ctl_image_caps(r, reader, 1, 1, G.gglide[k].caps);",
+                 "name[n] = G.gglide[k].path;", "k < G.ngglide",
                  "G.glide_present", "name[n] = G.glide_dll;"):
         assert want in gl_b, want
+    assert gl_b.count("named[n] = 0;") == 2, "a Glide image has no name check"
     assert "gglide" not in icd_b and "glide_" not in icd_b
     assert "gicd" not in gl_b and "icd_" not in gl_b
     ro = _body("reader_overflowed", strings=False)
@@ -829,7 +856,7 @@ def test_our_glide_images_are_examined_like_the_icds():
     assert "G.gicd[k].ncaps < 0" in ro_icd and "k < G.ngicd" in ro_icd and "gglide" not in ro_icd
     assert "G.gglide[k].ncaps < 0" in ro_gl and "k < G.ngglide" in ro_gl and "gicd" not in ro_gl
     cs = _body("choice_state", strings=False)
-    assert "n = reader_images(ctl_cap_reader(c->cap), caps, name, ver, MAXIMG);" in cs
+    assert "n = reader_images(r, ctl_cap_reader(c->cap), caps, name, ver, NULL, MAXIMG);" in cs
 
 
 def test_a_games_own_glide_is_looked_for_where_the_bench_stages_it():
@@ -967,9 +994,43 @@ def test_the_committed_exe_carries_the_2_4_1_fixes():
         assert s in data, f"the committed 3dfxctl.exe lacks {s!r} - rebuild it (make)"
     for s in (b"declares no values - an older build, so it cannot be told",):
         assert s not in data, f"the committed 3dfxctl.exe still says {s!r} - rebuild it (make)"
+    # (the version is pinned by the newest build's test below)
+
+
+def test_the_committed_exe_carries_the_2_4_2_fixes():
+    """The review of 2.4.1, in the binary: the AA confirmation names the AA quality
+    settings it unlocks, Maximum speed's status line says it forces FXT1 - and the
+    version 2.4.2. (The image-list rule is pure logic: native
+    t_an_icd_that_does_not_read_the_row_does_not_implement_its_values.)"""
+    data = EXE.read_bytes()
+    for s in (b"Saying yes also lists the anti-aliasing quality settings below the chip mode ",
+              b"it also FORCES lossy FXT1 compression of every OpenGL game's plain textures - ",
+              b"Preset \"%s\" filled in %d setting(s)%s%s - press Apply or OK to write them.",
+              b"preset: %s = %s - %s"):
+        assert s in data, f"the committed 3dfxctl.exe lacks {s!r} - rebuild it (make)"
     v = re.search(r'#define CTL_VERSION\s+"([0-9.]+)"', SRC).group(1)
-    assert v == "2.4.1", v
-    assert "2.4.1".encode("utf-16-le") in data, "the exe's VERSIONINFO is not 2.4.1"
+    assert v == "2.4.2", v
+    assert "2.4.2".encode("utf-16-le") in data, "the exe's VERSIONINFO is not 2.4.2"
+
+
+def test_the_aa_confirmation_names_the_quality_settings_and_speed_says_force():
+    """Review of 2.4.1: the AA confirmation also unlocks the AA quality values (the
+    Quincunx filter and the rook pattern write never-run scan-out and sample registers
+    at the next AA open) but said only "Saying yes lists the AA modes"; and Maximum
+    speed asks for Force (FXT1 in every OpenGL game) while its button says "no vsync,
+    deeper frame queue"."""
+    ac = _body("aa_confirm", strings=False)
+    i = ac.index('"Saying yes also lists the anti-aliasing quality settings below the chip mode "')
+    assert ac.index('"Saying yes lists the AA modes.') < i < ac.index("Allow experimental anti-aliasing?")
+    for w in ("Quincunx", "8x rook pattern", "never run", "Disarm AA"):
+        assert w in ac[i:i + 600], w
+    pa = _body("preset_apply", strings=False)
+    k = pa.index("set_pend(&R[i], v);\n        n++;")
+    assert pa.index("if ((say = ctl_preset_says(p, R[i].row, v)) != NULL) {", k) > k
+    assert 'scat(says, sizeof says, "; %s", say);' in pa and "ctl_log(" in pa
+    st = pa.index("ui_set_status(")
+    assert re.search(r'gated \? " \(a value no installed driver declares was left at its default\)" : "",'
+                     r'\s*says\);', pa[st:]), "the status line does not carry what the preset says"
 
 
 def test_the_native_suite_runs_every_logic_test():
