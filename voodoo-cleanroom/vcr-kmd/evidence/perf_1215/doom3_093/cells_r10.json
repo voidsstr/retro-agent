@@ -12,7 +12,7 @@
   ]
  ],
  [
-  "d3_r9_vertex_nc1",
+  "d3_r10_vertex_nc1",
   "doom3:retrogl",
   "640x480",
   32,
@@ -24,7 +24,7 @@
   ]
  ],
  [
-  "d3_r9_draw_nc1",
+  "d3_r10_draw_nc1",
   "doom3:retrogl",
   "640x480",
   32,
@@ -38,7 +38,7 @@
   ]
  ],
  [
-  "d3_r9_default",
+  "d3_r10_default",
   "doom3:retrogl",
   "640x480",
   32,
@@ -48,7 +48,7 @@
   ]
  ],
  [
-  "d3_r9_vertex_nc1_b",
+  "d3_r10_vertex_nc1_b",
   "doom3:retrogl",
   "640x480",
   32,
@@ -60,7 +60,7 @@
   ]
  ],
  [
-  "d3_r9_vertex_nc1_1024",
+  "d3_r10_vertex_nc1_1024",
   "doom3:retrogl",
   "1024x768",
   32,

@@ -278,3 +278,36 @@ def test_a_dot3_draw_emits_only_the_normal_maps_coordinates():
     # the scale update follows tmu_source, so the fix also gives s0scale unit 0's scale
     pipe = _func_body(_read("fxtris.c"), "fxRunPipeline")
     assert "Unit[fxMesa->tmu_source[0]]" in pipe
+
+
+def test_a_cube_face_is_stored_as_four_bytes_a_texel_whatever_its_base():
+    """[0.1.93-fix] fxddtex.c stores every cube face (fxcmStoreFace, and the
+    cube branch of fxDDTexSubImage2D) through fxcm_store, which uses Mesa's
+    32-bit store into rgba8888_rev. 975be02 called the face TexFormat's own
+    StoreImage (_mesa_texstore_rgba) with the BASE format: it copies
+    components_in_format(base) bytes per texel, so DOOM 3's GL_RGB8
+    normalisation cube was squashed into 3/4 of every row and the last quarter
+    never written (the 0.1.93 audit; verified against the real Mesa store).
+    Re-specifying a face also drops the cube's cached kind."""
+    src = _live(_read("fxddtex.c"))
+    helper = _func_body(src, "fxcm_store")
+    assert re.search(r"_mesa_texformat_rgba8888_rev\.StoreImage\s*\(\s*ctx\s*,\s*2\s*,\s*ti->Format\s*,"
+                     r"\s*&_mesa_texformat_rgba8888_rev\s*,", helper), \
+        "the face must be stored by the 32-bit store into rgba8888_rev (bytes R,G,B,A)"
+    assert "ti->Width * 4" in helper, "the row stride is the face's own width x 4 bytes"
+    for base in ("GL_RGBA", "GL_RGB", "GL_LUMINANCE", "GL_LUMINANCE_ALPHA", "GL_ALPHA", "GL_INTENSITY"):
+        assert re.search(r"case\s+%s\s*:" % base, helper), f"{base} faces must be stored"
+    face = _func_body(src, "fxcmStoreFace")
+    assert "fxcm_store(" in face and "StoreImage" not in face, \
+        "fxcmStoreFace must not call the RGBA format's own StoreImage again"
+    assert re.search(r"\{\s*fxcmForget\s*\(\s*texObj\s*\)\s*;", face), \
+        "a (re)specified face must drop the cube's cached kind first"
+    sub = _func_body(src, "fxDDTexSubImage2D")
+    cube = sub[sub.index("fxcm_is_face(target)"):]
+    cube = cube[:cube.index("return;")]
+    assert "fxcm_store(" in cube and "StoreImage" not in cube and "fxcmForget(texObj)" in cube
+    setup = _read("fxsetup.c")
+    kind = _func_body(setup, "fxcm_kind")
+    assert "fxcm_kinds[fxcm_kind_val[i]]++" in kind, "every classification is counted"
+    assert "fxcm_kinds[1], fxcm_kinds[2], fxcm_kinds[0]" in _read("fxapi.c"), \
+        "the doom3 totals line reports the cube kinds (the r8 shortcut is visible in the log)"
