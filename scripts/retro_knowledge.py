@@ -170,7 +170,8 @@ def cmd_status(a) -> int:
     for name, s in sorted((st.get("sources") or {}).items()):
         err = f"  LAST ERROR {s.get('last_error')} ({_age(s.get('last_error_ts'))})" if s.get("last_error") else ""
         run = f"  RUNNING since {_age(s.get('running_since'))}" if s.get("running_since") else ""
-        print(f"  {name:15s} ok {_age(s.get('last_ok')):>9s}  {s.get('last_pass_s')}s{run}{err}")
+        took = f"{s['last_pass_s']}s" if s.get("last_pass_s") is not None else "-"
+        print(f"  {name:15s} ok {_age(s.get('last_ok')):>9s}  {took}{run}{err}")
     for name, r_ in sorted((st.get("repos") or {}).items()):
         print(f"  repo {name}: {r_.get('status')} {r_.get('ref')}@{r_.get('commit')} files={r_.get('files')}")
     for name, m in sorted((st.get("mirrors") or {}).items()):
