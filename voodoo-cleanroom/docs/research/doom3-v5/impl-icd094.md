@@ -136,9 +136,13 @@ are the same set as r10's (no new warning; no `-Wformat`).
 ## 5. How it was checked (off-box)
 
 - **Native**: all 117 `tests/native/test_*.c` built and run as `run_all.sh` does (`gcc -std=c11 -O0 -g
-  -Wall -Inative -Inative/stubs`), the decision headers from the merged clone: 116 pass;
-  `test_autoupdate_version` fails, and fails the same on `origin/master` `8cb032c8` alone (an agent
-  test: "agent/src/autoupdate.c still has version_cmp and the downgrade refusal").
+  -Wall -I<tests/native> -I<tests/native/stubs>`, run from the repo root), the decision headers from
+  the merged clone: **117 pass**. (Run from `tests/`, `test_autoupdate_version` fails - it opens
+  `agent/src/autoupdate.c` relative to the working directory - on `origin/master` too: a runner
+  artefact, not a defect.) The ten `test_icd_*.c` also pass under `-fsanitize=address,undefined`, and
+  so do the five real-driver harnesses (`test_icd_cubeface_real_driver`, `..._auditfix_walk_real`,
+  `..._stencil_popattrib_real`, `..._cube_store_real_mesa`, `..._compact_real_mesa`: 138 checks) built
+  with `CC` set to an ASan/UBSan gcc.
 - **Python, the ICD/fork set** (`test_icd*.py`, `test_3dfxctl*.py`, `test_v56k_bench.py`,
   `test_readme_lists_every_test.py`): every test passes but the two capability-list fit checks
   (`test_icd_caps_fit_panel.py::test_the_checkout_table_fits_the_panel_with_room_to_spare`,
