@@ -1,0 +1,18 @@
+[11:14:02] AA round cfg 5 (4chip-noaa) on 192.168.1.124: 6 timed cell(s), shots none
+[11:14:02] safe-reboot ...
+[11:16:20]   agent back; settling 150 s
+[11:18:50]   preflight ok: {'SliAA': 0, 'SliAALive': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0, 'SliAAVendorRecipe': 1, 'PalGuard': 1, 'ClutRead': 1, 'D3DSafe': 19, 'D3DFeat': 3}
+[11:23:43]   [1/6] d3_warm        doom3:retrogl   640x480x32  11.5 fps
+[11:28:32]   [2/6] d3_r10_vertex_nc1 doom3:retrogl   640x480x32  11.6 fps
+[11:33:19]   [3/6] d3_r10_draw_nc1 doom3:retrogl   640x480x32  12.0 fps
+[11:37:48]   [4/6] d3_r10_default doom3:retrogl   640x480x32  12.4 fps
+[11:42:38]   [5/6] d3_r10_vertex_nc1_b doom3:retrogl   640x480x32  11.6 fps
+[11:48:04]   [6/6] d3_r10_vertex_nc1_1024 doom3:retrogl   1024x768x32  9.4 fps
+[11:48:06]   diag after: {'SliAALive': 0, 'SliAA': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0}; ring 360095 bytes
+[11:48:06] round done -> voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/r10_cfg5/round.json
+[11:48:06]   d3_warm        640x480x32  11.5
+[11:48:06]   d3_r10_vertex_nc1 640x480x32  11.6
+[11:48:06]   d3_r10_draw_nc1 640x480x32  12.0
+[11:48:06]   d3_r10_default 640x480x32  12.4
+[11:48:06]   d3_r10_vertex_nc1_b 640x480x32  11.6
+[11:48:06]   d3_r10_vertex_nc1_1024 1024x768x32  9.4

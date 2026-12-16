@@ -1,0 +1,57 @@
+{
+ "host": "192.168.1.124",
+ "cfg": 5,
+ "label": "4chip-noaa",
+ "started": "2026-12-16T11:48:06",
+ "cells": [
+  {
+   "name": "d3_warm",
+   "title": "doom3:retrogl",
+   "res": "640x480",
+   "depth": 32,
+   "extra": [
+    "--max-run",
+    "1800",
+    "--cvar",
+    "image_useNormalCompression=1"
+   ],
+   "fps": 11.3,
+   "seconds": 293.9
+  },
+  {
+   "name": "d3_r8_vertex_nc1",
+   "title": "doom3:retrogl",
+   "res": "640x480",
+   "depth": 32,
+   "extra": [
+    "--max-run",
+    "1800",
+    "--cvar",
+    "image_useNormalCompression=1"
+   ],
+   "fps": 11.3,
+   "seconds": 290.9
+  }
+ ],
+ "shots": null,
+ "stopped": null,
+ "diag_before": {
+  "SliAA": 0,
+  "SliAALive": 0,
+  "SliAAAutoOff": 55,
+  "SliPersistAll": 0,
+  "SliAAVendorRecipe": 1,
+  "PalGuard": 1,
+  "ClutRead": 1,
+  "D3DSafe": 19,
+  "D3DFeat": 3
+ },
+ "updated": "2026-12-16T11:57:57",
+ "diag_after": {
+  "SliAALive": 0,
+  "SliAA": 0,
+  "SliAAAutoOff": 55,
+  "SliPersistAll": 0
+ },
+ "finished": "2026-12-16T11:57:57"
+}

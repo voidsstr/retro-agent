@@ -12,6 +12,38 @@ injected into `GL_RENDERER` so logs and benchmarks self-document. The stamp is
 specpicks DB (`retro_benchmark_runs`) carries a `driver_stack` JSON naming the
 exact composition of all three layers, and `driver_version` = the ICD version.
 
+## 0.1.93 r10 — the two DOT3 defects of 0.1.93, fixed: the normal map sampled at its own coordinates, cube faces stored whole (2026-12-16)
+
+Fork `retro3dfx-093-fixes` (`d67d4fe` r9 + `26d6ee5` r10 on 0.1.93's `975be02`), landed on fork
+master; built `def82204` (stamped 0.1.93). Found by an adversarial audit of 0.1.93 (five reviewers,
+every finding independently verified: 40 confirmed, 5 refuted).
+
+- **The bump detail came from the light vector, not the surface (r9).** A DOOM 3 bump draw has both GL
+  units enabled (unit 0 the paletted normal map, unit 1 the normalisation cube), so
+  `fxChooseVertexState` swapped the sources (`tmu_source {1,0}`) and emitted unit 1's light vector on
+  ST0 - which the normal map, drawn single-TMU, samples - times a stale scale (the cube has no
+  DriverData). The palette lookup read the map at `(L.x, L.y)`. Now `fxdoom3.h` `fxd3_emit_units`: a
+  palette DOT3 draw emits unit 0's coordinates only, a per-vertex DOT3 draw (drawn untextured) none,
+  every other draw what GL enabled.
+- **Cube faces were stored garbled (r10).** `fxcmStoreFace` and the cube branch of
+  `fxDDTexSubImage2D` called the face TexFormat's own store (`_mesa_texstore_rgba`) with the BASE
+  format, which copies `components(base)` bytes per texel of an image already expanded to four: DOOM
+  3's GL_RGB8 32x32 normalisation cube (every configuration) was squashed into 3/4 of each row and its
+  last quarter never written, so the per-vertex light term and the palette's light texel read
+  misplaced or uninitialised texels, and `fxcm_kind` never recognised the normalisation or one-colour
+  cube (r8's shortcut never fired). Now `fxcm_store`: Mesa's 32-bit store into rgba8888_rev, which
+  expands every colour base the GL way into the same R,G,B,A bytes. A (re)specified face drops the
+  cube's cached kind (`fxcmForget`), and `doom3 totals` counts the kinds classified.
+
+**Measured** (`.124`, one boot, `vcr-kmd/evidence/perf_1215/doom3_093/` round 6): bump mapping ON
+(`image_useNormalCompression 1`) 11.6 fps at 640x480 (r8 in the same boot 11.3), 9.4 at 1024x768;
+`RETROGL_DOT3=draw` 12.0; DOOM 3's default normal maps 12.4 (r8 12.1) - the log reads `cube objects
+classified 1 normalisation`. The captures show the relief where the surfaces model it.
+
+**Tests:** `native/test_icd_doom3.c` (`fxd3_emit_units`, the buggy choice pinned),
+`python/test_icd_doom3_source.py` (the emit mask, both cube stores),
+`python/test_icd_cube_store_real_mesa.py` (the cube store through the REAL Mesa store, mutation-checked).
+
 ## 0.1.93 — DOOM 3 on the stock exe: cube maps + DOT3 + two-sided stencil emulated, constant polygon offset in hardware, glDrawElements without the per-index loopback, AA-only LOD bias, capability markers (2026-12-15)
 
 **Why.** DOOM 3 1.3 refuses to start without `GL_ARB_texture_cube_map` and

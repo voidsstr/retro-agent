@@ -72,6 +72,45 @@ dropped (DOOM 3's unpaletted flat normal map), with no frame-rate cost. The pale
 7 % over the per-vertex-only path (11.3 against 12.1): each palette is rebuilt with a division per
 entry - a reciprocal is the next step.
 
+## r10: the two DOT3 defects the audit found, fixed (round 6, `r10_cfg5/`, build `def82204`)
+
+An adversarial audit of 0.1.93 (2026-12-16, every finding independently verified) found that r1-r8's
+bump pass **never sampled the bump map at the surface's own coordinates**, and that the light term read
+**a garbled cube**:
+
+1. **The DOT3 draw emitted unit 1's coordinates on ST0** (`fxvb.c` `fxChooseVertexState`): a DOT3 draw
+   has both GL units enabled, so the sources were swapped and the cube unit's light vector reached the
+   TMU that samples the normal map, times a stale scale. The palette lookup read the normal map at
+   `(L.x, L.y)`, not at `st` - the "bump detail" came from the light vector. Fixed in **r9**
+   (`d67d4fe`): `fxdoom3.h` `fxd3_emit_units` - a palette DOT3 draw emits unit 0 only, a per-vertex one
+   (drawn untextured) none.
+2. **Cube faces were stored garbled** (`fxddtex.c`): a face went through the RGBA format's own store with
+   its BASE format, which copies 3 bytes per texel of an image already expanded to 4 - DOOM 3's GL_RGB8
+   32x32 normalisation cube was squashed into 3/4 of each row and the last quarter never written, so the
+   per-vertex light term read misplaced or uninitialised texels and r8's shortcut (no lookup for the
+   normalisation cube) never fired. Fixed in **r10** (`26d6ee5`): `fxcm_store`, Mesa's 32-bit store into
+   rgba8888_rev; a re-specified face drops the cube's cached kind; the totals line counts the kinds.
+   Tested through the REAL Mesa store (`tests/python/test_icd_cube_store_real_mesa.py`).
+
+One boot (`r10_cfg5/`), stock exe, 4 chips no AA, 32-bit, then r8 in the same boot (`r10_r8ref_cfg5/`):
+
+| arm | r10 | r8, same boot |
+|---|---|---|
+| bump mapping ON, vertex mode (`image_useNormalCompression 1`), 640x480 | **11.6** / 11.6 | 11.3 |
+| bump mapping ON, one light per draw (`RETROGL_DOT3=draw`), 640x480 | 12.0 | (12.0, r6) |
+| DOOM 3's default normal maps (the per-vertex term alone), 640x480 | **12.4** | (12.1, r8 round 5) |
+| bump mapping ON, vertex mode, 1024x768 | 9.4 | (9.5, r8 round 5) |
+
+The log of the r10 runs (`shots/r10_*_retrogl.log`, one line per process in `doom3 totals`) shows
+**`cube objects classified 1 normalisation`** - the shortcut fires now - and per demo1 run 903,336 DOT3
+draws, 791,959 palette downloads (vertex mode: nearly one per draw, the next optimisation), 4,752 cube
+draws dropped (skies, reflections), 253,835 two-sided stencil draws, 339,519 depth-bias states.
+**The picture** (`shots/cmp_r8_r10_{0,1,2}.png`: r8 default / r8 bump / r10 bump / r10 draw at the
+same demo frames): with r10 the relief follows the surfaces - the ribbed wall panels, the ceiling
+trusses and the imp's muscles appear where they are modelled; r8's "bump" frames had no relief tied to
+the surfaces. The frames drift a few demo frames between runs (the weapon differs) and DOOM 3's lights
+flicker, so judge alignment, not brightness.
+
 ## The picture: matched-frame captures (`shots/`, `d3shots_093.py`)
 
 The engine's own screenshots (`glReadPixels`, no AA) at command-buffer frames 300 / 900 / 1500 of
@@ -116,3 +155,8 @@ immediate mode, so neither reaches the new paths - as designed.
 - `opengl32_retail_v0.1.93_r7.dll` (`29a9a2f9`: an unpaletted normal map drawn with the per-vertex
   term), `_r8.dll` (`d72360b1`, the release: the term without a cube lookup for a normalisation or
   constant cube); `cells_r5.json`, `run_r5.sh`, `r5_cfg5/`, `shots_r8.log` - round 5 on r8.
+- `opengl32_retail_v0.1.93_r9.dll` (`44a125ab`: r8 + the DOT3 emit fix, built, never run - superseded
+  by r10 before its round), `_r10.dll` (`def82204`: + the cube-face store fix, the RELEASE);
+  `cells_r10.json`, `cells_r10_r8ref.json`, `run_r10.sh`, `r10_cfg5/`, `r10_r8ref_cfg5/`,
+  `shots_r10.log`, `shots/r10_*`, `shots/cmp_r8_r10_*.png` - round 6. `run_r10.sh` ends by installing
+  r10 as `.124`'s system ICD (verified by read-back).

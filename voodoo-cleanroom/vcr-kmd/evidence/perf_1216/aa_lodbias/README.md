@@ -20,7 +20,7 @@ resolve; the price is texture bandwidth. The ReinventFX article prices LOD -1 / 
 on its 2-chip Quincunx Smoother (r13 H2); here -1.0 costs 6.4 % at 4x on 4 chips. **Whether it looks
 better needs eyes on the monitor:** a multi-chip AA framebuffer cannot be photographed (`vcrctl
 fbshot` is refused under AA, and the engine's capture reads the framebuffer back, which this round
-does not do). The panel offers none / auto / -1.0 / -1.5 (row "AA texture sharpness").
+does not do). The 3dfx Control Panel offers none / auto / -1.0 / -1.5 (OpenGL tab, "Texture sharpness under anti-aliasing").
 
 ## DOOM 3 1.3 (stock exe), 4x AA
 

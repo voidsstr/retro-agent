@@ -201,6 +201,35 @@ The durable host-2 set is `v56k_sweep_192.168.1.124/`.
 | 128 MB vs 256 MB VBIOS switch | untouched under AmigaMerlin | — | physical switch; user action |
 | Other drivers: official 3dfx 1.04.00 (Win2K), SFFT, in-house stacks | not run | — | each is a full re-run of the matrix |
 
+### Resume point (2026-12-16 12:30) - ICD 0.1.93 r10: the audit's two DOT3 defects fixed; 4x AA and SSE measured; six feature tracks built, not yet on silicon
+
+- **ICD 0.1.93 r10 is the build** (fork master `26d6ee5`, `def82204`, `.124`'s system ICD, verified by
+  read-back). An adversarial audit of 0.1.93 (40 findings confirmed, 5 refuted; the list:
+  `voodoo-cleanroom/docs/research/doom3-v5/audit-0.1.93.md`) found that r1-r8's bump pass sampled the
+  normal map at the LIGHT vector and stored DOOM 3's normalisation cube garbled. r10: bump mapping ON
+  11.6 fps at 640x480 (r8 11.3 in the same boot), default maps 12.4 (12.1); the captures show the relief
+  on the surfaces (`vcr-kmd/evidence/perf_1215/doom3_093/` round 6, `CHANGELOG.md` 0.1.93 r10).
+- **4x AA (cfg 7) measured unattended** (`vcr-kmd/evidence/perf_1216/aa_lodbias/`): Quake III
+  1024x768x32 32.9 fps; the AA texture-LOD bias costs 3.9 % (auto, -0.5) / 6.4 % (-1.0) - the
+  picture needs eyes. DOOM 3 under 4x AA: 7.1 / 8.0 (bump / skip) at 640x480, 3.0 at 1024x768 - every
+  chip draws every sample; try 2x (cfg 6) for DOOM 3 with AA.
+- **Mesa's SSE vs 3DNow! paths: no difference** (`perf_1216/nosse/`): DOOM 3 13.2 / 13.4 / 13.3,
+  Quake III 122.1 / 122.1 / 122.0 (A-B-A, `MESA_NO_SSE=1`).
+- **Built on branches, NOT yet on silicon** (each with tests and a design note
+  `voodoo-cleanroom/docs/research/doom3-v5/impl-*.md`; worktrees `.claude/worktrees/<name>`):
+  `RETROGL_CUBEMAP=face` (skies/reflections on the card; fork `retro3dfx-094-cube`),
+  `RETROGL_TNL_REUSE` (vertex reuse across DOOM 3's passes; `retro3dfx-094-reuse`, reviewed: 1 major),
+  Glide `FX_GLIDE_OSD` (on-screen fps; glide `retro3dfx-osd`), the asm Glide from `104fa84`
+  (`worktree-asmglide`; review: build it with the TLS64 guard `retro3dfx-tls64-guard`, make
+  `run_ab.sh` stop on a failed round), Quincunx Q4 for the 4-chip board (`FX_GLIDE_AA_FILTER`; glide
+  `retro3dfx-quincunx`, needs eyes). The palette-speed track died at the spend limit before building.
+- **Next:** integrate 0.1.94 (093-fixes + reuse + cube; palette speed), the audit's remaining
+  minors + the 7 panel items, panel 2.4.0 rows; hardware: the asm A/B (guarded), the OSD, Quincunx at
+  cfg 7 (stability + read-back unattended, the picture with the user), reuse and cube A/B with captures.
+- **Backup:** the 102 `v56k_stability_1204` PNGs (only ever in the v56k-bench worktree's gitignored
+  results) are on the share: `Utility\host-backup\voidsstr-OMEN-by-HP-45L-Gaming-Desktop-GT22-3xxx\cold\v56k-stability-1204-pngs-2026-12-16.tgz`
+  (md5 `23b02c693193985a68bd17d5e61393f7`, 102 entries).
+
 ### Resume point (2026-12-16 01:05) - the STOCK DOOM 3 runs on ICD 0.1.93: bump mapping (light per vertex), two-sided stencil; panel 2.3.0
 
 - **ICD 0.1.93 is the build** (fork master `975be02`, DLL `d72360b1`; `voodoo-cleanroom/CHANGELOG.md`,
