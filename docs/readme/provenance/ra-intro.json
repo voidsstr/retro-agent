@@ -716,13 +716,6 @@
    "quote": "it, writes only values that stack reads, and applies them **without a reboot**."
   },
   {
-   "id": "d3-needs",
-   "claim": "DOOM 3 needs cube maps, DOT3 and two-sided stencil; the VSA-100 lacks them",
-   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/README.md",
-   "line": 4,
-   "quote": "DOOM 3 1.3 needs and the VSA-100 lacks - cube maps, DOT3, two-sided stencil"
-  },
-  {
    "id": "d3-exe-only",
    "claim": "emulated for doom3*.exe only",
    "file": "voodoo-cleanroom/README.md",
@@ -818,49 +811,55 @@
    "claim": "3dfx's H5/Napalm source, built on Linux under Wine",
    "file": "retro-3dfx/README.md",
    "line": 4,
-   "quote": "Windows XP from the leaked H5/Napalm source tree, on Linux, under Wine, and"
+   "quote": "Windows XP from the leaked H5/Napalm source tree, on Linux, under Wine, and",
+   "ref": "234e40d (retro-3dfx's README before its rewrite)"
   },
   {
    "id": "r3-fixing",
    "claim": "fixed",
    "file": "retro-3dfx/README.md",
    "line": 3,
-   "quote": "Building — and **fixing** — the original 3dfx Voodoo 3/4/5 drivers for"
+   "quote": "Building — and **fixing** — the original 3dfx Voodoo 3/4/5 drivers for",
+   "ref": "234e40d (retro-3dfx's README before its rewrite)"
   },
   {
    "id": "r3-display",
    "claim": "display driver with DirectDraw and a Direct3D HAL",
    "file": "retro-3dfx/README.md",
-   "line": 24,
-   "quote": "XPDM display driver: 2D/GDI, DirectDraw, **Direct3D 6/7/8 HAL**"
+   "line": 145,
+   "quote": "XPDM display driver: 2D and GDI, DirectDraw, the Direct3D HAL"
   },
   {
    "id": "r3-miniport",
    "claim": "the miniport",
    "file": "retro-3dfx/README.md",
    "line": 25,
-   "quote": "video miniport: PCI/chip init, modes, SLI/AA, V5 6000 external clock"
+   "quote": "video miniport: PCI/chip init, modes, SLI/AA, V5 6000 external clock",
+   "ref": "234e40d (retro-3dfx's README before its rewrite)"
   },
   {
    "id": "r3-glide",
    "claim": "Glide 2 and 3",
    "file": "retro-3dfx/README.md",
    "line": 26,
-   "quote": "Glide 2.x / 3.x runtimes (games talk straight to these)"
+   "quote": "Glide 2.x / 3.x runtimes (games talk straight to these)",
+   "ref": "234e40d (retro-3dfx's README before its rewrite)"
   },
   {
    "id": "r3-sgl",
    "claim": "the SGL OpenGL ICD",
    "file": "retro-3dfx/README.md",
    "line": 27,
-   "quote": "OpenGL ICD built from the vintage `SWLIBS/OPENGL` tree"
+   "quote": "OpenGL ICD built from the vintage `SWLIBS/OPENGL` tree",
+   "ref": "234e40d (retro-3dfx's README before its rewrite)"
   },
   {
    "id": "r3-toolchain",
    "claim": "VC6 SP5, MASM 6.15, the Windows 2000 DDK under Wine",
    "file": "retro-3dfx/README.md",
    "line": 30,
-   "quote": "Builds run under Wine (`toolchain-3dfx/`, VC6 SP5 + MASM 6.15 + W2K DDK) and"
+   "quote": "Builds run under Wine (`toolchain-3dfx/`, VC6 SP5 + MASM 6.15 + W2K DDK) and",
+   "ref": "234e40d (retro-3dfx's README before its rewrite)"
   },
   {
    "id": "r3-optimized",
@@ -1140,6 +1139,65 @@
    "file": "tests/run_all.sh",
    "line": 100,
    "quote": "### [4] DOS game manager tests (DOSBox) ###"
+  },
+  {
+   "id": "glide2-wrapper",
+   "claim": "Glide 2 games enter through AmigaMerlin's glide2x.dll, the one binary in their path the project did not build",
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/method-and-corrections.md",
+   "line": 31,
+   "quote": "**The one file the lab did not build:** Unreal Tournament renders through Glide 2,",
+   "also": [
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/method-and-corrections.md",
+     "line": 32,
+     "quote": "and the lab has no Glide 2 of its own. Its rows run AmigaMerlin 3.1-R11's"
+    },
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/gametune_1001/README.md",
+     "line": 80,
+     "quote": "`system32\\glide2x.dll` (AmigaMerlin, 94 KB) is a **Glide2->Glide3 wrapper**"
+    }
+   ]
+  },
+  {
+   "id": "q2-dates",
+   "claim": "our Quake II row is from 2026-12-15",
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+   "line": 20,
+   "quote": "the reported rows' CSV stamps run from 2026-12-15T15:36:11Z to 2026-12-15T19:44:47Z"
+  },
+  {
+   "id": "d3-start",
+   "claim": "DOOM 3 1.3 will not start without cube maps and DOT3",
+   "file": "voodoo-cleanroom/CHANGELOG.md",
+   "line": 49,
+   "quote": "**Why.** DOOM 3 1.3 refuses to start without `GL_ARB_texture_cube_map` and"
+  },
+  {
+   "id": "d3-2s-once",
+   "claim": "with two-sided stencil offered, DOOM 3 draws each shadow volume once",
+   "file": "voodoo-cleanroom/docs/research/doom3-v5/r06-two-sided-stencil-shadows.md",
+   "line": 27,
+   "quote": "draws each shadow surface **once**, with face culling disabled and front/back stencil ops set",
+   "also": [
+    {
+     "file": "voodoo-cleanroom/docs/research/doom3-v5/r06-two-sided-stencil-shadows.md",
+     "line": 28,
+     "quote": "the driver exposes"
+    },
+    {
+     "file": "voodoo-cleanroom/docs/research/doom3-v5/r06-two-sided-stencil-shadows.md",
+     "line": 30,
+     "quote": "missing does it fall back to **two culled draws per surface**."
+    }
+   ]
+  },
+  {
+   "id": "agent-isolated",
+   "claim": "made for machines you own, on an isolated LAN",
+   "file": "docs/agent-reference.md",
+   "line": 353,
+   "quote": "homelab of the maintainer's **own** vintage PCs on an **isolated LAN**"
   }
  ]
 }

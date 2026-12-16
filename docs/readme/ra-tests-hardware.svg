@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1000" height="976" viewBox="0 0 1000 976" role="img" aria-labelledby="ra-tests-hardware-title" aria-describedby="ra-tests-hardware-desc">
 <title id="ra-tests-hardware-title">Proving a driver build on the hardware</title>
-<desc id="ra-tests-hardware-desc">Test beds first, then the Voodoo 5 6000 through the agent - and a host test pins what the card said Results: d3dprobe passed 42 of 42 pixel checks windowed, and 40 of 40 at two fullscreen modes, on .124; mode_sweep --golden passed 123 of 123 vendor modes with the chip's registers equal to the vendor driver's; a host test pins 13 modes byte for byte; every bench round makes one driver setting per clean boot. Test beds first: make check (every import of the built driver must exist in Windows XP SP3, then tests/run_all.sh), a QEMU XP VM on a Bochs VGA, then 86Box emulating a Voodoo3 3000, where a wedge stops an emulator that a script restarts. On the Voodoo 5 6000 in .124, through the agent: d3dprobe checks Direct3D pixels against values computed from the scene; mode_sweep --golden compares the chip's registers with the vendor driver's; glideprobe calls Glide one step at a time, flushing each line to disk; a bench round makes one setting per clean boot and refuses a row it cannot verify; matched frames are the engine's own screenshot at a fixed demo frame; fbshot --clut captures the scanned-out frame through the colour table the DAC is fed. The evidence is kept in the repo, a host test pins what the card said, and those tests run in tests/run_all.sh with the rest.</desc>
+<desc id="ra-tests-hardware-desc">Test beds first, then the Voodoo 5 6000 through the agent - and a host test pins what the card said Results: d3dprobe passed 42 of 42 pixel checks windowed, and 40 of 40 at two fullscreen modes, on .124; mode_sweep --golden passed 123 of 123 vendor modes with the chip's registers equal to the vendor driver's; a host test pins 13 modes byte for byte. Test beds first: make check (every import of the built driver must exist in Windows XP SP3, then tests/run_all.sh), a QEMU XP VM on a Bochs VGA, then 86Box emulating a Voodoo3 3000, where a wedge stops an emulator that a script restarts. On the Voodoo 5 6000 in .124, through the agent: d3dprobe checks Direct3D pixels against values computed from the scene; mode_sweep --golden compares the chip's registers with the vendor driver's; glideprobe calls Glide one step at a time, flushing each line to disk; a bench round makes one setting per clean boot and refuses a row it cannot verify; matched frames are the engine's own screenshot at a fixed demo frame; fbshot --clut captures the scanned-out frame through the colour table the DAC is fed. The evidence is kept in the repo, a host test pins what the card said, and those tests run in tests/run_all.sh with the rest.</desc>
 <defs>
 <linearGradient id="ra-tests-hardware-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#12161b"/><stop offset="1" stop-color="#0c0f13"/></linearGradient>
 <marker id="ra-tests-hardware-ah-8a95a2" markerWidth="10" markerHeight="8" refX="1" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0L10,4L0,8Z" fill="#8a95a2"/></marker>
@@ -21,26 +21,19 @@
 <path d="M188,752L188,783" fill="none" stroke="#8a95a2" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#ra-tests-hardware-ah-8a95a2)"/>
 <path d="M328,848L351,848" fill="none" stroke="#8a95a2" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#ra-tests-hardware-ah-8a95a2)"/>
 <path d="M640,848L663,848" fill="none" stroke="#8a95a2" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#ra-tests-hardware-ah-8a95a2)"/>
-<rect x="32" y="148" width="216" height="104" rx="12" fill="#151a20" stroke="#262c35" stroke-width="1"/>
+<rect x="32" y="148" width="296" height="104" rx="12" fill="#151a20" stroke="#262c35" stroke-width="1"/>
 <path d="M36,151.06A12,12 0 0 0 32,160V240A12,12 0 0 0 36,248.94Z" fill="#00a888"/>
 <text x="50" y="188.16" font-size="28" font-weight="600" fill="#eef1f4">42/42</text>
-<text x="50" y="212.16" font-size="13" fill="#a9b3be">d3dprobe pixel checks,</text>
-<text x="50" y="229.16" font-size="13" fill="#a9b3be">windowed</text>
-<rect x="272" y="148" width="216" height="104" rx="12" fill="#151a20" stroke="#262c35" stroke-width="1"/>
-<path d="M276,151.06A12,12 0 0 0 272,160V240A12,12 0 0 0 276,248.94Z" fill="#00a888"/>
-<text x="290" y="188.16" font-size="28" font-weight="600" fill="#eef1f4">123/123</text>
-<text x="290" y="212.16" font-size="13" fill="#a9b3be">vendor modes: the chip's</text>
-<text x="290" y="229.16" font-size="13" fill="#a9b3be">registers equal theirs</text>
-<rect x="512" y="148" width="216" height="104" rx="12" fill="#151a20" stroke="#262c35" stroke-width="1"/>
-<path d="M516,151.06A12,12 0 0 0 512,160V240A12,12 0 0 0 516,248.94Z" fill="#00a888"/>
-<text x="530" y="188.16" font-size="28" font-weight="600" fill="#eef1f4">13<tspan font-size="15" font-weight="400" fill="#a9b3be" dx="4">modes</tspan></text>
-<text x="530" y="212.16" font-size="13" fill="#a9b3be">pinned byte for byte by a</text>
-<text x="530" y="229.16" font-size="13" fill="#a9b3be">host test</text>
-<rect x="752" y="148" width="216" height="104" rx="12" fill="#151a20" stroke="#262c35" stroke-width="1"/>
-<path d="M756,151.06A12,12 0 0 0 752,160V240A12,12 0 0 0 756,248.94Z" fill="#9887ef"/>
-<text x="770" y="188.16" font-size="28" font-weight="600" fill="#eef1f4">1<tspan font-size="15" font-weight="400" fill="#a9b3be" dx="4">setting</tspan></text>
-<text x="770" y="212.16" font-size="13" fill="#a9b3be">per clean boot, in every</text>
-<text x="770" y="229.16" font-size="13" fill="#a9b3be">bench round</text>
+<text x="50" y="212.16" font-size="13" fill="#a9b3be">d3dprobe pixel checks, windowed</text>
+<rect x="352" y="148" width="296" height="104" rx="12" fill="#151a20" stroke="#262c35" stroke-width="1"/>
+<path d="M356,151.06A12,12 0 0 0 352,160V240A12,12 0 0 0 356,248.94Z" fill="#00a888"/>
+<text x="370" y="188.16" font-size="28" font-weight="600" fill="#eef1f4">123/123</text>
+<text x="370" y="212.16" font-size="13" fill="#a9b3be">vendor modes: the chip's registers</text>
+<text x="370" y="229.16" font-size="13" fill="#a9b3be">equal theirs</text>
+<rect x="672" y="148" width="296" height="104" rx="12" fill="#151a20" stroke="#262c35" stroke-width="1"/>
+<path d="M676,151.06A12,12 0 0 0 672,160V240A12,12 0 0 0 676,248.94Z" fill="#00a888"/>
+<text x="690" y="188.16" font-size="28" font-weight="600" fill="#eef1f4">13<tspan font-size="15" font-weight="400" fill="#a9b3be" dx="4">modes</tspan></text>
+<text x="690" y="212.16" font-size="13" fill="#a9b3be">pinned byte for byte by a host test</text>
 <rect x="48" y="316" width="280" height="92" rx="10" fill="#292f36" stroke="#8b96a3" stroke-opacity="0.75" stroke-width="1.5"/>
 <path d="M53,317.34A10,10 0 0 0 48,326V398A10,10 0 0 0 53,406.66Z" fill="#8b96a3"/>
 <text x="68" y="338.27" font-size="16" font-weight="600" fill="#eef1f4">Imports + host suite</text>
@@ -49,9 +42,10 @@
 <text x="68" y="394.27" font-size="13.5" fill="#a9b3be">XP SP3, then tests/run_all.sh</text>
 <rect x="360" y="316" width="280" height="92" rx="10" fill="#292f36" stroke="#8b96a3" stroke-opacity="0.75" stroke-width="1.5"/>
 <path d="M365,317.34A10,10 0 0 0 360,326V398A10,10 0 0 0 365,406.66Z" fill="#8b96a3"/>
-<text x="380" y="347.27" font-size="16" font-weight="600" fill="#eef1f4">QEMU XP VM</text>
-<text x="380" y="367.27" font-size="13.5" fill="#a9b3be">std-vga, debugcon captured: the</text>
-<text x="380" y="385.27" font-size="13.5" fill="#a9b3be">driver's chassis on a Bochs VGA</text>
+<text x="380" y="338.27" font-size="16" font-weight="600" fill="#eef1f4">QEMU XP VM</text>
+<text x="380" y="358.27" font-size="13.5" fill="#a9b3be">std-vga, debugcon captured: the</text>
+<text x="380" y="376.27" font-size="13.5" fill="#a9b3be">driver's chassis on a Bochs VGA</text>
+<text x="380" y="394.27" font-size="13.5" fill="#a9b3be"></text>
 <rect x="672" y="316" width="280" height="92" rx="10" fill="#2b2c42" stroke="#9887ef" stroke-opacity="0.75" stroke-width="1.5"/>
 <path d="M677,317.34A10,10 0 0 0 672,326V398A10,10 0 0 0 677,406.66Z" fill="#9887ef"/>
 <text x="692" y="338.27" font-size="16" font-weight="600" fill="#eef1f4">86Box Voodoo3 3000</text>
@@ -67,10 +61,11 @@
 <text x="68" y="585.27" font-size="13.5" fill="#a9b3be">no golden image, no timing</text>
 <rect x="360" y="488" width="280" height="112" rx="10" fill="#123231" stroke="#00a888" stroke-opacity="0.75" stroke-width="1.5"/>
 <path d="M365,489.34A10,10 0 0 0 360,498V590A10,10 0 0 0 365,598.66Z" fill="#00a888"/>
-<text x="380" y="520.27" font-size="16" font-weight="600" fill="#eef1f4">mode_sweep --golden</text>
-<text x="380" y="540.27" font-size="13.5" fill="#a9b3be">each vendor mode: switch, draw,</text>
-<text x="380" y="558.27" font-size="13.5" fill="#a9b3be">read back; the chip's registers</text>
-<text x="380" y="576.27" font-size="13.5" fill="#a9b3be">must equal the vendor driver's</text>
+<text x="380" y="511.27" font-size="16" font-weight="600" fill="#eef1f4">mode_sweep --golden</text>
+<text x="380" y="531.27" font-size="13.5" fill="#a9b3be">each vendor mode: switch, draw,</text>
+<text x="380" y="549.27" font-size="13.5" fill="#a9b3be">read back; the chip's registers</text>
+<text x="380" y="567.27" font-size="13.5" fill="#a9b3be">must equal the vendor driver's</text>
+<text x="380" y="585.27" font-size="13.5" fill="#a9b3be"></text>
 <rect x="672" y="488" width="280" height="112" rx="10" fill="#372721" stroke="#e76624" stroke-opacity="0.75" stroke-width="1.5"/>
 <path d="M677,489.34A10,10 0 0 0 672,498V590A10,10 0 0 0 677,598.66Z" fill="#e76624"/>
 <text x="692" y="511.27" font-size="16" font-weight="600" fill="#eef1f4">glideprobe</text>
@@ -78,8 +73,8 @@
 <text x="692" y="549.27" font-size="13.5" fill="#a9b3be">line flushed to disk first, so</text>
 <text x="692" y="567.27" font-size="13.5" fill="#a9b3be">after a wedge the last line</text>
 <text x="692" y="585.27" font-size="13.5" fill="#a9b3be">names the call</text>
-<rect x="48" y="624" width="280" height="112" rx="10" fill="#2b2c42" stroke="#9887ef" stroke-opacity="0.75" stroke-width="1.5"/>
-<path d="M53,625.34A10,10 0 0 0 48,634V726A10,10 0 0 0 53,734.66Z" fill="#9887ef"/>
+<rect x="48" y="624" width="280" height="112" rx="10" fill="#143221" stroke="#0aac23" stroke-opacity="0.75" stroke-width="1.5"/>
+<path d="M53,625.34A10,10 0 0 0 48,634V726A10,10 0 0 0 53,734.66Z" fill="#0aac23"/>
 <text x="68" y="647.27" font-size="16" font-weight="600" fill="#eef1f4">Bench round</text>
 <text x="68" y="667.27" font-size="13.5" fill="#a9b3be">one setting per clean boot:</text>
 <text x="68" y="685.27" font-size="13.5" fill="#a9b3be">safe-reboot, read back, quiesce,</text>
@@ -87,22 +82,25 @@
 <text x="68" y="721.27" font-size="13.5" fill="#a9b3be">cannot verify is refused</text>
 <rect x="360" y="624" width="280" height="112" rx="10" fill="#292f36" stroke="#8b96a3" stroke-opacity="0.75" stroke-width="1.5"/>
 <path d="M365,625.34A10,10 0 0 0 360,634V726A10,10 0 0 0 365,734.66Z" fill="#8b96a3"/>
-<text x="380" y="656.27" font-size="16" font-weight="600" fill="#eef1f4">Matched frames</text>
-<text x="380" y="676.27" font-size="13.5" fill="#a9b3be">the engine's own screenshot at a</text>
-<text x="380" y="694.27" font-size="13.5" fill="#a9b3be">fixed demo frame: the same</text>
-<text x="380" y="712.27" font-size="13.5" fill="#a9b3be">scene at every AA level</text>
+<text x="380" y="647.27" font-size="16" font-weight="600" fill="#eef1f4">Matched frames</text>
+<text x="380" y="667.27" font-size="13.5" fill="#a9b3be">the engine's own screenshot at a</text>
+<text x="380" y="685.27" font-size="13.5" fill="#a9b3be">fixed demo frame: the same</text>
+<text x="380" y="703.27" font-size="13.5" fill="#a9b3be">scene at every AA level</text>
+<text x="380" y="721.27" font-size="13.5" fill="#a9b3be"></text>
 <rect x="672" y="624" width="280" height="112" rx="10" fill="#123231" stroke="#00a888" stroke-opacity="0.75" stroke-width="1.5"/>
 <path d="M677,625.34A10,10 0 0 0 672,634V726A10,10 0 0 0 677,734.66Z" fill="#00a888"/>
-<text x="692" y="656.27" font-size="16" font-weight="600" fill="#eef1f4">fbshot --clut</text>
-<text x="692" y="676.27" font-size="13.5" fill="#a9b3be">the frame the video processor</text>
-<text x="692" y="694.27" font-size="13.5" fill="#a9b3be">scans out, through the colour</text>
-<text x="692" y="712.27" font-size="13.5" fill="#a9b3be">table the DAC is fed</text>
+<text x="692" y="647.27" font-size="16" font-weight="600" fill="#eef1f4">fbshot --clut</text>
+<text x="692" y="667.27" font-size="13.5" fill="#a9b3be">the frame the video processor</text>
+<text x="692" y="685.27" font-size="13.5" fill="#a9b3be">scans out, through the colour</text>
+<text x="692" y="703.27" font-size="13.5" fill="#a9b3be">table the DAC is fed</text>
+<text x="692" y="721.27" font-size="13.5" fill="#a9b3be"></text>
 <rect x="48" y="792" width="280" height="112" rx="10" fill="#292f36" stroke="#8b96a3" stroke-opacity="0.75" stroke-width="1.5"/>
 <path d="M53,793.34A10,10 0 0 0 48,802V894A10,10 0 0 0 53,902.66Z" fill="#8b96a3"/>
-<text x="68" y="824.27" font-size="16" font-weight="600" fill="#eef1f4">Evidence in the repo</text>
-<text x="68" y="844.27" font-size="13.5" fill="#a9b3be">results, frames and the kernel's</text>
-<text x="68" y="862.27" font-size="13.5" fill="#a9b3be">ring, kept in the repo tree -</text>
-<text x="68" y="880.27" font-size="13.5" fill="#a9b3be">never in a scratchpad</text>
+<text x="68" y="815.27" font-size="16" font-weight="600" fill="#eef1f4">Evidence in the repo</text>
+<text x="68" y="835.27" font-size="13.5" fill="#a9b3be">results, frames and the kernel's</text>
+<text x="68" y="853.27" font-size="13.5" fill="#a9b3be">ring, kept in the repo tree -</text>
+<text x="68" y="871.27" font-size="13.5" fill="#a9b3be">never in a scratchpad</text>
+<text x="68" y="889.27" font-size="13.5" fill="#a9b3be"></text>
 <rect x="360" y="792" width="280" height="112" rx="10" fill="#123231" stroke="#00a888" stroke-opacity="0.75" stroke-width="1.5"/>
 <path d="M365,793.34A10,10 0 0 0 360,802V894A10,10 0 0 0 365,902.66Z" fill="#00a888"/>
 <text x="380" y="815.27" font-size="16" font-weight="600" fill="#eef1f4">A host test pins it</text>
@@ -112,17 +110,21 @@
 <text x="380" y="889.27" font-size="13.5" fill="#a9b3be">modes byte for byte</text>
 <rect x="672" y="792" width="280" height="112" rx="10" fill="#292f36" stroke="#8b96a3" stroke-opacity="0.75" stroke-width="1.5"/>
 <path d="M677,793.34A10,10 0 0 0 672,802V894A10,10 0 0 0 677,902.66Z" fill="#8b96a3"/>
-<text x="692" y="833.27" font-size="16" font-weight="600" fill="#eef1f4">Back in run_all.sh</text>
-<text x="692" y="853.27" font-size="13.5" fill="#a9b3be">the vcr-kmd host tests run in</text>
-<text x="692" y="871.27" font-size="13.5" fill="#a9b3be">tests/run_all.sh with the rest</text>
+<text x="692" y="815.27" font-size="16" font-weight="600" fill="#eef1f4">Back in run_all.sh</text>
+<text x="692" y="835.27" font-size="13.5" fill="#a9b3be">the vcr-kmd host tests run in</text>
+<text x="692" y="853.27" font-size="13.5" fill="#a9b3be">tests/run_all.sh with the rest</text>
+<text x="692" y="871.27" font-size="13.5" fill="#a9b3be"></text>
+<text x="692" y="889.27" font-size="13.5" fill="#a9b3be"></text>
 <rect x="32.75" y="108.75" width="14.5" height="14.5" rx="4" fill="#0f4842" stroke="#00a888" stroke-opacity="0.75" stroke-width="1.5"/>
 <text x="56" y="120.55" font-size="13" fill="#a9b3be">Kernel driver</text>
 <rect x="154.43" y="108.75" width="14.5" height="14.5" rx="4" fill="#593322" stroke="#e76624" stroke-opacity="0.75" stroke-width="1.5"/>
 <text x="177.68" y="120.55" font-size="13" fill="#a9b3be">Glide</text>
-<rect x="232.78" y="108.75" width="14.5" height="14.5" rx="4" fill="#403e63" stroke="#9887ef" stroke-opacity="0.75" stroke-width="1.5"/>
-<text x="256.03" y="120.55" font-size="13" fill="#a9b3be">Hardware</text>
-<rect x="337.12" y="108.75" width="14.5" height="14.5" rx="4" fill="#3b424b" stroke="#8b96a3" stroke-opacity="0.75" stroke-width="1.5"/>
-<text x="360.37" y="120.55" font-size="13" fill="#a9b3be">Games, Windows, files</text>
+<rect x="232.78" y="108.75" width="14.5" height="14.5" rx="4" fill="#124922" stroke="#0aac23" stroke-opacity="0.75" stroke-width="1.5"/>
+<text x="256.03" y="120.55" font-size="13" fill="#a9b3be">Agent and fleet</text>
+<rect x="368.23" y="108.75" width="14.5" height="14.5" rx="4" fill="#403e63" stroke="#9887ef" stroke-opacity="0.75" stroke-width="1.5"/>
+<text x="391.48" y="120.55" font-size="13" fill="#a9b3be">Hardware</text>
+<rect x="472.57" y="108.75" width="14.5" height="14.5" rx="4" fill="#3b424b" stroke="#8b96a3" stroke-opacity="0.75" stroke-width="1.5"/>
+<text x="495.82" y="120.55" font-size="13" fill="#a9b3be">Games, Windows, files</text>
 <text x="32" y="945" font-size="12" fill="#7a8592">Source: vcr-kmd's tools (d3dprobe.c, mode_sweep.py, check_imports.py, vcrctl.c), glideprobe.c, the v56k bench scripts and plan, and their</text>
 <text x="32" y="960" font-size="12" fill="#7a8592">evidence; every label cites a file, a line and a verbatim quote in docs/readme/src/data/ra-tests.json.</text>
 </g>

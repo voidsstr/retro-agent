@@ -502,8 +502,8 @@
    "figures": [
     "ra-bench"
    ],
-   "claim": "Unreal Tournament 436 (GlideDrv), 800x600x16, four chips, all ours (our ICD + our h5 Glide + vcr-kmd) on .124, vsync off, 2026-12-15: fps with no AA / 2x / 4x / 8x.",
-   "stack": "all-ours",
+   "claim": "Unreal Tournament 436 (GlideDrv), 800x600x16, four chips, on .124, vsync off, 2026-12-15: AmigaMerlin's GlideXP glide2x (md5 a0d0841a) over our h5 Glide and vcr-kmd; no OpenGL ICD in the path - a hybrid. fps with no AA / 2x / 4x / 8x.",
+   "stack": "hybrid",
    "values": {
     "none": 64.8,
     "2x": 60.6,
@@ -536,6 +536,11 @@
      "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
      "line": 17,
      "quote": "kernel, the pair the display class BINDS (vcr-kmd, read from versions.json display_class; both pairs can be installed)"
+    },
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+     "line": 16,
+     "quote": "glide2x `a0d0841a178acda0dfc200ef9e31f5db`: the Glide-lane rows (glide), 8 row(s)."
     }
    ]
   },
@@ -545,8 +550,8 @@
     "ra-bench",
     "ra-bench-aa"
    ],
-   "claim": "Unreal Tournament 436 (GlideDrv), 1024x768x16, four chips, all ours (our ICD + our h5 Glide + vcr-kmd) on .124, vsync off, 2026-12-15: fps with no AA / 2x / 4x / 8x.",
-   "stack": "all-ours",
+   "claim": "Unreal Tournament 436 (GlideDrv), 1024x768x16, four chips, on .124, vsync off, 2026-12-15: AmigaMerlin's GlideXP glide2x (md5 a0d0841a) over our h5 Glide and vcr-kmd; no OpenGL ICD in the path - a hybrid. fps with no AA / 2x / 4x / 8x.",
+   "stack": "hybrid",
    "values": {
     "none": 63.3,
     "2x": 57.4,
@@ -579,6 +584,11 @@
      "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
      "line": 17,
      "quote": "kernel, the pair the display class BINDS (vcr-kmd, read from versions.json display_class; both pairs can be installed)"
+    },
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md",
+     "line": 16,
+     "quote": "glide2x `a0d0841a178acda0dfc200ef9e31f5db`: the Glide-lane rows (glide), 8 row(s)."
     }
    ]
   },
@@ -1573,7 +1583,9 @@
    "quote": "| 640x480, bump pass on (default `image_useNormalCompression 2`: unpaletted maps, the per-vertex term) | 7.1 | 12.1 |",
    "texts": {
     "cell": "640x480",
-    "icd": "0.1.93 r8"
+    "icd": "0.1.93 r8",
+    "arm": "default normal maps",
+    "round": "round 5"
    },
    "context": [
     {
@@ -1585,6 +1597,59 @@
      "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1216/aa_lodbias/README.md",
      "line": 4,
      "quote": "(4 chips, Athlon XP 2400+), Glide `SSTH3_SLI_AA_CONFIGURATION` **7 = 4x AA, no SLI**, 32-bit"
+    },
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1216/aa_lodbias/README.md",
+     "line": 38,
+     "quote": "these cells measure the cost of AA, and DOOM 3's default normal maps (unpaletted) never reached the"
+    },
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1216/aa_lodbias/README.md",
+     "line": 37,
+     "quote": "r8 still had the two DOT3 defects the 0.1.93 audit found (fixed in r9/r10"
+    },
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/README.md",
+     "line": 65,
+     "quote": "## The release, r8 (round 5, `r5_cfg5/`, build `d72360b1`)"
+    }
+   ]
+  },
+  {
+   "id": "d3-aa4x-640-skip",
+   "figures": [
+    "ra-bench-doom3"
+   ],
+   "claim": "DOOM 3, stock exe, ICD 0.1.93 r8, 640x480x32, the bump pass skipped (RETROGL_DOT3=skip): fps with 4x AA (cfg 7, the 4x AA round's own boot) / without (r8 round 5) - a matched pair.",
+   "stack": "all-ours",
+   "values": {
+    "4x": 8.0,
+    "none": 13.2
+   },
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1216/aa_lodbias/README.md",
+   "line": 30,
+   "quote": "| 640x480, bump pass skipped (`RETROGL_DOT3=skip`) | 8.0 | 13.2 |",
+   "texts": {
+    "cell": "640x480",
+    "icd": "0.1.93 r8",
+    "arm": "bump pass skipped",
+    "round": "round 5"
+   },
+   "context": [
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1216/aa_lodbias/README.md",
+     "line": 3,
+     "quote": "Clean-room lane. ICD 0.1.93 r8 (`d72360b1`) over our h5 Glide (`104fa84`) and vcr-kmd, `.124`"
+    },
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/README.md",
+     "line": 65,
+     "quote": "## The release, r8 (round 5, `r5_cfg5/`, build `d72360b1`)"
+    },
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/README.md",
+     "line": 67,
+     "quote": "Same boot, stock exe: bump pass skipped **13.2** (640x480)"
     }
    ]
   },
@@ -1593,7 +1658,7 @@
    "figures": [
     "ra-bench-doom3"
    ],
-   "claim": "DOOM 3, stock exe, ICD 0.1.93 r8, 4x AA (cfg 7), 1024x768x32, bump pass on: fps with 4x AA / without.",
+   "claim": "DOOM 3, stock exe, ICD 0.1.93 r8, 1024x768x32: 4x AA (cfg 7) with DOOM 3's default normal maps (no cvar) ran 3.0 fps. The 9.5 beside it in the source is r8 round 5 with image_useNormalCompression 1 (paletted maps) - a different setting, not its no-AA pair, so the figure draws only the 4x AA value and says no matched no-AA cell exists.",
    "stack": "all-ours",
    "values": {
     "4x": 3.0,
@@ -1604,13 +1669,30 @@
    "quote": "| 1024x768, bump pass on | 3.0 | 9.5 (paletted maps, `nc 1`) |",
    "texts": {
     "cell": "1024x768",
-    "icd": "0.1.93 r8"
+    "icd": "0.1.93 r8",
+    "arm": "default normal maps",
+    "none_setting": "paletted maps"
    },
    "context": [
     {
      "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1216/aa_lodbias/README.md",
      "line": 3,
      "quote": "Clean-room lane. ICD 0.1.93 r8 (`d72360b1`) over our h5 Glide (`104fa84`) and vcr-kmd, `.124`"
+    },
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1216/aa_lodbias/README.md",
+     "line": 38,
+     "quote": "these cells measure the cost of AA, and DOOM 3's default normal maps (unpaletted) never reached the"
+    },
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/README.md",
+     "line": 67,
+     "quote": "bump mapping ON (`image_useNormalCompression"
+    },
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1216/aa_lodbias/README.md",
+     "line": 33,
+     "quote": "frame (no SLI split), so it becomes fill-bound: -41 % at 640x480, and 1024x768 is not playable."
     }
    ]
   },
@@ -1629,7 +1711,9 @@
    "quote": "{\"value\":20.0,\"raw\":20,\"unit\":\"fps\",\"src\":\"DGv\",\"srcname\":\"The Dodge Garage Quantum3D V5-6000 system\",\"url\":\"http://www.thedodgegarage.com/3dfx/q3d_v6k.htm\",\"cpu\":\"Athlon XP Barton 3000+\",\"cpu_class\":\"faster\"",
    "texts": {
     "source": "The Dodge Garage",
-    "host": "Athlon XP Barton 3000+"
+    "host": "Athlon XP Barton 3000+",
+    "cell": "640x480",
+    "settings": "not stated"
    },
    "context": [
     {
@@ -1641,6 +1725,11 @@
      "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1205/TARGETS.md",
      "line": 1305,
      "quote": "| Doom 3 | 640x480, depth n/s: 20 DGv confirmed |"
+    },
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1205/targets.json",
+     "line": 1,
+     "quote": "{\"title\":\"Doom 3\",\"cells\":[{\"metric\":\"fps\",\"res\":\"640x480\",\"depth\":\"n/s\",\"fsaa\":\"n/s\",\"fsaa_marked\":false"
     }
    ]
   },

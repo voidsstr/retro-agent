@@ -66,16 +66,16 @@
 <text x="400" y="546.27" font-size="13.5" fill="#a9b3be">armed - or no reboot; then</text>
 <text x="400" y="564.27" font-size="13.5" fill="#a9b3be">Diag phases, vcrctl info and</text>
 <text x="400" y="582.27" font-size="13.5" fill="#a9b3be">the ring kept as evidence</text>
-<rect x="680" y="468" width="272" height="128" rx="10" fill="#2b2c42" stroke="#9887ef" stroke-opacity="0.75" stroke-width="1.5"/>
-<path d="M685,469.34A10,10 0 0 0 680,478V586A10,10 0 0 0 685,594.66Z" fill="#9887ef"/>
+<rect x="680" y="468" width="272" height="128" rx="10" fill="#143221" stroke="#0aac23" stroke-opacity="0.75" stroke-width="1.5"/>
+<path d="M685,469.34A10,10 0 0 0 680,478V586A10,10 0 0 0 685,594.66Z" fill="#0aac23"/>
 <text x="700" y="490.27" font-size="16" font-weight="600" fill="#eef1f4">v56k_aa_round.py</text>
 <text x="700" y="510.27" font-size="13.5" fill="#a9b3be">one AA config per clean boot:</text>
 <text x="700" y="528.27" font-size="13.5" fill="#a9b3be">SliAA armed and read back,</text>
 <text x="700" y="546.27" font-size="13.5" fill="#a9b3be">timed cells, matched frames,</text>
 <text x="700" y="564.27" font-size="13.5" fill="#a9b3be">always disarmed; rows go to</text>
 <text x="700" y="582.27" font-size="13.5" fill="#a9b3be">results.csv in the repo</text>
-<rect x="80" y="620" width="568" height="92" rx="10" fill="#2b2c42" stroke="#9887ef" stroke-opacity="0.75" stroke-width="1.5"/>
-<path d="M85,621.34A10,10 0 0 0 80,630V702A10,10 0 0 0 85,710.66Z" fill="#9887ef"/>
+<rect x="80" y="620" width="568" height="92" rx="10" fill="#292f36" stroke="#8b96a3" stroke-opacity="0.75" stroke-width="1.5"/>
+<path d="M85,621.34A10,10 0 0 0 80,630V702A10,10 0 0 0 85,710.66Z" fill="#8b96a3"/>
 <text x="100" y="642.27" font-size="16" font-weight="600" fill="#eef1f4">3dfx Control Panel · 3dfxctl.exe</text>
 <text x="100" y="662.27" font-size="13.5" fill="#a9b3be">settings by hand - AA and SLI, vsync, the graphics clock -</text>
 <text x="100" y="680.27" font-size="13.5" fill="#a9b3be">written only where the running stack reads them, each read</text>
@@ -122,10 +122,8 @@
 <text x="257.48" y="120.55" font-size="13" fill="#a9b3be">Kernel driver</text>
 <rect x="355.92" y="108.75" width="14.5" height="14.5" rx="4" fill="#124922" stroke="#0aac23" stroke-opacity="0.75" stroke-width="1.5"/>
 <text x="379.17" y="120.55" font-size="13" fill="#a9b3be">Agent and fleet</text>
-<rect x="491.37" y="108.75" width="14.5" height="14.5" rx="4" fill="#403e63" stroke="#9887ef" stroke-opacity="0.75" stroke-width="1.5"/>
-<text x="514.62" y="120.55" font-size="13" fill="#a9b3be">Hardware</text>
-<rect x="595.71" y="108.75" width="14.5" height="14.5" rx="4" fill="#3b424b" stroke="#8b96a3" stroke-opacity="0.75" stroke-width="1.5"/>
-<text x="618.96" y="120.55" font-size="13" fill="#a9b3be">Games, Windows, files</text>
+<rect x="491.37" y="108.75" width="14.5" height="14.5" rx="4" fill="#3b424b" stroke="#8b96a3" stroke-opacity="0.75" stroke-width="1.5"/>
+<text x="514.62" y="120.55" font-size="13" fill="#a9b3be">Games, Windows, files</text>
 <text x="32" y="1137" font-size="12" fill="#7a8592">Source: voodoo-cleanroom (build-stack.sh, build-mesafx-retail.sh, vcr-kmd), scripts/fleet/safe-reboot.py, scripts/benchmarks,</text>
 <text x="32" y="1152" font-size="12" fill="#7a8592">scripts/3dfx/3dfxctl, tests/README.md; every label cites a file, a line and a verbatim quote in docs/readme/src/data/ra-devloop.json.</text>
 </g>

@@ -21,7 +21,7 @@ Retro Agent turns a fleet of real period PCs, from a Pentium 166 on Windows 98 S
 <th width="33%">DOOM 3 on a Voodoo 5 6000</th>
 </tr>
 <tr>
-<td valign="top"><img src="docs/images/retro-chat-brain-hero.png" alt="The retro_chat.exe console on a Windows XP desktop. The user has typed 'change my desktop background themed for geforce 4'; below it a green status line reads [subagent: running: Read] and a yellow spinner reads Working." width="100%"></td>
+<td valign="top"><img src="docs/images/retro-chat-brain-hero-4x3.png" alt="The retro_chat.exe console on a Windows XP desktop. The user has typed 'change my desktop background themed for geforce 4'; below it a green status line reads [subagent: running: Read] and a yellow spinner reads Working." width="100%"></td>
 <td valign="top"><img src="docs/images/imaged-machine-desktop.png" alt="A Windows XP desktop after network imaging: a green-on-black theme and wallpaper, columns of game shortcuts, and the agent's console window showing its protocol log." width="100%"></td>
 <td valign="top"><img src="voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/shots/r10_bump_640x480_0.png" alt="A DOOM 3 corridor drawn by the Voodoo 5 6000 with bump mapping: orange-lit pipes overhead, an enemy ahead, the player's weapon and the game's HUD." width="100%"></td>
 </tr>
@@ -34,47 +34,49 @@ Retro Agent turns a fleet of real period PCs, from a Pentium 166 on Windows 98 S
 
 ## Highlights
 
-Each row links to its section below and to the documents for that area.
+Each row links, in page order, to its section below and to the documents for that area.
 
 | | Highlight | Docs |
 |:-:|---|---|
-| 🖥️ | **[The agent and its command set](#the-agent-and-its-protocol)**<br>`retro_agent.exe`, one C program for Windows 98 SE, 2000, XP and 7 (with Linux and DOS builds), gives a model the whole machine over a framed TCP protocol on port 9898: hardware, files, registry, processes, screenshots and clicks, drivers and games. Commands such as `GAMERES` and `ICONARRANGE` answer with the state they leave, not `OK`. Every agent updates itself from the share. | [reference](docs/agent-reference.md) · [driving it from an LLM](docs/agent-cookbook.md) · [Python client](client/) · [skills](docs/claude-code-skills.md) |
+| ⚡ | **[Clean-room 3dfx drivers](#the-3dfx-driver-work)**<br>Every layer that drives the card is source we build: an OpenGL ICD forked from Mesa 6.2.2's Glide driver, a fork of 3dfx's GPL Glide, and **vcr-kmd**, our own XP kernel driver pair with 2D, DirectDraw and a Direct3D HAL; Glide 2 games still enter through AmigaMerlin's Glide 2 to Glide 3 wrapper (`glide2x.dll`), the one binary in their path we did not build. On `.124` it drives a four-chip Voodoo 5 6000 in all 123 of the vendor's modes, with SLI and 2x/4x/8x AA; Quake II runs at 174.2 fps at 1024x768x32 on our whole stack (2026-12-15), against 113.4 on AmigaMerlin 3.1-R11's own drivers on the same box in a run months earlier (2026-09-24): context, not a same-day A/B. **ddglide** puts System Shock 2's DirectX 6 renderer on Glide; the **3dfx Control Panel** configures whichever stack drives the card, on ours with no reboot. | [voodoo-cleanroom](voodoo-cleanroom/README.md) · [vcr-kmd](voodoo-cleanroom/vcr-kmd/README.md) · [forks](voodoo-cleanroom/FORKS.md) · [ddglide](voodoo-cleanroom/ddglide/README.md) · [Control Panel](scripts/3dfx/3dfxctl/DEPLOY.md) · [benchmarks](#benchmarks-on-the-voodoo-5-6000) |
+| 📜 | **[The vintage lane](#two-driver-lanes)**<br>3dfx's own H5/Napalm driver source (display driver with DirectDraw and a Direct3D HAL, miniport, Glide 2 and 3, the SGL OpenGL ICD), built on Linux under Wine with VC6 SP5, MASM 6.15 and the Windows 2000 DDK, then fixed and optimized behind its own pre-deploy test gate. It is a separate codebase, with its own fixes, tests and benchmark rows. | [voidsstr/retro-3dfx](https://github.com/voidsstr/retro-3dfx) |
+| 🔦 | **[The stock DOOM 3 on a Voodoo 5 6000](#doom-3-on-a-2000-era-chip)**<br>DOOM 3 1.3 will not start without cube maps and DOT3 bump mapping, and it draws each shadow volume once with two-sided stencil when the driver offers it (twice without); the VSA-100 has none of the three. ICD 0.1.93 emulates all three for `doom3*.exe` only, and the unmodified game runs: `timedemo demo1` at 11.6 fps at 640x480 with bump mapping and 9.4 at 1024x768 (our whole stack, ICD 0.1.93 r10, four chips, 32-bit, `.124`). | [the runs](voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/README.md) · [research](voodoo-cleanroom/docs/research/doom3-v5) · [audit](voodoo-cleanroom/docs/research/doom3-v5/audit-0.1.93.md) · [ICD changelog](voodoo-cleanroom/CHANGELOG.md) |
+| 🖥️ | **[The agent and its command set](#the-agent-and-its-protocol)**<br>`retro_agent.exe`, one C program for Windows 98 SE, 2000, XP and 7 (with Linux and DOS builds), gives a model the whole machine over a framed TCP protocol on port 9898: hardware, files, registry, processes, screenshots and clicks, drivers and games. Commands such as `GAMERES` and `ICONARRANGE` answer with the state they leave, not `OK`. Every agent updates itself from the share. It is made for machines you own, on an isolated LAN ([security](#security-and-intended-use)). | [reference](docs/agent-reference.md) · [driving it from an LLM](docs/agent-cookbook.md) · [Python client](client/) · [skills](docs/claude-code-skills.md) |
 | 💬 | **[Retro Chat and the brain](#retro-chat-and-the-brain)**<br>Type a prompt on the old PC's own console and the chat brain on the host answers it: a Claude Agent SDK service that can operate the fleet. At start-up the PC picks DeepSeek on SPARK, a model server on the LAN (the default), a model on the host's RTX 5090, or Claude; the local models get the fleet tools, Claude a Claude Code-class toolset. Every chat shares one searchable memory. | [the brain](scripts/README-chat-brain.md) · [shared memory](scripts/README-knowledge.md) · [in depth](docs/retro-chat.md) |
-| 📡 | **[Fleet services](#fleet-services)**<br>The host keeps the fleet running unattended: a status wall on its login screen, a favourites agent that refills every box's in-game server list with live servers every five minutes, a watchdog that restarts any game server that dies, an auto-deploy pass that carries library changes to each box as it comes online, and an inventory built from the hardware record each box publishes. | [status wall](dashboard/README.md) · [favourites](scripts/gameindex/README.md) · [inventory](docs/fleet-inventory.md) |
 | 🎮 | **[Staged games, the capability gate and GAMERES](#staged-games-the-capability-gate-and-gameres)**<br>`GAMESYNC` copies games staged on the share as installed trees, with their registry settings and shortcuts. A capability gate decides per title whether the box can run it (deterministic rules first, a local language model only for the borderline band), and `GAMERES` sets each game's own config to the monitor attached. The generated matrix (2026-12-08) covers 127 titles × 17 machines: 285 cells verified, 1,764 still untested. | [capability gate](scripts/gamegate/README.md) · [per-box resolution](provisioning/fleetres/README-FLEETRES.md) · [library matrix](docs/staged-library.md) |
 | 💿 | **[Unattended PXE imaging](#unattended-pxe-imaging)**<br>A machine with a blank disk boots from the network and installs Windows XP SP3 with nobody at it (Windows 7 for a listed MAC). Before Windows exists, setup asks the server over BINL which network driver to load. The image carries the published agent, which provisions the box from the share when it first starts. | [PXE server](scripts/pxe/README.md) · [failure catalogue](docs/pxe-failure-catalogue.md) · [in depth](docs/unattended-imaging.md) |
 | 💾 | **[The DOS lane](#the-dos-lane)**<br>`DOSGAME.EXE`, a 16-bit game manager, searches the share's ~3,000-title DOS catalog as you type and installs over the LAN. `DOSCHAT.EXE` is the agent and the chat in one real-mode exe on the same protocol, so the host claims a DOS box like any other. The agent stages both on Windows 9x boxes by itself. | [DOSGAME](scripts/dosgames/README.md) · [DOSCHAT](agent/doschat/README.md) · [in depth](docs/retro-dos.md) |
 | 🌐 | **[LAN multiplayer, IPX and game servers](#lan-multiplayer-ipx-and-game-servers)**<br>28 dedicated game servers run on the host. LAN play counts as proven only with both ends captured on two machines, and on 2026-10-13 ten fleet boxes joined one game in each of Quake III, Quake II, Counter-Strike 1.6, Unreal Tournament, UT2004 and both Serious Sams. The agent installs IPX/SPX itself on XP and Windows 98 SE. | [LAN status](docs/lan-multiplayer-status.md) · [game servers](scripts/game-servers/README.md) · [server matrix](docs/staged-title-server-matrix.md) · [real-DOS IPX](provisioning/dali/README.md) |
 | 🧠 | **[Fleet AI](#fleet-ai)**<br>`retro-infer`, a dependency-free ~130 KB static Win32 binary for Windows 98 SE and up, trains and runs classical, gradient-boosted and neural models on 1998–2004 hardware, with the period GPUs as compute units and the agent's protocol as the transport. It is off unless enabled, because on a single-core box it would take cycles from games. | [retro-infer](retro-infer/README.md) · [overview](retro-infer/docs/OVERVIEW.md) · [the plan](docs/fleet-ai.md) |
 | 🎨 | **[The desktop](#the-desktop)**<br>At every start the agent re-applies the fleet look: a green-phosphor wallpaper drawn for the screen's resolution, a green-on-black Windows Classic scheme, Auto Arrange for the icons, and a monitor that never sleeps under the starfield screensaver. A Windows 10/11 PC running the agent gets none of it. | [fleet wallpaper](scripts/retro-wallpaper/gen_retro_wall.py) · [theme tools](scripts/retro-wallpaper/) · [wallpaper skill](.claude/skills/retro-wallpaper/SKILL.md) |
+| 📡 | **[Fleet services](#fleet-services)**<br>The host keeps the fleet running unattended: a status wall on its login screen, a favourites agent that refills every box's in-game server list with live servers every five minutes, a watchdog that restarts any game server that dies, an auto-deploy pass that carries library changes to each box as it comes online, and an inventory built from the hardware record each box publishes. | [status wall](dashboard/README.md) · [favourites](scripts/gameindex/README.md) · [inventory](docs/fleet-inventory.md) |
 | 🔧 | **[Looking after old hardware](#looking-after-old-hardware)**<br>The agent keeps each box's drivers correct, except 3dfx drivers, which it changes only when explicitly asked. A reboot goes through a tool that stops the box from reinstalling itself over the network and refuses when Windows reports activation required, and every box logs itself back in afterwards. | [auto-login](docs/fleet-auto-login.md) · [Windows 9x tools](scripts/fleet/win9x/README.md) · [case studies](docs/case-studies/README.md) |
-| ⚡ | **[Clean-room 3dfx drivers](#the-3dfx-driver-work)**<br>Every layer between a game and the card is source we build: an OpenGL ICD forked from Mesa 6.2.2's Glide driver, a fork of 3dfx's GPL Glide, and **vcr-kmd**, our own XP kernel driver pair with 2D, DirectDraw and a Direct3D HAL. On `.124` it drives a four-chip Voodoo 5 6000 in all 123 of the vendor's modes, with SLI and 2x/4x/8x AA; Quake II runs at 174.2 fps at 1024x768x32 on our whole stack, against 113.4 on AmigaMerlin 3.1-R11's own drivers on the same box. **ddglide** puts System Shock 2's DirectX 6 renderer on Glide; the **3dfx Control Panel** configures whichever stack drives the card, with no reboot. | [voodoo-cleanroom](voodoo-cleanroom/README.md) · [vcr-kmd](voodoo-cleanroom/vcr-kmd/README.md) · [forks](voodoo-cleanroom/FORKS.md) · [ddglide](voodoo-cleanroom/ddglide/README.md) · [Control Panel](scripts/3dfx/3dfxctl/DEPLOY.md) · [benchmarks](#benchmarks-on-the-voodoo-5-6000) |
-| 🔦 | **[The stock DOOM 3 on a Voodoo 5 6000](#doom-3-on-a-2000-era-chip)**<br>DOOM 3 1.3 needs cube maps, DOT3 bump mapping and two-sided stencil, and the VSA-100 lacks all three. ICD 0.1.93 emulates them for `doom3*.exe` only, and the unmodified game runs: `timedemo demo1` at 11.6 fps at 640x480 with bump mapping and 9.4 at 1024x768 (our whole stack, ICD 0.1.93 r10, four chips, 32-bit, `.124`). | [the runs](voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/README.md) · [research](voodoo-cleanroom/docs/research/doom3-v5) · [audit](voodoo-cleanroom/docs/research/doom3-v5/audit-0.1.93.md) · [ICD changelog](voodoo-cleanroom/CHANGELOG.md) |
-| 📜 | **[The vintage lane](#two-driver-lanes)**<br>3dfx's own H5/Napalm driver source (display driver with DirectDraw and a Direct3D HAL, miniport, Glide 2 and 3, the SGL OpenGL ICD), built on Linux under Wine with VC6 SP5, MASM 6.15 and the Windows 2000 DDK, then fixed and optimized behind its own pre-deploy test gate. It is a separate codebase, with its own fixes, tests and benchmark rows. | [voidsstr/retro-3dfx](https://github.com/voidsstr/retro-3dfx) |
 | 🧪 | **[Tests](#testing)**<br>`bash tests/run_all.sh` runs the regression suite on the dev host with no retro hardware and no Wine: the client and the host tools, C tests compiled from the agent's own sources, the ICD's logic, the DOS lane, and the vintage lane's native tests when retro-3dfx sits beside this repository. A fix verified on hardware lands with a test that asserts both the fixed value and the old, wrong one. | [tests/README.md](tests/README.md) |
 
 ## Contents
 
 - **[The 3dfx driver work](#the-3dfx-driver-work)**: [two driver lanes](#two-driver-lanes) · [the clean-room stack](#the-clean-room-stack-on-the-voodoo-5-6000) · [where the code came from](#where-the-code-came-from) · [inside the Voodoo 5 6000](#inside-the-voodoo-5-6000) · [how a frame reaches the monitor](#how-a-frame-reaches-the-monitor) · [optimizing the stack](#optimizing-the-stack) · [DOOM 3](#doom-3-on-a-2000-era-chip) · [benchmarks](#benchmarks-on-the-voodoo-5-6000) · [building, testing, debugging and deploying](#building-testing-debugging-and-deploying-the-drivers) · [in progress](#in-progress-icd-0194-glide-094-panel-240)
-- **[The fleet agent](#the-fleet-agent)**: [the agent and its protocol](#the-agent-and-its-protocol) · [Retro Chat and the brain](#retro-chat-and-the-brain) · [staged games](#staged-games-the-capability-gate-and-gameres) · [unattended PXE imaging](#unattended-pxe-imaging) · [the DOS lane](#the-dos-lane) · [LAN multiplayer, IPX and game servers](#lan-multiplayer-ipx-and-game-servers) · [Fleet AI](#fleet-ai) · [the desktop](#the-desktop) · [fleet services](#fleet-services) · [looking after old hardware](#looking-after-old-hardware) · [Claude Code skills](#claude-code-skills) · [reference and in-depth pages](#reference-and-in-depth-pages)
+- **[The fleet agent](#the-fleet-agent)**: [the agent and its protocol](#the-agent-and-its-protocol) · [security and intended use](#security-and-intended-use) · [getting started](#getting-started) · [Retro Chat and the brain](#retro-chat-and-the-brain) · [staged games](#staged-games-the-capability-gate-and-gameres) · [unattended PXE imaging](#unattended-pxe-imaging) · [the DOS lane](#the-dos-lane) · [LAN multiplayer, IPX and game servers](#lan-multiplayer-ipx-and-game-servers) · [Fleet AI](#fleet-ai) · [the desktop](#the-desktop) · [fleet services](#fleet-services) · [looking after old hardware](#looking-after-old-hardware) · [Claude Code skills](#claude-code-skills)
 - **[Testing](#testing)**: [Win32 code on a Linux host](#testing-win32-code-on-a-linux-host) · [every verified fix gets a test](#every-verified-fix-gets-a-test) · [on the hardware](#on-the-hardware)
 - **[Building and contributing](#building-and-contributing)**: every component's build, versions and releases · [contributing](#contributing)
+- **[Reference](#reference)**: the pages that used to fill this README
 - **[Repository map](#repository-map)**: [top level](#top-level) · [area documents](#area-documents)
 - **[Licence and trademarks](#licence-and-trademarks)**
 
 ## The 3dfx driver work
 
 A driver stack for 3dfx Voodoo cards in which every layer between a game and
-the card is source we can read, fix and measure: an OpenGL ICD forked from
-Mesa, Glide forked from 3dfx's own GPL release, and a Windows XP kernel driver
-pair written here. Its main target is a **Voodoo 5 6000**, four VSA-100 chips
+the card is source we can read, fix and measure, except the Glide 2 to Glide 3
+wrapper that Glide 2 games load (AmigaMerlin's `glide2x.dll`): an OpenGL ICD
+forked from Mesa, Glide forked from 3dfx's own GPL release, and a Windows XP
+kernel driver pair written here. Its main target is a **Voodoo 5 6000**, four VSA-100 chips
 on one board, in box `.124` (Athlon XP 2400+, Windows XP SP3).
 
 | Highlight | In short |
 | :--- | :--- |
-| **Every layer ours** | Our MesaFX OpenGL ICD, our h5 Glide and our kernel driver pair `vcr-kmd` drive the card. AmigaMerlin 3.1-R11's own binaries stay on the box for A/B runs and rollback. [The stack](#the-clean-room-stack-on-the-voodoo-5-6000) |
+| **Ours down to the card** | Our MesaFX OpenGL ICD, our h5 Glide and our kernel driver pair `vcr-kmd` drive the card; Glide 2 games enter through AmigaMerlin's Glide 2 wrapper. AmigaMerlin 3.1-R11's own binaries stay on the box for A/B runs and rollback. [The stack](#the-clean-room-stack-on-the-voodoo-5-6000) |
 | **Four chips, SLI and AA** | Our miniport programs 4-chip SLI and 2x, 4x and 8x anti-aliasing for Glide. [The board](#inside-the-voodoo-5-6000) |
-| **The stock DOOM 3** | The VSA-100 has no cube maps, no DOT3 and only one-sided stencil; ICD 0.1.93 emulates all three, so the unmodified DOOM 3 1.3 runs. [DOOM 3](#doom-3-on-a-2000-era-chip) |
+| **The stock DOOM 3** | The VSA-100 has no cube maps, no DOT3 and only one-sided stencil. ICD 0.1.93 emulates all three, so the unmodified DOOM 3 1.3 starts (it refuses to without the first two) and draws each shadow volume once. [DOOM 3](#doom-3-on-a-2000-era-chip) |
 | **DirectX 6 on Glide** | `ddglide` runs System Shock 2 and Thief Gold through Glide on all four chips. [ddglide](voodoo-cleanroom/ddglide/README.md) |
 | **Measured on one box** | One setting per clean boot and the driver stack named on every row; AmigaMerlin on the same box is the yardstick, published results from other PCs are context. [Benchmarks](#benchmarks-on-the-voodoo-5-6000) |
 | **Built on Linux** | mingw on the dev host and a pre-deploy gate of host tests, then deployed and measured on the card through the agent. [The loop](#building-testing-debugging-and-deploying-the-drivers) |
@@ -107,26 +109,28 @@ no code from it is in `vcr-kmd`.*
 | :--- | :--- | :--- |
 | Where the code came from | Open source: Mesa 6.2.2 (MIT, via sezero's MesaFX), 3dfx's own Glide (released under the 3dfx Glide Source Code GPL in 1999–2000), and our own driver code | 3dfx's own H5/Napalm driver source and SGI's 1991–97 OpenGL, which we build, deploy, test and fix |
 | What it is for | Every layer is source we can fix, instrument and optimize | 3dfx's own driver: we build it, test it on the Voodoo hardware, fix its real bugs and optimize it |
-| OpenGL ICD | MesaFX ICD: OpenGL, Mesa 6.2.2 fork, versions 0.1.x, ~2.7 MB, `[voodoo-cleanroom 0.1.N]` in `GL_VERSION` | SGL ICD: OpenGL, SGI 1991–97 + 3dfx, versions 0.2.x and up, ~704 KB, `3Dfx … [retro3dfx 0.x]` in the renderer string |
+| OpenGL ICD | MesaFX ICD: OpenGL, Mesa 6.2.2 fork, versions 0.1.x, ~2.7 MB, `[voodoo-cleanroom 0.1.N]` in `GL_VERSION` | SGL ICD: OpenGL, SGI 1991–97 + 3dfx, versions 0.1.0–0.5.0 (the version is in the renderer string from 0.2.0), ~704 KB, `3Dfx … [retro3dfx 0.x]` in the renderer string |
 | Other API layer | ddglide: the Dark Engine's DirectX 6 (System Shock 2, Thief Gold) on Glide, as a game-local `ddraw.dll` | — |
 | Glide | h5 Glide 3 (`glide3x.dll`), a fork of sezero/glide, 3dfx's 1999–2000 GPL release | Glide 2 and 3 (`glide2x.dll`, `glide3x.dll`), from the H5 source tree |
-| Display driver | `vcrdd.dll`, the vcr-kmd display driver: 2D, DirectDraw, DX7 Direct3D HAL | `3dfxv5d.dll`, the H5 display driver: 2D, DirectDraw, D3D 6/7/8 HAL; built as `3dfxvs.dll`, shipped as `3dfxv5d.dll` (a WFP-safe name) |
+| Display driver | `vcrdd.dll`, the vcr-kmd display driver: 2D, DirectDraw, DX7 Direct3D HAL | `3dfxv5d.dll`, the H5 display driver: 2D, DirectDraw, DX7 Direct3D HAL (a `DX=8` build compiles and has not been deployed); built as `3dfxvs.dll`, shipped as `3dfxv5d.dll` (a WFP-safe name) |
 | Miniport | `vcrmp.sys`, the vcr-kmd miniport: mode set, 4-chip SLI and AA, the V5 6000's external clock | `3dfxv5m.sys`, the H5 miniport: SLI and AA (`SLIAA.C`), 2-way SLI by default on the 5500; built as `3dfxvsm.sys` |
 | Crash evidence | A flight-recorder ring, found in crash dumps | A flight-recorder ring in the registry (`RLog00..RLog31`) |
 | Build | mingw gcc 13 on Linux | Wine + VC6 + Windows 2000 DDK |
 | Tests | `tests/run_all.sh` | `predeploy.sh` gate, `d3dlab` goldens |
-| Board | Voodoo 5 6000 (4 × VSA-100) in `.124`; the whole lane — ICD, Glide and kernel driver — has run there since 2026-09-26 | Voodoo 5 5500 (2 × VSA-100) in `.143`, the lane's box, where its runs were measured in July and August 2026; a driver audit on 2026-11-11 found only a ghost entry for the card there |
+| Board | Voodoo 5 6000 (4 × VSA-100) in `.124`; the whole lane — ICD, Glide and kernel driver — has run there since 2026-09-26 | Voodoo 5 5500 (2 × VSA-100) in `.143`, where its runs were measured in July and August 2026 (a driver audit on 2026-11-11 found only a ghost entry for the card there); and the Voodoo 5 6000 (4 × VSA-100) in `.133` (August 2026, 256 MB mode, 4-way SLI) and `.191` (September 2026) |
 <!-- /readme:gen ra-lanes-differences -->
 
 ### The clean-room stack on the Voodoo 5 6000
 
-On `.124` every driver layer between a game and the card is ours. OpenGL
-games reach the MesaFX ICD through Microsoft's `opengl32.dll`, which loads it
-as the system ICD `retroicd.dll`, or name it themselves as `retrogl.dll`
-(Quake II and Quake III do). Glide 3 games call our h5 Glide directly; Glide 2
-games reach it through AmigaMerlin's Glide 2 wrapper. System Shock 2 and Thief
-Gold go through `ddglide`, and Direct3D games reach the HAL in our display
-driver. AmigaMerlin 3.1-R11's own ICD, Glide and kernel driver are kept on
+On `.124` every driver layer between a game and the card is ours, with one
+exception: Glide 2 games (the Unreal Engine 1 titles, Turok 2, Carmageddon 2,
+Descent 3) reach our h5 Glide through AmigaMerlin's Glide 2 to Glide 3 wrapper
+`glide2x.dll` ("GlideXP"), because our tree builds Glide 2 only for the
+Voodoo 3 and the Voodoo 2. OpenGL games reach the MesaFX ICD through
+Microsoft's `opengl32.dll`, which loads it as the system ICD `retroicd.dll`, or
+name it themselves as `retrogl.dll` (Quake II and Quake III do). Glide 3 games
+call our h5 Glide directly. System Shock 2 and Thief Gold go through `ddglide`,
+and Direct3D games reach the HAL in our display driver. AmigaMerlin 3.1-R11's own ICD, Glide and kernel driver are kept on
 the box, so any one of our layers can be swapped back for an A/B run or a
 rollback.
 
@@ -237,6 +241,80 @@ Voodoo 3 and a Voodoo 2 and moved to the Voodoo 5 6000 in September 2026.
 *Cards are changes we kept, with what each measured on that box; tags are
 other changes we tried, with what they measured.*
 
+<details><summary>Every change in the figure, era by era</summary>
+
+<!-- readme:gen ra-opts-table -->
+**July 2026 · Voodoo 3 in .124** · Pentium III 845 MHz · our ICD over a vendor-derived Glide · Quake III, 16-bit
+
+|  | Layer | Change | What it measured | Result | Source |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Kept | OpenGL ICD | Branchless SSE colour clamp | 0.1.2 · Quake III 640x480: 53.7 → 54.2 fps | +0.9% | [`voodoo-cleanroom/README.md`](voodoo-cleanroom/README.md), line 1541 |
+| Kept | OpenGL ICD | Glide state shadow cache | 0.1.5 · Quake III 640x480: 54.2 → 54.9 fps | +1.3% | [`voodoo-cleanroom/README.md`](voodoo-cleanroom/README.md), line 1544 |
+| Kept | Glide | Swap interval 0 on the box | Quake III 1024x768: 38.7 → 51.0 fps | +32% | [`voodoo-cleanroom/README.md`](voodoo-cleanroom/README.md), line 1545 |
+| Also tried | OpenGL ICD | 0.1.4 swap defaults by _putenv |  | inert | [`voodoo-cleanroom/README.md`](voodoo-cleanroom/README.md), line 1543 |
+| Also tried | OpenGL ICD | 0.1.7 -O3 -funroll-loops |  | no gain | [`voodoo-cleanroom/README.md`](voodoo-cleanroom/README.md), line 1547 |
+| Also tried | OpenGL ICD | 0.1.8 SSE 4-wide clip test |  | −35% | [`voodoo-cleanroom/README.md`](voodoo-cleanroom/README.md), line 1548 |
+| Also tried | OpenGL ICD | 0.1.10 SSE viewport emit |  | no gain | [`voodoo-cleanroom/README.md`](voodoo-cleanroom/README.md), line 1550 |
+| Also tried | OpenGL ICD | 0.1.11 −0.5 LOD bias |  | default until 0.1.86 | [`voodoo-cleanroom/README.md`](voodoo-cleanroom/README.md), line 1551 |
+
+**August 2026 · Voodoo 2 in .171** · Pentium 4 2.8 GHz · our ICD over the stock Glide 3.03.00 · Quake II, 640x480
+
+|  | Layer | Change | What it measured | Result | Source |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Kept | OpenGL ICD | Drop GL_EXT_point_parameters | 0.1.44 · not accelerated · Quake II: 51.0 → 57.2 fps | +12.2% | [`voodoo-cleanroom/README.md`](voodoo-cleanroom/README.md), line 1570 |
+| Kept | OpenGL ICD | Ceiling test: the lightmap pass | 0.1.60 · 38% of the frame: the single-pass prize | +62% ceiling | [`voodoo-cleanroom/README.md`](voodoo-cleanroom/README.md), line 1574 |
+| Also tried | OpenGL ICD | 0.1.52 five multitexture theories |  | refuted | [`voodoo-cleanroom/README.md`](voodoo-cleanroom/README.md), line 1572 |
+| Also tried | OpenGL ICD | partial lightmap uploads |  | +0.7% ceiling, retired | [`voodoo-cleanroom/README.md`](voodoo-cleanroom/README.md), line 1572 |
+| Also tried | OpenGL ICD | 0.1.52 -mtune=pentium4 |  | neutral, kept | [`voodoo-cleanroom/CHANGELOG.md`](voodoo-cleanroom/CHANGELOG.md), line 1598 |
+
+**24–25 September · Voodoo 5 6000 in .124** · Athlon XP 2400+ · hybrid: our ICD + our h5 Glide, AmigaMerlin's display driver
+
+|  | Layer | Change | What it measured | Result | Source |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Kept | Glide | Our h5 Glide opens the board | fixes H1-H7 and G3 · then four chips in SLI | 4 chips | [`voodoo-cleanroom/README.md`](voodoo-cleanroom/README.md), line 1688 |
+| Kept | OpenGL ICD | Reload only the changed rows | 0.1.71 · Quake II 1024x768: 49.3 → 108.2 fps | +119% | [`voodoo-cleanroom/CHANGELOG.md`](voodoo-cleanroom/CHANGELOG.md), line 1290 |
+| Kept | OpenGL ICD | Read the SGIS switch once | 0.1.72 · a getenv per call · 108.2 → 152.4 fps | +41% | [`voodoo-cleanroom/CHANGELOG.md`](voodoo-cleanroom/CHANGELOG.md), line 1291 |
+| Kept | OpenGL ICD | Lazy texture-unit select | 0.1.73 · Quake II 1024x768: 152.4 → 162.6 fps | +6.7% | [`voodoo-cleanroom/CHANGELOG.md`](voodoo-cleanroom/CHANGELOG.md), line 1292 |
+| Kept | OpenGL ICD | Lightmap patches as sub-rows | 0.1.74 + a Glide fix · 162.6 → 176.3 fps | +8.4% | [`voodoo-cleanroom/CHANGELOG.md`](voodoo-cleanroom/CHANGELOG.md), line 1272 |
+| Kept | OpenGL ICD | Single-pass multitexture | 0.1.75 default · 176.3 vs two-pass 132.1 fps | +33% | [`voodoo-cleanroom/CHANGELOG.md`](voodoo-cleanroom/CHANGELOG.md), line 1253 |
+| Also tried | OpenGL ICD | 0.1.69 clipped-path batching |  | no gain, reverted | [`voodoo-cleanroom/CHANGELOG.md`](voodoo-cleanroom/CHANGELOG.md), line 1312 |
+
+**26–30 September · our kernel driver** · all ours: our ICD + our h5 Glide + vcr-kmd, on .124
+
+|  | Layer | Change | What it measured | Result | Source |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Kept | vcr-kmd | Four-chip SLI from our kernel | Quake II 640x480: 201.3 vs 201.5 fps on AmigaMerlin's | parity | [`voodoo-cleanroom/README.md`](voodoo-cleanroom/README.md), line 1764 |
+| Kept | vcr-kmd | Flips without a vsync wait | Direct3D · d3dprobe: 85.0 → 151.2 fps | +78% | [`voodoo-cleanroom/README.md`](voodoo-cleanroom/README.md), line 1767 |
+| Kept | vcr-kmd | READ_EN on the master pair | the vendor AA recipe: 2x, 4x and 8x in games | AA works | [`voodoo-cleanroom/vcr-kmd/README.md`](voodoo-cleanroom/vcr-kmd/README.md), line 102 |
+| Kept | OpenGL ICD | Bounded context pump | 0.1.76 · UT99 OpenGL start-up took 220 s | 5.9 s | [`docs/v56k-benchmark-plan.md`](docs/v56k-benchmark-plan.md), line 1238 |
+| Also tried | vcr-kmd | first kernel AA setup |  | wedged the box, replaced | [`voodoo-cleanroom/README.md`](voodoo-cleanroom/README.md), line 1769 |
+
+**October – December 2026 · all ours** · the Voodoo 5 6000 in .124 · OpenGL on four chips, Direct3D on one
+
+|  | Layer | Change | What it measured | Result | Source |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Kept | OpenGL ICD | No forced LOD bias | 0.1.86 · RtCW 1024x768x32 A/B/A: 52.5 / 63.6 / 52.2 | +21.5% | [`voodoo-cleanroom/CHANGELOG.md`](voodoo-cleanroom/CHANGELOG.md), line 1058 |
+| Kept | Glide | Mipmap dithering off | Quake III 1024x768x32: 97.2, 97.5 → 108.1, 108.2 fps | +11.1% | [`voodoo-cleanroom/vcr-kmd/evidence/perf_1215/README.md`](voodoo-cleanroom/vcr-kmd/evidence/perf_1215/README.md), line 111 |
+| Kept | vcr-kmd | Wait out a pending flip | System Shock 2 stops flickering: 21.72 → 19.16 fps | −11.8% | [`voodoo-cleanroom/vcr-kmd/evidence/perf_1205/ss2_flicker/README.md`](voodoo-cleanroom/vcr-kmd/evidence/perf_1205/ss2_flicker/README.md), line 37 |
+| Kept | vcr-kmd | Tiled render targets | System Shock 2: ~21.2 → 31.93 fps | +50% | [`voodoo-cleanroom/vcr-kmd/README.md`](voodoo-cleanroom/vcr-kmd/README.md), line 113 |
+| Kept | Glide | ddglide: DirectX 6 on Glide | SS2: HAL one chip 32.3 → 4 chips 99.9, 100 Hz cap | +209% | [`voodoo-cleanroom/ddglide/README.md`](voodoo-cleanroom/ddglide/README.md), line 33 |
+| Kept | OpenGL ICD | Skip repeated Glide calls | 0.1.89 default · Quake III: 107.8 → 109.7 fps | +1.8% | [`voodoo-cleanroom/CHANGELOG.md`](voodoo-cleanroom/CHANGELOG.md), line 825 |
+| Kept | OpenGL ICD | FXT1 when the game asks | 0.1.89 · Quake III: 108.2 → 114.9 fps | +6% | [`voodoo-cleanroom/CHANGELOG.md`](voodoo-cleanroom/CHANGELOG.md), line 841 |
+| Kept | OpenGL ICD | FXT1 for every texture, opt-in | 0.1.92 · Quake III: 121.6 → 134.8 fps | +10.9% | [`voodoo-cleanroom/CHANGELOG.md`](voodoo-cleanroom/CHANGELOG.md), line 455 |
+| Kept | OpenGL ICD | Two-sided stencil, emulated | 0.1.93 · DOOM 3: one transform, two walks | +3.1% | [`voodoo-cleanroom/CHANGELOG.md`](voodoo-cleanroom/CHANGELOG.md), line 153 |
+| Kept | OpenGL ICD | Stock DOOM 3: DOT3, cube maps | 0.1.93 r10 · bump mapping on, 640x480: 11.6 fps | runs | [`voodoo-cleanroom/CHANGELOG.md`](voodoo-cleanroom/CHANGELOG.md), line 38 |
+| Also tried | OpenGL ICD | 0.1.81 third colour buffer |  | no gain | [`voodoo-cleanroom/CHANGELOG.md`](voodoo-cleanroom/CHANGELOG.md), line 1144 |
+| Also tried | OpenGL ICD | 0.1.85 -mtune=athlon-xp |  | +0.6% at most | [`voodoo-cleanroom/CHANGELOG.md`](voodoo-cleanroom/CHANGELOG.md), line 1080 |
+| Also tried | OpenGL ICD | 16-bit textures |  | +17%, not adopted | [`voodoo-cleanroom/vcr-kmd/evidence/perf_1205/lodbias_ab/README.md`](voodoo-cleanroom/vcr-kmd/evidence/perf_1205/lodbias_ab/README.md), line 30 |
+| Also tried | OpenGL ICD | 0.1.87 triangle strips |  | no gain | [`voodoo-cleanroom/README.md`](voodoo-cleanroom/README.md), line 1599 |
+| Also tried | OpenGL ICD | 0.1.88 eager texture download |  | no gain | [`voodoo-cleanroom/README.md`](voodoo-cleanroom/README.md), line 1605 |
+| Also tried | Glide | hidden-geometry culler |  | −14.5% | [`voodoo-cleanroom/vcr-kmd/evidence/perf_1215/reinventfx/README.md`](voodoo-cleanroom/vcr-kmd/evidence/perf_1215/reinventfx/README.md), line 126 |
+| Also tried | OpenGL ICD | 0.1.93 index compaction |  | no gain | [`voodoo-cleanroom/CHANGELOG.md`](voodoo-cleanroom/CHANGELOG.md), line 161 |
+| Also tried | OpenGL ICD | Mesa's SSE vs 3DNow! paths |  | no difference | [`voodoo-cleanroom/vcr-kmd/evidence/perf_1216/nosse/README.md`](voodoo-cleanroom/vcr-kmd/evidence/perf_1216/nosse/README.md), line 1 |
+<!-- /readme:gen ra-opts-table -->
+
+</details>
+
 | Layer | Where its record lives |
 | :--- | :--- |
 | OpenGL ICD | [`CHANGELOG.md`](voodoo-cleanroom/CHANGELOG.md): one entry per version, newest first, with its measurement |
@@ -268,7 +346,7 @@ every other game keeps the extension list it had before.
 
 <img src="docs/readme/ra-doom3.svg" alt="DOOM 3 on a 2000-era chip: the stock DOOM3.exe 1.3 checks for cube maps and DOT3 at start; our ICD offers them, and two-sided stencil, to doom3*.exe only, and DOOM 3's own log reports using all three. Three columns show what the VSA-100 lacks (no cube sampler, no dot product, one-sided stencil) and what ICD 0.1.93 r10 does instead (faces in system memory, one hardware DOT3 pass, one transform walked twice). Below, the DOT3 pass: the normal map's palette lookup on the card is the dot product, with the palette and the per-vertex light computed in the ICD." width="100%">
 
-*What the stock DOOM 3 needs, what the chip lacks, and what the ICD does
+*What the stock DOOM 3 asks for, what the chip lacks, and what the ICD does
 instead; below, the DOT3 pass: the light per vertex, the bumps by palette.*
 
 Two limits remain: skies and reflections are not drawn, and full bump detail
@@ -278,7 +356,7 @@ release, r10, fixes the two defects in the DOT3 pass that an adversarial
 [audit of 0.1.93](voodoo-cleanroom/docs/research/doom3-v5/audit-0.1.93.md)
 found (40 findings confirmed, 5 refuted).
 
-<img src="docs/readme/ra-doom3-fps.svg" alt="DOOM 3 on .124, all ours: timedemo demo1 frame rates of the stock DOOM3.exe 1.3 at 640x480 and 1024x768, with the bump pass skipped, with DOOM 3's default normal maps and with bump mapping on, and the work our ICD counted in one demo1 run: DOT3 draws, palette downloads, two-sided draws, polygon offsets and dropped cube draws." width="100%">
+<img src="docs/readme/ra-doom3-fps.svg" alt="DOOM 3 on .124, all ours: timedemo demo1 frame rates of the stock DOOM3.exe 1.3 at 640x480 and 1024x768, with the bump pass skipped, with DOOM 3's default normal maps and with bump mapping on, and the work our ICD counted in one demo1 run (r10, bump mapping on, 640x480): 903,336 DOT3 draws, 791,959 palette downloads, 253,835 two-sided draws, 339,519 polygon offsets and 4,752 dropped sky and reflection draws." width="100%">
 
 *The stock exe on the all-ours stack, four chips, no AA: frame rates, and
 what the ICD counted in one run.*
@@ -288,10 +366,20 @@ what the ICD counted in one run.*
 <!-- readme:gen ra-doom3-fps-table-1 -->
 | Resolution | Arm | Build | fps | Stack, box | Engine log |
 | :--- | :--- | :--- | ---: | :--- | :--- |
-| 640 x 480 | bump pass skipped (RETROGL_DOT3=skip) | ICD 0.1.93 r8, round 5 | 13.2 | all ours, .124 | [r5_cfg5/d3_skip_640, line 195](voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/r5_cfg5/d3_skip_640/doom3-retrogl_640x480_32_cfg5.log#L195) |
-| 640 x 480 | DOOM 3's default normal maps: every bump draw lit by the per-vertex term alone | ICD 0.1.93 r10, round 6 | 12.4 | all ours, .124 | [r10_cfg5/d3_r10_default, line 195](voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/r10_cfg5/d3_r10_default/doom3-retrogl_640x480_32_cfg5.log#L195) |
-| 640 x 480 | bump mapping ON (image_useNormalCompression 1): the light per vertex, the bumps by palette | ICD 0.1.93 r10, round 6 | 11.6 | all ours, .124 | [r10_cfg5/d3_r10_vertex_nc1, line 195](voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/r10_cfg5/d3_r10_vertex_nc1/doom3-retrogl_640x480_32_cfg5.log#L195) |
-| 1024 x 768 | bump mapping ON (image_useNormalCompression 1): the light per vertex, the bumps by palette | ICD 0.1.93 r10, round 6 | 9.4 | all ours, .124 | [r10_cfg5/d3_r10_vertex_nc1_1024, line 195](voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/r10_cfg5/d3_r10_vertex_nc1_1024/doom3-retrogl_1024x768_32_cfg5.log#L195) |
+| 640x480 | bump pass skipped (RETROGL_DOT3=skip) | ICD 0.1.93 r8, round 5 | 13.2 | all ours, .124 | [r5_cfg5/d3_skip_640, line 195](voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/r5_cfg5/d3_skip_640/doom3-retrogl_640x480_32_cfg5.log#L195) |
+| 640x480 | DOOM 3's default normal maps: every bump draw lit by the per-vertex term alone | ICD 0.1.93 r10, round 6 | 12.4 | all ours, .124 | [r10_cfg5/d3_r10_default, line 195](voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/r10_cfg5/d3_r10_default/doom3-retrogl_640x480_32_cfg5.log#L195) |
+| 640x480 | bump mapping ON (image_useNormalCompression 1): the light per vertex, the bumps by palette | ICD 0.1.93 r10, round 6 | 11.6 | all ours, .124 | [r10_cfg5/d3_r10_vertex_nc1, line 195](voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/r10_cfg5/d3_r10_vertex_nc1/doom3-retrogl_640x480_32_cfg5.log#L195) |
+| 1024x768 | bump mapping ON (image_useNormalCompression 1): the light per vertex, the bumps by palette | ICD 0.1.93 r10, round 6 | 9.4 | all ours, .124 | [r10_cfg5/d3_r10_vertex_nc1_1024, line 195](voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/r10_cfg5/d3_r10_vertex_nc1_1024/doom3-retrogl_1024x768_32_cfg5.log#L195) |
+
+The ICD's own count for one demo1 run (r10, bump mapping on, 640x480, all ours, .124):
+
+| Counted | Count | ICD log |
+| :--- | ---: | :--- |
+| DOT3 draws, each one hardware pass | 903,336 | [r10_bump_retrogl.log, line 217](voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/shots/r10_bump_retrogl.log#L217) |
+| palette downloads, ~1 KB each | 791,959 | [r10_bump_retrogl.log, line 217](voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/shots/r10_bump_retrogl.log#L217) |
+| two-sided draws, one transform each | 253,835 | [r10_bump_retrogl.log, line 217](voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/shots/r10_bump_retrogl.log#L217) |
+| polygon offsets sent as depth bias | 339,519 | [r10_bump_retrogl.log, line 217](voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/shots/r10_bump_retrogl.log#L217) |
+| sky and reflection draws dropped | 4,752 | [r10_bump_retrogl.log, line 217](voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/shots/r10_bump_retrogl.log#L217) |
 <!-- /readme:gen ra-doom3-fps-table-1 -->
 
 </details>
@@ -317,36 +405,49 @@ The method, from [the benchmark plan](docs/v56k-benchmark-plan.md#0-ground-rules
   no-AA cell and matched screenshots are.
 - **Vsync off** in the December rounds, as on the published numbers; each
   chart says when and how its rows were run.
-- **Every row names its stack**: all ours, hybrid (our ICD over AmigaMerlin's
-  Glide or kernel driver), AmigaMerlin, vintage, or published. The color in
-  every chart follows the stack, never the rank.
+- **Every row names its stack**: all ours, hybrid (ours with one AmigaMerlin
+  layer in the path: our ICD over its Glide or kernel driver, or, for Unreal
+  Tournament, its Glide 2 wrapper over our Glide and kernel driver),
+  AmigaMerlin, vintage, or published. The color in every chart follows the
+  stack, never the rank.
 - **What ran is on the row:** game and driver files by md5, the OS, the
   agent, the renderer string.
 - **Published results are other PCs**, named with their CPUs: context, not a
   ranking.
 
-<img src="docs/readme/ra-bench.svg" alt="Voodoo 5 6000 benchmarks on .124: four headline tiles (Quake II and Quake III at 1024x768x32, the stock DOOM 3 1.3 with bump mapping at 640x480, Glide fill rate on four chips) and a bar chart of Quake III, Quake II and Unreal Tournament 436 at several resolutions with no anti-aliasing: our whole stack beside AmigaMerlin 3.1-R11's own stack on the same box." width="100%">
+<img src="docs/readme/ra-bench.svg" alt="Voodoo 5 6000 benchmarks on .124: four headline tiles - Quake II at 1024x768x32, 174.2 fps all ours against AmigaMerlin's 113.4; Quake III at 1024x768x32, 121.8 against 101.1; the stock DOOM 3 1.3 with bump mapping at 640x480, 11.6 fps; Glide fill rate on four chips, 1,124.6 Mpix/s against AmigaMerlin's 1,124.5 - and a bar chart of Quake III, Quake II and Unreal Tournament 436 at several resolutions with no anti-aliasing: our whole stack beside AmigaMerlin 3.1-R11's own stack on the same box. Unreal Tournament's rows are a hybrid: its Glide 2 calls go through AmigaMerlin's GlideXP wrapper to our Glide and kernel driver." width="100%">
 
 *Our whole stack against AmigaMerlin 3.1-R11's own ICD, Glide and kernel
 driver, with no anti-aliasing: the same box and CPU, but runs months apart
 (ours on 2026-12-15, AmigaMerlin's by 2026-09-24), so its bars are context.
-Unreal Tournament's Glide 2 calls go through AmigaMerlin's GlideXP wrapper.*
+Unreal Tournament's rows are a hybrid: its Glide 2 calls go through
+AmigaMerlin's GlideXP wrapper to our h5 Glide and vcr-kmd, with no OpenGL ICD.
+The fill-rate tile was measured on both stacks on the same day, 2026-09-26.*
 
 <details><summary>Table</summary>
 
+<!-- readme:gen ra-bench-tiles -->
+| Tile | All ours on .124 | AmigaMerlin 3.1-R11, the same box | Source |
+| :--- | ---: | ---: | :--- |
+| Quake II 1024x768x32 | 174.2 fps | 113.4 fps | [`dataset_A_main.md`](voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md), line 63; [`README.md`](voodoo-cleanroom/README.md), line 1225 |
+| Quake III 1024x768x32 | 121.8 fps | 101.1 fps | [`dataset_A_main.md`](voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md), line 54; [`README.md`](voodoo-cleanroom/README.md), line 1229 |
+| Stock DOOM 3 1.3, bump mapping on, 640x480 | 11.6 fps | — | [`README.md`](voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/README.md), line 99 |
+| Glide fill on four chips | 1,124.6 Mpix/s | 1,124.5 Mpix/s | [`oglglide.md`](voodoo-cleanroom/vcr-kmd/evidence/perf_1205/reports/oglglide.md), line 30 |
+<!-- /readme:gen ra-bench-tiles -->
+
 <!-- readme:gen ra-bench-table-1 -->
-| Game | Resolution | All ours: our OpenGL ICD, h5 Glide and vcr-kmd kernel driver (fps) | AmigaMerlin 3.1-R11 (fps) |
-| :--- | :--- | ---: | ---: |
-| Quake III Arena · 32-bit colour | 640x480 | 144.7 | 115.0 |
-| Quake III Arena · 32-bit colour | 800x600 | 140.4 | 110.3 |
-| Quake III Arena · 32-bit colour | 1024x768 | 121.8 | 101.1 |
-| Quake III Arena · 32-bit colour | 1600x1200 | 54.4 | 51.3 |
-| Quake II · 32-bit colour | 800x600 | 204.3 | 152.1 |
-| Quake II · 32-bit colour | 1024x768 | 174.2 | 113.4 |
-| Quake II · 32-bit colour | 1280x960 | 126.3 | 84.7 |
-| Quake II · 32-bit colour | 1600x1200 | 88.7 | 60.1 |
-| Unreal Tournament 436 · Glide 2 via AmigaMerlin's GlideXP · 16-bit | 800x600 | 64.8 | 65.8 |
-| Unreal Tournament 436 · Glide 2 via AmigaMerlin's GlideXP · 16-bit | 1024x768 | 63.3 | 65.0 |
+| Game | Resolution | All ours: our OpenGL ICD, h5 Glide and vcr-kmd kernel driver (fps) | AmigaMerlin 3.1-R11 (fps) | Hybrid: Unreal Tournament through AmigaMerlin's Glide 2 wrapper, over our h5 Glide and vcr-kmd (no OpenGL ICD) (fps) |
+| :--- | :--- | ---: | ---: | ---: |
+| Quake III Arena · 32-bit colour | 640x480 | 144.7 | 115.0 | — |
+| Quake III Arena · 32-bit colour | 800x600 | 140.4 | 110.3 | — |
+| Quake III Arena · 32-bit colour | 1024x768 | 121.8 | 101.1 | — |
+| Quake III Arena · 32-bit colour | 1600x1200 | 54.4 | 51.3 | — |
+| Quake II · 32-bit colour | 800x600 | 204.3 | 152.1 | — |
+| Quake II · 32-bit colour | 1024x768 | 174.2 | 113.4 | — |
+| Quake II · 32-bit colour | 1280x960 | 126.3 | 84.7 | — |
+| Quake II · 32-bit colour | 1600x1200 | 88.7 | 60.1 | — |
+| Unreal Tournament 436 · Glide 2 via AmigaMerlin's GlideXP · 16-bit | 800x600 | — | 65.8 | 64.8 |
+| Unreal Tournament 436 · Glide 2 via AmigaMerlin's GlideXP · 16-bit | 1024x768 | — | 65.0 | 63.3 |
 <!-- /readme:gen ra-bench-table-1 -->
 
 </details>
@@ -374,37 +475,39 @@ published bar is another PC with another driver; the table names both.*
 
 </details>
 
-<img src="docs/readme/ra-bench-aa.svg" alt="Anti-aliasing on four chips: no AA, 2x, 4x and 8x on .124, all ours, in Quake III Arena 1024x768x32, Unreal Tournament 436 1024x768x16, Quake II 1024x768x32 and Serious Sam: The Second Encounter 1024x768x32, with published runs of the same Quake III and Unreal Tournament demos on other PCs beside them." width="100%">
+<img src="docs/readme/ra-bench-aa.svg" alt="Anti-aliasing on four chips: no AA, 2x, 4x and 8x on .124 in Quake III Arena 1024x768x32, Unreal Tournament 436 1024x768x16, Quake II 1024x768x32 and Serious Sam: The Second Encounter 1024x768x32 - all ours, except Unreal Tournament, whose Glide 2 calls go through AmigaMerlin's GlideXP wrapper to our Glide and kernel driver - with published runs of the same Quake III and Unreal Tournament demos on other PCs beside them." width="100%">
 
 *2x, 4x and 8x anti-aliasing on four chips, each level set for one clean
-boot, beside published runs of the same demo on other PCs.*
+boot, beside published runs of the same demo on other PCs. Unreal Tournament's
+rows are a hybrid: AmigaMerlin's Glide 2 wrapper over our Glide and kernel
+driver.*
 
 <details><summary>Table</summary>
 
 <!-- readme:gen ra-bench-aa-table-1 -->
-| Game and cell | Anti-aliasing | All ours on .124 (fps) | Published, the same demo on another PC (fps) |
-| :--- | :--- | ---: | ---: |
-| Quake III Arena · 1024x768x32 · vs x86-secret, Athlon XP 2800+ Barton at 2142 MHz | no AA | 121.8 | 130.3 |
-| Quake III Arena · 1024x768x32 · vs x86-secret, Athlon XP 2800+ Barton at 2142 MHz | 2x | 61.7 | 66.6 |
-| Quake III Arena · 1024x768x32 · vs x86-secret, Athlon XP 2800+ Barton at 2142 MHz | 4x | 32.9 | 37.0 |
-| Quake III Arena · 1024x768x32 · vs x86-secret, Athlon XP 2800+ Barton at 2142 MHz | 8x | 12.9 | 14.2 |
-| Unreal Tournament 436 · 1024x768x16 · vs The Dodge Garage, Athlon XP Barton 3000+ | no AA | 63.3 | 84.0 |
-| Unreal Tournament 436 · 1024x768x16 · vs The Dodge Garage, Athlon XP Barton 3000+ | 2x | 57.4 | 63.0 |
-| Unreal Tournament 436 · 1024x768x16 · vs The Dodge Garage, Athlon XP Barton 3000+ | 4x | 42.0 | 44.0 |
-| Unreal Tournament 436 · 1024x768x16 · vs The Dodge Garage, Athlon XP Barton 3000+ | 8x | 23.6 | — |
-| Quake II · 1024x768x32 | no AA | 174.2 | — |
-| Quake II · 1024x768x32 | 2x | 89.8 | — |
-| Quake II · 1024x768x32 | 4x | 51.5 | — |
-| Quake II · 1024x768x32 | 8x | 20.3 | — |
-| Serious Sam: The Second Encounter · 1024x768x32 | no AA | 42.6 | — |
-| Serious Sam: The Second Encounter · 1024x768x32 | 2x | 32.0 | — |
-| Serious Sam: The Second Encounter · 1024x768x32 | 4x | 16.7 | — |
-| Serious Sam: The Second Encounter · 1024x768x32 | 8x | 6.6 | — |
+| Game and cell | Anti-aliasing | All ours on .124: our ICD 0.1.89, h5 Glide and vcr-kmd (fps) | Hybrid: Unreal Tournament through AmigaMerlin's Glide 2 wrapper, over our h5 Glide and vcr-kmd (no OpenGL ICD) (fps) | Published, the same demo on another PC (fps) |
+| :--- | :--- | ---: | ---: | ---: |
+| Quake III Arena · 1024×768×32 · vs x86-secret, Athlon XP 2800+ Barton | no AA | 121.8 | — | 130.3 |
+| Quake III Arena · 1024×768×32 · vs x86-secret, Athlon XP 2800+ Barton | 2x | 61.7 | — | 66.6 |
+| Quake III Arena · 1024×768×32 · vs x86-secret, Athlon XP 2800+ Barton | 4x | 32.9 | — | 37.0 |
+| Quake III Arena · 1024×768×32 · vs x86-secret, Athlon XP 2800+ Barton | 8x | 12.9 | — | 14.2 |
+| Unreal Tournament 436 · 1024×768×16 · vs The Dodge Garage, Athlon XP Barton 3000+ | no AA | — | 63.3 | 84.0 |
+| Unreal Tournament 436 · 1024×768×16 · vs The Dodge Garage, Athlon XP Barton 3000+ | 2x | — | 57.4 | 63.0 |
+| Unreal Tournament 436 · 1024×768×16 · vs The Dodge Garage, Athlon XP Barton 3000+ | 4x | — | 42.0 | 44.0 |
+| Unreal Tournament 436 · 1024×768×16 · vs The Dodge Garage, Athlon XP Barton 3000+ | 8x | — | 23.6 | — |
+| Quake II · 1024×768×32 | no AA | 174.2 | — | — |
+| Quake II · 1024×768×32 | 2x | 89.8 | — | — |
+| Quake II · 1024×768×32 | 4x | 51.5 | — | — |
+| Quake II · 1024×768×32 | 8x | 20.3 | — | — |
+| Serious Sam: The Second Encounter · 1024×768×32 | no AA | 42.6 | — | — |
+| Serious Sam: The Second Encounter · 1024×768×32 | 2x | 32.0 | — | — |
+| Serious Sam: The Second Encounter · 1024×768×32 | 4x | 16.7 | — | — |
+| Serious Sam: The Second Encounter · 1024×768×32 | 8x | 6.6 | — | — |
 <!-- /readme:gen ra-bench-aa-table-1 -->
 
 </details>
 
-<img src="docs/readme/ra-bench-kernel.svg" alt="Only the kernel driver swapped: Quake II on four chips from 640x480 to 1600x1200, our ICD and Glide on our vcr-kmd kernel driver and on AmigaMerlin's display driver, which sit on top of each other at every resolution, with AmigaMerlin 3.1-R11's own stack for scale." width="100%">
+<img src="docs/readme/ra-bench-kernel.svg" alt="Only the kernel driver swapped: Quake II on four chips from 640x480 to 1600x1200, our ICD and Glide on our vcr-kmd kernel driver and on AmigaMerlin's display driver, whose bars match at every resolution, with AmigaMerlin 3.1-R11's own stack for scale." width="100%">
 
 *The same ICD and Glide on `vcr-kmd` and on AmigaMerlin's kernel driver
 track each other at every resolution; AmigaMerlin's own stack is drawn for
@@ -424,26 +527,29 @@ scale.*
 
 </details>
 
-<img src="docs/readme/ra-bench-doom3.svg" alt="DOOM 3 before and after ICD 0.1.93 on .124: ICD 0.1.91 with a patched exe and no bump pass against ICD 0.1.93 r10 with the stock exe and bump mapping on, at 640x480 and 1024x768; what 4x anti-aliasing costs; and one published run on another PC, settings not stated, as context." width="100%">
+<img src="docs/readme/ra-bench-doom3.svg" alt="DOOM 3 before and after ICD 0.1.93 on .124: ICD 0.1.91 with a patched exe and no bump pass against ICD 0.1.93 r10 with the stock exe and bump mapping on, at 640x480 and 1024x768; one published run on another PC, its colour depth and AA not stated, as context; and what 4x anti-aliasing costs on ICD 0.1.93 r8, in two matched pairs at 640x480: DOOM 3's default normal maps 12.1 to 7.1 fps, the bump pass skipped 13.2 to 8.0, each no-AA value from round 5 and each 4x AA value from the AA round's own boot." width="100%">
 
 *DOOM 3 before ICD 0.1.93 (a patched exe, no bump pass) and after (the stock
-exe with bump mapping), what 4x AA costs it, and one published run on another
-PC, its settings not stated, as context.*
+exe with bump mapping), one published run on another PC as context, and what
+4x AA costs: two matched pairs on ICD 0.1.93 r8, the build before r10's DOT3
+fixes, at 640x480. At 1024x768, 4x AA ran 3.0 fps with DOOM 3's default normal
+maps; no no-AA run of that setting exists, so it shows the setting is
+unplayable, not what AA costs.*
 
 <details><summary>Table</summary>
 
 <!-- readme:gen ra-bench-doom3-table-1 -->
 | Cell | Build and setting | All ours on .124 (fps) | Published: another PC, depth and settings not stated (fps) |
 | :--- | :--- | ---: | ---: |
-| 640x480 · no AA | ICD 0.1.91 · DOOM3_V5.exe, no bump pass | 12.7 | — |
-| 640x480 · no AA | ICD 0.1.93 r10 · the stock exe, bump mapping on | 11.6 | — |
-| 640x480 · no AA | The Dodge Garage, c.2005 · Athlon XP Barton 3000+ | — | 20.0 |
-| 1024x768 · no AA | ICD 0.1.91 · DOOM3_V5.exe, no bump pass | 10.7 | — |
-| 1024x768 · no AA | ICD 0.1.93 r10 · the stock exe, bump mapping on | 9.4 | — |
-| 4x AA against none · ICD 0.1.93 r8 | 640x480 · default normal maps · no AA | 12.1 | — |
-| 4x AA against none · ICD 0.1.93 r8 | 640x480 · default normal maps · 4x AA | 7.1 | — |
-| 4x AA against none · ICD 0.1.93 r8 | 1024x768 · bump pass on · no AA | 9.5 | — |
-| 4x AA against none · ICD 0.1.93 r8 | 1024x768 · bump pass on · 4x AA | 3.0 | — |
+| 640×480 · no AA | ICD 0.1.91 · DOOM3_V5.exe, no bump pass | 12.7 | — |
+| 640×480 · no AA | ICD 0.1.93 r10 · the stock exe, bump mapping on | 11.6 | — |
+| 640×480 · colour depth and AA not stated | The Dodge Garage, c.2005 · Athlon XP Barton 3000+ | — | 20.0 |
+| 1024×768 · no AA | ICD 0.1.91 · DOOM3_V5.exe, no bump pass | 10.7 | — |
+| 1024×768 · no AA | ICD 0.1.93 r10 · the stock exe, bump mapping on | 9.4 | — |
+| What 4× AA costs · ICD 0.1.93 r8 | 640x480 · default normal maps · no AA, round 5 | 12.1 | — |
+| What 4× AA costs · ICD 0.1.93 r8 | 640x480 · default normal maps · 4x AA, its own boot | 7.1 | — |
+| What 4× AA costs · ICD 0.1.93 r8 | 640x480 · bump pass skipped · no AA, round 5 | 13.2 | — |
+| What 4× AA costs · ICD 0.1.93 r8 | 640x480 · bump pass skipped · 4x AA, its own boot | 8.0 | — |
 <!-- /readme:gen ra-bench-doom3-table-1 -->
 
 </details>
@@ -582,6 +688,64 @@ model that checks its own work needs exactly that.
 [auto-login, so the agent survives a reboot](docs/fleet-auto-login.md) ·
 [the command table](agent/src/handlers.c) ·
 [the wire format](agent/shared/frameproto.h)
+
+### Security and intended use
+
+The agent is remote administration for machines you own, on an isolated LAN.
+Whoever holds its secret can run commands, move files and change the registry
+on the box. It hides nothing: it runs under its own name, writes a log and
+announces itself on the LAN. It never spreads; you install it by copying it and
+running it.
+
+- **Set your own secret.** Start every agent with `-s <secret>`. The built-in
+  default is meant only for first tests, and the chat bus commands have no
+  authentication beyond it.
+- **Keep it off the internet.** TCP 9898, TCP 9897 and UDP 9899 are bound on
+  every interface, and 9899 answers a `DISCOVER` probe with the box's name,
+  address, OS, CPU and RAM. The optional `AUTH_ENC` layer only scrambles
+  traffic on a trusted LAN and is not a security boundary; beyond the LAN,
+  tunnel over TLS or SSH.
+- **Write-protect the update share.** Every agent updates itself from it, so
+  anyone who can write to that share can run code on every box.
+- **Guardrails, not a boundary.** The chat brain refuses destructive commands
+  unless the user asked for them ([what it may not do](#retro-chat-and-the-brain)).
+  The [`security-posture`](.claude/skills/security-posture/SKILL.md) skill
+  checks a fleet's secret strength, network exposure and update integrity.
+
+**Read more:** [purpose and scope](docs/agent-reference.md#purpose--scope) ·
+[security](docs/agent-reference.md#security)
+
+### Getting started
+
+1. **Build on Linux.** `make -C agent` produces `agent/retro_agent.exe`. It
+   needs mingw-w64's `i686-w64-mingw32-gcc`, and the version compiled in is the
+   highest `v*` git tag, so clone with tags.
+2. **Run it on the retro PC.** Copy it to `C:\RETRO_AGENT\` and start
+   `retro_agent.exe -s <secret>`. For a permanent install,
+   [`provisioning/win98/install_agent.bat`](provisioning/win98/install_agent.bat)
+   (Windows 98 SE and XP) copies the binaries from your share and registers
+   them at logon; set its `SRCDIR` first. It also imports the share's
+   auto-logon `.reg` files, whose `RetroAgent` Run value starts the agent
+   without `-s`, so the agent accepts only the built-in test secret: add
+   `-s <secret>` to that value, and set the auto-logon account and password,
+   before you run it ([auto-login](docs/fleet-auto-login.md)).
+3. **Connect from Python**, from the repository root:
+
+```python
+import asyncio
+from client.retro_protocol import RetroConnection
+
+async def main():
+    conn = RetroConnection('<agent ip>', 9898)
+    await conn.connect('<secret>', timeout=15.0)
+    print(await conn.command_text('SYSINFO'))
+    await conn.close()
+
+asyncio.run(main())
+```
+
+**Read more:** [flags, the chat client and the rest](docs/agent-reference.md#getting-started) ·
+[the rules a client must follow](docs/agent-cookbook.md#key-constraints)
 
 ### Retro Chat and the brain
 
@@ -876,21 +1040,6 @@ brain invoke them by name.
 **Read more:** [`.claude/skills/`](.claude/skills) ·
 [the skills, one line each](docs/claude-code-skills.md)
 
-### Reference and in-depth pages
-
-The reference material that used to fill this README now lives in pages of
-its own, carried over with their links adjusted and with dated notes where the
-code has changed since: the [agent reference](docs/agent-reference.md) (the
-protocol, every command, getting started, security, auto-update, the Windows 98
-known issues), [driving the agent from a model](docs/agent-cookbook.md),
-[Retro Chat in depth](docs/retro-chat.md),
-[unattended imaging in depth](docs/unattended-imaging.md),
-[the DOS lane in depth](docs/retro-dos.md),
-[Fleet AI: the plan](docs/fleet-ai.md),
-[the Claude Code skills](docs/claude-code-skills.md) and
-[the driver stack in its Voodoo 3 era](docs/retro3dfx-voodoo3-era.md). Every
-other document is listed in the [repository map](#repository-map).
-
 ## Testing
 
 <img src="docs/readme/ra-tests.svg" alt="How this repository is tested. On the dev host, bash tests/run_all.sh runs six sections in order: Python under pytest, native C compiled from the true source, the retro-3dfx sibling's tests, the DOS lane, the login-screen dashboard, and the PXE and staged-library scripts; a failing section sets rc=1, the run goes on, and it ends with one exit code. Below, every verified fix gets a test: the fix is verified on the retro hardware, a test asserts the fixed value and the old buggy one, tests/README.md maps the fix to its test, and a meta test fails on a test with no row. Example: test_hwpublish.c asserts the whole MAC address 00-1A-2B-3C-4D-5E, that the old loop gave 00, and that the two differ." width="100%">
@@ -992,7 +1141,7 @@ CHECK(strcmp(out, buggy) != 0, "fixed and buggy differ");
 
 ### On the hardware
 
-<img src="docs/readme/ra-tests-hardware.svg" alt="Proving a driver build on the hardware. Four results: d3dprobe 42/42 pixel checks windowed; 123/123 vendor modes with the chip's registers equal to the vendor driver's; 13 modes pinned byte for byte by a host test; one setting per clean boot in every bench round. Test beds first, where a wedge costs no box: make check (every import of the built driver must exist in XP SP3, then tests/run_all.sh), a QEMU XP VM on a Bochs VGA, and 86Box emulating a Voodoo3 3000. Then on the Voodoo 5 6000 in .124, through the agent: d3dprobe, mode_sweep --golden, glideprobe, bench rounds, matched engine screenshots and fbshot --clut. The evidence is kept in the repository, a host test pins what the card said, and those tests run in tests/run_all.sh." width="100%">
+<img src="docs/readme/ra-tests-hardware.svg" alt="Proving a driver build on the hardware. Three results: d3dprobe 42/42 pixel checks windowed; 123/123 vendor modes with the chip's registers equal to the vendor driver's; 13 modes pinned byte for byte by a host test. Test beds first, where a wedge costs no box: make check (every import of the built driver must exist in XP SP3, then tests/run_all.sh), a QEMU XP VM on a Bochs VGA, and 86Box emulating a Voodoo3 3000. Then on the Voodoo 5 6000 in .124, through the agent: d3dprobe, mode_sweep --golden, glideprobe, bench rounds (one driver setting per clean boot), matched engine screenshots and fbshot --clut. The evidence is kept in the repository, a host test pins what the card said, and those tests run in tests/run_all.sh." width="100%">
 
 *Test beds first, then the Voodoo 5 6000 through the agent; what the card said is committed and pinned by a host test.*
 
@@ -1071,7 +1220,7 @@ The host tooling and the Python client need no build: they are Python 3, with
 their dependencies in `requirements.txt`, and the chat brain keeps its own
 virtualenv ([its README](scripts/README-chat-brain.md)). To put the agent on a
 machine and talk to it from Python, start at
-[Getting started](docs/agent-reference.md#getting-started).
+[Getting started](#getting-started).
 
 **Versions and releases.** The agent's version is the highest `v*` git tag,
 compiled into the binary. A new command or feature is a minor bump, a fix a
@@ -1129,6 +1278,21 @@ rules, and a change is expected to keep them:
   processor of your own can stand in for the brain
   ([`scripts/README-chat-brain.md`](scripts/README-chat-brain.md)).
 
+## Reference
+
+The reference material that used to fill this README now lives in pages of
+its own, carried over with their links adjusted and with dated notes where the
+code has changed since: the [agent reference](docs/agent-reference.md) (the
+protocol, every command, getting started, security, auto-update, the Windows 98
+known issues), [driving the agent from a model](docs/agent-cookbook.md),
+[Retro Chat in depth](docs/retro-chat.md),
+[unattended imaging in depth](docs/unattended-imaging.md),
+[the DOS lane in depth](docs/retro-dos.md),
+[Fleet AI: the plan](docs/fleet-ai.md),
+[the Claude Code skills](docs/claude-code-skills.md) and
+[the driver stack in its Voodoo 3 era](docs/retro3dfx-voodoo3-era.md). More
+documents are listed, area by area, in the [repository map](#repository-map).
+
 ## Repository map
 
 The driver work spans this repository and three siblings:
@@ -1149,7 +1313,7 @@ The driver work spans this repository and three siblings:
 | [`client/`](client/) | The Python async client: the framed protocol, LAN discovery and the Fleet AI helpers | [examples](docs/agent-cookbook.md) |
 | [`voodoo-cleanroom/`](voodoo-cleanroom/) | Our clean-room 3dfx stack: the build scripts for the ICD and Glide forks, vcr-kmd, ddglide, the Voodoo 2 lane, probes and tools, research and evidence | [README](voodoo-cleanroom/README.md) |
 | [`scripts/`](scripts/) | Host tooling: the chat brain and shared knowledge with their service units; fleet operations; the PXE server; the capability gate; game servers, the favourites agent and bots; benchmarks; the DOS lane; the Windows 98 build VM; the desktop theme; fxD3D and the 3dfx Control Panel (`3dfx/`) | [chat brain](scripts/README-chat-brain.md) · [PXE](scripts/pxe/README.md) · [capability gate](scripts/gamegate/README.md) |
-| [`provisioning/`](provisioning/) | What a box is given besides the agent's own binary: the agent installer and auto-logon files (`win98/`), FLEETRES, disc-mount launcher specs, game patches and per-title files, the real-DOS IPX kit, 64-bit Windows helpers, the Windows DDK for building drivers on a box; and a BIOS-recovery floppy | [README](provisioning/README.md) |
+| [`provisioning/`](provisioning/) | What a box is given besides the agent's own binary: the agent installer and auto-logon files (`win98/`), FLEETRES, disc-mount launcher specs, game patches and per-title files, the real-DOS IPX kit, 64-bit Windows helpers, the scripts that install Microsoft's Windows DDK on a fleet XP box so it can build drivers (the DDK itself is not in this repository); and the scripts that build and write a bootblock BIOS-recovery floppy (the image is not committed) | [README](provisioning/README.md) |
 | [`tests/`](tests/) | The regression suite: `run_all.sh`, `python/`, `native/` and the PXE and library scripts | [README](tests/README.md) |
 | [`docs/`](docs/) | Design documents and plans, the generated fleet records, case studies, evidence, the reference pages moved out of this README, and this README's figures with their sources (`readme/`) | [case studies](docs/case-studies/README.md) |
 | [`benchmarks/`](benchmarks/) | Benchmark results, one JSON file per suite run | [README](benchmarks/README.md) |
@@ -1294,6 +1458,7 @@ in its own folder under [`scripts/game-servers/`](scripts/game-servers),
 | [`provisioning/patches/goldsrc4554/README.md`](provisioning/patches/goldsrc4554/README.md) | A one-byte GoldSrc patch so The Specialists joins the fleet's server |
 | [`provisioning/patches/avp/README.md`](provisioning/patches/avp/README.md) | Aliens versus Predator Gold: undoing an installer's file obfuscation |
 | [`docs/game-render-modes.md`](docs/game-render-modes.md) | *Historical:* games against render modes on the Voodoo 3 |
+| [`provisioning/rainbowsix/README.md`](provisioning/rainbowsix/README.md) | Rainbow Six (1998): how the staged tree was proven an official GOG build, and the fleet files added on top of it |
 
 </details>
 
@@ -1323,6 +1488,7 @@ in its own folder under [`scripts/game-servers/`](scripts/game-servers),
 | [`provisioning/dali/README.md`](provisioning/dali/README.md) | The real-DOS IPX kit that lets a Windows 98 box join the DOSBox machines' IPX games |
 | [`scripts/vm/win98/README.md`](scripts/vm/win98/README.md) | The Windows 98 SE build VM in 86Box, shaped like `.243`, with the agent inside |
 | [`scripts/fleet/win9x/README.md`](scripts/fleet/win9x/README.md) | Small CRT-free tools for Windows 9x boxes: CMOS and POST settings, a boot-sector stage, devices, USB |
+| [`docs/findings-dos-lane-2026-08-13.md`](docs/findings-dos-lane-2026-08-13.md) | Findings from the DOS-lane sessions of August 2026: the game manager, its batch files, MS-DOS mode and the Windows agent |
 
 </details>
 
@@ -1362,6 +1528,8 @@ in its own folder under [`scripts/game-servers/`](scripts/game-servers),
 | [`docs/machines/ai-capability-profiles.md`](docs/machines/ai-capability-profiles.md) | What each machine can do for Fleet AI |
 | [`tools/rim/README.md`](tools/rim/README.md) | Python tooling for the `.rim` model format |
 | [`tools/rim/FORMAT.md`](tools/rim/FORMAT.md) | The `.rim` container and its int8 specification |
+| [`tools/rim/bnn/BNN-SPEC.md`](tools/rim/bnn/BNN-SPEC.md) | The integer spec of the binarized CIFAR-10 model, which the Python reference, the C engine and the 3dfx GPU backend must match bit for bit |
+| [`tools/rim/tabular/README.md`](tools/rim/tabular/README.md) | The tabular datasets and the scikit-learn reference models that the on-device GBDT, random-forest and SVM trainer is compared against |
 
 </details>
 
@@ -1370,18 +1538,22 @@ in its own folder under [`scripts/game-servers/`](scripts/game-servers),
 **The code written for this project is MIT-licensed** ([`LICENSE`](LICENSE)):
 the agents, the chat client and the chat brain, the Python client, the host
 tooling and the tests, and the drivers written here: vcr-kmd, ddglide, fxD3D,
-the retired vcr-disp and the 3dfx Control Panel. vcr-kmd was written from open
+the retired vcr-disp and the 3dfx Control Panel, except the files ported or
+extracted from 3dfx's Glide source, listed below, which keep Glide's licence.
+vcr-kmd was written from open
 sources and from register captures of the vendor driver; 3dfx's own kernel
 driver was read only to map what it does, and no code was copied from it
 ([survey](voodoo-cleanroom/vcr-kmd/docs/survey-3dfx-h5-kmd.md)). fxD3D and
 vcr-disp took open drivers as templates for their structure and copied none of
-them ([FORKS.md](voodoo-cleanroom/FORKS.md)).
+them ([FORKS.md](voodoo-cleanroom/FORKS.md)); fxD3D's register header is the
+Glide-derived exception below.
 
 Third-party material keeps its own terms:
 
 | Component | Licence | Details |
 | :--- | :--- | :--- |
 | Our Glide fork, [voidsstr/retro3dfx-glide](https://github.com/voidsstr/retro3dfx-glide), from 3dfx's 1999–2000 open release, and the open Glide 3 SDK in `scripts/3dfx/glide-sdk/` | 3dfx Glide Source Code General Public License | [FORKS.md](voodoo-cleanroom/FORKS.md) · [Glide SDK](scripts/3dfx/glide-sdk/README.md) |
+| vcr-kmd's SLI/AA bring-up, `voodoo-cleanroom/vcr-kmd/miniport/vcrmp_sli.c` and `voodoo-cleanroom/vcr-kmd/include/vcr_sli.h` (a port of Glide's `dos_mode.c` sequence with steps from `h3cinit.c` and `gsst.c`, built into `vcrmp.sys`), and fxD3D's register header `scripts/3dfx/driver/nt/hw/h3hw.h` (extracted from Glide's h3 headers, compiled into `fxd3ddd.dll` through `gbk/gbk.h`) | 3dfx Glide Source Code General Public License, as each file's header says | [vcr-kmd](voodoo-cleanroom/vcr-kmd/README.md) · [fxD3D](scripts/3dfx/README.md) |
 | Our OpenGL ICD fork, [voidsstr/retro3dfx-gl](https://github.com/voidsstr/retro3dfx-gl), from Mesa 6.2.2's Glide driver | MIT / Mesa licence | [FORKS.md](voodoo-cleanroom/FORKS.md) |
 | The DOSCHAT build, which links mTCP | distributed under GPLv3 | [DOSCHAT](agent/doschat/README.md) |
 | The real-DOS IPX kit in `provisioning/dali/`: DALI, mTCP's DHCP client, Crynwr packet drivers (its small helpers are ours) | GPL, as listed per file | [the kit](provisioning/dali/README.md) |
@@ -1398,10 +1570,12 @@ fixed by us, lives in [voidsstr/retro-3dfx](https://github.com/voidsstr/retro-3d
 
 **Trademarks.** 3dfx, the 3dfx logo, Voodoo and Glide are trademarks of their
 respective owners. This project is independent: it is not affiliated with,
-sponsored by or endorsed by them, and it uses those names only to say which
-hardware and software it works with. Windows, DirectX, Direct3D, OpenGL, NVIDIA,
-GeForce, Claude and the names of the games mentioned here are trademarks of
-their respective owners.
+sponsored by or endorsed by them. It uses those names to say which hardware and
+software it works with; the badge on every figure is our own drawing, not 3dfx's
+logo (see Artwork below), and the 3dfx Control Panel's icon is made from 3dfx's
+own logo (see the table above). Windows, DirectX, Direct3D, OpenGL, NVIDIA,
+GeForce, Claude and the other product, company and game names mentioned here
+are trademarks of their respective owners.
 
 **Artwork.** The badge in the top-right corner of every figure in this README is
 our own drawing: a generic chip whose four dies stand for the Voodoo 5 6000's

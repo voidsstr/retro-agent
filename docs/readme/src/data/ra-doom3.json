@@ -197,7 +197,7 @@
      "quote": "## The release, r8 (round 5, `r5_cfg5/`, build `d72360b1`)"},
 
     {"id": "fps_skip_640", "kind": "fps", "round": 5, "value": 13.2, "stack": "all-ours", "box": ".124",
-     "build": "0.1.93 r8", "resolution": "640 x 480", "arm": "skip",
+     "build": "0.1.93 r8", "resolution": "640x480", "arm": "skip",
      "claim": "Bump pass skipped (RETROGL_DOT3=skip), stock DOOM3.exe, 640x480x32: 13.2 fps on r8, the 0.1.93 release before r10 (round 5, its own clean boot). Round 6 (r10) timed no skip arm; r10 changed only the bump draws.",
      "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/r5_cfg5/d3_skip_640/doom3-retrogl_640x480_32_cfg5.log", "line": 195,
      "quote": "2148 frames rendered in 162.4 seconds = 13.2 fps",
@@ -208,7 +208,7 @@
         "quote": "Same boot, stock exe: bump pass skipped **13.2** (640x480)"}
      ]},
     {"id": "fps_default_640", "kind": "fps", "round": 6, "value": 12.4, "stack": "all-ours", "box": ".124",
-     "build": "0.1.93 r10", "resolution": "640 x 480", "arm": "default",
+     "build": "0.1.93 r10", "resolution": "640x480", "arm": "default",
      "claim": "DOOM 3's default normal maps (no cvar: none paletted, every bump draw lit by the per-vertex term alone), stock DOOM3.exe, 640x480x32: 12.4 fps on r10 (round 6).",
      "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/r10_cfg5/d3_r10_default/doom3-retrogl_640x480_32_cfg5.log", "line": 195,
      "quote": "2148 frames rendered in 172.6 seconds = 12.4 fps",
@@ -219,7 +219,7 @@
         "quote": "| DOOM 3's default normal maps (the per-vertex term alone), 640x480 | **12.4** |"}
      ]},
     {"id": "fps_bump_640", "kind": "fps", "round": 6, "value": 11.6, "stack": "all-ours", "box": ".124",
-     "build": "0.1.93 r10", "resolution": "640 x 480", "arm": "bump",
+     "build": "0.1.93 r10", "resolution": "640x480", "arm": "bump",
      "claim": "Bump mapping ON (image_useNormalCompression 1, vertex mode: the light per vertex, the bumps by palette), stock DOOM3.exe, 640x480x32: 11.6 fps on r10 (round 6; a second run in the same boot also read 11.6).",
      "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/r10_cfg5/d3_r10_vertex_nc1/doom3-retrogl_640x480_32_cfg5.log", "line": 195,
      "quote": "2148 frames rendered in 185.7 seconds = 11.6 fps",
@@ -230,7 +230,7 @@
         "quote": "| bump mapping ON, vertex mode (`image_useNormalCompression 1`), 640x480 | **11.6** / 11.6 | 11.3 |"}
      ]},
     {"id": "fps_bump_1024", "kind": "fps", "round": 6, "value": 9.4, "stack": "all-ours", "box": ".124",
-     "build": "0.1.93 r10", "resolution": "1024 x 768", "arm": "bump",
+     "build": "0.1.93 r10", "resolution": "1024x768", "arm": "bump",
      "claim": "Bump mapping ON, vertex mode, stock DOOM3.exe, 1024x768x32: 9.4 fps on r10 (round 6).",
      "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/r10_cfg5/d3_r10_vertex_nc1_1024/doom3-retrogl_1024x768_32_cfg5.log", "line": 195,
      "quote": "2148 frames rendered in 227.6 seconds = 9.4 fps",

@@ -139,7 +139,9 @@ def ra_devloop():
                       'tests/README.md; every label cites a file, a line and a verbatim quote in '
                       'docs/readme/src/data/ra-devloop.json.')
 
-    leg = f.legend(['icd', 'glide', 'kernel', 'agent', 'hardware', 'neutral'], y=108, kind='node')
+    # (no 'hardware' key: this loop is software end to end - the round script and the
+    # control panel run through the agent or on the box, as safe-reboot.py does)
+    leg = f.legend(['icd', 'glide', 'kernel', 'agent', 'neutral'], y=108, kind='node')
 
     # ---- 1 · build and gate, on the dev host -------------------------------------------
     top1 = _ceil4(leg.y2 + BAND_GAP)
@@ -195,7 +197,7 @@ def ra_devloop():
             'Diag phases, vcrctl info and',
             'the ring kept as evidence'],
            'r_what', 'r_first', 'r_act', 'r_pxe', 'r_hold', 'v_verify', 'v_evidence')),
-        ('hardware', c('v56k_aa_round.py', 'b_what', 'b_host'),
+        ('agent', c('v56k_aa_round.py', 'b_what', 'b_host'),
          c(['one AA config per clean boot:',
             'SliAA armed and read back,',
             'timed cells, matched frames,',
@@ -220,7 +222,7 @@ def ra_devloop():
                          '(TCP 9898)', 'b_what', 'b_host', 'd_port'))
     dn = [node(f, COL3[i][0], y_r1, COL3[i][1], r1h, r, t, d) for i, (r, t, d) in enumerate(row1)]
     pw = COL3[1][0] + COL3[1][1] - IN_X        # under the first two columns
-    node(f, IN_X, y_r2, pw, r2h, 'hardware',
+    node(f, IN_X, y_r2, pw, r2h, 'neutral',
          c('3dfx Control Panel · 3dfxctl.exe', 'p_what'), panel_lines)
     icd = node(f, COL3[2][0], y_r2, COL3[2][1], r2h, 'icd', c('Staged ICD', 'i_stage'), icd_lines)
     f.edge([(dn[0].cx, gate.y2), (dn[0].cx, g2.y)])     # the gate, then the box

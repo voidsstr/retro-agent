@@ -1343,6 +1343,97 @@
    "line": 15,
    "quote": "**No gain in DOOM 3 at either resolution**",
    "note": "in git at this commit (master); not yet in the branch this section was written on"
+  },
+  {
+   "id": "glide2-exception",
+   "claim": "Glide 2 games reach our h5 Glide through AmigaMerlin's glide2x.dll (GlideXP)",
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/gametune_1001/README.md",
+   "line": 81,
+   "quote": "(\"GlideXP\": imports only KERNEL32/USER32, loads `glide3x.dll` by name) - so the Glide 2 titles (UE1 GlideDrv, Turok 2, Carmageddon 2, Descent 3) run on our h5 Glide too.",
+   "also": [
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/gametune_1001/README.md",
+     "line": 80,
+     "quote": "`system32\\glide2x.dll` (AmigaMerlin, 94 KB) is a **Glide2->Glide3 wrapper**"
+    }
+   ]
+  },
+  {
+   "id": "glide2-trees",
+   "claim": "our tree builds Glide 2 only for the Voodoo 3 (h3) and the Voodoo 2 (cvg)",
+   "file": "voodoo-cleanroom/README.md",
+   "line": 405,
+   "quote": "| `glide2x.dll` | `glide2x/h3` (`H4=1`) | Banshee / Voodoo 3, Glide 2 API | the display driver |",
+   "also": [
+    {
+     "file": "voodoo-cleanroom/README.md",
+     "line": 406,
+     "quote": "| `glide2x_cvg.dll` | `glide2x/cvg` | Voodoo 2, Glide 2 API | same as `glide3x_cvg` |"
+    }
+   ]
+  },
+  {
+   "id": "hybrid-ut",
+   "claim": "Unreal Tournament's rows run AmigaMerlin's glide2x over the lab's kernel driver: a hybrid",
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/method-and-corrections.md",
+   "line": 33,
+   "quote": "`glide2x.dll` (94,208 B, md5 `a0d0841a`, the same file listed in parts 3-4) over"
+  },
+  {
+   "id": "d3-aa-640-default",
+   "claim": "4x AA, DOOM 3's default normal maps, 640x480: 7.1 against 12.1 fps (ICD 0.1.93 r8)",
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1216/aa_lodbias/README.md",
+   "line": 29,
+   "quote": "| 640x480, bump pass on (default `image_useNormalCompression 2`: unpaletted maps, the per-vertex term) | 7.1 | 12.1 |"
+  },
+  {
+   "id": "d3-aa-640-skip",
+   "claim": "4x AA, bump pass skipped, 640x480: 8.0 against 13.2 fps",
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1216/aa_lodbias/README.md",
+   "line": 30,
+   "quote": "| 640x480, bump pass skipped (`RETROGL_DOT3=skip`) | 8.0 | 13.2 |"
+  },
+  {
+   "id": "d3-aa-1024",
+   "claim": "4x AA at 1024x768: 3.0 fps; the 9.5 beside it ran paletted maps (nc 1), another setting",
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1216/aa_lodbias/README.md",
+   "line": 31,
+   "quote": "| 1024x768, bump pass on | 3.0 | 9.5 (paletted maps, `nc 1`) |",
+   "also": [
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1216/aa_lodbias/README.md",
+     "line": 38,
+     "quote": "these cells measure the cost of AA, and DOOM 3's default normal maps (unpaletted) never reached the"
+    }
+   ]
+  },
+  {
+   "id": "d3-aa-r8",
+   "claim": "the AA rows ran ICD 0.1.93 r8, which still had the DOT3 defects r10 fixed",
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1216/aa_lodbias/README.md",
+   "line": 37,
+   "quote": "r8 still had the two DOT3 defects the 0.1.93 audit found (fixed in r9/r10"
+  },
+  {
+   "id": "d3-aa-round5",
+   "claim": "the no-AA partners are r8 round 5",
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/README.md",
+   "line": 65,
+   "quote": "## The release, r8 (round 5, `r5_cfg5/`, build `d72360b1`)"
+  },
+  {
+   "id": "fill-date-ours",
+   "claim": "the fill rate on our stack was measured on 2026-09-26",
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/glidelab/vcrkmd-paced-2.jsonl",
+   "line": 7,
+   "quote": "\"taken\": \"2026-09-26T12:47:31\""
+  },
+  {
+   "id": "fill-date-am",
+   "claim": "AmigaMerlin's fill rate was measured on 2026-09-26",
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/glidelab/amigamerlin-3.1-r11.jsonl",
+   "line": 7,
+   "quote": "\"taken\": \"2026-09-26T07:48:03\""
   }
  ]
 }

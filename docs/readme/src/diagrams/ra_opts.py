@@ -24,7 +24,7 @@ import math
 import re
 
 from build import DataError, rows_of, verify_quote
-from svgkit import (Figure, LayoutError, SPARE, TYPE, require_fit, text_width)
+from svgkit import (Figure, LayoutError, SPARE, TYPE, md_table, require_fit, text_width)
 
 ERAS = ('jul', 'aug', 'sep24', 'sep26', 'q4')
 LAYERS = ('icd', 'glide', 'kernel')
@@ -277,4 +277,40 @@ def ra_opts():
     return f
 
 
+LAYER_NAME = {'icd': 'OpenGL ICD', 'glide': 'Glide', 'kernel': 'vcr-kmd'}
+
+
+def _source(row):
+    """'[file](file), line N': a markdown file has no line anchors on GitHub."""
+    f, line = row['file'], row['line']
+    if f.lower().endswith('.md'):
+        return '[`%s`](%s), line %d' % (f, f, line)
+    return '[`%s`, line %d](%s#L%d)' % (f, line, f, line)
+
+
+def ra_opts_table():
+    """The figure as text, era by era: every kept change and every other change tried,
+    with what it measured and the file and line it comes from (the same rows,
+    checked the same way)."""
+    rows = _facts()
+    out = []
+    for era in (r for r in rows if r['kind'] == 'era'):
+        body = []
+        for r in rows:
+            if r.get('era') != era['id'] or r['kind'] == 'era':
+                continue
+            if r['kind'] == 'card':
+                body.append(['Kept', LAYER_NAME[r['layer']], r['title'], r['detail'],
+                             r['outcome'], _source(r)])
+            else:
+                change, _, result = r['text'].partition(': ')
+                body.append(['Also tried', LAYER_NAME[r['layer']], change, '', result,
+                             _source(r)])
+        out.append('**%s** · %s\n\n%s' % (era['label'], era['context'],
+                                         md_table(['', 'Layer', 'Change', 'What it measured',
+                                                   'Result', 'Source'], body)))
+    return '\n\n'.join(out)
+
+
 FIGURES = [ra_opts]
+MARKDOWN = {'ra-opts-table': ra_opts_table}

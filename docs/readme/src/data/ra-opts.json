@@ -106,19 +106,6 @@
    ]
   },
   {
-   "id": "icd_0111",
-   "kind": "card",
-   "era": "jul",
-   "layer": "icd",
-   "title": "−0.5 texture LOD bias",
-   "detail": "0.1.11 · sharper textures, no fps cost",
-   "outcome": "quality",
-   "file": "voodoo-cleanroom/README.md",
-   "line": 1551,
-   "quote": "| 2026-07-17 | 0.1.11 | Default −0.5 texture LOD bias (`FX_LOD_BIAS`) | quality | Sharper textures, no fps cost |",
-   "also": []
-  },
-  {
    "id": "icd_0104",
    "kind": "tag",
    "era": "jul",
@@ -161,6 +148,23 @@
    "line": 1550,
    "quote": "| 2026-07-17 | 0.1.10 | SSE `movaps` viewport emit | experiment | 58.5–58.7 vs 58.8 — nothing |",
    "also": []
+  },
+  {
+   "id": "icd_0111",
+   "kind": "tag",
+   "era": "jul",
+   "layer": "icd",
+   "text": "0.1.11 −0.5 LOD bias: default until 0.1.86",
+   "file": "voodoo-cleanroom/README.md",
+   "line": 1551,
+   "quote": "| 2026-07-17 | 0.1.11 | Default −0.5 texture LOD bias (`FX_LOD_BIAS`) | quality | Sharper textures, no fps cost |",
+   "also": [
+    {
+     "file": "voodoo-cleanroom/CHANGELOG.md",
+     "line": 1058,
+     "quote": "## 0.1.86 — no forced LOD bias by default"
+    }
+   ]
   },
   {
    "id": "aug",
@@ -699,7 +703,7 @@
    "era": "q4",
    "layer": "glide",
    "title": "ddglide: DirectX 6 on Glide",
-   "detail": "System Shock 2, 4 chips: 32.3 → 99.9 fps, 100 Hz cap",
+   "detail": "SS2: HAL one chip 32.3 → 4 chips 99.9, 100 Hz cap",
    "outcome": "+209%",
    "file": "voodoo-cleanroom/ddglide/README.md",
    "line": 33,

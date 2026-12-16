@@ -113,7 +113,7 @@ def ra_doom3():
     f = Figure(
         'ra-doom3',
         title='DOOM 3 on a 2000-era chip',
-        subtitle='What the stock DOOM 3 1.3 needs, what the VSA-100 lacks, what our '
+        subtitle='What the stock DOOM 3 1.3 asks for, what the VSA-100 lacks, what our '
                  'ICD 0.1.93 r10 does instead',
         source='Sources, in voodoo-cleanroom/: CHANGELOG.md (0.1.93 and 0.1.93 r10), '
                'vcr-kmd/evidence/perf_1215/doom3_093/, docs/research/doom3-v5/ - state of '
@@ -152,7 +152,7 @@ def ra_doom3():
     hy = gy + gh + 44
     for (x, _), label, ext in zip(LANES, ('Cube maps', 'DOT3 bump mapping', 'Shadow volumes'),
                                   ('GL_ARB_texture_cube_map', 'GL_ARB_texture_env_dot3',
-                                   'GL_EXT_stencil_two_side')):
+                                   'GL_EXT_stencil_two_side, if offered')):
         _lane_header(f, x, hy, label, ext)
     ya = hy + 36
     yb = ya + 72 + GAP_ROW
@@ -317,7 +317,9 @@ def ra_doom3_fps():
                         'neutral')):
         x = f.badge(x, 108, text, role=role).x2 + 12
 
-    cats = [(r['resolution'], '%s (%s)' % (ARM_LABEL[r['arm']], _rev(r))) for r in rows]
+    # the kit upper-cases group headers: × survives, a letter x would read as X
+    cats = [(r['resolution'].replace('x', '\u00d7'), '%s (%s)' % (ARM_LABEL[r['arm']], _rev(r)))
+            for r in rows]
     f.hbar(cats, {'all-ours': [r['value'] for r in rows]}, unit='fps',
            axis_title='frames per second, timedemo demo1 usecache, vsync off',
            legend='always', category_title='Arm', group_title='Resolution')
@@ -330,7 +332,7 @@ def ra_doom3_fps():
 
     cy = f.next_y(36)
     size, weight = TYPE['group_label']
-    f.text(32, cy + 9, "The ICD's own count for one demo1 run (r10, bump mapping on, 640 x 480)",
+    f.text(32, cy + 9, "The ICD's own count for one demo1 run (r10, bump mapping on, 640\u00d7480)",
            size=size, weight=weight, ink='group', upper=True, letter_spacing=1.2)
     cols = f.columns(len(COUNTS), gap=16)
     for (cx, cw), (key, label) in zip(cols, COUNTS):
@@ -341,13 +343,14 @@ def ra_doom3_fps():
            'DOOM3.exe 1.3, timedemo demo1 usecache, Low spec, 32-bit, vsync off): the r10 '
            'values are round 6, one clean boot; the skipped-bump value is r8, round 5, its own '
            'clean boot.')
-    f.note("In one demo1 run on r10 with bump mapping on at 640 x 480 the ICD counted "
+    f.note("In one demo1 run on r10 with bump mapping on at 640x480 the ICD counted "
            + ', '.join('%s %s' % (_count(F, k), lab) for k, lab in COUNTS) + '.')
     return f
 
 
 def ra_doom3_fps_table():
-    """The chart's table twin, with the build, stack, box and source line of every bar."""
+    """The chart's table twin, with the build, stack, box and source line of every bar - and
+    the ICD's counts from the stat tiles, which a README image cannot carry as text."""
     F = facts()
     body = []
     for r in _fps_rows(F):
@@ -356,8 +359,17 @@ def ra_doom3_fps_table():
                      'ICD %s, round %d' % (r['build'], r['round']), '%s' % r['value'],
                      'all ours, %s' % r['box'],
                      '[%s, line %d](%s#L%d)' % (where, r['line'], r['file'], r['line'])))
-    return md_table(['Resolution', 'Arm', 'Build', 'fps', 'Stack, box', 'Engine log'], body,
-                    ['l', 'l', 'l', 'r', 'l', 'l'])
+    fps = md_table(['Resolution', 'Arm', 'Build', 'fps', 'Stack, box', 'Engine log'], body,
+                   ['l', 'l', 'l', 'r', 'l', 'l'])
+    counts = []
+    for key, label in COUNTS:
+        r = F[key]
+        counts.append((label, _count(F, key),
+                       '[%s, line %d](%s#L%d)' % (r['file'].split('/')[-1], r['line'], r['file'],
+                                                  r['line'])))
+    return (fps + '\n\nThe ICD\'s own count for one demo1 run (r10, bump mapping on, '
+            '640x480, all ours, .124):\n\n' +
+            md_table(['Counted', 'Count', 'ICD log'], counts, ['l', 'r', 'l']))
 
 
 FIGURES = [ra_doom3, ra_doom3_fps]

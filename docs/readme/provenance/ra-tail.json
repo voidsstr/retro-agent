@@ -2268,6 +2268,133 @@
    "file": "scripts/README-chat-brain.md",
    "line": 342,
    "quote": "`retro-chat-brain.service` | `systemctl --user` unit"
+  },
+  {
+   "id": "lic-sli-port",
+   "claim": "vcrmp_sli.c is a port of Glide GPL code, under the Glide licence",
+   "file": "voodoo-cleanroom/vcr-kmd/miniport/vcrmp_sli.c",
+   "line": 4,
+   "quote": "A port of 3dfx's own sequence from the Glide GPL source,",
+   "also": [
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/miniport/vcrmp_sli.c",
+     "line": 16,
+     "quote": "Licence: 3DFX GLIDE Source Code General Public License, like our Glide fork."
+    },
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/miniport/vcrmp_sli.c",
+     "line": 7,
+     "quote": "(+ h3cinit.c h3InitResetAll,"
+    },
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/miniport/vcrmp_sli.c",
+     "line": 12,
+     "quote": "plus the 3D sliCtrl value of glide3/src/gsst.c _grEnableSliCtrl /"
+    }
+   ]
+  },
+  {
+   "id": "lic-sli-h",
+   "claim": "vcr_sli.h declares the same licence",
+   "file": "voodoo-cleanroom/vcr-kmd/include/vcr_sli.h",
+   "line": 24,
+   "quote": "Licence: the sequence is a port of 3DFX GLIDE Source Code General Public"
+  },
+  {
+   "id": "lic-sli-built",
+   "claim": "vcrmp_sli.c is built into vcrmp.sys",
+   "file": "voodoo-cleanroom/vcr-kmd/Makefile",
+   "line": 40,
+   "quote": "miniport/vcrmp_multi.c miniport/vcrmp_sli.c"
+  },
+  {
+   "id": "lic-h3hw",
+   "claim": "fxD3D's h3hw.h is extracted from Glide's h3 headers, under the Glide licence",
+   "file": "scripts/3dfx/driver/nt/hw/h3hw.h",
+   "line": 5,
+   "quote": "EXTRACTED (not vendored verbatim) from the open 3dfx-GPL Glide3 h3 tree at",
+   "also": [
+    {
+     "file": "scripts/3dfx/driver/nt/hw/h3hw.h",
+     "line": 19,
+     "quote": "License: 3dfx GLIDE GENERAL PUBLIC LICENSE (our license base, FORKS.md)."
+    }
+   ]
+  },
+  {
+   "id": "lic-h3hw-built",
+   "claim": "h3hw.h reaches fxd3ddd.dll through gbk/gbk.h",
+   "file": "scripts/3dfx/driver/nt/gbk/gbk.h",
+   "line": 27,
+   "quote": "#include \"../hw/h3hw.h\"",
+   "also": [
+    {
+     "file": "scripts/3dfx/driver/nt/SOURCES",
+     "line": 8,
+     "quote": "TARGETNAME=fxd3ddd"
+    },
+    {
+     "file": "scripts/3dfx/driver/nt/SOURCES",
+     "line": 26,
+     "quote": "gbkernel.c"
+    }
+   ]
+  },
+  {
+   "id": "m-dos-findings",
+   "claim": "the DOS-lane findings of August 2026",
+   "file": "docs/findings-dos-lane-2026-08-13.md",
+   "line": 18,
+   "quote": "Every finding below is DOS lane: the game manager, its batch files, MS-DOS mode"
+  },
+  {
+   "id": "m-bnn-spec",
+   "claim": "the BNN spec: the Python reference, the C engine and the 3dfx GPU backend bit-identical",
+   "file": "tools/rim/bnn/BNN-SPEC.md",
+   "line": 4,
+   "quote": "The Python reference (`eval_bnn_ref.py`), the C engine, and the 3dfx GPU",
+   "also": [
+    {
+     "file": "tools/rim/bnn/BNN-SPEC.md",
+     "line": 5,
+     "quote": "backend must all produce **bit-identical** hidden activations, output scores,"
+    }
+   ]
+  },
+  {
+   "id": "m-tabular",
+   "claim": "the tabular datasets and sklearn references the GBDT / RF / SVM trainer is compared against",
+   "file": "tools/rim/tabular/README.md",
+   "line": 4,
+   "quote": "the C GBDT / random-forest / SVM trainer is compared against. Everything is"
+  },
+  {
+   "id": "m-rainbowsix",
+   "claim": "Rainbow Six: an official GOG build, and the fleet files added",
+   "file": "provisioning/rainbowsix/README.md",
+   "line": 9,
+   "quote": "**An official GOG.com build**, not a retail-CD install and not a rip. Proven",
+   "also": [
+    {
+     "file": "provisioning/rainbowsix/README.md",
+     "line": 4,
+     "quote": "These are the four fleet files added on top of the vendor build; the tree"
+    }
+   ]
+  },
+  {
+   "id": "m-ddk-not-here",
+   "claim": "the DDK itself is not in the repository",
+   "file": "provisioning/ddk/README.md",
+   "line": 19,
+   "quote": "The Microsoft DDK is not redistributed in this repo (it's Microsoft's), so —"
+  },
+  {
+   "id": "m-bios-not-committed",
+   "claim": "the recovery image is not committed",
+   "file": "provisioning/bios-recovery/.gitignore",
+   "line": 2,
+   "quote": "recovery.img"
   }
  ]
 }

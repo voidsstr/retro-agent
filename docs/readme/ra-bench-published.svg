@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1000" height="784" viewBox="0 0 1000 784" role="img" aria-labelledby="ra-bench-published-title" aria-describedby="ra-bench-published-desc">
 <title id="ra-bench-published-title">Quake III Arena beside the published numbers</title>
-<desc id="ra-bench-published-desc">1024x768, four chips, no AA: ours and AmigaMerlin on .124, the rest on other PCs Data - 1024x768x32 · no AA All ours · .124 · Athlon XP 2400+ at 2004 MHz: All ours 121.8 fps; 1024x768x32 · no AA AmigaMerlin 3.1-R11 · the same box: AmigaMerlin, the same box 101.1 fps; 1024x768x32 · no AA x86-secret · Athlon XP 2800+ Barton at 2142 MHz: Published, another PC 130.3 fps; 1024x768x32 · no AA Resource Group · AMD Athlon XP 1600+: Published, another PC 144.0 fps; 1024x768x32 · no AA The Dodge Garage · Athlon XP Barton 3000+: Published, another PC 160.0 fps; 1024x768x16 · no AA All ours · .124 · Athlon XP 2400+ at 2004 MHz: All ours 153.5 fps; 1024x768x16 · no AA AmigaMerlin 3.1-R11 · the same box: AmigaMerlin, the same box 120.4 fps; 1024x768x16 · no AA Sudhian · Athlon XP 2600+: Published, another PC 192.0 fps; 1024x768, colour depth not stated · no AA FiringSquad, Comdex '00 · Pentium III 800E: Published, another PC 90.0 fps. The first two bars of each group were measured on .124 (Athlon XP 2400+ at 2004 MHz); every other bar is a published run on another PC, labelled with its CPU. They differ in CPU, driver and demo, so they are context, not a ranking.</desc>
+<desc id="ra-bench-published-desc">1024x768, four chips, no AA: ours and AmigaMerlin on .124, the rest on other PCs Data - 1024×768×32 · no AA All ours · .124 · Athlon XP 2400+ at 2004 MHz: All ours 121.8 fps; 1024×768×32 · no AA AmigaMerlin 3.1-R11 · the same box: AmigaMerlin, the same box 101.1 fps; 1024×768×32 · no AA x86-secret · Athlon XP 2800+ Barton at 2142 MHz: Published, another PC 130.3 fps; 1024×768×32 · no AA Resource Group · AMD Athlon XP 1600+: Published, another PC 144.0 fps; 1024×768×32 · no AA The Dodge Garage · Athlon XP Barton 3000+: Published, another PC 160.0 fps; 1024×768×16 · no AA All ours · .124 · Athlon XP 2400+ at 2004 MHz: All ours 153.5 fps; 1024×768×16 · no AA AmigaMerlin 3.1-R11 · the same box: AmigaMerlin, the same box 120.4 fps; 1024×768×16 · no AA Sudhian · Athlon XP 2600+: Published, another PC 192.0 fps; 1024×768, colour depth not stated · no AA FiringSquad, Comdex '00 · Pentium III 800E: Published, another PC 90.0 fps. The first two bars of each group were measured on .124 (Athlon XP 2400+ at 2004 MHz); every other bar is a published run on another PC, labelled with its CPU. They differ in CPU, driver and demo, so they are context, not a ranking.</desc>
 <defs>
 <linearGradient id="ra-bench-published-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#12161b"/><stop offset="1" stop-color="#0c0f13"/></linearGradient>
 </defs>
@@ -54,14 +54,14 @@
 <path d="M432,536H821.22A4,4 0 0 1 825.22,540V550A4,4 0 0 1 821.22,554H432Z" fill="#e24d8b"/>
 <text x="416" y="637.73" font-size="13.5" fill="#a9b3be" text-anchor="end">FiringSquad, Comdex '00 · Pentium III 800E</text>
 <path d="M432,624H612.32A4,4 0 0 1 616.32,628V638A4,4 0 0 1 612.32,642H432Z" fill="#e24d8b"/>
-<rect x="49" y="232.6" width="160.56" height="13.2" rx="3" fill="#151a20"/>
-<text x="52" y="242.2" font-size="12" font-weight="700" fill="#8c97a4" letter-spacing="1.2">1024X768X32 · NO AA</text>
+<rect x="49" y="232.6" width="158.4" height="13.2" rx="3" fill="#151a20"/>
+<text x="52" y="242.2" font-size="12" font-weight="700" fill="#8c97a4" letter-spacing="1.2">1024×768×32 · NO AA</text>
 <path d="M52,424H948" stroke="#252c35" stroke-width="1" fill="none"/>
-<rect x="49" y="448.6" width="160.56" height="13.2" rx="3" fill="#151a20"/>
-<text x="52" y="458.2" font-size="12" font-weight="700" fill="#8c97a4" letter-spacing="1.2">1024X768X16 · NO AA</text>
+<rect x="49" y="448.6" width="158.4" height="13.2" rx="3" fill="#151a20"/>
+<text x="52" y="458.2" font-size="12" font-weight="700" fill="#8c97a4" letter-spacing="1.2">1024×768×16 · NO AA</text>
 <path d="M52,576H948" stroke="#252c35" stroke-width="1" fill="none"/>
-<rect x="49" y="600.6" width="368.64" height="13.2" rx="3" fill="#151a20"/>
-<text x="52" y="610.2" font-size="12" font-weight="700" fill="#8c97a4" letter-spacing="1.2">1024X768, COLOUR DEPTH NOT STATED · NO AA</text>
+<rect x="49" y="600.6" width="367.56" height="13.2" rx="3" fill="#151a20"/>
+<text x="52" y="610.2" font-size="12" font-weight="700" fill="#8c97a4" letter-spacing="1.2">1024×768, COLOUR DEPTH NOT STATED · NO AA</text>
 <rect x="684.45" y="259.38" width="62.5" height="13.75" rx="3" fill="#151a20"/>
 <text x="687.45" y="269.38" font-size="12.5" font-weight="600" fill="#eef1f4">121.8 fps</text>
 <rect x="642.05" y="291.38" width="62.5" height="13.75" rx="3" fill="#151a20"/>

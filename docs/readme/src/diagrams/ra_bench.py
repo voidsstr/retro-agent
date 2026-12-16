@@ -252,6 +252,18 @@ def _fps(v):
     return '{:,.1f}'.format(v)
 
 
+def _times(s):
+    """640x480 -> 640×480 for a chart GROUP HEADER: the kit upper-cases those
+    (svgkit _group_headers), where 'x' would print as the letter X and 'MHz' as 'MHZ';
+    U+00D7 survives. Only an x between a digit and a digit, a space or the end changes,
+    so 'x86-secret' is left alone. Category labels and tables keep the plain x."""
+    return re.sub(r'(?<=\d)x(?=\d|\s|$)', '\u00d7', s)
+
+
+UT_HYBRID = ("Hybrid: Unreal Tournament through AmigaMerlin's Glide 2 wrapper, over our h5 "
+             'Glide and vcr-kmd (no OpenGL ICD)')
+
+
 def _heading(f, y, title=None, note=None):
     """A chart's heading and/or a one- or two-line note above it; returns where the chart starts.
 
@@ -283,6 +295,41 @@ def _box(fx):
 # ra-bench: the headline - four tiles, and the same box against AmigaMerlin
 # ---------------------------------------------------------------------------
 
+def _tiles(fx):
+    """(name, ours, AmigaMerlin's on the same box or None, unit, source rows) per headline tile."""
+    V, N, T = fx.value, fx.num, fx.text
+    return [
+        ('Quake II %s' % T('q2-1024x32', 'cell'), fx.series('q2-1024x32', 'none', 'all-ours'),
+         fx.series('am-q2', '1024x768', 'amigamerlin', 1), 'fps', ('q2-1024x32', 'am-q2')),
+        ('Quake III %s' % T('q3-1024x32', 'cell'), fx.series('q3-1024x32', 'none', 'all-ours'),
+         fx.series('am-q3', '1024x768', 'amigamerlin', 1), 'fps', ('q3-1024x32', 'am-q3')),
+        ('Stock %s, bump mapping on, %s' % (V('d3-version'), T('d3-r10-bump-640', 'cell')),
+         fx.series('d3-r10-bump-640', 'r10', 'all-ours'), None, 'fps', ('d3-r10-bump-640',)),
+        ('Glide fill on four chips', N('fill', 'ours'), N('fill', 'amigamerlin'),
+         T('fill', 'unit'), ('fill',)),
+    ]
+
+
+def _src_link(row):
+    """'[file](file), line N' - a markdown file has no line anchors on GitHub."""
+    f, line = row['file'], row['line']
+    if f.lower().endswith('.md'):
+        return '[`%s`](%s), line %d' % (f.split('/')[-1], f, line)
+    return '[`%s`, line %d](%s#L%d)' % (f.split('/')[-1], line, f, line)
+
+
+def ra_bench_tiles_table():
+    """The four headline tiles as text: a README image cannot be searched or copied."""
+    fx = Facts('ra-bench')
+    box = fx.value('box-name')
+    body = []
+    for name, ours, theirs, unit, rids in _tiles(fx):
+        body.append([name, '%s %s' % (_fps(ours), unit),
+                     '%s %s' % (_fps(theirs), unit) if theirs else '—',
+                     '; '.join(_src_link(fx.rows[r]) for r in rids)])
+    return md_table(['Tile', 'All ours on %s' % box, 'AmigaMerlin %s, the same box'
+                     % fx.value('am-version'), 'Source'], body, ['l', 'r', 'r', 'l'])
+
 def ra_bench():
     fx = Facts('ra-bench')
     V, N, T = fx.value, fx.num, fx.text
@@ -297,18 +344,8 @@ def ra_bench():
 
     # ---- the four headline tiles: all ours, AmigaMerlin's number on the same box beside it
     cols = f.columns(4)
-    tiles = [
-        (_fps(fx.series('q2-1024x32', 'none', 'all-ours')), 'fps',
-         'Quake II %s · %s %s' % (T('q2-1024x32', 'cell'), am,
-                                   _fps(fx.series('am-q2', '1024x768', 'amigamerlin', 1)))),
-        (_fps(fx.series('q3-1024x32', 'none', 'all-ours')), 'fps',
-         'Quake III %s · %s %s' % (T('q3-1024x32', 'cell'), am,
-                                    _fps(fx.series('am-q3', '1024x768', 'amigamerlin', 1)))),
-        (_fps(fx.series('d3-r10-bump-640', 'r10', 'all-ours')), 'fps',
-         'Stock %s, bump mapping on, %s' % (V('d3-version'), T('d3-r10-bump-640', 'cell'))),
-        (_fps(N('fill', 'ours')), T('fill', 'unit'),
-         'Glide fill on four chips · %s %s' % (am, _fps(N('fill', 'amigamerlin')))),
-    ]
+    tiles = [(_fps(ours), unit, '%s · %s %s' % (name, am, _fps(theirs)) if theirs else name)
+             for name, ours, theirs, unit, _ in _tiles(fx)]
     for (x, w), (value, unit, label) in zip(cols, tiles):
         f.stat(x, 108, value, label, w=w, h=104, unit=unit, role='all-ours')
 
@@ -323,7 +360,7 @@ def ra_bench():
     q2 = [('800x600', 'q2-800x32'), ('1024x768', 'q2-1024x32'), ('1280x960', 'q2-1280x32'),
           ('1600x1200', 'q2-1600x32')]
     ut = [('800x600', 'ut-800x16'), ('1024x768', 'ut-1024x16')]
-    cats, ours, theirs = [], [], []
+    cats, ours, hyb, theirs = [], [], [], []
     for group, items, am_row, am_i in (
             ('Quake III Arena · 32-bit colour', q3, 'am-q3', 1),
             ('Quake II · 32-bit colour', q2, 'am-q2', 1),
@@ -332,20 +369,28 @@ def ra_bench():
         for res, rid in items:
             _check_cell(fx, rid, res)
             cats.append((group, res))
-            ours.append(fx.series(rid, 'none', 'all-ours'))
+            mine = fx.rows[rid]['stack']        # UT's Glide 2 path is a hybrid: no ICD in it
+            ours.append(fx.series(rid, 'none', 'all-ours') if mine == 'all-ours' else None)
+            hyb.append(fx.series(rid, 'none', 'hybrid') if mine == 'hybrid' else None)
             theirs.append(fx.series(am_row, res, 'amigamerlin', am_i))
-    f.hbar(cats, {'all-ours': ours, 'amigamerlin': theirs}, y=y, unit='fps',
+    f.hbar(cats, {'all-ours': ours, 'amigamerlin': theirs, 'hybrid': hyb}, y=y, unit='fps',
            labels={'all-ours': 'All ours: our OpenGL ICD, h5 Glide and vcr-kmd kernel driver',
-                   'amigamerlin': 'AmigaMerlin %s' % V('am-version')},
+                   'amigamerlin': 'AmigaMerlin %s' % V('am-version'),
+                   'hybrid': UT_HYBRID},
            axis_title='frames per second, four chips, no anti-aliasing',
            category_title='Resolution', group_title='Game')
 
     f.source = fx.source_line()
-    f.note('Every number was measured on %s (%s at %s, a Voodoo 5 6000 with %s). Blue is our whole '
-           'stack - our OpenGL ICD, our h5 Glide and our vcr-kmd kernel driver - on four chips; '
-           'orange is AmigaMerlin %s\'s own ICD, Glide and kernel driver on the same box, measured '
-           'months earlier. Unreal Tournament runs Glide 2 through AmigaMerlin\'s %s wrapper in '
-           'both rows.' % (box, cpu, mhz, V('card-chips'), V('am-version'), V('ut-wrapper')))
+    f.note('Every number was measured on %s (%s at %s, a Voodoo 5 6000 with %s). All ours: our '
+           'OpenGL ICD, our h5 Glide and our vcr-kmd kernel driver, on four chips. AmigaMerlin %s: '
+           'its own ICD, Glide and kernel driver on the same box, measured months earlier. '
+           'Unreal Tournament\'s rows are a hybrid: its Glide 2 calls go through AmigaMerlin\'s '
+           '%s wrapper to our h5 Glide and vcr-kmd, with no OpenGL ICD in the path.'
+           % (box, cpu, mhz, V('card-chips'), V('am-version'), V('ut-wrapper')))
+    tiles = _tiles(fx)
+    f.note('The tiles: %s.' % '; '.join(
+        '%s %s %s%s' % (name, _fps(ours), unit, (', AmigaMerlin %s' % _fps(theirs)) if theirs else '')
+        for name, ours, theirs, unit, _ in tiles))
     fx.check_all_used()
     return f
 
@@ -420,7 +465,7 @@ def ra_bench_published():
                  'context, not a host-for-host comparison: CPU, driver and demo all differ (the '
                  'table with this figure names each). Ours: %s, vsync %s; AmigaMerlin: %s.'
                  % (V('dec-date'), V('vsync-off'), V('sep-date')))
-    cats = [(g, label) for g, label, _, _, _, _, _, _ in rows]
+    cats = [(_times(g), label) for g, label, _, _, _, _, _, _ in rows]
     series = {k: [v if s == k else None for _, _, s, v, _, _, _, _ in rows]
               for k in ('all-ours', 'amigamerlin', 'published')}
     fx.cite('pub-strict')
@@ -461,13 +506,14 @@ def ra_bench_aa():
     f = Figure(
         'ra-bench-aa',
         title='Anti-aliasing on four chips',
-        subtitle='2x, 4x and %s on %s, all ours, beside published runs of the same demo'
+        subtitle='2x, 4x and %s on %s, beside published runs of the same demo'
                  % (V('aa-levels'), box),
         source='')
     y = _heading(f, 108, None,
-                 'Ours: ICD %s on %s at %s, %s, vsync %s. A published run is another PC: its '
-                 'heading names the site and the CPU - context, not a host-for-host comparison.'
-                 % (V('dec-icd'), cpu, mhz, V('dec-date'), V('vsync-off')))
+                 'Ours: %s at %s, %s, vsync %s; Unreal Tournament reaches our Glide through '
+                 'AmigaMerlin\'s Glide 2 wrapper. A published run is another PC, its heading '
+                 'naming the site and the CPU: context, not a host-for-host comparison.'
+                 % (cpu, mhz, V('dec-date'), V('vsync-off')))
     levels = [('none', 'no AA'), ('2x', '2x'), ('4x', '4x'), ('8x', '8x')]
 
     def published(prefix, cell):
@@ -493,29 +539,35 @@ def ra_bench_aa():
         ('q2-1024x32', 'Quake II', None, 'aa-proof-q2'),
         ('ss2-1024x32', 'Serious Sam: The Second Encounter', None, 'aa-proof-ss2'),
     ]
-    cats, ours, pub = [], [], []
+    cats, ours, hyb, pub = [], [], [], []
     for rid, game, prefix, proof in groups:
         fx.cite(proof)
         cell = T(rid, 'cell')
+        shown = _times(cell)
         if prefix:
             pv, site, host = published(prefix, cell)
-            head = '%s · %s · vs %s, %s' % (game, cell, site, host)
+            head = '%s · %s · vs %s, %s' % (game, shown, site, host.split(' at ')[0])
         else:
-            pv, head = [None] * len(levels), '%s · %s' % (game, cell)
+            pv, head = [None] * len(levels), '%s · %s' % (game, shown)
+        mine = fx.rows[rid]['stack']            # UT's Glide 2 path is a hybrid: no ICD in it
         for (k, label), p in zip(levels, pv):
             cats.append((head, label))
-            ours.append(fx.series(rid, k, 'all-ours'))
+            ours.append(fx.series(rid, k, 'all-ours') if mine == 'all-ours' else None)
+            hyb.append(fx.series(rid, k, 'hybrid') if mine == 'hybrid' else None)
             pub.append(p)
-    f.hbar(cats, {'all-ours': ours, 'published': pub}, y=y, unit='fps',
-           labels={'all-ours': 'All ours on %s' % box,
+    f.hbar(cats, {'all-ours': ours, 'hybrid': hyb, 'published': pub}, y=y, unit='fps',
+           labels={'all-ours': 'All ours on %s: our ICD %s, h5 Glide and vcr-kmd'
+                               % (box, V('dec-icd')),
+                   'hybrid': UT_HYBRID,
                    'published': 'Published, the same demo on another PC'},
            axis_title='frames per second, four chips, vsync off',
            category_title='Anti-aliasing', group_title='Game and cell')
 
     f.source = fx.source_line()
     f.note('All ours means our OpenGL ICD, our h5 Glide and our vcr-kmd kernel driver on %s (%s '
-           'at %s); Unreal Tournament reaches our Glide through AmigaMerlin\'s Glide 2 wrapper '
-           '(%s). Each anti-aliasing level is the driver\'s own four-chip setting, set for one '
+           'at %s); Unreal Tournament\'s rows are a hybrid: it reaches our Glide through '
+           'AmigaMerlin\'s Glide 2 wrapper (%s), with no OpenGL ICD in the path. Each anti-aliasing '
+           'level is the driver\'s own four-chip setting, set for one '
            'clean boot; its cost against the no-AA cell is the evidence it reached the card. The '
            'published rows ran the same demo on other PCs, named with their CPUs: context, not a '
            'host-for-host comparison.' % (box, cpu, mhz, V('ut-wrapper')))
@@ -547,22 +599,22 @@ def ra_bench_kernel():
     for i, r in enumerate(res):
         if T('kmd-q2', 'c%d' % (i + 1)) != r:
             raise DataError('%s: kmd-q2 cell %d is not %s' % (DATA, i + 1, r))
-    f.dotplot(res,
-              {'all-ours': [fx.series('kmd-q2', r, 'all-ours', 0) for r in res],
-               'hybrid': [fx.series('kmd-q2', r, 'hybrid', 1) for r in res],
-               'amigamerlin': [fx.series('am-q2', r, 'amigamerlin', 0) for r in res]},
-              y=y, unit='fps', zero=False, domain=(25, 225),
-              labels={'all-ours': 'All ours: the ICD and Glide on vcr-kmd',
-                      'hybrid': 'Hybrid: the same ICD and Glide on %s' % V('hybrid-def'),
-                      'amigamerlin': 'AmigaMerlin %s, its own stack' % V('am-version')},
-              axis_title='frames per second (axis from 25); the right-hand label is the fastest',
-              category_title='Resolution')
+    f.hbar(res,
+           {'all-ours': [fx.series('kmd-q2', r, 'all-ours', 0) for r in res],
+            'hybrid': [fx.series('kmd-q2', r, 'hybrid', 1) for r in res],
+            'amigamerlin': [fx.series('am-q2', r, 'amigamerlin', 0) for r in res]},
+           y=y, unit='fps',
+           labels={'all-ours': 'All ours: the ICD and Glide on vcr-kmd',
+                   'hybrid': 'Hybrid: the same ICD and Glide on %s' % V('hybrid-def'),
+                   'amigamerlin': 'AmigaMerlin %s, its own stack' % V('am-version')},
+           axis_title='frames per second, Quake II single-pass, four chips',
+           category_title='Resolution')
 
     f.source = fx.source_line()
-    f.note('Quake II %s on %s, four chips. Blue: our ICD and our h5 Glide on our vcr-kmd kernel '
-           'driver. Green: the same ICD and Glide on %s. Orange: AmigaMerlin\'s own ICD, Glide '
-           'and kernel driver. Blue and green sit on top of each other at every resolution - our '
-           'ICD and Glide on vcr-kmd run %s.'
+    f.note('Quake II %s on %s, four chips: our ICD and our h5 Glide on our vcr-kmd kernel '
+           'driver (all ours), the same ICD and Glide on %s (hybrid), and AmigaMerlin\'s own ICD, '
+           'Glide and kernel driver. The all-ours and hybrid bars are the same length at every '
+           'resolution - our ICD and Glide on vcr-kmd run %s.'
            % (V('kmd-singlepass'), box, V('hybrid-def'), V('kmd-parity')))
     fx.check_all_used()
     return f
@@ -586,31 +638,46 @@ def ra_bench_doom3():
     old_icd = T('d3-v5exe', 'icd')
     y = _heading(f, 108, None,
                  'DOOM 3\'s timedemo demo1 on four chips. Ours: %s at %s, our whole stack, 32-bit, '
-                 'vsync off. '
+                 'Low spec, vsync off. '
                  'Before %s the stock exe did not start; ICD %s ran DOOM3_V5.exe, the %s (%s).'
                  % (cpu, mhz, icd, old_icd, T('d3-v5exe', 'patched'), T('d3-v5exe', 'nobump')))
     old = 'ICD %s · DOOM3_V5.exe, %s' % (old_icd, T('d3-v5exe', 'nobump'))
     new = 'ICD %s %s' % (icd, rev)
     site, host = T('d3-dgv', 'source'), T('d3-dgv', 'host')
     aa_icd = T('d3-aa4x-640', 'icd')
-    if T('d3-aa4x-1024', 'icd') != aa_icd:
-        raise DataError('%s: the two 4x AA DOOM 3 rows ran different builds' % DATA)
-    aa_group = '4x AA against none · ICD %s' % aa_icd
+    for rid in ('d3-aa4x-640-skip', 'd3-aa4x-1024'):
+        if T(rid, 'icd') != aa_icd:
+            raise DataError('%s: the 4x AA DOOM 3 rows ran different builds' % DATA)
+    # Only MATCHED pairs: both 640x480 arms ran the same setting with and without AA. At
+    # 1024x768 the 4x AA cell ran the default maps and the only no-AA cell beside it ran
+    # paletted maps (image_useNormalCompression 1), so that value is in the note, not a bar.
+    aa_group = _times('What 4x AA costs · ICD %s' % aa_icd)
     c640, c1024 = T('d3-r10-bump-640', 'cell'), T('d3-r10-bump-1024', 'cell')
-    if (T('d3-aa4x-640', 'cell'), T('d3-aa4x-1024', 'cell')) != (c640, c1024):
-        raise DataError('%s: the 4x AA DOOM 3 rows are not at %s and %s' % (DATA, c640, c1024))
-    g640, g1024 = '%s · no AA' % c640, '%s · no AA' % c1024
+    for rid in ('d3-aa4x-640', 'd3-aa4x-640-skip', 'd3-dgv'):
+        if T(rid, 'cell') != c640:
+            raise DataError('%s: row %s is not at %s' % (DATA, rid, c640))
+    if T('d3-aa4x-1024', 'cell') != c1024:
+        raise DataError('%s: row d3-aa4x-1024 is not at %s' % (DATA, c1024))
+    g640, g1024 = _times('%s · no AA' % c640), _times('%s · no AA' % c1024)
+    gpub = _times('%s · colour depth and AA %s' % (c640, T('d3-dgv', 'settings')))
+    arm, skip = T('d3-aa4x-640', 'arm'), T('d3-aa4x-640-skip', 'arm')
+    rnd = T('d3-aa4x-640', 'round')
+    if T('d3-aa4x-640-skip', 'round') != rnd:
+        raise DataError('%s: the two no-AA DOOM 3 cells come from different rounds' % DATA)
     rows = [                         # (category, stack, row, value key)
         ((g640, old), 'all-ours', 'd3-v5exe', c640),
         ((g640, '%s · the stock exe, bump mapping on' % new), 'all-ours', 'd3-r10-bump-640', 'r10'),
-        ((g640, '%s, %s · %s' % (site, V('d3-dgv-date'), host)), 'published', 'd3-dgv', c640),
+        ((gpub, '%s, %s · %s' % (site, V('d3-dgv-date'), host)), 'published', 'd3-dgv', c640),
         ((g1024, old), 'all-ours', 'd3-v5exe', c1024),
         ((g1024, '%s · the stock exe, bump mapping on' % new), 'all-ours', 'd3-r10-bump-1024',
          'r10'),
-        ((aa_group, '%s · default normal maps · no AA' % c640), 'all-ours', 'd3-aa4x-640', 'none'),
-        ((aa_group, '%s · default normal maps · 4x AA' % c640), 'all-ours', 'd3-aa4x-640', '4x'),
-        ((aa_group, '%s · bump pass on · no AA' % c1024), 'all-ours', 'd3-aa4x-1024', 'none'),
-        ((aa_group, '%s · bump pass on · 4x AA' % c1024), 'all-ours', 'd3-aa4x-1024', '4x'),
+        ((aa_group, '%s · %s · no AA, %s' % (c640, arm, rnd)), 'all-ours', 'd3-aa4x-640', 'none'),
+        ((aa_group, '%s · %s · 4x AA, its own boot' % (c640, arm)), 'all-ours', 'd3-aa4x-640',
+         '4x'),
+        ((aa_group, '%s · %s · no AA, %s' % (c640, skip, rnd)), 'all-ours', 'd3-aa4x-640-skip',
+         'none'),
+        ((aa_group, '%s · %s · 4x AA, its own boot' % (c640, skip)), 'all-ours',
+         'd3-aa4x-640-skip', '4x'),
     ]
     cats = [c for c, _, _, _ in rows]
     series = {k: [fx.series(rid, key, k) if s == k else None for _, s, rid, key in rows]
@@ -618,14 +685,21 @@ def ra_bench_doom3():
     f.hbar(cats, series, y=y, unit='fps',
            labels={'all-ours': 'All ours on %s' % box,
                    'published': 'Published: another PC, depth and settings not stated'},
-           axis_title='frames per second, timedemo demo1, Low spec',
+           axis_title='frames per second, timedemo demo1',
            category_title='Build and setting', group_title='Cell')
 
     f.source = fx.source_line()
-    f.note('DOOM 3 needs cube maps, DOT3 and two-sided stencil, which the VSA-100 does not have; '
-           'ICD %s emulates them, so the stock exe starts and draws its bump-mapping pass. The '
-           'published row is another PC whose run did not state its colour depth or settings: '
-           'context only.' % icd)
+    f.note('DOOM 3 will not start without cube maps and DOT3, and uses two-sided stencil when '
+           'the driver offers it; the VSA-100 has none of the three. ICD %s emulates all three, '
+           'so the stock exe starts and draws its bump-mapping pass. The published row is '
+           'another PC whose run did not state its colour depth or settings: context only.' % icd)
+    f.note('The 4x AA bars ran ICD %s in a round of their own (its own clean boot); their no-AA '
+           'partners are %s of the same build. %s still had the two DOT3 defects that r10 fixed, '
+           'so these bars show what AA costs, not the current frame rate. At %s, 4x AA with %s '
+           'ran %s fps; no no-AA run of that setting exists, so it shows the setting is '
+           'unplayable, not what AA costs.'
+           % (aa_icd, rnd, aa_icd.split()[-1], c1024, arm,
+              _fps(fx.series('d3-aa4x-1024', '4x', 'all-ours'))))
     fx.check_all_used()
     return f
 
@@ -634,4 +708,5 @@ FIGURES = [ra_bench, ra_bench_published, ra_bench_aa, ra_bench_kernel, ra_bench_
 # The ladder's twin carries the PC, driver and demo of every bar; the other charts' twins are
 # registered by build.py (ra-bench-table-1, ra-bench-aa-table-1, ra-bench-kernel-table-1,
 # ra-bench-doom3-table-1).
-MARKDOWN = {'ra-bench-published-table-1': ra_bench_published_table}
+MARKDOWN = {'ra-bench-published-table-1': ra_bench_published_table,
+            'ra-bench-tiles': ra_bench_tiles_table}
