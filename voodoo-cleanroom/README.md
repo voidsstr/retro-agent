@@ -630,7 +630,18 @@ mentioned is gitignored and absent). Rebuild it in `retro-3dfx`.
 cd voodoo-cleanroom
 ./build-stack.sh               # default work dir ./build, outputs in ./out
 ./build-stack.sh --debug       # glide3x lanes with GDBG debug logging (§11.4)
+./build-stack.sh --h5-only     # only out/glide3x_h5.dll + out/glide3x_h5_x86.dll (same H5ARGS), then stop
 ```
+
+`--h5-only` (2026-12-16) is for the asm-vs-C A/B on the V5 6000: both h5
+variants from one checkout, with their import libs and the SDK headers, and no
+h3/cvg/glide2x lane, no MesaFX build and no `retro3dfx-gl` clone. The asm
+variant assembles with `nasm`: `<workdir>/nasm-install/` when present, else the
+one on `PATH`, else 2.16.03 is downloaded and built there. Each link's image base comes from a
+hash of its OUTPUT PATH (`--enable-auto-image-base`), so two checkouts never
+give the same md5 for the same code: compare builds with
+`tools/glide_dll_check.py --same-code <ref>`, which relocates one onto the
+other's base first.
 
 ```mermaid
 flowchart TD
@@ -1698,6 +1709,7 @@ it. Details: [`CHANGELOG.md`](CHANGELOG.md).
 | 2026-12-15 | fork `b187da7` (branch `retro3dfx-pixstats` on `retro3dfx-stats`) | PIXSTATS: `FX_GLIDE_STATS` reads the VSA-100's pixel counters on every chip at the session's start and every counted swap (never reset: the reset is a FIFO packet, the read is immediate) and writes `pixels` - in, chroma/depth/alpha fails, out, `z_fail_ratio`, `depth_complexity`, `by_chip` - into the line and `steady` (§9.2), to measure how much fill a CPU-side hidden-geometry culler (ReinventFX's "HSR") could save on this card. Off: compiled out, every C object = `104fa84`'s byte for byte; compiled in, every function's calls outside the stats code = `104fa84`'s; exports/imports = the deployed `0fa2da0a`'s | diagnostic | — built (C variant, md5 `deb3a584`), **not yet run on silicon** | 🧩 |
 | 2026-12-15 | fork `be8c774` (branch `retro3dfx-hsr`) | HSR: opt-in CPU-side hidden-geometry culler (`FX_GLIDE_HSR`), a 32x32-tile grid of depth bounds; drops a primitive only when the chip's LESS/LEQUAL test would reject every fragment it could write; off = 104fa84 call for call | optimization | proven offline against a worst-case per-pixel chip model (`tests/native/test_h5_glide_hsr.c`); **not yet on silicon** | 🧩 |
 | 2026-12-15 | fork `4429ef6` (branch `retro3dfx-hsr`) | HSR review fix: `GHSR_JIT` 0.25 -> 1.0 - the sample tolerance claimed to cover a stale `aaCtrl` and did not (a killed 2x/4x/8x client leaves rows 10/11/12's per-chip vertex offsets, +2/16..+14/16 px, traced on `.124`; with 0.25 a visible pixel could be dropped); only the constant and the model's comments change. The price, offline (`tools/hsr_jit_cost.c`, irregular 1024x768 wall meshes): about a quarter to a third fewer of the hidden triangles dropped (160-px cells: level 2 12.7 -> 8.8 %, level 3 36.9 -> 28.4 %) | fix | `stale_aactrl_*` tests fail against `be8c774` and pass (0 of ~100K stale-row primitives, 136,990 recorded 1024x768 tiles checked at +-14/16 px); same imports/exports as `0fa2da0a`, 0 SSE2; **not yet on silicon** | 🧩 |
+| 2026-12-16 | fork `104fa84` (no change); `build-stack.sh --h5-only`; `tools/glide_dll_check.py` | The asm triangle-setup Glide rebuilt from the DEPLOYED commit (`glide3x_h5_x86.dll` `08255677`, 3DNow!/MMX/SSE by CPUID: `_trisetup_3DNow_*` on the Athlon XP) beside the C build (`fc681e11`), which is `.124`'s `0fa2da0a` but for the path-hashed image base, the link time and the checksum (relinked at its base: 9 bytes). Every import on XP SP3; nothing past SSE1 but `cpuid.c`'s CPUID-guarded SSE2 probe; the asm offsets equal `fxgasm.c` run on `.124`. Evidence and the A/B round: `vcr-kmd/evidence/perf_1216/asmglide/` | build | - built, **not yet on silicon** (the `c41b50d` asm build: +1.6 % Quake II / +0.5 % Quake III at 320x240 one chip, 2026-09-25) | 🧩 |
 
 ### 15.4 What was lost, and why
 
@@ -1830,6 +1842,7 @@ objects (339 broken reads still in the DLL).
 | H5 | `SLI_AA_REQUEST`'s return value is ignored and the log prints a constant `ExtEscape retVal=1` (`retVal` is initialised to `FXTRUE` and never assigned) | `minihwc.c` ~4797 | 2026-09-23 | A refused SLI/AA setup looks like success |
 | H6 | `monitorEnum` probes only escapes `0x3df3` and `0xfd3`, never the XP code `0x13df3` (h3 tries all three) | `minihwc.c` ~1199 | 2026-09-23 | A driver answering only the XP code shows no board |
 | H7 | `outputBpp != 32 \|\| outputBpp != 15` is always true, so `FX_GLIDE_BPP` is always reset to 0 | `gpci.c` ~1783 | 2026-09-23 | Forcing 32-bpp (or 15-bpp) output via `FX_GLIDE_BPP` never works; `FX_GLIDE_AA_SAMPLE` on 16-bit apps is unaffected |
+| H8 | **OPEN in the deployed `104fa84`** (the guard is on the local, unpushed branch `retro3dfx-tls64-guard`, `1ac2d04` over `0401004`). `initThreadStorage()` only REPORTS a failed `TlsAlloc` or an index >= 64 and carries on when the error callback returns, which our ICD's does (0.1.67). No index: `grGlideInit`'s `_grResetTriStats()` writes through a NULL GC (both builds). Index >= 64 in the asm build (`glide3x_h5_x86.dll`): `xdrawtri.asm`/`xdraw3.asm` read the GC at `[fs:18h]` + `tlsOffset`, past the TEB's 64 inline `TlsSlots`; the C build reads it with `TlsGetValue` and takes any index. Port the guard before the asm build becomes the system Glide (`vcr-kmd/evidence/perf_1216/asmglide/`) | `gthread.c` `initThreadStorage`, `diglide.c` `grGlideInit` | 2026-12-07 (review) | Latent: `.124` has handed out low indices (h3 measured 18) |
 
 ### 16.2 Glide h3 and glide2x
 

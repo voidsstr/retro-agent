@@ -1,0 +1,23 @@
+# exports of XP SP3 ddraw.dll 5.03.2600.5512 (xpsp.080413-0845) (22 names) - extracted from the I386 CAB (Files/OS/XPSP3-FLEET/I386/DDRAW.DL_, cabextract + pefile); used by voodoo-cleanroom/tools/glide_dll_check.py
+AcquireDDThreadLock
+CheckFullscreen
+CompleteCreateSysmemSurface
+D3DParseUnknownCommand
+DDGetAttachedSurfaceLcl
+DDInternalLock
+DDInternalUnlock
+DSoundHelp
+DirectDrawCreate
+DirectDrawCreateClipper
+DirectDrawCreateEx
+DirectDrawEnumerateA
+DirectDrawEnumerateExA
+DirectDrawEnumerateExW
+DirectDrawEnumerateW
+DllCanUnloadNow
+DllGetClassObject
+GetDDSurfaceLocal
+GetOLEThunkData
+GetSurfaceFromDC
+RegisterSpecialCase
+ReleaseDDThreadLock
