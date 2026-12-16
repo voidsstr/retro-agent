@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1012" viewBox="0 0 1000 1012" role="img" aria-labelledby="ra-tests-title" aria-describedby="ra-tests-desc">
+<title id="ra-tests-title">One command, six suites, a test for every fix</title>
+<desc id="ra-tests-desc">Everything runs on the dev host, not the retro hardware - and every verified fix gets a test bash tests/run_all.sh runs six sections in order on the dev host and exits non-zero on any failure: [1] pytest over tests/python - the client protocol, source assertions on the agent's C, C-vs-Python mirror tests and checks on built binaries, with every skip reason printed; [2] the native C true-source tests, which compile the real source (on fake Win32 stubs where needed) or a fork header's byte-identical pinned copy, where a missing compiler counts as a failure; [3] the sibling retro-3dfx repository's tests for the vintage H5/SGL lane, an honest skip without a checkout; [4] DOSGAME.EXE built with Open Watcom and run headless in DOSBox; [5] the login-screen dashboard under pytest, gjs and node; [6] the PXE, BINL and unattended-image scripts and the staged-library validator on the share. A failing section sets rc=1 and the run goes on; the last banner reads ALL SUITES PASSED or SOME SUITES FAILED. Every verified fix gets a test, so a regression fails on the dev host and not on the retro hardware: a native C or Python test pins the fix by asserting both the fixed value and the old buggy one, tests/README.md maps the fix to that test, and test_readme_lists_every_test.py fails on a test file with no row or a row naming a deleted test. Example: test_hwpublish.c asserts the whole MAC address 00-1A-2B-3C-4D-5E, that the old loop gave 00, and that the two differ.</desc>
+<defs>
+<linearGradient id="ra-tests-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#12161b"/><stop offset="1" stop-color="#0c0f13"/></linearGradient>
+<marker id="ra-tests-ah-8a95a2" markerWidth="10" markerHeight="8" refX="1" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0L10,4L0,8Z" fill="#8a95a2"/></marker>
+</defs>
+<rect x="0.5" y="0.5" width="999" height="1011" rx="18" fill="url(#ra-tests-bg)" stroke="#262c35" stroke-width="1"/>
+<g font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', Arimo, 'Nimbus Sans', sans-serif">
+<text x="32" y="50" font-size="26" font-weight="700" fill="#eef1f4">One command, six suites, a test for every fix</text>
+<text x="32" y="76" font-size="15" fill="#a9b3be">Everything runs on the dev host, not the retro hardware - and every verified fix gets a test</text>
+<rect x="32" y="88" width="44" height="3" fill="#e3262e"/>
+<rect x="32" y="148" width="936" height="496" rx="14" fill="#ffffff" fill-opacity="0.03" stroke="#3a434f" stroke-width="1.25" stroke-dasharray="6 4"/>
+<text x="48" y="172" font-size="12" font-weight="700" fill="#8c97a4" letter-spacing="1.2">ON THE DEV HOST · SIX SECTIONS, ONE EXIT CODE</text>
+<rect x="32" y="668" width="936" height="272" rx="14" fill="#ffffff" fill-opacity="0.03" stroke="#3a434f" stroke-width="1.25" stroke-dasharray="6 4"/>
+<text x="48" y="692" font-size="12" font-weight="700" fill="#8c97a4" letter-spacing="1.2">EVERY VERIFIED FIX GETS A TEST</text>
+<path d="M188,244L188,267" fill="none" stroke="#8a95a2" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#ra-tests-ah-8a95a2)"/>
+<path d="M328,332L351,332" fill="none" stroke="#8a95a2" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#ra-tests-ah-8a95a2)"/>
+<path d="M640,332L663,332" fill="none" stroke="#8a95a2" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#ra-tests-ah-8a95a2)"/>
+<path d="M328,484L351,484" fill="none" stroke="#8a95a2" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#ra-tests-ah-8a95a2)"/>
+<path d="M640,484L663,484" fill="none" stroke="#8a95a2" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#ra-tests-ah-8a95a2)"/>
+<path d="M812,388L812,400Q812,408 804,408L193.5,408Q188,408 188,413.5L188,419" fill="none" stroke="#8a95a2" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#ra-tests-ah-8a95a2)"/>
+<path d="M812,540L812,563" fill="none" stroke="#8a95a2" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#ra-tests-ah-8a95a2)"/>
+<path d="M328,754L351,754" fill="none" stroke="#8a95a2" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#ra-tests-ah-8a95a2)"/>
+<path d="M640,754L663,754" fill="none" stroke="#8a95a2" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#ra-tests-ah-8a95a2)"/>
+<path d="M812,800L812,823" fill="none" stroke="#8a95a2" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#ra-tests-ah-8a95a2)"/>
+<path d="M500,800L500,823" fill="none" stroke="#8a95a2" stroke-width="1.75" stroke-linejoin="round" stroke-dasharray="5 4" marker-end="url(#ra-tests-ah-8a95a2)"/>
+<rect x="48" y="188" width="904" height="56" rx="10" fill="#292f36" stroke="#8b96a3" stroke-opacity="0.75" stroke-width="1.5"/>
+<path d="M53,189.34A10,10 0 0 0 48,198V234A10,10 0 0 0 53,242.66Z" fill="#8b96a3"/>
+<text x="502.5" y="210.28" font-size="16" font-weight="600" fill="#eef1f4" text-anchor="middle">bash tests/run_all.sh</text>
+<text x="502.5" y="230.28" font-size="13.5" fill="#a9b3be" text-anchor="middle">every section in order, on the dev host; a failing one sets rc=1 and the run goes on</text>
+<rect x="48" y="276" width="280" height="112" rx="10" fill="#143221" stroke="#0aac23" stroke-opacity="0.75" stroke-width="1.5"/>
+<path d="M53,277.34A10,10 0 0 0 48,286V378A10,10 0 0 0 53,386.66Z" fill="#0aac23"/>
+<text x="68" y="299.27" font-size="16" font-weight="600" fill="#eef1f4">1 · Python · pytest</text>
+<text x="68" y="319.27" font-size="13.5" fill="#a9b3be">the client protocol, the agent's C</text>
+<text x="68" y="337.27" font-size="13.5" fill="#a9b3be">as source, C-vs-Python mirrors,</text>
+<text x="68" y="355.27" font-size="13.5" fill="#a9b3be">built .exe imports; every skip</text>
+<text x="68" y="373.27" font-size="13.5" fill="#a9b3be">reason printed</text>
+<rect x="360" y="276" width="280" height="112" rx="10" fill="#143221" stroke="#0aac23" stroke-opacity="0.75" stroke-width="1.5"/>
+<path d="M365,277.34A10,10 0 0 0 360,286V378A10,10 0 0 0 365,386.66Z" fill="#0aac23"/>
+<text x="380" y="299.27" font-size="16" font-weight="600" fill="#eef1f4">2 · Native C · true source</text>
+<text x="380" y="319.27" font-size="13.5" fill="#a9b3be">the real C compiled in, on fake</text>
+<text x="380" y="337.27" font-size="13.5" fill="#a9b3be">Win32 stubs where needed, or a</text>
+<text x="380" y="355.27" font-size="13.5" fill="#a9b3be">fork header's byte-identical pin;</text>
+<text x="380" y="373.27" font-size="13.5" fill="#a9b3be">no compiler is a fail, not a pass</text>
+<rect x="672" y="276" width="280" height="112" rx="10" fill="#342d1d" stroke="#d28e05" stroke-opacity="0.75" stroke-width="1.5"/>
+<path d="M677,277.34A10,10 0 0 0 672,286V378A10,10 0 0 0 677,386.66Z" fill="#d28e05"/>
+<text x="692" y="299.27" font-size="16" font-weight="600" fill="#eef1f4">3 · retro-3dfx · sibling</text>
+<text x="692" y="319.27" font-size="13.5" fill="#a9b3be">the vintage H5 / SGL lane's own</text>
+<text x="692" y="337.27" font-size="13.5" fill="#a9b3be">tests; an honest skip when no</text>
+<text x="692" y="355.27" font-size="13.5" fill="#a9b3be">retro-3dfx checkout is there</text>
+<text x="692" y="373.27" font-size="13.5" fill="#a9b3be"></text>
+<rect x="48" y="428" width="280" height="112" rx="10" fill="#143221" stroke="#0aac23" stroke-opacity="0.75" stroke-width="1.5"/>
+<path d="M53,429.34A10,10 0 0 0 48,438V530A10,10 0 0 0 53,538.66Z" fill="#0aac23"/>
+<text x="68" y="460.27" font-size="16" font-weight="600" fill="#eef1f4">4 · DOS lane</text>
+<text x="68" y="480.27" font-size="13.5" fill="#a9b3be">DOSGAME.EXE built with Open</text>
+<text x="68" y="498.27" font-size="13.5" fill="#a9b3be">Watcom and run headless in</text>
+<text x="68" y="516.27" font-size="13.5" fill="#a9b3be">DOSBox; skipped without them</text>
+<rect x="360" y="428" width="280" height="112" rx="10" fill="#143221" stroke="#0aac23" stroke-opacity="0.75" stroke-width="1.5"/>
+<path d="M365,429.34A10,10 0 0 0 360,438V530A10,10 0 0 0 365,538.66Z" fill="#0aac23"/>
+<text x="380" y="460.27" font-size="16" font-weight="600" fill="#eef1f4">5 · Dashboard</text>
+<text x="380" y="480.27" font-size="13.5" fill="#a9b3be">the login-screen dashboard:</text>
+<text x="380" y="498.27" font-size="13.5" fill="#a9b3be">collector under pytest, render</text>
+<text x="380" y="516.27" font-size="13.5" fill="#a9b3be">under gjs, panels under node</text>
+<rect x="672" y="428" width="280" height="112" rx="10" fill="#143221" stroke="#0aac23" stroke-opacity="0.75" stroke-width="1.5"/>
+<path d="M677,429.34A10,10 0 0 0 672,438V530A10,10 0 0 0 677,538.66Z" fill="#0aac23"/>
+<text x="692" y="460.27" font-size="16" font-weight="600" fill="#eef1f4">6 · PXE + staged library</text>
+<text x="692" y="480.27" font-size="13.5" fill="#a9b3be">PXE, BINL and unattended-image</text>
+<text x="692" y="498.27" font-size="13.5" fill="#a9b3be">scripts, then the library</text>
+<text x="692" y="516.27" font-size="13.5" fill="#a9b3be">validator on the share</text>
+<rect x="48" y="572" width="904" height="56" rx="10" fill="#292f36" stroke="#8b96a3" stroke-opacity="0.75" stroke-width="1.5"/>
+<path d="M53,573.34A10,10 0 0 0 48,582V618A10,10 0 0 0 53,626.66Z" fill="#8b96a3"/>
+<text x="502.5" y="594.27" font-size="16" font-weight="600" fill="#eef1f4" text-anchor="middle">One exit code</text>
+<text x="502.5" y="614.27" font-size="13.5" fill="#a9b3be" text-anchor="middle">&quot;ALL SUITES PASSED&quot; - or &quot;SOME SUITES FAILED (rc=1)&quot; and a non-zero exit</text>
+<rect x="48" y="708" width="280" height="92" rx="10" fill="#2b2c42" stroke="#9887ef" stroke-opacity="0.75" stroke-width="1.5"/>
+<path d="M53,709.34A10,10 0 0 0 48,718V790A10,10 0 0 0 53,798.66Z" fill="#9887ef"/>
+<text x="68" y="730.27" font-size="16" font-weight="600" fill="#eef1f4">1 · A fix is verified</text>
+<text x="68" y="750.27" font-size="13.5" fill="#a9b3be">on the retro hardware, where a</text>
+<text x="68" y="768.27" font-size="13.5" fill="#a9b3be">regression would cost a reboot,</text>
+<text x="68" y="786.27" font-size="13.5" fill="#a9b3be">a reflash or a wedged Voodoo</text>
+<rect x="360" y="708" width="280" height="92" rx="10" fill="#292f36" stroke="#8b96a3" stroke-opacity="0.75" stroke-width="1.5"/>
+<path d="M365,709.34A10,10 0 0 0 360,718V790A10,10 0 0 0 365,798.66Z" fill="#8b96a3"/>
+<text x="380" y="730.27" font-size="16" font-weight="600" fill="#eef1f4">2 · A test pins it</text>
+<text x="380" y="750.27" font-size="13.5" fill="#a9b3be">a native C or Python test asserts</text>
+<text x="380" y="768.27" font-size="13.5" fill="#a9b3be">the fixed value and the old-buggy</text>
+<text x="380" y="786.27" font-size="13.5" fill="#a9b3be">one, so a regression fails here</text>
+<rect x="672" y="708" width="280" height="92" rx="10" fill="#292f36" stroke="#8b96a3" stroke-opacity="0.75" stroke-width="1.5"/>
+<path d="M677,709.34A10,10 0 0 0 672,718V790A10,10 0 0 0 677,798.66Z" fill="#8b96a3"/>
+<text x="692" y="730.27" font-size="16" font-weight="600" fill="#eef1f4">3 · A README row</text>
+<text x="692" y="750.27" font-size="13.5" fill="#a9b3be">tests/README.md maps each fix</text>
+<text x="692" y="768.27" font-size="13.5" fill="#a9b3be">to its test: what broke, and</text>
+<text x="692" y="786.27" font-size="13.5" fill="#a9b3be">which test pins it</text>
+<rect x="48" y="832" width="592" height="92" rx="10" fill="#292f36" stroke="#8b96a3" stroke-opacity="0.75" stroke-width="1.5"/>
+<path d="M53,833.34A10,10 0 0 0 48,842V914A10,10 0 0 0 53,922.66Z" fill="#8b96a3"/>
+<text x="68" y="854.27" font-size="16" font-weight="600" fill="#eef1f4">Example · test_hwpublish.c asserts both</text>
+<text x="68" y="874.27" font-size="13.5" font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', Cousine, monospace" fill="#a9b3be">CHECK(strcmp(out, &quot;00-1A-2B-3C-4D-5E&quot;) == 0, ...);</text>
+<text x="68" y="892.27" font-size="13.5" font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', Cousine, monospace" fill="#a9b3be">CHECK(strcmp(buggy, &quot;00&quot;) == 0, ...);</text>
+<text x="68" y="910.27" font-size="13.5" font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', Cousine, monospace" fill="#a9b3be">CHECK(strcmp(out, buggy) != 0, ...);</text>
+<rect x="672" y="832" width="280" height="92" rx="10" fill="#292f36" stroke="#8b96a3" stroke-opacity="0.75" stroke-width="1.5"/>
+<path d="M677,833.34A10,10 0 0 0 672,842V914A10,10 0 0 0 677,922.66Z" fill="#8b96a3"/>
+<text x="692" y="854.27" font-size="16" font-weight="600" fill="#eef1f4">4 · The meta test</text>
+<text x="692" y="874.27" font-size="13.5" fill="#a9b3be">test_readme_lists_every_test.py</text>
+<text x="692" y="892.27" font-size="13.5" fill="#a9b3be">fails on a test with no row, or a</text>
+<text x="692" y="910.27" font-size="13.5" fill="#a9b3be">row naming a deleted test</text>
+<rect x="32.75" y="108.75" width="14.5" height="14.5" rx="4" fill="#124922" stroke="#0aac23" stroke-opacity="0.75" stroke-width="1.5"/>
+<text x="56" y="120.55" font-size="13" fill="#a9b3be">Agent and fleet</text>
+<rect x="168.2" y="108.75" width="14.5" height="14.5" rx="4" fill="#524018" stroke="#d28e05" stroke-opacity="0.75" stroke-width="1.5"/>
+<text x="191.45" y="120.55" font-size="13" fill="#a9b3be">Vendor / vintage</text>
+<rect x="310.87" y="108.75" width="14.5" height="14.5" rx="4" fill="#403e63" stroke="#9887ef" stroke-opacity="0.75" stroke-width="1.5"/>
+<text x="334.12" y="120.55" font-size="13" fill="#a9b3be">Hardware</text>
+<rect x="415.21" y="108.75" width="14.5" height="14.5" rx="4" fill="#3b424b" stroke="#8b96a3" stroke-opacity="0.75" stroke-width="1.5"/>
+<text x="438.46" y="120.55" font-size="13" fill="#a9b3be">Games, Windows, files</text>
+<text x="32" y="981" font-size="12" fill="#7a8592">Source: tests/run_all.sh, tests/pytest.ini, tests/README.md and the tests named here; every label cites a file, a line and a verbatim quote in</text>
+<text x="32" y="996" font-size="12" fill="#7a8592">docs/readme/src/data/ra-tests.json.</text>
+</g>
+</svg>

@@ -1,0 +1,222 @@
+{
+ "figure": "ra-dos",
+ "about": "The DOS lane: the catalog the host serves over HTTP, the DOS programs the agent stages on a Windows 9x box, and the real-DOS route for a title a DOS box cannot run. Every fact carries the file, line and verbatim quote it comes from.",
+ "rows": [
+  {
+   "id": "survey",
+   "figure": "ra-dos",
+   "claim": "survey_share.py reads every share zip's central directory",
+   "file": "scripts/dosgames/README.md",
+   "line": 16,
+   "quote": "Reads every share zip's central directory (no downloads), classifies install patterns"
+  },
+  {
+   "id": "survey_n",
+   "figure": "ra-dos",
+   "claim": "the survey covered 3,795 archives",
+   "file": "scripts/dosgames/README.md",
+   "line": 22,
+   "quote": "## Install patterns (from the 3,795-archive survey, 2026-07-28)"
+  },
+  {
+   "id": "catalog",
+   "figure": "ra-dos",
+   "claim": "gen_catalog.py writes GAMES.CAT",
+   "file": "scripts/dosgames/README.md",
+   "line": 17,
+   "quote": "Survey JSON → `GAMES.CAT` (`title\\|zip\\|kind\\|exe\\|size\\|tile`)"
+  },
+  {
+   "id": "tiles",
+   "figure": "ra-dos",
+   "claim": "gen_tiles.py renders 320x200x256 preview tiles in DOSBox-X",
+   "file": "scripts/dosgames/README.md",
+   "line": 20,
+   "quote": "Auto-renders games in DOSBox-X, saves 320x200x256 `.PRV` tiles"
+  },
+  {
+   "id": "http",
+   "figure": "ra-dos",
+   "claim": "the HTTP bridge on :8181 serves the catalog, the zips and the tiles",
+   "file": "scripts/dosgames/README.md",
+   "line": 18,
+   "quote": "HTTP bridge (default :8181): `/GAMES.CAT`, `/dos/<zip>` (from the SMB share), `/tiles/<prv>`"
+  },
+  {
+   "id": "longnames",
+   "figure": "ra-dos",
+   "claim": "DOS cannot carry the share's long names",
+   "file": "scripts/dosgames/README.md",
+   "line": 58,
+   "quote": "SMB drive-mode copy can't: 8.3 mangling)"
+  },
+  {
+   "id": "dosgame_what",
+   "figure": "ra-dos",
+   "claim": "DOSGAME scans the drive and searches the ~3,000-title catalog",
+   "file": "scripts/dosgames/README.md",
+   "line": 5,
+   "quote": "share's ~3,000-title DOS catalog with typeahead search, install games with"
+  },
+  {
+   "id": "dosgame_install",
+   "figure": "ra-dos",
+   "claim": "it installs with HTGET, UNZIP and the title's installer",
+   "file": "CLAUDE.md",
+   "line": 556,
+   "quote": "installs games with scripted steps over the LAN (mTCP `HTGET` → `UNZIP` →"
+  },
+  {
+   "id": "dosgame_13h",
+   "figure": "ra-dos",
+   "claim": "it shows VGA mode-13h preview tiles",
+   "file": "CLAUDE.md",
+   "line": 557,
+   "quote": "optional `INSTALL.EXE`), and shows VGA mode-13h gameplay preview tiles."
+  },
+  {
+   "id": "stage_what",
+   "figure": "ra-dos",
+   "claim": "the agent copies doschat\\ and dosgame\\ from the share",
+   "file": "CLAUDE.md",
+   "line": 568,
+   "quote": "that actually boot DOS 7.x — a startup thread copies `doschat\\` and `dosgame\\`"
+  },
+  {
+   "id": "stage_where",
+   "figure": "ra-dos",
+   "claim": "into C:\\DOSCHAT and C:\\DOSGAME",
+   "file": "CLAUDE.md",
+   "line": 569,
+   "quote": "from the share into `C:\\DOSCHAT` and `C:\\DOSGAME` (plus `C:\\DOSGAME.BAT`), so"
+  },
+  {
+   "id": "stage_9xme",
+   "figure": "ra-dos",
+   "claim": "staging runs on a Windows 9x/ME machine",
+   "file": "CLAUDE.md",
+   "line": 567,
+   "quote": "On a Windows 9x/ME machine — the ones"
+  },
+  {
+   "id": "stage_9x",
+   "figure": "ra-dos",
+   "claim": "on Windows 9x only; a no-op on the NT family",
+   "file": "CLAUDE.md",
+   "line": 570,
+   "quote": "It is a **no-op on the NT family**"
+  },
+  {
+   "id": "stage_tiles",
+   "figure": "ra-dos",
+   "claim": "the tile payload is opt-in",
+   "file": "CLAUDE.md",
+   "line": 574,
+   "quote": "opt-in** (`DosStageTiles`=1)"
+  },
+  {
+   "id": "stage_6mb",
+   "figure": "ra-dos",
+   "claim": "skipped below 6 MB of free RAM",
+   "file": "CLAUDE.md",
+   "line": 574,
+   "quote": "skipped entirely below 6MB free"
+  },
+  {
+   "id": "stage_file",
+   "figure": "ra-dos",
+   "claim": "the agent module",
+   "file": "CLAUDE.md",
+   "line": 567,
+   "quote": "`agent/src/dosstage.c`"
+  },
+  {
+   "id": "doschat_size",
+   "figure": "ra-dos",
+   "claim": "DOSCHAT is ~88 KB",
+   "file": "agent/doschat/README.md",
+   "line": 46,
+   "quote": "doschat.exe (~88 KB)"
+  },
+  {
+   "id": "doschat_proto",
+   "figure": "ra-dos",
+   "claim": "the same framed TCP protocol on 9898 and discovery on 9899",
+   "file": "agent/doschat/README.md",
+   "line": 7,
+   "quote": "the same framed-TCP protocol on port 9898 plus the UDP"
+  },
+  {
+   "id": "doschat_udp",
+   "figure": "ra-dos",
+   "claim": "and discovery on UDP 9899",
+   "file": "agent/doschat/README.md",
+   "line": 8,
+   "quote": "discovery broadcast on 9899"
+  },
+  {
+   "id": "doschat_claim",
+   "figure": "ra-dos",
+   "claim": "the daemon claims a DOS box like a Windows box",
+   "file": "agent/doschat/README.md",
+   "line": 9,
+   "quote": "a DOS box exactly like a Windows box."
+  },
+  {
+   "id": "rd_spec",
+   "figure": "ra-dos",
+   "claim": "stage_win9x_dos.py stages each title from the spec",
+   "file": "CLAUDE.md",
+   "line": 1457,
+   "quote": "**The Win9x DOS titles' spec is `scripts/dosgames/specs/win9x-dos.json`**"
+  },
+  {
+   "id": "rd_copy",
+   "figure": "ra-dos",
+   "claim": "a real-DOS title copies itself to C:\\GAMES\\<dir>",
+   "file": "scripts/dosgames/stage_win9x_dos.py",
+   "line": 151,
+   "quote": "this copies it to C:\\\\GAMES\\\\%s, arms the one-shot rundos line in"
+  },
+  {
+   "id": "rd_before",
+   "figure": "ra-dos",
+   "claim": "the game runs before Windows loads, and Windows starts again when it quits",
+   "file": "scripts/dosgames/stage_win9x_dos.py",
+   "line": 152,
+   "quote": "the game runs before Windows loads,"
+  },
+  {
+   "id": "rd_again",
+   "figure": "ra-dos",
+   "claim": "Windows starts again when it quits",
+   "file": "scripts/dosgames/stage_win9x_dos.py",
+   "line": 153,
+   "quote": "and Windows starts again when it quits."
+  },
+  {
+   "id": "rd_why",
+   "figure": "ra-dos",
+   "claim": "for a game that runs only in real MS-DOS",
+   "file": "scripts/dosgames/stage_win9x_dos.py",
+   "line": 149,
+   "quote": "a DOS game that runs ONLY in real MS-DOS."
+  },
+  {
+   "id": "rd_ems",
+   "figure": "ra-dos",
+   "claim": "EMS titles pick the boot menu's EMS entry for that one boot",
+   "file": "CLAUDE.md",
+   "line": 1431,
+   "quote": "EMS titles pick the boot menu's EMS entry for that one boot (`MENUDEF9.EXE`)."
+  },
+  {
+   "id": "rd_force",
+   "figure": "ra-dos",
+   "claim": "it restarts with FORCE",
+   "file": "CLAUDE.md",
+   "line": 1431,
+   "quote": "AUTOEXEC.BAT and restart with FORCE; the game runs before Windows loads."
+  }
+ ]
+}

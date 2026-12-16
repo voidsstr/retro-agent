@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="820" viewBox="0 0 1000 820" role="img" aria-labelledby="ra-chat-title" aria-describedby="ra-chat-desc">
+<title id="ra-chat-title">Retro Chat: from a retro PC to the brain and back</title>
+<desc id="ra-chat-desc">Through the box's own agent to the daemon and the brain - and the memory every chat shares On a retro PC, retro_chat.exe is the console client: it runs /help, /clear, /model, /status and /quit itself and sends /btw, /stop and /new to the brain, over three loopback connections to the agent’s chat bus - one prompt slot, a response log and a status sequence. DOSCHAT.EXE carries the same engine in a real-mode DOS exe, and the daemon claims a DOS box like any other. On the dev host, retro-chat-daemon claims every box over TCP 9898, writes each prompt to inbox/ before it takes the next, and sends each box’s answers back once and in order, merging answer chunks. retro-chat-brain moves a prompt from inbox/ to queued/ to processing/ and deletes it only when its answer is done; it answers with DeepSeek on SPARK by default and Claude as the fallback - Claude with the full toolset, a local model with the fleet tools only - and its fleet tools reach the boxes over TCP 9898. Every turn goes through spool/ to retro-knowledge, searched for every prompt (SQLite FTS5 and 384-dimension vectors, with a read-only keyword search when the service is down); the fleetbook of reusable fixes is searched before the brain diagnoses anything; and the deferred task queue runs commands for a box that was off when it next connects, expiring after 24 hours.</desc>
+<defs>
+<linearGradient id="ra-chat-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#12161b"/><stop offset="1" stop-color="#0c0f13"/></linearGradient>
+<marker id="ra-chat-ah-8a95a2" markerWidth="10" markerHeight="8" refX="1" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0L10,4L0,8Z" fill="#8a95a2"/></marker>
+<marker id="ra-chat-as-8a95a2" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0L0,4L10,8Z" fill="#8a95a2"/></marker>
+</defs>
+<rect x="0.5" y="0.5" width="999" height="819" rx="18" fill="url(#ra-chat-bg)" stroke="#262c35" stroke-width="1"/>
+<g font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', Arimo, 'Nimbus Sans', sans-serif">
+<text x="32" y="50" font-size="26" font-weight="700" fill="#eef1f4">Retro Chat: from a retro PC to the brain and back</text>
+<text x="32" y="76" font-size="15" fill="#a9b3be">Through the box's own agent to the daemon and the brain - and the memory every chat shares</text>
+<rect x="32" y="88" width="44" height="3" fill="#e3262e"/>
+<rect x="32" y="148" width="936" height="184" rx="14" fill="#ffffff" fill-opacity="0.03" stroke="#3a434f" stroke-width="1.25" stroke-dasharray="6 4"/>
+<text x="48" y="172" font-size="12" font-weight="700" fill="#8c97a4" letter-spacing="1.2">A RETRO PC</text>
+<rect x="32" y="372" width="936" height="168" rx="14" fill="#ffffff" fill-opacity="0.03" stroke="#3a434f" stroke-width="1.25" stroke-dasharray="6 4"/>
+<text x="48" y="396" font-size="12" font-weight="700" fill="#8c97a4" letter-spacing="1.2">THE DEV HOST · CHAT</text>
+<rect x="32" y="580" width="936" height="168" rx="14" fill="#ffffff" fill-opacity="0.03" stroke="#3a434f" stroke-width="1.25" stroke-dasharray="6 4"/>
+<text x="48" y="604" font-size="12" font-weight="700" fill="#8c97a4" letter-spacing="1.2">MEMORY AND QUEUES</text>
+<path d="M649,252L663,252" fill="none" stroke="#8a95a2" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#ra-chat-ah-8a95a2)" marker-start="url(#ra-chat-as-8a95a2)"/>
+<path d="M812,325L812,403" fill="none" stroke="#8a95a2" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#ra-chat-ah-8a95a2)" marker-start="url(#ra-chat-as-8a95a2)"/>
+<path d="M663,468L649,468" fill="none" stroke="#8a95a2" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#ra-chat-ah-8a95a2)" marker-start="url(#ra-chat-as-8a95a2)"/>
+<path d="M351,468L337,468" fill="none" stroke="#8a95a2" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#ra-chat-ah-8a95a2)" marker-start="url(#ra-chat-as-8a95a2)"/>
+<path d="M258,533L258,611" fill="none" stroke="#8a95a2" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#ra-chat-ah-8a95a2)" marker-start="url(#ra-chat-as-8a95a2)"/>
+<path d="M305.6,533L305.6,552Q305.6,560 313.6,560L492,560Q500,560 500,568L500,611" fill="none" stroke="#8a95a2" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#ra-chat-ah-8a95a2)" marker-start="url(#ra-chat-as-8a95a2)"/>
+<path d="M812,524L812,611" fill="none" stroke="#8a95a2" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#ra-chat-ah-8a95a2)"/>
+<rect x="48" y="188" width="280" height="128" rx="10" fill="#143221" stroke="#0aac23" stroke-opacity="0.75" stroke-width="1.5"/>
+<path d="M53,189.34A10,10 0 0 0 48,198V306A10,10 0 0 0 53,314.66Z" fill="#0aac23"/>
+<text x="68" y="210.28" font-size="16" font-weight="600" fill="#eef1f4">DOSCHAT.EXE</text>
+<text x="68" y="230.28" font-size="13.5" fill="#a9b3be">the same chat engine in one</text>
+<text x="68" y="248.28" font-size="13.5" fill="#a9b3be">real-mode DOS exe; the daemon</text>
+<text x="68" y="266.27" font-size="13.5" fill="#a9b3be">claims a DOS box like any other</text>
+<text x="68" y="284.27" font-size="13.5" fill="#a9b3be"></text>
+<text x="68" y="302.27" font-size="13.5" fill="#a9b3be"></text>
+<rect x="360" y="188" width="280" height="128" rx="10" fill="#372332" stroke="#e24d8b" stroke-opacity="0.75" stroke-width="1.5"/>
+<path d="M365,189.34A10,10 0 0 0 360,198V306A10,10 0 0 0 365,314.66Z" fill="#e24d8b"/>
+<text x="380" y="210.28" font-size="16" font-weight="600" fill="#eef1f4">retro_chat.exe</text>
+<text x="380" y="230.28" font-size="13.5" fill="#a9b3be">the console client, over three</text>
+<text x="380" y="248.28" font-size="13.5" fill="#a9b3be">loopback connections: /help,</text>
+<text x="380" y="266.27" font-size="13.5" fill="#a9b3be">/clear, /model, /status and /quit</text>
+<text x="380" y="284.27" font-size="13.5" fill="#a9b3be">run here; /btw, /stop and /new</text>
+<text x="380" y="302.27" font-size="13.5" fill="#a9b3be">go to the brain</text>
+<rect x="672" y="188" width="280" height="128" rx="10" fill="#143221" stroke="#0aac23" stroke-opacity="0.75" stroke-width="1.5"/>
+<path d="M677,189.34A10,10 0 0 0 672,198V306A10,10 0 0 0 677,314.66Z" fill="#0aac23"/>
+<text x="692" y="210.28" font-size="16" font-weight="600" fill="#eef1f4">The agent's chat bus</text>
+<text x="692" y="230.28" font-size="13.5" fill="#a9b3be">one prompt slot, a response log</text>
+<text x="692" y="248.28" font-size="13.5" fill="#a9b3be">and a status sequence</text>
+<text x="692" y="266.27" font-size="13.5" fill="#a9b3be">(agent/shared/chatcore.c)</text>
+<text x="692" y="284.27" font-size="13.5" fill="#a9b3be"></text>
+<text x="692" y="302.27" font-size="13.5" fill="#a9b3be"></text>
+<rect x="48" y="412" width="280" height="112" rx="10" fill="#372332" stroke="#e24d8b" stroke-opacity="0.75" stroke-width="1.5"/>
+<path d="M53,413.34A10,10 0 0 0 48,422V514A10,10 0 0 0 53,522.66Z" fill="#e24d8b"/>
+<text x="68" y="435.27" font-size="16" font-weight="600" fill="#eef1f4">retro-chat-brain</text>
+<text x="68" y="455.27" font-size="13.5" fill="#a9b3be">one Agent SDK session per box:</text>
+<text x="68" y="473.27" font-size="13.5" fill="#a9b3be">DeepSeek on SPARK by default,</text>
+<text x="68" y="491.27" font-size="13.5" fill="#a9b3be">Claude the fallback; the fleet</text>
+<text x="68" y="509.27" font-size="13.5" fill="#a9b3be">tools reach the boxes over 9898</text>
+<rect x="360" y="412" width="280" height="112" rx="10" fill="#292f36" stroke="#8b96a3" stroke-opacity="0.75" stroke-width="1.5"/>
+<path d="M365,413.34A10,10 0 0 0 360,422V514A10,10 0 0 0 365,522.66Z" fill="#8b96a3"/>
+<text x="380" y="435.27" font-size="16" font-weight="600" fill="#eef1f4">inbox/ and outbox/</text>
+<text x="380" y="455.27" font-size="13.5" fill="#a9b3be">inbox/ -&gt; queued/ -&gt; processing/;</text>
+<text x="380" y="473.27" font-size="13.5" fill="#a9b3be">a prompt is deleted only when</text>
+<text x="380" y="491.27" font-size="13.5" fill="#a9b3be">its answer is done; the answer</text>
+<text x="380" y="509.27" font-size="13.5" fill="#a9b3be">and live status come back</text>
+<rect x="672" y="412" width="280" height="112" rx="10" fill="#372332" stroke="#e24d8b" stroke-opacity="0.75" stroke-width="1.5"/>
+<path d="M677,413.34A10,10 0 0 0 672,422V514A10,10 0 0 0 677,522.66Z" fill="#e24d8b"/>
+<text x="692" y="435.27" font-size="16" font-weight="600" fill="#eef1f4">retro-chat-daemon</text>
+<text x="692" y="455.27" font-size="13.5" fill="#a9b3be">claims every box; each prompt</text>
+<text x="692" y="473.27" font-size="13.5" fill="#a9b3be">is on disk before the next is</text>
+<text x="692" y="491.27" font-size="13.5" fill="#a9b3be">taken; one sender per box, so</text>
+<text x="692" y="509.27" font-size="13.5" fill="#a9b3be">answers arrive once, in order</text>
+<rect x="48" y="620" width="280" height="112" rx="10" fill="#372332" stroke="#e24d8b" stroke-opacity="0.75" stroke-width="1.5"/>
+<path d="M53,621.34A10,10 0 0 0 48,630V722A10,10 0 0 0 53,730.66Z" fill="#e24d8b"/>
+<text x="68" y="643.27" font-size="16" font-weight="600" fill="#eef1f4">retro-knowledge</text>
+<text x="68" y="663.27" font-size="13.5" fill="#a9b3be">every turn, through spool/;</text>
+<text x="68" y="681.27" font-size="13.5" fill="#a9b3be">searched for every prompt</text>
+<text x="68" y="699.27" font-size="13.5" fill="#a9b3be">(SQLite FTS5 + 384-d vectors);</text>
+<text x="68" y="717.27" font-size="13.5" fill="#a9b3be">a keyword fallback if it is down</text>
+<rect x="360" y="620" width="280" height="112" rx="10" fill="#372332" stroke="#e24d8b" stroke-opacity="0.75" stroke-width="1.5"/>
+<path d="M365,621.34A10,10 0 0 0 360,630V722A10,10 0 0 0 365,730.66Z" fill="#e24d8b"/>
+<text x="380" y="643.27" font-size="16" font-weight="600" fill="#eef1f4">Fleetbook</text>
+<text x="380" y="663.27" font-size="13.5" fill="#a9b3be">reusable fixes and a change</text>
+<text x="380" y="681.27" font-size="13.5" fill="#a9b3be">log per machine, searched</text>
+<text x="380" y="699.27" font-size="13.5" fill="#a9b3be">before diagnosing</text>
+<text x="380" y="717.27" font-size="13.5" fill="#a9b3be"></text>
+<rect x="672" y="620" width="280" height="112" rx="10" fill="#143221" stroke="#0aac23" stroke-opacity="0.75" stroke-width="1.5"/>
+<path d="M677,621.34A10,10 0 0 0 672,630V722A10,10 0 0 0 677,730.66Z" fill="#0aac23"/>
+<text x="692" y="643.27" font-size="16" font-weight="600" fill="#eef1f4">Deferred task queue</text>
+<text x="692" y="663.27" font-size="13.5" fill="#a9b3be">commands for a box that is off,</text>
+<text x="692" y="681.27" font-size="13.5" fill="#a9b3be">run when it next connects;</text>
+<text x="692" y="699.27" font-size="13.5" fill="#a9b3be">expired after 24 h</text>
+<text x="692" y="717.27" font-size="13.5" fill="#a9b3be"></text>
+<rect x="32.75" y="108.75" width="14.5" height="14.5" rx="4" fill="#572b43" stroke="#e24d8b" stroke-opacity="0.75" stroke-width="1.5"/>
+<text x="56" y="120.55" font-size="13" fill="#a9b3be">Chat and the brain</text>
+<rect x="187.7" y="108.75" width="14.5" height="14.5" rx="4" fill="#124922" stroke="#0aac23" stroke-opacity="0.75" stroke-width="1.5"/>
+<text x="210.95" y="120.55" font-size="13" fill="#a9b3be">Agent and fleet</text>
+<rect x="323.15" y="108.75" width="14.5" height="14.5" rx="4" fill="#3b424b" stroke="#8b96a3" stroke-opacity="0.75" stroke-width="1.5"/>
+<text x="346.4" y="120.55" font-size="13" fill="#a9b3be">Files on the host</text>
+<rect x="773.5" y="341" width="77" height="22" rx="8" fill="#0f1216" stroke="#2a313b" stroke-width="1"/>
+<text x="812" y="356.38" font-size="12.5" fill="#a9b3be" text-anchor="middle">TCP 9898</text>
+<rect x="759.5" y="549" width="105" height="22" rx="8" fill="#0f1216" stroke="#2a313b" stroke-width="1"/>
+<text x="812" y="564.38" font-size="12.5" fill="#a9b3be" text-anchor="middle">on (re)connect</text>
+<text x="32" y="789" font-size="12" fill="#7a8592">Sources: scripts/README-chat-brain.md, scripts/README-knowledge.md, agent/shared/chatcore.h, agent/doschat/README.md and</text>
+<text x="32" y="804" font-size="12" fill="#7a8592">CLAUDE.md; a file, line and quote per label in docs/readme/src/data/ra-chat.json.</text>
+</g>
+</svg>

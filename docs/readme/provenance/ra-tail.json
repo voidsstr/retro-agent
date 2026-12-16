@@ -1,0 +1,2400 @@
+{
+ "about": "Provenance of every number and checkable claim in README.md's sections Testing, Building and contributing, Repository map, and Licence and trademarks and in docs/building-and-releasing.md (rows br-*), written for it: the file, the line the quote is on, and the verbatim quote. retro-agent rows are checked at HEAD of this repository (worktree-readme2, d5ac7293); 'retro-3dfx/' rows at that repository's origin/master (d1481cc, 2026-12-16), resolved as the sibling checkout. The two figures carry their own provenance in docs/readme/src/data/ra-tests.json; links are checked separately. Two rows cite docs/fleet-ai.md and docs/agent-reference.md, pages moved out of the README in the same change (their text is the old README's, carried over). Check: build.verify_quote(row) for every row, with the parent directory holding retro-3dfx.",
+ "rows": [
+  {
+   "id": "regression-cost",
+   "claim": "a regression on the retro hardware means a reboot, a reflash or a wedged Voodoo",
+   "file": "tests/README.md",
+   "line": 5,
+   "quote": "a regression means a reboot, a reflash, or a wedged Voodoo"
+  },
+  {
+   "id": "one-command",
+   "claim": "one command runs the suite",
+   "file": "tests/run_all.sh",
+   "line": 6,
+   "quote": "# Usage: bash tests/run_all.sh"
+  },
+  {
+   "id": "one-exit-code",
+   "claim": "one exit code, non-zero on any failure",
+   "file": "tests/run_all.sh",
+   "line": 4,
+   "quote": "Exit non-zero on any failure."
+  },
+  {
+   "id": "sec1",
+   "claim": "section 1: Python under pytest",
+   "file": "tests/run_all.sh",
+   "line": 17,
+   "quote": "### [1] Python client protocol/discovery tests ###"
+  },
+  {
+   "id": "sec2",
+   "claim": "section 2: native C, true source",
+   "file": "tests/run_all.sh",
+   "line": 24,
+   "quote": "### [2] Native C agent-logic tests (true-source) ###"
+  },
+  {
+   "id": "sec3",
+   "claim": "section 3: the retro-3dfx native tests",
+   "file": "tests/run_all.sh",
+   "line": 74,
+   "quote": "### [3] Native C driver-logic tests (retro-3dfx/tests) ###"
+  },
+  {
+   "id": "sec4",
+   "claim": "section 4: the DOS game manager tests in DOSBox",
+   "file": "tests/run_all.sh",
+   "line": 100,
+   "quote": "### [4] DOS game manager tests (DOSBox) ###"
+  },
+  {
+   "id": "sec5",
+   "claim": "section 5: the login-screen dashboard",
+   "file": "tests/run_all.sh",
+   "line": 110,
+   "quote": "### [5] Login-screen dashboard (collector + render) ###"
+  },
+  {
+   "id": "sec6",
+   "claim": "section 6: PXE / unattended-image invariants",
+   "file": "tests/run_all.sh",
+   "line": 141,
+   "quote": "### [6] PXE / unattended-image invariants ###"
+  },
+  {
+   "id": "rc-carries-on",
+   "claim": "a failing section sets the exit code and the run carries on",
+   "file": "tests/run_all.sh",
+   "line": 19,
+   "quote": "( cd \"$HERE\" && pytest ) || rc=1"
+  },
+  {
+   "id": "last-line",
+   "claim": "the last line reads ALL SUITES PASSED or SOME SUITES FAILED",
+   "file": "tests/run_all.sh",
+   "line": 149,
+   "quote": "[ $rc -eq 0 ] && echo \" ALL SUITES PASSED\" || echo \" SOME SUITES FAILED (rc=$rc)\""
+  },
+  {
+   "id": "pytest-k",
+   "claim": "pytest runs from tests/ over tests/python",
+   "file": "tests/pytest.ini",
+   "line": 2,
+   "quote": "testpaths = python"
+  },
+  {
+   "id": "pytest-rfes",
+   "claim": "pytest prints the reason for every skip (-rfEs)",
+   "file": "tests/pytest.ini",
+   "line": 4,
+   "quote": "addopts = -q -rfEs"
+  },
+  {
+   "id": "pytest-rfes-why",
+   "claim": "-rfEs prints every SKIPPED reason",
+   "file": "tests/README.md",
+   "line": 25,
+   "quote": "-q -rfEs: every SKIPPED reason prints"
+  },
+  {
+   "id": "s1-protocol",
+   "claim": "section 1 covers the client protocol",
+   "file": "tests/README.md",
+   "line": 28,
+   "quote": "test_protocol.py      length-prefixed frame codec (client/retro_protocol.py)"
+  },
+  {
+   "id": "s1-discovery",
+   "claim": "section 1 covers LAN discovery",
+   "file": "tests/README.md",
+   "line": 29,
+   "quote": "test_discovery.py     discovery packet parser (client/retro_discovery.py)"
+  },
+  {
+   "id": "s1-agent-source",
+   "claim": "section 1 asserts on the agent's C source (where in the startup thread)",
+   "file": "tests/python/test_gameres_startup.py",
+   "line": 27,
+   "quote": "What a unit test cannot see is WHERE in the startup thread this happens"
+  },
+  {
+   "id": "s1-mirror",
+   "claim": "section 1 holds the C-against-Python mirrors",
+   "file": "tests/python/test_gamegate_mirror.py",
+   "line": 16,
+   "quote": "It COMPILES the C header into a small driver that dumps its answers, and compares them against the Python ones"
+  },
+  {
+   "id": "s1-brain",
+   "claim": "section 1 covers the chat brain",
+   "file": "tests/python/test_brain_backends.py",
+   "line": 1,
+   "quote": "\"\"\"The chat brain's backend registry: Claude by default, local models by config."
+  },
+  {
+   "id": "s1-knowledge",
+   "claim": "section 1 covers shared knowledge",
+   "file": "tests/README.md",
+   "line": 975,
+   "quote": "## Shared knowledge — one memory for every retro chat (2026-12-15)"
+  },
+  {
+   "id": "s1-library",
+   "claim": "section 1 covers the staged-library tooling",
+   "file": "tests/python/test_libwrite.py",
+   "line": 1,
+   "quote": "\"\"\"scripts/fleet/libwrite.py - which backend a library generator's writes use,"
+  },
+  {
+   "id": "s1-servers",
+   "claim": "section 1 covers the game servers",
+   "file": "tests/README.md",
+   "line": 686,
+   "quote": "## Game servers added 2026-09-01 — fix → test"
+  },
+  {
+   "id": "s1-built-exe",
+   "claim": "section 1 checks the built executables, and needs mingw-w64 for that",
+   "file": "tests/python/test_agent_win9x_imports.py",
+   "line": 182,
+   "quote": "mingw-w64 (%s) not installed - CANNOT verify the agent's import"
+  },
+  {
+   "id": "s2-compiler",
+   "claim": "section 2 uses gcc, cc or clang",
+   "file": "tests/run_all.sh",
+   "line": 36,
+   "quote": "for cand in gcc cc clang; do"
+  },
+  {
+   "id": "s2-build",
+   "claim": "section 2 compiles each native test and runs it on the host",
+   "file": "tests/run_all.sh",
+   "line": 64,
+   "quote": "\"$CC\" -std=c11 -O0 -g -Wall -I\"$NAT\" -I\"$NAT/stubs\" \"$src\" -lm -o \"$OBJ/$name\""
+  },
+  {
+   "id": "s2-kmd",
+   "claim": "native tests cover kernel-driver logic, from the true source",
+   "file": "tests/README.md",
+   "line": 62,
+   "quote": "TRUE-SOURCE: vcr-kmd include/vcr_gamma.h"
+  },
+  {
+   "id": "s2-icd",
+   "claim": "native tests cover the ICD",
+   "file": "tests/README.md",
+   "line": 61,
+   "quote": "test_icd_gamma_report.c   MesaFX ICD 0.1.77"
+  },
+  {
+   "id": "s3-vintage",
+   "claim": "section 3 runs the vintage H5/SGL lane's tests",
+   "file": "tests/README.md",
+   "line": 156,
+   "quote": "also invokes the retro-3dfx harness (vintage H5 display driver +"
+  },
+  {
+   "id": "s3-beside",
+   "claim": "the retro-3dfx checkout is looked for beside this repository",
+   "file": "tests/run_all.sh",
+   "line": 10,
+   "quote": "DFX=\"$(cd \"$REPO/../retro-3dfx\" 2>/dev/null && pwd || true)\""
+  },
+  {
+   "id": "s3-optional",
+   "claim": "section 3 is an optional sibling and may skip honestly",
+   "file": "tests/run_all.sh",
+   "line": 80,
+   "quote": "This one is a genuinely OPTIONAL sibling"
+  },
+  {
+   "id": "s3-skip-msg",
+   "claim": "section 3 prints why it skipped",
+   "file": "tests/run_all.sh",
+   "line": 95,
+   "quote": "(skipped: no retro-3dfx checkout found; set DFX=/path/to/retro-3dfx)"
+  },
+  {
+   "id": "s4-headless",
+   "claim": "DOSGAME.EXE tests run headless in DOSBox",
+   "file": "scripts/dosgames/tests/run_dos_tests.sh",
+   "line": 2,
+   "quote": "DOS-side regression tests for DOSGAME.EXE, run headlessly"
+  },
+  {
+   "id": "s4-watcom",
+   "claim": "the DOS lane needs Open Watcom v2",
+   "file": "scripts/dosgames/tests/run_dos_tests.sh",
+   "line": 9,
+   "quote": "DOSGAME_WATCOM  Open Watcom v2 root"
+  },
+  {
+   "id": "s4-dosbox",
+   "claim": "the DOS lane needs DOSBox",
+   "file": "scripts/dosgames/tests/run_dos_tests.sh",
+   "line": 10,
+   "quote": "DOSGAME_DOSBOX  a dosbox binary that runs with SDL_VIDEODRIVER=dummy"
+  },
+  {
+   "id": "s4-warning",
+   "claim": "a compiler warning counts as a failure",
+   "file": "scripts/dosgames/tests/run_dos_tests.sh",
+   "line": 52,
+   "quote": "bad \"build is warning-free\""
+  },
+  {
+   "id": "s4-skip",
+   "claim": "the DOS lane skips, with the reason, without Open Watcom",
+   "file": "scripts/dosgames/tests/run_dos_tests.sh",
+   "line": 28,
+   "quote": "Open Watcom not found at $WATCOM (set DOSGAME_WATCOM) - skipping DOS tests."
+  },
+  {
+   "id": "s4-skip-dosbox",
+   "claim": "the DOS lane skips, with the reason, without DOSBox",
+   "file": "scripts/dosgames/tests/run_dos_tests.sh",
+   "line": 32,
+   "quote": "dosbox not found (set DOSGAME_DOSBOX) - skipping DOS tests."
+  },
+  {
+   "id": "s5-collector",
+   "claim": "the dashboard collector runs under pytest",
+   "file": "tests/run_all.sh",
+   "line": 112,
+   "quote": "python3 -m pytest -q \"$REPO/dashboard/tests/test_dashboard_collector.py\" || rc=1"
+  },
+  {
+   "id": "s5-gjs",
+   "claim": "render primitives under gjs",
+   "file": "tests/run_all.sh",
+   "line": 108,
+   "quote": "render primitives under gjs."
+  },
+  {
+   "id": "s5-node",
+   "claim": "service panels under node",
+   "file": "tests/run_all.sh",
+   "line": 122,
+   "quote": "driven through node with the GI imports stubbed"
+  },
+  {
+   "id": "s5-skip-gjs",
+   "claim": "without gjs the render tests are skipped with the reason",
+   "file": "tests/run_all.sh",
+   "line": 119,
+   "quote": "(skipped render tests: gjs not installed)"
+  },
+  {
+   "id": "s5-skip-node",
+   "claim": "without node the panel tests are skipped with the reason",
+   "file": "tests/run_all.sh",
+   "line": 129,
+   "quote": "(skipped panel tests: node not installed)"
+  },
+  {
+   "id": "s6-scripts",
+   "claim": "section 6: the PXE, BINL and staged-library scripts",
+   "file": "tests/run_all.sh",
+   "line": 142,
+   "quote": "for t in \"$HERE\"/test_pxe_*.py \"$HERE\"/test_binl.py \"$HERE\"/test_staged_library.py; do"
+  },
+  {
+   "id": "s6-share",
+   "claim": "section 6 needs the SMB share and skips without it",
+   "file": "tests/run_all.sh",
+   "line": 140,
+   "quote": "share and must degrade to SKIP when it is not mounted rather than error."
+  },
+  {
+   "id": "s6-validator",
+   "claim": "the staged-library check runs the validator against the share",
+   "file": "tests/test_staged_library.py",
+   "line": 19,
+   "quote": "runs scripts/validate-staged-library.py against the real share"
+  },
+  {
+   "id": "s6-loud",
+   "claim": "and that skip is loud",
+   "file": "tests/test_staged_library.py",
+   "line": 23,
+   "quote": "and that skip is loud"
+  },
+  {
+   "id": "native-not-a-pass",
+   "claim": "no C compiler: the native suites did NOT run - this is not a pass",
+   "file": "tests/run_all.sh",
+   "line": 58,
+   "quote": "the native suites did NOT run - this is not a pass"
+  },
+  {
+   "id": "native-fails",
+   "claim": "and the run fails",
+   "file": "tests/run_all.sh",
+   "line": 59,
+   "quote": "rc=1"
+  },
+  {
+   "id": "native-ours",
+   "claim": "section 2 is ours and must fail when it cannot run",
+   "file": "tests/run_all.sh",
+   "line": 82,
+   "quote": "ours and must fail when it cannot run."
+  },
+  {
+   "id": "mirror-fails",
+   "claim": "the gate mirror fails rather than skips without a compiler",
+   "file": "tests/python/test_gamegate_mirror.py",
+   "line": 26,
+   "quote": "If the C compiler is missing this test FAILS rather than skips."
+  },
+  {
+   "id": "mirror-green-skip",
+   "claim": "a skip of the mirror would read as a pass",
+   "file": "tests/python/test_gamegate_mirror.py",
+   "line": 27,
+   "quote": "and a green skip"
+  },
+  {
+   "id": "b-vintage-wine-dir",
+   "claim": "the vintage toolchain includes Wine",
+   "file": "retro-3dfx/toolchain-3dfx/build/env.sh",
+   "line": 11,
+   "quote": "wine/       Kron4ek portable Wine 11.13 (wow64)"
+  },
+  {
+   "id": "mirror-host-cc",
+   "claim": "the mirror needs a host C compiler",
+   "file": "tests/python/test_gamegate_mirror.py",
+   "line": 137,
+   "quote": "assert cc, (\"no host C compiler (tried $CC, gcc, cc, clang). The C and \""
+  },
+  {
+   "id": "fxd3d-outside",
+   "claim": "fxD3D host tests are not run by run_all.sh",
+   "file": "voodoo-cleanroom/README.md",
+   "line": 1079,
+   "quote": "**not run by `run_all.sh`**"
+  },
+  {
+   "id": "fxd3d-make-test",
+   "claim": "make test runs the fxD3D host tests",
+   "file": "scripts/3dfx/Makefile",
+   "line": 5,
+   "quote": "make test   - just the host unit tests (d3dhal + driver glue)"
+  },
+  {
+   "id": "tech-true-source",
+   "claim": "test_chatproxy.c compiles the real chatproxy.c",
+   "file": "tests/native/test_chatproxy.c",
+   "line": 1,
+   "quote": "TRUE-SOURCE test: compiles the REAL agent/src/chatproxy.c"
+  },
+  {
+   "id": "tech-fake",
+   "claim": "against a fake, single-threaded Win32/Winsock",
+   "file": "tests/native/test_chatproxy.c",
+   "line": 2,
+   "quote": "against a fake, single-threaded"
+  },
+  {
+   "id": "tech-fake-winsock",
+   "claim": "the fake is Win32 and Winsock",
+   "file": "tests/native/test_chatproxy.c",
+   "line": 3,
+   "quote": "Win32/Winsock (stubs/netfake_env.h)"
+  },
+  {
+   "id": "tech-spinner",
+   "claim": "the fake counts waits and aborts a spinner",
+   "file": "tests/native/test_chatproxy.c",
+   "line": 9,
+   "quote": "The fake counts WaitForSingleObject calls and aborts a spinner."
+  },
+  {
+   "id": "tech-gamegate",
+   "claim": "the capability gate is Win32-free; the agent runs exactly the tested code",
+   "file": "agent/shared/gamegate.h",
+   "line": 4,
+   "quote": "Header-only and free of Win32 so the code the agent runs is exactly the code"
+  },
+  {
+   "id": "tech-drvsafe",
+   "claim": "the 3dfx rule every automatic driver path obeys",
+   "file": "agent/shared/drvsafe.h",
+   "line": 2,
+   "quote": "the 3dfx rule every automatic driver path obeys"
+  },
+  {
+   "id": "tech-drvsafe-test",
+   "claim": "its native test compiles this exact code",
+   "file": "agent/shared/drvsafe.h",
+   "line": 31,
+   "quote": "Win32-free: tests/native/test_drvsafe.c compiles this exact code."
+  },
+  {
+   "id": "tech-sli",
+   "claim": "the miniport's SLI/AA bring-up",
+   "file": "tests/native/test_vcr_kmd_sli.c",
+   "line": 3,
+   "quote": "The VSA-100 multi-chip (SLI / AA) bring-up of the vcr-kmd miniport"
+  },
+  {
+   "id": "tech-mock",
+   "claim": "a mock of four VSA-100s seeded with measured values",
+   "file": "tests/native/test_vcr_kmd_sli.c",
+   "line": 6,
+   "quote": "run against a MOCK of four VSA-100s seeded with what was"
+  },
+  {
+   "id": "tech-mock-124",
+   "claim": "measured on the V5 6000 in .124",
+   "file": "tests/native/test_vcr_kmd_sli.c",
+   "line": 7,
+   "quote": "measured on the V5 6000 in .124"
+  },
+  {
+   "id": "tech-placement",
+   "claim": "the resolution pass runs above the already-provisioned return",
+   "file": "tests/python/test_gameres_startup.py",
+   "line": 22,
+   "quote": "``gameres_startup()`` runs from the gamesync startup thread **above** the"
+  },
+  {
+   "id": "tech-placement-test",
+   "claim": "the placement test",
+   "file": "tests/python/test_gameres_startup.py",
+   "line": 45,
+   "quote": "def test_it_is_called_ABOVE_the_already_provisioned_return(self):"
+  },
+  {
+   "id": "tech-win9x",
+   "claim": "the built agent must import nothing Windows 9x lacks",
+   "file": "tests/python/test_agent_win9x_imports.py",
+   "line": 1,
+   "quote": "The built agent must import NO entry point Windows 9x lacks."
+  },
+  {
+   "id": "tech-p5",
+   "claim": "the agent must execute no instruction a Pentium lacks",
+   "file": "tests/python/test_agent_is_pentium1_safe.py",
+   "line": 1,
+   "quote": "The agent must execute no instruction a genuine Pentium 1 (P54C) lacks."
+  },
+  {
+   "id": "tech-hw-evidence",
+   "claim": "the test pins what the hardware said, from committed evidence",
+   "file": "tests/python/test_vcr_kmd_colours_hw.py",
+   "line": 9,
+   "quote": "This file pins what the HARDWARE said, from the evidence committed with the fix"
+  },
+  {
+   "id": "pin-fork",
+   "claim": "a native test compiles the fork header when the clone is there",
+   "file": "tests/native/test_icd_color16.c",
+   "line": 49,
+   "quote": "#  if __has_include(\"../../voodoo-cleanroom/build/retro3dfx-gl/src/mesa/drivers/glide/fxcolor16.h\")"
+  },
+  {
+   "id": "pin-copy",
+   "claim": "and a pinned copy when it is not",
+   "file": "tests/native/test_icd_color16.c",
+   "line": 55,
+   "quote": "#  include \"fxcolor16_pin.h\""
+  },
+  {
+   "id": "pin-byte",
+   "claim": "a Python test keeps the pin byte for byte equal to the fork",
+   "file": "tests/python/test_icd_color16_source.py",
+   "line": 128,
+   "quote": "def test_the_native_test_pins_the_true_header_byte_for_byte():"
+  },
+  {
+   "id": "pin-glide",
+   "claim": "the same for Glide",
+   "file": "tests/python/test_h5_glide_hsr.py",
+   "line": 8,
+   "quote": "tests/native/ghsr_pin.h is byte-identical to the fork's ghsr.h"
+  },
+  {
+   "id": "fix-rule",
+   "claim": "when a fix is verified, add a test",
+   "file": "tests/README.md",
+   "line": 6,
+   "quote": "when a fix is verified, add a test"
+  },
+  {
+   "id": "fix-same-commit",
+   "claim": "a verified fix lands with its test in the same commit",
+   "file": "CLAUDE.md",
+   "line": 306,
+   "quote": "and land each verified fix with its regression test in the same commit"
+  },
+  {
+   "id": "fix-native-cite",
+   "claim": "native/test_<fix>.c cites source file, function and fix version",
+   "file": "tests/README.md",
+   "line": 604,
+   "quote": "Add `native/test_<fix>.c` (cite source file:function + fix version in the"
+  },
+  {
+   "id": "fix-both",
+   "claim": "assert both the fixed and the old buggy value",
+   "file": "tests/README.md",
+   "line": 605,
+   "quote": "Assert both the fixed value AND"
+  },
+  {
+   "id": "fix-documents",
+   "claim": "the old value documents the failure mode",
+   "file": "tests/README.md",
+   "line": 606,
+   "quote": "the old buggy value (documents the failure mode)."
+  },
+  {
+   "id": "fix-green",
+   "claim": "run_all.sh must stay green",
+   "file": "tests/README.md",
+   "line": 607,
+   "quote": "`bash tests/run_all.sh` must stay green."
+  },
+  {
+   "id": "fix-row",
+   "claim": "add a row to the table",
+   "file": "tests/README.md",
+   "line": 608,
+   "quote": "Add a row to the table above"
+  },
+  {
+   "id": "fix-map",
+   "claim": "tests/README.md maps fix to test: what broke and which test pins it",
+   "file": "tests/python/test_readme_lists_every_test.py",
+   "line": 5,
+   "quote": "`tests/README.md` carries the fix -> test map: for each bug that was verified"
+  },
+  {
+   "id": "fix-map-2",
+   "claim": "what broke and which test pins it",
+   "file": "tests/python/test_readme_lists_every_test.py",
+   "line": 6,
+   "quote": "fixed, what broke and which test pins it."
+  },
+  {
+   "id": "meta-no-row",
+   "claim": "the meta test fails on a test file with no row",
+   "file": "tests/python/test_readme_lists_every_test.py",
+   "line": 59,
+   "quote": "def test_every_test_file_is_named_in_the_readme():"
+  },
+  {
+   "id": "meta-stale",
+   "claim": "and on a row naming a test that no longer exists",
+   "file": "tests/python/test_readme_lists_every_test.py",
+   "line": 70,
+   "quote": "def test_the_readme_does_not_name_a_test_that_no_longer_exists():"
+  },
+  {
+   "id": "mac-true-source",
+   "claim": "test_hwpublish.c compiles the real hwpub.h",
+   "file": "tests/native/test_hwpublish.c",
+   "line": 1,
+   "quote": "TRUE-SOURCE test: compiles the REAL agent/shared/hwpub.h,"
+  },
+  {
+   "id": "mac-test",
+   "claim": "the MAC test",
+   "file": "tests/native/test_hwpublish.c",
+   "line": 185,
+   "quote": "TEST(a_mac_is_formatted_whole_not_truncated_to_its_first_octet)"
+  },
+  {
+   "id": "mac-found",
+   "claim": "the bug was found while writing the module",
+   "file": "tests/native/test_hwpublish.c",
+   "line": 187,
+   "quote": "THE BUG, found while writing this module."
+  },
+  {
+   "id": "mac-offset",
+   "claim": "the write offset is k*3-1",
+   "file": "tests/native/test_hwpublish.c",
+   "line": 188,
+   "quote": "characters and every later one is THREE, so the write offset is k*3-1."
+  },
+  {
+   "id": "mac-first-byte",
+   "claim": "at k*3 the address ends after its first byte",
+   "file": "tests/native/test_hwpublish.c",
+   "line": 191,
+   "quote": "whole address terminates after its first byte."
+  },
+  {
+   "id": "mac-share",
+   "claim": "the MAC matches a published record back to its box",
+   "file": "tests/native/test_hwpublish.c",
+   "line": 195,
+   "quote": "share be matched back to the box that wrote it"
+  },
+  {
+   "id": "mac-c1",
+   "claim": "excerpt line",
+   "file": "tests/native/test_hwpublish.c",
+   "line": 202,
+   "quote": "CHECK_EQ_I(hwpub_format_mac(addr, 6, out, sizeof(out)), 6);"
+  },
+  {
+   "id": "mac-c2",
+   "claim": "excerpt line",
+   "file": "tests/native/test_hwpublish.c",
+   "line": 203,
+   "quote": "CHECK(strcmp(out, \"00-1A-2B-3C-4D-5E\") == 0, \"the whole address\");"
+  },
+  {
+   "id": "mac-c3",
+   "claim": "excerpt line",
+   "file": "tests/native/test_hwpublish.c",
+   "line": 204,
+   "quote": "CHECK_EQ_I((int)strlen(out), 17);"
+  },
+  {
+   "id": "mac-c4",
+   "claim": "excerpt line",
+   "file": "tests/native/test_hwpublish.c",
+   "line": 206,
+   "quote": "/* the OLD-BUGGY value, computed here so the test cannot pass by the input"
+  },
+  {
+   "id": "mac-c5",
+   "claim": "excerpt line",
+   "file": "tests/native/test_hwpublish.c",
+   "line": 207,
+   "quote": "* having been harmless */"
+  },
+  {
+   "id": "mac-c6",
+   "claim": "excerpt line",
+   "file": "tests/native/test_hwpublish.c",
+   "line": 208,
+   "quote": "buggy[0] = 0;"
+  },
+  {
+   "id": "mac-c7",
+   "claim": "excerpt line",
+   "file": "tests/native/test_hwpublish.c",
+   "line": 209,
+   "quote": "for (k = 0; k < 6; k++) {"
+  },
+  {
+   "id": "mac-c8",
+   "claim": "excerpt line",
+   "file": "tests/native/test_hwpublish.c",
+   "line": 210,
+   "quote": "pos = (int)(k * 3);"
+  },
+  {
+   "id": "mac-c9",
+   "claim": "excerpt line",
+   "file": "tests/native/test_hwpublish.c",
+   "line": 211,
+   "quote": "sprintf(buggy + pos, k ? \"-%02X\" : \"%02X\", addr[k]);"
+  },
+  {
+   "id": "mac-c10",
+   "claim": "excerpt line",
+   "file": "tests/native/test_hwpublish.c",
+   "line": 213,
+   "quote": "CHECK(strcmp(buggy, \"00\") == 0, \"the k*3 form really does truncate\");"
+  },
+  {
+   "id": "mac-c11",
+   "claim": "excerpt line",
+   "file": "tests/native/test_hwpublish.c",
+   "line": 214,
+   "quote": "CHECK(strcmp(out, buggy) != 0, \"fixed and buggy differ\");"
+  },
+  {
+   "id": "gate-imports",
+   "claim": "make imports checks every import of the kernel binaries",
+   "file": "voodoo-cleanroom/vcr-kmd/Makefile",
+   "line": 110,
+   "quote": "python3 tools/check_imports.py $(OUT)/vcrmp.sys $(OUT)/vcrdd.dll $(OUT)/vcrprobe.sys"
+  },
+  {
+   "id": "gate-check",
+   "claim": "make check runs the import gate",
+   "file": "voodoo-cleanroom/vcr-kmd/Makefile",
+   "line": 112,
+   "quote": "check: imports"
+  },
+  {
+   "id": "gate-run-all",
+   "claim": "then tests/run_all.sh",
+   "file": "voodoo-cleanroom/vcr-kmd/Makefile",
+   "line": 113,
+   "quote": "bash ../../tests/run_all.sh"
+  },
+  {
+   "id": "gate-700",
+   "claim": "mingw's kernel import library offers about 700 functions XP does not export",
+   "file": "voodoo-cleanroom/vcr-kmd/README.md",
+   "line": 39,
+   "quote": "mingw's `libntoskrnl.a` offers ~700 functions XP"
+  },
+  {
+   "id": "gate-fails-boot",
+   "claim": "such a driver links and then fails to load at boot",
+   "file": "voodoo-cleanroom/vcr-kmd/README.md",
+   "line": 40,
+   "quote": "does not export (`memcmp` among them)** — such a driver links and then fails to"
+  },
+  {
+   "id": "gate-xp-sp3",
+   "claim": "against the export tables of the real XP SP3 kernel files",
+   "file": "voodoo-cleanroom/vcr-kmd/README.md",
+   "line": 42,
+   "quote": "against the export tables of the real XP SP3 kernel files"
+  },
+  {
+   "id": "d3dprobe-d3d8",
+   "claim": "d3dprobe is a self-checking Direct3D 8 test program",
+   "file": "voodoo-cleanroom/vcr-kmd/tools/d3dprobe.c",
+   "line": 2,
+   "quote": "d3dprobe.c - a self-checking Direct3D 8 test program for the display"
+  },
+  {
+   "id": "d3dprobe-lock",
+   "claim": "the back buffer is locked and read back",
+   "file": "voodoo-cleanroom/vcr-kmd/tools/d3dprobe.c",
+   "line": 19,
+   "quote": "back buffer is LOCKED and read back, and the pixels are compared"
+  },
+  {
+   "id": "d3dprobe-computed",
+   "claim": "compared with values computed from the analytic scene, no golden",
+   "file": "voodoo-cleanroom/vcr-kmd/tools/d3dprobe.c",
+   "line": 20,
+   "quote": "with values computed here (the scene is analytic) - no golden"
+  },
+  {
+   "id": "d3dprobe-notiming",
+   "claim": "no golden screenshot and no timing",
+   "file": "voodoo-cleanroom/vcr-kmd/tools/d3dprobe.c",
+   "line": 21,
+   "quote": "screenshot and no timing"
+  },
+  {
+   "id": "d3dprobe-results",
+   "claim": "d3dprobe on .124: 42/42 windowed, 40/40 at 640x480x16 and at 1024x768x32",
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1205/tiledrt/README.md",
+   "line": 26,
+   "quote": "| d3dprobe windowed / 640x480x16 / 1024x768x32 | **a7b6c907** (the Z only beside a tiled colour buffer) | 1 | **42/42, 40/40, 40/40** |"
+  },
+  {
+   "id": "d3dprobe-gate",
+   "claim": "the correctness gate: 40/40 fullscreen, 42/42 windowed",
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1205/reports/perf.md",
+   "line": 408,
+   "quote": "the correctness gate: 40/40 fullscreen. Windowed (no `--full`) is 42/42."
+  },
+  {
+   "id": "modes-123",
+   "claim": "mode_sweep --golden on .124: 123/123 vendor modes pass",
+   "file": "voodoo-cleanroom/vcr-kmd/README.md",
+   "line": 313,
+   "quote": "`mode_sweep.py --golden` on `.124`: **123/123 of the"
+  },
+  {
+   "id": "modes-123b",
+   "claim": "of the modes the vendor offers",
+   "file": "voodoo-cleanroom/vcr-kmd/README.md",
+   "line": 314,
+   "quote": "modes the vendor offers pass**"
+  },
+  {
+   "id": "modes-draw",
+   "claim": "the switch, GDI draw and read-back",
+   "file": "voodoo-cleanroom/vcr-kmd/README.md",
+   "line": 314,
+   "quote": "the switch, GDI draw + read-back at 8/16/32"
+  },
+  {
+   "id": "modes-registers",
+   "claim": "registers read back from the chip equal the vendor's",
+   "file": "voodoo-cleanroom/vcr-kmd/README.md",
+   "line": 315,
+   "quote": "the registers READ BACK FROM THE CHIP"
+  },
+  {
+   "id": "modes-tool",
+   "claim": "the tool compares live registers with the vendor's for each mode",
+   "file": "voodoo-cleanroom/vcr-kmd/tools/mode_sweep.py",
+   "line": 16,
+   "quote": "after each switch our driver's live registers (read back from the chip) must equal the vendor's for that mode"
+  },
+  {
+   "id": "glideprobe-step",
+   "claim": "glideprobe calls Glide one step at a time",
+   "file": "voodoo-cleanroom/tools/glideprobe.c",
+   "line": 15,
+   "quote": "question and calls Glide itself, ONE STEP AT A TIME, writing a line for each"
+  },
+  {
+   "id": "glideprobe-flush",
+   "claim": "flushing each line to disk before the next step",
+   "file": "voodoo-cleanroom/tools/glideprobe.c",
+   "line": 16,
+   "quote": "step and FLUSHING IT TO DISK BEFORE TAKING THE NEXT ONE."
+  },
+  {
+   "id": "glideprobe-wedge",
+   "claim": "after a wedge the last line names the call",
+   "file": "voodoo-cleanroom/tools/glideprobe.c",
+   "line": 17,
+   "quote": "design: when the board wedges the machine, the last line in the log names the"
+  },
+  {
+   "id": "verdict-fbshot",
+   "claim": "a colour or quality verdict is made on what the monitor gets, fbshot --clut",
+   "file": "CLAUDE.md",
+   "line": 2771,
+   "quote": "### SEE WHAT THE MONITOR GETS on the Voodoo 5 6000 - `vcrctl fbshot --clut` (REQUIRED for a colour or quality verdict)"
+  },
+  {
+   "id": "fbshot-scanout",
+   "claim": "fbshot: the frame the video processor scans out",
+   "file": "voodoo-cleanroom/vcr-kmd/tools/vcrctl.c",
+   "line": 112,
+   "quote": "fbshot [path.bmp]      the frame the video processor scans out, as a BMP:"
+  },
+  {
+   "id": "fbshot-clut",
+   "claim": "through the colour table the layer reads",
+   "file": "voodoo-cleanroom/vcr-kmd/tools/vcrctl.c",
+   "line": 132,
+   "quote": "15-32 bpp go through the colour table the layer"
+  },
+  {
+   "id": "fbshot-dac",
+   "claim": "what the DAC is fed",
+   "file": "voodoo-cleanroom/vcr-kmd/tools/vcrctl.c",
+   "line": 133,
+   "quote": "[b].B - what the DAC is"
+  },
+  {
+   "id": "shots-engine",
+   "claim": "AA is compared on the engine's own screenshots",
+   "file": "scripts/benchmarks/v56k_shots.py",
+   "line": 16,
+   "quote": "So every capture here is taken by the ENGINE, through its own screenshot"
+  },
+  {
+   "id": "shots-same-scene",
+   "claim": "the same scene at two settings",
+   "file": "scripts/benchmarks/v56k_shots.py",
+   "line": 21,
+   "quote": "Anti-aliasing can only be judged by comparing the SAME scene at two settings"
+  },
+  {
+   "id": "shots-fixed-frame",
+   "claim": "a fixed demo frame: the same N is the same scene",
+   "file": "scripts/benchmarks/v56k_shots.py",
+   "line": 27,
+   "quote": "the same N is the same scene whether the card manages 25 fps or 120."
+  },
+  {
+   "id": "ring-saved",
+   "claim": "the kernel's ring is saved in an AA round",
+   "file": "scripts/benchmarks/v56k_aa_round.py",
+   "line": 21,
+   "quote": "keys, each read back, and the kernel's ring saved."
+  },
+  {
+   "id": "modes-13",
+   "claim": "test_vcr_kmd_modes.c pins 13 modes byte for byte",
+   "file": "voodoo-cleanroom/vcr-kmd/README.md",
+   "line": 308,
+   "quote": "pinned by `test_vcr_kmd_modes.c`, 13 modes byte for byte)"
+  },
+  {
+   "id": "modes-13-test",
+   "claim": "the golden byte-for-byte test",
+   "file": "tests/native/test_vcr_kmd_modes.c",
+   "line": 268,
+   "quote": "TEST(golden_vendor_crtc_byte_for_byte) {"
+  },
+  {
+   "id": "bench-1",
+   "claim": "one driver setting per clean boot",
+   "file": "docs/v56k-benchmark-plan.md",
+   "line": 17,
+   "quote": "1. **One driver setting per clean boot.**"
+  },
+  {
+   "id": "bench-2",
+   "claim": "a setting is applied only when the rendering changes",
+   "file": "docs/v56k-benchmark-plan.md",
+   "line": 21,
+   "quote": "2. **A setting is applied only when the rendering changes.**"
+  },
+  {
+   "id": "bench-3",
+   "claim": "results from two machines are never compared",
+   "file": "docs/v56k-benchmark-plan.md",
+   "line": 25,
+   "quote": "3. **Never compare hosts.**"
+  },
+  {
+   "id": "bench-3b",
+   "claim": "only within-machine comparisons are valid",
+   "file": "docs/v56k-benchmark-plan.md",
+   "line": 26,
+   "quote": "Only within-host comparisons are valid."
+  },
+  {
+   "id": "bench-4",
+   "claim": "results go in the repository tree",
+   "file": "docs/v56k-benchmark-plan.md",
+   "line": 27,
+   "quote": "4. **Results go in the repo tree**"
+  },
+  {
+   "id": "bench-5",
+   "claim": "every row records what ran",
+   "file": "docs/v56k-benchmark-plan.md",
+   "line": 30,
+   "quote": "5. **Record what ran, on the row**"
+  },
+  {
+   "id": "vintage-gate",
+   "claim": "predeploy.sh is the pre-deploy gate",
+   "file": "retro-3dfx/tests/predeploy.sh",
+   "line": 2,
+   "quote": "# PRE-DEPLOY GATE for the 3dfx driver stack. Run this before copying any"
+  },
+  {
+   "id": "vintage-gate-2",
+   "claim": "it refuses when a verified fix is missing from the sources",
+   "file": "retro-3dfx/tests/predeploy.sh",
+   "line": 3,
+   "quote": "# rebuilt driver binary to a box. It refuses (non-zero exit) if a verified"
+  },
+  {
+   "id": "vintage-gate-3",
+   "claim": "or the build tree is out of sync",
+   "file": "retro-3dfx/tests/predeploy.sh",
+   "line": 4,
+   "quote": "# fix is missing from the sources, the build tree is out of sync with the"
+  },
+  {
+   "id": "vintage-gate-4",
+   "claim": "or the built DLL is stale",
+   "file": "retro-3dfx/tests/predeploy.sh",
+   "line": 5,
+   "quote": "# repo tree, or the built DLL is stale / missing fix markers."
+  },
+  {
+   "id": "vintage-target",
+   "claim": "run_target_tests.py runs after a deploy and reboot",
+   "file": "retro-3dfx/tests/run_target_tests.py",
+   "line": 4,
+   "quote": "Runs AFTER a deploy+reboot (and any time D3D behavior is in question):"
+  },
+  {
+   "id": "vintage-goldens",
+   "claim": "it compares a D3D matrix with stored goldens",
+   "file": "retro-3dfx/tests/run_target_tests.py",
+   "line": 7,
+   "quote": "3. d3dlab D3D matrix: every mode's mean RGB vs tests/golden/d3dlab_golden.json"
+  },
+  {
+   "id": "games-library",
+   "claim": "a game fix is made in the staged tree",
+   "file": "CLAUDE.md",
+   "line": 823,
+   "quote": "2. **Fix it in the STAGED TREE**"
+  },
+  {
+   "id": "games-purge",
+   "claim": "the title is purged from the test box",
+   "file": "CLAUDE.md",
+   "line": 826,
+   "quote": "3. **PURGE the title from the test box**"
+  },
+  {
+   "id": "games-redeploy",
+   "claim": "and redeployed from the library",
+   "file": "CLAUDE.md",
+   "line": 830,
+   "quote": "4. **Redeploy from the library**"
+  },
+  {
+   "id": "games-screenshot",
+   "claim": "retest and screenshot",
+   "file": "CLAUDE.md",
+   "line": 840,
+   "quote": "5. **Retest and SCREENSHOT it.** A process list is not evidence. The title must"
+  },
+  {
+   "id": "games-verified",
+   "claim": "verified = seen rendering fullscreen, screenshot kept",
+   "file": "docs/staged-library.md",
+   "line": 45,
+   "quote": "| `+` | deployed | `V` | **verified** — seen rendering fullscreen, screenshot kept |"
+  },
+  {
+   "id": "games-runs",
+   "claim": "runs is kept apart from verified",
+   "file": "docs/staged-library.md",
+   "line": 46,
+   "quote": "| `r` | starts; rendering not characterised |"
+  },
+  {
+   "id": "lan-both-ends",
+   "claim": "LAN play counts only with both ends captured",
+   "file": "docs/lan-multiplayer-status.md",
+   "line": 5,
+   "quote": "on box A, join from box B, and capture BOTH ends"
+  },
+  {
+   "id": "b-agent-cc",
+   "claim": "the Windows agent is built with mingw-w64",
+   "file": "agent/Makefile",
+   "line": 4,
+   "quote": "CC = i686-w64-mingw32-gcc"
+  },
+  {
+   "id": "b-agent-i586",
+   "claim": "with -march=i586",
+   "file": "agent/Makefile",
+   "line": 104,
+   "quote": "-march=i586 -mtune=pentium3"
+  },
+  {
+   "id": "b-chat-cc",
+   "claim": "the chat client is built with mingw-w64",
+   "file": "agent/tools/Makefile",
+   "line": 14,
+   "quote": "CC = i686-w64-mingw32-gcc"
+  },
+  {
+   "id": "b-chat-target",
+   "claim": "it builds retro_chat.exe",
+   "file": "agent/tools/Makefile",
+   "line": 16,
+   "quote": "TARGET = retro_chat.exe"
+  },
+  {
+   "id": "b-linux",
+   "claim": "the Linux agent builds for x86-64 and ARM",
+   "file": "agent-linux/Makefile",
+   "line": 2,
+   "quote": "# Builds retro_agent_linux for x86_64 (default) and ARM (make arm)"
+  },
+  {
+   "id": "b-linux-cc",
+   "claim": "with gcc",
+   "file": "agent-linux/Makefile",
+   "line": 4,
+   "quote": "CC ?= gcc"
+  },
+  {
+   "id": "b-linux-arm",
+   "claim": "ARMv7",
+   "file": "agent-linux/Makefile",
+   "line": 59,
+   "quote": "arm: CFLAGS += -march=armv7-a -mfpu=neon-vfpv4"
+  },
+  {
+   "id": "b-doschat",
+   "claim": "DOSCHAT: Open Watcom cross-compile from Linux, linking mTCP",
+   "file": "agent/doschat/Makefile",
+   "line": 2,
+   "quote": "# Open Watcom 16-bit cross-compile from Linux, linking the mTCP stack."
+  },
+  {
+   "id": "b-doschat-watcom",
+   "claim": "Open Watcom v2",
+   "file": "agent/doschat/README.md",
+   "line": 41,
+   "quote": "~/development/toolchain-dos/watcom      Open Watcom v2 snapshot"
+  },
+  {
+   "id": "b-dosgame",
+   "claim": "DOSGAME: Open Watcom cross-compile from Linux",
+   "file": "scripts/dosgames/Makefile",
+   "line": 1,
+   "quote": "# Makefile for DOSGAME.EXE — Open Watcom cross-compile from Linux."
+  },
+  {
+   "id": "b-infer",
+   "claim": "retro-infer: make builds the Windows exe",
+   "file": "retro-infer/README.md",
+   "line": 36,
+   "quote": "make          # retro-infer.exe (i586 Windows, SSE/MMX/3DNow! TUs behind CPUID dispatch)"
+  },
+  {
+   "id": "b-infer-host",
+   "claim": "make host builds the Linux build",
+   "file": "retro-infer/README.md",
+   "line": 37,
+   "quote": "make host     # retro-infer-host (Linux, for local testing; no 3DNow!)"
+  },
+  {
+   "id": "b-infer-mingw",
+   "claim": "with the same MinGW toolchain as the agent",
+   "file": "retro-infer/README.md",
+   "line": 4,
+   "quote": "a single ~130KB static Win32 binary (same MinGW i586 toolchain as the agent,"
+  },
+  {
+   "id": "b-stack-mingw",
+   "claim": "Glide and the ICD: mingw gcc 13",
+   "file": "voodoo-cleanroom/README.md",
+   "line": 620,
+   "quote": "Linux host with the **mingw cross toolchain** `i686-w64-mingw32-gcc` (gcc 13)"
+  },
+  {
+   "id": "b-stack-nasm",
+   "claim": "and nasm",
+   "file": "voodoo-cleanroom/README.md",
+   "line": 623,
+   "quote": "`nasm` — built automatically (2.16.03) if missing."
+  },
+  {
+   "id": "b-stack",
+   "claim": "build-stack.sh builds every Glide lane",
+   "file": "voodoo-cleanroom/README.md",
+   "line": 627,
+   "quote": "### 8.2 `build-stack.sh` — every Glide lane and the ICD"
+  },
+  {
+   "id": "b-stack-sdk",
+   "claim": "run it once for the SDK headers and the patched fork",
+   "file": "voodoo-cleanroom/README.md",
+   "line": 707,
+   "quote": "./build-stack.sh               # once: SDK headers + patched fork"
+  },
+  {
+   "id": "b-retail",
+   "claim": "build-mesafx-retail.sh builds the shipping ICD",
+   "file": "voodoo-cleanroom/README.md",
+   "line": 704,
+   "quote": "### 8.3 `build-mesafx-retail.sh` — the shipping ICD"
+  },
+  {
+   "id": "b-kmd",
+   "claim": "make -C voodoo-cleanroom/vcr-kmd builds the kernel pair",
+   "file": "voodoo-cleanroom/vcr-kmd/README.md",
+   "line": 33,
+   "quote": "make -C voodoo-cleanroom/vcr-kmd            # out/vcrmp.sys out/vcrdd.dll out/vcrctl.exe"
+  },
+  {
+   "id": "b-kmd-noddk",
+   "claim": "mingw-w64, no DDK",
+   "file": "voodoo-cleanroom/vcr-kmd/README.md",
+   "line": 37,
+   "quote": "mingw-w64 i686, no DDK."
+  },
+  {
+   "id": "b-ddglide",
+   "claim": "ddglide builds ddraw.dll",
+   "file": "voodoo-cleanroom/ddglide/Makefile",
+   "line": 4,
+   "quote": "make          -> out/ddraw.dll"
+  },
+  {
+   "id": "b-ddglide-cc",
+   "claim": "with mingw-w64",
+   "file": "voodoo-cleanroom/ddglide/Makefile",
+   "line": 6,
+   "quote": "CROSS   ?= i686-w64-mingw32-"
+  },
+  {
+   "id": "b-ddglide-hdr",
+   "claim": "with the Glide fork's h5 headers",
+   "file": "voodoo-cleanroom/ddglide/Makefile",
+   "line": 9,
+   "quote": "# the Glide 3 h5 headers (types and constants only; every function is resolved at"
+  },
+  {
+   "id": "b-3dfxctl",
+   "claim": "the 3dfx Control Panel builds with mingw",
+   "file": "scripts/3dfx/3dfxctl/DEPLOY.md",
+   "line": 255,
+   "quote": "make            # i686-w64-mingw32-gcc, static, GUI; resources via windres"
+  },
+  {
+   "id": "b-vintage-wine",
+   "claim": "the vintage lane builds under Wine/VC6/DDK",
+   "file": "retro-3dfx/toolchain-3dfx/build/env.sh",
+   "line": 2,
+   "quote": "# Canonical environment for the retro-3dfx Wine/VC6/DDK build toolchain."
+  },
+  {
+   "id": "b-vintage-tools",
+   "claim": "VC6 SP5, MASM 6.15, the W2K DDK",
+   "file": "retro-3dfx/toolchain-3dfx/build/env.sh",
+   "line": 12,
+   "quote": "(VC6 SP5, MASM 6.15, W2K DDK, DX7 DDK, Win98 DDK)"
+  },
+  {
+   "id": "b-python",
+   "claim": "the host tooling is Python with its dependencies in requirements.txt",
+   "file": "requirements.txt",
+   "line": 1,
+   "quote": "# Python dependencies for the Linux-side orchestration scripts (scripts/,"
+  },
+  {
+   "id": "b-brain-venv",
+   "claim": "the chat brain keeps its own virtualenv",
+   "file": "scripts/README-chat-brain.md",
+   "line": 344,
+   "quote": "`.brain-venv/` | Dedicated virtualenv (git-ignored)."
+  },
+  {
+   "id": "rel-tag",
+   "claim": "the version is the highest v* tag",
+   "file": "agent/Makefile",
+   "line": 11,
+   "quote": "# Version from highest git tag (e.g. v1.1.0 -> 1.1.0)"
+  },
+  {
+   "id": "rel-compiled",
+   "claim": "compiled into the binary",
+   "file": "agent/Makefile",
+   "line": 103,
+   "quote": "-DAGENT_VERSION='\"$(VERSION)\"'"
+  },
+  {
+   "id": "rel-bump",
+   "claim": "feature = minor, fix = patch",
+   "file": "CLAUDE.md",
+   "line": 1719,
+   "quote": "Bump rule: **new command or feature = minor bump; bug fix = patch bump.** Major"
+  },
+  {
+   "id": "rel-major",
+   "claim": "major is for protocol-breaking changes",
+   "file": "CLAUDE.md",
+   "line": 1720,
+   "quote": "is reserved for protocol-breaking changes."
+  },
+  {
+   "id": "rel-tags",
+   "claim": "make release tags the commit",
+   "file": "agent/Makefile",
+   "line": 176,
+   "quote": "git tag $$NEWTAG; \\"
+  },
+  {
+   "id": "rel-archive",
+   "claim": "it publishes the versioned archive first",
+   "file": "agent/Makefile",
+   "line": 181,
+   "quote": "curl --upload-file $(TARGET) -u $(SMB_CREDS) \"$$VERSIONED_URL\"; \\"
+  },
+  {
+   "id": "rel-latest",
+   "claim": "then the latest pointer",
+   "file": "agent/Makefile",
+   "line": 184,
+   "quote": "curl --upload-file $(TARGET) -u $(SMB_CREDS) \"$(SMB_LATEST)\"; \\"
+  },
+  {
+   "id": "rel-ver",
+   "claim": "then the .ver file",
+   "file": "agent/Makefile",
+   "line": 188,
+   "quote": "curl --upload-file /tmp/retro_agent.ver -u $(SMB_CREDS) \"$(SMB_LATEST).ver\"; \\"
+  },
+  {
+   "id": "upd-15s",
+   "claim": "about 15 seconds after start",
+   "file": "agent/src/autoupdate.c",
+   "line": 46,
+   "quote": "#define UPDATE_DELAY_SEC  15"
+  },
+  {
+   "id": "upd-ver",
+   "claim": "each agent reads the .ver beside the build",
+   "file": "agent/src/autoupdate.c",
+   "line": 463,
+   "quote": "Version-file check (primary): read \"<update_path>.ver\" from the share."
+  },
+  {
+   "id": "upd-refuse",
+   "claim": "it refuses an older version",
+   "file": "agent/src/autoupdate.c",
+   "line": 493,
+   "quote": "\"Share has OLDER version %s than running %s - refusing to \""
+  },
+  {
+   "id": "upd-9x",
+   "claim": "on Windows 9x it stages the build for the next logon",
+   "file": "agent/src/autoupdate.c",
+   "line": 564,
+   "quote": "\"Win9x: staged version %s as %s - AGENTRUN.BAT installs \""
+  },
+  {
+   "id": "c-issues",
+   "claim": "contributors are invited to open an issue (moved from the old README)",
+   "file": "docs/fleet-ai.md",
+   "line": 176,
+   "quote": "Open an issue with the piece you want to take"
+  },
+  {
+   "id": "c-visible",
+   "claim": "a tolerated failure must say it is a failure",
+   "file": "CLAUDE.md",
+   "line": 996,
+   "quote": "- **A tolerated failure must SAY it is a failure.**"
+  },
+  {
+   "id": "c-postcondition",
+   "claim": "verify the post-condition, not the return value",
+   "file": "CLAUDE.md",
+   "line": 1005,
+   "quote": "- **Verify the post-condition, not the return value.**"
+  },
+  {
+   "id": "c-handlers",
+   "claim": "the command table and its reconfigures_host flag",
+   "file": "agent/src/handlers.c",
+   "line": 20,
+   "quote": "1 = this command RECONFIGURES THE HOST as a retro fleet box (skins it,"
+  },
+  {
+   "id": "c-handlers-2",
+   "claim": "skins, stages content, changes how it boots or which drivers it runs",
+   "file": "agent/src/handlers.c",
+   "line": 21,
+   "quote": "stages content onto it, changes how it boots or what drivers it runs)."
+  },
+  {
+   "id": "c-handlers-3",
+   "claim": "refused on modern Windows",
+   "file": "agent/src/handlers.c",
+   "line": 22,
+   "quote": "Refused on modern Windows - see hostpolicy.h."
+  },
+  {
+   "id": "c-hostpolicy",
+   "claim": "test_hostpolicy.py pins the set",
+   "file": "agent/src/handlers.c",
+   "line": 34,
+   "quote": "set this to 1 - tests/python/test_hostpolicy.py pins the current set."
+  },
+  {
+   "id": "c-shared",
+   "claim": "code shared with the DOS build",
+   "file": "agent/doschat/README.md",
+   "line": 19,
+   "quote": "## Shared code (this is the point)"
+  },
+  {
+   "id": "c-shared-2",
+   "claim": "change the shared module, not a copy",
+   "file": "CLAUDE.md",
+   "line": 669,
+   "quote": "the shared module, not one copy**"
+  },
+  {
+   "id": "c-ntdyn",
+   "claim": "ntdyn.c resolves Win32 entry points 9x lacks at run time",
+   "file": "agent/src/ntdyn.c",
+   "line": 2,
+   "quote": "ntdyn.c - runtime resolution of the Win32 entry points Windows 9x lacks."
+  },
+  {
+   "id": "c-lane",
+   "claim": "label every fix, deploy and benchmark row with its stack",
+   "file": "CLAUDE.md",
+   "line": 300,
+   "quote": "Label every fix, deploy and"
+  },
+  {
+   "id": "c-lane-2",
+   "claim": "benchmark row with the stack it belongs to",
+   "file": "CLAUDE.md",
+   "line": 301,
+   "quote": "benchmark row with the stack it belongs to"
+  },
+  {
+   "id": "c-stacks",
+   "claim": "the five stacks a benchmark row can name",
+   "file": "docs/readme/src/STYLE.md",
+   "line": 123,
+   "quote": "| 1 | all ours (our ICD + our Glide + our kernel driver) | `#338ced` |"
+  },
+  {
+   "id": "c-inventory-gen",
+   "claim": "fleet-inventory.md is generated",
+   "file": "docs/fleet-inventory.md",
+   "line": 1,
+   "quote": "<!-- GENERATED FILE - DO NOT EDIT BY HAND -->"
+  },
+  {
+   "id": "c-library-gen",
+   "claim": "staged-library.md is generated",
+   "file": "docs/staged-library.md",
+   "line": 3,
+   "quote": "**GENERATED — do not edit by hand.**"
+  },
+  {
+   "id": "c-build-check",
+   "claim": "build.py --check fails when a committed figure differs",
+   "file": "docs/readme/src/STYLE.md",
+   "line": 5,
+   "quote": "`python3 docs/readme/src/build.py --check` exits 1 when a"
+  },
+  {
+   "id": "c-provenance",
+   "claim": "chart data carries file, line and quote",
+   "file": "docs/readme/src/STYLE.md",
+   "line": 10,
+   "quote": "carries the file, line and verbatim quote it came from"
+  },
+  {
+   "id": "c-secrets",
+   "claim": "no product key, CD key or serial may be committed",
+   "file": "tests/python/test_no_committed_secrets.py",
+   "line": 1,
+   "quote": "\"\"\"No product key, CD key or serial may be committed to this repo."
+  },
+  {
+   "id": "c-backends",
+   "claim": "the brain's backends: Claude, Ollama, OpenAI-compatible",
+   "file": "scripts/README-chat-brain.md",
+   "line": 337,
+   "quote": "The backend registry (Claude / Ollama / OpenAI-compatible, the fallback, reachability)"
+  },
+  {
+   "id": "c-backends-file",
+   "claim": "the documented backends config",
+   "file": "scripts/README-chat-brain.md",
+   "line": 341,
+   "quote": "`../config/retro-chat-brain/backends.example.json` | The documented backends config"
+  },
+  {
+   "id": "c-inbox",
+   "claim": "prompts go into inbox/, answers come from outbox/",
+   "file": "scripts/README-chat-brain.md",
+   "line": 21,
+   "quote": "pure network multiplexer that drops prompts into `/tmp/retro-chat/inbox/` and"
+  },
+  {
+   "id": "c-outbox",
+   "claim": "answers stream from outbox/",
+   "file": "scripts/README-chat-brain.md",
+   "line": 22,
+   "quote": "streams answers from `/tmp/retro-chat/outbox/`."
+  },
+  {
+   "id": "c-json",
+   "claim": "the prompts are JSON files",
+   "file": "scripts/README-chat-brain.md",
+   "line": 160,
+   "quote": "The daemon writes `inbox/<host>-<seq>.json` *before* its next `PROMPT_WAIT`"
+  },
+  {
+   "id": "c-plug-in",
+   "claim": "a script of your own can read inbox/ and write outbox/ (moved from the old README)",
+   "file": "docs/agent-reference.md",
+   "line": 527,
+   "quote": "so you can plug in any LLM backend — not just Claude. Write a script that reads from `inbox/`, calls your model, and writes to `outbox/`."
+  },
+  {
+   "id": "m-gl-fork",
+   "claim": "retro3dfx-gl forks sezero/MesaFX-6.2",
+   "file": "voodoo-cleanroom/FORKS.md",
+   "line": 9,
+   "quote": "| [voidsstr/retro3dfx-gl](https://github.com/voidsstr/retro3dfx-gl) | [sezero/MesaFX-6.2](https://github.com/sezero/MesaFX-6.2) |"
+  },
+  {
+   "id": "m-glide-fork",
+   "claim": "retro3dfx-glide forks sezero/glide",
+   "file": "voodoo-cleanroom/FORKS.md",
+   "line": 10,
+   "quote": "| [voidsstr/retro3dfx-glide](https://github.com/voidsstr/retro3dfx-glide) | [sezero/glide](https://github.com/sezero/glide) |"
+  },
+  {
+   "id": "m-mesa",
+   "claim": "a fork of Mesa 6.2.2's Glide driver",
+   "file": "voodoo-cleanroom/README.md",
+   "line": 274,
+   "quote": "A fork of **Mesa 6.2.2's Glide driver**"
+  },
+  {
+   "id": "m-sezero-glide",
+   "claim": "sezero/glide is the maintained fork of 3dfx's release",
+   "file": "scripts/3dfx/glide-sdk/README.md",
+   "line": 14,
+   "quote": "Vendored from [sezero/glide](https://github.com/sezero/glide) (the maintained"
+  },
+  {
+   "id": "m-vintage",
+   "claim": "the vintage tree: display driver, D3D/DDraw HAL, miniport, SGL ICD, Glide",
+   "file": "CLAUDE.md",
+   "line": 289,
+   "quote": "The vintage H5/Napalm tree (display driver, D3D/DDraw HAL,"
+  },
+  {
+   "id": "m-vintage-2",
+   "claim": "continued",
+   "file": "CLAUDE.md",
+   "line": 290,
+   "quote": "miniport, vintage SGL ICD, vintage Glide) is an active lane of this project"
+  },
+  {
+   "id": "m-vintage-source",
+   "claim": "3dfx's own H5/Napalm driver source",
+   "file": "CLAUDE.md",
+   "line": 387,
+   "quote": "3dfx's own leaked/released **H5/Napalm** driver source."
+  },
+  {
+   "id": "m-client-ai",
+   "claim": "the client carries the Fleet AI helpers",
+   "file": "client/retro_ai.py",
+   "line": 1,
+   "quote": "\"\"\"Fleet AI helpers over the retro agent protocol (agent v1.9.0+)."
+  },
+  {
+   "id": "m-linux",
+   "claim": "the Linux agent: x86-64 and ARM",
+   "file": "agent-linux/Makefile",
+   "line": 2,
+   "quote": "# Builds retro_agent_linux for x86_64 (default) and ARM (make arm)"
+  },
+  {
+   "id": "m-modetest",
+   "claim": "modetest measures what a mode change naming no refresh lands on",
+   "file": "tools/modetest/modetest.c",
+   "line": 2,
+   "quote": "modetest.exe - what does a fullscreen mode change that names NO refresh"
+  },
+  {
+   "id": "m-dashboard",
+   "claim": "the dashboard extension is a GNOME Shell extension on the login screen",
+   "file": "dashboard/README.md",
+   "line": 62,
+   "quote": "session-modes: [\"gdm\"]"
+  },
+  {
+   "id": "m-requirements",
+   "claim": "requirements.txt holds the host tooling's Python dependencies",
+   "file": "requirements.txt",
+   "line": 1,
+   "quote": "# Python dependencies for the Linux-side orchestration scripts (scripts/,"
+  },
+  {
+   "id": "m-win98-installer",
+   "claim": "provisioning/win98 holds the agent installer",
+   "file": "provisioning/win98/install_agent.bat",
+   "line": 1,
+   "quote": "@echo off"
+  },
+  {
+   "id": "m-pxe-win7",
+   "claim": "PXE: Windows 7 for a listed MAC",
+   "file": "scripts/pxe/README.md",
+   "line": 6,
+   "quote": "and, for a MAC listed in `bootfile_by_mac`, a **Windows 7** install instead"
+  },
+  {
+   "id": "m-audit",
+   "claim": "the 0.1.93 audit: 40 confirmed, 5 refuted",
+   "file": "voodoo-cleanroom/docs/research/doom3-v5/audit-0.1.93.md",
+   "line": 5,
+   "quote": "**40 confirmed, 5 refuted.**"
+  },
+  {
+   "id": "m-audit-panel",
+   "claim": "the audit covers ICD 0.1.93 and panel 2.3.0",
+   "file": "voodoo-cleanroom/docs/research/doom3-v5/audit-0.1.93.md",
+   "line": 1,
+   "quote": "# Audit of ICD 0.1.93 and panel 2.3.0 (2026-12-16)"
+  },
+  {
+   "id": "m-audit-status",
+   "claim": "each finding marked FIXED or OPEN",
+   "file": "voodoo-cleanroom/docs/research/doom3-v5/audit-0.1.93.md",
+   "line": 5,
+   "quote": "Status per finding: `FIXED r9`/`FIXED r10`"
+  },
+  {
+   "id": "m-v2-p166",
+   "claim": "the Voodoo 2 lane targets a Pentium 166",
+   "file": "voodoo-cleanroom/voodoo2/README.md",
+   "line": 6,
+   "quote": "Pentium P54C 166"
+  },
+  {
+   "id": "m-v2-98",
+   "claim": "under Windows 98 SE",
+   "file": "voodoo-cleanroom/voodoo2/README.md",
+   "line": 7,
+   "quote": "Windows 98 SE, Voodoo 2 12 MB."
+  },
+  {
+   "id": "m-v2-trace",
+   "claim": "every init step traceable",
+   "file": "voodoo-cleanroom/voodoo2/README.md",
+   "line": 8,
+   "quote": "every init step can be traced to a file"
+  },
+  {
+   "id": "m-survey",
+   "claim": "no code is copied from the H5 kernel driver",
+   "file": "voodoo-cleanroom/vcr-kmd/docs/survey-3dfx-h5-kmd.md",
+   "line": 4,
+   "quote": "**No code is copied from it"
+  },
+  {
+   "id": "m-86box",
+   "claim": "a wedge restarts an emulator",
+   "file": "voodoo-cleanroom/vcr-kmd/tools/86box/README.md",
+   "line": 7,
+   "quote": "anything that wedges the chip wedges an emulator that a"
+  },
+  {
+   "id": "m-86box-2",
+   "claim": "not a box",
+   "file": "voodoo-cleanroom/vcr-kmd/tools/86box/README.md",
+   "line": 8,
+   "quote": "script restarts, not a box that needs a person at the power button."
+  },
+  {
+   "id": "m-ddglide",
+   "claim": "ddglide: System Shock 2 on Glide, all four chips",
+   "file": "voodoo-cleanroom/ddglide/README.md",
+   "line": 1,
+   "quote": "# ddglide - System Shock 2 on Glide (all four chips of the Voodoo 5 6000)"
+  },
+  {
+   "id": "m-3dfxctl",
+   "claim": "the panel knows which stack drives the card",
+   "file": "scripts/3dfx/3dfxctl/DEPLOY.md",
+   "line": 3,
+   "quote": "A Win32 settings panel for a 3dfx card that knows **which driver stack** drives"
+  },
+  {
+   "id": "m-3dfxctl-2",
+   "claim": "writes only values that stack reads, without a reboot",
+   "file": "scripts/3dfx/3dfxctl/DEPLOY.md",
+   "line": 4,
+   "quote": "it, writes only values that stack reads, and applies them **without a reboot**."
+  },
+  {
+   "id": "m-forks-where",
+   "claim": "FORKS.md says where each change lives",
+   "file": "voodoo-cleanroom/FORKS.md",
+   "line": 12,
+   "quote": "## Where our changes live"
+  },
+  {
+   "id": "l-mit",
+   "claim": "the repository is MIT-licensed",
+   "file": "LICENSE",
+   "line": 1,
+   "quote": "MIT License"
+  },
+  {
+   "id": "l-golden",
+   "claim": "vcr-kmd is checked against register captures of the vendor driver",
+   "file": "voodoo-cleanroom/vcr-kmd/README.md",
+   "line": 22,
+   "quote": "| `golden/` | register captures from the vendor driver, the reference our math is checked against |"
+  },
+  {
+   "id": "l-survey",
+   "claim": "the H5 driver survey: what it does, so ours can be written from open sources",
+   "file": "voodoo-cleanroom/vcr-kmd/docs/survey-3dfx-h5-kmd.md",
+   "line": 5,
+   "quote": "into `vcr-kmd`**; this file records *what* that driver does and in what order,"
+  },
+  {
+   "id": "l-survey-2",
+   "claim": "written from open sources",
+   "file": "voodoo-cleanroom/vcr-kmd/docs/survey-3dfx-h5-kmd.md",
+   "line": 6,
+   "quote": "so our own driver can be written from open sources"
+  },
+  {
+   "id": "l-templates",
+   "claim": "fxD3D and vcr-disp read open drivers for structure, not copied",
+   "file": "voodoo-cleanroom/FORKS.md",
+   "line": 48,
+   "quote": "Both were read for structure, not copied."
+  },
+  {
+   "id": "l-vcr-disp",
+   "claim": "vcr-disp is original code",
+   "file": "voodoo-cleanroom/FORKS.md",
+   "line": 45,
+   "quote": "- **`vcr-disp/`** is original code modelled on the open Device3Dfx (Linux"
+  },
+  {
+   "id": "l-glide",
+   "claim": "Glide: 3dfx Glide Source Code GPL, the 1999-2000 open release",
+   "file": "voodoo-cleanroom/FORKS.md",
+   "line": 37,
+   "quote": "- **Glide:** 3dfx Glide Source Code General Public License — 3dfx's genuine"
+  },
+  {
+   "id": "l-glide-years",
+   "claim": "1999-2000 open release",
+   "file": "voodoo-cleanroom/FORKS.md",
+   "line": 38,
+   "quote": "1999–2000 open release"
+  },
+  {
+   "id": "l-mesa",
+   "claim": "MesaFX: MIT / Mesa licence",
+   "file": "voodoo-cleanroom/FORKS.md",
+   "line": 39,
+   "quote": "- **MesaFX:** MIT / Mesa license (Brian Paul et al.)."
+  },
+  {
+   "id": "l-forks-files",
+   "claim": "the forks keep the upstream licence files",
+   "file": "voodoo-cleanroom/FORKS.md",
+   "line": 41,
+   "quote": "Both allow redistribution; the forks keep the upstream license files."
+  },
+  {
+   "id": "l-sdk",
+   "claim": "the Glide SDK is under the 3dfx Glide Source Code GPL",
+   "file": "scripts/3dfx/glide-sdk/README.md",
+   "line": 15,
+   "quote": "licensed under the **3dfx Glide Source"
+  },
+  {
+   "id": "l-doschat",
+   "claim": "DOSCHAT links mTCP, so it is distributed under GPLv3",
+   "file": "agent/doschat/README.md",
+   "line": 49,
+   "quote": "mTCP is GPLv3; DOSCHAT links it, so the DOS build is distributed under GPLv3."
+  },
+  {
+   "id": "l-dali",
+   "claim": "DALI is GPL-3",
+   "file": "provisioning/dali/README.md",
+   "line": 7,
+   "quote": "fragglet/dali v0.3 (`dali-0.3.zip`, 2020-02-13), GPL-3"
+  },
+  {
+   "id": "l-dali-dhcp",
+   "claim": "mTCP's DHCP client is GPL-3",
+   "file": "provisioning/dali/README.md",
+   "line": 8,
+   "quote": "mTCP (Michael Brutman), GPL-3"
+  },
+  {
+   "id": "l-dali-ours",
+   "claim": "the kit's helpers are ours",
+   "file": "provisioning/dali/README.md",
+   "line": 9,
+   "quote": "ours: `scripts/dosgames/dali/askip.c`"
+  },
+  {
+   "id": "l-crynwr",
+   "claim": "Crynwr packet drivers are GPL",
+   "file": "provisioning/dali/README.md",
+   "line": 13,
+   "quote": "Crynwr packet driver collection, GPL"
+  },
+  {
+   "id": "l-msvcrt",
+   "claim": "the patched msvcrt import library",
+   "file": "agent/Makefile",
+   "line": 116,
+   "quote": "# Patched msvcrt import lib: _strtoui64/_strtoi64 removed (not in Win98SE msvcrt.dll)."
+  },
+  {
+   "id": "l-msvcrt-2",
+   "claim": "it overrides the system copy",
+   "file": "agent/Makefile",
+   "line": 117,
+   "quote": "# Named libmsvcrt.a and placed in lib/ so -L gives it priority over the system copy."
+  },
+  {
+   "id": "l-h5-dist",
+   "claim": "vcr-disp-h5 is not clean-room code",
+   "file": "voodoo-cleanroom/vcr-disp-h5/README.md",
+   "line": 6,
+   "quote": "**This is not clean-room code.** It is a prebuilt package of 3dfx's own H5"
+  },
+  {
+   "id": "l-h5-dist-2",
+   "claim": "vcr-disp-h5/dist is not ours",
+   "file": "voodoo-cleanroom/FORKS.md",
+   "line": 50,
+   "quote": "- **`vcr-disp-h5/dist/`** is *not* ours and not clean-room: a prebuilt vintage"
+  },
+  {
+   "id": "l-logo",
+   "claim": "the panel icon is 3dfx's own artwork",
+   "file": "scripts/3dfx/3dfxctl/make_icon.py",
+   "line": 4,
+   "quote": "The artwork is 3dfx's own: `3dfx_logo_src.ico` is the IDI_MAIN_ICON group of"
+  },
+  {
+   "id": "l-logo-src",
+   "claim": "from the AmigaMerlin 3.1 setup program",
+   "file": "scripts/3dfx/3dfxctl/make_icon.py",
+   "line": 5,
+   "quote": "the 3dfx \"Driver Setup.exe\" in the AmigaMerlin 3.1 R1 package on the share"
+  },
+  {
+   "id": "l-logo-unchanged",
+   "claim": "extracted unchanged",
+   "file": "scripts/3dfx/3dfxctl/make_icon.py",
+   "line": 8,
+   "quote": "It was extracted unchanged"
+  },
+  {
+   "id": "l-fetched-forks",
+   "claim": "the forks are cloned into build/ (gitignored)",
+   "file": "voodoo-cleanroom/FORKS.md",
+   "line": 4,
+   "quote": "them into `build/` (gitignored)"
+  },
+  {
+   "id": "l-fetched-sdks",
+   "claim": "the GoldSrc bot adapter's SDKs are not committed",
+   "file": "scripts/gamebots/adapters/goldsrc/README.md",
+   "line": 481,
+   "quote": "Neither is committed to"
+  },
+  {
+   "id": "l-badge",
+   "claim": "the badge is an original drawing, not 3dfx logo artwork",
+   "file": "docs/readme/src/assets/voodoo-badge.svg",
+   "line": 1,
+   "quote": "An ORIGINAL header badge for these figures - NOT 3dfx's logo artwork:"
+  },
+  {
+   "id": "l-badge-2",
+   "claim": "a generic chip whose four dies stand for four VSA-100s",
+   "file": "docs/readme/src/assets/voodoo-badge.svg",
+   "line": 2,
+   "quote": "a generic chip glyph whose four dies stand for the Voodoo 5 6000's four"
+  },
+  {
+   "id": "l-badge-3",
+   "claim": "the words 3dfx / VOODOO in Liberation Sans Bold",
+   "file": "docs/readme/src/assets/voodoo-badge.svg",
+   "line": 3,
+   "quote": "VSA-100 chips, and the words \"3dfx\" / \"VOODOO\" set in Liberation Sans Bold"
+  },
+  {
+   "id": "l-badge-4",
+   "claim": "OFL 1.1, converted to outlines",
+   "file": "docs/readme/src/assets/voodoo-badge.svg",
+   "line": 4,
+   "quote": "(SIL Open Font License 1.1) converted to outlines."
+  },
+  {
+   "id": "l-badge-corner",
+   "claim": "the badge sits top-right in every header",
+   "file": "docs/readme/src/STYLE.md",
+   "line": 34,
+   "quote": "sits top-right"
+  },
+  {
+   "id": "a-d3-r01",
+   "claim": "research: what DOOM 3 1.3's renderer needs",
+   "file": "voodoo-cleanroom/docs/research/doom3-v5/r01-doom3-renderer.md",
+   "line": 1,
+   "quote": "# r01 - What DOOM 3 1.3's renderer needs from OpenGL, pass by pass"
+  },
+  {
+   "id": "a-d3-r03",
+   "claim": "research: emulating cube maps",
+   "file": "voodoo-cleanroom/docs/research/doom3-v5/r03-cubemap-emulation.md",
+   "line": 1,
+   "quote": "# R03: Emulating GL_ARB_texture_cube_map on a 2D-only VSA-100, for DOOM 3"
+  },
+  {
+   "id": "a-d3-r04",
+   "claim": "research: the VSA-100's capabilities",
+   "file": "voodoo-cleanroom/docs/research/doom3-v5/r04-vsa100-capabilities.md",
+   "line": 1,
+   "quote": "# R04 - What the VSA-100 (Napalm) can do for a DOOM 3 emulation"
+  },
+  {
+   "id": "a-d3-dot3",
+   "claim": "research: DOT3 can only be emulated",
+   "file": "voodoo-cleanroom/docs/research/doom3-v5/r04-vsa100-capabilities.md",
+   "line": 55,
+   "quote": "It is also why `GL_ARB_texture_env_dot3` can only be emulated."
+  },
+  {
+   "id": "a-d3-r06",
+   "claim": "research: two-sided stencil",
+   "file": "voodoo-cleanroom/docs/research/doom3-v5/r06-two-sided-stencil-shadows.md",
+   "line": 1,
+   "quote": "# r06 - Stencil shadow volumes and two-sided stencil on a software-T&L VSA-100 stack"
+  },
+  {
+   "id": "a-d3-r07",
+   "claim": "research: CPU T&L",
+   "file": "voodoo-cleanroom/docs/research/doom3-v5/r07-cpu-tnl-performance.md",
+   "line": 1,
+   "quote": "# r07 — CPU T&L performance: a fast software-T&L ICD for DOOM 3 on a 2 GHz Athlon XP"
+  },
+  {
+   "id": "a-d3-r08",
+   "claim": "research: AA",
+   "file": "voodoo-cleanroom/docs/research/doom3-v5/r08-quincunx-aa.md",
+   "line": 1,
+   "quote": "# r08 - Quincunx AA and AA quality modes on the VSA-100 (Voodoo 5 6000, our open stack)"
+  },
+  {
+   "id": "a-d3-r10",
+   "claim": "research: the control panel",
+   "file": "voodoo-cleanroom/docs/research/doom3-v5/r10-control-panel.md",
+   "line": 1,
+   "quote": "# r10 - The 3dfx Control Panel: how it decides"
+  },
+  {
+   "id": "a-d3-093",
+   "claim": "ICD 0.1.93 rounds: the stock exe runs with bump mapping and two-sided stencil",
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/README.md",
+   "line": 1,
+   "quote": "# DOOM 3 on ICD 0.1.93: the stock exe runs, with bump mapping and two-sided stencil (2026-12-15)"
+  },
+  {
+   "id": "a-d3-093-adds",
+   "claim": "cube maps, DOT3, two-sided stencil",
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/README.md",
+   "line": 4,
+   "quote": "DOOM 3 1.3 needs and the VSA-100 lacks - cube maps, DOT3, two-sided stencil"
+  },
+  {
+   "id": "a-d3-base",
+   "claim": "the DOOM 3 baseline",
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3/README.md",
+   "line": 1,
+   "quote": "# DOOM 3 on the Voodoo 5 6000 - the baseline to measure against (2026-12-15)"
+  },
+  {
+   "id": "a-baseline",
+   "claim": "the 2026-12-15 baseline on our whole stack",
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/README.md",
+   "line": 1,
+   "quote": "# V5 6000 performance campaign - 2026-12-15 baseline on our whole stack (clean-room lane)"
+  },
+  {
+   "id": "a-baseline-sli",
+   "claim": "four chips in SLI",
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/README.md",
+   "line": 3,
+   "quote": "4-chip SLI cfg 5"
+  },
+  {
+   "id": "a-aa",
+   "claim": "4x AA: the LOD-bias cost and DOOM 3",
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1216/aa_lodbias/README.md",
+   "line": 1,
+   "quote": "# 4x AA on the V5 6000: the cost of the AA texture-LOD bias, and DOOM 3 (2026-12-16)"
+  },
+  {
+   "id": "a-nosse",
+   "claim": "Mesa's SSE vs 3DNow! on the Athlon XP",
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1216/nosse/README.md",
+   "line": 1,
+   "quote": "# Mesa's SSE vs 3DNow! vertex paths on the Athlon XP (2026-12-16) - no difference"
+  },
+  {
+   "id": "a-nosse-aba",
+   "claim": "A-B-A in one boot",
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1216/nosse/README.md",
+   "line": 6,
+   "quote": "one clean boot, A-B-A"
+  },
+  {
+   "id": "a-fxt1",
+   "claim": "forced FXT1, measured",
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/forcefxt1/README.md",
+   "line": 1,
+   "quote": "# Forced FXT1 (ICD 0.1.92 `RETROGL_TEXCOMPRESS=force`) on the V5 6000 - measured (2026-12-15)"
+  },
+  {
+   "id": "a-reinventfx",
+   "claim": "our stack against a published third-party list",
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/reinventfx/README.md",
+   "line": 1,
+   "quote": "# ReinventFX (HotHardware, 2026-11-25) against our open stack"
+  },
+  {
+   "id": "a-fsaa",
+   "claim": "FSAA frames under AmigaMerlin 3.1-R11",
+   "file": "docs/evidence/voodoo5-6000-fsaa/README.md",
+   "line": 1,
+   "quote": "# FSAA evidence — Voodoo 5 6000 + AmigaMerlin 3.1-R11 on .124 (2026-09-15)"
+  },
+  {
+   "id": "a-v2-243",
+   "claim": "the Voodoo 2 box: Pentium 166, Windows 98 SE",
+   "file": "docs/voodoo2-243-benchmarks.md",
+   "line": 4,
+   "quote": "Pentium 166 (P54C, no MMX, no CMOV), 127 MB, Windows 98 SE"
+  },
+  {
+   "id": "a-metal",
+   "claim": "every 3dfx and DOS shortcut on .243, on the metal",
+   "file": "docs/evidence/2026-10-03-243-metal-pass/README.md",
+   "line": 1,
+   "quote": "# .243 (the P1) - on-the-metal pass of its 3dfx and DOS shortcuts, 2026-10-03"
+  },
+  {
+   "id": "a-6800",
+   "claim": "a GeForce 6800 run on .143",
+   "file": "docs/benchmarks/143-geforce6800-2026-09-27.md",
+   "line": 1,
+   "quote": "# .143 (1GHZ) — GeForce 6800 benchmark, 2026-09-27"
+  },
+  {
+   "id": "a-idtech2",
+   "claim": "the id Tech 2 patch: 1920x1080 as mode 9",
+   "file": "provisioning/patches/idtech2/README.md",
+   "line": 1,
+   "quote": "# id Tech 2: 1920x1080 as mode 9 (Quake II 3.20, SiN 1.11, Soldier of Fortune)"
+  },
+  {
+   "id": "a-goldsrc",
+   "claim": "one byte per file",
+   "file": "provisioning/patches/goldsrc4554/README.md",
+   "line": 3,
+   "quote": "**One byte per file, in the staged `CounterStrike16` tree's `hw.dll` and"
+  },
+  {
+   "id": "a-goldsrc-ts",
+   "claim": "so The Specialists joins the fleet server",
+   "file": "provisioning/patches/goldsrc4554/README.md",
+   "line": 4,
+   "quote": "`sw.dll`.** Without it, The Specialists 3.0 cannot join the fleet's TS server"
+  },
+  {
+   "id": "a-avp",
+   "claim": "AvP Gold: undo the installer obfuscation",
+   "file": "provisioning/patches/avp/README.md",
+   "line": 1,
+   "quote": "# Aliens versus Predator Gold: undo the InstallShield obfuscation in the staged tree"
+  },
+  {
+   "id": "a-usbfix",
+   "claim": "USB tools compiled with the box's own csc.exe",
+   "file": "scripts/usbfix/README.md",
+   "line": 1,
+   "quote": "# usbfix / hubinfo — on-box USB diagnosis tools (compile with the box's own csc.exe)"
+  },
+  {
+   "id": "a-pxe-xp",
+   "claim": "PXE serves a Windows XP SP3 network install",
+   "file": "scripts/pxe/README.md",
+   "line": 3,
+   "quote": "Network-boot installer host for the fleet. Serves a **Windows XP SP3"
+  },
+  {
+   "id": "a-infer-98",
+   "claim": "retro-infer runs on Windows 98 SE and up",
+   "file": "retro-infer/README.md",
+   "line": 5,
+   "quote": "runs on Win98SE+)"
+  },
+  {
+   "id": "br-winver",
+   "claim": "the agent targets Windows 98 SE (WINVER=0x0410) and XP",
+   "file": "agent/Makefile",
+   "line": 2,
+   "quote": "# Targets Win98SE (WINVER=0x0410) and WinXP"
+  },
+  {
+   "id": "br-static",
+   "claim": "one statically linked console executable",
+   "file": "agent/Makefile",
+   "line": 110,
+   "quote": "LDFLAGS = -static -s"
+  },
+  {
+   "id": "br-console",
+   "claim": "console subsystem",
+   "file": "agent/Makefile",
+   "line": 111,
+   "quote": "-Wl,--subsystem,console"
+  },
+  {
+   "id": "br-cmov",
+   "claim": "a genuine Pentium raises STATUS_ILLEGAL_INSTRUCTION on CMOV",
+   "file": "agent/Makefile",
+   "line": 88,
+   "quote": "A genuine Pentium (P5) has no CMOV -> STATUS_ILLEGAL_INSTRUCTION"
+  },
+  {
+   "id": "br-ansi-stdio",
+   "claim": "mingw's stdio is built for i686",
+   "file": "agent/Makefile",
+   "line": 87,
+   "quote": "for the i686 baseline and uses CMOV"
+  },
+  {
+   "id": "br-msvcrt",
+   "claim": "-D__USE_MINGW_ANSI_STDIO=0 routes printf to the box's msvcrt.dll",
+   "file": "agent/Makefile",
+   "line": 90,
+   "quote": "printf/snprintf/etc to the box's own msvcrt.dll instead (P5-safe)."
+  },
+  {
+   "id": "br-p5-scan",
+   "claim": "the built binary is scanned for every Pentium Pro-or-later family",
+   "file": "tests/python/test_agent_is_pentium1_safe.py",
+   "line": 26,
+   "quote": "and this file now scans the BUILT binary for every P6-or-later family:"
+  },
+  {
+   "id": "br-9x-load",
+   "claim": "an import 9x cannot resolve stops the process at load",
+   "file": "agent/src/ntdyn.c",
+   "line": 5,
+   "quote": "cannot resolve kills the process at LOAD time, silently"
+  },
+  {
+   "id": "br-9x-table",
+   "claim": "the import table of the linked EXE is the honest post-condition",
+   "file": "tests/python/test_agent_win9x_imports.py",
+   "line": 32,
+   "quote": "The only honest post-condition is the import table of the linked EXE"
+  },
+  {
+   "id": "br-version-test",
+   "claim": "test_agent_version: the derived version must be >= the highest in agent/ commits",
+   "file": "tests/python/test_agent_version.py",
+   "line": 18,
+   "quote": "Invariant: the version the Makefile would derive is >= the highest version"
+  },
+  {
+   "id": "br-update-path",
+   "claim": "the update path is the registry value UpdatePath",
+   "file": "agent/src/autoupdate.c",
+   "line": 38,
+   "quote": "#define UPDATE_VALUE      \"UpdatePath\""
+  },
+  {
+   "id": "br-chat-path",
+   "claim": "the chat client path is ChatUpdatePath",
+   "file": "agent/src/autoupdate.c",
+   "line": 39,
+   "quote": "#define CHAT_UPDATE_VALUE \"ChatUpdatePath\""
+  },
+  {
+   "id": "br-loop-guard",
+   "claim": "a distinct remote version is attempted once",
+   "file": "agent/src/autoupdate.c",
+   "line": 92,
+   "quote": "#define LAST_UPDATE_VALUE \"LastUpdateVer\"  /* loop-guard: version we last tried */"
+  },
+  {
+   "id": "br-rollback",
+   "claim": "rolling back means pointing UpdatePath at an archived build",
+   "file": "agent/src/autoupdate.c",
+   "line": 491,
+   "quote": "point UpdatePath at the archived build you actually want."
+  },
+  {
+   "id": "br-size-fallback",
+   "claim": "with no .ver the agent compares sizes",
+   "file": "agent/src/autoupdate.c",
+   "line": 509,
+   "quote": "/* No .ver on share — legacy behavior: compare sizes. */"
+  },
+  {
+   "id": "br-9x-lock",
+   "claim": "a 9x process can outlive TerminateProcess, keeping the exe locked",
+   "file": "agent/src/autoupdate.c",
+   "line": 537,
+   "quote": "gone, and a 9x process can outlive TerminateProcess for a long time"
+  },
+  {
+   "id": "br-chat-size",
+   "claim": "the chat client is updated when its size differs",
+   "file": "agent/src/autoupdate.c",
+   "line": 272,
+   "quote": "if (local_size == remote_size) {"
+  },
+  {
+   "id": "br-chat-kill",
+   "claim": "the running client is stopped",
+   "file": "agent/src/autoupdate.c",
+   "line": 282,
+   "quote": "kill_count = kill_retro_chat();"
+  },
+  {
+   "id": "br-chat-relaunch",
+   "claim": "and started again",
+   "file": "agent/src/autoupdate.c",
+   "line": 311,
+   "quote": "/* Relaunch the new binary. CreateProcess (not start) so it inherits"
+  },
+  {
+   "id": "br-chat-tags",
+   "claim": "the chat client is tagged retro-chat-vX.Y.Z",
+   "file": "agent/tools/Makefile",
+   "line": 8,
+   "quote": "# Releases are tagged with retro-chat-vX.Y.Z and uploaded to:"
+  },
+  {
+   "id": "br-chat-tracked",
+   "claim": "the chat client latest pointer",
+   "file": "agent/tools/Makefile",
+   "line": 11,
+   "quote": "# A \"latest pointer\" is also written to:"
+  },
+  {
+   "id": "br-linux-arm-cc",
+   "claim": "the ARMv7 build uses arm-linux-gnueabihf-gcc",
+   "file": "agent-linux/Makefile",
+   "line": 58,
+   "quote": "arm: CC = arm-linux-gnueabihf-gcc"
+  },
+  {
+   "id": "br-brain-units",
+   "claim": "the brain runs as a systemd --user unit",
+   "file": "scripts/README-chat-brain.md",
+   "line": 342,
+   "quote": "`retro-chat-brain.service` | `systemctl --user` unit"
+  },
+  {
+   "id": "lic-sli-port",
+   "claim": "vcrmp_sli.c is a port of Glide GPL code, under the Glide licence",
+   "file": "voodoo-cleanroom/vcr-kmd/miniport/vcrmp_sli.c",
+   "line": 4,
+   "quote": "A port of 3dfx's own sequence from the Glide GPL source,",
+   "also": [
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/miniport/vcrmp_sli.c",
+     "line": 16,
+     "quote": "Licence: 3DFX GLIDE Source Code General Public License, like our Glide fork."
+    },
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/miniport/vcrmp_sli.c",
+     "line": 7,
+     "quote": "(+ h3cinit.c h3InitResetAll,"
+    },
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/miniport/vcrmp_sli.c",
+     "line": 12,
+     "quote": "plus the 3D sliCtrl value of glide3/src/gsst.c _grEnableSliCtrl /"
+    }
+   ]
+  },
+  {
+   "id": "lic-sli-h",
+   "claim": "vcr_sli.h declares the same licence",
+   "file": "voodoo-cleanroom/vcr-kmd/include/vcr_sli.h",
+   "line": 24,
+   "quote": "Licence: the sequence is a port of 3DFX GLIDE Source Code General Public"
+  },
+  {
+   "id": "lic-sli-built",
+   "claim": "vcrmp_sli.c is built into vcrmp.sys",
+   "file": "voodoo-cleanroom/vcr-kmd/Makefile",
+   "line": 40,
+   "quote": "miniport/vcrmp_multi.c miniport/vcrmp_sli.c"
+  },
+  {
+   "id": "lic-h3hw",
+   "claim": "fxD3D's h3hw.h is extracted from Glide's h3 headers, under the Glide licence",
+   "file": "scripts/3dfx/driver/nt/hw/h3hw.h",
+   "line": 5,
+   "quote": "EXTRACTED (not vendored verbatim) from the open 3dfx-GPL Glide3 h3 tree at",
+   "also": [
+    {
+     "file": "scripts/3dfx/driver/nt/hw/h3hw.h",
+     "line": 19,
+     "quote": "License: 3dfx GLIDE GENERAL PUBLIC LICENSE (our license base, FORKS.md)."
+    }
+   ]
+  },
+  {
+   "id": "lic-h3hw-built",
+   "claim": "h3hw.h reaches fxd3ddd.dll through gbk/gbk.h",
+   "file": "scripts/3dfx/driver/nt/gbk/gbk.h",
+   "line": 27,
+   "quote": "#include \"../hw/h3hw.h\"",
+   "also": [
+    {
+     "file": "scripts/3dfx/driver/nt/SOURCES",
+     "line": 8,
+     "quote": "TARGETNAME=fxd3ddd"
+    },
+    {
+     "file": "scripts/3dfx/driver/nt/SOURCES",
+     "line": 26,
+     "quote": "gbkernel.c"
+    }
+   ]
+  },
+  {
+   "id": "m-dos-findings",
+   "claim": "the DOS-lane findings of August 2026",
+   "file": "docs/findings-dos-lane-2026-08-13.md",
+   "line": 18,
+   "quote": "Every finding below is DOS lane: the game manager, its batch files, MS-DOS mode"
+  },
+  {
+   "id": "m-bnn-spec",
+   "claim": "the BNN spec: the Python reference, the C engine and the 3dfx GPU backend bit-identical",
+   "file": "tools/rim/bnn/BNN-SPEC.md",
+   "line": 4,
+   "quote": "The Python reference (`eval_bnn_ref.py`), the C engine, and the 3dfx GPU",
+   "also": [
+    {
+     "file": "tools/rim/bnn/BNN-SPEC.md",
+     "line": 5,
+     "quote": "backend must all produce **bit-identical** hidden activations, output scores,"
+    }
+   ]
+  },
+  {
+   "id": "m-tabular",
+   "claim": "the tabular datasets and sklearn references the GBDT / RF / SVM trainer is compared against",
+   "file": "tools/rim/tabular/README.md",
+   "line": 4,
+   "quote": "the C GBDT / random-forest / SVM trainer is compared against. Everything is"
+  },
+  {
+   "id": "m-rainbowsix",
+   "claim": "Rainbow Six: an official GOG build, and the fleet files added",
+   "file": "provisioning/rainbowsix/README.md",
+   "line": 9,
+   "quote": "**An official GOG.com build**, not a retail-CD install and not a rip. Proven",
+   "also": [
+    {
+     "file": "provisioning/rainbowsix/README.md",
+     "line": 4,
+     "quote": "These are the four fleet files added on top of the vendor build; the tree"
+    }
+   ]
+  },
+  {
+   "id": "m-ddk-not-here",
+   "claim": "the DDK itself is not in the repository",
+   "file": "provisioning/ddk/README.md",
+   "line": 19,
+   "quote": "The Microsoft DDK is not redistributed in this repo (it's Microsoft's), so —"
+  },
+  {
+   "id": "m-bios-not-committed",
+   "claim": "the recovery image is not committed",
+   "file": "provisioning/bios-recovery/.gitignore",
+   "line": 2,
+   "quote": "recovery.img"
+  }
+ ]
+}

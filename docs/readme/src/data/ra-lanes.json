@@ -1,0 +1,577 @@
+{
+  "figure": "ra-lanes",
+  "about": "Every string the ra-lanes figure (diagrams/ra_lanes.py) draws about a driver lane, and every cell of its differences table, with the file in THIS repository, the line and the verbatim quote that state it. 'text' is what is drawn; 'also' lists further sources for the same string. The module checks every quote at build time: a quote that has moved is reported, a quote that is gone fails the build. Facts about the vintage lane are cited from this repository's own descriptions of it (CLAUDE.md's Driver Stack Map, voodoo-cleanroom/README.md section 18, the voodoo5-driver-dev skill); the vintage lane's own documents live in https://github.com/voidsstr/retro-3dfx.",
+  "rows": [
+    {
+      "id": "lane-cleanroom",
+      "text": "Clean-room lane · this repo",
+      "file": "voodoo-cleanroom/README.md",
+      "line": 16,
+      "quote": "directory is the **clean-room** stack."
+    },
+    {
+      "id": "lane-vintage",
+      "text": "Vintage lane · voidsstr/retro-3dfx",
+      "file": "voodoo-cleanroom/README.md",
+      "line": 17,
+      "quote": "holds the **vintage** stack, built from 3dfx's own leaked H5/Napalm driver"
+    },
+    {
+      "id": "source-cleanroom",
+      "text": "Open source: Mesa 6.2.2 under MIT, 3dfx's Glide under its 1999–2000 GPL, and code we wrote.",
+      "md": "Open source: Mesa 6.2.2 (MIT, via sezero's MesaFX), 3dfx's own Glide (released under the 3dfx Glide Source Code GPL in 1999–2000), and our own driver code",
+      "file": "voodoo-cleanroom/README.md",
+      "line": 4,
+      "quote": "entirely from source we can read: 3dfx's own **Glide** (released under the 3dfx Glide Source Code GPL in 1999–2000), **Mesa 6.2.2**'s Glide driver (MIT, Brian Paul, via sezero's MesaFX), and **our own display-driver code**."
+    },
+    {
+      "id": "source-vintage",
+      "text": "3dfx's own H5/Napalm driver source and SGI's 1991–97 OpenGL, rebuilt and fixed by us.",
+      "md": "3dfx's own H5/Napalm driver source and SGI's 1991–97 OpenGL, which we build, deploy, test and fix",
+      "file": "CLAUDE.md",
+      "line": 387,
+      "quote": "3dfx's own leaked/released **H5/Napalm** driver source.",
+      "also": [
+        {
+          "file": "voodoo-cleanroom/README.md",
+          "line": 1963,
+          "quote": "3dfx's leaked/released H5 source; SGI 1991–97 OpenGL"
+        },
+        {
+          "file": "CLAUDE.md",
+          "line": 388,
+          "quote": "it is ours to build, deploy, test and fix"
+        }
+      ]
+    },
+    {
+      "id": "purpose-cleanroom",
+      "text": "Every layer is source we can fix, instrument and optimize",
+      "file": "voodoo-cleanroom/README.md",
+      "line": 6,
+      "quote": "Every layer is source we can fix, instrument and optimize."
+    },
+    {
+      "id": "purpose-vintage",
+      "text": "3dfx's own driver: we build it, test it on the Voodoo hardware, fix its real bugs and optimize it",
+      "file": "CLAUDE.md",
+      "line": 291,
+      "quote": "are expected to build it, deploy it, test it on the Voodoo hardware, and fix and optimize the real bugs in it."
+    },
+    {
+      "id": "icd-cleanroom-title",
+      "text": "MesaFX ICD",
+      "file": "voodoo-cleanroom/README.md",
+      "line": 63,
+      "quote": "| **OpenGL ICD** (MesaFX 6.2.2 fork) |"
+    },
+    {
+      "id": "icd-cleanroom-origin",
+      "text": "OpenGL, Mesa 6.2.2 fork",
+      "file": "voodoo-cleanroom/README.md",
+      "line": 63,
+      "quote": "| **OpenGL ICD** (MesaFX 6.2.2 fork) |",
+      "also": [
+        {
+          "file": "voodoo-cleanroom/FORKS.md",
+          "line": 9,
+          "quote": "| [voidsstr/retro3dfx-gl](https://github.com/voidsstr/retro3dfx-gl) | [sezero/MesaFX-6.2](https://github.com/sezero/MesaFX-6.2) |"
+        }
+      ]
+    },
+    {
+      "id": "icd-cleanroom-versions",
+      "text": "versions 0.1.x",
+      "file": "voodoo-cleanroom/README.md",
+      "line": 1966,
+      "quote": "| ICD size / version | ~2.7 MB / **0.1.x** |"
+    },
+    {
+      "id": "icd-cleanroom-brand",
+      "text": "[voodoo-cleanroom 0.1.N] in GL_VERSION",
+      "md": "`[voodoo-cleanroom 0.1.N]` in `GL_VERSION`",
+      "file": "voodoo-cleanroom/README.md",
+      "line": 1967,
+      "quote": "the build is in `GL_VERSION` `… [voodoo-cleanroom 0.1.N]`"
+    },
+    {
+      "id": "icd-cleanroom-size",
+      "text": "~2.7 MB",
+      "file": "voodoo-cleanroom/README.md",
+      "line": 1966,
+      "quote": "| ICD size / version | ~2.7 MB / **0.1.x** |"
+    },
+    {
+      "id": "ddglide-title",
+      "text": "ddglide",
+      "file": "voodoo-cleanroom/ddglide/README.md",
+      "line": 1,
+      "quote": "# ddglide - System Shock 2 on Glide (all four chips of the Voodoo 5 6000)"
+    },
+    {
+      "id": "ddglide-api",
+      "text": "DirectX 6",
+      "md": "the Dark Engine's DirectX 6 (System Shock 2, Thief Gold)",
+      "file": "voodoo-cleanroom/ddglide/README.md",
+      "line": 4,
+      "quote": "translates its DirectX 6 calls (IDirectDraw4, IDirectDrawSurface4, IDirect3D3,",
+      "also": [
+        {
+          "file": "CLAUDE.md",
+          "line": 343,
+          "quote": "`ddraw.dll` translating the Dark Engine's DirectX 6 calls to our h5 Glide on four chips"
+        },
+        {
+          "file": "voodoo-cleanroom/ddglide/README.md",
+          "line": 43,
+          "quote": "**Thief Gold 1.37** uses the same renderer and runs through the same DLL:"
+        }
+      ]
+    },
+    {
+      "id": "ddglide-file",
+      "text": "ddraw.dll",
+      "file": "voodoo-cleanroom/ddglide/README.md",
+      "line": 3,
+      "quote": "**What:** a `ddraw.dll` that sits beside System Shock 2's engine and"
+    },
+    {
+      "id": "icd-vintage-title",
+      "text": "SGL ICD",
+      "file": "CLAUDE.md",
+      "line": 395,
+      "quote": "- **Vintage SGI/3dfx SGL OpenGL ICD:**"
+    },
+    {
+      "id": "icd-vintage-origin",
+      "text": "OpenGL, SGI 1991–97 + 3dfx",
+      "file": "voodoo-cleanroom/README.md",
+      "line": 1963,
+      "quote": "3dfx's leaked/released H5 source; SGI 1991–97 OpenGL",
+      "also": [
+        {
+          "file": "CLAUDE.md",
+          "line": 409,
+          "quote": "| origin | Mesa 6.2.2 (Brian Paul) | SGI 1991-97 / 3dfx |"
+        }
+      ]
+    },
+    {
+      "id": "icd-vintage-versions",
+      "text": "versions 0.1.0–0.5.0",
+      "md": "versions 0.1.0–0.5.0 (the version is in the renderer string from 0.2.0)",
+      "file": "voodoo-cleanroom/README.md",
+      "line": 1966,
+      "quote": "~704 KB / **0.1.0–0.5.0** (the version is in the renderer string from 0.2.0) |"
+    },
+    {
+      "id": "icd-vintage-brand",
+      "text": "3Dfx … [retro3dfx 0.x] in the renderer string",
+      "md": "`3Dfx … [retro3dfx 0.x]` in the renderer string",
+      "file": "voodoo-cleanroom/README.md",
+      "line": 1967,
+      "quote": "`3Dfx … [retro3dfx 0.x]`"
+    },
+    {
+      "id": "icd-vintage-size",
+      "text": "~704 KB",
+      "file": "voodoo-cleanroom/README.md",
+      "line": 1966,
+      "quote": "~704 KB / **0.1.0–0.5.0**"
+    },
+    {
+      "id": "glide-cleanroom-title",
+      "text": "h5 Glide 3",
+      "file": "voodoo-cleanroom/README.md",
+      "line": 65,
+      "quote": "| **Glide 3, Voodoo 4/5 (`h5`)** |"
+    },
+    {
+      "id": "glide-cleanroom-origin",
+      "text": "fork of 3dfx's GPL Glide",
+      "md": "a fork of sezero/glide, 3dfx's 1999–2000 GPL release",
+      "file": "voodoo-cleanroom/FORKS.md",
+      "line": 10,
+      "quote": "| [voidsstr/retro3dfx-glide](https://github.com/voidsstr/retro3dfx-glide) | [sezero/glide](https://github.com/sezero/glide) |",
+      "also": [
+        {
+          "file": "voodoo-cleanroom/FORKS.md",
+          "line": 37,
+          "quote": "- **Glide:** 3dfx Glide Source Code General Public License — 3dfx's genuine 1999–2000 open release"
+        }
+      ]
+    },
+    {
+      "id": "glide-cleanroom-file",
+      "text": "glide3x.dll",
+      "file": "voodoo-cleanroom/README.md",
+      "line": 65,
+      "quote": "`glide3x.dll` md5 `0fa2da0a`"
+    },
+    {
+      "id": "glide-vintage-title",
+      "text": "Glide 2 and 3",
+      "file": ".claude/skills/voodoo5-driver-dev/SKILL.md",
+      "line": 52,
+      "quote": "`glide2x/glide3x.dll`",
+      "also": [
+        {
+          "file": "CLAUDE.md",
+          "line": 289,
+          "quote": "The vintage H5/Napalm tree (display driver, D3D/DDraw HAL, miniport, vintage SGL ICD, vintage Glide)"
+        }
+      ]
+    },
+    {
+      "id": "glide-vintage-origin",
+      "text": "from the H5 source tree",
+      "file": ".claude/skills/voodoo5-driver-dev/SKILL.md",
+      "line": 8,
+      "quote": "3dfx's leaked H5/Napalm tree,",
+      "also": [
+        {
+          "file": "CLAUDE.md",
+          "line": 289,
+          "quote": "The vintage H5/Napalm tree (display driver, D3D/DDraw HAL, miniport, vintage SGL ICD, vintage Glide)"
+        }
+      ]
+    },
+    {
+      "id": "glide-vintage-files",
+      "text": "glide2x.dll · glide3x.dll",
+      "file": ".claude/skills/voodoo5-driver-dev/SKILL.md",
+      "line": 52,
+      "quote": "`glide2x/glide3x.dll`"
+    },
+    {
+      "id": "display-cleanroom-title",
+      "text": "vcrdd.dll",
+      "file": "voodoo-cleanroom/vcr-kmd/README.md",
+      "line": 5,
+      "quote": "**GDI display driver** (`vcrdd.dll`)"
+    },
+    {
+      "id": "display-cleanroom-role",
+      "text": "vcr-kmd display driver",
+      "file": "voodoo-cleanroom/vcr-kmd/README.md",
+      "line": 1,
+      "quote": "# vcr-kmd — our own XP kernel-mode driver pair for 3dfx cards",
+      "also": [
+        {
+          "file": "CLAUDE.md",
+          "line": 332,
+          "quote": "OUR code: XDDM miniport `vcrmp.sys` + GDI display DLL `vcrdd.dll`, mingw-built, every import checked against XP SP3"
+        }
+      ]
+    },
+    {
+      "id": "display-cleanroom-features",
+      "text": "2D, DirectDraw, DX7 Direct3D HAL",
+      "file": "CLAUDE.md",
+      "line": 363,
+      "quote": "miniport + display DLL with 2D engine, DirectDraw and a DX7 D3D HAL"
+    },
+    {
+      "id": "display-vintage-title",
+      "text": "3dfxv5d.dll",
+      "file": ".claude/skills/voodoo5-driver-dev/SKILL.md",
+      "line": 50,
+      "quote": "**What ships:** `3dfxv5d.dll` (display + DDraw + D3D6/7/8 HAL, WFP-safe"
+    },
+    {
+      "id": "display-vintage-role",
+      "text": "H5 display driver",
+      "file": "CLAUDE.md",
+      "line": 391,
+      "quote": "- **Display driver + full D3D/DDraw HAL:** `retro-3dfx/3dfx Driver Code/H5/W2K/Src/Video/Displays/H5/`"
+    },
+    {
+      "id": "display-vintage-features",
+      "text": "2D, DirectDraw, DX7 Direct3D HAL",
+      "md": "2D, DirectDraw, DX7 Direct3D HAL (a `DX=8` build compiles and has not been deployed)",
+      "file": "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/reports/vendor.md",
+      "line": 40,
+      "quote": "**3dfx never shipped a DirectX 8 HAL on NT.** The W2K driver is a DX7 DDI",
+      "also": [
+        {
+          "file": "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/reports/vendor.md",
+          "line": 42,
+          "quote": "retro3dfx made the DX8 build compile on 2026-08-13 (commit `c34d62f`)"
+        },
+        {
+          "file": "voodoo-cleanroom/vcr-kmd/evidence/d3dplan_1112/reports/runtime.md",
+          "line": 143,
+          "quote": "the project's DX=8 build \"has never run\""
+        },
+        {
+          "file": "voodoo-cleanroom/README.md",
+          "line": 1968,
+          "quote": "its own H5 display driver + D3D HAL + miniport"
+        }
+      ]
+    },
+    {
+      "id": "display-vintage-built",
+      "text": "built as 3dfxvs.dll, shipped under a WFP-safe name",
+      "md": "built as `3dfxvs.dll`, shipped as `3dfxv5d.dll` (a WFP-safe name)",
+      "file": ".claude/skills/voodoo5-driver-dev/SKILL.md",
+      "line": 50,
+      "quote": "**What ships:** `3dfxv5d.dll` (display + DDraw + D3D6/7/8 HAL, WFP-safe renamed from `3dfxvs.dll`)"
+    },
+    {
+      "id": "miniport-cleanroom-title",
+      "text": "vcrmp.sys",
+      "file": "voodoo-cleanroom/vcr-kmd/README.md",
+      "line": 5,
+      "quote": "the **miniport** (`vcrmp.sys`)"
+    },
+    {
+      "id": "miniport-cleanroom-role",
+      "text": "vcr-kmd miniport",
+      "file": "voodoo-cleanroom/vcr-kmd/README.md",
+      "line": 1,
+      "quote": "# vcr-kmd — our own XP kernel-mode driver pair for 3dfx cards",
+      "also": [
+        {
+          "file": "voodoo-cleanroom/vcr-kmd/README.md",
+          "line": 5,
+          "quote": "the **miniport** (`vcrmp.sys`)"
+        }
+      ]
+    },
+    {
+      "id": "miniport-cleanroom-features",
+      "text": "modes, 4-chip SLI and AA, board clock",
+      "md": "mode set, 4-chip SLI and AA, the V5 6000's external clock",
+      "file": "voodoo-cleanroom/vcr-kmd/README.md",
+      "line": 16,
+      "quote": "| `miniport/` | `vcrmp.sys`: PCI discovery, mode set, CLUT, user mappings for Glide, the flight recorder, the boot-safety counter |",
+      "also": [
+        {
+          "file": "voodoo-cleanroom/vcr-kmd/README.md",
+          "line": 350,
+          "quote": "**FOUR CHIPS ON OUR KERNEL DRIVER (2026-09-26).**"
+        },
+        {
+          "file": "voodoo-cleanroom/vcr-kmd/README.md",
+          "line": 354,
+          "quote": "port of the Glide GPL `dos_mode.c` sequence (`miniport/vcrmp_sli.c`) and programs the V5 6000's external clock through the HiNT bridge GPIO"
+        },
+        {
+          "file": "CLAUDE.md",
+          "line": 332,
+          "quote": "**in-game AA works (2026-09-30)**"
+        }
+      ]
+    },
+    {
+      "id": "miniport-vintage-title",
+      "text": "3dfxv5m.sys",
+      "file": ".claude/skills/voodoo5-driver-dev/SKILL.md",
+      "line": 51,
+      "quote": "`3dfxv5m.sys` (miniport, renamed from"
+    },
+    {
+      "id": "miniport-vintage-role",
+      "text": "H5 miniport",
+      "file": "CLAUDE.md",
+      "line": 289,
+      "quote": "The vintage H5/Napalm tree (display driver, D3D/DDraw HAL, miniport, vintage SGL ICD, vintage Glide)"
+    },
+    {
+      "id": "miniport-vintage-features",
+      "text": "2-way SLI and AA",
+      "md": "SLI and AA (`SLIAA.C`), 2-way SLI by default on the 5500; built as `3dfxvsm.sys`",
+      "file": ".claude/skills/voodoo5-driver-dev/SKILL.md",
+      "line": 143,
+      "quote": "Miniport: `SLIAA.C`.",
+      "also": [
+        {
+          "file": ".claude/skills/voodoo5-driver-dev/SKILL.md",
+          "line": 129,
+          "quote": "`SSTH3_SLI_AA_CONFIGURATION` (0=single-chip, 2=2-way SLI default on 5500 — Glide reads it too)"
+        },
+        {
+          "file": ".claude/skills/voodoo5-driver-dev/SKILL.md",
+          "line": 51,
+          "quote": "`3dfxv5m.sys` (miniport, renamed from `3dfxvsm.sys`)"
+        }
+      ]
+    },
+    {
+      "id": "board-cleanroom-title",
+      "text": "Voodoo 5 6000",
+      "file": "voodoo-cleanroom/vcr-kmd/README.md",
+      "line": 6,
+      "quote": "First target: the Voodoo 5 6000 on `.124`"
+    },
+    {
+      "id": "board-cleanroom-detail",
+      "text": "4 × VSA-100 · box .124",
+      "md": "Voodoo 5 6000 (4 × VSA-100) in `.124`; the whole lane — ICD, Glide and kernel driver — has run there since 2026-09-26",
+      "file": "voodoo-cleanroom/README.md",
+      "line": 103,
+      "quote": "| **`.124`** | Voodoo 5 6000 (Strange God AGP reproduction, `121A:0009`, 4 VSA-100 chips)",
+      "also": [
+        {
+          "file": "CLAUDE.md",
+          "line": 332,
+          "quote": "**drives the V5 6000 on `.124` (2026-09-26)**"
+        },
+        {
+          "file": "CLAUDE.md",
+          "line": 332,
+          "quote": "**Quake II on our ICD + Glide + kernel driver = the whole stack ours"
+        },
+        {
+          "file": "voodoo-cleanroom/README.md",
+          "line": 65,
+          "quote": "**Drives the V5 6000** under our kernel driver"
+        }
+      ]
+    },
+    {
+      "id": "board-vintage-title",
+      "text": "Voodoo 5 5500",
+      "file": "voodoo-cleanroom/README.md",
+      "line": 104,
+      "quote": "| **`.143`** | Voodoo 5 5500, second adapter behind a GeForce 6800 | The vintage lane's box."
+    },
+    {
+      "id": "board-vintage-detail",
+      "text": "2 × VSA-100 · box .143",
+      "md": "Voodoo 5 5500 (2 × VSA-100) in `.143`, where its runs were measured in July and August 2026 (a driver audit on 2026-11-11 found only a ghost entry for the card there); and the Voodoo 5 6000 (4 × VSA-100) in `.133` (August 2026, 256 MB mode, 4-way SLI) and `.191` (September 2026)",
+      "file": "scripts/benchmarks/README.md",
+      "line": 37,
+      "quote": "| `voodoo5-5500` | Voodoo5 5500 | 16 | off, 2x | 2x VSA-100, RGSS, no T&L/shaders |",
+      "also": [
+        {
+          "file": "voodoo-cleanroom/README.md",
+          "line": 104,
+          "quote": "| **`.143`** | Voodoo 5 5500, second adapter behind a GeForce 6800 | The vintage lane's box."
+        },
+        {
+          "file": "voodoo-cleanroom/README.md",
+          "line": 259,
+          "quote": "Per-run JSON of `driver-bench` runs through 2026-07-24 — this stack's `.124` runs **and** vintage-lane `.143` runs"
+        },
+        {
+          "file": "voodoo-cleanroom/README.md",
+          "line": 1368,
+          "quote": "Earlier Voodoo 5 history: on the V5 5500 (2026-08-14) the vintage lane's tuned 0.4.0 ICD"
+        },
+        {
+          "file": ".claude/evidence-readiness-2026-11-11/drivers.md",
+          "line": 25,
+          "quote": "A ghost Voodoo5 5500 and AmigaMerlin leftovers make FLEETRES think .143 has Glide (FR_GLIDE=1)."
+        },
+        {
+          "file": "CLAUDE.md",
+          "line": 397,
+          "quote": "(0.4.x on .143, 0.5.x on .133)"
+        },
+        {
+          "file": "CLAUDE.md",
+          "line": 399,
+          "quote": "`.133` \"P3-DUAL\" held the **V5 6000**"
+        },
+        {
+          "file": "docs/specpicks-voodoo5-6000.md",
+          "line": 569,
+          "quote": "on 2026-08-12, on a third machine"
+        },
+        {
+          "file": ".claude/skills/voodoo5-driver-dev/SKILL.md",
+          "line": 40,
+          "quote": "256MB mode = 64MB/chip, 4-way SLI verified"
+        },
+        {
+          "file": "voodoo-cleanroom/vcr-kmd/evidence/colours_1214/README.md",
+          "line": 136,
+          "quote": "the September fault was the vintage lane on .191"
+        }
+      ]
+    },
+    {
+      "id": "build-cleanroom-title",
+      "text": "mingw gcc 13 on Linux",
+      "file": "voodoo-cleanroom/README.md",
+      "line": 1965,
+      "quote": "| Build | mingw gcc 13 on Linux | Wine + MSVC / Windows 2000 DDK |"
+    },
+    {
+      "id": "build-cleanroom-tests",
+      "text": "tests/run_all.sh",
+      "md": "`tests/run_all.sh`",
+      "file": "CLAUDE.md",
+      "line": 375,
+      "quote": "- **Tests:** `bash tests/run_all.sh` (Python client + agent-C + MesaFX ICD logic)."
+    },
+    {
+      "id": "build-vintage-title",
+      "text": "Wine + VC6 + W2K DDK",
+      "md": "Wine + VC6 + Windows 2000 DDK",
+      "file": ".claude/skills/voodoo5-driver-dev/SKILL.md",
+      "line": 61,
+      "quote": "## Build (Wine-hosted VC6 + W2K DDK)",
+      "also": [
+        {
+          "file": "voodoo-cleanroom/README.md",
+          "line": 1965,
+          "quote": "| Build | mingw gcc 13 on Linux | Wine + MSVC / Windows 2000 DDK |"
+        }
+      ]
+    },
+    {
+      "id": "build-vintage-tests",
+      "text": "predeploy gate, d3dlab goldens",
+      "md": "`predeploy.sh` gate, `d3dlab` goldens",
+      "file": "voodoo-cleanroom/README.md",
+      "line": 1969,
+      "quote": "| Tests | `../tests/` | `retro-3dfx/tests/` (`predeploy.sh`, `d3dlab` goldens) |",
+      "also": [
+        {
+          "file": "CLAUDE.md",
+          "line": 402,
+          "quote": "- **Tests:** `retro-3dfx/tests/` (source-invariants, `d3dlab` pixel goldens, predeploy gate)"
+        }
+      ]
+    },
+    {
+      "id": "recorder-cleanroom",
+      "text": "A flight-recorder ring, found in crash dumps",
+      "file": "CLAUDE.md",
+      "line": 332,
+      "quote": "flight recorder (ring found in crash dumps by `vcrdump`/`vcrctl dump`)"
+    },
+    {
+      "id": "recorder-vintage",
+      "text": "A flight-recorder ring in the registry (RLog00..RLog31)",
+      "md": "A flight-recorder ring in the registry (`RLog00..RLog31`)",
+      "file": ".claude/skills/voodoo5-driver-dev/SKILL.md",
+      "line": 122,
+      "quote": "- **Flight recorder (in the deployed driver):** registry ring `RLog00..RLog31`"
+    },
+    {
+      "id": "guidance",
+      "text": "read for guidance",
+      "file": "CLAUDE.md",
+      "line": 332,
+      "quote": "vintage H5 source read for guidance only"
+    },
+    {
+      "id": "yardstick",
+      "text": "Both lanes are measured against a third driver, AmigaMerlin 3.1-R11; every benchmark row names its stack.",
+      "file": "voodoo-cleanroom/README.md",
+      "line": 1971,
+      "quote": "**AmigaMerlin** (3.1-R11 on `.124`) is a third, retail driver — the stable yardstick both lanes are measured against.",
+      "also": [
+        {
+          "file": "CLAUDE.md",
+          "line": 312,
+          "quote": "- **Benchmark numbers belong to the stack that produced them.**"
+        }
+      ]
+    }
+  ]
+}

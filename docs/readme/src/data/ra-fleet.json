@@ -1,0 +1,523 @@
+{
+ "about": "Facts behind the ra-fleet figure (docs/readme/ra-fleet.svg). Every label the figure draws cites the ids of the facts it rests on; build.py checks each quote against its file and line in this repository, and diagrams/ra_fleet.py refuses a drawn number that none of its cited quotes contains.",
+ "facts": [
+  {
+   "id": "agent-tcp",
+   "fact": "The agent's framed protocol listens on TCP 9898.",
+   "file": "agent/shared/frameproto.h",
+   "line": 19,
+   "quote": "#define AGENT_TCP_PORT      9898"
+  },
+  {
+   "id": "agent-alt",
+   "fact": "TCP 9897 is a second listener for direct script access.",
+   "file": "agent/shared/frameproto.h",
+   "line": 20,
+   "quote": "#define AGENT_TCP_PORT_ALT  9897  /* Secondary port for direct script access */"
+  },
+  {
+   "id": "agent-udp",
+   "fact": "The agent broadcasts its discovery announcement on UDP 9899.",
+   "file": "agent/shared/frameproto.h",
+   "line": 21,
+   "quote": "#define AGENT_UDP_PORT      9899  /* UDP discovery broadcast */"
+  },
+  {
+   "id": "discovery-30s",
+   "fact": "The discovery broadcast repeats every 30,000 ms (30 s).",
+   "file": "agent/shared/frameproto.h",
+   "line": 27,
+   "quote": "#define DISCOVERY_INTERVAL  30000  /* ms between discovery broadcasts */"
+  },
+  {
+   "id": "frame-format",
+   "fact": "Every frame is a little-endian 32-bit length followed by the payload.",
+   "file": "agent/shared/frameproto.h",
+   "line": 10,
+   "quote": "Frame format (both directions): [uint32 LE payload length][payload]."
+  },
+  {
+   "id": "auth-first",
+   "fact": "A client's first frame must be AUTH <secret>.",
+   "file": "agent/shared/frameproto.h",
+   "line": 11,
+   "quote": "First client frame must be \"AUTH <secret>\""
+  },
+  {
+   "id": "fleet-os",
+   "fact": "The agent manages Win9x, XP and 7 fleet boxes.",
+   "file": "agent/src/hostpolicy.h",
+   "line": 6,
+   "quote": "All of that is correct on a Win9x/XP/7"
+  },
+  {
+   "id": "cmd-exec",
+   "fact": "EXEC is an agent command.",
+   "file": "agent/src/handlers.c",
+   "line": 47,
+   "quote": "{ \"EXEC\",       1, NULL,              handle_exec, 0 },"
+  },
+  {
+   "id": "cmd-launch",
+   "fact": "LAUNCH is an agent command.",
+   "file": "agent/src/handlers.c",
+   "line": 67,
+   "quote": "{ \"LAUNCH\",     1, NULL,              handle_launch, 0 },"
+  },
+  {
+   "id": "cmd-screenshot",
+   "fact": "SCREENSHOT is an agent command.",
+   "file": "agent/src/handlers.c",
+   "line": 44,
+   "quote": "{ \"SCREENSHOT\", 1, NULL,              handle_screenshot, 0 },"
+  },
+  {
+   "id": "cmd-uiclick",
+   "fact": "UICLICK is an agent command.",
+   "file": "agent/src/handlers.c",
+   "line": 69,
+   "quote": "{ \"UICLICK\",    1, NULL,              handle_uiclick, 0 },"
+  },
+  {
+   "id": "cmd-regread",
+   "fact": "REGREAD is an agent command.",
+   "file": "agent/src/handlers.c",
+   "line": 54,
+   "quote": "{ \"REGREAD\",    1, NULL,              handle_regread, 0 },"
+  },
+  {
+   "id": "cmd-gamesync",
+   "fact": "GAMESYNC is an agent command.",
+   "file": "agent/src/handlers.c",
+   "line": 78,
+   "quote": "{ \"GAMESYNC\",   1, NULL,              handle_gamesync, 1 },"
+  },
+  {
+   "id": "cmd-hwprofile",
+   "fact": "HWPROFILE is an agent command.",
+   "file": "agent/src/handlers.c",
+   "line": 82,
+   "quote": "{ \"HWPROFILE\",  1, NULL,             handle_hwprofile, 0 },"
+  },
+  {
+   "id": "chat-client",
+   "fact": "retro_chat.exe is a Claude Code-style chat client for the retro box.",
+   "file": "agent/tools/retro_chat.c",
+   "line": 2,
+   "quote": "retro_chat.c - Claude Code-style chat client for Win98/XP"
+  },
+  {
+   "id": "chat-localhost",
+   "fact": "The chat client talks to the agent on the same box, 127.0.0.1:9898.",
+   "file": "agent/tools/retro_chat.c",
+   "line": 22,
+   "quote": "Connects to the local retro_agent (127.0.0.1:9898), authenticates,"
+  },
+  {
+   "id": "chat-logwait",
+   "fact": "The chat client long-polls LOG_WAIT for the answer.",
+   "file": "agent/tools/retro_chat.c",
+   "line": 1319,
+   "quote": "long-polls LOG_WAIT for response chunks"
+  },
+  {
+   "id": "chat-statuswait",
+   "fact": "The chat client long-polls STATUS_WAIT for live status.",
+   "file": "agent/tools/retro_chat.c",
+   "line": 1320,
+   "quote": "long-polls STATUS_WAIT for subagent status"
+  },
+  {
+   "id": "update-path",
+   "fact": "Auto-update reads retro_agent.exe from the share's Utility\\Retro Automation folder.",
+   "file": "agent/src/autoupdate.c",
+   "line": 18,
+   "quote": "UpdatePath     - retro_agent.exe (default: \\\\192.168.1.122\\files\\Utility\\Retro Automation\\retro_agent.exe)"
+  },
+  {
+   "id": "update-15s",
+   "fact": "The update check runs 15 s after the agent starts.",
+   "file": "agent/src/autoupdate.c",
+   "line": 46,
+   "quote": "#define UPDATE_DELAY_SEC  15"
+  },
+  {
+   "id": "update-ver",
+   "fact": "The update decision reads the <update_path>.ver sidecar on the share.",
+   "file": "agent/src/autoupdate.c",
+   "line": 463,
+   "quote": "Version-file check (primary): read \"<update_path>.ver\" from the share."
+  },
+  {
+   "id": "update-refuse",
+   "fact": "An older version on the share is refused: the agent never downgrades.",
+   "file": "agent/src/autoupdate.c",
+   "line": 488,
+   "quote": "Refuse to go backwards. A share that has fallen behind - or a"
+  },
+  {
+   "id": "update-chat",
+   "fact": "The same thread refreshes retro_chat.exe from the share.",
+   "file": "agent/src/autoupdate.c",
+   "line": 6,
+   "quote": "1. Update retro_chat.exe in-place: if the share copy differs from"
+  },
+  {
+   "id": "mk-latest",
+   "fact": "then the latest pointer retro_agent.exe,",
+   "file": "agent/Makefile",
+   "line": 183,
+   "quote": "echo \"Updating latest pointer at root\""
+  },
+  {
+   "id": "mk-ver",
+   "fact": "and the retro_agent.exe.ver sidecar last.",
+   "file": "agent/Makefile",
+   "line": 186,
+   "quote": "echo \"Publishing version sidecar retro_agent.exe.ver"
+  },
+  {
+   "id": "gs-library",
+   "fact": "GAMESYNC copies titles from the share's Files\\Games-Library.",
+   "file": "agent/src/gamesync.c",
+   "line": 76,
+   "quote": "#define GS_DEFAULT_LIBRARY \"\\\\\\\\192.168.1.122\\\\files\\\\Files\\\\Games-Library\""
+  },
+  {
+   "id": "gate-only",
+   "fact": "The capability gate deploys a game only to a machine that can run it.",
+   "file": "scripts/gamegate/README.md",
+   "line": 1,
+   "quote": "gamegate — only deploy a game to a machine that can run it"
+  },
+  {
+   "id": "hw-every-start",
+   "fact": "Every box publishes its own hardware record on every startup.",
+   "file": "agent/src/hwpublish.c",
+   "line": 2,
+   "quote": "hwpublish.c - every box publishes its own hardware record, on every startup."
+  },
+  {
+   "id": "hw-json",
+   "fact": "The record is the HWPROFILE JSON.",
+   "file": "agent/src/hwpublish.c",
+   "line": 15,
+   "quote": "own HWPROFILE JSON to"
+  },
+  {
+   "id": "hw-path",
+   "fact": "It is written to fleet-inventory\\<host>.json on the share.",
+   "file": "agent/src/hwpublish.c",
+   "line": 17,
+   "quote": "\\\\192.168.1.122\\files\\Utility\\Retro Automation\\fleet-inventory\\<host>.json"
+  },
+  {
+   "id": "host-ip",
+   "fact": "The fleet host is the Linux machine at 192.168.1.132.",
+   "file": "scripts/pxe/README.md",
+   "line": 46,
+   "quote": "It runs on the Linux fleet host, 192.168.1.132."
+  },
+  {
+   "id": "daemon-bridge",
+   "fact": "retro-chat-daemon is the network bridge that discovers and claims retro agents on the LAN.",
+   "file": "scripts/retro-chat-daemon.service",
+   "line": 2,
+   "quote": "Network bridge: discovers/claims retro agents on the LAN and shuttles prompts"
+  },
+  {
+   "id": "daemon-inbox-outbox",
+   "fact": "It moves prompts into the inbox and answers out of the outbox.",
+   "file": "scripts/retro-chat-daemon.service",
+   "line": 3,
+   "quote": "to /tmp/retro-chat/inbox and responses from /tmp/retro-chat/outbox."
+  },
+  {
+   "id": "daemon-probe",
+   "fact": "Its discovery sweep probes the unclaimed addresses.",
+   "file": "scripts/README-chat-brain.md",
+   "line": 192,
+   "quote": "Discovery probes only unclaimed addresses"
+  },
+  {
+   "id": "daemon-udp-claim",
+   "fact": "It claims a box from the agent's own UDP 9899 announcement.",
+   "file": "scripts/README-chat-brain.md",
+   "line": 195,
+   "quote": "agents' own UDP announcements on 9899 and claims a box within one of them."
+  },
+  {
+   "id": "daemon-promptwait",
+   "fact": "It takes prompts with PROMPT_WAIT.",
+   "file": "scripts/README-chat-brain.md",
+   "line": 160,
+   "quote": "The daemon writes `inbox/<host>-<seq>.json` *before* its next `PROMPT_WAIT`"
+  },
+  {
+   "id": "daemon-logappend2",
+   "fact": "It sends answer text with LOG_APPEND2.",
+   "file": "scripts/README-chat-brain.md",
+   "line": 176,
+   "quote": "text goes out as `LOG_APPEND2 <id> <text>`"
+  },
+  {
+   "id": "brain-sdk",
+   "fact": "retro-chat-brain is the Claude Agent SDK processor for the fleet.",
+   "file": "scripts/retro-chat-brain.service",
+   "line": 16,
+   "quote": "Description=Retro Chat Brain (Claude Agent SDK processor for the retro fleet)"
+  },
+  {
+   "id": "brain-worker",
+   "fact": "The brain runs one worker per machine.",
+   "file": "scripts/retro_chat_brain.py",
+   "line": 18,
+   "quote": "Concurrency: one asyncio worker PER machine."
+  },
+  {
+   "id": "brain-order",
+   "fact": "A machine's prompts stay strictly in order.",
+   "file": "scripts/retro_chat_brain.py",
+   "line": 20,
+   "quote": "Within a machine prompts stay strictly ordered (one worker, FIFO queue)."
+  },
+  {
+   "id": "brain-tools",
+   "fact": "The brain has the built-in tools plus the mcp__retro__* fleet tools.",
+   "file": "scripts/README-chat-brain.md",
+   "line": 31,
+   "quote": "built-in tools (Bash/Read/Edit/Web…) + mcp__retro__* fleet tools"
+  },
+  {
+   "id": "brain-claude-full",
+   "fact": "A prompt answered by Claude gets the full toolset.",
+   "file": "scripts/README-chat-brain.md",
+   "line": 537,
+   "quote": "`claude` (the Agent SDK path, full toolset)"
+  },
+  {
+   "id": "brain-local",
+   "fact": "A prompt answered by a local model gets the fleet tools only.",
+   "file": "scripts/README-chat-brain.md",
+   "line": 10,
+   "quote": "that model instead, which has the fleet tools only"
+  },
+  {
+   "id": "brain-via-protocol",
+   "fact": "The fleet tools reach the boxes through client/retro_protocol.py.",
+   "file": "scripts/README-chat-brain.md",
+   "line": 382,
+   "quote": "The brain can operate the retro PCs through `client/retro_protocol.py`:"
+  },
+  {
+   "id": "brain-kept",
+   "fact": "A prompt is deleted only when its answer is done.",
+   "file": "scripts/README-chat-brain.md",
+   "line": 164,
+   "quote": "and deletes it only when the answer is done."
+  },
+  {
+   "id": "queue-what",
+   "fact": "retro_enqueue.py queues agent commands to run on a retro machine",
+   "file": "scripts/retro_enqueue.py",
+   "line": 2,
+   "quote": "retro_enqueue.py - queue agent commands to run on a retro machine the next"
+  },
+  {
+   "id": "queue-when",
+   "fact": "the next time the chat daemon is connected to it.",
+   "file": "scripts/retro_enqueue.py",
+   "line": 3,
+   "quote": "time the chat daemon is connected to it."
+  },
+  {
+   "id": "queue-drain",
+   "fact": "The daemon drains the per-host queue whenever it (re)connects to a machine.",
+   "file": "scripts/README-chat-brain.md",
+   "line": 119,
+   "quote": "The daemon also drains a **per-host task queue** whenever it (re)connects to a"
+  },
+  {
+   "id": "queue-24h",
+   "fact": "A task older than 24 h expires to failed/.",
+   "file": "scripts/README-chat-brain.md",
+   "line": 129,
+   "quote": "unreachable 3x, expired (>24 h),"
+  },
+  {
+   "id": "fb-memory",
+   "fact": "The fleetbook is the fleet's persistent memory of solved problems.",
+   "file": "scripts/retro_fleetbook.py",
+   "line": 2,
+   "quote": "the fleet's persistent memory of solved problems."
+  },
+  {
+   "id": "fb-sqlite",
+   "fact": "It is a plain SQLite database.",
+   "file": "scripts/retro_fleetbook.py",
+   "line": 4,
+   "quote": "A plain-SQLite knowledge base (default ~/.retro-fleet/fleetbook.db) holding:"
+  },
+  {
+   "id": "fb-recipes",
+   "fact": "It holds recipes: reusable fixes.",
+   "file": "scripts/retro_fleetbook.py",
+   "line": 6,
+   "quote": "recipes  — reusable fixes: the problem, its symptoms, and the exact steps"
+  },
+  {
+   "id": "fb-changes",
+   "fact": "It holds a per-machine change log.",
+   "file": "scripts/retro_fleetbook.py",
+   "line": 8,
+   "quote": "changes  — a per-machine change log: what was changed on which computer,"
+  },
+  {
+   "id": "fb-search",
+   "fact": "The brain searches it before diagnosing anything",
+   "file": "scripts/retro_fleetbook.py",
+   "line": 11,
+   "quote": "The retro chat brain is instructed to SEARCH this before diagnosing anything"
+  },
+  {
+   "id": "fb-record",
+   "fact": "and records a change after completing work.",
+   "file": "scripts/retro_fleetbook.py",
+   "line": 12,
+   "quote": "(\"have we solved this before?\") and to RECORD a change"
+  },
+  {
+   "id": "mem-service",
+   "fact": "retro-knowledge is the shared chat memory and search index for the brain.",
+   "file": "scripts/retro-knowledge.service",
+   "line": 2,
+   "quote": "Description=Retro fleet shared knowledge (chat memory + search index for the chat brain)"
+  },
+  {
+   "id": "mem-turns",
+   "fact": "It stores every chat turn from every chat.",
+   "file": "scripts/README-knowledge.md",
+   "line": 19,
+   "quote": "every chat turn from every chat"
+  },
+  {
+   "id": "mem-retrieval",
+   "fact": "The brain retrieves from it for every prompt.",
+   "file": "scripts/README-chat-brain.md",
+   "line": 93,
+   "quote": "**Retrieval**, per prompt"
+  },
+  {
+   "id": "gi-300",
+   "fact": "retro-gameindex makes a pass every five minutes (--interval 300).",
+   "file": "scripts/gameindex/retro-gameindex.service",
+   "line": 4,
+   "quote": "every five minutes (--interval 300)"
+  },
+  {
+   "id": "gi-what",
+   "fact": "It keeps every box's favourites full of live servers.",
+   "file": "scripts/gameindex/README.md",
+   "line": 1,
+   "quote": "keeping every box's favourites full of live servers"
+  },
+  {
+   "id": "gsw-what",
+   "fact": "retro-gameservers-watch keeps every fleet game server up.",
+   "file": "scripts/game-servers/gameservers_watch.py",
+   "line": 2,
+   "quote": "keep every fleet game server up, and say so."
+  },
+  {
+   "id": "gsw-20",
+   "fact": "It checks every 20 s.",
+   "file": "scripts/game-servers/gameservers_watch.py",
+   "line": 47,
+   "quote": "INTERVAL_SEC = 20.0"
+  },
+  {
+   "id": "gsw-restart",
+   "fact": "It restarts what has actually died.",
+   "file": "scripts/game-servers/gameservers_watch.py",
+   "line": 14,
+   "quote": "**Restart** what has actually died"
+  },
+  {
+   "id": "dos-what",
+   "fact": "serve_dosgames.py bridges the SMB share to DOS boxes over HTTP.",
+   "file": "scripts/dosgames/serve_dosgames.py",
+   "line": 2,
+   "quote": "tiny HTTP server bridging the SMB share to DOS boxes."
+  },
+  {
+   "id": "dos-unit",
+   "fact": "retro-dosgames-http runs it on port 8181.",
+   "file": "scripts/dosgames/retro-dosgames-http.service",
+   "line": 5,
+   "quote": "serve_dosgames.py 8181"
+  },
+  {
+   "id": "pxe-ports",
+   "fact": "retro-pxe serves proxyDHCP on UDP 67 and 4011 and TFTP on UDP 69.",
+   "file": "scripts/pxe/retro-pxe.service",
+   "line": 1,
+   "quote": "Retro fleet PXE server - proxyDHCP (UDP 67 + 4011) + TFTP (UDP 69)."
+  },
+  {
+   "id": "pxe-xp",
+   "fact": "It serves a Windows XP SP3 network install.",
+   "file": "scripts/pxe/README.md",
+   "line": 3,
+   "quote": "Serves a **Windows XP SP3"
+  },
+  {
+   "id": "dash-gdm",
+   "fact": "retro-dashboard-collector feeds the GDM login screen.",
+   "file": "dashboard/systemd/retro-dashboard-collector.service",
+   "line": 2,
+   "quote": "Description=Retro fleet dashboard collector (feeds the GDM login screen)"
+  },
+  {
+   "id": "dash-45s",
+   "fact": "Its fleet sweep connects to every known box every 45 s.",
+   "file": "dashboard/README.md",
+   "line": 98,
+   "quote": "opens a TCP connection to every known box and runs every 45s on its own thread."
+  },
+  {
+   "id": "dash-auth",
+   "fact": "The sweep sends AUTH to :9898 and reads the greeting only.",
+   "file": "dashboard/README.md",
+   "line": 108,
+   "quote": "AUTH to :9898, greeting only"
+  },
+  {
+   "id": "ollama-model",
+   "fact": "The capability gate's model is qwen3:14b",
+   "file": "scripts/gamegate/llm.py",
+   "line": 36,
+   "quote": "DEFAULT_MODEL = \"qwen3:14b\""
+  },
+  {
+   "id": "ollama-gate",
+   "fact": "which ollama runs only for the marginal band.",
+   "file": "scripts/gamegate/README.md",
+   "line": 17,
+   "quote": "`llm.py` — ollama, **only** for the marginal band"
+  },
+  {
+   "id": "ollama-5090",
+   "fact": "The RTX 5090 is in the dev host.",
+   "file": "scripts/gamegate/README.md",
+   "line": 10,
+   "quote": "the RTX 5090 in the dev host"
+  },
+  {
+   "id": "ollama-brain",
+   "fact": "ollama on the RTX 5090 is also one of the brain's backends.",
+   "file": "scripts/README-chat-brain.md",
+   "line": 525,
+   "quote": "{\"id\": \"rtx5090\", \"kind\": \"ollama\", \"label\": \"RTX 5090\","
+  }
+ ]
+}

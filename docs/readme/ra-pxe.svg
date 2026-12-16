@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1020" viewBox="0 0 1000 1020" role="img" aria-labelledby="ra-pxe-title" aria-describedby="ra-pxe-desc">
+<title id="ra-pxe-title">Bare metal to a playable retro PC</title>
+<desc id="ra-pxe-desc">PXE boot, an unattended Windows XP install and the agent's first logon - nobody at the keyboard Step 1, before Windows exists: the router hands out the address, the dev host's proxyDHCP answers with the boot file, TFTP serves startrom.n12, ntldr and winnt.sif, and BINL tells setupldr which NIC driver to load. Step 2: text-mode setup copies XP from the NAS fleet image over SMB1 in 15-50 min; the WIPE=1 answer file repartitions the disk, and $OEM$ lands the agent and 493 driver directories (2.4 GB) in C:\D. Step 3: GUI setup runs from the disk for 12-35 min; at T-12 it merges the agent's Run key, permanent auto-login and DevicePath. The dev host holds the box for 6 h from the loader download, so setup's reboots boot the disk instead of re-imaging. Steps 4 to 6, at first logon: auto-login starts the agent, which restores this box's own saved activation if it has one and never lets the clock fix use up the activation grace; installs missing drivers from C:\D and the PREFER.TXT drivers XP's ranking passes over, reclaims C:\D, and after that takes missing drivers from the share's index; then GAMESYNC copies the staged titles this hardware can run and sets each one up for this monitor. Step 7: a playable retro PC with the fleet wallpaper and theme, its game icons auto-arranged and the agent listening on TCP 9898.</desc>
+<defs>
+<linearGradient id="ra-pxe-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#12161b"/><stop offset="1" stop-color="#0c0f13"/></linearGradient>
+<marker id="ra-pxe-ah-8a95a2" markerWidth="10" markerHeight="8" refX="1" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0L10,4L0,8Z" fill="#8a95a2"/></marker>
+</defs>
+<rect x="0.5" y="0.5" width="999" height="1019" rx="18" fill="url(#ra-pxe-bg)" stroke="#262c35" stroke-width="1"/>
+<g font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', Arimo, 'Nimbus Sans', sans-serif">
+<text x="32" y="50" font-size="26" font-weight="700" fill="#eef1f4">Bare metal to a playable retro PC</text>
+<text x="32" y="76" font-size="15" fill="#a9b3be">PXE boot, an unattended Windows XP install and the agent's first logon - nobody at the keyboard</text>
+<rect x="32" y="88" width="44" height="3" fill="#e3262e"/>
+<rect x="32" y="148" width="936" height="128" rx="14" fill="#ffffff" fill-opacity="0.03" stroke="#3a434f" stroke-width="1.25" stroke-dasharray="6 4"/>
+<text x="48" y="172" font-size="12" font-weight="700" fill="#8c97a4" letter-spacing="1.2">NETWORK BOOT · BEFORE WINDOWS EXISTS</text>
+<rect x="32" y="300" width="936" height="224" rx="14" fill="#ffffff" fill-opacity="0.03" stroke="#3a434f" stroke-width="1.25" stroke-dasharray="6 4"/>
+<text x="48" y="324" font-size="12" font-weight="700" fill="#8c97a4" letter-spacing="1.2">UNATTENDED WINDOWS XP INSTALL</text>
+<rect x="32" y="548" width="936" height="320" rx="14" fill="#ffffff" fill-opacity="0.03" stroke="#3a434f" stroke-width="1.25" stroke-dasharray="6 4"/>
+<text x="48" y="572" font-size="12" font-weight="700" fill="#8c97a4" letter-spacing="1.2">THE AGENT'S FIRST LOGON</text>
+<path d="M688,224L649,224" fill="none" stroke="#8a95a2" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#ra-pxe-ah-8a95a2)"/>
+<path d="M688,376L649,376" fill="none" stroke="#8a95a2" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#ra-pxe-ah-8a95a2)"/>
+<path d="M688,472L649,472" fill="none" stroke="#8a95a2" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#ra-pxe-ah-8a95a2)"/>
+<path d="M688,624L649,624" fill="none" stroke="#8a95a2" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#ra-pxe-ah-8a95a2)"/>
+<path d="M688,720L649,720" fill="none" stroke="#8a95a2" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#ra-pxe-ah-8a95a2)"/>
+<path d="M688,816L649,816" fill="none" stroke="#8a95a2" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#ra-pxe-ah-8a95a2)"/>
+<path d="M344,260L344,331" fill="none" stroke="#8a95a2" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#ra-pxe-ah-8a95a2)"/>
+<path d="M344,412L344,427" fill="none" stroke="#8a95a2" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#ra-pxe-ah-8a95a2)"/>
+<path d="M344,508L344,579" fill="none" stroke="#8a95a2" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#ra-pxe-ah-8a95a2)"/>
+<path d="M344,660L344,675" fill="none" stroke="#8a95a2" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#ra-pxe-ah-8a95a2)"/>
+<path d="M344,756L344,771" fill="none" stroke="#8a95a2" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#ra-pxe-ah-8a95a2)"/>
+<path d="M344,852L344,883" fill="none" stroke="#8a95a2" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#ra-pxe-ah-8a95a2)"/>
+<rect x="48" y="188" width="592" height="72" rx="10" fill="#2b2c42" stroke="#9887ef" stroke-opacity="0.75" stroke-width="1.5"/>
+<path d="M53,189.34A10,10 0 0 0 48,198V250A10,10 0 0 0 53,258.66Z" fill="#9887ef"/>
+<text x="68" y="209.28" font-size="16" font-weight="600" fill="#eef1f4">1 · PXE boot: proxyDHCP, TFTP, BINL</text>
+<text x="68" y="229.28" font-size="13.5" fill="#a9b3be">The router gives the IP and proxyDHCP the boot file; TFTP serves</text>
+<text x="68" y="247.28" font-size="13.5" fill="#a9b3be">startrom.n12, ntldr (setupldr) and winnt.sif; BINL names the NIC driver.</text>
+<rect x="688" y="188" width="264" height="72" rx="10" fill="#143221" stroke="#0aac23" stroke-opacity="0.75" stroke-width="1.5"/>
+<path d="M693,189.34A10,10 0 0 0 688,198V250A10,10 0 0 0 693,258.66Z" fill="#0aac23"/>
+<text x="708" y="209.28" font-size="16" font-weight="600" fill="#eef1f4">PXE server · dev host</text>
+<text x="708" y="229.28" font-size="13.5" fill="#a9b3be">retro-pxe.service on UDP 67,</text>
+<text x="708" y="247.28" font-size="13.5" fill="#a9b3be">69 and 4011</text>
+<rect x="48" y="340" width="592" height="72" rx="10" fill="#292f36" stroke="#8b96a3" stroke-opacity="0.75" stroke-width="1.5"/>
+<path d="M53,341.34A10,10 0 0 0 48,350V402A10,10 0 0 0 53,410.66Z" fill="#8b96a3"/>
+<text x="68" y="361.27" font-size="16" font-weight="600" fill="#eef1f4">2 · Text-mode setup · 15-50 min</text>
+<text x="68" y="381.27" font-size="13.5" fill="#a9b3be">XP over SMB1 from the NAS; the WIPE=1 answer file repartitions the disk;</text>
+<text x="68" y="399.27" font-size="13.5" fill="#a9b3be">$OEM$\$1 → C:\ lands the agent and 493 driver directories (2.4 GB).</text>
+<rect x="688" y="340" width="264" height="72" rx="10" fill="#292f36" stroke="#8b96a3" stroke-opacity="0.75" stroke-width="1.5"/>
+<path d="M693,341.34A10,10 0 0 0 688,350V402A10,10 0 0 0 693,410.66Z" fill="#8b96a3"/>
+<text x="708" y="361.27" font-size="16" font-weight="600" fill="#eef1f4">Fleet image · NAS</text>
+<text x="708" y="381.27" font-size="13.5" fill="#a9b3be">XPSP3-FLEET: I386 plus</text>
+<text x="708" y="399.27" font-size="13.5" fill="#a9b3be">$OEM$; C:\D is DriverPacks</text>
+<rect x="48" y="436" width="592" height="72" rx="10" fill="#292f36" stroke="#8b96a3" stroke-opacity="0.75" stroke-width="1.5"/>
+<path d="M53,437.34A10,10 0 0 0 48,446V498A10,10 0 0 0 53,506.66Z" fill="#8b96a3"/>
+<text x="68" y="457.27" font-size="16" font-weight="600" fill="#eef1f4">3 · GUI setup · 12-35 min</text>
+<text x="68" y="477.27" font-size="13.5" fill="#a9b3be">From the disk, after a reboot. At T-12 cmdlines.txt merges retroagent.reg:</text>
+<text x="68" y="495.27" font-size="13.5" fill="#a9b3be">the Run key, auto-login with no AutoLogonCount, DevicePath → C:\D.</text>
+<rect x="688" y="436" width="264" height="72" rx="10" fill="#143221" stroke="#0aac23" stroke-opacity="0.75" stroke-width="1.5"/>
+<path d="M693,437.34A10,10 0 0 0 688,446V498A10,10 0 0 0 693,506.66Z" fill="#0aac23"/>
+<text x="708" y="457.27" font-size="16" font-weight="600" fill="#eef1f4">PXE hold · dev host</text>
+<text x="708" y="477.27" font-size="13.5" fill="#a9b3be">6 h from the loader download:</text>
+<text x="708" y="495.27" font-size="13.5" fill="#a9b3be">setup's reboots boot the disk</text>
+<rect x="48" y="588" width="592" height="72" rx="10" fill="#143221" stroke="#0aac23" stroke-opacity="0.75" stroke-width="1.5"/>
+<path d="M53,589.34A10,10 0 0 0 48,598V650A10,10 0 0 0 53,658.66Z" fill="#0aac23"/>
+<text x="68" y="609.27" font-size="16" font-weight="600" fill="#eef1f4">4 · Auto-login starts retro_agent.exe</text>
+<text x="68" y="629.27" font-size="13.5" fill="#a9b3be">newimage.flag marks a fresh image. Activation guard: a saved activation of</text>
+<text x="68" y="647.27" font-size="13.5" fill="#a9b3be">this same box is restored, and the clock fix never uses up the grace.</text>
+<rect x="688" y="588" width="264" height="72" rx="10" fill="#292f36" stroke="#8b96a3" stroke-opacity="0.75" stroke-width="1.5"/>
+<path d="M693,589.34A10,10 0 0 0 688,598V650A10,10 0 0 0 693,658.66Z" fill="#8b96a3"/>
+<text x="708" y="609.27" font-size="16" font-weight="600" fill="#eef1f4">Saved activations · NAS</text>
+<text x="708" y="629.27" font-size="13.5" fill="#a9b3be">each box's own wpa.dbl, keyed</text>
+<text x="708" y="647.27" font-size="13.5" fill="#a9b3be">by its hardware</text>
+<rect x="48" y="684" width="592" height="72" rx="10" fill="#143221" stroke="#0aac23" stroke-opacity="0.75" stroke-width="1.5"/>
+<path d="M53,685.34A10,10 0 0 0 48,694V746A10,10 0 0 0 53,754.66Z" fill="#0aac23"/>
+<text x="68" y="705.27" font-size="16" font-weight="600" fill="#eef1f4">5 · Driver passes</text>
+<text x="68" y="725.27" font-size="13.5" fill="#a9b3be">Missing drivers from C:\D, PREFER.TXT forced over XP's ranking, then</text>
+<text x="68" y="743.27" font-size="13.5" fill="#a9b3be">C:\D reclaimed; after that, missing ones come from the share's index.</text>
+<rect x="688" y="684" width="264" height="72" rx="10" fill="#292f36" stroke="#8b96a3" stroke-opacity="0.75" stroke-width="1.5"/>
+<path d="M693,685.34A10,10 0 0 0 688,694V746A10,10 0 0 0 693,754.66Z" fill="#8b96a3"/>
+<text x="708" y="705.27" font-size="16" font-weight="600" fill="#eef1f4">Driver index · NAS</text>
+<text x="708" y="725.27" font-size="13.5" fill="#a9b3be">DRVINDEX, built with the</text>
+<text x="708" y="743.27" font-size="13.5" fill="#a9b3be">agent's own matcher</text>
+<rect x="48" y="780" width="592" height="72" rx="10" fill="#143221" stroke="#0aac23" stroke-opacity="0.75" stroke-width="1.5"/>
+<path d="M53,781.34A10,10 0 0 0 48,790V842A10,10 0 0 0 53,850.66Z" fill="#0aac23"/>
+<text x="68" y="801.27" font-size="16" font-weight="600" fill="#eef1f4">6 · GAMESYNC</text>
+<text x="68" y="821.27" font-size="13.5" fill="#a9b3be">The staged titles the capability gate says this hardware can run: copied,</text>
+<text x="68" y="839.27" font-size="13.5" fill="#a9b3be">install.reg merged, a resolution for this monitor, a shortcut each.</text>
+<rect x="688" y="780" width="264" height="72" rx="10" fill="#292f36" stroke="#8b96a3" stroke-opacity="0.75" stroke-width="1.5"/>
+<path d="M693,781.34A10,10 0 0 0 688,790V842A10,10 0 0 0 693,850.66Z" fill="#8b96a3"/>
+<text x="708" y="801.27" font-size="16" font-weight="600" fill="#eef1f4">Games-Library · NAS</text>
+<text x="708" y="821.27" font-size="13.5" fill="#a9b3be">installed trees with launch.txt</text>
+<text x="708" y="839.27" font-size="13.5" fill="#a9b3be">and install.reg</text>
+<rect x="32" y="892" width="936" height="56" rx="10" fill="#143221" stroke="#0aac23" stroke-opacity="0.75" stroke-width="1.5"/>
+<path d="M37,893.34A10,10 0 0 0 32,902V938A10,10 0 0 0 37,946.66Z" fill="#0aac23"/>
+<text x="502.5" y="914.27" font-size="16" font-weight="600" fill="#eef1f4" text-anchor="middle">7 · A playable retro PC</text>
+<text x="502.5" y="934.27" font-size="13.5" fill="#a9b3be" text-anchor="middle">fleet wallpaper and theme, game icons auto-arranged, the agent listening on TCP 9898</text>
+<rect x="32.75" y="108.75" width="14.5" height="14.5" rx="4" fill="#403e63" stroke="#9887ef" stroke-opacity="0.75" stroke-width="1.5"/>
+<text x="56" y="120.55" font-size="13" fill="#a9b3be">Hardware</text>
+<rect x="137.09" y="108.75" width="14.5" height="14.5" rx="4" fill="#3b424b" stroke="#8b96a3" stroke-opacity="0.75" stroke-width="1.5"/>
+<text x="160.34" y="120.55" font-size="13" fill="#a9b3be">Games, Windows, files</text>
+<rect x="317.29" y="108.75" width="14.5" height="14.5" rx="4" fill="#124922" stroke="#0aac23" stroke-opacity="0.75" stroke-width="1.5"/>
+<text x="340.54" y="120.55" font-size="13" fill="#a9b3be">Agent and fleet</text>
+<text x="32" y="989" font-size="12" fill="#7a8592">Source: docs/pxe-failure-catalogue.md, scripts/pxe/README.md and stage-oem.sh, the agent's drvprefs.h, drvstore.h, clockguard.h,</text>
+<text x="32" y="1004" font-size="12" fill="#7a8592">licstatus.c, gamegate.h and gameres.h; every fact with its file and line in docs/readme/src/data/ra-pxe.json.</text>
+</g>
+</svg>

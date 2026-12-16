@@ -343,12 +343,10 @@ WARP-to-Tunnel private networking, which requires the **WARP client on the
 player's machine**; a stranger running a stock Quake 3 or CS 1.6 binary has no
 way to reach a tunnel. Cloudflare Spectrum does UDP only on **Enterprise**.
 
-The `~/.cloudflared/` credential on this host belongs to
-`config-ollama.yml` → `ollama-failover.aisleprompt.com` → `http://localhost:11434`.
-That is the **Ollama HTTP failover tunnel and has nothing to do with the game
-servers.** It is almost certainly the "cloudflare tunnel we configured" being
-remembered — there has never been a game-server tunnel, and there cannot be a
-useful one.
+The cloudflared credential on this host belongs to an unrelated HTTP tunnel and
+has **nothing to do with the game servers.** It is almost certainly the
+"cloudflare tunnel we configured" being remembered — there has never been a
+game-server tunnel, and there cannot be a useful one.
 
 ### What actually works: UDP port-forwards on the gateway
 

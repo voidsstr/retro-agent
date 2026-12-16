@@ -1,0 +1,648 @@
+{
+  "figure": "ra-hero",
+  "about": "Every string the retro-agent README hero (docs/readme/ra-hero.svg) draws, with the file, line and verbatim quote it comes from. A row's own file/line/quote is its main source; 'also' lists the further sources a label needs. Every file is in this repository; diagrams/ra_hero.py checks each quote when the figure is built. The boxes are described as they reported themselves in docs/fleet-inventory.md (rendered 2026-10-03); the hardware moves between boxes, so that file, not this one, is the record of what is fitted where.",
+  "rows": [
+    {
+      "id": "title",
+      "text": "Retro Agent: real retro PCs, operated by AI",
+      "claim": "the agent exists to be operated by an AI; the chat brain can operate the fleet",
+      "file": "scripts/README-chat-brain.md",
+      "line": 7,
+      "quote": "commands, search the web — and **operate the retro fleet directly**.",
+      "also": [
+        {
+          "file": "docs/fleet-inventory.md",
+          "line": 31,
+          "quote": "the retro machines are deliberately kept off"
+        }
+      ]
+    },
+    {
+      "id": "subtitle",
+      "text": "An agent on every box, a Linux host with a chat brain and services, and our own 3dfx drivers",
+      "claim": "the agent on a Windows box and DOSCHAT on a DOS box; the host is Linux; the 3dfx stack is source we build",
+      "file": "agent/Makefile",
+      "line": 1,
+      "quote": "# Retro Agent - Cross-compilation Makefile for MinGW-w64",
+      "also": [
+        {
+          "file": "agent/doschat/README.md",
+          "line": 1,
+          "quote": "# DOSCHAT — the retro agent AND the retro chat, in one DOS exe"
+        },
+        {
+          "file": "scripts/game-servers/README.md",
+          "line": 5,
+          "quote": "All fleet game servers are hosted on the Linux dev host"
+        },
+        {
+          "file": "voodoo-cleanroom/vcr-kmd/README.md",
+          "line": 3,
+          "quote": "everything between a game and the Voodoo is source we build"
+        }
+      ]
+    },
+    {
+      "id": "group-host",
+      "text": "Dev host · Linux · RTX 5090",
+      "claim": "the dev host runs Linux and carries an RTX 5090",
+      "file": "scripts/game-servers/README.md",
+      "line": 5,
+      "quote": "All fleet game servers are hosted on the Linux dev host",
+      "also": [
+        {
+          "file": "scripts/gamegate/README.md",
+          "line": 10,
+          "quote": "the RTX 5090 in the dev host"
+        }
+      ]
+    },
+    {
+      "id": "brain",
+      "title": "Chat brain",
+      "detail": [
+        "a Claude Agent SDK service that can operate the fleet",
+        "SPARK (default) · RTX 5090 · Claude (fallback)"
+      ],
+      "claim": "the brain is built on the Claude Agent SDK and can operate the fleet; DeepSeek on SPARK is the default backend, Claude the fallback, the RTX 5090 the third choice",
+      "file": "scripts/README-chat-brain.md",
+      "line": 13,
+      "quote": "It's built on the official **[Claude Agent SDK](https://code.claude.com/docs/en/agent-sdk/overview)**",
+      "also": [
+        {
+          "file": "scripts/README-chat-brain.md",
+          "line": 7,
+          "quote": "commands, search the web — and **operate the retro fleet directly**."
+        },
+        {
+          "file": "scripts/README-chat-brain.md",
+          "line": 61,
+          "quote": "DeepSeek V4.1 Flash on SPARK the default, with an automatic fallback to Claude"
+        },
+        {
+          "file": "scripts/README-chat-brain.md",
+          "line": 894,
+          "quote": "`1) SPARK 2) RTX 5090 3) Claude`"
+        }
+      ]
+    },
+    {
+      "id": "edge-brain-daemon",
+      "label": "prompts · answers",
+      "claim": "the daemon drops prompts for the brain and streams its answers back",
+      "file": "scripts/README-chat-brain.md",
+      "line": 21,
+      "quote": "pure network multiplexer that drops prompts into `/tmp/retro-chat/inbox/` and streams answers from `/tmp/retro-chat/outbox/`"
+    },
+    {
+      "id": "services",
+      "title": "Fleet services",
+      "detail": [
+        "favourites · autodeploy",
+        "capability-gate planner"
+      ],
+      "claim": "host services fill every box's server favourites, carry library changes to the boxes, and plan the capability gate",
+      "file": "scripts/gameindex/README.md",
+      "line": 1,
+      "quote": "# Game + server index — keeping every box's favourites full of live servers",
+      "also": [
+        {
+          "file": "scripts/fleet/autodeploy.py",
+          "line": 2,
+          "quote": "Carry every library change to each box as it comes online."
+        },
+        {
+          "file": "scripts/gamegate/README.md",
+          "line": 17,
+          "quote": "| **decide (borderline)** | host, Python | `llm.py` — ollama, **only** for the marginal band |"
+        },
+        {
+          "file": "scripts/gamegate/README.md",
+          "line": 94,
+          "quote": "python3 scripts/gamegate/gamegate.py plan"
+        }
+      ]
+    },
+    {
+      "id": "daemon",
+      "title": "Chat daemon",
+      "detail": [
+        "claims every box",
+        "relays the chat"
+      ],
+      "claim": "the daemon claims each box that announces itself and carries the chat between box and brain",
+      "file": "scripts/README-chat-brain.md",
+      "line": 195,
+      "quote": "agents' own UDP announcements on 9899 and claims a box within one of them.",
+      "also": [
+        {
+          "file": "scripts/README-chat-brain.md",
+          "line": 21,
+          "quote": "pure network multiplexer"
+        }
+      ]
+    },
+    {
+      "id": "games",
+      "title": "28 game servers",
+      "detail": [
+        "CS 1.6 · Quake III",
+        "UT99 · Tribes 2"
+      ],
+      "claim": "28 game servers answered on the dev host; four of them by name",
+      "file": "docs/host-issues-log.md",
+      "line": 315,
+      "quote": "28/28 game servers answered",
+      "also": [
+        {
+          "file": "scripts/game-servers/gameservers.py",
+          "line": 890,
+          "quote": "\"label\": \"CS 1.6\","
+        },
+        {
+          "file": "scripts/game-servers/gameservers.py",
+          "line": 920,
+          "quote": "\"label\": \"Quake III\","
+        },
+        {
+          "file": "scripts/game-servers/gameservers.py",
+          "line": 952,
+          "quote": "\"label\": \"UT99\","
+        },
+        {
+          "file": "scripts/game-servers/gameservers.py",
+          "line": 1012,
+          "quote": "\"label\": \"Tribes 2\","
+        }
+      ]
+    },
+    {
+      "id": "pxe",
+      "title": "PXE imaging",
+      "detail": [
+        "proxyDHCP + TFTP",
+        "blank disk → XP"
+      ],
+      "claim": "the PXE server is proxyDHCP + TFTP and installs Windows XP, unattended, on a blank disk",
+      "file": "scripts/pxe/README.md",
+      "line": 1,
+      "quote": "# Retro fleet PXE server (proxyDHCP + TFTP)",
+      "also": [
+        {
+          "file": "scripts/pxe/README.md",
+          "line": 3,
+          "quote": "Serves a **Windows XP SP3"
+        },
+        {
+          "file": "scripts/pxe/README.md",
+          "line": 191,
+          "quote": "## The install is unattended on a BLANK disk, and only on a blank disk"
+        }
+      ]
+    },
+    {
+      "id": "group-nas",
+      "text": "NAS · SMB share",
+      "claim": "the share the fleet reads is an SMB share on the NAS",
+      "file": "scripts/pxe/README.md",
+      "line": 124,
+      "quote": "which lives on the NAS at",
+      "also": [
+        {
+          "file": "scripts/dosgames/README.md",
+          "line": 18,
+          "quote": "(from the SMB share)"
+        }
+      ]
+    },
+    {
+      "id": "library",
+      "title": "Game library",
+      "detail": [
+        "staged titles",
+        "gate verdicts per box"
+      ],
+      "claim": "the library holds the staged titles and the published gate verdict for each hardware profile",
+      "file": "scripts/gamegate/README.md",
+      "line": 3,
+      "quote": "GAMESYNC used to copy the whole staged library onto every box.",
+      "also": [
+        {
+          "file": "scripts/gamegate/README.md",
+          "line": 96,
+          "quote": "publish <library>/_gamegate/<profile_hash>.txt for the agent"
+        }
+      ]
+    },
+    {
+      "id": "builds",
+      "title": "Builds and images",
+      "detail": [
+        "agent auto-update",
+        "XP install image"
+      ],
+      "claim": "the agent updates itself from a build and .ver sidecar on the share; the XP install media lives on the NAS",
+      "file": "agent/src/autoupdate.c",
+      "line": 463,
+      "quote": "Version-file check (primary): read \"<update_path>.ver\" from the share.",
+      "also": [
+        {
+          "file": "scripts/pxe/README.md",
+          "line": 124,
+          "quote": "the XP media itself, which lives on the NAS at"
+        }
+      ]
+    },
+    {
+      "id": "edge-tcp",
+      "label": "TCP 9898",
+      "claim": "the agent's command port",
+      "file": "agent/shared/frameproto.h",
+      "line": 19,
+      "quote": "#define AGENT_TCP_PORT 9898"
+    },
+    {
+      "id": "edge-lan",
+      "label": "LAN play",
+      "claim": "fleet boxes join the host's game servers together",
+      "file": "scripts/game-servers/README.md",
+      "line": 676,
+      "quote": "Verified with two fleet boxes in the server at once"
+    },
+    {
+      "id": "edge-pxe",
+      "label": "PXE boot → XP + agent",
+      "claim": "a fleet PC network-boots the XP install, and the image carries the published agent",
+      "file": "scripts/pxe/README.md",
+      "line": 3,
+      "quote": "Network-boot installer host for the fleet.",
+      "also": [
+        {
+          "file": "scripts/pxe/README.md",
+          "line": 488,
+          "quote": "copies the *published* `retro_agent.exe` / `retro_chat.exe` (what"
+        }
+      ]
+    },
+    {
+      "id": "edge-smb",
+      "label": "SMB: games, updates",
+      "claim": "GAMESYNC copies titles over SMB1, and the agent reads its update from the share",
+      "file": "scripts/gamegate/README.md",
+      "line": 5,
+      "quote": "spent an hour of SMB1 bandwidth on it",
+      "also": [
+        {
+          "file": "agent/src/autoupdate.c",
+          "line": 463,
+          "quote": "Version-file check (primary): read \"<update_path>.ver\" from the share."
+        }
+      ]
+    },
+    {
+      "id": "group-fleet",
+      "text": "The fleet",
+      "claim": "the fleet is powered on demand",
+      "file": "docs/fleet-inventory.md",
+      "line": 30,
+      "quote": "The fleet is powered on",
+      "also": [
+        {
+          "file": "docs/fleet-inventory.md",
+          "line": 31,
+          "quote": "demand - the retro machines are deliberately kept off"
+        }
+      ]
+    },
+    {
+      "id": "agent",
+      "title": "retro_agent.exe: one C agent on every Windows box",
+      "detail": [
+        "Windows 98 SE, 2000, XP and 7 · TCP 9898 commands · UDP 9899 discovery · updates itself from the share",
+        "staged games · per-box resolution · capability gate · UI automation · IPX/SPX · chat · Fleet AI (opt-in)"
+      ],
+      "claim": "one C agent (MinGW gcc) for Win98 SE to Windows 7, its ports, auto-update, and the commands behind each named feature",
+      "file": "agent/Makefile",
+      "line": 1,
+      "quote": "# Retro Agent - Cross-compilation Makefile for MinGW-w64",
+      "also": [
+        {
+          "file": "agent/Makefile",
+          "line": 2,
+          "quote": "# Targets Win98SE (WINVER=0x0410) and WinXP"
+        },
+        {
+          "file": "agent/Makefile",
+          "line": 4,
+          "quote": "CC = i686-w64-mingw32-gcc"
+        },
+        {
+          "file": "scripts/README-chat-brain.md",
+          "line": 5,
+          "quote": "a user on a Win98/2K/XP machine"
+        },
+        {
+          "file": "docs/fleet-inventory.md",
+          "line": 51,
+          "quote": "| ADMIN-PC | current | 14 min ago | 1.97.1 |"
+        },
+        {
+          "file": "docs/fleet-inventory.md",
+          "line": 51,
+          "quote": "512 MB, sm3.0 | Windows 7 |"
+        },
+        {
+          "file": "agent/shared/frameproto.h",
+          "line": 19,
+          "quote": "#define AGENT_TCP_PORT 9898"
+        },
+        {
+          "file": "agent/shared/frameproto.h",
+          "line": 21,
+          "quote": "#define AGENT_UDP_PORT 9899 /* UDP discovery broadcast */"
+        },
+        {
+          "file": "agent/src/autoupdate.c",
+          "line": 463,
+          "quote": "Version-file check (primary): read \"<update_path>.ver\" from the share."
+        },
+        {
+          "file": "agent/src/handlers.c",
+          "line": 78,
+          "quote": "{ \"GAMESYNC\", 1, NULL, handle_gamesync, 1 },"
+        },
+        {
+          "file": "agent/src/gameres.c",
+          "line": 2,
+          "quote": "gameres.c - GAMESYNC's per-box resolution pass"
+        },
+        {
+          "file": "agent/shared/gamegate.h",
+          "line": 2,
+          "quote": "gamegate.h - the hardware capability gate: can THIS machine run THAT game?"
+        },
+        {
+          "file": "agent/src/handlers.c",
+          "line": 44,
+          "quote": "{ \"SCREENSHOT\", 1, NULL, handle_screenshot, 0 },"
+        },
+        {
+          "file": "agent/src/handlers.c",
+          "line": 69,
+          "quote": "{ \"UICLICK\", 1, NULL, handle_uiclick, 0 },"
+        },
+        {
+          "file": "agent/src/handlers.c",
+          "line": 98,
+          "quote": "{ \"IPXSETUP\", 1, NULL, handle_ipxsetup, 0 },"
+        },
+        {
+          "file": "agent/src/handlers.c",
+          "line": 104,
+          "quote": "{ \"PROMPT_WAIT\",1, NULL, handle_prompt_wait, 0 },"
+        },
+        {
+          "file": "agent/src/ai.c",
+          "line": 25,
+          "quote": "Opt-in gate (2026-07-23): the AI engine (retro-infer.exe) must NOT run by"
+        }
+      ]
+    },
+    {
+      "id": "pc-98",
+      "title": "Windows 98 SE",
+      "detail": [
+        "Pentium 166",
+        "Voodoo 2"
+      ],
+      "claim": "the Win98 SE box is a Pentium 166 with a Voodoo 2",
+      "file": "docs/evidence/2026-10-03-243-metal-pass/README.md",
+      "line": 5,
+      "quote": "on the real Pentium 166 + Voodoo 2",
+      "also": [
+        {
+          "file": "scripts/fleet/fleet-roster.txt",
+          "line": 30,
+          "quote": "Win98 SE: the agent is single-threaded"
+        }
+      ]
+    },
+    {
+      "id": "pc-xp",
+      "title": "Windows XP",
+      "detail": [
+        "Pentium III to Core i5",
+        "GeForce and Radeon"
+      ],
+      "claim": "XP boxes range from a dual Pentium III to a Core i5-2400, on GeForce and Radeon cards",
+      "file": "docs/machines/192.168.1.133-P3-DUAL.md",
+      "line": 3,
+      "quote": "Windows XP SP3 (5.1.2600), **dual Pentium III**",
+      "also": [
+        {
+          "file": "docs/fleet-inventory.md",
+          "line": 48,
+          "quote": "Intel(R) Core(TM) i5-2400 CPU @ 3.10GHz, 3092 MHz x4 | 3316 MB | NVIDIA GeForce 8400GS (`10DE:10C3`), 512 MB, sm3.0 | Windows XP |"
+        },
+        {
+          "file": "docs/fleet-inventory.md",
+          "line": 44,
+          "quote": "ATI Radeon HD 3850 AGP (`1002:9515`), 512 MB, sm3.0 | Windows XP |"
+        }
+      ]
+    },
+    {
+      "id": "pc-7",
+      "title": "Windows 7",
+      "detail": [
+        "Core i5-2400",
+        "Radeon HD 5450"
+      ],
+      "claim": "the Windows 7 box is a Core i5-2400 with a Radeon HD 5450",
+      "file": "docs/fleet-inventory.md",
+      "line": 51,
+      "quote": "Intel(R) Core(TM) i5-2400 CPU @ 3.10GHz, 3093 MHz x4 | 3317 MB | AMD Radeon HD 5450 (`1002:68F9`), 512 MB, sm3.0 | Windows 7 |"
+    },
+    {
+      "id": "pc-dos",
+      "title": "DOS lane",
+      "detail": [
+        "DOSCHAT + DOSGAME",
+        "~3,000 DOS titles"
+      ],
+      "claim": "DOSCHAT is the agent and the chat in one real-mode exe; DOSGAME browses the share's ~3,000-title DOS catalog",
+      "file": "agent/doschat/README.md",
+      "line": 1,
+      "quote": "# DOSCHAT — the retro agent AND the retro chat, in one DOS exe",
+      "also": [
+        {
+          "file": "agent/doschat/README.md",
+          "line": 4,
+          "quote": "(Win98's DOS 7.1, plain MS-DOS, or DOSBox)"
+        },
+        {
+          "file": "scripts/dosgames/README.md",
+          "line": 1,
+          "quote": "# DOS Game Manager (`DOSGAME.EXE`) — fleet DOS games from one menu"
+        },
+        {
+          "file": "scripts/dosgames/README.md",
+          "line": 5,
+          "quote": "share's ~3,000-title DOS catalog"
+        }
+      ]
+    },
+    {
+      "id": "edge-124",
+      "label": ".124",
+      "claim": "the XP box .124 carries the Voodoo 5 6000 on our kernel driver",
+      "file": "docs/fleet-inventory.md",
+      "line": 45,
+      "quote": "vcr-kmd Voodoo 5 6000 (open driver) (`121A:0009`), 64 MB, fixed | Windows XP |"
+    },
+    {
+      "id": "group-3dfx",
+      "text": "Clean-room 3dfx driver stack · all ours",
+      "claim": "the clean-room stack: every layer between the game and the Voodoo is source we build",
+      "file": "voodoo-cleanroom/vcr-kmd/README.md",
+      "line": 3,
+      "quote": "everything between a game and the Voodoo is source we build: our MesaFX ICD, our h5 Glide, and now",
+      "also": [
+        {
+          "file": "voodoo-cleanroom/README.md",
+          "line": 16,
+          "quote": "directory is the **clean-room** stack."
+        }
+      ]
+    },
+    {
+      "id": "icd",
+      "title": "OpenGL ICD",
+      "detail": [
+        "our MesaFX 6.2 fork"
+      ],
+      "claim": "the ICD is our fork of sezero's MesaFX 6.2",
+      "file": "voodoo-cleanroom/FORKS.md",
+      "line": 9,
+      "quote": "| [voidsstr/retro3dfx-gl](https://github.com/voidsstr/retro3dfx-gl) | [sezero/MesaFX-6.2](https://github.com/sezero/MesaFX-6.2) |"
+    },
+    {
+      "id": "glide",
+      "title": "Glide 3",
+      "detail": [
+        "our h5 Glide fork"
+      ],
+      "claim": "Glide 3 for Voodoo 4/5 (h5) is our fork of the GPL Glide",
+      "file": "voodoo-cleanroom/FORKS.md",
+      "line": 10,
+      "quote": "| [voidsstr/retro3dfx-glide](https://github.com/voidsstr/retro3dfx-glide) | [sezero/glide](https://github.com/sezero/glide) |",
+      "also": [
+        {
+          "file": "voodoo-cleanroom/README.md",
+          "line": 65,
+          "quote": "| **Glide 3, Voodoo 4/5 (`h5`)** |"
+        }
+      ]
+    },
+    {
+      "id": "kmd",
+      "title": "vcr-kmd",
+      "detail": [
+        "vcrmp.sys + vcrdd.dll"
+      ],
+      "claim": "vcr-kmd is our XP kernel driver pair: the miniport vcrmp.sys and the display DLL vcrdd.dll",
+      "file": "voodoo-cleanroom/vcr-kmd/README.md",
+      "line": 1,
+      "quote": "# vcr-kmd — our own XP kernel-mode driver pair for 3dfx cards",
+      "also": [
+        {
+          "file": "voodoo-cleanroom/vcr-kmd/README.md",
+          "line": 5,
+          "quote": "the **miniport** (`vcrmp.sys`) and **GDI display driver** (`vcrdd.dll`)"
+        }
+      ]
+    },
+    {
+      "id": "board",
+      "title": "Voodoo 5 6000",
+      "detail": [
+        "4 × VSA-100 · SLI · AA"
+      ],
+      "claim": "the board carries four VSA-100 chips; our Glide drives them in 4-chip SLI with AA",
+      "file": "voodoo-cleanroom/README.md",
+      "line": 103,
+      "quote": "Voodoo 5 6000 (Strange God AGP reproduction, `121A:0009`, 4 VSA-100 chips)",
+      "also": [
+        {
+          "file": "voodoo-cleanroom/README.md",
+          "line": 65,
+          "quote": "under our kernel driver: 4-chip SLI and 2x/4x/8x AA"
+        },
+        {
+          "file": "voodoo-cleanroom/vcr-kmd/README.md",
+          "line": 350,
+          "quote": "**FOUR CHIPS ON OUR KERNEL DRIVER (2026-09-26).**"
+        }
+      ]
+    },
+    {
+      "id": "badge-doom3",
+      "text": "runs the stock DOOM 3",
+      "claim": "ICD 0.1.93 runs the unmodified DOOM 3 exe, emulating the features the chip lacks",
+      "file": "voodoo-cleanroom/CHANGELOG.md",
+      "line": 47,
+      "quote": "## 0.1.93 — DOOM 3 on the stock exe: cube maps + DOT3 + two-sided stencil emulated"
+    },
+    {
+      "id": "badge-ddglide",
+      "text": "ddglide: DirectX 6 → Glide",
+      "claim": "ddglide translates a DirectX 6 game's calls into Glide 3 calls on our h5 Glide",
+      "file": "voodoo-cleanroom/ddglide/README.md",
+      "line": 4,
+      "quote": "translates its DirectX 6 calls",
+      "also": [
+        {
+          "file": "voodoo-cleanroom/ddglide/README.md",
+          "line": 5,
+          "quote": "into Glide 3 calls on our"
+        }
+      ]
+    },
+    {
+      "id": "badge-panel",
+      "text": "3dfx Control Panel",
+      "claim": "our 3dfx Control Panel, 3dfxctl.exe",
+      "file": "scripts/3dfx/3dfxctl/DEPLOY.md",
+      "line": 1,
+      "quote": "# 3dfx Control Panel (`3dfxctl.exe`)"
+    },
+    {
+      "id": "badge-vintage",
+      "text": "vintage H5 lane: the retro-3dfx repo",
+      "claim": "the vintage stack, from 3dfx's own H5/Napalm source, lives in the sibling repo retro-3dfx",
+      "file": "voodoo-cleanroom/README.md",
+      "line": 17,
+      "quote": "holds the **vintage** stack",
+      "also": [
+        {
+          "file": "voodoo-cleanroom/README.md",
+          "line": 16,
+          "quote": "The sibling repo `~/development/retro-3dfx`"
+        },
+        {
+          "file": "voodoo-cleanroom/README.md",
+          "line": 17,
+          "quote": "H5/Napalm driver"
+        }
+      ]
+    },
+    {
+      "id": "source",
+      "text": "Every label, with the file, line and quote it comes from: docs/readme/src/data/ra-hero.json. Boxes as they reported themselves in docs/fleet-inventory.md (2026-10-03).",
+      "claim": "the inventory the box rows come from was rendered on 2026-10-03",
+      "file": "docs/fleet-inventory.md",
+      "line": 22,
+      "quote": "*Rendered 2026-10-03 08:33 from records in"
+    }
+  ]
+}

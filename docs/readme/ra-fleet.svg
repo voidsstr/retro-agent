@@ -1,0 +1,150 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1172" viewBox="0 0 1000 1172" role="img" aria-labelledby="ra-fleet-title" aria-describedby="ra-fleet-desc">
+<title id="ra-fleet-title">The fleet: one agent per box, one host behind them</title>
+<desc id="ra-fleet-desc">How the host finds each box, chats through it, queues work for it and keeps it current. A fleet box runs retro_agent.exe, which listens on TCP 9898 (and 9897), announces itself on UDP 9899 and drives the PC; retro_chat.exe on the same box talks to it over localhost. The agent pulls a newer build (retro_agent.exe and its .ver) and the staged games from the NAS share, and writes its own hardware record there. On the dev host, retro-chat-daemon claims each box and passes prompts and answers through inbox and outbox files to retro-chat-brain, which answers with its tools, operates the boxes over TCP 9898 and uses the fleetbook and the shared memory; the daemon also runs the deferred task queue when a box connects. The fleet duties on the host: the favourites agent, the game-server watchdog, the DOS catalog bridge, the PXE server, the login-screen status wall and ollama on the RTX 5090.</desc>
+<defs>
+<linearGradient id="ra-fleet-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#12161b"/><stop offset="1" stop-color="#0c0f13"/></linearGradient>
+<marker id="ra-fleet-ah-8a95a2" markerWidth="10" markerHeight="8" refX="1" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0L10,4L0,8Z" fill="#8a95a2"/></marker>
+<marker id="ra-fleet-as-8a95a2" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0L0,4L10,8Z" fill="#8a95a2"/></marker>
+</defs>
+<rect x="0.5" y="0.5" width="999" height="1171" rx="18" fill="url(#ra-fleet-bg)" stroke="#262c35" stroke-width="1"/>
+<g font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', Arimo, 'Nimbus Sans', sans-serif">
+<text x="32" y="50" font-size="26" font-weight="700" fill="#eef1f4">The fleet: one agent per box, one host behind them</text>
+<text x="32" y="76" font-size="15" fill="#a9b3be">How the host finds each box, chats through it, queues work for it and keeps it current</text>
+<rect x="32" y="88" width="44" height="3" fill="#e3262e"/>
+<rect x="32" y="148" width="608" height="144" rx="14" fill="#ffffff" fill-opacity="0.03" stroke="#3a434f" stroke-width="1.25" stroke-dasharray="6 4"/>
+<text x="48" y="172" font-size="12" font-weight="700" fill="#8c97a4" letter-spacing="1.2">NAS · SMB SHARE</text>
+<rect x="32" y="340" width="936" height="164" rx="14" fill="#ffffff" fill-opacity="0.03" stroke="#3a434f" stroke-width="1.25" stroke-dasharray="6 4"/>
+<text x="48" y="364" font-size="12" font-weight="700" fill="#8c97a4" letter-spacing="1.2">EVERY FLEET BOX · WIN9X / XP / 7</text>
+<rect x="32" y="552" width="936" height="548" rx="14" fill="#ffffff" fill-opacity="0.03" stroke="#3a434f" stroke-width="1.25" stroke-dasharray="6 4"/>
+<text x="48" y="576" font-size="12" font-weight="700" fill="#8c97a4" letter-spacing="1.2">DEV HOST</text>
+<rect x="56" y="868" width="888" height="216" rx="14" fill="#ffffff" fill-opacity="0.03" stroke="#3a434f" stroke-width="1.25" stroke-dasharray="6 4"/>
+<text x="72" y="892" font-size="12" font-weight="700" fill="#8c97a4" letter-spacing="1.2">FLEET DUTIES</text>
+<path d="M625,434L719,434" fill="none" stroke="#8a95a2" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#ra-fleet-ah-8a95a2)" marker-start="url(#ra-fleet-as-8a95a2)"/>
+<path d="M392,276L392,371" fill="none" stroke="#8a95a2" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#ra-fleet-ah-8a95a2)"/>
+<path d="M496,276L496,371" fill="none" stroke="#8a95a2" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#ra-fleet-ah-8a95a2)"/>
+<path d="M600,380L600,285" fill="none" stroke="#8a95a2" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#ra-fleet-ah-8a95a2)"/>
+<path d="M176,497L176,583" fill="none" stroke="#8a95a2" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#ra-fleet-ah-8a95a2)" marker-start="url(#ra-fleet-as-8a95a2)"/>
+<path d="M280,488L280,583" fill="none" stroke="#8a95a2" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#ra-fleet-ah-8a95a2)"/>
+<path d="M520,592L520,497" fill="none" stroke="#8a95a2" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#ra-fleet-ah-8a95a2)"/>
+<path d="M336,628L427,628" fill="none" stroke="#8a95a2" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#ra-fleet-ah-8a95a2)"/>
+<path d="M436,664L345,664" fill="none" stroke="#8a95a2" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#ra-fleet-ah-8a95a2)"/>
+<path d="M196,748L196,709" fill="none" stroke="#8a95a2" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#ra-fleet-ah-8a95a2)"/>
+<path d="M554,709L554,739" fill="none" stroke="#8a95a2" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#ra-fleet-ah-8a95a2)" marker-start="url(#ra-fleet-as-8a95a2)"/>
+<path d="M820,709L820,739" fill="none" stroke="#8a95a2" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#ra-fleet-ah-8a95a2)" marker-start="url(#ra-fleet-as-8a95a2)"/>
+<rect x="56" y="188" width="560" height="88" rx="10" fill="#292f36" stroke="#8b96a3" stroke-opacity="0.75" stroke-width="1.5"/>
+<path d="M61,189.34A10,10 0 0 0 56,198V266A10,10 0 0 0 61,274.66Z" fill="#8b96a3"/>
+<text x="76" y="208.28" font-size="16" font-weight="600" fill="#eef1f4">\\NAS\files</text>
+<text x="76" y="228.28" font-size="13.5" fill="#a9b3be">Retro Automation: retro_agent.exe (latest) + its .ver, written last</text>
+<text x="76" y="246.28" font-size="13.5" fill="#a9b3be">Games-Library: every staged title, for the boxes that can run it</text>
+<text x="76" y="264.27" font-size="13.5" fill="#a9b3be">fleet-inventory\&lt;host&gt;.json: each box's own hardware record</text>
+<rect x="56" y="380" width="560" height="108" rx="10" fill="#143221" stroke="#0aac23" stroke-opacity="0.75" stroke-width="1.5"/>
+<path d="M61,381.34A10,10 0 0 0 56,390V478A10,10 0 0 0 61,486.66Z" fill="#0aac23"/>
+<text x="76" y="401.27" font-size="16" font-weight="600" fill="#eef1f4">retro_agent.exe</text>
+<text x="76" y="421.27" font-size="13.5" fill="#a9b3be">TCP 9898 framed protocol, AUTH first · TCP 9897 alternate listener</text>
+<text x="76" y="439.27" font-size="13.5" fill="#a9b3be">UDP 9899 discovery broadcast every 30 s</text>
+<text x="76" y="457.27" font-size="13.5" fill="#a9b3be">drives the PC: EXEC, LAUNCH, SCREENSHOT, UICLICK, REGREAD</text>
+<text x="76" y="475.27" font-size="13.5" fill="#a9b3be">checks the share 15 s after start; updates only to a newer .ver</text>
+<rect x="728" y="388" width="216" height="92" rx="10" fill="#372332" stroke="#e24d8b" stroke-opacity="0.75" stroke-width="1.5"/>
+<path d="M733,389.34A10,10 0 0 0 728,398V470A10,10 0 0 0 733,478.66Z" fill="#e24d8b"/>
+<text x="748" y="410.27" font-size="16" font-weight="600" fill="#eef1f4">retro_chat.exe</text>
+<text x="748" y="430.27" font-size="13.5" fill="#a9b3be">Claude Code-style chat</text>
+<text x="748" y="448.27" font-size="13.5" fill="#a9b3be">long-polls the agent</text>
+<text x="748" y="466.27" font-size="13.5" fill="#a9b3be">updated from the share</text>
+<rect x="56" y="592" width="280" height="108" rx="10" fill="#372332" stroke="#e24d8b" stroke-opacity="0.75" stroke-width="1.5"/>
+<path d="M61,593.34A10,10 0 0 0 56,602V690A10,10 0 0 0 61,698.66Z" fill="#e24d8b"/>
+<text x="76" y="613.27" font-size="16" font-weight="600" fill="#eef1f4">retro-chat-daemon</text>
+<text x="76" y="633.27" font-size="13.5" fill="#a9b3be">LAN bridge: claims each box</text>
+<text x="76" y="651.27" font-size="13.5" fill="#a9b3be">found by probe or UDP 9899</text>
+<text x="76" y="669.27" font-size="13.5" fill="#a9b3be">PROMPT_WAIT, LOG_APPEND2</text>
+<text x="76" y="687.27" font-size="13.5" fill="#a9b3be"></text>
+<rect x="436" y="592" width="508" height="108" rx="10" fill="#372332" stroke="#e24d8b" stroke-opacity="0.75" stroke-width="1.5"/>
+<path d="M441,593.34A10,10 0 0 0 436,602V690A10,10 0 0 0 441,698.66Z" fill="#e24d8b"/>
+<text x="456" y="613.27" font-size="16" font-weight="600" fill="#eef1f4">retro-chat-brain</text>
+<text x="456" y="633.27" font-size="13.5" fill="#a9b3be">Claude Agent SDK: one worker per box, prompts in order</text>
+<text x="456" y="651.27" font-size="13.5" fill="#a9b3be">Claude: the full tool suite + mcp__retro__* fleet tools</text>
+<text x="456" y="669.27" font-size="13.5" fill="#a9b3be">a local model: the fleet tools only</text>
+<text x="456" y="687.27" font-size="13.5" fill="#a9b3be">a prompt is kept until its answer is done</text>
+<rect x="56" y="748" width="280" height="88" rx="10" fill="#143221" stroke="#0aac23" stroke-opacity="0.75" stroke-width="1.5"/>
+<path d="M61,749.34A10,10 0 0 0 56,758V826A10,10 0 0 0 61,834.66Z" fill="#0aac23"/>
+<text x="76" y="768.27" font-size="16" font-weight="600" fill="#eef1f4">Deferred task queue</text>
+<text x="76" y="788.27" font-size="13.5" fill="#a9b3be">commands for a box that is off,</text>
+<text x="76" y="806.27" font-size="13.5" fill="#a9b3be">run when it next connects,</text>
+<text x="76" y="824.27" font-size="13.5" fill="#a9b3be">or expire after 24 h</text>
+<rect x="436" y="748" width="236" height="88" rx="10" fill="#372332" stroke="#e24d8b" stroke-opacity="0.75" stroke-width="1.5"/>
+<path d="M441,749.34A10,10 0 0 0 436,758V826A10,10 0 0 0 441,834.66Z" fill="#e24d8b"/>
+<text x="456" y="768.27" font-size="16" font-weight="600" fill="#eef1f4">Fleetbook</text>
+<text x="456" y="788.27" font-size="13.5" fill="#a9b3be">SQLite: fix recipes and</text>
+<text x="456" y="806.27" font-size="13.5" fill="#a9b3be">a change log per machine</text>
+<text x="456" y="824.27" font-size="13.5" fill="#a9b3be"></text>
+<rect x="696" y="748" width="248" height="88" rx="10" fill="#372332" stroke="#e24d8b" stroke-opacity="0.75" stroke-width="1.5"/>
+<path d="M701,749.34A10,10 0 0 0 696,758V826A10,10 0 0 0 701,834.66Z" fill="#e24d8b"/>
+<text x="716" y="768.27" font-size="16" font-weight="600" fill="#eef1f4">Shared memory</text>
+<text x="716" y="788.27" font-size="13.5" fill="#a9b3be">retro-knowledge: chat turns,</text>
+<text x="716" y="806.27" font-size="13.5" fill="#a9b3be">searched for every prompt</text>
+<text x="716" y="824.27" font-size="13.5" fill="#a9b3be"></text>
+<rect x="72" y="908" width="268" height="72" rx="10" fill="#143221" stroke="#0aac23" stroke-opacity="0.75" stroke-width="1.5"/>
+<path d="M77,909.34A10,10 0 0 0 72,918V970A10,10 0 0 0 77,978.66Z" fill="#0aac23"/>
+<text x="92" y="929.27" font-size="16" font-weight="600" fill="#eef1f4">Favourites agent</text>
+<text x="92" y="949.27" font-size="13.5" fill="#a9b3be">retro-gameindex, every 300 s:</text>
+<text x="92" y="967.27" font-size="13.5" fill="#a9b3be">live servers into favourites</text>
+<rect x="364" y="908" width="268" height="72" rx="10" fill="#292f36" stroke="#8b96a3" stroke-opacity="0.75" stroke-width="1.5"/>
+<path d="M369,909.34A10,10 0 0 0 364,918V970A10,10 0 0 0 369,978.66Z" fill="#8b96a3"/>
+<text x="384" y="929.27" font-size="16" font-weight="600" fill="#eef1f4">Game-server watchdog</text>
+<text x="384" y="949.27" font-size="13.5" fill="#a9b3be">retro-gameservers-watch:</text>
+<text x="384" y="967.27" font-size="13.5" fill="#a9b3be">every 20 s, restarts what died</text>
+<rect x="656" y="908" width="272" height="72" rx="10" fill="#292f36" stroke="#8b96a3" stroke-opacity="0.75" stroke-width="1.5"/>
+<path d="M661,909.34A10,10 0 0 0 656,918V970A10,10 0 0 0 661,978.66Z" fill="#8b96a3"/>
+<text x="676" y="929.27" font-size="16" font-weight="600" fill="#eef1f4">DOS catalog bridge</text>
+<text x="676" y="949.27" font-size="13.5" fill="#a9b3be">retro-dosgames-http on :8181</text>
+<text x="676" y="967.27" font-size="13.5" fill="#a9b3be">DOS games over HTTP</text>
+<rect x="72" y="996" width="268" height="72" rx="10" fill="#143221" stroke="#0aac23" stroke-opacity="0.75" stroke-width="1.5"/>
+<path d="M77,997.34A10,10 0 0 0 72,1006V1058A10,10 0 0 0 77,1066.66Z" fill="#0aac23"/>
+<text x="92" y="1017.27" font-size="16" font-weight="600" fill="#eef1f4">PXE server</text>
+<text x="92" y="1037.28" font-size="13.5" fill="#a9b3be">retro-pxe: UDP 67, 69, 4011</text>
+<text x="92" y="1055.28" font-size="13.5" fill="#a9b3be">network-installs Windows XP</text>
+<rect x="364" y="996" width="268" height="72" rx="10" fill="#143221" stroke="#0aac23" stroke-opacity="0.75" stroke-width="1.5"/>
+<path d="M369,997.34A10,10 0 0 0 364,1006V1058A10,10 0 0 0 369,1066.66Z" fill="#0aac23"/>
+<text x="384" y="1017.27" font-size="16" font-weight="600" fill="#eef1f4">Login-screen status wall</text>
+<text x="384" y="1037.28" font-size="13.5" fill="#a9b3be">retro-dashboard-collector:</text>
+<text x="384" y="1055.28" font-size="13.5" fill="#a9b3be">AUTH to :9898 every 45 s</text>
+<rect x="656" y="996" width="272" height="72" rx="10" fill="#372332" stroke="#e24d8b" stroke-opacity="0.75" stroke-width="1.5"/>
+<path d="M661,997.34A10,10 0 0 0 656,1006V1058A10,10 0 0 0 661,1066.66Z" fill="#e24d8b"/>
+<text x="676" y="1017.27" font-size="16" font-weight="600" fill="#eef1f4">ollama · RTX 5090</text>
+<text x="676" y="1037.28" font-size="13.5" fill="#a9b3be">the capability gate's qwen3:14b</text>
+<text x="676" y="1055.28" font-size="13.5" fill="#a9b3be">and one of the brain's backends</text>
+<rect x="32.75" y="108.75" width="14.5" height="14.5" rx="4" fill="#124922" stroke="#0aac23" stroke-opacity="0.75" stroke-width="1.5"/>
+<text x="56" y="120.55" font-size="13" fill="#a9b3be">Agent and fleet</text>
+<rect x="168.2" y="108.75" width="14.5" height="14.5" rx="4" fill="#572b43" stroke="#e24d8b" stroke-opacity="0.75" stroke-width="1.5"/>
+<text x="191.45" y="120.55" font-size="13" fill="#a9b3be">AI and chat</text>
+<rect x="281.97" y="108.75" width="14.5" height="14.5" rx="4" fill="#3b424b" stroke="#8b96a3" stroke-opacity="0.75" stroke-width="1.5"/>
+<text x="305.22" y="120.55" font-size="13" fill="#a9b3be">Games, Windows, files</text>
+<rect x="635.5" y="423" width="73" height="22" rx="8" fill="#0f1216" stroke="#2a313b" stroke-width="1"/>
+<text x="672" y="438.38" font-size="12.5" fill="#a9b3be" text-anchor="middle">localhost</text>
+<rect x="348.5" y="305" width="87" height="22" rx="8" fill="#0f1216" stroke="#2a313b" stroke-width="1"/>
+<text x="392" y="320.38" font-size="12.5" fill="#a9b3be" text-anchor="middle">auto-update</text>
+<rect x="450.5" y="305" width="91" height="22" rx="8" fill="#0f1216" stroke="#2a313b" stroke-width="1"/>
+<text x="496" y="320.38" font-size="12.5" fill="#a9b3be" text-anchor="middle">GAMESYNC</text>
+<rect x="551.5" y="305" width="97" height="22" rx="8" fill="#0f1216" stroke="#2a313b" stroke-width="1"/>
+<text x="600" y="320.38" font-size="12.5" fill="#a9b3be" text-anchor="middle">HWPROFILE</text>
+<rect x="888" y="564" width="56" height="24" rx="12" fill="#151a20" stroke="#2a313b" stroke-width="1"/>
+<text x="901.06" y="580.38" font-size="12.5" fill="#a9b3be">Linux</text>
+<rect x="137.5" y="517" width="77" height="22" rx="8" fill="#0f1216" stroke="#2a313b" stroke-width="1"/>
+<text x="176" y="532.38" font-size="12.5" fill="#a9b3be" text-anchor="middle">TCP 9898</text>
+<rect x="241.5" y="517" width="77" height="22" rx="8" fill="#0f1216" stroke="#2a313b" stroke-width="1"/>
+<text x="280" y="532.38" font-size="12.5" fill="#a9b3be" text-anchor="middle">UDP 9899</text>
+<rect x="447.5" y="517" width="145" height="22" rx="8" fill="#0f1216" stroke="#2a313b" stroke-width="1"/>
+<text x="520" y="532.38" font-size="12.5" fill="#a9b3be" text-anchor="middle">mcp__retro__* tools</text>
+<rect x="358.5" y="617" width="55" height="22" rx="8" fill="#0f1216" stroke="#2a313b" stroke-width="1"/>
+<text x="386" y="632.38" font-size="12.5" fill="#a9b3be" text-anchor="middle">inbox/</text>
+<rect x="355" y="653" width="62" height="22" rx="8" fill="#0f1216" stroke="#2a313b" stroke-width="1"/>
+<text x="386" y="668.38" font-size="12.5" fill="#a9b3be" text-anchor="middle">outbox/</text>
+<rect x="204" y="713" width="105" height="22" rx="8" fill="#0f1216" stroke="#2a313b" stroke-width="1"/>
+<text x="256.5" y="728.38" font-size="12.5" fill="#a9b3be" text-anchor="middle">on (re)connect</text>
+<rect x="562" y="713" width="91" height="22" rx="8" fill="#0f1216" stroke="#2a313b" stroke-width="1"/>
+<text x="607.5" y="728.38" font-size="12.5" fill="#a9b3be" text-anchor="middle">search · log</text>
+<rect x="828" y="713" width="100" height="22" rx="8" fill="#0f1216" stroke="#2a313b" stroke-width="1"/>
+<text x="878" y="728.38" font-size="12.5" fill="#a9b3be" text-anchor="middle">turns · recall</text>
+<text x="32" y="1141" font-size="12" fill="#7a8592">Source: every label cites a file and line in docs/readme/src/data/ra-fleet.json (frameproto.h, autoupdate.c, handlers.c, the systemd units,</text>
+<text x="32" y="1156" font-size="12" fill="#7a8592">scripts/README-chat-brain.md, dashboard/README.md); the build checks each quote.</text>
+</g>
+</svg>

@@ -16,7 +16,7 @@ logs it links to.
 > directory is the **clean-room** stack. The sibling repo `~/development/retro-3dfx`
 > holds the **vintage** stack, built from 3dfx's own leaked H5/Napalm driver
 > source. That is a different display driver, a different OpenGL ICD (SGI/3dfx
-> "SGL", versions 0.2.x and up) and a different build (Wine + MSVC). Both lanes
+> "SGL", versions 0.1.0–0.5.0) and a different build (Wine + MSVC). Both lanes
 > are ours to build, deploy, fix and optimize (user directive 2026-09-23), and
 > every fix, deploy and benchmark row must say which lane it belongs to. See
 > [Telling the stacks apart](#18-telling-the-stacks-apart) and the Driver Stack
@@ -802,7 +802,7 @@ Glide registry key (§6.4).
 | `FX_GLIDE_SHUTDOWN` | unset | Set: call `grGlideShutdown` when the last context goes (pre-0.1.31 behaviour) |
 | `FX_GAMMA` | `1.3` | Gamma ramp at context creation; `1.0` or `0` leaves the ramp alone; identity restored on exit |
 | `FX_DITHER` | 4×4 | `0` keeps Glide's 2×2 dither |
-| `FX_LOD_BIAS` | `-0.5` | Texture LOD bias on single-texture setups; `0` disables |
+| `FX_LOD_BIAS` | unset (no bias since 0.1.86; `-0.5` before) | Forces a texture LOD bias at every texture setup; unset, the application's own `GL_TEXTURE_LOD_BIAS_EXT` stands (CHANGELOG 0.1.86) |
 | `FX_NO_PALETTED_TEXTURE` | unset | Hide the paletted-texture extensions |
 | `FX_NO_MULTITEXTURE` | unset | Hide `ARB_multitexture` (and SGIS) |
 | `FX_POINT_PARAMS` | unset | Re-advertise `EXT_point_parameters` |
@@ -1982,7 +1982,7 @@ FIFO spins (G3) before the next Voodoo 5 attempt.
 | Origin | Mesa 6.2.2 (Brian Paul, MIT) + 3dfx GPL Glide | 3dfx's leaked/released H5 source; SGI 1991–97 OpenGL |
 | ICD files | `src/mesa/drivers/glide/fx*.c` | `SST_*.c`, `sst_export.c`, `__glSST*` |
 | Build | mingw gcc 13 on Linux | Wine + MSVC / Windows 2000 DDK |
-| ICD size / version | ~2.7 MB / **0.1.x** | ~704 KB / **0.2.x and up** |
+| ICD size / version | ~2.7 MB / **0.1.x** | ~704 KB / **0.1.0–0.5.0** (the version is in the renderer string from 0.2.0) |
 | Renderer string | `Mesa Glide v0.62 <board>`; the build is in `GL_VERSION` `… [voodoo-cleanroom 0.1.N]` since 0.1.83 (in the renderer string before; older: `[retro3dfx 0.1.N]`) | `3Dfx … [retro3dfx 0.x]` |
 | Display driver | fxD3D / vcr-disp (unfinished); borrows H5 or AmigaMerlin | its own H5 display driver + D3D HAL + miniport |
 | Tests | `../tests/` | `retro-3dfx/tests/` (`predeploy.sh`, `d3dlab` goldens) |

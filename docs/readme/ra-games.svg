@@ -1,0 +1,143 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1112" viewBox="0 0 1000 1112" role="img" aria-labelledby="ra-games-title" aria-describedby="ra-games-desc">
+<title id="ra-games-title">Staged games: one install, every box that can run it</title>
+<desc id="ra-games-desc">The staged-game pipeline in three bands. Once per title, never on a fleet box: a game is installed in a build VM - Windows XP under QEMU or Windows 98 SE under 86Box - and its installed tree is captured and staged whole on the NAS as Games-Library\&lt;Title&gt;\ with launch.txt, install.reg, its own icon, requires.json, fullscreen set in the tree and the FLEETRES launcher; validate-staged-library.py checks that the library would deploy cleanly to a brand-new box. retro-autodeploy sees a new title or deploy generation and starts GAMESYNC on every box that answers. Once per hardware profile, on the dev host: the host reads each box's HWPROFILE; deterministic rules (the same code the agent runs) decide hard NO and RUN by arithmetic; only the MARGINAL band - within 25% of a title's minimum, or a GPU one level short - goes to ollama running qwen3:14b; one verdict file per profile_hash is published to the library. On every box at every sync: HWPROFILE gives the profile_hash; the capability gate takes the host's verdict, else the agent's own rules, and only a NO blocks a title; the copy skips a file only when size and write time match and never deletes, then merges install.reg; GAMERES sets this monitor's mode from EDID and the driver's mode list at its best refresh, after install.reg and at every agent start; and a desktop icon is made for every launch.txt line, auto-arranged and read back. Every sync reports titles_gated, titles_skipped, failed_files, files_written and gameres_verify_wrong.</desc>
+<defs>
+<linearGradient id="ra-games-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#12161b"/><stop offset="1" stop-color="#0c0f13"/></linearGradient>
+<marker id="ra-games-ah-8a95a2" markerWidth="10" markerHeight="8" refX="1" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0L10,4L0,8Z" fill="#8a95a2"/></marker>
+</defs>
+<rect x="0.5" y="0.5" width="999" height="1111" rx="18" fill="url(#ra-games-bg)" stroke="#262c35" stroke-width="1"/>
+<g font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', Arimo, 'Nimbus Sans', sans-serif">
+<text x="32" y="50" font-size="26" font-weight="700" fill="#eef1f4">Staged games: one install, every box that can run it</text>
+<text x="32" y="76" font-size="15" fill="#a9b3be">Captured once from a build VM, then gated, copied and set to each box's own monitor</text>
+<rect x="32" y="88" width="44" height="3" fill="#e3262e"/>
+<rect x="32" y="148" width="496" height="260" rx="14" fill="#ffffff" fill-opacity="0.03" stroke="#3a434f" stroke-width="1.25" stroke-dasharray="6 4"/>
+<text x="48" y="172" font-size="12" font-weight="700" fill="#8c97a4" letter-spacing="1.2">ONCE PER TITLE · NEVER ON A FLEET BOX</text>
+<rect x="560" y="288" width="408" height="320" rx="14" fill="#ffffff" fill-opacity="0.03" stroke="#3a434f" stroke-width="1.25" stroke-dasharray="6 4"/>
+<text x="576" y="312" font-size="12" font-weight="700" fill="#8c97a4" letter-spacing="1.2">ONCE PER HARDWARE PROFILE · DEV HOST</text>
+<rect x="32" y="528" width="496" height="512" rx="14" fill="#ffffff" fill-opacity="0.03" stroke="#3a434f" stroke-width="1.25" stroke-dasharray="6 4"/>
+<text x="48" y="552" font-size="12" font-weight="700" fill="#8c97a4" letter-spacing="1.2">EVERY BOX · EVERY SYNC</text>
+<rect x="560" y="632" width="408" height="192" rx="14" fill="#ffffff" fill-opacity="0.03" stroke="#3a434f" stroke-width="1.25" stroke-dasharray="6 4"/>
+<text x="576" y="656" font-size="12" font-weight="700" fill="#8c97a4" letter-spacing="1.2">WHAT EVERY SYNC REPORTS</text>
+<path d="M158,260L158,295" fill="none" stroke="#8a95a2" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#ra-games-ah-8a95a2)"/>
+<path d="M402,260L402,295" fill="none" stroke="#8a95a2" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#ra-games-ah-8a95a2)"/>
+<path d="M576,224L552,224Q544,224 544,232L544,318Q544,326 536,326L521,326" fill="none" stroke="#8a95a2" stroke-width="1.75" stroke-linejoin="round" stroke-dasharray="5 4" marker-end="url(#ra-games-ah-8a95a2)"/>
+<path d="M280,392L280,423" fill="none" stroke="#8a95a2" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#ra-games-ah-8a95a2)"/>
+<path d="M716,400L716,423" fill="none" stroke="#8a95a2" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#ra-games-ah-8a95a2)"/>
+<path d="M716,504L716,527" fill="none" stroke="#8a95a2" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#ra-games-ah-8a95a2)"/>
+<path d="M912,400L912,527" fill="none" stroke="#8a95a2" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#ra-games-ah-8a95a2)"/>
+<path d="M280,504L280,559" fill="none" stroke="#8a95a2" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#ra-games-ah-8a95a2)"/>
+<path d="M280,640L280,655" fill="none" stroke="#8a95a2" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#ra-games-ah-8a95a2)"/>
+<path d="M280,736L280,751" fill="none" stroke="#8a95a2" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#ra-games-ah-8a95a2)"/>
+<path d="M280,832L280,847" fill="none" stroke="#8a95a2" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#ra-games-ah-8a95a2)"/>
+<path d="M280,928L280,943" fill="none" stroke="#8a95a2" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#ra-games-ah-8a95a2)"/>
+<path d="M512,604L528,604Q536,604 536,596L536,390Q536,382 544,382L567,382" fill="none" stroke="#8a95a2" stroke-width="1.75" stroke-linejoin="round" stroke-dasharray="5 4" marker-end="url(#ra-games-ah-8a95a2)"/>
+<path d="M576,564L560,564Q552,564 552,572L552,692Q552,700 544,700L521,700" fill="none" stroke="#8a95a2" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#ra-games-ah-8a95a2)"/>
+<path d="M576,892L521,892" fill="none" stroke="#8a95a2" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#ra-games-ah-8a95a2)"/>
+<rect x="48" y="188" width="220" height="72" rx="10" fill="#292f36" stroke="#8b96a3" stroke-opacity="0.75" stroke-width="1.5"/>
+<path d="M53,189.34A10,10 0 0 0 48,198V250A10,10 0 0 0 53,258.66Z" fill="#8b96a3"/>
+<text x="68" y="209.28" font-size="16" font-weight="600" fill="#eef1f4">XP build VM</text>
+<text x="68" y="229.28" font-size="13.5" fill="#a9b3be">QEMU · xp3.qcow2</text>
+<text x="68" y="247.28" font-size="13.5" fill="#a9b3be">the retro agent inside</text>
+<rect x="292" y="188" width="220" height="72" rx="10" fill="#292f36" stroke="#8b96a3" stroke-opacity="0.75" stroke-width="1.5"/>
+<path d="M297,189.34A10,10 0 0 0 292,198V250A10,10 0 0 0 297,258.66Z" fill="#8b96a3"/>
+<text x="312" y="209.28" font-size="16" font-weight="600" fill="#eef1f4">Win98 SE build VM</text>
+<text x="312" y="229.28" font-size="13.5" fill="#a9b3be">86Box · Pentium 166</text>
+<text x="312" y="247.28" font-size="13.5" fill="#a9b3be">Voodoo 2 · agent inside</text>
+<rect x="48" y="304" width="464" height="88" rx="10" fill="#292f36" stroke="#8b96a3" stroke-opacity="0.75" stroke-width="1.5"/>
+<path d="M53,305.34A10,10 0 0 0 48,314V382A10,10 0 0 0 53,390.66Z" fill="#8b96a3"/>
+<text x="68" y="324.27" font-size="16" font-weight="600" fill="#eef1f4">Games-Library\&lt;Title&gt;\</text>
+<text x="68" y="344.27" font-size="13.5" fill="#a9b3be">the installed tree on the NAS, as setup left it</text>
+<text x="68" y="362.27" font-size="13.5" fill="#a9b3be">+ launch.txt · install.reg · its own icon</text>
+<text x="68" y="380.27" font-size="13.5" fill="#a9b3be">+ requires.json · fullscreen in the tree · FLEETRES</text>
+<rect x="576" y="188" width="376" height="72" rx="10" fill="#143221" stroke="#0aac23" stroke-opacity="0.75" stroke-width="1.5"/>
+<path d="M581,189.34A10,10 0 0 0 576,198V250A10,10 0 0 0 581,258.66Z" fill="#0aac23"/>
+<text x="596" y="209.28" font-size="16" font-weight="600" fill="#eef1f4">validate-staged-library.py</text>
+<text x="596" y="229.28" font-size="13.5" fill="#a9b3be">would the library deploy cleanly to a</text>
+<text x="596" y="247.28" font-size="13.5" fill="#a9b3be">brand-new box? exit 0 only when all pass</text>
+<rect x="48" y="432" width="464" height="72" rx="10" fill="#143221" stroke="#0aac23" stroke-opacity="0.75" stroke-width="1.5"/>
+<path d="M53,433.34A10,10 0 0 0 48,442V494A10,10 0 0 0 53,502.66Z" fill="#0aac23"/>
+<text x="68" y="453.27" font-size="16" font-weight="600" fill="#eef1f4">retro-autodeploy</text>
+<text x="68" y="473.27" font-size="13.5" fill="#a9b3be">a new title or deploy generation on the NAS:</text>
+<text x="68" y="491.27" font-size="13.5" fill="#a9b3be">GAMESYNC RESET + START on every box that answers</text>
+<rect x="576" y="328" width="376" height="72" rx="10" fill="#143221" stroke="#0aac23" stroke-opacity="0.75" stroke-width="1.5"/>
+<path d="M581,329.34A10,10 0 0 0 576,338V390A10,10 0 0 0 581,398.66Z" fill="#0aac23"/>
+<text x="596" y="349.27" font-size="16" font-weight="600" fill="#eef1f4">Deterministic rules</text>
+<text x="596" y="369.27" font-size="13.5" fill="#a9b3be">the agent's own gamegate.h, mirror-tested</text>
+<text x="596" y="387.27" font-size="13.5" fill="#a9b3be">hard NO and RUN: arithmetic, no model call</text>
+<rect x="576" y="432" width="280" height="72" rx="10" fill="#372332" stroke="#e24d8b" stroke-opacity="0.75" stroke-width="1.5"/>
+<path d="M581,433.34A10,10 0 0 0 576,442V494A10,10 0 0 0 581,502.66Z" fill="#e24d8b"/>
+<text x="596" y="453.27" font-size="16" font-weight="600" fill="#eef1f4">ollama · qwen3:14b</text>
+<text x="596" y="473.27" font-size="13.5" fill="#a9b3be">within 25% of a title's minimum,</text>
+<text x="596" y="491.27" font-size="13.5" fill="#a9b3be">or a GPU exactly one level short</text>
+<rect x="576" y="536" width="376" height="56" rx="10" fill="#292f36" stroke="#8b96a3" stroke-opacity="0.75" stroke-width="1.5"/>
+<path d="M581,537.34A10,10 0 0 0 576,546V582A10,10 0 0 0 581,590.66Z" fill="#8b96a3"/>
+<text x="596" y="558.27" font-size="16" font-weight="600" fill="#eef1f4">_gamegate\&lt;profile_hash&gt;.txt</text>
+<text x="596" y="578.27" font-size="13.5" fill="#a9b3be">one file per hardware profile, on the NAS</text>
+<rect x="48" y="568" width="464" height="72" rx="10" fill="#143221" stroke="#0aac23" stroke-opacity="0.75" stroke-width="1.5"/>
+<path d="M53,569.34A10,10 0 0 0 48,578V630A10,10 0 0 0 53,638.66Z" fill="#0aac23"/>
+<text x="68" y="589.27" font-size="16" font-weight="600" fill="#eef1f4">HWPROFILE</text>
+<text x="68" y="609.27" font-size="13.5" fill="#a9b3be">CPU, clock, RAM, active GPU, OS, DirectX</text>
+<text x="68" y="627.27" font-size="13.5" fill="#a9b3be">→ a reboot-stable profile_hash</text>
+<rect x="48" y="664" width="464" height="72" rx="10" fill="#143221" stroke="#0aac23" stroke-opacity="0.75" stroke-width="1.5"/>
+<path d="M53,665.34A10,10 0 0 0 48,674V726A10,10 0 0 0 53,734.66Z" fill="#0aac23"/>
+<text x="68" y="685.27" font-size="16" font-weight="600" fill="#eef1f4">Capability gate</text>
+<text x="68" y="705.27" font-size="13.5" fill="#a9b3be">the host's verdict wins, else the agent's own rules</text>
+<text x="68" y="723.27" font-size="13.5" fill="#a9b3be">only a NO blocks a title; absent data never does</text>
+<rect x="48" y="760" width="464" height="72" rx="10" fill="#143221" stroke="#0aac23" stroke-opacity="0.75" stroke-width="1.5"/>
+<path d="M53,761.34A10,10 0 0 0 48,770V822A10,10 0 0 0 53,830.66Z" fill="#0aac23"/>
+<text x="68" y="781.27" font-size="16" font-weight="600" fill="#eef1f4">Copy what passes and fits</text>
+<text x="68" y="801.27" font-size="13.5" fill="#a9b3be">skips a file only when its size and write time match</text>
+<text x="68" y="819.27" font-size="13.5" fill="#a9b3be">never deletes; then merges the title's install.reg</text>
+<rect x="48" y="856" width="464" height="72" rx="10" fill="#143221" stroke="#0aac23" stroke-opacity="0.75" stroke-width="1.5"/>
+<path d="M53,857.34A10,10 0 0 0 48,866V918A10,10 0 0 0 53,926.66Z" fill="#0aac23"/>
+<text x="68" y="877.27" font-size="16" font-weight="600" fill="#eef1f4">GAMERES: this monitor's mode</text>
+<text x="68" y="897.27" font-size="13.5" fill="#a9b3be">EDID and the driver's own mode list; the best refresh</text>
+<text x="68" y="915.27" font-size="13.5" fill="#a9b3be">after install.reg, and again at every agent start</text>
+<rect x="48" y="952" width="464" height="72" rx="10" fill="#143221" stroke="#0aac23" stroke-opacity="0.75" stroke-width="1.5"/>
+<path d="M53,953.34A10,10 0 0 0 48,962V1014A10,10 0 0 0 53,1022.66Z" fill="#0aac23"/>
+<text x="68" y="973.27" font-size="16" font-weight="600" fill="#eef1f4">An icon for every launch.txt line</text>
+<text x="68" y="993.27" font-size="13.5" fill="#a9b3be">Auto Arrange set, then the bit read back</text>
+<text x="68" y="1011.27" font-size="13.5" fill="#a9b3be">rebuilt only when the desktop changed</text>
+<rect x="576" y="856" width="376" height="72" rx="10" fill="#2b2c42" stroke="#9887ef" stroke-opacity="0.75" stroke-width="1.5"/>
+<path d="M581,857.34A10,10 0 0 0 576,866V918A10,10 0 0 0 581,926.66Z" fill="#9887ef"/>
+<text x="596" y="877.27" font-size="16" font-weight="600" fill="#eef1f4">This box's monitor</text>
+<text x="596" y="897.27" font-size="13.5" fill="#a9b3be">EDID: native mode, LCD or CRT,</text>
+<text x="596" y="915.27" font-size="13.5" fill="#a9b3be">and the vertical-refresh range</text>
+<rect x="32.75" y="108.75" width="14.5" height="14.5" rx="4" fill="#124922" stroke="#0aac23" stroke-opacity="0.75" stroke-width="1.5"/>
+<text x="56" y="120.55" font-size="13" fill="#a9b3be">Retro agent and fleet tools</text>
+<rect x="233.23" y="108.75" width="14.5" height="14.5" rx="4" fill="#572b43" stroke="#e24d8b" stroke-opacity="0.75" stroke-width="1.5"/>
+<text x="256.48" y="120.55" font-size="13" fill="#a9b3be">Language model: the MARGINAL band only</text>
+<rect x="534.86" y="108.75" width="14.5" height="14.5" rx="4" fill="#3b424b" stroke="#8b96a3" stroke-opacity="0.75" stroke-width="1.5"/>
+<text x="558.11" y="120.55" font-size="13" fill="#a9b3be">Windows, games and files</text>
+<rect x="733.85" y="108.75" width="14.5" height="14.5" rx="4" fill="#403e63" stroke="#9887ef" stroke-opacity="0.75" stroke-width="1.5"/>
+<text x="757.1" y="120.55" font-size="13" fill="#a9b3be">Hardware</text>
+<rect x="186" y="271" width="188" height="22" rx="8" fill="#0f1216" stroke="#2a313b" stroke-width="1"/>
+<text x="280" y="286.38" font-size="12.5" fill="#a9b3be" text-anchor="middle">captured, then staged whole</text>
+<rect x="724" y="405" width="116" height="22" rx="8" fill="#0f1216" stroke="#2a313b" stroke-width="1"/>
+<text x="782" y="420.38" font-size="12.5" fill="#a9b3be" text-anchor="middle">MARGINAL only</text>
+<rect x="865" y="457" width="94" height="22" rx="8" fill="#0f1216" stroke="#2a313b" stroke-width="1"/>
+<text x="912" y="472.38" font-size="12.5" fill="#a9b3be" text-anchor="middle">NO and RUN</text>
+<rect x="576" y="672" width="106" height="24" rx="12" fill="#151a20" stroke="#2a313b" stroke-width="1"/>
+<circle cx="594.04" cy="684" r="4" fill="#0aac23"/>
+<text x="604.04" y="688.38" font-size="12.5" fill="#a9b3be">titles_gated</text>
+<text x="770" y="688.73" font-size="13.5" fill="#a9b3be">the box cannot run it</text>
+<rect x="576" y="700" width="121" height="24" rx="12" fill="#151a20" stroke="#2a313b" stroke-width="1"/>
+<circle cx="595.64" cy="712" r="4" fill="#0aac23"/>
+<text x="605.64" y="716.38" font-size="12.5" fill="#a9b3be">titles_skipped</text>
+<text x="770" y="716.73" font-size="13.5" fill="#a9b3be">no room on the disk</text>
+<rect x="576" y="728" width="104" height="24" rx="12" fill="#151a20" stroke="#2a313b" stroke-width="1"/>
+<circle cx="595.48" cy="740" r="4" fill="#0aac23"/>
+<text x="605.48" y="744.38" font-size="12.5" fill="#a9b3be">failed_files</text>
+<text x="770" y="744.73" font-size="13.5" fill="#a9b3be">0, else not marked done</text>
+<rect x="576" y="756" width="113" height="24" rx="12" fill="#151a20" stroke="#2a313b" stroke-width="1"/>
+<circle cx="596.51" cy="768" r="4" fill="#0aac23"/>
+<text x="606.51" y="772.38" font-size="12.5" fill="#a9b3be">files_written</text>
+<text x="770" y="772.73" font-size="13.5" fill="#a9b3be">0 on a settled box</text>
+<rect x="576" y="784" width="178" height="24" rx="12" fill="#151a20" stroke="#2a313b" stroke-width="1"/>
+<circle cx="598.79" cy="796" r="4" fill="#0aac23"/>
+<text x="608.79" y="800.38" font-size="12.5" fill="#a9b3be">gameres_verify_wrong</text>
+<text x="770" y="800.73" font-size="13.5" fill="#a9b3be">0 on a settled box</text>
+<text x="32" y="1081" font-size="12" fill="#7a8592">Sources (file, line and quote per fact: docs/readme/src/data/ra-games.json): CLAUDE.md, agent/shared/, agent/src/, provisioning/fleetres/,</text>
+<text x="32" y="1096" font-size="12" fill="#7a8592">scripts/validate-staged-library.py, scripts/fleet/, scripts/gamegate/, scripts/models/hfmirror.py, scripts/vm/win98/README.md.</text>
+</g>
+</svg>

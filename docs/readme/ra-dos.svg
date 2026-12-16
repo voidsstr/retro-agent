@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="676" viewBox="0 0 1000 676" role="img" aria-labelledby="ra-dos-title" aria-describedby="ra-dos-desc">
+<title id="ra-dos-title">The DOS lane</title>
+<desc id="ra-dos-desc">A catalog over HTTP, two DOS programs the agent stages, and real DOS when Windows cannot The catalog, over HTTP: survey_share.py reads every share zip’s central directory (3,795 archives) and gen_catalog.py turns the survey into GAMES.CAT, while gen_tiles.py renders 320x200x256 preview tiles in DOSBox-X; retro-dosgames-http serves the catalog, the zips and the tiles on port 8181, because DOS cannot read the share’s long names; and DOSGAME.EXE searches the ~3,000-title catalog as you type and installs a game with HTGET, UNZIP and the title’s own installer, with VGA mode-13h previews. The agent stages them: on Windows 9x only, the agent’s dosstage.c copies doschat and dosgame from the share into C:\DOSCHAT and C:\DOSGAME at start, the preview tiles only when opted in, and nothing below 6 MB of free RAM; a dashed line marks its copy of DOSGAME. DOSCHAT.EXE is the agent and the chat in one ~88 KB real-mode exe on TCP 9898 and UDP 9899, claimed by the chat daemon like any other box. Real DOS: stage_win9x_dos.py stages each Win9x DOS title from its spec, and a title that runs only in real MS-DOS gets a launcher that copies the game to C:\GAMES, arms a one-shot rundos line in AUTOEXEC.BAT and restarts with FORCE; the game runs before Windows loads, Windows starts again when it quits, and an EMS title picks the boot menu’s EMS entry for that boot.</desc>
+<defs>
+<linearGradient id="ra-dos-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#12161b"/><stop offset="1" stop-color="#0c0f13"/></linearGradient>
+<marker id="ra-dos-ah-8a95a2" markerWidth="10" markerHeight="8" refX="1" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0L10,4L0,8Z" fill="#8a95a2"/></marker>
+</defs>
+<rect x="0.5" y="0.5" width="999" height="675" rx="18" fill="url(#ra-dos-bg)" stroke="#262c35" stroke-width="1"/>
+<g font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', Arimo, 'Nimbus Sans', sans-serif">
+<text x="32" y="50" font-size="26" font-weight="700" fill="#eef1f4">The DOS lane</text>
+<text x="32" y="76" font-size="15" fill="#a9b3be">A catalog over HTTP, two DOS programs the agent stages, and real DOS when Windows cannot</text>
+<rect x="32" y="88" width="44" height="3" fill="#e3262e"/>
+<rect x="32" y="148" width="300" height="456" rx="14" fill="#ffffff" fill-opacity="0.03" stroke="#3a434f" stroke-width="1.25" stroke-dasharray="6 4"/>
+<text x="48" y="172" font-size="12" font-weight="700" fill="#8c97a4" letter-spacing="1.2">THE CATALOG, OVER HTTP</text>
+<rect x="348" y="148" width="300" height="456" rx="14" fill="#ffffff" fill-opacity="0.03" stroke="#3a434f" stroke-width="1.25" stroke-dasharray="6 4"/>
+<text x="364" y="172" font-size="12" font-weight="700" fill="#8c97a4" letter-spacing="1.2">THE AGENT STAGES THEM</text>
+<rect x="664" y="148" width="304" height="456" rx="14" fill="#ffffff" fill-opacity="0.03" stroke="#3a434f" stroke-width="1.25" stroke-dasharray="6 4"/>
+<text x="680" y="172" font-size="12" font-weight="700" fill="#8c97a4" letter-spacing="1.2">REAL DOS</text>
+<path d="M182,300L182,323" fill="none" stroke="#8a95a2" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#ra-dos-ah-8a95a2)"/>
+<path d="M182,444L182,467" fill="none" stroke="#8a95a2" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#ra-dos-ah-8a95a2)"/>
+<path d="M498,300L498,323" fill="none" stroke="#8a95a2" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#ra-dos-ah-8a95a2)"/>
+<path d="M498,444L498,467" fill="none" stroke="#8a95a2" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#ra-dos-ah-8a95a2)"/>
+<path d="M816,300L816,323" fill="none" stroke="#8a95a2" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#ra-dos-ah-8a95a2)"/>
+<path d="M816,444L816,467" fill="none" stroke="#8a95a2" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#ra-dos-ah-8a95a2)"/>
+<path d="M431,444L431,452Q431,460 423,460L279.3,460Q275.8,460 275.8,463.5L275.8,467" fill="none" stroke="#8a95a2" stroke-width="1.75" stroke-linejoin="round" stroke-dasharray="5 4" marker-end="url(#ra-dos-ah-8a95a2)"/>
+<rect x="48" y="188" width="268" height="112" rx="10" fill="#292f36" stroke="#8b96a3" stroke-opacity="0.75" stroke-width="1.5"/>
+<path d="M53,189.34A10,10 0 0 0 48,198V290A10,10 0 0 0 53,298.66Z" fill="#8b96a3"/>
+<text x="68" y="211.28" font-size="16" font-weight="600" fill="#eef1f4">gen_catalog.py</text>
+<text x="68" y="231.28" font-size="13.5" fill="#a9b3be">survey_share.py reads every</text>
+<text x="68" y="249.28" font-size="13.5" fill="#a9b3be">share zip's index (3,795</text>
+<text x="68" y="267.27" font-size="13.5" fill="#a9b3be">archives) for GAMES.CAT;</text>
+<text x="68" y="285.27" font-size="13.5" fill="#a9b3be">gen_tiles.py draws previews</text>
+<rect x="48" y="332" width="268" height="112" rx="10" fill="#292f36" stroke="#8b96a3" stroke-opacity="0.75" stroke-width="1.5"/>
+<path d="M53,333.34A10,10 0 0 0 48,342V434A10,10 0 0 0 53,442.66Z" fill="#8b96a3"/>
+<text x="68" y="355.27" font-size="16" font-weight="600" fill="#eef1f4">retro-dosgames-http</text>
+<text x="68" y="375.27" font-size="13.5" fill="#a9b3be">serves the catalog, the zips</text>
+<text x="68" y="393.27" font-size="13.5" fill="#a9b3be">and the tiles on :8181: DOS</text>
+<text x="68" y="411.27" font-size="13.5" fill="#a9b3be">cannot read the share's long</text>
+<text x="68" y="429.27" font-size="13.5" fill="#a9b3be">names</text>
+<rect x="48" y="476" width="268" height="112" rx="10" fill="#143221" stroke="#0aac23" stroke-opacity="0.75" stroke-width="1.5"/>
+<path d="M53,477.34A10,10 0 0 0 48,486V578A10,10 0 0 0 53,586.66Z" fill="#0aac23"/>
+<text x="68" y="499.27" font-size="16" font-weight="600" fill="#eef1f4">DOSGAME.EXE</text>
+<text x="68" y="519.27" font-size="13.5" fill="#a9b3be">searches ~3,000 titles as you</text>
+<text x="68" y="537.27" font-size="13.5" fill="#a9b3be">type; installs with HTGET,</text>
+<text x="68" y="555.27" font-size="13.5" fill="#a9b3be">UNZIP and the title's installer;</text>
+<text x="68" y="573.27" font-size="13.5" fill="#a9b3be">VGA mode-13h previews</text>
+<rect x="364" y="188" width="268" height="112" rx="10" fill="#292f36" stroke="#8b96a3" stroke-opacity="0.75" stroke-width="1.5"/>
+<path d="M369,189.34A10,10 0 0 0 364,198V290A10,10 0 0 0 369,298.66Z" fill="#8b96a3"/>
+<text x="384" y="211.28" font-size="16" font-weight="600" fill="#eef1f4">doschat\ and dosgame\</text>
+<text x="384" y="231.28" font-size="13.5" fill="#a9b3be">the two DOS programs, on the</text>
+<text x="384" y="249.28" font-size="13.5" fill="#a9b3be">share beside the agent</text>
+<text x="384" y="267.27" font-size="13.5" fill="#a9b3be"></text>
+<text x="384" y="285.27" font-size="13.5" fill="#a9b3be"></text>
+<rect x="364" y="332" width="268" height="112" rx="10" fill="#143221" stroke="#0aac23" stroke-opacity="0.75" stroke-width="1.5"/>
+<path d="M369,333.34A10,10 0 0 0 364,342V434A10,10 0 0 0 369,442.66Z" fill="#0aac23"/>
+<text x="384" y="355.27" font-size="16" font-weight="600" fill="#eef1f4">dosstage.c, in the agent</text>
+<text x="384" y="375.27" font-size="13.5" fill="#a9b3be">on Windows 9x only, copies</text>
+<text x="384" y="393.27" font-size="13.5" fill="#a9b3be">them to C:\DOSCHAT and</text>
+<text x="384" y="411.27" font-size="13.5" fill="#a9b3be">C:\DOSGAME; tiles opt-in;</text>
+<text x="384" y="429.27" font-size="13.5" fill="#a9b3be">none below 6 MB free RAM</text>
+<rect x="364" y="476" width="268" height="112" rx="10" fill="#143221" stroke="#0aac23" stroke-opacity="0.75" stroke-width="1.5"/>
+<path d="M369,477.34A10,10 0 0 0 364,486V578A10,10 0 0 0 369,586.66Z" fill="#0aac23"/>
+<text x="384" y="499.27" font-size="16" font-weight="600" fill="#eef1f4">DOSCHAT.EXE</text>
+<text x="384" y="519.27" font-size="13.5" fill="#a9b3be">the agent and the chat in one</text>
+<text x="384" y="537.27" font-size="13.5" fill="#a9b3be">~88 KB real-mode exe on TCP</text>
+<text x="384" y="555.27" font-size="13.5" fill="#a9b3be">9898 and UDP 9899; claimed</text>
+<text x="384" y="573.27" font-size="13.5" fill="#a9b3be">like any box</text>
+<rect x="680" y="188" width="272" height="112" rx="10" fill="#292f36" stroke="#8b96a3" stroke-opacity="0.75" stroke-width="1.5"/>
+<path d="M685,189.34A10,10 0 0 0 680,198V290A10,10 0 0 0 685,298.66Z" fill="#8b96a3"/>
+<text x="700" y="211.28" font-size="16" font-weight="600" fill="#eef1f4">stage_win9x_dos.py</text>
+<text x="700" y="231.28" font-size="13.5" fill="#a9b3be">stages each Win9x DOS title</text>
+<text x="700" y="249.28" font-size="13.5" fill="#a9b3be">from its spec; one that runs</text>
+<text x="700" y="267.27" font-size="13.5" fill="#a9b3be">only in real MS-DOS gets a</text>
+<text x="700" y="285.27" font-size="13.5" fill="#a9b3be">launcher</text>
+<rect x="680" y="332" width="272" height="112" rx="10" fill="#292f36" stroke="#8b96a3" stroke-opacity="0.75" stroke-width="1.5"/>
+<path d="M685,333.34A10,10 0 0 0 680,342V434A10,10 0 0 0 685,442.66Z" fill="#8b96a3"/>
+<text x="700" y="355.27" font-size="16" font-weight="600" fill="#eef1f4">The title's launcher</text>
+<text x="700" y="375.27" font-size="13.5" fill="#a9b3be">copies the game to C:\GAMES,</text>
+<text x="700" y="393.27" font-size="13.5" fill="#a9b3be">arms a one-shot rundos line in</text>
+<text x="700" y="411.27" font-size="13.5" fill="#a9b3be">AUTOEXEC.BAT and restarts</text>
+<text x="700" y="429.27" font-size="13.5" fill="#a9b3be">with FORCE</text>
+<rect x="680" y="476" width="272" height="112" rx="10" fill="#2b2c42" stroke="#9887ef" stroke-opacity="0.75" stroke-width="1.5"/>
+<path d="M685,477.34A10,10 0 0 0 680,486V578A10,10 0 0 0 685,586.66Z" fill="#9887ef"/>
+<text x="700" y="499.27" font-size="16" font-weight="600" fill="#eef1f4">Real MS-DOS</text>
+<text x="700" y="519.27" font-size="13.5" fill="#a9b3be">the game runs before Windows</text>
+<text x="700" y="537.27" font-size="13.5" fill="#a9b3be">loads; Windows starts again</text>
+<text x="700" y="555.27" font-size="13.5" fill="#a9b3be">when it quits; an EMS title</text>
+<text x="700" y="573.27" font-size="13.5" fill="#a9b3be">boots the menu's EMS entry</text>
+<rect x="32.75" y="108.75" width="14.5" height="14.5" rx="4" fill="#3b424b" stroke="#8b96a3" stroke-opacity="0.75" stroke-width="1.5"/>
+<text x="56" y="120.55" font-size="13" fill="#a9b3be">On the dev host, or files</text>
+<rect x="218.04" y="108.75" width="14.5" height="14.5" rx="4" fill="#124922" stroke="#0aac23" stroke-opacity="0.75" stroke-width="1.5"/>
+<text x="241.29" y="120.55" font-size="13" fill="#a9b3be">Agent and fleet programs</text>
+<rect x="412.01" y="108.75" width="14.5" height="14.5" rx="4" fill="#403e63" stroke="#9887ef" stroke-opacity="0.75" stroke-width="1.5"/>
+<text x="435.26" y="120.55" font-size="13" fill="#a9b3be">The box itself</text>
+<text x="32" y="645" font-size="12" fill="#7a8592">Sources: scripts/dosgames/README.md and stage_win9x_dos.py, agent/doschat/README.md and CLAUDE.md; a file, line and quote per label</text>
+<text x="32" y="660" font-size="12" fill="#7a8592">in docs/readme/src/data/ra-dos.json.</text>
+</g>
+</svg>

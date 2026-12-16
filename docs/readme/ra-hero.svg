@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="896" viewBox="0 0 1000 896" role="img" aria-labelledby="ra-hero-title" aria-describedby="ra-hero-desc">
+<title id="ra-hero-title">Retro Agent: real retro PCs, operated by AI</title>
+<desc id="ra-hero-desc">An agent on every box, a Linux host with a chat brain and services, and our own 3dfx drivers. Top band - Dev host · Linux · RTX 5090: Chat brain (a Claude Agent SDK service that can operate the fleet; SPARK (default) · RTX 5090 · Claude (fallback)), Fleet services (favourites · autodeploy; capability-gate planner), Chat daemon (claims every box; relays the chat), 28 game servers (CS 1.6 · Quake III; UT99 · Tribes 2), PXE imaging (proxyDHCP + TFTP; blank disk → XP). NAS · SMB share: Game library (staged titles; gate verdicts per box), Builds and images (agent auto-update; XP install image). Edges between the bands: prompts · answers, TCP 9898, LAN play, PXE boot → XP + agent, SMB: games, updates. Middle band - The fleet: retro_agent.exe: one C agent on every Windows box (Windows 98 SE, 2000, XP and 7 · TCP 9898 commands · UDP 9899 discovery · updates itself from the share; staged games · per-box resolution · capability gate · UI automation · IPX/SPX · chat · Fleet AI (opt-in)), Windows 98 SE (Pentium 166; Voodoo 2), Windows XP (Pentium III to Core i5; GeForce and Radeon), Windows 7 (Core i5-2400; Radeon HD 5450), DOS lane (DOSCHAT + DOSGAME; ~3,000 DOS titles). The Windows XP box .124 holds the bottom band - Clean-room 3dfx driver stack · all ours: OpenGL ICD (our MesaFX 6.2 fork), Glide 3 (our h5 Glide fork), vcr-kmd (vcrmp.sys + vcrdd.dll), Voodoo 5 6000 (4 × VSA-100 · SLI · AA). Also: runs the stock DOOM 3, ddglide: DirectX 6 → Glide, 3dfx Control Panel, vintage H5 lane: the retro-3dfx repo.</desc>
+<defs>
+<linearGradient id="ra-hero-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#12161b"/><stop offset="1" stop-color="#0c0f13"/></linearGradient>
+<marker id="ra-hero-ah-8a95a2" markerWidth="10" markerHeight="8" refX="1" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0L10,4L0,8Z" fill="#8a95a2"/></marker>
+<marker id="ra-hero-as-8a95a2" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M10,0L0,4L10,8Z" fill="#8a95a2"/></marker>
+</defs>
+<rect x="0.5" y="0.5" width="999" height="895" rx="18" fill="url(#ra-hero-bg)" stroke="#262c35" stroke-width="1"/>
+<g font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', Arimo, 'Nimbus Sans', sans-serif">
+<text x="32" y="50" font-size="26" font-weight="700" fill="#eef1f4">Retro Agent: real retro PCs, operated by AI</text>
+<text x="32" y="76" font-size="15" fill="#a9b3be">An agent on every box, a Linux host with a chat brain and services, and our own 3dfx drivers</text>
+<rect x="32" y="88" width="44" height="3" fill="#e3262e"/>
+<rect x="32" y="108" width="680" height="236" rx="14" fill="#ffffff" fill-opacity="0.03" stroke="#3a434f" stroke-width="1.25" stroke-dasharray="6 4"/>
+<text x="48" y="132" font-size="12" font-weight="700" fill="#8c97a4" letter-spacing="1.2">DEV HOST · LINUX · RTX 5090</text>
+<rect x="728" y="108" width="240" height="236" rx="14" fill="#ffffff" fill-opacity="0.03" stroke="#3a434f" stroke-width="1.25" stroke-dasharray="6 4"/>
+<text x="744" y="132" font-size="12" font-weight="700" fill="#8c97a4" letter-spacing="1.2">NAS · SMB SHARE</text>
+<rect x="32" y="400" width="936" height="212" rx="14" fill="#ffffff" fill-opacity="0.03" stroke="#3a434f" stroke-width="1.25" stroke-dasharray="6 4"/>
+<text x="48" y="424" font-size="12" font-weight="700" fill="#8c97a4" letter-spacing="1.2">THE FLEET</text>
+<rect x="32" y="668" width="936" height="156" rx="14" fill="#ffffff" fill-opacity="0.03" stroke="#3a434f" stroke-width="1.25" stroke-dasharray="6 4"/>
+<text x="48" y="692" font-size="12" font-weight="700" fill="#8c97a4" letter-spacing="1.2">CLEAN-ROOM 3DFX DRIVER STACK · ALL OURS</text>
+<path d="M148,229L148,251" fill="none" stroke="#8a95a2" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#ra-hero-ah-8a95a2)" marker-start="url(#ra-hero-as-8a95a2)"/>
+<path d="M148,341L148,431" fill="none" stroke="#8a95a2" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#ra-hero-ah-8a95a2)" marker-start="url(#ra-hero-as-8a95a2)"/>
+<path d="M372,440L372,341" fill="none" stroke="#8a95a2" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#ra-hero-ah-8a95a2)"/>
+<path d="M596,332L596,431" fill="none" stroke="#8a95a2" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#ra-hero-ah-8a95a2)"/>
+<path d="M848,344L848,431" fill="none" stroke="#8a95a2" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#ra-hero-ah-8a95a2)"/>
+<path d="M384,600L384,659" fill="none" stroke="#8a95a2" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#ra-hero-ah-8a95a2)"/>
+<path d="M248,740L271,740" fill="none" stroke="#8a95a2" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#ra-hero-ah-8a95a2)"/>
+<path d="M484,740L507,740" fill="none" stroke="#8a95a2" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#ra-hero-ah-8a95a2)"/>
+<path d="M720,740L743,740" fill="none" stroke="#8a95a2" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#ra-hero-ah-8a95a2)"/>
+<rect x="44" y="148" width="432" height="72" rx="10" fill="#372332" stroke="#e24d8b" stroke-opacity="0.75" stroke-width="1.5"/>
+<path d="M49,149.34A10,10 0 0 0 44,158V210A10,10 0 0 0 49,218.66Z" fill="#e24d8b"/>
+<text x="64" y="169.28" font-size="16" font-weight="600" fill="#eef1f4">Chat brain</text>
+<text x="64" y="189.28" font-size="13.5" fill="#a9b3be">a Claude Agent SDK service that can operate the fleet</text>
+<text x="64" y="207.28" font-size="13.5" fill="#a9b3be">SPARK (default) · RTX 5090 · Claude (fallback)</text>
+<rect x="492" y="148" width="208" height="72" rx="10" fill="#292f36" stroke="#8b96a3" stroke-opacity="0.75" stroke-width="1.5"/>
+<path d="M497,149.34A10,10 0 0 0 492,158V210A10,10 0 0 0 497,218.66Z" fill="#8b96a3"/>
+<text x="512" y="169.28" font-size="16" font-weight="600" fill="#eef1f4">Fleet services</text>
+<text x="512" y="189.28" font-size="13.5" fill="#a9b3be">favourites · autodeploy</text>
+<text x="512" y="207.28" font-size="13.5" fill="#a9b3be">capability-gate planner</text>
+<rect x="44" y="260" width="208" height="72" rx="10" fill="#372332" stroke="#e24d8b" stroke-opacity="0.75" stroke-width="1.5"/>
+<path d="M49,261.34A10,10 0 0 0 44,270V322A10,10 0 0 0 49,330.66Z" fill="#e24d8b"/>
+<text x="64" y="281.27" font-size="16" font-weight="600" fill="#eef1f4">Chat daemon</text>
+<text x="64" y="301.27" font-size="13.5" fill="#a9b3be">claims every box</text>
+<text x="64" y="319.27" font-size="13.5" fill="#a9b3be">relays the chat</text>
+<rect x="268" y="260" width="208" height="72" rx="10" fill="#292f36" stroke="#8b96a3" stroke-opacity="0.75" stroke-width="1.5"/>
+<path d="M273,261.34A10,10 0 0 0 268,270V322A10,10 0 0 0 273,330.66Z" fill="#8b96a3"/>
+<text x="288" y="281.27" font-size="16" font-weight="600" fill="#eef1f4">28 game servers</text>
+<text x="288" y="301.27" font-size="13.5" fill="#a9b3be">CS 1.6 · Quake III</text>
+<text x="288" y="319.27" font-size="13.5" fill="#a9b3be">UT99 · Tribes 2</text>
+<rect x="492" y="260" width="208" height="72" rx="10" fill="#292f36" stroke="#8b96a3" stroke-opacity="0.75" stroke-width="1.5"/>
+<path d="M497,261.34A10,10 0 0 0 492,270V322A10,10 0 0 0 497,330.66Z" fill="#8b96a3"/>
+<text x="512" y="281.27" font-size="16" font-weight="600" fill="#eef1f4">PXE imaging</text>
+<text x="512" y="301.27" font-size="13.5" fill="#a9b3be">proxyDHCP + TFTP</text>
+<text x="512" y="319.27" font-size="13.5" fill="#a9b3be">blank disk → XP</text>
+<rect x="740" y="148" width="216" height="72" rx="10" fill="#292f36" stroke="#8b96a3" stroke-opacity="0.75" stroke-width="1.5"/>
+<path d="M745,149.34A10,10 0 0 0 740,158V210A10,10 0 0 0 745,218.66Z" fill="#8b96a3"/>
+<text x="760" y="169.28" font-size="16" font-weight="600" fill="#eef1f4">Game library</text>
+<text x="760" y="189.28" font-size="13.5" fill="#a9b3be">staged titles</text>
+<text x="760" y="207.28" font-size="13.5" fill="#a9b3be">gate verdicts per box</text>
+<rect x="740" y="260" width="216" height="72" rx="10" fill="#292f36" stroke="#8b96a3" stroke-opacity="0.75" stroke-width="1.5"/>
+<path d="M745,261.34A10,10 0 0 0 740,270V322A10,10 0 0 0 745,330.66Z" fill="#8b96a3"/>
+<text x="760" y="281.27" font-size="16" font-weight="600" fill="#eef1f4">Builds and images</text>
+<text x="760" y="301.27" font-size="13.5" fill="#a9b3be">agent auto-update</text>
+<text x="760" y="319.27" font-size="13.5" fill="#a9b3be">XP install image</text>
+<rect x="44" y="440" width="912" height="72" rx="10" fill="#143221" stroke="#0aac23" stroke-opacity="0.75" stroke-width="1.5"/>
+<path d="M49,441.34A10,10 0 0 0 44,450V502A10,10 0 0 0 49,510.66Z" fill="#0aac23"/>
+<text x="64" y="461.27" font-size="16" font-weight="600" fill="#eef1f4">retro_agent.exe: one C agent on every Windows box</text>
+<text x="64" y="481.27" font-size="13.5" fill="#a9b3be">Windows 98 SE, 2000, XP and 7 · TCP 9898 commands · UDP 9899 discovery · updates itself from the share</text>
+<text x="64" y="499.27" font-size="13.5" fill="#a9b3be">staged games · per-box resolution · capability gate · UI automation · IPX/SPX · chat · Fleet AI (opt-in)</text>
+<rect x="44" y="528" width="216" height="72" rx="10" fill="#143221" stroke="#0aac23" stroke-opacity="0.75" stroke-width="1.5"/>
+<path d="M49,529.34A10,10 0 0 0 44,538V590A10,10 0 0 0 49,598.66Z" fill="#0aac23"/>
+<text x="64" y="549.27" font-size="16" font-weight="600" fill="#eef1f4">Windows 98 SE</text>
+<text x="64" y="569.27" font-size="13.5" fill="#a9b3be">Pentium 166</text>
+<text x="64" y="587.27" font-size="13.5" fill="#a9b3be">Voodoo 2</text>
+<rect x="276" y="528" width="216" height="72" rx="10" fill="#143221" stroke="#0aac23" stroke-opacity="0.75" stroke-width="1.5"/>
+<path d="M281,529.34A10,10 0 0 0 276,538V590A10,10 0 0 0 281,598.66Z" fill="#0aac23"/>
+<text x="296" y="549.27" font-size="16" font-weight="600" fill="#eef1f4">Windows XP</text>
+<text x="296" y="569.27" font-size="13.5" fill="#a9b3be">Pentium III to Core i5</text>
+<text x="296" y="587.27" font-size="13.5" fill="#a9b3be">GeForce and Radeon</text>
+<rect x="508" y="528" width="216" height="72" rx="10" fill="#143221" stroke="#0aac23" stroke-opacity="0.75" stroke-width="1.5"/>
+<path d="M513,529.34A10,10 0 0 0 508,538V590A10,10 0 0 0 513,598.66Z" fill="#0aac23"/>
+<text x="528" y="549.27" font-size="16" font-weight="600" fill="#eef1f4">Windows 7</text>
+<text x="528" y="569.27" font-size="13.5" fill="#a9b3be">Core i5-2400</text>
+<text x="528" y="587.27" font-size="13.5" fill="#a9b3be">Radeon HD 5450</text>
+<rect x="740" y="528" width="216" height="72" rx="10" fill="#143221" stroke="#0aac23" stroke-opacity="0.75" stroke-width="1.5"/>
+<path d="M745,529.34A10,10 0 0 0 740,538V590A10,10 0 0 0 745,598.66Z" fill="#0aac23"/>
+<text x="760" y="549.27" font-size="16" font-weight="600" fill="#eef1f4">DOS lane</text>
+<text x="760" y="569.27" font-size="13.5" fill="#a9b3be">DOSCHAT + DOSGAME</text>
+<text x="760" y="587.27" font-size="13.5" fill="#a9b3be">~3,000 DOS titles</text>
+<rect x="44" y="708" width="204" height="64" rx="10" fill="#1b2d42" stroke="#338ced" stroke-opacity="0.75" stroke-width="1.5"/>
+<path d="M49,709.34A10,10 0 0 0 44,718V762A10,10 0 0 0 49,770.66Z" fill="#338ced"/>
+<text x="64" y="734.27" font-size="16" font-weight="600" fill="#eef1f4">OpenGL ICD</text>
+<text x="64" y="754.27" font-size="13.5" fill="#a9b3be">our MesaFX 6.2 fork</text>
+<rect x="280" y="708" width="204" height="64" rx="10" fill="#372721" stroke="#e76624" stroke-opacity="0.75" stroke-width="1.5"/>
+<path d="M285,709.34A10,10 0 0 0 280,718V762A10,10 0 0 0 285,770.66Z" fill="#e76624"/>
+<text x="300" y="734.27" font-size="16" font-weight="600" fill="#eef1f4">Glide 3</text>
+<text x="300" y="754.27" font-size="13.5" fill="#a9b3be">our h5 Glide fork</text>
+<rect x="516" y="708" width="204" height="64" rx="10" fill="#123231" stroke="#00a888" stroke-opacity="0.75" stroke-width="1.5"/>
+<path d="M521,709.34A10,10 0 0 0 516,718V762A10,10 0 0 0 521,770.66Z" fill="#00a888"/>
+<text x="536" y="734.27" font-size="16" font-weight="600" fill="#eef1f4">vcr-kmd</text>
+<text x="536" y="754.27" font-size="13.5" fill="#a9b3be">vcrmp.sys + vcrdd.dll</text>
+<rect x="752" y="708" width="204" height="64" rx="10" fill="#2b2c42" stroke="#9887ef" stroke-opacity="0.75" stroke-width="1.5"/>
+<path d="M757,709.34A10,10 0 0 0 752,718V762A10,10 0 0 0 757,770.66Z" fill="#9887ef"/>
+<text x="772" y="734.27" font-size="16" font-weight="600" fill="#eef1f4">Voodoo 5 6000</text>
+<text x="772" y="754.27" font-size="13.5" fill="#a9b3be">4 × VSA-100 · SLI · AA</text>
+<rect x="44" y="788" width="178" height="24" rx="12" fill="#151a20" stroke="#2a313b" stroke-width="1"/>
+<circle cx="64.7" cy="800" r="4" fill="#338ced"/>
+<text x="74.7" y="804.38" font-size="12.5" fill="#a9b3be">runs the stock DOOM 3</text>
+<rect x="234" y="788" width="200" height="24" rx="12" fill="#151a20" stroke="#2a313b" stroke-width="1"/>
+<circle cx="257.36" cy="800" r="4" fill="#e76624"/>
+<text x="267.36" y="804.38" font-size="12.5" fill="#a9b3be">ddglide: DirectX 6 → Glide</text>
+<rect x="446" y="788" width="149" height="24" rx="12" fill="#151a20" stroke="#2a313b" stroke-width="1"/>
+<circle cx="466.09" cy="800" r="4" fill="#8b96a3"/>
+<text x="476.09" y="804.38" font-size="12.5" fill="#a9b3be">3dfx Control Panel</text>
+<rect x="607" y="788" width="254" height="24" rx="12" fill="#151a20" stroke="#2a313b" stroke-width="1"/>
+<circle cx="632.69" cy="800" r="4" fill="#d28e05"/>
+<text x="642.69" y="804.38" font-size="12.5" fill="#a9b3be">vintage H5 lane: the retro-3dfx repo</text>
+<rect x="156" y="229" width="133" height="22" rx="8" fill="#0f1216" stroke="#2a313b" stroke-width="1"/>
+<text x="222.5" y="244.38" font-size="12.5" fill="#a9b3be" text-anchor="middle">prompts · answers</text>
+<rect x="109.5" y="361" width="77" height="22" rx="8" fill="#0f1216" stroke="#2a313b" stroke-width="1"/>
+<text x="148" y="376.38" font-size="12.5" fill="#a9b3be" text-anchor="middle">TCP 9898</text>
+<rect x="335" y="361" width="74" height="22" rx="8" fill="#0f1216" stroke="#2a313b" stroke-width="1"/>
+<text x="372" y="376.38" font-size="12.5" fill="#a9b3be" text-anchor="middle">LAN play</text>
+<rect x="516.5" y="361" width="159" height="22" rx="8" fill="#0f1216" stroke="#2a313b" stroke-width="1"/>
+<text x="596" y="376.38" font-size="12.5" fill="#a9b3be" text-anchor="middle">PXE boot → XP + agent</text>
+<rect x="774" y="361" width="148" height="22" rx="8" fill="#0f1216" stroke="#2a313b" stroke-width="1"/>
+<text x="848" y="376.38" font-size="12.5" fill="#a9b3be" text-anchor="middle">SMB: games, updates</text>
+<rect x="362" y="629" width="44" height="22" rx="8" fill="#0f1216" stroke="#2a313b" stroke-width="1"/>
+<text x="384" y="644.38" font-size="12.5" fill="#a9b3be" text-anchor="middle">.124</text>
+<text x="32" y="865" font-size="12" fill="#7a8592">Every label, with the file, line and quote it comes from: docs/readme/src/data/ra-hero.json. Boxes as they reported themselves in</text>
+<text x="32" y="880" font-size="12" fill="#7a8592">docs/fleet-inventory.md (2026-10-03).</text>
+</g>
+</svg>

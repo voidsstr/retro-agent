@@ -1,0 +1,146 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1236" viewBox="0 0 1000 1236" role="img" aria-labelledby="ra-bench-aa-title" aria-describedby="ra-bench-aa-desc">
+<title id="ra-bench-aa-title">Anti-aliasing on four chips</title>
+<desc id="ra-bench-aa-desc">2x, 4x and 8x on .124, beside published runs of the same demo Data - Quake III Arena · 1024×768×32 · vs x86-secret, Athlon XP 2800+ Barton no AA: All ours on .124: our ICD 0.1.89, h5 Glide and vcr-kmd 121.8 fps, Published, the same demo on another PC 130.3 fps; Quake III Arena · 1024×768×32 · vs x86-secret, Athlon XP 2800+ Barton 2x: All ours on .124: our ICD 0.1.89, h5 Glide and vcr-kmd 61.7 fps, Published, the same demo on another PC 66.6 fps; Quake III Arena · 1024×768×32 · vs x86-secret, Athlon XP 2800+ Barton 4x: All ours on .124: our ICD 0.1.89, h5 Glide and vcr-kmd 32.9 fps, Published, the same demo on another PC 37.0 fps; Quake III Arena · 1024×768×32 · vs x86-secret, Athlon XP 2800+ Barton 8x: All ours on .124: our ICD 0.1.89, h5 Glide and vcr-kmd 12.9 fps, Published, the same demo on another PC 14.2 fps; Unreal Tournament 436 · 1024×768×16 · vs The Dodge Garage, Athlon XP Barton 3000+ no AA: Hybrid: Unreal Tournament through AmigaMerlin's Glide 2 wrapper, over our h5 Glide and vcr-kmd (no OpenGL ICD) 63.3 fps, Published, the same demo on another PC 84.0 fps; Unreal Tournament 436 · 1024×768×16 · vs The Dodge Garage, Athlon XP Barton 3000+ 2x: Hybrid: Unreal Tournament through AmigaMerlin's Glide 2 wrapper, over our h5 Glide and vcr-kmd (no OpenGL ICD) 57.4 fps, Published, the same demo on another PC 63.0 fps; Unreal Tournament 436 · 1024×768×16 · vs The Dodge Garage, Athlon XP Barton 3000+ 4x: Hybrid: Unreal Tournament through AmigaMerlin's Glide 2 wrapper, over our h5 Glide and vcr-kmd (no OpenGL ICD) 42.0 fps, Published, the same demo on another PC 44.0 fps; Unreal Tournament 436 · 1024×768×16 · vs The Dodge Garage, Athlon XP Barton 3000+ 8x: Hybrid: Unreal Tournament through AmigaMerlin's Glide 2 wrapper, over our h5 Glide and vcr-kmd (no OpenGL ICD) 23.6 fps; Quake II · 1024×768×32 no AA: All ours on .124: our ICD 0.1.89, h5 Glide and vcr-kmd 174.2 fps; Quake II · 1024×768×32 2x: All ours on .124: our ICD 0.1.89, h5 Glide and vcr-kmd 89.8 fps; Quake II · 1024×768×32 4x: All ours on .124: our ICD 0.1.89, h5 Glide and vcr-kmd 51.5 fps; Quake II · 1024×768×32 8x: All ours on .124: our ICD 0.1.89, h5 Glide and vcr-kmd 20.3 fps; Serious Sam: The Second Encounter · 1024×768×32 no AA: All ours on .124: our ICD 0.1.89, h5 Glide and vcr-kmd 42.6 fps; Serious Sam: The Second Encounter · 1024×768×32 2x: All ours on .124: our ICD 0.1.89, h5 Glide and vcr-kmd 32.0 fps; Serious Sam: The Second Encounter · 1024×768×32 4x: All ours on .124: our ICD 0.1.89, h5 Glide and vcr-kmd 16.7 fps; Serious Sam: The Second Encounter · 1024×768×32 8x: All ours on .124: our ICD 0.1.89, h5 Glide and vcr-kmd 6.6 fps. All ours means our OpenGL ICD, our h5 Glide and our vcr-kmd kernel driver on .124 (Athlon XP 2400+ at 2004 MHz); Unreal Tournament's rows are a hybrid: it reaches our Glide through AmigaMerlin's Glide 2 wrapper (GlideXP), with no OpenGL ICD in the path. Each anti-aliasing level is the driver's own four-chip setting, set for one clean boot; its cost against the no-AA cell is the evidence it reached the card. The published rows ran the same demo on other PCs, named with their CPUs: context, not a host-for-host comparison.</desc>
+<defs>
+<linearGradient id="ra-bench-aa-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#12161b"/><stop offset="1" stop-color="#0c0f13"/></linearGradient>
+</defs>
+<rect x="0.5" y="0.5" width="999" height="1235" rx="18" fill="url(#ra-bench-aa-bg)" stroke="#262c35" stroke-width="1"/>
+<g font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', Arimo, 'Nimbus Sans', sans-serif">
+<text x="32" y="50" font-size="26" font-weight="700" fill="#eef1f4">Anti-aliasing on four chips</text>
+<text x="32" y="76" font-size="15" fill="#a9b3be">2x, 4x and 8x on .124, beside published runs of the same demo</text>
+<rect x="32" y="88" width="44" height="3" fill="#e3262e"/>
+<svg x="879.18" y="37" width="88.82" height="34" viewBox="0 0 104.5 40"><g fill="none" stroke="#e3262e" stroke-width="1.6" stroke-linecap="round"><path d="M 12 6.5 V 3 M 18 6.5 V 3 M 24 6.5 V 3 M 30 6.5 V 3"/><path d="M 12 33.5 V 37 M 18 33.5 V 37 M 24 33.5 V 37 M 30 33.5 V 37"/><path d="M 7.5 12 H 4 M 7.5 18 H 4 M 7.5 24 H 4 M 7.5 30 H 4"/><path d="M 34.5 12 H 38 M 34.5 18 H 38 M 34.5 24 H 38 M 34.5 30 H 38"/></g><rect x="7.5" y="6.5" width="27" height="27" rx="4" fill="#1d1013" stroke="#e3262e" stroke-width="1.6"/><g fill="#e3262e"><rect x="13.5" y="12.5" width="6.5" height="6.5" rx="1.2"/><rect x="22" y="12.5" width="6.5" height="6.5" rx="1.2" fill-opacity="0.8"/><rect x="13.5" y="21" width="6.5" height="6.5" rx="1.2" fill-opacity="0.8"/><rect x="22" y="21" width="6.5" height="6.5" rx="1.2" fill-opacity="0.6"/></g><path fill="#eef1f4" d="M 54.84 15.75 Q 54.84 17.4 53.76 18.29 Q 52.68 19.19 50.69 19.19 Q 48.81 19.19 47.69 18.32 Q 46.58 17.46 46.39 15.82 L 48.76 15.61 Q 48.99 17.3 50.68 17.3 Q 51.52 17.3 51.98 16.88 Q 52.45 16.47 52.45 15.61 Q 52.45 14.83 51.89 14.42 Q 51.32 14 50.21 14 H 49.4 V 12.12 H 50.16 Q 51.16 12.12 51.67 11.71 Q 52.18 11.3 52.18 10.53 Q 52.18 9.81 51.77 9.4 Q 51.37 8.99 50.6 8.99 Q 49.88 8.99 49.43 9.39 Q 48.99 9.79 48.92 10.52 L 46.59 10.35 Q 46.77 8.84 47.84 7.98 Q 48.91 7.13 50.64 7.13 Q 52.47 7.13 53.51 7.96 Q 54.54 8.78 54.54 10.24 Q 54.54 11.34 53.9 12.04 Q 53.25 12.75 52.04 12.98 V 13.02 Q 53.39 13.17 54.11 13.9 Q 54.84 14.63 54.84 15.75 Z M 62.46 19 Q 62.43 18.88 62.38 18.37 Q 62.34 17.87 62.34 17.54 H 62.3 Q 61.55 19.17 59.43 19.17 Q 57.86 19.17 57.01 17.94 Q 56.15 16.72 56.15 14.52 Q 56.15 12.28 57.05 11.07 Q 57.95 9.85 59.6 9.85 Q 60.56 9.85 61.25 10.25 Q 61.95 10.65 62.32 11.44 H 62.34 L 62.32 9.96 V 6.68 H 64.65 V 17.04 Q 64.65 17.87 64.72 19 Z M 62.35 14.46 Q 62.35 13.01 61.87 12.22 Q 61.38 11.44 60.44 11.44 Q 59.5 11.44 59.04 12.2 Q 58.58 12.96 58.58 14.52 Q 58.58 17.57 60.42 17.57 Q 61.34 17.57 61.85 16.76 Q 62.35 15.95 62.35 14.46 Z M 69.77 11.6 V 19 H 67.44 V 11.6 H 66.13 V 10.02 H 67.44 V 9.08 Q 67.44 7.86 68.09 7.27 Q 68.74 6.68 70.06 6.68 Q 70.71 6.68 71.53 6.81 V 8.32 Q 71.19 8.24 70.85 8.24 Q 70.25 8.24 70.01 8.48 Q 69.77 8.72 69.77 9.31 V 10.02 H 71.53 V 11.6 Z M 78.3 19 76.21 15.75 74.1 19 H 71.62 L 74.9 14.36 L 71.77 10.02 H 74.29 L 76.21 12.96 L 78.12 10.02 H 80.65 L 77.52 14.33 L 80.83 19 Z"/><path fill="#a9b3be" d="M 50.57 33 H 49.11 L 46.57 26.12 H 48.07 L 49.49 30.54 Q 49.62 30.97 49.85 31.84 L 49.95 31.42 L 50.2 30.54 L 51.61 26.12 H 53.1 Z M 62.73 29.53 Q 62.73 30.6 62.3 31.42 Q 61.88 32.23 61.09 32.67 Q 60.3 33.1 59.24 33.1 Q 57.62 33.1 56.7 32.14 Q 55.78 31.19 55.78 29.53 Q 55.78 27.87 56.7 26.95 Q 57.62 26.02 59.25 26.02 Q 60.89 26.02 61.81 26.96 Q 62.73 27.89 62.73 29.53 Z M 61.26 29.53 Q 61.26 28.42 60.73 27.78 Q 60.2 27.15 59.25 27.15 Q 58.28 27.15 57.76 27.78 Q 57.23 28.41 57.23 29.53 Q 57.23 30.66 57.77 31.31 Q 58.31 31.96 59.24 31.96 Q 60.21 31.96 60.73 31.33 Q 61.26 30.7 61.26 29.53 Z M 72.71 29.53 Q 72.71 30.6 72.28 31.42 Q 71.86 32.23 71.07 32.67 Q 70.28 33.1 69.22 33.1 Q 67.6 33.1 66.68 32.14 Q 65.76 31.19 65.76 29.53 Q 65.76 27.87 66.68 26.95 Q 67.59 26.02 69.23 26.02 Q 70.87 26.02 71.79 26.96 Q 72.71 27.89 72.71 29.53 Z M 71.24 29.53 Q 71.24 28.42 70.71 27.78 Q 70.18 27.15 69.23 27.15 Q 68.26 27.15 67.74 27.78 Q 67.21 28.41 67.21 29.53 Q 67.21 30.66 67.75 31.31 Q 68.29 31.96 69.22 31.96 Q 70.19 31.96 70.71 31.33 Q 71.24 30.7 71.24 29.53 Z M 82.13 29.51 Q 82.13 30.57 81.71 31.37 Q 81.29 32.16 80.53 32.58 Q 79.77 33 78.78 33 H 76 V 26.12 H 78.49 Q 80.22 26.12 81.18 27 Q 82.13 27.87 82.13 29.51 Z M 80.68 29.51 Q 80.68 28.4 80.1 27.82 Q 79.53 27.23 78.46 27.23 H 77.44 V 31.89 H 78.66 Q 79.58 31.89 80.13 31.25 Q 80.68 30.61 80.68 29.51 Z M 92.11 29.53 Q 92.11 30.6 91.68 31.42 Q 91.26 32.23 90.47 32.67 Q 89.68 33.1 88.62 33.1 Q 87 33.1 86.08 32.14 Q 85.16 31.19 85.16 29.53 Q 85.16 27.87 86.08 26.95 Q 86.99 26.02 88.63 26.02 Q 90.27 26.02 91.19 26.96 Q 92.11 27.89 92.11 29.53 Z M 90.64 29.53 Q 90.64 28.42 90.11 27.78 Q 89.58 27.15 88.63 27.15 Q 87.66 27.15 87.14 27.78 Q 86.61 28.41 86.61 29.53 Q 86.61 30.66 87.15 31.31 Q 87.69 31.96 88.62 31.96 Q 89.59 31.96 90.11 31.33 Q 90.64 30.7 90.64 29.53 Z M 102.08 29.53 Q 102.08 30.6 101.66 31.42 Q 101.24 32.23 100.44 32.67 Q 99.65 33.1 98.6 33.1 Q 96.98 33.1 96.06 32.14 Q 95.14 31.19 95.14 29.53 Q 95.14 27.87 96.05 26.95 Q 96.97 26.02 98.61 26.02 Q 100.24 26.02 101.16 26.96 Q 102.08 27.89 102.08 29.53 Z M 100.62 29.53 Q 100.62 28.42 100.09 27.78 Q 99.56 27.15 98.61 27.15 Q 97.64 27.15 97.11 27.78 Q 96.59 28.41 96.59 29.53 Q 96.59 30.66 97.13 31.31 Q 97.67 31.96 98.6 31.96 Q 99.57 31.96 100.09 31.33 Q 100.62 30.7 100.62 29.53 Z"/></svg>
+<rect x="32" y="248" width="936" height="930" rx="12" fill="#151a20"/>
+<path d="M112,296V506" stroke="#4a535e" stroke-width="1" fill="none"/>
+<path d="M112,560V750" stroke="#4a535e" stroke-width="1" fill="none"/>
+<path d="M112,804V934" stroke="#4a535e" stroke-width="1" fill="none"/>
+<path d="M112,988V1118" stroke="#4a535e" stroke-width="1" fill="none"/>
+<text x="112" y="1136" font-size="12.5" fill="#a9b3be" text-anchor="middle">0</text>
+<path d="M320,296V506" stroke="#252c35" stroke-width="1" fill="none"/>
+<path d="M320,560V750" stroke="#252c35" stroke-width="1" fill="none"/>
+<path d="M320,804V934" stroke="#252c35" stroke-width="1" fill="none"/>
+<path d="M320,988V1118" stroke="#252c35" stroke-width="1" fill="none"/>
+<text x="320" y="1136" font-size="12.5" fill="#a9b3be" text-anchor="middle">50</text>
+<path d="M528,296V506" stroke="#252c35" stroke-width="1" fill="none"/>
+<path d="M528,560V750" stroke="#252c35" stroke-width="1" fill="none"/>
+<path d="M528,804V934" stroke="#252c35" stroke-width="1" fill="none"/>
+<path d="M528,988V1118" stroke="#252c35" stroke-width="1" fill="none"/>
+<text x="528" y="1136" font-size="12.5" fill="#a9b3be" text-anchor="middle">100</text>
+<path d="M736,296V506" stroke="#252c35" stroke-width="1" fill="none"/>
+<path d="M736,560V750" stroke="#252c35" stroke-width="1" fill="none"/>
+<path d="M736,804V934" stroke="#252c35" stroke-width="1" fill="none"/>
+<path d="M736,988V1118" stroke="#252c35" stroke-width="1" fill="none"/>
+<text x="736" y="1136" font-size="12.5" fill="#a9b3be" text-anchor="middle">150</text>
+<path d="M944,296V506" stroke="#252c35" stroke-width="1" fill="none"/>
+<path d="M944,560V750" stroke="#252c35" stroke-width="1" fill="none"/>
+<path d="M944,804V934" stroke="#252c35" stroke-width="1" fill="none"/>
+<path d="M944,988V1118" stroke="#252c35" stroke-width="1" fill="none"/>
+<text x="944" y="1136" font-size="12.5" fill="#a9b3be" text-anchor="middle">200</text>
+<text x="944" y="1158" font-size="12.5" fill="#7a8592" text-anchor="end">frames per second, four chips, vsync off</text>
+<text x="96" y="327.73" font-size="13.5" fill="#a9b3be" text-anchor="end">no AA</text>
+<path d="M112,304H614.69A4,4 0 0 1 618.69,308V318A4,4 0 0 1 614.69,322H112Z" fill="#338ced"/>
+<path d="M112,324H650.05A4,4 0 0 1 654.05,328V338A4,4 0 0 1 650.05,342H112Z" fill="#e24d8b"/>
+<text x="96" y="379.73" font-size="13.5" fill="#a9b3be" text-anchor="end">2x</text>
+<path d="M112,356H364.67A4,4 0 0 1 368.67,360V370A4,4 0 0 1 364.67,374H112Z" fill="#338ced"/>
+<path d="M112,376H385.06A4,4 0 0 1 389.06,380V390A4,4 0 0 1 385.06,394H112Z" fill="#e24d8b"/>
+<text x="96" y="431.73" font-size="13.5" fill="#a9b3be" text-anchor="end">4x</text>
+<path d="M112,408H244.86A4,4 0 0 1 248.86,412V422A4,4 0 0 1 244.86,426H112Z" fill="#338ced"/>
+<path d="M112,428H261.92A4,4 0 0 1 265.92,432V442A4,4 0 0 1 261.92,446H112Z" fill="#e24d8b"/>
+<text x="96" y="483.73" font-size="13.5" fill="#a9b3be" text-anchor="end">8x</text>
+<path d="M112,460H161.66A4,4 0 0 1 165.66,464V474A4,4 0 0 1 161.66,478H112Z" fill="#338ced"/>
+<path d="M112,480H167.07A4,4 0 0 1 171.07,484V494A4,4 0 0 1 167.07,498H112Z" fill="#e24d8b"/>
+<text x="96" y="591.73" font-size="13.5" fill="#a9b3be" text-anchor="end">no AA</text>
+<path d="M112,568H371.33A4,4 0 0 1 375.33,572V582A4,4 0 0 1 371.33,586H112Z" fill="#00a888"/>
+<path d="M112,588H457.44A4,4 0 0 1 461.44,592V602A4,4 0 0 1 457.44,606H112Z" fill="#e24d8b"/>
+<text x="96" y="643.73" font-size="13.5" fill="#a9b3be" text-anchor="end">2x</text>
+<path d="M112,620H346.78A4,4 0 0 1 350.78,624V634A4,4 0 0 1 346.78,638H112Z" fill="#00a888"/>
+<path d="M112,640H370.08A4,4 0 0 1 374.08,644V654A4,4 0 0 1 370.08,658H112Z" fill="#e24d8b"/>
+<text x="96" y="695.73" font-size="13.5" fill="#a9b3be" text-anchor="end">4x</text>
+<path d="M112,672H282.72A4,4 0 0 1 286.72,676V686A4,4 0 0 1 282.72,690H112Z" fill="#00a888"/>
+<path d="M112,692H291.04A4,4 0 0 1 295.04,696V706A4,4 0 0 1 291.04,710H112Z" fill="#e24d8b"/>
+<text x="96" y="737.73" font-size="13.5" fill="#a9b3be" text-anchor="end">8x</text>
+<path d="M112,724H206.18A4,4 0 0 1 210.18,728V738A4,4 0 0 1 206.18,742H112Z" fill="#00a888"/>
+<text x="96" y="825.73" font-size="13.5" fill="#a9b3be" text-anchor="end">no AA</text>
+<path d="M112,812H832.67A4,4 0 0 1 836.67,816V826A4,4 0 0 1 832.67,830H112Z" fill="#338ced"/>
+<text x="96" y="857.73" font-size="13.5" fill="#a9b3be" text-anchor="end">2x</text>
+<path d="M112,844H481.57A4,4 0 0 1 485.57,848V858A4,4 0 0 1 481.57,862H112Z" fill="#338ced"/>
+<text x="96" y="889.73" font-size="13.5" fill="#a9b3be" text-anchor="end">4x</text>
+<path d="M112,876H322.24A4,4 0 0 1 326.24,880V890A4,4 0 0 1 322.24,894H112Z" fill="#338ced"/>
+<text x="96" y="921.73" font-size="13.5" fill="#a9b3be" text-anchor="end">8x</text>
+<path d="M112,908H192.45A4,4 0 0 1 196.45,912V922A4,4 0 0 1 192.45,926H112Z" fill="#338ced"/>
+<text x="96" y="1009.73" font-size="13.5" fill="#a9b3be" text-anchor="end">no AA</text>
+<path d="M112,996H285.22A4,4 0 0 1 289.22,1000V1010A4,4 0 0 1 285.22,1014H112Z" fill="#338ced"/>
+<text x="96" y="1041.72" font-size="13.5" fill="#a9b3be" text-anchor="end">2x</text>
+<path d="M112,1028H241.12A4,4 0 0 1 245.12,1032V1042A4,4 0 0 1 241.12,1046H112Z" fill="#338ced"/>
+<text x="96" y="1073.72" font-size="13.5" fill="#a9b3be" text-anchor="end">4x</text>
+<path d="M112,1060H177.47A4,4 0 0 1 181.47,1064V1074A4,4 0 0 1 177.47,1078H112Z" fill="#338ced"/>
+<text x="96" y="1105.72" font-size="13.5" fill="#a9b3be" text-anchor="end">8x</text>
+<path d="M112,1092H135.46A4,4 0 0 1 139.46,1096V1106A4,4 0 0 1 135.46,1110H112Z" fill="#338ced"/>
+<rect x="49" y="280.6" width="585.6" height="13.2" rx="3" fill="#151a20"/>
+<text x="52" y="290.2" font-size="12" font-weight="700" fill="#8c97a4" letter-spacing="1.2">QUAKE III ARENA · 1024×768×32 · VS X86-SECRET, ATHLON XP 2800+ BARTON</text>
+<path d="M52,520H948" stroke="#252c35" stroke-width="1" fill="none"/>
+<rect x="49" y="544.6" width="723" height="13.2" rx="3" fill="#151a20"/>
+<text x="52" y="554.2" font-size="12" font-weight="700" fill="#8c97a4" letter-spacing="1.2">UNREAL TOURNAMENT 436 · 1024×768×16 · VS THE DODGE GARAGE, ATHLON XP BARTON 3000+</text>
+<path d="M52,764H948" stroke="#252c35" stroke-width="1" fill="none"/>
+<rect x="49" y="788.6" width="179.28" height="13.2" rx="3" fill="#151a20"/>
+<text x="52" y="798.2" font-size="12" font-weight="700" fill="#8c97a4" letter-spacing="1.2">QUAKE II · 1024×768×32</text>
+<path d="M52,948H948" stroke="#252c35" stroke-width="1" fill="none"/>
+<rect x="49" y="972.6" width="424.92" height="13.2" rx="3" fill="#151a20"/>
+<text x="52" y="982.2" font-size="12" font-weight="700" fill="#8c97a4" letter-spacing="1.2">SERIOUS SAM: THE SECOND ENCOUNTER · 1024×768×32</text>
+<rect x="621.69" y="307.38" width="62.5" height="13.75" rx="3" fill="#151a20"/>
+<text x="624.69" y="317.38" font-size="12.5" font-weight="600" fill="#eef1f4">121.8 fps</text>
+<rect x="657.05" y="327.38" width="62.5" height="13.75" rx="3" fill="#151a20"/>
+<text x="660.05" y="337.38" font-size="12.5" font-weight="600" fill="#eef1f4">130.3 fps</text>
+<rect x="371.67" y="359.38" width="55.5" height="13.75" rx="3" fill="#151a20"/>
+<text x="374.67" y="369.38" font-size="12.5" font-weight="600" fill="#eef1f4">61.7 fps</text>
+<rect x="392.06" y="379.38" width="55.5" height="13.75" rx="3" fill="#151a20"/>
+<text x="395.06" y="389.38" font-size="12.5" font-weight="600" fill="#eef1f4">66.6 fps</text>
+<rect x="251.86" y="411.38" width="55.5" height="13.75" rx="3" fill="#151a20"/>
+<text x="254.86" y="421.38" font-size="12.5" font-weight="600" fill="#eef1f4">32.9 fps</text>
+<rect x="268.92" y="431.38" width="55.5" height="13.75" rx="3" fill="#151a20"/>
+<text x="271.92" y="441.38" font-size="12.5" font-weight="600" fill="#eef1f4">37.0 fps</text>
+<rect x="168.66" y="463.38" width="55.5" height="13.75" rx="3" fill="#151a20"/>
+<text x="171.66" y="473.38" font-size="12.5" font-weight="600" fill="#eef1f4">12.9 fps</text>
+<rect x="174.07" y="483.38" width="55.5" height="13.75" rx="3" fill="#151a20"/>
+<text x="177.07" y="493.38" font-size="12.5" font-weight="600" fill="#eef1f4">14.2 fps</text>
+<rect x="378.33" y="571.38" width="55.5" height="13.75" rx="3" fill="#151a20"/>
+<text x="381.33" y="581.38" font-size="12.5" font-weight="600" fill="#eef1f4">63.3 fps</text>
+<rect x="464.44" y="591.38" width="55.5" height="13.75" rx="3" fill="#151a20"/>
+<text x="467.44" y="601.38" font-size="12.5" font-weight="600" fill="#eef1f4">84.0 fps</text>
+<rect x="353.78" y="623.38" width="55.5" height="13.75" rx="3" fill="#151a20"/>
+<text x="356.78" y="633.38" font-size="12.5" font-weight="600" fill="#eef1f4">57.4 fps</text>
+<rect x="377.08" y="643.38" width="55.5" height="13.75" rx="3" fill="#151a20"/>
+<text x="380.08" y="653.38" font-size="12.5" font-weight="600" fill="#eef1f4">63.0 fps</text>
+<rect x="289.72" y="675.38" width="55.5" height="13.75" rx="3" fill="#151a20"/>
+<text x="292.72" y="685.38" font-size="12.5" font-weight="600" fill="#eef1f4">42.0 fps</text>
+<rect x="298.04" y="695.38" width="55.5" height="13.75" rx="3" fill="#151a20"/>
+<text x="301.04" y="705.38" font-size="12.5" font-weight="600" fill="#eef1f4">44.0 fps</text>
+<rect x="213.18" y="727.38" width="55.5" height="13.75" rx="3" fill="#151a20"/>
+<text x="216.18" y="737.38" font-size="12.5" font-weight="600" fill="#eef1f4">23.6 fps</text>
+<rect x="839.67" y="815.38" width="62.5" height="13.75" rx="3" fill="#151a20"/>
+<text x="842.67" y="825.38" font-size="12.5" font-weight="600" fill="#eef1f4">174.2 fps</text>
+<rect x="488.57" y="847.38" width="55.5" height="13.75" rx="3" fill="#151a20"/>
+<text x="491.57" y="857.38" font-size="12.5" font-weight="600" fill="#eef1f4">89.8 fps</text>
+<rect x="329.24" y="879.38" width="55.5" height="13.75" rx="3" fill="#151a20"/>
+<text x="332.24" y="889.38" font-size="12.5" font-weight="600" fill="#eef1f4">51.5 fps</text>
+<rect x="199.45" y="911.38" width="55.5" height="13.75" rx="3" fill="#151a20"/>
+<text x="202.45" y="921.38" font-size="12.5" font-weight="600" fill="#eef1f4">20.3 fps</text>
+<rect x="292.22" y="999.38" width="55.5" height="13.75" rx="3" fill="#151a20"/>
+<text x="295.22" y="1009.38" font-size="12.5" font-weight="600" fill="#eef1f4">42.6 fps</text>
+<rect x="248.12" y="1031.38" width="55.5" height="13.75" rx="3" fill="#151a20"/>
+<text x="251.12" y="1041.38" font-size="12.5" font-weight="600" fill="#eef1f4">32.0 fps</text>
+<rect x="184.47" y="1063.38" width="55.5" height="13.75" rx="3" fill="#151a20"/>
+<text x="187.47" y="1073.38" font-size="12.5" font-weight="600" fill="#eef1f4">16.7 fps</text>
+<rect x="142.46" y="1095.38" width="48.5" height="13.75" rx="3" fill="#151a20"/>
+<text x="145.46" y="1105.38" font-size="12.5" font-weight="600" fill="#eef1f4">6.6 fps</text>
+<text x="32" y="124" font-size="13.5" fill="#a9b3be">Ours: Athlon XP 2400+ at 2004 MHz, 2026-12-15, vsync off; Unreal Tournament reaches our Glide through AmigaMerlin's Glide</text>
+<text x="32" y="143.6" font-size="13.5" fill="#a9b3be">2 wrapper. A published run is another PC, its heading naming the site and the CPU: context, not a host-for-host comparison.</text>
+<rect x="32" y="170" width="12" height="12" rx="3" fill="#338ced"/>
+<text x="52" y="180.55" font-size="13" fill="#a9b3be">All ours on .124: our ICD 0.1.89, h5 Glide and vcr-kmd</text>
+<rect x="32" y="194" width="12" height="12" rx="3" fill="#00a888"/>
+<text x="52" y="204.55" font-size="13" fill="#a9b3be">Hybrid: Unreal Tournament through AmigaMerlin's Glide 2 wrapper, over our h5 Glide and vcr-kmd (no OpenGL ICD)</text>
+<rect x="32" y="218" width="12" height="12" rx="3" fill="#e24d8b"/>
+<text x="52" y="228.55" font-size="13" fill="#a9b3be">Published, the same demo on another PC</text>
+<text x="32" y="1220" font-size="12" fill="#7a8592">Sources: voodoo-cleanroom: vcr-kmd/evidence/ (perf_1215). File, line and quote of every number: docs/readme/src/data/ra-bench.json.</text>
+</g>
+</svg>
