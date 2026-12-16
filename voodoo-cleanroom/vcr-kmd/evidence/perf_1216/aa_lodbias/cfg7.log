@@ -1,0 +1,26 @@
+[10:29:47] AA round cfg 7 (4chip-4xaa) on 192.168.1.124: 9 timed cell(s), shots none
+[10:29:47] safe-reboot ...
+[10:32:14]   agent back; settling 150 s
+[10:34:45]   preflight ok: {'SliAA': 0, 'SliAALive': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0, 'SliAAVendorRecipe': 1, 'PalGuard': 1, 'ClutRead': 1, 'D3DSafe': 19, 'D3DFeat': 3}
+[10:34:45]   armed: Diag\SliAA = 1 (read back)
+[10:35:59]   [1/9] q3_warm        quake3:retrogl  1024x768x32  32.9 fps
+[10:37:11]   [2/9] q3_1024_none   quake3:retrogl  1024x768x32  32.9 fps
+[10:38:23]   [3/9] q3_1024_auto   quake3:retrogl  1024x768x32  31.6 fps
+[10:39:34]   [4/9] q3_1024_m1     quake3:retrogl  1024x768x32  30.8 fps
+[10:40:45]   [5/9] q3_1024_none_b quake3:retrogl  1024x768x32  32.9 fps
+[10:47:13]   [6/9] d3_warm        doom3:retrogl   640x480x32  7.1 fps
+[10:53:41]   [7/9] d3_640_bump    doom3:retrogl   640x480x32  7.1 fps
+[10:59:37]   [8/9] d3_640_skip    doom3:retrogl   640x480x32  8.0 fps
+[11:13:41]   [9/9] d3_1024_bump   doom3:retrogl   1024x768x32  3.0 fps
+[11:13:41]   disarmed: SliAA=0 cfg(svc)=5 cfg(class)=5
+[11:13:43]   diag after: {'SliAALive': 0, 'SliAA': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0}; ring 348451 bytes
+[11:13:43] round done -> voodoo-cleanroom/vcr-kmd/evidence/perf_1216/aa_lodbias/cfg7/round.json
+[11:13:43]   q3_warm        1024x768x32  32.9
+[11:13:43]   q3_1024_none   1024x768x32  32.9
+[11:13:43]   q3_1024_auto   1024x768x32  31.6
+[11:13:43]   q3_1024_m1     1024x768x32  30.8
+[11:13:43]   q3_1024_none_b 1024x768x32  32.9
+[11:13:43]   d3_warm        640x480x32  7.1
+[11:13:43]   d3_640_bump    640x480x32  7.1
+[11:13:43]   d3_640_skip    640x480x32  8.0
+[11:13:43]   d3_1024_bump   1024x768x32  3.0
