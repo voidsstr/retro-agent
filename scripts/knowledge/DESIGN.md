@@ -582,6 +582,10 @@ empty; wclass `chat`.
   what was found, changed (which box) and left open; drop approvals, consent and
   anything credential-like; 5-15 bullets, plain ASCII.
 * Failure -> per-key backoff 1 h doubling to 24 h, reason class in status.
+* Report: `status` carries the last pass's `digested`, `candidates` (keys due) and
+  `skipped`, plus `busy`/`unavailable`/`paused`/`disabled` when it stopped early; the
+  CLI prints them on the `digests` line. The journal line counts a digest as one
+  upserted doc (until 2026-12-16 it read `upserted=0` for every digests pass).
 * Doc: ref §4.1, title `"Machine summary of <short key> chat <dates> - unverified"`,
   visibility = strictest of its turns, `trusted=0`, `inject=0`, wclass `digest`.
 

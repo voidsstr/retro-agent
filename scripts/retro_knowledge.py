@@ -140,6 +140,22 @@ def _age(ts) -> str:
     return f"{s}s ago" if s < 120 else f"{s // 60}m ago" if s < 7200 else f"{s // 3600}h ago"
 
 
+DIGEST_STOPS = (("disabled", "switched off"), ("paused", "chat writes paused"),
+                ("busy", "a chat was using the model"), ("unavailable", "the model server did not answer"))
+
+
+def _digest_counts(d: dict) -> str:
+    """The last digests pass, as `status` shows it: how many chats it
+    digested of those due, and why it stopped early if it did."""
+    if not d:
+        return ""
+    s = f"  last pass: digested {d.get('digested', 0)} of {d.get('candidates', 0)} chat(s) due"
+    if d.get("skipped"):
+        s += f", {d['skipped']} skipped"
+    why = [w for k, w in DIGEST_STOPS if d.get(k)]
+    return s + (f" - stopped: {why[0]}" if why else "")
+
+
 def cmd_status(a) -> int:
     from knowledge import config
     r = sock_request({"op": "status"}, timeout=5.0)
@@ -171,7 +187,8 @@ def cmd_status(a) -> int:
         err = f"  LAST ERROR {s.get('last_error')} ({_age(s.get('last_error_ts'))})" if s.get("last_error") else ""
         run = f"  RUNNING since {_age(s.get('running_since'))}" if s.get("running_since") else ""
         took = f"{s['last_pass_s']}s" if s.get("last_pass_s") is not None else "-"
-        print(f"  {name:15s} ok {_age(s.get('last_ok')):>9s}  {took}{run}{err}")
+        did = _digest_counts(st.get("digests") or {}) if name == "digests" else ""
+        print(f"  {name:15s} ok {_age(s.get('last_ok')):>9s}  {took}{did}{run}{err}")
     for name, r_ in sorted((st.get("repos") or {}).items()):
         print(f"  repo {name}: {r_.get('status')} {r_.get('ref')}@{r_.get('commit')} files={r_.get('files')}")
     for name, m in sorted((st.get("mirrors") or {}).items()):

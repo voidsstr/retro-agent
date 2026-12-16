@@ -175,6 +175,9 @@ reason is the error class. `CutOffBeforeSummary` means the model spent the whole
 2026-12-16, when digests started sending `"reasoning_effort": "low"`
 (`digest.reasoning_effort` in `sources.json`; `""` leaves it out for a server
 that rejects it). `EmptySummary` is an answer with no text and no length cut.
+The `digests` line ends with what the last pass did: `digested N of M chat(s)
+due`, and why it stopped early if it did (a chat was using the model, or the
+model server did not answer). `digested 0 of 0` means nothing was due.
 
 ## Rollout runbook
 

@@ -315,6 +315,33 @@ def test_ingest_resolves_names_groups_and_force(env):
     assert json.loads((env.home / "state.json").read_text())["fake"] == {"n": 2}
 
 
+def test_a_digests_pass_reports_what_it_digested(env, caplog, capsys, monkeypatch):
+    """A digests pass counts in `digested`, not `upserted`: until 2026-12-16 the
+    journal said upserted=0 for every digests pass, including the one that wrote
+    the first digest after a fix, and `status` never showed what a pass did."""
+    caplog.set_level(logging.INFO)
+    outs = [{"digested": 1, "candidates": 2, "skipped": 1, "errors": []},
+            {"digested": 0, "candidates": 3, "skipped": 0, "errors": [], "unavailable": 1}]
+    svc = opened(env, passes=[Pass("digests", 60.0, lambda view: outs.pop(0))])
+    try:
+        assert svc.handle({"op": "ingest", "source": "digests"})["ok"]
+        assert "pass digests:" in caplog.text and "upserted=1 skipped=1 " in caplog.text
+        st = svc.handle({"op": "status"})["status"]
+        assert st["digests"] == {"digested": 1, "candidates": 2, "skipped": 1}
+        monkeypatch.setattr(cli, "sock_request", lambda req, timeout=10.0: {"ok": True, "status": st})
+        cli.main(["status"])
+        line = next(x for x in capsys.readouterr().out.splitlines() if x.strip().startswith("digests"))
+        assert line.endswith("last pass: digested 1 of 2 chat(s) due, 1 skipped")
+        assert svc.handle({"op": "ingest", "source": "digests"})["ok"]
+        st = svc.handle({"op": "status"})["status"]
+        assert st["digests"] == {"digested": 0, "candidates": 3, "skipped": 0, "unavailable": 1}
+        cli.main(["status"])
+        line = next(x for x in capsys.readouterr().out.splitlines() if x.strip().startswith("digests"))
+        assert line.endswith("last pass: digested 0 of 3 chat(s) due - stopped: the model server did not answer")
+    finally:
+        svc.close_oneshot()
+
+
 # ============================================================ embedder
 
 def _embed_all(svc):

@@ -177,6 +177,11 @@ class _CountingEmbedder:
         return getattr(self.inner, name)
 
 
+# What `status` reports of the last digests pass (sources/digest.py run()):
+# the counts, and which of its early stops (all ints, 1 when set) it hit.
+DIGEST_COUNTS = ("digested", "candidates", "skipped", "busy", "unavailable", "paused", "disabled")
+
+
 class Service:
     """See the module docstring. `handle()` is the socket op dispatcher and
     is testable without a socket; `start()`/`stop()` run the daemon;
@@ -722,7 +727,7 @@ class Service:
         if isinstance(out.get("mirrors"), dict):
             self._mirror_status = {safe_err(k): v for k, v in out["mirrors"].items() if isinstance(v, dict)}
         if name == "digests":
-            self._digest_status = {k: out[k] for k in ("digested", "candidates", "skipped") if isinstance(out.get(k), int)}
+            self._digest_status = {k: out[k] for k in DIGEST_COUNTS if isinstance(out.get(k), int)}
         self._remember_state(name)
         changes = int(out.get("upserted") or 0) + int(out.get("deleted") or 0)
         if changes >= BIG_PASS_CHANGES and self._running:
@@ -734,8 +739,11 @@ class Service:
                 except Exception:  # noqa: BLE001
                     pass
         if errs or changes or name not in ("spool",):
+            # spool counts what it applied and digests what it digested; a
+            # digest is one upserted doc (until 2026-12-16 the line said
+            # upserted=0 for a digests pass that had written one).
             log.info("pass %s: %.1fs upserted=%s skipped=%s deleted=%s errors=%d%s", name, dt,
-                     out.get("upserted", out.get("applied", 0)), out.get("skipped", 0),
+                     out.get("upserted", out.get("applied", out.get("digested", 0))), out.get("skipped", 0),
                      out.get("deleted", 0), len(errs), " (forced)" if force else "")
         return out
 
