@@ -602,13 +602,14 @@ static const ctl_row ctl_rows[] = {
       "bump detail for the surface (256 dot products), the card does the rest. 'One light "
       "direction per surface' skips the per-vertex part (curved models such as the "
       "player's hands can go dark). DOOM 3 needs image_useNormalCompression 1 for it. "
-      "Skip drops the bump pass before any CPU work: fastest, the flat look of the "
-      "patched exe." },
+      "Skip drops the bump pass before it is transformed or drawn: fastest, the flat look "
+      "of the patched exe." },
     { CTL_ID_GL_CUBEMAP, CTL_LANE_VCR, CTL_TAB_GL, CTL_ST_ENV, "RETROGL_CUBEMAP", CTL_K_CHOICE, CTL_WHEN_EXPLORER, CTL_F_R_ICD, ctl_c_cubemap, 0, 0, 0,
       "DOOM 3-class features (emulated)", "Cube maps",
       "The card cannot sample a cube map. Its faces are kept in system memory for the "
       "bump-mapping lookups; by default a surface that samples one any other way (skies, "
-      "glass reflections) is not drawn - and costs no CPU time. 'Face by face' draws them: "
+      "glass reflections) is not drawn - it is dropped before it is transformed. 'Face by "
+      "face' draws them: "
       "each face is also kept as a 2D texture, the CPU picks the face for every triangle of "
       "such a surface and splits a triangle that crosses a face edge (in DOOM 3's demo1 "
       "about a thousand triangles a frame, well under a millisecond), and the card does the "
@@ -651,8 +652,9 @@ static const ctl_row ctl_rows[] = {
       "cycles to build and compare a key; each repeated pass saves the transform, clip test "
       "and divide, roughly 50-60 cycles a vertex. Card: no change. Games that draw from "
       "client memory (Quake II, Quake III) are never affected. 'DOOM 3 only' keys draws only "
-      "where the emulation applies (Who gets them, above). ICD 0.1.94+, not yet measured on "
-      "this board." },
+      "where the emulation applies (Who gets them, above). Measured on this board (the On "
+      "value, perf_1216/tnlreuse): no gain in DOOM 3 at 640x480 or 1024x768 - the repeated "
+      "transform is not where this CPU's frame time goes - so it stays off. ICD 0.1.94+." },
     /* Display & 2D */
     { CTL_ID_DESK_REFRESH, CTL_LANE_VCR, CTL_TAB_DISPLAY, CTL_ST_DISPLAY, "", CTL_K_DESK_REFRESH, CTL_WHEN_NOW, 0, NULL, 0, 0, 0,
       "Desktop", "Desktop refresh rate",
@@ -1018,6 +1020,22 @@ CTL_FN int ctl_choice_state(const ctl_choice *c, int nimg, const char *const *im
 CTL_FN int ctl_choice_offered(int state)
 {
     return state == CTL_CS_UNGATED || state == CTL_CS_ALL || state == CTL_CS_SOME;
+}
+
+/* 2.4.0: a state's word in /report's "offered:" lines (r10 section 8) */
+CTL_FN const char *ctl_choice_state_name(int state)
+{
+    switch (state) {
+    case CTL_CS_ALL:
+        return "all";
+    case CTL_CS_SOME:
+        return "some";
+    case CTL_CS_NONE:
+        return "none";
+    case CTL_CS_UNKNOWN:
+        return "unknown";
+    }
+    return "ungated";
 }
 
 /* Which images do NOT declare choice c (2.4.0, for the row note, /report and

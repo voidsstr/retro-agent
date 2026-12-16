@@ -4071,10 +4071,68 @@ static INT_PTR CALLBACK MainProc(HWND h, UINT m, WPARAM wp, LPARAM lp)
 }
 
 /* ---- /report --------------------------------------------------------------------------- */
+/* 2.4.0 (audit finding: 2.3.0's capability verdicts reached neither /report nor a row;
+ * r10 section 8 - the agent reads /report, push_3dfxctl.py --report): one image's
+ * capability list, wrapped. "(none declared ...)" for an image without its reader's
+ * list - an older build or not ours: nothing can be said of its values; OVERFLOW when
+ * the list was larger than the panel's (what fit is shown and judged; a value beyond
+ * it is not offered). */
+static void report_caps(FILE *f, const char *caps, int ncaps, int reader)
+{
+    const char *p;
+    int n = 0, col;
+    unsigned long bytes = 0;
+    if (!caps[0] && ncaps >= 0) {
+        fprintf(f, "  caps: (none declared - %s)\n", reader == CTL_RD_GLIDE
+                ? "a Glide older than its capability table, or not ours"
+                : "an OpenGL driver older than ICD 0.1.93, or not ours");
+        return;
+    }
+    for (p = caps; *p; p += strlen(p) + 1) {
+        n++;
+        bytes += (unsigned long)strlen(p) + 1;
+    }
+    col = fprintf(f, "  caps: %d marker(s), %lu of the panel's %u bytes%s%s:", n, bytes,
+                  (unsigned)CTL_CAPS_MAX, ctl_caps_listed(caps, reader) ? ""
+                  : " (no capability-list header)", ncaps < 0 ? " - OVERFLOW: the image holds "
+                  "more, and a value beyond these is not offered" : "");
+    for (p = caps; *p; p += strlen(p) + 1) {
+        int m = (int)strlen(p) + 1;
+        if (col + m > 118) {
+            fprintf(f, "\n       ");
+            col = 7;
+        }
+        col += fprintf(f, " %s", p);
+    }
+    fprintf(f, "\n");
+}
+
+/* 2.4.0 (r10 section 8): after a row's settings line, where each of its gated values
+ * stands against the installed images of its reader (ctl_choice_state) */
+static void report_offered(FILE *f, const ctl_row *r)
+{
+    const ctl_choice *c;
+    char on[512], off[512];
+    on[0] = off[0] = 0;
+    if (!r->choices || !(r->lanes & CTL_LANE_VCR))
+        return;
+    for (c = r->choices; c->label; c++) {
+        int cs;
+        char *b;
+        if (!c->cap || !c->value)
+            continue;
+        cs = choice_state(c);
+        b = ctl_choice_offered(cs) ? on : off;
+        scat(b, sizeof on, "%s%s(%s)", b[0] ? " " : "", c->value, ctl_choice_state_name(cs));
+    }
+    if (on[0] || off[0])
+        fprintf(f, "    offered: %s; not offered: %s\n", on[0] ? on : "-", off[0] ? off : "-");
+}
+
 static int write_report(const char *path)
 {
     FILE *f = fopen(path, "w");
-    int i;
+    int i, gated = 0;
     if (!f)
         return 2;
     fprintf(f, "3dfx Control Panel %s report\n", CTL_VERSION);
@@ -4100,11 +4158,22 @@ static int write_report(const char *path)
             G.reg.dmPelsHeight, G.reg.dmBitsPerPel, G.reg.dmDisplayFrequency);
     fprintf(f, "glide key: HKLM\\%s (3dfxvs\\Device0 %s)\n", G.glide_key,
             G.has_3dfxvs_dev0 ? "exists" : "absent");
-    fprintf(f, "system glide3x.dll: %s, guard %d, trace %d\n",
-            G.glide_present ? G.glide_dll : "(absent)", G.glide_guard, G.glide_trace);
+    fprintf(f, "system glide3x.dll: %s, guard %d, trace %d, ours %d\n",
+            G.glide_present ? G.glide_dll : "(absent)", G.glide_guard, G.glide_trace,
+            G.glide_ours);
+    if (G.glide_present)
+        report_caps(f, G.glide_caps, G.glide_ncaps, CTL_RD_GLIDE);
+    for (i = 0; i < G.ngglide; i++) {
+        fprintf(f, "game-local glide3x.dll (ours): %s\n", G.gglide[i].path);
+        report_caps(f, G.gglide[i].caps, G.gglide[i].ncaps, CTL_RD_GLIDE);
+    }
     fprintf(f, "system ICD: %s %s\n", G.icd_present ? G.icd_dll : "(none)", G.icd_ver);
-    for (i = 0; i < G.ngicd; i++)
+    if (G.icd_present)
+        report_caps(f, G.icd_caps, G.icd_ncaps, CTL_RD_ICD);
+    for (i = 0; i < G.ngicd; i++) {
         fprintf(f, "game-local ICD: %s %s\n", G.gicd[i].path, G.gicd[i].ver);
+        report_caps(f, G.gicd[i].caps, G.gicd[i].ncaps, CTL_RD_ICD);
+    }
     fprintf(f, "splash plugin: %s\n", G.plugin_present ? G.plugin_path : "(absent)");
     fprintf(f, "Diag\\SliAA: %s\n", G.sliaa_present ? (G.sliaa ? "1 (ARMED)" : "0") : "absent");
     if (G.have_clock) {
@@ -4129,11 +4198,23 @@ static int write_report(const char *path)
                 : "the driver does not answer VCR_ESC_CLOCK");
     }
     fprintf(f, "settings:\n");
-    for (i = 0; i < NR; i++)
+    for (i = 0; i < NR; i++) {
+        const ctl_choice *c;
+        for (c = R[i].row->choices; c && c->label && !gated; c++)
+            gated = c->cap != NULL;
+    }
+    if (gated && G.lane == CTL_LANE_VCR)
+        fprintf(f, "  (offered: a gated value the installed images of its reader declare - all "
+                "or some of them; not offered: none = they list their values and lack it, "
+                "unknown = no image read lists it - an older build, or none could be read)\n");
+    for (i = 0; i < NR; i++) {
         fprintf(f, "  %-28s %-34s %s = %s%s%s\n", R[i].row->label, store_where(R[i].row->store),
                 R[i].row->name[0] ? R[i].row->name : "(mode)",
                 R[i].present ? R[i].cur : "(absent: the stack default)",
                 R[i].note[0] ? "  NOTE: " : "", R[i].note);
+        if (G.lane == CTL_LANE_VCR)
+            report_offered(f, R[i].row);
+    }
     fprintf(f, "overrides found: %d\n", NOV);
     for (i = 0; i < NOV; i++)
         fprintf(f, "  %s\\%s %s = %s (%s)\n", OV[i].root == HKEY_CURRENT_USER ? "HKCU" : "HKLM",

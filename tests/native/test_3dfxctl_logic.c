@@ -1007,6 +1007,12 @@ TEST(t_the_images_that_lack_a_value_are_named_with_what_can_be_said)
     CHECK_EQ_I(ctl_choice_lacking(ctl_choice_for(tc, "0"), 4, a, lack), 0);
     CHECK(lack[0] == 0 && lack[1] == 0 && lack[2] == 0 && lack[3] == 0, "ungated lack");
     CHECK_EQ_I(ctl_choice_lacking(NULL, 4, a, lack), 0);
+    /* /report's "offered:" words, one per state (write_report report_offered) */
+    CHECK(strcmp(ctl_choice_state_name(CTL_CS_ALL), "all") == 0, "ALL's word");
+    CHECK(strcmp(ctl_choice_state_name(CTL_CS_SOME), "some") == 0, "SOME's word");
+    CHECK(strcmp(ctl_choice_state_name(CTL_CS_NONE), "none") == 0, "NONE's word");
+    CHECK(strcmp(ctl_choice_state_name(CTL_CS_UNKNOWN), "unknown") == 0, "UNKNOWN's word");
+    CHECK(strcmp(ctl_choice_state_name(CTL_CS_UNGATED), "ungated") == 0, "UNGATED's word");
 }
 
 /* Audit finding (2.3.0 ctl_logic.h, the presets): Maximum speed set the Texture
@@ -1293,6 +1299,18 @@ TEST(t_the_2_4_0_rows_are_where_their_readers_read_them)
         CHECK(ctl_parse_float(c->value, &f) && f >= -2.0f && f < 0.0f, "an AA LOD out of range");
         CHECK((long)(f * 4.0f) == f * 4.0f, "an AA LOD that is no quarter step");
     }
+    /* a dropped DOT3/cube draw is not free: 0.1.93 set up and downloaded its textures
+     * before the drop (the 0.1.93 audit's "reuse" group, fork 6caafb4) - no help may
+     * claim it costs no CPU (tests/python/test_icd_audit_reuse_source.py, that branch,
+     * pins the same words) */
+    for (r = ctl_rows; r->name; r++)
+        CHECK(!strstr(r->help, "costs no CPU time") && !strstr(r->help, "before any CPU work"),
+              "a help claims a dropped draw costs no CPU");
+    CHECK(strstr(ctl_row_by_id(CTL_ID_GL_CUBEMAP)->help, "it is dropped before it is transformed.")
+          != NULL, "the cube map help: where the drop happens");
+    CHECK(strstr(ctl_row_by_id(CTL_ID_GL_DOT3)->help,
+                 "Skip drops the bump pass before it is transformed or drawn") != NULL,
+          "the DOT3 help: where the drop happens");
     /* ICD 0.1.94: the cube map row's face mode, and transformed-vertex reuse */
     c = ctl_choice_for(ctl_row_by_id(CTL_ID_GL_CUBEMAP), "face");
     CHECK(c && c->cap && strcmp(c->cap, "RETROGL_CAP:RETROGL_CUBEMAP=face") == 0, "face mode");
@@ -1306,7 +1324,11 @@ TEST(t_the_2_4_0_rows_are_where_their_readers_read_them)
         CHECK(r->choices[0].value == NULL, "reuse: the default is absent (off)");
         CHECK(ctl_choice_for(r, "doom3") && ctl_choice_for(r, "1"), "reuse: doom3 and 1");
         CHECK(ctl_choice_for(r, "0") == NULL, "reuse: an explicit 0 beside the absent off");
-        CHECK(strstr(r->help, "not yet measured") != NULL, "reuse: its help hides it is unmeasured");
+        /* measured on .124 (perf_1216/tnlreuse, 2026-12-16): no gain - the help says so
+         * and that it stays off, never the 0.1.94 design note's estimate */
+        CHECK(strstr(r->help, "perf_1216/tnlreuse") && strstr(r->help, "no gain"),
+              "reuse: its help hides the measured result");
+        CHECK(!strstr(r->help, "+1.5"), "reuse: its help quotes the estimate the A/B refuted");
     }
     /* new ids go last, our lane's range */
     CHECK(CTL_ID_GL_TNLREUSE == CTL_ID_GL_TNLCOMPACT + 1 && CTL_ID_AA8_ROOKS < CTL_ID_V_CLOCK,
