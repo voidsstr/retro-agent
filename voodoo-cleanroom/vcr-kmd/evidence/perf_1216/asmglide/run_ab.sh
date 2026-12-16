@@ -6,9 +6,10 @@
 #
 #   ICD=<icd> bash run_ab.sh quake
 #       Quake III 1.32c demo four + Quake II timedemo: A-B-A-B at 640x480, one pair at
-#       1024x768, a plain-x86 arm (FX_GLIDE_NO_CPU_EXTENSIONS=1: no CPU extension anywhere),
-#       two RETROGL_PROF Quake III cells; then matched frames of both arms (v56k_shots, same
-#       boot). Writes ab_quake/STAGE_OK only when every check passed.
+#       1024x768, two RETROGL_PROF Quake III cells, and LAST a plain-x86 cell each
+#       (FX_GLIDE_NO_CPU_EXTENSIONS=1: no CPU extension anywhere - a path never run on
+#       silicon); then matched frames of both arms (v56k_shots, same boot). Writes
+#       ab_quake/STAGE_OK only when every check passed.
 #   ICD=<icd> SUPERVISED=1 bash run_ab.sh doom3
 #       DOOM 3 1.3 (DOOM3_V5.exe) A-B-A-B at 640x480. Only after the quake stage passed, and
 #       with someone able to power-cycle .124: no asm Glide has ever run DOOM 3.
@@ -17,9 +18,10 @@
 #   C   = the `retrogl` lanes: system32\glide3x.dll, the deployed C build of fork 104fa84
 #         (md5 0fa2da0a)
 #   asm = the `allours` lanes: THIS directory's glide3x_h5_x86.dll (fork branch
-#         retro3dfx-asm-104fa84, 7af6bd5 = 104fa84 + TLS64-GUARD + PARTIALROW-4BIT (+ r2) +
-#         CPU-PATH; md5 in MD5SUMS), staged beside the game exe by v56k_bench (md5 read back)
-#         and removed again; system32 is never touched
+#         retro3dfx-asm-104fa84, b11235b = 104fa84 + TLS64-GUARD + PARTIALROW-4BIT (+ r2) +
+#         CPU-PATH + LFB-DSTALIGN; md5 in MD5SUMS), staged beside the game exe by v56k_bench
+#         (md5 read back) and removed again when a cell list finishes; system32's Glide is
+#         never touched
 # Both arms run the same ICD (V56K_CLEANROOM_ICD: game-local retrogl.dll for Quake II/III,
 # system32\retroicd.dll for DOOM 3) - set ICD to the build the box runs now: v56k_bench
 # OVERWRITES those files whenever the md5 differs, so the preflight refuses an ICD that is not

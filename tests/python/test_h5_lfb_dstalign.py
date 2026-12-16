@@ -17,8 +17,8 @@ the asm build is the system Glide.
 Pinned here:
   1. the source AS COMMITTED (git show, the fork clone that has the commit;
      SKIPPED loudly without one): at the A/B DLL's commit (BUILT_FROM) the
-     GCC macros test `$4, %%edi` like MSVC/Watcom; at 7af6bd5 (the first A/B
-     DLL 44c63e2e's commit) they tested `$1`; the fix changed those two
+     GCC macros test `$4, %%edi` like MSVC/Watcom; at 7af6bd5 (the commit of
+     44c63e2e, the second pass's A/B DLL) they tested `$1`; the fix changed those two
      immediates and nothing else in glfb.c (same line count, so no __LINE__
      moves and the C build's glfb.o stays byte-identical);
   2. the macros RUN (tests/native/harness/h5_lfb_dstline.c: the macro text
@@ -48,7 +48,7 @@ HARNESS = REPO / "tests" / "native" / "harness" / "h5_lfb_dstline.c"
 BUILT_FROM = {ln.split()[0]: ln.split()[1] for ln in (EVID / "BUILT_FROM").read_text().splitlines()
               if ln.strip() and not ln.startswith("#")}
 ASM_COMMIT = BUILT_FROM["glide3x_h5_x86.dll"]
-BUGGY = "7af6bd5bfb6d6357658ff6b2427777e81cc7c356"        # the first A/B DLL 44c63e2e: `testl $1`
+BUGGY = "7af6bd5bfb6d6357658ff6b2427777e81cc7c356"        # the second-pass A/B DLL 44c63e2e: `testl $1`
 CLONES = tuple(p / "build" / "retro3dfx-glide" for p in (CR, MAIN_CR))
 GLFB = "glide3x/h5/glide3/src/glfb.c"
 
