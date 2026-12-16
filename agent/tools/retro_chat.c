@@ -1,6 +1,11 @@
 /*
  * retro_chat.c - Claude Code-style chat client for Win98/XP
  *
+ * 0.18.2: /remember, /recall and /forget go to the brain, which keeps ONE
+ * shared memory for every chat - every retro PC and the LAN party site's
+ * admin chats - plus the fleet records, the host and the code
+ * (scripts/knowledge, scripts/README-knowledge.md).
+ *
  * 0.18.1: :model / /model <id> takes the id in any case and sends it
  * lower-cased, so a model's name typed as the server lists it
  * (rtx5090:qwen3:4b-instruct-2507-q4_K_M) works - every backend id is lower
@@ -1103,6 +1108,7 @@ static void print_banner(void)
         "Replies stream live; the status line shows what the agent is doing.\n"
         "Esc stops a running request; /btw asks a side question meanwhile.\n"
         "Commands: /help /btw /stop /new /clear /model /status /quit (Tab completes)\n"
+        "Shared memory: /remember <note>  /recall <words>  - every chat can search it\n"
         "Answers from: %s  (/model to change)\n"
         "----------------------------------------\n",
         RETRO_CHAT_VERSION, g_backend_name);
@@ -1110,11 +1116,13 @@ static void print_banner(void)
     set_color(COLOR_DEFAULT);
 }
 
-/* ---- slash commands (0.18.0) ----
- * LOCAL ones run here; REMOTE ones (/btw /stop /new) go to the brain as an
- * ordinary prompt and it acts on them (scripts/retro_chat_brain.py). */
+/* ---- slash commands (0.18.0; /remember /recall /forget 0.18.2) ----
+ * LOCAL ones run here; REMOTE ones (/btw /stop /new /remember /recall
+ * /forget) go to the brain as an ordinary prompt and it acts on them
+ * (scripts/retro_chat_brain.py). */
 static const char *const SLASH_CMDS[] = {
-    "btw", "clear", "exit", "help", "model", "new", "quit", "status", "stop", NULL
+    "btw", "clear", "exit", "forget", "help", "model", "new", "quit", "recall",
+    "remember", "status", "stop", NULL
 };
 
 /* -> 1 if `buf` names a known command (the word after '/', up to a space) */
@@ -1208,6 +1216,9 @@ static void print_help(void)
         "               runs; no tools, and it stays out of the conversation\n"
         "  /stop        stop the running request (same as Esc)\n"
         "  /new         start a fresh conversation (the agent forgets this one)\n"
+        "  /remember <t> save a note to the shared memory every chat searches\n"
+        "  /recall <q>  search the shared memory: other chats, the fleet, the code\n"
+        "  /forget <ref> remove a note this PC saved (/recall shows its ref)\n"
         "  /clear       clear the screen and the log\n"
         "  /model       choose who answers: SPARK, RTX 5090 or Claude\n"
         "  /model <id>  one model by id, e.g. /model rtx5090:qwen3:14b\n"
@@ -1390,8 +1401,9 @@ int main(void)
                     }
 
                     /* Slash commands: the local ones become their :name,
-                     * /btw /stop /new go to the brain as typed, and an
-                     * unknown /word is refused here, not sent as a prompt. */
+                     * /btw /stop /new /remember /recall /forget go to the
+                     * brain as typed, and an unknown /word is refused here,
+                     * not sent as a prompt. */
                     if (slash_like(g_input_buf)) {
                         const char *e;
                         if (!slash_known(g_input_buf, &e)) {
@@ -1408,7 +1420,10 @@ int main(void)
                             memcpy(g_input_buf, ":quit", 6);
                         else if (_strnicmp(g_input_buf, "/btw", 4) != 0 &&
                                  _strnicmp(g_input_buf, "/stop", 5) != 0 &&
-                                 _strnicmp(g_input_buf, "/new", 4) != 0) {
+                                 _strnicmp(g_input_buf, "/new", 4) != 0 &&
+                                 _strnicmp(g_input_buf, "/remember", 9) != 0 &&
+                                 _strnicmp(g_input_buf, "/recall", 7) != 0 &&
+                                 _strnicmp(g_input_buf, "/forget", 7) != 0) {
                             char *c;
                             g_input_buf[0] = ':';
                             for (c = g_input_buf + 1; c < e; c++)

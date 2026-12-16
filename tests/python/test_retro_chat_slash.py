@@ -35,3 +35,16 @@ def test_slash_commands_known_and_remote_ones_pass_through():
 def test_esc_interrupts_and_tab_completes():
     assert "vk == VK_ESCAPE" in SRC and 'push_prompt(&s, "/stop")' in SRC
     assert "vk == VK_TAB" in SRC and "slash_complete();" in SRC
+
+
+def test_shared_memory_commands_go_to_the_brain():
+    """0.18.2: /remember /recall /forget are REMOTE commands - the brain keeps
+    the shared memory - so they must be known (Tab completes them, they are not
+    refused as unknown) and left out of the local :name rewrite."""
+    cmds = re.search(r"SLASH_CMDS\[\] = \{(.*?)\};", SRC, re.S).group(1)
+    for c in ("remember", "recall", "forget"):
+        assert f'"{c}"' in cmds, c
+        assert f'_strnicmp(g_input_buf, "/{c}", {len(c) + 1}) != 0' in SRC, \
+            f"/{c} must be sent to the brain as typed, not rewritten to :{c}"
+        assert f"/{c}" in SRC.split("static void print_help(void)", 1)[1].split("}", 1)[0], \
+            f"/help must list /{c}"
