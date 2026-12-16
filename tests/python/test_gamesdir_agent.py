@@ -55,3 +55,16 @@ def test_gameres_and_status_follow_it():
 def test_the_title_table_has_room_for_the_win9x_dos_titles():
     m = re.search(r"#define GS_MAX_TITLES\s+(\d+)", GS)
     assert m and int(m.group(1)) >= 256
+
+
+def test_the_gate_line_names_the_drive_it_measured():
+    """The gate's free-space figure is GamesDir's drive since 1.93.0, but its
+    log line still said "MB free on C:" - on a D:\\GAMES box (the W98BUILD
+    clone, 2026-12-16) that reads as the gate judging titles against the wrong
+    disk. It prints the measured root now: "860 MB free on D:"."""
+    g = body(GS, "gs_gate_init")
+    i = g.index('"gate: profile %s')
+    line = g[i:g.index(");", i)]
+    assert "free on C:" not in line
+    assert "free on %.2s" in line and line.rstrip().endswith("root")
+    assert g.index("fb = gs_free_bytes(root);") < i

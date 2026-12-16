@@ -4047,18 +4047,21 @@ static int gs_gate_init(const char *library)
         (void)gs_dest_resolve(dest, sizeof(dest), root, why, sizeof(why));
         fb = gs_free_bytes(root);
         g_gate_profile.free_mb = fb > 0 ? (unsigned)(fb / 1048576) : 0u;
-    }
-    g_gate_ready = 1;
+        g_gate_ready = 1;
 
-    log_msg(LOG_GS, "gate: profile %s - %s %u MHz x%u, %u MB RAM, "
-                    "gpu %04X:%04X %u MB (%s), os %s, %u MB free on C:",
-            g_gate_hash, g_gate_profile.cpu_vendor, g_gate_profile.cpu_mhz,
-            g_gate_profile.cpu_count, g_gate_profile.ram_mb,
-            g_gate_profile.gpu_ven, g_gate_profile.gpu_dev,
-            g_gate_profile.vram_mb,
-            gg_gpu_level_name(g_gate_profile.gpu_level),
-            gg_os_level_name(g_gate_profile.os_level),
-            g_gate_profile.free_mb);
+        /* Name the drive that was MEASURED - GamesDir's, not always C:. The
+         * line said "on C:" for a D:\GAMES box (W98BUILD clone, 2026-12-16),
+         * which reads as the gate judging titles against the wrong disk. */
+        log_msg(LOG_GS, "gate: profile %s - %s %u MHz x%u, %u MB RAM, "
+                        "gpu %04X:%04X %u MB (%s), os %s, %u MB free on %.2s",
+                g_gate_hash, g_gate_profile.cpu_vendor, g_gate_profile.cpu_mhz,
+                g_gate_profile.cpu_count, g_gate_profile.ram_mb,
+                g_gate_profile.gpu_ven, g_gate_profile.gpu_dev,
+                g_gate_profile.vram_mb,
+                gg_gpu_level_name(g_gate_profile.gpu_level),
+                gg_os_level_name(g_gate_profile.os_level),
+                g_gate_profile.free_mb, root);
+    }
 
     _snprintf(path, sizeof(path) - 1, "%s\\_gamegate\\%s.txt",
               library, g_gate_hash);

@@ -2017,6 +2017,15 @@ needs it is suppressed, and the log names the remedy. This is live right now —
 seven staged titles mount a disc image at launch and `.123`/`.246` have no
 mounter, so on those boxes they have never worked and nothing said so.
 
+**On Windows 9x a mounter has no service key (agent 1.105.1).** A WDM driver
+there is a root-enumerated device, `HKLM\Enum\Root\<hardware id>`, with no
+`Services\<name>` key. So up to 1.105.0, HWPROFILE said `disc_mount:false` on a
+Win98 box with DAEMON Tools 3.47 installed and working, and GAMESYNC suppressed
+every Win9x disc launcher's shortcut (seven live, 2026-12-16). DT 3.47 also
+disguises itself there: its bus device is "PnP BIOS Extension" and its drive
+"GENERIC DVD-ROM". Match the hardware id (`d347bus`), never a description.
+Measured in a W98BUILD clone; tests `python/test_disc_mount_service_names.py`.
+
 > **⚠️ "GAMESYNC re-runs every boot, so it returns by itself" — IT DOES NOT.**
 > This section used to say that, and the code has never done it: the startup
 > thread does `if (gs_file_exists(GS_MARKER)) { "already provisioned - idle";

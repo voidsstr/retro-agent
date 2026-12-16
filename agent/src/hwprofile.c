@@ -718,6 +718,33 @@ static int key_exists(const char *path)
     return 1;
 }
 
+/*
+ * WINDOWS 9x HAS NO SERVICE KEY FOR A WDM DRIVER. NTKERN loads it from the
+ * device's CLASS key (NTMPDriver), and a driver installed on its own is a
+ * ROOT-ENUMERATED DEVICE: HKLM\Enum\Root\<hardware id>. So on Win98 the
+ * service probe above can never see a mounter, and this one is its 9x twin.
+ *
+ * Measured in the Win98 SE build VM (a clone of W98BUILD with DAEMON Tools
+ * 3.47 installed and working - three disc titles mounted and played from it),
+ * 2026-12-16: HKLM\Enum\Root\d347bus\0000 (HardwareID D347BUS, its driver
+ * Class\System\0020 = NTMPDriver d347bus.sys, DriverVersion 3.47.0.0) and NO
+ * Services\d347bus, no SOFTWARE\DT Soft key - so HWPROFILE said
+ * disc_mount:false and GAMESYNC logged "SHORTCUT SUPPRESSED ... needs
+ * disc_mount" for every disc title on a box that mounts discs fine.
+ * DT also DISGUISES the device - its DeviceDesc reads "PnP BIOS Extension",
+ * its virtual drive "GENERIC DVD-ROM" (copy protection looks for "DAEMON") -
+ * so match the hardware id, never a description.
+ *
+ * HKLM\Enum does not exist on the NT family (its Enum lives under
+ * SYSTEM\CurrentControlSet), so this answers 0 there and never matches.
+ */
+static int root_device_exists(const char *name, char *path, int cch)
+{
+    _snprintf(path, cch - 1, "Enum\\Root\\%s", name);
+    path[cch - 1] = 0;
+    return key_exists(path);
+}
+
 static unsigned caps_detect(char *why, DWORD why_cch)
 {
     /* Virtual bus/port drivers, newest naming first. d346/d347 are Daemon
@@ -757,17 +784,23 @@ static unsigned caps_detect(char *why, DWORD why_cch)
         "SOFTWARE\\Elaborate Bytes\\VirtualCloneDrive", 0
     };
     unsigned caps = 0;
+    char root_key[96];
     int i;
 
     if (why && why_cch)
         why[0] = 0;
 
     for (i = 0; mount_svc[i]; i++) {
-        if (!service_exists(mount_svc[i]))
+        const char *evidence;
+        if (service_exists(mount_svc[i]))
+            evidence = mount_svc[i];                    /* NT: the service */
+        else if (root_device_exists(mount_svc[i], root_key, (int)sizeof(root_key)))
+            evidence = root_key;                        /* 9x: the device */
+        else
             continue;
         caps |= GG_CAP_DISC_MOUNT;
         if (why && why_cch)
-            safe_strncpy(why, mount_svc[i], (int)why_cch);
+            safe_strncpy(why, evidence, (int)why_cch);
         break;
     }
     if (!(caps & GG_CAP_DISC_MOUNT)) {
