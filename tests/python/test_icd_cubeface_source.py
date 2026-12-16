@@ -87,6 +87,25 @@ def test_the_caps_log_line_holds_the_whole_table():
     assert joined + 2 < int(m.group(1)), f"caps table {joined} bytes, buffer {m.group(1)}"
 
 
+def test_the_marker_table_still_fits_the_panels_capability_list():
+    """[0.1.94 cube] "face" adds a marker. The 3dfx Control Panel collects an
+    ICD's markers into CTL_CAPS_MAX bytes (scripts/3dfx/3dfxctl/ctl_logic.h
+    ctl_caps_collect: each whole string and its NUL, then the list's final NUL)
+    and on overflow drops the WHOLE list, silently (the 0.1.93 audit's panel
+    group) - every value the ICD declares would then read as not implemented.
+    Built 21ecaae: 39 markers, 1,292 bytes, the same list the panel's scan of
+    the DLL finds (0.1.93 r10: 38, 1,259)."""
+    caps = [s for s in _strings(_read("fxcaps.h")) if s.startswith(("RETROGL_CAP", "RETROGL_DEFAULT:"))]
+    assert "RETROGL_CAP:RETROGL_CUBEMAP=face" in caps
+    assert len(set(caps)) == len(caps), "a marker declared twice is counted twice by the panel"
+    m = re.search(r"#define CTL_CAPS_MAX (\d+)",
+                  (ROOT / "scripts/3dfx/3dfxctl/ctl_logic.h").read_text(errors="replace"))
+    assert m, "the panel's capability-list size moved"
+    used = sum(len(s) + 1 for s in caps) + 1
+    assert used <= int(m.group(1)), \
+        f"{len(caps)} markers need {used} bytes, the panel's list holds {m.group(1)}: it would drop them all"
+
+
 def test_fxcube_c_is_built():
     mk = (_glide_dir().parents[1] / "Makefile.mgw").read_text(errors="replace")
     fx = mk[mk.index("ifeq ($(FX),1)\nDRIVER_SOURCES"):]

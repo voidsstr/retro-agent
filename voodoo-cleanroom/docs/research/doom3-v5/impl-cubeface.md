@@ -166,7 +166,10 @@ the same fill a real cube-mapping card spends).
   cube's faces freed before `fxDDTexDel`'s no-`ti` branch; the hidden textures on the eviction list,
   freed while the list is whole; the binner using the tested decisions; the palette test before the
   readiness check on the base image's format; the counters (`fxcf_layout`, `fxcf_paletted` included)
-  reaching the totals line; the DOT3 path untouched.
+  reaching the totals line; the DOT3 path untouched; the marker table with `=face` still fits the
+  panel's capability list (`CTL_CAPS_MAX`, 1,536 bytes in panel 2.3.0, which drops the WHOLE list on
+  overflow): 39 markers, 1,292 bytes (r10: 38, 1,259) - the list the panel's scan of the built DLL
+  finds.
 
 ## 5. Risks
 
