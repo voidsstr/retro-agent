@@ -23,6 +23,14 @@ middle for an even count), the furthest from where either count changes. It
 exits 1 when none qualifies. The threshold is judged on the reached cases
 because the gate cannot keep an answer the search never found: judged on every
 answerable case, no threshold could qualify while recall@4 is under 85 %.
+
+A search can come back PARTIAL: cut off by its deadline (the service searches
+under the production 1.5 s budget), hit by a store error, or never answered by
+the service. Such a case counts as whatever the partial hits say, so each one is
+reported by case number with the reason; and when any of the gate's own searches
+was partial no threshold is chosen (exit 1). A busy service measures its load,
+not its ranking: on 2026-12-16 a run started the minute the embedding backfill
+finished scored recall@5 0.786 where the four runs after it scored 0.839.
 Queries and hits are never logged; the report names case numbers.
 """
 from __future__ import annotations
@@ -141,15 +149,36 @@ def _direct_searcher(stores: dict, cfg: dict, *, hybrid: bool):
     return search
 
 
+def partial_why(res: dict) -> list[str]:
+    """Why a search result is partial: its `skipped` reasons (a deadline, a
+    store or embedder error) and a service that never answered. "empty query"
+    is the question's own property, not a partial search."""
+    why = [w for w in str(res.get("skipped") or "").split(", ") if w and w != "empty query"]
+    if res.get("mode") == "unavailable":
+        why.append("no answer from the service")
+    return why
+
+
 def evaluate(search, cases: list[dict], chunks: _Chunks, cfg: dict) -> dict:
     k_inject = int(config.get(cfg, "inject.purposes.inject-local.k", 4) or 4)
     rec = {"n": 0, "at5": 0, "at10": 0, "missed": []}
     mode_seen = set()
     gate_rows = []          # per case: (kind, should_inject, [(hit, is_relevant)], terms, mode)
+    cut: dict[int, list[str]] = {}      # case -> why one of its searches came back partial
+    gate_cut: set[int] = set()          # ... where that search was the gate's
+
+    def note(i: int, res: dict, gate: bool) -> None:
+        for w in partial_why(res):
+            if w not in cut.setdefault(i, []):
+                cut[i].append(w)
+            if gate:
+                gate_cut.add(i)
+
     for i, c in enumerate(cases, 1):
         kind, q, specs = c.get("kind"), c.get("q") or "", c.get("relevant") or []
         if kind in RECALL_KINDS:
             res = search(q, "tool", 10)
+            note(i, res, gate=False)
             mode_seen.add(res.get("mode"))
             r = first_relevant_rank(res.get("hits") or [], specs, chunks)
             rec["n"] += 1
@@ -160,13 +189,15 @@ def evaluate(search, cases: list[dict], chunks: _Chunks, cfg: dict) -> dict:
         if kind in ("answerable", "no_answer"):
             ok, _why = ksearch.should_inject(q, cfg)
             res = search(q, "inject-local", k_inject)
+            note(i, res, gate=True)
             hits = res.get("hits") or []
             flags = [any(relevant(str(h.get("ref") or ""), chunks.text(h.get("db"), h.get("chunk_id")), s)
                          for s in specs) for h in hits]
             gate_rows.append((i, kind, ok, hits, flags, res.get("terms") or [], res.get("mode") or "keyword"))
     out = {"modes": sorted(m for m in mode_seen if m), "recall": {
         "cases": rec["n"], "at5": round(rec["at5"] / rec["n"], 3) if rec["n"] else None,
-        "at10": round(rec["at10"] / rec["n"], 3) if rec["n"] else None, "missed_cases": rec["missed"]}}
+        "at10": round(rec["at10"] / rec["n"], 3) if rec["n"] else None, "missed_cases": rec["missed"]},
+        "cut_short": [{"case": i, "why": ", ".join(w)} for i, w in sorted(cut.items())]}
     n_ans = sum(1 for r in gate_rows if r[1] == "answerable")
     n_reach = sum(1 for r in gate_rows if r[1] == "answerable" and any(r[4]))
     n_no = sum(1 for r in gate_rows if r[1] == "no_answer")
@@ -195,8 +226,14 @@ def evaluate(search, cases: list[dict], chunks: _Chunks, cfg: dict) -> dict:
         fewest = min(r["no_answer_injected"] for r in ok)
         tied = [r["min_cos"] for r in ok if r["no_answer_injected"] == fewest]
         best = tied[(len(tied) - 1) // 2]
+    withheld = None
+    if gate_cut:
+        # The table is still reported; a threshold read off partial hits is not chosen.
+        withheld = (f"{len(gate_cut)} of the gate's searches came back partial "
+                    f"(cases {sorted(gate_cut)})")
+        best = None
     out["gate"] = {"answerable": n_ans, "reached": n_reach, "no_answer": n_no, "table": table,
-                   "chosen_min_cos": best}
+                   "chosen_min_cos": best, "withheld": withheld}
     return out
 
 
@@ -239,14 +276,24 @@ def main(argv=None) -> int:
             rc = r["recall"]
             print(f"  [{name}] modes {r['modes']}: recall@5 {rc['at5']}  recall@10 {rc['at10']} "
                   f"over {rc['cases']} (missed cases {rc['missed_cases']})")
+            cs = r["cut_short"]
+            if cs:
+                shown = "; ".join(f"{c['case']}: {c['why']}" for c in cs[:8]) + (" ..." if len(cs) > 8 else "")
+                print(f"  [{name}] WARNING: {len(cs)} case(s) had a search come back PARTIAL ({shown}) - "
+                      "they count as whatever the partial hits say, so this run measures the "
+                      "service's load as much as its ranking; re-run it when the service is idle")
         g = primary["gate"]
         print(f"  gate ({runs[0][0]}): {g['answerable']} answerable ({g['reached']} reached by the search) / "
               f"{g['no_answer']} no_answer cases")
         for row in g["table"] if hybrid_run else g["table"][:1]:
             print(f"    min_cos {row['min_cos']:.2f}: answerable kept {row['answerable_kept']} "
                   f"(of those reached {row['reached_kept']}), no_answer injected {row['no_answer_injected']}")
-        print(f"  chosen min_cos: {g['chosen_min_cos']}" if g["chosen_min_cos"] is not None
-              else "  NO threshold meets <= 10 % no_answer injected and >= 85 % of the reached cases kept")
+        if g["chosen_min_cos"] is not None:
+            print(f"  chosen min_cos: {g['chosen_min_cos']}")
+        elif g.get("withheld"):
+            print(f"  NO threshold chosen: {g['withheld']} - re-run it when the service is idle")
+        else:
+            print("  NO threshold meets <= 10 % no_answer injected and >= 85 % of the reached cases kept")
     return 0 if primary["gate"]["chosen_min_cos"] is not None else 1
 
 

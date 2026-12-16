@@ -837,8 +837,9 @@ the head of the chunk.
 * `should_inject`: skip when the prompt is a chat command, shorter than 15 chars, or
   has fewer than 3 content terms after stopwords and `inject.fillers` (`ok okay yes
   yeah yep no sure thanks thank please go ahead continue again try retry now do it`).
-* Hybrid: keep a hit when `cos >= inject.min_cos` (start 0.68 with the query
-  instruction; `eval` calibrates it) OR (`fts_rank <= 3` AND it contains a SPECIFIC
+* Hybrid: keep a hit when `cos >= inject.min_cos` (started at 0.68 with the query
+  instruction - still the code's default; `eval` calibrated 0.67 on the live store
+  2026-12-16, README-knowledge.md "Measured") OR (`fts_rank <= 3` AND it contains a SPECIFIC
   query term exactly, case-insensitive). Specific = contains a digit, `_`, `.` or `:`
   inside, an internal capital, or is all-caps with ≥ 4 chars.
 * Keyword mode: keep a hit that matches ≥ 2 distinct query terms AND ≥ 60 % of them,
@@ -1333,6 +1334,16 @@ from the live store at 66 % embedded:
   eval chose none;
 - the choice was the LOWEST qualifying threshold. That was 0.61, which injected 2 of
   22 no_answer cases where 0.64-0.70 injected 1 and kept the same answers.
+
+A search can come back PARTIAL - cut off by its deadline (through the service it runs
+under the production 1.5 s budget), hit by a store or embedder error (`skipped`), or
+never answered by the service (mode `unavailable`) - and then counts as whatever the
+partial hits say. `eval` names each such case with its reasons (`cut_short`, and a
+WARNING line), and when any of the gate's own searches was partial it chooses no
+threshold (`withheld`, exit 1). "empty query" is the question's own property and does
+not count. Found 2026-12-16: a run started the minute the embedding backfill finished
+scored recall@5 0.786 and reached 32 answers where the four runs after it scored 0.839
+and reached 34, and nothing in its report said so.
 
 ---------------------------------------------------------------------------------
 ## 13. Checkpoints (each pushed when green)

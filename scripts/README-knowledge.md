@@ -229,9 +229,35 @@ problem (what the agent does with one registry value on `.243`) now injects
 its answer (rank 6 -> 1).
 
 `eval.json` is not indexed (since 2026-12-16): it holds the eval's questions and
-expected refs, and it ranked first for its own queries. The hybrid numbers and
-the calibrated `inject.min_cos` from the live store are recorded here once the
-embedding backfill completes.
+expected refs, and it ranked first for its own queries.
+
+**The live store once the embedding backfill finished** (2026-12-16, every chunk
+embedded with bge-small-en-v1.5, searched through the running service):
+
+| eval set | cases (with an answer) | hybrid recall@5 / @10 | keyword-only recall@5 / @10 |
+|---|---|---|---|
+| public + private | 78 (56) | 0.839 / 0.893 | 0.732 / 0.821 |
+| public | 70 (48) | 0.833 / 0.896 | 0.750 / 0.833 |
+
+The five public misses are symptom-phrased questions whose answer is a
+`CLAUDE.md` section worded differently ("the monitor turns off after 20
+minutes" against "the monitor never sleeps").
+
+The injection gate, on the full set: of 43 answerable cases the search reached
+34 (a relevant hit among the 4 a local-model injection considers). Every
+`min_cos` from 0.64 to 0.70 keeps all 34 and injects into 2 of the 22
+no-answer cases; 0.71 loses the first reached answer. `eval` chose **0.67**,
+the middle of that plateau, and it is now `inject.min_cos` in `sources.json`
+(it was 0.68: the same outcome, one step nearer the edge). The public set alone
+chooses 0.71, because the answer that threshold loses is a private case's.
+
+Four runs of the full set agreed exactly. One more, started the minute the
+backfill finished, scored recall@5 0.786 and reached 32 answers. The likely
+cause is unproven, because that run recorded nothing about it: through the
+service every search runs under the production 1.5 s deadline, and a busy
+service returns partial hits. `eval` now names every partial search, and it
+chooses no threshold when any of the gate's searches was partial (DESIGN.md
+§12.9). **Calibrate on an idle service.**
 
 ## Tests
 

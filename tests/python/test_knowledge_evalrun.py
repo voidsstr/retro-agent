@@ -10,7 +10,12 @@ What must hold:
 - of the thresholds within both bounds the choice keeps the most reached
   answers, then injects the fewest no_answer cases, then takes the middle of
   the tied run - not simply the lowest, which on the live store injected a
-  second no_answer case and kept no extra answer.
+  second no_answer case and kept no extra answer;
+- a search that came back PARTIAL (its deadline, a store error, no answer from
+  the service) is named by case number, and a partial gate search withholds
+  the choice. On the live store (2026-12-16) a run started the minute the
+  embedding backfill finished scored recall@5 0.786 where the four runs after
+  it scored 0.839, and nothing in its report said so.
 """
 from __future__ import annotations
 
@@ -46,12 +51,15 @@ def hit(ref, cos, n):
             "text": "plain words only", "terms": []}
 
 
-def evaluate(tmp_path, ans, no):
+def evaluate(tmp_path, ans, no, partial=None, ident=0):
     """ans: per answerable case, the cosine of its relevant hit, ranked second
     behind an unrelated one at 0.90 (None: the search never reached it); no:
     per no_answer case, the cosine of its only hit. Every question has >= 3
     content terms, so should_inject passes and only gate_pass decides - on the
-    cosine, as no hit carries an FTS rank."""
+    cosine, as no hit carries an FTS rank. ident: identifier cases appended
+    after them (recall only, each found first); partial: case number (as the
+    report numbers them) -> fields merged into every search result of that
+    case."""
     cases, hits = [], {}
     for i, c in enumerate(ans):
         q = f"how does the relay number {i} work on the tower"
@@ -61,9 +69,16 @@ def evaluate(tmp_path, ans, no):
         q = f"who painted the famous ceiling number {i} in rome"
         cases.append({"q": q, "kind": "no_answer"})
         hits[q] = [hit(f"doc:n{i}", c, 2000 + i)]
+    for i in range(ident):
+        q = f"what does the switch named Relay{i}Mode change"
+        cases.append({"q": q, "kind": "identifier", "relevant": [{"ref": f"doc:id{i}"}]})
+        hits[q] = [hit(f"doc:id{i}", 0.85, 3000 + i)]
+    case_no = {c["q"]: n for n, c in enumerate(cases, 1)}
 
     def search(q, purpose, k):
-        return {"mode": "hybrid", "hits": hits[q][:k], "terms": q.split()}
+        res = {"mode": "hybrid", "hits": hits[q][:k], "terms": q.split()}
+        res.update((partial or {}).get(case_no[q], {}))
+        return res
 
     cfg = kconfig.load_config(tmp_path / "no-override.json")
     return evalrun.evaluate(search, cases, Chunks(), cfg)
@@ -130,3 +145,37 @@ def test_too_many_no_answer_cases_injected_chooses_nothing(tmp_path):
     g = evaluate(tmp_path, [0.80], [0.90, 0.90] + [0.40] * 8)["gate"]
     assert all(r["no_answer_injected"] == 0.2 for r in g["table"])
     assert g["chosen_min_cos"] is None
+
+
+# ---- partial searches (the service's 1.5 s deadline, a store error, no answer)
+
+def test_a_partial_gate_search_withholds_the_choice(tmp_path):
+    # Case 4, the first no_answer case, ran out of time: its hits are the same
+    # here, but a real one would be missing whatever the deadline cut off.
+    out = evaluate(tmp_path, ANS, NO, partial={4: {"skipped": "deadline"}})
+    assert out["cut_short"] == [{"case": 4, "why": "deadline"}]
+    g = out["gate"]
+    assert g["chosen_min_cos"] is None and "(cases [4])" in g["withheld"]
+    assert len(g["table"]) == len(evalrun.THRESHOLDS)       # the table is still reported
+
+
+def test_an_unanswered_search_is_named_once_and_still_counts_as_missed(tmp_path):
+    # Case 1 is answerable: its recall AND its gate search went unanswered,
+    # and the reason is listed once.
+    out = evaluate(tmp_path, ANS, NO, partial={1: {"mode": "unavailable", "hits": []}})
+    assert out["cut_short"] == [{"case": 1, "why": "no answer from the service"}]
+    assert 1 in out["recall"]["missed_cases"]
+    assert out["gate"]["chosen_min_cos"] is None
+
+
+def test_a_partial_recall_search_is_named_but_the_choice_stands(tmp_path):
+    # Case 14 is an identifier case (after 3 answerable + 10 no_answer): it
+    # has no gate search, so the threshold is still read off complete hits.
+    out = evaluate(tmp_path, ANS, NO, partial={14: {"skipped": "index:OperationalError, deadline"}}, ident=1)
+    assert out["cut_short"] == [{"case": 14, "why": "index:OperationalError, deadline"}]
+    assert out["gate"]["chosen_min_cos"] == 0.65 and out["gate"]["withheld"] is None
+
+
+def test_an_empty_query_is_the_question_not_a_partial_search(tmp_path):
+    out = evaluate(tmp_path, ANS, NO, partial={4: {"skipped": "empty query"}})
+    assert out["cut_short"] == [] and out["gate"]["chosen_min_cos"] == 0.65
