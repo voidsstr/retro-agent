@@ -589,6 +589,30 @@ sim_ref(sim_t *s, int vertex, unsigned key, const unsigned *src)
    s->src = src;
 }
 
+/* fxsetup.c fxd3_ensure, RETROGL_DOT3PAL=0 as 0.1.94 has it: 0.1.93's check
+ * through fxd3p_keep with no flat sharing - the key, the table's address AND
+ * the generation - then fxd3_download, then the generation stored */
+static void
+sim_ref_gen(sim_t *s, int vertex, unsigned key, const unsigned *src, unsigned long gen)
+{
+   static unsigned out[256];
+   if (fxd3p_keep(s->inhw, s->key, s->src, s->gen, key | FXD3P_KEY_VALID, src, gen, 0)) {
+      s->keeps++;
+      return;
+   }
+   if (vertex)
+      fxd3_build_palette_ratio(src, (key >> 16) & 255, (key >> 8) & 255, key & 255,
+                               (key & FXD3P_KEY_COHERENT) != 0, out);
+   else
+      fxd3_build_palette(src, (key >> 16) & 255, (key >> 8) & 255, key & 255, out);
+   s->builds++;
+   sim_send(s, out);
+   s->inhw = 1;
+   s->key = (key & (FXD3P_KEY_RGB | FXD3P_KEY_COHERENT)) | FXD3P_KEY_VALID;
+   s->src = src;
+   s->gen = gen;
+}
+
 /* the table the draw needs: 0.1.93's builder on the source as it is now */
 static int
 card_holds_ideal(const sim_t *s, int vertex, unsigned key, const unsigned *src)
@@ -616,9 +640,10 @@ TEST(a_run_of_draws_leaves_the_card_the_table_each_draw_needs)
 {
    static unsigned glb[256], tex[2][256], keys[6144];
    static fxd3p_cache_t c;
-   sim_t f, r;
+   sim_t f, r, g;
    int seq, step, vertex, i, inplace_events = 0;
-   unsigned long fast_wrong = 0, ref_wrong = 0, ref_wrong_without_inplace = 0;
+   unsigned long fast_wrong = 0, ref_wrong = 0, ref_wrong_without_inplace = 0, gen_wrong = 0;
+   unsigned long gsends = 0;
    unsigned long fsends = 0, rsends = 0, fbuilds = 0, rbuilds = 0, fsames = 0, draws = 0;
    int nk = normcube_keys(keys);
 
@@ -629,6 +654,7 @@ TEST(a_run_of_draws_leaves_the_card_the_table_each_draw_needs)
       memset(&c, 0, sizeof(c));
       sim_reset(&f);
       sim_reset(&r);
+      sim_reset(&g);
       doom3_palette(glb);
       for (i = 0; i < 256; i++) {
          tex[0][i] = rnd();
@@ -644,7 +670,10 @@ TEST(a_run_of_draws_leaves_the_card_the_table_each_draw_needs)
                key |= FXD3P_KEY_COHERENT;
             sim_fast(&f, FXD3P_FAST, vertex, key, src, gen, &c);
             sim_ref(&r, vertex, key, src);
+            sim_ref_gen(&g, vertex, key, src, gen);
             draws++;
+            if (!card_holds_ideal(&g, vertex, key, src))
+               gen_wrong++;
             if (!card_holds_ideal(&f, vertex, key, src))
                fast_wrong++;
             if (!card_holds_ideal(&r, vertex, key, src)) {
@@ -658,6 +687,7 @@ TEST(a_run_of_draws_leaves_the_card_the_table_each_draw_needs)
             gen++;
             sim_table_out(&f);
             sim_table_out(&r);
+            sim_table_out(&g);
          }
          else if (e < 90 && (seq & 1)) {   /* a texture's palette changed in place */
             unsigned *t = tex[rnd() & 1];
@@ -670,6 +700,7 @@ TEST(a_run_of_draws_leaves_the_card_the_table_each_draw_needs)
          else if (e < 95) {   /* the real table back */
             sim_table_out(&f);
             sim_table_out(&r);
+            sim_table_out(&g);
          }
          else {   /* a texture deleted */
             gen++;
@@ -677,6 +708,7 @@ TEST(a_run_of_draws_leaves_the_card_the_table_each_draw_needs)
       }
       fsends += f.sends; rsends += r.sends; fbuilds += f.builds; rbuilds += r.builds;
       fsames += f.sames;
+      gsends += g.sends;
       if (!(seq & 1))
          CHECK(f.sends <= r.sends, "fast never sends more than 0.1.93 (no in-place changes)");
    }
@@ -684,7 +716,10 @@ TEST(a_run_of_draws_leaves_the_card_the_table_each_draw_needs)
           "0.1.93 %lu; 0.1.93 held a stale table at %lu draw(s), after %d in-place change(s))\n",
           draws, fsends, rsends, fbuilds, fsames, rbuilds, ref_wrong, inplace_events);
    CHECK_EQ_U(fast_wrong, 0);                /* fast: always the table the draw needs */
+   CHECK_EQ_U(gen_wrong, 0);                 /* =0 as 0.1.94 has it: likewise */
    CHECK_EQ_U(ref_wrong_without_inplace, 0); /* the model is 0.1.93, right until a change in place */
+   CHECK(ref_wrong > 0, "the run reaches 0.1.93's stale table (else it proves nothing)");
+   printf("    (=0 with the generation: %lu sends, never a stale table)\n", gsends);
    CHECK(fsends < rsends, "fast saves downloads (the flat runs share one)");
 }
 
@@ -748,6 +783,52 @@ TEST(an_in_place_palette_change_reaches_the_dot3_palette)
    CHECK_EQ_U(r.sends, 1);
 }
 
+/* [the 0.1.93 audit] RETROGL_DOT3PAL=0 keeps 0.1.93's builders and download
+ * policy, but not its stale table: a texture's own palette rewritten in place
+ * (glColorTable on the bound map: same address, same light texel) and a
+ * freed texture's tfxTexInfo handed to the next paletted texture at the same
+ * address both move the generation, which the reference mode now compares */
+TEST(the_reference_mode_compares_the_generation_too)
+{
+   static unsigned tex[256], keys[6144];
+   sim_t r, g;
+   unsigned key;
+   int i;
+   normcube_keys(keys);
+   key = keys[2222] | FXD3P_KEY_COHERENT;
+   sim_reset(&r);
+   sim_reset(&g);
+   doom3_palette(tex);
+   sim_ref(&r, 1, key, tex);
+   sim_ref_gen(&g, 1, key, tex, 1);
+   sim_ref_gen(&g, 1, key, tex, 1);              /* nothing changed: kept */
+   CHECK_EQ_U(g.keeps, 1);
+   CHECK_EQ_U(g.sends, 1);
+   for (i = 0; i < 256; i++)                     /* in place: new normals, same address */
+      tex[i] = (tex[i] & 0xff00ffffu) | ((255u - ((tex[i] >> 16) & 255)) << 16);
+   sim_ref(&r, 1, key, tex);
+   sim_ref_gen(&g, 1, key, tex, 2);
+   CHECK(card_holds_ideal(&g, 1, key, tex), "=0 with the generation: the new entries' table");
+   CHECK(!card_holds_ideal(&r, 1, key, tex), "0.1.93's check: the old entries' table (the bug)");
+   CHECK_EQ_U(g.sends, 2);
+   CHECK_EQ_U(r.sends, 1);
+   /* freed and handed back at the same address with other entries: the
+    * deletion moved the generation */
+   for (i = 0; i < 256; i++)
+      tex[i] = (tex[i] & 0xffff0000u) | ((tex[i] & 0xffu) << 8) | ((tex[i] >> 8) & 0xffu);
+   sim_ref(&r, 1, key, tex);
+   sim_ref_gen(&g, 1, key, tex, 3);
+   CHECK(card_holds_ideal(&g, 1, key, tex), "a reused address: rebuilt");
+   CHECK(!card_holds_ideal(&r, 1, key, tex), "0.1.93: kept by address and key");
+   /* the draw mode's palette the same */
+   sim_reset(&g);
+   sim_ref_gen(&g, 0, keys[77], tex, 3);
+   tex[5] ^= 0x00400000u;
+   sim_ref_gen(&g, 0, keys[77], tex, 4);
+   CHECK_EQ_U(g.sends, 2);
+   CHECK(card_holds_ideal(&g, 0, keys[77], tex), "draw mode: the new entries");
+}
+
 /* a rebuild the table already holds - the generation moved (a texture was
  * deleted) but nothing the palette reads changed - is built and not sent */
 TEST(a_rebuild_equal_to_the_table_is_not_sent)
@@ -804,6 +885,286 @@ TEST(nodl_sends_only_into_an_empty_table)
    CHECK(card_holds_ideal(&s, 1, keys[5] | FXD3P_KEY_COHERENT, glb), "into an empty table: right");
 }
 
+/* ---- the per-vertex term (RETROGL_DOT3=vertex) and its scratch ---------- */
+
+#define KIND_NORM  1   /* fxsetup.c FXCM_KIND_NORM */
+#define KIND_CONST 2   /* fxsetup.c FXCM_KIND_CONST */
+
+/* 0.1.93's per-vertex loop (fxsetup.c fxd3PaletteForDraw, fork 26d6ee5), the
+ * two kinds that have no cube lookup, verbatim but for the declarations */
+static void
+ref_vertex_loop(const float *t, unsigned count, int stride, unsigned size, int kind,
+                float konst, float (*col)[4])
+{
+   unsigned i;
+   for (i = 0; i < count; i++, t += stride) {
+      float v[3], a;
+      v[0] = t[0];
+      v[1] = size > 1 ? t[1] : 0.0f;
+      v[2] = size > 2 ? t[2] : 0.0f;
+      if (kind == KIND_NORM) {
+         float l2 = v[0] * v[0] + v[1] * v[1] + v[2] * v[2];
+         a = (v[2] > 0.0f && l2 > 1e-12f) ? v[2] / (float) sqrt((double) l2) : 0.0f;
+      }
+      else
+         a = konst;
+      col[i][0] = col[i][1] = col[i][2] = 1.0f;
+      col[i][3] = a;
+   }
+}
+
+static float
+rnd_component(void)
+{
+   switch (rnd() % 8) {
+   case 0: return 0.0f;
+   case 1: return -0.0f;
+   case 2: return (float) ((int) (rnd() % 2001) - 1000) * 1e-7f;   /* near the 1e-12 floor */
+   case 3: return (float) ((int) (rnd() % 2001) - 1000) * 1000.0f;  /* long vectors */
+   default: return (float) ((int) (rnd() % 20001) - 10000) / 7919.0f;
+   }
+}
+
+/* fxd3p_vertex_terms gives 0.1.93's alpha for every vertex, bit for bit, and
+ * writes nothing else (R, G, B hold 1.0 from fxd3p_col_grow - the scratch test
+ * below - where 0.1.93 rewrote them at every vertex; here they hold a
+ * sentinel, which must survive) - every size 1..4, strides 0 (a constant
+ * vector) to 7, both kinds without a cube lookup */
+TEST(the_vertex_terms_are_0_1_93s_bit_for_bit)
+{
+   static float t[400 * 8], got[400][4], want[400][4];
+   unsigned long bad = 0, rgb_touched = 0, cases = 0, nonzero = 0, past = 0;
+   int it;
+   for (it = 0; it < 4000; it++) {
+      unsigned size = 1 + rnd() % 4, count = 1 + rnd() % 400, i;
+      int stride = (it % 9 == 0) ? 0 : (int) (size + rnd() % (8 - size));
+      int kind = (it % 5 == 0) ? KIND_CONST : KIND_NORM;
+      float konst = (float) (rnd() % 256) / 255.0f;
+      for (i = 0; i < 400 * 8; i++)
+         t[i] = rnd_component();
+      for (i = 0; i < 400; i++) {
+         got[i][0] = got[i][1] = got[i][2] = 7.0f;   /* a sentinel: never written */
+         got[i][3] = -9.0f;
+         want[i][0] = want[i][1] = want[i][2] = want[i][3] = -9.0f;
+      }
+      ref_vertex_loop(t, count, stride, size, kind, konst, want);
+      fxd3p_vertex_terms(t, count, stride, (int) size, kind == KIND_NORM, konst, got);
+      for (i = 0; i < 400; i++) {
+         if (memcmp(&got[i][3], &want[i][3], sizeof(float)) != 0)
+            bad++;                                   /* past count both keep -9 */
+         if (got[i][0] != 7.0f || got[i][1] != 7.0f || got[i][2] != 7.0f)
+            rgb_touched++;
+         if (i < count && want[i][0] != 1.0f)
+            bad++;                                   /* (the reference wrote white) */
+         if (i >= count && got[i][3] != -9.0f)
+            past++;
+         if (i < count && got[i][3] > 0.0f)
+            nonzero++;
+      }
+      cases++;
+   }
+   printf("    (%lu draws, %lu non-zero terms compared)\n", cases, nonzero);
+   CHECK_EQ_U(bad, 0);
+   CHECK_EQ_U(rgb_touched, 0);
+   CHECK_EQ_U(past, 0);
+   CHECK(nonzero > 100000, "the lit case was exercised");
+   /* an empty draw writes nothing - and reads nothing, even as a constant
+    * vector (a NULL array here) */
+   got[0][3] = 5.0f;
+   fxd3p_vertex_terms(t, 0, 3, 3, 1, 0.5f, got);
+   fxd3p_vertex_terms(NULL, 0, 0, 3, 1, 0.5f, got);
+   CHECK(got[0][3] == 5.0f, "count 0");
+}
+
+/* DOOM 3's case, end to end: unit vectors of every direction (the light
+ * vectors are normalised per vertex upstream) - the term is max(0, z) */
+TEST(the_norm_term_is_the_lights_z_on_doom3s_vectors)
+{
+   static float t[512 * 3], col[512][4], want[512][4];
+   unsigned i;
+   unsigned long bad = 0;
+   for (i = 0; i < 512; i++) {
+      double a = i * 0.7853, b = (i * 37 % 512) / 512.0 * 3.14159;
+      t[i * 3 + 0] = (float) (sin(b) * cos(a));
+      t[i * 3 + 1] = (float) (sin(b) * sin(a));
+      t[i * 3 + 2] = (float) cos(b);
+   }
+   ref_vertex_loop(t, 512, 3, 3, KIND_NORM, 0.0f, want);
+   for (i = 0; i < 512; i++)
+      col[i][0] = col[i][1] = col[i][2] = 1.0f;
+   fxd3p_vertex_terms(t, 512, 3, 3, 1, 0.0f, col);
+   for (i = 0; i < 512; i++) {
+      double z = t[i * 3 + 2] > 0 ? t[i * 3 + 2] : 0.0;
+      if (memcmp(col[i], want[i], sizeof(col[i])) || fabs(col[i][3] - z) > 1e-5)
+         bad++;
+   }
+   CHECK_EQ_U(bad, 0);
+}
+
+/* a constant light vector (stride 0): one term, the one every vertex of an
+ * array of copies gets */
+TEST(a_constant_light_vector_has_its_term_once)
+{
+   static float copies[700 * 3], col[700][4], ccol[700][4];
+   float cur[4] = { 0.3f, -0.4f, 0.5f, 1.0f };
+   unsigned i;
+   unsigned long bad = 0;
+   for (i = 0; i < 700; i++) {
+      memcpy(copies + i * 3, cur, 3 * sizeof(float));
+      col[i][0] = col[i][1] = col[i][2] = 1.0f;
+      ccol[i][0] = ccol[i][1] = ccol[i][2] = 1.0f;
+   }
+   fxd3p_vertex_terms(cur, 700, 0, 4, 1, 0.0f, col);
+   fxd3p_vertex_terms(copies, 700, 3, 3, 1, 0.0f, ccol);
+   for (i = 0; i < 700; i++)
+      if (memcmp(col[i], ccol[i], sizeof(col[i])))
+         bad++;
+   CHECK_EQ_U(bad, 0);
+   CHECK(fabs(col[699][3] - 0.5 / sqrt(0.5)) < 1e-6, "z / |v|");
+   /* behind the surface: 0 */
+   cur[2] = -0.5f;
+   fxd3p_vertex_terms(cur, 700, 0, 3, 1, 0.0f, col);
+   CHECK(col[0][3] == 0.0f && col[699][3] == 0.0f, "z < 0");
+}
+
+/* the allocator the scratch tests hand fxd3p_col_grow: blocks from a static
+ * pool, never reused within a sequence (so a freed block stays readable and a
+ * dangling pointer stays visible), failing on demand, counting double frees */
+static float t_pool[6][3600][4];
+static int t_pool_live[6], t_pool_next, alloc_fail, alloc_calls, double_frees;
+static void
+t_pool_reset(void)
+{
+   memset(t_pool_live, 0, sizeof(t_pool_live));
+   t_pool_next = alloc_fail = alloc_calls = double_frees = 0;
+}
+static void *
+t_alloc(size_t n)
+{
+   alloc_calls++;
+   if (alloc_fail || t_pool_next >= 6 || n > sizeof(t_pool[0]))
+      return NULL;
+   t_pool_live[t_pool_next] = 1;
+   return t_pool[t_pool_next++];
+}
+static void
+t_free(void *p)
+{
+   int i;
+   for (i = 0; i < t_pool_next; i++)
+      if ((void *) t_pool[i] == p) {
+         if (!t_pool_live[i])
+            double_frees++;
+         t_pool_live[i] = 0;
+         return;
+      }
+   double_frees++;   /* never allocated here */
+}
+static int
+t_live(const void *p)
+{
+   int i;
+   for (i = 0; p && i < t_pool_next; i++)
+      if ((const void *) t_pool[i] == p)
+         return t_pool_live[i];
+   return 0;
+}
+/* 0.1.93's grow (fxsetup.c fxd3PaletteForDraw, fork 26d6ee5) with Mesa 6.2's
+ * _mesa_realloc (main/imports.c: it frees the old block whatever the
+ * allocation's answer) */
+static void *
+t_mesa_realloc(void *old, size_t oldsize, size_t newsize)
+{
+   void *n = t_alloc(newsize);
+   size_t c = oldsize < newsize ? oldsize : newsize;
+   if (n && c)
+      memcpy(n, old, c);
+   if (old)
+      t_free(old);
+   return n;
+}
+static void *
+old_grow(void *data, unsigned *size, unsigned count)
+{
+   if (count > *size) {
+      unsigned want = count + 256;
+      void *q = t_mesa_realloc(data, *size * 4 * sizeof(float), want * 4 * sizeof(float));
+      if (q) {
+         data = q;
+         *size = want;
+      }
+   }
+   return data;
+}
+
+/* [the 0.1.93 audit] the scratch grows into a NEW block before the old one is
+ * freed: a failed allocation keeps a live block the next smaller draw can use.
+ * 0.1.93's realloc freed the old block on the failure and kept the pointer and
+ * the size - the next draw that fit wrote through freed memory and handed it
+ * to the vertex emit, and a later grow freed it twice. The audit's sequence: a
+ * 1800-vertex draw, a 2900-vertex draw whose allocation fails, a 1500-vertex
+ * draw, a 3300-vertex draw. */
+TEST(the_scratch_never_keeps_a_freed_block)
+{
+   void *data = NULL, *first, *odata = NULL;
+   unsigned size = 0, osize = 0, i;
+   unsigned long not_one = 0;
+
+   t_pool_reset();
+   data = fxd3p_col_grow(data, &size, 1800, 256, t_alloc, t_free);
+   CHECK(t_live(data) && size == 2056, "the first block: count + 256");
+   for (i = 0; i < size * 4; i++)
+      if (((const float *) data)[i] != 1.0f)
+         not_one++;
+   CHECK_EQ_U(not_one, 0);                       /* white RGB (and A) from the start */
+   first = data;
+   CHECK(fxd3p_col_grow(data, &size, 2056, 256, t_alloc, t_free) == first && alloc_calls == 1,
+         "a draw that fits allocates nothing");
+   alloc_fail = 1;                               /* the 2900-vertex draw's allocation fails */
+   data = fxd3p_col_grow(data, &size, 2900, 256, t_alloc, t_free);
+   CHECK(data == first && t_live(data) && size == 2056,
+         "the failure keeps the old block, live, and its size");
+   CHECK(2900 > size, "so that draw skips its per-vertex term");
+   alloc_fail = 0;
+   data = fxd3p_col_grow(data, &size, 1500, 256, t_alloc, t_free);
+   CHECK(data == first && t_live(data), "the next smaller draw: the same live block");
+   data = fxd3p_col_grow(data, &size, 3300, 256, t_alloc, t_free);
+   CHECK(data != first && t_live(data) && !t_live(first) && size == 3556,
+         "a later grow: a new block, the old one freed");
+   CHECK_EQ_I(double_frees, 0);
+   not_one = 0;
+   for (i = 0; i < size * 4; i++)
+      if (((const float *) data)[i] != 1.0f)
+         not_one++;
+   CHECK_EQ_U(not_one, 0);
+   /* a size no 32-bit allocation can hold is refused without asking */
+   alloc_calls = 0;
+   CHECK(fxd3p_col_grow(data, &size, 0x0FFFFF80u, 256, t_alloc, t_free) == data
+         && alloc_calls == 0 && size == 3556, "count + slack past 2^28 entries: refused");
+   /* the first use: nothing yet, an empty draw still gets a block */
+   {
+      void *z = NULL;
+      unsigned zs = 0;
+      z = fxd3p_col_grow(z, &zs, 0, 256, t_alloc, t_free);
+      CHECK(t_live(z) && zs == 256, "count 0 from nothing");
+   }
+
+   /* the same sequence through 0.1.93's grow */
+   t_pool_reset();
+   odata = old_grow(odata, &osize, 1800);
+   first = odata;
+   alloc_fail = 1;
+   odata = old_grow(odata, &osize, 2900);
+   CHECK(odata == first && !t_live(odata) && osize == 2056,
+         "0.1.93: the pointer and size kept, the block FREED");
+   CHECK(1500 <= osize && !t_live(odata),
+         "0.1.93: the 1500-vertex draw passes its guard and writes freed memory");
+   alloc_fail = 0;
+   odata = old_grow(odata, &osize, 3300);
+   CHECK_EQ_I(double_frees, 1);                  /* 0.1.93: the later grow frees it again */
+   t_pool_reset();
+}
+
 MUNIT_MAIN("ICD 0.1.94 DOT3 palette made cheap (fxd3pal.h)", {
    RUN(header_under_test);
    RUN(the_switch_reads_its_words_and_defaults_to_fast);
@@ -820,6 +1181,11 @@ MUNIT_MAIN("ICD 0.1.94 DOT3 palette made cheap (fxd3pal.h)", {
    RUN(a_run_of_draws_leaves_the_card_the_table_each_draw_needs);
    RUN(a_run_of_flat_draws_shares_one_download);
    RUN(an_in_place_palette_change_reaches_the_dot3_palette);
+   RUN(the_reference_mode_compares_the_generation_too);
    RUN(a_rebuild_equal_to_the_table_is_not_sent);
    RUN(nodl_sends_only_into_an_empty_table);
+   RUN(the_vertex_terms_are_0_1_93s_bit_for_bit);
+   RUN(the_norm_term_is_the_lights_z_on_doom3s_vectors);
+   RUN(a_constant_light_vector_has_its_term_once);
+   RUN(the_scratch_never_keeps_a_freed_block);
 })

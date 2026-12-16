@@ -458,7 +458,12 @@ fxcm_texel(float s, float t, int w, int h, int *x, int *y)
  * texture-coordinate array (stride in floats, 3 components read; a 2-
  * component array has r = 0), each normalised first so a long vector does
  * not outweigh a short one: out = their SUM. Returns how many were used
- * (0 when nothing usable was found). */
+ * (0 when nothing usable was found).
+ * [0.1.94] stride 0 is Mesa's constant vector - a unit whose texcoord array
+ * is disabled reads the current texcoord (glMultiTexCoord) through a stride-0
+ * array - i.e. ONE light vector for every vertex: one sample, out = it
+ * normalised. 0.1.93 refused stride 0 as "no light", so such a draw kept the
+ * previous draw's palette and got no per-vertex term (the 0.1.93 audit). */
 #define FXD3_SAMPLES 32
 static __inline int
 fxd3_mean_dir(const float *data, int count, int stride, int size, float out[3])
@@ -466,8 +471,10 @@ fxd3_mean_dir(const float *data, int count, int stride, int size, float out[3])
    float sx = 0, sy = 0, sz = 0;
    int i, step, n = 0;
 
-   if (!data || count <= 0 || stride <= 0)
+   if (!data || count <= 0 || stride < 0)
       return 0;
+   if (stride == 0)
+      count = 1;
    step = count > FXD3_SAMPLES ? count / FXD3_SAMPLES : 1;
    for (i = 0; i < count; i += step) {
       const float *v = data + i * stride;

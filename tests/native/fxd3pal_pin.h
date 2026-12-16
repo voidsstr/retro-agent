@@ -34,8 +34,12 @@
  *       The card samples the same table 0.1.93 sent, entry for entry; a
  *       per-texture palette changed in place now reaches the DOT3 palette
  *       (0.1.93 kept the old one while the key matched).
- *     "0" / "off" / "ref" = 0.1.93's code exactly (its builders, a download
- *       whenever the light texel changes) - for an A/B in one boot.
+ *     "0" / "off" / "ref" = 0.1.93's builders and its download policy (a
+ *       download whenever the light texel changes, the flat palette too) -
+ *       for an A/B in one boot. Only the stale-table fix is shared with
+ *       "fast": a source table changed in place or freed since the table's
+ *       palette was built is never taken for it (the generation is compared
+ *       in both; 0.1.93 compared the table's address and the key alone).
  *     "nodl" = MEASUREMENT ONLY: as "fast", but a palette is sent only when
  *       none is in the table, so every later draw keeps a stale one and the
  *       bump shading is WRONG. "fast" against "nodl" in one boot is what the
@@ -44,8 +48,21 @@
  *   value is unset; any other value means the default and C:\retrogl.log says
  *   so. Read once with the other switches (fxsetup.c fxDoom3ReadSwitches).
  *
- * The per-vertex term needs nothing here: -ffast-math already compiles its
- * v[2] / sqrt(|v|^2) to rsqrtss and one Newton step (0.1.93's object code).
+ * The rest of a DOT3 draw's CPU work, in every RETROGL_DOT3PAL mode (exact,
+ * so no switch: the same values reach the card):
+ *   - the per-vertex term (RETROGL_DOT3=vertex, fxd3p_vertex_terms): 0.1.93's
+ *     expression unchanged (-ffast-math compiles its v[2] / sqrt(|v|^2) to
+ *     rsqrtss and one Newton step), but the loop no longer re-tests the array
+ *     size and the cube kind at every vertex, no longer spills the vector to
+ *     the stack (its address went to the cube sampler on the third kind), and
+ *     writes the alpha alone - the scratch holds 1.0 in R, G and B from its
+ *     allocation (fxd3p_col_grow) - where 0.1.93 wrote four floats a vertex:
+ *     about 45 instructions a vertex down to about 20 (mingw gcc 13 -O2);
+ *   - a constant light vector (a stride-0 array: fxdoom3.h fxd3_mean_dir) has
+ *     its term computed once for the draw;
+ *   - the scratch grows into a new block before the old one is freed: a
+ *     failed allocation keeps the old block (0.1.93's _mesa_realloc freed it
+ *     and kept the pointer - the 0.1.93 audit).
  */
 #ifndef FXD3PAL_H
 #define FXD3PAL_H
@@ -301,6 +318,90 @@ fxd3p_prepare(int mode, int vertex_mode, unsigned int key,
    if (inhw && (mode == FXD3P_NODL || fxd3p_same6666(out, hw)))
       return FXD3P_SAME;
    return FXD3P_SEND;
+}
+
+/* ---- the rest of a DOT3 draw: the per-vertex term and its scratch ------- */
+
+/* RETROGL_DOT3=vertex's per-vertex term on DOOM 3's normalisation cube
+ * (fxsetup.c FXCM_KIND_NORM: 128 + 127 x normalize(dir) per texel) at light
+ * vector (x, y, z): the flat normal's DOT3 with it, max(0, z / |v|) - 0.1.93's
+ * expression as it was. */
+static __inline float
+fxd3p_norm_term(float x, float y, float z)
+{
+   float l2 = x * x + y * y + z * z;
+   if (__builtin_expect(z > 0.0f && l2 > 1e-12f, 1))
+      return z / (float) sqrt((double) l2);
+   return 0.0f;
+}
+
+/* A draw's per-vertex terms into the ALPHA of col (four floats a vertex; R, G
+ * and B are not touched - fxd3p_col_grow fills them with 1.0 once): on DOOM
+ * 3's normalisation cube (norm) the term of each of count light vectors, a
+ * stride-float array of size components (fewer than three: no z, so every
+ * term is 0 - 0.1.93 read the missing components as 0), else konst for every
+ * vertex (a cube of one colour on every face: its one texel's term). stride 0
+ * (Mesa's constant vector): one vector, its term computed once. Bit for bit
+ * 0.1.93's per-vertex loop, which re-tested the array size and the cube kind
+ * at every vertex and rewrote R, G and B as well. */
+static __inline void
+fxd3p_vertex_terms(const float *t, unsigned int count, int stride, int size,
+                   int norm, float konst, float (*col)[4])
+{
+   unsigned int i;
+
+   if (!count)
+      return;
+   if (norm) {
+      if (size < 3)
+         konst = 0.0f;
+      else if (stride == 0)
+         konst = fxd3p_norm_term(t[0], t[1], t[2]);
+      else {
+         for (i = 0; i < count; i++, t += stride)
+            col[i][3] = fxd3p_norm_term(t[0], t[1], t[2]);
+         return;
+      }
+   }
+   for (i = 0; i < count; i++)
+      col[i][3] = konst;
+}
+
+/* The per-vertex colour scratch (fxsetup.c fxd3_col_data: *size entries of
+ * four floats) made to hold count vertices. Too small (or none yet): a NEW
+ * block of count + slack entries, every component 1.0 (white RGB - the pass
+ * writes alpha only, and fxd3p_vertex_terms writes nothing else), and the old
+ * block freed only once the new one is there. A failed allocation leaves the
+ * old block and *size as they were, so the draw skips its per-vertex term
+ * (count > *size) and the next draw that fits still has a live block. 0.1.93
+ * grew it with _mesa_realloc, which frees the old block even when the
+ * allocation fails, and kept the pointer and the size: the next smaller draw
+ * wrote through freed memory and handed it to the vertex emit, and a later
+ * larger one freed it again (the 0.1.93 audit). The old contents are dead
+ * (every draw rewrites what it reads), so nothing is copied. Returns the block
+ * to use (data when it already fits or the allocation failed). */
+static __inline void *
+fxd3p_col_grow(void *data, unsigned int *size, unsigned int count, unsigned int slack,
+               void *(*alloc)(size_t), void (*release)(void *))
+{
+   float (*q)[4];
+   unsigned int want, i;
+
+   if (data && count <= *size)
+      return data;
+   /* count + slack entries of 16 bytes stay below 4 GB (size_t on the box) */
+   if (slack > 0x0FFFFFFFu || count > 0x0FFFFFFFu - slack)
+      return data;
+   want = count + slack;
+   q = (float (*)[4]) alloc((size_t) want * sizeof(*q));
+   if (!q)
+      return data;
+   for (i = 0; i < want; i++)
+      q[i][0] = q[i][1] = q[i][2] = q[i][3] = 1.0f;
+   if (data)
+      release(data);
+   *size = want;
+   return q;
 }
 
 #endif /* FXD3PAL_H */

@@ -113,16 +113,21 @@ def test_the_switch_is_read_once_with_the_others():
 
 
 def test_ensure_composes_prepare_as_the_native_simulation_does():
-    """fxsetup.c fxd3_ensure: RETROGL_DOT3PAL=0 is 0.1.93's check and download;
-    otherwise fxd3p_prepare decides, a SEND is downloaded and becomes the
-    shadow (d3palHw) the next comparison trusts, and after SEND or SAME the
-    table's key/source/generation are what the draw needed - exactly the
-    statements test_icd_d3palspeed.c's sim_fast mirrors."""
+    """fxsetup.c fxd3_ensure: RETROGL_DOT3PAL=0 is 0.1.93's check - through
+    fxd3p_keep with no flat sharing, so the generation is compared too - and
+    0.1.93's download, then the generation stored (test_icd_d3palspeed.c's
+    sim_ref_gen); otherwise fxd3p_prepare decides, a SEND is downloaded and
+    becomes the shadow (d3palHw) the next comparison trusts, and after SEND or
+    SAME the table's key/source/generation are what the draw needed - exactly
+    the statements sim_fast mirrors."""
     ens = _strip_comments(_func_body(_read("fxsetup.c"), "fxd3_ensure"))
     ref = ens[ens.index("if (fxd3p_mode_cur == FXD3P_REF)"):ens.index("fxd3p_prepare(")]
-    assert "fxMesa->d3palInHw && fxMesa->d3palSrc == src" in ref
-    assert "fxMesa->d3palKey == (key | FXD3_KEY_VALID)" in ref
-    assert "fxd3_download(fxMesa, tmu, src, key);" in ref
+    assert re.search(r"fxd3p_keep\(fxMesa->d3palInHw, fxMesa->d3palKey, fxMesa->d3palSrc,\s*"
+                     r"fxMesa->d3palGen, key \| FXD3_KEY_VALID, src, fxd3p_gen, 0\)", ref), \
+        "the reference mode's check: 0.1.93's key and address, and the generation"
+    dl = ref.index("fxd3_download(fxMesa, tmu, src, key);")
+    assert ref.index("fxMesa->d3palGen = fxd3p_gen;", dl) > dl, \
+        "the generation the table's palette was built at, stored after the download"
     fast = ens[ens.index("fxd3p_prepare("):]
     assert re.search(r"fxd3p_prepare\(fxd3p_mode_cur, vertex, key, \(const unsigned int \*\) src, "
                      r"fxd3p_gen,\s*fxMesa->d3palInHw, fxMesa->d3palKey, fxMesa->d3palSrc,\s*"
@@ -219,6 +224,82 @@ def test_a_flat_draw_is_counted_and_keyed_without_its_texel():
     assert "fxd3p_flats++;" in draw[co:co + 200]
     hdr = _strip_comments(_func_body(_read("fxd3pal.h"), "fxd3p_prepare"))
     assert hdr.index("key = fxd3p_canon(key, vertex_mode);") < hdr.index("fxd3p_keep(")
+    # [the 0.1.93 audit] a flat palette the table already held is counted as
+    # such: those are the downloads 0.1.93 made per light texel
+    ens = _strip_comments(_func_body(_read("fxsetup.c"), "fxd3_ensure"))
+    keep = ens[ens.index("if (r == FXD3P_KEEP)"):]
+    keep = keep[:keep.index("return;")]
+    assert re.search(r"if \(fxd3p_flat\(key, vertex\)\)\s*fxd3p_flatkept\+\+;", keep)
+
+
+def test_no_serial_is_kept_that_nothing_reads():
+    """[the 0.1.93 audit] d3palSerial was bumped on a global palette change
+    and never compared - a 'generation' that did not exist. The generation
+    that does (fxd3p_gen, compared through d3palGen in every mode) replaces
+    it, and the dead field is gone from the code."""
+    for name in ("fxdrv.h", "fxddtex.c", "fxsetup.c", "fxapi.c", "fxdd.c"):
+        assert "d3palSerial" not in _strip_comments(_read(name)), name
+    assert re.search(r"unsigned long d3palGen;", _read("fxdrv.h"))
+
+
+def test_a_stride_0_light_vector_reaches_the_mean_direction():
+    """[the 0.1.93 audit] Mesa hands a unit whose texcoord array is disabled to
+    the pipeline as a stride-0 vector; fxd3PaletteForDraw passes the stride in
+    floats straight to fxd3_mean_dir, which now reads it as one constant light
+    (fxdoom3.h; tests/native/test_icd_doom3.c a_constant_light_vector_is_...),
+    and such draws are counted."""
+    draw = _strip_comments(_func_body(_read("fxsetup.c"), "fxd3PaletteForDraw"))
+    assert "stride = tc ? (int) (tc->stride / sizeof(GLfloat)) : 0;" in draw
+    assert re.search(r"fxd3_mean_dir\(\(const float \*\) tc->data, \(int\) VB->Count, stride,",
+                     draw)
+    hdr = _strip_comments(_func_body(_read("fxdoom3.h"), "fxd3_mean_dir"))
+    assert "stride < 0)" in hdr and "stride <= 0" not in hdr
+    assert re.search(r"if \(stride == 0\)\s*count = 1;", hdr)
+    d = draw.index("fxd3_draws++;")
+    assert re.search(r"if \(stride == 0\)\s*fxd3p_constL\+\+;", draw[d:d + 200])
+
+
+def test_the_scratch_grows_without_a_realloc():
+    """[the 0.1.93 audit] _mesa_realloc frees the old block even when the
+    allocation fails, and 0.1.93 kept the pointer: the next smaller DOT3 draw
+    wrote through freed memory. fxd3PaletteForDraw grows the scratch through
+    fxd3pal.h fxd3p_col_grow (new block first, old freed on success - the
+    native test drives it with a failing allocator)."""
+    draw = _strip_comments(_func_body(_read("fxsetup.c"), "fxd3PaletteForDraw"))
+    assert "_mesa_realloc" not in draw
+    assert re.search(r"fxd3_col_data = \(GLfloat \(\*\)\[4\]\) fxd3p_col_grow\(fxd3_col_data, "
+                     r"&fxd3_col_size, count,\s*256, _mesa_malloc, _mesa_free\);", draw)
+    grow = draw.index("fxd3p_col_grow(")
+    assert draw.index("if (fxd3_col_data && count <= fxd3_col_size)", grow) > grow
+    hdr = _strip_comments(_func_body(_read("fxd3pal.h"), "fxd3p_col_grow"))
+    assert hdr.index("alloc(") < hdr.index("release(data);"), "the new block before the old goes"
+    assert re.search(r"if \(!q\)\s*return data;", hdr)
+
+
+def test_the_per_vertex_loop_writes_the_alpha_alone():
+    """fxd3PaletteForDraw's per-vertex term: NORM and CONST cubes through
+    fxd3pal.h fxd3p_vertex_terms (bit for bit 0.1.93's values: the native
+    test), the per-vertex cube lookup (any other cube) in place - and nothing
+    but the alpha written per vertex: R, G and B are 1.0 from the scratch's
+    allocation, and only fxd3PaletteForDraw writes the scratch."""
+    setup = _read("fxsetup.c")
+    draw = _strip_comments(_func_body(setup, "fxd3PaletteForDraw"))
+    assert re.search(r"fxd3p_vertex_terms\(t, count, stride, \(int\) tc->size, "
+                     r"kind == FXCM_KIND_NORM,\s*fxd3_vertex_alpha\(rgb\[0\], rgb\[1\], rgb\[2\]\), "
+                     r"fxd3_col_data\);", draw)
+    for i in (0, 1, 2):
+        assert f"fxd3_col_data[i][{i}]" not in draw, f"component {i} written per vertex"
+    assert "fxd3_col_data[i][3] = fxcm_sample(cube, v, lv)" in draw
+    # nothing else in the driver writes the scratch
+    for p in sorted(_glide_dir().glob("*.c")):
+        code = _strip_comments(p.read_text(errors="replace"))
+        for name, body in _functions(p.read_text(errors="replace")):
+            if re.search(r"fxd3_col_data\s*\[[^]]*\]\s*\[[^]]*\]\s*=", body):
+                assert (p.name, name) == ("fxsetup.c", "fxd3PaletteForDraw"), (p.name, name)
+        if p.name != "fxsetup.c":
+            assert "fxd3_col_data" not in code, p.name
+    # the scratch is the colour array of this run only
+    assert "VB->ColorPtr[0] = &fxd3_col;" in draw
 
 
 def test_the_switch_and_the_totals_are_logged():
@@ -228,9 +309,15 @@ def test_the_switch_and_the_totals_are_logged():
     assert "[unknown value: fast applies]" in api
     tot = api[api.index('"d3pal totals: RETROGL_DOT3PAL=%s'):]
     tot = tot[:tot.index(";\n")]
-    for c in ("fxd3p_kept", "fxd3p_built", "fxd3p_decodes", "fxd3p_same", "fxd3_pals",
-              "fxd3p_flats"):
+    for c in ("fxd3p_kept", "fxd3p_flatkept", "fxd3p_built", "fxd3p_decodes", "fxd3p_same",
+              "fxd3_pals", "fxd3p_flats", "fxd3p_constL"):
         assert c in tot, c
+    # every counter in the line is defined once, in fxsetup.c, and declared
+    setup = _read("fxsetup.c")
+    drv = _read("fxdrv.h")
+    for c in ("fxd3p_flatkept", "fxd3p_constL"):
+        assert len(re.findall(r"^unsigned long %s;" % c, setup, flags=re.M)) == 1, c
+        assert re.search(r"extern unsigned long [^;]*\b%s\b" % c, drv), c
     # beside the 0.1.93 doom3 lines
     assert api.index('"doom3: RETROGL_DOT3=%s') < api.index('"doom3: RETROGL_DOT3PAL=%s')
     assert api.index('"doom3 totals: DOT3 draws') < api.index('"d3pal totals:')
@@ -293,3 +380,41 @@ def test_the_per_vertex_term_needs_no_change_because_fast_math_is_on():
     mk = (_glide_dir().parents[3] / "Makefile.mgw").read_text(errors="replace")
     flags = re.search(r"CFLAGS \+= (.*)", mk).group(1)
     assert "-ffast-math" in flags and "-mfpmath=sse" in flags
+
+
+MINGW = "i686-w64-mingw32-gcc"
+
+
+def test_the_per_vertex_loop_still_compiles_to_rsqrtss():
+    """The NORM term must stay rsqrtss + one Newton step on the box (pipelined)
+    and not become sqrtss + divss (both unpipelined on the K7: ~35 cycles a
+    vertex). Moving the loop into fxd3p_vertex_terms made GCC 13 treat the
+    lit branch as cold and emit sqrtss + divss; __builtin_expect in
+    fxd3p_norm_term puts rsqrtss back. Compiles fxsetup.c with the ICD's
+    flags (mingw, -march=pentium3, -O2 -ffast-math -mfpmath=sse) and reads
+    fxd3PaletteForDraw's code. Skips loudly without the cross compiler."""
+    import shutil
+    import subprocess
+    if not shutil.which(MINGW):
+        pytest.skip(f"no {MINGW}: the per-vertex loop's code generation was NOT checked")
+    d = _glide_dir()
+    mesa = d.parents[1]          # src/mesa
+    tree = mesa.parents[1]       # the clone
+    inc = [tree / "include", mesa, mesa / "main", mesa / "glapi", mesa / "math",
+           mesa / "tnl", mesa / "shader", mesa / "swrast", mesa / "swrast_setup",
+           tree / "glide3" / "include"]
+    if not (tree / "glide3" / "include" / "glide.h").is_file():
+        pytest.skip("the clone has no glide3/include (run build-mesafx-retail.sh once): the "
+                    "per-vertex loop's code generation was NOT checked")
+    cmd = [MINGW, "-S", "-o", "-", "-O2", "-ffast-math", "-march=pentium3", "-mtune=pentium4",
+           "-mfpmath=sse", "-DNDEBUG", "-DBUILD_GL32", "-D_OPENGL32_", "-DFX",
+           "-DUSE_X86_ASM", "-DUSE_MMX_ASM", "-DUSE_SSE_ASM", "-DUSE_3DNOW_ASM", "-w"]
+    cmd += [f"-I{p}" for p in inc] + [str(d / "fxsetup.c")]
+    asm = subprocess.run(cmd, capture_output=True, text=True, timeout=600, cwd=mesa)
+    assert asm.returncode == 0, asm.stderr[-2000:]
+    body = re.search(r"^_fxd3PaletteForDraw:\n(.*?)^\s*\.def\b", asm.stdout, flags=re.S | re.M)
+    assert body, "fxd3PaletteForDraw not found in the assembly"
+    code = body.group(1)
+    assert "rsqrtss" in code, \
+        "the NORM per-vertex term no longer compiles to rsqrtss (+ Newton): sqrtss + divss is " \
+        "~4x slower on the Athlon XP"

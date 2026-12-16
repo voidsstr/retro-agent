@@ -251,6 +251,46 @@ TEST(a_large_draw_is_sampled_not_walked)
    CHECK(fxd3_mean_dir(v, 3000, 4, 3, d) && d[0] > 0, "sampled vertices only");
 }
 
+/* [0.1.94] Mesa's constant vector. A unit whose texcoord array is disabled -
+ * glMultiTexCoord3fARB(GL_TEXTURE1_ARB, Lx, Ly, Lz) once, then a draw with only
+ * positions and unit 0's st in arrays, or immediate mode - reaches
+ * fxd3PaletteForDraw as a STRIDE-0 array (ac_import's fallback / the vtx
+ * path's current attribute): ONE light vector for every vertex, the case the
+ * DOT3 palette is exact for. 0.1.93 refused stride <= 0 as "no light", so such
+ * a draw kept the previous draw's palette (another surface's light) and, in
+ * the vertex mode, got no per-vertex term (the 0.1.93 audit, twice). It is
+ * now one sample: d = L normalised, coherent. The old answer is pinned too. */
+TEST(a_constant_light_vector_is_one_light_not_none)
+{
+   float cur[4] = { 3.0f, 0.0f, 4.0f, 1.0f }, d[3], dd[3];
+   static float arr[500 * 4];
+   int i, n, m;
+
+   n = fxd3_mean_dir(cur, 500, 0, 3, d);
+   CHECK_EQ_I(n, 1);                              /* 0.1.93 returned 0 here */
+   CHECK(NEAR(d[0], 0.6) && NEAR(d[1], 0.0) && NEAR(d[2], 0.8), "L normalised");
+   CHECK(fxd3_coherent(d, n), "one vector agrees with itself: the coherent ratio palette");
+   CHECK_EQ_I(fxd3_mean_dir(cur, 1, 0, 3, d), 1);
+   /* a 4-component current texcoord (s, t, r, q) reads the same three */
+   n = fxd3_mean_dir(cur, 7, 0, 4, d);
+   CHECK(n == 1 && NEAR(d[0], 0.6) && NEAR(d[2], 0.8), "size 4");
+   /* the same vector in a real array of 500 copies: the same direction (the
+    * cube texel and the coherence decide on the direction, not on n) */
+   for (i = 0; i < 500; i++)
+      memcpy(arr + i * 4, cur, sizeof(cur));
+   m = fxd3_mean_dir(arr, 500, 4, 3, dd);
+   CHECK(m > 1 && NEAR(dd[0] / m, d[0]) && NEAR(dd[2] / m, d[2]) && fxd3_coherent(dd, m),
+         "as the array of copies");
+   /* still nothing to use: a zero constant, no vertices, a negative stride */
+   {
+      float z[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
+      CHECK_EQ_I(fxd3_mean_dir(z, 500, 0, 3, d), 0);
+   }
+   CHECK_EQ_I(fxd3_mean_dir(cur, 0, 0, 3, d), 0);
+   CHECK_EQ_I(fxd3_mean_dir(cur, 500, -4, 3, d), 0);
+   CHECK_EQ_I(fxd3_mean_dir(NULL, 500, 0, 3, d), 0);
+}
+
 /* DOOM 3's normalisation cube map (Image_init.cpp makeNormalizeVectorCubeMap:
  * 128 + 127 x normalize(dir) per texel), sampled at the mean light direction:
  * the palette entry of the flat normal must be the light's z, as GL's DOT3
@@ -447,6 +487,7 @@ MUNIT_MAIN("ICD 0.1.93 DOOM 3-class features (fxdoom3.h)", {
    RUN(the_nearest_texel_is_clamped_to_the_face);
    RUN(the_mean_direction_weighs_every_sampled_vector_alike);
    RUN(a_large_draw_is_sampled_not_walked);
+   RUN(a_constant_light_vector_is_one_light_not_none);
    RUN(normcube_end_to_end_flat_normal_gets_the_lights_z);
    RUN(two_sided_split_is_taken_only_when_the_walks_commute);
    RUN(a_constant_offset_becomes_the_same_depth_steps_in_hardware);
