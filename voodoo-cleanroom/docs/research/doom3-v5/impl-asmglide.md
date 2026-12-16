@@ -219,3 +219,15 @@ never run against `.124`.
 **Decision:** deploy the asm build only if it beats C beyond the noise with identical frames - and
 remember that as the system Glide it would run every Glide 3 title through these routines, a wider
 test than this A/B.
+
+## After this note: PARTIALROW-TEXBYTES on this branch (2026-12-16, the 094g final review)
+
+The branch `retro3dfx-asm-104fa84` moved on after the A/B arm was built: `57fed0a`
+(PARTIALROW-TEXBYTES) makes `grTexDownloadMipMapLevelPartialRowExt` count the dwords it hands the
+download routine in `gc->stats.texBytes`. The old line, upstream code, counted
+`(max_s-min_s)*rows*4` with min_s in bytes and max_s in dwords, which is negative for a row past a
+quarter of its level; only `FX_GLIDE_OSD`'s TEX line (094g) and Glide's debug statistics read it.
+The packets are the same (`tests/python/test_h5_partialrow_texbytes.py` runs the function's block
+from both commits side by side). **The A/B arm `9f294b84` is still `b11235b`'s build** and its
+evidence (`vcr-kmd/evidence/perf_1216/asmglide/BUILT_FROM`) is unchanged; the 094g integration
+merged `57fed0a` (`impl-glide094.md` section 2a), so the 094g pair carries it.
