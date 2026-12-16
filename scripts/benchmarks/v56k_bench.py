@@ -640,7 +640,28 @@ ICD_ENV_PINS = {"RETROGL_TEXCOMPRESS": "",
                 # rides into an arm that did not ask for it
                 "RETROGL_COLOR16": "", "RETROGL_EMULATE": "", "RETROGL_DOT3": "",
                 "RETROGL_CUBEMAP": "", "RETROGL_STENCIL2S": "", "RETROGL_ZBIAS": "",
-                "RETROGL_AA_LOD_BIAS": "", "RETROGL_TNL_COMPACT": ""}
+                "RETROGL_AA_LOD_BIAS": "", "RETROGL_TNL_COMPACT": "",
+                # panel 2.4.0 (ICD 0.1.94 RETROGL_TNL_REUSE; the cube map row's new
+                # "face" rides in RETROGL_CUBEMAP above)
+                "RETROGL_TNL_REUSE": ""}
+# The 3dfx Control Panel's GLIDE-KEY rows whose every value is gated on our h5
+# Glide's capability markers (panel 2.4.0: the on-screen statistics, fork
+# retro3dfx-osd; the AA resolve filters, fork retro3dfx-quincunx). The panel
+# stores them in the HKLM Glide key, and Glide reads them through hwcGetenv - the
+# process environment FIRST, then HKCU, then HKLM - so `set NAME=` (which REMOVES
+# the name from the game's environment) would let the panel's value through.
+# Each is therefore SET to a single blank, deliberately: a set variable is what
+# hwcGetenv answers before the registry, and our Glide reads an all-blank value
+# as unset (gosd.h gosd_empty, h5aafilter.h h5AafUnset) - so the run gets each
+# build's absent path exactly, whatever the panel left in the key. Not the
+# builds' default WORDS: any written FX_GLIDE_AA_* value - "stock" and "0"
+# included - arms the filter hooks and the C:\glideaa.log lines (hwcaaf.c
+# hwcAafEnv). An arm that wants a value says `--env FX_GLIDE_AA_FILTER=qx_sharp`,
+# tagged on the row; a value only in the Glide key never reaches a run.
+# tests/python/test_v56k_bench.py holds this list to the panel's table.
+GLIDE_KEY_PINS = {"FX_GLIDE_OSD": " ", "FX_GLIDE_OSD_KEY": " ", "FX_GLIDE_OSD_POS": " ",
+                  "FX_GLIDE_AA_FILTER": " ", "FX_GLIDE_AA_LOD_BIAS": " ",
+                  "FX_GLIDE_AA8_ROOKS": " "}
 KEEP_SUFFIX = ".v56kkeep"
 KEEP_MAGIC = b"v56k_bench keep file"
 # (box ip, path lowercased) -> the file's bytes from before this process's
@@ -3693,6 +3714,7 @@ BENCH_ENV = {
     "FX_DITHER": "",
     "FX_LOD_BIAS": "",
     **ICD_ENV_PINS,     # RETROGL_TEXCOMPRESS "": our ICD stores what the game asks
+    **GLIDE_KEY_PINS,   # a blank: the panel's gated Glide-key rows read as unset
 }
 
 
@@ -3885,7 +3907,8 @@ async def amain(args):
     launch = bench_env("<per cell>", dict(e.split("=", 1) for e in (args.env or [])))
     versions["launch_env"] = launch
     log("  every launch batch sets: " +
-        " ".join(f"{k}={v}" if v else f"{k}=(unset)" for k, v in launch.items()) +
+        " ".join(f"{k}={v}" if v.strip() else f"{k}=(blank: unset, over the Glide key)" if v
+                 else f"{k}=(unset)" for k, v in launch.items()) +
         " - a value above for one of these names does not reach a run")
     versions["titles"] = {}
     for t in titles:

@@ -3056,6 +3056,89 @@ def test_the_rtcw_capture_pins_like_the_rtcw_rows_and_puts_wolfconfig_back(bench
     assert box.files[t.texcomp_cfg] == own
 
 
+def _panel_gated_glide_key_names():
+    """Every name an our-stack row of the 3dfx Control Panel stores in the GLIDE KEY
+    whose every written value is gated on our h5 Glide's capability markers
+    (CTL_CAP_GLIDE - panel 2.4.0's on-screen statistics and AA resolve filters),
+    parsed from scripts/3dfx/3dfxctl/ctl_logic.h, the table the panel is built from."""
+    logic = (REPO / "scripts" / "3dfx" / "3dfxctl" / "ctl_logic.h").read_text()
+    logic = re.sub(r"/\*.*?\*/", "", logic, flags=re.S)
+    row = re.compile(r'\{\s*CTL_ID_\w+,\s*(CTL_LANE_\w+),\s*CTL_TAB_\w+,\s*(CTL_ST_\w+),\s*'
+                     r'"([^"]*)",\s*CTL_K_\w+,\s*CTL_WHEN_\w+,\s*[^,]+,\s*(ctl_c_\w+|NULL)\s*,')
+    names = set()
+    for m in row.finditer(logic):
+        if m.group(1) != "CTL_LANE_VCR" or m.group(2) != "CTL_ST_GLIDE" or m.group(4) == "NULL":
+            continue
+        block = logic[logic.index("static const ctl_choice %s[]" % m.group(4)):]
+        block = block[:block.index("};")]
+        written = re.findall(r'\{\s*"[^"]+",\s*"[^"]*"\s*(,\s*CTL_CAP_GLIDE\()?', block)
+        if written and all(w for w in written):
+            names.add(m.group(3))
+    return names
+
+
+def test_every_launch_blanks_the_panels_gated_glide_key_rows(bench):
+    """Panel 2.4.0 adds Glide-KEY rows (FX_GLIDE_OSD*, FX_GLIDE_AA_FILTER,
+    FX_GLIDE_AA_LOD_BIAS, FX_GLIDE_AA8_ROOKS) that the panel stores in the HKLM Glide
+    key, and Glide reads through hwcGetenv - the environment first. `set NAME=`
+    REMOVES a name from the game's environment and lets the panel's value through,
+    so each is SET to one blank: a set variable is what hwcGetenv answers before the
+    registry, and our Glide reads an all-blank value as unset - the build's absent
+    path exactly. (Not its default words: any written FX_GLIDE_AA_* value arms the
+    filter hooks.) A cell's --env replaces one and is tagged."""
+    names = _panel_gated_glide_key_names()
+    assert {"FX_GLIDE_OSD", "FX_GLIDE_OSD_KEY", "FX_GLIDE_OSD_POS", "FX_GLIDE_AA_FILTER",
+            "FX_GLIDE_AA_LOD_BIAS", "FX_GLIDE_AA8_ROOKS"} <= names, "the panel's table no longer parses"
+    # every such row is pinned - a new gated Glide-key row fails here until the bench decides
+    assert names == set(bench.GLIDE_KEY_PINS), sorted(names ^ set(bench.GLIDE_KEY_PINS))
+    for n, v in bench.GLIDE_KEY_PINS.items():
+        assert v == " ", f"{n}: a blank (set, read as unset), not {v!r} - '' would unset it"
+    assert bench.GLIDE_KEY_PINS.items() <= bench.BENCH_ENV.items()
+    env = bench.bench_env(7)
+    assert bench.GLIDE_KEY_PINS.items() <= env.items()
+    arm = bench.bench_env(7, {"FX_GLIDE_AA_FILTER": "qx_sharp"})
+    assert arm["FX_GLIDE_AA_FILTER"] == "qx_sharp" and arm["FX_GLIDE_OSD"] == " "
+    assert bench.knob_tag({"FX_GLIDE_AA_FILTER": "qx_sharp"}, {}) == "[env FX_GLIDE_AA_FILTER=qx_sharp]"
+    assert bench.knob_tag({}, {}) == ""                  # a pin is not a knob: resume keys kept
+    # the blank reaches the game: `set NAME= ` (one space), before the game starts
+    for bat in (bench.Quake3().launch_bat(1024, 768, 32, env),
+                bench.Quake2().launch_bat(1024, 768, 32, env),
+                bench.UT99Bench("opengl").launch_bat(env)):
+        lines = bat.split("\r\n")
+        first_run = next(i for i, ln in enumerate(lines) if ln.lower().startswith("cd /d"))
+        for n in bench.GLIDE_KEY_PINS:
+            assert f"set {n}= " in lines, f"{n}: the blank was lost - the Glide key would win"
+            assert f"set {n}=" not in lines
+            assert lines.index(f"set {n}= ") < first_run
+    # what makes the blank "unset" is our Glide's own parsing, at the builds that read
+    # these names (fork branches until merged: tests/python/fork_source_support.py)
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import fork_source_support as fss
+    root = fss.clone_root("retro3dfx-glide", "glide3x/h5/glide3/src", REPO)
+    checked = 0
+    for ref, path, needles in (
+            ("origin/retro3dfx-osd", "glide3x/h5/glide3/src/gosd.h",
+             ("if (s == 0 || gosd_empty(s) || gosd_word(s, \"0\") || gosd_word(s, \"off\"))",
+              "if (s == 0 || gosd_empty(s))",
+              "if (s == 0 || gosd_empty(s) || gosd_word(s, \"tl\"))",
+              "gosd_empty(const char *s)\n{\n  while (gosd_blank(*s))\n    s++;\n  return *s == 0;",
+              "return c == ' ' || c == '\\t' || c == '\\r' || c == '\\n';")),
+            ("origin/retro3dfx-quincunx", "glide3x/h5/minihwc/hwcaaf.c",
+             ("hwcAafOn = (!h5AafUnset(aafRawFilter) || !h5AafUnset(aafRawLod) || "
+              "!h5AafUnset(aafRawRooks))",)),
+            ("origin/retro3dfx-quincunx", "glide3x/h5/minihwc/h5aafilter.h",
+             ("while (*s == ' ' || *s == '\\t')\n    s++;\n  return *s == '\\0';",))):
+        if not fss.has_ref(root, ref):
+            continue
+        src = fss.show(root, ref, path)
+        for nd in needles:
+            assert nd in src, f"{ref}:{path} no longer reads a blank as unset ({nd!r})"
+        checked += 1
+    if not checked:
+        pytest.skip("no retro3dfx-glide clone with the OSD / AA-filter branches - that a blank "
+                    "reads as unset was NOT checked in Glide's source")
+
+
 def test_every_launch_pins_the_icds_texture_storage(bench):
     """Our ICD (0.1.89+) stores a compressed request as the 3dfx Control
     Panel's RETROGL_TEXCOMPRESS says - read with getenv, from the environment
@@ -3066,11 +3149,12 @@ def test_every_launch_pins_the_icds_texture_storage(bench):
     box's own value, which the runs do not inherit."""
     import inspect
     # (panel 2.3.0: its real 16-bit colour and DOOM 3-class rows are pinned unset too)
+    # (panel 2.4.0: RETROGL_TNL_REUSE, ICD 0.1.94 - unset = off)
     assert bench.ICD_ENV_PINS == {"RETROGL_TEXCOMPRESS": "", "RETROGL_COLOR16": "",
                                   "RETROGL_EMULATE": "", "RETROGL_DOT3": "",
                                   "RETROGL_CUBEMAP": "", "RETROGL_STENCIL2S": "",
                                   "RETROGL_ZBIAS": "", "RETROGL_AA_LOD_BIAS": "",
-                                  "RETROGL_TNL_COMPACT": ""}
+                                  "RETROGL_TNL_COMPACT": "", "RETROGL_TNL_REUSE": ""}
     # the pin rides in BENCH_ENV (the panel's environment rows, stated in every
     # launch batch - test_every_launch_states_the_panels_environment_rows), so
     # bench_env() carries it and a cell's --env still replaces it
