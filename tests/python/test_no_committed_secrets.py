@@ -22,6 +22,7 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 
 import pytest
 
@@ -97,24 +98,11 @@ def _tracked_text_files():
             continue
 
 
-# Shapes that essentially only CD/product keys have.  Each was chosen because
-# the fleet actually owns a key of that shape.
-KEY_SHAPES = [
-    # Microsoft product key: five groups of five.  A GUID is 8-4-4-4-12 and a
-    # hash has no dashes, so neither can reach this.
-    ("Microsoft product key (5x5)",
-     re.compile(r"\b[A-Z0-9]{5}-[A-Z0-9]{5}-[A-Z0-9]{5}-[A-Z0-9]{5}-[A-Z0-9]{5}\b")),
-    # Unreal Engine CD key (UT2004): four groups of five.
-    ("Unreal-engine CD key (4x5)",
-     re.compile(r"\b[A-Z0-9]{5}-[A-Z0-9]{5}-[A-Z0-9]{5}-[A-Z0-9]{5}\b")),
-    # Sierra/Gearbox-style serial (Opposing Force): five groups of four.
-    ("Sierra-style serial (5x4)",
-     re.compile(r"\b[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}\b")),
-    # WON Half-Life CD key: 4-5-4 digits.  Distinctive enough not to collide
-    # with a date, a version or a phone number.
-    ("WON Half-Life CD key (4-5-4 digits)",
-     re.compile(r"\b\d{4}-\d{5}-\d{4}\b")),
-]
+# Shapes that essentially only CD/product keys have. ONE definition, shared
+# with the shared-memory redactor (scripts/knowledge/redact.py applies the same
+# shapes case-insensitively): moving a pattern moves both guards.
+sys.path.insert(0, os.path.join(REPO, "scripts"))
+from knowledge.keyshapes import KEY_SHAPES  # noqa: E402
 
 
 # Values that are fleet-wide CONVENTIONS on an isolated LAN, documented as
