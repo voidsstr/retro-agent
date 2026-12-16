@@ -1,0 +1,163 @@
+"""Which ICD change a retro3dfx-gl clone holds, read from its git HISTORY - never
+from the code a test is about to check (helper, not a test; clean-room lane).
+
+WHY. A guard that decides whether to run by looking for its own fix SKIPS when a
+later merge loses the fix: the suite stays green while the defect ships again.
+The review of the ICD 0.1.94 reuse track (2026-12-16) showed exactly that: with
+tnlc_realloc taken out of fork 6caafb4 again (the four grows back on
+_mesa_realloc - the use-after-free the 0.1.93 audit found, on the default path of
+every OpenGL process), test_icd_audit_reuse_source, test_icd_compact_real_mesa,
+test_icd_tnlreuse_source and test_icd_doom3_source gave 31 passed, 46 skipped,
+0 failed - every guard of the fix had skipped, because each one looked for
+`tnlc_realloc(` to decide whether the clone was new enough.
+
+So a guard asks instead whether the clone's commit is AT OR AFTER the change
+that brought the fix in (at_or_after):
+
+  * one of the change's commits is an ancestor of the clone's HEAD - a
+    fast-forward or a merge keeps it (that is how fork master has taken every
+    release so far: 0.1.93 r9/r10 fast-forwarded, 0.1.91 merged); or
+  * a commit in HEAD's history carries one of the change's SUBJECT lines, as its
+    subject or as a whole line of its message - a cherry-pick or a rebase keeps
+    the subject, and git's own squash message lists every squashed subject; or
+  * the caller's own content probe says the fix is there (an uncommitted tree
+    being worked on) - a probe can only make a check RUN, never skip it.
+
+At or after -> the check runs, and a fix that is missing FAILS. Before it (fork
+master today: ICD 0.1.93 r10, 26d6ee5) -> the caller skips LOUDLY. A clone whose
+history cannot be read (no git, not a repository) -> None: the caller skips
+loudly and says the release could not be told.
+
+What is NOT recognised: a landing that keeps neither the commits nor their
+subjects (a squash given a new message). Whoever lands that way adds the landed
+commit to the change's `commits` below in the same change.
+"""
+import subprocess
+from pathlib import Path
+
+# The 0.1.93 audit's "reuse" group fixed (RETROGL_TNL_COMPACT's grows through
+# tnlc_realloc, fxd3PaletteForDraw's freed pointer, the 64-bit sums, the inline
+# gather copy, the skip before fxSetupFXUnits). Two fork branches carry the
+# same changed lines: retro3dfx-094-reuse 6caafb4 (with RETROGL_TNL_REUSE) and
+# retro3dfx-094-compactfix 56d102b (without it).
+AUDIT_FIXES = {
+    "name": "the ICD 0.1.94 fixes to the 0.1.93 audit's \"reuse\" group "
+            "(fork 6caafb4 / 56d102b)",
+    "commits": ("6caafb4dffaaebfe8fea3f3e0e29d831915ca89e",
+                "56d102b5b80d12d3a6746a94f77d042745f69439"),
+    "subjects": (
+        "ICD 0.1.94: the 0.1.93 audit's \"reuse\" group - RETROGL_TNL_COMPACT's scratch "
+        "grows get C realloc's contract (tnlc_realloc: _mesa_realloc freed the old block "
+        "on a failed malloc and the grows kept it - a use-after-free on the next draw, a "
+        "double free on the next grow; fxd3PaletteForDraw drops its pointer the same way), "
+        "the compaction sums 64-bit (printed as doubles, counted only for draws really "
+        "compacted), the gather's per-vertex copy inline for 4/8/12/16-byte elements, and "
+        "a dropped DOT3/cube draw returns before fxSetupFXUnits (its textures were set up, "
+        "downloaded and stamped as used before the drop)",
+        "ICD 0.1.94 compactfix: the 0.1.93 audit's \"reuse\" group fixed WITHOUT "
+        "RETROGL_TNL_REUSE - for a release that drops the reuse switch (it measured no gain "
+        "on .124). The same changed lines as retro3dfx-094-reuse 6caafb4: "
+        "RETROGL_TNL_COMPACT's scratch grows get C realloc's contract (tnlc_realloc: "
+        "_mesa_realloc frees the old block when its malloc fails, and the grows kept the "
+        "freed pointer - a use-after-free on the next draw, a double free on the next grow), "
+        "fxd3PaletteForDraw drops its pointer on a failed grow, the compaction sums 64-bit "
+        "(printed as doubles, counted only for draws really compacted), the gather's "
+        "per-vertex copy inline for 4/8/12/16-byte elements, and a dropped DOT3/cube draw "
+        "returns before fxSetupFXUnits (its normal map was downloaded and stamped as used "
+        "before the drop)",
+    ),
+}
+
+# RETROGL_TNL_REUSE (branch retro3dfx-094-reuse only - an experiment that measured
+# no gain on .124; a release built from retro3dfx-094-compactfix does not carry
+# it). The feature commit 08ba675 brought tnl/t_reuse.h; ffbf107 (review fixes)
+# and 6caafb4 sit on top of it. 573ce02, the first version on 0.1.93 r8, has the
+# feature commit's subject.
+REUSE = {
+    "name": "RETROGL_TNL_REUSE (fork retro3dfx-094-reuse 08ba675+, an unlanded experiment "
+            "unless that branch lands)",
+    "commits": ("08ba675645c7a7eab8c506589eb053201eed19b9",
+                "ffbf10779de9072e46f28c2a26ae7fc9e559cb70",
+                "6caafb4dffaaebfe8fea3f3e0e29d831915ca89e"),
+    "subjects": (
+        "ICD 0.1.94 (experimental): RETROGL_TNL_REUSE - the transformed positions of one "
+        "draw reused by the next draw of the same vertices with the same transform "
+        "(research doom3-v5 r07 T4a, r14); default off, =1 opts in",
+    ),
+}
+
+
+def _git(where, *args):
+    """(returncode, stdout bytes); returncode None when git cannot be run."""
+    try:
+        r = subprocess.run(["git", "-C", str(where), *args], capture_output=True, timeout=120)
+    except (OSError, subprocess.SubprocessError):
+        return None, b""
+    return r.returncode, r.stdout
+
+
+def repo_root(path):
+    """The retro3dfx-gl work tree holding `path`, or None when `path` is in no git
+    repository or in one that is not a Mesa tree (a test's temporary copy of a
+    few files may sit inside another repository - this one's history must never
+    be read as the fork's)."""
+    rc, out = _git(path, "rev-parse", "--show-toplevel")
+    if rc != 0:
+        return None
+    root = Path(out.decode("utf-8", "replace").strip())
+    if not (root / "src" / "mesa" / "main" / "mtypes.h").is_file():
+        return None
+    return root
+
+
+def judge(root, change, rev="HEAD"):
+    """True = `rev` of the repository at `root` is at or after `change` (by
+    ancestry or by a subject line in its history), False = before it, None = the
+    history could not be read."""
+    rc, _ = _git(root, "rev-parse", "--verify", "--quiet", rev + "^{commit}")
+    if rc != 0:
+        return None
+    for c in change["commits"]:
+        rc, _ = _git(root, "merge-base", "--is-ancestor", c, rev)
+        if rc == 0:
+            return True
+        if rc is None:
+            return None
+        # 1 = not an ancestor; 128 = the commit is not in this object store
+    rc, out = _git(root, "log", "--format=%x1e%B", rev)
+    if rc != 0:
+        return None
+    want = {s.strip() for s in change["subjects"]}
+    for msg in out.decode("utf-8", "replace").split("\x1e"):
+        if any(line.strip() in want for line in msg.splitlines()):
+            return True
+    return False
+
+
+def at_or_after(path, change, probe=None):
+    """Whether the retro3dfx-gl clone holding `path` is at or after `change`:
+    True / False / None (the release cannot be told: not a repository). `probe`
+    (optional, a callable of no arguments) is the caller's own content check: when
+    it returns true the clone counts as at or after - a probe can only make a
+    check run, never make it skip."""
+    if probe is not None and probe():
+        return True
+    root = repo_root(path)
+    if root is None:
+        return None
+    return judge(root, change)
+
+
+def pick_clone(candidates, change, exists, probe=None):
+    """The first candidate path for which exists(path) holds and the clone is at
+    or after `change`; else (None, why) with why naming the candidates seen and
+    their state, for the caller's loud skip."""
+    seen = []
+    for c in candidates:
+        if not exists(c):
+            continue
+        state = at_or_after(c, change, (lambda c=c: probe(c)) if probe else None)
+        if state:
+            return c, ""
+        seen.append(f"{c}: {'history unreadable' if state is None else 'before it'}")
+    return None, ("; ".join(seen) if seen else "no clone found")

@@ -18,11 +18,24 @@ Review fixes (2026-12-16) pinned here too: "doom3" keys only in RETROGL_EMULATE'
 scope (tnlr_active after fxem_scope); the counters are per context and 64-bit
 (TNLcontext reuse_n, printed with tnlr_u64_dec - no global, no %lu); the data
 generation is 64-bit and lives in main/retrogen.h (no main/ file includes tnl/).
+
+RETROGL_TNL_REUSE is an EXPERIMENT that measured no gain on .124 (2026-12-16):
+it exists only on fork branch retro3dfx-094-reuse. If the release is built from
+retro3dfx-094-compactfix instead (the audit fixes without the switch), this file,
+tests/native/test_icd_tnlreuse.c and its two pins describe code no shipped DLL
+carries - impl-tnlreuse.md section 12.4 lists what to remove then. Which clone
+runs these checks is decided by its git HISTORY (icd_fork_history.py REUSE: fork
+08ba675 an ancestor, or a commit carrying its subject), not by t_reuse.h being
+there, so a merge that LOSES the switch's files fails here instead of skipping.
 """
 import re
+import sys
 from pathlib import Path
 
 import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import icd_fork_history as ifh  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 CANDIDATES = (ROOT / "voodoo-cleanroom/build/retro3dfx-gl/src/mesa",
@@ -33,10 +46,12 @@ PIN_GEN = ROOT / "tests" / "native" / "retrogen_pin.h"
 
 
 def _mesa():
-    d = next((p for p in CANDIDATES if (p / "tnl" / "t_reuse.h").is_file()), None)
+    d, why = ifh.pick_clone(CANDIDATES, ifh.REUSE,
+                            exists=lambda p: (p / "tnl" / "t_array_api.c").is_file(),
+                            probe=lambda p: (p / "tnl" / "t_reuse.h").is_file())
     if d is None:
-        pytest.skip("no retro3dfx-gl clone carrying tnl/t_reuse.h (branch "
-                    "retro3dfx-094-reuse) - the ICD 0.1.94 reuse source checks did NOT run")
+        pytest.skip(f"no retro3dfx-gl clone carries {ifh.REUSE['name']} by its git history "
+                    f"({why}) - the ICD 0.1.94 reuse source checks did NOT run")
     return d
 
 

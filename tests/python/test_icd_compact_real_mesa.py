@@ -29,16 +29,25 @@ key's three extra arguments) and retro3dfx-094-compactfix (the same fixes
 without the reuse switch: five arguments, widened by SHIM5 to the harness's
 eight).
 
-Skips loudly when no fork clone carries tnlc_realloc, or there is no host C
-compiler.
+Which clone it runs on is decided by the clone's git HISTORY, not by looking
+for the fix (icd_fork_history.py): a clone at or after fork 6caafb4 / 56d102b
+runs it, so a later merge that puts the grows back on _mesa_realloc FAILS here
+(the region no longer has the four tnlc_realloc grows) instead of skipping - the
+review of 2026-12-16 found the old gate (`tnlc_realloc(` in the file) skipped
+this whole test when the fix was reverted. Skips loudly for a clone before the
+fix (fork master, 0.1.93 r10), or when there is no host C compiler.
 """
 import os
 import re
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import icd_fork_history as ifh  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 CANDIDATES = (ROOT / "voodoo-cleanroom/build/retro3dfx-gl",
@@ -48,12 +57,14 @@ REL_093 = "26d6ee5"   # fork master = ICD 0.1.93 r10: the grows with _mesa_reall
 
 
 def _fork():
-    for c in CANDIDATES:
-        api = c / "src/mesa/tnl/t_array_api.c"
-        if api.is_file() and "tnlc_realloc(" in api.read_text(errors="replace"):
-            return c
-    pytest.skip("no retro3dfx-gl clone whose t_array_api.c has tnlc_realloc (ICD 0.1.94) - "
-                "the real-compaction test did NOT run")
+    api = "src/mesa/tnl/t_array_api.c"
+    c, why = ifh.pick_clone(
+        CANDIDATES, ifh.AUDIT_FIXES, exists=lambda c: (c / api).is_file(),
+        probe=lambda c: "tnlc_realloc(" in (c / api).read_text(errors="replace"))
+    if c is None:
+        pytest.skip(f"no retro3dfx-gl clone is at or after {ifh.AUDIT_FIXES['name']} by its "
+                    f"git history ({why}) - the real-compaction test did NOT run")
+    return c
 
 
 def _cc():
@@ -198,6 +209,20 @@ def harness_run(tmp_path_factory):
                        capture_output=True, text=True)
     assert r.returncode == 0, f"the harness did not build:\n{r.stderr[-3000:]}"
     return subprocess.run([str(exe)], capture_output=True, text=True, timeout=120)
+
+
+def test_the_clone_still_has_the_fix():
+    """The clone is at or after the fix by its history, so the four grows MUST go
+    through tnlc_realloc: a tree that lost it (a merge or a rebase that took
+    0.1.93's _mesa_realloc grows back) fails here by name, not only as an error
+    of the harness fixture below."""
+    region = _region((_fork() / "src/mesa/tnl/t_array_api.c").read_text(errors="replace"))
+    code = re.sub(r"/\*.*?\*/", " ", region, flags=re.S)       # a comment may name it
+    assert "tnlc_realloc(" in code and "_mesa_realloc(" not in code, \
+        ("the compaction region grows with _mesa_realloc although the clone's history holds "
+         "the fix (6caafb4 / 56d102b): the use-after-free on a failed grow is back")
+    helper = _func(code, "tnlc_realloc")
+    assert code.replace(helper, "").count("tnlc_realloc(") == 4, "the four grows"
 
 
 def test_every_check_of_the_real_compaction_passes(harness_run):

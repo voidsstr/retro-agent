@@ -20,12 +20,22 @@ retro3dfx-gl, branch retro3dfx-094-reuse.
     state bits pending for the next drawn draw;
   - the 3dfx Control Panel no longer claims a dropped draw costs no CPU work.
 
-Skips loudly when no fork clone carries the fixes (tnlc_realloc).
+Which clone runs these checks is decided by the clone's git HISTORY, not by
+looking for the fix (icd_fork_history.py): a clone at or after fork 6caafb4 /
+56d102b (by ancestry, or a commit carrying either's subject) runs them, so a
+later merge that loses tnlc_realloc FAILS here instead of skipping - the review
+of 2026-12-16 found the old gate (`tnlc_realloc(` in the file) made every guard
+skip when the fix was reverted. A clone before the fix (fork master, 0.1.93 r10)
+skips loudly.
 """
 import re
+import sys
 from pathlib import Path
 
 import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import icd_fork_history as ifh  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 CANDIDATES = (ROOT / "voodoo-cleanroom/build/retro3dfx-gl/src/mesa",
@@ -34,13 +44,18 @@ CANDIDATES = (ROOT / "voodoo-cleanroom/build/retro3dfx-gl/src/mesa",
 PANEL = ROOT / "scripts" / "3dfx" / "3dfxctl" / "ctl_logic.h"
 
 
+def _api_text(c):
+    return (c / "tnl" / "t_array_api.c").read_text(errors="replace")
+
+
 def _mesa():
-    for c in CANDIDATES:
-        api = c / "tnl" / "t_array_api.c"
-        if api.is_file() and "tnlc_realloc(" in api.read_text(errors="replace"):
-            return c
-    pytest.skip("no retro3dfx-gl clone carries the 0.1.94 audit fixes (tnlc_realloc in "
-                "tnl/t_array_api.c) - these checks did NOT run")
+    c, why = ifh.pick_clone(CANDIDATES, ifh.AUDIT_FIXES,
+                            exists=lambda c: (c / "tnl" / "t_array_api.c").is_file(),
+                            probe=lambda c: "tnlc_realloc(" in _api_text(c))
+    if c is None:
+        pytest.skip(f"no retro3dfx-gl clone is at or after {ifh.AUDIT_FIXES['name']} by its "
+                    f"git history ({why}) - these checks did NOT run")
+    return c
 
 
 def _read(rel):

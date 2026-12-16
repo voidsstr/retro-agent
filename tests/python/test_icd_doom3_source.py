@@ -40,15 +40,28 @@ PARSERS = {"RETROGL_EMULATE": "fxem_mode", "RETROGL_DOT3": "fxd3_mode",
 # header: variable -> (that header, relative to the glide dir; the parser; the
 # word matcher it calls). A clone that predates a switch has no such header
 # (ICD 0.1.93 = fork master 26d6ee5 has fxdoom3.h but no tnl/t_reuse.h): its
-# checks apply only where the header is (_other_parsers) - a missing header
-# is a clone of an earlier release, not a regression.
+# checks apply only to a clone that carries the switch (_other_parsers) - a
+# missing header is a clone of an earlier release, not a regression. Whether a
+# GIT clone carries it is read from its history (icd_fork_history.py), so a
+# clone at or after the switch's commit that LOST the header still runs - and
+# fails - its checks; a plain copy of a few files (the trees built below) is
+# judged by the header alone.
 OTHER_PARSERS = {"RETROGL_TNL_REUSE": ("../../tnl/t_reuse.h", "tnlr_mode", "tnlr_word")}
+OTHER_CHANGES = {"RETROGL_TNL_REUSE": "REUSE"}       # icd_fork_history change per switch
 
 
 def _other_parsers(d):
-    """OTHER_PARSERS restricted to the switches whose parser header this clone
-    carries (d = its glide dir)."""
-    return {var: ent for var, ent in OTHER_PARSERS.items() if (d / ent[0]).is_file()}
+    """OTHER_PARSERS restricted to the switches this clone carries (d = its glide
+    dir): its parser header is there, or the clone's history is at or after the
+    switch's commit (RETROGL_TNL_REUSE: fork 08ba675, branch retro3dfx-094-reuse
+    only - an experiment that measured no gain)."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import icd_fork_history as ifh
+
+    def carries(var, ent):
+        return (d / ent[0]).is_file() or bool(
+            ifh.at_or_after(d, getattr(ifh, OTHER_CHANGES[var])))
+    return {var: ent for var, ent in OTHER_PARSERS.items() if carries(var, ent)}
 
 
 def _glide_dir():
@@ -392,10 +405,13 @@ def test_a_093_clone_passes_the_checks_that_know_later_switches(tmp_path, monkey
 
 
 def test_a_clone_that_lost_a_later_switch_still_fails(tmp_path, monkeypatch):
-    glide = _tree_at(tmp_path / "head", None)
-    if not (glide / "../../tnl/t_reuse.h").is_file():
-        pytest.skip("this checkout's clone predates tnl/t_reuse.h (ICD 0.1.94) - "
+    if "RETROGL_TNL_REUSE" not in _other_parsers(_glide_dir()):
+        pytest.skip("this checkout's clone does not carry RETROGL_TNL_REUSE by its history "
+                    "or files (ICD 0.1.93, or a 0.1.94 built from retro3dfx-094-compactfix) - "
                     "the lost-switch check did NOT run")
+    glide = _tree_at(tmp_path / "head", None)
+    assert (glide / "../../tnl/t_reuse.h").is_file(), \
+        "the clone's history carries RETROGL_TNL_REUSE (fork 08ba675) but tnl/t_reuse.h is gone"
     assert set(_other_parsers(glide)) == {"RETROGL_TNL_REUSE"}
     _run_the_switch_checks(monkeypatch, glide)          # the clone as it is: passes
     setup = glide / "fxsetup.c"
