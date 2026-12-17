@@ -5,7 +5,8 @@ Key: `impl-icd094` · 2026-12-16 · clean-room lane · fork `voidsstr/retro3dfx-
 section 3b) on fork master `26d6ee5` (= ICD 0.1.93 r10) · retro-agent branch `worktree-icd094` · built
 **`679f8c11`** (`vcr-kmd/evidence/perf_1216/icd094/opengl32_retail_v0.1.94_icd094.dll`, 2,867,356 bytes,
 stamped `[voodoo-cleanroom 0.1.94]`; the release candidate before the review was `be8b587e`, from
-`43b2e84`) · **NOT yet run on hardware** - the lead runs section 6.
+`43b2e84`) · **run on `.124` 2026-12-16** (section 6, by the lead: every cell ok, at parity with r10 in the
+same boot - `vcr-kmd/evidence/perf_1216/icd094/README.md`) · landed with panel 2.4.2 (section 7).
 
 The tracks' own design notes stay the reference for what each change does: `impl-tnlreuse.md`,
 `impl-d3palspeed.md`, `impl-cubeface.md`; the auditfix group's record is `audit-0.1.93.md` and its
@@ -359,6 +360,14 @@ FAIL as a probe question first. The AA LOD-bias log check (`FX_LOD_BIAS=0`, `RET
 cfg 7) needs its own clean boot.
 
 ## 7. Landing
+
+**Done 2026-12-16** (retro-agent branch `worktree-land094`: `worktree-icd094` and `worktree-panel24` merged
+on `origin/master` `2cd6e6bf`): 1 - panel 2.4.2 lands in the same push, `tests/native/fxcaps_pin.h`
+re-pinned to `867a435`'s `fxcaps.h`, the three 0.1.94 ICD lines gone from `PENDING_MARKERS`, both fit
+checks pass; 2 and 3 - fork master and the shared clone are fast-forwarded to `867a435` in the push
+step; 5 - the `.124` rows are in `docs/v56k-benchmark-plan.md` (resume point 2026-12-16 21:30), the
+CHANGELOG entry and `voodoo-cleanroom/README.md` sections 1 and 15.2, and `retro-3dfx/FINDINGS.md`
+carries the hardware result. The steps as planned:
 
 1. **Panel first.** The release declares 47 capability markers (1,561 bytes); panel 2.3.0 - the one on
    the share, so the one `.124` gets through `fxpanel_ensure` - holds 1,536 and then offers NO gated
