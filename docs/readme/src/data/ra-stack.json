@@ -6,7 +6,7 @@
       "id": "card",
       "claim": "The card: a Voodoo 5 6000, a Strange God AGP reproduction with four VSA-100 chips, PCI id 121A:0009.",
       "file": "voodoo-cleanroom/README.md",
-      "line": 104,
+      "line": 103,
       "quote": "Voodoo 5 6000 (Strange God AGP reproduction, `121A:0009`, 4 VSA-100 chips)"
     },
     {
@@ -20,49 +20,49 @@
       "id": "icd_mesafx",
       "claim": "The OpenGL ICD is our MesaFX 6.2.2 fork.",
       "file": "voodoo-cleanroom/README.md",
-      "line": 64,
+      "line": 63,
       "quote": "| **OpenGL ICD** (MesaFX 6.2.2 fork) |"
     },
     {
       "id": "icd_version",
-      "claim": "The ICD build is 0.1.93 r10 (2026-12-16).",
+      "claim": "The ICD build is 0.1.94 (2026-12-16).",
       "file": "voodoo-cleanroom/README.md",
-      "line": 64,
-      "quote": "**0.1.93 r10** (fork master `26d6ee5`, built `def82204`, 2026-12-16"
+      "line": 63,
+      "quote": "**0.1.94** (fork master `867a435`, built `679f8c11`, 2026-12-16"
     },
     {
       "id": "icd_deploy",
       "claim": "It runs the V5 6000 on .124 as the system ICD (retroicd.dll) and game-local (retrogl.dll).",
       "file": "voodoo-cleanroom/README.md",
-      "line": 64,
+      "line": 63,
       "quote": "**Runs the V5 6000 on `.124`** as the system ICD (`retroicd.dll`) and game-local (`retrogl.dll`)"
     },
     {
       "id": "icd_doom3",
-      "claim": "ICD 0.1.93 r10 runs the stock DOOM 3 1.3 exe (cube maps, DOT3 and two-sided stencil emulated).",
+      "claim": "ICD 0.1.94 runs the stock DOOM 3 1.3 exe (cube maps, DOT3 and two-sided stencil emulated).",
       "file": "voodoo-cleanroom/README.md",
-      "line": 64,
+      "line": 63,
       "quote": "**the stock DOOM 3 1.3 exe runs**"
     },
     {
       "id": "gl_system_games",
       "claim": "Games that link the system opengl32.dll: GoldSrc / Counter-Strike 1.6, UT99 OpenGLDrv.",
       "file": "voodoo-cleanroom/README.md",
-      "line": 930,
+      "line": 929,
       "quote": "Games that link the system `opengl32.dll` (GoldSrc / Counter-Strike 1.6, UT99 OpenGLDrv"
     },
     {
       "id": "gl_system_icd",
       "claim": "opengl32 is a KnownDLL on XP; since 0.1.63 our DLL carries the Drv* entry points Microsoft's opengl32 calls, so it is registered as the display driver's ICD.",
       "file": "voodoo-cleanroom/README.md",
-      "line": 932,
+      "line": 931,
       "quote": "copy — `opengl32` is a KnownDLL on XP. Since 0.1.63 the DLL carries the 17 `Drv*` entry points Microsoft's `opengl32` calls"
     },
     {
       "id": "gl_registry",
       "claim": "The system route: system32\\retroicd.dll named under OpenGLDrivers\\3dfx.",
       "file": "voodoo-cleanroom/README.md",
-      "line": 938,
+      "line": 937,
       "quote": "OpenGLDrivers\\3dfx\" /v DLL /t REG_SZ /d retroicd.dll /f"
     },
     {
@@ -76,35 +76,35 @@
       "id": "gl_byname",
       "claim": "The by-name route: retrogl.dll named by the game's own driver cvar (r_glDriver in id Tech 3, gl_driver in Quake II).",
       "file": "voodoo-cleanroom/README.md",
-      "line": 291,
+      "line": 290,
       "quote": "as `retrogl.dll`, named by the game's own driver cvar (`r_glDriver` in id Tech 3, `gl_driver` in Quake II)."
     },
     {
       "id": "icd_to_glide",
       "claim": "The ICD turns OpenGL into Glide calls; Mesa does transform and lighting on the CPU, the Voodoo only rasterizes.",
       "file": "voodoo-cleanroom/README.md",
-      "line": 159,
+      "line": 158,
       "quote": "Turns OpenGL into Glide calls. Mesa does the transform and lighting on the CPU; the Voodoo only rasterizes."
     },
     {
       "id": "glide_mapping",
       "claim": "Glide asks the display driver, through ExtEscape (HWCEXT), for the card's details and for the card's memory mapped into the game's process.",
       "file": "voodoo-cleanroom/README.md",
-      "line": 164,
+      "line": 163,
       "quote": "for the card's details and for the card's memory mapped into the game's process (\"HWCEXT\""
     },
     {
       "id": "glide_h5",
-      "claim": "Glide: our h5 glide3x.dll (fork glide-devel-sezero 104fa84, the samemode build) is in .124's system32.",
+      "claim": "Glide: our h5 glide3x.dll release is the samemode build (fork glide-devel-sezero 104fa84).",
       "file": "voodoo-cleanroom/README.md",
-      "line": 66,
-      "quote": "`glide3x.dll` md5 `0fa2da0a` (fork `glide-devel-sezero` `104fa84`, the samemode build) in `.124`'s system32"
+      "line": 65,
+      "quote": "`glide3x.dll` md5 `0fa2da0a` (fork `glide-devel-sezero` `104fa84`, the samemode build) is the release"
     },
     {
       "id": "glide_sli_aa",
       "claim": "Our h5 Glide drives the V5 6000 under our kernel driver: 4-chip SLI and 2x/4x/8x AA.",
       "file": "voodoo-cleanroom/README.md",
-      "line": 66,
+      "line": 65,
       "quote": "**Drives the V5 6000** under our kernel driver: 4-chip SLI and 2x/4x/8x AA"
     },
     {
@@ -258,7 +258,7 @@
       "id": "hwcext",
       "claim": "On XP the h5 Glide never touches PCI: everything goes through ExtEscape calls to the display driver (HWCEXT).",
       "file": "voodoo-cleanroom/README.md",
-      "line": 422,
+      "line": 421,
       "quote": "On XP the h3 and h5 builds never touch PCI. Everything goes through `ExtEscape` calls to the display driver (\"HWCEXT\""
     },
     {
@@ -349,14 +349,14 @@
       "id": "am_icd",
       "claim": "AmigaMerlin's ICD is one registry value away: OpenGLDrivers\\3dfx\\DLL = 3dfxOGL.dll.",
       "file": "voodoo-cleanroom/README.md",
-      "line": 939,
+      "line": 938,
       "quote": "rem rollback (AmigaMerlin on .124): reg add \"HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\OpenGLDrivers\\3dfx\" /v DLL /t REG_SZ /d 3dfxOGL.dll /f"
     },
     {
       "id": "ab_glide",
       "claim": "A/B over AmigaMerlin's own Glide and display driver: our ICD ran there first.",
       "file": "voodoo-cleanroom/README.md",
-      "line": 104,
+      "line": 103,
       "quote": "Game-local `retrogl.dll` over AmigaMerlin's own Glide and display driver runs Quake II and Quake III on 1, 2 and 4 chips"
     },
     {

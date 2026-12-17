@@ -1,0 +1,20 @@
+quake2: every cell played 688 frames
+quake3: every cell played 1260 frames
+quake2 1024x768: C 173.5 (173.5) asm 174.3 (174.3) delta +0.5 % spread - -> one C cell - no spread
+quake2 640x480: C 212.9 (213.1, 212.8) asm 216.0 (215.9, 216.1) delta +1.4 % spread 0.1 % -> beyond the C spread
+    plain x86 q2_x86noext_640: 210.3 (-1.2 % vs C, -2.6 % vs 3DNow!)
+quake3 1024x768: C 121.7 (121.7) asm 122.4 (122.4) delta +0.6 % spread - -> one C cell - no spread
+quake3 640x480: C 145.7 (145.5, 145.8) asm 147.3 (146.2, 148.5) delta +1.2 % spread 0.2 % -> beyond the C spread
+    plain x86 q3_x86noext_640: 148.8 (+2.2 % vs C, +1.0 % vs 3DNow!)
+cpu: lines 12 - 9 3DNow!, 3 plain x86
+profile (share of all samples; icdprof --top 200), C arm vs asm arm:
+    triangle setup         C   7.2 %   asm   3.5 %
+    grDrawTriangle entry   C   1.5 %   asm   0.8 %
+    triangle arrays        C   1.3 %   asm   1.1 %
+    strips/fans            C   0.7 %   asm   0.0 %
+    texture downloads      C   1.6 %   asm   0.0 %
+    LFB reads              C   0.0 %   asm   0.0 %
+    glide3x.dll total      C  28.7 %   asm  29.3 %   (the listed functions only)
+shot quake2_640x480x32_cfg5_4chip-noaa.png: 18 pixel(s) differ in (571, 142, 585, 149)
+shot quake3_640x480x32_cfg5_4chip-noaa.png: 0 pixel(s) differ
+PROBLEM: shot quake2_640x480x32_cfg5_4chip-noaa.png: 18 pixel(s) differ in (571, 142, 585, 149) - a finding (the two arms should draw the same frame)

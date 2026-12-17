@@ -151,7 +151,7 @@
       ],
       "claim": "28 game servers answered on the dev host; four of them by name",
       "file": "docs/host-issues-log.md",
-      "line": 315,
+      "line": 323,
       "quote": "28/28 game servers answered",
       "also": [
         {
@@ -539,7 +539,7 @@
       "also": [
         {
           "file": "voodoo-cleanroom/README.md",
-          "line": 66,
+          "line": 65,
           "quote": "| **Glide 3, Voodoo 4/5 (`h5`)** |"
         }
       ]
@@ -570,12 +570,12 @@
       ],
       "claim": "the board carries four VSA-100 chips; our Glide drives them in 4-chip SLI with AA",
       "file": "voodoo-cleanroom/README.md",
-      "line": 104,
+      "line": 103,
       "quote": "Voodoo 5 6000 (Strange God AGP reproduction, `121A:0009`, 4 VSA-100 chips)",
       "also": [
         {
           "file": "voodoo-cleanroom/README.md",
-          "line": 66,
+          "line": 65,
           "quote": "under our kernel driver: 4-chip SLI and 2x/4x/8x AA"
         },
         {

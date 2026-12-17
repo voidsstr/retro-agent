@@ -1,0 +1,43 @@
+# The 094g pair before and after the final review's three Glide fixes (2026-12-16; no hardware).
+# old: fork dd7bd26 - glide3x_h5_094g_c_7a2f2f69.dll, glide3x_h5_094g_x86_3812581d.dll
+#      (git show 442ec600:voodoo-cleanroom/vcr-kmd/evidence/perf_1216/glide094/<name>)
+# new: fork cc72588 = dd7bd26 + merges of 57fed0a PARTIALROW-TEXBYTES (gtexdl.c), db99bd6 OSD-FRAMEGATE
+#      (gosd.h, gosd.c) and af8d5ce AAF-KILLREAD (h5aafilter.h, hwcaaf.c) - this directory's
+#      glide3x_h5_094g_c_d2c099dc.dll and glide3x_h5_094g_x86_dfc09847.dll. All four built by
+#      build-stack.sh --h5-only at the same output path (base 0x6e440000).
+#
+# Method: i686-w64-mingw32-objdump -d of each DLL, split at its symbols; every instruction with its
+# address taken out (absolute operands in the image -> ADDR, <sym+off> -> <sym>, jump/call targets ->
+# TARGET) and the alignment padding after a function's last instruction dropped (a build whose code
+# moved pads differently); a function DIFFERS when its instruction list does. The parser refuses a
+# disassembly it read no instructions from (a first version matched none and called all equal).
+#
+# Result, both variants: exactly the three functions the fixes are in differ - aafDiagAaFilter and
+# h5AafDiagShown are inlined into hwcAafOpen, gosd_frame into _grOsdSwap - and every other function
+# (592 of 595 in the C build, 1047 of 1050 in the asm build) is instruction for instruction the
+# dd7bd26 build's. Imports and exports are unchanged (check_094g.txt).
+
+== C variant: glide3x_h5_094g_c_7a2f2f69.dll -> glide3x_h5_094g_c_d2c099dc.dll
+instructions: 88509 old, 88567 new
+functions: 595 old, 595 new; same instructions: 592
+differ (3):
+    __grOsdSwap                                    675 ->   672 instructions
+    _grTexDownloadMipMapLevelPartialRowExt@44      418 ->   416 instructions
+    _hwcAafOpen                                   2530 ->  2593 instructions
+only in the old build: none
+only in the new build: none
+
+(The instruction-level diff of these three functions is register allocation and block order
+around the changed source lines - grTexDownloadMipMapLevelPartialRowExt's one counter line,
+_grOsdSwap's gate, hwcAafOpen's kill-switch read and log - so it is not reproduced here; rerun
+the method above to read it.)
+
+== x86 variant: glide3x_h5_094g_x86_3812581d.dll -> glide3x_h5_094g_x86_dfc09847.dll
+instructions: 93566 old, 93624 new
+functions: 1050 old, 1050 new; same instructions: 1047
+differ (3):
+    __grOsdSwap                                    675 ->   672 instructions
+    _grTexDownloadMipMapLevelPartialRowExt@44      418 ->   416 instructions
+    _hwcAafOpen                                   2530 ->  2593 instructions
+only in the old build: none
+only in the new build: none

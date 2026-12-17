@@ -1,0 +1,22 @@
+# ab_check.py preflight/post send these to 192.168.1.124:9898, in this order - all read-only
+# (REGREAD, EXEC `set`, DIRLIST, DOWNLOAD). Refused: FX_GLIDE_NO_CPU_EXTENSIONS set to a non-zero number in
+# any of the first four keys or the two Environment keys, or in the agent's environment;
+# system32 glide3x.dll not md5 d2c099dcec69fad30b6aace6d3eecf5f; a glide3x.dll in a game directory; an ICD
+# file the round would overwrite (not the md5 of ICD=). The profile DOWNLOADs record what the
+# box held before the round, so a profile this round did not write is never believed.
+REGREAD HKCU "SYSTEM\CurrentControlSet\Services\3dfxvs\Device0\glide"
+REGREAD HKCU "SYSTEM\CurrentControlSet\Services\banshee\Device0\glide"
+REGREAD HKLM "SYSTEM\CurrentControlSet\Services\3dfxvs\Device0\glide"
+REGREAD HKLM "SYSTEM\CurrentControlSet\Services\banshee\Device0\glide"
+REGREAD HKLM "SYSTEM\CurrentControlSet\Services\3dfxvs\Device0"
+REGREAD HKCU "Environment"
+REGREAD HKLM "SYSTEM\CurrentControlSet\Control\Session Manager\Environment"
+EXEC cmd /c set FX_GLIDE_NO_CPU_EXTENSIONS
+DOWNLOAD C:\WINDOWS\system32\glide3x.dll
+DIRLIST C:\Games\Quake3-TeamArena
+DIRLIST C:\Games\Quake2Complete
+DOWNLOAD C:\RETRO_AGENT\cr\maplog.txt
+DOWNLOAD C:\Games\Quake3-TeamArena\retrogl.dll
+DOWNLOAD C:\Games\Quake2Complete\retrogl.dll
+DOWNLOAD C:\RETRO_AGENT\cr\prof_q3_c.txt
+DOWNLOAD C:\RETRO_AGENT\cr\prof_q3_x86.txt

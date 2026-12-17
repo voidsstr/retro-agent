@@ -1,0 +1,14 @@
+# What every file in this directory was built from (2026-12-16, the Glide integrator after the final
+# review; no hardware).
+# The DLLs: voodoo-cleanroom/build-stack.sh --h5-only in the worktree .claude/worktrees/glide094,
+# whose voodoo-cleanroom/build/retro3dfx-glide was a clean checkout of this fork commit (the
+# build's own lib/glide3x_us.def aside; the tracked glide.res the final `make clean` deletes was
+# restored from git after the build), with the main tree's nasm 2.16.03 on PATH. vcrctl:
+# vcr-kmd/Makefile's command line over vcr-kmd/tools/vcrctl.c of retro-agent branch worktree-glide094
+# (= worktree-quincunx's; rebuilt from dd7bd26's integration branch it differs from this exe only in
+# the PE link time and checksum, 5 bytes; vcrctl.c has not changed since).
+# tests/python/test_h5_glide_094g.py reads the fork line below.
+fork cc72588f044c465415eab924541e126215e2aa75 retro3dfx-094g
+glide3x_h5_094g_c_d2c099dc.dll    C triangle setup (GLIDE_USE_C_TRISETUP)
+glide3x_h5_094g_x86_dfc09847.dll  asm triangle setup + 3DNow!/MMX/SSE by CPUID (USE_X86 USE_3DNOW USE_MMX USE_SSE)
+vcrctl_094g_38d545ab.exe          i686-w64-mingw32-gcc -O2 -Wall -Wextra -march=i586 -DWINVER=0x0501 -D_WIN32_WINNT=0x0501 -Iinclude tools/vcrctl.c -static -lgdi32 -luser32

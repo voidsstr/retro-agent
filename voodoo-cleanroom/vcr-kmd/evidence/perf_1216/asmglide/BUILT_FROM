@@ -1,0 +1,6 @@
+# The fork voidsstr/retro3dfx-glide commit each DLL in this directory was built from, by
+# voodoo-cleanroom/build-stack.sh --h5-only. tests/python/test_h5_glide_asm_build.py reads the
+# fork SOURCES at these commits (`git show <commit>:<path>` in the fork clone), never the clone's
+# checked-out files, and skips loudly when the clone lacks the commit.
+glide3x_h5_x86.dll b11235b57403a2bb88add7e1916d30e61ef31f78 retro3dfx-asm-104fa84 = 104fa84 + TLS64-GUARD + PARTIALROW-4BIT (+ r2) + CPU-PATH + LFB-DSTALIGN
+glide3x_h5.dll 104fa843ea940f6f85a8eb65de2849e0a57ef2f1 glide-devel-sezero = the code of .124's system32 glide3x.dll (0fa2da0a)

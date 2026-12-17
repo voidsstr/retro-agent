@@ -272,42 +272,42 @@
       "id": "cfg_glide",
       "claim": "Glide, not the display driver, reads the topology from SSTH3_SLI_AA_CONFIGURATION.",
       "file": "voodoo-cleanroom/README.md",
-      "line": 478,
+      "line": 477,
       "quote": "Glide — not the display driver — reads the topology from"
     },
     {
       "id": "cfg_request",
       "claim": "Glide asks the driver to program it with SLI_AA_REQUEST.",
       "file": "voodoo-cleanroom/README.md",
-      "line": 480,
+      "line": 479,
       "quote": "with `SLI_AA_REQUEST`:"
     },
     {
       "id": "cfg5",
       "claim": "cfg 5: 4-way SLI; the code falls through to the default, all chips SLI.",
       "file": "voodoo-cleanroom/README.md",
-      "line": 488,
+      "line": 487,
       "quote": "| 5 | 4-way SLI (4-chip) | falls through to the default: all chips SLI |"
     },
     {
       "id": "cfg6",
       "claim": "cfg 6 on a 4-chip board: 2-way SLI + 2x AA.",
       "file": "voodoo-cleanroom/README.md",
-      "line": 489,
+      "line": 488,
       "quote": "on a 4-chip board, 2-way SLI + 2× AA"
     },
     {
       "id": "cfg7",
       "claim": "cfg 7 on a 4-chip board: 4x AA with no SLI, 1 sample per chip.",
       "file": "voodoo-cleanroom/README.md",
-      "line": 490,
+      "line": 489,
       "quote": "on a 4-chip board, 4× AA with **no** SLI (1 sample per chip)"
     },
     {
       "id": "cfg8",
       "claim": "cfg 8: 8x AA, no SLI, 2 samples per chip on a 4-chip board.",
       "file": "voodoo-cleanroom/README.md",
-      "line": 491,
+      "line": 490,
       "quote": "| 8 | 8× AA, no SLI | 8 samples (2 per chip on a 4-chip board) |"
     },
     {

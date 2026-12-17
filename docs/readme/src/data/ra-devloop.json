@@ -7,7 +7,7 @@
    "figure": "ra-devloop",
    "claim": "the clean-room stack builds with mingw gcc 13 on Linux",
    "file": "voodoo-cleanroom/README.md",
-   "line": 1970,
+   "line": 1969,
    "quote": "mingw gcc 13 on Linux"
   },
   {
@@ -511,7 +511,7 @@
    "figure": "ra-devloop",
    "claim": "C:\\retrogl.log is the ICD tracer",
    "file": "voodoo-cleanroom/README.md",
-   "line": 956,
+   "line": 955,
    "quote": "### 11.1 `C:\\retrogl.log` — the ICD tracer"
   },
   {
@@ -519,7 +519,7 @@
    "figure": "ra-devloop",
    "claim": "it opens, flushes and closes the file on every line, so it survives a crash",
    "file": "voodoo-cleanroom/README.md",
-   "line": 958,
+   "line": 957,
    "quote": "opens, flushes and closes the file on every line**, so the log survives a crash."
   },
   {
@@ -527,7 +527,7 @@
    "figure": "ra-devloop",
    "claim": "it records which glide3x.dll was loaded",
    "file": "voodoo-cleanroom/README.md",
-   "line": 964,
+   "line": 963,
    "quote": "which `glide3x.dll` was loaded"
   },
   {
@@ -535,7 +535,7 @@
    "figure": "ra-devloop",
    "claim": "it records the grSstWinOpen arguments",
    "file": "voodoo-cleanroom/README.md",
-   "line": 966,
+   "line": 965,
    "quote": "the exact `grSstWinOpen` arguments and return value"
   },
   {
@@ -543,7 +543,7 @@
    "figure": "ra-devloop",
    "claim": "and every failure branch",
    "file": "voodoo-cleanroom/README.md",
-   "line": 967,
+   "line": 966,
    "quote": "every failure branch."
   },
   {

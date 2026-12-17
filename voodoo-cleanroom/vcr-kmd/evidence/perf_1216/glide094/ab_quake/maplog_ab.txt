@@ -1,0 +1,216 @@
+pid=1072 chips=4 realChips=4
+chip0[0]=0x06130000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x06130000 RegionSize=0x2000000
+chip0[1]=0x08130000 State=0x1000 Type=0x40000 Protect=0x4 AllocBase=0x08130000 RegionSize=0x10000000
+chip1[0]=0x003d0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x003d0000 RegionSize=0x1000
+chip1[1]=0x003e0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x003e0000 RegionSize=0x1000
+chip1[2]=0x003f0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x003f0000 RegionSize=0x1000
+chip1[3]=0x18130000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18130000 RegionSize=0x1000
+chip2[0]=0x18140000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18140000 RegionSize=0x1000
+chip2[1]=0x18150000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18150000 RegionSize=0x1000
+chip2[2]=0x18160000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18160000 RegionSize=0x1000
+chip2[3]=0x18170000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18170000 RegionSize=0x1000
+chip3[0]=0x18180000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18180000 RegionSize=0x1000
+chip3[1]=0x18190000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18190000 RegionSize=0x1000
+chip3[2]=0x181a0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x181a0000 RegionSize=0x1000
+chip3[3]=0x181b0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x181b0000 RegionSize=0x1000
+cpu: pid=1072 AuthenticAMD family 6 model 8 stepping 1 features=0x3b os_support=0x3b -> triangles 3DNow!, triangle arrays 3DNow!, strips/fans 3DNow!, texture downloads 3DNow!+MMX, LFB copies MMX
+SLI_AA_REQUEST(open) retVal=1 resStatus=1 chips=4 realChips=4 sliEn=1 aaEn=0 nlines=8 analog=1 aaSampleHigh=0 bpp=32
+UNMAP9x pid=1072 board=0 handle=1072 (context 1072, proc 1072) retVal=1
+pid=428 chips=4 realChips=4
+chip0[0]=0x06130000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x06130000 RegionSize=0x2000000
+chip0[1]=0x08130000 State=0x1000 Type=0x40000 Protect=0x4 AllocBase=0x08130000 RegionSize=0x10000000
+chip1[0]=0x003d0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x003d0000 RegionSize=0x1000
+chip1[1]=0x003e0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x003e0000 RegionSize=0x1000
+chip1[2]=0x003f0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x003f0000 RegionSize=0x1000
+chip1[3]=0x18130000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18130000 RegionSize=0x1000
+chip2[0]=0x18140000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18140000 RegionSize=0x1000
+chip2[1]=0x18150000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18150000 RegionSize=0x1000
+chip2[2]=0x18160000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18160000 RegionSize=0x1000
+chip2[3]=0x18170000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18170000 RegionSize=0x1000
+chip3[0]=0x18180000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18180000 RegionSize=0x1000
+chip3[1]=0x18190000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18190000 RegionSize=0x1000
+chip3[2]=0x181a0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x181a0000 RegionSize=0x1000
+chip3[3]=0x181b0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x181b0000 RegionSize=0x1000
+cpu: pid=428 AuthenticAMD family 6 model 8 stepping 1 features=0x3b os_support=0x3b -> triangles 3DNow!, triangle arrays 3DNow!, strips/fans 3DNow!, texture downloads 3DNow!+MMX, LFB copies MMX
+SLI_AA_REQUEST(open) retVal=1 resStatus=1 chips=4 realChips=4 sliEn=1 aaEn=0 nlines=8 analog=1 aaSampleHigh=0 bpp=32
+UNMAP9x pid=428 board=0 handle=428 (context 428, proc 428) retVal=1
+pid=1908 chips=4 realChips=4
+chip0[0]=0x06130000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x06130000 RegionSize=0x2000000
+chip0[1]=0x08130000 State=0x1000 Type=0x40000 Protect=0x4 AllocBase=0x08130000 RegionSize=0x10000000
+chip1[0]=0x003d0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x003d0000 RegionSize=0x1000
+chip1[1]=0x003e0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x003e0000 RegionSize=0x1000
+chip1[2]=0x003f0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x003f0000 RegionSize=0x1000
+chip1[3]=0x18130000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18130000 RegionSize=0x1000
+chip2[0]=0x18140000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18140000 RegionSize=0x1000
+chip2[1]=0x18150000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18150000 RegionSize=0x1000
+chip2[2]=0x18160000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18160000 RegionSize=0x1000
+chip2[3]=0x18170000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18170000 RegionSize=0x1000
+chip3[0]=0x18180000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18180000 RegionSize=0x1000
+chip3[1]=0x18190000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18190000 RegionSize=0x1000
+chip3[2]=0x181a0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x181a0000 RegionSize=0x1000
+chip3[3]=0x181b0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x181b0000 RegionSize=0x1000
+cpu: pid=1908 AuthenticAMD family 6 model 8 stepping 1 features=0x3b os_support=0x3b -> triangles 3DNow!, triangle arrays 3DNow!, strips/fans 3DNow!, texture downloads 3DNow!+MMX, LFB copies MMX
+SLI_AA_REQUEST(open) retVal=1 resStatus=1 chips=4 realChips=4 sliEn=1 aaEn=0 nlines=32 analog=1 aaSampleHigh=0 bpp=32
+UNMAP9x pid=1908 board=0 handle=1908 (context 1908, proc 1908) retVal=1
+pid=1820 chips=4 realChips=4
+chip0[0]=0x020b0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x020b0000 RegionSize=0x2000000
+chip0[1]=0x100f0000 State=0x1000 Type=0x40000 Protect=0x4 AllocBase=0x100f0000 RegionSize=0x10000000
+chip1[0]=0x040b0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x040b0000 RegionSize=0x1000
+chip1[1]=0x040c0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x040c0000 RegionSize=0x1000
+chip1[2]=0x040d0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x040d0000 RegionSize=0x1000
+chip1[3]=0x040e0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x040e0000 RegionSize=0x1000
+chip2[0]=0x040f0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x040f0000 RegionSize=0x1000
+chip2[1]=0x04100000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x04100000 RegionSize=0x1000
+chip2[2]=0x04110000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x04110000 RegionSize=0x1000
+chip2[3]=0x04120000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x04120000 RegionSize=0x1000
+chip3[0]=0x04130000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x04130000 RegionSize=0x1000
+chip3[1]=0x04140000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x04140000 RegionSize=0x1000
+chip3[2]=0x04150000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x04150000 RegionSize=0x1000
+chip3[3]=0x04160000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x04160000 RegionSize=0x1000
+cpu: pid=1820 AuthenticAMD family 6 model 8 stepping 1 features=0x3b os_support=0x3b -> triangles 3DNow!, triangle arrays 3DNow!, strips/fans 3DNow!, texture downloads 3DNow!+MMX, LFB copies MMX
+SLI_AA_REQUEST(open) retVal=1 resStatus=1 chips=4 realChips=4 sliEn=1 aaEn=0 nlines=8 analog=1 aaSampleHigh=0 bpp=32
+UNMAP9x pid=1820 board=0 handle=1820 (context 1820, proc 1820) retVal=1
+pid=1820 chips=4 realChips=4
+chip0[0]=0x020c0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x020c0000 RegionSize=0x2000000
+chip0[1]=0x100f0000 State=0x1000 Type=0x40000 Protect=0x4 AllocBase=0x100f0000 RegionSize=0x10000000
+chip1[0]=0x040c0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x040c0000 RegionSize=0x1000
+chip1[1]=0x040d0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x040d0000 RegionSize=0x1000
+chip1[2]=0x040e0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x040e0000 RegionSize=0x1000
+chip1[3]=0x040f0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x040f0000 RegionSize=0x1000
+chip2[0]=0x04100000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x04100000 RegionSize=0x1000
+chip2[1]=0x04110000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x04110000 RegionSize=0x1000
+chip2[2]=0x04120000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x04120000 RegionSize=0x1000
+chip2[3]=0x04130000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x04130000 RegionSize=0x1000
+chip3[0]=0x04140000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x04140000 RegionSize=0x1000
+chip3[1]=0x04150000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x04150000 RegionSize=0x1000
+chip3[2]=0x04160000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x04160000 RegionSize=0x1000
+chip3[3]=0x04170000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x04170000 RegionSize=0x1000
+cpu: pid=1820 AuthenticAMD family 6 model 8 stepping 1 features=0x3b os_support=0x3b -> triangles 3DNow!, triangle arrays 3DNow!, strips/fans 3DNow!, texture downloads 3DNow!+MMX, LFB copies MMX
+SLI_AA_REQUEST(open) retVal=1 resStatus=1 chips=4 realChips=4 sliEn=1 aaEn=0 nlines=8 analog=1 aaSampleHigh=0 bpp=32
+UNMAP9x pid=1820 board=0 handle=1820 (context 1820, proc 1820) retVal=1
+pid=1284 chips=4 realChips=4
+chip0[0]=0x020b0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x020b0000 RegionSize=0x2000000
+chip0[1]=0x100f0000 State=0x1000 Type=0x40000 Protect=0x4 AllocBase=0x100f0000 RegionSize=0x10000000
+chip1[0]=0x040b0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x040b0000 RegionSize=0x1000
+chip1[1]=0x040c0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x040c0000 RegionSize=0x1000
+chip1[2]=0x040d0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x040d0000 RegionSize=0x1000
+chip1[3]=0x040e0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x040e0000 RegionSize=0x1000
+chip2[0]=0x040f0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x040f0000 RegionSize=0x1000
+chip2[1]=0x04100000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x04100000 RegionSize=0x1000
+chip2[2]=0x04110000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x04110000 RegionSize=0x1000
+chip2[3]=0x04120000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x04120000 RegionSize=0x1000
+chip3[0]=0x04130000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x04130000 RegionSize=0x1000
+chip3[1]=0x04140000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x04140000 RegionSize=0x1000
+chip3[2]=0x04150000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x04150000 RegionSize=0x1000
+chip3[3]=0x04160000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x04160000 RegionSize=0x1000
+cpu: pid=1284 AuthenticAMD family 6 model 8 stepping 1 features=0x3b os_support=0x3b -> triangles 3DNow!, triangle arrays 3DNow!, strips/fans 3DNow!, texture downloads 3DNow!+MMX, LFB copies MMX
+SLI_AA_REQUEST(open) retVal=1 resStatus=1 chips=4 realChips=4 sliEn=1 aaEn=0 nlines=8 analog=1 aaSampleHigh=0 bpp=32
+UNMAP9x pid=1284 board=0 handle=1284 (context 1284, proc 1284) retVal=1
+pid=1284 chips=4 realChips=4
+chip0[0]=0x020c0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x020c0000 RegionSize=0x2000000
+chip0[1]=0x100f0000 State=0x1000 Type=0x40000 Protect=0x4 AllocBase=0x100f0000 RegionSize=0x10000000
+chip1[0]=0x040c0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x040c0000 RegionSize=0x1000
+chip1[1]=0x040d0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x040d0000 RegionSize=0x1000
+chip1[2]=0x040e0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x040e0000 RegionSize=0x1000
+chip1[3]=0x040f0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x040f0000 RegionSize=0x1000
+chip2[0]=0x04100000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x04100000 RegionSize=0x1000
+chip2[1]=0x04110000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x04110000 RegionSize=0x1000
+chip2[2]=0x04120000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x04120000 RegionSize=0x1000
+chip2[3]=0x04130000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x04130000 RegionSize=0x1000
+chip3[0]=0x04140000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x04140000 RegionSize=0x1000
+chip3[1]=0x04150000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x04150000 RegionSize=0x1000
+chip3[2]=0x04160000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x04160000 RegionSize=0x1000
+chip3[3]=0x04170000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x04170000 RegionSize=0x1000
+cpu: pid=1284 AuthenticAMD family 6 model 8 stepping 1 features=0x3b os_support=0x3b -> triangles 3DNow!, triangle arrays 3DNow!, strips/fans 3DNow!, texture downloads 3DNow!+MMX, LFB copies MMX
+SLI_AA_REQUEST(open) retVal=1 resStatus=1 chips=4 realChips=4 sliEn=1 aaEn=0 nlines=8 analog=1 aaSampleHigh=0 bpp=32
+UNMAP9x pid=1284 board=0 handle=1284 (context 1284, proc 1284) retVal=1
+pid=1888 chips=4 realChips=4
+chip0[0]=0x020b0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x020b0000 RegionSize=0x2000000
+chip0[1]=0x100f0000 State=0x1000 Type=0x40000 Protect=0x4 AllocBase=0x100f0000 RegionSize=0x10000000
+chip1[0]=0x040b0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x040b0000 RegionSize=0x1000
+chip1[1]=0x040c0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x040c0000 RegionSize=0x1000
+chip1[2]=0x040d0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x040d0000 RegionSize=0x1000
+chip1[3]=0x040e0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x040e0000 RegionSize=0x1000
+chip2[0]=0x040f0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x040f0000 RegionSize=0x1000
+chip2[1]=0x04100000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x04100000 RegionSize=0x1000
+chip2[2]=0x04110000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x04110000 RegionSize=0x1000
+chip2[3]=0x04120000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x04120000 RegionSize=0x1000
+chip3[0]=0x04130000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x04130000 RegionSize=0x1000
+chip3[1]=0x04140000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x04140000 RegionSize=0x1000
+chip3[2]=0x04150000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x04150000 RegionSize=0x1000
+chip3[3]=0x04160000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x04160000 RegionSize=0x1000
+cpu: pid=1888 AuthenticAMD family 6 model 8 stepping 1 features=0x3b os_support=0x3b -> triangles 3DNow!, triangle arrays 3DNow!, strips/fans 3DNow!, texture downloads 3DNow!+MMX, LFB copies MMX
+SLI_AA_REQUEST(open) retVal=1 resStatus=1 chips=4 realChips=4 sliEn=1 aaEn=0 nlines=32 analog=1 aaSampleHigh=0 bpp=32
+UNMAP9x pid=1888 board=0 handle=1888 (context 1888, proc 1888) retVal=1
+pid=1408 chips=4 realChips=4
+chip0[0]=0x06130000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x06130000 RegionSize=0x2000000
+chip0[1]=0x08130000 State=0x1000 Type=0x40000 Protect=0x4 AllocBase=0x08130000 RegionSize=0x10000000
+chip1[0]=0x003d0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x003d0000 RegionSize=0x1000
+chip1[1]=0x003e0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x003e0000 RegionSize=0x1000
+chip1[2]=0x003f0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x003f0000 RegionSize=0x1000
+chip1[3]=0x18130000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18130000 RegionSize=0x1000
+chip2[0]=0x18140000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18140000 RegionSize=0x1000
+chip2[1]=0x18150000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18150000 RegionSize=0x1000
+chip2[2]=0x18160000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18160000 RegionSize=0x1000
+chip2[3]=0x18170000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18170000 RegionSize=0x1000
+chip3[0]=0x18180000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18180000 RegionSize=0x1000
+chip3[1]=0x18190000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18190000 RegionSize=0x1000
+chip3[2]=0x181a0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x181a0000 RegionSize=0x1000
+chip3[3]=0x181b0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x181b0000 RegionSize=0x1000
+cpu: pid=1408 AuthenticAMD family 6 model 8 stepping 1 features=0x3b os_support=0x3b -> triangles 3DNow!, triangle arrays 3DNow!, strips/fans 3DNow!, texture downloads 3DNow!+MMX, LFB copies MMX
+SLI_AA_REQUEST(open) retVal=1 resStatus=1 chips=4 realChips=4 sliEn=1 aaEn=0 nlines=32 analog=1 aaSampleHigh=0 bpp=32
+UNMAP9x pid=1408 board=0 handle=1408 (context 1408, proc 1408) retVal=1
+pid=284 chips=4 realChips=4
+chip0[0]=0x06130000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x06130000 RegionSize=0x2000000
+chip0[1]=0x08130000 State=0x1000 Type=0x40000 Protect=0x4 AllocBase=0x08130000 RegionSize=0x10000000
+chip1[0]=0x003d0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x003d0000 RegionSize=0x1000
+chip1[1]=0x003e0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x003e0000 RegionSize=0x1000
+chip1[2]=0x003f0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x003f0000 RegionSize=0x1000
+chip1[3]=0x18130000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18130000 RegionSize=0x1000
+chip2[0]=0x18140000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18140000 RegionSize=0x1000
+chip2[1]=0x18150000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18150000 RegionSize=0x1000
+chip2[2]=0x18160000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18160000 RegionSize=0x1000
+chip2[3]=0x18170000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18170000 RegionSize=0x1000
+chip3[0]=0x18180000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18180000 RegionSize=0x1000
+chip3[1]=0x18190000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x18190000 RegionSize=0x1000
+chip3[2]=0x181a0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x181a0000 RegionSize=0x1000
+chip3[3]=0x181b0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x181b0000 RegionSize=0x1000
+cpu: pid=284 AuthenticAMD family 6 model 8 stepping 1 features=0x0 os_support=0x0 FX_GLIDE_NO_CPU_EXTENSIONS (no MMX/3DNow!/SSE routine) -> triangles x86 asm, triangle arrays C, strips/fans x86 asm, texture downloads C, LFB copies x87
+SLI_AA_REQUEST(open) retVal=1 resStatus=1 chips=4 realChips=4 sliEn=1 aaEn=0 nlines=8 analog=1 aaSampleHigh=0 bpp=32
+UNMAP9x pid=284 board=0 handle=284 (context 284, proc 284) retVal=1
+pid=536 chips=4 realChips=4
+chip0[0]=0x020b0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x020b0000 RegionSize=0x2000000
+chip0[1]=0x100f0000 State=0x1000 Type=0x40000 Protect=0x4 AllocBase=0x100f0000 RegionSize=0x10000000
+chip1[0]=0x040b0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x040b0000 RegionSize=0x1000
+chip1[1]=0x040c0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x040c0000 RegionSize=0x1000
+chip1[2]=0x040d0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x040d0000 RegionSize=0x1000
+chip1[3]=0x040e0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x040e0000 RegionSize=0x1000
+chip2[0]=0x040f0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x040f0000 RegionSize=0x1000
+chip2[1]=0x04100000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x04100000 RegionSize=0x1000
+chip2[2]=0x04110000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x04110000 RegionSize=0x1000
+chip2[3]=0x04120000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x04120000 RegionSize=0x1000
+chip3[0]=0x04130000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x04130000 RegionSize=0x1000
+chip3[1]=0x04140000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x04140000 RegionSize=0x1000
+chip3[2]=0x04150000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x04150000 RegionSize=0x1000
+chip3[3]=0x04160000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x04160000 RegionSize=0x1000
+cpu: pid=536 AuthenticAMD family 6 model 8 stepping 1 features=0x0 os_support=0x0 FX_GLIDE_NO_CPU_EXTENSIONS (no MMX/3DNow!/SSE routine) -> triangles x86 asm, triangle arrays C, strips/fans x86 asm, texture downloads C, LFB copies x87
+SLI_AA_REQUEST(open) retVal=1 resStatus=1 chips=4 realChips=4 sliEn=1 aaEn=0 nlines=8 analog=1 aaSampleHigh=0 bpp=32
+UNMAP9x pid=536 board=0 handle=536 (context 536, proc 536) retVal=1
+pid=536 chips=4 realChips=4
+chip0[0]=0x020c0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x020c0000 RegionSize=0x2000000
+chip0[1]=0x100f0000 State=0x1000 Type=0x40000 Protect=0x4 AllocBase=0x100f0000 RegionSize=0x10000000
+chip1[0]=0x040c0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x040c0000 RegionSize=0x1000
+chip1[1]=0x040d0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x040d0000 RegionSize=0x1000
+chip1[2]=0x040e0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x040e0000 RegionSize=0x1000
+chip1[3]=0x040f0000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x040f0000 RegionSize=0x1000
+chip2[0]=0x04100000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x04100000 RegionSize=0x1000
+chip2[1]=0x04110000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x04110000 RegionSize=0x1000
+chip2[2]=0x04120000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x04120000 RegionSize=0x1000
+chip2[3]=0x04130000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x04130000 RegionSize=0x1000
+chip3[0]=0x04140000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x04140000 RegionSize=0x1000
+chip3[1]=0x04150000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x04150000 RegionSize=0x1000
+chip3[2]=0x04160000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x04160000 RegionSize=0x1000
+chip3[3]=0x04170000 State=0x1000 Type=0x40000 Protect=0x204 AllocBase=0x04170000 RegionSize=0x1000
+cpu: pid=536 AuthenticAMD family 6 model 8 stepping 1 features=0x0 os_support=0x0 FX_GLIDE_NO_CPU_EXTENSIONS (no MMX/3DNow!/SSE routine) -> triangles x86 asm, triangle arrays C, strips/fans x86 asm, texture downloads C, LFB copies x87
+SLI_AA_REQUEST(open) retVal=1 resStatus=1 chips=4 realChips=4 sliEn=1 aaEn=0 nlines=8 analog=1 aaSampleHigh=0 bpp=32
+UNMAP9x pid=536 board=0 handle=536 (context 536, proc 536) retVal=1

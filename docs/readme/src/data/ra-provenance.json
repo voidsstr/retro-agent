@@ -7,7 +7,7 @@
       "text": "Mesa's Glide driver",
       "claim": "The ICD is a fork of Mesa's Glide driver.",
       "file": "voodoo-cleanroom/README.md",
-      "line": 275,
+      "line": 274,
       "quote": "A fork of **Mesa 6.2.2's Glide driver** (`src/mesa/drivers/glide/`), from"
     },
     {
@@ -15,7 +15,7 @@
       "text": "src/mesa/drivers/glide",
       "claim": "The Glide driver lives in Mesa's src/mesa/drivers/glide.",
       "file": "voodoo-cleanroom/README.md",
-      "line": 275,
+      "line": 274,
       "quote": "A fork of **Mesa 6.2.2's Glide driver** (`src/mesa/drivers/glide/`), from"
     },
     {
@@ -48,7 +48,7 @@
       "text": "Mesa 6.2.2",
       "claim": "sezero's MesaFX-6.2 carries Mesa 6.2.2's Glide driver.",
       "file": "voodoo-cleanroom/README.md",
-      "line": 275,
+      "line": 274,
       "quote": "A fork of **Mesa 6.2.2's Glide driver** (`src/mesa/drivers/glide/`), from sezero's [MesaFX-6.2](https://github.com/sezero/MesaFX-6.2)"
     },
     {
@@ -80,12 +80,12 @@
     },
     {
       "id": "gl-version",
-      "text": "OpenGL ICD 0.1.93 r10",
-      "claim": "The current ICD build is 0.1.93 r10 (fork master 26d6ee5).",
-      "md": "OpenGL ICD **0.1.93 r10** (fork master `26d6ee5`)",
+      "text": "OpenGL ICD 0.1.94",
+      "claim": "The current ICD build is 0.1.94 (fork master 867a435).",
+      "md": "OpenGL ICD **0.1.94** (fork master `867a435`)",
       "file": "voodoo-cleanroom/README.md",
-      "line": 64,
-      "quote": "| **OpenGL ICD** (MesaFX 6.2.2 fork) | **0.1.93 r10** (fork master `26d6ee5`"
+      "line": 63,
+      "quote": "| **OpenGL ICD** (MesaFX 6.2.2 fork) | **0.1.94** (fork master `867a435`"
     },
     {
       "id": "gl-files",
@@ -93,7 +93,7 @@
       "claim": "It runs the V5 6000 on .124 as the system ICD retroicd.dll and game-local retrogl.dll.",
       "md": "the system ICD `retroicd.dll` and game-local `retrogl.dll` on .124",
       "file": "voodoo-cleanroom/README.md",
-      "line": 64,
+      "line": 63,
       "quote": "**Runs the V5 6000 on `.124`** as the system ICD (`retroicd.dll`) and game-local (`retrogl.dll`)"
     },
     {
@@ -102,7 +102,7 @@
       "claim": "The stock DOOM 3 1.3 exe runs on it.",
       "md": "runs the stock DOOM 3 1.3 exe",
       "file": "voodoo-cleanroom/README.md",
-      "line": 64,
+      "line": 63,
       "quote": "**the stock DOOM 3 1.3 exe runs**"
     },
     {
@@ -268,7 +268,7 @@
       "claim": "Fork 839143c: h5 TLS accessor (H1), grGetString guard, map/slave/SLI-AA guards, XP escape, FX_GLIDE_BPP (H1-H7).",
       "md": "h5 init fixes H1–H7 (TLS accessor, `grGetString` and map/slave/SLI-AA guards, XP escape)",
       "file": "voodoo-cleanroom/README.md",
-      "line": 1693,
+      "line": 1692,
       "quote": "h5: TLS accessor (H1), `grGetString` guard, map/slave/SLI-AA guards, XP escape, `FX_GLIDE_BPP` (H1–H7)"
     },
     {
@@ -277,24 +277,24 @@
       "claim": "Fork 694e2e3 bounds the FIFO makeRoom stall and grSstIdle busy-wait (G3); SLIAA-GUARD refuses SLI/AA requests no kernel can program.",
       "md": "bounded FIFO waits (G3), the SLI/AA guard",
       "file": "voodoo-cleanroom/README.md",
-      "line": 1694,
+      "line": 1693,
       "quote": "h5 G3: the FIFO `makeRoom` stall and `grSstIdle` busy-wait bounded",
       "also": [
         {
           "file": "voodoo-cleanroom/README.md",
-          "line": 1700,
+          "line": 1699,
           "quote": "SLIAA-GUARD: refuse SLI/AA requests no kernel can program"
         }
       ]
     },
     {
       "id": "glide-dll",
-      "text": "glide3x.dll 104fa84 on .124",
-      "claim": "glide3x.dll from fork glide-devel-sezero 104fa84 is in .124's system32.",
-      "md": "`glide3x.dll` `104fa84` in .124's system32",
+      "text": "glide3x.dll 104fa84, the release",
+      "claim": "The h5 glide3x.dll release is fork glide-devel-sezero 104fa84 (the samemode build).",
+      "md": "`glide3x.dll` `104fa84`, the release",
       "file": "voodoo-cleanroom/README.md",
-      "line": 66,
-      "quote": "`glide3x.dll` md5 `0fa2da0a` (fork `glide-devel-sezero` `104fa84`, the samemode build) in `.124`'s system32"
+      "line": 65,
+      "quote": "`glide3x.dll` md5 `0fa2da0a` (fork `glide-devel-sezero` `104fa84`, the samemode build) is the release"
     },
     {
       "id": "glide-sli",
@@ -302,7 +302,7 @@
       "claim": "It drives the V5 6000 under our kernel driver: 4-chip SLI and 2x/4x/8x AA.",
       "md": "4-chip SLI and 2x/4x/8x AA",
       "file": "voodoo-cleanroom/README.md",
-      "line": 66,
+      "line": 65,
       "quote": "**Drives the V5 6000** under our kernel driver: 4-chip SLI and 2x/4x/8x AA"
     },
     {
@@ -475,12 +475,12 @@
       "text": "Earlier attempts · ours, never ran on a card",
       "claim": "Neither vcr-disp nor fxD3D was ever proven on hardware.",
       "file": "voodoo-cleanroom/README.md",
-      "line": 69,
+      "line": 68,
       "quote": "no GDI chassis | never |",
       "also": [
         {
           "file": "voodoo-cleanroom/README.md",
-          "line": 593,
+          "line": 592,
           "quote": "It has **never run on a card**"
         }
       ]
@@ -573,7 +573,7 @@
       "claim": "fxD3D is the display driver + D3D HAL in scripts/3dfx.",
       "md": "fxD3D ([`scripts/3dfx`](scripts/3dfx/README.md))",
       "file": "voodoo-cleanroom/README.md",
-      "line": 70,
+      "line": 69,
       "quote": "| **Display driver + D3D HAL — fxD3D** (`../scripts/3dfx/`) |"
     },
     {
@@ -582,7 +582,7 @@
       "claim": "fxd3ddd.dll is a DirectX 6/7 Direct3D + DirectDraw HAL with a kernel-mode Glide backend.",
       "md": "a Direct3D 6/7 HAL with a kernel-mode Glide backend",
       "file": "voodoo-cleanroom/README.md",
-      "line": 590,
+      "line": 589,
       "quote": "`fxd3ddd.dll` is a real DirectX 6/7 **Direct3D + DirectDraw HAL** with a **kernel-mode Glide backend**"
     },
     {
@@ -591,7 +591,7 @@
       "claim": "Code-complete through milestone M4c-2, host-tested only.",
       "md": "code-complete through milestone M4c-2, host-tested only, never ran on a card",
       "file": "voodoo-cleanroom/README.md",
-      "line": 70,
+      "line": 69,
       "quote": "**Code-complete through milestone M4c-2, host-tested only.**"
     },
     {

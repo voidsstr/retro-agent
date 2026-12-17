@@ -15,7 +15,7 @@
    "figure": "ra-frame",
    "claim": "games that link the system opengl32.dll",
    "file": "voodoo-cleanroom/README.md",
-   "line": 930,
+   "line": 929,
    "quote": "Games that link the system `opengl32.dll` (GoldSrc / Counter-Strike 1.6, UT99 OpenGLDrv"
   },
   {
@@ -23,7 +23,7 @@
    "figure": "ra-frame",
    "claim": "Quake II and Quake III name retrogl.dll themselves",
    "file": "voodoo-cleanroom/README.md",
-   "line": 291,
+   "line": 290,
    "quote": "as `retrogl.dll`, named by the game's own driver cvar (`r_glDriver` in id Tech 3, `gl_driver` in Quake II)."
   },
   {
@@ -71,7 +71,7 @@
    "figure": "ra-frame",
    "claim": "Mesa does transform and lighting on the CPU",
    "file": "voodoo-cleanroom/README.md",
-   "line": 159,
+   "line": 158,
    "quote": "Mesa does the transform and lighting on the CPU; the Voodoo only rasterizes."
   },
   {
@@ -79,7 +79,7 @@
    "figure": "ra-frame",
    "claim": "transform, clip, light",
    "file": "voodoo-cleanroom/README.md",
-   "line": 196,
+   "line": 195,
    "quote": "transform (SSE asm), clip (x86 asm), light (C), fog, texgen"
   },
   {
@@ -87,7 +87,7 @@
    "figure": "ra-frame",
    "claim": "GL state becomes Glide state, sent only on change",
    "file": "voodoo-cleanroom/README.md",
-   "line": 198,
+   "line": 197,
    "quote": "fxsetup.c turns GL state into Glide state (shadowed, sent only on change)"
   },
   {
@@ -95,7 +95,7 @@
    "figure": "ra-frame",
    "claim": "triangles go to Glide in batches",
    "file": "voodoo-cleanroom/README.md",
-   "line": 200,
+   "line": 199,
    "quote": "grDrawVertexArrayContiguous / grDrawVertexArray (batched)"
   },
   {
@@ -103,7 +103,7 @@
    "figure": "ra-frame",
    "claim": "grBufferSwap ends the frame",
    "file": "voodoo-cleanroom/README.md",
-   "line": 204,
+   "line": 203,
    "quote": "grBufferSwap(swapInterval)"
   },
   {
@@ -119,7 +119,7 @@
    "figure": "ra-frame",
    "claim": "Glide asks the display driver through HWCEXT for the card and its memory",
    "file": "voodoo-cleanroom/README.md",
-   "line": 164,
+   "line": 163,
    "quote": "for the card's details and for the card's memory mapped into the game's process (\"HWCEXT\""
   },
   {
@@ -135,7 +135,7 @@
    "figure": "ra-frame",
    "claim": "Glide sends command FIFO packets to the card",
    "file": "voodoo-cleanroom/README.md",
-   "line": 201,
+   "line": 200,
    "quote": "Glide->>Card: command FIFO packets"
   },
   {

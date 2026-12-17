@@ -1,0 +1,16 @@
+{
+ "glide_key": "SYSTEM\\CurrentControlSet\\Services\\3dfxvs\\Device0\\glide",
+ "system32_glide3x_md5": "d2c099dcec69fad30b6aace6d3eecf5f",
+ "icd": "/home/voidsstr/development/retro-agent/.claude/worktrees/v5-hw1214/voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/opengl32_retail_v0.1.93_r10.dll",
+ "icd_md5": "def82204339fee3dfdb57d4a4a40c526",
+ "icd_on_box": {
+  "quake3": "def82204339fee3dfdb57d4a4a40c526",
+  "quake2": "def82204339fee3dfdb57d4a4a40c526"
+ },
+ "profiles_before": {
+  "C:\\RETRO_AGENT\\cr\\prof_q3_c.txt": null,
+  "C:\\RETRO_AGENT\\cr\\prof_q3_x86.txt": null
+ },
+ "problems": [],
+ "warnings": []
+}
