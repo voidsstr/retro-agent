@@ -1,9 +1,10 @@
 #!/bin/sh
 # 3dfx Control Panel 2.4.3 (the cube map help) under Wine, off the box.
-# /report of the 2.4.2 and 2.4.3 exes in one prefix with no images and nothing stored,
-# then the 2.4.3 GUI's OpenGL tab with the pointer on the Cube maps list, so its tooltip
-# shows. Inputs: <dir>/bin/3dfxctl_242.exe and <dir>/bin/3dfxctl_243.exe.
-#   docker run --rm -v <dir>:/w retro-wine:bookworm sh /w/run_2.4.3.sh
+# /report of the 2.4.2 and 2.4.3 exes in one prefix with no images and nothing stored
+# (<dir>/report_2.4.2.txt, <dir>/report_2.4.3.txt), then the 2.4.3 GUI's OpenGL tab with
+# the pointer on the Cube maps list, so its tooltip shows (<dir>/gui_2.4.3_cube_help.xwd).
+# Inputs: <dir>/bin/3dfxctl_242.exe and <dir>/bin/3dfxctl_243.exe.
+#   docker run --rm --network none -v <dir>:/w retro-wine:bookworm sh /w/run_2.4.3.sh
 #   python3 ../20261216_wine/xwd2png.py <dir>/gui_2.4.3_cube_help.xwd
 export WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" HOME=/tmp/home
 mkdir -p /tmp/home
@@ -19,7 +20,7 @@ for v in 242 243; do
   rm -f $C/report.txt
   timeout 180 wine 3dfxctl.exe /vcr /report 'C:\report.txt' >/dev/null 2>&1; echo "panel $v rc=$?"
   timeout 60 wineserver -w
-  cp $C/report.txt /w/report_$v.txt 2>/dev/null || echo "no report $v"
+  cp $C/report.txt /w/report_2.4.${v#24}.txt 2>/dev/null || echo "no report $v"
 done
 wine 3dfxctl.exe /vcr >/dev/null 2>&1 &
 sleep 15

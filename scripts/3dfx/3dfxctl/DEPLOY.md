@@ -398,16 +398,19 @@ row). 2.4.2's ended "Face by face: ICD 0.1.94+, not yet run on this board."
 defaults against face mode): it adds glass reflections the default leaves out
 (frames 1400, 1500 and 1700), and one band at a pane's edge may be a cube-face
 seam, not settled. demo1 has no sky, so none has been seen, and face mode is not
-the default. It never says "all" the cube draws. The defaults count 4,752 dropped
-before T&L, while face mode counts a draw when it starts rendering, so the 240
-between them are not shown drawn (most likely clipped away whole; not checked).
-It also never says "no visible seams", because of the band. The design's estimate
-that 2.4.2 carried ("about a thousand triangles a frame, well under a
-millisecond") is gone: the run measured the cost. Built and committed, NOT
-published, not run on a box. **2.4.3 is the build the on-box checks below are
-for**: 2.4.2's were never run, and the two differ only in this text. Under Wine
-(`evidence/20261217_wine/`) its `/report` is 2.4.2's except for the first line,
-and the tooltip shows the whole help (982 characters, the panel's longest).
+the default. It never says "all" the cube draws: the defaults count 4,752
+dropped before T&L, while face mode counts a draw when it starts rendering,
+after T&L, so the two counts are not of the same draws (what the 240 between
+them are: `perf_1216/icd094/README.md`). It also never says "no visible seams",
+because of the band. The design's estimate that 2.4.2 carried ("about a thousand
+triangles a frame, well under a millisecond") is gone: the run measured the
+cost. Built and committed, NOT published, not run on a box. **2.4.3 is the build
+the on-box checks below are for**: 2.4.2's were never run, and the two differ
+only in this text. Under Wine (`evidence/20261217_wine/`) its `/report` is
+2.4.2's except for the first line (`report_2.4.2.txt`, `report_2.4.3.txt`), and
+the tooltip shows the whole help (982 characters, the panel's longest; Wine's
+tooltip shows at most 1,023, and `t_every_help_fits_its_tooltip` holds every
+row's help within that).
 
 **Text a later build changes:** 2.4.3's Cube maps help says no sky has been seen
 (demo1 has none) and that one band may be a cube-face seam. When a sky is
@@ -484,7 +487,11 @@ the user at the box").
    C:\RETRO_AGENT\3dfxctl.exe`, then `SCREENSHOT 0`). Check the header (card,
    `4 x VSA-100, 64 MB each = 256 MB (the 256 MB VBIOS mode)`, desktop mode, SLI
    idle, AA off), each tab, the tooltips, and that the Advanced tab's override
-   list is what `/report` said.
+   list is what `/report` said. Among the tooltips, hold the pointer on the
+   OpenGL tab's Cube maps list: its help is the panel's longest (982
+   characters), only Wine's comctl32 has shown it, and on XP it must end "so it
+   is not the default." - a tip cut short there means XP's tooltip holds less
+   than Wine's 1,023 characters, and the longer helps need shortening.
 3. **Glide values** (e.g. Mipmap dithering on, 16-bit video filter "4x1",
    Glide gamma 1.20) → Apply. Verify the post-condition, not the summary:
    `REGREAD HKLM SYSTEM\CurrentControlSet\Services\3dfxvs\Device0\glide` →
@@ -608,8 +615,10 @@ NOT APPLIED reaches round.json, the shots and the repro say the blanks) and
 `tests/python/test_v56k_bench.py::test_the_per_user_glide_key_glide_reads_is_recorded_and_said`.
 2.4.3's (the cube map help): native
 `t_the_cube_map_help_says_what_face_mode_did_on_this_board` (what ran and what
-the frames showed, 2.4.2's words gone, no "all" and no "no visible seams", face
-mode still not the default and no preset writes it) and
+the frames showed, 2.4.2's words gone, no "all" and no "no visible seams" in any
+case, face mode still not the default and no preset writes it),
+`t_every_help_fits_its_tooltip` (every row's help within the 1,023 characters
+Wine's tooltip shows) and
 `tests/python/test_3dfxctl_panel.py::test_the_committed_exe_carries_the_2_4_3_cube_map_help`
 (the whole help in the binary, the version 2.4.3).
 Evidence from the QEMU test bed: `evidence/`.

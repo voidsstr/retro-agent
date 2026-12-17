@@ -71,8 +71,12 @@
  *     perf_1216/icd094: 4,512 cube draws on the card, none dropped, as fast as the
  *     default; perf_1216/facesky: glass reflections the default leaves out, one band
  *     that may be a cube-face seam, no sky in demo1 - and no more than that: never
- *     "all" the cube draws, no "no visible seams", and face mode not the default.
+ *     "all" the cube draws, no "no visible seams", and face mode not the default
+ *     (checked in any case: a claim can open a sentence).
+ * 12. EVERY ROW'S HELP FITS ITS TOOLTIP (the review of 2.4.3): a help is shown only
+ *     as a tooltip, and Wine's comctl32 shows at most 1,023 characters of one.
  */
+#include <ctype.h>
 #include <stdio.h>
 #include <string.h>
 #include "munit.h"
@@ -1684,6 +1688,21 @@ TEST(t_maximum_speed_says_it_forces_fxt1_compression)
 
 /* ---- 11. panel 2.4.3 (the cube map help once face mode had run) ------------------------- */
 
+/* strstr that ignores case (ASCII): a claim the help must not make is caught at the start of
+ * a sentence too */
+static int help_says(const char *help, const char *phrase)
+{
+    size_t i, n = strlen(phrase);
+    for (; *help; help++) {
+        for (i = 0; i < n && help[i] &&
+                    tolower((unsigned char)help[i]) == tolower((unsigned char)phrase[i]); i++)
+            ;
+        if (i == n)
+            return 1;
+    }
+    return 0;
+}
+
 /* ICD 0.1.94 on .124, 2026-12-16. voodoo-cleanroom/vcr-kmd/evidence/perf_1216/icd094:
  * RETROGL_CUBEMAP=face drew 4,512 cube draws of DOOM 3's demo1 on the card with every drop
  * counter 0, at the default's 11.6 fps at 640x480. perf_1216/facesky (every 100th frame of
@@ -1691,10 +1710,12 @@ TEST(t_maximum_speed_says_it_forces_fxt1_compression)
  * picture it is glass (frames 1400, 1500, 1700), and at 1700 a lighter band at the pane's
  * edge may be a cube-face boundary - not settled. 2.4.2's help still said "not yet run on
  * this board". What the help may NOT say: "all" the cube draws - the defaults count 4,752
- * dropped before T&L while face mode counts a draw at its render start, so the 240 between
- * them are not shown drawn (the landing review took an "all" out of the README); that the
- * picture has no seams (the band); or that face mode is the default - no sky has been seen,
- * and the table keeps skip (absent) as the default. */
+ * dropped before T&L while face mode counts a draw at its render start, after T&L, so the
+ * two counts are not of the same draws (what the 240 between them are: perf_1216/icd094's
+ * README; the landing review took an "all" out of the README); that the picture has no
+ * seams (the band); or that face mode is the default - no sky has been seen, and the table
+ * keeps skip (absent) as the default. Those checks ignore case (the review of 2.4.3: a
+ * claim that opens a sentence, "All 4,512 ..." or "Skies are drawn", passed them). */
 TEST(t_the_cube_map_help_says_what_face_mode_did_on_this_board)
 {
     const ctl_row *r = ctl_row_by_id(CTL_ID_GL_CUBEMAP);
@@ -1713,16 +1734,22 @@ TEST(t_the_cube_map_help_says_what_face_mode_did_on_this_board)
     CHECK(strstr(r->help, "may be a cube-face seam (not settled)") != NULL, "the band");
     CHECK(strstr(r->help, "No sky has been seen (demo1 has none), so it is not the default.") != NULL,
           "why it is not the default");
-    /* 2.4.2's words are gone, and nothing claims more than the runs */
-    CHECK(!strstr(r->help, "not yet run on this board"), "2.4.2's \"not yet run\"");
-    CHECK(!strstr(r->help, "about a thousand triangles"), "2.4.2's design estimate");
-    CHECK(!strstr(r->help, "all 4,512") && !strstr(r->help, "every cube draw") &&
-          !strstr(r->help, "all its cube draws") && !strstr(r->help, "all of its cube draws"),
-          "an \"all\" the run does not show");
-    CHECK(!strstr(r->help, "no visible seam") && !strstr(r->help, "no seams") &&
-          !strstr(r->help, "seamless"), "a seam claim the band does not allow");
-    CHECK(!strstr(r->help, "skies are drawn") && !strstr(r->help, "sky drawn"),
+    /* 2.4.2's words are gone, and nothing claims more than the runs (in any case) */
+    CHECK(!help_says(r->help, "not yet run on this board"), "2.4.2's \"not yet run\"");
+    CHECK(!help_says(r->help, "about a thousand triangles"), "2.4.2's design estimate");
+    CHECK(!help_says(r->help, "all 4,512") && !help_says(r->help, "all 4512") &&
+          !help_says(r->help, "every cube draw") && !help_says(r->help, "all cube draws") &&
+          !help_says(r->help, "all the cube draws") && !help_says(r->help, "all its cube draws") &&
+          !help_says(r->help, "all of its cube draws"), "an \"all\" the run does not show");
+    CHECK(!help_says(r->help, "no visible seam") && !help_says(r->help, "no seams") &&
+          !help_says(r->help, "seamless"), "a seam claim the band does not allow");
+    CHECK(!help_says(r->help, "skies are drawn") && !help_says(r->help, "sky drawn"),
           "a sky nobody has seen");
+    /* the matcher itself: a capitalised claim is found, a near miss is not */
+    CHECK(help_says("Seen. All 4,512 cube draws.", "all 4,512") &&
+          help_says("SKIES ARE DRAWN", "skies are drawn") &&
+          !help_says("a copy of every cube face", "every cube draw") &&
+          !help_says("seam", "seamless"), "help_says ignores case and nothing else");
     /* ... and the table agrees: the default (absent = the ICD's skip) is the first choice,
      * face mode a gated value no preset writes */
     CHECK(r->choices[0].value == NULL && strstr(r->choices[0].label, "(default)") &&
@@ -1734,6 +1761,45 @@ TEST(t_the_cube_map_help_says_what_face_mode_did_on_this_board)
         if (ctl_preset_value(p, CTL_ID_GL_CUBEMAP, 4, &v, buf, sizeof buf) == CTL_PRESET_SET)
             CHECK(v == CTL_ABSENT, "a preset writes a cube map value");
     }
+}
+
+/* ---- 12. every row's help fits its tooltip (the review of 2.4.3) ----------------------- */
+
+/* A row's help is shown ONLY as its control's tooltip (3dfxctl.c tip_add: TTM_ADDTOOLA with
+ * lpszText = the help). Wine's comctl32 copies a tool's text into a 1,024-WCHAR buffer
+ * (tooltips.c, INFOTIPSIZE, the NUL included), so a help of 1,024 characters or more loses
+ * its end in the tip and nothing says so. 2.4.3's cube map help, 982 characters, is the
+ * longest; no XP tooltip has shown one that long yet (DEPLOY.md, on-box step 2, names it).
+ * The help is ASCII, so its bytes are its characters. */
+#define CTL_TIP_CHARS 1023
+#define CUBE_HELP_END "so it is not the default."
+TEST(t_every_help_fits_its_tooltip)
+{
+    const ctl_row *r;
+    size_t n, longest = 0;
+    int rows = 0;
+    char msg[200];
+    for (r = ctl_rows; r->name; r++) {
+        rows++;
+        if (!r->help)
+            continue;
+        n = strlen(r->help);
+        if (n > longest)
+            longest = n;
+        if (n > CTL_TIP_CHARS) {
+            snprintf(msg, sizeof msg, "the help of %s (\"%s\") is %u characters - the tooltip "
+                     "shows %d", r->name[0] ? r->name : "(mode)", r->label ? r->label : "",
+                     (unsigned)n, CTL_TIP_CHARS);
+            CHECK(0, msg);
+        }
+    }
+    CHECK(rows > 20 && longest > 0, "the table was not read");
+    /* the words DEPLOY.md's on-box step 2 looks for at the end of the cube map tooltip */
+    r = ctl_row_by_id(CTL_ID_GL_CUBEMAP);
+    n = r && r->help ? strlen(r->help) : 0;
+    CHECK(n > strlen(CUBE_HELP_END) && n <= CTL_TIP_CHARS &&
+          strcmp(r->help + n - strlen(CUBE_HELP_END), CUBE_HELP_END) == 0,
+          "the cube map help ends \"" CUBE_HELP_END "\" inside the tooltip");
 }
 
 MUNIT_MAIN("3dfxctl logic (the 3dfx Control Panel's decisions, true source)",
@@ -1771,4 +1837,5 @@ MUNIT_MAIN("3dfxctl logic (the 3dfx Control Panel's decisions, true source)",
     RUN(t_an_icd_that_does_not_read_the_row_does_not_implement_its_values);
     RUN(t_maximum_speed_says_it_forces_fxt1_compression);
     RUN(t_the_cube_map_help_says_what_face_mode_did_on_this_board);
+    RUN(t_every_help_fits_its_tooltip);
 )

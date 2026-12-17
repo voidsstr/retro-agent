@@ -618,9 +618,9 @@ static const ctl_row ctl_rows[] = {
       "of the patched exe." },
     /* 2.4.3: what face mode did on .124 (ICD 0.1.94, 2026-12-16). perf_1216/icd094: 4,512
      * cube draws drawn on the card, every drop counter 0 - not "all": the defaults count
-     * 4,752 dropped before T&L, face mode counts a draw at its render start (the 240 most
-     * likely clipped away whole, not checked) - and 11.6 fps with it and without at 640x480
-     * (two runs each; 9.4 against 9.5 at 1024x768, one each). perf_1216/facesky (every
+     * 4,752 dropped before T&L, face mode counts a draw at its render start, after T&L (what
+     * the 240 between them are: that folder's README) - and 11.6 fps with it and without at
+     * 640x480 (two runs each; 9.4 against 9.5 at 1024x768, one each). perf_1216/facesky (every
      * 100th frame of demo1, both arms): demo1 has no sky; where face mode changes the
      * picture it is glass (frames 1400, 1500, 1700), and at 1700 a lighter band at the
      * pane's left edge may be a cube-face boundary or that face's content - a reference
