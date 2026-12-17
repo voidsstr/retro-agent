@@ -570,7 +570,7 @@
       ],
       "claim": "the board carries four VSA-100 chips; our Glide drives them in 4-chip SLI with AA",
       "file": "voodoo-cleanroom/README.md",
-      "line": 119,
+      "line": 122,
       "quote": "Voodoo 5 6000 (Strange God AGP reproduction, `121A:0009`, 4 VSA-100 chips)",
       "also": [
         {

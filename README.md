@@ -253,30 +253,30 @@ other changes we tried, with what they measured.*
 
 |  | Layer | Change | What it measured | Result | Source |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| Kept | OpenGL ICD | Branchless SSE colour clamp | 0.1.2 · Quake III 640x480: 53.7 → 54.2 fps | +0.9% | [`voodoo-cleanroom/README.md`](voodoo-cleanroom/README.md), line 1576 |
-| Kept | OpenGL ICD | Glide state shadow cache | 0.1.5 · Quake III 640x480: 54.2 → 54.9 fps | +1.3% | [`voodoo-cleanroom/README.md`](voodoo-cleanroom/README.md), line 1579 |
-| Kept | Glide | Swap interval 0 on the box | Quake III 1024x768: 38.7 → 51.0 fps | +32% | [`voodoo-cleanroom/README.md`](voodoo-cleanroom/README.md), line 1580 |
-| Also tried | OpenGL ICD | 0.1.4 swap defaults by _putenv |  | inert | [`voodoo-cleanroom/README.md`](voodoo-cleanroom/README.md), line 1578 |
-| Also tried | OpenGL ICD | 0.1.7 -O3 -funroll-loops |  | no gain | [`voodoo-cleanroom/README.md`](voodoo-cleanroom/README.md), line 1582 |
-| Also tried | OpenGL ICD | 0.1.8 SSE 4-wide clip test |  | −35% | [`voodoo-cleanroom/README.md`](voodoo-cleanroom/README.md), line 1583 |
-| Also tried | OpenGL ICD | 0.1.10 SSE viewport emit |  | no gain | [`voodoo-cleanroom/README.md`](voodoo-cleanroom/README.md), line 1585 |
-| Also tried | OpenGL ICD | 0.1.11 −0.5 LOD bias |  | default until 0.1.86 | [`voodoo-cleanroom/README.md`](voodoo-cleanroom/README.md), line 1586 |
+| Kept | OpenGL ICD | Branchless SSE colour clamp | 0.1.2 · Quake III 640x480: 53.7 → 54.2 fps | +0.9% | [`voodoo-cleanroom/README.md`](voodoo-cleanroom/README.md), line 1579 |
+| Kept | OpenGL ICD | Glide state shadow cache | 0.1.5 · Quake III 640x480: 54.2 → 54.9 fps | +1.3% | [`voodoo-cleanroom/README.md`](voodoo-cleanroom/README.md), line 1582 |
+| Kept | Glide | Swap interval 0 on the box | Quake III 1024x768: 38.7 → 51.0 fps | +32% | [`voodoo-cleanroom/README.md`](voodoo-cleanroom/README.md), line 1583 |
+| Also tried | OpenGL ICD | 0.1.4 swap defaults by _putenv |  | inert | [`voodoo-cleanroom/README.md`](voodoo-cleanroom/README.md), line 1581 |
+| Also tried | OpenGL ICD | 0.1.7 -O3 -funroll-loops |  | no gain | [`voodoo-cleanroom/README.md`](voodoo-cleanroom/README.md), line 1585 |
+| Also tried | OpenGL ICD | 0.1.8 SSE 4-wide clip test |  | −35% | [`voodoo-cleanroom/README.md`](voodoo-cleanroom/README.md), line 1586 |
+| Also tried | OpenGL ICD | 0.1.10 SSE viewport emit |  | no gain | [`voodoo-cleanroom/README.md`](voodoo-cleanroom/README.md), line 1588 |
+| Also tried | OpenGL ICD | 0.1.11 −0.5 LOD bias |  | default until 0.1.86 | [`voodoo-cleanroom/README.md`](voodoo-cleanroom/README.md), line 1589 |
 
 **August 2026 · Voodoo 2 in .171** · Pentium 4 2.8 GHz · our ICD over the stock Glide 3.03.00 · Quake II, 640x480
 
 |  | Layer | Change | What it measured | Result | Source |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| Kept | OpenGL ICD | Drop GL_EXT_point_parameters | 0.1.44 · not accelerated · Quake II: 51.0 → 57.2 fps | +12.2% | [`voodoo-cleanroom/README.md`](voodoo-cleanroom/README.md), line 1605 |
-| Kept | OpenGL ICD | Ceiling test: the lightmap pass | 0.1.60 · 38% of the frame: the single-pass prize | +62% ceiling | [`voodoo-cleanroom/README.md`](voodoo-cleanroom/README.md), line 1609 |
-| Also tried | OpenGL ICD | 0.1.52 five multitexture theories |  | refuted | [`voodoo-cleanroom/README.md`](voodoo-cleanroom/README.md), line 1607 |
-| Also tried | OpenGL ICD | partial lightmap uploads |  | +0.7% ceiling, retired | [`voodoo-cleanroom/README.md`](voodoo-cleanroom/README.md), line 1607 |
+| Kept | OpenGL ICD | Drop GL_EXT_point_parameters | 0.1.44 · not accelerated · Quake II: 51.0 → 57.2 fps | +12.2% | [`voodoo-cleanroom/README.md`](voodoo-cleanroom/README.md), line 1608 |
+| Kept | OpenGL ICD | Ceiling test: the lightmap pass | 0.1.60 · 38% of the frame: the single-pass prize | +62% ceiling | [`voodoo-cleanroom/README.md`](voodoo-cleanroom/README.md), line 1612 |
+| Also tried | OpenGL ICD | 0.1.52 five multitexture theories |  | refuted | [`voodoo-cleanroom/README.md`](voodoo-cleanroom/README.md), line 1610 |
+| Also tried | OpenGL ICD | partial lightmap uploads |  | +0.7% ceiling, retired | [`voodoo-cleanroom/README.md`](voodoo-cleanroom/README.md), line 1610 |
 | Also tried | OpenGL ICD | 0.1.52 -mtune=pentium4 |  | neutral, kept | [`voodoo-cleanroom/CHANGELOG.md`](voodoo-cleanroom/CHANGELOG.md), line 2151 |
 
 **24–25 September · Voodoo 5 6000 in .124** · Athlon XP 2400+ · hybrid: our ICD + our h5 Glide, AmigaMerlin's display driver
 
 |  | Layer | Change | What it measured | Result | Source |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| Kept | Glide | Our h5 Glide opens the board | fixes H1-H7 and G3 · then four chips in SLI | 4 chips | [`voodoo-cleanroom/README.md`](voodoo-cleanroom/README.md), line 1731 |
+| Kept | Glide | Our h5 Glide opens the board | fixes H1-H7 and G3 · then four chips in SLI | 4 chips | [`voodoo-cleanroom/README.md`](voodoo-cleanroom/README.md), line 1734 |
 | Kept | OpenGL ICD | Reload only the changed rows | 0.1.71 · Quake II 1024x768: 49.3 → 108.2 fps | +119% | [`voodoo-cleanroom/CHANGELOG.md`](voodoo-cleanroom/CHANGELOG.md), line 1843 |
 | Kept | OpenGL ICD | Read the SGIS switch once | 0.1.72 · a getenv per call · 108.2 → 152.4 fps | +41% | [`voodoo-cleanroom/CHANGELOG.md`](voodoo-cleanroom/CHANGELOG.md), line 1844 |
 | Kept | OpenGL ICD | Lazy texture-unit select | 0.1.73 · Quake II 1024x768: 152.4 → 162.6 fps | +6.7% | [`voodoo-cleanroom/CHANGELOG.md`](voodoo-cleanroom/CHANGELOG.md), line 1845 |
@@ -288,11 +288,11 @@ other changes we tried, with what they measured.*
 
 |  | Layer | Change | What it measured | Result | Source |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| Kept | vcr-kmd | Four-chip SLI from our kernel | Quake II 640x480: 201.3 vs 201.5 fps on AmigaMerlin's | parity | [`voodoo-cleanroom/README.md`](voodoo-cleanroom/README.md), line 1810 |
-| Kept | vcr-kmd | Flips without a vsync wait | Direct3D · d3dprobe: 85.0 → 151.2 fps | +78% | [`voodoo-cleanroom/README.md`](voodoo-cleanroom/README.md), line 1813 |
+| Kept | vcr-kmd | Four-chip SLI from our kernel | Quake II 640x480: 201.3 vs 201.5 fps on AmigaMerlin's | parity | [`voodoo-cleanroom/README.md`](voodoo-cleanroom/README.md), line 1813 |
+| Kept | vcr-kmd | Flips without a vsync wait | Direct3D · d3dprobe: 85.0 → 151.2 fps | +78% | [`voodoo-cleanroom/README.md`](voodoo-cleanroom/README.md), line 1816 |
 | Kept | vcr-kmd | READ_EN on the master pair | the vendor AA recipe: 2x, 4x and 8x in games | AA works | [`voodoo-cleanroom/vcr-kmd/README.md`](voodoo-cleanroom/vcr-kmd/README.md), line 102 |
 | Kept | OpenGL ICD | Bounded context pump | 0.1.76 · UT99 OpenGL start-up took 220 s | 5.9 s | [`docs/v56k-benchmark-plan.md`](docs/v56k-benchmark-plan.md), line 1502 |
-| Also tried | vcr-kmd | first kernel AA setup |  | wedged the box, replaced | [`voodoo-cleanroom/README.md`](voodoo-cleanroom/README.md), line 1815 |
+| Also tried | vcr-kmd | first kernel AA setup |  | wedged the box, replaced | [`voodoo-cleanroom/README.md`](voodoo-cleanroom/README.md), line 1818 |
 
 **October – December 2026 · all ours** · the Voodoo 5 6000 in .124 · OpenGL on four chips, Direct3D on one
 
@@ -311,8 +311,8 @@ other changes we tried, with what they measured.*
 | Also tried | OpenGL ICD | 0.1.81 third colour buffer |  | no gain | [`voodoo-cleanroom/CHANGELOG.md`](voodoo-cleanroom/CHANGELOG.md), line 1697 |
 | Also tried | OpenGL ICD | 0.1.85 -mtune=athlon-xp |  | +0.6% at most | [`voodoo-cleanroom/CHANGELOG.md`](voodoo-cleanroom/CHANGELOG.md), line 1633 |
 | Also tried | OpenGL ICD | 16-bit textures |  | +17%, not adopted | [`voodoo-cleanroom/vcr-kmd/evidence/perf_1205/lodbias_ab/README.md`](voodoo-cleanroom/vcr-kmd/evidence/perf_1205/lodbias_ab/README.md), line 30 |
-| Also tried | OpenGL ICD | 0.1.87 triangle strips |  | no gain | [`voodoo-cleanroom/README.md`](voodoo-cleanroom/README.md), line 1634 |
-| Also tried | OpenGL ICD | 0.1.88 eager texture download |  | no gain | [`voodoo-cleanroom/README.md`](voodoo-cleanroom/README.md), line 1640 |
+| Also tried | OpenGL ICD | 0.1.87 triangle strips |  | no gain | [`voodoo-cleanroom/README.md`](voodoo-cleanroom/README.md), line 1637 |
+| Also tried | OpenGL ICD | 0.1.88 eager texture download |  | no gain | [`voodoo-cleanroom/README.md`](voodoo-cleanroom/README.md), line 1643 |
 | Also tried | Glide | hidden-geometry culler |  | −14.5% | [`voodoo-cleanroom/vcr-kmd/evidence/perf_1215/reinventfx/README.md`](voodoo-cleanroom/vcr-kmd/evidence/perf_1215/reinventfx/README.md), line 126 |
 | Also tried | OpenGL ICD | 0.1.93 index compaction |  | no gain | [`voodoo-cleanroom/CHANGELOG.md`](voodoo-cleanroom/CHANGELOG.md), line 714 |
 | Also tried | OpenGL ICD | Mesa's SSE vs 3DNow! paths |  | no difference | [`voodoo-cleanroom/vcr-kmd/evidence/perf_1216/nosse/README.md`](voodoo-cleanroom/vcr-kmd/evidence/perf_1216/nosse/README.md), line 1 |
@@ -437,8 +437,8 @@ The fill-rate tile was measured on both stacks on the same day, 2026-09-26.*
 <!-- readme:gen ra-bench-tiles -->
 | Tile | All ours on .124 | AmigaMerlin 3.1-R11, the same box | Source |
 | :--- | ---: | ---: | :--- |
-| Quake II 1024x768x32 | 174.2 fps | 113.4 fps | [`dataset_A_main.md`](voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md), line 63; [`README.md`](voodoo-cleanroom/README.md), line 1260 |
-| Quake III 1024x768x32 | 121.8 fps | 101.1 fps | [`dataset_A_main.md`](voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md), line 54; [`README.md`](voodoo-cleanroom/README.md), line 1264 |
+| Quake II 1024x768x32 | 174.2 fps | 113.4 fps | [`dataset_A_main.md`](voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md), line 63; [`README.md`](voodoo-cleanroom/README.md), line 1263 |
+| Quake III 1024x768x32 | 121.8 fps | 101.1 fps | [`dataset_A_main.md`](voodoo-cleanroom/vcr-kmd/evidence/perf_1215/article/dataset_A_main.md), line 54; [`README.md`](voodoo-cleanroom/README.md), line 1267 |
 | Stock DOOM 3 1.3, bump mapping on, 640x480 | 11.6 fps | — | [`README.md`](voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/README.md), line 99 |
 | Glide fill on four chips | 1,124.6 Mpix/s | 1,124.5 Mpix/s | [`oglglide.md`](voodoo-cleanroom/vcr-kmd/evidence/perf_1205/reports/oglglide.md), line 30 |
 <!-- /readme:gen ra-bench-tiles -->

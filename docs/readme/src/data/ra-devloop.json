@@ -7,7 +7,7 @@
    "figure": "ra-devloop",
    "claim": "the clean-room stack builds with mingw gcc 13 on Linux",
    "file": "voodoo-cleanroom/README.md",
-   "line": 2018,
+   "line": 2021,
    "quote": "mingw gcc 13 on Linux"
   },
   {
@@ -511,7 +511,7 @@
    "figure": "ra-devloop",
    "claim": "C:\\retrogl.log is the ICD tracer",
    "file": "voodoo-cleanroom/README.md",
-   "line": 990,
+   "line": 993,
    "quote": "### 11.1 `C:\\retrogl.log` — the ICD tracer"
   },
   {
@@ -519,7 +519,7 @@
    "figure": "ra-devloop",
    "claim": "it opens, flushes and closes the file on every line, so it survives a crash",
    "file": "voodoo-cleanroom/README.md",
-   "line": 992,
+   "line": 995,
    "quote": "opens, flushes and closes the file on every line**, so the log survives a crash."
   },
   {
@@ -527,7 +527,7 @@
    "figure": "ra-devloop",
    "claim": "it records which glide3x.dll was loaded",
    "file": "voodoo-cleanroom/README.md",
-   "line": 998,
+   "line": 1001,
    "quote": "which `glide3x.dll` was loaded"
   },
   {
@@ -535,7 +535,7 @@
    "figure": "ra-devloop",
    "claim": "it records the grSstWinOpen arguments",
    "file": "voodoo-cleanroom/README.md",
-   "line": 1000,
+   "line": 1003,
    "quote": "the exact `grSstWinOpen` arguments and return value"
   },
   {
@@ -543,7 +543,7 @@
    "figure": "ra-devloop",
    "claim": "and every failure branch",
    "file": "voodoo-cleanroom/README.md",
-   "line": 1001,
+   "line": 1004,
    "quote": "every failure branch."
   },
   {
@@ -567,7 +567,7 @@
    "figure": "ra-devloop",
    "claim": "a verified fix gets a test",
    "file": "tests/README.md",
-   "line": 634,
+   "line": 637,
    "quote": "## Adding a test when a fix is verified"
   },
   {
@@ -575,7 +575,7 @@
    "figure": "ra-devloop",
    "claim": "the test asserts the fixed value and the old buggy one",
    "file": "tests/README.md",
-   "line": 639,
+   "line": 642,
    "quote": "Assert both the fixed value AND the old buggy value (documents the failure mode)."
   },
   {
@@ -583,7 +583,7 @@
    "figure": "ra-devloop",
    "claim": "tests/run_all.sh must stay green",
    "file": "tests/README.md",
-   "line": 641,
+   "line": 644,
    "quote": "`bash tests/run_all.sh` must stay green."
   }
  ]

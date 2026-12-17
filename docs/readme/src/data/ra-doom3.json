@@ -65,7 +65,7 @@
         },
         {
           "file": "voodoo-cleanroom/README.md",
-          "line": 1673,
+          "line": 1676,
           "quote": "0.1.93 advertises them - and `GL_EXT_stencil_two_side` - to `doom3*.exe` only"
         }
       ]
@@ -140,7 +140,7 @@
         },
         {
           "file": "voodoo-cleanroom/README.md",
-          "line": 1673,
+          "line": 1676,
           "quote": "draws the bump pass in ONE pass with a per-draw palette whose alpha is GL's DOT3 of each palette normal with the light (the TMU's palette lookup is the dot product)"
         }
       ]

@@ -86,10 +86,13 @@ visually and in speed at least as good):
   `glide-implib/libglide3x_h5_icd.dll.a`, generated from our own h5 glide3x's exports, with an
   import list identical to 0.1.97's (the old `libglide3x_retail.dll.a` was made from 3dfx's GPL
   h3 `.def`, not from AmigaMerlin, as it turned out).
-- **Still to inventory on the box:** any other AmigaMerlin file a game loads (the AmigaMerlin
-  package's `glide.dll`, `3dfxOGL.dll`, `3dfxSpl*`, its registry settings) - each removed one
-  class per clean boot, with `vcrctl fbshot --clut` pictures and same-boot speed A/Bs as the
-  gates. The 3dfx Control Panel's icon is AmigaMerlin's art; that is a question for the user.
+- **The splash plugin:** our h5 Glide still loads AmigaMerlin's `3dfxSpl3.dll` unless
+  `FX_GLIDE_NO_PLUGIN=1`.
+- **The rest is not loaded by our stack:** AmigaMerlin's ICD, its Glide 3 and its display
+  driver are still installed but unused.
+- **Plan:** the full inventory, the order of removal (one class of file per clean boot) and the
+  gates are in [`docs/amigamerlin-removal.md`](docs/amigamerlin-removal.md). The 3dfx Control
+  Panel's icon is AmigaMerlin's art; that is a question for the user.
 
 ---
 
