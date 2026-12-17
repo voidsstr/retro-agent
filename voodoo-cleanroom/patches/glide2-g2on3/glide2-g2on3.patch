@@ -1,5 +1,5 @@
 From 79983c9f1973bbc46df363aa38615710f76d3c91 Mon Sep 17 00:00:00 2001
-From: voidsstr <perrymb@gmail.com>
+From: voidsstr <voidsstr@users.noreply.github.com>
 Date: Thu, 17 Dec 2026 10:17:44 -0500
 Subject: [PATCH] glide2x/g2on3: a Glide 2 glide2x.dll for the Voodoo 4/5 over
  our h5 glide3x (clean-room lane, first slice)
