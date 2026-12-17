@@ -1,0 +1,222 @@
+{
+ "host": "192.168.1.124",
+ "cfg": 5,
+ "label": "4chip-noaa",
+ "started": "2026-12-17T08:50:40",
+ "cells": [
+  {
+   "name": "d3_097_warm",
+   "title": "doom3:retrogl",
+   "res": "640x480",
+   "depth": 32,
+   "extra": [
+    "--max-run",
+    "1800",
+    "--cvar",
+    "image_useNormalCompression=1",
+    "--env",
+    "RETROGL_DOT3PAL=fast",
+    "--env",
+    "RETROGL_TNL_REUSE=0"
+   ],
+   "fps": 12.2,
+   "seconds": 289.2,
+   "bench_rc": 0
+  },
+  {
+   "name": "d3_097_bump_640",
+   "title": "doom3:retrogl",
+   "res": "640x480",
+   "depth": 32,
+   "extra": [
+    "--max-run",
+    "1800",
+    "--cvar",
+    "image_useNormalCompression=1",
+    "--env",
+    "RETROGL_DOT3PAL=fast",
+    "--env",
+    "RETROGL_TNL_REUSE=0"
+   ],
+   "fps": 12.2,
+   "seconds": 278.5,
+   "bench_rc": 0
+  },
+  {
+   "name": "d3_097_bump_640_b",
+   "title": "doom3:retrogl",
+   "res": "640x480",
+   "depth": 32,
+   "extra": [
+    "--max-run",
+    "1800",
+    "--cvar",
+    "image_useNormalCompression=1",
+    "--env",
+    "RETROGL_DOT3PAL=fast",
+    "--env",
+    "RETROGL_TNL_REUSE=0"
+   ],
+   "fps": 12.2,
+   "seconds": 285.4,
+   "bench_rc": 0
+  },
+  {
+   "name": "d3_097_bump_1024",
+   "title": "doom3:retrogl",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--max-run",
+    "1800",
+    "--cvar",
+    "image_useNormalCompression=1",
+    "--env",
+    "RETROGL_DOT3PAL=fast",
+    "--env",
+    "RETROGL_TNL_REUSE=0"
+   ],
+   "fps": 9.6,
+   "seconds": 335.9,
+   "bench_rc": 0
+  },
+  {
+   "name": "d3_097_face_640",
+   "title": "doom3:retrogl",
+   "res": "640x480",
+   "depth": 32,
+   "extra": [
+    "--max-run",
+    "1800",
+    "--cvar",
+    "image_useNormalCompression=1",
+    "--env",
+    "RETROGL_DOT3PAL=fast",
+    "--env",
+    "RETROGL_TNL_REUSE=0",
+    "--env",
+    "RETROGL_CUBEMAP=face"
+   ],
+   "fps": 12.1,
+   "seconds": 307.1,
+   "bench_rc": 0
+  },
+  {
+   "name": "d3_097_face_640_b",
+   "title": "doom3:retrogl",
+   "res": "640x480",
+   "depth": 32,
+   "extra": [
+    "--max-run",
+    "1800",
+    "--cvar",
+    "image_useNormalCompression=1",
+    "--env",
+    "RETROGL_DOT3PAL=fast",
+    "--env",
+    "RETROGL_TNL_REUSE=0",
+    "--env",
+    "RETROGL_CUBEMAP=face"
+   ],
+   "fps": 12.1,
+   "seconds": 294.6,
+   "bench_rc": 0
+  },
+  {
+   "name": "d3_097_face_1024",
+   "title": "doom3:retrogl",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--max-run",
+    "1800",
+    "--cvar",
+    "image_useNormalCompression=1",
+    "--env",
+    "RETROGL_DOT3PAL=fast",
+    "--env",
+    "RETROGL_TNL_REUSE=0",
+    "--env",
+    "RETROGL_CUBEMAP=face"
+   ],
+   "fps": 9.6,
+   "seconds": 335.0,
+   "bench_rc": 0
+  },
+  {
+   "name": "q3_097_warm",
+   "title": "quake3:retrogl",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--cvar",
+    "r_ext_compressed_textures=0",
+    "--env",
+    "RETROGL_TNL_REUSE=0"
+   ],
+   "fps": 121.9,
+   "seconds": 58.1,
+   "bench_rc": 0
+  },
+  {
+   "name": "q3_097_1024",
+   "title": "quake3:retrogl",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--cvar",
+    "r_ext_compressed_textures=0",
+    "--env",
+    "RETROGL_TNL_REUSE=0"
+   ],
+   "fps": 122.1,
+   "seconds": 40.7,
+   "bench_rc": 0
+  },
+  {
+   "name": "q3_097_1024_b",
+   "title": "quake3:retrogl",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--cvar",
+    "r_ext_compressed_textures=0",
+    "--env",
+    "RETROGL_TNL_REUSE=0"
+   ],
+   "fps": 122.0,
+   "seconds": 40.8,
+   "bench_rc": 0
+  }
+ ],
+ "shots": null,
+ "stopped": null,
+ "aaf": {},
+ "aaf_env": [],
+ "attended": false,
+ "filter_proven": false,
+ "shots_env": {},
+ "diag_before": {
+  "SliAA": 0,
+  "SliAALive": 0,
+  "SliAAAutoOff": 55,
+  "SliPersistAll": 0,
+  "SliAAVendorRecipe": 1,
+  "PalGuard": 1,
+  "ClutRead": 1,
+  "D3DSafe": 19,
+  "D3DFeat": 3,
+  "AaFilter": null
+ },
+ "aaf_leftovers_before": [],
+ "aaf_unreadable_before": [],
+ "glide_switches_stored_before": [],
+ "updated": "2026-12-17T09:28:28",
+ "diag_after": {
+  "SliAALive": 0,
+  "SliAA": 0,
+  "SliAAAutoOff": 55,
+  "SliPersistAll": 0
+ },
+ "finished": "2026-12-17T09:28:28"
+}

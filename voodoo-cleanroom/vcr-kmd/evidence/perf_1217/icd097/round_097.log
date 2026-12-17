@@ -1,0 +1,24 @@
+[08:50:40] AA round cfg 5 (4chip-noaa) on 192.168.1.124: 10 timed cell(s), shots none
+[08:50:41]   preflight ok: {'SliAA': 0, 'SliAALive': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0, 'SliAAVendorRecipe': 1, 'PalGuard': 1, 'ClutRead': 1, 'D3DSafe': 19, 'D3DFeat': 3, 'AaFilter': None}
+[08:55:30]   [1/10] d3_097_warm    doom3:retrogl   640x480x32  12.2 fps
+[09:00:08]   [2/10] d3_097_bump_640 doom3:retrogl   640x480x32  12.2 fps
+[09:04:54]   [3/10] d3_097_bump_640_b doom3:retrogl   640x480x32  12.2 fps
+[09:10:30]   [4/10] d3_097_bump_1024 doom3:retrogl   1024x768x32  9.6 fps
+[09:15:37]   [5/10] d3_097_face_640 doom3:retrogl   640x480x32  12.1 fps
+[09:20:32]   [6/10] d3_097_face_640_b doom3:retrogl   640x480x32  12.1 fps
+[09:26:07]   [7/10] d3_097_face_1024 doom3:retrogl   1024x768x32  9.6 fps
+[09:27:05]   [8/10] q3_097_warm    quake3:retrogl  1024x768x32  121.9 fps
+[09:27:46]   [9/10] q3_097_1024    quake3:retrogl  1024x768x32  122.1 fps
+[09:28:27]   [10/10] q3_097_1024_b  quake3:retrogl  1024x768x32  122.0 fps
+[09:28:28]   diag after: {'SliAALive': 0, 'SliAA': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0}; ring 1451555 bytes
+[09:28:28] round done -> voodoo-cleanroom/vcr-kmd/evidence/perf_1217/icd097/round_097/round.json
+[09:28:28]   d3_097_warm    640x480x32  12.2
+[09:28:28]   d3_097_bump_640 640x480x32  12.2
+[09:28:28]   d3_097_bump_640_b 640x480x32  12.2
+[09:28:28]   d3_097_bump_1024 1024x768x32  9.6
+[09:28:28]   d3_097_face_640 640x480x32  12.1
+[09:28:28]   d3_097_face_640_b 640x480x32  12.1
+[09:28:28]   d3_097_face_1024 1024x768x32  9.6
+[09:28:28]   q3_097_warm    1024x768x32  121.9
+[09:28:28]   q3_097_1024    1024x768x32  122.1
+[09:28:28]   q3_097_1024_b  1024x768x32  122.0

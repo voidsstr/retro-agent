@@ -1071,9 +1071,43 @@ def test_the_committed_exe_carries_the_2_4_4_rows():
     for s in (b"No sky has been seen (demo1 has none), so it is not the default.",
               b"anti-aliasing. Not yet run on this board."):
         assert s not in data, f"the committed 3dfxctl.exe still says {s!r} - rebuild it (make)"
+    # (the version is pinned by the newest build's test below)
+
+
+def test_the_committed_exe_carries_the_2_4_5_helps():
+    """2.4.5: the AA quality helps (edge filter, texture sharpening, 8-rooks) say what they
+    did on .124 (perf_1216/quincunx) in place of "Not yet run on this board", and the cube
+    map help says what ICD 0.1.97 settled (perf_1217/d3ref, perf_1217/icd097) in place of
+    2.4.4's unsettled band - each whole, as ctl_logic.h has it, in the binary, the words they
+    replace gone - and the version 2.4.5. (What the helps may claim is pinned natively:
+    t_the_aa_quality_helps_say_what_ran_on_this_board,
+    t_the_cube_map_help_says_what_0_1_97_settled.)"""
+    data = EXE.read_bytes()
+    def help_of(rid):
+        # the AA filter's help names C:\\glideaa.log: the row's only escape, a backslash
+        m = re.search(r'\{\s*CTL_ID_%s,[^{}]*?"[^"]*",\s*"[^"]*",\s*((?:"(?:[^"\\]|\\.)*"\s*)+)\}'
+                      % rid, LOGIC)
+        assert m, rid
+        text = "".join(re.findall(r'"((?:[^"\\]|\\.)*)"', m.group(1)))
+        assert re.sub(r"\\\\", "", text).count("\\") == 0, f"{rid}: an escape other than \\\\"
+        return text.replace("\\\\", "\\")
+    for rid in ("AA_FILTER", "AA_LODBIAS", "AA8_ROOKS", "GL_CUBEMAP"):
+        text = help_of(rid)
+        assert len(text) <= 1023, f"{rid}: {len(text)} characters - over the tooltip's 1023"
+        assert text.encode("ascii") in data, \
+            f"the committed 3dfxctl.exe lacks 2.4.5's {rid} help - rebuild it (make)"
+        assert "Not yet run on this board" not in text, rid
+    for rid in ("AA_FILTER", "AA_LODBIAS", "AA8_ROOKS"):
+        assert "perf_1216/quincunx" in help_of(rid), rid
+    assert "perf_1217/d3ref" in _row_help("GL_CUBEMAP") and \
+        "perf_1217/icd097" in _row_help("GL_CUBEMAP")
+    for s in (b"Not yet run on this board.",
+              b"may be a cube-face seam; until that is settled, it is not the default.",
+              b"estimated -2 to -4 % against stock 4x"):
+        assert s not in data, f"the committed 3dfxctl.exe still says {s!r} - rebuild it (make)"
     v = re.search(r'#define CTL_VERSION\s+"([0-9.]+)"', SRC).group(1)
-    assert v == "2.4.4", v
-    assert "2.4.4".encode("utf-16-le") in data, "the exe's VERSIONINFO is not 2.4.4"
+    assert v == "2.4.5", v
+    assert "2.4.5".encode("utf-16-le") in data, "the exe's VERSIONINFO is not 2.4.5"
 
 
 

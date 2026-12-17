@@ -1482,8 +1482,7 @@ TEST(t_the_2_4_0_rows_are_where_their_readers_read_them)
           "the OSD's help still says it never ran");
     CHECK(help_says(ctl_row_by_id(CTL_ID_OSD)->help, "in the games' own screenshots"),
           "the OSD's help: the panel is in the engines' screenshots");
-    CHECK(strstr(ctl_row_by_id(CTL_ID_AA_FILTER)->help, "Not yet run on this board") != NULL,
-          "the AA filter's help hides that it never ran");
+    /* (2.4.5: the AA filter ran - section 13 pins what its help says) */
     /* the AA filter needs 4x AA on four chips or 2x on two (r08; h5aafilter.h) */
     r = ctl_row_by_id(CTL_ID_AA_FILTER);
     CHECK(strstr(r->help, "4x AA on four chips") && strstr(r->help, "2x AA on two"),
@@ -1751,8 +1750,7 @@ TEST(t_the_cube_map_help_says_what_face_mode_did_on_this_board)
      * FOUR, the viewpoints with a skip frame to compare (delta1_a has none) */
     CHECK(strstr(r->help, "at four sky viewpoints, the sky the default leaves black "
                           "(perf_1217/d3sky)") != NULL, "the sky it drew");
-    CHECK(strstr(r->help, "may be a cube-face seam; until that is settled, it is not the "
-                          "default.") != NULL, "the band, and why it is not the default");
+    /* (2.4.5: the band settled - section 13 pins what replaced 2.4.4's sentence) */
     CHECK(!help_says(r->help, "no sky has been seen") && !help_says(r->help, "demo1 has none"),
           "2.4.3's \"no sky\" after the sky was seen");
     CHECK(!help_says(r->help, "five sky viewpoints") && !help_says(r->help, "every sky") &&
@@ -1936,6 +1934,57 @@ TEST(t_the_vertex_buffer_row_offers_only_what_icd_0_1_95_declares)
     CHECK(CTL_ID_GL_VBO == CTL_ID_AA8_ROOKS + 1 && CTL_ID_GL_VBO < CTL_ID_V_CLOCK, "the 2.4.4 id");
 }
 
+/* ---- 13. panel 2.4.5 (the AA quality rows ran; ICD 0.1.97 settled the band) ---------------------------------- */
+
+/* perf_1216/quincunx (2026-12-16/17, Quake III demo four, four chips): the filter (rounds B2,
+ * C2) against the control (A) at cfg 7: 25.3 / 32.8 fps at 1024x768x32, 57.5 / 60.4 at x16,
+ * 46.7 / 46.7 at 800x600x32 - both filters to the tenth; LOD auto (D) against B2 -14 / -17 /
+ * -12 %; 8-rooks (E) 12.9 at 8x = the published stock 8x row. Each help says what ran and
+ * where the numbers are, never "not yet run", never the design's -2 to -4 % estimate - and
+ * never that the picture is better: nobody has judged it on the CRT yet. */
+TEST(t_the_aa_quality_helps_say_what_ran_on_this_board)
+{
+    static const int ids[] = { CTL_ID_AA_FILTER, CTL_ID_AA_LODBIAS, CTL_ID_AA8_ROOKS };
+    const char *h;
+    int i;
+    for (i = 0; i < 3; i++) {
+        h = ctl_row_by_id(ids[i])->help;
+        CHECK(h && strstr(h, "perf_1216/quincunx") != NULL, "an AA quality help cites its run");
+        CHECK(!help_says(h, "not yet run"), "an AA quality help still says it never ran");
+        CHECK(!help_says(h, "looks better") && !help_says(h, "verified") &&
+              !help_says(h, "judged better"), "a picture claim nobody has made at the CRT");
+    }
+    h = ctl_row_by_id(CTL_ID_AA_FILTER)->help;
+    CHECK(strstr(h, "-23 % at 1024x768x32, -5 % at 1024x768x16, nothing at 800x600x32") != NULL,
+          "the filter's measured cost");
+    CHECK(!help_says(h, "-2 to -4 %") && !help_says(h, "estimated"), "the design's estimate");
+    CHECK(strstr(h, "Its picture has not been judged yet.") != NULL, "the filter: picture open");
+    CHECK(strstr(h, "4x AA on four chips") && strstr(h, "2x AA on two"), "which AA it needs");
+    h = ctl_row_by_id(CTL_ID_AA_LODBIAS)->help;
+    CHECK(strstr(h, "Automatic (-0.75) cost another 12 to 17 %") != NULL, "the bias's measured cost");
+    h = ctl_row_by_id(CTL_ID_AA8_ROOKS)->help;
+    CHECK(strstr(h, "Quake III at 8x read 12.9 fps, the stock 8x figure") != NULL, "8-rooks' run");
+    CHECK(strstr(h, "Its picture has not been judged yet.") != NULL, "8-rooks: picture open");
+}
+
+/* 2.4.5: the cube map help after ICD 0.1.97 (perf_1217/d3ref, perf_1217/icd097): the band is
+ * no longer "may be a seam", the cost is the measured one, and face mode is still not the
+ * default - nor does the help claim the whole picture matches (a t offset is open) */
+TEST(t_the_cube_map_help_says_what_0_1_97_settled)
+{
+    const ctl_row *r = ctl_row_by_id(CTL_ID_GL_CUBEMAP);
+    CHECK(strstr(r->help, "Since ICD 0.1.97 a pane's edge reflects as a full-OpenGL render "
+                          "does (perf_1217/d3ref), at 12.1 fps against 12.2 "
+                          "(perf_1217/icd097). Not yet the default.") != NULL,
+          "what 0.1.97 settled, its cost, and that it is not the default");
+    CHECK(!help_says(r->help, "may be a cube-face seam"), "2.4.4's unsettled band");
+    CHECK(!help_says(r->help, "matches a full-opengl render everywhere") &&
+          !help_says(r->help, "identical to") && !help_says(r->help, "pixel-perfect"),
+          "a whole-picture claim the open t offset does not allow");
+    CHECK(strstr(r->choices[0].label, "(default)") && !strstr(ctl_choice_for(r, "face")->label,
+          "(default)"), "face mode became the default without the decision");
+}
+
 MUNIT_MAIN("3dfxctl logic (the 3dfx Control Panel's decisions, true source)",
     RUN(t_no_preset_ever_selects_aa);
     RUN(t_aa_modes_are_listed_only_when_allowed);
@@ -1973,4 +2022,6 @@ MUNIT_MAIN("3dfxctl logic (the 3dfx Control Panel's decisions, true source)",
     RUN(t_the_cube_map_help_says_what_face_mode_did_on_this_board);
     RUN(t_every_help_fits_its_tooltip);
     RUN(t_the_vertex_buffer_row_offers_only_what_icd_0_1_95_declares);
+    RUN(t_the_aa_quality_helps_say_what_ran_on_this_board);
+    RUN(t_the_cube_map_help_says_what_0_1_97_settled);
 )

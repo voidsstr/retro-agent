@@ -537,7 +537,13 @@ static const ctl_row ctl_rows[] = {
       "anti-aliasing modes make the chips draw the same picture at offset sample positions. "
       "Anti-aliasing is EXPERIMENTAL on this driver stack." },
     /* 2.4.0: our h5 Glide's AA resolve filters (fork retro3dfx-quincunx). They act
-     * only while a game renders with anti-aliasing, which the row above gates */
+     * only while a game renders with anti-aliasing, which the row above gates.
+     * 2.4.5: the three AA quality rows ran on .124 (perf_1216/quincunx, 2026-12-16/17, cfg 7
+     * / 8 / 6, Quake III demo four): filter B2/C2 against control A 25.3 / 32.8 at
+     * 1024x768x32, 57.5 / 60.4 at x16, 46.7 / 46.7 at 800x600x32; LOD auto (round D)
+     * against B2 -14 / -17 / -12 %; 8-rooks (E) 12.9 = the published stock 8x row. The
+     * design's "-2 to -4 %" estimate is gone. The picture (the user's CRT verdict) is not
+     * recorded, and the 2x-on-two-chips arm never ran (no V5 5500 round). */
     { CTL_ID_AA_FILTER, CTL_LANE_VCR, CTL_TAB_AA, CTL_ST_GLIDE, "FX_GLIDE_AA_FILTER", CTL_K_CHOICE, CTL_WHEN_LAUNCH, CTL_F_R_GLIDE | CTL_F_EXPERIMENTAL | CTL_F_AA_QUALITY, ctl_c_aafilter, 0, 0, 0,
       "Anti-aliasing quality (experimental)", "AA edge filter (Quincunx)",
       "Blends each pixel with its neighbours' anti-aliasing samples as the picture is sent "
@@ -546,8 +552,9 @@ static const ctl_row ctl_rows[] = {
       "is refused and the refusal is logged (C:\\glideaa.log). Sharper: smoother edges, "
       "textures stay crisp. Smoother: the smoothest edges, textures a little softer. CPU: "
       "nothing per frame. Card: no extra fill; each filtered chip reads one more scanline "
-      "at scan-out, estimated -2 to -4 % against stock 4x at 32-bit and about 0 at 16-bit. "
-      "Not yet run on this board. "
+      "at scan-out. Run on this board, four chips, Quake III at 4x (perf_1216/quincunx): "
+      "-23 % at 1024x768x32, -5 % at 1024x768x16, nothing at 800x600x32, the same for both "
+      "filters. Its picture has not been judged yet. "
       "Listed while 'Allow EXPERIMENTAL anti-aliasing modes' is ticked (it asks for "
       "the anti-aliasing confirmation); 'Disarm AA now' removes it." },
     { CTL_ID_AA_LODBIAS, CTL_LANE_VCR, CTL_TAB_AA, CTL_ST_GLIDE, "FX_GLIDE_AA_LOD_BIAS", CTL_K_CHOICE, CTL_WHEN_LAUNCH, CTL_F_R_GLIDE | CTL_F_EXPERIMENTAL | CTL_F_AA_QUALITY, ctl_c_aalod, 0, 0, 0,
@@ -558,7 +565,8 @@ static const ctl_row ctl_rows[] = {
       "sharper mipmaps read more texture data (a Voodoo5 5500 lost 9 % at -1 and 20 % at "
       "-2; this board at -0.5 without AA lost 3.6 % in Quake III and 17.5 % in RtCW). With "
       "the OpenGL tab's 'Texture sharpness under anti-aliasing' also set, the two add up. "
-      "Not yet run on this board. "
+      "Run on this board with Quincunx sharper, Quake III at 4x (perf_1216/quincunx): "
+      "Automatic (-0.75) cost another 12 to 17 %. "
       "Listed while 'Allow EXPERIMENTAL anti-aliasing modes' is ticked (it asks for "
       "the anti-aliasing confirmation); 'Disarm AA now' removes it." },
     { CTL_ID_AA8_ROOKS, CTL_LANE_VCR, CTL_TAB_AA, CTL_ST_GLIDE, "FX_GLIDE_AA8_ROOKS", CTL_K_CHOICE, CTL_WHEN_LAUNCH, CTL_F_R_GLIDE | CTL_F_EXPERIMENTAL | CTL_F_AA_QUALITY, ctl_c_aa8rooks, 0, 0, 0,
@@ -566,7 +574,8 @@ static const ctl_row ctl_rows[] = {
       "Only with 8x anti-aliasing on four chips (Voodoo5 6000). Moves the 8 samples to a "
       "rook pattern - one per row and column - which smooths near-horizontal and "
       "near-vertical edges better. It changes only where the samples are taken. CPU and "
-      "card: no cost, the same fill as stock 8x. Not yet run on this board. "
+      "card: no cost - run on this board (perf_1216/quincunx), Quake III at 8x read 12.9 fps, "
+      "the stock 8x figure. Its picture has not been judged yet. "
       "Listed while 'Allow EXPERIMENTAL anti-aliasing modes' is ticked (it asks for "
       "the anti-aliasing confirmation); 'Disarm AA now' removes it." },
     /* OpenGL */
@@ -649,22 +658,29 @@ static const ctl_row ctl_rows[] = {
      * surface covers much of that sky in both arms), 99.7-100 % of the changed pixels inside
      * the predicted sky class. ICD 0.1.95's face arm took all five viewpoints, delta1_a's
      * sky through the glass the first time - that one has no skip frame, so the help says
-     * four. The band is still not settled, so the default stays "skip". */
+     * four. The band is still not settled, so the default stays "skip".
+     * 2.4.5: the band was the face-mode depth test (perf_1217/d3ref): split pieces failed
+     * the depth of the pass under them. ICD 0.1.96 relaxed and primed it, 0.1.97 raised
+     * FXCF_SPLIT_BIAS to 256 - frame 1700's -X glass 2,592 px against a full-OpenGL
+     * render's 2,506 (0.1.95: 676). perf_1217/icd097: face 12.1 / 12.1 fps against the
+     * default 12.2 / 12.2 at 640x480, 9.6 = 9.6 at 1024x768. Still not the default: a t
+     * offset of up to ~0.2 on the -X face at x 448-458 of that frame is open (d3ref
+     * README section 5). */
     { CTL_ID_GL_CUBEMAP, CTL_LANE_VCR, CTL_TAB_GL, CTL_ST_ENV, "RETROGL_CUBEMAP", CTL_K_CHOICE, CTL_WHEN_EXPLORER, CTL_F_R_ICD, ctl_c_cubemap, 0, 0, 0,
       "DOOM 3-class features (emulated)", "Cube maps",
       "The card cannot sample a cube map. Its faces are kept in system memory for the "
       "bump-mapping lookups; by default a surface that samples one any other way (skies, "
       "glass reflections) is not drawn - it is dropped before it is transformed. 'Face by "
-      "face' draws them: "
-      "each face is also kept as a 2D texture, the CPU picks the face for every triangle of "
-      "such a surface and splits a triangle that crosses a face edge, and the card does the "
+      "face' draws them: each face is also kept as a 2D texture, the CPU picks the face for "
+      "every triangle and splits a triangle that crosses a face edge, and the card does the "
       "lookup, filtering and blending with no extra pass or fill. It costs a second "
-      "system-memory copy of every cube face, and texture memory only for the faces drawn. "
-      "Face by face (ICD 0.1.94+) ran on this board: in DOOM 3's demo1 it drew 4,512 cube "
-      "draws on the card, none dropped, as fast as the default (perf_1216/icd094). It adds "
-      "glass reflections the default leaves out (perf_1216/facesky) and, at four sky "
-      "viewpoints, the sky the default leaves black (perf_1217/d3sky). One band at a "
-      "pane's edge may be a cube-face seam; until that is settled, it is not the default." },
+      "system-memory copy of every cube face. Face by face (ICD 0.1.94+) ran on this board: "
+      "in DOOM 3's demo1 it drew 4,512 cube draws on the card, none dropped, as fast as the "
+      "default (perf_1216/icd094). It adds glass reflections the default leaves out "
+      "(perf_1216/facesky) and, at four sky viewpoints, the sky the default leaves black "
+      "(perf_1217/d3sky). Since ICD 0.1.97 a pane's edge reflects as a full-OpenGL render "
+      "does (perf_1217/d3ref), at 12.1 fps against 12.2 (perf_1217/icd097). Not yet the "
+      "default." },
     { CTL_ID_GL_STENCIL2S, CTL_LANE_VCR, CTL_TAB_GL, CTL_ST_ENV, "RETROGL_STENCIL2S", CTL_K_CHOICE, CTL_WHEN_EXPLORER, CTL_F_R_ICD, ctl_c_stencil2s, 0, 0, 0,
       "DOOM 3-class features (emulated)", "Two-sided stencil",
       "Lets DOOM 3 send each shadow volume once instead of twice: the driver transforms "
