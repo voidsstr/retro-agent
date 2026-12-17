@@ -234,7 +234,20 @@ and the ICD stores those as FXT1 (`RETROGL_TEXCOMPRESS=game`, the default), the 
 the first suspect; it would tint every compressed texture, not only the glass. Being tested with
 `RETROGL_TEXCOMPRESS=0` (`run_uvid_nocomp.sh`).
 **The large error at x 448-455 on -X does follow the axis:** t -0.156 with uvid, -0.028 (only the
-green part) with uvidsw. That one is a real coordinate error near that face's edge, still open.
+green part) with uvidsw.
+
+**Settled: it is all the FXT1 store** (`run_uvid_nocomp.sh`: uvid, white and black again with
+`RETROGL_TEXCOMPRESS=0`, 10:24-10:39, `logs/uvid_nocomp_097.log`, tag `cs97nc`;
+`out/st_nocomp_1700_097.txt`). Over 27,336 pixels:
+- textures stored as FXT1 (the default): median s +0.000, t -0.026;
+- stored uncompressed: s +0.004, **t +0.000**; and at -X x 448-455 t -0.157 becomes **-0.006**.
+Face mode's coordinates are right, including at the face edge. The whole offset was Mesa 6.2's FXT1
+encoder (`texcompress_fxt1.c` MIXED0): it chooses a block's endpoints along the one channel that
+varies most (ties go to red), truncates them to 5 bits, and on this face returns green constant
+down each 4-texel column (host round trip: green -5.35/255 mean, red -0.45). That loss is not
+specific to face mode: it hits every FXT1-compressed texture. A better encoder is in progress
+(fork branch `retro3dfx-098-fxt1`), and face mode is a candidate for DOOM 3's default in the same
+release.
 
 **The release, on `.124`** (`../icd097/opengl32_retail_v0.1.97.dll`, `bfe7079f`; `run_cubesets_v5_097.sh`,
 tag `cs97`; `out/verify_097.txt`): totals of the last context 160,549 split batches drawn LEQUAL 256

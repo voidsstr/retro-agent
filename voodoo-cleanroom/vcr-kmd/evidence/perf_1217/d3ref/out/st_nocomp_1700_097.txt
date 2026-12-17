@@ -1,0 +1,5 @@
+frame 1700, ICD 0.1.97 face mode; V5 minus reference where all three read the same face
+pixels: 27336
+ TEXCOMPRESS=game (FXT1, default)   median s +0.000  t -0.026   mean|ds| 0.073 mean|dt| 0.073
+ TEXCOMPRESS=0 (uncompressed)       median s +0.004  t +0.000   mean|ds| 0.083 mean|dt| 0.076
+ -X x 448-455 (n 426): t game -0.157, t uncompressed -0.006
