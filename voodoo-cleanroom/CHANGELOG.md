@@ -26,7 +26,8 @@ about it. Design note and the `.124` plan: `docs/research/doom3-v5/impl-icd094.m
 **The release is fork master `867a435`** (a fast-forward of `26d6ee5`) **and the DLL `679f8c11`**,
 landed on retro-agent master with the 3dfx Control Panel 2.4.2 (`3dfxctl.exe` `aa48849f`), which lists
 this build's 47 capability markers. It ran on `.124` on the day (below); the run ended with r10 put back
-as `.124`'s system ICD, so `.124` is switched to 0.1.94 after the landing.
+as `.124`'s system ICD, so `.124` was switched to 0.1.94 after the landing (its system ICD since
+2026-12-16 22:40).
 
 **Measured on `.124`** (2026-12-16, one boot; V5 6000, cfg 5 = 4 chips, no AA, 32-bit, our vcr-kmd and
 h5 Glide `0fa2da0a`, the ICD as the system ICD; stock DOOM 3 1.3 `timedemo demo1 usecache`, Low spec;
@@ -61,8 +62,9 @@ but not sent; `RETROGL_TNL_REUSE=doom3` reused 1,846,524 of 3,557,153 keyed draw
 **Face mode's picture is not yet proven.** The captured frames (300 / 900 / 1500 of demo1) show no
 sky; `face` is pixel-identical to `reuse` at frame 300 and within 4 levels of the defaults at 900, and
 at 1500 differs from the defaults by more than 8 levels only inside one window at the right edge, where
-it adds a light sheen they do not draw - most likely a glass reflection, the first on screen, not yet
-judged by eye. A
+it adds a light sheen they do not draw - most likely a glass reflection, the first on screen. Looked at
+once since, by eye (the lead, 2026-12-16 ~23:00, that frame at the capture's 640x480): the glass
+reflection, with no visible seams or holes at that size - one frame, against no reference picture. A
 capture of the sky and of large glass is still to do; `RETROGL_CUBEMAP` stays `skip` by default.
 
 **Switches** (every one read once in `fxDoom3ReadSwitches`, logged at context creation, counted at

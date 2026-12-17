@@ -147,6 +147,12 @@ reference, and no sky has been seen: that needs a capture at frames that look at
 large glass (impl-icd094.md section 6's picture criteria). Until then face mode stays opt-in and
 "not yet seen right on this board".
 
+**Looked at once since** (2026-12-16 ~23:00, the lead, by eye: `shots/icd094_face_640x480_2.png`
+against `shots/icd094_def_640x480_2.png`, frame 1500, at the capture's 640x480): the sheen reads as
+DOOM 3's cube-mapped glass reflection drawn on the card, with no visible seams or holes at that size
+(`docs/v56k-benchmark-plan.md`, resume point 2026-12-16 23:00). That is one frame, by eye, against no
+reference picture, and it holds no sky and no large glass: the picture is still not proven.
+
 **Not run here:** the optional supervised `auditfix/auditfix_probe.exe` (on-hardware mode never
 run), the AA LOD-bias log check (cfg 7, its own boot), anything under AA.
 

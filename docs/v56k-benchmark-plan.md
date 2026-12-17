@@ -209,27 +209,39 @@ The durable host-2 set is `v56k_sweep_192.168.1.124/`.
   `worktree-glide094`, NOT on master; the released `0fa2da0a` is saved on the box as
   `C:\vcr\glide3x_0fa2da0a.dll`); `C:\vcr\vcrctl_aaf.exe` = `38d545ab`. No game running.
 - **Glide 094 round 1, the new switches off against the released Glide** (cfg 5, unattended, 21:28-21:54):
-  Quake III 1024x768x32 121.0 / 121.9 / 122.1 against 121.1 / 121.8 / 121.7; Quake II 1024x768x16
-  173.5 / 173.3 on both; DOOM 3 (`DOOM3_V5.exe`) 640x480 12.4 on both. Pre/postflight clean.
+  Quake III 1024x768x32 121.1 / 121.8 / 121.7 (094 C) against the release's 121.0 / 121.9 / 122.1;
+  Quake II 1024x768x16 173.5 / 173.3 on both; DOOM 3 (`DOOM3_V5.exe`) 640x480 12.4 on both; every cell
+  on ICD r10. Pre/postflight clean.
 - **asm-vs-C A/B, Quake stage** (21:59-22:11): the asm setup is +1.2 % (Quake III 640), +0.6 % (Quake III
   1024), +1.4 % (Quake II 640), +0.5 % (Quake II 1024); with `FX_GLIDE_NO_CPU_EXTENSIONS=1` Quake II
   640 falls to 210.3 (the gain is the 3DNow! path's). Matched frames: Quake III identical; Quake II 18
   pixels differ by 1 LSB on a distant model - judged the 3DNow! single-precision rounding, invisible;
   `ab_check.py` stops on any differing pixel, so it ran nothing more. Evidence
   `voodoo-cleanroom/vcr-kmd/evidence/perf_1216/glide094/README.md` ("On `.124`").
-- **Face mode's picture, seen once:** at demo frame 1500 the face capture shows a soft sheen over a
+- **Face mode's picture, seen once** (by eye, at the capture's 640x480, against no reference picture;
+  recorded in `perf_1216/icd094/README.md`): at demo frame 1500 the face capture shows a soft sheen over a
   window at the right edge that the defaults lack - DOOM 3's cube-mapped glass reflection drawn on the
   card, no visible seams or holes at that size. Still to do: frames with sky and large glass.
 - **README figures moved to 0.1.94** (`ra-stack`, `ra-provenance`; `voodoo-cleanroom/README.md` section 1's
   two OpenGL ICD rows folded into one). `ra-doom3` stays an r10-measured figure on purpose: its counters
   and fps are round 6's on r10, which 0.1.94 matched; moving it means re-citing 0.1.94's capture counters.
+  The figures name 0.1.94 for the system ICD only: the game-local `retrogl.dll` copies Quake II and
+  Quake III load were last read back as r10 `def82204` (the A/B's post-check, 22:11; `DOOM3_V5` uses
+  the system ICD).
+- **Copied to master ahead of the Glide 094 landing**, byte-identical to `worktree-glide094`: the
+  evidence `perf_1216/glide094/` and `perf_1216/asmglide/` and the design notes `impl-glide094.md`,
+  `impl-asmglide.md`, `impl-glideosd.md`, `impl-quincunx.md`. The tests and tools they name
+  (`tests/*/test_h5_glide_094g.*`; under `voodoo-cleanroom/`: `tools/glide_dll_check.py`,
+  `vcr-kmd/include/vcr_aafilter.h`, `patches/h5-glide-aaf/`, `vcr-kmd/evidence/perf_1216/quincunx/`,
+  ...) are on that branch only and arrive with the landing.
 - **Host restart ~22:45** (`docs/host-issues-log.md`, 12-16): the README workflow then in flight lost its
   only agent before committing; redone by hand.
 - **Pending, attended (someone at the box):** Glide 094's overlay first cell (or its self-check by a
   front-buffer capture without AA), the A/B's DOOM 3 stage (`SUPERVISED=1`), the Quincunx rounds on the
   094 build at cfg 7, the image-model rounds D7 / D6, panel 2.4.2's AA-tab dialog. **Unattended:** the
   face-mode sky and glass captures, `ab_check.py` tolerance for the asm arm's 1-LSB rounding, the
-  panel's cube-map help text, then the Glide 094 landing once its attended rounds pass.
+  panel's cube-map help text, a read-back of the game-local `retrogl.dll` copies (then the README
+  figures may name their build), then the Glide 094 landing once its attended rounds pass.
 
 ### Resume point (2026-12-16 21:30) - ICD 0.1.94 run on `.124`: at parity with r10; it lands on master with panel 2.4.2
 

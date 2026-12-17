@@ -89,12 +89,12 @@
     },
     {
       "id": "gl-files",
-      "text": "retroicd.dll · retrogl.dll",
-      "claim": "It runs the V5 6000 on .124 as the system ICD retroicd.dll and game-local retrogl.dll.",
-      "md": "the system ICD `retroicd.dll` and game-local `retrogl.dll` on .124",
+      "text": ".124's system ICD retroicd.dll",
+      "claim": "It runs the V5 6000 on .124 as the system ICD retroicd.dll (0.1.94 since 2026-12-16 22:40).",
+      "md": "`.124`'s system ICD `retroicd.dll`",
       "file": "voodoo-cleanroom/README.md",
       "line": 63,
-      "quote": "**Runs the V5 6000 on `.124`** as the system ICD (`retroicd.dll`) and game-local (`retrogl.dll`)"
+      "quote": "**Runs the V5 6000 on `.124`** as the system ICD (`retroicd.dll`, 0.1.94 since 2026-12-16 22:40)"
     },
     {
       "id": "gl-doom3",
