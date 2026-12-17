@@ -1,0 +1,341 @@
+[
+ {
+  "map": "mc_underground",
+  "eye": [
+   -1136.0,
+   -2576.0,
+   68.64
+  ],
+  "yaw": 58.0,
+  "setviewpos": "-1136 -2576 68.64 58",
+  "fan_64x48": {
+   "sky_first": 0.2939,
+   "glass_cube": 0.0,
+   "sky_behind": 0.2939,
+   "void": 0.0003,
+   "sky_thirds_top_mid_bottom": [
+    0.8691,
+    0.0127,
+    0.0
+   ]
+  },
+  "grid_640x480": {
+   "sky_first": 0.2939,
+   "glass_cube": 0.0,
+   "sky_behind": 0.2939,
+   "void": 0.0018,
+   "sky_thirds_top_mid_bottom": [
+    0.8689,
+    0.0127,
+    0.0
+   ]
+  },
+  "hits_64x48": [
+   [
+    "textures/rock/sharprock",
+    0.3265
+   ],
+   [
+    "textures/skies/commoutside",
+    0.2939
+   ],
+   [
+    "textures/rock/skysandnew",
+    0.0745
+   ],
+   [
+    "textures/outside/outfactory11",
+    0.0684
+   ],
+   [
+    "textures/rock/skysandnew_sharprock",
+    0.0596
+   ],
+   [
+    "textures/caves/cavfgirder1",
+    0.0361
+   ],
+   [
+    "textures/enpro/enwall3",
+    0.0267
+   ],
+   [
+    "textures/outside/outfactory15a",
+    0.0251
+   ],
+   [
+    "textures/base_trim/btrim01",
+    0.0199
+   ],
+   [
+    "textures/base_floor/a_insettrim_d01a",
+    0.0153
+   ]
+  ],
+  "floor_material": "textures/rock/sharprock",
+  "floor_dz": 0.0,
+  "headroom": 254.9,
+  "gameplay_entities_within_768": [
+   [
+    315,
+    "item_armor_shard",
+    "item_armor_shard_77"
+   ],
+   [
+    335,
+    "item_armor_shard",
+    "item_armor_shard_78"
+   ],
+   [
+    346,
+    "ammo_clip_large",
+    "ammo_clip_large_1"
+   ],
+   [
+    388,
+    "item_aircannister",
+    "item_aircannister_3"
+   ],
+   [
+    631,
+    "item_objective",
+    "backtolobby_objective"
+   ],
+   [
+    651,
+    "item_objectivecomplete",
+    "backtolobby_objective_complete"
+   ],
+   [
+    748,
+    "moveable_explodingbarrel",
+    "moveable_explodingbarrel_15"
+   ]
+  ],
+  "emitters_in_view": [
+   [
+    968,
+    "func_emitter",
+    "mcu_minifalldust2.prt"
+   ],
+   [
+    969,
+    "func_emitter",
+    "mcu_minifalldust.prt"
+   ],
+   [
+    1226,
+    "func_fx",
+    ""
+   ],
+   [
+    1292,
+    "func_fx",
+    ""
+   ],
+   [
+    1382,
+    "func_fx",
+    ""
+   ],
+   [
+    1555,
+    "func_emitter",
+    "al3_macsteam2.prt"
+   ],
+   [
+    1597,
+    "func_emitter",
+    ""
+   ],
+   [
+    1601,
+    "func_emitter",
+    "mc_underground_clouds.prt"
+   ],
+   [
+    1819,
+    "func_fx",
+    ""
+   ],
+   [
+    1834,
+    "func_fx",
+    ""
+   ]
+  ],
+  "render": "/tmp/claude-1000/s/853737761776/scratchpad/d3sky_out/mc_underground_-1136_-2576_58.png"
+ },
+ {
+  "map": "mc_underground",
+  "eye": [
+   -784.0,
+   -2672.0,
+   46.78
+  ],
+  "yaw": 71.0,
+  "setviewpos": "-784 -2672 46.78 71",
+  "fan_64x48": {
+   "sky_first": 0.2607,
+   "glass_cube": 0.0,
+   "sky_behind": 0.2607,
+   "void": 0.0026,
+   "sky_thirds_top_mid_bottom": [
+    0.7822,
+    0.0,
+    0.0
+   ]
+  },
+  "grid_640x480": {
+   "sky_first": 0.2606,
+   "glass_cube": 0.0,
+   "sky_behind": 0.2606,
+   "void": 0.0011,
+   "sky_thirds_top_mid_bottom": [
+    0.7816,
+    0.0002,
+    0.0
+   ]
+  },
+  "hits_64x48": [
+   [
+    "textures/rock/sharprock",
+    0.3581
+   ],
+   [
+    "textures/skies/commoutside",
+    0.2607
+   ],
+   [
+    "textures/outside/outfactory11",
+    0.0641
+   ],
+   [
+    "textures/rock/skysandnew_sharprock",
+    0.0531
+   ],
+   [
+    "textures/rock/skysandnew",
+    0.0514
+   ],
+   [
+    "textures/caves/cavfgirder1",
+    0.0488
+   ],
+   [
+    "textures/enpro/enwall3",
+    0.0436
+   ],
+   [
+    "textures/base_trim/btrim01",
+    0.0234
+   ],
+   [
+    "textures/base_floor/sflgratetrans2",
+    0.0225
+   ],
+   [
+    "textures/outside/outfactory15a",
+    0.0221
+   ]
+  ],
+  "floor_material": "textures/rock/skysandnew",
+  "floor_dz": -0.0,
+  "headroom": 276.7,
+  "gameplay_entities_within_768": [
+   [
+    314,
+    "item_armor_shard",
+    "item_armor_shard_77"
+   ],
+   [
+    326,
+    "item_armor_shard",
+    "item_armor_shard_78"
+   ],
+   [
+    414,
+    "item_aircannister",
+    "item_aircannister_3"
+   ],
+   [
+    452,
+    "moveable_explodingbarrel",
+    "moveable_explodingbarrel_15"
+   ],
+   [
+    512,
+    "ammo_clip_large",
+    "ammo_clip_large_1"
+   ],
+   [
+    542,
+    "item_medkit_small",
+    "item_medkit_small_10"
+   ],
+   [
+    561,
+    "item_armor_shard",
+    "item_armor_shard_27"
+   ],
+   [
+    572,
+    "item_armor_shard",
+    "item_armor_shard_97"
+   ]
+  ],
+  "emitters_in_view": [
+   [
+    840,
+    "func_emitter",
+    "mcu_minifalldust2.prt"
+   ],
+   [
+    1103,
+    "func_emitter",
+    "mcu_minifalldust.prt"
+   ],
+   [
+    1177,
+    "func_fx",
+    ""
+   ],
+   [
+    1211,
+    "func_fx",
+    ""
+   ],
+   [
+    1398,
+    "func_fx",
+    ""
+   ],
+   [
+    1510,
+    "func_emitter",
+    "al3_macsteam2.prt"
+   ],
+   [
+    1573,
+    "func_emitter",
+    ""
+   ],
+   [
+    1730,
+    "func_fx",
+    ""
+   ],
+   [
+    1756,
+    "func_emitter",
+    "mc_underground_clouds.prt"
+   ],
+   [
+    1792,
+    "func_fx",
+    ""
+   ]
+  ],
+  "render": "/tmp/claude-1000/s/853737761776/scratchpad/d3sky_out/mc_underground_-784_-2672_71.png"
+ }
+]

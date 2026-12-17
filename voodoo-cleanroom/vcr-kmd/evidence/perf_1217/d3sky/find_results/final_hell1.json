@@ -1,0 +1,339 @@
+[
+ {
+  "map": "hell1",
+  "eye": [
+   -2608.0,
+   3024.0,
+   -92.0
+  ],
+  "yaw": 86.0,
+  "setviewpos": "-2608 3024 -92 86",
+  "fan_64x48": {
+   "sky_first": 0.9414,
+   "glass_cube": 0.0,
+   "sky_behind": 0.9414,
+   "void": 0.0,
+   "sky_thirds_top_mid_bottom": [
+    0.9688,
+    0.8555,
+    1.0
+   ]
+  },
+  "grid_640x480": {
+   "sky_first": 0.9407,
+   "glass_cube": 0.0,
+   "sky_behind": 0.9407,
+   "void": 0.0,
+   "sky_thirds_top_mid_bottom": [
+    0.9692,
+    0.853,
+    1.0
+   ]
+  },
+  "hits_64x48": [
+   [
+    "textures/skies/hellsky4",
+    0.9414
+   ],
+   [
+    "textures/hell/rockbase.tga",
+    0.0277
+   ],
+   [
+    "textures/hell/bricks1a",
+    0.015
+   ],
+   [
+    "textures/hell/cbrick2",
+    0.0127
+   ],
+   [
+    "textures/hell/qfloor",
+    0.0033
+   ]
+  ],
+  "floor_material": "textures/hell/warprockb.tga",
+  "floor_dz": -0.08,
+  "headroom": 1394.2,
+  "gameplay_entities_within_768": [],
+  "emitters_in_view": [
+   [
+    1846,
+    "func_emitter",
+    "post_teleport_smoke.prt"
+   ]
+  ],
+  "render": "/tmp/claude-1000/s/853737761776/scratchpad/d3sky_out/hell1_-2608_3024_86.png"
+ },
+ {
+  "map": "hell1",
+  "eye": [
+   -2352.0,
+   3088.0,
+   -149.0
+  ],
+  "yaw": 89.0,
+  "setviewpos": "-2352 3088 -149 89",
+  "fan_64x48": {
+   "sky_first": 0.9469,
+   "glass_cube": 0.0,
+   "sky_behind": 0.9469,
+   "void": 0.0,
+   "sky_thirds_top_mid_bottom": [
+    0.9688,
+    0.8721,
+    1.0
+   ]
+  },
+  "grid_640x480": {
+   "sky_first": 0.9457,
+   "glass_cube": 0.0,
+   "sky_behind": 0.9457,
+   "void": 0.0,
+   "sky_thirds_top_mid_bottom": [
+    0.9683,
+    0.8689,
+    1.0
+   ]
+  },
+  "hits_64x48": [
+   [
+    "textures/skies/hellsky4",
+    0.9469
+   ],
+   [
+    "textures/hell/rockbase.tga",
+    0.0221
+   ],
+   [
+    "textures/hell/bricks1a",
+    0.0192
+   ],
+   [
+    "textures/hell/cbrick2",
+    0.0114
+   ],
+   [
+    "textures/base_trim/a_reactorpipe64_03_fin",
+    0.0003
+   ]
+  ],
+  "floor_material": "textures/hell/rockbase.tga",
+  "floor_dz": -0.43,
+  "headroom": 1441.5,
+  "gameplay_entities_within_768": [],
+  "emitters_in_view": [
+   [
+    1782,
+    "func_emitter",
+    "post_teleport_smoke.prt"
+   ]
+  ],
+  "render": "/tmp/claude-1000/s/853737761776/scratchpad/d3sky_out/hell1_-2352_3088_89.png"
+ },
+ {
+  "map": "hell1",
+  "eye": [
+   2032.0,
+   1776.0,
+   -2236.0
+  ],
+  "yaw": 169.0,
+  "setviewpos": "2032 1776 -2236 169",
+  "fan_64x48": {
+   "sky_first": 0.8203,
+   "glass_cube": 0.0,
+   "sky_behind": 0.8203,
+   "void": 0.0,
+   "sky_thirds_top_mid_bottom": [
+    1.0,
+    0.9336,
+    0.5273
+   ]
+  },
+  "grid_640x480": {
+   "sky_first": 0.82,
+   "glass_cube": 0.0,
+   "sky_behind": 0.82,
+   "void": 0.0,
+   "sky_thirds_top_mid_bottom": [
+    1.0,
+    0.9335,
+    0.5265
+   ]
+  },
+  "hits_64x48": [
+   [
+    "textures/skies/hellsky4",
+    0.8203
+   ],
+   [
+    "textures/rock/sharprock_dark",
+    0.1055
+   ],
+   [
+    "textures/hell/cbrick2",
+    0.0726
+   ],
+   [
+    "textures/hell/pentastic1_spectrum",
+    0.0016
+   ]
+  ],
+  "floor_material": "textures/hell/qfloor",
+  "floor_dz": 0.0,
+  "headroom": 371.0,
+  "gameplay_entities_within_768": [
+   [
+    80,
+    "ammo_bfg_small",
+    "ammo_bfg_small_1"
+   ],
+   [
+    103,
+    "ammo_cells_small",
+    "ammo_cells_small_4"
+   ],
+   [
+    104,
+    "ammo_belt_small",
+    "ammo_belt_small_9"
+   ],
+   [
+    121,
+    "ammo_cells_small",
+    "ammo_cells_small_3"
+   ],
+   [
+    121,
+    "item_medkit_small",
+    "item_medkit_small_8"
+   ],
+   [
+    131,
+    "ammo_cells_small",
+    "ammo_cells_small_7"
+   ],
+   [
+    193,
+    "monster_flying_lostsoul",
+    "monster_flying_lostsoul_36"
+   ],
+   [
+    205,
+    "weapon_bfg",
+    "weapon_bfg_1"
+   ]
+  ],
+  "emitters_in_view": [
+   [
+    2140,
+    "func_emitter",
+    "dripdropdouble_colorme.prt"
+   ],
+   [
+    2338,
+    "func_emitter",
+    "comm_fire2.prt"
+   ]
+  ],
+  "render": "/tmp/claude-1000/s/853737761776/scratchpad/d3sky_out/hell1_2032_1776_169.png"
+ },
+ {
+  "map": "hell1",
+  "eye": [
+   -3024.0,
+   4592.0,
+   -124.0
+  ],
+  "yaw": 140.0,
+  "setviewpos": "-3024 4592 -124 140",
+  "fan_64x48": {
+   "sky_first": 0.8438,
+   "glass_cube": 0.0,
+   "sky_behind": 0.8438,
+   "void": 0.0,
+   "sky_thirds_top_mid_bottom": [
+    0.8984,
+    0.875,
+    0.7578
+   ]
+  },
+  "grid_640x480": {
+   "sky_first": 0.8441,
+   "glass_cube": 0.0,
+   "sky_behind": 0.8441,
+   "void": 0.0,
+   "sky_thirds_top_mid_bottom": [
+    0.8985,
+    0.8758,
+    0.7581
+   ]
+  },
+  "hits_64x48": [
+   [
+    "textures/skies/hellsky4",
+    0.8438
+   ],
+   [
+    "textures/hell/rockbase.tga",
+    0.0729
+   ],
+   [
+    "textures/hell/qfloor",
+    0.071
+   ],
+   [
+    "textures/hell/cbrick2",
+    0.0124
+   ]
+  ],
+  "floor_material": "textures/hell/qfloor",
+  "floor_dz": 0.0,
+  "headroom": 1773.1,
+  "gameplay_entities_within_768": [
+   [
+    281,
+    "monster_demon_imp",
+    "monster_demon_imp_7"
+   ],
+   [
+    466,
+    "monster_demon_imp",
+    "monster_demon_imp_6"
+   ],
+   [
+    536,
+    "ammo_shells_small",
+    "ammo_shells_small_1"
+   ],
+   [
+    563,
+    "ammo_shells_small",
+    "ammo_shells_small_5"
+   ],
+   [
+    571,
+    "weapon_shotgun",
+    "weapon_shotgun_3"
+   ],
+   [
+    743,
+    "item_armor_shard",
+    "item_armor_shard_60"
+   ],
+   [
+    756,
+    "item_armor_shard",
+    "item_armor_shard_58"
+   ],
+   [
+    759,
+    "item_armor_shard",
+    "item_armor_shard_59"
+   ]
+  ],
+  "emitters_in_view": [],
+  "render": "/tmp/claude-1000/s/853737761776/scratchpad/d3sky_out/hell1_-3024_4592_140.png"
+ }
+]

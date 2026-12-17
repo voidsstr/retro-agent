@@ -1,0 +1,66 @@
+[
+ {
+  "map": "commoutside",
+  "eye": [
+   848.0,
+   1264.0,
+   990.95
+  ],
+  "yaw": 82.0,
+  "setviewpos": "848 1264 990.95 82",
+  "fan_64x48": {
+   "sky_first": 0.8783,
+   "glass_cube": 0.0,
+   "sky_behind": 0.8783,
+   "void": 0.0065,
+   "sky_thirds_top_mid_bottom": [
+    0.6914,
+    0.9873,
+    0.9561
+   ]
+  },
+  "grid_640x480": {
+   "sky_first": 0.8782,
+   "glass_cube": 0.0,
+   "sky_behind": 0.8782,
+   "void": 0.0057,
+   "sky_thirds_top_mid_bottom": [
+    0.6906,
+    0.9848,
+    0.9591
+   ]
+  },
+  "hits_64x48": [
+   [
+    "textures/skies/commoutside",
+    0.8783
+   ],
+   [
+    "textures/outside/outfactory12",
+    0.0602
+   ],
+   [
+    "textures/outside/redskyroadwall",
+    0.0465
+   ],
+   [
+    "textures/enpro/enwall19f",
+    0.0072
+   ],
+   [
+    "textures/common/caulk",
+    0.0065
+   ],
+   [
+    "textures/base_wall/a_rib_panel_04_fin",
+    0.0013
+   ]
+  ],
+  "floor_material": "textures/enpro/enwall19d",
+  "floor_dz": -0.0,
+  "headroom": 100.5,
+  "gameplay_entities_within_768": [],
+  "emitters_in_view": [],
+  "render": "/tmp/claude-1000/s/853737761776/scratchpad/d3sky_out/commoutside_848_1264_82.png"
+ }
+]

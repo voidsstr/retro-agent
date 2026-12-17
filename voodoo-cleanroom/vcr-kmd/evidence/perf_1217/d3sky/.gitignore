@@ -1,0 +1,4 @@
+# a byte-identical copy of opengl32_retail_v0.1.94_icd094.dll (md5 679f8c11, ../../perf_1216/icd094/) -
+# d3shots_spots.py keeps it to put the box ICD back; not committed twice
+retroicd_box_original.dll
+__pycache__/

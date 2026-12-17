@@ -1,0 +1,245 @@
+delta1: proc scene 144510 tris (front-convention (-1, 6, 79111)), map scene 354277 tris, model fronts {'lwo': -1, 'ase': 1, 'votes': {('lwo', False): 54, ('lwo', True): 4, ('ase', True): 2}}, 3.7s
+{
+ "claim": {
+  "label": "claim",
+  "eye_in_brushes": [],
+  "proc_area_eye": 90,
+  "proc_area_feet+1": 90,
+  "proc_floor_below_eye": [
+   68.0,
+   "world:_area90",
+   "textures/decals/splat2"
+  ],
+  "map_floor_below_eye": [
+   68.00000000000001,
+   "world:patch",
+   "textures/decals/splat2"
+  ],
+  "player_box_overlaps": [],
+  "proc_cull0": {
+   "first_claimed": 0.8142057291666667,
+   "first_anysky": 0.0,
+   "opaque_claimed": 0.0,
+   "first_sky_material": 0.0,
+   "behind_translucent_sky": 0.352158203125,
+   "void": 1.953125e-05,
+   "thirds_top_mid_bottom": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "backface_first": 0.0,
+   "top_first": [
+    [
+     "textures/glass/outdoor_glass1",
+     0.8142
+    ],
+    [
+     "textures/decals/splat8",
+     0.0909
+    ],
+    [
+     "textures/base_trim/strim",
+     0.071
+    ],
+    [
+     "textures/base_wall/stelabwafer2",
+     0.0239
+    ],
+    [
+     "<void:bsp-solid>",
+     0.0
+    ]
+   ]
+  },
+  "proc_cull1": {
+   "first_claimed": 0.8142057291666667,
+   "first_anysky": 0.0,
+   "opaque_claimed": 0.0,
+   "first_sky_material": 0.0,
+   "behind_translucent_sky": 0.352158203125,
+   "void": 1.953125e-05,
+   "thirds_top_mid_bottom": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "backface_first": 0.0,
+   "top_first": [
+    [
+     "textures/glass/outdoor_glass1",
+     0.8142
+    ],
+    [
+     "textures/decals/splat8",
+     0.0909
+    ],
+    [
+     "textures/base_trim/strim",
+     0.071
+    ],
+    [
+     "textures/base_wall/stelabwafer2",
+     0.0239
+    ],
+    [
+     "<void:bsp-solid>",
+     0.0
+    ]
+   ]
+  },
+  "map_cull0": {
+   "first_claimed": 0.8142057291666667,
+   "first_anysky": 0.0,
+   "opaque_claimed": 0.0,
+   "first_sky_material": 0.0,
+   "behind_translucent_sky": 0.35180338541666667,
+   "void": 0.0,
+   "thirds_top_mid_bottom": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "backface_first": 0.9050944010416667,
+   "top_first": [
+    [
+     "textures/glass/outdoor_glass1",
+     0.8142
+    ],
+    [
+     "textures/decals/splat8",
+     0.0909
+    ],
+    [
+     "textures/base_trim/strim",
+     0.071
+    ],
+    [
+     "textures/base_wall/stelabwafer2",
+     0.0239
+    ]
+   ]
+  }
+ },
+ "searchhit": {
+  "label": "searchhit",
+  "eye_in_brushes": [],
+  "proc_area_eye": 90,
+  "proc_area_feet+1": 90,
+  "proc_floor_below_eye": [
+   68.0,
+   "world:_area90",
+   "textures/decals/splat2"
+  ],
+  "map_floor_below_eye": [
+   68.00000000000001,
+   "world:patch",
+   "textures/decals/splat2"
+  ],
+  "player_box_overlaps": [
+   [
+    "worldspawn",
+    null,
+    [
+     "textures/common/monster_clip"
+    ]
+   ]
+  ],
+  "proc_cull0": {
+   "first_claimed": 0.8694140625,
+   "first_anysky": 0.0,
+   "opaque_claimed": 0.0,
+   "first_sky_material": 0.0,
+   "behind_translucent_sky": 0.366552734375,
+   "void": 0.0,
+   "thirds_top_mid_bottom": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "backface_first": 0.0,
+   "top_first": [
+    [
+     "textures/glass/outdoor_glass1",
+     0.8694
+    ],
+    [
+     "textures/base_trim/strim",
+     0.08
+    ],
+    [
+     "textures/decals/splat8",
+     0.0473
+    ],
+    [
+     "textures/base_wall/stelabwafer2",
+     0.0033
+    ]
+   ]
+  },
+  "proc_cull1": {
+   "first_claimed": 0.8694140625,
+   "first_anysky": 0.0,
+   "opaque_claimed": 0.0,
+   "first_sky_material": 0.0,
+   "behind_translucent_sky": 0.366552734375,
+   "void": 0.0,
+   "thirds_top_mid_bottom": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "backface_first": 0.0,
+   "top_first": [
+    [
+     "textures/glass/outdoor_glass1",
+     0.8694
+    ],
+    [
+     "textures/base_trim/strim",
+     0.08
+    ],
+    [
+     "textures/decals/splat8",
+     0.0473
+    ],
+    [
+     "textures/base_wall/stelabwafer2",
+     0.0033
+    ]
+   ]
+  },
+  "map_cull0": {
+   "first_claimed": 0.8694140625,
+   "first_anysky": 0.0,
+   "opaque_claimed": 0.0,
+   "first_sky_material": 0.0,
+   "behind_translucent_sky": 0.36625325520833335,
+   "void": 0.0,
+   "thirds_top_mid_bottom": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "backface_first": 0.9166927083333334,
+   "top_first": [
+    [
+     "textures/glass/outdoor_glass1",
+     0.8694
+    ],
+    [
+     "textures/base_trim/strim",
+     0.08
+    ],
+    [
+     "textures/decals/splat8",
+     0.0473
+    ],
+    [
+     "textures/base_wall/stelabwafer2",
+     0.0033
+    ]
+   ]
+  }
+ }
+}

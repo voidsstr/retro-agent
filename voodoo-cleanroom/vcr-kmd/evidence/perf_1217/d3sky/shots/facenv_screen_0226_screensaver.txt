@@ -1,0 +1,8 @@
+2026-12-17 02:26:50 (host; the box's clock reads UTC, 07:26) - the face arm of run_d3sky_novbo.sh, 18 min
+after its launch, 4 of 5 screenshots taken (box mtimes 07:11:23, 07:11:36, 07:13:48, 07:18:04), delta1
+loading or loaded since about 07:18:
+  SCREENSHOT 0  -> facenv_screen_0226_screensaver.png: XP's Starfield screensaver, nothing of DOOM 3
+  PROCLIST      -> DOOM3.exe pid 1312 (6 threads), ssstars.scr pid 1788 (1 thread, parent 680)
+  HKCU\Control Panel\Desktop: SCRNSAVE.EXE = C:\WINDOWS\system32\ssstars.scr,
+                              ScreenSaveActive = 1, ScreenSaveTimeOut = 600 (10 minutes)
+Nothing was sent to the box (no key, no kill): the arm was left to reach its 2,400 s limit.

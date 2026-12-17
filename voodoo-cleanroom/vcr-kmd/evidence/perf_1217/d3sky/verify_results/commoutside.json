@@ -1,0 +1,647 @@
+commoutside: proc scene 126157 tris (front-convention (-1, 5, 63523)), map scene 297665 tris, model fronts {'lwo': -1, 'ase': 1, 'votes': {('lwo', False): 35, ('lwo', True): 7, ('ase', True): 6, ('ase', False): 1}}, 2.9s
+{
+ "claim": {
+  "label": "claim",
+  "eye_in_brushes": [],
+  "proc_area_eye": 0,
+  "proc_area_feet+1": 0,
+  "proc_floor_below_eye": [
+   68.00225565803348,
+   "model:seneca_func_static_1:commoutside_righthalf.lwo:func_static",
+   "textures/rock/skysand1"
+  ],
+  "map_floor_below_eye": [
+   68.00225565803348,
+   "model:seneca_func_static_1:commoutside_righthalf.lwo:func_static",
+   "textures/rock/skysand1"
+  ],
+  "player_box_overlaps": [],
+  "proc_cull0": {
+   "first_claimed": 0.2681966145833333,
+   "first_anysky": 0.2681966145833333,
+   "opaque_claimed": 0.2681966145833333,
+   "first_sky_material": 0.2681966145833333,
+   "behind_translucent_sky": 0.2681966145833333,
+   "void": 3.2552083333333335e-06,
+   "thirds_top_mid_bottom": [
+    0.8023,
+    0.0023,
+    0.0
+   ],
+   "backface_first": 0.0,
+   "top_first": [
+    [
+     "textures/skies/commoutside",
+     0.2682
+    ],
+    [
+     "textures/rock/skysand1",
+     0.1453
+    ],
+    [
+     "textures/outside/outfactory15a",
+     0.1318
+    ],
+    [
+     "textures/enpro/enwall19d",
+     0.1072
+    ],
+    [
+     "textures/rock/newdarkrock",
+     0.0658
+    ],
+    [
+     "textures/rock/newdarkrockblend",
+     0.0627
+    ],
+    [
+     "textures/enpro/enwall19f",
+     0.046
+    ],
+    [
+     "textures/enpro/enwall8a4",
+     0.04
+    ]
+   ]
+  },
+  "proc_cull1": {
+   "first_claimed": 0.2681966145833333,
+   "first_anysky": 0.2681966145833333,
+   "opaque_claimed": 0.2681966145833333,
+   "first_sky_material": 0.2681966145833333,
+   "behind_translucent_sky": 0.2681966145833333,
+   "void": 3.2552083333333335e-06,
+   "thirds_top_mid_bottom": [
+    0.8023,
+    0.0023,
+    0.0
+   ],
+   "backface_first": 0.0,
+   "top_first": [
+    [
+     "textures/skies/commoutside",
+     0.2682
+    ],
+    [
+     "textures/rock/skysand1",
+     0.1453
+    ],
+    [
+     "textures/outside/outfactory15a",
+     0.1318
+    ],
+    [
+     "textures/enpro/enwall19d",
+     0.1072
+    ],
+    [
+     "textures/rock/newdarkrock",
+     0.0658
+    ],
+    [
+     "textures/rock/newdarkrockblend",
+     0.0627
+    ],
+    [
+     "textures/enpro/enwall19f",
+     0.046
+    ],
+    [
+     "textures/enpro/enwall8a4",
+     0.04
+    ]
+   ]
+  },
+  "map_cull0": {
+   "first_claimed": 0.2681966145833333,
+   "first_anysky": 0.2681966145833333,
+   "opaque_claimed": 0.2681966145833333,
+   "first_sky_material": 0.2681966145833333,
+   "behind_translucent_sky": 0.2681966145833333,
+   "void": 0.0,
+   "thirds_top_mid_bottom": [
+    0.8023,
+    0.0023,
+    0.0
+   ],
+   "backface_first": 0.0248828125,
+   "top_first": [
+    [
+     "textures/skies/commoutside",
+     0.2682
+    ],
+    [
+     "textures/rock/skysand1",
+     0.1453
+    ],
+    [
+     "textures/outside/outfactory15a",
+     0.1318
+    ],
+    [
+     "textures/enpro/enwall19d",
+     0.1072
+    ],
+    [
+     "textures/rock/newdarkrock",
+     0.0658
+    ],
+    [
+     "textures/rock/newdarkrockblend",
+     0.0627
+    ],
+    [
+     "textures/enpro/enwall19f",
+     0.046
+    ],
+    [
+     "textures/enpro/enwall8a4",
+     0.04
+    ]
+   ]
+  }
+ },
+ "up64": {
+  "label": "up64",
+  "eye_in_brushes": [],
+  "proc_area_eye": 0,
+  "proc_area_feet+1": 0,
+  "proc_floor_below_eye": [
+   132.00225565803348,
+   "model:seneca_func_static_1:commoutside_righthalf.lwo:func_static",
+   "textures/rock/skysand1"
+  ],
+  "map_floor_below_eye": [
+   132.00225565803348,
+   "model:seneca_func_static_1:commoutside_righthalf.lwo:func_static",
+   "textures/rock/skysand1"
+  ],
+  "player_box_overlaps": [],
+  "proc_cull0": {
+   "first_claimed": 0.29987955729166665,
+   "first_anysky": 0.29987955729166665,
+   "opaque_claimed": 0.29987955729166665,
+   "first_sky_material": 0.29987955729166665,
+   "behind_translucent_sky": 0.29987955729166665,
+   "void": 0.0,
+   "thirds_top_mid_bottom": [
+    0.8829,
+    0.0168,
+    0.0
+   ],
+   "backface_first": 0.0,
+   "top_first": [
+    [
+     "textures/skies/commoutside",
+     0.2999
+    ],
+    [
+     "textures/outside/outfactory15a",
+     0.1299
+    ],
+    [
+     "textures/enpro/enwall19d",
+     0.1072
+    ],
+    [
+     "textures/rock/skysand1",
+     0.1013
+    ],
+    [
+     "textures/rock/newdarkrock",
+     0.0785
+    ],
+    [
+     "textures/rock/newdarkrockblend",
+     0.0534
+    ],
+    [
+     "textures/enpro/enwall8a4",
+     0.0399
+    ],
+    [
+     "textures/enpro/enwall17a",
+     0.0394
+    ]
+   ]
+  },
+  "proc_cull1": {
+   "first_claimed": 0.29987955729166665,
+   "first_anysky": 0.29987955729166665,
+   "opaque_claimed": 0.29987955729166665,
+   "first_sky_material": 0.29987955729166665,
+   "behind_translucent_sky": 0.29987955729166665,
+   "void": 0.0,
+   "thirds_top_mid_bottom": [
+    0.8829,
+    0.0168,
+    0.0
+   ],
+   "backface_first": 0.0,
+   "top_first": [
+    [
+     "textures/skies/commoutside",
+     0.2999
+    ],
+    [
+     "textures/outside/outfactory15a",
+     0.1299
+    ],
+    [
+     "textures/enpro/enwall19d",
+     0.1072
+    ],
+    [
+     "textures/rock/skysand1",
+     0.1013
+    ],
+    [
+     "textures/rock/newdarkrock",
+     0.0785
+    ],
+    [
+     "textures/rock/newdarkrockblend",
+     0.0534
+    ],
+    [
+     "textures/enpro/enwall8a4",
+     0.0399
+    ],
+    [
+     "textures/enpro/enwall17a",
+     0.0394
+    ]
+   ]
+  },
+  "map_cull0": {
+   "first_claimed": 0.29987955729166665,
+   "first_anysky": 0.29987955729166665,
+   "opaque_claimed": 0.29987955729166665,
+   "first_sky_material": 0.29987955729166665,
+   "behind_translucent_sky": 0.29987955729166665,
+   "void": 0.0,
+   "thirds_top_mid_bottom": [
+    0.8829,
+    0.0168,
+    0.0
+   ],
+   "backface_first": 0.030169270833333334,
+   "top_first": [
+    [
+     "textures/skies/commoutside",
+     0.2999
+    ],
+    [
+     "textures/outside/outfactory15a",
+     0.1299
+    ],
+    [
+     "textures/enpro/enwall19d",
+     0.1072
+    ],
+    [
+     "textures/rock/skysand1",
+     0.1013
+    ],
+    [
+     "textures/rock/newdarkrock",
+     0.0785
+    ],
+    [
+     "textures/rock/newdarkrockblend",
+     0.0534
+    ],
+    [
+     "textures/enpro/enwall8a4",
+     0.0399
+    ],
+    [
+     "textures/enpro/enwall17a",
+     0.0394
+    ]
+   ]
+  }
+ },
+ "up128": {
+  "label": "up128",
+  "eye_in_brushes": [],
+  "proc_area_eye": 0,
+  "proc_area_feet+1": 0,
+  "proc_floor_below_eye": [
+   196.00225565803348,
+   "model:seneca_func_static_1:commoutside_righthalf.lwo:func_static",
+   "textures/rock/skysand1"
+  ],
+  "map_floor_below_eye": [
+   196.00225565803348,
+   "model:seneca_func_static_1:commoutside_righthalf.lwo:func_static",
+   "textures/rock/skysand1"
+  ],
+  "player_box_overlaps": [],
+  "proc_cull0": {
+   "first_claimed": 0.330771484375,
+   "first_anysky": 0.330771484375,
+   "opaque_claimed": 0.330771484375,
+   "first_sky_material": 0.330771484375,
+   "behind_translucent_sky": 0.330771484375,
+   "void": 0.0,
+   "thirds_top_mid_bottom": [
+    0.9412,
+    0.0511,
+    0.0
+   ],
+   "backface_first": 0.0,
+   "top_first": [
+    [
+     "textures/skies/commoutside",
+     0.3308
+    ],
+    [
+     "textures/outside/outfactory15a",
+     0.1215
+    ],
+    [
+     "textures/enpro/enwall19d",
+     0.1053
+    ],
+    [
+     "textures/rock/skysand1",
+     0.0837
+    ],
+    [
+     "textures/rock/newdarkrock",
+     0.0763
+    ],
+    [
+     "textures/rock/newdarkrockblend",
+     0.0516
+    ],
+    [
+     "textures/enpro/enwall17a",
+     0.0438
+    ],
+    [
+     "textures/enpro/enwall8a4",
+     0.0397
+    ]
+   ]
+  },
+  "proc_cull1": {
+   "first_claimed": 0.330771484375,
+   "first_anysky": 0.330771484375,
+   "opaque_claimed": 0.330771484375,
+   "first_sky_material": 0.330771484375,
+   "behind_translucent_sky": 0.330771484375,
+   "void": 0.0,
+   "thirds_top_mid_bottom": [
+    0.9412,
+    0.0511,
+    0.0
+   ],
+   "backface_first": 0.0,
+   "top_first": [
+    [
+     "textures/skies/commoutside",
+     0.3308
+    ],
+    [
+     "textures/outside/outfactory15a",
+     0.1215
+    ],
+    [
+     "textures/enpro/enwall19d",
+     0.1053
+    ],
+    [
+     "textures/rock/skysand1",
+     0.0837
+    ],
+    [
+     "textures/rock/newdarkrock",
+     0.0763
+    ],
+    [
+     "textures/rock/newdarkrockblend",
+     0.0516
+    ],
+    [
+     "textures/enpro/enwall17a",
+     0.0438
+    ],
+    [
+     "textures/enpro/enwall8a4",
+     0.0397
+    ]
+   ]
+  },
+  "map_cull0": {
+   "first_claimed": 0.330771484375,
+   "first_anysky": 0.330771484375,
+   "opaque_claimed": 0.330771484375,
+   "first_sky_material": 0.330771484375,
+   "behind_translucent_sky": 0.330771484375,
+   "void": 0.0,
+   "thirds_top_mid_bottom": [
+    0.9412,
+    0.0511,
+    0.0
+   ],
+   "backface_first": 0.02921875,
+   "top_first": [
+    [
+     "textures/skies/commoutside",
+     0.3308
+    ],
+    [
+     "textures/outside/outfactory15a",
+     0.1215
+    ],
+    [
+     "textures/enpro/enwall19d",
+     0.1053
+    ],
+    [
+     "textures/rock/skysand1",
+     0.0837
+    ],
+    [
+     "textures/rock/newdarkrock",
+     0.0763
+    ],
+    [
+     "textures/rock/newdarkrockblend",
+     0.0516
+    ],
+    [
+     "textures/enpro/enwall17a",
+     0.0438
+    ],
+    [
+     "textures/enpro/enwall8a4",
+     0.0397
+    ]
+   ]
+  }
+ },
+ "alt2128": {
+  "label": "alt2128",
+  "eye_in_brushes": [],
+  "proc_area_eye": 0,
+  "proc_area_feet+1": 0,
+  "proc_floor_below_eye": [
+   67.99550938699404,
+   "model:seneca_func_static_1:commoutside_righthalf.lwo:func_static",
+   "textures/rock/skysand1"
+  ],
+  "map_floor_below_eye": [
+   67.99550938699404,
+   "model:seneca_func_static_1:commoutside_righthalf.lwo:func_static",
+   "textures/rock/skysand1"
+  ],
+  "player_box_overlaps": [],
+  "proc_cull0": {
+   "first_claimed": 0.23808268229166665,
+   "first_anysky": 0.23808268229166665,
+   "opaque_claimed": 0.23808268229166665,
+   "first_sky_material": 0.23808268229166665,
+   "behind_translucent_sky": 0.23808268229166665,
+   "void": 9.765625e-06,
+   "thirds_top_mid_bottom": [
+    0.7142,
+    0.0,
+    0.0
+   ],
+   "backface_first": 3.2552083333333335e-06,
+   "top_first": [
+    [
+     "textures/skies/commoutside",
+     0.2381
+    ],
+    [
+     "textures/enpro/enwall19d",
+     0.1331
+    ],
+    [
+     "textures/outside/outfactory15a",
+     0.1316
+    ],
+    [
+     "textures/rock/skysand1",
+     0.1202
+    ],
+    [
+     "textures/rock/newdarkrock",
+     0.0721
+    ],
+    [
+     "textures/rock/newdarkrockblend",
+     0.061
+    ],
+    [
+     "textures/enpro/enwall8a4",
+     0.0524
+    ],
+    [
+     "textures/enpro/enwall17a",
+     0.0498
+    ]
+   ]
+  },
+  "proc_cull1": {
+   "first_claimed": 0.23808268229166665,
+   "first_anysky": 0.23808268229166665,
+   "opaque_claimed": 0.23808268229166665,
+   "first_sky_material": 0.23808268229166665,
+   "behind_translucent_sky": 0.23808268229166665,
+   "void": 9.765625e-06,
+   "thirds_top_mid_bottom": [
+    0.7142,
+    0.0,
+    0.0
+   ],
+   "backface_first": 0.0,
+   "top_first": [
+    [
+     "textures/skies/commoutside",
+     0.2381
+    ],
+    [
+     "textures/enpro/enwall19d",
+     0.1331
+    ],
+    [
+     "textures/outside/outfactory15a",
+     0.1316
+    ],
+    [
+     "textures/rock/skysand1",
+     0.1202
+    ],
+    [
+     "textures/rock/newdarkrock",
+     0.0721
+    ],
+    [
+     "textures/rock/newdarkrockblend",
+     0.061
+    ],
+    [
+     "textures/enpro/enwall8a4",
+     0.0524
+    ],
+    [
+     "textures/enpro/enwall17a",
+     0.0498
+    ]
+   ]
+  },
+  "map_cull0": {
+   "first_claimed": 0.23808268229166665,
+   "first_anysky": 0.23808268229166665,
+   "opaque_claimed": 0.23808268229166665,
+   "first_sky_material": 0.23808268229166665,
+   "behind_translucent_sky": 0.23808268229166665,
+   "void": 0.0,
+   "thirds_top_mid_bottom": [
+    0.7142,
+    0.0,
+    0.0
+   ],
+   "backface_first": 0.022659505208333333,
+   "top_first": [
+    [
+     "textures/skies/commoutside",
+     0.2381
+    ],
+    [
+     "textures/enpro/enwall19d",
+     0.1331
+    ],
+    [
+     "textures/outside/outfactory15a",
+     0.1316
+    ],
+    [
+     "textures/rock/skysand1",
+     0.1202
+    ],
+    [
+     "textures/rock/newdarkrock",
+     0.0721
+    ],
+    [
+     "textures/rock/newdarkrockblend",
+     0.061
+    ],
+    [
+     "textures/enpro/enwall8a4",
+     0.0524
+    ],
+    [
+     "textures/enpro/enwall17a",
+     0.0498
+    ]
+   ]
+  }
+ }
+}

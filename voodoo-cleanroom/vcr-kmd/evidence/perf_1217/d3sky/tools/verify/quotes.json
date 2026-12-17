@@ -1,0 +1,6 @@
+[
+ ["hell1", "textures/skies/hellsky4", "textures/skies/hellsky4\n{\n\t\tqer_editorimage\ttextures/skies/hellsky4.tga\n\n\tnoFragment\n\tnoshadows\n\tnoimpact\n\tnooverlays\n\t{\n\t\t\n\t\tcameraCubeMap\tenv/hellsky4\n\t\ttexgen\t\tskybox\n\t\ttexgen\t\t\twobblesky .05 .05 .05\n\t\t\n\t}\n}"],
+ ["commoutside+mc_underground", "textures/skies/commoutside", "textures/skies/commoutside\n{\n\tnoFragment\n\tnoshadows\n\tnoimpact\n\tforceOpaque\t\t\n\t{\n\t\tblend\t\t\tadd\t\n\t\tcameraCubeMap\tenv/cloudy //desert\n\t\ttexgen\t\t\tskybox\n\t\tred\t\t\t\t.75//Parm0 * xray02table[ time * .1 ]\n\t\tgreen\t\t\t.75//Parm1 * xray02table[ time * .1 ]\n\t\tblue\t\t\t.75//Parm2 * xray02table[ time * .1 ]\n\t}\n}"],
+ ["delta1 glass stage", "textures/glass/outdoor_glass1", "\t{\n\t    blend gl_dst_alpha, gl_one\n\t    maskalpha\n       \tcubeMap\t\tenv/gen2\n\t\t\tred\t\tParm0\n\t        green   Parm1\n\t        blue\tParm2\n        texgen\t\treflect\n\n\t}"],
+ ["delta1 sky", "textures/skies/desert", "textures/skies/desert\n{\n\tnoFragment\n\tnoshadows\n\tnoimpact\n\tforceOpaque\t\t\n\t{\n\t\tblend\t\t\tadd\t\n\t\tcameraCubeMap\tenv/desert\n\t\ttexgen\t\t\tskybox\n\t}\n}"]
+]

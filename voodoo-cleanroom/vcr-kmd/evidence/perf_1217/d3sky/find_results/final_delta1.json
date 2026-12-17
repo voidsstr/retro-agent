@@ -1,0 +1,196 @@
+[
+ {
+  "map": "delta1",
+  "eye": [
+   -656.0,
+   -2928.0,
+   36.5
+  ],
+  "yaw": 242.0,
+  "setviewpos": "-656 -2928 36.5 242",
+  "fan_64x48": {
+   "sky_first": 0.0,
+   "glass_cube": 0.8652,
+   "sky_behind": 0.3701,
+   "void": 0.0,
+   "sky_thirds_top_mid_bottom": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "grid_640x480": {
+   "sky_first": 0.0,
+   "glass_cube": 0.8694,
+   "sky_behind": 0.3666,
+   "void": 0.0,
+   "sky_thirds_top_mid_bottom": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "hits_64x48": [
+   [
+    "textures/glass/outdoor_glass1",
+    0.8652
+   ],
+   [
+    "textures/base_trim/strim",
+    0.0859
+   ],
+   [
+    "textures/decals/splat8",
+    0.0456
+   ],
+   [
+    "textures/base_wall/stelabwafer2",
+    0.0033
+   ]
+  ],
+  "floor_material": "textures/decals/splat2",
+  "floor_dz": 0.0,
+  "headroom": 216.1,
+  "gameplay_entities_within_768": [
+   [
+    122,
+    "moveable_cokecan",
+    "moveable_cokecan_2"
+   ],
+   [
+    218,
+    "ammo_shells_small",
+    "ammo_shells_small_1"
+   ],
+   [
+    223,
+    "item_pda",
+    "item_pda_16"
+   ],
+   [
+    225,
+    "item_armor_shard",
+    "item_armor_shard_12"
+   ],
+   [
+    262,
+    "item_armor_shard",
+    "item_armor_shard_36"
+   ],
+   [
+    271,
+    "item_armor_shard",
+    "item_armor_shard_37"
+   ],
+   [
+    287,
+    "item_objective",
+    "item_objective_1"
+   ],
+   [
+    295,
+    "moveable_base",
+    "moveable_base_25"
+   ]
+  ],
+  "emitters_in_view": [],
+  "render": "/tmp/claude-1000/s/853737761776/scratchpad/d3sky_out/delta1_-656_-2928_242.png"
+ },
+ {
+  "map": "delta1",
+  "eye": [
+   -656.0,
+   -2928.0,
+   36.5
+  ],
+  "yaw": 242.0,
+  "setviewpos": "-656 -2928 36.5 242",
+  "fan_64x48": {
+   "sky_first": 0.0,
+   "glass_cube": 0.8652,
+   "sky_behind": 0.3701,
+   "void": 0.0,
+   "sky_thirds_top_mid_bottom": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "grid_640x480": {
+   "sky_first": 0.0,
+   "glass_cube": 0.8694,
+   "sky_behind": 0.3666,
+   "void": 0.0,
+   "sky_thirds_top_mid_bottom": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "hits_64x48": [
+   [
+    "textures/glass/outdoor_glass1",
+    0.8652
+   ],
+   [
+    "textures/base_trim/strim",
+    0.0859
+   ],
+   [
+    "textures/decals/splat8",
+    0.0456
+   ],
+   [
+    "textures/base_wall/stelabwafer2",
+    0.0033
+   ]
+  ],
+  "floor_material": "textures/decals/splat2",
+  "floor_dz": 0.0,
+  "headroom": 216.1,
+  "gameplay_entities_within_768": [
+   [
+    122,
+    "moveable_cokecan",
+    "moveable_cokecan_2"
+   ],
+   [
+    218,
+    "ammo_shells_small",
+    "ammo_shells_small_1"
+   ],
+   [
+    223,
+    "item_pda",
+    "item_pda_16"
+   ],
+   [
+    225,
+    "item_armor_shard",
+    "item_armor_shard_12"
+   ],
+   [
+    262,
+    "item_armor_shard",
+    "item_armor_shard_36"
+   ],
+   [
+    271,
+    "item_armor_shard",
+    "item_armor_shard_37"
+   ],
+   [
+    287,
+    "item_objective",
+    "item_objective_1"
+   ],
+   [
+    295,
+    "moveable_base",
+    "moveable_base_25"
+   ]
+  ],
+  "emitters_in_view": [],
+  "render": "/tmp/claude-1000/s/853737761776/scratchpad/d3sky_out/delta1_-656_-2928_242.png"
+ }
+]

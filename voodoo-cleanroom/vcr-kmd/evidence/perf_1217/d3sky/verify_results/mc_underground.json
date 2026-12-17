@@ -1,0 +1,791 @@
+mc_underground: proc scene 159873 tris (front-convention (-1, 5, 84413)), map scene 354250 tris, model fronts {'lwo': -1, 'ase': 1, 'votes': {('lwo', False): 53, ('ase', False): 3, ('lwo', True): 3, ('ase', True): 2}}, 3.2s
+{
+ "claim": {
+  "label": "claim",
+  "eye_in_brushes": [
+   [
+    0,
+    "worldspawn",
+    null,
+    490,
+    [
+     "textures/common/monster_clip"
+    ],
+    -368.0
+   ],
+   [
+    0,
+    "worldspawn",
+    null,
+    793,
+    [
+     "textures/common/monster_clip"
+    ],
+    -402.0
+   ]
+  ],
+  "proc_area_eye": 38,
+  "proc_area_feet+1": 38,
+  "proc_floor_below_eye": [
+   68.00189470201332,
+   "model:terrainpiece1:mc_ug_out2.lwo:func_static",
+   "textures/rock/sharprock"
+  ],
+  "map_floor_below_eye": [
+   68.00189470201332,
+   "model:terrainpiece1:mc_ug_out2.lwo:func_static",
+   "textures/rock/sharprock"
+  ],
+  "player_box_overlaps": [
+   [
+    "worldspawn",
+    null,
+    [
+     "textures/common/monster_clip"
+    ]
+   ],
+   [
+    "worldspawn",
+    null,
+    [
+     "textures/common/monster_clip"
+    ]
+   ]
+  ],
+  "proc_cull0": {
+   "first_claimed": 0.2938736979166667,
+   "first_anysky": 0.2938736979166667,
+   "opaque_claimed": 0.2938736979166667,
+   "first_sky_material": 0.2938736979166667,
+   "behind_translucent_sky": 0.2938736979166667,
+   "void": 0.00072265625,
+   "thirds_top_mid_bottom": [
+    0.8689,
+    0.0127,
+    0.0
+   ],
+   "backface_first": 9.114583333333334e-05,
+   "top_first": [
+    [
+     "textures/rock/sharprock",
+     0.3297
+    ],
+    [
+     "textures/skies/commoutside",
+     0.2939
+    ],
+    [
+     "textures/rock/skysandnew",
+     0.0741
+    ],
+    [
+     "textures/outside/outfactory11",
+     0.0685
+    ],
+    [
+     "textures/rock/skysandnew_sharprock",
+     0.0599
+    ],
+    [
+     "textures/caves/cavfgirder1",
+     0.034
+    ],
+    [
+     "textures/enpro/enwall3",
+     0.0276
+    ],
+    [
+     "textures/outside/outfactory15a",
+     0.0243
+    ]
+   ]
+  },
+  "proc_cull1": {
+   "first_claimed": 0.2938736979166667,
+   "first_anysky": 0.2938736979166667,
+   "opaque_claimed": 0.2938736979166667,
+   "first_sky_material": 0.2938736979166667,
+   "behind_translucent_sky": 0.2938736979166667,
+   "void": 0.00072265625,
+   "thirds_top_mid_bottom": [
+    0.8689,
+    0.0127,
+    0.0
+   ],
+   "backface_first": 0.0,
+   "top_first": [
+    [
+     "textures/rock/sharprock",
+     0.3297
+    ],
+    [
+     "textures/skies/commoutside",
+     0.2939
+    ],
+    [
+     "textures/rock/skysandnew",
+     0.0741
+    ],
+    [
+     "textures/outside/outfactory11",
+     0.0685
+    ],
+    [
+     "textures/rock/skysandnew_sharprock",
+     0.0599
+    ],
+    [
+     "textures/caves/cavfgirder1",
+     0.034
+    ],
+    [
+     "textures/enpro/enwall3",
+     0.0276
+    ],
+    [
+     "textures/outside/outfactory15a",
+     0.0242
+    ]
+   ]
+  },
+  "map_cull0": {
+   "first_claimed": 0.2938736979166667,
+   "first_anysky": 0.2938736979166667,
+   "opaque_claimed": 0.2938736979166667,
+   "first_sky_material": 0.2938736979166667,
+   "behind_translucent_sky": 0.2938736979166667,
+   "void": 0.0016341145833333333,
+   "thirds_top_mid_bottom": [
+    0.8689,
+    0.0127,
+    0.0
+   ],
+   "backface_first": 0.04143229166666667,
+   "top_first": [
+    [
+     "textures/rock/sharprock",
+     0.3297
+    ],
+    [
+     "textures/skies/commoutside",
+     0.2939
+    ],
+    [
+     "textures/rock/skysandnew",
+     0.0741
+    ],
+    [
+     "textures/outside/outfactory11",
+     0.0677
+    ],
+    [
+     "textures/rock/skysandnew_sharprock",
+     0.0599
+    ],
+    [
+     "textures/caves/cavfgirder1",
+     0.034
+    ],
+    [
+     "textures/enpro/enwall3",
+     0.0275
+    ],
+    [
+     "textures/outside/outfactory15a",
+     0.0243
+    ]
+   ]
+  }
+ },
+ "up64": {
+  "label": "up64",
+  "eye_in_brushes": [
+   [
+    0,
+    "worldspawn",
+    null,
+    490,
+    [
+     "textures/common/monster_clip"
+    ],
+    -368.0
+   ],
+   [
+    0,
+    "worldspawn",
+    null,
+    793,
+    [
+     "textures/common/monster_clip"
+    ],
+    -402.0
+   ]
+  ],
+  "proc_area_eye": 38,
+  "proc_area_feet+1": 38,
+  "proc_floor_below_eye": [
+   132.0018947020133,
+   "model:terrainpiece1:mc_ug_out2.lwo:func_static",
+   "textures/rock/sharprock"
+  ],
+  "map_floor_below_eye": [
+   132.0018947020133,
+   "model:terrainpiece1:mc_ug_out2.lwo:func_static",
+   "textures/rock/sharprock"
+  ],
+  "player_box_overlaps": [
+   [
+    "worldspawn",
+    null,
+    [
+     "textures/common/monster_clip"
+    ]
+   ],
+   [
+    "worldspawn",
+    null,
+    [
+     "textures/common/monster_clip"
+    ]
+   ]
+  ],
+  "proc_cull0": {
+   "first_claimed": 0.331376953125,
+   "first_anysky": 0.331376953125,
+   "opaque_claimed": 0.331376953125,
+   "first_sky_material": 0.331376953125,
+   "behind_translucent_sky": 0.331376953125,
+   "void": 0.0007096354166666667,
+   "thirds_top_mid_bottom": [
+    0.9316,
+    0.0626,
+    0.0
+   ],
+   "backface_first": 4.2317708333333335e-05,
+   "top_first": [
+    [
+     "textures/skies/commoutside",
+     0.3314
+    ],
+    [
+     "textures/rock/sharprock",
+     0.3064
+    ],
+    [
+     "textures/outside/outfactory11",
+     0.0686
+    ],
+    [
+     "textures/rock/skysandnew",
+     0.0651
+    ],
+    [
+     "textures/rock/skysandnew_sharprock",
+     0.063
+    ],
+    [
+     "textures/caves/cavfgirder1",
+     0.0343
+    ],
+    [
+     "textures/enpro/enwall3",
+     0.0263
+    ],
+    [
+     "textures/outside/outfactory15a",
+     0.0249
+    ]
+   ]
+  },
+  "proc_cull1": {
+   "first_claimed": 0.331376953125,
+   "first_anysky": 0.331376953125,
+   "opaque_claimed": 0.331376953125,
+   "first_sky_material": 0.331376953125,
+   "behind_translucent_sky": 0.331376953125,
+   "void": 0.0007096354166666667,
+   "thirds_top_mid_bottom": [
+    0.9316,
+    0.0626,
+    0.0
+   ],
+   "backface_first": 0.0,
+   "top_first": [
+    [
+     "textures/skies/commoutside",
+     0.3314
+    ],
+    [
+     "textures/rock/sharprock",
+     0.3064
+    ],
+    [
+     "textures/outside/outfactory11",
+     0.0686
+    ],
+    [
+     "textures/rock/skysandnew",
+     0.0651
+    ],
+    [
+     "textures/rock/skysandnew_sharprock",
+     0.0631
+    ],
+    [
+     "textures/caves/cavfgirder1",
+     0.0343
+    ],
+    [
+     "textures/enpro/enwall3",
+     0.0263
+    ],
+    [
+     "textures/outside/outfactory15a",
+     0.0249
+    ]
+   ]
+  },
+  "map_cull0": {
+   "first_claimed": 0.331376953125,
+   "first_anysky": 0.331376953125,
+   "opaque_claimed": 0.331376953125,
+   "first_sky_material": 0.331376953125,
+   "behind_translucent_sky": 0.331376953125,
+   "void": 0.0014192708333333334,
+   "thirds_top_mid_bottom": [
+    0.9316,
+    0.0626,
+    0.0
+   ],
+   "backface_first": 0.04365234375,
+   "top_first": [
+    [
+     "textures/skies/commoutside",
+     0.3314
+    ],
+    [
+     "textures/rock/sharprock",
+     0.3064
+    ],
+    [
+     "textures/outside/outfactory11",
+     0.0679
+    ],
+    [
+     "textures/rock/skysandnew",
+     0.0651
+    ],
+    [
+     "textures/rock/skysandnew_sharprock",
+     0.063
+    ],
+    [
+     "textures/caves/cavfgirder1",
+     0.0343
+    ],
+    [
+     "textures/enpro/enwall3",
+     0.0263
+    ],
+    [
+     "textures/outside/outfactory15a",
+     0.0249
+    ]
+   ]
+  }
+ },
+ "up128": {
+  "label": "up128",
+  "eye_in_brushes": [
+   [
+    0,
+    "worldspawn",
+    null,
+    490,
+    [
+     "textures/common/monster_clip"
+    ],
+    -368.0
+   ],
+   [
+    0,
+    "worldspawn",
+    null,
+    793,
+    [
+     "textures/common/monster_clip"
+    ],
+    -402.0
+   ]
+  ],
+  "proc_area_eye": 38,
+  "proc_area_feet+1": 38,
+  "proc_floor_below_eye": [
+   196.0018947020133,
+   "model:terrainpiece1:mc_ug_out2.lwo:func_static",
+   "textures/rock/sharprock"
+  ],
+  "map_floor_below_eye": [
+   196.0018947020133,
+   "model:terrainpiece1:mc_ug_out2.lwo:func_static",
+   "textures/rock/sharprock"
+  ],
+  "player_box_overlaps": [
+   [
+    "worldspawn",
+    null,
+    [
+     "textures/common/monster_clip"
+    ]
+   ],
+   [
+    "worldspawn",
+    null,
+    [
+     "textures/common/monster_clip"
+    ]
+   ]
+  ],
+  "proc_cull0": {
+   "first_claimed": 0.370732421875,
+   "first_anysky": 0.370732421875,
+   "opaque_claimed": 0.370732421875,
+   "first_sky_material": 0.370732421875,
+   "behind_translucent_sky": 0.370732421875,
+   "void": 0.000712890625,
+   "thirds_top_mid_bottom": [
+    0.9666,
+    0.1456,
+    0.0
+   ],
+   "backface_first": 0.0,
+   "top_first": [
+    [
+     "textures/skies/commoutside",
+     0.3707
+    ],
+    [
+     "textures/rock/sharprock",
+     0.2951
+    ],
+    [
+     "textures/outside/outfactory11",
+     0.067
+    ],
+    [
+     "textures/rock/skysandnew",
+     0.0645
+    ],
+    [
+     "textures/rock/skysandnew_sharprock",
+     0.0598
+    ],
+    [
+     "textures/caves/cavfgirder1",
+     0.0306
+    ],
+    [
+     "textures/enpro/enwall3",
+     0.0264
+    ],
+    [
+     "textures/outside/outfactory15a",
+     0.0225
+    ]
+   ]
+  },
+  "proc_cull1": {
+   "first_claimed": 0.370732421875,
+   "first_anysky": 0.370732421875,
+   "opaque_claimed": 0.370732421875,
+   "first_sky_material": 0.370732421875,
+   "behind_translucent_sky": 0.370732421875,
+   "void": 0.000712890625,
+   "thirds_top_mid_bottom": [
+    0.9666,
+    0.1456,
+    0.0
+   ],
+   "backface_first": 0.0,
+   "top_first": [
+    [
+     "textures/skies/commoutside",
+     0.3707
+    ],
+    [
+     "textures/rock/sharprock",
+     0.2951
+    ],
+    [
+     "textures/outside/outfactory11",
+     0.067
+    ],
+    [
+     "textures/rock/skysandnew",
+     0.0645
+    ],
+    [
+     "textures/rock/skysandnew_sharprock",
+     0.0598
+    ],
+    [
+     "textures/caves/cavfgirder1",
+     0.0306
+    ],
+    [
+     "textures/enpro/enwall3",
+     0.0264
+    ],
+    [
+     "textures/outside/outfactory15a",
+     0.0225
+    ]
+   ]
+  },
+  "map_cull0": {
+   "first_claimed": 0.370732421875,
+   "first_anysky": 0.370732421875,
+   "opaque_claimed": 0.370732421875,
+   "first_sky_material": 0.370732421875,
+   "behind_translucent_sky": 0.370732421875,
+   "void": 0.00142578125,
+   "thirds_top_mid_bottom": [
+    0.9666,
+    0.1456,
+    0.0
+   ],
+   "backface_first": 0.04087890625,
+   "top_first": [
+    [
+     "textures/skies/commoutside",
+     0.3707
+    ],
+    [
+     "textures/rock/sharprock",
+     0.2951
+    ],
+    [
+     "textures/outside/outfactory11",
+     0.0663
+    ],
+    [
+     "textures/rock/skysandnew",
+     0.0645
+    ],
+    [
+     "textures/rock/skysandnew_sharprock",
+     0.0598
+    ],
+    [
+     "textures/caves/cavfgirder1",
+     0.0306
+    ],
+    [
+     "textures/enpro/enwall3",
+     0.0264
+    ],
+    [
+     "textures/outside/outfactory15a",
+     0.0225
+    ]
+   ]
+  }
+ },
+ "alt784": {
+  "label": "alt784",
+  "eye_in_brushes": [
+   [
+    0,
+    "worldspawn",
+    null,
+    490,
+    [
+     "textures/common/monster_clip"
+    ],
+    -16.0
+   ],
+   [
+    0,
+    "worldspawn",
+    null,
+    793,
+    [
+     "textures/common/monster_clip"
+    ],
+    -306.0
+   ]
+  ],
+  "proc_area_eye": 38,
+  "proc_area_feet+1": 38,
+  "proc_floor_below_eye": [
+   67.9959882344463,
+   "model:terrainpiece1:mc_ug_out2.lwo:func_static",
+   "textures/rock/skysandnew"
+  ],
+  "map_floor_below_eye": [
+   67.9959882344463,
+   "model:terrainpiece1:mc_ug_out2.lwo:func_static",
+   "textures/rock/skysandnew"
+  ],
+  "player_box_overlaps": [
+   [
+    "worldspawn",
+    null,
+    [
+     "textures/common/monster_clip"
+    ]
+   ],
+   [
+    "worldspawn",
+    null,
+    [
+     "textures/common/monster_clip"
+    ]
+   ]
+  ],
+  "proc_cull0": {
+   "first_claimed": 0.2605859375,
+   "first_anysky": 0.2605859375,
+   "opaque_claimed": 0.2605859375,
+   "first_sky_material": 0.2605859375,
+   "behind_translucent_sky": 0.2605859375,
+   "void": 0.0007747395833333333,
+   "thirds_top_mid_bottom": [
+    0.7816,
+    0.0002,
+    0.0
+   ],
+   "backface_first": 3.2552083333333335e-06,
+   "top_first": [
+    [
+     "textures/rock/sharprock",
+     0.3585
+    ],
+    [
+     "textures/skies/commoutside",
+     0.2606
+    ],
+    [
+     "textures/outside/outfactory11",
+     0.0657
+    ],
+    [
+     "textures/rock/skysandnew",
+     0.053
+    ],
+    [
+     "textures/rock/skysandnew_sharprock",
+     0.0529
+    ],
+    [
+     "textures/caves/cavfgirder1",
+     0.0473
+    ],
+    [
+     "textures/enpro/enwall3",
+     0.0412
+    ],
+    [
+     "textures/base_floor/sflgratetrans2",
+     0.0228
+    ]
+   ]
+  },
+  "proc_cull1": {
+   "first_claimed": 0.2605859375,
+   "first_anysky": 0.2605859375,
+   "opaque_claimed": 0.2605859375,
+   "first_sky_material": 0.2605859375,
+   "behind_translucent_sky": 0.2605859375,
+   "void": 0.0007747395833333333,
+   "thirds_top_mid_bottom": [
+    0.7816,
+    0.0002,
+    0.0
+   ],
+   "backface_first": 0.0,
+   "top_first": [
+    [
+     "textures/rock/sharprock",
+     0.3585
+    ],
+    [
+     "textures/skies/commoutside",
+     0.2606
+    ],
+    [
+     "textures/outside/outfactory11",
+     0.0657
+    ],
+    [
+     "textures/rock/skysandnew",
+     0.053
+    ],
+    [
+     "textures/rock/skysandnew_sharprock",
+     0.0529
+    ],
+    [
+     "textures/caves/cavfgirder1",
+     0.0473
+    ],
+    [
+     "textures/enpro/enwall3",
+     0.0412
+    ],
+    [
+     "textures/base_floor/sflgratetrans2",
+     0.0228
+    ]
+   ]
+  },
+  "map_cull0": {
+   "first_claimed": 0.26055989583333333,
+   "first_anysky": 0.26055989583333333,
+   "opaque_claimed": 0.26055989583333333,
+   "first_sky_material": 0.26055989583333333,
+   "behind_translucent_sky": 0.26055989583333333,
+   "void": 0.0011165364583333333,
+   "thirds_top_mid_bottom": [
+    0.7815,
+    0.0002,
+    0.0
+   ],
+   "backface_first": 0.0687109375,
+   "top_first": [
+    [
+     "textures/rock/sharprock",
+     0.3579
+    ],
+    [
+     "textures/skies/commoutside",
+     0.2606
+    ],
+    [
+     "textures/outside/outfactory11",
+     0.0655
+    ],
+    [
+     "textures/rock/skysandnew",
+     0.053
+    ],
+    [
+     "textures/rock/skysandnew_sharprock",
+     0.0527
+    ],
+    [
+     "textures/caves/cavfgirder1",
+     0.0473
+    ],
+    [
+     "textures/enpro/enwall3",
+     0.0412
+    ],
+    [
+     "textures/base_floor/sflgratetrans2",
+     0.0228
+    ]
+   ]
+  }
+ }
+}

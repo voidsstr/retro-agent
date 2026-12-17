@@ -1,0 +1,284 @@
+hell1: proc scene 212985 tris (front-convention (-1, 79, 48898)), map scene 249186 tris, model fronts {'lwo': -1, 'ase': 1, 'votes': {('lwo', False): 60, ('ase', True): 7, ('lwo', True): 23, ('ase', False): 15}}, 3.0s
+{
+ "claim": {
+  "label": "claim",
+  "eye_in_brushes": [],
+  "proc_area_eye": 24,
+  "proc_area_feet+1": 24,
+  "proc_floor_below_eye": [
+   68.0,
+   "world:_area24",
+   "textures/hell/qfloor"
+  ],
+  "map_floor_below_eye": [
+   68.0,
+   "world:brush637",
+   "textures/common/ik_clip"
+  ],
+  "player_box_overlaps": [],
+  "proc_cull0": {
+   "first_claimed": 0.8200065104166666,
+   "first_anysky": 0.8200065104166666,
+   "opaque_claimed": 0.8200065104166666,
+   "first_sky_material": 0.8200065104166666,
+   "behind_translucent_sky": 0.8200065104166666,
+   "void": 0.0,
+   "thirds_top_mid_bottom": [
+    1.0,
+    0.9335,
+    0.5265
+   ],
+   "backface_first": 0.0,
+   "top_first": [
+    [
+     "textures/skies/hellsky4",
+     0.82
+    ],
+    [
+     "textures/rock/sharprock_dark",
+     0.1055
+    ],
+    [
+     "textures/hell/cbrick2",
+     0.0727
+    ],
+    [
+     "textures/hell/pentastic1_spectrum",
+     0.0017
+    ]
+   ]
+  },
+  "proc_cull1": {
+   "first_claimed": 0.8200065104166666,
+   "first_anysky": 0.8200065104166666,
+   "opaque_claimed": 0.8200065104166666,
+   "first_sky_material": 0.8200065104166666,
+   "behind_translucent_sky": 0.8200065104166666,
+   "void": 0.0,
+   "thirds_top_mid_bottom": [
+    1.0,
+    0.9335,
+    0.5265
+   ],
+   "backface_first": 0.0,
+   "top_first": [
+    [
+     "textures/skies/hellsky4",
+     0.82
+    ],
+    [
+     "textures/rock/sharprock_dark",
+     0.1055
+    ],
+    [
+     "textures/hell/cbrick2",
+     0.0727
+    ],
+    [
+     "textures/hell/pentastic1_spectrum",
+     0.0017
+    ]
+   ]
+  },
+  "map_cull0": {
+   "first_claimed": 0.8200065104166666,
+   "first_anysky": 0.8200065104166666,
+   "opaque_claimed": 0.8200065104166666,
+   "first_sky_material": 0.8200065104166666,
+   "behind_translucent_sky": 0.8200065104166666,
+   "void": 0.0,
+   "thirds_top_mid_bottom": [
+    1.0,
+    0.9335,
+    0.5265
+   ],
+   "backface_first": 0.00171875,
+   "top_first": [
+    [
+     "textures/skies/hellsky4",
+     0.82
+    ],
+    [
+     "textures/rock/sharprock_dark",
+     0.1055
+    ],
+    [
+     "textures/hell/cbrick2",
+     0.0727
+    ],
+    [
+     "textures/hell/pentastic1_spectrum",
+     0.0017
+    ]
+   ]
+  }
+ },
+ "alt": {
+  "label": "alt",
+  "eye_in_brushes": [
+   [
+    0,
+    "worldspawn",
+    null,
+    3727,
+    [
+     "textures/common/monster_clip"
+    ],
+    -480.0
+   ]
+  ],
+  "proc_area_eye": 34,
+  "proc_area_feet+1": 34,
+  "proc_floor_below_eye": [
+   67.92252387642807,
+   "model:entrance2:pillar.lwo:func_static",
+   "textures/hell/warprockb"
+  ],
+  "map_floor_below_eye": [
+   67.92252387642807,
+   "model:entrance2:pillar.lwo:func_static",
+   "textures/hell/warprockb"
+  ],
+  "player_box_overlaps": [
+   [
+    "worldspawn",
+    null,
+    [
+     "textures/common/monster_clip"
+    ]
+   ]
+  ],
+  "proc_cull0": {
+   "first_claimed": 0.9407356770833334,
+   "first_anysky": 0.9407356770833334,
+   "opaque_claimed": 0.9407356770833334,
+   "first_sky_material": 0.9407356770833334,
+   "behind_translucent_sky": 0.9407356770833334,
+   "void": 0.0,
+   "thirds_top_mid_bottom": [
+    0.9692,
+    0.853,
+    1.0
+   ],
+   "backface_first": 0.0,
+   "top_first": [
+    [
+     "textures/skies/hellsky4",
+     0.9407
+    ],
+    [
+     "textures/hell/rockbase",
+     0.0284
+    ],
+    [
+     "textures/hell/bricks1a",
+     0.0162
+    ],
+    [
+     "textures/hell/cbrick2",
+     0.011
+    ],
+    [
+     "textures/hell/qfloor",
+     0.0034
+    ],
+    [
+     "textures/hell/breakage1",
+     0.0001
+    ],
+    [
+     "textures/base_trim/a_reactorpipe64_03_fin",
+     0.0001
+    ]
+   ]
+  },
+  "proc_cull1": {
+   "first_claimed": 0.9407356770833334,
+   "first_anysky": 0.9407356770833334,
+   "opaque_claimed": 0.9407356770833334,
+   "first_sky_material": 0.9407356770833334,
+   "behind_translucent_sky": 0.9407356770833334,
+   "void": 0.0,
+   "thirds_top_mid_bottom": [
+    0.9692,
+    0.853,
+    1.0
+   ],
+   "backface_first": 0.0,
+   "top_first": [
+    [
+     "textures/skies/hellsky4",
+     0.9407
+    ],
+    [
+     "textures/hell/rockbase",
+     0.0284
+    ],
+    [
+     "textures/hell/bricks1a",
+     0.0162
+    ],
+    [
+     "textures/hell/cbrick2",
+     0.011
+    ],
+    [
+     "textures/hell/qfloor",
+     0.0034
+    ],
+    [
+     "textures/hell/breakage1",
+     0.0001
+    ],
+    [
+     "textures/base_trim/a_reactorpipe64_03_fin",
+     0.0001
+    ]
+   ]
+  },
+  "map_cull0": {
+   "first_claimed": 0.9407356770833334,
+   "first_anysky": 0.9407356770833334,
+   "opaque_claimed": 0.9407356770833334,
+   "first_sky_material": 0.9407356770833334,
+   "behind_translucent_sky": 0.9407356770833334,
+   "void": 0.0,
+   "thirds_top_mid_bottom": [
+    0.9692,
+    0.853,
+    1.0
+   ],
+   "backface_first": 0.0,
+   "top_first": [
+    [
+     "textures/skies/hellsky4",
+     0.9407
+    ],
+    [
+     "textures/hell/rockbase",
+     0.0284
+    ],
+    [
+     "textures/hell/bricks1a",
+     0.0162
+    ],
+    [
+     "textures/hell/cbrick2",
+     0.011
+    ],
+    [
+     "textures/hell/qfloor",
+     0.0034
+    ],
+    [
+     "textures/hell/breakage1",
+     0.0001
+    ],
+    [
+     "textures/base_trim/a_reactorpipe64_03_fin",
+     0.0001
+    ]
+   ]
+  }
+ }
+}

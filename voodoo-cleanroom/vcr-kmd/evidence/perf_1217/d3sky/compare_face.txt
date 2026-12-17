@@ -1,0 +1,11 @@
+d3sky compare skip vs face: threshold 8 levels (any channel); predicted classes grown 2 px for 'rest' and for 'inside'; luminance = 0.299R + 0.587G + 0.114B
+hell1_a: changed  45.5 % of the frame, 100.0 % of it inside the predicted classes
+    sky 82.0 % of frame: changed  55.3 %, luminance skip   0.0 face   5.5
+    glass  0.2 % of frame: changed   0.0 %, luminance skip   0.6 face   0.6
+    rest 17.4 % of frame: changed   0.0 %, luminance skip   0.8 face   0.8
+hell1_b: changed  36.8 % of the frame,  99.8 % of it inside the predicted classes
+    sky 94.1 % of frame: changed  39.0 %, luminance skip  26.2 face  30.8
+    rest  5.5 % of frame: changed   1.6 %, luminance skip  32.3 face  32.4
+commoutside_a: missing ['face_commoutside_a.png']
+mc_underground_a: missing ['skip_mc_underground_a.png', 'face_mc_underground_a.png']
+delta1_a: missing ['skip_delta1_a.png', 'face_delta1_a.png']
