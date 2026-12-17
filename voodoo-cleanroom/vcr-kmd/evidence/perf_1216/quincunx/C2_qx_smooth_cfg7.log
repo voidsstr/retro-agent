@@ -1,0 +1,21 @@
+[04:21:48] AA round cfg 7 (4chip-4xaa) on 192.168.1.124: 4 timed cell(s), shots none; OUR GLIDE'S AA FILTER {'FX_GLIDE_AA_FILTER': 'qx_smooth'} -> every cell's environment ['FX_GLIDE_AA_FILTER=qx_smooth']
+[04:21:48]   a resolve filter writes the feeder chips' scalers: --filter-proven (an attended round of it ran clean)
+[04:21:48] safe-reboot ...
+[04:24:00]   agent back; settling 150 s
+[04:26:30]   preflight ok: {'SliAA': 0, 'SliAALive': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0, 'SliAAVendorRecipe': 1, 'PalGuard': 1, 'ClutRead': 1, 'D3DSafe': 19, 'D3DFeat': 3}
+[04:26:30]   armed: Diag\SliAA = 1 (read back)
+[04:27:59]   [1/4] q3_warm        quake3:retrogl  1024x768x32  25.3 fps
+[04:27:59]       AAF: ok - ACTIVE Q4 smoother (4 chips, cfg 7, chips 1 and 3 filtered) (10 register writes)
+[04:28:59]   [2/4] q3_800x32      quake3:retrogl  800x600x32  46.7 fps
+[04:28:59]       AAF: ok - ACTIVE Q4 smoother (4 chips, cfg 7, chips 1 and 3 filtered) (10 register writes)
+[04:30:19]   [3/4] q3_1024x32     quake3:retrogl  1024x768x32  25.3 fps
+[04:30:19]       AAF: ok - ACTIVE Q4 smoother (4 chips, cfg 7, chips 1 and 3 filtered) (10 register writes)
+[04:31:12]   [4/4] q3_1024x16     quake3:retrogl  1024x768x16  57.5 fps
+[04:31:12]       AAF: ok - ACTIVE Q4 smoother (4 chips, cfg 7, chips 1 and 3 filtered) (10 register writes)
+[04:31:12]   disarmed: SliAA=0 cfg(svc)=5 cfg(class)=5
+[04:31:13]   diag after: {'SliAALive': 0, 'SliAA': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0}; ring 86175 bytes
+[04:31:13] round done -> voodoo-cleanroom/vcr-kmd/evidence/perf_1216/quincunx/C2_qx_smooth_cfg7/round.json
+[04:31:13]   q3_warm        1024x768x32  25.3  AAF ok: ACTIVE Q4 smoother (4 chips, cfg 7, chips 1 and 3 filtered) (10 register writes)
+[04:31:13]   q3_800x32      800x600x32  46.7  AAF ok: ACTIVE Q4 smoother (4 chips, cfg 7, chips 1 and 3 filtered) (10 register writes)
+[04:31:13]   q3_1024x32     1024x768x32  25.3  AAF ok: ACTIVE Q4 smoother (4 chips, cfg 7, chips 1 and 3 filtered) (10 register writes)
+[04:31:13]   q3_1024x16     1024x768x16  57.5  AAF ok: ACTIVE Q4 smoother (4 chips, cfg 7, chips 1 and 3 filtered) (10 register writes)
