@@ -8,6 +8,8 @@ same folder, and only a pk4 that sorts after pak000 is searched before it).
   faceid  one solid colour per face: +X red, -X cyan, +Y green, -Y magenta, +Z blue, -Z yellow
   uvid    R = s (0..255 left to right), G = t (0..255 top to bottom), B = 51 x the face index
           (+X 0, -X 1, +Y 2, -Y 3, +Z 4, -Z 5)
+  uvidsw  uvid with R and G swapped (R = t, G = s): whether an offset follows the colour channel
+          (texture storage) or the axis (coordinates)
   black   every face black: DOOM 3's glass adds src x dst_alpha, so <set> - black is the
           reflection alone
   white   every face white: (uvid - black) / (white - black) = (s, t, face / 5) wherever the
@@ -33,9 +35,16 @@ def uvid(size, k):
     return Image.fromarray(a)
 
 
+def uvidsw(size, k):
+    a = np.asarray(uvid(size, k)).copy()
+    a[..., [0, 1]] = a[..., [1, 0]]
+    return Image.fromarray(a)
+
+
 SETS = {
     "faceid": lambda n, f, k: Image.new("RGB", (n, n), SOLID[f]),
     "uvid": lambda n, f, k: uvid(n, k),
+    "uvidsw": lambda n, f, k: uvidsw(n, k),
     "black": lambda n, f, k: Image.new("RGB", (n, n), (0, 0, 0)),
     "white": lambda n, f, k: Image.new("RGB", (n, n), (255, 255, 255)),
 }

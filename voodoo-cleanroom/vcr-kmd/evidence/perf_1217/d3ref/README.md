@@ -223,6 +223,19 @@ pixels where both sides read the same face are compared, 27,354 at frame 1700:
   chip's sampling. Not yet located. A t-only shift of about two texels of a 64-texel face is small
   on the screen, and it is why face mode stays off by default for now.
 
+**Channel or axis?** (`uvidsw`, the uvid set with R and G swapped - `harness/mkcubesets.py`; captured
+on `.124` 10:17-10:22, `logs/cubesets_v5_097_uvidsw.log`, `run_cubesets_v5_097.sh` with
+`SETS=uvidsw`; `out/st_swap_1700_097.txt`). Over the 27,528 pixels both sides put on the same face:
+- uvid (R = s, G = t): V5 minus reference s +0.000, t -0.026;
+- uvidsw (R = t, G = s): s -0.024, t -0.000.
+**The frame-wide offset follows the GREEN CHANNEL, not the t axis:** the coordinates are right; the
+V5 returns green about 2.5 % of full scale low. Since DOOM 3 uploads its images S3TC-compressed
+and the ICD stores those as FXT1 (`RETROGL_TEXCOMPRESS=game`, the default), the compressed store is
+the first suspect; it would tint every compressed texture, not only the glass. Being tested with
+`RETROGL_TEXCOMPRESS=0` (`run_uvid_nocomp.sh`).
+**The large error at x 448-455 on -X does follow the axis:** t -0.156 with uvid, -0.028 (only the
+green part) with uvidsw. That one is a real coordinate error near that face's edge, still open.
+
 **The release, on `.124`** (`../icd097/opengl32_retail_v0.1.97.dll`, `bfe7079f`; `run_cubesets_v5_097.sh`,
 tag `cs97`; `out/verify_097.txt`): totals of the last context 160,549 split batches drawn LEQUAL 256
 steps nearer, 72,515 split triangles drawn whole first. Frame 1700's glass -X **2,592** of the

@@ -1,0 +1,5 @@
+frame 1700, ICD 0.1.97 face mode; pixels where reference and V5 read the same face: 27528
+uvid   (R=s, G=t): V5 - ref  median s +0.000  t -0.026
+uvidsw (R=t, G=s): V5 - ref  median s -0.024  t -0.000
+i.e. by channel - uvid: R +0.000 G -0.026; uvidsw: R -0.000 G -0.024
+-X, x 448-455, rows 160-319 (n 429): uvid t -0.156, uvidsw t -0.028
