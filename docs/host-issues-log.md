@@ -165,6 +165,16 @@ Decode each line, concatenate the bytes, then gunzip. Joining the lines first fa
 
 ## Incident log (newest first)
 
+### 2026-12-17 08:39:47: a REQUESTED reboot, clean (not an incident)
+- Boot `2669a104` -> `fcb34fa0` (up 08:40:10). At 08:39:17 user `remote` opened a Wayland session
+  (the remote desktop); ~20 s later `systemd-logind: The system will reboot now!` / `System is
+  rebooting.`, then an orderly `systemd-reboot.service` with every unit stopped and the journal
+  flushed. No Xid, NVRM, MCE or AER line before it. Most likely the operator's own reboot from the
+  remote session (who/what asked is not in the journal).
+- Load: idle on the host side; the only fleet work (a V5 capture on `.124`) had finished at 08:17.
+  Nothing in flight was lost; all work was pushed.
+- The journal persisted the whole boot this time (unlike 12-16's 12:38:30 stop).
+
 ### 2026-12-16 ~22:41-22:51 EST: unexplained restart; no signature recorded (journal stopped persisting at 12:38:30)
 - **Boots:** `8258e06b…` (12-04 06:53:33) → `2669a104…` (12-16 22:51:55, kernel **7.0.0-48** / NVIDIA **595.112.07**).
 - **Evidence:** the previous boot's persistent journal ENDS at 12-16 12:38:30, ten hours before the restart; its last lines are `systemd-journald: Under memory pressure, flushing caches` and a tailscale "time jump detected (slept 25s)". Activity continued long after that (a Claude session ran fleet commands until ~22:41), so nothing between 12:38 and the restart was kept. pstore empty; no kdump in `/var/crash` (only a 12:45 gnome-session-init-worker apport crash and kdump's own 22:52 lock files).
