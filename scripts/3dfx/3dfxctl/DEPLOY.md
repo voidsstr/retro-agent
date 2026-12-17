@@ -388,6 +388,15 @@ status line says it forces FXT1 in every OpenGL game (`ctl_preset_says`);
 and committed, NOT published, not run on a box; its `/report` under Wine with
 the review's images is in `evidence/20261216_wine/report_2.4.2.txt`.
 
+**Text the next build must change:** 2.4.2's Cube maps help (`ctl_logic.h`, the
+`RETROGL_CUBEMAP` row) ends "Face by face: ICD 0.1.94+, not yet run on this
+board." Face mode ran on `.124` on 2026-12-16 with nothing dropped and no cost at
+640x480, its picture not yet judged
+(`voodoo-cleanroom/vcr-kmd/evidence/perf_1216/icd094/README.md`), so the next
+panel build says that ("run on this board 2026-12-16, picture not yet judged",
+or what the picture capture then shows). 2.4.2 keeps its text: a change is a
+rebuild and a new version number.
+
 ## The agent deploys it (agent 1.94.0+)
 
 Every XP/2000 box with a present Banshee/Voodoo3/4/5 gets `3dfxctl.exe` and

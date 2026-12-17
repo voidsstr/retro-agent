@@ -45,7 +45,7 @@ fps:
 
 Round C, 0.1.94 again: `RETROGL_CUBEMAP=face` A-B-A-B against the defaults at 640x480 11.6 / 11.6 /
 11.6 / 11.6, at 1024x768 9.4 (face) against 9.5. So: **at parity with r10** (every DOOM 3 arm within
-0.2 fps, Quake III 0.4 % under, inside the 121.3-122.1 this cell has read on the 0.1.93 builds); the
+0.2 fps, Quake III 0.4 % under, inside the 121.1-122.1 this cell has read on the 0.1.93 builds); the
 palette speed-up is +0.1 fps at both resolutions with 5.6 % fewer palette downloads (747,427 against
 791,379 over the demo) and `nodl` (188 downloads) gains only 0.2 fps more - the palette is no longer
 where the frame goes; face mode costs nothing at 640x480. Every cell completed and every DOOM 3 context

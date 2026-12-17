@@ -20,8 +20,10 @@ primitive change).
 parity with r10 in the same boot (DOOM 3 640x480 bump mapping 11.6 = 11.6 fps, default normal maps
 12.4 = 12.4, 1024x768 9.5 against 9.4, bump pass skipped 13.5 against 13.3; Quake III 1024x768x32
 121.6 against 122.1). The palette speed-up is +0.1 fps at both resolutions with 5.6 % fewer palette
-downloads; `RETROGL_CUBEMAP=face` costs nothing at 640x480 and drew all 4,512 of the capture's cube
-draws on the card. Its picture is proven only where the frames hold no cube-sampled surface (below).
+downloads; `RETROGL_CUBEMAP=face` costs nothing at 640x480 and drew 4,512 of the capture's cube
+draws on the card with nothing dropped (the defaults count 4,752 dropped before T&L; the 240 are
+likely draws clipped away entirely - not checked). Its picture is proven only where the frames hold
+no cube-sampled surface (below).
 
 ## On `.124` (2026-12-16 19:02-21:27, run by the lead with `run_icd094.sh`)
 
@@ -32,9 +34,11 @@ read back `SliAA 0`, `PalGuard 1`, `ClutRead 1`, `D3DSafe 19`, `D3DFeat 3`), our
 `timedemo demo1 usecache`, Low spec, 32-bit, vsync off; Quake III `timedemo four`,
 `r_ext_compressed_textures 0`. Round A after one clean `safe-reboot.py` boot (activation checked:
 activated), everything after it in the same boot. Every DOOM 3 arm of rounds A and C states
-`RETROGL_DOT3PAL` and `RETROGL_TNL_REUSE` (the bench's `ICD_ENV_PINS` does not carry these two 0.1.94
-switches). At the end r10 was staged as the system ICD again and read back: `system ICD = r10
-(def82204)` (`run.out`) - `.124` is still on r10 until the lead switches it to this release.
+`RETROGL_DOT3PAL` and `RETROGL_TNL_REUSE` (the bench this run used did not pin these two 0.1.94
+switches; on master `ICD_ENV_PINS` carries `RETROGL_TNL_REUSE`, from panel 2.4.0, and only
+`RETROGL_DOT3PAL`, which has no panel row, is unpinned). At the end r10 was staged as the system ICD
+again and read back: `system ICD = r10 (def82204)` (`run.out`) - `.124` is still on r10 until the lead
+switches it to this release.
 
 ### Round A (this ICD) and round B (r10, same boot) - fps
 
@@ -59,12 +63,13 @@ switches). At the end r10 was staged as the system ICD again and read back: `sys
 
 **Reading.**
 - **Parity with r10**: every DOOM 3 arm within 0.2 fps of its r10 arm in the same boot, Quake III
-  0.4 % below r10 - inside the 121.3-122.1 fps this cell has read on the 0.1.93 builds. No arm is
+  0.4 % below r10 - inside the 121.1-122.1 fps this cell has read on the 0.1.93 builds. No arm is
   slower beyond that.
-- **The palette speed-up** (`fast` against `0`): +0.1 fps (+0.9 %) in both A-B-A-B pairs and at
-  1024x768; the captures count 747,427 palette downloads against 791,379 (-5.6 %). `nodl` - no
-  download while a DOT3 palette is in the table, 188 in the whole demo - reads 11.8: what the
-  remaining downloads cost is at most 0.2 fps. The palette is no longer where the frame goes.
+- **The palette speed-up** (`fast` against `0`): +0.1 fps in both A-B-A-B pairs (+0.9 % at
+  640x480) and at 1024x768 (+1.1 %); the captures count 747,427 palette downloads against 791,379
+  (-5.6 %). `nodl` - no download while a DOT3 palette is in the table, 188 in the whole demo - reads
+  11.8: what the remaining downloads cost is at most 0.2 fps. The palette is no longer where the frame
+  goes.
 - **Skip** 13.5 against r10's 13.3: plausibly the reuse group's fix (a dropped draw returns before
   its texture units are set up); one sample each.
 - **Face mode**: no cost at 640x480 (four 11.6s); 9.4 against 9.5 at 1024x768 is one sample each.
@@ -76,8 +81,9 @@ Six arms, three frames each, each keeping `C:\retrogl.log`; `shots/icd094_totals
 order). Each capture ran the whole demo (2,148 frames; the capture runs' own fps - 11.0, 10.8, 12.6,
 10.9, 11.0, 10.9 - include the screenshots and are not timed cells). The `def` capture's process did
 not answer `WM_CLOSE` (`shots.log`: `still running after WM_CLOSE`); the others closed cleanly, and
-every DOOM 3 context in the logs ends with `fxMesaDestroyContext: done` (19 creations, 19 clean
-destructions in the final download).
+every DOOM 3 context in the logs ends with `fxMesaDestroyContext: done` (the final download holds 18
+DOOM 3 contexts - six processes, three each - all created and destroyed cleanly; its first process is
+round B's r10 Quake III cell, 30-marker `caps:` line, whose one context is likewise clean).
 
 | arm | switches | `doom3 totals` / `d3pal totals` (the DOOM 3 process) |
 |---|---|---|
@@ -119,6 +125,15 @@ drop, no early bin and no stale face; vertex reuse (opt-in) reuses about half th
 `pal0` are the same picture where the demo reached the same frame (frame 300: 5.16 % of pixels
 differ by at most 6 levels); `reuse` and `face` are pixel-IDENTICAL at frame 300, and within 5
 levels of `def` at frame 900; `nodl` is visibly different (expected); `skip` is the flat look.
+At frame 300, though, `reuse` and `face` are both BRIGHTER than `def` and `pal0`: against `def`, 22 %
+of the pixels differ, by up to 32 levels (median +15 % on those pixels), every one brighter and none
+darker - a brightening, not a moved object - four in five of them in the lower half of the frame and
+on lit surfaces (43 % of the pixels whose R+G+B exceeds 60 in `def` changed, 4 % of the near-black
+ones). Two switches with nothing in common giving one picture, and `def` and `pal0` agreeing with
+each other, point to a light caught at another moment (drift; not proven), not to a difference in
+what `reuse` or `face` draw - so "nothing else changed" rests on frame 900 (`face` within 4 levels of
+`def`, `reuse` within 5) and frame 1500 (`face` within 7 levels of `def` everywhere outside the
+window below).
 The demo drifts between captures (at frame 1500 the player's hand differs between `def` and
 `reuse`, which draw the same thing), so these are frame-to-frame checks, not a bit-exact proof.
 

@@ -238,7 +238,13 @@ The durable host-2 set is `v56k_sweep_192.168.1.124/`.
     Q4 sharper / smoother rounds (5 and 6, `--attended`), and their pictures judged against r08's image
     model (`r08-quincunx-aa.md`) - on the video capture, which sees the overlay scaler's filtering that a
     screenshot cannot.
-  - **Panel 2.4.2's on-box checks** (above), then its publish.
+  - **Panel 2.4.2's on-box checks** (above), then its publish. Its Cube maps help still says face mode
+    is "not yet run on this board" (`scripts/3dfx/3dfxctl/ctl_logic.h`); the next panel build says it
+    ran on `.124` 2026-12-16, picture not yet judged (`scripts/3dfx/3dfxctl/DEPLOY.md`, Build).
+  - **`RETROGL_DOT3PAL` is not in the bench's `ICD_ENV_PINS`** (the pins are the panel's rows; it has
+    none): a value left in the agent's environment would ride into a DOOM 3 arm that does not state
+    it. The 0.1.94 run's rounds A and C stated it in every DOOM 3 arm; pin it if it ever gets a panel
+    row.
   - **Face mode's picture**: a capture that looks at the sky and at large glass (other frames than
     300 / 900 / 1500), judged against impl-icd094 section 6's picture criteria. `RETROGL_CUBEMAP` stays
     `skip` by default until then.

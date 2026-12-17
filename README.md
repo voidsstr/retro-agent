@@ -291,7 +291,7 @@ other changes we tried, with what they measured.*
 | Kept | vcr-kmd | Four-chip SLI from our kernel | Quake II 640x480: 201.3 vs 201.5 fps on AmigaMerlin's | parity | [`voodoo-cleanroom/README.md`](voodoo-cleanroom/README.md), line 1769 |
 | Kept | vcr-kmd | Flips without a vsync wait | Direct3D · d3dprobe: 85.0 → 151.2 fps | +78% | [`voodoo-cleanroom/README.md`](voodoo-cleanroom/README.md), line 1772 |
 | Kept | vcr-kmd | READ_EN on the master pair | the vendor AA recipe: 2x, 4x and 8x in games | AA works | [`voodoo-cleanroom/vcr-kmd/README.md`](voodoo-cleanroom/vcr-kmd/README.md), line 102 |
-| Kept | OpenGL ICD | Bounded context pump | 0.1.76 · UT99 OpenGL start-up took 220 s | 5.9 s | [`docs/v56k-benchmark-plan.md`](docs/v56k-benchmark-plan.md), line 1323 |
+| Kept | OpenGL ICD | Bounded context pump | 0.1.76 · UT99 OpenGL start-up took 220 s | 5.9 s | [`docs/v56k-benchmark-plan.md`](docs/v56k-benchmark-plan.md), line 1329 |
 | Also tried | vcr-kmd | first kernel AA setup |  | wedged the box, replaced | [`voodoo-cleanroom/README.md`](voodoo-cleanroom/README.md), line 1774 |
 
 **October – December 2026 · all ours** · the Voodoo 5 6000 in .124 · OpenGL on four chips, Direct3D on one
@@ -618,7 +618,7 @@ which gained nothing). On `.124`, against 0.1.93 r10 in the same boot, it
 measured at parity: DOOM 3 with bump mapping 11.6 fps against 11.6 at 640x480
 and 9.5 against 9.4 at 1024x768, Quake III 121.6 against 122.1
 ([evidence](voodoo-cleanroom/vcr-kmd/evidence/perf_1216/icd094/README.md)).
-Face mode drew all 4,512 cube draws of a demo run with nothing dropped; its
+Face mode drew 4,512 cube draws of a demo run with nothing dropped; its
 picture has not been judged yet. `.124` moves to 0.1.94 after this landing,
 and the DOOM 3 numbers elsewhere in this README are 0.1.93's.
 

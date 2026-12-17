@@ -367,7 +367,9 @@ re-pinned to `867a435`'s `fxcaps.h`, the three 0.1.94 ICD lines gone from `PENDI
 checks pass; 2 and 3 - fork master and the shared clone are fast-forwarded to `867a435` in the push
 step; 5 - the `.124` rows are in `docs/v56k-benchmark-plan.md` (resume point 2026-12-16 21:30), the
 CHANGELOG entry and `voodoo-cleanroom/README.md` sections 1 and 15.2, and `retro-3dfx/FINDINGS.md`
-carries the hardware result. The steps as planned:
+carries the hardware result. `voodoo-cleanroom/.buildnum` reads 94 on master, as every ICD landing
+records its own number (the build was made from 93 and restored it, section 4): the next build stamps
+0.1.95, never a second 0.1.94. The steps as planned:
 
 1. **Panel first.** The release declares 47 capability markers (1,561 bytes); panel 2.3.0 - the one on
    the share, so the one `.124` gets through `fxpanel_ensure` - holds 1,536 and then offers NO gated
