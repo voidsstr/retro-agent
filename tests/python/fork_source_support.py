@@ -29,9 +29,8 @@ MAIN_CR = Path("/home/voidsstr/development/retro-agent/voodoo-cleanroom")
 # consults its branch; once a branch is merged and the clone updated, delete its
 # lines here (a stale line is harmless).
 PENDING_MARKERS = {
-    "RETROGL_CAP:RETROGL_CUBEMAP=face": "origin/retro3dfx-094-cube",        # fxcube.h
-    "RETROGL_CAP:RETROGL_TNL_REUSE=doom3": "origin/retro3dfx-094-reuse",    # tnl/t_reuse.h
-    "RETROGL_CAP:RETROGL_TNL_REUSE=1": "origin/retro3dfx-094-reuse",
+    # (ICD 0.1.94's RETROGL_CUBEMAP=face and RETROGL_TNL_REUSE=doom3/1 lines went with
+    # the 0.1.94 landing: fork master 867a435 declares them in the checkout.)
     "RETRO3DFX_CAP:FX_GLIDE_OSD=fps": "origin/retro3dfx-osd",               # gcaps.h, gosd.c
     "RETRO3DFX_CAP:FX_GLIDE_OSD=full": "origin/retro3dfx-osd",
     "RETRO3DFX_CAP:FX_GLIDE_OSD_KEY=*": "origin/retro3dfx-osd",
