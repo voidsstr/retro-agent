@@ -201,40 +201,78 @@ The durable host-2 set is `v56k_sweep_192.168.1.124/`.
 | 128 MB vs 256 MB VBIOS switch | untouched under AmigaMerlin | — | physical switch; user action |
 | Other drivers: official 3dfx 1.04.00 (Win2K), SFFT, in-house stacks | not run | — | each is a full re-run of the matrix |
 
-### Resume point (2026-12-17 00:45) - Glide 094's overlay passes on `.124`; in DOOM 3's demo1, face mode's only visible change is glass
+### Resume point (2026-12-17 02:15) - Glide 094's overlay passes on `.124`; DOOM 3's sky capture crashed ICD 0.1.94 (DOOM 3's own colour pointer; 0.1.95 is the fix, under test); in demo1, face mode's only visible change is glass
 
-- **`.124` now (read back 00:33):** the system ICD `retroicd.dll` and the Quake II and Quake III
-  game-local `retrogl.dll` copies are all 0.1.94 `679f8c11` (round 2 re-staged the game-local ones
-  from r10). system32 `glide3x.dll` is Glide 094 C `d2c099dc`. No `FX_GLIDE_OSD*` or
-  `FX_GLIDE_AA_*` value is stored, SliAA is disarmed, and no game is running.
+- **`.124` now (read back 00:58, `voodoo-cleanroom/vcr-kmd/evidence/perf_1216/glide094/r2_post/state_0058.json`):**
+  the system ICD `retroicd.dll` and the Quake II and Quake III game-local `retrogl.dll` copies are all
+  0.1.94 `679f8c11` (round 2 re-staged the game-local ones from r10). system32 `glide3x.dll` is Glide
+  094 C `d2c099dc`, and no `glide3x.dll` sits beside a game exe. No `FX_GLIDE_OSD*` or `FX_GLIDE_AA_*`
+  value is stored, `SliAA` and `SliAALive` read 0, no game is running, and the box's map log is
+  unchanged since round 2 ended at 00:28. **Since about 01:00 it has been busy, unattended:** the
+  DOOM 3 sky capture (below), then the same capture with DOOM 3's vertex buffers off
+  (`r_useVertexBuffers 0`), a vertex-buffers on/off timing A/B on 0.1.94, then a Quincunx batch
+  (`voodoo-cleanroom/vcr-kmd/evidence/perf_1216/quincunx/run_qx_unattended.sh` on
+  `worktree-quincunx`: rounds A, D, E, F, B2 and C2, each in its own clean boot, about 2.5 h). The
+  batch puts the box's own Glide (094 C `d2c099dc`) back at the end.
 - **Glide 094 round 2, the overlay** (one clean boot, 23:45 to 00:28, unattended): the plan asked
   for someone to watch the first overlay cell; nobody did, and it ran normally. Evidence:
   `voodoo-cleanroom/vcr-kmd/evidence/perf_1216/glide094/README.md` ("Round 2").
-  - The frame counter (`fps`) cost nothing measurable in Quake III and 0.39 % in Quake II.
+  - The frame counter (`fps`) cost nothing measurable in Quake III and 0.39 % in Quake II (three
+    cells, 0.3 to 0.5 % each).
   - The full panel cost 1.4 % in Quake III and 2.1 % in Quake II (interleaved Quake II cells added
-    in the same boot, `cells_094g_osd_q2ab.json`), and nothing measurable in DOOM 3.
+    in the same boot, `cells_094g_osd_q2ab.json`). In DOOM 3 at 12 fps one run cannot show a cost
+    that small (0.1 fps is 0.8 % there).
   - Every overlay process drew every frame (drawn = swaps, no frame skipped for any reason).
-  - The engines' own screenshots show the panel in Quake II, Quake III (top left, and bottom right
-    with `FX_GLIDE_OSD_POS=br`) and DOOM 3, every glyph row present. Quake II's panel reads
+  - The engines' own screenshots show the panel top left in Quake II, Quake III and DOOM 3, and
+    bottom right in Quake II (`FX_GLIDE_OSD_POS=br`), every glyph row present. Quake II's panel reads
     `1024X768X32` in an "x16" cell, which is right: Quake II asks for 24-bit colour, and
     `RETROGL_COLOR16=1` is the 16-bit path.
+- **Quincunx rounds B and C ran clean** (2026-12-16 15:19-15:52, attended, the Quincunx track's own
+  DLL `13812fea`): the filter ACTIVE in every cell (`qx_sharp` chip 1, `qx_smooth` chips 1 and 3),
+  every close restored and read back, no freeze. Their evidence was left uncommitted until
+  2026-12-17 00:58 and is on branch `worktree-quincunx` (`fde2e6c7`, reaching master with Glide
+  094): `voodoo-cleanroom/vcr-kmd/evidence/perf_1216/quincunx/README.md`. Not shown: the filter's
+  cost (control round A has not run) and its picture (the user's verdict on the CRT). Per
+  `impl-quincunx.md`, rounds A, D, E and F of that DLL may now run unattended; they are in the queue
+  above, with B and C again untraced (B2, C2) so the four cfg-7 rounds compare like for like.
 - **Face mode across demo1** (`voodoo-cleanroom/vcr-kmd/evidence/perf_1216/facesky/`): every 100th
   frame, skip against face.
   - demo1 never goes outdoors. Face mode's visible change is glass, at frames 1400, 1500 and
     1700. At 1700 the pane is a large interior window; a lighter vertical band at its left edge may
     be a cube-face boundary or simply that face's content, which one frame cannot settle.
-  - 10.6 fps against 10.7; 4,554 cube draws drawn against 4,796 dropped.
+  - In those 21-screenshot runs face mode took 202.7 s against the default's 201.5 (10.6 against
+    10.7 fps); face drew 4,554 cube draws, and the default dropped 4,796.
   - Two capture-tool lessons: DOOM 3 dies at startup with more than 32 `+` commands on its command
-    line (the waits now go in a cfg), and it outlives a 10 s wait after `WM_CLOSE` (`wait_gone.py`).
-- **In flight (offline):** a search of DOOM 3's map data for viewpoints with the cube-mapped sky in
-  view (a ray-cast finder and an independent verifier), for a skip/face capture there. Workflow
-  `post-094-offline` is building three things: the `ab_check.py` tolerance for the asm arm's 1-LSB
-  rounding, the panel's cube-map help text (2.4.3, not to be published yet), and the explanation of
-  the 4,752 against 4,512 cube-draw counts. It then merges master into `worktree-glide094`.
-- **Pending, attended (someone at the box):** the A/B's DOOM 3 stage (`SUPERVISED=1`), the
-  Quincunx rounds on the 094 build at cfg 7, the image-model rounds D7 / D6, and panel 2.4.2's
-  AA-tab dialog; then the Glide 094 landing. **Unattended:** the sky capture. The overlay's hotkey
-  step is done by hand.
+    line (the waits now go in a cfg), and it outlives a 10 s wait after `WM_CLOSE`
+    (`voodoo-cleanroom/vcr-kmd/evidence/perf_1216/glide094/wait_gone.py`).
+- **Landed since 23:00:** panel 2.4.3's cube-map help (`09506b29`, `e913f0a0`; not published to the
+  fleet), the `ab_check.py` tolerance `asm-rounding` for the asm arm's 1-LSB rounding (`75af4686`),
+  and the explanation of the 4,752 against 4,512 cube-draw counts (`2683c02f`, `2d7e0d01`).
+- **The DOOM 3 sky capture found a crash in ICD 0.1.94** (2026-12-17 01:00-01:25, evidence on
+  `worktree-d3sky`: `voodoo-cleanroom/vcr-kmd/evidence/perf_1217/d3sky/`). A ray-cast search of the
+  maps, checked by an independent verifier, picked five viewpoints with the cube-mapped sky in view
+  (hell1 twice, commoutside, mc_underground, delta1). DOOM 3 died in the ICD in both arms: the
+  defaults after 3 of the 5 screenshots, in the compaction's gather; face mode after 2, in Mesa's
+  colour import. The cause is in DOOM 3's GPL source (`draw_arb.cpp` `RB_ARB_DrawInteraction`): it
+  sets the vertex-colour pointer, which addresses the AMBIENT cache, while the light's LIGHTING
+  cache is the bound vertex buffer, so the colour is read from the wrong buffer and, in our software
+  T&L, past its end. ICD 0.1.95 (fork branch `retro3dfx-095-vboguard`, regression tests on
+  `worktree-d3sky`, under review) stops any draw reading past a buffer object, and by default
+  (`RETROGL_VBO=doom3`) does not offer DOOM 3 vertex buffers, so it keeps its vertex cache in its
+  own memory, where the same code reads the right colours. Still to do: the vertex-buffers-off
+  capture and the timing A/B (both queued), then 0.1.95 on `.124`.
+- **In flight (offline):** workflow `post-094-offline` merging master into `worktree-glide094`.
+- **Next, unattended:** the A/B's quake stage again, on ICD 0.1.94 with the new checker (its
+  `ab_quake/STAGE_OK` is what the DOOM 3 stage needs), after the queue above.
+- **Pending, attended (someone at the box):** the A/B's DOOM 3 stage (`SUPERVISED=1`); the
+  Quincunx rounds on the 094 build at cfg 7 (`impl-glide094.md` rounds 4-6); the AA scan-out
+  model's two capture rounds, D7 (cfg 7, every sample) and D6 (cfg 6, the read-back), defined in
+  `impl-aafscan.md` on `worktree-aafscan`; panel 2.4.3's AA-tab check on the box; and the user's
+  CRT verdict on Quincunx rounds B and C. Then the Glide 094 landing. The overlay's hotkey step is
+  done by hand.
+- **Later, offline:** panel 2.4.4 - its on-screen statistics help still ends "Not yet run on this
+  board", and so do the AA filter helps, now that rounds 2, B and C ran; after the Quincunx
+  evidence reaches master.
 
 ### Resume point (2026-12-16 23:00) - `.124` runs ICD 0.1.94 + Glide 094 C; Glide 094 rounds 1 and the Quake A/B done; the host restarted at ~22:45
 

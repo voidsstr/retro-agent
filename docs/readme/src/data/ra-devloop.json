@@ -567,7 +567,7 @@
    "figure": "ra-devloop",
    "claim": "a verified fix gets a test",
    "file": "tests/README.md",
-   "line": 617,
+   "line": 618,
    "quote": "## Adding a test when a fix is verified"
   },
   {
@@ -575,7 +575,7 @@
    "figure": "ra-devloop",
    "claim": "the test asserts the fixed value and the old buggy one",
    "file": "tests/README.md",
-   "line": 622,
+   "line": 623,
    "quote": "Assert both the fixed value AND the old buggy value (documents the failure mode)."
   },
   {
@@ -583,7 +583,7 @@
    "figure": "ra-devloop",
    "claim": "tests/run_all.sh must stay green",
    "file": "tests/README.md",
-   "line": 624,
+   "line": 625,
    "quote": "`bash tests/run_all.sh` must stay green."
   }
  ]

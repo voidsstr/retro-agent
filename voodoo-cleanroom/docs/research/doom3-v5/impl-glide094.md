@@ -2,7 +2,9 @@
 
 2026-12-16, clean-room lane. Built and checked offline by the Glide integrator, who had no
 hardware access, then rebuilt after the final review's five confirmed findings were fixed
-(section 2a). **Nothing here has run on silicon.** The `.124` plan in section 6 is for the lead.
+(section 2a). **On `.124` so far (2026-12-16/17): round 1, the asm-vs-C A/B's Quake stage and round
+2 (the overlay)** - [README](../../../vcr-kmd/evidence/perf_1216/glide094/README.md); the A/B's DOOM 3 stage and rounds 4-6 have not run. The `.124`
+plan in section 6 is for the lead.
 Built files and md5s: [`vcr-kmd/evidence/perf_1216/glide094/`](../../../vcr-kmd/evidence/perf_1216/glide094/README.md).
 The tracks' own notes, which this one builds on: [`impl-glideosd.md`](impl-glideosd.md),
 [`impl-quincunx.md`](impl-quincunx.md), [`impl-asmglide.md`](impl-asmglide.md).
@@ -368,7 +370,7 @@ The cells are Quake III 1024x768x32 A-B three times, Quake II 1024x768x16 A-B tw
 3. `UPLOAD` `vcrctl_094g_38d545ab.exe` to `C:\vcr\vcrctl_aaf.exe` and read its md5 back.
 
 **Round 2 - the overlay, Quake III and DOOM 3 (cfg 5).** Someone watches the first overlay cell
-(hazard 3). The clean boot also gives the overlay a clean `aaCtrl`: no AA client has run since.
+(hazard 3; on 2026-12-16 nobody did, and it passed). The clean boot also gives the overlay a clean `aaCtrl`: no AA client has run since.
 
 ```
 V56K_CLEANROOM_ICD=$ICD python3 scripts/benchmarks/v56k_aa_round.py --host 192.168.1.124 --cfg 5 \
@@ -423,10 +425,14 @@ python3 d3shots_093.py --tag osd094_full --icd opengl32_retail_v0.1.93_r10.dll -
 
 `d3shots_093.py` writes its PNGs to that folder's `shots/` (`osd094_off_<n>.png`,
 `osd094_full_<n>.png`); copy them under `$E/r2_osd/` afterwards. Its `--icd` is the ICD the box
-already runs, so it restages nothing.
+already runs, so it restages nothing. *Since 2026-12-16 22:40 that is ICD 0.1.94: round 2's
+`r2_shots.sh` passed `perf_1216/icd094/opengl32_retail_v0.1.94_icd094.dll` - run as written above,
+these lines would restage r10.*
 
-The expectation (`impl-glideosd.md` section 9) is read from the engines' code and **not yet
-measured**:
+The expectation (`impl-glideosd.md` section 9) is read from the engines' code. *Round 2 measured
+it ([README](../../../vcr-kmd/evidence/perf_1216/glide094/README.md), "Round 2"): every overlay capture holds the panel, DOOM 3's three included, and
+Quake II's reads `1024X768X32`, not `1024X768X16` - right, since Quake II asks the ICD for 24-bit
+colour.* As written before:
 
 - **Quake II and III, `fps`:** a 114x22 box at (8,8) reading `FPS nnn.n`, within about 5 % of the
   timedemo's fps.
@@ -632,7 +638,8 @@ visible (PULSE), or the image sparkles (`THOLD=master`).
    a 4-vertex fan with no parameters (`BDDDDD`, `0x0040010B`). Each half of it already runs
    upstream, but this combination has not. Watch that cell. If the agent stops answering, the
    round stops (exit 6); power-cycle, and run nothing more with `FX_GLIDE_OSD` until it is
-   understood.
+   understood. **Passed (2026-12-16 23:52):** the first overlay cell ran unattended, and it and
+   every overlay cell after it drew normally ([README](../../../vcr-kmd/evidence/perf_1216/glide094/README.md), "Round 2").
 4. **The CRT verdict on rounds 4 to 6 is the user's**, and only the user can give it. The filter
    acts at scan-out, so no capture shows it.
 5. **Any `UIKEY`** (the optional hotkey step): keys go to the focused window. Check `WINLIST`'s
@@ -660,9 +667,12 @@ visible (PULSE), or the image sparkles (`THOLD=master`).
 - **The final review's fixes are not measured on silicon either.** PARTIALROW-TEXBYTES and
   OSD-FRAMEGATE change a counter and a skip; AAF-KILLREAD's UNREADABLE path runs only when the
   kill switch is set wrongly. Round 2's Quake II `full` capture is the first place the TEX
-  line can be read.
-- **The overlay's screenshots are an expectation, not a measurement.** That Quake II and III
-  captures hold the panel is read from the engines' code; DOOM 3's may not hold it.
+  line can be read. *Since (round 2):* PARTIALROW-TEXBYTES's counter reads a sane value on
+  silicon (Quake II `TEX 289 22KB`; not checked against an independent count), and
+  OSD-FRAMEGATE's gate ran at every swap (`texbuf` 0 on every totals line). Still not run: its
+  texbuf path, and AAF-KILLREAD's UNREADABLE path.
+- **The overlay's screenshots were an expectation; round 2 measured them:** the Quake II and III
+  captures and all three of DOOM 3's hold the panel ([README](../../../vcr-kmd/evidence/perf_1216/glide094/README.md), "Round 2").
 - **The panel rows** for these switches are the tracks' proposals (`impl-glideosd.md` section 10,
   `impl-quincunx.md`, `impl-asmglide.md`). They need panel 2.4.x's `RETRO3DFX_` scanner.
 - **The capability table is about 1,060 bytes**, which panel 2.3.0's list buffer would hold. A

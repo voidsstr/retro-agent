@@ -5,7 +5,10 @@
 review fixes `60f2a0e`, section 11) on top of `104fa84` (the build `.124` runs, `system32\glide3x.dll`
 md5 `0fa2da0a`). Implements r10 row **R14** ("On-screen statistics: Off / Frame rate / Full") and r13
 C1's recommendation (a Glide on-screen dashboard drawn before the swap, plus one configurable hotkey).
-**Not yet run on silicon.** The build to test is the C variant `glide3x_h5_osd.dll`, md5
+**This branch's own DLL never ran on silicon; its code did, inside Glide 094.** Glide 094's C build
+`d2c099dc` (`.124`'s `system32\glide3x.dll` since 2026-12-16) carries this overlay, and its round 2
+(2026-12-16 23:45 to 12-17 00:28) drew it in Quake II, Quake III and DOOM 3 - [`vcr-kmd/evidence/perf_1216/glide094/README.md`](../../../vcr-kmd/evidence/perf_1216/glide094/README.md),
+"Round 2"; the measured costs are in section 4. The build to test on its own was the C variant `glide3x_h5_osd.dll`, md5
 `6de3cc7d60dfb870dec143f9fb29e4c6` (section 7) - **not** 7889f81's `cad72fe6`, whose hotkey cannot be
 driven by `UIKEY` and whose capability table the panel cannot fully read.
 
@@ -166,7 +169,14 @@ Windowed Glide returns from `grBufferSwap` before the hook.
 | text, `full` | 309 fans = 11,124 FIFO bytes (write-combined: ~0.05-0.1 ms) | 618 tiny triangles; the panel blends 222x112 px (~25K px, ~3 % of one 1024x768 frame's pixels, split over the SLI chips) |
 | text rebuild | twice a second: format + glyph rectangles (~300 x 2 small covers), microseconds | 0 |
 
-Estimate (not measured): `fps` < 1 % of a frame at 100+ fps; `full` ~1-3 %. The FIFO
+**Measured (Glide 094 round 2, 2026-12-16/17, [`vcr-kmd/evidence/perf_1216/glide094/README.md`](../../../vcr-kmd/evidence/perf_1216/glide094/README.md)):** `fps` about 0.4 % in
+Quake II at ~172 fps (three cells, 0.3 to 0.5 % each) and nothing measurable in Quake III at
+~121 fps; `full` 1.4 % in Quake III and 2.1 % in Quake II, about 0.12 ms a frame; in DOOM 3
+at 12 fps too small for one run to show. The session lines logged 34-35 rectangles (1,224-1,260
+FIFO bytes) a drawn frame for `fps` and 303-313 (10,908-11,268 bytes) for `full`, plus 137-156
+bytes of register writes.
+
+Estimate (written before that measurement): `fps` < 1 % of a frame at 100+ fps; `full` ~1-3 %. The FIFO
 bytes are the dominant term in `full`; they are measured exactly by the native test
 and logged per session (`... rectangles a drawn frame (N FIFO bytes + M of register
 writes)`).
@@ -210,7 +220,9 @@ the same array, each as its own `"\0<marker>"` line.
 
 1. **Unproven on silicon.** Every register write and packet is one Glide already sends
    (`_grValidateState`'s groups and chip fields, `_grTriFill`'s fan), but this sequence
-   at swap time has never run on `.124`.
+   at swap time has never run on `.124`. **Passed (2026-12-16 23:52):** the first overlay
+   cell of Glide 094 round 2 ran it unattended, and every overlay process of that round drew
+   on every swap (`drawn` = swaps on every `OSD totals` line) - [`vcr-kmd/evidence/perf_1216/glide094/README.md`](../../../vcr-kmd/evidence/perf_1216/glide094/README.md).
 2. **The no-parameter fan.** `_grTriFill`'s fan form is compiled out upstream
    (`TWO_TRI_FILL 0`); its compiled form is a 3-vertex packet with the same zero
    parameter mask. If the 4-vertex fan misbehaves, `osdFans` switches to two
@@ -360,7 +372,9 @@ Setup: V5 6000 on vcr-kmd, ICD 0.1.93 r10, 4-chip SLI, no AA.
   that is taken after the frame is drawn and before its swap cannot hold the panel (it is
   drawn AT the swap): DOOM 3's `screenshot` renders its view for the capture, so whether
   the panel lands in DOOM 3's TGA is unknown - there its capture judges the game image, and
-  a missing panel is not evidence either way.
+  a missing panel is not evidence either way. **Measured (Glide 094 round 2):** the panel is in
+  every capture taken with the overlay on - Quake II's and Quake III's TGAs, and all three of DOOM 3's (six lines,
+  `640X480X32`) - [`vcr-kmd/evidence/perf_1216/glide094/README.md`](../../../vcr-kmd/evidence/perf_1216/glide094/README.md).
 
 1. **Off is the old Glide.** No `FX_GLIDE_OSD*` anywhere. Quake III 1.32c timedemo
    1024x768x32, 3 runs on the new DLL and 3 on `0fa2da0a`: the same fps within run-to-run
@@ -371,7 +385,8 @@ Setup: V5 6000 on vcr-kmd, ICD 0.1.93 r10, 4-chip SLI, no AA.
    drawn (timer QueryPerformanceCounter, scale 2, panel 102x22 at 8,8, 17 rectangles in the
    first text)` (the first text is `FPS --.-`).
 3. **`full` + SLI bands** (needs the clean `aaCtrl` above): `FX_GLIDE_OSD=full`, same game,
-   engine capture: six lines; `CHIPS 4 SLI 4 AA 1`; `1024X768X16`; `TRI` plausible and
+   engine capture: six lines; `CHIPS 4 SLI 4 AA 1`; `1024X768X16` (measured: `1024X768X32` -
+   Quake II asks the ICD for 24-bit colour, so the cell is 32-bit unless `RETROGL_COLOR16=1`); `TRI` plausible and
    steady; `TEX` 0 in play, non-zero at level load; `MAX` >= `MS`. Zoom the 222x112 panel:
    every row of every glyph present - the panel spans several SLI bands, so a chip that did
    not draw shows as missing stripes, and a text row shifted against its neighbours means a

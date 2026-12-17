@@ -39,7 +39,9 @@ activated), everything after it in the same boot. Every DOOM 3 arm of rounds A a
 switches; on master `ICD_ENV_PINS` carries `RETROGL_TNL_REUSE`, from panel 2.4.0, and only
 `RETROGL_DOT3PAL`, which has no panel row, is unpinned). At the end r10 was staged as the system ICD
 again and read back: `system ICD = r10 (def82204)` (`run.out`) - `.124` is still on r10 until the lead
-switches it to this release.
+switches it to this release. *Since: the lead made this release `.124`'s system ICD at 22:40 on
+2026-12-16, and Glide 094's round 2 re-staged the Quake II and Quake III game-local copies to it
+(read back 00:58 on 12-17, `../glide094/r2_post/state_0058.json`).*
 
 ### Round A (this ICD) and round B (r10, same boot) - fps
 
@@ -222,6 +224,15 @@ against `shots/icd094_def_640x480_2.png`, frame 1500, at the capture's 640x480):
 DOOM 3's cube-mapped glass reflection drawn on the card, with no visible seams or holes at that size
 (`docs/v56k-benchmark-plan.md`, resume point 2026-12-16 23:00). That is one frame, by eye, against no
 reference picture, and it holds no sky and no large glass: the picture is still not proven.
+
+**Since** (2026-12-17, the whole-demo sweep, `../facesky/README.md`, every 100th frame): where face
+mode changes `demo1`'s picture it is glass - this window at frames 1400 and 1500, and a large
+interior window at frame 1700, where the room stays visible through the reflection. A lighter band
+at that pane's left edge may be a cube-face boundary or that face's content; one frame cannot settle
+it. `demo1` has no sky (every sampled frame is indoors), so the sky needs another map. A first
+capture at outdoor viewpoints on other maps stopped at a crash of this ICD - DOOM 3 reading a vertex
+colour past the end of a buffer (`docs/v56k-benchmark-plan.md`, resume point 2026-12-17 02:15).
+The picture is still not proven.
 
 **Not run here:** the optional supervised `auditfix/auditfix_probe.exe` (on-hardware mode never
 run), the AA LOD-bias log check (cfg 7, its own boot), anything under AA.

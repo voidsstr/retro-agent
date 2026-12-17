@@ -90,7 +90,7 @@
       "id": "chip_mem",
       "claim": "The card has 256 MB, 64 MB a chip.",
       "file": "docs/v56k-benchmark-plan.md",
-      "line": 516,
+      "line": 562,
       "quote": "use the card's 256 MB (64 MB a chip) wherever it helps;"
     },
     {
@@ -405,35 +405,35 @@
       "id": "v_aa_date",
       "claim": "In-game AA works at 2x, 4x and 8x (2026-09-30).",
       "file": "docs/v56k-benchmark-plan.md",
-      "line": 1132,
+      "line": 1178,
       "quote": "### Resume point (2026-09-30 19:30) - in-game AA WORKS at 2x, 4x AND 8x; the to-do list"
     },
     {
       "id": "v_aa_stack",
       "claim": "The AA runs: Quake II 1280x960x32 on our ICD + Glide + vcr-kmd.",
       "file": "docs/v56k-benchmark-plan.md",
-      "line": 1144,
+      "line": 1190,
       "quote": "| config | result (Quake II 1280x960x32, our ICD + Glide + vcr-kmd) |"
     },
     {
       "id": "v_aa6",
       "claim": "cfg 6 = 2x works; the user saw smooth AA.",
       "file": "docs/v56k-benchmark-plan.md",
-      "line": 1146,
+      "line": 1192,
       "quote": "| 6 = 2x | **works**: 5 launches, splash + console + quit clean; user: smooth AA, looked right |"
     },
     {
       "id": "v_aa7",
       "claim": "cfg 7 = 4x works; the user saw smooth AA.",
       "file": "docs/v56k-benchmark-plan.md",
-      "line": 1147,
+      "line": 1193,
       "quote": "| 7 = 4x | **works**: 2 launches, clean; user: smooth AA, looked right |"
     },
     {
       "id": "v_aa8",
       "claim": "cfg 8 = 8x works; the user saw smooth AA.",
       "file": "docs/v56k-benchmark-plan.md",
-      "line": 1148,
+      "line": 1194,
       "quote": "| 8 = 8x | **works** (kernel with READ_EN, 16:43): 3 launches, clean; user: smooth AA, looked right |"
     }
   ]

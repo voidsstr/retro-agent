@@ -66,6 +66,9 @@ it adds a light sheen they do not draw - most likely a glass reflection, the fir
 once since, by eye (the lead, 2026-12-16 ~23:00, that frame at the capture's 640x480): the glass
 reflection, with no visible seams or holes at that size - one frame, against no reference picture. A
 capture of the sky and of large glass is still to do; `RETROGL_CUBEMAP` stays `skip` by default.
+*Since (2026-12-16 23:41, `vcr-kmd/evidence/perf_1216/facesky/`):* every 100th frame of demo1 (21
+frames, 640x480, by eye) - face mode's only visible change is glass, at frames 1400, 1500 and 1700,
+the last a large interior window; demo1 never goes outdoors, so the sky is still unchecked.
 
 **Switches** (every one read once in `fxDoom3ReadSwitches`, logged at context creation, counted at
 destruction, declared in `fxcaps.h`; 47 capability markers):

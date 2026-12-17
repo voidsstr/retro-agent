@@ -270,19 +270,19 @@ other changes we tried, with what they measured.*
 | Kept | OpenGL ICD | Ceiling test: the lightmap pass | 0.1.60 · 38% of the frame: the single-pass prize | +62% ceiling | [`voodoo-cleanroom/README.md`](voodoo-cleanroom/README.md), line 1574 |
 | Also tried | OpenGL ICD | 0.1.52 five multitexture theories |  | refuted | [`voodoo-cleanroom/README.md`](voodoo-cleanroom/README.md), line 1572 |
 | Also tried | OpenGL ICD | partial lightmap uploads |  | +0.7% ceiling, retired | [`voodoo-cleanroom/README.md`](voodoo-cleanroom/README.md), line 1572 |
-| Also tried | OpenGL ICD | 0.1.52 -mtune=pentium4 |  | neutral, kept | [`voodoo-cleanroom/CHANGELOG.md`](voodoo-cleanroom/CHANGELOG.md), line 2005 |
+| Also tried | OpenGL ICD | 0.1.52 -mtune=pentium4 |  | neutral, kept | [`voodoo-cleanroom/CHANGELOG.md`](voodoo-cleanroom/CHANGELOG.md), line 2008 |
 
 **24–25 September · Voodoo 5 6000 in .124** · Athlon XP 2400+ · hybrid: our ICD + our h5 Glide, AmigaMerlin's display driver
 
 |  | Layer | Change | What it measured | Result | Source |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | Kept | Glide | Our h5 Glide opens the board | fixes H1-H7 and G3 · then four chips in SLI | 4 chips | [`voodoo-cleanroom/README.md`](voodoo-cleanroom/README.md), line 1692 |
-| Kept | OpenGL ICD | Reload only the changed rows | 0.1.71 · Quake II 1024x768: 49.3 → 108.2 fps | +119% | [`voodoo-cleanroom/CHANGELOG.md`](voodoo-cleanroom/CHANGELOG.md), line 1697 |
-| Kept | OpenGL ICD | Read the SGIS switch once | 0.1.72 · a getenv per call · 108.2 → 152.4 fps | +41% | [`voodoo-cleanroom/CHANGELOG.md`](voodoo-cleanroom/CHANGELOG.md), line 1698 |
-| Kept | OpenGL ICD | Lazy texture-unit select | 0.1.73 · Quake II 1024x768: 152.4 → 162.6 fps | +6.7% | [`voodoo-cleanroom/CHANGELOG.md`](voodoo-cleanroom/CHANGELOG.md), line 1699 |
-| Kept | OpenGL ICD | Lightmap patches as sub-rows | 0.1.74 + a Glide fix · 162.6 → 176.3 fps | +8.4% | [`voodoo-cleanroom/CHANGELOG.md`](voodoo-cleanroom/CHANGELOG.md), line 1679 |
-| Kept | OpenGL ICD | Single-pass multitexture | 0.1.75 default · 176.3 vs two-pass 132.1 fps | +33% | [`voodoo-cleanroom/CHANGELOG.md`](voodoo-cleanroom/CHANGELOG.md), line 1660 |
-| Also tried | OpenGL ICD | 0.1.69 clipped-path batching |  | no gain, reverted | [`voodoo-cleanroom/CHANGELOG.md`](voodoo-cleanroom/CHANGELOG.md), line 1719 |
+| Kept | OpenGL ICD | Reload only the changed rows | 0.1.71 · Quake II 1024x768: 49.3 → 108.2 fps | +119% | [`voodoo-cleanroom/CHANGELOG.md`](voodoo-cleanroom/CHANGELOG.md), line 1700 |
+| Kept | OpenGL ICD | Read the SGIS switch once | 0.1.72 · a getenv per call · 108.2 → 152.4 fps | +41% | [`voodoo-cleanroom/CHANGELOG.md`](voodoo-cleanroom/CHANGELOG.md), line 1701 |
+| Kept | OpenGL ICD | Lazy texture-unit select | 0.1.73 · Quake II 1024x768: 152.4 → 162.6 fps | +6.7% | [`voodoo-cleanroom/CHANGELOG.md`](voodoo-cleanroom/CHANGELOG.md), line 1702 |
+| Kept | OpenGL ICD | Lightmap patches as sub-rows | 0.1.74 + a Glide fix · 162.6 → 176.3 fps | +8.4% | [`voodoo-cleanroom/CHANGELOG.md`](voodoo-cleanroom/CHANGELOG.md), line 1682 |
+| Kept | OpenGL ICD | Single-pass multitexture | 0.1.75 default · 176.3 vs two-pass 132.1 fps | +33% | [`voodoo-cleanroom/CHANGELOG.md`](voodoo-cleanroom/CHANGELOG.md), line 1663 |
+| Also tried | OpenGL ICD | 0.1.69 clipped-path batching |  | no gain, reverted | [`voodoo-cleanroom/CHANGELOG.md`](voodoo-cleanroom/CHANGELOG.md), line 1722 |
 
 **26–30 September · our kernel driver** · all ours: our ICD + our h5 Glide + vcr-kmd, on .124
 
@@ -291,30 +291,30 @@ other changes we tried, with what they measured.*
 | Kept | vcr-kmd | Four-chip SLI from our kernel | Quake II 640x480: 201.3 vs 201.5 fps on AmigaMerlin's | parity | [`voodoo-cleanroom/README.md`](voodoo-cleanroom/README.md), line 1768 |
 | Kept | vcr-kmd | Flips without a vsync wait | Direct3D · d3dprobe: 85.0 → 151.2 fps | +78% | [`voodoo-cleanroom/README.md`](voodoo-cleanroom/README.md), line 1771 |
 | Kept | vcr-kmd | READ_EN on the master pair | the vendor AA recipe: 2x, 4x and 8x in games | AA works | [`voodoo-cleanroom/vcr-kmd/README.md`](voodoo-cleanroom/vcr-kmd/README.md), line 102 |
-| Kept | OpenGL ICD | Bounded context pump | 0.1.76 · UT99 OpenGL start-up took 220 s | 5.9 s | [`docs/v56k-benchmark-plan.md`](docs/v56k-benchmark-plan.md), line 1416 |
+| Kept | OpenGL ICD | Bounded context pump | 0.1.76 · UT99 OpenGL start-up took 220 s | 5.9 s | [`docs/v56k-benchmark-plan.md`](docs/v56k-benchmark-plan.md), line 1462 |
 | Also tried | vcr-kmd | first kernel AA setup |  | wedged the box, replaced | [`voodoo-cleanroom/README.md`](voodoo-cleanroom/README.md), line 1773 |
 
 **October – December 2026 · all ours** · the Voodoo 5 6000 in .124 · OpenGL on four chips, Direct3D on one
 
 |  | Layer | Change | What it measured | Result | Source |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| Kept | OpenGL ICD | No forced LOD bias | 0.1.86 · RtCW 1024x768x32 A/B/A: 52.5 / 63.6 / 52.2 | +21.5% | [`voodoo-cleanroom/CHANGELOG.md`](voodoo-cleanroom/CHANGELOG.md), line 1465 |
+| Kept | OpenGL ICD | No forced LOD bias | 0.1.86 · RtCW 1024x768x32 A/B/A: 52.5 / 63.6 / 52.2 | +21.5% | [`voodoo-cleanroom/CHANGELOG.md`](voodoo-cleanroom/CHANGELOG.md), line 1468 |
 | Kept | Glide | Mipmap dithering off | Quake III 1024x768x32: 97.2, 97.5 → 108.1, 108.2 fps | +11.1% | [`voodoo-cleanroom/vcr-kmd/evidence/perf_1215/README.md`](voodoo-cleanroom/vcr-kmd/evidence/perf_1215/README.md), line 111 |
 | Kept | vcr-kmd | Wait out a pending flip | System Shock 2 stops flickering: 21.72 → 19.16 fps | −11.8% | [`voodoo-cleanroom/vcr-kmd/evidence/perf_1205/ss2_flicker/README.md`](voodoo-cleanroom/vcr-kmd/evidence/perf_1205/ss2_flicker/README.md), line 37 |
 | Kept | vcr-kmd | Tiled render targets | System Shock 2: ~21.2 → 31.93 fps | +50% | [`voodoo-cleanroom/vcr-kmd/README.md`](voodoo-cleanroom/vcr-kmd/README.md), line 113 |
 | Kept | Glide | ddglide: DirectX 6 on Glide | SS2: HAL one chip 32.3 → 4 chips 99.9, 100 Hz cap | +209% | [`voodoo-cleanroom/ddglide/README.md`](voodoo-cleanroom/ddglide/README.md), line 33 |
-| Kept | OpenGL ICD | Skip repeated Glide calls | 0.1.89 default · Quake III: 107.8 → 109.7 fps | +1.8% | [`voodoo-cleanroom/CHANGELOG.md`](voodoo-cleanroom/CHANGELOG.md), line 1232 |
-| Kept | OpenGL ICD | FXT1 when the game asks | 0.1.89 · Quake III: 108.2 → 114.9 fps | +6% | [`voodoo-cleanroom/CHANGELOG.md`](voodoo-cleanroom/CHANGELOG.md), line 1248 |
-| Kept | OpenGL ICD | FXT1 for every texture, opt-in | 0.1.92 · Quake III: 121.6 → 134.8 fps | +10.9% | [`voodoo-cleanroom/CHANGELOG.md`](voodoo-cleanroom/CHANGELOG.md), line 862 |
-| Kept | OpenGL ICD | Two-sided stencil, emulated | 0.1.93 · DOOM 3: one transform, two walks | +3.1% | [`voodoo-cleanroom/CHANGELOG.md`](voodoo-cleanroom/CHANGELOG.md), line 560 |
-| Kept | OpenGL ICD | Stock DOOM 3: DOT3, cube maps | 0.1.93 r10 · bump mapping on, 640x480: 11.6 fps | runs | [`voodoo-cleanroom/CHANGELOG.md`](voodoo-cleanroom/CHANGELOG.md), line 444 |
-| Also tried | OpenGL ICD | 0.1.81 third colour buffer |  | no gain | [`voodoo-cleanroom/CHANGELOG.md`](voodoo-cleanroom/CHANGELOG.md), line 1551 |
-| Also tried | OpenGL ICD | 0.1.85 -mtune=athlon-xp |  | +0.6% at most | [`voodoo-cleanroom/CHANGELOG.md`](voodoo-cleanroom/CHANGELOG.md), line 1487 |
+| Kept | OpenGL ICD | Skip repeated Glide calls | 0.1.89 default · Quake III: 107.8 → 109.7 fps | +1.8% | [`voodoo-cleanroom/CHANGELOG.md`](voodoo-cleanroom/CHANGELOG.md), line 1235 |
+| Kept | OpenGL ICD | FXT1 when the game asks | 0.1.89 · Quake III: 108.2 → 114.9 fps | +6% | [`voodoo-cleanroom/CHANGELOG.md`](voodoo-cleanroom/CHANGELOG.md), line 1251 |
+| Kept | OpenGL ICD | FXT1 for every texture, opt-in | 0.1.92 · Quake III: 121.6 → 134.8 fps | +10.9% | [`voodoo-cleanroom/CHANGELOG.md`](voodoo-cleanroom/CHANGELOG.md), line 865 |
+| Kept | OpenGL ICD | Two-sided stencil, emulated | 0.1.93 · DOOM 3: one transform, two walks | +3.1% | [`voodoo-cleanroom/CHANGELOG.md`](voodoo-cleanroom/CHANGELOG.md), line 563 |
+| Kept | OpenGL ICD | Stock DOOM 3: DOT3, cube maps | 0.1.93 r10 · bump mapping on, 640x480: 11.6 fps | runs | [`voodoo-cleanroom/CHANGELOG.md`](voodoo-cleanroom/CHANGELOG.md), line 447 |
+| Also tried | OpenGL ICD | 0.1.81 third colour buffer |  | no gain | [`voodoo-cleanroom/CHANGELOG.md`](voodoo-cleanroom/CHANGELOG.md), line 1554 |
+| Also tried | OpenGL ICD | 0.1.85 -mtune=athlon-xp |  | +0.6% at most | [`voodoo-cleanroom/CHANGELOG.md`](voodoo-cleanroom/CHANGELOG.md), line 1490 |
 | Also tried | OpenGL ICD | 16-bit textures |  | +17%, not adopted | [`voodoo-cleanroom/vcr-kmd/evidence/perf_1205/lodbias_ab/README.md`](voodoo-cleanroom/vcr-kmd/evidence/perf_1205/lodbias_ab/README.md), line 30 |
 | Also tried | OpenGL ICD | 0.1.87 triangle strips |  | no gain | [`voodoo-cleanroom/README.md`](voodoo-cleanroom/README.md), line 1599 |
 | Also tried | OpenGL ICD | 0.1.88 eager texture download |  | no gain | [`voodoo-cleanroom/README.md`](voodoo-cleanroom/README.md), line 1605 |
 | Also tried | Glide | hidden-geometry culler |  | −14.5% | [`voodoo-cleanroom/vcr-kmd/evidence/perf_1215/reinventfx/README.md`](voodoo-cleanroom/vcr-kmd/evidence/perf_1215/reinventfx/README.md), line 126 |
-| Also tried | OpenGL ICD | 0.1.93 index compaction |  | no gain | [`voodoo-cleanroom/CHANGELOG.md`](voodoo-cleanroom/CHANGELOG.md), line 568 |
+| Also tried | OpenGL ICD | 0.1.93 index compaction |  | no gain | [`voodoo-cleanroom/CHANGELOG.md`](voodoo-cleanroom/CHANGELOG.md), line 571 |
 | Also tried | OpenGL ICD | Mesa's SSE vs 3DNow! paths |  | no difference | [`voodoo-cleanroom/vcr-kmd/evidence/perf_1216/nosse/README.md`](voodoo-cleanroom/vcr-kmd/evidence/perf_1216/nosse/README.md), line 1 |
 <!-- /readme:gen ra-opts-table -->
 
@@ -625,7 +625,8 @@ every 100th frame of that demo (21 frames, 640x480, judged by eye), its only
 visible change is glass: reflections the default leaves out at three frames,
 one of them a large interior window
 ([evidence](voodoo-cleanroom/vcr-kmd/evidence/perf_1216/facesky/README.md)).
-It ran at 10.6 fps against the default's 10.7. The demo never goes outdoors,
+In that 21-screenshot run face mode took 202.7 s against the default's 201.5
+(10.6 against 10.7 fps; the screenshots slow both). The demo never goes outdoors,
 so skies are not yet checked, and face mode stays opt-in. 0.1.94 has been
 `.124`'s system ICD since 2026-12-16; the DOOM 3 numbers elsewhere in this
 README are 0.1.93's, which 0.1.94 matches.
@@ -643,8 +644,10 @@ The rest is still in progress; the
   and III
   ([evidence](voodoo-cleanroom/vcr-kmd/evidence/perf_1216/glide094/README.md)).
   The overlay then drew on the card in Quake II, Quake III and DOOM 3, on ICD
-  0.1.94. Its frame counter cost at most 0.4 %; the full six-line panel cost
-  1.4 % in Quake III and 2.1 % in Quake II, and nothing measurable in DOOM 3.
+  0.1.94. Its frame counter cost about 0.4 % in Quake II (three cells, 0.3 to
+  0.5 % each) and nothing measurable in Quake III; the full six-line panel cost
+  1.4 % in Quake III and 2.1 % in Quake II. In DOOM 3 at 12 fps the panel's
+  cost is too small for one run to show (0.1 fps is 0.8 % there).
   The DOOM 3 stage of the A/B needs someone at the box.
 - **Quincunx-style anti-aliasing** for the 4-chip board's 4x mode
   ([research](voodoo-cleanroom/docs/research/doom3-v5/r08-quincunx-aa.md)),
