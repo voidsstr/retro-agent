@@ -1,0 +1,51 @@
+auditfix_wine: ICD md5 be8b587eccd03e66866f402dce72f2a6
+ok   S1 triangles drawn with the bias -600 - tri bias [-600, -600]
+ok   S1 lines/points drawn with no bias - line/point bias [0, 0]
+ok   S2 lines +1 each, points +1 each (the front state once) - lines +2 points +2 over 2 + 2
+ok   S2 triangles: back state in walk 1 / the only walk, front state in walk 2 - triangle zpass ops [6, 7]
+ok   S3 lines +1 each, points +1 each (the front state once) - lines +2 points +2 over 2 + 2
+ok   S3 triangles: back state in walk 1 / the only walk - triangle zpass ops [7]
+ok   S4 GL_STENCIL_BUFFER_BIT pop restores the two-side enable - two-side 1
+ok   S4 GL_STENCIL_BUFFER_BIT pop restores the BACK face - func 0x200 ref 5 vmask 0xf0 wmask 0x7f ops 0,0x150a,0x8508
+ok   S4 GL_STENCIL_BUFFER_BIT pop restores the FRONT face - func 0x207 ref 3 vmask 0xf wmask 0xff ops 0x1e00,0x1e00,0x8507
+ok   S4 GL_STENCIL_BUFFER_BIT pop restores the active face - active 0x404
+ok   S4 GL_ENABLE_BIT pop restores the two-side enable - two-side 1
+ok   S5a SUBTRACT with a ONE_MINUS Arg1: (1-A)+(1-B) inverted - TCC (a_mode, b_mode, invert) [(0, 0, 0), (2, 2, 1)]
+ok   S5b ADD_SIGNED of two ONE_MINUS operands scaled: software, counted - 0 hardware draw(s); combine totals: 1 texture-combine state(s) sent to software
+ok   S6a DOT3 drawn - 1 draw(s)
+ok   S6b DOT3 dropped - 0 draw(s)
+ok   S6c DOT3 dropped - 0 draw(s)
+ok   S6d DOT3 drawn - 1 draw(s)
+ok   S6 doom3 totals: 2 DOT3 states dropped, 1 non-white primary colour counted - ertex mode), 2 dropped (a unit-0 env, colour mask or lighting the emulation does not reproduce), 1 with a primary colour
+ok   caps: ONE line with all 47 markers, in order - 1 caps line(s), 47 markers, last 'RETROGL_DEFAULT:RETROGL_DOT3PAL=fast'
+ok   aa lod bias: FX_LOD_BIAS=0 reported as not winning - aa lod bias: RETROGL_AA_LOD_BIAS=0 - this context renders 1 sample(s): no bias forced (FX_LOD_BIAS is set but reads 0, the same as unset: it does not win)
+ok   S7 promoted 16-bit context: no chip bias (the template), logged and counted - tri bias [0, 0]; 1 left to the per-triangle path
+ok   S7 control (Glide 16-bit): the chip bias -600 - tri bias [-600, -600]
+-- the reference (0.1.93 r10?) ICD md5 def82204339fee3dfdb57d4a4a40c526: each defect check must FAIL
+ok   S1 triangles drawn with the bias -600 - tri bias [-600, -600]
+sees S1 lines/points drawn with no bias - line/point bias [-600, -600]
+sees S2 lines +1 each, points +1 each (the front state once) - lines +0 points +0 over 2 + 2
+ok   S2 triangles: back state in walk 1 / the only walk, front state in walk 2 - triangle zpass ops [6, 7]
+sees S3 lines +1 each, points +1 each (the front state once) - lines -2 points -2 over 2 + 2
+ok   S3 triangles: back state in walk 1 / the only walk - triangle zpass ops [7]
+sees S4 GL_STENCIL_BUFFER_BIT pop restores the two-side enable - two-side 0
+sees S4 GL_STENCIL_BUFFER_BIT pop restores the BACK face - func 0x207 ref 3 vmask 0xf wmask 0xff ops 0x1e00,0x1e00,0x8507
+sees S4 GL_STENCIL_BUFFER_BIT pop restores the FRONT face - func 0x201 ref 9 vmask 0x33 wmask 0x11 ops 0x1e01,0x1e01,0x1e01
+sees S4 GL_STENCIL_BUFFER_BIT pop restores the active face - active 0x405
+sees S4 GL_ENABLE_BIT pop restores the two-side enable - two-side 0
+sees S5a SUBTRACT with a ONE_MINUS Arg1: (1-A)+(1-B) inverted - TCC (a_mode, b_mode, invert) [(0, 0, 0), (1, 3, 0)]
+sees S5b ADD_SIGNED of two ONE_MINUS operands scaled: software, counted - 1 hardware draw(s); no combine totals line
+ok   S6a DOT3 drawn - 1 draw(s)
+sees S6b DOT3 dropped - 1 draw(s)
+sees S6c DOT3 dropped - 1 draw(s)
+ok   S6d DOT3 drawn - 1 draw(s)
+sees S6 doom3 totals: 2 DOT3 states dropped, 1 non-white primary colour counted - no such totals fields
+sees caps: ONE line with all 47 markers, in order - 1 caps line(s), 31 markers, last 'RETROGL_CAP:RETROGL_AA_LOD_BIAS=-0.5'
+sees aa lod bias: FX_LOD_BIAS=0 reported as not winning - aa lod bias: RETROGL_AA_LOD_BIAS=0 - this context renders 1 sample(s): FX_LOD_BIAS is set and wins
+sees S7 promoted 16-bit context: no chip bias (the template), logged and counted - tri bias [-600, -600]; no 'left to the per-triangle path'
+  main  ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.94] | Mesa Glide v0.62 Voodoo5 (tm) | 32-bit | event recorder
+  f32   ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.94] | Mesa Glide v0.62 Voodoo5 (tm) | --forced32 (16-bit context) | event recorder
+  f16   ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.94] | Mesa Glide v0.62 Voodoo5 (tm) | --forced32 (16-bit context) | event recorder
+  rmain ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.93] | Mesa Glide v0.62 Voodoo5 (tm) | 32-bit | event recorder
+  rf32  ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.93] | Mesa Glide v0.62 Voodoo5 (tm) | --forced32 (16-bit context) | event recorder
+auditfix_wine: EVERY CHECK PASSES AND THE REFERENCE SHOWS EVERY DEFECT

@@ -1,0 +1,24 @@
+ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.93] | Mesa Glide v0.62 Voodoo3 (tm) | RETROGL_TNL_REUSE=(unset) | plain
+STEP 01 fill                   hash=41e920b5b9b9eb78 verts=2607 calls=144
+STEP 02 3 passes gathered      hash=b2f36acaff07d514 verts=3714 calls=213
+STEP 03 3 passes rebased       hash=103af8b41c92b37b verts=4911 calls=240
+STEP 04 2 passes range         hash=99259baeca8e7bb7 verts=9815 calls=500
+STEP 05 matrix between         hash=a2532f69240403a6 verts=10850 calls=577
+STEP 06 subdata between        hash=35679cababd6545b verts=11887 calls=655
+STEP 07 bufferdata between     hash=47838c51f9e3c677 verts=12571 calls=711
+STEP 08 client memory          hash=dcecbfea7b794b17 verts=13323 calls=733
+STEP 09 drawarrays             hash=b49a45de96d53b87 verts=13643 calls=837
+STEP 10 drawrangeelements      hash=9932acb166e82d7f verts=18049 calls=1059
+STEP 11 clip plane             hash=1383648ea0084be1 verts=19018 calls=1166
+STEP 12 depth range            hash=10e7260a94d7fb63 verts=19927 calls=1247
+STEP 13 locked arrays          hash=f0465b8c0c0ebaeb verts=24141 calls=1457
+STEP 14 immediate between      hash=0142188094d7574b verts=24736 calls=1508
+STEP 15 all clipped            hash=0142188094d7574b verts=24736 calls=1508
+STEP 16 w=0 volume clipped     hash=de0df8c643379f7f verts=24998 calls=1572
+STEP 17 ushort indices         hash=e0a3f1a4bc3c1f63 verts=25578 calls=1630
+STEP 18 lighting eye coords    hash=793f1e29ed36baa3 verts=26130 calls=1680
+STEP 19 mapped write between   hash=ac2a2656d51f2698 verts=26952 calls=1761
+STEP 20 a b a                  hash=f1b8e7a290fc6faa verts=27800 calls=1821
+STEP 21 two clip planes        hash=f0796cff4afc23ca verts=28034 calls=1859
+STEP 22 clipper-changed code   hash=4011038903466b92 verts=28046 calls=1863
+EXPECT keyed=48 reused=18 transformed=30 client=2 other=0 dropped=0

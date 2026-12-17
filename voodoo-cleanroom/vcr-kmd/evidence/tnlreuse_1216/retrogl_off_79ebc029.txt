@@ -1,0 +1,1 @@
+tnl reuse: RETROGL_TNL_REUSE=0 - every draw transforms its vertices (0.1.93's path) (tnl/t_reuse.h)

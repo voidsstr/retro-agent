@@ -19,6 +19,8 @@ extension advertisement, the order of the call sites, and the two Mesa-core
 facts the design rests on. Skips loudly when no fork clone carries fxdoom3.h.
 """
 import re
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -34,6 +36,36 @@ PIN = NATIVE / "fxdoom3_pin.h"
 PARSERS = {"RETROGL_EMULATE": "fxem_mode", "RETROGL_DOT3": "fxd3_mode",
            "RETROGL_CUBEMAP": "fxcm_mode", "RETROGL_STENCIL2S": "fxdm_onoff",
            "RETROGL_ZBIAS": "fxdm_onoff", "RETROGL_TNL_COMPACT": "fxdm_onoff"}
+# [0.1.94] switches read in fxDoom3ReadSwitches whose parser lives in another
+# header: variable -> (that header, relative to the glide dir; the parser; the
+# word matcher it calls). A clone that predates a switch has no such header
+# (ICD 0.1.93 = fork master 26d6ee5 has fxdoom3.h but no tnl/t_reuse.h): its
+# checks apply only to a clone that carries the switch (_other_parsers) - a
+# missing header is a clone of an earlier release, not a regression. Whether a
+# GIT clone carries it is read from its history (icd_fork_history.py), so a
+# clone at or after the switch's commit that LOST the header still runs - and
+# fails - its checks; a plain copy of a few files (the trees built below) is
+# judged by the header alone.
+OTHER_PARSERS = {"RETROGL_TNL_REUSE": ("../../tnl/t_reuse.h", "tnlr_mode", "tnlr_word")}
+OTHER_CHANGES = {"RETROGL_TNL_REUSE": "REUSE"}       # icd_fork_history change per switch
+
+
+def _other_parsers(d):
+    """OTHER_PARSERS restricted to the switches this clone carries (d = its glide
+    dir): its parser header is there, or the clone's history is at or after the
+    switch's commit (RETROGL_TNL_REUSE: fork 08ba675, branch retro3dfx-094-reuse
+    only - an experiment that measured no gain)."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import icd_fork_history as ifh
+
+    def carries(var, ent):
+        return (d / ent[0]).is_file() or bool(
+            ifh.at_or_after(d, getattr(ifh, OTHER_CHANGES[var])))
+    return {var: ent for var, ent in OTHER_PARSERS.items() if carries(var, ent)}
+# [0.1.94] switches read in fxDoom3ReadSwitches but parsed in their own header:
+# variable -> (header, parser); checked when the clone carries that header
+# (tests/python/test_icd_d3palspeed_source.py has the rest of RETROGL_DOT3PAL)
+OWN_HEADER_PARSERS = {"RETROGL_DOT3PAL": ("fxd3pal.h", "fxd3p_mode")}
 
 
 def _glide_dir():
@@ -46,6 +78,17 @@ def _glide_dir():
 
 def _read(name):
     return (_glide_dir() / name).read_text(errors="replace")
+
+
+def _parsers():
+    """variable -> (header, parser): PARSERS from fxdoom3.h, plus each
+    OWN_HEADER_PARSERS switch whose header this clone carries."""
+    d = _glide_dir()
+    out = {var: ("fxdoom3.h", fn) for var, fn in PARSERS.items()}
+    for var, (hdr, fn) in OWN_HEADER_PARSERS.items():
+        if (d / hdr).is_file():
+            out[var] = (hdr, fn)
+    return out
 
 
 def _func_body(src, name):
@@ -93,7 +136,7 @@ def test_the_pin_is_the_fork_header_byte_for_byte():
 def test_every_switch_is_read_by_getenv_once_with_the_others():
     setup = _read("fxsetup.c")
     body = _func_body(setup, "fxDoom3ReadSwitches")
-    for var in list(PARSERS) + ["RETROGL_AA_LOD_BIAS"]:
+    for var in list(_parsers()) + ["RETROGL_AA_LOD_BIAS"] + list(_other_parsers(_glide_dir())):
         assert re.search(r'\bgetenv\s*\(\s*"%s"\s*\)' % var, body), var
     # read once, inside the first board open, before the extension list
     reset = _func_body(setup, "fxSetupShadowReset")
@@ -105,8 +148,10 @@ def test_every_switch_is_read_by_getenv_once_with_the_others():
 def test_every_capability_marker_is_a_value_its_parser_knows():
     caps = _read("fxcaps.h")
     d3 = _read("fxdoom3.h")
+    parsers = _parsers()
     markers = [s for s in _strings(caps) if s.startswith("RETROGL_")]
     assert "RETROGL_CAPS 1" in markers
+    others = _other_parsers(_glide_dir())
     seen = {}
     for m in markers:
         if m == "RETROGL_CAPS 1":
@@ -122,16 +167,23 @@ def test_every_capability_marker_is_a_value_its_parser_knows():
             if val not in ("auto", "0", "*"):
                 assert -2.0 <= float(val) <= 0.0, m
             continue
-        if var not in PARSERS:
+        if var in others:
+            hdr, fn, word = others[var]
+            body = _func_body((_glide_dir() / hdr).read_text(errors="replace"), fn)
+            words = set(re.findall(r'%s\(e, "([^"]*)"\)' % word, body))
+            assert val in words, f"{m}: '{val}' is not a word {fn} reads"
             continue
-        body = _func_body(d3, PARSERS[var])
-        if PARSERS[var] == "fxdm_onoff":
+        if var not in parsers:
+            continue
+        hdr, fn = parsers[var]
+        body = _func_body(_read(hdr), fn)
+        if fn == "fxdm_onoff":
             words = set(re.findall(r'fxdm_word\(e, "([^"]*)"\)',
                                    _func_body(d3, "fxdm_on_word") + _func_body(d3, "fxdm_off_word")))
         else:
             words = set(re.findall(r'fxdm_word\(e, "([^"]*)"\)', body))
-        assert val in words, f"{m}: '{val}' is not a word {PARSERS[var]} reads"
-    for var in list(PARSERS) + ["RETROGL_AA_LOD_BIAS"]:
+        assert val in words, f"{m}: '{val}' is not a word {fn} reads"
+    for var in list(parsers) + ["RETROGL_AA_LOD_BIAS"] + list(others):
         kinds = seen.get(var, set())
         assert any(k == "RETROGL_DEFAULT" for k, _ in kinds), f"{var}: no default marker"
         assert sum(1 for k, _ in kinds if k == "RETROGL_CAP") >= 2, f"{var}: fewer than 2 choices"
@@ -150,7 +202,13 @@ def test_the_marker_prefixes_appear_in_no_other_literal():
 def test_the_caps_table_is_logged_at_context_creation():
     api = _read("fxapi.c")
     assert '#include "fxcaps.h"' in api
-    assert re.search(r"rgl_caps\[ci\]", api), "fxapi.c no longer walks rgl_caps"
+    # [0.1.94] the whole table on ONE line through fxrlog.h rgl_log_list (no buffer):
+    # 0.1.93 joined it into char caps[1024] and left the loop with `break` at the
+    # first marker that did not fit - 7 of 38 never reached C:\retrogl.log, unsaid
+    body = _func_body(api, "fxMesaCreateContext")
+    assert re.search(r'rgl_log_list\(\s*"caps: "\s*,\s*rgl_caps\s*\)', body), \
+        "fxapi.c must log the caps table through rgl_log_list"
+    assert not re.search(r"char\s+caps\s*\[", api), "a fixed caps buffer is back in fxapi.c"
 
 
 def test_the_extensions_are_advertised_only_inside_the_emulation_scope():
@@ -169,11 +227,14 @@ def test_the_extensions_are_advertised_only_inside_the_emulation_scope():
 
 
 def test_a_dropped_draw_never_reaches_tnl():
+    """The skip comes before T&L in every release. Where it sits relative to the
+    unit setup changed in 0.1.94 (before fxSetupFXUnits, the state left pending:
+    test_icd_audit_reuse_source.py pins that order); 0.1.93 consumed the state
+    first. This check holds for both, so it runs against either clone."""
     tris = _read("fxtris.c")
     run = _func_body(tris, "fxRunPipeline")
     skip = run.index("FXD3S_SKIP")
     assert skip < run.index("_tnl_run_pipeline"), "the skip must come before T&L"
-    assert run.index("fxMesa->new_gl_state = 0") < skip, "state must be consumed first"
 
 
 def test_cube_and_dot3_units_no_longer_fall_back_unconditionally():
@@ -311,3 +372,307 @@ def test_a_cube_face_is_stored_as_four_bytes_a_texel_whatever_its_base():
     assert "fxcm_kinds[fxcm_kind_val[i]]++" in kind, "every classification is counted"
     assert "fxcm_kinds[1], fxcm_kinds[2], fxcm_kinds[0]" in _read("fxapi.c"), \
         "the doom3 totals line reports the cube kinds (the r8 shortcut is visible in the log)"
+
+
+# ===========================================================================
+# [0.1.94] the 0.1.93 audit's "auditfix" group (fork retro3dfx-093-fixes2).
+# The decisions are in fxdoom3.h (tests/native/test_icd_doom3.c); the two-sided
+# walk and the per-primitive bias RUN in test_icd_auditfix_walk_real.py, the
+# stencil pop in test_icd_stencil_popattrib_real.py. These tie the call sites.
+# ===========================================================================
+
+def _rgl_log_list_body():
+    return _func_body(_read("fxrlog.h"), "rgl_log_list")
+
+
+def _code(src):
+    """src without its comments (a comment may quote the old code)"""
+    return re.sub(r"//[^\n]*", "", re.sub(r"/\*.*?\*/", "", src, flags=re.S))
+
+
+def _ctx_func(src, name):
+    """a function taking a GLcontext - fxtris.c's one-line definitions, never the
+    RASTERIZE macro's call"""
+    m = re.search(r"\bvoid\s+%s\s*\(\s*GLcontext[^;{)]*\)\s*\{" % re.escape(name), src)
+    assert m, f"{name} not found"
+    i, depth = m.end(), 1
+    while depth:
+        depth += {"{": 1, "}": -1}.get(src[i], 0)
+        i += 1
+    return src[m.start():i]
+
+
+def test_the_caps_logger_has_no_buffer_to_cut():
+    """fxrlog.h rgl_log_list writes every item of the NULL-ended list, with no
+    fixed-size array and no early exit: nothing can be cut, however long the
+    table grows (0.1.93's 1 KB buffer dropped 7 of 38 markers)."""
+    body = _rgl_log_list_body()
+    assert not re.search(r"char\s+\w+\s*\[\s*\d+\s*\]", body), "rgl_log_list must not use a fixed buffer"
+    assert "break" not in body and "return" not in body.split("fopen", 1)[1].split("if (!f)", 1)[1][20:]
+    assert re.search(r"for\s*\(\s*i\s*=\s*0\s*;\s*items\[i\]\s*;\s*i\+\+\s*\)", body)
+    assert "fputs(items[i], f)" in body and "fputc('\\n', f)" in body
+
+
+def test_the_whole_caps_table_reaches_the_log_on_one_line(tmp_path):
+    """rgl_log_list RUN natively over the true fxcaps.h table: one line, every
+    marker; and 0.1.93's loop over the same table shown to drop markers."""
+    import shutil
+    import subprocess
+    cc = shutil.which("gcc") or shutil.which("cc") or shutil.which("clang")
+    if not cc:
+        pytest.skip("no host C compiler - the caps logger was NOT run")
+    d = _glide_dir()
+    log = tmp_path / "retrogl.log"
+    src = tmp_path / "caps.c"
+    src.write_text("#include <stdio.h>\n#define RGL_LOGFILE \"%s\"\n#include \"%s\"\n%s\n"
+                   "int main(void) { rgl_log_list(\"caps: \", rgl_caps); return 0; }\n"
+                   % (log, d / "fxcaps.h", "static void __attribute__((unused))\n" + _rgl_log_list_body()))
+    exe = tmp_path / "caps"
+    r = subprocess.run([cc, "-O0", "-w", str(src), "-o", str(exe)], capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    assert subprocess.run([str(exe)]).returncode == 0
+    markers = [m for m in _strings(_read("fxcaps.h")) if m.startswith("RETROGL_")]
+    lines = log.read_text().splitlines()
+    assert lines == ["caps: " + " ".join(markers)], lines
+    assert lines[0].endswith(markers[-1])
+    # 0.1.93's loop (char caps[1024], `if (used + n + 2 >= sizeof(caps)) break;`)
+    used, kept = 0, []
+    for m in markers:
+        if used + len(m) + 2 >= 1024:
+            break
+        used += (1 if used else 0) + len(m)
+        kept.append(m)
+    assert len(kept) < len(markers), "the old 1 KB loop would keep the whole table - no defect to see"
+
+
+def test_the_aa_lod_bias_line_reports_the_decision_fxForcedLodBias_takes():
+    """FX_LOD_BIAS=0 (the panel's 'Neutral - 0') is the same as unset: it does
+    not win over RETROGL_AA_LOD_BIAS (fxsetup.c fxForcedLodBias returns the AA
+    bias under AA). 0.1.93's line said 'FX_LOD_BIAS is set and wins' whenever
+    the variable existed. The behaviour is kept; the line now follows it."""
+    body = _code(_func_body(_read("fxapi.c"), "fxMesaCreateContext"))
+    i = body.index('"aa lod bias: ')
+    block = body[body.rindex("{", 0, i):body.index(";", body.index("does not win", i)) + 1]
+    assert "fxForcedLodBias(NULL)" in block, "the 'wins' branch must be decided by fxForcedLodBias(NULL)"
+    assert '"FX_LOD_BIAS is set and wins"' not in body, "0.1.93's literal"
+    assert '"a non-zero FX_LOD_BIAS is set and wins"' in block
+    assert not re.search(r'getenv\("FX_LOD_BIAS"\)\s*\?\s*"', body), \
+        "the variable's existence must not decide the 'wins' branch"
+    reader = _func_body(_read("fxsetup.c"), "fxForcedLodBias")
+    assert re.search(r"if \(lodbias != 0\.0f\)\s*return lodbias;", reader), \
+        "the precedence the line reports: a NON-ZERO FX_LOD_BIAS wins"
+
+
+def test_the_zbias_takes_triangles_only_and_never_a_scaled_bias():
+    """RETROGL_ZBIAS (0.1.94): the level reaches triangles only (fxSetupZBias at
+    every raster primitive change); stippled/smooth polygons keep the template;
+    a 16-bit context Glide promoted to 32 bpp (bias x256) keeps the template -
+    read back from Glide after the open (GR_BITS_DEPTH), counted."""
+    tris = _read("fxtris.c")
+    choose = _func_body(tris, "fxDDChooseRenderState")
+    zb = choose[choose.index("fxzb_applies("):choose.index("fxSetupZBias(ctx);") + 18]
+    assert "(flags & TRI_FALLBACK) != 0" in zb, "stipple/smooth must reach fxzb_applies (soft_tris)"
+    assert re.search(r"if \(fxMesa->zbiasExact\)\s*\{\s*zb = GL_TRUE;", zb)
+    assert "fxzb_inexact++" in zb
+    assert re.search(r"fxMesa->zbiasOn = zb;\s*fxMesa->zbiasWant = zb \? \(FxI32\) zlevel : 0;\s*"
+                     r"fxSetupZBias\(ctx\);", zb)
+    raster = _ctx_func(tris, "fxRasterPrimitive")
+    assert raster.index("fxSetupCull(ctx)") < raster.index("fxSetupZBias(ctx)")
+    assert re.search(r"if \(fxMesa->s2pass == 1 \|\| fxMesa->s2pass == 3\)\s*fxs2ProgramForPrim\(ctx\);",
+                     raster)
+    setz = _func_body(_read("fxsetup.c"), "fxSetupZBias")
+    assert re.search(r"fxzb_level_for\(fxMesa->zbiasOn,\s*fxMesa->raster_primitive == GL_TRIANGLES",
+                     setz)
+    api = _func_body(_read("fxapi.c"), "fxMesaCreateContext")
+    m = re.search(r"FxI32 gbits = FX_grGetInteger\(GR_BITS_DEPTH\);\s*"
+                  r"fxMesa->zbiasExact = \(GLboolean\) fxzb_exact\(\(int\) depthSize, \(int\) gbits\);", api)
+    assert m, "zbiasExact must come from Glide's own depth after the open"
+    assert api.index("glideContext=%lu windowed=%d (0 == open FAILED)") < m.start(), \
+        "decided after the board open"
+    assert m.start() < api.index("fxDDInitFxMesaContext(fxMesa)")
+    init = _func_body(_read("fxdd.c"), "fxDDInitFxMesaContext")
+    assert "zbiasExact" not in init.replace("(zbiasExact: fxapi.c", ""), \
+        "fxDDInitFxMesaContext must not reset what fxapi.c decided"
+    assert "fxMesa->zbiasOn = GL_FALSE" in init and "fxMesa->zbiasWant = 0" in init
+
+
+def test_the_dot3_classifier_drops_what_it_does_not_reproduce():
+    """[0.1.94] fxd3_classify asks fxdoom3.h fxd3_state_served (unit 0's env,
+    lighting, R/G/B writes) before BOTH ways of drawing a DOOM 3-shaped DOT3
+    draw; a refused one is dropped with its own reason (FXD3_WHY_D3_UNSERVED:
+    the track used 4, which the cube track's FXD3_WHY_CF_NOTREADY also took -
+    the 0.1.94 integration gave it its own code) and counted. The primary colour
+    is per draw: counted at the render start before the vertex mode replaces
+    the colour array."""
+    cl = _func_body(_read("fxdd.c"), "fxd3_classify")
+    gate = cl.index("fxd3_state_served(")
+    assert gate < cl.index("return FXD3S_DOT3;") and gate < cl.index("return FXD3S_DOT3V;")
+    call = cl[gate:cl.index(";", cl.index("*why = FXD3_WHY_D3_UNSERVED", gate))]
+    for need in ("u0->EnvMode", "ctx->Color.ColorMask[RCOMP]", "ctx->Color.ColorMask[GCOMP]",
+                 "ctx->Color.ColorMask[BCOMP]", "ctx->Light.Enabled", "fxd3_mode_cur"):
+        assert need in call, need
+    assert cl.index("FXD3_SKIP") < gate, "RETROGL_DOT3=skip still decides first"
+    drv = _read("fxdrv.h")
+    mask = drv[drv.index("#define _FX_NEW_IS_IN_HARDWARE"):drv.index("#define _FX_NEW_RENDERSTATE")]
+    for flag in ("_NEW_TEXTURE", "_NEW_COLOR", "_NEW_LIGHT"):
+        assert flag in mask, f"the gate's inputs must re-run it: {flag}"
+    run = _func_body(_read("fxtris.c"), "fxRunPipeline")
+    assert re.search(r"else if \(fxMesa->d3why == FXD3_WHY_D3_UNSERVED\)\s*fxd3_unserved\+\+;", run)
+    pal = _func_body(_read("fxsetup.c"), "fxd3PaletteForDraw")
+    assert pal.index("fxd3_primary_white(VB->ColorPtr[0], VB->Count)") < pal.index("VB->ColorPtr[0] = &fxd3_col")
+    totals = _func_body(_read("fxapi.c"), "fxMesaDestroyContext")
+    assert "fxd3_vonly,\n              fxd3_unserved, fxd3_tinted," in totals
+
+
+def test_subtract_and_add_signed_take_both_operands_from_one_decision():
+    """[0.1.94] fxsetup.h's GL_SUBTRACT / GL_ADD_SIGNED cases (RGB and alpha)
+    take both operand modes and the output inversion from fxdoom3.h
+    fxcb_sub_addsigned (0.1.93 forced Arg1's mode whatever its operand); the
+    state with no setting goes to software in fx_check_IsInHardware."""
+    sh = _read("fxsetup.h")
+    assert "? GR_FUNC_MODE_NEGATIVE_X : GR_FUNC_MODE_X_MINUS_HALF" not in sh, "0.1.93's forced Arg1 mode"
+    for comb, mode, ops, shift in (("colorComb", "ModeRGB", "OperandRGB", "ScaleShiftRGB"),
+                                   ("alphaComb", "ModeA", "OperandA", "ScaleShiftA")):
+        pat = (r"fxcb_sub_addsigned\(texUnit->Combine\.%s == GL_SUBTRACT_ARB,\s*"
+               r"TEXENV_OPERAND_INVERTED\(texUnit->Combine\.%s\[0\]\),\s*"
+               r"TEXENV_OPERAND_INVERTED\(texUnit->Combine\.%s\[1\]\),\s*"
+               r"texUnit->Combine\.%s, &ma, &mb, &inv\);" % (mode, ops, ops, shift))
+        m = re.search(pat, sh)
+        assert m, f"{comb}: the decision call"
+        case = sh[m.end():sh.index("break;", m.end())]
+        for need in ("%s.ModeA = fxcb_grmode(ma);" % comb, "%s.ModeB = fxcb_grmode(mb);" % comb,
+                     "%s.Invert = inv ? FXTRUE : FXFALSE;" % comb):
+            assert need in case, need
+    grmode = _func_body(sh, "fxcb_grmode")
+    for a, b in (("FXCB_ONE_MINUS", "GR_FUNC_MODE_ONE_MINUS_X"), ("FXCB_NEG", "GR_FUNC_MODE_NEGATIVE_X"),
+                 ("FXCB_MINUS_HALF", "GR_FUNC_MODE_X_MINUS_HALF")):
+        assert re.search(r"case %s:\s*return %s;" % (a, b), grmode), a
+    assert re.search(r"default:\s*return GR_FUNC_MODE_X;", grmode)
+    top = _func_body(sh, "fxSetupTextureEnvNapalm_NoLock")
+    assert top.index("colorComb.Invert  = FXFALSE;") < top.index("switch (texUnit->EnvMode)"), \
+        "the inversion is reset for every setup, so it cannot carry over"
+    chk = _func_body(_read("fxdd.c"), "fx_check_IsInHardware")
+    m = re.search(r"if \(fxMesa->HaveCmbExt\s*&& \(!fxcb_unit_served\(&ctx->Texture\.Unit\[0\]\)\s*"
+                  r"\|\| \(fxMesa->haveTwoTMUs && !fxcb_unit_served\(&ctx->Texture\.Unit\[1\]\)\)\)\)\s*\{\s*"
+                  r"fxcb_soft\+\+;\s*return FX_FALLBACK_TEXTURE_ENV;", chk)
+    assert m, "the unserved combine goes to software, counted"
+    served = _func_body(_read("fxdd.c"), "fxcb_unit_served")
+    for need in ("c->ModeRGB == GL_SUBTRACT_ARB", "c->ModeA == GL_SUBTRACT_ARB", "c->ScaleShiftRGB",
+                 "c->ScaleShiftA", "FXCB_INVERTED(c->OperandRGB[1])", "FXCB_INVERTED(c->OperandA[1])"):
+        assert need in served, need
+
+
+def test_the_two_sided_split_programs_the_face_per_raster_primitive():
+    """[0.1.94] fxs2Begin decides s2pass first and then programs the state of
+    the raster primitive in force (fxs2ProgramForPrim) - never the back state
+    for the whole walk, as 0.1.93 did; a point or a line writes nothing in
+    walk 1 (write mask 0) and takes the front state in the only walk."""
+    setup = _read("fxsetup.c")
+    begin = _func_body(setup, "fxs2Begin")
+    assert "fxs2ProgramFace(ctx, 1)" not in begin, "0.1.93's back state for the whole walk"
+    # [0.1.94 review] ... and only when the draw's first primitive is the class
+    # in force: otherwise its notify programs (and counts) it, and programming
+    # the previous draw's class here counted a point/line run that never was
+    first = r"if \(fxs2_first_class\(ctx\) == \(GLint\) fxMesa->raster_primitive\)\s*"
+    assert re.search(r"fxMesa->s2pass = 3;\s*" + first + r"fxs2ProgramForPrim\(ctx\);\s*return;", begin)
+    assert re.search(r"fxMesa->s2pass = 1;\s*" + first + r"fxs2ProgramForPrim\(ctx\);\s*\}\s*$", begin)
+    assert len(re.findall(r"fxs2ProgramForPrim\(ctx\);", begin)) == 2, \
+        "every fxs2ProgramForPrim of the render start is behind the first-class test"
+    fc = _func_body(setup, "fxs2_first_class")
+    assert "VB->Primitive[i].count" in fc and "PRIM_MODE_MASK" in fc and "return -1;" in fc, \
+        "the first NON-EMPTY primitive's class, -1 (never GL_NONE = GL_POINTS) for none"
+    prim = _func_body(setup, "fxs2ProgramForPrim")
+    assert "fxs2_prim_face(fxMesa->s2pass, fxMesa->raster_primitive == GL_TRIANGLES)" in prim
+    assert re.search(r"if \(pf == FXS2_PF_NONE\)\s*\{\s*fxMesa->Glide\.grStencilMaskExt\(0\);", prim)
+    assert "fxs2ProgramFace(ctx, pf == FXS2_PF_BACK ? 1 : 0)" in prim
+    two = _func_body(setup, "fxMultipass_TwoSide")
+    assert re.search(r"if \(fxMesa->s2pass == 1 && pass == 1\)\s*\{\s*fxs2ProgramFace\(ctx, 0\);", two), \
+        "walk 2 programs the front state (its write mask too) for every primitive class"
+    totals = _func_body(_read("fxapi.c"), "fxMesaDestroyContext")
+    assert "fxs2_draws, fxs2_prims, fxs2_soft, fxzb_states, fxzb_inexact" in totals
+
+
+def test_the_stencil_hooks_raise_every_change_once_two_sided_stencil_is_on():
+    """[0.1.94] fxDDStencilFunc / Mask / Op compared with the LAST call, which
+    with GL_EXT_stencil_two_side may have been for the other face; with the
+    extension every call raises FX_NEW_STENCIL (Mesa calls a hook only on a
+    change). Without it: the old test, call for call."""
+    setup = _read("fxsetup.c")
+    for hook in ("fxDDStencilFunc", "fxDDStencilMask", "fxDDStencilOp"):
+        body = _func_body(setup, hook)
+        cond = body[body.index("if"):body.index("{", body.index("if"))]
+        assert "ctx->Extensions.EXT_stencil_two_side" in cond, hook
+        assert "fxMesa->new_state |= FX_NEW_STENCIL" in body, hook
+    pop = _live((_glide_dir().parents[1] / "main" / "attrib.c").read_text(errors="replace"))
+    assert "XXX stencil two side" not in pop
+    assert re.search(r"if \(ctx->Extensions\.EXT_stencil_two_side\) \{\s*/\*", pop)
+# ---------------------------------------------------------------------------
+# [0.1.94] The checks above run against WHICHEVER clone is found first - this
+# checkout's, or the main tree's shared one, which may still be at ICD 0.1.93
+# (fork master 26d6ee5, r10) when a later release's tests land on master first.
+# Run the two checks that know 0.1.94's switches against real trees, built
+# from the fork's history: 0.1.93 must pass (a switch its clone predates is
+# not its failure), and a 0.1.94 tree that LOST the switch's getenv must still
+# fail (the gate on the header must not hide a real regression).
+# ---------------------------------------------------------------------------
+REL_093 = "26d6ee5"          # fork master = ICD 0.1.93 r10: fxdoom3.h, no tnl/t_reuse.h
+CHECKED_FILES = ("src/mesa/drivers/glide/fxsetup.c", "src/mesa/drivers/glide/fxdd.c",
+                 "src/mesa/drivers/glide/fxcaps.h", "src/mesa/drivers/glide/fxdoom3.h",
+                 "src/mesa/drivers/glide/fxd3pal.h",      # [0.1.94 integration] RETROGL_DOT3PAL's parser
+                 "src/mesa/tnl/t_reuse.h")
+
+
+def _tree_at(dest, rev):
+    """CHECKED_FILES at fork revision rev (None = the clone's working tree)
+    under dest; returns dest's glide dir. A file the revision lacks is left
+    out. Skips loudly when the clone's git history does not hold rev."""
+    d = _glide_dir()
+    mesa_root = d.parents[3]          # .../retro3dfx-gl
+    for rel in CHECKED_FILES:
+        out = dest / rel
+        out.parent.mkdir(parents=True, exist_ok=True)
+        if rev is None:
+            src = mesa_root / rel
+            if src.is_file():
+                out.write_bytes(src.read_bytes())
+            continue
+        r = subprocess.run(["git", "-C", str(mesa_root), "show", f"{rev}:{rel}"],
+                           capture_output=True)
+        if r.returncode == 0:
+            out.write_bytes(r.stdout)
+        elif b"does not exist" not in r.stderr and b"exists on disk, but not in" not in r.stderr:
+            pytest.skip(f"the clone's git history has no {rev} ({r.stderr.decode()[:80]!r}) - "
+                        "the 0.1.93-clone check did NOT run")
+    return dest / "src/mesa/drivers/glide"
+
+
+def _run_the_switch_checks(monkeypatch, glide):
+    monkeypatch.setattr(sys.modules[__name__], "_glide_dir", lambda: glide)
+    test_every_switch_is_read_by_getenv_once_with_the_others()
+    test_every_capability_marker_is_a_value_its_parser_knows()
+
+
+def test_a_093_clone_passes_the_checks_that_know_later_switches(tmp_path, monkeypatch):
+    glide = _tree_at(tmp_path / "rel093", REL_093)
+    assert (glide / "fxdoom3.h").is_file(), "0.1.93 carries fxdoom3.h"
+    assert not (glide / "../../tnl/t_reuse.h").is_file(), "0.1.93 predates tnl/t_reuse.h"
+    assert _other_parsers(glide) == {}, "no 0.1.94 switch applies to a 0.1.93 clone"
+    _run_the_switch_checks(monkeypatch, glide)
+
+
+def test_a_clone_that_lost_a_later_switch_still_fails(tmp_path, monkeypatch):
+    if "RETROGL_TNL_REUSE" not in _other_parsers(_glide_dir()):
+        pytest.skip("this checkout's clone does not carry RETROGL_TNL_REUSE by its history "
+                    "or files (ICD 0.1.93, or a 0.1.94 built from retro3dfx-094-compactfix) - "
+                    "the lost-switch check did NOT run")
+    glide = _tree_at(tmp_path / "head", None)
+    assert (glide / "../../tnl/t_reuse.h").is_file(), \
+        "the clone's history carries RETROGL_TNL_REUSE (fork 08ba675) but tnl/t_reuse.h is gone"
+    assert set(_other_parsers(glide)) == {"RETROGL_TNL_REUSE"}
+    _run_the_switch_checks(monkeypatch, glide)          # the clone as it is: passes
+    setup = glide / "fxsetup.c"
+    src = setup.read_text(errors="replace")
+    assert 'getenv("RETROGL_TNL_REUSE")' in src
+    setup.write_text(src.replace('getenv("RETROGL_TNL_REUSE")', 'getenv("RETROGL_TNL_RE_USE")'))
+    with pytest.raises(AssertionError, match="RETROGL_TNL_REUSE"):
+        _run_the_switch_checks(monkeypatch, glide)

@@ -1,0 +1,91 @@
+glide3pal_gen: 67 glide3x entry points (recording)
+vfast rc=0
+vfastx rc=0
+vref rc=0
+vnodl rc=0
+dfast rc=0
+dref rc=0
+rv rc=0
+rd rc=0
+d3pal_wine: ICD md5 679f8c11698314beb68d59cc5643b8fb
+  vfast  ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.94] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_DOT3PAL=(unset) RETROGL_DOT3=(unset)
+  vfast  DONE 14 steps
+  vfastx ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.94] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_DOT3PAL=fast RETROGL_DOT3=(unset)
+  vfastx DONE 14 steps
+  vref   ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.94] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_DOT3PAL=0 RETROGL_DOT3=(unset)
+  vref   DONE 14 steps
+  vnodl  ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.94] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_DOT3PAL=nodl RETROGL_DOT3=(unset)
+  vnodl  DONE 14 steps
+  dfast  ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.94] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_DOT3PAL=(unset) RETROGL_DOT3=draw
+  dfast  DONE 14 steps
+  dref   ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.94] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_DOT3PAL=0 RETROGL_DOT3=draw
+  dref   DONE 14 steps
+  rv     ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.93] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_DOT3PAL=(unset) RETROGL_DOT3=(unset)
+  rv     DONE 14 steps
+  rd     ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.93] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_DOT3PAL=(unset) RETROGL_DOT3=draw
+  rd     DONE 14 steps
+reference ICD md5 def82204339fee3dfdb57d4a4a40c526
+   step                             vfast                    vref                     vnodl                    rv                      
+   01   setup                       14650f/14650f dl=1       14650f/14650f dl=1       14650f/14650f dl=1       14650f/14650f dl=1      
+   02   coherent L1                 76dc7d/3ab22c dl=2       76dc7d/3ab22c dl=2       76dc7d/d8c980 dl=1       76dc7d/3ab22c dl=2      
+   03   coherent L1 again           76dc7d/3ab22c dl=0       76dc7d/3ab22c dl=0       76dc7d/d8c980 dl=0       76dc7d/3ab22c dl=0      
+   04   coherent L2 L3 L1           15a891/5ccd4d dl=3       15a891/5ccd4d dl=3       15a891/295ec0 dl=0       15a891/5ccd4d dl=3      
+   05   incoherent x5 (flat)        c52a2e/e8e9ff dl=1       c52a2e/e8e9ff dl=5       c52a2e/e96e1b dl=0       c52a2e/e8e9ff dl=5      
+   06   coherent flat coherent      5719be/00014b dl=3       5719be/00014b dl=3       5719be/295ec0 dl=0       5719be/00014b dl=3      
+   07   plain paletted between      e7f784/59654c dl=2       e7f784/59654c dl=2       e7f784/59654c dl=2       e7f784/59654c dl=2      
+   08   ambient cube x2             deb884/3256fc dl=1       deb884/3256fc dl=1       deb884/58e894 dl=0       deb884/3256fc dl=1      
+   09   unrecognised cube           91d524/1c1176 dl=2       91d524/1c1176 dl=2       91d524/58e894 dl=0       91d524/1c1176 dl=2      
+   10   2-component light           27551b/81d081 dl=1       27551b/81d081 dl=1       27551b/c122be dl=0       27551b/81d081 dl=1      
+   11   texture deleted between     1ae4b6/b09095 dl=1       1ae4b6/b09095 dl=2       1ae4b6/58e894 dl=0       1ae4b6/b09095 dl=1      
+   12   !constant light (stride 0)  6d204f/2f2964 dl=1       6d204f/2f2964 dl=1       6d204f/c122be dl=0       e3af80/917e28 dl=0      
+   13   own palette                 76dc7d/7f7034 dl=1       76dc7d/7f7034 dl=2       76dc7d/025d97 dl=0       76dc7d/7f7034 dl=2      
+   14   !own palette rewritten      76dc7d/ff8caf dl=1       76dc7d/ff8caf dl=1       76dc7d/025d97 dl=0       76dc7d/7f7034 dl=0      
+   step                             dfast                    dref                     rd                      
+   01   setup                       14650f/14650f dl=1       14650f/14650f dl=1       14650f/14650f dl=1      
+   02   coherent L1                 e3af80/94b6e7 dl=2       e3af80/94b6e7 dl=2       e3af80/94b6e7 dl=2      
+   03   coherent L1 again           e3af80/94b6e7 dl=0       e3af80/94b6e7 dl=0       e3af80/94b6e7 dl=0      
+   04   coherent L2 L3 L1           bcf8ab/a3632b dl=3       bcf8ab/a3632b dl=3       bcf8ab/a3632b dl=3      
+   05   incoherent x5 (flat)        8e62bc/0b6442 dl=5       8e62bc/0b6442 dl=5       8e62bc/0b6442 dl=5      
+   06   coherent flat coherent      bcf8ab/c8a627 dl=3       bcf8ab/c8a627 dl=3       bcf8ab/c8a627 dl=3      
+   07   plain paletted between      8a72eb/9e94cf dl=2       8a72eb/9e94cf dl=2       8a72eb/9e94cf dl=2      
+   08   ambient cube x2             8a72eb/bb6eee dl=1       8a72eb/bb6eee dl=1       8a72eb/bb6eee dl=1      
+   09   unrecognised cube           8a72eb/9f15bd dl=2       8a72eb/9f15bd dl=2       8a72eb/9f15bd dl=2      
+   10   2-component light           e3af80/9a25c6 dl=1       e3af80/9a25c6 dl=1       e3af80/9a25c6 dl=1      
+   11   texture deleted between     8a72eb/0bab1e dl=1       8a72eb/0bab1e dl=2       8a72eb/0bab1e dl=1      
+   12   !constant light (stride 0)  e3af80/3d58d0 dl=1       e3af80/3d58d0 dl=1       e3af80/c33c12 dl=0      
+   13   own palette                 e3af80/bc9bc7 dl=1       e3af80/bc9bc7 dl=2       e3af80/bc9bc7 dl=2      
+   14   !own palette rewritten      e3af80/aa0283 dl=1       e3af80/aa0283 dl=1       e3af80/bc9bc7 dl=0      
+-- vertex mode: fast (unset), fast (named), 0: vfast vs vfastx, vref
+   (14 steps compared)
+-- draw mode: fast, 0: dfast vs dref
+   (14 steps compared)
+-- vertex mode: this build's =0 vs the r10 release: vref vs rv
+diff !constant light (stride 0)  vref 6d204fa3/2f2964e1 vs rv e3af8003/917e2846 (expected: the 0.1.93 defect)
+diff !own palette rewritten      vref 76dc7dba/ff8caf55 vs rv 76dc7dba/7f7034e6 (expected: the 0.1.93 defect)
+   (14 steps compared)
+-- draw mode: this build's =0 vs the r10 release: dref vs rd
+diff !constant light (stride 0)  dref e3af8003/3d58d018 vs rd e3af8003/c33c1299 (expected: the 0.1.93 defect)
+diff !own palette rewritten      dref e3af8003/aa028350 vs rd e3af8003/bc9bc70f (expected: the 0.1.93 defect)
+   (14 steps compared)
+vertex mode: palette table downloads fast 20, =0 26
+draw mode: palette table downloads fast 24, =0 26
+'texture deleted between' downloads: fast 1, =0 2, r10 1
+  vfast  doom3: RETROGL_DOT3PAL=fast (fxd3pal.h) - each palette from cached decoded normals in integer arithmetic (bit-exact to 0.1.93's), a flat palette keyed without its light texel, and not sent when the table holds it at the card's 6-bit precision
+  vfast  doom3 totals: DOT3 draws 24 with 18 palette download(s), 0 kept the last palette (no usable light), 0 dropped by RETROGL_DOT3=skip, 0 dropped (normal map not paletted: set image_useNormalCompression 1), 0 drawn with the per-vertex term alone (an unpaletted normal map, vertex mode), 0 dropped (a unit
+  vfast  d3pal totals: RETROGL_DOT3PAL=fast - 9 palette request(s) the table already held by key (nothing built; 4 of them a flat palette, which 0.1.93 keyed by its light texel and sent again), 20 palette(s) built (4 source palette(s) decoded), 2 built but not sent (the table held it at 6666 precision), 18 s
+  vfastx doom3: RETROGL_DOT3PAL=fast (fxd3pal.h) - each palette from cached decoded normals in integer arithmetic (bit-exact to 0.1.93's), a flat palette keyed without its light texel, and not sent when the table holds it at the card's 6-bit precision
+  vfastx doom3 totals: DOT3 draws 24 with 18 palette download(s), 0 kept the last palette (no usable light), 0 dropped by RETROGL_DOT3=skip, 0 dropped (normal map not paletted: set image_useNormalCompression 1), 0 drawn with the per-vertex term alone (an unpaletted normal map, vertex mode), 0 dropped (a unit
+  vfastx d3pal totals: RETROGL_DOT3PAL=fast - 9 palette request(s) the table already held by key (nothing built; 4 of them a flat palette, which 0.1.93 keyed by its light texel and sent again), 20 palette(s) built (4 source palette(s) decoded), 2 built but not sent (the table held it at 6666 precision), 18 s
+  vref   doom3: RETROGL_DOT3PAL=0 (fxd3pal.h) - 0.1.93's palette builders, a download whenever the light texel (or the source table) changes
+  vref   doom3 totals: DOT3 draws 24 with 24 palette download(s), 0 kept the last palette (no usable light), 0 dropped by RETROGL_DOT3=skip, 0 dropped (normal map not paletted: set image_useNormalCompression 1), 0 drawn with the per-vertex term alone (an unpaletted normal map, vertex mode), 0 dropped (a unit
+  vref   d3pal totals: RETROGL_DOT3PAL=0 - 5 palette request(s) the table already held by key (nothing built; 0 of them a flat palette, which 0.1.93 keyed by its light texel and sent again), 24 palette(s) built (0 source palette(s) decoded), 0 built but not sent (the table held it at 6666 precision), 24 sent
+  vnodl  doom3: RETROGL_DOT3PAL=nodl (fxd3pal.h) - MEASUREMENT ONLY: built as fast, but sent only when no DOT3 palette is in the table - the bump shading is WRONG
+  vnodl  doom3 totals: DOT3 draws 24 with 2 palette download(s), 0 kept the last palette (no usable light), 0 dropped by RETROGL_DOT3=skip, 0 dropped (normal map not paletted: set image_useNormalCompression 1), 0 drawn with the per-vertex term alone (an unpaletted normal map, vertex mode), 0 dropped (a unit-
+  vnodl  d3pal totals: RETROGL_DOT3PAL=nodl - 9 palette request(s) the table already held by key (nothing built; 4 of them a flat palette, which 0.1.93 keyed by its light texel and sent again), 20 palette(s) built (4 source palette(s) decoded), 18 built but not sent (nodl: a DOT3 palette was in the table - t
+  dfast  doom3: RETROGL_DOT3PAL=fast (fxd3pal.h) - each palette from cached decoded normals in integer arithmetic (bit-exact to 0.1.93's), a flat palette keyed without its light texel, and not sent when the table holds it at the card's 6-bit precision
+  dfast  doom3 totals: DOT3 draws 24 with 22 palette download(s), 0 kept the last palette (no usable light), 0 dropped by RETROGL_DOT3=skip, 0 dropped (normal map not paletted: set image_useNormalCompression 1), 0 drawn with the per-vertex term alone (an unpaletted normal map, vertex mode), 0 dropped (a unit
+  dfast  d3pal totals: RETROGL_DOT3PAL=fast - 5 palette request(s) the table already held by key (nothing built; 0 of them a flat palette, which 0.1.93 keyed by its light texel and sent again), 24 palette(s) built (4 source palette(s) decoded), 2 built but not sent (the table held it at 6666 precision), 22 s
+  dref   doom3: RETROGL_DOT3PAL=0 (fxd3pal.h) - 0.1.93's palette builders, a download whenever the light texel (or the source table) changes
+  dref   doom3 totals: DOT3 draws 24 with 24 palette download(s), 0 kept the last palette (no usable light), 0 dropped by RETROGL_DOT3=skip, 0 dropped (normal map not paletted: set image_useNormalCompression 1), 0 drawn with the per-vertex term alone (an unpaletted normal map, vertex mode), 0 dropped (a unit
+  dref   d3pal totals: RETROGL_DOT3PAL=0 - 5 palette request(s) the table already held by key (nothing built; 0 of them a flat palette, which 0.1.93 keyed by its light texel and sent again), 24 palette(s) built (0 source palette(s) decoded), 0 built but not sent (the table held it at 6666 precision), 24 sent
+RESULT: PASS

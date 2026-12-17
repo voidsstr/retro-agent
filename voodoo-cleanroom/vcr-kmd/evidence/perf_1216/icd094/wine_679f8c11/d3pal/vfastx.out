@@ -1,0 +1,16 @@
+ICD 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.94] | Mesa Glide v0.62 Voodoo5 (tm) | RETROGL_DOT3PAL=fast RETROGL_DOT3=(unset)
+STEP 01 setup                      vh=14650fb0739d0383 th=14650fb0739d0383 verts=0 calls=0 dl=1
+STEP 02 coherent L1                vh=76dc7dba73a5ab61 th=3ab22c74f1cdb78f verts=990 calls=2 dl=2
+STEP 03 coherent L1 again          vh=76dc7dba73a5ab61 th=3ab22c74f1cdb78f verts=990 calls=2 dl=0
+STEP 04 coherent L2 L3 L1          vh=15a8916ee6009d2b th=5ccd4da0b9755d2b verts=2970 calls=6 dl=3
+STEP 05 incoherent x5 (flat)       vh=c52a2eca96bf8676 th=e8e9ffe644ed16e3 verts=4950 calls=10 dl=1
+STEP 06 coherent flat coherent     vh=5719be560848783b th=00014b2a27c04b63 verts=2970 calls=6 dl=3
+STEP 07 plain paletted between     vh=e7f784fd5fe00073 th=59654cc42fe6d567 verts=1980 calls=4 dl=2
+STEP 08 ambient cube x2            vh=deb884a0bb43fdef th=3256fc39c766e59b verts=1980 calls=4 dl=1
+STEP 09 unrecognised cube          vh=91d52423547a43a8 th=1c1176a9d3ebcb3f verts=1980 calls=4 dl=2
+STEP 10 2-component light          vh=27551be9c70b32b2 th=81d08131259ab0a3 verts=990 calls=2 dl=1
+STEP 11 texture deleted between    vh=1ae4b6490afeca1f th=b09095795fd04c0b verts=1980 calls=4 dl=1
+STEP 12 !constant light (stride 0) vh=6d204fa3c5f2efa2 th=2f2964e1c414d5bb verts=990 calls=2 dl=1
+STEP 13 own palette                vh=76dc7dba73a5ab61 th=7f7034e6ddaa4c87 verts=990 calls=2 dl=1
+STEP 14 !own palette rewritten     vh=76dc7dba73a5ab61 th=ff8caf55e3425317 verts=990 calls=2 dl=1
+DONE 14 steps
