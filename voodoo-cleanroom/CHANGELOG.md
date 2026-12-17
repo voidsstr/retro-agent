@@ -12,6 +12,53 @@ injected into `GL_RENDERER` so logs and benchmarks self-document. The stamp is
 specpicks DB (`retro_benchmark_runs`) carries a `driver_stack` JSON naming the
 exact composition of all three layers, and `driver_version` = the ICD version.
 
+## 0.1.98 — a new FXT1 encoder: textures DOOM 3 and Quake III ask to compress no longer lose green (2026-12-17; `.124`'s system ICD from 12:51 the same day)
+
+Fork `retro3dfx-098-fxt1` `5dbd112` (the change, `src/mesa/main/texcompress_fxt1.c` only) + `c52be77`
+(build tag), fork master. Built **`c5816ebb`** (2,883,590 bytes, stamped 0.1.98,
+`vcr-kmd/evidence/perf_1217/icd098/`). Design, metrics and switch: [`docs/fxt1-encoder.md`](docs/fxt1-encoder.md).
+
+**The defect.** Mesa 6.2's FXT1 encoder chose a block's endpoints along the one channel that varies
+most (ties go to red) and truncated them to 5 bits. A colour that varies in two channels lost the
+other one. The visible case was DOOM 3's glass reflections. DOOM 3 asks for S3TC, and the ICD stores
+that as FXT1 (`RETROGL_TEXCOMPRESS=game`). On the cube faces green came back constant down each
+4-texel column (host round trip: green -5.35/255 on average, red -0.45). On the card that made a
+-0.026 t offset across the glass, which `RETROGL_TEXCOMPRESS=0` removes entirely
+(`vcr-kmd/evidence/perf_1217/d3ref/`).
+
+**The new encoder:**
+- endpoints along each block's principal colour axis, rounded to the nearest code;
+- the green-LSB rule met by swapping the endpoints;
+- each texel takes the nearest entry of the decoded palette, then one least-squares refit;
+- each block takes the best of MIXED0, HI and CHROMA.
+
+Alpha blocks are encoded exactly as before. `RETROGL_FXT1ENC=mesa` restores 0.1.97's bytes;
+`=fast` is a cheaper middle setting.
+
+**Measured:**
+- **Host:** nine DOOM 3 and Quake III textures go from 34.04 to 37.90 dB PSNR. The per-channel bias
+  goes from -1 to -2.5 down to within 0.26 of zero.
+- **On the card** (frame 1700, 27,296 pixels): the glass t bias goes from -0.026 to 0.000, and the
+  error at the -X face edge from -0.157 to -0.024. Ordinary frames show no block artefacts.
+- **Speed and load time, the same boot as 0.1.97** (`icd098/round_098*`, `load_cost.txt`). Encoding
+  costs 12.6x Mesa's on the host, but that does not show in load time:
+
+| | 0.1.98 | 0.1.97 |
+|---|---|---|
+| DOOM 3 640x480 bump | 12.2 / 12.1 fps | 12.2 / 12.2 |
+| DOOM 3 1024x768 | 9.6 | 9.6 |
+| face mode | 12.0 | 12.1 |
+| Quake III 1024x768x32, compressed textures | 134.3 / 133.8 | 133.4 / 133.6 |
+| DOOM 3 load (cell wall time minus demo time) | 102-111 s | 96-114 s |
+| Quake III load | 32 s | 31 s |
+
+The release build (`round_098_final`) read 12.2 (DOOM 3) and 134.2 / 133.8 (Quake III).
+
+**Tests:**
+- `tests/native/test_fxt1_encoder.c` (8/8): the uvid bias is under 1.0, which the old encoder fails at
+  -5.35. Every mode's reported error equals what Mesa's decoder decodes.
+- `tests/python/test_fxt1_encoder_pin.py`: the pinned copy equals the fork.
+
 ## 0.1.97 — `RETROGL_CUBEMAP=face`: split pieces drawn 256 depth steps nearer, not 16 - the chip sets up a thin sliver's z plane in its own fixed point (2026-12-17; on `.124` the same day)
 
 Fork `retro3dfx-096-cubedepth` `bf613f8` (the change) + `972c3b9` (build tag), fork master. Built

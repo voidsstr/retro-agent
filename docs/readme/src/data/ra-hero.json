@@ -590,7 +590,7 @@
       "text": "runs the stock DOOM 3",
       "claim": "ICD 0.1.93 runs the unmodified DOOM 3 exe, emulating the features the chip lacks",
       "file": "voodoo-cleanroom/CHANGELOG.md",
-      "line": 599,
+      "line": 646,
       "quote": "## 0.1.93 — DOOM 3 on the stock exe: cube maps + DOT3 + two-sided stencil emulated"
     },
     {

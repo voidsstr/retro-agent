@@ -128,7 +128,7 @@ def ra_stack():
     x3, w3 = C3
     icd = f.node(x3, rows['A'], w3, rows['B'] + ROW_H - rows['A'], 'OpenGL ICD',
                  ['MesaFX, T&L on the CPU', 'runs the stock DOOM 3',
-                  'retroicd.dll: 0.1.97', 'retrogl.dll: per run'],
+                  'retroicd.dll: 0.1.98', 'retrogl.dll: per run'],
                  role='icd')
     glide = f.node(x3, rows['C'], w3, rows['E'] + ROW_H - rows['C'], 'h5 Glide 3',
                    ['glide3x.dll · Glide GPL', '4-chip SLI · 2x, 4x, 8x AA',
@@ -218,7 +218,7 @@ def ra_stack():
     f.edge([(C3_RIGHT, crt.cy), crt.left], arrow='both')      # from the board's edge
 
     f.note('Routes, left to right: OpenGL games reach our MesaFX ICD either through '
-           "Microsoft's opengl32.dll, which loads the system ICD (system32 retroicd.dll, 0.1.97), "
+           "Microsoft's opengl32.dll, which loads the system ICD (system32 retroicd.dll, 0.1.98), "
            "or by naming a game-local retrogl.dll themselves; Glide 2 games pass through "
            "AmigaMerlin's GlideXP glide2x.dll "
            'and Glide 3 games go straight to our h5 Glide 3; System Shock 2 and Thief Gold go '

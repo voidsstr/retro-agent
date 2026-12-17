@@ -1,0 +1,20 @@
+[11:59:22] AA round cfg 5 (4chip-noaa) on 192.168.1.124: 8 timed cell(s), shots none
+[11:59:22]   preflight ok: {'SliAA': 0, 'SliAALive': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0, 'SliAAVendorRecipe': 1, 'PalGuard': 1, 'ClutRead': 1, 'D3DSafe': 19, 'D3DFeat': 3, 'AaFilter': None}
+[12:03:55]   [1/8] d3_097r_warm   doom3:retrogl   640x480x32  12.1 fps
+[12:08:39]   [2/8] d3_097r_bump_640 doom3:retrogl   640x480x32  12.2 fps
+[12:13:27]   [3/8] d3_097r_bump_640_b doom3:retrogl   640x480x32  12.2 fps
+[12:19:05]   [4/8] d3_097r_bump_1024 doom3:retrogl   1024x768x32  9.6 fps
+[12:23:57]   [5/8] d3_097r_face_640 doom3:retrogl   640x480x32  12.1 fps
+[12:24:55]   [6/8] q3c_097r_warm  quake3:retrogl  1024x768x32  132.7 fps
+[12:25:35]   [7/8] q3c_097r_1024  quake3:retrogl  1024x768x32  133.4 fps
+[12:26:15]   [8/8] q3c_097r_1024_b quake3:retrogl  1024x768x32  133.6 fps
+[12:26:16]   diag after: {'SliAALive': 0, 'SliAA': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0}; ring 1471919 bytes
+[12:26:16] round done -> voodoo-cleanroom/vcr-kmd/evidence/perf_1217/icd098/round_098_ref097/round.json
+[12:26:16]   d3_097r_warm   640x480x32  12.1
+[12:26:16]   d3_097r_bump_640 640x480x32  12.2
+[12:26:16]   d3_097r_bump_640_b 640x480x32  12.2
+[12:26:16]   d3_097r_bump_1024 1024x768x32  9.6
+[12:26:16]   d3_097r_face_640 640x480x32  12.1
+[12:26:16]   q3c_097r_warm  1024x768x32  132.7
+[12:26:16]   q3c_097r_1024  1024x768x32  133.4
+[12:26:16]   q3c_097r_1024_b 1024x768x32  133.6

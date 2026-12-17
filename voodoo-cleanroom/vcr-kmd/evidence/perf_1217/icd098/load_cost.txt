@@ -1,0 +1,18 @@
+round_098
+  d3_098_warm            12.1 fps  wall   279 s  demo  176.9 s  rest   102 s
+  d3_098_bump_640        12.2 fps  wall   286 s  demo  176.7 s  rest   109 s
+  d3_098_bump_640_b      12.1 fps  wall   287 s  demo  177.0 s  rest   110 s
+  d3_098_bump_1024        9.6 fps  wall   334 s  demo  223.9 s  rest   110 s
+  d3_098_face_640        12.0 fps  wall   289 s  demo  178.4 s  rest   111 s
+  q3c_098_warm          133.4 fps  wall    52 s  demo    9.4 s  rest    43 s
+  q3c_098_1024          134.3 fps  wall    41 s  demo    9.4 s  rest    32 s
+  q3c_098_1024_b        133.8 fps  wall    41 s  demo    9.4 s  rest    32 s
+round_098_ref097
+  d3_097r_warm           12.1 fps  wall   273 s  demo  176.9 s  rest    96 s
+  d3_097r_bump_640       12.2 fps  wall   284 s  demo  176.8 s  rest   107 s
+  d3_097r_bump_640_b     12.2 fps  wall   288 s  demo  176.6 s  rest   111 s
+  d3_097r_bump_1024       9.6 fps  wall   338 s  demo  223.6 s  rest   114 s
+  d3_097r_face_640       12.1 fps  wall   292 s  demo  178.0 s  rest   114 s
+  q3c_097r_warm         132.7 fps  wall    58 s  demo    9.5 s  rest    48 s
+  q3c_097r_1024         133.4 fps  wall    40 s  demo    9.4 s  rest    31 s
+  q3c_097r_1024_b       133.6 fps  wall    40 s  demo    9.4 s  rest    31 s

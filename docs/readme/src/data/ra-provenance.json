@@ -80,21 +80,21 @@
     },
     {
       "id": "gl-version",
-      "text": "OpenGL ICD 0.1.97",
-      "claim": "The current ICD build is 0.1.97 (fork master 972c3b9).",
-      "md": "OpenGL ICD **0.1.97** (fork master `972c3b9`)",
+      "text": "OpenGL ICD 0.1.98",
+      "claim": "The current ICD build is 0.1.98 (fork master c52be77).",
+      "md": "OpenGL ICD **0.1.98** (fork master `c52be77`)",
       "file": "voodoo-cleanroom/README.md",
       "line": 63,
-      "quote": "| **OpenGL ICD** (MesaFX 6.2.2 fork) | **0.1.97** (fork master `972c3b9`"
+      "quote": "| **OpenGL ICD** (MesaFX 6.2.2 fork) | **0.1.98** (fork master `c52be77`"
     },
     {
       "id": "gl-files",
       "text": ".124's system ICD retroicd.dll",
-      "claim": "It runs the V5 6000 on .124 as the system ICD retroicd.dll (0.1.97 since 2026-12-17 09:57).",
+      "claim": "It runs the V5 6000 on .124 as the system ICD retroicd.dll (0.1.98 since 2026-12-17 12:51).",
       "md": "`.124`'s system ICD `retroicd.dll`",
       "file": "voodoo-cleanroom/README.md",
       "line": 63,
-      "quote": "**Runs the V5 6000 on `.124`** as the system ICD (`retroicd.dll`, 0.1.97 since 2026-12-17 09:57, read back `bfe7079f`"
+      "quote": "**Runs the V5 6000 on `.124`** as the system ICD (`retroicd.dll`, 0.1.98 since 2026-12-17 12:51, read back `c5816ebb`"
     },
     {
       "id": "gl-doom3",
@@ -268,7 +268,7 @@
       "claim": "Fork 839143c: h5 TLS accessor (H1), grGetString guard, map/slave/SLI-AA guards, XP escape, FX_GLIDE_BPP (H1-H7).",
       "md": "h5 init fixes H1–H7 (TLS accessor, `grGetString` and map/slave/SLI-AA guards, XP escape)",
       "file": "voodoo-cleanroom/README.md",
-      "line": 1734,
+      "line": 1736,
       "quote": "h5: TLS accessor (H1), `grGetString` guard, map/slave/SLI-AA guards, XP escape, `FX_GLIDE_BPP` (H1–H7)"
     },
     {
@@ -277,12 +277,12 @@
       "claim": "Fork 694e2e3 bounds the FIFO makeRoom stall and grSstIdle busy-wait (G3); SLIAA-GUARD refuses SLI/AA requests no kernel can program.",
       "md": "bounded FIFO waits (G3), the SLI/AA guard",
       "file": "voodoo-cleanroom/README.md",
-      "line": 1735,
+      "line": 1737,
       "quote": "h5 G3: the FIFO `makeRoom` stall and `grSstIdle` busy-wait bounded",
       "also": [
         {
           "file": "voodoo-cleanroom/README.md",
-          "line": 1741,
+          "line": 1743,
           "quote": "SLIAA-GUARD: refuse SLI/AA requests no kernel can program"
         }
       ]

@@ -1,0 +1,20 @@
+[12:44:39] box 192.168.1.124 NSC-C543575F526  agent 1.105.1
+[12:44:40] crash dialogs suppressed: {'DoReport': '0x0', 'ShowUI': '0x0', 'ErrorMode': '0x2', 'VisualNotification': '0x0'}
+[12:44:40] gpu  vcr-kmd Voodoo 5 6000 (open driver)  64 MB  (0x121A:0x0009)
+[12:44:40] glide settings key: HKLM\SYSTEM\CurrentControlSet\Control\Class\{4D36E968-E325-11CE-BFC1-08002BE10318}\0001\Settings\Glide
+[12:44:40] quiescing background processes
+[12:44:41] matrix: 1 run(s)
+[12:44:41] capturing software versions (driver files, game binaries, OS, agent)
+[12:44:43]   Glide settings in force (env > HKCU > HKLM 3dfxvs\Device0\glide): FX_GLIDE_2PPC=1 FX_GLIDE_ALLOC_COLOR=-1 FX_GLIDE_ANALOG_SLI=1 FX_GLIDE_BPP=16 FX_GLIDE_LOD_BIAS=0 FX_GLIDE_LOD_DITHER=0 FX_GLIDE_SWAPINTERVAL=1 FX_GLIDE_SWAPPENDINGCOUNT=1 FX_GLIDE_TAA_TOGGLE_KEY=* FX_GL_16BPP_ZPRECISION=1 FX_GL_32BPP_ZPRECISION=1 FX_GL_COMPRESS_LEGACY_TEXTURES=1 FX_GL_FORCE_16BPP_TEXTURES=0 FX_GL_GUARDBAND_ENABLED=0 FX_GL_HSR=0 SSTH3_ALPHADITHERMODE=3 SSTH3_SLI_AA_CONFIGURATION=5
+[12:44:43]   every launch batch sets: SSTH3_SLI_AA_CONFIGURATION=<per cell> FX_GLIDE_SWAPINTERVAL=0 FX_GLIDE_SWAPPENDINGCOUNT=(unset) FX_GLIDE_NO_PLUGIN=(unset) FX_GAMMA=(unset) FX_DITHER=(unset) FX_LOD_BIAS=(unset) RETROGL_TEXCOMPRESS=(unset) RETROGL_COLOR16=(unset) RETROGL_EMULATE=(unset) RETROGL_DOT3=(unset) RETROGL_CUBEMAP=(unset) RETROGL_STENCIL2S=(unset) RETROGL_ZBIAS=(unset) RETROGL_AA_LOD_BIAS=(unset) RETROGL_TNL_COMPACT=(unset) RETROGL_TNL_REUSE=0 RETROGL_VBO=(unset) FX_GLIDE_OSD=(blank: unset, over the Glide key) FX_GLIDE_OSD_KEY=(blank: unset, over the Glide key) FX_GLIDE_OSD_POS=(blank: unset, over the Glide key) FX_GLIDE_AA_FILTER=(blank: unset, over the Glide key) FX_GLIDE_AA_LOD_BIAS=(blank: unset, over the Glide key) FX_GLIDE_AA8_ROOKS=(blank: unset, over the Glide key) RETROGL_DOT3PAL=fast - a value above for one of these names does not reach a run
+[12:44:44]   DOOM 3: C:\Games\Doom3\DOOM3.exe  5832704 B  md5 7cd77c22b38c
+[12:44:44]   glide3x: 1096413 B  md5 d2c099dcec69
+[12:44:44]   icd: 2646009 B  md5 8912a1388a15
+[12:44:44]   vcr_display: 136299 B  md5 f8364ee63bf1
+[12:44:44]   vcr_miniport: 138035 B  md5 a47e964cbc51
+[12:44:44] versions -> voodoo-cleanroom/vcr-kmd/evidence/perf_1217/icd098/round_098_final/d3_098f_bump_640/versions.json
+[12:44:46]     doom3:retrogl loads icd C:\WINDOWS\system32\retroicd.dll md5 c5816ebb3d69, glide3x C:\WINDOWS\system32\glide3x.dll md5 d2c099dcec69
+[12:44:46] [1/1]
+[12:44:52] --- DOOM 3 [opengl-cleanroom-0.1.98]  640x480x32  cfg=5 (4chip-noaa)
+[12:49:16]     -> 12.2 fps   [Mesa Glide v0.62 Voodoo5 6000 (tm)]  free=187MB
+[12:49:16] done. results: voodoo-cleanroom/vcr-kmd/evidence/perf_1217/icd098/round_098_final/d3_098f_bump_640/results.csv

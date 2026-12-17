@@ -1,0 +1,8 @@
+start 12:39:57
+[12:44:38]   [1/5] d3_098f_warm   doom3:retrogl   640x480x32  12.1 fps
+[12:49:16]   [2/5] d3_098f_bump_640 doom3:retrogl   640x480x32  12.2 fps
+[12:50:25]   [3/5] q3c_098f_warm  quake3:retrogl  1024x768x32  133.0 fps
+[12:51:06]   [4/5] q3c_098f_1024  quake3:retrogl  1024x768x32  134.2 fps
+[12:51:47]   [5/5] q3c_098f_1024_b quake3:retrogl  1024x768x32  133.8 fps
+system ICD now: c5816ebb (0.1.98)
+done 12:51:48

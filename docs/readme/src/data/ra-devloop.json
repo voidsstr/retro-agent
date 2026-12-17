@@ -7,7 +7,7 @@
    "figure": "ra-devloop",
    "claim": "the clean-room stack builds with mingw gcc 13 on Linux",
    "file": "voodoo-cleanroom/README.md",
-   "line": 2021,
+   "line": 2023,
    "quote": "mingw gcc 13 on Linux"
   },
   {
