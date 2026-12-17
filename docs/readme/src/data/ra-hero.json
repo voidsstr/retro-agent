@@ -151,7 +151,7 @@
       ],
       "claim": "28 game servers answered on the dev host; four of them by name",
       "file": "docs/host-issues-log.md",
-      "line": 315,
+      "line": 323,
       "quote": "28/28 game servers answered",
       "also": [
         {
@@ -590,7 +590,7 @@
       "text": "runs the stock DOOM 3",
       "claim": "ICD 0.1.93 runs the unmodified DOOM 3 exe, emulating the features the chip lacks",
       "file": "voodoo-cleanroom/CHANGELOG.md",
-      "line": 47,
+      "line": 453,
       "quote": "## 0.1.93 — DOOM 3 on the stock exe: cube maps + DOT3 + two-sided stencil emulated"
     },
     {

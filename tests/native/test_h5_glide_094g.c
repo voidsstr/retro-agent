@@ -22,12 +22,20 @@
  *   (c) every variable has exactly one DEFAULT; each track's group is
  *       contiguous; no marker is declared twice;
  *   (d) the 3dfx Control Panel's own scanner (scripts/3dfx/3dfxctl/ctl_logic.h
- *       ctl_caps_collect, which takes a marker only as a whole NUL-delimited C
- *       string) collects every marker and exactly ONE format line wherever the
- *       linker puts the array, within the panel's list buffer CTL_CAPS_MAX;
+ *       ctl_caps_collect, which takes a marker only as a whole C string)
+ *       collects every marker and exactly ONE format line wherever the linker
+ *       puts the array, within the panel's list buffer CTL_CAPS_MAX - and the
+ *       image itself holds exactly one format line by the panel's own
+ *       whole-string rule (ctl_caps_whole_string_at);
  *   (e) and the check of (d) bites: the merge's two-table layout (60f2a0e's
  *       gcaps.h blob and 1addbe8's hwcAafCaps, side by side, spelled out here)
- *       gives the scanner two format lines.
+ *       puts two format lines in the image. Since panel 2.4.0 (master 2ee2658a:
+ *       "a duplicate is collected once", test_3dfxctl_logic.c) the panel's LIST
+ *       holds a repeated marker once, so a second table never shows there as a
+ *       second format line - the list gives the union, one format line - and
+ *       the image is where (d) counts it (worktree-glide094 merged with master,
+ *       2026-12-17; before that this check counted the list, and with the 2.4.0
+ *       collector it could no longer fail).
  * tests/python/test_h5_glide_094g.py runs the same scanner over the BUILT DLLs.
  */
 #include "munit.h"
@@ -252,16 +260,25 @@ static size_t r3_rename(const char *in, size_t n, char *out)
     return o;
 }
 
-/* collect from img; returns the scanner's count, *formats = format lines in the list */
-static int r3_scan(const char *img, size_t n, char *list, unsigned listLen, int *formats)
+/* collect from img; returns the scanner's count, *formats = format lines in the list,
+ * *inImage = format lines in the image itself: "RETROGL_CAPS 1" and its NUL, a whole
+ * string by the panel's own rule (ctl_caps_whole_string_at). The list cannot count a
+ * second table since panel 2.4.0 (a repeated marker is collected once), the image can */
+static int r3_scan(const char *img, size_t n, char *list, unsigned listLen, int *formats, int *inImage)
 {
+    static const char fmt[] = "RETROGL_CAPS 1";     /* sizeof: with its NUL */
     static char ren[16384];
     const char *p;
+    size_t rn, i;
     int got;
-    *formats = 0;
+    *formats = *inImage = 0;
     if (n > sizeof ren)
         return -2;
-    got = ctl_caps_collect(ren, (unsigned long) r3_rename(img, n, ren), list, listLen);
+    rn = r3_rename(img, n, ren);
+    for (i = 0; i + sizeof fmt <= rn; i++)
+        if (memcmp(ren + i, fmt, sizeof fmt) == 0 && ctl_caps_whole_string_at(ren, (unsigned long) i))
+            (*inImage)++;
+    got = ctl_caps_collect(ren, (unsigned long) rn, list, listLen);
     if (got > 0)
         for (p = list; *p; p += strlen(p) + 1)
             if (strcmp(p, "RETROGL_CAPS 1") == 0)
@@ -284,15 +301,16 @@ TEST(the_panel_collects_every_marker_and_one_format_line_wherever_the_array_land
         for (a = 0; a < (int) (sizeof after / sizeof after[0]); a++) {
             const size_t nb = (b == 1) ? 1 : strlen(before[b]);
             size_t n = 0;
-            int got, formats, found = 0;
+            int got, formats, inImage, found = 0;
             memcpy(img + n, "MZ\x90\0", 4); n += 4;
             memcpy(img + n, before[b], nb); n += nb;
             memcpy(img + n, r3dfx_caps_blob, blobLen); n += blobLen;
             memcpy(img + n, after[a], strlen(after[a])); n += strlen(after[a]);
-            got = r3_scan(img, n, list, sizeof list, &formats);
+            got = r3_scan(img, n, list, sizeof list, &formats, &inImage);
             CHECK(got != -1, "the panel's list buffer (CTL_CAPS_MAX) overflowed");
             CHECK_EQ_I(got, nmk);
             CHECK_EQ_I(formats, 1);
+            CHECK_EQ_I(inImage, 1);
             for (i = 0; i < nmk; i++) {
                 char probe[128];
                 r3_rename(mk[i], strlen(mk[i]) + 1, probe);
@@ -335,14 +353,16 @@ TEST(the_merges_two_tables_gave_two_format_lines_and_the_one_table_has_the_same_
     const int nmk = caps_walk(r3dfx_caps_blob, mk, MAXM);
     const int na = caps_walk(osd_60f2a0e, ma, MAXM), nb = caps_walk(aaf_1addbe8, mb, MAXM);
     size_t n = 0;
-    int got, formats, i;
+    int got, formats, inImage, i;
     memcpy(img + n, "MZ\x90\0", 4); n += 4;
     memcpy(img + n, osd_60f2a0e, sizeof osd_60f2a0e); n += sizeof osd_60f2a0e;
     memcpy(img + n, "glue\0", 5); n += 5;
     memcpy(img + n, aaf_1addbe8, sizeof aaf_1addbe8); n += sizeof aaf_1addbe8;
-    got = r3_scan(img, n, list, sizeof list, &formats);
-    CHECK_EQ_I(formats, 2);                     /* the defect the integration removed */
-    CHECK_EQ_I(got, na + nb);
+    got = r3_scan(img, n, list, sizeof list, &formats, &inImage);
+    CHECK_EQ_I(inImage, 2);                     /* the defect the integration removed */
+    /* the panel (2.4.0+) collects a repeated marker once: the union, one format line */
+    CHECK_EQ_I(formats, 1);
+    CHECK_EQ_I(got, na + nb - 1);
     /* the one table carries exactly the two branches' markers: their union, one format line */
     CHECK_EQ_I(nmk, na + nb - 1);
     for (i = 1; i < na; i++) {
@@ -355,8 +375,9 @@ TEST(the_merges_two_tables_gave_two_format_lines_and_the_one_table_has_the_same_
         for (j = 1; j < nmk; j++) hit += strcmp(mb[i], mk[j]) == 0;
         CHECK(hit == 1, mb[i]);
     }
-    got = r3_scan(r3dfx_caps_blob, sizeof r3dfx_caps_blob, one, sizeof one, &formats);
+    got = r3_scan(r3dfx_caps_blob, sizeof r3dfx_caps_blob, one, sizeof one, &formats, &inImage);
     CHECK_EQ_I(formats, 1);
+    CHECK_EQ_I(inImage, 1);
     CHECK_EQ_I(got, nmk);
 }
 

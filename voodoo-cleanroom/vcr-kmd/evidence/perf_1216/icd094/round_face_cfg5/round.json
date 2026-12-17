@@ -1,0 +1,163 @@
+{
+ "host": "192.168.1.124",
+ "cfg": 5,
+ "label": "4chip-noaa",
+ "started": "2026-12-16T20:50:47",
+ "cells": [
+  {
+   "name": "d3_face_warm",
+   "title": "doom3:retrogl",
+   "res": "640x480",
+   "depth": 32,
+   "extra": [
+    "--max-run",
+    "1800",
+    "--cvar",
+    "image_useNormalCompression=1",
+    "--env",
+    "RETROGL_CUBEMAP=face",
+    "--env",
+    "RETROGL_DOT3PAL=fast",
+    "--env",
+    "RETROGL_TNL_REUSE=0"
+   ],
+   "fps": 11.5,
+   "seconds": 291.7
+  },
+  {
+   "name": "d3_bump_640_face",
+   "title": "doom3:retrogl",
+   "res": "640x480",
+   "depth": 32,
+   "extra": [
+    "--max-run",
+    "1800",
+    "--cvar",
+    "image_useNormalCompression=1",
+    "--env",
+    "RETROGL_CUBEMAP=face",
+    "--env",
+    "RETROGL_DOT3PAL=fast",
+    "--env",
+    "RETROGL_TNL_REUSE=0"
+   ],
+   "fps": 11.6,
+   "seconds": 292.3
+  },
+  {
+   "name": "d3_bump_640_c",
+   "title": "doom3:retrogl",
+   "res": "640x480",
+   "depth": 32,
+   "extra": [
+    "--max-run",
+    "1800",
+    "--cvar",
+    "image_useNormalCompression=1",
+    "--env",
+    "RETROGL_DOT3PAL=fast",
+    "--env",
+    "RETROGL_TNL_REUSE=0"
+   ],
+   "fps": 11.6,
+   "seconds": 298.3
+  },
+  {
+   "name": "d3_bump_640_face_b",
+   "title": "doom3:retrogl",
+   "res": "640x480",
+   "depth": 32,
+   "extra": [
+    "--max-run",
+    "1800",
+    "--cvar",
+    "image_useNormalCompression=1",
+    "--env",
+    "RETROGL_CUBEMAP=face",
+    "--env",
+    "RETROGL_DOT3PAL=fast",
+    "--env",
+    "RETROGL_TNL_REUSE=0"
+   ],
+   "fps": 11.6,
+   "seconds": 304.4
+  },
+  {
+   "name": "d3_bump_640_c_b",
+   "title": "doom3:retrogl",
+   "res": "640x480",
+   "depth": 32,
+   "extra": [
+    "--max-run",
+    "1800",
+    "--cvar",
+    "image_useNormalCompression=1",
+    "--env",
+    "RETROGL_DOT3PAL=fast",
+    "--env",
+    "RETROGL_TNL_REUSE=0"
+   ],
+   "fps": 11.6,
+   "seconds": 303.3
+  },
+  {
+   "name": "d3_bump_1024_face",
+   "title": "doom3:retrogl",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--max-run",
+    "1800",
+    "--cvar",
+    "image_useNormalCompression=1",
+    "--env",
+    "RETROGL_CUBEMAP=face",
+    "--env",
+    "RETROGL_DOT3PAL=fast",
+    "--env",
+    "RETROGL_TNL_REUSE=0"
+   ],
+   "fps": 9.4,
+   "seconds": 335.1
+  },
+  {
+   "name": "d3_bump_1024_c",
+   "title": "doom3:retrogl",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--max-run",
+    "1800",
+    "--cvar",
+    "image_useNormalCompression=1",
+    "--env",
+    "RETROGL_DOT3PAL=fast",
+    "--env",
+    "RETROGL_TNL_REUSE=0"
+   ],
+   "fps": 9.5,
+   "seconds": 335.6
+  }
+ ],
+ "shots": null,
+ "stopped": null,
+ "diag_before": {
+  "SliAA": 0,
+  "SliAALive": 0,
+  "SliAAAutoOff": 55,
+  "SliPersistAll": 0,
+  "SliAAVendorRecipe": 1,
+  "PalGuard": 1,
+  "ClutRead": 1,
+  "D3DSafe": 19,
+  "D3DFeat": 3
+ },
+ "updated": "2026-12-16T21:26:57",
+ "diag_after": {
+  "SliAALive": 0,
+  "SliAA": 0,
+  "SliAAAutoOff": 55,
+  "SliPersistAll": 0
+ },
+ "finished": "2026-12-16T21:26:57"
+}

@@ -80,21 +80,21 @@
     },
     {
       "id": "gl-version",
-      "text": "OpenGL ICD 0.1.93 r10",
-      "claim": "The current ICD build is 0.1.93 r10 (fork master 26d6ee5).",
-      "md": "OpenGL ICD **0.1.93 r10** (fork master `26d6ee5`)",
+      "text": "OpenGL ICD 0.1.94",
+      "claim": "The current ICD build is 0.1.94 (fork master 867a435).",
+      "md": "OpenGL ICD **0.1.94** (fork master `867a435`)",
       "file": "voodoo-cleanroom/README.md",
       "line": 63,
-      "quote": "| **OpenGL ICD** (MesaFX 6.2.2 fork) | **0.1.93 r10** (fork master `26d6ee5`"
+      "quote": "| **OpenGL ICD** (MesaFX 6.2.2 fork) | **0.1.94** (fork master `867a435`"
     },
     {
       "id": "gl-files",
-      "text": "retroicd.dll · retrogl.dll",
-      "claim": "It runs the V5 6000 on .124 as the system ICD retroicd.dll and game-local retrogl.dll.",
-      "md": "the system ICD `retroicd.dll` and game-local `retrogl.dll` on .124",
+      "text": ".124's system ICD retroicd.dll",
+      "claim": "It runs the V5 6000 on .124 as the system ICD retroicd.dll (0.1.94 since 2026-12-16 22:40).",
+      "md": "`.124`'s system ICD `retroicd.dll`",
       "file": "voodoo-cleanroom/README.md",
       "line": 63,
-      "quote": "**Runs the V5 6000 on `.124`** as the system ICD (`retroicd.dll`) and game-local (`retrogl.dll`)"
+      "quote": "**Runs the V5 6000 on `.124`** as the system ICD (`retroicd.dll`, 0.1.94 since 2026-12-16 22:40)"
     },
     {
       "id": "gl-doom3",
@@ -268,7 +268,7 @@
       "claim": "Fork 839143c: h5 TLS accessor (H1), grGetString guard, map/slave/SLI-AA guards, XP escape, FX_GLIDE_BPP (H1-H7).",
       "md": "h5 init fixes H1–H7 (TLS accessor, `grGetString` and map/slave/SLI-AA guards, XP escape)",
       "file": "voodoo-cleanroom/README.md",
-      "line": 1688,
+      "line": 1692,
       "quote": "h5: TLS accessor (H1), `grGetString` guard, map/slave/SLI-AA guards, XP escape, `FX_GLIDE_BPP` (H1–H7)"
     },
     {
@@ -277,24 +277,24 @@
       "claim": "Fork 694e2e3 bounds the FIFO makeRoom stall and grSstIdle busy-wait (G3); SLIAA-GUARD refuses SLI/AA requests no kernel can program.",
       "md": "bounded FIFO waits (G3), the SLI/AA guard",
       "file": "voodoo-cleanroom/README.md",
-      "line": 1689,
+      "line": 1693,
       "quote": "h5 G3: the FIFO `makeRoom` stall and `grSstIdle` busy-wait bounded",
       "also": [
         {
           "file": "voodoo-cleanroom/README.md",
-          "line": 1695,
+          "line": 1699,
           "quote": "SLIAA-GUARD: refuse SLI/AA requests no kernel can program"
         }
       ]
     },
     {
       "id": "glide-dll",
-      "text": "glide3x.dll 104fa84 on .124",
-      "claim": "glide3x.dll from fork glide-devel-sezero 104fa84 is in .124's system32.",
-      "md": "`glide3x.dll` `104fa84` in .124's system32",
+      "text": "glide3x.dll 104fa84, the release",
+      "claim": "The h5 glide3x.dll release is fork glide-devel-sezero 104fa84 (the samemode build).",
+      "md": "`glide3x.dll` `104fa84`, the release",
       "file": "voodoo-cleanroom/README.md",
       "line": 65,
-      "quote": "`glide3x.dll` md5 `0fa2da0a` (fork `glide-devel-sezero` `104fa84`, the samemode build) in `.124`'s system32"
+      "quote": "`glide3x.dll` md5 `0fa2da0a` (fork `glide-devel-sezero` `104fa84`, the samemode build) is the release"
     },
     {
       "id": "glide-sli",

@@ -12,6 +12,412 @@ injected into `GL_RENDERER` so logs and benchmarks self-document. The stamp is
 specpicks DB (`retro_benchmark_runs`) carries a `driver_stack` JSON naming the
 exact composition of all three layers, and `driver_version` = the ICD version.
 
+## 0.1.94 — the release: the 0.1.93 audit's fixes in every DOOM 3 run, `RETROGL_DOT3PAL` (default `fast`), `RETROGL_CUBEMAP=face` and `RETROGL_TNL_REUSE` opt-in - four tracks integrated (2026-12-16; on `.124` the same day: at parity with r10)
+
+Fork branch `retro3dfx-094` on fork master `26d6ee5` (0.1.93 r10): `retro3dfx-093-fixes2` (`46f8330`),
+`retro3dfx-094-reuse` (`6caafb4`), `retro3dfx-094-palette` (`c1395e9`) and `retro3dfx-094-cube` (`21ecaae`)
+merged in that order (`396356a`, `3eadc45`, `76c8d91`, `34b2604`), then `c055c72` and `43b2e84` (the log
+lines printf-checked; the release candidate `be8b587e`), then the final review's three fixes (`6477f2c`,
+`539789a`, `867a435`). Built **`679f8c11`** (2,867,356 bytes, stamped 0.1.94,
+`vcr-kmd/evidence/perf_1216/icd094/`). The four entries below are the tracks' own, unchanged; this one
+says what the release is, what the merge itself changed, what the final review fixed, and what is known
+about it. Design note and the `.124` plan: `docs/research/doom3-v5/impl-icd094.md`.
+
+**The release is fork master `867a435`** (a fast-forward of `26d6ee5`) **and the DLL `679f8c11`**,
+landed on retro-agent master with the 3dfx Control Panel 2.4.2 (`3dfxctl.exe` `aa48849f`), which lists
+this build's 47 capability markers. It ran on `.124` on the day (below); the run ended with r10 put back
+as `.124`'s system ICD, so `.124` was switched to 0.1.94 after the landing (its system ICD since
+2026-12-16 22:40).
+
+**Measured on `.124`** (2026-12-16, one boot; V5 6000, cfg 5 = 4 chips, no AA, 32-bit, our vcr-kmd and
+h5 Glide `0fa2da0a`, the ICD as the system ICD; stock DOOM 3 1.3 `timedemo demo1 usecache`, Low spec;
+`vcr-kmd/evidence/perf_1216/icd094/README.md`). Round A on 0.1.94, round B on r10 in the same boot,
+fps:
+
+| cell | 0.1.94 `679f8c11` | r10 `def82204` |
+|---|---|---|
+| DOOM 3 640x480, bump mapping ON (`image_useNormalCompression 1`), `RETROGL_DOT3PAL=fast` (default), A-B-A-B | 11.6 / 11.6 | 11.6 |
+| same, `RETROGL_DOT3PAL=0` (0.1.93's palette policy), A-B-A-B | 11.5 / 11.5 | - |
+| same, `RETROGL_DOT3PAL=nodl` (a measurement: the picture is wrong) | 11.8 | - |
+| DOOM 3 640x480, bump pass skipped (`RETROGL_DOT3=skip`) | 13.5 | 13.3 |
+| DOOM 3 640x480, DOOM 3's default normal maps | 12.4 | 12.4 |
+| DOOM 3 1024x768, bump ON, `fast` / `0` | 9.5 / 9.4 | 9.4 |
+| Quake III `four` 1024x768x32 | 121.6 (warm 121.1) | 122.1 (warm 122.1) |
+
+Round C, 0.1.94 again: `RETROGL_CUBEMAP=face` A-B-A-B against the defaults at 640x480 11.6 / 11.6 /
+11.6 / 11.6, at 1024x768 9.4 (face) against 9.5. So: **at parity with r10** (every DOOM 3 arm within
+0.2 fps, Quake III 0.4 % under, inside the 121.1-122.1 this cell has read on the 0.1.93 builds); the
+palette speed-up is +0.1 fps at both resolutions with 5.6 % fewer palette downloads (747,427 against
+791,379 over the demo) and `nodl` (188 downloads) gains only 0.2 fps more - the palette is no longer
+where the frame goes; face mode costs nothing at 640x480. Every cell completed and every DOOM 3 context
+in the captures' logs was destroyed cleanly. The six matched-frame captures' counters: `caps:` one
+line of 47 markers; `0 dropped (a unit-0 env, colour mask or lighting ...)` - DOOM 3's bump pass
+passes the vertex-mode gate; `0 point/line run(s)` in ~254,000 two-sided stencil draws (the review's
+fix); `0 left to the per-triangle path` of ~339,000 constant offsets; `fast` sends = builds - built
+but not sent; `RETROGL_TNL_REUSE=doom3` reused 1,846,524 of 3,557,153 keyed draws (not re-timed:
+`perf_1216/tnlreuse/` measured no gain); face mode:
+
+    cubeface totals: RETROGL_CUBEMAP=face - 4512 cube draw(s) drawn on the card face by face (2606 in submission order: a blend whose order matters), 320114 triangle(s), 99172 of them split along the face boundaries into 209754 piece(s), 164305 face texture switch(es), 0 split batch(es) drawn LEQUAL 16 steps nearer under GL_EQUAL, 0 time(s) the bins were drawn early, under the triangles' cull mode and depth bias, as a draw went on from triangles to points or lines; 282 face level(s) stored as hidden 2D textures, 0 left stale; dropped: 0 draw(s) whose faces were not all stored, 0 flat/two-side-lit/offset/unfilled/stippled, 0 needing software for another reason, 0 whose vertex layout did not carry the cube's unit where its TMU reads it, 0 of a paletted cube with the shared palette off (its faces do not carry its palette), 0 point/line(s), 0 triangle(s) without a face texture
+
+**Face mode's picture is not yet proven.** The captured frames (300 / 900 / 1500 of demo1) show no
+sky; `face` is pixel-identical to `reuse` at frame 300 and within 4 levels of the defaults at 900, and
+at 1500 differs from the defaults by more than 8 levels only inside one window at the right edge, where
+it adds a light sheen they do not draw - most likely a glass reflection, the first on screen. Looked at
+once since, by eye (the lead, 2026-12-16 ~23:00, that frame at the capture's 640x480): the glass
+reflection, with no visible seams or holes at that size - one frame, against no reference picture. A
+capture of the sky and of large glass is still to do; `RETROGL_CUBEMAP` stays `skip` by default.
+
+**Switches** (every one read once in `fxDoom3ReadSwitches`, logged at context creation, counted at
+destruction, declared in `fxcaps.h`; 47 capability markers):
+
+| switch | values | default | in 0.1.94 |
+|---|---|---|---|
+| `RETROGL_DOT3PAL` | `fast`, `0` (0.1.93's builders and download policy), `nodl` (MEASUREMENT: a wrong picture) | `fast` | new (palette track) |
+| `RETROGL_CUBEMAP` | `0`, `skip`, `face` | `skip` | `face` new (cube track) |
+| `RETROGL_TNL_REUSE` | `0`, `doom3` (only in `RETROGL_EMULATE`'s scope), `1` | `0` | new (reuse track; measured no gain on `.124`) |
+| `RETROGL_EMULATE`, `RETROGL_DOT3`, `RETROGL_STENCIL2S`, `RETROGL_ZBIAS`, `RETROGL_TNL_COMPACT`, `RETROGL_AA_LOD_BIAS` | as 0.1.93 | `doom3`, `vertex`, `1`, `1`, `1`, none | the audit fixes below change what some of them do, no default |
+
+**What a default DOOM 3 run gets that 0.1.93 r10 did not:** the DOT3 palette built from cached decoded
+normals in integer arithmetic (bit-exact to 0.1.93's builders), a flat palette keyed without its light
+texel, no resend of a palette the table holds at 6666 precision, a cheaper per-vertex loop (exact); a
+dropped DOT3/cube draw returning before its texture units are set up; a constant (stride-0) light vector
+treated as one light; a texture's own palette changed in place reaching its DOT3 palette; deleted cube
+maps freed; a NULL-specified cube face given storage; the vertex-mode DOT3 state gate (DOOM 3's bump pass
+passes it); two-sided stencil and the depth bias per raster primitive; `glPopAttrib` of both stencil
+faces. Every OpenGL process: `RETROGL_TNL_COMPACT`'s use-after-free on a failed grow fixed and its sums
+64-bit; SUBTRACT/ADD_SIGNED with a ONE_MINUS Arg1 mapped exactly; `RETROGL_ZBIAS` on triangles only
+and never where Glide scales the bias x256; two log lines corrected.
+
+**What the merge itself changed** (each found while merging, each with a test that fails on the code
+before it - `tests/python/test_icd094_merge_source.py`):
+
+- **One drop reason, two codes.** The auditfix and cube tracks both took `d3why` 4 (a DOT3 state
+  `fxd3_state_served` refuses / `FXD3_WHY_CF_NOTREADY`), so the merged skip block of `fxRunPipeline`
+  would have counted one as the other. Auditfix's reason is now `FXD3_WHY_D3_UNSERVED` (7); the skip
+  block - where the reuse track moved it, before `fxSetupFXUnits` - counts each of the seven reasons in
+  its own counter; the cube's `FXD3S_CUBE && !cfRasterOK` drop stays after `fxDDChooseRenderState`.
+- **The `doom3 totals` line carries 22 counters** from three tracks (auditfix: dropped states, tinted
+  colours, point/line runs, inexact biases; cube: NULL faces, cubes freed, setups raised), and nothing
+  checked that conversions and arguments still lined up: `rgl_log`/`rgl_sync` (`fxrlog.h`) and the
+  `rgl_log_x`/`rgl_sync_x` declarations in `fxdd.c`, `fxddtex.c` and `fxcube.c` are now
+  `format(printf, 1, 2)`. The merged tree has no `-Wformat` warning; the object code of the seven files
+  is identical with and without the attribute (`objdump -d`).
+- **The caps line.** Three tracks fixed 0.1.93's 1 KB cut of the `caps:` line three ways (a multi-line
+  loop, a 2 KB buffer, `rgl_log_list`); the release keeps auditfix's `fxrlog.h rgl_log_list` - the whole
+  table on ONE line, no buffer - and the others' shape checks ask for it.
+- **Log lines kept from every track**: `doom3: RETROGL_DOT3PAL=`, the zbias line, `tnl reuse:`,
+  `aa lod bias:` (auditfix's), `caps:`; at destruction `doom3 totals`, `combine totals`, `d3pal
+  totals`, `cubeface totals`, `tnl reuse totals`, `tnl compact totals`.
+- **The per-vertex scratch** grows through `fxd3pal.h fxd3p_col_grow` (the palette track's), not the
+  reuse track's realloc-to-NULL: both fix the same audit finding; the first also keeps R, G, B = 1.0.
+
+**The final review** (an adversarial read of `43b2e84`; every fix with a test that fails when built
+over `43b2e84`, design note section 3b):
+- **`RETROGL_CUBEMAP=face` drew its bins under another primitive's raster state** (the cube track's
+  binner x the auditfix group's per-primitive cull mode and depth bias). Mesa batches glBegin/glEnd
+  pairs and display lists into one vertex buffer; a face draw whose buffer went on from triangles to
+  lines or points drew every binned triangle at the render finish with culling OFF and the depth bias 0
+  (back faces drawn, a constant polygon offset lost), and under GL_EQUAL a split piece after the line
+  lost its 16-step relax. `fxRasterPrimitive` now draws the bins (`fxcube.c fxcfLeaveTriangles`) before
+  the raster primitive leaves GL_TRIANGLES, the relax taken back first; counted in `cubeface totals`
+  (`N time(s) the bins were drawn early`, 0 for DOOM 3's single-primitive draws). The track's entry
+  below ("Bins per face are drawn at the render finish") reads: and before a face draw's triangles give
+  way to points or lines.
+- **`face`: a split edge was cut at the same bits only when both triangles indexed the same vertices.**
+  The cut end was the lower ELEMENT INDEX; glDrawArrays, immediate mode, the compaction's gather chunks
+  and two draws reach an edge through separate copies, cut from opposite ends (t against 1 - t: a crack
+  or a double hit). `fxcube.h fxcf_first` orders the endpoints by their values. (The track's entry's "a
+  shared original edge cut at bit-identical points" is now true for those too.)
+- **`RETROGL_STENCIL2S` counted point/line runs that never happened**: `fxs2Begin` runs before the
+  first PrimitiveNotify and judged the previous draw's raster class, so a triangles-only split after
+  lines/points counted one (`fxs2_prims`, the `0 point/line run(s)` the `.124` plan reads; the auditfix
+  probe's S2+S3 read 8 for 4). It now programs that class only when the draw's first primitive is it
+  (`fxsetup.c fxs2_first_class`); the pixels never changed.
+- The merge's own guard (`tests/python/test_icd094_merge_source.py`) now pins every drop reason and every
+  label of the `doom3`/`cubeface totals` lines to its own counter (two counters trading places passed
+  every test), and is gated on its clone's git history - it looked for a name its first check guards and
+  otherwise read the shared clone, passing on the wrong tree.
+
+**Built** `679f8c11` (`be8b587e` before the review): against r10 `def82204` the imports gain
+`msvcrt!memcmp` (the reuse track's), the exports are identical (967), no SSE2 instruction, the build's
+284 warnings the same set; against `be8b587e` imports and exports identical, `.text` 4,288 bytes
+smaller (`fxRasterPrimitive`, which now calls into `fxcube.c`, is no longer inlined at its 80 call
+sites - `fxRenderPrimitive` and the unfilled-polygon branches of the rasterizer templates: `fxtris.o`
+102,484 -> 97,708 bytes; it runs only when a draw's raster primitive changes).
+**Off-box, on the built DLL** (`wine_be8b587e/`; `wine_679f8c11/` for the reviewed build, with
+`auditfix_wine.sh`'s new S2+S3 check: 4 point/line runs, `be8b587e` read 8): `auditfix_wine.sh`,
+`d3pal_wine.sh` and `tnlreuse_wine.sh` all PASS against r10 - every auditfix check, `fast` = `0` at every draw with r10's
+stream but for the two fixed steps (vertex-mode downloads 20 against 26), reuse off/on the same vertex
+stream and Glide state as each other and as r10 (under `RETROGL_DOT3=skip` only a palette no draw
+samples differs). The first runs of the last two FAILED: the probes drew their DOT3 bump passes with
+R, G and B written, which auditfix's gate rightly drops in the vertex mode; DOOM 3 writes alpha alone,
+and the probes now do too.
+
+**Known before `.124`:**
+- **The 3dfx Control Panel's list overflows**: 47 markers need 1,561 bytes, panel 2.3.0 (the published
+  one) holds 1,536 and then offers NO gated choice. Publish panel 2.4.x (`worktree-panel24`, 8,192
+  bytes) before this ICD reaches a box where the panel is used. `test_icd_caps_fit_panel.py` and the
+  cube track's fit check fail on master until panel 2.4.x lands there (they pass with its
+  `ctl_logic.h`, checked); panel 2.4.x's own `tests/native/fxcaps_pin.h` must then be re-pinned to this
+  `fxcaps.h`. **At the landing:** panel 2.4.2 landed with this release, both fit checks pass, the pin
+  is re-pinned to `867a435`'s `fxcaps.h` and `fork_source_support.PENDING_MARKERS` lost the three
+  0.1.94 ICD markers. The share still carries panel 2.3.0 - and the agent's `fxpanel_ensure` copies the
+  share's panel onto every 3dfx box - until a 2.4.x panel is published: now 2.4.3 (`b68ca3ac`, 2.4.2
+  with the Cube maps help saying what face mode did on `.124`), its on-box checks first
+  (`scripts/3dfx/3dfxctl/DEPLOY.md`).
+- `RETROGL_CUBEMAP=face` under a 16-bit context Glide promoted to 32 bpp (`FX_GLIDE_BPP=32`: the
+  auditfix group found Glide's depth bias is then x256): the face binner's GL_EQUAL relax of
+  `FXCF_SPLIT_BIAS` (16) steps becomes 4,096 - not changed (opt-in mode, unusual setup; not on `.124`'s
+  32-bit modes).
+- Nothing of it had run on silicon - it has since: `.124`, 2026-12-16, above.
+
+## 0.1.94 auditfix (experimental, NOT yet on hardware) — the 0.1.93 audit's "auditfix" group fixed: two-sided stencil and the depth bias per raster primitive, the bias never where Glide scales it, SUBTRACT/ADD_SIGNED with a ONE_MINUS Arg1, the vertex-mode DOT3 gate, the two-sided stencil pop, two log lines (2026-12-16)
+
+Fork branch `retro3dfx-093-fixes2` on fork master `26d6ee5` (0.1.93 r10). Every finding of the 0.1.93
+audit's auditfix group (`docs/research/doom3-v5/audit-0.1.93.md`; 12 confirmed, several the same defect
+found twice), each fixed in the smallest change, with a test that fails on 0.1.93 r10. No new switch:
+each change makes an existing one (`RETROGL_STENCIL2S`, `RETROGL_ZBIAS`, `RETROGL_DOT3`) do what it
+already promised, and a game that never reaches the state renders exactly as before.
+
+- **Two-sided stencil: a point or a line takes the FRONT state, once.** The split programmed the back
+  state for the whole of walk 1 and walk 2 re-drew everything with the front state, but Glide never
+  culls a point or a line: under front INCR_WRAP / back DECR_WRAP a covered pixel ended at +0 instead
+  of +1, and at -1 under `glCullFace(GL_FRONT)` (the only walk, back state). Now `fxdoom3.h`
+  `fxs2_prim_face` per raster primitive (`fxsetup.c fxs2ProgramForPrim`, from `fxs2Begin` once the walk
+  is known - a draw that starts with the class the last one ended with notifies no change - and from
+  `fxtris.c fxRasterPrimitive`): triangles the back state as before, a point or a line a write mask of
+  0 in walk 1 (the split runs only with no depth or colour writes, so it changes nothing) and the front
+  state in the only walk. DOOM 3's shadow volumes are triangles: the same Glide calls. Counted
+  (`point/line run(s)` in `doom3 totals`).
+- **`RETROGL_ZBIAS`: triangles only, and not for stippled/smooth polygons.** The chip adds its bias to
+  every pixel, and 0.1.93 left the level on for the whole render state, so GL_LINES/GL_POINTS drawn
+  under a constant fill offset were pulled toward the viewer (GL offsets polygons only); and a
+  stippled or smooth polygon - swrast draws it through the LFB, which the bias never reaches - lost its
+  offset altogether. Now the level reaches triangles only (`fxzb_level_for`, `fxSetupZBias` at every
+  raster primitive change, as the cull mode) and `TRI_FALLBACK` keeps the 0.1.92 template
+  (`fxzb_applies` soft_tris).
+- **`RETROGL_ZBIAS` never where Glide scales the bias.** Our h5 Glide's `grDepthBiasLevel` (as 3dfx's)
+  multiplies the level by 256 when `forced32BPP` is set, and `grSstWinOpen` sets it only for a 16-bit
+  open (RGB565/ARGB1555, AA or not) that `FX_GLIDE_BPP=32` (environment, HKCU or the 3dfx key)
+  promoted to ARGB8888; nothing scales the vertex Z, so a 16-bit visual's Z stays in [0, 65535] and one
+  GL unit became 256 steps (a decal's -600: -153,600). The ICD's 32-bit formats open ARGB8888 (never
+  forced) and a windowed surface context never sets it, so `.124`'s 32-bit modes are not affected (its
+  registry holds `FX_GLIDE_BPP` 16, which Glide ignores); a 16-bit context (a game's 16-bit format, or
+  `RETROGL_COLOR16=1` on a 16-bit display) under `FX_GLIDE_BPP=32` is. Now `fxzb_exact`: Glide's depth
+  read back after the open (`grGet(GR_BITS_DEPTH)`); a 16-bit visual on a 32-bit buffer (or an unknown
+  depth) keeps the template, logged at context creation and counted (`left to the per-triangle path`).
+  Dividing the level by 256 is not a fix (offsets under 128 units would vanish); the Glide-side root
+  fix (x256 for a W-buffer only) is left to the Glide lane.
+- **GL_SUBTRACT / GL_ADD_SIGNED with a ONE_MINUS operand on Arg1** were computed as if it were plain
+  (SUBTRACT 0.8 - (1 - 0.3): 0.5, not 0.1). `fxcb_sub_addsigned` gives both operand modes and the output
+  inversion: SUBTRACT `(-A) + B` for two ONE_MINUS operands, `1 - ((1-A) + (1-B))` (inverted) unscaled,
+  `(A - 1/2) + (B - 1/2)` scaled (one 8-bit step low before the scale); ADD_SIGNED `(A - 1/2) + (1 - B)`,
+  and `1 - ((A - 1/2) + B)` for two ONE_MINUS operands unscaled (one step high); ADD_SIGNED of two
+  ONE_MINUS operands scaled has no setting and goes to software (`FX_FALLBACK_TEXTURE_ENV`, counted in
+  `combine totals`). A plain Arg1: unchanged.
+- **The vertex-mode DOT3 gate.** `RETROGL_DOT3=vertex` is right only for unit 0 MODULATE, no lighting
+  and no R/G/B writes (the palette holds half a ratio, only the alpha combine doubles it, the iterated
+  colour is white); `fxd3_classify` checked none of it. Now `fxd3_state_served` (draw mode: MODULATE or
+  REPLACE, any mask): anything else is dropped before T&L (`why 4`, counted), as a cube draw the
+  emulation cannot do. The primary colour is per draw: a DOT3 draw whose colour is not white is drawn
+  as if white and counted. DOOM 3's bump pass passes all of it.
+- **`glPopAttrib` with `GL_EXT_stencil_two_side`.** Mesa 6.2 restored face 0 through the setters, which
+  write the ACTIVE face: with GL_BACK active the saved front state went into the back face, and the
+  front, the active face and the two-side enable were not restored. Now (`main/attrib.c`, only while
+  the extension is advertised) both faces, the active face and the enable, and the enable group carries
+  the two-side enable too. The fx stencil hooks compared with the LAST call, which may have been the
+  other face's: a front face restored to the values the back face was last set to never reached the
+  card. With the extension advertised every hook call raises `FX_NEW_STENCIL` (Mesa calls a hook only
+  on a change); without it, the old test call for call.
+- **Two log lines.** `aa lod bias:` said `FX_LOD_BIAS is set and wins` for any value, the panel's
+  `Neutral - 0` included, while `FX_LOD_BIAS=0` is the same as unset and the AA bias was forced: the
+  line now reports what `fxForcedLodBias` decides (the behaviour is kept). `caps:` joined the table
+  into a 1 KB buffer and stopped at the first marker that did not fit - 7 of 38 never reached the log
+  (`RETROGL_AA_LOD_BIAS -1.0` on, every `RETROGL_TNL_COMPACT` marker): now one line through
+  `fxrlog.h rgl_log_list`, no buffer.
+
+**Not fixed here:** swrast-drawn primitives (polygon stipple/smooth, line stipple, smooth points) inside
+a two-sided split are still rasterized in both walks with a stale facing - moot today, because the fx
+driver's software stencil WRITES are unimplemented stubs (`fxddspan.c fxWriteStencilSpan` /
+`fxWriteStencilPixels`, `XXX todo`), so swrast cannot change the stencil at all (a separate, older
+defect, also behind every two-sided state the split sends to software).
+
+**Tests:** `native/test_icd_doom3.c` (+6, every decision with its 0.1.93 value; 12 mutations killed),
+`python/test_icd_doom3_source.py` (+8, all failing on 0.1.93 r10), `python/test_icd_auditfix_walk_real.py`
+(the walk and the bias RUN with the true source; 0.1.93 r10 shows the audit's +0 / -1 / -600),
+`python/test_icd_stencil_popattrib_real.py` (the fork's own attrib.c/stencil.c/enable.c; 0.1.93 fails 6
+of 8 checks, and the fixed pop with 0.1.93's hooks leaves the card stale).
+## 0.1.94 (experimental) — `RETROGL_TNL_REUSE` (measured on `.124`: no gain, stays off), and the 0.1.93 audit's "reuse" group fixed (NOT yet on hardware) (2026-12-16)
+
+Fork branch `retro3dfx-094-reuse` on fork master `26d6ee5` (0.1.93 r10): `08ba675` the feature,
+`ffbf107` its review fixes, `6caafb4` the audit fixes. Built `dfce8fe3` (stamped 0.1.94).
+**The audit fixes alone** - the same changed lines, no reuse switch - are fork branch
+`retro3dfx-094-compactfix` `56d102b` on r10, built `b7ee55df` (Wine: r10's vertex stream), for a
+release that drops the switch. Design note, judgements and numbers:
+`docs/research/doom3-v5/impl-tnlreuse.md` sections 10-12.
+
+- **`RETROGL_TNL_REUSE` (default off).** A draw that transforms the same buffer-object vertices
+  with the same transform, clip planes and viewport as the draw just before it reuses that draw's
+  clip coordinates, projected coordinates and clip codes (the clip codes as the clip test left
+  them: Mesa's clipper ORs bits into them). The key holds every input of the vertex stage as
+  bits; a buffer object takes a fresh 64-bit data generation (`main/retrogen.h`) at creation and
+  at every write path. DOOM 3's second and third light-interaction passes are the target
+  (research r07 T4a, r14). Values: `0` (default), `doom3` = on only where `RETROGL_EMULATE`
+  applies (a value left in `HKCU\Environment` cannot touch another title), `1` = every process.
+  Counters are 64-bit and per context; `C:\retrogl.log` says what was reused at each context's
+  end. Expected: about +1.5-3 % in DOOM 3 with bump mapping. **Measured on `.124` (build
+  `79ebc029`, `vcr-kmd/evidence/perf_1216/tnlreuse/`): no gain** - 640x480 bump ON 11.1 / 11.1
+  fps off against 11.0 / 11.1 on (A-B-A-B), 1024x768 9.4 against 9.4, Quake III 121.4 against
+  121.8 (never keyed). That run did not keep `C:\retrogl.log`, so how often it reused on the card
+  is unrecorded. It stays off by default.
+- **Fixed (audit, major): a failed grow left a freed block in use.** Mesa 6.2's `_mesa_realloc`
+  frees the old block even when its malloc fails; `RETROGL_TNL_COMPACT`'s four scratch grows
+  (on by default in every OpenGL process since 0.1.93) kept the freed pointer and its old size,
+  so the next draw that fitted wrote into freed memory and the next grow freed it twice. Now
+  `tnlc_realloc` (C realloc's contract), and `fxd3PaletteForDraw` drops its pointer on failure.
+- **Fixed: the compaction's sums wrapped** (32-bit, about an hour of DOOM 3): 64-bit, printed as
+  doubles (no `%llu` in the Windows 98 / XP msvcrt), counted only for draws really compacted.
+- **The gather copies 4/8/12/16-byte elements inline** (it called `_mesa_memcpy` per vertex per
+  array). Same bytes.
+- **A dropped DOT3/cube draw returns before its texture units are set up.** It used to run
+  `fxSetupFXUnits` first: its normal map downloaded when not resident and stamped as just used
+  (ranking it above textures that ARE drawn when the texture manager evicts), its combine and
+  blend state sent. The state is left pending for the next draw that is drawn. The panel's DOT3
+  and cube-map help no longer say a dropped draw costs no CPU work.
+- **Not changed, with numbers** (impl note 11): one chunk for big gathered `GL_TRIANGLES` draws
+  (7,612 extra pipeline runs in a DOOM 3 demo1 run of 1,182,595 gathered draws, r10 bump ON, and not exact
+  for the per-run DOT3 palette), a cost model for range-path vs gather (the compaction measured
+  neutral on `.124`), a small-draw floor (no fleet title sends that pattern), dropping a skipped
+  draw at dispatch (skip mode ran 13.3 fps with the per-index loopback and with the compaction).
+
+**Off-box evidence** (`vcr-kmd/evidence/tnlreuse_1216/`): under Wine, over a recording fake
+glide3x, the vertex stream sent to Glide is the same bits with reuse off, on and `doom3`, over
+22 steps on a Voodoo3-like board and 26 with DOOM 3's paths on a Napalm-like one; the ICD's
+totals equal the probe's expectation; and with reuse unset this build sends the identical VERTEX
+stream as the 0.1.93 r10 release (`def82204`), with `RETROGL_DOT3=skip` too. **Since the second
+review the recorder also hashes the effective Glide state each draw sees** (state calls, enables,
+texture sources by format and LOD, palettes and the fog table by content; the first runs hashed
+vertices only, so a stale state left by a dropped draw could not have shown): the state is the
+same bits too - reuse off/on/`doom3`, and this build or `b7ee55df` against r10 - except with
+`RETROGL_DOT3=skip`, where the palette differs from draw 1926 of 2095 to the end: r10 downloaded
+the DROPPED paletted normal map's palette during its setup, 0.1.94 does not; checked draw by
+draw, none of those 170 draws has a paletted texture source, and everything else is equal
+(`wine_state_*/`). On `.124`: look at the paletted surfaces drawn right after dropped bump passes
+in the `RETROGL_DOT3=skip` captures (impl note 12.3).
+
+- **Second review (2026-12-16).** (1) The guards of the audit fixes ran only where
+  `t_array_api.c` contained `tnlc_realloc(`, so taking the fix out again made them SKIP (31
+  passed, 46 skipped, 0 failed): they now ask the fork clone's git history
+  (`tests/python/icd_fork_history.py`), and the same revert FAILS (3 failed + 38 errors). (2) The
+  3dfx Control Panel holds the ICD's capability markers in 1536 bytes (panel 2.3.0, the published
+  one) and keeps none on an overflow: this branch alone needs 1395, but merged with the palette
+  and cube tracks 1561 - every gated choice would vanish from the panel. Land
+  `retro3dfx-094-compactfix` (1425 with both) or publish panel 2.4.x (8192, keeps what fit)
+  first; `tests/python/test_icd_caps_fit_panel.py` fails such a landing. If compactfix lands, the
+  `RETROGL_TNL_REUSE` bullet above and its tests describe an unlanded experiment: impl note 12.4
+  lists what to drop.
+
+**Tests:** `native/test_icd_tnlreuse.c` + `native/t_reuse_pin.h` + `native/retrogen_pin.h`,
+`python/test_icd_tnlreuse_source.py`, `python/test_icd_compact_real_mesa.py` (the compaction region
+of `t_array_api.c` run verbatim over a failing, quarantining allocator; 0.1.93's grows shown
+wrong on the same data), `python/test_icd_audit_reuse_source.py`, `python/test_icd_doom3_source.py`,
+`python/test_icd_fork_history.py` (+ the helper `python/icd_fork_history.py`: the guards gated on
+the fork's history, a revert shown failing end to end), `python/test_icd_caps_fit_panel.py` (the
+capability table against the panel's list).
+## 0.1.94 (experimental, NOT yet on hardware) — `RETROGL_DOT3PAL`: the DOT3 palette made cheap, and the 0.1.93 audit's "palette" group fixed (2026-12-16)
+
+Fork branch `retro3dfx-094-palette` on fork master `26d6ee5` (0.1.93 r10): `3c5398e` the feature,
+`c1395e9` the audit fixes and the per-vertex loop. Built `d473a9a6` (stamped 0.1.94;
+`vcr-kmd/evidence/perf_1216/d3palspeed/`). Design note, proofs and the hardware plan:
+`docs/research/doom3-v5/impl-d3palspeed.md`.
+
+- **`RETROGL_DOT3PAL` (default `fast`).** On `.124` (r10) the palette path ran 6.5 % below the
+  per-vertex-only path (11.6 against 12.4 fps) with 791,959 palette downloads in 795,867 palette
+  draws, and 0.1.93's vertex-mode builder did a hardware division per entry. `fast`: each source
+  palette's normals decoded once (a 4-entry cache keyed by the table's address and a generation that
+  every palette change, texture deletion and context teardown bumps); an entry built with integer
+  multiplies only (x/255 = (x + 1 + (x >> 8)) >> 8, the ratio by one reciprocal per palette) -
+  bit-exact to 0.1.93's builders, proven over every value they can be given; a flat palette (light
+  vectors that disagree) keyed without its light texel, so a run of them shares one download; a
+  palette the table already holds at the card's 6-bit precision not sent again. `0` = 0.1.93's
+  builders and download policy for an A/B; `nodl` = a measurement (no download while a DOT3 palette
+  is in the table - a wrong picture on purpose).
+- **Fixed (audit, every mode):** a constant (stride-0) light vector - a unit whose texcoord array is
+  off - was "no light" (the draw kept another surface's palette and got no per-vertex term); a
+  texture's own palette rewritten in place, or a freed texture's palette address handed out again,
+  kept a stale DOT3 palette while the key matched (the generation is now compared in `0` too, and
+  the dead `d3palSerial` is gone); a failed grow of the per-vertex scratch left a freed block in use
+  (`_mesa_realloc` frees it when it fails - now a new block first, the old one freed on success); the
+  flat palette was re-sent for every incoherent draw (`fast`).
+- **Exact, every mode:** the per-vertex loop writes the alpha alone (R, G, B are 1.0 from the
+  allocation) and tests the array size and the cube kind once per draw (~27 instructions a vertex
+  against ~45; `rsqrtss` kept, pinned by a code-generation test). Also: `gl3DfxSetPaletteEXT` clears
+  the in-table flag; the `caps:` log line no longer drops its tail past 1 KB.
+
+**Off-box evidence** (`vcr-kmd/evidence/perf_1216/d3palspeed/wine_d473a9a6/`,
+`tools/d3pal_wine.sh`): under Wine, over a recording fake glide3x that hashes the vertex bytes and,
+at every draw call, the palette table as the card would hold it, `fast`, `fast` named and `0` give
+the card the same vertices and table at every draw in both `RETROGL_DOT3` modes, and the 0.1.93 r10
+release's except at the two fixed cases; `nodl` differs (the check sees a stale palette); downloads
+20 against 26 (vertex mode). Rebuilt from `c1395e9` by a second agent: the same bytes but the time
+stamps and the checksum.
+
+**Tests:** `native/test_icd_d3palspeed.c` + `native/fxd3pal_pin.h`, `native/test_icd_doom3.c`
+(+1: the stride-0 light) + `native/fxdoom3_pin.h`, `python/test_icd_d3palspeed_source.py`,
+`python/test_icd_doom3_source.py`.
+
+## 0.1.94 cube track (experimental, NOT yet on hardware) — `RETROGL_CUBEMAP=face`: DOOM 3's skies and reflections drawn on the card face by face (default stays `skip`), and the 0.1.93 audit's cube findings fixed in every mode (2026-12-16)
+
+Fork branch `retro3dfx-094-cube` on fork master `26d6ee5` (0.1.93 r10): `78d7cc3` the face mode,
+`6639574` the four audit fixes of the cube path (and the face slot taken from `fxd3_emit_units`),
+`21ecaae` the palette guard. Built `779a0d0a` (stamped 0.1.94, `vcr-kmd/evidence/perf_1216/cubeface/`).
+Design note, cost and the `.124` plan: `docs/research/doom3-v5/impl-cubeface.md` (research `r03` T1/T2).
+This entry was written at the 0.1.94 integration (the track left it to it).
+
+- **`RETROGL_CUBEMAP=face` (new value; default `skip` = 0.1.93 r10).** 0.1.93 samples a cube map
+  only inside DOOM 3's DOT3 pattern and DROPS every other cube draw before T&L - skies, glass
+  reflections, item shells: about 4,750 draws in the 1024x768 bump-on `timedemo demo1` on `.124`.
+  In face mode every cube face level is ALSO stored as a hidden 2D texture through the ordinary 2D
+  path (format, compression, every mip level; texture memory only at its first face draw), and a
+  draw whose one unit holds a complete cube (the other nothing or a 1D/2D texture, no DOT3 combine,
+  no two-sided walk, no colour-sum pass) becomes `FXD3S_CUBE`: its triangles go to a face binner
+  (`fxcube.c`). Per triangle (`fxcube.h`): all three directions on one face - drawn as it is with
+  that face's projective coordinates (s_h, t_h, q), so the chip's per-pixel divide gives ARB table
+  3.21's lookup at the perspective-correct direction; directions on different faces - split along
+  the face boundaries (Sutherland-Hodgman, a shared original edge cut at bit-identical points), each
+  piece drawn with its own face: exact per pixel, no extra fill. Bins per face are drawn at the
+  render finish, at most six texture switches a draw when the state makes the order irrelevant
+  (additive blends, modulate, an opaque depth test with writes), else in submission order. A split
+  piece under `GL_EQUAL` with depth writes off is drawn `GL_LEQUAL` `FXCF_SPLIT_BIAS` (16) steps
+  nearer, restored after. Not drawn, counted: points and lines, flat shading, two-sided lighting,
+  a software polygon offset, unfilled or stippled/smooth polygons, and anything needing software
+  (never sent to swrast). Cost: well under 1 ms of a ~80 ms DOOM 3 frame (estimate); a second
+  system copy of every cube face.
+- **Fixed, every mode (the 0.1.93 audit's cube group):** every deleted cube leaked
+  (`fxDDTexDel` returned before `_mesa_delete_texture_object` for an object with no `tfxTexInfo` -
+  every cube - so the object, its face images and its stored faces stayed; DOOM 3 purges its level
+  cubes at each map load): now freed and forgotten by the cube-kind cache, counted (`cube
+  object(s) freed`). A face specified with NULL pixels got no storage, so the sub-images that fill
+  it never reached the DOT3 lookups: now zeroed storage (`fxcm_keep`), counted. A NULL dereference
+  in `fx_check_IsInHardware` for a DOT3 cube unit with no level-0 image: the border test reads the
+  base level. A cube bind, face upload or cube `glTexParameter` changed `d3state` with no texture
+  setup: `fxCheckIsInHardware` raises `FX_NEW_TEXTURING` itself (`fxd3_resetup`), counted.
+- **Found by RUNNING the driver (`21ecaae`):** a paletted cube's hidden faces carry its indices but
+  not its palette, so with the shared palette off a face draw would read empty tables (black): such
+  a draw is dropped and counted (`fxcf_palette_ok`); under `GL_SHARED_TEXTURE_PALETTE_EXT` it is a
+  face draw.
+- **Logged and counted:** the creation line says `RETROGL_CUBEMAP=face`; `cubeface totals:` at
+  destruction (draws drawn, in submission order, triangles, splits and pieces, face switches, relaxed
+  batches, hidden levels and stale ones, and every drop by reason); `doom3 totals` gains the NULL
+  faces, the cube objects freed and the setups raised. Marker `RETROGL_CAP:RETROGL_CUBEMAP=face`.
+
+**Tests:** `native/test_icd_cubeface.c` (16) + `native/fxcube_pin.h`, `native/test_icd_doom3.c`
+(`fxcm_keep`, `fxd3_resetup`), `python/test_icd_cubeface_source.py`, and
+`python/test_icd_cubeface_real_driver.py` with `native/harness/icd_cubeface_real.c`: the fork's
+Mesa core and its true `fxddtex.c`/`fxcube.c`/`fxdd.c`/`fxtris.c`/`fxtexman.c` RUN natively - 23
+internal formats and colour index byte for byte in both copies, every audit fix by behaviour (16
+checks fail on `78d7cc3`, 1 on `6639574`, all pass on `21ecaae`, clean under AddressSanitizer).
+
 ## 0.1.93 r10 — the two DOT3 defects of 0.1.93, fixed: the normal map sampled at its own coordinates, cube faces stored whole (2026-12-16)
 
 Fork `retro3dfx-093-fixes` (`d67d4fe` r9 + `26d6ee5` r10 on 0.1.93's `975be02`), landed on fork
@@ -125,7 +531,8 @@ markers for the 3dfx Control Panel (`fxcaps.h`):
   compact arrays in whole-triangle chunks under the vertex-buffer size.
 - `RETROGL_AA_LOD_BIAS` (default none): a texture LOD bias forced only while
   the context renders with anti-aliasing (`auto` = -0.5, or a number in
-  [-2, 0]); `FX_LOD_BIAS`, when set, still wins.
+  [-2, 0]); a non-zero `FX_LOD_BIAS` still wins (`0` is the same as unset - corrected in
+  0.1.94, whose log line says so too).
 - Without a switch: `glPrioritizeTextures` no longer raises `_NEW_TEXTURE`
   when the driver has no priority hook (DOOM 3 calls it ~2,800 times a frame);
   the Napalm combine maps `SUBTRACT` and `ADD_SIGNED` and passes Arg0 through

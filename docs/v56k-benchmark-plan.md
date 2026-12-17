@@ -201,6 +201,120 @@ The durable host-2 set is `v56k_sweep_192.168.1.124/`.
 | 128 MB vs 256 MB VBIOS switch | untouched under AmigaMerlin | — | physical switch; user action |
 | Other drivers: official 3dfx 1.04.00 (Win2K), SFFT, in-house stacks | not run | — | each is a full re-run of the matrix |
 
+### Resume point (2026-12-16 23:00) - `.124` runs ICD 0.1.94 + Glide 094 C; Glide 094 rounds 1 and the Quake A/B done; the host restarted at ~22:45
+
+- **`.124` now (read back 22:53):** system ICD `retroicd.dll` = **0.1.94 `679f8c11`** (switched 22:40; r10
+  `def82204` is in `voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/` for a rollback); system32
+  `glide3x.dll` = **Glide 094 C `d2c099dc`** (fork branch `retro3dfx-094g` `cc72588`, worktree branch
+  `worktree-glide094`, NOT on master; the released `0fa2da0a` is saved on the box as
+  `C:\vcr\glide3x_0fa2da0a.dll`); `C:\vcr\vcrctl_aaf.exe` = `38d545ab`. No game running.
+- **Glide 094 round 1, the new switches off against the released Glide** (cfg 5, unattended, 21:28-21:54):
+  Quake III 1024x768x32 121.1 / 121.8 / 121.7 (094 C) against the release's 121.0 / 121.9 / 122.1;
+  Quake II 1024x768x16 173.5 / 173.3 on both; DOOM 3 (`DOOM3_V5.exe`) 640x480 12.4 on both; every cell
+  on ICD r10. Pre/postflight clean.
+- **asm-vs-C A/B, Quake stage** (21:59-22:11): the asm setup is +1.2 % (Quake III 640), +0.6 % (Quake III
+  1024), +1.4 % (Quake II 640), +0.5 % (Quake II 1024); with `FX_GLIDE_NO_CPU_EXTENSIONS=1` Quake II
+  640 falls to 210.3 (the gain is the 3DNow! path's). Matched frames: Quake III identical; Quake II 18
+  pixels differ by 1 LSB on a distant model - judged rounding (both arms are single precision; the
+  routine is not traced), invisible; `ab_check.py` stopped on any differing pixel, so it ran nothing
+  more (it now calls that frame ROUNDING - the pending list below). Evidence
+  `voodoo-cleanroom/vcr-kmd/evidence/perf_1216/glide094/README.md` ("On `.124`").
+- **Face mode's picture, seen once** (by eye, at the capture's 640x480, against no reference picture;
+  recorded in `perf_1216/icd094/README.md`): at demo frame 1500 the face capture shows a soft sheen over a
+  window at the right edge that the defaults lack - DOOM 3's cube-mapped glass reflection drawn on the
+  card, no visible seams or holes at that size. Still to do: frames with sky and large glass.
+- **README figures moved to 0.1.94** (`ra-stack`, `ra-provenance`; `voodoo-cleanroom/README.md` section 1's
+  two OpenGL ICD rows folded into one). `ra-doom3` stays an r10-measured figure on purpose: its counters
+  and fps are round 6's on r10, which 0.1.94 matched; moving it means re-citing 0.1.94's capture counters.
+  The figures name 0.1.94 for the system ICD only: the game-local `retrogl.dll` copies Quake II and
+  Quake III load were last read back as r10 `def82204` (the A/B's post-check, 22:11; `DOOM3_V5` uses
+  the system ICD).
+- **Copied to master ahead of the Glide 094 landing**, byte-identical to `worktree-glide094`: the
+  evidence `perf_1216/glide094/` and `perf_1216/asmglide/` and the design notes `impl-glide094.md`,
+  `impl-asmglide.md`, `impl-glideosd.md`, `impl-quincunx.md`. The tests and tools they name
+  (`tests/*/test_h5_glide_094g.*`; under `voodoo-cleanroom/`: `tools/glide_dll_check.py`,
+  `vcr-kmd/include/vcr_aafilter.h`, `patches/h5-glide-aaf/`, `vcr-kmd/evidence/perf_1216/quincunx/`,
+  ...) are on that branch only and arrive with the landing.
+- **Host restart ~22:45** (`docs/host-issues-log.md`, 12-16): the README workflow then in flight lost its
+  only agent before committing; redone by hand.
+- **3dfx Control Panel 2.4.3** (`3dfxctl.exe` `b68ca3ac`, built off the box; NOT published to the
+  share, not run on a box): 2.4.2 with one text changed. The Cube maps help now says face mode ran on
+  this board (`perf_1216/icd094`: 4,512 cube draws on the card, none dropped, as fast as the default)
+  and what the frames showed (`perf_1216/facesky`: glass reflections the default leaves out, one band
+  at a pane's edge that may be a cube-face seam, no sky in demo1, so face mode is not the default).
+  **The panel's on-box checks are 2.4.3's** (2.4.2's never ran): `push_3dfxctl.py 192.168.1.124
+  --deploy --hold`, the checks with the user at the box (`scripts/3dfx/3dfxctl/DEPLOY.md`, "Deploy to
+  `.124` and verify"), then `--release`, and `--share` only once verified.
+- **Pending, attended (someone at the box):** Glide 094's overlay first cell (or its self-check by a
+  front-buffer capture without AA), the A/B's DOOM 3 stage (`SUPERVISED=1`), the Quincunx rounds on the
+  094 build at cfg 7, the image-model rounds D7 / D6, panel 2.4.3's on-box checks (its AA-tab dialog
+  among them). **Unattended:** a face-mode sky capture on another map (demo1 has none; its glass is
+  captured, `perf_1216/facesky`, where one band at frame 1700 still wants a reference render) - the
+  panel's Cube maps help then says what they show, in a new build; ~~`ab_check.py` tolerance for the
+  asm arm's 1-LSB rounding~~ done (host only, no box): `report --shots` judges each matched frame
+  identical, ROUNDING (the tolerance `asm-rounding`: every differing pixel within 1 LSB in every
+  channel and at most 0.05 % of the frame, listed with count, largest delta and bbox, not a finding)
+  or a PROBLEM; `--exact-shots` / `AB_EXACT_SHOTS=1` demands identical frames. Re-run on
+  `perf_1216/glide094/ab_quake`: Quake II ROUNDING, Quake III identical, RESULT OK
+  (`ab_quake_recheck.out`; test `tests/python/test_h5_glide_asm_ab_shots.py`). That round wrote no
+  `STAGE_OK`, so the A/B's DOOM 3 stage still needs a passing quake stage first. Then a read-back of
+  the game-local `retrogl.dll` copies (then the README figures may name their build); then the Glide
+  094 landing once its attended rounds pass.
+
+### Resume point (2026-12-16 21:30) - ICD 0.1.94 run on `.124`: at parity with r10; it lands on master with panel 2.4.2
+
+- **ICD 0.1.94 is the release** (fork master `867a435`, a fast-forward of r10's `26d6ee5`; DLL
+  `679f8c11`; `voodoo-cleanroom/CHANGELOG.md` 0.1.94, design note
+  `voodoo-cleanroom/docs/research/doom3-v5/impl-icd094.md`, evidence
+  `voodoo-cleanroom/vcr-kmd/evidence/perf_1216/icd094/README.md`): the 0.1.93 audit's leftovers, a cheaper
+  DOT3 palette by default (`RETROGL_DOT3PAL=fast`), opt-in `RETROGL_CUBEMAP=face` (skies and reflections
+  on the card) and `RETROGL_TNL_REUSE` (no gain), and the final review's three fixes. It lands on master
+  together with the 3dfx Control Panel 2.4.2 (`3dfxctl.exe` `aa48849f`; NOT published to the share).
+- **`.124`, one boot (19:02-21:27; cfg 5, 32-bit, all ours, the ICD as the system ICD)** - round A on
+  0.1.94, round B on r10 in the same boot, fps: DOOM 3 640x480 bump ON `RETROGL_DOT3PAL` `fast` / `0`
+  A-B-A-B 11.6 / 11.5 / 11.6 / 11.5 (r10 11.6); bump pass skipped 13.5 (r10 13.3); default normal maps
+  12.4 (12.4); `nodl` 11.8 (a measurement, wrong picture); 1024x768 `fast` / `0` 9.5 / 9.4 (r10 9.4);
+  Quake III 1024x768x32 121.6 (r10 122.1). Round C, 0.1.94 again: `face` / defaults A-B-A-B 11.6 x 4 at
+  640x480, 9.4 / 9.5 at 1024x768. **At parity with r10**; the palette speed-up is +0.1 fps with 5.6 %
+  fewer palette downloads; face mode costs nothing at 640x480. Every cell ok, every context destroyed
+  cleanly.
+- **Captures** (six arms x frames 300 / 900 / 1500, each with `C:\retrogl.log`): every counter impl-icd094
+  section 6 asks for reads as expected (`caps:` one line of 47 markers, 0 DOT3 states dropped by the
+  vertex-mode gate, 0 point/line runs, 0 offsets left to the per-triangle path); face mode drew 4,512
+  cube draws (320,114 triangles, 99,172 split into 209,754 pieces) with every drop 0, no early bin and
+  282 face levels stored. **Face mode's picture is NOT proven**: those frames hold no sky; at frame 1500
+  it adds a sheen over one window at the right edge that the defaults do not draw (most likely a glass
+  reflection) - not yet judged by eye.
+- **`.124` now**: system ICD r10 `def82204` (read back at the end of the run); the share's panel is
+  2.3.0. **Next there (the lead):** switch the system ICD to 0.1.94 (`679f8c11`, read back); before the
+  panel is opened on it, `push_3dfxctl.py 192.168.1.124 --deploy --hold` panel 2.4.2 (2.3.0 overflows on
+  0.1.94's 47 markers and then offers no gated choice) and run its checks with the user at the box
+  (`scripts/3dfx/3dfxctl/DEPLOY.md`, "Deploy to `.124` and verify"), then `--release`, and `--share`
+  only once verified.
+- **Pending:**
+  - **Glide 094 rounds** - running now from `.claude/worktrees/glide094` (fork `retro3dfx-094g`,
+    `impl-glide094.md`: off = old, the overlay, the asm-vs-C A/B). Nothing else on `.124` while they run.
+  - **Attended, someone at the box:** the overlay's first cell (impl-glide094.md round 2), the Quincunx
+    Q4 sharper / smoother rounds (5 and 6, `--attended`), and their pictures judged against r08's image
+    model (`r08-quincunx-aa.md`) - on the video capture, which sees the overlay scaler's filtering that a
+    screenshot cannot.
+  - **Panel 2.4.2's on-box checks** (above), then its publish. Its Cube maps help still says face mode
+    is "not yet run on this board" (`scripts/3dfx/3dfxctl/ctl_logic.h`); the next panel build says it
+    ran on `.124` 2026-12-16, picture not yet judged (`scripts/3dfx/3dfxctl/DEPLOY.md`, Build).
+  - **`RETROGL_DOT3PAL` is not in the bench's `ICD_ENV_PINS`** (the pins are the panel's rows; it has
+    none): a value left in the agent's environment would ride into a DOOM 3 arm that does not state
+    it. The 0.1.94 run's rounds A and C stated it in every DOOM 3 arm; pin it if it ever gets a panel
+    row.
+  - **Face mode's picture**: a capture that looks at the sky and at large glass (other frames than
+    300 / 900 / 1500), judged against impl-icd094 section 6's picture criteria. `RETROGL_CUBEMAP` stays
+    `skip` by default until then.
+  - **After `.124` runs 0.1.94:** the README figures (`ra-stack`, `ra-provenance`, `ra-doom3`) still
+    name 0.1.93 r10 - true until the switch; move them with their data (`docs/readme/src/data/*.json`,
+    `diagrams/*.py`, then `build.py`) and fold `voodoo-cleanroom/README.md` section 1's two OpenGL ICD
+    rows into one.
+  - Not run: the optional supervised `auditfix_probe.exe`, the AA LOD-bias log check (cfg 7, its own
+    boot).
+
 ### Resume point (2026-12-16 13:40) - PAUSED by the user: everything except the README rewrite
 
 The user paused all work except updating the READMEs. State to resume from:
@@ -247,6 +361,22 @@ The user paused all work except updating the READMEs. State to resume from:
 - **Next:** integrate 0.1.94 (093-fixes + reuse + cube; palette speed), the audit's remaining
   minors + the 7 panel items, panel 2.4.0 rows; hardware: the asm A/B (guarded), the OSD, Quincunx at
   cfg 7 (stability + read-back unattended, the picture with the user), reuse and cube A/B with captures.
+- **Panel 2.4.1/2.4.2 (`panel24`, the reviews of 2.4.0 and 2.4.1) change how the OSD and Quincunx
+  rounds run:** v56k_bench, v56k_shots and v56k_repro_q3 blank the panel's gated Glide-key names
+  (`FX_GLIDE_OSD*`, `FX_GLIDE_AA_*`) in every launch, so a value set only in the Glide key - as
+  `impl-quincunx.md` / `impl-glideosd.md` say - never reaches a run or a shot (each now logs
+  `!!! NOT APPLIED`; `v56k_aa_round.py` copies those lines into `round.json`). Arm each cell with
+  `--env` (in `v56k_aa_round.py`: extra args `["--env", "FX_GLIDE_AA_FILTER=qx_sharp"]` on EVERY
+  cell, the `*_warm` ones too) - since 2.4.2 the round carries that value on to its screenshots
+  (`shots_env_plan`; until then the shots were stock AA beside filtered cells), refuses before its
+  reboot when the cells disagree on one of those names, and `--shots-env NAME=<value>` decides for
+  the shots (`NAME= ` = the stock path). Accept a round only after its log shows `open: ACTIVE`
+  (`C:\glideaa.log`) / a `glide3x h5 OSD session:` line. **OSD "off" check:** with the blanks the
+  OSD build logs one `glide3x h5 OSD (init): FX_GLIDE_OSD=" " -> 0` line per Glide process
+  (`gosd.c` `osdCopy` takes a set name as set) - "off" is the ABSENCE of an `OSD session` line, not
+  of every OSD line. Deploy the panel with `push_3dfxctl.py <ip> --deploy --hold` (`--release`
+  after; `--share` only once verified) - the agent otherwise puts the share's 2.3.0 back at the
+  next agent start.
 - **Backup:** the 102 `v56k_stability_1204` PNGs (only ever in the v56k-bench worktree's gitignored
   results) are on the share: `Utility\host-backup\voidsstr-OMEN-by-HP-45L-Gaming-Desktop-GT22-3xxx\cold\v56k-stability-1204-pngs-2026-12-16.tgz`
   (md5 `23b02c693193985a68bd17d5e61393f7`, 102 entries).

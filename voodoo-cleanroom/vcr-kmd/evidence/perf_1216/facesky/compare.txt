@@ -1,0 +1,22 @@
+facesky compare: threshold 8 levels; frame = demo1 frame; share = pixels differing; group = largest connected region (full-res box); dmean = mean(face - def) inside the group, all channels
+frame   100: share  0.22 %  group   1008 px box (136, 128, 176, 160)  dmean   +9.6
+frame   200: share  0.50 %  group   1824 px box (260, 124, 316, 164)  dmean  -20.2
+frame   300: share  3.32 %  group   5488 px box (236, 340, 308, 472)  dmean   -3.9
+frame   400: share  0.00 %  no differing region
+frame   500: share  0.00 %  no differing region
+frame   600: share 24.32 %  group  52576 px box (308, 0, 640, 480)  dmean   -6.1
+frame   700: share  2.85 %  group  11072 px box (348, 64, 500, 208)  dmean   -7.1
+frame   800: share  6.78 %  group  21216 px box (0, 12, 196, 376)  dmean   -3.4
+frame   900: share  0.00 %  no differing region
+frame  1000: share 26.27 %  group  78416 px box (0, 0, 232, 480)  dmean   -7.4
+frame  1100: share 22.09 %  group  65872 px box (0, 0, 196, 480)  dmean   +7.1  CANDIDATE
+frame  1200: share  9.04 %  group  26016 px box (512, 144, 640, 436)  dmean   -9.5
+frame  1300: share  9.24 %  group  36368 px box (444, 0, 640, 288)  dmean   -6.2
+frame  1400: share  3.33 %  group   9200 px box (480, 176, 624, 272)  dmean  +10.2  CANDIDATE
+frame  1500: share  2.52 %  group   8048 px box (552, 148, 640, 252)  dmean  +15.5  CANDIDATE
+frame  1600: share  4.67 %  group  15792 px box (460, 16, 608, 200)  dmean   -9.2
+frame  1700: share  7.34 %  group  26112 px box (436, 164, 636, 356)  dmean  +10.8  CANDIDATE
+frame  1800: share  0.00 %  no differing region
+frame  1900: share  0.00 %  no differing region
+frame  2000: share  0.00 %  no differing region
+frame  2100: share  0.00 %  no differing region

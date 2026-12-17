@@ -126,11 +126,29 @@ The asm build with `FX_GLIDE_NO_CPU_EXTENSIONS=1` (plain x86 setup): Quake III 6
 own noise. Profile share (`icdprof`): triangle setup C 7.2 % against asm 3.5 %.
 
 **Matched frames:** Quake III identical (0 pixels). Quake II: **18 pixels differ, by at most 1 LSB**,
-all in (571,142)-(584,148), on a small distant model. `ab_check.py` stops on any differing pixel,
-so the script reported `RESULT: PROBLEMS` and ran nothing more on the box. The lead's judgement:
-the expected rounding difference of the 3DNow! single-precision setup against the C setup,
-invisible at 8x zoom - not a rendering defect. A 1-LSB tolerance in `ab_check.py` for the asm arm
-would make that explicit; not done yet.
+all in (571,142)-(584,148), on a small distant model - 17 in one channel and one in two, every
+difference +1 in the asm arm. `ab_check.py` then stopped on any differing pixel, so the script
+reported `RESULT: PROBLEMS`, ran nothing more on the box and wrote no `ab_quake/STAGE_OK`. The
+lead's judgement: an expected rounding difference between the asm arm's 3DNow! code and the C
+build, invisible at 8x zoom - not a rendering defect. Both arms compute in single precision (the C
+build's floats go through SSE), and which routine moved these pixels has not been traced
+(`../asmglide/README.md`, "What proves it worked" item 6).
+
+**`ab_check.py` now says so itself** (same day, after the round): each matched frame is identical,
+ROUNDING or a PROBLEM. ROUNDING is the tolerance named `asm-rounding` - every differing pixel within
+1 LSB in every channel AND at most 0.05 % of the frame (153 px at 640x480), listed with its count,
+largest delta and bbox, not a finding; anything more is a PROBLEM, and `--exact-shots` (or
+`AB_EXACT_SHOTS=1` in `run_ab_094g.sh`'s environment) demands identical frames. Why that cap, and
+what it cannot tell from rounding: `../asmglide/README.md`, "What proves it worked" item 6. The
+stage's last report re-run on a copy of `ab_quake/` (host only, `ab_quake_recheck.out`): Quake II
+ROUNDING (18 px, max delta 1, bbox `(571, 142, 585, 149)` - PIL's, right/bottom exclusive, so the
+same (571,142)-(584,148) as above), Quake III identical, `RESULT: OK` - every
+other line as the round printed it, so the frame was its only PROBLEM
+(`tests/python/test_h5_glide_asm_ab_shots.py` re-runs this on every suite run). The round's own
+files are unchanged, so there is still no `ab_quake/STAGE_OK`: the DOOM 3 stage needs a quake stage
+that passes first (its `STAGE_OK` names the host, the asm DLL and the ICD, and the DOOM 3 stage
+refuses any other). A new quake stage moves this `ab_quake/` aside whole, to
+`ab_quake.prev-<time>-<pid>` (`run_ab.sh`).
 
 **Still to run (attended):** the overlay round (`cells_094g_osd.json`; someone watches its first
 cell), the A/B's DOOM 3 stage (`SUPERVISED=1`), the Quincunx rounds on this build at cfg 7

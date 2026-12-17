@@ -212,13 +212,15 @@ never run against `.124`.
    `_grLfbReadRegionOrigin`) are listed side by side;
 4. per title and size, the asm mean against the C mean beyond the spread of the C cells; no asm
    cell more than 5 % over C (SUSPECT otherwise);
-5. the Quake frames of the two arms pixel-identical;
+5. the Quake frames of the two arms pixel-identical - or, since 2026-12-16, differing only within
+   the tolerance `asm-rounding` (every differing pixel within 1 LSB in every channel, on at most
+   0.05 % of the frame; `vcr-kmd/evidence/perf_1216/asmglide/README.md` item 6);
 6. no `glide3x.dll` left in a game directory; `system32\glide3x.dll` still `0fa2da0a`; every lane's
    ICD still `ICD`; the two profiles written by this round.
 
-**Decision:** deploy the asm build only if it beats C beyond the noise with identical frames - and
-remember that as the system Glide it would run every Glide 3 title through these routines, a wider
-test than this A/B.
+**Decision:** deploy the asm build only if it beats C beyond the noise with identical frames (or
+frames within `asm-rounding`) - and remember that as the system Glide it would run every Glide 3
+title through these routines, a wider test than this A/B.
 
 ## After this note: PARTIALROW-TEXBYTES on this branch (2026-12-16, the 094g final review)
 

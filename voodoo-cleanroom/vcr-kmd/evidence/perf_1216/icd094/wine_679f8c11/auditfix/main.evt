@@ -1,0 +1,40 @@
+OPEN pixfmt=5
+MARK S1 a constant fill offset over triangles, lines, points
+DRAW 6 6 3 bias=-600 cull=0 zpass=-1 smask=-1
+DRAW 6 2 4 bias=0 cull=0 zpass=-1 smask=-1
+DRAW 6 0 2 bias=0 cull=0 zpass=-1 smask=-1
+DRAW 6 6 3 bias=-600 cull=0 zpass=-1 smask=-1
+MARK S1 end
+MARK S2 two-sided, culling off
+DRAW 6 2 4 bias=0 cull=0 zpass=6 smask=0
+DRAW 6 2 4 bias=0 cull=0 zpass=6 smask=255
+DRAW 6 0 2 bias=0 cull=0 zpass=6 smask=0
+DRAW 6 0 2 bias=0 cull=0 zpass=6 smask=255
+DRAW 6 6 6 bias=0 cull=2 zpass=7 smask=255
+DRAW 6 6 6 bias=0 cull=1 zpass=6 smask=255
+MARK S2 end
+MARK S3 two-sided, GL_FRONT culled
+DRAW 6 2 4 bias=0 cull=0 zpass=6 smask=255
+DRAW 6 0 2 bias=0 cull=0 zpass=6 smask=255
+DRAW 6 6 6 bias=0 cull=2 zpass=7 smask=255
+MARK S3 end
+MARK S4 glPopAttrib
+MARK S4 end
+MARK S5a SUBTRACT, Arg1 ONE_MINUS_SRC_COLOR
+TAC 1 0 0 0 0 0 1 0 0 0 0
+TCC 1 0 0 0 0 0 1 0 0 0 0
+TAC 0 10 1 0 0 8 0 0 0 0 0
+TCC 0 11 2 9 2 0 1 0 0 0 1
+DRAW 6 6 3 bias=0 cull=0 zpass=6 smask=255
+MARK S5a end
+MARK S5b ADD_SIGNED, both ONE_MINUS, scale 2
+TAC 0 10 1 0 0 8 0 0 0 0 0
+TCC 0 11 2 9 4 0 1 0 0 1 0
+MARK S5b end
+MARK S6a DOT3, unit 0 MODULATE, alpha writes only (drawn)
+DRAW 6 6 3 bias=0 cull=0 zpass=6 smask=255
+MARK S6b DOT3, unit 0 REPLACE (dropped)
+MARK S6c DOT3, RGB writes on (dropped)
+MARK S6d DOT3, a grey primary colour (drawn, counted)
+DRAW 6 6 3 bias=0 cull=0 zpass=6 smask=255
+MARK S6 end

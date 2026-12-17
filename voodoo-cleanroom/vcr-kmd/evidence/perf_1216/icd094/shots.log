@@ -1,0 +1,31 @@
+icd094_def_640x480_0.png (640, 480)
+icd094_def_640x480_1.png (640, 480)
+icd094_def_640x480_2.png (640, 480)
+still running after WM_CLOSE
+box ICD restored
+icd094_pal0_640x480_0.png (640, 480)
+icd094_pal0_640x480_1.png (640, 480)
+icd094_pal0_640x480_2.png (640, 480)
+closed cleanly
+box ICD restored
+icd094_skip_640x480_0.png (640, 480)
+icd094_skip_640x480_1.png (640, 480)
+icd094_skip_640x480_2.png (640, 480)
+closed cleanly
+box ICD restored
+icd094_reuse_640x480_0.png (640, 480)
+icd094_reuse_640x480_1.png (640, 480)
+icd094_reuse_640x480_2.png (640, 480)
+closed cleanly
+box ICD restored
+icd094_nodl_640x480_0.png (640, 480)
+icd094_nodl_640x480_1.png (640, 480)
+icd094_nodl_640x480_2.png (640, 480)
+closed cleanly
+box ICD restored
+icd094_face_640x480_0.png (640, 480)
+icd094_face_640x480_1.png (640, 480)
+icd094_face_640x480_2.png (640, 480)
+closed cleanly
+box ICD restored
+system ICD = r10 (def82204)

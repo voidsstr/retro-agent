@@ -443,3 +443,24 @@ def test_a_shot_with_a_picture_and_no_log_stops_the_round(aaf_rnd, tmp_path):
                                       aaf_shots=True)
     assert rc == 8 and len(shots) == 1 and rec["stopped"].startswith("AAF after shot_quake3_640x480: NO C:"), \
         (rc, rec["stopped"])
+
+
+def test_an_aaf_shot_that_says_not_applied_reaches_round_json(aaf_rnd, tmp_path):
+    """panel 2.4.2's rule (master) on the --aaf-shots path too - the merge of worktree-glide094 with
+    master, 2026-12-17: a capture whose v56k_shots said "!!! NOT APPLIED" shows the build's DEFAULT
+    path for that name, so its line goes into round.json, per capture and once for the shots; the
+    shots' environment is recorded, led by the round's --aaf switches"""
+    R = aaf_rnd
+    stub = R._t_stub / "v56k_shots.py"
+    said = "!!! NOT APPLIED: FX_GLIDE_OSD is set (HKLM/x=fps), but every launch blanks it"
+    stub.write_text(stub.read_text().replace('print("1 capture(s)")',
+                                             f'print("[12:00:00]   {said}")\nprint("1 capture(s)")'))
+    rc, _, shots, _, rec = _aaf_round(R, tmp_path, {"*": Q4.Q4_SHARP_800x32}, aaf_shots=True)
+    assert rc == 0 and shots and rec["stopped"] is None, (rc, rec["stopped"])
+    assert rec["shots"]["not_applied"] == [said], rec["shots"].get("not_applied")
+    assert all(s["not_applied"] == [said] and s["aaf"]["ok"] for s in rec["shots"]["aaf"])
+    assert rec["shots"]["env"]["FX_GLIDE_AA_FILTER"] == "qx_sharp" and rec["shots_env"] == rec["shots"]["env"]
+    # a capture that says nothing carries no not_applied (the clean run above it)
+    stub.write_text(stub.read_text().replace(f'print("[12:00:00]   {said}")\n', ""))
+    rc, _, _, _, rec = _aaf_round(R, tmp_path, {"*": Q4.Q4_SHARP_800x32}, aaf_shots=True)
+    assert rc == 0 and "not_applied" not in rec["shots"] and not any("not_applied" in s for s in rec["shots"]["aaf"])

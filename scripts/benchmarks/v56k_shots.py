@@ -136,6 +136,27 @@ async def glide_key(ip):
             rf"\{inst}\Settings\Glide")
 
 
+async def glide_key_not_applied(ip, launch, box=None):
+    """The "!!! NOT APPLIED" lines for every gated Glide-key name the box holds a real
+    value for while the captures' launch blanks it (bench.glide_key_values_blanked over
+    bench.collect_glide_settings). Box unreadable: one line that says the check could
+    not be made - never silence, which would read as "nothing blanked"."""
+    try:
+        gs = await bench.collect_glide_settings(box or bench.Box(ip))
+    except Exception as e:
+        gs, why = None, f"{type(e).__name__}: {e}"
+    else:
+        why = "no key Glide reads could be read"
+    if gs is None or bench.glide_settings_unread(gs):
+        return [f"!!! NOT CHECKED: the Glide-key values could not be read ({why}) - whether "
+                f"a value set there is blanked in these captures is unknown"]
+    return [f"!!! NOT APPLIED: {name} is set ({', '.join(where)}), but every capture's launch "
+            f"blanks it (GLIDE_KEY_PINS) - these shots show the build's DEFAULT path. To "
+            f"capture it, pass --env {name}=<value> (v56k_aa_round: a cell's --env reaches "
+            f"its shots)."
+            for name, where in sorted(bench.glide_key_values_blanked(gs, launch).items())]
+
+
 async def set_aa(ip, key, cfg):
     """Write the topology, then read it back - REGWRITE answers OK for a write
     that created a subkey instead of setting the value."""
@@ -533,8 +554,18 @@ async def amain(a):
     # the run log records an override of a stated value (RETROGL_TEXCOMPRESS ...)
     launch = bench.bench_env("<per config>", a.env)
     log("every capture's launch batch sets: " +
-        " ".join(f"{k}={v}" if v else f"{k}=(unset)" for k, v in launch.items()) +
+        " ".join(f"{k}={v}" if v.strip() else f"{k}=(blank: unset, over the Glide key)" if v
+                 else f"{k}=(unset)" for k, v in launch.items()) +
         (f"  (--env: {' '.join(f'{k}={v}' for k, v in a.env.items())})" if a.env else ""))
+    # Panel 2.4.2 (review of 2.4.1, MAJOR): that batch BLANKS the panel's gated
+    # Glide-key names (bench.GLIDE_KEY_PINS), so a value set only in the Glide key -
+    # the quincunx and OSD rounds' switches - never reaches a capture: the shots show
+    # the build's DEFAULT path. Before panel 2.4.0's pins such a value DID reach the
+    # shots, and v56k_aa_round armed its cells alone - a Quincunx round's shots would
+    # have been stock 4x beside cells whose C:\glideaa.log said ACTIVE. Said here as
+    # the bench campaign says it (v56k_aa_round reads these lines into round.json).
+    for line in await glide_key_not_applied(a.host, launch):
+        log(line)
     log(f"output -> {outdir}")
 
     rows = []

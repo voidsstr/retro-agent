@@ -1,0 +1,238 @@
+{
+ "host": "192.168.1.124",
+ "cfg": 5,
+ "label": "4chip-noaa",
+ "started": "2026-12-16T19:02:32",
+ "cells": [
+  {
+   "name": "d3_warm",
+   "title": "doom3:retrogl",
+   "res": "640x480",
+   "depth": 32,
+   "extra": [
+    "--max-run",
+    "1800",
+    "--cvar",
+    "image_useNormalCompression=1",
+    "--env",
+    "RETROGL_DOT3PAL=fast",
+    "--env",
+    "RETROGL_TNL_REUSE=0"
+   ],
+   "fps": 11.0,
+   "seconds": 301.4
+  },
+  {
+   "name": "d3_bump_640",
+   "title": "doom3:retrogl",
+   "res": "640x480",
+   "depth": 32,
+   "extra": [
+    "--max-run",
+    "1800",
+    "--cvar",
+    "image_useNormalCompression=1",
+    "--env",
+    "RETROGL_DOT3PAL=fast",
+    "--env",
+    "RETROGL_TNL_REUSE=0"
+   ],
+   "fps": 11.6,
+   "seconds": 281.1
+  },
+  {
+   "name": "d3_bump_640_pal0",
+   "title": "doom3:retrogl",
+   "res": "640x480",
+   "depth": 32,
+   "extra": [
+    "--max-run",
+    "1800",
+    "--cvar",
+    "image_useNormalCompression=1",
+    "--env",
+    "RETROGL_DOT3PAL=0",
+    "--env",
+    "RETROGL_TNL_REUSE=0"
+   ],
+   "fps": 11.5,
+   "seconds": 294.6
+  },
+  {
+   "name": "d3_bump_640_b",
+   "title": "doom3:retrogl",
+   "res": "640x480",
+   "depth": 32,
+   "extra": [
+    "--max-run",
+    "1800",
+    "--cvar",
+    "image_useNormalCompression=1",
+    "--env",
+    "RETROGL_DOT3PAL=fast",
+    "--env",
+    "RETROGL_TNL_REUSE=0"
+   ],
+   "fps": 11.6,
+   "seconds": 284.1
+  },
+  {
+   "name": "d3_bump_640_pal0_b",
+   "title": "doom3:retrogl",
+   "res": "640x480",
+   "depth": 32,
+   "extra": [
+    "--max-run",
+    "1800",
+    "--cvar",
+    "image_useNormalCompression=1",
+    "--env",
+    "RETROGL_DOT3PAL=0",
+    "--env",
+    "RETROGL_TNL_REUSE=0"
+   ],
+   "fps": 11.5,
+   "seconds": 290.1
+  },
+  {
+   "name": "d3_skip_640",
+   "title": "doom3:retrogl",
+   "res": "640x480",
+   "depth": 32,
+   "extra": [
+    "--max-run",
+    "1800",
+    "--cvar",
+    "image_useNormalCompression=1",
+    "--env",
+    "RETROGL_DOT3=skip",
+    "--env",
+    "RETROGL_DOT3PAL=fast",
+    "--env",
+    "RETROGL_TNL_REUSE=0"
+   ],
+   "fps": 13.5,
+   "seconds": 259.9
+  },
+  {
+   "name": "d3_default_640",
+   "title": "doom3:retrogl",
+   "res": "640x480",
+   "depth": 32,
+   "extra": [
+    "--max-run",
+    "1800",
+    "--env",
+    "RETROGL_DOT3PAL=fast",
+    "--env",
+    "RETROGL_TNL_REUSE=0"
+   ],
+   "fps": 12.4,
+   "seconds": 259.5
+  },
+  {
+   "name": "d3_bump_640_nodl",
+   "title": "doom3:retrogl",
+   "res": "640x480",
+   "depth": 32,
+   "extra": [
+    "--max-run",
+    "1800",
+    "--cvar",
+    "image_useNormalCompression=1",
+    "--env",
+    "RETROGL_DOT3PAL=nodl",
+    "--env",
+    "RETROGL_TNL_REUSE=0"
+   ],
+   "fps": 11.8,
+   "seconds": 287.0
+  },
+  {
+   "name": "d3_bump_1024",
+   "title": "doom3:retrogl",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--max-run",
+    "1800",
+    "--cvar",
+    "image_useNormalCompression=1",
+    "--env",
+    "RETROGL_DOT3PAL=fast",
+    "--env",
+    "RETROGL_TNL_REUSE=0"
+   ],
+   "fps": 9.5,
+   "seconds": 327.9
+  },
+  {
+   "name": "d3_bump_1024_pal0",
+   "title": "doom3:retrogl",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--max-run",
+    "1800",
+    "--cvar",
+    "image_useNormalCompression=1",
+    "--env",
+    "RETROGL_DOT3PAL=0",
+    "--env",
+    "RETROGL_TNL_REUSE=0"
+   ],
+   "fps": 9.4,
+   "seconds": 339.8
+  },
+  {
+   "name": "q3_warm",
+   "title": "quake3:retrogl",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--cvar",
+    "r_ext_compressed_textures=0",
+    "--env",
+    "RETROGL_TNL_REUSE=0"
+   ],
+   "fps": 121.1,
+   "seconds": 55.3
+  },
+  {
+   "name": "q3_1024",
+   "title": "quake3:retrogl",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--cvar",
+    "r_ext_compressed_textures=0",
+    "--env",
+    "RETROGL_TNL_REUSE=0"
+   ],
+   "fps": 121.6,
+   "seconds": 40.9
+  }
+ ],
+ "shots": null,
+ "stopped": null,
+ "reboot": "activation ok: activated (LICSTATUS/WMI), no activation nag\n  192.168.1.124 MACs: 00:d0:b7:40:96:a9\n  hold armed for 00:d0:b7:40:96:a9\n  rebooting 192.168.1.124: OK\n  agent gone after 10s - waiting for it to come back\n  192.168.1.124 is BACK, agent answering, 98s after going down",
+ "diag_before": {
+  "SliAA": 0,
+  "SliAALive": 0,
+  "SliAAAutoOff": 55,
+  "SliPersistAll": 0,
+  "SliAAVendorRecipe": 1,
+  "PalGuard": 1,
+  "ClutRead": 1,
+  "D3DSafe": 19,
+  "D3DFeat": 3
+ },
+ "updated": "2026-12-16T19:57:39",
+ "diag_after": {
+  "SliAALive": 0,
+  "SliAA": 0,
+  "SliAAAutoOff": 55,
+  "SliPersistAll": 0
+ },
+ "finished": "2026-12-16T19:57:39"
+}

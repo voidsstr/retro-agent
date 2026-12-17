@@ -310,8 +310,10 @@ directory: an earlier attempt's `ab_quake/` or `ab_doom3/` is moved aside, whole
 5. quake stage only, and only after all of the above passed: the two profiles (`icdprof.py
    --fetch --top 200`), the matched frames of both arms (`v56k_shots.py --stack retrogl` /
    `allours`, Quake III and II, 640x480x32, same boot), `post` again, and the full report - which
-   refuses a fetched profile that is empty, has no samples or is byte-identical to the file the box
-   held before the round (`icdprof.py --fetch` writes an empty file and exits 0 when there is none).
+   judges each matched frame (item 6 below: identical, ROUNDING within `asm-rounding`, or a
+   PROBLEM), and refuses a fetched profile that is empty, has no samples or is byte-identical to
+   the file the box held before the round (`icdprof.py --fetch` writes an empty file and exits 0
+   when there is none).
    `ab_quake/STAGE_OK` is written only when all of it passed, and names the host, the asm DLL's md5
    and the ICD's md5; the doom3 stage refuses without it, with any other host, DLL or ICD, and
    without `SUPERVISED=1`.
@@ -319,7 +321,9 @@ directory: an earlier attempt's `ab_quake/` or `ab_doom3/` is moved aside, whole
 The stop-on-failure behaviour is tested without a box (`tests/python/test_h5_glide_asm_ab.py`:
 `run_ab.sh` run with a stub interpreter; `ab_check.py` against a fake agent;
 `tests/python/test_v56k_aa_round_stop.py`: the round's own `amain` over these cells, a real
-subprocess per cell running a stub `v56k_bench.py`). Neither script has run against `.124`.
+subprocess per cell running a stub `v56k_bench.py`). Neither script had run against `.124` when
+this was written; the Glide 094 pair's quake stage ran them there on 2026-12-16
+(`../glide094/README.md`, "On `.124`").
 
 The quake stage: Quake III 1.32c `demo four` timedemo (uncompressed textures) and Quake II
 timedemo, A-B-A-B at 640x480 (the CPU-bound size), one pair at 1024x768, then `q3_c_prof` /
@@ -346,12 +350,37 @@ DOOM 3 lane does not).
 5. fps per title and size: the asm mean against the C mean and the spread between the C cells.
    Expect 0 to +3 % where the CPU limits (640x480), about 0 where the card does. More than +5 %
    on an asm cell is SUSPECT (risk 3).
-6. The Quake frames of the two arms are pixel-identical; any difference is a finding.
+6. The Quake frames of the two arms: each matched frame is judged **identical**, **ROUNDING** or a
+   **PROBLEM**. ROUNDING is the tolerance named `asm-rounding` (`ab_check.py` `SHOT_ROUNDING_*`):
+   every differing pixel within 1 LSB in every channel AND at most 0.05 % of the frame (500 ppm:
+   153 px at 640x480, 393 at 1024x768). Frames are judged only by a report run with `--shots` -
+   the quake stage's last one; `run_ab.sh`'s first report and the doom3 stage's compare none - and
+   that report names its rule on its `shots:` line: `shots: tolerance asm-rounding ...`, or
+   `shots: EXACT ...` when identical frames were demanded. A ROUNDING frame is listed with its
+   count, largest delta and bbox (PIL's, right/bottom exclusive; `ROUNDING:` lines, which the
+   RESULT line counts) and is not a finding. Anything more is a PROBLEM, as before: one pixel 2
+   apart, or 1-LSB changes on more of the frame than the cap. Why a tolerance: the two arms are
+   different code for the same work - the asm arm's 3DNow!/MMX routines against the C build's
+   compiled C, both in single precision (the C build's floats go through SSE, `-mfpmath=sse` in
+   `build-stack.sh`) - and different code need not agree to the last bit: a few pixels one step
+   apart is that signature, where a wrong texel, a moved edge or a bias is not. That is the
+   likely reading, not a traced cause: which routine moved the pixels below has not been found
+   (not xdraw3.asm's PFRCP reciprocals - they are in the clip-coordinate paths, and the ICD draws
+   in window coordinates, `fxglidew.c`). The first round on silicon (the Glide 094 pair,
+   `../glide094/ab_quake/`, 2026-12-16) measured the difference: Quake II's frame differed in 18
+   of 307,200 pixels (59 ppm), 17 in one channel and one in two, every difference +1 in the asm
+   arm, all on one small distant model; Quake III's in none. The cap is ~8x that. A bias every
+   triangle carries, or a dither or gamma change, moves far more of the frame; a geometry or
+   texture fault moves pixels by more than 1. What the tolerance cannot tell from rounding is a
+   defect that moves at most that many pixels by exactly 1: `--exact-shots` (or `AB_EXACT_SHOTS=1
+   ICD=<icd> bash run_ab.sh quake`, which reaches the report through the environment) demands
+   identical frames.
 7. Afterwards no `glide3x.dll` is left in a game directory, `system32\glide3x.dll` is still
    `0fa2da0a` and every lane's ICD is `ICD` (`post`); the two profiles are this round's.
 
 Decision: the asm build is worth deploying only if it beats the C build beyond the noise with
-identical frames. As the system Glide it would also run every other Glide 3 title through the
+identical frames (or frames within `asm-rounding`, item 6 - the lead's judgement of the Quake II
+frame, 2026-12-16). As the system Glide it would also run every other Glide 3 title through the
 routines above - a wider test than this A/B.
 
 ## Files
@@ -369,6 +398,9 @@ routines above - a wider test than this A/B.
 
 Tests: `tests/python/test_h5_glide_asm_build.py` (build, source at the DLLs' commits, DLLs),
 `tests/python/test_h5_glide_asm_ab.py` (`run_ab.sh`, `ab_check.py`, the cells),
+`tests/python/test_h5_glide_asm_ab_shots.py` (the frame verdicts of item 6: the committed Glide 094
+frames - Quake II ROUNDING, Quake III identical, the stage's report re-run RESULT OK - synthetic
+frames at every edge, `--exact-shots` / `AB_EXACT_SHOTS`, the wrappers' report flags),
 `tests/python/test_v56k_aa_round_stop.py` (the round stops after a failed cell),
 `tests/native/test_h5_partialrow_4bit.c` (the partial-row column rule),
 `tests/python/test_h5_lfb_dstalign.py` with `tests/native/harness/h5_lfb_dstline.c` (the LFB

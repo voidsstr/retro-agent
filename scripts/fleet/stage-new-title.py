@@ -141,6 +141,10 @@ def main(argv=None):
     ap.add_argument('--dry-run', action='store_true')
     ap.add_argument('--no-bulk', action='store_true',
                     help='skip the one-session SMB1 put; one put per file only')
+    ap.add_argument('--hold', action='store_true',
+                    help='upload and verify _incoming/<Title> but do NOT promote it - '
+                         'agents skip _ dirs, so a box can be tested against it by hand '
+                         'first; re-run without --hold to promote (unchanged files are skipped)')
     a = ap.parse_args(argv)
     if not NAME.match(a.title):
         raise SystemExit('not a plain title name: %r' % a.title)
@@ -174,6 +178,9 @@ def main(argv=None):
         bad = verify_tree(inc_mnt, files, print)
         if bad:
             raise SystemExit('the incoming tree is not whole - NOT promoted: %s' % bad[:10])
+        if a.hold:
+            print('HELD: %s is whole and verified, NOT promoted (--hold)' % inc_rel)
+            return 0
         final_rel = '%s/%s' % (LIB_REL, a.title)
         rc, out = sharewrite.smb(auth, 'rename %s %s' % (sharewrite.smb_quote(inc_rel),
                                                          sharewrite.smb_quote(final_rel)))

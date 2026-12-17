@@ -1034,6 +1034,10 @@ def test_the_engines_that_do_have_the_minus_one_branch_keep_it():
     # RTCW's launchers are 'new' recipes: check what new_launcher writes
     assert 'ReturnToCastleWolfenstein' not in sf.IDTECH3_NO_CUSTOM_MODE
     src = open(STAGER, encoding='utf-8').read()
+    # CallOfDuty (2026-12-15) has its own branch next to RTCW's: the same
+    # r_mode -1 line WITHOUT com_recommendedSet 1, which in CoD raises a
+    # "Set Optimal Settings?" modal on a box with no config.
+    assert 'elif title == "CallOfDuty":' in src
     assert 'elif title == "ReturnToCastleWolfenstein":' in src
     assert 'idtech3_cfg(mod, fov=False)' in src
     assert '"+set com_recommendedSet 1 " + idtech3_args(fov=False)' in src

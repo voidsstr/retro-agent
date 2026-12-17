@@ -43,7 +43,9 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parents[1]))
 import v56k_diag  # noqa: E402
-from v56k_bench import KEEP_SUFFIX, Box, Quake3, bench_env, find_display_instance, graceful_kill  # noqa: E402
+from v56k_bench import (KEEP_SUFFIX, Box, Quake3, bench_env, collect_glide_settings,  # noqa: E402
+                        find_display_instance, glide_key_values_blanked,
+                        glide_settings_unread, graceful_kill)
 
 
 def log(m):
@@ -101,6 +103,9 @@ async def main_async(a):
     except Exception as e:
         log(f"  dump failed: {e}")
 
+    # the Glide-key values, read before the ring is armed (its seconds are the run's)
+    gs = await collect_glide_settings(box)
+
     # The recorder must be sampling BEFORE the mode switch - that is the part
     # that matters, and once the game is up there is nothing left to see.
     log(f"arming the ring for {a.secs}s @ {a.interval}ms (detached; survives the agent)")
@@ -114,6 +119,16 @@ async def main_async(a):
     # what the sweep cell ran with: the panel's environment rows stated
     # (BENCH_ENV, carrying ICD_ENV_PINS - our ICD's texture storage as the game asks)
     env = bench_env(cfg)
+    # Panel 2.4.2 (review of 2.4.1): that environment BLANKS the panel's gated Glide-key
+    # names (GLIDE_KEY_PINS) - a value set only in the Glide key (the AA filter, the OSD)
+    # does not reach this reproduction, and this script takes no --env. Said, as the
+    # bench campaign and v56k_shots say it.
+    if glide_settings_unread(gs):
+        log("!!! NOT CHECKED: no key Glide reads could be read - whether a Glide-key value "
+            "is blanked in this reproduction is unknown")
+    for name, where in sorted(glide_key_values_blanked(gs, env).items()):
+        log(f"!!! NOT APPLIED: {name} is set ({', '.join(where)}), but this launch blanks it "
+            f"(GLIDE_KEY_PINS) - the reproduction runs the build's DEFAULT path for it")
     log(f"launching Quake III {a.res} {a.depth}-bit at cfg {cfg} - the cell that kills the agent")
     await t.prepare(box, w, h, a.depth, env)
     await t.start(box)

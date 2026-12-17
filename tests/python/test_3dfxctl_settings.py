@@ -31,9 +31,13 @@ clones under voodoo-cleanroom/build/ (the main tree's when a worktree has
 none); without them those checks SKIP loudly - they do not pass.
 """
 import re
+import sys
 from pathlib import Path
 
 import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import fork_source_support as fss  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
 CTL = REPO / "scripts" / "3dfx" / "3dfxctl"
@@ -165,6 +169,92 @@ def _between(text, start, end):
     return text[s:text.index(end, s)]
 
 
+# ---- a GATED row: read by the build that declares its values -----------------------------
+# A row whose every value but the default is gated on a capability marker (panel
+# 2.3.0+: offered only where the installed DLL declares it) writes nothing on a box
+# whose build lacks the values. Its name must still be READ - by the build that
+# declares them. Until that build is on the fork's mainline, it is read at the fork
+# branch named for its values (fork_source_support.PENDING_MARKERS), through the clone's
+# object store.
+
+CHOICES = re.compile(r'\{\s*"([^"]+)",\s*("[^"]*"|NULL)\s*'
+                     r'(?:,\s*CTL_CAP_(ICD|GLIDE)\(\s*"(\w+)"\s*,\s*"([^"]*)"\s*\)\s*)?\}')
+
+
+def choices_of(r):
+    """[(label, value-or-NULL, reader-or-'', var, val)] of a CTL_K_CHOICE row, every
+    initialiser read (a shape the pattern cannot read fails here, never skips)."""
+    m = re.search(r'\{\s*CTL_ID_%s,[^{}]*?,\s*(ctl_c_\w+)\s*,' % r["id"], LOGIC)
+    if not m:
+        return []
+    block = LOGIC[LOGIC.index("static const ctl_choice %s[]" % m.group(1)):]
+    block = _strip_comments(block[:block.index("};")])
+    out = CHOICES.findall(block)
+    assert len(out) == len(re.findall(r'\{\s*"', block)), f"{r['id']}: a choice the pattern cannot read"
+    return out
+
+
+def gated_markers(r):
+    """The markers of a row whose EVERY written value is gated ({} otherwise)."""
+    ch = [c for c in choices_of(r) if c[1] != "NULL"]
+    if not ch or any(not c[2] for c in ch):
+        return set()
+    pre = {"ICD": "RETROGL_CAP:", "GLIDE": "RETRO3DFX_CAP:"}
+    return {f"{pre[c[2]]}{c[3]}={c[4]}" for c in ch}
+
+
+def _pending_sources(root, rel_dirs, markers, name, top_only=False):
+    """({path: comment-stripped text}, ref) at the branch fork_source_support names
+    for EVERY one of `markers` (PENDING_MARKERS), limited to the files that mention
+    "name"; ({}, None) when they are not all pending on one branch (the checkout
+    must read the name then); (None, ref) when the clone does not have that ref."""
+    ref = fss.pending_branch(markers)
+    if ref is None:
+        return {}, None
+    if not fss.has_ref(root, ref):
+        return None, ref
+    out = {}
+    for f in fss.files_containing(root, ref, '"%s"' % name, rel_dirs):
+        if not f.endswith((".c", ".h")):
+            continue
+        if top_only and any(f.startswith(d + "/") and "/" in f[len(d) + 1:] for d in rel_dirs):
+            continue
+        out[f] = _strip_comments(fss.show(root, ref, f))
+    return out, ref
+
+
+def gated_glide_reader(r, name):
+    """[files] where the build declaring Glide row r's values reads `name` through
+    hwcGetenv: the checkout's, else the branch named for its values; pytest.skip when
+    the clone does not have that branch."""
+    glide = _glide()
+    found = glide_reads_via_registry(glide, name)
+    marks = gated_markers(r)
+    if found or not marks:
+        return found
+    src, ref = _pending_sources(GLIDE.parents[1], ["glide3x/h5/glide3/src", "glide3x/h5/minihwc"],
+                                marks, name)
+    if src is None:
+        pytest.skip(f"{r['id']}: {ref}, the branch that declares {sorted(marks)}, is not in this "
+                    f"clone - its reader was NOT checked")
+    return [f"{ref}:{f}" for f in glide_reads_via_registry(src, name)]
+
+
+def gated_icd_reader(r, name):
+    """[files] where the ICD build declaring row r's values getenv()s `name`."""
+    icd = _icd()
+    found = reads_via_getenv(icd, name)
+    marks = gated_markers(r)
+    if found or not marks:
+        return found
+    src, ref = _pending_sources(ICD.parents[3], ["src/mesa/drivers/glide"], marks, name,
+                                top_only=True)
+    if src is None:
+        pytest.skip(f"{r['id']}: {ref}, the branch that declares {sorted(marks)}, is not in this "
+                    f"clone - its reader was NOT checked")
+    return [f"{ref}:{f}" for f in reads_via_getenv(src, name)]
+
+
 def test_the_hwcgetenv_macros_are_what_reads_the_registry():
     glide = _glide()
     fx = glide["glide3/src/fxglide.h"]
@@ -205,9 +295,10 @@ def test_the_glide_key_is_getregpath_s_key():
 @pytest.mark.parametrize("r", [r for r in rows("CTL_LANE_VCR") if r["store"] == "CTL_ST_GLIDE"],
                          ids=lambda r: r["id"])
 def test_every_glide_registry_row_is_read_through_hwcgetenv(r):
-    glide = _glide()
     for n in names(r):
-        assert glide_reads_via_registry(glide, n), (
+        # a gated row (panel 2.4.0's on-screen statistics and AA filters): the build
+        # that declares its values must read it - the fork branch until it is merged
+        assert gated_glide_reader(r, n), (
             f"{r['id']}: {n} is written to the Glide registry key but our Glide never reads it "
             f"through hwcGetenv - the control would do nothing")
 
@@ -217,6 +308,12 @@ def test_every_glide_registry_row_is_read_through_hwcgetenv(r):
 def test_every_environment_row_is_read_from_the_environment(r):
     glide, icd = _glide(), _icd()
     for n in names(r):
+        if gated_markers(r) and "CTL_F_R_GLIDE" not in r["flags"] and not reads_via_getenv(icd, n):
+            # a gated ICD-only row whose build is newer than the clone's checkout
+            # (panel 2.4.0's RETROGL_TNL_REUSE, ICD 0.1.94): read where it is declared
+            assert gated_icd_reader(r, n), (
+                f"{r['id']}: the ICD build that declares its values never getenv()s {n}")
+            continue
         assert reader_of("CTL_ST_ENV", n, glide, icd), (
             f"{r['id']}: nobody reads {n} in {ICD}" + (
                 "" if "CTL_F_R_GLIDE" in r["flags"] else
@@ -276,6 +373,20 @@ def test_the_checker_fails_a_control_that_does_nothing():
     assert reader_of("CTL_ST_GLIDE", "FX_GLIDE_NO_PLUGIN", glide, icd) == []
     # FX_GAMMA is the ICD's own getenv - the Glide key would do nothing
     assert reader_of("CTL_ST_GLIDE", "FX_GAMMA", glide, icd) == []
+    # a GATED row is checked at the fork branch that declares its values (panel 2.4.0)
+    # - and a name that branch does not read comes back empty there as well
+    osd = next(r for r in rows("CTL_LANE_VCR") if r["id"] == "OSD")
+    assert gated_markers(osd) == {"RETRO3DFX_CAP:FX_GLIDE_OSD=fps", "RETRO3DFX_CAP:FX_GLIDE_OSD=full"}
+    src, ref = _pending_sources(GLIDE.parents[1], ["glide3x/h5/glide3/src", "glide3x/h5/minihwc"],
+                                gated_markers(osd), "FX_GLIDE_NOBODY_READS_THIS")
+    assert ref == "origin/retro3dfx-osd"
+    if src is not None:
+        assert glide_reads_via_registry(src, "FX_GLIDE_NOBODY_READS_THIS") == []
+    # a marker no branch is named for is never looked up at a branch
+    assert _pending_sources(GLIDE.parents[1], ["glide3x/h5"], {"RETRO3DFX_CAP:FX_GLIDE_X=1"},
+                            "FX_GLIDE_X") == ({}, None)
+    # an ungated row is never sent to a branch: its reader must be in the checkout
+    assert gated_markers(next(r for r in rows("CTL_LANE_VCR") if r["id"] == "LOD_DITHER")) == set()
 
 
 def test_texture_compression_is_an_environment_row_because_only_the_icd_reads_it():
@@ -297,11 +408,18 @@ def test_texture_compression_is_an_environment_row_because_only_the_icd_reads_it
     assert glide_reads_via_registry(glide, "RETROGL_TEXCOMPRESS") == []
     assert reads_via_getenv(glide, "RETROGL_TEXCOMPRESS") == []
     assert reader_of("CTL_ST_GLIDE", "RETROGL_TEXCOMPRESS", glide, {}) == []
-    # the choices: the default deletes the value, Off writes "0", nothing forces it on
-    block = LOGIC[LOGIC.index("static const ctl_choice ctl_c_texcompress[]"):]
-    block = block[:block.index("};")]
-    assert re.findall(r'\{\s*"([^"]+)",\s*("[^"]*"|NULL)\s*\}', block) == [
-        ("Game decides (default)", "NULL"), ("Off - full-quality textures", '"0"')]
+    # the choices: the default deletes the value, Off writes "0", and the one value
+    # that forces it on, "force" (ICD 0.1.92+), is GATED: offered only where an ICD
+    # declares RETROGL_CAP:RETROGL_TEXCOMPRESS=force (0.1.89-0.1.91 read it as an
+    # unknown word). Two- and three-member initialisers are both read and every one
+    # is counted (choices_of), so a shape the pattern cannot read fails instead of
+    # being skipped: until 2.4.0 this check read two-member initialisers only and
+    # kept passing with Force in the table (audit of panel 2.3.0).
+    assert choices_of(r) == [
+        ("Game decides (default)", "NULL", "", "", ""),
+        ("Off - full-quality textures", '"0"', "", "", ""),
+        ("Force - plain textures compressed too (FXT1, fastest)", '"force"', "ICD",
+         "RETROGL_TEXCOMPRESS", "force")]
 
 
 # ---- the kernel switches --------------------------------------------------------------------

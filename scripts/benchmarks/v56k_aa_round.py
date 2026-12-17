@@ -17,7 +17,15 @@ One AA setting (Glide's SSTH3_SLI_AA_CONFIGURATION, 4 chips: 6 = 2x, 7 = 4x,
   5. the matched-frame screenshots (v56k_shots.py --no-reboot): the engine's
      own capture at a fixed demo frame, lossless, our ICD - these READ the
      anti-aliased framebuffer back, which is why they come last (none in an
-     --aaf round unless --aaf-shots: see below);
+     --aaf round unless --aaf-shots: see below). They take the
+     cells' gated Glide-key switches (FX_GLIDE_AA_FILTER=qx_sharp in every
+     cell's --env -> the shots' too; shots_env_plan) - every launch BLANKS those
+     names, so without this a Quincunx round photographed stock AA. Cells that
+     disagree on one stop the round before its reboot until --shots-env says
+     which; a "!!! NOT APPLIED" line from any cell or the shots goes into
+     round.json (panel 2.4.2). An --aaf round's own switches reach its shots
+     as they reach every cell (shots_round_env), and one that takes no shots
+     refuses nothing for them;
   6. ALWAYS, if the box still answers: Diag\\SliAA = 0 and cfg 5 in both Glide
      keys, each read back, and the kernel's ring saved.
 
@@ -110,7 +118,10 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 sys.path.insert(0, str(REPO))
+sys.path.insert(0, str(HERE))
 from client.retro_protocol import RESP_ERROR, RESP_OK_BINARY, RetroConnection  # noqa: E402
+# the gated Glide-key names every v56k_bench / v56k_shots launch blanks (panel 2.4.0+)
+from v56k_bench import GLIDE_KEY_PINS  # noqa: E402
 
 SECRET = "retro-agent-secret"
 DIAG = r"SYSTEM\CurrentControlSet\Services\vcrmp\Diag"
@@ -269,17 +280,112 @@ def bench_argv(cell, cfg, host, outdir, python=sys.executable, env=()):
     return argv
 
 
+def cell_env(extra):
+    """{K: V} for every `--env K=V` (or `--env=K=V`) among a cell's extra v56k_bench args."""
+    out, i, extra = {}, 0, [str(x) for x in (extra or [])]
+    while i < len(extra):
+        a = extra[i]
+        kv = extra[i + 1] if a == "--env" and i + 1 < len(extra) else \
+            a[len("--env="):] if a.startswith("--env=") else None
+        if kv is not None:
+            k, sep, v = kv.partition("=")
+            if sep and k:
+                out[k] = v
+            i += 2 if a == "--env" else 1
+            continue
+        i += 1
+    return out
+
+
+def shots_env_plan(cells, shots_env):
+    """The shots' environment for the gated Glide-key names (v56k_bench.GLIDE_KEY_PINS:
+    FX_GLIDE_OSD*, FX_GLIDE_AA_FILTER, _AA_LOD_BIAS, _AA8_ROOKS) the cells arm:
+    (env {K: V} - every --shots-env value, plus what is carried -, carried {K: V},
+    problems [why], uncarried {K: [cell names]}).
+
+    Panel 2.4.2 (review of 2.4.1, MAJOR): every v56k_shots launch BLANKS those names
+    and the shots took only --shots-env - never a cell's --env - so a Quincunx round
+    armed through its cells (as the v56k plan and DEPLOY.md said) photographed STOCK
+    anti-aliasing beside cells whose C:\\glideaa.log said ACTIVE: its shots matched
+    round A, "Quincunx changes nothing visible". Now:
+      * a --shots-env K=V is the shots' value for K (the operator's word wins);
+      * else a name every cell gives ONE value is carried to the shots (a blank or an
+        absent name both mean the stock path);
+      * else - some cells arm it and some do not, or with different values - there is
+        no one picture to take: a PROBLEM, and the round refuses before it reboots,
+        until --shots-env says which (`K= ` asks for the stock path).
+    Every other --env of the cells (RETROGL_COLOR16, FX_GLIDE_SWAPPENDINGCOUNT ...)
+    still does not reach the shots, as before - an A/B of those across a round's cells
+    is normal (the pass-B cell files) - and is returned in `uncarried` to be said."""
+    env = {}
+    for e in shots_env or []:
+        k, sep, v = str(e).partition("=")
+        if sep and k:
+            env[k] = v
+    carried, problems, uncarried = {}, [], {}
+    per = [(c[0], cell_env(c[4] if len(c) > 4 else [])) for c in cells]
+    for name in GLIDE_KEY_PINS:
+        votes = {}
+        for cname, ce in per:
+            v = ce.get(name)
+            votes.setdefault(v if v is not None and v.strip() else None, []).append(cname)
+        if name in env or set(votes) <= {None}:
+            continue
+        if len(votes) == 1:
+            carried[name] = next(iter(votes))
+            env[name] = carried[name]
+            continue
+        said = "; ".join(f"{'stock (unset/blank)' if v is None else repr(v)}: "
+                         f"{', '.join(ns[:3])}{f' and {len(ns) - 3} more' if len(ns) > 3 else ''}"
+                         for v, ns in votes.items())
+        problems.append(f"the cells disagree on {name} ({said}) - the shots can take ONE "
+                        f"picture: pass --shots-env {name}=<value> (`{name}= ` for the stock "
+                        f"path), or give every cell the same --env")
+    for cname, ce in per:
+        for k in ce:
+            if k not in GLIDE_KEY_PINS and k not in env:
+                uncarried.setdefault(k, []).append(cname)
+    return env, carried, problems, uncarried
+
+
+# "!!! NOT APPLIED: ..." / "!!! NOT CHECKED: ..." - v56k_bench's campaign start,
+# v56k_shots and v56k_repro_q3 (glide_key_values_blanked): a Glide-key value the
+# launch blanked, or a check that could not be made
+NOT_APPLIED_RE = re.compile(r"!!! NOT (?:APPLIED|CHECKED): [^\r\n]*")
+
+
+def not_applied(text):
+    """Every distinct "!!! NOT APPLIED/CHECKED" line in a cell's or the shots' output."""
+    out = []
+    for m in NOT_APPLIED_RE.findall(text or ""):
+        if m not in out:
+            out.append(m)
+    return out
+
+
 def shots_argv(a, cfg, shot_dir, env, games=None, res=None, python=sys.executable):
-    """v56k_shots.py's command line for this round: the round's games and resolutions - or ONE
-    of each (an --aaf-shots launch) - at its cfg, in this boot (--no-reboot), every K=V of env an
-    --env (an --aaf round's switches, then --shots-env)."""
+    """v56k_shots.py's command line for this round's screenshots: the round's games and
+    resolutions - or ONE of each (an --aaf-shots launch) - at its cfg, in this boot
+    (--no-reboot), every K=V of `env` (shots_round_env: an --aaf round's switches, then
+    shots_env_plan's - every --shots-env, plus the cells' carried Glide-key switches) an --env."""
     argv = [python, str(HERE / "v56k_shots.py"), "--host", a.host, "--configs", str(cfg),
             "--games", games or a.shots_games or DEFAULT_SHOTS["games"],
             "--res", res or a.shots_res or DEFAULT_SHOTS["res"],
             "--depth", str(DEFAULT_SHOTS["depth"]), "--no-reboot", "--outdir", str(shot_dir)]
-    for e in env:
-        argv += ["--env", e]
+    for k, v in env.items():
+        argv += ["--env", f"{k}={v}"]
     return argv
+
+
+def shots_round_env(aaf_env, plan_env):
+    """The shots' process environment {K: V}: an --aaf round's switches (aaf_cell_env - they
+    reach every cell through bench_argv(env=...), never a cell's own --env, so shots_env_plan
+    cannot see them), then shots_env_plan's (every --shots-env, the cells' carried Glide-key
+    switches), which win a name both give: the operator's word, or what the cells' own --env
+    gave them (it follows the --aaf switches on each cell's command line too)."""
+    env = dict(str(kv).split("=", 1) for kv in aaf_env)
+    env.update(plan_env)
+    return env
 
 
 def aaf_failed_launches(rec):
@@ -899,10 +1005,36 @@ async def amain(a):
                 + ("ATTENDED - be ready to cut the power; C:\\glideaa.log and "
                    f"{AAF_TRACE} name the last register write after a freeze"
                    if a.attended else "--filter-proven (an attended round of it ran clean)"))
+    # panel 2.4.2: the shots get the cells' Glide-key switches (shots_env_plan) - decided
+    # here, before the reboot, so a round whose cells disagree stops at no cost. An --aaf
+    # round takes shots only with --aaf-shots (one launch per game and resolution, below):
+    # its own switches lead their environment (shots_round_env), and a round that takes no
+    # shots has no picture for the cells to disagree about
+    takes_shots = not a.no_shots and (not aaf or getattr(a, "aaf_shots", False))
+    plan_env, carried, problems, uncarried = shots_env_plan(cells, a.shots_env)
+    shots_env = shots_round_env(aaf_env, plan_env)
+    shot_cmd = shots_argv(a, cfg, outdir / "shots", shots_env) if takes_shots and not aaf else None
+    if takes_shots:
+        for k, v in carried.items():
+            log(f"  shots: {k}={v} carried from the cells (every cell arms it)")
+        for k, ns in uncarried.items():
+            log(f"  shots: the cells' --env {k} ({', '.join(ns[:3])}{' ...' if len(ns) > 3 else ''}) "
+                f"does not reach the shots (--shots-env {k}=<value> to photograph it)")
     if a.dry_run:
         for p in plan:
             print("  ", p)
+        if shot_cmd:
+            print("  ", " ".join(shot_cmd[1:]))
+    if problems and takes_shots:
+        rec["stopped"] = "shots: " + "; ".join(problems)
+        for p in problems:
+            log(f"  REFUSING: {p}")
+        if not a.dry_run:
+            (outdir / "round.json").write_text(json.dumps(rec, indent=1))
+        return 8
+    if a.dry_run:
         return 0
+    rec["shots_env"] = shots_env
 
     def save_rec():
         rec["updated"] = datetime.now().isoformat(timespec="seconds")
@@ -994,10 +1126,17 @@ async def amain(a):
             st = re.findall(r"status[=:]\s*(\S+)", out)
             if fps is None:
                 row["note"] = (out.strip().splitlines() or ["(no output)"])[-1][:300]
+            # a Glide-key value this cell's launch blanked (v56k_bench says it at its
+            # start): the cell measured the build's DEFAULT path for that name
+            na = not_applied(out)
+            if na:
+                row["not_applied"] = na
             rec["cells"].append(row)
             log(f"  [{i}/{len(cells)}] {name:<14} {cell[1]:<15} {cell[2]}x{cell[3]}  "
                 f"{f'{fps:.1f} fps' if fps is not None else 'NO RESULT: ' + row.get('note', '')}"
                 f"{'' if rc == 0 else '  (timed out)' if rc is None else f'  (v56k_bench exit {rc})'}")
+            for line in na:
+                log(f"      {line}")
             save_rec()
             if not await alive(a.host):
                 rec["stopped"] = f"the agent stopped answering after {name} - the box has probably frozen"
@@ -1038,7 +1177,7 @@ async def amain(a):
                     f"glide3x.dll this cell staged may still sit beside the game exe.")
                 return CELL_FAILED_RC
 
-        shots_env = list(aaf_env) + list(a.shots_env)
+        # shots_env (shots_round_env) and shot_cmd were decided before the reboot
         if not a.no_shots and aaf and not getattr(a, "aaf_shots", False):
             rec["shots"] = {"skipped": AAF_SHOTS_SKIPPED}
             log(f"  shots: none - {AAF_SHOTS_SKIPPED} (--aaf-shots takes them, each judged like a cell)")
@@ -1050,7 +1189,7 @@ async def amain(a):
             shot_dir = outdir / "shots"
             games = [g for g in (a.shots_games or DEFAULT_SHOTS["games"]).split(",") if g]
             resl = [r_ for r_ in (a.shots_res or DEFAULT_SHOTS["res"]).split(",") if r_]
-            rec["shots"] = {"files": [], "aaf": []}
+            rec["shots"] = {"files": [], "aaf": [], "env": shots_env}
             for res_ in resl:
                 for g in games:
                     tag = f"shot_{g}_{res_}"
@@ -1073,6 +1212,13 @@ async def amain(a):
                     (outdir / f"{tag}.log").write_text(out)
                     new = sorted(p_.name for p_ in pngs() - before)
                     rec["shots"]["files"] += new
+                    # a Glide-key value this capture's launch blanked (v56k_shots says it): the
+                    # capture shows the build's DEFAULT path for that name (panel 2.4.2)
+                    na = not_applied(out)
+                    for line in na:
+                        log(f"      {line}")
+                        if line not in rec["shots"].setdefault("not_applied", []):
+                            rec["shots"]["not_applied"].append(line)
                     save_rec()
                     if not await alive(a.host):
                         rec["stopped"] = (f"the agent stopped answering after {tag} - the box has probably "
@@ -1083,7 +1229,8 @@ async def amain(a):
                         return 6
                     verdict, stop = await aaf_judge_launch(a.host, aaf_log, traced, outdir, tag, aaf, cfg,
                                                            bool(new))
-                    rec["shots"]["aaf"].append({"shot": tag, "files": new, "aaf": verdict})
+                    rec["shots"]["aaf"].append({"shot": tag, "files": new, "aaf": verdict,
+                                                **({"not_applied": na} if na else {})})
                     save_rec()
                     log(f"      {len(new)} PNG(s); AAF: {'ok' if verdict['ok'] else 'FAILED'} - {verdict['why']}")
                     if stop:
@@ -1093,9 +1240,9 @@ async def amain(a):
                             f"launched in this boot")
                         return 8
             log(f"  shots: {len(rec['shots']['files'])} PNG(s)")
-        elif not a.no_shots:
+        elif shot_cmd:
             shot_dir = outdir / "shots"
-            argv = shots_argv(a, cfg, shot_dir, shots_env)
+            argv = shot_cmd
             log(f"  shots: {' '.join(argv[2:])}")
             try:
                 r = subprocess.run(argv, capture_output=True, text=True, timeout=a.cell_timeout * 3, cwd=str(REPO))
@@ -1104,8 +1251,13 @@ async def amain(a):
                 out = f"[v56k_aa_round: shots timed out]"
             (outdir / "shots.log").write_text(out)
             files = sorted(p.name for p in shot_dir.glob("*.png")) if shot_dir.exists() else []
-            rec["shots"] = {"files": files, "tail": out.strip().splitlines()[-4:]}
+            rec["shots"] = {"files": files, "tail": out.strip().splitlines()[-4:], "env": shots_env}
+            na = not_applied(out)
+            if na:
+                rec["shots"]["not_applied"] = na
             log(f"  shots: {len(files)} PNG(s)")
+            for line in na:
+                log(f"      {line}")
             save_rec()
             if not await alive(a.host):
                 rec["stopped"] = "the agent stopped answering after the screenshots - the box has probably frozen"
@@ -1129,7 +1281,14 @@ async def amain(a):
     for row in rec["cells"]:
         log(f"  {row['name']:<14} {row['res']}x{row['depth']:<3} "
             f"{row['fps'] if row['fps'] is not None else '-'}"
+            f"{'  !!! NOT APPLIED/CHECKED (round.json)' if row.get('not_applied') else ''}"
             + (f"  AAF {'ok' if row['aaf']['ok'] else 'FAILED'}: {row['aaf']['why']}" if row.get("aaf") else ""))
+    n_na = sum(1 for row in rec["cells"] if row.get("not_applied"))
+    if n_na or (rec.get("shots") or {}).get("not_applied"):
+        log(f"!!! {n_na} cell(s){' and the shots' if (rec.get('shots') or {}).get('not_applied') else ''} "
+            f"said NOT APPLIED (a Glide-key value the launch blanked: they show the build's "
+            f"DEFAULT path for it, not the value in the key) or NOT CHECKED (the key could not "
+            f"be read) - see round.json")
     rc = 0
     if aaf and (aaf_scaler_write(aaf, cfg) or (cfg == 8 and _word(aaf.get("FX_GLIDE_AA8_ROOKS")) in
                                                ("1", "on", "yes", "true"))):
@@ -1166,7 +1325,10 @@ def main():
     ap.add_argument("--shots-games", default=None, help="override the shot games (comma list), e.g. quake2")
     ap.add_argument("--shots-res", default=None, help="override the shot resolutions (comma list)")
     ap.add_argument("--shots-env", action="append", default=[], metavar="K=V",
-                    help="extra process environment for the SHOTS only (e.g. RETRO_GLIDE_AA_LFB_READ=1)")
+                    help="extra process environment for the SHOTS only (e.g. RETRO_GLIDE_AA_LFB_READ=1). "
+                         "A gated Glide-key switch (FX_GLIDE_OSD*, FX_GLIDE_AA_*) every cell arms with one "
+                         "value is carried to the shots without it; when the cells disagree the round "
+                         "refuses until this names the shots' value ('K= ' = the stock path)")
     ap.add_argument("--no-shots", action="store_true")
     ap.add_argument("--aaf-shots", action="store_true",
                     help="an --aaf round takes no screenshots by default (each is a filter-on Glide open, "
@@ -1195,6 +1357,9 @@ def main():
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
     a.only = [x for x in a.only.split(",") if x]
+    bad = [e for e in a.shots_env if "=" not in e or not e.split("=", 1)[0]]
+    if bad:
+        ap.error(f"--shots-env takes K=V, got {bad}")
     why = refuse_cfg(a.cfg, a.allow_suspect)
     if why:
         ap.error(why)
