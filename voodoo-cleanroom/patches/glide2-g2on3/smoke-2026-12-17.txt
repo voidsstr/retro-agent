@@ -1,0 +1,39 @@
+ok   undecorated grDrawTriangle resolves to the same code
+ok   grSstQueryHardware TRUE
+ok   hwconfig: 1 board, type VOODOO, 32 MB, 2 TMUs, TMU 16 MB
+ok   version starts with 2.60.00.0415 g2on3
+ok   grSstWinOpen TRUE
+ok   open passes Glide 2's arguments through
+ok   layout: XY at 0
+ok   layout: depth is ooz (24), not z
+ok   layout: Q is oow (32)
+ok   layout: ST0 at 36
+ok   layout: ST1 off without a hint
+ok   STWHINT ST_DIFF_TMU1 enables ST1
+ok   only TMU1 texturing enables ST1 (Glide 2 sends its s/t)
+ok   grDrawTriangle hands Glide 3 the game's own vertices (zero copy)
+ok   polygon list = one contiguous GR_POLYGON, stride 60
+ok   indexed polygon = one grDrawVertexArray GR_POLYGON
+ok   AA line wraps GR_AA_ORDERED on
+ok   AA line wraps GR_AA_ORDERED off
+ok   grTexSource leaves the game's GrTexInfo alone
+ok   grTexSource converts LODs (the stub sees a copy)
+ok   mip level: GR_LOD_256 -> LOG2 8, aspect 1x1 -> 0
+ok   fog: iterated alpha -> GR_FOG_WITH_ITERATED_ALPHA_EXT
+ok   LFB write gains pixelPipeline FALSE
+ok   table download drops the TMU
+ok   NCC table select drops the TMU
+ok   depth bias: only Glide 2's 16 bits, sign-extended (+16)
+ok   depth bias: 0xffff is -1
+ok   buffer clear: depth is 16 bits
+ok   grBufferNumPending via grGet
+ok   grSstIdle = grFinish
+ok   constant colour 4 packed ARGB
+ok   guColorCombineFunction TEXTURE_TIMES_ITRGB
+ok   grSstScreenWidth from the viewport
+ok   GrState restore hands back the saved Glide 3 state
+ok   a stale GrState copy is refused loudly
+ok   an unported gu* call reaches the game's error callback
+ok   close passes our context to Glide 3
+ok   shutdown
+RESULT pass=38 fail=0

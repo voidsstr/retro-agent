@@ -1,0 +1,1395 @@
+From 79983c9f1973bbc46df363aa38615710f76d3c91 Mon Sep 17 00:00:00 2001
+From: voidsstr <perrymb@gmail.com>
+Date: Thu, 17 Dec 2026 10:17:44 -0500
+Subject: [PATCH] glide2x/g2on3: a Glide 2 glide2x.dll for the Voodoo 4/5 over
+ our h5 glide3x (clean-room lane, first slice)
+
+A thin Glide 2 -> Glide 3 layer, our own code, to replace AmigaMerlin 3.1's
+glide2x.dll translator on .124. Design and evidence:
+retro-agent voodoo-cleanroom/docs/glide2-h5-plan.md.
+
+- g2on3.h: every translation decision as pure C (LOD/aspect renumbering,
+  the zero-copy vertex layout and its STW-hint/TMU rule, fog modes,
+  grConstantColorValue4 packing, the gu.c/digutex.c combine tables,
+  GrHwConfiguration, the GrState side table, the resolution table).
+  Tested by retro-agent tests/native/test_glide2_g2on3.c.
+- g2on3.c: the DLL. Loads glide3x.dll from its own directory, then the
+  system directory (never the game's, so a game-local nGlide cannot capture
+  it), FX_G2ON3_GLIDE3 overrides; refuses to run on a glide3x missing any of
+  the 82 entry points it uses. grVertexLayout describes Glide 2's GrVertex so
+  draws pass the game's vertex pointers through untouched; polygon lists are
+  one grDrawVertexArrayContiguous. Unported gu* helpers (texture manager,
+  gu3df, clip utilities, ConvertAndDownloadRle) are refused loudly through
+  the game's error callback - no staged title imports them.
+- g2exports.h + Makefile: the 123 Glide 2 exports, each as name@N, _name@N,
+  name and _name; mingw i686, -march=pentium3 (no SSE2), links only
+  kernel32/msvcrt.
+
+Off-box only: 38/38 Wine smoke checks over a recording glide3x stub
+(retro-agent voodoo-cleanroom/tools/g2on3_wine). Not deployed, not run on
+hardware.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MzpJiYeRu5r58dGxBXCFJG
+---
+ glide2x/g2on3/Makefile    |  42 +++
+ glide2x/g2on3/g2exports.h | 128 +++++++
+ glide2x/g2on3/g2on3.c     | 688 ++++++++++++++++++++++++++++++++++++++
+ glide2x/g2on3/g2on3.h     | 466 ++++++++++++++++++++++++++
+ 4 files changed, 1324 insertions(+)
+ create mode 100644 glide2x/g2on3/Makefile
+ create mode 100644 glide2x/g2on3/g2exports.h
+ create mode 100644 glide2x/g2on3/g2on3.c
+ create mode 100644 glide2x/g2on3/g2on3.h
+
+diff --git a/glide2x/g2on3/Makefile b/glide2x/g2on3/Makefile
+new file mode 100644
+index 0000000..43f5998
+--- /dev/null
++++ b/glide2x/g2on3/Makefile
+@@ -0,0 +1,42 @@
++# glide2x/g2on3/Makefile - glide2x.dll for the Voodoo 4/5: the Glide 2 API over
++# our h5 glide3x.dll. Clean-room lane (voodoo-cleanroom). See g2on3.c.
++#
++#   make -C glide2x/g2on3 [CROSS=i686-w64-mingw32-]
++#
++# Output: glide2x.dll (+ glide2x.def). It links only kernel32/user32/msvcrt;
++# glide3x.dll is loaded at run time (g2on3.c g3_open). Every export carries
++# four names - grX@N, _grX@N, grX, _grX - like our glide3x after
++# build-stack.sh's dual_abi_relink, because Glide 2 games are MSVC-built and
++# import _grX@N.
++#
++# Flags: Pentium III floor (.124-class CPUs have SSE1 and no SSE2), tuned for
++# the P4 like the ICD. The translator does almost no arithmetic; the flags
++# only have to be safe.
++CROSS  ?= i686-w64-mingw32-
++CC      = $(CROSS)gcc
++OBJDUMP = $(CROSS)objdump
++G2SRC   = ../h3/glide/src
++CFLAGS  = -m32 -O2 -march=pentium3 -mtune=pentium4 -Wall -Wextra -Wno-unused-parameter \
++          -Wno-unused-function -fno-strict-aliasing \
++          -DFX_DLL_ENABLE -I. -I$(G2SRC) -I../h3/incsrc -I../../swlibs/fxmisc
++LDFLAGS = -shared -m32 -s -static-libgcc -Wl,--no-undefined -Wl,--enable-stdcall-fixup
++
++all: glide2x.dll
++
++glide2x.def: g2exports.h Makefile
++	@echo "LIBRARY glide2x.dll" > $@
++	@echo "EXPORTS" >> $@
++	@sed -n 's/^G2X(\([A-Za-z0-9_]*\), *\([0-9]*\)).*/    \1@\2\n    _\1@\2 = \1@\2\n    \1 = \1@\2\n    _\1 = \1@\2/p' g2exports.h >> $@
++
++g2on3.o: g2on3.c g2on3.h Makefile
++	$(CC) $(CFLAGS) -c -o $@ g2on3.c
++
++glide2x.dll: g2on3.o glide2x.def
++	$(CC) $(LDFLAGS) -o $@ glide2x.def g2on3.o -luser32 -lkernel32
++	@n=$$($(OBJDUMP) -p $@ | sed -n '/\[Ordinal\/Name Pointer\] Table/,/^$$/p' | grep -c '\] '); \
++	  echo "  glide2x.dll: $$n exported names"
++
++clean:
++	rm -f g2on3.o glide2x.dll glide2x.def
++
++.PHONY: all clean
+diff --git a/glide2x/g2on3/g2exports.h b/glide2x/g2on3/g2exports.h
+new file mode 100644
+index 0000000..8b4b23d
+--- /dev/null
++++ b/glide2x/g2on3/g2exports.h
+@@ -0,0 +1,128 @@
++/* g2exports.h - every Glide 2 entry point glide2x.dll (g2on3) exports, as
++** G2X(name, stdcall argument bytes). The Makefile turns each line into four
++** .def names (grX@N, _grX@N, grX, _grX); the native test checks the list
++** against the imports of every staged Glide 2 title (docs/glide2-h5-plan.md).
++** The set is the Glide 2.x API as 3dfx's XP-era Voodoo 4/5 glide2x exposed it.
++*/
++G2X(ConvertAndDownloadRle, 64)
++G2X(grAADrawLine, 8)
++G2X(grAADrawPoint, 4)
++G2X(grAADrawPolygon, 12)
++G2X(grAADrawPolygonVertexList, 8)
++G2X(grAADrawTriangle, 24)
++G2X(grAlphaBlendFunction, 16)
++G2X(grAlphaCombine, 20)
++G2X(grAlphaControlsITRGBLighting, 4)
++G2X(grAlphaTestFunction, 4)
++G2X(grAlphaTestReferenceValue, 4)
++G2X(grBufferClear, 12)
++G2X(grBufferNumPending, 0)
++G2X(grBufferSwap, 4)
++G2X(grCheckForRoom, 4)
++G2X(grChromakeyMode, 4)
++G2X(grChromakeyValue, 4)
++G2X(grClipWindow, 16)
++G2X(grColorCombine, 20)
++G2X(grColorMask, 8)
++G2X(grConstantColorValue, 4)
++G2X(grConstantColorValue4, 16)
++G2X(grCullMode, 4)
++G2X(grDepthBiasLevel, 4)
++G2X(grDepthBufferFunction, 4)
++G2X(grDepthBufferMode, 4)
++G2X(grDepthMask, 4)
++G2X(grDisableAllEffects, 0)
++G2X(grDitherMode, 4)
++G2X(grDrawLine, 8)
++G2X(grDrawPlanarPolygon, 12)
++G2X(grDrawPlanarPolygonVertexList, 8)
++G2X(grDrawPoint, 4)
++G2X(grDrawPolygon, 12)
++G2X(grDrawPolygonVertexList, 8)
++G2X(grDrawTriangle, 12)
++G2X(grErrorSetCallback, 4)
++G2X(grFogColorValue, 4)
++G2X(grFogMode, 4)
++G2X(grFogTable, 4)
++G2X(grGammaCorrectionValue, 4)
++G2X(grGlideGetState, 4)
++G2X(grGlideGetVersion, 4)
++G2X(grGlideInit, 0)
++G2X(grGlideSetState, 4)
++G2X(grGlideShamelessPlug, 4)
++G2X(grGlideShutdown, 0)
++G2X(grHints, 8)
++G2X(grLfbConstantAlpha, 4)
++G2X(grLfbConstantDepth, 4)
++G2X(grLfbLock, 24)
++G2X(grLfbReadRegion, 28)
++G2X(grLfbUnlock, 8)
++G2X(grLfbWriteColorFormat, 4)
++G2X(grLfbWriteColorSwizzle, 8)
++G2X(grLfbWriteRegion, 32)
++G2X(grRenderBuffer, 4)
++G2X(grResetTriStats, 0)
++G2X(grSplash, 20)
++G2X(grSstControl, 4)
++G2X(grSstControlMode, 4)
++G2X(grSstIdle, 0)
++G2X(grSstIsBusy, 0)
++G2X(grSstOrigin, 4)
++G2X(grSstPerfStats, 4)
++G2X(grSstQueryBoards, 4)
++G2X(grSstQueryHardware, 4)
++G2X(grSstResetPerfStats, 0)
++G2X(grSstScreenHeight, 0)
++G2X(grSstScreenWidth, 0)
++G2X(grSstSelect, 4)
++G2X(grSstStatus, 0)
++G2X(grSstVideoLine, 0)
++G2X(grSstVRetraceOn, 0)
++G2X(grSstWinClose, 0)
++G2X(grSstWinOpen, 28)
++G2X(grTexCalcMemRequired, 16)
++G2X(grTexClampMode, 12)
++G2X(grTexCombine, 28)
++G2X(grTexCombineFunction, 8)
++G2X(grTexDetailControl, 16)
++G2X(grTexDownloadMipMap, 16)
++G2X(grTexDownloadMipMapLevel, 32)
++G2X(grTexDownloadMipMapLevelPartial, 40)
++G2X(grTexDownloadTable, 12)
++G2X(grTexDownloadTablePartial, 20)
++G2X(grTexFilterMode, 12)
++G2X(grTexLodBiasValue, 8)
++G2X(grTexMaxAddress, 4)
++G2X(grTexMinAddress, 4)
++G2X(grTexMipMapMode, 12)
++G2X(grTexMultibase, 8)
++G2X(grTexMultibaseAddress, 20)
++G2X(grTexNCCTable, 8)
++G2X(grTexSource, 16)
++G2X(grTexTextureMemRequired, 8)
++G2X(grTriStats, 8)
++G2X(gu3dfGetInfo, 8)
++G2X(gu3dfLoad, 8)
++G2X(guAADrawTriangleWithClip, 12)
++G2X(guAlphaSource, 4)
++G2X(guColorCombineFunction, 4)
++G2X(guDrawPolygonVertexListWithClip, 8)
++G2X(guDrawTriangleWithClip, 12)
++G2X(guEncodeRLE16, 16)
++G2X(guEndianSwapBytes, 4)
++G2X(guEndianSwapWords, 4)
++G2X(guFogGenerateExp2, 8)
++G2X(guFogGenerateExp, 8)
++G2X(guFogGenerateLinear, 12)
++G2X(guFogTableIndexToW, 4)
++G2X(guTexAllocateMemory, 60)
++G2X(guTexChangeAttributes, 48)
++G2X(guTexCombineFunction, 8)
++G2X(guTexCreateColorMipMap, 0)
++G2X(guTexDownloadMipMap, 12)
++G2X(guTexDownloadMipMapLevel, 12)
++G2X(guTexGetCurrentMipMap, 4)
++G2X(guTexGetMipMapInfo, 4)
++G2X(guTexMemQueryAvail, 4)
++G2X(guTexMemReset, 0)
++G2X(guTexSource, 4)
+diff --git a/glide2x/g2on3/g2on3.c b/glide2x/g2on3/g2on3.c
+new file mode 100644
+index 0000000..b8ba57a
+--- /dev/null
++++ b/glide2x/g2on3/g2on3.c
+@@ -0,0 +1,688 @@
++/*
++** g2on3.c - [retro3dfx g2on3] glide2x.dll for the Voodoo 4/5: the Glide 2 API
++** carried by OUR Glide 3 (glide3x/h5), not by a second hardware layer.
++**
++** Clean-room lane (voodoo-cleanroom), fork voidsstr/retro3dfx-glide, branch
++** retro3dfx-g2on3. GPL, like the 3dfx Glide release it is built from.
++** Design, evidence and test plan: voodoo-cleanroom/docs/glide2-h5-plan.md.
++** Every translation decision is in g2on3.h (pure C, unit-tested); this file
++** is the glue: load glide3x.dll, keep a small shadow of Glide 2 state that
++** Glide 3 does not have, and forward.
++**
++** THE HOT PATH COPIES NOTHING. grSstWinOpen describes Glide 2's GrVertex to
++** Glide 3 with grVertexLayout, so grDrawTriangle/Line/Point hand the game's
++** own vertex pointers to Glide 3 (one indirect jump), and grDrawPolygonVertex
++** List is one grDrawVertexArrayContiguous over the game's array.
++**
++** WHAT IS NOT DONE YET is refused LOUDLY (g2_unsupported: the game's error
++** callback with fatal = FALSE, and the log), never faked: the guTex* memory
++** manager, gu3df*, the clip utilities, ConvertAndDownloadRle,
++** guTexCreateColorMipMap. No staged title imports any of them (plan §2).
++**
++** Environment:
++**   FX_G2ON3_GLIDE3=<path>  the glide3x.dll to load (default: the one beside
++**                           this DLL, then the system directory - never the
++**                           game's directory first: a game-local nGlide
++**                           glide3x.dll must not capture us)
++**   FX_G2ON3_LOG=<path>     append a log of the load and of every refusal
++*/
++#include <windows.h>
++#include <stdio.h>
++#include <stdarg.h>
++#include <string.h>
++#include <stdlib.h>
++#include <stddef.h>
++
++#include <glide.h>          /* Glide 2 (glide2x/h3/glide/src): our exports are checked against it */
++#include <glideutl.h>
++#include "g2on3.h"
++
++/* ---- compile-time agreement between g2on3.h and the Glide 2 header ------ */
++typedef char g2chk_vertex[(sizeof(GrVertex) == G2_VERTEX_SIZE) ? 1 : -1];
++typedef char g2chk_state[(sizeof(GrState) == G2_STATE_SIZE) ? 1 : -1];
++typedef char g2chk_hwcfg[(sizeof(GrHwConfiguration) == sizeof(g2_hwconfig)) ? 1 : -1];
++typedef char g2chk_tag[(sizeof(g2s_tag) <= G2_STATE_SIZE) ? 1 : -1];
++typedef char g2chk_off_oow[(offsetof(GrVertex, oow) == G2V_OFF_OOW) ? 1 : -1];
++typedef char g2chk_off_ooz[(offsetof(GrVertex, ooz) == G2V_OFF_OOZ) ? 1 : -1];
++typedef char g2chk_off_a[(offsetof(GrVertex, a) == G2V_OFF_A) ? 1 : -1];
++typedef char g2chk_off_r[(offsetof(GrVertex, r) == G2V_OFF_RGB) ? 1 : -1];
++typedef char g2chk_off_st0[(offsetof(GrVertex, tmuvtx[0].sow) == G2V_OFF_ST0) ? 1 : -1];
++typedef char g2chk_off_q0[(offsetof(GrVertex, tmuvtx[0].oow) == G2V_OFF_Q0) ? 1 : -1];
++typedef char g2chk_off_st1[(offsetof(GrVertex, tmuvtx[1].sow) == G2V_OFF_ST1) ? 1 : -1];
++typedef char g2chk_off_q1[(offsetof(GrVertex, tmuvtx[1].oow) == G2V_OFF_Q1) ? 1 : -1];
++typedef char g2chk_texinfo[(sizeof(GrTexInfo) == 4 * sizeof(FxI32) + sizeof(void *)) ? 1 : -1];
++typedef char g2chk_lfbinfo[(sizeof(GrLfbInfo_t) == 20) ? 1 : -1];
++
++/* ---- the Glide 3 entry points we call ----------------------------------- */
++typedef FxU32 g3ctx_t;
++#define G3_FUNCS \
++  F(void,   grGlideInit, 0, (void)) \
++  F(void,   grGlideShutdown, 0, (void)) \
++  F(void,   grSstSelect, 4, (int)) \
++  F(g3ctx_t,grSstWinOpen, 28, (FxU32, FxI32, FxI32, FxI32, FxI32, int, int)) \
++  F(FxBool, grSstWinClose, 4, (g3ctx_t)) \
++  F(void,   grSstOrigin, 4, (FxI32)) \
++  F(FxU32,  grGet, 12, (FxU32, FxU32, FxI32 *)) \
++  F(const char *, grGetString, 4, (FxU32)) \
++  F(FxBool, grReset, 4, (FxU32)) \
++  F(void,   grEnable, 4, (FxU32)) \
++  F(void,   grDisable, 4, (FxU32)) \
++  F(void,   grCoordinateSpace, 4, (FxU32)) \
++  F(void,   grVertexLayout, 12, (FxU32, FxI32, FxU32)) \
++  F(void,   grGlideGetState, 4, (void *)) \
++  F(void,   grGlideSetState, 4, (const void *)) \
++  F(void,   grDrawPoint, 4, (const void *)) \
++  F(void,   grDrawLine, 8, (const void *, const void *)) \
++  F(void,   grDrawTriangle, 12, (const void *, const void *, const void *)) \
++  F(void,   grDrawVertexArray, 12, (FxU32, FxU32, void *)) \
++  F(void,   grDrawVertexArrayContiguous, 16, (FxU32, FxU32, void *, FxU32)) \
++  F(void,   grAADrawTriangle, 24, (const void *, const void *, const void *, FxBool, FxBool, FxBool)) \
++  F(void,   grBufferClear, 12, (FxU32, FxU32, FxU32)) \
++  F(void,   grBufferSwap, 4, (FxU32)) \
++  F(void,   grRenderBuffer, 4, (FxI32)) \
++  F(void,   grFinish, 0, (void)) \
++  F(void,   grErrorSetCallback, 4, (GrErrorCallbackFnc_t)) \
++  F(void,   grClipWindow, 16, (FxU32, FxU32, FxU32, FxU32)) \
++  F(void,   grAlphaBlendFunction, 16, (FxI32, FxI32, FxI32, FxI32)) \
++  F(void,   grAlphaCombine, 20, (FxI32, FxI32, FxI32, FxI32, FxBool)) \
++  F(void,   grAlphaControlsITRGBLighting, 4, (FxBool)) \
++  F(void,   grAlphaTestFunction, 4, (FxI32)) \
++  F(void,   grAlphaTestReferenceValue, 4, (FxU32)) \
++  F(void,   grChromakeyMode, 4, (FxI32)) \
++  F(void,   grChromakeyValue, 4, (FxU32)) \
++  F(void,   grColorCombine, 20, (FxI32, FxI32, FxI32, FxI32, FxBool)) \
++  F(void,   grColorMask, 8, (FxBool, FxBool)) \
++  F(void,   grConstantColorValue, 4, (FxU32)) \
++  F(void,   grCullMode, 4, (FxI32)) \
++  F(void,   grDepthBiasLevel, 4, (FxI32)) \
++  F(void,   grDepthBufferFunction, 4, (FxI32)) \
++  F(void,   grDepthBufferMode, 4, (FxI32)) \
++  F(void,   grDepthMask, 4, (FxBool)) \
++  F(void,   grDisableAllEffects, 0, (void)) \
++  F(void,   grDitherMode, 4, (FxI32)) \
++  F(void,   grFogColorValue, 4, (FxU32)) \
++  F(void,   grFogMode, 4, (FxU32)) \
++  F(void,   grFogTable, 4, (const GrFog_t *)) \
++  F(void,   grCheckForRoom, 4, (FxI32)) \
++  F(void,   grSplash, 20, (float, float, float, float, FxU32)) \
++  F(FxBool, grLfbLock, 24, (FxI32, FxI32, FxI32, FxI32, FxBool, GrLfbInfo_t *)) \
++  F(FxBool, grLfbUnlock, 8, (FxI32, FxI32)) \
++  F(FxBool, grLfbReadRegion, 28, (FxI32, FxU32, FxU32, FxU32, FxU32, FxU32, void *)) \
++  F(FxBool, grLfbWriteRegion, 36, (FxI32, FxU32, FxU32, FxI32, FxU32, FxU32, FxBool, FxI32, void *)) \
++  F(void,   grLfbConstantAlpha, 4, (FxU32)) \
++  F(void,   grLfbConstantDepth, 4, (FxU32)) \
++  F(void,   grLfbWriteColorFormat, 4, (FxI32)) \
++  F(void,   grLfbWriteColorSwizzle, 8, (FxBool, FxBool)) \
++  F(FxU32,  grTexCalcMemRequired, 16, (FxI32, FxI32, FxI32, FxI32)) \
++  F(FxU32,  grTexTextureMemRequired, 8, (FxU32, GrTexInfo *)) \
++  F(FxU32,  grTexMinAddress, 4, (FxI32)) \
++  F(FxU32,  grTexMaxAddress, 4, (FxI32)) \
++  F(void,   grTexSource, 16, (FxI32, FxU32, FxU32, GrTexInfo *)) \
++  F(void,   grTexClampMode, 12, (FxI32, FxI32, FxI32)) \
++  F(void,   grTexFilterMode, 12, (FxI32, FxI32, FxI32)) \
++  F(void,   grTexMipMapMode, 12, (FxI32, FxI32, FxBool)) \
++  F(void,   grTexLodBiasValue, 8, (FxI32, float)) \
++  F(void,   grTexCombine, 28, (FxI32, FxI32, FxI32, FxI32, FxI32, FxBool, FxBool)) \
++  F(void,   grTexDetailControl, 16, (FxI32, int, FxU8, float)) \
++  F(void,   grTexDownloadMipMap, 16, (FxI32, FxU32, FxU32, GrTexInfo *)) \
++  F(void,   grTexDownloadMipMapLevel, 32, (FxI32, FxU32, FxI32, FxI32, FxI32, FxI32, FxU32, void *)) \
++  F(FxBool, grTexDownloadMipMapLevelPartial, 40, (FxI32, FxU32, FxI32, FxI32, FxI32, FxI32, FxU32, void *, int, int)) \
++  F(void,   grTexDownloadTable, 8, (FxU32, void *)) \
++  F(void,   grTexDownloadTablePartial, 16, (FxU32, void *, int, int)) \
++  F(void,   grTexNCCTable, 4, (FxU32)) \
++  F(void,   grTexMultibase, 8, (FxI32, FxBool)) \
++  F(void,   grTexMultibaseAddress, 20, (FxI32, FxU32, FxU32, FxU32, GrTexInfo *)) \
++  F(void,   guGammaCorrectionRGB, 12, (float, float, float)) \
++  F(void,   guFogGenerateExp, 8, (GrFog_t *, float)) \
++  F(void,   guFogGenerateExp2, 8, (GrFog_t *, float)) \
++  F(void,   guFogGenerateLinear, 12, (GrFog_t *, float, float)) \
++  F(float,  guFogTableIndexToW, 4, (int)) \
++  F(int,    guEncodeRLE16, 16, (void *, void *, FxU32, FxU32))
++
++static struct {
++#define F(ret, name, bytes, args) ret (__stdcall *name) args;
++    G3_FUNCS
++#undef F
++} g3;
++
++/* ---- our shadow of the Glide 2 state Glide 3 does not keep ------------- */
++typedef struct {
++    FxU32 stwhints;
++    int   tmu_local[2];        /* grTexCombine: does the TMU use its own texture */
++    g2_layout layout;          /* what grVertexLayout currently says */
++    int   layout_valid;
++    FxI32 cformat;             /* grSstWinOpen's colour format */
++    FxI32 res;                 /* grSstWinOpen's resolution */
++} g2_shadow;
++
++static HMODULE   g_self, g_g3dll;
++static int       g_loaded = -1;     /* -1 never tried, 0 failed, 1 ok */
++static int       g_inited, g_inited_by_us;
++static g3ctx_t   g_ctx;
++static g2_shadow g_sh;
++static GrErrorCallbackFnc_t g_app_cb;
++static g2s_table g_st;
++static void     *g_st_blob[G2S_MAX_SLOTS];
++static FxU32     g_g3_state_size;
++static unsigned  g_refusals;
++
++/* ---- logging and loud refusals ------------------------------------------ */
++static void g2log(const char *fmt, ...)
++{
++    static FILE *f; static int tried;
++    va_list ap;
++    if (!tried) {
++        const char *p = getenv("FX_G2ON3_LOG");
++        tried = 1;
++        if (p && *p) f = fopen(p, "a");
++    }
++    if (!f) return;
++    va_start(ap, fmt); vfprintf(f, fmt, ap); va_end(ap);
++    fputc('\n', f); fflush(f);
++}
++
++static void g2_unsupported(const char *what)
++{
++    char msg[160];
++    g_refusals++;
++    _snprintf(msg, sizeof msg, "glide2x (g2on3): %s is not supported yet - refused", what);
++    msg[sizeof msg - 1] = 0;
++    g2log("REFUSED %s (refusal #%u)", what, g_refusals);
++    OutputDebugStringA(msg);
++    if (g_app_cb) g_app_cb(msg, FXFALSE);
++}
++
++/* ---- loading glide3x.dll ------------------------------------------------ */
++static FARPROC g3_sym(const char *name, int bytes)
++{
++    char buf[96]; FARPROC p;
++    _snprintf(buf, sizeof buf, "_%s@%d", name, bytes); buf[sizeof buf - 1] = 0;
++    if ((p = GetProcAddress(g_g3dll, buf)) != NULL) return p;
++    if ((p = GetProcAddress(g_g3dll, buf + 1)) != NULL) return p;       /* name@N */
++    return GetProcAddress(g_g3dll, name);
++}
++
++static HMODULE g3_open(char *used, size_t usedsz)
++{
++    char path[MAX_PATH]; const char *env = getenv("FX_G2ON3_GLIDE3"); char *slash;
++    HMODULE h;
++    if (env && *env) {
++        lstrcpynA(used, env, (int)usedsz);
++        return LoadLibraryA(env);
++    }
++    if (GetModuleFileNameA(g_self, path, sizeof path) && (slash = strrchr(path, '\\')) != NULL) {
++        lstrcpyA(slash + 1, "glide3x.dll");
++        if ((h = LoadLibraryA(path)) != NULL) { lstrcpynA(used, path, (int)usedsz); return h; }
++    }
++    if (GetSystemDirectoryA(path, sizeof path - 16)) {
++        lstrcatA(path, "\\glide3x.dll");
++        if ((h = LoadLibraryA(path)) != NULL) { lstrcpynA(used, path, (int)usedsz); return h; }
++    }
++    lstrcpynA(used, "(none)", (int)usedsz);
++    return NULL;
++}
++
++static int g3_load(void)
++{
++    char used[MAX_PATH]; int missing = 0;
++    if (g_loaded >= 0) return g_loaded;
++    g_g3dll = g3_open(used, sizeof used);
++    if (!g_g3dll) {
++        g2log("glide3x.dll NOT FOUND (beside glide2x.dll, system dir, FX_G2ON3_GLIDE3) - every call fails");
++        return g_loaded = 0;
++    }
++#define F(ret, name, bytes, args) \
++    if ((*(FARPROC *)&g3.name = g3_sym(#name, bytes)) == NULL) { g2log("glide3x lacks %s@%d", #name, bytes); missing++; }
++    G3_FUNCS
++#undef F
++    if (missing) {
++        g2log("%s: %d Glide 3 entry point(s) missing - refusing to run on it", used, missing);
++        return g_loaded = 0;
++    }
++    g2log("g2on3 %s over %s", G2ON3_VERSION, used);
++    return g_loaded = 1;
++}
++
++static int g3_ready(void)
++{
++    if (g3_load() != 1) return 0;
++    if (!g_inited) { g3.grGlideInit(); g_inited = g_inited_by_us = 1; }
++    return 1;
++}
++
++/* ---- the vertex layout ---------------------------------------------------- */
++static void apply_layout(int force)
++{
++    g2_layout l = g2_layout_plan(g_sh.stwhints, g_sh.tmu_local[0], g_sh.tmu_local[1]);
++    if (!force && g_sh.layout_valid &&
++        l.st1 == g_sh.layout.st1 && l.q0 == g_sh.layout.q0 && l.q1 == g_sh.layout.q1)
++        return;
++    if (force) {
++        g3.grCoordinateSpace(G3_WINDOW_COORDS);
++        g3.grVertexLayout(G3_PARAM_XY,  G2V_OFF_XY,  G3_PARAM_ENABLE);
++        g3.grVertexLayout(G3_PARAM_RGB, G2V_OFF_RGB, G3_PARAM_ENABLE);
++        g3.grVertexLayout(G3_PARAM_A,   G2V_OFF_A,   G3_PARAM_ENABLE);
++        g3.grVertexLayout(G3_PARAM_Z,   G2V_OFF_OOZ, G3_PARAM_ENABLE);
++        g3.grVertexLayout(G3_PARAM_Q,   G2V_OFF_OOW, G3_PARAM_ENABLE);
++        g3.grVertexLayout(G3_PARAM_ST0, G2V_OFF_ST0, G3_PARAM_ENABLE);
++    }
++    g3.grVertexLayout(G3_PARAM_ST1, G2V_OFF_ST1, l.st1 ? G3_PARAM_ENABLE : G3_PARAM_DISABLE);
++    g3.grVertexLayout(G3_PARAM_Q0,  G2V_OFF_Q0,  l.q0  ? G3_PARAM_ENABLE : G3_PARAM_DISABLE);
++    g3.grVertexLayout(G3_PARAM_Q1,  G2V_OFF_Q1,  l.q1  ? G3_PARAM_ENABLE : G3_PARAM_DISABLE);
++    g_sh.layout = l; g_sh.layout_valid = 1;
++}
++
++static void tex_enums(const GrTexInfo *in, GrTexInfo *out, const char *who)
++{
++    g2_texinfo_enums a, b;
++    a.smallLod = in->smallLod; a.largeLod = in->largeLod;
++    a.aspect = in->aspectRatio; a.format = in->format;
++    if (g2_texinfo_to_g3(&a, &b)) g2log("%s: LOD/aspect out of range (%d %d %d)", who, a.smallLod, a.largeLod, a.aspect);
++    out->smallLod = b.smallLod; out->largeLod = b.largeLod;
++    out->aspectRatio = b.aspect; out->format = b.format; out->data = in->data;
++}
++
++/* ===================================================================== */
++/*                         the Glide 2 entry points                     */
++/* ===================================================================== */
++
++/* ---- init, boards, windows ---- */
++void FX_CALL grGlideInit(void)
++{
++    if (g3_load() != 1) return;
++    if (!g_inited) { g3.grGlideInit(); g_inited = 1; }
++    g_inited_by_us = 0;
++}
++
++void FX_CALL grGlideShutdown(void)
++{
++    int i;
++    if (g_loaded != 1) return;
++    if (g_ctx) { g3.grSstWinClose(g_ctx); g_ctx = 0; }
++    if (g_inited) g3.grGlideShutdown();
++    g_inited = g_inited_by_us = 0;
++    for (i = 0; i < G2S_MAX_SLOTS; i++) { free(g_st_blob[i]); g_st_blob[i] = NULL; }
++    g2s_reset(&g_st);
++    memset(&g_sh, 0, sizeof g_sh);
++}
++
++void FX_CALL grGlideGetVersion(char version[80])
++{
++    const char *v3 = (g3_load() == 1) ? g3.grGetString(G3_VERSION) : NULL;
++    _snprintf(version, 80, "%s (glide3 %s)", G2_VERSION_PREFIX, v3 ? v3 : "absent");
++    version[79] = 0;
++}
++
++FxBool FX_CALL grSstQueryBoards(GrHwConfiguration *hwc)
++{
++    FxI32 n = 0;
++    memset(hwc, 0, sizeof *hwc);
++    if (g3_load() != 1) return FXFALSE;
++    g3.grGet(G3_NUM_BOARDS, sizeof n, &n);
++    hwc->num_sst = n;
++    return n > 0;
++}
++
++FxBool FX_CALL grSstQueryHardware(GrHwConfiguration *hwc)
++{
++    g2_hwfacts f; FxI32 v;
++    memset(hwc, 0, sizeof *hwc);
++    if (!g3_ready()) return FXFALSE;
++#define Q(pn, field) v = 0; g3.grGet(pn, sizeof v, &v); f.field = (g2_u32)v
++    Q(G3_NUM_BOARDS, num_boards); Q(G3_NUM_TMU, num_tmu);
++    Q(G3_MEMORY_FB, fb_bytes);    Q(G3_MEMORY_TMU, tmu_bytes);
++    Q(G3_REVISION_FB, rev_fb);    Q(G3_REVISION_TMU, rev_tmu);
++#undef Q
++    f.sli = 0;
++    g2_hwconfig_fill((g2_hwconfig *)hwc, &f);
++    return f.num_boards > 0;
++}
++
++void FX_CALL grSstSelect(int which)                { if (g3_load() == 1) g3.grSstSelect(which); }
++
++FxBool FX_CALL grSstWinOpen(FxU32 hWnd, GrScreenResolution_t res, GrScreenRefresh_t ref,
++                            GrColorFormat_t cformat, GrOriginLocation_t org, int ncol, int naux)
++{
++    if (!g3_ready()) return FXFALSE;
++    if (g_ctx) { g2log("grSstWinOpen while open - closing the old context first"); g3.grSstWinClose(g_ctx); g_ctx = 0; }
++    g_ctx = g3.grSstWinOpen(hWnd, res, ref, cformat, org, ncol, naux);
++    g2log("grSstWinOpen(hwnd %08lx, res %ld, ref %ld, cf %ld, org %ld, %d+%d) -> ctx %08lx",
++          (unsigned long)hWnd, (long)res, (long)ref, (long)cformat, (long)org, ncol, naux, (unsigned long)g_ctx);
++    if (!g_ctx) return FXFALSE;
++    g_sh.cformat = cformat; g_sh.res = res;
++    apply_layout(1);
++    return FXTRUE;
++}
++
++void FX_CALL grSstWinClose(void)
++{
++    if (g_loaded == 1 && g_ctx) { g3.grSstWinClose(g_ctx); g2log("grSstWinClose ctx %08lx", (unsigned long)g_ctx); }
++    g_ctx = 0; g_sh.layout_valid = 0;
++}
++
++FxBool FX_CALL grSstControl(FxU32 code)            { (void)code; return FXTRUE; }   /* 3dfx's h3 glide2x: #if 0 */
++/* grSstControlMode is a Glide 2.4x name absent from the h3 glide.h; 3dfx's XP-era
++** V4/5 glide2x exports it, so we do, with grSstControl's answer. */
++FxBool FX_CALL grSstControlMode(FxU32 mode);
++FxBool FX_CALL grSstControlMode(FxU32 mode)        { (void)mode; return FXTRUE; }
++void   FX_CALL grSstOrigin(GrOriginLocation_t o)   { g3.grSstOrigin(o); }
++void   FX_CALL grSstIdle(void)                     { g3.grFinish(); }
++FxBool FX_CALL grSstIsBusy(void)                   { FxI32 b = 0; g3.grGet(G3_IS_BUSY, sizeof b, &b); return b != 0; }
++
++FxU32 FX_CALL grSstScreenWidth(void)
++{
++    FxI32 vp[4] = {0,0,0,0}; g2_i32 w = 0, h = 0;
++    if (g3.grGet(G3_VIEWPORT, sizeof vp, vp) && vp[2] > 0) return (FxU32)vp[2];
++    return g2_res_size(g_sh.res, &w, &h) ? (FxU32)w : 0;
++}
++FxU32 FX_CALL grSstScreenHeight(void)
++{
++    FxI32 vp[4] = {0,0,0,0}; g2_i32 w = 0, h = 0;
++    if (g3.grGet(G3_VIEWPORT, sizeof vp, vp) && vp[3] > 0) return (FxU32)vp[3];
++    return g2_res_size(g_sh.res, &w, &h) ? (FxU32)h : 0;
++}
++
++/* Glide 3 has no status register or video line; these report what it does say. */
++FxU32  FX_CALL grSstVideoLine(void)  { FxI32 p[2] = {0,0}; g3.grGet(G3_VIDEO_POSITION, sizeof p, p); return (FxU32)p[1]; }
++FxBool FX_CALL grSstVRetraceOn(void) { return grSstVideoLine() == 0; }
++FxU32  FX_CALL grSstStatus(void)
++{
++    FxI32 busy = 0, fifo = 0;
++    g3.grGet(G3_IS_BUSY, sizeof busy, &busy);
++    g3.grGet(G3_FIFO_FULLNESS, sizeof fifo, &fifo);
++    /* SST-1 status layout: bits 0-5 PCI FIFO free, 6 vretrace, 7-9 busy */
++    return (busy ? (0x7u << 7) : 0) | (grSstVRetraceOn() ? 0x40u : 0) | 0x3fu;
++}
++
++void FX_CALL grSstPerfStats(GrSstPerfStats_t *s)
++{
++    FxI32 v;
++#define Q(pn, field) v = 0; g3.grGet(pn, sizeof v, &v); s->field = (FxU32)v
++    Q(G3_STATS_PIXELS_IN, pixelsIn);       Q(G3_STATS_PIXELS_CHROMA_FAIL, chromaFail);
++    Q(G3_STATS_PIXELS_DEPTHFUNC_FAIL, zFuncFail); Q(G3_STATS_PIXELS_AFUNC_FAIL, aFuncFail);
++    Q(G3_STATS_PIXELS_OUT, pixelsOut);
++#undef Q
++}
++void FX_CALL grSstResetPerfStats(void)             { g3.grReset(G3_STATS_PIXELS); }
++void FX_CALL grResetTriStats(void)                 { g3.grReset(G3_STATS_TRIANGLES); }
++void FX_CALL grTriStats(FxU32 *in, FxU32 *out)
++{
++    FxI32 a = 0, b = 0;
++    g3.grGet(G3_STATS_TRIANGLES_IN, sizeof a, &a); g3.grGet(G3_STATS_TRIANGLES_OUT, sizeof b, &b);
++    if (in) *in = (FxU32)a;
++    if (out) *out = (FxU32)b;
++}
++
++void FX_CALL grErrorSetCallback(GrErrorCallbackFnc_t fn)
++{
++    g_app_cb = fn;
++    if (g3_load() == 1) g3.grErrorSetCallback(fn);
++}
++
++/* ---- state save/restore (g2on3.h section 9) ---- */
++void FX_CALL grGlideGetState(GrState *state)
++{
++    int slot; g2s_tag tag;
++    if (!g_g3_state_size) {
++        FxI32 n = 0; g3.grGet(G3_GLIDE_STATE_SIZE, sizeof n, &n);
++        g_g3_state_size = (FxU32)n;
++        g2log("Glide 3 state size %ld bytes (Glide 2's GrState is %d)", (long)n, G2_STATE_SIZE);
++    }
++    slot = g2s_slot_for_save(&g_st, (unsigned long long)(size_t)state);
++    if (slot < 0) { g2_unsupported("grGlideGetState into more than 64 distinct buffers"); return; }
++    if (!g_st_blob[slot] && !(g_st_blob[slot] = malloc(g_g3_state_size + sizeof(g2_shadow)))) {
++        g2_unsupported("grGlideGetState (out of memory)"); return;
++    }
++    g3.grGlideGetState(g_st_blob[slot]);
++    memcpy((char *)g_st_blob[slot] + g_g3_state_size, &g_sh, sizeof g_sh);
++    tag = g2s_saved(&g_st, slot);
++    memset(state, 0, sizeof *state);
++    memcpy(state, &tag, sizeof tag);
++}
++
++void FX_CALL grGlideSetState(const GrState *state)
++{
++    g2s_tag tag; int slot;
++    memcpy(&tag, state, sizeof tag);
++    slot = g2s_slot_for_restore(&g_st, &tag);
++    if (slot < 0) { g2_unsupported("grGlideSetState from a GrState this DLL cannot restore"); return; }
++    g3.grGlideSetState(g_st_blob[slot]);
++    memcpy(&g_sh, (char *)g_st_blob[slot] + g_g3_state_size, sizeof g_sh);
++}
++
++/* ---- drawing: the game's vertices, untouched ---- */
++void FX_CALL grDrawPoint(const GrVertex *p)                                   { g3.grDrawPoint(p); }
++void FX_CALL grDrawLine(const GrVertex *a, const GrVertex *b)                 { g3.grDrawLine(a, b); }
++void FX_CALL grDrawTriangle(const GrVertex *a, const GrVertex *b, const GrVertex *c) { g3.grDrawTriangle(a, b, c); }
++
++void FX_CALL grDrawPolygonVertexList(int n, const GrVertex vlist[])
++{
++    if (n >= 3) g3.grDrawVertexArrayContiguous(G3_POLYGON, (FxU32)n, (void *)vlist, sizeof(GrVertex));
++}
++void FX_CALL grDrawPlanarPolygonVertexList(int n, const GrVertex vlist[])  { grDrawPolygonVertexList(n, vlist); }
++
++void FX_CALL grDrawPolygon(int n, const int ilist[], const GrVertex vlist[])
++{
++    const void *ptr[G2_POLY_MAX]; int i;
++    if (!g2_poly_count_ok(n)) { if (n > G2_POLY_MAX) g2_unsupported("grDrawPolygon with more than 256 vertices"); return; }
++    for (i = 0; i < n; i++) ptr[i] = &vlist[ilist[i]];
++    g3.grDrawVertexArray(G3_POLYGON, (FxU32)n, (void *)ptr);
++}
++void FX_CALL grDrawPlanarPolygon(int n, const int ilist[], const GrVertex vlist[]) { grDrawPolygon(n, ilist, vlist); }
++
++/* Glide 2's AA primitives: Glide 3 antialiases while GR_AA_ORDERED is on. A
++** Glide 2 application never turns it on itself, so it is on for the call only. */
++void FX_CALL grAADrawPoint(const GrVertex *p)  { g3.grEnable(G3_AA_ORDERED); g3.grDrawPoint(p); g3.grDisable(G3_AA_ORDERED); }
++void FX_CALL grAADrawLine(const GrVertex *a, const GrVertex *b)
++{
++    g3.grEnable(G3_AA_ORDERED); g3.grDrawLine(a, b); g3.grDisable(G3_AA_ORDERED);
++}
++void FX_CALL grAADrawTriangle(const GrVertex *a, const GrVertex *b, const GrVertex *c, FxBool ab, FxBool bc, FxBool ca)
++{
++    g3.grAADrawTriangle(a, b, c, ab, bc, ca);
++}
++void FX_CALL grAADrawPolygonVertexList(const int n, const GrVertex vlist[])
++{
++    if (n < 3) return;
++    g3.grEnable(G3_AA_ORDERED);
++    g3.grDrawVertexArrayContiguous(G3_POLYGON, (FxU32)n, (void *)vlist, sizeof(GrVertex));
++    g3.grDisable(G3_AA_ORDERED);
++}
++void FX_CALL grAADrawPolygon(const int n, const int ilist[], const GrVertex vlist[])
++{
++    g3.grEnable(G3_AA_ORDERED); grDrawPolygon(n, ilist, vlist); g3.grDisable(G3_AA_ORDERED);
++}
++
++/* ---- buffers ---- */
++void FX_CALL grBufferClear(GrColor_t color, GrAlpha_t alpha, FxU16 depth) { g3.grBufferClear(color, alpha, depth); }
++void FX_CALL grBufferSwap(int interval)          { g3.grBufferSwap((FxU32)interval); }
++int  FX_CALL grBufferNumPending(void)            { FxI32 n = 0; g3.grGet(G3_PENDING_BUFFERSWAPS, sizeof n, &n); return n; }
++void FX_CALL grRenderBuffer(GrBuffer_t b)        { g3.grRenderBuffer(b); }
++void FX_CALL grClipWindow(FxU32 a, FxU32 b, FxU32 c, FxU32 d) { g3.grClipWindow(a, b, c, d); }
++
++/* ---- rendering state (same numbers in both APIs) ---- */
++void FX_CALL grAlphaBlendFunction(GrAlphaBlendFnc_t a, GrAlphaBlendFnc_t b, GrAlphaBlendFnc_t c, GrAlphaBlendFnc_t d) { g3.grAlphaBlendFunction(a, b, c, d); }
++void FX_CALL grAlphaCombine(GrCombineFunction_t f, GrCombineFactor_t x, GrCombineLocal_t l, GrCombineOther_t o, FxBool i) { g3.grAlphaCombine(f, x, l, o, i); }
++void FX_CALL grAlphaControlsITRGBLighting(FxBool e) { g3.grAlphaControlsITRGBLighting(e); }
++void FX_CALL grAlphaTestFunction(GrCmpFnc_t f)      { g3.grAlphaTestFunction(f); }
++void FX_CALL grAlphaTestReferenceValue(GrAlpha_t v) { g3.grAlphaTestReferenceValue(v); }
++void FX_CALL grChromakeyMode(GrChromakeyMode_t m)   { g3.grChromakeyMode(m); }
++void FX_CALL grChromakeyValue(GrColor_t v)          { g3.grChromakeyValue(v); }
++void FX_CALL grColorCombine(GrCombineFunction_t f, GrCombineFactor_t x, GrCombineLocal_t l, GrCombineOther_t o, FxBool i) { g3.grColorCombine(f, x, l, o, i); }
++void FX_CALL grColorMask(FxBool rgb, FxBool a)      { g3.grColorMask(rgb, a); }
++void FX_CALL grConstantColorValue(GrColor_t v)      { g3.grConstantColorValue(v); }
++void FX_CALL grConstantColorValue4(float a, float r, float g, float b) { g3.grConstantColorValue(g2_pack_color(g_sh.cformat, a, r, g, b)); }
++void FX_CALL grCullMode(GrCullMode_t m)             { g3.grCullMode(m); }
++void FX_CALL grDepthBiasLevel(FxI16 level)          { g3.grDepthBiasLevel((FxI32)level); }   /* sign-extended from Glide 2's 16 bits */
++void FX_CALL grDepthBufferFunction(GrCmpFnc_t f)    { g3.grDepthBufferFunction(f); }
++void FX_CALL grDepthBufferMode(GrDepthBufferMode_t m) { g3.grDepthBufferMode(m); }
++void FX_CALL grDepthMask(FxBool m)                  { g3.grDepthMask(m); }
++void FX_CALL grDisableAllEffects(void)              { g3.grDisableAllEffects(); }
++void FX_CALL grDitherMode(GrDitherMode_t m)         { g3.grDitherMode(m); }
++void FX_CALL grFogColorValue(GrColor_t c)           { g3.grFogColorValue(c); }
++void FX_CALL grFogMode(GrFogMode_t m)               { g3.grFogMode(g2_fogmode_to_g3((g2_u32)m)); }
++void FX_CALL grFogTable(const GrFog_t ft[])         { g3.grFogTable(ft); }
++void FX_CALL grGammaCorrectionValue(float v)        { g3.guGammaCorrectionRGB(v, v, v); }
++void FX_CALL grCheckForRoom(FxI32 n)                { g3.grCheckForRoom(n); }
++void FX_CALL grSplash(float x, float y, float w, float h, FxU32 frame) { g3.grSplash(x, y, w, h, frame); }
++void FX_CALL grGlideShamelessPlug(const FxBool on)  { if (on) g3.grEnable(G3_SHAMELESS_PLUG); else g3.grDisable(G3_SHAMELESS_PLUG); }
++
++void FX_CALL grHints(GrHint_t type, FxU32 mask)
++{
++    switch (type) {
++    case G2_HINT_STWHINT:
++        g_sh.stwhints = mask;
++        if (g_ctx) apply_layout(0);
++        break;
++    case G2_HINT_ALLOW_MIPMAP_DITHER:
++        if (mask) g3.grEnable(G3_ALLOW_MIPMAP_DITHER); else g3.grDisable(G3_ALLOW_MIPMAP_DITHER);
++        break;
++    default:            /* FIFOCHECKHINT, FPUPRECISION: Glide 3 manages both itself */
++        break;
++    }
++}
++
++/* ---- combine utilities (g2on3.h section 7) ---- */
++void FX_CALL grTexCombine(GrChipID_t tmu, GrCombineFunction_t rf, GrCombineFactor_t rx,
++                          GrCombineFunction_t af, GrCombineFactor_t ax, FxBool ri, FxBool ai)
++{
++    g3.grTexCombine(tmu, rf, rx, af, ax, ri, ai);
++    if (tmu >= 0 && tmu < 2) {
++        g_sh.tmu_local[tmu] = g2_tmu_uses_local(rf, rx, af, ax);
++        if (g_ctx) apply_layout(0);
++    }
++}
++void FX_CALL guTexCombineFunction(GrChipID_t tmu, GrTextureCombineFnc_t fnc)
++{
++    g2_tc_args t = g2_tex_combine_fn(fnc);
++    if (!t.valid) { g2_unsupported("guTexCombineFunction with an unknown function"); return; }
++    grTexCombine(tmu, t.rgb_fn, t.rgb_factor, t.a_fn, t.a_factor, t.rgb_inv, t.a_inv);
++}
++void FX_CALL grTexCombineFunction(GrChipID_t tmu, GrTextureCombineFnc_t fnc) { guTexCombineFunction(tmu, fnc); }
++void FX_CALL guColorCombineFunction(GrColorCombineFnc_t fnc)
++{
++    int delta0 = 0; g2_cc_args a = g2_color_combine_fn(fnc, &delta0);
++    if (!a.valid) { g2_unsupported("guColorCombineFunction with an unknown function"); return; }
++    if (delta0) g2log("guColorCombineFunction(%ld): ITRGB_DELTA0 drawn as iterated RGB", (long)fnc);
++    g3.grColorCombine(a.fn, a.factor, a.local, a.other, a.invert);
++}
++void FX_CALL guAlphaSource(GrAlphaSource_t mode)
++{
++    g2_cc_args a = g2_alpha_source(mode);
++    if (!a.valid) { g2_unsupported("guAlphaSource with an unknown mode"); return; }
++    g3.grAlphaCombine(a.fn, a.factor, a.local, a.other, a.invert);
++}
++
++/* ---- textures (LOD/aspect converted, g2on3.h section 3) ---- */
++FxU32 FX_CALL grTexCalcMemRequired(GrLOD_t lmin, GrLOD_t lmax, GrAspectRatio_t asp, GrTextureFormat_t fmt)
++{
++    return g3.grTexCalcMemRequired(g2_lod_to_g3(lmin, NULL), g2_lod_to_g3(lmax, NULL), g2_aspect_to_g3(asp, NULL), fmt);
++}
++FxU32 FX_CALL grTexTextureMemRequired(FxU32 evenOdd, GrTexInfo *info)
++{
++    GrTexInfo t; tex_enums(info, &t, "grTexTextureMemRequired");
++    return g3.grTexTextureMemRequired(evenOdd, &t);
++}
++FxU32 FX_CALL grTexMinAddress(GrChipID_t tmu) { return g3.grTexMinAddress(tmu); }
++FxU32 FX_CALL grTexMaxAddress(GrChipID_t tmu) { return g3.grTexMaxAddress(tmu); }
++void FX_CALL grTexSource(GrChipID_t tmu, FxU32 start, FxU32 evenOdd, GrTexInfo *info)
++{
++    GrTexInfo t; tex_enums(info, &t, "grTexSource");
++    g3.grTexSource(tmu, start, evenOdd, &t);
++}
++void FX_CALL grTexDownloadMipMap(GrChipID_t tmu, FxU32 start, FxU32 evenOdd, GrTexInfo *info)
++{
++    GrTexInfo t; tex_enums(info, &t, "grTexDownloadMipMap");
++    g3.grTexDownloadMipMap(tmu, start, evenOdd, &t);
++}
++void FX_CALL grTexDownloadMipMapLevel(GrChipID_t tmu, FxU32 start, GrLOD_t thisLod, GrLOD_t largeLod,
++                                      GrAspectRatio_t asp, GrTextureFormat_t fmt, FxU32 evenOdd, void *data)
++{
++    g3.grTexDownloadMipMapLevel(tmu, start, g2_lod_to_g3(thisLod, NULL), g2_lod_to_g3(largeLod, NULL),
++                                g2_aspect_to_g3(asp, NULL), fmt, evenOdd, data);
++}
++void FX_CALL grTexDownloadMipMapLevelPartial(GrChipID_t tmu, FxU32 start, GrLOD_t thisLod, GrLOD_t largeLod,
++                                             GrAspectRatio_t asp, GrTextureFormat_t fmt, FxU32 evenOdd,
++                                             void *data, int s, int e)
++{
++    g3.grTexDownloadMipMapLevelPartial(tmu, start, g2_lod_to_g3(thisLod, NULL), g2_lod_to_g3(largeLod, NULL),
++                                       g2_aspect_to_g3(asp, NULL), fmt, evenOdd, data, s, e);
++}
++void FX_CALL grTexMultibaseAddress(GrChipID_t tmu, GrTexBaseRange_t range, FxU32 start, FxU32 evenOdd, GrTexInfo *info)
++{
++    GrTexInfo t; tex_enums(info, &t, "grTexMultibaseAddress");
++    g3.grTexMultibaseAddress(tmu, range, start, evenOdd, &t);
++}
++void FX_CALL grTexMultibase(GrChipID_t tmu, FxBool e)                 { g3.grTexMultibase(tmu, e); }
++void FX_CALL grTexClampMode(GrChipID_t tmu, GrTextureClampMode_t s, GrTextureClampMode_t t) { g3.grTexClampMode(tmu, s, t); }
++void FX_CALL grTexFilterMode(GrChipID_t tmu, GrTextureFilterMode_t mn, GrTextureFilterMode_t mg) { g3.grTexFilterMode(tmu, mn, mg); }
++void FX_CALL grTexMipMapMode(GrChipID_t tmu, GrMipMapMode_t m, FxBool blend) { g3.grTexMipMapMode(tmu, m, blend); }
++void FX_CALL grTexLodBiasValue(GrChipID_t tmu, float bias)            { g3.grTexLodBiasValue(tmu, bias); }
++void FX_CALL grTexDetailControl(GrChipID_t tmu, int lod_bias, FxU8 scale, float dmax) { g3.grTexDetailControl(tmu, lod_bias, scale, dmax); }
++/* Glide 3 keeps one palette / NCC table for the board; Glide 2 names a TMU. */
++void FX_CALL grTexDownloadTable(GrChipID_t tmu, GrTexTable_t type, void *data) { (void)tmu; g3.grTexDownloadTable(type, data); }
++void FX_CALL grTexDownloadTablePartial(GrChipID_t tmu, GrTexTable_t type, void *data, int s, int e) { (void)tmu; g3.grTexDownloadTablePartial(type, data, s, e); }
++void FX_CALL grTexNCCTable(GrChipID_t tmu, GrNCCTable_t table)        { (void)tmu; g3.grTexNCCTable(table); }
++
++/* ---- linear frame buffer ---- */
++FxBool FX_CALL grLfbLock(GrLock_t type, GrBuffer_t buf, GrLfbWriteMode_t wm, GrOriginLocation_t org, FxBool pp, GrLfbInfo_t *info)
++{
++    return g3.grLfbLock(type, buf, wm, org, pp, info);
++}
++FxBool FX_CALL grLfbUnlock(GrLock_t type, GrBuffer_t buf) { return g3.grLfbUnlock(type, buf); }
++FxBool FX_CALL grLfbReadRegion(GrBuffer_t b, FxU32 x, FxU32 y, FxU32 w, FxU32 h, FxU32 stride, void *dst)
++{
++    return g3.grLfbReadRegion(b, x, y, w, h, stride, dst);
++}
++FxBool FX_CALL grLfbWriteRegion(GrBuffer_t b, FxU32 x, FxU32 y, GrLfbSrcFmt_t fmt, FxU32 w, FxU32 h, FxI32 stride, void *src)
++{
++    return g3.grLfbWriteRegion(b, x, y, fmt, w, h, FXFALSE, stride, src);   /* Glide 2: no pixel pipeline */
++}
++void FX_CALL grLfbConstantAlpha(GrAlpha_t a)                 { g3.grLfbConstantAlpha(a); }
++void FX_CALL grLfbConstantDepth(FxU16 d)                     { g3.grLfbConstantDepth(d); }
++void FX_CALL grLfbWriteColorFormat(GrColorFormat_t f)        { g3.grLfbWriteColorFormat(f); }
++void FX_CALL grLfbWriteColorSwizzle(FxBool sb, FxBool sw)    { g3.grLfbWriteColorSwizzle(sb, sw); }
++
++/* ---- utilities ---- */
++float FX_CALL guFogTableIndexToW(int i)                      { return g3.guFogTableIndexToW(i); }
++void  FX_CALL guFogGenerateExp(GrFog_t t[], float d)         { g3.guFogGenerateExp(t, d); }
++void  FX_CALL guFogGenerateExp2(GrFog_t t[], float d)        { g3.guFogGenerateExp2(t, d); }
++void  FX_CALL guFogGenerateLinear(GrFog_t t[], float n, float f) { g3.guFogGenerateLinear(t, n, f); }
++int   FX_CALL guEncodeRLE16(void *dst, void *src, FxU32 w, FxU32 h) { return g3.guEncodeRLE16(dst, src, w, h); }
++FxU32 FX_CALL guEndianSwapWords(FxU32 v)  { return ((v & 0xFFFF0000u) >> 16) | (v << 16); }
++FxU16 FX_CALL guEndianSwapBytes(FxU16 v)  { return (FxU16)(((v & 0xFF00) >> 8) | (v << 8)); }
++
++/* ---- not yet: refused loudly (plan §2: no staged title imports these) ---- */
++GrMipMapId_t FX_CALL guTexAllocateMemory(GrChipID_t a, FxU8 b, int c, int d, GrTextureFormat_t e, GrMipMapMode_t f,
++    GrLOD_t g, GrLOD_t h, GrAspectRatio_t i, GrTextureClampMode_t j, GrTextureClampMode_t k,
++    GrTextureFilterMode_t l, GrTextureFilterMode_t m, float n, FxBool o)
++{ (void)a;(void)b;(void)c;(void)d;(void)e;(void)f;(void)g;(void)h;(void)i;(void)j;(void)k;(void)l;(void)m;(void)n;(void)o;
++  g2_unsupported("guTexAllocateMemory"); return GR_NULL_MIPMAP_HANDLE; }
++FxBool FX_CALL guTexChangeAttributes(GrMipMapId_t a, int b, int c, GrTextureFormat_t d, GrMipMapMode_t e, GrLOD_t f,
++    GrLOD_t g, GrAspectRatio_t h, GrTextureClampMode_t i, GrTextureClampMode_t j, GrTextureFilterMode_t k, GrTextureFilterMode_t l)
++{ (void)a;(void)b;(void)c;(void)d;(void)e;(void)f;(void)g;(void)h;(void)i;(void)j;(void)k;(void)l;
++  g2_unsupported("guTexChangeAttributes"); return FXFALSE; }
++GrMipMapId_t FX_CALL guTexGetCurrentMipMap(GrChipID_t t) { (void)t; g2_unsupported("guTexGetCurrentMipMap"); return GR_NULL_MIPMAP_HANDLE; }
++GrMipMapInfo *FX_CALL guTexGetMipMapInfo(GrMipMapId_t m) { (void)m; g2_unsupported("guTexGetMipMapInfo"); return NULL; }
++FxU32 FX_CALL guTexMemQueryAvail(GrChipID_t t)           { (void)t; g2_unsupported("guTexMemQueryAvail"); return 0; }
++void  FX_CALL guTexMemReset(void)                        { g2_unsupported("guTexMemReset"); }
++void  FX_CALL guTexDownloadMipMap(GrMipMapId_t m, const void *s, const GuNccTable *t) { (void)m;(void)s;(void)t; g2_unsupported("guTexDownloadMipMap"); }
++void  FX_CALL guTexDownloadMipMapLevel(GrMipMapId_t m, GrLOD_t l, const void **s)     { (void)m;(void)l;(void)s; g2_unsupported("guTexDownloadMipMapLevel"); }
++void  FX_CALL guTexSource(GrMipMapId_t id)               { (void)id; g2_unsupported("guTexSource"); }
++FxU16 *FX_CALL guTexCreateColorMipMap(void)              { g2_unsupported("guTexCreateColorMipMap"); return NULL; }
++FxBool FX_CALL gu3dfGetInfo(const char *f, Gu3dfInfo *i) { (void)f;(void)i; g2_unsupported("gu3dfGetInfo"); return FXFALSE; }
++FxBool FX_CALL gu3dfLoad(const char *f, Gu3dfInfo *i)    { (void)f;(void)i; g2_unsupported("gu3dfLoad"); return FXFALSE; }
++void  FX_CALL guDrawTriangleWithClip(const GrVertex *a, const GrVertex *b, const GrVertex *c)   { (void)a;(void)b;(void)c; g2_unsupported("guDrawTriangleWithClip"); }
++void  FX_CALL guAADrawTriangleWithClip(const GrVertex *a, const GrVertex *b, const GrVertex *c) { (void)a;(void)b;(void)c; g2_unsupported("guAADrawTriangleWithClip"); }
++void  FX_CALL guDrawPolygonVertexListWithClip(int n, const GrVertex v[]) { (void)n;(void)v; g2_unsupported("guDrawPolygonVertexListWithClip"); }
++void  FX_CALL ConvertAndDownloadRle(GrChipID_t a, FxU32 b, GrLOD_t c, GrLOD_t d, GrAspectRatio_t e, GrTextureFormat_t f,
++    FxU32 g, FxU8 *h, long i, FxU32 j, FxU32 k, FxU32 l, FxU32 m, FxU32 n, FxU32 o, FxU16 *p)
++{ (void)a;(void)b;(void)c;(void)d;(void)e;(void)f;(void)g;(void)h;(void)i;(void)j;(void)k;(void)l;(void)m;(void)n;(void)o;(void)p;
++  g2_unsupported("ConvertAndDownloadRle"); }
++
++BOOL WINAPI DllMain(HINSTANCE h, DWORD why, LPVOID r)
++{
++    (void)r;
++    if (why == DLL_PROCESS_ATTACH) { g_self = h; DisableThreadLibraryCalls(h); }
++    return TRUE;
++}
+diff --git a/glide2x/g2on3/g2on3.h b/glide2x/g2on3/g2on3.h
+new file mode 100644
+index 0000000..25ac8e9
+--- /dev/null
++++ b/glide2x/g2on3/g2on3.h
+@@ -0,0 +1,466 @@
++/*
++** g2on3.h - [retro3dfx g2on3] the Glide 2 API over OUR Glide 3 (h5), as pure
++** C: no Win32, no Glide headers, no hardware access.
++**
++** Clean-room lane (voodoo-cleanroom; fork voidsstr/retro3dfx-glide, branch
++** retro3dfx-g2on3). g2on3.c is the DLL (glide2x.dll) that a Glide 2 game
++** loads on a Voodoo 4/5; every decision it makes about translating a Glide 2
++** call into Glide 3 calls is a function or a table HERE, and the retro-agent
++** native test tests/native/test_glide2_g2on3.c includes this file - the true
++** source when its checkout's fork clone carries it, else the byte-identical
++** pin tests/native/g2on3_pin.h - so the test runs the code the DLL runs.
++**
++** Provenance: every value below is taken from 3dfx's GPL Glide release
++** (glide2x/h3/glide/src/glide.h + incsrc/sst1vid.h for Glide 2, glide3x/h5/
++** glide3/src/glide.h + gtex.c + gglide.c for Glide 3), never from the vintage
++** retro-3dfx tree (3dfx's unreleased H5 source) and never from AmigaMerlin's
++** binary - that one was only inspected for its export table.
++** Design and the evidence behind it: voodoo-cleanroom/docs/glide2-h5-plan.md.
++**
++** Sections: 1 types, 2 constants (Glide 2 and Glide 3 values side by side),
++** 3 texture LOD/aspect, 4 the vertex layout (zero copy), 5 fog, 6 colour,
++** 7 combine utilities, 8 hardware configuration, 9 the GrState side table,
++** 10 screen resolutions, 11 polygons, 12 version string.
++*/
++#ifndef G2ON3_H
++#define G2ON3_H
++
++/* ---- 1. types ---------------------------------------------------------- */
++typedef int          g2_i32;
++typedef unsigned int g2_u32;      /* 32 bits on ILP32 (the DLL) and LP64 (the tests) */
++
++/* ---- 2. constants ------------------------------------------------------ */
++/* Glide 2 (glide2x/h3/glide/src/glide.h) */
++#define G2_LOD_256            0       /* .. G2_LOD_1 = 8: LARGER texture = SMALLER number */
++#define G2_LOD_1              8
++#define G2_ASPECT_8x1         0       /* .. G2_ASPECT_1x8 = 6 */
++#define G2_ASPECT_1x8         6
++#define G2_FOG_DISABLE        0x0
++#define G2_FOG_WITH_ITERATED_ALPHA 0x1
++#define G2_FOG_WITH_TABLE     0x2
++#define G2_FOG_WITH_ITERATED_Z 0x3
++#define G2_FOG_MULT2          0x100
++#define G2_FOG_ADD2           0x200
++#define G2_STWHINT_W_DIFF_FBI   0x01
++#define G2_STWHINT_W_DIFF_TMU0  0x02
++#define G2_STWHINT_ST_DIFF_TMU0 0x04
++#define G2_STWHINT_W_DIFF_TMU1  0x08
++#define G2_STWHINT_ST_DIFF_TMU1 0x10
++#define G2_STWHINT_W_DIFF_TMU2  0x20
++#define G2_STWHINT_ST_DIFF_TMU2 0x40
++#define G2_HINT_STWHINT              0
++#define G2_HINT_FIFOCHECKHINT        1
++#define G2_HINT_FPUPRECISION         2
++#define G2_HINT_ALLOW_MIPMAP_DITHER  3
++#define G2_COLORFORMAT_ARGB   0
++#define G2_COLORFORMAT_ABGR   1
++#define G2_COLORFORMAT_RGBA   2
++#define G2_COLORFORMAT_BGRA   3
++#define G2_SSTTYPE_VOODOO     0       /* what 3dfx's own h3 glide2x reports for a Banshee/V3 */
++#define G2_STATE_SIZE         312     /* sizeof(GrState) in Glide 2's public glide.h */
++#define G2_VERTEX_SIZE        60      /* sizeof(GrVertex), GLIDE_NUM_TMU 2 (the SDK default) */
++#define G2_MAX_NUM_SST        4
++#define G2_NUM_TMU            2       /* tmuConfig[] in GrVoodooConfig_t */
++
++/* Glide 3 (glide3x/h5/glide3/src/glide.h) */
++#define G3_LOD_LOG2_256       8       /* .. G3_LOD_LOG2_1 = 0 */
++#define G3_ASPECT_LOG2_8x1    3       /* .. G3_ASPECT_LOG2_1x8 = -3 */
++#define G3_FOG_DISABLE                    0x0
++#define G3_FOG_WITH_TABLE_ON_Q            0x2
++#define G3_FOG_WITH_ITERATED_Z            0x3
++#define G3_FOG_WITH_ITERATED_ALPHA_EXT    0x4
++#define G3_FOG_MULT2                      0x100
++#define G3_FOG_ADD2                       0x200
++#define G3_PARAM_XY       0x01
++#define G3_PARAM_Z        0x02
++#define G3_PARAM_Q        0x04
++#define G3_PARAM_A        0x10
++#define G3_PARAM_RGB      0x20
++#define G3_PARAM_ST0      0x40
++#define G3_PARAM_ST1      0x41
++#define G3_PARAM_Q0       0x50
++#define G3_PARAM_Q1       0x51
++#define G3_PARAM_DISABLE  0x00
++#define G3_PARAM_ENABLE   0x01
++#define G3_POLYGON        3
++#define G3_AA_ORDERED            0x01
++#define G3_ALLOW_MIPMAP_DITHER   0x02
++#define G3_SHAMELESS_PLUG        0x04
++#define G3_WINDOW_COORDS         0x00
++#define G3_FIFO_FULLNESS         0x03
++#define G3_GLIDE_STATE_SIZE      0x06
++#define G3_IS_BUSY               0x08
++#define G3_MEMORY_FB             0x0c
++#define G3_MEMORY_TMU            0x0d
++#define G3_NUM_BOARDS            0x0f
++#define G3_NUM_TMU               0x13
++#define G3_PENDING_BUFFERSWAPS   0x14
++#define G3_REVISION_FB           0x15
++#define G3_REVISION_TMU          0x16
++#define G3_STATS_PIXELS_AFUNC_FAIL     0x18
++#define G3_STATS_PIXELS_CHROMA_FAIL    0x19
++#define G3_STATS_PIXELS_DEPTHFUNC_FAIL 0x1a
++#define G3_STATS_PIXELS_IN             0x1b
++#define G3_STATS_PIXELS_OUT            0x1c
++#define G3_STATS_PIXELS                0x1d
++#define G3_STATS_TRIANGLES_IN          0x1f
++#define G3_STATS_TRIANGLES_OUT         0x20
++#define G3_STATS_TRIANGLES             0x21
++#define G3_VIDEO_POSITION        0x25
++#define G3_VIEWPORT              0x26
++#define G3_VERSION               0xa4
++
++/* combine enums - identical numbers in Glide 2 and Glide 3 */
++#define GC_FUNCTION_ZERO                              0x0
++#define GC_FUNCTION_LOCAL                             0x1
++#define GC_FUNCTION_LOCAL_ALPHA                       0x2
++#define GC_FUNCTION_SCALE_OTHER                       0x3
++#define GC_FUNCTION_SCALE_OTHER_ADD_LOCAL             0x4
++#define GC_FUNCTION_SCALE_OTHER_ADD_LOCAL_ALPHA       0x5
++#define GC_FUNCTION_SCALE_OTHER_MINUS_LOCAL           0x6
++#define GC_FUNCTION_BLEND                             0x7  /* SCALE_OTHER_MINUS_LOCAL_ADD_LOCAL */
++#define GC_FUNCTION_SCALE_OTHER_MINUS_LOCAL_ADD_LOCAL_ALPHA 0x8
++#define GC_FUNCTION_SCALE_MINUS_LOCAL_ADD_LOCAL       0x9
++#define GC_FUNCTION_SCALE_MINUS_LOCAL_ADD_LOCAL_ALPHA 0x10
++#define GC_FACTOR_NONE                  0x0
++#define GC_FACTOR_LOCAL                 0x1
++#define GC_FACTOR_OTHER_ALPHA           0x2
++#define GC_FACTOR_LOCAL_ALPHA           0x3
++#define GC_FACTOR_TEXTURE_ALPHA         0x4   /* = DETAIL_FACTOR */
++#define GC_FACTOR_LOD_FRACTION          0x5   /* = TEXTURE_RGB */
++#define GC_FACTOR_ONE                   0x8
++#define GC_FACTOR_ONE_MINUS_DETAIL      0xc
++#define GC_FACTOR_ONE_MINUS_LOD_FRACTION 0xd
++#define GC_LOCAL_ITERATED  0x0
++#define GC_LOCAL_CONSTANT  0x1
++#define GC_LOCAL_NONE      0x1
++#define GC_OTHER_ITERATED  0x0
++#define GC_OTHER_TEXTURE   0x1
++#define GC_OTHER_NONE      0x2
++
++/* ---- 3. texture LOD and aspect ----------------------------------------
++** Glide 2 counts LODs from the LARGE end (GR_LOD_256 = 0 .. GR_LOD_1 = 8) and
++** aspects 0..6 from 8x1; Glide 3 counts log2 sizes (GR_LOD_LOG2_256 = 8 ..
++** _1 = 0) and aspects 3..-3. Every texture entry point that carries one of
++** them goes through these. An out-of-range input is passed through unchanged
++** and reported (*bad = 1), so the DLL can log it rather than invent a size. */
++static int g2_lod_to_g3(g2_i32 lod2, int *bad)
++{
++    if (lod2 < G2_LOD_256 || lod2 > G2_LOD_1) { if (bad) *bad = 1; return lod2; }
++    return G3_LOD_LOG2_256 - lod2;
++}
++static int g2_aspect_to_g3(g2_i32 asp2, int *bad)
++{
++    if (asp2 < G2_ASPECT_8x1 || asp2 > G2_ASPECT_1x8) { if (bad) *bad = 1; return asp2; }
++    return G3_ASPECT_LOG2_8x1 - asp2;
++}
++static int g3_lod_to_g2(g2_i32 lod3)    { return G3_LOD_LOG2_256 - lod3; }
++static int g3_aspect_to_g2(g2_i32 asp3) { return G3_ASPECT_LOG2_8x1 - asp3; }
++
++/* GrTexInfo has the same layout in both APIs (four 32-bit ints + a data
++** pointer); only the three enum fields change meaning. */
++typedef struct { g2_i32 smallLod, largeLod, aspect, format; } g2_texinfo_enums;
++static int g2_texinfo_to_g3(const g2_texinfo_enums *in, g2_texinfo_enums *out)
++{
++    int bad = 0;
++    out->smallLod = g2_lod_to_g3(in->smallLod, &bad);
++    out->largeLod = g2_lod_to_g3(in->largeLod, &bad);
++    out->aspect   = g2_aspect_to_g3(in->aspect, &bad);
++    out->format   = in->format;        /* GR_TEXFMT_* numbers are shared */
++    return bad;
++}
++
++/* ---- 4. the vertex layout - Glide 2's GrVertex IS the Glide 3 vertex ------
++** Glide 3's grVertexLayout lets the application say where each parameter
++** sits. We describe Glide 2's GrVertex to it once, so every Glide 2 draw call
++** hands the GAME's own vertex pointer straight to Glide 3: no copy, no
++** conversion, per vertex or per call. Offsets in bytes:
++**   x 0, y 4, z 8 (Glide 2 ignores it), r 12, g 16, b 20, ooz 24, a 28,
++**   oow 32, tmuvtx[0] {sow 36, tow 40, oow 44}, tmuvtx[1] {48, 52, 56}.
++** Glide 2 sends a TMU's own s/t or 1/w only when the application said they
++** differ (grHints GR_HINT_STWHINT) - otherwise the hardware broadcasts TMU0's
++** s/t and the vertex 1/w, and the application need not fill tmuvtx[1] at all.
++** Glide 3 makes the same choice from the layout alone (gglide.c
++** _grUpdateParamIndex: an ST1/Q0/Q1 left disabled is pruned and broadcast), so
++** the layout follows the hint - and one case the hint does not cover:
++** Glide 2 keeps TMU1's own s/t whenever TMU0 is not texturing (only TMU1 is
++** active, e.g. TMU0 in pass-through), while Glide 3 with ST1 disabled would
++** prune them away and send no texture coordinates at all. */
++#define G2V_OFF_XY    0
++#define G2V_OFF_RGB  12
++#define G2V_OFF_OOZ  24
++#define G2V_OFF_A    28
++#define G2V_OFF_OOW  32
++#define G2V_OFF_ST0  36
++#define G2V_OFF_Q0   44
++#define G2V_OFF_ST1  48
++#define G2V_OFF_Q1   56
++
++/* Does a TMU's grTexCombine use its own texture? - glide3x/h5 gtex.c's
++** tmuMaskShadow rule, function by function and factor by factor. */
++static int g2_tmu_uses_local(g2_i32 rgb_fn, g2_i32 rgb_factor, g2_i32 a_fn, g2_i32 a_factor)
++{
++    int f;
++    if ((rgb_factor & 7) == GC_FACTOR_LOCAL || (rgb_factor & 7) == GC_FACTOR_LOCAL_ALPHA) return 1;
++    if ((a_factor & 7) == GC_FACTOR_LOCAL || (a_factor & 7) == GC_FACTOR_LOCAL_ALPHA) return 1;
++    for (f = 0; f < 2; f++) {
++        g2_i32 fn = f ? a_fn : rgb_fn;
++        if (fn != GC_FUNCTION_ZERO && fn != GC_FUNCTION_SCALE_OTHER) return 1;
++    }
++    return 0;
++}
++
++typedef struct { int st1, q0, q1; } g2_layout;
++static g2_layout g2_layout_plan(g2_u32 stwhints, int tmu0_local, int tmu1_local)
++{
++    g2_layout l;
++    l.st1 = (stwhints & G2_STWHINT_ST_DIFF_TMU1) || (tmu1_local && !tmu0_local);
++    l.q0  = (stwhints & G2_STWHINT_W_DIFF_TMU0) ? 1 : 0;
++    l.q1  = (stwhints & G2_STWHINT_W_DIFF_TMU1) ? 1 : 0;
++    return l;
++}
++
++/* ---- 5. fog --------------------------------------------------------------
++** The numbers agree except iterated alpha (2: 1, 3: GR_FOG_WITH_ITERATED_ALPHA_EXT
++** 4). Glide 2's W-table fog reads oow; Glide 3's TABLE_ON_Q reads the layout's
++** Q, which IS oow (section 4). The MULT2/ADD2 bits are shared. */
++static g2_u32 g2_fogmode_to_g3(g2_u32 m)
++{
++    g2_u32 base = m & 0xff, bits = m & (G2_FOG_MULT2 | G2_FOG_ADD2);
++    if (base == G2_FOG_WITH_ITERATED_ALPHA) base = G3_FOG_WITH_ITERATED_ALPHA_EXT;
++    return base | bits;
++}
++
++/* ---- 6. colour ------------------------------------------------------------
++** grConstantColorValue4(a, r, g, b) (Glide 2 only) packs the four floats into
++** a GrColor_t in the colour format the window was opened with, for Glide 3's
++** grConstantColorValue. Components clamp to [0,255] and truncate. */
++static g2_u32 g2_chan(float v)
++{
++    if (!(v > 0.0f)) return 0;          /* also NaN */
++    if (v >= 255.0f) return 255;
++    return (g2_u32)v;
++}
++static g2_u32 g2_pack_color(g2_i32 cformat, float a, float r, float g, float b)
++{
++    g2_u32 A = g2_chan(a), R = g2_chan(r), G = g2_chan(g), B = g2_chan(b);
++    switch (cformat) {
++    case G2_COLORFORMAT_ABGR: return (A << 24) | (B << 16) | (G << 8) | R;
++    case G2_COLORFORMAT_RGBA: return (R << 24) | (G << 16) | (B << 8) | A;
++    case G2_COLORFORMAT_BGRA: return (B << 24) | (G << 16) | (R << 8) | A;
++    default:                  return (A << 24) | (R << 16) | (G << 8) | B;   /* ARGB */
++    }
++}
++
++/* ---- 7. Glide 2's combine utilities -------------------------------------
++** guColorCombineFunction, guAlphaSource and gu/grTexCombineFunction are not in
++** Glide 3; they are tables of grColorCombine/grAlphaCombine/grTexCombine
++** arguments, ported entry by entry from the GPL glide2x/h3 gu.c and
++** digutex.c. A row with valid = 0 is an argument 3dfx's code rejected. */
++typedef struct { int valid; g2_i32 fn, factor, local, other, invert; } g2_cc_args;
++typedef struct { int valid; g2_i32 rgb_fn, rgb_factor, a_fn, a_factor, rgb_inv, a_inv; } g2_tc_args;
++
++static g2_cc_args g2_color_combine_fn(g2_i32 fnc, int *delta0)
++{
++    g2_cc_args a = { 1, GC_FUNCTION_ZERO, GC_FACTOR_NONE, GC_LOCAL_NONE, GC_OTHER_NONE, 0 };
++    if (delta0) *delta0 = (fnc == 0x3 || fnc == 0x7);   /* ITRGB_DELTA0 forms: see the plan, gaps */
++    switch (fnc) {
++    case 0x0: break;                                                                 /* ZERO */
++    case 0x1: a.fn = GC_FUNCTION_LOCAL; a.local = GC_LOCAL_CONSTANT; break;          /* CCRGB */
++    case 0x2: case 0x3:                                                              /* ITRGB(_DELTA0) */
++        a.fn = GC_FUNCTION_LOCAL; a.local = GC_LOCAL_ITERATED; break;
++    case 0x4: a.fn = GC_FUNCTION_SCALE_OTHER; a.factor = GC_FACTOR_ONE; a.other = GC_OTHER_TEXTURE; break;
++    case 0x5: a.fn = GC_FUNCTION_SCALE_OTHER; a.factor = GC_FACTOR_LOCAL;
++              a.local = GC_LOCAL_CONSTANT; a.other = GC_OTHER_TEXTURE; break;
++    case 0x6: case 0x7:                                                              /* TEXTURE_TIMES_ITRGB(_DELTA0) */
++        a.fn = GC_FUNCTION_SCALE_OTHER; a.factor = GC_FACTOR_LOCAL;
++        a.local = GC_LOCAL_ITERATED; a.other = GC_OTHER_TEXTURE; break;
++    case 0x8: a.fn = GC_FUNCTION_SCALE_OTHER_ADD_LOCAL_ALPHA; a.factor = GC_FACTOR_LOCAL;
++              a.local = GC_LOCAL_ITERATED; a.other = GC_OTHER_TEXTURE; break;
++    case 0x9: a.fn = GC_FUNCTION_SCALE_OTHER; a.factor = GC_FACTOR_LOCAL_ALPHA;
++              a.other = GC_OTHER_TEXTURE; break;
++    case 0xa: a.fn = GC_FUNCTION_SCALE_OTHER_ADD_LOCAL; a.factor = GC_FACTOR_LOCAL_ALPHA;
++              a.local = GC_LOCAL_ITERATED; a.other = GC_OTHER_TEXTURE; break;
++    case 0xb: a.fn = GC_FUNCTION_SCALE_OTHER_ADD_LOCAL; a.factor = GC_FACTOR_ONE;
++              a.local = GC_LOCAL_ITERATED; a.other = GC_OTHER_TEXTURE; break;
++    case 0xc: a.fn = GC_FUNCTION_SCALE_OTHER_MINUS_LOCAL; a.factor = GC_FACTOR_ONE;
++              a.local = GC_LOCAL_ITERATED; a.other = GC_OTHER_TEXTURE; break;
++    case 0xd: a.fn = GC_FUNCTION_BLEND; a.factor = GC_FACTOR_TEXTURE_ALPHA;
++              a.local = GC_LOCAL_CONSTANT; a.other = GC_OTHER_ITERATED; break;
++    case 0xe: a.fn = GC_FUNCTION_SCALE_OTHER_ADD_LOCAL; a.factor = GC_FACTOR_LOCAL_ALPHA;
++              a.local = GC_LOCAL_ITERATED; a.other = GC_OTHER_TEXTURE; break;
++    case 0xf: a.fn = GC_FUNCTION_SCALE_OTHER_ADD_LOCAL_ALPHA; a.factor = GC_FACTOR_LOCAL;
++              a.local = GC_LOCAL_ITERATED; a.other = GC_OTHER_TEXTURE; break;
++    case 0x10: a.invert = 1; break;                                                  /* ONE */
++    default: a.valid = 0; break;
++    }
++    return a;
++}
++
++/* guAlphaSource -> grAlphaCombine(fn, factor, local, other, invert) */
++static g2_cc_args g2_alpha_source(g2_i32 mode)
++{
++    g2_cc_args a = { 1, GC_FUNCTION_LOCAL, GC_FACTOR_NONE, GC_LOCAL_CONSTANT, GC_OTHER_NONE, 0 };
++    switch (mode) {
++    case 0x0: break;                                                     /* CC_ALPHA */
++    case 0x1: a.local = GC_LOCAL_ITERATED; break;                        /* ITERATED_ALPHA */
++    case 0x2: a.fn = GC_FUNCTION_SCALE_OTHER; a.factor = GC_FACTOR_ONE;   /* TEXTURE_ALPHA */
++              a.local = GC_LOCAL_NONE; a.other = GC_OTHER_TEXTURE; break;
++    case 0x3: a.fn = GC_FUNCTION_SCALE_OTHER; a.factor = GC_FACTOR_LOCAL; /* TEXTURE_ALPHA_TIMES_ITERATED_ALPHA */
++              a.local = GC_LOCAL_ITERATED; a.other = GC_OTHER_TEXTURE; break;
++    default: a.valid = 0; break;
++    }
++    return a;
++}
++
++/* guTexCombineFunction / grTexCombineFunction -> grTexCombine(tmu, ...) */
++static g2_tc_args g2_tex_combine_fn(g2_i32 tc)
++{
++    g2_tc_args t = { 1, GC_FUNCTION_ZERO, GC_FACTOR_NONE, GC_FUNCTION_ZERO, GC_FACTOR_NONE, 0, 0 };
++    g2_i32 fn = GC_FUNCTION_ZERO, fa = GC_FACTOR_NONE;
++    switch (tc) {
++    case 0x0: break;                                                             /* ZERO */
++    case 0x1: fn = GC_FUNCTION_LOCAL; break;                                     /* DECAL */
++    case 0x2: fn = GC_FUNCTION_SCALE_OTHER; fa = GC_FACTOR_ONE; break;           /* OTHER */
++    case 0x3: fn = GC_FUNCTION_SCALE_OTHER_ADD_LOCAL; fa = GC_FACTOR_ONE; break; /* ADD */
++    case 0x4: fn = GC_FUNCTION_SCALE_OTHER; fa = GC_FACTOR_LOCAL; break;         /* MULTIPLY */
++    case 0x5: fn = GC_FUNCTION_SCALE_OTHER_MINUS_LOCAL; fa = GC_FACTOR_ONE; break; /* SUBTRACT */
++    case 0x6: fn = GC_FUNCTION_BLEND; fa = GC_FACTOR_ONE_MINUS_DETAIL; break;    /* DETAIL */
++    case 0x7: fn = GC_FUNCTION_BLEND; fa = GC_FACTOR_TEXTURE_ALPHA; break;       /* DETAIL_OTHER */
++    case 0x8: fn = GC_FUNCTION_BLEND; fa = GC_FACTOR_ONE_MINUS_LOD_FRACTION; break; /* TRILINEAR_ODD */
++    case 0x9: fn = GC_FUNCTION_BLEND; fa = GC_FACTOR_LOD_FRACTION; break;        /* TRILINEAR_EVEN */
++    case 0xa: t.rgb_inv = t.a_inv = 1; break;                                    /* ONE */
++    default: t.valid = 0; break;
++    }
++    t.rgb_fn = t.a_fn = fn;
++    t.rgb_factor = t.a_factor = fa;
++    return t;
++}
++
++/* ---- 8. hardware configuration -------------------------------------------
++** grSstQueryHardware fills Glide 2's GrHwConfiguration from Glide 3's grGet
++** answers. The struct is all 32-bit ints, so it is described here as an int
++** layout (the DLL asserts the size against glide.h's GrHwConfiguration).
++** Board type: GR_SSTTYPE_VOODOO, exactly what 3dfx's GPL glide2x/h3 reports
++** for a Banshee or Voodoo 3 (gpci.c); RAM in whole MB as Glide 2 reports it. */
++typedef struct { g2_i32 tmuRev, tmuRam; } g2_tmucfg;
++typedef struct {
++    g2_i32 fbRam, fbiRev, nTexelfx, sliDetect;
++    g2_tmucfg tmuConfig[G2_NUM_TMU];
++} g2_voodoocfg;                                       /* GrVoodooConfig_t: 32 bytes */
++typedef struct { g2_i32 type; g2_voodoocfg board; } g2_sstcfg;
++typedef struct { g2_i32 num_sst; g2_sstcfg SSTs[G2_MAX_NUM_SST]; } g2_hwconfig;  /* 148 bytes */
++
++typedef struct {
++    g2_u32 num_boards, num_tmu, fb_bytes, tmu_bytes, rev_fb, rev_tmu, sli;
++} g2_hwfacts;
++
++static void g2_hwconfig_fill(g2_hwconfig *hc, const g2_hwfacts *f)
++{
++    unsigned i, t, n = f->num_boards;
++    char *p = (char *)hc;
++    for (i = 0; i < sizeof *hc; i++) p[i] = 0;
++    if (n > G2_MAX_NUM_SST) n = G2_MAX_NUM_SST;
++    hc->num_sst = (g2_i32)n;
++    for (i = 0; i < n; i++) {
++        g2_voodoocfg *b = &hc->SSTs[i].board;
++        unsigned ntmu = f->num_tmu > G2_NUM_TMU ? G2_NUM_TMU : f->num_tmu;
++        hc->SSTs[i].type = G2_SSTTYPE_VOODOO;
++        b->fbRam     = (g2_i32)(f->fb_bytes >> 20);
++        b->fbiRev    = (g2_i32)f->rev_fb;
++        b->nTexelfx  = (g2_i32)ntmu;
++        b->sliDetect = f->sli ? 1 : 0;
++        for (t = 0; t < ntmu; t++) {
++            b->tmuConfig[t].tmuRev = (g2_i32)f->rev_tmu;
++            b->tmuConfig[t].tmuRam = (g2_i32)(f->tmu_bytes >> 20);
++        }
++    }
++}
++
++/* ---- 9. the GrState side table -------------------------------------------
++** A Glide 2 application saves state into its own GrState, which is 312 bytes.
++** Glide 3's state (grGet(GR_GLIDE_STATE_SIZE)) is a different, larger object,
++** and it must travel with OUR shadow (hints, layout, colour format). So the
++** app's buffer only carries a tag - magic, slot, generation, serial - and the
++** state lives in a slot owned by the DLL. A save reuses the slot of the buffer
++** it is written into (keyed by the buffer's ADDRESS - Quake's MiniGL saves
++** into the same few statics every frame), so the table does not grow per
++** frame. A restore needs the tag only, so a GrState the game copied by value
++** restores too - as long as its slot still holds the save it was copied from
++** (the serial). A tag that fails - never saved, saved before a
++** grGlideShutdown, or a copy whose slot has since been saved over - is
++** refused and counted, never guessed: the old state cannot be recreated. */
++#define G2S_MAGIC 0x33533247u                 /* "G2S3" */
++#define G2S_MAX_SLOTS 64
++typedef struct { g2_u32 magic, slot, gen, serial; } g2s_tag;   /* 16 of the 312 bytes */
++typedef struct {
++    unsigned long long owner[G2S_MAX_SLOTS];   /* app buffer address, 0 = free */
++    g2_u32 serial[G2S_MAX_SLOTS];              /* bumped by every save into the slot */
++    g2_u32 n, gen;
++} g2s_table;
++
++static void g2s_reset(g2s_table *t)
++{
++    unsigned i;
++    for (i = 0; i < G2S_MAX_SLOTS; i++) { t->owner[i] = 0; t->serial[i] = 0; }
++    t->n = 0; t->gen++;                        /* every tag issued before is now stale */
++}
++/* slot for a save into buffer `key`: its old slot, else a new one; -1 = full.
++** The caller stores the state in the slot and then calls g2s_saved(). */
++static int g2s_slot_for_save(g2s_table *t, unsigned long long key)
++{
++    unsigned i;
++    for (i = 0; i < t->n; i++) if (t->owner[i] == key) return (int)i;
++    if (t->n >= G2S_MAX_SLOTS) return -1;
++    t->owner[t->n] = key;
++    t->serial[t->n] = 0;
++    return (int)t->n++;
++}
++static g2s_tag g2s_saved(g2s_table *t, int slot)
++{
++    g2s_tag g;
++    g.magic = G2S_MAGIC; g.slot = (g2_u32)slot; g.gen = t->gen;
++    g.serial = ++t->serial[slot];
++    if (g.serial == 0) g.serial = t->serial[slot] = 1;   /* 0 never names a save */
++    return g;
++}
++/* slot a restore may use, or -1 */
++static int g2s_slot_for_restore(const g2s_table *t, const g2s_tag *g)
++{
++    if (g->magic != G2S_MAGIC || g->gen != t->gen || g->slot >= t->n) return -1;
++    if (g->serial == 0 || g->serial != t->serial[g->slot]) return -1;
++    return (int)g->slot;
++}
++
++/* ---- 10. screen resolutions ------------------------------------------------
++** GR_RESOLUTION_* (incsrc/sst1vid.h, the same numbers in Glide 3) -> pixels,
++** for grSstScreenWidth/Height when Glide 3's viewport cannot be asked. */
++static int g2_res_size(g2_i32 res, g2_i32 *w, g2_i32 *h)
++{
++    static const unsigned short tab[][2] = {
++        {320,200},{320,240},{400,256},{512,384},{640,200},{640,350},{640,400},{640,480},
++        {800,600},{960,720},{856,480},{512,256},{1024,768},{1280,1024},{1600,1200},{400,300},
++        {1152,864},{1280,960},{1600,1024},{1792,1344},{1856,1392},{1920,1440},{2048,1536},{2048,2048}
++    };
++    if (res < 0 || res >= (g2_i32)(sizeof tab / sizeof tab[0])) return 0;
++    *w = tab[res][0]; *h = tab[res][1];
++    return 1;
++}
++
++/* ---- 11. polygons --------------------------------------------------------
++** grDrawPolygon(n, ilist, vlist) becomes ONE Glide 3 grDrawVertexArray
++** (GR_POLYGON) over a pointer array built from the index list; Glide 3 draws
++** a polygon as a fan from vertex 0, as Glide 2 does. An index outside the
++** caller's vertex count is not something Glide 2 checked either, but a
++** negative count or one past our pointer buffer is refused. */
++#define G2_POLY_MAX 256
++static int g2_poly_count_ok(int n) { return n >= 3 && n <= G2_POLY_MAX; }
++
++/* ---- 12. version string ---------------------------------------------------
++** grGlideGetVersion hands the app 80 bytes. Glide 2 titles print it and some
++** parse its leading "major.minor", so it starts with 3dfx's last Glide 2
++** number and names us after it. */
++#define G2ON3_VERSION "0.1"
++#define G2_VERSION_PREFIX "2.60.00.0415 g2on3 " G2ON3_VERSION
++
++#endif /* G2ON3_H */
+-- 
+2.53.0
+

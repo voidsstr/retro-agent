@@ -1,0 +1,6 @@
+g2on3 0.1 over Z:\w\glide3x.dll
+grSstWinOpen(hwnd 00000000, res 7, ref 0, cf 0, org 0, 2+1) -> ctx 0000600d
+Glide 3 state size 400 bytes (Glide 2's GrState is 312)
+REFUSED grGlideSetState from a GrState this DLL cannot restore (refusal #1)
+REFUSED guTexMemReset (refusal #2)
+grSstWinClose ctx 0000600d
