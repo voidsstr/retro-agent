@@ -1,0 +1,109 @@
+3dfx Control Panel 2.4.2 report
+lane: vcr-kmd (our stack) (forced)
+adapter: Wine Adapter
+desktop: current 1024x768x32@60, saved 1024x768x32@60
+glide key: HKLM\SYSTEM\CurrentControlSet\Services\3dfxvs\Device0\glide (3dfxvs\Device0 exists)
+system glide3x.dll: C:\windows\system32\glide3x.dll, guard 1, trace 1, ours 1
+  caps: (none declared - a Glide older than its capability table, or not ours)
+game-local glide3x.dll (ours): C:\Games\SeriousSamSecondEncounter\Bin\glide3x.dll
+  caps: 18 marker(s), 690 of the panel's 8192 bytes: RETRO3DFX_CAPS 1 RETRO3DFX_CAP:FX_GLIDE_AA_FILTER=stock
+        RETRO3DFX_CAP:FX_GLIDE_AA_FILTER=qx_sharp RETRO3DFX_CAP:FX_GLIDE_AA_FILTER=qx_smooth
+        RETRO3DFX_DEFAULT:FX_GLIDE_AA_FILTER=stock RETRO3DFX_CAP:FX_GLIDE_AA_LOD_BIAS=0
+        RETRO3DFX_CAP:FX_GLIDE_AA_LOD_BIAS=auto RETRO3DFX_CAP:FX_GLIDE_AA_LOD_BIAS=-0.25
+        RETRO3DFX_CAP:FX_GLIDE_AA_LOD_BIAS=-0.5 RETRO3DFX_CAP:FX_GLIDE_AA_LOD_BIAS=-0.75
+        RETRO3DFX_CAP:FX_GLIDE_AA_LOD_BIAS=-1.0 RETRO3DFX_CAP:FX_GLIDE_AA_LOD_BIAS=-1.5
+        RETRO3DFX_CAP:FX_GLIDE_AA_LOD_BIAS=-2.0 RETRO3DFX_CAP:FX_GLIDE_AA_LOD_BIAS=*
+        RETRO3DFX_DEFAULT:FX_GLIDE_AA_LOD_BIAS=0 RETRO3DFX_CAP:FX_GLIDE_AA8_ROOKS=0 RETRO3DFX_CAP:FX_GLIDE_AA8_ROOKS=1
+        RETRO3DFX_DEFAULT:FX_GLIDE_AA8_ROOKS=0
+game-local glide3x.dll (ours): C:\Games\UnrealTournament436\System\glide3x.dll
+  caps: 12 marker(s), 386 of the panel's 8192 bytes: RETRO3DFX_CAPS 1 RETRO3DFX_CAP:FX_GLIDE_OSD=0
+        RETRO3DFX_CAP:FX_GLIDE_OSD=fps RETRO3DFX_CAP:FX_GLIDE_OSD=full RETRO3DFX_DEFAULT:FX_GLIDE_OSD=0
+        RETRO3DFX_CAP:FX_GLIDE_OSD_KEY=* RETRO3DFX_DEFAULT:FX_GLIDE_OSD_KEY=0 RETRO3DFX_CAP:FX_GLIDE_OSD_POS=tl
+        RETRO3DFX_CAP:FX_GLIDE_OSD_POS=tr RETRO3DFX_CAP:FX_GLIDE_OSD_POS=bl RETRO3DFX_CAP:FX_GLIDE_OSD_POS=br
+        RETRO3DFX_DEFAULT:FX_GLIDE_OSD_POS=tl
+system ICD: C:\windows\system32\retroicd.dll voodoo-cleanroom 0.1.93
+  caps: 38 marker(s), 1258 of the panel's 8192 bytes: RETROGL_CAPS 1 RETROGL_CAP:RETROGL_TEXCOMPRESS=0
+        RETROGL_CAP:RETROGL_TEXCOMPRESS=game RETROGL_CAP:RETROGL_TEXCOMPRESS=force
+        RETROGL_DEFAULT:RETROGL_TEXCOMPRESS=game RETROGL_CAP:RETROGL_COLOR16=1 RETROGL_DEFAULT:RETROGL_COLOR16=0
+        RETROGL_CAP:RETROGL_EXT_SHADOW=0 RETROGL_DEFAULT:RETROGL_EXT_SHADOW=1 RETROGL_CAP:FX_LOD_BIAS=*
+        RETROGL_DEFAULT:FX_LOD_BIAS=0 RETROGL_CAP:RETROGL_EMULATE=0 RETROGL_CAP:RETROGL_EMULATE=doom3
+        RETROGL_CAP:RETROGL_EMULATE=all RETROGL_DEFAULT:RETROGL_EMULATE=doom3 RETROGL_CAP:RETROGL_DOT3=0
+        RETROGL_CAP:RETROGL_DOT3=skip RETROGL_CAP:RETROGL_DOT3=draw RETROGL_CAP:RETROGL_DOT3=vertex
+        RETROGL_DEFAULT:RETROGL_DOT3=vertex RETROGL_CAP:RETROGL_CUBEMAP=0 RETROGL_CAP:RETROGL_CUBEMAP=skip
+        RETROGL_DEFAULT:RETROGL_CUBEMAP=skip RETROGL_CAP:RETROGL_STENCIL2S=0 RETROGL_CAP:RETROGL_STENCIL2S=1
+        RETROGL_DEFAULT:RETROGL_STENCIL2S=1 RETROGL_CAP:RETROGL_ZBIAS=0 RETROGL_CAP:RETROGL_ZBIAS=1
+        RETROGL_DEFAULT:RETROGL_ZBIAS=1 RETROGL_CAP:RETROGL_AA_LOD_BIAS=auto RETROGL_CAP:RETROGL_AA_LOD_BIAS=-0.5
+        RETROGL_CAP:RETROGL_AA_LOD_BIAS=-1.0 RETROGL_CAP:RETROGL_AA_LOD_BIAS=-1.5 RETROGL_CAP:RETROGL_AA_LOD_BIAS=*
+        RETROGL_DEFAULT:RETROGL_AA_LOD_BIAS=0 RETROGL_CAP:RETROGL_TNL_COMPACT=0 RETROGL_CAP:RETROGL_TNL_COMPACT=1
+        RETROGL_DEFAULT:RETROGL_TNL_COMPACT=1
+game-local ICD: C:\Games\Quake2\retrogl.dll voodoo-cleanroom 0.1.86
+  caps: (none declared - an OpenGL driver older than ICD 0.1.93, or not ours)
+game-local ICD: C:\Games\Quake3\retrogl.dll voodoo-cleanroom 0.1.93
+  caps: 38 marker(s), 1258 of the panel's 8192 bytes: RETROGL_CAPS 1 RETROGL_CAP:RETROGL_TEXCOMPRESS=0
+        RETROGL_CAP:RETROGL_TEXCOMPRESS=game RETROGL_CAP:RETROGL_TEXCOMPRESS=force
+        RETROGL_DEFAULT:RETROGL_TEXCOMPRESS=game RETROGL_CAP:RETROGL_COLOR16=1 RETROGL_DEFAULT:RETROGL_COLOR16=0
+        RETROGL_CAP:RETROGL_EXT_SHADOW=0 RETROGL_DEFAULT:RETROGL_EXT_SHADOW=1 RETROGL_CAP:FX_LOD_BIAS=*
+        RETROGL_DEFAULT:FX_LOD_BIAS=0 RETROGL_CAP:RETROGL_EMULATE=0 RETROGL_CAP:RETROGL_EMULATE=doom3
+        RETROGL_CAP:RETROGL_EMULATE=all RETROGL_DEFAULT:RETROGL_EMULATE=doom3 RETROGL_CAP:RETROGL_DOT3=0
+        RETROGL_CAP:RETROGL_DOT3=skip RETROGL_CAP:RETROGL_DOT3=draw RETROGL_CAP:RETROGL_DOT3=vertex
+        RETROGL_DEFAULT:RETROGL_DOT3=vertex RETROGL_CAP:RETROGL_CUBEMAP=0 RETROGL_CAP:RETROGL_CUBEMAP=skip
+        RETROGL_DEFAULT:RETROGL_CUBEMAP=skip RETROGL_CAP:RETROGL_STENCIL2S=0 RETROGL_CAP:RETROGL_STENCIL2S=1
+        RETROGL_DEFAULT:RETROGL_STENCIL2S=1 RETROGL_CAP:RETROGL_ZBIAS=0 RETROGL_CAP:RETROGL_ZBIAS=1
+        RETROGL_DEFAULT:RETROGL_ZBIAS=1 RETROGL_CAP:RETROGL_AA_LOD_BIAS=auto RETROGL_CAP:RETROGL_AA_LOD_BIAS=-0.5
+        RETROGL_CAP:RETROGL_AA_LOD_BIAS=-1.0 RETROGL_CAP:RETROGL_AA_LOD_BIAS=-1.5 RETROGL_CAP:RETROGL_AA_LOD_BIAS=*
+        RETROGL_DEFAULT:RETROGL_AA_LOD_BIAS=0 RETROGL_CAP:RETROGL_TNL_COMPACT=0 RETROGL_CAP:RETROGL_TNL_COMPACT=1
+        RETROGL_DEFAULT:RETROGL_TNL_COMPACT=1
+splash plugin: (absent)
+Diag\SliAA: absent
+clock: not offered (the driver does not answer VCR_ESC_CLOCK)
+settings:
+  (offered: a gated value the installed images of its reader declare - all or some of them; not offered: none = they list their values and lack it, unknown = no image read lists it - an older build, or none could be read)
+  Vertical sync                HKCU\Environment                   FX_GLIDE_SWAPINTERVAL = (absent: the stack default)
+  Frames queued ahead          HKCU\Environment                   FX_GLIDE_SWAPPENDINGCOUNT = (absent: the stack default)
+  Fullscreen refresh rate      HKLM\SYSTEM\CurrentControlSet\Services\3dfxvs\Device0\glide FX_GLIDE_REFRESH = (absent: the stack default)
+  Mipmap dithering             HKLM\SYSTEM\CurrentControlSet\Services\3dfxvs\Device0\glide FX_GLIDE_LOD_DITHER = (absent: the stack default)
+  16-bit alpha blending        HKLM\SYSTEM\CurrentControlSet\Services\3dfxvs\Device0\glide SSTH3_ALPHADITHERMODE = (absent: the stack default)
+  16-bit video filter          HKLM\SYSTEM\CurrentControlSet\Services\3dfxvs\Device0\glide SSTH3_OVERLAYMODE = (absent: the stack default)
+  Glide gamma                  HKLM\SYSTEM\CurrentControlSet\Services\3dfxvs\Device0\glide SSTH3_RGAMMA|SSTH3_GGAMMA|SSTH3_BGAMMA = (absent: the stack default)
+  Lock gamma to the Glide gamma HKLM\SYSTEM\CurrentControlSet\Services\3dfxvs\Device0\glide FX_GLIDE_USE_APP_GAMMA = (absent: the stack default)
+  Skip the 3dfx splash plugin  HKCU\Environment                   FX_GLIDE_NO_PLUGIN = (absent: the stack default)  NOTE: No splash plugin (3dfxspl3.dll) is installed, so there is no splash to skip. 
+  On-screen statistics         HKLM\SYSTEM\CurrentControlSet\Services\3dfxvs\Device0\glide FX_GLIDE_OSD = fps  NOTE: "fps" is set. C:\Games\SeriousSamSecondEncounter\Bin\glide3x.dll (our h5 Glide) does not implement it: a game that loads it gets the default instead. C:\windows\system32\glide3x.dll (our h5 Glide) declares no values (an older build): whether a game that loads it honours "fps" cannot be told. 
+    offered: fps(some) full(some); not offered: -
+  Statistics hotkey            HKLM\SYSTEM\CurrentControlSet\Services\3dfxvs\Device0\glide FX_GLIDE_OSD_KEY = (absent: the stack default)
+    offered: 145(some) 122(some) 19(some); not offered: -
+  Statistics corner            HKLM\SYSTEM\CurrentControlSet\Services\3dfxvs\Device0\glide FX_GLIDE_OSD_POS = (absent: the stack default)
+    offered: tr(some) bl(some) br(some); not offered: -
+  SLI / anti-aliasing          HKLM\SYSTEM\CurrentControlSet\Services\3dfxvs\Device0\glide SSTH3_SLI_AA_CONFIGURATION = (absent: the stack default)
+  AA edge filter (Quincunx)    HKLM\SYSTEM\CurrentControlSet\Services\3dfxvs\Device0\glide FX_GLIDE_AA_FILTER = qx_sharp  NOTE: "qx_sharp" is set. C:\Games\UnrealTournament436\System\glide3x.dll (our h5 Glide) does not implement it: a game that loads it gets the default instead. C:\windows\system32\glide3x.dll (our h5 Glide) declares no values (an older build): whether a game that loads it honours "qx_sharp" cannot be told. 
+    offered: qx_sharp(some) qx_smooth(some); not offered: -
+  AA texture sharpening        HKLM\SYSTEM\CurrentControlSet\Services\3dfxvs\Device0\glide FX_GLIDE_AA_LOD_BIAS = -1.0  NOTE: "-1.0" is set. C:\Games\UnrealTournament436\System\glide3x.dll (our h5 Glide) does not implement it: a game that loads it gets the default instead. C:\windows\system32\glide3x.dll (our h5 Glide) declares no values (an older build): whether a game that loads it honours "-1.0" cannot be told. 
+    offered: auto(some) -0.25(some) -0.5(some) -0.75(some) -1.0(some) -1.5(some) -2.0(some); not offered: -
+  8x rook sample pattern       HKLM\SYSTEM\CurrentControlSet\Services\3dfxvs\Device0\glide FX_GLIDE_AA8_ROOKS = (absent: the stack default)
+    offered: 1(some); not offered: -
+  OpenGL gamma                 HKCU\Environment                   FX_GAMMA = (absent: the stack default)
+  OpenGL dithering             HKCU\Environment                   FX_DITHER = (absent: the stack default)
+  Texture sharpness            HKCU\Environment                   FX_LOD_BIAS = (absent: the stack default)
+  Texture compression          HKCU\Environment                   RETROGL_TEXCOMPRESS = force  NOTE: Game-local copies of our OpenGL driver that do not read RETROGL_TEXCOMPRESS (a game that loads one ignores this setting): C:\Games\Quake2\retrogl.dll (0.1.86). 
+    offered: force(some); not offered: -
+  Real 16-bit colour           HKCU\Environment                   RETROGL_COLOR16 = (absent: the stack default)  NOTE: Game-local copies of our OpenGL driver that do not read RETROGL_COLOR16 (a game that loads one ignores this setting): C:\Games\Quake2\retrogl.dll (0.1.86). 
+  Who gets them                HKCU\Environment                   RETROGL_EMULATE = (absent: the stack default)  NOTE: Game-local copies of our OpenGL driver that do not read RETROGL_EMULATE (a game that loads one ignores this setting): C:\Games\Quake2\retrogl.dll (0.1.86). 
+    offered: all(some) 0(some); not offered: -
+  DOT3 bump mapping            HKCU\Environment                   RETROGL_DOT3 = (absent: the stack default)  NOTE: Game-local copies of our OpenGL driver that do not read RETROGL_DOT3 (a game that loads one ignores this setting): C:\Games\Quake2\retrogl.dll (0.1.86). 
+    offered: draw(some) skip(some) 0(some); not offered: -
+  Cube maps                    HKCU\Environment                   RETROGL_CUBEMAP = face  NOTE: Game-local copies of our OpenGL driver that do not read RETROGL_CUBEMAP (a game that loads one ignores this setting): C:\Games\Quake2\retrogl.dll (0.1.86). "face" is set. C:\windows\system32\retroicd.dll (0.1.93), C:\Games\Quake3\retrogl.dll (0.1.93) do not implement it: a game that loads one of them gets the default instead. Not listed (no installed OpenGL driver declares it): "On - skies and reflections drawn on the card, face by face". 
+    offered: 0(some); not offered: face(none)
+  Two-sided stencil            HKCU\Environment                   RETROGL_STENCIL2S = (absent: the stack default)  NOTE: Game-local copies of our OpenGL driver that do not read RETROGL_STENCIL2S (a game that loads one ignores this setting): C:\Games\Quake2\retrogl.dll (0.1.86). 
+    offered: 0(some); not offered: -
+  Constant polygon offset in hardware HKCU\Environment                   RETROGL_ZBIAS = (absent: the stack default)  NOTE: Game-local copies of our OpenGL driver that do not read RETROGL_ZBIAS (a game that loads one ignores this setting): C:\Games\Quake2\retrogl.dll (0.1.86). 
+    offered: 0(some); not offered: -
+  Texture sharpness under anti-aliasing HKCU\Environment                   RETROGL_AA_LOD_BIAS = (absent: the stack default)  NOTE: Game-local copies of our OpenGL driver that do not read RETROGL_AA_LOD_BIAS (a game that loads one ignores this setting): C:\Games\Quake2\retrogl.dll (0.1.86). 
+    offered: auto(some) -1.0(some) -1.5(some); not offered: -
+  Indexed geometry without the per-index path HKCU\Environment                   RETROGL_TNL_COMPACT = (absent: the stack default)  NOTE: Game-local copies of our OpenGL driver that do not read RETROGL_TNL_COMPACT (a game that loads one ignores this setting): C:\Games\Quake2\retrogl.dll (0.1.86). 
+    offered: 0(some); not offered: -
+  Reuse transformed vertices across passes HKCU\Environment                   RETROGL_TNL_REUSE = (absent: the stack default)  NOTE: The system OpenGL driver (C:\windows\system32\retroicd.dll - voodoo-cleanroom 0.1.93) does not read RETROGL_TNL_REUSE - an older build, or not ours - so a game that loads it ignores this setting. Game-local copies of our OpenGL driver that do not read RETROGL_TNL_REUSE (a game that loads one ignores this setting): C:\Games\Quake2\retrogl.dll (0.1.86), C:\Games\Quake3\retrogl.dll (0.1.93). Not listed (no installed OpenGL driver declares them): "On for DOOM 3 only (where the emulation applies)", "On for every OpenGL game". 
+    offered: -; not offered: doom3(none) 1(none)
+  Desktop refresh rate         the display mode                   (mode) = 60
+  Text on the 2D engine        HKLM\SYSTEM\CurrentControlSet\Services\vcrmp\Diag Accel2DText = (absent: the stack default)
+  Pattern fills on the 2D engine HKLM\SYSTEM\CurrentControlSet\Services\vcrmp\Diag Accel2DPattern = (absent: the stack default)
+  Straight lines on the 2D engine HKLM\SYSTEM\CurrentControlSet\Services\vcrmp\Diag Accel2DLine = (absent: the stack default)
+overrides found: 0

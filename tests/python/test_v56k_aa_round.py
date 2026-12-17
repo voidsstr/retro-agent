@@ -355,3 +355,189 @@ def test_the_shots_allours_stack_stages_our_glide_and_always_takes_it_away():
     finally:
         sh.bench._stage_local_glide, sh.bench.unstage_local_glide, sh.Q3ShotRetrogl.stage_icd = orig
         sh.bench.STAGED_LOCAL_GLIDE.clear()
+
+
+# --------------------------------------------------------------------------- #
+# Panel 2.4.2 (review of panel 2.4.1, the MAJOR finding): the round's shots must
+# picture what its cells measured. Every v56k_bench / v56k_shots launch BLANKS the
+# panel's gated Glide-key names (v56k_bench.GLIDE_KEY_PINS), and the shots took only
+# --shots-env - never a cell's --env. A Quincunx round armed as the plan said (the
+# cells' extra args ["--env", "FX_GLIDE_AA_FILTER=qx_sharp"]) measured the filter in
+# its cells - C:\glideaa.log "open: ACTIVE" - and photographed STOCK 4x: shots equal
+# to round A, read as "Quincunx changes nothing visible".
+# --------------------------------------------------------------------------- #
+
+QX = ["--env", "FX_GLIDE_AA_FILTER=qx_sharp"]
+
+
+def _qcells(*extras):
+    names = ["q3_warm", "q3_640x32", "q3_1024x32", "q3_1280x32"]
+    return [(names[i], "quake3:retrogl", "1024x768", 32, ["--cvar", "r_ext_compressed_textures=0"] + list(x))
+            for i, x in enumerate(extras)]
+
+
+def test_a_cells_glide_key_switch_reaches_the_rounds_shots(rnd, tmp_path):
+    from types import SimpleNamespace
+    bench = sys.modules.get("v56k_bench") or _load("v56k_bench")
+    assert rnd.GLIDE_KEY_PINS is bench.GLIDE_KEY_PINS or rnd.GLIDE_KEY_PINS == bench.GLIDE_KEY_PINS
+    cells = _qcells(QX, QX, QX)
+    env, carried, problems, unc = rnd.shots_env_plan(cells, [])
+    assert env == carried == {"FX_GLIDE_AA_FILTER": "qx_sharp"} and not problems and not unc
+    a = SimpleNamespace(host="192.0.2.1", shots_games=None, shots_res=None)
+    argv = rnd.shots_argv(a, 7, tmp_path / "shots", env)
+    i = argv.index("--env")
+    assert argv[i + 1] == "FX_GLIDE_AA_FILTER=qx_sharp", argv
+    assert argv[argv.index("--configs") + 1] == "7" and "--no-reboot" in argv
+    # ...and v56k_shots puts it in the capture's launch over the pin (env.update(a.env))
+    sh = _load("v56k_shots")
+    launch = sh.bench.bench_env(7)
+    assert launch["FX_GLIDE_AA_FILTER"] == " ", "the pin is gone - re-read the shots' launch"
+    launch.update(dict(e.split("=", 1) for e in argv[i + 1:i + 2]))
+    assert launch["FX_GLIDE_AA_FILTER"] == "qx_sharp"
+    # --shots-env still reaches the shots, and is the operator's word over a carried value
+    env, carried, problems, _ = rnd.shots_env_plan(cells, ["FX_GLIDE_AA_FILTER=qx_smooth",
+                                                           "RETRO_GLIDE_AA_LFB_READ=1"])
+    assert env == {"FX_GLIDE_AA_FILTER": "qx_smooth", "RETRO_GLIDE_AA_LFB_READ": "1"} and not carried
+    argv = rnd.shots_argv(a, 7, tmp_path / "shots", env)
+    assert [argv[k + 1] for k, x in enumerate(argv) if x == "--env"] == \
+        ["FX_GLIDE_AA_FILTER=qx_smooth", "RETRO_GLIDE_AA_LFB_READ=1"]
+    # every name the bench pins is carried, the OSD's too
+    for name in bench.GLIDE_KEY_PINS:
+        env, carried, problems, _ = rnd.shots_env_plan(_qcells(["--env", f"{name}=1"]) * 2, [])
+        assert carried == {name: "1"} and not problems, name
+
+
+def test_cells_that_disagree_on_a_glide_key_switch_stop_the_round_before_its_reboot(rnd, tmp_path):
+    from types import SimpleNamespace
+    # the warm-up without the filter, the cells with it: two pictures, one set of shots
+    cells = _qcells([], QX, QX)
+    env, carried, problems, _ = rnd.shots_env_plan(cells, [])
+    assert len(problems) == 1 and "FX_GLIDE_AA_FILTER" in problems[0] and not carried
+    assert "q3_warm" in problems[0] and "q3_640x32" in problems[0] and "--shots-env" in problems[0]
+    # two values
+    _, _, problems, _ = rnd.shots_env_plan(_qcells(QX, ["--env", "FX_GLIDE_AA_FILTER=qx_smooth"]), [])
+    assert problems
+    # --shots-env decides (a blank asks for the stock path)
+    for say in ("FX_GLIDE_AA_FILTER=qx_sharp", "FX_GLIDE_AA_FILTER= "):
+        env, carried, problems, _ = rnd.shots_env_plan(cells, [say])
+        assert not problems and env["FX_GLIDE_AA_FILTER"] == say.split("=", 1)[1], say
+    # a blank in a cell is the stock path - it agrees with a cell that does not name it
+    env, carried, problems, _ = rnd.shots_env_plan(_qcells([], ["--env", "FX_GLIDE_AA_FILTER= "]), [])
+    assert not problems and not carried and "FX_GLIDE_AA_FILTER" not in env
+    # the round refuses BEFORE anything touches the box (no reboot, no connection):
+    # dry run and real run alike, and says why in round.json
+    import asyncio
+    import json as _j
+    cf = tmp_path / "cells.json"
+    cf.write_text(_j.dumps([list(c) for c in cells]))
+    base = dict(host="192.0.2.1", cfg=7, cells_file=str(cf), only=[], shots_env=[], no_shots=False,
+                shots_games=None, shots_res=None, no_reboot=False, settle=0, cell_timeout=1,
+                allow_suspect=False)
+
+    def boom(*a, **k):
+        raise AssertionError("the round reached for the box")
+    orig = (rnd.reboot, rnd.alive, rnd.cmd)
+    rnd.reboot, rnd.alive, rnd.cmd = boom, boom, boom
+    try:
+        for dry in (True, False):
+            out = tmp_path / f"r{int(dry)}"
+            rc = asyncio.run(rnd.amain(SimpleNamespace(**base, outdir=str(out), dry_run=dry)))
+            assert rc == 8, (dry, rc)
+        rec = _j.loads((tmp_path / "r0" / "round.json").read_text())
+        assert rec["stopped"].startswith("shots: the cells disagree on FX_GLIDE_AA_FILTER")
+        # --no-shots: nothing to disagree about; the dry run plans it
+        rc = asyncio.run(rnd.amain(SimpleNamespace(**{**base, "no_shots": True}, outdir=str(tmp_path / "r2"),
+                                                   dry_run=True)))
+        assert rc == 0
+        rc = asyncio.run(rnd.amain(SimpleNamespace(**{**base, "shots_env": ["FX_GLIDE_AA_FILTER=qx_sharp"]},
+                                                   outdir=str(tmp_path / "r3"), dry_run=True)))
+        assert rc == 0
+    finally:
+        rnd.reboot, rnd.alive, rnd.cmd = orig
+
+
+def test_the_rounds_existing_cell_files_still_plan_their_shots(rnd):
+    """The pass-B files A/B RETROGL_COLOR16 and FX_GLIDE_SWAPPENDINGCOUNT across their
+    cells: those never reached the shots and still do not (said in the log) - only the
+    gated Glide-key names are carried or refused."""
+    files = sorted((REPO / "voodoo-cleanroom" / "vcr-kmd" / "evidence" / "perf_1215" /
+                    "aa_rounds").glob("cells_*.json"))
+    assert files
+    seen = set()
+    for f in files:
+        env, carried, problems, unc = rnd.shots_env_plan(rnd.load_cells(f), [])
+        assert not problems and not carried and env == {}, f.name
+        seen |= set(unc)
+    assert {"RETROGL_COLOR16", "FX_GLIDE_SWAPPENDINGCOUNT"} <= seen
+    env, carried, problems, unc = rnd.shots_env_plan(rnd.DEFAULT_CELLS, [])
+    assert env == {} and not carried and not problems and not unc
+
+
+def test_a_not_applied_line_from_a_cell_or_the_shots_reaches_round_json(rnd):
+    text = ("[12:00:01]   Glide settings in force ...\n"
+            "[12:00:01]   !!! NOT APPLIED: FX_GLIDE_AA_FILTER is set (HKLM\\x=qx_sharp), but every "
+            "launch blanks it (GLIDE_KEY_PINS) - these runs get the build's DEFAULT path.\r\n"
+            "[12:00:02] !!! NOT CHECKED: no key Glide reads could be read\n"
+            "[12:00:03]   !!! NOT APPLIED: FX_GLIDE_AA_FILTER is set (HKLM\\x=qx_sharp), but every "
+            "launch blanks it (GLIDE_KEY_PINS) - these runs get the build's DEFAULT path.\n")
+    got = rnd.not_applied(text)
+    assert len(got) == 2 and got[0].startswith("!!! NOT APPLIED: FX_GLIDE_AA_FILTER")
+    assert got[1] == "!!! NOT CHECKED: no key Glide reads could be read"
+    assert rnd.not_applied("-> 123.4 fps") == [] and rnd.not_applied(None) == []
+    src = (BENCH / "v56k_aa_round.py").read_text()
+    body = src[src.index("async def amain"):]
+    assert 'row["not_applied"] = na' in body and 'rec["shots"]["not_applied"] = na' in body
+    assert "argv = shot_cmd" in body and "for e in a.shots_env:" not in body, \
+        "the shots argv is built somewhere other than shots_argv() again"
+
+
+def test_the_shots_and_the_repro_say_a_blanked_glide_key_value(shots):
+    """The review: v56k_shots and v56k_repro_q3 build their launch from bench.bench_env()
+    and took the blanks silently - v56k_bench's campaign was the only one to say
+    "!!! NOT APPLIED". Both now say it (and NOT CHECKED when nothing could be read)."""
+    import asyncio
+    import json as _j
+    hk = shots.bench.GLIDE_REG_PATH
+
+    class Box:
+        def __init__(self, vals, fail=False):
+            self.vals, self.fail = vals, fail
+
+        async def text(self, q):
+            if self.fail:
+                raise RuntimeError("no agent")
+            root, path = q.split(" ", 2)[1:]
+            path = path.strip('"')
+            v = self.vals.get(f"{root}\\{path}")
+            if v is None:
+                raise RuntimeError("no such key")
+            return _j.dumps({"values": [{"name": n, "type": "REG_SZ", "data": d} for n, d in v.items()]})
+
+    env_m = "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Environment"
+    box = Box({f"HKLM\\{hk}": {"FX_GLIDE_AA_FILTER": "qx_sharp"}, env_m: {"Path": "C:\\x"},
+               f"HKCU\\{hk}": {"FX_GLIDE_OSD": "fps"}})
+    launch = shots.bench.bench_env("<per config>", {})
+    got = asyncio.run(shots.glide_key_not_applied("192.0.2.1", launch, box=box))
+    assert len(got) == 2 and all(x.startswith("!!! NOT APPLIED: ") for x in got), got
+    assert "FX_GLIDE_AA_FILTER is set (HKLM\\" in got[0] and "FX_GLIDE_OSD is set (HKCU\\" in got[1]
+    # armed by --env: not reported for that name
+    launch2 = shots.bench.bench_env("<per config>", {"FX_GLIDE_AA_FILTER": "qx_sharp"})
+    got = asyncio.run(shots.glide_key_not_applied("192.0.2.1", launch2, box=box))
+    assert len(got) == 1 and "FX_GLIDE_OSD" in got[0]
+    # nothing readable: NOT CHECKED, never silence
+    for b in (Box({}, fail=True), Box({})):
+        got = asyncio.run(shots.glide_key_not_applied("192.0.2.1", launch, box=b))
+        assert len(got) == 1 and got[0].startswith("!!! NOT CHECKED: "), got
+    # amain says it right after the launch environment, before the first capture
+    src = (BENCH / "v56k_shots.py").read_text()
+    body = src[src.index("async def amain"):]
+    i = body.index('launch = bench.bench_env("<per config>", a.env)')
+    j = body.index("for line in await glide_key_not_applied(a.host, launch):")
+    assert i < j < body.index("for n, cfg in enumerate(a.configs, 1):")
+    # v56k_repro_q3: read before the ring is armed, said before the launch
+    rq = (BENCH / "v56k_repro_q3.py").read_text()
+    body = rq[rq.index("async def main_async"):]
+    assert body.index("gs = await collect_glide_settings(box)") < body.index("await v56k_diag.ring_start(")
+    k = body.index("env = bench_env(cfg)")
+    assert k < body.index("glide_key_values_blanked(gs, env)") < body.index("await t.prepare(box, w, h, a.depth, env)")
+    assert "glide_settings_unread(gs)" in body and "!!! NOT APPLIED: {name} is set" in body

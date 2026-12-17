@@ -71,7 +71,7 @@ static void ctl_log(const char *fmt, ...);
 #include "vcr_pace.h"
 #include "ctl_logic.h"
 
-#define CTL_VERSION     "2.3.0"
+#define CTL_VERSION     "2.4.2"
 #define APP_TITLE       "3dfx Control Panel"
 
 /* ---- control ids ------------------------------------------------------------------ */
@@ -333,7 +333,19 @@ typedef struct {
     unsigned char reads[64];        /* as STACK.icd_reads */
     char          caps[CTL_CAPS_MAX]; /* 2.3.0: its capability markers (ctl_caps_collect;
                                      * an ICD older than 0.1.93: none) */
+    int           ncaps;            /* 2.4.0: how many; -1 = more than the list holds
+                                     * (what fit is kept - ctl_caps_collect) */
 } GAMEICD;
+
+/* 2.4.0: a copy of OUR h5 Glide a game loads from its own folder before system32's
+ * (the all-ours lane stages one there; our ICD a game loads resolves glide3x.dll
+ * the same way). Its RETRO3DFX_ capability markers gate the Glide rows' values. */
+#define MAXGAMEGLIDE    16
+typedef struct {
+    char          path[MAX_PATH];
+    char          caps[CTL_CAPS_MAX];
+    int           ncaps;            /* -1 = overflow, as GAMEICD */
+} GAMEGLIDE;
 
 typedef struct {
     int         lane;               /* CTL_LANE_VCR / CTL_LANE_VINTAGE / 0 */
@@ -354,6 +366,12 @@ typedef struct {
     char        icd_name[64], icd_dll[MAX_PATH], icd_ver[64];
     int         icd_present;
     char        icd_caps[CTL_CAPS_MAX]; /* 2.3.0: the system ICD's capability markers */
+    int         icd_ncaps;          /* 2.4.0: how many; -1 = overflow (what fit is kept) */
+    char        glide_caps[CTL_CAPS_MAX]; /* 2.4.0: the system Glide's (RETRO3DFX_) markers */
+    int         glide_ncaps;        /* -1 = overflow */
+    int         glide_ours;         /* it carries a RETRO3DFX_ literal: our fork (e767d89+) */
+    GAMEGLIDE   gglide[MAXGAMEGLIDE]; /* game-local copies of OUR Glide (scan_game_glides) */
+    int         ngglide;
     unsigned char icd_reads[64];    /* per ctl_rows[] index, for the rows ctl_icd_only()
                                      * judges: the system ICD carries the name(s) (any
                                      * other row is not searched and reads 0) */
@@ -482,8 +500,27 @@ static const char *mem_find(const char *b, DWORD len, const char *s)
     return NULL;
 }
 
-/* 1 = a glide3x.dll carrying our fork's SLI/AA guard (GR_EXTENSION token) */
-static int glide_dll_check(const char *path, int *guard, int *trace, int *noplugin)
+/* 2.4.0: an image's capability markers into caps (ctl_caps_collect), and the count
+ * (-1 = more than the panel's list holds: what fit is kept, the values beyond it are
+ * not offered - fail-closed - and the log, /report and the rows say so; 2.3.0
+ * dropped the whole list without a word) */
+static int caps_examine(const char *b, DWORD len, char *caps, const char *path)
+{
+    int n = ctl_caps_collect(b, len, caps, CTL_CAPS_MAX);
+    if (n < 0)
+        ctl_log("%s: more capability markers than the panel's %u-byte list - the values "
+                "beyond it are not offered (fail-closed); the ones that fit are kept", path,
+                (unsigned)CTL_CAPS_MAX);
+    return n;
+}
+
+/* 1 = the glide3x.dll could be read; *guard = it carries our fork's SLI/AA guard
+ * (GR_EXTENSION token). 2.4.0: caps (CTL_CAPS_MAX bytes, may be NULL) = its RETRO3DFX_
+ * capability markers, *ncaps their count (-1 = overflow), *ours = it carries any
+ * RETRO3DFX_ literal (our fork since e767d89; a Glide that is not ours reads none of
+ * the Glide rows' 2.4.0 names) */
+static int glide_dll_check(const char *path, int *guard, int *trace, int *noplugin, char *caps,
+                           int *ncaps, int *ours)
 {
     DWORD len = 0;
     char *b = read_file(path, &len);
@@ -494,6 +531,13 @@ static int glide_dll_check(const char *path, int *guard, int *trace, int *noplug
         *trace = mem_find(b, len, "RETRO3DFX_AA_TRACE") != NULL;
     if (noplugin)
         *noplugin = mem_find(b, len, "FX_GLIDE_NO_PLUGIN") != NULL;
+    if (ours)
+        *ours = mem_find(b, len, "RETRO3DFX_") != NULL;
+    if (caps) {
+        int n = caps_examine(b, len, caps, path);
+        if (ncaps)
+            *ncaps = n;
+    }
     free(b);
     return 1;
 }
@@ -505,17 +549,16 @@ static int glide_dll_check(const char *path, int *guard, int *trace, int *noplug
  * would be ignored. Only those rows are searched (a few MB each); every other
  * slot of reads is left as it is. */
 static void icd_examine(const char *b, DWORD len, char *ver, size_t vn, unsigned char *reads,
-                        char *caps)
+                        char *caps, int *ncaps, const char *path)
 {
     const char *v = mem_find(b, len, "voodoo-cleanroom ");
     const ctl_row *r;
     for (r = ctl_rows; r->name; r++)
         if (ctl_icd_only(r))
             reads[r - ctl_rows] = (unsigned char)ctl_icd_names(r, b, len);
-    /* 2.3.0: the values this build declares (fxcaps.h); an overflow keeps none -
-     * fail-closed, a gated choice is then simply not offered */
-    if (ctl_caps_collect(b, len, caps, CTL_CAPS_MAX) < 0)
-        caps[0] = caps[1] = 0;
+    /* 2.3.0: the values this build declares (fxcaps.h). 2.4.0: an overflow keeps
+     * what fit and is said (caps_examine) - 2.3.0 emptied the list silently */
+    *ncaps = caps_examine(b, len, caps, path);
     ver[0] = 0;
     if (v) {
         size_t k;
@@ -556,7 +599,7 @@ static void scan_game_icds(void)
             b = read_file(g->path, &len);
             if (!b)
                 continue;
-            icd_examine(b, len, g->ver, sizeof g->ver, g->reads, g->caps);
+            icd_examine(b, len, g->ver, sizeof g->ver, g->reads, g->caps, &g->ncaps, g->path);
             free(b);
             if (g->ver[0])
                 G.ngicd++;
@@ -565,10 +608,156 @@ static void scan_game_icds(void)
     }
 }
 
-/* "voodoo-cleanroom 0.1.86" -> "0.1.86" */
+/* 2.4.0: every game-local copy of OUR Glide (GAMEGLIDE): <games>\<title>\glide3x.dll in
+ * the same game folders. A game - and our ICD a game loads - resolves glide3x.dll in
+ * the game's own folder before system32, so a Glide row's value reaches that game
+ * only if ITS copy implements it. A glide3x.dll that is not ours (no RETRO3DFX_
+ * literal: AmigaMerlin's, a wrapper) is not judged - nothing is claimed about it. */
+static void scan_game_glides(void)
+{
+    static const char *const roots[] = { "C:\\Games", "D:\\Games" };
+    unsigned k;
+    char path[MAX_PATH];
+    WIN32_FIND_DATAA fd;
+    HANDLE f;
+    G.ngglide = 0;
+    for (k = 0; k < 2 && G.ngglide < MAXGAMEGLIDE; k++) {
+        _snprintf(path, sizeof path, "%s\\*", roots[k]);
+        path[sizeof path - 1] = 0;
+        f = FindFirstFileA(path, &fd);
+        if (f == INVALID_HANDLE_VALUE)
+            continue;
+        do {
+            const char *const *sub;
+            if (!(fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) || fd.cFileName[0] == '.')
+                continue;
+            /* 2.4.1: the game folder AND the folders a title keeps its exe in
+             * (ctl_game_dll_subdirs: Bin\, System\) - the exe's folder is where
+             * LoadLibrary finds a game's own glide3x.dll */
+            for (sub = ctl_game_dll_subdirs; *sub && G.ngglide < MAXGAMEGLIDE; sub++) {
+                GAMEGLIDE *g = &G.gglide[G.ngglide];
+                int guard = 0, ours = 0;
+                memset(g, 0, sizeof *g);
+                _snprintf(g->path, sizeof g->path, "%s\\%s%s\\glide3x.dll", roots[k],
+                          fd.cFileName, *sub);
+                g->path[sizeof g->path - 1] = 0;
+                if (GetFileAttributesA(g->path) == INVALID_FILE_ATTRIBUTES)
+                    continue;
+                if (glide_dll_check(g->path, &guard, NULL, NULL, g->caps, &g->ncaps, &ours) &&
+                    ours)
+                    G.ngglide++;
+            }
+        } while (G.ngglide < MAXGAMEGLIDE && FindNextFileA(f, &fd));
+        FindClose(f);
+    }
+}
+
+/* 2.4.0: the capability lists of every image a game may load for `reader` (the ICD
+ * for a RETROGL_ marker, Glide for a RETRO3DFX_ one): the system one first (when it
+ * could be read), then each game-local copy of ours, with a name and version for
+ * the notes. Each list is the one the image counts with for row r's gated values
+ * (ctl_image_caps): a SYSTEM image that is not ours, and since 2.4.2 an ICD that
+ * does not carry r's NAME at all (the name check - a game-local 0.1.86 for
+ * RETROGL_TEXCOMPRESS), is given a listed, EMPTY list - "does not implement"
+ * (NONE), which is true - rather than its own, which before 0.1.93 lists nothing
+ * and would read as "cannot be told". named[k] (may be NULL) = 1 when the name
+ * check already says what image k lacks (ctl_image_named). Returns the count. */
+static int reader_images(const ctl_row *r, int reader, const char **caps, const char **name,
+                         const char **ver, unsigned char *named, int max)
+{
+    int n = 0, k, ri = r ? (int)(r - ctl_rows) : -1;
+    if (reader == CTL_RD_ICD) {
+        if (G.icd_present && n < max) {
+            int nm = ri >= 0 ? G.icd_reads[ri] : 1;
+            caps[n] = ctl_image_caps(r, reader, G.icd_ver[0] != 0, nm, G.icd_caps);
+            if (named)
+                named[n] = (unsigned char)ctl_image_named(r, reader, nm);
+            name[n] = G.icd_dll;
+            ver[n++] = G.icd_ver[0] ? G.icd_ver : "not ours";
+        }
+        for (k = 0; k < G.ngicd && n < max; k++, n++) {
+            int nm = ri >= 0 ? G.gicd[k].reads[ri] : 1;
+            caps[n] = ctl_image_caps(r, reader, 1, nm, G.gicd[k].caps);
+            if (named)
+                named[n] = (unsigned char)ctl_image_named(r, reader, nm);
+            name[n] = G.gicd[k].path;
+            ver[n] = G.gicd[k].ver;
+        }
+    } else if (reader == CTL_RD_GLIDE) {
+        if (G.glide_present && n < max) {
+            caps[n] = ctl_image_caps(r, reader, G.glide_ours, 1, G.glide_caps);
+            if (named)
+                named[n] = 0;
+            name[n] = G.glide_dll;
+            ver[n++] = G.glide_ours ? "our h5 Glide" : "not ours";
+        }
+        for (k = 0; k < G.ngglide && n < max; k++, n++) {
+            caps[n] = ctl_image_caps(r, reader, 1, 1, G.gglide[k].caps);
+            if (named)
+                named[n] = 0;
+            name[n] = G.gglide[k].path;
+            ver[n] = "our h5 Glide";
+        }
+    }
+    return n;
+}
+
+/* 1 = an image of `reader` overflowed the panel's list (some values cannot be offered) */
+static int reader_overflowed(int reader)
+{
+    int k;
+    if (reader == CTL_RD_ICD) {
+        if (G.icd_present && G.icd_ncaps < 0)
+            return 1;
+        for (k = 0; k < G.ngicd; k++)
+            if (G.gicd[k].ncaps < 0)
+                return 1;
+    } else if (reader == CTL_RD_GLIDE) {
+        if (G.glide_present && G.glide_ncaps < 0)
+            return 1;
+        for (k = 0; k < G.ngglide; k++)
+            if (G.gglide[k].ncaps < 0)
+                return 1;
+    }
+    return 0;
+}
+
+static const char *reader_what(int reader)
+{
+    return reader == CTL_RD_GLIDE ? "Glide" : "OpenGL driver";
+}
+
+/* the most images of one reader: the system one + every game-local copy */
+#define MAXIMG          (1 + (MAXGAMEICD > MAXGAMEGLIDE ? MAXGAMEICD : MAXGAMEGLIDE))
+
+/* 2.3.0: how a gated choice of row r stands against every image a game may load for
+ * it - 2.4.0: of ITS reader (ctl_choice_state; an ungated choice: CTL_CS_UNGATED);
+ * 2.4.2: each image with the list it counts with for r (reader_images) */
+static int choice_state(const ctl_row *r, const ctl_choice *c)
+{
+    const char *caps[MAXIMG], *name[MAXIMG], *ver[MAXIMG];
+    int n;
+    if (!c || !c->cap)
+        return CTL_CS_UNGATED;
+    n = reader_images(r, ctl_cap_reader(c->cap), caps, name, ver, NULL, MAXIMG);
+    return ctl_choice_state(c, n, caps);
+}
+
+/* 2.4.0: a preset's value for row r through ctl_preset_offered - a gated value no
+ * examined image of its reader offers becomes the row's default */
+static const char *preset_gate(const ctl_row *r, const char *v)
+{
+    const ctl_choice *c = v ? ctl_choice_for(r, v) : NULL;
+    const char *caps[MAXIMG], *name[MAXIMG], *ver[MAXIMG];
+    int n = c && c->cap ? reader_images(r, ctl_cap_reader(c->cap), caps, name, ver, NULL, MAXIMG)
+                        : 0;
+    return ctl_preset_offered(r, v, n, caps);
+}
+
+/* "voodoo-cleanroom 0.1.86" -> "0.1.86" (ctl_short_ver) */
 static const char *icd_short_ver(const char *v)
 {
-    return strncmp(v, "voodoo-cleanroom ", 17) == 0 ? v + 17 : v;
+    return ctl_short_ver(v);
 }
 
 /* The game-local copies of our ICD that IGNORE row r (ignoring = 1) or read it
@@ -625,7 +814,8 @@ static void stack_detect(int force_lane)
     _snprintf(G.glide_dll, sizeof G.glide_dll, "%s\\glide3x.dll", sys);
     G.glide_dll[sizeof G.glide_dll - 1] = 0;
     G.glide_present = glide_dll_check(G.glide_dll, &G.glide_guard, &G.glide_trace,
-                                      &G.glide_noplugin);
+                                      &G.glide_noplugin, G.glide_caps, &G.glide_ncaps,
+                                      &G.glide_ours);
     _snprintf(G.plugin_path, sizeof G.plugin_path, "%s\\3dfxspl3.dll", sys);
     G.plugin_path[sizeof G.plugin_path - 1] = 0;
     G.plugin_present = GetFileAttributesA(G.plugin_path) != INVALID_FILE_ATTRIBUTES;
@@ -658,14 +848,17 @@ static void stack_detect(int force_lane)
             char *b = read_file(G.icd_dll, &len);
             if (b) {
                 G.icd_present = 1;
-                icd_examine(b, len, G.icd_ver, sizeof G.icd_ver, G.icd_reads, G.icd_caps);
+                icd_examine(b, len, G.icd_ver, sizeof G.icd_ver, G.icd_reads, G.icd_caps,
+                            &G.icd_ncaps, G.icd_dll);
                 free(b);
             }
         }
     }
     /* and every game-local copy of ours: only our lane has the rows judged */
-    if (G.lane == CTL_LANE_VCR)
+    if (G.lane == CTL_LANE_VCR) {
         scan_game_icds();
+        scan_game_glides();
+    }
 
     /* every mode the driver enumerates */
     for (i = 0; G.nmodes < MAXMODES; i++) {
@@ -918,6 +1111,76 @@ static void row_scan_elsewhere(ROWSTATE *s)
     }
 }
 
+/* 2.4.0 (audit finding: 2.3.0's capability verdicts reached neither the row nor
+ * /report - a stored Force that a game-local 0.1.89 copy ignores carried no note).
+ * What the installed images of the row's reader say about its gated values:
+ *  1. a STORED gated value that an image lacks (ctl_gated_note, 2.4.1): the images
+ *     that list their values and lack it "do not implement it" - a game that loads
+ *     one gets the default (warning level); the images that list no values at all
+ *     (an older build) cannot be judged - "whether a game that loads it honours it
+ *     cannot be told" (info: 2.4.0 said "gets the default" of those too, of ICD
+ *     0.1.92, which implements force); no image read at all (warning);
+ *  2. the gated values NOT listed here (fail-closed), and why (info);
+ *  3. an image whose capability list overflowed the panel's (warning).
+ * The /report settings line prints the note, so the agent sees it too. */
+static void gated_notes(ROWSTATE *s)
+{
+    const ctl_row *r = s->row;
+    const ctl_choice *c;
+    const char *caps[MAXIMG], *name[MAXIMG], *ver[MAXIMG];
+    unsigned char named[MAXIMG];
+    char lst[700];
+    int rd = CTL_RD_NONE, n, unoff = 0;
+    if (r->lanes != CTL_LANE_VCR || !r->choices)
+        return;
+    for (c = r->choices; c->label; c++)
+        if (c->cap) {
+            rd = ctl_cap_reader(c->cap);
+            break;
+        }
+    if (rd == CTL_RD_NONE)
+        return;                         /* no gated value: judged by its name, as before */
+    n = reader_images(r, rd, caps, name, ver, named, MAXIMG);
+    if (s->present && (c = ctl_choice_for(r, s->cur)) != NULL && c->cap) {
+        /* 2.4.2: an image the name check already reported (it does not read the row at
+         * all - "does not read <NAME>" above) is left out of the value note: 2.4.1
+         * said of the same copy "whether it honours ... cannot be told" */
+        const char *vc[MAXIMG], *vn[MAXIMG], *vv[MAXIMG];
+        int m, lv;
+        memcpy(vc, caps, sizeof vc);
+        memcpy(vn, name, sizeof vn);
+        memcpy(vv, ver, sizeof vv);
+        m = ctl_images_drop_named(n, vc, vn, vv, named);
+        lv = n && !m ? CTL_NOTE_NONE
+                     : ctl_gated_note(lst, sizeof lst, c, m, vc, vn, vv, reader_what(rd));
+        if (lv != CTL_NOTE_NONE)
+            scat(s->note, sizeof s->note, "%s", lst);
+        if (lv == CTL_NOTE_WARN && s->note_level < 1)
+            s->note_level = 1;
+    }
+    lst[0] = 0;
+    for (c = r->choices; c->label; c++) {
+        if (!c->cap || ctl_choice_offered(ctl_choice_state(c, n, caps)))
+            continue;
+        if (unoff < 3)
+            scat(lst, sizeof lst, "%s\"%s\"", unoff ? ", " : "", c->label);
+        unoff++;
+    }
+    if (unoff > 3)
+        scat(lst, sizeof lst, " and %d more", unoff - 3);
+    if (unoff)
+        scat(s->note, sizeof s->note, n ? "Not listed (no installed %s declares %s): %s. "
+                                        : "Not listed (no %s could be read%s): %s. ",
+             reader_what(rd), n ? (unoff > 1 ? "them" : "it") : "", lst);
+    if (reader_overflowed(rd)) {
+        scat(s->note, sizeof s->note, "The panel could not read an installed %s's whole "
+             "capability list (3dfxctl.log names it) - a value beyond it is not listed. ",
+             reader_what(rd));
+        if (s->note_level < 1)
+            s->note_level = 1;
+    }
+}
+
 static void rows_load(void)
 {
     const ctl_row *r;
@@ -1059,6 +1322,8 @@ static void rows_load(void)
                 scat(s->note, sizeof s->note, "Game-local copies that do read it (a game that "
                      "loads one follows this setting): %s. ", lst);
         }
+        /* 2.4.0: the capability verdicts on the row (and so in /report) */
+        gated_notes(s);
         row_scan_elsewhere(s);
     }
     /* settings the table does not offer that silently change the AA mode */
@@ -1280,19 +1545,6 @@ static void float_label(ROWSTATE *s, int pos)
         SetWindowTextA(s->hval, b);
 }
 
-/* 2.3.0: how a gated choice stands against every ICD image a game may load - the
- * system ICD and each game-local copy of ours (ctl_choice_state) */
-static int choice_state(const ctl_choice *c)
-{
-    const char *caps[1 + MAXGAMEICD];
-    int n = 0, k;
-    if (G.icd_present)
-        caps[n++] = G.icd_caps;
-    for (k = 0; k < G.ngicd && n < 1 + MAXGAMEICD; k++)
-        caps[n++] = G.gicd[k].caps;
-    return ctl_choice_state(c, n, caps);
-}
-
 static int combo_add(ROWSTATE *s, const char *label, const char *value)
 {
     int i;
@@ -1362,11 +1614,94 @@ static void aa_fill_combo(ROWSTATE *s)
     combo_select_pending(s);
 }
 
+/* A choice row's combo: the values its row lists here (ctl_choice_listed), and a
+ * stored value that is not listed shown as itself with the reason. Called by
+ * build_row, and (2.4.1) again for the anti-aliasing quality rows whenever the
+ * experimental-AA checkbox changes (aa_quality_refresh). */
+static void choice_fill_combo(ROWSTATE *s)
+{
+    const ctl_row *r = s->row;
+    const ctl_choice *c;
+    int matched = 0, unoffered_state = CTL_CS_UNGATED;
+    const char *unoffered = NULL, *unoffered_rd = "OpenGL driver";
+    SendMessageA(s->hctl, CB_RESETCONTENT, 0, 0);
+    s->nitems = 0;
+    for (c = r->choices; c && c->label; c++) {
+        /* 2.3.0: a value newer than its row is listed only where an installed image
+         * of its reader declares it (fail-closed); 2.4.1: an AA quality value only
+         * while experimental anti-aliasing is allowed */
+        int cs = choice_state(r, c);
+        if (!ctl_choice_listed(r, c, cs, g_allow_exp)) {
+            if (s->pend_present && c->value && streq(c->value, s->pend)) {
+                unoffered = c->label;
+                unoffered_state = cs;
+                unoffered_rd = reader_what(ctl_cap_reader(c->cap));
+            }
+            continue;
+        }
+        combo_add(s, c->label, c->value);
+        if (s->pend_present ? (c->value && streq(c->value, s->pend)) : !c->value)
+            matched = 1;
+    }
+    if (s->pend_present && !matched) {
+        char lab2[256];
+        /* 2.4.0 (audit finding): "not implemented" only where every image read lists
+         * its values and none lists this one (NONE); an image with no list at all -
+         * ICD 0.1.92 implements force and declares nothing - or none read at all is
+         * "cannot be told" (UNKNOWN). 2.4.1: an offered AA quality value while
+         * experimental AA is not allowed is kept as it is - choosing the default
+         * still removes it */
+        if (unoffered && ctl_choice_offered(unoffered_state))
+            _snprintf(lab2, sizeof lab2, "Current: %s - kept; tick \"Allow EXPERIMENTAL "
+                      "anti-aliasing modes\" to change it", unoffered);
+        else if (unoffered && unoffered_state == CTL_CS_NONE)
+            _snprintf(lab2, sizeof lab2, "Current: \"%s\" - not implemented by the "
+                      "installed %s: it behaves as the default", s->pend, unoffered_rd);
+        else if (unoffered)
+            _snprintf(lab2, sizeof lab2, "Current: \"%s\" - not offered: the installed %s "
+                      "declares no values (an older build) or could not be read", s->pend,
+                      unoffered_rd);
+        else
+            _snprintf(lab2, sizeof lab2, "Current: \"%s\" (set outside this panel)", s->pend);
+        lab2[sizeof lab2 - 1] = 0;
+        combo_add(s, lab2, s->pend);
+    }
+    combo_select_pending(s);
+}
+
+/* 2.4.1: the anti-aliasing quality rows follow the experimental-AA checkbox - their
+ * values are listed while it is ticked; unticking takes back a pending NEW value
+ * (the stored one stays, shown as kept, and choosing the default still removes it) */
+static void aa_quality_refresh(int revert)
+{
+    int i;
+    for (i = 0; i < NR; i++) {
+        ROWSTATE *q = &R[i];
+        if (!(q->row->flags & CTL_F_AA_QUALITY))
+            continue;
+        if (revert && ctl_aa_quality_needs_consent(q->row, q->present, q->cur,
+                                                   q->pend_present ? q->pend : NULL))
+            set_pend(q, q->present ? q->cur : NULL);
+        if (q->hctl)
+            choice_fill_combo(q);
+    }
+}
+
+/* 2.4.1: is an anti-aliasing quality value stored (the Disarm button removes them) */
+static int aa_quality_stored(void)
+{
+    int i;
+    for (i = 0; i < NR; i++)
+        if ((R[i].row->flags & CTL_F_AA_QUALITY) && R[i].present)
+            return 1;
+    return 0;
+}
+
 static void build_row(HWND page, ROWSTATE *s, int idx, int *y, int w)
 {
     const ctl_row *r = s->row;
     int id = IDC_ROW_BASE + idx * 4;
-    int cx = 212, cw = w - cx - 118, lh = 22;
+    int cx = 212, cw = w - cx - 118, lh = 22, two = 0;
     HWND lab = NULL;
     s->hctl = s->hval = s->hwhen = NULL;
     if (r->kind == CTL_K_CHECK) {
@@ -1376,7 +1711,22 @@ static void build_row(HWND page, ROWSTATE *s, int idx, int *y, int w)
                      ctl_value_matches(r->choices[ctl_check_index(r->choices)].value,
                                        s->pend_present, s->pend) ? BST_CHECKED : BST_UNCHECKED, 0);
     } else {
-        lab = mk(page, "STATIC", r->label, SS_LEFT | SS_NOPREFIX, 14, *y + 4, cx - 18, 16, 0, NULL);
+        /* 2.4.0: a label wider than its column wraps onto a second line, and the row
+         * grows to show it - 2.3.0's "Constant polygon offset in hardware" and
+         * "Indexed geometry without the per-index path" were cut after one line
+         * (seen under Wine, evidence/20261216_wine) */
+        HDC dc = GetDC(page);
+        if (dc) {
+            SIZE sz;
+            HGDIOBJ of = SelectObject(dc, g_font);
+            if (GetTextExtentPoint32A(dc, r->label, (int)strlen(r->label), &sz) &&
+                sz.cx > cx - 18)
+                two = 1;
+            SelectObject(dc, of);
+            ReleaseDC(page, dc);
+        }
+        lab = mk(page, "STATIC", r->label, SS_LEFT | SS_NOPREFIX, 14, *y + (two ? 0 : 4), cx - 18,
+                 two ? 30 : 16, 0, NULL);
         switch (r->kind) {
         case CTL_K_FLOAT:
         case CTL_K_V_GAMMA: {
@@ -1404,7 +1754,6 @@ static void build_row(HWND page, ROWSTATE *s, int idx, int *y, int w)
             SendMessageA(s->hctl, WM_SETFONT, (WPARAM)g_font, 0);
             break;
         default: {
-            const ctl_choice *c;
             int i;
             s->hctl = mk(page, "COMBOBOX", "", CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP, cx, *y,
                          cw, 300, id, NULL);
@@ -1458,31 +1807,7 @@ static void build_row(HWND page, ROWSTATE *s, int idx, int *y, int w)
                     combo_add(s, lab2, s->pend);
                 }
             } else {
-                int matched = 0;
-                const char *unoffered = NULL;
-                for (c = r->choices; c && c->label; c++) {
-                    /* 2.3.0: a value newer than its row is listed only where an
-                     * installed ICD declares it (fail-closed) */
-                    if (!ctl_choice_offered(choice_state(c))) {
-                        if (s->pend_present && c->value && streq(c->value, s->pend))
-                            unoffered = c->label;
-                        continue;
-                    }
-                    combo_add(s, c->label, c->value);
-                    if (s->pend_present ? (c->value && streq(c->value, s->pend)) : !c->value)
-                        matched = 1;
-                }
-                if (s->pend_present && !matched) {
-                    char lab2[160];
-                    if (unoffered)
-                        _snprintf(lab2, sizeof lab2, "Current: \"%s\" - not implemented by the "
-                                  "installed OpenGL driver: it behaves as the default", s->pend);
-                    else
-                        _snprintf(lab2, sizeof lab2, "Current: \"%s\" (set outside this panel)",
-                                  s->pend);
-                    lab2[sizeof lab2 - 1] = 0;
-                    combo_add(s, lab2, s->pend);
-                }
+                choice_fill_combo(s);
             }
             combo_select_pending(s);
             break;
@@ -1509,6 +1834,8 @@ static void build_row(HWND page, ROWSTATE *s, int idx, int *y, int w)
                 ? "The panel applies it when you press Apply (one paced display re-set) and "
                   "checks that the driver took it."
                 : "The vintage driver reads it at boot, at a mode set or when a game starts.");
+    if (two && lh < 28)
+        lh = 28;                    /* a two-line label */
     *y += lh + 4;
     if (s->note[0]) {
         int lines = text_lines(s->note, w - 40);
@@ -1601,6 +1928,46 @@ static void twod_state_text(char *b, size_t n)
 
 static int write_value(HKEY root, const char *path, const char *name, const char *val, int dword,
                        char *why, size_t whyn);
+
+/* 2.4.1: "Disarm AA now" also removes every anti-aliasing quality value from the
+ * Glide keys Glide reads (HKLM - where the panel writes - and HKCU), each read back
+ * absent: left there it would act again with the next AA mode (2.4.0 left them).
+ * Environment copies are not the panel's to delete here (Glide reads them first):
+ * they are named in `left`. Returns how many were removed. */
+static int aa_quality_disarm(char *gone, size_t gn, char *left, size_t ln, char *bad,
+                             size_t bn)
+{
+    static const struct { HKEY root; const char *tag; } where[] = {
+        { HKEY_LOCAL_MACHINE, "HKLM" }, { HKEY_CURRENT_USER, "HKCU" } };
+    const ctl_row *r;
+    char why[160], v[64];
+    unsigned k;
+    int n = 0;
+    for (r = ctl_rows; r->name; r++) {
+        if (!(r->flags & CTL_F_AA_QUALITY) || !(r->lanes & G.lane))
+            continue;
+        for (k = 0; k < sizeof where / sizeof where[0]; k++) {
+            LONG e = reg_get_sz(where[k].root, G.glide_key, r->name, v, sizeof v);
+            if (e != ERROR_SUCCESS && e != REG_WRONG_TYPE)
+                continue;                       /* not stored there */
+            if (write_value(where[k].root, G.glide_key, r->name, NULL, 0, why, sizeof why)) {
+                ctl_log("%s\\%s\\%s=%s deleted (Disarm AA now) - read back absent", where[k].tag,
+                        G.glide_key, r->name, v);
+                scat(gone, gn, "%s%s=%s (%s)", n ? ", " : "", r->name, v, where[k].tag);
+                n++;
+            } else {
+                ctl_log("Disarm AA: %s\\%s NOT deleted: %s", where[k].tag, r->name, why);
+                scat(bad, bn, "%s %s: %s. ", where[k].tag, r->name, why);
+            }
+        }
+        if (reg_get_sz(HKEY_CURRENT_USER, CTL_KEY_USER_ENV, r->name, v, sizeof v) ==
+                ERROR_SUCCESS ||
+            reg_get_sz(HKEY_LOCAL_MACHINE, CTL_KEY_SYSTEM_ENV, r->name, v, sizeof v) ==
+                ERROR_SUCCESS)
+            scat(left, ln, "%s%s=%s", left[0] ? ", " : "", r->name, v);
+    }
+    return n;
+}
 
 /* ---- the graphics clock: what the Clock tab shows (vcr-kmd VCR_ESC_CLOCK) ------------- */
 static HWND g_clk_now, g_clk_chips, g_clk_bar, g_clk_val, g_clk_tier, g_clk_set, g_clk_msg,
@@ -1884,6 +2251,24 @@ static void clk_note_last(const char *fmt, ...)
     ctl_log("startup clock: %s", b);
 }
 
+/* 2.4.0: the rows of `tab` from R[from] on, under their group headings - the AA tab
+ * builds the rows after the chip mode below the chip mode's own AA controls */
+static int aa_rows_after(HWND page, int tab, int from, int y, int w)
+{
+    const char *grp = NULL;
+    int i;
+    for (i = from; i < NR; i++) {
+        if (R[i].row->tab != tab)
+            continue;
+        if (!grp || strcmp(grp, R[i].row->group)) {
+            section(page, R[i].row->group, &y, w);
+            grp = R[i].row->group;
+        }
+        build_row(page, &R[i], i, &y, w);
+    }
+    return y;
+}
+
 static int page_build(int tab, HWND page, int w, int h)
 {
     int y = 10, i;
@@ -2000,15 +2385,19 @@ static int page_build(int tab, HWND page, int w, int h)
     }
     case CTL_TAB_AA: {
         ROWSTATE *aa = NULL;
+        int aa_rest = 0;
         if (G.lane == CTL_LANE_VCR) {
             aa_live_text(b, sizeof b);
             g_aa_live = mk_col(page, b, 14, y, w - 28, 30,
                                G.sliaa_present && G.sliaa ? COL_RED : COL_GRAY, g_small);
             y += 34;
         }
+        /* 2.4.0: the rows up to the chip mode, then its AA controls (the experimental
+         * switch, the mode list, Disarm), then the rows after it - the AA quality
+         * rows - so the mode list stays under the row it belongs to */
         {
             const char *grp = NULL;
-            for (i = 0; i < NR; i++) {
+            for (i = 0; i < NR && !aa; i++) {
                 if (R[i].row->tab != tab)
                     continue;
                 if (!grp || strcmp(grp, R[i].row->group)) {
@@ -2019,9 +2408,12 @@ static int page_build(int tab, HWND page, int w, int h)
                     aa = &R[i];
                 build_row(page, &R[i], i, &y, w);
             }
+            aa_rest = i;
         }
-        if (G.lane != CTL_LANE_VCR)
+        if (G.lane != CTL_LANE_VCR) {
+            y = aa_rows_after(page, tab, aa_rest, y, w);
             break;
+        }
         mk(page, "BUTTON", "Allow EXPERIMENTAL anti-aliasing modes (can freeze this PC)",
            BS_AUTOCHECKBOX | WS_TABSTOP, 14, y, w - 28, 18, IDC_AA_ALLOW, NULL);
         CheckDlgButton(page, IDC_AA_ALLOW, g_allow_exp ? BST_CHECKED : BST_UNCHECKED);
@@ -2043,10 +2435,12 @@ static int page_build(int tab, HWND page, int w, int h)
         }
         mk(page, "BUTTON", "Disarm AA now", BS_PUSHBUTTON | WS_TABSTOP, 14, y, 120, 24,
            IDC_AA_DISARM, NULL);
-        EnableWindow(GetDlgItem(page, IDC_AA_DISARM), G.sliaa_present);
+        EnableWindow(GetDlgItem(page, IDC_AA_DISARM), G.sliaa_present || aa_quality_stored());
         tip_add(page, GetDlgItem(page, IDC_AA_DISARM),
                 "Deletes Diag\\SliAA at once (no Apply needed): the kernel then refuses every "
-                "AA request before it writes anything. A game set to AA fails to open instead.");
+                "AA request before it writes anything. A game set to AA fails to open instead. "
+                "The anti-aliasing quality settings below are removed too, so they cannot act "
+                "again with the next AA mode.");
         mk(page, "BUTTON", "Check game folders for unguarded Glide DLLs", BS_PUSHBUTTON |
            WS_TABSTOP, 142, y, 280, 24, IDC_AA_SCAN, NULL);
         y += 30;
@@ -2067,6 +2461,7 @@ static int page_build(int tab, HWND page, int w, int h)
                 y += 34;
             }
         }
+        y = aa_rows_after(page, tab, aa_rest, y, w);
         break;
     }
     case CTL_TAB_DISPLAY: {
@@ -2426,15 +2821,21 @@ static void scan_glide_dirs(char *out, size_t n, int *unguarded)
         if (f == INVALID_HANDLE_VALUE)
             continue;
         do {
+            const char *const *sub;
+            char game[MAX_PATH];
             if (!(fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) || fd.cFileName[0] == '.')
                 continue;
-            _snprintf(path, sizeof path, "%s\\%s\\glide3x.dll", roots[k], fd.cFileName);
-            path[sizeof path - 1] = 0;
-            if (glide_dll_check(path, &g, NULL, NULL)) {
-                found++;
-                if (!g) {
-                    scat(out, n, "  %s\r\n", path);
-                    (*unguarded)++;
+            scpy(game, fd.cFileName, sizeof game);
+            /* 2.4.1: Bin\ and System\ too (ctl_game_dll_subdirs), as scan_game_glides */
+            for (sub = ctl_game_dll_subdirs; *sub && found < 200; sub++) {
+                _snprintf(path, sizeof path, "%s\\%s%s\\glide3x.dll", roots[k], game, *sub);
+                path[sizeof path - 1] = 0;
+                if (glide_dll_check(path, &g, NULL, NULL, NULL, NULL, NULL)) {
+                    found++;
+                    if (!g) {
+                        scat(out, n, "  %s\r\n", path);
+                        (*unguarded)++;
+                    }
                 }
             }
         } while (FindNextFileA(f, &fd) && found < 200);
@@ -2461,6 +2862,11 @@ static int aa_confirm(HWND owner)
               "driver's AA switch (Diag\\SliAA) and makes the next Glide or OpenGL game open "
               "in AA. Do this only with someone at the PC who can power-cycle it, and set the "
               "mode back to SLI afterwards (that disarms the switch).\r\n\r\n"
+              "Saying yes also lists the anti-aliasing quality settings below the chip mode "
+              "(Quincunx edge filter, AA texture sharpening, 8x rook pattern), where the "
+              "installed Glide offers them: at the next AA open they program the card's "
+              "scan-out filter registers, texture LOD bias and sample positions - never run "
+              "on this board. \"Disarm AA now\" removes them too.\r\n\r\n"
               "Glide DLLs WITHOUT the SLI/AA guard (a game using one can freeze the board even "
               "with the kernel switch):\r\n%s\r\n"
               "Allow experimental anti-aliasing?",
@@ -2476,14 +2882,21 @@ static int aa_confirm(HWND owner)
 /* ---- presets --------------------------------------------------------------------------- */
 static void preset_apply(int p)
 {
-    int i, n = 0;
-    char buf[8];
-    const char *v;
+    int i, n = 0, gated = 0;
+    char buf[8], says[300];
+    const char *v, *want, *say;
+    says[0] = 0;
     for (i = 0; i < NR; i++) {
         if (ctl_preset_value(p, R[i].row->id, G.nchips, &v, buf, sizeof buf) != CTL_PRESET_SET)
             continue;
         if (R[i].disabled)
             continue;
+        /* 2.4.0 (r10 4.4): a preset never writes a value nothing shows is implemented -
+         * Maximum speed's Force becomes "Game decides" where no ICD declares it */
+        want = v;
+        v = preset_gate(R[i].row, v);
+        if (want && !v)
+            gated++;
         /* a chip mode that already means "all chips, no AA" is left as it is */
         if (R[i].row->kind == CTL_K_AA && v &&
             ctl_aa_same_mode(R[i].present, atol(R[i].cur), 1, atol(v), G.nchips)) {
@@ -2492,6 +2905,12 @@ static void preset_apply(int p)
         }
         set_pend(&R[i], v);
         n++;
+        /* 2.4.2 (review of 2.4.1): what the button does not say - Maximum speed's Force
+         * compresses every OpenGL game's textures - is said when it is filled in */
+        if ((say = ctl_preset_says(p, R[i].row, v)) != NULL) {
+            scat(says, sizeof says, "; %s", say);
+            ctl_log("preset: %s = %s - %s", R[i].row->name, v, say);
+        }
     }
     if (p == CTL_PRESET_DEFAULTS || p == CTL_PRESET_QUALITY || p == CTL_PRESET_SPEED) {
         ROWSTATE *aa = rs_by_id(CTL_ID_AA);
@@ -2500,9 +2919,13 @@ static void preset_apply(int p)
     }
     /* the button that asked is on a page about to be rebuilt: not from inside its click */
     PostMessageA(g_main, WM_APP_REBUILD, 0, 0);
-    ui_set_status("Preset \"%s\" filled in %d setting(s) - press Apply or OK to write them.",
+    ui_set_status("Preset \"%s\" filled in %d setting(s)%s%s - press Apply or OK to write them.",
                   p == CTL_PRESET_QUALITY ? "Maximum quality" : p == CTL_PRESET_SPEED
-                  ? "Maximum speed" : "Driver defaults", n);
+                  ? "Maximum speed" : "Driver defaults", n,
+                  gated ? " (a value no installed driver declares was left at its default)" : "",
+                  says);
+    if (gated)
+        ctl_log("preset: %d value(s) no installed driver declares left at the default", gated);
 }
 
 /* ---- Apply ----------------------------------------------------------------------------- */
@@ -2797,6 +3220,17 @@ static void apply_all(void)
                 continue;
             }
         }
+        /* 2.4.1: a NEW anti-aliasing quality value arms a never-run AA path - written
+         * only with this session's AA confirmation (the combo asks for it; this is the
+         * last line). A removal always goes through. */
+        if (ctl_aa_quality_needs_consent(r, s->present, s->cur,
+                                         s->pend_present ? s->pend : NULL) && !g_aa_confirmed) {
+            summary("  [NOT APPLIED] %s = %s: an anti-aliasing quality setting needs the "
+                    "anti-aliasing confirmation - tick \"Allow EXPERIMENTAL anti-aliasing "
+                    "modes\" on the Anti-aliasing tab first", r->label, lb);
+            fails++;
+            continue;
+        }
         {
             /* a plain value, or three (R|G|B) written alike */
             const char *p = r->name;
@@ -2833,20 +3267,35 @@ static void apply_all(void)
             if (ctl_icd_warn(r, G.icd_present, G.icd_reads[r - ctl_rows], val))
                 summary("  [WARN] %s: the system OpenGL driver (%s) does not read %s - a game "
                         "that loads it will not see this change", r->label, G.icd_dll, r->name);
-            /* 2.3.0: a gated value written where an ICD does not declare it */
+            /* 2.3.0: a gated value written where an image of its reader does not
+             * declare it. 2.4.0 (audit finding): "does not implement" only for an
+             * image that lists its values; one that lists none (ICD 0.1.92 implements
+             * force and declares nothing) cannot be judged - and the Glide images for
+             * a Glide value (ctl_choice_lacking) */
             if (val && r->choices) {
                 const ctl_choice *wc = ctl_choice_for(r, val);
                 if (wc && wc->cap) {
-                    int k;
-                    if (G.icd_present && !ctl_caps_has(G.icd_caps, wc->cap))
-                        summary("  [WARN] %s: the system OpenGL driver (%s) does not implement "
-                                "\"%s\" - a game that loads it gets the default", r->label,
-                                G.icd_dll, val);
-                    for (k = 0; k < G.ngicd; k++)
-                        if (!ctl_caps_has(G.gicd[k].caps, wc->cap))
+                    const char *caps[MAXIMG], *name[MAXIMG], *ver[MAXIMG];
+                    unsigned char lack[MAXIMG], named[MAXIMG];
+                    int rd = ctl_cap_reader(wc->cap), k;
+                    int ni = reader_images(r, rd, caps, name, ver, named, MAXIMG);
+                    ctl_choice_lacking(wc, ni, caps, lack);
+                    /* 2.4.2: an image the name check reported (it does not read the row)
+                     * has its [WARN] from that check - not a second one here */
+                    for (k = 0; k < ni; k++)
+                        if (named[k])
+                            continue;
+                        else if (lack[k] == CTL_LACK_NOT)
                             summary("  [WARN] %s: %s (%s) does not implement \"%s\" - a game "
-                                    "that loads it gets the default", r->label, G.gicd[k].path,
-                                    G.gicd[k].ver, val);
+                                    "that loads it gets the default", r->label, name[k], ver[k],
+                                    val);
+                        else if (lack[k] == CTL_LACK_UNLISTED)
+                            summary("  [WARN] %s: %s (%s) declares no values (an older build) - "
+                                    "whether it implements \"%s\" cannot be told", r->label,
+                                    name[k], ver[k], val);
+                    if (!ni)
+                        summary("  [WARN] %s: no %s could be read - nothing shows \"%s\" is "
+                                "implemented", r->label, reader_what(rd), val);
                 }
             }
             if (val && ctl_icd_only(r)) {
@@ -3394,6 +3843,10 @@ static INT_PTR CALLBACK PageProc(HWND h, UINT m, WPARAM wp, LPARAM lp)
                     exp = 1;
                 if (s->row->id == CTL_ID_V_SLIAA && v && atol(v) >= 6)
                     exp = 1;
+                /* 2.4.1: a new AA quality value arms a never-run AA path - the same
+                 * confirmation as an AA mode (removing one never asks) */
+                if (ctl_aa_quality_needs_consent(s->row, s->present, s->cur, v))
+                    exp = 1;
                 if (exp && !g_aa_confirmed) {
                     if (!aa_confirm(GetParent(h))) {
                         combo_select_pending(s);
@@ -3447,22 +3900,42 @@ static INT_PTR CALLBACK PageProc(HWND h, UINT m, WPARAM wp, LPARAM lp)
             }
             if (aa && aa->hctl)
                 aa_fill_combo(aa);
+            aa_quality_refresh(!g_allow_exp);   /* 2.4.1: listed while ticked */
             ui_update_buttons();
             return TRUE;
         }
         case IDC_AA_DISARM: {
-            char why[160];
-            if (write_value(HKEY_LOCAL_MACHINE, CTL_KEY_DIAG, "SliAA", NULL, 1, why, sizeof why)) {
+            char why[160], gone[600], left[600], bad[600], msg[2400];
+            int ok = write_value(HKEY_LOCAL_MACHINE, CTL_KEY_DIAG, "SliAA", NULL, 1, why,
+                                 sizeof why);
+            gone[0] = left[0] = bad[0] = msg[0] = 0;
+            if (ok)
                 ctl_log("Diag\\SliAA deleted (Disarm AA now) - read back absent");
-                MessageBoxA(GetParent(h), "The kernel's AA switch is off (Diag\\SliAA deleted and "
-                            "read back absent). Every anti-aliasing request is refused before "
-                            "the driver writes anything; a game set to AA fails to open instead.",
-                            APP_TITLE, MB_OK | MB_ICONINFORMATION);
-            } else {
+            else {
                 ctl_log("Disarm AA FAILED: %s", why);
-                MessageBoxA(GetParent(h), why, APP_TITLE " - could not disarm",
-                            MB_OK | MB_ICONERROR);
+                scat(bad, sizeof bad, "Diag\\SliAA: %s. ", why);
             }
+            /* 2.4.1: the anti-aliasing quality values go too - left in a Glide key
+             * they would act again with the next AA mode */
+            aa_quality_disarm(gone, sizeof gone, left, sizeof left, bad, sizeof bad);
+            if (ok)
+                scat(msg, sizeof msg, "The kernel's AA switch is off (Diag\\SliAA deleted and "
+                     "read back absent). Every anti-aliasing request is refused before the "
+                     "driver writes anything; a game set to AA fails to open instead.");
+            if (gone[0])
+                scat(msg, sizeof msg, "%sRemoved the anti-aliasing quality settings too (each "
+                     "read back absent): %s - left in place they would act again with the "
+                     "next anti-aliasing mode.", msg[0] ? "\r\n\r\n" : "", gone);
+            if (left[0])
+                scat(msg, sizeof msg, "%sStill set in the environment, which Glide reads first "
+                     "(not changed here - remove it on the Advanced tab): %s.",
+                     msg[0] ? "\r\n\r\n" : "", left);
+            if (bad[0])
+                scat(msg, sizeof msg, "%sNOT DONE: %s", msg[0] ? "\r\n\r\n" : "", bad);
+            MessageBoxA(GetParent(h), msg[0] ? msg : "Nothing was armed.",
+                        bad[0] ? APP_TITLE " - could not disarm everything" : APP_TITLE,
+                        MB_OK | (bad[0] ? MB_ICONERROR : left[0] ? MB_ICONWARNING
+                                                                 : MB_ICONINFORMATION));
             PostMessageA(g_main, WM_APP_REBUILD, 1, 0);
             return TRUE;
         }
@@ -3800,10 +4273,68 @@ static INT_PTR CALLBACK MainProc(HWND h, UINT m, WPARAM wp, LPARAM lp)
 }
 
 /* ---- /report --------------------------------------------------------------------------- */
+/* 2.4.0 (audit finding: 2.3.0's capability verdicts reached neither /report nor a row;
+ * r10 section 8 - the agent reads /report, push_3dfxctl.py --report): one image's
+ * capability list, wrapped. "(none declared ...)" for an image without its reader's
+ * list - an older build or not ours: nothing can be said of its values; OVERFLOW when
+ * the list was larger than the panel's (what fit is shown and judged; a value beyond
+ * it is not offered). */
+static void report_caps(FILE *f, const char *caps, int ncaps, int reader)
+{
+    const char *p;
+    int n = 0, col;
+    unsigned long bytes = 0;
+    if (!caps[0] && ncaps >= 0) {
+        fprintf(f, "  caps: (none declared - %s)\n", reader == CTL_RD_GLIDE
+                ? "a Glide older than its capability table, or not ours"
+                : "an OpenGL driver older than ICD 0.1.93, or not ours");
+        return;
+    }
+    for (p = caps; *p; p += strlen(p) + 1) {
+        n++;
+        bytes += (unsigned long)strlen(p) + 1;
+    }
+    col = fprintf(f, "  caps: %d marker(s), %lu of the panel's %u bytes%s%s:", n, bytes,
+                  (unsigned)CTL_CAPS_MAX, ctl_caps_listed(caps, reader) ? ""
+                  : " (no capability-list header)", ncaps < 0 ? " - OVERFLOW: the image holds "
+                  "more, and a value beyond these is not offered" : "");
+    for (p = caps; *p; p += strlen(p) + 1) {
+        int m = (int)strlen(p) + 1;
+        if (col + m > 118) {
+            fprintf(f, "\n       ");
+            col = 7;
+        }
+        col += fprintf(f, " %s", p);
+    }
+    fprintf(f, "\n");
+}
+
+/* 2.4.0 (r10 section 8): after a row's settings line, where each of its gated values
+ * stands against the installed images of its reader (ctl_choice_state) */
+static void report_offered(FILE *f, const ctl_row *r)
+{
+    const ctl_choice *c;
+    char on[512], off[512];
+    on[0] = off[0] = 0;
+    if (!r->choices || !(r->lanes & CTL_LANE_VCR))
+        return;
+    for (c = r->choices; c->label; c++) {
+        int cs;
+        char *b;
+        if (!c->cap || !c->value)
+            continue;
+        cs = choice_state(r, c);
+        b = ctl_choice_offered(cs) ? on : off;
+        scat(b, sizeof on, "%s%s(%s)", b[0] ? " " : "", c->value, ctl_choice_state_name(cs));
+    }
+    if (on[0] || off[0])
+        fprintf(f, "    offered: %s; not offered: %s\n", on[0] ? on : "-", off[0] ? off : "-");
+}
+
 static int write_report(const char *path)
 {
     FILE *f = fopen(path, "w");
-    int i;
+    int i, gated = 0;
     if (!f)
         return 2;
     fprintf(f, "3dfx Control Panel %s report\n", CTL_VERSION);
@@ -3829,11 +4360,22 @@ static int write_report(const char *path)
             G.reg.dmPelsHeight, G.reg.dmBitsPerPel, G.reg.dmDisplayFrequency);
     fprintf(f, "glide key: HKLM\\%s (3dfxvs\\Device0 %s)\n", G.glide_key,
             G.has_3dfxvs_dev0 ? "exists" : "absent");
-    fprintf(f, "system glide3x.dll: %s, guard %d, trace %d\n",
-            G.glide_present ? G.glide_dll : "(absent)", G.glide_guard, G.glide_trace);
+    fprintf(f, "system glide3x.dll: %s, guard %d, trace %d, ours %d\n",
+            G.glide_present ? G.glide_dll : "(absent)", G.glide_guard, G.glide_trace,
+            G.glide_ours);
+    if (G.glide_present)
+        report_caps(f, G.glide_caps, G.glide_ncaps, CTL_RD_GLIDE);
+    for (i = 0; i < G.ngglide; i++) {
+        fprintf(f, "game-local glide3x.dll (ours): %s\n", G.gglide[i].path);
+        report_caps(f, G.gglide[i].caps, G.gglide[i].ncaps, CTL_RD_GLIDE);
+    }
     fprintf(f, "system ICD: %s %s\n", G.icd_present ? G.icd_dll : "(none)", G.icd_ver);
-    for (i = 0; i < G.ngicd; i++)
+    if (G.icd_present)
+        report_caps(f, G.icd_caps, G.icd_ncaps, CTL_RD_ICD);
+    for (i = 0; i < G.ngicd; i++) {
         fprintf(f, "game-local ICD: %s %s\n", G.gicd[i].path, G.gicd[i].ver);
+        report_caps(f, G.gicd[i].caps, G.gicd[i].ncaps, CTL_RD_ICD);
+    }
     fprintf(f, "splash plugin: %s\n", G.plugin_present ? G.plugin_path : "(absent)");
     fprintf(f, "Diag\\SliAA: %s\n", G.sliaa_present ? (G.sliaa ? "1 (ARMED)" : "0") : "absent");
     if (G.have_clock) {
@@ -3858,11 +4400,23 @@ static int write_report(const char *path)
                 : "the driver does not answer VCR_ESC_CLOCK");
     }
     fprintf(f, "settings:\n");
-    for (i = 0; i < NR; i++)
+    for (i = 0; i < NR; i++) {
+        const ctl_choice *c;
+        for (c = R[i].row->choices; c && c->label && !gated; c++)
+            gated = c->cap != NULL;
+    }
+    if (gated && G.lane == CTL_LANE_VCR)
+        fprintf(f, "  (offered: a gated value the installed images of its reader declare - all "
+                "or some of them; not offered: none = they list their values and lack it, "
+                "unknown = no image read lists it - an older build, or none could be read)\n");
+    for (i = 0; i < NR; i++) {
         fprintf(f, "  %-28s %-34s %s = %s%s%s\n", R[i].row->label, store_where(R[i].row->store),
                 R[i].row->name[0] ? R[i].row->name : "(mode)",
                 R[i].present ? R[i].cur : "(absent: the stack default)",
                 R[i].note[0] ? "  NOTE: " : "", R[i].note);
+        if (G.lane == CTL_LANE_VCR)
+            report_offered(f, R[i].row);
+    }
     fprintf(f, "overrides found: %d\n", NOV);
     for (i = 0; i < NOV; i++)
         fprintf(f, "  %s\\%s %s = %s (%s)\n", OV[i].root == HKEY_CURRENT_USER ? "HKCU" : "HKLM",

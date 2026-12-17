@@ -357,17 +357,38 @@ async def collect_versions(box, glide_key):
     return v
 
 
-# Where Glide takes its settings from, outside every DLL (hwcGetenv: the process
-# environment first, then HKCU, then HKLM at the device's Glide path). The 3dfx
-# Control Panel writes the HKLM key. On 2026-12-15 its FX_GLIDE_LOD_DITHER=1
-# ("MIP Map Dithering", set by 12-05) turned out to cost Quake III 11% at
-# 1024x768x32 (97.5 -> 108.2), and ten days of rows and a two-reboot kernel
-# bisect had missed it, because no row recorded that key.
+# Where Glide takes its settings from, outside every DLL: hwcGetenv (our h5 Glide's
+# minihwc.c) answers the process environment first, then HKCU\<getRegPath()>, then
+# HKLM\<getRegPath()> - and on XP getRegPath() is
+# SYSTEM\CurrentControlSet\Services\3dfxvs\Device0\glide whenever the 3dfxvs\Device0
+# key exists (its banshee\Device0 fallback is not read here). The 3dfx Control Panel
+# writes the HKLM key. On 2026-12-15 its FX_GLIDE_LOD_DITHER=1 ("MIP Map Dithering",
+# set by 12-05) turned out to cost Quake III 11% at 1024x768x32 (97.5 -> 108.2), and
+# ten days of rows and a two-reboot kernel bisect had missed it, because no row
+# recorded that key.
+GLIDE_REG_PATH = r"SYSTEM\CurrentControlSet\Services\3dfxvs\Device0\glide"
 GLIDE_SETTING_KEYS = (
-    ("HKLM", r"SYSTEM\CurrentControlSet\Services\3dfxvs\Device0\glide"),
+    ("HKLM", GLIDE_REG_PATH),
+    # recorded only: no Glide of ours reads it (hwcGetenv's per-user half is the
+    # HKCU key at GLIDE_REG_PATH, below) - so it is in no precedence and no warning
     ("HKCU", r"Software\3Dfx Interactive\Voodoo5\glide"),
     ("HKCU", r"Environment"),
     ("HKLM", r"SYSTEM\CurrentControlSet\Control\Session Manager\Environment"),
+    # panel 2.4.2 (review of 2.4.1): hwcGetenv's HKCU half, which wins over the HKLM
+    # key. Until then the row recorded the Voodoo5 key above instead, so a value here
+    # - FX_GLIDE_AA_FILTER=qx_sharp, read by Glide before the panel's HKLM one - was
+    # neither recorded nor said "NOT APPLIED" (glide_key_values_blanked).
+    ("HKCU", GLIDE_REG_PATH),
+)
+# The keys Glide reads, lowest precedence first (glide_settings_from's `effective`):
+# the HKLM key, the HKCU key, then the environment a process gets - the machine's,
+# then the user's, which wins over the machine's. Named, not indexed: an entry added
+# to GLIDE_SETTING_KEYS must not silently move another into a precedence slot.
+GLIDE_PRECEDENCE = (
+    ("HKLM", GLIDE_REG_PATH),
+    ("HKCU", GLIDE_REG_PATH),
+    ("HKLM", r"SYSTEM\CurrentControlSet\Control\Session Manager\Environment"),
+    ("HKCU", r"Environment"),
 )
 GLIDE_SETTING_PREFIXES = ("FX_", "SSTH3_", "SSTV2_", "SST_", "MESA_", "RETROGL_", "GLIDE")
 
@@ -375,8 +396,9 @@ GLIDE_SETTING_PREFIXES = ("FX_", "SSTH3_", "SSTV2_", "SST_", "MESA_", "RETROGL_"
 def glide_settings_from(reads):
     """{"HKLM\\...": {name: data}} -> only the Glide/ICD-relevant values, and the
     effective value of each setting by Glide's precedence (machine/user
-    environment > HKCU > HKLM key). `reads` maps the KEY STRINGS of
-    GLIDE_SETTING_KEYS to REGREAD's parsed values (or None when unreadable)."""
+    environment > HKCU key > HKLM key, GLIDE_PRECEDENCE). `reads` maps the KEY
+    STRINGS of GLIDE_SETTING_KEYS to REGREAD's parsed values (or None when
+    unreadable)."""
     out = {"sources": {}, "effective": {}}
     for root, path in GLIDE_SETTING_KEYS:
         k = f"{root}\\{path}"
@@ -386,11 +408,7 @@ def glide_settings_from(reads):
             continue
         keep = {n: d for n, d in vals.items() if n.upper().startswith(GLIDE_SETTING_PREFIXES)}
         out["sources"][k] = keep
-    # lowest precedence first: the HKLM key, the HKCU key, then the environment a process
-    # gets (the machine's, then the user's, which wins over the machine's)
-    order = [f"{r}\\{p}" for r, p in (GLIDE_SETTING_KEYS[0], GLIDE_SETTING_KEYS[1],
-                                        GLIDE_SETTING_KEYS[3], GLIDE_SETTING_KEYS[2])]
-    for k in order:
+    for k in (f"{r}\\{p}" for r, p in GLIDE_PRECEDENCE):
         for n, d in (out["sources"].get(k) or {}).items():
             out["effective"][n] = d
     return out
@@ -640,7 +658,75 @@ ICD_ENV_PINS = {"RETROGL_TEXCOMPRESS": "",
                 # rides into an arm that did not ask for it
                 "RETROGL_COLOR16": "", "RETROGL_EMULATE": "", "RETROGL_DOT3": "",
                 "RETROGL_CUBEMAP": "", "RETROGL_STENCIL2S": "", "RETROGL_ZBIAS": "",
-                "RETROGL_AA_LOD_BIAS": "", "RETROGL_TNL_COMPACT": ""}
+                "RETROGL_AA_LOD_BIAS": "", "RETROGL_TNL_COMPACT": "",
+                # panel 2.4.0 (ICD 0.1.94 RETROGL_TNL_REUSE; the cube map row's new
+                # "face" rides in RETROGL_CUBEMAP above)
+                "RETROGL_TNL_REUSE": ""}
+# The 3dfx Control Panel's GLIDE-KEY rows whose every value is gated on our h5
+# Glide's capability markers (panel 2.4.0: the on-screen statistics, fork
+# retro3dfx-osd; the AA resolve filters, fork retro3dfx-quincunx). The panel
+# stores them in the HKLM Glide key, and Glide reads them through hwcGetenv - the
+# process environment FIRST, then HKCU, then HKLM - so `set NAME=` (which REMOVES
+# the name from the game's environment) would let the panel's value through.
+# Each is therefore SET to a single blank, deliberately: a set variable is what
+# hwcGetenv answers before the registry, and our Glide reads an all-blank value
+# as unset (gosd.h gosd_empty, h5aafilter.h h5AafUnset) - so the run renders
+# each build's absent path, whatever the panel left in the key. Not the builds'
+# default WORDS: any written FX_GLIDE_AA_* value - "stock" and "0" included -
+# arms the filter hooks and the C:\glideaa.log lines (hwcaaf.c hwcAafEnv).
+# ONE LOG LINE DIFFERS (review of panel 2.4.1): the OSD build (retro3dfx-osd
+# 7889f81/60f2a0e, 094g) takes a set name as set whatever its value (gosd.c
+# osdCopy: set = src != NULL), so with these blanks every Glide process logs
+# "glide3x h5 OSD (init): FX_GLIDE_OSD=" " -> 0, ..." once (hwcTrace, and the
+# RETRO_GLIDE_MAPLOG file when that is set). It still draws nothing: an OFF
+# check reads the absence of a "glide3x h5 OSD session:" line, never "no OSD
+# line at all". The AA-filter build logs nothing for a blank (hwcAafOn stays 0).
+# An arm that wants a value says `--env FX_GLIDE_AA_FILTER=qx_sharp`, tagged on
+# the row (v56k_aa_round carries a cell's value on to its shots); a value only in
+# the Glide key never reaches a run, and the campaign, v56k_shots and
+# v56k_repro_q3 say so (glide_key_values_blanked: "!!! NOT APPLIED").
+# tests/python/test_v56k_bench.py holds this list to the panel's table.
+GLIDE_KEY_PINS = {"FX_GLIDE_OSD": " ", "FX_GLIDE_OSD_KEY": " ", "FX_GLIDE_OSD_POS": " ",
+                  "FX_GLIDE_AA_FILTER": " ", "FX_GLIDE_AA_LOD_BIAS": " ",
+                  "FX_GLIDE_AA8_ROOKS": " "}
+
+
+def glide_key_values_blanked(glide_settings, launch_env):
+    """{name: ["<where>=<value>", ...]} for each GLIDE_KEY_PINS name the box holds with
+    a real (non-blank) value anywhere Glide reads it - the HKLM and HKCU Glide keys, the
+    user and machine environment (GLIDE_PRECEDENCE, from `glide_settings["sources"]`,
+    collect_glide_settings) - while the launch BLANKS it (the pin is in force: the
+    cell's --env gave it no real value). Such a value never reaches a run; the run gets
+    the build's absent path. Said loudly at the start of a campaign (panel 2.4.1, the
+    review of 2.4.0), by v56k_shots and by v56k_repro_q3 (2.4.2): the quincunx and OSD
+    tracks' hw plans set their switches in the Glide key, and with the pins every one
+    of those rounds would have run the stock path and read as "the filter does
+    nothing". An arm passes --env NAME=value per cell instead. A recorded key Glide
+    does not read (the HKCU Voodoo5 key) is not reported: its value would not reach a
+    run with or without the pins."""
+    out = {}
+    sources = (glide_settings or {}).get("sources") or {}
+    env = launch_env or {}
+    for name in GLIDE_KEY_PINS:
+        if str(env.get(name, "")).strip():
+            continue                            # the cell arms it: its --env wins
+        for where in (f"{r}\\{p}" for r, p in GLIDE_PRECEDENCE):
+            for n, d in (sources.get(where) or {}).items():
+                if n.upper() == name and str("" if d is None else d).strip():
+                    out.setdefault(name, []).append(f"{where}={d}")
+    return out
+
+
+def glide_settings_unread(glide_settings):
+    """True when nothing Glide reads could be read: every GLIDE_PRECEDENCE source is
+    None. One key absent is normal (the HKCU Glide key usually is), but the machine
+    environment key exists on every Windows box - so all of them None is a failed
+    read, and a glide_key_values_blanked() of {} over it means "not checked", never
+    "nothing blanked" (panel 2.4.2)."""
+    srcs = (glide_settings or {}).get("sources") or {}
+    return all(srcs.get(f"{r}\\{p}") is None for r, p in GLIDE_PRECEDENCE)
+
+
 KEEP_SUFFIX = ".v56kkeep"
 KEEP_MAGIC = b"v56k_bench keep file"
 # (box ip, path lowercased) -> the file's bytes from before this process's
@@ -3693,6 +3779,7 @@ BENCH_ENV = {
     "FX_DITHER": "",
     "FX_LOD_BIAS": "",
     **ICD_ENV_PINS,     # RETROGL_TEXCOMPRESS "": our ICD stores what the game asks
+    **GLIDE_KEY_PINS,   # a blank: the panel's gated Glide-key rows read as unset
 }
 
 
@@ -3885,8 +3972,22 @@ async def amain(args):
     launch = bench_env("<per cell>", dict(e.split("=", 1) for e in (args.env or [])))
     versions["launch_env"] = launch
     log("  every launch batch sets: " +
-        " ".join(f"{k}={v}" if v else f"{k}=(unset)" for k, v in launch.items()) +
+        " ".join(f"{k}={v}" if v.strip() else f"{k}=(blank: unset, over the Glide key)" if v
+                 else f"{k}=(unset)" for k, v in launch.items()) +
         " - a value above for one of these names does not reach a run")
+    # ...and say it LOUDLY for the panel's gated Glide-key rows: a value set there for an
+    # A/B (the AA filter, the OSD) is blanked in every launch - the run is the stock path
+    blanked = glide_key_values_blanked(versions.get("glide_settings"), launch)
+    versions["glide_key_blanked"] = blanked
+    if glide_settings_unread(versions.get("glide_settings")):
+        # (2.4.2) every key Glide reads failed: {} here means "not checked"
+        versions["glide_key_blanked"] = None
+        log("  !!! NOT CHECKED: no key Glide reads could be read - whether a Glide-key value "
+            "is blanked in these runs is unknown")
+    for name, where in sorted(blanked.items()):
+        log(f"  !!! NOT APPLIED: {name} is set ({', '.join(where)}), but every launch blanks it "
+            f"(GLIDE_KEY_PINS) - these runs get the build's DEFAULT path. To measure it, pass "
+            f"--env {name}=<value> per cell (tagged on the row).")
     versions["titles"] = {}
     for t in titles:
         versions["titles"][t.tid] = await title_identity(box, t)

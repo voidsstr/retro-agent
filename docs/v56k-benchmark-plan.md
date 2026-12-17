@@ -247,6 +247,22 @@ The user paused all work except updating the READMEs. State to resume from:
 - **Next:** integrate 0.1.94 (093-fixes + reuse + cube; palette speed), the audit's remaining
   minors + the 7 panel items, panel 2.4.0 rows; hardware: the asm A/B (guarded), the OSD, Quincunx at
   cfg 7 (stability + read-back unattended, the picture with the user), reuse and cube A/B with captures.
+- **Panel 2.4.1/2.4.2 (`panel24`, the reviews of 2.4.0 and 2.4.1) change how the OSD and Quincunx
+  rounds run:** v56k_bench, v56k_shots and v56k_repro_q3 blank the panel's gated Glide-key names
+  (`FX_GLIDE_OSD*`, `FX_GLIDE_AA_*`) in every launch, so a value set only in the Glide key - as
+  `impl-quincunx.md` / `impl-glideosd.md` say - never reaches a run or a shot (each now logs
+  `!!! NOT APPLIED`; `v56k_aa_round.py` copies those lines into `round.json`). Arm each cell with
+  `--env` (in `v56k_aa_round.py`: extra args `["--env", "FX_GLIDE_AA_FILTER=qx_sharp"]` on EVERY
+  cell, the `*_warm` ones too) - since 2.4.2 the round carries that value on to its screenshots
+  (`shots_env_plan`; until then the shots were stock AA beside filtered cells), refuses before its
+  reboot when the cells disagree on one of those names, and `--shots-env NAME=<value>` decides for
+  the shots (`NAME= ` = the stock path). Accept a round only after its log shows `open: ACTIVE`
+  (`C:\glideaa.log`) / a `glide3x h5 OSD session:` line. **OSD "off" check:** with the blanks the
+  OSD build logs one `glide3x h5 OSD (init): FX_GLIDE_OSD=" " -> 0` line per Glide process
+  (`gosd.c` `osdCopy` takes a set name as set) - "off" is the ABSENCE of an `OSD session` line, not
+  of every OSD line. Deploy the panel with `push_3dfxctl.py <ip> --deploy --hold` (`--release`
+  after; `--share` only once verified) - the agent otherwise puts the share's 2.3.0 back at the
+  next agent start.
 - **Backup:** the 102 `v56k_stability_1204` PNGs (only ever in the v56k-bench worktree's gitignored
   results) are on the share: `Utility\host-backup\voidsstr-OMEN-by-HP-45L-Gaming-Desktop-GT22-3xxx\cold\v56k-stability-1204-pngs-2026-12-16.tgz`
   (md5 `23b02c693193985a68bd17d5e61393f7`, 102 entries).
