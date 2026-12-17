@@ -1,0 +1,16 @@
+[22:10:39] image-quality pass on 192.168.1.124: 1 config(s) x 2 game(s) at 640x480 x32, stack retrogl, lossless
+[22:10:39] every capture's launch batch sets: SSTH3_SLI_AA_CONFIGURATION=<per config> FX_GLIDE_SWAPINTERVAL=0 FX_GLIDE_SWAPPENDINGCOUNT=(unset) FX_GLIDE_NO_PLUGIN=(unset) FX_GAMMA=(unset) FX_DITHER=(unset) FX_LOD_BIAS=(unset) RETROGL_TEXCOMPRESS=(unset) RETROGL_COLOR16=(unset) RETROGL_EMULATE=(unset) RETROGL_DOT3=(unset) RETROGL_CUBEMAP=(unset) RETROGL_STENCIL2S=(unset) RETROGL_ZBIAS=(unset) RETROGL_AA_LOD_BIAS=(unset) RETROGL_TNL_COMPACT=(unset)
+[22:10:39] output -> /home/voidsstr/development/retro-agent/.claude/worktrees/glide094/voodoo-cleanroom/vcr-kmd/evidence/perf_1216/glide094/ab_quake/shots_retrogl
+[22:10:39] 
+[22:10:39] ===== [1/1] cfg 5 (4chip-noaa) =====
+[22:10:44]     q3config.cfg: 6404 bytes - kept, put back byte for byte after every run
+[22:10:44]     q3config.cfg: the box asks for r_ext_compressed_textures '1'
+[22:10:44]     fleetres.cfg: 254 bytes - kept, put back byte for byte after every run
+[22:10:57]     cleanup: q3config.cfg: put back, 6404 bytes, read back (r_ext_compressed_textures '0' -> '1', r_textureMode 'GL_LINEAR_MIPMAP_NEAREST' -> 'GL_LINEAR_MIPMAP_LINEAR'); fleetres.cfg: put back, 254 bytes, read back (r_ext_compressed_textures '0' -> None, r_textureMode 'GL_LINEAR_MIPMAP_NEAREST' -> None)
+[22:10:58]   Quake III Arena                  quake3_640x480x32_cfg5_4chip-noaa.png  921618 bytes  640x480
+[22:11:21]   Quake II                         quake2_640x480x32_cfg5_4chip-noaa.png  921618 bytes  640x480
+[22:11:21] 
+[22:11:21] captures:
+[22:11:21]   cfg 5  quake3   quake3_640x480x32_cfg5_4chip-noaa.png
+[22:11:21]   cfg 5  quake2   quake2_640x480x32_cfg5_4chip-noaa.png
+[22:11:21] 2 capture(s) of 2 attempted -> /home/voidsstr/development/retro-agent/.claude/worktrees/glide094/voodoo-cleanroom/vcr-kmd/evidence/perf_1216/glide094/ab_quake/shots_retrogl

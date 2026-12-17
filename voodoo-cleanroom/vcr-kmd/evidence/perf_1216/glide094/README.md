@@ -1,7 +1,7 @@
 # Glide 094g - the h5 Glide integration build (2026-12-16)
 
-Clean-room lane. **Nothing here has run on silicon.** Built and checked offline by the Glide
-integrator (no hardware access); the `.124` plan, every switch and the hazards are in the design
+Clean-room lane. Built and checked offline by the Glide integrator (no hardware access); **its
+first two rounds on `.124` ran 2026-12-16 21:28-22:11 (below, "On `.124`")**; the `.124` plan, every switch and the hazards are in the design
 note [`docs/research/doom3-v5/impl-glide094.md`](../../../../docs/research/doom3-v5/impl-glide094.md).
 
 ## What it is
@@ -90,6 +90,51 @@ review's `tests/python/test_h5_partialrow_texbytes.py`, and the tracks' own test
 (`test_h5_glide_osd.*`, `test_h5_aafilter.c`, `test_h5_glide_aafilter.py`,
 `test_h5_partialrow_4bit.c`, `test_h5_lfb_dstalign.py`, `test_h5_glide_asm_*.py`,
 `test_vcr_kmd_aafilter.c`, `test_v56k_aa_round*.py`) run against this integration.
+
+## On `.124` (2026-12-16, unattended, 4 chips cfg 5, no AA, ICD 0.1.93 r10 `def82204`)
+
+**Round 1 - the new switches off against the released Glide** (`r1_off/`, `r1_off.log`; cells
+`cells_094g_off.json`; `retrogl` lanes = system32's released `0fa2da0a`, `allours` lanes = the 094
+C build `d2c099dc` beside the game). Pre- and postflight clean (`preflight_r1.json`,
+`postflight_r1.json`). fps:
+
+| cell | released `0fa2da0a` | 094 C `d2c099dc` |
+|---|---|---|
+| Quake III 1024x768x32 | 121.0 / 121.9 / 122.1 | 121.1 / 121.8 / 121.7 |
+| Quake II 1024x768x16 | 173.5 / 173.3 | 173.5 / 173.3 |
+| DOOM 3 (`DOOM3_V5.exe`) 640x480x32 | 12.4 | 12.4 |
+
+Identical within noise, as it must be with `FX_GLIDE_OSD*` and `FX_GLIDE_AA_*` unset. After it the
+094 C build was installed as system32's `glide3x.dll` (read back `d2c099dc`; the released
+`0fa2da0a` saved on the box as `C:\vcr\glide3x_0fa2da0a.dll`) with `vcrctl` `38d545ab` as
+`C:\vcr\vcrctl_aaf.exe`.
+
+**asm-vs-C A/B, Quake stage** (`run_ab_094g.sh quake` -> `ab_quake/`, `ab_quake.out`; C = system32
+`d2c099dc`, asm = `glide3x_h5_094g_x86_dfc09847.dll` beside the game). Every cell played the whole
+demo (Quake II 688 frames, Quake III 1260). fps (`ab_quake/ab_report.txt`):
+
+| cell | C | asm (3DNow! on the Athlon XP) | gain |
+|---|---|---|---|
+| Quake III 640x480x32 | 145.5 / 145.8 | 146.2 / 148.5 | +1.2 % (beyond the C spread) |
+| Quake III 1024x768x32 | 121.7 | 122.4 | +0.6 % (one cell each) |
+| Quake III 1024x768x32, profiled | 120.4 | 122.1 | +1.4 % |
+| Quake II 640x480x32 | 213.1 / 212.8 | 215.9 / 216.1 | +1.4 % (beyond the C spread) |
+| Quake II 1024x768x32 | 173.5 | 174.3 | +0.5 % (one cell each) |
+
+The asm build with `FX_GLIDE_NO_CPU_EXTENSIONS=1` (plain x86 setup): Quake III 640 148.8, Quake II
+640 210.3 - so in Quake II the gain is the 3DNow! path's; Quake III's plain-x86 cell is within its
+own noise. Profile share (`icdprof`): triangle setup C 7.2 % against asm 3.5 %.
+
+**Matched frames:** Quake III identical (0 pixels). Quake II: **18 pixels differ, by at most 1 LSB**,
+all in (571,142)-(584,148), on a small distant model. `ab_check.py` stops on any differing pixel,
+so the script reported `RESULT: PROBLEMS` and ran nothing more on the box. The lead's judgement:
+the expected rounding difference of the 3DNow! single-precision setup against the C setup,
+invisible at 8x zoom - not a rendering defect. A 1-LSB tolerance in `ab_check.py` for the asm arm
+would make that explicit; not done yet.
+
+**Still to run (attended):** the overlay round (`cells_094g_osd.json`; someone watches its first
+cell), the A/B's DOOM 3 stage (`SUPERVISED=1`), the Quincunx rounds on this build at cfg 7
+(`cells_094g_aa.json`), then the landing.
 
 ## Rollback
 

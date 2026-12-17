@@ -1,0 +1,36 @@
+[21:27:56] AA round cfg 5 (4chip-noaa) on 192.168.1.124: 15 timed cell(s), shots none
+[21:27:56] safe-reboot ...
+[21:30:19]   agent back; settling 150 s
+[21:32:49]   preflight ok: {'SliAA': 0, 'SliAALive': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0, 'SliAAVendorRecipe': 1, 'PalGuard': 1, 'ClutRead': 1, 'D3DSafe': 19, 'D3DFeat': 3, 'AaFilter': None}
+[21:33:39]   [1/15] q3_warm        quake3:retrogl  1024x768x32  122.1 fps
+[21:34:20]   [2/15] q3_old_a       quake3:retrogl  1024x768x32  121.0 fps
+[21:35:01]   [3/15] q3_new_a       quake3:allours  1024x768x32  121.1 fps
+[21:35:43]   [4/15] q3_old_b       quake3:retrogl  1024x768x32  121.9 fps
+[21:36:23]   [5/15] q3_new_b       quake3:allours  1024x768x32  121.8 fps
+[21:37:04]   [6/15] q3_old_c       quake3:retrogl  1024x768x32  122.1 fps
+[21:37:45]   [7/15] q3_new_c       quake3:allours  1024x768x32  121.7 fps
+[21:38:21]   [8/15] q2_warm        quake2:retrogl  1024x768x16  169.9 fps
+[21:38:50]   [9/15] q2_old_a       quake2:retrogl  1024x768x16  173.5 fps
+[21:39:19]   [10/15] q2_new_a       quake2:allours  1024x768x16  173.5 fps
+[21:39:48]   [11/15] q2_old_b       quake2:retrogl  1024x768x16  173.3 fps
+[21:40:17]   [12/15] q2_new_b       quake2:allours  1024x768x16  173.3 fps
+[21:44:39]   [13/15] d3_warm        doom3v5:retrogl 640x480x32  12.4 fps
+[21:49:10]   [14/15] d3_old_a       doom3v5:retrogl 640x480x32  12.4 fps
+[21:53:47]   [15/15] d3_new_a       doom3v5:allours 640x480x32  12.4 fps
+[21:53:50]   diag after: {'SliAALive': 0, 'SliAA': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0}; ring 415471 bytes
+[21:53:50] round done -> voodoo-cleanroom/vcr-kmd/evidence/perf_1216/glide094/r1_off/round.json
+[21:53:50]   q3_warm        1024x768x32  122.1
+[21:53:50]   q3_old_a       1024x768x32  121.0
+[21:53:50]   q3_new_a       1024x768x32  121.1
+[21:53:50]   q3_old_b       1024x768x32  121.9
+[21:53:50]   q3_new_b       1024x768x32  121.8
+[21:53:50]   q3_old_c       1024x768x32  122.1
+[21:53:50]   q3_new_c       1024x768x32  121.7
+[21:53:50]   q2_warm        1024x768x16  169.9
+[21:53:50]   q2_old_a       1024x768x16  173.5
+[21:53:50]   q2_new_a       1024x768x16  173.5
+[21:53:50]   q2_old_b       1024x768x16  173.3
+[21:53:50]   q2_new_b       1024x768x16  173.3
+[21:53:50]   d3_warm        640x480x32  12.4
+[21:53:50]   d3_old_a       640x480x32  12.4
+[21:53:50]   d3_new_a       640x480x32  12.4

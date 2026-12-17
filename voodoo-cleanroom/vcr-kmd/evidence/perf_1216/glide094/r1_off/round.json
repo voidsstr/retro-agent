@@ -1,0 +1,220 @@
+{
+ "host": "192.168.1.124",
+ "cfg": 5,
+ "label": "4chip-noaa",
+ "started": "2026-12-16T21:27:56",
+ "cells": [
+  {
+   "name": "q3_warm",
+   "title": "quake3:retrogl",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--cvar",
+    "r_ext_compressed_textures=0"
+   ],
+   "fps": 122.1,
+   "seconds": 49.3,
+   "bench_rc": 0
+  },
+  {
+   "name": "q3_old_a",
+   "title": "quake3:retrogl",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--cvar",
+    "r_ext_compressed_textures=0"
+   ],
+   "fps": 121.0,
+   "seconds": 41.1,
+   "bench_rc": 0
+  },
+  {
+   "name": "q3_new_a",
+   "title": "quake3:allours",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--cvar",
+    "r_ext_compressed_textures=0"
+   ],
+   "fps": 121.1,
+   "seconds": 41.7,
+   "bench_rc": 0
+  },
+  {
+   "name": "q3_old_b",
+   "title": "quake3:retrogl",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--cvar",
+    "r_ext_compressed_textures=0"
+   ],
+   "fps": 121.9,
+   "seconds": 41.1,
+   "bench_rc": 0
+  },
+  {
+   "name": "q3_new_b",
+   "title": "quake3:allours",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--cvar",
+    "r_ext_compressed_textures=0"
+   ],
+   "fps": 121.8,
+   "seconds": 40.9,
+   "bench_rc": 0
+  },
+  {
+   "name": "q3_old_c",
+   "title": "quake3:retrogl",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--cvar",
+    "r_ext_compressed_textures=0"
+   ],
+   "fps": 122.1,
+   "seconds": 41.0,
+   "bench_rc": 0
+  },
+  {
+   "name": "q3_new_c",
+   "title": "quake3:allours",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--cvar",
+    "r_ext_compressed_textures=0"
+   ],
+   "fps": 121.7,
+   "seconds": 41.0,
+   "bench_rc": 0
+  },
+  {
+   "name": "q2_warm",
+   "title": "quake2:retrogl",
+   "res": "1024x768",
+   "depth": 16,
+   "extra": [],
+   "fps": 169.9,
+   "seconds": 36.1,
+   "bench_rc": 0
+  },
+  {
+   "name": "q2_old_a",
+   "title": "quake2:retrogl",
+   "res": "1024x768",
+   "depth": 16,
+   "extra": [],
+   "fps": 173.5,
+   "seconds": 28.7,
+   "bench_rc": 0
+  },
+  {
+   "name": "q2_new_a",
+   "title": "quake2:allours",
+   "res": "1024x768",
+   "depth": 16,
+   "extra": [],
+   "fps": 173.5,
+   "seconds": 29.0,
+   "bench_rc": 0
+  },
+  {
+   "name": "q2_old_b",
+   "title": "quake2:retrogl",
+   "res": "1024x768",
+   "depth": 16,
+   "extra": [],
+   "fps": 173.3,
+   "seconds": 28.8,
+   "bench_rc": 0
+  },
+  {
+   "name": "q2_new_b",
+   "title": "quake2:allours",
+   "res": "1024x768",
+   "depth": 16,
+   "extra": [],
+   "fps": 173.3,
+   "seconds": 28.8,
+   "bench_rc": 0
+  },
+  {
+   "name": "d3_warm",
+   "title": "doom3v5:retrogl",
+   "res": "640x480",
+   "depth": 32,
+   "extra": [
+    "--max-run",
+    "1800"
+   ],
+   "fps": 12.4,
+   "seconds": 261.9,
+   "bench_rc": 0
+  },
+  {
+   "name": "d3_old_a",
+   "title": "doom3v5:retrogl",
+   "res": "640x480",
+   "depth": 32,
+   "extra": [
+    "--max-run",
+    "1800"
+   ],
+   "fps": 12.4,
+   "seconds": 271.2,
+   "bench_rc": 0
+  },
+  {
+   "name": "d3_new_a",
+   "title": "doom3v5:allours",
+   "res": "640x480",
+   "depth": 32,
+   "extra": [
+    "--max-run",
+    "1800",
+    "--env",
+    "RETRO_GLIDE_MAPLOG=C:\\RETRO_AGENT\\cr\\maplog.txt"
+   ],
+   "fps": 12.4,
+   "seconds": 277.2,
+   "bench_rc": 0
+  }
+ ],
+ "shots": null,
+ "stopped": null,
+ "aaf": {},
+ "aaf_env": [],
+ "attended": false,
+ "filter_proven": false,
+ "reboot": "activation ok: activated (LICSTATUS/WMI), no activation nag\n  192.168.1.124 MACs: 00:d0:b7:40:96:a9\n  hold armed for 00:d0:b7:40:96:a9\n  rebooting 192.168.1.124: OK\n  agent gone after 10s - waiting for it to come back\n  192.168.1.124 is BACK, agent answering, 105s after going down",
+ "diag_before": {
+  "SliAA": 0,
+  "SliAALive": 0,
+  "SliAAAutoOff": 55,
+  "SliPersistAll": 0,
+  "SliAAVendorRecipe": 1,
+  "PalGuard": 1,
+  "ClutRead": 1,
+  "D3DSafe": 19,
+  "D3DFeat": 3,
+  "AaFilter": null
+ },
+ "aaf_leftovers_before": [],
+ "aaf_unreadable_before": [],
+ "glide_switches_stored_before": [],
+ "updated": "2026-12-16T21:53:50",
+ "diag_after": {
+  "SliAALive": 0,
+  "SliAA": 0,
+  "SliAAAutoOff": 55,
+  "SliPersistAll": 0
+ },
+ "finished": "2026-12-16T21:53:50"
+}

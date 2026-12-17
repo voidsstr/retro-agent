@@ -1,0 +1,13 @@
+{
+ "system32_glide3x_md5": "d2c099dcec69fad30b6aace6d3eecf5f",
+ "icd_md5": "def82204339fee3dfdb57d4a4a40c526",
+ "icd_on_box": {
+  "quake3": "def82204339fee3dfdb57d4a4a40c526",
+  "quake2": "def82204339fee3dfdb57d4a4a40c526"
+ },
+ "profiles_after": {
+  "C:\\RETRO_AGENT\\cr\\prof_q3_c.txt": "7a1063cfe3887e4374a37fa18e4f0eea",
+  "C:\\RETRO_AGENT\\cr\\prof_q3_x86.txt": "1479ef6380ea0dfba6ea5601c5be487d"
+ },
+ "problems": []
+}
