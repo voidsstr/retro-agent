@@ -258,6 +258,39 @@ def test_no_gated_value_is_the_declared_default():
 # ---- (e) the native test's pin ------------------------------------------------------------
 
 def test_the_pin_is_the_forks_fxcaps_byte_for_byte():
-    d = _icd() / GL_DIR
-    assert PIN.read_bytes() == (d / "fxcaps.h").read_bytes(), \
-        "tests/native/fxcaps_pin.h differs from the fork's fxcaps.h - copy it again"
+    """The pin is the clone's fxcaps.h - or, while the fork branch it was copied from is
+    pending (fork_source_support.PENDING_ICD_PIN_REF), that branch's, with the clone's
+    checkout BEHIND the branch (an ancestor of it: the same line, not another one)."""
+    root = _icd()
+    pin = PIN.read_bytes()
+    if pin == (root / GL_DIR / "fxcaps.h").read_bytes():
+        return
+    ref = fss.PENDING_ICD_PIN_REF
+    assert ref, "tests/native/fxcaps_pin.h differs from the fork's fxcaps.h - copy it again"
+    if not fss.has_ref(root, ref):
+        pytest.skip(f"the pin is not this clone's fxcaps.h, and {ref}, the pending branch it "
+                    f"was copied from, is not in {root} - the pin was NOT checked")
+    assert fss.show(root, ref, GL_DIR + "/fxcaps.h") == pin.decode("latin-1"), \
+        f"tests/native/fxcaps_pin.h is neither the clone's fxcaps.h nor {ref}'s - copy it again"
+    assert fss.is_ancestor(root, "HEAD", ref), \
+        f"the clone's checkout is not behind {ref}: the pin came from another line"
+
+
+def test_the_pending_pin_branch_is_not_an_excuse_once_it_is_checked_out():
+    """PENDING_ICD_PIN_REF names a branch the main tree's clone is BEHIND. Once a clone's
+    checkout is at or past it (the 0.1.95 release moved the clone), the excuse is stale:
+    a later pin from another branch would pass against the old one's fxcaps.h. Clear it
+    in the release that moves the clone."""
+    ref = fss.PENDING_ICD_PIN_REF
+    if not ref:
+        return
+    root = _icd()
+    if not fss.has_ref(root, ref):
+        pytest.skip(f"{ref} is not in {root} - NOT checked")
+    main = fss.MAIN_CR / "build" / "retro3dfx-gl"
+    if root.resolve() != main.resolve():
+        pytest.skip("this checkout reads its own retro3dfx-gl clone, not the main tree's - "
+                    "whether the main tree's clone is past the pending pin branch was NOT checked")
+    assert not fss.is_ancestor(root, ref, "HEAD"), (
+        f"the main tree's clone is at or past {ref}: clear "
+        f"fork_source_support.PENDING_ICD_PIN_REF")

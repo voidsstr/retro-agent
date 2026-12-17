@@ -30,7 +30,9 @@ MAIN_CR = Path("/home/voidsstr/development/retro-agent/voodoo-cleanroom")
 # lines here (a stale line is harmless).
 PENDING_MARKERS = {
     # (ICD 0.1.94's RETROGL_CUBEMAP=face and RETROGL_TNL_REUSE=doom3/1 lines went with
-    # the 0.1.94 landing: fork master 867a435 declares them in the checkout.)
+    # the 0.1.94 landing: fork master 867a435 declares them in the checkout. ICD 0.1.95's
+    # RETROGL_VBO=1/0, gated by panel 2.4.4, were never pending here: the 0.1.95 release
+    # moved fork master and the main tree's clone to d966fc8 first, 2026-12-17.)
     "RETRO3DFX_CAP:FX_GLIDE_OSD=fps": "origin/retro3dfx-osd",               # gcaps.h, gosd.c
     "RETRO3DFX_CAP:FX_GLIDE_OSD=full": "origin/retro3dfx-osd",
     "RETRO3DFX_CAP:FX_GLIDE_OSD_KEY=*": "origin/retro3dfx-osd",
@@ -48,6 +50,17 @@ PENDING_MARKERS = {
     "RETRO3DFX_CAP:FX_GLIDE_AA_LOD_BIAS=-2.0": "origin/retro3dfx-quincunx",
     "RETRO3DFX_CAP:FX_GLIDE_AA8_ROOKS=1": "origin/retro3dfx-quincunx",
 }
+
+# The fork branch whose fxcaps.h tests/native/fxcaps_pin.h was copied from, while that
+# branch is not yet the fork's master; None when the pin is the fork master's. ICD 0.1.95's
+# tests landed (1900bd25) with the pin copied from retro3dfx-095-vboguard while the main
+# tree's clone was still on 0.1.94, and test_the_pin_is_the_forks_fxcaps_byte_for_byte
+# failed in every checkout reading that clone (found 2026-12-17: the landing's suite ran in
+# a worktree whose own clone was the branch). Name the branch here when a pin lands before
+# its release: a clone behind it is then checked at THAT branch, as the panel's gates on
+# pending values are (PENDING_MARKERS). Clear it in the release that moves the main tree's
+# clone (test_the_pending_pin_branch_is_not_an_excuse_once_it_is_checked_out).
+PENDING_ICD_PIN_REF = None
 
 
 def pending_branch(markers):
@@ -77,6 +90,12 @@ def has_ref(root, ref):
     if root is None:
         return False
     rc, _ = _git(root, "rev-parse", "--verify", "--quiet", ref + "^{commit}")
+    return rc == 0
+
+
+def is_ancestor(root, older, newer):
+    """1 = commit `older` is an ancestor of (or is) `newer` in the clone at root."""
+    rc, _ = _git(root, "merge-base", "--is-ancestor", older, newer)
     return rc == 0
 
 

@@ -172,7 +172,24 @@ The DLL on the box: `../icd095/opengl32_retail_v0.1.95.dll`, md5 `67f20412c8ed33
   Where 0.1.94 read on past the buffer, the guard gives one constant colour. So `doom3` stays the
   default: withholding the buffers is what gives DOOM 3 its right colours.
 - No arm logged a GL error (section 7: the `0x501`).
-- Timedemo cells: `round_095/` (pending).
+- **Timedemo cells** (`round_095/`, `round_095.log`, 03:28-03:56; 0.1.94 in the same boot:
+  `round_095_ref094/`, `round_095_ref094.log`, 03:56-04:03; cfg 5; DOOM 3 demo1 with bump mapping,
+  `image_useNormalCompression 1`, `RETROGL_DOT3PAL=fast`, `RETROGL_TNL_REUSE=0`; Quake III `demo
+  four`):
+
+  | cell | 0.1.95 | 0.1.94 |
+  |---|---|---|
+  | DOOM 3 640x480x32 | 12.1 (warm) / 12.1 / 12.2 | 11.7 (warm) |
+  | DOOM 3 640x480x32, `RETROGL_VBO=1` | 11.7 | - |
+  | DOOM 3 1024x768x32 | 9.6 | 9.5 on 12-16 (`../../perf_1216/icd094/`) |
+  | Quake III 1024x768x32 | 121.5 (warm) / 121.9 / 122.0 | 121.3 (warm) / 121.9 / 121.9 |
+
+  Withholding the buffers is the right picture and the faster one: 12.1 against 11.7 warm cell for
+  warm cell, 12.1 and 12.2 measured, while offering them (`=1`) reads 0.1.94's 11.7 - so the gain is
+  DOOM 3 keeping its vertices in its own memory, not the guard. The same boot had one 0.1.94 DOOM 3
+  cell; on 12-16 0.1.94 read 11.6 in all four of its 640x480 bump cells. Quake III, which draws from
+  client memory, is unchanged. The system ICD read back 0.1.94 (`679f8c11`) after both rounds
+  (`run_095.out`).
 
 ## 7. Open
 
@@ -207,8 +224,9 @@ The DLL on the box: `../icd095/opengl32_retail_v0.1.95.dll`, md5 `67f20412c8ed33
 - The vertex-buffers on/off timing A/B on 0.1.94 (`run_d3vbo_ab.sh`, `cells_vbo_ab.json`) **did not
   run**: the box queue started it from another worktree, and the script changed to *that* repository's
   top, where there is no 0.1.94 DLL (`run_vbo_ab.out`; the script now changes to its own repository).
-  `run_095.sh`'s timedemo cells measure the same question on the release ICD: `bump_640`/`bump_640_b`
-  (vertex buffers withheld, the default) against `bump_640_vbo1` (offered).
+  `run_095.sh`'s timedemo cells measured the same question on the release ICD instead: 12.1 and
+  12.2 fps withheld (`bump_640`/`bump_640_b`, the default) against 11.7 offered (`bump_640_vbo1`) -
+  section 6.
 
 ## Files
 
@@ -218,4 +236,7 @@ The DLL on the box: `../icd095/opengl32_retail_v0.1.95.dll`, md5 `67f20412c8ed33
 - `shots/`: every screenshot, each arm's `qconsole.log`, `retrogl.log` (C:\retrogl.log, which holds
   earlier processes too) and cfg; the Dr. Watson logs and user dumps of the two crashes;
 - `cmp_commoutside_vbo_on_off.png`; `compare_novbo.txt`, `sbs_novbo_skip_vs_face.png`, `sbs_novbo_hell1_b.png`;
-- `run_d3vbo_ab.sh`, `cells_vbo_ab.json` (the timing A/B).
+- `run_d3vbo_ab.sh`, `cells_vbo_ab.json` (the timing A/B that did not run);
+- `run_095.sh`, `run_095.out`, `cells_095.json`, `cells_095_ref094.json`, `round_095/`,
+  `round_095_ref094/` and their logs (0.1.95's captures and timedemo cells);
+- `run_delta1.sh`, `d1check.py`, `memwatch.py`, `evlog.py`, `spots_delta1.json` (the `delta1` retest).

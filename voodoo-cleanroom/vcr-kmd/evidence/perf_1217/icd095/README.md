@@ -33,7 +33,23 @@ vertex-buffers-off captures used; results in `../d3sky/README.md` section 6):
   blends stay wrong, so `doom3` stays the default. In the `skip` arm DOOM 3 ended by itself right after
   `delta1` loaded: no fault, no Dr. Watson entry, a normal teardown in our log; `../d3sky/run_delta1.sh`
   (queued) runs it again with memory logging.
-- **The timedemo cells** (`../d3sky/cells_095.json`) and 0.1.94 in the same boot
-  (`../d3sky/cells_095_ref094.json`): running, then 0.1.94 is put back as the system ICD.
+- **The timedemo cells** (`../d3sky/round_095/`, `cells_095.json`, 03:28-03:56) and 0.1.94 in the same
+  boot (`../d3sky/round_095_ref094/`, `cells_095_ref094.json`, 03:56-04:03). DOOM 3 demo1 with bump
+  mapping (`image_useNormalCompression 1`, `RETROGL_DOT3PAL=fast`, `RETROGL_TNL_REUSE=0`), Quake III
+  `demo four`:
 
-0.1.95 is not the release until the timing is read.
+  | cell | 0.1.95 | 0.1.94 |
+  |---|---|---|
+  | DOOM 3 640x480x32 | 12.1 (warm) / 12.1 / 12.2 | 11.7 (warm) |
+  | DOOM 3 640x480x32, `RETROGL_VBO=1` | 11.7 | - |
+  | DOOM 3 1024x768x32 | 9.6 | 9.5 on 12-16 (`../../perf_1216/icd094/`) |
+  | Quake III 1024x768x32 | 121.5 (warm) / 121.9 / 122.0 | 121.3 (warm) / 121.9 / 121.9 |
+
+  The default is faster in DOOM 3 (12.1 against 11.7, warm cell for warm cell), and offering the
+  buffers again gives back 0.1.94's 11.7: the gain is DOOM 3 keeping its vertices in its own memory.
+  Quake III is unchanged. The box's system ICD read back 0.1.94 (`679f8c11`) after both rounds
+  (`../d3sky/run_095.out`).
+
+**Released 2026-12-17:** fork master fast-forwarded `867a435` -> `d966fc8`, and the main tree's clone
+moved to it. 0.1.95 becomes `.124`'s system ICD once the box's queue (the Quincunx batch, then
+`../d3sky/run_delta1.sh`) has ended.

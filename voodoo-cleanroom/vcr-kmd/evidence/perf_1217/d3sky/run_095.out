@@ -24,3 +24,17 @@ skip95vbo_mc_underground_a.png (1024, 768)
 closed cleanly
 box ICD restored
 captures done 03:28:59
+[03:33:45]   [1/8] d3_095_warm    doom3:retrogl   640x480x32  12.1 fps
+[03:38:29]   [2/8] d3_095_bump_640 doom3:retrogl   640x480x32  12.1 fps
+[03:43:26]   [3/8] d3_095_bump_640_b doom3:retrogl   640x480x32  12.2 fps
+[03:48:58]   [4/8] d3_095_bump_1024 doom3:retrogl   1024x768x32  9.6 fps
+[03:53:46]   [5/8] d3_095_bump_640_vbo1 doom3:retrogl   640x480x32  11.7 fps
+[03:54:52]   [6/8] q3_095_warm    quake3:retrogl  1024x768x32  121.5 fps
+[03:55:33]   [7/8] q3_095_1024    quake3:retrogl  1024x768x32  121.9 fps
+[03:56:13]   [8/8] q3_095_1024_b  quake3:retrogl  1024x768x32  122.0 fps
+[04:01:03]   [1/4] d3_094_warm    doom3:retrogl   640x480x32  11.7 fps
+[04:01:54]   [2/4] q3_094_warm    quake3:retrogl  1024x768x32  121.3 fps
+[04:02:34]   [3/4] q3_094_1024    quake3:retrogl  1024x768x32  121.9 fps
+[04:03:14]   [4/4] q3_094_1024_b  quake3:retrogl  1024x768x32  121.9 fps
+system ICD = 0.1.94 (679f8c11)
+run_095 done 04:03:16

@@ -12,10 +12,11 @@ injected into `GL_RENDERER` so logs and benchmarks self-document. The stamp is
 specpicks DB (`retro_benchmark_runs`) carries a `driver_stack` JSON naming the
 exact composition of all three layers, and `driver_version` = the ICD version.
 
-## 0.1.95 — the vertex-buffer guard: no draw reads past the end of a buffer object, and `RETROGL_VBO` (default `doom3`: DOOM 3 is not offered vertex buffers) - DOOM 3 died in 0.1.94 at two outdoor viewpoints (2026-12-17; on `.124`: running)
+## 0.1.95 — the release: the vertex-buffer guard (no draw reads past the end of a buffer object) and `RETROGL_VBO` (default `doom3`: DOOM 3 is not offered vertex buffers) - DOOM 3 died in 0.1.94 at two outdoor viewpoints (2026-12-17; on `.124` the same day: no crash, DOOM 3 12.1-12.2 fps against 11.7, Quake III unchanged)
 
 Fork branch `retro3dfx-095-vboguard` on fork master `867a435` (0.1.94): `eac2117` (the guard and the
-switch) and `d966fc8` (the review's fixes). Built **`67f20412`** (2,874,528 bytes, stamped 0.1.95,
+switch) and `d966fc8` (the review's fixes). **Released 2026-12-17:** fork master fast-forwarded to
+`d966fc8`, and the main tree's clone moved to it. Built **`67f20412`** (2,874,528 bytes, stamped 0.1.95,
 `vcr-kmd/evidence/perf_1217/icd095/`). The whole story, with the crash dumps, the screenshots and the
 viewpoints: `vcr-kmd/evidence/perf_1217/d3sky/README.md`.
 
@@ -78,7 +79,23 @@ that README):
   the current colour; none were dropped. The blend borders on the vertex-coloured terrain still come
   out wrong (3.3 % of the `commoutside_a` frame against the default), which is why `doom3` stays the
   default.
-- *Timedemo cells* against 0.1.94 in the same boot: pending.
+- *Timedemo cells* against 0.1.94 in the same boot (`round_095/`, `round_095_ref094/`, 03:28 to
+  04:03; DOOM 3 demo1 with bump mapping, `image_useNormalCompression 1`, `RETROGL_DOT3PAL=fast`,
+  `RETROGL_TNL_REUSE=0`; Quake III `four` at 1024x768x32):
+
+  | cell | 0.1.95 | 0.1.94 |
+  |---|---|---|
+  | DOOM 3 640x480x32 | 12.1 / 12.1 / 12.2 (the first is the round's warm cell) | 11.7 (warm cell) |
+  | DOOM 3 640x480x32, `RETROGL_VBO=1` | 11.7 | - |
+  | DOOM 3 1024x768x32 | 9.6 | (9.5 on 12-16, `perf_1216/icd094`) |
+  | Quake III 1024x768x32 | 121.5 (warm) / 121.9 / 122.0 | 121.3 (warm) / 121.9 / 121.9 |
+
+  The default is faster in DOOM 3 at 640x480: 12.1 against 11.7 warm cell for warm cell (3.4 %), 12.1
+  and 12.2 measured. Offering vertex buffers again (`=1`) gives back 0.1.94's 11.7, so the gain is DOOM 3
+  keeping its vertices in its own memory, not the guard. The same boot had one 0.1.94 DOOM 3 cell; on
+  12-16 0.1.94 read 11.6 in all four of its 640x480 bump cells and 9.4/9.5 at 1024x768
+  (`perf_1216/icd094`). Quake III draws from client memory and is unchanged. The box's system ICD read
+  back 0.1.94 (`679f8c11`) after both rounds; 0.1.95 becomes the system ICD after the box's queue.
 
 ## 0.1.94 — the release: the 0.1.93 audit's fixes in every DOOM 3 run, `RETROGL_DOT3PAL` (default `fast`), `RETROGL_CUBEMAP=face` and `RETROGL_TNL_REUSE` opt-in - four tracks integrated (2026-12-16; on `.124` the same day: at parity with r10)
 
