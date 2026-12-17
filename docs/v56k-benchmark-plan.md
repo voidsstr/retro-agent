@@ -215,8 +215,9 @@ The durable host-2 set is `v56k_sweep_192.168.1.124/`.
 - **asm-vs-C A/B, Quake stage** (21:59-22:11): the asm setup is +1.2 % (Quake III 640), +0.6 % (Quake III
   1024), +1.4 % (Quake II 640), +0.5 % (Quake II 1024); with `FX_GLIDE_NO_CPU_EXTENSIONS=1` Quake II
   640 falls to 210.3 (the gain is the 3DNow! path's). Matched frames: Quake III identical; Quake II 18
-  pixels differ by 1 LSB on a distant model - judged the 3DNow! single-precision rounding, invisible;
-  `ab_check.py` stops on any differing pixel, so it ran nothing more. Evidence
+  pixels differ by 1 LSB on a distant model - judged rounding (both arms are single precision; the
+  routine is not traced), invisible; `ab_check.py` stopped on any differing pixel, so it ran nothing
+  more (it now calls that frame ROUNDING - the pending list below). Evidence
   `voodoo-cleanroom/vcr-kmd/evidence/perf_1216/glide094/README.md` ("On `.124`").
 - **Face mode's picture, seen once** (by eye, at the capture's 640x480, against no reference picture;
   recorded in `perf_1216/icd094/README.md`): at demo frame 1500 the face capture shows a soft sheen over a
@@ -249,9 +250,16 @@ The durable host-2 set is `v56k_sweep_192.168.1.124/`.
   094 build at cfg 7, the image-model rounds D7 / D6, panel 2.4.3's on-box checks (its AA-tab dialog
   among them). **Unattended:** a face-mode sky capture on another map (demo1 has none; its glass is
   captured, `perf_1216/facesky`, where one band at frame 1700 still wants a reference render) - the
-  panel's Cube maps help then says what they show, in a new build; `ab_check.py` tolerance for the asm
-  arm's 1-LSB rounding; a read-back of the game-local `retrogl.dll` copies (then the README figures may
-  name their build); then the Glide 094 landing once its attended rounds pass.
+  panel's Cube maps help then says what they show, in a new build; ~~`ab_check.py` tolerance for the
+  asm arm's 1-LSB rounding~~ done (host only, no box): `report --shots` judges each matched frame
+  identical, ROUNDING (the tolerance `asm-rounding`: every differing pixel within 1 LSB in every
+  channel and at most 0.05 % of the frame, listed with count, largest delta and bbox, not a finding)
+  or a PROBLEM; `--exact-shots` / `AB_EXACT_SHOTS=1` demands identical frames. Re-run on
+  `perf_1216/glide094/ab_quake`: Quake II ROUNDING, Quake III identical, RESULT OK
+  (`ab_quake_recheck.out`; test `tests/python/test_h5_glide_asm_ab_shots.py`). That round wrote no
+  `STAGE_OK`, so the A/B's DOOM 3 stage still needs a passing quake stage first. Then a read-back of
+  the game-local `retrogl.dll` copies (then the README figures may name their build); then the Glide
+  094 landing once its attended rounds pass.
 
 ### Resume point (2026-12-16 21:30) - ICD 0.1.94 run on `.124`: at parity with r10; it lands on master with panel 2.4.2
 

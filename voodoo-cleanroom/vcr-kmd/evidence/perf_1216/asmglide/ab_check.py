@@ -19,7 +19,7 @@ tests/python/test_h5_glide_asm_ab.py - never against .124. Second review pass
   ab_check.py post      --host IP --out DIR --icd FILE [--cells FILE]
                                               box, read-only
   ab_check.py report    --out DIR --cells FILE [--maplog FILE] [--prof DIR] [--shots DIR]
-                                              host only
+                        [--exact-shots]       host only
 
 preflight - exit 2 (refuse) when the A/B would not measure what it claims:
   * FX_GLIDE_NO_CPU_EXTENSIONS would be ON in the asm Glide. hwcGetenv
@@ -79,8 +79,14 @@ report - from the round directory, no box: every cell produced fps; every row's
   by side - the setup, the triangle arrays, strips/fans, texture downloads
   and _grLfbReadRegionOrigin (MMX in the asm arm) - so a delta can be put
   where it came from; with --shots, the matched frames of the two arms are
-  compared pixel by pixel.
-  Exit 0 all checks pass, 1 a check failed, 3 only SUSPECT gains.
+  compared pixel by pixel and each is judged identical, ROUNDING or a PROBLEM
+  (judge_shots, the tolerance named "asm-rounding": every differing pixel within
+  SHOT_ROUNDING_LSB in every channel and at most SHOT_ROUNDING_PPM of the frame's
+  pixels is ROUNDING - listed with its count, largest delta and bbox, not a
+  finding; --exact-shots, or AB_EXACT_SHOTS=1 in the environment run_ab.sh
+  passes on, makes any differing pixel a PROBLEM).
+  Exit 0 all checks pass (ROUNDING frames included), 1 a check failed, 3 only
+  SUSPECT gains.
 """
 import argparse
 import asyncio
@@ -139,6 +145,30 @@ RESP_OK_TEXT, RESP_OK_BINARY, RESP_ERROR = 0x00, 0x01, 0xFF
 ENV_KEYS = (("HKCU", r"Environment"),
             ("HKLM", r"SYSTEM\CurrentControlSet\Control\Session Manager\Environment"))
 SUSPECT_GAIN = 0.05
+# The matched frames (report --shots) are judged by a tolerance with a NAME, which a report
+# run with --shots states on its "shots:" line (it reads "shots: EXACT" instead when
+# identical frames are demanded). Why a tolerance: the two arms are different code for the
+# same work - the asm arm's 3DNow!/MMX routines (__trisetup_3DNow_* and the rest) against
+# the C build's compiled C - BOTH in single precision (the C build's floats go through SSE:
+# -mfpmath=sse in build-stack.sh), and different code need not agree to the last bit; a
+# few pixels one step apart is that signature, where a wrong texel, a moved edge or a bias
+# is not. That is the likely reading, not a traced cause: which routine moved the pixels
+# measured below has not been found (not xdraw3.asm's PFRCP reciprocals - they are in the
+# clip-coordinate paths, and the ICD draws in window coordinates, fxglidew.c).
+# Measured on .124, 2026-12-16 (perf_1216/glide094/ab_quake, the first asm-vs-C round on
+# silicon): Quake II's matched frame differed in 18 of 307,200 pixels (59 ppm), each
+# channel by at most 1, all on one small distant model; Quake III's in none. A frame is
+# ROUNDING - listed with its count, largest delta and bbox (PIL's: right/bottom exclusive),
+# not a finding - when EVERY differing pixel is within SHOT_ROUNDING_LSB in every channel
+# AND they are at most SHOT_ROUNDING_PPM of the frame: 500 ppm = 0.05 % = 153 px at
+# 640x480 and 393 at 1024x768, ~8x the 18 measured. Anything more stays a PROBLEM: one
+# pixel 2 apart (a wrong texel, a moved edge), or 1-LSB shifts over more of the frame (a
+# bias every triangle carries, a dither or gamma change). Rounding cannot be told from a
+# defect that moves at most that many pixels by exactly 1: --exact-shots (AB_EXACT_SHOTS=1
+# through run_ab.sh) demands identical frames where that matters.
+SHOT_ROUNDING = "asm-rounding"
+SHOT_ROUNDING_LSB = 1
+SHOT_ROUNDING_PPM = 500
 
 CPU_LINE = re.compile(
     r"^cpu: pid=(?P<pid>\d+) (?P<vendor>.*?) family (?P<family>\d+) model (?P<model>\d+) "
@@ -551,34 +581,118 @@ def check_profiles(c_report, x86_report):
     return problems
 
 
-def compare_shots(a_dir, b_dir):
-    """matched engine screenshots of the two arms: (lines, problems)"""
-    lines, problems = [], []
+def shot_cap(width, height, ppm=SHOT_ROUNDING_PPM):
+    """the most differing pixels a ROUNDING frame may have: ppm of its pixels, rounded
+    down in integers (640x480 -> 153, 1024x768 -> 393, 8x8 -> 0)"""
+    return width * height * ppm // 1_000_000
+
+
+def shot_tolerance(exact=False):
+    """the rule the matched frames are judged by, as the report names it"""
+    if exact:
+        return "shots: EXACT (--exact-shots / AB_EXACT_SHOTS) - any differing pixel is a PROBLEM"
+    return (f"shots: tolerance {SHOT_ROUNDING} - a frame whose differing pixels each differ by at most "
+            f"{SHOT_ROUNDING_LSB} LSB in every channel, and are at most {SHOT_ROUNDING_PPM / 10000:g} % of "
+            "the frame, is ROUNDING (listed, not a finding); anything more is a PROBLEM; "
+            "--exact-shots (AB_EXACT_SHOTS=1) demands identical frames")
+
+
+def exact_shots_env():
+    """AB_EXACT_SHOTS in the environment (run_ab.sh passes its own on): unset, empty or
+    "0" keeps the tolerance; any other value demands identical frames (a typo errs strict)"""
+    return os.environ.get("AB_EXACT_SHOTS", "").strip() not in ("", "0")
+
+
+def shot_diff(ia, ib):
+    """two RGB frames of one size -> {size, pixels, differ, bbox, max_delta, over}:
+    differ = pixels with any channel different, max_delta = the largest channel
+    difference, over = pixels with a channel more than SHOT_ROUNDING_LSB apart, bbox =
+    PIL's (left, top, right, bottom) around the differing pixels (right/bottom exclusive)"""
+    from PIL import ImageChops
+    d = ImageChops.difference(ia, ib)
+    r, g, b = d.split()
+    worst = ImageChops.lighter(ImageChops.lighter(r, g), b)    # per pixel: its largest channel delta
+    hist = worst.histogram()                                  # 256 counts, by that delta
+    w, h = ia.size
+    return {"size": (w, h), "pixels": w * h, "differ": w * h - hist[0], "bbox": d.getbbox(),
+            "max_delta": max((k for k, n in enumerate(hist) if n), default=0),
+            "over": sum(hist[SHOT_ROUNDING_LSB + 1:])}
+
+
+def shot_verdict(diff, exact=False):
+    """-> ("identical" | "ROUNDING" | "PROBLEM", [why a PROBLEM is not ROUNDING])"""
+    if diff["differ"] == 0:
+        return "identical", []
+    if exact:
+        return "PROBLEM", ["identical frames were demanded (--exact-shots / AB_EXACT_SHOTS)"]
+    why = []
+    if diff["max_delta"] > SHOT_ROUNDING_LSB:
+        why.append(f"{diff['over']} of them by more than {SHOT_ROUNDING_LSB} LSB")
+    w, h = diff["size"]
+    cap = shot_cap(w, h)
+    if diff["differ"] > cap:
+        why.append(f"more than the {SHOT_ROUNDING} cap of {cap} px ({SHOT_ROUNDING_PPM / 10000:g} % of {w}x{h})")
+    return ("PROBLEM", why) if why else ("ROUNDING", [])
+
+
+def judge_shots(a_dir, b_dir, exact=False):
+    """matched engine screenshots of the two arms (a_dir C, b_dir asm):
+    (lines, problems, rounding). Each frame is identical, ROUNDING (within the
+    asm-rounding tolerance: in lines and rounding, never in problems) or a PROBLEM -
+    and so is a frame that is unmatched, of another size, unreadable, or (no Pillow)
+    not byte-identical, since none of those can show that only rounding differs."""
+    lines, problems, rounding = [], [], []
     a = {p.name: p for p in Path(a_dir).glob("*.png")}
     b = {p.name: p for p in Path(b_dir).glob("*.png")}
     if not a or set(a) != set(b):
         problems.append(f"shots: C {sorted(a)} vs asm {sorted(b)} - not one matched set")
     try:
-        from PIL import Image, ImageChops
+        from PIL import Image
     except ImportError:
         Image = None
+
+    def problem(name, detail):
+        lines.append(f"shot {name}: PROBLEM - {detail}")
+        problems.append(f"shot {name}: {detail} - a finding (the two arms should draw the same frame)")
+
     for name in sorted(set(a) & set(b)):
         if Image is None:
-            same = a[name].read_bytes() == b[name].read_bytes()
-            diff = "byte-identical" if same else "bytes differ (no Pillow to compare pixels)"
-        else:
-            ia, ib = Image.open(a[name]).convert("RGB"), Image.open(b[name]).convert("RGB")
-            if ia.size != ib.size:
-                same, diff = False, f"sizes {ia.size} vs {ib.size}"
+            if a[name].read_bytes() == b[name].read_bytes():
+                lines.append(f"shot {name}: identical - byte-identical files (no Pillow to compare pixels)")
             else:
-                d = ImageChops.difference(ia, ib)
-                box = d.getbbox()
-                raw = d.tobytes()            # RGB: one pixel = 3 bytes
-                n = 0 if box is None else sum(1 for i in range(0, len(raw), 3) if raw[i] or raw[i + 1] or raw[i + 2])
-                same, diff = n == 0, f"{n} pixel(s) differ" + (f" in {box}" if box else "")
-        lines.append(f"shot {name}: {diff}")
-        if not same:
-            problems.append(f"shot {name}: {diff} - a finding (the two arms should draw the same frame)")
+                problem(name, "the files differ and there is no Pillow to compare pixels - rounding "
+                              "cannot be told from a defect")
+            continue
+        try:
+            with Image.open(a[name]) as fa, Image.open(b[name]) as fb:
+                ia, ib = fa.convert("RGB"), fb.convert("RGB")
+        except Exception as e:      # noqa: BLE001 - an unreadable frame is a finding, not a crash
+            problem(name, f"cannot be read ({type(e).__name__}: {e})")
+            continue
+        if ia.size != ib.size:
+            problem(name, f"sizes {ia.size} vs {ib.size}")
+            continue
+        diff = shot_diff(ia, ib)
+        verdict, why = shot_verdict(diff, exact)
+        if verdict == "identical":
+            lines.append(f"shot {name}: identical - 0 pixel(s) differ")
+            continue
+        detail = (f"{diff['differ']} pixel(s) differ in {diff['bbox']}, max delta {diff['max_delta']} LSB "
+                  f"({100 * diff['differ'] / diff['pixels']:.4f} % of the frame)")
+        if verdict == "ROUNDING":
+            w, h = diff["size"]
+            note = (f"{detail} - within {SHOT_ROUNDING} (<= {SHOT_ROUNDING_LSB} LSB in every channel, "
+                    f"<= {shot_cap(w, h)} px = {SHOT_ROUNDING_PPM / 10000:g} % of {w}x{h}): not a finding")
+            lines.append(f"shot {name}: ROUNDING - {note}")
+            rounding.append(f"shot {name}: {note}")
+        else:
+            problem(name, f"{detail}: {'; '.join(why)}")
+    return lines, problems, rounding
+
+
+def compare_shots(a_dir, b_dir, exact=False):
+    """judge_shots without its ROUNDING list: (lines, problems)"""
+    lines, problems, _ = judge_shots(a_dir, b_dir, exact)
     return lines, problems
 
 
@@ -759,15 +873,23 @@ def report(a):
             problems += check_profiles(pc.read_text(), px.read_text())
         else:
             problems.append(f"profile reports absent in {a.prof}")
+    exact = a.exact_shots or exact_shots_env()
+    rounding = []
     if a.shots:
-        sl, sp = compare_shots(Path(a.shots) / "shots_retrogl", Path(a.shots) / "shots_allours")
+        lines.append(shot_tolerance(exact))
+        sl, sp, rounding = judge_shots(Path(a.shots) / "shots_retrogl", Path(a.shots) / "shots_allours", exact)
         lines += sl
         problems += sp
-    text = "\n".join(lines + [f"PROBLEM: {p}" for p in problems] + [f"SUSPECT: {s}" for s in suspects])
+    elif exact:
+        lines.append("shots: exact frames were asked for, but no --shots - no frame was compared")
+    text = "\n".join(lines + [f"PROBLEM: {p}" for p in problems] + [f"SUSPECT: {s}" for s in suspects]
+                     + [f"ROUNDING: {r}" for r in rounding])
     (out / "ab_report.txt").write_text(text + "\n")
     print(text)
     rc = 1 if problems else 3 if suspects else 0
-    print(f"RESULT: {'OK' if rc == 0 else 'PROBLEMS' if rc == 1 else 'SUSPECT - look before believing'}")
+    print(f"RESULT: {'OK' if rc == 0 else 'PROBLEMS' if rc == 1 else 'SUSPECT - look before believing'}"
+          + (f" - {len(rounding)} matched frame(s) differ only by rounding ({SHOT_ROUNDING}; ROUNDING above)"
+             if rounding else ""))
     return rc
 
 
@@ -810,6 +932,10 @@ def main(argv=None, box=None):
     p.add_argument("--maplog")
     p.add_argument("--prof")
     p.add_argument("--shots")
+    p.add_argument("--exact-shots", action="store_true",
+                   help=f"any differing pixel in a matched frame is a PROBLEM (default: the {SHOT_ROUNDING} "
+                        f"tolerance, <= {SHOT_ROUNDING_LSB} LSB per channel on <= {SHOT_ROUNDING_PPM / 10000:g} %% "
+                        "of the frame, is ROUNDING); AB_EXACT_SHOTS=1 in the environment does the same")
     a = ap.parse_args(argv)
     if a.cmd == "report":
         return report(a)

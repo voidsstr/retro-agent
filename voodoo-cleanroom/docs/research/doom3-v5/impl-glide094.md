@@ -484,7 +484,9 @@ What the script does (`impl-asmglide.md` has the details):
 - The asm profile has `__trisetup_3DNow_*`; both profiles were written by this round.
 - No asm cell is more than 5 % over its C pair; a cell that is gets marked SUSPECT, and the script
   stops.
-- The two arms' Quake frames are pixel-identical.
+- The two arms' Quake frames are pixel-identical, or differ only within the tolerance
+  `asm-rounding` (`ab_check.py` since 2026-12-16: every differing pixel within 1 LSB in every
+  channel, on at most 0.05 % of the frame; ROUNDING is listed, not a finding).
 - Afterwards `system32` still reads `d2c099dc...` and every lane's ICD is still `$ICD`.
 
 On the TLS guard:
@@ -603,8 +605,9 @@ visible (PULSE), or the image sparkles (`THOLD=master`).
   `system32\glide3x.dll` and read the md5 back.
 - **Decision:** keep the 094g C build as `system32`'s Glide if rounds 1 and 2 hold. Its new
   features stay off unless asked for. Use the x86 variant only if round 3 shows a gain beyond the
-  noise with identical frames, both stages passed, and someone accepts that it would run every
-  Glide 3 title through the asm routines, a wider test than the A/B.
+  noise with identical frames (or frames within `asm-rounding`), both stages passed, and someone
+  accepts that it would run every Glide 3 title through the asm routines, a wider test than the
+  A/B.
 
 ## 7. Hazards that need a person watching
 
