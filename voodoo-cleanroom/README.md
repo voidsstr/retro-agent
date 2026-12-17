@@ -253,7 +253,7 @@ Elsewhere in the repo:
 
 | Path | What it is |
 |---|---|
-| `../scripts/3dfx/` | **fxD3D** — our clean-room display driver + DirectDraw/Direct3D HAL + kernel Glide backend (`fxd3ddd.dll`), plus `gfxbench/` and `glide-sdk/` (headers and the retail import library `libglide3x_retail.dll.a`). `3dfxctl/` is the **3dfx Control Panel**: since 2026-09-28 it detects this stack (vcr-kmd answering `VCR_ESC_INFO`) and writes only what our Glide, ICD and kernel read, with no reboot - vsync, frame queue, refresh, dithering, filter, gamma, SLI/AA (experimental AA behind a confirmation that arms `Diag\SliAA`), texture compression (2.2.0: `RETROGL_TEXCOMPRESS`, default the game decides - Quake III, its desktop ioquake3 included, does not ask; read by ICD 0.1.89+, and the panel says which installed ICD - the system one or a game's own `retrogl.dll` - does not read it), the 2D switches, the desktop refresh - and keeps the vintage driver's rows for that lane (`3dfxctl/DEPLOY.md` has every setting with the source line that reads it). One thing there is **not** this stack: `build-glide.sh` (run by a plain `make`) is a second Glide build from **upstream** sezero/glide — none of our fork's fixes — that copies the h5 build to `scripts/3dfx/out/glide3x.dll`. Never deploy from `scripts/3dfx/out/`; use `make test` for the host tests |
+| `../scripts/3dfx/` | **fxD3D** — our clean-room display driver + DirectDraw/Direct3D HAL + kernel Glide backend (`fxd3ddd.dll`), plus `gfxbench/` and `glide-sdk/` (headers, and the retail-spelling import library `libglide3x_retail.dll.a` the ICD linked until 2026-12-17 - now `glide-implib/`). `3dfxctl/` is the **3dfx Control Panel**: since 2026-09-28 it detects this stack (vcr-kmd answering `VCR_ESC_INFO`) and writes only what our Glide, ICD and kernel read, with no reboot - vsync, frame queue, refresh, dithering, filter, gamma, SLI/AA (experimental AA behind a confirmation that arms `Diag\SliAA`), texture compression (2.2.0: `RETROGL_TEXCOMPRESS`, default the game decides - Quake III, its desktop ioquake3 included, does not ask; read by ICD 0.1.89+, and the panel says which installed ICD - the system one or a game's own `retrogl.dll` - does not read it), the 2D switches, the desktop refresh - and keeps the vintage driver's rows for that lane (`3dfxctl/DEPLOY.md` has every setting with the source line that reads it). One thing there is **not** this stack: `build-glide.sh` (run by a plain `make`) is a second Glide build from **upstream** sezero/glide — none of our fork's fixes — that copies the h5 build to `scripts/3dfx/out/glide3x.dll`. Never deploy from `scripts/3dfx/out/`; use `make test` for the host tests |
 | `../tests/native/test_fx_*.c`, `test_glide*.c` | Host regression tests for ICD and Glide fixes ([§12](#12-tests)) |
 | `../tests/python/test_glide_artifact_naming.py`, `test_voodoo2_cvg_stack.py` | Build-pipeline regression tests |
 | `../benchmarks/` | Per-run JSON of `driver-bench` runs through 2026-07-24 — this stack's `.124` runs **and** vintage-lane `.143` runs — plus quality screenshots (`README.md` method, `SUMMARY.md` Voodoo 3 summary to 0.1.22, `ingest.py` → SpecPicks). The Voodoo 2 lane's results are not here (§13.4) |
@@ -622,7 +622,14 @@ mentioned is gitignored and absent). Rebuild it in `retro-3dfx`.
   installs it under `$HOME/toolchain-mingw` with `apt-get download` + `dpkg -x`.
 - `nasm` — built automatically (2.16.03) if missing.
 - `git`, network access to GitHub for the first clone.
-- The retail Glide import library `../scripts/3dfx/glide-sdk/lib/libglide3x_retail.dll.a` (tracked).
+- The ICD's glide3x import library `glide-implib/libglide3x_h5_icd.dll.a` (tracked), generated
+  from the export table of our own h5 `glide3x.dll` by `glide-implib/mkimplib.py` (it writes the
+  `.def` beside it; `mkimplib.py --check --dll <a new h5 build>` says whether it is still current).
+  Until 2026-12-17 the ICD linked `../scripts/3dfx/glide-sdk/lib/libglide3x_retail.dll.a` instead
+  (`cd534f6e`, no generating script; it is the upstream sezero h3 build's def run through
+  `dlltool -U`). Both carry the same 196 `_grFoo`/`_grFoo@N` names; an ICD built against either
+  imports the same 190 names, and only the 67 glide3x import hints differ
+  (`../tests/python/test_icd_glide_implib.py`).
 
 ### 8.2 `build-stack.sh` — every Glide lane and the ICD
 
@@ -719,11 +726,11 @@ What each step does, and the traps it encodes:
 ./build-mesafx-retail.sh       # → out/opengl32_retail.dll, next 0.1.N
 ```
 
-1. Checks the cross compiler, the retail import library and `out/sdk/include`.
+1. Checks the cross compiler, the glide3x import library (`glide-implib/`) and `out/sdk/include`.
 2. Clones `retro3dfx-gl` if missing (it does **not** apply the patches — run
    `build-stack.sh` first).
-3. Copies the SDK headers and the **retail** import library (`_grFoo@N` naming)
-   into the fork.
+3. Copies the SDK headers and `glide-implib/libglide3x_h5_icd.dll.a` (made from our
+   h5 glide3x's exports, retail `_grFoo@N` lookup names) into the fork.
 4. Bumps `.buildnum` and refreshes `[voodoo-cleanroom 0.1.N]` in `fxdd.c`'s
    `rgl_build_tag`, which `GL_VERSION` reports (aborts if the injection fails,
    or if a tag is left in `fxapi.c`'s renderer string - since 0.1.83 that string

@@ -16,9 +16,18 @@
 # (Confirmed on .124: AmigaMerlin glide3x.dll exports `_grBufferSwap@4`; our default
 # opengl32.dll imports `grBufferSwap@4` -> mismatch -> LoadLibrary fails.)
 #
-# This script relinks MesaFX against libglide3x_retail.dll.a so the resulting
-# opengl32.dll imports `_grFoo@N` and binds the retail/AmigaMerlin glide3x. Deploy
-# the output as the game's r_glDriver DLL (e.g. Quake3 `retrogl.dll`).
+# This script relinks MesaFX against glide-implib/libglide3x_h5_icd.dll.a so the
+# resulting opengl32.dll imports `_grFoo@N`, which binds OUR glide3x (every lane
+# exports all four spellings, build-stack.sh dual_abi_relink) and a retail/AmigaMerlin
+# glide3x alike. Deploy the output as the system ICD (retroicd.dll) or as a game's
+# r_glDriver DLL (e.g. Quake3 `retrogl.dll`).
+#
+# The import library is GENERATED from the export table of our own h5 glide3x.dll by
+# glide-implib/mkimplib.py and committed with its .def (2026-12-17). Until then the
+# link used scripts/3dfx/glide-sdk/lib/libglide3x_retail.dll.a (cd534f6e, 2026-07-16):
+# the upstream sezero h3 build's def run through `dlltool -U` to give it the retail
+# spelling. Same 196 (symbol, lookup name) pairs; only the import hints differ.
+# tests/python/test_icd_glide_implib.py keeps any other import lib out of this link.
 #
 # RESULT (Voodoo3 on .124, Quake III 1.32):
 #   GL_VENDOR:   Brian Paul
@@ -35,10 +44,10 @@ CPU=pentium3            # -march floor: must stay P3, .124 has no SSE2
 TUNE="${TUNE:-pentium4}" # -mtune: schedule for the P4 that runs the Voodoo 2 box; override
                         # for an A/B (TUNE=athlon-xp: the Athlon XP in .124) - the -march floor stays
 WORK="$HERE/build"; OUT="$HERE/out"
-RETAIL_LIB="$HERE/../scripts/3dfx/glide-sdk/lib/libglide3x_retail.dll.a"
+ICD_IMPLIB="$HERE/glide-implib/libglide3x_h5_icd.dll.a"   # from OUR h5 glide3x (mkimplib.py)
 
 command -v ${CROSS}gcc >/dev/null || { echo "FATAL: ${CROSS}gcc missing"; exit 1; }
-[ -f "$RETAIL_LIB" ] || { echo "FATAL: retail import lib missing: $RETAIL_LIB"; exit 1; }
+[ -f "$ICD_IMPLIB" ] || { echo "FATAL: glide3x import lib missing: $ICD_IMPLIB (run glide-implib/mkimplib.py)"; exit 1; }
 [ -d "$OUT/sdk/include" ] || { echo "FATAL: run build-stack.sh first (need out/sdk/include)"; exit 1; }
 
 mkdir -p "$WORK"; cd "$WORK"
@@ -46,8 +55,8 @@ mkdir -p "$WORK"; cd "$WORK"
 GLTREE="$WORK/retro3dfx-gl"
 mkdir -p "$GLTREE/glide3/include" "$GLTREE/glide3/lib"
 cp "$OUT/sdk/include/"*.h "$GLTREE/glide3/include/"
-# KEY: retail (underscore) import lib instead of our own
-cp "$RETAIL_LIB" "$GLTREE/glide3/lib/libglide3x.a"
+# KEY: the `_grFoo@N` (retail-spelling) import lib, generated from OUR h5 glide3x's exports
+cp "$ICD_IMPLIB" "$GLTREE/glide3/lib/libglide3x.a"
 
 # --- voodoo-cleanroom driver versioning -------------------------------------------
 # MAJOR.MINOR comes from voodoo-cleanroom/VERSION; BUILD auto-increments every build
@@ -76,7 +85,7 @@ echo "== driver version: $DRVVER =="
 # gcc-13 portability (idempotent)
 sed -i 's/CFLAGS = -Wall -Werror/CFLAGS = -Wall -Wno-array-bounds -Wno-stringop-overflow -fcommon/' "$GLTREE/Makefile.mgw" || true
 make -C "$GLTREE" -f Makefile.mgw clean >/dev/null 2>&1 || true
-echo "== building MesaFX (retail glide3x link) =="
+echo "== building MesaFX (_grFoo@N glide3x link, import lib from our h5 glide3x) =="
 make -C "$GLTREE" -f Makefile.mgw FX=1 X86=1 CPU="$CPU" TUNE="$TUNE" GLIDE="$GLTREE/glide3" \
      CC="${CROSS}gcc" AR="${CROSS}ar rcu" RANLIB="${CROSS}ranlib" \
      DLLTOOL="${CROSS}dlltool" AS="${CROSS}gcc -c -x assembler-with-cpp" \
@@ -91,7 +100,7 @@ echo "output: $OUT/opengl32_retail.dll v$DRVVER ($(stat -c%s "$OUT/opengl32_reta
 # sanity: must import underscore-decorated glide3x names
 # (no `grep -q`: with pipefail, -q's early exit SIGPIPEs objdump -> false negative)
 if ${CROSS}objdump -p "$OUT/opengl32_retail.dll" | grep '_grBufferSwap@4' >/dev/null; then
-    echo "OK: imports _grFoo@N (binds retail/AmigaMerlin glide3x)"
+    echo "OK: imports _grFoo@N (binds our glide3x and retail/AmigaMerlin glide3x)"
 else
     echo "WARN: expected underscore glide3x imports not found"
 fi
