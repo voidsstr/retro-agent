@@ -1,0 +1,12 @@
+[10:52:37] AA round cfg 5 (4chip-noaa) on 192.168.1.124: 4 timed cell(s), shots none
+[10:52:37]   preflight ok: {'SliAA': 0, 'SliAALive': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0, 'SliAAVendorRecipe': 1, 'PalGuard': 1, 'ClutRead': 1, 'D3DSafe': 19, 'D3DFeat': 3, 'AaFilter': None}
+[10:55:22]   [1/4] ut_g2on3_warm  ut99:glide      1024x768x16  65.6 fps
+[10:58:06]   [2/4] ut_g2on3_800   ut99:glide      800x600x16  67.2 fps
+[11:00:51]   [3/4] ut_g2on3_1024  ut99:glide      1024x768x16  65.4 fps
+[11:03:35]   [4/4] ut_g2on3_1024_b ut99:glide      1024x768x16  66.0 fps
+[11:03:36]   diag after: {'SliAALive': 0, 'SliAA': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0}; ring 1473284 bytes
+[11:03:36] round done -> voodoo-cleanroom/vcr-kmd/evidence/perf_1217/g2on3/round_g2on3/round.json
+[11:03:36]   ut_g2on3_warm  1024x768x16  65.64
+[11:03:36]   ut_g2on3_800   800x600x16  67.23
+[11:03:36]   ut_g2on3_1024  1024x768x16  65.37
+[11:03:36]   ut_g2on3_1024_b 1024x768x16  66.01

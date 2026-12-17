@@ -153,7 +153,7 @@ Notation: **=** means forwarded unchanged (same numbers in both APIs).
 | ABI + translation under Wine: our `glide2x.dll` over **g3rec**, a recording `glide3x.dll` generated from the DLL's own G3_FUNCS. Covers MSVC `_grX@N` lookup, undecorated aliases, zero-copy pointers, layout calls, LOD conversion, fog, LFB, tables, 16-bit argument truncation, GrState round trip and stale-copy refusal, refusal → error callback | `tools/g2on3_wine/g2on3_wine.sh` (retro-wine:bookworm) | **38/38 pass**, log in `patches/glide2-g2on3/smoke-2026-12-17.txt` |
 | Build checks: 123 exports × 4 decorations (489 names = AmigaMerlin's list minus `_grGetProcAddressExtXP@4`); imports only KERNEL32 + msvcrt; no xmm/SSE2 instructions; `grDrawTriangle` compiles to one `jmp *` | manual, recorded here | done |
 | `glide2probe --ue1` scenarios (re-open in `WM_KILLFOCUS`) against our DLL over g3rec | `tools/glide2probe_wine.sh` with `--dll` pointing at ours | **TODO** |
-| On-box cells (`.124`, one clean boot each, `vcrctl fbshot --clut` for pictures) | — | **TODO, needs the box** |
+| On-box cells (`.124`, one clean boot each, `vcrctl fbshot --clut` for pictures) | `vcr-kmd/evidence/perf_1217/g2on3/` | **UT99 436 done 2026-12-17:** at 16 bpp on four chips, 2.5-3.1 % faster than AmigaMerlin's translator in every cell; same colour table, and the same scene in the pictures. The rest of the list below is still TODO |
 
 **On-box cells, in order.** Stage the DLL game-local first: `glide2x.dll`
 beside the exe shadows system32, so AmigaMerlin's stays installed as the
@@ -187,7 +187,7 @@ rollback.
 ## 6. Still to do
 
 1. The `glide2probe` UE1 re-open scenarios over g3rec, in Wine.
-2. On-box cells (§4). That needs `.124` free and the operator's go-ahead.
+2. On-box cells (§4): UT99 436 is done (`vcr-kmd/evidence/perf_1217/g2on3/`). Next: Unreal Gold (the re-open), Deus Ex, then the MiniGL and POD/Carmageddon cells; 1-chip and AA configurations for the gate.
 3. Measure `grAADraw*` under `GR_AA_ORDERED` on h5, and `ITRGB_DELTA0` (where
    anything uses it).
 4. If a title needs them: port the `guTex*` manager, gu3df, and the clip
