@@ -1,0 +1,73 @@
+system32 glide3x d2c099dcec69fad30b6aace6d3eecf5f -> 13812fea978ac6f80ffb726332a9a78d (ok)
+glideaa.log deleted (read back absent)
+=== A_control_cfg7 start 04:03:17
+=== A_control_cfg7 exit 0 04:12:26
+[04:09:25]   [1/4] q3_warm        quake3:retrogl  1024x768x32  32.8 fps
+[04:10:27]   [2/4] q3_800x32      quake3:retrogl  800x600x32  46.7 fps
+[04:11:38]   [3/4] q3_1024x32     quake3:retrogl  1024x768x32  32.8 fps
+[04:12:26]   [4/4] q3_1024x16     quake3:retrogl  1024x768x16  60.4 fps
+[04:12:26]   disarmed: SliAA=0 cfg(svc)=5 cfg(class)=5
+glideaa.log absent
+=== B2_qx_sharp_cfg7 start 04:12:27
+=== B2_qx_sharp_cfg7 exit 0 04:21:48
+[04:18:31]   [1/4] q3_warm        quake3:retrogl  1024x768x32  25.3 fps
+[04:18:31]       AAF: ok - ACTIVE Q4 sharper (4 chips, cfg 7, chip 1 filtered) (5 register writes)
+[04:19:31]   [2/4] q3_800x32      quake3:retrogl  800x600x32  46.7 fps
+[04:19:31]       AAF: ok - ACTIVE Q4 sharper (4 chips, cfg 7, chip 1 filtered) (5 register writes)
+[04:20:55]   [3/4] q3_1024x32     quake3:retrogl  1024x768x32  25.3 fps
+[04:20:55]       AAF: ok - ACTIVE Q4 sharper (4 chips, cfg 7, chip 1 filtered) (5 register writes)
+[04:21:48]   [4/4] q3_1024x16     quake3:retrogl  1024x768x16  57.5 fps
+[04:21:48]       AAF: ok - ACTIVE Q4 sharper (4 chips, cfg 7, chip 1 filtered) (5 register writes)
+[04:21:48]   disarmed: SliAA=0 cfg(svc)=5 cfg(class)=5
+=== C2_qx_smooth_cfg7 start 04:21:48
+=== C2_qx_smooth_cfg7 exit 0 04:31:13
+[04:27:59]   [1/4] q3_warm        quake3:retrogl  1024x768x32  25.3 fps
+[04:27:59]       AAF: ok - ACTIVE Q4 smoother (4 chips, cfg 7, chips 1 and 3 filtered) (10 register writes)
+[04:28:59]   [2/4] q3_800x32      quake3:retrogl  800x600x32  46.7 fps
+[04:28:59]       AAF: ok - ACTIVE Q4 smoother (4 chips, cfg 7, chips 1 and 3 filtered) (10 register writes)
+[04:30:19]   [3/4] q3_1024x32     quake3:retrogl  1024x768x32  25.3 fps
+[04:30:19]       AAF: ok - ACTIVE Q4 smoother (4 chips, cfg 7, chips 1 and 3 filtered) (10 register writes)
+[04:31:12]   [4/4] q3_1024x16     quake3:retrogl  1024x768x16  57.5 fps
+[04:31:12]       AAF: ok - ACTIVE Q4 smoother (4 chips, cfg 7, chips 1 and 3 filtered) (10 register writes)
+[04:31:12]   disarmed: SliAA=0 cfg(svc)=5 cfg(class)=5
+=== D_lod_cfg7 start 04:31:13
+=== D_lod_cfg7 exit 0 04:41:05
+[04:37:35]   [1/4] q3_warm        quake3:retrogl  1024x768x32  21.8 fps
+[04:37:35]       AAF: ok - ACTIVE Q4 sharper (4 chips, cfg 7, chip 1 filtered) (5 register writes)
+[04:38:42]   [2/4] q3_800x32      quake3:retrogl  800x600x32  38.9 fps
+[04:38:42]       AAF: ok - ACTIVE Q4 sharper (4 chips, cfg 7, chip 1 filtered) (5 register writes)
+[04:40:11]   [3/4] q3_1024x32     quake3:retrogl  1024x768x32  21.8 fps
+[04:40:11]       AAF: ok - ACTIVE Q4 sharper (4 chips, cfg 7, chip 1 filtered) (5 register writes)
+[04:41:04]   [4/4] q3_1024x16     quake3:retrogl  1024x768x16  50.6 fps
+[04:41:04]       AAF: ok - ACTIVE Q4 sharper (4 chips, cfg 7, chip 1 filtered) (5 register writes)
+[04:41:04]   disarmed: SliAA=0 cfg(svc)=5 cfg(class)=5
+=== E_rooks_cfg8 start 04:41:05
+=== E_rooks_cfg8 exit 0 04:52:52
+[04:48:02]   [1/4] q3_warm        quake3:retrogl  1024x768x32  12.9 fps
+[04:48:02]       AAF: ok - ACTIVE 8-rooks 8x (4 chips, cfg 8, jitter only) - no scaler write
+[04:49:27]   [2/4] q3_800x32      quake3:retrogl  800x600x32  24.1 fps
+[04:49:27]       AAF: ok - ACTIVE 8-rooks 8x (4 chips, cfg 8, jitter only) - no scaler write
+[04:51:39]   [3/4] q3_1024x32     quake3:retrogl  1024x768x32  12.9 fps
+[04:51:39]       AAF: ok - ACTIVE 8-rooks 8x (4 chips, cfg 8, jitter only) - no scaler write
+[04:52:51]   [4/4] q3_1024x16     quake3:retrogl  1024x768x16  29.0 fps
+[04:52:51]       AAF: ok - ACTIVE 8-rooks 8x (4 chips, cfg 8, jitter only) - no scaler write
+[04:52:51]   disarmed: SliAA=0 cfg(svc)=5 cfg(class)=5
+=== F_refusal_cfg6 start 04:52:52
+=== F_refusal_cfg6 exit 0 05:00:44
+[04:58:32]   [1/4] q3_warm        quake3:retrogl  1024x768x32  61.7 fps
+[04:58:32]       AAF: ok - REFUSED - 4 chips with 2 samples is banded SLI (cfg 6): a vertical filter would read the other band's line at every band boundary - on 4 chips only 4x (cfg 7) is covered; the stock merge stays
+[04:59:14]   [2/4] q3_800x32      quake3:retrogl  800x600x32  92.7 fps
+[04:59:14]       AAF: ok - REFUSED - 4 chips with 2 samples is banded SLI (cfg 6): a vertical filter would read the other band's line at every band boundary - on 4 chips only 4x (cfg 7) is covered; the stock merge stays
+[05:00:02]   [3/4] q3_1024x32     quake3:retrogl  1024x768x32  61.7 fps
+[05:00:02]       AAF: ok - REFUSED - 4 chips with 2 samples is banded SLI (cfg 6): a vertical filter would read the other band's line at every band boundary - on 4 chips only 4x (cfg 7) is covered; the stock merge stays
+[05:00:43]   [4/4] q3_1024x16     quake3:retrogl  1024x768x16  103.7 fps
+[05:00:43]       AAF: ok - REFUSED - 4 chips with 2 samples is banded SLI (cfg 6): a vertical filter would read the other band's line at every band boundary - on 4 chips only 4x (cfg 7) is covered; the stock merge stays
+[05:00:43]   disarmed: SliAA=0 cfg(svc)=5 cfg(class)=5
+[05:00:44]   q3_warm        1024x768x32  61.7  AAF ok: REFUSED - 4 chips with 2 samples is banded SLI (cfg 6): a vertical filter would read the other band's line at every band boundary - on 4 chips only 4x (cfg 7) is covered; the stock merge stays
+[05:00:44]   q3_800x32      800x600x32  92.7  AAF ok: REFUSED - 4 chips with 2 samples is banded SLI (cfg 6): a vertical filter would read the other band's line at every band boundary - on 4 chips only 4x (cfg 7) is covered; the stock merge stays
+[05:00:44]   q3_1024x32     1024x768x32  61.7  AAF ok: REFUSED - 4 chips with 2 samples is banded SLI (cfg 6): a vertical filter would read the other band's line at every band boundary - on 4 chips only 4x (cfg 7) is covered; the stock merge stays
+[05:00:44]   q3_1024x16     1024x768x16  103.7  AAF ok: REFUSED - 4 chips with 2 samples is banded SLI (cfg 6): a vertical filter would read the other band's line at every band boundary - on 4 chips only 4x (cfg 7) is covered; the stock merge stays
+=== restoring the box's Glide (094 C d2c099dc) 05:00:44
+system32 glide3x 13812fea978ac6f80ffb726332a9a78d -> d2c099dcec69fad30b6aace6d3eecf5f (ok)
+system32 glide3x md5 d2c099dcec69fad30b6aace6d3eecf5f; games running: none
+qx batch done rc=0 05:00:44

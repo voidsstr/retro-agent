@@ -1,0 +1,133 @@
+{
+ "host": "192.168.1.124",
+ "cfg": 7,
+ "label": "4chip-4xaa",
+ "started": "2026-12-17T04:12:27",
+ "cells": [
+  {
+   "name": "q3_warm",
+   "title": "quake3:retrogl",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--cvar",
+    "r_ext_compressed_textures=0"
+   ],
+   "fps": 25.3,
+   "seconds": 85.5,
+   "aaf": {
+    "ok": true,
+    "why": "ACTIVE Q4 sharper (4 chips, cfg 7, chip 1 filtered) (5 register writes)",
+    "active": "Q4 sharper (4 chips, cfg 7, chip 1 filtered) (5 register writes)",
+    "refused": null,
+    "board_changed": false,
+    "close_proof": true
+   }
+  },
+  {
+   "name": "q3_800x32",
+   "title": "quake3:retrogl",
+   "res": "800x600",
+   "depth": 32,
+   "extra": [
+    "--cvar",
+    "r_ext_compressed_textures=0"
+   ],
+   "fps": 46.7,
+   "seconds": 60.6,
+   "aaf": {
+    "ok": true,
+    "why": "ACTIVE Q4 sharper (4 chips, cfg 7, chip 1 filtered) (5 register writes)",
+    "active": "Q4 sharper (4 chips, cfg 7, chip 1 filtered) (5 register writes)",
+    "refused": null,
+    "board_changed": false,
+    "close_proof": true
+   }
+  },
+  {
+   "name": "q3_1024x32",
+   "title": "quake3:retrogl",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--cvar",
+    "r_ext_compressed_textures=0"
+   ],
+   "fps": 25.3,
+   "seconds": 83.2,
+   "aaf": {
+    "ok": true,
+    "why": "ACTIVE Q4 sharper (4 chips, cfg 7, chip 1 filtered) (5 register writes)",
+    "active": "Q4 sharper (4 chips, cfg 7, chip 1 filtered) (5 register writes)",
+    "refused": null,
+    "board_changed": false,
+    "close_proof": true
+   }
+  },
+  {
+   "name": "q3_1024x16",
+   "title": "quake3:retrogl",
+   "res": "1024x768",
+   "depth": 16,
+   "extra": [
+    "--cvar",
+    "r_ext_compressed_textures=0"
+   ],
+   "fps": 57.5,
+   "seconds": 53.1,
+   "aaf": {
+    "ok": true,
+    "why": "ACTIVE Q4 sharper (4 chips, cfg 7, chip 1 filtered) (5 register writes)",
+    "active": "Q4 sharper (4 chips, cfg 7, chip 1 filtered) (5 register writes)",
+    "refused": null,
+    "board_changed": false,
+    "close_proof": true
+   }
+  }
+ ],
+ "shots": null,
+ "stopped": null,
+ "aaf": {
+  "FX_GLIDE_AA_FILTER": "qx_sharp"
+ },
+ "aaf_env": [
+  "FX_GLIDE_AA_FILTER=qx_sharp"
+ ],
+ "attended": false,
+ "filter_proven": true,
+ "reboot": "activation ok: activated (LICSTATUS/WMI), no activation nag\n  192.168.1.124 MACs: 00:d0:b7:40:96:a9\n  hold armed for 00:d0:b7:40:96:a9\n  rebooting 192.168.1.124: OK\n  agent gone after 10s - waiting for it to come back\n  192.168.1.124 is BACK, agent answering, 91s after going down",
+ "diag_before": {
+  "SliAA": 0,
+  "SliAALive": 0,
+  "SliAAAutoOff": 55,
+  "SliPersistAll": 0,
+  "SliAAVendorRecipe": 1,
+  "PalGuard": 1,
+  "ClutRead": 1,
+  "D3DSafe": 19,
+  "D3DFeat": 3
+ },
+ "aaf_leftovers_before": [],
+ "aaf_unreadable_before": [],
+ "arm": {
+  "SliAA": 1,
+  "ok": true
+ },
+ "updated": "2026-12-17T04:21:48",
+ "disarm": {
+  "SliAA": 0,
+  "glide_svc_cfg": "5",
+  "glide_class_cfg": "5",
+  "aaf_removed": [],
+  "aaf_left": [],
+  "aaf_unreadable": [],
+  "ok": true
+ },
+ "diag_after": {
+  "SliAALive": 0,
+  "SliAA": 0,
+  "SliAAAutoOff": 55,
+  "SliPersistAll": 0
+ },
+ "finished": "2026-12-17T04:21:48"
+}

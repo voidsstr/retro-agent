@@ -1,0 +1,20 @@
+[04:52:52] AA round cfg 6 (4chip-2xaa) on 192.168.1.124: 4 timed cell(s), shots none; OUR GLIDE'S AA FILTER {'FX_GLIDE_AA_FILTER': 'qx_sharp'} -> every cell's environment ['FX_GLIDE_AA_FILTER=qx_sharp']
+[04:52:52] safe-reboot ...
+[04:55:06]   agent back; settling 150 s
+[04:57:36]   preflight ok: {'SliAA': 0, 'SliAALive': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0, 'SliAAVendorRecipe': 1, 'PalGuard': 1, 'ClutRead': 1, 'D3DSafe': 19, 'D3DFeat': 3}
+[04:57:36]   armed: Diag\SliAA = 1 (read back)
+[04:58:32]   [1/4] q3_warm        quake3:retrogl  1024x768x32  61.7 fps
+[04:58:32]       AAF: ok - REFUSED - 4 chips with 2 samples is banded SLI (cfg 6): a vertical filter would read the other band's line at every band boundary - on 4 chips only 4x (cfg 7) is covered; the stock merge stays
+[04:59:14]   [2/4] q3_800x32      quake3:retrogl  800x600x32  92.7 fps
+[04:59:14]       AAF: ok - REFUSED - 4 chips with 2 samples is banded SLI (cfg 6): a vertical filter would read the other band's line at every band boundary - on 4 chips only 4x (cfg 7) is covered; the stock merge stays
+[05:00:02]   [3/4] q3_1024x32     quake3:retrogl  1024x768x32  61.7 fps
+[05:00:02]       AAF: ok - REFUSED - 4 chips with 2 samples is banded SLI (cfg 6): a vertical filter would read the other band's line at every band boundary - on 4 chips only 4x (cfg 7) is covered; the stock merge stays
+[05:00:43]   [4/4] q3_1024x16     quake3:retrogl  1024x768x16  103.7 fps
+[05:00:43]       AAF: ok - REFUSED - 4 chips with 2 samples is banded SLI (cfg 6): a vertical filter would read the other band's line at every band boundary - on 4 chips only 4x (cfg 7) is covered; the stock merge stays
+[05:00:43]   disarmed: SliAA=0 cfg(svc)=5 cfg(class)=5
+[05:00:44]   diag after: {'SliAALive': 0, 'SliAA': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0}; ring 85023 bytes
+[05:00:44] round done -> voodoo-cleanroom/vcr-kmd/evidence/perf_1216/quincunx/F_refusal_cfg6/round.json
+[05:00:44]   q3_warm        1024x768x32  61.7  AAF ok: REFUSED - 4 chips with 2 samples is banded SLI (cfg 6): a vertical filter would read the other band's line at every band boundary - on 4 chips only 4x (cfg 7) is covered; the stock merge stays
+[05:00:44]   q3_800x32      800x600x32  92.7  AAF ok: REFUSED - 4 chips with 2 samples is banded SLI (cfg 6): a vertical filter would read the other band's line at every band boundary - on 4 chips only 4x (cfg 7) is covered; the stock merge stays
+[05:00:44]   q3_1024x32     1024x768x32  61.7  AAF ok: REFUSED - 4 chips with 2 samples is banded SLI (cfg 6): a vertical filter would read the other band's line at every band boundary - on 4 chips only 4x (cfg 7) is covered; the stock merge stays
+[05:00:44]   q3_1024x16     1024x768x16  103.7  AAF ok: REFUSED - 4 chips with 2 samples is banded SLI (cfg 6): a vertical filter would read the other band's line at every band boundary - on 4 chips only 4x (cfg 7) is covered; the stock merge stays
