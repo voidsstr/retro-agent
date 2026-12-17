@@ -1,0 +1,5 @@
+frame 1700, face mode, V5 minus reference; pixels where all arms read the same face: 27296
+ 0.1.97, FXT1 (Mesa encoder)            median s +0.000 t -0.026  mean|ds| 0.073 mean|dt| 0.073
+ 0.1.97, uncompressed                   median s +0.004 t +0.000  mean|ds| 0.083 mean|dt| 0.076
+ 0.1.98-fxt1test, FXT1 (new encoder)    median s +0.000 t +0.000  mean|ds| 0.058 mean|dt| 0.051
+ -X x 448-455 (n 426): t 0.1.97/FXT1 (: -0.157, 0.1.97/uncomp: -0.006, 0.1.98-fxt1test/FXT1 (: -0.024

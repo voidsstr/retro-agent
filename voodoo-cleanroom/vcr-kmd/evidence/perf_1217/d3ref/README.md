@@ -274,3 +274,17 @@ differ by 1,360 px at frame 1200.
   `_097.sh`, `v5/` (the V5's cube-set runs, tagged `cs95`, `cs96`, `cs96b256`, `cs96b64`, `cs97`).
 - `cmp_cubesets.py`, `strip_lookup.py` (the face and texel per pixel; `V5TAG` picks the run),
   `dumpcube.py` + `replay_cube.py` (section 5's replay; `out/replay1700*`).
+
+**The new FXT1 encoder on the card (0.1.98-fxt1test, fork `retro3dfx-098-fxt1` `5dbd112`, DLL
+`44e5ba3d`; `run_uvid_fxt1e.sh`, 11:16-11:32, tag `cs98e`; `out/st_fxt1e_1700_098.txt`).**
+Measured over 27,296 pixels, with textures stored as FXT1 as by default:
+
+| | median s | median t | mean \|dt\| | -X x 448-455 t |
+|---|---|---|---|---|
+| 0.1.97, Mesa 6.2 encoder | +0.000 | -0.026 | 0.073 | -0.157 |
+| 0.1.97, uncompressed | +0.004 | +0.000 | 0.076 | -0.006 |
+| 0.1.98-fxt1test, new encoder | +0.000 | **+0.000** | **0.051** | -0.024 |
+
+The bias is gone. The edge error is down to a sixth of 0.1.97's. The mean error is lower even than
+the uncompressed run; that comparison mixes runs, so read it as "at least as good". What remains is
+the load-time cost of a slower encoder (`../icd098/`).
