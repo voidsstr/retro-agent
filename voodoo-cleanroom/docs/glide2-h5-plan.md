@@ -192,5 +192,9 @@ rollback.
    anything uses it).
 4. If a title needs them: port the `guTex*` manager, gu3df, and the clip
    utilities from the GPL h3 sources.
-5. Push the fork branch, merge it into the integration branch, and add the
-   g2on3 build to `build-stack.sh` (output `out/glide2x_h5.dll`).
+5. The fork branch is pushed (`retro3dfx-g2on3` `79983c9`). It is built on `retro3dfx-094g`,
+   not on the integration branch `glide-devel-sezero` (`104fa84`, the release). So it reaches
+   the integration branch, and `build-stack.sh` (output `out/glide2x_h5.dll`), together with
+   094g when that is promoted. Until then: `make -C glide2x/g2on3` on that branch. A rebuild is
+   not byte-identical to the tested DLL (`072dd505` against `2902ff25`, from the same source), so
+   the evidence names `2902ff25`.
