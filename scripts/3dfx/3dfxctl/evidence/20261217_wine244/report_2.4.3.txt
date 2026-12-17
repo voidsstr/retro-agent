@@ -1,0 +1,61 @@
+3dfx Control Panel 2.4.3 report
+lane: vcr-kmd (our stack) (forced)
+adapter: Wine Adapter
+desktop: current 1024x768x32@60, saved 1024x768x32@60
+glide key: HKLM\SYSTEM\CurrentControlSet\Services\banshee\Device0\glide (3dfxvs\Device0 absent)
+system glide3x.dll: (absent), guard 0, trace 0, ours 0
+system ICD: (none) 
+splash plugin: (absent)
+Diag\SliAA: absent
+clock: not offered (the driver does not answer VCR_ESC_CLOCK)
+settings:
+  (offered: a gated value the installed images of its reader declare - all or some of them; not offered: none = they list their values and lack it, unknown = no image read lists it - an older build, or none could be read)
+  Vertical sync                HKCU\Environment                   FX_GLIDE_SWAPINTERVAL = (absent: the stack default)
+  Frames queued ahead          HKCU\Environment                   FX_GLIDE_SWAPPENDINGCOUNT = (absent: the stack default)
+  Fullscreen refresh rate      HKLM\SYSTEM\CurrentControlSet\Services\banshee\Device0\glide FX_GLIDE_REFRESH = (absent: the stack default)
+  Mipmap dithering             HKLM\SYSTEM\CurrentControlSet\Services\banshee\Device0\glide FX_GLIDE_LOD_DITHER = (absent: the stack default)
+  16-bit alpha blending        HKLM\SYSTEM\CurrentControlSet\Services\banshee\Device0\glide SSTH3_ALPHADITHERMODE = (absent: the stack default)
+  16-bit video filter          HKLM\SYSTEM\CurrentControlSet\Services\banshee\Device0\glide SSTH3_OVERLAYMODE = (absent: the stack default)
+  Glide gamma                  HKLM\SYSTEM\CurrentControlSet\Services\banshee\Device0\glide SSTH3_RGAMMA|SSTH3_GGAMMA|SSTH3_BGAMMA = (absent: the stack default)
+  Lock gamma to the Glide gamma HKLM\SYSTEM\CurrentControlSet\Services\banshee\Device0\glide FX_GLIDE_USE_APP_GAMMA = (absent: the stack default)
+  Skip the 3dfx splash plugin  HKCU\Environment                   FX_GLIDE_NO_PLUGIN = (absent: the stack default)  NOTE: No splash plugin (3dfxspl3.dll) is installed, so there is no splash to skip. 
+  On-screen statistics         HKLM\SYSTEM\CurrentControlSet\Services\banshee\Device0\glide FX_GLIDE_OSD = (absent: the stack default)  NOTE: Not listed (no Glide could be read): "Frame rate", "Full statistics". 
+    offered: -; not offered: fps(unknown) full(unknown)
+  Statistics hotkey            HKLM\SYSTEM\CurrentControlSet\Services\banshee\Device0\glide FX_GLIDE_OSD_KEY = (absent: the stack default)  NOTE: Not listed (no Glide could be read): "Scroll Lock", "F11", "Pause". 
+    offered: -; not offered: 145(unknown) 122(unknown) 19(unknown)
+  Statistics corner            HKLM\SYSTEM\CurrentControlSet\Services\banshee\Device0\glide FX_GLIDE_OSD_POS = (absent: the stack default)  NOTE: Not listed (no Glide could be read): "Top right", "Bottom left", "Bottom right". 
+    offered: -; not offered: tr(unknown) bl(unknown) br(unknown)
+  SLI / anti-aliasing          HKLM\SYSTEM\CurrentControlSet\Services\banshee\Device0\glide SSTH3_SLI_AA_CONFIGURATION = (absent: the stack default)
+  AA edge filter (Quincunx)    HKLM\SYSTEM\CurrentControlSet\Services\banshee\Device0\glide FX_GLIDE_AA_FILTER = (absent: the stack default)  NOTE: Not listed (no Glide could be read): "Quincunx sharper", "Quincunx smoother". 
+    offered: -; not offered: qx_sharp(unknown) qx_smooth(unknown)
+  AA texture sharpening        HKLM\SYSTEM\CurrentControlSet\Services\banshee\Device0\glide FX_GLIDE_AA_LOD_BIAS = (absent: the stack default)  NOTE: Not listed (no Glide could be read): "Automatic - by the anti-aliasing mode", "-0.25", "-0.5" and 4 more. 
+    offered: -; not offered: auto(unknown) -0.25(unknown) -0.5(unknown) -0.75(unknown) -1.0(unknown) -1.5(unknown) -2.0(unknown)
+  8x rook sample pattern       HKLM\SYSTEM\CurrentControlSet\Services\banshee\Device0\glide FX_GLIDE_AA8_ROOKS = (absent: the stack default)  NOTE: Not listed (no Glide could be read): "On - 8 rooks: one sample per row and column". 
+    offered: -; not offered: 1(unknown)
+  OpenGL gamma                 HKCU\Environment                   FX_GAMMA = (absent: the stack default)
+  OpenGL dithering             HKCU\Environment                   FX_DITHER = (absent: the stack default)
+  Texture sharpness            HKCU\Environment                   FX_LOD_BIAS = (absent: the stack default)
+  Texture compression          HKCU\Environment                   RETROGL_TEXCOMPRESS = (absent: the stack default)  NOTE: Not listed (no OpenGL driver could be read): "Force - plain textures compressed too (FXT1, fastest)". 
+    offered: -; not offered: force(unknown)
+  Real 16-bit colour           HKCU\Environment                   RETROGL_COLOR16 = (absent: the stack default)
+  Who gets them                HKCU\Environment                   RETROGL_EMULATE = (absent: the stack default)  NOTE: Not listed (no OpenGL driver could be read): "Every OpenGL game", "No game - the plain extension list". 
+    offered: -; not offered: all(unknown) 0(unknown)
+  DOT3 bump mapping            HKCU\Environment                   RETROGL_DOT3 = (absent: the stack default)  NOTE: Not listed (no OpenGL driver could be read): "Bump mapping on - one light direction per surface", "Skip the bump pass - fastest, flat lighting", "Off - not offered (DOOM 3 will not start)". 
+    offered: -; not offered: draw(unknown) skip(unknown) 0(unknown)
+  Cube maps                    HKCU\Environment                   RETROGL_CUBEMAP = (absent: the stack default)  NOTE: Not listed (no OpenGL driver could be read): "On - skies and reflections drawn on the card, face by face", "Off - not offered (DOOM 3 will not start)". 
+    offered: -; not offered: face(unknown) 0(unknown)
+  Two-sided stencil            HKCU\Environment                   RETROGL_STENCIL2S = (absent: the stack default)  NOTE: Not listed (no OpenGL driver could be read): "Off - the game draws every volume twice". 
+    offered: -; not offered: 0(unknown)
+  Constant polygon offset in hardware HKCU\Environment                   RETROGL_ZBIAS = (absent: the stack default)  NOTE: Not listed (no OpenGL driver could be read): "Off - computed for every triangle". 
+    offered: -; not offered: 0(unknown)
+  Texture sharpness under anti-aliasing HKCU\Environment                   RETROGL_AA_LOD_BIAS = (absent: the stack default)  NOTE: Not listed (no OpenGL driver could be read): "Automatic - -0.5 under any AA", "-1.0 - sharper (4x/8x)", "-1.5 - sharpest (8x only; may shimmer)". 
+    offered: -; not offered: auto(unknown) -1.0(unknown) -1.5(unknown)
+  Indexed geometry without the per-index path HKCU\Environment                   RETROGL_TNL_COMPACT = (absent: the stack default)  NOTE: Not listed (no OpenGL driver could be read): "Off - one transform per index, as before". 
+    offered: -; not offered: 0(unknown)
+  Reuse transformed vertices across passes HKCU\Environment                   RETROGL_TNL_REUSE = (absent: the stack default)  NOTE: Not listed (no OpenGL driver could be read): "On for DOOM 3 only (where the emulation applies)", "On for every OpenGL game". 
+    offered: -; not offered: doom3(unknown) 1(unknown)
+  Desktop refresh rate         the display mode                   (mode) = 60
+  Text on the 2D engine        HKLM\SYSTEM\CurrentControlSet\Services\vcrmp\Diag Accel2DText = (absent: the stack default)
+  Pattern fills on the 2D engine HKLM\SYSTEM\CurrentControlSet\Services\vcrmp\Diag Accel2DPattern = (absent: the stack default)
+  Straight lines on the 2D engine HKLM\SYSTEM\CurrentControlSet\Services\vcrmp\Diag Accel2DLine = (absent: the stack default)
+overrides found: 0

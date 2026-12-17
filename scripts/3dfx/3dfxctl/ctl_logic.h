@@ -152,6 +152,7 @@ enum {
     CTL_ID_GL_STENCIL2S, CTL_ID_GL_ZBIAS, CTL_ID_GL_AALODBIAS, CTL_ID_GL_TNLCOMPACT, /* 2.3.0 */
     CTL_ID_GL_TNLREUSE, CTL_ID_OSD, CTL_ID_OSD_KEY, CTL_ID_OSD_POS, CTL_ID_AA_FILTER,
     CTL_ID_AA_LODBIAS, CTL_ID_AA8_ROOKS,                                           /* 2.4.0 */
+    CTL_ID_GL_VBO,                                                                 /* 2.4.4 */
     /* vintage lane */
     CTL_ID_V_CLOCK = 100, CTL_ID_V_VSYNC_GLIDE, CTL_ID_V_VSYNC_D3D, CTL_ID_V_REFRESH,
     CTL_ID_V_DESK_GAMMA, CTL_ID_V_GLIDE_GAMMA, CTL_ID_V_SLIAA, CTL_ID_V_BAND,
@@ -341,6 +342,18 @@ static const ctl_choice ctl_c_tnlreuse[] = {
       CTL_CAP_ICD("RETROGL_TNL_REUSE", "doom3") },
     { "On for every OpenGL game", "1", CTL_CAP_ICD("RETROGL_TNL_REUSE", "1") },
     { NULL, NULL } };
+/* ---- 2.4.4 ------------------------------------------------------------------------
+ * ICD 0.1.95 RETROGL_VBO (fork retro3dfx-095-vboguard, tnl/t_vboguard.h tnlv_vbo_mode):
+ * unset/"doom3" = GL_ARB_vertex_buffer_object withheld where RETROGL_EMULATE applies
+ * (an image called doom3*.exe by default), "1" = offered to every process (0.1.94's
+ * behaviour, now behind the guard), "0" = offered to none. The ICD also takes "all" and
+ * "none"; the panel writes the digits. */
+static const ctl_choice ctl_c_vbo[] = {
+    { "All but DOOM 3 - where the emulation applies (default)", NULL },
+    { "Every OpenGL game, DOOM 3 too - its blends come out wrong", "1",
+      CTL_CAP_ICD("RETROGL_VBO", "1") },
+    { "No game", "0", CTL_CAP_ICD("RETROGL_VBO", "0") },
+    { NULL, NULL } };
 /* our h5 Glide's on-screen statistics (fork retro3dfx-osd, gosd.h gosd_parse_*,
  * declared in gcaps.h), read through hwcGetenv - the Glide key, like the other
  * Glide rows */
@@ -507,7 +520,9 @@ static const ctl_row ctl_rows[] = {
       "the chips/SLI/AA mode. CPU: about 2 us a frame plus a text rebuild twice a second. "
       "Card: 35 (frame rate) to about 316 (full) tiny rectangles and about 40 register writes "
       "after the game's last draw, 1.3 to 11.4 KB of FIFO a frame. Not drawn under "
-      "anti-aliasing. Not yet run on this board." },
+      "anti-aliasing. Run on this board (Glide 094, perf_1216/glide094): the frame rate cost "
+      "nothing measurable in Quake III and 0.4 % in Quake II, Full 1.4 % and 2.1 % (about "
+      "0.12 ms a frame). It is in the games' own screenshots." },
     { CTL_ID_OSD_KEY, CTL_LANE_VCR, CTL_TAB_3D, CTL_ST_GLIDE, "FX_GLIDE_OSD_KEY", CTL_K_CHOICE, CTL_WHEN_LAUNCH, CTL_F_R_GLIDE | CTL_F_EXPERIMENTAL, ctl_c_osdkey, 0, 0, 0,
       "On-screen statistics (experimental)", "Statistics hotkey",
       "Shows and hides the statistics panel in a game. Polled once a frame, so it costs "
@@ -626,7 +641,15 @@ static const ctl_row ctl_rows[] = {
      * pane's left edge may be a cube-face boundary or that face's content - a reference
      * render would settle it. So the default stays "skip". 2.4.2 said "not yet run on this
      * board" and gave the design's estimate of the split (about a thousand triangles a
-     * frame at most, impl-cubeface.md; the icd094 run drew 320,114 in 2,148 frames). */
+     * frame at most, impl-cubeface.md; the icd094 run drew 320,114 in 2,148 frames).
+     * 2.4.4: the sky, seen (perf_1217/d3sky, viewpoints found from the map data). With
+     * DOOM 3's vertex buffers off (ICD 0.1.94, r_useVertexBuffers 0), face against skip:
+     * every predicted sky pixel changed at commoutside_a and mc_underground_a (luminance
+     * 0 -> 36.5 and 37.6), 55 % of them at hell1_a and 39 % at hell1_b (a flat red world
+     * surface covers much of that sky in both arms), 99.7-100 % of the changed pixels inside
+     * the predicted sky class. ICD 0.1.95's face arm took all five viewpoints, delta1_a's
+     * sky through the glass the first time - that one has no skip frame, so the help says
+     * four. The band is still not settled, so the default stays "skip". */
     { CTL_ID_GL_CUBEMAP, CTL_LANE_VCR, CTL_TAB_GL, CTL_ST_ENV, "RETROGL_CUBEMAP", CTL_K_CHOICE, CTL_WHEN_EXPLORER, CTL_F_R_ICD, ctl_c_cubemap, 0, 0, 0,
       "DOOM 3-class features (emulated)", "Cube maps",
       "The card cannot sample a cube map. Its faces are kept in system memory for the "
@@ -638,10 +661,10 @@ static const ctl_row ctl_rows[] = {
       "lookup, filtering and blending with no extra pass or fill. It costs a second "
       "system-memory copy of every cube face, and texture memory only for the faces drawn. "
       "Face by face (ICD 0.1.94+) ran on this board: in DOOM 3's demo1 it drew 4,512 cube "
-      "draws on the card, none dropped, as fast as the default (perf_1216/icd094). Compared "
-      "at every 100th frame (perf_1216/facesky), it adds glass reflections the default "
-      "leaves out; one band at a pane's edge may be a cube-face seam (not settled). No sky "
-      "has been seen (demo1 has none), so it is not the default." },
+      "draws on the card, none dropped, as fast as the default (perf_1216/icd094). It adds "
+      "glass reflections the default leaves out (perf_1216/facesky) and, at four sky "
+      "viewpoints, the sky the default leaves black (perf_1217/d3sky). One band at a "
+      "pane's edge may be a cube-face seam; until that is settled, it is not the default." },
     { CTL_ID_GL_STENCIL2S, CTL_LANE_VCR, CTL_TAB_GL, CTL_ST_ENV, "RETROGL_STENCIL2S", CTL_K_CHOICE, CTL_WHEN_EXPLORER, CTL_F_R_ICD, ctl_c_stencil2s, 0, 0, 0,
       "DOOM 3-class features (emulated)", "Two-sided stencil",
       "Lets DOOM 3 send each shadow volume once instead of twice: the driver transforms "
@@ -680,7 +703,28 @@ static const ctl_row ctl_rows[] = {
       "client memory (Quake II, Quake III) are never affected. 'DOOM 3 only' keys draws only "
       "where the emulation applies (Who gets them, above). Measured on this board (the On "
       "value, perf_1216/tnlreuse): no gain in DOOM 3 at 640x480 or 1024x768 - the repeated "
-      "transform is not where this CPU's frame time goes - so it stays off. ICD 0.1.94+." },
+      "transform is not where this CPU's frame time goes - so it stays off. ICD 0.1.94+. "
+      "Under ICD 0.1.95's default DOOM 3 has no vertex buffers (Vertex buffers, below): "
+      "nothing to key." },
+    /* 2.4.4: ICD 0.1.95 (perf_1217/d3sky, 2026-12-17, cfg 5). The guard's first event was
+     * DOOM 3's slip itself (a colour array needing 10,020 bytes of a 2,004-byte buffer);
+     * with "1" 10,850 draws read their current colour and none were dropped, and the
+     * terrain blends were still wrong (3.3 % of commoutside_a against the default). The
+     * timedemo cells (round_095): 12.1 / 12.2 fps by default, 11.7 with "1". */
+    { CTL_ID_GL_VBO, CTL_LANE_VCR, CTL_TAB_GL, CTL_ST_ENV, "RETROGL_VBO", CTL_K_CHOICE, CTL_WHEN_EXPLORER, CTL_F_R_ICD, ctl_c_vbo, 0, 0, 0,
+      "OpenGL compatibility", "Vertex buffers",
+      "Whether a game is offered GL_ARB_vertex_buffer_object, geometry kept in buffers the "
+      "driver owns. This driver transforms vertices on the CPU, so to it such a buffer is "
+      "ordinary memory. DOOM 3's own code reads its vertex colours from the wrong buffer when "
+      "it has them (a pointer set for one cache while another is bound): the rainbow-tinted "
+      "terrain of ICD 0.1.94, and a read past the buffer's end that crashed it outdoors. By "
+      "default DOOM 3 (where the emulation applies: Who gets them, above) is not offered them, "
+      "keeps its vertices in its own memory and draws the right colours. 'Every OpenGL game' "
+      "offers them to DOOM 3 too: the driver's guard stops the crash by giving each such draw "
+      "its current colour (10,850 draws on this board, none dropped), but the blends stay "
+      "wrong. Measured on this board (perf_1217/d3sky, DOOM 3 at 640x480 with bump mapping): "
+      "12.1 and 12.2 fps by default, 11.7 offered. 'No game' withholds them from every "
+      "program. ICD 0.1.95+." },
     /* Display & 2D */
     { CTL_ID_DESK_REFRESH, CTL_LANE_VCR, CTL_TAB_DISPLAY, CTL_ST_DISPLAY, "", CTL_K_DESK_REFRESH, CTL_WHEN_NOW, 0, NULL, 0, 0, 0,
       "Desktop", "Desktop refresh rate",
@@ -1608,6 +1652,7 @@ static const ctl_preset_row ctl_presets[] = {
      * deletes every stored value); the AA quality rows act only under AA, which no
      * preset ever selects */
     { CTL_ID_GL_TNLREUSE,   { CTL_ABSENT, CTL_KEEP,    CTL_KEEP   } },
+    { CTL_ID_GL_VBO,        { CTL_ABSENT, CTL_KEEP,    CTL_KEEP   } }, /* 2.4.4 */
     { CTL_ID_OSD,           { CTL_ABSENT, CTL_KEEP,    CTL_KEEP   } },
     { CTL_ID_OSD_KEY,       { CTL_ABSENT, CTL_KEEP,    CTL_KEEP   } },
     { CTL_ID_OSD_POS,       { CTL_ABSENT, CTL_KEEP,    CTL_KEEP   } },

@@ -519,10 +519,11 @@ def test_the_report_prints_the_texture_compression_row():
     # (2.3.0 added six more OpenGL rows after it: ICD 0.1.90's real 16-bit colour
     # and ICD 0.1.93's DOOM 3-class features - not in a 2.1.2 report either)
     # (2.4.0 added seven: the on-screen statistics, the AA quality rows and vertex reuse)
+    # (2.4.4 added one: vertex buffers, ICD 0.1.95's RETROGL_VBO)
     old = [r for r in _table() if r["id"] not in
            ("GL_TEXCOMPRESS", "GL_COLOR16", "GL_EMULATE", "GL_DOT3", "GL_CUBEMAP",
             "GL_STENCIL2S", "GL_ZBIAS", "GL_AALODBIAS", "GL_TNLCOMPACT", "GL_TNLREUSE",
-            "OSD", "OSD_KEY", "OSD_POS", "AA_FILTER", "AA_LODBIAS", "AA8_ROOKS")]
+            "OSD", "OSD_KEY", "OSD_POS", "AA_FILTER", "AA_LODBIAS", "AA8_ROOKS", "GL_VBO")]
     assert len(got) == len(old) == 17
     for r, ln in zip(old, got):
         head = _report_line(r, _store_where(r["store"], key), "")
@@ -1026,8 +1027,9 @@ def test_the_committed_exe_carries_the_2_4_3_cube_map_help():
     """2.4.3: the cube map help says what face mode did on .124 under ICD 0.1.94
     (voodoo-cleanroom/vcr-kmd/evidence/perf_1216/icd094 and perf_1216/facesky) in place of
     2.4.2's "not yet run on this board" - the whole help as ctl_logic.h has it is in the
-    binary, 2.4.2's words are not - and the version 2.4.3. (What the help may and may not
-    claim is pinned natively: t_the_cube_map_help_says_what_face_mode_did_on_this_board.)"""
+    binary, 2.4.2's words are not. (What the help may and may not claim is pinned
+    natively: t_the_cube_map_help_says_what_face_mode_did_on_this_board; 2.4.4 added what
+    the sky viewpoints showed, and the version is pinned by the newest build's test.)"""
     data = EXE.read_bytes()
     text = _row_help("GL_CUBEMAP")
     assert text.startswith("The card cannot sample a cube map.")
@@ -1037,10 +1039,69 @@ def test_the_committed_exe_carries_the_2_4_3_cube_map_help():
     for s in (b"Face by face: ICD 0.1.94+, not yet run on this board.",
               b"about a thousand triangles a frame, well under a millisecond"):
         assert s not in data, f"the committed 3dfxctl.exe still says {s!r} - rebuild it (make)"
-    v = re.search(r'#define CTL_VERSION\s+"([0-9.]+)"', SRC).group(1)
-    assert v == "2.4.3", v
-    assert "2.4.3".encode("utf-16-le") in data, "the exe's VERSIONINFO is not 2.4.3"
+    # (the version is pinned by the newest build's test below)
 
+
+def test_the_committed_exe_carries_the_2_4_4_rows():
+    """2.4.4 (ICD 0.1.95, perf_1217/d3sky): the Vertex buffers row (RETROGL_VBO), its
+    gated values and its help; the cube map help with the sky the face mode drew; the
+    on-screen statistics help with what it cost on .124 (Glide 094 round 2); the reuse
+    help's note that 0.1.95's default leaves it nothing to key in DOOM 3 - each whole, as
+    ctl_logic.h has it, in the binary, the words they replace gone - and the version
+    2.4.4. (What the helps may claim is pinned natively:
+    t_the_vertex_buffer_row_offers_only_what_icd_0_1_95_declares and the 2.4.0/2.4.3
+    tests.)"""
+    data = EXE.read_bytes()
+    for rid, starts in (("GL_VBO", "Whether a game is offered GL_ARB_vertex_buffer_object"),
+                        ("GL_CUBEMAP", "The card cannot sample a cube map."),
+                        ("OSD", "A small panel in a corner of every Glide and OpenGL game"),
+                        ("GL_TNLREUSE", None)):
+        text = _row_help(rid)
+        if starts:
+            assert text.startswith(starts), rid
+        assert len(text) <= 1023, f"{rid}: {len(text)} characters - over the tooltip's 1023"
+        assert text.encode("ascii") in data, \
+            f"the committed 3dfxctl.exe lacks 2.4.4's {rid} help - rebuild it (make)"
+    assert "perf_1217/d3sky" in _row_help("GL_VBO") and "perf_1217/d3sky" in _row_help("GL_CUBEMAP")
+    assert "perf_1216/glide094" in _row_help("OSD")
+    for s in (b"RETROGL_VBO", b"RETROGL_CAP:RETROGL_VBO=1", b"RETROGL_CAP:RETROGL_VBO=0",
+              b"Vertex buffers", b"All but DOOM 3 - where the emulation applies (default)",
+              b"Every OpenGL game, DOOM 3 too - its blends come out wrong", b"No game"):
+        assert s in data, f"the committed 3dfxctl.exe lacks {s!r} - rebuild it (make)"
+    for s in (b"No sky has been seen (demo1 has none), so it is not the default.",
+              b"anti-aliasing. Not yet run on this board."):
+        assert s not in data, f"the committed 3dfxctl.exe still says {s!r} - rebuild it (make)"
+    v = re.search(r'#define CTL_VERSION\s+"([0-9.]+)"', SRC).group(1)
+    assert v == "2.4.4", v
+    assert "2.4.4".encode("utf-16-le") in data, "the exe's VERSIONINFO is not 2.4.4"
+
+
+
+def test_the_on_box_tooltip_check_names_the_longest_help():
+    """DEPLOY.md's on-box step 2 holds the pointer on the panel's LONGEST help, because no
+    XP tooltip has yet shown one that long (Wine's shows 1,023 characters; native
+    t_every_help_fits_its_tooltip). 2.4.4 made the reuse help (1,008) longer than the cube
+    map help the step named (982, then 998): the step must name the row that is longest
+    now, its length and its last words - else the XP check runs on a shorter tip and a cut
+    longer one goes unseen."""
+    helps = {}
+    for m in ROWHEAD.finditer(LOGIC):
+        try:
+            helps[m.group(1)] = (m.group(7), _row_help(m.group(1)))
+        except AssertionError:
+            continue                                  # a row with no help (NULL)
+    assert len(helps) > 20, "the rows' helps could not be read"
+    rid, (label, text) = max(helps.items(), key=lambda kv: len(kv[1][1]))
+    deploy = (CTL / "DEPLOY.md").read_text()
+    step = deploy[deploy.index("2. **Look at it**"):deploy.index("3. **Glide values**")]
+    step = " ".join(step.split())
+    assert label in step, f"on-box step 2 does not name the longest help's row ({label!r}, {rid})"
+    assert f"({len(text):,} characters)" in step, \
+        f"on-box step 2 does not give the longest help's length ({len(text):,})"
+    end = re.search(r'on XP it must end "([^"]+)"', step)
+    assert end and text.endswith(end.group(1)), \
+        f"on-box step 2's end words are not how the {rid} help ends: {text[-60:]!r}"
+    assert len(end.group(1)) >= 20, "end words too short to show the tip is whole"
 
 def test_the_aa_confirmation_names_the_quality_settings_and_speed_says_force():
     """Review of 2.4.1: the AA confirmation also unlocks the AA quality values (the

@@ -661,7 +661,11 @@ ICD_ENV_PINS = {"RETROGL_TEXCOMPRESS": "",
                 "RETROGL_AA_LOD_BIAS": "", "RETROGL_TNL_COMPACT": "",
                 # panel 2.4.0 (ICD 0.1.94 RETROGL_TNL_REUSE; the cube map row's new
                 # "face" rides in RETROGL_CUBEMAP above)
-                "RETROGL_TNL_REUSE": ""}
+                "RETROGL_TNL_REUSE": "",
+                # panel 2.4.4 (ICD 0.1.95 RETROGL_VBO): unset = "doom3", the ICD's own
+                # default - DOOM 3 is not offered vertex buffers. A "1" left by the panel
+                # would hand DOOM 3 its slipped colour pointers (perf_1217/d3sky).
+                "RETROGL_VBO": ""}
 # The 3dfx Control Panel's GLIDE-KEY rows whose every value is gated on our h5
 # Glide's capability markers (panel 2.4.0: the on-screen statistics, fork
 # retro3dfx-osd; the AA resolve filters, fork retro3dfx-quincunx). The panel

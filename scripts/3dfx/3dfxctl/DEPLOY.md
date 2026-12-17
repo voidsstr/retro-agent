@@ -61,9 +61,10 @@ environment (`HKCU\Environment`).
 | Texture sharpness | `HKCU\Environment` `FX_LOD_BIAS` = absent (-0.5) / -1.0 / 0 / 0.5 | ICD `fxsetup.c:566, 612` | same ¹ |
 | Texture compression (2.2.0) | `HKCU\Environment` `RETROGL_TEXCOMPRESS` = absent ("Game decides", the default: a game's compressed internal format - S3TC/DXTn, legacy S3TC, FXT1 - is stored compressed, S3TC/DXTn as FXT1, as 0.1.86 did) / 0 ("Off - full-quality textures": stored as plain GL_RGB/GL_RGBA) / force ("Force - plain textures compressed too", 2.3.0: ICD 0.1.92+ also stores a plain RGB/RGBA 2D texture a game did not ask to compress as FXT1 - not alpha, luminance or intensity textures, nor one the game keeps updating; offered only where an installed ICD declares it ³) | ICD **0.1.89+** (fork master `676acf3`): `fxsetup.c` `fxSetupShadowReset` → `fxtc_mode(getenv("RETROGL_TEXCOMPRESS"))` (`fxtexcomp.h`; "0"/"off" in either case, blanks ignored), read once at the first board open; applied in `fxddtex.c` `fxDDTexImage2D` (`fxtc_teximage`). The extension strings stay advertised and data that arrives pre-compressed (`glCompressedTexImage2D`) is stored as it arrives, in both modes. **0.1.86/0.1.88 do not read it**: the panel searches the system ICD **and every game-local copy of ours** (`retrogl.dll` in a game folder) for the name and says on the row which of them ignore it ² | same ¹ |
 | Real 16-bit colour (2.3.0) | `HKCU\Environment` `RETROGL_COLOR16` = absent / 1 | ICD **0.1.90+** `fxcolor16.h` `fxc16_switch`, applied ONLY in the ICD's own `wglChoosePixelFormat` when the display mode the game runs in is 16-bit or less (its own setting, or a desktop it keeps): a game that loads our driver by name and lets it choose the pixel format (Quake II `gl_driver retrogl`, whose 24-bit request becomes RGB565 with a 16-bit Z and no stencil). A game through Windows' `opengl32` (DOOM 3, CS 1.6, UT99 OpenGLDrv, ioquake3) or one that picks its own format (Quake III) gets what it asks for either way; `color16:` in `C:\retrogl.log` says which | same ¹ |
-| DOOM 3-class features (2.3.0): who gets them, DOT3 bump mapping, cube maps, two-sided stencil, constant polygon offset in hardware, texture sharpness under AA, indexed geometry | `HKCU\Environment` `RETROGL_EMULATE` / `RETROGL_DOT3` / `RETROGL_CUBEMAP` / `RETROGL_STENCIL2S` / `RETROGL_ZBIAS` / `RETROGL_AA_LOD_BIAS` / `RETROGL_TNL_COMPACT`; every value but the default gated ³. **2.4.0:** the cube map row's "On - skies and reflections drawn on the card, face by face" = `face` (ICD 0.1.94, fork branch `retro3dfx-094-cube` `fxcube.h`; NOT yet run on hardware) | ICD **0.1.93+** `fxdoom3.h`, read once at the first board open (`fxsetup.c` `fxDoom3ReadSwitches`) | same ¹ |
-| Reuse transformed vertices across passes (2.4.0, experimental) | `HKCU\Environment` `RETROGL_TNL_REUSE` = absent (off) / doom3 (only where `RETROGL_EMULATE` applies) / 1 (every OpenGL game), both gated ³ | ICD **0.1.94** (fork branch `retro3dfx-094-reuse`): `tnl/t_reuse.h` `tnlr_mode`, read in `fxDoom3ReadSwitches`. Measured on `.124` with `=1` (`voodoo-cleanroom/vcr-kmd/evidence/perf_1216/tnlreuse/`): no gain in DOOM 3 at 640x480 or 1024x768 - off by default, in no preset | same ¹ |
-| On-screen statistics, its hotkey and corner (2.4.0, experimental; 3D & Glide tab) | `HKLM\<key>` `FX_GLIDE_OSD` = absent (off) / fps / full; `FX_GLIDE_OSD_KEY` = absent (none) / 145 Scroll Lock / 122 F11 / 19 Pause; `FX_GLIDE_OSD_POS` = absent (top left) / tr / bl / br - all gated on our Glide's markers ³ | our h5 Glide, fork branch `retro3dfx-osd` (`glide3/src/gosd.c` `_grOsdEnv`, through `GETENV` = `hwcGetenv`, at `grGlideInit`); Glide and our-ICD OpenGL games; never drawn under anti-aliasing. Its values ask for NO confirmation (2.4.2 review: considered and left so - they are listed only once an OSD-capable Glide is installed, the group says "experimental" and the help "Not yet run on this board"; the OSD track's own hw plan, with the user present, is where it first runs). NOT yet run on hardware | next game launch |
+| DOOM 3-class features (2.3.0): who gets them, DOT3 bump mapping, cube maps, two-sided stencil, constant polygon offset in hardware, texture sharpness under AA, indexed geometry | `HKCU\Environment` `RETROGL_EMULATE` / `RETROGL_DOT3` / `RETROGL_CUBEMAP` / `RETROGL_STENCIL2S` / `RETROGL_ZBIAS` / `RETROGL_AA_LOD_BIAS` / `RETROGL_TNL_COMPACT`; every value but the default gated ³. **2.4.0:** the cube map row's "On - skies and reflections drawn on the card, face by face" = `face` (ICD 0.1.94, fork branch `retro3dfx-094-cube` `fxcube.h`). Run on `.124` (`voodoo-cleanroom/vcr-kmd/evidence/perf_1216/icd094/`, `perf_1216/facesky/`, `perf_1217/d3sky/`): 4,512 cube draws in demo1 on the card, none dropped, as fast as the default; glass reflections, and at four sky viewpoints the sky the default leaves black. One band at a pane's edge may be a cube-face seam, so it is not the default | ICD **0.1.93+** `fxdoom3.h`, read once at the first board open (`fxsetup.c` `fxDoom3ReadSwitches`) | same ¹ |
+| Reuse transformed vertices across passes (2.4.0, experimental) | `HKCU\Environment` `RETROGL_TNL_REUSE` = absent (off) / doom3 (only where `RETROGL_EMULATE` applies) / 1 (every OpenGL game), both gated ³ | ICD **0.1.94** (fork branch `retro3dfx-094-reuse`): `tnl/t_reuse.h` `tnlr_mode`, read in `fxDoom3ReadSwitches`. Measured on `.124` with `=1` (`voodoo-cleanroom/vcr-kmd/evidence/perf_1216/tnlreuse/`): no gain in DOOM 3 at 640x480 or 1024x768 - off by default, in no preset. It keys vertex-buffer draws only (`TNLR_NOKEY_CLIENT`), so under ICD 0.1.95's default (the next row) DOOM 3 has nothing to key; the 0.1.95 ICD's reuse log says so | same ¹ |
+| Vertex buffers (2.4.4) | `HKCU\Environment` `RETROGL_VBO` = absent (ICD default `doom3`: `GL_ARB_vertex_buffer_object` withheld where `RETROGL_EMULATE` applies, an image called `doom3*.exe` by default) / 1 (offered to every OpenGL game, DOOM 3 too) / 0 (offered to none), both gated ³. The ICD also takes `all` and `none`; the panel writes the digits | ICD **0.1.95** (fork branch `retro3dfx-095-vboguard` `d966fc8`): `tnl/t_vboguard.h` `tnlv_vbo_mode`, read in `fxsetup.c`. DOOM 3 sets its colour pointer for one vertex cache while another is bound; with `=1` the guard gives each such draw its current colour (10,850 draws on `.124`, none dropped), which stops 0.1.94's crash but leaves the terrain blends wrong (`voodoo-cleanroom/vcr-kmd/evidence/perf_1217/d3sky/`). Timedemo there: 12.1 and 12.2 fps by default, 11.7 with `=1` (640x480x32, bump mapping). In no preset | same ¹ |
+| On-screen statistics, its hotkey and corner (2.4.0, experimental; 3D & Glide tab) | `HKLM\<key>` `FX_GLIDE_OSD` = absent (off) / fps / full; `FX_GLIDE_OSD_KEY` = absent (none) / 145 Scroll Lock / 122 F11 / 19 Pause; `FX_GLIDE_OSD_POS` = absent (top left) / tr / bl / br - all gated on our Glide's markers ³ | our h5 Glide, fork branch `retro3dfx-osd` (`glide3/src/gosd.c` `_grOsdEnv`, through `GETENV` = `hwcGetenv`, at `grGlideInit`); Glide and our-ICD OpenGL games; never drawn under anti-aliasing. Its values ask for NO confirmation (2.4.2 review: considered and left so - they are listed only once an OSD-capable Glide is installed and the group says "experimental"). Run on `.124` in Glide 094's round 2 (`voodoo-cleanroom/vcr-kmd/evidence/perf_1216/glide094/`, unattended, cfg 5, no AA): `fps` cost nothing measurable in Quake III and 0.39 % in Quake II, `full` 1.4 % and 2.1 % (about 0.12 ms a frame); the panel is in the engines' own screenshots, `FX_GLIDE_OSD_POS=br` included. The hotkey (`FX_GLIDE_OSD_KEY`) has not been tried by hand. Since 2.4.4 the help gives those costs | next game launch |
 | AA edge filter (Quincunx), AA texture sharpening, 8x rook sample pattern (2.4.0, experimental; AA tab) | `HKLM\<key>` `FX_GLIDE_AA_FILTER` = absent (stock) / qx_sharp / qx_smooth; `FX_GLIDE_AA_LOD_BIAS` = absent / auto / -0.25 / -0.5 / -0.75 / -1.0 / -1.5 / -2.0; `FX_GLIDE_AA8_ROOKS` = absent / 1 - all gated ³. Any written value, `0` and `stock` included, arms the filter hooks (`hwcaaf.c` `hwcAafEnv`), so the default is always the DELETED value | our h5 Glide, fork branch `retro3dfx-quincunx` (`minihwc/hwcaaf.c`, `hwcGetenv`, at every board open). The filter needs 4x AA on four chips (cfg 7) or 2x on two (cfg 3); any other setting is refused and the refusal is logged in `C:\glideaa.log`. Act only while a game renders with AA (the row above). **2.4.1:** their values are listed only while "Allow EXPERIMENTAL anti-aliasing modes" is ticked, a new one asks for the AA confirmation (Apply refuses one without it), removing one never asks, and "Disarm AA now" deletes them (HKLM and HKCU Glide keys, read back) - a filter writes never-run slave-chip scaler registers at the next AA open. NOT yet run on hardware | next game launch |
 | Desktop refresh rate | the display mode (`ChangeDisplaySettingsEx`, `CDS_UPDATEREGISTRY`), only rates the driver lists for the current resolution/depth, none when the list is not filtered by the monitor | vcr-kmd mode set | **now**: one paced switch, a 15 s keep-or-revert dialog, read back (current, saved, and the driver's `cur_hz`) |
 | Text / Pattern fills / Straight lines on the 2D engine | `HKLM\...\Services\vcrmp\Diag` `Accel2DText` / `Accel2DPattern` / `Accel2DLine` = absent / 1 (REG_DWORD) | kernel `vcrmp.c:436-438` (`fill_info`, answering `IOCTL_VCR_INFO`, `vcrmp.c:741-747`) → display `vcrdd_2d.c:446-448` (`VcrDd2dInit`, called from `DrvEnableSurface`, `vcrdd.c:524`) | **now**: two paced switches (below), confirmed from the driver's `VCR_ESC_2D_STATS` |
@@ -412,11 +413,42 @@ the tooltip shows the whole help (982 characters, the panel's longest; Wine's
 tooltip shows at most 1,023, and `t_every_help_fits_its_tooltip` holds every
 row's help within that).
 
-**Text a later build changes:** 2.4.3's Cube maps help says no sky has been seen
-(demo1 has none) and that one band may be a cube-face seam. When a sky is
-captured on another map, or a reference render of frame 1700 settles the band
-(`perf_1216/facesky/README.md`), the help says what they showed, in a rebuild
-with a new version number. 2.4.3 keeps its text.
+**2.4.4** (2026-12-17; md5 `797f969f`, 461,793 bytes, the same 159 imports) is
+for ICD 0.1.95 (fork master `d966fc8`). It adds one row, **Vertex buffers**
+(`RETROGL_VBO`), the OpenGL tab's last, in a group of its own, "OpenGL
+compatibility": absent = the ICD's default `doom3` (DOOM 3, where
+`RETROGL_EMULATE` applies, is not offered `GL_ARB_vertex_buffer_object`),
+"Every OpenGL game, DOOM 3 too - its blends come out wrong" = `1`, "No game" =
+`0`, both gated ³, in no preset (Driver defaults deletes it). It is not marked
+experimental: the default and `1` both ran on `.124`
+(`voodoo-cleanroom/vcr-kmd/evidence/perf_1217/d3sky/`). Its help says why DOOM 3
+goes without (its own code sets a colour pointer for one vertex cache while
+another is bound), what `1` does there (the ICD's guard gives each such draw its
+current colour - 10,850 draws, none dropped - and the blends stay wrong) and the
+timedemo (12.1 and 12.2 fps by default, 11.7 offered). Three helps change:
+**Reuse transformed vertices** says 0.1.95's default leaves it nothing to key in
+DOOM 3 (it keys vertex-buffer draws only; the 0.1.95 ICD's reuse log says the
+same) - 1,008 characters, now the panel's longest, so on-box step 2 checks that
+tip; **Cube maps** says what face mode drew at the sky viewpoints (the sky the
+default leaves black, at four of them), the band still not settled, so face mode
+is still not the default; **On-screen statistics** gives what it cost on `.124`
+(Glide 094 round 2, `perf_1216/glide094`) in place of "Not yet run on this
+board." The bench pins `RETROGL_VBO` unset in every launch (`ICD_ENV_PINS`), so
+a value the panel left in `HKCU\Environment` never rides into a run. Built and
+committed, NOT published, not run on a box. Under Wine
+(`evidence/20261217_wine244/`): its `/report` is 2.4.3's plus the version line
+and the new row (both its values not offered - there is no ICD to read there),
+and the Reuse and Vertex buffers tooltips hold their whole helps.
+
+**Text a later build changes:** 2.4.4's Cube maps help says one band at a pane's
+edge may be a cube-face seam; when a reference render of `perf_1216/facesky`'s
+frame 1700 settles it, the help says what it showed. The AA edge filter, AA
+texture sharpening and 8x rook pattern helps still say they have not run on this
+board; the Quincunx filter has since run on `.124` (rounds B and C, 2026-12-16,
+the user watching; their evidence and the user's verdict on the CRT are not yet
+landed), and those helps say what the rounds showed once they are. The
+statistics hotkey (`FX_GLIDE_OSD_KEY`) has not been tried by hand. Each change
+comes in a rebuild with a new version number; 2.4.4 keeps its text.
 
 ## The agent deploys it (agent 1.94.0+)
 
@@ -488,10 +520,12 @@ the user at the box").
    `4 x VSA-100, 64 MB each = 256 MB (the 256 MB VBIOS mode)`, desktop mode, SLI
    idle, AA off), each tab, the tooltips, and that the Advanced tab's override
    list is what `/report` said. Among the tooltips, hold the pointer on the
-   OpenGL tab's Cube maps list: its help is the panel's longest (982
-   characters), only Wine's comctl32 has shown it, and on XP it must end "so it
-   is not the default." - a tip cut short there means XP's tooltip holds less
-   than Wine's 1,023 characters, and the longer helps need shortening.
+   OpenGL tab's Reuse transformed vertices across passes list: its help is the
+   panel's longest (1,008 characters), only Wine's comctl32 has shown it, and on
+   XP it must end "(Vertex buffers, below): nothing to key." - a tip cut short
+   there means XP's tooltip holds less than Wine's 1,023 characters, and the
+   longer helps need shortening. (Up to 2.4.3 this step named the Cube maps
+   help, then the longest.)
 3. **Glide values** (e.g. Mipmap dithering on, 16-bit video filter "4x1",
    Glide gamma 1.20) → Apply. Verify the post-condition, not the summary:
    `REGREAD HKLM SYSTEM\CurrentControlSet\Services\3dfxvs\Device0\glide` →
@@ -620,5 +654,22 @@ case, face mode still not the default and no preset writes it),
 `t_every_help_fits_its_tooltip` (every row's help within the 1,023 characters
 Wine's tooltip shows) and
 `tests/python/test_3dfxctl_panel.py::test_the_committed_exe_carries_the_2_4_3_cube_map_help`
-(the whole help in the binary, the version 2.4.3).
+(the whole help in the binary).
+2.4.4's (ICD 0.1.95's Vertex buffers): native
+`t_the_vertex_buffer_row_offers_only_what_icd_0_1_95_declares` (the row's tab,
+store, reader and flags; absent = the ICD's default, `1` and `0` gated on their
+markers, no explicit `doom3`; both offered where a 0.1.95-shaped image declares
+them, not implemented where a 0.1.94-shaped one declares a list without them -
+and that image does not read the row; Driver defaults deletes it, the other
+presets keep it; the help's measured claims, and none it cannot make);
+`t_every_help_fits_its_tooltip` now also pins WHICH row's help is the longest
+and how it ends; the 2.4.0 and 2.4.3 tests pin the Reuse, Cube maps and
+statistics texts;
+`tests/python/test_3dfxctl_panel.py::test_the_committed_exe_carries_the_2_4_4_rows`
+(the four helps whole in the binary, the new values and labels, the old words
+gone, the version 2.4.4) and
+`::test_the_on_box_tooltip_check_names_the_longest_help` (on-box step 2 names
+the longest help's row, its length and its last words);
+`tests/python/test_v56k_bench.py::test_every_launch_pins_the_icds_texture_storage`
+(`RETROGL_VBO` pinned unset).
 Evidence from the QEMU test bed: `evidence/`.

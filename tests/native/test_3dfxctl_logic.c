@@ -82,6 +82,8 @@
 #include "munit.h"
 #include "../../scripts/3dfx/3dfxctl/ctl_logic.h"
 
+static int help_says(const char *help, const char *phrase);   /* section 11 */
+
 /* the ICD's real capability table (fork retro3dfx-gl fxcaps.h rgl_caps[]): this
  * checkout's clone, else the main tree's, else the byte-identical pin
  * tests/native/fxcaps_pin.h (tests/python/test_icd_caps_source.py keeps it equal) */
@@ -618,19 +620,19 @@ TEST(t_the_table_keeps_each_tabs_groups_together)
         if (a->lanes == CTL_LANE_VINTAGE)
             for (b = a; b->name; b++)
                 CHECK(b->lanes == CTL_LANE_VINTAGE, "an our-stack row after the vintage rows");
-    /* Texture compression right after Texture sharpness; then the 2.3.0 rows and
-     * 2.4.0's transformed-vertex reuse in this order, and nothing of the OpenGL tab
-     * after them */
+    /* Texture compression right after Texture sharpness; then the 2.3.0 rows,
+     * 2.4.0's transformed-vertex reuse and 2.4.4's vertex buffers in this order, and
+     * nothing of the OpenGL tab after them */
     CHECK_EQ_I(row_index(CTL_ID_GL_TEXCOMPRESS), row_index(CTL_ID_GL_LODBIAS) + 1);
     {
         static const int after[] = { CTL_ID_GL_COLOR16, CTL_ID_GL_EMULATE, CTL_ID_GL_DOT3,
                                      CTL_ID_GL_CUBEMAP, CTL_ID_GL_STENCIL2S, CTL_ID_GL_ZBIAS,
                                      CTL_ID_GL_AALODBIAS, CTL_ID_GL_TNLCOMPACT,
-                                     CTL_ID_GL_TNLREUSE };
+                                     CTL_ID_GL_TNLREUSE, CTL_ID_GL_VBO };
         unsigned k;
         for (k = 0; k < sizeof after / sizeof after[0]; k++)
             CHECK_EQ_I(row_index(after[k]), row_index(CTL_ID_GL_TEXCOMPRESS) + 1 + (int)k);
-        for (a = ctl_rows + row_index(CTL_ID_GL_TNLREUSE) + 1; a->name; a++)
+        for (a = ctl_rows + row_index(CTL_ID_GL_VBO) + 1; a->name; a++)
             CHECK(!(a->lanes == CTL_LANE_VCR && a->tab == CTL_TAB_GL), "an OpenGL row after them");
     }
     /* 2.4.0: the on-screen statistics close the 3D & Glide tab (after the splash
@@ -728,8 +730,9 @@ TEST(t_a_row_only_the_icd_reads_is_judged_against_the_installed_icd)
     const ctl_row *r, *tc = ctl_row_by_id(CTL_ID_GL_TEXCOMPRESS);
     unsigned long n86 = sizeof img_0186 - 1, nnew = sizeof img_new - 1;
     int ignored86 = 0, ignorednew = 0;
-    /* the rows only the ICD reads: the OpenGL tab's four, 2.3.0's eight and 2.4.0's
-     * transformed-vertex reuse (the 2.4.0 Glide-key rows are Glide's) */
+    /* the rows only the ICD reads: the OpenGL tab's four, 2.3.0's eight, 2.4.0's
+     * transformed-vertex reuse and 2.4.4's vertex buffers (the 2.4.0 Glide-key rows are
+     * Glide's) */
     for (r = ctl_rows; r->name; r++) {
         int want = r->id == CTL_ID_GL_GAMMA || r->id == CTL_ID_GL_DITHER ||
                    r->id == CTL_ID_GL_LODBIAS || r->id == CTL_ID_GL_TEXCOMPRESS ||
@@ -737,7 +740,7 @@ TEST(t_a_row_only_the_icd_reads_is_judged_against_the_installed_icd)
                    r->id == CTL_ID_GL_DOT3 || r->id == CTL_ID_GL_CUBEMAP ||
                    r->id == CTL_ID_GL_STENCIL2S || r->id == CTL_ID_GL_ZBIAS ||
                    r->id == CTL_ID_GL_AALODBIAS || r->id == CTL_ID_GL_TNLCOMPACT ||
-                   r->id == CTL_ID_GL_TNLREUSE;
+                   r->id == CTL_ID_GL_TNLREUSE || r->id == CTL_ID_GL_VBO;
         CHECK_EQ_I(ctl_icd_only(r), want);
     }
     /* vsync and the queue are environment rows the ICD reads, but Glide reads them
@@ -804,7 +807,7 @@ TEST(t_a_row_only_the_icd_reads_is_judged_against_the_installed_icd)
                     r->id == CTL_ID_GL_DOT3 || r->id == CTL_ID_GL_CUBEMAP ||
                     r->id == CTL_ID_GL_STENCIL2S || r->id == CTL_ID_GL_ZBIAS ||
                     r->id == CTL_ID_GL_AALODBIAS || r->id == CTL_ID_GL_TNLCOMPACT ||
-                    r->id == CTL_ID_GL_TNLREUSE;
+                    r->id == CTL_ID_GL_TNLREUSE || r->id == CTL_ID_GL_VBO;
         if (ctl_icd_ignores(r, 1, ctl_icd_names(r, img_0186, n86))) {
             ignored86++;
             CHECK(r->id == CTL_ID_GL_TEXCOMPRESS || later, "0.1.86 ignores an older row");
@@ -814,8 +817,8 @@ TEST(t_a_row_only_the_icd_reads_is_judged_against_the_installed_icd)
             CHECK(later, "the 0.1.89 image ignores a row it reads");
         }
     }
-    CHECK_EQ_I(ignored86, 10);
-    CHECK_EQ_I(ignorednew, 9);
+    CHECK_EQ_I(ignored86, 11);       /* 2.4.4: + vertex buffers (RETROGL_VBO, ICD 0.1.95) */
+    CHECK_EQ_I(ignorednew, 10);
     /* no ICD read (none registered, unreadable) proves nothing */
     CHECK(!ctl_icd_ignores(tc, 0, 0), "an unread ICD judged");
     /* a Glide-read row is never judged, whatever the ICD carries */
@@ -1469,8 +1472,16 @@ TEST(t_the_2_4_0_rows_are_where_their_readers_read_them)
             CHECK(c->cap && ctl_cap_reader(c->cap) == CTL_RD_GLIDE, "an ungated 2.4.0 Glide value");
         CHECK(!ctl_icd_only(r), "a Glide row judged against the ICD");
     }
-    CHECK(strstr(ctl_row_by_id(CTL_ID_OSD)->help, "Not yet run on this board") != NULL,
-          "the OSD's help hides that it never ran");
+    /* 2.4.4: the overlay ran on .124 (Glide 094 round 2, perf_1216/glide094): its help
+     * says what it cost there, and no longer that it never ran */
+    CHECK(strstr(ctl_row_by_id(CTL_ID_OSD)->help, "Run on this board (Glide 094, "
+                  "perf_1216/glide094): the frame rate cost nothing measurable in Quake III "
+                  "and 0.4 % in Quake II, Full 1.4 % and 2.1 %") != NULL,
+          "the OSD's help hides its measured cost");
+    CHECK(!help_says(ctl_row_by_id(CTL_ID_OSD)->help, "not yet run"),
+          "the OSD's help still says it never ran");
+    CHECK(help_says(ctl_row_by_id(CTL_ID_OSD)->help, "in the games' own screenshots"),
+          "the OSD's help: the panel is in the engines' screenshots");
     CHECK(strstr(ctl_row_by_id(CTL_ID_AA_FILTER)->help, "Not yet run on this board") != NULL,
           "the AA filter's help hides that it never ran");
     /* the AA filter needs 4x AA on four chips or 2x on two (r08; h5aafilter.h) */
@@ -1531,6 +1542,11 @@ TEST(t_the_2_4_0_rows_are_where_their_readers_read_them)
         CHECK(strstr(r->help, "perf_1216/tnlreuse") && strstr(r->help, "no gain"),
               "reuse: its help hides the measured result");
         CHECK(!strstr(r->help, "+1.5"), "reuse: its help quotes the estimate the A/B refuted");
+        /* 2.4.4: it keys buffer-object vertices only, and ICD 0.1.95 withholds them from
+         * DOOM 3 by default (RETROGL_VBO) - the help says so */
+        CHECK(strstr(r->help, "Under ICD 0.1.95's default DOOM 3 has no vertex buffers "
+                              "(Vertex buffers, below): nothing to key.") != NULL,
+              "reuse: its help hides that 0.1.95's default leaves it nothing in DOOM 3");
     }
     /* new ids go last, our lane's range */
     CHECK(CTL_ID_GL_TNLREUSE == CTL_ID_GL_TNLCOMPACT + 1 && CTL_ID_AA8_ROOKS < CTL_ID_V_CLOCK,
@@ -1729,11 +1745,19 @@ TEST(t_the_cube_map_help_says_what_face_mode_did_on_this_board)
     CHECK(strstr(r->help, "4,512 cube draws on the card, none dropped") != NULL, "what it drew");
     CHECK(strstr(r->help, "as fast as the default (perf_1216/icd094)") != NULL, "its speed");
     /* what the picture showed, and what it did not settle */
-    CHECK(strstr(r->help, "(perf_1216/facesky), it adds glass reflections the default leaves out")
+    CHECK(strstr(r->help, "It adds glass reflections the default leaves out (perf_1216/facesky)")
           != NULL, "what face mode adds");
-    CHECK(strstr(r->help, "may be a cube-face seam (not settled)") != NULL, "the band");
-    CHECK(strstr(r->help, "No sky has been seen (demo1 has none), so it is not the default.") != NULL,
-          "why it is not the default");
+    /* 2.4.4: the sky, seen at the viewpoints found from the map data (perf_1217/d3sky) -
+     * FOUR, the viewpoints with a skip frame to compare (delta1_a has none) */
+    CHECK(strstr(r->help, "at four sky viewpoints, the sky the default leaves black "
+                          "(perf_1217/d3sky)") != NULL, "the sky it drew");
+    CHECK(strstr(r->help, "may be a cube-face seam; until that is settled, it is not the "
+                          "default.") != NULL, "the band, and why it is not the default");
+    CHECK(!help_says(r->help, "no sky has been seen") && !help_says(r->help, "demo1 has none"),
+          "2.4.3's \"no sky\" after the sky was seen");
+    CHECK(!help_says(r->help, "five sky viewpoints") && !help_says(r->help, "every sky") &&
+          !help_says(r->help, "all the sky") && !help_says(r->help, "the whole sky"),
+          "a sky claim the frames do not show (hell1: 55 % and 39 % of the sky pixels)");
     /* 2.4.2's words are gone, and nothing claims more than the runs (in any case) */
     CHECK(!help_says(r->help, "not yet run on this board"), "2.4.2's \"not yet run\"");
     CHECK(!help_says(r->help, "about a thousand triangles"), "2.4.2's design estimate");
@@ -1744,7 +1768,7 @@ TEST(t_the_cube_map_help_says_what_face_mode_did_on_this_board)
     CHECK(!help_says(r->help, "no visible seam") && !help_says(r->help, "no seams") &&
           !help_says(r->help, "seamless"), "a seam claim the band does not allow");
     CHECK(!help_says(r->help, "skies are drawn") && !help_says(r->help, "sky drawn"),
-          "a sky nobody has seen");
+          "a sky claim without its viewpoints and evidence");
     /* the matcher itself: a capitalised claim is found, a near miss is not */
     CHECK(help_says("Seen. All 4,512 cube draws.", "all 4,512") &&
           help_says("SKIES ARE DRAWN", "skies are drawn") &&
@@ -1768,14 +1792,19 @@ TEST(t_the_cube_map_help_says_what_face_mode_did_on_this_board)
 /* A row's help is shown ONLY as its control's tooltip (3dfxctl.c tip_add: TTM_ADDTOOLA with
  * lpszText = the help). Wine's comctl32 copies a tool's text into a 1,024-WCHAR buffer
  * (tooltips.c, INFOTIPSIZE, the NUL included), so a help of 1,024 characters or more loses
- * its end in the tip and nothing says so. 2.4.3's cube map help, 982 characters, is the
- * longest; no XP tooltip has shown one that long yet (DEPLOY.md, on-box step 2, names it).
- * The help is ASCII, so its bytes are its characters. */
+ * its end in the tip and nothing says so. No XP tooltip has shown a help that long yet, so
+ * DEPLOY.md's on-box step 2 holds the pointer on the LONGEST help and reads its last words:
+ * 2.4.3's cube map help (982 characters) until 2.4.4, whose reuse help (1,008, the note
+ * that ICD 0.1.95's default leaves it nothing to key in DOOM 3) is longer. This test pins
+ * which row that is and how it ends; tests/python/test_3dfxctl_panel.py
+ * ::test_the_on_box_tooltip_check_names_the_longest_help pins DEPLOY.md to the same row,
+ * length and words. The help is ASCII, so its bytes are its characters. */
 #define CTL_TIP_CHARS 1023
-#define CUBE_HELP_END "so it is not the default."
+#define LONGEST_HELP_ID CTL_ID_GL_TNLREUSE
+#define LONGEST_HELP_END "(Vertex buffers, below): nothing to key."
 TEST(t_every_help_fits_its_tooltip)
 {
-    const ctl_row *r;
+    const ctl_row *r, *top = NULL;
     size_t n, longest = 0;
     int rows = 0;
     char msg[200];
@@ -1784,8 +1813,10 @@ TEST(t_every_help_fits_its_tooltip)
         if (!r->help)
             continue;
         n = strlen(r->help);
-        if (n > longest)
+        if (n > longest) {
             longest = n;
+            top = r;
+        }
         if (n > CTL_TIP_CHARS) {
             snprintf(msg, sizeof msg, "the help of %s (\"%s\") is %u characters - the tooltip "
                      "shows %d", r->name[0] ? r->name : "(mode)", r->label ? r->label : "",
@@ -1794,12 +1825,115 @@ TEST(t_every_help_fits_its_tooltip)
         }
     }
     CHECK(rows > 20 && longest > 0, "the table was not read");
-    /* the words DEPLOY.md's on-box step 2 looks for at the end of the cube map tooltip */
-    r = ctl_row_by_id(CTL_ID_GL_CUBEMAP);
+    /* the row DEPLOY.md's on-box step 2 holds the pointer on is the longest, and its tip
+     * ends with the words that step looks for */
+    CHECK(top && top->id == LONGEST_HELP_ID, "the longest help is not the row DEPLOY.md's "
+          "on-box step 2 checks on XP - update LONGEST_HELP_ID/_END and that step");
+    r = ctl_row_by_id(LONGEST_HELP_ID);
     n = r && r->help ? strlen(r->help) : 0;
-    CHECK(n > strlen(CUBE_HELP_END) && n <= CTL_TIP_CHARS &&
-          strcmp(r->help + n - strlen(CUBE_HELP_END), CUBE_HELP_END) == 0,
-          "the cube map help ends \"" CUBE_HELP_END "\" inside the tooltip");
+    CHECK(n > strlen(LONGEST_HELP_END) && n <= CTL_TIP_CHARS &&
+          strcmp(r->help + n - strlen(LONGEST_HELP_END), LONGEST_HELP_END) == 0,
+          "the longest help ends \"" LONGEST_HELP_END "\" inside the tooltip");
+}
+
+/* ---- 12. panel 2.4.4 (ICD 0.1.95's vertex buffers) -------------------------------------- */
+
+/* ICD 0.1.95 (fork retro3dfx-095-vboguard d966fc8, tnl/t_vboguard.h tnlv_vbo_mode, its
+ * fxcaps.h lines) and a 0.1.94-shaped image that reads the reuse switch but has no
+ * RETROGL_VBO at all */
+static const char img_095vbo[] =
+    "MZ\x90\0RETROGL_TNL_REUSE\0RETROGL_VBO\0RETROGL_CAPS 1\0"
+    "RETROGL_CAP:RETROGL_TNL_REUSE=0\0RETROGL_CAP:RETROGL_TNL_REUSE=doom3\0"
+    "RETROGL_CAP:RETROGL_TNL_REUSE=1\0RETROGL_DEFAULT:RETROGL_TNL_REUSE=0\0"
+    "RETROGL_CAP:RETROGL_VBO=0\0RETROGL_CAP:RETROGL_VBO=doom3\0RETROGL_CAP:RETROGL_VBO=1\0"
+    "RETROGL_DEFAULT:RETROGL_VBO=doom3\0[voodoo-cleanroom 0.1.95]\0tail";
+static const char img_094vbo[] =
+    "MZ\x90\0RETROGL_TNL_REUSE\0RETROGL_CAPS 1\0"
+    "RETROGL_CAP:RETROGL_TNL_REUSE=0\0RETROGL_CAP:RETROGL_TNL_REUSE=doom3\0"
+    "RETROGL_CAP:RETROGL_TNL_REUSE=1\0RETROGL_DEFAULT:RETROGL_TNL_REUSE=0\0"
+    "[voodoo-cleanroom 0.1.94]\0tail";
+
+/* Run on .124 (perf_1217/d3sky, 2026-12-17, cfg 5): with "1" the guard gave 10,850 DOOM 3
+ * draws their current colour, none dropped, and the terrain blends were still wrong; the
+ * timedemo read 12.1 / 12.2 fps by default against 11.7 with "1" (round_095). */
+TEST(t_the_vertex_buffer_row_offers_only_what_icd_0_1_95_declares)
+{
+    const ctl_row *r = ctl_row_by_id(CTL_ID_GL_VBO);
+    const ctl_choice *on, *off, *c;
+    char c95[CTL_CAPS_MAX], c94[CTL_CAPS_MAX];
+    const char *one[1], *both[2], *v;
+    char buf[8];
+    int p, n = 0;
+    CHECK(r != NULL, "the vertex buffer row");
+    if (!r)
+        return;
+    CHECK(strcmp(r->name, "RETROGL_VBO") == 0, "its name");
+    CHECK_EQ_I((int)r->lanes, CTL_LANE_VCR);
+    CHECK_EQ_I(r->tab, CTL_TAB_GL);
+    CHECK_EQ_I(r->store, CTL_ST_ENV);                 /* the ICD's getenv() only */
+    CHECK_EQ_I(r->when, CTL_WHEN_EXPLORER);
+    CHECK_EQ_I(r->kind, CTL_K_CHOICE);
+    CHECK_EQ_U(r->flags, CTL_F_R_ICD);               /* the default and "1" both ran on .124 */
+    CHECK(ctl_icd_only(r), "a row only the ICD reads");
+    /* absent = the ICD's own default (doom3), first; "1" and "0" each gated on its marker;
+     * no explicit doom3 (the declared default is the absent choice, never written) */
+    CHECK(r->choices[0].value == NULL && r->choices[0].cap == NULL &&
+          strstr(r->choices[0].label, "(default)") && strstr(r->choices[0].label, "DOOM 3"),
+          "the default is absent and says who goes without");
+    on = ctl_choice_for(r, "1");
+    off = ctl_choice_for(r, "0");
+    CHECK(on && on->cap && strcmp(on->cap, "RETROGL_CAP:RETROGL_VBO=1") == 0, "the 1 marker");
+    CHECK(off && off->cap && strcmp(off->cap, "RETROGL_CAP:RETROGL_VBO=0") == 0, "the 0 marker");
+    CHECK(ctl_choice_for(r, "doom3") == NULL, "the declared default written as a value");
+    for (c = r->choices; c->label; c++)
+        n++;
+    CHECK_EQ_I(n, 3);
+    CHECK(on && help_says(on->label, "wrong"), "offering it to DOOM 3 hides the wrong blends");
+    /* gated: offered where the 0.1.95 image declares it, NOT implemented on the 0.1.94 one
+     * (a capability list without the value), and the 0.1.94 image does not read the row */
+    CHECK(ctl_caps_collect(img_095vbo, sizeof img_095vbo - 1, c95, sizeof c95) == 9,
+          "the 0.1.95 image's markers");
+    CHECK(ctl_caps_collect(img_094vbo, sizeof img_094vbo - 1, c94, sizeof c94) == 5,
+          "the 0.1.94 image's markers");
+    one[0] = c95;
+    CHECK_EQ_I(ctl_choice_state(on, 1, one), CTL_CS_ALL);
+    CHECK_EQ_I(ctl_choice_state(off, 1, one), CTL_CS_ALL);
+    one[0] = c94;
+    CHECK_EQ_I(ctl_choice_state(on, 1, one), CTL_CS_NONE);
+    CHECK(!ctl_choice_listed(r, on, ctl_choice_state(on, 1, one), 1), "listed for 0.1.94");
+    both[0] = c95;
+    both[1] = c94;
+    CHECK_EQ_I(ctl_choice_state(on, 2, both), CTL_CS_SOME);
+    CHECK(ctl_icd_names(r, img_095vbo, sizeof img_095vbo - 1), "0.1.95 reads RETROGL_VBO");
+    CHECK(!ctl_icd_names(r, img_094vbo, sizeof img_094vbo - 1), "0.1.94 taken to read it");
+    CHECK(ctl_icd_ignores(r, 1, ctl_icd_names(r, img_094vbo, sizeof img_094vbo - 1)),
+          "0.1.94 not said to ignore the row");
+    CHECK(strcmp(ctl_caps_default(c95, "RETROGL_VBO"), "doom3") == 0, "the declared default");
+    /* the presets: Driver defaults deletes it, quality and speed leave it alone - neither
+     * has a reason to change who gets vertex buffers */
+    CHECK_EQ_I(ctl_preset_value(CTL_PRESET_DEFAULTS, CTL_ID_GL_VBO, 4, &v, buf, sizeof buf),
+               CTL_PRESET_SET);
+    CHECK(v == CTL_ABSENT, "Driver defaults keeps RETROGL_VBO");
+    for (p = 0; p < CTL_NPRESETS; p++) {
+        if (p == CTL_PRESET_DEFAULTS)
+            continue;
+        CHECK_EQ_I(ctl_preset_value(p, CTL_ID_GL_VBO, 4, &v, buf, sizeof buf), CTL_PRESET_KEEP);
+    }
+    /* the help says what ran and what it measured, and claims nothing more */
+    CHECK(strstr(r->help, "GL_ARB_vertex_buffer_object") != NULL, "the extension");
+    CHECK(strstr(r->help, "(10,850 draws on this board, none dropped), but the blends stay "
+                          "wrong.") != NULL, "what the guard did with 1");
+    CHECK(strstr(r->help, "Measured on this board (perf_1217/d3sky, DOOM 3 at 640x480 with "
+                          "bump mapping): 12.1 and 12.2 fps by default, 11.7 offered.") != NULL,
+          "the measured cost");
+    CHECK(strstr(r->help, "ICD 0.1.95+.") != NULL, "the ICD it needs");
+    CHECK(!help_says(r->help, "faster") && !help_says(r->help, "no cost") &&
+          !help_says(r->help, "costs nothing") && !help_says(r->help, "right colours too"),
+          "a claim the runs do not show");
+    CHECK(!help_says(r->help, "every draw") && !help_says(r->help, "all draws"),
+          "an \"all\" the guard's count does not show");
+    /* new ids go last, our lane's range */
+    CHECK(CTL_ID_GL_VBO == CTL_ID_AA8_ROOKS + 1 && CTL_ID_GL_VBO < CTL_ID_V_CLOCK, "the 2.4.4 id");
 }
 
 MUNIT_MAIN("3dfxctl logic (the 3dfx Control Panel's decisions, true source)",
@@ -1838,4 +1972,5 @@ MUNIT_MAIN("3dfxctl logic (the 3dfx Control Panel's decisions, true source)",
     RUN(t_maximum_speed_says_it_forces_fxt1_compression);
     RUN(t_the_cube_map_help_says_what_face_mode_did_on_this_board);
     RUN(t_every_help_fits_its_tooltip);
+    RUN(t_the_vertex_buffer_row_offers_only_what_icd_0_1_95_declares);
 )
