@@ -1,0 +1,9 @@
+DOOM 3 demo1 frames (white cube set: only the glass's cube maps replaced), PSNR vs the llvmpipe reference, dB
+frame  0.1.97 FXT1  0.1.98 FXT1  0.1.97 uncomp
+    5        34.44        27.70        35.55
+    9        27.77        31.59        31.43
+   10        26.04        25.41        26.02
+   13        35.06        38.45        30.71
+   14        31.05        30.98        31.74
+   16        33.14        33.20        32.69
+mean         31.25        31.22        31.35
