@@ -93,7 +93,14 @@ DOOM 3's own switch, same ICD 0.1.94, same box state:
   began about ten minutes in); nothing was sent to the box to prove it mid-run, because waking DOOM 3
   means a mode switch on an unattended box. `d3shots_spots.py` now keeps the box awake (a SHIFT every 4
   minutes, as `gpu_ab.py` `wake()` does; a screensaver found up is ended and reported), and `run_095.sh`
-  has `delta1` back in its list.
+  has `delta1` back in its list. The arm ran to its 2,400 s limit with the same four screenshots and
+  closed cleanly (02:48).
+- **The sky, with vertex buffers off** (`compare_novbo.txt`, `sbs_novbo_skip_vs_face.png`: `skip`
+  left, `face` right). `face` draws DOOM 3's red cloud sky where `skip` leaves black: at
+  `commoutside_a` and `mc_underground_a` every sky pixel changes (luminance 0 -> 36.5 and 0 -> 37.6),
+  at `hell1_a` 55 % and at `hell1_b` 39 % of them; 99.7-100 % of all changed pixels are inside the
+  predicted sky class, and the rest of the frame changes by at most 1.7 % - the cube-map face path
+  draws the sky and nothing else.
 - **The terrain colours.** `cmp_commoutside_vbo_on_off.png` crops `commoutside_a` from both runs'
   `skip` arm: with vertex buffers the sand/rock blend edges are rainbow-tinted (green, magenta,
   yellow - the light vectors read as colours); without them they are a pale sand, DOOM 3's own vertex
@@ -115,22 +122,93 @@ Two parts (fork `voidsstr/retro3dfx-gl` branch `retro3dfx-095-vboguard`, `voodoo
   5's path, with the right colours. `1` offers it everywhere (0.1.94's behaviour, with the guard),
   `0` to no one.
 
-Regression tests (`tests/README.md`): `tests/native/test_icd_vboguard.c`,
-`tests/python/test_icd_vboguard_source.py`, and `tests/python/test_icd_vboguard_real_mesa.py`, which
-compiles the whole `t_array_api.c` natively and replays DOOM 3's colour pointer on eleven array paths
-over buffers whose stores end at an unmapped page: 0.1.95's file draws every one with the current
-colour; 0.1.94's faults on every one.
+**The review (2026-12-17, three reviewers and a 41-mutant run) found two bugs in the first build
+(fork `eac2117`), fixed in `d966fc8`:**
 
-*On `.124`:* pending (`run_095.sh`).
+- *glDrawRangeElements' range path.* Mesa imports the vertices `[0, end]` whatever the indices are, and
+  the guard checked `max(end, largest index)`: a legal `glDrawRangeElements(0, 900)` over a
+  900-vertex buffer whose indices all lie in `[0, 899]` was **dropped** (or, for a non-position array,
+  given its current value). With an array in a buffer object the range path now reads `[0, the largest
+  index]` - exact, and nothing past the store; a largest index too big for one vertex buffer takes
+  Mesa's loopback.
+- *Edge flags.* `glEdgeFlagPointer` stores Mesa's private type `GL_BOOLEAN` (`0x9999`), which the
+  guard sized 0, so every edge-flag array in a buffer object read the current flag. And Mesa 6.2's own
+  import of that type (`array_cache/ac_import.c`) calls a NULL translate function - in **every** build
+  of this ICD up to 0.1.94 - for any edge-flag array drawn with unfilled polygons. Both fixed; DOOM 3
+  draws no edge flags.
+- Also: `RETROGL_VBO` takes `all`/`none`, and the creation log no longer calls `RETROGL_TNL_REUSE`
+  "on" when vertex buffers are withheld (it keys only buffer-object vertices, so it can key nothing).
+
+Regression tests (`tests/README.md`): `tests/native/test_icd_vboguard.c`,
+`tests/python/test_icd_vboguard_source.py`, `tests/python/test_icd_vboguard_real_mesa.py` - the whole
+`t_array_api.c` compiled natively, DOOM 3's colour pointer replayed on eleven array paths over buffers
+whose stores end at an unmapped page, plus the review's scenes X1-X10 and Y1-Y3; 0.1.95's file draws
+every one right, 0.1.94's faults on all the DOOM 3 draws and X1-X10, and `eac2117` fails exactly X6,
+X9, Y1, Y2 and Y3 - and `tests/python/test_icd_edgeflag_real_mesa.py` (the true `ac_import.c`: each
+vertex its own flag; 0.1.94's file faults on the NULL call).
+
+The DLL on the box: `../icd095/opengl32_retail_v0.1.95.dll`, md5 `67f20412c8ed3349478358ddf233d6e5`.
+
+*On `.124`* (`run_095.sh`, `run_095.out`, 02:51-03:29; the defaults unless said):
+
+- **`skip95`: 4 of 5 screenshots, and no crash at the two viewpoints where 0.1.94 died**
+  (`commoutside_a`, `mc_underground_a`). Its frames are 0.1.94's with vertex buffers off (section 5)
+  to the pixel at `hell1_a` and `mc_underground_a`; `commoutside_a` differs only where a floating
+  monster had moved in a doorway, `hell1_b` in 469 pixels at the frame's left and right edges. Then
+  **DOOM 3 ended by itself right after `delta1` loaded** - section 7.
+- **`face95`: 5 of 5, and the first `delta1_a` frame** (`shots/face95_delta1_a.png`): the desert sky
+  drawn through the glass where the class mask (`masks/delta1_a_mask.png`) predicts it, then a clean
+  quit.
+- **`skip95vbo` (`RETROGL_VBO=1`, vertex buffers offered as in 0.1.94; `spots_nodelta.json`): 4 of
+  4, no crash.** The guard caught DOOM 3's slip on its first draw - `vbo guard: FIRST array past its
+  buffer - the colour array of a draw reading vertices 0..166 needed 10020 bytes of buffer object 827,
+  which holds 2004` (167 vertices at the ambient cache's 60-byte stride, read from the lighting cache's
+  12 bytes a vertex) - and gave 10,850 draws their current colour; none were dropped. That keeps
+  DOOM 3 alive, but its blends are still wrong (`sbs_vbo_guard_blend_slip.png`: `skip95`, `skip95vbo`,
+  the changed pixels in magenta; `cmp_commoutside_vbo_094_vbo1_095_default.png`: 0.1.94 with vertex
+  buffers, 0.1.95 with them, 0.1.95's default). 0.1.94's rainbow rims are gone and the borders are
+  blotchy instead: against the default, 25,599 pixels of `commoutside_a` differ by more than 8 levels
+  (0.1.94's frame: 13,927) and 20,000 of `mc_underground_a`, all on the vertex-coloured terrain.
+  Where 0.1.94 read on past the buffer, the guard gives one constant colour. So `doom3` stays the
+  default: withholding the buffers is what gives DOOM 3 its right colours.
+- No arm logged a GL error (section 7: the `0x501`).
+- Timedemo cells: `round_095/` (pending).
 
 ## 7. Open
 
-- `delta1_a`: the stall should be the screensaver (section 5) - `run_095.sh` keeps the box awake and has
-  `delta1` in its list. The `glGetError() = 0x501` (GL_INVALID_VALUE) logged once after `delta1` loads
-  is still unexplained.
+- **`delta1` in `skip95`: DOOM 3 left by itself.** After `152404 msec to load game/delta1` and `1
+  warnings`, `qconsole.log` (flushed every line, `logFile 2`) has nothing more: no `god`, no
+  screenshot, none of the shutdown lines a quit prints. Our ICD saw DOOM 3 delete its context and
+  the process exit normally (`wglDeleteContext` with the totals, the board closed, `DllMain
+  PROCESS_DETACH: process exit` - the order of a clean quit). Ruled out: a crash (no Dr. Watson
+  entry; the newest is 01:22, from 0.1.94's crashes - DIRLIST reports UTC, not the box's local
+  time), the agent's watchdog (it only ever kills `quake3.exe`, `quake2.exe`, `hl.exe`,
+  `glquake.exe`, `quake.exe` and 3DMark, and logs it; the agent log has nothing), and the
+  screensaver (kept off; the tool ended one only before the launch). So it happened in the 300
+  frames before the cfg's next command, between 03:02:44 and 03:03:32 by the tool's `tasklist` polls
+  (the agent log). `face95` ran the same five maps and went on. Not yet known: whether `delta1` does
+  this every time in `skip` mode, whether the five-map sequence does, or whether memory does it -
+  `.124` has 255 MB of RAM and a 619 MB commit limit; in the `skip95vbo` arm DOOM 3 was at 255 MB
+  private on `hell1` and the box at 205 MB of commit headroom on `mc_underground`. (A screen watcher
+  is no help here: GDI reads DOOM 3's full-screen surface on this board as noise.) `run_delta1.sh`,
+  queued after the Quincunx batch in a clean no-AA boot of its own, runs `delta1` alone and then the
+  five again, with `memwatch.py` logging commit and DOOM 3's memory every 5 s through XP's
+  `typeperf`, and then reads the box's event logs (`evlog.py`).
+- The `glGetError() = 0x501` (GL_INVALID_VALUE) of section 5 is 0.1.94's with vertex buffers off,
+  logged once in both arms after `Regenerated world`, as the stalled game was being closed
+  (`qconsole.log` line 1070 in both). None of 0.1.95's three arms logged it, `face95`'s `delta1`
+  included.
 - `hell1_b`'s red quad (a uniform (199, 0, 10) quadrilateral over most of the sky region, in both
-  runs and both vertex-buffer settings).
-- The vertex-buffers on/off timing A/B (`run_d3vbo_ab.sh`, `cells_vbo_ab.json`): *queued.*
+  runs and both vertex-buffer settings). `sbs_novbo_hell1_b.png` (`skip` left, `face` right): it is
+  one flat planar surface in perspective - 341,843 pixels of exactly (199, 0, 10) - with a short dark
+  bar in it, and in `face` the drawn sky surrounds it, so it is a world surface in front of the sky
+  whose material comes out as one solid colour, not a sky fault. Next: the same viewpoint with
+  `r_showSurfaceInfo 1`, which names the material under the crosshair.
+- The vertex-buffers on/off timing A/B on 0.1.94 (`run_d3vbo_ab.sh`, `cells_vbo_ab.json`) **did not
+  run**: the box queue started it from another worktree, and the script changed to *that* repository's
+  top, where there is no 0.1.94 DLL (`run_vbo_ab.out`; the script now changes to its own repository).
+  `run_095.sh`'s timedemo cells measure the same question on the release ICD: `bump_640`/`bump_640_b`
+  (vertex buffers withheld, the default) against `bump_640_vbo1` (offered).
 
 ## Files
 
@@ -139,5 +217,5 @@ colour; 0.1.94's faults on every one.
 - `compare_d3sky.py` and its outputs (`compare_face.txt`, `sbs_face_*.png`, `agree_face_*.png`);
 - `shots/`: every screenshot, each arm's `qconsole.log`, `retrogl.log` (C:\retrogl.log, which holds
   earlier processes too) and cfg; the Dr. Watson logs and user dumps of the two crashes;
-- `cmp_commoutside_vbo_on_off.png`;
+- `cmp_commoutside_vbo_on_off.png`; `compare_novbo.txt`, `sbs_novbo_skip_vs_face.png`, `sbs_novbo_hell1_b.png`;
 - `run_d3vbo_ab.sh`, `cells_vbo_ab.json` (the timing A/B).

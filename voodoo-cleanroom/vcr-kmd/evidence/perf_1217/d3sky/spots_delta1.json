@@ -1,0 +1,11 @@
+[
+ {
+  "id": "delta1_a",
+  "map": "game/delta1",
+  "setviewpos": "-656 -2920 36.5 242",
+  "kind": "glass + sky",
+  "material": "textures/glass/outdoor_glass1 (cubeMap env/gen2, texgen reflect) over textures/skies/desert (cameraCubeMap env/desert, texgen skybox, blend add)",
+  "sky_fraction": 0.352,
+  "glass_fraction": 0.814
+ }
+]

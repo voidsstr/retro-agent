@@ -81,6 +81,11 @@ static const char *const rgl_caps[] = {
    "RETROGL_CAP:RETROGL_DOT3PAL=fast",
    "RETROGL_CAP:RETROGL_DOT3PAL=nodl",
    "RETROGL_DEFAULT:RETROGL_DOT3PAL=fast",
+   /* tnl/t_vboguard.h (0.1.95) */
+   "RETROGL_CAP:RETROGL_VBO=0",
+   "RETROGL_CAP:RETROGL_VBO=doom3",
+   "RETROGL_CAP:RETROGL_VBO=1",
+   "RETROGL_DEFAULT:RETROGL_VBO=doom3",
    0
 };
 

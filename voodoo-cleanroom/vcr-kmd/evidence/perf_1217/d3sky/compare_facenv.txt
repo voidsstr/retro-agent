@@ -1,0 +1,17 @@
+d3sky compare skipnv vs facenv: threshold 8 levels (any channel); predicted classes grown 2 px for 'rest' and for 'inside'; luminance = 0.299R + 0.587G + 0.114B
+hell1_a: changed  45.5 % of the frame, 100.0 % of it inside the predicted classes
+    sky 82.0 % of frame: changed  55.4 %, luminance skip   0.0 face   5.5
+    glass  0.2 % of frame: changed   0.0 %, luminance skip   0.6 face   0.6
+    rest 17.4 % of frame: changed   0.0 %, luminance skip   0.8 face   0.8
+hell1_b: changed  36.8 % of the frame,  99.7 % of it inside the predicted classes
+    sky 94.1 % of frame: changed  39.0 %, luminance skip  26.2 face  30.8
+    rest  5.5 % of frame: changed   1.7 %, luminance skip  32.3 face  32.4
+commoutside_a: changed  26.9 % of the frame,  99.7 % of it inside the predicted classes
+    sky 26.8 % of frame: changed 100.0 %, luminance skip   0.0 face  36.5
+    glass  1.7 % of frame: changed   0.0 %, luminance skip   9.3 face   8.9
+    rest 70.7 % of frame: changed   0.1 %, luminance skip  20.1 face  19.7
+mc_underground_a: changed  29.4 % of the frame, 100.0 % of it inside the predicted classes
+    sky 29.4 % of frame: changed 100.0 %, luminance skip   0.0 face  37.6
+    glass  0.1 % of frame: changed   0.0 %, luminance skip   4.9 face   4.9
+    rest 70.1 % of frame: changed   0.0 %, luminance skip  22.1 face  22.1
+delta1_a: missing ['skipnv_delta1_a.png', 'facenv_delta1_a.png']

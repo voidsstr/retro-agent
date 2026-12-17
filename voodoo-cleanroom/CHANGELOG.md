@@ -12,6 +12,74 @@ injected into `GL_RENDERER` so logs and benchmarks self-document. The stamp is
 specpicks DB (`retro_benchmark_runs`) carries a `driver_stack` JSON naming the
 exact composition of all three layers, and `driver_version` = the ICD version.
 
+## 0.1.95 — the vertex-buffer guard: no draw reads past the end of a buffer object, and `RETROGL_VBO` (default `doom3`: DOOM 3 is not offered vertex buffers) - DOOM 3 died in 0.1.94 at two outdoor viewpoints (2026-12-17; on `.124`: running)
+
+Fork branch `retro3dfx-095-vboguard` on fork master `867a435` (0.1.94): `eac2117` (the guard and the
+switch) and `d966fc8` (the review's fixes). Built **`67f20412`** (2,874,528 bytes, stamped 0.1.95,
+`vcr-kmd/evidence/perf_1217/icd095/`). The whole story, with the crash dumps, the screenshots and the
+viewpoints: `vcr-kmd/evidence/perf_1217/d3sky/README.md`.
+
+**The crash.** Capturing DOOM 3's cube-mapped skies on `.124`, 0.1.94 died at `commoutside` and
+`mc_underground` in both cube-map arms - once in the compaction's gather (`retroicd+0x94555`,
+`TNLC_GATHER(4)`), once in Mesa's colour import (`retroicd+0x8b9fa`, `_trans_4_GLubyte_4f_raw`).
+DOOM 3's ARB interaction path (GPL `draw_arb.cpp` `RB_ARB_DrawInteraction`) binds the light's LIGHTING
+cache (12 bytes a vertex) for its texcoord pointer and then sets the vertex-colour pointer to
+`&ac->color` - offset 56 at stride 60 in the AMBIENT cache - without binding that cache. With
+`GL_ARB_vertex_buffer_object` the colour is an offset into the lighting cache's buffer: read from the
+wrong data (the rainbow-tinted terrain of every 0.1.94 DOOM 3 capture) and, past the vertex
+`48000 / 60 = 800`, from beyond the store. With `r_useVertexBuffers 0` DOOM 3 passes real pointers:
+no crash, the right colours.
+
+**The guard** (every process; `tnl/t_array_api.c`, decisions in `tnl/t_vboguard.h`): before a draw reads
+its vertices, every enabled conventional array in a buffer object is checked against the buffer's size,
+in 64 bits (Mesa's own `_MaxElement` is set when the pointer is, wraps to ~4 billion for an offset
+already past the end, and is read only under `CheckArrayBounds`). An array that would read past its
+buffer reads its current value for that draw - flushed first, Mesa's loopback rebuilt, the array put
+back at every way out - and a draw whose positions would is dropped. Process totals and the first
+event of each kind go to `C:\retrogl.log` (`vbo guard: FIRST ...`, `vbo guard totals: ...`).
+
+**`RETROGL_VBO`** (`doom3` default, `1`/`all`, `0`/`none`): `doom3` withholds
+`GL_ARB_vertex_buffer_object` inside `RETROGL_EMULATE`'s scope, so DOOM 3 keeps its vertex cache in
+its own memory, where its colour pointer is a real pointer into the right cache. `1` offers it to
+every process (0.1.94's behaviour, now with the guard), `0` to none. With vertex buffers withheld
+`RETROGL_TNL_REUSE` can key nothing (it keys only buffer-object vertices), and the creation log says so.
+
+**The review** (2026-12-17: three reviewers, a 41-mutant run) found two bugs in `eac2117`, fixed in
+`d966fc8`: (1) Mesa's glDrawRangeElements range path imports `[0, end]` whatever the indices are, and
+the guard checked `max(end, largest index)` - so a legal `glDrawRangeElements(0, 900)` over a 900-vertex
+buffer whose indices all lie in `[0, 899]` was dropped. With an array in a buffer object the range path
+now reads `[0, the largest index]`: exact, nothing read past the store; a largest index too big for one
+vertex buffer takes the loopback; client-only draws keep Mesa's `end + 1`. (2) `glEdgeFlagPointer`
+stores Mesa's private `GL_BOOLEAN` (`0x9999`), which the guard sized 0 - every edge-flag array in a
+buffer object read the current flag. And Mesa 6.2's own import of that type (`array_cache/ac_import.c`)
+called `_math_trans_1ub_tab[9]`, a NULL, for every edge-flag array drawn with unfilled polygons, in
+every build of this ICD up to 0.1.94: a `GL_BOOLEAN` array is now read as the unsigned bytes it is.
+
+**Tests:** `tests/native/test_icd_vboguard.c`, `tests/python/test_icd_vboguard_source.py`,
+`tests/python/test_icd_vboguard_real_mesa.py` (the whole `t_array_api.c` compiled natively over stores
+that end at an unmapped page: DOOM 3's colour pointer on eleven array paths and the review's scenes
+X1-X10 and Y1-Y3; 0.1.94's file faults on every DOOM 3 draw and X1-X10, and `eac2117` fails exactly
+X6, X9, Y1, Y2 and Y3), `tests/python/test_icd_edgeflag_real_mesa.py` (the true `ac_import.c`;
+0.1.94's faults on the NULL call).
+
+**On `.124`** (`vcr-kmd/evidence/perf_1217/d3sky/run_095.sh`, cfg 5 = 4 chips, no AA; section 6 of
+that README):
+
+- *The defaults, both cube-map arms:* no crash at either of 0.1.94's two crash viewpoints. `face` took
+  all five viewpoints - `delta1_a` for the first time, its sky drawn through the glass where the mask
+  predicts it - and quit cleanly. `skip`'s frames match 0.1.94's with `r_useVertexBuffers 0` (identical
+  at `hell1_a` and `mc_underground_a`); then DOOM 3 ended by itself right after `delta1` loaded - no
+  fault, no Dr. Watson entry, a normal context teardown in our log. Not yet explained; it is retested
+  with memory logging (`run_delta1.sh`), queued.
+- *`RETROGL_VBO=1`* (vertex buffers offered, the guard the only thing between DOOM 3's colour pointer
+  and a fault): four of four, no crash. The guard's first event is the bug itself - `the colour array of
+  a draw reading vertices 0..166 needed 10020 bytes of buffer object 827, which holds 2004` (167
+  vertices at the ambient cache's stride of 60, against the lighting cache's 12) - and 10,850 draws read
+  the current colour; none were dropped. The blend borders on the vertex-coloured terrain still come
+  out wrong (3.3 % of the `commoutside_a` frame against the default), which is why `doom3` stays the
+  default.
+- *Timedemo cells* against 0.1.94 in the same boot: pending.
+
 ## 0.1.94 — the release: the 0.1.93 audit's fixes in every DOOM 3 run, `RETROGL_DOT3PAL` (default `fast`), `RETROGL_CUBEMAP=face` and `RETROGL_TNL_REUSE` opt-in - four tracks integrated (2026-12-16; on `.124` the same day: at parity with r10)
 
 Fork branch `retro3dfx-094` on fork master `26d6ee5` (0.1.93 r10): `retro3dfx-093-fixes2` (`46f8330`),

@@ -105,6 +105,42 @@ INTEGRATION_094 = {
 }
 
 
+# ICD 0.1.95: the vertex-buffer guard and RETROGL_VBO (fork branch
+# retro3dfx-095-vboguard). Its checks run on a clone at or after the commit that
+# brought them, so a merge that LOSES the guard fails instead of skipping.
+VBOGUARD = {
+    "name": "the ICD 0.1.95 vertex-buffer guard and RETROGL_VBO (fork retro3dfx-095-vboguard)",
+    "commits": ("eac2117ca93e186c838d1d47a27b77951087beaf",),
+    "subjects": (
+        "ICD 0.1.95: the vertex-buffer guard - no draw reads past the end of a buffer object "
+        "(an array past its buffer reads its current value for that draw, positions past "
+        "theirs drop it; DOOM 3's ARB path recorded its vertex-colour pointer against the "
+        "lighting cache and 0.1.94 died reading past it) - and RETROGL_VBO (default doom3: "
+        "GL_ARB_vertex_buffer_object withheld from RETROGL_EMULATE's scope, where DOOM 3's "
+        "own memory gives the right colours)",
+    ),
+}
+# The 0.1.95 review's fixes on top of the guard (fork retro3dfx-095-vboguard
+# d966fc8): glDrawRangeElements' range path bounded by the largest index when an
+# array is in a buffer object, Mesa's GL_BOOLEAN edge-flag type sized and
+# imported, RETROGL_VBO's all/none, the reuse log's direction. The real-Mesa and
+# source tests describe this state, so they gate on it - a clone at eac2117
+# alone has the dropped glDrawRangeElements and the NULL edge-flag import.
+VBOGUARD_REVIEW = {
+    "name": "the ICD 0.1.95 review fixes to the vertex-buffer guard (fork retro3dfx-095-vboguard d966fc8)",
+    "commits": ("d966fc87bdbbea04e69f02fe0a92a624b67de611",),
+    "subjects": (
+        "ICD 0.1.95 review: glDrawRangeElements' range path reads [0, the largest index] when "
+        "an array is in a buffer object (a legal end past a buffer whose indices all lie inside "
+        "it was dropped or given current values), Mesa's GL_BOOLEAN edge-flag type sized one "
+        "byte by the guard and imported as unsigned bytes (Mesa 6.2 called a NULL translate "
+        "function for every edge-flag array drawn with unfilled polygons), RETROGL_VBO takes "
+        "all/none, and the reuse log says nothing can be keyed while vertex buffers are "
+        "withheld",
+    ),
+}
+
+
 def _git(where, *args):
     """(returncode, stdout bytes); returncode None when git cannot be run."""
     try:

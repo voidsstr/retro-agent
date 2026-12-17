@@ -1,6 +1,6 @@
 #!/bin/bash
-# ICD 0.1.95 on .124, unattended, in the boot the VBO A/B (run_d3vbo_ab.sh, 0.1.94) just used (cfg 5,
-# no AA). Started by the box queue once run_095.READY holds the md5 of the final 0.1.95 DLL.
+# ICD 0.1.95 on .124, unattended, in the boot the novbo arm just used (cfg 5, no AA; the 0.1.94 VBO
+# A/B meant to run between them changed to the wrong worktree and ran nothing - run_vbo_ab.out). Started by the box queue once run_095.READY holds the md5 of the final 0.1.95 DLL.
 #  1. the d3sky viewpoints (spots.json, all five), two arms with the defaults:
 #       skip95     RETROGL_VBO unset = doom3, so DOOM 3 is not offered vertex buffers
 #       face95     the same with RETROGL_CUBEMAP=face - the sky the capture is for

@@ -1,0 +1,1086 @@
+log file 'qconsole.log' opened on Thu Dec 17 02:09:23 2026
+
+Loaded pk4 C:\Games\Doom3\base\game00.pk4 with checksum 0x29cdb978
+Loaded pk4 C:\Games\Doom3\base\game01.pk4 with checksum 0xe9d5adcf
+Loaded pk4 C:\Games\Doom3\base\game02.pk4 with checksum 0x80401dd2
+Loaded pk4 C:\Games\Doom3\base\game03.pk4 with checksum 0x351c23e8
+Loaded pk4 C:\Games\Doom3\base\pak000.pk4 with checksum 0x28d208f1
+Loaded pk4 C:\Games\Doom3\base\pak001.pk4 with checksum 0x40244be0
+Loaded pk4 C:\Games\Doom3\base\pak002.pk4 with checksum 0xc51ecdcd
+Loaded pk4 C:\Games\Doom3\base\pak003.pk4 with checksum 0xcd79d028
+Loaded pk4 C:\Games\Doom3\base\pak004.pk4 with checksum 0x765e4f8b
+Loaded pk4 C:\Games\Doom3\base\pak005.pk4 with checksum 0x8ffc3621
+Loaded pk4 C:\Games\Doom3\base\pak006.pk4 with checksum 0x95b65ab
+Loaded pk4 C:\Games\Doom3\base\pak007.pk4 with checksum 0x666bdb3c
+Current search path:
+C:\Games\Doom3/base
+C:\Games\Doom3\base\pak007.pk4 (38 files)
+C:\Games\Doom3\base\pak006.pk4 (48 files)
+C:\Games\Doom3\base\pak005.pk4 (63 files)
+C:\Games\Doom3\base\pak004.pk4 (5137 files)
+C:\Games\Doom3\base\pak003.pk4 (4676 files)
+C:\Games\Doom3\base\pak002.pk4 (6120 files)
+C:\Games\Doom3\base\pak001.pk4 (8972 files)
+C:\Games\Doom3\base\pak000.pk4 (2698 files)
+C:\Games\Doom3\base\game03.pk4 (2 files)
+C:\Games\Doom3\base\game02.pk4 (2 files)
+C:\Games\Doom3\base\game01.pk4 (2 files)
+C:\Games\Doom3\base\game00.pk4 (2 files)
+game DLL: 0x0 in pak: 0x0
+Addon pk4s:
+file system initialized.
+--------------------------------------
+----- Initializing Decls -----
+------------------------------
+------- Initializing renderSystem --------
+using ARB renderSystem
+renderSystem initialized.
+--------------------------------------
+5206 strings read from strings/english.lang
+Couldn't open journal files
+execing editor.cfg
+execing default.cfg
+execing DoomConfig.cfg
+couldn't exec autoexec.cfg
+5206 strings read from strings/english.lang
+----- Initializing Sound System ------
+sound system initialized.
+--------------------------------------
+----- R_InitOpenGL -----
+Initializing OpenGL subsystem
+...registered window class
+...registered fake window class
+...initializing QGL
+...calling LoadLibrary( 'opengl32' ): succeeded
+...calling CDS: ok
+...created window @ 0,0 (1024x768)
+Initializing OpenGL driver
+...getting DC: succeeded
+...PIXELFORMAT 6 selected
+...creating GL context: succeeded
+...making context current: succeeded
+
+------- Input Initialization -------
+Initializing DirectInput...
+mouse: DirectInput initialized.
+keyboard: DirectInput initialized.
+------------------------------------
+sound: STEREO
+...using GL_ARB_multitexture
+...using GL_ARB_texture_env_combine
+...using GL_ARB_texture_cube_map
+...using GL_ARB_texture_env_dot3
+...using GL_ARB_texture_env_add
+X..GL_ARB_texture_non_power_of_two not found
+...using GL_ARB_texture_compression
+...using GL_EXT_texture_compression_s3tc
+X..GL_EXT_texture_filter_anisotropic not found
+...using GL_EXT_texture_lod
+...using GL_1.4_texture_lod_bias
+...using GL_EXT_shared_texture_palette
+...using GL_EXT_texture3D
+...using GL_EXT_stencil_wrap
+X..GL_NV_register_combiners not found
+...using GL_EXT_stencil_two_side
+X..GL_ATI_fragment_shader not found
+X..GL_ATI_text_fragment_shader not found
+...using GL_ARB_vertex_buffer_object
+X..GL_ARB_vertex_program not found
+X..GL_ARB_fragment_program not found
+X..EXT_depth_bounds_test not found
+---------- R_NV20_Init ----------
+Not available.
+----------- R200_Init -----------
+Not available.
+---------- R_ARB2_Init ----------
+Not available.
+----- R_ReloadARBPrograms -----
+glprogs/test.vfp: GL_VERTEX_PROGRAM_ARB not available
+glprogs/test.vfp: GL_FRAGMENT_PROGRAM_ARB not available
+glprogs/interaction.vfp: GL_VERTEX_PROGRAM_ARB not available
+glprogs/interaction.vfp: GL_FRAGMENT_PROGRAM_ARB not available
+glprogs/bumpyEnvironment.vfp: GL_VERTEX_PROGRAM_ARB not available
+glprogs/bumpyEnvironment.vfp: GL_FRAGMENT_PROGRAM_ARB not available
+glprogs/ambientLight.vfp: GL_VERTEX_PROGRAM_ARB not available
+glprogs/ambientLight.vfp: GL_FRAGMENT_PROGRAM_ARB not available
+glprogs/shadow.vp: GL_VERTEX_PROGRAM_ARB not available
+glprogs/R200_interaction.vp: GL_VERTEX_PROGRAM_ARB not available
+glprogs/nv20_bumpAndLight.vp: GL_VERTEX_PROGRAM_ARB not available
+glprogs/nv20_diffuseColor.vp: GL_VERTEX_PROGRAM_ARB not available
+glprogs/nv20_specularColor.vp: GL_VERTEX_PROGRAM_ARB not available
+glprogs/nv20_diffuseAndSpecularColor.vp: GL_VERTEX_PROGRAM_ARB not available
+glprogs/environment.vfp: GL_VERTEX_PROGRAM_ARB not available
+glprogs/environment.vfp: GL_FRAGMENT_PROGRAM_ARB not available
+glprogs/arbVP_glasswarp.txt: File not found
+glprogs/arbFP_glasswarp.txt: File not found
+-------------------------------
+WARNING: vertex array range in virtual memory (SLOW)
+using ARB renderSystem
+found DLL in pak file: C:\Games\Doom3\base\game03.pk4/gamex86.dll
+copy gamex86.dll to C:\Games\Doom3\base\gamex86.dll
+game using MMX & SSE for SIMD processing
+enabled Flush-To-Zero mode
+--------- Initializing Game ----------
+gamename: baseDOOM-1
+gamedate: May 10 2005
+Initializing event system
+...472 event definitions
+Initializing class hierarchy
+...142 classes, 190688 bytes for event callbacks
+Initializing scripts
+Compiled 'weapon_rocketlauncher': 3862.1 ms
+---------- Compile stats ----------
+
+Memory usage:
+     Strings: 79, 9648 bytes
+  Statements: 67866, 1357320 bytes
+   Functions: 2108, 250452 bytes
+   Variables: 147244 bytes
+    Mem used: 2475828 bytes
+ Static data: 2277552 bytes
+   Allocated: 3281264 bytes
+ Thread size: 7068 bytes
+
+...6 aas types
+game initialized.
+--------------------------------------
+-------- Initializing Session --------
+WARNING: idChoiceWindow::InitVars: gui 'guis/mainmenu.gui' window 'SNDBPrimary' references undefined cvar 's_driver'
+session initialized
+--------------------------------------
+--- Common Initialization Complete ---
+------------- Warnings ---------------
+during DOOM 3 initialization...
+WARNING: idChoiceWindow::InitVars: gui 'guis/mainmenu.gui' window 'SNDBPrimary' references undefined cvar 's_driver'
+1 warnings
+
+GL_VENDOR: Brian Paul
+GL_RENDERER: Mesa Glide v0.62 Voodoo5 6000 (tm)
+GL_VERSION: 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.94]
+GL_EXTENSIONS: GL_ARB_multitexture GL_SGIS_multitexture GL_ARB_point_sprite GL_ARB_texture_compression GL_ARB_texture_cube_map GL_ARB_texture_env_add GL_ARB_texture_env_combine GL_ARB_texture_env_dot3 GL_ARB_texture_mirrored_repeat GL_ARB_transpose_matrix GL_ARB_vertex_buffer_object GL_ARB_window_pos GL_EXT_abgr GL_EXT_bgra GL_EXT_blend_equation_separate GL_EXT_blend_func_separate GL_EXT_blend_subtract GL_EXT_clip_volume_hint GL_EXT_compiled_vertex_array GL_EXT_copy_texture GL_EXT_draw_range_elements GL_EXT_fog_coord GL_EXT_multi_draw_arrays GL_EXT_packed_pixels GL_EXT_paletted_texture GL_EXT_polygon_offset GL_EXT_rescale_normal GL_EXT_secondary_color GL_EXT_separate_specular_color GL_EXT_shared_texture_palette GL_EXT_stencil_two_side GL_EXT_stencil_wrap GL_EXT_subtexture GL_EXT_texture GL_EXT_texture3D GL_EXT_texture_compression_s3tc GL_EXT_texture_edge_clamp GL_EXT_texture_env_add GL_EXT_texture_env_combine GL_EXT_texture_env_dot3 GL_EXT_texture_lod_bias GL_EXT_texture_object GL_EXT_vertex_array GL_3DFX_texture_compression_FXT1 GL_APPLE_packed_pixels GL_ATI_blend_equation_separate GL_IBM_multimode_draw_arrays GL_IBM_rasterpos_clip GL_IBM_texture_mirrored_repeat GL_INGR_blend_func_separate GL_MESA_window_pos GL_NV_blend_square GL_NV_light_max_exponent GL_NV_texgen_reflection GL_SGIS_texture_edge_clamp GL_SGIS_texture_lod GL_SUN_multi_draw_arrays GL_S3_s3tc WGL_3DFX_gamma_control WGL_EXT_swap_control WGL_EXT_extensions_string WGL_ARB_extensions_string
+WGL_EXTENSIONS: WGL_3DFX_gamma_control WGL_EXT_swap_control WGL_EXT_extensions_string WGL_ARB_extensions_string
+GL_MAX_TEXTURE_SIZE: 2048
+GL_MAX_TEXTURE_UNITS_ARB: 2
+GL_MAX_TEXTURE_COORDS_ARB: 0
+GL_MAX_TEXTURE_IMAGE_UNITS_ARB: 0
+
+PIXELFORMAT: color(32-bits) Z(24-bit) stencil(8-bits)
+MODE: 3, 1024 x 768 fullscreen hz:N/A
+CPU: AMD CPU with MMX & 3DNow! & SSE
+ARB path ENABLED (ACTIVE)
+NV10 path disabled
+NV20 path disabled
+R200 path disabled
+ARB2 path disabled
+-------
+glFinish not forced
+swapInterval not forced
+Using two sided stencil
+Vertex cache is SLOW
+execing d3spots.cfg
+guid set to AQlbRik8+sU
+--------- Game Map Shutdown ----------
+--------------------------------------
+WARNING: idChoiceWindow::InitVars: gui 'guis/mainmenu.gui' window 'SNDBPrimary' references undefined cvar 's_driver'
+reloading guis/mainmenu.gui.
+reloading guis/restart.gui.
+reloading guis/gameover.gui.
+reloading guis/msg.gui.
+reloading guis/takeNotes.gui.
+reloading guis/intro.gui.
+reloading guis/netmenu.gui.
+--------- Map Initialization ---------
+Map: game/hell1
+glprogs/heatHazeWithMask.vfp: GL_VERTEX_PROGRAM_ARB not available
+glprogs/heatHazeWithMask.vfp: GL_FRAGMENT_PROGRAM_ARB not available
+----------- Game Map Init ------------
+collision data:
+   579 models
+ 38154 vertices (894 KB)
+ 64750 edges (2276 KB)
+ 24172 polygons (1696 KB)
+  5694 brushes (780 KB)
+ 37451 nodes (1024 KB)
+ 69029 polygon refs (539 KB)
+ 30760 brush refs (240 KB)
+ 20415 internal edges
+    86 sharp edges
+     0 contained polygons removed
+     0 polygons merged
+  7450 KB total memory used
+481 msec to load collision data.
+map bounds are (18992.0, 14992.0, 21600.0)
+max clip sector is (1187.0, 937.0, 1350.0)
+    4 KB passage memory used to build PVS
+    4 msec to calculate PVS
+   74 areas
+  152 portals
+   11 areas visible on average
+  888 bytes PVS data
+[Load AAS]
+loading maps/game/hell1.aas48
+done.
+[Load AAS]
+loading maps/game/hell1.aas96
+done.
+[Load AAS]
+loading maps/game/hell1.aas_guardian
+done.
+[Load AAS]
+loading maps/game/hell1.aas_mancubus
+done.
+[Load AAS]
+loading maps/game/hell1.aas_sabaoth
+[Load AAS]
+loading maps/game/hell1.aas_cyberdemon
+Entering doom_main()
+Exiting doom_main()
+Spawning entities
+glprogs/heatHazeWithMaskAndVertex.vfp: GL_VERTEX_PROGRAM_ARB not available
+glprogs/heatHazeWithMaskAndVertex.vfp: GL_FRAGMENT_PROGRAM_ARB not available
+loaded collision model models/mapobjects/hell/teleporter_deco/teleporter_deco.lwo
+loaded collision model models/mapobjects/hell/hellplatarm.ASE
+loaded collision model models/mapobjects/hell/mancroom/spike4.lwo
+loaded collision model models/mapobjects/hell/torches/torso.lwo
+loaded collision model models/mapobjects/hell/shiftyroom/apillarc.lwo
+loaded collision model models/mapobjects/hell/shiftyroom/apillarb.lwo
+loaded collision model models/mapobjects/hell/shiftyroom/apillare.lwo
+loaded collision model models/mapobjects/hell/shiftyroom/apillar.lwo
+loaded collision model models/mapobjects/hell/khell/cbrick_single.lwo
+loaded collision model models/mapobjects/hell/skulls/pile1.lwo
+loaded collision model models/mapobjects/hell/fall/fallrock3.lwo
+loaded collision model models/mapobjects/hell/Pillar/pillar_hellrock_a.lwo
+loaded collision model models/mapobjects/hell/Pillar/pillar_hellrock_b.lwo
+loaded collision model models/mapobjects/hell/Pillar/pillar_hellrock_c.lwo
+loaded collision model models/mapobjects/hell/mancroom/vagpillar_skull.lwo
+loaded collision model models/mapobjects/steve_temp/hell1lasthall.ASE
+loaded collision model models/mapobjects/steve_temp/hell1ceiling1.ASE
+loaded collision model models/mapobjects/steve_temp/hell1plat3.ASE
+loaded collision model models/mapobjects/hell/mancroom/bars.lwo
+loaded collision model models/weapons/soulcube/w_soulcube3_big.lwo
+loaded collision model models/mapobjects/hell/pillar/pillarcloud.lwo
+loaded collision model models/mapobjects/hell/mancroom/hellarch.lwo
+loaded collision model models/mapobjects/steve_temp/hell1floor.ASE
+loaded collision model models/mapobjects/skullgate/telering2.lwo
+loaded collision model models/mapobjects/steve_temp/hellcaveshole1.ASE
+loaded collision model models/mapobjects/steve_temp/hellhalldown2.ASE
+loaded collision model models/mapobjects/steve_temp/hell1hall2.ASE
+loaded collision model models/mapobjects/steve_temp/hell1plat1.ASE
+loaded collision model models/mapobjects/steve_temp/hell1platarea1.ASE
+loaded collision model models/mapobjects/steve_temp/chainlinks.ASE
+loaded collision model models/mapobjects/steve_temp/hell1hall1.ASE
+loaded collision model models/mapobjects/steve_temp/bonegrate.ASE
+loaded collision model models/mapobjects/steve_temp/hornramp2.ASE
+loaded collision model models/mapobjects/teleporterog/telegui.lwo
+loaded collision model models/mapobjects/steve_temp/hell1platarea2.ASE
+loaded collision model models/mapobjects/hell/Pillar/pillar.lwo
+loaded collision model models/mapobjects/steve_temp/hell1plat2.ASE
+loaded collision model models/mapobjects/steve_temp/hell1plat4.ASE
+loaded collision model models/mapobjects/hell/Pillar/pillarHorn_a.lwo
+loaded collision model models/mapobjects/hell/Pillar/pillarHorn_b.lwo
+loaded collision model models/mapobjects/steve_temp/skinroom1a.ASE
+loaded collision model models/mapobjects/steve_temp/hellcaves_2c.ASE
+loaded collision model models/mapobjects/steve_temp/hellcaves_1b.ASE
+loaded collision model models/mapobjects/corpses/hangingman02.lwo
+loaded collision model models/mapobjects/steve_temp/hellcaves_1ahall.ASE
+loaded collision model models/mapobjects/steve_temp/hellarch2.ASE
+loaded collision model models/mapobjects/skullgate/hrock2.lwo
+loaded collision model models/mapobjects/skullgate/hrock1.lwo
+loaded collision model models/mapobjects/cpu/comrack2.lwo
+loaded collision model models/mapobjects/skullgate/helltower.lwo
+loaded collision model models/mapobjects/skullgate/hell_hub.lwo
+loaded collision model models/mapobjects/skullgate/hell_hub2.lwo
+loaded collision model models/mapobjects/skullgate/stairs.lwo
+loaded collision model models/mapobjects/skullgate/hell_hub3.lwo
+loaded collision model models/mapobjects/skullgate/hrock3.lwo
+loaded collision model models/mapobjects/skullgate/hrock4.lwo
+loaded collision model models/mapobjects/skullgate/hrock5.lwo
+loaded collision model models/mapobjects/skullgate/hrock6.lwo
+loaded collision model models/mapobjects/skullgate/hrock7.lwo
+removed 1 degenerate triangles
+loaded collision model models/mapobjects/hell/guardianroom/guardianroom.lwo
+loaded collision model models/mapobjects/hell/khell/floorcrack1.lwo
+loaded collision model models/mapobjects/hell/khell/kpillar.lwo
+loaded collision model models/mapobjects/hell/khell/kpillar_break1.lwo
+loaded collision model models/mapobjects/hell/khell/kpillar_break3.lwo
+loaded collision model models/mapobjects/hell/khell/kpillar_break2.lwo
+loaded collision model models/mapobjects/HellCages/NewHellCage/Hellcage_a.lwo
+loaded collision model models/mapobjects/HellCages/NewHellCage/Hellcage_b.lwo
+loaded collision model models/mapobjects/HellCages/NewHellCage/Hellcage_c.lwo
+loaded collision model models/mapobjects/HellCages/NewHellCage/Hellcage_d.lwo
+loaded collision model models/mapobjects/HellCages/NewHellCage/Hellcage_bot.lwo
+loaded collision model models/mapobjects/hell/khell/krubble1.lwo
+loaded collision model models/mapobjects/hell/khell/kpillar_break1b.lwo
+loaded collision model models/mapobjects/hell/khell/kpillar_break3c.lwo
+loaded collision model models/mapobjects/hell/khell/kpillarroom.lwo
+loaded collision model models/mapobjects/hell/khell/kpillar_break3b.lwo
+loaded collision model models/mapobjects/hell/khell/krubblehole.lwo
+loaded collision model models/mapobjects/hell/khell/kbrickage.lwo
+loaded collision model models/mapobjects/hell/khell/kpillarceiling.lwo
+loaded collision model models/mapobjects/hell/khell/kpc1.lwo
+loaded collision model models/mapobjects/hell/khell/kpc2.lwo
+loaded collision model models/mapobjects/hell/khell/kpc3.lwo
+loaded collision model models/mapobjects/hell/khell/kpc4.lwo
+loaded collision model models/mapobjects/hell/khell/kpc5.lwo
+loaded collision model models/mapobjects/hell/khell/kpc6.lwo
+loaded collision model models/mapobjects/hell/khell/kpc7.lwo
+loaded collision model models/mapobjects/hell/khell/kpc8.lwo
+loaded collision model models/mapobjects/hell/khell/kpc9.lwo
+loaded collision model models/mapobjects/hell/mancroom/vagpillartop.lwo
+loaded collision model models/mapobjects/hell/mancroom/vagpillar.lwo
+loaded collision model models/mapobjects/hell/hellwall1.ASE
+loaded collision model models/mapobjects/hell/mancroom/spike2.lwo
+loaded collision model models/mapobjects/hell/mancroom/mancskull.lwo
+loaded collision model models/mapobjects/hell/mancroom/spike2b.lwo
+loaded collision model models/mapobjects/hell/mancroom/spike2c.lwo
+loaded collision model models/mapobjects/hell/mancroom/vagpillar_half.lwo
+loaded collision model models/mapobjects/hell/mancroom/bars3.lwo
+loaded collision model models/mapobjects/hell/mancroom/bars2.lwo
+loaded collision model models/mapobjects/hell/mancroom/vagpillar_break1.lwo
+loaded collision model models/mapobjects/hell/mancroom/spike.lwo
+loaded collision model models/mapobjects/hell/mancroom/ripfloor.lwo
+loaded collision model models/mapobjects/hell/khell/droptunnel.lwo
+loaded collision model models/mapobjects/steve_temp/hellcaves_2d.ASE
+loaded collision model models/mapobjects/hell/mancroom/bentbars2.lwo
+loaded collision model models/mapobjects/hell/mancroom/bentbars1.lwo
+loaded collision model models/mapobjects/hell/evilmeat/evilmeat2.lwo
+loaded collision model models/mapobjects/hell/mancroom/bentbars3.lwo
+loaded collision model models/mapobjects/hell/evilmeat/evilmeat1.lwo
+loaded collision model models/mapobjects/hell/hellhalldown3.lwo
+loaded collision model models/mapobjects/hell/torches/jethroskull.lwo
+loaded collision model models/mapobjects/hell/fall/fallrock1.lwo
+loaded collision model models/mapobjects/hell/fall/fallrock2.lwo
+loaded collision model models/mapobjects/hell/Site3/archviletemple/Candle_d_lo.lwo
+loaded collision model models/mapobjects/hell/Site3/archviletemple/Candle_b_lo.lwo
+loaded collision model models/mapobjects/hell/hellcaves_2h/hellcaves_2h.lwo
+loaded collision model models/mapobjects/hell/hellcaves_2h/hellcaves_3.lwo
+loaded collision model models/mapobjects/hell/skulls/skull1.lwo
+loaded collision model models/mapobjects/hell/skulls/skull3_4gate.lwo
+loaded collision model models/mapobjects/hell/tallroom/tallroom.lwo
+loaded collision model models/mapobjects/hell/tallroom/walkway1.lwo
+loaded collision model models/mapobjects/hell/tallroom/wood.lwo
+removed 12 degenerate triangles
+loaded collision model models/mapobjects/hell/hellcaves_2h/hellcaves_2h_smasherb.lwo
+loaded collision model models/mapobjects/hell/skulls/skull1b.lwo
+loaded collision model models/mapobjects/hell/teleporter_deco/telemars.lwo
+loaded collision model models/mapobjects/steve_temp/hellcaves_2c2.ASE
+...2650 entities spawned, 1 inhibited
+
+==== Processing events ====
+WARNING: idChoiceWindow::InitVars: gui 'guis/mpmain.gui' window 'SNDBPrimary' references undefined cvar 's_driver'
+--------------------------------------
+SpawnPlayer: 0
+loaded collision model models/weapons/shell1/mshell_lo.lwo
+loaded collision model models/weapons/shell1/sshell_bigger.lwo
+----- idRenderModelManagerLocal::EndLevelLoad -----
+    0 models purged from previous level,  1198 models kept.
+---------------------------------------------------
+----- idImageManager::EndLevelLoad -----
+    0 purged from previous
+    7 kept from previous
+  908 new loaded
+all images loaded in  30.3 seconds
+----------------------------------------
+2848 msec to draw all images
+----- idSoundCache::EndLevelLoad -----
+18399k referenced
+    0k purged
+----------------------------------------
+sound: missing efxs/hell1.efx
+WARNING: guardian_spawn has no AAS file
+loaded collision model models/monsters/spawn/spawnlightning.lwo
+-----------------------------------
+ 63215 msec to load game/hell1
+idRenderWorld::GenerateAllInteractions, msec = 600, staticAllocCount = 0.
+interactionTable size: 4348960 bytes
+29614 interaction take 3316768 bytes
+------------- Warnings ---------------
+during game/hell1...
+WARNING: idChoiceWindow::InitVars: gui 'guis/mpmain.gui' window 'SNDBPrimary' references undefined cvar 's_driver'
+1 warnings
+godmode ON
+notarget ON
+noclip ON
+Wrote screenshots/shot00001.tga
+Wrote screenshots/shot00002.tga
+--------- Game Map Shutdown ----------
+--------------------------------------
+WARNING: Couldn't load image: }
+WARNING: idChoiceWindow::InitVars: gui 'guis/mainmenu.gui' window 'SNDBPrimary' references undefined cvar 's_driver'
+reloading guis/mainmenu.gui.
+reloading guis/restart.gui.
+reloading guis/msg.gui.
+reloading guis/takeNotes.gui.
+reloading guis/intro.gui.
+reloading guis/netmenu.gui.
+reloading guis/map/hell1.gui.
+reloading guis/weapons/bfg.gui.
+reloading guis/weapons/plasmagun.gui.
+reloading guis/weapons/chaingun.gui.
+reloading guis/transfer/hell.gui.
+reloading guis/screens/sm2.gui.
+reloading guis/screens/sm1.gui.
+reloading guis/pda/pda_world.gui.
+reloading guis/scoreboard.gui.
+reloading guis/spectate.gui.
+reloading guis/chat.gui.
+WARNING: idChoiceWindow::InitVars: gui 'guis/mpmain.gui' window 'SNDBPrimary' references undefined cvar 's_driver'
+reloading guis/mpmain.gui.
+reloading guis/mpmsgmode.gui.
+reloading guis/lvlmaps/genericmap.gui.
+reloading guis/hud.gui.
+reloading guis/cursor.gui.
+reloading guis/pda.gui.
+reloading guis/weapons/machinegun.gui.
+--------- Map Initialization ---------
+Map: game/commoutside
+glprogs/heatHaze.vfp: GL_VERTEX_PROGRAM_ARB not available
+glprogs/heatHaze.vfp: GL_FRAGMENT_PROGRAM_ARB not available
+----------- Game Map Init ------------
+collision data:
+   716 models
+ 46254 vertices (1084 KB)
+ 81127 edges (2852 KB)
+ 33312 polygons (2333 KB)
+  5737 brushes (784 KB)
+ 30508 nodes (834 KB)
+ 73492 polygon refs (574 KB)
+ 26863 brush refs (209 KB)
+ 25210 internal edges
+   738 sharp edges
+     0 contained polygons removed
+     0 polygons merged
+  8672 KB total memory used
+667 msec to load collision data.
+map bounds are (14344.0, 6676.0, 4352.0)
+max clip sector is (448.3, 417.3, 544.0)
+    9 KB passage memory used to build PVS
+   11 msec to calculate PVS
+  100 areas
+  216 portals
+   14 areas visible on average
+    1 KB PVS data
+[Load AAS]
+loading maps/game/commoutside.aas48
+done.
+[Load AAS]
+loading maps/game/commoutside.aas96
+done.
+[Load AAS]
+loading maps/game/commoutside.aas_guardian
+[Load AAS]
+loading maps/game/commoutside.aas_mancubus
+[Load AAS]
+loading maps/game/commoutside.aas_sabaoth
+[Load AAS]
+loading maps/game/commoutside.aas_cyberdemon
+Entering doom_main()
+Exiting doom_main()
+Spawning entities
+loaded collision model models/items/lantern/lantern_world.lwo
+loaded collision model models/mapobjects/lab/diamondbox/diamondbox_sm.lwo
+loaded collision model models/mapobjects/guiobjects/techdrpanel1/techdrpanel1.lwo
+loaded collision model models/mapobjects/shelf/shelf.lwo
+loaded collision model models/mapobjects/filler/tbox1.ase
+loaded collision model models/mapobjects/filler/tbox6.ase
+loaded collision model models/mapobjects/doors/techdoor2/techdr2frame.lwo
+loaded collision model models/mapobjects/doors/techdoor2/techdr2lft.lwo
+loaded collision model models/mapobjects/doors/techdoor2/techdr2rt.lwo
+loaded collision model models/mapobjects/guiobjects/techdrpanel1/techdrpanel1rust.lwo
+loaded collision model models/mapobjects/com/platguistand/platguistand.lwo
+loaded collision model models/mapobjects/com/callstation/callstationcomp.lwo
+loaded collision model models/mapobjects/doors/accesshatch/accesshatch.lwo
+loaded collision model models/mapobjects/airlock/airlockdoor.lwo
+loaded collision model models/mapobjects/airlock/airlockbrace.lwo
+loaded collision model models/mapobjects/airlock/airlockvertlock.lwo
+loaded collision model models/mapobjects/airlock/airlockcomp.lwo
+loaded collision model models/mapobjects/airlock/airlockdoorgui.lwo
+loaded collision model models/mapobjects/airlock/airlockhallgui.lwo
+loaded collision model models/mapobjects/com/com_underground1.ASE
+loaded collision model models/mapobjects/com/com_underground1a.ASE
+loaded collision model models/mapobjects/com/com_underground2.ASE
+loaded collision model models/mapobjects/filler/tbox8.ase
+loaded collision model models/mapobjects/doors/techdoor1/techdr1rt.lwo
+loaded collision model models/mapobjects/doors/techdoor1/techdr1frame.lwo
+loaded collision model models/mapobjects/doors/techdoor1/techdr1lft.lwo
+loaded collision model models/outdoors/commoutside/commoutside2c.lwo
+loaded collision model models/outdoors/commoutside/commoutside2.lwo
+removed 4 degenerate triangles
+loaded collision model models/mapobjects/delta1/warfoot/warfoot.lwo
+loaded collision model models/mapobjects/com/com_undersupport2.ASE
+loaded collision model models/mapobjects/com/com_undersupport1.ASE
+loaded collision model models/mapobjects/com/com_undersupport3.ASE
+loaded collision model models/outdoors/commoutside/commoutside2a.lwo
+loaded collision model models/mapobjects/skmachines/skceilingdisc.lwo
+loaded collision model models/mapobjects/doors/delelev/delelevlf.lwo
+loaded collision model models/mapobjects/doors/delelev/delelevrt.lwo
+loaded collision model models/mapobjects/elevators/elevator.lwo
+loaded collision model models/mapobjects/cpu/comrack.lwo
+loaded collision model models/mapobjects/skmachines/skcube.lwo
+loaded collision model models/mapobjects/doors/delelev/delelevin.lwo
+loaded collision model models/mapobjects/machineroom/capsule.lwo
+loaded collision model models/mapobjects/signs/marquee/marquee.lwo
+loaded collision model models/mapobjects/lab/loadingplatform/loadingplatform.lwo
+loaded collision model models/mapobjects/filler/toolchest.lwo
+loaded collision model models/outdoors/commoutside/commoutside_righthalf.lwo
+loaded collision model models/outdoors/commoutside/commoutside_lefthalf.lwo
+loaded collision model models/outdoors/commoutside/commoutside2b.lwo
+loaded collision model models/mapobjects/com/com_undersupport1a.ASE
+loaded collision model models/mapobjects/swinglights/juglamp/juglamp.lwo
+loaded collision model models/mapobjects/doors/accesshatch/accesshatchdoor.lwo
+loaded collision model models/mapobjects/commoutside/commo_hellgoo2.lwo
+loaded collision model models/mapobjects/hellpieces/tapeworm_I_256.lwo
+loaded collision model models/mapobjects/hell/commout/infest.lwo
+loaded collision model models/mapobjects/healthgui/healthgui.lwo
+loaded collision model models/mapobjects/washroom/airtank.lwo
+...2311 entities spawned, 7 inhibited
+
+SpreadLocations: location 'PRC - Support Area 1 Level 3' is not in a valid area
+==== Processing events ====
+--------------------------------------
+SpawnPlayer: 0
+loaded collision model models/weapons/shell1/mshell_lo.lwo
+loaded collision model models/weapons/shell1/sshell_bigger.lwo
+----- idRenderModelManagerLocal::EndLevelLoad -----
+    0 models purged from previous level,  1591 models kept.
+   21 new models loaded in   0.0 seconds
+---------------------------------------------------
+----- idImageManager::EndLevelLoad -----
+WARNING: Couldn't load image: lights/squaresihlight_snd
+  393 purged from previous
+   14 kept from previous
+ 1860 new loaded
+all images loaded in  35.8 seconds
+----------------------------------------
+665 msec to draw all images
+----- idSoundCache::EndLevelLoad -----
+12976k referenced
+    0k purged
+----------------------------------------
+sound: found efxs/commoutside.efx
+-----------------------------------
+ 78366 msec to load game/commoutside
+idRenderWorld::GenerateAllInteractions, msec = 425, staticAllocCount = 0.
+interactionTable size: 5012600 bytes
+35873 interaction take 4017776 bytes
+------------- Warnings ---------------
+during game/commoutside...
+WARNING: Couldn't load image: lights/squaresihlight_snd
+1 warnings
+godmode ON
+notarget ON
+noclip ON
+Wrote screenshots/shot00003.tga
+--------- Game Map Shutdown ----------
+--------------------------------------
+WARNING: Couldn't load image: }
+WARNING: idChoiceWindow::InitVars: gui 'guis/mainmenu.gui' window 'SNDBPrimary' references undefined cvar 's_driver'
+reloading guis/mainmenu.gui.
+reloading guis/restart.gui.
+reloading guis/msg.gui.
+reloading guis/takeNotes.gui.
+reloading guis/intro.gui.
+reloading guis/netmenu.gui.
+reloading guis/map/hell1.gui.
+reloading guis/weapons/bfg.gui.
+reloading guis/weapons/plasmagun.gui.
+reloading guis/weapons/chaingun.gui.
+reloading guis/pda/pda_world.gui.
+reloading guis/scoreboard.gui.
+reloading guis/spectate.gui.
+reloading guis/chat.gui.
+WARNING: idChoiceWindow::InitVars: gui 'guis/mpmain.gui' window 'SNDBPrimary' references undefined cvar 's_driver'
+reloading guis/mpmain.gui.
+reloading guis/mpmsgmode.gui.
+reloading guis/lvlmaps/genericmap.gui.
+reloading guis/hud.gui.
+reloading guis/cursor.gui.
+reloading guis/pda.gui.
+reloading guis/weapons/machinegun.gui.
+reloading guis/map/commoutside.gui.
+reloading guis/doors/elevatorerror_trigger.gui.
+reloading guis/commoutside/airlock_liftcall.gui.
+reloading guis/controlpanels/mover.gui.
+reloading guis/commoutside/thermal1.gui.
+reloading guis/controlpanels/airlock_outer.gui.
+reloading guis/transfer/exit_commoutside.gui.
+reloading guis/controlpanels/airlock_inner.gui.
+reloading guis/controlpanels/airlock_outer.gui.
+reloading guis/controlpanels/airlock_outeropen.gui.
+reloading guis/transfer/enter_commoutside.gui.
+reloading guis/commoutside/co_unlock.gui.
+reloading guis/screens/malfunction2a.gui.
+reloading guis/commoutside/co_callstation.gui.
+reloading guis/commoutside/co_callstation.gui.
+reloading guis/demonic/hellface.gui.
+reloading guis/doors/elevatorcall.gui.
+reloading guis/doors/elevatorcall.gui.
+reloading guis/commoutside/co_callstation.gui.
+reloading guis/commoutside/co_unlock3.gui.
+reloading guis/commoutside/co_unlock2.gui.
+reloading guis/commoutside/thermal2.gui.
+reloading guis/doors/marquee.gui.
+reloading guis/doors/dirtylock.gui.
+reloading guis/cranegame/crane_drop.gui.
+reloading guis/screens/cpu_two.gui.
+reloading guis/screens/cpu_top2.gui.
+reloading guis/controlpanels/securitylock.gui.
+reloading guis/screens/malfunction2.gui.
+reloading guis/doors/liftmove.gui.
+reloading guis/doors/elevatorcall.gui.
+reloading guis/doors/elevatorcall.gui.
+reloading guis/screens/cpu_four.gui.
+reloading guis/commoutside/maintenance.gui.
+reloading guis/doors/marquee.gui.
+reloading guis/commoutside/airlock_liftcall_broken.gui.
+reloading guis/controlpanels/airlock_outer.gui.
+reloading guis/controlpanels/airlock_outer.gui.
+reloading guis/controlpanels/airlock_inner.gui.
+reloading guis/controlpanels/airlock_outer.gui.
+reloading guis/screens/malfunction2a.gui.
+reloading guis/commoutside/airlock_liftmove.gui.
+reloading guis/doors/dirtylock.gui.
+reloading guis/doors/dirtylock.gui.
+reloading guis/doors/pda_door.gui.
+reloading guis/doors/uac_door.gui.
+reloading guis/doors/uac_door.gui.
+reloading guis/doors/uac_door.gui.
+reloading guis/controlpanels/healthstation.gui.
+reloading guis/doors/uac_door_trigger.gui.
+reloading guis/controlpanels/healthstation.gui.
+reloading guis/screens/cracked6blood.gui.
+reloading guis/commoutside/maintenance.gui.
+--------- Map Initialization ---------
+Map: game/mc_underground
+----------- Game Map Init ------------
+collision data:
+   721 models
+ 69250 vertices (1623 KB)
+128065 edges (4502 KB)
+ 55477 polygons (3881 KB)
+  5639 brushes (777 KB)
+ 24881 nodes (680 KB)
+100541 polygon refs (785 KB)
+ 26540 brush refs (207 KB)
+ 38026 internal edges
+  4376 sharp edges
+     0 contained polygons removed
+     0 polygons merged
+ 12457 KB total memory used
+1601 msec to load collision data.
+map bounds are (6152.0, 5344.0, 2560.0)
+max clip sector is (192.3, 334.0, 320.0)
+    4 KB passage memory used to build PVS
+   22 msec to calculate PVS
+   58 areas
+  134 portals
+    9 areas visible on average
+  464 bytes PVS data
+[Load AAS]
+loading maps/game/mc_underground.aas48
+done.
+[Load AAS]
+loading maps/game/mc_underground.aas96
+[Load AAS]
+loading maps/game/mc_underground.aas_guardian
+[Load AAS]
+loading maps/game/mc_underground.aas_mancubus
+[Load AAS]
+loading maps/game/mc_underground.aas_sabaoth
+[Load AAS]
+loading maps/game/mc_underground.aas_cyberdemon
+Entering doom_main()
+Exiting doom_main()
+Spawning entities
+loaded collision model models/mapobjects/cpu/comrack.lwo
+loaded collision model models/mapobjects/utility/binplug/binplug_c.lwo
+loaded collision model models/mapobjects/doors/techdoor1/techdr1rt.lwo
+loaded collision model models/mapobjects/doors/delelev/delelevrt.lwo
+loaded collision model models/mapobjects/elevators/elevator_door.lwo
+loaded collision model models/mapobjects/elevators/elevator.lwo
+loaded collision model models/mapobjects/signs/marquee/marquee.lwo
+loaded collision model models/mapobjects/mc_underground/mcucave.ASE
+loaded collision model models/mapobjects/filler/tbox8.ase
+loaded collision model models/mapobjects/filler/tbox2.ase
+loaded collision model models/mapobjects/filler/mkeyboard.lwo
+loaded collision model models/mapobjects/guiobjects/techdrpanel1/techdrpanel1.lwo
+loaded collision model models/mapobjects/doors/techdoor1/techdr1frame.lwo
+loaded collision model models/mapobjects/doors/techdoor1/techdr1lft.lwo
+loaded collision model models/mapobjects/filler/cola1.lwo
+loaded collision model models/mapobjects/airlock/airlockcomp.lwo
+loaded collision model models/mapobjects/mc_underground/outside/mc_ug_out.lwo
+loaded collision model models/mapobjects/lights/klaxon/klaxon.lwo
+loaded collision model models/mapobjects/guiobjects/mc_constand/mc_constand.lwo
+loaded collision model models/mapobjects/skmachines/skcube.lwo
+loaded collision model models/mapobjects/doors/techdoor2/techdr2rt.lwo
+removed 4 degenerate triangles
+loaded collision model models/mapobjects/delta1/warfoot/warfoot.lwo
+loaded collision model models/mapobjects/doors/delelev/delelevlf.lwo
+loaded collision model models/mapobjects/airlock/airlockdoorgui.lwo
+loaded collision model models/mapobjects/airlock/airlockdoor.lwo
+loaded collision model models/mapobjects/filler/toolchest.lwo
+loaded collision model models/mapobjects/healthgui/healthgui.lwo
+loaded collision model models/mapobjects/swinglights/swinglight_long_wbulbs_bulb.ase
+loaded collision model models/mapobjects/swinglights/swinglight_long_wbulbs_bulb_broken.ase
+loaded collision model models/mapobjects/cpu/serverplate.lwo
+loaded collision model models/mapobjects/cpu/cpufloorinsert2.lwo
+loaded collision model models/mapobjects/utility/trapbra/trapbra.lwo
+WARNING: Couldn't load sound 'guisounds.wav' using default
+loaded collision model models/mapobjects/swinglights/swinglight1c.lwo
+loaded collision model models/mapobjects/doors/techdoor2/techdr2frame.lwo
+loaded collision model models/mapobjects/doors/techdoor2/techdr2lft.lwo
+loaded collision model models/mapobjects/matt_test/mc_underthing1.ASE
+loaded collision model models/mapobjects/mcity/mc_underarm/underarmhand.lwo
+loaded collision model models/mapobjects/mcity/mc_underarm/underarmfingers.lwo
+loaded collision model models/mapobjects/mcity/mc_underarm/underarmbase.lwo
+loaded collision model models/mapobjects/mcity/mc_underarm/underarmarm.lwo
+loaded collision model models/mapobjects/lab/mfscomp/mfscompcell.lwo
+loaded collision model models/mapobjects/airlock/airlockvertlock.lwo
+loaded collision model models/mapobjects/airlock/airlockbrace.lwo
+loaded collision model models/mapobjects/shipping_crates/shipping_crates.lwo
+loaded collision model models/mapobjects/airlock/airlockhallgui.lwo
+loaded collision model models/mapobjects/com/modconsole3.lwo
+loaded collision model models/mapobjects/com/modconsole2.lwo
+loaded collision model models/mapobjects/com/modconsole6.lwo
+loaded collision model models/mapobjects/com/modconsole1.lwo
+loaded collision model models/mapobjects/utility/binplug/binplug_o.lwo
+loaded collision model models/mapobjects/utility/tecknob2/tecknob2.lwo
+loaded collision model models/mapobjects/cpu/cpuoverdoor.lwo
+loaded collision model models/mapobjects/lab/diamondbox/diamondbox_sm.lwo
+loaded collision model models/mapobjects/mc_underground/outside/mc_ug_out2.lwo
+loaded collision model models/mapobjects/com/joint/joint.lwo
+loaded collision model models/mapobjects/caves/crane/cranecomp.lwo
+loaded collision model models/mapobjects/mc_underground/mcucave_b.ASE
+loaded collision model models/mapobjects/mc_underground/mcucave_c.ASE
+loaded collision model models/mapobjects/storagecab/wallcabinet/wallcabinetdoor.lwo
+loaded collision model models/mapobjects/storagecab/pegmount/pegmount.lwo
+loaded collision model models/mapobjects/com/platguistand/platguistand.lwo
+loaded collision model models/mapobjects/mcity/deskcomp/deskcomp.lwo
+loaded collision model models/mapobjects/filler/lunchbag.lwo
+loaded collision model models/mapobjects/filler/tbox1.ase
+loaded collision model models/mapobjects/shelf/shelf.lwo
+loaded collision model models/mapobjects/monitors/hangingmonitor.lwo
+loaded collision model models/mapobjects/mc_underground/outside/mc_ug_out3.lwo
+WARNING: underground_cin_player_1 has no AAS file
+...2532 entities spawned, 18 inhibited
+
+==== Processing events ====
+--------------------------------------
+SpawnPlayer: 0
+loaded collision model models/weapons/shell1/mshell_lo.lwo
+loaded collision model models/weapons/shell1/sshell_bigger.lwo
+----- idRenderModelManagerLocal::EndLevelLoad -----
+    0 models purged from previous level,  1561 models kept.
+   20 new models loaded in   0.5 seconds
+---------------------------------------------------
+----- idImageManager::EndLevelLoad -----
+  947 purged from previous
+   14 kept from previous
+ 2031 new loaded
+all images loaded in  56.5 seconds
+----------------------------------------
+844 msec to draw all images
+----- idSoundCache::EndLevelLoad -----
+20988k referenced
+    0k purged
+----------------------------------------
+sound: found efxs/mc_underground.efx
+-----------------------------------
+168537 msec to load game/mc_underground
+idRenderWorld::GenerateAllInteractions, msec = 1182, staticAllocCount = 0.
+interactionTable size: 5104380 bytes
+41943 interaction take 4697616 bytes
+------------- Warnings ---------------
+during game/mc_underground...
+WARNING: Couldn't load sound 'guisounds.wav' using default
+1 warnings
+godmode ON
+notarget ON
+noclip ON
+Wrote screenshots/shot00004.tga
+--------- Game Map Shutdown ----------
+--------------------------------------
+WARNING: Couldn't load image: }
+WARNING: idChoiceWindow::InitVars: gui 'guis/mainmenu.gui' window 'SNDBPrimary' references undefined cvar 's_driver'
+reloading guis/mainmenu.gui.
+reloading guis/restart.gui.
+reloading guis/msg.gui.
+reloading guis/takeNotes.gui.
+reloading guis/intro.gui.
+reloading guis/netmenu.gui.
+reloading guis/map/hell1.gui.
+reloading guis/weapons/bfg.gui.
+reloading guis/weapons/plasmagun.gui.
+reloading guis/weapons/chaingun.gui.
+reloading guis/pda/pda_world.gui.
+reloading guis/scoreboard.gui.
+reloading guis/spectate.gui.
+reloading guis/chat.gui.
+WARNING: idChoiceWindow::InitVars: gui 'guis/mpmain.gui' window 'SNDBPrimary' references undefined cvar 's_driver'
+reloading guis/mpmain.gui.
+reloading guis/mpmsgmode.gui.
+reloading guis/lvlmaps/genericmap.gui.
+reloading guis/hud.gui.
+reloading guis/cursor.gui.
+reloading guis/pda.gui.
+reloading guis/weapons/machinegun.gui.
+reloading guis/map/commoutside.gui.
+reloading guis/demonic/hellface.gui.
+reloading guis/screens/cpu_two.gui.
+reloading guis/screens/cpu_top2.gui.
+reloading guis/screens/malfunction2.gui.
+reloading guis/screens/cpu_four.gui.
+reloading guis/screens/cracked6blood.gui.
+reloading guis/map/mc_underground.gui.
+reloading guis/transfer/enter_mc_underground.gui.
+reloading guis/doors/elevatortop1.gui.
+reloading guis/doors/dirtymarquee.gui.
+reloading guis/mc_underground/safety_bridge2.gui.
+reloading guis/mc_underground/machine1.gui.
+reloading guis/doors/dirtylock.gui.
+reloading guis/mc_underground/machinekey.gui.
+reloading guis/doors/elevatorcall2.gui.
+reloading guis/doors/elevator2floor.gui.
+reloading guis/doors/elevatortop.gui.
+reloading guis/mc_underground/invasion1.gui.
+reloading guis/mc_underground/invasion2.gui.
+reloading guis/controlpanels/airlock_outer2.gui.
+reloading guis/controlpanels/healthstation.gui.
+reloading guis/screens/psi2.gui.
+reloading guis/screens/scan2.gui.
+reloading guis/doors/elevatorcall.gui.
+reloading guis/doors/dirtylock.gui.
+reloading guis/screens/cpu_eight.gui.
+reloading guis/screens/cpu_one.gui.
+reloading guis/generic/spheredirty.gui.
+reloading guis/generic/meterdirty.gui.
+reloading guis/generic/meterdirty.gui.
+reloading guis/screens/cpu_four.gui.
+reloading guis/screens/cpu_top2.gui.
+reloading guis/screens/cpu_one.gui.
+reloading guis/screens/cpu_top.gui.
+reloading guis/screens/scan4.gui.
+reloading guis/screens/scan5b2.gui.
+reloading guis/controlpanels/epd2a.gui.
+reloading guis/doors/dirtymarquee.gui.
+reloading guis/doors/dirtymarquee.gui.
+reloading guis/doors/marquee.gui.
+reloading guis/doors/dirtylock.gui.
+reloading guis/doors/uac_general.gui.
+reloading guis/screens/scan5b.gui.
+reloading guis/screens/psi.gui.
+reloading guis/controlpanels/airlock_outer2.gui.
+reloading guis/controlpanels/airlock_outer2.gui.
+reloading guis/controlpanels/airlock_inner.gui.
+reloading guis/controlpanels/airlock_outer.gui.
+reloading guis/demonic/hellfaceflash.gui.
+reloading guis/mc_underground/invasion6.gui.
+reloading guis/screens/malfunction6.gui.
+reloading guis/mc_underground/invasion3.gui.
+reloading guis/mc_underground/invasion4.gui.
+reloading guis/mc_underground/invasion5.gui.
+reloading guis/doors/elevatorcall2.gui.
+reloading guis/screens/cpu_mars2.gui.
+reloading guis/controlpanels/epd2.gui.
+reloading guis/controlpanels/healthstation.gui.
+reloading guis/doors/elevator_gray.gui.
+reloading guis/controlpanels/airlock_inner.gui.
+reloading guis/screens/cpu_three.gui.
+reloading guis/controlpanels/healthstation.gui.
+reloading guis/mc_underground/machine2.gui.
+reloading guis/screens/cpu_six.gui.
+reloading guis/screens/cpu_four.gui.
+reloading guis/mc_underground/machineopen.gui.
+reloading guis/mc_underground/crane2.gui.
+reloading guis/screens/cpu_four.gui.
+reloading guis/screens/cpu_two.gui.
+reloading guis/screens/cpu_six.gui.
+reloading guis/controlpanels/airlock_inner_error.gui.
+reloading guis/screens/malfunction2.gui.
+reloading guis/generic/meterdirty.gui.
+reloading guis/doors/pda_door.gui.
+reloading guis/screens/cpu_five.gui.
+reloading guis/mc_underground/safety_bridge3.gui.
+reloading guis/mc_underground/safety_bridge4.gui.
+reloading guis/screens/scan2dirt.gui.
+reloading guis/mc_underground/crane.gui.
+reloading guis/mc_underground/safety_bridge1b.gui.
+reloading guis/mc_underground/safety_bridge1a.gui.
+reloading guis/mc_underground/security.gui.
+reloading guis/doors/dirtylock.gui.
+reloading guis/mc_underground/resetcrane.gui.
+reloading guis/screens/commstation.gui.
+reloading guis/controlpanels/cabinet.gui.
+reloading guis/transfer/exit_mc_underground.gui.
+reloading guis/mc_underground/invasion_static.gui.
+reloading guis/controlpanels/healthstation.gui.
+--------- Map Initialization ---------
+Map: game/delta1
+----------- Game Map Init ------------
+collision data:
+  1007 models
+ 63570 vertices (1489 KB)
+111784 edges (3929 KB)
+ 46170 polygons (3234 KB)
+  7156 brushes (982 KB)
+ 30069 nodes (822 KB)
+ 94293 polygon refs (736 KB)
+ 29954 brush refs (234 KB)
+ 37077 internal edges
+  4059 sharp edges
+     0 contained polygons removed
+     0 polygons merged
+ 11429 KB total memory used
+2490 msec to load collision data.
+map bounds are (6016.0, 5984.0, 1504.0)
+max clip sector is (188.0, 374.0, 188.0)
+    6 KB passage memory used to build PVS
+   55 msec to calculate PVS
+   94 areas
+  200 portals
+   10 areas visible on average
+    1 KB PVS data
+[Load AAS]
+loading maps/game/delta1.aas48
+done.
+[Load AAS]
+loading maps/game/delta1.aas96
+done.
+[Load AAS]
+loading maps/game/delta1.aas_guardian
+[Load AAS]
+loading maps/game/delta1.aas_mancubus
+[Load AAS]
+loading maps/game/delta1.aas_sabaoth
+[Load AAS]
+loading maps/game/delta1.aas_cyberdemon
+Entering doom_main()
+Exiting doom_main()
+Spawning entities
+removed 1 degenerate triangles
+loaded collision model models/mapobjects/delta1/reactor/newreactor.lwo
+loaded collision model models/gibs/lup_leg_pork.lwo
+loaded collision model models/mapobjects/lab/diamondbox/diamondbox_sm.lwo
+loaded collision model models/mapobjects/lights/cagelight/cagelight.lwo
+loaded collision model models/mapobjects/deltakiosk/deltakiosk.lwo
+loaded collision model models/mapobjects/filler/cola1.lwo
+loaded collision model models/mapobjects/doors/deldoor1/deldoor1frm.lwo
+removed 4 degenerate triangles
+loaded collision model models/mapobjects/delta1/warfoot/warfoot.lwo
+loaded collision model models/mapobjects/doors/deldoor2/deldoor2frm.lwo
+loaded collision model models/mapobjects/tables/Udesk/udesk.lwo
+loaded collision model models/mapobjects/elevators/elevator.lwo
+loaded collision model models/mapobjects/doors/delelev/delelevrt.lwo
+loaded collision model models/mapobjects/doors/delelev/delelevlf.lwo
+loaded collision model models/mapobjects/chairs/modchair/modseat.lwo
+loaded collision model models/mapobjects/chairs/modchair/modarm.lwo
+loaded collision model models/mapobjects/chairs/modchair/modcorner.lwo
+loaded collision model models/mapobjects/guiobjects/techdrpanel1/techdrpanel1.lwo
+loaded collision model models/mapobjects/skmachines/skcube.lwo
+loaded collision model models/gibs/gib_left_arm.lwo
+loaded collision model models/mapobjects/cpu/cpupole2.lwo
+loaded collision model models/mapobjects/filler/foamcup.lwo
+loaded collision model models/mapobjects/filler/mkeyboard.lwo
+loaded collision model models/mapobjects/lab/scannerbed/scannerbed.lwo
+loaded collision model models/mapobjects/filler/paper1.ase
+loaded collision model models/mapobjects/cpu/cpudesk1.lwo
+loaded collision model models/mapobjects/lights/emerlight1/emerlight1.lwo
+loaded collision model models/mapobjects/filler/binder3.ase
+loaded collision model models/mapobjects/filler/binder4.ase
+loaded collision model models/mapobjects/lab/loadingplatform/loadingplatform.lwo
+loaded collision model models/gibs/gib_right_foot.lwo
+removed 2 degenerate triangles
+removed 1 degenerate triangles
+loaded collision model models/mapobjects/doors/deldoor2/deldoor2rt.lwo
+loaded collision model models/mapobjects/doors/deldoor2/deldoor2lf.lwo
+loaded collision model models/mapobjects/doors/deldoor1/deldoor1.lwo
+loaded collision model models/mapobjects/delta1/maincontrol/datalinker.lwo
+loaded collision model models/gibs/gib_left_leg.lwo
+loaded collision model models/gibs/brain_2xb.lwo
+removed 2 degenerate triangles
+loaded collision model models/mapobjects/utility/tecknob1/tecknob1.lwo
+loaded collision model models/mapobjects/delta1/maincontrol/maincontrol.lwo
+loaded collision model models/mapobjects/delta1/hologram/hologram.lwo
+loaded collision model models/mapobjects/delta1/hologram/hologram_1.lwo
+loaded collision model models/mapobjects/delta1/hologram/hologram_2.lwo
+loaded collision model models/mapobjects/delta1/hologram/hologram_3.lwo
+loaded collision model models/mapobjects/delta1/hologram/hologram_4.lwo
+loaded collision model models/mapobjects/delta1/hologram/hologram_5.lwo
+loaded collision model models/mapobjects/delta1/hologram/hologram_1_1.lwo
+loaded collision model models/mapobjects/delta1/hologram/hologram_2_1.lwo
+loaded collision model models/mapobjects/delta1/hologram/hologram_3_1.lwo
+loaded collision model models/mapobjects/delta1/hologram/hologram_4_1.lwo
+loaded collision model models/mapobjects/delta1/hologram/hologram_5_1.lwo
+loaded collision model models/mapobjects/delta1/reactor/newreactor_outerring.lwo
+loaded collision model models/mapobjects/delta1/reactor/newreactor_innerring.lwo
+loaded collision model models/mapobjects/healthgui/healthgui.lwo
+loaded collision model models/mapobjects/cpu/pullhandle.lwo
+loaded collision model models/mapobjects/utility/tecknob2/tecknob2.lwo
+loaded collision model models/mapobjects/doors/airlockdoor/separates/airdoor.lwo
+loaded collision model models/mapobjects/doors/airlockdoor/separates/airdoorfrm.lwo
+loaded collision model models/mapobjects/doors/airlockdoor/airdoormaster.lwo
+loaded collision model models/mapobjects/elevators/elevator_door.lwo
+loaded collision model models/mapobjects/com/elevguistand/elevguistand.lwo
+loaded collision model models/mapobjects/filler/tbox8.ase
+loaded collision model models/mapobjects/shelf/shelf.lwo
+loaded collision model models/mapobjects/filler/tbox2.ase
+loaded collision model models/mapobjects/mcity/deskcomp/deskcomp.lwo
+loaded collision model models/mapobjects/monitors/hangingmonitor.lwo
+loaded collision model models/mapobjects/guiobjects/flatmonitor/flatmonitor.lwo
+loaded collision model models/mapobjects/guiobjects/mc_constand/mc_constand.lwo
+loaded collision model models/mapobjects/com/modconsole3.lwo
+loaded collision model models/mapobjects/com/modconsole1.lwo
+loaded collision model models/mapobjects/com/modconsole5.lwo
+loaded collision model models/mapobjects/mcity/deskcomp/deskcompscreen.lwo
+WARNING: Couldn't load sound 'guisounds.wav' using default
+...2825 entities spawned, 3 inhibited
+
+==== Processing events ====
+--------------------------------------
+SpawnPlayer: 0
+loaded collision model models/weapons/shell1/mshell_lo.lwo
+loaded collision model models/weapons/shell1/sshell_bigger.lwo
+----- idRenderModelManagerLocal::EndLevelLoad -----
+    0 models purged from previous level,  2042 models kept.
+   29 new models loaded in   0.0 seconds
+---------------------------------------------------
+----- idImageManager::EndLevelLoad -----
+ 1463 purged from previous
+   14 kept from previous
+ 2117 new loaded
+all images loaded in  61.9 seconds
+----------------------------------------
+4318 msec to draw all images
+----- idSoundCache::EndLevelLoad -----
+12533k referenced
+    0k purged
+----------------------------------------
+sound: found efxs/delta1.efx
+-----------------------------------
+161864 msec to load game/delta1
+idRenderWorld::GenerateAllInteractions, msec = 1240, staticAllocCount = 0.
+interactionTable size: 7146496 bytes
+43401 interaction take 4860912 bytes
+------------- Warnings ---------------
+during game/delta1...
+WARNING: Couldn't load sound 'guisounds.wav' using default
+1 warnings
+3 22 0 0
+Regenerated world, staticAllocCount = 0.
+glGetError() = 0x501
+--------- Game Map Shutdown ----------
+--------------------------------------
+Shutting down sound hardware
+idRenderSystem::Shutdown()
+Shutting down OpenGL subsystem
+...wglMakeCurrent( NULL, NULL ): success
+...deleting GL context: success
+...releasing DC: success
+...destroying window
+...shutting down QGL
+...unloading OpenGL DLL
+------------ Game Shutdown -----------
+--------- Game Map Shutdown ----------
+--------------------------------------
+Shutdown event system
+--------------------------------------

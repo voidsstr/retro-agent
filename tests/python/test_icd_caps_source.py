@@ -68,6 +68,8 @@ PARSERS = {
     # ICD 0.1.94 (fork branches retro3dfx-094-reuse / -palette)
     "RETROGL_TNL_REUSE": ("../../tnl/t_reuse.h", "tnlr_mode", r'tnlr_word\(e, "([^"]*)"\)'),
     "RETROGL_DOT3PAL": ("fxd3pal.h", "fxd3p_mode", WORD),
+    # ICD 0.1.95: who is offered vertex buffers (tnl/t_vboguard.h)
+    "RETROGL_VBO": ("../../tnl/t_vboguard.h", "tnlv_vbo_mode", r'tnlv_word\(e, "([^"]*)"\)'),
     # numbers: fxaalb_bias ("auto", "0", [-2, 0], "*") and FX_LOD_BIAS (atof)
     "RETROGL_AA_LOD_BIAS": None,
     "FX_LOD_BIAS": None,
