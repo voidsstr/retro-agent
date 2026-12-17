@@ -49,7 +49,8 @@
 /* the smallest q (after the draw's scale): a direction of zero length has no
  * face; its texel is whatever this gives, never a division by zero */
 #define FXCF_QMIN     1e-6f
-/* depth steps a SPLIT piece is drawn nearer under GL_EQUAL (fxcf_relax) */
+/* depth steps a SPLIT piece is drawn nearer under GL_EQUAL and GL_LEQUAL
+ * (fxcf_relax) */
 #define FXCF_SPLIT_BIAS 16
 
 /* the GL enums the decisions read (GL/gl.h, GL/glext.h) */
@@ -475,16 +476,43 @@ fxcf_order_free(int blend, unsigned eq_rgb, unsigned eq_a,
    return 1;
 }
 
-/* A split piece's depth is set up by the chip from new vertices, so under
- * GL_EQUAL - DOOM 3 draws its skies EQUAL against the depth pass - it may miss
- * the stored depth by a few steps and leave holes. Such a piece is drawn
- * LEQUAL with FXCF_SPLIT_BIAS steps toward the viewer; never while depth
- * writes are on (the bias would be written). Unsplit triangles keep the exact
- * EQUAL: their vertices and order are the depth pass's own. */
+/* A split piece's depth is set up by the chip from new vertices, so it may
+ * miss by a few steps the depth an earlier pass of the SAME surface stored -
+ * the invariance multipass rests on - and leave holes wherever it comes out
+ * behind: under GL_EQUAL (DOOM 3 draws its skies EQUAL against the depth
+ * pass) and, [0.1.96], under GL_LEQUAL (DOOM 3's post-process glass draws its
+ * reflection LEQUAL right after its "makealpha" stage wrote the same depth:
+ * the frame-1700 window of demo1 lost the reflection of its split triangles
+ * on .124, every unsplit one drawn). Such a piece is drawn LEQUAL with
+ * FXCF_SPLIT_BIAS steps toward the viewer, with depth writes off - the bias
+ * would be written. Writes off is GL's own result when the draw writes
+ * nothing and under GL_EQUAL (a write stores the value already there); a
+ * GL_LEQUAL draw that writes depth first draws each split triangle WHOLE,
+ * depth only (fxcf_prime), so the depth GL writes is written exactly, by the
+ * original vertices. Where that pass cannot stand in for the draw's own
+ * writes - an alpha test decides which fragments write, its stencil writes
+ * would be made twice - the pieces keep the exact test, as 0.1.94/0.1.95 drew
+ * them.
+ * Unsplit triangles always keep the exact test: their vertices and order are
+ * the earlier pass's own. GL_LESS is never relaxed: a pass of the same
+ * surface fails it in GL too. */
 static __inline int
-fxcf_relax(int depth_test, int depth_mask, unsigned depth_func)
+fxcf_prime(int depth_test, int depth_mask, unsigned depth_func, int alpha_test,
+           int stencil_writes)
 {
-   return depth_test && !depth_mask && depth_func == FXCF_GL_EQUAL;
+   return depth_test && depth_mask && depth_func == FXCF_GL_LEQUAL && !alpha_test
+       && !stencil_writes;
+}
+
+static __inline int
+fxcf_relax(int depth_test, int depth_mask, unsigned depth_func, int alpha_test,
+           int stencil_writes)
+{
+   if (!depth_test || (depth_func != FXCF_GL_EQUAL && depth_func != FXCF_GL_LEQUAL))
+      return 0;
+   if (!depth_mask || depth_func == FXCF_GL_EQUAL)
+      return 1;
+   return fxcf_prime(depth_test, depth_mask, depth_func, alpha_test, stencil_writes);
 }
 
 #endif /* FXCUBE_H */

@@ -29,6 +29,19 @@
  * integration as reviewed (fork 43b2e84), where the checks for the defect
  * must FAIL (fxcf_early, the review's counter, is defined here for that build).
  *
+ * [0.1.96] Cases I-O: a split piece's depth state. A piece's depth is set up
+ * from new vertices and may miss, by a few steps, the depth an earlier pass of
+ * the same surface stored; 0.1.94/0.1.95 relaxed it (LEQUAL FXCF_SPLIT_BIAS
+ * nearer) only under GL_EQUAL without depth writes, so DOOM 3's post-process
+ * glass - its reflection drawn GL_LEQUAL WITH depth writes right after its
+ * "makealpha" stage wrote the same depth - lost the reflection of its split
+ * triangles (demo1 frame 1700 on .124). Now a piece is relaxed under GL_EQUAL
+ * and GL_LEQUAL with depth writes off, and a GL_LEQUAL draw that writes depth
+ * first draws each split triangle whole, depth only (colour writes off). The
+ * recorder notes the depth writes and colour writes of every draw too; the
+ * python side builds this file a third time, over 0.1.95 (fork d966fc8), where
+ * those checks must FAIL (fxcf_primed is defined here for that build).
+ *
  * Prints one "ok"/"FAIL" line per check and exits non-zero on any FAIL.
  */
 #define _GNU_SOURCE
@@ -70,6 +83,8 @@ unsigned long fxs2_prims, fxzb_inexact, fxd3_unserved, fxd3_tinted, fxcb_soft;
 /* the review's counter (fxcube.c): a tentative definition, merged with the
  * fixed fxcube.c's (-fcommon); the integration as reviewed has none */
 unsigned long fxcf_early;
+/* [0.1.96] the depth-only pass's counter: likewise, for the 0.1.95 build */
+unsigned long fxcf_primed;
 int fxp_enabled = 0;
 unsigned long fxp_pipeline_runs, fxp_verts;
 unsigned long long fxp_pipeline_cycles;
@@ -92,13 +107,15 @@ void rgl_maybe_arm_x(const char *why) { (void) why; }
 void fxShadowInvalidateTexSource(void) { }
 
 #include "cubeface_extract.inc"   /* fxsetup.c: fxcm_sample, the FXCM_KIND block, fxcm_kind */
-#include "raster_extract.inc"     /* fxsetup.c: fxSetupZBias, fxSetupCull - verbatim */
+#include "raster_extract.inc"     /* fxsetup.c: fxSetupZBias, fxSetupCull, fxSetupDepthTest,
+                                     fxSetupColorMask - verbatim */
 
 /* ------------------------------------------------------------------ */
 /* Glide: the chip state each draw sees                                 */
 /* ------------------------------------------------------------------ */
 static int g_cull = -99, g_bias = -99999, g_zfunc = -99;
-struct drawrec { int cull, bias, zfunc; unsigned n; };
+static int g_zmask = 1, g_crgb = 1, g_ca = 1;   /* depth writes, colour writes */
+struct drawrec { int cull, bias, zfunc, zmask, crgb, ca; unsigned n; };
 #define MAXDRAWS 64
 static struct drawrec draws[MAXDRAWS];
 static int ndraws;
@@ -106,6 +123,15 @@ static int ndraws;
 FX_ENTRY void FX_CALL grCullMode(GrCullMode_t mode) { g_cull = (int) mode; }
 FX_ENTRY void FX_CALL grDepthBiasLevel(FxI32 level) { g_bias = (int) level; }
 FX_ENTRY void FX_CALL grDepthBufferFunction(GrCmpFnc_t f) { g_zfunc = (int) f; }
+FX_ENTRY void FX_CALL grDepthMask(FxBool m) { g_zmask = m ? 1 : 0; }
+FX_ENTRY void FX_CALL grColorMask(FxBool rgb, FxBool a) { g_crgb = rgb ? 1 : 0; g_ca = a ? 1 : 0; }
+/* fxMesa->Glide.grColorMaskExt (32 bpp: fxsetup.c fxSetupColorMask) */
+static void FX_CALL
+rec_grColorMaskExt(FxBool r, FxBool g, FxBool b, FxBool a)
+{
+   g_crgb = (r || g || b) ? 1 : 0;
+   g_ca = a ? 1 : 0;
+}
 FX_ENTRY void FX_CALL grDrawVertexArrayContiguous(FxU32 mode, FxU32 n, void *p, FxU32 stride)
 {
    (void) mode; (void) p; (void) stride;
@@ -113,6 +139,9 @@ FX_ENTRY void FX_CALL grDrawVertexArrayContiguous(FxU32 mode, FxU32 n, void *p, 
       draws[ndraws].cull = g_cull;
       draws[ndraws].bias = g_bias;
       draws[ndraws].zfunc = g_zfunc;
+      draws[ndraws].zmask = g_zmask;
+      draws[ndraws].crgb = g_crgb;
+      draws[ndraws].ca = g_ca;
       draws[ndraws].n = n;
    }
    ndraws++;
@@ -240,8 +269,61 @@ run_draw(const char *what, const struct prim *p, int np)
    tnl->Driver.Render.Finish(ctx);
    printf("  %s\n", what);
    for (i = 0; i < ndraws && i < MAXDRAWS; i++)
-      printf("     draw %d: %u vertices, cull %d, bias %d, zfunc %d\n", i, draws[i].n,
-             draws[i].cull, draws[i].bias, draws[i].zfunc);
+      printf("     draw %d: %u vertices, cull %d, bias %d, zfunc %d, depth writes %d, colour "
+             "writes %d/%d\n", i, draws[i].n, draws[i].cull, draws[i].bias, draws[i].zfunc,
+             draws[i].zmask, draws[i].crgb, draws[i].ca);
+}
+
+/* [0.1.96] what a recorded draw is: a split triangle's depth-only pass (no
+ * colour writes), split pieces relaxed (LEQUAL `bias`, depth writes off,
+ * colour on), or the draw's own state (`zfunc`, depth writes `zmask`, `bias`,
+ * colour on) */
+static int
+is_prime(const struct drawrec *d)
+{
+   return !d->crgb && !d->ca;
+}
+
+static int
+is_relaxed(const struct drawrec *d, int bias)
+{
+   return d->crgb && !d->zmask && d->zfunc == GR_CMP_LEQUAL && d->bias == bias;
+}
+
+static int
+is_own(const struct drawrec *d, int zfunc, int zmask, int bias)
+{
+   return d->crgb && d->zmask == zmask && d->zfunc == zfunc && d->bias == bias;
+}
+
+/* how many recorded draws are depth-only passes, relaxed, own */
+static void
+census(int bias, int zfunc, int zmask, int *np, int *nr, int *no)
+{
+   int i;
+   *np = *nr = *no = 0;
+   for (i = 0; i < ndraws && i < MAXDRAWS; i++) {
+      if (is_prime(&draws[i]))
+         (*np)++;
+      else if (is_relaxed(&draws[i], bias - FXCF_SPLIT_BIAS))
+         (*nr)++;
+      else if (is_own(&draws[i], zfunc, zmask, bias))
+         (*no)++;
+   }
+}
+
+/* the draws as letters: P depth-only, R relaxed, O own, ? anything else */
+static const char *
+pattern(int bias, int zfunc, int zmask)
+{
+   static char buf[MAXDRAWS + 1];
+   int i;
+   for (i = 0; i < ndraws && i < MAXDRAWS; i++)
+      buf[i] = is_prime(&draws[i]) ? 'P'
+             : is_relaxed(&draws[i], bias - FXCF_SPLIT_BIAS) ? 'R'
+             : is_own(&draws[i], zfunc, zmask, bias) ? 'O' : '?';
+   buf[i] = 0;
+   return buf;
 }
 
 /* every recorded draw with this cull mode, bias (and depth function, unless -1) */
@@ -285,7 +367,29 @@ depth(GLenum func, GLboolean mask)
    ctx->Depth.Func = func;
    fxm->unitsState.depthTestEnabled = GL_TRUE;
    fxm->unitsState.depthTestFunc = func;
+   fxm->unitsState.depthMask = mask;
    g_zfunc = (int) (func - GL_NEVER + GR_CMP_NEVER);   /* what fxSetupDepthTest left */
+   g_zmask = mask ? 1 : 0;
+}
+
+/* glColorMask, as fxSetupColorMask leaves it on the chip */
+static void
+colour_mask(GLboolean rgb, GLboolean a)
+{
+   ctx->Color.ColorMask[0] = ctx->Color.ColorMask[1] = ctx->Color.ColorMask[2] = rgb;
+   ctx->Color.ColorMask[3] = a;
+   g_crgb = rgb ? 1 : 0;
+   g_ca = a ? 1 : 0;
+}
+
+/* glBlendFunc(src, dst) with GL_FUNC_ADD, or no blend (src 0) */
+static void
+blend(GLenum src, GLenum dst)
+{
+   ctx->Color.BlendEnabled = src != 0;
+   ctx->Color.BlendSrcRGB = ctx->Color.BlendSrcA = src ? src : GL_ONE;
+   ctx->Color.BlendDstRGB = ctx->Color.BlendDstA = src ? dst : GL_ZERO;
+   ctx->Color.BlendEquationRGB = ctx->Color.BlendEquationA = GL_FUNC_ADD;
 }
 
 int
@@ -314,6 +418,7 @@ main(void)
    fxm->s2cullOverride = -1;      /* fxdd.c's init */
    fxm->zbiasExact = GL_TRUE;     /* a 32-bit open (fxapi.c fxzb_exact) */
    fxm->verts = (GrVertex *) calloc(2 * NV, sizeof(GrVertex));
+   fxm->Glide.grColorMaskExt = rec_grColorMaskExt;
    ctx->Shared = (struct gl_shared_state *) calloc(1, sizeof(struct gl_shared_state));
    ctx->Shared->TexObjects = _mesa_NewHashTable();
    ctx->Driver.ChooseTextureFormat = fxDDChooseTextureFormat;
@@ -474,6 +579,162 @@ main(void)
    }
    CHECK(ndraws == 1 && all_drawn(GR_CULL_NEGATIVE, 0, -1),
          "no offset, triangles then GL_LINES: the bins drawn back-face culled (1)");
+
+   /* [0.1.96] I. GL_LEQUAL with depth writes, opaque - order-free: a split
+    *    triangle and a one-face triangle, at the offset's bias. The split
+    *    triangle is drawn whole first, depth only (colour writes off; the
+    *    draw's own LEQUAL, depth writes and bias), before its pieces; each
+    *    piece LEQUAL FXCF_SPLIT_BIAS nearer with depth writes off; the
+    *    one-face triangle at the draw's own state; the chip back on it after.
+    *    0.1.95 drew the pieces at the exact LEQUAL, behind an earlier pass of
+    *    the same surface by a few steps wherever their new vertices put them */
+   offset((float) LEVEL);
+   depth(GL_LEQUAL, GL_TRUE);
+   colour_mask(GL_TRUE, GL_TRUE);
+   blend(0, 0);
+   choose_state();
+   split_tris();
+   set_dir(5, 1.0f, 0.30f, 0.20f);
+   set_dir(6, 1.0f, 0.40f, 0.10f);
+   set_dir(7, 1.0f, 0.35f, 0.30f);
+   e0 = fxcf_primed;
+   {
+      const struct prim p[] = { { GL_TRIANGLES, 0, 3 }, { GL_TRIANGLES, 5, 3 } };
+      run_draw("I. GL_LEQUAL with depth writes, order-free: a split triangle, a one-face triangle",
+               p, 2);
+   }
+   {
+      int np, nr, no, first_p = -1, last_p = -1, first_r = -1, culled = 1;
+      census(LEVEL, GR_CMP_LEQUAL, 1, &np, &nr, &no);
+      for (i = 0; i < ndraws && i < MAXDRAWS; i++) {
+         if (is_prime(&draws[i])) {
+            if (first_p < 0)
+               first_p = i;
+            last_p = i;
+         }
+         if (is_relaxed(&draws[i], LEVEL - FXCF_SPLIT_BIAS) && first_r < 0)
+            first_r = i;
+         if (draws[i].cull != GR_CULL_NEGATIVE)
+            culled = 0;
+      }
+      CHECK(np == 1 && draws[first_p].n == 3 && draws[first_p].zfunc == GR_CMP_LEQUAL
+            && draws[first_p].zmask && draws[first_p].bias == LEVEL && culled
+            && fxcf_primed == e0 + 1,
+            "GL_LEQUAL with depth writes: the split triangle drawn whole first, depth only - colour "
+            "writes off, LEQUAL, depth writes on, the offset's bias (-600), culled [%s]",
+            pattern(LEVEL, GR_CMP_LEQUAL, 1));
+      CHECK(nr == 2 && last_p >= 0 && last_p < first_r,
+            "GL_LEQUAL with depth writes: its two pieces after it, LEQUAL at the bias -600 - 16 with "
+            "depth writes off [%s]", pattern(LEVEL, GR_CMP_LEQUAL, 1));
+      CHECK(ndraws >= 1 && is_own(&draws[0], GR_CMP_LEQUAL, 1, LEVEL),
+            "GL_LEQUAL with depth writes: the one-face triangle (the first bin) at the draw's own "
+            "LEQUAL, depth writes and bias [%s]", pattern(LEVEL, GR_CMP_LEQUAL, 1));
+      CHECK(g_zfunc == GR_CMP_LEQUAL && g_zmask == 1 && g_crgb == 1 && g_ca == 1
+            && g_bias == (int) fxm->zbiasLevel,
+            "GL_LEQUAL with depth writes: after the draw the chip holds the draw's own depth "
+            "function, depth writes, colour writes and bias (zfunc %d, writes %d, colour %d/%d, "
+            "bias %d)", g_zfunc, g_zmask, g_crgb, g_ca, g_bias);
+   }
+
+   /* J. the same under DOOM 3's glass blend (GL_DST_ALPHA, GL_ONE; alpha
+    *    writes off): in submission order, each split triangle's depth-only
+    *    pass right before its own pieces; the colour writes back to the
+    *    draw's own after */
+   colour_mask(GL_TRUE, GL_FALSE);
+   blend(GL_DST_ALPHA, GL_ONE);
+   choose_state();
+   split_tris();
+   {
+      const struct prim p[] = { { GL_TRIANGLES, 0, 3 }, { GL_TRIANGLES, 5, 3 } };
+      run_draw("J. GL_LEQUAL with depth writes under a blend, in submission order: two split "
+               "triangles", p, 2);
+   }
+   CHECK(strcmp(pattern(LEVEL, GR_CMP_LEQUAL, 1), "PRRPRR") == 0,
+         "GL_LEQUAL with depth writes under a blend: each split triangle's depth-only pass right "
+         "before its own pieces [%s]", pattern(LEVEL, GR_CMP_LEQUAL, 1));
+   CHECK(g_crgb == 1 && g_ca == 0 && g_zmask == 1 && g_zfunc == GR_CMP_LEQUAL,
+         "GL_LEQUAL with depth writes under a blend: after the draw the colour writes are the "
+         "draw's own (RGB on, alpha off) (colour %d/%d)", g_crgb, g_ca);
+
+   /* K. GL_LEQUAL without depth writes (a translucent pass): every piece
+    *    relaxed, no depth-only pass (0.1.95: the exact LEQUAL) */
+   depth(GL_LEQUAL, GL_FALSE);
+   choose_state();
+   split_tris();
+   {
+      const struct prim p[] = { { GL_TRIANGLES, 0, 3 }, { GL_TRIANGLES, 5, 3 } };
+      run_draw("K. GL_LEQUAL without depth writes: two split triangles", p, 2);
+   }
+   {
+      int np, nr, no;
+      census(LEVEL, GR_CMP_LEQUAL, 0, &np, &nr, &no);
+      CHECK(ndraws >= 2 && np == 0 && nr == ndraws,
+            "GL_LEQUAL without depth writes: every split run LEQUAL at the bias -600 - 16, no "
+            "depth-only pass [%s]", pattern(LEVEL, GR_CMP_LEQUAL, 0));
+   }
+
+   /* L. GL_LEQUAL with depth writes and the alpha test: the alpha test
+    *    decides which fragments write depth, so no whole-triangle pass can
+    *    stand in for them - the pieces keep the exact test */
+   depth(GL_LEQUAL, GL_TRUE);
+   colour_mask(GL_TRUE, GL_TRUE);
+   blend(0, 0);
+   ctx->Color.AlphaEnabled = GL_TRUE;
+   ctx->Color.AlphaFunc = GL_GREATER;
+   ctx->Color.AlphaRef = 0.5f;
+   choose_state();
+   split_tris();
+   {
+      const struct prim p[] = { { GL_TRIANGLES, 0, 3 }, { GL_TRIANGLES, 5, 3 } };
+      run_draw("L. GL_LEQUAL with depth writes and the alpha test: two split triangles", p, 2);
+   }
+   {
+      int np, nr, no;
+      census(LEVEL, GR_CMP_LEQUAL, 1, &np, &nr, &no);
+      CHECK(ndraws >= 2 && np == 0 && nr == 0 && no == ndraws,
+            "GL_LEQUAL with depth writes and the alpha test: the split pieces keep the exact test, "
+            "no depth-only pass [%s]", pattern(LEVEL, GR_CMP_LEQUAL, 1));
+   }
+   ctx->Color.AlphaEnabled = GL_FALSE;
+
+   /* N. GL_EQUAL with depth writes: a write under EQUAL stores the value
+    *    already there, so the pieces are relaxed with depth writes off, no
+    *    depth-only pass; the chip's EQUAL and depth writes back after
+    *    (0.1.95: the exact EQUAL) */
+   depth(GL_EQUAL, GL_TRUE);
+   choose_state();
+   split_tris();
+   {
+      const struct prim p[] = { { GL_TRIANGLES, 0, 3 }, { GL_TRIANGLES, 5, 3 } };
+      run_draw("N. GL_EQUAL with depth writes: two split triangles", p, 2);
+   }
+   {
+      int np, nr, no;
+      census(LEVEL, GR_CMP_EQUAL, 1, &np, &nr, &no);
+      CHECK(ndraws >= 2 && np == 0 && nr == ndraws,
+            "GL_EQUAL with depth writes: every split run LEQUAL at the bias -600 - 16 with depth "
+            "writes off, no depth-only pass [%s]", pattern(LEVEL, GR_CMP_EQUAL, 1));
+   }
+   CHECK(g_zfunc == GR_CMP_EQUAL && g_zmask == 1 && g_bias == (int) fxm->zbiasLevel,
+         "GL_EQUAL with depth writes: the depth function, depth writes and bias restored after the "
+         "draw (zfunc %d, writes %d, bias %d)", g_zfunc, g_zmask, g_bias);
+
+   /* O. GL_LESS with depth writes: never relaxed (a pass of the same surface
+    *    fails GL_LESS in GL too) */
+   depth(GL_LESS, GL_TRUE);
+   choose_state();
+   split_tris();
+   {
+      const struct prim p[] = { { GL_TRIANGLES, 0, 3 }, { GL_TRIANGLES, 5, 3 } };
+      run_draw("O. GL_LESS with depth writes: two split triangles", p, 2);
+   }
+   {
+      int np, nr, no;
+      census(LEVEL, GR_CMP_LESS, 1, &np, &nr, &no);
+      CHECK(ndraws >= 2 && np == 0 && nr == 0 && no == ndraws,
+            "GL_LESS with depth writes: the split pieces keep the exact test, no depth-only pass "
+            "[%s]", pattern(LEVEL, GR_CMP_LESS, 1));
+   }
 
    printf("%s: %d failure(s)\n", fails ? "FAILED" : "PASSED", fails);
    return fails ? 1 : 0;

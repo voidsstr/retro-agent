@@ -1,0 +1,5 @@
+own: d3noq: 1 import slot(s) of the EXE hooked; 4796 texture matrices loaded with their q row stripped, 669236 as they were
+faceid: d3noq: 1 import slot(s) of the EXE hooked; 4796 texture matrices loaded with their q row stripped, 669395 as they were
+uvid: d3noq: 1 import slot(s) of the EXE hooked; 4796 texture matrices loaded with their q row stripped, 669678 as they were
+black: d3noq: 1 import slot(s) of the EXE hooked; 4796 texture matrices loaded with their q row stripped, 669652 as they were
+white: d3noq: 1 import slot(s) of the EXE hooked; 4796 texture matrices loaded with their q row stripped, 667692 as they were

@@ -1,0 +1,32 @@
+start 05:00:57
+pre: SliAA=0 SliAALive=0 glide cfg svc=5 class=5 glide d2c099dc icd 679f8c11 (0.1.94)
+  activation ok: activated (LICSTATUS/WMI), no activation nag
+  192.168.1.124 MACs: 00:d0:b7:40:96:a9
+  hold armed for 00:d0:b7:40:96:a9
+  rebooting 192.168.1.124: OK
+  agent gone after 10s - waiting for it to come back
+  192.168.1.124 is BACK, agent answering, 100s after going down
+rebooted 05:02:49
+pre: SliAA=0 SliAALive=0 glide cfg svc=5 class=5 glide d2c099dc icd 679f8c11 (0.1.94)
+=== skip95d1 start 05:06:50
+1 of 1 screenshots after 160 s
+skip95d1_delta1_a.png (1024, 768)
+closed cleanly
+box ICD restored
+memory: 44 samples; peak commit 404 MB at 05:09:47 (limit 620 MB); least headroom 216 MB at 05:09:47; DOOM 3 peak private 308 MB at 05:10:09, peak virtual 820 MB at 05:09:47; last sample with DOOM 3 running 05:10:55: private 122 MB, virtual 459 MB, commit 231/620 MB, page file 21%
+=== skip95d1 end 05:11:17
+=== skip95r start 05:11:17
+5 of 5 screenshots after 831 s
+skip95r_hell1_a.png (1024, 768)
+skip95r_hell1_b.png (1024, 768)
+skip95r_commoutside_a.png (1024, 768)
+skip95r_mc_underground_a.png (1024, 768)
+skip95r_delta1_a.png (1024, 768)
+closed cleanly
+box ICD restored
+memory: 149 samples; peak commit 436 MB at 05:25:32 (limit 620 MB); least headroom 184 MB at 05:25:32; DOOM 3 peak private 333 MB at 05:25:32, peak virtual 825 MB at 05:21:34; last sample with DOOM 3 running 05:26:33: private 45 MB, virtual 357 MB, commit 145/620 MB, page file 10%
+=== skip95r end 05:26:37
+system: 256 line(s) saved, 0 of interest
+application: 256 line(s) saved, 0 of interest
+post: system32 retroicd.dll 679f8c11 (0.1.94), kept copy 679f8c11; SliAA=0 SliAALive=0
+done 05:26:47

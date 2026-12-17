@@ -333,6 +333,7 @@ CUBEFACE_TOTALS = (
     ("%lu face texture switch(es)", "fxcf_switches"),
     ("%lu split batch(es) drawn LEQUAL", "fxcf_relaxed"),
     ("LEQUAL %d steps nearer", "FXCF_SPLIT_BIAS"),
+    ("%lu split triangle(s) drawn whole first", "fxcf_primed"),
     ("%lu time(s) the bins were drawn early", "fxcf_early"),
     ("%lu face level(s) stored", "fxcf_levels"),
     ("%lu left stale", "fxcf_stale"),
@@ -391,10 +392,10 @@ def test_the_label_check_fails_on_counters_trading_places():
         check_totals_labels(src.replace("fxcm_faces, fxcm_big, fxcm_nulls,",
                                         "fxcm_faces, fxcm_nulls, fxcm_big,"),
                             "doom3 totals: ", DOOM3_TOTALS)
-    assert "FXCF_SPLIT_BIAS, fxcf_early, fxcf_levels," in src
+    assert "fxcf_primed, fxcf_early, fxcf_levels," in src
     with pytest.raises(AssertionError, match="drawn early"):
-        check_totals_labels(src.replace("FXCF_SPLIT_BIAS, fxcf_early, fxcf_levels,",
-                                        "FXCF_SPLIT_BIAS, fxcf_levels, fxcf_early,"),
+        check_totals_labels(src.replace("fxcf_primed, fxcf_early, fxcf_levels,",
+                                        "fxcf_primed, fxcf_levels, fxcf_early,"),
                             "cubeface totals: ", CUBEFACE_TOTALS)
 
 

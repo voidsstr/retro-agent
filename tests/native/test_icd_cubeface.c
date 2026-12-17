@@ -617,13 +617,98 @@ TEST(the_faces_are_batched_only_when_the_order_of_triangles_cannot_matter)
    CHECK_EQ_I(fxcf_order_free(1, SUB, ADD, GLO, GLO, GLO, GLO, 1, 1, 1, 0, EQ, 0), 0);
 }
 
-TEST(only_a_split_piece_under_equal_without_depth_writes_is_relaxed)
+/* A split piece's depth comes from new vertices and may miss an earlier pass
+ * of its surface by a few steps. [0.1.96] It is relaxed (LEQUAL
+ * FXCF_SPLIT_BIAS nearer, depth writes off) under GL_EQUAL and GL_LEQUAL, and
+ * a GL_LEQUAL draw that writes depth first draws the split triangle whole,
+ * depth only (fxcf_prime) - unless an alpha test or stencil writes decide
+ * which fragments write. 0.1.94/0.1.95 relaxed GL_EQUAL without depth writes
+ * only: DOOM 3's post-process glass (GL_LEQUAL with depth writes, right after
+ * its makealpha stage wrote the same depth) lost the reflection of its split
+ * triangles - demo1 frame 1700 on .124. (Built with -DOLD_HEADER over
+ * 43b2e84's header, the old three-argument rule is checked instead.) */
+#ifdef OLD_HEADER
+TEST(a_split_piece_is_relaxed_where_an_earlier_pass_holds_its_depth)
 {
    CHECK_EQ_I(fxcf_relax(1, 0, FXCF_GL_EQUAL), 1);    /* DOOM 3's sky stage */
    CHECK_EQ_I(fxcf_relax(1, 1, FXCF_GL_EQUAL), 0);    /* the bias would be written */
    CHECK_EQ_I(fxcf_relax(1, 0, FXCF_GL_LEQUAL), 0);
    CHECK_EQ_I(fxcf_relax(0, 0, FXCF_GL_EQUAL), 0);
 }
+#else
+/* the rule as 0.1.94/0.1.95 had it */
+static int
+old_relax(int depth_test, int depth_mask, unsigned depth_func)
+{
+   return depth_test && !depth_mask && depth_func == FXCF_GL_EQUAL;
+}
+
+TEST(a_split_piece_is_relaxed_where_an_earlier_pass_holds_its_depth)
+{
+   static const unsigned funcs[8] = {
+      FXCF_GL_NEVER, FXCF_GL_LESS, FXCF_GL_EQUAL, FXCF_GL_LEQUAL,
+      FXCF_GL_GREATER, FXCF_GL_NOTEQUAL, FXCF_GL_GEQUAL, FXCF_GL_ALWAYS
+   };
+   int t, m, f, a, st, changed = 0, bad_func = 0, bad_prime = 0, bad_change = 0;
+
+   /* GL_EQUAL: relaxed with or without depth writes - a write under EQUAL
+    * stores the value already there, so writes off is GL's own result */
+   CHECK_EQ_I(fxcf_relax(1, 0, FXCF_GL_EQUAL, 0, 0), 1);   /* DOOM 3's sky stage */
+   CHECK_EQ_I(fxcf_relax(1, 1, FXCF_GL_EQUAL, 0, 0), 1);
+   CHECK_EQ_I(old_relax(1, 1, FXCF_GL_EQUAL), 0);          /* 0.1.95: the exact EQUAL */
+   CHECK_EQ_I(fxcf_prime(1, 1, FXCF_GL_EQUAL, 0, 0), 0);   /* nothing to write */
+   /* GL_LEQUAL without depth writes (a translucent pass): relaxed */
+   CHECK_EQ_I(fxcf_relax(1, 0, FXCF_GL_LEQUAL, 0, 0), 1);
+   CHECK_EQ_I(old_relax(1, 0, FXCF_GL_LEQUAL), 0);
+   CHECK_EQ_I(fxcf_prime(1, 0, FXCF_GL_LEQUAL, 0, 0), 0);
+   /* GL_LEQUAL with depth writes - DOOM 3's post-process glass: relaxed, the
+    * split triangle drawn whole first, depth only */
+   CHECK_EQ_I(fxcf_relax(1, 1, FXCF_GL_LEQUAL, 0, 0), 1);
+   CHECK_EQ_I(fxcf_prime(1, 1, FXCF_GL_LEQUAL, 0, 0), 1);
+   CHECK_EQ_I(old_relax(1, 1, FXCF_GL_LEQUAL), 0);         /* 0.1.95: the frame-1700 window */
+   /* ... unless the alpha test or stencil writes decide which fragments
+    * write: the exact test, as 0.1.95 */
+   CHECK_EQ_I(fxcf_relax(1, 1, FXCF_GL_LEQUAL, 1, 0), 0);
+   CHECK_EQ_I(fxcf_prime(1, 1, FXCF_GL_LEQUAL, 1, 0), 0);
+   CHECK_EQ_I(fxcf_relax(1, 1, FXCF_GL_LEQUAL, 0, 1), 0);
+   CHECK_EQ_I(fxcf_prime(1, 1, FXCF_GL_LEQUAL, 0, 1), 0);
+   /* ... which do not matter while the draw writes no depth */
+   CHECK_EQ_I(fxcf_relax(1, 0, FXCF_GL_LEQUAL, 1, 1), 1);
+   CHECK_EQ_I(fxcf_relax(1, 0, FXCF_GL_EQUAL, 1, 1), 1);
+   /* no depth test: nothing to relax */
+   CHECK_EQ_I(fxcf_relax(0, 0, FXCF_GL_EQUAL, 0, 0), 0);
+   CHECK_EQ_I(fxcf_relax(0, 1, FXCF_GL_LEQUAL, 0, 0), 0);
+   CHECK_EQ_I(fxcf_prime(0, 1, FXCF_GL_LEQUAL, 0, 0), 0);
+
+   /* every combination: only GL_EQUAL and GL_LEQUAL ever relax (GL_LESS
+    * fails a pass of the same surface in GL too); a primed draw is always
+    * relaxed and always GL_LEQUAL with depth writes; the rule differs from
+    * 0.1.95's only in the three cases above */
+   for (t = 0; t < 2; t++)
+      for (m = 0; m < 2; m++)
+         for (f = 0; f < 8; f++)
+            for (a = 0; a < 2; a++)
+               for (st = 0; st < 2; st++) {
+                  const int r = fxcf_relax(t, m, funcs[f], a, st);
+                  const int pr = fxcf_prime(t, m, funcs[f], a, st);
+                  if (r && funcs[f] != FXCF_GL_EQUAL && funcs[f] != FXCF_GL_LEQUAL)
+                     bad_func++;
+                  if (pr && (!r || !t || !m || funcs[f] != FXCF_GL_LEQUAL))
+                     bad_prime++;
+                  if (r != old_relax(t, m, funcs[f])) {
+                     changed++;
+                     if (!(t && (funcs[f] == FXCF_GL_EQUAL || funcs[f] == FXCF_GL_LEQUAL) && r))
+                        bad_change++;
+                  }
+               }
+   /* EQUAL with writes x 4 (alpha x stencil), LEQUAL without writes x 4,
+    * LEQUAL with writes x 1 (neither alpha test nor stencil writes) */
+   CHECK(bad_func == 0, "only GL_EQUAL and GL_LEQUAL relax");
+   CHECK(bad_prime == 0, "a primed draw is a relaxed GL_LEQUAL draw with depth writes");
+   CHECK(bad_change == 0, "every change from 0.1.95 is a new relax of GL_EQUAL/GL_LEQUAL");
+   CHECK_EQ_I(changed, 9);
+}
+#endif
 
 /* fxvb.c fxChooseVertexState's source choice, as a model of the source text
  * (tests/python/test_icd_cubeface_source.py pins it): with unit 1 carried,
@@ -725,7 +810,7 @@ MUNIT_MAIN("ICD 0.1.94 RETROGL_CUBEMAP=face (fxcube.h)", {
    RUN(the_draw_scale_is_one_over_the_largest_component);
    RUN(the_cube_unit_is_found_only_where_the_binner_can_draw_it);
    RUN(the_faces_are_batched_only_when_the_order_of_triangles_cannot_matter);
-   RUN(only_a_split_piece_under_equal_without_depth_writes_is_relaxed);
+   RUN(a_split_piece_is_relaxed_where_an_earlier_pass_holds_its_depth);
    RUN(the_cube_coordinates_go_where_the_vertex_emit_puts_the_cubes_unit);
    RUN(a_paletted_cube_is_drawn_face_by_face_only_under_the_shared_palette);
 })

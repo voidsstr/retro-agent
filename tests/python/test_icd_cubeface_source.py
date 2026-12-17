@@ -206,10 +206,21 @@ def test_the_render_start_wraps_the_interp_the_projective_switch_left():
     assert "fxMesa->new_state |= FX_NEW_TEXTURING;" in rf, \
         "the chip holds the last face: the next draw must set its textures up"
     # [0.1.94 review] the finish draws the bins through the same function the
-    # raster-primitive change uses; it takes a split piece's relax back
+    # raster-primitive change uses; it gives the chip back the draw's own depth
+    # test and colour mask (a split piece's relax, a prime's colour writes off)
     assert "fxcf_flush_bins(ctx);" in rf
     fb = _code(_func_body(cube, "fxcf_flush_bins"))
-    assert "if (fxcf.relaxed)\n      fxcf_depth_restore(FX_CONTEXT(ctx));" in fb
+    assert "if (fxcf.chip != FXCF_OWN)\n      fxcf_chip_state(ctx, FXCF_OWN);" in fb
+    # [0.1.96] the relax and the prime are decided once per draw from the
+    # depth state AND the alpha test and stencil writes (fxcube.h's rules)
+    rs2 = _code(_func_body(cube, "fxcfRenderStart"))
+    assert re.search(r"fxcf\.relax = fxcf_relax\(ztest, ctx->Depth\.Mask, ctx->Depth\.Func,\s*"
+                     r"ctx->Color\.AlphaEnabled, swrite\)", rs2), "the relax rule's inputs"
+    assert re.search(r"fxcf\.prime = fxcf_prime\(ztest, ctx->Depth\.Mask, ctx->Depth\.Func,\s*"
+                     r"ctx->Color\.AlphaEnabled, swrite\)", rs2), "the prime rule's inputs"
+    # the whole triangles go down (depth only) BEFORE the pieces they were split into
+    fl = _code(_func_body(cube, "fxcf_flush"))
+    assert "FXCF_PRIME" in fl and "FXCF_PRIMING" in fl and "fxcf_primed += n / 3;" in fl
 
 
 def test_each_face_is_set_up_through_the_ordinary_path():
@@ -226,7 +237,8 @@ def test_each_face_is_set_up_through_the_ordinary_path():
     assert face.index("fxMesa->cfFaceSetup = GL_TRUE;") < face.index("fxSetupTexture_NoLock(ctx);") \
         < face.index("fxMesa->cfFaceSetup = GL_FALSE;") < face.index("u->_Current = cur;")
     flush = _code(_func_body(_read("fxcube.c"), "fxcf_flush"))
-    assert flush.index("fxSetupTextureFace(") < flush.index("grDrawVertexArrayContiguous(")
+    # the face draw is the LAST draw (a prime bin, depth only, goes down first, untextured)
+    assert flush.index("fxSetupTextureFace(") < flush.rindex("grDrawVertexArrayContiguous(")
     assert "FX_grHints(GR_HINT_STWHINT, FXCF_HINT)" in flush
     assert "ti->sScale" in flush and "ti->tScale" in flush
 
@@ -337,14 +349,14 @@ def test_the_separate_copies_check_fails_on_the_element_index_order(tmp_path):
 def test_the_counters_reach_the_totals_line_and_the_mode_its_log_line():
     cube = _code(_read("fxcube.c"))
     for ctr in ("fxcf_draws++", "fxcf_split++", "fxcf_switches++", "fxcf_tris++",
-                "fxcf_pieces++", "fxcf_relaxed++", "fxcf_levels++", "fxcf_prims"):
+                "fxcf_pieces++", "fxcf_relaxed++", "fxcf_primed +=", "fxcf_levels++", "fxcf_prims"):
         assert ctr in cube, ctr
     api = _read("fxapi.c")
     tot = api[api.index("cubeface totals"):]
     tot = tot[:tot.index(");")]
     for ctr in ("fxcf_draws", "fxcf_split", "fxcf_switches", "fxcf_notready", "fxcf_noraster",
                 "fxcf_soft", "fxcf_prims", "fxcf_lost", "fxcf_stale", "fxcf_layout",
-                "fxcf_paletted", "fxcf_early"):
+                "fxcf_paletted", "fxcf_early", "fxcf_primed"):
         assert ctr in tot, ctr
     assert re.search(r'fxcm_mode_cur == FXCM_FACE \? "face"', api), \
         "the context-creation line must name the mode"

@@ -1,0 +1,237 @@
+log file 'qconsole.log' opened on Thu Dec 17 10:50:41 2026
+
+Loaded pk4 Z:\d3\base\game00.pk4 with checksum 0x29cdb978
+Loaded pk4 Z:\d3\base\game01.pk4 with checksum 0xe9d5adcf
+Loaded pk4 Z:\d3\base\game02.pk4 with checksum 0x80401dd2
+Loaded pk4 Z:\d3\base\game03.pk4 with checksum 0x351c23e8
+Loaded pk4 Z:\d3\base\pak000.pk4 with checksum 0x28d208f1
+Loaded pk4 Z:\d3\base\pak001.pk4 with checksum 0x40244be0
+Loaded pk4 Z:\d3\base\pak002.pk4 with checksum 0xc51ecdcd
+Loaded pk4 Z:\d3\base\pak003.pk4 with checksum 0xcd79d028
+Loaded pk4 Z:\d3\base\pak004.pk4 with checksum 0x765e4f8b
+Loaded pk4 Z:\d3\base\pak005.pk4 with checksum 0x8ffc3621
+Loaded pk4 Z:\d3\base\pak006.pk4 with checksum 0x95b65ab
+Loaded pk4 Z:\d3\base\pak007.pk4 with checksum 0x666bdb3c
+Current search path:
+C:\d3save/base
+Z:\d3/base
+Z:\d3\base\pak007.pk4 (38 files)
+Z:\d3\base\pak006.pk4 (48 files)
+Z:\d3\base\pak005.pk4 (63 files)
+Z:\d3\base\pak004.pk4 (5137 files)
+Z:\d3\base\pak003.pk4 (4676 files)
+Z:\d3\base\pak002.pk4 (6120 files)
+Z:\d3\base\pak001.pk4 (8972 files)
+Z:\d3\base\pak000.pk4 (2698 files)
+Z:\d3\base\game03.pk4 (2 files)
+Z:\d3\base\game02.pk4 (2 files)
+Z:\d3\base\game01.pk4 (2 files)
+Z:\d3\base\game00.pk4 (2 files)
+game DLL: 0x0 in pak: 0x0
+Addon pk4s:
+file system initialized.
+--------------------------------------
+----- Initializing Decls -----
+------------------------------
+Detected
+ 	5.70 GHz CPU
+	62656 MB of System memory
+	64 MB of Video memory on an optimal video architecture
+
+This system qualifies for Low quality.
+------- Initializing renderSystem --------
+using ARB renderSystem
+renderSystem initialized.
+--------------------------------------
+5206 strings read from strings/english.lang
+Couldn't open journal files
+execing editor.cfg
+execing default.cfg
+couldn't exec DoomConfig.cfg
+couldn't exec autoexec.cfg
+5206 strings read from strings/english.lang
+----- Initializing Sound System ------
+sound system initialized.
+--------------------------------------
+----- R_InitOpenGL -----
+Initializing OpenGL subsystem
+...registered window class
+...registered fake window class
+...initializing QGL
+...calling LoadLibrary( 'C:\d3noq.dll' ): succeeded
+...created window @ 3,22 (648x507)
+Initializing OpenGL driver
+...getting DC: succeeded
+...PIXELFORMAT 29 selected
+...creating GL context: succeeded
+...making context current: succeeded
+
+------- Input Initialization -------
+Initializing DirectInput...
+mouse: DirectInput initialized.
+keyboard: DirectInput initialized.
+------------------------------------
+...using GL_ARB_multitexture
+...using GL_ARB_texture_env_combine
+...using GL_ARB_texture_cube_map
+...using GL_ARB_texture_env_dot3
+...using GL_ARB_texture_env_add
+...using GL_ARB_texture_non_power_of_two
+...using GL_ARB_texture_compression
+...using GL_EXT_texture_compression_s3tc
+...using GL_EXT_texture_filter_anisotropic
+   maxTextureAnisotropy: 16.000000
+...using GL_1.4_texture_lod_bias
+X..GL_EXT_shared_texture_palette not found
+...using GL_EXT_texture3D
+...using GL_EXT_stencil_wrap
+X..GL_NV_register_combiners not found
+...using GL_EXT_stencil_two_side
+...using GL_ATI_fragment_shader
+...using GL_ARB_vertex_buffer_object
+...using GL_ARB_vertex_program
+...using GL_ARB_fragment_program
+X..EXT_depth_bounds_test not found
+---------- R_NV20_Init ----------
+Not available.
+----------- R200_Init -----------
+GL_NUM_FRAGMENT_REGISTERS_ATI: 6
+GL_NUM_FRAGMENT_CONSTANTS_ATI: 8
+GL_NUM_PASSES_ATI: 2
+GL_NUM_INSTRUCTIONS_PER_PASS_ATI: 8
+GL_NUM_INSTRUCTIONS_TOTAL_ATI: 16
+GL_COLOR_ALPHA_PAIRING_ATI: 1
+GL_NUM_LOOPBACK_COMPONENTS_ATI: 3
+GL_NUM_INPUT_INTERPOLATOR_COMPONENTS_ATI: 3
+FPROG_FAST_PATH
+---------------------
+---------- R_ARB2_Init ----------
+Available.
+---------------------------------
+----- R_ReloadARBPrograms -----
+glprogs/test.vfp
+glprogs/test.vfp
+glprogs/interaction.vfp
+glprogs/interaction.vfp
+glprogs/bumpyEnvironment.vfp
+glprogs/bumpyEnvironment.vfp
+glprogs/ambientLight.vfp
+glprogs/ambientLight.vfp
+glprogs/shadow.vp
+glprogs/R200_interaction.vp
+glprogs/nv20_bumpAndLight.vp
+glprogs/nv20_diffuseColor.vp
+glprogs/nv20_specularColor.vp
+glprogs/nv20_diffuseAndSpecularColor.vp
+glprogs/environment.vfp
+glprogs/environment.vfp
+glprogs/arbVP_glasswarp.txt: File not found
+glprogs/arbFP_glasswarp.txt: File not found
+-------------------------------
+WARNING: vertex array range in virtual memory (SLOW)
+using ARB renderSystem
+WARNING: SetDeviceGammaRamp failed.
+WARNING: SetDeviceGammaRamp failed.
+found DLL in pak file: Z:\d3\base\game03.pk4/gamex86.dll
+copy gamex86.dll to C:\d3save\base\gamex86.dll
+game using MMX & SSE & SSE2 & SSE3 for SIMD processing
+enabled Flush-To-Zero mode
+enabled Denormals-Are-Zero mode
+--------- Initializing Game ----------
+gamename: baseDOOM-1
+gamedate: May 10 2005
+Initializing event system
+...472 event definitions
+Initializing class hierarchy
+...142 classes, 190688 bytes for event callbacks
+Initializing scripts
+Compiled 'monster_zombie_commando_cgun': 155.1 ms
+---------- Compile stats ----------
+
+Memory usage:
+     Strings: 79, 9648 bytes
+  Statements: 67866, 1357320 bytes
+   Functions: 2108, 250452 bytes
+   Variables: 147244 bytes
+    Mem used: 2475828 bytes
+ Static data: 2277552 bytes
+   Allocated: 3281264 bytes
+ Thread size: 7068 bytes
+
+...6 aas types
+game initialized.
+--------------------------------------
+-------- Initializing Session --------
+WARNING: idChoiceWindow::InitVars: gui 'guis/mainmenu.gui' window 'SNDBPrimary' references undefined cvar 's_driver'
+Couldn't read ../base/xpkey.
+session initialized
+--------------------------------------
+Detected
+ 	5.70 GHz CPU
+	62656 MB of System memory
+	64 MB of Video memory on a less than optimal video architecture
+
+This system qualifies for Low quality.
+Failed to resolve master0: idnet.ua-corp.com:27650
+WARNING: idPort::SendPacket: bad address type NA_BAD - ignored
+--- Common Initialization Complete ---
+------------- Warnings ---------------
+during DOOM 3 initialization...
+WARNING: idChoiceWindow::InitVars: gui 'guis/mainmenu.gui' window 'SNDBPrimary' references undefined cvar 's_driver'
+WARNING: idPort::SendPacket: bad address type NA_BAD - ignored
+2 warnings
+
+GL_VENDOR: Mesa/X.org
+GL_RENDERER: llvmpipe (LLVM 15.0.6, 256 bits)
+GL_VERSION: 4.5 (Compatibility Profile) Mesa 22.3.6
+GL_EXTENSIONS: GL_ARB_multisample GL_EXT_abgr GL_EXT_bgra GL_EXT_blend_color GL_EXT_blend_minmax GL_EXT_blend_subtract GL_EXT_copy_texture GL_EXT_subtexture GL_EXT_texture_object GL_EXT_vertex_array GL_EXT_compiled_vertex_array GL_EXT_texture GL_EXT_texture3D GL_IBM_rasterpos_clip GL_ARB_point_parameters GL_EXT_draw_range_elements GL_EXT_packed_pixels GL_EXT_point_parameters GL_EXT_rescale_normal GL_EXT_separate_specular_color GL_EXT_texture_edge_clamp GL_SGIS_generate_mipmap GL_SGIS_texture_border_clamp GL_SGIS_texture_edge_clamp GL_SGIS_texture_lod GL_ARB_framebuffer_sRGB GL_ARB_multitexture GL_EXT_framebuffer_sRGB GL_IBM_multimode_draw_arrays GL_IBM_texture_mirrored_repeat GL_3DFX_texture_compression_FXT1 GL_ARB_texture_cube_map GL_ARB_texture_env_add GL_ARB_transpose_matrix GL_EXT_blend_func_separate GL_EXT_fog_coord GL_EXT_multi_draw_arrays GL_EXT_secondary_color GL_EXT_texture_env_add GL_EXT_texture_filter_anisotropic GL_EXT_texture_lod_bias GL_INGR_blend_func_separate GL_NV_blend_square GL_NV_light_max_exponent GL_NV_texgen_reflection GL_NV_texture_env_combine4 GL_S3_s3tc GL_SUN_multi_draw_arrays GL_ARB_texture_border_clamp GL_ARB_texture_compression GL_EXT_framebuffer_object GL_EXT_texture_compression_s3tc GL_EXT_texture_env_combine GL_EXT_texture_env_dot3 GL_MESA_window_pos GL_NV_packed_depth_stencil GL_NV_texture_rectangle GL_ARB_depth_texture GL_ARB_occlusion_query GL_ARB_shadow GL_ARB_texture_env_combine GL_ARB_texture_env_crossbar GL_ARB_texture_env_dot3 GL_ARB_texture_mirrored_repeat GL_ARB_window_pos GL_ATI_fragment_shader GL_EXT_stencil_two_side GL_EXT_texture_cube_map GL_NV_copy_depth_to_color GL_NV_depth_clamp GL_NV_fog_distance GL_NV_half_float GL_APPLE_packed_pixels GL_ARB_draw_buffers GL_ARB_fragment_program GL_ARB_fragment_shader GL_ARB_shader_objects GL_ARB_vertex_program GL_ARB_vertex_shader GL_ATI_draw_buffers GL_ATI_texture_env_combine3 GL_ATI_texture_float GL_EXT_shadow_funcs GL_EXT_stencil_wrap GL_MESA_pack_invert GL_MESA_ycbcr_texture GL_NV_primitive_restart GL_ARB_depth_clamp GL_ARB_fragment_program_shadow GL_ARB_half_float_pixel GL_ARB_occlusion_query2 GL_ARB_point_sprite GL_ARB_shading_language_100 GL_ARB_sync GL_ARB_texture_non_power_of_two GL_ARB_vertex_buffer_object GL_ATI_blend_equation_separate GL_EXT_blend_equation_separate GL_OES_read_format GL_ARB_color_buffer_float GL_ARB_pixel_buffer_object GL_ARB_texture_compression_rgtc GL_ARB_texture_float GL_ARB_texture_rectangle GL_ATI_texture_compression_3dc GL_EXT_packed_float GL_EXT_pixel_buffer_object GL_EXT_texture_compression_dxt1 GL_EXT_texture_compression_rgtc GL_EXT_texture_mirror_clamp GL_EXT_texture_rectangle GL_EXT_texture_sRGB GL_EXT_texture_shared_exponent GL_ARB_framebuffer_object GL_EXT_framebuffer_blit GL_EXT_framebuffer_multisample GL_EXT_packed_depth_stencil GL_ARB_vertex_array_object GL_ATI_separate_stencil GL_ATI_texture_mirror_once GL_EXT_draw_buffers2 GL_EXT_draw_instanced GL_EXT_gpu_program_parameters GL_EXT_gpu_shader4 GL_EXT_texture_array GL_EXT_texture_compression_latc GL_EXT_texture_integer GL_EXT_texture_sRGB_decode GL_EXT_timer_query GL_OES_EGL_image GL_EXT_texture_buffer_object GL_AMD_texture_texture4 GL_ARB_copy_buffer GL_ARB_depth_buffer_float GL_ARB_draw_instanced GL_ARB_half_float_vertex GL_ARB_instanced_arrays GL_ARB_map_buffer_range GL_ARB_texture_buffer_object GL_ARB_texture_rg GL_ARB_texture_swizzle GL_ARB_vertex_array_bgra GL_EXT_texture_swizzle GL_EXT_vertex_array_bgra GL_NV_conditional_render GL_AMD_conservative_depth GL_AMD_draw_buffers_blend GL_AMD_seamless_cubemap_per_texture GL_AMD_shader_stencil_export GL_ARB_ES2_compatibility GL_ARB_blend_func_extended GL_ARB_compatibility GL_ARB_debug_output GL_ARB_draw_buffers_blend GL_ARB_draw_elements_base_vertex GL_ARB_explicit_attrib_location GL_ARB_fragment_coord_conventions GL_ARB_provoking_vertex GL_ARB_sample_shading GL_ARB_sampler_objects GL_ARB_seamless_cube_map GL_ARB_shader_stencil_export GL_ARB_shader_texture_lod GL_ARB_tessellation_shader GL_ARB_texture_buffer_object_rgb32 GL_ARB_texture_cube_map_array GL_ARB_texture_gather GL_ARB_texture_mult
+WGL_EXTENSIONS: WGL_ARB_create_context WGL_ARB_create_context_no_error WGL_ARB_create_context_profile WGL_ARB_extensions_string WGL_ARB_make_current_read WGL_ARB_multisample WGL_ARB_pbuffer WGL_ARB_pixel_format WGL_ARB_pixel_format_float WGL_ATI_pixel_format_float WGL_ARB_render_texture WGL_NV_render_texture_rectangle WGL_EXT_extensions_string WGL_EXT_swap_control WGL_EXT_framebuffer_sRGB WGL_EXT_pixel_format_packed_float WGL_WINE_pixel_format_passthrough WGL_WINE_query_renderer
+GL_MAX_TEXTURE_SIZE: 16384
+GL_MAX_TEXTURE_UNITS_ARB: 8
+GL_MAX_TEXTURE_COORDS_ARB: 8
+GL_MAX_TEXTURE_IMAGE_UNITS_ARB: 32
+
+PIXELFORMAT: color(32-bits) Z(24-bit) stencil(8-bits)
+MODE: 3, 640 x 480 windowed hz:N/A
+CPU: Intel CPU with MMX & SSE & SSE2 & SSE3 & HTT
+ARB path ENABLED (ACTIVE)
+NV10 path disabled
+NV20 path disabled
+R200 path ENABLED
+ARB2 path ENABLED
+-------
+glFinish not forced
+swapInterval not forced
+Using two sided stencil
+Vertex cache is SLOW
+--------- Game Map Shutdown ----------
+--------------------------------------
+glprogs/heatHaze.vfp
+glprogs/heatHaze.vfp
+glprogs/heatHazeWithMask.vfp
+glprogs/heatHazeWithMask.vfp
+execing facesky.cfg
+Wrote screenshots/shot00001.tga
+Wrote screenshots/shot00002.tga
+Wrote screenshots/shot00003.tga
+Wrote screenshots/shot00004.tga
+Wrote screenshots/shot00005.tga
+Wrote screenshots/shot00006.tga
+removed 4 degenerate triangles
+Wrote screenshots/shot00007.tga
+Wrote screenshots/shot00008.tga
+Wrote screenshots/shot00009.tga
+Wrote screenshots/shot00010.tga
+Wrote screenshots/shot00011.tga
+Wrote screenshots/shot00012.tga
+Wrote screenshots/shot00013.tga
+Wrote screenshots/shot00014.tga
+Wrote screenshots/shot00015.tga
+Wrote screenshots/shot00016.tga
+Wrote screenshots/shot00017.tga
+Wrote screenshots/shot00018.tga
+Wrote screenshots/shot00019.tga
+Wrote screenshots/shot00020.tga
+Wrote screenshots/shot00021.tga
+stopped playing .
+2148 frames rendered in 39.7 seconds = 54.1 fps

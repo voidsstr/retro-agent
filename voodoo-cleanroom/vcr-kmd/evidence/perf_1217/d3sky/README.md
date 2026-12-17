@@ -211,6 +211,23 @@ The DLL on the box: `../icd095/opengl32_retail_v0.1.95.dll`, md5 `67f20412c8ed33
   queued after the Quincunx batch in a clean no-AA boot of its own, runs `delta1` alone and then the
   five again, with `memwatch.py` logging commit and DOOM 3's memory every 5 s through XP's
   `typeperf`, and then reads the box's event logs (`evlog.py`).
+
+  **It did not happen again** (`run_delta1.out`, 05:00-05:27, ICD 0.1.95 `skip`, after
+  `scripts/fleet/safe-reboot.py` and `d1check.py`'s state checks before and after: AA disarmed, Glide
+  `d2c099dc`, the box's ICD put back):
+  - `skip95d1`, `delta1` alone in a fresh DOOM 3: `delta1_a` taken, a clean quit. Memory
+    (`mem_skip95d1.*`): commit peaked at 404 of 620 MB (216 MB of headroom), DOOM 3 at 308 MB private.
+  - `skip95r`, all five again: 5 of 5, a clean quit. Commit peaked at 436 MB (184 MB of headroom),
+    DOOM 3 at 333 MB private (`mem_skip95r.*`). Its frames are `skip95`'s - identical at `hell1_a`,
+    `hell1_b` and `mc_underground_a`, a mean difference of 0.30 at `commoutside_a` (a monster) - and its
+    `delta1_a` is `skip95d1`'s (0.05).
+  - The event logs (`evlog_delta1_*.csv`, 250 records each, back to 12-15 23:36 and 12-14 23:57, so
+    across `skip95`'s exit) hold no application popup, Application Error, Dr. Watson, hang or memory
+    record.
+
+  So neither `delta1` in `skip` mode nor the five-map sequence ends DOOM 3, and memory was not near
+  its limit; `skip95`'s exit stays unexplained and has not recurred in two retests. Nothing in it
+  points at the ICD (its log shows a normal context teardown), and nothing more is planned for it.
 - The `glGetError() = 0x501` (GL_INVALID_VALUE) of section 5 is 0.1.94's with vertex buffers off,
   logged once in both arms after `Regenerated world`, as the stalled game was being closed
   (`qconsole.log` line 1070 in both). None of 0.1.95's three arms logged it, `face95`'s `delta1`
@@ -219,8 +236,11 @@ The DLL on the box: `../icd095/opengl32_retail_v0.1.95.dll`, md5 `67f20412c8ed33
   runs and both vertex-buffer settings). `sbs_novbo_hell1_b.png` (`skip` left, `face` right): it is
   one flat planar surface in perspective - 341,843 pixels of exactly (199, 0, 10) - with a short dark
   bar in it, and in `face` the drawn sky surrounds it, so it is a world surface in front of the sky
-  whose material comes out as one solid colour, not a sky fault. Next: the same viewpoint with
-  `r_showSurfaceInfo 1`, which names the material under the crosshair.
+  whose material comes out as one solid colour, not a sky fault. **It is DOOM 3's own:** the
+  full-OpenGL reference (`../d3ref/`, Mesa llvmpipe under Wine) draws the same quad at the same place -
+  341,827 pixels of exactly (199, 0, 10), 341,817 of them where the V5 has its 341,843
+  (`../d3ref/out/compare_hell1_b.txt`, `cmp_hell1_b.png`). The material is not named:
+  `r_showSurfaceInfo 1` put no readable label into the reference's capture.
 - The vertex-buffers on/off timing A/B on 0.1.94 (`run_d3vbo_ab.sh`, `cells_vbo_ab.json`) **did not
   run**: the box queue started it from another worktree, and the script changed to *that* repository's
   top, where there is no 0.1.94 DLL (`run_vbo_ab.out`; the script now changes to its own repository).
@@ -239,4 +259,6 @@ The DLL on the box: `../icd095/opengl32_retail_v0.1.95.dll`, md5 `67f20412c8ed33
 - `run_d3vbo_ab.sh`, `cells_vbo_ab.json` (the timing A/B that did not run);
 - `run_095.sh`, `run_095.out`, `cells_095.json`, `cells_095_ref094.json`, `round_095/`,
   `round_095_ref094/` and their logs (0.1.95's captures and timedemo cells);
-- `run_delta1.sh`, `d1check.py`, `memwatch.py`, `evlog.py`, `spots_delta1.json` (the `delta1` retest).
+- `run_delta1.sh`, `d1check.py`, `memwatch.py`, `evlog.py`, `spots_delta1.json` (the `delta1` retest),
+  and what it wrote: `run_delta1.out`, `mem_skip95d1.*`, `mem_skip95r.*`, `evlog_delta1_*.csv`,
+  `shots/skip95d1_*` and `shots/skip95r_*`.
