@@ -117,19 +117,39 @@ The two lines count passes through the pipeline at different points (fork `867a4
 - **`skip`, before T&L:** `fxcm_skipped++` (`fxtris.c:1495`) in `fxRunPipeline`'s drop branch
   (`fxtris.c:1481-1496`), which returns before `_tnl_run_pipeline` (`fxtris.c:1548/1555`); a cube
   draw lands there as `FXD3S_SKIP`, reason 3 (`fxdd.c:2211-2212`).
-- **face mode, at the render start:** `fxcf_draws++` (`fxcube.c:937`), the last step of
-  `fxcfRenderStart`, which `fxCheckTexSizes` - the driver's `Render.Start` - calls
+- **face mode, at the render start:** `fxcf_draws++` (`fxcube.c:937`, in `fxcfRenderStart` past
+  its early returns), which `fxCheckTexSizes` - the driver's `Render.Start` - calls
   (`fxvb.c:712-713`) when tnl's render stage begins (`t_vb_render.c:281`): after the transform and
-  the clip test.
+  the clip test. That call also needs `FX_CUBE_BIT` in `render_index`, and every face draw past
+  `fxtris.c:1533` has it: only `fxDDChooseRenderState` writes `render_index` (`fxtris.c:1361`,
+  `1417`), setting the bit exactly when `cfRasterOK` (`fxtris.c:1357-1362`), and it runs in the
+  same `fxRunPipeline` pass whenever a draw is classified again (`_FX_NEW_RENDERSTATE` contains
+  `_FX_NEW_IS_IN_HARDWARE`, `fxdrv.h:416-429`; a face draw never has a fallback,
+  `fxtris.c:1663-1667`). A face draw without `cfRasterOK` is the counted `fxcf_noraster` drop.
 
-Between the two, a face-mode cube draw either meets a counter - each reads 0 above: the face reasons
-in the same drop branch, `fxcf_noraster` (`fxtris.c:1533-1536`), `fxcf_layout`
-(`fxcube.c:887-894`) - or stops where nothing is counted:
+Between the two, a face-mode cube draw either meets a counter or stops where nothing is counted.
+The counted exits all read 0 in the face process:
+
+- a cube draw face mode cannot take - a DOT3 combine on either unit, two cubes, a cube beside a 3D
+  or rectangle texture, two enabled units on a one-TMU board (`fxcf_cube_unit`,
+  `fxcube.h:342-356`), a two-sided stencil split or a colour-sum pass - falls through to reason 3
+  (`fxdd.c:2188-2212`) and is counted by `skip`'s own counter (`fxtris.c:1495`): the last
+  `doom3 totals` line of `shots/icd094_face_retrogl.log`, the face process's, reads
+  `0 cube draw(s) dropped`, as does the face process's in `../facesky/shots/fs_face_retrogl.log`;
+- the face reasons in the same drop branch (`fxtris.c:1488-1493`), `fxcf_noraster`
+  (`fxtris.c:1533-1536`) and `fxcf_layout` (`fxcube.c:887-894`): the `dropped:` counts of the
+  `cubeface totals` line above.
+
+The uncounted ones:
 
 1. the vertex stage's whole-draw reject: every vertex outside the same frustum plane
-   (`t_vb_vertex.c:318-319`) or user clip plane (`332-333`) returns `GL_FALSE`, after which
-   `_tnl_run_pipeline` runs no later stage (`t_pipeline.c:155-159`) - no render start, and no part
-   of the draw could be on screen;
+   (`t_vb_vertex.c:318-319`) or user clip plane (`332-333`), or that result replayed for a draw
+   whose inputs are unchanged since the stage last ran (`358-359`), returns `GL_FALSE`, after
+   which `_tnl_run_pipeline` runs no later stage (`t_pipeline.c:155-159`) - no render start, and
+   no part of the draw could be on screen (vertex reuse's replay, `162-163`, was off in the face
+   arm; the vertex-program stage's reject, `t_vb_program.c:212-213`, cannot run here: this ICD
+   offers vertex programs only under `MESA_FX_ALLOW_VP`, `fxdd.c:2062-2067`, and DOOM 3's console
+   in the face capture reads `GL_ARB_vertex_program not found`, `shots/icd094_face_qconsole.log`);
 2. an empty vertex buffer (`t_pipeline.c:130`);
 3. `fxcfRenderStart`'s two returns before its count (`fxcube.c:872-873`, `899-900`; the source
    calls a render start that finds no cube impossible after `fxcfReady`, `fxcube.c:745`). Both
@@ -153,9 +173,13 @@ exactly 4,752, and the two timed runs there without screenshots 4,750
 `r10_*_retrogl.log` files): across these logs the count changed only with the number of screenshots.
 The whole-demo sweep (`../facesky/`, 21 screenshots a run) is a second pair with the same gap: 4,796
 dropped, 4,554 drawn - 242. No counter says which exit above each of those draws took. DOOM 3's bump
-draws differ the same way between the same two points - 917,737 counted at the entry under
-`RETROGL_DOT3=skip`, 902,746-903,430 at the render start (`fxsetup.c:788`) in the other arms -
-consistent with whole draws being clipped away routinely in this demo, not proof of it.
+draws differ the same way between nearly the same two points - 917,737 counted at the entry under
+`RETROGL_DOT3=skip`, 902,746-903,430 in the other arms shortly after the render start
+(`fxsetup.c:788`, past `fxd3PaletteForDraw`'s own uncounted returns at `773-774` and `778-779`) -
+consistent with whole draws being clipped away routinely in this demo, not proof of it. These
+counts also move by a few hundred from process to process (the entry count was 917,476 in 0.1.93
+r5's `skip` capture, and the five other arms span 684), so the gap of about 14,300-15,000 holds
+that variation as well.
 
 ## What is proven, and what is not
 
