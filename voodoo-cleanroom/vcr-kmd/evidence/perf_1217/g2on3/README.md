@@ -62,7 +62,7 @@ game-local `glide2x.dll` aside when `FR_GLIDE=1`.
 - **It renders.** `ug_g2on3_fbshot.png` (`vcrctl fbshot --clut`, `ramp` colour table, four chips)
   shows DmDeck16 with correct textures, lighting and HUD.
 - **The game's log** (`ug_g2on3_Unreal.log`) reads `Found Glide: 2.60.00.0415 g2on3 0.1` and
-  `grSstOpen Res=6 Ref=12 Buffers=3`. It shuts down cleanly on WM_CLOSE (`Glide shut down`,
+  `grSstOpen Res=6 Ref=12 Buffers=3`. That build prints the two values swapped: Glide 2's resolution 12 is 1024x768 and refresh 6 is 100 Hz, which matches Deus Ex's `Res=12 Ref=6` below. It shuts down cleanly on WM_CLOSE (`Glide shut down`,
   `appExit`). The desktop came back at 1024x768x32 @ 100 Hz.
 - **No fps.** UE1's `-benchmark` never exits here, as with UT 436, so both cells timed out at
   420 s.
@@ -76,3 +76,14 @@ On the card it needs the launcher to reach our DLL, which means g2on3 in system3
 **Side note:** Glide 2's `GrHwConfiguration` gives `fbRam`/`tmuRam` in MB, and g2on3 reports 58 and
 2, as the real Glide 2.56 reports 4 for a Voodoo 2. AmigaMerlin's translator reports bytes
 (60817408 / 2097152).
+
+## Deus Ex GlideDrv on g2on3 (`run_dx_g2on3.sh`, 13:14-13:20)
+
+The method was the same, with `fbshot --clut` taken 150 s in.
+- **Log** (`dx_g2on3_DeusEx.log`): `Found Glide: 2.60.00.0415 g2on3 0.1` and
+  `grSstOpen Res=12 Ref=6` (1024x768 at 100 Hz). WM_CLOSE closed it after 2 s, and the game-local
+  DLL is gone.
+- **Picture** (`dx_g2on3_fbshot.png`, four chips, `ramp` colour table): the intro's logo scene with
+  correct shading and textures. The one dark row across the tower is the read racing a flip
+  (29 flips during the read).
+- **No fps:** UE1's `-benchmark` does not exit here either.

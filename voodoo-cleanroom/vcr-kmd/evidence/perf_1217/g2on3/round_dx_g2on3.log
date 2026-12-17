@@ -1,0 +1,6 @@
+[13:14:46] AA round cfg 5 (4chip-noaa) on 192.168.1.124: 1 timed cell(s), shots none
+[13:14:46]   preflight ok: {'SliAA': 0, 'SliAALive': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0, 'SliAAVendorRecipe': 1, 'PalGuard': 1, 'ClutRead': 1, 'D3DSafe': 19, 'D3DFeat': 3, 'AaFilter': None}
+[13:19:46]   [1/1] dx_g2on3_warm  deusex:glide    1024x768x16  NO RESULT: [v56k_aa_round: cell timed out after 300 s]  (timed out)
+[13:19:47]   diag after: {'SliAALive': 0, 'SliAA': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0}; ring 1472748 bytes
+[13:19:47] round done -> voodoo-cleanroom/vcr-kmd/evidence/perf_1217/g2on3/round_dx_g2on3/round.json
+[13:19:47]   dx_g2on3_warm  1024x768x16  -
