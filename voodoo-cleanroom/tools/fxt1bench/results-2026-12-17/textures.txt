@@ -1,0 +1,9 @@
+d3_cyberdemon 1024 1024
+d3_deadimp_d 256 256
+d3_deadimp_local 256 256
+d3_r2panel_d 128 256
+d3_bluetex1a 256 256
+d3_hellsky2 1024 636
+q3_basewall01 256 256
+q3_atech1_a 256 256
+q3_shinymetaldoor 512 512

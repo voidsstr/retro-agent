@@ -1,0 +1,8 @@
+decoder: 6553600 texels of 204800 random blocks, 0 differ
+d3_deadimp_d.raw: pinned old encoder identical to fork's; new-encoder texels decoded differently by pin: 0
+d3_deadimp_local.raw: pinned old encoder identical to fork's; new-encoder texels decoded differently by pin: 0
+d3_r2panel_d.raw: pinned old encoder identical to fork's; new-encoder texels decoded differently by pin: 0
+d3_bluetex1a.raw: pinned old encoder identical to fork's; new-encoder texels decoded differently by pin: 0
+q3_basewall01.raw: pinned old encoder identical to fork's; new-encoder texels decoded differently by pin: 0
+q3_atech1_a.raw: pinned old encoder identical to fork's; new-encoder texels decoded differently by pin: 0
+q3_shinymetaldoor.raw: pinned old encoder identical to fork's; new-encoder texels decoded differently by pin: 0
