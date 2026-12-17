@@ -224,8 +224,10 @@ warnings are the same set as `be8b587e`'s and r10's (81 distinct, no new one, no
 - **Wine, on `679f8c11`** (`vcr-kmd/evidence/perf_1216/icd094/wine_679f8c11/`, against r10): all three
   PASS - `auditfix_wine.sh` with its new S2+S3 check (**`6 walked twice over one transform (4
   point/line run(s)`**; `be8b587e`'s committed log reads 8), `d3pal_wine.sh`, `tnlreuse_wine.sh`.
-- Not run again: the full `run_all.sh` (the review changed ICD tests, the fork and `tools/auditfix_wine.sh`
-  only; the integration's full run is below).
+- Not re-run: the full `run_all.sh` (started, stopped at 11 % of its python part: the host's load
+  average was ~240 and the review changed only the ICD tests, the fork, `tools/auditfix_wine.sh` and
+  docs - every test file it touched ran, with the whole ICD/fork set and every native test; the
+  integration's full run is below).
 
 **The integration (`43b2e84`, `be8b587e`):**
 
@@ -350,7 +352,9 @@ If shorter is needed, in this order of value: round A's 640x480 A-B-A-B (+ warm)
 
 **Optional, supervised**: `auditfix/auditfix_probe.exe C:\WINDOWS\system32\retroicd.dll` at the console
 with `RETROGL_EMULATE=all` (AA disarmed: it reads the stencil back through the LFB) - expect `CHECK ok`
-for S2/S3 (lines/points 0x81) and the S4 pop queries; its on-hardware mode has never run, so treat a
+for S2/S3 (lines/points 0x81) and the S4 pop queries, and in `C:\retrogl.log` `two-sided stencil
+draws 6 walked twice over one transform (4 point/line run(s)` (the review's count; `be8b587e` read 8);
+its on-hardware mode has never run, so treat a
 FAIL as a probe question first. The AA LOD-bias log check (`FX_LOD_BIAS=0`, `RETROGL_AA_LOD_BIAS=auto`,
 cfg 7) needs its own clean boot.
 
