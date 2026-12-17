@@ -1,6 +1,6 @@
 {
   "figure": "ra-stack",
-  "about": "Every fact the ra-stack figure (the clean-room stack on the Voodoo 5 6000) draws, each with the file, line and verbatim quote it comes from in this repository. diagrams/ra_stack.py refuses to build when a quote is no longer at its line (build.verify_quote), so a fact that changes in the docs cannot stay stale in the figure. State of 2026-12-16.",
+  "about": "Every fact the ra-stack figure (the clean-room stack on the Voodoo 5 6000) draws, each with the file, line and verbatim quote it comes from in this repository. diagrams/ra_stack.py refuses to build when a quote is no longer at its line (build.verify_quote), so a fact that changes in the docs cannot stay stale in the figure. State of 2026-12-17.",
   "rows": [
     {
       "id": "card",
@@ -25,28 +25,28 @@
     },
     {
       "id": "icd_version",
-      "claim": "The ICD build on the box is 0.1.94 (built 679f8c11, 2026-12-16); 0.1.95, released 2026-12-17, replaces it once the box's queue of runs ends.",
+      "claim": "The ICD build on the box is 0.1.97 (built bfe7079f, 2026-12-17).",
       "file": "voodoo-cleanroom/README.md",
       "line": 63,
-      "quote": "**0.1.94** (built `679f8c11`, 2026-12-16"
+      "quote": "| **0.1.97** (fork master `972c3b9`, built `bfe7079f`, 2026-12-17)"
     },
     {
       "id": "icd_deploy",
-      "claim": "It runs the V5 6000 on .124 as the system ICD (retroicd.dll), 0.1.94 since 2026-12-16 22:40.",
+      "claim": "It runs the V5 6000 on .124 as the system ICD (retroicd.dll), 0.1.97 since 2026-12-17 09:57.",
       "file": "voodoo-cleanroom/README.md",
       "line": 63,
-      "quote": "**Runs the V5 6000 on `.124`** as the system ICD (`retroicd.dll`, 0.1.94 since 2026-12-16 22:40; 0.1.95 replaces it once the box's queue of runs ends"
+      "quote": "**Runs the V5 6000 on `.124`** as the system ICD (`retroicd.dll`, 0.1.97 since 2026-12-17 09:57, read back `bfe7079f`"
     },
     {
       "id": "icd_gamelocal",
-      "claim": "The game-local retrogl.dll copies Quake II and III load read back 0.1.94 on 2026-12-17.",
+      "claim": "Game-local retrogl.dll copies are staged by the bench for each run (none sat in the Quake II or III folder on 2026-12-17).",
       "file": "voodoo-cleanroom/README.md",
       "line": 63,
-      "quote": "the Quake II and III copies read back 0.1.94 on 2026-12-17"
+      "quote": "`retrogl.dll`, staged by the bench for each run"
     },
     {
       "id": "icd_doom3",
-      "claim": "ICD 0.1.94 runs the stock DOOM 3 1.3 exe (cube maps, DOT3 and two-sided stencil emulated).",
+      "claim": "The ICD (0.1.94 and later) runs the stock DOOM 3 1.3 exe (cube maps, DOT3 and two-sided stencil emulated).",
       "file": "voodoo-cleanroom/README.md",
       "line": 63,
       "quote": "**the stock DOOM 3 1.3 exe runs**"

@@ -55,7 +55,7 @@ Each row links, in page order, to its section below and to the documents for tha
 
 ## Contents
 
-- **[The 3dfx driver work](#the-3dfx-driver-work)**: [two driver lanes](#two-driver-lanes) · [the clean-room stack](#the-clean-room-stack-on-the-voodoo-5-6000) · [where the code came from](#where-the-code-came-from) · [inside the Voodoo 5 6000](#inside-the-voodoo-5-6000) · [how a frame reaches the monitor](#how-a-frame-reaches-the-monitor) · [optimizing the stack](#optimizing-the-stack) · [DOOM 3](#doom-3-on-a-2000-era-chip) · [benchmarks](#benchmarks-on-the-voodoo-5-6000) · [building, testing, debugging and deploying](#building-testing-debugging-and-deploying-the-drivers) · [in progress](#in-progress-glide-094-quincunx-aa-panel-244)
+- **[The 3dfx driver work](#the-3dfx-driver-work)**: [two driver lanes](#two-driver-lanes) · [the clean-room stack](#the-clean-room-stack-on-the-voodoo-5-6000) · [where the code came from](#where-the-code-came-from) · [inside the Voodoo 5 6000](#inside-the-voodoo-5-6000) · [how a frame reaches the monitor](#how-a-frame-reaches-the-monitor) · [optimizing the stack](#optimizing-the-stack) · [DOOM 3](#doom-3-on-a-2000-era-chip) · [benchmarks](#benchmarks-on-the-voodoo-5-6000) · [building, testing, debugging and deploying](#building-testing-debugging-and-deploying-the-drivers) · [in progress](#in-progress-glide-094-quincunx-aa-panel-245)
 - **[The fleet agent](#the-fleet-agent)**: [the agent and its protocol](#the-agent-and-its-protocol) · [security and intended use](#security-and-intended-use) · [getting started](#getting-started) · [Retro Chat and the brain](#retro-chat-and-the-brain) · [staged games](#staged-games-the-capability-gate-and-gameres) · [unattended PXE imaging](#unattended-pxe-imaging) · [the DOS lane](#the-dos-lane) · [LAN multiplayer, IPX and game servers](#lan-multiplayer-ipx-and-game-servers) · [Fleet AI](#fleet-ai) · [the desktop](#the-desktop) · [fleet services](#fleet-services) · [looking after old hardware](#looking-after-old-hardware) · [Claude Code skills](#claude-code-skills)
 - **[Testing](#testing)**: [Win32 code on a Linux host](#testing-win32-code-on-a-linux-host) · [every verified fix gets a test](#every-verified-fix-gets-a-test) · [on the hardware](#on-the-hardware)
 - **[Building and contributing](#building-and-contributing)**: every component's build, versions and releases · [contributing](#contributing)
@@ -134,7 +134,7 @@ and Direct3D games reach the HAL in our display driver. AmigaMerlin 3.1-R11's ow
 the box, so any one of our layers can be swapped back for an A/B run or a
 rollback.
 
-<img src="docs/readme/ra-stack.svg" alt="The clean-room stack on the Voodoo 5 6000 in .124: OpenGL games reach our MesaFX ICD through opengl32.dll, which loads the system ICD (0.1.94), or by naming a game-local retrogl.dll; Glide 2 games pass through AmigaMerlin's glide2x.dll and Glide 3 games go straight to our h5 Glide 3; System Shock 2 and Thief go through ddglide; Direct3D games reach the HALs in vcrdd.dll. Glide talks to vcrdd.dll through HWCEXT escapes and writes its command FIFO to the chips. The miniport vcrmp.sys sets modes, SLI and AA, and the board clock through the HiNT bridge in front of four VSA-100 chips; the picture goes to a Sony CRT. AmigaMerlin's ICD, Glide and kernel driver sit beside our layers as A/B swaps." width="100%">
+<img src="docs/readme/ra-stack.svg" alt="The clean-room stack on the Voodoo 5 6000 in .124: OpenGL games reach our MesaFX ICD through opengl32.dll, which loads the system ICD (0.1.97), or by naming a game-local retrogl.dll; Glide 2 games pass through AmigaMerlin's glide2x.dll and Glide 3 games go straight to our h5 Glide 3; System Shock 2 and Thief go through ddglide; Direct3D games reach the HALs in vcrdd.dll. Glide talks to vcrdd.dll through HWCEXT escapes and writes its command FIFO to the chips. The miniport vcrmp.sys sets modes, SLI and AA, and the board clock through the HiNT bridge in front of four VSA-100 chips; the picture goes to a Sony CRT. AmigaMerlin's ICD, Glide and kernel driver sit beside our layers as A/B swaps." width="100%">
 
 *Every route from a game to the card on `.124`. Dashed amber lines are
 AmigaMerlin 3.1's own binaries, kept on the box; each one swaps in for the
@@ -142,7 +142,7 @@ layer of ours beside it.*
 
 | Layer | File on `.124` | What it does | Source | Read more |
 | :--- | :--- | :--- | :--- | :--- |
-| OpenGL ICD | `retroicd.dll` (system ICD), `retrogl.dll` (game-local) | MesaFX 0.1.94, as the system ICD and game-local: OpenGL to Glide, with Mesa's transform and lighting on the CPU | fork of MesaFX-6.2: [retro3dfx-gl](https://github.com/voidsstr/retro3dfx-gl) | [ICD docs](voodoo-cleanroom/README.md#5-layer-3--the-opengl-icd-mesafx-fork), [changelog](voodoo-cleanroom/CHANGELOG.md) |
+| OpenGL ICD | `retroicd.dll` (system ICD), `retrogl.dll` (game-local) | MesaFX 0.1.97, as the system ICD and game-local: OpenGL to Glide, with Mesa's transform and lighting on the CPU | fork of MesaFX-6.2: [retro3dfx-gl](https://github.com/voidsstr/retro3dfx-gl) | [ICD docs](voodoo-cleanroom/README.md#5-layer-3--the-opengl-icd-mesafx-fork), [changelog](voodoo-cleanroom/CHANGELOG.md) |
 | DirectX 6 on Glide | `ddraw.dll` beside the game | `ddglide`: the Dark Engine's DirectX 6 calls as Glide 3 calls | written here | [ddglide](voodoo-cleanroom/ddglide/README.md) |
 | Glide | `glide3x.dll` in system32 | h5 Glide 3: its own command FIFO to the chips; asks the kernel for 4-chip SLI and AA. The release is fork build `104fa84` (`0fa2da0a`); system32 runs the Glide 094 C build `d2c099dc`, under test | fork of sezero/glide: [retro3dfx-glide](https://github.com/voidsstr/retro3dfx-glide) | [Glide docs](voodoo-cleanroom/README.md#6-layer-2--glide-3dfx-gpl-fork) |
 | Display driver | `vcrdd.dll` | GDI and the 2D engine, a DirectDraw HAL, a DX7 Direct3D HAL; answers Glide's HWCEXT escapes | written here | [vcr-kmd](voodoo-cleanroom/vcr-kmd/README.md) |
@@ -354,14 +354,15 @@ every other game keeps the extension list it had before.
 *What the stock DOOM 3 asks for, what the chip lacks, and what the ICD does
 instead; below, the DOT3 pass: the light per vertex, the bumps by palette.*
 
-Two limits remain: by default skies and reflections are not drawn (0.1.94
-draws them on the card as an opt-in, its picture not yet proven), and full
+Two limits remain: by default skies and reflections are not drawn (face
+mode draws them on the card as an opt-in; since 0.1.97 its glass matches a
+full-OpenGL reference, with a small texture offset still open), and full
 bump detail needs `image_useNormalCompression 1`. With DOOM 3's default normal
 maps, which are not paletted, a bump draw is lit by the per-vertex term alone.
 0.1.93 r10 fixed the two defects in the DOT3 pass that an adversarial
 [audit of 0.1.93](voodoo-cleanroom/docs/research/doom3-v5/audit-0.1.93.md)
-found (40 findings confirmed, 5 refuted); 0.1.94, the current release, carries
-those fixes and more of the audit's.
+found (40 findings confirmed, 5 refuted); 0.1.94 and every release since
+carry those fixes and more of the audit's.
 
 <img src="docs/readme/ra-doom3-fps.svg" alt="DOOM 3 on .124, all ours: timedemo demo1 frame rates of the stock DOOM3.exe 1.3 at 640x480 and 1024x768, with the bump pass skipped, with DOOM 3's default normal maps and with bump mapping on, and the work our ICD counted in one demo1 run (r10, bump mapping on, 640x480): 903,336 DOT3 draws, 791,959 palette downloads, 253,835 two-sided draws, 339,519 polygon offsets and 4,752 dropped sky and reflection draws." width="100%">
 
@@ -606,7 +607,7 @@ reachable, with the flight recorder saying why
 The agent never changes a 3dfx driver on its own: a deploy names the device
 and carries an explicit `ALLOW3DFX` token.
 
-### In progress: Glide 094, Quincunx AA, panel 2.4.4
+### In progress: Glide 094, Quincunx AA, panel 2.4.5
 
 **ICD 0.1.97 is the newest build** (fork master `972c3b9`, built `bfe7079f`,
 2026-12-17). Its two releases before it:
@@ -629,8 +630,14 @@ and carries an explicit `ALLOW3DFX` token.
   ([evidence](voodoo-cleanroom/vcr-kmd/evidence/perf_1217/d3ref/README.md),
   sections 4-5).
 
-`.124`'s system ICD is still 0.1.94; 0.1.97 replaces it after a timing run
-against 0.1.94 in the same boot. Face mode stays opt-in until then.
+**`.124` runs 0.1.97 as its system ICD since 09:57 on 2026-12-17**, after a
+timing run against 0.1.94 in the same boot: DOOM 3 at 640x480 with bump
+mapping 12.2 fps against 11.7, 9.6 against 9.5 at 1024x768, Quake III
+1024x768x32 122.0 against 121.9. Face mode costs 0.1 fps at 640x480 and
+nothing at 1024x768
+([evidence](voodoo-cleanroom/vcr-kmd/evidence/perf_1217/icd097/README.md)).
+It stays opt-in: the V5 samples the glass about two texels lower than the
+reference, and the cause is not found yet.
 
 **ICD 0.1.94 landed** on 2026-12-16 (fork master `867a435`, built `679f8c11`). It
 brings the fixes of the
@@ -683,12 +690,14 @@ The rest is still in progress; the
   chips is refused, as designed
   ([evidence](voodoo-cleanroom/vcr-kmd/evidence/perf_1216/quincunx/README.md)).
   Whether it looks better needs someone at the CRT.
-- **3dfx Control Panel 2.4.4:** a Vertex buffers row for 0.1.95's
+- **3dfx Control Panel 2.4.5:** 2.4.4 added a Vertex buffers row for 0.1.95's
   `RETROGL_VBO`, on top of 2.4.3's rows for the new ICD and Glide settings,
   room for 0.1.94's 47 capability markers (panel 2.3.0's list holds 1,536
   bytes; 0.1.94 needs 1,561), and a Cube maps help that says what face mode
-  did on this board. It is on master; its checks on the box come before it is
-  published to the fleet.
+  did on this board. 2.4.5 replaces "Not yet run on this board" in the three
+  AA quality helps with what the Quincunx rounds measured, and the cube map
+  help says what 0.1.97 settled. It is on master; its checks on the box come
+  before it is published to the fleet.
 
 ## The fleet agent
 

@@ -90,11 +90,11 @@
     {
       "id": "gl-files",
       "text": ".124's system ICD retroicd.dll",
-      "claim": "It runs the V5 6000 on .124 as the system ICD retroicd.dll (0.1.94 since 2026-12-16 22:40; 0.1.95 replaces it once the box's queue of runs ends).",
+      "claim": "It runs the V5 6000 on .124 as the system ICD retroicd.dll (0.1.97 since 2026-12-17 09:57).",
       "md": "`.124`'s system ICD `retroicd.dll`",
       "file": "voodoo-cleanroom/README.md",
       "line": 63,
-      "quote": "**Runs the V5 6000 on `.124`** as the system ICD (`retroicd.dll`, 0.1.94 since 2026-12-16 22:40; 0.1.95 replaces it once the box's queue of runs ends"
+      "quote": "**Runs the V5 6000 on `.124`** as the system ICD (`retroicd.dll`, 0.1.97 since 2026-12-17 09:57, read back `bfe7079f`"
     },
     {
       "id": "gl-doom3",

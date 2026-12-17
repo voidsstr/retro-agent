@@ -201,6 +201,26 @@ The durable host-2 set is `v56k_sweep_192.168.1.124/`.
 | 128 MB vs 256 MB VBIOS switch | untouched under AmigaMerlin | — | physical switch; user action |
 | Other drivers: official 3dfx 1.04.00 (Win2K), SFFT, in-house stacks | not run | — | each is a full re-run of the matrix |
 
+### Resume point (2026-12-17 10:05) - `.124` runs ICD 0.1.97; panel 2.4.5 on master; AmigaMerlin removal planned
+
+- **`.124` now:** system ICD `retroicd.dll` = **0.1.97 `bfe7079f`** (switched 09:57, read back; 0.1.94
+  `679f8c11` is in `voodoo-cleanroom/vcr-kmd/evidence/perf_1216/icd094/` for a rollback);
+  `system32\glide3x.dll` unchanged (Glide 094 C `d2c099dc`).
+- **0.1.97 against 0.1.94, one boot** (`perf_1217/icd097/`): DOOM 3 640x480 bump 12.2 vs 11.7 fps,
+  1024x768 9.6 vs 9.5; face mode 12.1 / 9.6; Quake III 1024x768x32 122.0 vs 121.9.
+- **Face mode stays opt-in.** Per pixel at frame 1700 (`perf_1217/d3ref/` section 5): s matches the
+  reference, t is about 0.03 lower everywhere and 0.13-0.21 lower at x 448-454; the binner replay is
+  exact, so the offset is after the binner (upload, t scale or the chip). Next: find it.
+- **Panel 2.4.5** (on master, not published): the AA quality helps carry the Quincunx batch's
+  numbers, the cube map help 0.1.97's result.
+- **Next, user directive 2026-12-17: no AmigaMerlin dependency in the clean-room stack.** Today:
+  the ICD links an AmigaMerlin-derived retail import lib, and Glide 2 games on the V5 load
+  AmigaMerlin's glide2x over our glide3x. Work started on our own import lib and on a Glide 2 for
+  h5; then inventory `.124` for every AmigaMerlin file still loaded, remove them one class per clean
+  boot, with fbshot `--clut` picture checks and same-boot speed A/Bs as the gates.
+- **Still waiting on the user:** the attended Glide 094 rounds 4-6, AAF rounds D7/D6, panel AA-tab
+  check, the Quincunx CRT verdict, publishing panel 2.4.5.
+
 ### Resume point (2026-12-17 08:30) - ICD 0.1.96 + 0.1.97: face mode's glass matches a full-OpenGL reference; `.124`'s system ICD is still 0.1.94
 
 - **Done.** A full-OpenGL reference of DOOM 3 demo1 (llvmpipe under Wine, with a shim for llvmpipe's

@@ -35,6 +35,12 @@ No frame of the demo shows a reflection through a nearer surface at 256. 256 ste
 `test_icd_cubeface_source.py::test_the_bias_check_fails_on_0_1_96s_header` (0.1.96's header fails
 exactly that check).
 
+**Timed on `.124` against 0.1.94 in one boot** (`vcr-kmd/evidence/perf_1217/icd097/`): DOOM 3
+640x480 bump mapping 12.2 / 12.2 fps (0.1.94 11.7 / 11.7), 1024x768 9.6 (9.5); face mode 12.1 / 12.1
+and 9.6; Quake III 1024x768x32 122.1 / 122.0 (121.8 / 121.9). **`.124`'s system ICD since 09:57 on
+2026-12-17.** Face mode stays opt-in: a t offset of about two texels in the glass is open
+(`vcr-kmd/evidence/perf_1217/d3ref/` section 5).
+
 ## 0.1.96 — `RETROGL_CUBEMAP=face`: a split piece passes where an earlier pass of the same surface holds its depth - under GL_LEQUAL too, with a depth-only pass of the whole triangle where the draw writes depth (2026-12-17; on `.124` the same day)
 
 Fork `retro3dfx-096-cubedepth` `58dc8dc` (the fix) + `4e2927c` (build tag), fast-forwarded to fork
