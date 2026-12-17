@@ -210,6 +210,19 @@ is not measured beyond these two panes; 256 steps of the 24-bit Z is 1.5e-5 of i
 on the same face (`out/strip_lookup_1700_095_vs_096.txt`). That is a texture-coordinate difference,
 not depth, and is untouched by the bias.
 
+**Measured per pixel on 0.1.97** (the uvid set `cs97_uvid_*`, captured after the timing run,
+09:51-09:55; `out/st_perpixel_1700.txt` for 0.1.96, `out/st_perpixel_1700_097.txt` for 0.1.97). Only
+pixels where both sides read the same face are compared, 27,354 at frame 1700:
+- **s agrees** (median 0.000 to -0.001 wherever the texture is minified by 2 texels/pixel or less).
+- **t is lower on the V5 by about 0.03 everywhere** (median -0.029 to -0.033 at those gradients; on
+  -X 0.04 at x 458-474), and by 0.13-0.21 at x 448-454 on -X. So it is not a mip level effect: that
+  would move s as well.
+- The replay of the binner itself (`out/replay1700fix/replay.txt`) matches OpenGL's (s, t) exactly
+  (max |diff| 0.0000 on every face both draw). So the offset arises after the binner: in the face
+  texture's upload or its t scale (`fxcube.c` scales by the ordinary 2D `sScale`/`tScale`), or in the
+  chip's sampling. Not yet located. A t-only shift of about two texels of a 64-texel face is small
+  on the screen, and it is why face mode stays off by default for now.
+
 **The release, on `.124`** (`../icd097/opengl32_retail_v0.1.97.dll`, `bfe7079f`; `run_cubesets_v5_097.sh`,
 tag `cs97`; `out/verify_097.txt`): totals of the last context 160,549 split batches drawn LEQUAL 256
 steps nearer, 72,515 split triangles drawn whole first. Frame 1700's glass -X **2,592** of the
