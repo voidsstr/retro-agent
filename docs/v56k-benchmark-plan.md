@@ -201,6 +201,26 @@ The durable host-2 set is `v56k_sweep_192.168.1.124/`.
 | 128 MB vs 256 MB VBIOS switch | untouched under AmigaMerlin | — | physical switch; user action |
 | Other drivers: official 3dfx 1.04.00 (Win2K), SFFT, in-house stacks | not run | — | each is a full re-run of the matrix |
 
+### Resume point (2026-12-17 08:30) - ICD 0.1.96 + 0.1.97: face mode's glass matches a full-OpenGL reference; `.124`'s system ICD is still 0.1.94
+
+- **Done.** A full-OpenGL reference of DOOM 3 demo1 (llvmpipe under Wine, with a shim for llvmpipe's
+  cube-map q division) found that `RETROGL_CUBEMAP=face` lost half of the glass reflection at frames
+  1400 and 1700. The cause was depth, twice. 0.1.96 (fork `58dc8dc`) relaxes split pieces under
+  GL_LEQUAL too, after a depth-only pass of the whole triangle; 0.1.97 (fork master `972c3b9`, DLL
+  `bfe7079f`) draws them 256 depth steps nearer instead of 16, because the chip's setup for a thin
+  sliver misses more than float does. On `.124`: frame 1700 -X 2,592 px against the reference's
+  2,506 (0.1.95: 676). Evidence: `voodoo-cleanroom/vcr-kmd/evidence/perf_1217/d3ref/README.md`
+  sections 4-5; `icd097/`.
+- **`.124`'s state.** The system ICD is still 0.1.94 (`679f8c11`); every run since staged its own ICD
+  per run and restored the box's afterwards (`box ICD restored` in each log). The game-local Quake II/III
+  copies read 0.1.94.
+- **Pending, in order.** (1) Make 0.1.97 the system ICD and time it against 0.1.94 in one boot
+  (DOOM 3 640x480 and 1024x768, Quake III 1024x768x32); face mode stays opt-in until then. (2) Decide
+  face as DOOM 3's default: time it, and look at the remaining t offset at frame 1700 x 448-458
+  (about 0.1-0.15 on the same face, not depth). (3) The attended list, for one batch with the user:
+  the DOOM 3 asm stage (SUPERVISED=1), Glide 094 Quincunx rounds 4-6 at cfg 7, AAF rounds D7/D6, the
+  panel AA-tab check, the Quincunx CRT verdict for B and C, publishing panel 2.4.4, an 85 Hz A/B.
+
 ### Resume point (2026-12-17 02:15) - Glide 094's overlay passes on `.124`; DOOM 3's sky capture crashed ICD 0.1.94 (DOOM 3's own colour pointer; 0.1.95 is the fix, under test); in demo1, face mode's only visible change is glass
 
 - **`.124` now (read back 00:58, `voodoo-cleanroom/vcr-kmd/evidence/perf_1216/glide094/r2_post/state_0058.json`):**
