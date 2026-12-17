@@ -1,4 +1,4 @@
-# ICD 0.1.94 - the release build of the four 0.1.94 tracks (clean-room lane; NOT yet run on hardware)
+# ICD 0.1.94 - the release build of the four 0.1.94 tracks, run on `.124` (clean-room lane, 2026-12-16)
 
 `opengl32_retail_v0.1.94_icd094.dll` - md5 **`679f8c11698314beb68d59cc5643b8fb`**, 2,867,356 bytes,
 stamped `[voodoo-cleanroom 0.1.94]`, built from fork `voidsstr/retro3dfx-gl` branch `retro3dfx-094`
@@ -6,14 +6,149 @@ stamped `[voodoo-cleanroom 0.1.94]`, built from fork `voidsstr/retro3dfx-gl` bra
 `retro3dfx-094-cube` on 0.1.93 r10 `26d6ee5`, the log lines printf-checked - `43b2e84`, the release
 candidate `be8b587e` - and the final review's three fixes: the face binner's bins drawn under the
 triangles' raster state, a split edge cut by its endpoints' values, the two-sided split's point/line
-count). What it is, every switch and default, the merge, the review and the plan below in full:
-`voodoo-cleanroom/docs/research/doom3-v5/impl-icd094.md` (the review: section 3b).
+count). `867a435` is a fast-forward of fork master `26d6ee5` and becomes fork master with this release.
+What it is, every switch and default, the merge, the review and the plan in full:
+`voodoo-cleanroom/docs/research/doom3-v5/impl-icd094.md` (the review: section 3b, the plan: section 6).
 
 Against the release r10 (`../../perf_1215/doom3_093/opengl32_retail_v0.1.93_r10.dll`, `def82204`):
 imports + `msvcrt.dll!memcmp` (the reuse track's), exports identical (967), no SSE2 instruction, the
 build's warnings the same set. Against `be8b587e`: imports and exports identical, `.text` 4,288 bytes
 smaller (`fxRasterPrimitive` no longer inlined at its 80 call sites; it runs only on a raster
 primitive change).
+
+**Result in one line:** on `.124` it ran every cell, closed every context cleanly and measured at
+parity with r10 in the same boot (DOOM 3 640x480 bump mapping 11.6 = 11.6 fps, default normal maps
+12.4 = 12.4, 1024x768 9.5 against 9.4, bump pass skipped 13.5 against 13.3; Quake III 1024x768x32
+121.6 against 122.1). The palette speed-up is +0.1 fps at both resolutions with 5.6 % fewer palette
+downloads; `RETROGL_CUBEMAP=face` costs nothing at 640x480 and drew all 4,512 of the capture's cube
+draws on the card. Its picture is proven only where the frames hold no cube-sampled surface (below).
+
+## On `.124` (2026-12-16 19:02-21:27, run by the lead with `run_icd094.sh`)
+
+**Setup.** `.124`, Voodoo 5 6000, cfg 5 (4 chips, no AA), the whole stack ours: vcr-kmd (preflight
+read back `SliAA 0`, `PalGuard 1`, `ClutRead 1`, `D3DSafe 19`, `D3DFeat 3`), our h5 Glide in system32
+(`0fa2da0a`, fork `104fa84`), the ICD as the SYSTEM ICD (`retroicd.dll`; every cell's
+`versions.json` reads `679f8c11` in rounds A and C, `def82204` in round B). Stock `DOOM3.exe` 1.3,
+`timedemo demo1 usecache`, Low spec, 32-bit, vsync off; Quake III `timedemo four`,
+`r_ext_compressed_textures 0`. Round A after one clean `safe-reboot.py` boot (activation checked:
+activated), everything after it in the same boot. Every DOOM 3 arm of rounds A and C states
+`RETROGL_DOT3PAL` and `RETROGL_TNL_REUSE` (the bench's `ICD_ENV_PINS` does not carry these two 0.1.94
+switches). At the end r10 was staged as the system ICD again and read back: `system ICD = r10
+(def82204)` (`run.out`) - `.124` is still on r10 until the lead switches it to this release.
+
+### Round A (this ICD) and round B (r10, same boot) - fps
+
+| cell | 0.1.94 `679f8c11` (round A) | r10 `def82204` (round B) |
+|---|---|---|
+| DOOM 3 640x480, warm-up (not counted) | 11.0 | 11.5 |
+| DOOM 3 640x480, bump mapping ON (`image_useNormalCompression 1`), `RETROGL_DOT3PAL=fast` (the default), A-B-A-B | **11.6 / 11.6** | **11.6** |
+| same, `RETROGL_DOT3PAL=0` (0.1.93's palette builders and download policy), A-B-A-B | 11.5 / 11.5 | - |
+| same, `RETROGL_DOT3PAL=nodl` (MEASUREMENT: wrong picture on purpose) | 11.8 | - |
+| DOOM 3 640x480, bump pass skipped (`RETROGL_DOT3=skip`) | **13.5** | 13.3 |
+| DOOM 3 640x480, DOOM 3's default normal maps (per-vertex term alone) | **12.4** | 12.4 |
+| DOOM 3 1024x768, bump ON, `fast` / `0` | **9.5** / 9.4 | 9.4 |
+| Quake III 1024x768x32, warm-up / timed | 121.1 / **121.6** | 122.1 / 122.1 |
+
+### Round C (this ICD again, same boot) - `RETROGL_CUBEMAP=face` against the defaults (`skip`)
+
+| cell | `face` | defaults |
+|---|---|---|
+| DOOM 3 640x480, warm-up (`face`; not counted) | 11.5 | - |
+| DOOM 3 640x480, bump ON, A-B-A-B | **11.6 / 11.6** | **11.6 / 11.6** |
+| DOOM 3 1024x768, bump ON, A-B | 9.4 | 9.5 |
+
+**Reading.**
+- **Parity with r10**: every DOOM 3 arm within 0.2 fps of its r10 arm in the same boot, Quake III
+  0.4 % below r10 - inside the 121.3-122.1 fps this cell has read on the 0.1.93 builds. No arm is
+  slower beyond that.
+- **The palette speed-up** (`fast` against `0`): +0.1 fps (+0.9 %) in both A-B-A-B pairs and at
+  1024x768; the captures count 747,427 palette downloads against 791,379 (-5.6 %). `nodl` - no
+  download while a DOT3 palette is in the table, 188 in the whole demo - reads 11.8: what the
+  remaining downloads cost is at most 0.2 fps. The palette is no longer where the frame goes.
+- **Skip** 13.5 against r10's 13.3: plausibly the reuse group's fix (a dropped draw returns before
+  its texture units are set up); one sample each.
+- **Face mode**: no cost at 640x480 (four 11.6s); 9.4 against 9.5 at 1024x768 is one sample each.
+
+### The matched-frame captures (`shots/`, frames 300 / 900 / 1500 of demo1, `d3shots_093.py`)
+
+Six arms, three frames each, each keeping `C:\retrogl.log`; `shots/icd094_totals.txt` is
+`split_retrogl.py` over the last download (`icd094_face_retrogl.log`: all six processes, in this
+order). Each capture ran the whole demo (2,148 frames; the capture runs' own fps - 11.0, 10.8, 12.6,
+10.9, 11.0, 10.9 - include the screenshots and are not timed cells). The `def` capture's process did
+not answer `WM_CLOSE` (`shots.log`: `still running after WM_CLOSE`); the others closed cleanly, and
+every DOOM 3 context in the logs ends with `fxMesaDestroyContext: done` (19 creations, 19 clean
+destructions in the final download).
+
+| arm | switches | `doom3 totals` / `d3pal totals` (the DOOM 3 process) |
+|---|---|---|
+| `def` | `DOT3PAL=fast`, reuse 0 | 903,430 DOT3 draws, 747,427 palette downloads; 748,062 built, 635 built but not sent, 214,924 flat requests kept that 0.1.93 re-sent; 4,752 cube draws dropped (`skip`) |
+| `pal0` | `DOT3PAL=0` | 902,746 DOT3 draws, 791,379 downloads = 791,379 built (0.1.93's policy) |
+| `skip` | `DOT3=skip` | 917,737 bump draws dropped by `RETROGL_DOT3=skip`, 0 drawn |
+| `reuse` | `TNL_REUSE=doom3` | `tnl reuse totals`: 3,557,153 draws keyed, 1,846,524 reused (65,057,197 vertices not transformed again), 1,705,877 transformed, 4,752 dropped before the transform; no `[COUNTS DISAGREE]` |
+| `nodl` | `DOT3PAL=nodl` | 188 downloads, 747,259 built but not sent - the picture is WRONG by design |
+| `face` | `CUBEMAP=face` | `doom3 totals`: 0 cube draws dropped; `cubeface totals` below |
+
+In every arm: `caps:` is ONE line of 47 markers ending `RETROGL_DEFAULT:RETROGL_DOT3PAL=fast`; no
+`RETROGL_ZBIAS:` inexact line (32-bit modes); `0 kept the last palette`, `0 dropped (a unit-0 env,
+colour mask or lighting ...)` (DOOM 3's bump pass passes the vertex-mode gate), `0 with a primary
+colour that is not white`, `0 point/line run(s)` in 253,691-253,961 two-sided stencil draws, `0 left
+to the per-triangle path` of 339,373-339,713 constant polygon offsets, `0 DOT3-state change(s) raised
+the texture setup themselves`, 11 cube objects freed, `0 with one constant light vector`; for `fast`
+sent = built - built-but-not-sent (748,062 - 635 = 747,427), for `pal0` built = sent.
+
+The face capture's line, whole:
+
+    cubeface totals: RETROGL_CUBEMAP=face - 4512 cube draw(s) drawn on the card face by face (2606 in submission order: a blend whose order matters), 320114 triangle(s), 99172 of them split along the face boundaries into 209754 piece(s), 164305 face texture switch(es), 0 split batch(es) drawn LEQUAL 16 steps nearer under GL_EQUAL, 0 time(s) the bins were drawn early, under the triangles' cull mode and depth bias, as a draw went on from triangles to points or lines; 282 face level(s) stored as hidden 2D textures, 0 left stale; dropped: 0 draw(s) whose faces were not all stored, 0 flat/two-side-lit/offset/unfilled/stippled, 0 needing software for another reason, 0 whose vertex layout did not carry the cube's unit where its TMU reads it, 0 of a paletted cube with the shared palette off (its faces do not carry its palette), 0 point/line(s), 0 triangle(s) without a face texture
+
+Every drop counter is 0 and no triangle lacked a face texture. 4,512 drawn against the `def`
+capture's 4,752 dropped: `skip` counts its drop before T&L, face mode counts a draw at its render
+start, so a cube draw whose vertices T&L clipped away entirely is counted only by `skip` - the likely
+240, not checked.
+
+## What is proven, and what is not
+
+**Proven on `.124` (one boot):** every cell completed, no freeze, every context destroyed cleanly; the
+release's speed is r10's (DOOM 3 at both resolutions, Quake III); the palette speed-up sends 5.6 %
+fewer palettes for +0.1 fps; the ICD's own counters show DOOM 3's real states through every 0.1.94
+path with nothing dropped, no phantom point/line run (the review's fix), no inexact bias, and
+`RETROGL_CUBEMAP=face` drawing 4,512 cube draws (320,114 triangles, 99,172 of them split) with no
+drop, no early bin and no stale face; vertex reuse (opt-in) reuses about half the keyed draws
+(1,846,524 of 3,557,153) - its speed was measured in `../tnlreuse/` (no gain) and not re-timed here.
+
+**The pictures** (`shots/*.png`; pixel counts off-box, numpy over the committed PNGs): `def` and
+`pal0` are the same picture where the demo reached the same frame (frame 300: 5.16 % of pixels
+differ by at most 6 levels); `reuse` and `face` are pixel-IDENTICAL at frame 300, and within 5
+levels of `def` at frame 900; `nodl` is visibly different (expected); `skip` is the flat look.
+The demo drifts between captures (at frame 1500 the player's hand differs between `def` and
+`reuse`, which draw the same thing), so these are frame-to-frame checks, not a bit-exact proof.
+
+**Not proven - the picture of face mode.** Frames 300/900/1500 hold no sky. At frame 1500 `face`
+differs from `def` by more than 8 levels ONLY inside one window at the right edge (x 338-640, y
+133-252; up to 33 levels brighter): a light sheen over the window that `def` and `reuse` (identical
+to each other there) do not have - most likely a cube-mapped glass reflection drawn face by face, and
+the first one on screen. Whether it is RIGHT (no speckles or holes, no bright pixels along the
+edges of the additive glass, no mirrored or rotated reflection) has not been judged by eye against a
+reference, and no sky has been seen: that needs a capture at frames that look at the sky and at
+large glass (impl-icd094.md section 6's picture criteria). Until then face mode stays opt-in and
+"not yet seen right on this board".
+
+**Not run here:** the optional supervised `auditfix/auditfix_probe.exe` (on-hardware mode never
+run), the AA LOD-bias log check (cfg 7, its own boot), anything under AA.
+
+## How to reproduce
+
+From the repo root, with the fleet agent reachable and the box activated (`run_icd094.sh` checks both
+DLL md5s first; it reboots `.124` through `safe-reboot.py` for round A):
+
+    bash voodoo-cleanroom/vcr-kmd/evidence/perf_1216/icd094/run_icd094.sh
+
+It runs round A (`cells_icd094.json`, `v56k_aa_round.py --cfg 5 --no-shots`), round B
+(`cells_icd094_r10ref.json`, `V56K_ALLOW_ICD_DOWNGRADE=1`), the six captures
+(`../../perf_1215/doom3_093/d3shots_093.py --tag icd094_<arm> --icd <this DLL>
+--cvar image_useNormalCompression=1 --env ...`), round C (`cells_icd094_face.json`), stages r10 back,
+and prints the cells and `shots.log`; `split_retrogl.py` writes `shots/icd094_totals.txt`. Box time
+about 2.5 h. A frame pair is compared with `../../perf_1215/doom3_093/compare_shots.py`'s method
+(identical / differing pixels, the largest channel difference, PSNR).
 
 ## Off-box: `wine_679f8c11/` - the three harnesses on THIS build, each against r10
 
@@ -41,17 +176,21 @@ reads the merged `doom3 totals` line. Re-run with:
 
 (absolute paths: the runners mount the output directory into docker).
 
-## On `.124`: `run_icd094.sh` (the lead runs it; NOT run; it checks this DLL is `679f8c11` first)
+## Files
 
-Round A on this ICD (`cells_icd094.json`, 12 cells: DOOM 3 640x480 bump ON A-B-A-B `RETROGL_DOT3PAL`
-`fast` / `0`, `RETROGL_DOT3=skip`, the default normal maps, `nodl`, 1024x768 `fast` / `0`, Quake III
-1024x768x32), round B on r10 in the same boot (`cells_icd094_r10ref.json`, 7 cells,
-`V56K_ALLOW_ICD_DOWNGRADE=1`), six matched-frame captures (`def`, `pal0`, `skip`, `reuse`, `nodl`,
-`face`) each keeping `C:\retrogl.log` (`shots/icd094_totals.txt` via `split_retrogl.py`), round C on this
-ICD again (`cells_icd094_face.json`, 7 cells: `RETROGL_CUBEMAP=face` A-B-A-B against the defaults at
-640x480, A-B at 1024x768 - the never-run rendering path last), then r10 back as the system ICD, read
-back. The pass criteria are impl-icd094.md section 6.
+| file | what |
+|---|---|
+| `opengl32_retail_v0.1.94_icd094.dll` | the release build, `679f8c11` |
+| `run_icd094.sh`, `cells_icd094.json`, `cells_icd094_r10ref.json`, `cells_icd094_face.json` | the `.124` run and its three rounds' cells |
+| `round_cfg5/`, `round_cfg5.log` | round A: per cell `results.csv`, `versions.json`, the bench log, `diag/`; `round.json`; the vcr-kmd flight-recorder ring after the round (`ring_cfg5.txt`) |
+| `round_r10ref_cfg5/`, `round_r10ref_cfg5.log` | round B (r10, same boot) |
+| `round_face_cfg5/`, `round_face_cfg5.log` | round C (`RETROGL_CUBEMAP=face` against the defaults) |
+| `shots/`, `shots.log` | the six arms' frames (`icd094_<arm>_640x480_<n>.png`), each run's `qconsole.log` and `C:\retrogl.log` download, `icd094_totals.txt` |
+| `run.out` | the script's console: every cell, the captures, the final read-back of r10 |
+| `wine_679f8c11/`, `wine_be8b587e/` | the off-box Wine runs above |
 
 **Do not open the 3dfx Control Panel 2.3.0 with this ICD installed**: its 1,536-byte capability list
-overflows on this build's 47 markers (1,561 bytes) and it then offers no gated choice. Panel 2.4.x
-(`worktree-panel24`) holds them.
+overflows on this build's 47 markers (1,561 bytes) and it then offers no gated choice. Panel 2.4.2
+(`scripts/3dfx/3dfxctl/`, `3dfxctl.exe` `aa48849f`, landed with this release) holds them, but the
+share still carries 2.3.0 - and `fxpanel_ensure` puts the share's copy on every 3dfx box - until 2.4.2
+is published (`push_3dfxctl.py`, after its on-box checks: `scripts/3dfx/3dfxctl/DEPLOY.md`).
