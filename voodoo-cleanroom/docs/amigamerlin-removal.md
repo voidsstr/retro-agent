@@ -34,9 +34,21 @@ AmigaMerlin 3.1 files all carry the date 2003-04-02 05:25.
 | `system32\3dfxvs.dll` + `drivers\3dfxvsm.sys` | AmigaMerlin's display driver and miniport | **no**: `vcrmp`/`vcrdd` drive the card. The `3dfxvs` service key still exists (Start=3), but there is no `3dfxvsm` service key |
 | the 3dfx Control Panel icon | AmigaMerlin's `Driver Setup.exe` art | yes (panel); **operator's call** |
 
+**Game-local 3dfx files in `C:\Games` (2026-12-17, `dir /s`).** None of them is AmigaMerlin's.
+They are 3dfx's own files that the games shipped, staged with each title, and the clean-room stack
+does not load them:
+- the 3dfx MiniGLs `3dfxgl.dll` / `OPENGL32.DLL` (Half-Life, Counter-Strike, Quake 1, Hexen II,
+  Quake II, SiN, MOHAA). FINDINGS records that these fail on VSA-100 before `grSstWinOpen`;
+- splash plugins in `Carmageddon2` (`3DfxSpl.dll`, `3DfxSpl2.dll`, `3DfxSpl3.dll`) and in
+  `UnrealGold\System\3DfxSpl2.dll`;
+- Turok 2's `Video_3DFx.dll`, and the Unreal-engine `GlideDrv.dll` renderers. Those are the
+  games' own code.
+
+The `retrogl.dll` copies in Quake II, Quake III and RtCW are our ICD, staged by the bench.
+
 **Still to check:**
-- per-title module lists (which DLLs each benchmarked game really loads);
-- game-local copies of the files above in `C:\Games\*`;
+- per-title module lists (which DLLs each benchmarked game really loads). The trap: the bench's
+  `versions.json` names only the system32 files;
 - the AmigaMerlin 3.1-R11 package hashes, against the files listed here.
 
 ## 2-3. Code (landed or in test)
