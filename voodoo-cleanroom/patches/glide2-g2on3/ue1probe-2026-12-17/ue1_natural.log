@@ -1,0 +1,58 @@
+9577094 glide2probe: dll glide2x.dll, 2 open(s), first res 13 ref 0 bufs 3 aux 1 cformat 1, killfocus natural, frames 5, timeout 30 s, hard timeout 0 s
+9577094 step: LoadLibrary
+9577094 LoadLibrary -> 6ca40000 (err 0)
+9577095   loaded Z:\w\glide2x.dll
+9577095   _grGlideGetVersion@4 -> 6ca42f65
+9577095   _grSstQueryBoards@4 -> 6ca42fcb
+9577095   _grGlideInit@0 -> 6ca42e6f
+9577095   _grErrorSetCallback@4 -> 6ca4387b
+9577095   _grSstQueryHardware@4 -> 6ca43061
+9577095   _grSstSelect@4 -> 6ca432e7
+9577095   _grSstWinOpen@28 -> 6ca43317
+9577095   _grSstWinClose@0 -> 6ca43446
+9577095   _grBufferClear@12 -> 6ca43de4
+9577095   _grBufferSwap@4 -> 6ca43dfc
+9577095   _grGlideShutdown@0 -> 6ca42ea2
+9577105 window 00070062
+9577105 SetForegroundWindow -> 1
+9577105   foreground (window up): hwnd 00070062 pid 524 tid 528 (THIS process) class "glide2probe" title "glide2probe"; ours 00070062, thread main
+9577105 step: grGlideGetVersion / grSstQueryBoards / grGlideInit / grErrorSetCallback / grSstQueryHardware / grSstSelect(0) - UE1's first Init
+9577106   grGlideGetVersion: 2.60.00.0415 g2on3 0.1 (glide3 3.10.00.0999 g3rec)
+9577106   grSstQueryBoards -> 1, boards 0
+9577106   grGlideInit returned
+9577106   grSstQueryHardware -> 1, num_sst 1, type 0, fbRam 32
+9577106   grSstSelect(0) returned
+9577106   foreground (before the open): hwnd 00070062 pid 524 tid 528 (THIS process) class "glide2probe" title "glide2probe"; ours 00070062, thread main
+9577106 step: pace gate: the floor since the last switch, before the open
+9578074 step: grSstWinOpen(res 13, ref 0, cformat 1, bufs 3, aux 1) - first open
+9578074 grSstWinOpen -> 1
+9578074   foreground (after the open): hwnd 00070062 pid 524 tid 528 (THIS process) class "glide2probe" title "glide2probe"; ours 00070062, thread main
+9578074 step: 5 clears + swaps
+9578074 waiting up to 2 s for a focus loss by itself (none is caused)
+9578074 step: render + pump, waiting for WM_KILLFOCUS
+9582074 focus: WM_KILLFOCUS not seen, WM_ACTIVATEAPP(FALSE) not seen, re-open in it not made
+9582074 no focus loss within 2 s: at these settings the open did NOT take the window's focus - the re-open follows in sequence
+9584086 step: pace gate: the floor since the last switch, before the close
+9584086 step: grSstWinClose - render device Exit
+9584086 grSstWinClose returned
+9584086 step: UE1 re-Init: grGlideGetVersion, grSstQueryBoards, grErrorSetCallback, grSstQueryHardware, grSstSelect(0)
+9584086   grGlideGetVersion: 2.60.00.0415 g2on3 0.1 (glide3 3.10.00.0999 g3rec)
+9584086   grSstQueryBoards -> 1, boards 0
+9584086   grSstQueryHardware -> 1, num_sst 1, type 0, fbRam 32
+9584086   foreground (before the open): hwnd 00070062 pid 524 tid 528 (THIS process) class "glide2probe" title "glide2probe"; ours 00070062, thread main
+9584086 step: pace gate: the floor since the last switch, before the open
+9587088 step: grSstWinOpen(res 8, ref 0, cformat 1, bufs 2, aux 1) - re-open in sequence
+9587088 grSstWinOpen -> 1
+9587088   foreground (after the open): hwnd 00070062 pid 524 tid 528 (THIS process) class "glide2probe" title "glide2probe"; ours 00070062, thread main
+9587088 step: 5 clears + swaps
+9587088 step: pace gate: the floor since the last switch, before the close
+9590088 step: grSstWinClose - end of run
+9590088 grSstWinClose returned
+9590088 step: grGlideShutdown
+9590088 grGlideShutdown returned
+9592091 msg WM_WINDOWPOSCHANGED wParam 00000000 lParam 0067eb44
+9592091 msg WM_NCACTIVATE wParam 00000000 lParam 00000000
+9592091 msg WM_ACTIVATE wParam 00000000 lParam 00000000
+9592091 msg WM_ACTIVATEAPP wParam 00000000 lParam 00000000
+9592091 msg WM_KILLFOCUS wParam 00000000 lParam 00000000
+9592091 RESULT {"mode":"ue1","opens_ok":2,"opens_failed":0,"killfocus":"natural","killfocus_seen":false,"activateapp_off":false,"reopen_in_killfocus":false,"hung":false,"pace_refused":false}

@@ -1,0 +1,64 @@
+9566046 glide2probe: dll glide2x.dll, 2 open(s), first res 13 ref 0 bufs 3 aux 1 cformat 1, killfocus thread, frames 5, timeout 30 s, hard timeout 0 s
+9566047 step: LoadLibrary
+9566048 LoadLibrary -> 6ca40000 (err 0)
+9566049   loaded Z:\w\glide2x.dll
+9566049   _grGlideGetVersion@4 -> 6ca42f65
+9566049   _grSstQueryBoards@4 -> 6ca42fcb
+9566049   _grGlideInit@0 -> 6ca42e6f
+9566049   _grErrorSetCallback@4 -> 6ca4387b
+9566049   _grSstQueryHardware@4 -> 6ca43061
+9566049   _grSstSelect@4 -> 6ca432e7
+9566049   _grSstWinOpen@28 -> 6ca43317
+9566049   _grSstWinClose@0 -> 6ca43446
+9566049   _grBufferClear@12 -> 6ca43de4
+9566049   _grBufferSwap@4 -> 6ca43dfc
+9566049   _grGlideShutdown@0 -> 6ca42ea2
+9566059 window 00060066
+9566059 SetForegroundWindow -> 1
+9566059   foreground (window up): hwnd 00060066 pid 508 tid 512 (THIS process) class "glide2probe" title "glide2probe"; ours 00060066, thread main
+9566059 step: grGlideGetVersion / grSstQueryBoards / grGlideInit / grErrorSetCallback / grSstQueryHardware / grSstSelect(0) - UE1's first Init
+9566060   grGlideGetVersion: 2.60.00.0415 g2on3 0.1 (glide3 3.10.00.0999 g3rec)
+9566060   grSstQueryBoards -> 1, boards 0
+9566060   grGlideInit returned
+9566060   grSstQueryHardware -> 1, num_sst 1, type 0, fbRam 32
+9566060   grSstSelect(0) returned
+9566060   foreground (before the open): hwnd 00060066 pid 508 tid 512 (THIS process) class "glide2probe" title "glide2probe"; ours 00060066, thread main
+9566060 step: pace gate: the floor since the last switch, before the open
+9566060 step: grSstWinOpen(res 13, ref 0, cformat 1, bufs 3, aux 1) - first open
+9566060 grSstWinOpen -> 1
+9566060   foreground (after the open): hwnd 00060066 pid 508 tid 512 (THIS process) class "glide2probe" title "glide2probe"; ours 00060066, thread main
+9566060 step: 5 clears + swaps
+9566060 focus thief on another thread (as another application would)
+9566060 step: render + pump, waiting for WM_KILLFOCUS
+9566062 thief thread: window 0007006e, ShowWindow + SetForegroundWindow ...
+9566063 thief thread: SetForegroundWindow -> 1
+9566070 msg WM_NCACTIVATE wParam 00000000 lParam 00000000 (context open)
+9566071 msg WM_ACTIVATE wParam 00000000 lParam 00000000 (context open)
+9566071 msg WM_ACTIVATEAPP wParam 00000000 lParam 00000000 (context open)
+9566071 msg WM_KILLFOCUS wParam 00000000 lParam 00000000 (context open)
+9566071 step: WM_KILLFOCUS handler: UE1 EndFullscreen - Exit (close) + windowed Init (re-open)
+9566071   foreground (in WM_KILLFOCUS): hwnd 0007006e pid 508 tid 520 (THIS process) class "glide2probe" title "glide2probe thief (thread)"; ours 00060066, thread other
+9566071 step: pace gate: the floor since the last switch, before the close
+9569070 step: grSstWinClose - render device Exit, inside WM_KILLFOCUS
+9569071 grSstWinClose returned
+9569071 step: UE1 re-Init: grGlideGetVersion, grSstQueryBoards, grErrorSetCallback, grSstQueryHardware, grSstSelect(0)
+9569071   grGlideGetVersion: 2.60.00.0415 g2on3 0.1 (glide3 3.10.00.0999 g3rec)
+9569071   grSstQueryBoards -> 1, boards 0
+9569071   grSstQueryHardware -> 1, num_sst 1, type 0, fbRam 32
+9569071   foreground (before the open): hwnd 0007006e pid 508 tid 520 (THIS process) class "glide2probe" title "glide2probe thief (thread)"; ours 00060066, thread other
+9569071 step: pace gate: the floor since the last switch, before the open
+9572071 step: grSstWinOpen(res 8, ref 0, cformat 1, bufs 2, aux 1) - windowed render device Init, inside WM_KILLFOCUS
+9572071 grSstWinOpen -> 1
+9572071   foreground (after the open): hwnd 0007006e pid 508 tid 520 (THIS process) class "glide2probe" title "glide2probe thief (thread)"; ours 00060066, thread other
+9572071 step: 5 clears + swaps
+9572071 step: ShowWindow(SW_SHOWMINNOACTIVE), as WinDrv does after EndFullscreen
+9572071 msg WM_WINDOWPOSCHANGED wParam 00000000 lParam 0067e2a4 (context open)
+9572071 msg WM_SIZE wParam 00000001 lParam 00000000 (context open)
+9572080 focus: WM_KILLFOCUS SEEN, WM_ACTIVATEAPP(FALSE) SEEN, re-open in it MADE
+9572082 step: pace gate: the floor since the last switch, before the close
+9575072 step: grSstWinClose - end of run
+9575072 grSstWinClose returned
+9575072 step: grGlideShutdown
+9575072 grGlideShutdown returned
+9577074 msg WM_WINDOWPOSCHANGED wParam 00000000 lParam 0067eb44
+9577074 RESULT {"mode":"ue1","opens_ok":2,"opens_failed":0,"killfocus":"thread","killfocus_seen":true,"activateapp_off":true,"reopen_in_killfocus":true,"hung":false,"pace_refused":false}

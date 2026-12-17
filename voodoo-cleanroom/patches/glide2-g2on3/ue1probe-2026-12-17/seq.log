@@ -1,0 +1,54 @@
+9540032 glide2probe: dll glide2x.dll, 2 open(s), first res 7 ref 0 bufs 2 aux 1 cformat 0, killfocus -, frames 5, timeout 30 s, hard timeout 0 s
+9540032 step: LoadLibrary
+9540033 LoadLibrary -> 6ca40000 (err 0)
+9540033   loaded Z:\w\glide2x.dll
+9540033   _grGlideGetVersion@4 -> 6ca42f65
+9540033   _grSstQueryBoards@4 -> 6ca42fcb
+9540033   _grGlideInit@0 -> 6ca42e6f
+9540033   _grErrorSetCallback@4 -> 6ca4387b
+9540033   _grSstQueryHardware@4 -> 6ca43061
+9540033   _grSstSelect@4 -> 6ca432e7
+9540033   _grSstWinOpen@28 -> 6ca43317
+9540033   _grSstWinClose@0 -> 6ca43446
+9540033   _grBufferClear@12 -> 6ca43de4
+9540033   _grBufferSwap@4 -> 6ca43dfc
+9540033   _grGlideShutdown@0 -> 6ca42ea2
+9540043 window 00040066
+9540043 SetForegroundWindow -> 1
+9540043   foreground (window up): hwnd 00040066 pid 356 tid 360 (THIS process) class "glide2probe" title "glide2probe"; ours 00040066, thread main
+9540043 step: grGlideGetVersion / grSstQueryBoards / grGlideInit / grErrorSetCallback / grSstQueryHardware / grSstSelect(0) - UE1's first Init
+9540043   grGlideGetVersion: 2.60.00.0415 g2on3 0.1 (glide3 3.10.00.0999 g3rec)
+9540043   grSstQueryBoards -> 1, boards 0
+9540043   grGlideInit returned
+9540043   grSstQueryHardware -> 1, num_sst 1, type 0, fbRam 32
+9540043   grSstSelect(0) returned
+9540044   foreground (before the open): hwnd 00040066 pid 356 tid 360 (THIS process) class "glide2probe" title "glide2probe"; ours 00040066, thread main
+9540044 step: pace gate: the floor since the last switch, before the open
+9541012 step: grSstWinOpen(res 7, ref 0, cformat 0, bufs 2, aux 1) - first open
+9541012 grSstWinOpen -> 1
+9541012   foreground (after the open): hwnd 00040066 pid 356 tid 360 (THIS process) class "glide2probe" title "glide2probe"; ours 00040066, thread main
+9541012 step: 5 clears + swaps
+9542013 step: pace gate: the floor since the last switch, before the close
+9544013 step: grSstWinClose - render device Exit
+9544013 grSstWinClose returned
+9544013 step: UE1 re-Init: grGlideGetVersion, grSstQueryBoards, grErrorSetCallback, grSstQueryHardware, grSstSelect(0)
+9544013   grGlideGetVersion: 2.60.00.0415 g2on3 0.1 (glide3 3.10.00.0999 g3rec)
+9544013   grSstQueryBoards -> 1, boards 0
+9544013   grSstQueryHardware -> 1, num_sst 1, type 0, fbRam 32
+9544013   foreground (before the open): hwnd 00040066 pid 356 tid 360 (THIS process) class "glide2probe" title "glide2probe"; ours 00040066, thread main
+9544013 step: pace gate: the floor since the last switch, before the open
+9547013 step: grSstWinOpen(res 8, ref 0, cformat 0, bufs 2, aux 1) - re-open in sequence
+9547014 grSstWinOpen -> 1
+9547014   foreground (after the open): hwnd 00040066 pid 356 tid 360 (THIS process) class "glide2probe" title "glide2probe"; ours 00040066, thread main
+9547014 step: 5 clears + swaps
+9547014 step: pace gate: the floor since the last switch, before the close
+9550015 step: grSstWinClose - end of run
+9550015 grSstWinClose returned
+9550015 step: grGlideShutdown
+9550015 grGlideShutdown returned
+9552017 msg WM_WINDOWPOSCHANGED wParam 00000000 lParam 0067eb44
+9552017 msg WM_NCACTIVATE wParam 00000000 lParam 00000000
+9552017 msg WM_ACTIVATE wParam 00000000 lParam 00000000
+9552017 msg WM_ACTIVATEAPP wParam 00000000 lParam 00000000
+9552017 msg WM_KILLFOCUS wParam 00000000 lParam 00000000
+9552018 RESULT {"mode":"reopen","opens_ok":2,"opens_failed":0,"killfocus":"","killfocus_seen":false,"activateapp_off":false,"reopen_in_killfocus":false,"hung":false,"pace_refused":false}

@@ -152,7 +152,7 @@ Notation: **=** means forwarded unchanged (same numbers in both APIs).
 | Pin and coverage (pin = vendored = fork; 79 static imports exported at the right `@N`; G3_FUNCS ⊂ h5 `GR_ENTRY`s; full-path loading; no SSE2 flags; no vintage/AmigaMerlin material) | `tests/python/test_glide2_g2on3.py` | **7/7 pass** |
 | ABI + translation under Wine: our `glide2x.dll` over **g3rec**, a recording `glide3x.dll` generated from the DLL's own G3_FUNCS. Covers MSVC `_grX@N` lookup, undecorated aliases, zero-copy pointers, layout calls, LOD conversion, fog, LFB, tables, 16-bit argument truncation, GrState round trip and stale-copy refusal, refusal → error callback | `tools/g2on3_wine/g2on3_wine.sh` (retro-wine:bookworm) | **38/38 pass**, log in `patches/glide2-g2on3/smoke-2026-12-17.txt` |
 | Build checks: 123 exports × 4 decorations (489 names = AmigaMerlin's list minus `_grGetProcAddressExtXP@4`); imports only KERNEL32 + msvcrt; no xmm/SSE2 instructions; `grDrawTriangle` compiles to one `jmp *` | manual, recorded here | done |
-| `glide2probe --ue1` scenarios (re-open in `WM_KILLFOCUS`) against our DLL over g3rec | `tools/glide2probe_wine.sh` with `--dll` pointing at ours | **TODO** |
+| `glide2probe --ue1` scenarios (re-open in `WM_KILLFOCUS`) against our DLL over g3rec | `patches/glide2-g2on3/ue1probe-2026-12-17/` | **5/5 pass** (two opens each, no hang, re-open inside `WM_KILLFOCUS` on the same thread and on another) |
 | On-box cells (`.124`, one clean boot each, `vcrctl fbshot --clut` for pictures) | `vcr-kmd/evidence/perf_1217/g2on3/` | **UT99 436 done 2026-12-17:** at 16 bpp on four chips, 2.5-3.1 % faster than AmigaMerlin's translator in every cell; same colour table, and the same scene in the pictures. The rest of the list below is still TODO |
 
 **On-box cells, in order.** Stage the DLL game-local first: `glide2x.dll`
@@ -186,7 +186,7 @@ rollback.
 
 ## 6. Still to do
 
-1. The `glide2probe` UE1 re-open scenarios over g3rec, in Wine.
+1. ~~The `glide2probe` UE1 re-open scenarios over g3rec, in Wine.~~ Done 2026-12-17, 5/5.
 2. On-box cells (§4): UT99 436 is done (`vcr-kmd/evidence/perf_1217/g2on3/`). Next: Unreal Gold (the re-open), Deus Ex, then the MiniGL and POD/Carmageddon cells; 1-chip and AA configurations for the gate.
 3. Measure `grAADraw*` under `GR_AA_ORDERED` on h5, and `ITRGB_DELTA0` (where
    anything uses it).
