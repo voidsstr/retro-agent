@@ -44,7 +44,9 @@ the same frame from a full OpenGL implementation would settle it.
 | face-mode work | - | 324,340 triangles, 100,793 split into 213,230 pieces, 282 face levels stored |
 
 The ~240-draw gap between `skip`'s count and face mode's (4,796 vs 4,554 here, 4,752 vs 4,512 in the
-icd094 captures) is examined separately; until then it is a gap, not a loss.
+icd094 captures) is not a loss: `skip` counts a cube draw before T&L, face mode at its render start,
+after the clip test, which a draw clipped away whole never reaches - settled from the source in
+`../icd094/README.md` (the matched-frame captures).
 
 ## How it was run, and what went wrong first
 

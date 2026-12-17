@@ -21,9 +21,10 @@ parity with r10 in the same boot (DOOM 3 640x480 bump mapping 11.6 = 11.6 fps, d
 12.4 = 12.4, 1024x768 9.5 against 9.4, bump pass skipped 13.5 against 13.3; Quake III 1024x768x32
 121.6 against 122.1). The palette speed-up is +0.1 fps at both resolutions with 5.6 % fewer palette
 downloads; `RETROGL_CUBEMAP=face` costs nothing at 640x480 and drew 4,512 of the capture's cube
-draws on the card with nothing dropped (the defaults count 4,752 dropped before T&L; the 240 are
-likely draws clipped away entirely - not checked). Its picture is proven only where the frames hold
-no cube-sampled surface (below).
+draws on the card with nothing dropped (the defaults count 4,752 dropped before T&L; the 240
+between are not a loss - face mode counts a draw at its render start, after the clip test, which a
+draw clipped away whole never reaches; settled from the source below). Its picture is proven only
+where the frames hold no cube-sampled surface (below).
 
 ## On `.124` (2026-12-16 19:02-21:27, run by the lead with `run_icd094.sh`)
 
@@ -106,10 +107,55 @@ The face capture's line, whole:
 
     cubeface totals: RETROGL_CUBEMAP=face - 4512 cube draw(s) drawn on the card face by face (2606 in submission order: a blend whose order matters), 320114 triangle(s), 99172 of them split along the face boundaries into 209754 piece(s), 164305 face texture switch(es), 0 split batch(es) drawn LEQUAL 16 steps nearer under GL_EQUAL, 0 time(s) the bins were drawn early, under the triangles' cull mode and depth bias, as a draw went on from triangles to points or lines; 282 face level(s) stored as hidden 2D textures, 0 left stale; dropped: 0 draw(s) whose faces were not all stored, 0 flat/two-side-lit/offset/unfilled/stippled, 0 needing software for another reason, 0 whose vertex layout did not carry the cube's unit where its TMU reads it, 0 of a paletted cube with the shared palette off (its faces do not carry its palette), 0 point/line(s), 0 triangle(s) without a face texture
 
-Every drop counter is 0 and no triangle lacked a face texture. 4,512 drawn against the `def`
-capture's 4,752 dropped: `skip` counts its drop before T&L, face mode counts a draw at its render
-start, so a cube draw whose vertices T&L clipped away entirely is counted only by `skip` - the likely
-240, not checked.
+Every drop counter is 0 and no triangle lacked a face texture.
+
+#### The 240 between `skip`'s 4,752 and face mode's 4,512: not a loss (settled from the source)
+
+The two lines count passes through the pipeline at different points (fork `867a435`, files under
+`src/mesa/drivers/glide/` and `src/mesa/tnl/`):
+
+- **`skip`, before T&L:** `fxcm_skipped++` (`fxtris.c:1495`) in `fxRunPipeline`'s drop branch
+  (`fxtris.c:1481-1496`), which returns before `_tnl_run_pipeline` (`fxtris.c:1548/1555`); a cube
+  draw lands there as `FXD3S_SKIP`, reason 3 (`fxdd.c:2211-2212`).
+- **face mode, at the render start:** `fxcf_draws++` (`fxcube.c:937`), the last step of
+  `fxcfRenderStart`, which `fxCheckTexSizes` - the driver's `Render.Start` - calls
+  (`fxvb.c:712-713`) when tnl's render stage begins (`t_vb_render.c:281`): after the transform and
+  the clip test.
+
+Between the two, a face-mode cube draw either meets a counter - each reads 0 above: the face reasons
+in the same drop branch, `fxcf_noraster` (`fxtris.c:1533-1536`), `fxcf_layout`
+(`fxcube.c:887-894`) - or stops where nothing is counted:
+
+1. the vertex stage's whole-draw reject: every vertex outside the same frustum plane
+   (`t_vb_vertex.c:318-319`) or user clip plane (`332-333`) returns `GL_FALSE`, after which
+   `_tnl_run_pipeline` runs no later stage (`t_pipeline.c:155-159`) - no render start, and no part
+   of the draw could be on screen;
+2. an empty vertex buffer (`t_pipeline.c:130`);
+3. `fxcfRenderStart`'s two returns before its count (`fxcube.c:872-873`, `899-900`; the source
+   calls a render start that finds no cube impossible after `fxcfReady`, `fxcube.c:745`). Both
+   leave `fxcf.cube` NULL (`fxcube.c:871`), so any triangle of that draw reaching the binner is
+   counted lost (`fxcube.c:744-745`) and any point or line counted (`fxcube.c:819`, `826`) -
+   `0 triangle(s) without a face texture`, `0 point/line(s)` above.
+
+So the 240 drew nothing because there was nothing to draw: clipped away whole before rasterization
+(1), or in principle (2)/(3), which put no pixel on screen either. They are not back-face-culled
+draws: culling is per triangle, after the render start, so a culled draw counts as drawn. **Not a
+bug: no cube draw that could reach the screen is lost uncounted, and there is nothing to fix in the
+fork.** Comparing the two lines directly would take a face-mode count at the pipeline entry as well
+(instrumentation, not a fix).
+
+What the logs add, and what they cannot: the face process has no entry count, so taking 4,752 as
+what it submitted rests on that count's stability. All 14 `skip` capture processes in the committed
+logs (0.1.93 r5 to 0.1.94, every DOT3 mode, palette policy, compaction and reuse setting tried;
+three screenshots each: `../../perf_1215/doom3_093/shots/*_retrogl.log` and `shots/` here) counted
+exactly 4,752, and the two timed runs there without screenshots 4,750
+(`../../perf_1215/doom3_093/retrogl_after_r2.log`, and the r8 timed cell whose process opens the
+`r10_*_retrogl.log` files): across these logs the count changed only with the number of screenshots.
+The whole-demo sweep (`../facesky/`, 21 screenshots a run) is a second pair with the same gap: 4,796
+dropped, 4,554 drawn - 242. No counter says which exit above each of those draws took. DOOM 3's bump
+draws differ the same way between the same two points - 917,737 counted at the entry under
+`RETROGL_DOT3=skip`, 902,746-903,430 at the render start (`fxsetup.c:788`) in the other arms -
+consistent with whole draws being clipped away routinely in this demo, not proof of it.
 
 ## What is proven, and what is not
 
