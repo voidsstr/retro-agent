@@ -7,7 +7,7 @@
    "figure": "ra-devloop",
    "claim": "the clean-room stack builds with mingw gcc 13 on Linux",
    "file": "voodoo-cleanroom/README.md",
-   "line": 1969,
+   "line": 1971,
    "quote": "mingw gcc 13 on Linux"
   },
   {
@@ -231,7 +231,7 @@
    "figure": "ra-devloop",
    "claim": "the bench puts our ICD beside the game as retrogl.dll, md5 compared",
    "file": "scripts/benchmarks/v56k_bench.py",
-   "line": 2756,
+   "line": 2760,
    "quote": "Mixin: put our ICD beside the exe as retrogl.dll and make sure the bytes on the box are the bytes we mean (md5 compared, never trusted)."
   },
   {
@@ -239,7 +239,7 @@
    "figure": "ra-devloop",
    "claim": "the build staged is the one in this checkout",
    "file": "scripts/benchmarks/v56k_bench.py",
-   "line": 2682,
+   "line": 2686,
    "quote": "build it in THIS checkout"
   },
   {
@@ -247,7 +247,7 @@
    "figure": "ra-devloop",
    "claim": "staging an older build than the box runs is refused",
    "file": "scripts/benchmarks/v56k_bench.py",
-   "line": 2700,
+   "line": 2704,
    "quote": "an older build than the newest one the box already runs is refused unless"
   },
   {
@@ -367,7 +367,7 @@
    "figure": "ra-devloop",
    "claim": "each bench cell writes its rows to results.csv in its outdir",
    "file": "scripts/benchmarks/v56k_bench.py",
-   "line": 3931,
+   "line": 3935,
    "quote": "csv_path = args.outdir / \"results.csv\""
   },
   {
@@ -407,7 +407,7 @@
    "figure": "ra-devloop",
    "claim": "the Clock tab sets the graphics clock",
    "file": "scripts/3dfx/3dfxctl/DEPLOY.md",
-   "line": 70,
+   "line": 71,
    "quote": "Graphics clock (the Clock tab)"
   },
   {
@@ -567,7 +567,7 @@
    "figure": "ra-devloop",
    "claim": "a verified fix gets a test",
    "file": "tests/README.md",
-   "line": 618,
+   "line": 621,
    "quote": "## Adding a test when a fix is verified"
   },
   {
@@ -575,7 +575,7 @@
    "figure": "ra-devloop",
    "claim": "the test asserts the fixed value and the old buggy one",
    "file": "tests/README.md",
-   "line": 623,
+   "line": 626,
    "quote": "Assert both the fixed value AND the old buggy value (documents the failure mode)."
   },
   {
@@ -583,7 +583,7 @@
    "figure": "ra-devloop",
    "claim": "tests/run_all.sh must stay green",
    "file": "tests/README.md",
-   "line": 625,
+   "line": 628,
    "quote": "`bash tests/run_all.sh` must stay green."
   }
  ]

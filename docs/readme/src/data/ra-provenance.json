@@ -1,6 +1,6 @@
 {
   "figure": "ra-provenance",
-  "about": "Every label the ra-provenance figure (where the clean-room driver code came from) draws, with the tracked file, line and verbatim quote that state it; 'also' lists further sources of the same label. diagrams/ra_provenance.py refuses to build when a quote is no longer at its line (build.verify_quote) or a cited file is not tracked in git. State of 2026-12-16.",
+  "about": "Every label the ra-provenance figure (where the clean-room driver code came from) draws, with the tracked file, line and verbatim quote that state it; 'also' lists further sources of the same label. diagrams/ra_provenance.py refuses to build when a quote is no longer at its line (build.verify_quote) or a cited file is not tracked in git. State of 2026-12-17.",
   "rows": [
     {
       "id": "mesa-title",
@@ -80,21 +80,21 @@
     },
     {
       "id": "gl-version",
-      "text": "OpenGL ICD 0.1.94",
-      "claim": "The current ICD build is 0.1.94 (fork master 867a435).",
-      "md": "OpenGL ICD **0.1.94** (fork master `867a435`)",
+      "text": "OpenGL ICD 0.1.95",
+      "claim": "The current ICD build is 0.1.95 (fork master d966fc8).",
+      "md": "OpenGL ICD **0.1.95** (fork master `d966fc8`)",
       "file": "voodoo-cleanroom/README.md",
       "line": 63,
-      "quote": "| **OpenGL ICD** (MesaFX 6.2.2 fork) | **0.1.94** (fork master `867a435`"
+      "quote": "| **OpenGL ICD** (MesaFX 6.2.2 fork) | **0.1.95** (fork master `d966fc8`"
     },
     {
       "id": "gl-files",
       "text": ".124's system ICD retroicd.dll",
-      "claim": "It runs the V5 6000 on .124 as the system ICD retroicd.dll (0.1.94 since 2026-12-16 22:40).",
+      "claim": "It runs the V5 6000 on .124 as the system ICD retroicd.dll (0.1.94 since 2026-12-16 22:40; 0.1.95 replaces it once the box's queue of runs ends).",
       "md": "`.124`'s system ICD `retroicd.dll`",
       "file": "voodoo-cleanroom/README.md",
       "line": 63,
-      "quote": "**Runs the V5 6000 on `.124`** as the system ICD (`retroicd.dll`, 0.1.94 since 2026-12-16 22:40)"
+      "quote": "**Runs the V5 6000 on `.124`** as the system ICD (`retroicd.dll`, 0.1.94 since 2026-12-16 22:40; 0.1.95 replaces it once the box's queue of runs ends"
     },
     {
       "id": "gl-doom3",
@@ -268,7 +268,7 @@
       "claim": "Fork 839143c: h5 TLS accessor (H1), grGetString guard, map/slave/SLI-AA guards, XP escape, FX_GLIDE_BPP (H1-H7).",
       "md": "h5 init fixes H1–H7 (TLS accessor, `grGetString` and map/slave/SLI-AA guards, XP escape)",
       "file": "voodoo-cleanroom/README.md",
-      "line": 1692,
+      "line": 1694,
       "quote": "h5: TLS accessor (H1), `grGetString` guard, map/slave/SLI-AA guards, XP escape, `FX_GLIDE_BPP` (H1–H7)"
     },
     {
@@ -277,12 +277,12 @@
       "claim": "Fork 694e2e3 bounds the FIFO makeRoom stall and grSstIdle busy-wait (G3); SLIAA-GUARD refuses SLI/AA requests no kernel can program.",
       "md": "bounded FIFO waits (G3), the SLI/AA guard",
       "file": "voodoo-cleanroom/README.md",
-      "line": 1693,
+      "line": 1695,
       "quote": "h5 G3: the FIFO `makeRoom` stall and `grSstIdle` busy-wait bounded",
       "also": [
         {
           "file": "voodoo-cleanroom/README.md",
-          "line": 1699,
+          "line": 1701,
           "quote": "SLIAA-GUARD: refuse SLI/AA requests no kernel can program"
         }
       ]

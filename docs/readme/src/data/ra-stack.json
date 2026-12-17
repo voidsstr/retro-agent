@@ -25,17 +25,17 @@
     },
     {
       "id": "icd_version",
-      "claim": "The ICD build is 0.1.94 (2026-12-16).",
+      "claim": "The ICD build on the box is 0.1.94 (built 679f8c11, 2026-12-16); 0.1.95, released 2026-12-17, replaces it once the box's queue of runs ends.",
       "file": "voodoo-cleanroom/README.md",
       "line": 63,
-      "quote": "**0.1.94** (fork master `867a435`, built `679f8c11`, 2026-12-16"
+      "quote": "**0.1.94** (built `679f8c11`, 2026-12-16"
     },
     {
       "id": "icd_deploy",
       "claim": "It runs the V5 6000 on .124 as the system ICD (retroicd.dll), 0.1.94 since 2026-12-16 22:40.",
       "file": "voodoo-cleanroom/README.md",
       "line": 63,
-      "quote": "**Runs the V5 6000 on `.124`** as the system ICD (`retroicd.dll`, 0.1.94 since 2026-12-16 22:40)"
+      "quote": "**Runs the V5 6000 on `.124`** as the system ICD (`retroicd.dll`, 0.1.94 since 2026-12-16 22:40; 0.1.95 replaces it once the box's queue of runs ends"
     },
     {
       "id": "icd_gamelocal",
