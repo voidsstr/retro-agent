@@ -51,3 +51,28 @@ gate for UT99 at 16 bpp on four chips (plan section 5). The other configurations
     38.3/40.2/65.0 and 32.3/36.1/58.9 for ours. AmigaMerlin's first capture caught a brighter
     moment of the flyby.
 - **Not yet done:** a pixel comparison of a still scene, such as a paused demo frame.
+
+## Unreal Gold GlideDrv on g2on3 (`run_ug_g2on3.sh`, 12:55-13:12)
+
+**Setup:** cfg 5, 1024x768x16. Our DLL was staged game-local in `C:\Games\UnrealGold\System`, and the
+game ran through the bench's `V56KBENCH.BAT`. `Play Unreal Gold.bat` would not do: it moves a
+game-local `glide2x.dll` aside when `FR_GLIDE=1`.
+
+**Result:**
+- **It renders.** `ug_g2on3_fbshot.png` (`vcrctl fbshot --clut`, `ramp` colour table, four chips)
+  shows DmDeck16 with correct textures, lighting and HUD.
+- **The game's log** (`ug_g2on3_Unreal.log`) reads `Found Glide: 2.60.00.0415 g2on3 0.1` and
+  `grSstOpen Res=6 Ref=12 Buffers=3`. It shuts down cleanly on WM_CLOSE (`Glide shut down`,
+  `appExit`). The desktop came back at 1024x768x32 @ 100 Hz.
+- **No fps.** UE1's `-benchmark` never exits here, as with UT 436, so both cells timed out at
+  420 s.
+
+**Not yet covered:** the sequence that hung AmigaMerlin's translator. `Play Unreal Gold.bat` opens at
+320x200, shuts down, and opens again (retro-3dfx FINDINGS 2026-09-28); this run opened once, at the
+ini's resolution. That sequence passed in Wine (`../../../../patches/glide2-g2on3/ue1probe-2026-12-17/`).
+On the card it needs the launcher to reach our DLL, which means g2on3 in system32, step 4 of
+[`../../../../docs/amigamerlin-removal.md`](../../../../docs/amigamerlin-removal.md).
+
+**Side note:** Glide 2's `GrHwConfiguration` gives `fbRam`/`tmuRam` in MB, and g2on3 reports 58 and
+2, as the real Glide 2.56 reports 4 for a Voodoo 2. AmigaMerlin's translator reports bytes
+(60817408 / 2097152).

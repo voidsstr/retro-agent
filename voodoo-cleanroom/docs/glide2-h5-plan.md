@@ -187,7 +187,7 @@ rollback.
 ## 6. Still to do
 
 1. ~~The `glide2probe` UE1 re-open scenarios over g3rec, in Wine.~~ Done 2026-12-17, 5/5.
-2. On-box cells (§4): UT99 436 is done (`vcr-kmd/evidence/perf_1217/g2on3/`). Next: Unreal Gold (the re-open), Deus Ex, then the MiniGL and POD/Carmageddon cells; 1-chip and AA configurations for the gate.
+2. On-box cells (§4): UT99 436 is done (`vcr-kmd/evidence/perf_1217/g2on3/`). Unreal Gold renders through it at 1024x768x16 on four chips, one open through the bench (same folder). Next: the launcher's 320x200 open, shutdown and re-open on the card (needs g2on3 in system32), Deus Ex, then the MiniGL and POD/Carmageddon cells; 1-chip and AA configurations for the gate.
 3. Measure `grAADraw*` under `GR_AA_ORDERED` on h5, and `ITRGB_DELTA0` (where
    anything uses it).
 4. If a title needs them: port the `guTex*` manager, gu3df, and the clip
