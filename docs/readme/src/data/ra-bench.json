@@ -717,17 +717,17 @@
    "claim": "AmigaMerlin's own stack was measured on .124 by 2026-09-24: the Quake rows on that day (README 13.3), and its whole matrix, UT included, was done that night.",
    "value": "2026-09-24",
    "file": "voodoo-cleanroom/README.md",
-   "line": 1214,
+   "line": 1215,
    "quote": "### 13.3 Voodoo 5 6000 (`.124`, Athlon XP 2400+, 2026-09-24)",
    "context": [
     {
      "file": "docs/v56k-benchmark-plan.md",
-     "line": 1865,
+     "line": 1929,
      "quote": "### Resume point (2026-09-24 night) — AmigaMerlin matrix done"
     },
     {
      "file": "docs/v56k-benchmark-plan.md",
-     "line": 1875,
+     "line": 1939,
      "quote": "| UT99 GlideDrv (16-bit only) | 56.0 · 62.7 · 65.0 · 65.8 · 67.1 |"
     }
    ]
@@ -742,7 +742,7 @@
    "claim": "The reference driver is AmigaMerlin 3.1-R11.",
    "value": "3.1-R11",
    "file": "voodoo-cleanroom/README.md",
-   "line": 1217,
+   "line": 1218,
    "quote": "`retrogl.dll` over **AmigaMerlin 3.1-R11's** `glide3x` and display driver"
   },
   {
@@ -776,7 +776,7 @@
     ]
    },
    "file": "voodoo-cleanroom/README.md",
-   "line": 1229,
+   "line": 1230,
    "quote": "| Quake III, 4 chips — AmigaMerlin ICD | 79.0 / 51.3 | 116.3 / 75.1 | 120.4 / 101.1 | 119.9 / 110.3 | 122.3 / 115.0 |",
    "texts": {
     "c1": "1600x1200",
@@ -788,22 +788,22 @@
    "context": [
     {
      "file": "voodoo-cleanroom/README.md",
-     "line": 1214,
+     "line": 1215,
      "quote": "### 13.3 Voodoo 5 6000 (`.124`, Athlon XP 2400+, 2026-09-24)"
     },
     {
      "file": "voodoo-cleanroom/README.md",
-     "line": 1218,
+     "line": 1219,
      "quote": "against AmigaMerlin's own Mesa 6.3 ICD on the same box,"
     },
     {
      "file": "voodoo-cleanroom/README.md",
-     "line": 1220,
+     "line": 1221,
      "quote": "renderer string read back on every row). fps, 16-bit / 32-bit:"
     },
     {
      "file": "voodoo-cleanroom/README.md",
-     "line": 1222,
+     "line": 1223,
      "quote": "| | 1600×1200 | 1280×960 | 1024×768 | 800×600 | 640×480 |"
     }
    ]
@@ -839,7 +839,7 @@
     ]
    },
    "file": "voodoo-cleanroom/README.md",
-   "line": 1225,
+   "line": 1226,
    "quote": "| Quake II, 4 chips — AmigaMerlin ICD | 60.1 / 60.1 | 83.8 / 84.7 | 113.6 / 113.4 | 148.6 / 152.1 | 168.4 / 175.2 |",
    "texts": {
     "c1": "1600x1200",
@@ -851,22 +851,22 @@
    "context": [
     {
      "file": "voodoo-cleanroom/README.md",
-     "line": 1214,
+     "line": 1215,
      "quote": "### 13.3 Voodoo 5 6000 (`.124`, Athlon XP 2400+, 2026-09-24)"
     },
     {
      "file": "voodoo-cleanroom/README.md",
-     "line": 1218,
+     "line": 1219,
      "quote": "against AmigaMerlin's own Mesa 6.3 ICD on the same box,"
     },
     {
      "file": "voodoo-cleanroom/README.md",
-     "line": 1220,
+     "line": 1221,
      "quote": "renderer string read back on every row). fps, 16-bit / 32-bit:"
     },
     {
      "file": "voodoo-cleanroom/README.md",
-     "line": 1222,
+     "line": 1223,
      "quote": "| | 1600×1200 | 1280×960 | 1024×768 | 800×600 | 640×480 |"
     }
    ]
@@ -965,12 +965,12 @@
    "claim": "Quake II renders 32-bit colour whatever it is asked for: its \"16-bit\" rows are a 32-bit render on a 16 bpp display mode.",
    "value": "16-bpp display mode",
    "file": "voodoo-cleanroom/README.md",
-   "line": 1241,
+   "line": 1242,
    "quote": "Quake II \"16-bit\" column is a 32-bit render on a 16-bpp display mode, not a",
    "context": [
     {
      "file": "voodoo-cleanroom/README.md",
-     "line": 1238,
+     "line": 1239,
      "quote": "render Quake II 32-bit whatever `gl_bitdepth` says**"
     }
    ]
@@ -994,17 +994,17 @@
    "claim": "The hybrid rows: our ICD + our h5 Glide on AmigaMerlin's display driver (2026-09-25); the same numbers as the kernel A/B.",
    "value": "AmigaMerlin's display driver",
    "file": "voodoo-cleanroom/README.md",
-   "line": 1256,
+   "line": 1257,
    "quote": "AmigaMerlin's display driver, Voodoo 5 6000 on `.124`, fps 16-bit / 32-bit,",
    "context": [
     {
      "file": "voodoo-cleanroom/README.md",
-     "line": 1255,
+     "line": 1256,
      "quote": "same code for these paths).** Our ICD + our h5 Glide (C triangle setup) +"
     },
     {
      "file": "voodoo-cleanroom/README.md",
-     "line": 1263,
+     "line": 1264,
      "quote": "| **Quake II single-pass** | 5 (4 chips) | 98.6 / 98.8 | 140.1 / 140.4 | 176.8 / 176.2 | 193.4 / 193.4 | 201.5 / 202.0 |"
     }
    ]

@@ -511,7 +511,7 @@
    "figure": "ra-tests-hardware",
    "claim": "between steps the agent must answer a PING",
    "file": "scripts/benchmarks/v56k_aa_round.py",
-   "line": 23,
+   "line": 29,
    "quote": "Between steps the agent must answer a PING."
   },
   {
@@ -519,7 +519,7 @@
    "figure": "ra-tests-hardware",
    "claim": "a frozen .124 needs its power cut",
    "file": "scripts/benchmarks/v56k_aa_round.py",
-   "line": 26,
+   "line": 32,
    "quote": "(a frozen .124 needs its power cut)"
   },
   {
@@ -779,7 +779,7 @@
    "figure": "ra-tests-hardware",
    "claim": "the kernel's ring is saved",
    "file": "scripts/benchmarks/v56k_aa_round.py",
-   "line": 21,
+   "line": 27,
    "quote": "keys, each read back, and the kernel's ring saved."
   },
   {

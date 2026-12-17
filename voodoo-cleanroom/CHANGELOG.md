@@ -12,7 +12,7 @@ injected into `GL_RENDERER` so logs and benchmarks self-document. The stamp is
 specpicks DB (`retro_benchmark_runs`) carries a `driver_stack` JSON naming the
 exact composition of all three layers, and `driver_version` = the ICD version.
 
-## 0.1.94 — the release: the 0.1.93 audit's fixes in every DOOM 3 run, `RETROGL_DOT3PAL` (default `fast`), `RETROGL_CUBEMAP=face` and `RETROGL_TNL_REUSE` opt-in - four tracks integrated (2026-12-16, NOT yet on hardware)
+## 0.1.94 — the release: the 0.1.93 audit's fixes in every DOOM 3 run, `RETROGL_DOT3PAL` (default `fast`), `RETROGL_CUBEMAP=face` and `RETROGL_TNL_REUSE` opt-in - four tracks integrated (2026-12-16; on `.124` the same day: at parity with r10)
 
 Fork branch `retro3dfx-094` on fork master `26d6ee5` (0.1.93 r10): `retro3dfx-093-fixes2` (`46f8330`),
 `retro3dfx-094-reuse` (`6caafb4`), `retro3dfx-094-palette` (`c1395e9`) and `retro3dfx-094-cube` (`21ecaae`)
@@ -22,6 +22,48 @@ lines printf-checked; the release candidate `be8b587e`), then the final review's
 `vcr-kmd/evidence/perf_1216/icd094/`). The four entries below are the tracks' own, unchanged; this one
 says what the release is, what the merge itself changed, what the final review fixed, and what is known
 about it. Design note and the `.124` plan: `docs/research/doom3-v5/impl-icd094.md`.
+
+**The release is fork master `867a435`** (a fast-forward of `26d6ee5`) **and the DLL `679f8c11`**,
+landed on retro-agent master with the 3dfx Control Panel 2.4.2 (`3dfxctl.exe` `aa48849f`), which lists
+this build's 47 capability markers. It ran on `.124` on the day (below); the run ended with r10 put back
+as `.124`'s system ICD, so `.124` is switched to 0.1.94 after the landing.
+
+**Measured on `.124`** (2026-12-16, one boot; V5 6000, cfg 5 = 4 chips, no AA, 32-bit, our vcr-kmd and
+h5 Glide `0fa2da0a`, the ICD as the system ICD; stock DOOM 3 1.3 `timedemo demo1 usecache`, Low spec;
+`vcr-kmd/evidence/perf_1216/icd094/README.md`). Round A on 0.1.94, round B on r10 in the same boot,
+fps:
+
+| cell | 0.1.94 `679f8c11` | r10 `def82204` |
+|---|---|---|
+| DOOM 3 640x480, bump mapping ON (`image_useNormalCompression 1`), `RETROGL_DOT3PAL=fast` (default), A-B-A-B | 11.6 / 11.6 | 11.6 |
+| same, `RETROGL_DOT3PAL=0` (0.1.93's palette policy), A-B-A-B | 11.5 / 11.5 | - |
+| same, `RETROGL_DOT3PAL=nodl` (a measurement: the picture is wrong) | 11.8 | - |
+| DOOM 3 640x480, bump pass skipped (`RETROGL_DOT3=skip`) | 13.5 | 13.3 |
+| DOOM 3 640x480, DOOM 3's default normal maps | 12.4 | 12.4 |
+| DOOM 3 1024x768, bump ON, `fast` / `0` | 9.5 / 9.4 | 9.4 |
+| Quake III `four` 1024x768x32 | 121.6 (warm 121.1) | 122.1 (warm 122.1) |
+
+Round C, 0.1.94 again: `RETROGL_CUBEMAP=face` A-B-A-B against the defaults at 640x480 11.6 / 11.6 /
+11.6 / 11.6, at 1024x768 9.4 (face) against 9.5. So: **at parity with r10** (every DOOM 3 arm within
+0.2 fps, Quake III 0.4 % under, inside the 121.3-122.1 this cell has read on the 0.1.93 builds); the
+palette speed-up is +0.1 fps at both resolutions with 5.6 % fewer palette downloads (747,427 against
+791,379 over the demo) and `nodl` (188 downloads) gains only 0.2 fps more - the palette is no longer
+where the frame goes; face mode costs nothing at 640x480. Every cell completed and every DOOM 3 context
+in the captures' logs was destroyed cleanly. The six matched-frame captures' counters: `caps:` one
+line of 47 markers; `0 dropped (a unit-0 env, colour mask or lighting ...)` - DOOM 3's bump pass
+passes the vertex-mode gate; `0 point/line run(s)` in ~254,000 two-sided stencil draws (the review's
+fix); `0 left to the per-triangle path` of ~339,000 constant offsets; `fast` sends = builds - built
+but not sent; `RETROGL_TNL_REUSE=doom3` reused 1,846,524 of 3,557,153 keyed draws (not re-timed:
+`perf_1216/tnlreuse/` measured no gain); face mode:
+
+    cubeface totals: RETROGL_CUBEMAP=face - 4512 cube draw(s) drawn on the card face by face (2606 in submission order: a blend whose order matters), 320114 triangle(s), 99172 of them split along the face boundaries into 209754 piece(s), 164305 face texture switch(es), 0 split batch(es) drawn LEQUAL 16 steps nearer under GL_EQUAL, 0 time(s) the bins were drawn early, under the triangles' cull mode and depth bias, as a draw went on from triangles to points or lines; 282 face level(s) stored as hidden 2D textures, 0 left stale; dropped: 0 draw(s) whose faces were not all stored, 0 flat/two-side-lit/offset/unfilled/stippled, 0 needing software for another reason, 0 whose vertex layout did not carry the cube's unit where its TMU reads it, 0 of a paletted cube with the shared palette off (its faces do not carry its palette), 0 point/line(s), 0 triangle(s) without a face texture
+
+**Face mode's picture is not yet proven.** The captured frames (300 / 900 / 1500 of demo1) show no
+sky; `face` is pixel-identical to `reuse` at frame 300 and within 4 levels of the defaults at 900, and
+at 1500 differs from the defaults by more than 8 levels only inside one window at the right edge, where
+it adds a light sheen they do not draw - most likely a glass reflection, the first on screen, not yet
+judged by eye. A
+capture of the sky and of large glass is still to do; `RETROGL_CUBEMAP` stays `skip` by default.
 
 **Switches** (every one read once in `fxDoom3ReadSwitches`, logged at context creation, counted at
 destruction, declared in `fxcaps.h`; 47 capability markers):
@@ -115,12 +157,16 @@ and the probes now do too.
   bytes) before this ICD reaches a box where the panel is used. `test_icd_caps_fit_panel.py` and the
   cube track's fit check fail on master until panel 2.4.x lands there (they pass with its
   `ctl_logic.h`, checked); panel 2.4.x's own `tests/native/fxcaps_pin.h` must then be re-pinned to this
-  `fxcaps.h`.
+  `fxcaps.h`. **At the landing:** panel 2.4.2 landed with this release, both fit checks pass, the pin
+  is re-pinned to `867a435`'s `fxcaps.h` and `fork_source_support.PENDING_MARKERS` lost the three
+  0.1.94 ICD markers. The share still carries panel 2.3.0 - and the agent's `fxpanel_ensure` copies the
+  share's panel onto every 3dfx box - until 2.4.2 is published (its on-box checks first,
+  `scripts/3dfx/3dfxctl/DEPLOY.md`).
 - `RETROGL_CUBEMAP=face` under a 16-bit context Glide promoted to 32 bpp (`FX_GLIDE_BPP=32`: the
   auditfix group found Glide's depth bias is then x256): the face binner's GL_EQUAL relax of
   `FXCF_SPLIT_BIAS` (16) steps becomes 4,096 - not changed (opt-in mode, unusual setup; not on `.124`'s
   32-bit modes).
-- Nothing of it has run on silicon.
+- Nothing of it had run on silicon - it has since: `.124`, 2026-12-16, above.
 
 ## 0.1.94 auditfix (experimental, NOT yet on hardware) — the 0.1.93 audit's "auditfix" group fixed: two-sided stencil and the depth bias per raster primitive, the bias never where Glide scales it, SUBTRACT/ADD_SIGNED with a ONE_MINUS Arg1, the vertex-mode DOT3 gate, the two-sided stencil pop, two log lines (2026-12-16)
 

@@ -201,6 +201,54 @@ The durable host-2 set is `v56k_sweep_192.168.1.124/`.
 | 128 MB vs 256 MB VBIOS switch | untouched under AmigaMerlin | — | physical switch; user action |
 | Other drivers: official 3dfx 1.04.00 (Win2K), SFFT, in-house stacks | not run | — | each is a full re-run of the matrix |
 
+### Resume point (2026-12-16 21:30) - ICD 0.1.94 run on `.124`: at parity with r10; it lands on master with panel 2.4.2
+
+- **ICD 0.1.94 is the release** (fork master `867a435`, a fast-forward of r10's `26d6ee5`; DLL
+  `679f8c11`; `voodoo-cleanroom/CHANGELOG.md` 0.1.94, design note
+  `voodoo-cleanroom/docs/research/doom3-v5/impl-icd094.md`, evidence
+  `voodoo-cleanroom/vcr-kmd/evidence/perf_1216/icd094/README.md`): the 0.1.93 audit's leftovers, a cheaper
+  DOT3 palette by default (`RETROGL_DOT3PAL=fast`), opt-in `RETROGL_CUBEMAP=face` (skies and reflections
+  on the card) and `RETROGL_TNL_REUSE` (no gain), and the final review's three fixes. It lands on master
+  together with the 3dfx Control Panel 2.4.2 (`3dfxctl.exe` `aa48849f`; NOT published to the share).
+- **`.124`, one boot (19:02-21:27; cfg 5, 32-bit, all ours, the ICD as the system ICD)** - round A on
+  0.1.94, round B on r10 in the same boot, fps: DOOM 3 640x480 bump ON `RETROGL_DOT3PAL` `fast` / `0`
+  A-B-A-B 11.6 / 11.5 / 11.6 / 11.5 (r10 11.6); bump pass skipped 13.5 (r10 13.3); default normal maps
+  12.4 (12.4); `nodl` 11.8 (a measurement, wrong picture); 1024x768 `fast` / `0` 9.5 / 9.4 (r10 9.4);
+  Quake III 1024x768x32 121.6 (r10 122.1). Round C, 0.1.94 again: `face` / defaults A-B-A-B 11.6 x 4 at
+  640x480, 9.4 / 9.5 at 1024x768. **At parity with r10**; the palette speed-up is +0.1 fps with 5.6 %
+  fewer palette downloads; face mode costs nothing at 640x480. Every cell ok, every context destroyed
+  cleanly.
+- **Captures** (six arms x frames 300 / 900 / 1500, each with `C:\retrogl.log`): every counter impl-icd094
+  section 6 asks for reads as expected (`caps:` one line of 47 markers, 0 DOT3 states dropped by the
+  vertex-mode gate, 0 point/line runs, 0 offsets left to the per-triangle path); face mode drew 4,512
+  cube draws (320,114 triangles, 99,172 split into 209,754 pieces) with every drop 0, no early bin and
+  282 face levels stored. **Face mode's picture is NOT proven**: those frames hold no sky; at frame 1500
+  it adds a sheen over one window at the right edge that the defaults do not draw (most likely a glass
+  reflection) - not yet judged by eye.
+- **`.124` now**: system ICD r10 `def82204` (read back at the end of the run); the share's panel is
+  2.3.0. **Next there (the lead):** switch the system ICD to 0.1.94 (`679f8c11`, read back); before the
+  panel is opened on it, `push_3dfxctl.py 192.168.1.124 --deploy --hold` panel 2.4.2 (2.3.0 overflows on
+  0.1.94's 47 markers and then offers no gated choice) and run its checks with the user at the box
+  (`scripts/3dfx/3dfxctl/DEPLOY.md`, "Deploy to `.124` and verify"), then `--release`, and `--share`
+  only once verified.
+- **Pending:**
+  - **Glide 094 rounds** - running now from `.claude/worktrees/glide094` (fork `retro3dfx-094g`,
+    `impl-glide094.md`: off = old, the overlay, the asm-vs-C A/B). Nothing else on `.124` while they run.
+  - **Attended, someone at the box:** the overlay's first cell (impl-glide094.md round 2), the Quincunx
+    Q4 sharper / smoother rounds (5 and 6, `--attended`), and their pictures judged against r08's image
+    model (`r08-quincunx-aa.md`) - on the video capture, which sees the overlay scaler's filtering that a
+    screenshot cannot.
+  - **Panel 2.4.2's on-box checks** (above), then its publish.
+  - **Face mode's picture**: a capture that looks at the sky and at large glass (other frames than
+    300 / 900 / 1500), judged against impl-icd094 section 6's picture criteria. `RETROGL_CUBEMAP` stays
+    `skip` by default until then.
+  - **After `.124` runs 0.1.94:** the README figures (`ra-stack`, `ra-provenance`, `ra-doom3`) still
+    name 0.1.93 r10 - true until the switch; move them with their data (`docs/readme/src/data/*.json`,
+    `diagrams/*.py`, then `build.py`) and fold `voodoo-cleanroom/README.md` section 1's two OpenGL ICD
+    rows into one.
+  - Not run: the optional supervised `auditfix_probe.exe`, the AA LOD-bias log check (cfg 7, its own
+    boot).
+
 ### Resume point (2026-12-16 13:40) - PAUSED by the user: everything except the README rewrite
 
 The user paused all work except updating the READMEs. State to resume from:
