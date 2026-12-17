@@ -302,6 +302,46 @@ def test_the_binner_uses_the_tested_decisions():
         "a quad as the fx path draws it (fan v3, v0, v1, v2): the depth pass's own triangles"
 
 
+PRE_BIAS256 = "4e2927c"     # ICD 0.1.96: FXCF_SPLIT_BIAS 16
+
+
+def test_the_bias_check_fails_on_0_1_96s_header(tmp_path):
+    """[0.1.97] tests/native/test_icd_cubeface.c's header check pins
+    FXCF_SPLIT_BIAS at 256..1024 (16 and 64 left holes in DOOM 3's glass on
+    .124, evidence perf_1217/d3ref). Built over 0.1.96's fxcube.h (4e2927c,
+    bias 16) it must FAIL exactly that check - and nothing else, so 0.1.97
+    changes the bias and nothing the other checks see."""
+    d = _glide_dir()
+    cc = os.environ.get("CC") or shutil.which("gcc") or shutil.which("cc") or shutil.which("clang")
+    if not cc:
+        pytest.skip("no host C compiler - the failing-first run of the bias check did NOT run")
+    old = {}
+    for name in ("fxcube.h", "fxdoom3.h"):
+        r = subprocess.run(["git", "-C", str(d), "show", f"{PRE_BIAS256}:src/mesa/drivers/glide/{name}"],
+                           capture_output=True)
+        if r.returncode:
+            pytest.skip(f"the fork clone has no {PRE_BIAS256} - the failing-first run of the bias check did NOT run")
+        old[name] = r.stdout
+    assert b"#define FXCF_SPLIT_BIAS 16\n" in old["fxcube.h"], "4e2927c is the header BEFORE the change"
+    w = tmp_path / "a" / "b"
+    w.mkdir(parents=True)
+    (w / "fxcube_pin.h").write_bytes(old["fxcube.h"])
+    (w / "fxdoom3_pin.h").write_bytes(old["fxdoom3.h"])
+    for name in ("munit.h", "test_icd_cubeface.c"):
+        shutil.copy(NATIVE / name, w / name)
+    exe = w / "t"
+    r = subprocess.run([cc, "-std=c11", "-O0", "-Wall", "-I", str(w), str(w / "test_icd_cubeface.c"), "-lm",
+                        "-o", str(exe)], capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr[-3000:]
+    run = subprocess.run([str(exe)], capture_output=True, text=True, timeout=300)
+    out = run.stdout
+    assert "pinned copies" in out, "the run did not take the 4e2927c header:\n" + out[-2000:]
+    fails = [ln.strip() for ln in out.splitlines() if "[FAIL]" in ln]
+    assert fails == ["[FAIL] header_under_test"], \
+        "0.1.96's header must fail exactly the header check (its bias):\n" + out[-3000:]
+    assert "at least 256 depth steps" in out + run.stderr, (out + run.stderr)[-2000:]
+
+
 def test_the_separate_copies_check_fails_on_the_element_index_order(tmp_path):
     """[0.1.94 review] tests/native/test_icd_cubeface.c's
     a_shared_edge_through_separate_vertex_copies_is_cut_at_the_same_bits, built

@@ -90,7 +90,16 @@ TEST(header_under_test)
    CHECK(FXCM_OFF == 0 && FXCM_SKIP == 1 && FXCM_FACE == 2, "RETROGL_CUBEMAP values");
    CHECK_EQ_I(FXCF_NFACES, 6);
    CHECK(FXCF_MAXPOLY >= 7, "a triangle cut by 4 planes has up to 7 vertices");
-   CHECK(FXCF_SPLIT_BIAS > 0 && FXCF_SPLIT_BIAS <= 64, "a few depth steps toward the viewer");
+   /* [0.1.97] measured on .124 (evidence perf_1217/d3ref): 16 and 64 leave
+    * holes in DOOM 3's glass where the chip sets up a sliver's z plane, 256
+    * matches the reference; a bound keeps a reflection from reaching through
+    * nearer geometry (256 steps = 1.5e-5 of the 24-bit Z range) */
+#ifdef OLD_HEADER
+   CHECK(FXCF_SPLIT_BIAS > 0 && FXCF_SPLIT_BIAS <= 64, "a few depth steps toward the viewer (up to 0.1.96)");
+#else
+   CHECK(FXCF_SPLIT_BIAS >= 256 && FXCF_SPLIT_BIAS <= 1024,
+         "split pieces drawn at least 256 depth steps nearer (16 and 64 left holes on the chip), at most 1024");
+#endif
    CHECK_EQ_U(FXCF_GL_EQUAL, 0x0202u);
    CHECK_EQ_U(FXCF_GL_DST_ALPHA, 0x0304u);
    CHECK_EQ_U(FXCF_GL_FUNC_ADD, 0x8006u);

@@ -1,0 +1,6 @@
+viewpoint         capture  |skip-ref| |face-ref|   sky px  sky |skip-ref| sky |face-ref|
+hell1_a           x_009         5.68       2.85    45.5 %            9.45           4.06
+hell1_b           x_012         4.91       2.01    36.9 %           11.63           4.07
+commoutside_a     x_025        11.49       2.06    27.0 %           36.52           1.40
+mc_underground_a  x_035        13.95       3.31    29.4 %           37.53           1.35
+delta1_a          x_047        43.26       3.86    72.6 %           57.31           3.79

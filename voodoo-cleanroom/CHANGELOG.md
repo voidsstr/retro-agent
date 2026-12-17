@@ -12,6 +12,58 @@ injected into `GL_RENDERER` so logs and benchmarks self-document. The stamp is
 specpicks DB (`retro_benchmark_runs`) carries a `driver_stack` JSON naming the
 exact composition of all three layers, and `driver_version` = the ICD version.
 
+## 0.1.97 — `RETROGL_CUBEMAP=face`: split pieces drawn 256 depth steps nearer, not 16 - the chip sets up a thin sliver's z plane in its own fixed point (2026-12-17; on `.124` the same day)
+
+Fork `retro3dfx-096-cubedepth` `bf613f8` (the change) + `972c3b9` (build tag), fork master. Built
+**`bfe7079f`** (2,875,583 bytes, stamped 0.1.97, `vcr-kmd/evidence/perf_1217/icd097/`). Face mode only;
+the default (`skip`) never enters this code.
+
+0.1.96 passed the host replay exactly and still left holes on the chip. The replay rasterises each
+piece's z plane in float; the chip computes a thin sliver's gradients in its own fixed point, so
+across the sliver its depth can miss the whole triangle's by far more than 16 steps. Bracketed on
+`.124` against the llvmpipe reference (`vcr-kmd/evidence/perf_1217/d3ref/README.md` section 5):
+
+| `FXCF_SPLIT_BIAS` | frame 1700 glass: -X px (reference 2,506) | frame 1400 pane: +X px (reference 3,412) |
+|---|---|---|
+| 16 (0.1.96) | 1,014 | 2,954 (two black wedges) |
+| 64 | 2,303 | 3,398 |
+| 256 (a test build of 0.1.96) | 2,487 | 3,403 |
+| 256: the 0.1.97 release, `bfe7079f` | 2,592 | 3,403 |
+
+No frame of the demo shows a reflection through a nearer surface at 256. 256 steps of the 24-bit Z is
+1.5e-5 of its range. Tests: `tests/native/test_icd_cubeface.c` pins 256..1024, and
+`test_icd_cubeface_source.py::test_the_bias_check_fails_on_0_1_96s_header` (0.1.96's header fails
+exactly that check).
+
+## 0.1.96 — `RETROGL_CUBEMAP=face`: a split piece passes where an earlier pass of the same surface holds its depth - under GL_LEQUAL too, with a depth-only pass of the whole triangle where the draw writes depth (2026-12-17; on `.124` the same day)
+
+Fork `retro3dfx-096-cubedepth` `58dc8dc` (the fix) + `4e2927c` (build tag), fast-forwarded to fork
+master. Built **`f88de619`** (2,875,583 bytes, stamped 0.1.96, `vcr-kmd/evidence/perf_1217/icd096/`).
+Face mode only.
+
+**Found** with the llvmpipe reference (`vcr-kmd/evidence/perf_1217/d3ref/`). DOOM 3's glass draws
+`makealpha` (GL_LEQUAL, depth writes) and then its cube reflection GL_LEQUAL **with depth writes on**
+(post-process stages keep them). Face mode splits a triangle that spans faces; a piece gets its z
+from new vertices and, under the exact test against `makealpha`'s depth, fails wherever it comes out
+a few steps behind. 0.1.94/0.1.95 relaxed a piece only under GL_EQUAL without depth writes. The true
+binner replayed over draws 3894/3895 (`harness/cubereplay.c`) loses 275 -X px on 0.1.95 and none here.
+
+**The rules** (`fxcube.h` `fxcf_relax`/`fxcf_prime`): relaxed (LEQUAL `FXCF_SPLIT_BIAS` nearer, depth
+writes off) under GL_EQUAL with or without depth writes and under GL_LEQUAL without them. Under
+GL_LEQUAL **with** depth writes and no alpha test or stencil writes, each split triangle is first
+drawn whole, depth only (colour writes off; the draw's own test, writes and bias - the depth the
+unsplit triangle would have left), then its pieces relaxed. An alpha test (it decides which fragments
+write) or stencil writes (they would happen twice) keep the exact test; GL_LESS and the other
+functions are never relaxed. The chip's state goes through `fxcf_chip_state` (own / relaxed / priming)
+and back through the driver's own `fxSetupDepthTest`/`fxSetupColorMask`. New in the cubeface totals:
+`N split triangle(s) drawn whole first, depth only`.
+
+**On `.124`** (demo1, the four cube sets): 72,515 split triangles drawn whole first; frame 1700's glass
+-X 676 -> 1,014 px of the reference's 2,506, the same face 72.4 -> 78.0 %. The rest was the bias
+(0.1.97). Tests: `tests/native/test_icd_cubeface.c` (the rules against the old one, every depth state),
+the real-driver raster harness cases I-O (0.1.95 fails exactly the five GL_LEQUAL checks), the source
+tests.
+
 ## 0.1.95 — the release: the vertex-buffer guard (no draw reads past the end of a buffer object) and `RETROGL_VBO` (default `doom3`: DOOM 3 is not offered vertex buffers) - DOOM 3 died in 0.1.94 at two outdoor viewpoints (2026-12-17; on `.124` the same day: no crash, DOOM 3 12.1-12.2 fps against 11.7, Quake III unchanged)
 
 Fork branch `retro3dfx-095-vboguard` on fork master `867a435` (0.1.94): `eac2117` (the guard and the

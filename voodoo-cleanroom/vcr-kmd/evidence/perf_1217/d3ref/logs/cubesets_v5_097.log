@@ -1,0 +1,87 @@
+harness/cubesets/zzblack.pk4: OK
+harness/cubesets/zzfaceid.pk4: OK
+harness/cubesets/zzuvid.pk4: OK
+harness/cubesets/zzwhite.pk4: OK
+start 08:02:44
+=== faceid start 08:02:44
+cube set zzfaceid.pk4 in place as C:\Games\Doom3\base\zzcubeid.pk4
+cs97_faceid_640x480_0.png (640, 480)
+cs97_faceid_640x480_1.png (640, 480)
+cs97_faceid_640x480_2.png (640, 480)
+cs97_faceid_640x480_3.png (640, 480)
+cs97_faceid_640x480_4.png (640, 480)
+cs97_faceid_640x480_5.png (640, 480)
+cs97_faceid_640x480_6.png (640, 480)
+cs97_faceid_640x480_7.png (640, 480)
+cs97_faceid_640x480_8.png (640, 480)
+cs97_faceid_640x480_9.png (640, 480)
+cs97_faceid_640x480_10.png (640, 480)
+cs97_faceid_640x480_11.png (640, 480)
+cs97_faceid_640x480_12.png (640, 480)
+cs97_faceid_640x480_13.png (640, 480)
+cs97_faceid_640x480_14.png (640, 480)
+cs97_faceid_640x480_15.png (640, 480)
+cs97_faceid_640x480_16.png (640, 480)
+cs97_faceid_640x480_17.png (640, 480)
+cs97_faceid_640x480_18.png (640, 480)
+cs97_faceid_640x480_19.png (640, 480)
+cs97_faceid_640x480_20.png (640, 480)
+closed cleanly
+cube set removed (base listed: no zzcubeid.pk4)
+box ICD restored
+=== faceid end 08:07:27
+=== black start 08:07:27
+cube set zzblack.pk4 in place as C:\Games\Doom3\base\zzcubeid.pk4
+cs97_black_640x480_0.png (640, 480)
+cs97_black_640x480_1.png (640, 480)
+cs97_black_640x480_2.png (640, 480)
+cs97_black_640x480_3.png (640, 480)
+cs97_black_640x480_4.png (640, 480)
+cs97_black_640x480_5.png (640, 480)
+cs97_black_640x480_6.png (640, 480)
+cs97_black_640x480_7.png (640, 480)
+cs97_black_640x480_8.png (640, 480)
+cs97_black_640x480_9.png (640, 480)
+cs97_black_640x480_10.png (640, 480)
+cs97_black_640x480_11.png (640, 480)
+cs97_black_640x480_12.png (640, 480)
+cs97_black_640x480_13.png (640, 480)
+cs97_black_640x480_14.png (640, 480)
+cs97_black_640x480_15.png (640, 480)
+cs97_black_640x480_16.png (640, 480)
+cs97_black_640x480_17.png (640, 480)
+cs97_black_640x480_18.png (640, 480)
+cs97_black_640x480_19.png (640, 480)
+cs97_black_640x480_20.png (640, 480)
+closed cleanly
+cube set removed (base listed: no zzcubeid.pk4)
+box ICD restored
+=== black end 08:12:34
+=== white start 08:12:34
+cube set zzwhite.pk4 in place as C:\Games\Doom3\base\zzcubeid.pk4
+cs97_white_640x480_0.png (640, 480)
+cs97_white_640x480_1.png (640, 480)
+cs97_white_640x480_2.png (640, 480)
+cs97_white_640x480_3.png (640, 480)
+cs97_white_640x480_4.png (640, 480)
+cs97_white_640x480_5.png (640, 480)
+cs97_white_640x480_6.png (640, 480)
+cs97_white_640x480_7.png (640, 480)
+cs97_white_640x480_8.png (640, 480)
+cs97_white_640x480_9.png (640, 480)
+cs97_white_640x480_10.png (640, 480)
+cs97_white_640x480_11.png (640, 480)
+cs97_white_640x480_12.png (640, 480)
+cs97_white_640x480_13.png (640, 480)
+cs97_white_640x480_14.png (640, 480)
+cs97_white_640x480_15.png (640, 480)
+cs97_white_640x480_16.png (640, 480)
+cs97_white_640x480_17.png (640, 480)
+cs97_white_640x480_18.png (640, 480)
+cs97_white_640x480_19.png (640, 480)
+cs97_white_640x480_20.png (640, 480)
+closed cleanly
+cube set removed (base listed: no zzcubeid.pk4)
+box ICD restored
+=== white end 08:17:16
+done 08:17:16

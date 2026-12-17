@@ -23,7 +23,7 @@
       "text": "Brian Paul et al.",
       "claim": "Mesa is Brian Paul et al.",
       "file": "voodoo-cleanroom/FORKS.md",
-      "line": 39,
+      "line": 40,
       "quote": "- **MesaFX:** MIT / Mesa license (Brian Paul et al.)."
     },
     {
@@ -31,7 +31,7 @@
       "text": "MIT / Mesa licence",
       "claim": "MesaFX is under the MIT / Mesa licence.",
       "file": "voodoo-cleanroom/FORKS.md",
-      "line": 39,
+      "line": 40,
       "quote": "- **MesaFX:** MIT / Mesa license (Brian Paul et al.)."
     },
     {
@@ -80,12 +80,12 @@
     },
     {
       "id": "gl-version",
-      "text": "OpenGL ICD 0.1.95",
-      "claim": "The current ICD build is 0.1.95 (fork master d966fc8).",
-      "md": "OpenGL ICD **0.1.95** (fork master `d966fc8`)",
+      "text": "OpenGL ICD 0.1.97",
+      "claim": "The current ICD build is 0.1.97 (fork master 972c3b9).",
+      "md": "OpenGL ICD **0.1.97** (fork master `972c3b9`)",
       "file": "voodoo-cleanroom/README.md",
       "line": 63,
-      "quote": "| **OpenGL ICD** (MesaFX 6.2.2 fork) | **0.1.95** (fork master `d966fc8`"
+      "quote": "| **OpenGL ICD** (MesaFX 6.2.2 fork) | **0.1.97** (fork master `972c3b9`"
     },
     {
       "id": "gl-files",
@@ -188,7 +188,7 @@
       "text": "3dfx Glide GPL release",
       "claim": "Glide is 3dfx's open release under the 3dfx Glide Source Code GPL.",
       "file": "voodoo-cleanroom/FORKS.md",
-      "line": 37,
+      "line": 38,
       "quote": "- **Glide:** 3dfx Glide Source Code General Public License — 3dfx's genuine"
     },
     {
@@ -197,7 +197,7 @@
       "claim": "It is 3dfx's genuine 1999-2000 open release.",
       "md": "3dfx's own 1999–2000 open release",
       "file": "voodoo-cleanroom/FORKS.md",
-      "line": 37,
+      "line": 38,
       "quote": "3dfx's genuine 1999–2000 open release"
     },
     {
@@ -206,7 +206,7 @@
       "claim": "h3 from November 1999, cvg from December 1999, h5/Napalm from June 2000.",
       "md": "h3 November 1999, cvg December 1999, h5 (Napalm) June 2000",
       "file": "voodoo-cleanroom/FORKS.md",
-      "line": 38,
+      "line": 39,
       "quote": "(h3 from November 1999, cvg from December 1999, h5/Napalm from June 2000)."
     },
     {
@@ -215,7 +215,7 @@
       "claim": "The licence is the 3dfx Glide Source Code General Public License.",
       "md": "3dfx Glide Source Code GPL",
       "file": "voodoo-cleanroom/FORKS.md",
-      "line": 37,
+      "line": 38,
       "quote": "- **Glide:** 3dfx Glide Source Code General Public License"
     },
     {
@@ -268,7 +268,7 @@
       "claim": "Fork 839143c: h5 TLS accessor (H1), grGetString guard, map/slave/SLI-AA guards, XP escape, FX_GLIDE_BPP (H1-H7).",
       "md": "h5 init fixes H1–H7 (TLS accessor, `grGetString` and map/slave/SLI-AA guards, XP escape)",
       "file": "voodoo-cleanroom/README.md",
-      "line": 1694,
+      "line": 1708,
       "quote": "h5: TLS accessor (H1), `grGetString` guard, map/slave/SLI-AA guards, XP escape, `FX_GLIDE_BPP` (H1–H7)"
     },
     {
@@ -277,12 +277,12 @@
       "claim": "Fork 694e2e3 bounds the FIFO makeRoom stall and grSstIdle busy-wait (G3); SLIAA-GUARD refuses SLI/AA requests no kernel can program.",
       "md": "bounded FIFO waits (G3), the SLI/AA guard",
       "file": "voodoo-cleanroom/README.md",
-      "line": 1695,
+      "line": 1709,
       "quote": "h5 G3: the FIFO `makeRoom` stall and `grSstIdle` busy-wait bounded",
       "also": [
         {
           "file": "voodoo-cleanroom/README.md",
-          "line": 1701,
+          "line": 1715,
           "quote": "SLIAA-GUARD: refuse SLI/AA requests no kernel can program"
         }
       ]
@@ -490,7 +490,7 @@
       "text": "Open drivers as templates",
       "claim": "fxD3D used vmdisp9x, RISCyVoodoo and triatomic as host-driver templates.",
       "file": "voodoo-cleanroom/FORKS.md",
-      "line": 48,
+      "line": 49,
       "quote": "RISCyVoodoo and triatomic as host-driver templates."
     },
     {
@@ -499,12 +499,12 @@
       "claim": "vcr-disp was modelled on Device3Dfx, RISCyVoodoo and vmdisp9x; fxD3D used vmdisp9x and RISCyVoodoo as templates.",
       "md": "vcr-disp was modelled on Device3Dfx, RISCyVoodoo and vmdisp9x",
       "file": "voodoo-cleanroom/FORKS.md",
-      "line": 45,
+      "line": 46,
       "quote": "original code modelled on the open Device3Dfx (Linux kernel driver), RISCyVoodoo (NT) and vmdisp9x (9x)",
       "also": [
         {
           "file": "voodoo-cleanroom/FORKS.md",
-          "line": 47,
+          "line": 48,
           "quote": "with vmdisp9x, RISCyVoodoo and triatomic as host-driver templates."
         }
       ]
@@ -515,12 +515,12 @@
       "claim": "fxD3D used triatomic as a host-driver template; vcr-disp was modelled on Device3Dfx.",
       "md": "fxD3D used vmdisp9x, RISCyVoodoo and triatomic as host-driver templates",
       "file": "voodoo-cleanroom/FORKS.md",
-      "line": 47,
+      "line": 48,
       "quote": "with vmdisp9x, RISCyVoodoo and triatomic as host-driver templates.",
       "also": [
         {
           "file": "voodoo-cleanroom/FORKS.md",
-          "line": 45,
+          "line": 46,
           "quote": "original code modelled on the open Device3Dfx (Linux kernel driver), RISCyVoodoo (NT) and vmdisp9x (9x)"
         }
       ]
@@ -530,7 +530,7 @@
       "text": "read for structure, not copied",
       "claim": "Both were read for structure, not copied.",
       "file": "voodoo-cleanroom/FORKS.md",
-      "line": 48,
+      "line": 49,
       "quote": "Both were read for structure, not copied."
     },
     {
@@ -608,7 +608,7 @@
       "text": "Both upstream licences allow redistribution, and our forks keep the upstream licence files.",
       "claim": "Both upstream licences allow redistribution; the forks keep the upstream licence files.",
       "file": "voodoo-cleanroom/FORKS.md",
-      "line": 41,
+      "line": 42,
       "quote": "Both allow redistribution; the forks keep the upstream license files."
     },
     {
@@ -617,7 +617,7 @@
       "claim": "vcr-disp-h5/dist/ is not ours and not clean-room: a prebuilt vintage H5 driver package kept as a stopgap; Voodoo 3 only.",
       "md": "[`vcr-disp-h5/`](voodoo-cleanroom/vcr-disp-h5/README.md), in the same directory, is not ours and not clean-room: prebuilt binaries of 3dfx's vintage H5 driver, kept as a Voodoo 3 stopgap.",
       "file": "voodoo-cleanroom/FORKS.md",
-      "line": 50,
+      "line": 51,
       "quote": "**`vcr-disp-h5/dist/`** is *not* ours and not clean-room: a prebuilt vintage H5 driver package from the `retro-3dfx` lane, kept as a stopgap.",
       "also": [
         {

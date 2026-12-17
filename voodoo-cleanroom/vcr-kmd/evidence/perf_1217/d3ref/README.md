@@ -118,16 +118,120 @@ the capture.
 
 ## 4. Which cube face, which texel
 
-<!-- filled in from the V5 runs -->
+A reflection's colour mixes the cube's texel with the vertex colour and the destination alpha, so one
+frame cannot say which face and texel a pixel read. `harness/mkcubesets.py` builds four replacement
+cube sets as a pk4 (`harness/cubesets/zz<set>.pk4`, md5s in `harness/cubesets.md5`), each face
+coloured to be read back:
+
+- `faceid`: each face one solid colour (+X red, -X cyan, +Y green, -Y magenta, +Z blue, -Z yellow);
+- `uvid`: R = s, G = t inside the face, B = 51 x the face index;
+- `black` and `white`: the reflection's zero and its full strength.
+
+DOOM 3's glass adds `src x dst_alpha`, so `(<set> - black) / (white - black)` removes the vertex
+colour and the destination alpha (`cubemap_st.py`). A pixel is read only where `white - black` is at
+least 12 in every channel and white is not clipped. Both sides run the same frames: the reference
+with `ENVSET=<set>` (`cubesets/ref_<set>_640x480_<i>.png`), the V5 with `d3shots_cubesets.py`
+(`v5/<tag>_<set>_640x480_<i>.png`, one ICD per tag, untimed, no AA, no reboot).
+
+**The q trap, first.** Without a fix, the reference reads the opposite face wherever q < 0. llvmpipe
+divides a cube-map lookup by q (`harness/cubeq.c`, `out/cubeq.txt`: (1, .1, .1) with q = -1 reads
+-X), which the spec says it must not. DOOM 3's ARB reflection stage loads the transposed modelview
+as the texture matrix, which puts the eye-space world origin into the q row, so q is negative over
+much of a reflection. `harness/d3noq.dll` (source `d3noq.c`, built by `mkd3noq.sh`, rebuilt
+byte-identical `d9bb4bc1`) zeroes that q row for cube-map draws only. DOOM 3 imports its `gl*`
+functions statically, and `r_glDriver` only makes it LoadLibrary the DLL, so the shim hooks the
+EXE's import slot for `glDrawElements` (`cubeq.c` case 2 shows each route). Every reference here
+was rendered through it; `ref_qdiv/` keeps frame 1700 rendered without it (plain and with each cube set).
+
+**Frame 1700, the glass** (`cmp_cubesets.py`, `strip_lookup.py`; region x 440-500, rows 160-320):
+on ICD 0.1.95 the V5 samples the right face at x 448-457, but at x 458-475 it shows **+Y at half
+the reference's weight** where the reference shows **-X**: 24.0 against 55.4. Half the weight means
+one of two layers is missing. DOOM 3 draws this twosided glass twice, front copy and back copy
+(seq 3894 and 3895 among the demo's cube draws), and adds both. The back copy's -X reflection is the
+one that never reaches the screen. The next section shows why.
+
+## 5. The missing layer: split pieces fail the depth test (fixed in ICD 0.1.96 and 0.1.97)
+
+`glass.mtr`'s stages, in order: a `heatHaze` on `_currentRender` (which makes the surface
+post-process), `makealpha` (writes depth, GL_LEQUAL), then the cube reflection, which DOOM 3 draws
+GL_LEQUAL **with depth writes on** (post-process stages keep them). Face mode splits a triangle that
+spans faces into pieces, and a piece gets its z from new vertices. Under an exact GL_LEQUAL against
+the depth `makealpha` just wrote, a piece that comes out a few steps behind fails. 0.1.94/0.1.95
+relaxed a piece (drawn `FXCF_SPLIT_BIAS` nearer, depth writes off) only under GL_EQUAL without
+depth writes.
+
+**The replay proves the mechanism.** `d3dump`'s record of the demo (`dumpcube.py`) holds every cube
+draw's vertices, matrices and state. `replay_cube.py` feeds draws 3894/3895 through the **true
+binner** (`harness/cubereplay.c`: the fork's `fxcube.c`, `fxsetup.c` and Mesa compiled natively, a
+Glide recorder) and rasterises both what OpenGL draws and what the binner hands the chip:
+
+| replay | -X px: GL / binner | pixels whose faces differ |
+|---|---|---|
+| 0.1.95, each draw against the others only (`out/replay1700`) | 3247 / 3247 | 0 |
+| 0.1.95, each draw's own triangles first as a depth pass (`--prior`, `out/replay1700p`) | 3247 / 2972 | **275** |
+| 0.1.96 (fork `58dc8dc`), `--prior` (`out/replay1700fix`) | 3247 / 3247 | **0** |
+
+**ICD 0.1.96** (fork `58dc8dc`, `../icd096/`): a piece is relaxed under GL_EQUAL (writes on or off)
+and under GL_LEQUAL without writes. Under GL_LEQUAL **with** writes and no alpha test or stencil
+writes, each split triangle is first drawn **whole, depth only**. This writes the depth the
+unsplit triangle would have left; then the pieces are drawn relaxed. An alpha test (it decides
+which fragments write) or stencil writes (they would happen twice) keep the exact test, and
+GL_LESS is never relaxed. On `.124` (totals of the last context: 72,515 split triangles drawn whole
+first) the glass's -X went from 676 px to 1,014 of the reference's 2,506. The gap at x 458-475
+stayed.
+
+**The rest is the chip's own setup.** The replay rasterises each piece's z plane exactly. The
+chip computes a thin sliver's z gradients in its own fixed point, so across a sliver the plane can
+miss the whole triangle's depth by more than 16 steps. The same build with `FXCF_SPLIT_BIAS` 256
+(`out/bias256_1700.txt`, a throwaway build, `../icd096/opengl32_retail_v0.1.96_bias256.dll`):
+
+| frame 1700 glass | -X | +Y | -Y | x 458-475: -X share, weight |
+|---|---|---|---|---|
+| reference | 2506 | 891 | 2652 | 77 %, 55.4 |
+| 0.1.95 (bias 16) | 676 | 2346 | 2532 | 4 %, 24.0 |
+| 0.1.96 (bias 16) | 1014 | 2048 | 2599 | 17 %, 28.1 |
+| 0.1.96, bias 256 | **2487** | **906** | **2647** | **76 %, 54.8** |
+
+`out/glass_1700_white_ref_095_096_b256.png` (the white set: reference | 0.1.95 | 0.1.96 | bias 256)
+shows the dark strip narrowing and then gone. `out/bias_1400_ref_16_256.png`: at frame 1400 bias 16
+leaves two black wedges in another pane, and bias 256 fills them as the reference does. Across all
+21 frames (`out/bias256_sidefx.txt`), bias 256 is brighter than bias 16 only at 1100, 1200, 1400
+and 1700. 1400 and 1700 are those panes. 1200 is the 1,360 px by which the two bias-16 runs already
+differ (a flickering light), and 1100 is 73 px. No frame shows a reflection through a nearer
+surface.
+
+**Bracketed at 64** (`../icd096/opengl32_retail_v0.1.96_bias64.dll`, `6565809f`; `out/bias_1700_1400.txt`
+has all five rows for both panes): frame 1700's glass -X **2,303**, x 458-475 weight 50.7; frame
+1400's pane +X 3,398 of the reference's 3,412 (bias 16: 2,954, 256: 3,403). 64 closes most of the
+gap and 256 the rest, so **ICD 0.1.97 ships 256** (`../icd097/`). How far the chip's error can reach
+is not measured beyond these two panes; 256 steps of the 24-bit Z is 1.5e-5 of its range.
+
+**Still open:** at x 448-458 of frame 1700 the V5's t differs from the reference's by about 0.1-0.15
+on the same face (`out/strip_lookup_1700_095_vs_096.txt`). That is a texture-coordinate difference,
+not depth, and is untouched by the bias.
+
+**The release, on `.124`** (`../icd097/opengl32_retail_v0.1.97.dll`, `bfe7079f`; `run_cubesets_v5_097.sh`,
+tag `cs97`; `out/verify_097.txt`): totals of the last context 160,549 split batches drawn LEQUAL 256
+steps nearer, 72,515 split triangles drawn whole first. Frame 1700's glass -X **2,592** of the
+reference's 2,506 (x 458-475 weight 56.1 against 55.4); frame 1400's pane +X 3,403 of 3,412. On the
+white set, 0.1.97 is brighter than 0.1.96 at the two panes (frames 1400, 1700) and at frames 200 (519
+px) and 1300 (5,111 px). Both of those are lighting, not glass: at 1300 the whole back room is lit in
+this run and dark in the two before it, the flickering lights that already made two bias-16 runs
+differ by 1,360 px at frame 1200.
 
 ## Files
 
 - `harness/`: `Dockerfile`, `run_ref.sh`, `run_spots.sh`, `spots.cfg`, `hell1_b.cfg`, `mkcubesets.py`,
-  `cubesets/zz<set>.pk4` and `cubesets.md5`.
+  `cubesets/zz<set>.pk4` and `cubesets.md5`; `cubeq.c` + `run_cubeq.sh` (llvmpipe's q division);
+  `d3noq.c`/`.def`/`.dll` + `mkd3noq.sh` (the q-row shim); `cubereplay.c` (the true binner, natively).
 - `ref/`: the 21 reference frames. `cubesets/ref_<set>_640x480_<i>.png`: the reference with each cube
-  set, frames 1400-1700.
+  set, frame indices 5, 9, 10, 13, 14 and 16 (frames 600, 1000, 1100, 1400, 1500, 1700).
+  `ref_qdiv/`: frame 1700 without the shim.
 - `spots/`: the five viewpoint references and their skip | face | reference sheets.
 - `cmp_glass.py`, `cmp_frames.py`, `band_1700.py`, `strip_1700.py`, `cmp_spots.py`,
   `cmp_hell1_b.py`, `cubemap_st.py`, and their outputs in `out/`.
 - `logs/`: DOOM 3's `qconsole.log` for the demo, the faceid demo and the viewpoints.
-- `d3shots_cubesets.py`, `run_cubesets_v5.sh`, `v5/` (the V5's cube-set runs).
+- `d3shots_cubesets.py`, `run_cubesets_v5.sh`, `run_cubesets_v5_096.sh`, `_096b256.sh`, `_096b64.sh`,
+  `_097.sh`, `v5/` (the V5's cube-set runs, tagged `cs95`, `cs96`, `cs96b256`, `cs96b64`, `cs97`).
+- `cmp_cubesets.py`, `strip_lookup.py` (the face and texel per pixel; `V5TAG` picks the run),
+  `dumpcube.py` + `replay_cube.py` (section 5's replay; `out/replay1700*`).

@@ -71,7 +71,7 @@ DEFECT_CHECKS = (
     "triangles then GL_LINES: one early bin flush counted (fxcf_early)",
     "triangles then GL_POINTS: the bins drawn culled (1) at the offset's bias (-600)",
     "order-free, three bins then GL_LINES: every bin drawn culled (1) at the bias (-600)",
-    "GL_EQUAL split pieces around a line: every run LEQUAL (3) at the bias -600 - 16, culled",
+    "GL_EQUAL split pieces around a line: every run LEQUAL (3) at the bias -600 - FXCF_SPLIT_BIAS, culled",
     "GL_EQUAL around a line: one early flush counted",
     "no offset, triangles then GL_LINES: the bins drawn back-face culled (1)",
 )
@@ -83,19 +83,19 @@ UNCHANGED_CHECKS = (
     "triangles then GL_LINES: after the draw the chip holds the bias and cull mode the driver cached",
     "the next buffer, triangles only (DOOM 3's shape): culled at the bias, nothing flushed early",
     "GL_EQUAL: the depth function and the bias are restored after the draw",
-    "GL_EQUAL, no offset: every split run LEQUAL at -16, culled",
+    "GL_EQUAL, no offset: every split run LEQUAL at -FXCF_SPLIT_BIAS, culled",
 )
 # [0.1.96] fail on d966fc8 (0.1.95), pass on the fixed fork
 LEQUAL_CHECKS = (
     "GL_LEQUAL with depth writes: the split triangle drawn whole first, depth only - colour "
     "writes off, LEQUAL, depth writes on, the offset's bias (-600), culled",
-    "GL_LEQUAL with depth writes: its two pieces after it, LEQUAL at the bias -600 - 16 with "
+    "GL_LEQUAL with depth writes: its two pieces after it, LEQUAL at the bias -600 - FXCF_SPLIT_BIAS with "
     "depth writes off",
     "GL_LEQUAL with depth writes under a blend: each split triangle's depth-only pass right "
     "before its own pieces",
-    "GL_LEQUAL without depth writes: every split run LEQUAL at the bias -600 - 16, no "
+    "GL_LEQUAL without depth writes: every split run LEQUAL at the bias -600 - FXCF_SPLIT_BIAS, no "
     "depth-only pass",
-    "GL_EQUAL with depth writes: every split run LEQUAL at the bias -600 - 16 with depth "
+    "GL_EQUAL with depth writes: every split run LEQUAL at the bias -600 - FXCF_SPLIT_BIAS with depth "
     "writes off, no depth-only pass",
 )
 # [0.1.96] pass on d966fc8 and on the fixed fork

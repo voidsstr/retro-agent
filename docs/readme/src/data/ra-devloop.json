@@ -7,7 +7,7 @@
    "figure": "ra-devloop",
    "claim": "the clean-room stack builds with mingw gcc 13 on Linux",
    "file": "voodoo-cleanroom/README.md",
-   "line": 1971,
+   "line": 1995,
    "quote": "mingw gcc 13 on Linux"
   },
   {
@@ -31,7 +31,7 @@
    "figure": "ra-devloop",
    "claim": "glide3x h5 is built with C triangle setup",
    "file": "voodoo-cleanroom/build-stack.sh",
-   "line": 168,
+   "line": 177,
    "quote": "glide3x h5 (Voodoo4/5), C triangle setup"
   },
   {
@@ -39,7 +39,7 @@
    "figure": "ra-devloop",
    "claim": "and again with the asm triangle setup",
    "file": "voodoo-cleanroom/build-stack.sh",
-   "line": 173,
+   "line": 182,
    "quote": "glide3x h5 (Voodoo4/5), asm triangle setup (x86/3DNow!/MMX/SSE)"
   },
   {
@@ -47,7 +47,7 @@
    "figure": "ra-devloop",
    "claim": "glide3x h3 (Voodoo3) is built",
    "file": "voodoo-cleanroom/build-stack.sh",
-   "line": 183,
+   "line": 197,
    "quote": "glide3x h3 (Voodoo3)"
   },
   {
@@ -55,7 +55,7 @@
    "figure": "ra-devloop",
    "claim": "glide3x cvg (Voodoo2) is built",
    "file": "voodoo-cleanroom/build-stack.sh",
-   "line": 190,
+   "line": 204,
    "quote": "glide3x cvg (Voodoo2)"
   },
   {
@@ -63,7 +63,7 @@
    "figure": "ra-devloop",
    "claim": "glide2x is built",
    "file": "voodoo-cleanroom/build-stack.sh",
-   "line": 201,
+   "line": 215,
    "quote": "glide2x (Napalm)"
   },
   {
@@ -71,7 +71,7 @@
    "figure": "ra-devloop",
    "claim": "every glide3x build is relinked to export both grFoo@N and _grFoo@N",
    "file": "voodoo-cleanroom/build-stack.sh",
-   "line": 128,
+   "line": 137,
    "quote": "exports BOTH `grFoo@N` (mingw) AND `_grFoo@N` (MSVC-style, underscore)."
   },
   {
@@ -79,7 +79,7 @@
    "figure": "ra-devloop",
    "claim": "glide2x gets the same dual-ABI relink",
    "file": "voodoo-cleanroom/build-stack.sh",
-   "line": 203,
+   "line": 217,
    "quote": "dual-ABI relink for glide2x too"
   },
   {
@@ -351,7 +351,7 @@
    "figure": "ra-devloop",
    "claim": "always disarmed, each value read back, the ring saved",
    "file": "scripts/benchmarks/v56k_aa_round.py",
-   "line": 26,
+   "line": 29,
    "quote": "ALWAYS, if the box still answers: Diag\\\\SliAA = 0 and cfg 5 in both Glide keys, each read back, and the kernel's ring saved."
   },
   {
@@ -375,7 +375,7 @@
    "figure": "ra-devloop",
    "claim": "the round refuses a results directory outside the repo tree (/tmp)",
    "file": "scripts/benchmarks/v56k_aa_round.py",
-   "line": 605,
+   "line": 1374,
    "quote": "REFUSING a results directory under /tmp"
   },
   {
@@ -383,7 +383,7 @@
    "figure": "ra-devloop",
    "claim": "the round targets .124",
    "file": "scripts/benchmarks/v56k_aa_round.py",
-   "line": 38,
+   "line": 100,
    "quote": "python3 v56k_aa_round.py --host 192.168.1.124 --cfg 7 --outdir <repo dir>"
   },
   {
@@ -479,7 +479,7 @@
    "figure": "ra-devloop",
    "claim": "vcrctl dump reads the recorder out of a crash dump",
    "file": "voodoo-cleanroom/vcr-kmd/tools/vcrctl.c",
-   "line": 100,
+   "line": 107,
    "quote": "the flight recorder + bugcheck out of a crash dump,"
   },
   {
@@ -511,7 +511,7 @@
    "figure": "ra-devloop",
    "claim": "C:\\retrogl.log is the ICD tracer",
    "file": "voodoo-cleanroom/README.md",
-   "line": 955,
+   "line": 967,
    "quote": "### 11.1 `C:\\retrogl.log` — the ICD tracer"
   },
   {
@@ -519,7 +519,7 @@
    "figure": "ra-devloop",
    "claim": "it opens, flushes and closes the file on every line, so it survives a crash",
    "file": "voodoo-cleanroom/README.md",
-   "line": 957,
+   "line": 969,
    "quote": "opens, flushes and closes the file on every line**, so the log survives a crash."
   },
   {
@@ -527,7 +527,7 @@
    "figure": "ra-devloop",
    "claim": "it records which glide3x.dll was loaded",
    "file": "voodoo-cleanroom/README.md",
-   "line": 963,
+   "line": 975,
    "quote": "which `glide3x.dll` was loaded"
   },
   {
@@ -535,7 +535,7 @@
    "figure": "ra-devloop",
    "claim": "it records the grSstWinOpen arguments",
    "file": "voodoo-cleanroom/README.md",
-   "line": 965,
+   "line": 977,
    "quote": "the exact `grSstWinOpen` arguments and return value"
   },
   {
@@ -543,7 +543,7 @@
    "figure": "ra-devloop",
    "claim": "and every failure branch",
    "file": "voodoo-cleanroom/README.md",
-   "line": 966,
+   "line": 978,
    "quote": "every failure branch."
   },
   {
@@ -551,7 +551,7 @@
    "figure": "ra-devloop",
    "claim": "fbshot captures the frame the video processor scans out",
    "file": "voodoo-cleanroom/vcr-kmd/tools/vcrctl.c",
-   "line": 112,
+   "line": 119,
    "quote": "the frame the video processor scans out, as a BMP:"
   },
   {
@@ -567,7 +567,7 @@
    "figure": "ra-devloop",
    "claim": "a verified fix gets a test",
    "file": "tests/README.md",
-   "line": 621,
+   "line": 632,
    "quote": "## Adding a test when a fix is verified"
   },
   {
@@ -575,7 +575,7 @@
    "figure": "ra-devloop",
    "claim": "the test asserts the fixed value and the old buggy one",
    "file": "tests/README.md",
-   "line": 626,
+   "line": 637,
    "quote": "Assert both the fixed value AND the old buggy value (documents the failure mode)."
   },
   {
@@ -583,7 +583,7 @@
    "figure": "ra-devloop",
    "claim": "tests/run_all.sh must stay green",
    "file": "tests/README.md",
-   "line": 628,
+   "line": 639,
    "quote": "`bash tests/run_all.sh` must stay green."
   }
  ]

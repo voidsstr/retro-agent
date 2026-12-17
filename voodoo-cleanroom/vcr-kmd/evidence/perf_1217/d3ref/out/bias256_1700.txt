@@ -1,0 +1,5 @@
+frame 1700, glass region x 440-500 rows 160-320: the face per pixel from (faceid - black) / (white - black); per column band, the -X share and the mean weight (white - black)
+  reference        -X 2506, +Y 891, -Y 2652 | x 448-457: -X   82 %, weight  36.5; x 458-475: -X   77 %, weight  55.4; x 476-499: -X    6 %, weight  54.4
+  0.1.95 bias 16   -X 676, +Y 2346, -Y 2532 | x 448-457: -X   70 %, weight  38.9; x 458-475: -X    4 %, weight  24.0; x 476-499: -X    3 %, weight  51.9
+  0.1.96 bias 16   -X 1014, +Y 2048, -Y 2599 | x 448-457: -X   80 %, weight  35.6; x 458-475: -X   17 %, weight  28.1; x 476-499: -X    3 %, weight  52.7
+  0.1.96 bias 256  -X 2487, +Y 906, -Y 2647 | x 448-457: -X   81 %, weight  36.1; x 458-475: -X   76 %, weight  54.8; x 476-499: -X    6 %, weight  53.9

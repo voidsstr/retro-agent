@@ -551,14 +551,14 @@ main(void)
       run_draw("D. GL_EQUAL, ordered: split triangles, a line, split triangles in one buffer", p, 3);
    }
    CHECK(ndraws == 4 && all_drawn(GR_CULL_NEGATIVE, LEVEL - FXCF_SPLIT_BIAS, GR_CMP_LEQUAL),
-         "GL_EQUAL split pieces around a line: every run LEQUAL (3) at the bias %d - 16, culled "
+         "GL_EQUAL split pieces around a line: every run LEQUAL (3) at the bias %d - FXCF_SPLIT_BIAS, culled "
          "(%d draw(s))", LEVEL, ndraws);
    CHECK(g_zfunc == GR_CMP_EQUAL && g_bias == (int) fxm->zbiasLevel,
          "GL_EQUAL: the depth function and the bias are restored after the draw (zfunc %d, bias "
          "%d/%d)", g_zfunc, g_bias, (int) fxm->zbiasLevel);
    CHECK(fxcf_early == e0 + 1, "GL_EQUAL around a line: one early flush counted");
 
-   /* E. the same with no polygon offset: -16 from 0 (0.1.94 as integrated
+   /* E. the same with no polygon offset: -FXCF_SPLIT_BIAS from 0 (0.1.94 as integrated
     *    already right - the line's bias equals the cached 0) */
    offset(0.0f);
    choose_state();
@@ -567,7 +567,7 @@ main(void)
       run_draw("E. as D, no polygon offset", p, 3);
    }
    CHECK(ndraws == 4 && all_drawn(GR_CULL_NEGATIVE, -FXCF_SPLIT_BIAS, GR_CMP_LEQUAL),
-         "GL_EQUAL, no offset: every split run LEQUAL at -16, culled (%d draw(s))", ndraws);
+         "GL_EQUAL, no offset: every split run LEQUAL at -FXCF_SPLIT_BIAS, culled (%d draw(s))", ndraws);
 
    /* F. no offset, order-free, triangles then a line: the cull mode alone */
    depth(GL_LESS, GL_TRUE);
@@ -624,7 +624,7 @@ main(void)
             "writes off, LEQUAL, depth writes on, the offset's bias (-600), culled [%s]",
             pattern(LEVEL, GR_CMP_LEQUAL, 1));
       CHECK(nr == 2 && last_p >= 0 && last_p < first_r,
-            "GL_LEQUAL with depth writes: its two pieces after it, LEQUAL at the bias -600 - 16 with "
+            "GL_LEQUAL with depth writes: its two pieces after it, LEQUAL at the bias -600 - FXCF_SPLIT_BIAS with "
             "depth writes off [%s]", pattern(LEVEL, GR_CMP_LEQUAL, 1));
       CHECK(ndraws >= 1 && is_own(&draws[0], GR_CMP_LEQUAL, 1, LEVEL),
             "GL_LEQUAL with depth writes: the one-face triangle (the first bin) at the draw's own "
@@ -669,7 +669,7 @@ main(void)
       int np, nr, no;
       census(LEVEL, GR_CMP_LEQUAL, 0, &np, &nr, &no);
       CHECK(ndraws >= 2 && np == 0 && nr == ndraws,
-            "GL_LEQUAL without depth writes: every split run LEQUAL at the bias -600 - 16, no "
+            "GL_LEQUAL without depth writes: every split run LEQUAL at the bias -600 - FXCF_SPLIT_BIAS, no "
             "depth-only pass [%s]", pattern(LEVEL, GR_CMP_LEQUAL, 0));
    }
 
@@ -712,7 +712,7 @@ main(void)
       int np, nr, no;
       census(LEVEL, GR_CMP_EQUAL, 1, &np, &nr, &no);
       CHECK(ndraws >= 2 && np == 0 && nr == ndraws,
-            "GL_EQUAL with depth writes: every split run LEQUAL at the bias -600 - 16 with depth "
+            "GL_EQUAL with depth writes: every split run LEQUAL at the bias -600 - FXCF_SPLIT_BIAS with depth "
             "writes off, no depth-only pass [%s]", pattern(LEVEL, GR_CMP_EQUAL, 1));
    }
    CHECK(g_zfunc == GR_CMP_EQUAL && g_zmask == 1 && g_bias == (int) fxm->zbiasLevel,

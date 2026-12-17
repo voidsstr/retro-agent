@@ -55,21 +55,21 @@
       "id": "gl_system_games",
       "claim": "Games that link the system opengl32.dll: GoldSrc / Counter-Strike 1.6, UT99 OpenGLDrv.",
       "file": "voodoo-cleanroom/README.md",
-      "line": 929,
+      "line": 941,
       "quote": "Games that link the system `opengl32.dll` (GoldSrc / Counter-Strike 1.6, UT99 OpenGLDrv"
     },
     {
       "id": "gl_system_icd",
       "claim": "opengl32 is a KnownDLL on XP; since 0.1.63 our DLL carries the Drv* entry points Microsoft's opengl32 calls, so it is registered as the display driver's ICD.",
       "file": "voodoo-cleanroom/README.md",
-      "line": 931,
+      "line": 943,
       "quote": "copy — `opengl32` is a KnownDLL on XP. Since 0.1.63 the DLL carries the 17 `Drv*` entry points Microsoft's `opengl32` calls"
     },
     {
       "id": "gl_registry",
       "claim": "The system route: system32\\retroicd.dll named under OpenGLDrivers\\3dfx.",
       "file": "voodoo-cleanroom/README.md",
-      "line": 937,
+      "line": 949,
       "quote": "OpenGLDrivers\\3dfx\" /v DLL /t REG_SZ /d retroicd.dll /f"
     },
     {
@@ -118,7 +118,7 @@
       "id": "glide_gpl",
       "claim": "Glide is 3dfx's Glide Source Code GPL release.",
       "file": "voodoo-cleanroom/FORKS.md",
-      "line": 37,
+      "line": 38,
       "quote": "**Glide:** 3dfx Glide Source Code General Public License"
     },
     {
@@ -356,7 +356,7 @@
       "id": "am_icd",
       "claim": "AmigaMerlin's ICD is one registry value away: OpenGLDrivers\\3dfx\\DLL = 3dfxOGL.dll.",
       "file": "voodoo-cleanroom/README.md",
-      "line": 938,
+      "line": 950,
       "quote": "rem rollback (AmigaMerlin on .124): reg add \"HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\OpenGLDrivers\\3dfx\" /v DLL /t REG_SZ /d 3dfxOGL.dll /f"
     },
     {

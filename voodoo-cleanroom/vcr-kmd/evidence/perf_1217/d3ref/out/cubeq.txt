@@ -1,0 +1,15 @@
+GL_RENDERER llvmpipe (LLVM 15.0.6, 256 bits) / GL_VERSION 4.5 (Compatibility Profile) Mesa 22.3.6
+1. cube map, texcoord (1, .1, .1), q = 1                     (255,  0,  0) = +X red
+1. cube map, texcoord (1, .1, .1), q = -1                    (  0,255,255) = -X cyan
+1. cube map, texcoord (1, .1, .1), q = -0.25                 (  0,255,255) = -X cyan
+d3noq.dll loaded; glDrawElements: opengl32 7a8afa30, d3noq's export 01ff14f0
+opengl32:        2. cube map, q' = +500 r_z + 1 (r = +Z)     (  0,  0,255) = +Z blue
+opengl32:        2. cube map, q' = -500 r_z + 1 (r = +Z)     (255,255,  0) = -Z yellow
+d3noq export:    2. cube map, q' = +500 r_z + 1 (r = +Z)     (  0,  0,255) = +Z blue
+d3noq export:    2. cube map, q' = -500 r_z + 1 (r = +Z)     (  0,  0,255) = +Z blue
+EXE import slot: 2. cube map, q' = +500 r_z + 1 (r = +Z)     (  0,  0,255) = +Z blue
+EXE import slot: 2. cube map, q' = -500 r_z + 1 (r = +Z)     (  0,  0,255) = +Z blue
+opengl32:        3. 2D texture, q' = -1 (yellow = q divides) (255,255,  0) = yellow
+d3noq export:    3. 2D texture, q' = -1 (yellow = q divides) (255,255,  0) = yellow
+EXE import slot: 3. 2D texture, q' = -1 (yellow = q divides) (255,255,  0) = yellow
+d3noq: 1 import slot(s) of the EXE hooked; draws: 4 with a cube map's q row stripped, 2 with that matrix on a 2D texture (left alone), 0 others

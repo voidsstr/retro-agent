@@ -1,0 +1,2 @@
+/home/voidsstr/development/retro-agent/voodoo-cleanroom/build/retro3dfx-gl
+d966fc87bdbbea04e69f02fe0a92a624b67de611

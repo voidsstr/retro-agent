@@ -1,0 +1,24 @@
+white cube set, per demo frame: pixels BRIGHTER by > 24 levels (max channel). noise = 0.1.96 bias 16 vs 0.1.95 (same bias, different run);
+bias256 = 0.1.96 bias 256 vs 0.1.96 bias 16. A bias that lets a reflection through a nearer surface shows as extra light.
+ frame   noise(96>95)  noise(95>96)   b256>b16   b16>b256
+   100           73             0          0        141
+   200            0             0          0          0
+   300            0             0          0          0
+   400            0             0          0          0
+   500            0             0          0          0
+   600            0             0          0          0
+   700          101            78         11          0
+   800        11585             0          0      14934
+   900        14509             0          0      14545
+  1000          900            24          7        533
+  1100          356             7         73          0
+  1200         7665          1360       1360          0
+  1300            0          4826          0         21
+  1400         1611            82        774          0
+  1500         4834            27          0       1602
+  1600         3266             0          0          0
+  1700          412           246       1736          0
+  1800            0             0          0          0
+  1900            0             0          0          0
+  2000            0             0          0          0
+  2100            0             0          0          0

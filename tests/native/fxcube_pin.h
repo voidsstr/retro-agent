@@ -50,8 +50,17 @@
  * face; its texel is whatever this gives, never a division by zero */
 #define FXCF_QMIN     1e-6f
 /* depth steps a SPLIT piece is drawn nearer under GL_EQUAL and GL_LEQUAL
- * (fxcf_relax) */
-#define FXCF_SPLIT_BIAS 16
+ * (fxcf_relax). [0.1.97] 256, measured: the chip sets up a thin sliver's z
+ * plane in its own fixed point, so across the sliver its depth can miss the
+ * whole triangle's by far more than the few steps float rounding alone gives
+ * (the replay of the true binner, which rasterises exactly, passes at 16).
+ * DOOM 3 demo1 on .124 against the llvmpipe reference (evidence
+ * perf_1217/d3ref): at 16 frame 1700's glass shows 1,014 of the reference's
+ * 2,506 -X pixels and frame 1400's pane two black wedges; at 64, 2,303 and
+ * the wedges filled; at 256, 2,487 and both panes as the reference draws
+ * them, and no frame shows a reflection through a nearer surface. 256 steps
+ * of the 24-bit Z is 1.5e-5 of its range. */
+#define FXCF_SPLIT_BIAS 256
 
 /* the GL enums the decisions read (GL/gl.h, GL/glext.h) */
 #define FXCF_GL_NEVER                0x0200u
@@ -477,7 +486,8 @@ fxcf_order_free(int blend, unsigned eq_rgb, unsigned eq_a,
 }
 
 /* A split piece's depth is set up by the chip from new vertices, so it may
- * miss by a few steps the depth an earlier pass of the SAME surface stored -
+ * miss the depth an earlier pass of the SAME surface stored (a thin sliver by
+ * more than a hundred steps - FXCF_SPLIT_BIAS) -
  * the invariance multipass rests on - and leave holes wherever it comes out
  * behind: under GL_EQUAL (DOOM 3 draws its skies EQUAL against the depth
  * pass) and, [0.1.96], under GL_LEQUAL (DOOM 3's post-process glass draws its

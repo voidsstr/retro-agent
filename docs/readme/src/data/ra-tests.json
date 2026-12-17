@@ -511,7 +511,7 @@
    "figure": "ra-tests-hardware",
    "claim": "between steps the agent must answer a PING",
    "file": "scripts/benchmarks/v56k_aa_round.py",
-   "line": 29,
+   "line": 32,
    "quote": "Between steps the agent must answer a PING."
   },
   {
@@ -519,7 +519,7 @@
    "figure": "ra-tests-hardware",
    "claim": "a frozen .124 needs its power cut",
    "file": "scripts/benchmarks/v56k_aa_round.py",
-   "line": 32,
+   "line": 35,
    "quote": "(a frozen .124 needs its power cut)"
   },
   {
@@ -739,7 +739,7 @@
    "figure": "ra-tests-hardware",
    "claim": "fbshot: the frame the video processor scans out",
    "file": "voodoo-cleanroom/vcr-kmd/tools/vcrctl.c",
-   "line": 112,
+   "line": 119,
    "quote": "fbshot [path.bmp]      the frame the video processor scans out, as a BMP:"
   },
   {
@@ -747,7 +747,7 @@
    "figure": "ra-tests-hardware",
    "claim": "--clut: through the colour table the layer reads",
    "file": "voodoo-cleanroom/vcr-kmd/tools/vcrctl.c",
-   "line": 132,
+   "line": 139,
    "quote": "15-32 bpp go through the colour table the layer"
   },
   {
@@ -755,7 +755,7 @@
    "figure": "ra-tests-hardware",
    "claim": "... what the DAC is fed",
    "file": "voodoo-cleanroom/vcr-kmd/tools/vcrctl.c",
-   "line": 133,
+   "line": 140,
    "quote": "[b].B - what the DAC is"
   },
   {
@@ -779,7 +779,7 @@
    "figure": "ra-tests-hardware",
    "claim": "the kernel's ring is saved",
    "file": "scripts/benchmarks/v56k_aa_round.py",
-   "line": 27,
+   "line": 30,
    "quote": "keys, each read back, and the kernel's ring saved."
   },
   {

@@ -1,0 +1,9 @@
+frame 1400  V5 defaults        mean   10.1  |diff from reference|  13.4
+frame 1400  V5 face            mean   20.2  |diff from reference|   4.0
+frame 1400  llvmpipe reference mean   23.4  |diff from reference|   0.0
+frame 1500  V5 defaults        mean   13.0  |diff from reference|  16.7
+frame 1500  V5 face            mean   28.5  |diff from reference|   2.5
+frame 1500  llvmpipe reference mean   29.6  |diff from reference|   0.0
+frame 1700  V5 defaults        mean   14.4  |diff from reference|  17.1
+frame 1700  V5 face            mean   25.2  |diff from reference|   6.4
+frame 1700  llvmpipe reference mean   31.0  |diff from reference|   0.0

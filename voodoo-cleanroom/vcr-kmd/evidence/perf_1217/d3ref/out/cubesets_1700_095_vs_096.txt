@@ -1,0 +1,22 @@
+V5 run cs95: frame 1700, region x 440-500 y 160-320
+  noise   V5 black vs white where nothing reflects (88 % of the frame): mean 0.002, 0.00 % > 8 levels
+  weight  reference 44.4, V5 34.5 (78 % of the reference)
+  face    57.8 % of the region divisible on both; the same face in 72.4 % of those
+          +X: reference      3 px, V5      4 px
+          -X: reference   2506 px, V5    676 px
+          +Y: reference    891 px, V5   2346 px
+          -Y: reference   2652 px, V5   2532 px
+          +Z: reference     29 px, V5     25 px
+          -Z: reference      0 px, V5      2 px
+  st      where the face agrees: mean |s| 0.038, |t| 0.068; 23.1 % off by more than 0.1
+V5 run cs96: frame 1700, region x 440-500 y 160-320
+  noise   V5 black vs white where nothing reflects (88 % of the frame): mean 0.012, 0.00 % > 8 levels
+  weight  reference 44.4, V5 35.4 (80 % of the reference)
+  face    59.3 % of the region divisible on both; the same face in 78.0 % of those
+          +X: reference      3 px, V5      4 px
+          -X: reference   2506 px, V5   1014 px
+          +Y: reference    891 px, V5   2048 px
+          -Y: reference   2652 px, V5   2599 px
+          +Z: reference     29 px, V5     27 px
+          -Z: reference      0 px, V5      2 px
+  st      where the face agrees: mean |s| 0.033, |t| 0.064; 19.5 % off by more than 0.1

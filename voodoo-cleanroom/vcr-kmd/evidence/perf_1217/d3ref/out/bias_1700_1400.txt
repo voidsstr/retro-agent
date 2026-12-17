@@ -1,0 +1,12 @@
+frame 1700, glass x 440-500 rows 160-320: faces from (faceid - black) / (white - black), weight = white - black
+  reference        -X  2506, +Y   891, -Y  2652, +Z    29 | x 448-457: weight  36.5, readable  48 %; x 458-475: weight  55.4, readable  76 %; x 476-499: weight  54.4, readable  81 %
+  0.1.95 bias 16   -X   676, +Y  2346, -Y  2532, +Z    25 | x 448-457: weight  38.9, readable  47 %; x 458-475: weight  24.0, readable  62 %; x 476-499: weight  51.9, readable  80 %
+  0.1.96 bias 16   -X  1014, +Y  2048, -Y  2599, +Z    27 | x 448-457: weight  35.6, readable  48 %; x 458-475: weight  28.1, readable  65 %; x 476-499: weight  52.7, readable  80 %
+  0.1.96 bias 64   -X  2303, +Y   982, -Y  2639, +Z    27 | x 448-457: weight  36.0, readable  48 %; x 458-475: weight  50.7, readable  72 %; x 476-499: weight  53.7, readable  81 %
+  0.1.96 bias 256  -X  2487, +Y   906, -Y  2647, +Z    27 | x 448-457: weight  36.1, readable  48 %; x 458-475: weight  54.8, readable  76 %; x 476-499: weight  53.9, readable  81 %
+frame 1400, pane x 560-640 rows 170-315
+  reference        +X  3412, +Y  3179, -Y   494 | x 560-599: weight  25.6, readable  57 %; x 600-639: weight  28.2, readable  66 %
+  0.1.95 bias 16   +X  1797, +Y  3075, -Y    43 | x 560-599: weight  23.5, readable  52 %; x 600-639: weight  13.5, readable  33 %
+  0.1.96 bias 16   +X  2954, +Y  3131, -Y   194 | x 560-599: weight  24.2, readable  54 %; x 600-639: weight  23.1, readable  55 %
+  0.1.96 bias 64   +X  3398, +Y  3161, -Y   470 | x 560-599: weight  25.4, readable  56 %; x 600-639: weight  27.7, readable  65 %
+  0.1.96 bias 256  +X  3403, +Y  3161, -Y   499 | x 560-599: weight  25.4, readable  56 %; x 600-639: weight  28.0, readable  65 %

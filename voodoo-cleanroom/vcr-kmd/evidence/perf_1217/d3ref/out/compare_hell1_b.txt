@@ -1,0 +1,7 @@
+reference: 341,827 pixels of exactly (199, 0, 10)
+skip95 : 341,843 quad pixels, 341,817 in the same places as the reference (36 differ); outside the quad mean |V5 - reference| 8.9
+face95 : 341,843 quad pixels, 341,817 in the same places as the reference (36 differ); outside the quad mean |V5 - reference| 2.0
+skip   : 341,843 quad pixels, 341,817 in the same places as the reference (36 differ); outside the quad mean |V5 - reference| 8.9
+face   : 341,843 quad pixels, 341,817 in the same places as the reference (36 differ); outside the quad mean |V5 - reference| 2.2
+skipnv : 341,843 quad pixels, 341,817 in the same places as the reference (36 differ); outside the quad mean |V5 - reference| 8.9
+facenv : 341,843 quad pixels, 341,817 in the same places as the reference (36 differ); outside the quad mean |V5 - reference| 2.1

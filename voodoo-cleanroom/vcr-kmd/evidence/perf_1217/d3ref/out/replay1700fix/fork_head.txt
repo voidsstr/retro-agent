@@ -1,0 +1,2 @@
+/home/voidsstr/development/retro-agent/.claude/worktrees/d3ref/voodoo-cleanroom/build/retro3dfx-gl
+58dc8dc5960abc785475fb6003cb5b5e4cb2b031

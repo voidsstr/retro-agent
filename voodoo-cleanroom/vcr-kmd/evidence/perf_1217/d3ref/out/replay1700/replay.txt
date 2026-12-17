@@ -1,0 +1,79 @@
+replayed 2 draw(s): fxcf draws 2 (ordered 2), triangles 24, split 8, pieces 16, lost 0; chip draws 22 holding 40 triangle(s)
+GL draw 3894: 6 triangle(s) drawn, 6 culled, 16035 fragment(s) passed
+face draw 3894: 16035 fragment(s) passed
+GL draw 3895: 6 triangle(s) drawn, 6 culled, 33095 fragment(s) passed
+face draw 3895: 33095 fragment(s) passed
+face draw 3894: face -X: 1 tri(s), 0 drawn 1 culled, cull 2 zfunc 3 bias 0; face -Y: 2 tri(s), 0 drawn 2 culled, cull 2 zfunc 3 bias 0; face -X: 2 tri(s), 0 drawn 2 culled, cull 2 zfunc 3 bias 0; face -Y: 1 tri(s), 0 drawn 1 culled, cull 2 zfunc 3 bias 0; face -X: 2 tri(s), 0 drawn 2 culled, cull 2 zfunc 3 bias 0; face +Y: 1 tri(s), 0 drawn 1 culled, cull 2 zfunc 3 bias 0; face -X: 1 tri(s), 0 drawn 1 culled, cull 2 zfunc 3 bias 0; face +Y: 2 tri(s), 0 drawn 2 culled, cull 2 zfunc 3 bias 0; face +Y: 4 tri(s), 4 drawn 0 culled, cull 2 zfunc 3 bias 0; face -Y: 2 tri(s), 0 drawn 2 culled, cull 2 zfunc 3 bias 0; face +Y: 2 tri(s), 2 drawn 0 culled, cull 2 zfunc 3 bias 0
+face draw 3895: face -X: 1 tri(s), 1 drawn 0 culled, cull 2 zfunc 3 bias 0; face -Y: 2 tri(s), 2 drawn 0 culled, cull 2 zfunc 3 bias 0; face -X: 2 tri(s), 2 drawn 0 culled, cull 2 zfunc 3 bias 0; face -Y: 1 tri(s), 1 drawn 0 culled, cull 2 zfunc 3 bias 0; face -X: 2 tri(s), 2 drawn 0 culled, cull 2 zfunc 3 bias 0; face +Y: 1 tri(s), 1 drawn 0 culled, cull 2 zfunc 3 bias 0; face -X: 1 tri(s), 1 drawn 0 culled, cull 2 zfunc 3 bias 0; face +Y: 2 tri(s), 2 drawn 0 culled, cull 2 zfunc 3 bias 0; face +Y: 4 tri(s), 0 drawn 4 culled, cull 2 zfunc 3 bias 0; face -Y: 2 tri(s), 2 drawn 0 culled, cull 2 zfunc 3 bias 0; face +Y: 2 tri(s), 0 drawn 2 culled, cull 2 zfunc 3 bias 0
+face +X: GL 0 px, binner 0 px, GL only 0, binner only 0
+face -X: GL 3247 px, binner 3247 px, GL only 0, binner only 0
+face +Y: GL 16035 px, binner 16035 px, GL only 0, binner only 0
+face -Y: GL 29832 px, binner 29832 px, GL only 0, binner only 0
+face +Z: GL 0 px, binner 0 px, GL only 0, binner only 0
+face -Z: GL 0 px, binner 0 px, GL only 0, binner only 0
+pixels where the faces reaching them differ: 0
+face -X: (s, t) where both draw it - max |diff| 0.0000, mean 0.00000
+face +Y: (s, t) where both draw it - max |diff| 0.0000, mean 0.00000
+face -Y: (s, t) where both draw it - max |diff| 0.0000, mean 0.00000
+region x 440..500 rows 160..320 (rows from the top): faces per column at the middle row
+  x 440: GL -          binner -         
+  x 441: GL -          binner -         
+  x 442: GL -          binner -         
+  x 443: GL -          binner -         
+  x 444: GL -          binner -         
+  x 445: GL -          binner -         
+  x 446: GL -          binner -         
+  x 447: GL -          binner -         
+  x 448: GL -          binner -         
+  x 449: GL -          binner -         
+  x 450: GL -          binner -         
+  x 451: GL -X,+Y      binner -X,+Y     
+  x 452: GL -X,+Y      binner -X,+Y     
+  x 453: GL -X,+Y      binner -X,+Y     
+  x 454: GL -X,+Y      binner -X,+Y     
+  x 455: GL -X,+Y      binner -X,+Y     
+  x 456: GL -X,+Y      binner -X,+Y     
+  x 457: GL -X,+Y      binner -X,+Y     
+  x 458: GL -X,+Y      binner -X,+Y     
+  x 459: GL -X,+Y      binner -X,+Y     
+  x 460: GL -X,+Y      binner -X,+Y     
+  x 461: GL -X,+Y      binner -X,+Y     
+  x 462: GL -X,+Y      binner -X,+Y     
+  x 463: GL -X,+Y      binner -X,+Y     
+  x 464: GL -X,+Y      binner -X,+Y     
+  x 465: GL -X,+Y      binner -X,+Y     
+  x 466: GL -X,+Y      binner -X,+Y     
+  x 467: GL -X,+Y      binner -X,+Y     
+  x 468: GL -X,+Y      binner -X,+Y     
+  x 469: GL -X,+Y      binner -X,+Y     
+  x 470: GL -X,+Y      binner -X,+Y     
+  x 471: GL -X,+Y      binner -X,+Y     
+  x 472: GL -X,+Y      binner -X,+Y     
+  x 473: GL -X,+Y      binner -X,+Y     
+  x 474: GL -X,+Y      binner -X,+Y     
+  x 475: GL +Y,-Y      binner +Y,-Y     
+  x 476: GL +Y,-Y      binner +Y,-Y     
+  x 477: GL +Y,-Y      binner +Y,-Y     
+  x 478: GL +Y,-Y      binner +Y,-Y     
+  x 479: GL +Y,-Y      binner +Y,-Y     
+  x 480: GL +Y,-Y      binner +Y,-Y     
+  x 481: GL +Y,-Y      binner +Y,-Y     
+  x 482: GL +Y,-Y      binner +Y,-Y     
+  x 483: GL +Y,-Y      binner +Y,-Y     
+  x 484: GL +Y,-Y      binner +Y,-Y     
+  x 485: GL +Y,-Y      binner +Y,-Y     
+  x 486: GL +Y,-Y      binner +Y,-Y     
+  x 487: GL +Y,-Y      binner +Y,-Y     
+  x 488: GL +Y,-Y      binner +Y,-Y     
+  x 489: GL +Y,-Y      binner +Y,-Y     
+  x 490: GL +Y,-Y      binner +Y,-Y     
+  x 491: GL +Y,-Y      binner +Y,-Y     
+  x 492: GL +Y,-Y      binner +Y,-Y     
+  x 493: GL +Y,-Y      binner +Y,-Y     
+  x 494: GL +Y,-Y      binner +Y,-Y     
+  x 495: GL +Y,-Y      binner +Y,-Y     
+  x 496: GL +Y,-Y      binner +Y,-Y     
+  x 497: GL +Y,-Y      binner +Y,-Y     
+  x 498: GL +Y,-Y      binner +Y,-Y     
+  x 499: GL +Y,-Y      binner +Y,-Y     
+  x 500: GL +Y,-Y      binner +Y,-Y     
