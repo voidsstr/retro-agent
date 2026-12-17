@@ -7,6 +7,7 @@ the arming and the refusals, the order (fill before read-back), and that the
 screenshots are lossless, from OUR ICD, and never force-kill a Glide game.
 """
 import importlib.util
+import re
 import sys
 from pathlib import Path
 
@@ -357,6 +358,535 @@ def test_the_shots_allours_stack_stages_our_glide_and_always_takes_it_away():
         sh.bench.STAGED_LOCAL_GLIDE.clear()
 
 
+# --- our h5 Glide's AA resolve filters (--aaf; review 2026-12-16) ------------ #
+# voodoo-cleanroom/docs/research/doom3-v5/impl-quincunx.md. The review found:
+# FX_GLIDE_AA_* values set in the glide keys outlived the round (any value,
+# "0" included, turns the Glide hooks on) and reached no row; an :allours cell
+# never loads the AAF build; and nothing kept a scaler-writing filter - a video
+# state never run on a V5 6000, a board that has frozen hard before - from
+# running its first rounds unattended.
+
+def test_aaf_takes_only_our_glides_filter_switches(rnd):
+    assert rnd.parse_aaf(["FX_GLIDE_AA_FILTER=qx_sharp", "fx_glide_aa_lod_bias=auto"]) == {
+        "FX_GLIDE_AA_FILTER": "qx_sharp", "FX_GLIDE_AA_LOD_BIAS": "auto"}
+    for bad in (["FX_GLIDE_AA_FILTER="], ["FX_GLIDE_AA_FILTER"], ["SSTH3_SLI_AA_CONFIGURATION=7"],
+                ["FX_GLIDE_TRACE=2"], ["FX_GLIDE_AA_FILTER= "]):
+        with pytest.raises(ValueError):
+            rnd.parse_aaf(bad)
+    assert set(rnd.AAF_SWITCHES) <= set(rnd.AAF_NAMES)
+    assert set(rnd.AAF_ATTENDED_ONLY) == {"FX_GLIDE_AA_FILTER_PULSE", "FX_GLIDE_AA_FILTER_THOLD"}
+
+
+def test_a_scaler_writing_filter_runs_attended_until_proven(rnd):
+    sharp = {"FX_GLIDE_AA_FILTER": "qx_sharp"}
+    assert rnd.aaf_scaler_write(sharp, 7) and rnd.aaf_scaler_write({"FX_GLIDE_AA_FILTER": "QX_Smooth"}, 7)
+    assert not rnd.aaf_scaler_write(sharp, 6), "cfg 6: the Glide refuses it, nothing is written"
+    assert not rnd.aaf_scaler_write({"FX_GLIDE_AA8_ROOKS": "1"}, 8), "rooks is jitter only"
+    why = rnd.aaf_refusal(sharp, 7)
+    assert why and "--attended" in why and "frozen" in why
+    assert rnd.aaf_refusal(sharp, 7, attended=True) is None
+    assert rnd.aaf_refusal(sharp, 7, filter_proven=True) is None
+    # the refusal round (F: cfg 6) and the jitter-only / LOD rounds write no scaler
+    assert rnd.aaf_refusal(sharp, 6) is None
+    assert rnd.aaf_refusal({"FX_GLIDE_AA8_ROOKS": "1"}, 8) is None
+    assert rnd.aaf_refusal({"FX_GLIDE_AA_LOD_BIAS": "auto"}, 7) is None
+    # nothing without one of the three switches; never with the log off
+    assert rnd.aaf_refusal({"FX_GLIDE_AA_FILTER_MODE": "point"}, 7, attended=True)
+    assert "glideaa.log" in rnd.aaf_refusal({"FX_GLIDE_AA_FILTER": "qx_sharp",
+                                              "FX_GLIDE_AA_LOG": "0"}, 7, attended=True)
+
+
+def test_pulse_and_thold_only_with_someone_at_the_box_never_in_a_sweep(rnd):
+    """the pulse restarts a LIVE feeder's video processor mid-session - the
+    vendor sequence pulses a slave only inside the SLI/AA enable"""
+    for k, v in (("FX_GLIDE_AA_FILTER_PULSE", "1"), ("FX_GLIDE_AA_FILTER_THOLD", "master")):
+        aaf = {"FX_GLIDE_AA_FILTER": "qx_sharp", k: v}
+        why = rnd.aaf_refusal(aaf, 7, filter_proven=True)
+        assert why and k in why and "--attended" in why and "sweep" in why, k
+        assert rnd.aaf_refusal(aaf, 7, attended=True) is None
+    assert rnd.aaf_refusal({"FX_GLIDE_AA_FILTER": "qx_sharp", "FX_GLIDE_AA_FILTER_PULSE": "0"}, 7,
+                           filter_proven=True) is None, "an explicit off is not a pulse"
+
+
+def test_the_first_filter_rounds_carry_the_flushed_glide_trace(rnd):
+    sharp = {"FX_GLIDE_AA_FILTER": "qx_sharp"}
+    env = rnd.aaf_cell_env(sharp, 7)
+    assert env[0] == "FX_GLIDE_AA_FILTER=qx_sharp"
+    assert "FX_GLIDE_TRACE=2" in env and f"FX_GLIDE_TRACE_FILE={rnd.AAF_TRACE}" in env
+    assert "FX_GLIDE_TRACE=2" not in rnd.aaf_cell_env(sharp, 7, filter_proven=True)
+    assert "FX_GLIDE_TRACE=2" not in rnd.aaf_cell_env(sharp, 7, no_trace=True)
+    assert rnd.aaf_cell_env({"FX_GLIDE_AA8_ROOKS": "1"}, 8) == ["FX_GLIDE_AA8_ROOKS=1"]
+
+
+def test_aaf_reaches_each_cell_through_its_environment_and_its_row(rnd):
+    """the switches ride `--env` (Glide's hwcGetenv reads the process
+    environment first), so they end with the game and every row's knob tag
+    names them - nothing is written to the box's registry"""
+    bench = sys.modules.get("v56k_bench") or _load("v56k_bench")
+    env = rnd.aaf_cell_env({"FX_GLIDE_AA_FILTER": "qx_sharp", "FX_GLIDE_AA_LOD_BIAS": "auto"}, 7)
+    cell = rnd.AAF_CELLS[2]
+    argv = rnd.bench_argv(cell, 7, "192.168.1.124", "/x", env=env)
+    extra = dict(argv[i + 1].split("=", 1) for i, a in enumerate(argv) if a == "--env")
+    for kv in env:
+        k, v = kv.split("=", 1)
+        assert extra[k] == v
+    t = bench.TITLES["quake3"]("retrogl")
+    t.cvars = bench.parse_cvar_args([argv[i + 1] for i, a in enumerate(argv) if a == "--cvar"])
+    tag = bench.knob_tag(extra, {}, t.cvars, t)
+    assert "FX_GLIDE_AA_FILTER=qx_sharp" in tag and "FX_GLIDE_AA_LOD_BIAS=auto" in tag
+    bat = t.launch_bat(1024, 768, 32, bench.bench_env(7, extra)).split("\r\n")
+    assert "set FX_GLIDE_AA_FILTER=qx_sharp" in bat
+    # an AAF round's default cells are Quake III on our ICD, warm-up first
+    assert [c[1] for c in rnd.AAF_CELLS] == ["quake3:retrogl"] * len(rnd.AAF_CELLS)
+    assert rnd.AAF_CELLS[0][0].endswith("_warm")
+    src = (BENCH / "v56k_aa_round.py").read_text()
+    assert "REGWRITE" not in src.split("async def remove_aaf")[1].split("\nasync def ")[0]
+
+
+def test_preflight_refuses_an_aaf_value_left_in_a_glide_key(rnd):
+    left = rnd.aaf_leftovers_from({
+        ("HKLM", rnd.GLIDE_SVC_KEY): {"SSTH3_SLI_AA_CONFIGURATION": "5", "FX_GLIDE_AA_FILTER": "qx_sharp"},
+        ("HKCU", rnd.GLIDE_SVC_KEY): {"fx_glide_aa_lod_bias": "auto"},
+        ("HKCU", "Environment"): {"FX_GLIDE_AA_CLIP": "1"},          # not ours - Glide's own
+        ("HKLM", "x"): None})
+    assert sorted(n for _, _, n, _ in left) == ["FX_GLIDE_AA_FILTER", "fx_glide_aa_lod_bias"]
+    probs = rnd.preflight_problems({}, [], left)
+    assert len(probs) == 2
+    assert "reg delete \"HKLM\\" + rnd.GLIDE_SVC_KEY + "\" /v FX_GLIDE_AA_FILTER /f" in probs[0]
+    assert rnd.preflight_problems({}, [], []) == []
+    # every key Glide (hwcGetenv: HKCU, then HKLM, at one path) or a reboot reads
+    keys = set(rnd.AAF_KEYS)
+    assert ("HKLM", rnd.GLIDE_SVC_KEY) in keys and ("HKCU", rnd.GLIDE_SVC_KEY) in keys
+    assert ("HKCU", "Environment") in keys
+    assert ("HKLM", r"SYSTEM\CurrentControlSet\Control\Session Manager\Environment") in keys
+
+
+def test_preflight_refuses_a_stored_overlay_or_cpu_switch_and_never_deletes_it(rnd):
+    """the 094g integration (2026-12-16): the same DLL reads FX_GLIDE_OSD* (the on-screen
+    statistics) and, in its asm build, FX_GLIDE_NO_CPU_EXTENSIONS through the hwcGetenv the
+    AA filters use - a STORED value reaches every cell of every round on no row. The same
+    reads find it; the preflight refuses it whatever its value; it is not an AAF leftover,
+    so --remove-aaf-leftovers and the disarm leave it alone."""
+    reads = {
+        ("HKLM", rnd.GLIDE_SVC_KEY): {"SSTH3_SLI_AA_CONFIGURATION": "5", "FX_GLIDE_OSD": "0"},
+        ("HKCU", rnd.GLIDE_SVC_KEY): {"fx_glide_osd_key": "145", "FX_GLIDE_AA_FILTER": "qx_sharp"},
+        ("HKCU", "Environment"): {"FX_GLIDE_NO_CPU_EXTENSIONS": "1", "FX_GLIDE_OSDX": "1"},
+        ("HKLM", r"SYSTEM\CurrentControlSet\Control\Session Manager\Environment"): rnd.AAF_KEY_ABSENT,
+        ("HKLM", "x"): None}
+    stored = rnd.stored_glide_switches(reads)
+    assert sorted(n for _, _, n, _ in stored) == ["FX_GLIDE_NO_CPU_EXTENSIONS", "FX_GLIDE_OSD", "fx_glide_osd_key"]
+    assert [n for _, _, n, _ in rnd.aaf_leftovers_from(reads)] == ["FX_GLIDE_AA_FILTER"]
+    probs = rnd.preflight_problems({}, [], [], [], stored)
+    assert len(probs) == 3 and all("is stored in" in p and "--env" in p and "never the key" in p for p in probs)
+    assert "reg delete \"HKLM\\" + rnd.GLIDE_SVC_KEY + "\" /v FX_GLIDE_OSD /f" in " ".join(probs)
+    assert rnd.preflight_problems({}, [], [], [], []) == []
+    assert set(rnd.GLIDE_SWITCHES_NOT_STORED).isdisjoint(rnd.AAF_NAMES)       # the disarm keeps its own list
+
+
+def test_an_aaf_cell_that_cannot_reach_our_glide3x_is_refused(rnd, tmp_path):
+    assert rnd.aaf_cell_problem(("ut_800x16", "ut99:glide", "800x600", 16, [])), "Glide 2"
+    assert rnd.aaf_cell_problem(("q3", "quake3:retrogl", "800x600", 32, [])) is None
+    plain = tmp_path / "glide3x_h5.dll"
+    plain.write_bytes(b"MZ... no filter in here ...")
+    why = rnd.aaf_cell_problem(("q3a", "quake3:allours", "800x600", 32, []), plain)
+    assert why and "V56K_CLEANROOM_GLIDE" in why and ":retrogl" in why
+    aaf = tmp_path / "glide3x_h5_aaf.dll"
+    aaf.write_bytes(b"MZ\0RETRO3DFX_CAP:FX_GLIDE_AA_FILTER=qx_sharp\0")
+    assert rnd.aaf_cell_problem(("q3a", "quake3:allours", "800x600", 32, []), aaf) is None
+    assert rnd.aaf_cell_problem(("q3a", "quake3:allours", "800x600", 32, []), tmp_path / "nope.dll")
+    # the default cell list has a Glide 2 lane: an AAF round does not run it
+    assert any(rnd.aaf_cell_problem(c) for c in rnd.DEFAULT_CELLS)
+    assert not any(rnd.aaf_cell_problem(c) for c in rnd.AAF_CELLS)
+
+
+def test_the_round_finds_the_glide_v56k_bench_stages(rnd):
+    bench = sys.modules.get("v56k_bench") or _load("v56k_bench")
+    assert rnd.bench_glide_path({"V56K_CLEANROOM_GLIDE": "/a/g.dll"}) == Path("/a/g.dll")
+    assert rnd.bench_glide_path({"V56K_CLEANROOM_ICD": "/b/opengl32_retail.dll"}) == Path("/b/glide3x_h5.dll")
+    want = bench._cleanroom_icd({}).parent / "glide3x_h5.dll"
+    assert rnd.bench_glide_path({}) == want
+    src = (BENCH / "v56k_bench.py").read_text()
+    assert '"V56K_CLEANROOM_GLIDE", CLEANROOM_ICD.parent / "glide3x_h5.dll"' in src
+
+
+LOG_OPEN = ("2026-12-16 10:00:00.000 pid=1 open: FX_GLIDE_AA_FILTER=qx_sharp FX_GLIDE_AA_LOD_BIAS=(unset) "
+            "FX_GLIDE_AA8_ROOKS=(unset) Diag\\AaFilter=(absent)0 | board 0: 4 chips\r\n")
+# hwcaaf.c's line before the writes: the layout and the chips it filters (the close proves each)
+LOG_SHARP = ("2026-12-16 10:00:00.000 pid=1 open: Q4 sharper (4 chips, cfg 7, chip 1 filtered) - filtered "
+             "chips 0x2, filter bilinear, phase x 40190 y 4012c, step fffff, pulse off, thold left as the "
+             "kernel wrote it\r\n")
+
+
+def test_each_aaf_cell_is_judged_by_its_glideaa_log(rnd):
+    sharp = {"FX_GLIDE_AA_FILTER": "qx_sharp"}
+    v = rnd.aaf_cell_verdict(None, sharp, 7)
+    assert not v["ok"] and "NO C:\\glideaa.log" in v["why"]
+    assert not rnd.aaf_cell_verdict("caps: ...\r\n", sharp, 7)["ok"], "no open line"
+    active = (LOG_OPEN + LOG_SHARP +
+              "... open: ACTIVE Q4 sharper (4 chips, cfg 7, chip 1 filtered) (5 register writes)\r\n"
+              "... close: chip1 feeder -> chip 0 before the restore cfg=... -> still the resolve filter\r\n"
+              "... close: chip1 feeder -> chip 0 restored, read back cfg=... -> ok (stock scaler)\r\n")
+    v = rnd.aaf_cell_verdict(active, sharp, 7)
+    assert v["ok"] and v["active"].startswith("Q4 sharper") and v["close_proof"] and v["failures"] == []
+    v = rnd.aaf_cell_verdict(LOG_OPEN + LOG_SHARP + "... open: ACTIVE Q4 sharper (...)\r\n", sharp, 7)
+    assert v["ok"] and "NO close-time proof" in v["why"]
+    refused = LOG_OPEN + ("... open: Q4 sharper (4 chips, cfg 7, chip 1 filtered) REFUSED - chip0 (master "
+                          "(DAC, analog pair)): 2x video mode; nothing written, the stock merge stays\r\n")
+    v = rnd.aaf_cell_verdict(refused, sharp, 7)
+    assert v["ok"] and v["refused"].startswith("chip0") and "REFUSED" in v["why"]
+    v = rnd.aaf_cell_verdict(LOG_OPEN + "... rollback: !!! BOARD STATE CHANGED - an unfiltered chip ...\r\n",
+                             sharp, 7)
+    assert not v["ok"] and v["board_changed"]
+    v = rnd.aaf_cell_verdict(LOG_OPEN + "... jitter: ...\r\n", sharp, 7)
+    assert not v["ok"] and "neither ACTIVE nor REFUSED" in v["why"]
+    # a LOD-only round asks for no filter: the open line is enough
+    assert rnd.aaf_cell_verdict(LOG_OPEN, {"FX_GLIDE_AA_LOD_BIAS": "auto"}, 7)["ok"]
+
+
+def _fake_registry(rnd, keys, deaf=(), deaf_reads=None, garbled=()):
+    """an agent's REGREAD/REGWRITE/EXEC reg delete over a dict; `deaf` names
+    values whose reg delete does nothing. A key that is not there answers what
+    the agent answers (agent/src/registry.c handle_regread: "Cannot open key:
+    error N"). deaf_reads: {(root, path): n} - the next n REGREADs of that key
+    fail (the connection drops); garbled: keys whose REGREAD answers an error
+    that is not the absent-key one."""
+    import json as _j
+    calls = []
+    deaf_reads = deaf_reads if deaf_reads is not None else {}
+
+    async def text(ip, c, timeout=90):
+        calls.append(c)
+        if c.startswith("REGWRITE "):
+            _, root, path, name, typ, data = c.split(" ", 5)
+            keys.setdefault((root, path), {})[name] = data
+            return "OK"
+        if c.startswith("REGREAD "):
+            root, path = c[len("REGREAD "):].split(" ", 1)
+            path = path.strip('"')
+            if deaf_reads.get((root, path), 0) > 0:
+                deaf_reads[(root, path)] -= 1
+                raise ConnectionResetError("the agent dropped the connection")
+            if (root, path) in garbled:
+                return "Invalid registry root"
+            if (root, path) not in keys:
+                return "Cannot open key: error 2"
+            return _j.dumps({"values": [{"name": n, "type": "REG_SZ", "data": d}
+                                        for n, d in keys[(root, path)].items()]})
+        m = re.match(r'EXEC reg delete "(HKLM|HKCU)\\(.+)" /v (\S+) /f$', c)
+        if m:
+            root, path, name = m.groups()
+            if name not in deaf:
+                (keys.get((root, path)) or {}).pop(name, None)
+            return "The operation completed successfully."
+        return ""
+    return text, calls
+
+
+def test_the_disarm_deletes_every_aaf_value_and_reads_it_back(rnd, monkeypatch):
+    import asyncio
+    cls = rnd.CLASS_GUID + r"\0000\Settings\Glide"
+    keys = {
+        ("HKLM", rnd.DIAG): {"SliAA": "1"},
+        ("HKLM", rnd.GLIDE_SVC_KEY): {"SSTH3_SLI_AA_CONFIGURATION": "7", "FX_GLIDE_AA_FILTER": "qx_sharp",
+                                     "FX_GLIDE_LOD_DITHER": "0"},
+        ("HKLM", cls): {"SSTH3_SLI_AA_CONFIGURATION": "7", "FX_GLIDE_AA_LOD_BIAS": "auto"},
+        ("HKCU", rnd.GLIDE_SVC_KEY): {"FX_GLIDE_AA8_ROOKS": "0"},
+        ("HKCU", "Environment"): {"FX_GLIDE_AA_FILTER_PULSE": "1", "PATH": "x"},
+    }
+    text, calls = _fake_registry(rnd, keys)
+    monkeypatch.setattr(rnd, "text", text)
+    rec = {}
+    asyncio.run(rnd.disarm("192.0.2.1", cls, rec))
+    assert rec["disarm"]["ok"], rec
+    assert len(rec["disarm"]["aaf_removed"]) == 4 and rec["disarm"]["aaf_left"] == []
+    for vals in keys.values():
+        assert not any(n.upper() in rnd.AAF_NAMES for n in vals), keys
+    # everything else stays: the cfg key, Glide's own switches, the environment
+    assert keys[("HKLM", rnd.GLIDE_SVC_KEY)] == {"SSTH3_SLI_AA_CONFIGURATION": "5", "FX_GLIDE_LOD_DITHER": "0"}
+    assert keys[("HKCU", "Environment")] == {"PATH": "x"}
+    assert all(not c.startswith("REGDELETE") for c in calls), "a value, never the key"
+    # a delete that did not take is a read-back mismatch, said
+    keys[("HKLM", rnd.GLIDE_SVC_KEY)]["FX_GLIDE_AA_FILTER"] = "qx_smooth"
+    text, calls = _fake_registry(rnd, keys, deaf={"FX_GLIDE_AA_FILTER"})
+    monkeypatch.setattr(rnd, "text", text)
+    rec = {}
+    asyncio.run(rnd.disarm("192.0.2.1", cls, rec))
+    assert not rec["disarm"]["ok"]
+    assert rec["disarm"]["aaf_left"] == [f"HKLM\\{rnd.GLIDE_SVC_KEY}:FX_GLIDE_AA_FILTER=qx_smooth"]
+
+
+def test_the_round_judges_every_aaf_cell_by_its_own_log_and_stops_on_a_changed_board(rnd):
+    """the log is deleted before each cell (so it is that cell's alone) and
+    read with DOWNLOAD after it (never EXEC type); no log, a BOARD STATE
+    CHANGED line or any register failure the Glide logged stops the round; a
+    failed AAF cell, or a filter round with no ACTIVE cell, fails it. The cell
+    loop and --aaf-shots judge through the SAME two helpers, so their rules
+    cannot drift (094g final review, 2026-12-16)."""
+    src = (BENCH / "v56k_aa_round.py").read_text()
+    body = src[src.index("async def amain"):src.index("\ndef main()")]
+    loop = body[body.index("for i, cell in enumerate(cells, 1):"):]
+    assert loop.index("await aaf_before_launch(a.host, aaf_log, traced, name)") < loop.index("subprocess.run(argv")
+    assert loop.index("subprocess.run(argv") < loop.index("await aaf_judge_launch(a.host, aaf_log, traced, outdir, name,")
+    pre = src[src.index("async def aaf_before_launch"):src.index("async def aaf_judge_launch")]
+    assert "await delete_file(ip, aaf_log)" in pre and "return f\"{aaf_log} could not be deleted before {tag}" in pre
+    judge = src[src.index("async def aaf_judge_launch"):src.index("async def glide_class_key")]
+    assert judge.index("await probe_file(ip, aaf_log)") < judge.index('if state == "unknown":') \
+        < judge.index("aaf_cell_verdict(")
+    assert "aaf_stops_round(verdict, bool(data), ran)" in judge
+    stops = src[src.index("def aaf_stops_round"):src.index("# ----", src.index("def aaf_stops_round"))]
+    assert 'verdict["board_changed"] or verdict["failures"] or (not logged and ran)' in stops
+    fetch = src[src.index("async def probe_file"):src.index("async def delete_file")]
+    assert 'f"DOWNLOAD {path}"' in fetch and "type " not in fetch
+    assert 'rec["aaf_never_active"] = True' in body
+    assert 'rec["aaf_cells_failed"] = failed' in body and "failed = aaf_failed_launches(rec)" in body
+    # the shots' environment: the --aaf switches first, then shots_env_plan's (--shots-env and the
+    # cells' carried Glide-key switches; the merge with panel 2.4.2's shots, test_the_merged_...)
+    assert "shots_env = shots_round_env(aaf_env, plan_env)" in body
+    assert body.index("shots_env = shots_round_env(aaf_env, plan_env)") < body.index("reboot(a.host)")
+    shots = body[body.index("elif not a.no_shots and aaf:"):]
+    assert "shots_argv(a, cfg, shot_dir, shots_env, games=g, res=res_)" in shots
+    assert shots.index("await aaf_before_launch(a.host, aaf_log, traced, tag)") < \
+        shots.index("subprocess.run(argv") < shots.index("await aaf_judge_launch(a.host, aaf_log, traced, outdir, tag,")
+    # the preflight reads the leftovers - and which keys it could not read -
+    # before anything is armed, and refuses on either
+    assert body.index("aaf_reads = await read_aaf(a.host, class_key)") < \
+        body.index('await set_dword(a.host, DIAG, "SliAA", 1)')
+    # (the 094g integration adds the stored overlay/CPU switches the same reads find - `stored`)
+    assert "probs = preflight_problems(diag, await procs(a.host), leftovers, unread, stored)" in body
+    assert body.index("stored = stored_glide_switches(aaf_reads)") < body.index("probs = preflight_problems(")
+    # a log that could not be READ stops the round, before any verdict is made of it
+    unk = judge.index('if state == "unknown":')
+    assert "return (" in judge[unk:judge.index("aaf_cell_verdict(")] and "why)" in judge[unk:judge.index("aaf_cell_verdict(")]
+    assert "if stop:" in loop and "return 8" in loop[loop.index("if stop:"):loop.index("d = await read_diag")]
+
+
+# --- the Glide's own failure lines, and the close of EVERY filtered chip (094g final review) ---- #
+# The verdict treated only "BOARD STATE CHANGED" as a write failure. A read-back MISMATCH that the
+# rollback re-read clean (no banner; the open says "NOT active"), a close-time restore the chip did
+# not take, a chip that no longer held the filter at the close and a failed resume all passed or
+# merely failed the cell - and the round went on (the next cell is a new process repeating the same
+# writes) and exited 0 when any other cell went ACTIVE. close_proof was a whole-log substring test:
+# in qx_smooth chip 1's "ok (stock scaler)" covered chip 3's failed restore. The logs below are
+# the Quincunx track's own round B/C cells, measured on .124, edited with the DLL's own strings.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import aaf_q4_logs as Q4  # noqa: E402
+
+SHARP = {"FX_GLIDE_AA_FILTER": "qx_sharp"}
+SMOOTH = {"FX_GLIDE_AA_FILTER": "qx_smooth"}
+
+
+def test_the_real_q4_logs_pass_and_name_every_filtered_chip(rnd):
+    for text, aaf, chips in ((Q4.Q4_SHARP_800x32, SHARP, {1}), (Q4.Q4_SMOOTH_800x32, SMOOTH, {1, 3})):
+        v = rnd.aaf_cell_verdict(text, aaf, 7)
+        assert v["ok"] and v["close_proof"] and v["failures"] == [] and not v["board_changed"], v
+        assert rnd.aaf_close_proof(text) == (chips, chips, chips)
+        assert not rnd.aaf_stops_round(v, True, True)
+        assert not any(rnd.AAF_FAIL_RE.search(ln) for ln in text.split("\r\n")), "no false failure"
+
+
+@pytest.mark.parametrize("case,text,aaf,first", [
+    ("smooth: chip 3's close restore did not read back",
+     lambda: Q4.with_close_restore_mismatch(Q4.Q4_SMOOTH_800x32, 3), SMOOTH,
+     "close: chip3 feeder -> chip 2 restored, read back"),
+    ("smooth: chip 3 no longer held the filter at the close",
+     lambda: Q4.with_close_not_the_filter(Q4.Q4_SMOOTH_800x32, 3), SMOOTH,
+     "close: chip3 feeder -> chip 2 before the restore"),
+    ("sharp: chip 1's close restore did not read back",
+     lambda: Q4.with_close_restore_mismatch(Q4.Q4_SHARP_800x32, 1), SHARP,
+     "close: chip1 feeder -> chip 0 restored, read back"),
+    ("sharp: a resume failed", lambda: Q4.with_resume_failed(Q4.Q4_SHARP_800x32), SHARP, "resume: FAILED"),
+    ("sharp: the open's write leaked, the rollback read clean (no banner)",
+     lambda: Q4.with_rollback_at_the_open(Q4.Q4_SHARP_800x32), SHARP, "open: chip3 feeder -> chip 2 point"),
+    ("smooth: the open rolled back (no banner)",
+     lambda: Q4.with_rollback_at_the_open(Q4.Q4_SMOOTH_800x32), SMOOTH, "open: read-back MISMATCH"),
+])
+def test_a_register_failure_the_glide_logged_fails_the_cell_and_stops_the_round(rnd, case, text, aaf, first):
+    log = text()
+    v = rnd.aaf_cell_verdict(log, aaf, 7)
+    assert not v["ok"] and not v["board_changed"], (case, v)
+    assert v["failures"] and v["failures"][0].startswith(first), (case, v["failures"])
+    assert "register failure" in v["why"] and "did not close Glide" not in v["why"], (case, v["why"])
+    assert rnd.aaf_stops_round(v, True, True) and rnd.aaf_stops_round(v, True, False), case
+    if "rolled back" in case or "rollback" in case:
+        assert any(" NOT active - rolled back to the stock merge" in f for f in v["failures"]), v["failures"]
+
+
+def test_the_close_must_prove_every_filtered_chip(rnd):
+    """chip 1's close lines alone do not prove a qx_smooth cell (chips 1 and 3): the cell fails
+    (not a register failure - the round goes on and fails at its end); with no close line at all
+    (the game never closed Glide) the cell keeps its note, as before"""
+    cut = Q4.drop_lines(Q4.Q4_SMOOTH_800x32, r"close: chip3 ")
+    v = rnd.aaf_cell_verdict(cut, SMOOTH, 7)
+    assert not v["ok"] and not v["close_proof"] and v["failures"] == [], v
+    assert "close-time proof INCOMPLETE" in v["why"] and "[1, 3]" in v["why"] and "[1]" in v["why"], v["why"]
+    assert not rnd.aaf_stops_round(v, True, True)
+    v = rnd.aaf_cell_verdict(Q4.drop_lines(Q4.Q4_SHARP_800x32, r" close: "), SHARP, 7)
+    assert v["ok"] and not v["close_proof"] and "NO close-time proof" in v["why"], v
+    # a restore that says "ok (stock scaler)" outside the close (a rollback's) proves nothing
+    roll = Q4.with_rollback_at_the_open(Q4.Q4_SHARP_800x32)
+    assert "rollback: chip1" in roll and rnd.aaf_close_proof(roll)[2] == set()
+
+
+def test_every_failure_line_the_glide_can_write_is_caught(rnd):
+    """the failure strings in the fork's own h5aafilter.h / hwcaaf.c (the integration clone when
+    there is one) each match AAF_FAIL_RE; the success strings do not"""
+    clone = next((c for c in (REPO / "voodoo-cleanroom/build/retro3dfx-glide",
+                              Path("/home/voidsstr/development/retro-agent/voodoo-cleanroom/build/retro3dfx-glide"))
+                  if (c / "glide3x/h5/minihwc/h5aafilter.h").is_file()), None)
+    if clone is None:
+        pytest.skip("no retro3dfx-glide clone carries h5aafilter.h - the DLL's strings were NOT read")
+    src = ((clone / "glide3x/h5/minihwc/h5aafilter.h").read_text(encoding="latin-1") +
+           (clone / "glide3x/h5/minihwc/hwcaaf.c").read_text(encoding="latin-1"))
+    for s in ("MISMATCH - the chip did not take the restore", "read-back MISMATCH - rolling every filtered",
+              "CHANGED - a write reached a chip it was not for", "NOT what the open wrote",
+              "resume: FAILED - the filter stays off", "the filtered chips were NOT restored",
+              '"open: %s NOT active - %s"', 'good ? "ok" : "MISMATCH"'):
+        assert s in src, f"the DLL no longer writes {s!r} - re-read AAF_FAIL_RE against it"
+    for line in ("open: chip1 feeder -> chip 0 BILINEAR wrote ... | read back ... -> MISMATCH",
+                 "close: chip3 feeder -> chip 2 restored, read back ... -> MISMATCH - the chip did not take "
+                 "the restore", "open: read-back MISMATCH - rolling every filtered chip back",
+                 "open: chip2 analog pair (DAC) point (not written) read back ... -> CHANGED - a write reached "
+                 "a chip it was not for", "close: chip1 feeder -> chip 0 before the restore ... -> NOT what the "
+                 "open wrote", "resume: FAILED - the filter stays off for the rest of this open",
+                 "open: Q4 sharper (4 chips, cfg 7, chip 1 filtered) NOT active - rolled back to the stock merge",
+                 "close: the board never went idle - the filtered chips were NOT restored. The kernel's next"):
+        assert rnd.AAF_FAIL_RE.search(line), line
+    for line in ("open: chip1 feeder -> chip 0 BILINEAR wrote ... | read back ... -> ok",
+                 "close: chip1 feeder -> chip 0 restored, read back ... -> ok (stock scaler)",
+                 "close: chip1 feeder -> chip 0 before the restore ... -> still the resolve filter",
+                 "open: chip0 master (DAC, analog pair) point (not written) read back ... -> unchanged",
+                 "resume: REFUSED - a chip changed; nothing written, the filter stays off for the rest",
+                 "open: ACTIVE Q4 smoother (4 chips, cfg 7, chips 1 and 3 filtered) (10 register writes)"):
+        assert not rnd.AAF_FAIL_RE.search(line), line
+
+
+# --- a read that FAILED is never "nothing there" (review follow-up 2026-12-16) -- #
+# The leftover check and the disarm's read-back read every key an AAF value could
+# hide in; a failed REGREAD was taken as an empty key, so a key nobody looked into
+# passed the preflight and a read-back that never happened reported the values
+# "removed and read back". The same for files: a DOWNLOAD that failed read as a
+# deleted C:\glideaa.log, and after a cell as "the AAF Glide never ran".
+
+def test_a_registry_read_that_failed_is_never_a_clean_key(rnd, monkeypatch):
+    import asyncio
+    import json as _j
+    # the agent's two answers, and everything that is neither
+    assert rnd.aaf_key_read(_j.dumps({"values": [{"name": "FX_GLIDE_AA_FILTER", "data": "qx_sharp"}],
+                                      "subkeys": []})) == {"FX_GLIDE_AA_FILTER": "qx_sharp"}
+    assert rnd.aaf_key_read('{"root": "HKLM", "values": [], "subkeys": []}') == {}
+    assert rnd.aaf_key_read("Cannot open key: error 2") == rnd.AAF_KEY_ABSENT
+    assert rnd.aaf_key_read("Cannot open key: error 0") == rnd.AAF_KEY_ABSENT
+    for bad in (None, "", "Invalid registry root", "REGREAD requires <root> <path> [value]",
+                '{"root": "HKLM"}', "[]", "OK"):
+        assert rnd.aaf_key_read(bad) is None, bad
+    reads = {("HKLM", "a"): {"FX_GLIDE_AA_FILTER": "qx_sharp", "X": "1"},
+             ("HKCU", "b"): rnd.AAF_KEY_ABSENT, ("HKCU", "c"): None, ("HKLM", "d"): {}}
+    assert rnd.aaf_leftovers_from(reads) == [("HKLM", "a", "FX_GLIDE_AA_FILTER", "qx_sharp")]
+    assert rnd.aaf_unreadable(reads) == [("HKCU", "c")]
+    probs = rnd.preflight_problems({}, [], [], [("HKCU", "c")])
+    assert len(probs) == 1 and "HKCU\\c could not be read" in probs[0] and "unread" in probs[0]
+    assert rnd.preflight_problems({}, [], [], []) == []
+
+    monkeypatch.setattr(rnd, "AAF_RETRY_S", 0)
+    cls = rnd.CLASS_GUID + r"\0000\Settings\Glide"
+    env = ("HKCU", "Environment")
+    base = {("HKLM", rnd.DIAG): {"SliAA": "1"},
+            ("HKLM", rnd.GLIDE_SVC_KEY): {"SSTH3_SLI_AA_CONFIGURATION": "7"},
+            ("HKLM", cls): {"SSTH3_SLI_AA_CONFIGURATION": "7"},
+            env: {"PATH": "x"}}
+    # a drop the next try gets past is read; one that never ends is UNREADABLE
+    keys = {k: dict(v) for k, v in base.items()}
+    text, calls = _fake_registry(rnd, keys, deaf_reads={env: rnd.AAF_READ_TRIES - 1})
+    monkeypatch.setattr(rnd, "text", text)
+    reads = asyncio.run(rnd.read_aaf("192.0.2.1", cls))
+    assert reads[env] == {"PATH": "x"}
+    assert reads[("HKCU", r"Software\3Dfx Interactive\Voodoo5\glide")] == rnd.AAF_KEY_ABSENT
+    text, calls = _fake_registry(rnd, keys, deaf_reads={env: 99},
+                                 garbled={("HKLM", rnd.GLIDE_SVC_KEY)})
+    monkeypatch.setattr(rnd, "text", text)
+    reads = asyncio.run(rnd.read_aaf("192.0.2.1", cls))
+    assert reads[env] is None and reads[("HKLM", rnd.GLIDE_SVC_KEY)] is None
+    assert sorted(rnd.aaf_unreadable(reads)) == sorted([env, ("HKLM", rnd.GLIDE_SVC_KEY)])
+    assert sum(1 for c in calls if c == "REGREAD HKCU Environment") == rnd.AAF_READ_TRIES
+
+    # the disarm: nothing found, but a key it could not read - NOT ok, and said
+    keys = {k: dict(v) for k, v in base.items()}
+    text, calls = _fake_registry(rnd, keys, deaf_reads={env: 99})
+    monkeypatch.setattr(rnd, "text", text)
+    rec = {}
+    asyncio.run(rnd.disarm("192.0.2.1", cls, rec))
+    assert not rec["disarm"]["ok"], rec
+    assert rec["disarm"]["aaf_unreadable"] == ["HKCU\\Environment"]
+    # a value deleted, then a read-back that fails: not "removed and read back"
+    keys = {k: dict(v) for k, v in base.items()}
+    keys[("HKLM", rnd.GLIDE_SVC_KEY)]["FX_GLIDE_AA_FILTER"] = "qx_sharp"
+    text, calls = _fake_registry(rnd, keys)
+
+    async def text_then_deaf(ip, c, timeout=90):
+        # once the value has been deleted, that key's read-back never answers
+        if c.startswith("REGREAD") and rnd.GLIDE_SVC_KEY in c and "HKLM" in c and \
+                any(x.startswith("EXEC reg delete") for x in calls):
+            raise ConnectionResetError("dropped")
+        return await text(ip, c, timeout)
+    monkeypatch.setattr(rnd, "text", text_then_deaf)
+    rec = {}
+    asyncio.run(rnd.disarm("192.0.2.1", cls, rec))
+    assert rec["disarm"]["aaf_removed"] == [f"HKLM\\{rnd.GLIDE_SVC_KEY}:FX_GLIDE_AA_FILTER=qx_sharp"]
+    assert not rec["disarm"]["ok"] and rec["disarm"]["aaf_unreadable"] == [f"HKLM\\{rnd.GLIDE_SVC_KEY}"]
+    # control: every key read, every value gone - ok
+    keys = {k: dict(v) for k, v in base.items()}
+    keys[("HKLM", rnd.GLIDE_SVC_KEY)]["FX_GLIDE_AA_FILTER"] = "qx_sharp"
+    text, calls = _fake_registry(rnd, keys)
+    monkeypatch.setattr(rnd, "text", text)
+    rec = {}
+    asyncio.run(rnd.disarm("192.0.2.1", cls, rec))
+    assert rec["disarm"]["ok"] and rec["disarm"]["aaf_unreadable"] == [], rec
+
+
+def test_a_file_check_that_failed_is_never_a_missing_file(rnd, monkeypatch):
+    import asyncio
+    replies = {
+        "C:\\gone.log": (rnd.RESP_ERROR, b"Cannot open file: error 2"),
+        "C:\\nodir\\x.log": (rnd.RESP_ERROR, b"Cannot open file: error 3"),
+        "C:\\busy.log": (rnd.RESP_ERROR, b"Cannot open file: error 32"),
+        "C:\\big.log": (rnd.RESP_ERROR, b"File too large or error getting size"),
+        "C:\\here.log": (rnd.RESP_OK_BINARY, b"open: ACTIVE ..."),
+        "C:\\empty.log": (rnd.RESP_OK_BINARY, b""),
+    }
+
+    async def cmd(ip, c, timeout=90, payload=None):
+        assert c.startswith("DOWNLOAD "), c
+        path = c[len("DOWNLOAD "):]
+        if path == "C:\\dropped.log":
+            raise ConnectionResetError("the agent dropped the connection")
+        return replies[path]
+
+    async def text(ip, c, timeout=90):
+        assert c.startswith("EXEC cmd /c if exist "), c
+        return ""
+    monkeypatch.setattr(rnd, "cmd", cmd)
+    monkeypatch.setattr(rnd, "text", text)
+    monkeypatch.setattr(rnd, "AAF_RETRY_S", 0)
+    probe = lambda p: asyncio.run(rnd.probe_file("192.0.2.1", p))   # noqa: E731
+    assert probe("C:\\gone.log") == ("absent", None)
+    assert probe("C:\\nodir\\x.log") == ("absent", None)
+    assert probe("C:\\here.log") == ("present", b"open: ACTIVE ...")
+    assert probe("C:\\empty.log") == ("present", b"")
+    for p in ("C:\\busy.log", "C:\\big.log", "C:\\dropped.log"):
+        state, why = probe(p)
+        assert state == "unknown" and why, p
+    # a deletion is proven by the agent saying the file is gone - nothing else
+    dele = lambda p: asyncio.run(rnd.delete_file("192.0.2.1", p))   # noqa: E731
+    assert dele("C:\\gone.log") is True
+    for p in ("C:\\here.log", "C:\\busy.log", "C:\\dropped.log", "C:\\big.log"):
+        assert dele(p) is False, p
+    assert asyncio.run(rnd.fetch_file("192.0.2.1", "C:\\here.log")) == b"open: ACTIVE ..."
+    assert asyncio.run(rnd.fetch_file("192.0.2.1", "C:\\dropped.log")) is None
+    # an EMPTY log is said as such - it is not "no log"
+    v = rnd.aaf_cell_verdict("", {"FX_GLIDE_AA_FILTER": "qx_sharp"}, 7)
+    assert not v["ok"] and "EMPTY" in v["why"] and "NO C:" not in v["why"]
+
+
 # --------------------------------------------------------------------------- #
 # Panel 2.4.2 (review of panel 2.4.1, the MAJOR finding): the round's shots must
 # picture what its cells measured. Every v56k_bench / v56k_shots launch BLANKS the
@@ -432,7 +962,9 @@ def test_cells_that_disagree_on_a_glide_key_switch_stop_the_round_before_its_reb
     cf.write_text(_j.dumps([list(c) for c in cells]))
     base = dict(host="192.0.2.1", cfg=7, cells_file=str(cf), only=[], shots_env=[], no_shots=False,
                 shots_games=None, shots_res=None, no_reboot=False, settle=0, cell_timeout=1,
-                allow_suspect=False)
+                allow_suspect=False,
+                # the --aaf options amain reads (off), as argparse sets them - the 094g round tool
+                attended=False, filter_proven=False, no_trace=False, remove_aaf_leftovers=False)
 
     def boom(*a, **k):
         raise AssertionError("the round reached for the box")
@@ -541,3 +1073,78 @@ def test_the_shots_and_the_repro_say_a_blanked_glide_key_value(shots):
     k = body.index("env = bench_env(cfg)")
     assert k < body.index("glide_key_values_blanked(gs, env)") < body.index("await t.prepare(box, w, h, a.depth, env)")
     assert "glide_settings_unread(gs)" in body and "!!! NOT APPLIED: {name} is set" in body
+
+
+# --------------------------------------------------------------------------- #
+# The 094g round tool merged with panel 2.4.2's shots (worktree-glide094 brought up
+# to date with master, 2026-12-17). An --aaf round's switches reach every cell through
+# bench_argv(env=...), never a cell's own --env, so shots_env_plan cannot see them:
+# they lead the shots' environment and the plan's values (--shots-env, the cells'
+# carried Glide-key switches) follow and win a name both give. A round that takes NO
+# shots (an --aaf round without --aaf-shots) has no picture for its cells to disagree
+# about, so it refuses nothing for them; with --aaf-shots it refuses as any round does.
+# --------------------------------------------------------------------------- #
+
+def test_the_merged_shots_env_leads_with_the_aaf_switches_and_the_plan_wins_a_name(rnd, tmp_path):
+    from types import SimpleNamespace
+    aaf_env = rnd.aaf_cell_env({"FX_GLIDE_AA_FILTER": "qx_sharp"}, 7)       # + the flushed trace
+    assert "FX_GLIDE_TRACE=2" in aaf_env
+    env = rnd.shots_round_env(aaf_env, {})
+    assert env == {"FX_GLIDE_AA_FILTER": "qx_sharp", "FX_GLIDE_TRACE": "2",
+                   "FX_GLIDE_TRACE_FILE": rnd.AAF_TRACE}, env
+    # the operator's word (--shots-env, through the plan) wins the name both give
+    plan, carried, problems, _ = rnd.shots_env_plan(_qcells([], []), ["FX_GLIDE_AA_FILTER= "])
+    assert not problems and not carried
+    env = rnd.shots_round_env(aaf_env, plan)
+    assert env["FX_GLIDE_AA_FILTER"] == " " and env["FX_GLIDE_TRACE"] == "2"
+    # ...and so does a switch every cell's own --env carries (it follows the --aaf switches
+    # on each cell's command line too)
+    plan, carried, problems, _ = rnd.shots_env_plan(_qcells(["--env", "FX_GLIDE_AA_FILTER=qx_smooth"]), [])
+    assert carried == {"FX_GLIDE_AA_FILTER": "qx_smooth"} and not problems
+    assert rnd.shots_round_env(aaf_env, plan)["FX_GLIDE_AA_FILTER"] == "qx_smooth"
+    bench = sys.modules.get("v56k_bench") or _load("v56k_bench")
+    cell = rnd.bench_argv(_qcells(["--env", "FX_GLIDE_AA_FILTER=qx_smooth"])[0], 7, "192.0.2.1", tmp_path,
+                          env=aaf_env)
+    assert [cell[k + 1] for k, x in enumerate(cell) if x == "--env" and
+            cell[k + 1].startswith("FX_GLIDE_AA_FILTER=")][-1] == "FX_GLIDE_AA_FILTER=qx_smooth"
+    assert bench.bench_env(7, {"FX_GLIDE_AA_FILTER": "qx_smooth"})["FX_GLIDE_AA_FILTER"] == "qx_smooth"
+    # one --env per name, the --aaf-shots launch's one game and one resolution
+    a = SimpleNamespace(host="192.0.2.1", shots_games=None, shots_res=None)
+    argv = rnd.shots_argv(a, 7, tmp_path / "shots", env, games="quake3", res="640x480")
+    envs = [argv[k + 1] for k, x in enumerate(argv) if x == "--env"]
+    assert len(envs) == len({e.split("=", 1)[0] for e in envs}) and "FX_GLIDE_AA_FILTER= " in envs
+    assert argv[argv.index("--games") + 1] == "quake3" and argv[argv.index("--res") + 1] == "640x480"
+    # without an --aaf round the shots get exactly the plan's
+    assert rnd.shots_round_env([], {"K": "v"}) == {"K": "v"}
+
+
+def test_an_aaf_round_refuses_disagreeing_cells_only_when_it_takes_shots(rnd, tmp_path):
+    import asyncio
+    import json as _j
+    from types import SimpleNamespace
+    cells = _qcells([], ["--env", "FX_GLIDE_OSD=fps"], ["--env", "FX_GLIDE_OSD=fps"])
+    cf = tmp_path / "cells.json"
+    cf.write_text(_j.dumps([list(c) for c in cells]))
+    base = dict(host="192.0.2.1", cfg=7, cells_file=str(cf), only=[], shots_env=[], no_shots=False,
+                shots_games=None, shots_res=None, no_reboot=False, settle=0, cell_timeout=1,
+                allow_suspect=False, attended=True, filter_proven=False, no_trace=False,
+                remove_aaf_leftovers=False, aaf_map={"FX_GLIDE_AA_FILTER": "qx_sharp"})
+
+    def boom(*a, **k):
+        raise AssertionError("the round reached for the box")
+    orig = (rnd.reboot, rnd.alive, rnd.cmd)
+    rnd.reboot, rnd.alive, rnd.cmd = boom, boom, boom
+    try:
+        # no --aaf-shots: the round takes no shots, so the dry run plans it (exit 0, not 8)
+        rc = asyncio.run(rnd.amain(SimpleNamespace(**base, aaf_shots=False, outdir=str(tmp_path / "a"),
+                                                   dry_run=True)))
+        assert rc == 0, rc
+        # --aaf-shots: the captures would picture one of two cell states - refused before the reboot
+        rc = asyncio.run(rnd.amain(SimpleNamespace(**base, aaf_shots=True, outdir=str(tmp_path / "b"),
+                                                   dry_run=False)))
+        assert rc == 8, rc
+        rec = _j.loads((tmp_path / "b" / "round.json").read_text())
+        assert rec["stopped"].startswith("shots: the cells disagree on FX_GLIDE_OSD"), rec["stopped"]
+        assert rec["aaf"] == {"FX_GLIDE_AA_FILTER": "qx_sharp"} and rec["cells"] == []
+    finally:
+        rnd.reboot, rnd.alive, rnd.cmd = orig

@@ -24,7 +24,16 @@
 #   voidsstr/retro3dfx-glide <- sezero/glide
 #   voidsstr/retro3dfx-gl    <- sezero/MesaFX-6.2
 #
-# Usage: ./build-stack.sh [workdir]   (default: ./build)   [--debug]
+# Usage: ./build-stack.sh [workdir]   (default: ./build)   [--debug] [--h5-only]
+#
+#   --h5-only  build ONLY the two h5 (Voodoo 4/5) glide3x variants -
+#              out/glide3x_h5.dll (C triangle setup) and out/glide3x_h5_x86.dll
+#              (asm + 3DNow!/MMX/SSE) - with their import libs and the SDK
+#              headers, then stop: no h3/cvg/glide2x lane, no MesaFX, and no
+#              retro3dfx-gl clone. Same H5ARGS as a full run, so the two DLLs are
+#              the ones a full run would emit (for the asm-vs-C A/B on the
+#              V5 6000; written 2026-12-07, landed 2026-12-16 with the 104fa84
+#              asm build in vcr-kmd/evidence/perf_1216/asmglide/).
 
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -35,14 +44,14 @@ CPU=pentium3            # -mtune target; override for the actual retro CPU
 GLIDE_FORK=https://github.com/voidsstr/retro3dfx-glide.git
 GL_FORK=https://github.com/voidsstr/retro3dfx-gl.git
 
-DEBUGBUILD=""; ARGS=()
-for a in "$@"; do case "$a" in --debug) DEBUGBUILD="DEBUG=1";; *) ARGS+=("$a");; esac; done
+DEBUGBUILD=""; H5ONLY=""; ARGS=()
+for a in "$@"; do case "$a" in --debug) DEBUGBUILD="DEBUG=1";; --h5-only) H5ONLY=1;; *) ARGS+=("$a");; esac; done
 WORK="${ARGS[0]:-$HERE/build}"; OUT="$HERE/out"
 command -v ${CROSS}gcc >/dev/null || { echo "FATAL: ${CROSS}gcc missing"; exit 1; }
 mkdir -p "$WORK" "$OUT" "$OUT/sdk/include" "$OUT/sdk/lib"
 cd "$WORK"
 
-# --- nasm (glide2x cpuid.asm) ------------------------------------------------
+# --- nasm (glide2x cpuid.asm; the h5 asm variant's xdraw*/xtexdl*.asm) ------
 if ! command -v nasm >/dev/null && [ ! -x "$WORK/nasm-install/bin/nasm" ]; then
     echo "== building local nasm =="
     curl -sL --max-time 120 -o nasm.tar.xz \
@@ -55,7 +64,7 @@ fi
 
 # --- clone/update our forks --------------------------------------------------
 [ -d retro3dfx-glide ] || git clone -q "$GLIDE_FORK"
-[ -d retro3dfx-gl ]    || git clone -q "$GL_FORK"
+[ -d retro3dfx-gl ]    || [ -n "$H5ONLY" ] || git clone -q "$GL_FORK"
 
 # ============================================================================
 #  1) retro3dfx-glide  ->  glide3x.dll / glide2x.dll  (our Glide fork)
@@ -179,6 +188,11 @@ make -C "$GTREE/glide3x" -f Makefile.mingw "${H5ARGS[@]}" clean >/dev/null 2>&1 
 cp "$GTREE"/glide3x/h5/glide3/src/{glide,g3ext,glidesys,glideutl}.h "$OUT/sdk/include/" 2>/dev/null || true
 cp "$GTREE"/glide3x/h5/incsrc/sst1vid.h "$OUT/sdk/include/" 2>/dev/null || true
 cp "$GTREE"/swlibs/fxmisc/3dfx.h "$OUT/sdk/include/" 2>/dev/null || true
+if [ -n "$H5ONLY" ]; then
+  echo; echo "== --h5-only: the two h5 variants (no h3/cvg/glide2x lane, no MesaFX) =="
+  ls -la "$OUT/glide3x_h5.dll" "$OUT/glide3x_h5_x86.dll"
+  exit 0
+fi
 
 echo "== retro3dfx-glide: glide3x h3 (Voodoo3) =="
 make -C "$GTREE/glide3x" -f Makefile.mingw CROSS="$CROSS" FX_GLIDE_HW=h3 $DEBUGBUILD "$HOSTFIX" "$LDFIX" "$DTFIX" "$GLIDEOPT" >/dev/null
