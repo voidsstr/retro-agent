@@ -616,6 +616,17 @@ static const ctl_row ctl_rows[] = {
       "player's hands can go dark). DOOM 3 needs image_useNormalCompression 1 for it. "
       "Skip drops the bump pass before it is transformed or drawn: fastest, the flat look "
       "of the patched exe." },
+    /* 2.4.3: what face mode did on .124 (ICD 0.1.94, 2026-12-16). perf_1216/icd094: 4,512
+     * cube draws drawn on the card, every drop counter 0 - not "all": the defaults count
+     * 4,752 dropped before T&L, face mode counts a draw at its render start (the 240 most
+     * likely clipped away whole, not checked) - and 11.6 fps with it and without at 640x480
+     * (two runs each; 9.4 against 9.5 at 1024x768, one each). perf_1216/facesky (every
+     * 100th frame of demo1, both arms): demo1 has no sky; where face mode changes the
+     * picture it is glass (frames 1400, 1500, 1700), and at 1700 a lighter band at the
+     * pane's left edge may be a cube-face boundary or that face's content - a reference
+     * render would settle it. So the default stays "skip". 2.4.2 said "not yet run on this
+     * board" and gave the design's estimate of the split (about a thousand triangles a
+     * frame at most, impl-cubeface.md; the icd094 run drew 320,114 in 2,148 frames). */
     { CTL_ID_GL_CUBEMAP, CTL_LANE_VCR, CTL_TAB_GL, CTL_ST_ENV, "RETROGL_CUBEMAP", CTL_K_CHOICE, CTL_WHEN_EXPLORER, CTL_F_R_ICD, ctl_c_cubemap, 0, 0, 0,
       "DOOM 3-class features (emulated)", "Cube maps",
       "The card cannot sample a cube map. Its faces are kept in system memory for the "
@@ -623,11 +634,14 @@ static const ctl_row ctl_rows[] = {
       "glass reflections) is not drawn - it is dropped before it is transformed. 'Face by "
       "face' draws them: "
       "each face is also kept as a 2D texture, the CPU picks the face for every triangle of "
-      "such a surface and splits a triangle that crosses a face edge (in DOOM 3's demo1 "
-      "about a thousand triangles a frame, well under a millisecond), and the card does the "
+      "such a surface and splits a triangle that crosses a face edge, and the card does the "
       "lookup, filtering and blending with no extra pass or fill. It costs a second "
       "system-memory copy of every cube face, and texture memory only for the faces drawn. "
-      "Face by face: ICD 0.1.94+, not yet run on this board." },
+      "Face by face (ICD 0.1.94+) ran on this board: in DOOM 3's demo1 it drew 4,512 cube "
+      "draws on the card, none dropped, as fast as the default (perf_1216/icd094). Compared "
+      "at every 100th frame (perf_1216/facesky), it adds glass reflections the default "
+      "leaves out; one band at a pane's edge may be a cube-face seam (not settled). No sky "
+      "has been seen (demo1 has none), so it is not the default." },
     { CTL_ID_GL_STENCIL2S, CTL_LANE_VCR, CTL_TAB_GL, CTL_ST_ENV, "RETROGL_STENCIL2S", CTL_K_CHOICE, CTL_WHEN_EXPLORER, CTL_F_R_ICD, ctl_c_stencil2s, 0, 0, 0,
       "DOOM 3-class features (emulated)", "Two-sided stencil",
       "Lets DOOM 3 send each shadow volume once instead of twice: the driver transforms "

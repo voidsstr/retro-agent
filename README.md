@@ -55,7 +55,7 @@ Each row links, in page order, to its section below and to the documents for tha
 
 ## Contents
 
-- **[The 3dfx driver work](#the-3dfx-driver-work)**: [two driver lanes](#two-driver-lanes) · [the clean-room stack](#the-clean-room-stack-on-the-voodoo-5-6000) · [where the code came from](#where-the-code-came-from) · [inside the Voodoo 5 6000](#inside-the-voodoo-5-6000) · [how a frame reaches the monitor](#how-a-frame-reaches-the-monitor) · [optimizing the stack](#optimizing-the-stack) · [DOOM 3](#doom-3-on-a-2000-era-chip) · [benchmarks](#benchmarks-on-the-voodoo-5-6000) · [building, testing, debugging and deploying](#building-testing-debugging-and-deploying-the-drivers) · [in progress](#in-progress-glide-094-quincunx-aa-panel-242)
+- **[The 3dfx driver work](#the-3dfx-driver-work)**: [two driver lanes](#two-driver-lanes) · [the clean-room stack](#the-clean-room-stack-on-the-voodoo-5-6000) · [where the code came from](#where-the-code-came-from) · [inside the Voodoo 5 6000](#inside-the-voodoo-5-6000) · [how a frame reaches the monitor](#how-a-frame-reaches-the-monitor) · [optimizing the stack](#optimizing-the-stack) · [DOOM 3](#doom-3-on-a-2000-era-chip) · [benchmarks](#benchmarks-on-the-voodoo-5-6000) · [building, testing, debugging and deploying](#building-testing-debugging-and-deploying-the-drivers) · [in progress](#in-progress-glide-094-quincunx-aa-panel-243)
 - **[The fleet agent](#the-fleet-agent)**: [the agent and its protocol](#the-agent-and-its-protocol) · [security and intended use](#security-and-intended-use) · [getting started](#getting-started) · [Retro Chat and the brain](#retro-chat-and-the-brain) · [staged games](#staged-games-the-capability-gate-and-gameres) · [unattended PXE imaging](#unattended-pxe-imaging) · [the DOS lane](#the-dos-lane) · [LAN multiplayer, IPX and game servers](#lan-multiplayer-ipx-and-game-servers) · [Fleet AI](#fleet-ai) · [the desktop](#the-desktop) · [fleet services](#fleet-services) · [looking after old hardware](#looking-after-old-hardware) · [Claude Code skills](#claude-code-skills)
 - **[Testing](#testing)**: [Win32 code on a Linux host](#testing-win32-code-on-a-linux-host) · [every verified fix gets a test](#every-verified-fix-gets-a-test) · [on the hardware](#on-the-hardware)
 - **[Building and contributing](#building-and-contributing)**: every component's build, versions and releases · [contributing](#contributing)
@@ -270,19 +270,19 @@ other changes we tried, with what they measured.*
 | Kept | OpenGL ICD | Ceiling test: the lightmap pass | 0.1.60 · 38% of the frame: the single-pass prize | +62% ceiling | [`voodoo-cleanroom/README.md`](voodoo-cleanroom/README.md), line 1574 |
 | Also tried | OpenGL ICD | 0.1.52 five multitexture theories |  | refuted | [`voodoo-cleanroom/README.md`](voodoo-cleanroom/README.md), line 1572 |
 | Also tried | OpenGL ICD | partial lightmap uploads |  | +0.7% ceiling, retired | [`voodoo-cleanroom/README.md`](voodoo-cleanroom/README.md), line 1572 |
-| Also tried | OpenGL ICD | 0.1.52 -mtune=pentium4 |  | neutral, kept | [`voodoo-cleanroom/CHANGELOG.md`](voodoo-cleanroom/CHANGELOG.md), line 2004 |
+| Also tried | OpenGL ICD | 0.1.52 -mtune=pentium4 |  | neutral, kept | [`voodoo-cleanroom/CHANGELOG.md`](voodoo-cleanroom/CHANGELOG.md), line 2005 |
 
 **24–25 September · Voodoo 5 6000 in .124** · Athlon XP 2400+ · hybrid: our ICD + our h5 Glide, AmigaMerlin's display driver
 
 |  | Layer | Change | What it measured | Result | Source |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | Kept | Glide | Our h5 Glide opens the board | fixes H1-H7 and G3 · then four chips in SLI | 4 chips | [`voodoo-cleanroom/README.md`](voodoo-cleanroom/README.md), line 1692 |
-| Kept | OpenGL ICD | Reload only the changed rows | 0.1.71 · Quake II 1024x768: 49.3 → 108.2 fps | +119% | [`voodoo-cleanroom/CHANGELOG.md`](voodoo-cleanroom/CHANGELOG.md), line 1696 |
-| Kept | OpenGL ICD | Read the SGIS switch once | 0.1.72 · a getenv per call · 108.2 → 152.4 fps | +41% | [`voodoo-cleanroom/CHANGELOG.md`](voodoo-cleanroom/CHANGELOG.md), line 1697 |
-| Kept | OpenGL ICD | Lazy texture-unit select | 0.1.73 · Quake II 1024x768: 152.4 → 162.6 fps | +6.7% | [`voodoo-cleanroom/CHANGELOG.md`](voodoo-cleanroom/CHANGELOG.md), line 1698 |
-| Kept | OpenGL ICD | Lightmap patches as sub-rows | 0.1.74 + a Glide fix · 162.6 → 176.3 fps | +8.4% | [`voodoo-cleanroom/CHANGELOG.md`](voodoo-cleanroom/CHANGELOG.md), line 1678 |
-| Kept | OpenGL ICD | Single-pass multitexture | 0.1.75 default · 176.3 vs two-pass 132.1 fps | +33% | [`voodoo-cleanroom/CHANGELOG.md`](voodoo-cleanroom/CHANGELOG.md), line 1659 |
-| Also tried | OpenGL ICD | 0.1.69 clipped-path batching |  | no gain, reverted | [`voodoo-cleanroom/CHANGELOG.md`](voodoo-cleanroom/CHANGELOG.md), line 1718 |
+| Kept | OpenGL ICD | Reload only the changed rows | 0.1.71 · Quake II 1024x768: 49.3 → 108.2 fps | +119% | [`voodoo-cleanroom/CHANGELOG.md`](voodoo-cleanroom/CHANGELOG.md), line 1697 |
+| Kept | OpenGL ICD | Read the SGIS switch once | 0.1.72 · a getenv per call · 108.2 → 152.4 fps | +41% | [`voodoo-cleanroom/CHANGELOG.md`](voodoo-cleanroom/CHANGELOG.md), line 1698 |
+| Kept | OpenGL ICD | Lazy texture-unit select | 0.1.73 · Quake II 1024x768: 152.4 → 162.6 fps | +6.7% | [`voodoo-cleanroom/CHANGELOG.md`](voodoo-cleanroom/CHANGELOG.md), line 1699 |
+| Kept | OpenGL ICD | Lightmap patches as sub-rows | 0.1.74 + a Glide fix · 162.6 → 176.3 fps | +8.4% | [`voodoo-cleanroom/CHANGELOG.md`](voodoo-cleanroom/CHANGELOG.md), line 1679 |
+| Kept | OpenGL ICD | Single-pass multitexture | 0.1.75 default · 176.3 vs two-pass 132.1 fps | +33% | [`voodoo-cleanroom/CHANGELOG.md`](voodoo-cleanroom/CHANGELOG.md), line 1660 |
+| Also tried | OpenGL ICD | 0.1.69 clipped-path batching |  | no gain, reverted | [`voodoo-cleanroom/CHANGELOG.md`](voodoo-cleanroom/CHANGELOG.md), line 1719 |
 
 **26–30 September · our kernel driver** · all ours: our ICD + our h5 Glide + vcr-kmd, on .124
 
@@ -291,30 +291,30 @@ other changes we tried, with what they measured.*
 | Kept | vcr-kmd | Four-chip SLI from our kernel | Quake II 640x480: 201.3 vs 201.5 fps on AmigaMerlin's | parity | [`voodoo-cleanroom/README.md`](voodoo-cleanroom/README.md), line 1768 |
 | Kept | vcr-kmd | Flips without a vsync wait | Direct3D · d3dprobe: 85.0 → 151.2 fps | +78% | [`voodoo-cleanroom/README.md`](voodoo-cleanroom/README.md), line 1771 |
 | Kept | vcr-kmd | READ_EN on the master pair | the vendor AA recipe: 2x, 4x and 8x in games | AA works | [`voodoo-cleanroom/vcr-kmd/README.md`](voodoo-cleanroom/vcr-kmd/README.md), line 102 |
-| Kept | OpenGL ICD | Bounded context pump | 0.1.76 · UT99 OpenGL start-up took 220 s | 5.9 s | [`docs/v56k-benchmark-plan.md`](docs/v56k-benchmark-plan.md), line 1371 |
+| Kept | OpenGL ICD | Bounded context pump | 0.1.76 · UT99 OpenGL start-up took 220 s | 5.9 s | [`docs/v56k-benchmark-plan.md`](docs/v56k-benchmark-plan.md), line 1381 |
 | Also tried | vcr-kmd | first kernel AA setup |  | wedged the box, replaced | [`voodoo-cleanroom/README.md`](voodoo-cleanroom/README.md), line 1773 |
 
 **October – December 2026 · all ours** · the Voodoo 5 6000 in .124 · OpenGL on four chips, Direct3D on one
 
 |  | Layer | Change | What it measured | Result | Source |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| Kept | OpenGL ICD | No forced LOD bias | 0.1.86 · RtCW 1024x768x32 A/B/A: 52.5 / 63.6 / 52.2 | +21.5% | [`voodoo-cleanroom/CHANGELOG.md`](voodoo-cleanroom/CHANGELOG.md), line 1464 |
+| Kept | OpenGL ICD | No forced LOD bias | 0.1.86 · RtCW 1024x768x32 A/B/A: 52.5 / 63.6 / 52.2 | +21.5% | [`voodoo-cleanroom/CHANGELOG.md`](voodoo-cleanroom/CHANGELOG.md), line 1465 |
 | Kept | Glide | Mipmap dithering off | Quake III 1024x768x32: 97.2, 97.5 → 108.1, 108.2 fps | +11.1% | [`voodoo-cleanroom/vcr-kmd/evidence/perf_1215/README.md`](voodoo-cleanroom/vcr-kmd/evidence/perf_1215/README.md), line 111 |
 | Kept | vcr-kmd | Wait out a pending flip | System Shock 2 stops flickering: 21.72 → 19.16 fps | −11.8% | [`voodoo-cleanroom/vcr-kmd/evidence/perf_1205/ss2_flicker/README.md`](voodoo-cleanroom/vcr-kmd/evidence/perf_1205/ss2_flicker/README.md), line 37 |
 | Kept | vcr-kmd | Tiled render targets | System Shock 2: ~21.2 → 31.93 fps | +50% | [`voodoo-cleanroom/vcr-kmd/README.md`](voodoo-cleanroom/vcr-kmd/README.md), line 113 |
 | Kept | Glide | ddglide: DirectX 6 on Glide | SS2: HAL one chip 32.3 → 4 chips 99.9, 100 Hz cap | +209% | [`voodoo-cleanroom/ddglide/README.md`](voodoo-cleanroom/ddglide/README.md), line 33 |
-| Kept | OpenGL ICD | Skip repeated Glide calls | 0.1.89 default · Quake III: 107.8 → 109.7 fps | +1.8% | [`voodoo-cleanroom/CHANGELOG.md`](voodoo-cleanroom/CHANGELOG.md), line 1231 |
-| Kept | OpenGL ICD | FXT1 when the game asks | 0.1.89 · Quake III: 108.2 → 114.9 fps | +6% | [`voodoo-cleanroom/CHANGELOG.md`](voodoo-cleanroom/CHANGELOG.md), line 1247 |
-| Kept | OpenGL ICD | FXT1 for every texture, opt-in | 0.1.92 · Quake III: 121.6 → 134.8 fps | +10.9% | [`voodoo-cleanroom/CHANGELOG.md`](voodoo-cleanroom/CHANGELOG.md), line 861 |
-| Kept | OpenGL ICD | Two-sided stencil, emulated | 0.1.93 · DOOM 3: one transform, two walks | +3.1% | [`voodoo-cleanroom/CHANGELOG.md`](voodoo-cleanroom/CHANGELOG.md), line 559 |
-| Kept | OpenGL ICD | Stock DOOM 3: DOT3, cube maps | 0.1.93 r10 · bump mapping on, 640x480: 11.6 fps | runs | [`voodoo-cleanroom/CHANGELOG.md`](voodoo-cleanroom/CHANGELOG.md), line 443 |
-| Also tried | OpenGL ICD | 0.1.81 third colour buffer |  | no gain | [`voodoo-cleanroom/CHANGELOG.md`](voodoo-cleanroom/CHANGELOG.md), line 1550 |
-| Also tried | OpenGL ICD | 0.1.85 -mtune=athlon-xp |  | +0.6% at most | [`voodoo-cleanroom/CHANGELOG.md`](voodoo-cleanroom/CHANGELOG.md), line 1486 |
+| Kept | OpenGL ICD | Skip repeated Glide calls | 0.1.89 default · Quake III: 107.8 → 109.7 fps | +1.8% | [`voodoo-cleanroom/CHANGELOG.md`](voodoo-cleanroom/CHANGELOG.md), line 1232 |
+| Kept | OpenGL ICD | FXT1 when the game asks | 0.1.89 · Quake III: 108.2 → 114.9 fps | +6% | [`voodoo-cleanroom/CHANGELOG.md`](voodoo-cleanroom/CHANGELOG.md), line 1248 |
+| Kept | OpenGL ICD | FXT1 for every texture, opt-in | 0.1.92 · Quake III: 121.6 → 134.8 fps | +10.9% | [`voodoo-cleanroom/CHANGELOG.md`](voodoo-cleanroom/CHANGELOG.md), line 862 |
+| Kept | OpenGL ICD | Two-sided stencil, emulated | 0.1.93 · DOOM 3: one transform, two walks | +3.1% | [`voodoo-cleanroom/CHANGELOG.md`](voodoo-cleanroom/CHANGELOG.md), line 560 |
+| Kept | OpenGL ICD | Stock DOOM 3: DOT3, cube maps | 0.1.93 r10 · bump mapping on, 640x480: 11.6 fps | runs | [`voodoo-cleanroom/CHANGELOG.md`](voodoo-cleanroom/CHANGELOG.md), line 444 |
+| Also tried | OpenGL ICD | 0.1.81 third colour buffer |  | no gain | [`voodoo-cleanroom/CHANGELOG.md`](voodoo-cleanroom/CHANGELOG.md), line 1551 |
+| Also tried | OpenGL ICD | 0.1.85 -mtune=athlon-xp |  | +0.6% at most | [`voodoo-cleanroom/CHANGELOG.md`](voodoo-cleanroom/CHANGELOG.md), line 1487 |
 | Also tried | OpenGL ICD | 16-bit textures |  | +17%, not adopted | [`voodoo-cleanroom/vcr-kmd/evidence/perf_1205/lodbias_ab/README.md`](voodoo-cleanroom/vcr-kmd/evidence/perf_1205/lodbias_ab/README.md), line 30 |
 | Also tried | OpenGL ICD | 0.1.87 triangle strips |  | no gain | [`voodoo-cleanroom/README.md`](voodoo-cleanroom/README.md), line 1599 |
 | Also tried | OpenGL ICD | 0.1.88 eager texture download |  | no gain | [`voodoo-cleanroom/README.md`](voodoo-cleanroom/README.md), line 1605 |
 | Also tried | Glide | hidden-geometry culler |  | −14.5% | [`voodoo-cleanroom/vcr-kmd/evidence/perf_1215/reinventfx/README.md`](voodoo-cleanroom/vcr-kmd/evidence/perf_1215/reinventfx/README.md), line 126 |
-| Also tried | OpenGL ICD | 0.1.93 index compaction |  | no gain | [`voodoo-cleanroom/CHANGELOG.md`](voodoo-cleanroom/CHANGELOG.md), line 567 |
+| Also tried | OpenGL ICD | 0.1.93 index compaction |  | no gain | [`voodoo-cleanroom/CHANGELOG.md`](voodoo-cleanroom/CHANGELOG.md), line 568 |
 | Also tried | OpenGL ICD | Mesa's SSE vs 3DNow! paths |  | no difference | [`voodoo-cleanroom/vcr-kmd/evidence/perf_1216/nosse/README.md`](voodoo-cleanroom/vcr-kmd/evidence/perf_1216/nosse/README.md), line 1 |
 <!-- /readme:gen ra-opts-table -->
 
@@ -606,7 +606,7 @@ reachable, with the flight recorder saying why
 The agent never changes a 3dfx driver on its own: a deploy names the device
 and carries an explicit `ALLOW3DFX` token.
 
-### In progress: Glide 094, Quincunx AA, panel 2.4.2
+### In progress: Glide 094, Quincunx AA, panel 2.4.3
 
 **ICD 0.1.94 has landed** (fork master `867a435`, built `679f8c11`). It
 brings the fixes of the
@@ -644,10 +644,11 @@ The rest is still in progress; the
   ([research](voodoo-cleanroom/docs/research/doom3-v5/r08-quincunx-aa.md)),
   built into Glide 094. Its picture needs attended rounds, with someone at
   the box.
-- **3dfx Control Panel 2.4.2:** rows for the new ICD and Glide settings, and
+- **3dfx Control Panel 2.4.3:** rows for the new ICD and Glide settings,
   room for 0.1.94's 47 capability markers (panel 2.3.0's list holds 1,536
-  bytes; 0.1.94 needs 1,561). It is on master; its checks on the box come
-  before it is published to the fleet.
+  bytes; 0.1.94 needs 1,561), and a Cube maps help that says what face mode
+  did on this board. It is on master; its checks on the box come before it is
+  published to the fleet.
 
 ## The fleet agent
 

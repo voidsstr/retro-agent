@@ -66,6 +66,12 @@
  *     (ctl_image_caps), and the value note leaves it to the name note
  *     (ctl_image_named, ctl_images_drop_named); Maximum speed's status line says
  *     it forces FXT1 in every OpenGL game (ctl_preset_says).
+ * 11. PANEL 2.4.3 (2026-12-16): the cube map help says what face mode did on .124
+ *     under ICD 0.1.94 in place of 2.4.2's "not yet run on this board" -
+ *     perf_1216/icd094: 4,512 cube draws on the card, none dropped, as fast as the
+ *     default; perf_1216/facesky: glass reflections the default leaves out, one band
+ *     that may be a cube-face seam, no sky in demo1 - and no more than that: never
+ *     "all" the cube draws, no "no visible seams", and face mode not the default.
  */
 #include <stdio.h>
 #include <string.h>
@@ -1676,6 +1682,60 @@ TEST(t_maximum_speed_says_it_forces_fxt1_compression)
     CHECK(ctl_preset_says(CTL_PRESET_SPEED, NULL, "force") == NULL, "NULL row");
 }
 
+/* ---- 11. panel 2.4.3 (the cube map help once face mode had run) ------------------------- */
+
+/* ICD 0.1.94 on .124, 2026-12-16. voodoo-cleanroom/vcr-kmd/evidence/perf_1216/icd094:
+ * RETROGL_CUBEMAP=face drew 4,512 cube draws of DOOM 3's demo1 on the card with every drop
+ * counter 0, at the default's 11.6 fps at 640x480. perf_1216/facesky (every 100th frame of
+ * demo1, the defaults against face mode): demo1 has no sky; where face mode changes the
+ * picture it is glass (frames 1400, 1500, 1700), and at 1700 a lighter band at the pane's
+ * edge may be a cube-face boundary - not settled. 2.4.2's help still said "not yet run on
+ * this board". What the help may NOT say: "all" the cube draws - the defaults count 4,752
+ * dropped before T&L while face mode counts a draw at its render start, so the 240 between
+ * them are not shown drawn (the landing review took an "all" out of the README); that the
+ * picture has no seams (the band); or that face mode is the default - no sky has been seen,
+ * and the table keeps skip (absent) as the default. */
+TEST(t_the_cube_map_help_says_what_face_mode_did_on_this_board)
+{
+    const ctl_row *r = ctl_row_by_id(CTL_ID_GL_CUBEMAP);
+    const ctl_choice *face;
+    const char *v;
+    char buf[8];
+    int p;
+    CHECK(r && r->help && r->choices, "the cube map row");
+    /* what ran, and where the numbers are */
+    CHECK(strstr(r->help, "Face by face (ICD 0.1.94+) ran on this board") != NULL, "that it ran");
+    CHECK(strstr(r->help, "4,512 cube draws on the card, none dropped") != NULL, "what it drew");
+    CHECK(strstr(r->help, "as fast as the default (perf_1216/icd094)") != NULL, "its speed");
+    /* what the picture showed, and what it did not settle */
+    CHECK(strstr(r->help, "(perf_1216/facesky), it adds glass reflections the default leaves out")
+          != NULL, "what face mode adds");
+    CHECK(strstr(r->help, "may be a cube-face seam (not settled)") != NULL, "the band");
+    CHECK(strstr(r->help, "No sky has been seen (demo1 has none), so it is not the default.") != NULL,
+          "why it is not the default");
+    /* 2.4.2's words are gone, and nothing claims more than the runs */
+    CHECK(!strstr(r->help, "not yet run on this board"), "2.4.2's \"not yet run\"");
+    CHECK(!strstr(r->help, "about a thousand triangles"), "2.4.2's design estimate");
+    CHECK(!strstr(r->help, "all 4,512") && !strstr(r->help, "every cube draw") &&
+          !strstr(r->help, "all its cube draws") && !strstr(r->help, "all of its cube draws"),
+          "an \"all\" the run does not show");
+    CHECK(!strstr(r->help, "no visible seam") && !strstr(r->help, "no seams") &&
+          !strstr(r->help, "seamless"), "a seam claim the band does not allow");
+    CHECK(!strstr(r->help, "skies are drawn") && !strstr(r->help, "sky drawn"),
+          "a sky nobody has seen");
+    /* ... and the table agrees: the default (absent = the ICD's skip) is the first choice,
+     * face mode a gated value no preset writes */
+    CHECK(r->choices[0].value == NULL && strstr(r->choices[0].label, "(default)") &&
+          strstr(r->choices[0].label, "skies/reflections not drawn"), "the default choice");
+    face = ctl_choice_for(r, "face");
+    CHECK(face && face->cap && !strstr(face->label, "(default)"), "face mode is not the default");
+    for (p = 0; p < CTL_NPRESETS; p++) {
+        v = "x";
+        if (ctl_preset_value(p, CTL_ID_GL_CUBEMAP, 4, &v, buf, sizeof buf) == CTL_PRESET_SET)
+            CHECK(v == CTL_ABSENT, "a preset writes a cube map value");
+    }
+}
+
 MUNIT_MAIN("3dfxctl logic (the 3dfx Control Panel's decisions, true source)",
     RUN(t_no_preset_ever_selects_aa);
     RUN(t_aa_modes_are_listed_only_when_allowed);
@@ -1710,4 +1770,5 @@ MUNIT_MAIN("3dfxctl logic (the 3dfx Control Panel's decisions, true source)",
     RUN(t_the_2_4_0_rows_are_where_their_readers_read_them);
     RUN(t_an_icd_that_does_not_read_the_row_does_not_implement_its_values);
     RUN(t_maximum_speed_says_it_forces_fxt1_compression);
+    RUN(t_the_cube_map_help_says_what_face_mode_did_on_this_board);
 )

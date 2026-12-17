@@ -162,8 +162,9 @@ and the probes now do too.
   `fxcaps.h`. **At the landing:** panel 2.4.2 landed with this release, both fit checks pass, the pin
   is re-pinned to `867a435`'s `fxcaps.h` and `fork_source_support.PENDING_MARKERS` lost the three
   0.1.94 ICD markers. The share still carries panel 2.3.0 - and the agent's `fxpanel_ensure` copies the
-  share's panel onto every 3dfx box - until 2.4.2 is published (its on-box checks first,
-  `scripts/3dfx/3dfxctl/DEPLOY.md`).
+  share's panel onto every 3dfx box - until a 2.4.x panel is published: now 2.4.3 (`b68ca3ac`, 2.4.2
+  with the Cube maps help saying what face mode did on `.124`), its on-box checks first
+  (`scripts/3dfx/3dfxctl/DEPLOY.md`).
 - `RETROGL_CUBEMAP=face` under a 16-bit context Glide promoted to 32 bpp (`FX_GLIDE_BPP=32`: the
   auditfix group found Glide's depth bias is then x256): the face binner's GL_EQUAL relax of
   `FXCF_SPLIT_BIAS` (16) steps becomes 4,096 - not changed (opt-in mode, unusual setup; not on `.124`'s

@@ -6,7 +6,7 @@
       "id": "start_check",
       "claim": "The stock DOOM 3 1.3 will not start without cube maps and DOT3: its start check is R_CheckPortableExtensions.",
       "file": "voodoo-cleanroom/CHANGELOG.md",
-      "line": 454,
+      "line": 455,
       "quote": "DOOM 3 1.3 refuses to start without `GL_ARB_texture_cube_map` and `GL_ARB_texture_env_dot3` (`R_CheckPortableExtensions`)"
     },
     {
@@ -20,7 +20,7 @@
       "id": "no_dot_product",
       "claim": "The chip has no cube sampler, and its combiners work per channel: nothing sums R+G+B, so there is no dot product.",
       "file": "voodoo-cleanroom/CHANGELOG.md",
-      "line": 456,
+      "line": 457,
       "quote": "neither: no cube sampler, and combiners that work per channel - nothing sums R+G+B, so no dot product."
     },
     {
@@ -55,7 +55,7 @@
       "id": "emulate",
       "claim": "RETROGL_EMULATE (default doom3): only an image named doom3*.exe sees the emulated extensions; every other game keeps 0.1.92's extension string.",
       "file": "voodoo-cleanroom/CHANGELOG.md",
-      "line": 473,
+      "line": 474,
       "quote": "an image named `doom3*.exe` by default, `all`, or none. Every other game keeps 0.1.92's extension string.",
       "also": [
         {
@@ -109,14 +109,14 @@
       "id": "cube_sysmem",
       "claim": "Cube faces are kept in system memory (level 0, RGBA8, at most 256 x 256) for the DOT3 lookup and never reach texture memory.",
       "file": "voodoo-cleanroom/CHANGELOG.md",
-      "line": 507,
+      "line": 508,
       "quote": "Faces are kept in system memory (level 0, RGBA8, at most 256 x 256) for the DOT3 lookup and never reach texture memory"
     },
     {
       "id": "cube_drop",
       "claim": "A draw that samples a cube map any other way (skies, reflections) is dropped before T&L - about two a frame.",
       "file": "voodoo-cleanroom/CHANGELOG.md",
-      "line": 509,
+      "line": 510,
       "quote": "a draw that samples a cube map any other way (skies, reflections) is dropped before T&L.",
       "also": [
         {
@@ -130,12 +130,12 @@
       "id": "dot3_pass",
       "claim": "DOOM 3's bump pass is drawn in ONE hardware pass: the palette of the normal map is replaced for that draw by GL's DOT3 of every palette normal with the light, in the palette's alpha (ARGB 6666), so the TMU's palette lookup IS the dot product.",
       "file": "voodoo-cleanroom/CHANGELOG.md",
-      "line": 477,
+      "line": 478,
       "quote": "is drawn in ONE hardware pass: unit 0's palette is replaced, for that draw, by GL's DOT3 formula applied to every palette normal",
       "also": [
         {
           "file": "voodoo-cleanroom/CHANGELOG.md",
-          "line": 480,
+          "line": 481,
           "quote": "palette's alpha (ARGB 6666), so the TMU's palette lookup IS the dot product."
         },
         {
@@ -149,26 +149,26 @@
       "id": "dot3_cpu",
       "claim": "The CPU's share: 256 dot products when the light texel changes, plus one ~1 KB palette download; the card does the rest.",
       "file": "voodoo-cleanroom/CHANGELOG.md",
-      "line": 481,
+      "line": 482,
       "quote": "The CPU work is 256 dot products when the light texel changes, plus one ~1 KB palette download; the card does the rest."
     },
     {
       "id": "dot3_light_texel",
       "claim": "The light comes from the cube texel at the draw's light direction.",
       "file": "voodoo-cleanroom/CHANGELOG.md",
-      "line": 479,
+      "line": 480,
       "quote": "the cube texel at the draw's mean light direction"
     },
     {
       "id": "dot3_vertex",
       "claim": "The default (vertex mode, r6): per VERTEX the light's cosine on the flat normal goes into the iterated alpha; per DRAW the palette holds each normal's term as a ratio to the flat normal's, halved, and the combine doubles their product back.",
       "file": "voodoo-cleanroom/CHANGELOG.md",
-      "line": 488,
+      "line": 489,
       "quote": "per VERTEX the light's cosine on the flat normal (the cube sampled at that vertex's own light vector) goes into the iterated alpha",
       "also": [
         {
           "file": "voodoo-cleanroom/CHANGELOG.md",
-          "line": 490,
+          "line": 491,
           "quote": "per DRAW the palette holds each normal's term as a RATIO to the flat normal's, halved, and the combine doubles their product back"
         },
         {
@@ -182,7 +182,7 @@
       "id": "dot3_paletted",
       "claim": "DOOM 3 sends paletted normal maps (8-bit indices into one shared 256-entry palette) only with image_useNormalCompression 1.",
       "file": "voodoo-cleanroom/CHANGELOG.md",
-      "line": 500,
+      "line": 501,
       "quote": "DOOM 3 sends paletted normal maps only with `image_useNormalCompression 1`.",
       "also": [
         {
@@ -196,21 +196,21 @@
       "id": "dot3_unpaletted",
       "claim": "A DOT3 draw on an unpaletted normal map (every map under DOOM 3's default image_useNormalCompression 2) is drawn untextured with the per-vertex term as its alpha.",
       "file": "voodoo-cleanroom/CHANGELOG.md",
-      "line": 503,
+      "line": 504,
       "quote": "`image_useNormalCompression 2` - is drawn untextured with the per-vertex term as its alpha (r7)"
     },
     {
       "id": "r10_fixes",
       "claim": "r10 (2026-12-16) fixed the two DOT3 defects an audit of 0.1.93 found: the normal map is now sampled at its own coordinates, and cube faces are stored whole.",
       "file": "voodoo-cleanroom/CHANGELOG.md",
-      "line": 420,
+      "line": 421,
       "quote": "the two DOT3 defects of 0.1.93, fixed: the normal map sampled at its own coordinates, cube faces stored whole (2026-12-16)"
     },
     {
       "id": "stencil2s",
       "claim": "Two-sided stencil: a two-sided draw is transformed once and walked twice over the same vertices - back faces with the back stencil state, then front faces with the front state, the card culling the other facing each time.",
       "file": "voodoo-cleanroom/CHANGELOG.md",
-      "line": 512,
+      "line": 513,
       "quote": "A two-sided draw is transformed ONCE and walked twice over the same vertices (Mesa's multipass hook): GL back faces with the back stencil state, then front faces with the front state, the card culling the other facing each time."
     },
     {
@@ -224,12 +224,12 @@
       "id": "zbias",
       "claim": "A constant polygon offset is the chip's depth bias (grDepthBiasLevel, one unit = one depth step), so shadow volumes and decals keep the batched path.",
       "file": "voodoo-cleanroom/CHANGELOG.md",
-      "line": 521,
+      "line": 522,
       "quote": "is the chip's depth bias (`grDepthBiasLevel`, one unit = one depth step",
       "also": [
         {
           "file": "voodoo-cleanroom/CHANGELOG.md",
-          "line": 522,
+          "line": 523,
           "quote": "so shadow volumes and decals keep the batched path."
         }
       ]

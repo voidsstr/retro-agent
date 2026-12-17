@@ -999,8 +999,8 @@ def test_the_committed_exe_carries_the_2_4_1_fixes():
 
 def test_the_committed_exe_carries_the_2_4_2_fixes():
     """The review of 2.4.1, in the binary: the AA confirmation names the AA quality
-    settings it unlocks, Maximum speed's status line says it forces FXT1 - and the
-    version 2.4.2. (The image-list rule is pure logic: native
+    settings it unlocks, Maximum speed's status line says it forces FXT1. (The
+    image-list rule is pure logic: native
     t_an_icd_that_does_not_read_the_row_does_not_implement_its_values.)"""
     data = EXE.read_bytes()
     for s in (b"Saying yes also lists the anti-aliasing quality settings below the chip mode ",
@@ -1008,9 +1008,38 @@ def test_the_committed_exe_carries_the_2_4_2_fixes():
               b"Preset \"%s\" filled in %d setting(s)%s%s - press Apply or OK to write them.",
               b"preset: %s = %s - %s"):
         assert s in data, f"the committed 3dfxctl.exe lacks {s!r} - rebuild it (make)"
+    # (the version is pinned by the newest build's test below)
+
+
+def _row_help(row_id):
+    """The help of ctl_logic.h's row CTL_ID_<row_id>: its adjacent C string literals after
+    the label, joined as the compiler joins them."""
+    m = re.search(r'\{\s*CTL_ID_%s,[^{}]*?"[^"]*",\s*"[^"]*",\s*((?:"(?:[^"\\]|\\.)*"\s*)+)\}'
+                  % row_id, LOGIC)
+    assert m, f"the help of CTL_ID_{row_id} could not be read from ctl_logic.h"
+    text = "".join(re.findall(r'"((?:[^"\\]|\\.)*)"', m.group(1)))
+    assert "\\" not in text, "an escape in the help - decode it before comparing"
+    return text
+
+
+def test_the_committed_exe_carries_the_2_4_3_cube_map_help():
+    """2.4.3: the cube map help says what face mode did on .124 under ICD 0.1.94
+    (voodoo-cleanroom/vcr-kmd/evidence/perf_1216/icd094 and perf_1216/facesky) in place of
+    2.4.2's "not yet run on this board" - the whole help as ctl_logic.h has it is in the
+    binary, 2.4.2's words are not - and the version 2.4.3. (What the help may and may not
+    claim is pinned natively: t_the_cube_map_help_says_what_face_mode_did_on_this_board.)"""
+    data = EXE.read_bytes()
+    text = _row_help("GL_CUBEMAP")
+    assert text.startswith("The card cannot sample a cube map.")
+    assert "perf_1216/icd094" in text and "perf_1216/facesky" in text
+    assert text.encode("ascii") in data, \
+        "the committed 3dfxctl.exe lacks 2.4.3's cube map help - rebuild it (make)"
+    for s in (b"Face by face: ICD 0.1.94+, not yet run on this board.",
+              b"about a thousand triangles a frame, well under a millisecond"):
+        assert s not in data, f"the committed 3dfxctl.exe still says {s!r} - rebuild it (make)"
     v = re.search(r'#define CTL_VERSION\s+"([0-9.]+)"', SRC).group(1)
-    assert v == "2.4.2", v
-    assert "2.4.2".encode("utf-16-le") in data, "the exe's VERSIONINFO is not 2.4.2"
+    assert v == "2.4.3", v
+    assert "2.4.3".encode("utf-16-le") in data, "the exe's VERSIONINFO is not 2.4.3"
 
 
 def test_the_aa_confirmation_names_the_quality_settings_and_speed_says_force():

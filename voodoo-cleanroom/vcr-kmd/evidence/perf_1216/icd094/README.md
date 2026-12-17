@@ -213,5 +213,6 @@ reads the merged `doom3 totals` line. Re-run with:
 **Do not open the 3dfx Control Panel 2.3.0 with this ICD installed**: its 1,536-byte capability list
 overflows on this build's 47 markers (1,561 bytes) and it then offers no gated choice. Panel 2.4.2
 (`scripts/3dfx/3dfxctl/`, `3dfxctl.exe` `aa48849f`, landed with this release) holds them, but the
-share still carries 2.3.0 - and `fxpanel_ensure` puts the share's copy on every 3dfx box - until 2.4.2
-is published (`push_3dfxctl.py`, after its on-box checks: `scripts/3dfx/3dfxctl/DEPLOY.md`).
+share still carries 2.3.0 - and `fxpanel_ensure` puts the share's copy on every 3dfx box - until a
+2.4.x panel is published: now 2.4.3 (`b68ca3ac`, 2.4.2 with the Cube maps help saying what face mode
+did here), with `push_3dfxctl.py` after its on-box checks (`scripts/3dfx/3dfxctl/DEPLOY.md`).

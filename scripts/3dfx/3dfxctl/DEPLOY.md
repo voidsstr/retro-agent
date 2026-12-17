@@ -388,14 +388,32 @@ status line says it forces FXT1 in every OpenGL game (`ctl_preset_says`);
 and committed, NOT published, not run on a box; its `/report` under Wine with
 the review's images is in `evidence/20261216_wine/report_2.4.2.txt`.
 
-**Text the next build must change:** 2.4.2's Cube maps help (`ctl_logic.h`, the
-`RETROGL_CUBEMAP` row) ends "Face by face: ICD 0.1.94+, not yet run on this
-board." Face mode ran on `.124` on 2026-12-16 with nothing dropped and no cost at
-640x480, its picture not yet judged
-(`voodoo-cleanroom/vcr-kmd/evidence/perf_1216/icd094/README.md`), so the next
-panel build says that ("run on this board 2026-12-16, picture not yet judged",
-or what the picture capture then shows). 2.4.2 keeps its text: a change is a
-rebuild and a new version number.
+**2.4.3** (2026-12-16; md5 `b68ca3ac`, 460,228 bytes, the same 159 imports)
+changes one text, the Cube maps help (`ctl_logic.h`, the `RETROGL_CUBEMAP`
+row). 2.4.2's ended "Face by face: ICD 0.1.94+, not yet run on this board."
+2.4.3's says what face mode did on `.124` under ICD 0.1.94 on 2026-12-16. From
+`voodoo-cleanroom/vcr-kmd/evidence/perf_1216/icd094/`: in DOOM 3's demo1 it drew
+4,512 cube draws on the card, none dropped, as fast as the default (11.6 fps at
+640x480 both ways). From `perf_1216/facesky/` (every 100th frame of demo1, the
+defaults against face mode): it adds glass reflections the default leaves out
+(frames 1400, 1500 and 1700), and one band at a pane's edge may be a cube-face
+seam, not settled. demo1 has no sky, so none has been seen, and face mode is not
+the default. It never says "all" the cube draws. The defaults count 4,752 dropped
+before T&L, while face mode counts a draw when it starts rendering, so the 240
+between them are not shown drawn (most likely clipped away whole; not checked).
+It also never says "no visible seams", because of the band. The design's estimate
+that 2.4.2 carried ("about a thousand triangles a frame, well under a
+millisecond") is gone: the run measured the cost. Built and committed, NOT
+published, not run on a box. **2.4.3 is the build the on-box checks below are
+for**: 2.4.2's were never run, and the two differ only in this text. Under Wine
+(`evidence/20261217_wine/`) its `/report` is 2.4.2's except for the first line,
+and the tooltip shows the whole help (982 characters, the panel's longest).
+
+**Text a later build changes:** 2.4.3's Cube maps help says no sky has been seen
+(demo1 has none) and that one band may be a cube-face seam. When a sky is
+captured on another map, or a reference render of frame 1700 settles the band
+(`perf_1216/facesky/README.md`), the help says what they showed, in a rebuild
+with a new version number. 2.4.3 keeps its text.
 
 ## The agent deploys it (agent 1.94.0+)
 
@@ -588,4 +606,10 @@ the bench side in `tests/python/test_v56k_aa_round.py` (the cells' Glide-key
 switches reach the shots, a disagreement stops the round before its reboot,
 NOT APPLIED reaches round.json, the shots and the repro say the blanks) and
 `tests/python/test_v56k_bench.py::test_the_per_user_glide_key_glide_reads_is_recorded_and_said`.
+2.4.3's (the cube map help): native
+`t_the_cube_map_help_says_what_face_mode_did_on_this_board` (what ran and what
+the frames showed, 2.4.2's words gone, no "all" and no "no visible seams", face
+mode still not the default and no preset writes it) and
+`tests/python/test_3dfxctl_panel.py::test_the_committed_exe_carries_the_2_4_3_cube_map_help`
+(the whole help in the binary, the version 2.4.3).
 Evidence from the QEMU test bed: `evidence/`.

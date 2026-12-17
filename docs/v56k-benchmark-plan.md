@@ -236,12 +236,22 @@ The durable host-2 set is `v56k_sweep_192.168.1.124/`.
   ...) are on that branch only and arrive with the landing.
 - **Host restart ~22:45** (`docs/host-issues-log.md`, 12-16): the README workflow then in flight lost its
   only agent before committing; redone by hand.
+- **3dfx Control Panel 2.4.3** (`3dfxctl.exe` `b68ca3ac`, built off the box; NOT published to the
+  share, not run on a box): 2.4.2 with one text changed. The Cube maps help now says face mode ran on
+  this board (`perf_1216/icd094`: 4,512 cube draws on the card, none dropped, as fast as the default)
+  and what the frames showed (`perf_1216/facesky`: glass reflections the default leaves out, one band
+  at a pane's edge that may be a cube-face seam, no sky in demo1, so face mode is not the default).
+  **The panel's on-box checks are 2.4.3's** (2.4.2's never ran): `push_3dfxctl.py 192.168.1.124
+  --deploy --hold`, the checks with the user at the box (`scripts/3dfx/3dfxctl/DEPLOY.md`, "Deploy to
+  `.124` and verify"), then `--release`, and `--share` only once verified.
 - **Pending, attended (someone at the box):** Glide 094's overlay first cell (or its self-check by a
   front-buffer capture without AA), the A/B's DOOM 3 stage (`SUPERVISED=1`), the Quincunx rounds on the
-  094 build at cfg 7, the image-model rounds D7 / D6, panel 2.4.2's AA-tab dialog. **Unattended:** the
-  face-mode sky and glass captures, `ab_check.py` tolerance for the asm arm's 1-LSB rounding, the
-  panel's cube-map help text, a read-back of the game-local `retrogl.dll` copies (then the README
-  figures may name their build), then the Glide 094 landing once its attended rounds pass.
+  094 build at cfg 7, the image-model rounds D7 / D6, panel 2.4.3's on-box checks (its AA-tab dialog
+  among them). **Unattended:** a face-mode sky capture on another map (demo1 has none; its glass is
+  captured, `perf_1216/facesky`, where one band at frame 1700 still wants a reference render) - the
+  panel's Cube maps help then says what they show, in a new build; `ab_check.py` tolerance for the asm
+  arm's 1-LSB rounding; a read-back of the game-local `retrogl.dll` copies (then the README figures may
+  name their build); then the Glide 094 landing once its attended rounds pass.
 
 ### Resume point (2026-12-16 21:30) - ICD 0.1.94 run on `.124`: at parity with r10; it lands on master with panel 2.4.2
 
