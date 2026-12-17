@@ -51,7 +51,7 @@ logs it links to.
 
 ## 1. Status at a glance
 
-State as of **2026-09-24**. The hardware in this fleet moves between boxes. Ask
+State as of **2026-12-17** (the Glide 2 row, the kernel-driver row and the summary below; other rows carry their own dates). The hardware in this fleet moves between boxes. Ask
 the box (`HWPROFILE`) or regenerate
 [`../docs/fleet-inventory.md`](../docs/fleet-inventory.md) — its last render
 (2026-09-01) is already stale for `.124` (the V5 6000 host changed for the
@@ -64,16 +64,32 @@ and for `.171`.
 | **Glide 3, Voodoo 3 (`h3`)** | `glide3x_h3.dll` = `glide3x.dll`, 855,150 B, built 2026-09-12 | Works: renders Quake III (2026-07-22) at parity with retail Glide (2026-07-23). **This rebuild has never been run on hardware** | Voodoo 3, `.124`, 2026-07-22 – 2026-08-03 (the 787,186 B build) |
 | **Glide 3, Voodoo 4/5 (`h5`)** | `glide3x.dll` md5 `0fa2da0a` (fork `glide-devel-sezero` `104fa84`, the samemode build) is the release (kept on `.124` as `C:\vcr\glide3x_0fa2da0a.dll`); since about 21:54 on 2026-12-16 `.124`'s system32 runs the Glide 094 C build `d2c099dc` (fork branch `retro3dfx-094g`, under test - at parity with `0fa2da0a` (fps within noise) with its new switches off; its overlay `FX_GLIDE_OSD` drew on the card in Quake II, Quake III and DOOM 3 on 2026-12-17, the frame counter costing about 0.4 % in Quake II and nothing measurable in Quake III, the full panel 1.4 % (Quake III) to 2.1 % (Quake II); `vcr-kmd/evidence/perf_1216/glide094/`); opt-in research branches `retro3dfx-stats`/`retro3dfx-pixstats` (FX_GLIDE_STATS + the chip's pixel counters) and `retro3dfx-hsr` (`FX_GLIDE_HSR` culler - measured a net loss on this CPU) | **Drives the V5 6000** under our kernel driver: 4-chip SLI and 2x/4x/8x AA (`perf_1215/aa_rounds/`), Quake III / Quake II / RtCW / Serious Sam / DOOM 3 | `.124`, 2026-12-17 (094 C `d2c099dc`); the release `0fa2da0a` 2026-12-16 |
 | **Glide 3, Voodoo 2 (`cvg`)** | `glide3x_cvg.dll`, 845,530 B | Built, **not yet deployed** (`.171` runs the stock 3dfx Glide 3.03.00) | never |
+| **Glide 2, Voodoo 4/5 (`h5`) - `g2on3`** | `glide2x.dll` 78,848 B, md5 `2902ff25` (fork branch `retro3dfx-g2on3` `79983c9`, 2026-12-17; kept as `vcr-kmd/evidence/perf_1217/g2on3/glide2x_g2on3_79983c9.dll`) | **New, replaces AmigaMerlin's translator.** Our own Glide 2 API as a thin layer over our h5 glide3x: 123 functions, every one of the 79 Glide 2 names the staged library imports; the game's vertices are passed through, never copied. Native tests 17/17, Wine smoke 38/38; plan and gaps: [`docs/glide2-h5-plan.md`](docs/glide2-h5-plan.md) | first on-box run 2026-12-17 (UT99 436, `vcr-kmd/evidence/perf_1217/g2on3/`) |
+| **Kernel driver - `vcr-kmd`** (miniport `vcrmp.sys` + display `vcrdd.dll`) | built from [`vcr-kmd/`](vcr-kmd/README.md) | **Drives the V5 6000 on `.124` since 2026-09-26**: every vendor mode, 4-chip SLI, 2x/4x/8x AA, DirectDraw and a DX7 D3D HAL, DDC/EDID, a flight recorder | `.124`, daily |
 | **Glide 2** (`h3`, `cvg`) | `glide2x.dll` 798,501 B · `glide2x_cvg.dll` 831,246 B | Built. A 2026-08-04 build ran Unreal Gold's Glide renderer on `.124`, but its XP bring-up guards (`79ee51e`) were never pushed and **the current build lacks them** ([§15.4](#154-what-was-lost-and-why)) | Voodoo 3, `.124`, 2026-08-04 (a build that no longer exists) |
 | **Display driver — `vcr-disp`** | none (cannot compile) | **Skeleton.** Escape server written but its request layout does not match Glide's; no GDI chassis | never |
 | **Display driver + D3D HAL — fxD3D** (`../scripts/3dfx/`) | no artifact in the repo (every recorded build came from the dev-host Wine DDK harness, now gone; last reported ~45 KB) | **Code-complete through milestone M4c-2, host-tested only.** Voodoo 3 register backend only | never |
 | **Stopgap display driver — `vcr-disp-h5`** | prebuilt `3dfxv3d.dll` / `3dfxv3m.sys` | Vintage H5 source, **Voodoo 3 INF only** (`DEV_0005`) | Voodoo 3, `.124`, July–August 2026 |
 
-**In one sentence:** the ICD is mature and measured and now runs on the Voodoo 5
-6000 over AmigaMerlin's Glide, the Voodoo 3 Glide works,
-the Voodoo 2 lane runs on stock Glide, the Voodoo 4/5 Glide does not work yet,
-and there is no working clean-room display driver — on every card that needs
-one we still borrow the vintage H5 or AmigaMerlin display driver.
+**In one sentence:** on the Voodoo 5 6000 in `.124` every layer from the game to the
+card is ours (the ICD, the h5 Glide, the vcr-kmd kernel driver), the Voodoo 3 Glide works,
+and the Voodoo 2 lane runs on stock Glide.
+
+**What AmigaMerlin still supplies on `.124` (2026-12-17), and the plan to remove it** (user
+directive 2026-12-17: no AmigaMerlin dependency in the clean-room stack, optimized and tested,
+visually and in speed at least as good):
+- **Glide 2 games** (UT99 and Unreal Gold's GlideDrv, Deus Ex, ...) load `system32\glide2x.dll`,
+  AmigaMerlin's translator over our glide3x. Its replacement is the `g2on3` row above; it goes
+  into system32 once it matches AmigaMerlin's speed and picture title by title (gates in
+  [`docs/glide2-h5-plan.md`](docs/glide2-h5-plan.md) section 5).
+- **The ICD's Glide import library** is no longer an issue: since 2026-12-17 the ICD links
+  `glide-implib/libglide3x_h5_icd.dll.a`, generated from our own h5 glide3x's exports, with an
+  import list identical to 0.1.97's (the old `libglide3x_retail.dll.a` was made from 3dfx's GPL
+  h3 `.def`, not from AmigaMerlin, as it turned out).
+- **Still to inventory on the box:** any other AmigaMerlin file a game loads (the AmigaMerlin
+  package's `glide.dll`, `3dfxOGL.dll`, `3dfxSpl*`, its registry settings) - each removed one
+  class per clean boot, with `vcrctl fbshot --clut` pictures and same-boot speed A/Bs as the
+  gates. The 3dfx Control Panel's icon is AmigaMerlin's art; that is a question for the user.
 
 ---
 

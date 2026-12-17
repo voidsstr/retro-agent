@@ -8,22 +8,22 @@
    "label": "July 2026 · Voodoo 3 in .124",
    "context": "Pentium III 845 MHz · our ICD over a vendor-derived Glide · Quake III, 16-bit",
    "file": "voodoo-cleanroom/README.md",
-   "line": 1485,
+   "line": 1508,
    "quote": "\"V3\" = `.124`'s Voodoo 3 (Pentium III 845 MHz)",
    "also": [
     {
      "file": "voodoo-cleanroom/README.md",
-     "line": 1484,
+     "line": 1507,
      "quote": "Measurements are Quake III `timedemo four` or Quake II `demo1`, 16-bit"
     },
     {
      "file": "voodoo-cleanroom/README.md",
-     "line": 1425,
+     "line": 1448,
      "quote": "for the 0.1.5, 0.1.16, 0.1.19 and 0.1.30 frames it was AmigaMerlin's retail `glide3x.dll` (the \"hybrid\" stack of July); for the 0.1.6 frame the run recorded a vintage-H5-built `glide3x`"
     },
     {
      "file": "voodoo-cleanroom/README.md",
-     "line": 1553,
+     "line": 1576,
      "quote": "| 2026-07-16 | 0.1.2 |"
     }
    ]
@@ -37,17 +37,17 @@
    "detail": "0.1.2 · Quake III 640x480: 53.7 → 54.2 fps",
    "outcome": "+0.9%",
    "file": "voodoo-cleanroom/README.md",
-   "line": 1553,
+   "line": 1576,
    "quote": "| 2026-07-16 | 0.1.2 | `-march=pentium3 -mfpmath=sse`; branchless SSE colour pack `fx_pack_ub` (7 sites) | optimization | Q3 640: 53.7 → 54.2 (+0.9%)",
    "also": [
     {
      "file": "voodoo-cleanroom/README.md",
-     "line": 1484,
+     "line": 1507,
      "quote": "Measurements are Quake III `timedemo four` or Quake II `demo1`, 16-bit; \"V3\" = `.124`'s Voodoo 3 (Pentium III 845 MHz)"
     },
     {
      "file": "voodoo-cleanroom/CHANGELOG.md",
-     "line": 2365,
+     "line": 2371,
      "quote": "| Config | 640x480 | 1024x768 |"
     }
    ]
@@ -61,22 +61,22 @@
    "detail": "0.1.5 · Quake III 640x480: 54.2 → 54.9 fps",
    "outcome": "+1.3%",
    "file": "voodoo-cleanroom/README.md",
-   "line": 1556,
+   "line": 1579,
    "quote": "| 2026-07-16 | 0.1.5 | Glide state shadow cache (clamp, filter, mipmap, source, colour/alpha combine) | optimization | Q3 640: 54.2 → 54.9 (+1.3%",
    "also": [
     {
      "file": "voodoo-cleanroom/README.md",
-     "line": 1810,
+     "line": 1833,
      "quote": "**0.1.5's gain** was +1.3% (54.2 → 54.9), not +0.7%."
     },
     {
      "file": "voodoo-cleanroom/README.md",
-     "line": 1485,
+     "line": 1508,
      "quote": "\"V3\" = `.124`'s Voodoo 3 (Pentium III 845 MHz)"
     },
     {
      "file": "voodoo-cleanroom/CHANGELOG.md",
-     "line": 2365,
+     "line": 2371,
      "quote": "| Config | 640x480 | 1024x768 |"
     }
    ]
@@ -90,17 +90,17 @@
    "detail": "Quake III 1024x768: 38.7 → 51.0 fps",
    "outcome": "+32%",
    "file": "voodoo-cleanroom/README.md",
-   "line": 1557,
+   "line": 1580,
    "quote": "The +32% (38.7 → 51.0/51.3) came from forcing `FX_GLIDE_SWAPINTERVAL=0` over a machine-wide `=1`",
    "also": [
     {
      "file": "voodoo-cleanroom/CHANGELOG.md",
-     "line": 2369,
+     "line": 2375,
      "quote": "| HYBRID 0.1.6 + `FX_GLIDE_SWAPINTERVAL=0` | ~58 (+8%) | ~51 (+32%) |"
     },
     {
      "file": "voodoo-cleanroom/CHANGELOG.md",
-     "line": 2365,
+     "line": 2371,
      "quote": "| Config | 640x480 | 1024x768 |"
     }
    ]
@@ -112,7 +112,7 @@
    "layer": "icd",
    "text": "0.1.4 swap defaults by _putenv: inert",
    "file": "voodoo-cleanroom/README.md",
-   "line": 1555,
+   "line": 1578,
    "quote": "| 2026-07-16 | 0.1.4 | Set swap defaults with `_putenv` before `grGlideInit` | optimization | **None** — retail Glide snapshots its environment at DLL load",
    "also": []
   },
@@ -123,7 +123,7 @@
    "layer": "icd",
    "text": "0.1.7 -O3 -funroll-loops: no gain",
    "file": "voodoo-cleanroom/README.md",
-   "line": 1559,
+   "line": 1582,
    "quote": "| 2026-07-17 | 0.1.7 | `-O3 -funroll-loops` | experiment | 58.7 vs 58.8 — nothing |",
    "also": []
   },
@@ -134,7 +134,7 @@
    "layer": "icd",
    "text": "0.1.8 SSE 4-wide clip test: −35%",
    "file": "voodoo-cleanroom/README.md",
-   "line": 1560,
+   "line": 1583,
    "quote": "| 2026-07-17 | 0.1.8 | SSE 4-wide clip test + `rcpps` perspective divide | experiment | **37.9 vs 58.8 (−35%)** |",
    "also": []
   },
@@ -145,7 +145,7 @@
    "layer": "icd",
    "text": "0.1.10 SSE viewport emit: no gain",
    "file": "voodoo-cleanroom/README.md",
-   "line": 1562,
+   "line": 1585,
    "quote": "| 2026-07-17 | 0.1.10 | SSE `movaps` viewport emit | experiment | 58.5–58.7 vs 58.8 — nothing |",
    "also": []
   },
@@ -156,12 +156,12 @@
    "layer": "icd",
    "text": "0.1.11 −0.5 LOD bias: default until 0.1.86",
    "file": "voodoo-cleanroom/README.md",
-   "line": 1563,
+   "line": 1586,
    "quote": "| 2026-07-17 | 0.1.11 | Default −0.5 texture LOD bias (`FX_LOD_BIAS`) | quality | Sharper textures, no fps cost |",
    "also": [
     {
      "file": "voodoo-cleanroom/CHANGELOG.md",
-     "line": 1605,
+     "line": 1611,
      "quote": "## 0.1.86 — no forced LOD bias by default"
     }
    ]
@@ -172,22 +172,22 @@
    "label": "August 2026 · Voodoo 2 in .171",
    "context": "Pentium 4 2.8 GHz · our ICD over the stock Glide 3.03.00 · Quake II, 640x480",
    "file": "voodoo-cleanroom/README.md",
-   "line": 1485,
+   "line": 1508,
    "quote": "\"V2\" = `.171`'s Voodoo 2 (Pentium 4 2.8 GHz)",
    "also": [
     {
      "file": "voodoo-cleanroom/README.md",
-     "line": 1580,
+     "line": 1603,
      "quote": "| 2026-08-29 | 0.1.41 | **Voodoo 2 lane**: the ICD runs on `.171` over the stock Glide 3.03.00"
     },
     {
      "file": "voodoo-cleanroom/README.md",
-     "line": 1582,
+     "line": 1605,
      "quote": "| 2026-08-29 | 0.1.44 | **Stop advertising `GL_EXT_point_parameters`** (not accelerated) | optimization | Q2 V2 640: **51.0 → 57.2 (+12.2%)**"
     },
     {
      "file": "voodoo-cleanroom/CHANGELOG.md",
-     "line": 2068,
+     "line": 2074,
      "quote": "Ceiling tests on real hardware (Q2 demo1, 640×480, vsync off):"
     }
    ]
@@ -201,7 +201,7 @@
    "detail": "0.1.44 · not accelerated · Quake II: 51.0 → 57.2 fps",
    "outcome": "+12.2%",
    "file": "voodoo-cleanroom/README.md",
-   "line": 1582,
+   "line": 1605,
    "quote": "| 2026-08-29 | 0.1.44 | **Stop advertising `GL_EXT_point_parameters`** (not accelerated) | optimization | Q2 V2 640: **51.0 → 57.2 (+12.2%)**, zero variance |",
    "also": []
   },
@@ -214,7 +214,7 @@
    "detail": "0.1.60 · 38% of the frame: the single-pass prize",
    "outcome": "+62% ceiling",
    "file": "voodoo-cleanroom/README.md",
-   "line": 1586,
+   "line": 1609,
    "quote": "| 2026-08-29 | 0.1.60 | Ceiling tests: `r_fullbright 1` → 92.9 fps; the lightmap pass is 6.72 ms, 38% of the frame | diagnostic | Single-pass multitexture would beat the MiniGL (+62% ceiling) |",
    "also": []
   },
@@ -225,12 +225,12 @@
    "layer": "icd",
    "text": "0.1.52 five multitexture theories: refuted",
    "file": "voodoo-cleanroom/README.md",
-   "line": 1584,
+   "line": 1607,
    "quote": "| 2026-08-29 | 0.1.52 | Five theories for the multitexture cost:",
    "also": [
     {
      "file": "voodoo-cleanroom/README.md",
-     "line": 1584,
+     "line": 1607,
      "quote": "retired by its +0.7% ceiling | experiments | none explains it | ❌ |"
     }
    ]
@@ -242,7 +242,7 @@
    "layer": "icd",
    "text": "partial lightmap uploads: +0.7% ceiling, retired",
    "file": "voodoo-cleanroom/README.md",
-   "line": 1584,
+   "line": 1607,
    "quote": "a partial-texture-download idea for the two-pass path was retired by its +0.7% ceiling",
    "also": []
   },
@@ -253,12 +253,12 @@
    "layer": "icd",
    "text": "0.1.52 -mtune=pentium4: neutral, kept",
    "file": "voodoo-cleanroom/CHANGELOG.md",
-   "line": 2145,
+   "line": 2151,
    "quote": "Now `-march=pentium3 -mtune=pentium4`. **Measured: exactly neutral** (57.2 either way) — kept for the capability, not for a gain.",
    "also": [
     {
      "file": "voodoo-cleanroom/CHANGELOG.md",
-     "line": 2134,
+     "line": 2140,
      "quote": "## 0.1.52 — robustness, shadowing, and five refuted optimisation theories (2026-08-29)"
     }
    ]
@@ -269,22 +269,22 @@
    "label": "24–25 September · Voodoo 5 6000 in .124",
    "context": "Athlon XP 2400+ · hybrid: our ICD + our h5 Glide, AmigaMerlin's display driver",
    "file": "voodoo-cleanroom/README.md",
-   "line": 1489,
+   "line": 1512,
    "quote": "\"V5 6000\" = `.124`'s Voodoo 5 6000 (Athlon XP 2400+)",
    "also": [
     {
      "file": "voodoo-cleanroom/README.md",
-     "line": 1267,
+     "line": 1290,
      "quote": "Our ICD + our h5 Glide (C triangle setup) + AmigaMerlin's display driver, Voodoo 5 6000 on `.124`"
     },
     {
      "file": "voodoo-cleanroom/README.md",
-     "line": 1540,
+     "line": 1563,
      "quote": "09-24 : h5 Glide fixes H1 to H7 and G3 open the V5 6000"
     },
     {
      "file": "voodoo-cleanroom/README.md",
-     "line": 1541,
+     "line": 1564,
      "quote": "09-25 : All ours on four chips : ICD 0.1.67 to 0.1.75"
     }
    ]
@@ -298,17 +298,17 @@
    "detail": "fixes H1-H7 and G3 · then four chips in SLI",
    "outcome": "4 chips",
    "file": "voodoo-cleanroom/README.md",
-   "line": 1708,
+   "line": 1731,
    "quote": "| 2026-09-24 | fork `839143c` | h5: TLS accessor (H1), `grGetString` guard, map/slave/SLI-AA guards, XP escape, `FX_GLIDE_BPP` (H1–H7) | fix | `glideprobe`: our h5 Glide initialises on the V5 6000 |",
    "also": [
     {
      "file": "voodoo-cleanroom/README.md",
-     "line": 1709,
+     "line": 1732,
      "quote": "| 2026-09-24 | fork `694e2e3` | h5 G3: the FIFO `makeRoom` stall and `grSstIdle` busy-wait bounded |"
     },
     {
      "file": "voodoo-cleanroom/README.md",
-     "line": 1302,
+     "line": 1325,
      "quote": "**Four chips work on our Glide**: the first open (`glideprobe`, cfg 5) logged `SLI_AA_REQUEST(open) retVal=1 resStatus=1 chips=4 sliEn=1 nlines=8`"
     }
    ]
@@ -322,22 +322,22 @@
    "detail": "0.1.71 · Quake II 1024x768: 49.3 → 108.2 fps",
    "outcome": "+119%",
    "file": "voodoo-cleanroom/CHANGELOG.md",
-   "line": 1837,
+   "line": 1843,
    "quote": "`FX_FULL_TEXSUB=1` undoes it. | 108.2 | 116.5 |",
    "also": [
     {
      "file": "voodoo-cleanroom/CHANGELOG.md",
-     "line": 1836,
+     "line": 1842,
      "quote": "| 0.1.70 | — | 49.3 | 50.8 |"
     },
     {
      "file": "voodoo-cleanroom/CHANGELOG.md",
-     "line": 1834,
+     "line": 1840,
      "quote": "| build | fix | Q2 single-pass 1024×768 | 640×480 |"
     },
     {
      "file": "voodoo-cleanroom/CHANGELOG.md",
-     "line": 1837,
+     "line": 1843,
      "quote": "| **0.1.71** | `glTexSubImage2D` re-sent the **whole mip level**"
     }
    ],
@@ -356,17 +356,17 @@
    "detail": "0.1.72 · a getenv per call · 108.2 → 152.4 fps",
    "outcome": "+41%",
    "file": "voodoo-cleanroom/CHANGELOG.md",
-   "line": 1838,
+   "line": 1844,
    "quote": "per call): **~27 %** of the frame. Read once. | 152.4 | 172.2 |",
    "also": [
     {
      "file": "voodoo-cleanroom/CHANGELOG.md",
-     "line": 1838,
+     "line": 1844,
      "quote": "| **0.1.72** | `fx_glSelectTextureSGIS` read `FX_SGIS_NO_CLIENTTEX` with `getenv` on **every call**"
     },
     {
      "file": "voodoo-cleanroom/CHANGELOG.md",
-     "line": 1837,
+     "line": 1843,
      "quote": "`FX_FULL_TEXSUB=1` undoes it. | 108.2 | 116.5 |"
     }
    ],
@@ -385,22 +385,22 @@
    "detail": "0.1.73 · Quake II 1024x768: 152.4 → 162.6 fps",
    "outcome": "+6.7%",
    "file": "voodoo-cleanroom/CHANGELOG.md",
-   "line": 1839,
+   "line": 1845,
    "quote": "`MESA_NO_LAZY_UNIT_SELECT=1` restores the flush. | **162.6** | **184.2** |",
    "also": [
     {
      "file": "voodoo-cleanroom/CHANGELOG.md",
-     "line": 1839,
+     "line": 1845,
      "quote": "| **0.1.73** | `glActiveTexture` / `glClientActiveTexture` flushed the buffered vertices on every unit switch"
     },
     {
      "file": "voodoo-cleanroom/CHANGELOG.md",
-     "line": 1838,
+     "line": 1844,
      "quote": "per call): **~27 %** of the frame. Read once. | 152.4 | 172.2 |"
     },
     {
      "file": "voodoo-cleanroom/CHANGELOG.md",
-     "line": 1834,
+     "line": 1840,
      "quote": "| build | fix | Q2 single-pass 1024×768 | 640×480 |"
     }
    ],
@@ -419,17 +419,17 @@
    "detail": "0.1.74 + a Glide fix · 162.6 → 176.3 fps",
    "outcome": "+8.4%",
    "file": "voodoo-cleanroom/CHANGELOG.md",
-   "line": 1819,
+   "line": 1825,
    "quote": "Quake II single-pass, 4 chips: **1024×768 162.6 → 176.3**",
    "also": [
     {
      "file": "voodoo-cleanroom/CHANGELOG.md",
-     "line": 1815,
+     "line": 1821,
      "quote": "Our h5 Glide fixes that (fork `d161bd4`) and advertises `RETRO3DFX_PARTIALROW`"
     },
     {
      "file": "voodoo-cleanroom/CHANGELOG.md",
-     "line": 1807,
+     "line": 1813,
      "quote": "## 0.1.74 — a sub-row lightmap patch goes as sub-rows (2026-09-25)"
     }
    ],
@@ -448,22 +448,22 @@
    "detail": "0.1.75 default · 176.3 vs two-pass 132.1 fps",
    "outcome": "+33%",
    "file": "voodoo-cleanroom/CHANGELOG.md",
-   "line": 1800,
+   "line": 1806,
    "quote": "+63..71 % on one chip at every resolution, +33 % at 1024×768 on four",
    "also": [
     {
      "file": "voodoo-cleanroom/CHANGELOG.md",
-     "line": 1797,
+     "line": 1803,
      "quote": "| 4 chips, single-pass | - | - | 176.3 | - | 197.5 |"
     },
     {
      "file": "voodoo-cleanroom/CHANGELOG.md",
-     "line": 1798,
+     "line": 1804,
      "quote": "| 4 chips, two-pass | - | - | 132.1 | - | 228.5 |"
     },
     {
      "file": "voodoo-cleanroom/CHANGELOG.md",
-     "line": 1786,
+     "line": 1792,
      "quote": "## 0.1.75 — Quake II single-pass multitexture is the default (2026-09-25)"
     }
    ]
@@ -475,7 +475,7 @@
    "layer": "icd",
    "text": "0.1.69 clipped-path batching: no gain, reverted",
    "file": "voodoo-cleanroom/CHANGELOG.md",
-   "line": 1859,
+   "line": 1865,
    "quote": "## 0.1.69 — clipped-path triangle batching: pixel-identical, no measurable gain, REVERTED (2026-09-25)",
    "also": []
   },
@@ -485,12 +485,12 @@
    "label": "26–30 September · our kernel driver",
    "context": "all ours: our ICD + our h5 Glide + vcr-kmd, on .124",
    "file": "voodoo-cleanroom/README.md",
-   "line": 1786,
+   "line": 1809,
    "quote": "**The whole stack ours**: Quake II on our ICD + h5 Glide + `vcr-kmd`",
    "also": [
     {
      "file": "voodoo-cleanroom/README.md",
-     "line": 1784,
+     "line": 1807,
      "quote": "| 2026-09-26 | **`vcr-kmd`** — our XP miniport `vcrmp.sys` + display DLL `vcrdd.dll`"
     },
     {
@@ -509,7 +509,7 @@
    "detail": "Quake II 640x480: 201.3 vs 201.5 fps on AmigaMerlin's",
    "outcome": "parity",
    "file": "voodoo-cleanroom/README.md",
-   "line": 1787,
+   "line": 1810,
    "quote": "Four chips on our kernel: SLI config space identical to AmigaMerlin's, the HiNT bridge clock programmed; Quake II 201.3 vs 201.5 fps at 640×480 (`9837e88`)",
    "also": []
   },
@@ -522,7 +522,7 @@
    "detail": "Direct3D · d3dprobe: 85.0 → 151.2 fps",
    "outcome": "+78%",
    "file": "voodoo-cleanroom/README.md",
-   "line": 1790,
+   "line": 1813,
    "quote": "| 2026-09-26 | D3D HAL on VSA-100 silicon: 40/40 fullscreen (`0d361cc`); `DDCAPS2_FLIPNOVSYNC` - `d3dprobe perf --novsync` 85.0 → 151.2 fps",
    "also": [],
    "derived": {
@@ -553,17 +553,17 @@
    "detail": "0.1.76 · UT99 OpenGL start-up took 220 s",
    "outcome": "5.9 s",
    "file": "docs/v56k-benchmark-plan.md",
-   "line": 1482,
+   "line": 1502,
    "quote": "startup 220 s -> 5.9 s with 0.1.76",
    "also": [
     {
      "file": "voodoo-cleanroom/CHANGELOG.md",
-     "line": 1770,
+     "line": 1776,
      "quote": "436 through OpenGLDrv took **220 s** to start"
     },
     {
      "file": "voodoo-cleanroom/CHANGELOG.md",
-     "line": 1767,
+     "line": 1773,
      "quote": "## 0.1.76 — the context-creation pump can no longer spin on WM_PAINT (2026-09-28)"
     }
    ]
@@ -575,7 +575,7 @@
    "layer": "kernel",
    "text": "first kernel AA setup: wedged the box, replaced",
    "file": "voodoo-cleanroom/README.md",
-   "line": 1792,
+   "line": 1815,
    "quote": "AA cfg 1, 3 and 7 deep-wedge `.124` after our kernel's SLI/AA setup",
    "also": [
     {
@@ -601,12 +601,12 @@
     },
     {
      "file": "voodoo-cleanroom/CHANGELOG.md",
-     "line": 1684,
+     "line": 1690,
      "quote": "## 0.1.81 — three colour buffers under vsync (2026-10-02, withdrawn in 0.1.82)"
     },
     {
      "file": "voodoo-cleanroom/CHANGELOG.md",
-     "line": 561,
+     "line": 567,
      "quote": "## 0.1.93 r10 — the two DOT3 defects of 0.1.93, fixed: the normal map sampled at its own coordinates, cube faces stored whole (2026-12-16)"
     }
    ]
@@ -620,12 +620,12 @@
    "detail": "0.1.86 · RtCW 1024x768x32 A/B/A: 52.5 / 63.6 / 52.2",
    "outcome": "+21.5%",
    "file": "voodoo-cleanroom/CHANGELOG.md",
-   "line": 1605,
+   "line": 1611,
    "quote": "## 0.1.86 — no forced LOD bias by default: RtCW +21.5%, Quake III +3.7% (2026-12-06)",
    "also": [
     {
      "file": "voodoo-cleanroom/CHANGELOG.md",
-     "line": 1611,
+     "line": 1617,
      "quote": "(4 chips, 1024x768x32, vsync off, ICD 0.1.84) with `FX_LOD_BIAS` unset / 0 / unset read RtCW **52.5 / 63.6 / 52.2** fps"
     }
    ]
@@ -740,22 +740,22 @@
    "detail": "0.1.89 default · Quake III: 107.8 → 109.7 fps",
    "outcome": "+1.8%",
    "file": "voodoo-cleanroom/CHANGELOG.md",
-   "line": 1372,
+   "line": 1378,
    "quote": "Quake III `demo four` 1024x768x32 **109.7** fps uncompressed, **116.7** compressed",
    "also": [
     {
      "file": "voodoo-cleanroom/CHANGELOG.md",
-     "line": 1374,
+     "line": 1380,
      "quote": "(`r_ext_compressed_textures 1`), **107.8** with `RETROGL_EXT_SHADOW=0`"
     },
     {
      "file": "voodoo-cleanroom/CHANGELOG.md",
-     "line": 1395,
+     "line": 1401,
      "quote": "**`RETROGL_EXT_SHADOW` is ON by default.**"
     },
     {
      "file": "voodoo-cleanroom/CHANGELOG.md",
-     "line": 1369,
+     "line": 1375,
      "quote": "## 0.1.89 — the state shadow on by default; compressed textures by default, switchable off with `RETROGL_TEXCOMPRESS`"
     }
    ],
@@ -774,12 +774,12 @@
    "detail": "0.1.89 · Quake III: 108.2 → 114.9 fps",
    "outcome": "+6%",
    "file": "voodoo-cleanroom/CHANGELOG.md",
-   "line": 1388,
+   "line": 1394,
    "quote": "ICD stores as FXT1) **114.4 / 114.9** against 108.2 uncompressed (+6 %",
    "also": [
     {
      "file": "voodoo-cleanroom/CHANGELOG.md",
-     "line": 1369,
+     "line": 1375,
      "quote": "## 0.1.89 — the state shadow on by default; compressed textures by default, switchable off with `RETROGL_TEXCOMPRESS`"
     }
    ]
@@ -793,12 +793,12 @@
    "detail": "0.1.92 · Quake III: 121.6 → 134.8 fps",
    "outcome": "+10.9%",
    "file": "voodoo-cleanroom/CHANGELOG.md",
-   "line": 1002,
+   "line": 1008,
    "quote": "- Quake III 1024x768x32 uncompressed 121.6 -> **134.8** (+10.9 %)",
    "also": [
     {
      "file": "voodoo-cleanroom/CHANGELOG.md",
-     "line": 724,
+     "line": 730,
      "quote": "## 0.1.92 — `RETROGL_TEXCOMPRESS=force`: a plain RGB/RGBA texture is stored as FXT1 too"
     }
    ]
@@ -812,17 +812,17 @@
    "detail": "0.1.93 · DOOM 3: one transform, two walks",
    "outcome": "+3.1%",
    "file": "voodoo-cleanroom/CHANGELOG.md",
-   "line": 700,
+   "line": 706,
    "quote": "two-sided stencil **+3.1 % / +3.4 %**",
    "also": [
     {
      "file": "voodoo-cleanroom/CHANGELOG.md",
-     "line": 653,
+     "line": 659,
      "quote": "A two-sided draw is transformed ONCE and walked twice over the same vertices"
     },
     {
      "file": "voodoo-cleanroom/CHANGELOG.md",
-     "line": 593,
+     "line": 599,
      "quote": "## 0.1.93 — DOOM 3 on the stock exe: cube maps + DOT3 + two-sided stencil emulated"
     }
    ]
@@ -836,17 +836,17 @@
    "detail": "0.1.93 r10 · bump mapping on, 640x480: 11.6 fps",
    "outcome": "runs",
    "file": "voodoo-cleanroom/CHANGELOG.md",
-   "line": 584,
+   "line": 590,
    "quote": "bump mapping ON (`image_useNormalCompression 1`) 11.6 fps at 640x480 (r8 in the same boot 11.3)",
    "also": [
     {
      "file": "voodoo-cleanroom/CHANGELOG.md",
-     "line": 561,
+     "line": 567,
      "quote": "## 0.1.93 r10 — the two DOT3 defects of 0.1.93, fixed"
     },
     {
      "file": "voodoo-cleanroom/CHANGELOG.md",
-     "line": 593,
+     "line": 599,
      "quote": "## 0.1.93 — DOOM 3 on the stock exe: cube maps + DOT3 + two-sided stencil emulated"
     }
    ]
@@ -858,12 +858,12 @@
    "layer": "icd",
    "text": "0.1.81 third colour buffer: no gain",
    "file": "voodoo-cleanroom/CHANGELOG.md",
-   "line": 1691,
+   "line": 1697,
    "quote": "vsync on 55.9 fps with two buffers, 56.0 with three",
    "also": [
     {
      "file": "voodoo-cleanroom/CHANGELOG.md",
-     "line": 1684,
+     "line": 1690,
      "quote": "## 0.1.81 — three colour buffers under vsync (2026-10-02, withdrawn in 0.1.82)"
     }
    ]
@@ -875,12 +875,12 @@
    "layer": "icd",
    "text": "0.1.85 -mtune=athlon-xp: +0.6% at most",
    "file": "voodoo-cleanroom/CHANGELOG.md",
-   "line": 1627,
+   "line": 1633,
    "quote": "At most +0.6%, so `.124` stays on 0.1.84.",
    "also": [
     {
      "file": "voodoo-cleanroom/CHANGELOG.md",
-     "line": 1621,
+     "line": 1627,
      "quote": "## 0.1.85 — an `-mtune=athlon-xp` A/B build, not adopted (2026-10-03)"
     }
    ]
@@ -909,7 +909,7 @@
    "layer": "icd",
    "text": "0.1.87 triangle strips: no gain",
    "file": "voodoo-cleanroom/README.md",
-   "line": 1611,
+   "line": 1634,
    "quote": "**0.1.87 (2026-12-15, `RETROGL_STRIPS`)** sent triangle strips or exact fans and gained nothing",
    "also": []
   },
@@ -920,12 +920,12 @@
    "layer": "icd",
    "text": "0.1.88 eager texture download: no gain",
    "file": "voodoo-cleanroom/README.md",
-   "line": 1617,
+   "line": 1640,
    "quote": "`RETROGL_EAGER_TEX=1` downloads a texture when it is specified: 107.8, no gain.",
    "also": [
     {
      "file": "voodoo-cleanroom/README.md",
-     "line": 1613,
+     "line": 1636,
      "quote": "**0.1.88 (2026-12-15)** added two opt-in switches:"
     }
    ]
@@ -954,17 +954,17 @@
    "layer": "icd",
    "text": "0.1.93 index compaction: no gain",
    "file": "voodoo-cleanroom/CHANGELOG.md",
-   "line": 708,
+   "line": 714,
    "quote": "**Compaction measured nothing**",
    "also": [
     {
      "file": "voodoo-cleanroom/CHANGELOG.md",
-     "line": 665,
+     "line": 671,
      "quote": "`RETROGL_TNL_COMPACT` (default on, every process; `tnl/t_array_api.c`)"
     },
     {
      "file": "voodoo-cleanroom/CHANGELOG.md",
-     "line": 593,
+     "line": 599,
      "quote": "## 0.1.93 — DOOM 3 on the stock exe: cube maps + DOT3 + two-sided stencil emulated"
     }
    ]

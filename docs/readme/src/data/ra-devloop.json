@@ -7,7 +7,7 @@
    "figure": "ra-devloop",
    "claim": "the clean-room stack builds with mingw gcc 13 on Linux",
    "file": "voodoo-cleanroom/README.md",
-   "line": 1995,
+   "line": 2018,
    "quote": "mingw gcc 13 on Linux"
   },
   {
@@ -95,7 +95,7 @@
    "figure": "ra-devloop",
    "claim": "every build increments the build number",
    "file": "voodoo-cleanroom/build-mesafx-retail.sh",
-   "line": 53,
+   "line": 62,
    "quote": "BUILD auto-increments every build"
   },
   {
@@ -103,7 +103,7 @@
    "figure": "ra-devloop",
    "claim": "the full version, 0.1.N, is stamped into GL_VERSION",
    "file": "voodoo-cleanroom/build-mesafx-retail.sh",
-   "line": 56,
+   "line": 65,
    "quote": "GL_VERSION: \"1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.83]\""
   },
   {
@@ -111,7 +111,7 @@
    "figure": "ra-devloop",
    "claim": "the script stops (exit 1) when the version stamp did not go in",
    "file": "voodoo-cleanroom/build-mesafx-retail.sh",
-   "line": 74,
+   "line": 83,
    "quote": "FATAL: version inject failed"
   },
   {
@@ -511,7 +511,7 @@
    "figure": "ra-devloop",
    "claim": "C:\\retrogl.log is the ICD tracer",
    "file": "voodoo-cleanroom/README.md",
-   "line": 967,
+   "line": 990,
    "quote": "### 11.1 `C:\\retrogl.log` — the ICD tracer"
   },
   {
@@ -519,7 +519,7 @@
    "figure": "ra-devloop",
    "claim": "it opens, flushes and closes the file on every line, so it survives a crash",
    "file": "voodoo-cleanroom/README.md",
-   "line": 969,
+   "line": 992,
    "quote": "opens, flushes and closes the file on every line**, so the log survives a crash."
   },
   {
@@ -527,7 +527,7 @@
    "figure": "ra-devloop",
    "claim": "it records which glide3x.dll was loaded",
    "file": "voodoo-cleanroom/README.md",
-   "line": 975,
+   "line": 998,
    "quote": "which `glide3x.dll` was loaded"
   },
   {
@@ -535,7 +535,7 @@
    "figure": "ra-devloop",
    "claim": "it records the grSstWinOpen arguments",
    "file": "voodoo-cleanroom/README.md",
-   "line": 977,
+   "line": 1000,
    "quote": "the exact `grSstWinOpen` arguments and return value"
   },
   {
@@ -543,7 +543,7 @@
    "figure": "ra-devloop",
    "claim": "and every failure branch",
    "file": "voodoo-cleanroom/README.md",
-   "line": 978,
+   "line": 1001,
    "quote": "every failure branch."
   },
   {
@@ -567,7 +567,7 @@
    "figure": "ra-devloop",
    "claim": "a verified fix gets a test",
    "file": "tests/README.md",
-   "line": 633,
+   "line": 634,
    "quote": "## Adding a test when a fix is verified"
   },
   {
@@ -575,7 +575,7 @@
    "figure": "ra-devloop",
    "claim": "the test asserts the fixed value and the old buggy one",
    "file": "tests/README.md",
-   "line": 638,
+   "line": 639,
    "quote": "Assert both the fixed value AND the old buggy value (documents the failure mode)."
   },
   {
@@ -583,7 +583,7 @@
    "figure": "ra-devloop",
    "claim": "tests/run_all.sh must stay green",
    "file": "tests/README.md",
-   "line": 640,
+   "line": 641,
    "quote": "`bash tests/run_all.sh` must stay green."
   }
  ]

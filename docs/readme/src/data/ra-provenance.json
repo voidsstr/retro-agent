@@ -7,7 +7,7 @@
       "text": "Mesa's Glide driver",
       "claim": "The ICD is a fork of Mesa's Glide driver.",
       "file": "voodoo-cleanroom/README.md",
-      "line": 274,
+      "line": 290,
       "quote": "A fork of **Mesa 6.2.2's Glide driver** (`src/mesa/drivers/glide/`), from"
     },
     {
@@ -15,7 +15,7 @@
       "text": "src/mesa/drivers/glide",
       "claim": "The Glide driver lives in Mesa's src/mesa/drivers/glide.",
       "file": "voodoo-cleanroom/README.md",
-      "line": 274,
+      "line": 290,
       "quote": "A fork of **Mesa 6.2.2's Glide driver** (`src/mesa/drivers/glide/`), from"
     },
     {
@@ -48,7 +48,7 @@
       "text": "Mesa 6.2.2",
       "claim": "sezero's MesaFX-6.2 carries Mesa 6.2.2's Glide driver.",
       "file": "voodoo-cleanroom/README.md",
-      "line": 274,
+      "line": 290,
       "quote": "A fork of **Mesa 6.2.2's Glide driver** (`src/mesa/drivers/glide/`), from sezero's [MesaFX-6.2](https://github.com/sezero/MesaFX-6.2)"
     },
     {
@@ -268,7 +268,7 @@
       "claim": "Fork 839143c: h5 TLS accessor (H1), grGetString guard, map/slave/SLI-AA guards, XP escape, FX_GLIDE_BPP (H1-H7).",
       "md": "h5 init fixes H1–H7 (TLS accessor, `grGetString` and map/slave/SLI-AA guards, XP escape)",
       "file": "voodoo-cleanroom/README.md",
-      "line": 1708,
+      "line": 1731,
       "quote": "h5: TLS accessor (H1), `grGetString` guard, map/slave/SLI-AA guards, XP escape, `FX_GLIDE_BPP` (H1–H7)"
     },
     {
@@ -277,12 +277,12 @@
       "claim": "Fork 694e2e3 bounds the FIFO makeRoom stall and grSstIdle busy-wait (G3); SLIAA-GUARD refuses SLI/AA requests no kernel can program.",
       "md": "bounded FIFO waits (G3), the SLI/AA guard",
       "file": "voodoo-cleanroom/README.md",
-      "line": 1709,
+      "line": 1732,
       "quote": "h5 G3: the FIFO `makeRoom` stall and `grSstIdle` busy-wait bounded",
       "also": [
         {
           "file": "voodoo-cleanroom/README.md",
-          "line": 1715,
+          "line": 1738,
           "quote": "SLIAA-GUARD: refuse SLI/AA requests no kernel can program"
         }
       ]
@@ -475,12 +475,12 @@
       "text": "Earlier attempts · ours, never ran on a card",
       "claim": "Neither vcr-disp nor fxD3D was ever proven on hardware.",
       "file": "voodoo-cleanroom/README.md",
-      "line": 68,
+      "line": 70,
       "quote": "no GDI chassis | never |",
       "also": [
         {
           "file": "voodoo-cleanroom/README.md",
-          "line": 592,
+          "line": 608,
           "quote": "It has **never run on a card**"
         }
       ]
@@ -573,7 +573,7 @@
       "claim": "fxD3D is the display driver + D3D HAL in scripts/3dfx.",
       "md": "fxD3D ([`scripts/3dfx`](scripts/3dfx/README.md))",
       "file": "voodoo-cleanroom/README.md",
-      "line": 69,
+      "line": 71,
       "quote": "| **Display driver + D3D HAL — fxD3D** (`../scripts/3dfx/`) |"
     },
     {
@@ -582,7 +582,7 @@
       "claim": "fxd3ddd.dll is a DirectX 6/7 Direct3D + DirectDraw HAL with a kernel-mode Glide backend.",
       "md": "a Direct3D 6/7 HAL with a kernel-mode Glide backend",
       "file": "voodoo-cleanroom/README.md",
-      "line": 589,
+      "line": 605,
       "quote": "`fxd3ddd.dll` is a real DirectX 6/7 **Direct3D + DirectDraw HAL** with a **kernel-mode Glide backend**"
     },
     {
@@ -591,7 +591,7 @@
       "claim": "Code-complete through milestone M4c-2, host-tested only.",
       "md": "code-complete through milestone M4c-2, host-tested only, never ran on a card",
       "file": "voodoo-cleanroom/README.md",
-      "line": 69,
+      "line": 71,
       "quote": "**Code-complete through milestone M4c-2, host-tested only.**"
     },
     {
