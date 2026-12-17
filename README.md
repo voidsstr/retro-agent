@@ -55,7 +55,7 @@ Each row links, in page order, to its section below and to the documents for tha
 
 ## Contents
 
-- **[The 3dfx driver work](#the-3dfx-driver-work)**: [two driver lanes](#two-driver-lanes) · [the clean-room stack](#the-clean-room-stack-on-the-voodoo-5-6000) · [where the code came from](#where-the-code-came-from) · [inside the Voodoo 5 6000](#inside-the-voodoo-5-6000) · [how a frame reaches the monitor](#how-a-frame-reaches-the-monitor) · [optimizing the stack](#optimizing-the-stack) · [DOOM 3](#doom-3-on-a-2000-era-chip) · [benchmarks](#benchmarks-on-the-voodoo-5-6000) · [building, testing, debugging and deploying](#building-testing-debugging-and-deploying-the-drivers) · [in progress](#in-progress-glide-094-quincunx-aa-panel-243)
+- **[The 3dfx driver work](#the-3dfx-driver-work)**: [two driver lanes](#two-driver-lanes) · [the clean-room stack](#the-clean-room-stack-on-the-voodoo-5-6000) · [where the code came from](#where-the-code-came-from) · [inside the Voodoo 5 6000](#inside-the-voodoo-5-6000) · [how a frame reaches the monitor](#how-a-frame-reaches-the-monitor) · [optimizing the stack](#optimizing-the-stack) · [DOOM 3](#doom-3-on-a-2000-era-chip) · [benchmarks](#benchmarks-on-the-voodoo-5-6000) · [building, testing, debugging and deploying](#building-testing-debugging-and-deploying-the-drivers) · [in progress](#in-progress-glide-094-quincunx-aa-panel-244)
 - **[The fleet agent](#the-fleet-agent)**: [the agent and its protocol](#the-agent-and-its-protocol) · [security and intended use](#security-and-intended-use) · [getting started](#getting-started) · [Retro Chat and the brain](#retro-chat-and-the-brain) · [staged games](#staged-games-the-capability-gate-and-gameres) · [unattended PXE imaging](#unattended-pxe-imaging) · [the DOS lane](#the-dos-lane) · [LAN multiplayer, IPX and game servers](#lan-multiplayer-ipx-and-game-servers) · [Fleet AI](#fleet-ai) · [the desktop](#the-desktop) · [fleet services](#fleet-services) · [looking after old hardware](#looking-after-old-hardware) · [Claude Code skills](#claude-code-skills)
 - **[Testing](#testing)**: [Win32 code on a Linux host](#testing-win32-code-on-a-linux-host) · [every verified fix gets a test](#every-verified-fix-gets-a-test) · [on the hardware](#on-the-hardware)
 - **[Building and contributing](#building-and-contributing)**: every component's build, versions and releases · [contributing](#contributing)
@@ -291,7 +291,7 @@ other changes we tried, with what they measured.*
 | Kept | vcr-kmd | Four-chip SLI from our kernel | Quake II 640x480: 201.3 vs 201.5 fps on AmigaMerlin's | parity | [`voodoo-cleanroom/README.md`](voodoo-cleanroom/README.md), line 1787 |
 | Kept | vcr-kmd | Flips without a vsync wait | Direct3D · d3dprobe: 85.0 → 151.2 fps | +78% | [`voodoo-cleanroom/README.md`](voodoo-cleanroom/README.md), line 1790 |
 | Kept | vcr-kmd | READ_EN on the master pair | the vendor AA recipe: 2x, 4x and 8x in games | AA works | [`voodoo-cleanroom/vcr-kmd/README.md`](voodoo-cleanroom/vcr-kmd/README.md), line 102 |
-| Kept | OpenGL ICD | Bounded context pump | 0.1.76 · UT99 OpenGL start-up took 220 s | 5.9 s | [`docs/v56k-benchmark-plan.md`](docs/v56k-benchmark-plan.md), line 1462 |
+| Kept | OpenGL ICD | Bounded context pump | 0.1.76 · UT99 OpenGL start-up took 220 s | 5.9 s | [`docs/v56k-benchmark-plan.md`](docs/v56k-benchmark-plan.md), line 1482 |
 | Also tried | vcr-kmd | first kernel AA setup |  | wedged the box, replaced | [`voodoo-cleanroom/README.md`](voodoo-cleanroom/README.md), line 1792 |
 
 **October – December 2026 · all ours** · the Voodoo 5 6000 in .124 · OpenGL on four chips, Direct3D on one
@@ -606,9 +606,33 @@ reachable, with the flight recorder saying why
 The agent never changes a 3dfx driver on its own: a deploy names the device
 and carries an explicit `ALLOW3DFX` token.
 
-### In progress: Glide 094, Quincunx AA, panel 2.4.3
+### In progress: Glide 094, Quincunx AA, panel 2.4.4
 
-**ICD 0.1.94 has landed** (fork master `867a435`, built `679f8c11`). It
+**ICD 0.1.97 is the newest build** (fork master `972c3b9`, built `bfe7079f`,
+2026-12-17). Its two releases before it:
+
+- **0.1.95** ended a DOOM 3 crash at two outdoor viewpoints. A guard now stops
+  any draw from reading past the end of a vertex buffer. DOOM 3 is no longer
+  offered vertex buffers by default (`RETROGL_VBO`), and runs faster for it:
+  12.1-12.2 fps against 0.1.94's 11.7 at 640x480 with bump mapping, in the
+  same boot
+  ([evidence](voodoo-cleanroom/vcr-kmd/evidence/perf_1217/d3sky/README.md)).
+- **0.1.96 and 0.1.97** fixed face mode's glass. A full-OpenGL reference of the
+  same demo frames (Mesa's llvmpipe under Wine) showed that face mode lost
+  about half of a window's reflection. The cause was depth: triangles the
+  driver splits at cube-face edges came out a little behind the glass's own
+  depth and failed the test. 0.1.96 draws each split triangle whole as a
+  depth-only pass first. 0.1.97 also draws the pieces 256 depth steps nearer
+  instead of 16, because the V5 computes a thin piece's depth less precisely
+  than the host model does. At frame 1700, 0.1.97 puts 2,592 pixels on the
+  right cube face against the reference's 2,506; 0.1.95 managed 676
+  ([evidence](voodoo-cleanroom/vcr-kmd/evidence/perf_1217/d3ref/README.md),
+  sections 4-5).
+
+`.124`'s system ICD is still 0.1.94; 0.1.97 replaces it after a timing run
+against 0.1.94 in the same boot. Face mode stays opt-in until then.
+
+**ICD 0.1.94 landed** on 2026-12-16 (fork master `867a435`, built `679f8c11`). It
 brings the fixes of the
 [0.1.93 audit](voodoo-cleanroom/docs/research/doom3-v5/audit-0.1.93.md) to
 every DOOM 3 run, a cheaper DOT3 palette by default, and two opt-in switches:
@@ -623,7 +647,8 @@ and 9.5 against 9.4 at 1024x768, Quake III 121.6 against 122.1
 Face mode drew 4,512 cube draws of a demo run with nothing dropped. Across
 every 100th frame of that demo (21 frames, 640x480, judged by eye), its only
 visible change is glass: reflections the default leaves out at three frames,
-one of them a large interior window
+one of them a large interior window. 0.1.96 and 0.1.97 later found and fixed
+the reflection face mode was still losing there
 ([evidence](voodoo-cleanroom/vcr-kmd/evidence/perf_1216/facesky/README.md)).
 In that 21-screenshot run face mode took 202.7 s against the default's 201.5
 (10.6 against 10.7 fps; the screenshots slow both). The demo never goes outdoors,
@@ -651,9 +676,15 @@ The rest is still in progress; the
   The DOOM 3 stage of the A/B needs someone at the box.
 - **Quincunx-style anti-aliasing** for the 4-chip board's 4x mode
   ([research](voodoo-cleanroom/docs/research/doom3-v5/r08-quincunx-aa.md)),
-  built into Glide 094. Its picture needs attended rounds, with someone at
-  the box.
-- **3dfx Control Panel 2.4.3:** rows for the new ICD and Glide settings,
+  built into Glide 094. Its eight rounds ran on `.124` on 2026-12-16 and 17
+  with no freeze, and its cost is measured: Quake III 4x at 1024x768x32 runs
+  25.3 fps with the filter against 32.8 without it (-23 %), -5 % at
+  1024x768x16 and nothing measurable at 800x600x32. The 2x setting on four
+  chips is refused, as designed
+  ([evidence](voodoo-cleanroom/vcr-kmd/evidence/perf_1216/quincunx/README.md)).
+  Whether it looks better needs someone at the CRT.
+- **3dfx Control Panel 2.4.4:** a Vertex buffers row for 0.1.95's
+  `RETROGL_VBO`, on top of 2.4.3's rows for the new ICD and Glide settings,
   room for 0.1.94's 47 capability markers (panel 2.3.0's list holds 1,536
   bytes; 0.1.94 needs 1,561), and a Cube maps help that says what face mode
   did on this board. It is on master; its checks on the box come before it is

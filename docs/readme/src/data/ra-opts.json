@@ -553,7 +553,7 @@
    "detail": "0.1.76 · UT99 OpenGL start-up took 220 s",
    "outcome": "5.9 s",
    "file": "docs/v56k-benchmark-plan.md",
-   "line": 1462,
+   "line": 1482,
    "quote": "startup 220 s -> 5.9 s with 0.1.76",
    "also": [
     {
