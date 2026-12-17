@@ -123,12 +123,12 @@ def ra_stack():
     dxrt = n1(C2, 'F', 'DirectX runtime', 'system ddraw + D3D', 'neutral')
 
     # ours, user mode
-    need('icd_mesafx', 'icd_version', 'icd_deploy', 'icd_doom3', 'icd_to_glide', 'glide_h5',
+    need('icd_mesafx', 'icd_version', 'icd_deploy', 'icd_gamelocal', 'icd_doom3', 'icd_to_glide', 'glide_h5',
          'glide_sli_aa', 'glide_gpl', 'gl_registry', 'fifo', 'glide_lfb')
     x3, w3 = C3
     icd = f.node(x3, rows['A'], w3, rows['B'] + ROW_H - rows['A'], 'OpenGL ICD',
                  ['MesaFX, T&L on the CPU', 'runs the stock DOOM 3',
-                  'retroicd.dll: 0.1.94', 'retrogl.dll: game-local'],
+                  'retroicd.dll: 0.1.94', 'retrogl.dll: 0.1.94'],
                  role='icd')
     glide = f.node(x3, rows['C'], w3, rows['E'] + ROW_H - rows['C'], 'h5 Glide 3',
                    ['glide3x.dll · Glide GPL', '4-chip SLI · 2x, 4x, 8x AA',

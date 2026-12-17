@@ -150,9 +150,81 @@ that passes first (its `STAGE_OK` names the host, the asm DLL and the ICD, and t
 refuses any other). A new quake stage moves this `ab_quake/` aside whole, to
 `ab_quake.prev-<time>-<pid>` (`run_ab.sh`).
 
-**Still to run (attended):** the overlay round (`cells_094g_osd.json`; someone watches its first
-cell), the A/B's DOOM 3 stage (`SUPERVISED=1`), the Quincunx rounds on this build at cfg 7
-(`cells_094g_aa.json`), then the landing.
+The overlay round ran next, unattended - the next section.
+
+## Round 2 on `.124` - the overlay (2026-12-16 23:45 to 12-17 00:28, unattended, cfg 5, no AA, ICD 0.1.94 `679f8c11`)
+
+Glide 094 C `d2c099dc` in system32 for every cell (each row's `glide3x_md5`) and ICD 0.1.94
+`679f8c11` in every lane: the round re-staged Quake II's and Quake III's game-local `retrogl.dll`
+from r10, and all three copies read back `679f8c11` afterwards. One clean `safe-reboot.py` boot
+(23:45), then everything in that boot. Run from `worktree-glide094` at `ad496dfa`: the round tool
+with the `FX_GLIDE_OSD*` preflight is on that branch until the landing. The plan asked for someone
+to watch the first overlay cell (`impl-glide094.md` section 7, hazard 3); nobody did, and the cell
+ran normally. Read-only checks before and after: `r2_step0/` and `r2_post/post.json`
+(`problems: []`, no `glide3x.dll` beside a game exe).
+
+**Cost.** `r2_osd/` is the planned round (`cells_094g_osd.json`, log `r2_osd.log`). The planned
+cells had no Quake II off cell, so `r2_osd_q2ab/` (`cells_094g_osd_q2ab.json`) added Quake II off,
+`fps` and `full` interleaved, three of each, in the same boot. fps:
+
+| cell | off | `FX_GLIDE_OSD=fps` | `FX_GLIDE_OSD=full` |
+|---|---|---|---|
+| Quake III 1024x768x32 | 121.4 / 120.8 / 121.0 | 121.1 / 121.2 / 121.1 | 119.1 / 119.4 / 119.5 |
+| Quake II 1024x768x16, interleaved (`r2_osd_q2ab/`) | 172.5 / 172.5 / 172.5 | 171.7 / 171.8 / 172.0 | 169.0 / 169.0 / 168.8 |
+| Quake II 1024x768x16, the round's own cells | - | 172.0 | 167.9 |
+| DOOM 3 (`DOOM3_V5.exe`) 640x480x32 | 12.4 | - | 12.4 |
+
+- `fps` costs nothing measurable in Quake III (mean 121.13 against 121.07 off) and 0.39 % in Quake
+  II: under the 1 % target.
+- `full` costs 1.4 % in Quake III and 2.1 % in Quake II: under the 3 % target. In both it is about
+  0.12 ms a frame. DOOM 3 at 12 fps shows no cost.
+- The round's own Quake II `full` cell (167.9) is 3.2 % under round 1's off cells (173.3 to 173.5).
+  That comparison crosses two rounds and two ICD builds (round 1 ran on r10); the interleaved
+  cells replace it.
+
+**The map log** (`r2_osd/maplog_after_round.txt`, then `maplog_after_shots.txt`):
+
+- Every overlay process logged one `OSD session ... drawn (timer QueryPerformanceCounter, ...)`
+  line and one `OSD totals (close)` line. In each, `drawn` equals `swaps`, and `hidden`, `front`,
+  `texbuf`, `lfb` and `masked` are all 0: Quake III 1294 of 1294 frames, Quake II 802 of 802,
+  DOOM 3 4717 of 4717.
+- `fps` drew 34 to 35 rectangles a frame (1,224 to 1,260 FIFO bytes). `full` drew 303 to 313
+  (10,908 to 11,268 bytes). Each adds 137 to 156 bytes of register writes.
+- No off or warm cell logged an OSD line. There is no `aaf:` line and no `C:\glideaa.log`.
+- DOOM 3 opens Glide three times a run: 640x480 and 1024x768 with 0 swaps, then the game. Each
+  open logs its own session line.
+
+**The pictures** are the engines' own screenshots, taken in the same boot by `r2_shots.sh`. Its
+first attempt failed before launching anything: the bench needs `V56K_CLEANROOM_ICD`
+(`r2_shots_attempt1_noicd.log`).
+
+- `r2_osd/shots_q2_fps/`: `FPS 169.0` at (8,8), against 171.7 to 172.0 for the timed `fps` cells.
+- `r2_osd/shots_q2_full/` and `r2_osd/shots_q3_full/`: the six-line panel, with every glyph row
+  present across the four SLI bands.
+  - `FPS` and `MS ... MAX ...`.
+  - `TRI`: about 3,000 in Quake II, 2,743 in Quake III.
+  - `TEX` (downloads and KB a frame, averaged over the panel's 500 ms window): Quake II 289 and
+    22 KB (its lightmap rows), Quake III 0. A true reading: before the PARTIALROW-TEXBYTES fix
+    this line showed hundreds, then about 135,000 KB (`impl-glideosd.md`).
+  - `CHIPS 4 SLI 4 AA 1`.
+  - `1024X768X32`. The plan expected `1024X768X16` for Quake II; 32 is right. Quake II asks the
+    ICD for 24-bit colour, so on a Voodoo 4/5 it renders 32-bit even at `gl_bitdepth 16`, unless
+    `RETROGL_COLOR16=1` (`voodoo-cleanroom/README.md`, the pixel-format table).
+- `r2_osd/shots_q2_full_br/`: `FX_GLIDE_OSD_POS=br` puts the panel upright at the bottom right.
+- `r2_osd/shots_d3/`: the stock `DOOM3.exe` running demo1, frames 300 / 900 / 1500, off and
+  `full`, both runs 11.9 fps.
+  - The panel shows in DOOM 3's own screenshots: `TRI` 126,090 / 35,098 / 106,344 (the indexed
+    path's count) and `640X480X32`.
+  - The game image is unchanged around the panel: stencil shadows, bump passes and the HUD match
+    the off capture. The only other differences, at frame 1500, are the demo's flickering lights,
+    which drift between any two runs (`../facesky/README.md`).
+  - The off run had no `RETRO_GLIDE_MAPLOG`, so it logged nothing.
+
+The overlay passes every check in `impl-glide094.md` section 6. Not done: the hotkey step
+(`FX_GLIDE_OSD_KEY`), which is done by hand.
+
+**Still to run (attended):** the A/B's DOOM 3 stage (`SUPERVISED=1`), the Quincunx rounds on this
+build at cfg 7 (`cells_094g_aa.json`), then the landing.
 
 ## Rollback
 

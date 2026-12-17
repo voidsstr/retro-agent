@@ -722,12 +722,12 @@
    "context": [
     {
      "file": "docs/v56k-benchmark-plan.md",
-     "line": 1987,
+     "line": 2022,
      "quote": "### Resume point (2026-09-24 night) — AmigaMerlin matrix done"
     },
     {
      "file": "docs/v56k-benchmark-plan.md",
-     "line": 1997,
+     "line": 2032,
      "quote": "| UT99 GlideDrv (16-bit only) | 56.0 · 62.7 · 65.0 · 65.8 · 67.1 |"
     }
    ]

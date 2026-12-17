@@ -201,6 +201,41 @@ The durable host-2 set is `v56k_sweep_192.168.1.124/`.
 | 128 MB vs 256 MB VBIOS switch | untouched under AmigaMerlin | — | physical switch; user action |
 | Other drivers: official 3dfx 1.04.00 (Win2K), SFFT, in-house stacks | not run | — | each is a full re-run of the matrix |
 
+### Resume point (2026-12-17 00:45) - Glide 094's overlay passes on `.124`; in DOOM 3's demo1, face mode's only visible change is glass
+
+- **`.124` now (read back 00:33):** the system ICD `retroicd.dll` and the Quake II and Quake III
+  game-local `retrogl.dll` copies are all 0.1.94 `679f8c11` (round 2 re-staged the game-local ones
+  from r10). system32 `glide3x.dll` is Glide 094 C `d2c099dc`. No `FX_GLIDE_OSD*` or
+  `FX_GLIDE_AA_*` value is stored, SliAA is disarmed, and no game is running.
+- **Glide 094 round 2, the overlay** (one clean boot, 23:45 to 00:28, unattended): the plan asked
+  for someone to watch the first overlay cell; nobody did, and it ran normally. Evidence:
+  `voodoo-cleanroom/vcr-kmd/evidence/perf_1216/glide094/README.md` ("Round 2").
+  - The frame counter (`fps`) cost nothing measurable in Quake III and 0.39 % in Quake II.
+  - The full panel cost 1.4 % in Quake III and 2.1 % in Quake II (interleaved Quake II cells added
+    in the same boot, `cells_094g_osd_q2ab.json`), and nothing measurable in DOOM 3.
+  - Every overlay process drew every frame (drawn = swaps, no frame skipped for any reason).
+  - The engines' own screenshots show the panel in Quake II, Quake III (top left, and bottom right
+    with `FX_GLIDE_OSD_POS=br`) and DOOM 3, every glyph row present. Quake II's panel reads
+    `1024X768X32` in an "x16" cell, which is right: Quake II asks for 24-bit colour, and
+    `RETROGL_COLOR16=1` is the 16-bit path.
+- **Face mode across demo1** (`voodoo-cleanroom/vcr-kmd/evidence/perf_1216/facesky/`): every 100th
+  frame, skip against face.
+  - demo1 never goes outdoors. Face mode's visible change is glass, at frames 1400, 1500 and
+    1700. At 1700 the pane is a large interior window; a lighter vertical band at its left edge may
+    be a cube-face boundary or simply that face's content, which one frame cannot settle.
+  - 10.6 fps against 10.7; 4,554 cube draws drawn against 4,796 dropped.
+  - Two capture-tool lessons: DOOM 3 dies at startup with more than 32 `+` commands on its command
+    line (the waits now go in a cfg), and it outlives a 10 s wait after `WM_CLOSE` (`wait_gone.py`).
+- **In flight (offline):** a search of DOOM 3's map data for viewpoints with the cube-mapped sky in
+  view (a ray-cast finder and an independent verifier), for a skip/face capture there. Workflow
+  `post-094-offline` is building three things: the `ab_check.py` tolerance for the asm arm's 1-LSB
+  rounding, the panel's cube-map help text (2.4.3, not to be published yet), and the explanation of
+  the 4,752 against 4,512 cube-draw counts. It then merges master into `worktree-glide094`.
+- **Pending, attended (someone at the box):** the A/B's DOOM 3 stage (`SUPERVISED=1`), the
+  Quincunx rounds on the 094 build at cfg 7, the image-model rounds D7 / D6, and panel 2.4.2's
+  AA-tab dialog; then the Glide 094 landing. **Unattended:** the sky capture. The overlay's hotkey
+  step is done by hand.
+
 ### Resume point (2026-12-16 23:00) - `.124` runs ICD 0.1.94 + Glide 094 C; Glide 094 rounds 1 and the Quake A/B done; the host restarted at ~22:45
 
 - **`.124` now (read back 22:53):** system ICD `retroicd.dll` = **0.1.94 `679f8c11`** (switched 22:40; r10

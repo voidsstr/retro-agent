@@ -1,0 +1,20 @@
+[23:58:39] box 192.168.1.124 NSC-C543575F526  agent 1.105.1
+[23:58:40] crash dialogs suppressed: {'DoReport': '0x0', 'ShowUI': '0x0', 'ErrorMode': '0x2', 'VisualNotification': '0x0'}
+[23:58:40] gpu  vcr-kmd Voodoo 5 6000 (open driver)  64 MB  (0x121A:0x0009)
+[23:58:40] glide settings key: HKLM\SYSTEM\CurrentControlSet\Control\Class\{4D36E968-E325-11CE-BFC1-08002BE10318}\0001\Settings\Glide
+[23:58:40] quiescing background processes
+[23:58:41] matrix: 1 run(s)
+[23:58:41] capturing software versions (driver files, game binaries, OS, agent)
+[23:58:42]   Glide settings in force (env > HKCU > HKLM 3dfxvs\Device0\glide): FX_GLIDE_2PPC=1 FX_GLIDE_ALLOC_COLOR=-1 FX_GLIDE_ANALOG_SLI=1 FX_GLIDE_BPP=16 FX_GLIDE_LOD_BIAS=0 FX_GLIDE_LOD_DITHER=0 FX_GLIDE_SWAPINTERVAL=1 FX_GLIDE_SWAPPENDINGCOUNT=1 FX_GLIDE_TAA_TOGGLE_KEY=* FX_GL_16BPP_ZPRECISION=1 FX_GL_32BPP_ZPRECISION=1 FX_GL_COMPRESS_LEGACY_TEXTURES=1 FX_GL_FORCE_16BPP_TEXTURES=0 FX_GL_GUARDBAND_ENABLED=0 FX_GL_HSR=0 SSTH3_ALPHADITHERMODE=3 SSTH3_SLI_AA_CONFIGURATION=5
+[23:58:42]   every launch batch sets: SSTH3_SLI_AA_CONFIGURATION=<per cell> FX_GLIDE_SWAPINTERVAL=0 FX_GLIDE_SWAPPENDINGCOUNT=(unset) FX_GLIDE_NO_PLUGIN=(unset) FX_GAMMA=(unset) FX_DITHER=(unset) FX_LOD_BIAS=(unset) RETROGL_TEXCOMPRESS=(unset) RETROGL_COLOR16=(unset) RETROGL_EMULATE=(unset) RETROGL_DOT3=(unset) RETROGL_CUBEMAP=(unset) RETROGL_STENCIL2S=(unset) RETROGL_ZBIAS=(unset) RETROGL_AA_LOD_BIAS=(unset) RETROGL_TNL_COMPACT=(unset) RETRO_GLIDE_MAPLOG=C:\RETRO_AGENT\cr\maplog.txt - a value above for one of these names does not reach a run
+[23:58:43]   DOOM 3 (cube-map/DOT3 start check bypassed): C:\Games\Doom3\DOOM3_V5.exe  5832704 B  md5 db404e04e35a
+[23:58:43]   glide3x: 1096413 B  md5 d2c099dcec69
+[23:58:43]   icd: 2646009 B  md5 8912a1388a15
+[23:58:43]   vcr_display: 136299 B  md5 f8364ee63bf1
+[23:58:43]   vcr_miniport: 138035 B  md5 a47e964cbc51
+[23:58:43] versions -> voodoo-cleanroom/vcr-kmd/evidence/perf_1216/glide094/r2_osd/d3_warm/versions.json
+[23:58:45]     doom3v5:retrogl loads icd C:\WINDOWS\system32\retroicd.dll md5 679f8c116983, glide3x C:\WINDOWS\system32\glide3x.dll md5 d2c099dcec69
+[23:58:45] [1/1]
+[23:58:50] --- DOOM 3 (cube-map/DOT3 start check bypassed) [opengl-cleanroom-0.1.94]  640x480x32  cfg=5 (4chip-noaa)
+[00:03:01]     -> 12.4 fps   [Mesa Glide v0.62 Voodoo5 6000 (tm)]  free=136MB
+[00:03:01] done. results: voodoo-cleanroom/vcr-kmd/evidence/perf_1216/glide094/r2_osd/d3_warm/results.csv

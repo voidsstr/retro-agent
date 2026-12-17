@@ -1,0 +1,61 @@
+[00:18:16] image-quality pass on 192.168.1.124: 1 config(s) x 1 game(s) at 1024x768 x16, stack retrogl, lossless
+[00:18:16] every capture's launch batch sets: SSTH3_SLI_AA_CONFIGURATION=<per config> FX_GLIDE_SWAPINTERVAL=0 FX_GLIDE_SWAPPENDINGCOUNT=(unset) FX_GLIDE_NO_PLUGIN=(unset) FX_GAMMA=(unset) FX_DITHER=(unset) FX_LOD_BIAS=(unset) RETROGL_TEXCOMPRESS=(unset) RETROGL_COLOR16=(unset) RETROGL_EMULATE=(unset) RETROGL_DOT3=(unset) RETROGL_CUBEMAP=(unset) RETROGL_STENCIL2S=(unset) RETROGL_ZBIAS=(unset) RETROGL_AA_LOD_BIAS=(unset) RETROGL_TNL_COMPACT=(unset) FX_GLIDE_OSD=fps RETRO_GLIDE_MAPLOG=C:\RETRO_AGENT\cr\maplog.txt  (--env: FX_GLIDE_OSD=fps RETRO_GLIDE_MAPLOG=C:\RETRO_AGENT\cr\maplog.txt)
+[00:18:16] output -> voodoo-cleanroom/vcr-kmd/evidence/perf_1216/glide094/r2_osd/shots_q2_fps
+[00:18:16] 
+[00:18:16] ===== [1/1] cfg 5 (4chip-noaa) =====
+[00:18:34]   Quake II                         quake2_1024x768x16_cfg5_4chip-noaa.png  2359314 bytes  1024x768
+[00:18:34] 
+[00:18:34] captures:
+[00:18:34]   cfg 5  quake2   quake2_1024x768x16_cfg5_4chip-noaa.png
+[00:18:34] 1 capture(s) of 1 attempted -> voodoo-cleanroom/vcr-kmd/evidence/perf_1216/glide094/r2_osd/shots_q2_fps
+quake2.exe gone after 0 s
+[00:18:34] image-quality pass on 192.168.1.124: 1 config(s) x 1 game(s) at 1024x768 x16, stack retrogl, lossless
+[00:18:34] every capture's launch batch sets: SSTH3_SLI_AA_CONFIGURATION=<per config> FX_GLIDE_SWAPINTERVAL=0 FX_GLIDE_SWAPPENDINGCOUNT=(unset) FX_GLIDE_NO_PLUGIN=(unset) FX_GAMMA=(unset) FX_DITHER=(unset) FX_LOD_BIAS=(unset) RETROGL_TEXCOMPRESS=(unset) RETROGL_COLOR16=(unset) RETROGL_EMULATE=(unset) RETROGL_DOT3=(unset) RETROGL_CUBEMAP=(unset) RETROGL_STENCIL2S=(unset) RETROGL_ZBIAS=(unset) RETROGL_AA_LOD_BIAS=(unset) RETROGL_TNL_COMPACT=(unset) FX_GLIDE_OSD=full RETRO_GLIDE_MAPLOG=C:\RETRO_AGENT\cr\maplog.txt  (--env: FX_GLIDE_OSD=full RETRO_GLIDE_MAPLOG=C:\RETRO_AGENT\cr\maplog.txt)
+[00:18:34] output -> voodoo-cleanroom/vcr-kmd/evidence/perf_1216/glide094/r2_osd/shots_q2_full
+[00:18:34] 
+[00:18:34] ===== [1/1] cfg 5 (4chip-noaa) =====
+[00:18:53]   Quake II                         quake2_1024x768x16_cfg5_4chip-noaa.png  2359314 bytes  1024x768
+[00:18:53] 
+[00:18:53] captures:
+[00:18:53]   cfg 5  quake2   quake2_1024x768x16_cfg5_4chip-noaa.png
+[00:18:53] 1 capture(s) of 1 attempted -> voodoo-cleanroom/vcr-kmd/evidence/perf_1216/glide094/r2_osd/shots_q2_full
+quake2.exe gone after 0 s
+[00:18:53] image-quality pass on 192.168.1.124: 1 config(s) x 1 game(s) at 1024x768 x32, stack retrogl, lossless
+[00:18:53] every capture's launch batch sets: SSTH3_SLI_AA_CONFIGURATION=<per config> FX_GLIDE_SWAPINTERVAL=0 FX_GLIDE_SWAPPENDINGCOUNT=(unset) FX_GLIDE_NO_PLUGIN=(unset) FX_GAMMA=(unset) FX_DITHER=(unset) FX_LOD_BIAS=(unset) RETROGL_TEXCOMPRESS=(unset) RETROGL_COLOR16=(unset) RETROGL_EMULATE=(unset) RETROGL_DOT3=(unset) RETROGL_CUBEMAP=(unset) RETROGL_STENCIL2S=(unset) RETROGL_ZBIAS=(unset) RETROGL_AA_LOD_BIAS=(unset) RETROGL_TNL_COMPACT=(unset) FX_GLIDE_OSD=full RETRO_GLIDE_MAPLOG=C:\RETRO_AGENT\cr\maplog.txt  (--env: FX_GLIDE_OSD=full RETRO_GLIDE_MAPLOG=C:\RETRO_AGENT\cr\maplog.txt)
+[00:18:53] output -> voodoo-cleanroom/vcr-kmd/evidence/perf_1216/glide094/r2_osd/shots_q3_full
+[00:18:53] 
+[00:18:53] ===== [1/1] cfg 5 (4chip-noaa) =====
+[00:18:58]     q3config.cfg: 6404 bytes - kept, put back byte for byte after every run
+[00:18:58]     q3config.cfg: the box asks for r_ext_compressed_textures '1'
+[00:18:58]     fleetres.cfg: 254 bytes - kept, put back byte for byte after every run
+[00:19:16]     cleanup: q3config.cfg: put back, 6404 bytes, read back (r_ext_compressed_textures '0' -> '1', r_textureMode 'GL_LINEAR_MIPMAP_NEAREST' -> 'GL_LINEAR_MIPMAP_LINEAR'); fleetres.cfg: put back, 254 bytes, read back (r_ext_compressed_textures '0' -> None, r_textureMode 'GL_LINEAR_MIPMAP_NEAREST' -> None)
+[00:19:17]   Quake III Arena                  quake3_1024x768x32_cfg5_4chip-noaa.png  2359314 bytes  1024x768
+[00:19:17] 
+[00:19:17] captures:
+[00:19:17]   cfg 5  quake3   quake3_1024x768x32_cfg5_4chip-noaa.png
+[00:19:17] 1 capture(s) of 1 attempted -> voodoo-cleanroom/vcr-kmd/evidence/perf_1216/glide094/r2_osd/shots_q3_full
+quake3.exe gone after 0 s
+[00:19:17] image-quality pass on 192.168.1.124: 1 config(s) x 1 game(s) at 1024x768 x16, stack retrogl, lossless
+[00:19:17] every capture's launch batch sets: SSTH3_SLI_AA_CONFIGURATION=<per config> FX_GLIDE_SWAPINTERVAL=0 FX_GLIDE_SWAPPENDINGCOUNT=(unset) FX_GLIDE_NO_PLUGIN=(unset) FX_GAMMA=(unset) FX_DITHER=(unset) FX_LOD_BIAS=(unset) RETROGL_TEXCOMPRESS=(unset) RETROGL_COLOR16=(unset) RETROGL_EMULATE=(unset) RETROGL_DOT3=(unset) RETROGL_CUBEMAP=(unset) RETROGL_STENCIL2S=(unset) RETROGL_ZBIAS=(unset) RETROGL_AA_LOD_BIAS=(unset) RETROGL_TNL_COMPACT=(unset) FX_GLIDE_OSD=full FX_GLIDE_OSD_POS=br RETRO_GLIDE_MAPLOG=C:\RETRO_AGENT\cr\maplog.txt  (--env: FX_GLIDE_OSD=full FX_GLIDE_OSD_POS=br RETRO_GLIDE_MAPLOG=C:\RETRO_AGENT\cr\maplog.txt)
+[00:19:17] output -> voodoo-cleanroom/vcr-kmd/evidence/perf_1216/glide094/r2_osd/shots_q2_full_br
+[00:19:17] 
+[00:19:17] ===== [1/1] cfg 5 (4chip-noaa) =====
+[00:19:36]   Quake II                         quake2_1024x768x16_cfg5_4chip-noaa.png  2359314 bytes  1024x768
+[00:19:36] 
+[00:19:36] captures:
+[00:19:36]   cfg 5  quake2   quake2_1024x768x16_cfg5_4chip-noaa.png
+[00:19:36] 1 capture(s) of 1 attempted -> voodoo-cleanroom/vcr-kmd/evidence/perf_1216/glide094/r2_osd/shots_q2_full_br
+quake2.exe gone after 0 s
+osd094_off_640x480_0.png (640, 480)
+osd094_off_640x480_1.png (640, 480)
+osd094_off_640x480_2.png (640, 480)
+closed cleanly
+box ICD restored
+DOOM3.exe gone after 0 s
+osd094_full_640x480_0.png (640, 480)
+osd094_full_640x480_1.png (640, 480)
+osd094_full_640x480_2.png (640, 480)
+closed cleanly
+box ICD restored
+DOOM3.exe gone after 0 s
+r2 shots done

@@ -1,0 +1,11 @@
+{
+ "system32_glide3x_md5": "d2c099dcec69fad30b6aace6d3eecf5f",
+ "icd_md5": "679f8c11698314beb68d59cc5643b8fb",
+ "icd_on_box": {
+  "quake3": "679f8c11698314beb68d59cc5643b8fb",
+  "quake2": "679f8c11698314beb68d59cc5643b8fb",
+  "doom3v5": "679f8c11698314beb68d59cc5643b8fb"
+ },
+ "profiles_after": {},
+ "problems": []
+}

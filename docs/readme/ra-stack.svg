@@ -89,7 +89,7 @@
 <text x="528" y="217.28" font-size="13.5" fill="#a9b3be">MesaFX, T&amp;L on the CPU</text>
 <text x="528" y="235.28" font-size="13.5" fill="#a9b3be">runs the stock DOOM 3</text>
 <text x="528" y="253.28" font-size="13.5" fill="#a9b3be">retroicd.dll: 0.1.94</text>
-<text x="528" y="271.27" font-size="13.5" fill="#a9b3be">retrogl.dll: game-local</text>
+<text x="528" y="271.27" font-size="13.5" fill="#a9b3be">retrogl.dll: 0.1.94</text>
 <rect x="508" y="328" width="224" height="180" rx="10" fill="#372721" stroke="#e76624" stroke-opacity="0.75" stroke-width="1.5"/>
 <path d="M513,329.34A10,10 0 0 0 508,338V498A10,10 0 0 0 513,506.66Z" fill="#e76624"/>
 <text x="528" y="394.27" font-size="16" font-weight="600" fill="#eef1f4">h5 Glide 3</text>

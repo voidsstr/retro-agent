@@ -1,0 +1,6 @@
+[00:17:46] image-quality pass on 192.168.1.124: 1 config(s) x 1 game(s) at 1024x768 x16, stack retrogl, lossless
+[00:17:46] every capture's launch batch sets: SSTH3_SLI_AA_CONFIGURATION=<per config> FX_GLIDE_SWAPINTERVAL=0 FX_GLIDE_SWAPPENDINGCOUNT=(unset) FX_GLIDE_NO_PLUGIN=(unset) FX_GAMMA=(unset) FX_DITHER=(unset) FX_LOD_BIAS=(unset) RETROGL_TEXCOMPRESS=(unset) RETROGL_COLOR16=(unset) RETROGL_EMULATE=(unset) RETROGL_DOT3=(unset) RETROGL_CUBEMAP=(unset) RETROGL_STENCIL2S=(unset) RETROGL_ZBIAS=(unset) RETROGL_AA_LOD_BIAS=(unset) RETROGL_TNL_COMPACT=(unset) FX_GLIDE_OSD=fps RETRO_GLIDE_MAPLOG=C:\RETRO_AGENT\cr\maplog.txt  (--env: FX_GLIDE_OSD=fps RETRO_GLIDE_MAPLOG=C:\RETRO_AGENT\cr\maplog.txt)
+[00:17:46] output -> voodoo-cleanroom/vcr-kmd/evidence/perf_1216/glide094/r2_osd/shots_q2_fps
+[00:17:46] 
+[00:17:46] ===== [1/1] cfg 5 (4chip-noaa) =====
+[00:17:49]   Quake II                         1024x768x16 FAILED: RetroProtocolError: no ICD build at /home/voidsstr/development/retro-agent/.claude/worktrees/r2osd/voodoo-cleanroom/out/opengl32_retail.dll: build it in THIS checkout (voodoo-cleanroom/build-mesafx-retail.sh) or point V56K_CLEANROOM_ICD at the exact build you mean - the bench never borrows another checkout's build

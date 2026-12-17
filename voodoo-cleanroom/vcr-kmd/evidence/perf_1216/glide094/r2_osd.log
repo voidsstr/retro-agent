@@ -1,0 +1,38 @@
+[23:45:12] AA round cfg 5 (4chip-noaa) on 192.168.1.124: 16 timed cell(s), shots none
+[23:45:12] safe-reboot ...
+[23:47:35]   agent back; settling 150 s
+[23:50:05]   preflight ok: {'SliAA': 0, 'SliAALive': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0, 'SliAAVendorRecipe': 1, 'PalGuard': 1, 'ClutRead': 1, 'D3DSafe': 19, 'D3DFeat': 3, 'AaFilter': None}
+[23:50:56]   [1/16] q3_warm        quake3:retrogl  1024x768x32  121.4 fps
+[23:51:37]   [2/16] q3_off_a       quake3:retrogl  1024x768x32  121.4 fps
+[23:52:18]   [3/16] q3_fps_a       quake3:retrogl  1024x768x32  121.1 fps
+[23:52:59]   [4/16] q3_full_a      quake3:retrogl  1024x768x32  119.1 fps
+[23:53:40]   [5/16] q3_off_b       quake3:retrogl  1024x768x32  120.8 fps
+[23:54:21]   [6/16] q3_fps_b       quake3:retrogl  1024x768x32  121.2 fps
+[23:55:02]   [7/16] q3_full_b      quake3:retrogl  1024x768x32  119.4 fps
+[23:55:44]   [8/16] q3_off_c       quake3:retrogl  1024x768x32  121.0 fps
+[23:56:25]   [9/16] q3_fps_c       quake3:retrogl  1024x768x32  121.1 fps
+[23:57:06]   [10/16] q3_full_c      quake3:retrogl  1024x768x32  119.5 fps
+[23:57:42]   [11/16] q2_warm        quake2:retrogl  1024x768x16  169.6 fps
+[23:58:10]   [12/16] q2_fps         quake2:retrogl  1024x768x16  172.0 fps
+[23:58:39]   [13/16] q2_full        quake2:retrogl  1024x768x16  167.9 fps
+[00:03:01]   [14/16] d3_warm        doom3v5:retrogl 640x480x32  12.4 fps
+[00:07:25]   [15/16] d3_off         doom3v5:retrogl 640x480x32  12.4 fps
+[00:11:45]   [16/16] d3_full        doom3v5:retrogl 640x480x32  12.4 fps
+[00:11:47]   diag after: {'SliAALive': 0, 'SliAA': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0}; ring 434625 bytes
+[00:11:47] round done -> voodoo-cleanroom/vcr-kmd/evidence/perf_1216/glide094/r2_osd/round.json
+[00:11:47]   q3_warm        1024x768x32  121.4
+[00:11:47]   q3_off_a       1024x768x32  121.4
+[00:11:47]   q3_fps_a       1024x768x32  121.1
+[00:11:47]   q3_full_a      1024x768x32  119.1
+[00:11:47]   q3_off_b       1024x768x32  120.8
+[00:11:47]   q3_fps_b       1024x768x32  121.2
+[00:11:47]   q3_full_b      1024x768x32  119.4
+[00:11:47]   q3_off_c       1024x768x32  121.0
+[00:11:47]   q3_fps_c       1024x768x32  121.1
+[00:11:47]   q3_full_c      1024x768x32  119.5
+[00:11:47]   q2_warm        1024x768x16  169.6
+[00:11:47]   q2_fps         1024x768x16  172.0
+[00:11:47]   q2_full        1024x768x16  167.9
+[00:11:47]   d3_warm        640x480x32  12.4
+[00:11:47]   d3_off         640x480x32  12.4
+[00:11:47]   d3_full        640x480x32  12.4

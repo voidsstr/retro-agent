@@ -1,0 +1,24 @@
+[00:12:43] AA round cfg 5 (4chip-noaa) on 192.168.1.124: 10 timed cell(s), shots none
+[00:12:44]   preflight ok: {'SliAA': 0, 'SliAALive': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0, 'SliAAVendorRecipe': 1, 'PalGuard': 1, 'ClutRead': 1, 'D3DSafe': 19, 'D3DFeat': 3, 'AaFilter': None}
+[00:13:20]   [1/10] q2_warm        quake2:retrogl  1024x768x16  169.0 fps
+[00:13:49]   [2/10] q2_off_a       quake2:retrogl  1024x768x16  172.5 fps
+[00:14:17]   [3/10] q2_fps_a       quake2:retrogl  1024x768x16  171.7 fps
+[00:14:46]   [4/10] q2_full_a      quake2:retrogl  1024x768x16  169.0 fps
+[00:15:15]   [5/10] q2_off_b       quake2:retrogl  1024x768x16  172.5 fps
+[00:15:44]   [6/10] q2_fps_b       quake2:retrogl  1024x768x16  171.8 fps
+[00:16:13]   [7/10] q2_full_b      quake2:retrogl  1024x768x16  169.0 fps
+[00:16:42]   [8/10] q2_off_c       quake2:retrogl  1024x768x16  172.5 fps
+[00:17:10]   [9/10] q2_fps_c       quake2:retrogl  1024x768x16  172.0 fps
+[00:17:39]   [10/10] q2_full_c      quake2:retrogl  1024x768x16  168.8 fps
+[00:17:39]   diag after: {'SliAALive': 0, 'SliAA': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0}; ring 633856 bytes
+[00:17:39] round done -> voodoo-cleanroom/vcr-kmd/evidence/perf_1216/glide094/r2_osd_q2ab/round.json
+[00:17:39]   q2_warm        1024x768x16  169.0
+[00:17:39]   q2_off_a       1024x768x16  172.5
+[00:17:39]   q2_fps_a       1024x768x16  171.7
+[00:17:39]   q2_full_a      1024x768x16  169.0
+[00:17:39]   q2_off_b       1024x768x16  172.5
+[00:17:39]   q2_fps_b       1024x768x16  171.8
+[00:17:39]   q2_full_b      1024x768x16  169.0
+[00:17:39]   q2_off_c       1024x768x16  172.5
+[00:17:39]   q2_fps_c       1024x768x16  172.0
+[00:17:39]   q2_full_c      1024x768x16  168.8

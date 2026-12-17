@@ -142,7 +142,7 @@ layer of ours beside it.*
 
 | Layer | File on `.124` | What it does | Source | Read more |
 | :--- | :--- | :--- | :--- | :--- |
-| OpenGL ICD | `retroicd.dll` (system ICD), `retrogl.dll` (game-local) | MesaFX, 0.1.94 as the system ICD: OpenGL to Glide, with Mesa's transform and lighting on the CPU | fork of MesaFX-6.2: [retro3dfx-gl](https://github.com/voidsstr/retro3dfx-gl) | [ICD docs](voodoo-cleanroom/README.md#5-layer-3--the-opengl-icd-mesafx-fork), [changelog](voodoo-cleanroom/CHANGELOG.md) |
+| OpenGL ICD | `retroicd.dll` (system ICD), `retrogl.dll` (game-local) | MesaFX 0.1.94, as the system ICD and game-local: OpenGL to Glide, with Mesa's transform and lighting on the CPU | fork of MesaFX-6.2: [retro3dfx-gl](https://github.com/voidsstr/retro3dfx-gl) | [ICD docs](voodoo-cleanroom/README.md#5-layer-3--the-opengl-icd-mesafx-fork), [changelog](voodoo-cleanroom/CHANGELOG.md) |
 | DirectX 6 on Glide | `ddraw.dll` beside the game | `ddglide`: the Dark Engine's DirectX 6 calls as Glide 3 calls | written here | [ddglide](voodoo-cleanroom/ddglide/README.md) |
 | Glide | `glide3x.dll` in system32 | h5 Glide 3: its own command FIFO to the chips; asks the kernel for 4-chip SLI and AA. The release is fork build `104fa84` (`0fa2da0a`); system32 runs the Glide 094 C build `d2c099dc`, under test | fork of sezero/glide: [retro3dfx-glide](https://github.com/voidsstr/retro3dfx-glide) | [Glide docs](voodoo-cleanroom/README.md#6-layer-2--glide-3dfx-gpl-fork) |
 | Display driver | `vcrdd.dll` | GDI and the 2D engine, a DirectDraw HAL, a DX7 Direct3D HAL; answers Glide's HWCEXT escapes | written here | [vcr-kmd](voodoo-cleanroom/vcr-kmd/README.md) |
@@ -291,7 +291,7 @@ other changes we tried, with what they measured.*
 | Kept | vcr-kmd | Four-chip SLI from our kernel | Quake II 640x480: 201.3 vs 201.5 fps on AmigaMerlin's | parity | [`voodoo-cleanroom/README.md`](voodoo-cleanroom/README.md), line 1768 |
 | Kept | vcr-kmd | Flips without a vsync wait | Direct3D · d3dprobe: 85.0 → 151.2 fps | +78% | [`voodoo-cleanroom/README.md`](voodoo-cleanroom/README.md), line 1771 |
 | Kept | vcr-kmd | READ_EN on the master pair | the vendor AA recipe: 2x, 4x and 8x in games | AA works | [`voodoo-cleanroom/vcr-kmd/README.md`](voodoo-cleanroom/vcr-kmd/README.md), line 102 |
-| Kept | OpenGL ICD | Bounded context pump | 0.1.76 · UT99 OpenGL start-up took 220 s | 5.9 s | [`docs/v56k-benchmark-plan.md`](docs/v56k-benchmark-plan.md), line 1381 |
+| Kept | OpenGL ICD | Bounded context pump | 0.1.76 · UT99 OpenGL start-up took 220 s | 5.9 s | [`docs/v56k-benchmark-plan.md`](docs/v56k-benchmark-plan.md), line 1416 |
 | Also tried | vcr-kmd | first kernel AA setup |  | wedged the box, replaced | [`voodoo-cleanroom/README.md`](voodoo-cleanroom/README.md), line 1773 |
 
 **October – December 2026 · all ours** · the Voodoo 5 6000 in .124 · OpenGL on four chips, Direct3D on one
@@ -620,10 +620,13 @@ which gained nothing). On `.124`, against 0.1.93 r10 in the same boot, it
 measured at parity: DOOM 3 with bump mapping 11.6 fps against 11.6 at 640x480
 and 9.5 against 9.4 at 1024x768, Quake III 121.6 against 122.1
 ([evidence](voodoo-cleanroom/vcr-kmd/evidence/perf_1216/icd094/README.md)).
-Face mode drew 4,512 cube draws of a demo run with nothing dropped. In the
-one frame judged so far (demo frame 1500, 640x480, by eye) it adds a glass
-reflection the default leaves out, with no visible seams; skies and large
-glass are not yet checked, so face mode stays opt-in. 0.1.94 has been
+Face mode drew 4,512 cube draws of a demo run with nothing dropped. Across
+every 100th frame of that demo (21 frames, 640x480, judged by eye), its only
+visible change is glass: reflections the default leaves out at three frames,
+one of them a large interior window
+([evidence](voodoo-cleanroom/vcr-kmd/evidence/perf_1216/facesky/README.md)).
+It ran at 10.6 fps against the default's 10.7. The demo never goes outdoors,
+so skies are not yet checked, and face mode stays opt-in. 0.1.94 has been
 `.124`'s system ICD since 2026-12-16; the DOOM 3 numbers elsewhere in this
 README are 0.1.93's, which 0.1.94 matches.
 
@@ -639,7 +642,10 @@ The rest is still in progress; the
   assembly setup's 3DNow! path measured 0.5 to 1.4 % faster than C in Quake II
   and III
   ([evidence](voodoo-cleanroom/vcr-kmd/evidence/perf_1216/glide094/README.md)).
-  The overlay and the DOOM 3 A/B need someone at the box.
+  The overlay then drew on the card in Quake II, Quake III and DOOM 3, on ICD
+  0.1.94. Its frame counter cost at most 0.4 %; the full six-line panel cost
+  1.4 % in Quake III and 2.1 % in Quake II, and nothing measurable in DOOM 3.
+  The DOOM 3 stage of the A/B needs someone at the box.
 - **Quincunx-style anti-aliasing** for the 4-chip board's 4x mode
   ([research](voodoo-cleanroom/docs/research/doom3-v5/r08-quincunx-aa.md)),
   built into Glide 094. Its picture needs attended rounds, with someone at
