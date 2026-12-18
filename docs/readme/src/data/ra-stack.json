@@ -6,7 +6,7 @@
       "id": "card",
       "claim": "The card: a Voodoo 5 6000, a Strange God AGP reproduction with four VSA-100 chips, PCI id 121A:0009.",
       "file": "voodoo-cleanroom/README.md",
-      "line": 122,
+      "line": 123,
       "quote": "Voodoo 5 6000 (Strange God AGP reproduction, `121A:0009`, 4 VSA-100 chips)"
     },
     {
@@ -25,17 +25,17 @@
     },
     {
       "id": "icd_version",
-      "claim": "The ICD build on the box is 0.1.98 (built c5816ebb, 2026-12-17).",
+      "claim": "The ICD build on the box is 0.1.99 (built b28e5e02, 2026-12-18).",
       "file": "voodoo-cleanroom/README.md",
       "line": 63,
-      "quote": "| **0.1.98** (fork master `c52be77`, built `c5816ebb`, 2026-12-17)"
+      "quote": "| **0.1.99** (fork master `7018a68`, built `b28e5e02`, 2026-12-18)"
     },
     {
       "id": "icd_deploy",
-      "claim": "It runs the V5 6000 on .124 as the system ICD (retroicd.dll), 0.1.98 since 2026-12-17 12:51.",
+      "claim": "It runs the V5 6000 on .124 as the system ICD (retroicd.dll), 0.1.99 since 2026-12-18 11:05.",
       "file": "voodoo-cleanroom/README.md",
       "line": 63,
-      "quote": "**Runs the V5 6000 on `.124`** as the system ICD (`retroicd.dll`, 0.1.98 since 2026-12-17 12:51, read back `c5816ebb`"
+      "quote": "**Runs the V5 6000 on `.124`** as the system ICD (`retroicd.dll`, 0.1.99 since 2026-12-18 11:05, read back `b28e5e02`"
     },
     {
       "id": "icd_gamelocal",
@@ -55,21 +55,21 @@
       "id": "gl_system_games",
       "claim": "Games that link the system opengl32.dll: GoldSrc / Counter-Strike 1.6, UT99 OpenGLDrv.",
       "file": "voodoo-cleanroom/README.md",
-      "line": 967,
+      "line": 968,
       "quote": "Games that link the system `opengl32.dll` (GoldSrc / Counter-Strike 1.6, UT99 OpenGLDrv"
     },
     {
       "id": "gl_system_icd",
       "claim": "opengl32 is a KnownDLL on XP; since 0.1.63 our DLL carries the Drv* entry points Microsoft's opengl32 calls, so it is registered as the display driver's ICD.",
       "file": "voodoo-cleanroom/README.md",
-      "line": 969,
+      "line": 970,
       "quote": "copy — `opengl32` is a KnownDLL on XP. Since 0.1.63 the DLL carries the 17 `Drv*` entry points Microsoft's `opengl32` calls"
     },
     {
       "id": "gl_registry",
       "claim": "The system route: system32\\retroicd.dll named under OpenGLDrivers\\3dfx.",
       "file": "voodoo-cleanroom/README.md",
-      "line": 975,
+      "line": 976,
       "quote": "OpenGLDrivers\\3dfx\" /v DLL /t REG_SZ /d retroicd.dll /f"
     },
     {
@@ -83,21 +83,21 @@
       "id": "gl_byname",
       "claim": "The by-name route: retrogl.dll named by the game's own driver cvar (r_glDriver in id Tech 3, gl_driver in Quake II).",
       "file": "voodoo-cleanroom/README.md",
-      "line": 309,
+      "line": 310,
       "quote": "as `retrogl.dll`, named by the game's own driver cvar (`r_glDriver` in id Tech 3, `gl_driver` in Quake II)."
     },
     {
       "id": "icd_to_glide",
       "claim": "The ICD turns OpenGL into Glide calls; Mesa does transform and lighting on the CPU, the Voodoo only rasterizes.",
       "file": "voodoo-cleanroom/README.md",
-      "line": 177,
+      "line": 178,
       "quote": "Turns OpenGL into Glide calls. Mesa does the transform and lighting on the CPU; the Voodoo only rasterizes."
     },
     {
       "id": "glide_mapping",
       "claim": "Glide asks the display driver, through ExtEscape (HWCEXT), for the card's details and for the card's memory mapped into the game's process.",
       "file": "voodoo-cleanroom/README.md",
-      "line": 182,
+      "line": 183,
       "quote": "for the card's details and for the card's memory mapped into the game's process (\"HWCEXT\""
     },
     {
@@ -123,17 +123,17 @@
     },
     {
       "id": "glidexp",
-      "claim": "system32\\glide2x.dll is AmigaMerlin's GlideXP, a Glide 2 to Glide 3 wrapper that loads glide3x.dll, so Glide 2 titles run on our h5 Glide.",
-      "file": "docs/v56k-benchmark-plan.md",
-      "line": 1261,
-      "quote": "`system32\\glide2x.dll` (AmigaMerlin, 94 KB) is a Glide2->Glide3 wrapper (\"GlideXP\", loads `glide3x.dll`), so Glide 2 titles run on our h5 Glide."
+      "claim": "Since 2026-12-18 system32\\glide2x.dll on .124 is g2on3, our own Glide 2 to Glide 3 layer, so Glide 2 titles run on our h5 Glide with no AmigaMerlin binary in the path.",
+      "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1218/g2on3_sys32/README.md",
+      "line": 4,
+      "quote": "- **Installed:** `glide2x.dll` = g2on3 `2902ff25`"
     },
     {
       "id": "glide2_games",
-      "claim": "Glide 2 titles on .124: UT 436, Unreal Gold, Deus Ex - GlideDrv, GlideXP, h5 Glide.",
-      "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1205/reports/games.md",
-      "line": 339,
-      "quote": "| UT 436 / Unreal Gold / Deus Ex | GlideDrv → GlideXP → h5 Glide"
+      "claim": "Glide 2 titles on .124 through g2on3: UT 436, Unreal Gold, Deus Ex, Carmageddon 2, each from its own launcher.",
+      "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1218/g2on3_sys32/README.md",
+      "line": 14,
+      "quote": "| Unreal Gold, `Play Unreal Gold - Voodoo.bat` |"
     },
     {
       "id": "glide3_games",
@@ -265,7 +265,7 @@
       "id": "hwcext",
       "claim": "On XP the h5 Glide never touches PCI: everything goes through ExtEscape calls to the display driver (HWCEXT).",
       "file": "voodoo-cleanroom/README.md",
-      "line": 440,
+      "line": 441,
       "quote": "On XP the h3 and h5 builds never touch PCI. Everything goes through `ExtEscape` calls to the display driver (\"HWCEXT\""
     },
     {
@@ -356,14 +356,14 @@
       "id": "am_icd",
       "claim": "AmigaMerlin's ICD is one registry value away: OpenGLDrivers\\3dfx\\DLL = 3dfxOGL.dll.",
       "file": "voodoo-cleanroom/README.md",
-      "line": 976,
+      "line": 977,
       "quote": "rem rollback (AmigaMerlin on .124): reg add \"HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\OpenGLDrivers\\3dfx\" /v DLL /t REG_SZ /d 3dfxOGL.dll /f"
     },
     {
       "id": "ab_glide",
       "claim": "A/B over AmigaMerlin's own Glide and display driver: our ICD ran there first.",
       "file": "voodoo-cleanroom/README.md",
-      "line": 122,
+      "line": 123,
       "quote": "Game-local `retrogl.dll` over AmigaMerlin's own Glide and display driver runs Quake II and Quake III on 1, 2 and 4 chips"
     },
     {

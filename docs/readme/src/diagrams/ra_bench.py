@@ -360,21 +360,26 @@ def ra_bench():
     q2 = [('800x600', 'q2-800x32'), ('1024x768', 'q2-1024x32'), ('1280x960', 'q2-1280x32'),
           ('1600x1200', 'q2-1600x32')]
     ut = [('800x600', 'ut-800x16'), ('1024x768', 'ut-1024x16')]
+    # UT's all-ours rows (2026-12-17): our g2on3 glide2x in place of AmigaMerlin's wrapper
+    ut_ours = {'ut-800x16': 'ut-800x16-ours', 'ut-1024x16': 'ut-1024x16-ours'}
     cats, ours, hyb, theirs = [], [], [], []
     for group, items, am_row, am_i in (
             ('Quake III Arena · 32-bit colour', q3, 'am-q3', 1),
             ('Quake II · 32-bit colour', q2, 'am-q2', 1),
-            ('Unreal Tournament 436 · Glide 2 via AmigaMerlin\'s %s · 16-bit' % V('ut-wrapper'),
-             ut, 'am-ut', None)):
+            ('Unreal Tournament 436 · Glide 2 · 16-bit', ut, 'am-ut', None)):
         for res, rid in items:
             _check_cell(fx, rid, res)
             cats.append((group, res))
-            mine = fx.rows[rid]['stack']        # UT's Glide 2 path is a hybrid: no ICD in it
-            ours.append(fx.series(rid, 'none', 'all-ours') if mine == 'all-ours' else None)
+            mine = fx.rows[rid]['stack']        # UT's AmigaMerlin-wrapper path is a hybrid
+            if rid in ut_ours:
+                _check_cell(fx, ut_ours[rid], res)
+                ours.append(fx.series(ut_ours[rid], 'none', 'all-ours'))
+            else:
+                ours.append(fx.series(rid, 'none', 'all-ours') if mine == 'all-ours' else None)
             hyb.append(fx.series(rid, 'none', 'hybrid') if mine == 'hybrid' else None)
             theirs.append(fx.series(am_row, res, 'amigamerlin', am_i))
     f.hbar(cats, {'all-ours': ours, 'amigamerlin': theirs, 'hybrid': hyb}, y=y, unit='fps',
-           labels={'all-ours': 'All ours: our OpenGL ICD, h5 Glide and vcr-kmd kernel driver',
+           labels={'all-ours': 'All ours: our OpenGL ICD (Glide 2 layer for UT), h5 Glide and vcr-kmd',
                    'amigamerlin': 'AmigaMerlin %s' % V('am-version'),
                    'hybrid': UT_HYBRID},
            axis_title='frames per second, four chips, no anti-aliasing',
@@ -384,8 +389,10 @@ def ra_bench():
     f.note('Every number was measured on %s (%s at %s, a Voodoo 5 6000 with %s). All ours: our '
            'OpenGL ICD, our h5 Glide and our vcr-kmd kernel driver, on four chips. AmigaMerlin %s: '
            'its own ICD, Glide and kernel driver on the same box, measured months earlier. '
-           'Unreal Tournament\'s rows are a hybrid: its Glide 2 calls go through AmigaMerlin\'s '
-           '%s wrapper to our h5 Glide and vcr-kmd, with no OpenGL ICD in the path.'
+           'Unreal Tournament has no OpenGL ICD in its path: all ours is our g2on3 Glide 2 layer '
+           'over our h5 Glide and vcr-kmd (2026-12-17); the hybrid bars are AmigaMerlin\'s '
+           '%s wrapper over the same (2026-12-15), and read 65.3 and 63.8 in the same session '
+           'as our layer.'
            % (box, cpu, mhz, V('card-chips'), V('am-version'), V('ut-wrapper')))
     tiles = _tiles(fx)
     f.note('The tiles: %s.' % '; '.join(

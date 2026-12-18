@@ -570,7 +570,7 @@
       ],
       "claim": "the board carries four VSA-100 chips; our Glide drives them in 4-chip SLI with AA",
       "file": "voodoo-cleanroom/README.md",
-      "line": 122,
+      "line": 123,
       "quote": "Voodoo 5 6000 (Strange God AGP reproduction, `121A:0009`, 4 VSA-100 chips)",
       "also": [
         {
@@ -590,7 +590,7 @@
       "text": "runs the stock DOOM 3",
       "claim": "ICD 0.1.93 runs the unmodified DOOM 3 exe, emulating the features the chip lacks",
       "file": "voodoo-cleanroom/CHANGELOG.md",
-      "line": 693,
+      "line": 700,
       "quote": "## 0.1.93 — DOOM 3 on the stock exe: cube maps + DOT3 + two-sided stencil emulated"
     },
     {

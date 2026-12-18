@@ -593,6 +593,64 @@
    ]
   },
   {
+   "id": "ut-800x16-ours",
+   "figures": [
+    "ra-bench"
+   ],
+   "claim": "Unreal Tournament 436 (GlideDrv), 800x600x16, four chips, on .124, 2026-12-17: our g2on3 glide2x over our h5 Glide and vcr-kmd - all ours; AmigaMerlin's wrapper read 65.3 in the same session. fps with no AA.",
+   "stack": "all-ours",
+   "values": {
+    "none": 67.2
+   },
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1217/g2on3/README.md",
+   "line": 34,
+   "quote": "| 800x600x16 | 65.3 | 67.2 | +2.9 % |",
+   "texts": {
+    "cell": "800x600x16"
+   },
+   "context": [
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1217/g2on3/README.md",
+     "line": 29,
+     "quote": "## Speed (UTbench.dem, average fps)"
+    },
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1218/g2on3_sys32/README.md",
+     "line": 4,
+     "quote": "- **Installed:** `glide2x.dll` = g2on3 `2902ff25`"
+    }
+   ]
+  },
+  {
+   "id": "ut-1024x16-ours",
+   "figures": [
+    "ra-bench"
+   ],
+   "claim": "Unreal Tournament 436 (GlideDrv), 1024x768x16, four chips, on .124, 2026-12-17: our g2on3 glide2x over our h5 Glide and vcr-kmd - all ours; AmigaMerlin's wrapper read 63.8 in the same session. fps with no AA.",
+   "stack": "all-ours",
+   "values": {
+    "none": 65.4
+   },
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1217/g2on3/README.md",
+   "line": 35,
+   "quote": "| 1024x768x16 | 63.8 | 65.4 | +2.5 % |",
+   "texts": {
+    "cell": "1024x768x16"
+   },
+   "context": [
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1217/g2on3/README.md",
+     "line": 29,
+     "quote": "## Speed (UTbench.dem, average fps)"
+    },
+    {
+     "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1218/g2on3_sys32/README.md",
+     "line": 4,
+     "quote": "- **Installed:** `glide2x.dll` = g2on3 `2902ff25`"
+    }
+   ]
+  },
+  {
    "id": "ss2-1024x32",
    "figures": [
     "ra-bench-aa"
@@ -717,7 +775,7 @@
    "claim": "AmigaMerlin's own stack was measured on .124 by 2026-09-24: the Quake rows on that day (README 13.3), and its whole matrix, UT included, was done that night.",
    "value": "2026-09-24",
    "file": "voodoo-cleanroom/README.md",
-   "line": 1252,
+   "line": 1253,
    "quote": "### 13.3 Voodoo 5 6000 (`.124`, Athlon XP 2400+, 2026-09-24)",
    "context": [
     {
@@ -742,7 +800,7 @@
    "claim": "The reference driver is AmigaMerlin 3.1-R11.",
    "value": "3.1-R11",
    "file": "voodoo-cleanroom/README.md",
-   "line": 1255,
+   "line": 1256,
    "quote": "`retrogl.dll` over **AmigaMerlin 3.1-R11's** `glide3x` and display driver"
   },
   {
@@ -776,7 +834,7 @@
     ]
    },
    "file": "voodoo-cleanroom/README.md",
-   "line": 1267,
+   "line": 1268,
    "quote": "| Quake III, 4 chips — AmigaMerlin ICD | 79.0 / 51.3 | 116.3 / 75.1 | 120.4 / 101.1 | 119.9 / 110.3 | 122.3 / 115.0 |",
    "texts": {
     "c1": "1600x1200",
@@ -788,22 +846,22 @@
    "context": [
     {
      "file": "voodoo-cleanroom/README.md",
-     "line": 1252,
+     "line": 1253,
      "quote": "### 13.3 Voodoo 5 6000 (`.124`, Athlon XP 2400+, 2026-09-24)"
     },
     {
      "file": "voodoo-cleanroom/README.md",
-     "line": 1256,
+     "line": 1257,
      "quote": "against AmigaMerlin's own Mesa 6.3 ICD on the same box,"
     },
     {
      "file": "voodoo-cleanroom/README.md",
-     "line": 1258,
+     "line": 1259,
      "quote": "renderer string read back on every row). fps, 16-bit / 32-bit:"
     },
     {
      "file": "voodoo-cleanroom/README.md",
-     "line": 1260,
+     "line": 1261,
      "quote": "| | 1600×1200 | 1280×960 | 1024×768 | 800×600 | 640×480 |"
     }
    ]
@@ -839,7 +897,7 @@
     ]
    },
    "file": "voodoo-cleanroom/README.md",
-   "line": 1263,
+   "line": 1264,
    "quote": "| Quake II, 4 chips — AmigaMerlin ICD | 60.1 / 60.1 | 83.8 / 84.7 | 113.6 / 113.4 | 148.6 / 152.1 | 168.4 / 175.2 |",
    "texts": {
     "c1": "1600x1200",
@@ -851,22 +909,22 @@
    "context": [
     {
      "file": "voodoo-cleanroom/README.md",
-     "line": 1252,
+     "line": 1253,
      "quote": "### 13.3 Voodoo 5 6000 (`.124`, Athlon XP 2400+, 2026-09-24)"
     },
     {
      "file": "voodoo-cleanroom/README.md",
-     "line": 1256,
+     "line": 1257,
      "quote": "against AmigaMerlin's own Mesa 6.3 ICD on the same box,"
     },
     {
      "file": "voodoo-cleanroom/README.md",
-     "line": 1258,
+     "line": 1259,
      "quote": "renderer string read back on every row). fps, 16-bit / 32-bit:"
     },
     {
      "file": "voodoo-cleanroom/README.md",
-     "line": 1260,
+     "line": 1261,
      "quote": "| | 1600×1200 | 1280×960 | 1024×768 | 800×600 | 640×480 |"
     }
    ]
@@ -965,12 +1023,12 @@
    "claim": "Quake II renders 32-bit colour whatever it is asked for: its \"16-bit\" rows are a 32-bit render on a 16 bpp display mode.",
    "value": "16-bpp display mode",
    "file": "voodoo-cleanroom/README.md",
-   "line": 1279,
+   "line": 1280,
    "quote": "Quake II \"16-bit\" column is a 32-bit render on a 16-bpp display mode, not a",
    "context": [
     {
      "file": "voodoo-cleanroom/README.md",
-     "line": 1276,
+     "line": 1277,
      "quote": "render Quake II 32-bit whatever `gl_bitdepth` says**"
     }
    ]
@@ -994,17 +1052,17 @@
    "claim": "The hybrid rows: our ICD + our h5 Glide on AmigaMerlin's display driver (2026-09-25); the same numbers as the kernel A/B.",
    "value": "AmigaMerlin's display driver",
    "file": "voodoo-cleanroom/README.md",
-   "line": 1294,
+   "line": 1295,
    "quote": "AmigaMerlin's display driver, Voodoo 5 6000 on `.124`, fps 16-bit / 32-bit,",
    "context": [
     {
      "file": "voodoo-cleanroom/README.md",
-     "line": 1293,
+     "line": 1294,
      "quote": "same code for these paths).** Our ICD + our h5 Glide (C triangle setup) +"
     },
     {
      "file": "voodoo-cleanroom/README.md",
-     "line": 1301,
+     "line": 1302,
      "quote": "| **Quake II single-pass** | 5 (4 chips) | 98.6 / 98.8 | 140.1 / 140.4 | 176.8 / 176.2 | 193.4 / 193.4 | 201.5 / 202.0 |"
     }
    ]

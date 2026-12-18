@@ -7,7 +7,7 @@
       "text": "Mesa's Glide driver",
       "claim": "The ICD is a fork of Mesa's Glide driver.",
       "file": "voodoo-cleanroom/README.md",
-      "line": 293,
+      "line": 294,
       "quote": "A fork of **Mesa 6.2.2's Glide driver** (`src/mesa/drivers/glide/`), from"
     },
     {
@@ -15,7 +15,7 @@
       "text": "src/mesa/drivers/glide",
       "claim": "The Glide driver lives in Mesa's src/mesa/drivers/glide.",
       "file": "voodoo-cleanroom/README.md",
-      "line": 293,
+      "line": 294,
       "quote": "A fork of **Mesa 6.2.2's Glide driver** (`src/mesa/drivers/glide/`), from"
     },
     {
@@ -48,7 +48,7 @@
       "text": "Mesa 6.2.2",
       "claim": "sezero's MesaFX-6.2 carries Mesa 6.2.2's Glide driver.",
       "file": "voodoo-cleanroom/README.md",
-      "line": 293,
+      "line": 294,
       "quote": "A fork of **Mesa 6.2.2's Glide driver** (`src/mesa/drivers/glide/`), from sezero's [MesaFX-6.2](https://github.com/sezero/MesaFX-6.2)"
     },
     {
@@ -80,21 +80,21 @@
     },
     {
       "id": "gl-version",
-      "text": "OpenGL ICD 0.1.98",
-      "claim": "The current ICD build is 0.1.98 (fork master c52be77).",
-      "md": "OpenGL ICD **0.1.98** (fork master `c52be77`)",
+      "text": "OpenGL ICD 0.1.99",
+      "claim": "The current ICD build is 0.1.99 (fork master 7018a68).",
+      "md": "OpenGL ICD **0.1.99** (fork master `7018a68`)",
       "file": "voodoo-cleanroom/README.md",
       "line": 63,
-      "quote": "| **OpenGL ICD** (MesaFX 6.2.2 fork) | **0.1.98** (fork master `c52be77`"
+      "quote": "| **OpenGL ICD** (MesaFX 6.2.2 fork) | **0.1.99** (fork master `7018a68`"
     },
     {
       "id": "gl-files",
       "text": ".124's system ICD retroicd.dll",
-      "claim": "It runs the V5 6000 on .124 as the system ICD retroicd.dll (0.1.98 since 2026-12-17 12:51).",
+      "claim": "It runs the V5 6000 on .124 as the system ICD retroicd.dll (0.1.99 since 2026-12-18 11:05).",
       "md": "`.124`'s system ICD `retroicd.dll`",
       "file": "voodoo-cleanroom/README.md",
       "line": 63,
-      "quote": "**Runs the V5 6000 on `.124`** as the system ICD (`retroicd.dll`, 0.1.98 since 2026-12-17 12:51, read back `c5816ebb`"
+      "quote": "**Runs the V5 6000 on `.124`** as the system ICD (`retroicd.dll`, 0.1.99 since 2026-12-18 11:05, read back `b28e5e02`"
     },
     {
       "id": "gl-doom3",
@@ -268,7 +268,7 @@
       "claim": "Fork 839143c: h5 TLS accessor (H1), grGetString guard, map/slave/SLI-AA guards, XP escape, FX_GLIDE_BPP (H1-H7).",
       "md": "h5 init fixes H1–H7 (TLS accessor, `grGetString` and map/slave/SLI-AA guards, XP escape)",
       "file": "voodoo-cleanroom/README.md",
-      "line": 1738,
+      "line": 1739,
       "quote": "h5: TLS accessor (H1), `grGetString` guard, map/slave/SLI-AA guards, XP escape, `FX_GLIDE_BPP` (H1–H7)"
     },
     {
@@ -277,12 +277,12 @@
       "claim": "Fork 694e2e3 bounds the FIFO makeRoom stall and grSstIdle busy-wait (G3); SLIAA-GUARD refuses SLI/AA requests no kernel can program.",
       "md": "bounded FIFO waits (G3), the SLI/AA guard",
       "file": "voodoo-cleanroom/README.md",
-      "line": 1739,
+      "line": 1740,
       "quote": "h5 G3: the FIFO `makeRoom` stall and `grSstIdle` busy-wait bounded",
       "also": [
         {
           "file": "voodoo-cleanroom/README.md",
-          "line": 1745,
+          "line": 1746,
           "quote": "SLIAA-GUARD: refuse SLI/AA requests no kernel can program"
         }
       ]
@@ -480,7 +480,7 @@
       "also": [
         {
           "file": "voodoo-cleanroom/README.md",
-          "line": 611,
+          "line": 612,
           "quote": "It has **never run on a card**"
         }
       ]
@@ -582,7 +582,7 @@
       "claim": "fxd3ddd.dll is a DirectX 6/7 Direct3D + DirectDraw HAL with a kernel-mode Glide backend.",
       "md": "a Direct3D 6/7 HAL with a kernel-mode Glide backend",
       "file": "voodoo-cleanroom/README.md",
-      "line": 608,
+      "line": 609,
       "quote": "`fxd3ddd.dll` is a real DirectX 6/7 **Direct3D + DirectDraw HAL** with a **kernel-mode Glide backend**"
     },
     {

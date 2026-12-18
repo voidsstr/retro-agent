@@ -6,7 +6,7 @@ monitor:
 
   OpenGL      game -> opengl32.dll -> our MesaFX ICD (retroicd.dll), or the
               game names retrogl.dll itself -> our h5 Glide
-  Glide       Glide 2 through AmigaMerlin's GlideXP glide2x.dll, Glide 3
+  Glide       Glide 2 through our g2on3 glide2x.dll, Glide 3
               straight in -> our h5 Glide
   Dark Engine System Shock 2 / Thief -> our ddglide ddraw.dll -> our h5 Glide
   Direct3D    the DirectX runtime -> our display driver's HALs
@@ -69,7 +69,7 @@ def ra_stack():
                subtitle='Every route from a game to the card on .124: our ICD, our h5 Glide '
                         'and our XP kernel driver pair',
                source='Sources: voodoo-cleanroom/README.md, vcr-kmd/README.md, '
-                      'ddglide/README.md, docs/v56k-benchmark-plan.md - state of 2026-12-16; '
+                      'ddglide/README.md, docs/v56k-benchmark-plan.md - state of 2026-12-18; '
                       'every fact with its line in docs/readme/src/data/ra-stack.json.',
                desc='The clean-room driver stack on the Voodoo 5 6000 in box .124, every route '
                     'from a game to the monitor.')
@@ -118,7 +118,7 @@ def ra_stack():
     # runtimes and wrappers
     need('gl_system_icd', 'card_now', 'glidexp', 'ddglide_glide', 'real_ddraw', 'd3d_runtime')
     ogl32 = n1(C2, 'A', 'opengl32.dll', 'Microsoft, XP SP3', 'neutral')
-    g2x = n1(C2, 'C', 'glide2x.dll', 'AmigaMerlin GlideXP', 'vendor')
+    g2x = n1(C2, 'C', 'glide2x.dll', 'ours: g2on3, Glide 2', 'glide')
     ddg = n1(C2, 'E', 'ddglide', 'ours: DX6 to Glide 3', 'glide')
     dxrt = n1(C2, 'F', 'DirectX runtime', 'system ddraw + D3D', 'neutral')
 
@@ -128,7 +128,7 @@ def ra_stack():
     x3, w3 = C3
     icd = f.node(x3, rows['A'], w3, rows['B'] + ROW_H - rows['A'], 'OpenGL ICD',
                  ['MesaFX, T&L on the CPU', 'runs the stock DOOM 3',
-                  'retroicd.dll: 0.1.98', 'retrogl.dll: per run'],
+                  'retroicd.dll: 0.1.99', 'retrogl.dll: per run'],
                  role='icd')
     glide = f.node(x3, rows['C'], w3, rows['E'] + ROW_H - rows['C'], 'h5 Glide 3',
                    ['glide3x.dll · Glide GPL', '4-chip SLI · 2x, 4x, 8x AA',
@@ -218,9 +218,9 @@ def ra_stack():
     f.edge([(C3_RIGHT, crt.cy), crt.left], arrow='both')      # from the board's edge
 
     f.note('Routes, left to right: OpenGL games reach our MesaFX ICD either through '
-           "Microsoft's opengl32.dll, which loads the system ICD (system32 retroicd.dll, 0.1.98), "
+           "Microsoft's opengl32.dll, which loads the system ICD (system32 retroicd.dll, 0.1.99), "
            "or by naming a game-local retrogl.dll themselves; Glide 2 games pass through "
-           "AmigaMerlin's GlideXP glide2x.dll "
+           "our g2on3 glide2x.dll "
            'and Glide 3 games go straight to our h5 Glide 3; System Shock 2 and Thief Gold go '
            'through our ddglide ddraw.dll to Glide; Direct3D games reach the DirectDraw and '
            'Direct3D HALs in our display driver vcrdd.dll through the DirectX runtime.')
