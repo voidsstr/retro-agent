@@ -1,0 +1,34 @@
+[
+ [
+  "d3_099s_warm",
+  "doom3:retrogl",
+  "640x480",
+  32,
+  [
+   "--max-run",
+   "1800",
+   "--cvar",
+   "image_useNormalCompression=1",
+   "--env",
+   "RETROGL_DOT3PAL=fast",
+   "--env",
+   "RETROGL_TNL_REUSE=0"
+  ]
+ ],
+ [
+  "d3_099s_shot",
+  "doom3:retrogl",
+  "640x480",
+  32,
+  [
+   "--max-run",
+   "1800",
+   "--cvar",
+   "image_useNormalCompression=1",
+   "--env",
+   "RETROGL_DOT3PAL=fast",
+   "--env",
+   "RETROGL_TNL_REUSE=0"
+  ]
+ ]
+]

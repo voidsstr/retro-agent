@@ -12,11 +12,18 @@ injected into `GL_RENDERER` so logs and benchmarks self-document. The stamp is
 specpicks DB (`retro_benchmark_runs`) carries a `driver_stack` JSON naming the
 exact composition of all three layers, and `driver_version` = the ICD version.
 
-## 0.1.99 — `RETROGL_CUBEMAP` defaults to `doom3`: DOOM 3's skies and reflections drawn face by face without setting anything (2026-12-18; built, NOT yet run on hardware)
+## 0.1.99 — `RETROGL_CUBEMAP` defaults to `doom3`: DOOM 3's skies and reflections drawn face by face without setting anything (2026-12-18; `.124`'s system ICD from 11:05 the same day)
 
 Fork `retro3dfx-099-facedefault` `ae3ddc0` (the change) + `7018a68` (build tag), off 0.1.98's
-`c52be77`; not yet fork master. Built **`b28e5e02`** (2,884,130 bytes, stamped 0.1.99,
-`vcr-kmd/evidence/perf_1218/icd099/opengl32_retail_v0.1.99-test.dll`). User decision 2026-12-18.
+`c52be77`; fork master since 2026-12-18. Built **`b28e5e02`** (2,884,130 bytes, stamped 0.1.99,
+`vcr-kmd/evidence/perf_1218/icd099/opengl32_retail_v0.1.99.dll`). User decision 2026-12-18.
+
+**Measured on `.124`, one boot, against 0.1.98, bench defaults (`RETROGL_CUBEMAP` unset in both):**
+DOOM 3 640x480x32 with bump mapping 12.1 / 12.1 fps (0.1.98: 12.1 / 12.1); Quake III 1024x768x32
+with compressed textures 133.4 (0.1.98: 133.5). DOOM 3's own ICD log reads `RETROGL_CUBEMAP=doom3
+(face: in RETROGL_EMULATE's scope)` and `4510 cube draw(s) drawn on the card face by face`; Quake
+II and III read `skip: not in RETROGL_EMULATE's scope`. Face mode is free here; its picture was
+settled in 0.1.96-0.1.98 (`perf_1217/d3ref/`). Evidence: `vcr-kmd/evidence/perf_1218/icd099/`.
 
 **The change.** `fxdoom3.h` `fxcm_mode` reads an unset `RETROGL_CUBEMAP` (or the new word `doom3`)
 as `FXCM_DOOM3`; 0.1.93-0.1.98 read it as `skip`. The new `fxcm_active(cfg, in_scope)` turns that

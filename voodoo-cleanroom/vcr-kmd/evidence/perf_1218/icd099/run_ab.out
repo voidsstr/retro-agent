@@ -1,0 +1,12 @@
+start 10:13:52
+[10:18:28]   [1/5] d3_098_warm    doom3:retrogl   640x480x32  12.1 fps
+[10:23:09]   [2/5] d3_098_bump_640 doom3:retrogl   640x480x32  12.1 fps
+[10:27:52]   [3/5] d3_098_bump_640b doom3:retrogl   640x480x32  12.1 fps
+[10:28:49]   [4/5] q3c_098_warm   quake3:retrogl  1024x768x32  133.4 fps
+[10:29:29]   [5/5] q3c_098_1024   quake3:retrogl  1024x768x32  133.5 fps
+[10:34:19]   [1/5] d3_099_warm    doom3:retrogl   640x480x32  12.1 fps
+[10:39:10]   [2/5] d3_099_bump_640 doom3:retrogl   640x480x32  12.1 fps
+[10:43:58]   [3/5] d3_099_bump_640b doom3:retrogl   640x480x32  12.1 fps
+[10:44:58]   [4/5] q3c_099_warm   quake3:retrogl  1024x768x32  132.9 fps
+[10:45:44]   [5/5] q3c_099_1024   quake3:retrogl  1024x768x32  133.4 fps
+done 10:45:45

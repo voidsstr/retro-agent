@@ -1,0 +1,12 @@
+[10:47:32] AA round cfg 5 (4chip-noaa) on 192.168.1.124: 2 timed cell(s), shots {'games': 'quake3,quake2', 'res': '640x480,800x600,1024x768', 'depth': 32}
+[10:47:32]   shots: the cells' --env RETROGL_DOT3PAL (d3_099s_warm, d3_099s_shot) does not reach the shots (--shots-env RETROGL_DOT3PAL=<value> to photograph it)
+[10:47:32]   shots: the cells' --env RETROGL_TNL_REUSE (d3_099s_warm, d3_099s_shot) does not reach the shots (--shots-env RETROGL_TNL_REUSE=<value> to photograph it)
+[10:47:32]   preflight ok: {'SliAA': 0, 'SliAALive': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0, 'SliAAVendorRecipe': 1, 'PalGuard': 1, 'ClutRead': 1, 'D3DSafe': 19, 'D3DFeat': 3, 'AaFilter': None}
+[10:52:07]   [1/2] d3_099s_warm   doom3:retrogl   640x480x32  12.1 fps
+[10:56:51]   [2/2] d3_099s_shot   doom3:retrogl   640x480x32  12.1 fps
+[10:56:51]   shots: --host 192.168.1.124 --configs 5 --games quake3,quake2 --res 640x480,800x600,1024x768 --depth 32 --no-reboot --outdir voodoo-cleanroom/vcr-kmd/evidence/perf_1218/icd099/round_099_shots/shots
+[10:58:46]   shots: 6 PNG(s)
+[10:58:46]   diag after: {'SliAALive': 0, 'SliAA': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0}; ring 1496071 bytes
+[10:58:46] round done -> voodoo-cleanroom/vcr-kmd/evidence/perf_1218/icd099/round_099_shots/round.json
+[10:58:46]   d3_099s_warm   640x480x32  12.1
+[10:58:46]   d3_099s_shot   640x480x32  12.1

@@ -1,0 +1,49 @@
+{
+ "label": "am31",
+ "shots": [
+  {
+   "t_after_overlay": 4,
+   "w": 640,
+   "clut": "ramp",
+   "mean_rgb": [
+    12.3,
+    13.8,
+    8.5
+   ]
+  },
+  {
+   "t_after_overlay": 8,
+   "w": 640,
+   "clut": "ramp",
+   "mean_rgb": [
+    21.0,
+    4.2,
+    3.5
+   ]
+  },
+  {
+   "t_after_overlay": 12,
+   "w": 640,
+   "clut": "ramp",
+   "mean_rgb": [
+    5.8,
+    6.6,
+    4.2
+   ]
+  },
+  {
+   "t_after_overlay": 25,
+   "w": 640,
+   "clut": "ramp",
+   "mean_rgb": [
+    28.7,
+    32.1,
+    24.2
+   ]
+  }
+ ],
+ "spl3": "28cb18687ca97f0bc9ccd19770e49065",
+ "overlay_at_s": 2.1,
+ "modules": "Image Name                   PID Modules                                      \r\n========================= ====== =============================================\r\nUnrealTournament.exe        1704 3dfxspl3.dll",
+ "closed_s": 2
+}
