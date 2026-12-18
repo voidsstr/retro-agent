@@ -14,6 +14,7 @@ On 2026-12-18 the user chose to install our Glide 2 layer in system32 ("swap it 
 | Unreal Gold, `Play Unreal Gold - Voodoo.bat` | `Found Glide: ... g2on3 0.1` **twice** (the 320x200 open, shutdown, re-open) | intro scene, 640x480, colour table `ramp`, 22 flips (`ug_g2on3_a/`) |
 | UT 436, `Play Unreal Tournament 436 - Voodoo.bat` | g2on3, `grSstOpen Res=7 Ref=6 (X: 640 Y: 480)`, `Glide shut down` on WM_CLOSE | intro flyby, 640x480, colour table `ramp` (`ut_launcher/`) |
 | Deus Ex, `Play Deus Ex.bat` | g2on3, opened at 1024x768 (`Res=12`) and again at 800x600 (`Res=8`) | logo scene, 1024x768, 61 flips (`dx_launcher/`) |
+| Carmageddon 2, `Play Carmageddon 2 - Voodoo.bat` (`CARMA2_HW.EXE`, BRender's Glide 2 driver) | no game log; the launcher refuses to start without a system32 `glide2x.dll`, and here it found ours | intro movie written to the linear framebuffer, 640x480, colour table `ramp`; WM_CLOSE closed it in 54 s (`carma2_g2on3/`) |
 
 **Unreal Gold's re-open, A/B in the same session.** `ug_ab.py`: launcher start, 90 s watch,
 fbshot at 60 s, WM_CLOSE.
@@ -32,3 +33,5 @@ started UT's launcher console while Unreal Gold was still running. The console t
 Unreal raised `Assertion failed: RenDev ... UWindowsViewport::EndFullscreen <- WM_KILLFOCUS`.
 Taking the focus away from a fullscreen UE1 game crashes it. Never start the next title until the
 previous one has gone. `ug_ab.py` waits for that.
+
+`title_run.py` is the generic form of `ug_ab.py`, taking label, md5, dir, launcher, image and log.

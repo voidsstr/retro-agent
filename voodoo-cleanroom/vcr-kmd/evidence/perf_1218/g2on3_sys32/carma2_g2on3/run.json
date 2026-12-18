@@ -1,0 +1,205 @@
+{
+ "label": "carma2_g2on3",
+ "timeline": [
+  {
+   "t": 5,
+   "running": true,
+   "fg": "Carmageddon II",
+   "windows": [
+    "Carmageddon II"
+   ]
+  },
+  {
+   "t": 10,
+   "running": true,
+   "fg": "Carmageddon II",
+   "windows": [
+    "Carmageddon II"
+   ]
+  },
+  {
+   "t": 15,
+   "running": true,
+   "fg": "Carmageddon II",
+   "windows": [
+    "Carmageddon II"
+   ]
+  },
+  {
+   "t": 20,
+   "running": true,
+   "fg": "Carmageddon II",
+   "windows": [
+    "Carmageddon II"
+   ]
+  },
+  {
+   "t": 25,
+   "running": true,
+   "fg": "Carmageddon II",
+   "windows": [
+    "Carmageddon II"
+   ]
+  },
+  {
+   "t": 30,
+   "running": true,
+   "fg": "Carmageddon II",
+   "windows": [
+    "Carmageddon II"
+   ]
+  },
+  {
+   "t": 35,
+   "running": true,
+   "fg": "Carmageddon II",
+   "windows": [
+    "Carmageddon II"
+   ]
+  },
+  {
+   "t": 40,
+   "running": true,
+   "fg": "Carmageddon II",
+   "windows": [
+    "Carmageddon II"
+   ]
+  },
+  {
+   "t": 45,
+   "running": true,
+   "fg": "Carmageddon II",
+   "windows": [
+    "Carmageddon II"
+   ]
+  },
+  {
+   "t": 50,
+   "running": true,
+   "fg": "Carmageddon II",
+   "windows": [
+    "Carmageddon II"
+   ]
+  },
+  {
+   "t": 55,
+   "running": true,
+   "fg": "Carmageddon II",
+   "windows": [
+    "Carmageddon II"
+   ]
+  },
+  {
+   "t": 60,
+   "running": true,
+   "fg": "Carmageddon II",
+   "windows": [
+    "Carmageddon II"
+   ]
+  },
+  {
+   "t": 70,
+   "running": true,
+   "fg": "Carmageddon II",
+   "windows": [
+    "Carmageddon II"
+   ]
+  },
+  {
+   "t": 75,
+   "running": true,
+   "fg": "Carmageddon II",
+   "windows": [
+    "Carmageddon II"
+   ]
+  },
+  {
+   "t": 80,
+   "running": true,
+   "fg": "Carmageddon II",
+   "windows": [
+    "Carmageddon II"
+   ]
+  },
+  {
+   "t": 85,
+   "running": true,
+   "fg": "Carmageddon II",
+   "windows": [
+    "Carmageddon II"
+   ]
+  },
+  {
+   "t": 90,
+   "running": true,
+   "fg": "Carmageddon II",
+   "windows": [
+    "Carmageddon II"
+   ]
+  },
+  {
+   "t": 95,
+   "running": true,
+   "fg": "Carmageddon II",
+   "windows": [
+    "Carmageddon II"
+   ]
+  }
+ ],
+ "glide2x": "2902ff2532fad724dcc98034139682a8",
+ "fbshot": {
+  "cmd": "fbshot",
+  "vidProcCfg": "02e60101",
+  "start": "03f86000",
+  "stride": "0000000a",
+  "w": 640,
+  "h": 480,
+  "fmt": 1,
+  "tiled": 1,
+  "overlay": 1,
+  "sli_active": 1,
+  "lfb_view": 268435456,
+  "layer": "overlay",
+  "lfbMemoryConfig": "008a7f86",
+  "ap_base": "03f86000",
+  "ap_line": 8192,
+  "ap_tiles": 10,
+  "board_chips": 4,
+  "sli_chips": 4,
+  "cfgSliLfbCtrl": "1e070018",
+  "cfgAALfbCtrl": "00000000",
+  "sli_shift": 2,
+  "pitch_bpp": 2,
+  "gate": "ok",
+  "method": "aperture",
+  "mb1_first": "03f86000",
+  "mb1_end": "04344500",
+  "limit": "08000000",
+  "io": "hwcext",
+  "ok": true,
+  "flips": 6,
+  "rechecks": 13,
+  "read_errors": 0,
+  "buffers": [
+   "03f86000",
+   "03fae000"
+  ],
+  "unmapped_lines": 0,
+  "clut": 0,
+  "clut_source": "n/a",
+  "tc_clut_bank": 0,
+  "tc_clut_bypass": 0,
+  "tc_clut_applied": true,
+  "tc_clut_exact": false,
+  "tc_clut_kind": "ramp",
+  "tc_clut_1": "030303",
+  "tc_clut_7": "0d0d0d",
+  "tc_clut_128": "909090",
+  "tc_clut_255": "ffffff",
+  "mean_luma": 47.1,
+  "probe_ioctls": 0,
+  "path": "C:\\vcr\\fb_carma2_g2on3.bmp"
+ },
+ "close": "WM_CLOSE, gone after 54 s",
+ "display_after": "{\"width\":1024,\"height\":768,\"bpp\":32,\"refresh\":100}"
+}
