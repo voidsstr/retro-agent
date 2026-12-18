@@ -1,0 +1,112 @@
+Log: Log file open, 12/18/26 09:42:02
+Init: Name subsystem initialized
+Init: Detected: Microsoft Windows NT 5.1 (Build: 2600)
+Init: Version: 226
+Init: Compiled: Aug 15 2000 14:16:34
+Init: Command line:  -INI=Voodoo.ini
+Init: Base directory: C:\Games\UnrealGold\System\
+Init: Character set: Unicode
+Log: Bound to Engine.dll
+Log: Bound to Core.dll
+Log: Bound to Window.dll
+Init: Object subsystem initialized
+Init: Computer: NSCC543575F526
+Init: User: Administrator
+Init: Memory total: Phys=261608K Pagef=634780K Virt=2097024K
+Init: Working set: 32000 / 159000
+Init: CPU Speed=2004.570841 MHz
+Init: CPU Page size=4096, Processors=1
+Init: CPU Detected: PentiumPro-class processor (AuthenticAMD)
+Init: CPU Features: CMov FPU RDTSC PAE MMX KNI 3DNow!
+Log: Loading: Package Engine
+Log: Loading: Package Core
+Log: Bound to Galaxy.dll
+Init: Galaxy is using DirectSound
+Init: EAX 1.x sound hardware found!
+Init: Galaxy initialized
+Init: Unreal engine initialized
+Log: Bound to WinDrv.dll
+Init: Mouse info: 0 0 0
+Init: Client initialized
+Log: Bound to Render.dll
+Log: Loading: Package Render
+Init: Lighting subsystem initialized
+Init: Rendering initialized
+Log: LoadMap: Entry
+Log: Loading: Package Entry
+Log: Loading: Package PlayrShp
+Log: Loading: Package Detail
+Log: Bound to Fire.dll
+Log: Loading: Package Fire
+Log: Loading: Package UnrealI
+Log: Loading: Package UnrealShare
+Log: Game class is 'EntryGameInfo'
+Log: Bringing Level Entry.MyLevel up for play (0)...
+ScriptLog: InitGame: 
+ScriptLog: Difficulty 1
+ScriptLog: Remote Administration with Password 
+ScriptLog: Base Mutator is Entry.Mutator0
+DevAudio: Galaxy SetViewport: NULL
+Log: Browse: Unreal.unr?Name=Player?Class=UPak.UPakFemaleOne?Skin=Female1Skins.Gina?Team=255
+Log: LoadMap: Unreal.unr?Name=Player?Class=UPak.UPakFemaleOne?Skin=Female1Skins.Gina?Team=255
+Log: Loading: Package Unreal
+Log: Loading: Package NaliCast
+Log: Loading: Package GenEarth
+Log: Loading: Package GenFluid
+Log: Loading: Package NALIFX
+Log: Loading: Package GenIn
+Log: Loading: Package GenFX
+Log: Loading: Package Ambancient
+Log: Loading: Package Amboutside
+Log: Loading: Package DoorsAnc
+Log: Loading: Package Liquids
+Log: Loading: Package flyby
+Log: Collecting garbage
+Log: Purging garbage
+Log: Unloading: Package Render
+Log: Game class is 'Intro'
+Log: Bringing Level Unreal.MyLevel up for play (0)...
+ScriptLog: InitGame: ?Name=Player?Class=UPak.UPakFemaleOne?Skin=Female1Skins.Gina?Team=255
+ScriptLog: Difficulty 1
+ScriptLog: Remote Administration with Password 
+ScriptLog: Base Mutator is Unreal.Mutator1
+Init: Initialized moving brush tracker for Level Unreal.MyLevel
+DevAudio: Galaxy SetViewport: NULL
+Log: Bound to UPak.dll
+Log: Loading: Package UPak
+Log: Loading: Package marine
+Log: Loading: Package UDSDemo
+Log: Loading: Package UPakFonts
+Log: Loading: Package UWindow
+Log: Loading: Package UMenu
+Log: Loading: Package UBrowser
+Log: Bound to IpDrv.dll
+Log: Loading: Package IpDrv
+ScriptLog: Team 255
+ScriptLog: Login: Player
+Log: Loading: Package Female1Skins
+Log: Possessed PlayerPawn: UPakFemaleOne Unreal.UPakFemaleOne0
+ScriptLog: All inventory from Player is accepted
+Init: Input system initialized for WindowsViewport0
+Log: Opened viewport
+Log: Bound to GlideDrv.dll
+Init: Initializing Glide...
+Init: Found Glide: 2.60.00.0415 g2on3 0.1 (glide3 3.10.00.40404)
+Init: Glide info: Type=0, fbRam=58 fbiRev=0 nTexelfx=2 Sli=0
+Init: grSstOpen Res=0 Ref=7 Buffers=3
+Init: Glide tmu 0: tmuRev=0 tmuRam=2 Space=32651248
+Init: Glide tmu 1: tmuRev=0 tmuRam=2 Space=32651248
+Log: Flushed Glide TMU 0
+Log: Flushed Glide TMU 1
+DevAudio: Galaxy SetViewport: WindowsViewport0
+Init: Game engine initialized
+Log: Startup time: 4.701008 seconds
+DevMusic: Load music: Music flyby.flyby
+Log: Viewport WindowsViewport0: WM_DisplayChange
+Log: WM_KILLFOCUS
+Log: EndFullscreen
+Exit: Shutting down Glide...
+Exit: Glide shut down
+Init: Initializing Glide...
+Init: Found Glide: 2.60.00.0415 g2on3 0.1 (glide3 3.10.00.40404)
+Init: Glide info: Type=0, fbRam=58 fbiRev=0 
