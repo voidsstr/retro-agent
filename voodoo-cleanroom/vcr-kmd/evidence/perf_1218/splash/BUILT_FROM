@@ -1,0 +1,13 @@
+# What every file in this directory was built from (2026-12-18, no hardware).
+# 3dfxspl3_vcrsplash_b75f3e7.dll: `make -C glide3x/h5/glide3/splash` (i686-w64-mingw32-gcc 13,
+# -march=pentium3 -mno-sse -mno-mmx, no C runtime, no PE timestamp - reproducible) at
+fork voidsstr/retro3dfx-glide branch retro3dfx-splash b75f3e71842f0d84b1e0d8cc6c88bb7bfd1d7cda (base retro3dfx-094g cc72588)
+# The same commits are vendored as voodoo-cleanroom/patches/glide3-splash/glide3-splash.patch.
+# wine_smoke.txt: voodoo-cleanroom/tools/vcrsplash_wine/vcrsplash_wine.sh over that source in
+# retro-wine:bookworm (Wine 8); the DLL it built has this directory's md5.
+# splash_*.png: voodoo-cleanroom/tools/vcrsplash/render_frames.c (a host rasterizer of
+# vcrsplash_art.h's triangles - the exact vertices the DLL draws; not the card: no dither, no
+# 16-bit). Timeline sheet: 640x480 at 0,150,300,450,600 / 750,900,1100,1300,1500 ms.
+#
+# To stage on .124 (NOT done by this session): copy the DLL to C:\WINDOWS\system32\3dfxspl3.dll
+# after renaming AmigaMerlin's 3dfxSpl3.dll aside; see voodoo-cleanroom/docs/amigamerlin-removal.md.

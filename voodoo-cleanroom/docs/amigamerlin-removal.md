@@ -8,13 +8,14 @@ and draw the same picture as today.
 - open source first: 3dfx's GPL Glide release and MIT Mesa;
 - the vintage `retro-3dfx` tree where it is better, labelled as such in `FORKS.md`.
 
-**Status, 2026-12-17:**
+**Status, 2026-12-17 (splash row 2026-12-18):**
 
 | step | state |
 |---|---|
 | 1. Inventory | **done on `.124`**, table below |
 | 2. Our own Glide import library for the ICD | **landed** (`glide-implib/`, `tests/python/test_icd_glide_implib.py`). The ICD's import list is identical to 0.1.97's. The old `libglide3x_retail.dll.a` came from 3dfx's GPL h3 `.def`, not from AmigaMerlin |
 | 3. Our own Glide 2 for the V5 (`g2on3`) | **built and tested** ([`glide2-h5-plan.md`](glide2-h5-plan.md)). On `.124`, UT99 436 runs 2.5-3.1 % faster than AmigaMerlin's translator, with the same colour table and the same scene in the pictures (`vcr-kmd/evidence/perf_1217/g2on3/`). Unreal Gold, Deus Ex and the rest are next |
+| 3b. Our own Glide splash (`3dfxspl3.dll`) | **built and tested off-box** (section 3b): native, python and Wine tests pass; not yet run on `.124` |
 | 4. Remove AmigaMerlin's files from `.124` | **not started.** One class of file per clean `safe-reboot.py` boot, after an activation check |
 | 5. Picture and speed gates | applied per step (below) |
 | 6. Docs | the clean-room README section 1 now lists what remains; the main README, `FORKS.md` and the stack figure come at the end |
@@ -27,7 +28,7 @@ AmigaMerlin 3.1 files all carry the date 2003-04-02 05:25.
 | file | what it is | still used? |
 |---|---|---|
 | `system32\glide2x.dll` (94,208 B, `a0d0841a`, `2.70 1.00.01.0106GXP`) | AmigaMerlin's Glide 2 → Glide 3 translator | **replaced 2026-12-18**: system32 `glide2x.dll` is now g2on3 `2902ff25`, and AmigaMerlin's is kept as `glide2x_am31.dll` for rollback. UT 436, Unreal Gold (including its re-open), Deus Ex and Carmageddon 2 were run from their own launchers (`vcr-kmd/evidence/perf_1218/g2on3_sys32/`). Delete the rollback copy once the remaining Glide 2 titles have run |
-| `system32\3dfxSpl3.dll` (1,105,408 B) | the 3dfx splash/shameless plug plugin | **yes**: our h5 Glide calls `LoadLibrary("3dfxspl3.dll")` in `gsst.c` unless `FX_GLIDE_NO_PLUGIN=1`. Remove by making "no plugin" the default, or by writing our own splash. Splash on or off is a user-visible choice |
+| `system32\3dfxSpl3.dll` (1,105,408 B) | the 3dfx splash/shameless plug plugin | **yes**: our h5 Glide calls `LoadLibrary("3dfxspl3.dll")` in `gsst.c` unless `FX_GLIDE_NO_PLUGIN=1`. **Replacement built 2026-12-18 (user: "write our own splash"):** our own `3dfxspl3.dll`, original art, no Glide change - section 3b. Not yet staged on `.124` |
 | `system32\3dfxSpl2.dll` (1,105,408 B) | the same plugin for Glide 2 | through AmigaMerlin's glide2x only. g2on3 does not load it (to be confirmed with Process Explorer-style module lists) |
 | `system32\3dfxOGL.dll` (2,646,009 B) | AmigaMerlin's OpenGL ICD | **no**: `OpenGLDrivers\3dfx\DLL` = `retroicd.dll` (ours). Only the vendor-ICD benchmark rows load it |
 | `system32\glide3x_am31.dll` (344,064 B) | AmigaMerlin's Glide 3, kept for A/B rows | no, except deliberate vendor-stack rows |
@@ -55,6 +56,72 @@ The `retrogl.dll` copies in Quake II, Quake III and RtCW are our ICD, staged by 
 
 See the status table. Each piece has native tests, a Wine smoke test where it applies, and an
 on-box A/B.
+
+## 3b. Our own Glide splash: `3dfxspl3.dll` "vcrsplash" (2026-12-18)
+
+**Decision (user, 2026-12-18):** write our own splash rather than default to none.
+
+**Design: a plugin, not a change to Glide.** `gsst.c` `doSplash()` already loads `3dfxspl3.dll` and
+calls four stdcall entry points, so our DLL implements exactly that interface and simply takes the
+place of AmigaMerlin's file. The Glide build running on `.124` needs no rebuild, the vendor A/B rows
+are unchanged, and `FX_GLIDE_NO_PLUGIN=1` still means "no plugin at all".
+
+| entry point (gsst.c asks for) | ours |
+|---|---|
+| `_fxSplashInit@24` (every `grSstWinOpen`) | finds Glide in the module that called it (any file name; fallback `glide3x.dll`), **draws nothing**, returns FALSE if an entry point is missing (Glide then unloads it) |
+| `_fxSplash@20` (via `grSplash`, first open only) | frame 0 / ~0: the ~1.6 s animation, then every colour buffer cleared black and depth to far, one swap each. Frame N: one frame, no swap |
+| `_fxSplashPlug@16` (only under `FX_GLIDE_SHAMELESS_PLUG`) | returns NULL: no corner logo |
+| `_fxSplashShutdown@0` (`grSstWinClose`) | forgets Glide |
+
+- **Off switches:** `FX_GLIDE_NO_SPLASH` (Glide never calls `_fxSplash`; since our init draws
+  nothing, this now really means no splash, unlike AmigaMerlin's plugin), `FX_GLIDE_NO_PLUGIN=1`
+  (never loaded). Glide would skip the splash in OpenGL mode (`GR_OPENGL_MODE_EXT` sets
+  `sliBandHeightForce`), but our ICD does NOT enable that mode (`fxapi.c`: the
+  `grEnable(GR_OPENGL_MODE_EXT)` line is commented out), so OpenGL games through our ICD get the
+  splash at their first open too, exactly as they get AmigaMerlin's today. A benchmark that must not
+  pay the 1.6 s sets `FX_GLIDE_NO_SPLASH=1` (or `FX_GLIDE_NO_PLUGIN=1`).
+- **State:** Glide wraps both calls in `grGlideGetState`/`grGlideSetState` (`gsst.c`, `gsplash.c`),
+  which restores everything the splash sets, including the vertex layout. The buffers end as
+  `clearBuffers()` left them before the splash.
+- **Cost:** about 1.6 s at the first open of a process; nothing afterwards.
+- **Art:** original. Four flat tiles (the V5 6000's four VSA-100s) slide in from the corners, then
+  "VOODOO CLEANROOM" appears letter by letter in a 5x7 block font drawn for it, then a magenta to
+  amber bar grows, then everything fades to black. Flat Gouraud triangles only, at most 356 a frame.
+  Pictures: `vcr-kmd/evidence/perf_1218/splash/splash_*.png`, from a host rasterizer of the same
+  vertices (not the card).
+- **Safety:**
+  - a full play stops at 1.6 s, 400 frames or a 2.6 s wall clock;
+  - a frame shorter than 8 ms sleeps the rest, so a swap that does not wait for the retrace cannot
+    turn it into a spin;
+  - single-buffered opens are skipped;
+  - no C runtime: our own entry point, nothing at `DLL_PROCESS_DETACH`;
+  - five kernel32 imports, all present on Windows 98 and XP SP3 (`GetModuleHandleExA` is looked up);
+  - x87 only (`-march=pentium3 -mno-sse -mno-mmx`), 8,192 bytes, reproducible build.
+- **Source:** fork `voidsstr/retro3dfx-glide` branch `retro3dfx-splash` (`425ebe4` + `b75f3e7`, from
+  `retro3dfx-094g` `cc72588`), `glide3x/h5/glide3/splash/`; vendored as
+  `voodoo-cleanroom/patches/glide3-splash/glide3-splash.patch`. The integration branch is not moved.
+- **Built:** `vcr-kmd/evidence/perf_1218/splash/3dfxspl3_vcrsplash_b75f3e7.dll`, md5
+  `ea54675ac092a7eee5f1091f837cc0c3` (`MD5SUMS`, `BUILT_FROM`).
+- **Tests:**
+  - `tests/native/test_vcrsplash.c` (11);
+  - `tests/python/test_vcrsplash.py` (8);
+  - `voodoo-cleanroom/tools/vcrsplash_wine/vcrsplash_wine.sh`: 18 checks, run twice (the recording
+    glide3x named `glide3x.dll` and `g3alt.dll`), drives the DLL with gsst.c's own calling sequence.
+    Result in `wine_smoke.txt`.
+- **Not yet done:** a run on `.124`.
+
+**Staging on `.124` (by hand, one step; it is not a driver):**
+1. Keep AmigaMerlin's copy: `ren C:\WINDOWS\system32\3dfxSpl3.dll 3dfxSpl3_am31.dll`.
+2. Copy ours: `C:\WINDOWS\system32\3dfxspl3.dll`. Check its md5.
+3. No reboot: a process loads the plugin at its first `grSstWinOpen`.
+4. Check it with a Glide game that opens without `FX_GLIDE_NO_SPLASH`, for example UT99 436 GlideDrv
+   on g2on3:
+   - the ~1.6 s splash is visible;
+   - the game's first frames are unaffected;
+   - `fbshot --clut` during the game is unchanged.
+5. **Rollback:** delete ours and rename `3dfxSpl3_am31.dll` back. Or set `FX_GLIDE_NO_PLUGIN=1`.
+6. Game-local copies win the loader search. `Carmageddon2\3DfxSpl3.dll` shadows system32 for that
+   game.
 
 ## 4. Removing the files
 
@@ -87,4 +154,4 @@ on-box A/B.
 - If vintage H5 code is ever taken, should `FORKS.md` label it "derived from leaked 3dfx source"?
   None has been taken so far: g2on3 and the import library are our own code over the GPL tree.
 - The panel's logo is AmigaMerlin's art: replace it with our own?
-- The Glide splash: keep a splash (ours), or default to none?
+- ~~The Glide splash: keep a splash (ours), or default to none?~~ Ours (2026-12-18), section 3b.

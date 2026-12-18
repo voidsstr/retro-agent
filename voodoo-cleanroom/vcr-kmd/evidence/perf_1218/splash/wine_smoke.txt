@@ -1,0 +1,42 @@
+=== glide3x.dll
+PASS 3dfxspl3.dll loads
+PASS exports _fxSplashInit@24 _fxSplashShutdown@0 _fxSplash@20 _fxSplashPlug@16
+INFO open 640x480: rc=3 init_calls=0 tris=40280 swaps=201 clears=201 bad_state=0 bad_vert=0 final_full=2 1600ms last=TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTSmCSCSm first_bad=''
+PASS plugin kept loaded after init
+PASS fxSplashInit makes no Glide call
+PASS the animation draws triangles
+PASS frames between 20 and the cap
+PASS every draw in the splash state; clears black; swap interval 1
+PASS every vertex on screen, colour 0-255
+PASS a full play lasts 1.5-3.5 s
+PASS ends by clearing both buffers (colour black, depth far) and swapping each
+PASS Glide state after == before (doSplash's grGlideGetState/SetState)
+PASS fxSplashPlug returns NULL (no corner logo)
+PASS unloaded cleanly at grSstWinClose
+PASS FX_GLIDE_NO_SPLASH: loaded, nothing drawn
+PASS FX_GLIDE_NO_PLUGIN: not loaded
+PASS one colour buffer: no splash
+PASS grSplash(frame 70): one full frame (356 triangles), no swap
+PASS triple buffer, no depth buffer: three closing clears, depth mask untouched
+RESULT pass=18 fail=0
+=== g3alt.dll
+PASS 3dfxspl3.dll loads
+PASS exports _fxSplashInit@24 _fxSplashShutdown@0 _fxSplash@20 _fxSplashPlug@16
+INFO open 640x480: rc=3 init_calls=0 tris=40280 swaps=201 clears=201 bad_state=0 bad_vert=0 final_full=2 1605ms last=TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTSmCSCSm first_bad=''
+PASS plugin kept loaded after init
+PASS fxSplashInit makes no Glide call
+PASS the animation draws triangles
+PASS frames between 20 and the cap
+PASS every draw in the splash state; clears black; swap interval 1
+PASS every vertex on screen, colour 0-255
+PASS a full play lasts 1.5-3.5 s
+PASS ends by clearing both buffers (colour black, depth far) and swapping each
+PASS Glide state after == before (doSplash's grGlideGetState/SetState)
+PASS fxSplashPlug returns NULL (no corner logo)
+PASS unloaded cleanly at grSstWinClose
+PASS FX_GLIDE_NO_SPLASH: loaded, nothing drawn
+PASS FX_GLIDE_NO_PLUGIN: not loaded
+PASS one colour buffer: no splash
+PASS grSplash(frame 70): one full frame (356 triangles), no swap
+PASS triple buffer, no depth buffer: three closing clears, depth mask untouched
+RESULT pass=18 fail=0

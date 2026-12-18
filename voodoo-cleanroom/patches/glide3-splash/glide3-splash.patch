@@ -1,0 +1,634 @@
+From 425ebe4be7da951599944ec345383af917f82a73 Mon Sep 17 00:00:00 2001
+From: voidsstr <voidsstr@users.noreply.github.com>
+Date: Fri, 18 Dec 2026 09:44:58 -0500
+Subject: [PATCH 1/2] glide3x/h5/glide3/splash: our own 3dfxspl3.dll - the
+ voodoo-cleanroom splash, original art (clean-room lane)
+
+Replaces the third-party 3dfxSpl3.dll the clean-room stack borrowed from
+AmigaMerlin 3.1. No change to Glide: the DLL implements exactly the plugin
+interface gsst.c doSplash() loads (_fxSplashInit@24, _fxSplashShutdown@0,
+_fxSplash@20, _fxSplashPlug@16).
+
+- init finds Glide in the module that called it (our glide3x, any file
+  name; fallback glide3x.dll) and draws nothing, so FX_GLIDE_NO_SPLASH
+  really means no splash; FX_GLIDE_NO_PLUGIN still keeps it unloaded.
+- grSplash(0) plays ~1.6 s: four flat tiles slide in from the corners to a
+  2x2 block, "VOODOO CLEANROOM" in an original 5x7 block font appears
+  letter by letter, a gradient bar grows, everything fades to black. Flat
+  Gouraud triangles only; at most 356 a frame. grSplash(N) draws one frame.
+- ends with every colour buffer cleared black and depth at far, as
+  clearBuffers() left them; Glide's own grGlideGetState/SetState wrap
+  restores the state. fxSplashPlug returns NULL: no corner logo.
+- bounded: 400 frames, 2.6 s wall, 8 ms minimum frame time when the swap
+  does not wait for the retrace; single-buffered opens skip it.
+- no C runtime (own DllMainCRTStartup), imports five kernel32 functions,
+  x87 only (-march=pentium3 -mno-sse -mno-mmx).
+
+Tests live in retro-agent: tests/native/test_vcrsplash.c,
+tests/python/test_vcrsplash.py, voodoo-cleanroom/tools/vcrsplash_wine/.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MzpJiYeRu5r58dGxBXCFJG
+---
+ glide3x/h5/glide3/splash/Makefile        |  38 ++++
+ glide3x/h5/glide3/splash/vcrsplash.c     | 244 ++++++++++++++++++++++
+ glide3x/h5/glide3/splash/vcrsplash_art.h | 253 +++++++++++++++++++++++
+ 3 files changed, 535 insertions(+)
+ create mode 100644 glide3x/h5/glide3/splash/Makefile
+ create mode 100644 glide3x/h5/glide3/splash/vcrsplash.c
+ create mode 100644 glide3x/h5/glide3/splash/vcrsplash_art.h
+
+diff --git a/glide3x/h5/glide3/splash/Makefile b/glide3x/h5/glide3/splash/Makefile
+new file mode 100644
+index 0000000..3c0c9be
+--- /dev/null
++++ b/glide3x/h5/glide3/splash/Makefile
+@@ -0,0 +1,38 @@
++# glide3x/h5/glide3/splash/Makefile - 3dfxspl3.dll, the voodoo-cleanroom
++# splash plugin our h5 glide3x loads (gsst.c doSplash). Clean-room lane.
++# See vcrsplash.c (the interface) and vcrsplash_art.h (what is drawn).
++#
++#   make -C glide3x/h5/glide3/splash [CROSS=i686-w64-mingw32-]
++#
++# No C runtime (-nostdlib, our own DllMainCRTStartup): imports kernel32 only.
++# Exports carry 3dfx's decorated names (_fxSplashInit@24 ...), which is what
++# gsst.c asks GetProcAddress for, plus the plain names.
++# Pentium III floor (.124-class CPUs have SSE1 and no SSE2): x87 maths and no
++# SSE or MMX at all - the splash is ~1000 vertices a frame, nothing to gain.
++CROSS  ?= i686-w64-mingw32-
++CC      = $(CROSS)gcc
++OBJDUMP = $(CROSS)objdump
++CFLAGS  = -m32 -O2 -march=pentium3 -mtune=pentium4 -mfpmath=387 -mno-sse -mno-mmx -Wall -Wextra \
++          -Wno-unused-function -fno-strict-aliasing -ffreestanding \
++          -fno-stack-protector -fno-asynchronous-unwind-tables
++LDFLAGS = -shared -m32 -s -nostdlib -Wl,--no-undefined -Wl,--enable-stdcall-fixup \
++          -Wl,-e,_DllMainCRTStartup@12 -Wl,--disable-auto-image-base -Wl,--image-base,0x6c800000
++
++all: 3dfxspl3.dll
++
++3dfxspl3.def: Makefile
++	@printf '%s\n' 'LIBRARY "3dfxspl3.dll"' 'EXPORTS' \
++	  '    _fxSplashInit@24 = fxSplashInit@24' '    fxSplashInit@24' \
++	  '    _fxSplashShutdown@0 = fxSplashShutdown@0' '    fxSplashShutdown@0' \
++	  '    _fxSplash@20 = fxSplash@20' '    fxSplash@20' \
++	  '    _fxSplashPlug@16 = fxSplashPlug@16' '    fxSplashPlug@16' > $@
++
++vcrsplash.o: vcrsplash.c vcrsplash_art.h Makefile
++	$(CC) $(CFLAGS) -c -o $@ vcrsplash.c
++
++3dfxspl3.dll: vcrsplash.o 3dfxspl3.def
++	$(CC) $(LDFLAGS) -o $@ 3dfxspl3.def vcrsplash.o -lkernel32 -lgcc
++	@$(OBJDUMP) -p $@ | sed -n '/\[Ordinal\/Name Pointer\] Table/,/^$$/p' | grep '\] '
++
++clean:
++	rm -f vcrsplash.o 3dfxspl3.dll 3dfxspl3.def
+diff --git a/glide3x/h5/glide3/splash/vcrsplash.c b/glide3x/h5/glide3/splash/vcrsplash.c
+new file mode 100644
+index 0000000..38c0020
+--- /dev/null
++++ b/glide3x/h5/glide3/splash/vcrsplash.c
+@@ -0,0 +1,244 @@
++/*
++** vcrsplash.c - [retro3dfx splash] 3dfxspl3.dll for OUR h5 glide3x: the
++** voodoo-cleanroom splash. Original code and original art (vcrsplash_art.h);
++** it replaces the third-party 3dfxSpl3.dll the stack used to borrow from
++** AmigaMerlin 3.1, and needs no change to Glide: it implements exactly the
++** interface glide3x/h5/glide3/src/gsst.c doSplash() loads.
++**
++**   gsst.c                                   this DLL
++**   LoadLibrary("3dfxspl3.dll")              (FX_GLIDE_NO_PLUGIN=1: never loaded)
++**   GetProcAddress "_fxSplashInit@24"        fxSplashInit: finds Glide, draws NOTHING
++**                  "_fxSplashShutdown@0"     fxSplashShutdown: forgets Glide
++**                  "_fxSplash@20"            fxSplash: the animation (via grSplash;
++**                                            FX_GLIDE_NO_SPLASH: never called)
++**                  "_fxSplashPlug@16"        fxSplashPlug: NULL = no corner logo
++**
++** Glide wraps every call into this DLL in grGlideGetState/grGlideSetState
++** (gsst.c doSplash, gsplash.c grSplash), so the state the splash changes is
++** put back before the game draws. The DLL leaves every buffer cleared to
++** black (and the depth buffer to its far value) exactly as grSstWinOpen's
++** clearBuffers() left them, so a game's first frame is unaffected. After the
++** animation nothing in here runs again: fxSplashPlug is called only under
++** FX_GLIDE_SHAMELESS_PLUG, and it returns NULL.
++**
++** Glide's entry points are looked up at run time in the module that called
++** fxSplashInit (our glide3x, whatever its file name), falling back to
++** "glide3x.dll" - never a static import. No C runtime: the entry point is
++** our own DllMain (nothing runs at DLL_PROCESS_DETACH), and the imports are
++** kernel32's GetTickCount, Sleep, GetModuleHandleA, GetProcAddress and
++** DisableThreadLibraryCalls - all present on Windows 95/98 and XP SP3.
++** GetModuleHandleExA (XP+) is itself looked up, not imported.
++** Built for a Pentium III floor: x87 maths, no SSE2.
++*/
++#define WIN32_LEAN_AND_MEAN
++#include <windows.h>
++#include "vcrsplash_art.h"
++
++typedef unsigned long FxU32;
++typedef long          FxI32;
++typedef long          FxBool;
++typedef FxU32         GrColor_t;
++
++/* Glide 3 constants used here (values from 3dfx's GPL glide3x/h5 glide.h) */
++#define GR_PARAM_XY       0x01
++#define GR_PARAM_RGB      0x20
++#define GR_PARAM_DISABLE  0x00
++#define GR_PARAM_ENABLE   0x01
++#define GR_COMBINE_FUNCTION_LOCAL 0x1
++#define GR_COMBINE_FACTOR_NONE    0x0
++#define GR_COMBINE_LOCAL_ITERATED 0x0
++#define GR_COMBINE_LOCAL_CONSTANT 0x1
++#define GR_COMBINE_OTHER_NONE     0x2
++#define GR_CULL_DISABLE           0x0
++#define GR_WINDOW_COORDS          0x00
++#define GR_ORIGIN_UPPER_LEFT      0x0
++#define GR_BUFFER_BACKBUFFER      0x1
++#define GR_CMP_ALWAYS             0x7
++
++/* every vertex parameter Glide 3 knows other than XY and RGB: disabled */
++static const FxU32 vs_other_params[] = {
++    0x02, 0x03, 0x04, 0x05,          /* Z W Q FOG_EXT */
++    0x10, 0x30,                      /* A PARGB */
++    0x40, 0x41, 0x42, 0x50, 0x51, 0x52 /* ST0-2 Q0-2 */
++};
++
++/* name, stdcall argument bytes, prototype */
++#define VS_G3_FUNCS \
++    F(void, grVertexLayout,      12, (FxU32, FxI32, FxU32)) \
++    F(void, grColorCombine,      20, (FxI32, FxI32, FxI32, FxI32, FxBool)) \
++    F(void, grAlphaCombine,      20, (FxI32, FxI32, FxI32, FxI32, FxBool)) \
++    F(void, grDisableAllEffects,  0, (void)) \
++    F(void, grDepthMask,          4, (FxBool)) \
++    F(void, grDepthBufferFunction,4, (FxI32)) \
++    F(void, grColorMask,          8, (FxBool, FxBool)) \
++    F(void, grCullMode,           4, (FxI32)) \
++    F(void, grCoordinateSpace,    4, (FxI32)) \
++    F(void, grSstOrigin,          4, (FxI32)) \
++    F(void, grClipWindow,        16, (FxU32, FxU32, FxU32, FxU32)) \
++    F(void, grRenderBuffer,       4, (FxI32)) \
++    F(void, grBufferClear,       12, (GrColor_t, FxU32, FxU32)) \
++    F(void, grBufferSwap,         4, (FxU32)) \
++    F(void, grDrawTriangle,      12, (const void *, const void *, const void *))
++
++static struct {
++#define F(ret, name, bytes, args) ret (__stdcall *name) args;
++    VS_G3_FUNCS
++#undef F
++} g3;
++
++static int      g_ok;          /* fxSplashInit found every Glide entry point */
++static unsigned g_numColBuf, g_numAuxBuf;
++static vs_vert  g_verts[VS_MAX_TRIS * 3];   /* static: no stack probe, no CRT */
++
++/* gcc may emit these for structure copies; there is no C runtime here */
++void *memset(void *d, int c, size_t n) { unsigned char *p = d; while (n--) *p++ = (unsigned char)c; return d; }
++void *memcpy(void *d, const void *s, size_t n) { unsigned char *p = d; const unsigned char *q = s; while (n--) *p++ = *q++; return d; }
++
++static FARPROC vs_sym(HMODULE m, const char *name, int bytes)
++{
++    char buf[64];
++    FARPROC p;
++    int i = 0, j;
++    unsigned b = (unsigned)bytes;
++    char num[8];
++    int nn = 0;
++    /* "_name@N" without a C runtime */
++    buf[i++] = '_';
++    for (j = 0; name[j] && i < 50; j++) buf[i++] = name[j];
++    buf[i++] = '@';
++    do { num[nn++] = (char)('0' + b % 10u); b /= 10u; } while (b && nn < 7);
++    while (nn) buf[i++] = num[--nn];
++    buf[i] = 0;
++    if ((p = GetProcAddress(m, buf)) != NULL) return p;          /* _name@N */
++    if ((p = GetProcAddress(m, buf + 1)) != NULL) return p;      /* name@N  */
++    return GetProcAddress(m, name);                              /* name    */
++}
++
++static int vs_resolve(HMODULE m)
++{
++    int missing = 0;
++    if (!m) return 0;
++#define F(ret, name, bytes, args) \
++    if ((*(FARPROC *)&g3.name = vs_sym(m, #name, bytes)) == NULL) missing++;
++    VS_G3_FUNCS
++#undef F
++    return missing == 0;
++}
++
++/* the module that contains `addr` (our glide3x when addr is the caller) */
++typedef BOOL (WINAPI *GetModuleHandleExA_t)(DWORD, LPCSTR, HMODULE *);
++static HMODULE vs_module_of(const void *addr)
++{
++    HMODULE k = GetModuleHandleA("kernel32.dll"), m = NULL;
++    GetModuleHandleExA_t gmhx = k ? (GetModuleHandleExA_t)GetProcAddress(k, "GetModuleHandleExA") : NULL;
++    /* 0x4 = FROM_ADDRESS, 0x2 = UNCHANGED_REFCOUNT */
++    if (gmhx && gmhx(0x4 | 0x2, (LPCSTR)addr, &m)) return m;
++    return NULL;
++}
++
++__declspec(dllexport) FxBool __stdcall
++fxSplashInit(FxU32 hWnd, FxU32 screenWidth, FxU32 screenHeight,
++             FxU32 numColBuf, FxU32 numAuxBuf, FxU32 colorFormat)
++{
++    HMODULE self = vs_module_of((const void *)fxSplashInit);
++    HMODULE caller = vs_module_of(__builtin_return_address(0));
++    (void)hWnd; (void)screenWidth; (void)screenHeight; (void)colorFormat;
++    g_ok = 0;
++    if (caller && caller != self && vs_resolve(caller)) g_ok = 1;
++    else if (vs_resolve(GetModuleHandleA("glide3x.dll"))) g_ok = 1;
++    g_numColBuf = (unsigned)numColBuf;
++    g_numAuxBuf = (unsigned)numAuxBuf;
++    /* Draws nothing: Glide calls this at every grSstWinOpen, including with
++     * FX_GLIDE_NO_SPLASH set. FALSE makes gsst.c unload the DLL cleanly. */
++    return g_ok ? 1 : 0;
++}
++
++__declspec(dllexport) void __stdcall fxSplashShutdown(void)
++{
++    g_ok = 0;
++}
++
++static void vs_setup(float x, float y, float w, float h)
++{
++    unsigned i;
++    g3.grDisableAllEffects();                 /* blend off, alpha test always, no
++                                                 chroma, no depth, no fog */
++    g3.grDepthMask(0);
++    g3.grDepthBufferFunction(GR_CMP_ALWAYS);
++    g3.grColorMask(1, 0);
++    g3.grCullMode(GR_CULL_DISABLE);
++    g3.grCoordinateSpace(GR_WINDOW_COORDS);
++    g3.grSstOrigin(GR_ORIGIN_UPPER_LEFT);
++    g3.grRenderBuffer(GR_BUFFER_BACKBUFFER);
++    g3.grClipWindow((FxU32)x, (FxU32)y, (FxU32)(x + w), (FxU32)(y + h));
++    g3.grColorCombine(GR_COMBINE_FUNCTION_LOCAL, GR_COMBINE_FACTOR_NONE,
++                      GR_COMBINE_LOCAL_ITERATED, GR_COMBINE_OTHER_NONE, 0);
++    g3.grAlphaCombine(GR_COMBINE_FUNCTION_LOCAL, GR_COMBINE_FACTOR_NONE,
++                      GR_COMBINE_LOCAL_CONSTANT, GR_COMBINE_OTHER_NONE, 0);
++    for (i = 0; i < sizeof vs_other_params / sizeof vs_other_params[0]; i++)
++        g3.grVertexLayout(vs_other_params[i], 0, GR_PARAM_DISABLE);
++    g3.grVertexLayout(GR_PARAM_XY, 0, GR_PARAM_ENABLE);
++    g3.grVertexLayout(GR_PARAM_RGB, 8, GR_PARAM_ENABLE);
++}
++
++static void vs_draw(const vs_layout_t *L, unsigned t)
++{
++    int i, n = vs_frame(L, t, g_verts, VS_MAX_TRIS);
++    for (i = 0; i < n; i++)
++        g3.grDrawTriangle(&g_verts[i * 3], &g_verts[i * 3 + 1], &g_verts[i * 3 + 2]);
++}
++
++__declspec(dllexport) void __stdcall
++fxSplash(float x, float y, float w, float h, FxU32 frameNumber)
++{
++    vs_layout_t L;
++    unsigned t, t0, now, frame_start, i;
++    int frames = 0;
++    if (!g_ok) return;
++    L = vs_layout(x, y, w, h);
++    if (!vs_frame_mode((unsigned)frameNumber, &t)) {   /* one frame, app swaps */
++        vs_setup(x, y, w, h);
++        vs_draw(&L, t);
++        return;
++    }
++    if (!vs_can_play(g_numColBuf) || !L.ok) return;
++    vs_setup(x, y, w, h);
++    t0 = GetTickCount();
++    for (;;) {
++        frame_start = GetTickCount();
++        now = frame_start - t0;
++        if (!vs_continue(now, frames)) break;
++        g3.grBufferClear(0, 0, 0);
++        vs_draw(&L, now);
++        g3.grBufferSwap(1);
++        frames++;
++        t = vs_pace_sleep(GetTickCount() - frame_start);
++        if (t) Sleep(t);
++    }
++    /* leave every colour buffer black and depth at its far value, as
++     * grSstWinOpen's clearBuffers() did before the splash */
++    if (g_numAuxBuf) g3.grDepthMask(1);
++    for (i = 0; i < g_numColBuf && i < 4u; i++) {
++        g3.grBufferClear(0, 0, 0xFFFFFFFFUL);
++        g3.grBufferSwap(1);
++    }
++    if (g_numAuxBuf) g3.grDepthMask(0);
++}
++
++/* The "shameless plug" corner logo: none. */
++__declspec(dllexport) const void * __stdcall
++fxSplashPlug(FxU32 *w, FxU32 *h, FxI32 *strideInBytes, FxI32 *format)
++{
++    if (w) *w = 0;
++    if (h) *h = 0;
++    if (strideInBytes) *strideInBytes = 0;
++    if (format) *format = 0;
++    return NULL;
++}
++
++BOOL WINAPI DllMainCRTStartup(HINSTANCE h, DWORD reason, LPVOID reserved)
++{
++    (void)reserved;
++    if (reason == DLL_PROCESS_ATTACH) DisableThreadLibraryCalls(h);
++    return TRUE;
++}
+diff --git a/glide3x/h5/glide3/splash/vcrsplash_art.h b/glide3x/h5/glide3/splash/vcrsplash_art.h
+new file mode 100644
+index 0000000..8764021
+--- /dev/null
++++ b/glide3x/h5/glide3/splash/vcrsplash_art.h
+@@ -0,0 +1,253 @@
++/*
++** vcrsplash_art.h - [retro3dfx splash] the voodoo-cleanroom Glide splash, as
++** pure C: no Win32, no Glide headers, no libc, no hardware access.
++**
++** Clean-room lane (voodoo-cleanroom; fork voidsstr/retro3dfx-glide, branch
++** retro3dfx-splash). vcrsplash.c builds 3dfxspl3.dll, the splash plugin our
++** h5 glide3x loads in gsst.c doSplash(); every decision about WHAT is drawn
++** and WHEN the animation stops is a function here, and the retro-agent native
++** test tests/native/test_vcrsplash.c includes this file (the fork clone's copy,
++** else the byte-identical pin tests/native/vcrsplash_pin.h), so the test runs
++** the code the DLL runs.
++**
++** ORIGINAL ART, ORIGINAL CODE: four flat tiles (the four VSA-100s of a Voodoo 5
++** 6000) slide in from the screen corners to a 2x2 block, the wordmark
++** "VOODOO CLEANROOM" is revealed letter by letter in a 5x7 block font drawn for
++** this file, a gradient bar grows under it, and everything fades to black.
++** Nothing is taken from 3dfx's or AmigaMerlin's splash plugins or logos; the
++** plugin only implements the four-entry-point interface 3dfx's GPL gsst.c
++** loads (fxsplash.h). Flat-shaded triangles only: no texture, no blending, no
++** depth.
++**
++** Timeline (ms): tiles fly in 0-500; letters appear from 350, one every 45,
++** each ramping up over 150; the bar grows 400-1000; fade 1200-1600; nothing
++** is drawn at or after VS_DURATION_MS.
++*/
++#ifndef VCRSPLASH_ART_H
++#define VCRSPLASH_ART_H
++
++#define VS_DURATION_MS    1600u  /* the whole animation                         */
++#define VS_FADE_START_MS  1200u  /* colours scale to 0 between this and the end  */
++#define VS_MAX_FRAMES      400   /* hard cap on frames in a full play           */
++#define VS_MIN_FRAME_MS      8u  /* a frame shorter than this sleeps the rest   */
++#define VS_WALL_MS        2600u  /* stop even if the clock says otherwise later */
++#define VS_SINGLE_FPS       60u  /* grSplash(frame N) renders t = N * 1000/60 ms */
++#define VS_MAX_TRIS        700   /* bound on triangles in any one frame         */
++
++#define VS_WORD          "VOODOO CLEANROOM"
++#define VS_WORD_LEN       16
++#define VS_GLYPH_W         5
++#define VS_GLYPH_H         7
++#define VS_WORD_CELLS     (VS_WORD_LEN * (VS_GLYPH_W + 1) - 1)   /* 95 */
++#define VS_TILE_CELLS     10
++#define VS_TILE_GAP        2
++#define VS_LOGO_CELLS     (2 * VS_TILE_CELLS + VS_TILE_GAP)      /* 22 */
++#define VS_BLOCK_CELLS    (VS_LOGO_CELLS + 5 + VS_GLYPH_H + 2 + 1) /* 37 */
++
++/* One vertex as the DLL hands it to grDrawTriangle: XY at byte 0, RGB (0-255
++ * floats) at byte 8 - the layout vcrsplash.c sets with grVertexLayout. */
++typedef struct { float x, y, r, g, b; } vs_vert;
++
++typedef struct {
++    int   ok;                /* 0 = the rectangle is too small: draw nothing */
++    float cell;              /* one font/tile cell in pixels (whole number)  */
++    float logo_x, logo_y;    /* top-left of the 2x2 tile block              */
++    float word_x, word_y;    /* top-left of the wordmark                    */
++    float bar_cx, bar_y;     /* centre x and top y of the bar               */
++    float x0, y0, x1, y1;    /* the rectangle drawn into                    */
++} vs_layout_t;
++
++/* ---- the font: rows top to bottom, bit 4 = leftmost column ------------- */
++static const unsigned char vs_font[10][VS_GLYPH_H] = {
++    /* V */ {0x11, 0x11, 0x11, 0x11, 0x0A, 0x0A, 0x04},
++    /* O */ {0x0E, 0x11, 0x11, 0x11, 0x11, 0x11, 0x0E},
++    /* D */ {0x1E, 0x11, 0x11, 0x11, 0x11, 0x11, 0x1E},
++    /* C */ {0x0F, 0x10, 0x10, 0x10, 0x10, 0x10, 0x0F},
++    /* L */ {0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x1F},
++    /* E */ {0x1F, 0x10, 0x10, 0x1E, 0x10, 0x10, 0x1F},
++    /* A */ {0x0E, 0x11, 0x11, 0x1F, 0x11, 0x11, 0x11},
++    /* N */ {0x11, 0x19, 0x19, 0x15, 0x13, 0x13, 0x11},
++    /* R */ {0x1E, 0x11, 0x11, 0x1E, 0x14, 0x12, 0x11},
++    /* M */ {0x11, 0x1B, 0x15, 0x15, 0x11, 0x11, 0x11},
++};
++
++/* glyph index for a wordmark character, -1 for a space or anything else */
++static int vs_glyph(char c)
++{
++    switch (c) {
++    case 'V': return 0; case 'O': return 1; case 'D': return 2; case 'C': return 3;
++    case 'L': return 4; case 'E': return 5; case 'A': return 6; case 'N': return 7;
++    case 'R': return 8; case 'M': return 9;
++    default:  return -1;
++    }
++}
++
++/* ---- colours (0-255) --------------------------------------------------- */
++static const float vs_tile_rgb[4][3] = {
++    {  0.f, 200.f, 180.f },   /* top left: teal      */
++    {230.f,  60.f, 140.f },   /* top right: magenta  */
++    {250.f, 180.f,  40.f },   /* bottom left: amber  */
++    { 90.f, 200.f,  70.f },   /* bottom right: green */
++};
++static const float vs_word_rgb[2][3] = {
++    {240.f, 240.f, 240.f },   /* "VOODOO"    */
++    {  0.f, 210.f, 190.f },   /* "CLEANROOM" */
++};
++
++/* ---- arithmetic -------------------------------------------------------- */
++static float vs_clamp01(float v) { return v < 0.f ? 0.f : (v > 1.f ? 1.f : v); }
++static float vs_floor(float v)  /* v >= 0 in every use */
++{
++    int i = (int)v;
++    return (float)(i > v ? i - 1 : i);
++}
++static float vs_ease_out(float u)    /* cubic: fast start, gentle stop */
++{
++    float v = 1.f - vs_clamp01(u);
++    return 1.f - v * v * v;
++}
++/* progress of a ramp that starts at `start` ms and lasts `len` ms */
++static float vs_ramp(unsigned t, unsigned start, unsigned len)
++{
++    if (t <= start) return 0.f;
++    return vs_clamp01((float)(t - start) / (float)len);
++}
++/* the global fade factor: 1 until VS_FADE_START_MS, 0 at VS_DURATION_MS */
++static float vs_fade(unsigned t)
++{
++    if (t >= VS_DURATION_MS) return 0.f;
++    return 1.f - vs_ramp(t, VS_FADE_START_MS, VS_DURATION_MS - VS_FADE_START_MS);
++}
++
++/* ---- the frame-control decisions --------------------------------------- */
++/* grSplash(x, y, w, h, frameNumber): 0 and ~0 play the whole animation
++ * (gsst.c doSplash passes 0); any other N renders the single frame at
++ * N * 1000 / VS_SINGLE_FPS ms (clamped) into the current buffer, no swap.
++ * Returns 1 for a full play, else 0 with *t_ms set. */
++static int vs_frame_mode(unsigned frameNumber, unsigned *t_ms)
++{
++    if (frameNumber == 0u || frameNumber == 0xFFFFFFFFu) { if (t_ms) *t_ms = 0; return 1; }
++    if (t_ms) {
++        unsigned cap = (VS_DURATION_MS * VS_SINGLE_FPS) / 1000u;
++        unsigned f = frameNumber > cap ? cap : frameNumber;
++        *t_ms = (f * 1000u) / VS_SINGLE_FPS;
++    }
++    return 0;
++}
++/* one more frame of a full play? now_ms = time since the first frame */
++static int vs_continue(unsigned now_ms, int frames)
++{
++    return now_ms < VS_DURATION_MS && now_ms < VS_WALL_MS && frames < VS_MAX_FRAMES;
++}
++/* how long to sleep after a frame that took frame_ms (a swap that does not
++ * wait for the retrace must not turn the splash into a spin) */
++static unsigned vs_pace_sleep(unsigned frame_ms)
++{
++    return frame_ms >= VS_MIN_FRAME_MS ? 0u : VS_MIN_FRAME_MS - frame_ms;
++}
++/* a full play needs a back buffer to draw into */
++static int vs_can_play(unsigned numColBuf) { return numColBuf >= 2u; }
++
++/* ---- layout ------------------------------------------------------------ */
++static vs_layout_t vs_layout(float x, float y, float w, float h)
++{
++    vs_layout_t L;
++    float cw, ch, top, left;
++    L.x0 = x; L.y0 = y; L.x1 = x + w; L.y1 = y + h;
++    L.ok = 0; L.cell = 0.f;
++    L.logo_x = L.logo_y = L.word_x = L.word_y = L.bar_cx = L.bar_y = 0.f;
++    if (!(w > 0.f) || !(h > 0.f) || w > 16384.f || h > 16384.f) return L;
++    cw = vs_floor(w * 0.70f / (float)VS_WORD_CELLS);
++    ch = vs_floor(h * 0.80f / (float)VS_BLOCK_CELLS);
++    L.cell = cw < ch ? cw : ch;
++    if (L.cell < 1.f) { L.cell = 0.f; return L; }
++    top  = y + vs_floor((h - (float)VS_BLOCK_CELLS * L.cell) * 0.5f);
++    left = x + vs_floor((w - (float)VS_LOGO_CELLS * L.cell) * 0.5f);
++    L.logo_x = left;
++    L.logo_y = top;
++    L.word_x = x + vs_floor((w - (float)VS_WORD_CELLS * L.cell) * 0.5f);
++    L.word_y = top + (float)(VS_LOGO_CELLS + 5) * L.cell;
++    L.bar_cx = x + vs_floor(w * 0.5f);
++    L.bar_y  = L.word_y + (float)(VS_GLYPH_H + 2) * L.cell;
++    L.ok = 1;
++    return L;
++}
++
++/* ---- geometry ---------------------------------------------------------- */
++static void vs_set(vs_vert *v, float x, float y, const float *rgb, float k)
++{
++    v->x = x; v->y = y;
++    v->r = rgb[0] * k; v->g = rgb[1] * k; v->b = rgb[2] * k;
++}
++/* an axis-aligned quad as two triangles; colours per corner (left, right) */
++static int vs_quad(vs_vert *out, int n, int max, float x0, float y0, float x1, float y1,
++                   const float *rgbL, const float *rgbR, float k)
++{
++    vs_vert *v;
++    if (n + 2 > max) return n;
++    v = out + n * 3;
++    vs_set(&v[0], x0, y0, rgbL, k); vs_set(&v[1], x1, y0, rgbR, k); vs_set(&v[2], x1, y1, rgbR, k);
++    vs_set(&v[3], x0, y0, rgbL, k); vs_set(&v[4], x1, y1, rgbR, k); vs_set(&v[5], x0, y1, rgbL, k);
++    return n + 2;
++}
++
++/* Fill out[] (room for max_tris triangles = 3*max_tris vertices) with frame
++ * t_ms. Returns the triangle count; 0 when nothing is to be drawn (too small,
++ * or t_ms >= VS_DURATION_MS). Every vertex lies inside L's rectangle. */
++static int vs_frame(const vs_layout_t *L, unsigned t_ms, vs_vert *out, int max_tris)
++{
++    int n = 0, i, k, row;
++    float fade = vs_fade(t_ms), c, ts;
++    if (!L || !L->ok || fade <= 0.f || !out || max_tris <= 0) return 0;
++    c  = L->cell;
++    ts = (float)VS_TILE_CELLS * c;
++
++    /* 1. four tiles fly in from the corners (0-500 ms), brightening */
++    {
++        float u = vs_ease_out(vs_ramp(t_ms, 0u, 500u));
++        float k1 = (0.25f + 0.75f * u) * fade;
++        for (i = 0; i < 4; i++) {
++            float fx = L->logo_x + (float)((i & 1) * (VS_TILE_CELLS + VS_TILE_GAP)) * c;
++            float fy = L->logo_y + (float)((i >> 1) * (VS_TILE_CELLS + VS_TILE_GAP)) * c;
++            float sx = (i & 1) ? L->x1 - ts : L->x0;
++            float sy = (i >> 1) ? L->y1 - ts : L->y0;
++            float px = vs_floor(sx + (fx - sx) * u), py = vs_floor(sy + (fy - sy) * u);
++            n = vs_quad(out, n, max_tris, px, py, px + ts, py + ts,
++                        vs_tile_rgb[i], vs_tile_rgb[i], k1);
++        }
++    }
++    /* 2. the wordmark, letter by letter (from 350 ms, one every 45) */
++    for (k = 0; k < VS_WORD_LEN; k++) {
++        int g = vs_glyph(VS_WORD[k]);
++        float kb = vs_ramp(t_ms, 350u + 45u * (unsigned)k, 150u) * fade;
++        const float *rgb = vs_word_rgb[k < 6 ? 0 : 1];
++        float gx = L->word_x + (float)(k * (VS_GLYPH_W + 1)) * c;
++        if (g < 0 || kb <= 0.f) continue;
++        for (row = 0; row < VS_GLYPH_H; row++) {
++            unsigned bits = vs_font[g][row];
++            int col = 0;
++            while (col < VS_GLYPH_W) {           /* merge runs of lit cells */
++                int run;
++                if (!(bits & (0x10u >> col))) { col++; continue; }
++                for (run = col; run < VS_GLYPH_W && (bits & (0x10u >> run)); run++) ;
++                n = vs_quad(out, n, max_tris,
++                            gx + (float)col * c, L->word_y + (float)row * c,
++                            gx + (float)run * c, L->word_y + (float)(row + 1) * c,
++                            rgb, rgb, kb);
++                col = run;
++            }
++        }
++    }
++    /* 3. the bar grows from the centre (400-1000 ms), magenta to amber */
++    {
++        float half = vs_floor((float)VS_WORD_CELLS * c * 0.5f *
++                              vs_ease_out(vs_ramp(t_ms, 400u, 600u)));
++        if (half >= 1.f)
++            n = vs_quad(out, n, max_tris, L->bar_cx - half, L->bar_y,
++                        L->bar_cx + half, L->bar_y + c,
++                        vs_tile_rgb[1], vs_tile_rgb[2], fade);
++    }
++    return n;
++}
++
++#endif /* VCRSPLASH_ART_H */
+-- 
+2.53.0
+
+
+From b75f3e71842f0d84b1e0d8cc6c88bb7bfd1d7cda Mon Sep 17 00:00:00 2001
+From: voidsstr <voidsstr@users.noreply.github.com>
+Date: Fri, 18 Dec 2026 09:49:31 -0500
+Subject: [PATCH 2/2] glide3x/h5/glide3/splash: reproducible build (no PE
+ timestamp), so the staged DLL's md5 can be checked against the source
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MzpJiYeRu5r58dGxBXCFJG
+---
+ glide3x/h5/glide3/splash/Makefile | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/glide3x/h5/glide3/splash/Makefile b/glide3x/h5/glide3/splash/Makefile
+index 3c0c9be..25358b4 100644
+--- a/glide3x/h5/glide3/splash/Makefile
++++ b/glide3x/h5/glide3/splash/Makefile
+@@ -5,6 +5,7 @@
+ #   make -C glide3x/h5/glide3/splash [CROSS=i686-w64-mingw32-]
+ #
+ # No C runtime (-nostdlib, our own DllMainCRTStartup): imports kernel32 only.
++# Reproducible: no PE timestamp, so the same source gives the same md5.
+ # Exports carry 3dfx's decorated names (_fxSplashInit@24 ...), which is what
+ # gsst.c asks GetProcAddress for, plus the plain names.
+ # Pentium III floor (.124-class CPUs have SSE1 and no SSE2): x87 maths and no
+@@ -16,7 +17,8 @@ CFLAGS  = -m32 -O2 -march=pentium3 -mtune=pentium4 -mfpmath=387 -mno-sse -mno-mm
+           -Wno-unused-function -fno-strict-aliasing -ffreestanding \
+           -fno-stack-protector -fno-asynchronous-unwind-tables
+ LDFLAGS = -shared -m32 -s -nostdlib -Wl,--no-undefined -Wl,--enable-stdcall-fixup \
+-          -Wl,-e,_DllMainCRTStartup@12 -Wl,--disable-auto-image-base -Wl,--image-base,0x6c800000
++          -Wl,-e,_DllMainCRTStartup@12 -Wl,--disable-auto-image-base -Wl,--image-base,0x6c800000 \
++          -Wl,--no-insert-timestamp
+ 
+ all: 3dfxspl3.dll
+ 
+-- 
+2.53.0
+
