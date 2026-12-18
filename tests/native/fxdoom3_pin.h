@@ -54,7 +54,14 @@
  *                          exe (no bump pass), the stock exe starts.
  *                        "0" / "off" = not advertised (DOOM 3 will not start).
  *   RETROGL_CUBEMAP    GL_ARB_texture_cube_map + GL_EXT_texture_cube_map:
- *                        unset / "skip" = advertised; faces are stored in
+ *                        unset / "doom3" = [0.1.99] "face" inside
+ *                          RETROGL_EMULATE's scope (DOOM 3), "skip" outside
+ *                          it - the default (fxcm_active). 0.1.94-0.1.98
+ *                          defaulted to "skip" everywhere; face became
+ *                          DOOM 3's default once its glass matched a
+ *                          full-OpenGL reference (retro-agent perf_1217/
+ *                          d3ref) at ~0.1 fps (perf_1217/icd097).
+ *                        "skip" = advertised; faces are stored in
  *                          system memory (level 0, RGBA8, at most 256 x 256 -
  *                          a larger face is kept as its dimensions only) for
  *                          the DOT3 lookups; a draw that samples a cube map
@@ -128,6 +135,9 @@
 #define FXCM_OFF     0
 #define FXCM_SKIP    1
 #define FXCM_FACE    2   /* [0.1.94] skies/reflections drawn face by face (fxcube.h) */
+#define FXCM_DOOM3   3   /* [0.1.99] the VALUE "doom3" (the default): FXCM_FACE inside
+                          * RETROGL_EMULATE's scope, FXCM_SKIP outside it
+                          * (fxcm_active) - never a mode the driver runs in */
 /* RETROGL_STENCIL2S / RETROGL_ZBIAS */
 #define FXDM_OFF     0
 #define FXDM_ON      1
@@ -235,13 +245,17 @@ fxd3_mode(const char *e, int *known)
    return mode;
 }
 
-/* RETROGL_CUBEMAP -> FXCM_*; default FXCM_SKIP */
+/* RETROGL_CUBEMAP -> FXCM_*; default FXCM_DOOM3 ([0.1.99]: 0.1.93-0.1.98
+ * defaulted to FXCM_SKIP). The value as written - fxcm_active turns it into
+ * the mode the driver runs in. */
 static __inline int
 fxcm_mode(const char *e, int *known)
 {
-   int mode = FXCM_SKIP, k = 1;
+   int mode = FXCM_DOOM3, k = 1;
 
-   if (fxdm_unset(e) || fxdm_word(e, "skip") || fxdm_word(e, "stub"))
+   if (fxdm_unset(e) || fxdm_word(e, "doom3"))
+      mode = FXCM_DOOM3;
+   else if (fxdm_word(e, "skip") || fxdm_word(e, "stub"))
       mode = FXCM_SKIP;
    else if (fxdm_word(e, "face"))
       mode = FXCM_FACE;
@@ -252,6 +266,19 @@ fxcm_mode(const char *e, int *known)
    if (known)
       *known = k;
    return mode;
+}
+
+/* [0.1.99] the mode the driver runs in for the RETROGL_CUBEMAP value `cfg`
+ * (fxcm_mode): "doom3" (the default) is face inside RETROGL_EMULATE's scope
+ * (fxem_in_scope: by default an image called doom3*.exe) and skip outside it,
+ * where no cube map is offered anyway unless RETROGL_EMULATE=all; an explicit
+ * skip / face / 0 is taken as written, in every process. */
+static __inline int
+fxcm_active(int cfg, int in_scope)
+{
+   if (cfg == FXCM_DOOM3)
+      return in_scope ? FXCM_FACE : FXCM_SKIP;
+   return cfg;
 }
 
 /* RETROGL_STENCIL2S and RETROGL_ZBIAS -> FXDM_ON (default) or FXDM_OFF */

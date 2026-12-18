@@ -1740,15 +1740,17 @@ TEST(t_the_cube_map_help_says_what_face_mode_did_on_this_board)
     int p;
     CHECK(r && r->help && r->choices, "the cube map row");
     /* what ran, and where the numbers are */
-    CHECK(strstr(r->help, "Face by face (ICD 0.1.94+) ran on this board") != NULL, "that it ran");
+    /* (2.4.6: face is DOOM 3's default since ICD 0.1.99, so the help names the mode it is
+     * compared with - skip - where it said "the default") */
+    CHECK(strstr(r->help, "Face by face ran on this board") != NULL, "that it ran");
     CHECK(strstr(r->help, "4,512 cube draws on the card, none dropped") != NULL, "what it drew");
-    CHECK(strstr(r->help, "as fast as the default (perf_1216/icd094)") != NULL, "its speed");
+    CHECK(strstr(r->help, "as fast as skip (perf_1216/icd094)") != NULL, "its speed");
     /* what the picture showed, and what it did not settle */
-    CHECK(strstr(r->help, "It adds glass reflections the default leaves out (perf_1216/facesky)")
+    CHECK(strstr(r->help, "adds glass reflections skip leaves out (perf_1216/facesky)")
           != NULL, "what face mode adds");
     /* 2.4.4: the sky, seen at the viewpoints found from the map data (perf_1217/d3sky) -
      * FOUR, the viewpoints with a skip frame to compare (delta1_a has none) */
-    CHECK(strstr(r->help, "at four sky viewpoints, the sky the default leaves black "
+    CHECK(strstr(r->help, "at four sky viewpoints, the sky skip leaves black "
                           "(perf_1217/d3sky)") != NULL, "the sky it drew");
     /* (2.4.5: the band settled - section 13 pins what replaced 2.4.4's sentence) */
     CHECK(!help_says(r->help, "no sky has been seen") && !help_says(r->help, "demo1 has none"),
@@ -1772,12 +1774,15 @@ TEST(t_the_cube_map_help_says_what_face_mode_did_on_this_board)
           help_says("SKIES ARE DRAWN", "skies are drawn") &&
           !help_says("a copy of every cube face", "every cube draw") &&
           !help_says("seam", "seamless"), "help_says ignores case and nothing else");
-    /* ... and the table agrees: the default (absent = the ICD's skip) is the first choice,
-     * face mode a gated value no preset writes */
+    /* ... and the table agrees: the default (absent) is the first choice - since 2.4.6 the
+     * ICD's "doom3", face by face in DOOM 3 (section 14) - face mode a gated value no
+     * preset writes */
     CHECK(r->choices[0].value == NULL && strstr(r->choices[0].label, "(default)") &&
-          strstr(r->choices[0].label, "skies/reflections not drawn"), "the default choice");
+          strstr(r->choices[0].label, "DOOM 3 draws skies/reflections face by face"),
+          "the default choice");
     face = ctl_choice_for(r, "face");
-    CHECK(face && face->cap && !strstr(face->label, "(default)"), "face mode is not the default");
+    CHECK(face && face->cap && !strstr(face->label, "(default)"),
+          "face for every process is not the default (DOOM 3's is)");
     for (p = 0; p < CTL_NPRESETS; p++) {
         v = "x";
         if (ctl_preset_value(p, CTL_ID_GL_CUBEMAP, 4, &v, buf, sizeof buf) == CTL_PRESET_SET)
@@ -1973,16 +1978,55 @@ TEST(t_the_aa_quality_helps_say_what_ran_on_this_board)
 TEST(t_the_cube_map_help_says_what_0_1_97_settled)
 {
     const ctl_row *r = ctl_row_by_id(CTL_ID_GL_CUBEMAP);
+    /* (2.4.6: "Not yet the default." gave way to section 14's sentence) */
     CHECK(strstr(r->help, "Since ICD 0.1.97 a pane's edge reflects as a full-OpenGL render "
                           "does (perf_1217/d3ref), at 12.1 fps against 12.2 "
-                          "(perf_1217/icd097). Not yet the default.") != NULL,
-          "what 0.1.97 settled, its cost, and that it is not the default");
+                          "(perf_1217/icd097).") != NULL,
+          "what 0.1.97 settled and its cost");
     CHECK(!help_says(r->help, "may be a cube-face seam"), "2.4.4's unsettled band");
     CHECK(!help_says(r->help, "matches a full-opengl render everywhere") &&
           !help_says(r->help, "identical to") && !help_says(r->help, "pixel-perfect"),
           "a whole-picture claim the open t offset does not allow");
     CHECK(strstr(r->choices[0].label, "(default)") && !strstr(ctl_choice_for(r, "face")->label,
-          "(default)"), "face mode became the default without the decision");
+          "(default)"), "face for every process became the default without a decision");
+}
+
+/* ---- 14. panel 2.4.6 (ICD 0.1.99: face by face is DOOM 3's default) ------------------------------------------ */
+
+/* ICD 0.1.99 (fork retro3dfx-099-facedefault, fxdoom3.h fxcm_mode / fxcm_active; user
+ * decision 2026-12-18): RETROGL_CUBEMAP absent = "doom3" = face where the emulation
+ * applies, skip elsewhere. The row's absent choice says that; skip becomes a value the
+ * panel writes (gated on the marker every ICD since 0.1.93 declares); the help says face
+ * is DOOM 3's default since 0.1.99 and that older ICDs skip - never that it is every
+ * game's default, and never the old "Not yet the default". The help stays under the
+ * tooltip's limit and below the reuse help, the longest (DEPLOY.md's on-box step 2). */
+TEST(t_the_cube_map_row_says_face_is_doom3s_default_since_0_1_99)
+{
+    const ctl_row *r = ctl_row_by_id(CTL_ID_GL_CUBEMAP);
+    const ctl_choice *skip, *face;
+    CHECK(r && r->help && r->choices, "the cube map row");
+    CHECK(strstr(r->help, "Since ICD 0.1.99 it is DOOM 3's default; older ICDs skip.") != NULL,
+          "the 0.1.99 default and the older ICDs' default");
+    CHECK(!help_says(r->help, "not yet the default"), "2.4.5's \"Not yet the default.\"");
+    CHECK(!help_says(r->help, "by default a surface that samples one any other way"),
+          "2.4.5's \"by default ... is not drawn\"");
+    CHECK(!help_says(r->help, "every game's default") && !help_says(r->help, "default for every"),
+          "face is DOOM 3's default only");
+    CHECK(strlen(r->help) <= CTL_TIP_CHARS, "the help fits its tooltip");
+    CHECK(strlen(r->help) < strlen(ctl_row_by_id(CTL_ID_GL_TNLREUSE)->help),
+          "the reuse help stays the longest (DEPLOY.md on-box step 2)");
+    /* the choices: absent first (DOOM 3 face by face), then face and skip, gated */
+    CHECK(r->choices[0].value == NULL && strstr(r->choices[0].label, "(default)") &&
+          strstr(r->choices[0].label, "DOOM 3") && strstr(r->choices[0].label, "face by face"),
+          "the absent choice is DOOM 3 face by face");
+    skip = ctl_choice_for(r, "skip");
+    CHECK(skip && skip->cap && strcmp(skip->cap, "RETROGL_CAP:RETROGL_CUBEMAP=skip") == 0 &&
+          !strstr(skip->label, "(default)") && strstr(skip->label, "skies/reflections not drawn"),
+          "skip is a gated value to write");
+    face = ctl_choice_for(r, "face");
+    CHECK(face && face->cap && strcmp(face->cap, "RETROGL_CAP:RETROGL_CUBEMAP=face") == 0,
+          "face is still offered");
+    CHECK(ctl_choice_for(r, "doom3") == NULL, "the panel never writes the default value");
 }
 
 MUNIT_MAIN("3dfxctl logic (the 3dfx Control Panel's decisions, true source)",
@@ -2024,4 +2068,5 @@ MUNIT_MAIN("3dfxctl logic (the 3dfx Control Panel's decisions, true source)",
     RUN(t_the_vertex_buffer_row_offers_only_what_icd_0_1_95_declares);
     RUN(t_the_aa_quality_helps_say_what_ran_on_this_board);
     RUN(t_the_cube_map_help_says_what_0_1_97_settled);
+    RUN(t_the_cube_map_row_says_face_is_doom3s_default_since_0_1_99);
 )

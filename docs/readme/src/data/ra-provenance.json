@@ -268,7 +268,7 @@
       "claim": "Fork 839143c: h5 TLS accessor (H1), grGetString guard, map/slave/SLI-AA guards, XP escape, FX_GLIDE_BPP (H1-H7).",
       "md": "h5 init fixes H1–H7 (TLS accessor, `grGetString` and map/slave/SLI-AA guards, XP escape)",
       "file": "voodoo-cleanroom/README.md",
-      "line": 1736,
+      "line": 1738,
       "quote": "h5: TLS accessor (H1), `grGetString` guard, map/slave/SLI-AA guards, XP escape, `FX_GLIDE_BPP` (H1–H7)"
     },
     {
@@ -277,12 +277,12 @@
       "claim": "Fork 694e2e3 bounds the FIFO makeRoom stall and grSstIdle busy-wait (G3); SLIAA-GUARD refuses SLI/AA requests no kernel can program.",
       "md": "bounded FIFO waits (G3), the SLI/AA guard",
       "file": "voodoo-cleanroom/README.md",
-      "line": 1737,
+      "line": 1739,
       "quote": "h5 G3: the FIFO `makeRoom` stall and `grSstIdle` busy-wait bounded",
       "also": [
         {
           "file": "voodoo-cleanroom/README.md",
-          "line": 1743,
+          "line": 1745,
           "quote": "SLIAA-GUARD: refuse SLI/AA requests no kernel can program"
         }
       ]

@@ -140,6 +140,19 @@ VBOGUARD_REVIEW = {
     ),
 }
 
+# ICD 0.1.99: RETROGL_CUBEMAP's default became "doom3" - face inside
+# RETROGL_EMULATE's scope, skip outside it (fork branch retro3dfx-099-facedefault
+# ae3ddc0, user decision 2026-12-18). Before it (0.1.94-0.1.98) the default was
+# skip everywhere; a clone of one of those releases is checked against THAT.
+FACEDEFAULT = {
+    "name": "the ICD 0.1.99 RETROGL_CUBEMAP default doom3 (fork retro3dfx-099-facedefault ae3ddc0)",
+    "commits": ("ae3ddc01baa7d0fde202a464e323d87bb5675d20",),
+    "subjects": (
+        "ICD 0.1.99: RETROGL_CUBEMAP defaults to \"doom3\" - face by face inside "
+        "RETROGL_EMULATE's scope (DOOM 3), skip outside it",
+    ),
+}
+
 
 def _git(where, *args):
     """(returncode, stdout bytes); returncode None when git cannot be run."""

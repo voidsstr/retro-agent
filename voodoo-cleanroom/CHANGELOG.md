@@ -12,6 +12,53 @@ injected into `GL_RENDERER` so logs and benchmarks self-document. The stamp is
 specpicks DB (`retro_benchmark_runs`) carries a `driver_stack` JSON naming the
 exact composition of all three layers, and `driver_version` = the ICD version.
 
+## 0.1.99 — `RETROGL_CUBEMAP` defaults to `doom3`: DOOM 3's skies and reflections drawn face by face without setting anything (2026-12-18; built, NOT yet run on hardware)
+
+Fork `retro3dfx-099-facedefault` `ae3ddc0` (the change) + `7018a68` (build tag), off 0.1.98's
+`c52be77`; not yet fork master. Built **`b28e5e02`** (2,884,130 bytes, stamped 0.1.99,
+`vcr-kmd/evidence/perf_1218/icd099/opengl32_retail_v0.1.99-test.dll`). User decision 2026-12-18.
+
+**The change.** `fxdoom3.h` `fxcm_mode` reads an unset `RETROGL_CUBEMAP` (or the new word `doom3`)
+as `FXCM_DOOM3`; 0.1.93-0.1.98 read it as `skip`. The new `fxcm_active(cfg, in_scope)` turns that
+into the mode the driver runs in: `face` inside `RETROGL_EMULATE`'s scope, `skip` outside it. The
+scope is the one `RETROGL_VBO=doom3` already uses: by default an image called `doom3*.exe`.
+`fxsetup.c` `fxDoom3ReadSwitches` keeps the value as written in `fxcm_cfg` and the resolved mode in
+`fxcm_mode_cur`, so no other line of the driver changed. An explicit `skip`, `face` or `0` is taken
+as written, in every process, as before - `RETROGL_CUBEMAP=skip` gives a DOOM 3 run 0.1.98's
+picture. `fxcaps.h` declares `RETROGL_CAP:RETROGL_CUBEMAP=doom3` and makes it the default (52
+markers). The `doom3:` log line names the value and what it resolved to.
+
+Other games are unchanged: outside the scope no cube map is offered, and the default resolves to
+`skip`. With `RETROGL_EMULATE=all` every process is in the scope and gets face mode by default,
+the same rule as `RETROGL_VBO`.
+
+**Why now.** Face mode's glass matches a full-OpenGL reference since 0.1.97, and 0.1.98's FXT1
+encoder removed the texel offset that was still open (`vcr-kmd/evidence/perf_1217/d3ref/`). It
+costs about 0.1 fps at 640x480 and nothing at 1024x768 (`perf_1217/icd097/`), and it draws the
+sky the skip default leaves black (`perf_1217/d3sky/`).
+
+**Build check:** `tools/pe_compare.py` against 0.1.98's DLL: the same 190 imports and 967 exports,
+0 SSE2 instructions.
+
+**Not yet run on hardware.** The on-box run (DOOM 3 with nothing set should log
+`RETROGL_CUBEMAP=doom3 (face: in RETROGL_EMULATE's scope)` and a `cubeface totals` line) is the
+operator's.
+
+**3dfx Control Panel 2.4.6** goes with it: the cube map row's default choice reads "On - DOOM 3
+draws skies/reflections face by face (default)", "skip" is a value it can write, and the help says
+face is DOOM 3's default since ICD 0.1.99 and that older ICDs skip.
+
+**Tests:**
+- `tests/native/test_icd_cubeface_default.c` (6/6): the default value, the whole decision from the
+  image name through `RETROGL_EMULATE` (DOOM 3 face, every other game skip, an explicit value
+  overriding), and the old default it replaced.
+- `tests/native/test_icd_doom3.c`, `test_icd_cubeface.c`: the default per release.
+- `tests/python/test_icd_cubeface_source.py`: the parser, `fxcm_active`, the markers and the call
+  order in `fxDoom3ReadSwitches`, judged by the clone's history (`icd_fork_history.FACEDEFAULT`).
+- Panel: `tests/native/test_3dfxctl_logic.c`
+  `t_the_cube_map_row_says_face_is_doom3s_default_since_0_1_99`,
+  `tests/python/test_3dfxctl_panel.py::test_the_committed_exe_carries_the_2_4_6_cube_map_row`.
+
 ## 0.1.98 — a new FXT1 encoder: textures DOOM 3 and Quake III ask to compress no longer lose green (2026-12-17; `.124`'s system ICD from 12:51 the same day)
 
 Fork `retro3dfx-098-fxt1` `5dbd112` (the change, `src/mesa/main/texcompress_fxt1.c` only) + `c52be77`

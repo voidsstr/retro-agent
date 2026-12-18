@@ -303,11 +303,18 @@ static const ctl_choice ctl_c_dot3[] = {
       CTL_CAP_ICD("RETROGL_DOT3", "skip") },
     { "Off - not offered (DOOM 3 will not start)", "0", CTL_CAP_ICD("RETROGL_DOT3", "0") },
     { NULL, NULL } };
+/* 2.4.6: ICD 0.1.99 (fork retro3dfx-099-facedefault, fxdoom3.h fxcm_active) made the
+ * absent value "doom3" - face by face where the emulation applies (DOOM 3), skip
+ * elsewhere - so the default choice says so, and skip became a value to write (declared
+ * by every ICD since 0.1.93). Under an ICD of 0.1.98 or earlier absent is still skip
+ * everywhere; the help says so. */
 static const ctl_choice ctl_c_cubemap[] = {
-    { "On - for bump mapping; skies/reflections not drawn (default)", NULL },
+    { "On - DOOM 3 draws skies/reflections face by face (default)", NULL },
     /* 2.4.0: ICD 0.1.94 (fork retro3dfx-094-cube, fxcube.h) */
     { "On - skies and reflections drawn on the card, face by face", "face",
       CTL_CAP_ICD("RETROGL_CUBEMAP", "face") },
+    { "On - for bump mapping only; skies/reflections not drawn", "skip",
+      CTL_CAP_ICD("RETROGL_CUBEMAP", "skip") },
     { "Off - not offered (DOOM 3 will not start)", "0", CTL_CAP_ICD("RETROGL_CUBEMAP", "0") },
     { NULL, NULL } };
 static const ctl_choice ctl_c_stencil2s[] = {
@@ -665,22 +672,25 @@ static const ctl_row ctl_rows[] = {
      * render's 2,506 (0.1.95: 676). perf_1217/icd097: face 12.1 / 12.1 fps against the
      * default 12.2 / 12.2 at 640x480, 9.6 = 9.6 at 1024x768. Still not the default: a t
      * offset of up to ~0.2 on the -X face at x 448-458 of that frame is open (d3ref
-     * README section 5). */
+     * README section 5).
+     * 2.4.6: ICD 0.1.98 fixed that offset (FXT1, perf_1217/d3ref) and ICD 0.1.99 made face
+     * DOOM 3's default (user decision 2026-12-18): the help names skip where it said "the
+     * default", and says which ICDs still skip by default. */
     { CTL_ID_GL_CUBEMAP, CTL_LANE_VCR, CTL_TAB_GL, CTL_ST_ENV, "RETROGL_CUBEMAP", CTL_K_CHOICE, CTL_WHEN_EXPLORER, CTL_F_R_ICD, ctl_c_cubemap, 0, 0, 0,
       "DOOM 3-class features (emulated)", "Cube maps",
       "The card cannot sample a cube map. Its faces are kept in system memory for the "
-      "bump-mapping lookups; by default a surface that samples one any other way (skies, "
-      "glass reflections) is not drawn - it is dropped before it is transformed. 'Face by "
-      "face' draws them: each face is also kept as a 2D texture, the CPU picks the face for "
-      "every triangle and splits a triangle that crosses a face edge, and the card does the "
-      "lookup, filtering and blending with no extra pass or fill. It costs a second "
-      "system-memory copy of every cube face. Face by face (ICD 0.1.94+) ran on this board: "
-      "in DOOM 3's demo1 it drew 4,512 cube draws on the card, none dropped, as fast as the "
-      "default (perf_1216/icd094). It adds glass reflections the default leaves out "
-      "(perf_1216/facesky) and, at four sky viewpoints, the sky the default leaves black "
-      "(perf_1217/d3sky). Since ICD 0.1.97 a pane's edge reflects as a full-OpenGL render "
-      "does (perf_1217/d3ref), at 12.1 fps against 12.2 (perf_1217/icd097). Not yet the "
-      "default." },
+      "bump-mapping lookups. 'Face by face' draws a surface that samples one any other way "
+      "(skies, glass reflections): each face is also kept as a 2D texture, the CPU picks the "
+      "face for every triangle and splits a triangle that crosses a face edge, and the card "
+      "does the lookup, filtering and blending with no extra pass or fill. It costs a second "
+      "system-memory copy of every cube face. 'Skip' does not draw such a surface: "
+      "it is dropped before it is transformed. Face by face ran on this board: in DOOM 3's "
+      "demo1 it drew 4,512 cube draws on the card, none dropped, as fast as skip "
+      "(perf_1216/icd094). It "
+      "adds glass reflections skip leaves out (perf_1216/facesky) and, at four sky viewpoints, "
+      "the sky skip leaves black (perf_1217/d3sky). Since ICD 0.1.97 a pane's edge reflects as "
+      "a full-OpenGL render does (perf_1217/d3ref), at 12.1 fps against 12.2 (perf_1217/icd097). "
+      "Since ICD 0.1.99 it is DOOM 3's default; older ICDs skip." },
     { CTL_ID_GL_STENCIL2S, CTL_LANE_VCR, CTL_TAB_GL, CTL_ST_ENV, "RETROGL_STENCIL2S", CTL_K_CHOICE, CTL_WHEN_EXPLORER, CTL_F_R_ICD, ctl_c_stencil2s, 0, 0, 0,
       "DOOM 3-class features (emulated)", "Two-sided stencil",
       "Lets DOOM 3 send each shadow volume once instead of twice: the driver transforms "

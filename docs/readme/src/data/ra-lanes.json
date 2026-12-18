@@ -34,7 +34,7 @@
       "also": [
         {
           "file": "voodoo-cleanroom/README.md",
-          "line": 2021,
+          "line": 2023,
           "quote": "3dfx's leaked/released H5 source; SGI 1991–97 OpenGL"
         },
         {
@@ -83,7 +83,7 @@
       "id": "icd-cleanroom-versions",
       "text": "versions 0.1.x",
       "file": "voodoo-cleanroom/README.md",
-      "line": 2024,
+      "line": 2026,
       "quote": "| ICD size / version | ~2.7 MB / **0.1.x** |"
     },
     {
@@ -91,14 +91,14 @@
       "text": "[voodoo-cleanroom 0.1.N] in GL_VERSION",
       "md": "`[voodoo-cleanroom 0.1.N]` in `GL_VERSION`",
       "file": "voodoo-cleanroom/README.md",
-      "line": 2025,
+      "line": 2027,
       "quote": "the build is in `GL_VERSION` `… [voodoo-cleanroom 0.1.N]`"
     },
     {
       "id": "icd-cleanroom-size",
       "text": "~2.7 MB",
       "file": "voodoo-cleanroom/README.md",
-      "line": 2024,
+      "line": 2026,
       "quote": "| ICD size / version | ~2.7 MB / **0.1.x** |"
     },
     {
@@ -146,7 +146,7 @@
       "id": "icd-vintage-origin",
       "text": "OpenGL, SGI 1991–97 + 3dfx",
       "file": "voodoo-cleanroom/README.md",
-      "line": 2021,
+      "line": 2023,
       "quote": "3dfx's leaked/released H5 source; SGI 1991–97 OpenGL",
       "also": [
         {
@@ -161,7 +161,7 @@
       "text": "versions 0.1.0–0.5.0",
       "md": "versions 0.1.0–0.5.0 (the version is in the renderer string from 0.2.0)",
       "file": "voodoo-cleanroom/README.md",
-      "line": 2024,
+      "line": 2026,
       "quote": "~704 KB / **0.1.0–0.5.0** (the version is in the renderer string from 0.2.0) |"
     },
     {
@@ -169,14 +169,14 @@
       "text": "3Dfx … [retro3dfx 0.x] in the renderer string",
       "md": "`3Dfx … [retro3dfx 0.x]` in the renderer string",
       "file": "voodoo-cleanroom/README.md",
-      "line": 2025,
+      "line": 2027,
       "quote": "`3Dfx … [retro3dfx 0.x]`"
     },
     {
       "id": "icd-vintage-size",
       "text": "~704 KB",
       "file": "voodoo-cleanroom/README.md",
-      "line": 2024,
+      "line": 2026,
       "quote": "~704 KB / **0.1.0–0.5.0**"
     },
     {
@@ -305,7 +305,7 @@
         },
         {
           "file": "voodoo-cleanroom/README.md",
-          "line": 2026,
+          "line": 2028,
           "quote": "its own H5 display driver + D3D HAL + miniport"
         }
       ]
@@ -496,7 +496,7 @@
       "id": "build-cleanroom-title",
       "text": "mingw gcc 13 on Linux",
       "file": "voodoo-cleanroom/README.md",
-      "line": 2023,
+      "line": 2025,
       "quote": "| Build | mingw gcc 13 on Linux | Wine + MSVC / Windows 2000 DDK |"
     },
     {
@@ -517,7 +517,7 @@
       "also": [
         {
           "file": "voodoo-cleanroom/README.md",
-          "line": 2023,
+          "line": 2025,
           "quote": "| Build | mingw gcc 13 on Linux | Wine + MSVC / Windows 2000 DDK |"
         }
       ]
@@ -527,7 +527,7 @@
       "text": "predeploy gate, d3dlab goldens",
       "md": "`predeploy.sh` gate, `d3dlab` goldens",
       "file": "voodoo-cleanroom/README.md",
-      "line": 2027,
+      "line": 2029,
       "quote": "| Tests | `../tests/` | `retro-3dfx/tests/` (`predeploy.sh`, `d3dlab` goldens) |",
       "also": [
         {
@@ -563,7 +563,7 @@
       "id": "yardstick",
       "text": "Both lanes are measured against a third driver, AmigaMerlin 3.1-R11; every benchmark row names its stack.",
       "file": "voodoo-cleanroom/README.md",
-      "line": 2029,
+      "line": 2031,
       "quote": "**AmigaMerlin** (3.1-R11 on `.124`) is a third, retail driver — the stable yardstick both lanes are measured against.",
       "also": [
         {

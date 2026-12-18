@@ -111,12 +111,18 @@ TEST(face_is_its_own_word_and_skip_stays_the_default)
    int k;
    CHECK_EQ_I(fxcm_mode("face", &k), FXCM_FACE);     CHECK_EQ_I(k, 1);
    CHECK_EQ_I(fxcm_mode(" FACE ", &k), FXCM_FACE);   CHECK_EQ_I(k, 1);
-   CHECK_EQ_I(fxcm_mode(NULL, &k), FXCM_SKIP);       CHECK_EQ_I(k, 1);
-   CHECK_EQ_I(fxcm_mode("", &k), FXCM_SKIP);         CHECK_EQ_I(k, 1);
+#ifdef FXCM_DOOM3
+   /* 0.1.99: the default is the value "doom3" (test_icd_cubeface_default.c) */
+#  define T_CM_DEFAULT FXCM_DOOM3
+#else
+#  define T_CM_DEFAULT FXCM_SKIP   /* 0.1.94-0.1.98 */
+#endif
+   CHECK_EQ_I(fxcm_mode(NULL, &k), T_CM_DEFAULT);    CHECK_EQ_I(k, 1);
+   CHECK_EQ_I(fxcm_mode("", &k), T_CM_DEFAULT);      CHECK_EQ_I(k, 1);
    CHECK_EQ_I(fxcm_mode("skip", &k), FXCM_SKIP);     CHECK_EQ_I(k, 1);
    CHECK_EQ_I(fxcm_mode("0", &k), FXCM_OFF);         CHECK_EQ_I(k, 1);
-   CHECK_EQ_I(fxcm_mode("faces", &k), FXCM_SKIP);    CHECK_EQ_I(k, 0);
-   CHECK_EQ_I(fxcm_mode("paraboloid", &k), FXCM_SKIP); CHECK_EQ_I(k, 0);
+   CHECK_EQ_I(fxcm_mode("faces", &k), T_CM_DEFAULT); CHECK_EQ_I(k, 0);
+   CHECK_EQ_I(fxcm_mode("paraboloid", &k), T_CM_DEFAULT); CHECK_EQ_I(k, 0);
 }
 
 TEST(the_face_is_fxcm_selects_major_axis)

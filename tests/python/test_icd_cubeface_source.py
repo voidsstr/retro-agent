@@ -71,16 +71,49 @@ def test_the_pin_is_the_fork_header_byte_for_byte():
         "tests/native/fxcube_pin.h differs from the fork's fxcube.h - copy it again"
 
 
-def test_face_is_a_word_of_the_switch_and_skip_stays_the_default():
+def test_face_is_a_word_of_the_switch_and_the_default_is_the_releases():
+    """0.1.94-0.1.98: the default is skip. 0.1.99 (fork ae3ddc0, user decision
+    2026-12-18): the default is the value "doom3" - face inside RETROGL_EMULATE's
+    scope, skip outside it (fxdoom3.h fxcm_active; tests/native/
+    test_icd_cubeface_default.c runs the decision). Which release the clone is
+    comes from its HISTORY (icd_fork_history.FACEDEFAULT), so a 0.1.99+ clone that
+    lost the new default fails here instead of passing as an old one."""
+    import sys
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import icd_fork_history as ifh
+
     d3 = _read("fxdoom3.h")
     parser = _func_body(d3, "fxcm_mode")
     assert 'fxdm_word(e, "face")' in parser and "mode = FXCM_FACE;" in parser
-    assert re.search(r"int mode = FXCM_SKIP, k = 1;", parser), "the default is skip"
+    assert 'fxdm_word(e, "skip")' in parser, "skip must stay a value a user can write"
     assert re.search(r"#define FXCM_FACE\s+2\b", d3)
     caps = _strings(_read("fxcaps.h"))
     assert "RETROGL_CAP:RETROGL_CUBEMAP=face" in caps
-    assert "RETROGL_DEFAULT:RETROGL_CUBEMAP=skip" in caps
-    assert "RETROGL_DEFAULT:RETROGL_CUBEMAP=face" not in caps
+    assert "RETROGL_DEFAULT:RETROGL_CUBEMAP=face" not in caps, \
+        "face is DOOM 3's default, not every process's: the default is the value doom3"
+    state = ifh.at_or_after(_glide_dir(), ifh.FACEDEFAULT)
+    if state is None:
+        pytest.skip("the clone's history cannot be read: which RETROGL_CUBEMAP default it "
+                    "should have was NOT checked")
+    if not state:
+        assert re.search(r"int mode = FXCM_SKIP, k = 1;", parser), "0.1.94-0.1.98: the default is skip"
+        assert "RETROGL_DEFAULT:RETROGL_CUBEMAP=skip" in caps
+        return
+    assert re.search(r"int mode = FXCM_DOOM3, k = 1;", parser), "0.1.99: the default is doom3"
+    assert re.search(r"fxdm_unset\(e\)\s*\|\|\s*fxdm_word\(e, \"doom3\"\)\)\s*mode = FXCM_DOOM3;",
+                     parser), "unset and \"doom3\" are the default"
+    assert re.search(r"#define FXCM_DOOM3\s+3\b", d3)
+    active = _code(_func_body(d3, "fxcm_active"))
+    assert re.search(r"if \(cfg == FXCM_DOOM3\)\s*return in_scope \? FXCM_FACE : FXCM_SKIP;\s*"
+                     r"return cfg;", active), "doom3 = face in scope, skip outside; else as written"
+    assert "RETROGL_CAP:RETROGL_CUBEMAP=doom3" in caps
+    assert "RETROGL_DEFAULT:RETROGL_CUBEMAP=doom3" in caps
+    assert "RETROGL_DEFAULT:RETROGL_CUBEMAP=skip" not in caps
+    # the driver runs in the RESOLVED mode, against the scope read just before it
+    rs = _code(_func_body(_read("fxsetup.c"), "fxDoom3ReadSwitches"))
+    assert re.search(r'fxcm_cfg = fxcm_mode\(getenv\("RETROGL_CUBEMAP"\), &fxcm_known\);\s*'
+                     r"fxcm_mode_cur = fxcm_active\(fxcm_cfg, fxem_scope\);", rs)
+    assert rs.index("fxem_scope = fxem_in_scope(") < rs.index("fxcm_active(")
 
 
 def test_the_caps_log_line_holds_the_whole_table():

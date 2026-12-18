@@ -1105,9 +1105,36 @@ def test_the_committed_exe_carries_the_2_4_5_helps():
               b"may be a cube-face seam; until that is settled, it is not the default.",
               b"estimated -2 to -4 % against stock 4x"):
         assert s not in data, f"the committed 3dfxctl.exe still says {s!r} - rebuild it (make)"
-    v = re.search(r'#define CTL_VERSION\s+"([0-9.]+)"', SRC).group(1)
-    assert v == "2.4.5", v
-    assert "2.4.5".encode("utf-16-le") in data, "the exe's VERSIONINFO is not 2.4.5"
+    # (the version is pinned by the newest build's test below)
+
+
+def test_the_committed_exe_carries_the_2_4_6_cube_map_row():
+    """2.4.6 (ICD 0.1.99, fork retro3dfx-099-facedefault: RETROGL_CUBEMAP absent = "doom3",
+    face by face in DOOM 3, user decision 2026-12-18): the cube map row's absent choice says
+    DOOM 3 draws skies/reflections face by face, skip is a gated value to write, and the help
+    says face is DOOM 3's default since ICD 0.1.99 and older ICDs skip - each whole, as
+    ctl_logic.h has it, in the binary, 2.4.5's words gone - and the version 2.4.6. (What the
+    row may claim is pinned natively: t_the_cube_map_row_says_face_is_doom3s_default_since_0_1_99.)"""
+    data = EXE.read_bytes()
+    text = _row_help("GL_CUBEMAP")
+    assert text.startswith("The card cannot sample a cube map.")
+    assert text.endswith("Since ICD 0.1.99 it is DOOM 3's default; older ICDs skip.")
+    assert len(text) <= 1023, f"{len(text)} characters - over the tooltip's 1023"
+    assert text.encode("ascii") in data, \
+        "the committed 3dfxctl.exe lacks 2.4.6's cube map help - rebuild it (make)"
+    for s in (b"On - DOOM 3 draws skies/reflections face by face (default)",
+              b"On - for bump mapping only; skies/reflections not drawn",
+              b"RETROGL_CAP:RETROGL_CUBEMAP=skip",
+              b"On - skies and reflections drawn on the card, face by face"):
+        assert s in data, f"the committed 3dfxctl.exe lacks {s!r} - rebuild it (make)"
+    for s in (b"(perf_1217/icd097). Not yet the default.",
+              b"On - for bump mapping; skies/reflections not drawn (default)",
+              b"bump-mapping lookups; by default a surface that samples one any other way"):
+        assert s not in data, f"the committed 3dfxctl.exe still says {s!r} - rebuild it (make)"
+    assert re.search(r'#define CTL_VERSION\s+"([0-9.]+)"', SRC).group(1) == "2.4.6"
+    assert "2.4.6".encode("utf-16-le") in data, "the exe's VERSIONINFO is not 2.4.6"
+    rc = (CTL / "3dfxctl.rc").read_text()
+    assert rc.count("2,4,6,0") == 2 and rc.count('"2.4.6"') == 2, "3dfxctl.rc is not 2.4.6"
 
 
 
