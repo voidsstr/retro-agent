@@ -1,4 +1,4 @@
-# haloce-mp-server - Halo Custom Edition multiplayer (the 19 stock maps)
+# haloce-mp-server - Halo Custom Edition multiplayer (the LARGE maps only)
 
 The second Halo server on this host. It runs the **same** SAPP 10.3.2
 `haloceded.exe` build as `haloce-coop-server` next door, from its own tree and
@@ -8,12 +8,12 @@ its own Wine prefix. The two share one port, UDP 2303, which every
 | unit | UDP | what it serves |
 |---|---|---|
 | `haloce-coop-server` | 2302 (+2303) | the campaign, co-op, AI synced by Mimic |
-| `haloce-mp-server`   | 2304 (+2303, shared) | slayer / team slayer / CTF on the stock MP maps |
+| `haloce-mp-server`   | 2304 (+2303, shared) | CTF / team slayer on the eight large maps |
 
 Host layout `~/haloce-mp-server/{game,data,_run}`, mirroring the co-op server.
 `game/` is the engine + SAPP copied from that tree, plus `maps/` holding the
 four shared caches (`bitmaps`, `sounds`, `loc`, `ui`) and the **19 stock
-multiplayer maps** taken from the staged library
+multiplayer maps** (all 19 stay on disk; the cycle plays eight of them) taken from the staged library
 (`Games-Library/HaloCE/maps/`) - the `*_coop_evolved` maps are deliberately
 absent here. `data/` is the server profile.
 
@@ -90,6 +90,15 @@ fleet". A multiplayer map with bots in it would have to be a custom map
 systemctl --user status haloce-mp-server
 python3 scripts/game-servers/healthcheck.py | grep -i halo
 ```
+
+**The cycle is the LARGE maps only (user, 2026-12-19: "the multiplayer one
+only uses death island and the other large maps")**: Death Island, Blood Gulch,
+Sidewinder, Infinity, Ice Fields, Danger Canyon, Timberland and Gephyrophobia -
+the vehicle maps - alternating Classic CTF and Team Slayer. Verified
+2026-12-19: the GameSpy probe on 2304 reported `map=icefields` after the
+restart. The small arena maps (Chill Out, Prisoner, Wizard, Hang 'Em High,
+Rat Race, Longest, Battle Creek, Damnation, Derelict, Boarding Action,
+Chiron TL34) are out of the cycle on purpose.
 
 Map cycle, name, rcon password: `load.txt` (copied to
 `~/haloce-mp-server/data/load.txt`). SAPP settings: `sapp-init.txt` ->

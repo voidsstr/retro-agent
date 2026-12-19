@@ -136,7 +136,7 @@ every bound of the restart policy).
 | Unreal Gold **226** | `unrealgold-server` | **7807** (query 7808, beacon 7775) | `~/unrealgold-server` — the staged tree's own `UCC.exe` under Wine; see [`unrealgold/`](unrealgold/README.md) |
 | Tribes 2 | `tribes2-server` (docker) | **28000** | `retro-agent-private/.../tribes2-docker` |
 | Halo Custom Edition — campaign co-op | `haloce-coop-server` | **2302** (binds 2303 too) | `~/haloce-server` — SAPP 10.3.2 `haloceded.exe` under Wine + Coop Evolved/Mimic; see [`haloce/`](haloce/README.md) |
-| Halo Custom Edition — multiplayer | `haloce-mp-server` | **2304** (also binds 2303, shared with co-op) | `~/haloce-mp-server` — the same build on the 19 stock MP maps; see [`haloce-mp/`](haloce-mp/README.md) |
+| Halo Custom Edition — multiplayer | `haloce-mp-server` | **2304** (also binds 2303, shared with co-op) | `~/haloce-mp-server` — the same build cycling only the eight LARGE maps (Death Island and the other vehicle maps); see [`haloce-mp/`](haloce-mp/README.md) |
 
 ### Deus Ex and Unreal Gold 226 — once fleet-box-only, now Wine on this host
 
