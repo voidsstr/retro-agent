@@ -41,5 +41,10 @@ PENTIUM-D-PC	fleet-gamekey-halo-pc-2
 NSC-5B996B81319	fleet-gamekey-halo-pc-7
 USER-41EA3B3330	fleet-gamekey-halo-pc-6
 NSC-B20C188E96D	fleet-gamekey-halo-pc-5
-ADMIN-PC	fleet-gamekey-halo-pc-4
+# Key 4 moved from ADMIN-PC (.195, switched off) to DELL2-PC (.145) on
+# 2026-12-19: DELL2 had no key of its own, so it played on the LIBRARY key -
+# the one .252 (liam) was hosting the LAN game on - and got 'Your CD Key is
+# invalid'. Every working key is now in use: ADMIN-PC has none until one is
+# freed or added, and plays on the library key meanwhile.
+DELL2-PC	fleet-gamekey-halo-pc-4
 NSC-5C5396FAF9D	fleet-gamekey-halo-pc-3
