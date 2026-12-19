@@ -29,6 +29,19 @@ minutes. Each pass:
    holds (`favorites.same_favourites`). Titles that share a file (Quake III's
    `quake3` and `ioquake3`) are one file and one decision.
 
+**A box is also written when it COMES UP, not at the next pass** (2026-12-19,
+user: "syncs at least when the computer boots and every 15 min after that").
+Between passes the daemon sweeps the LAN every 30 s (`--watch`, ~3 s a sweep);
+a box that was not up at the previous sweep - it booted, or came back from a
+reboot - gets an immediate pass of its own (`run_once(only_ip=..,
+refresh=False)`: steps 2 and 4 against the server table the last full pass
+built, so no minute spent re-querying masters). It stays DUE, retried every
+sweep, until a pass leaves it fully written: a booting box is usually BUSY with
+its autodeploy GAMESYNC or still building its first index, and "a pass ran for
+it" is not "it was written" (`arrival_done`). `status.json` carries
+`arrivals` (each arrival pass and its outcome) and `arrivals_due`.
+Tests: `tests/python/test_gameindex_arrivals.py`.
+
 Steps 2 and 4 are what "refresh only if there are changes" means in practice.
 Without them every pass would rewrite every config on every machine every five
 minutes — which on a Pentium III over SMB is not free, and would clobber a

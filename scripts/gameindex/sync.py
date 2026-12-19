@@ -1242,9 +1242,15 @@ async def push_servercache(c, con, ip, games, running, dry_run=False):
 
 # --- one pass ----------------------------------------------------------------
 
-async def run_once(dry_run=False, force=False, only_ip=None, report=None):
+async def run_once(dry_run=False, force=False, only_ip=None, report=None,
+                   refresh=True):
     """One pass. `report` is filled in as we go so the service can publish its
-    own health even if a later step raises."""
+    own health even if a later step raises.
+
+    `refresh=False` is the ARRIVAL pass (see run_forever): one box that has
+    just come up is written from the server table the last full pass built -
+    at most one interval old - instead of spending a minute re-querying every
+    master before the box gets anything."""
     report = report if report is not None else status.new_report()
     con = db.connect()
     t0 = time.time()
@@ -1279,6 +1285,9 @@ async def run_once(dry_run=False, force=False, only_ip=None, report=None):
     else:
         log.info("engines installed on the fleet: %s", ", ".join(engines))
     report["engines"] = list(engines)
+    if not refresh:
+        return await _write_phase(con, ips, unindexed, report, t0,
+                                  dry_run=dry_run, fatal=None)
     report["phase"] = "probing servers"
     for engine, note in refresh_servers(con, engines).items():
         log.info("  servers/%-8s %s", engine, note)
@@ -1304,7 +1313,12 @@ async def run_once(dry_run=False, force=False, only_ip=None, report=None):
     con.commit()
     if pruned:
         log.info("pruned %d stale servers", pruned)
+    return await _write_phase(con, ips, unindexed, report, t0,
+                              dry_run=dry_run, fatal=fatal)
 
+
+async def _write_phase(con, ips, unindexed, report, t0, dry_run=False,
+                       fatal=None):
     report["phase"] = "writing favourites"
     for ip in ips:
         if ip in unindexed:
@@ -1375,9 +1389,80 @@ def show_status():
 # --- daemon ------------------------------------------------------------------
 
 DEFAULT_INTERVAL = 300.0   # the five-minute freshness contract, in seconds
+# How often the daemon looks for boxes that have just come up between full
+# passes. A sweep is a TCP connect to :9898 on the /24 - about 3 s.
+DEFAULT_WATCH = 30.0
 
 
-def run_forever(interval=DEFAULT_INTERVAL, status_path=None, **kwargs):
+def arrival_done(report):
+    """Did an arrival pass leave this box fully written?
+
+    Not merely "it ran": a box that was BUSY (GAMESYNC copying, a game
+    running), still building its first index, or that errored has NOT had its
+    favourites written, and is retried on the next watch tick rather than left
+    for the next full pass. That is what makes "synced when the box boots"
+    a guarantee and not a hope - a booting box is exactly the one that is
+    BUSY (autodeploy starts a GAMESYNC) or still indexing."""
+    if report.get("errors") or report["writes"].get("busy"):
+        return False
+    for m in report.get("machines", []):
+        note = m.get("note") or ""
+        if note.startswith("ERROR") or "pending" in note:
+            return False
+    return True
+
+
+class ArrivalWatch:
+    """Which boxes need an immediate write, between full passes.
+
+    A box is DUE when it is up now and was not up at the previous look (it
+    booted, or came back from a reboot), and stays due until an arrival pass
+    leaves it fully written (`arrival_done`). A full pass that writes a box
+    clears it too. Kept free of I/O so the rules are testable."""
+
+    def __init__(self):
+        self.up = set()
+        self.due = {}            # ip -> monotonic time it arrived
+
+    def saw(self, ips, now):
+        """Record a sweep. Returns the boxes that arrived in it."""
+        ips = set(ips)
+        new = ips - self.up
+        for ip in new:
+            self.due.setdefault(ip, now)
+        for ip in list(self.due):
+            if ip not in ips:            # gone again before it was written
+                del self.due[ip]
+        self.up = ips
+        return sorted(new)
+
+    def written(self, ip):
+        self.due.pop(ip, None)
+
+    def full_pass(self, ips, done_ips):
+        """A full pass reached `ips`; `done_ips` were fully written."""
+        self.up = set(ips)
+        for ip in done_ips:
+            self.due.pop(ip, None)
+        for ip in list(self.due):
+            if ip not in self.up:
+                del self.due[ip]
+
+
+def _done_ips(report):
+    """Boxes a full pass left fully written - per-box version of arrival_done."""
+    bad = set()
+    for entry in report.get("busy", []) + report.get("errors", []):
+        bad.add(entry.split("/", 1)[0].split(":", 1)[0])
+    for m in report.get("machines", []):
+        note = m.get("note") or ""
+        if note.startswith("ERROR") or "pending" in note:
+            bad.add(m["ip"])
+    return [ip for ip in report.get("agents", []) if ip not in bad]
+
+
+def run_forever(interval=DEFAULT_INTERVAL, status_path=None, watch=DEFAULT_WATCH,
+                **kwargs):
     """Loop passes forever, publishing health after every one.
 
     This used to be a oneshot behind a .timer, which met the five-minute
@@ -1390,32 +1475,97 @@ def run_forever(interval=DEFAULT_INTERVAL, status_path=None, **kwargs):
     A pass that throws is caught, published as a failure with its reason, and
     followed by the next pass on schedule. The agent going quiet because one
     box refused a connection would defeat the point of watching it.
+
+    BETWEEN passes it sweeps for arrivals every `watch` seconds (user,
+    2026-12-19: "syncs at least when the computer boots and every 15 min after
+    that"). A box that comes up is written within one watch tick from the
+    server table the last pass built, and re-tried every tick until the write
+    lands (a booting box is usually BUSY with its autodeploy GAMESYNC), rather
+    than waiting up to a full interval for the next pass.
     """
     path = status_path or status.default_status_path()
-    log.info("favourites agent: pass every %.0fs, status -> %s", interval, path)
+    log.info("favourites agent: pass every %.0fs, arrivals checked every %.0fs, "
+             "status -> %s", interval, watch, path)
     passes = 0
+    arrivals = ArrivalWatch()
+    recent = []                      # arrival passes, newest last, for status
+    report = None
     while True:
         started = time.monotonic()
         report = status.new_report()
         passes += 1
         report["passes"] = passes
         report["interval_sec"] = interval
+        report["watch_sec"] = watch
         try:
             status.publish(report, path)          # "running" is visible mid-pass
             asyncio.run(run_once(report=report, **kwargs))
+            arrivals.full_pass(report.get("agents", []), _done_ips(report))
         except Exception as exc:  # noqa: BLE001
             log.exception("pass failed")
             report["ok"] = False
             report["phase"] = "failed"
             report["ts"] = time.time()
             report["errors"].append(f"{type(exc).__name__}: {exc}")
+        report["arrivals"] = recent[-20:]
+        report["arrivals_due"] = sorted(arrivals.due)
         report["next_pass_at"] = time.time() + max(
             5.0, interval - (time.monotonic() - started))
         try:
             status.publish(report, path)
         except Exception:  # noqa: BLE001
             log.warning("could not publish status to %s", path)
-        time.sleep(max(5.0, interval - (time.monotonic() - started)))
+
+        # --- between passes: watch for boxes that have just come up --------
+        while True:
+            left = interval - (time.monotonic() - started)
+            if left <= 0:
+                break
+            time.sleep(min(watch, max(1.0, left)))
+            if interval - (time.monotonic() - started) <= 1.0:
+                break                    # the full pass is due anyway
+            if kwargs.get("only_ip"):
+                continue
+            try:
+                new = arrivals.saw(live_agents(), time.monotonic())
+            except Exception:  # noqa: BLE001
+                log.warning("arrival sweep failed", exc_info=True)
+                continue
+            for ip in new:
+                log.info("[%s] came up - writing its favourites now, not at "
+                         "the next pass", ip)
+            for ip in sorted(arrivals.due):
+                sub = status.new_report()
+                try:
+                    asyncio.run(run_once(report=sub, only_ip=ip, refresh=False,
+                                         dry_run=kwargs.get("dry_run", False),
+                                         force=kwargs.get("force", False)))
+                    ok = arrival_done(sub)
+                    why = "" if ok else "; ".join(
+                        (sub.get("busy") or sub.get("errors") or
+                         [m.get("note", "") for m in sub.get("machines", [])])[:2])
+                except Exception as exc:  # noqa: BLE001
+                    log.warning("[%s] arrival pass failed", ip, exc_info=True)
+                    ok, why = False, f"{type(exc).__name__}: {exc}"
+                if ok:
+                    arrivals.written(ip)
+                    log.info("[%s] arrival sync complete (%d written, %d "
+                             "unchanged)", ip, sub["writes"]["wrote"],
+                             sub["writes"]["unchanged"])
+                else:
+                    log.info("[%s] arrival sync not complete, retrying in "
+                             "%.0fs: %s", ip, watch, why[:200])
+                recent.append({"ip": ip, "ts": time.time(), "done": ok,
+                               "wrote": sub["writes"]["wrote"],
+                               "unchanged": sub["writes"]["unchanged"],
+                               "why": why[:200]})
+                del recent[:-50]
+            report["arrivals"] = recent[-20:]
+            report["arrivals_due"] = sorted(arrivals.due)
+            try:
+                status.publish(report, path)
+            except Exception:  # noqa: BLE001
+                pass
 
 
 def main():
@@ -1431,6 +1581,10 @@ def main():
                          "(this is how the systemd service runs it)")
     ap.add_argument("--interval", type=float, default=DEFAULT_INTERVAL,
                     help="seconds between passes in --daemon mode")
+    ap.add_argument("--watch", type=float, default=DEFAULT_WATCH,
+                    help="seconds between arrival sweeps in --daemon mode "
+                         "(a box that comes up is written then, not at the "
+                         "next pass)")
     ap.add_argument("--status-path", default=os.environ.get(
         "RETRO_GAMEINDEX_STATUS"), help="where to publish service health")
     args = ap.parse_args()
@@ -1442,7 +1596,7 @@ def main():
         return
     if args.daemon:
         run_forever(interval=args.interval, status_path=args.status_path,
-                    dry_run=args.dry_run, force=args.force, only_ip=args.ip)
+                    watch=args.watch, dry_run=args.dry_run, force=args.force, only_ip=args.ip)
         return
     report = asyncio.run(run_once(dry_run=args.dry_run, force=args.force,
                                   only_ip=args.ip))
