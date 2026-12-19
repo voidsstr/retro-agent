@@ -17,11 +17,13 @@
 #                            is PENTIUM-D-PC's own key by the owner's
 #                            instruction; see the note on that line below
 #
-# THERE IS NO UNCLAIMED KEY (2026-12-19). Seven boxes have halo.exe and every
-# key is spoken for, so DELL2-PC (.145) DELIBERATELY plays on the LIBRARY key
-# - do not 'fix' it by handing it a name below. -4 reads as free only because
-# ADMIN-PC is switched off, and -8 only because .124 is not in this map (it
-# keeps a box-local copy of it).
+# THERE IS NO UNCLAIMED KEY (2026-12-19, later the same day -4 went to
+# DELL2-PC). Seven boxes have halo.exe and every key is now spoken for, so
+# do not read a name's absence from a line below as 'free': -8 is missing
+# only because .124 is not in this map (it keeps a box-local copy of it),
+# and ADMIN-PC (.195, switched off) now has NO key - give it one before it
+# plays, and audit_keys.py first, since the next box to join on a shared
+# key is the one that gets 'Your CD Key is invalid'.
 #
 # <hostname> TAB <vault secret name>
 # PENTIUM-D-PC (.186) held key 8 from 2026-11-13 - given up by NSC-C543575F526
