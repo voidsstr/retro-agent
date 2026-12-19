@@ -30,6 +30,9 @@ env:
     EXTRA        extra autoexec lines before the command, '|'-separated
                  ("mount d /path/to/cd -t cdrom|mount e /path")
     SBIRQ        Sound Blaster IRQ (default 5, .243's)
+    CPUTYPE      DOSBox cputype (pentium_slow = a Pentium's CPUID: a title that
+                 fails in the Win98 VM may fail on every Pentium, not on 86Box)
+    MEMSIZE      DOSBox memsize in MB (default 16; the Win98 VM and .243 have more)
     JOY          DOSBox joysticktype (default auto; none hides a stick a
                  game would otherwise wait on)
 The Sound Blaster is .243's: SB16 A220 I5 D1 H5. usescancodes is off: with it
@@ -74,6 +77,16 @@ NAMES = {" ": "space", ".": "period", "\\": "backslash", ":": "colon", "-": "min
          "/": "slash", "_": "underscore", ",": "comma", "=": "equal"}
 
 
+def conf_text():
+    """CONF with the optional CPUTYPE / MEMSIZE overrides applied."""
+    c = CONF
+    if os.environ.get("CPUTYPE"):
+        c = c.replace("core=dynamic\n", "core=dynamic\ncputype=%s\n" % os.environ["CPUTYPE"], 1)
+    if os.environ.get("MEMSIZE"):
+        c = c.replace("captures=%s\n", "captures=%s\nmemsize=" + str(int(os.environ["MEMSIZE"])) + "\n", 1)
+    return c
+
+
 def xwd_to_png(raw, png):
     from PIL import Image
     b = open(raw, "rb").read()
@@ -111,7 +124,7 @@ def main():
     conf = out + ".conf"
     with open(conf, "w") as fh:
         ems = "true" if os.environ.get("EMS") == "1" else "false"
-        fh.write(CONF % (cap, os.environ.get("CYCLES", "max"), os.environ.get("SBIRQ", "5"), os.environ.get("JOY", "auto"), ems, ems) + "mount c %s\n" % cdir +
+        fh.write(conf_text() % (cap, os.environ.get("CYCLES", "max"), os.environ.get("SBIRQ", "5"), os.environ.get("JOY", "auto"), ems, ems) + "mount c %s\n" % cdir +
                  os.environ.get("EXTRA", "").replace("|", "\n") + "\nc:\n" +
                  "\n".join(steps[0][4:].split(",")) + "\n")
     p = subprocess.Popen(["dosbox", "-conf", conf], stdout=open(out + ".log", "w"),
