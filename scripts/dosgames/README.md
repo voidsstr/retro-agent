@@ -268,6 +268,29 @@ between the Shut Down dialog and the operator typing `PLAY`. Now:
 
 ## Hard-won gotchas
 
+- **COMMAND.COM / Win98 DOS-box traps in a title's helper batch (2026-12-19,
+  Power F1).** Measured in a Win98 DOS box in the build VM; each one silently
+  broke a launcher that had passed in DOSBox:
+  - **`CD` prints the LONG folder name in a Win98 DOS box** (`C:\Games\DOS-PowerF1`)
+    while DOSBox prints 8.3. A game that opens a path it was given with 8.3 DOS
+    calls cannot open the long one. **`TRUENAME .`** prints the canonical 8.3 path
+    (`C:\GAMES\DOS-PO~2`) - after a blank line, so filter it:
+    `truename . | find ":" | find /v " "`. DOSBox has no TRUENAME (its "Illegal
+    command" line contains a colon AND a space, so the filter drops it); fall back
+    to `CD` there.
+  - **No backslash in a `FIND` string.** `find ":\"` makes FIND read `\"` as a
+    literal quote: the string runs on to the end of the line and FIND then reads
+    the keyboard - a launcher that sits at a blank screen forever.
+  - **No redirect on an `IF` line.** `if errorlevel 1 cd > X.TXT` opens and
+    EMPTIES `X.TXT` even when the IF is false. Use `if not errorlevel 1 goto ok`
+    and put the redirect on its own line.
+  - **A batch that calls itself with its output as `%1` must refuse an empty
+    one**, or it restarts from the top forever.
+  - **Under the agent's `EXEC` a pipe or a `pause` can wedge the agent** (its
+    hidden DOS console; even `EXEC echo hi` stopped answering until a cold restart).
+    Test a helper batch in a VISIBLE DOS box (`scripts/vm/win98/trial.py`), which
+    is what a desktop shortcut uses - not through `EXEC`.
+
 - **Every DOS batch file we ship MUST be CRLF, and git must be told so.**
   `COMMAND.COM` does not reliably parse an LF-only `.BAT`: on .243 one answered
   `Bad command or file name`, and with `@echo off` as its first line it printed
