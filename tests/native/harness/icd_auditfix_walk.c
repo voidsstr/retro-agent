@@ -145,6 +145,13 @@ unsigned long fxs2_draws, fxs2_prims;
 static int cube_leaves;
 static void fxcfLeaveTriangles(GLcontext *ctx) { (void) ctx; cube_leaves++; }
 
+/* [0.1.100] fxRasterPrimitive likewise draws a RETROGL_LIGHTSPLIT draw's
+ * batches before the raster primitive leaves GL_TRIANGLES (fxlsplit.c): no
+ * draw here is a cut draw, so the light split must never be asked either */
+#define FX_LSPLIT_BIT 0x40
+static int ls_leaves;
+static void fxlsLeaveTriangles(GLcontext *ctx) { (void) ctx; ls_leaves++; }
+
 /* the decisions (fxs2_prim_face, fxzb_level_for): the fork's own header, -I'd
  * by the test (0.1.93's functions use none of the 0.1.94 helpers) */
 #include "fxdoom3.h"
@@ -487,6 +494,8 @@ main(void)
 
    check(cube_leaves == 0, "no face draw: the face binner is never asked to draw its bins",
          "%d call(s) (%d)", cube_leaves, 0);
+   check(ls_leaves == 0, "no cut draw: the light split is never asked to draw its batches",
+         "%d call(s) (%d)", ls_leaves, 0);
 
    if (failures)
       printf("FAILED: %d failure(s)\n", failures);
