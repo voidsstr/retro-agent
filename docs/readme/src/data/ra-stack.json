@@ -363,8 +363,8 @@
       "id": "ab_glide",
       "claim": "A/B over AmigaMerlin's own Glide and display driver: our ICD ran there first.",
       "file": "voodoo-cleanroom/README.md",
-      "line": 123,
-      "quote": "Game-local `retrogl.dll` over AmigaMerlin's own Glide and display driver runs Quake II and Quake III on 1, 2 and 4 chips"
+      "line": 125,
+      "quote": "The ICD first ran here on 2026-09-24, game-local over AmigaMerlin 3.1-R11's Glide and display driver"
     },
     {
       "id": "ab_kernel",
