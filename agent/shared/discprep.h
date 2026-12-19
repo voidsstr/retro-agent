@@ -34,6 +34,8 @@
  *   3. WinCDEmu: switch AutoPlay off for CD drives, then mount each title's
  *      image that is not already in a drive (matched by the image's own
  *      ISO 9660 volume label), keeping DP_LETTER_RESERVE drive letters free;
+ *      (DAEMON Tools wins when both are installed - the launchers try it
+ *      first, and .124 has both.)
  *   4. DAEMON Tools: report only. Its units keep their mounts and the
  *      launchers swap the disc, so a boot-time mount would only fight them.
  *
@@ -59,6 +61,11 @@
 
 #define DP_LETTER_RESERVE 4     /* letters left free for USB sticks, net use */
 #define DP_MAX_PREMOUNT   12    /* never more images than this at once       */
+/* WinCDEmu on XP held EIGHT drives on .124 (2026-12-19): a 9th, 10th and 11th
+ * mounted, read back, and were gone ~30 s later; a fresh 9th then failed
+ * outright. Windows 7 (.145, .186) held 12. So on XP the boot mounts stop
+ * well short of that, leaving slots for the launchers. */
+#define DP_XP_MAX_MOUNTED 5
 #define DP_CAP_CDROM      0x20  /* NoDriveTypeAutoRun bit for DRIVE_CDROM    */
 #define DP_AUTORUN_DEFAULT 0x91 /* XP and 7 behave as this when it is absent */
 
@@ -225,12 +232,16 @@ static unsigned long DP_UNUSED dp_autorun_value(int present, unsigned long cur)
     return (present ? cur : DP_AUTORUN_DEFAULT) | DP_CAP_CDROM;
 }
 
-/* How many images to mount now, given what is needed and the free letters. */
-static int DP_UNUSED dp_premount_count(int needed, int free_letters)
+/* How many images to mount now: what is needed, within the free letters,
+ * and on XP (nt_major 5) within DP_XP_MAX_MOUNTED counting the images
+ * already mounted. */
+static int DP_UNUSED dp_premount_count(int needed, int free_letters, int nt_major, int already)
 {
     int room = free_letters - DP_LETTER_RESERVE;
-    if (needed <= 0 || room <= 0) return 0;
     if (room > DP_MAX_PREMOUNT) room = DP_MAX_PREMOUNT;
+    if (nt_major == 5 && room > DP_XP_MAX_MOUNTED - already)
+        room = DP_XP_MAX_MOUNTED - already;
+    if (needed <= 0 || room <= 0) return 0;
     return needed < room ? needed : room;
 }
 

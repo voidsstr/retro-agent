@@ -136,6 +136,15 @@ static int dp_find_mounter(char *exe, size_t cch)
 
     exe[0] = '\0';
     loc[0] = '\0';
+    /* DAEMON Tools FIRST, as the launchers do: a box with both (.124) is a DT
+     * box, and the launchers would swap DT's unit whatever we mounted. */
+    if (!GetEnvironmentVariableA("ProgramFiles", pf, sizeof(pf)))
+        lstrcpynA(pf, "C:\\Program Files", sizeof(pf));
+    for (i = 0; dt[i]; i++) {
+        _snprintf(cand, sizeof(cand), "%s%s", pf, dt[i]);
+        cand[sizeof(cand) - 1] = '\0';
+        if (dp_exists(cand)) { lstrcpynA(exe, cand, (int)cch); return DP_MOUNTER_DT; }
+    }
     if (RegOpenKeyExA(HKEY_LOCAL_MACHINE,
             "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\WinCDEmu",
             0, KEY_READ, &h) == ERROR_SUCCESS) {
@@ -154,13 +163,6 @@ static int dp_find_mounter(char *exe, size_t cch)
         _snprintf(cand, sizeof(cand), "%s\\%s", loc, dp_wow64() ? "batchmnt64.exe" : "batchmnt.exe");
         cand[sizeof(cand) - 1] = '\0';
         if (dp_exists(cand)) { lstrcpynA(exe, cand, (int)cch); return DP_MOUNTER_WINCDEMU; }
-    }
-    if (!GetEnvironmentVariableA("ProgramFiles", pf, sizeof(pf)))
-        lstrcpynA(pf, "C:\\Program Files", sizeof(pf));
-    for (i = 0; dt[i]; i++) {
-        _snprintf(cand, sizeof(cand), "%s%s", pf, dt[i]);
-        cand[sizeof(cand) - 1] = '\0';
-        if (dp_exists(cand)) { lstrcpynA(exe, cand, (int)cch); return DP_MOUNTER_DT; }
     }
     if (dp_service_exists("BazisVirtualCDBus") || dp_service_exists("d347bus")
             || dp_service_exists("sptd"))
@@ -445,8 +447,16 @@ static void dp_mount_all(dp_result_t *r)
     char labels[26][33], cmd[MAX_PATH * 2 + 16];
     int i, budget, tries;
 
+    int stopped = 0;
+
     dp_present(labels, &r->free_letters);
-    budget = dp_premount_count(r->n - r->no_image, r->free_letters);
+    {
+        int pre = 0;
+        for (i = 0; i < r->n; i++)
+            if (r->t[i].image[0] && r->t[i].label[0] && dp_title_present(labels, &r->t[i]))
+                pre++;
+        budget = dp_premount_count(r->n - r->no_image - pre, r->free_letters, dp_nt_major(), pre);
+    }
     for (i = 0; i < r->n; i++) {
         dp_title_t *t = &r->t[i];
         int d;
@@ -464,8 +474,9 @@ static void dp_mount_all(dp_result_t *r)
             r->failed++;
             continue;
         }
-        if (budget <= 0) {
-            lstrcpynA(t->state, "not mounted now: drive letters kept free - its launcher mounts it",
+        if (budget <= 0 || stopped) {
+            lstrcpynA(t->state, stopped ? "not mounted now: the mounter stopped producing drives - its launcher mounts it"
+                                        : "not mounted now: drive slots kept free - its launcher mounts it",
                       sizeof(t->state));
             r->skipped_room++;
             continue;
@@ -493,10 +504,28 @@ static void dp_mount_all(dp_result_t *r)
             _snprintf(t->state, sizeof(t->state), "MOUNT FAILED: batchmnt exited %lu and no drive reads %s",
                       code, t->label);
             r->failed++;
+            stopped = 1;            /* a full mounter fails every later mount too */
             log_msg(LOG_DP, "*** %s: MOUNT FAILED *** batchmnt exit %lu, no drive reads %s",
                     t->title, code, t->label);
         }
         t->state[sizeof(t->state) - 1] = '\0';
+    }
+    /* A mount that reads back can still vanish: WinCDEmu on XP kept 8 drives
+     * and dropped the 9th-11th about 30 s after each had read back. Look
+     * again once things settle, and call a lost drive a failure. */
+    if (r->mounted) {
+        Sleep(45000);
+        dp_present(labels, &r->free_letters);
+        for (i = 0; i < r->n; i++) {
+            dp_title_t *t = &r->t[i];
+            if (strncmp(t->state, "mounted in", 10) != 0 || dp_title_present(labels, t))
+                continue;
+            _snprintf(t->state, sizeof(t->state), "MOUNT LOST: %s read back, then its drive went away", t->label);
+            t->state[sizeof(t->state) - 1] = '\0';
+            r->mounted--;
+            r->failed++;
+            log_msg(LOG_DP, "*** %s: MOUNT LOST *** %s read back and then disappeared", t->title, t->label);
+        }
     }
 }
 

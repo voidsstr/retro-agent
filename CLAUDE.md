@@ -2068,7 +2068,10 @@ Without that certificate the install stops at "Would you like to install this
 device software?". XP and 9x are never auto-installed. `DISCPREP` reports,
 `DISCPREP apply` acts; `DiscPrep`/`DiscPrepInstall`/`DiscPrepMount`=0 switch it
 off; `DiscPrepBoot` holds the last pass. Verified on `.186` (Win7 x64): 12 of 12
-images mounted by the startup pass, no AutoPlay window. A box whose
+images mounted by the startup pass, no AutoPlay window. **1.106.1: WinCDEmu on XP holds only
+EIGHT drives** (`.124`: the 9th-11th read back and were gone ~30 s later), so on XP the boot mounts stop
+at 5 counting what is already mounted, every mount is re-checked after 45 s (`MOUNT LOST` is a failure),
+and DAEMON Tools wins when both mounters are installed, in the same order as the launchers. A box whose
 shortcuts were suppressed for want of a mounter still needs `GAMESYNC RESET` +
 `START` once it has one (below).
 

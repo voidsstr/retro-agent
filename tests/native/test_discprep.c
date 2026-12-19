@@ -146,11 +146,21 @@ TEST(autoplay_for_cd_drives_is_switched_off_and_nothing_else_changes)
 
 TEST(mounting_leaves_letters_free)
 {
-    CHECK_EQ_I(dp_premount_count(0, 20), 0);
-    CHECK_EQ_I(dp_premount_count(5, 4), 0);         /* only the reserve is left */
-    CHECK_EQ_I(dp_premount_count(5, 6), 2);
-    CHECK_EQ_I(dp_premount_count(5, 20), 5);
-    CHECK_EQ_I(dp_premount_count(30, 22), DP_MAX_PREMOUNT);
+    CHECK_EQ_I(dp_premount_count(0, 20, 6, 0), 0);
+    CHECK_EQ_I(dp_premount_count(5, 4, 6, 0), 0);   /* only the reserve is left */
+    CHECK_EQ_I(dp_premount_count(5, 6, 6, 0), 2);
+    CHECK_EQ_I(dp_premount_count(5, 20, 6, 0), 5);
+    CHECK_EQ_I(dp_premount_count(30, 22, 6, 0), DP_MAX_PREMOUNT);   /* .145/.186: 12 held */
+}
+
+TEST(xp_stops_well_short_of_wincdemus_eight_drives)
+{
+    /* .124, 2026-12-19: 11 asked for, drives 9-11 vanished, a fresh 9th failed */
+    CHECK_EQ_I(dp_premount_count(11, 22, 5, 0), DP_XP_MAX_MOUNTED);
+    CHECK(DP_XP_MAX_MOUNTED <= 6, "leave launcher slots under the 8 measured");
+    CHECK_EQ_I(dp_premount_count(11, 22, 5, 3), DP_XP_MAX_MOUNTED - 3);  /* already-mounted count */
+    CHECK_EQ_I(dp_premount_count(11, 22, 5, 9), 0);                      /* never negative */
+    CHECK_EQ_I(dp_premount_count(11, 22, 6, 9), 11);                     /* Win7 unaffected */
 }
 
 TEST(install_only_where_it_cannot_hang_on_a_prompt)
@@ -179,5 +189,6 @@ MUNIT_MAIN("disc titles at startup (agent/shared/discprep.h, agent 1.106.0)",
     RUN(the_cue_names_its_data_file);
     RUN(autoplay_for_cd_drives_is_switched_off_and_nothing_else_changes);
     RUN(mounting_leaves_letters_free);
+    RUN(xp_stops_well_short_of_wincdemus_eight_drives);
     RUN(install_only_where_it_cannot_hang_on_a_prompt);
 )
