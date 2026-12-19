@@ -1,0 +1,135 @@
+{
+  "accelerators": [],
+  "agent_version": "1.101.0",
+  "capabilities": {
+    "bits": 0,
+    "disc_mount": false,
+    "disc_mount_evidence": "",
+    "glide": false,
+    "glide_evidence": ""
+  },
+  "cpu": {
+    "brand": "Virtual CPU @ 4.00GHz",
+    "count": 20,
+    "family": 15,
+    "feature_bits": 255,
+    "features": [
+      "fpu",
+      "mmx",
+      "cmov",
+      "sse",
+      "sse2",
+      "sse3",
+      "ssse3",
+      "sse4.1"
+    ],
+    "mhz": 2806,
+    "mhz_source": "registry",
+    "model": 4,
+    "stepping": 10,
+    "vendor": "Virtual CPU "
+  },
+  "directx": {
+    "major": 11,
+    "version": "4.09.00.0904"
+  },
+  "disk": [
+    {
+      "free_mb": 97300,
+      "root": "C:\\",
+      "total_mb": 975400
+    }
+  ],
+  "display": {
+    "bpp": 32,
+    "edid_h": 0,
+    "edid_w": 0,
+    "height": 1090,
+    "panel_digital": 0,
+    "panel_h": 2180,
+    "panel_hz": 0,
+    "panel_name": "",
+    "panel_source": "registry",
+    "panel_w": 3270,
+    "width": 1635
+  },
+  "gpu": {
+    "driver_date": "9-30-2026",
+    "driver_version": "32.0.16.1742",
+    "feature_level": "sm3.0",
+    "feature_level_num": 5,
+    "hardware_id": "PCI\\VEN_10DE&DEV_2E03&SUBSYS_01091414&REV_A1",
+    "name": "NVIDIA RTX Spark N1X (6144-core Blackwell RTX GPU)",
+    "pci_dev": "0x2E03",
+    "pci_ven": "0x10DE",
+    "source": "EnumDisplayDevices(active)",
+    "vram_mb": 4095
+  },
+  "host_policy": {
+    "games_only": true,
+    "managed": false,
+    "modern": true
+  },
+  "hostname": "SPARK",
+  "ipx": {
+    "frame": "auto",
+    "installed": false,
+    "mechanism": "none",
+    "net": "",
+    "node": "",
+    "state": "not_supported",
+    "winsock": false
+  },
+  "network": {
+    "interfaces": [
+      {
+        "description": "Tailscale Tunnel",
+        "ipv4": [
+          "100.71.114.4"
+        ],
+        "mac": ""
+      },
+      {
+        "description": "MediaTek Wi-Fi 7 MT7925 Wireless LAN Card",
+        "ipv4": [
+          "192.168.1.217"
+        ],
+        "mac": "00-3C-B7-3B-39-2C"
+      }
+    ],
+    "source": "GetAdaptersInfo"
+  },
+  "os": {
+    "level": "win8",
+    "level_num": 6,
+    "product": "Windows 8",
+    "service_pack": "",
+    "version": "6.2.9200"
+  },
+  "profile_hash": "713e9fc2254b6c5e",
+  "profile_version": 1,
+  "ram_mb": 65516,
+  "reported_at": "2026-12-05 10:21:11",
+  "video_cards": [
+    {
+      "attached_to_desktop": true,
+      "driver_date": "9-30-2026",
+      "driver_version": "32.0.16.1742",
+      "hardware_id": "pci\\ven_10de&dev_2e03&subsys_01091414",
+      "instance": "0000",
+      "name": "NVIDIA RTX Spark N1X (6144-core Blackwell RTX GPU)",
+      "pci_dev": "0x2E03",
+      "pci_ven": "0x10DE"
+    },
+    {
+      "attached_to_desktop": false,
+      "driver_date": "9-30-2026",
+      "driver_version": "32.0.16.1742",
+      "hardware_id": "acpi\\ven_nvda&dev_200a&rev_0034",
+      "instance": "0001",
+      "name": "NVIDIA NPU",
+      "pci_dev": "0x200A",
+      "pci_ven": "0x0000"
+    }
+  ]
+}

@@ -1,0 +1,110 @@
+{
+  "accelerators": [],
+  "agent_version": "1.98.0",
+  "capabilities": {
+    "bits": 0,
+    "disc_mount": false,
+    "disc_mount_evidence": "",
+    "glide": false,
+    "glide_evidence": ""
+  },
+  "cpu": {
+    "brand": "Pentium(R) Dual-Core  CPU      E5300  @ 2.60GHz",
+    "count": 2,
+    "family": 6,
+    "feature_bits": 127,
+    "features": [
+      "fpu",
+      "mmx",
+      "cmov",
+      "sse",
+      "sse2",
+      "sse3",
+      "ssse3"
+    ],
+    "mhz": 2621,
+    "mhz_source": "registry",
+    "model": 23,
+    "stepping": 10,
+    "vendor": "GenuineIntel"
+  },
+  "directx": {
+    "major": 9,
+    "version": "4.09.00.0904"
+  },
+  "disk": [
+    {
+      "free_mb": 395,
+      "root": "C:\\",
+      "total_mb": 38138
+    },
+    {
+      "free_mb": 181272,
+      "root": "D:\\",
+      "total_mb": 238472
+    }
+  ],
+  "display": {
+    "bpp": 32,
+    "edid_h": 0,
+    "edid_w": 0,
+    "height": 480,
+    "panel_digital": 0,
+    "panel_h": 0,
+    "panel_hz": 0,
+    "panel_name": "",
+    "panel_source": "unknown",
+    "panel_w": 0,
+    "width": 640
+  },
+  "gpu": {
+    "driver_date": "",
+    "driver_version": "",
+    "feature_level": "unknown",
+    "feature_level_num": -1,
+    "hardware_id": "",
+    "name": "",
+    "pci_dev": "0x0000",
+    "pci_ven": "0x0000",
+    "source": "EnumDisplayDevices(active)",
+    "vram_mb": 0
+  },
+  "host_policy": {
+    "managed": true,
+    "modern": false
+  },
+  "hostname": "NSC-C8239401915",
+  "ipx": {
+    "frame": "auto",
+    "installed": true,
+    "mechanism": "netcfg",
+    "net": "00000000",
+    "node": "e0cb4e26eca0",
+    "state": "active",
+    "winsock": true
+  },
+  "network": {
+    "interfaces": [
+      {
+        "description": "Realtek PCIe GBE Family Controller - Packet Scheduler Miniport",
+        "ipv4": [
+          "192.168.1.186"
+        ],
+        "mac": "E0-CB-4E-26-EC-A0"
+      }
+    ],
+    "source": "GetAdaptersInfo"
+  },
+  "os": {
+    "level": "winxp",
+    "level_num": 3,
+    "product": "Windows XP",
+    "service_pack": "Service Pack 3",
+    "version": "5.1.2600"
+  },
+  "profile_hash": "f5a75f761653d7b3",
+  "profile_version": 1,
+  "ram_mb": 3071,
+  "reported_at": "2026-10-15 07:24:43",
+  "video_cards": []
+}

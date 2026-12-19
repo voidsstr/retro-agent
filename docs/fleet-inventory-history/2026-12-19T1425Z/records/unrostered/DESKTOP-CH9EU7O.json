@@ -1,0 +1,128 @@
+{
+  "accelerators": [],
+  "agent_version": "1.100.1",
+  "capabilities": {
+    "bits": 0,
+    "disc_mount": false,
+    "disc_mount_evidence": "",
+    "glide": false,
+    "glide_evidence": ""
+  },
+  "cpu": {
+    "brand": "Intel(R) Core(TM) i5-8400 CPU @ 2.80GHz",
+    "count": 6,
+    "family": 6,
+    "feature_bits": 255,
+    "features": [
+      "fpu",
+      "mmx",
+      "cmov",
+      "sse",
+      "sse2",
+      "sse3",
+      "ssse3",
+      "sse4.1"
+    ],
+    "mhz": 2808,
+    "mhz_source": "registry",
+    "model": 158,
+    "stepping": 10,
+    "vendor": "GenuineIntel"
+  },
+  "directx": {
+    "major": 11,
+    "version": "4.09.00.0904"
+  },
+  "disk": [
+    {
+      "free_mb": 133007,
+      "root": "C:\\",
+      "total_mb": 475866
+    }
+  ],
+  "display": {
+    "bpp": 32,
+    "edid_h": 1440,
+    "edid_w": 2560,
+    "height": 1440,
+    "panel_digital": 1,
+    "panel_h": 1440,
+    "panel_hz": 144,
+    "panel_name": "LG ULTRAGEAR",
+    "panel_source": "registry",
+    "panel_w": 2560,
+    "width": 2560
+  },
+  "gpu": {
+    "driver_date": "1-20-2026",
+    "driver_version": "32.0.15.8228",
+    "feature_level": "sm3.0",
+    "feature_level_num": 5,
+    "hardware_id": "PCI\\VEN_10DE&DEV_1B82&SUBSYS_56713842&REV_A1",
+    "name": "NVIDIA GeForce GTX 1070 Ti",
+    "pci_dev": "0x1B82",
+    "pci_ven": "0x10DE",
+    "source": "EnumDisplayDevices(active)",
+    "vram_mb": 4095
+  },
+  "host_policy": {
+    "games_only": true,
+    "managed": false,
+    "modern": true
+  },
+  "hostname": "DESKTOP-CH9EU7O",
+  "ipx": {
+    "frame": "auto",
+    "installed": false,
+    "mechanism": "none",
+    "net": "",
+    "node": "",
+    "state": "not_supported",
+    "winsock": false
+  },
+  "network": {
+    "interfaces": [
+      {
+        "description": "Intel(R) Ethernet Connection (7) I219-V",
+        "ipv4": [
+          "192.168.1.139"
+        ],
+        "mac": "70-85-C2-80-14-42"
+      }
+    ],
+    "source": "GetAdaptersInfo"
+  },
+  "os": {
+    "level": "win8",
+    "level_num": 6,
+    "product": "Windows 8",
+    "service_pack": "",
+    "version": "6.2.9200"
+  },
+  "profile_hash": "a5d9dc4bc339847e",
+  "profile_version": 1,
+  "ram_mb": 16297,
+  "reported_at": "2026-11-15 15:39:43",
+  "video_cards": [
+    {
+      "attached_to_desktop": false,
+      "driver_date": "12-11-2025",
+      "driver_version": "31.0.21924.61",
+      "hardware_id": "PCI\\VEN_1002&DEV_67EF&SUBSYS_956D1682&REV_CF",
+      "instance": "0000",
+      "name": "AMD Radeon(TM) RX 560 Series",
+      "pci_dev": "0x67EF",
+      "pci_ven": "0x1002"
+    },
+    {
+      "attached_to_desktop": true,
+      "driver_date": "1-20-2026",
+      "driver_version": "32.0.15.8228",
+      "hardware_id": "pci\\ven_10de&dev_1b82",
+      "instance": "0001",
+      "name": "NVIDIA GeForce GTX 1070 Ti",
+      "pci_dev": "0x1B82",
+      "pci_ven": "0x10DE"
+    }
+  ]
+}

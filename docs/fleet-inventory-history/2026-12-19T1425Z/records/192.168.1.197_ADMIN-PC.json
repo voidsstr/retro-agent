@@ -1,0 +1,121 @@
+{
+  "accelerators": [],
+  "agent_version": "1.98.0",
+  "capabilities": {
+    "bits": 0,
+    "disc_mount": false,
+    "disc_mount_evidence": "",
+    "glide": false,
+    "glide_evidence": ""
+  },
+  "cpu": {
+    "brand": "Pentium(R) Dual-Core  CPU      E5300  @ 2.60GHz",
+    "count": 2,
+    "family": 6,
+    "feature_bits": 127,
+    "features": [
+      "fpu",
+      "mmx",
+      "cmov",
+      "sse",
+      "sse2",
+      "sse3",
+      "ssse3"
+    ],
+    "mhz": 2621,
+    "mhz_source": "registry",
+    "model": 23,
+    "stepping": 10,
+    "vendor": "GenuineIntel"
+  },
+  "directx": {
+    "major": 11,
+    "version": "4.09.00.0904"
+  },
+  "disk": [
+    {
+      "free_mb": 168104,
+      "root": "C:\\",
+      "total_mb": 238472
+    },
+    {
+      "free_mb": 357,
+      "root": "D:\\",
+      "total_mb": 38138
+    }
+  ],
+  "display": {
+    "bpp": 32,
+    "edid_h": 1080,
+    "edid_w": 1920,
+    "height": 1080,
+    "panel_digital": 1,
+    "panel_h": 1080,
+    "panel_hz": 60,
+    "panel_name": "DELL P2312H",
+    "panel_source": "registry",
+    "panel_w": 1920,
+    "width": 1920
+  },
+  "gpu": {
+    "driver_date": "",
+    "driver_version": "",
+    "feature_level": "sm3.0",
+    "feature_level_num": 5,
+    "hardware_id": "PCI\\VEN_10DE&DEV_1F82&SUBSYS_8D921462&REV_A1",
+    "name": "Standard VGA Graphics Adapter",
+    "pci_dev": "0x1F82",
+    "pci_ven": "0x10DE",
+    "source": "EnumDisplayDevices(active)",
+    "vram_mb": 16
+  },
+  "host_policy": {
+    "managed": true,
+    "modern": false
+  },
+  "hostname": "ADMIN-PC",
+  "ipx": {
+    "frame": "auto",
+    "installed": false,
+    "mechanism": "none",
+    "net": "",
+    "node": "",
+    "state": "not_supported",
+    "winsock": false
+  },
+  "network": {
+    "interfaces": [
+      {
+        "description": "Realtek RTL8168C(P)/8111C(P) Family PCI-E Gigabit Ethernet NIC (NDIS 6.20)",
+        "ipv4": [
+          "192.168.1.186"
+        ],
+        "mac": "E0-CB-4E-26-EC-A0"
+      }
+    ],
+    "source": "GetAdaptersInfo"
+  },
+  "os": {
+    "level": "win7",
+    "level_num": 5,
+    "product": "Windows 7",
+    "service_pack": "",
+    "version": "6.1.7600"
+  },
+  "profile_hash": "8fe1838e2c779bda",
+  "profile_version": 1,
+  "ram_mb": 3071,
+  "reported_at": "2026-11-12 10:58:46",
+  "video_cards": [
+    {
+      "attached_to_desktop": false,
+      "driver_date": "6-21-2006",
+      "driver_version": "6.1.7600.16385",
+      "hardware_id": "pci\\cc_0300",
+      "instance": "0000",
+      "name": "Standard VGA Graphics Adapter",
+      "pci_dev": "0x0000",
+      "pci_ven": "0x0000"
+    }
+  ]
+}

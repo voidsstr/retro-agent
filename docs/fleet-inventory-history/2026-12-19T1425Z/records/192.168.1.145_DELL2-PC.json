@@ -1,0 +1,148 @@
+{
+  "accelerators": [],
+  "agent_version": "1.105.1",
+  "capabilities": {
+    "bits": 1,
+    "disc_mount": true,
+    "disc_mount_evidence": "BazisVirtualCDBus",
+    "glide": false,
+    "glide_evidence": ""
+  },
+  "cpu": {
+    "brand": "Intel(R) Core(TM) i5-2400 CPU @ 3.10GHz",
+    "count": 4,
+    "family": 6,
+    "feature_bits": 255,
+    "features": [
+      "fpu",
+      "mmx",
+      "cmov",
+      "sse",
+      "sse2",
+      "sse3",
+      "ssse3",
+      "sse4.1"
+    ],
+    "mhz": 3093,
+    "mhz_source": "registry",
+    "model": 42,
+    "stepping": 7,
+    "vendor": "GenuineIntel"
+  },
+  "directx": {
+    "major": 11,
+    "version": "4.09.00.0904"
+  },
+  "disk": [
+    {
+      "free_mb": 78499,
+      "root": "C:\\",
+      "total_mb": 228926
+    }
+  ],
+  "display": {
+    "bpp": 32,
+    "edid_h": 1080,
+    "edid_w": 1920,
+    "height": 1080,
+    "panel_digital": 1,
+    "panel_h": 1080,
+    "panel_hz": 60,
+    "panel_name": "HP 2511",
+    "panel_source": "registry",
+    "panel_w": 1920,
+    "width": 1920
+  },
+  "gpu": {
+    "driver_date": "9-13-2021",
+    "driver_version": "30.0.14.7212",
+    "feature_level": "sm3.0",
+    "feature_level_num": 5,
+    "hardware_id": "PCI\\VEN_10DE&DEV_1F82&SUBSYS_8D921462&REV_A1",
+    "name": "NVIDIA GeForce GTX 1650",
+    "pci_dev": "0x1F82",
+    "pci_ven": "0x10DE",
+    "source": "EnumDisplayDevices(active)",
+    "vram_mb": 4095
+  },
+  "host_policy": {
+    "games_only": false,
+    "managed": true,
+    "modern": false
+  },
+  "hostname": "DELL2-PC",
+  "ipx": {
+    "frame": "auto",
+    "installed": false,
+    "mechanism": "none",
+    "net": "",
+    "node": "",
+    "state": "not_supported",
+    "winsock": false
+  },
+  "network": {
+    "interfaces": [
+      {
+        "description": "Realtek PCIe GBE Family Controller",
+        "ipv4": [
+          "192.168.1.145"
+        ],
+        "mac": "D4-BE-D9-B9-BF-93"
+      }
+    ],
+    "source": "GetAdaptersInfo"
+  },
+  "os": {
+    "level": "win7",
+    "level_num": 5,
+    "product": "Windows 7",
+    "service_pack": "Service Pack 1",
+    "version": "6.1.7601"
+  },
+  "profile_hash": "1f69ae4e7657dd5b",
+  "profile_version": 1,
+  "ram_mb": 8164,
+  "reported_at": "2026-12-19 09:23:29",
+  "video_cards": [
+    {
+      "attached_to_desktop": false,
+      "driver_date": "11-14-2016",
+      "driver_version": "21.21.13.4201",
+      "hardware_id": "pci\\ven_10de&dev_10c3",
+      "instance": "0000",
+      "name": "NVIDIA GeForce 8400GS",
+      "pci_dev": "0x10C3",
+      "pci_ven": "0x10DE"
+    },
+    {
+      "attached_to_desktop": false,
+      "driver_date": "8-2-2022",
+      "driver_version": "27.20.20913.2000",
+      "hardware_id": "pci\\ven_1002&dev_67ef&subsys_956d1682&rev_cf",
+      "instance": "0001",
+      "name": "AMD Radeon(TM) RX 560 Series",
+      "pci_dev": "0x67EF",
+      "pci_ven": "0x1002"
+    },
+    {
+      "attached_to_desktop": false,
+      "driver_date": "6-21-2006",
+      "driver_version": "6.1.7600.16385",
+      "hardware_id": "pci\\cc_0300",
+      "instance": "0002",
+      "name": "Standard VGA Graphics Adapter",
+      "pci_dev": "0x0000",
+      "pci_ven": "0x0000"
+    },
+    {
+      "attached_to_desktop": true,
+      "driver_date": "9-13-2021",
+      "driver_version": "30.0.14.7212",
+      "hardware_id": "pci\\ven_10de&dev_1f82",
+      "instance": "0003",
+      "name": "NVIDIA GeForce GTX 1650",
+      "pci_dev": "0x1F82",
+      "pci_ven": "0x10DE"
+    }
+  ]
+}
