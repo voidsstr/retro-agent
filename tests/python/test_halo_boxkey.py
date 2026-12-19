@@ -133,7 +133,11 @@ def test_the_shipped_map_gives_every_box_its_own_key():
     assert len(names) == len(set(names))
     # the library key is what every UNASSIGNED box plays on; -2 is REJECTED
     assert "fleet-gamekey-halo-pc" not in names
-    assert "fleet-gamekey-halo-pc-2" not in names
+    # -2 was tagged REJECTED on 2026-08-31; on 2026-12-19 the owner supplied it
+    # as PENTIUM-D-PC's own key (5713c175). No other box may be given it.
+    assert [h for h, n in mp.items() if n == "fleet-gamekey-halo-pc-2"] in ([], ["PENTIUM-D-PC"])
+    # DELL2-PC played on the library key the LAN host .252 used (2026-12-19)
+    assert mp.get("DELL2-PC") == "fleet-gamekey-halo-pc-4"
     # .124 (NSC-C543575F526, Pentium III, no SSE2 - Halo is gated off it) gave
     # its key to .186 for the 2026-11-13 three-box Halo CE co-op game.
     assert "NSC-C543575F526" not in mp
