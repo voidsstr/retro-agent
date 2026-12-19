@@ -86,15 +86,26 @@ async def shutdown_or_reset(out, limit=60):
             stuck_since = stuck_since or time.time()
             if time.time() - stuck_since > limit:
                 print('shutdown hung on the logo for %ds - power cycling' % limit, flush=True)
-                subprocess.run(['systemctl', '--user', 'stop', 'w98box'], check=False)
-                time.sleep(3)
-                subprocess.run(['systemd-run', '--user', '--unit=w98box', '-p', 'CPUQuota=200%',
-                                '-p', 'MemoryMax=2G', os.path.join(HERE, 'run-98.sh')],
-                               check=False, capture_output=True)
+                power_cycle()
                 return
         elif stuck_since or time.time() - t0 > 15:
             return                              # moved on (or never showed it): rebooting
         await asyncio.sleep(5)
+
+
+def power_cycle():
+    """Stop and restart THIS VM - the one W98_UNIT/W98_VMDIR/W98_DISPLAY name,
+    as sweep.reset_vm() does. Until 2026-12-19 this was a hard-coded
+    'w98box' with the default VM folder: a trial run against the second VM
+    (w98dx7) power-cycled by starting a fresh 86Box on the FIRST VM's disk,
+    which another session was using."""
+    subprocess.run(['systemctl', '--user', 'stop', sweep.UNIT], check=False)
+    time.sleep(3)
+    env = ['--setenv=%s=%s' % (k, os.environ[k]) for k in ('W98_VMDIR', 'W98_DISPLAY')
+           if os.environ.get(k)]
+    subprocess.run(['systemd-run', '--user', '--unit=' + sweep.UNIT, '-p', 'CPUQuota=200%',
+                    '-p', 'MemoryMax=2G'] + env + [os.path.join(HERE, 'run-98.sh')],
+                   check=False, capture_output=True)
 
 
 def keys_plan(spec):
@@ -128,11 +139,7 @@ async def launch_pif(c, pif, out, limit=240, stuck=60):
             stuck_since = stuck_since or time.time()
             if time.time() - stuck_since > stuck:
                 print('shutdown hung on the logo for %ds - power cycling' % stuck, flush=True)
-                subprocess.run(['systemctl', '--user', 'stop', 'w98box'], check=False)
-                time.sleep(3)
-                subprocess.run(['systemd-run', '--user', '--unit=w98box', '-p', 'CPUQuota=200%',
-                                '-p', 'MemoryMax=2G', os.path.join(HERE, 'run-98.sh')],
-                               check=False, capture_output=True)
+                power_cycle()
                 return
         elif stuck_since:
             return                              # past the logo: the PC is restarting
