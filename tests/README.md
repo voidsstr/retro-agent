@@ -1075,3 +1075,14 @@ anything committed is stale). Rules and tokens: `docs/readme/src/STYLE.md`.
 | Promise | Test |
 |-----|------|
 | **what is committed is what the source builds** (`build.py --check`), every SVG is a plain picture (role="img" + title/desc; no script, foreignObject, image, external href or url(http...)), the header badge is an original drawing in outlines with its provenance (never a vendor's logo artwork), the README carries the 3dfx trademark notice once it shows a figure, every chart has a `readme:gen` table twin, and the kit refuses a label that does not fit, overlapping boxes, a mark outside its axis, a series addressed by position instead of by driver stack, or brand red as a data colour (2026-12-16) | `python/test_readme_figures.py` |
+
+### Win98 build-VM test tools and DOS helper batches (2026-12-19)
+
+Fixes from testing the Win9x DOS titles in the second Win98 build VM
+(`w98dx7`, port 19931), and the COMMAND.COM traps behind Power F1's
+"Can't find Mouse-GFX" (`scripts/dosgames/README.md`, "Hard-won gotchas").
+
+| Promise | Test |
+|-----|------|
+| **a VM tool never starts a second 86Box on a disk or display already in use**: `dostrial.py` power-cycles through `sweep.UNIT`/`sweep.start_vm()` (it hard-coded `w98box` and booted a second VM on another session's disk); `start_vm()` refuses while any 86Box holds the same `--vmpath` or a live X lock holds the display (a stale lock is not a refusal); a sweep skips a real-DOS title (RDGAME.BAT present) rather than reading its restart as a dead VM, and `--resume` skips shortcuts already recorded | `python/test_w98vm_tools_unit.py` |
+| **no tracked DOS batch has a FIND string ending in `\"`** (FIND reads it as a quote and waits on the keyboard) **or a redirect on an IF line** (COMMAND.COM empties the file even when the IF is false); the lint catches both lines that broke PF1CFG.BAT and passes the fixed ones | `python/test_dos_batch_traps.py` |
