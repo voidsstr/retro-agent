@@ -101,11 +101,7 @@ def power_cycle():
     which another session was using."""
     subprocess.run(['systemctl', '--user', 'stop', sweep.UNIT], check=False)
     time.sleep(3)
-    env = ['--setenv=%s=%s' % (k, os.environ[k]) for k in ('W98_VMDIR', 'W98_DISPLAY')
-           if os.environ.get(k)]
-    subprocess.run(['systemd-run', '--user', '--unit=' + sweep.UNIT, '-p', 'CPUQuota=200%',
-                    '-p', 'MemoryMax=2G'] + env + [os.path.join(HERE, 'run-98.sh')],
-                   check=False, capture_output=True)
+    sweep.start_vm()          # refuses if any 86Box holds this disk or the display is taken
 
 
 def keys_plan(spec):

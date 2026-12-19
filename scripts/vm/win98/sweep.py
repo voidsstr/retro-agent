@@ -163,15 +163,57 @@ async def close_all(c, rounds=10):
     return [w['title'] for w in game_windows(ws) if w['class'] in ('tty', '#32770')]
 
 
-async def reset_vm():
-    subprocess.run(['systemctl', '--user', 'stop', UNIT], check=False)
-    time.sleep(3)
+VMDIR = os.environ.get('W98_VMDIR') or os.path.join(os.path.expanduser('~'), 'retro-vm', '86box', 'vm98')
+
+
+def vm_slot_busy(vmdir=None, display=None):
+    """Why starting 86Box on this VM would collide, or '' if it would not.
+
+    The UNIT name cannot say whether the DISK is free: on 2026-12-19 another
+    session ran vm98 under its own unit (w98sup), dostrial saw 'w98box' not
+    loaded, started a second 86Box on the same w98.img and display :22, and
+    for ~70 s two guests could write one FAT disk. So look at what is really
+    running: any 86Box with this --vmpath, and the X display's lock file."""
+    vmdir = os.path.realpath(vmdir or VMDIR)
+    display = display or DISPLAY
+    r = subprocess.run(['pgrep', '-af', '86Box'], capture_output=True, text=True)
+    for line in r.stdout.splitlines():
+        m = re.search(r'--vmpath\s+(\S+)', line)
+        if m and os.path.realpath(m.group(1)) == vmdir:
+            return '86Box is already running on %s: %s' % (vmdir, line.strip())
+    n = display.lstrip(':').split('.')[0]
+    lock = '/tmp/.X%s-lock' % n
+    try:
+        pid = int(open(lock).read().strip())
+    except (OSError, ValueError):
+        return ''                         # no lock (or unreadable junk Xvfb itself would replace)
+    if os.path.exists('/proc/%d' % pid):
+        return 'X display %s is taken (%s, pid %d alive)' % (display, lock, pid)
+    return ''                             # stale lock from a killed Xvfb: Xvfb removes it itself
+
+
+def start_vm():
+    """Start THIS VM (UNIT, W98_VMDIR, W98_DISPLAY) - refusing if its disk or
+    display is in use by anything, ours or another session's."""
+    for _ in range(10):                   # our own stopped instance may take a moment to go
+        busy = vm_slot_busy()
+        if not busy:
+            break
+        time.sleep(3)
+    else:
+        raise SystemExit('NOT STARTING the VM: ' + busy)
     env = []
     for k in ('W98_VMDIR', 'W98_DISPLAY'):
         if os.environ.get(k):
             env += ['--setenv=%s=%s' % (k, os.environ[k])]
     subprocess.run(['systemd-run', '--user', '--unit=' + UNIT, '-p', 'CPUQuota=200%', '-p', 'MemoryMax=2G']
                    + env + [os.path.join(HERE, 'run-98.sh')], check=False, capture_output=True)
+
+
+async def reset_vm():
+    subprocess.run(['systemctl', '--user', 'stop', UNIT], check=False)
+    time.sleep(3)
+    start_vm()
     for _ in range(40):
         await asyncio.sleep(15)
         try:

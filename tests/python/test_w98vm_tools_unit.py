@@ -43,5 +43,59 @@ class VmToolsUseTheirOwnUnit(unittest.TestCase):
         self.assertIn('W98_DISPLAY', body)
 
 
+class SlotGuard(unittest.TestCase):
+    """2026-12-19, second half: the unit name cannot say whether the DISK is
+    free - another session ran vm98 under its own unit (w98sup). start_vm()
+    must refuse when any 86Box holds the --vmpath or the display is live."""
+
+    def setUp(self):
+        import sys
+        sys.path.insert(0, TOOLS)
+        import sweep
+        self.sweep = sweep
+
+    def _run(self, pgrep_out, lock_pid=None, alive=True):
+        import unittest.mock as m
+        import subprocess
+        res = subprocess.CompletedProcess([], 0, stdout=pgrep_out, stderr='')
+        real_exists = os.path.exists
+
+        def exists(p):
+            if p.startswith('/proc/'):
+                return alive
+            return real_exists(p)
+        opener = m.mock_open(read_data='%s\n' % lock_pid) if lock_pid else None
+        with m.patch.object(self.sweep.subprocess, 'run', return_value=res), \
+                m.patch.object(self.sweep.os.path, 'exists', side_effect=exists):
+            if opener:
+                with m.patch('builtins.open', opener):
+                    return self.sweep.vm_slot_busy('/vms/vm98', ':22')
+            with m.patch('builtins.open', side_effect=OSError):
+                return self.sweep.vm_slot_busy('/vms/vm98', ':22')
+
+    def test_refuses_when_another_86box_holds_the_disk(self):
+        out = '123 /x/86Box --vmpath /vms/vm98 --rompath /r --noconfirm\n'
+        self.assertIn('already running', self._run(out))
+
+    def test_other_vm_does_not_block(self):
+        out = '123 /x/86Box --vmpath /vms/vm98-dx7 --rompath /r\n'
+        self.assertEqual('', self._run(out))
+
+    def test_refuses_on_live_display_lock(self):
+        self.assertIn('taken', self._run('', lock_pid=4242, alive=True))
+
+    def test_stale_display_lock_is_not_a_refusal(self):
+        self.assertEqual('', self._run('', lock_pid=4242, alive=False))
+
+    def test_start_vm_raises_instead_of_starting(self):
+        import unittest.mock as m
+        with m.patch.object(self.sweep, 'vm_slot_busy', return_value='86Box is already running on x'), \
+                m.patch.object(self.sweep.time, 'sleep'), \
+                m.patch.object(self.sweep.subprocess, 'run') as run:
+            with self.assertRaises(SystemExit):
+                self.sweep.start_vm()
+            self.assertFalse(any('systemd-run' in str(c) for c in run.call_args_list))
+
+
 if __name__ == '__main__':
     unittest.main()
