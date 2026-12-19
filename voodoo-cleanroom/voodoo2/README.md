@@ -73,13 +73,19 @@ Added on `voodoo2-g3` (2026-12-19):
 | **Glide 3: alpha-only packed colour also sets `SST_SETUP_RGB`** (`_grRebuildDataList`) | Quake II through `3dfxvgl` stopped 86Box at its first triangle — see "The command FIFO desync" below |
 | the FIFO wait (`_FifoMakeRoom`) and the swap wait count only polls where the chip's FIFO read pointer did not move; a moving reader clears a declared wedge | a FIFO that drains slowly, behind a big texture upload, is busy, not hung. Counting every poll would give up on it and write over packets the chip had not read |
 | `FX_V2_SHOT` frame capture | see Debugging |
+| **Glide 3: COMMAND_TRANSPORT** (`grCommandTransportInfoExt2` / `MakeRoomExt2`, the struct's first eleven fields in 3dfx's published order) | 3dfx's own OpenGL ICD (`3dfxvgl`) draws its own strips into the FIFO only through it; without it, one `grDrawTriangle` a triangle, 7% slower. See "Matching 3dfx's Glide 3 under `3dfxvgl`" below |
 
-Tests: `tests/python/test_voodoo2_glide_fixes.py`:
+Tests: `tests/python/test_voodoo2_glide_fixes.py` and, for the transport,
+`tests/python/test_voodoo2_cmd_transport.py`:
 - source invariants on the fork clone;
 - the built idle loop's disassembly;
 - `pow` against libm, the threshold;
 - the packed-colour rule, as both 86Box and the chip size the faulting packet;
-- a model of the progress-counted waits.
+- a model of the progress-counted waits;
+- COMMAND_TRANSPORT: the struct's field order and pinned offsets, the guarded
+  entry points, `FX_V2_CMD_TRANSPORT=0`, the state flush before InfoExt2
+  returns, the `__stdcall` MakeRoomExt2, and the extension string in the built
+  DLL.
 
 They skip loudly when the clone or the build is absent.
 
@@ -206,6 +212,72 @@ then stopped 86Box: `Bad CMDFIFO packet 437fffff`.
 - After the fix, Quake II ran its timedemo through to the end. The splash, the
   game and the console were captured (`results/20261219-130817_vm-g3-packedfix/`).
 
+### Matching 3dfx's Glide 3 under `3dfxvgl`: COMMAND_TRANSPORT (2026-12-19)
+
+With the desync fixed, Quake II through `3dfxvgl` on our Glide 3 ran 7% behind
+3dfx's (VM, three boots each: 33.1 / 33.1 / 33.3 against 36.2 / 36.0 / 34.8 fps).
+The FIFO snapshots showed why. Under 3dfx's Glide the stream was mostly the
+ICD's own 4-vertex strips (`RGB+A+Wb+ST1 PC cmd1`). Under ours it was
+3-vertex independent triangles (`cmd0`), Glide's own `grDrawTriangle` packets.
+
+`3dfxvgl` writes packets itself only when Glide offers **COMMAND_TRANSPORT**.
+That means `grGetProcAddress("grCommandTransportInfoExt2")`, with a hardware
+string of `Voodoo2` and `__GL_FORCE_HW` unset or non-zero. 3dfx's glide3x
+3.03.00 has it. The GPL source has neither entry point, so the ICD fell back to
+one `grDrawTriangle` per triangle. Read from the ICD itself:
+- it keeps the struct pointer InfoExt2 returns;
+- it writes whole packets at `fifoPtr` (+0x0c) and takes `fifoRoom` (+0x14) down;
+- when the room is short it calls `MakeRoomExt2(bytes, file, line)` as
+  `__stdcall`;
+- it drops a draw while `**ptrLostContext` (+0x28) is non-zero;
+- it calls InfoExt2 again after each batch of state changes, without using the
+  result. That is where Glide's lazily-held state must reach the FIFO, ahead of
+  the ICD's packets.
+
+`voodoo2-g3` now does this:
+- It reorders `struct cmdTransportInfo` so its first eleven fields are the ABI
+  3dfx published: the H5 Glide 3 header's "not exposed via the
+  COMMAND_TRANSPORT extension" line marks where they end. The offsets are
+  pinned at compile time in `diget.c`.
+- InfoExt2 flushes Glide's pending state before returning the struct.
+  MakeRoomExt2 is Glide's own `_FifoMakeRoom`, so the ICD and Glide share one
+  write pointer.
+- `GR_EXTENSION` lists ` COMMAND_TRANSPORT ` (the ICD looks for it with a space
+  on each side).
+- `FX_V2_CMD_TRANSPORT=0` withdraws all of it.
+
+Fork commit `26547be` (built `glide3x_v2.dll` `75c97f23`). Same VM, one boot
+per run, Quake II demo1 640x480x16 through `3dfxvgl`:
+
+| Glide 3 | fps | mean |
+|---|---|---|
+| ours with COMMAND_TRANSPORT (`26547be`) | 35.1, and 35.8 / 35.7 / 34.9 on the same code before the two call counters were added (`700908d6`) | 35.4 |
+| 3dfx stock glide3x | 36.0 / 35.7, and 36.2 / 36.0 / 34.8 in the earlier set | 35.7 |
+| ours before (`712630779`) | 33.1 / 33.1 / 33.3 | 33.2 |
+| ours, `FX_V2_CMD_TRANSPORT=0` (`26547be`) | 32.9 | – |
+
+No run raised a CMDFIFO error. Ours is 1% behind stock, which is inside the
+spread of stock's own runs (34.8-36.2). With the switch off, the build is back
+at the old speed, so the gain is the transport and nothing else in the build.
+
+What the FIFO holds, counted by `tools/fifoscan.py` over 64 snapshots of each
+run (packets by setup mask; `cmd1` is a strip, `cmd0` independent triangles):
+
+| packet | 3dfx glide3x | ours before | ours with COMMAND_TRANSPORT |
+|---|---|---|---|
+| `RGB+A+Wb+ST1 PC` strips | 50,232 | – | 40,602 |
+| `RGB+A+Z+Wb+ST1 PC` triangles | 12,171 | 17,058 | 16,568 |
+| `RGB+A+Z+Wb+ST0+ST1 PC` triangles | 6,204 | – | 7,986 |
+| `RGB+A+Z+Wb+ST0 PC` strips | 3,816 | – | 3,688 |
+| `Wb+ST1` triangles | – | 64,102 | – |
+| `Z+Wb+ST0+ST1` triangles | – | 10,300 | – |
+| `RGB` triangles, only in the first two snapshots after Glide opens (the splash) | – | 3,666 | 3,838 |
+
+With the transport the stream has the same kinds of packet as under 3dfx's
+Glide. The totals differ because each snapshot catches a different stretch of
+the FIFO. Results: `results/20261219-130127_vm-g3-stock-snap`,
+`results/20261219-135202_vm-g3-ours-snap`, `results/20261219-150102_vm-g3-ct-snap`.
+
 ## Results on `.243` (`results/q2.csv`)
 
 Quake II 3.20, 3dfx MiniGL, timedemo, 640x480x16:
@@ -245,9 +317,10 @@ emulator's fps, useful only against the other arm in the same table.
 | MiniGL | stock 3dfx glide2x | 33.4 |
 | MiniGL | ours (`efd5787`, with frame captures: not a timing) | 34.5 |
 | MiniGL | ours (`efd5787`) | 33.7 |
-| 3dfxvgl | stock 3dfx glide3x | 36.4 |
-| 3dfxvgl | ours before the fix | stopped at the first triangle |
-| 3dfxvgl | ours with the fix (with frame captures: not a timing) | 32.1 |
+| 3dfxvgl | stock 3dfx glide3x | 36.4; later 36.2 / 36.0 / 34.8 and 36.0 / 35.7 |
+| 3dfxvgl | ours before the packed-colour fix | stopped at the first triangle |
+| 3dfxvgl | ours with the fix (`be6b321`) | 33.1 / 33.1 / 33.3 (32.1 with frame captures, not a timing) |
+| 3dfxvgl | ours with COMMAND_TRANSPORT (`26547be`) | 35.8 / 35.7 / 34.9 / 35.1 |
 
 ## Image quality — what is and is not proven
 

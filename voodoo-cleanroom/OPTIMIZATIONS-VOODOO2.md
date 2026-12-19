@@ -92,6 +92,7 @@ the whole prize, worth ~+62%.
 | 0.1.52 | `-march`/`-mtune` split (`TUNE ?= $(CPU)`) | capability; **measured neutral** |
 | 0.1.52 | `grTexCombine` added to the Glide state shadow | no regression, no gain (only 2 setup calls/frame) |
 | 0.1.53+ | **`FX_PROFILE=1`** whole-frame instrumentation | how everything below was settled |
+| Glide `voodoo2-g3` (2026-12-19) | **Our Glide 3 offers COMMAND_TRANSPORT** to 3dfx's own ICD (`3dfxvgl`), which then writes its own strips into the FIFO | Quake II through `3dfxvgl` in the Win98 build VM: 33.2 → 35.5 fps, +6.9%, level with 3dfx's Glide 3 (35.9). Not yet on `.243`. [voodoo2 README](voodoo2/README.md) |
 
 **Why point_parameters was a win:** we advertised an extension we do not
 accelerate. Mesa expands distance-attenuated points into geometry, so Quake II

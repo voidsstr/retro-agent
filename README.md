@@ -153,8 +153,13 @@ layer of ours beside it.*
 | Miniport | `vcrmp.sys` | mode set inside the monitor's EDID ranges, SLI and AA, the board clock, the flight recorder, the boot-safety counter | written here | [vcr-kmd](voodoo-cleanroom/vcr-kmd/README.md) |
 | Control panel | `3dfxctl.exe` | settings written only where the running stack reads them, read back, no reboot | written here | [3dfx Control Panel](scripts/3dfx/3dfxctl/DEPLOY.md) |
 
-The same tree also builds an open Glide 2 for the fleet's Voodoo 2 box, a
-Pentium 166 under Windows 98 SE: [the Voodoo 2 lane](voodoo-cleanroom/voodoo2/README.md).
+The same tree also builds an open Glide 2 and Glide 3 for the fleet's Voodoo 2
+box, a Pentium 166 under Windows 98 SE, with our own splash:
+[the Voodoo 2 lane](voodoo-cleanroom/voodoo2/README.md). Since 2026-12-19 our
+Glide 3 offers COMMAND_TRANSPORT, the extension 3dfx's own Voodoo 2 OpenGL ICD
+draws through. In the Windows 98 build VM, Quake II through that ICD runs as
+fast on our Glide 3 as on 3dfx's (35.4 against 35.7 fps, inside the spread of
+stock's own runs). Without the extension it ran 7% slower.
 
 ### Where the code came from
 
@@ -1472,7 +1477,7 @@ in its own folder under [`scripts/game-servers/`](scripts/game-servers),
 | [`voodoo-cleanroom/vcr-kmd/tools/86box/README.md`](voodoo-cleanroom/vcr-kmd/tools/86box/README.md) | The 86Box Voodoo3 3000 test bed, where a wedge restarts an emulator, not a box |
 | [`voodoo-cleanroom/ddglide/README.md`](voodoo-cleanroom/ddglide/README.md) | ddglide: a `ddraw.dll` that puts System Shock 2's DirectX 6 renderer on our Glide, across all four chips |
 | [`voodoo-cleanroom/ddglide/evidence/README.md`](voodoo-cleanroom/ddglide/evidence/README.md) | The runs on `.124` that brought System Shock 2 up through ddglide |
-| [`voodoo-cleanroom/voodoo2/README.md`](voodoo-cleanroom/voodoo2/README.md) | The Voodoo 2 lane: our open Glide 2.x for a Pentium 166 under Windows 98 SE, with every init step traceable |
+| [`voodoo-cleanroom/voodoo2/README.md`](voodoo-cleanroom/voodoo2/README.md) | The Voodoo 2 lane: our open Glide 2 and Glide 3 for a Pentium 166 under Windows 98 SE, with our own splash, COMMAND_TRANSPORT for 3dfx's OpenGL ICD, and every init step traceable |
 | [`voodoo-cleanroom/TOOLCHAIN-BOOTSTRAP.md`](voodoo-cleanroom/TOOLCHAIN-BOOTSTRAP.md) | Installing the mingw toolchain under `$HOME`, without root |
 | [`voodoo-cleanroom/REVIEW-FINDINGS.md`](voodoo-cleanroom/REVIEW-FINDINGS.md) | A review of the ICD's code, each finding marked done or not |
 | [`voodoo-cleanroom/OPTIMIZATIONS-VOODOO2.md`](voodoo-cleanroom/OPTIMIZATIONS-VOODOO2.md) | The Voodoo 2 lane's optimization log |

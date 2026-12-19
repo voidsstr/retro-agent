@@ -1,0 +1,69 @@
+# our glide3x_v2.dll BEFORE COMMAND_TRANSPORT (voodoo2-g3, md5 712630779) under the same Quake II run through 3dfxvgl, 64 FIFO snapshots (tools/fifoscan.py)
+snap0: rp 0x0, walked 0/0 words (budget); 
+snap1: rp 0x0, walked 0/0 words (budget); 
+snap10: rp 0x1c4840, walked 3254/3254 words (budget); RGB cmd0 x184
+snap11: rp 0x1f87e0, walked 55848/55848 words (budget); RGB cmd0 x3482
+snap12: rp 0x1caed8, walked 9142/9142 words (budget); Wb+ST1 cmd0 x569, RGB+A PC cmd0 x3
+snap13: rp 0x1caed8, walked 9142/9142 words (budget); Wb+ST1 cmd0 x569, RGB+A PC cmd0 x3
+snap14: rp 0x1caed8, walked 9142/9142 words (budget); Wb+ST1 cmd0 x569, RGB+A PC cmd0 x3
+snap15: rp 0x1caed8, walked 9142/9142 words (budget); Wb+ST1 cmd0 x569, RGB+A PC cmd0 x3
+snap16: rp 0x1dc3f4, walked 26877/26877 words (budget); Wb+ST1 cmd0 x1669, RGB+A PC cmd0 x6, RGB+A+Wb+ST1 PC cmd0 x3
+snap17: rp 0x1dc3f4, walked 26877/26877 words (budget); Wb+ST1 cmd0 x1669, RGB+A PC cmd0 x6, RGB+A+Wb+ST1 PC cmd0 x3
+snap18: rp 0x201c3c, walked 65532/65533 words (jump); Wb+ST1 cmd0 x4062, RGB+A PC cmd0 x12, RGB+A+Wb+ST1 PC cmd0 x12
+snap19: rp 0x1e9270, walked 40092/40092 words (budget); Wb+ST1 cmd0 x2280, RGB+A+Wb+ST1 PC cmd0 x6, RGB+A PC cmd0 x6
+snap2: rp 0x0, walked 0/0 words (budget); 
+snap20: rp 0x1d846c, walked 22811/22811 words (budget); Wb+ST1 cmd0 x1317, RGB+A PC cmd0 x6, RGB+A+Wb+ST1 PC cmd0 x3
+snap21: rp 0x1d3108, walked 17503/17503 words (budget); Z+Wb+ST0+ST1 cmd0 x434, RGB+A+Z+Wb+ST0+ST1 PC cmd1 x159, Wb+ST1 cmd0 x26
+snap22: rp 0x1e96d4, walked 40652/40652 words (budget); Z+Wb+ST0+ST1 cmd0 x413, RGB+A+Z+Wb+ST0+ST1 PC cmd1 x52, Wb+ST1 cmd0 x23, RGB+A PC cmd0 x6
+snap23: rp 0x1c86e8, walked 6586/6586 words (budget); RGB+A+Z+Wb+ST0+ST1 PC cmd1 x178
+snap24: rp 0x1e9658, walked 40342/40342 words (budget); RGB+A+Z+Wb+ST1 PC cmd0 x919, Z+Wb+ST0+ST1 cmd0 x734, Wb+ST1 cmd0 x58, RGB+A+Z+Wb+ST0+ST1 PC cmd1 x4
+snap25: rp 0x1f0a68, walked 47818/47808 words (budget); RGB+A+Z+Wb+ST1 PC cmd0 x845, Z+Wb+ST0+ST1 cmd0 x456
+snap26: rp 0x1e2ca4, walked 33581/33581 words (budget); RGB+A+Z+Wb+ST1 PC cmd0 x1149, Z+Wb+ST0+ST1 cmd0 x322
+snap27: rp 0x1f8c00, walked 62647/62647 words (budget); RGB+A+Z+Wb+ST1 PC cmd0 x1511, RGB+A+Z+Wb+ST0+ST1 PC cmd1 x411, Z+Wb+ST0+ST1 cmd0 x301, Wb+ST1 cmd0 x26, RGB+A PC cmd0 x6
+snap28: rp 0x1eee40, walked 46254/46254 words (budget); Z+Wb+ST0+ST1 cmd0 x541, RGB+A+Z+Wb+ST1 PC cmd0 x406, Wb+ST1 cmd0 x45, RGB+A PC cmd0 x6
+snap29: rp 0x1d0154, walked 14773/14773 words (budget); Z+Wb+ST0+ST1 cmd0 x433, RGB+A+Z+Wb+ST1 PC cmd0 x154
+snap3: rp 0x0, walked 0/0 words (budget); 
+snap30: rp 0x201690, walked 65354/65354 words (budget); Z+Wb+ST0+ST1 cmd0 x777, RGB+A+Z+Wb+ST1 PC cmd0 x444, RGB+A+Z+Wb+ST0+ST1 PC cmd1 x207, Wb+ST1 cmd0 x26
+snap31: rp 0x1d4c94, walked 19237/19237 words (budget); RGB+A+Z+Wb+ST1 PC cmd0 x416
+snap32: rp 0x1ffea8, walked 63402/63402 words (budget); RGB+A+Z+Wb+ST0+ST1 PC cmd1 x539, Z+Wb+ST0+ST1 cmd0 x430, RGB+A+Z+Wb+ST1 PC cmd0 x173, Wb+ST1 cmd0 x23
+snap33: rp 0x1cc6f8, walked 10690/10690 words (budget); Z+Wb+ST0+ST1 cmd0 x96
+snap34: rp 0x1f7278, walked 54430/54430 words (budget); Wb+ST1 cmd0 x3396, RGB+A+Wb+ST1 PC cmd0 x3
+snap35: rp 0x1fed70, walked 62492/62492 words (budget); Wb+ST1 cmd0 x3894, RGB+A+Wb+ST1 PC cmd0 x6
+snap36: rp 0x1f63cc, walked 53660/53646 words (budget); Wb+ST1 cmd0 x3342, RGB+A+Wb+ST1 PC cmd0 x6
+snap37: rp 0x1ff378, walked 63230/63230 words (budget); Wb+ST1 cmd0 x3946, RGB+A+Wb+ST1 PC cmd0 x3
+snap38: rp 0x1d00c0, walked 14384/14384 words (budget); Wb+ST1 cmd0 x899
+snap39: rp 0x1d1138, walked 15662/15652 words (budget); Wb+ST1 cmd0 x973, RGB+A+Wb+ST1 PC cmd0 x3
+snap4: rp 0x0, walked 0/0 words (budget); 
+snap40: rp 0x1d5338, walked 19662/19662 words (budget); Wb+ST1 cmd0 x1223, RGB+A+Wb+ST1 PC cmd0 x3
+snap41: rp 0x1cb500, walked 9536/9536 words (budget); Wb+ST1 cmd0 x596
+snap42: rp 0x1ef49c, walked 46382/46375 words (budget); Wb+ST1 cmd0 x2893, RGB+A+Wb+ST1 PC cmd0 x3
+snap43: rp 0x1ca780, walked 8960/8960 words (budget); Wb+ST1 cmd0 x560
+snap44: rp 0x1db050, walked 25620/25620 words (budget); Wb+ST1 cmd0 x1601
+snap45: rp 0x1f5030, walked 52364/52364 words (budget); Wb+ST1 cmd0 x3261, RGB+A+Wb+ST1 PC cmd0 x6
+snap46: rp 0x1c3a80, walked 4032/4032 words (budget); Wb+ST1 cmd0 x252
+snap47: rp 0x1d4c38, walked 19278/19278 words (budget); Wb+ST1 cmd0 x1199, RGB+A+Wb+ST1 PC cmd0 x3
+snap48: rp 0x1f3a78, walked 50846/50846 words (budget); Wb+ST1 cmd0 x3172, RGB+A+Wb+ST1 PC cmd0 x3
+snap49: rp 0x201270, walked 64764/64764 words (budget); Wb+ST1 cmd0 x4036, RGB+A+Wb+ST1 PC cmd0 x6
+snap5: rp 0x0, walked 0/0 words (budget); 
+snap50: rp 0x1d7bb8, walked 22318/22318 words (budget); Wb+ST1 cmd0 x1389, RGB+A+Wb+ST1 PC cmd0 x3
+snap51: rp 0x1f2f48, walked 50190/50183 words (budget); Wb+ST1 cmd0 x3131, RGB+A+Wb+ST1 PC cmd0 x3
+snap52: rp 0x1df8b8, walked 30254/30254 words (budget); Wb+ST1 cmd0 x1885, RGB+A+Wb+ST1 PC cmd0 x3
+snap53: rp 0x1e5238, walked 36142/36142 words (budget); Wb+ST1 cmd0 x2253, RGB+A+Wb+ST1 PC cmd0 x3
+snap54: rp 0x1e3978, walked 34590/34590 words (budget); Wb+ST1 cmd0 x2156, RGB+A+Wb+ST1 PC cmd0 x3
+snap55: rp 0x1f27dc, walked 49662/49655 words (budget); Wb+ST1 cmd0 x3098, RGB+A+Wb+ST1 PC cmd0 x3
+snap56: rp 0x1cd880, walked 12112/12099 words (budget); Wb+ST1 cmd0 x757
+snap57: rp 0x1fd48c, walked 60707/60707 words (budget); RGB+A+Z+Wb+ST1 PC cmd0 x1669, Z+Wb+ST0+ST1 cmd0 x910, Wb+ST1 cmd0 x26
+snap58: rp 0x1c3028, walked 1034/1034 words (budget); RGB+A+Z+Wb+ST1 PC cmd0 x47
+snap59: rp 0x1cdd04, walked 12133/12133 words (budget); RGB+A+Z+Wb+ST1 PC cmd0 x527, Wb+ST1 cmd0 x28
+snap6: rp 0x0, walked 0/0 words (budget); 
+snap60: rp 0x1f7f98, walked 55644/55644 words (budget); RGB+A+Z+Wb+ST1 PC cmd0 x1555, Z+Wb+ST0+ST1 cmd0 x758, Wb+ST1 cmd0 x106, RGB+A PC cmd0 x6
+snap61: rp 0x1faee8, walked 58298/58298 words (budget); RGB+A+Z+Wb+ST1 PC cmd0 x1675, Z+Wb+ST0+ST1 cmd0 x758, Wb+ST1 cmd0 x106, RGB+A PC cmd0 x6
+snap62: rp 0x1ef368, walked 46298/46298 words (budget); RGB+A+Z+Wb+ST1 PC cmd0 x1392, Z+Wb+ST0+ST1 cmd0 x534, Wb+ST1 cmd0 x106, RGB+A PC cmd0 x6
+snap63: rp 0x1f5e64, walked 53145/53145 words (budget); RGB+A+Z+Wb+ST1 PC cmd0 x1392, Z+Wb+ST0+ST1 cmd0 x801, Wb+ST1 cmd0 x106, RGB+A PC cmd0 x6
+snap64: rp 0x1f5e64, walked 53145/53145 words (budget); RGB+A+Z+Wb+ST1 PC cmd0 x1392, Z+Wb+ST0+ST1 cmd0 x801, Wb+ST1 cmd0 x106, RGB+A PC cmd0 x6
+snap65: rp 0x1f5e64, walked 53145/53145 words (budget); RGB+A+Z+Wb+ST1 PC cmd0 x1392, Z+Wb+ST0+ST1 cmd0 x801, Wb+ST1 cmd0 x106, RGB+A PC cmd0 x6
+snap7: rp 0x0, walked 0/0 words (budget); 
+snap8: rp 0x0, walked 0/0 words (budget); 
+snap9: rp 0x0, walked 0/0 words (budget); 
+all snapshots: Wb+ST1 cmd0 x64102, RGB+A+Z+Wb+ST1 PC cmd0 x17058, Z+Wb+ST0+ST1 cmd0 x10300, RGB cmd0 x3666, RGB+A+Z+Wb+ST0+ST1 PC cmd1 x1550, RGB+A PC cmd0 x102, RGB+A+Wb+ST1 PC cmd0 x90
+packed colour with A but not RGB: 0
