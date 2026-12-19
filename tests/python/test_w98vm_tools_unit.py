@@ -97,5 +97,40 @@ class SlotGuard(unittest.TestCase):
             self.assertFalse(any('systemd-run' in str(c) for c in run.call_args_list))
 
 
+class SweepSkipsRealDos(unittest.TestCase):
+    """2026-12-19: the sweep launched CyberRace, a real-DOS title; its shortcut
+    restarted the VM into DOS, the agent vanished and the sweep power-cycled
+    the VM mid-game and then gave up. A launcher with RDGAME.BAT beside it is
+    skipped and pointed at dostrial.py --pif."""
+
+    def setUp(self):
+        import sys
+        sys.path.insert(0, TOOLS)
+        import sweep
+        self.sweep = sweep
+
+    def _ask(self, listing=None, exc=None):
+        import asyncio
+        import json as _j
+        import unittest.mock as m
+
+        async def fake(c, line, binary=False):
+            self.assertEqual(line, 'DIRLIST C:\\GAMES\\DOS-CY~1')
+            if exc:
+                raise exc
+            return _j.dumps(listing)
+        with m.patch.object(self.sweep, 'cmd', side_effect=fake):
+            return asyncio.run(self.sweep.is_real_dos(None, 'C:\\GAMES\\DOS-CY~1\\Play CyberRace.bat'))
+
+    def test_rdgame_beside_the_launcher_is_real_dos(self):
+        self.assertTrue(self._ask([{'name': 'Play CyberRace.bat'}, {'name': 'rdgame.bat'}]))
+
+    def test_ordinary_title_is_swept(self):
+        self.assertFalse(self._ask([{'name': 'Play Doom.bat'}, {'name': 'DOOM.EXE'}]))
+
+    def test_unreadable_dir_is_swept_not_skipped(self):
+        self.assertFalse(self._ask(exc=RuntimeError('ERR')))
+
+
 if __name__ == '__main__':
     unittest.main()

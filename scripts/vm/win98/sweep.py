@@ -287,6 +287,17 @@ def desk_entries(top, sub):
     return names
 
 
+async def is_real_dos(c, target):
+    """A stage_win9x_dos.py real_dos title: its launcher restarts the PC into
+    real DOS (RDGAME.BAT sits beside it). Unknown -> False (sweep it)."""
+    d = target.rsplit('\\', 1)[0]
+    try:
+        ents = json.loads(await cmd(c, 'DIRLIST ' + d))
+    except Exception:
+        return False
+    return any(e.get('name', '').upper() == 'RDGAME.BAT' for e in ents)
+
+
 async def shortcuts(c):
     top = json.loads(await cmd(c, 'DIRLIST ' + DESK))
     sub = {e['name']: json.loads(await cmd(c, 'DIRLIST %s\\%s' % (DESK, e['name'])))
@@ -330,6 +341,8 @@ async def main():
     ap.add_argument('--only', nargs='*', default=[])
     ap.add_argument('--out', default=os.path.expanduser('~/.retro-fleet/w98vm/sweep'))
     ap.add_argument('--settle', default='12,30,50')
+    ap.add_argument('--resume', action='store_true',
+                    help='skip shortcuts already in this --out folder\'s results.json')
     a = ap.parse_args()
     settle = [int(x) for x in a.settle.split(',')]
     os.makedirs(a.out, exist_ok=True)
@@ -347,7 +360,20 @@ async def main():
     print('%d shortcut(s) to test' % len(todo), flush=True)
     for n, (name, target) in enumerate(todo, 1):
         slug = re.sub(r'[^A-Za-z0-9]+', '_', name.rsplit('.', 1)[0])[:40]
+        if a.resume and name in results:
+            print('%3d/%d %-40s %s (from an earlier run)' % (n, len(todo), name[:40], results[name]['summary']), flush=True)
+            continue
         r = {'shortcut': name, 'target': target, 'frames': [], 'notes': []}
+        if await is_real_dos(c, target):
+            # 2026-12-19: launching one restarts the PC into DOS - the agent is
+            # gone, the game runs, and the sweep read that as a dead VM and
+            # power-cycled it mid-game. dostrial.py --pif is the test for these.
+            r['summary'] = 'real-dos-skipped'
+            r['notes'].append('real-DOS title (RDGAME.BAT beside the launcher): test with dostrial.py --pif')
+            results[name] = r
+            json.dump(results, open(res_path, 'w'), indent=1)
+            print('%3d/%d %-40s %s' % (n, len(todo), name[:40], r['summary']), flush=True)
+            continue
         try:
             left = await close_all(c)
             if left:
