@@ -1,0 +1,21 @@
+# 86Box's frame-buffer memory at 'Bad CMDFIFO packet 437fffff', frozen by tools/vmsup.py
+# full dump: /home/voidsstr/.retro-fleet/voodoo2-vm-runs/fifo-dumps/20261219-123443_g3dump2/fbmem.bin (host only); parsed with 86Box's packet sizing by tools/fifoparse.py:
+#   python3 tools/fifoparse.py fbmem.bin --start 0x1c2000 --stop 0x1c3a58 --tail 10
+# 86Box reads 5 words a vertex for A+Wb+ST1 PC (no RGB bit); the chip and 3dfx's own Glide read 6.
+
+           00004961
+  0x1c3a04 00047a0c    2w  PKT4 reg 0x104 chip f mask 0x0008 pad 0
+           00004b61
+  0x1c3a0c 120228c3   16w  PKT3 cmd 0 verts 3 x 5w [A+Wb+ST1 PC] smode 0x8 pad 0
+           00000000 bd800000 ffffffff 3f800000 04000000 04000000 44200000 bd800000 ffffffff 3f800000 43800000 04000000 ...
+  0x1c3a4c 3f800000    1w  NOP
+           
+  0x1c3a50 43800000    1w  NOP
+           
+words around the fault header (0x1c3a54):
+  0x1c39f4: 00017a21 00014971 00017a21 00004961 00047a0c 00004b61
+  0x1c3a0c: 120228c3 00000000 bd800000 ffffffff 3f800000 04000000
+  0x1c3a24: 04000000 44200000 bd800000 ffffffff 3f800000 43800000
+  0x1c3a3c: 04000000 44200000 43eff800 00000000 3f800000 43800000
+  0x1c3a54: 437fffff 120228c3 00000000 bd800000 ffffffff 3f800000
+  0x1c3a6c: 04000000 04000000 44200000 43eff800 00000000 3f800000

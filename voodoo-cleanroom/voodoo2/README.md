@@ -1,61 +1,210 @@
-# The Voodoo 2 lane — our Glide 2 for a plain Pentium
+# The Voodoo 2 lane — our Glide 2 and Glide 3 for a plain Pentium
 
-Open-source Glide 2.x for the Voodoo 2 ("cvg"), from 3dfx's 1999 GPL release,
-via `sezero/glide` → fork **`voidsstr/retro3dfx-glide` branch `voodoo2`**.
-It is built for the fleet's Voodoo 2 box, **`.243`**: a Compaq Deskpro 2000,
-Pentium P54C 166 (family 5: **no MMX, no CMOV, no FCOMI, no SSE, no MTRRs**),
-Windows 98 SE, Voodoo 2 12 MB. It is also a debugging codebase for the Voodoo 2:
-every init step can be traced to a file (`FX_V2_TRACE`, below).
+Open-source Glide 2.x and Glide 3.x for the Voodoo 2 ("cvg"), from 3dfx's 1999
+GPL release, via `sezero/glide` → fork **`voidsstr/retro3dfx-glide`**:
+branch **`voodoo2`** (Glide 2) and branch **`voodoo2-g3`** (Glide 2 and Glide 3,
+our own splash in both). It is built for the fleet's Voodoo 2 box, **`.243`**: a
+Compaq Deskpro 2000, Pentium P54C 166 (family 5: **no MMX, no CMOV, no FCOMI,
+no SSE, no MTRRs**), Windows 98 SE, Voodoo 2 12 MB. It is also a debugging
+codebase for the Voodoo 2: every init step can be traced to a file
+(`FX_V2_TRACE`), any frame can be captured (`FX_V2_SHOT`), and in the Win98
+build VM the emulated chip's command FIFO can be read at the moment it stops
+(`tools/vmsup.py`).
+
+Which game reaches which Glide on `.243`:
+
+| path | DLL | game |
+|---|---|---|
+| Glide 2 directly | `glide2x.dll` | Glide titles (Hexen II, Unreal…) |
+| 3dfx's MiniGL (`3dfxgl.dll`) | `glide2x.dll` | Quake II, SiN, GLQuake (`gl_driver 3dfxgl`) |
+| 3dfx's OpenGL ICD (`3dfxvgl.dll`) | `glide3x.dll` | Quake II with `gl_driver 3dfxvgl`, any OpenGL title |
 
 ## Build
 
     git -C voodoo-cleanroom/build/retro3dfx-glide fetch origin   # or clone the fork
-    git -C voodoo-cleanroom/build/retro3dfx-glide worktree add ../retro3dfx-glide-v2 voodoo2
+    git -C voodoo-cleanroom/build/retro3dfx-glide worktree add ../retro3dfx-glide-v2 voodoo2-g3
     bash voodoo-cleanroom/voodoo2/build-v2.sh
 
-`out/` (gitignored) gets `glide2x_v2.dll` (3dfx's x86 asm triangle setup,
-`USE_X86=1`, the one to deploy), `glide2x_v2_c.dll` (C setup, the A/B
-control) and `BUILD.txt` (commit, flags, md5s). The script **fails the build**
-if either DLL holds an instruction a P54C lacks outside the guarded CPU probes
-(`audit()`), and exports `_grFoo@N` aliases, because 3dfx's MiniGL
-(`3dfxgl.dll`, MSVC) imports those names.
+`out/` (gitignored) gets:
+
+| file | what |
+|---|---|
+| `glide2x_v2.dll` | Glide 2, 3dfx's x86 asm triangle setup (`USE_X86=1`) — the one to deploy |
+| `glide2x_v2_c.dll` | Glide 2, C triangle setup — the A/B control |
+| `glide3x_v2.dll` | Glide 3 (`USE_X86=1`, `FXGASM_CROSS=1`) |
+| `*.full` | the same DLLs with symbols |
+| `BUILD.txt` | commit, flags, md5s, the audits |
+
+The script **fails the build**:
+- if a DLL holds an instruction a P54C lacks outside the guarded CPU probes
+  (`audit()`);
+- if a DLL holds any of four 32-byte windows of 3dfx's splash or plug-banner
+  art (`art-signatures.txt`). The check can fail: our old `glide2x_v2.dll`
+  holds all four, 3dfx's own DLLs none.
+
+It exports `_grFoo@N` aliases, because 3dfx's MiniGL (`3dfxgl.dll`, MSVC)
+imports those names. `strip` runs with `SOURCE_DATE_EPOCH=0`, so two builds of
+one tree have the same md5s. `V2_OUT=<dir>` builds somewhere else than `out/`
+(for a build while a test is using `out/`); `G3_OPT` overrides Glide 3's
+`-O2 -ffast-math`.
 
 Why not `build-stack.sh`: it targets Pentium III (`-march=pentium3
 -mfpmath=sse`) and runs `fxgasm` on the 64-bit host. Both are fatal here.
 
-## What it took to run (fork commits `38d0bfc`, `83ca6d9`)
+## What it took to run
+
+Glide 2 (fork `voodoo2`, `38d0bfc`, `83ca6d9`); Glide 3 carries every one of
+these too (`voodoo2-g3`, `efd5787`):
 
 | fix | symptom without it |
 |---|---|
 | MMIO `GET`/`SET` are `volatile`; gcc `P6FENCE` is `asm volatile` + `"memory"` | **every `grSstQueryBoards` hung forever.** gcc -O2 read the status register once, before `sst1InitIdleFBINoNOP`'s loop, and spun on the copy. 3dfx's MSVC never moved memory accesses across `_asm`. |
-| `sst1InitIdleFBINoNOP` bounded (~1M reads, then `FXFALSE` + trace) | a chip that never reports idle hangs the game, silently |
+| every chip wait bounded (G3): ~4M status reads (seconds), then give up and trace; later waits use a short limit until the next init, or until the chip's FIFO read pointer moves again | a chip that never reports idle hangs the game, silently |
 | `sst1InitCaching` skips MTRRs unless CPUID.1:EDX bit 12 | MSR access on a P5 (3dfx's own `family >= 6` guard is commented out) |
 | `FXGASM_CROSS=1`: offsets from the **target** compiler (`fxgasm_cross.sh`) | 64-bit host `fxgasm`: `reg_ptr` 0x08 (not 0x04), fog table 0x80 (not 0x40) |
 | `init/p5math.c`: x87-only `pow()`; stdio from msvcrt | libmingwex `pow`/`__mingw_sformat` carry CMOV/FCOMI: #UD on the first `grSstWinOpen` |
 | video filter threshold **0x180c18** (3dfx's own alternative) | see image quality below |
 
-Tests: `tests/python/test_voodoo2_glide_fixes.py` (source invariants on the
-fork clone, the built idle loop's disassembly, `pow` against libm, the
-threshold). They skip loudly when the clone or the build is absent.
+Added on `voodoo2-g3` (2026-12-19):
+
+| change | why |
+|---|---|
+| **our own splash**, compiled into both Glides; no splash-plugin `LoadLibrary`; 3dfx's `splshdat.c` and `banner.inc` deleted; `GLIDE_PLUG` off | no 3dfx artwork in our binaries (`art-signatures.txt` proves it) |
+| **Glide 3: alpha-only packed colour also sets `SST_SETUP_RGB`** (`_grRebuildDataList`) | Quake II through `3dfxvgl` stopped 86Box at its first triangle — see "The command FIFO desync" below |
+| the FIFO wait (`_FifoMakeRoom`) and the swap wait count only polls where the chip's FIFO read pointer did not move; a moving reader clears a declared wedge | a FIFO that drains slowly, behind a big texture upload, is busy, not hung. Counting every poll would give up on it and write over packets the chip had not read |
+| `FX_V2_SHOT` frame capture | see Debugging |
+
+Tests: `tests/python/test_voodoo2_glide_fixes.py`:
+- source invariants on the fork clone;
+- the built idle loop's disassembly;
+- `pow` against libm, the threshold;
+- the packed-colour rule, as both 86Box and the chip size the faulting packet;
+- a model of the progress-counted waits.
+
+They skip loudly when the clone or the build is absent.
 
 ## Deploy / rollback
 
-Game-local, beside the exe — it shadows `C:\WINDOWS\SYSTEM\GLIDE2X.DLL` for that
-game only: `E:\GAMES\Quake2Win9x\glide2x.dll`. Rollback = delete that file.
-System Glide (3dfx 3.02.02 reference, md5 `33688d39…`) is untouched.
+Game-local, beside the exe. It shadows `C:\WINDOWS\SYSTEM\GLIDE2X.DLL` /
+`GLIDE3X.DLL` for that game only: `E:\GAMES\Quake2Win9x\glide2x.dll` (MiniGL)
+or `…\glide3x.dll` (3dfxvgl). Rollback = delete that file. System Glide
+(3dfx 3.02.02 reference, glide2x md5 `33688d39…`) is untouched. It must stay
+so: `.243`'s HKLM `Run` value `Voodoo2` calls the system `GLIDE3X.DLL` at every
+logon.
 
-## Debugging: `FX_V2_TRACE`
+## Debugging: `FX_V2_TRACE` and `FX_V2_SHOT`
 
     set FX_V2_TRACE=E:\GAMES\Quake2Win9x\v2trace.log
+    set FX_V2_SHOT=E:\GAMES\Quake2Win9x\shot
+    set FX_V2_SHOT_SWAPS=2,30,400
 
-Every `V2TRACE()` line (tick count + step) is appended and **flushed before the
-call returns**, so after a hang the last line is the last step that finished:
-pciOpen, BAR mapping, board detect, caching, every `sst1Init*` entry, the DAC
-detect register snapshot, the filter threshold, `grSstWinClose`,
-`grGlideShutdown`, `DllMain` detach. Unset = one `GetEnvironmentVariable` per call.
-A LAUNCH line on Win9x is capped at 127 characters, so set it in a `.bat`
-wrapper (see `voodoo-cleanroom/tools/glide2probe.c` for the probe that pairs
-with it).
+`FX_V2_TRACE` appends every `V2TRACE()` line (tick count + step) and **flushes
+it before the call returns**, so after a hang the last line is the last step
+that finished. It covers:
+- pciOpen, BAR mapping, board detect, caching, every `sst1Init*` entry;
+- the DAC detect register snapshot, the filter threshold;
+- `grSstWinClose`, `grGlideShutdown`, `DllMain` detach;
+- every wait that gives up (`WEDGED`).
+
+Unset, it costs one `GetEnvironmentVariable` per call.
+
+`FX_V2_SHOT` reads the **back** buffer (the frame about to be shown) at the
+listed `grBufferSwap` calls, counted from 1 per process (the splash's ~100
+swaps count too). It writes `<prefix>_<swap>.bmp`, 24-bit. It sees the frame
+before the video filter and the gamma table, not what the monitor gets. A
+capture is a whole-screen LFB read, a fraction of a second, so **a run with
+`FX_V2_SHOT` set is not a timing**.
+
+A LAUNCH line on Win9x is capped at 127 characters, so set both in a `.bat`
+wrapper. `v2run.py` does that.
+
+## Testing: `v2run.py`, and the Win98 build VM
+
+`v2run.py` runs one Quake II timedemo on a Win9x Voodoo 2 box, real or the
+86Box VM, with a chosen Glide, and brings back the results. `--dll`/`--dll3`
+take `FILE`, `stock` or `keep`:
+
+    python3 voodoo-cleanroom/voodoo2/v2run.py --port 19930 --gl-driver 3dfxvgl \
+        --dll3 voodoo-cleanroom/voodoo2/out/glide3x_v2.dll --shots 2,30,400,1200 \
+        --vmshot 30 --vmshot-every 1 --label vm-g3
+
+It writes `results/<stamp>_<label>/`:
+- `results.json`: the timedemo, the renderer, the md5 of every Glide used;
+- the trace and the captured frames;
+- with `--vmshot`, the 86Box display every second.
+
+`python3 tools/contact.py results/<run>` turns those display frames into one
+`contact.png` and moves the frames to `~/.retro-fleet/voodoo2-vm-runs/`, so the
+repo keeps the sheet and the host keeps every frame.
+
+**The VM** is W98BUILD (`scripts/vm/win98/`, agent on `127.0.0.1:19930`):
+86Box with a Voodoo 2, Pentium 166, Windows 98 SE, the same 3dfx 3.02.02 kit as
+`.243`. 86Box's Voodoo 2 is an emulation, not the chip:
+- its fps is not `.243`'s;
+- its command-FIFO parser sizes one kind of packet differently from the chip
+  (below).
+
+### Reading the emulated chip when it stops: `tools/vmsup.py`
+
+86Box parses the Voodoo 2's command FIFO itself. On a header it does not
+understand it logs `Bad CMDFIFO packet <header> <read pointer>` and calls
+`fatal()`, which stops the whole emulator. `vmsup.py` runs the VM as its own
+child, which is required because Yama `ptrace_scope=1` lets only an ancestor
+read `/proc/<pid>/mem`:
+
+    systemd-run --user --unit=w98sup -p CPUQuota=200% -p MemoryMax=2G \
+        /usr/bin/python3 voodoo-cleanroom/voodoo2/tools/vmsup.py <outdir>
+    touch <outdir>/snap     # freeze 86Box for a moment: snapN.bin + snapN.json
+    touch <outdir>/stop     # end the VM
+
+At "Bad CMDFIFO" it SIGSTOPs 86Box at once, then writes into `<outdir>`:
+- `fbmem.bin`: the 4 MB frame-buffer memory, which holds the FIFO;
+- `fault.json`: the header, the read pointer, the FIFO base/end/depths.
+
+It keeps the VM's NVR and `86box.cfg` from before the boot and puts them back
+after a fault kill. A SIGSTOP inside `fatal()`'s NVR save once left the CMOS
+truncated ("CMOS checksum error", an F1 prompt, no agent).
+
+How it finds the FIFO in 86Box (this AppImage build): `voodoo_t` is located
+by its own fields, `fb_size 4, fb_mask 0x3fffff, texture_size 4,
+texture_mask 0x3fffff` back to back. `fb_mem` and both `tex_mem` pointers sit
+0x1aa8 bytes before them. The CMDFIFO state is 9 ints at `+0x1ee064`: base,
+end, ?, read pointer, return address, in-subroutine, ?, depth read, depth
+written. Glibc chunk headers are the wrong way in: a 4 MB mmap chunk's size
+word is 0x400ff2 here, and that search found false chunks. Thread-stack guard
+pages inside rw mappings fail a read with EIO, so read page by page.
+
+- `tools/fifoparse.py fbmem.bin --start <base> --stop <rp>` walks the FIFO
+  sizing every packet exactly as 86Box does, and prints the packets before the
+  stop and the words around it.
+- `tools/fifoscan.py <dir>` tallies the packet-3 headers in a set of
+  snapshots, by setup mask and packed-colour bit.
+
+### The command FIFO desync (found 2026-12-19, fixed in `voodoo2-g3`)
+
+Quake II through `3dfxvgl` on our Glide 3 drew the splash. Its first triangle
+then stopped 86Box: `Bad CMDFIFO packet 437fffff`.
+- The packet before the read pointer was `0x120228c3`: packet 3, 3 vertices,
+  mask **A**+Wb+ST1 with the **packed-colour** bit, 6 words a vertex (x, y,
+  ARGB, W, S, T). It was a full-screen textured quad with iterated alpha.
+- The chip reads the packed word when RGB **or** A is in the mask. So do MAME
+  and 3dfx's own register path (`gxdraw.c`, `if (hasColor || hasAlpha)`).
+- 86Box (`vid_voodoo_fifo.c`) reads it only under RGB. It read 5 words a
+  vertex, took the leftovers `3f800000` and `43800000` as no-ops, and stopped
+  on the third vertex's T, 255.99998 = `437fffff`. The dump is in
+  `results/20261219-123443_vm-g3-dump2/fifo_at_fault.txt`.
+- 3dfx's GPL Glide 3 builds that header: `_grRebuildDataList` adds only
+  `SST_SETUP_A` for alpha-only packed colour.
+- **3dfx's shipped Glide 3 never sends it.** In 64 snapshots of its FIFO
+  through the same run, `fifoscan.py` counted 0 alpha-only packed headers; the
+  same draws go as `RGB+A+Wb+ST1 PC` (`results/20261219-130127_vm-g3-stock-snap/fifoscan.txt`).
+  The GPL Glide 2 meets the rule the other way: it drops the packed bit when
+  only alpha is iterated.
+- **The fix** sets `SST_SETUP_RGB` too, as the shipped binary does. The packet
+  keeps its size: one packed word a vertex either way. The colour path does not
+  read iterated RGB in that state.
+- After the fix, Quake II ran its timedemo through to the end. The splash, the
+  game and the console were captured (`results/20261219-130817_vm-g3-packedfix/`).
 
 ## Results on `.243` (`results/q2.csv`)
 
@@ -83,6 +232,22 @@ Full-size 16-bit textures cost nothing on the P166, so the SiN Voodoo launchers
 now use them (`stage-win9x.py` `SIN_LOW`). The half-size 8-bit preset was the
 likeliest grain in SiN. Also found: SiN's 10 KB `autoexec.cfg` overflowed the
 engine's 8 KB command buffer and never ran (validator `config-too-big`).
+
+**The `voodoo2-g3` builds have not been run on `.243` yet.**
+
+## Results in the VM (86Box, not the chip)
+
+Quake II 3.20 demo1, 640x480x16. Each row is one VM boot; VM fps is an
+emulator's fps, useful only against the other arm in the same table.
+
+| path | Glide | fps |
+|---|---|---|
+| MiniGL | stock 3dfx glide2x | 33.4 |
+| MiniGL | ours (`efd5787`, with frame captures: not a timing) | 34.5 |
+| MiniGL | ours (`efd5787`) | 33.7 |
+| 3dfxvgl | stock 3dfx glide3x | 36.4 |
+| 3dfxvgl | ours before the fix | stopped at the first triangle |
+| 3dfxvgl | ours with the fix (with frame captures: not a timing) | 32.1 |
 
 ## Image quality — what is and is not proven
 

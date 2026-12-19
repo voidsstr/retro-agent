@@ -1,0 +1,15 @@
+{
+ "line": "Bad CMDFIFO packet 437fffff 001c3a58",
+ "header": "437fffff",
+ "rp": "001c3a58",
+ "when": "2026-12-19 12:35:03",
+ "fifo": {
+  "base": "0x1c2000",
+  "end": "0x201000",
+  "rp": "0x1c3a58",
+  "depth_rd": "0x5065d",
+  "depth_wr": "0x52c61",
+  "source": "voodoo_t + 0x1ee064 (cmdfifo_state.txt), read from the frozen 86Box by tools/vmsup.py"
+ },
+ "note": "The FIFO is in fbmem.bin (host copy only), found through voodoo_t's field signature. This run's first scan looked for glibc chunk headers (size 0x401002) and found two false chunks; a 4 MB calloc's size word is 0x400ff2 here, so that scan was removed."
+}

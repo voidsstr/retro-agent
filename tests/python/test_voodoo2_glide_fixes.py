@@ -366,3 +366,128 @@ int main(void){
     # white -> ffffff, black -> 000000, pure red -> BGR 0000ff; pad zeroed (was 0xAA)
     assert out[5] == "ffffff" "000000" "0000ff" "000000"
     assert out[6] == "0"
+
+
+# ======================================================================
+# 2026-12-19: Glide 3 stopped 86Box at Quake II's first triangle through
+# 3dfxvgl - "Bad CMDFIFO packet 437fffff". Found by freezing the emulator at
+# the fault and walking its frame-buffer memory (voodoo2/tools/vmsup.py,
+# fifoparse.py): the packet before it was a triangle with mask A+Wb+ST1 and
+# the packed-colour bit, 6 words a vertex. The chip takes the packed word
+# under RGB OR A (3dfx's own register path: `if (hasColor || hasAlpha)`);
+# 86Box reads it only under RGB, so it read 5, and took the third vertex's
+# T (255.99998f = 0x437fffff) as the next header.
+# ======================================================================
+
+def _fifoparse():
+    import importlib.util
+    p = CR / "voodoo2/tools/fifoparse.py"
+    if not p.is_file():
+        pytest.skip("voodoo2/tools/fifoparse.py absent")
+    spec = importlib.util.spec_from_file_location("fifoparse", p)
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+def _chip_pkt3_words(h):
+    """Packet-3 length as the Voodoo 2 reads it: one packed ARGB word when the
+    packed-colour bit is set and RGB or A is in the mask."""
+    nv, mask, pc = (h >> 6) & 0xF, (h >> 10) & 0xFF, bool(h & (1 << 28))
+    per = 2
+    if pc:
+        per += 1 if mask & 3 else 0
+    else:
+        per += (3 if mask & 1 else 0) + (1 if mask & 2 else 0)
+    per += sum(w for bit, w in ((2, 1), (3, 1), (4, 1), (5, 2), (6, 1), (7, 2)) if mask & (1 << bit))
+    return 1 + nv * per + ((h >> 29) & 7)
+
+
+# the faulting packet, as the dump held it at 0x1c3a0c (3 vertices x
+# x, y, ARGB, W, S, T), and the header of the packet after it
+FAULT_PKT = [0x120228C3,
+             0x00000000, 0xBD800000, 0xFFFFFFFF, 0x3F800000, 0x04000000, 0x04000000,
+             0x44200000, 0xBD800000, 0xFFFFFFFF, 0x3F800000, 0x43800000, 0x04000000,
+             0x44200000, 0x43EFF800, 0x00000000, 0x3F800000, 0x43800000, 0x437FFFFF,
+             0x120228C3]
+
+
+def test_86box_and_the_chip_disagree_on_alpha_only_packed_colour():
+    fp = _fifoparse()
+    import struct
+    old = FAULT_PKT[0]
+    fixed = old | (1 << 10)                       # + SST_SETUP_RGB
+    blob = b"".join(struct.pack("<I", w) for w in FAULT_PKT)
+
+    def next_header(hdr):
+        b = struct.pack("<I", hdr) + blob[4:]
+        n, _ = fp.pkt_words(b, 0, hdr)
+        return n, struct.unpack_from("<I", b, 4 * n)[0] if 4 * n < len(b) else None
+
+    # the old header: 86Box (fifoparse mirrors it) reads 16 words, the chip 19
+    n86, nxt = next_header(old)
+    assert (n86, _chip_pkt3_words(old)) == (16, 19)
+    assert nxt == 0x3F800000                      # ...then NOP, NOP, and 0x437fffff
+    # with RGB set as well both read 19, and the next word is the real header
+    n86, nxt = next_header(fixed)
+    assert (n86, _chip_pkt3_words(fixed)) == (19, 19)
+    assert nxt == 0x120228C3
+
+
+def test_alpha_only_packed_colour_also_sets_the_rgb_bit():
+    g = src3("glide3/src/gglide.c")
+    blk = g.split("else if (!(i & STATE_REQUIRES_IT_DRGB)) {", 1)[1]
+    blk = blk[:blk.index("\n    }\n")]
+    assert "gc->tsuDataList[curTriSize] = gc->state.vData.pargbInfo.offset;" in blk
+    assert "gc->cmdTransportInfo.paramMask |= SST_SETUP_RGB;" in blk
+    # still ONE data-list entry: the packed word, not three float colours
+    assert blk.count("tsuDataList[") == 1
+
+
+# ---- the FIFO and swap waits count only polls that see no progress ------------------
+
+def _wait_model(polls_per_word, limit, progress_only):
+    """Spins until a give-up for a FIFO whose reader advances one word every
+    polls_per_word polls (0 = never), counted the old way or the new way."""
+    spins = 0
+    for poll in range(1, 50 * limit):
+        moved = polls_per_word and poll % polls_per_word == 0
+        if progress_only and moved:
+            spins = 0
+            continue
+        spins += 1
+        if spins > limit:
+            return poll
+    return None
+
+
+def test_a_slow_drain_is_not_a_hang_but_a_stuck_reader_is():
+    assert _wait_model(10, 1000, progress_only=False) == 1001   # old: gave up on a busy chip
+    assert _wait_model(10, 1000, progress_only=True) is None    # new: never, while it moves
+    assert _wait_model(0, 1000, progress_only=True) == 1001     # and still bounded when stuck
+
+
+def test_waits_reset_on_progress_in_both_trees():
+    for name, f in both("glide/src/fifo.c", "glide3/src/fifo.c"):
+        body = f.split('sst1InitNoteWedged("_FifoMakeRoom"', 1)[0][-1500:]
+        assert "if (curReadDist != 0) {\n          v2spins = 0;" in body, name
+        assert "} else if (++v2spins > v2limit) {" in body, name
+        assert '#include "v2trace.h"' in f, name
+    for name, g in both("glide/src/gglide.c", "glide3/src/gglide.c"):
+        # the swap wait's progress is the FIFO read pointer: the pending count
+        # is 3 bits and the loop only runs at 7, so it cannot show progress
+        w = g.split('sst1InitNoteWedged("grBufferSwap pending"', 1)[0][-900:]
+        assert "while (grBufferNumPending() > 6) {" in w, name
+        assert "v2now = (FxU32)HW_FIFO_PTR(FXTRUE);" in w, name
+        assert "if (v2now != v2rp) {" in w and "sst1InitClearWedged();" in w, name
+
+
+def test_glide2_never_packs_alpha_alone():
+    # Glide 2 meets the same rule the other way: with only alpha in the mask it
+    # drops the packed bit and sends a float alpha, in both header paths. 3dfx's
+    # shipped Glide 3 instead sends RGB+A (64 snapshots of its FIFO, 2026-12-19:
+    # 0 alpha-only packed headers), which is what our Glide 3 now does.
+    g = src("glide/src/gglide.c")
+    hdr = g.rsplit("_grUpdateTriPacketHdr(FxU32 paramMask,", 1)[1].split("_grRebuildDataList", 1)[0]
+    assert hdr.count("paramMask &= ~SSTCP_PKT3_PACKEDCOLOR;") == 2
+    assert "gc->cmdTransportInfo.paramMask = paramMask;" in hdr

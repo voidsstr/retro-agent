@@ -24,7 +24,7 @@ VCR="$(cd "$HERE/.." && pwd)"
 MAINVCR="$(cd "$(git -C "$VCR" rev-parse --git-common-dir)/.." && pwd)/voodoo-cleanroom"
 BUILD="$VCR/build"; [ -d "$BUILD/retro3dfx-glide-v2" ] || BUILD="$MAINVCR/build"
 TREE="${GLIDE_V2_TREE:-$BUILD/retro3dfx-glide-v2}"
-OUT="$HERE/out"
+OUT="${V2_OUT:-$HERE/out}"        # V2_OUT: an experiment's DLLs go elsewhere
 CROSS=i686-w64-mingw32-
 export PATH="$BUILD/nasm-install/bin:$MAINVCR/build/nasm-install/bin:$PATH"   # nasm: built once, in the main checkout
 mkdir -p "$OUT"
@@ -117,7 +117,7 @@ g2(){ # <variant: asm|c> <out name>
 }
 
 g3(){ # glide3x cvg, asm triangle setup (the same P5 fixes, FXGASM_CROSS offsets)
-  local A=(CROSS=$CROSS FX_GLIDE_HW=cvg USE_X86=1 FXGASM_CROSS=1 "OPTFLAGS=-O2 -ffast-math $CPUFLAGS" "LDFLAGS=$LDF" "LDLIBS=$LIBS" 'DLLTOOL_FLAGS=--as-flags=--32 -m i386')
+  local A=(CROSS=$CROSS FX_GLIDE_HW=cvg USE_X86=1 FXGASM_CROSS=1 "OPTFLAGS=${G3_OPT:--O2 -ffast-math} $CPUFLAGS" "LDFLAGS=$LDF" "LDLIBS=$LIBS" 'DLLTOOL_FLAGS=--as-flags=--32 -m i386')
   make -C "$TREE/glide3x" -f Makefile.mingw "${A[@]}" clean >/dev/null 2>&1 || true
   make -C "$TREE/glide3x" -f Makefile.mingw "${A[@]}" > "$OUT/build-glide3x_v2.dll.log" 2>&1 || { tail -30 "$OUT/build-glide3x_v2.dll.log"; exit 1; }
   local C="$TREE/glide3x/cvg"

@@ -1,0 +1,203 @@
+{
+  "label": "vm-g3-stock",
+  "host": "127.0.0.1",
+  "port": 19930,
+  "when": "20261219-113505",
+  "game_dir": "C:\\Games\\Quake2Win9x",
+  "gl_driver": "3dfxvgl",
+  "glide": {
+    "glide3x.dll": "stock (SYSTEM)"
+  },
+  "demo": "demo1",
+  "mode": "640x480",
+  "env": {},
+  "cvars": {},
+  "shots": "",
+  "hwprofile": {
+    "profile_hash": "a8c6fcedee0c8076",
+    "profile_version": 1,
+    "hostname": "W98BUILD",
+    "agent_version": "1.105.1",
+    "reported_at": "2026-12-19 11:34:52",
+    "cpu": {
+      "vendor": "GenuineIntel",
+      "brand": "",
+      "family": 5,
+      "model": 2,
+      "stepping": 12,
+      "mhz": 165,
+      "mhz_source": "tsc",
+      "count": 1,
+      "feature_bits": 1,
+      "features": [
+        "fpu"
+      ]
+    },
+    "ram_mb": 63,
+    "gpu": {
+      "name": "Cirrus Logic 5436 PCI",
+      "pci_ven": "0x1013",
+      "pci_dev": "0x00AC",
+      "hardware_id": "PCI\\VEN_1013&DEV_00AC&SUBSYS_00000000&REV_00\\BUS_00&DEV_0C&FUNC_00",
+      "vram_mb": 0,
+      "driver_version": "",
+      "driver_date": " 4-23-1999",
+      "feature_level": "none",
+      "feature_level_num": 0,
+      "source": "EnumDisplayDevices(active)"
+    },
+    "os": {
+      "product": "Windows 98",
+      "version": "4.10.2222",
+      "service_pack": " A ",
+      "level": "win9x",
+      "level_num": 1
+    },
+    "host_policy": {
+      "modern": false,
+      "managed": true,
+      "games_only": false
+    },
+    "directx": {
+      "version": "4.07.00.0700",
+      "major": 7
+    },
+    "capabilities": {
+      "disc_mount": false,
+      "disc_mount_evidence": "",
+      "glide": true,
+      "glide_evidence": "PCI\\VEN_121A&DEV_0002&SUBSYS_00000000&REV_02\\BUS_00&DEV_0A&FUNC_00",
+      "bits": 2
+    },
+    "display": {
+      "width": 640,
+      "height": 480,
+      "bpp": 8,
+      "panel_w": 640,
+      "panel_h": 480,
+      "panel_source": "registry",
+      "edid_w": 0,
+      "edid_h": 0,
+      "panel_hz": 0,
+      "panel_digital": 0,
+      "panel_name": ""
+    },
+    "disk": [
+      {
+        "root": "C:\\",
+        "free_mb": 288,
+        "total_mb": 8047
+      }
+    ],
+    "video_cards": [
+      {
+        "instance": "0000",
+        "name": "S3 Trio32/64 PCI (732/764)",
+        "pci_ven": "0x5333",
+        "pci_dev": "0x8811",
+        "hardware_id": "PCI\\VEN_5333&DEV_8811",
+        "driver_version": "",
+        "driver_date": " 4-23-1999",
+        "attached_to_desktop": false
+      },
+      {
+        "instance": "0001",
+        "name": "Cirrus Logic 5436 PCI",
+        "pci_ven": "0x1013",
+        "pci_dev": "0x00AC",
+        "hardware_id": "PCI\\VEN_1013&DEV_00AC",
+        "driver_version": "",
+        "driver_date": " 4-23-1999",
+        "attached_to_desktop": true
+      }
+    ],
+    "accelerators": [
+      {
+        "device_key": "VEN_121A&DEV_0002&SUBSYS_00000000&REV_02",
+        "pci_ven": "0x121A",
+        "pci_dev": "0x0002",
+        "description": "Voodoo2 3D Accelerator",
+        "count": 1
+      }
+    ],
+    "network": {
+      "interfaces": [
+        {
+          "description": "Realtek RTL8029(AS) Ethernet Adapt",
+          "mac": "00-E0-4C-CB-94-22",
+          "ipv4": [
+            "10.0.2.15"
+          ]
+        }
+      ],
+      "source": "GetAdaptersInfo"
+    },
+    "ipx": {
+      "state": "active",
+      "mechanism": "win98se_template",
+      "winsock": true,
+      "installed": true,
+      "net": "00000000",
+      "node": "00e04ccb9422",
+      "frame": "802.2"
+    }
+  },
+  "vm_frames": [
+    "vm_000.0s.png",
+    "vm_000.6s.png",
+    "vm_001.2s.png",
+    "vm_001.7s.png",
+    "vm_002.3s.png",
+    "vm_002.8s.png",
+    "vm_003.3s.png",
+    "vm_003.8s.png",
+    "vm_004.4s.png",
+    "vm_004.9s.png",
+    "vm_005.5s.png",
+    "vm_006.0s.png",
+    "vm_006.6s.png",
+    "vm_007.2s.png",
+    "vm_007.7s.png",
+    "vm_008.3s.png",
+    "vm_008.8s.png",
+    "vm_009.4s.png",
+    "vm_010.0s.png",
+    "vm_010.5s.png",
+    "vm_011.1s.png",
+    "vm_011.6s.png",
+    "vm_012.2s.png",
+    "vm_012.7s.png",
+    "vm_013.3s.png",
+    "vm_013.9s.png",
+    "vm_014.5s.png",
+    "vm_015.1s.png",
+    "vm_015.6s.png",
+    "vm_016.2s.png",
+    "vm_016.8s.png",
+    "vm_017.4s.png",
+    "vm_018.0s.png",
+    "vm_018.6s.png",
+    "vm_019.2s.png",
+    "vm_019.7s.png",
+    "vm_020.3s.png",
+    "vm_020.9s.png",
+    "vm_021.5s.png",
+    "vm_022.1s.png",
+    "vm_022.6s.png",
+    "vm_023.2s.png",
+    "vm_023.8s.png",
+    "vm_024.4s.png",
+    "vm_025.0s.png"
+  ],
+  "renderer": "3Dfx/Voodoo2/2 TMUs/4 MB/stand-alone (Jan 17 2000)",
+  "mode_ran": "640x480",
+  "wall_s": 33.5,
+  "frames": 689,
+  "seconds": 18.9,
+  "fps": 36.4,
+  "note": "quake2.exe had to be killed: DirectSound may be degraded until a reboot",
+  "shots_got": [],
+  "game_local_after": {
+    "glide3x.dll": null
+  }
+}

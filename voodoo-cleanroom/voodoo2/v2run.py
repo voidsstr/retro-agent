@@ -1,0 +1,360 @@
+#!/usr/bin/env python3
+"""One Quake II timedemo on a Win9x Voodoo 2 box with a chosen Glide 2, plus our flight recorders.
+
+Voodoo 2 lane (.243 and the W98BUILD 86Box VM). glquake_win9x_bench.py LAUNCHes
+quake2.exe directly, so nothing can hand the game an environment; this runner
+starts it from a small batch file instead, which is what FX_V2_TRACE (the Glide
+flight recorder) and FX_V2_SHOT (the frame capture, swlibs/fxmisc/v2shot.h)
+need. It is game-local only:
+
+  --dll FILE     copy FILE into the game folder as glide2x.dll for the run
+  --dll stock    run on whatever glide2x.dll Windows finds in SYSTEM (3dfx's kit)
+  --dll keep     leave the game folder's glide2x.dll as it is (the default)
+  --dll3 ...     the same for glide3x.dll - Quake II reaches Glide 3 through
+                 3dfx's OpenGL ICD (--gl-driver 3dfxvgl, which imports glide3x.dll)
+  a copy already in the game folder is downloaded first, kept in the results
+  folder, and put back afterwards (its md5 is checked).
+
+Results go to voodoo-cleanroom/voodoo2/results/<stamp>_<label>/: results.json
+(the timedemo, the renderer, the md5 of the Glide the run used), trace.log, the
+captured frames as PNG, and with --vmshot the 86Box display (W98_DISPLAY)
+photographed every --vmshot-every seconds from the launch.
+
+    python3 voodoo-cleanroom/voodoo2/v2run.py --port 19930 --dll voodoo-cleanroom/voodoo2/out/glide2x_v2.dll \\
+        --shots 2,10,20,30,45,60,80,400,1200 --vmshot 12 --label vm-ours
+
+Rules this follows (CLAUDE.md, the Win9x sections): agent-internal commands
+plus LAUNCH only - no EXEC of a shell; DOWNLOAD to read a file; a LAUNCH line
+under 127 characters; a graceful close; RETRO_CHAT.EXE stopped for the run and
+started again. A Quake II that does not quit is asked to by console, and killed
+only as a last resort (a kill degrades DirectSound until the next reboot: the
+result says so).
+"""
+import argparse
+import asyncio
+import datetime
+import hashlib
+import io
+import json
+import os
+import re
+import struct
+import subprocess
+import sys
+import time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.dirname(os.path.dirname(HERE))
+sys.path.insert(0, REPO)
+sys.path.insert(0, os.path.join(REPO, "scripts", "fleet"))
+sys.path.insert(0, os.path.join(REPO, "scripts", "benchmarks"))
+from client.retro_protocol import RetroConnection  # noqa: E402
+
+Q2_FPS_RE = re.compile(r"(\d+) frames, ([\d.]+) seconds: ([\d.]+) fps")
+Q2_MODES = {(320, 240): 0, (400, 300): 1, (512, 384): 2, (640, 480): 3,
+            (800, 600): 4, (960, 720): 5, (1024, 768): 6}
+SECRET = os.environ.get("RETRO_AGENT_SECRET", "retro-agent-secret")
+WORK = "C:\\V2"            # on the box: the batch, the trace, the captures
+
+
+def md5(b):
+    return hashlib.md5(b).hexdigest()
+
+
+def names(proclist_json):
+    return [p["name"].split("\\")[-1].upper() for p in json.loads(proclist_json)]
+
+
+def run_bat(game_dir, exe, args, trace, shot_prefix, shot_list, env):
+    """The batch the game starts from. COMMAND.COM dialect (Win98): no cd /d,
+    no %~dp0; the drive is changed on its own line."""
+    drive, path = game_dir[:2], game_dir[2:]
+    lines = ["@echo off",
+             "rem written per run by voodoo-cleanroom/voodoo2/v2run.py"]
+    if trace:
+        lines.append("set FX_V2_TRACE=%s" % trace)
+    if shot_list:
+        lines += ["set FX_V2_SHOT=%s" % shot_prefix, "set FX_V2_SHOT_SWAPS=%s" % shot_list]
+    lines += ["set %s=%s" % kv for kv in env]
+    lines += [drive, "cd %s" % path, "%s %s" % (exe, args), ""]
+    return "\r\n".join(lines).encode("ascii")
+
+
+def bench_cfg(demo):
+    return "\r\n".join(["// written per run by v2run.py", 'set logfile "2"',
+                        'set cl_maxfps "1000"', 'set gl_swapinterval "0"',
+                        'set timedemo "1"', 'set nextserver "quit"',
+                        "demomap %s.dm2" % demo, ""]).encode("ascii")
+
+
+def fleetres_cfg(gl_driver, mode):
+    return "\r\n".join(["// written per run by v2run.py (the launcher rewrites it)",
+                        'set vid_ref "gl"', 'set gl_driver "%s"' % gl_driver,
+                        'set gl_mode "%d"' % mode, 'set vid_fullscreen "1"',
+                        'set s_loadas8bit "0"', ""]).encode("ascii")
+
+
+def vm_screen(display):
+    """86Box's Xvfb screen as a PIL image (the decode of scripts/vm/win98/vmshot.py)."""
+    from PIL import Image
+    raw = subprocess.run(["xwd", "-root", "-silent", "-display", display],
+                         check=True, capture_output=True).stdout
+    h = struct.unpack(">25I", raw[:100])
+    hsize, w, ht, bpp, bpl, ncolors = h[0], h[4], h[5], h[11], h[12], h[19]
+    off = hsize + ncolors * 12
+    mode = {24: ("RGB", "BGR"), 32: ("RGBX", "BGRX")}[bpp]
+    img = Image.frombuffer(mode[0], (w, ht), raw[off:off + bpl * ht], "raw", mode[1], bpl, 1)
+    img = img.convert("RGB")
+    bbox = img.getbbox()
+    return img.crop(bbox) if bbox else img
+
+
+class Box:
+    def __init__(self, c):
+        self.c = c
+
+    async def cmd(self, text, **kw):
+        st, d = await self.c.send_command(text, **kw)
+        return st, d
+
+    async def ok(self, text, **kw):
+        st, d = await self.cmd(text, **kw)
+        if st == 0xFF:          # RESP_ERROR; 0 = text, 1 = binary
+            raise RuntimeError("%s -> %s" % (text[:60], d[:200]))
+        return d
+
+    async def read(self, path):
+        """bytes of path, or None when the box has no such file"""
+        st, d = await self.cmd("DOWNLOAD " + path)
+        if st == 1 or (st == 0 and d and not d.startswith(b"ERR")):
+            return d
+        return None
+
+    async def exists(self, path):
+        folder, name = path.rsplit("\\", 1)
+        st, d = await self.cmd("DIRLIST " + folder)
+        if st == 0xFF:
+            return False
+        return any(e["name"].lower() == name.lower() for e in json.loads(d))
+
+    async def running(self, image):
+        st, d = await self.cmd("PROCLIST")
+        return image.upper() in names(d)
+
+    async def kill(self, image):
+        st, d = await self.cmd("PROCLIST")
+        for p in json.loads(d):
+            if p["name"].split("\\")[-1].upper() == image.upper():
+                await self.cmd("PROCKILL %d" % p["pid"])
+
+    async def put(self, path, data):
+        """UPLOAD, then read it back: a write is believed only once it is seen."""
+        await self.ok("UPLOAD " + path, binary_payload=data)
+        back = await self.read(path)
+        if back is None or md5(back) != md5(data):
+            raise RuntimeError("UPLOAD %s did not land (%s)" % (path, "missing" if back is None else "md5 differs"))
+
+
+async def main():
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--host", default="127.0.0.1")
+    ap.add_argument("--port", type=int, default=9898)
+    ap.add_argument("--game-dir", default=r"C:\Games\Quake2Win9x")
+    ap.add_argument("--dll", default="keep", help="glide2x.dll to stage game-local: FILE, stock or keep")
+    ap.add_argument("--dll3", default="keep", help="glide3x.dll to stage game-local: FILE, stock or keep")
+    ap.add_argument("--gl-driver", default="3dfxgl")
+    ap.add_argument("--mode", default="640x480")
+    ap.add_argument("--demo", default="demo1")
+    ap.add_argument("--shots", default="", help="FX_V2_SHOT_SWAPS, e.g. 2,30,400")
+    ap.add_argument("--no-trace", action="store_true")
+    ap.add_argument("--env", action="append", default=[], type=lambda kv: tuple(kv.split("=", 1)),
+                    help="NAME=VALUE set in the batch before the game (repeatable)")
+    ap.add_argument("--cvar", action="append", default=[], type=lambda kv: tuple(kv.split("=", 1)),
+                    help="quake2: an early +set NAME VALUE on the command line")
+    ap.add_argument("--timeout", type=int, default=240)
+    ap.add_argument("--poll", type=int, default=8)
+    ap.add_argument("--vmshot", type=float, default=0.0,
+                    help="photograph the 86Box display for this many seconds after the launch")
+    ap.add_argument("--vmshot-every", type=float, default=0.5)
+    ap.add_argument("--label", default="run")
+    a = ap.parse_args()
+
+    w, h = (int(x) for x in a.mode.split("x"))
+    stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
+    out = os.path.join(HERE, "results", "%s_%s" % (stamp, a.label))
+    os.makedirs(out, exist_ok=True)
+    gd = a.game_dir.rstrip("\\")
+    # (game-local name, what the run gets: bytes = ours, None = SYSTEM's) - 'keep' = untouched
+    stage = []
+    for name, want in (("glide2x.dll", a.dll), ("glide3x.dll", a.dll3)):
+        if want != "keep":
+            stage.append((name, None if want == "stock" else open(want, "rb").read(), want))
+    res = {"label": a.label, "host": a.host, "port": a.port, "when": stamp, "game_dir": gd,
+           "gl_driver": a.gl_driver,
+           "glide": {n: ("stock (SYSTEM)" if b is None else "%s md5 %s" % (os.path.basename(w), md5(b)))
+                     for n, b, w in stage},
+           "demo": a.demo, "mode": a.mode,
+           "env": dict(a.env), "cvars": dict(a.cvar), "shots": a.shots}
+
+    c = RetroConnection(a.host, a.port)
+    await c.connect(SECRET, timeout=20.0)
+    box = Box(c)
+    saved = {}
+    chat = False
+    try:
+        res["hwprofile"] = json.loads(await box.ok("HWPROFILE"))
+        st, d = await box.cmd("PROCLIST")
+        chat = "RETRO_CHAT.EXE" in names(d)
+        if chat:
+            await box.kill("RETRO_CHAT.EXE")
+        if await box.running("QUAKE2.EXE"):
+            raise RuntimeError("quake2.exe is already running on the box - not starting a second")
+
+        # the game-local Glides: keep what is there, stage ours (or none, for stock)
+        for name, local, _ in stage:
+            here = gd + "\\" + name
+            if await box.exists(here):
+                old = await box.read(here)
+                if old is None:
+                    raise RuntimeError("%s exists but could not be read - not touching it" % here)
+                with open(os.path.join(out, name + ".original"), "wb") as f:
+                    f.write(old)
+                saved[name] = old
+                res.setdefault("game_local_before", {})[name] = {"size": len(old), "md5": md5(old)}
+                await box.ok("DELETE " + here)
+                if await box.exists(here):
+                    raise RuntimeError("%s could not be deleted" % here)
+            if local is not None:
+                await box.put(here, local)
+
+        # work folder, old outputs gone
+        await box.cmd("MKDIR " + WORK)
+        shot_list = [int(x) for x in a.shots.split(",") if x.strip()]
+        for n in shot_list:
+            await box.cmd("DELETE %s\\S_%d.bmp" % (WORK, n))
+        trace = None if a.no_trace else WORK + "\\T.LOG"
+        if trace:
+            await box.cmd("DELETE " + trace)
+        log = gd + "\\baseq2\\qconsole.log"
+        await box.cmd("DELETE " + log)
+        await box.put(gd + "\\baseq2\\bench.cfg", bench_cfg(a.demo))
+        await box.put(gd + "\\baseq2\\fleetres.cfg", fleetres_cfg(a.gl_driver, Q2_MODES[(w, h)]))
+        args = "+set basedir %s +exec bench.cfg" % gd + "".join(" +set %s %s" % kv for kv in a.cvar)
+        await box.put(WORK + "\\RUN.BAT", run_bat(gd, "quake2.exe", args, trace,
+                                                   WORK + "\\S", ",".join(map(str, shot_list)), a.env))
+        # COMMAND.COM with room for the variables (a default one can run out)
+        line = r"LAUNCH C:\WINDOWS\COMMAND.COM /E:4096 /C %s\RUN.BAT" % WORK
+        if len(line) - 7 > 127:
+            raise RuntimeError("launch line too long")
+        t0 = time.time()
+        await box.ok(line)
+
+        frames = []
+        if a.vmshot > 0:
+            disp = os.environ.get("W98_DISPLAY", ":22")
+            while time.time() - t0 < a.vmshot:
+                try:
+                    img = vm_screen(disp)
+                    p = os.path.join(out, "vm_%05.1fs.png" % (time.time() - t0))
+                    img.save(p)
+                    frames.append(os.path.basename(p))
+                except Exception as e:  # noqa: BLE001 - a missed photo is not a failed run
+                    res.setdefault("vmshot_errors", []).append(str(e))
+                await asyncio.sleep(a.vmshot_every)
+        res["vm_frames"] = frames
+
+        text, m = "", None
+        while time.time() - t0 < a.timeout:
+            await asyncio.sleep(a.poll)
+            d = await box.read(log)
+            if d:
+                text = d.decode("latin-1", "replace")
+                m = Q2_FPS_RE.search(text)
+                if m:
+                    break
+        with open(os.path.join(out, "qconsole.log"), "w") as f:
+            f.write(text)
+        ren = re.search(r"GL_RENDERER: (.*)", text)
+        modes = re.findall(r"setting mode \d+:\s*(\d+)\s+(\d+)", text)
+        res.update(renderer=ren.group(1).strip() if ren else None,
+                   mode_ran="%sx%s" % modes[-1] if modes else None,
+                   wall_s=round(time.time() - t0, 1))
+        if m:
+            res.update(frames=int(m.group(1)), seconds=float(m.group(2)), fps=float(m.group(3)))
+        else:
+            res["error"] = "no timedemo line in qconsole.log within %ds" % a.timeout
+        for _ in range(15):
+            await asyncio.sleep(2)
+            if not await box.running("QUAKE2.EXE"):
+                break
+        else:
+            for k in ("UIKEY TILDE", "UIKEY TEXT:quit", "UIKEY RETURN"):
+                await box.cmd(k)
+                await asyncio.sleep(1.5)
+            await asyncio.sleep(5)
+            if await box.running("QUAKE2.EXE"):
+                await box.kill("QUAKE2.EXE")
+                res["note"] = "quake2.exe had to be killed: DirectSound may be degraded until a reboot"
+        await asyncio.sleep(3)
+
+        # the flight recorder and the captures
+        if trace:
+            t = await box.read(trace)
+            if t is not None:
+                with open(os.path.join(out, "trace.log"), "wb") as f:
+                    f.write(t)
+                tt = t.decode("latin-1", "replace")
+                res["trace_lines"] = tt.count("\n")
+                res["wedged"] = [l for l in tt.splitlines() if "WEDGED" in l]
+        got = []
+        for n in shot_list:
+            b = await box.read("%s\\S_%d.bmp" % (WORK, n))
+            if b is None:
+                continue
+            from PIL import Image
+            Image.open(io.BytesIO(b)).save(os.path.join(out, "shot_%04d.png" % n))
+            got.append(n)
+            await box.cmd("DELETE %s\\S_%d.bmp" % (WORK, n))
+        res["shots_got"] = got
+    finally:
+        try:
+            if not await box.running("QUAKE2.EXE"):
+                for name, local, _ in stage:
+                    here = gd + "\\" + name
+                    if local is not None:
+                        await box.cmd("DELETE " + here)
+                    if name in saved:
+                        await box.put(here, saved[name])
+                    back = await box.read(here)
+                    res.setdefault("game_local_after", {})[name] = \
+                        None if back is None else {"size": len(back), "md5": md5(back)}
+                    if name in saved and (back is None or md5(back) != md5(saved[name])):
+                        res["restore_error"] = "the original game-local %s was NOT put back" % name
+                    if name not in saved and back is not None:
+                        res["restore_error"] = "%s is still in the game folder" % name
+            else:
+                res["restore_error"] = "quake2.exe still running - the game folder was left as it is"
+            await box.cmd("DELETE " + gd + "\\baseq2\\bench.cfg")
+            dfx = gd + "\\DESKFIX9.EXE"
+            if await box.exists(dfx):
+                await box.cmd("LAUNCH " + dfx)
+            try:
+                import win9xclose
+                left = await win9xclose.close_dos_boxes(c, log=lambda *x: None)
+                if left:
+                    res["dos_boxes_left"] = left
+            except Exception as e:  # noqa: BLE001
+                res["dos_box_close_error"] = str(e)
+            if chat:
+                await asyncio.sleep(3)
+                await box.cmd(r"LAUNCH C:\RETRO_AGENT\retro_chat.exe")
+        finally:
+            await c.close()
+            with open(os.path.join(out, "results.json"), "w") as f:
+                json.dump(res, f, indent=2)
+    print(json.dumps({k: v for k, v in res.items() if k != "hwprofile"}, indent=1))
+    print("results:", out)
+
+
+if __name__ == "__main__":
+    asyncio.run(main())

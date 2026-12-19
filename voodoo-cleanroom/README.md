@@ -56,14 +56,15 @@ the box (`HWPROFILE`) or regenerate
 [`../docs/fleet-inventory.md`](../docs/fleet-inventory.md) — its last render
 (2026-09-01) is already stale for `.124` (the V5 6000 host changed for the
 benchmark campaign; see [`../docs/v56k-benchmark-plan.md`](../docs/v56k-benchmark-plan.md))
-and for `.171`.
+and for `.171`, whose Voodoo 2 moved to `.243` in 2026-09.
 
 | Component | Current build | State | Last proven on hardware |
 |---|---|---|---|
 | **OpenGL ICD** (MesaFX 6.2.2 fork) | **0.1.99** (fork master `7018a68`, built `b28e5e02`, 2026-12-18): face mode is DOOM 3's default, at the same fps as 0.1.98 (`vcr-kmd/evidence/perf_1218/icd099/`). **0.1.98** (`c52be77`, built `c5816ebb`, 2026-12-17): 0.1.97 plus a new FXT1 encoder ([`docs/fxt1-encoder.md`](docs/fxt1-encoder.md)) - textures a game asks to compress keep both colour channels (DOOM 3 glass: t bias -0.026 -> 0.000; real textures +3.86 dB), the same fps and load time (`vcr-kmd/evidence/perf_1217/icd098/`). Its successor 0.1.99 makes face mode DOOM 3's default (`RETROGL_CUBEMAP` unset = `doom3`: face inside `RETROGL_EMULATE`'s scope, skip elsewhere; until 0.1.98 face mode was opt-in). **0.1.97** (fork master `972c3b9`, built `bfe7079f`, 2026-12-17): 0.1.95 plus two depth fixes in `RETROGL_CUBEMAP=face` (0.1.96: split pieces pass under GL_LEQUAL too, after a depth-only pass of the whole triangle where the draw writes depth; 0.1.97: drawn 256 depth steps nearer, not 16, for the chip's sliver setup) - DOOM 3's glass reflections now match a full-OpenGL reference (`vcr-kmd/evidence/perf_1217/d3ref/`); face mode only, the defaults draw what 0.1.95 draws. **0.1.95** (fork `d966fc8`, built `67f20412`, 2026-12-17): 0.1.94 plus a vertex-buffer guard in every process (no draw reads past the end of a buffer object) and `RETROGL_VBO` (default `doom3`: DOOM 3 is not offered vertex buffers, which ended its outdoor crash and its rainbow-tinted terrain blends); 51 capability markers - the 3dfx Control Panel 2.4.4 lists them, with a Vertex buffers row. **0.1.94** (built `679f8c11`, 2026-12-16): DOOM 3-class features for `doom3*.exe` (`RETROGL_EMULATE`): cube maps + one-pass DOT3 (the light per vertex, the bumps by palette; a cheaper palette by default, `RETROGL_DOT3PAL`) + two-sided stencil emulated; constant polygon offset in hardware and `glDrawElements` compaction for every game; opt-in `RETROGL_CUBEMAP=face` (DOOM 3's skies and reflections drawn on the card, face by face) and `RETROGL_TNL_REUSE` (no gain); AA-only LOD bias opt-in; 47 capability markers (2.3.0's 1,536-byte list cannot hold them). 0.1.94 is 0.1.93 r10 (which fixed the two DOT3 defects the 0.1.93 audit found) plus the audit's remaining fixes (two-sided stencil and the depth bias per raster primitive, the vertex-mode DOT3 gate, a use-after-free in the `glDrawElements` compaction, the cube path's four findings) | **Runs the V5 6000 on `.124`** as the system ICD (`retroicd.dll`, 0.1.99 since 2026-12-18 11:05, read back `b28e5e02`; 0.1.98 from 2026-12-17 12:51; 0.1.97 from 09:57; 0.1.94 from 2026-12-16 22:40, and 0.1.95-0.1.97 per run before the switch) and game-local (`retrogl.dll`, staged by the bench for each run; on 2026-12-17 no copy sat in the Quake II or III folder). **0.1.97 against 0.1.94 in the same boot** (`vcr-kmd/evidence/perf_1217/icd097/`): DOOM 3 640x480 with bump mapping 12.2 / 12.2 fps (0.1.94: 11.7 / 11.7), 1024x768 9.6 (9.5); with `RETROGL_CUBEMAP=face` 12.1 / 12.1 and 9.6; Quake III 1024x768x32 122.1 / 122.0 (121.8 / 121.9). **0.1.95 against 0.1.94 in the same boot** (`vcr-kmd/evidence/perf_1217/d3sky/`): DOOM 3 640x480 with bump mapping 12.1 / 12.2 fps (0.1.94: 11.7; 11.7 again with `RETROGL_VBO=1`), 1024x768 9.6; Quake III 1024x768x32 121.9 / 122.0 (121.9 / 121.9); no crash at the two outdoor viewpoints that killed 0.1.94. 0.1.94 against r10 in the same boot, at parity (`vcr-kmd/evidence/perf_1216/icd094/`): **the stock DOOM 3 1.3 exe runs** with bump mapping at 11.6 / 9.5 fps at 640x480 / 1024x768 (r10: 11.6 / 9.4), with DOOM 3's default normal maps at 12.4 (12.4) and with the bump pass skipped at 13.5 (13.3); Quake III 1024x768x32 121.6 (122.1); face mode drew 4,512 cube draws of a demo run with nothing dropped. Across every 100th frame of that demo (21 frames, 640x480, judged by eye, `vcr-kmd/evidence/perf_1216/facesky/`) its only visible change is glass: reflections the default leaves out at frames 1400, 1500 and 1700. At 1700 the pane is a large interior window; the lighter vertical band at its left edge is that face's content (settled against a full-OpenGL reference on 2026-12-17), and the dark strip beside it was a depth fault fixed in 0.1.96/0.1.97 (`vcr-kmd/evidence/perf_1217/d3ref/`). The demo never goes outdoors; at viewpoints found from the map data face mode draws the sky the default leaves black (`vcr-kmd/evidence/perf_1217/d3sky/`). Earlier builds (`vcr-kmd/evidence/perf_1215/`): 0.1.91 Quake III 1024x768x32 121.8 fps and Quake II real 16-bit 219.7 (`aa_rounds/icd091_cfg5/`); 0.1.92 forced FXT1 +9 to +31 % (`forcefxt1/`); 0.1.93 build r4 DOOM 3 with the bump pass skipped 13.3 / 11.0, where 0.1.92 needed a patched exe for 12.7 / 10.7 (`doom3_093/`) | `.124`, 2026-12-17 |
 | **Glide 3, Voodoo 3 (`h3`)** | `glide3x_h3.dll` = `glide3x.dll`, 855,150 B, built 2026-09-12 | Works: renders Quake III (2026-07-22) at parity with retail Glide (2026-07-23). **This rebuild has never been run on hardware** | Voodoo 3, `.124`, 2026-07-22 – 2026-08-03 (the 787,186 B build) |
 | **Glide 3, Voodoo 4/5 (`h5`)** | `glide3x.dll` md5 `0fa2da0a` (fork `glide-devel-sezero` `104fa84`, the samemode build) is the release (kept on `.124` as `C:\vcr\glide3x_0fa2da0a.dll`); since about 21:54 on 2026-12-16 `.124`'s system32 runs the Glide 094 C build `d2c099dc` (fork branch `retro3dfx-094g`, under test - at parity with `0fa2da0a` (fps within noise) with its new switches off; its overlay `FX_GLIDE_OSD` drew on the card in Quake II, Quake III and DOOM 3 on 2026-12-17, the frame counter costing about 0.4 % in Quake II and nothing measurable in Quake III, the full panel 1.4 % (Quake III) to 2.1 % (Quake II); `vcr-kmd/evidence/perf_1216/glide094/`); opt-in research branches `retro3dfx-stats`/`retro3dfx-pixstats` (FX_GLIDE_STATS + the chip's pixel counters) and `retro3dfx-hsr` (`FX_GLIDE_HSR` culler - measured a net loss on this CPU) | **Drives the V5 6000** under our kernel driver: 4-chip SLI and 2x/4x/8x AA (`perf_1215/aa_rounds/`), Quake III / Quake II / RtCW / Serious Sam / DOOM 3 | `.124`, 2026-12-17 (094 C `d2c099dc`); the release `0fa2da0a` 2026-12-16 |
-| **Glide 3, Voodoo 2 (`cvg`)** | `glide3x_cvg.dll`, 845,530 B | Built, **not yet deployed** (`.171` runs the stock 3dfx Glide 3.03.00) | never |
+| **Glide 2 and Glide 3, Voodoo 2 (`cvg`) for a plain Pentium** | `glide2x_v2.dll` / `glide3x_v2.dll` (fork branch `voodoo2-g3` `be6b321`, 2026-12-19; built by [`voodoo2/build-v2.sh`](voodoo2/README.md), P54C-safe, our own splash in both) | **Glide 2 runs `.243`'s Voodoo 2** (Pentium 166, Windows 98 SE) game-local under 3dfx's MiniGL: Quake II demo1 25.2 fps against 3dfx's own Glide's 24.0, SiN at parity (2026-12-05, fork `voodoo2`). Glide 3, under 3dfx's OpenGL ICD (`3dfxvgl`), runs Quake II's timedemo in the Win98 86Box VM after the packed-colour fix of 2026-12-19; the `voodoo2-g3` builds have not been run on `.243` yet. All of it: [`voodoo2/README.md`](voodoo2/README.md) | Glide 2: `.243`, 2026-12-05 |
+| Glide 3, Voodoo 2 (`cvg`), the August build | `glide3x_cvg.dll`, 845,530 B (`build-stack.sh`, Pentium III flags for `.171`) | Never deployed; the Voodoo 2 left `.171` in 2026-09 (it is in `.243` now), and these flags do not run on its Pentium 166 | never |
 | **Glide 2, Voodoo 4/5 (`h5`) - `g2on3`** | `glide2x.dll` 78,848 B, md5 `2902ff25` (fork branch `retro3dfx-g2on3` `79983c9`, 2026-12-17; kept as `vcr-kmd/evidence/perf_1217/g2on3/glide2x_g2on3_79983c9.dll`) | **`.124`'s system32 `glide2x.dll` since 2026-12-18; replaced AmigaMerlin's translator.** Our own Glide 2 API as a thin layer over our h5 glide3x: 123 functions, every one of the 79 Glide 2 names the staged library imports; the game's vertices are passed through, never copied. Native tests 17/17, Wine smoke 38/38; plan and gaps: [`docs/glide2-h5-plan.md`](docs/glide2-h5-plan.md) | first on-box run 2026-12-17 (UT99 436, `vcr-kmd/evidence/perf_1217/g2on3/`) |
 | **Kernel driver - `vcr-kmd`** (miniport `vcrmp.sys` + display `vcrdd.dll`) | built from [`vcr-kmd/`](vcr-kmd/README.md) | **Drives the V5 6000 on `.124` since 2026-09-26**: every vendor mode, 4-chip SLI, 2x/4x/8x AA, DirectDraw and a DX7 D3D HAL, DDC/EDID, a flight recorder | `.124`, daily |
 | **Glide 2** (`h3`, `cvg`) | `glide2x.dll` 798,501 B · `glide2x_cvg.dll` 831,246 B | Built. A 2026-08-04 build ran Unreal Gold's Glide renderer on `.124`, but its XP bring-up guards (`79ee51e`) were never pushed and **the current build lacks them** ([§15.4](#154-what-was-lost-and-why)) | Voodoo 3, `.124`, 2026-08-04 (a build that no longer exists) |
@@ -73,7 +74,8 @@ and for `.171`.
 
 **In one sentence:** on the Voodoo 5 6000 in `.124` every layer from the game to the
 card is ours (the ICD, the h5 Glide with our Glide 2 layer and splash, the vcr-kmd kernel driver), the Voodoo 3 Glide works,
-and the Voodoo 2 lane runs on stock Glide.
+and on the Voodoo 2 in `.243` our own Glide 2 runs Quake II and SiN under 3dfx's MiniGL at or above 3dfx's own Glide
+(our Glide 3 for it is verified in the VM, not yet on the box).
 
 **AmigaMerlin removal (user directive 2026-12-17: no AmigaMerlin dependency in the clean-room
 stack, optimized and tested, visually and in speed at least as good).** As of 2026-12-18 no
@@ -110,21 +112,21 @@ flowchart LR
     classDef blocked fill:#7a2330,stroke:#3d1118,color:#ffffff
     classDef gone fill:#555555,stroke:#2b2b2b,color:#ffffff
 
-    S171["<b>.171</b> · Pentium 4 2.8 GHz<br/>3dfx Voodoo 2, 12 MB, 3D-only<br/>2D on Intel 865G"]:::ours
-    S124["<b>.124</b> · Athlon XP 2400+<br/>Voodoo 5 6000 AGP, 4 chips<br/>AmigaMerlin 3.1-R11"]:::borrowed
+    S243["<b>.243</b> · Pentium 166, Windows 98 SE<br/>3dfx Voodoo 2, 12 MB, 3D-only<br/>2D on a Cirrus 5436"]:::ours
+    S124["<b>.124</b> · Athlon XP 2400+<br/>Voodoo 5 6000 AGP, 4 chips<br/>our vcr-kmd kernel driver"]:::ours
     S143["<b>.143</b> · Athlon 1 GHz<br/>Voodoo 5 5500, second adapter<br/>behind a GeForce 6800"]:::borrowed
     V3["Voodoo 3<br/>no box has one since 2026-08-11"]:::gone
 
-    S171 --> R171["OUR ICD 0.1.60 over stock 3dfx Glide 3.03.00<br/>proven: Quake II 57.2 fps · 2026-08-29"]
-    S124 --> R124["OUR ICD 0.1.62 over AmigaMerlin Glide + display driver<br/>proven: Quake II 221.5 fps 4-chip · 2026-09-24<br/>(our h5 Glide: init proven, board open not yet run)"]
+    S243 --> R243["OUR Glide 2 under 3dfx's MiniGL<br/>proven: Quake II 25.2 fps, 3dfx's Glide 24.0 · 2026-12-05<br/>(our Glide 3: verified in the VM, not yet on the box)"]
+    S124 --> R124["every layer ours: ICD 0.1.99 + h5 Glide + vcr-kmd<br/>proven: Quake III 1024x768x32 133.4 fps, DOOM 3 12.1 fps · 2026-12-18"]
     S143 --> R143["vintage lane box<br/>our ICD and our h5 Glide each failed there · 2026-08-14"]
     V3 --> RV3["the lane our Glide h3, fxD3D, vcr-disp-h5<br/>and ICD 0.1.1–0.1.35 were built on"]
 ```
 
 | Box | Card | Can our stack run there? |
 |---|---|---|
-| **`.171`** | Voodoo 2, 12 MB (4 MB frame buffer + 2 × 4 MB texture). 3D-only, INF `Class=MEDIA`, so it never shows as a display adapter. A second Voodoo 2 was fitted until 2026-08-28 — with both in, Glide hung; later records disagree on the card count (the 2026-08-31 inventory shows 2 PCI instances, possibly a stale key), so confirm with `HWPROFILE` | **Yes — the one proven box today.** The ICD runs over the stock Glide. No display driver is needed (the Intel 865G keeps 2D), so this is the one box where the 3D path needs no borrowed display driver — though the Voodoo 2 Glide still reaches the card through 3dfx's stock kernel helpers `fxgpio.sys`/`fxptl.sys`. Our `glide3x_cvg.dll` is built and waiting to be deployed |
-| **`.124`** | Voodoo 5 6000 (Strange God AGP reproduction, `121A:0009`, 4 VSA-100 chips) on AmigaMerlin 3.1-R11 | **The ICD, yes — since 2026-09-24.** Game-local `retrogl.dll` over AmigaMerlin's own Glide and display driver runs Quake II and Quake III on 1, 2 and 4 chips ([§13.3](#133-voodoo-5-6000-124-athlon-xp-2400-2026-09-24)); nothing in `system32` changes. Our h5 Glide now initialises here (H1–H7 fixed); its board open has not yet been run. Since 0.1.63 the same DLL can also be registered as the **system ICD** ([§10.5](#105-as-the-system-icd-0163)), which is how Counter-Strike 1.6 and UT99's OpenGL renderer reach it — UT99 OpenGL crashes at init on AmigaMerlin's own ICD and runs on ours. RtCW still forces its bundled Wicked3D driver on a Voodoo |
+| **`.243`** | Voodoo 2, 12 MB (4 MB frame buffer + 2 × 4 MB texture), 3D-only, in a Compaq Deskpro 2000 (Pentium P54C 166, no MMX, Windows 98 SE). INF `Class=MEDIA`, so it never shows as a display adapter. The card was in `.171` (Pentium 4, XP) until 2026-09; the BIOS leaves it unconfigured and the agent's `PCIRESCAN` re-enumerates it at every start | **Yes, Glide 2 since 2026-12-05:** our `glide2x_v2.dll`, game-local, under 3dfx's MiniGL runs Quake II and SiN at or above 3dfx's own Glide. Our Glide 3 for it (`glide3x_v2.dll`, under 3dfx's OpenGL ICD) is verified in the Win98 86Box VM, not yet on the box. Our MesaFX ICD is not used here: its builds target SSE, which a P54C lacks. The lane's doc: [`voodoo2/README.md`](voodoo2/README.md). History on `.171`: our ICD 0.1.60 over 3dfx's Glide 3.03.00, Quake II 57.2 fps (2026-08-29, [§13.2](#132-voodoo-2-171-pentium-4-28-ghz-2026-08-28--29)) |
+| **`.124`** | Voodoo 5 6000 (Strange God AGP reproduction, `121A:0009`, 4 VSA-100 chips) | **Every layer, yes:** our ICD (the system ICD, [§10.5](#105-as-the-system-icd-0163)), our h5 Glide with our Glide 2 layer and splash, and our vcr-kmd kernel driver (since 2026-09-26): 4-chip SLI, 2x/4x/8x AA, Quake II, Quake III, DOOM 3, UT99 and more ([§1](#1-status-at-a-glance)). The ICD first ran here on 2026-09-24, game-local over AmigaMerlin 3.1-R11's Glide and display driver ([§13.3](#133-voodoo-5-6000-124-athlon-xp-2400-2026-09-24)); RtCW still forces its bundled Wicked3D driver on a Voodoo |
 | **`.143`** | Voodoo 5 5500, second adapter behind a GeForce 6800 | The vintage lane's box. On 2026-08-14 **both open layers failed there, independently**: our ICD over the known-good retail Glide stopped at the mode set (I11); our h5 Glide (then a 920,669 B build) hung at Glide init under our ICD 0.1.31; and under the known-good vintage ICD our h5 Glide made the game fall back to Microsoft's Direct3D GL (`retro-3dfx/OPEN-STACK-ON-VSA100.md` §7) |
 | none | Voodoo 3 | The card this stack was built on (`.124`, July–August 2026) was **removed 2026-08-11**. Every Voodoo 3 result below is historical until one is refitted |
 
@@ -903,8 +905,8 @@ flowchart TD
     S -->|"GoldSrc<br/>Half-Life, CS 1.6"| GS["game-local opengl32.dll<br/>(GoldSrc imports opengl32 directly)"]:::a
     S -->|"native Glide<br/>UT99 / Unreal GlideDrv"| GL["glide2x.dll / glide3x.dll next to the exe<br/>and remove any nGlide wrapper"]:::a
     T3 & T2 & GS & HX --> G{"Voodoo 3 / 4 / 5?"}:::q
-    G -->|"yes"| GG["also drop the matching glide3x.dll in the game folder<br/>(h3 for Voodoo 3; nothing from h5 yet)"]:::a
-    G -->|"Voodoo 2"| V2["the box's stock Glide 3.03.00 in system32<br/>(our glide3x_cvg.dll is the next step)"]:::a
+    G -->|"yes"| GG["also drop the matching glide3x.dll in the game folder<br/>(h3 for Voodoo 3; on .124 our h5 Glide is system32's)"]:::a
+    G -->|"Voodoo 2"| V2["our glide2x_v2.dll / glide3x_v2.dll next to the exe<br/>(voodoo2/README.md); system32 keeps 3dfx's"]:::a
 ```
 
 Heretic II was never installed or tested. Never touch `system32\opengl32.dll`
@@ -930,20 +932,35 @@ result:
 6. **Reboots go through `scripts/fleet/safe-reboot.py`** after a `LICSTATUS`
    check — never a bare `REBOOT` (see `../CLAUDE.md`).
 
-### 10.2 Voodoo 2 (`.171`) — the current lane
+### 10.2 Voodoo 2 (`.243`) — the current lane
+
+The Voodoo 2 is in `.243` (Pentium 166, Windows 98 SE) since 2026-09. Its Glides
+are built by `voodoo2/build-v2.sh` for that CPU and staged **game-local**, beside
+the exe; system32 keeps 3dfx's 3.02.02 kit, which the box's own logon calls.
 
 ```bash
-python3 deploy/deploy171.py            # retrogl.dll into C:\Games\Quake2Complete, config backed up
-python3 deploy/deploy171.py --glide    # also our glide3x_cvg.dll as the game's glide3x.dll
-python3 deploy/deploy171.py --rollback # remove both, restore config.cfg
-BENCH_HOST=192.168.1.x python3 deploy/deploy171.py   # another box
+# Quake II through 3dfx's MiniGL on our Glide 2, on .243 (games on E:)
+python3 voodoo2/v2run.py --host 192.168.1.243 --game-dir 'E:\GAMES\Quake2Win9x' \
+    --dll voodoo2/out/glide2x_v2.dll --label q2-ours
+# ... through 3dfx's OpenGL ICD on our Glide 3
+python3 voodoo2/v2run.py --host 192.168.1.243 --game-dir 'E:\GAMES\Quake2Win9x' \
+    --gl-driver 3dfxvgl --dll3 voodoo2/out/glide3x_v2.dll --label q2-g3
+# the same in the Win98 build VM (86Box, agent on 127.0.0.1:19930)
+python3 voodoo2/v2run.py --port 19930 --dll3 voodoo2/out/glide3x_v2.dll --gl-driver 3dfxvgl
 ```
 
-Each DLL upload is checked by UPLOAD → DOWNLOAD → md5 on the host (the
-`q2run.bat` launcher upload is not). Nothing goes in `system32`, no registry, no
-reboot. `--rollback` kills `quake2.exe`, deletes the game-local `retrogl.dll`,
-`glide3x.dll` and `C:\retrogl.log`, and restores `config.cfg`; note that
-`--glide` keeps **no backup** of a pre-existing game-local `glide3x.dll`.
+`v2run.py` copies the DLL into the game folder for the run, keeps and puts
+back what was there (md5-checked), and brings home the timedemo, the
+`FX_V2_TRACE` log and any `FX_V2_SHOT` frames. Rollback = delete the
+game-local DLL. Reboot `.243` with `scripts/fleet/safe-reboot.py` between
+benchmark batches. Build, results, the VM test bed and every fix:
+[`voodoo2/README.md`](voodoo2/README.md).
+
+**History: `.171`, August 2026.** The card was in `.171` (Pentium 4, XP), where
+`deploy/deploy171.py` staged our ICD (and optionally `glide3x_cvg.dll`) into
+Quake II's folder, md5-checking each upload; `--rollback` removed both and
+restored `config.cfg` (`--glide` kept no backup of a game-local
+`glide3x.dll`). Those results are in [§13.2](#132-voodoo-2-171-pentium-4-28-ghz-2026-08-28--29).
 
 ### 10.3 Every game on a box — `driver-install`
 
@@ -1756,6 +1773,8 @@ it. Details: [`CHANGELOG.md`](CHANGELOG.md).
 | 2026-12-16 | fork `6b8968e` + `7889f81` + `60f2a0e` (branch `retro3dfx-osd` off `104fa84`) | OSD: `FX_GLIDE_OSD=fps/full` on-screen statistics (r10 R14, r13 C1) with `FX_GLIDE_OSD_KEY` / `FX_GLIDE_OSD_POS`: flat-shaded FIFO rectangles queued at swap time after the game's last draw, every register put back from its shadow, refused under AA; starts the Glide `RETRO3DFX_CAPS` table. Off: 104fa84 line for line + one test per hook (the C `grDrawTriangle` keeps its tail call); imports and export names identical. `60f2a0e` (review fixes): the hotkey also reads `GetAsyncKeyState`'s "pressed since" bit (7889f81 could not see a `UIKEY`), the caps table is one NUL-led blob (7889f81's `FX_GLIDE_OSD=0` marker sat after a pointer table, invisible to the panel), `GR_OSD_TRI` braced | diagnostic | — built (C variant md5 `6de3cc7d`; 7889f81's `cad72fe6` superseded), **not yet run on silicon** | 🧩 |
 | 2026-12-16 | fork `104fa84` (no change); `build-stack.sh --h5-only`; `tools/glide_dll_check.py` | The asm triangle-setup Glide rebuilt from the DEPLOYED commit (`glide3x_h5_x86.dll` `08255677`, 3DNow!/MMX/SSE by CPUID: `_trisetup_3DNow_*` on the Athlon XP) beside the C build (`fc681e11`), which is `.124`'s `0fa2da0a` but for the path-hashed image base, the link time and the checksum (relinked at its base: 9 bytes). Every import on XP SP3; nothing past SSE1 but `cpuid.c`'s CPUID-guarded SSE2 probe; the asm offsets equal `fxgasm.c` run on `.124`. Evidence and the A/B round: `vcr-kmd/evidence/perf_1216/asmglide/` | build | - built, **not yet on silicon** (the `c41b50d` asm build: +1.6 % Quake II / +0.5 % Quake III at 320x240 one chip, 2026-09-25) | 🧩 |
 | 2026-12-16 | fork branch `retro3dfx-asm-104fa84` `b11235b` (`104fa84` + TLS64-GUARD + PARTIALROW-4BIT r2 + CPU-PATH + LFB-DSTALIGN); `scripts/benchmarks/v56k_aa_round.py`; the A/B's `run_ab.sh`/`ab_check.py` | The asm A/B after two reviews: the asm DLL `9f294b84` (= the `104fa84` asm build + 6 objects, `compare_commits.txt`); the round stops after a failed cell (THE BOARD IS WEDGED always, any failure with `--stop-on-cell-failure`: exit 10); the preflight refuses an ICD file the round would overwrite; each attempt starts empty; `STAGE_OK` binds host/DLL/ICD; a profile must be this round's; the plain-x86 cells last (that path never ran on silicon either); H11 fixed. `vcr-kmd/evidence/perf_1216/asmglide/` | build + bench tooling | - built, **not yet on silicon** | 🧩 |
+| 2026-12-05 | fork branch `voodoo2` `38d0bfc`, `83ca6d9`; `voodoo2/build-v2.sh` | cvg Glide 2 for a plain Pentium (`.243`, P54C 166, Windows 98 SE): volatile MMIO + gcc fence (every `grSstQueryBoards` had hung: gcc hoisted the status read out of the idle loop), bounded FBI idle, CPUID-gated MTRRs, target-compiler asm offsets, an x87 `pow` (libmingwex's carries CMOV/FCOMI), `FX_V2_TRACE`, video filter threshold 0x180c18 | fix | Quake II under 3dfx's MiniGL 25.2 fps demo1 (3dfx's own Glide 24.0); SiN at parity (`voodoo2/results/`) | ✅ |
+| 2026-12-19 | fork branch `voodoo2-g3` `efd5787`, `be6b321` | cvg Glide 3 with every P54C fix; OUR splash in both Glides (3dfx's art deleted, the build fails on any of it); every chip wait bounded, counting only polls where the FIFO read pointer did not move; `FX_V2_SHOT`; Glide 3's alpha-only packed colour also sets `SST_SETUP_RGB` (86Box sized that packet one word a vertex short and stopped at Quake II's first triangle; 3dfx's shipped Glide 3 never sends it). Found by reading the frozen emulator's command FIFO (`voodoo2/tools/vmsup.py`) | fix + tooling | Quake II through `3dfxvgl` runs its timedemo in the Win98 86Box VM; **not yet run on `.243`** | 🧩 |
 
 ### 15.4 What was lost, and why
 
@@ -1979,22 +1998,22 @@ follow AmigaMerlin's Glide with our ICD on top, the fault is below the ICD.
 treat a stop at the mode set as I11, not as the V5 6000 lock-up, and record the
 `grSstWinOpen` arguments `retrogl.log` shows.
 
-### 17.2 Voodoo 2 (`.171`)
+### 17.2 Voodoo 2 (`.243`)
 
-1. Deploy our `glide3x_cvg.dll` (`deploy171.py --glide`) and A/B it against the
-   stock Glide 3.03.00 — the first 3D path on any box with no borrowed display
-   driver in it (the Glide still goes through the box's 3dfx kernel helpers).
-2. The remaining gap to the MiniGL (57.2 vs 90.7) is the lightmap pass. The
-   `SGIS_multitexture` path costs more than it saves (57.2 → 32.0). 0.1.60
-   established the cost is in our stack (the MiniGL takes the same SGIS path at
-   90.7) but not in the ICD DLL, so the suspect is `glide3x.dll` (the MiniGL
-   links glide2x, which has a different dual-TMU path); step 1 measures that.
-3. Software occlusion culling: the Voodoo 2 has no early-Z, Quake II touches
-   each pixel ~2.56× per pass and the CPU is ~69% idle — measure the ceiling
-   first.
-4. Paletted textures (`GR_TEXFMT_P_8`) to halve texel bandwidth.
-5. Watch the CPU floor: 5.4 ms of TNL for 4,728 vertices becomes binding once
-   fill time drops by about half.
+1. **A/B the `voodoo2-g3` builds on `.243`** against 3dfx's 3.02.02 kit, game-local
+   (`voodoo2/v2run.py`): Quake II demo1, demo2 and crusher through the MiniGL (Glide 2)
+   and through `3dfxvgl` (Glide 3), SiN, GLQuake, Hexen II. At least five runs an arm,
+   the same sound settings, `scripts/fleet/safe-reboot.py` between batches. Photograph
+   our splash on the box (`FX_V2_SHOT`).
+2. **Optimize the CPU side.** The box is CPU-bound (800x600 costs nothing at 640x480's
+   fps), so what Glide spends per triangle on a P54C is the lever. 3dfx's asm triangle
+   setup against our C build (`glide2x_v2.dll` vs `glide2x_v2_c.dll`) is the first
+   measurement.
+3. **Judge the video filter by eye** (0x180c18 against 3dfx's 0x080408): there is no
+   capture of the analog output, and `FX_V2_SHOT` sees the frame before the filter.
+4. The `.171` items (the ICD's lightmap pass, SGIS multitexture, occlusion culling,
+   paletted textures; August 2026) were about our ICD on a Pentium 4. They do not apply
+   while the card is in a Pentium 166 that our SSE builds of the ICD cannot run on.
 
 ### 17.3 ICD
 
