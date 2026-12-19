@@ -1,0 +1,10 @@
+# 3dfx art that must never be in a Voodoo 2 Glide we ship (build-v2.sh artcheck).
+# <name> <32 bytes, hex>: windows of the data arrays in 3dfx's GPL cvg sources,
+# glide2x/cvg/glide/src/splshdat.c (the 3Dfx logo + power shield splash) and
+# banner.inc (the FX_GLIDE_SHAMELESS_PLUG corner logo), both deleted on fork
+# branch voodoo2-g3. Our 2026-12-05 glide2x_v2.dll (built from the trees with
+# that art) contains all four - checked 2026-12-19, so a miss here is real.
+splash-text-texture 0e2e2e092903090d0f0e2e0a0908030202012239222222002133323231424241
+splash-hilite-texture 403d362d261f160f070100000000000000000000000000040c151c283141464f
+splash-vert0 1b9388438d65c4c1d1b587434a464e3ccbf87fbf570a013c6e693d4327ab9541
+plug-banner 225a26d548d5cfd513d627d505d548d5aeaca210000000000000000000000000

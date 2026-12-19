@@ -344,12 +344,12 @@
         {
           "file": "docs/fleet-inventory.md",
           "line": 51,
-          "quote": "| ADMIN-PC | current | 14 min ago | 1.97.1 |"
+          "quote": "| ADMIN-PC |"
         },
         {
           "file": "docs/fleet-inventory.md",
           "line": 51,
-          "quote": "512 MB, sm3.0 | Windows 7 |"
+          "quote": "| Windows 7 |"
         },
         {
           "file": "agent/shared/frameproto.h",
@@ -431,23 +431,33 @@
       "id": "pc-xp",
       "title": "Windows XP",
       "detail": [
-        "Pentium III to Core i5",
-        "GeForce and Radeon"
+        "Pentium III to Athlon 64",
+        "GeForce, Radeon, 3dfx"
       ],
-      "claim": "XP boxes range from a dual Pentium III to a Core i5-2400, on GeForce and Radeon cards",
+      "claim": "XP boxes range from a dual Pentium III to an Athlon 64 4000+, on GeForce, Radeon and Voodoo 5 cards",
       "file": "docs/machines/192.168.1.133-P3-DUAL.md",
       "line": 3,
       "quote": "Windows XP SP3 (5.1.2600), **dual Pentium III**",
       "also": [
         {
           "file": "docs/fleet-inventory.md",
-          "line": 48,
-          "quote": "Intel(R) Core(TM) i5-2400 CPU @ 3.10GHz, 3092 MHz x4 | 3316 MB | NVIDIA GeForce 8400GS (`10DE:10C3`), 512 MB, sm3.0 | Windows XP |"
+          "line": 44,
+          "quote": "AMD Athlon(tm) 64 Processor 4000+"
         },
         {
           "file": "docs/fleet-inventory.md",
           "line": 44,
-          "quote": "ATI Radeon HD 3850 AGP (`1002:9515`), 512 MB, sm3.0 | Windows XP |"
+          "quote": "ATI Radeon HD 3850 AGP (`1002:9515`)"
+        },
+        {
+          "file": "docs/fleet-inventory.md",
+          "line": 45,
+          "quote": "vcr-kmd Voodoo 5 6000 (open driver) (`121A:0009`)"
+        },
+        {
+          "file": "docs/fleet-inventory.md",
+          "line": 46,
+          "quote": "NVIDIA GeForce4 Ti 4600 (`10DE:0250`)"
         }
       ]
     },
@@ -455,13 +465,30 @@
       "id": "pc-7",
       "title": "Windows 7",
       "detail": [
-        "Core i5-2400",
-        "Radeon HD 5450"
+        "Core i5, Pentium E5300",
+        "GeForce GTX 1650"
       ],
-      "claim": "the Windows 7 box is a Core i5-2400 with a Radeon HD 5450",
+      "claim": "the Windows 7 boxes are a Core i5-2400 and Pentium Dual-Core E5300s, on GeForce GTX 1650 cards",
       "file": "docs/fleet-inventory.md",
-      "line": 51,
-      "quote": "Intel(R) Core(TM) i5-2400 CPU @ 3.10GHz, 3093 MHz x4 | 3317 MB | AMD Radeon HD 5450 (`1002:68F9`), 512 MB, sm3.0 | Windows 7 |"
+      "line": 48,
+      "quote": "Intel(R) Core(TM) i5-2400 CPU @ 3.10GHz",
+      "also": [
+        {
+          "file": "docs/fleet-inventory.md",
+          "line": 48,
+          "quote": "NVIDIA GeForce GTX 1650 (`10DE:1F82`), 4095 MB, sm3.0 | Windows 7 |"
+        },
+        {
+          "file": "docs/fleet-inventory.md",
+          "line": 55,
+          "quote": "| PENTIUM-D-PC |"
+        },
+        {
+          "file": "docs/fleet-inventory.md",
+          "line": 55,
+          "quote": "Pentium(R) Dual-Core CPU E5300 @ 2.60GHz"
+        }
+      ]
     },
     {
       "id": "pc-dos",
@@ -638,11 +665,11 @@
     },
     {
       "id": "source",
-      "text": "Every label, with the file, line and quote it comes from: docs/readme/src/data/ra-hero.json. Boxes as they reported themselves in docs/fleet-inventory.md (2026-10-03).",
-      "claim": "the inventory the box rows come from was rendered on 2026-10-03",
+      "text": "Every label, with the file, line and quote it comes from: docs/readme/src/data/ra-hero.json. Boxes as they reported themselves in docs/fleet-inventory.md (2026-12-19).",
+      "claim": "the inventory the box rows come from was rendered on 2026-12-19",
       "file": "docs/fleet-inventory.md",
       "line": 22,
-      "quote": "*Rendered 2026-10-03 08:33 from records in"
+      "quote": "*Rendered 2026-12-19 09:25 from records in"
     }
   ]
 }

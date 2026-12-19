@@ -23,6 +23,8 @@ CR = Path(__file__).resolve().parents[2] / "voodoo-cleanroom"
 MAIN_CR = Path("/home/voidsstr/development/retro-agent/voodoo-cleanroom")
 TREE = next((p / "build/retro3dfx-glide-v2/glide2x/cvg" for p in (CR, MAIN_CR)
              if (p / "build/retro3dfx-glide-v2/glide2x/cvg").is_dir()), None)
+FORK = TREE.parents[1] if TREE else None          # the fork clone's root
+TREE3 = FORK / "glide3x/cvg" if FORK and (FORK / "glide3x/cvg").is_dir() else None
 OUT = CR / "voodoo2/out"
 
 
@@ -61,7 +63,10 @@ def test_idle_fbi_loop_is_bounded():
 def test_built_idle_loop_rereads_status_each_iteration():
     """The binary check that caught the bug: inside sst1InitIdleFBINoNOP every
     fence (xchg) must be followed by a fresh load of the status register."""
-    dll = OUT / "glide2x_v2.dll"
+    # the shipped DLL is stripped (build-v2.sh); .full keeps the symbols
+    dll = OUT / "glide2x_v2.dll.full"
+    if not dll.is_file():
+        dll = OUT / "glide2x_v2.dll"
     od = shutil.which("i686-w64-mingw32-objdump")
     if not dll.is_file() or not od:
         pytest.skip("glide2x_v2.dll or mingw objdump absent - run build-v2.sh")
@@ -143,3 +148,221 @@ def test_video_filter_default_threshold_covers_a_dither_step():
     thr = 0x180c18
     r, g, b = thr >> 16, (thr >> 8) & 0xFF, thr & 0xFF
     assert r > 8 and g > 4 and b > 8          # strictly above one dither step
+
+
+# ======================================================================
+# 2026-12-19, fork branch voodoo2-g3: Glide 3 for cvg, our splash, bounded
+# waits (G3), FX_V2_SHOT. Built by build-v2.sh; NOT yet run on hardware.
+# ======================================================================
+
+def src3(rel):
+    if TREE3 is None:
+        pytest.skip("glide3x/cvg absent in the fork clone - Glide 3 fixes NOT checked")
+    return (TREE3 / rel).read_text(errors="replace")
+
+
+def both(rel_g2, rel_g3=None):
+    """(name, text) for the same file in the Glide 2 and Glide 3 cvg trees."""
+    return [("glide2x", src(rel_g2)), ("glide3x", src3(rel_g3 or rel_g2))]
+
+
+def test_glide3_carries_every_p5_fix():
+    h = src3("incsrc/fxhal.h")
+    assert "#define GET(s) (*(volatile FxU32 *)&(s))" in h
+    assert "#define SET(d,s) (*(volatile FxU32 *)&(d)) = (s)" in h
+    u = src3("init/util.c")
+    assert "#define GET(s)       (*(volatile FxU32 *)(s))" in u
+    gcc = src3("init/sst1init.h").split(
+        "#elif defined(__GNUC__) && (defined(__i386__) || defined(__x86_64__))", 1)[1][:400]
+    assert "__asm__ __volatile__" in gcc and '"memory"' in gcc
+    c = src3("init/sst1init.c")
+    assert "if (enableP && !sst1InitCpuHasMtrr())" in c
+    assert (TREE3 / "init/p5math.c").is_file()
+    mk = src3("glide3/src/Makefile.mingw")
+    assert "../../init/p5math.o" in mk
+    assert 'sh fxgasm_cross.sh "$(CC)" "$(CFLAGS)"' in mk
+    assert "ISET(sst->videoFilterRgbThreshold, 0x180c18);" in src3("init/video.c")
+
+
+def test_glide3_fxgasm_cross_offsets_are_32bit():
+    sh = src3("glide3/src/fxgasm_cross.sh")
+    assert "kGCStateInvalid" in sh and "kCurGCOffset" in sh
+    inl = TREE3 / "glide3/src/fxinline.h"
+    if not inl.is_file():
+        pytest.skip("glide3x fxinline.h not generated - run build-v2.sh")
+    t = inl.read_text()
+    # measured from the target compiler 2026-12-19; a 64-bit host fxgasm gives
+    # other values (it gave reg_ptr 0x08 and fog 0x80 for Glide 2)
+    assert "#define kCurGCOffset 0x2CUL" in t
+    assert "#define kTriProcOffset 0x344UL" in t
+    assert "#define kGCStateInvalid 0x280UL" in t
+    assert "#define kInternalFogTableEntryCount 0x40" in t
+
+
+# ---- G3: no wait on the chip may spin forever ------------------------------------
+
+def _spin_limits():
+    h = (FORK / "swlibs/fxmisc/v2trace.h").read_text() if FORK else pytest.skip("no fork clone")
+    import re
+    lim = int(re.search(r"#define V2_SPIN_LIMIT\s+(0x[0-9A-Fa-f]+)", h).group(1), 16)
+    wed = int(re.search(r"#define V2_SPIN_WEDGED\s+(0x[0-9A-Fa-f]+)", h).group(1), 16)
+    return lim, wed
+
+
+def test_spin_limit_is_seconds_not_microseconds():
+    lim, wed = _spin_limits()
+    # one PCI status read is ~0.5-1 us: >= 1M reads is >= ~1 s, far past any
+    # real wait (a fill is ms, a vsync 16 ms); < 64M keeps a hang under a minute
+    assert 0x100000 <= lim < 0x4000000
+    assert 0 < wed <= 0x10000 and wed < lim
+
+
+def test_every_chip_wait_is_bounded_in_both_trees():
+    for name, f in both("glide/src/fifo.c", "glide3/src/fifo.c"):
+        assert 'sst1InitNoteWedged("_FifoMakeRoom"' in f, name
+        assert "v2limit = sst1InitSpinLimit()" in f, name
+    for name, g in both("glide/src/gglide.c", "glide3/src/gglide.c"):
+        assert 'sst1InitNoteWedged("grBufferSwap pending"' in g, name
+        assert "while (grBufferNumPending() > 6)\n    ;" not in g, name   # the old spin
+    for name, u in both("init/util.c"):
+        for where in ("sst1InitIdleLoop", "sst1InitPciFifoIdleLoop", "sst1InitIdleFBI",
+                      "sst1InitClearSwapPending vsync"):
+            assert 'sst1InitNoteWedged("%s"' % where in u, (name, where)
+        assert "volatile FxU32 sst1InitWedged = 0;" in u, name
+    for name, v in both("init/video.c"):
+        assert 'sst1InitNoteWedged("sst1InitMonitorDetect vsync"' in v, name
+        assert 'sst1InitNoteWedged("sst1InitMonitorDetect beam"' in v, name
+
+
+def test_wedge_state_clears_at_init_and_shutdown():
+    for name, c in both("init/sst1init.c"):
+        shut = c.split("FX_EXPORT FxBool FX_CSTYLE sst1InitShutdown(FxU32 *sstbase)", 1)[1]
+        shut = shut[:shut.index("\n}\n")]
+        assert "sst1InitClearWedged();" in shut, name
+        reg = c.split("FX_EXPORT FxBool FX_CSTYLE sst1InitRegisters(FxU32 *sstbase)", 1)[1][:1200]
+        assert "sst1InitClearWedged();" in reg, name
+
+
+# ---- the splash is ours: no 3dfx art, no plugin -------------------------------------
+
+PIN = Path(__file__).resolve().parents[1] / "native/vcrsplash_pin.h"
+
+
+def test_splash_is_compiled_in_from_our_art():
+    art = (FORK / "swlibs/fxmisc/vcrsplash_art.h") if FORK else None
+    if art is None or not art.is_file():
+        pytest.skip("no fork clone - splash NOT checked")
+    # the same art as the V5's splash plugin, byte for byte
+    assert art.read_bytes() == PIN.read_bytes()
+    for name, g in both("glide/src/gsplash.c", "glide3/src/gsplash.c"):
+        assert '#include "vcrsplash_art.h"' in g, name
+        assert '#include "splshdat.c"' not in g, name          # 3dfx's logo mesh + textures
+        assert "vs_frame(L, t_ms, vs_verts, VS_MAX_TRIS)" in g, name
+        assert "QueryPerformanceCounter" in g, name
+    for rel in ("glide2x/cvg/glide/src/splshdat.c", "glide3x/cvg/glide3/src/splshdat.c",
+                "glide2x/cvg/glide/src/banner.inc", "glide3x/cvg/glide3/src/banner.inc"):
+        assert not (FORK / rel).exists(), rel
+
+
+def test_no_splash_plugin_is_loaded():
+    import re
+    for name, g in both("glide/src/gsst.c", "glide3/src/gsst.c"):
+        code = re.sub(r"/\*.*?\*/", "", g, flags=re.S)
+        assert not re.search(r'LoadLibrary\w*\s*\(\s*"3dfxspl', code, re.I), name
+        assert "grSplash(0.0f, 0.0f," in code, name      # the built-in one still plays
+    for name, mk in both("glide/src/Makefile.mingw", "glide3/src/Makefile.mingw"):
+        assert "-DGLIDE_SPLASH" in mk, name
+        assert "-DGLIDE_PLUG" not in mk.replace("no -DGLIDE_PLUG", ""), name
+
+
+def _old_art_bytes():
+    """The art the signatures must come from: the fork's cvg sources before
+    voodoo2-g3 deleted them (commit 83ca6d9)."""
+    import re, struct
+    def show(rel):
+        r = subprocess.run(["git", "-C", str(FORK), "show", "83ca6d9:" + rel],
+                           capture_output=True, text=True)
+        if r.returncode:
+            pytest.skip("fork history unavailable")
+        return r.stdout
+    sd = show("glide2x/cvg/glide/src/splshdat.c")
+    def arr(name):
+        i = sd.index(name); j = sd.index("{", i); return sd[j + 1:sd.index("};", j)]
+    blobs = []
+    for name in ("text_3dfinfo_image[]", "hilite_3dfinfo_image[]"):
+        blobs.append(bytes(int(x, 0) for x in re.findall(r"0x[0-9a-fA-F]+|\b\d+\b", arr(name))))
+    fl = [float(x) for x in re.findall(r"-?\d+\.\d+(?:e-?\d+)?", arr("vert_0[]"))]
+    blobs.append(struct.pack("<%df" % len(fl), *fl))
+    ban = show("glide2x/cvg/glide/src/banner.inc")
+    sh = [int(x, 16) for x in re.findall(r"0x([0-9a-fA-F]{4})", ban)]
+    blobs.append(struct.pack("<%dH" % len(sh), *sh))
+    return blobs
+
+
+def _signatures():
+    rows = [l.split() for l in (CR / "voodoo2/art-signatures.txt").read_text().splitlines()
+            if l.strip() and not l.startswith("#")]
+    return [(n, bytes.fromhex(h)) for n, h in rows]
+
+
+def test_art_signatures_really_are_3dfx_art():
+    """The check must be able to fail: every signature is a window of 3dfx's
+    own splash or banner data."""
+    if FORK is None:
+        pytest.skip("no fork clone")
+    blobs = _old_art_bytes()
+    sigs = _signatures()
+    assert len(sigs) == 4
+    for (name, sig), blob in zip(sigs, blobs):
+        assert len(sig) == 32 and sig in blob, name
+
+
+def test_built_dlls_carry_no_3dfx_art():
+    dlls = [OUT / n for n in ("glide2x_v2.dll", "glide2x_v2_c.dll", "glide3x_v2.dll")]
+    if not all(d.is_file() for d in dlls):
+        pytest.skip("Voodoo 2 DLLs not built - run build-v2.sh")
+    sigs = _signatures()
+    for d in dlls:
+        data = d.read_bytes()
+        assert [n for n, s in sigs if s in data] == [], d.name
+
+
+# ---- FX_V2_SHOT: the frame capture's arithmetic ------------------------------------
+
+def test_v2shot_converts_and_lays_out_a_bmp():
+    hdr = FORK / "swlibs/fxmisc/v2shot.h" if FORK else None
+    cc = shutil.which("gcc")
+    if hdr is None or not hdr.is_file() or not cc:
+        pytest.skip("v2shot.h or gcc absent")
+    drv = r"""
+#include <stdio.h>
+#include <string.h>
+#include "%s"
+int main(void){
+  unsigned long l[8]; unsigned char h[54], row[16]; unsigned short px[3] = {0xffff, 0x0000, 0xf800};
+  unsigned n = v2shot_parse_list(" 30,300;900, x", l, 8);
+  printf("%%u %%lu %%lu %%lu\n", n, l[0], l[1], l[2]);
+  printf("%%d %%d\n", v2shot_wanted(l, n, 300), v2shot_wanted(l, n, 31));
+  printf("%%lu %%lu\n", v2shot_row_bytes(640), v2shot_row_bytes(3));
+  printf("%%lu\n", v2shot_bmp_header(h, 640, 480));
+  printf("%%c%%c %%u %%u %%u\n", h[0], h[1], h[18] | (h[19] << 8), h[22] | (h[23] << 8), h[28]);
+  memset(row, 0xAA, sizeof row);
+  v2shot_565_row(px, 3, row);
+  for (int i = 0; i < 12; i++) printf("%%02x", row[i]); printf("\n");
+  n = v2shot_parse_list("", l, 8); printf("%%u\n", n);
+  return 0; }
+""" % hdr
+    with tempfile.TemporaryDirectory() as d:
+        c = Path(d) / "t.c"; c.write_text(drv)
+        exe = Path(d) / "t"
+        r = subprocess.run([cc, "-O1", str(c), "-o", str(exe)], capture_output=True, text=True)
+        assert r.returncode == 0, r.stderr
+        out = subprocess.run([str(exe)], capture_output=True, text=True).stdout.splitlines()
+    assert out[0] == "3 30 300 900"
+    assert out[1] == "1 0"
+    assert out[2] == "1920 12"                 # 3 px * 3 B = 9 -> padded to 12
+    assert out[3] == str(54 + 1920 * 480)
+    assert out[4] == "BM 640 480 24"
+    # white -> ffffff, black -> 000000, pure red -> BGR 0000ff; pad zeroed (was 0xAA)
+    assert out[5] == "ffffff" "000000" "0000ff" "000000"
+    assert out[6] == "0"
