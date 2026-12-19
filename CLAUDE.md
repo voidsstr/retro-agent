@@ -2525,6 +2525,19 @@ HKLM). First sync there: 52 titles / 56.8 GB, 64 gated (the Win98 DOS packs,
   (`-connect`) dies in `ucrtbase.dll` 0xC0000409 at the splash on Win10 26300 while the
   menu-only shortcut works - still OPEN.
 
+**Every Windows 10+ PC gets ITS GAME ICONS IN A DESKTOP SUBFOLDER, never loose
+(user directive, 2026-12-19).** Set such a box up with `ModernGamesOnly=1`, which
+files every shortcut in `Public Desktop\Retro Games`. **Not** `ManageModernWindows=1`:
+that takes the managed path, and the shortcuts land loose on the desktop like on a
+fleet XP box. **`retro-autodeploy` syncs a games-only box since 2026-12-19**
+(`host_policy.games_only`, d93ab9d2). Before that it skipped it as "not managed", so
+a new title never reached `.252` without a hand-issued `GAMESYNC RESET` + `START`.
+**Defender runs on these boxes and quarantines as the file is copied:** CS:S v34's
+repack `DedicatedServer.exe` came out as `Trojan:Win32/CryptInject!MSR` and showed
+up as `failed_files: 1`. A title that "finished with errors" gets no shortcut, so
+the icon was missing too. The file was dropped from the library (it is not part of
+the game). Read `Get-MpThreatDetection` before you retry a failed file on Win10.
+
 **NEVER detect the OS with `GetVersionEx` here.** It reports **6.2 (Windows 8)**
 on every 8.1/10/11 machine unless the EXE carries a manifest naming the newer
 `<supportedOS>` GUIDs, and `retro_agent.exe` has no manifest at all — its only
