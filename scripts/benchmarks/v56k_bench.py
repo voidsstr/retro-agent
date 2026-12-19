@@ -3417,9 +3417,19 @@ async def run_one(box, title, w, h, depth, cfg, glide_key, args, versions=None):
     exited = None
     t_launch = time.time()
     last_poll = 0.0
+    poll_failures = 0
     await asyncio.sleep(12)
     while time.time() < deadline:
-        data = await box.download(title.log)
+        # One slow poll is not the end of the run (2026-12-19, .124): a DOWNLOAD
+        # of DOOM 3's log timed out while the game loaded, the TimeoutError left
+        # run_one, and doom3.exe stayed running while the next two cells
+        # (Quake III, Quake II) were measured beside it. A poll that fails is
+        # counted and the loop keeps polling until max_run.
+        try:
+            data = await box.download(title.log)
+        except (asyncio.TimeoutError, TimeoutError, OSError):
+            poll_failures += 1
+            data = None
         if data:
             raw = data.decode("ascii", errors="replace")
             parsed = title.parse(raw)
@@ -3582,6 +3592,11 @@ async def run_one(box, title, w, h, depth, cfg, glide_key, args, versions=None):
     row.update(parsed)
     row.update(title.attribution(raw))
     row["status"] = "ok"
+    if poll_failures:
+        # said, not hidden: a poll that failed is the agent being slow, and a
+        # number from a run the bench could not watch should carry that
+        row["notes"] = ((row.get("notes", "") + "; ") if row.get("notes") else "") + \
+            f"{poll_failures} log poll(s) failed (timeout/connection) and were retried"
     # What the engine REPORTED beats what a file-size probe guessed. A Mesa
     # renderer string is the AmigaMerlin ICD (or a copy of it); a 3dfx MiniGL
     # never says "Mesa". Reconcile the label, and say that it was reconciled.
@@ -4085,6 +4100,18 @@ async def amain(args):
                         # that timed out (innermost frame in this file)
                         "notes": _where(e)})
             log(f"    !! {row['status']}  at {row['notes']}")
+            # A runner that died mid-cell may have left its game RUNNING
+            # (2026-12-19: doom3.exe was still up through the next two cells
+            # of the round, which then measured beside it). Close it now -
+            # WM_CLOSE first, as after every run - and say what happened.
+            try:
+                gone = await graceful_kill(box, t.proc)
+                row["notes"] += (f"; after the error {t.proc} was closed or not running" if gone
+                                 else f"; after the error {t.proc} had to be FORCE-killed")
+            except Exception as ke:
+                row["notes"] += (f"; could not close {t.proc} after the error "
+                                 f"({type(ke).__name__}) - LATER CELLS MAY RUN BESIDE IT")
+            log(f"    {row['notes'].rsplit('; ', 1)[-1]}")
         if checked.get(t.tid) and not row.get("notes"):
             row["notes"] = checked[t.tid]
         append_row(csv_path, row)

@@ -1,0 +1,13 @@
+box ICD before: 49bc99d38ce89da4193311ef5033a6b5 (2887502 bytes), kept in /tmp/claude-1000/s/853737761776/scratchpad/box_icd_before_tr0.dll
+staged opengl32_retail_v0.1.100t.dll 49bc99d38ce89da4193311ef5033a6b5
+tr0_640x480_0.png (640, 480)
+tr0_640x480_1.png (640, 480)
+tr0_640x480_2.png (640, 480)
+closed cleanly
+texreval: RETROGL_TEXREVAL=0 [off: every texture bit revalidates, as 0.1.99] (fxtexreval.h)
+texreval totals: RETROGL_TEXREVAL=0 - 2 texture-state update(s), 0 clean (only planes, the active unit or nothing the validations read), 0 cop(ies) dropped by a program or texture-matrix update; ran/not run: hardware check 0/0, render state 0/0, vertex state 0/0
+texreval: RETROGL_TEXREVAL=0 [off: every texture bit revalidates, as 0.1.99] (fxtexreval.h)
+texreval totals: RETROGL_TEXREVAL=0 - 4 texture-state update(s), 0 clean (only planes, the active unit or nothing the validations read), 0 cop(ies) dropped by a program or texture-matrix update; ran/not run: hardware check 0/0, render state 0/0, vertex state 0/0
+texreval: RETROGL_TEXREVAL=0 [off: every texture bit revalidates, as 0.1.99] (fxtexreval.h)
+texreval totals: RETROGL_TEXREVAL=0 - 3023611 texture-state update(s), 6815 clean (only planes, the active unit or nothing the validations read), 0 cop(ies) dropped by a program or texture-matrix update; ran/not run: hardware check 3294811/0, render state 3294811/0, vertex state 3004006/0
+box ICD restored to 49bc99d38ce89da4193311ef5033a6b5

@@ -1,0 +1,22 @@
+Traceback (most recent call last):
+  File "/home/voidsstr/development/retro-agent/.claude/worktrees/d3ref/scripts/benchmarks/v56k_aa_round.py", line 1379, in <module>
+    main()
+    ~~~~^^
+  File "/home/voidsstr/development/retro-agent/.claude/worktrees/d3ref/scripts/benchmarks/v56k_aa_round.py", line 1375, in main
+    raise SystemExit(asyncio.run(amain(a)))
+                     ~~~~~~~~~~~^^^^^^^^^^
+  File "/usr/lib/python3.14/asyncio/runners.py", line 204, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "/usr/lib/python3.14/asyncio/runners.py", line 127, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/usr/lib/python3.14/asyncio/base_events.py", line 719, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/home/voidsstr/development/retro-agent/.claude/worktrees/d3ref/scripts/benchmarks/v56k_aa_round.py", line 980, in amain
+    cells = load_cells(a.cells_file) if a.cells_file else (AAF_CELLS if aaf else DEFAULT_CELLS)
+            ~~~~~~~~~~^^^^^^^^^^^^^^
+  File "/home/voidsstr/development/retro-agent/.claude/worktrees/d3ref/scripts/benchmarks/v56k_aa_round.py", line 414, in load_cells
+    raise ValueError(f"{name}: the first {title} cell must be a *_warm warm-up")
+ValueError: d3_099_640: the first doom3:retrogl cell must be a *_warm warm-up

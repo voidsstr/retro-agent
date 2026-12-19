@@ -1940,6 +1940,37 @@ def test_the_runner_calls_a_titles_cleanup_after_the_kill(bench):
     assert "CLEANUP FAILED" in src
 
 
+def test_a_failed_log_poll_does_not_end_the_run(bench):
+    """2026-12-19, .124: one DOWNLOAD of DOOM 3's log timed out while the game
+    loaded, the TimeoutError left run_one, and doom3.exe stayed running while
+    the round's next two cells (Quake III, Quake II) were measured beside it.
+    A poll that fails is counted, said on the row, and the loop polls on."""
+    import inspect
+    src = inspect.getsource(bench.run_one)
+    loop = src.index("while time.time() < deadline:")
+    call = src.index("data = await box.download(title.log)", loop)
+    guard = src.rindex("try:", loop, call)
+    assert src[guard:call].count("\n") == 1, "the poll's DOWNLOAD is not the first line of its try"
+    handler = src.index("except (asyncio.TimeoutError, TimeoutError, OSError):", call)
+    body = src[handler:src.index("if data:", handler)]
+    assert "poll_failures += 1" in body and "data = None" in body
+    assert "raise" not in body and "break" not in body, "a failed poll must not end the loop"
+    assert "log poll(s) failed" in src, "a row from a run with failed polls must say so"
+
+
+def test_a_cell_that_errors_closes_its_game(bench):
+    """The same event from the other end: whatever ended a cell in an
+    exception, the campaign closes that cell's game (WM_CLOSE first, as after
+    every run) before the next cell starts, and the row says what it found."""
+    import inspect
+    src = inspect.getsource(bench.amain)
+    keep = src.index("except Exception as e:                      # keep the campaign alive")
+    kill = src.index("await graceful_kill(box, t.proc)", keep)
+    assert kill < src.index("append_row(csv_path, row)", keep), \
+        "the game must be closed before the error row is written and the next cell starts"
+    assert "LATER CELLS MAY RUN BESIDE IT" in src, "a failed close must be said, never swallowed"
+
+
 # --- --ini knobs (2026-12-05: the UT99 CacheSizeMegs / GlideDrv RefreshRate A/B) ---
 
 def test_ini_knobs_parse_strictly(bench):

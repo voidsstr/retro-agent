@@ -1,0 +1,2 @@
+stamp,title,engine,api,res,width,height,colordepth,aa_cfg,chips,samples,aa_label,avg_fps,frames,seconds,gl_renderer,gl_vendor,mode_line,pixelformat,aa_verified,game_exe,game_size,game_md5,driver_pkg,driver_ver,glide3x_md5,icd_md5,os_build,agent_ver,gpu,cpu_mhz,mem_avail_mb,mem_load_pct,texture_mode,texture_compression,status,notes
+2026-12-19T20:54:01.600239+00:00,DOOM 3,,opengl-cleanroom-0.1.99,640x480,,,32,5,4,1,4chip-noaa,,,,,,,,,,,,,,,,,,,,,,,,error: TimeoutError: ,amain:4066 > run_one:3422 > download:235

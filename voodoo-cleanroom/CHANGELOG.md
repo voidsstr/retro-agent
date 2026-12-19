@@ -12,6 +12,31 @@ injected into `GL_RENDERER` so logs and benchmarks self-document. The stamp is
 specpicks DB (`retro_benchmark_runs`) carries a `driver_stack` JSON naming the
 exact composition of all three layers, and `driver_version` = the ICD version.
 
+## Candidate, not released — `RETROGL_TEXREVAL` (2026-12-19, rejected on `.124`)
+
+Fork branch `retro3dfx-texgen`: `c4bbd9e` (the change) and `db9b3d2` (the hold update moved above
+the skip block's counter chain, same behaviour). Off 0.1.99's `7018a68`; fork master is unchanged.
+Test build `49bc99d3`, stamped `[voodoo-cleanroom 0.1.100-texreval2]`. `.buildnum` stays 99, so the
+next release is still 0.1.100.
+
+**The idea.** Mesa raises `_NEW_TEXTURE` for a `glTexGen` plane change and for `glActiveTexture`,
+and `fxRunPipeline` then reruns `fxCheckIsInHardware`, `fxDDChooseRenderState` and
+`fxChooseVertexState`. `fxtexreval.h` skipped them when nothing they read had changed: a snapshot of
+the texture attribute segments they read, a stamp moved by eleven driver hooks, and holds for the
+fog, program, render-mode, point and polygon bits.
+
+**Measured on `.124`, one boot, cfg 5, 32 bpp, A-B-A-B:** DOOM 3 640x480 bump 11.8 / 11.8 fps with
+the switch at 0 and at 1, 1024x768 9.5 / 9.5; Quake III 1024x768 compressed 132.8 / 132.6 against
+132.6 / 132.6; Quake II 1024x768 167.2 / 167.3 against 167.0 / 167.5. The keep rule was +1.5 % in
+DOOM 3.
+
+**Why.** The candidate's own counters, DOOM 3 demo1, 2,148 frames: 3.3 million hardware checks, of
+which 6,749 were skipped (0.2 %, about three a frame). The updates DOOM 3 makes nearly always change
+something the validations read. Quake III's frames were identical and Quake II's differed only in one
+animated model's pose. DOOM 3's frames differed at low level. Captures drift between two runs of one
+build there, and no same-arm repeat was taken, so whether the switch moves a pixel is not
+established. Evidence and the candidate's tests: `vcr-kmd/evidence/perf_1219/icd100/`.
+
 ## 0.1.99 — `RETROGL_CUBEMAP` defaults to `doom3`: DOOM 3's skies and reflections drawn face by face without setting anything (2026-12-18; `.124`'s system ICD from 11:05 the same day)
 
 Fork `retro3dfx-099-facedefault` `ae3ddc0` (the change) + `7018a68` (build tag), off 0.1.98's

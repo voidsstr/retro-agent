@@ -1,0 +1,40 @@
+[14:47:53] AA round cfg 5 (4chip-noaa) on 192.168.1.124: 17 timed cell(s), shots none
+[14:47:53] safe-reboot ...
+[14:50:09]   agent back; settling 150 s
+[14:52:39]   preflight ok: {'SliAA': 0, 'SliAALive': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0, 'SliAAVendorRecipe': 1, 'PalGuard': 1, 'ClutRead': 1, 'D3DSafe': 19, 'D3DFeat': 3, 'AaFilter': None}
+[14:57:31]   [1/17] d3_warm        doom3:retrogl   640x480x32  11.7 fps
+[15:02:19]   [2/17] d3_off_a       doom3:retrogl   640x480x32  11.8 fps
+[15:07:04]   [3/17] d3_on_a        doom3:retrogl   640x480x32  11.8 fps
+[15:11:47]   [4/17] d3_off_b       doom3:retrogl   640x480x32  11.8 fps
+[15:16:35]   [5/17] d3_on_b        doom3:retrogl   640x480x32  11.8 fps
+[15:22:10]   [6/17] d3_off_1024    doom3:retrogl   1024x768x32  9.5 fps
+[15:27:43]   [7/17] d3_on_1024     doom3:retrogl   1024x768x32  9.5 fps
+[15:28:37]   [8/17] q3_warm        quake3:retrogl  1024x768x32  131.2 fps
+[15:29:17]   [9/17] q3_off_a       quake3:retrogl  1024x768x32  132.8 fps
+[15:29:57]   [10/17] q3_on_a        quake3:retrogl  1024x768x32  132.6 fps
+[15:30:38]   [11/17] q3_off_b       quake3:retrogl  1024x768x32  132.6 fps
+[15:31:18]   [12/17] q3_on_b        quake3:retrogl  1024x768x32  132.6 fps
+[15:31:47]   [13/17] q2_warm        quake2:retrogl  1024x768x32  165.9 fps
+[15:32:15]   [14/17] q2_off_a       quake2:retrogl  1024x768x32  167.2 fps
+[15:32:43]   [15/17] q2_on_a        quake2:retrogl  1024x768x32  167.0 fps
+[15:33:11]   [16/17] q2_off_b       quake2:retrogl  1024x768x32  167.3 fps
+[15:33:39]   [17/17] q2_on_b        quake2:retrogl  1024x768x32  167.5 fps
+[15:33:39]   diag after: {'SliAALive': 0, 'SliAA': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0}; ring 651296 bytes
+[15:33:39] round done -> voodoo-cleanroom/vcr-kmd/evidence/perf_1219/icd100/round_100/round.json
+[15:33:39]   d3_warm        640x480x32  11.7
+[15:33:39]   d3_off_a       640x480x32  11.8
+[15:33:39]   d3_on_a        640x480x32  11.8
+[15:33:39]   d3_off_b       640x480x32  11.8
+[15:33:39]   d3_on_b        640x480x32  11.8
+[15:33:39]   d3_off_1024    1024x768x32  9.5
+[15:33:39]   d3_on_1024     1024x768x32  9.5
+[15:33:39]   q3_warm        1024x768x32  131.2
+[15:33:39]   q3_off_a       1024x768x32  132.8
+[15:33:39]   q3_on_a        1024x768x32  132.6
+[15:33:39]   q3_off_b       1024x768x32  132.6
+[15:33:39]   q3_on_b        1024x768x32  132.6
+[15:33:39]   q2_warm        1024x768x32  165.9
+[15:33:39]   q2_off_a       1024x768x32  167.2
+[15:33:39]   q2_on_a        1024x768x32  167.0
+[15:33:39]   q2_off_b       1024x768x32  167.3
+[15:33:39]   q2_on_b        1024x768x32  167.5

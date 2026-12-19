@@ -1,0 +1,16 @@
+[15:34:14] image-quality pass on 192.168.1.124: 1 config(s) x 2 game(s) at 1024x768 x32, stack retrogl, lossless
+[15:34:14] every capture's launch batch sets: SSTH3_SLI_AA_CONFIGURATION=<per config> FX_GLIDE_SWAPINTERVAL=0 FX_GLIDE_SWAPPENDINGCOUNT=(unset) FX_GLIDE_NO_PLUGIN=(unset) FX_GAMMA=(unset) FX_DITHER=(unset) FX_LOD_BIAS=(unset) RETROGL_TEXCOMPRESS=(unset) RETROGL_COLOR16=(unset) RETROGL_EMULATE=(unset) RETROGL_DOT3=(unset) RETROGL_CUBEMAP=(unset) RETROGL_STENCIL2S=(unset) RETROGL_ZBIAS=(unset) RETROGL_AA_LOD_BIAS=(unset) RETROGL_TNL_COMPACT=(unset) RETROGL_TNL_REUSE=0 RETROGL_VBO=(unset) FX_GLIDE_OSD=(blank: unset, over the Glide key) FX_GLIDE_OSD_KEY=(blank: unset, over the Glide key) FX_GLIDE_OSD_POS=(blank: unset, over the Glide key) FX_GLIDE_AA_FILTER=(blank: unset, over the Glide key) FX_GLIDE_AA_LOD_BIAS=(blank: unset, over the Glide key) FX_GLIDE_AA8_ROOKS=(blank: unset, over the Glide key) RETROGL_TEXREVAL=1  (--env: RETROGL_TEXREVAL=1 RETROGL_TNL_REUSE=0)
+[15:34:14] output -> voodoo-cleanroom/vcr-kmd/evidence/perf_1219/icd100/shots_q_1
+[15:34:14] 
+[15:34:14] ===== [1/1] cfg 5 (4chip-noaa) =====
+[15:34:19]     q3config.cfg: 6404 bytes - kept, put back byte for byte after every run
+[15:34:19]     q3config.cfg: the box asks for r_ext_compressed_textures '1'
+[15:34:19]     fleetres.cfg: 254 bytes - kept, put back byte for byte after every run
+[15:34:30]     cleanup: q3config.cfg: put back, 6404 bytes, read back (r_ext_compressed_textures '0' -> '1', r_textureMode 'GL_LINEAR_MIPMAP_NEAREST' -> 'GL_LINEAR_MIPMAP_LINEAR'); fleetres.cfg: put back, 254 bytes, read back (r_ext_compressed_textures '0' -> None, r_textureMode 'GL_LINEAR_MIPMAP_NEAREST' -> None)
+[15:34:31]   Quake III Arena                  quake3_1024x768x32_cfg5_4chip-noaa.png  2359314 bytes  1024x768
+[15:34:47]   Quake II                         quake2_1024x768x32_cfg5_4chip-noaa.png  2359314 bytes  1024x768
+[15:34:47] 
+[15:34:47] captures:
+[15:34:47]   cfg 5  quake3   quake3_1024x768x32_cfg5_4chip-noaa.png
+[15:34:47]   cfg 5  quake2   quake2_1024x768x32_cfg5_4chip-noaa.png
+[15:34:47] 2 capture(s) of 2 attempted -> voodoo-cleanroom/vcr-kmd/evidence/perf_1219/icd100/shots_q_1
