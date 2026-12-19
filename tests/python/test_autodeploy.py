@@ -426,6 +426,15 @@ def test_the_manage_modern_windows_override_is_respected(tmp_path, fleet):
     assert fleet.asked("SYNC") == [("SYNC", "192.168.1.139")]
 
 
+def test_a_games_only_modern_box_is_synced(tmp_path, fleet):
+    """ModernGamesOnly=1 is the operator asking for the games (LIAM, .252)."""
+    fleet.box("192.168.1.252", "OK LIAM Win6.2",
+              {"hostname": "LIAM", "host_policy":
+               {"modern": True, "managed": False, "games_only": True}})
+    run_pass(tmp_path, {})
+    assert fleet.asked("SYNC") == [("SYNC", "192.168.1.252")]
+
+
 def test_the_policy_agrees_with_the_favourites_push():
     """One rule, two host tools: scripts/gameindex/sync.py decides the same way."""
     sys.path.insert(0, str(REPO / "scripts" / "gameindex"))
@@ -441,6 +450,7 @@ def test_the_policy_agrees_with_the_favourites_push():
             return json.dumps(self.prof)
 
     profiles = [{"host_policy": {"modern": True, "managed": False}},
+                {"host_policy": {"modern": True, "managed": False, "games_only": True}},
                 {"host_policy": {"modern": True, "managed": True}},
                 {"host_policy": {"modern": False, "managed": True}},
                 {"hostname": "OLD"}, None]
@@ -451,7 +461,7 @@ def test_the_policy_agrees_with_the_favourites_push():
             winver = ad.parse_greeting(greeting)[1]
             if winver < (6, 2) and hp.get("managed") is False:
                 continue    # impossible: the agent is managed below 6.2
-            theirs = asyncio.run(gi.unmanaged_modern_host(Conn(prof), greeting))
+            theirs = asyncio.run(gi.modern_host_scope(Conn(prof), greeting))[0]
             ours = ad.unmanaged_reason(winver, prof or {})
             assert bool(theirs) == bool(ours), (greeting, prof, theirs, ours)
 

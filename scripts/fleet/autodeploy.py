@@ -141,6 +141,11 @@ answer is not permission to write. This follows the same rule as
 scripts/gameindex/sync.py:unmanaged_modern_host, and a test pins the two
 together.
 
+The one exception is a GAMES-ONLY box (`host_policy.games_only`, from
+ModernGamesOnly=1): a shared Windows 10/11 PC whose owner asked for the
+fleet's games. Its agent accepts GAMESYNC and nothing else, and every
+shortcut goes into Public Desktop\Retro Games, so it is synced like any box.
+
 WHAT A RUN MUST SHOW BEFORE IT IS RECORDED
 ------------------------------------------
 `state` alone hides partial failures. A run is recorded only when it meets
@@ -393,8 +398,17 @@ def unmanaged_reason(winver, profile):
     """
     hp = profile.get("host_policy") if isinstance(profile, dict) else None
     if isinstance(hp, dict) and "managed" in hp:
-        return None if hp.get("managed") else \
-            "modern Windows host - its agent reports host_policy.managed=false"
+        if hp.get("managed"):
+            return None
+        # GAMES ONLY (ModernGamesOnly=1, agent 1.100.0): the operator asked for
+        # the fleet's games on this shared PC. The agent accepts GAMESYNC there
+        # and nothing else, and files every shortcut in Public Desktop\Retro
+        # Games - so a sync is exactly what was asked for, and skipping it left
+        # LIAM (.252) without CS:S v34 on 2026-12-19. Same rule as the
+        # favourites push (scripts/gameindex/sync.py:modern_host_scope).
+        if hp.get("games_only"):
+            return None
+        return "modern Windows host - its agent reports host_policy.managed=false"
     if winver is not None and winver >= (6, 2):
         if profile:
             return ("Win%d.%d greeting on an agent too old to report "
