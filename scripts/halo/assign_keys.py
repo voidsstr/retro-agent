@@ -20,10 +20,11 @@ The experiment that settled it, on one server (.246:2302) and one key:
     .145 disconnected, .240 joins alone ....... IN-GAME
 
 Same key, same box, same server. The only variable was whether another machine
-was already using that key. **Halo has no "key already in use" string at all** -
-searched every binary in the tree - so absence of that message is not evidence
-that the check does not exist. The rejection comes from the server and reuses
-the generic text.
+was already using that key. The rejection comes from the server and reuses the
+generic text, even though **"Your CD Key is in use by another player." DOES
+exist** - in `maps/ui.map`, one entry after "Your CD Key is invalid.", which is
+why an earlier search of every *binary* in the tree concluded it did not
+(corrected 2026-12-19). Search `ui.map` for any Halo message, never the exes.
 
 So: to have N machines in one Halo game you need N DISTINCT keys. This script
 takes a list of keys and assigns them one-to-one to boxes, building each

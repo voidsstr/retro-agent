@@ -4351,11 +4351,27 @@ The experiment that settled it, one server (`.246:2302`), one key:
 Same key, same box, same server. The only variable was whether another machine
 was already using that key.
 
-**`halo.exe` has NO "key already in use" string at all** — every binary in the
-tree was searched. So the absence of that message is NOT evidence the check
-does not exist; the rejection comes from the server and reuses the generic
-text. Reasoning "the game has no such message, therefore no such check" is
-exactly the wrong inference, and it was made here.
+**THE MESSAGE EXISTS — IT IS IN `ui.map`, NOT IN ANY BINARY (corrected
+2026-12-19).** This section used to say Halo has no "key already in use"
+string at all, because "every binary in the tree was searched". Halo keeps its
+UI text in the `ui.map` unicode string tags, and
+`strings -el maps/ui.map` has **"Your CD Key is in use by another player."**
+sitting one entry after "Your CD Key is invalid." — in the retail tree and the
+Custom Edition one alike. So the two cases ARE distinguishable, and the server
+chose the generic wording anyway: read the exact words on screen before
+deciding which fault you have, and search `maps/ui.map`, never the exes, for
+any Halo message. The original inference — "the game has no such message,
+therefore no such check" — was wrong twice over.
+
+**The neighbouring strings are the rest of the join-failure vocabulary**, and
+one of them is the fleet's commonest Halo fault:
+**"Connection rejected: Your client is newer than the server."** means a
+**retail Halo** client was pointed at a **Halo Custom Edition** server — the
+two speak different network protocol versions, and retail's is the newer one,
+even though both binaries report 1.0.10.621. Both of this host's Halo servers
+(`:2302` co-op, `:2304` MP) are Custom Edition, so the desktop's "Halo Combat
+Evolved" icon has nothing on this LAN to join; "Halo Custom Edition" and
+"Halo CE Co-op" are the ones that work. Measured on `.186`, 2026-12-19.
 
 **So N machines in one Halo game need N DISTINCT keys.**
 
