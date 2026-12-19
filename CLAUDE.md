@@ -2049,6 +2049,29 @@ disguises itself there: its bus device is "PnP BIOS Extension" and its drive
 "GENERIC DVD-ROM". Match the hardware id (`d347bus`), never a description.
 Measured in a W98BUILD clone; tests `python/test_disc_mount_service_names.py`.
 
+**DISCPREP: the agent mounts disc titles' images at startup (agent 1.106.0).**
+User, 2026-12-19: *"have the agent identify at startup the games that require
+daemon tools and mount those images"*. Once GAMESYNC is idle, the startup thread
+reads every installed title's `requires.json`. A title needs a disc only when
+`disc_mount` sits in a `requires_capabilities` array; the word in a note does
+not count (Descent 3 has no disc check since its 1.4 patch, and its stale flag
+was removed from the library the same day). On a **WinCDEmu** box it switches
+AutoPlay off for CD drives and mounts each `_disc\` image that no drive already
+shows. It checks each mount by the drive's label, ISO 9660 **or Joliet**:
+Windows shows the Joliet one ("Max Payne", not MAX_PAYNE). WinCDEmu forgets its
+mounts at every reboot, which is why this exists. **DAEMON Tools boxes are
+report-only**: DT keeps its units' mounts and the launchers swap the disc. With
+**no mounter on Vista+** it puts the WinCDEmu *driver's* signing certificate into
+TrustedPublisher (`Files\Utility\System Tools\WinCDEmu-Sysprogs-driver.cer`,
+which is NOT the installer's certificate) and runs `WinCDEmu-4.1.exe /UNATTENDED`.
+Without that certificate the install stops at "Would you like to install this
+device software?". XP and 9x are never auto-installed. `DISCPREP` reports,
+`DISCPREP apply` acts; `DiscPrep`/`DiscPrepInstall`/`DiscPrepMount`=0 switch it
+off; `DiscPrepBoot` holds the last pass. Verified on `.186` (Win7 x64): 12 of 12
+images mounted by the startup pass, no AutoPlay window. A box whose
+shortcuts were suppressed for want of a mounter still needs `GAMESYNC RESET` +
+`START` once it has one (below).
+
 > **⚠️ "GAMESYNC re-runs every boot, so it returns by itself" — IT DOES NOT.**
 > This section used to say that, and the code has never done it: the startup
 > thread does `if (gs_file_exists(GS_MARKER)) { "already provisioned - idle";

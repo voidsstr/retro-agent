@@ -60,6 +60,7 @@ SOURCES = $(SRCDIR)/compat.c \
           $(SRCDIR)/fxpanel.c \
           $(SRCDIR)/ntdyn.c \
           $(SRCDIR)/monpower.c \
+          $(SRCDIR)/discprep.c \
           $(SRCDIR)/qbinds.c \
           $(SRCDIR)/favapply.c \
           $(SRCDIR)/ipxsetup.c \

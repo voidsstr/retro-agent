@@ -1368,6 +1368,12 @@ void agent_run(void)
     ipxsetup_init();
     spawn_helper(ipxsetup_thread, "ipxsetup");
 
+    /* Disc titles (1.106.0, discprep.c): identify the installed titles whose
+     * requires.json needs disc_mount, install WinCDEmu where there is no
+     * mounter (Vista+), and mount their images - after GAMESYNC is idle. */
+    log_msg(LOG_MAIN, "startup: spawning discprep thread");
+    spawn_helper(discprep_thread, "discprep");
+
     /* The watchdog recovers a command wedged behind a hung fullscreen game,
      * and it can only tell that a command is wedged from g_cmd_inflight -
      * which ONLY handle_client() (single/threaded mode) maintains. In

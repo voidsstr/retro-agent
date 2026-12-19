@@ -92,6 +92,8 @@ static const cmd_entry_t commands[] = {
     { "PCIRESCAN",  1, NULL,           handle_pcirescan, 0 },
     { "POSTSKIP",   1, NULL,           handle_postskip,  0 },
     { "MONPOWER",   1, NULL,           handle_monpower,  0 },
+    /* 1.106.0: which installed titles need a disc, and their images mounted */
+    { "DISCPREP",   1, NULL,           handle_discprep,  0 },
     /* 1.97.0. Both are dual-mode like MONPOWER: the report works everywhere,
      * and the `apply` branch carries the host-policy guard itself. */
     { "QBINDS",     1, NULL,           handle_qbinds,    0 },

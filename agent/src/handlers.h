@@ -69,6 +69,8 @@ int  favapply_cli(const char *dir);
  * (gated by IpxSetup9xTemplateOk=1). IPXSETUP [status] reports; IPXSETUP apply
  * [force] [retry] installs. The startup thread does the same unattended. */
 DWORD WINAPI ipxsetup_thread(LPVOID param);
+/* 1.106.0: identify disc titles, install a mounter, mount images (discprep.c) */
+DWORD WINAPI discprep_thread(LPVOID param);
 void handle_ipxsetup(SOCKET sock, const char *args);
 void ipxsetup_init(void);
 /* main.c: 1 when one thread serves every client (Win9x multiplex mode). */
@@ -287,6 +289,7 @@ void drv9x_status(SOCKET sock, int plan);
 /* monpower.c - the monitor never powers off; the screensaver runs (1.96.0) */
 void monpower_apply_startup(void);
 void handle_monpower(SOCKET sock, const char *args);
+void handle_discprep(SOCKET sock, const char *args);
 
 /* postskip.c - Compaq Deskpro 2000: keep CMOS 2Dh bit 3 (POST skips the F1 wait) set */
 DWORD WINAPI postskip_thread(LPVOID param);
