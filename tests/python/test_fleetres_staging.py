@@ -535,6 +535,107 @@ def test_both_nglide_titles_are_covered():
         assert rel in text, '%s does not swap %s' % (title, rel)
 
 
+# ---------------------------------------------------------------------------
+# Game-local 3dfx splash plugins ship inert (2026-12-19). Glide loads its
+# splash plugin by name from the game folder first, so Carmageddon2's copies
+# (one is AmigaMerlin's) replaced the splash our Glide shows on .124, and
+# would shadow the Voodoo 2 lane's on .243. The library ships them as .game
+# and the launchers delete a live copy an older sync left.
+# ---------------------------------------------------------------------------
+_SPLASH_TITLES = (("Carmageddon2", ("3DfxSpl.dll", "3DfxSpl2.dll", "3DfxSpl3.dll"), ""),
+                  ("UnrealGold", ("3DfxSpl2.dll",), "System/"))
+
+
+def test_splash_plugins_ship_under_inert_names_pinned_by_md5():
+    """All four are 1,105,408 bytes, so only the md5 tells them apart."""
+    assert len(set(sf.SPLASH_MD5.values())) == 3
+    for title, names, sub in _SPLASH_TITLES:
+        ren = sf.TITLES[title]["renames"]
+        for n in names:
+            new, md5 = ren[sub + n]
+            assert new == sub + n + ".game", (title, n, new)
+            assert md5 == sf.SPLASH_MD5[n], (title, n)
+
+
+def _splash_pb(title):
+    pbs = [pb for pb in sf.TITLES[title]["post"] if pb["marker"] == "splash_inert"]
+    assert len(pbs) == 1, title
+    return pbs[0]
+
+
+def test_each_launcher_deletes_every_live_splash_copy():
+    for title, names, sub in _SPLASH_TITLES:
+        pb = _splash_pb(title)
+        assert pb["marker"] in pb["lines"][0]
+        for n in names:
+            rel = sub.replace("/", "\\") + n
+            assert 'if exist "%%~dp0%s" del /f /q "%%~dp0%s"' % (rel, rel) in pb["lines"], (title, n)
+        # cmd.exe: single-line ifs, no parentheses anywhere (CLAUDE.md)
+        assert not [l for l in pb["lines"] if "(" in l or ")" in l], title
+
+
+def test_the_splash_block_has_an_anchor_of_its_own():
+    """A refresh replaces a block from its first line to ITS anchor. Sharing
+    the cd or the start line with the network or render-device block would
+    let a refresh of either sweep the splash block away."""
+    for title, _, _ in _SPLASH_TITLES:
+        pb = _splash_pb(title)
+        assert pb["before"] == sf.glide_swap()[0]
+        others = [o["before"] for o in sf.TITLES[title]["post"] if o is not pb]
+        assert pb["before"] not in others, title
+
+
+def test_the_splash_block_survives_a_neighbour_refresh(tmp_path):
+    """Build Carmageddon 2's launcher with every block, make the render-device
+    and network blocks stale, re-run: the splash block is still there, once."""
+    tdir = tmp_path / "Carmageddon2"
+    tdir.mkdir()
+    base = "\r\n".join(["@echo off", 'call "%~dp0FLEETRES.BAT"', "", 'cd /d "%~dp0"',
+                         'start "" CARMA2_HW.EXE', "exit", ""])
+    (tdir / "Play Carmageddon 2.bat").write_bytes(base.encode("latin1"))
+    pbs = sf.TITLES["Carmageddon2"]["post"]
+    run = sf.Runner(str(tmp_path), dry=False, check=False)
+    for pb in pbs:
+        run.post_block(str(tdir), "Carmageddon2", pb)
+    assert not run.errors, run.errors
+    body = (tdir / "Play Carmageddon 2.bat").read_bytes().decode("latin1")
+    flat = body.replace("\r\n", "\n")
+    first = _splash_pb("Carmageddon2")["lines"][0]
+    assert flat.count(first) == 1
+    assert flat.index('cd /d "%~dp0"') < flat.index(first) < flat.index(sf.glide_swap()[0])
+    # stale neighbours: an older one-file render block, an older network block
+    stale = flat.replace("\n".join(pbs[0]["lines"]), "\n".join(sf.glide_swap("glide2x.dll")))
+    stale = stale.replace("\n".join(pbs[1]["lines"]),
+                          "\n".join(sf.ipxwrapper_live(("wsock32.dll",))))
+    assert stale != flat
+    (tdir / "Play Carmageddon 2.bat").write_bytes(stale.replace("\n", "\r\n").encode("latin1"))
+    again = sf.Runner(str(tmp_path), dry=False, check=False)
+    for pb in pbs:
+        again.post_block(str(tdir), "Carmageddon2", pb)
+    assert not again.errors, again.errors
+    new = (tdir / "Play Carmageddon 2.bat").read_bytes().decode("latin1").replace("\r\n", "\n")
+    assert new == flat, "a neighbour's refresh changed the splash block or the order"
+    settled = sf.Runner(str(tmp_path), dry=False, check=True)
+    for pb in pbs:
+        settled.post_block(str(tdir), "Carmageddon2", pb)
+    assert not settled.errors and settled.skipped == len(pbs)
+
+
+def test_validator_fails_a_live_splash_plugin_and_accepts_the_inert_name(tmp_path):
+    files = {"launch.txt": "Play G.bat\tG\tg.ico\r\n",
+             "Play G.bat": '@echo off\r\ncall "%~dp0FLEETRES.BAT"\r\nstart "" g.exe\r\n',
+             "g.ico": TINY_ICO, "g.exe": "", "FLEETRES.EXE": "",
+             "FLEETRES.BAT": sf.FLEETRES_BAT}
+    _title(tmp_path, "S1", dict(files, **{"sub/3DFXSPL3.DLL": ""}))
+    probs = vl.check_title(str(tmp_path), "S1")
+    hits = [p for p in probs if p.check == "splash-plugin"]
+    assert hits and hits[0].severity == "fail" and "3DFXSPL3.DLL" in hits[0].detail, \
+        [p.detail for p in probs]
+    _title(tmp_path, "S2", dict(files, **{"3DfxSpl2.dll.game": ""}))
+    probs = vl.check_title(str(tmp_path), "S2")
+    assert not [p for p in probs if p.check == "splash-plugin"], [p.detail for p in probs]
+
+
 def test_fleetres_source_reads_the_pci_enum_for_a_voodoo_2():
     """A Voodoo 2's INF is Class=MEDIA, so it never appears as a display
     adapter and EnumDisplayDevices/VIDEODIAG both report it absent. The PCI
@@ -1413,8 +1514,55 @@ def test_no_staged_launcher_caps_doom3():
     instead: DOOM 3 runs at 2560x1440 on .252 and at 1920x1080 on the 1080p
     boxes, and a -cap in the library would take that away from all of them.
     .171 gets its 800x600 from the registry, per box and per title."""
-    for name, (exe, extra) in sf.TITLES['Doom3']['new'].items():
-        text = sf.NEW_DOOM3.format(title='t', exe=exe, block=sf.CALL,
-                                   args=sf.doom3_args(extra or ''))
+    for name, text in _doom3_launchers().items():
         assert '-cap' not in text, '%s caps FLEETRES in the staged tree' % name
         assert sf.MARK in text, '%s does not call FLEETRES.BAT' % name
+
+
+def _doom3_launchers():
+    return {name: sf.NEW_DOOM3.format(title='t', exe=exe, block=sf.CALL,
+                                      normalmaps="\n".join(sf.doom3_normalmaps()),
+                                      args=sf.doom3_args(extra or ''))
+            for name, (exe, extra) in sf.TITLES['Doom3']['new'].items()}
+
+
+# The command line both DOOM 3 launchers passed before the normal-map gate
+# (2026-12-19), with each one's own extra arguments after it.
+_D3_OLD = ("+set r_mode %FR_D3MODE% +set r_customWidth %FR_W% +set r_customHeight %FR_H% "
+           "+set r_aspectRatio %FR_D3AR% +set r_fullscreen 1")
+
+
+def test_doom3_command_line_is_unchanged_where_the_gate_is_closed():
+    """D3NC is empty on every box but a vcr-kmd one, so there the start line
+    must be exactly what it was: %D3NC% sits right after r_fullscreen 1 and
+    carries its own leading space."""
+    for name, (exe, extra) in sf.TITLES['Doom3']['new'].items():
+        args = sf.doom3_args(extra or '')
+        assert args.count('%D3NC%') == 1, name
+        old = (_D3_OLD + " " + extra).strip() if extra else _D3_OLD
+        assert args.replace('%D3NC%', '') == old, name
+
+
+def test_doom3_asks_for_paletted_normal_maps_only_on_our_stack():
+    """An ARB2 card's interaction program wants DOOM 3's RXGB maps, and .143's
+    V5 5500 is present but not the display - so the gate is vcr-kmd RUNNING
+    and our ICD registered, both, never 'a 3dfx card is present'."""
+    lines = sf.doom3_normalmaps()
+    assert 'set D3NC=' in lines, 'D3NC must be cleared - the parent environment could set it'
+    assert ('sc query %s 2>nul | find /i "RUNNING" >nul && set D3VCR=1'
+            % sf.VCRKMD_SERVICE) in lines
+    icd = [l for l in lines if 'OpenGLDrivers' in l]
+    assert len(icd) == 1 and 'find /i "retroicd"' in icd[0] and icd[0].endswith('set D3ICD=1')
+    assert lines[-1] == 'if "%D3VCR%%D3ICD%"=="11" set "D3NC= +set image_useNormalCompression 1"'
+    # the two flags start at 0 before they are probed
+    assert lines.index('set D3VCR=0') < lines.index(icd[0]) and 'set D3ICD=0' in lines
+    # cmd.exe rules: single-line ifs, nothing parenthesised (CLAUDE.md)
+    assert not [l for l in lines if '(' in l or ')' in l]
+
+
+def test_doom3_gate_is_decided_before_the_game_starts():
+    for name, text in _doom3_launchers().items():
+        flat = text.replace('\r\n', '\n')
+        start = flat.index('start "" DOOM3.exe')
+        assert flat.index('set D3NC=') < flat.index('set "D3NC=') < start, name
+        assert flat.count('%D3NC%') == 1 and flat.index('%D3NC%') > start, name

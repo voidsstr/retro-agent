@@ -89,6 +89,10 @@ AmigaMerlin binary is in any game's path on `.124`:
   h3 `.def`, not from AmigaMerlin, as it turned out).
 - **The splash plugin** is ours since 2026-12-18: `vcrsplash`, original art, 8 KB, in place of
   AmigaMerlin's `3dfxSpl3.dll` (kept as `3dfxSpl3_am31.dll`; `vcr-kmd/evidence/perf_1218/splash/`).
+  Glide loads its splash plugin from the GAME'S folder before system32, and the library shipped
+  AmigaMerlin's copies beside two games (Carmageddon 2's three, Unreal Gold's `3DfxSpl2.dll`).
+  Since 2026-12-19 those ship only as `<name>.game` and the launchers delete a live copy, so
+  every Glide game shows ours (`scripts/fleet/stage-fleetres.py` `splash_inert`).
 - **The rest is not loaded by our stack:** AmigaMerlin's ICD, its Glide 3 and its display
   driver are still installed but unused.
 - **Plan:** the full inventory, the order of removal (one class of file per clean boot) and the

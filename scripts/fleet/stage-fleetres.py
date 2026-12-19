@@ -420,8 +420,48 @@ def doom3_args(extra=""):
     still passed either way - the engine reads them only at -1, and leaving them
     correct keeps DoomConfig.cfg honest about what a -1 box is doing."""
     a = ("+set r_mode %FR_D3MODE% +set r_customWidth %FR_W% +set r_customHeight %FR_H% "
-         "+set r_aspectRatio %FR_D3AR% +set r_fullscreen 1")
+         "+set r_aspectRatio %FR_D3AR% +set r_fullscreen 1%D3NC%")
     return (a + " " + extra).strip() if extra else a
+
+
+def doom3_normalmaps():
+    """DOOM 3's normal maps on a VSA-100 (2026-12-19).
+
+    The game's defaults (image_useNormalCompression 2 from the machine-spec
+    pass) build its bump maps as RXGB DXT5. Our ICD's DOOM 3 path
+    (fxd3_classify) can light only a PALETTED normal map per pixel; an RXGB one
+    goes to the untextured per-vertex path, so a lit wall keeps its colour and
+    loses its relief. image_useNormalCompression 1 asks for paletted maps, and
+    is what every bump row of the V5 benchmark runs.
+
+    It goes on the command line as +set, which survives the first-run machine
+    spec: id Tech 4's idCommonLocal::InitGame (neo/framework/Common.cpp) runs
+    Com_ExecMachineSpec_f when config.spec is absent, execs default.cfg,
+    DoomConfig.cfg and autoexec.cfg, and THEN calls StartupVariable( NULL,
+    false ) - "re-override anything from the config files with command line
+    args" - which re-applies every +set. (The bench's --cvar rows use the same
+    route; v56k_bench.py takes_cvars.)
+
+    ONLY where our stack draws the game: vcr-kmd's miniport is running (it
+    drives the VSA-100, so that board is the display) and our ICD is the
+    registered system ICD (OpenGLDrivers\\<driver>\\DLL = retroicd.dll,
+    voodoo-cleanroom README 10.5). Anywhere else - an ARB2 card wants RXGB, and
+    .143's V5 5500 is present but not the display - D3NC stays empty and the
+    command line is exactly what it was. D3NC is cleared first, so a value in
+    the parent environment cannot leak in."""
+    return [
+        "rem ---- per-box NORMAL MAPS - see stage-fleetres.py doom3_normalmaps ----",
+        "rem DOOM 3's default normal maps are DXT5, which our VSA-100 ICD draws without",
+        "rem their relief; the paletted maps keep it. Only where vcr-kmd drives the",
+        "rem board and our ICD is the system ICD; every other box keeps the game's own.",
+        "set D3NC=",
+        "set D3VCR=0",
+        "set D3ICD=0",
+        'sc query %s 2>nul | find /i "RUNNING" >nul && set D3VCR=1' % VCRKMD_SERVICE,
+        'reg query "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\OpenGLDrivers" /s 2>nul'
+        ' | find /i "retroicd" >nul && set D3ICD=1',
+        'if "%D3VCR%%D3ICD%"=="11" set "D3NC= +set image_useNormalCompression 1"',
+    ]
 
 
 def q2_cfg(mod):
@@ -604,6 +644,45 @@ def ipxwrapper_live(files=IPXW_SET):
         out.append('if not exist "%%~dp0%s" if exist "%%~dp0%s.ipxw" copy /y '
                    '"%%~dp0%s.ipxw" "%%~dp0%s" >nul' % (f, f, f, f))
     return out
+
+
+# --------------------------------------------------------------------------
+# GAME-LOCAL 3dfx SPLASH PLUGINS SHIP INERT TOO (2026-12-19).
+#
+# 3dfx's Glide loads its splash plugin by NAME - 3dfxspl2.dll for Glide 2,
+# 3dfxspl3.dll for Glide 3 - from the application directory first, so a copy
+# in a title tree replaces the splash the box's own Glide would show, exactly
+# as a wrapper shadows the box's Glide. Carmageddon2 shipped three (its
+# 3DfxSpl3.dll is AmigaMerlin's) and UnrealGold one. On .124 Carmageddon 2
+# reaches our h5 Glide 3 through g2on3, and that Glide loaded AmigaMerlin's
+# splash from the game folder instead of system32's vcrsplash. nGlide loads
+# none of them, so on every other box they did nothing.
+#
+# The library ships them as <name>.game, and each launcher deletes a live copy
+# an older sync left behind (GAMESYNC never deletes): after the rename it is
+# no longer a library file, so nothing puts it back. All four are 1,105,408
+# bytes - match on md5, never on size.
+# --------------------------------------------------------------------------
+SPLASH_MD5 = {"3DfxSpl.dll": "eff462cab8dab3a45e88b2622bfa7496",
+              "3DfxSpl2.dll": "08a1b06fe2fee5a1e3b33f1d71b84705",
+              "3DfxSpl3.dll": "28cb18687ca97f0bc9ccd19770e49065"}  # AmigaMerlin's
+
+
+def splash_inert(*rels):
+    """NT: delete the live game-local splash plugins an older sync left behind.
+
+    Anchored on glide_swap()'s first line, not on a launcher line another block
+    already uses: a refresh replaces a block from its first line up to ITS
+    anchor, so two blocks sharing one anchor would sweep each other away."""
+    out = ["rem ---- game-local 3dfx SPLASH plugins - see stage-fleetres.py splash_inert ----",
+           "rem Glide loads its splash plugin from the game folder first, so a copy",
+           "rem here replaces the splash this box's own Glide shows. The library ships",
+           "rem them as .game files; a live copy left by an older sync is removed."]
+    out += ['if exist "%%~dp0%s" del /f /q "%%~dp0%s"' % (r, r) for r in rels]
+    return out
+
+
+SPLASH_ANCHOR = glide_swap()[0]
 
 
 # --------------------------------------------------------------------------
@@ -2373,10 +2452,18 @@ exit
                 'Engine.Engine RenderDevice %FR_UE1DEV%',
                 ')',
             ] + ue1_glide_viewport("System\\Unreal.ini"),
+        }, {
+            "file": "Play Unreal Gold.bat",
+            "marker": "splash_inert",
+            "before": SPLASH_ANCHOR,
+            "lines": splash_inert("System\\3DfxSpl2.dll"),
         }],
-        # nGlide ships inert - see "GAME-LOCAL WRAPPERS SHIP UNDER INERT NAMES"
+        # nGlide ships inert - see "GAME-LOCAL WRAPPERS SHIP UNDER INERT NAMES";
+        # so does 3dfx's splash plugin (SPLASH_MD5)
         "renames": {"System/glide2x.dll": ("System/glide2x.dll.nglide",
-                                           NGLIDE_MD5["glide2x.dll"])},
+                                           NGLIDE_MD5["glide2x.dll"]),
+                    "System/3DfxSpl2.dll": ("System/3DfxSpl2.dll.game",
+                                            SPLASH_MD5["3DfxSpl2.dll"])},
     },
     "Carmageddon2": {
         # Carries the IDENTICAL 1,310,720-byte nGlide wrapper as UnrealGold and
@@ -2400,12 +2487,19 @@ exit
             "marker": "ipxwrapper_live",
             "before": 'cd /d "%~dp0"',
             "lines": ipxwrapper_live(),
+        }, {
+            "file": "Play Carmageddon 2.bat",
+            "marker": "splash_inert",
+            "before": SPLASH_ANCHOR,
+            "lines": splash_inert(*sorted(SPLASH_MD5)),
         }],
         # Both wrapper sets ship inert - see "GAME-LOCAL WRAPPERS SHIP UNDER
         # INERT NAMES". glide_swap() already restores nGlide from .nglide.
+        # 3dfx's splash plugins too (SPLASH_MD5); nothing restores those.
         "renames": dict(
             [(n, (n + ".nglide", NGLIDE_MD5[n])) for n in NGLIDE_MD5]
-            + [(n, (n + ".ipxw", IPXW_MD5[n])) for n in IPXW_SET]),
+            + [(n, (n + ".ipxw", IPXW_MD5[n])) for n in IPXW_SET]
+            + [(n, (n + ".game", SPLASH_MD5[n])) for n in SPLASH_MD5]),
     },
     "Halo": {
         # ADDED AFTER THE VALIDATOR CAUGHT IT. This title arrived with the
@@ -3169,6 +3263,8 @@ set /a _FRA=%FR_W%*10
 set /a _FRB=%FR_H%*16
 if "%_FRA%"=="%_FRB%" set FR_D3AR=2
 
+{normalmaps}
+
 start "" {exe} {args}
 
 rem Close this console - a launcher that lingers stacks a window per launch and
@@ -3436,6 +3532,7 @@ class Runner:
         if title == "Doom3":
             block = CALL
             text = NEW_DOOM3.format(title=disp, exe=exe, block=block,
+                                    normalmaps="\n".join(doom3_normalmaps()),
                                     args=doom3_args(mod or ""))
             self.put(path, crlf(text), "%s/%s" % (title, name))
             return

@@ -326,6 +326,27 @@ def test_every_generated_win9x_launcher_is_command_com_dialect():
             assert lm.command_com_problems(sw9.crlf(text).encode("ascii")) == [], (title, rel)
 
 
+def test_voodoo_launchers_delete_a_live_splash_plugin_before_the_game():
+    """3dfx's Glide loads its splash plugin from the game folder first, so a
+    copy an older sync left there replaces the splash the box's own Glide
+    shows. The library ships them as .game (stage-fleetres.py SPLASH_MD5)."""
+    for title, rel, dels in (
+            ("Carmageddon2", "Play Carmageddon 2 - Voodoo.bat",
+             ["if exist 3DFXSPL.DLL del 3DFXSPL.DLL",
+              "if exist 3DFXSPL2.DLL del 3DFXSPL2.DLL",
+              "if exist 3DFXSPL3.DLL del 3DFXSPL3.DLL"]),
+            ("UnrealGold", "Play Unreal Gold - Voodoo.bat",
+             ["if exist System\\3DFXSPL2.DLL del System\\3DFXSPL2.DLL"])):
+        cmds = _cmds(sw9.TITLES[title]["bats"][rel])
+        start = next(i for i, c in enumerate(cmds) if c.lower().startswith("start /w"))
+        for d in dels:
+            assert d in cmds, (title, d)
+            assert cmds.index(d) < start, (title, d)
+    # every library name the renames cover is deleted on Win9x too
+    assert sorted(n.upper() for n in sf.SPLASH_MD5) == ["3DFXSPL.DLL", "3DFXSPL2.DLL",
+                                                         "3DFXSPL3.DLL"]
+
+
 def test_quake1_win9x_launchers_are_8_3_names():
     assert sorted(Q1_BATS) == ["Q1DOS.BAT", "Q1DOSM10.BAT", "Q1HIPD.BAT", "Q1HIPV.BAT",
                                "Q1ROGD.BAT", "Q1ROGV.BAT", "Q1V640.BAT", "Q1V800.BAT"]

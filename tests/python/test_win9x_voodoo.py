@@ -262,18 +262,45 @@ def _run_moves(lines, files):
         if m and m.group(1) in files:
             files.discard(m.group(1))
             files.add(m.group(3))
+            continue
+        # the splash block (stage-fleetres.py splash_inert): a live copy is deleted
+        m = re.match(r'\s*if exist "%~dp0([^"]+)" del /f /q "%~dp0([^"]+)"', line)
+        if m and m.group(1) == m.group(2):
+            files.discard(m.group(1))
     return files
 
 
 def test_the_library_ships_the_wrappers_inert():
     c2 = sf.TITLES["Carmageddon2"]["renames"]
+    # since 2026-12-19 also AmigaMerlin's three splash plugins (.game), which
+    # beat our system32 splash from the game's folder (stage-fleetres.py SPLASH_MD5)
     assert set(c2) == {"glide2x.dll", "glide3x.dll", "glide.dll", "wsock32.dll",
-                       "mswsock.dll", "dpwsockx.dll", "ipxwrapper.dll"}
+                       "mswsock.dll", "dpwsockx.dll", "ipxwrapper.dll",
+                       "3DfxSpl.dll", "3DfxSpl2.dll", "3DfxSpl3.dll"}
     for old, (new, md5) in c2.items():
-        assert new in (old + ".nglide", old + ".ipxw") and re.match(r"^[0-9a-f]{32}$", md5)
+        assert new in (old + ".nglide", old + ".ipxw", old + ".game") \
+            and re.match(r"^[0-9a-f]{32}$", md5)
+        if new.endswith(".game"):
+            assert md5 == sf.SPLASH_MD5[old]
     ug = sf.TITLES["UnrealGold"]["renames"]
     assert ug == {"System/glide2x.dll": ("System/glide2x.dll.nglide",
-                                         "e4867e049c2ece234254c15f441ffc48")}
+                                         "e4867e049c2ece234254c15f441ffc48"),
+                  "System/3DfxSpl2.dll": ("System/3DfxSpl2.dll.game",
+                                          sf.SPLASH_MD5["3DfxSpl2.dll"])}
+
+
+@pytest.mark.parametrize("synced_before", (True, False))
+def test_no_launch_takes_a_splash_copy_the_library_ships(synced_before):
+    """The splash block deletes only the LIVE names: the .game copies the
+    library ships stay, so the next GAMESYNC has nothing to put back - and a
+    live copy an older sync left is gone after one launch."""
+    lib = {n + ".game" for n in sf.SPLASH_MD5}
+    box = set(lib) | (set(sf.SPLASH_MD5) if synced_before else set())
+    block = sf.splash_inert(*sorted(sf.SPLASH_MD5))
+    for _ in range(2):
+        box = _run_moves(block, box)
+        assert lib <= box, sorted(lib - box)
+        assert not (set(sf.SPLASH_MD5) & box), sorted(set(sf.SPLASH_MD5) & box)
 
 
 def test_an_nt_box_without_glide_still_gets_nglide_and_ipxwrapper():

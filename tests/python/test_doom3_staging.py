@@ -89,6 +89,7 @@ def test_doom3_writes_no_fleetres_cfg():
     assert 'cfg_exec' not in spec
     for name in spec['new']:
         text = sf.NEW_DOOM3.format(title='t', exe='DOOM3.exe', block=sf.CALL,
+                                   normalmaps='\n'.join(sf.doom3_normalmaps()),
                                    args=sf.doom3_args())
         assert 'fleetres.cfg' not in text, name
 
@@ -123,6 +124,7 @@ def test_aspect_ratio_is_computed_per_box_not_stamped():
     default 0 is still stretched. Three of this fleet's monitors are 4:3 tubes
     and four are 16:9 LCDs, so it cannot be a constant."""
     text = sf.NEW_DOOM3.format(title='t', exe='DOOM3.exe', block=sf.CALL,
+                               normalmaps='\n'.join(sf.doom3_normalmaps()),
                                args=sf.doom3_args())
     assert 'set FR_D3AR=0' in text
     assert '%FR_W%*9' in text and '%FR_H%*16' in text
