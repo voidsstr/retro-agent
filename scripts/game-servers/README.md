@@ -137,6 +137,7 @@ every bound of the restart policy).
 | Tribes 2 | `tribes2-server` (docker) | **28000** | `retro-agent-private/.../tribes2-docker` |
 | Halo Custom Edition — campaign co-op | `haloce-coop-server` | **2302** (binds 2303 too) | `~/haloce-server` — SAPP 10.3.2 `haloceded.exe` under Wine + Coop Evolved/Mimic; see [`haloce/`](haloce/README.md) |
 | Halo Custom Edition — multiplayer | `haloce-mp-server` | **2304** (also binds 2303, shared with co-op) | `~/haloce-mp-server` — the same build cycling only the eight LARGE maps (Death Island and the other vehicle maps); see [`haloce-mp/`](haloce-mp/README.md) |
+| Battlefield 1942 v1.61 | `bf1942-server` | **14567** (GameSpy query on 22000) | `~/bf1942-server` - EA's `BF1942_w32ded.exe` under Wine; see [`bf1942/`](bf1942/README.md). Fleet clients cannot join yet: SafeDisc 2.80 |
 
 ### Deus Ex and Unreal Gold 226 — once fleet-box-only, now Wine on this host
 

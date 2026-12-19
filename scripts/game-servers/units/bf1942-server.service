@@ -1,0 +1,17 @@
+[Unit]
+Description=Battlefield 1942 v1.61 LAN Dedicated Server (BF1942_w32ded.exe, Wine in Docker) - NSC Retro Fleet
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/voidsstr/bf1942-server
+ExecStart=/home/voidsstr/bf1942-server/_run/run-bf1942-server.sh
+ExecStop=/usr/bin/docker stop -t 10 bf1942srv
+Restart=always
+RestartSec=20
+StandardOutput=append:/home/voidsstr/bf1942-server/server.log
+StandardError=append:/home/voidsstr/bf1942-server/server.log
+
+[Install]
+WantedBy=default.target

@@ -1022,6 +1022,14 @@ SERVERS = [
     # own game port.  scripts/game-servers/haloce-mp/.
     {"unit": "haloce-mp-server",   "label": "Halo CE MP",     "engine": "halo",
      "probe": "halo", "port": 2304, "join": 2304, "slow_start_sec": 120},
+    # Battlefield 1942 v1.61 (2026-12-19): EA's own BF1942_w32ded.exe from the
+    # staged tree under Wine in Docker. Game traffic is UDP 14567; the GameSpy
+    # `\status\` reply comes from the LAN browse port 22000, so that is what
+    # is probed. It needs a pty (script(1)) or it stops at a "couldn't change
+    # console flags" dialog with both ports bound and nothing answering.
+    # scripts/game-servers/bf1942/.
+    {"unit": "bf1942-server",      "label": "Battlefield 1942", "engine": "bf1942",
+     "probe": "ut",  "port": 22000, "join": 14567, "slow_start_sec": 120},
     # Docker, not systemd: Tribes 2 needs a 2001 userland. See docker_states().
     {"unit": "tribes2-server",     "label": "Tribes 2",        "engine": "t2",
      "probe": "t2",  "port": 28000, "join": 28000, "manager": "docker"},

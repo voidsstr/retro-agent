@@ -631,7 +631,11 @@ def test_an_ioquake3_that_never_ran_is_not_seeded(con, monkeypatch):
     box, path = ta_box(appdata_exists=False)
     n = ta_notes(push(con, box, monkeypatch))
     assert n[0].startswith("skipped: ") and "does not exist" in n[0], n
-    assert not [c for c in box.sent if c.startswith("MKDIR")]
+    # The FAVAPPLY hook stages into the agent's OWN folder on every box
+    # (sync.STAGE_DIR); that is not ioquake3's homepath and is allowed.
+    stage = sync.STAGE_DIR.upper()
+    assert not [c for c in box.sent if c.startswith("MKDIR")
+                and c[6:].strip().upper() != stage]
     assert box.get(path) is None
 
 

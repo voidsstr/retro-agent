@@ -31,7 +31,7 @@ packet per engine**, which a single `getstatus` sweep does not.
 | # | Staged title | Verdict | Unit / port | Note |
 |---|---|---|---|---|
 | 1 | AliensVsPredator | peer by design | — | Rebellion shipped no dedicated server for AvP 1999; LAN is DirectPlay peer. Exclusive-fullscreen D3D also makes its screenshots black |
-| 2 | BF1942 | **needs a decision** | — | `BF1942_w32ded.exe` runs with no disc and no CD key, but the CLIENT is blocked fleet-wide by SafeDisc 2.80.010 in `Mods\bf1942\Mod.dll`. A server here would have no joinable client |
+| 2 | BF1942 | **SERVER** (client blocked) | `bf1942-server` :14567 (query 22000) | Added 2026-12-19 at the user's request: `BF1942_w32ded.exe` 1.61 under Wine, LAN mode, no disc, no CD key, 14 stock conquest maps. **The CLIENT is still blocked fleet-wide** by SafeDisc 2.80.010 in `Mods\bf1942\Mod.dll`, which DAEMON Tools 3.47 does not emulate (measured on .124, 2026-08-30) - so the server works and no fleet box can join it yet. Fix needs the pressed disc in a real drive or a mounter that covers SafeDisc 2.80; never a no-CD patch |
 | 3 | Carmageddon1 | peer by design | — | DOS/IPX; tunnel proven both ends, the front end needs one click |
 | 4 | Carmageddon2 | **SERVER** (a hosting client) | `carmageddon2-server` UDP **54792** (IPXWrapper) | NEW 2026-10-01. Still no dedicated server on any platform - so the GAME hosts: `Carma2_SW.exe` under Wine in docker, driven into NETWORK GAME → HOST by `host.py`, listed as `FLEET HOST` in JOIN A GAME. Probe = the game's own `CAR2MSG1/2` handshake. See `scripts/game-servers/carmageddon2/README.md` |
 | 5 | CounterStrike16 | **SERVER** | `cs16-server` :27015 (query 27018) · `cs16-noblood` :27016 (query 27019) | plus the A2S proxies that make them visible in a 2003 LAN browser |
@@ -120,7 +120,7 @@ pinned by `tests/python/test_server_bots.py`.
 | staged titles in `Games-Library/` | **180** title folders on 2026-12-16 — 129 have no row yet, `RainbowSix` among them (`HaloCE` and `Halo2` gained rows 14a/14b on 2026-12-15) |
 | titles with a dedicated server on this host | **21** (`UnrealTournament436` shares UT99's; `HaloCE` has two) |
 | titles that cannot have one — peer by design or no multiplayer | **25** — Daggerfall (single-player) and Postal (peer, and gated off the pre-SSE2 boxes) added 2026-09-01 |
-| titles needing a decision (server possible, something else blocks it) | **4** — BF1942, HalfLife1, Halo, RedFaction |
+| titles needing a decision (server possible, something else blocks it) | **3** — HalfLife1, Halo, RedFaction (BF1942 now has a server; its client is the blocker) |
 | titles whose server binary will not run here (blocked) | **1** — Halo2: `h2server.exe` dies in `XLiveInitialize` under Wine |
 
 Servers running on `192.168.1.132`: **29** game servers plus 4 A2S proxies.

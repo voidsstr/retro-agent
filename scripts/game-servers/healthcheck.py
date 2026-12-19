@@ -278,7 +278,9 @@ CHECKS = [
     ("haloce-coop-server", "Halo CE Co-op (Coop Evolved)", 2302, halo),
     # Every haloceded also binds a fixed UDP 2303, so no Halo server may use
     # -port 2303: the MP server is on 2304 (see the gameservers.py row).
-    ("haloce-mp-server",   "Halo CE MP (stock maps)", 2304, halo),
+    ("haloce-mp-server",   "Halo CE MP (large maps)", 2304, halo),
+    # BF1942 answers GameSpy `\status\` on the LAN browse port, not 14567.
+    ("bf1942-server",      "Battlefield 1942 (q 22000)", 22000, ut),
     # Wine-in-docker Windows servers. They were live on this host and absent
     # from THIS list, so the "one-shot check of every server" quietly checked
     # 18 of 20 -- an outage on either would have been invisible here.
