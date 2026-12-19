@@ -58,6 +58,7 @@ REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 LIB_MNT = "/mnt/retro-share/Files/Games-Library"
 LIB_SMB = "Files/Games-Library"
 VERIFY_WAIT_S = 90
+STAGE_NEW = os.path.join(REPO, "scripts", "fleet", "stage-new-title.py")
 NAME83 = re.compile(r"^[A-Z0-9_\-!#$%&'@^`{}~]{1,8}(\.[A-Z0-9_\-!#$%&'@^`{}~]{1,3})?$")
 
 
@@ -610,8 +611,16 @@ def main():
                 # interruption says whether the copy already there is whole.
                 print("HAVE %-28s already in the library - verifying, not overwriting" % t["lib"])
             else:
-                rc, out = smb(auth, 'prompt OFF; recurse ON; cd "%s"; mkdir "%s"; cd "%s"; lcd "%s"; mput *'
-                              % (LIB_SMB, t["lib"], t["lib"], local))
+                # A NEW title goes up through _incoming and ONE rename
+                # (scripts/fleet/stage-new-title.py): retro-autodeploy answers a
+                # new top-level directory within ~90 s with GAMESYNC on every
+                # box, so an mput straight to the final name let boxes copy a
+                # half-uploaded title - and GAMESYNC never deletes what it took.
+                rc = subprocess.run([sys.executable, STAGE_NEW, local, t["lib"]]).returncode
+                if rc != 0:
+                    ok = False
+                    print("FAIL %-28s stage-new-title.py exited %d" % (t["lib"], rc))
+                    continue
             # /mnt is CIFS with an attribute cache: a directory smbclient has
             # just filled can list EMPTY for seconds (every file of three
             # titles read "missing" on the first run, 2026-09-29). Poll before

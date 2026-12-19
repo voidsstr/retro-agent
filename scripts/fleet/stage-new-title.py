@@ -191,6 +191,12 @@ def main(argv=None):
         if not os.path.isdir(final_mnt):
             raise SystemExit('rename did not show up through /mnt: %s' % out)
     bad = verify_tree(final_mnt, files, print)
+    # /mnt is CIFS with an attribute cache: after the rename the OLD name can
+    # still list for seconds (DOS-StuntCarRacer, 2026-12-19: "incoming still
+    # there" while smbclient already showed it gone). Poll before failing.
+    deadline = time.time() + 60
+    while os.path.isdir(inc_mnt) and time.time() < deadline:
+        time.sleep(3)
     if bad or os.path.isdir(inc_mnt):
         raise SystemExit('PROMOTED BUT NOT CLEAN: %s%s' % (bad[:10], ' (incoming still there)' if os.path.isdir(inc_mnt) else ''))
     print('LIVE: %s/%s - retro-autodeploy will offer it to every box; run '
