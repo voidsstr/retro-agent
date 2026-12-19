@@ -2658,6 +2658,21 @@ exit
                                   ("Resolution Bit Depth", "dword", "32")])),
         },
     },
+    "MaxPayne2": {
+        # Same Remedy MFC profile as Max Payne 1: the mode lives ONLY in HKCU,
+        # so the launcher writes the box's own Display Width/Height. Staged
+        # 2026-12-19 with the FLEETRES block already in place (MARK present),
+        # so this recipe is what --check holds it to.
+        "launchers": {
+            "Play Max Payne 2.bat": rec(
+                'cd /d "%~dp0"',
+                [CALL] + reg_cfg(
+                    "HKCU",
+                    "Software\\Remedy Entertainment\\Max Payne 2\\Video Settings",
+                    [("Display Width", "dword", "%FR_W%"),
+                     ("Display Height", "dword", "%FR_H%")])),
+        },
+    },
     "MaxPayne": {
         # install.reg pins 800x600 into HKCU because that is the only place the
         # engine reads. That is a staged constant and therefore wrong on seven

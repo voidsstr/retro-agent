@@ -64,7 +64,6 @@ LAUNCHERS = (
     ('SoldierOfFortune2.json', 'SoldierOfFortune2/Play Soldier of Fortune II.bat'),
     ('BF1942.json', 'BF1942/Play Battlefield 1942.bat'),
     ('Descent2.json', 'Descent2/Play Descent 2 - original Win95.bat'),
-    ('MaxPayne.json', 'MaxPayne/Play Max Payne.bat'),
     ('Shogo.json', 'Shogo/Play Shogo.bat'),
     ('StarCraft.json', 'StarCraft/Play StarCraft.bat'),
     ('SystemShock2.json', 'SystemShock2/Play System Shock 2.bat'),

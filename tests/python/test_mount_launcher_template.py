@@ -201,7 +201,8 @@ def test_launchers_cover_the_titles_that_were_missed():
     assert outs.get('MOHAA/Play Medal of Honor.bat') == 'MOHAA.json'
     ssam = [rel for rel in outs if rel.startswith('SeriousSam')]
     assert len(ssam) == 6, ssam
-    assert len(SHIPPED) == 20, len(SHIPPED)
+    # 19 since 2026-12-19: MaxPayne left (1.05 no-CD exe, no disc mount).
+    assert len(SHIPPED) == 19, len(SHIPPED)
 
 
 def test_template_banner_names_tools_that_exist():
