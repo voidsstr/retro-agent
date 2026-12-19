@@ -127,6 +127,28 @@ are unchanged, and `FX_GLIDE_NO_PLUGIN=1` still means "no plugin at all".
 
 - **Before anything is removed,** keep a rollback copy on the share:
   `Utility\Drivers\AmigaMerlin-3.1-R11-xp-x86\`, unless the package is already there.
+  **It is (checked 2026-12-19):** `Files\Drivers\3DFX\WinXP\amigamerlin_3.1_r11.exe` (5,992,548 B,
+  md5 `03fdb4d248bd5985bc2c81a3579552b0`) is a 7-Zip self-extractor, and its `driver2k\` holds the
+  files `.124` runs, byte for byte where `.124`'s md5 is recorded (the bench's `versions.json`,
+  and the inventory above):
+
+  | file in `driver2k\` | size | md5 | on `.124` |
+  |---|---|---|---|
+  | `3dfxOGL.dll` | 2,646,009 | `8912a1388a15a8f6b3a75b6a1a344ee9` | same (system32) |
+  | `3dfxvs.dll` | 610,240 | `95634e870d73a33e64ddd138074f523b` | same (system32) |
+  | `3dfxvsm.sys` | 174,720 | `83ee5503255fd9f9c2291253221cb466` | same (system32\drivers) |
+  | `glide2x.dll` | 94,208 | `a0d0841a178acda0dfc200ef9e31f5db` | same (now `glide2x_am31.dll`) |
+  | `glide3x.dll` | 344,064 | `8c376063b95fa9a4d05a03626a2a1e5c` | `glide3x_am31.dll`: size matches, md5 to read |
+  | `3DfxSpl3.dll` | 1,105,408 | `28cb18687ca97f0bc9ccd19770e49065` | `3dfxSpl3_am31.dll`: size matches, md5 to read |
+  | `3DfxSpl2.dll` | 1,105,408 | `b453996bc7985e7d1a8b48831daa7a7d` | size matches, md5 to read |
+  | `dxtn.dll` | 0 | (empty) | AmigaMerlin ships the S3TC library as an empty file |
+
+  **Published 2026-12-19** at `Utility\Drivers\AmigaMerlin-3.1-R11-xp-x86\`: the installer under
+  its own name, its `driver2k\` folder extracted on the host with `7z x` (never run on a box; the
+  empty `dxtn.dll` left out), and `MD5SUMS`. Every file was read back through `/mnt` as it was
+  written, and `md5sum -c` over `MD5SUMS` passes. A rollback is one `FILECOPY` from there. The
+  three md5s still to read come from `.124` before the first removal; a mismatch means `.124`'s
+  copy is published beside the package's.
 - **Order of removal:**
   1. `glide2x.dll`, once g2on3 passes every Glide 2 title;
   2. `3dfxSpl3.dll` / `3dfxSpl2.dll`, once our Glide no longer loads them;
