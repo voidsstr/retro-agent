@@ -13,14 +13,32 @@
 # Deliberately NOT assigned:
 #   fleet-gamekey-halo-pc    the LIBRARY key (Games-Library/Halo/install.reg);
 #                            every box without a key of its own plays on it
-#   fleet-gamekey-halo-pc-2  REJECTED by the server even as the only player
-#   fleet-gamekey-halo-pc-3  spare
+#   fleet-gamekey-halo-pc-2  tagged REJECTED in the vault (2026-08-31) - but it
+#                            is PENTIUM-D-PC's own key by the owner's
+#                            instruction; see the note on that line below
+#
+# THERE IS NO UNCLAIMED KEY (2026-12-19). Seven boxes have halo.exe and every
+# key is spoken for, so DELL2-PC (.145) DELIBERATELY plays on the LIBRARY key
+# - do not 'fix' it by handing it a name below. -4 reads as free only because
+# ADMIN-PC is switched off, and -8 only because .124 is not in this map (it
+# keeps a box-local copy of it).
 #
 # <hostname> TAB <vault secret name>
-# NSC-C543575F526 (.124, Pentium III - no SSE2, Halo is gated off it) gave
-# up key 8 to PENTIUM-D-PC on 2026-11-13 for a three-box Halo CE co-op game.
-PENTIUM-D-PC	fleet-gamekey-halo-pc-8
-DELL	fleet-gamekey-halo-pc-7
+# PENTIUM-D-PC (.186) held key 8 from 2026-11-13 - given up by NSC-C543575F526
+# (.124, Pentium III, Halo gated off it) for a three-box Halo CE co-op game.
+# .124 kept its box-local COPY of key 8, so both boxes were on one key and the
+# second one into a game got 'Your CD Key is invalid' (audit_keys.py flagged
+# the pair). On 2026-12-19 the owner supplied .186's own key, which is the
+# vault's key 2 - the one tagged REJECTED after a 2026-08-31 test. It is the
+# owner's key for this machine and their instruction; the earlier verdict is
+# recorded in the vault tag, not overridden here. If the server still refuses
+# it, key 8 is free: assign_keys.py --map puts it back.
+PENTIUM-D-PC	fleet-gamekey-halo-pc-2
+# The old DELL box (voidsstr) is gone - .145 is DELL2-PC now - so key 7 was
+# unused. Given to NSC-5B996B81319 (.171) on 2026-12-19: it was playing on the
+# LIBRARY key, which it shared with .145, and the second machine into a game
+# gets 'Your CD Key is invalid'.
+NSC-5B996B81319	fleet-gamekey-halo-pc-7
 USER-41EA3B3330	fleet-gamekey-halo-pc-6
 NSC-B20C188E96D	fleet-gamekey-halo-pc-5
 ADMIN-PC	fleet-gamekey-halo-pc-4
