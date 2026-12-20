@@ -1,0 +1,198 @@
+log file 'qconsole.log' opened on Sun Dec 20 08:32:42 2026
+
+Loaded pk4 C:\Games\Doom3\base\game00.pk4 with checksum 0x29cdb978
+Loaded pk4 C:\Games\Doom3\base\game01.pk4 with checksum 0xe9d5adcf
+Loaded pk4 C:\Games\Doom3\base\game02.pk4 with checksum 0x80401dd2
+Loaded pk4 C:\Games\Doom3\base\game03.pk4 with checksum 0x351c23e8
+Loaded pk4 C:\Games\Doom3\base\pak000.pk4 with checksum 0x28d208f1
+Loaded pk4 C:\Games\Doom3\base\pak001.pk4 with checksum 0x40244be0
+Loaded pk4 C:\Games\Doom3\base\pak002.pk4 with checksum 0xc51ecdcd
+Loaded pk4 C:\Games\Doom3\base\pak003.pk4 with checksum 0xcd79d028
+Loaded pk4 C:\Games\Doom3\base\pak004.pk4 with checksum 0x765e4f8b
+Loaded pk4 C:\Games\Doom3\base\pak005.pk4 with checksum 0x8ffc3621
+Loaded pk4 C:\Games\Doom3\base\pak006.pk4 with checksum 0x95b65ab
+Loaded pk4 C:\Games\Doom3\base\pak007.pk4 with checksum 0x666bdb3c
+Loaded pk4 C:\Games\Doom3\base\zz_fleetvideo.pk4 with checksum 0x97de6d5b
+Current search path:
+C:\Games\Doom3/base
+C:\Games\Doom3\base\zz_fleetvideo.pk4 (2 files)
+C:\Games\Doom3\base\pak007.pk4 (38 files)
+C:\Games\Doom3\base\pak006.pk4 (48 files)
+C:\Games\Doom3\base\pak005.pk4 (63 files)
+C:\Games\Doom3\base\pak004.pk4 (5137 files)
+C:\Games\Doom3\base\pak003.pk4 (4676 files)
+C:\Games\Doom3\base\pak002.pk4 (6120 files)
+C:\Games\Doom3\base\pak001.pk4 (8972 files)
+C:\Games\Doom3\base\pak000.pk4 (2698 files)
+C:\Games\Doom3\base\game03.pk4 (2 files)
+C:\Games\Doom3\base\game02.pk4 (2 files)
+C:\Games\Doom3\base\game01.pk4 (2 files)
+C:\Games\Doom3\base\game00.pk4 (2 files)
+game DLL: 0x0 in pak: 0x0
+Addon pk4s:
+file system initialized.
+--------------------------------------
+----- Initializing Decls -----
+------------------------------
+------- Initializing renderSystem --------
+using ARB renderSystem
+renderSystem initialized.
+--------------------------------------
+5206 strings read from strings/english.lang
+Couldn't open journal files
+execing editor.cfg
+execing default.cfg
+execing DoomConfig.cfg
+couldn't exec autoexec.cfg
+5206 strings read from strings/english.lang
+----- Initializing Sound System ------
+sound system initialized.
+--------------------------------------
+----- R_InitOpenGL -----
+Initializing OpenGL subsystem
+...registered window class
+...registered fake window class
+...initializing QGL
+...calling LoadLibrary( 'opengl32' ): succeeded
+...calling CDS: ok
+...created window @ 0,0 (640x480)
+Initializing OpenGL driver
+...getting DC: succeeded
+...PIXELFORMAT 6 selected
+...creating GL context: succeeded
+...making context current: succeeded
+
+------- Input Initialization -------
+Initializing DirectInput...
+mouse: DirectInput initialized.
+keyboard: DirectInput initialized.
+------------------------------------
+sound: STEREO
+...using GL_ARB_multitexture
+...using GL_ARB_texture_env_combine
+...using GL_ARB_texture_cube_map
+...using GL_ARB_texture_env_dot3
+...using GL_ARB_texture_env_add
+X..GL_ARB_texture_non_power_of_two not found
+...using GL_ARB_texture_compression
+...using GL_EXT_texture_compression_s3tc
+X..GL_EXT_texture_filter_anisotropic not found
+...using GL_EXT_texture_lod
+...using GL_1.4_texture_lod_bias
+...using GL_EXT_shared_texture_palette
+...using GL_EXT_texture3D
+...using GL_EXT_stencil_wrap
+X..GL_NV_register_combiners not found
+...using GL_EXT_stencil_two_side
+X..GL_ATI_fragment_shader not found
+X..GL_ATI_text_fragment_shader not found
+X..GL_ARB_vertex_buffer_object not found
+X..GL_ARB_vertex_program not found
+X..GL_ARB_fragment_program not found
+X..EXT_depth_bounds_test not found
+---------- R_NV20_Init ----------
+Not available.
+----------- R200_Init -----------
+Not available.
+---------- R_ARB2_Init ----------
+Not available.
+----- R_ReloadARBPrograms -----
+glprogs/test.vfp: GL_VERTEX_PROGRAM_ARB not available
+glprogs/test.vfp: GL_FRAGMENT_PROGRAM_ARB not available
+glprogs/interaction.vfp: GL_VERTEX_PROGRAM_ARB not available
+glprogs/interaction.vfp: GL_FRAGMENT_PROGRAM_ARB not available
+glprogs/bumpyEnvironment.vfp: GL_VERTEX_PROGRAM_ARB not available
+glprogs/bumpyEnvironment.vfp: GL_FRAGMENT_PROGRAM_ARB not available
+glprogs/ambientLight.vfp: GL_VERTEX_PROGRAM_ARB not available
+glprogs/ambientLight.vfp: GL_FRAGMENT_PROGRAM_ARB not available
+glprogs/shadow.vp: GL_VERTEX_PROGRAM_ARB not available
+glprogs/R200_interaction.vp: GL_VERTEX_PROGRAM_ARB not available
+glprogs/nv20_bumpAndLight.vp: GL_VERTEX_PROGRAM_ARB not available
+glprogs/nv20_diffuseColor.vp: GL_VERTEX_PROGRAM_ARB not available
+glprogs/nv20_specularColor.vp: GL_VERTEX_PROGRAM_ARB not available
+glprogs/nv20_diffuseAndSpecularColor.vp: GL_VERTEX_PROGRAM_ARB not available
+glprogs/environment.vfp: GL_VERTEX_PROGRAM_ARB not available
+glprogs/environment.vfp: GL_FRAGMENT_PROGRAM_ARB not available
+glprogs/arbVP_glasswarp.txt: File not found
+glprogs/arbFP_glasswarp.txt: File not found
+-------------------------------
+WARNING: vertex array range in virtual memory (SLOW)
+using ARB renderSystem
+found DLL in pak file: C:\Games\Doom3\base\game03.pk4/gamex86.dll
+copy gamex86.dll to C:\Games\Doom3\base\gamex86.dll
+game using MMX & SSE for SIMD processing
+enabled Flush-To-Zero mode
+--------- Initializing Game ----------
+gamename: baseDOOM-1
+gamedate: May 10 2005
+Initializing event system
+...472 event definitions
+Initializing class hierarchy
+...142 classes, 190688 bytes for event callbacks
+Initializing scripts
+Compiled 'weapon_rocketlauncher': 3998.3 ms
+---------- Compile stats ----------
+
+Memory usage:
+     Strings: 79, 9648 bytes
+  Statements: 67866, 1357320 bytes
+   Functions: 2108, 250452 bytes
+   Variables: 147244 bytes
+    Mem used: 2475828 bytes
+ Static data: 2277552 bytes
+   Allocated: 3281264 bytes
+ Thread size: 7068 bytes
+
+...6 aas types
+game initialized.
+--------------------------------------
+-------- Initializing Session --------
+WARNING: idChoiceWindow::InitVars: gui 'guis/mainmenu.gui' window 'SNDBPrimary' references undefined cvar 's_driver'
+session initialized
+--------------------------------------
+--- Common Initialization Complete ---
+------------- Warnings ---------------
+during DOOM 3 initialization...
+WARNING: idChoiceWindow::InitVars: gui 'guis/mainmenu.gui' window 'SNDBPrimary' references undefined cvar 's_driver'
+1 warnings
+
+GL_VENDOR: Brian Paul
+GL_RENDERER: Mesa Glide v0.62 Voodoo5 6000 (tm)
+GL_VERSION: 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.100]
+GL_EXTENSIONS: GL_ARB_multitexture GL_SGIS_multitexture GL_ARB_point_sprite GL_ARB_texture_compression GL_ARB_texture_cube_map GL_ARB_texture_env_add GL_ARB_texture_env_combine GL_ARB_texture_env_dot3 GL_ARB_texture_mirrored_repeat GL_ARB_transpose_matrix GL_ARB_window_pos GL_EXT_abgr GL_EXT_bgra GL_EXT_blend_equation_separate GL_EXT_blend_func_separate GL_EXT_blend_subtract GL_EXT_clip_volume_hint GL_EXT_compiled_vertex_array GL_EXT_copy_texture GL_EXT_draw_range_elements GL_EXT_fog_coord GL_EXT_multi_draw_arrays GL_EXT_packed_pixels GL_EXT_paletted_texture GL_EXT_polygon_offset GL_EXT_rescale_normal GL_EXT_secondary_color GL_EXT_separate_specular_color GL_EXT_shared_texture_palette GL_EXT_stencil_two_side GL_EXT_stencil_wrap GL_EXT_subtexture GL_EXT_texture GL_EXT_texture3D GL_EXT_texture_compression_s3tc GL_EXT_texture_edge_clamp GL_EXT_texture_env_add GL_EXT_texture_env_combine GL_EXT_texture_env_dot3 GL_EXT_texture_lod_bias GL_EXT_texture_object GL_EXT_vertex_array GL_3DFX_texture_compression_FXT1 GL_APPLE_packed_pixels GL_ATI_blend_equation_separate GL_IBM_multimode_draw_arrays GL_IBM_rasterpos_clip GL_IBM_texture_mirrored_repeat GL_INGR_blend_func_separate GL_MESA_window_pos GL_NV_blend_square GL_NV_light_max_exponent GL_NV_texgen_reflection GL_SGIS_texture_edge_clamp GL_SGIS_texture_lod GL_SUN_multi_draw_arrays GL_S3_s3tc WGL_3DFX_gamma_control WGL_EXT_swap_control WGL_EXT_extensions_string WGL_ARB_extensions_string
+WGL_EXTENSIONS: WGL_3DFX_gamma_control WGL_EXT_swap_control WGL_EXT_extensions_string WGL_ARB_extensions_string
+GL_MAX_TEXTURE_SIZE: 2048
+GL_MAX_TEXTURE_UNITS_ARB: 2
+GL_MAX_TEXTURE_COORDS_ARB: 0
+GL_MAX_TEXTURE_IMAGE_UNITS_ARB: 0
+
+PIXELFORMAT: color(32-bits) Z(24-bit) stencil(8-bits)
+MODE: 3, 640 x 480 fullscreen hz:N/A
+CPU: AMD CPU with MMX & 3DNow! & SSE
+ARB path ENABLED (ACTIVE)
+NV10 path disabled
+NV20 path disabled
+R200 path disabled
+ARB2 path disabled
+-------
+glFinish not forced
+swapInterval not forced
+Using two sided stencil
+Vertex cache is SLOW
+--------- Game Map Shutdown ----------
+--------------------------------------
+glprogs/heatHaze.vfp: GL_VERTEX_PROGRAM_ARB not available
+glprogs/heatHaze.vfp: GL_FRAGMENT_PROGRAM_ARB not available
+glprogs/heatHazeWithMask.vfp: GL_VERTEX_PROGRAM_ARB not available
+glprogs/heatHazeWithMask.vfp: GL_FRAGMENT_PROGRAM_ARB not available
+guid set to AQlbRik8+sU
+Wrote screenshots/shot00001.tga
+Wrote screenshots/shot00002.tga
+removed 4 degenerate triangles
+Wrote screenshots/shot00003.tga
+Wrote screenshots/shot00004.tga
+Wrote screenshots/shot00005.tga
+Wrote screenshots/shot00006.tga
+Wrote screenshots/shot00007.tga
+stopped playing .
+2148 frames rendered in 195.0 seconds = 11.0 fps

@@ -1,0 +1,4 @@
+arms: off x3, on x3; a pixel counts when a channel moves more than 8 levels
+frame                                     same max cross min cross max  verdict
+quake2_1024x768x32_cfg5_4chip-noaa.png      0.000%    0.000%    0.000%  same
+RESULT: no frame the switch changes beyond the runs' own spread

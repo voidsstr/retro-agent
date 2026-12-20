@@ -1,0 +1,14 @@
+system ICD aa5b20e2 (unchanged by this run)
+staged glide3x_h5_trilist_c_63ef9874.dll 63ef9874 beside DOOM3.exe
+GL_RENDERER: Mesa Glide v0.62 Voodoo5 6000 (tm)
+GL_VERSION: 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.100]
+on1_640x480_0.png (640, 480)
+on1_640x480_1.png (640, 480)
+on1_640x480_2.png (640, 480)
+on1_640x480_3.png (640, 480)
+on1_640x480_4.png (640, 480)
+on1_640x480_5.png (640, 480)
+on1_640x480_6.png (640, 480)
+still running 10 s after WM_CLOSE - forcing it
+removed C:\Games\Doom3\glide3x.dll (folder listed: gone)
+system ICD after: aa5b20e2

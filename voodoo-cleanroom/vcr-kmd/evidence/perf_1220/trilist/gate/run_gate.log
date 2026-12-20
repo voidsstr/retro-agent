@@ -1,0 +1,108 @@
+start 07:39:39
+held 192.168.1.124 until 2026-12-20 12:39:39
+[07:49:18]   [1/12] d3_warm        doom3:allours   640x480x32  12.2 fps
+[07:54:02]   [2/12] d3_off_a       doom3:allours   640x480x32  12.1 fps
+[07:58:50]   [3/12] d3_on_a        doom3:allours   640x480x32  12.3 fps
+[08:03:56]   [4/12] d3_off_b       doom3:allours   640x480x32  12.1 fps
+[08:08:40]   [5/12] d3_on_b        doom3:allours   640x480x32  12.2 fps
+[08:09:27]   [6/12] q2_warm        quake2:allours  1024x768x32  170.2 fps
+[08:09:55]   [7/12] q2_off_a       quake2:allours  1024x768x32  173.5 fps
+[08:10:24]   [8/12] q2_on_a        quake2:allours  1024x768x32  172.2 fps
+[08:10:53]   [9/12] q2_off_b       quake2:allours  1024x768x32  173.3 fps
+[08:11:21]   [10/12] q2_on_b        quake2:allours  1024x768x32  173.5 fps
+[08:11:50]   [11/12] q2_off_c       quake2:allours  1024x768x32  173.5 fps
+[08:12:19]   [12/12] q2_on_c        quake2:allours  1024x768x32  173.9 fps
+staged glide3x_h5_trilist_c_63ef9874.dll 63ef9874 beside DOOM3.exe
+GL_RENDERER: Mesa Glide v0.62 Voodoo5 6000 (tm)
+still running 10 s after WM_CLOSE - forcing it
+removed C:\Games\Doom3\glide3x.dll (folder listed: gone)
+system ICD after: aa5b20e2
+staged glide3x_h5_trilist_c_63ef9874.dll 63ef9874 beside DOOM3.exe
+GL_RENDERER: Mesa Glide v0.62 Voodoo5 6000 (tm)
+still running 10 s after WM_CLOSE - forcing it
+removed C:\Games\Doom3\glide3x.dll (folder listed: gone)
+system ICD after: aa5b20e2
+staged glide3x_h5_trilist_c_63ef9874.dll 63ef9874 beside DOOM3.exe
+GL_RENDERER: Mesa Glide v0.62 Voodoo5 6000 (tm)
+still running 10 s after WM_CLOSE - forcing it
+removed C:\Games\Doom3\glide3x.dll (folder listed: gone)
+system ICD after: aa5b20e2
+staged glide3x_h5_trilist_c_63ef9874.dll 63ef9874 beside DOOM3.exe
+GL_RENDERER: Mesa Glide v0.62 Voodoo5 6000 (tm)
+closed cleanly
+removed C:\Games\Doom3\glide3x.dll (folder listed: gone)
+system ICD after: aa5b20e2
+staged glide3x_h5_trilist_c_63ef9874.dll 63ef9874 beside DOOM3.exe
+GL_RENDERER: Mesa Glide v0.62 Voodoo5 6000 (tm)
+still running 10 s after WM_CLOSE - forcing it
+removed C:\Games\Doom3\glide3x.dll (folder listed: gone)
+system ICD after: aa5b20e2
+staged glide3x_h5_trilist_c_63ef9874.dll 63ef9874 beside DOOM3.exe
+GL_RENDERER: Mesa Glide v0.62 Voodoo5 6000 (tm)
+still running 10 s after WM_CLOSE - forcing it
+removed C:\Games\Doom3\glide3x.dll (folder listed: gone)
+system ICD after: aa5b20e2
+arms: off x3, on x3; a pixel counts when a channel moves more than 8 levels
+frame                                     same max cross min cross max  verdict
+640x480_0.png                               4.560%    0.000%    3.955%  within spread
+640x480_1.png                              31.421%    0.973%   27.453%  within spread
+640x480_2.png                              10.209%    0.000%   10.194%  within spread
+640x480_3.png                               9.881%    3.188%   12.391%  beyond spread
+640x480_4.png                              14.172%    1.254%   15.250%  beyond spread
+640x480_5.png                               0.000%    0.000%    0.000%  identical
+640x480_6.png                               0.000%    0.000%    0.000%  identical
+RESULT: 2 frame(s) to look at: beyond spread
+[08:42:06] 1 capture(s) of 1 attempted -> voodoo-cleanroom/vcr-kmd/evidence/perf_1220/trilist/gate/shots_q2_off1
+[08:42:06] removed the staged game-local Glide: C:\Games\Quake2Complete\glide3x.dll
+[08:42:24] 1 capture(s) of 1 attempted -> voodoo-cleanroom/vcr-kmd/evidence/perf_1220/trilist/gate/shots_q2_on1
+[08:42:24] removed the staged game-local Glide: C:\Games\Quake2Complete\glide3x.dll
+[08:42:41] 1 capture(s) of 1 attempted -> voodoo-cleanroom/vcr-kmd/evidence/perf_1220/trilist/gate/shots_q2_off2
+[08:42:41] removed the staged game-local Glide: C:\Games\Quake2Complete\glide3x.dll
+[08:42:58] 1 capture(s) of 1 attempted -> voodoo-cleanroom/vcr-kmd/evidence/perf_1220/trilist/gate/shots_q2_on2
+[08:42:58] removed the staged game-local Glide: C:\Games\Quake2Complete\glide3x.dll
+[08:43:15] 1 capture(s) of 1 attempted -> voodoo-cleanroom/vcr-kmd/evidence/perf_1220/trilist/gate/shots_q2_off3
+[08:43:15] removed the staged game-local Glide: C:\Games\Quake2Complete\glide3x.dll
+[08:43:32] 1 capture(s) of 1 attempted -> voodoo-cleanroom/vcr-kmd/evidence/perf_1220/trilist/gate/shots_q2_on3
+[08:43:32] removed the staged game-local Glide: C:\Games\Quake2Complete\glide3x.dll
+arms: off x3, on x3; a pixel counts when a channel moves more than 8 levels
+frame                                     same max cross min cross max  verdict
+quake2_1024x768x32_cfg5_4chip-noaa.png      0.000%    0.000%    0.000%  same
+RESULT: no frame the switch changes beyond the runs' own spread
+round_gate/d3_off_a/doom3-allours_640x480_32_cfg5.log:  | 
+round_gate/d3_off_a.log: glide3x.dll md5 63ef9874a5f7 | 
+round_gate/d3_off_b/doom3-allours_640x480_32_cfg5.log:  | 
+round_gate/d3_off_b.log: glide3x.dll md5 63ef9874a5f7 | 
+round_gate/d3_on_a/doom3-allours_640x480_32_cfg5.log:  | 
+round_gate/d3_on_a.log: glide3x.dll md5 63ef9874a5f7 | 
+round_gate/d3_on_b/doom3-allours_640x480_32_cfg5.log:  | 
+round_gate/d3_on_b.log: glide3x.dll md5 63ef9874a5f7 | 
+round_gate/d3_warm/doom3-allours_640x480_32_cfg5.log:  | 
+round_gate/d3_warm.log: glide3x.dll md5 63ef9874a5f7 | 
+round_gate/q2_off_a.log: glide3x.dll md5 63ef9874a5f7 | 
+round_gate/q2_off_a/quake2-allours_1024x768_32_cfg5.log:  | 688 frames, 4.0 seconds: 173.5 fps
+round_gate/q2_off_b.log: glide3x.dll md5 63ef9874a5f7 | 
+round_gate/q2_off_b/quake2-allours_1024x768_32_cfg5.log:  | 688 frames, 4.0 seconds: 173.3 fps
+round_gate/q2_off_c.log: glide3x.dll md5 63ef9874a5f7 | 
+round_gate/q2_off_c/quake2-allours_1024x768_32_cfg5.log:  | 688 frames, 4.0 seconds: 173.5 fps
+round_gate/q2_on_a.log: glide3x.dll md5 63ef9874a5f7 | 
+round_gate/q2_on_a/quake2-allours_1024x768_32_cfg5.log:  | 688 frames, 4.0 seconds: 172.2 fps
+round_gate/q2_on_b.log: glide3x.dll md5 63ef9874a5f7 | 
+round_gate/q2_on_b/quake2-allours_1024x768_32_cfg5.log:  | 688 frames, 4.0 seconds: 173.5 fps
+round_gate/q2_on_c.log: glide3x.dll md5 63ef9874a5f7 | 
+round_gate/q2_on_c/quake2-allours_1024x768_32_cfg5.log:  | 688 frames, 4.0 seconds: 173.9 fps
+round_gate/q2_warm.log: glide3x.dll md5 63ef9874a5f7 | 
+round_gate/q2_warm/quake2-allours_1024x768_32_cfg5.log:  | 688 frames, 4.0 seconds: 170.2 fps
+system ICD before: aa5b20e20f4d8e4e973c2073b158aa31
+system ICD now:    aa5b20e20f4d8e4e973c2073b158aa31 - OK
+C:\Games\Quake3-TeamArena\retrogl.dll: aa5b20e20f4d8e4e973c2073b158aa31
+C:\Games\Quake2Complete\retrogl.dll: aa5b20e20f4d8e4e973c2073b158aa31
+C:\WINDOWS\system32\glide3x.dll: d2c099dc ok
+C:\WINDOWS\system32\retroicd.dll: aa5b20e2 ok
+C:\Games\Doom3\glide3x.dll: absent ok
+C:\Games\Quake2Complete\glide3x.dll: absent ok
+C:\Games\Quake2Complete\retrogl.dll: aa5b20e2 ok
+C:\Games\Quake3-TeamArena\glide3x.dll: absent ok
+C:\Games\Quake3-TeamArena\retrogl.dll: aa5b20e2 ok
+BOX STATE: as found
+done 08:43:35
+released

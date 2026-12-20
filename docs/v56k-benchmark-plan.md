@@ -251,9 +251,12 @@ The durable host-2 set is `v56k_sweep_192.168.1.124/`.
      Built and checked off the box (`perf_1220/tlsfast/README.md`): 377 `%fs:` loads where
      `d2c099dc` has 2, identical exports and imports, and a rebuild of `cc72588` the same way
      differs from `d2c099dc` only in timestamps.
-- **TRILIST gate cells (07:49-08:12):** DOOM 3 640x480x32 12.1 / 12.1 off against 12.3 / 12.2 on;
-  Quake II 1024x768x32 173.5 / 173.3 / 173.5 off against 172.2 / 173.5 / 173.9 on. The gate's
-  picture comparisons (three runs an arm of each title) run next.
+- **TRILIST gate, part 1 PASSED (07:39-08:43, `perf_1220/trilist/README.md`):** DOOM 3
+  640x480x32 12.1 / 12.1 off against 12.3 / 12.2 on; Quake II 1024x768x32 173.5 / 173.3 / 173.5 off
+  against 172.2 / 173.5 / 173.9 on. Pictures, three runs an arm: Quake II `same`; DOOM 3 frames 3
+  and 4 a fraction past the runs' own 10-14 % spread, which the contact sheets show is capture drift
+  (the outlier is a reference run). Box as found. Part 2 (Counter-Strike 1.6, System Shock 2 through
+  ddglide) is still to run before TRILIST can be system32's Glide.
 - **H10 (a) is answered** by `perf_1219/rtcw`: RtCW's "67.2 against Wicked3D 91.9" was not like for
   like. At 32 bpp ours and Wicked3D tie (65-69); at 16 bpp Wicked3D reads 118 against our ~101.
 

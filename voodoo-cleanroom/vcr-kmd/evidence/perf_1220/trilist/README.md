@@ -68,8 +68,47 @@ differ between a run's own two captures 3 s apart. And `wait 300` counts frames 
 load frames included, so the demo may stop a frame earlier or later in one run than another. Either
 would do it. It happens on the deployed path, so it is not a TRILIST question.
 
+## The gate, part 1: DOOM 3 and Quake II (`gate/`, 2026-12-20 07:39-08:43)
+
+`gate/run_gate.sh` (run by `after_h8.sh`): one clean cfg 5 boot (`v56k_aa_round.py`), the candidate
+staged beside each game (`allours`), ICD 0.1.100 `aa5b20e2`, system32's Glide left at `d2c099dc`. Every
+cell's log names the Glide it loaded - `C:\Games\Doom3\glide3x.dll md5 63ef9874`,
+`C:\Games\Quake2Complete\glide3x.dll md5 63ef9874` - and only the off cells carry
+`FX_GLIDE_TRILIST=0` (`gate/round_gate/<cell>.log`).
+
+**Speed: no change in either title.**
+
+| cell, in the order run | `FX_GLIDE_TRILIST=0` | on (default) |
+|---|---|---|
+| DOOM 3 640x480x32 (stock exe, bump mapping on), warm-up 12.2 | 12.1 / 12.1 | 12.3 / 12.2 |
+| Quake II 1024x768x32, warm-up 170.2 | 173.5 / 173.3 / 173.5 | 172.2 / 173.5 / 173.9 |
+
+DOOM 3 at 640x480 and Quake II at 1024x768x32 are not bound by the triangle path, so neither gains
+what RtCW at 16 bpp does, and neither loses.
+
+**Pictures: nothing the switch changes** (`cmp_tl.py`, three runs an arm, interleaved; a pixel counts
+when a channel moves more than 8 levels).
+- **Quake II** (`gate/cmp_q2.txt`, `v56k_shots.py`, one frame a run): `same` - no pixel above the
+  threshold in any pair, within or across the arms.
+- **DOOM 3** (`gate/cmp_d3.txt`, `d3shots_tl.py`, frames 300..2100 of `demo1`): frames 5 and 6
+  identical in all six runs; frames 0-2 within the runs' own spread; frames 3 and 4 a little beyond it
+  (cross max 12.4 % against same max 9.9 %, and 15.3 % against 14.2 %). Looked at
+  (`gate/look_d3_f3.png`, `gate/look_d3_f4.png`, written by `gate/tl_sheet.py`):
+  - frame 4: the off arm's first run caught a different moment, with the hand and the door's light
+    in other places. It differs from every other run by 12.5-15.3 %; the other five agree within
+    1.3-4.4 %. The worst cross pair is that reference run against an on run.
+  - frame 3: the lit door panel's flicker varies the same way in both arms (off1-off2 9.9 %,
+    on1-on2 8.5 %, off1-off3 1.0 %, on1-on3 1.1 %).
+
+  Neither is the list's doing: DOOM 3's frames drift between runs of one build
+  (`../../perf_1217/d3ref`), and "beyond" here is a fraction of a percent past a spread of 10-14 %.
+- `gate/box_state_after.txt`: the box as found - no game-local `glide3x.dll`, system32 `d2c099dc`,
+  every ICD `aa5b20e2`.
+
 ## Status
 
-A candidate, not deployed. Before it becomes system32's Glide on `.124`, the gate is the rest of the
-titles that reach `grDrawVertexArray` through this Glide (DOOM 3, Counter-Strike 1.6, Quake II on our
-ICD, System Shock 2 through ddglide), each rendering, off against on, several runs an arm.
+A candidate, not deployed. The gate's second part is still to run: the other titles that reach
+`grDrawVertexArray` with `GR_TRIANGLES` in window coordinates through this Glide, Counter-Strike 1.6
+on our ICD and System Shock 2 through ddglide (`ddg_dev.c` sends both `grDrawVertexArrayContiguous`
+and `grDrawVertexArray`, after `grCoordinateSpace(GR_WINDOW_COORDS)` in `ddg_glide.c`), each
+rendering, off against on, several runs an arm.
