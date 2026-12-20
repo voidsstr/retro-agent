@@ -166,17 +166,25 @@ Q2_MODES = {(320, 240): 0, (400, 300): 1, (512, 384): 2, (640, 480): 3,
             (800, 600): 4, (960, 720): 5, (1024, 768): 6}
 
 
+def q2_bench_cfg(demo):
+    """The per-run baseq2\\bench.cfg. nextserver goes AFTER demomap: SV_Map sets it to "" for
+    a map name without '+', so a value set before is gone by the demo's end - the game then runs
+    killserver and sits at its console, which read as a hang on exit until 2026-12-20
+    (tests/python/test_q2_bench_nextserver.py)."""
+    return "\r\n".join(["// written per run by glquake_win9x_bench.py",
+                        # logfile here, not as +set: it only has to be on
+                        # before the demo, and the launch line is capped at 127
+                        'set logfile "2"',
+                        'set cl_maxfps "1000"', 'set gl_swapinterval "0"',
+                        'set timedemo "1"', "demomap %s.dm2" % demo,
+                        'set nextserver "quit"', ""]).encode("ascii")
+
+
 async def one_run_q2(c, a, w, h, demo):
     base = a.basedir.rstrip("\\")
     log = base + "\\baseq2\\qconsole.log"
     mode = Q2_MODES[(w, h)]
-    bench = "\r\n".join(["// written per run by glquake_win9x_bench.py",
-                           # logfile here, not as +set: it only has to be on
-                           # before the demo, and the launch line is capped at 127
-                           'set logfile "2"',
-                           'set cl_maxfps "1000"', 'set gl_swapinterval "0"',
-                           'set timedemo "1"', 'set nextserver "quit"',
-                           "demomap %s.dm2" % demo, ""]).encode("ascii")
+    bench = q2_bench_cfg(demo)
     if a.ref == "soft":
         # ref_soft: DirectDraw, its own mode cvar; no gl_driver, no MiniGL
         fleetres = "\r\n".join(["// written per run by glquake_win9x_bench.py (the launcher rewrites it)",
@@ -237,10 +245,16 @@ async def one_run_q2(c, a, w, h, demo):
         if not await running(c, "QUAKE2.EXE"):
             break
     else:
-        for k in ("UIKEY TILDE", "UIKEY TEXT:quit", "UIKEY RETURN"):
-            await cmd(c, k)
-            await asyncio.sleep(1.5)
-        await asyncio.sleep(4)
+        # a disconnected client's console is already open: type quit there first. TILDE on a
+        # disconnected client runs "d1" (the demo loop) rather than opening the console.
+        for keys in (("UIKEY TEXT:quit", "UIKEY RETURN"),
+                     ("UIKEY TILDE", "UIKEY TEXT:quit", "UIKEY RETURN")):
+            for k in keys:
+                await cmd(c, k)
+                await asyncio.sleep(1.5)
+            await asyncio.sleep(4)
+            if not await running(c, "QUAKE2.EXE"):
+                break
         if await running(c, "QUAKE2.EXE"):
             await kill_image(c, "QUAKE2.EXE")
             res["note"] = "had to be killed"

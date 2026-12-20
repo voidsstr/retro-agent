@@ -334,12 +334,24 @@ the same variable works with the stock 3.02.02 Glide.
 
 ## Known issues
 
-- **Quake II hangs on exit after a timedemo** (`nextserver quit` or
-  `killserver; quit`), with stock Glide and ours; the trace shows Glide never
-  gets a close, so the hang is in the engine. A plain `quit` exits cleanly.
-  The bench kills it, and **every forced kill leaves DirectSound and the CPU
-  worse** (fps 25 → 16.6, then "Initializing DirectSound" hangs): reboot
-  `.243` (`scripts/fleet/safe-reboot.py`) between benchmark batches.
+- **Quake II never hung on exit after a timedemo. The bench never asked it to quit**
+  (found 2026-12-20). Retail 3.20's `SV_Map` sets `nextserver` to "" for any map
+  name without a `+`, and `demomap` goes through `SV_Map`. So the `set nextserver
+  "quit"` that `bench.cfg` wrote BEFORE `demomap` was gone by the end of the demo.
+  The server ran `killserver` ("Server was killed." in `qconsole.log`), and the
+  game sat at its console. The fallback's TILDE then started the demo loop (`d1`),
+  because on a disconnected client TILDE runs `d1` instead of opening the console.
+  - The V5 lane had found the same thing on 2026-09-25 (`v56k_bench.Quake2.bench_cfg`).
+    Both Win9x tools (`v2run.py`, `glquake_win9x_bench.py`) now set it after
+    `demomap`, and their fallback types `quit` before any TILDE.
+  - Measured in the W98BUILD VM: the log now ends `==== ShutdownGame ====` and
+    `quake2.exe` exits by itself, with sound off and at 22 kHz
+    (`results/20261220-0155*`, `-0156*`). Not yet run on `.243`.
+  - Until it is: **a kill still leaves DirectSound and the CPU worse** (fps 25 →
+    16.6, then "Initializing DirectSound" hangs). So a run whose `results.json`
+    carries the kill note still needs a reboot of `.243`
+    (`scripts/fleet/safe-reboot.py`) before the next batch.
+  - Test: `tests/python/test_q2_bench_nextserver.py`.
 - Quake II reads `s_khz`/`s_initsound` when DirectSound opens, **before** any
   cfg: they must be early `+set`s on the command line
   (`glquake_win9x_bench.py --cvar` does that).

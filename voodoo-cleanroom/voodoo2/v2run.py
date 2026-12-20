@@ -80,9 +80,10 @@ def run_bat(game_dir, exe, args, trace, shot_prefix, shot_list, env):
     return "\r\n".join(lines).encode("ascii")
 
 
-# What runs when the timedemo ends. A bare "quit" there hangs Quake II 3.20 (stock Glide and ours,
-# .243 and the VM alike: Glide never gets its close), and the kill that follows degrades DirectSound
-# until a reboot. --nextserver tries other endings.
+# What runs when the timedemo ends. Quake II's SV_Map sets nextserver to "" for any map name
+# without a '+', and demomap goes through SV_Map - so a nextserver set BEFORE demomap is gone
+# by the end of the demo, the server runs killserver instead ("Server was killed.") and the game
+# sits at its console. It was never a hang. The set after demomap is the one that counts.
 NEXTSERVER_DEFAULT = "quit"
 
 
@@ -91,8 +92,8 @@ def bench_cfg(demo, nextserver=NEXTSERVER_DEFAULT):
         raise ValueError("--nextserver cannot contain a double quote")
     return "\r\n".join(["// written per run by v2run.py", 'set logfile "2"',
                         'set cl_maxfps "1000"', 'set gl_swapinterval "0"',
-                        'set timedemo "1"', 'set nextserver "%s"' % nextserver,
-                        "demomap %s.dm2" % demo, ""]).encode("ascii")
+                        'set timedemo "1"', "demomap %s.dm2" % demo,
+                        'set nextserver "%s"' % nextserver, ""]).encode("ascii")
 
 
 def fleetres_cfg(gl_driver, mode):
@@ -314,10 +315,16 @@ async def main():
             if not await box.running("QUAKE2.EXE"):
                 break
         else:
-            for k in ("UIKEY TILDE", "UIKEY TEXT:quit", "UIKEY RETURN"):
-                await box.cmd(k)
-                await asyncio.sleep(1.5)
-            await asyncio.sleep(5)
+            # a disconnected client's console is already open: type quit there first. TILDE on a
+            # disconnected client runs "d1" (the demo loop) rather than opening the console.
+            for keys in (("UIKEY TEXT:quit", "UIKEY RETURN"),
+                         ("UIKEY TILDE", "UIKEY TEXT:quit", "UIKEY RETURN")):
+                for k in keys:
+                    await box.cmd(k)
+                    await asyncio.sleep(1.5)
+                await asyncio.sleep(5)
+                if not await box.running("QUAKE2.EXE"):
+                    break
             if await box.running("QUAKE2.EXE"):
                 await box.kill("QUAKE2.EXE")
                 res["note"] = "quake2.exe had to be killed: DirectSound may be degraded until a reboot"
