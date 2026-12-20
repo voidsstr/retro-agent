@@ -1,0 +1,37 @@
+start 01:35:12
+held 192.168.1.124 until 2026-12-20 02:15:12
+still: False still_rows: False 15 b5e146d9f45bc3ec39cf2c1cfe6b365d ab3e50fe12afaa55b3a85695fc0e608b
+still: False still_rows: True 15 24b42cc691b71c8e4d51e00106f57d41 462165fba0bc6c548c37ed3cca622b55
+still: False still_rows: False 19 bfe735358ad211ad1d580f9693a43e54 d6fd02a234d15ccb89e01d2d0bc50d0d
+still: False still_rows: False 20 8ea0cf1b4adb267ad4ea5c0cf0f96ae0 c4bfd1439f346978b17d51de9735d764
+still: False still_rows: False 26 70ca919f8aef10b4cc7cdfa6bbe78d68 b40d3369ec2f4482f262457ee1081a18
+still: False still_rows: True 13 159d498d75cc8e15ba762b911d7e011f acb75d02387d8a3559ec3a6076bf9a53
+still: False still_rows: False 18 01d616f87b32b4111d8e7bfa6aaef882 a666eb918547beaef8a261c143cd8f3f
+still: False still_rows: True 16 10ea79db4cd88c4294eff374d7bdae8f dfc94f8317b9ae106176e7d7513970e4
+still: False still_rows: False 16 33cd7027d2fc8ffbe74f143d3c822ae0 8b9833d76e9507676cecb438af2e7606
+still: False still_rows: False 15 a9c9bf5ce2d41cf7ce2672a3cb56677e dfe9bb4bb760fbd3b757c3ee41f0bf3f
+still: False still_rows: False 20 55c3666fd4806271ec82b7cb694ed05c f6d2c49471c7e62b687962d735a2b8c0
+still: False still_rows: False 20 cc6749c41f0aa2bdce3bf9425d7b045b cf2845e37d7b0e9d55023e660d48170d
+released
+system ICD before: b28e5e02cb9803d48d20b3faa5ad1b3a
+system ICD now:    b28e5e02cb9803d48d20b3faa5ad1b3a - OK
+C:\Games\Quake3-TeamArena\retrogl.dll: b28e5e02cb9803d48d20b3faa5ad1b3a
+C:\Games\Quake2Complete\retrogl.dll: b28e5e02cb9803d48d20b3faa5ad1b3a
+q32_off vs q32_off2: 0 pixel(s) differ in 0 of 738 rows compared (1024x768; 23 and 9 rows left out as flip races)
+q32_off vs q32_off3: 0 pixel(s) differ in 0 of 729 rows compared (1024x768; 23 and 17 rows left out as flip races)
+q32_off vs q32_off4: 6 pixel(s) differ in 1 of 733 rows compared (1024x768; 23 and 13 rows left out as flip races); first rows 24
+q32_off vs q32_off5: 0 pixel(s) differ in 0 of 728 rows compared (1024x768; 23 and 19 rows left out as flip races)
+q32_off vs q32_off6: 584 pixel(s) differ in 3 of 720 rows compared (1024x768; 23 and 25 rows left out as flip races); first rows 362, 405, 436
+q32_off vs q32_off7: 0 pixel(s) differ in 0 of 731 rows compared (1024x768; 23 and 17 rows left out as flip races)
+q32_off vs q32_off8: 0 pixel(s) differ in 0 of 731 rows compared (1024x768; 23 and 16 rows left out as flip races)
+q32_off vs q32_off9: 34 pixel(s) differ in 1 of 731 rows compared (1024x768; 23 and 19 rows left out as flip races); first rows 397
+q32_off vs q32_on: 54 pixel(s) differ in 1 of 723 rows compared (1024x768; 23 and 26 rows left out as flip races); first rows 370
+q32_off vs q32_on2: 267 pixel(s) differ in 1 of 727 rows compared (1024x768; 23 and 21 rows left out as flip races); first rows 407
+q32_off vs q32_on3: 0 pixel(s) differ in 0 of 740 rows compared (1024x768; 23 and 7 rows left out as flip races)
+q32_off vs q32_on4: 0 pixel(s) differ in 0 of 730 rows compared (1024x768; 23 and 15 rows left out as flip races)
+q32_off vs q32_on5: 5 pixel(s) differ in 1 of 727 rows compared (1024x768; 23 and 19 rows left out as flip races); first rows 397
+q32_off vs q32_on6: 0 pixel(s) differ in 0 of 737 rows compared (1024x768; 23 and 13 rows left out as flip races)
+q32_off vs q32_on7: 0 pixel(s) differ in 0 of 731 rows compared (1024x768; 23 and 16 rows left out as flip races)
+q32_off vs q32_on8: 0 pixel(s) differ in 0 of 733 rows compared (1024x768; 23 and 15 rows left out as flip races)
+q32_off vs q32_on9: 0 pixel(s) differ in 0 of 726 rows compared (1024x768; 23 and 20 rows left out as flip races)
+done 01:46:19

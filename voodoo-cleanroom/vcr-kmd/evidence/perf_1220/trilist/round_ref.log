@@ -1,0 +1,13 @@
+[00:47:43] AA round cfg 5 (4chip-noaa) on 192.168.1.124: 4 timed cell(s), shots none
+[00:47:43]   preflight ok: {'SliAA': 0, 'SliAALive': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0, 'SliAAVendorRecipe': 1, 'PalGuard': 1, 'ClutRead': 1, 'D3DSafe': 19, 'D3DFeat': 3, 'AaFilter': None}
+[00:48:30]   [1/4] ref_r_warm     rtcw:allours    1024x768x16  96.3 fps
+[00:49:17]   [2/4] ref_r          rtcw:allours    1024x768x16  101.1 fps
+[00:50:06]   [3/4] ref_q_warm     quake3:allours  1024x768x32  133.2 fps
+[00:50:47]   [4/4] ref_q          quake3:allours  1024x768x32  133.7 fps
+[00:50:48]   diag after: {'SliAALive': 0, 'SliAA': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0}; ring 1455803 bytes
+[00:50:48] round done -> voodoo-cleanroom/vcr-kmd/evidence/perf_1220/trilist/round_ref/round.json
+[00:50:48]   ref_r_warm     1024x768x16  96.3
+[00:50:48]   ref_r          1024x768x16  101.1
+[00:50:48]   ref_q_warm     1024x768x32  133.2
+[00:50:48]   ref_q          1024x768x32  133.7
+[00:50:48] autodeploy hold released

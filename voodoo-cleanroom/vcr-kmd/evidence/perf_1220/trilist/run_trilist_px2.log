@@ -1,0 +1,18 @@
+start 01:13:10
+held 192.168.1.124 until 2026-12-20 01:43:10
+still: False still_rows: False 9 b0a37ffb76a2ae77b7e97d441b4a89cc bddf45aa45d607b15a11078c687f028e
+still: False still_rows: False 21 83b8a13effef65b4b9bff6c4c80997c6 194fc779abe3af325210f0bbcd6b20a2
+still: False still_rows: False 17 83edea1c7f0e3ac5b78875e0fecbe6a7 95ac9d31211257f53255293d132be270
+still: False still_rows: False 7 2037817a548355d20fff556ad4377975 85d139a2f124e0e6cde243cecbe663d7
+released
+system ICD before: b28e5e02cb9803d48d20b3faa5ad1b3a
+system ICD now:    b28e5e02cb9803d48d20b3faa5ad1b3a - OK
+C:\Games\Quake3-TeamArena\retrogl.dll: b28e5e02cb9803d48d20b3faa5ad1b3a
+C:\Games\Quake2Complete\retrogl.dll: b28e5e02cb9803d48d20b3faa5ad1b3a
+q32_off2 vs q32_off3: 0 pixel(s) differ in 0 of 743 rows compared (1024x768; 9 and 17 rows left out as flip races)
+q32_on2 vs q32_on3: 267 pixel(s) differ in 1 of 741 rows compared (1024x768; 21 and 7 rows left out as flip races); first rows 407
+q32_off2 vs q32_on2: 267 pixel(s) differ in 1 of 740 rows compared (1024x768; 9 and 21 rows left out as flip races); first rows 407
+q32_off3 vs q32_on3: 0 pixel(s) differ in 0 of 746 rows compared (1024x768; 17 and 7 rows left out as flip races)
+q32_off vs q32_off2: 0 pixel(s) differ in 0 of 738 rows compared (1024x768; 23 and 9 rows left out as flip races)
+q32_on vs q32_on2: 321 pixel(s) differ in 2 of 722 rows compared (1024x768; 26 and 21 rows left out as flip races); first rows 370, 407
+done 01:16:51

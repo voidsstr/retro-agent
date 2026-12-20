@@ -1,0 +1,33 @@
+[01:23:13] AA round cfg 5 (4chip-noaa) on 192.168.1.124: 14 timed cell(s), shots none
+[01:23:18]   preflight ok: {'SliAA': 0, 'SliAALive': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0, 'SliAAVendorRecipe': 1, 'PalGuard': 1, 'ClutRead': 1, 'D3DSafe': 19, 'D3DFeat': 3, 'AaFilter': None}
+[01:24:07]   [1/14] t_warm         rtcw:retrogl    1024x768x16  101.4 fps
+[01:24:52]   [2/14] t_near         rtcw:retrogl    1024x768x16  101.7 fps
+[01:25:37]   [3/14] t_dith         rtcw:retrogl    1024x768x16  99.0 fps
+[01:26:23]   [4/14] t_near_b       rtcw:retrogl    1024x768x16  100.5 fps
+[01:27:08]   [5/14] t_dith_b       rtcw:retrogl    1024x768x16  98.3 fps
+[01:28:05]   [6/14] t32_near       rtcw:retrogl    1024x768x32  66.4 fps
+[01:29:08]   [7/14] t32_dith       rtcw:retrogl    1024x768x32  61.4 fps
+[01:30:12]   [8/14] t32_near_b     rtcw:retrogl    1024x768x32  66.7 fps
+[01:31:14]   [9/14] t32_dith_b     rtcw:retrogl    1024x768x32  60.3 fps
+[01:32:04]   [10/14] q3t_warm       quake3:retrogl  1024x768x32  131.9 fps
+[01:32:46]   [11/14] q3t_near       quake3:retrogl  1024x768x32  133.8 fps
+[01:33:26]   [12/14] q3t_dith       quake3:retrogl  1024x768x32  131.6 fps
+[01:34:07]   [13/14] q3t_near_b     quake3:retrogl  1024x768x32  133.7 fps
+[01:34:48]   [14/14] q3t_dith_b     quake3:retrogl  1024x768x32  132.0 fps
+[01:34:49]   diag after: {'SliAALive': 0, 'SliAA': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0}; ring 1470235 bytes
+[01:34:49] round done -> voodoo-cleanroom/vcr-kmd/evidence/perf_1219/trilin/round_trilin4/round.json
+[01:34:49]   t_warm         1024x768x16  101.4
+[01:34:49]   t_near         1024x768x16  101.7
+[01:34:49]   t_dith         1024x768x16  99.0
+[01:34:49]   t_near_b       1024x768x16  100.5
+[01:34:49]   t_dith_b       1024x768x16  98.3
+[01:34:49]   t32_near       1024x768x32  66.4
+[01:34:49]   t32_dith       1024x768x32  61.4
+[01:34:49]   t32_near_b     1024x768x32  66.7
+[01:34:49]   t32_dith_b     1024x768x32  60.3
+[01:34:49]   q3t_warm       1024x768x32  131.9
+[01:34:49]   q3t_near       1024x768x32  133.8
+[01:34:49]   q3t_dith       1024x768x32  131.6
+[01:34:49]   q3t_near_b     1024x768x32  133.7
+[01:34:49]   q3t_dith_b     1024x768x32  132.0
+[01:34:49] autodeploy hold released

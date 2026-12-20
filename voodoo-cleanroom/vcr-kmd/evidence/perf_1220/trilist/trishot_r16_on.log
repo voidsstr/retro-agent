@@ -1,0 +1,8 @@
+[01:04:45]     wolfconfig_mp.cfg: 8927 bytes - kept, put back byte for byte after every run
+[01:04:45]     wolfconfig_mp.cfg: the box asks for r_ext_compressed_textures '1'
+[01:04:46]     wolfconfig.cfg: 6045 bytes - kept, put back byte for byte after every run
+info: {"cur": "1024x768x16@100", "mode": null, "width": null, "height": null, "bpp": null, "refresh": null, "flags": 44944, "exclusive_pid": 968}
+displaycfg: {"width":1024,"height":768,"bpp":16,"refresh":100}
+fbshot 1: {"cmd": "fbshot", "vidProcCfg": "02e60101", "start": "03ede000", "stride": "00000010", "w": 1024, "h": 768, "fmt": 1, "tiled": 1, "overlay": 1, "sli_active": 1, "lfb_view": 268435456, "layer": "overlay", "lfbMemoryConfig": "00907ede", "ap_base": "03ede000", "ap_line": 8192, "ap_tiles": 16, "board_chips": 4, "sli_chips": 4, "cfgSliLfbCtrl": "1e1f0060", "cfgAALfbCtrl": "00000000", "sli_shift": 2, "pitch_bpp": 2, "gate": "ok", "method": "aperture", "mb1_first": "03ede000", "mb1_end": "044dc800", "limit": "08000000", "io": "hwcext", "ok": true, "flips": 11, "rechecks": 22, "read_errors": 0, "buffers": ["03ede000", "03f3e000"], "unmapped_lines": 0, "clut": 0, "clut_source": "n/a", "tc_clut_bank":
+still: False still_rows: True 14 633c7db701df915354e0faf4a086ff08 248877670f0bda660b2bed94c5181574
+evidence -> /home/voidsstr/development/retro-agent/.claude/worktrees/d3ref/voodoo-cleanroom/vcr-kmd/evidence/perf_1220/trilist/shots/r16_on

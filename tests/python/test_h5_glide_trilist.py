@@ -1,6 +1,6 @@
 """TRILIST: a GR_TRIANGLES list goes to the Voodoo 4/5 five triangles to a packet (clean-room lane).
 
-Fork voidsstr/retro3dfx-glide, branch retro3dfx-094g-batch (off retro3dfx-094g cc72588, the
+Fork voidsstr/retro3dfx-glide, branch retro3dfx-094g-trilist (off retro3dfx-094g cc72588, the
 Glide .124 runs as system32's glide3x.dll, d2c099dc), 2026-12-20.
 
 3dfx's grDrawVertexArray / grDrawVertexArrayContiguous send a GR_TRIANGLES list one
@@ -25,8 +25,9 @@ What these tests pin, because a mistake in any of them is silent on the screen u
 * the asm build cannot reach it (GLIDE_TRILIST needs the C triangle setup);
 * FX_GLIDE_TRILIST: only the value "0" switches it off.
 
-The fork is read from git objects (`git show retro3dfx-094g-batch:<file>`) in a retro3dfx-glide
-clone, so no checkout is needed; with no such clone or branch the tests SKIP loudly.
+The fork is read from git objects (`git show retro3dfx-094g-trilist:<file>`, or the same branch
+under origin/) in a retro3dfx-glide clone, so no checkout is needed; with no such clone or branch
+the tests SKIP loudly.
 """
 import re
 import shutil
@@ -39,7 +40,8 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 CR = ROOT / "voodoo-cleanroom"
 MAIN_CR = Path("/home/voidsstr/development/retro-agent/voodoo-cleanroom")
-BRANCH = "retro3dfx-094g-batch"
+# the GitHub branch, then a clone that only fetched it, then the name it was written under
+BRANCHES = ("retro3dfx-094g-trilist", "origin/retro3dfx-094g-trilist", "retro3dfx-094g-batch")
 BASE = "cc72588"
 SRC = "glide3x/h5/glide3/src"
 FILES = ("fxglide.h", "gxdraw.c", "distrip.c", "gpci.c")
@@ -49,20 +51,21 @@ CC = shutil.which("gcc") or shutil.which("cc")
 
 def _clone():
     if GIT is None:
-        return None
+        return None, BRANCHES[0]
     for p in (CR, MAIN_CR):
         for name in ("retro3dfx-glide", "retro3dfx-glide-batch"):
             c = p / "build" / name
             if not (c / ".git").exists():
                 continue
-            ok = subprocess.run([GIT, "-C", str(c), "rev-parse", "--verify", "-q", BRANCH + "^{commit}"],
-                                capture_output=True, text=True)
-            if ok.returncode == 0:
-                return c
-    return None
+            for ref in BRANCHES:
+                ok = subprocess.run([GIT, "-C", str(c), "rev-parse", "--verify", "-q", ref + "^{commit}"],
+                                    capture_output=True, text=True)
+                if ok.returncode == 0:
+                    return c, ref
+    return None, BRANCHES[0]
 
 
-CLONE = _clone()
+CLONE, BRANCH = _clone()
 
 
 def show(commit, rel):

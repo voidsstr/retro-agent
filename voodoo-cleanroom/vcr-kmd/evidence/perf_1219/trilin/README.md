@@ -1,4 +1,4 @@
-# RETROGL_TRILINEAR=dither on the Voodoo 5 6000 (.124) - it never reached the chip (2026-12-19/20)
+# RETROGL_TRILINEAR=dither on the Voodoo 5 6000 (.124) - inert in cull2, real in cull3 (2026-12-19/20)
 
 **Clean-room lane.** ICD candidate 0.1.101-cull2 (`opengl32_retail_v0.1.101cull2.dll`, md5
 `7d7a37e3`, fork `voidsstr/retro3dfx-gl` branch `retro3dfx-0101-cull`; not committed here) over our
@@ -8,7 +8,43 @@ h5 Glide in system32 (094g, `d2c099dc`), vcr-kmd, cfg 5 (4 chips, no AA), no reb
 be drawn with the chip's LOD dither - `GR_MIPMAP_NEAREST_DITHER`, which is how Wicked3D's RtCW ICD
 draws trilinear - instead of 0.1.100's nearest mip level.
 
-## Verdict: inert - the "free" speed result measured nothing
+## 0.1.101-cull3: the dither reaches the chip, and costs 1.5-8.6% (2026-12-20 01:16-01:35)
+
+Candidate 0.1.101-cull3 (`opengl32_retail_v0.1.101cull3.dll`, md5 `36a5455b`, fork
+`retro3dfx-0101-cull` `c5ffa25`; not committed here) adds one call to fxdd.c, after the `#if 0`:
+`if (fxtri_mode_cur == FXTRI_DITHER) grEnable(GR_ALLOW_MIPMAP_DITHER);`. `fxDoom3ReadSwitches()`
+reads the mode in `fxDDInitExtensions`, which runs before that point. Everything else is cull2.
+`run_trilin4.sh`: pictures (`shots4/`) first, then cells `cells_trilin4.json` (`round_trilin4/`),
+then 0.1.99 (`b28e5e02`) put back in system32 and Quake III's folder, read back OK.
+
+**The frames now differ** (`../../perf_1220/trilist/framecmp.py`, rows stable in each label):
+
+| frames, nearest mip vs dither | pixels that differ | rows |
+|---|---|---|
+| Quake III `demo four`, 300 frames in, 32 bpp | 151,395 | 704 of 737 |
+| Quake III, 16 bpp | 81,254 | 668 of 749 |
+| RtCW `wolfbench` first frame, 16 bpp | 29,393 | 533 of 733 |
+
+What it does to the picture, Quake III at 32 bpp, the floor in front of the stairs: with the nearest
+mip level the floor's texture changes level along a hard line across the floor; with the dither that
+line is gone, and the change is spread over a band of fine stipple. That is the chip's LOD dither,
+the trilinear Wicked3D asks for.
+
+| cell (1024x768, `GL_LINEAR_MIPMAP_LINEAR`) | nearest mip, A / B | dither, A / B | cost |
+|---|---|---|---|
+| RtCW 16 bpp (warm-up 101.4) | 101.7 / 100.5 | 99.0 / 98.3 | **-2.4%** |
+| RtCW 32 bpp | 66.4 / 66.7 | 61.4 / 60.3 | **-8.6%** |
+| Quake III 32 bpp (warm-up 131.9) | 133.8 / 133.7 | 131.6 / 132.0 | **-1.5%** |
+
+RtCW at 32 bpp is the fill-bound cell (texel reads, `../rtcw/README.md`), and the dither costs most
+there. The 11% of 2026-12-15 (`FX_GLIDE_LOD_DITHER=1`, every texture) was measured at 108.2 fps
+against today's 133.8 for the same cell, so the two are not set side by side.
+
+**So it stays opt-in.** `RETROGL_TRILINEAR=dither` now does what it says; whether the mip band is
+worth 1.5-8.6% is the user's decision. It ships only with a regression test that pins the
+`grEnable` to dither mode.
+
+## cull2's verdict: inert - the "free" speed result measured nothing
 
 **In both games the nearest-mip and dither frames are bit-identical** in every row the two captures
 of each agree on (a row that differs between a label's own two captures is a flip race and is left

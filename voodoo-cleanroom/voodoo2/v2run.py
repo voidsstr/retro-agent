@@ -80,10 +80,18 @@ def run_bat(game_dir, exe, args, trace, shot_prefix, shot_list, env):
     return "\r\n".join(lines).encode("ascii")
 
 
-def bench_cfg(demo):
+# What runs when the timedemo ends. A bare "quit" there hangs Quake II 3.20 (stock Glide and ours,
+# .243 and the VM alike: Glide never gets its close), and the kill that follows degrades DirectSound
+# until a reboot. --nextserver tries other endings.
+NEXTSERVER_DEFAULT = "quit"
+
+
+def bench_cfg(demo, nextserver=NEXTSERVER_DEFAULT):
+    if '"' in nextserver:
+        raise ValueError("--nextserver cannot contain a double quote")
     return "\r\n".join(["// written per run by v2run.py", 'set logfile "2"',
                         'set cl_maxfps "1000"', 'set gl_swapinterval "0"',
-                        'set timedemo "1"', 'set nextserver "quit"',
+                        'set timedemo "1"', 'set nextserver "%s"' % nextserver,
                         "demomap %s.dm2" % demo, ""]).encode("ascii")
 
 
@@ -182,6 +190,9 @@ async def main():
     ap.add_argument("--vmshot", type=float, default=0.0,
                     help="photograph the 86Box display for this many seconds after the launch")
     ap.add_argument("--vmshot-every", type=float, default=0.5)
+    ap.add_argument("--nextserver", default=NEXTSERVER_DEFAULT,
+                    help='the commands run when the timedemo ends (default "quit", which hangs 3.20); '
+                         'e.g. "killserver; wait; wait; wait; wait; wait; quit"')
     ap.add_argument("--label", default="run")
     a = ap.parse_args()
 
@@ -251,7 +262,8 @@ async def main():
             res["prof_note"] = "FX_V2_PROF was set: the sampler costs a few percent - not a timing"
         log = gd + "\\baseq2\\qconsole.log"
         await box.cmd("DELETE " + log)
-        await box.put(gd + "\\baseq2\\bench.cfg", bench_cfg(a.demo))
+        await box.put(gd + "\\baseq2\\bench.cfg", bench_cfg(a.demo, a.nextserver))
+        res["nextserver"] = a.nextserver
         await box.put(gd + "\\baseq2\\fleetres.cfg", fleetres_cfg(a.gl_driver, Q2_MODES[(w, h)]))
         args = "+set basedir %s +exec bench.cfg" % gd + "".join(" +set %s %s" % kv for kv in a.cvar)
         await box.put(WORK + "\\RUN.BAT", run_bat(gd, "quake2.exe", args, trace,

@@ -1,0 +1,14 @@
+start 00:59:51
+held 192.168.1.124 until 2026-12-20 01:29:51
+still: False still_rows: False 23 78e029cd17ffa08f316149c42505d563 87d2902a9305d06525380b51846771f8
+still: False still_rows: False 27 8f2d1947e83d9f3d6aa1122323eac043 b3b07017b0edf668e85a254d8cd3c056
+still: False still_rows: False 18 5aca4070e87daed8fe32e6c0ede385e4 208cefe4cf3ee5e01b4571d40101cdf6
+still: False still_rows: False 17 a73fae797a9656d18d071d26c9da15de 43d7bf6b4c79c531be1b4dcb2bcae0f1
+still: False still_rows: True 10 ad591e48d1d343be1b8d1b98e65fdc5b d428aea9a642af05e7381b4a99b5978c
+still: False still_rows: True 14 633c7db701df915354e0faf4a086ff08 248877670f0bda660b2bed94c5181574
+released
+system ICD before: b28e5e02cb9803d48d20b3faa5ad1b3a
+system ICD now:    b28e5e02cb9803d48d20b3faa5ad1b3a - OK
+C:\Games\Quake3-TeamArena\retrogl.dll: b28e5e02cb9803d48d20b3faa5ad1b3a
+C:\Games\Quake2Complete\retrogl.dll: b28e5e02cb9803d48d20b3faa5ad1b3a
+done 01:06:09

@@ -1,0 +1,28 @@
+start 01:16:51
+held 192.168.1.124 until 2026-12-20 01:46:51
+still: False still_rows: True 14 960e82ffb9f9b24d30487c64d74c272a 89ae3ebd2f13614f1b52cf820ce58e68
+still: False still_rows: False 19 ac2bd8556a7e143c0c114c1657f769f1 6a40b8913b4c75e41d8d8e6cfe088a89
+still: False still_rows: False 10 e5539509d5c723822280be05575b71d5 665430d3da142d86d511c6c9c03514d7
+still: False still_rows: False 13 c2309902d390fdc21b9edcfa964e4378 6710cf4789875855dbd85f4bf428aabd
+still: False still_rows: True 11 912c7436acff061be5a001ff26ac1bb0 627e9510fc532f4be21b038cab7ef4e6
+still: False still_rows: False 25 e94aaef311cb690675c2685810f41810 68419512f9ccf40da83f59c2983432de
+released
+[01:24:07]   [1/14] t_warm         rtcw:retrogl    1024x768x16  101.4 fps
+[01:24:52]   [2/14] t_near         rtcw:retrogl    1024x768x16  101.7 fps
+[01:25:37]   [3/14] t_dith         rtcw:retrogl    1024x768x16  99.0 fps
+[01:26:23]   [4/14] t_near_b       rtcw:retrogl    1024x768x16  100.5 fps
+[01:27:08]   [5/14] t_dith_b       rtcw:retrogl    1024x768x16  98.3 fps
+[01:28:05]   [6/14] t32_near       rtcw:retrogl    1024x768x32  66.4 fps
+[01:29:08]   [7/14] t32_dith       rtcw:retrogl    1024x768x32  61.4 fps
+[01:30:12]   [8/14] t32_near_b     rtcw:retrogl    1024x768x32  66.7 fps
+[01:31:14]   [9/14] t32_dith_b     rtcw:retrogl    1024x768x32  60.3 fps
+[01:32:04]   [10/14] q3t_warm       quake3:retrogl  1024x768x32  131.9 fps
+[01:32:46]   [11/14] q3t_near       quake3:retrogl  1024x768x32  133.8 fps
+[01:33:26]   [12/14] q3t_dith       quake3:retrogl  1024x768x32  131.6 fps
+[01:34:07]   [13/14] q3t_near_b     quake3:retrogl  1024x768x32  133.7 fps
+[01:34:48]   [14/14] q3t_dith_b     quake3:retrogl  1024x768x32  132.0 fps
+system ICD before: 36a5455b3be2f6eecee6c52d10dfeaaa
+system ICD now:    b28e5e02cb9803d48d20b3faa5ad1b3a - OK
+C:\Games\Quake3-TeamArena\retrogl.dll: 36a5455b3be2f6eecee6c52d10dfeaaa -> b28e5e02cb9803d48d20b3faa5ad1b3a - OK
+C:\Games\Quake2Complete\retrogl.dll: b28e5e02cb9803d48d20b3faa5ad1b3a
+done 01:34:52

@@ -1,0 +1,54 @@
+start 00:38:11
+[00:39:00]   [1/12] r_warm         rtcw:allours    1024x768x16  99.4 fps
+[00:39:45]   [2/12] r_off          rtcw:allours    1024x768x16  101.2 fps
+[00:40:31]   [3/12] r_on           rtcw:allours    1024x768x16  103.1 fps
+[00:41:17]   [4/12] r_off_b        rtcw:allours    1024x768x16  100.7 fps
+[00:42:03]   [5/12] r_on_b         rtcw:allours    1024x768x16  103.4 fps
+[00:43:03]   [6/12] r32_off        rtcw:allours    1024x768x32  67.9 fps
+[00:44:07]   [7/12] r32_on         rtcw:allours    1024x768x32  67.2 fps
+[00:44:57]   [8/12] q_warm         quake3:allours  1024x768x32  133.1 fps
+[00:45:39]   [9/12] q_off          quake3:allours  1024x768x32  133.7 fps
+[00:46:20]   [10/12] q_on           quake3:allours  1024x768x32  134.2 fps
+[00:47:01]   [11/12] q_off_b        quake3:allours  1024x768x32  133.9 fps
+[00:47:42]   [12/12] q_on_b         quake3:allours  1024x768x32  134.5 fps
+[00:48:30]   [1/4] ref_r_warm     rtcw:allours    1024x768x16  96.3 fps
+[00:49:17]   [2/4] ref_r          rtcw:allours    1024x768x16  101.1 fps
+[00:50:06]   [3/4] ref_q_warm     quake3:allours  1024x768x32  133.2 fps
+[00:50:47]   [4/4] ref_q          quake3:allours  1024x768x32  133.7 fps
+round_cand/q_off_b.log: glide3x.dll md5 63ef9874a5f7 | 
+round_cand/q_off_b/quake3-allours_1024x768_32_cfg5.log:  | 1260 frames, 9.4 seconds: 133.9 fps
+round_cand/q_off.log: glide3x.dll md5 63ef9874a5f7 | 
+round_cand/q_off/quake3-allours_1024x768_32_cfg5.log:  | 1260 frames, 9.4 seconds: 133.7 fps
+round_cand/q_on_b.log: glide3x.dll md5 63ef9874a5f7 | 
+round_cand/q_on_b/quake3-allours_1024x768_32_cfg5.log:  | 1260 frames, 9.4 seconds: 134.5 fps
+round_cand/q_on.log: glide3x.dll md5 63ef9874a5f7 | 
+round_cand/q_on/quake3-allours_1024x768_32_cfg5.log:  | 1260 frames, 9.4 seconds: 134.2 fps
+round_cand/q_warm.log: glide3x.dll md5 63ef9874a5f7 | 
+round_cand/q_warm/quake3-allours_1024x768_32_cfg5.log:  | 1260 frames, 9.5 seconds: 133.1 fps
+round_cand/r32_off.log: glide3x.dll md5 63ef9874a5f7 | 
+round_cand/r32_off/rtcw-allours_1024x768_32_cfg5.log:  | 421 frames, 6.2 seconds: 67.9 fps
+round_cand/r32_on.log: glide3x.dll md5 63ef9874a5f7 | 
+round_cand/r32_on/rtcw-allours_1024x768_32_cfg5.log:  | 421 frames, 6.3 seconds: 67.2 fps
+round_cand/r_off_b.log: glide3x.dll md5 63ef9874a5f7 | 
+round_cand/r_off_b/rtcw-allours_1024x768_16_cfg5.log:  | 421 frames, 4.2 seconds: 100.7 fps
+round_cand/r_off.log: glide3x.dll md5 63ef9874a5f7 | 
+round_cand/r_off/rtcw-allours_1024x768_16_cfg5.log:  | 421 frames, 4.2 seconds: 101.2 fps
+round_cand/r_on_b.log: glide3x.dll md5 63ef9874a5f7 | 
+round_cand/r_on_b/rtcw-allours_1024x768_16_cfg5.log:  | 421 frames, 4.1 seconds: 103.4 fps
+round_cand/r_on.log: glide3x.dll md5 63ef9874a5f7 | 
+round_cand/r_on/rtcw-allours_1024x768_16_cfg5.log:  | 421 frames, 4.1 seconds: 103.1 fps
+round_cand/r_warm.log: glide3x.dll md5 63ef9874a5f7 | 
+round_cand/r_warm/rtcw-allours_1024x768_16_cfg5.log:  | 421 frames, 4.2 seconds: 99.4 fps
+round_ref/ref_q.log: glide3x.dll md5 d2c099dcec69 | 
+round_ref/ref_q/quake3-allours_1024x768_32_cfg5.log:  | 1260 frames, 9.4 seconds: 133.7 fps
+round_ref/ref_q_warm.log: glide3x.dll md5 d2c099dcec69 | 
+round_ref/ref_q_warm/quake3-allours_1024x768_32_cfg5.log:  | 1260 frames, 9.5 seconds: 133.2 fps
+round_ref/ref_r.log: glide3x.dll md5 d2c099dcec69 | 
+round_ref/ref_r/rtcw-allours_1024x768_16_cfg5.log:  | 421 frames, 4.2 seconds: 101.1 fps
+round_ref/ref_r_warm.log: glide3x.dll md5 d2c099dcec69 | 
+round_ref/ref_r_warm/rtcw-allours_1024x768_16_cfg5.log:  | 421 frames, 4.4 seconds: 96.3 fps
+system ICD before: b28e5e02cb9803d48d20b3faa5ad1b3a
+system ICD now:    b28e5e02cb9803d48d20b3faa5ad1b3a - OK
+C:\Games\Quake3-TeamArena\retrogl.dll: b28e5e02cb9803d48d20b3faa5ad1b3a
+C:\Games\Quake2Complete\retrogl.dll: b28e5e02cb9803d48d20b3faa5ad1b3a
+done 00:50:50
