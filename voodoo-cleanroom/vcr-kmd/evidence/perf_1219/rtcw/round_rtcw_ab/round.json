@@ -1,0 +1,192 @@
+{
+ "host": "192.168.1.124",
+ "cfg": 5,
+ "label": "4chip-noaa",
+ "started": "2026-12-19T22:00:29",
+ "cells": [
+  {
+   "name": "ab_warm",
+   "title": "rtcw:retrogl",
+   "res": "1024x768",
+   "depth": 16,
+   "extra": [],
+   "fps": 100.8,
+   "seconds": 59.5,
+   "bench_rc": 0
+  },
+  {
+   "name": "ab_ref_a",
+   "title": "rtcw:retrogl",
+   "res": "1024x768",
+   "depth": 16,
+   "extra": [],
+   "fps": 100.9,
+   "seconds": 59.8,
+   "bench_rc": 0
+  },
+  {
+   "name": "ab_eager",
+   "title": "rtcw:retrogl",
+   "res": "1024x768",
+   "depth": 16,
+   "extra": [
+    "--env",
+    "RETROGL_EAGER_TEX=1"
+   ],
+   "fps": 100.9,
+   "seconds": 60.4,
+   "bench_rc": 0
+  },
+  {
+   "name": "ab_bi",
+   "title": "rtcw:retrogl",
+   "res": "1024x768",
+   "depth": 16,
+   "extra": [
+    "--cvar",
+    "r_textureMode=GL_LINEAR_MIPMAP_NEAREST"
+   ],
+   "fps": 100.7,
+   "seconds": 58.8,
+   "bench_rc": 0
+  },
+  {
+   "name": "ab_bic",
+   "title": "rtcw:retrogl",
+   "res": "1024x768",
+   "depth": 16,
+   "extra": [
+    "--cvar",
+    "r_textureMode=GL_LINEAR_MIPMAP_NEAREST",
+    "--cvar",
+    "r_ext_compressed_textures=1"
+   ],
+   "fps": 100.8,
+   "seconds": 58.3,
+   "bench_rc": 0
+  },
+  {
+   "name": "ab_bic_eager",
+   "title": "rtcw:retrogl",
+   "res": "1024x768",
+   "depth": 16,
+   "extra": [
+    "--cvar",
+    "r_textureMode=GL_LINEAR_MIPMAP_NEAREST",
+    "--cvar",
+    "r_ext_compressed_textures=1",
+    "--env",
+    "RETROGL_EAGER_TEX=1"
+   ],
+   "fps": 101.5,
+   "seconds": 57.5,
+   "bench_rc": 0
+  },
+  {
+   "name": "ab_ref_b",
+   "title": "rtcw:retrogl",
+   "res": "1024x768",
+   "depth": 16,
+   "extra": [],
+   "fps": 100.5,
+   "seconds": 58.9,
+   "bench_rc": 0
+  },
+  {
+   "name": "ab_eager_b",
+   "title": "rtcw:retrogl",
+   "res": "1024x768",
+   "depth": 16,
+   "extra": [
+    "--env",
+    "RETROGL_EAGER_TEX=1"
+   ],
+   "fps": 100.6,
+   "seconds": 59.3,
+   "bench_rc": 0
+  },
+  {
+   "name": "ab_bic_800",
+   "title": "rtcw:retrogl",
+   "res": "800x600",
+   "depth": 16,
+   "extra": [
+    "--cvar",
+    "r_textureMode=GL_LINEAR_MIPMAP_NEAREST",
+    "--cvar",
+    "r_ext_compressed_textures=1"
+   ],
+   "fps": 103.7,
+   "seconds": 54.1,
+   "bench_rc": 0
+  },
+  {
+   "name": "ab_bic_640",
+   "title": "rtcw:retrogl",
+   "res": "640x480",
+   "depth": 16,
+   "extra": [
+    "--cvar",
+    "r_textureMode=GL_LINEAR_MIPMAP_NEAREST",
+    "--cvar",
+    "r_ext_compressed_textures=1"
+   ],
+   "fps": 104.7,
+   "seconds": 57.2,
+   "bench_rc": 0
+  },
+  {
+   "name": "ab_eager32",
+   "title": "rtcw:retrogl",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--env",
+    "RETROGL_EAGER_TEX=1"
+   ],
+   "fps": 65.9,
+   "seconds": 72.2,
+   "bench_rc": 0
+  },
+  {
+   "name": "ab_ref32",
+   "title": "rtcw:retrogl",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [],
+   "fps": 65.6,
+   "seconds": 83.5,
+   "bench_rc": 0
+  }
+ ],
+ "shots": null,
+ "stopped": null,
+ "aaf": {},
+ "aaf_env": [],
+ "attended": false,
+ "filter_proven": false,
+ "shots_env": {},
+ "diag_before": {
+  "SliAA": 0,
+  "SliAALive": 0,
+  "SliAAAutoOff": 55,
+  "SliPersistAll": 0,
+  "SliAAVendorRecipe": 1,
+  "PalGuard": 1,
+  "ClutRead": 1,
+  "D3DSafe": 19,
+  "D3DFeat": 3,
+  "AaFilter": null
+ },
+ "aaf_leftovers_before": [],
+ "aaf_unreadable_before": [],
+ "glide_switches_stored_before": [],
+ "updated": "2026-12-19T22:12:51",
+ "diag_after": {
+  "SliAALive": 0,
+  "SliAA": 0,
+  "SliAAAutoOff": 55,
+  "SliPersistAll": 0
+ },
+ "finished": "2026-12-19T22:12:51"
+}

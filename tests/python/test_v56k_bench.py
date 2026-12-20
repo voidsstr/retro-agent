@@ -1612,8 +1612,9 @@ def test_each_lane_names_the_driver_files_it_actually_loads(bench):
     3dfxOGL.dll md5 while its GL_RENDERER said [voodoo-cleanroom 0.1.75]."""
     sys32_icd = bench.VERSION_FILES["icd"]
     sys32_glide = bench.VERSION_FILES["glide3x"]
-    stock = bench.Quake2()
-    assert bench.title_driver_paths(stock) == (sys32_icd, sys32_glide)
+    stock = bench.Quake2()          # gl_driver 3dfxogl, loaded by name: system32's copy offline
+    icd, glide = bench.title_driver_paths(stock)
+    assert icd.lower() == sys32_icd.lower() and glide == sys32_glide
 
     q2c = bench.Quake2Cleanroom()
     icd, glide = bench.title_driver_paths(q2c)
@@ -1737,7 +1738,7 @@ def test_the_stock_lane_names_the_registered_icd_not_3dfxogl(bench):
     path, how = asyncio.run(bench.registered_icd(box))
     assert path == r"C:\WINDOWS\system32\retroicd.dll"
     assert "OpenGLDrivers\\3dfx\\DLL = retroicd.dll" in how
-    eff = asyncio.run(bench.collect_effective_drivers(box, bench.Quake2()))
+    eff = asyncio.run(bench.collect_effective_drivers(box, bench.CS16()))   # GoldSrc: opengl32
     assert eff["icd"]["path"] == r"C:\WINDOWS\system32\retroicd.dll" != bench.VERSION_FILES["icd"]
     assert eff["icd_source"].startswith("registered:")
 
@@ -1753,8 +1754,78 @@ def test_an_unresolvable_registration_is_reported_never_guessed(bench, reg, why)
     box = _RegBox(reg)
     path, how = asyncio.run(bench.registered_icd(box))
     assert path is None and why in how
-    eff = asyncio.run(bench.collect_effective_drivers(box, bench.Quake2()))
+    eff = asyncio.run(bench.collect_effective_drivers(box, bench.CS16()))
     assert eff["icd_source"].startswith("UNKNOWN") and "not a reading" in eff["icd_source"]
+
+
+class _ByNameBox(_RegBox):
+    """_RegBox plus a set of files that exist: `if exist` answers from it."""
+    def __init__(self, reg, files):
+        super().__init__(reg)
+        self.files = {f.lower() for f in files}
+        self.probed = []
+
+    async def exec_(self, cmd, timeout=90):
+        m = re.search(r'if exist "([^"]+)" \(echo yes\)', cmd)
+        if m:
+            self.probed.append(m.group(1))
+            return "yes" if m.group(1).lower() in self.files else "no"
+        return "3"
+
+
+def test_a_driver_loaded_by_name_is_the_file_on_the_row_not_the_registered_icd(bench):
+    """Found 2026-12-19 on .124: every rtcw:openglv5 row carried our registered
+    retroicd.dll's md5 (b28e5e02) while its own GL_RENDERER said "3Dfx Interactive
+    Voodoo5(tm)" - id Tech 2/3 LoadLibrary() their driver cvar by name, so the
+    registration is not what drew. RtCW 1.4's other lanes do go through opengl32."""
+    import asyncio
+    reg = _one_icd()
+    registered = r"C:\WINDOWS\system32\retroicd.dll"
+    w3d = bench.RTCW(api="openglv5")
+    local = rf"{w3d.root}\gl\openglv5.dll"
+    box = _ByNameBox(reg, [local])
+    eff = asyncio.run(bench.collect_effective_drivers(box, w3d))
+    assert eff["icd"]["path"] == local != registered           # the old value was `registered`
+    assert eff["icd_source"].startswith("loaded by name: gl/openglv5.dll")
+    eff = asyncio.run(bench.collect_effective_drivers(_ByNameBox(reg, [local]), bench.RTCWWickedOurGlide()))
+    assert eff["icd"]["path"] == local
+    assert eff["glide3x"]["path"] == rf"{w3d.root}\glide3x.dll"
+    # Quake II's stock lane: the game folder first, then system32 (LoadLibrary's order)
+    q2 = bench.Quake2()
+    sys32 = r"C:\WINDOWS\system32\3dfxogl.dll"
+    box = _ByNameBox(reg, [sys32])
+    eff = asyncio.run(bench.collect_effective_drivers(box, q2))
+    assert eff["icd"]["path"] == sys32 and box.probed == [rf"{q2.root}\3dfxogl.dll", sys32]
+    box = _ByNameBox(reg, [sys32, rf"{q2.root}\3dfxogl.dll"])
+    assert asyncio.run(bench.collect_effective_drivers(box, q2))["icd"]["path"] == rf"{q2.root}\3dfxogl.dll"
+    # none of them there: said, never guessed
+    eff = asyncio.run(bench.collect_effective_drivers(_ByNameBox(reg, []), q2))
+    assert eff["icd_source"].startswith("UNKNOWN") and "not a reading" in eff["icd_source"]
+    # RtCW's stock lane (r_glIgnoreWicked3D 1) and Quake III's
+    for t, want in ((bench.RTCW(), registered), (bench.Quake3(), r"C:\WINDOWS\system32\3dfxogl.dll")):
+        eff = asyncio.run(bench.collect_effective_drivers(_ByNameBox(reg, [want]), t))
+        assert eff["icd"]["path"] == want, (t.tid, eff)
+    assert bench.loads_through_opengl32("opengl32") and bench.loads_through_opengl32("OPENGL32.DLL")
+    assert not bench.loads_through_opengl32("gl/openglv5.dll")
+    assert bench.by_name_candidates(r"C:\G", "gl/openglv5.dll") == [r"C:\G\gl\openglv5.dll",
+                                                                     r"C:\WINDOWS\system32\gl\openglv5.dll"]
+
+
+def test_the_wicked3d_over_our_glide_lane_stages_its_glide_before_it_is_hashed(bench, monkeypatch):
+    """round_rtcw_w3o (2026-12-19): staged only in prepare(), every row recorded glide3x "-" -
+    the runner hashes a title's drivers right after identify(), before the first prepare()."""
+    import asyncio
+    calls = []
+
+    async def fake_stage(box, root, want):
+        calls.append((root, want))
+        return "6f7937a6"
+    monkeypatch.setattr(bench, "_stage_local_glide", fake_stage)
+    t = bench.RTCWWickedOurGlide()
+    asyncio.run(t.identify(object()))
+    assert calls == [(t.root, True)]
+    assert bench.title_driver_paths(t)[1] == rf"{t.root}\glide3x.dll"
+    assert type(bench.TITLES["rtcw"]("openglv5ours")) is bench.RTCWWickedOurGlide
 
 
 def test_a_titles_own_icd_wins_over_the_registration(bench):

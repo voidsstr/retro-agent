@@ -1,0 +1,126 @@
+start 21:37:17
+[21:43:30]   [1/14] rtcw_warm      rtcw:retrogl    1024x768x16  91.7 fps
+[21:44:29]   [2/14] rtcw16_1024    rtcw:retrogl    1024x768x16  100.3 fps
+[21:45:30]   [3/14] rtcw16_800     rtcw:retrogl    800x600x16  101.6 fps
+[21:46:31]   [4/14] rtcw16_640     rtcw:retrogl    640x480x16  103.0 fps
+[21:47:25]   [5/14] rtcw16c_1024   rtcw:retrogl    1024x768x16  101.0 fps
+[21:48:41]   [6/14] rtcw32_1024    rtcw:retrogl    1024x768x32  65.1 fps
+[21:49:56]   [7/14] rtcw32c_1024   rtcw:retrogl    1024x768x32  67.8 fps
+[21:50:55]   [8/14] rtcw32t16_1024 rtcw:retrogl    1024x768x32  81.4 fps
+[21:51:53]   [9/14] rtcw16_1024b   rtcw:retrogl    1024x768x16  100.3 fps
+[21:52:46]   [10/14] rtcwp16_1024   rtcw:retrogl    1024x768x16  99.6 fps
+[21:53:57]   [11/14] rtcwp32_1024   rtcw:retrogl    1024x768x32  67.0 fps
+[21:55:00]   [12/14] rtcwg0_1024    rtcw:allours    1024x768x16  100.6 fps
+[21:55:57]   [13/14] rtcwgs16_1024  rtcw:allours    1024x768x16  100.7 fps
+[21:57:25]   [14/14] rtcwgs32_1024  rtcw:allours    1024x768x32  67.5 fps
+fetched 106388 bytes -> voodoo-cleanroom/vcr-kmd/evidence/perf_1219/rtcw/prof_rtcw16.txt
+samples 7133 (header: {'samples': 7133, 'idle': 5178, 'dropped': 0})
+
+by module:
+   42.8 %     3056  glide3x.dll
+   37.0 %     2637  wolfmp.exe
+   10.4 %      740  retroicd.dll
+    5.0 %      360  ntdll.dll
+    1.7 %      123  cgame_mp_x86.dll
+    1.3 %       95  kernel32.dll
+    1.2 %       83  ?
+    0.2 %       14  user32.dll
+    0.1 %       10  msvcrt.dll
+    0.1 %        6  ws2help.dll
+    0.1 %        4  ddraw.dll
+    0.0 %        2  mswsock.dll
+    0.0 %        1  gdi32.dll
+    0.0 %        1  ws2_32.dll
+    0.0 %        1  winmm.dll
+
+top 80 functions:
+   37.0 %     2637  wolfmp.exe!?
+   16.1 %     1145  glide3x.dll!__grBufferNumPending@0
+   15.7 %     1123  glide3x.dll!__grSstStatus@0
+    5.7 %      406  glide3x.dll!_internal_trisetup.isra.0
+    5.0 %      360  ntdll.dll!?
+    1.7 %      123  cgame_mp_x86.dll!?
+    1.4 %      102  glide3x.dll!_grDrawTriangle@12
+    1.4 %       99  retroicd.dll!_emit_wgt0
+    1.3 %       95  kernel32.dll!?
+    1.2 %       83  ?!?
+    1.0 %       68  glide3x.dll!_grDrawVertexArray@12
+    0.8 %       55  retroicd.dll!__mesa_x86_cliptest_points4
+    0.7 %       51  glide3x.dll!__grTexDownload_Default_16_WideS@24
+    0.7 %       49  retroicd.dll!__mesa_sse_transform_points3_general
+    0.7 %       47  retroicd.dll!__mesa_unpack_color_span_chan
+    0.5 %       39  retroicd.dll!_emit_wgt0t1
+    0.5 %       38  retroicd.dll!_trans_4_GLubyte_4f_raw
+    0.4 %       27  retroicd.dll!_fx_render_triangles_elts_batched
+    0.4 %       25  retroicd.dll!__tnl_vb_bind_arrays
+fetched 107248 bytes -> voodoo-cleanroom/vcr-kmd/evidence/perf_1219/rtcw/prof_rtcw32.txt
+samples 9953 (header: {'samples': 9953, 'idle': 10252, 'dropped': 0})
+
+by module:
+   52.1 %     5183  glide3x.dll
+   29.5 %     2936  wolfmp.exe
+    8.1 %      804  retroicd.dll
+    5.9 %      584  ntdll.dll
+    2.2 %      215  cgame_mp_x86.dll
+    1.2 %      119  kernel32.dll
+    0.7 %       66  ?
+    0.3 %       28  user32.dll
+    0.1 %        7  ddraw.dll
+    0.0 %        4  mswsock.dll
+    0.0 %        3  msvcrt.dll
+    0.0 %        1  ws2help.dll
+    0.0 %        1  ws2_32.dll
+    0.0 %        1  winmm.dll
+    0.0 %        1  gdi32.dll
+
+top 80 functions:
+   29.5 %     2936  wolfmp.exe!?
+   19.6 %     1951  glide3x.dll!__grSstStatus@0
+   19.0 %     1895  glide3x.dll!__grBufferNumPending@0
+    5.9 %      584  ntdll.dll!?
+    4.8 %      477  glide3x.dll!_internal_trisetup.isra.0
+    4.0 %      394  glide3x.dll!__grCommandTransportMakeRoom@12
+    2.2 %      215  cgame_mp_x86.dll!?
+    1.4 %      143  glide3x.dll!_grDrawTriangle@12
+    1.2 %      119  kernel32.dll!?
+    1.0 %      103  retroicd.dll!_emit_wgt0
+    0.8 %       84  glide3x.dll!_grDrawVertexArray@12
+    0.7 %       72  glide3x.dll!__grHwFifoPtr
+    0.7 %       66  ?!?
+    0.7 %       66  retroicd.dll!__mesa_make_temp_chan_image
+    0.5 %       53  retroicd.dll!__mesa_texstore_argb8888
+    0.5 %       48  retroicd.dll!_trans_4_GLubyte_4f_raw
+    0.4 %       43  glide3x.dll!__trisetup_Default_win_cull_valid@12
+    0.4 %       42  retroicd.dll!__mesa_sse_transform_points3_general
+    0.4 %       38  retroicd.dll!__mesa_x86_cliptest_points4
+voodoo-cleanroom/vcr-kmd/evidence/perf_1219/rtcw/gs_rtcw16.jsonl: 5438 B
+voodoo-cleanroom/vcr-kmd/evidence/perf_1219/rtcw/gs_rtcw32.jsonl: 5436 B
+round_rtcw/rtcw16_1024b.log:  |  | 
+round_rtcw/rtcw16_1024b/rtcw-retrogl_1024x768_16_cfg5.log: texture bits: 16 | compressed textures: disabled | GL_VENDOR: Brian Paul
+round_rtcw/rtcw16_1024.log:  |  | 
+round_rtcw/rtcw16_1024/rtcw-retrogl_1024x768_16_cfg5.log: texture bits: 16 | compressed textures: disabled | GL_VENDOR: Brian Paul
+round_rtcw/rtcw16_640.log:  |  | 
+round_rtcw/rtcw16_640/rtcw-retrogl_640x480_16_cfg5.log: texture bits: 16 | compressed textures: disabled | GL_VENDOR: Brian Paul
+round_rtcw/rtcw16_800.log:  |  | 
+round_rtcw/rtcw16_800/rtcw-retrogl_800x600_16_cfg5.log: texture bits: 16 | compressed textures: disabled | GL_VENDOR: Brian Paul
+round_rtcw/rtcw16c_1024.log:  |  | 
+round_rtcw/rtcw16c_1024/rtcw-retrogl_1024x768_16_cfg5.log: texture bits: 16 | compressed textures: enabled | GL_VENDOR: Brian Paul
+round_rtcw/rtcw32_1024.log:  |  | 
+round_rtcw/rtcw32_1024/rtcw-retrogl_1024x768_32_cfg5.log: texture bits: 32 | compressed textures: disabled | GL_VENDOR: Brian Paul
+round_rtcw/rtcw32c_1024.log:  |  | 
+round_rtcw/rtcw32c_1024/rtcw-retrogl_1024x768_32_cfg5.log: texture bits: 32 | compressed textures: enabled | GL_VENDOR: Brian Paul
+round_rtcw/rtcw32t16_1024.log:  |  | 
+round_rtcw/rtcw32t16_1024/rtcw-retrogl_1024x768_32_cfg5.log: texture bits: 16 | compressed textures: disabled | GL_VENDOR: Brian Paul
+round_rtcw/rtcwg0_1024.log:  |  | 
+round_rtcw/rtcwg0_1024/rtcw-allours_1024x768_16_cfg5.log: texture bits: 16 | compressed textures: disabled | GL_VENDOR: Brian Paul
+round_rtcw/rtcwgs16_1024.log:  |  | 
+round_rtcw/rtcwgs16_1024/rtcw-allours_1024x768_16_cfg5.log: texture bits: 16 | compressed textures: disabled | GL_VENDOR: Brian Paul
+round_rtcw/rtcwgs32_1024.log:  |  | 
+round_rtcw/rtcwgs32_1024/rtcw-allours_1024x768_32_cfg5.log: texture bits: 32 | compressed textures: disabled | GL_VENDOR: Brian Paul
+round_rtcw/rtcwp16_1024.log:  |  | 
+round_rtcw/rtcwp16_1024/rtcw-retrogl_1024x768_16_cfg5.log: texture bits: 16 | compressed textures: disabled | GL_VENDOR: Brian Paul
+round_rtcw/rtcwp32_1024.log:  |  | 
+round_rtcw/rtcwp32_1024/rtcw-retrogl_1024x768_32_cfg5.log: texture bits: 32 | compressed textures: disabled | GL_VENDOR: Brian Paul
+round_rtcw/rtcw_warm.log:  |  | 
+round_rtcw/rtcw_warm/rtcw-retrogl_1024x768_16_cfg5.log: texture bits: 16 | compressed textures: disabled | GL_VENDOR: Brian Paul
+done 21:57:27

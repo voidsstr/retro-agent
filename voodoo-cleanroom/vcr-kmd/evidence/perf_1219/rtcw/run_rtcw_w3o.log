@@ -1,0 +1,19 @@
+start 22:43:27
+[22:44:16]   [1/7] w3o_warm       rtcw:openglv5ours 1024x768x16  113.6 fps
+[22:44:58]   [2/7] w3o_bic        rtcw:openglv5ours 1024x768x16  117.6 fps
+[22:45:41]   [3/7] w3o_gs16       rtcw:openglv5ours 1024x768x16  118.2 fps
+[22:46:38]   [4/7] w3o_gs32       rtcw:openglv5ours 1024x768x32  66.2 fps
+[22:47:22]   [5/7] w3o_gstri      rtcw:openglv5ours 1024x768x16  106.2 fps
+[22:48:04]   [6/7] w3o_bic_b      rtcw:openglv5ours 1024x768x16  117.9 fps
+[22:48:50]   [7/7] ours_bic       rtcw:retrogl    1024x768x16  101.3 fps
+voodoo-cleanroom/vcr-kmd/evidence/perf_1219/rtcw/gs_w3o16q.jsonl: 5355 B
+voodoo-cleanroom/vcr-kmd/evidence/perf_1219/rtcw/gs_w3o32q.jsonl: 5392 B
+voodoo-cleanroom/vcr-kmd/evidence/perf_1219/rtcw/gs_w3otri.jsonl: 5369 B
+round_rtcw_w3o/ours_bic/rtcw-retrogl_1024x768_16_cfg5.log: texturemode: GL_LINEAR_MIPMAP_NEAREST | compressed textures: enabled | 421 frames, 4.2 seconds: 101.3 fps | GL_VENDOR: Brian Paul
+round_rtcw_w3o/w3o_bic_b/rtcw-openglv5ours_1024x768_16_cfg5.log: texturemode: GL_LINEAR_MIPMAP_NEAREST | compressed textures: enabled | 421 frames, 3.6 seconds: 117.9 fps | GL_VENDOR: METABYTE/WICKED3D
+round_rtcw_w3o/w3o_bic/rtcw-openglv5ours_1024x768_16_cfg5.log: texturemode: GL_LINEAR_MIPMAP_NEAREST | compressed textures: enabled | 421 frames, 3.6 seconds: 117.6 fps | GL_VENDOR: METABYTE/WICKED3D
+round_rtcw_w3o/w3o_gs16/rtcw-openglv5ours_1024x768_16_cfg5.log: texturemode: GL_LINEAR_MIPMAP_NEAREST | compressed textures: enabled | 421 frames, 3.6 seconds: 118.2 fps | GL_VENDOR: METABYTE/WICKED3D
+round_rtcw_w3o/w3o_gs32/rtcw-openglv5ours_1024x768_32_cfg5.log: texturemode: GL_LINEAR_MIPMAP_LINEAR | compressed textures: disabled | 421 frames, 6.4 seconds: 66.2 fps | GL_VENDOR: METABYTE/WICKED3D
+round_rtcw_w3o/w3o_gstri/rtcw-openglv5ours_1024x768_16_cfg5.log: texturemode: GL_LINEAR_MIPMAP_LINEAR | compressed textures: disabled | 421 frames, 4.0 seconds: 106.2 fps | GL_VENDOR: METABYTE/WICKED3D
+round_rtcw_w3o/w3o_warm/rtcw-openglv5ours_1024x768_16_cfg5.log: texturemode: GL_LINEAR_MIPMAP_NEAREST | compressed textures: enabled | 421 frames, 3.7 seconds: 113.6 fps | GL_VENDOR: METABYTE/WICKED3D
+done 22:48:51

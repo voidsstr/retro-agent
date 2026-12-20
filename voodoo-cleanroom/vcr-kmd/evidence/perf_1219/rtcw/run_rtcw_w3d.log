@@ -1,0 +1,18 @@
+start 22:14:48
+[22:15:42]   [1/8] w3d_warm       rtcw:openglv5   1024x768x16  106.5 fps
+[22:16:39]   [2/8] w3d_tri        rtcw:openglv5   1024x768x16  106.4 fps
+[22:17:32]   [3/8] w3d_bic        rtcw:openglv5   1024x768x16  118.0 fps
+[22:18:27]   [4/8] w3d_bic_b      rtcw:openglv5   1024x768x16  117.6 fps
+[22:19:15]   [5/8] w3d_bic_800    rtcw:openglv5   800x600x16  122.6 fps
+[22:20:12]   [6/8] w3d_bic_640    rtcw:openglv5   640x480x16  123.8 fps
+[22:21:27]   [7/8] w3d_32         rtcw:openglv5   1024x768x32  65.3 fps
+[22:22:25]   [8/8] ours_bic       rtcw:retrogl    1024x768x16  101.4 fps
+round_rtcw_w3d/ours_bic/rtcw-retrogl_1024x768_16_cfg5.log: texturemode: GL_LINEAR_MIPMAP_NEAREST | compressed textures: enabled | 421 frames, 4.2 seconds: 101.4 fps
+round_rtcw_w3d/w3d_32/rtcw-openglv5_1024x768_32_cfg5.log: texturemode: GL_LINEAR_MIPMAP_LINEAR | compressed textures: disabled | 421 frames, 6.4 seconds: 65.3 fps
+round_rtcw_w3d/w3d_bic_640/rtcw-openglv5_640x480_16_cfg5.log: texturemode: GL_LINEAR_MIPMAP_NEAREST | compressed textures: enabled | 421 frames, 3.4 seconds: 123.8 fps
+round_rtcw_w3d/w3d_bic_800/rtcw-openglv5_800x600_16_cfg5.log: texturemode: GL_LINEAR_MIPMAP_NEAREST | compressed textures: enabled | 421 frames, 3.4 seconds: 122.6 fps
+round_rtcw_w3d/w3d_bic_b/rtcw-openglv5_1024x768_16_cfg5.log: texturemode: GL_LINEAR_MIPMAP_NEAREST | compressed textures: enabled | 421 frames, 3.6 seconds: 117.6 fps
+round_rtcw_w3d/w3d_bic/rtcw-openglv5_1024x768_16_cfg5.log: texturemode: GL_LINEAR_MIPMAP_NEAREST | compressed textures: enabled | 421 frames, 3.6 seconds: 118.0 fps
+round_rtcw_w3d/w3d_tri/rtcw-openglv5_1024x768_16_cfg5.log: texturemode: GL_LINEAR_MIPMAP_LINEAR | compressed textures: disabled | 421 frames, 4.0 seconds: 106.4 fps
+round_rtcw_w3d/w3d_warm/rtcw-openglv5_1024x768_16_cfg5.log: texturemode: GL_LINEAR_MIPMAP_LINEAR | compressed textures: disabled | 421 frames, 4.0 seconds: 106.5 fps
+done 22:22:26

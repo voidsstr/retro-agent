@@ -529,17 +529,66 @@ def title_driver_paths(title):
       allours (Q2/Q3)  <game>\\retrogl.dll     + <game>\\glide3x.dll
       rtcw:retrogl     system32\\retroicd.dll  + system32\\glide3x.dll
       rtcw:allours     system32\\retroicd.dll  + <game>\\glide3x.dll
+      rtcw:openglv5ours <game>\\gl\\openglv5.dll + <game>\\glide3x.dll (Wicked3D over ours)
+
+    A title whose engine loads its driver BY NAME (`gl_load_name`: id Tech 2/3's
+    gl_driver / r_glDriver) does not go through opengl32 and the registration at
+    all: LoadLibrary(name) searches the game's folder, then system32. RtCW's
+    Wicked3D lane loads <game>\\gl\\openglv5.dll; Quake II and Quake III's stock
+    lanes load system32\\3dfxOGL.dll by name. Found 2026-12-19: every Wicked3D
+    row of that night carried our registered retroicd.dll's md5 (b28e5e02) while
+    its own GL_RENDERER said "3Dfx Interactive Voodoo5(tm)", so the dataset would
+    have grouped Wicked3D with our ICD. (RtCW's other lanes do reach opengl32:
+    WolfMP.exe 1.4 ignores r_glDriver on a 3dfx card - RTCW.gl_load_name.) Offline this answers the system32 copy
+    for a bare name and the game-relative copy for a name with a folder in it;
+    collect_effective_drivers resolves it on the box (by_name_icd).
 
     Both overrides are declared on the title (`icd_path`, `local_glide`) rather
     than recorded when the file is staged, so this answer is available before a
     frame is drawn and to the retroactive prober, which stages nothing.
     """
-    icd = getattr(title, "icd_path", None) or VERSION_FILES["icd"]
+    icd = getattr(title, "icd_path", None)
     root = getattr(title, "root", None)
+    name = getattr(title, "gl_load_name", None)
+    if not icd and name and not loads_through_opengl32(name):
+        cands = by_name_candidates(root, name)
+        icd = cands[0] if ("/" in name or "\\" in name) else cands[-1]
+    icd = icd or VERSION_FILES["icd"]
     glide = (rf"{root}\glide3x.dll"
              if root and getattr(title, "local_glide", False)
              else VERSION_FILES["glide3x"])
     return icd, glide
+
+
+SYSTEM32 = r"C:\WINDOWS\system32"
+
+
+def loads_through_opengl32(name):
+    """True when an engine's driver name IS opengl32 - then the registered ICD draws."""
+    base = str(name).replace("/", "\\").rsplit("\\", 1)[-1].lower()
+    return base in ("opengl32", "opengl32.dll")
+
+
+def by_name_candidates(root, name):
+    """Where LoadLibrary(name) looks, in order, for the engines here: the game's
+    folder (the exe's, which the launch .bat also makes current) and then system32.
+    No extension -> LoadLibrary appends .dll. A relative name with a folder in it
+    (gl/openglv5.dll) is appended to each directory in the same order."""
+    rel = str(name).replace("/", "\\")
+    if "." not in rel.rsplit("\\", 1)[-1]:
+        rel += ".dll"
+    return [rf"{d}\{rel}" for d in (root, SYSTEM32) if d]
+
+
+async def by_name_icd(box, title, name):
+    """(path, how) of the file LoadLibrary(name) loads on THIS box: the first of
+    by_name_candidates that exists. None exists: the first candidate, said so."""
+    cands = by_name_candidates(getattr(title, "root", None), name)
+    for c in cands:
+        out = await box.exec_(f'cmd /c if exist "{c}" (echo yes) else (echo no)')
+        if (out.strip().splitlines() or [""])[-1].strip() == "yes":
+            return c, f"loaded by name: {name} -> {c} (the first of {len(cands)} places LoadLibrary looks)"
+    return cands[0], f"UNKNOWN - {name} is in none of {', '.join(cands)}; {cands[0]} is not a reading"
 
 
 OPENGL_DRIVERS_KEY = r"SOFTWARE\Microsoft\Windows NT\CurrentVersion\OpenGLDrivers"
@@ -580,8 +629,11 @@ async def collect_effective_drivers(box, title):
     answer the row carries.
     """
     icd, glide = title_driver_paths(title)
+    name = getattr(title, "gl_load_name", None)
     if getattr(title, "icd_path", None):
         how = "the title's own ICD"
+    elif name and not loads_through_opengl32(name):
+        icd, how = await by_name_icd(box, title, name)
     else:
         reg, why = await registered_icd(box)
         if reg:
@@ -1202,6 +1254,9 @@ class Quake3(_IdTech3Bench):
     engine = "quake3.exe (retail 1.32c)"
     proc = "quake3.exe"
     api = "opengl-icd"
+    # `+set r_glDriver 3dfxogl` and the fleetres.cfg seta: id Tech 3 LoadLibrary()s that name
+    # (title_driver_paths) - system32\3dfxOGL.dll, not the registered ICD
+    gl_load_name = "3dfxogl"
 
     def supports(self, w, h, depth):
         return None
@@ -1577,6 +1632,12 @@ class Quake2:
     # the engine to ref_soft at 320x240) or a hand-placed ICD copy that the
     # next GAMESYNC restores away; neither is a stable thing to measure.
     gl_driver = "3dfxogl"
+
+    @property
+    def gl_load_name(self):
+        """The name the engine hands LoadLibrary (title_driver_paths): it loads the
+        driver by name, not through opengl32 and the OpenGLDrivers registration."""
+        return self.gl_driver
 
     def fleetres_cfg(self, w, h, depth):
         """The staged autoexec.cfg sets gl_driver "opengl32" and then execs
@@ -2440,6 +2501,14 @@ class RTCW(_IdTech3Bench):
         self.texmode_pin = TRILINEAR
         self.kept_cfgs = self.cfgs
 
+
+    @property
+    def gl_load_name(self):
+        """What WolfMP.exe 1.4 hands LoadLibrary on a 3dfx card (title_driver_paths). It never
+        honours r_glDriver there (RTCWCleanroom): r_glIgnoreWicked3D 0 loads gl/openglv5.dll by
+        name (the Wicked3D lanes), 1 loads "opengl32" - every other lane draws with the
+        REGISTERED ICD, which is why verify_driver refuses an AmigaMerlin row when that is ours."""
+        return "gl/openglv5.dll" if self.gldriver == "gl/openglv5.dll" else "opengl32"
     def supports(self, w, h, depth):
         if (w, h) not in self.MODES:
             return (f"RtCW's id Tech 3 fork has no r_mode -1 and no {w}x{h} entry "
@@ -3205,6 +3274,33 @@ class RTCWAllOurs(_AllOursLog, RTCWCleanroom):
         await RTCW.prepare(self, box, w, h, depth, env)
 
 
+class RTCWWickedOurGlide(RTCW):
+    """Wicked3D's ICD (gl/openglv5.dll, the 3dfx-era ICD staged with the game) over OUR h5
+    glide3x.dll staged beside WolfMP.exe: `rtcw:openglv5ours`. RTCW.prepare deletes a game-local
+    Glide on every other non-all-ours lane, so this lane declares local_glide and the row names the
+    Glide that ran (title_driver_paths). Made 2026-12-19 to COUNT how Wicked3D submits RtCW's
+    geometry - the stats build (V56K_CLEANROOM_GLIDE + FX_GLIDE_STATS) under Wicked3D, against the
+    same counters under our ICD - after Wicked3D over our system32 Glide ran 118.0 fps where our ICD
+    runs 101; a row with the stats build is a count, not a speed."""
+    local_glide = True
+
+    def __init__(self):
+        RTCW.__init__(self, api="openglv5")
+        self.tid = "rtcw:openglv5ours"
+
+    async def identify(self, box):
+        """The runner's once-per-title probe: the Glide is staged BEFORE the sidecar hashes the
+        title's drivers (collect_effective_drivers). Staged only in prepare(), the lane's first
+        round (round_rtcw_w3o, 2026-12-19) recorded glide3x "-" on every row."""
+        await _stage_local_glide(box, self.root, True)
+
+    async def prepare(self, box, w, h, depth, env):
+        g = await _stage_local_glide(box, self.root, True)
+        self.engine = (f"WolfMP.exe (wolfbench.dm_60, r_glDriver {self.gldriver} over OUR h5 glide3x "
+                       f"md5 {g} beside the game)")
+        await RTCW.prepare(self, box, w, h, depth, env)
+
+
 def run_stem(tid, res, depth, cfg):
     """The per-run file name: `<title>_<res>_<depth>_cfg<cfg>`. A title id carries
     its variant after a colon (`quake3:allours`), and ':' is not a legal Windows
@@ -3225,6 +3321,7 @@ TITLES = {
     "ut99": lambda api="glide": UT99Bench(api),
     "rtcw": lambda api="amigamerlin": (RTCWCleanroom() if api == "retrogl"
                                        else RTCWAllOurs() if api == "allours"
+                                       else RTCWWickedOurGlide() if api == "openglv5ours"
                                        else RTCW(api=api or "amigamerlin")),
     "unrealgold": lambda api="glide": _ugold(api),
     "deusex": lambda api="glide": _deusex(api),

@@ -1,0 +1,26 @@
+start 22:00:29
+[22:01:29]   [1/12] ab_warm        rtcw:retrogl    1024x768x16  100.8 fps
+[22:02:29]   [2/12] ab_ref_a       rtcw:retrogl    1024x768x16  100.9 fps
+[22:03:29]   [3/12] ab_eager       rtcw:retrogl    1024x768x16  100.9 fps
+[22:04:28]   [4/12] ab_bi          rtcw:retrogl    1024x768x16  100.7 fps
+[22:05:26]   [5/12] ab_bic         rtcw:retrogl    1024x768x16  100.8 fps
+[22:06:24]   [6/12] ab_bic_eager   rtcw:retrogl    1024x768x16  101.5 fps
+[22:07:23]   [7/12] ab_ref_b       rtcw:retrogl    1024x768x16  100.5 fps
+[22:08:22]   [8/12] ab_eager_b     rtcw:retrogl    1024x768x16  100.6 fps
+[22:09:16]   [9/12] ab_bic_800     rtcw:retrogl    800x600x16  103.7 fps
+[22:10:13]   [10/12] ab_bic_640     rtcw:retrogl    640x480x16  104.7 fps
+[22:11:26]   [11/12] ab_eager32     rtcw:retrogl    1024x768x32  65.9 fps
+[22:12:49]   [12/12] ab_ref32       rtcw:retrogl    1024x768x32  65.6 fps
+round_rtcw_ab/ab_bic_640/rtcw-retrogl_640x480_16_cfg5.log: texturemode: GL_LINEAR_MIPMAP_NEAREST | compressed textures: enabled | 421 frames, 4.0 seconds: 104.7 fps
+round_rtcw_ab/ab_bic_800/rtcw-retrogl_800x600_16_cfg5.log: texturemode: GL_LINEAR_MIPMAP_NEAREST | compressed textures: enabled | 421 frames, 4.1 seconds: 103.7 fps
+round_rtcw_ab/ab_bic_eager/rtcw-retrogl_1024x768_16_cfg5.log: texturemode: GL_LINEAR_MIPMAP_NEAREST | compressed textures: enabled | 421 frames, 4.1 seconds: 101.5 fps
+round_rtcw_ab/ab_bic/rtcw-retrogl_1024x768_16_cfg5.log: texturemode: GL_LINEAR_MIPMAP_NEAREST | compressed textures: enabled | 421 frames, 4.2 seconds: 100.8 fps
+round_rtcw_ab/ab_bi/rtcw-retrogl_1024x768_16_cfg5.log: texturemode: GL_LINEAR_MIPMAP_NEAREST | compressed textures: disabled | 421 frames, 4.2 seconds: 100.7 fps
+round_rtcw_ab/ab_eager32/rtcw-retrogl_1024x768_32_cfg5.log: texturemode: GL_LINEAR_MIPMAP_LINEAR | compressed textures: disabled | 421 frames, 6.4 seconds: 65.9 fps
+round_rtcw_ab/ab_eager_b/rtcw-retrogl_1024x768_16_cfg5.log: texturemode: GL_LINEAR_MIPMAP_LINEAR | compressed textures: disabled | 421 frames, 4.2 seconds: 100.6 fps
+round_rtcw_ab/ab_eager/rtcw-retrogl_1024x768_16_cfg5.log: texturemode: GL_LINEAR_MIPMAP_LINEAR | compressed textures: disabled | 421 frames, 4.2 seconds: 100.9 fps
+round_rtcw_ab/ab_ref32/rtcw-retrogl_1024x768_32_cfg5.log: texturemode: GL_LINEAR_MIPMAP_LINEAR | compressed textures: disabled | 421 frames, 6.4 seconds: 65.6 fps
+round_rtcw_ab/ab_ref_a/rtcw-retrogl_1024x768_16_cfg5.log: texturemode: GL_LINEAR_MIPMAP_LINEAR | compressed textures: disabled | 421 frames, 4.2 seconds: 100.9 fps
+round_rtcw_ab/ab_ref_b/rtcw-retrogl_1024x768_16_cfg5.log: texturemode: GL_LINEAR_MIPMAP_LINEAR | compressed textures: disabled | 421 frames, 4.2 seconds: 100.5 fps
+round_rtcw_ab/ab_warm/rtcw-retrogl_1024x768_16_cfg5.log: texturemode: GL_LINEAR_MIPMAP_LINEAR | compressed textures: disabled | 421 frames, 4.2 seconds: 100.8 fps
+done 22:12:51
