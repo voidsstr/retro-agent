@@ -56,9 +56,16 @@ no-op. Revision 4's gate measured its off arm at 0.1.99's 12.0 and 9.5 fps. Agai
 the same 190 imports and 967 exports, no SSE2 instruction (`tools/pe_compare.py`).
 `fxcaps.h` declares `RETROGL_LIGHTSPLIT=0`, `=1` and the default `0`.
 
-**On `.124`: still to run** (`vcr-kmd/evidence/perf_1219/icd0100/run_0100.sh`: DOOM 3 unset /
-set / unset at 640x480, unset at 1024x768, Quake III and Quake II 1024x768x32, then this build
-as the system ICD and every game-local copy).
+**On `.124`, 2026-12-20: run, and deployed** (`vcr-kmd/evidence/perf_1219/icd0100/`). One clean
+boot, cfg 5, 32-bit; a start-up GAMESYNC finished before the first cell and the autodeploy hold
+kept it quiet after:
+- DOOM 3 640x480, switch unset: 12.1 / 12.1 fps (0.1.99: 12.1). With `RETROGL_LIGHTSPLIT=1`:
+  10.6.
+- DOOM 3 1024x768, unset: 9.5.
+- Quake III 1024x768x32: 133.9. Quake II 1024x768x32: 173.3.
+- **0.1.100 is `.124`'s system ICD since 02:28** (`retroicd.dll` read back `aa5b20e2`), and every
+  game-local `retrogl.dll` is the same DLL.
+- Fork master was fast-forwarded `7018a68` → `0faa1de`. Rollback is 0.1.99 `b28e5e02`.
 
 **Tests:**
 - `tests/native/test_icd_lightsplit.c` (15): the cut per edge, the edge set, exact coverage under a

@@ -1,0 +1,20 @@
+start 01:50:55
+[02:05:32]   [1/9] d3_0100_warm   doom3:retrogl   640x480x32  11.9 fps
+[02:10:20]   [2/9] d3_0100_unset_a doom3:retrogl   640x480x32  12.1 fps
+[02:15:35]   [3/9] d3_0100_on     doom3:retrogl   640x480x32  10.6 fps
+[02:20:30]   [4/9] d3_0100_unset_b doom3:retrogl   640x480x32  12.1 fps
+[02:26:05]   [5/9] d3_0100_unset_1024 doom3:retrogl   1024x768x32  9.5 fps
+[02:27:03]   [6/9] q3_0100_warm   quake3:retrogl  1024x768x32  133.7 fps
+[02:27:44]   [7/9] q3_0100_1024   quake3:retrogl  1024x768x32  133.9 fps
+[02:28:15]   [8/9] q2_0100_warm   quake2:retrogl  1024x768x32  170.1 fps
+[02:28:43]   [9/9] q2_0100_1024   quake2:retrogl  1024x768x32  173.3 fps
+round_0100/d3_0100_on.log: 
+round_0100/d3_0100_unset_1024.log: 
+round_0100/d3_0100_unset_a.log: 
+round_0100/d3_0100_unset_b.log: 
+round_0100/d3_0100_warm.log: 
+system ICD before: aa5b20e20f4d8e4e973c2073b158aa31
+system ICD now:    aa5b20e20f4d8e4e973c2073b158aa31 - OK
+C:\Games\Quake3-TeamArena\retrogl.dll: aa5b20e20f4d8e4e973c2073b158aa31
+C:\Games\Quake2Complete\retrogl.dll: aa5b20e20f4d8e4e973c2073b158aa31
+done 02:28:45

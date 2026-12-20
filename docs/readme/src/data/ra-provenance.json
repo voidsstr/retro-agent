@@ -80,21 +80,21 @@
     },
     {
       "id": "gl-version",
-      "text": "OpenGL ICD 0.1.99",
-      "claim": "The current ICD build is 0.1.99 (fork master 7018a68).",
-      "md": "OpenGL ICD **0.1.99** (fork master `7018a68`)",
+      "text": "OpenGL ICD 0.1.100",
+      "claim": "The current ICD build is 0.1.100 (fork master 0faa1de).",
+      "md": "OpenGL ICD **0.1.100** (fork master `0faa1de`)",
       "file": "voodoo-cleanroom/README.md",
       "line": 63,
-      "quote": "| **OpenGL ICD** (MesaFX 6.2.2 fork) | **0.1.99** (fork master `7018a68`"
+      "quote": "| **OpenGL ICD** (MesaFX 6.2.2 fork) | **0.1.100** (fork master `0faa1de`"
     },
     {
       "id": "gl-files",
       "text": ".124's system ICD retroicd.dll",
-      "claim": "It runs the V5 6000 on .124 as the system ICD retroicd.dll (0.1.99 since 2026-12-18 11:05).",
+      "claim": "It runs the V5 6000 on .124 as the system ICD retroicd.dll (0.1.100 since 2026-12-20 02:28).",
       "md": "`.124`'s system ICD `retroicd.dll`",
       "file": "voodoo-cleanroom/README.md",
       "line": 63,
-      "quote": "**Runs the V5 6000 on `.124`** as the system ICD (`retroicd.dll`, 0.1.99 since 2026-12-18 11:05, read back `b28e5e02`"
+      "quote": "**Runs the V5 6000 on `.124`** as the system ICD (`retroicd.dll`, 0.1.100 since 2026-12-20 02:28, read back `aa5b20e2`"
     },
     {
       "id": "gl-doom3",

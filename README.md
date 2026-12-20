@@ -136,7 +136,7 @@ and Direct3D games reach the HAL in our display driver. AmigaMerlin 3.1-R11's ow
 the box, so any one of our layers can be swapped back for an A/B run or a
 rollback.
 
-<img src="docs/readme/ra-stack.svg" alt="The clean-room stack on the Voodoo 5 6000 in .124: OpenGL games reach our MesaFX ICD through opengl32.dll, which loads the system ICD (0.1.99), or by naming a game-local retrogl.dll; Glide 2 games pass through our own glide2x.dll (g2on3) and Glide 3 games go straight to our h5 Glide 3; System Shock 2 and Thief go through ddglide; Direct3D games reach the HALs in vcrdd.dll. Glide talks to vcrdd.dll through HWCEXT escapes and writes its command FIFO to the chips. The miniport vcrmp.sys sets modes, SLI and AA, and the board clock through the HiNT bridge in front of four VSA-100 chips; the picture goes to a Sony CRT. AmigaMerlin's ICD, Glide and kernel driver sit beside our layers as A/B swaps." width="100%">
+<img src="docs/readme/ra-stack.svg" alt="The clean-room stack on the Voodoo 5 6000 in .124: OpenGL games reach our MesaFX ICD through opengl32.dll, which loads the system ICD (0.1.100), or by naming a game-local retrogl.dll; Glide 2 games pass through our own glide2x.dll (g2on3) and Glide 3 games go straight to our h5 Glide 3; System Shock 2 and Thief go through ddglide; Direct3D games reach the HALs in vcrdd.dll. Glide talks to vcrdd.dll through HWCEXT escapes and writes its command FIFO to the chips. The miniport vcrmp.sys sets modes, SLI and AA, and the board clock through the HiNT bridge in front of four VSA-100 chips; the picture goes to a Sony CRT. AmigaMerlin's ICD, Glide and kernel driver sit beside our layers as A/B swaps." width="100%">
 
 *Every route from a game to the card on `.124`. Dashed amber lines are
 AmigaMerlin 3.1's own binaries, kept on the box; each one swaps in for the
@@ -144,7 +144,7 @@ layer of ours beside it.*
 
 | Layer | File on `.124` | What it does | Source | Read more |
 | :--- | :--- | :--- | :--- | :--- |
-| OpenGL ICD | `retroicd.dll` (system ICD), `retrogl.dll` (game-local) | MesaFX 0.1.99, as the system ICD and game-local: OpenGL to Glide, with Mesa's transform and lighting on the CPU | fork of MesaFX-6.2: [retro3dfx-gl](https://github.com/voidsstr/retro3dfx-gl) | [ICD docs](voodoo-cleanroom/README.md#5-layer-3--the-opengl-icd-mesafx-fork), [changelog](voodoo-cleanroom/CHANGELOG.md) |
+| OpenGL ICD | `retroicd.dll` (system ICD), `retrogl.dll` (game-local) | MesaFX 0.1.100, as the system ICD and game-local: OpenGL to Glide, with Mesa's transform and lighting on the CPU | fork of MesaFX-6.2: [retro3dfx-gl](https://github.com/voidsstr/retro3dfx-gl) | [ICD docs](voodoo-cleanroom/README.md#5-layer-3--the-opengl-icd-mesafx-fork), [changelog](voodoo-cleanroom/CHANGELOG.md) |
 | Glide 2 | `glide2x.dll` in system32 | `g2on3`: Glide 2.x calls as Glide 3 calls on our h5 Glide, in place of AmigaMerlin's GlideXP (kept as `glide2x_am31.dll`) | written here, on the Glide fork: branch `retro3dfx-g2on3` | [plan](voodoo-cleanroom/docs/glide2-h5-plan.md) |
 | Glide splash | `3dfxspl3.dll` in system32 | `vcrsplash`: the 1.6 s animation Glide plays when a game opens the board, original art, 8 KB, in place of AmigaMerlin's 1.1 MB plugin | written here, on the Glide fork: branch `retro3dfx-splash` | [AmigaMerlin removal](voodoo-cleanroom/docs/amigamerlin-removal.md) |
 | DirectX 6 on Glide | `ddraw.dll` beside the game | `ddglide`: the Dark Engine's DirectX 6 calls as Glide 3 calls | written here | [ddglide](voodoo-cleanroom/ddglide/README.md) |
@@ -181,7 +181,7 @@ checked against, never copied.*
 <!-- readme:gen ra-provenance-table -->
 | Component | Started from | The tree we forked | Ours |
 | :--- | :--- | :--- | :--- |
-| **OpenGL ICD** | Mesa's Glide driver (`src/mesa/drivers/glide`), Brian Paul et al., MIT / Mesa licence | [sezero/MesaFX-6.2](https://github.com/sezero/MesaFX-6.2): Mesa 6.2.2, fork point `fd191eb` (2023-02-02) | [voidsstr/retro3dfx-gl](https://github.com/voidsstr/retro3dfx-gl): OpenGL ICD **0.1.99** (fork master `7018a68`) - `.124`'s system ICD `retroicd.dll`; runs the stock DOOM 3 1.3 exe |
+| **OpenGL ICD** | Mesa's Glide driver (`src/mesa/drivers/glide`), Brian Paul et al., MIT / Mesa licence | [sezero/MesaFX-6.2](https://github.com/sezero/MesaFX-6.2): Mesa 6.2.2, fork point `fd191eb` (2023-02-02) | [voidsstr/retro3dfx-gl](https://github.com/voidsstr/retro3dfx-gl): OpenGL ICD **0.1.100** (fork master `0faa1de`) - `.124`'s system ICD `retroicd.dll`; runs the stock DOOM 3 1.3 exe |
 | **DirectX 6 on Glide** | DirectX 6 interfaces (IDirectDraw4, IDirectDrawSurface4, IDirect3D3, IDirect3DDevice3) - the retail Dark Engine's renderer | — (clean-room, written by us) | [`ddglide`](voodoo-cleanroom/ddglide/README.md): a `ddraw.dll`, DirectX 6 to Glide 3 calls on our h5 `glide3x.dll`; System Shock 2 and Thief Gold 1.37 on all four chips of the V5 6000 |
 | **Glide** | 3dfx Glide GPL release: 3dfx's own 1999–2000 open release (h3 November 1999, cvg December 1999, h5 (Napalm) June 2000), 3dfx Glide Source Code GPL | [sezero/glide](https://github.com/sezero/glide): the maintained fork of 3dfx's SourceForge CVS release, fork point `ee38094` | [voidsstr/retro3dfx-glide](https://github.com/voidsstr/retro3dfx-glide): h5 init fixes H1–H7 (TLS accessor, `grGetString` and map/slave/SLI-AA guards, XP escape), bounded FIFO waits (G3), the SLI/AA guard; `glide3x.dll` `104fa84`, the release: 4-chip SLI and 2x/4x/8x AA |
 | **Kernel driver** | Open register sources: the Glide GPL headers' register offsets and its `dos_mode.c` SLI sequence, Linux tdfxfb's mode-set recipe, xf86-video-tdfx's PLL limits, 3dfx's Napalm spec and databook. Vendor driver, read only: AmigaMerlin 3.1-R11's registers, captured on the card; 3dfx's H5 kernel driver source, surveyed for behaviour | — (our code, written from them; the vendor driver: checked against, no code copied) | [`vcr-kmd`](voodoo-cleanroom/vcr-kmd/README.md): the miniport `vcrmp.sys` and the display driver `vcrdd.dll` - 2D engine, DirectDraw and a DX7 Direct3D HAL; built with mingw-w64, no DDK; all 123 of the vendor's modes byte-identical; 4-chip SLI config space equal to the vendor's; drives the V5 6000 since 2026-09-26 |
@@ -637,9 +637,15 @@ in the same boot as the build it replaced:
 | **DOOM 3's glass matches full OpenGL** (ICD 0.1.97-0.1.98) | the reflection lands on the right cube face (2,592 pixels against the reference's 2,506; 676 before), and the last two-texel offset was the texture compressor | [glass](voodoo-cleanroom/vcr-kmd/evidence/perf_1217/d3ref/README.md) |
 | **A new FXT1 texture encoder** (ICD 0.1.98) | +3.9 dB on real textures, glass offset 0.026 to 0.000, at the same fps and load time (DOOM 3 12.2, Quake III 134 with compressed textures) | [encoder](voodoo-cleanroom/docs/fxt1-encoder.md) |
 
-**ICD 0.1.99 is the newest build** (fork master `7018a68`, built `b28e5e02`,
-2026-12-18), and `.124`'s system ICD since 11:05 that day: 0.1.98 with face
-mode as DOOM 3's default. **ICD 0.1.98** (fork master `c52be77`, built `c5816ebb`,
+**ICD 0.1.100 is the newest build** (fork master `0faa1de`, built `aa5b20e2`),
+and `.124`'s system ICD since 2026-12-20 02:28, with every game-local copy. It
+adds `RETROGL_LIGHTSPLIT=1`, opt-in, which cuts a DOOM 3 triangle where the chip
+interpolates the per-vertex light term badly. That is closer to the full-OpenGL
+reference and 12 % slower, so it ships off. Unset, it draws what 0.1.99 draws,
+at 0.1.99's speed: DOOM 3 12.1 fps, Quake III 1024x768x32 133.9
+([0.1.100](voodoo-cleanroom/vcr-kmd/evidence/perf_1219/icd0100/README.md)).
+**ICD 0.1.99** (fork `7018a68`, built `b28e5e02`, 2026-12-18) was `.124`'s
+system ICD from 11:05 that day: 0.1.98 with face mode as DOOM 3's default. **ICD 0.1.98** (fork master `c52be77`, built `c5816ebb`,
 2026-12-17) was `.124`'s system ICD from 12:51 that day. It replaces Mesa's
 FXT1 texture encoder, which the ICD uses for every texture a game asks to
 compress. The old encoder kept one colour channel per 4x4 block. On DOOM 3's
