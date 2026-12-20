@@ -179,12 +179,15 @@ async def main():
                    "fps": res.get("fps"), "glide": res.get("glide"), "gl_driver": res.get("gl_driver"),
                    "renderer": res.get("renderer"), "mode_ran": res.get("mode_ran"),
                    "note": res.get("note"), "error": res.get("error") or res.get("restore_error"),
-                   "wedged": res.get("wedged"), "prof": bool(res.get("prof")), "shots_got": res.get("shots_got")}
+                   "wedged": res.get("wedged"), "prof": bool(res.get("prof")), "shots_got": res.get("shots_got"),
+                   "unverified": res.get("unverified") or []}
             cells_out.append(row)
             log(fh, "[%d/%d] %-10s fps %-6s %s%s" % (i, len(plan["cells"]), cell["label"], row["fps"],
                     ", ".join("%s=%s" % (k, v.split(" md5 ")[-1][:8] if " md5 " in v else v)
                               for k, v in (row["glide"] or {}).items()),
                     "" if not (row["note"] or row["error"]) else "  !! %s" % (row["note"] or row["error"])))
+            for line in row["unverified"]:
+                log(fh, "        %s" % line)
             if r.returncode != 0 and not res:
                 fh.write(r.stdout[-3000:] + r.stderr[-3000:])
                 stopped = "cell %d (%s): v2run exit %d and no results.json" % (i, cell["label"], r.returncode)
@@ -210,7 +213,7 @@ async def main():
                 g = ", ".join("%s %s" % (k, v.split(" md5 ")[-1][:8] if " md5 " in v else v)
                               for k, v in (c["glide"] or {}).items())
                 notes = "; ".join(x for x in ((None if c["timing"] else "not a timing"),
-                                              c["note"], c["error"]) if x)
+                                              c["note"], c["error"], *c.get("unverified", [])) if x)
                 f.write("| %d | %s | %s | %s | %s | %s |\n" % (c["cell"], c["label"], c["gl_driver"], g,
                                                                c["fps"], notes))
             if stopped:

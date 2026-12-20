@@ -166,14 +166,60 @@ Q2_MODES = {(320, 240): 0, (400, 300): 1, (512, 384): 2, (640, 480): 3,
             (800, 600): 4, (960, 720): 5, (1024, 768): 6}
 
 
+Q2_WORK = "C:\\Q2B"   # on the box: the batch Quake II starts from
+
+# What each gl_driver prints as GL_RENDERER (W98BUILD VM and .243, 2026-12-19/20)
+Q2_RENDERER_OF = {"3dfxgl": "3Dfx Interactive Voodoo(tm)", "3dfxvgl": "3Dfx/Voodoo2/"}
+
+
+def q2_game_args(ref, gl_driver, mode, cvars):
+    """quake2.exe's command line. The renderer's cvars are EARLY +sets: Quake II applies those after
+    config.cfg and before VID_Init loads the renderer. autoexec.cfg - and the fleetres.cfg it execs -
+    runs after VID_Init, and config.cfg is saved at every clean quit, so a gl_driver set only in
+    fleetres.cfg loses to the PREVIOUS run's, silently: a gl_driver change on its own restarts
+    nothing (a vid_ref or gl_mode change does). Measured in the W98BUILD VM 2026-12-20
+    (voodoo-cleanroom/voodoo2/results/20261220-093637_vm-repro-latedriver: asked 3dfxgl, drew
+    3dfxvgl; tests/python/test_v2run_proves_its_driver.py). logfile is early too, so qconsole.log
+    holds the GL_RENDERER line. --cvar values follow: Quake II runs S_Init (s_khz, s_initsound, ...)
+    before autoexec.cfg too (measured on .243 2026-12-05)."""
+    if ref == "soft":
+        r = "+set vid_ref soft +set sw_mode %d" % mode
+    else:
+        r = "+set vid_ref gl +set gl_driver %s +set gl_mode %d" % (gl_driver, mode)
+    return ("+set logfile 2 %s +exec bench.cfg" % r) + "".join(" +set %s %s" % kv for kv in cvars)
+
+
+def q2_run_bat(base, args):
+    """The batch Quake II starts from (COMMAND.COM dialect: the drive on its own line, no cd /d).
+    It cds into the game folder, so the line needs no +set basedir - which is what leaves room for
+    the renderer's +sets inside COMMAND.COM's 127 characters. A longer line is cut, silently."""
+    game = "quake2.exe " + args
+    if len(game) > 126:
+        raise ValueError("the game line is %d characters; COMMAND.COM keeps 127 (%s)" % (len(game), game))
+    return "\r\n".join(["@echo off", "rem written per run by glquake_win9x_bench.py",
+                         base[:2], "cd %s" % (base[2:] or "\\"), game, ""]).encode("ascii")
+
+
+def q2_renderer_check(ref, gl_driver, renderer):
+    """What the run cannot prove about the driver that drew it - None when it can."""
+    if ref != "gl":
+        return None
+    if renderer is None:
+        return "no GL_RENDERER line in qconsole.log - which driver drew is unknown"
+    want = Q2_RENDERER_OF.get(gl_driver)
+    if want and not renderer.startswith(want):
+        return "GL_RENDERER is %r, not %s's - another driver drew this run" % (renderer, gl_driver)
+    return None
+
+
 def q2_bench_cfg(demo):
     """The per-run baseq2\\bench.cfg. nextserver goes AFTER demomap: SV_Map sets it to "" for
     a map name without '+', so a value set before is gone by the demo's end - the game then runs
     killserver and sits at its console, which read as a hang on exit until 2026-12-20
     (tests/python/test_q2_bench_nextserver.py)."""
     return "\r\n".join(["// written per run by glquake_win9x_bench.py",
-                        # logfile here, not as +set: it only has to be on
-                        # before the demo, and the launch line is capped at 127
+                        # also an early +set on the command line (q2_game_args),
+                        # which is what catches the GL_RENDERER line
                         'set logfile "2"',
                         'set cl_maxfps "1000"', 'set gl_swapinterval "0"',
                         'set timedemo "1"', "demomap %s.dm2" % demo,
@@ -190,30 +236,25 @@ async def one_run_q2(c, a, w, h, demo):
         fleetres = "\r\n".join(["// written per run by glquake_win9x_bench.py (the launcher rewrites it)",
                                   'set vid_ref "soft"', 'set sw_mode "%d"' % mode,
                                   'set vid_fullscreen "1"', ""]).encode("ascii")
-        refargs = "+set vid_ref soft +set sw_mode %d" % mode
     else:
         fleetres = "\r\n".join(["// written per run by glquake_win9x_bench.py (the launcher rewrites it)",
                                   'set vid_ref "gl"', 'set gl_driver "%s"' % a.gl_driver,
                                   'set gl_mode "%d"' % mode, 'set vid_fullscreen "1"', ""]).encode("ascii")
-        refargs = "+set vid_ref gl +set gl_driver %s +set gl_mode %d" % (a.gl_driver, mode)
     await cmd(c, "DELETE " + log)
     await cmd(c, "UPLOAD %s\\baseq2\\bench.cfg" % base, binary_payload=bench)
     await cmd(c, "UPLOAD %s\\baseq2\\fleetres.cfg" % base, binary_payload=fleetres)
-    # Keep it under COMMAND.COM's 127-character tail: on Win9x, agent 1.89.1+
-    # gives a LAUNCH child its own console and Windows then REFUSES a longer
-    # line (CreateProcess error 31, measured on .243 2026-09-28). The renderer
-    # needs no switches here - fleetres.cfg above carries it, and the staged
-    # autoexec.cfg execs that file last.
-    line = ("LAUNCH %s\\quake2.exe +set basedir %s +exec bench.cfg" % (base, base))
-    # --cvar goes on the COMMAND LINE: Quake II runs S_Init (and reads s_khz,
-    # s_initsound, ...) BEFORE autoexec.cfg -> fleetres.cfg, measured on .243
-    # 2026-12-05 (s_initsound 0 in fleetres.cfg still printed "Initializing
-    # DirectSound"). Early +set commands are applied before any init.
-    line += "".join(" +set %s %s" % kv for kv in getattr(a, "cvars", ()))
-    if len(line) - len("LAUNCH ") > 127:
-        return {"demo": demo, "asked": "%dx%dx16" % (w, h),
-                "error": "command line %d chars > COMMAND.COM's 127" % (len(line) - 7)}
-    del refargs
+    # The renderer and --cvar are EARLY +sets on the game's command line (q2_game_args), started
+    # from a batch that cds into the tree: on Win9x, agent 1.89.1+ gives a LAUNCH child its own
+    # console and Windows then REFUSES a line over 127 characters (CreateProcess error 31,
+    # measured on .243 2026-09-28), which a LAUNCH of quake2.exe with +set basedir and the
+    # renderer's +sets would be. fleetres.cfg (above) stays for the launcher's other settings.
+    try:
+        bat = q2_run_bat(base, q2_game_args(a.ref, a.gl_driver, mode, getattr(a, "cvars", ())))
+    except ValueError as e:
+        return {"demo": demo, "asked": "%dx%dx16" % (w, h), "error": str(e)}
+    await cmd(c, "MKDIR " + Q2_WORK)
+    await cmd(c, "UPLOAD %s\\RUN.BAT" % Q2_WORK, binary_payload=bat)
+    line = r"LAUNCH C:\WINDOWS\COMMAND.COM /E:4096 /C %s\RUN.BAT" % Q2_WORK
     t0 = time.time()
     st, d = await cmd(c, line)
     if st != 0:
@@ -232,6 +273,7 @@ async def one_run_q2(c, a, w, h, demo):
     ren = re.search(r"GL_RENDERER: (.*)", text)
     res = {"demo": demo, "asked": "%dx%dx16" % (w, h), "renderer": ren.group(1).strip() if ren else None,
            "mode_ran": "%sx%s" % modes[-1] if modes else None, "wall_s": round(time.time() - t0, 1)}
+    unproven = q2_renderer_check(a.ref, a.gl_driver, res["renderer"])
     if m:
         res.update(frames=int(m.group(1)), seconds=float(m.group(2)), fps=float(m.group(3)))
         if modes and modes[-1] != (str(w), str(h)):
@@ -239,6 +281,8 @@ async def one_run_q2(c, a, w, h, demo):
     else:
         res["error"] = "no timedemo line in qconsole.log within %ds" % a.timeout
         res["log_tail"] = text[-600:]
+    if unproven and "error" not in res:
+        res["error"] = unproven         # a number from an unknown driver is not a result
     # it quits itself (nextserver); make sure
     for _ in range(15):
         await asyncio.sleep(2)

@@ -1,0 +1,21 @@
+quake2: every cell played 688 frames
+quake3: every cell played 1260 frames
+quake2 1024x768: C 172.3 (172.3) asm 172.6 (172.6) delta +0.2 % spread - -> one C cell - no spread
+quake2 640x480: C 211.7 (211.6, 211.8) asm 213.2 (213.1, 213.4) delta +0.7 % spread 0.1 % -> beyond the C spread
+    plain x86 q2_x86noext_640: 207.5 (-2.0 % vs C, -2.7 % vs 3DNow!)
+quake3 1024x768: C 121.0 (121.0) asm 121.6 (121.6) delta +0.5 % spread - -> one C cell - no spread
+quake3 640x480: C 144.2 (143.3, 145.1) asm 145.6 (144.0, 147.2) delta +1.0 % spread 1.2 % -> within the C spread
+    plain x86 q3_x86noext_640: 147.3 (+2.1 % vs C, +1.2 % vs 3DNow!)
+cpu: lines 12 - 9 3DNow!, 3 plain x86
+profile (share of all samples; icdprof --top 200), C arm vs asm arm:
+    triangle setup         C   6.9 %   asm   3.8 %
+    grDrawTriangle entry   C   1.2 %   asm   0.9 %
+    triangle arrays        C   1.1 %   asm   1.1 %
+    strips/fans            C   0.7 %   asm   0.0 %
+    texture downloads      C   1.4 %   asm   0.0 %
+    LFB reads              C   0.0 %   asm   0.0 %
+    glide3x.dll total      C  26.9 %   asm  27.5 %   (the listed functions only)
+shots: tolerance asm-rounding - a frame whose differing pixels each differ by at most 1 LSB in every channel, and are at most 0.05 % of the frame, is ROUNDING (listed, not a finding); anything more is a PROBLEM; --exact-shots (AB_EXACT_SHOTS=1) demands identical frames
+shot quake2_640x480x32_cfg5_4chip-noaa.png: ROUNDING - 18 pixel(s) differ in (571, 142, 585, 149), max delta 1 LSB (0.0059 % of the frame) - within asm-rounding (<= 1 LSB in every channel, <= 153 px = 0.05 % of 640x480): not a finding
+shot quake3_640x480x32_cfg5_4chip-noaa.png: identical - 0 pixel(s) differ
+ROUNDING: shot quake2_640x480x32_cfg5_4chip-noaa.png: 18 pixel(s) differ in (571, 142, 585, 149), max delta 1 LSB (0.0059 % of the frame) - within asm-rounding (<= 1 LSB in every channel, <= 153 px = 0.05 % of 640x480): not a finding

@@ -193,6 +193,17 @@ It writes `results/<stamp>_<label>/`:
 - the trace and the captured frames;
 - with `--vmshot`, the 86Box display every second.
 
+It also writes, as `"unverified"` lines starting `!!!` (printed by `v2run.py` and in
+`v2batch.py`'s summary), anything the run cannot prove about which driver and
+Glide drew it:
+- the console log has no `GL_RENDERER` line;
+- the line names another driver;
+- our Glide was staged and wrote no trace.
+
+The renderer's cvars (`vid_ref`, `gl_driver`, `gl_mode`) and `logfile` are early
+`+set`s on the game's command line. The known-issue entry on the previous run's
+driver explains why.
+
 `python3 tools/contact.py results/<run>` turns those display frames into one
 `contact.png` and moves the frames to `~/.retro-fleet/voodoo2-vm-runs/`, so the
 repo keeps the sheet and the host keeps every frame.
@@ -406,6 +417,31 @@ the same variable works with the stock 3.02.02 Glide.
     carries the kill note still needs a reboot of `.243`
     (`scripts/fleet/safe-reboot.py`) before the next batch.
   - Test: `tests/python/test_q2_bench_nextserver.py`.
+- **A run that changed only the GL driver drew with the PREVIOUS run's** (found
+  2026-12-20). The bench quits cleanly now, so Quake II saves `config.cfg` at
+  the end of each run. It loads the renderer in `VID_Init` from that file and
+  from the command line's early `+set`s. The `gl_driver` in `fleetres.cfg`
+  arrives too late: `autoexec.cfg` execs that file after `VID_Init`. A
+  `gl_driver` change alone restarts nothing (a `vid_ref` or `gl_mode` change
+  does).
+  - Measured in the W98BUILD VM: `results/20261220-093637_vm-repro-latedriver`
+    asked for MiniGL with `config.cfg` holding `3dfxvgl`, and `3dfxvgl` drew.
+  - The 09:27 profile run of our Glide 3 (`-092701_vm-g3-prof-skip120`) had
+    drawn MiniGL over the stock Glide. It left no trace and no profile, and its
+    results said nothing.
+  - `.243`'s plan alternates the two drivers. Seven of its fifteen cells follow
+    a switch, so each would have timed the other driver. It had not run yet.
+  - Both Win9x tools now put the renderer on the command line as early `+set`s:
+    `v2run.py` `game_args`, and `glquake_win9x_bench.py` `q2_game_args`, which
+    starts the game from a batch in the tree. Both check `GL_RENDERER`
+    afterwards. Proof: `-093741_vm-fix-early-vgl`, `-093845_vm-fix-early-minigl`
+    and `-094408_glqbench-vm-early-vgl`.
+  - Test: `tests/python/test_v2run_proves_its_driver.py`.
+  - **The staged `Quake2Win9x` Voodoo launcher has the same trap.** It sets
+    `gl_driver "3dfxgl"` only in `fleetres.cfg`, and its `autoexec.cfg` says
+    that runs before `VID_Init`. That holds whenever `vid_ref` or `gl_mode`
+    changes. It fails after someone picks another GL driver in Quake II's video
+    menu: the Voodoo shortcut then keeps that driver. OPEN.
 - Quake II reads `s_khz`/`s_initsound` when DirectSound opens, **before** any
   cfg: they must be early `+set`s on the command line
   (`glquake_win9x_bench.py --cvar` does that).

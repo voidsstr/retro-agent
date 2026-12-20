@@ -1,0 +1,43 @@
+[09:33:49] AA round cfg 5 (4chip-noaa) on 192.168.1.124: 18 timed cell(s), shots none
+[09:33:49] safe-reboot ...
+[09:36:02]   agent back; settling 150 s
+[09:38:32]   preflight ok: {'SliAA': 0, 'SliAALive': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0, 'SliAAVendorRecipe': 1, 'PalGuard': 1, 'ClutRead': 1, 'D3DSafe': 19, 'D3DFeat': 3, 'AaFilter': None}
+[09:39:16]   [1/18] q3_warm        quake3:retrogl  640x480x32  145.1 fps
+[09:39:52]   [2/18] q3_c_640       quake3:retrogl  640x480x32  143.3 fps
+[09:40:28]   [3/18] q3_x86_640     quake3:allours  640x480x32  144.0 fps
+[09:41:04]   [4/18] q3_c_640_b     quake3:retrogl  640x480x32  145.1 fps
+[09:41:39]   [5/18] q3_x86_640_b   quake3:allours  640x480x32  147.2 fps
+[09:42:14]   [6/18] q3_c_1024      quake3:retrogl  1024x768x32  121.0 fps
+[09:42:49]   [7/18] q3_x86_1024    quake3:allours  1024x768x32  121.6 fps
+[09:43:25]   [8/18] q2_warm        quake2:retrogl  640x480x32  206.2 fps
+[09:43:53]   [9/18] q2_c_640       quake2:retrogl  640x480x32  211.6 fps
+[09:44:22]   [10/18] q2_x86_640     quake2:allours  640x480x32  213.1 fps
+[09:44:50]   [11/18] q2_c_640_b     quake2:retrogl  640x480x32  211.8 fps
+[09:45:19]   [12/18] q2_x86_640_b   quake2:allours  640x480x32  213.4 fps
+[09:45:47]   [13/18] q2_c_1024      quake2:retrogl  1024x768x32  172.3 fps
+[09:46:16]   [14/18] q2_x86_1024    quake2:allours  1024x768x32  172.6 fps
+[09:46:57]   [15/18] q3_c_prof      quake3:retrogl  1024x768x32  120.0 fps
+[09:47:33]   [16/18] q3_x86_prof    quake3:allours  1024x768x32  121.2 fps
+[09:48:07]   [17/18] q3_x86noext_640 quake3:allours  640x480x32  147.3 fps
+[09:48:43]   [18/18] q2_x86noext_640 quake2:allours  640x480x32  207.5 fps
+[09:48:43]   diag after: {'SliAALive': 0, 'SliAA': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0}; ring 471809 bytes
+[09:48:43] round done -> /home/voidsstr/development/retro-agent/.claude/worktrees/d3ref/voodoo-cleanroom/vcr-kmd/evidence/perf_1220/asmquake/ab_quake/round.json
+[09:48:43]   q3_warm        640x480x32  145.1
+[09:48:43]   q3_c_640       640x480x32  143.3
+[09:48:43]   q3_x86_640     640x480x32  144.0
+[09:48:43]   q3_c_640_b     640x480x32  145.1
+[09:48:43]   q3_x86_640_b   640x480x32  147.2
+[09:48:43]   q3_c_1024      1024x768x32  121.0
+[09:48:43]   q3_x86_1024    1024x768x32  121.6
+[09:48:43]   q2_warm        640x480x32  206.2
+[09:48:43]   q2_c_640       640x480x32  211.6
+[09:48:43]   q2_x86_640     640x480x32  213.1
+[09:48:43]   q2_c_640_b     640x480x32  211.8
+[09:48:43]   q2_x86_640_b   640x480x32  213.4
+[09:48:43]   q2_c_1024      1024x768x32  172.3
+[09:48:43]   q2_x86_1024    1024x768x32  172.6
+[09:48:43]   q3_c_prof      1024x768x32  120.0
+[09:48:43]   q3_x86_prof    1024x768x32  121.2
+[09:48:43]   q3_x86noext_640 640x480x32  147.3
+[09:48:43]   q2_x86noext_640 640x480x32  207.5
+[09:48:43] autodeploy hold released

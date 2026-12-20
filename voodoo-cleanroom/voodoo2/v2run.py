@@ -56,6 +56,30 @@ Q2_MODES = {(320, 240): 0, (400, 300): 1, (512, 384): 2, (640, 480): 3,
 SECRET = os.environ.get("RETRO_AGENT_SECRET", "retro-agent-secret")
 WORK = "C:\\V2"            # on the box: the batch, the trace, the captures
 
+# What each --gl-driver prints as GL_RENDERER, and the Glide it imports (W98BUILD VM, 2026-12-19/20).
+# A run is only evidence for the driver and Glide it names if both are seen: on 2026-12-20 a
+# 3dfxvgl profile run (results/20261220-092701_vm-g3-prof-skip120) left no trace, no profile and no
+# GL_RENDERER line, read 33.3 fps - MiniGL over the stock glide2x reads that - and nothing in its
+# results said so.
+RENDERER_OF = {"3dfxgl": "3Dfx Interactive Voodoo(tm)", "3dfxvgl": "3Dfx/Voodoo2/"}
+GLIDE_OF = {"3dfxgl": "glide2x.dll", "3dfxvgl": "glide3x.dll"}
+
+
+def run_checks(gl_driver, renderer, staged, trace_requested, trace_lines):
+    """The '!!!' lines a run's results carry: what it cannot prove about which driver and Glide drew.
+    staged maps a Glide's file name to True when OUR bytes were staged for it (False: stock)."""
+    out = []
+    want = RENDERER_OF.get(gl_driver)
+    if renderer is None:
+        out.append("!!! no GL_RENDERER line in qconsole.log - which driver drew is unknown")
+    elif want and not renderer.startswith(want):
+        out.append("!!! GL_RENDERER is %r, not %s's - another driver drew this run" % (renderer, gl_driver))
+    glide = GLIDE_OF.get(gl_driver)
+    if trace_requested and glide and staged.get(glide) and not trace_lines:
+        out.append("!!! our %s was staged and no trace came back - it did not run, so these numbers "
+                   "belong to another Glide" % glide)
+    return out
+
 
 def md5(b):
     return hashlib.md5(b).hexdigest()
@@ -76,7 +100,12 @@ def run_bat(game_dir, exe, args, trace, shot_prefix, shot_list, env):
     if shot_list:
         lines += ["set FX_V2_SHOT=%s" % shot_prefix, "set FX_V2_SHOT_SWAPS=%s" % shot_list]
     lines += ["set %s=%s" % kv for kv in env]
-    lines += [drive, "cd %s" % path, "%s %s" % (exe, args), ""]
+    game = "%s %s" % (exe, args)
+    # COMMAND.COM reads a batch line into a 127-character buffer: a longer one is cut, silently,
+    # and the game starts with the tail of its command line missing
+    if len(game) > 126:
+        raise ValueError("the game line is %d characters; COMMAND.COM keeps 127 (%s)" % (len(game), game))
+    lines += [drive, "cd %s" % path, game, ""]
     return "\r\n".join(lines).encode("ascii")
 
 
@@ -94,6 +123,19 @@ def bench_cfg(demo, nextserver=NEXTSERVER_DEFAULT):
                         'set cl_maxfps "1000"', 'set gl_swapinterval "0"',
                         'set timedemo "1"', "demomap %s.dm2" % demo,
                         'set nextserver "%s"' % nextserver, ""]).encode("ascii")
+
+
+def game_args(gl_driver, mode, cvars):
+    """quake2.exe's command line. The renderer's cvars are EARLY +sets: Quake II applies a +set
+    after it has run config.cfg and before VID_Init loads the renderer, while autoexec.cfg (and
+    the fleetres.cfg it execs) runs after VID_Init and bench.cfg after that. config.cfg is saved
+    at every clean quit, so a gl_driver set only in fleetres.cfg loses to the PREVIOUS run's: no
+    restart follows a gl_driver change on its own (a vid_ref or gl_mode change does restart).
+    Measured in the W98BUILD VM: results/20261220-093637_vm-repro-latedriver asked for 3dfxgl and
+    drew with 3dfxvgl. logfile is early too, so qconsole.log holds the GL_RENDERER line.
+    No +set basedir: the batch cds into the game folder, which is where basedir "." points."""
+    return ("+set logfile 2 +set vid_ref gl +set gl_driver %s +set gl_mode %d +exec bench.cfg"
+            % (gl_driver, mode) + "".join(" +set %s %s" % kv for kv in cvars))
 
 
 def fleetres_cfg(gl_driver, mode):
@@ -273,7 +315,7 @@ async def main():
         await box.put(gd + "\\baseq2\\bench.cfg", bench_cfg(a.demo, a.nextserver))
         res["nextserver"] = a.nextserver
         await box.put(gd + "\\baseq2\\fleetres.cfg", fleetres_cfg(a.gl_driver, Q2_MODES[(w, h)]))
-        args = "+set basedir %s +exec bench.cfg" % gd + "".join(" +set %s %s" % kv for kv in a.cvar)
+        args = game_args(a.gl_driver, Q2_MODES[(w, h)], a.cvar)
         await box.put(WORK + "\\RUN.BAT", run_bat(gd, "quake2.exe", args, trace,
                                                    WORK + "\\S", ",".join(map(str, shot_list)), env))
         # COMMAND.COM with room for the variables (a default one can run out)
@@ -368,6 +410,9 @@ async def main():
             got.append(n)
             await box.cmd("DELETE %s\\S_%d.bmp" % (WORK, n))
         res["shots_got"] = got
+        res["unverified"] = run_checks(a.gl_driver, res.get("renderer"),
+                                       {n: b is not None for n, b, _ in stage}, bool(trace),
+                                       res.get("trace_lines"))
     finally:
         try:
             if not await box.running("QUAKE2.EXE"):
@@ -405,6 +450,8 @@ async def main():
             with open(os.path.join(out, "results.json"), "w") as f:
                 json.dump(res, f, indent=2)
     print(json.dumps({k: v for k, v in res.items() if k != "hwprofile"}, indent=1))
+    for line in res.get("unverified") or []:
+        print(line)
     print("results:", out)
 
 

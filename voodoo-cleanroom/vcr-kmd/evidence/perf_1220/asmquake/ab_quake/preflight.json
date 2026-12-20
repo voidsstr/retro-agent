@@ -1,0 +1,16 @@
+{
+ "glide_key": "SYSTEM\\CurrentControlSet\\Services\\3dfxvs\\Device0\\glide",
+ "system32_glide3x_md5": "d2c099dcec69fad30b6aace6d3eecf5f",
+ "icd": "/home/voidsstr/development/retro-agent/.claude/worktrees/d3ref/voodoo-cleanroom/vcr-kmd/evidence/perf_1219/icd0100/opengl32_retail_v0.1.100.dll",
+ "icd_md5": "aa5b20e20f4d8e4e973c2073b158aa31",
+ "icd_on_box": {
+  "quake3": "aa5b20e20f4d8e4e973c2073b158aa31",
+  "quake2": "aa5b20e20f4d8e4e973c2073b158aa31"
+ },
+ "profiles_before": {
+  "C:\\RETRO_AGENT\\cr\\prof_q3_c.txt": "7a1063cfe3887e4374a37fa18e4f0eea",
+  "C:\\RETRO_AGENT\\cr\\prof_q3_x86.txt": "1479ef6380ea0dfba6ea5601c5be487d"
+ },
+ "problems": [],
+ "warnings": []
+}

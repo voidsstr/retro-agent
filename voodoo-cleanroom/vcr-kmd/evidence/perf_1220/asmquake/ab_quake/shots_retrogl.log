@@ -1,0 +1,16 @@
+[09:48:45] image-quality pass on 192.168.1.124: 1 config(s) x 2 game(s) at 640x480 x32, stack retrogl, lossless
+[09:48:45] every capture's launch batch sets: SSTH3_SLI_AA_CONFIGURATION=<per config> FX_GLIDE_SWAPINTERVAL=0 FX_GLIDE_SWAPPENDINGCOUNT=(unset) FX_GLIDE_NO_PLUGIN=(unset) FX_GAMMA=(unset) FX_DITHER=(unset) FX_LOD_BIAS=(unset) RETROGL_TEXCOMPRESS=(unset) RETROGL_COLOR16=(unset) RETROGL_EMULATE=(unset) RETROGL_DOT3=(unset) RETROGL_CUBEMAP=(unset) RETROGL_STENCIL2S=(unset) RETROGL_ZBIAS=(unset) RETROGL_AA_LOD_BIAS=(unset) RETROGL_TNL_COMPACT=(unset) RETROGL_TNL_REUSE=(unset) RETROGL_VBO=(unset) FX_GLIDE_OSD=(blank: unset, over the Glide key) FX_GLIDE_OSD_KEY=(blank: unset, over the Glide key) FX_GLIDE_OSD_POS=(blank: unset, over the Glide key) FX_GLIDE_AA_FILTER=(blank: unset, over the Glide key) FX_GLIDE_AA_LOD_BIAS=(blank: unset, over the Glide key) FX_GLIDE_AA8_ROOKS=(blank: unset, over the Glide key)
+[09:48:45] output -> /home/voidsstr/development/retro-agent/.claude/worktrees/d3ref/voodoo-cleanroom/vcr-kmd/evidence/perf_1220/asmquake/ab_quake/shots_retrogl
+[09:48:45] 
+[09:48:45] ===== [1/1] cfg 5 (4chip-noaa) =====
+[09:48:50]     q3config.cfg: 6404 bytes - kept, put back byte for byte after every run
+[09:48:50]     q3config.cfg: the box asks for r_ext_compressed_textures '1'
+[09:48:50]     fleetres.cfg: 257 bytes - kept, put back byte for byte after every run
+[09:49:01]     cleanup: q3config.cfg: put back, 6404 bytes, read back (r_ext_compressed_textures '0' -> '1', r_textureMode 'GL_LINEAR_MIPMAP_NEAREST' -> 'GL_LINEAR_MIPMAP_LINEAR'); fleetres.cfg: put back, 257 bytes, read back (r_ext_compressed_textures '0' -> None, r_textureMode 'GL_LINEAR_MIPMAP_NEAREST' -> None)
+[09:49:02]   Quake III Arena                  quake3_640x480x32_cfg5_4chip-noaa.png  921618 bytes  640x480
+[09:49:21]   Quake II                         quake2_640x480x32_cfg5_4chip-noaa.png  921618 bytes  640x480
+[09:49:21] 
+[09:49:21] captures:
+[09:49:21]   cfg 5  quake3   quake3_640x480x32_cfg5_4chip-noaa.png
+[09:49:21]   cfg 5  quake2   quake2_640x480x32_cfg5_4chip-noaa.png
+[09:49:21] 2 capture(s) of 2 attempted -> /home/voidsstr/development/retro-agent/.claude/worktrees/d3ref/voodoo-cleanroom/vcr-kmd/evidence/perf_1220/asmquake/ab_quake/shots_retrogl
