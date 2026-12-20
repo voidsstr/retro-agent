@@ -249,18 +249,22 @@ The durable host-2 set is `v56k_sweep_192.168.1.124/`.
   is +7.3 % (130.0 against 121.2, A-B-A-B) and +12.4 % at 1280x1024 (89.7 / 79.8, 117.6 M frame
   pixels/s). Half the 32-bit cost is texel reads, so the lever is texture bandwidth, not the ICD.
   The bench keeps `r_texturebits` = colour depth.
-- **R3, RtCW: the queue's "-27 % at 1024x768x32" (67.2 against Wicked3D's 91.9) is not a
-  like-for-like gap**: Wicked3D renders 16-bit colour at every requested depth, and its September
-  rows very probably stored compressed textures (RtCW's default; `perf_1205/reports/oglglide.md`).
-  At 16-bit ours trailed it by 10-20 % in December, flat across resolution, so per-triangle GPU work
-  is the suspect. **Next on `.124`:** `perf_1219/rtcw/run_rtcw.sh` (16-bit at three resolutions,
-  compressed against not, both depths profiled). A Wicked3D-over-our-Glide cell, the same-stack
-  comparison, has never run and could wedge the box: run it last.
+- **R3, RtCW, measured 2026-12-19 (`voodoo-cleanroom/vcr-kmd/evidence/perf_1219/rtcw/README.md`):**
+  like-for-like (bilinear + compressed) at 1024x768x16, ours 101.4 against Wicked3D 118.0 (-14 %).
+  Wicked3D over OUR h5 Glide reads 117.6-118.2, so Glide and vcr-kmd are not the gap. Counted
+  by one Glide build, the FIFO traffic is the same and ours never waits on it: the cost is our
+  ICD's CPU path, about 1.4 ms a frame. Wicked3D culls backfaces on the CPU (7356 triangles sent,
+  none culled) where we hand Glide 9693 and it discards 2302. At 32 bpp the two tie (65-69,
+  card-bound). On our Glide, Wicked3D opens a real 32-bit buffer (counters `bpp 32`, game log
+  `color(32-bits) Z(24-bit)`); the old "16-bit at every depth" was seen over AmigaMerlin's Glide
+  only. Our ICD maps trilinear to bilinear on the V5 (`fxddtex.c`), which `.124`'s own RtCW
+  config asks for. Wicked3D's corner picture on vcr-kmd (1152x864 @ 60) is its own request: its
+  size table has no 1024x768. **Next:** CPU backface culling in the ICD, then real trilinear.
 - **Voodoo 2 (`.243`, off since the afternoon):** the `voodoo2-g3` Glides (our splash in both,
   COMMAND_TRANSPORT) are level with 3dfx's in the Win98 86Box VM (35.4 against 35.7 fps) and have
   not run on `.243` yet.
 - **Then, on `.124`, one clean boot each:** H4/H5 (resync, the DOOM 3 launcher at defaults, the
-  splash proof), H9 (AmigaMerlin step 4's first class), H6-H8 (the g2on3 gates), the Wicked3D cell.
+  splash proof), H9 (AmigaMerlin step 4's first class), H6-H8 (the g2on3 gates).
 - **Still waiting on the user:** the DOOM 3 asm stage, the Quincunx CRT verdict, AAF rounds D7/D6,
   the panel's AA tab, publishing panel 2.4.5/2.4.6, the 85 Hz A/B, the RtCW lane question.
 

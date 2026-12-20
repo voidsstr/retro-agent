@@ -88,13 +88,18 @@ AmigaMerlin has no AA numbers at all: AA does not engage on its Glide.
 
 Expected gain if (a) or (b) pays off: up to the 13-15 % gap at 1280/1600, and 7-14 % in the AA cells.
 
-### R3. RtCW: 67.2 vs AmigaMerlin + Wicked3D 91.9 on the same box (-27 %; cause not yet profiled)
-- The bench uses trilinear for RtCW. Wicked3D's own settings for that row are unknown.
-- **Action:**
-  - Profile one cfg 5 RtCW run with `icdprof`, as in glide094 `prof_q3_*`.
-  - Repeat with bilinear, to separate the trilinear cost from the CPU path.
-  - Repeat with compression.
-- Low risk, cfg 5 only.
+### R3. RtCW: 67.2 vs AmigaMerlin + Wicked3D 91.9 on the same box (-27 %), MEASURED 2026-12-19
+- **The -27 % was not like for like.** Measured in one clean boot (`vcr-kmd/evidence/perf_1219/rtcw/README.md`),
+  bilinear + compressed at 1024x768x16: ours 101.4, Wicked3D 118.0 (-14 %). At 32 bpp they tie (65-69).
+- **The cause is our ICD's CPU path, not Glide or the card.** Wicked3D over OUR h5 Glide reads 117.6-118.2.
+  Counted by the same Glide build, both send the same FIFO traffic (700 vs 708 KB of vertices), and ours
+  never waits on the FIFO. Wicked3D culls backfaces on the CPU and draws front faces one at a time (7356);
+  we send all 9693 and Glide discards 2302.
+- **Trilinear is not trilinear here:** our ICD maps `GL_LINEAR_MIPMAP_LINEAR` to bilinear on the V5
+  (`fxddtex.c`), so it is free for us and costs Wicked3D 10 %. That is an image-quality item of its own.
+- **Corrections:** on our Glide, Wicked3D renders real 32-bit colour (Glide counters `bpp 32`). Its picture
+  on vcr-kmd sits in the corner of a 1152x864 @ 60 Hz screen, because its own size table has no 1024x768.
+- **Next:** cull backfaces in the ICD before emit and A-B it on this demo; then real trilinear on the V5.
 
 ### R4. Q2 4x at 1024x768x32: 51.5 vs ML14 60.7 (-15 %)
 - Real 16-bit (`RETROGL_COLOR16=1`) reaches 76.9 at 1024x768 4x. The gap is the 32-bit colour path.
