@@ -126,10 +126,32 @@ def content_hash(text):
 _QUAKE_SYNTAX = {";": " ", '"': "'"}
 
 
-def clean_label(text, limit=60, quake=False):
-    """A server's own name, made safe to write where a game will read it."""
+def _to_ascii(text):
+    """The nearest 7-bit ASCII spelling: accents dropped (Ü -> U), anything
+    with no ASCII form (×, ½'s fraction slash) a space."""
     out = []
-    for ch in str(text or ""):
+    for ch in unicodedata.normalize("NFKD", text):
+        if ord(ch) < 0x80:
+            out.append(ch)
+        elif unicodedata.category(ch) != "Mn":   # a combining mark just goes
+            out.append(" ")
+    return "".join(out)
+
+
+def clean_label(text, limit=60, quake=False, ascii_only=False):
+    """A server's own name, made safe to write where a game will read it.
+
+    `ascii_only` is for Unreal engine 1, which saves its WHOLE ini as UTF-16
+    once one character in it is outside 7-bit ASCII - measured on .124 with
+    nothing but latin-1 server names in Unreal.ini (cfgtext.py). Every tool
+    that edits a UE1 ini as bytes then meets a Unicode file; so a label of
+    ours must never be the character that converts it.
+    """
+    text = str(text or "")
+    if ascii_only:
+        text = _to_ascii(text)
+    out = []
+    for ch in text:
         if unicodedata.category(ch).startswith("C"):
             out.append(" ")                 # Cc/Cf/...: controls, NUL, DEL
         elif quake and ch in _QUAKE_SYNTAX:
@@ -139,11 +161,13 @@ def clean_label(text, limit=60, quake=False):
     return " ".join("".join(out).split())[:limit].rstrip()
 
 
-def _label_is_clean(text, quake=False):
+def _label_is_clean(text, quake=False, ascii_only=False):
     for ch in str(text or ""):
         if unicodedata.category(ch).startswith("C"):
             return False
         if quake and ch in _QUAKE_SYNTAX:
+            return False
+        if ascii_only and ord(ch) >= 0x80:
             return False
     return True
 
@@ -312,8 +336,9 @@ def _field(row, name, default=""):
     return default if v is None else v
 
 
-def _label(row, limit=60):
-    return clean_label(_field(row, "hostname") or _field(row, "addr"), limit)
+def _label(row, limit=60, ascii_only=False):
+    return clean_label(_field(row, "hostname") or _field(row, "addr"), limit,
+                       ascii_only=ascii_only)
 
 
 def _split_addr(row):
@@ -471,8 +496,9 @@ def unreal_favorites(servers, existing="", slots=16):
     for i, s in enumerate(picked):
         host = _split_addr(s)[0]
         # The game splits this line on backslashes, so one inside a server
-        # name would silently shift every field after it.
-        name = _label(s).replace("\\", "/")
+        # name would silently shift every field after it. ASCII only: one
+        # latin-1 character makes the game save the whole ini as UTF-16.
+        name = _label(s, ascii_only=True).replace("\\", "/")
         body.append("Favorites[%d]=%s\\%s\\%d\\False"
                     % (i, name, host, _query_port(s)))
     # SaveFavorites() terminates the list with one empty entry. Query() stops
@@ -1460,7 +1486,10 @@ def _unreal_view(text):
     for i in range(max(0, count or 0)):
         raw = favs.get(i)
         parts = (raw or "").split("\\")
-        if raw is None or len(parts) != 4 or not _label_is_clean(raw):
+        # A non-ASCII label is rewritten once: it is what makes UE1 save the
+        # ini as UTF-16 (clean_label's ascii_only).
+        if raw is None or len(parts) != 4 or \
+                not _label_is_clean(raw, ascii_only=True):
             clean = False
             continue
         entries.append((parts[1].strip(), parts[2].strip()))

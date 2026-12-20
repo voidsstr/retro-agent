@@ -194,7 +194,9 @@ def test_existence_is_case_insensitive():
 
 def test_push_favorites_refuses_to_write_when_unreadable():
     src = (_GI / "sync.py").read_text()
-    block = src[src.index("existing, state, why = await read_existing"):]
+    # read_existing_coded since 2026-12-20: it also says how the game encoded
+    # the file, and a file that is not cleanly one encoding is "unreadable" too
+    block = src[src.index("await read_existing_coded(c, path)"):]
     head = block[:1200]
     assert 'state == "unreadable"' in head
     assert "continue" in head, "an unreadable file must skip, not fall through"

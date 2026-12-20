@@ -3896,3 +3896,69 @@ def test_deus_ex_is_timed_over_its_opening_cinematic_and_its_keys_are_put_back(b
     assert [c[1] for c in box.calls if c[0] == "text"].count("UIKEY F10") == 2
     assert t.closed_itself is False
     assert "F10 (Exit) did not close the game" in t.parse(raw)["notes"]
+
+
+# --- a UE1 ini the game saved as UTF-16 (2026-12-20, .124) -------------------------------------
+
+class _BytesBox:
+    def __init__(self, files):
+        self.files = dict(files)
+    async def download(self, path):
+        return self.files.get(path)
+    async def upload(self, path, data):
+        self.files[path] = bytes(data)
+
+
+def _latin1_merge(raw):
+    """What the bench (and the favourites agent) did to such a file before the fix."""
+    return ("\n".join(raw.decode("latin-1").splitlines()) + "\n").replace("\n", "\r\n").encode("latin-1")
+
+
+def test_a_ue1_ini_the_game_saved_as_utf16_is_patched_as_utf16(bench):
+    """Unreal engine 1 saves an ini as UTF-16LE once it holds one non-ASCII character
+    (.124, 2026-12-20: latin-1 server names in Unreal.ini were enough). Read as latin-1,
+    every CR LF of that file splits in two, and Unreal Gold opened its first-run wizard
+    instead of H8's benchmark. The patch keeps the game's codec. A file already damaged
+    that way stops the cell, before anything is backed up or written."""
+    import asyncio
+    t = bench.TITLES["unrealgold"]("glide")
+    save = ("[FirstRun]\r\nFirstRun=226\r\n\r\n"
+            "[Engine.Engine]\r\nGameRenderDevice=D3DDrv.D3DRenderDevice\r\n\r\n"
+            "[WinDrv.WindowsClient]\r\nFullscreenViewportX=1280\r\n\r\n"
+            "[UBrowser.UBrowserFavoritesFact]\r\nFavoriteCount=1\r\n"
+            "Favorites[0]=\xff Tom's\\1.2.3.4\\7778\\False\r\n")
+    raw = b"\xff\xfe" + save.encode("utf-16-le")
+    box = _BytesBox({t.ini: raw})
+    asyncio.run(t._patch_ini(box, 1024, 768, 16))
+    got = box.files[t.ini]
+    assert got[:2] == b"\xff\xfe" and b"\r\n\x00\r\n\x00" not in got
+    text = got[2:].decode("utf-16-le")
+    assert "FirstRun=226" in text and "FullscreenViewportX=1024" in text
+    assert "GameRenderDevice=GlideDrv.GlideRenderDevice" in text
+    assert text.count("[WinDrv.WindowsClient]") == 1
+    assert text.replace("\r\n", "").count("\n") == 0, "every line break is a CR LF pair"
+    assert box.files[t.ini + ".v56kbak"] == raw, "the backup is the game's own bytes"
+
+    broken = _latin1_merge(raw)
+    assert b"\r\n\x00\r\n\x00" in broken, "the shape .124's Unreal.ini had"
+    box2 = _BytesBox({t.ini: broken})
+    with pytest.raises(bench.RetroProtocolError, match="not CR LF pairs"):
+        asyncio.run(t._patch_ini(box2, 1024, 768, 16))
+    assert box2.files == {t.ini: broken}, "nothing backed up, nothing written"
+
+
+def test_ue1_key_binds_keep_a_utf16_user_ini_utf16(bench):
+    """UT 436's F9/F10 binds: `.*$` used to swallow the CR of a CRLF line, which leaves a
+    bare LF - harmless in ANSI, and a damaged file in UTF-16 - so the binds use
+    [^\\r\\n]* like Deus Ex's, and the file goes back in its own codec."""
+    import asyncio
+    t = bench.UT99Bench("glide")
+    ini = "[Engine.Input]\r\nF9=Shot\r\nF10=Cancel\r\nF11=Brightness\r\n"
+    for raw in (ini.encode("latin-1"), b"\xff\xfe" + ini.encode("utf-16-le")):
+        box = _BytesBox({t.user_ini: raw})
+        asyncio.run(t._ensure_binds(box))
+        text, codec = bench.cfgtext.decode(box.files[t.user_ini])
+        assert (codec == bench.cfgtext.UTF16LE) == raw.startswith(b"\xff\xfe")
+        assert f"F9=timedemo 1|demoplay {t.demo}\r\n" in text and "F10=Exit\r\n" in text
+        assert bench.cfgtext.mixed(text, codec) is None
+        assert text.replace("\r\n", "").count("\n") == 0

@@ -238,8 +238,28 @@ does.
 - **Not from a stale index.** A box whose re-index failed this pass is not
   written: the rows are keyed by IP, and an IP DHCP moved can carry another
   machine's paths.
-- **Bytes are bytes.** Files are read and written as latin-1, so a byte
-  >= 0x80 in a game's config survives the merge instead of becoming `?`.
+- **Bytes are bytes - in the encoding the GAME wrote** (`cfgtext.py`). An
+  ANSI file is read and written as latin-1, so a byte >= 0x80 in a game's
+  config survives the merge instead of becoming `?`. **Unreal engine 1 saves
+  its ini as UTF-16LE (BOM `FF FE`) once it holds one non-ASCII character**,
+  and a latin-1 label of ours was enough: on `.124` (2026-12-20) Unreal Gold
+  saved `Unreal.ini` as UTF-16 after this agent had written names like
+  `\xff Tom's \xff Sniper Deathmatch`. Read as latin-1, `str.splitlines()`
+  broke each `0D 00 0A 00` in two, and the merge wrote it back as `0D 0A 00 0D 0A 00`
+  with our section appended in ASCII. The game lost `FirstRun` and opened its
+  first-run video wizard. The proof is the fingerprint staged for FAVAPPLY:
+  `21458:57fa17a2` is exactly the clean UTF-16 save reconstructed from the
+  damaged file. Since then:
+  - a BOM decides the codec, and the merge goes back in that codec;
+  - a file that is not cleanly one encoding is **refused** (`skipped: cannot
+    read ... mixed encoding`), because no merge can repair it;
+  - a UE1 favourites label is **ASCII only**, and an existing non-ASCII label
+    is rewritten once, so our labels never convert the file.
+
+  Windows' profile API (GAMERES and `FLEETRES.EXE -ini`) edits a clean UTF-16
+  ini correctly: it was measured on XP and kept the file UTF-16. On the
+  damaged file it appended ASCII, which is where that file's
+  `[GlideDrv.GlideRenderDevice]` tail came from.
 - **Nothing is written into a benchmark harness.** `C:\q3bench` is a real
   Quake III install whose whole value is that nothing changes underneath it.
 - **Probe, never trust the master.** Of ~900 Q3 addresses about 580 answer.

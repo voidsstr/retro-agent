@@ -213,7 +213,7 @@ The durable host-2 set is `v56k_sweep_192.168.1.124/`.
 | UT99 436 (D3DDrv -> AmigaMerlin D3D HAL) | **cfg 5: 1024x768 69.1, 800x600 69.5**; dies at 1280x960+ | **cfg 5: 800x600 68.1 — UT99's real 32-bit route**; dies at 1024x768/32 and above (`process-exited`, records kept) | the answer to "UT99 wouldn't go 32-bit": use D3DDrv at 800x600 |
 | RtCW (`rtcw:openglv5`) | **116-127 fps @640x480 cfg 2** | sweeping | loads its bundled Wicked3D `gl/openglv5.dll` on the first launch after an `r_glDriver` change regardless of `+set`/config (mechanism not fully established). Removing the file to force the ICD WEDGED the box — the runner reads back which ICD loaded instead |
 | Serious Sam TFE / TSE (OpenGL) | not yet measured | not yet measured | the first harness bypassed the staged **disc-mount launcher** and got the CD check it exists to prevent — a harness fault. The bench launcher is now generated from the fleet mount template; untested on the box |
-| Unreal Gold / Deus Ex (Glide) | **H8 running 2026-12-20** (g2on3 against AmigaMerlin's translator, cfg 5) | refused: GlideDrv is Glide 2.x, no 32-bit framebuffer | UE1 `-benchmark` never exits. Both now use the engine's own TimeDemo (`v56k_bench` `UnrealGoldFlyby`, `DeusExIntro`; method in `voodoo-cleanroom/vcr-kmd/evidence/perf_1220/ue1_timedemo/README.md`) |
+| Unreal Gold / Deus Ex (Glide) | **H8 stopped 2026-12-20 05:05, re-run pending**: the first cell sat at Unreal Gold's first-run wizard, because the favourites agent had damaged a UTF-16 `Unreal.ini` (fixed the same day, `scripts/gameindex/cfgtext.py`) | refused: GlideDrv is Glide 2.x, no 32-bit framebuffer | UE1 `-benchmark` never exits. Both now use the engine's own TimeDemo (`v56k_bench` `UnrealGoldFlyby`, `DeusExIntro`; method in `voodoo-cleanroom/vcr-kmd/evidence/perf_1220/ue1_timedemo/README.md`) |
 | AA settings cfg 1/3/4/6/7/8 | **blocked** — AA never engages via registry/env on AmigaMerlin's Glide; OUR Glide turns cfg 1 into a malformed 4-chip request and AmigaMerlin's kernel deep-wedges on it (2026-09-26 03:23); on vcr-kmd cfg 1/3/7 all wedged (2026-09-26 16:50) | — | supervised only. The safety net is built and its refusals proven on 86Box, not on silicon and not on master (resume point 2026-09-27 07:30: deploy dependency + steps 15-20); vendor golden via §4.1 |
 | 128 MB vs 256 MB VBIOS switch | untouched under AmigaMerlin | — | physical switch; user action |
 | Other drivers: official 3dfx 1.04.00 (Win2K), SFFT, in-house stacks | not run | — | each is a full re-run of the matrix |
@@ -245,6 +245,10 @@ The durable host-2 set is `v56k_sweep_192.168.1.124/`.
   - Below 200 fps a flyby cycle is about 52 s and the Deus Ex intro about 134 s.
 - **Next on `.124`, one clean boot each:**
   - H8: `perf_1220/ue1_timedemo/run_h8.sh`, ours against AmigaMerlin's translator, game-local, interleaved.
+    Its first run stopped at Unreal Gold's first-run "Video Configuration" wizard. UE1 had saved
+    `Unreal.ini` as UTF-16, and the favourites agent had rewritten it as latin-1 bytes. Both the agent
+    and the bench now keep the game's codec, and a damaged ini stops a cell before it is measured.
+    `.124`'s ini was restored from the library and re-set by `GAMERES APPLY` (verify 4/4 ok).
   - The TRILIST gate: `perf_1220/trilist/gate/run_gate.sh`.
   - H10.
 - **Voodoo 2 (`.243`):** back up 2026-12-20, with another session's Keen testing on it. The A/B batch

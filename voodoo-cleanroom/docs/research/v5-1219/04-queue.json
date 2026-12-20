@@ -129,7 +129,7 @@
    "title": "g2on3 gate: Unreal Gold and Deus Ex fps on g2on3",
    "brief": "One clean boot at cfg 5. -benchmark never exits, so use the perf_1218 title_run.py / ug_ab.py approach: launch from the staged launcher, play a fixed window with 'stat fps' captured (or a timedemo written into the ini), WM_CLOSE, and confirm the process is gone before the next title. Never start the next UE1 title while the previous one is alive.\n\nGet fps for both titles on g2on3. Swap in glide2x_am31 for an AmigaMerlin comparison only if time allows (FILECOPY plus a clean boot), and restore 2902ff25 afterwards.\n\nRecord in compat.py once the fullscreen pass is seen.",
    "needs_reboot": true,
-   "status": "IN PROGRESS 2026-12-20: method proven under Wine (vcr-kmd/evidence/perf_1220/ue1_timedemo/README.md). Unreal Gold uses its castle-flyby TimeDemo through -EXEC=, Deus Ex its intro through `open 00_Intro`; v56k_bench UnrealGoldFlyby and DeusExIntro. run_h8.sh: ours against AmigaMerlin's translator staged game-local, interleaved, one clean cfg 5 boot."
+   "status": "STOPPED 2026-12-20 05:05, RE-RUN PENDING: method proven under Wine (vcr-kmd/evidence/perf_1220/ue1_timedemo). The first cell sat at Unreal Gold's first-run wizard. UE1 had saved Unreal.ini as UTF-16 (latin-1 server names were enough), and the favourites agent rewrote it as latin-1 bytes. Fixed in scripts/gameindex/cfgtext.py (agent + bench), and .124's ini restored from the library."
   },
   {
    "id": "H9-am-cleanup-spl2",

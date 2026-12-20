@@ -65,6 +65,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from client.retro_protocol import RetroConnection, RetroProtocolError  # noqa: E402
+# How a game wrote its config. Appended, not inserted: gameindex's own modules
+# (db, status, ...) must never shadow anything the bench imports.
+sys.path.append(str(Path(__file__).resolve().parents[1] / "gameindex"))
+import cfgtext  # noqa: E402
 
 SECRET = "retro-agent-secret"
 PORT = 9898
@@ -1880,10 +1884,12 @@ class Unreal1:
         raw = await box.download(self.ini)
         if raw is None:
             raise RetroProtocolError(f"cannot read {self.ini}")
+        # Decoded the way the game wrote it - and checked BEFORE the backup, so
+        # a damaged file never becomes the "staged state" we restore later.
+        text, codec = ue1_text(self.ini, raw)
         # back up once so the box is recoverable to its staged state
         if await box.download(self.ini + ".v56kbak") is None:
             await box.upload(self.ini + ".v56kbak", raw)
-        text = raw.decode("latin-1")
         wanted = {
             "Engine.Engine": {"GameRenderDevice": self.api_devices[self.api]},
             "WinDrv.WindowsClient": {
@@ -1950,7 +1956,7 @@ class Unreal1:
             else:
                 out.append(header)
                 out += [f"{k}={v}" for k, v in missing.items()]
-        await box.upload(self.ini, ("\r\n".join(out) + "\r\n").encode("latin-1"))
+        await box.upload(self.ini, cfgtext.encode("\r\n".join(out) + "\r\n", codec))
 
     def launch_bat(self, env):
         lines = ["@echo off"]
@@ -1973,10 +1979,12 @@ class Unreal1:
         raw = await box.download(self.ini)
         if raw is None:
             raise RetroProtocolError(f"cannot read {self.ini}")
-        text = ini_set_values(raw.decode("latin-1"), orig)
-        await box.upload(self.ini, text.replace("\r\n", "\n").replace("\n", "\r\n").encode("latin-1"))
+        text, codec = ue1_text(self.ini, raw)
+        text = ini_set_values(text, orig)
+        await box.upload(self.ini, cfgtext.encode(
+            text.replace("\r\n", "\n").replace("\n", "\r\n"), codec))
         back = await box.download(self.ini)
-        got = back.decode("latin-1") if back is not None else ""
+        got = cfgtext.decode(back)[0] if back is not None else ""
         wrong = [f"{sec}:{k}" for sec, kv in orig.items() for k, v in kv.items()
                  if ini_value(got, sec, k) != v]
         if wrong:
@@ -2463,7 +2471,7 @@ class DeusExIntro(_KeptFiles, Unreal1):
         if raw is None:
             raise RetroProtocolError(f"{self.user_ini} is not there - the game makes it at its first "
                                      f"start; start Deus Ex once on this box, then re-run")
-        txt = raw.decode("latin-1")
+        txt, codec = ue1_text(self.user_ini, raw)
         # [^\r\n]*, not .*$: in a CRLF file .*$ swallows the \r
         new = re.sub(r"(?m)^F10=[^\r\n]*", "F10=Exit", txt, count=1)
         if "F10=Exit" not in new:
@@ -2471,8 +2479,9 @@ class DeusExIntro(_KeptFiles, Unreal1):
         if "F10=Exit" not in new:
             raise RetroProtocolError(f"{self.user_ini}: no [Engine.Input] section to bind F10 in")
         if new != txt:
-            await box.upload(self.user_ini, new.encode("latin-1"))
-            if await box.download(self.user_ini) != new.encode("latin-1"):
+            data = cfgtext.encode(new, codec)
+            await box.upload(self.user_ini, data)
+            if await box.download(self.user_ini) != data:
                 raise RetroProtocolError(f"{self.user_ini}: the F10=Exit bind did not read back")
         await box.upload(self.exec_path, b"timedemo 1\r\nopen 00_Intro\r\n")
         await box.upload(self.bat, self.launch_bat(env))
@@ -2597,19 +2606,20 @@ class UT99Bench(Unreal1):
         raw = await box.download(self.user_ini)
         if raw is None:
             raise RetroProtocolError(f"cannot read {self.user_ini}")
-        txt = raw.decode("latin-1")
-        new = re.sub(r"(?m)^F9=.*$", f"F9=timedemo 1|demoplay {self.demo}", txt, count=1)
-        new = re.sub(r"(?m)^F10=.*$", "F10=Exit", new, count=1)
+        txt, codec = ue1_text(self.user_ini, raw)
+        # [^\r\n]*, not .*$: in a CRLF file .*$ swallows the \r
+        new = re.sub(r"(?m)^F9=[^\r\n]*", f"F9=timedemo 1|demoplay {self.demo}", txt, count=1)
+        new = re.sub(r"(?m)^F10=[^\r\n]*", "F10=Exit", new, count=1)
         if "F9=" not in new:
             new = new.replace("[Engine.Input]", f"[Engine.Input]\r\nF9=timedemo 1|demoplay {self.demo}\r\nF10=Exit", 1)
         if self.engine_shot:
             key = self.SHOT_KEY
             if re.search(rf"(?m)^{key}=", new):
-                new = re.sub(rf"(?m)^{key}=.*$", f"{key}=Shot", new, count=1)
+                new = re.sub(rf"(?m)^{key}=[^\r\n]*", f"{key}=Shot", new, count=1)
             else:
                 new = new.replace("[Engine.Input]", f"[Engine.Input]\r\n{key}=Shot", 1)
         if new != txt:
-            await box.upload(self.user_ini, new.encode("latin-1"))
+            await box.upload(self.user_ini, cfgtext.encode(new, codec))
 
     async def _stage_demo(self, box):
         chk = await box.exec_(f'cmd /c if exist "{self.demo_path}" (echo Y) else (echo N)')
@@ -4231,6 +4241,23 @@ def parse_ini_args(items):
                              "Engine.GameEngine:CacheSizeMegs=32")
         out.setdefault(m.group(1).strip(), {})[m.group(2).strip()] = m.group(3).strip()
     return out
+
+
+def ue1_text(path, raw):
+    """(text, codec) of a UE1 ini, decoded the way the GAME wrote it.
+
+    Unreal engine 1 saves an ini as UTF-16LE (byte-order mark FF FE) once it
+    holds one non-ASCII character; read as latin-1, every CR LF of such a file
+    splits in two and the patched file no longer parses - on .124 Unreal Gold
+    then opened its first-run wizard instead of the benchmark (2026-12-20,
+    scripts/gameindex/cfgtext.py). Raises on a file that is already damaged
+    that way: a benchmark against it measures the wizard."""
+    text, codec = cfgtext.decode(raw)
+    bad = cfgtext.mixed(text, codec)
+    if bad:
+        raise RetroProtocolError(f"{path}: {bad}. Restore it from the staged library "
+                                 f"before benchmarking")
+    return text, codec
 
 
 def ini_value(text, section, key):

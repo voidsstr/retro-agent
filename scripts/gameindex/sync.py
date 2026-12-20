@@ -37,6 +37,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from client.retro_protocol import RetroConnection  # noqa: E402
 
+import cfgtext     # noqa: E402
 import db          # noqa: E402
 import favorites   # noqa: E402
 import masters     # noqa: E402
@@ -388,17 +389,40 @@ async def _read_file(conn, path):
     return b"", "no-parent", f"{parent} does not exist"
 
 
+async def read_existing_coded(conn, path):
+    """The file we are about to merge into: (text, codec, raw, state, why).
+
+    `codec` is how the GAME wrote it (cfgtext.decode: the byte-order mark
+    decides), and a merge must be written back with cfgtext.encode(text, codec).
+    An ANSI file decodes as latin-1, which maps every byte to one character and
+    back, so a byte >= 0x80 anywhere in a game's config survives our merge
+    unchanged. It used to be ascii/'replace', which silently turned any such
+    byte into '?' on the next write - and then saw its own '?' as a difference
+    to "fix" on every pass after.
+
+    Unreal engine 1 saves an ini as UTF-16LE once it holds one non-ASCII
+    character, and until 2026-12-20 this read that as latin-1 too: the merge
+    broke every CR LF in two and appended our section in ASCII, and Unreal Gold
+    on .124 lost FirstRun (cfgtext's docstring). A file that is not cleanly one
+    encoding - that damage, already done - is "unreadable": we never write it.
+    """
+    raw, state, why = await _read_file(conn, path)
+    text, codec = cfgtext.decode(raw)
+    if state == "read":
+        bad = cfgtext.mixed(text, codec)
+        if bad:
+            return "", codec, raw, "unreadable", f"mixed encoding: {bad}"
+    return text, codec, raw, state, why
+
+
 async def read_existing(conn, path):
     """The text of the file we are about to merge into: (text, state, why).
 
-    Decoded as latin-1, which maps every byte to one character and back, so a
-    byte >= 0x80 anywhere in a game's config survives our merge unchanged. It
-    used to be ascii/'replace', which silently turned any such byte into '?'
-    on the next write - and then saw its own '?' as a difference to "fix" on
-    every pass after.
-    """
-    raw, state, why = await _read_file(conn, path)
-    return raw.decode("latin-1"), state, why
+    The text is decoded the way the game wrote it - see read_existing_coded,
+    which a writer must use instead, because it also says how to encode the
+    merge back."""
+    text, _codec, _raw, state, why = await read_existing_coded(conn, path)
+    return text, state, why
 
 
 async def running_exes(conn):
@@ -898,7 +922,8 @@ async def push_favorites(con, ip, dry_run=False):
                                 f"retry next pass"))
                 continue
 
-            existing, state, why = await read_existing(c, path)
+            existing, codec, on_disk, state, why = \
+                await read_existing_coded(c, path)
             if state == "unreadable":
                 # NEVER write when we could not read. Merging against an empty
                 # string would silently replace whatever is there with only our
@@ -978,7 +1003,6 @@ async def push_favorites(con, ip, dry_run=False):
                     # Stage it even though nothing was written: the staged copy
                     # is what the agent puts back after GAMESYNC reverts the
                     # file, and a settled box is exactly when that happens.
-                    on_disk = existing.encode("latin-1", "replace")
                     note = await stage_favorites(c, con, ip, path, t["dirs"][0],
                                                  on_disk, on_disk)
                     if note:
@@ -991,10 +1015,12 @@ async def push_favorites(con, ip, dry_run=False):
 
             # Upload rather than echo: the favourites block contains quotes and
             # backslashes, and Win98's command.com treats < > in echo as
-            # redirects. UPLOAD carries exact bytes - latin-1, so every byte
-            # read in goes back out as itself. No MKDIR: "missing" above means
-            # the folder was positively seen, so it is already there.
-            payload = text.replace("\n", "\r\n").encode("latin-1", "replace")
+            # redirects. UPLOAD carries exact bytes, in the codec the file was
+            # read in - latin-1 for ANSI, so every byte read in goes back out
+            # as itself; UTF-16LE with its BOM for a UE1 ini the game saved as
+            # Unicode. No MKDIR: "missing" above means the folder was
+            # positively seen, so it is already there.
+            payload = cfgtext.encode(text.replace("\n", "\r\n"), codec)
             st, resp = await c.send_command(f"UPLOAD {path}",
                                             binary_payload=payload)
             if st == 0xFF:
@@ -1004,11 +1030,12 @@ async def push_favorites(con, ip, dry_run=False):
                 continue
             _record(con, ip, t, h, f"{len(servers)} servers -> {path}", force=True)
             note = await stage_favorites(c, con, ip, path, t["dirs"][0], payload,
-                                         existing.encode("latin-1", "replace"))
+                                         on_disk)
             if note:
                 results.append((keys, engine, note))
+            enc = "" if codec == cfgtext.ANSI else f", {cfgtext.describe(codec)}"
             results.append((keys, engine,
-                            f"wrote {len(servers)} servers -> {path} ({h})"))
+                            f"wrote {len(servers)} servers -> {path} ({h}{enc})"))
 
         if db.staged_for(con, ip) and not dry_run:
             # Only once there is something for it to apply: a box with nothing
