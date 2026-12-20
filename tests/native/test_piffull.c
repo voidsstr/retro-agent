@@ -1,5 +1,6 @@
 /* test_piffull.c - TRUE-SOURCE: compiles the REAL agent/shared/piffull.h, the
- * full-screen option GAMESYNC sets on every Windows 9x DOS shortcut (agent 1.96.1).
+ * full-screen option GAMESYNC sets on every Windows 9x DOS shortcut (agent 1.96.1)
+ * and, since 1.106.2, its "Suggest MS-DOS mode" option switched off.
  *
  * THE OLD-BUGGY BEHAVIOUR (gamesync.c gs_make_shortcut, <= 1.96.0): the shell
  * wrote each `Play <Game>.bat` shortcut as a .pif from _DEFAULT.PIF - windowed -
@@ -87,16 +88,36 @@ TEST(the_w386_flags_are_found_by_walking_the_sections)
     CHECK_EQ_U(f19_pif[0x1AD], 0x02);          /* background, NOT full screen */
 }
 
-TEST(the_shell_written_pif_is_set_full_screen_once)
+TEST(the_shell_written_pif_is_set_full_screen_and_no_ms_dos_mode_once)
 {
     unsigned char b[967];
     memcpy(b, f19_pif, sizeof(b));
     CHECK_EQ_I(piff_set_fullscreen(b, sizeof(b)), 1);
-    CHECK_EQ_U(b[0x1AD], 0x0A);                /* 0x00021002 -> 0x0002100A */
-    CHECK(memcmp(b, f19_pif, 0x1AD) == 0 && memcmp(b + 0x1AE, f19_pif + 0x1AE, sizeof(b) - 0x1AE) == 0,
-          "only that one byte may change");
+    CHECK_EQ_U(b[0x1AD], 0x0A);                /* 0x00021002 -> 0x0402100A */
+    CHECK_EQ_U(b[0x1B0], 0x04);
+    CHECK(memcmp(b, f19_pif, 0x1AD) == 0 && memcmp(b + 0x1AE, f19_pif + 0x1AE, 2) == 0
+          && memcmp(b + 0x1B1, f19_pif + 0x1B1, sizeof(b) - 0x1B1) == 0,
+          "only the flags dword's first and last bytes may change");
     CHECK_EQ_I(piff_set_fullscreen(b, sizeof(b)), 0);  /* already set: leave the file alone */
     CHECK_EQ_U(b[0x1AD], 0x0A);
+    CHECK_EQ_U(b[0x1B0], 0x04);
+}
+
+TEST(a_pif_from_agent_1_106_1_gets_the_no_ms_dos_mode_bit)
+{
+    /* THE OLD-BUGGY STATE (1.96.1-1.106.1): full screen only, 0x0002100A - the
+     * flags GAMESYNC left on Micro Machines 2's and Star Control II's shortcuts
+     * in the Win98 build VM, where each raised "Program Requires MS-DOS Mode"
+     * and a No left the game behind the desktop. 0x0402100A (measured
+     * 2026-12-19) went straight to the game. A box already carrying the old
+     * flags must be upgraded, not counted as done. */
+    unsigned char b[967];
+    memcpy(b, f19_pif, sizeof(b));
+    b[0x1AD] = 0x0A;
+    CHECK(!piff_options_set(b + 0x1AD), "full screen alone is not both options");
+    CHECK_EQ_I(piff_set_fullscreen(b, sizeof(b)), 1);
+    CHECK_EQ_U(b[0x1B0], 0x04);
+    CHECK(piff_options_set(b + 0x1AD), "both set after");
 }
 
 TEST(a_file_that_is_not_a_pif_this_knows_is_left_alone)
@@ -143,7 +164,8 @@ TEST(only_a_pif_name_is_touched)
 
 MUNIT_MAIN("full-screen Windows 9x DOS shortcuts (agent/shared/piffull.h, agent 1.96.1)",
     RUN(the_w386_flags_are_found_by_walking_the_sections);
-    RUN(the_shell_written_pif_is_set_full_screen_once);
+    RUN(the_shell_written_pif_is_set_full_screen_and_no_ms_dos_mode_once);
+    RUN(a_pif_from_agent_1_106_1_gets_the_no_ms_dos_mode_bit);
     RUN(a_file_that_is_not_a_pif_this_knows_is_left_alone);
     RUN(the_w386_section_is_not_assumed_at_a_fixed_offset);
     RUN(only_a_pif_name_is_touched);

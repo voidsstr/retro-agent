@@ -3280,14 +3280,16 @@ static void gs_pif_fullscreen(const char *lnk_path)
     r = piff_set_fullscreen(b, n);
     at = piff_w386_flags_offset(b, n);
     if (r == 1) {
-        unsigned char back = 0;
+        /* the whole flags dword: full screen (byte 0) and "do not suggest
+         * MS-DOS mode" (byte 3) - piffull.h, agent 1.106.2 */
+        unsigned char back[4] = {0, 0, 0, 0};
         if (SetFilePointer(h, at, NULL, FILE_BEGIN) == (DWORD)at
-                && WriteFile(h, b + at, 1, &w, NULL) && w == 1
+                && WriteFile(h, b + at, 4, &w, NULL) && w == 4
                 && SetFilePointer(h, at, NULL, FILE_BEGIN) == (DWORD)at
-                && ReadFile(h, &back, 1, &n, NULL) && n == 1 && (back & PIFF_FULLSCREEN))
+                && ReadFile(h, back, 4, &n, NULL) && n == 4 && piff_options_set(back))
             g_gs_pif_full++;
         else {
-            log_msg(LOG_GS, "PIF %s: full-screen write did not read back (%lu) - left windowed",
+            log_msg(LOG_GS, "PIF %s: full-screen/no-MS-DOS-mode write did not read back (%lu) - left as it was",
                     f, GetLastError());
             g_gs_pif_odd++;
         }

@@ -25,6 +25,19 @@
  * another (the SafeDisc version note in CLAUDE.md is the same lesson).
  * Anything unexpected -> leave the file alone.
  *
+ * AGENT 1.106.2 - AND NO "Program Requires MS-DOS Mode" QUESTION. The same
+ * dword's bit 26 (0x04 in its LAST byte) is "Suggest MS-DOS mode as necessary"
+ * turned OFF. With it clear, a game that probes for a real-mode memory manager
+ * (Micro Machines 2, Star Control II) made Windows ask whether to switch its
+ * shortcut to MS-DOS mode; answering No left the game running behind the
+ * desktop as a taskbar button, and the sweep's own No never got it back to the
+ * front. Measured in the Win98 build VM, 2026-12-19: the same two shortcuts with
+ * 0x0402100A went straight to the game full screen (MM2 to its main menu, SC2
+ * to its title), where 0x0002100A had raised the question every time. The
+ * bit came from an MSFN thread ("should be tested") - this is that test. The
+ * question is never right here: a title that needs real DOS gets it from its
+ * own staged launcher (real_dos), and answering Yes rewrites the shortcut.
+ *
  * Win32-free so tests/native/test_piffull.c compiles it.
  */
 #ifndef RETRO_PIFFULL_H
@@ -43,6 +56,8 @@
 #define PIFF_HEADING_LEN    22u         /* 16-byte name + next, data offset, data length */
 #define PIFF_W386_FLAGS     0x10u       /* flags dword within the W386 data */
 #define PIFF_FULLSCREEN     0x08u       /* bit 3 of that dword's first byte */
+#define PIFF_NOSUGGEST_BYTE 3u          /* "Suggest MS-DOS mode" off: bit 26 = */
+#define PIFF_NOSUGGEST      0x04u       /*   0x04 in the dword's last byte    */
 #define PIFF_MAX_SECTIONS   16
 
 static unsigned piff_u16(const unsigned char *b)
@@ -80,16 +95,26 @@ PIFF_UNUSED static long piff_w386_flags_offset(const unsigned char *b, size_t n)
     return -1;
 }
 
-/* 1 = the full-screen bit was clear and is now set in b (write the file back),
- * 0 = it was already set (leave the file alone), -1 = not a PIF this knows. */
+/* Are both options set in the 4 flags bytes at f? (what GAMESYNC reads back) */
+PIFF_UNUSED static int piff_options_set(const unsigned char *f)
+{
+    return (f[0] & PIFF_FULLSCREEN) && (f[PIFF_NOSUGGEST_BYTE] & PIFF_NOSUGGEST);
+}
+
+/* Sets both DOS-box options GAMESYNC wants on every Win9x DOS shortcut - full
+ * screen, and no "Program Requires MS-DOS Mode" suggestion - in the 4-byte flags
+ * dword at piff_w386_flags_offset(). 1 = at least one was clear and is now set
+ * (write those 4 bytes back), 0 = both were already set (leave the file
+ * alone), -1 = not a PIF this knows. */
 PIFF_UNUSED static int piff_set_fullscreen(unsigned char *b, size_t n)
 {
     long at = piff_w386_flags_offset(b, n);
     if (at < 0)
         return -1;
-    if (b[at] & PIFF_FULLSCREEN)
+    if (piff_options_set(b + at))
         return 0;
     b[at] |= PIFF_FULLSCREEN;
+    b[at + PIFF_NOSUGGEST_BYTE] |= PIFF_NOSUGGEST;
     return 1;
 }
 
