@@ -218,6 +218,26 @@ The durable host-2 set is `v56k_sweep_192.168.1.124/`.
 | 128 MB vs 256 MB VBIOS switch | untouched under AmigaMerlin | — | physical switch; user action |
 | Other drivers: official 3dfx 1.04.00 (Win2K), SFFT, in-house stacks | not run | — | each is a full re-run of the matrix |
 
+### Resume point (2026-12-20 14:10) - the Quake II bench rows stand; `.124` re-synced; `.243` still off the network
+
+- **The bench's Quake II rows stand, but "the renderer is built once" was false off 1024x768.** The
+  staged autoexec set `gl_mode "6"` after the renderer loaded, `fleetres.cfg` then set the row's mode
+  back, and Quake II loaded the whole renderer a second time. That second load ran at the row's own
+  mode and driver, so every timedemo measured what its row says. The extra init only cost start-up
+  time. Of `.124`'s committed bench logs, 121 at mode 6 show one load and 43 at other modes show two.
+  Fixed in the library (`7cfc63d6`; the launchers set the renderer on the start line, the autoexecs
+  set none of it); `v56k_bench.py`'s docstring says so; evidence in
+  `docs/evidence/2026-12-20-q2-renderer-once/`.
+- **`.124` was GAMESYNCed twice (13:38, 13:50) to take that fix** - `failed_files` 0 both times, all
+  eight Quake II files equal to the library, and `BOX STATE: as found` afterwards (system32
+  `glide3x` `d2c099dc`, ICD `aa5b20e2` in system32 and the Quake II / Team Arena trees, no
+  game-local `glide3x`). Each sync wrote 7 files and changed 10 values: the favourites files,
+  which the sync and the host's favourites agent keep rewriting (not a driver matter; reported
+  separately). A sync rearranges the desktop icons, so **check the box state before a round, not
+  only after one.**
+- **`.243` (Voodoo 2)** was still off the network at 13:45 (no ARP reply), so the V2 rounds
+  `plans/ab1220.json` / `plans/tc1220.json` still wait for someone at the box.
+
 ### Resume point (2026-12-20 13:05) - chain 6 done: the strips are DOOM 3's whole 3.4 %; TSE's frame profiled; `.124` as found
 
 - **`.124` now:** unchanged and checked by chain 6 itself at 13:00: ICD 0.1.100 `aa5b20e2` (system32
