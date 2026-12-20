@@ -346,9 +346,12 @@ it. The VSA-100 has none of the three. ICD 0.1.93 offers all three to an
 executable named `doom3*.exe` and emulates each with what the chip does have;
 every other game keeps the extension list it had before.
 
-- **Cube maps:** the faces are kept in system memory for the DOT3 light
-  lookup and never reach texture memory. Any other cube draw (skies,
-  reflections) is dropped.
+- **Cube maps:** the DOT3 light lookup reads a copy of each face kept in
+  system memory. Since 0.1.99 every other cube draw (skies, reflections) is
+  drawn on the card face by face, by default: each face is also stored as a
+  hidden 2D texture, and a triangle that crosses faces is split along the face
+  edges, each piece drawn with its own face. 0.1.93 to 0.1.98 dropped those
+  draws.
 - **DOT3 in one hardware pass:** per draw, the normal map's palette is
   rewritten with each palette normal's dot product with the light (as a ratio
   to the flat normal's), so the texture unit's palette lookup does the dot
@@ -358,7 +361,7 @@ every other game keeps the extension list it had before.
   twice, back faces then front faces, the card culling the other facing each
   time.
 
-<img src="docs/readme/ra-doom3.svg" alt="DOOM 3 on a 2000-era chip: the stock DOOM3.exe 1.3 checks for cube maps and DOT3 at start; our ICD offers them, and two-sided stencil, to doom3*.exe only, and DOOM 3's own log reports using all three. Three columns show what the VSA-100 lacks (no cube sampler, no dot product, one-sided stencil) and what ICD 0.1.93 r10 does instead (faces in system memory, one hardware DOT3 pass, one transform walked twice). Below, the DOT3 pass: the normal map's palette lookup on the card is the dot product, with the palette and the per-vertex light computed in the ICD." width="100%">
+<img src="docs/readme/ra-doom3.svg" alt="DOOM 3 on a 2000-era chip: the stock DOOM3.exe 1.3 checks for cube maps and DOT3 at start; our ICD offers them, and two-sided stencil, to doom3*.exe only, and DOOM 3's own log reports using all three. Three columns show what the VSA-100 lacks (no cube sampler, no dot product, one-sided stencil) and what ICD 0.1.100 does instead (each cube face kept twice, in system memory for the DOT3 lookup and as a hidden 2D texture, so skies and reflections are drawn face by face; one hardware DOT3 pass; one transform walked twice). Below, the DOT3 pass: the normal map's palette lookup on the card is the dot product, with the palette and the per-vertex light computed in the ICD." width="100%">
 
 *What the stock DOOM 3 asks for, what the chip lacks, and what the ICD does
 instead; below, the DOT3 pass: the light per vertex, the bumps by palette.*
@@ -366,7 +369,9 @@ instead; below, the DOT3 pass: the light per vertex, the bumps by palette.*
 Since ICD 0.1.99 (2026-12-18) skies and reflections are drawn by default:
 face mode draws the cube maps on the card face by face, at the same 12.1 fps,
 and its glass matches a full-OpenGL reference (0.1.97, with the last texture
-offset fixed in 0.1.98). Full bump detail needs
+offset fixed in 0.1.98). The deployed 0.1.100 runs the bump-mapped demo at
+12.1 fps at 640x480, against r10's 11.6 while r10 still dropped the skies and
+reflections, and at 9.5 fps at 1024x768. Full bump detail needs
 `image_useNormalCompression 1`: DOOM 3's default normal maps are compressed,
 not paletted, and a bump draw over them is lit by the per-vertex term alone.
 Since 2026-12-19 the staged DOOM 3 launchers set it themselves, only on a box
@@ -377,7 +382,7 @@ already set it, and the launcher's own start on `.124` is still to be checked.
 found (40 findings confirmed, 5 refuted); 0.1.94 and every release since
 carry those fixes and more of the audit's.
 
-<img src="docs/readme/ra-doom3-fps.svg" alt="DOOM 3 on .124, all ours: timedemo demo1 frame rates of the stock DOOM3.exe 1.3 at 640x480 and 1024x768, with the bump pass skipped, with DOOM 3's default normal maps and with bump mapping on, and the work our ICD counted in one demo1 run (r10, bump mapping on, 640x480): 903,336 DOT3 draws, 791,959 palette downloads, 253,835 two-sided draws, 339,519 polygon offsets and 4,752 dropped sky and reflection draws." width="100%">
+<img src="docs/readme/ra-doom3-fps.svg" alt="DOOM 3 on .124, all ours: timedemo demo1 frame rates of the stock DOOM3.exe 1.3 at 640x480 and 1024x768, with the bump pass skipped, with DOOM 3's default normal maps and with bump mapping on: with bump mapping on, 11.6 fps at 640x480 and 9.4 at 1024x768 on ICD 0.1.93 r10, 12.1 and 9.5 on the deployed 0.1.100, which also draws the skies and reflections r10 dropped. Below, the work our ICD counted in one demo1 run (0.1.99, bump mapping on, 640x480; 0.1.100 draws the same): 902,292 DOT3 draws, 746,397 palette downloads, 253,594 two-sided draws, 339,231 polygon offsets and 4,510 sky and reflection draws drawn face by face." width="100%">
 
 *The stock exe on the all-ours stack, four chips, no AA: frame rates, and
 what the ICD counted in one run.*
@@ -390,23 +395,27 @@ what the ICD counted in one run.*
 | 640x480 | bump pass skipped (RETROGL_DOT3=skip) | ICD 0.1.93 r8, round 5 | 13.2 | all ours, .124 | [r5_cfg5/d3_skip_640, line 195](voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/r5_cfg5/d3_skip_640/doom3-retrogl_640x480_32_cfg5.log#L195) |
 | 640x480 | DOOM 3's default normal maps: every bump draw lit by the per-vertex term alone | ICD 0.1.93 r10, round 6 | 12.4 | all ours, .124 | [r10_cfg5/d3_r10_default, line 195](voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/r10_cfg5/d3_r10_default/doom3-retrogl_640x480_32_cfg5.log#L195) |
 | 640x480 | bump mapping ON (image_useNormalCompression 1): the light per vertex, the bumps by palette | ICD 0.1.93 r10, round 6 | 11.6 | all ours, .124 | [r10_cfg5/d3_r10_vertex_nc1, line 195](voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/r10_cfg5/d3_r10_vertex_nc1/doom3-retrogl_640x480_32_cfg5.log#L195) |
+| 640x480 | bump mapping ON (image_useNormalCompression 1): the light per vertex, the bumps by palette | ICD 0.1.100, release round | 12.1 | all ours, .124 | [round_0100/d3_0100_unset_a, line 197](voodoo-cleanroom/vcr-kmd/evidence/perf_1219/icd0100/round_0100/d3_0100_unset_a/doom3-retrogl_640x480_32_cfg5.log#L197) |
 | 1024x768 | bump mapping ON (image_useNormalCompression 1): the light per vertex, the bumps by palette | ICD 0.1.93 r10, round 6 | 9.4 | all ours, .124 | [r10_cfg5/d3_r10_vertex_nc1_1024, line 195](voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/r10_cfg5/d3_r10_vertex_nc1_1024/doom3-retrogl_1024x768_32_cfg5.log#L195) |
+| 1024x768 | bump mapping ON (image_useNormalCompression 1): the light per vertex, the bumps by palette | ICD 0.1.100, release round | 9.5 | all ours, .124 | [round_0100/d3_0100_unset_1024, line 197](voodoo-cleanroom/vcr-kmd/evidence/perf_1219/icd0100/round_0100/d3_0100_unset_1024/doom3-retrogl_1024x768_32_cfg5.log#L197) |
 
-The ICD's own count for one demo1 run (r10, bump mapping on, 640x480, all ours, .124):
+The ICD's own count for one demo1 run (0.1.99, bump mapping on, 640x480, all ours, .124; 0.1.100 with its defaults draws the same):
 
 | Counted | Count | ICD log |
 | :--- | ---: | :--- |
-| DOT3 draws, each one hardware pass | 903,336 | [r10_bump_retrogl.log, line 217](voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/shots/r10_bump_retrogl.log#L217) |
-| palette downloads, ~1 KB each | 791,959 | [r10_bump_retrogl.log, line 217](voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/shots/r10_bump_retrogl.log#L217) |
-| two-sided draws, one transform each | 253,835 | [r10_bump_retrogl.log, line 217](voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/shots/r10_bump_retrogl.log#L217) |
-| polygon offsets sent as depth bias | 339,519 | [r10_bump_retrogl.log, line 217](voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/shots/r10_bump_retrogl.log#L217) |
-| sky and reflection draws dropped | 4,752 | [r10_bump_retrogl.log, line 217](voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/shots/r10_bump_retrogl.log#L217) |
+| DOT3 draws, each one hardware pass | 902,292 | [retrogl_doom3_099.log, line 119](voodoo-cleanroom/vcr-kmd/evidence/perf_1218/icd099/retrogl_doom3_099.log#L119) |
+| palette downloads, ~1 KB each | 746,397 | [retrogl_doom3_099.log, line 119](voodoo-cleanroom/vcr-kmd/evidence/perf_1218/icd099/retrogl_doom3_099.log#L119) |
+| two-sided draws, one transform each | 253,594 | [retrogl_doom3_099.log, line 119](voodoo-cleanroom/vcr-kmd/evidence/perf_1218/icd099/retrogl_doom3_099.log#L119) |
+| polygon offsets sent as depth bias | 339,231 | [retrogl_doom3_099.log, line 119](voodoo-cleanroom/vcr-kmd/evidence/perf_1218/icd099/retrogl_doom3_099.log#L119) |
+| sky and reflection draws, by face | 4,510 | [retrogl_doom3_099.log, line 121](voodoo-cleanroom/vcr-kmd/evidence/perf_1218/icd099/retrogl_doom3_099.log#L121) |
 <!-- /readme:gen ra-doom3-fps-table-1 -->
 
 </details>
 
-More: [the ICD change](voodoo-cleanroom/CHANGELOG.md) (0.1.93 and r10),
-[the hardware rounds](voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/README.md),
+More: [the ICD change](voodoo-cleanroom/CHANGELOG.md) (0.1.93, r10, 0.1.94
+and 0.1.99), [the hardware rounds](voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/README.md),
+[face mode by default](voodoo-cleanroom/vcr-kmd/evidence/perf_1218/icd099/README.md),
+[the 0.1.100 release round](voodoo-cleanroom/vcr-kmd/evidence/perf_1219/icd0100/README.md),
 [the baseline and how DOOM 3 is run](voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3/README.md),
 [DOOM 3 under 4x AA](voodoo-cleanroom/vcr-kmd/evidence/perf_1216/aa_lodbias/README.md)
 and [the research behind it](voodoo-cleanroom/docs/research/doom3-v5).

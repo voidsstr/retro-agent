@@ -724,17 +724,73 @@
   },
   {
    "id": "cube-sysmem",
-   "claim": "cube faces stay in system memory for the DOT3 lookup, never in texture memory",
+   "claim": "the DOT3 light lookup reads a copy of each cube face kept in system memory",
    "file": "voodoo-cleanroom/CHANGELOG.md",
    "line": 102,
    "quote": "Faces are kept in system memory (level 0, RGBA8, at most 256 x 256) for the DOT3 lookup and never reach texture memory"
   },
   {
    "id": "cube-drop",
-   "claim": "other cube draws (skies, reflections) are dropped",
+   "claim": "0.1.93 to 0.1.98 dropped every other cube draw (skies, reflections)",
    "file": "voodoo-cleanroom/CHANGELOG.md",
    "line": 104,
    "quote": "a draw that samples a cube map any other way (skies, reflections) is dropped before T&L."
+  },
+  {
+   "id": "cube-face-default",
+   "claim": "since 0.1.99 every other cube draw (skies, reflections) is drawn on the card face by face, by default",
+   "file": "voodoo-cleanroom/CHANGELOG.md",
+   "line": 106,
+   "quote": "DOOM 3's skies and reflections drawn face by face without setting anything"
+  },
+  {
+   "id": "cube-face-2d",
+   "claim": "each face is also stored as a hidden 2D texture",
+   "file": "voodoo-cleanroom/CHANGELOG.md",
+   "line": 718,
+   "quote": "every cube face level is ALSO stored as a hidden 2D texture through the ordinary 2D"
+  },
+  {
+   "id": "cube-face-split",
+   "claim": "a triangle that crosses faces is split along the face edges, each piece drawn with its own face",
+   "file": "voodoo-cleanroom/CHANGELOG.md",
+   "line": 723,
+   "quote": "directions on different faces - split along the face boundaries"
+  },
+  {
+   "id": "cube-face-free",
+   "claim": "face mode at the same 12.1 fps",
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1218/icd099/README.md",
+   "line": 15,
+   "quote": "| DOOM 3 640x480x32, bump mapping | 12.1 / 12.1 | 12.1 / 12.1 |"
+  },
+  {
+   "id": "cube-face-glass",
+   "claim": "its glass matches a full-OpenGL reference (0.1.97, the last texture offset fixed in 0.1.98)",
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1218/icd099/README.md",
+   "line": 26,
+   "quote": "glass matches the full-OpenGL reference since 0.1.97 and 0.1.98"
+  },
+  {
+   "id": "d3-0100-640",
+   "claim": "the deployed 0.1.100 runs the bump-mapped demo at 12.1 fps at 640x480 and 9.5 at 1024x768",
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1219/icd0100/README.md",
+   "line": 24,
+   "quote": "| `RETROGL_LIGHTSPLIT` unset | **12.1**, 12.1 | **9.5** |"
+  },
+  {
+   "id": "d3-r10-640",
+   "claim": "against r10's 11.6 (bump mapping on, 640x480)",
+   "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/README.md",
+   "line": 99,
+   "quote": "| bump mapping ON, vertex mode (`image_useNormalCompression 1`), 640x480 | **11.6** / 11.6 |"
+  },
+  {
+   "id": "d3-launcher-nc1",
+   "claim": "since 2026-12-19 the staged DOOM 3 launchers set image_useNormalCompression 1 where our kernel driver runs",
+   "file": "docs/v56k-benchmark-plan.md",
+   "line": 347,
+   "quote": "DOOM 3's launchers add `+set image_useNormalCompression 1` where vcrmp runs"
   },
   {
    "id": "dot3-pass",

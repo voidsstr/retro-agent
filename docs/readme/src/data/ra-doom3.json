@@ -1,6 +1,6 @@
 {
   "figure": "ra-doom3",
-  "about": "Every fact the ra-doom3 figure (diagrams/ra_doom3.py: how ICD 0.1.93 r10 runs the stock DOOM 3 1.3 on the VSA-100) draws, each with the file in THIS repository, the line and the verbatim quote that state it. 'claim' says what the figure takes from the row; 'also' lists further sources for the same fact; a row with 'value' is a number the figure prints (a frame rate, or a count from the ICD's own log). The module checks every quote, the 'also' ones included, at build time and refuses to build when one is no longer at its line. The frame rates are the clean-room lane's ALL-OURS stack on box .124 (our ICD as the system ICD, our h5 Glide, our vcr-kmd kernel driver pair); each timed row is the engine's own 'frames rendered' line. State of 2026-12-16.",
+  "about": "Every fact the ra-doom3 figure (diagrams/ra_doom3.py: how our ICD, 0.1.93 r10 to 0.1.100, runs the stock DOOM 3 1.3 on the VSA-100) draws, each with the file in THIS repository, the line and the verbatim quote that state it. 'claim' says what the figure takes from the row; 'also' lists further sources for the same fact; a row with 'value' is a number the figure prints (a frame rate, or a count from the ICD's own log). The module checks every quote, the 'also' ones included, at build time and refuses to build when one is no longer at its line. The frame rates are the clean-room lane's ALL-OURS stack on box .124 (our ICD as the system ICD, our h5 Glide, our vcr-kmd kernel driver pair); each timed row is the engine's own 'frames rendered' line. State of 2026-12-20.",
   "rows": [
     {
       "id": "start_check",
@@ -72,57 +72,77 @@
     },
     {
       "id": "log_cube",
-      "claim": "The stock exe on r10 reports the emulated cube maps.",
-      "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/r10_cfg5/d3_r10_vertex_nc1/doom3-retrogl_640x480_32_cfg5.log",
-      "line": 71,
+      "claim": "The stock exe on 0.1.100 reports the emulated cube maps.",
+      "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1219/icd0100/round_0100/d3_0100_unset_a/doom3-retrogl_640x480_32_cfg5.log",
+      "line": 73,
       "quote": "...using GL_ARB_texture_cube_map"
     },
     {
       "id": "log_dot3",
-      "claim": "... and the emulated DOT3 ...",
-      "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/r10_cfg5/d3_r10_vertex_nc1/doom3-retrogl_640x480_32_cfg5.log",
-      "line": 72,
+      "claim": "The stock exe on 0.1.100 reports the emulated DOT3.",
+      "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1219/icd0100/round_0100/d3_0100_unset_a/doom3-retrogl_640x480_32_cfg5.log",
+      "line": 74,
       "quote": "...using GL_ARB_texture_env_dot3"
     },
     {
       "id": "log_stencil",
-      "claim": "... and the emulated two-sided stencil ...",
-      "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/r10_cfg5/d3_r10_vertex_nc1/doom3-retrogl_640x480_32_cfg5.log",
-      "line": 84,
+      "claim": "The stock exe on 0.1.100 reports the emulated two-sided stencil.",
+      "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1219/icd0100/round_0100/d3_0100_unset_a/doom3-retrogl_640x480_32_cfg5.log",
+      "line": 86,
       "quote": "...using GL_EXT_stencil_two_side"
     },
     {
       "id": "log_arb",
-      "claim": "... and takes its ARB render path.",
-      "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/r10_cfg5/d3_r10_vertex_nc1/doom3-retrogl_640x480_32_cfg5.log",
-      "line": 170,
+      "claim": "The stock exe on 0.1.100 reports the ARB render path active.",
+      "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1219/icd0100/round_0100/d3_0100_unset_a/doom3-retrogl_640x480_32_cfg5.log",
+      "line": 172,
       "quote": "ARB path ENABLED (ACTIVE)"
     },
     {
       "id": "log_version",
-      "claim": "The run names the ICD that drew it: voodoo-cleanroom 0.1.93.",
-      "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/r10_cfg5/d3_r10_vertex_nc1/doom3-retrogl_640x480_32_cfg5.log",
-      "line": 159,
-      "quote": "GL_VERSION: 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.93]"
+      "claim": "The run names the ICD that drew it: voodoo-cleanroom 0.1.100.",
+      "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1219/icd0100/round_0100/d3_0100_unset_a/doom3-retrogl_640x480_32_cfg5.log",
+      "line": 161,
+      "quote": "GL_VERSION: 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.100]"
     },
     {
       "id": "cube_sysmem",
-      "claim": "Cube faces are kept in system memory (level 0, RGBA8, at most 256 x 256) for the DOT3 lookup and never reach texture memory.",
+      "claim": "The DOT3 light lookup reads its own copy of each cube face, kept in system memory (level 0, RGBA8, at most 256 x 256).",
       "file": "voodoo-cleanroom/CHANGELOG.md",
       "line": 846,
-      "quote": "Faces are kept in system memory (level 0, RGBA8, at most 256 x 256) for the DOT3 lookup and never reach texture memory"
+      "quote": "Faces are kept in system memory (level 0, RGBA8, at most 256 x 256) for the DOT3 lookup"
     },
     {
-      "id": "cube_drop",
-      "claim": "A draw that samples a cube map any other way (skies, reflections) is dropped before T&L - about two a frame.",
+      "id": "cube_face",
+      "claim": "Since 0.1.99, by default, every other cube draw (skies, reflections) is drawn on the card face by face: each face level is also stored as a hidden 2D texture, and a triangle whose directions fall on different faces is split along the face boundaries, each piece drawn with its own face.",
       "file": "voodoo-cleanroom/CHANGELOG.md",
-      "line": 848,
-      "quote": "a draw that samples a cube map any other way (skies, reflections) is dropped before T&L.",
+      "line": 106,
+      "quote": "DOOM 3's skies and reflections drawn face by face without setting anything",
       "also": [
         {
-          "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/README.md",
-          "line": 53,
-          "quote": "about two cube-sampling draws a frame (skies, reflections) are dropped."
+          "file": "voodoo-cleanroom/CHANGELOG.md",
+          "line": 718,
+          "quote": "every cube face level is ALSO stored as a hidden 2D texture through the ordinary 2D"
+        },
+        {
+          "file": "voodoo-cleanroom/CHANGELOG.md",
+          "line": 723,
+          "quote": "directions on different faces - split along the face boundaries"
+        },
+        {
+          "file": "voodoo-cleanroom/CHANGELOG.md",
+          "line": 724,
+          "quote": "each piece drawn with its own face: exact per pixel, no extra fill"
+        },
+        {
+          "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1218/icd099/retrogl_doom3_099.log",
+          "line": 121,
+          "quote": "split along the face boundaries into 209754 piece(s)"
+        },
+        {
+          "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1218/icd099/retrogl_doom3_099.log",
+          "line": 121,
+          "quote": "282 face level(s) stored as hidden 2D textures"
         }
       ]
     },
@@ -236,67 +256,87 @@
     },
     {
       "id": "count_dot3",
-      "value": 903336,
-      "claim": "DOT3 draws in one demo1 run on r10 (bump mapping ON, 640x480), from the ICD's own totals line.",
-      "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/shots/r10_bump_retrogl.log",
-      "line": 217,
-      "quote": "doom3 totals: DOT3 draws 903336 with 791959 palette download(s)",
+      "value": 902292,
+      "claim": "DOT3 draws in one demo1 run on 0.1.99 (bump mapping ON, 640x480), from the ICD's own totals line.",
+      "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1218/icd099/retrogl_doom3_099.log",
+      "line": 119,
+      "quote": "doom3 totals: DOT3 draws 902292 with 746397 palette download(s)"
+    },
+    {
+      "id": "count_palette",
+      "value": 746397,
+      "claim": "Palette downloads in the same run.",
+      "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1218/icd099/retrogl_doom3_099.log",
+      "line": 119,
+      "quote": "with 746397 palette download(s)"
+    },
+    {
+      "id": "count_cube_face",
+      "value": 4510,
+      "claim": "Cube-sampling draws (skies, reflections) drawn on the card face by face in the same run.",
+      "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1218/icd099/retrogl_doom3_099.log",
+      "line": 121,
+      "quote": "4510 cube draw(s) drawn on the card face by face",
       "also": [
         {
-          "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/README.md",
-          "line": 105,
-          "quote": "per demo1 run 903,336 DOT3"
+          "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1218/icd099/README.md",
+          "line": 19,
+          "quote": "4510 cube draw(s) drawn on the card face by face"
         }
       ]
     },
     {
-      "id": "count_palette",
-      "value": 791959,
-      "claim": "Palette downloads in the same run.",
-      "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/shots/r10_bump_retrogl.log",
-      "line": 217,
-      "quote": "with 791959 palette download(s)"
-    },
-    {
-      "id": "count_cube_drop",
-      "value": 4752,
-      "claim": "Cube-sampling draws (skies, reflections) dropped in the same run.",
-      "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/shots/r10_bump_retrogl.log",
-      "line": 217,
-      "quote": "4752 cube draw(s) dropped"
-    },
-    {
       "id": "count_stencil",
-      "value": 253835,
+      "value": 253594,
       "claim": "Two-sided stencil draws walked twice over one transform in the same run.",
-      "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/shots/r10_bump_retrogl.log",
-      "line": 217,
-      "quote": "two-sided stencil draws 253835 walked twice over one transform"
+      "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1218/icd099/retrogl_doom3_099.log",
+      "line": 119,
+      "quote": "two-sided stencil draws 253594 walked twice over one transform"
     },
     {
       "id": "count_zbias",
-      "value": 339519,
+      "value": 339231,
       "claim": "Constant polygon offsets sent as the chip's depth bias in the same run.",
-      "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/shots/r10_bump_retrogl.log",
-      "line": 217,
-      "quote": "constant polygon offsets in hardware: 339519 state(s)"
+      "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1218/icd099/retrogl_doom3_099.log",
+      "line": 119,
+      "quote": "constant polygon offsets in hardware: 339231 state(s)"
     },
     {
       "id": "count_run",
-      "claim": "That run is the r10 capture run with bump mapping ON (image_useNormalCompression 1), 640x480.",
-      "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/run_r10.sh",
+      "claim": "That run is ICD 0.1.99's log run on .124: DOOM 3's warm-up cell of its own round, bump mapping ON (image_useNormalCompression 1), 640x480x32; it read 12.1 fps. Same stack as the 0.1.100 round: our h5 Glide 094 C d2c099dc, vcr-kmd.",
+      "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1218/icd099/README.md",
       "line": 17,
-      "quote": "python3 $D/d3shots_093.py --tag r10_bump --icd opengl32_retail_v0.1.93_r10.dll",
+      "quote": "`retrogl_doom3_099.log` is the ICD log from the DOOM 3 process",
       "also": [
         {
-          "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/run_r10.sh",
+          "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1218/icd099/README.md",
           "line": 18,
-          "quote": "--cvar image_useNormalCompression=1"
+          "quote": "(`round_099_log/`, which also read 12.1 fps)"
         },
         {
-          "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/shots_r10.log",
-          "line": 1,
-          "quote": "r10_bump_640x480_0.png (640, 480)"
+          "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1218/icd099/cells_099_log.json",
+          "line": 3,
+          "quote": "\"d3_099log_warm\","
+        },
+        {
+          "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1218/icd099/cells_099_log.json",
+          "line": 11,
+          "quote": "\"image_useNormalCompression=1\","
+        },
+        {
+          "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1218/icd099/round_099_log/d3_099log_warm/doom3-retrogl_640x480_32_cfg5.log",
+          "line": 159,
+          "quote": "GL_VERSION: 1.2 Mesa 6.2.2 [voodoo-cleanroom 0.1.99]"
+        },
+        {
+          "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1218/icd099/round_099_log/d3_099log_warm/doom3-retrogl_640x480_32_cfg5.log",
+          "line": 195,
+          "quote": "2148 frames rendered in 178.0 seconds = 12.1 fps"
+        },
+        {
+          "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1218/icd099/round_099_log/d3_099log_warm/versions.json",
+          "line": 7,
+          "quote": "\"md5\": \"d2c099dcec69fad30b6aace6d3eecf5f\""
         }
       ]
     },
@@ -445,6 +485,124 @@
           "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1215/doom3_093/README.md",
           "line": 102,
           "quote": "| bump mapping ON, vertex mode, 1024x768 | 9.4 |"
+        }
+      ]
+    },
+    {
+      "id": "cube_face_picture",
+      "claim": "Face mode costs nothing measurable at 640x480 (12.1 fps with it and without it), and its glass matches the full-OpenGL reference since 0.1.97 and 0.1.98.",
+      "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1218/icd099/README.md",
+      "line": 25,
+      "quote": "face mode costs nothing measurable at 640x480",
+      "also": [
+        {
+          "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1218/icd099/README.md",
+          "line": 26,
+          "quote": "glass matches the full-OpenGL reference since 0.1.97 and 0.1.98"
+        },
+        {
+          "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1218/icd099/README.md",
+          "line": 15,
+          "quote": "| DOOM 3 640x480x32, bump mapping | 12.1 / 12.1 | 12.1 / 12.1 |"
+        }
+      ]
+    },
+    {
+      "id": "count_same",
+      "claim": "0.1.100 with RETROGL_LIGHTSPLIT unset (its default) draws what 0.1.99 draws.",
+      "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1219/icd0100/README.md",
+      "line": 6,
+      "quote": "`RETROGL_LIGHTSPLIT=1` is opt-in. Unset, it draws what 0.1.99 draws"
+    },
+    {
+      "kind": "fps",
+      "round": "release round",
+      "stack": "all-ours",
+      "box": ".124",
+      "build": "0.1.100",
+      "arm": "bump",
+      "id": "fps_bump_640_0100",
+      "value": 12.1,
+      "resolution": "640x480",
+      "claim": "Bump mapping ON (image_useNormalCompression 1), stock DOOM3.exe, 640x480x32: 12.1 fps on 0.1.100, with the skies and reflections drawn face by face (its release round; a second run in the same boot also read 12.1).",
+      "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1219/icd0100/round_0100/d3_0100_unset_a/doom3-retrogl_640x480_32_cfg5.log",
+      "line": 197,
+      "quote": "2148 frames rendered in 177.8 seconds = 12.1 fps",
+      "also": [
+        {
+          "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1219/icd0100/round_0100/d3_0100_unset_b/doom3-retrogl_640x480_32_cfg5.log",
+          "line": 197,
+          "quote": "2148 frames rendered in 178.0 seconds = 12.1 fps"
+        },
+        {
+          "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1219/icd0100/round_0100.log",
+          "line": 15,
+          "quote": "d3_0100_unset_a doom3:retrogl 640x480x32 12.1 fps"
+        },
+        {
+          "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1219/icd0100/README.md",
+          "line": 24,
+          "quote": "| `RETROGL_LIGHTSPLIT` unset | **12.1**, 12.1 | **9.5** |"
+        }
+      ]
+    },
+    {
+      "kind": "fps",
+      "round": "release round",
+      "stack": "all-ours",
+      "box": ".124",
+      "build": "0.1.100",
+      "arm": "bump",
+      "id": "fps_bump_1024_0100",
+      "value": 9.5,
+      "resolution": "1024x768",
+      "claim": "Bump mapping ON, stock DOOM3.exe, 1024x768x32: 9.5 fps on 0.1.100 (its release round).",
+      "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1219/icd0100/round_0100/d3_0100_unset_1024/doom3-retrogl_1024x768_32_cfg5.log",
+      "line": 197,
+      "quote": "2148 frames rendered in 225.4 seconds = 9.5 fps",
+      "also": [
+        {
+          "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1219/icd0100/round_0100.log",
+          "line": 18,
+          "quote": "d3_0100_unset_1024 doom3:retrogl 1024x768x32 9.5 fps"
+        }
+      ]
+    },
+    {
+      "id": "round_0100",
+      "claim": "The 0.1.100 frame rates are its release round on .124: one clean boot, cfg 5 (4 chips, no AA), 32-bit (2026-12-20).",
+      "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1219/icd0100/README.md",
+      "line": 8,
+      "quote": "- **Box:** cfg 5 (4 chips, no AA), 32-bit.",
+      "also": [
+        {
+          "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1219/icd0100/README.md",
+          "line": 9,
+          "quote": "- **Boot:** one clean boot, `safe-reboot.py`, with the activation check passed."
+        },
+        {
+          "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1219/icd0100/README.md",
+          "line": 1,
+          "quote": "the release round, and the deploy (2026-12-20, clean-room lane)"
+        }
+      ]
+    },
+    {
+      "id": "stack_0100",
+      "claim": "The 0.1.100 round ran the same all-ours stack with the Glide of its day: our h5 Glide 094 C d2c099dc as system32's glide3x.dll, vcr-kmd, our ICD as the system ICD.",
+      "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1219/icd0100/round_0100/d3_0100_unset_a/versions.json",
+      "line": 7,
+      "quote": "\"md5\": \"d2c099dcec69fad30b6aace6d3eecf5f\"",
+      "also": [
+        {
+          "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1219/icd0100/round_0100/d3_0100_unset_a/versions.json",
+          "line": 53,
+          "quote": "\"name\": \"vcr-kmd Voodoo 5 6000 (open driver)\","
+        },
+        {
+          "file": "voodoo-cleanroom/vcr-kmd/evidence/perf_1216/glide094/README.md",
+          "line": 36,
+          "quote": "| `glide3x_h5_094g_c_d2c099dc.dll` | `d2c099dcec69fad30b6aace6d3eecf5f` | C triangle setup"
         }
       ]
     }
