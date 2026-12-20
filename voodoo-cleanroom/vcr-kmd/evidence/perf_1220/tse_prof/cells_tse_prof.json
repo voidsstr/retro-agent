@@ -1,0 +1,35 @@
+[
+ [
+  "tse_warm",
+  "serioussam2:opengl-speed",
+  "1024x768",
+  32,
+  []
+ ],
+ [
+  "tse_t",
+  "serioussam2:opengl-speed",
+  "1024x768",
+  32,
+  []
+ ],
+ [
+  "tse_prof",
+  "serioussam2:opengl-speed",
+  "1024x768",
+  32,
+  [
+   "--env",
+   "RETROGL_PROF=C:\\RETRO_AGENT\\cr\\prof_tse.txt",
+   "--env",
+   "RETROGL_PROF_FRAME=30"
+  ]
+ ],
+ [
+  "tse_t_b",
+  "serioussam2:opengl-speed",
+  "1024x768",
+  32,
+  []
+ ]
+]

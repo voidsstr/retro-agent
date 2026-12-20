@@ -1,0 +1,160 @@
+{
+ "host": "192.168.1.124",
+ "cfg": 5,
+ "label": "4chip-noaa",
+ "started": "2026-12-20T11:02:26",
+ "cells": [
+  {
+   "name": "d3_warm",
+   "title": "doom3:retrogl",
+   "res": "640x480",
+   "depth": 32,
+   "extra": [
+    "--max-run",
+    "1800",
+    "--cvar",
+    "image_useNormalCompression=1",
+    "--env",
+    "RETROGL_DOT3PAL=fast",
+    "--env",
+    "RETROGL_TNL_REUSE=0",
+    "--env",
+    "RETROGL_TEXREVAL=1"
+   ],
+   "fps": 11.8,
+   "seconds": 284.7,
+   "bench_rc": 0
+  },
+  {
+   "name": "d3_off",
+   "title": "doom3:retrogl",
+   "res": "640x480",
+   "depth": 32,
+   "extra": [
+    "--max-run",
+    "1800",
+    "--cvar",
+    "image_useNormalCompression=1",
+    "--env",
+    "RETROGL_DOT3PAL=fast",
+    "--env",
+    "RETROGL_TNL_REUSE=0",
+    "--env",
+    "RETROGL_TEXREVAL=1"
+   ],
+   "fps": 11.9,
+   "seconds": 292.4,
+   "bench_rc": 0
+  },
+  {
+   "name": "d3_s2ub",
+   "title": "doom3:retrogl",
+   "res": "640x480",
+   "depth": 32,
+   "extra": [
+    "--max-run",
+    "1800",
+    "--cvar",
+    "image_useNormalCompression=1",
+    "--env",
+    "RETROGL_DOT3PAL=fast",
+    "--env",
+    "RETROGL_TNL_REUSE=0",
+    "--env",
+    "RETROGL_TEXREVAL=1",
+    "--env",
+    "RETROGL_STRIPS=2",
+    "--env",
+    "RETROGL_UBCOLOR=1"
+   ],
+   "fps": 11.5,
+   "seconds": 299.1,
+   "bench_rc": 0
+  },
+  {
+   "name": "d3_off_b",
+   "title": "doom3:retrogl",
+   "res": "640x480",
+   "depth": 32,
+   "extra": [
+    "--max-run",
+    "1800",
+    "--cvar",
+    "image_useNormalCompression=1",
+    "--env",
+    "RETROGL_DOT3PAL=fast",
+    "--env",
+    "RETROGL_TNL_REUSE=0",
+    "--env",
+    "RETROGL_TEXREVAL=1"
+   ],
+   "fps": 11.9,
+   "seconds": 291.4,
+   "bench_rc": 0
+  },
+  {
+   "name": "d3_s2ub_b",
+   "title": "doom3:retrogl",
+   "res": "640x480",
+   "depth": 32,
+   "extra": [
+    "--max-run",
+    "1800",
+    "--cvar",
+    "image_useNormalCompression=1",
+    "--env",
+    "RETROGL_DOT3PAL=fast",
+    "--env",
+    "RETROGL_TNL_REUSE=0",
+    "--env",
+    "RETROGL_TEXREVAL=1",
+    "--env",
+    "RETROGL_STRIPS=2",
+    "--env",
+    "RETROGL_UBCOLOR=1"
+   ],
+   "fps": 11.5,
+   "seconds": 293.6,
+   "bench_rc": 0
+  }
+ ],
+ "shots": null,
+ "stopped": null,
+ "aaf": {},
+ "aaf_env": [],
+ "attended": false,
+ "filter_proven": false,
+ "shots_env": {},
+ "autodeploy_hold": "held by deployhold.py (voidsstr) until 2026-12-20 15:52:47 (not this round's hold)",
+ "gamesync_before": {
+  "state": "idle",
+  "current_title": "",
+  "elapsed_s": 0,
+  "files_written": 0,
+  "titles_done": 0,
+  "titles_total": 0
+ },
+ "diag_before": {
+  "SliAA": 0,
+  "SliAALive": 0,
+  "SliAAAutoOff": 55,
+  "SliPersistAll": 0,
+  "SliAAVendorRecipe": 1,
+  "PalGuard": 1,
+  "ClutRead": 1,
+  "D3DSafe": 19,
+  "D3DFeat": 3,
+  "AaFilter": null
+ },
+ "aaf_leftovers_before": [],
+ "aaf_unreadable_before": [],
+ "glide_switches_stored_before": [],
+ "updated": "2026-12-20T11:26:51",
+ "diag_after": {
+  "SliAALive": 0,
+  "SliAA": 0,
+  "SliAAAutoOff": 55,
+  "SliPersistAll": 0
+ },
+ "finished": "2026-12-20T11:26:51"
+}

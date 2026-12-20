@@ -1,0 +1,126 @@
+{
+ "host": "192.168.1.124",
+ "cfg": 5,
+ "label": "4chip-noaa",
+ "started": "2026-12-20T12:00:20",
+ "cells": [
+  {
+   "name": "cstl_warm",
+   "title": "cs16",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [],
+   "fps": 47.608,
+   "seconds": 59.9,
+   "bench_rc": 0
+  },
+  {
+   "name": "cstl_off",
+   "title": "cs16",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--env",
+    "FX_GLIDE_TRILIST=0"
+   ],
+   "fps": 76.485,
+   "seconds": 47.2,
+   "bench_rc": 0
+  },
+  {
+   "name": "cstl_on",
+   "title": "cs16",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [],
+   "fps": 81.165,
+   "seconds": 47.4,
+   "bench_rc": 0
+  },
+  {
+   "name": "cstl_off_b",
+   "title": "cs16",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--env",
+    "FX_GLIDE_TRILIST=0"
+   ],
+   "fps": 80.297,
+   "seconds": 47.2,
+   "bench_rc": 0
+  },
+  {
+   "name": "cstl_on_b",
+   "title": "cs16",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [],
+   "fps": 81.804,
+   "seconds": 47.0,
+   "bench_rc": 0
+  },
+  {
+   "name": "cstl_off_c",
+   "title": "cs16",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [
+    "--env",
+    "FX_GLIDE_TRILIST=0"
+   ],
+   "fps": 77.659,
+   "seconds": 47.0,
+   "bench_rc": 0
+  },
+  {
+   "name": "cstl_on_c",
+   "title": "cs16",
+   "res": "1024x768",
+   "depth": 32,
+   "extra": [],
+   "fps": 82.129,
+   "seconds": 47.9,
+   "bench_rc": 0
+  }
+ ],
+ "shots": null,
+ "stopped": null,
+ "aaf": {},
+ "aaf_env": [],
+ "attended": false,
+ "filter_proven": false,
+ "shots_env": {},
+ "autodeploy_hold": "held by deployhold.py (voidsstr) until 2026-12-20 15:52:47 (not this round's hold)",
+ "gamesync_before": {
+  "state": "idle",
+  "current_title": "",
+  "elapsed_s": 0,
+  "files_written": 0,
+  "titles_done": 0,
+  "titles_total": 0
+ },
+ "diag_before": {
+  "SliAA": 0,
+  "SliAALive": 0,
+  "SliAAAutoOff": 55,
+  "SliPersistAll": 0,
+  "SliAAVendorRecipe": 1,
+  "PalGuard": 1,
+  "ClutRead": 1,
+  "D3DSafe": 19,
+  "D3DFeat": 3,
+  "AaFilter": null
+ },
+ "aaf_leftovers_before": [],
+ "aaf_unreadable_before": [],
+ "glide_switches_stored_before": [],
+ "updated": "2026-12-20T12:06:04",
+ "diag_after": {
+  "SliAALive": 0,
+  "SliAA": 0,
+  "SliAAAutoOff": 55,
+  "SliPersistAll": 0
+ },
+ "finished": "2026-12-20T12:06:04"
+}

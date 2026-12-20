@@ -1,0 +1,48 @@
+Winsock Initialized
+Console initialized.
+------- Loading ref_soft.dll -------
+setting mode 3: 640 480 FS
+Shutting down SW imp
+Initializing DirectDraw
+...loading DDRAW.DLL: ok
+...creating DirectDraw object: ok
+...setting exclusive mode: ok
+...finding display mode
+...setting linear mode: ok
+...creating front buffer: ok
+...creating back buffer: ok
+...creating offscreen buffer: ok
+...creating palette: ok
+...setting palette: ok
+...locking backbuffer: ok
+1488k surface cache
+ref_soft version: SOFT 0.01
+------------------------------------
+
+------- sound initialization -------
+Initializing DirectSound
+Creating DS buffers
+...using secondary sound buffer
+   2 channel(s)
+   16 bits/sample
+   11025 bytes/sec
+dsound init succeeded
+sound sampling rate: 11025
+------------------------------------
+CD Audio Initialized
+
+joystick not found -- no valid joysticks (a5)
+
+execing autoexec.cfg
+execing fleetkey.cfg
+execing fleetres.cfg
+Shutting down SW imp
+...releasing offscreen buffer
+...releasing back buffer
+...releasing front buffer
+...releasing palette
+...restoring display mode
+...restoring normal coop mode
+...releasing lpDirectDraw
+...freeing library
+...destroying window

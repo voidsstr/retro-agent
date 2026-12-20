@@ -1,0 +1,48 @@
+{
+ "label": "new_frames_after_vgl",
+ "shortcut": "Quake II - 3dfx Voodoo.pif",
+ "tree": "C:\\Games\\Quake2Win9x",
+ "saved": "3dfxvgl",
+ "frames": [
+  30,
+  50
+ ],
+ "launched": "12:01:50",
+ "shots": [
+  {
+   "s": 30,
+   "png": "new_frames_after_vgl_30s.png",
+   "judge": "renders",
+   "size": [
+    667,
+    497
+   ]
+  },
+  {
+   "s": 50,
+   "png": "new_frames_after_vgl_50s.png",
+   "judge": "renders",
+   "size": [
+    667,
+    497
+   ]
+  }
+ ],
+ "appeared_s": null,
+ "gone_s": null,
+ "renderers": [
+  "3Dfx Interactive Voodoo(tm)",
+  "3Dfx Interactive Voodoo(tm)"
+ ],
+ "refs": [
+  "ref_gl.dll"
+ ],
+ "load_failures": [
+  "...calling CDS: failed",
+  "...calling CDS assuming dual monitors: failed"
+ ],
+ "saved_after": "3dfxgl",
+ "first_renderer": "3Dfx Interactive Voodoo(tm)",
+ "expect": "3Dfx Interactive Voodoo(tm)",
+ "ok": true
+}

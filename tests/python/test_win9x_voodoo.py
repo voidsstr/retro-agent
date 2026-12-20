@@ -447,8 +447,11 @@ Q2_LAUNCHERS = [("Quake2Win9x", "Play Quake II - Voodoo.bat", "baseq2", ("gl", "
 def test_every_win9x_quake2_launcher_loads_its_own_renderer_first(title, name, cfg_dir, want,
                                                                    saved):
     """Whatever the last run saved in config.cfg, the FIRST renderer is the one the
-    launcher asks for, and nothing restarts it: the start line carries the renderer
-    (early +sets beat config.cfg) and fleetres.cfg agrees with it."""
+    launcher asks for, and the launcher's own settings restart nothing: the start
+    line carries the renderer (early +sets beat config.cfg) and fleetres.cfg agrees
+    with it. (The engine can still restart it: in the VM the first mode set fails,
+    vid_fullscreen is cleared and the cfg sets it back - the same driver loads
+    again, results/20261220-113925_vm-q2launcher-latedriver new_frames_after_vgl.)"""
     line, cfg = _launcher(sw9.crlf(sw9.TITLES[title]["bats"][name]), cfg_dir)
     assert _loads(line, SAVED_CFGS[saved], cfg) == [want]
     if want[0] == "gl":

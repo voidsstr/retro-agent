@@ -1,0 +1,19 @@
+[12:00:20] AA round cfg 5 (4chip-noaa) on 192.168.1.124: 7 timed cell(s), shots none
+[12:00:20]   the box is already held by deployhold.py (voidsstr) until 2026-12-20 15:52:47 (not this round's hold)
+[12:00:20]   preflight ok: {'SliAA': 0, 'SliAALive': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0, 'SliAAVendorRecipe': 1, 'PalGuard': 1, 'ClutRead': 1, 'D3DSafe': 19, 'D3DFeat': 3, 'AaFilter': None}
+[12:01:19]   [1/7] cstl_warm      cs16            1024x768x32  47.6 fps
+[12:02:07]   [2/7] cstl_off       cs16            1024x768x32  76.5 fps
+[12:02:54]   [3/7] cstl_on        cs16            1024x768x32  81.2 fps
+[12:03:41]   [4/7] cstl_off_b     cs16            1024x768x32  80.3 fps
+[12:04:28]   [5/7] cstl_on_b      cs16            1024x768x32  81.8 fps
+[12:05:15]   [6/7] cstl_off_c     cs16            1024x768x32  77.7 fps
+[12:06:03]   [7/7] cstl_on_c      cs16            1024x768x32  82.1 fps
+[12:06:04]   diag after: {'SliAALive': 0, 'SliAA': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0}; ring 1135032 bytes
+[12:06:04] round done -> voodoo-cleanroom/vcr-kmd/evidence/perf_1220/ubcolor/gate/round_cs_trilist/round.json
+[12:06:04]   cstl_warm      1024x768x32  47.608
+[12:06:04]   cstl_off       1024x768x32  76.485
+[12:06:04]   cstl_on        1024x768x32  81.165
+[12:06:04]   cstl_off_b     1024x768x32  80.297
+[12:06:04]   cstl_on_b      1024x768x32  81.804
+[12:06:04]   cstl_off_c     1024x768x32  77.659
+[12:06:04]   cstl_on_c      1024x768x32  82.129

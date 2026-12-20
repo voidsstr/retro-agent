@@ -1,0 +1,27 @@
+[10:52:47] AA round cfg 5 (4chip-noaa) on 192.168.1.124: 10 timed cell(s), shots none
+[10:52:47]   the box is already held by deployhold.py (voidsstr) until 2026-12-20 15:52:47 (not this round's hold)
+[10:52:47] safe-reboot ...
+[10:55:08]   agent back; settling 150 s
+[10:57:38]   preflight ok: {'SliAA': 0, 'SliAALive': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0, 'SliAAVendorRecipe': 1, 'PalGuard': 1, 'ClutRead': 1, 'D3DSafe': 19, 'D3DFeat': 3, 'AaFilter': None}
+[10:58:10]   [1/10] q2_warm        quake2:retrogl  1024x768x16  170.6 fps
+[10:58:39]   [2/10] q2_off         quake2:retrogl  1024x768x16  172.9 fps
+[10:59:07]   [3/10] q2_ub          quake2:retrogl  1024x768x16  173.0 fps
+[10:59:35]   [4/10] q2_s2ub        quake2:retrogl  1024x768x16  173.0 fps
+[11:00:04]   [5/10] q2_off_b       quake2:retrogl  1024x768x16  173.1 fps
+[11:00:32]   [6/10] q2_ub_b        quake2:retrogl  1024x768x16  173.1 fps
+[11:01:01]   [7/10] q2_s2ub_b      quake2:retrogl  1024x768x16  172.6 fps
+[11:01:29]   [8/10] q2_off_c       quake2:retrogl  1024x768x16  173.0 fps
+[11:01:57]   [9/10] q2_ub_c        quake2:retrogl  1024x768x16  173.1 fps
+[11:02:26]   [10/10] q2_s2ub_c      quake2:retrogl  1024x768x16  173.0 fps
+[11:02:26]   diag after: {'SliAALive': 0, 'SliAA': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0}; ring 199979 bytes
+[11:02:26] round done -> voodoo-cleanroom/vcr-kmd/evidence/perf_1220/ubcolor/gate/round_q2/round.json
+[11:02:26]   q2_warm        1024x768x16  170.6
+[11:02:26]   q2_off         1024x768x16  172.9
+[11:02:26]   q2_ub          1024x768x16  173.0
+[11:02:26]   q2_s2ub        1024x768x16  173.0
+[11:02:26]   q2_off_b       1024x768x16  173.1
+[11:02:26]   q2_ub_b        1024x768x16  173.1
+[11:02:26]   q2_s2ub_b      1024x768x16  172.6
+[11:02:26]   q2_off_c       1024x768x16  173.0
+[11:02:26]   q2_ub_c        1024x768x16  173.1
+[11:02:26]   q2_s2ub_c      1024x768x16  173.0

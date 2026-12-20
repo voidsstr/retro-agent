@@ -802,7 +802,9 @@ Q2_EARLY_REASON = [
     "restarts it. So after another run saved its own driver in config.cfg, a",
     "renderer named only in fleetres.cfg came too late: after a run of 3dfx's ICD",
     "3dfxvgl this shortcut drew with 3dfxvgl - measured in the Win98 build VM,",
-    "2026-12-20. fleetres.cfg carries the same values, so nothing restarts it."]
+    "2026-12-20. fleetres.cfg carries the same values, so a restart - the VM makes",
+    "one when its first mode set fails and the engine clears vid_fullscreen -",
+    "loads the same driver again."]
 
 
 def q2pack_bat(pack, moddir):

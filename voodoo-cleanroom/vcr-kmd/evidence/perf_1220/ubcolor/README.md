@@ -2,8 +2,11 @@
 
 **Status: measured on `.124` 2026-12-20 08:44-09:10 (cfg 5, the boot the TRILIST gate left).
 `RETROGL_UBCOLOR` is +2.8 % in Quake III and +2.9 % in RtCW at 1024x768x16, +4.7 % in RtCW at
-640x480, with the same pixels. With `RETROGL_STRIPS=2` added it is +4.0 % and +6.9 %. Both stay
-switches until a gate across the ICD's other titles has run (see Results).**
+640x480, with the same pixels. With `RETROGL_STRIPS=2` added it is +4.0 % and +6.9 %.
+The gate across the other titles ran 10:52-12:06 ("The gate", below): Quake II and CS 1.6 never
+reach either path, Serious Sam TSE gains about 1.5 % from UBCOLOR and nothing from the strips, and
+DOOM 3 is 3.4 % SLOWER with both on. Both stay switches until a DOOM 3 round with each one alone
+says which costs it (`../after_chain6.sh`, `../d3split/`).**
 
 ## What it changes
 
@@ -163,14 +166,65 @@ out as flip races, `../trilist/framecmp.py`):
 **Restore:** the script put 0.1.100 (`aa5b20e2`) back as the system ICD and as Quake III's
 `retrogl.dll`, and read both back.
 
+## The gate (`gate/run_ubgate.sh`, 2026-12-20 10:52-12:06)
+
+Candidate `b8beea1c` against itself with the switches unset, cfg 5, one clean boot (the Quake II
+round's) for the whole gate. Every cell is in `gate/round_<title>/round.json`; each title's
+`C:\retrogl.log` is in `gate/icdlog_<title>.log`, fetched before the next round cleared it.
+
+| title, mode | off (fps) | `RETROGL_UBCOLOR=1` | both on | what the ICD log says |
+|---|---|---|---|---|
+| Quake II 1024x768x16 | 172.9, 173.1, 173.0 | 173.0, 173.1, 173.1 | 173.0, 172.6, 173.0 | 0 draws deferred, `strip totals: 0 of 0` |
+| DOOM 3 640x480x32 | 11.9, 11.9 | | 11.5, 11.5 | 25,224 draws deferred, 1,912 floats made, 23,312 as bytes (last run only) |
+| CS 1.6 1024x768x32 | 76.9, 91.2, 100.3 | | 88.2, 96.0, 105.0 | 0 draws deferred, `strip totals: 0 of 0` in every run |
+| Serious Sam TSE 1024x768x32, Speed preset | 48.3, 49.2 | 49.2, 50.3 | 49.3, 49.6 | 2.34 M draws, all as bytes; 52.8 M of 62.0 M triangles (85 %) in 19.4 M strips |
+
+Warm-ups (not counted): Quake II 170.6, DOOM 3 11.8, CS 1.6 47.6, TSE 48.3.
+
+- **Quake II: equal, as it must be.** ref_gl draws in immediate mode, so neither path fires.
+  Pictures (`gate/cmp_q2_ub.txt`, `gate/cmp_q2_s2ub.txt`, two engine screenshots an arm):
+  **no frame changes** beyond the runs' own spread.
+- **CS 1.6: no effect is possible, and the numbers look like one.** The log shows both arms ran
+  identical code (no draw deferred, no triangle listed). The fps climbed 37 % from the first run
+  to the last (the 256 MB box pages less as the run goes on), and "both on" always ran after
+  "off", so every pair favours it. The gate's own rule, the best run of each arm, would read
+  +4.7 %; that is the drift. Judge this title only by interleaved arms.
+- **Serious Sam TSE: UBCOLOR about +1.5 %, the strips nothing.** In each triad (off, UBCOLOR, both,
+  in that order) UBCOLOR read +1.9 % and +2.2 %, and the off runs rose 0.9 fps between the
+  triads, about 0.3 fps a cell, so about half a point of that is order. Both on read +2.1 % and
+  +0.8 %, which after the same correction is the strips at 0 to -1 %. TSE hands the strip finder
+  most of its triangles, which then go to Glide 2.7 to a strip, for no gain.
+- **DOOM 3: 3.4 % slower with both on, in both pairs.** This is the one regression.
+  - The UBCOLOR check refuses only a draw in one of DOOM 3's own render states (`d3state` other
+    than `FXD3S_NONE`, `fxubcol.h`). DOOM 3's other draws take the byte path: the last run
+    deferred 25,224 of them and 23,312 reached the emit as bytes. The gate script said none
+    would, which was wrong.
+  - That is about seven draws a frame, too few to cost 3.4 %. So the likely cost is
+    `RETROGL_STRIPS=2` on DOOM 3's indexed triangle lists. DOOM 3's log has no `strip totals:`
+    line: it is printed at process exit (`cleangraphics`), and DOOM 3 does not leave through it.
+  - Not yet proven. `../d3split/` runs each switch alone.
+
+**TRILIST arm** (the same chain, `gate/round_cs_trilist`, ICD 0.1.100, the candidate h5 Glide
+`63ef9874` beside `hl.exe`, interleaved; `icdlog_cs_trilist.log`: all 7 runs loaded that
+`glide3x.dll`):
+
+| `FX_GLIDE_TRILIST` | runs (fps) | median |
+|---|---|---|
+| `0` (the deployed path) | 76.5, 80.3, 77.7 | 77.7 |
+| unset (the list) | 81.2, 81.8, 82.1 | 81.8, **+5.3 %** |
+
+Each list run is faster than the deployed run before it and the one after it. The best-run
+reading is +2.2 %. Part 2 of `../trilist` (SS2 through ddglide) has not run.
+
+**Afterwards** (`gate/run_ubgate.log`): 0.1.100 (`aa5b20e2`) is the system ICD and both games'
+`retrogl.dll` again, the game-local Glide is gone, and `box_state.py` reads `BOX STATE: as found`.
+
 ## What next
 
 - **UBCOLOR is a keep.** It is the same picture for 3-5 % of a CPU-bound frame.
 - **Strips of 2 is a smaller keep** (+1-2 % alone at 1024x768). Its seven pixels a frame are setup
   rounding and are not visible.
-- **Neither is on by default yet.** Making either the ICD's default needs a gate over the titles
-  that reach this ICD but were not in this round:
-  - Quake II, which draws in immediate mode, so the deferral should never fire;
-  - DOOM 3, which the accept check refuses;
-  - CS 1.6, Jedi Knight II and Academy, SoF2 and Serious Sam TSE.
-  The gate reads each title's `ubcolor totals:` line, its speed and its picture, off against on.
+- **Neither is on by default yet.** The gate (above) found DOOM 3 3.4 % slower with both on.
+  `../after_chain6.sh` runs DOOM 3 with each switch alone. If the strips are the cost, UBCOLOR
+  can become the default and the strips stay a Quake III-engine switch. Jedi Knight II and
+  Academy and SoF2 have still not run with either.

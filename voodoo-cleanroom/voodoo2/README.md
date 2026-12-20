@@ -554,6 +554,17 @@ the same variable works with the stock 3.02.02 Glide.
     (`test_every_win9x_quake2_launcher_loads_its_own_renderer_first`, which
     runs each launcher through the measured start-up order for five saved
     configs).
+  - Proved after the fix in the same VM, with the launchers GAMESYNC brought
+    back from the library (both byte-identical to it). After a `3dfxvgl` run
+    the Voodoo shortcut loads only the MiniGL (`new_after_vgl`). After a
+    Voodoo run the software shortcut goes straight to `ref_soft` at 640x480
+    (`new_soft_after_minigl`). The Voodoo shortcut, photographed fullscreen at
+    30 and 50 s, draws `base2`'s attract demo through the Voodoo 2
+    (`new_frames_after_vgl_50s.png`).
+  - That run shows a restart the launcher does not cause. The VM's first
+    `ChangeDisplaySettings` fails, the engine clears `vid_fullscreen`, and
+    `autoexec.cfg` sets it back. The renderer reloads once ("CDS: ok"), with
+    the same MiniGL. The old launchers did the same.
 - Quake II reads `s_khz`/`s_initsound` when DirectSound opens, **before** any
   cfg: they must be early `+set`s on the command line
   (`glquake_win9x_bench.py --cvar` does that).

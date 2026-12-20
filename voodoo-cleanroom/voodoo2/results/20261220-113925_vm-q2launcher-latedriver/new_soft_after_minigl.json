@@ -1,0 +1,19 @@
+{
+ "label": "new_soft_after_minigl",
+ "shortcut": "Quake II.pif",
+ "tree": "C:\\Games\\Quake2Win9x",
+ "saved": "3dfxgl",
+ "frames": [],
+ "launched": "11:59:52",
+ "appeared_s": null,
+ "gone_s": null,
+ "renderers": [],
+ "refs": [
+  "ref_soft.dll"
+ ],
+ "load_failures": [],
+ "saved_after": "",
+ "first_renderer": "ref_soft",
+ "expect": "ref_soft",
+ "ok": true
+}

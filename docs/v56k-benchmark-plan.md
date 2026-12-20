@@ -218,6 +218,30 @@ The durable host-2 set is `v56k_sweep_192.168.1.124/`.
 | 128 MB vs 256 MB VBIOS switch | untouched under AmigaMerlin | — | physical switch; user action |
 | Other drivers: official 3dfx 1.04.00 (Win2K), SFFT, in-house stacks | not run | — | each is a full re-run of the matrix |
 
+### Resume point (2026-12-20 12:15) - the UBCOLOR gate is done: DOOM 3 is 3.4 % slower with both switches; chain 6 splits them; TRILIST +5 % in CS 1.6; `.243` still dark
+
+- **`.124` now:** ICD 0.1.100 `aa5b20e2`, Glide 094 C `d2c099dc`, g2on3 `2902ff25`, vcr-kmd -
+  `box_state.py` read "as found" at 12:06. Chain 6 (`perf_1220/after_chain6.sh`) holds it until
+  14:36: DOOM 3 640x480x32 with `RETROGL_UBCOLOR` and `RETROGL_STRIPS=2` each alone (one clean
+  boot, off / ub / s2 twice, `perf_1220/d3split/`), then a TSE frame profile on the deployed stack
+  (`perf_1220/tse_prof/`), then the box check.
+- **UBCOLOR gate (`perf_1220/ubcolor/README.md`, "The gate"):**
+  - Quake II and CS 1.6 never reach either path (the ICD log: 0 draws deferred, 0 triangles
+    listed). Quake II reads equal and so do its pictures. CS 1.6's numbers climb 37 % with run
+    order, so they show an effect that cannot be there: judge it only by interleaved arms.
+  - Serious Sam TSE: UBCOLOR about +1.5 % after correcting for run order. The strips add nothing,
+    though 85 % of its triangles go as strips.
+  - DOOM 3: 11.9 / 11.9 off, 11.5 / 11.5 with both on, -3.4 %. UBCOLOR touches only ~7 draws a
+    frame there, so the strips are the likely cost; chain 6 says.
+- **TRILIST in CS 1.6 (the same chain):** the candidate h5 Glide `63ef9874` beside `hl.exe`, list
+  path 81.2 / 81.8 / 82.1 against the deployed path 76.5 / 80.3 / 77.7, interleaved: +5.3 % on
+  medians, +2.2 % on best runs. SS2 through ddglide (part 2) has not run.
+- **Voodoo 2 / staged library:** the Win9x Quake II launchers named their renderer only in
+  `fleetres.cfg`, which runs after `VID_Init`: after a run of 3dfx's ICD, the Voodoo shortcut drew
+  with `3dfxvgl`. Fixed and on master (`437962d0`), proven in the Win98 VM through GAMESYNC
+  (`voodoo-cleanroom/voodoo2/README.md`). `.243` is still dark (no ARP reply at 12:00); it gets
+  the fix at its next sync.
+
 ### Resume point (2026-12-20 11:20) - chains 2-4 done (TSE preset, asm RtCW, TLSFAST); the UBCOLOR gate is running; `.243` still dark
 
 - **`.124` now:** ICD 0.1.100 `aa5b20e2`, Glide 094 C `d2c099dc`, g2on3 `2902ff25`, vcr-kmd, as

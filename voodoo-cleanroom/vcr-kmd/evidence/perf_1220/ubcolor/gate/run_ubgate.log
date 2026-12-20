@@ -1,0 +1,208 @@
+start 10:52:46
+held 192.168.1.124 until 2026-12-20 15:52:47
+[10:58:10]   [1/10] q2_warm        quake2:retrogl  1024x768x16  170.6 fps
+[10:58:39]   [2/10] q2_off         quake2:retrogl  1024x768x16  172.9 fps
+[10:59:07]   [3/10] q2_ub          quake2:retrogl  1024x768x16  173.0 fps
+[10:59:35]   [4/10] q2_s2ub        quake2:retrogl  1024x768x16  173.0 fps
+[11:00:04]   [5/10] q2_off_b       quake2:retrogl  1024x768x16  173.1 fps
+[11:00:32]   [6/10] q2_ub_b        quake2:retrogl  1024x768x16  173.1 fps
+[11:01:01]   [7/10] q2_s2ub_b      quake2:retrogl  1024x768x16  172.6 fps
+[11:01:29]   [8/10] q2_off_c       quake2:retrogl  1024x768x16  173.0 fps
+[11:01:57]   [9/10] q2_ub_c        quake2:retrogl  1024x768x16  173.1 fps
+[11:02:26]   [10/10] q2_s2ub_c      quake2:retrogl  1024x768x16  173.0 fps
+voodoo-cleanroom/vcr-kmd/evidence/perf_1220/ubcolor/gate/icdlog_q2.log: 7342 B, 1 block(s)
+block 1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Quake2Complete\quake2.exe' (pid=288) ###
+    host process : C:\Games\Quake2Complete\quake2.exe
+    glide3x.dll  : C:\WINDOWS\system32\glide3x.dll (module=6e440000)
+    strips: RETROGL_STRIPS=2 (fxstrip.h) - an indexed GL_TRIANGLES list goes to Glide as strips wherever this many triangles in a row chain, the rest as lists
+    ubcolor: RETROGL_UBCOLOR=1 (fxubcol.h) - a GL_UNSIGNED_BYTE colour array goes into the vertex as its own bytes when only the emit reads it (floats made otherwise)
+    ubcolor totals: 0 draw(s) left their GL_UNSIGNED_BYTE colours as bytes; 0 of them had the floats made (lighting, a vertex program, a fallback, feedback or a DOOM 3 state), 0 went to the emit as bytes
+    strip totals: 0 of 0 listed triangles sent in 0 strip(s), the rest in 0 list call(s)
+[11:07:11]   [1/5] d3_warm        doom3:retrogl   640x480x32  11.8 fps
+[11:12:03]   [2/5] d3_off         doom3:retrogl   640x480x32  11.9 fps
+[11:17:03]   [3/5] d3_s2ub        doom3:retrogl   640x480x32  11.5 fps
+[11:21:54]   [4/5] d3_off_b       doom3:retrogl   640x480x32  11.9 fps
+[11:26:47]   [5/5] d3_s2ub_b      doom3:retrogl   640x480x32  11.5 fps
+voodoo-cleanroom/vcr-kmd/evidence/perf_1220/ubcolor/gate/icdlog_d3.log: 26226 B, 1 block(s)
+block 1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\Doom3\DOOM3.exe' (pid=708) ###
+    host process : C:\Games\Doom3\DOOM3.exe
+    glide3x.dll  : C:\WINDOWS\system32\glide3x.dll (module=6e440000)
+    strips: RETROGL_STRIPS=2 (fxstrip.h) - an indexed GL_TRIANGLES list goes to Glide as strips wherever this many triangles in a row chain, the rest as lists
+    ubcolor: RETROGL_UBCOLOR=1 (fxubcol.h) - a GL_UNSIGNED_BYTE colour array goes into the vertex as its own bytes when only the emit reads it (floats made otherwise)
+    ubcolor totals: 0 draw(s) left their GL_UNSIGNED_BYTE colours as bytes; 0 of them had the floats made (lighting, a vertex program, a fallback, feedback or a DOOM 3 state), 0 went to the emit as bytes
+    strips: RETROGL_STRIPS=2 (fxstrip.h) - an indexed GL_TRIANGLES list goes to Glide as strips wherever this many triangles in a row chain, the rest as lists
+    ubcolor: RETROGL_UBCOLOR=1 (fxubcol.h) - a GL_UNSIGNED_BYTE colour array goes into the vertex as its own bytes when only the emit reads it (floats made otherwise)
+    ubcolor totals: 0 draw(s) left their GL_UNSIGNED_BYTE colours as bytes; 0 of them had the floats made (lighting, a vertex program, a fallback, feedback or a DOOM 3 state), 0 went to the emit as bytes
+    strips: RETROGL_STRIPS=2 (fxstrip.h) - an indexed GL_TRIANGLES list goes to Glide as strips wherever this many triangles in a row chain, the rest as lists
+    ubcolor: RETROGL_UBCOLOR=1 (fxubcol.h) - a GL_UNSIGNED_BYTE colour array goes into the vertex as its own bytes when only the emit reads it (floats made otherwise)
+    ubcolor totals: 25224 draw(s) left their GL_UNSIGNED_BYTE colours as bytes; 1912 of them had the floats made (lighting, a vertex program, a fallback, feedback or a DOOM 3 state), 23312 went to the emit as bytes
+system ICD before: b8beea1c75a76f3a6e977f5bb30449a5
+system ICD now:    b8beea1c75a76f3a6e977f5bb30449a5 - OK
+C:\Games\Quake3-TeamArena\retrogl.dll: aa5b20e20f4d8e4e973c2073b158aa31
+C:\Games\Quake2Complete\retrogl.dll: b8beea1c75a76f3a6e977f5bb30449a5
+C:\retrogl.log: cleared
+[11:28:25]   [1/7] cs_warm        cs16            1024x768x32  47.6 fps
+[11:29:13]   [2/7] cs_off         cs16            1024x768x32  76.9 fps
+[11:30:01]   [3/7] cs_s2ub        cs16            1024x768x32  88.2 fps
+[11:30:48]   [4/7] cs_off_b       cs16            1024x768x32  91.2 fps
+[11:31:28]   [5/7] cs_s2ub_b      cs16            1024x768x32  96.0 fps
+[11:32:09]   [6/7] cs_off_c       cs16            1024x768x32  100.3 fps
+[11:32:50]   [7/7] cs_s2ub_c      cs16            1024x768x32  105.0 fps
+voodoo-cleanroom/vcr-kmd/evidence/perf_1220/ubcolor/gate/icdlog_cs.log: 48609 B, 7 block(s)
+block 1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\CounterStrike16\hl.exe' (pid=1896) ###
+    host process : C:\Games\CounterStrike16\hl.exe
+    glide3x.dll  : C:\WINDOWS\system32\glide3x.dll (module=6e440000)
+    strips: RETROGL_STRIPS=0 (fxstrip.h) - an indexed GL_TRIANGLES list goes to Glide as a list
+    ubcolor: RETROGL_UBCOLOR=0 (fxubcol.h) - every colour array is converted to floats and packed back
+block 2: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\CounterStrike16\hl.exe' (pid=1064) ###
+    host process : C:\Games\CounterStrike16\hl.exe
+    glide3x.dll  : C:\WINDOWS\system32\glide3x.dll (module=6e440000)
+    strips: RETROGL_STRIPS=0 (fxstrip.h) - an indexed GL_TRIANGLES list goes to Glide as a list
+    ubcolor: RETROGL_UBCOLOR=0 (fxubcol.h) - every colour array is converted to floats and packed back
+block 3: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\CounterStrike16\hl.exe' (pid=1060) ###
+    host process : C:\Games\CounterStrike16\hl.exe
+    glide3x.dll  : C:\WINDOWS\system32\glide3x.dll (module=6e440000)
+    strips: RETROGL_STRIPS=2 (fxstrip.h) - an indexed GL_TRIANGLES list goes to Glide as strips wherever this many triangles in a row chain, the rest as lists
+    ubcolor: RETROGL_UBCOLOR=1 (fxubcol.h) - a GL_UNSIGNED_BYTE colour array goes into the vertex as its own bytes when only the emit reads it (floats made otherwise)
+    ubcolor totals: 0 draw(s) left their GL_UNSIGNED_BYTE colours as bytes; 0 of them had the floats made (lighting, a vertex program, a fallback, feedback or a DOOM 3 state), 0 went to the emit as bytes
+    strip totals: 0 of 0 listed triangles sent in 0 strip(s), the rest in 0 list call(s)
+block 4: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\CounterStrike16\hl.exe' (pid=1168) ###
+    host process : C:\Games\CounterStrike16\hl.exe
+    glide3x.dll  : C:\WINDOWS\system32\glide3x.dll (module=6e440000)
+    strips: RETROGL_STRIPS=0 (fxstrip.h) - an indexed GL_TRIANGLES list goes to Glide as a list
+    ubcolor: RETROGL_UBCOLOR=0 (fxubcol.h) - every colour array is converted to floats and packed back
+block 5: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\CounterStrike16\hl.exe' (pid=1896) ###
+    host process : C:\Games\CounterStrike16\hl.exe
+    glide3x.dll  : C:\WINDOWS\system32\glide3x.dll (module=6e440000)
+    strips: RETROGL_STRIPS=2 (fxstrip.h) - an indexed GL_TRIANGLES list goes to Glide as strips wherever this many triangles in a row chain, the rest as lists
+    ubcolor: RETROGL_UBCOLOR=1 (fxubcol.h) - a GL_UNSIGNED_BYTE colour array goes into the vertex as its own bytes when only the emit reads it (floats made otherwise)
+    ubcolor totals: 0 draw(s) left their GL_UNSIGNED_BYTE colours as bytes; 0 of them had the floats made (lighting, a vertex program, a fallback, feedback or a DOOM 3 state), 0 went to the emit as bytes
+    strip totals: 0 of 0 listed triangles sent in 0 strip(s), the rest in 0 list call(s)
+block 6: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\CounterStrike16\hl.exe' (pid=1624) ###
+    host process : C:\Games\CounterStrike16\hl.exe
+    glide3x.dll  : C:\WINDOWS\system32\glide3x.dll (module=6e440000)
+    strips: RETROGL_STRIPS=0 (fxstrip.h) - an indexed GL_TRIANGLES list goes to Glide as a list
+    ubcolor: RETROGL_UBCOLOR=0 (fxubcol.h) - every colour array is converted to floats and packed back
+block 7: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\CounterStrike16\hl.exe' (pid=528) ###
+    host process : C:\Games\CounterStrike16\hl.exe
+    glide3x.dll  : C:\WINDOWS\system32\glide3x.dll (module=6e440000)
+    strips: RETROGL_STRIPS=2 (fxstrip.h) - an indexed GL_TRIANGLES list goes to Glide as strips wherever this many triangles in a row chain, the rest as lists
+    ubcolor: RETROGL_UBCOLOR=1 (fxubcol.h) - a GL_UNSIGNED_BYTE colour array goes into the vertex as its own bytes when only the emit reads it (floats made otherwise)
+    ubcolor totals: 0 draw(s) left their GL_UNSIGNED_BYTE colours as bytes; 0 of them had the floats made (lighting, a vertex program, a fallback, feedback or a DOOM 3 state), 0 went to the emit as bytes
+    strip totals: 0 of 0 listed triangles sent in 0 strip(s), the rest in 0 list call(s)
+C:\retrogl.log: cleared
+[11:36:33]   [1/7] tse_warm       serioussam2:opengl-speed 1024x768x32  48.3 fps
+[11:40:08]   [2/7] tse_off        serioussam2:opengl-speed 1024x768x32  48.3 fps
+[11:43:45]   [3/7] tse_ub         serioussam2:opengl-speed 1024x768x32  49.2 fps
+[11:47:34]   [4/7] tse_s2ub       serioussam2:opengl-speed 1024x768x32  49.3 fps
+[11:51:11]   [5/7] tse_off_b      serioussam2:opengl-speed 1024x768x32  49.2 fps
+[11:54:45]   [6/7] tse_ub_b       serioussam2:opengl-speed 1024x768x32  50.3 fps
+[11:58:20]   [7/7] tse_s2ub_b     serioussam2:opengl-speed 1024x768x32  49.6 fps
+voodoo-cleanroom/vcr-kmd/evidence/perf_1220/ubcolor/gate/icdlog_tse.log: 48350 B, 7 block(s)
+block 1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\SeriousSamSecondEncounter\Bin\SeriousSam.exe' (pid=936
+    host process : C:\Games\SeriousSamSecondEncounter\Bin\SeriousSam.exe
+    glide3x.dll  : C:\WINDOWS\system32\glide3x.dll (module=6e440000)
+    strips: RETROGL_STRIPS=0 (fxstrip.h) - an indexed GL_TRIANGLES list goes to Glide as a list
+    ubcolor: RETROGL_UBCOLOR=0 (fxubcol.h) - every colour array is converted to floats and packed back
+block 2: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\SeriousSamSecondEncounter\Bin\SeriousSam.exe' (pid=576
+    host process : C:\Games\SeriousSamSecondEncounter\Bin\SeriousSam.exe
+    glide3x.dll  : C:\WINDOWS\system32\glide3x.dll (module=6e440000)
+    strips: RETROGL_STRIPS=0 (fxstrip.h) - an indexed GL_TRIANGLES list goes to Glide as a list
+    ubcolor: RETROGL_UBCOLOR=0 (fxubcol.h) - every colour array is converted to floats and packed back
+block 3: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\SeriousSamSecondEncounter\Bin\SeriousSam.exe' (pid=186
+    host process : C:\Games\SeriousSamSecondEncounter\Bin\SeriousSam.exe
+    glide3x.dll  : C:\WINDOWS\system32\glide3x.dll (module=6e440000)
+    strips: RETROGL_STRIPS=0 (fxstrip.h) - an indexed GL_TRIANGLES list goes to Glide as a list
+    ubcolor: RETROGL_UBCOLOR=1 (fxubcol.h) - a GL_UNSIGNED_BYTE colour array goes into the vertex as its own bytes when only the emit reads it (floats made otherwise)
+block 4: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\SeriousSamSecondEncounter\Bin\SeriousSam.exe' (pid=158
+    host process : C:\Games\SeriousSamSecondEncounter\Bin\SeriousSam.exe
+    glide3x.dll  : C:\WINDOWS\system32\glide3x.dll (module=6e440000)
+    strips: RETROGL_STRIPS=2 (fxstrip.h) - an indexed GL_TRIANGLES list goes to Glide as strips wherever this many triangles in a row chain, the rest as lists
+    ubcolor: RETROGL_UBCOLOR=1 (fxubcol.h) - a GL_UNSIGNED_BYTE colour array goes into the vertex as its own bytes when only the emit reads it (floats made otherwise)
+    ubcolor totals: 2336477 draw(s) left their GL_UNSIGNED_BYTE colours as bytes; 0 of them had the floats made (lighting, a vertex program, a fallback, feedback or a DOOM 3 state), 2336477 went to the emit as bytes
+    strip totals: 52799819 of 62028298 listed triangles sent in 19420974 strip(s), the rest in 4063627 list call(s)
+block 5: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\SeriousSamSecondEncounter\Bin\SeriousSam.exe' (pid=133
+    host process : C:\Games\SeriousSamSecondEncounter\Bin\SeriousSam.exe
+    glide3x.dll  : C:\WINDOWS\system32\glide3x.dll (module=6e440000)
+    strips: RETROGL_STRIPS=0 (fxstrip.h) - an indexed GL_TRIANGLES list goes to Glide as a list
+    ubcolor: RETROGL_UBCOLOR=0 (fxubcol.h) - every colour array is converted to floats and packed back
+block 6: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\SeriousSamSecondEncounter\Bin\SeriousSam.exe' (pid=169
+    host process : C:\Games\SeriousSamSecondEncounter\Bin\SeriousSam.exe
+    glide3x.dll  : C:\WINDOWS\system32\glide3x.dll (module=6e440000)
+    strips: RETROGL_STRIPS=0 (fxstrip.h) - an indexed GL_TRIANGLES list goes to Glide as a list
+    ubcolor: RETROGL_UBCOLOR=1 (fxubcol.h) - a GL_UNSIGNED_BYTE colour array goes into the vertex as its own bytes when only the emit reads it (floats made otherwise)
+    ubcolor totals: 2387742 draw(s) left their GL_UNSIGNED_BYTE colours as bytes; 0 of them had the floats made (lighting, a vertex program, a fallback, feedback or a DOOM 3 state), 2387742 went to the emit as bytes
+block 7: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\SeriousSamSecondEncounter\Bin\SeriousSam.exe' (pid=183
+    host process : C:\Games\SeriousSamSecondEncounter\Bin\SeriousSam.exe
+    glide3x.dll  : C:\WINDOWS\system32\glide3x.dll (module=6e440000)
+    strips: RETROGL_STRIPS=2 (fxstrip.h) - an indexed GL_TRIANGLES list goes to Glide as strips wherever this many triangles in a row chain, the rest as lists
+    ubcolor: RETROGL_UBCOLOR=1 (fxubcol.h) - a GL_UNSIGNED_BYTE colour array goes into the vertex as its own bytes when only the emit reads it (floats made otherwise)
+    ubcolor totals: 2350934 draw(s) left their GL_UNSIGNED_BYTE colours as bytes; 0 of them had the floats made (lighting, a vertex program, a fallback, feedback or a DOOM 3 state), 2350934 went to the emit as bytes
+    strip totals: 53105314 of 62397870 listed triangles sent in 19538502 strip(s), the rest in 4088853 list call(s)
+[11:58:41]   cfg 5  quake2   quake2_1024x768x16_cfg5_4chip-noaa.png
+[11:58:41] 1 capture(s) of 1 attempted -> voodoo-cleanroom/vcr-kmd/evidence/perf_1220/ubcolor/gate/shots_q2_off1
+[11:58:59]   cfg 5  quake2   quake2_1024x768x16_cfg5_4chip-noaa.png
+[11:58:59] 1 capture(s) of 1 attempted -> voodoo-cleanroom/vcr-kmd/evidence/perf_1220/ubcolor/gate/shots_q2_ub1
+[11:59:16]   cfg 5  quake2   quake2_1024x768x16_cfg5_4chip-noaa.png
+[11:59:16] 1 capture(s) of 1 attempted -> voodoo-cleanroom/vcr-kmd/evidence/perf_1220/ubcolor/gate/shots_q2_s2ub1
+[11:59:41]   cfg 5  quake2   quake2_1024x768x16_cfg5_4chip-noaa.png
+[11:59:41] 1 capture(s) of 1 attempted -> voodoo-cleanroom/vcr-kmd/evidence/perf_1220/ubcolor/gate/shots_q2_off2
+[11:59:59]   cfg 5  quake2   quake2_1024x768x16_cfg5_4chip-noaa.png
+[11:59:59] 1 capture(s) of 1 attempted -> voodoo-cleanroom/vcr-kmd/evidence/perf_1220/ubcolor/gate/shots_q2_ub2
+[12:00:16]   cfg 5  quake2   quake2_1024x768x16_cfg5_4chip-noaa.png
+[12:00:16] 1 capture(s) of 1 attempted -> voodoo-cleanroom/vcr-kmd/evidence/perf_1220/ubcolor/gate/shots_q2_s2ub2
+arms: off x2, ub x2; a pixel counts when a channel moves more than 8 levels
+frame                                     same max cross min cross max  verdict
+quake2_1024x768x16_cfg5_4chip-noaa.png      0.000%    0.000%    0.000%  same
+RESULT: no frame the switch changes beyond the runs' own spread
+arms: off x2, s2ub x2; a pixel counts when a channel moves more than 8 levels
+frame                                     same max cross min cross max  verdict
+quake2_1024x768x16_cfg5_4chip-noaa.png      0.000%    0.000%    0.000%  same
+RESULT: no frame the switch changes beyond the runs' own spread
+system ICD before: b8beea1c75a76f3a6e977f5bb30449a5
+system ICD now:    aa5b20e20f4d8e4e973c2073b158aa31 - OK
+C:\Games\Quake3-TeamArena\retrogl.dll: aa5b20e20f4d8e4e973c2073b158aa31
+C:\Games\Quake2Complete\retrogl.dll: b8beea1c75a76f3a6e977f5bb30449a5 -> aa5b20e20f4d8e4e973c2073b158aa31 - OK
+C:\Games\CounterStrike16\glide3x.dll: staged 63ef9874, read back
+C:\retrogl.log: cleared
+[12:01:19]   [1/7] cstl_warm      cs16            1024x768x32  47.6 fps
+[12:02:07]   [2/7] cstl_off       cs16            1024x768x32  76.5 fps
+[12:02:54]   [3/7] cstl_on        cs16            1024x768x32  81.2 fps
+[12:03:41]   [4/7] cstl_off_b     cs16            1024x768x32  80.3 fps
+[12:04:28]   [5/7] cstl_on_b      cs16            1024x768x32  81.8 fps
+[12:05:15]   [6/7] cstl_off_c     cs16            1024x768x32  77.7 fps
+[12:06:03]   [7/7] cstl_on_c      cs16            1024x768x32  82.1 fps
+voodoo-cleanroom/vcr-kmd/evidence/perf_1220/ubcolor/gate/icdlog_cs_trilist.log: 44756 B, 7 block(s)
+block 1: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\CounterStrike16\hl.exe' (pid=1856) ###
+    host process : C:\Games\CounterStrike16\hl.exe
+    glide3x.dll  : C:\Games\CounterStrike16\glide3x.dll (module=6f6c0000)
+block 2: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\CounterStrike16\hl.exe' (pid=416) ###
+    host process : C:\Games\CounterStrike16\hl.exe
+    glide3x.dll  : C:\Games\CounterStrike16\glide3x.dll (module=6f6c0000)
+block 3: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\CounterStrike16\hl.exe' (pid=1656) ###
+    host process : C:\Games\CounterStrike16\hl.exe
+    glide3x.dll  : C:\Games\CounterStrike16\glide3x.dll (module=6f6c0000)
+block 4: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\CounterStrike16\hl.exe' (pid=812) ###
+    host process : C:\Games\CounterStrike16\hl.exe
+    glide3x.dll  : C:\Games\CounterStrike16\glide3x.dll (module=6f6c0000)
+block 5: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\CounterStrike16\hl.exe' (pid=1384) ###
+    host process : C:\Games\CounterStrike16\hl.exe
+    glide3x.dll  : C:\Games\CounterStrike16\glide3x.dll (module=6f6c0000)
+block 6: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\CounterStrike16\hl.exe' (pid=880) ###
+    host process : C:\Games\CounterStrike16\hl.exe
+    glide3x.dll  : C:\Games\CounterStrike16\glide3x.dll (module=6f6c0000)
+block 7: ### DllMain PROCESS_ATTACH: retrogl LOADED by 'C:\Games\CounterStrike16\hl.exe' (pid=880) ###
+    host process : C:\Games\CounterStrike16\hl.exe
+    glide3x.dll  : C:\Games\CounterStrike16\glide3x.dll (module=6f6c0000)
+runs that loaded the game-local glide3x.dll (of 7): 7
+C:\Games\CounterStrike16\glide3x.dll: removed (the folder no longer lists it)
+C:\WINDOWS\system32\glide3x.dll: d2c099dc ok
+C:\WINDOWS\system32\retroicd.dll: aa5b20e2 ok
+C:\Games\Doom3\glide3x.dll: absent ok
+C:\Games\Quake2Complete\glide3x.dll: absent ok
+C:\Games\Quake2Complete\retrogl.dll: aa5b20e2 ok
+C:\Games\Quake3-TeamArena\glide3x.dll: absent ok
+C:\Games\Quake3-TeamArena\retrogl.dll: aa5b20e2 ok
+BOX STATE: as found
+done 12:06:06
+released
