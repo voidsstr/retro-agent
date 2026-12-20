@@ -218,7 +218,7 @@ The durable host-2 set is `v56k_sweep_192.168.1.124/`.
 | 128 MB vs 256 MB VBIOS switch | untouched under AmigaMerlin | — | physical switch; user action |
 | Other drivers: official 3dfx 1.04.00 (Win2K), SFFT, in-house stacks | not run | — | each is a full re-run of the matrix |
 
-### Resume point (2026-12-20 08:00) - tris and strips measured; the TRILIST gate is running; three more rounds are queued; `.243` is dark
+### Resume point (2026-12-20 08:00) - tris and strips measured; the TRILIST gate is running; four more rounds are queued (TLSFAST added 08:13); `.243` is dark
 
 - **`.124` now:** ICD 0.1.100 `aa5b20e2`, Glide 094 C `d2c099dc`, g2on3 `2902ff25`, vcr-kmd. The
   TRILIST gate (`perf_1220/trilist/gate/run_gate.sh`, part of `after_h8.sh`) has held it since
@@ -243,6 +243,17 @@ The durable host-2 set is `v56k_sweep_192.168.1.124/`.
   2. `after_chain3.sh`, after chain 2: `asm_rtcw/run_asm_rtcw.sh`, the 3DNow! triangle setup
      against the C build in RtCW (where the C setup is 16.9 % of the frame) and Quake III, with
      ICD profiles of both arms.
+  3. `after_chain4.sh` (pid 809918, added 08:13), after chain 3: `tlsfast/run_tlsfast.sh`, the h5
+     Glide TLSFAST candidate (fork `retro3dfx-094g-tlsfast` `a4b432b`, C build `926b4a46`):
+     `GR_DCL_GC` reads the thread-local GC out of the TEB on NT instead of calling `TlsGetValue`,
+     which was 3.4 % of an RtCW 1024x768x16 frame. `FX_GLIDE_TLSFAST=0` against on in RtCW and
+     Quake III at 1024x768x16, with `d2c099dc` as the game-local reference and one profile an arm.
+     Built and checked off the box (`perf_1220/tlsfast/README.md`): 377 `%fs:` loads where
+     `d2c099dc` has 2, identical exports and imports, and a rebuild of `cc72588` the same way
+     differs from `d2c099dc` only in timestamps.
+- **TRILIST gate cells (07:49-08:12):** DOOM 3 640x480x32 12.1 / 12.1 off against 12.3 / 12.2 on;
+  Quake II 1024x768x32 173.5 / 173.3 / 173.5 off against 172.2 / 173.5 / 173.9 on. The gate's
+  picture comparisons (three runs an arm of each title) run next.
 - **H10 (a) is answered** by `perf_1219/rtcw`: RtCW's "67.2 against Wicked3D 91.9" was not like for
   like. At 32 bpp ours and Wicked3D tie (65-69); at 16 bpp Wicked3D reads 118 against our ~101.
 
