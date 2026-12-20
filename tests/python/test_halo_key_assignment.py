@@ -10,11 +10,13 @@ Same key, same box, same server; the only variable was whether another machine
 was already using that key.
 
 THE TRAP THIS GUARDS. Halo reports the second machine with the SAME text it
-uses for a genuinely bad key -- `Your CD Key is invalid` -- and `halo.exe` has
-no "already in use" string anywhere in the tree. So the natural inference,
-"the game has no such message, therefore no such check", is wrong, and it was
-made here: the error was read as a bad key, the fleet's key was swapped, and
-the problem moved rather than went away.
+uses for a genuinely bad key -- `Your CD Key is invalid` -- so the error was
+read as a bad key, the fleet's key was swapped, and the problem moved rather
+than went away. The distinct message does exist ("Your CD Key is in use by
+another player.") but in `maps/ui.map`'s unicode string tags, not in any
+binary: the 2026-08-31 search of "every binary in the tree" could not find
+it, and its absence was taken as proof Halo has no such check. Corrected on
+.186 on 2026-12-19 (commit 1080822c); the server still sends the generic one.
 
 `assign_keys.py` therefore refuses to hand the same key to two boxes, because
 that configuration produces a misleading error instead of an honest one. These
@@ -99,7 +101,12 @@ def test_claude_md_records_the_limitation():
               errors="replace") as f:
         t = f.read()
     assert "ONE SIMULTANEOUS PLAYER PER CD KEY" in t
-    assert "no \"key already in use\" string" in t.lower() or \
-           'NO "key already in use" string' in t, (
-        "the doc must record WHY the wrong inference is tempting -- the game "
-        "has no distinct message, so its absence proves nothing")
+    # Corrected 2026-12-19: the in-use message exists, in maps/ui.map rather
+    # than in any binary, and the server answers with the generic one anyway.
+    # The doc must say both, or the next search of the exes concludes again
+    # that Halo has no such check.
+    assert "Your CD Key is in use by another player" in t, (
+        "the doc must quote the distinct in-use message Halo really carries")
+    assert "maps/ui.map" in t and "generic wording" in t, (
+        "the doc must say the message lives in maps/ui.map, not in a binary, "
+        "and that the server sends the generic 'invalid' wording anyway")

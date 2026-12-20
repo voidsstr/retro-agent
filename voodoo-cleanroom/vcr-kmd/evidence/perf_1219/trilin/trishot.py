@@ -28,7 +28,7 @@ It launches as a bench cell does (v56k_bench's own title class: prepare() keeps 
 first, stages the launcher, the texture pins and r_glIgnoreWicked3D), closes the game with WM_CLOSE
 (graceful_kill) and runs the title's cleanup.
 
-    trishot.py <label> [--lane retrogl|openglv5] [--res 1024x768] [--depth 32] [--env K=V ...]
+    trishot.py <label> [--lane retrogl|openglv5|allours] [--res 1024x768] [--depth 32] [--env K=V ...]
                        [--texmode GL_LINEAR_MIPMAP_LINEAR] [--wait 35]
 
 The ICD a retrogl run uses is V56K_CLEANROOM_ICD (staged as the system ICD; put 0.1.99 back after).
@@ -96,7 +96,8 @@ async def main():
     ap.add_argument("label")
     ap.add_argument("--host", default="192.168.1.124")
     ap.add_argument("--title", default="rtcw", choices=("rtcw", "quake3"))
-    ap.add_argument("--lane", default="retrogl", choices=("openglv5", "retrogl"))
+    ap.add_argument("--lane", default="retrogl", choices=("openglv5", "retrogl", "allours"),
+                    help="allours: our ICD AND the Glide V56K_CLEANROOM_GLIDE names, staged beside the game")
     ap.add_argument("--res", default="1024x768")
     ap.add_argument("--depth", type=int, default=32)
     ap.add_argument("--texmode", default="GL_LINEAR_MIPMAP_LINEAR")
@@ -111,7 +112,7 @@ async def main():
     out = HERE / os.environ.get("TRISHOT_DIR", "shots") / a.label
     out.mkdir(parents=True, exist_ok=True)
     box = b.Box(a.host)
-    if a.title == "quake3" and a.lane != "retrogl":
+    if a.title == "quake3" and a.lane == "openglv5":
         raise SystemExit("--title quake3 runs our ICD only (Wicked3D GL is RtCW's)")
     t = b.TITLES[a.title](a.lane)
     pins = [f"r_textureMode={a.texmode}", "r_ext_compressed_textures=1"]
@@ -141,9 +142,11 @@ async def main():
         t.launch_bat = frozen_bat
     rec = {"label": a.label, "lane": t.tid, "res": a.res, "depth": a.depth, "pins": pins, "env": env,
            "launch": frozen, "started": time.strftime("%Y-%m-%d %H:%M:%S")}
-    if a.lane == "retrogl":
+    if a.lane in ("retrogl", "allours"):
         await t.identify(box)
     await t.prepare(box, w, h, a.depth, b.bench_env(5, env))
+    if a.lane == "allours":
+        rec["glide"] = await b.glide_label(box, t.root)
     try:
         await b.graceful_kill(box, t.proc)
         await asyncio.sleep(2)
