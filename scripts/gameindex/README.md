@@ -337,6 +337,20 @@ the host stages the finished bytes plus the **fingerprints it is willing to
 replace**: the file as each pass saw it, newest first, the library's own copy
 among them - which is what makes a GAMESYNC revert repairable.
 
+**The library's copy is accepted only while the staged bytes ARE that copy plus
+our favourites** (`sync.carries_the_library`: both files rendered with an empty
+server list, which keeps everything that is not ours, must match). A library fix
+to a file we manage makes the staged payload stale, and until 2026-12-20 the new
+copy was accepted anyway: on `.240` a pass after the Quake II renderer fix put
+the new `baseq2\autoexec.cfg` in the list while the payload was still the old
+file, GAMESYNC delivered the fix, and the next launch's FAVAPPLY put the old
+autoexec back - at every launch after that, with the library and GAMESYNC both
+reporting the fix in place. Now such a copy is struck from the list (even one an
+earlier pass accepted), the agent leaves it alone, and the host merges our
+favourites into it at its next pass. A box still holding the stale payload keeps
+it until GAMESYNC (RESET + START) delivers the library's file again: the host
+renders from what the box holds, never from the library.
+
 | the file on disk | the agent |
 |---|---|
 | our staged bytes | settled - writes nothing |

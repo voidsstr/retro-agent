@@ -680,7 +680,12 @@ def library_fingerprint(target, gamedir, root=None):
     never allowed to become an accepted state (see agent/shared/favapply.h: an
     unrecognised file is LEFT ALONE).
     """
-    import os
+    data = library_bytes(target, gamedir, root=root)
+    return None if data is None else fingerprint(data)
+
+
+def library_bytes(target, gamedir, root=None):
+    """The bytes GAMESYNC would leave on `target`, or None - library_fingerprint."""
     root = root or LIBRARY_ROOT
     t = target.replace("/", "\\")
     g = gamedir.replace("/", "\\").rstrip("\\")
@@ -695,9 +700,48 @@ def library_fingerprint(target, gamedir, root=None):
         return None
     try:
         with open(path, "rb") as f:
-            return fingerprint(f.read())
+            return f.read()
     except OSError:
         return None
+
+
+# MAY THE AGENT PUT OUR PAYLOAD OVER THE LIBRARY'S OWN COPY? Only when the two
+# files hold the same content apart from our favourites.
+#
+# The payload is rendered from what the BOX held, and the library moves on: a
+# fix to a file we manage changes the library's copy while our payload still
+# carries the old one. Accepting the new copy anyway is what undid the Quake II
+# renderer fix on .240 (2026-12-20): a pass after the library change put the
+# new autoexec.cfg's fingerprint in the accepted list, GAMESYNC delivered the
+# file, and FAVAPPLY at the very next launch replaced it with our payload - the
+# OLD autoexec plus favourites - on every launch after that, while every check
+# of the library and of GAMESYNC said the fix was in place.
+#
+# "Apart from our favourites" is measured by rendering an EMPTY server list
+# into both: every writer replaces only its own entries (the q2/q3 block, the
+# Unreal keys, the GoldSrc favourites list) and keeps the rest, so what is left
+# is everybody else's content. Blank lines and trailing spaces are not content.
+
+def _not_ours(engine, data):
+    """`data` with our favourites taken out, as lines - or None when that cannot
+    be worked out (unknown engine, a file the writer refuses). Never a guess."""
+    if not engine or data is None:
+        return None
+    text, _codec = cfgtext.decode(data)
+    try:
+        out, _h = favorites.render(engine, [], text)
+    except Exception:  # noqa: BLE001 - WouldClobber, a file it cannot parse
+        return None
+    if out is None:
+        return None
+    return [ln.rstrip() for ln in out.splitlines() if ln.strip()]
+
+
+def carries_the_library(engine, payload, library):
+    """True when `payload` is the library's copy plus our favourites - the one
+    case where FAVAPPLY may replace that copy with it. Unknown is False."""
+    theirs = _not_ours(engine, library)
+    return theirs is not None and theirs == _not_ours(engine, payload)
 
 
 def _ci_path(root, parts):
@@ -735,12 +779,16 @@ async def _stage_index_bytes(c):
 
 
 async def stage_favorites(c, con, ip, target, gamedir, payload_bytes,
-                          existing_bytes, dry_run=False):
+                          existing_bytes, dry_run=False, engine=None,
+                          library_root=None):
     """Stage one finished file and refresh the box's index.
 
     Returns a note to report, or None. A staging failure NEVER fails the push:
     the file itself is already correct on the box, and this is only the repair
     copy the agent uses at the next launch.
+
+    `engine` is the writer that rendered the payload; without it the library's
+    copy is never accepted (carries_the_library).
     """
     want = fingerprint(payload_bytes)
     base = fingerprint(existing_bytes)
@@ -753,9 +801,15 @@ async def stage_favorites(c, con, ip, target, gamedir, payload_bytes,
     # ever merge from it, which is what makes a GAMESYNC revert repairable
     # without the agent knowing anything about merging.
     accepts = [base] + [a for a in old_accepts if a]
-    lib = library_fingerprint(target, gamedir)
-    if lib:
+    lib_bytes = library_bytes(target, gamedir, root=library_root)
+    lib = None if lib_bytes is None else fingerprint(lib_bytes)
+    if lib and carries_the_library(engine, payload_bytes, lib_bytes):
         accepts.append(lib)
+    elif lib:
+        # The library's copy is not what this payload was rendered from (it
+        # changed, or the box's file differs from it): replacing it would undo
+        # the library. Struck out even where an earlier pass accepted it.
+        accepts = [a for a in accepts if a != lib]
     if dry_run:
         return None
 
@@ -1004,7 +1058,7 @@ async def push_favorites(con, ip, dry_run=False):
                     # is what the agent puts back after GAMESYNC reverts the
                     # file, and a settled box is exactly when that happens.
                     note = await stage_favorites(c, con, ip, path, t["dirs"][0],
-                                                 on_disk, on_disk)
+                                                 on_disk, on_disk, engine=engine)
                     if note:
                         results.append((keys, engine, note))
                 continue
@@ -1030,7 +1084,7 @@ async def push_favorites(con, ip, dry_run=False):
                 continue
             _record(con, ip, t, h, f"{len(servers)} servers -> {path}", force=True)
             note = await stage_favorites(c, con, ip, path, t["dirs"][0], payload,
-                                         on_disk)
+                                         on_disk, engine=engine)
             if note:
                 results.append((keys, engine, note))
             enc = "" if codec == cfgtext.ANSI else f", {cfgtext.describe(codec)}"

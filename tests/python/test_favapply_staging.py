@@ -272,6 +272,135 @@ class TheLibrarysOwnCopy(unittest.TestCase):
                 (target, gamedir))
 
 
+class TheLibraryMovedOn(unittest.TestCase):
+    """The library's copy is accepted IN ADVANCE only while our payload still
+    carries it. A fix to a file we manage changes that copy; accepting the new
+    one anyway let FAVAPPLY put the OLD file back at every launch - the Quake II
+    renderer fix on .240, 2026-12-20 (sync.carries_the_library)."""
+
+    SERVERS = [{"addr": "192.168.1.132:27910", "hostname": "Fleet Q2"},
+               {"addr": "10.0.0.9:27910", "hostname": "Elsewhere"}]
+    # The shape of Quake2Complete's baseq2\autoexec.cfg before and after the fix:
+    # the old one set the renderer and a mode, the new one sets neither.
+    OLD = ('bind w "+forward"\r\n// ---- renderer ----\r\nset vid_ref "gl"\r\n'
+           'set gl_driver "opengl32"\r\nset gl_mode "6"\r\nset vid_fullscreen "1"\r\n'
+           'exec fleetres.cfg\r\n')
+    NEW = ('bind w "+forward"\r\n// ---- renderer: on the command line ----\r\n'
+           'exec fleetres.cfg\r\n')
+
+    def _render(self, engine, base, servers=None):
+        import favorites
+        text, _ = favorites.render(engine, self.SERVERS if servers is None
+                                   else servers, base)
+        return text.replace("\n", "\r\n").encode("latin-1")
+
+    def test_a_payload_rendered_from_the_library_carries_it(self):
+        for lib in (self.OLD, self.NEW):
+            self.assertTrue(sync.carries_the_library(
+                "q2", self._render("q2", lib), lib.encode("latin-1")))
+        # whichever servers the payload lists: the favourites are ours
+        self.assertTrue(sync.carries_the_library(
+            "q2", self._render("q2", self.NEW, self.SERVERS[:1]),
+            self.NEW.encode("latin-1")))
+
+    def test_a_payload_rendered_from_an_older_library_does_not(self):
+        stale = self._render("q2", self.OLD)
+        self.assertFalse(sync.carries_the_library(
+            "q2", stale, self.NEW.encode("latin-1")))
+        # ...and the converse: the library may not go BACK either
+        self.assertFalse(sync.carries_the_library(
+            "q2", self._render("q2", self.NEW), self.OLD.encode("latin-1")))
+
+    def test_the_other_writers_keep_everything_but_their_own_entries(self):
+        ini = ("[Engine.Engine]\r\nGameRenderDevice=D3DDrv.D3DRenderDevice\r\n"
+               "[UBrowser.UBrowserFavoritesFact]\r\nFavoriteCount=0\r\n")
+        vdf = ('"Filters"\r\n{\r\n\t"favorites"\r\n\t{\r\n\t}\r\n'
+               '\t"history"\r\n\t{\r\n\t}\r\n}\r\n')
+        servers = [{"addr": "192.168.1.132:7777", "hostname": "Fleet",
+                    "query_port": 7778}]
+        for engine, lib, changed in (
+                ("unreal", ini, ini.replace("D3DDrv.D3DRenderDevice",
+                                            "GlideDrv.GlideRenderDevice")),
+                ("goldsrc", vdf, vdf.replace('"history"', '"lan"'))):
+            ours = self._render(engine, lib, servers)
+            self.assertTrue(sync.carries_the_library(
+                engine, ours, lib.encode("latin-1")), engine)
+            self.assertFalse(sync.carries_the_library(
+                engine, ours, changed.encode("latin-1")), engine)
+
+    def test_what_cannot_be_worked_out_is_never_accepted(self):
+        lib = self.NEW.encode("latin-1")
+        payload = self._render("q2", self.NEW)
+        self.assertFalse(sync.carries_the_library(None, payload, lib))
+        self.assertFalse(sync.carries_the_library("q3cache", payload, lib))
+        self.assertFalse(sync.carries_the_library("q2", payload, None))
+        self.assertFalse(sync.carries_the_library(
+            "goldsrc", b'"unterminated', b'"unterminated'))   # the writer refuses it
+
+    def test_stage_favorites_strikes_a_copy_it_accepted_before(self):
+        """The .240 sequence: the library's new copy got into the accepted list
+        while the payload was the old file; the next staging must take it OUT,
+        and only a payload rendered from that copy may put it back."""
+        import asyncio
+        tmp = tempfile.mkdtemp(prefix="favapply-moved-")
+        try:
+            os.makedirs(os.path.join(tmp, "lib", "Quake2Complete", "baseq2"))
+            new = self.NEW.encode("latin-1")
+            with open(os.path.join(tmp, "lib", "Quake2Complete", "baseq2",
+                                   "autoexec.cfg"), "wb") as f:
+                f.write(new)
+            con = db.connect(os.path.join(tmp, "t.db"))
+            ip, gd = "192.168.1.240", r"C:\Games\Quake2Complete"
+            target = gd + r"\baseq2\autoexec.cfg"
+            stale = self._render("q2", self.OLD)
+
+            class Box:
+                def __init__(self):
+                    self.files = {}
+
+                async def send_command(self, cmd, binary_payload=None):
+                    if cmd.startswith("UPLOAD "):
+                        self.files[cmd[7:]] = bytes(binary_payload)
+                    return 0, b"OK"
+
+                async def command_binary(self, cmd, timeout=None):
+                    data = self.files.get(cmd[9:])
+                    if data is None:
+                        raise RuntimeError("not found")
+                    return data
+
+            box = Box()
+            # what the old code recorded: the new library copy accepted while
+            # the payload is still the old autoexec plus favourites
+            db.record_staged(con, ip, target, gd, sync.STAGE_DIR + "\\x.fav",
+                             sync.fingerprint(stale),
+                             ["9:00000000", sync.fingerprint(new)])
+
+            def stage(payload):
+                note = asyncio.run(sync.stage_favorites(
+                    box, con, ip, target, gd, payload, payload, engine="q2",
+                    library_root=os.path.join(tmp, "lib")))
+                self.assertIsNone(note)
+                return db.staged_row(con, ip, target)["accepts"].split(",")
+
+            accepts = stage(stale)
+            self.assertNotIn(sync.fingerprint(new), accepts)
+            self.assertIn("9:00000000", accepts)    # nothing else is touched
+            index = box.files[sync.STAGE_INDEX].decode("latin-1")
+            self.assertNotIn(sync.fingerprint(new), index)
+
+            fresh = self._render("q2", self.NEW)
+            self.assertIn(sync.fingerprint(new), stage(fresh))
+            # without the engine, no copy is ever accepted
+            self.assertNotIn(sync.fingerprint(new), [a for a in asyncio.run(
+                sync.stage_favorites(box, con, ip, target, gd, fresh, fresh,
+                                     library_root=os.path.join(tmp, "lib"))
+                ) or []] + db.staged_row(con, ip, target)["accepts"].split(","))
+            con.close()
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+
 class TheLaunchHook(unittest.TestCase):
     def test_fleetres_bat_goes_through_favapply_cmd_not_the_agent(self):
         mod = _load(os.path.join(ROOT, "scripts", "fleet", "stage-fleetres.py"),
