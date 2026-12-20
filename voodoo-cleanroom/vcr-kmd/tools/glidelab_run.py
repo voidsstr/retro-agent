@@ -380,6 +380,67 @@ def fill_option_refusal(a):
     return None
 
 
+TRIS_OPTIONS = ("tris_tex", "tris_z", "tris_cull", "tris_rounds", "tris_batches", "tris_kinds")
+
+
+def tris_option_refusal(a):
+    """None, or why the --tris-* options cannot be passed: they are glidelab
+    tris's (glidelab.exe refuses them in any other mode), and their ranges are
+    glidelab.c's - refused here, before anything connects or switches."""
+    # `is not`: 0 is a value given (--tris-z 0), not an absent option
+    given = [k for k in TRIS_OPTIONS
+             if getattr(a, k, None) is not None and getattr(a, k, None) is not False]
+    if not given:
+        return None
+    if getattr(a, "mode", None) != "tris" or getattr(a, "then", None):
+        return ("--tris-* REFUSED: they are tris options, and tris runs alone (MODE "
+                f"{getattr(a, 'mode', None)}" + (f", --then {a.then}" if getattr(a, "then", None)
+                                                  else "") + ")")
+    rounds, batches = getattr(a, "tris_rounds", None), getattr(a, "tris_batches", None)
+    if rounds is not None and not 1 <= rounds <= 32:
+        return f"--tris-rounds {rounds} REFUSED: 1 to 32"
+    if batches is not None and not 1 <= batches <= 10000:
+        return f"--tris-batches {batches} REFUSED: 1 to 10000"
+    kinds = getattr(a, "tris_kinds", None)
+    if kinds is not None and not tris_kinds_ok(kinds):
+        return (f"--tris-kinds {kinds!r} REFUSED: tri, list or stripN (N 1..64, dividing 1536), "
+                "comma-separated, at most 12")
+    return None
+
+
+def tris_kinds_ok(kinds):
+    """glidelab.c tris_parse_kinds's rule, on the host"""
+    toks = kinds.split(",")
+    if not 1 <= len(toks) <= 12:
+        return False
+    for t in toks:
+        if t in ("tri", "list"):
+            continue
+        n = t[5:]
+        if not (t.startswith("strip") and n.isdigit() and n[0] != "0"
+                and 1 <= int(n) <= 64 and 1536 % int(n) == 0):
+            return False
+    return True
+
+
+def tris_args(a):
+    """glidelab's argv for the tris options given (none: glidelab's defaults)"""
+    out = []
+    if getattr(a, "tris_tex", None) is not None:
+        out += ["--tris-tex", str(a.tris_tex)]
+    if getattr(a, "tris_z", None) is not None:
+        out += ["--tris-z", str(a.tris_z)]
+    if getattr(a, "tris_cull", False):
+        out.append("--tris-cull")
+    if getattr(a, "tris_rounds", None) is not None:
+        out += ["--tris-rounds", str(a.tris_rounds)]
+    if getattr(a, "tris_batches", None) is not None:
+        out += ["--tris-batches", str(a.tris_batches)]
+    if getattr(a, "tris_kinds", None) is not None:
+        out += ["--tris-kinds", a.tris_kinds]
+    return out
+
+
 def option_echo_error(res, a, mode):
     """None, or why a session's RESULT does not show the fill case / --no2ppc
     it was started with. glidelab.exe ignores an option it does not know
@@ -391,6 +452,11 @@ def option_echo_error(res, a, mode):
     if mode == "fill":
         want.update(tex=int(getattr(a, "tex", 0) or 0), zt=int(bool(getattr(a, "zt", False))),
                     point=int(bool(getattr(a, "point", False))))
+    if mode == "tris":
+        # glidelab.c's defaults when an option was not given: tex 2, Z 1
+        tt, tz = getattr(a, "tris_tex", None), getattr(a, "tris_z", None)
+        want.update(tex=2 if tt is None else tt, z=1 if tz is None else tz,
+                    cull=int(bool(getattr(a, "tris_cull", False))))
     wrong = {k: (v, res.get(k)) for k, v in want.items() if (v or k in res) and res.get(k) != v}
     if not wrong:
         return None
@@ -589,6 +655,8 @@ async def run_mode(box, a, mode):
     maplog = maplog_path(log) if getattr(a, "maplog", False) else None
     if maplog:
         args += ["--maplog", maplog]
+    if mode == "tris":
+        args += tris_args(a)
     if mode == "residue":
         why = residue_refusal(a, mode)
         if why:
@@ -894,7 +962,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("host")
     ap.add_argument("mode", choices=("fill", "bands", "texmem", "edges", "tbuffer", "cycle",
-                                     "abandon", "residue"))
+                                     "abandon", "residue", "tris"))
     ap.add_argument("--res", default="640x480")
     ap.add_argument("--refresh", type=int, default=60,
                     help=f"one of {', '.join(map(str, GLIDE_HZ))} (glidelab.c's table)")
@@ -973,6 +1041,17 @@ def main():
     ap.add_argument("--bpp", type=int, choices=RESIDUE_BPPS,
                     help=f"residue: the depth Glide opens at (FX_GLIDE_BPP in glidelab's own "
                          f"environment; default {RESIDUE_DEFAULT_BPP}) - both it and 16 are gated")
+    ap.add_argument("--tris-tex", type=int, choices=(0, 1, 2), default=None,
+                    help="tris: textures a vertex carries (default 2: RtCW's two-texture vertex)")
+    ap.add_argument("--tris-z", type=int, choices=(0, 1), default=None,
+                    help="tris: 0 drops Z from the vertex (default 1)")
+    ap.add_argument("--tris-cull", action="store_true",
+                    help="tris: culling on (GR_CULL_POSITIVE; every triangle here is kept)")
+    ap.add_argument("--tris-rounds", type=int, default=None, help="tris: rounds, 1 to 32 (default 5)")
+    ap.add_argument("--tris-batches", type=int, default=None,
+                    help="tris: batches of 1536 triangles a kind a round, 1 to 10000 (default 100)")
+    ap.add_argument("--tris-kinds", default=None,
+                    help="tris: tri, list, strip1..64 (dividing 1536), comma-separated")
     a = ap.parse_args()
     if a.cycles > MAX_CYCLES:
         ap.error(f"--cycles {a.cycles} REFUSED: at most {MAX_CYCLES} (each open and each "
@@ -980,7 +1059,7 @@ def main():
     if a.trace_cfg and not a.trace:
         ap.error("--trace-cfg REFUSED without --trace 1 or 2 (the dumps are part of a trace)")
     why = (bad_refresh(a.refresh) or aa_lfb_read_refusal(a) or fill_option_refusal(a)
-           or residue_refusal(a))
+           or residue_refusal(a) or tris_option_refusal(a))
     if why:
         ap.error(why)
     sys.exit(asyncio.run(main_async(a)))

@@ -77,6 +77,8 @@ VALUE_OPTS = {"--res", "--bpp", "--frames", "--pace", "--log", "--tests", "--ref
               "--layers", "--cycles", "--dll", "--origin", "--rounds", "--bench-ms",
               "--tex", "--trace",                              # glidelab (--tex: d3dprobe too)
               "--leave", "--close",                            # glidelab residue (G03)
+              "--tris-tex", "--tris-z", "--tris-rounds",       # glidelab tris (2026-12-20)
+              "--tris-batches", "--tris-kinds",
               "--fill", "--minify", "--zfmt",                  # d3dprobe
               "--src", "--work-us", "--zbits"}                 # ddlab
 # glidelab's two that take the next argument only when it is one they accept

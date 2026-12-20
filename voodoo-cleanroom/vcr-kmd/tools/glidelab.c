@@ -40,6 +40,12 @@
  *            grey; 2x with SLI (cfg 3) is routed right either way - the
  *            control. Fixed on the h5 fork branch tbuffer-slicount. No LFB
  *            read: the observer compares the halves.
+ *   tris     (2026-12-20) what one triangle costs to SEND: the same tiny
+ *            triangles as grDrawTriangle calls, GR_TRIANGLES lists (the ICD's
+ *            way) and strips of N, timed to grFinish, kinds interleaved round
+ *            by round. --tris-tex 0..2 / --tris-z 0|1 shape the vertex (RtCW's
+ *            9 words by default), --tris-cull tests culling with none dropped,
+ *            --tris-kinds picks the kinds. The comment above do_tris().
  *   abandon  open, draw, and exit WITHOUT grSstWinClose/grGlideShutdown -
  *            what a crashed or force-killed game leaves; the kernel driver
  *            must put the desktop back and turn SLI off by itself. Run it,
@@ -250,6 +256,7 @@ GFN(void, grBufferSwap, (FxU32))
 GFN(void, grFinish, (void))
 GFN(void, grVertexLayout, (FxU32, FxI32, FxU32))
 GFN(void, grDrawTriangle, (const void *, const void *, const void *))
+GFN(void, grDrawVertexArray, (FxU32, FxU32, void *))   /* tris only */
 GFN(void, grColorCombine, (GrCombineFunction_t, GrCombineFactor_t, GrCombineLocal_t,
                            GrCombineOther_t, FxBool))
 GFN(void, grAlphaCombine, (GrCombineFunction_t, GrCombineFactor_t, GrCombineLocal_t,
@@ -293,6 +300,7 @@ static int bind_glide(void)
     B(grTexMinAddress); B(grTexMaxAddress); B(grTexTextureMemRequired); B(grTexDownloadMipMap);
     B(grTexSource); B(grTexCombine); B(grTexFilterMode); B(grTexMipMapMode); B(grTexClampMode);
     B(grGetProcAddress); B(grEnable);
+    B(grDrawVertexArray);
 #undef B
     if (!p_grGlideInit || !p_grSstWinOpen || !p_grSstWinClose || !p_grDrawTriangle ||
         !p_grVertexLayout || !p_grColorCombine || !p_grConstantColorValue ||
@@ -376,6 +384,14 @@ static char        g_swap_was[40];      /* FX_GLIDE_SWAPINTERVAL as inherited, l
 static const char *g_leave_arg, *g_close_arg, *g_bpp_arg;
 static unsigned    g_leave;             /* LEAVE_* */
 static int         g_bpp;               /* 16 or 32: residue's FX_GLIDE_BPP */
+/* tris's own options (2026-12-20), outside O as well: --tris-tex 0..2,
+ * --tris-z 0|1, --tris-cull, --tris-rounds N, --tris-batches N, --tris-kinds
+ * LIST. g_tris = one was given (refused in any other mode); g_tris_bad = the
+ * refusal, made before anything loads */
+static int         g_tris, g_tris_tex = 2, g_tris_z = 1, g_tris_cull;
+static int         g_tris_rounds = 5, g_tris_batches = 100;
+static const char *g_tris_kinds = "tri,list,strip2,strip4,strip8,strip16,strip64";
+static const char *g_tris_bad;
 
 /* SSTH3_SLI_AA_CONFIGURATION values that turn anti-aliasing on (Glide's
  * gpci.c: 1 = 2-sample on one chip, 3/6 = 2-sample, 4/7 = 4-sample, 8 =
@@ -535,6 +551,18 @@ static int parse_tex(const char *v, int *out)
     if (!v || v[0] < '0' || v[0] > '0' + GLIDELAB_MAX_TEX || v[1])
         return 0;
     *out = v[0] - '0';
+    return 1;
+}
+
+/* tris --tris-rounds / --tris-batches: decimal 1..max, nothing else; *out
+ * untouched when refused */
+static int tris_count(const char *v, long max, int *out)
+{
+    char *end = NULL;
+    long n = v ? strtol(v, &end, 10) : 0;
+    if (!v || !*v || *end || n < 1 || n > max)
+        return 0;
+    *out = (int)n;
     return 1;
 }
 
@@ -1612,6 +1640,331 @@ static int do_residue(void)
     return g_focus_lost ? 12 : 0;
 }
 
+/* ---- tris (2026-12-20): what one triangle costs to SEND, by how it is sent ----------
+ *
+ * The ICD sends Quake III and RtCW as independent triangles: grDrawVertexArray(
+ * GR_TRIANGLES) of up to 256 a call (fxtris.c fx_render_triangles_elts_batched),
+ * which 3dfx's C path sends as one 3-vertex packet a triangle. A strip sends one
+ * vertex a triangle after its first two. Every kind here draws the same tiny
+ * triangles (half a pixel each, so the fill is nothing) from one vertex array that
+ * stays in the CPU's L2 (TRIS_BATCH triangles), the batch repeated
+ * --tris-batches times, timed from the first call to grFinish:
+ *   tri      grDrawTriangle a triangle (3dfx's per-triangle path; Wicked3D's)
+ *   list     grDrawVertexArray(GR_TRIANGLES), TRIS_LIST_CHUNK triangles a call
+ *   stripN   grDrawVertexArray(GR_TRIANGLE_STRIP), N triangles (N+2 vertices) a call
+ * tri and list draw the strip16 triangles, each as its own three vertices in the
+ * order OpenGL gives a strip's odd triangles (b, a, c), so every kind sends the same
+ * triangles in the same order. The kinds take turns, round by round
+ * (--tris-rounds), so a drift on the box shows in every kind alike.
+ *
+ * The vertex is RtCW's: XY, packed ARGB (iterated colour), Z, Q, ST0, ST1 -
+ * 9 words with --tris-tex 2 (two textures, the default), 7 with 1, 4 with 0
+ * (no Q: nothing needs W); --tris-z 0 drops Z. --tris-cull turns culling on
+ * with GR_CULL_POSITIVE: every triangle here has a negative area by
+ * _grTriCull's arithmetic, so the CPU test tri and list get drops none. Strips
+ * are tested in the chip (3dfx's split, with ping-pong), whose sign is NOT
+ * checked here - a strip the chip culled still crossed the bus, which is what
+ * this measures. "bytes_per_tri" is computed, not counted: 3dfx's packets
+ * (one header word per triangle; strips 15 vertices a packet), the words the
+ * state set here needs. A Glide that sends otherwise (our TRILIST: one header
+ * per five triangles) sends fewer. */
+#define TRIS_BATCH       1536       /* triangles a batch (1536 = 2^9 x 3) */
+#define TRIS_LIST_CHUNK  256        /* fxtris.c FX_ELT_CHUNK 768 vertices */
+#define TRIS_MAX_KINDS   12
+#define TRIS_MAX_LEN     64
+#define TRIS_MAX_VERTS   (TRIS_BATCH * 3)
+
+typedef struct { float x, y, ooz, oow; FxU32 argb; float s0, t0, s1, t1; } trvtx;   /* 36 B */
+typedef struct { char name[16]; int kind, len; } tris_kind_t;    /* kind 0 tri, 1 list, 2 strip */
+
+static trvtx g_trv[TRIS_MAX_VERTS];
+static void *g_trs[TRIS_MAX_VERTS];     /* strips: the vertices in order */
+static void *g_trl[TRIS_BATCH * 3];     /* tri / list: three pointers a triangle */
+
+/* "tri,list,strip8,..." -> the kinds, or -1 (and *bad = the token) */
+static int tris_parse_kinds(const char *s, tris_kind_t *k, int max, const char **bad)
+{
+    static char tok[64];
+    int n = 0;
+    while (s && *s) {
+        const char *e = strchr(s, ',');
+        size_t len = e ? (size_t)(e - s) : strlen(s);
+        if (len == 0 || len >= sizeof tok || n >= max) {
+            *bad = s;
+            return -1;
+        }
+        memcpy(tok, s, len);
+        tok[len] = 0;
+        memset(&k[n], 0, sizeof k[n]);
+        strcpy(k[n].name, tok);
+        if (!strcmp(tok, "tri")) { k[n].kind = 0; k[n].len = 1; }
+        else if (!strcmp(tok, "list")) { k[n].kind = 1; k[n].len = 1; }
+        else if (!strncmp(tok, "strip", 5) && tok[5] >= '1' && tok[5] <= '9') {
+            char *end;
+            long v = strtol(tok + 5, &end, 10);
+            if (*end || v < 1 || v > TRIS_MAX_LEN || TRIS_BATCH % v) {
+                *bad = s;
+                return -1;
+            }
+            k[n].kind = 2;
+            k[n].len = (int)v;
+        } else {
+            *bad = s;
+            return -1;
+        }
+        n++;
+        s = e ? e + 1 : NULL;
+        if (s && !*s) {             /* "tri," : a trailing comma names nothing */
+            *bad = e;
+            return -1;
+        }
+    }
+    if (!n)
+        *bad = "";
+    return n ? n : -1;
+}
+
+/* 3dfx's words a vertex for the state tris_state sets: XY, packed colour, Z,
+ * Q when a texture needs W, two per texture */
+static int tris_words(void)
+{
+    return 2 + 1 + (g_tris_z ? 1 : 0) + (g_tris_tex ? 1 : 0) + 2 * g_tris_tex;
+}
+
+/* bytes a triangle in 3dfx's packets: an independent triangle is one header
+ * and three vertices; a strip of L is L+2 vertices, 15 to a packet */
+static double tris_bytes(const tris_kind_t *k, int words)
+{
+    if (k->kind != 2)
+        return 4.0 * (1 + 3 * words);
+    return 4.0 * ((k->len + 2) * words + (k->len + 2 + 14) / 15) / k->len;
+}
+
+/* the batch for strips of len: strip after strip along rows, two pixels high,
+ * a column a vertex pair; *nv vertices, ntri = TRIS_BATCH triangles */
+static void tris_geometry(int len, int *nv)
+{
+    const int strips = TRIS_BATCH / len, cols = len / 2 + 2;
+    int s, j, v = 0, cx = 2, cy = 2;
+    for (s = 0; s < strips; s++) {
+        if (cx + cols + 1 >= O.w) {
+            cx = 2;
+            cy += 3;
+        }
+        if (cy + 2 >= O.h)
+            cy = 2;
+        for (j = 0; j < len + 2; j++, v++) {
+            trvtx *t = &g_trv[v];
+            t->x = (float)(cx + j / 2);
+            t->y = (float)(cy + (j & 1));
+            t->ooz = 32767.0f;
+            t->oow = 1.0f;
+            t->argb = 0xff808080u;
+            t->s0 = t->s1 = (float)(j & 7);
+            t->t0 = t->t1 = (float)(j & 1);
+            g_trs[v] = t;
+        }
+        cx += cols;
+    }
+    *nv = v;
+}
+
+/* the strip16 triangles as independent triples: strip triangle i is (i, i+1,
+ * i+2), the odd ones (i+1, i, i+2) - OpenGL's order, and the order that keeps
+ * every triangle's area negative (see --tris-cull) */
+static void tris_triples(void)
+{
+    const int len = 16, strips = TRIS_BATCH / len;
+    int s, i, n = 0, nv;
+    tris_geometry(len, &nv);
+    for (s = 0; s < strips; s++) {
+        void **v = &g_trs[s * (len + 2)];
+        for (i = 0; i < len; i++) {
+            g_trl[n++] = (i & 1) ? v[i + 1] : v[i];
+            g_trl[n++] = (i & 1) ? v[i] : v[i + 1];
+            g_trl[n++] = v[i + 2];
+        }
+    }
+}
+
+static void tris_batch(const tris_kind_t *k)
+{
+    int i;
+    if (k->kind == 0) {
+        for (i = 0; i < TRIS_BATCH * 3; i += 3)
+            p_grDrawTriangle(g_trl[i], g_trl[i + 1], g_trl[i + 2]);
+    } else if (k->kind == 1) {
+        for (i = 0; i < TRIS_BATCH * 3; i += TRIS_LIST_CHUNK * 3)
+            p_grDrawVertexArray(GR_TRIANGLES, TRIS_LIST_CHUNK * 3, &g_trl[i]);
+    } else {
+        const int n = k->len + 2;
+        for (i = 0; i < TRIS_BATCH / k->len; i++)
+            p_grDrawVertexArray(GR_TRIANGLE_STRIP, n, &g_trs[i * n]);
+    }
+}
+
+/* tris's state on top of flat_state(): the vertex layout, Z, the cull, the
+ * colour and the textures. 0, or the exit code after a RESULT that says why */
+static int tris_state(void)
+{
+    static unsigned short tex[8 * 8];
+    GrTexInfo info;
+    FxI32 ntmu = 1;
+    int tmu, i;
+    flat_state();
+    p_grVertexLayout(GR_PARAM_XY, 0, GR_PARAM_ENABLE);
+    p_grVertexLayout(GR_PARAM_Z, 8, g_tris_z ? GR_PARAM_ENABLE : GR_PARAM_DISABLE);
+    p_grVertexLayout(GR_PARAM_Q, 12, g_tris_tex ? GR_PARAM_ENABLE : GR_PARAM_DISABLE);
+    p_grVertexLayout(GR_PARAM_PARGB, 16, GR_PARAM_ENABLE);
+    p_grVertexLayout(GR_PARAM_ST0, 20, g_tris_tex >= 1 ? GR_PARAM_ENABLE : GR_PARAM_DISABLE);
+    p_grVertexLayout(GR_PARAM_ST1, 28, g_tris_tex >= 2 ? GR_PARAM_ENABLE : GR_PARAM_DISABLE);
+    if (g_tris_z) {
+        if (!p_grDepthBufferMode || !p_grDepthBufferFunction || !p_grDepthMask) {
+            say("RESULT {\"mode\":\"tris\",\"error\":\"a depth entry point is missing\"%s}",
+                tail_json());
+            return 9;
+        }
+        p_grDepthBufferMode(GR_DEPTHBUFFER_ZBUFFER);
+        p_grDepthBufferFunction(GR_CMP_LEQUAL);
+        p_grDepthMask(FXTRUE);
+    }
+    if (g_tris_cull && p_grCullMode)
+        p_grCullMode(GR_CULL_POSITIVE);     /* every triangle here is negative */
+    if (!g_tris_tex) {
+        p_grColorCombine(GR_COMBINE_FUNCTION_LOCAL, GR_COMBINE_FACTOR_NONE,
+                         GR_COMBINE_LOCAL_ITERATED, GR_COMBINE_OTHER_NONE, FXFALSE);
+        return 0;
+    }
+    if (!p_grTexMinAddress || !p_grTexMaxAddress || !p_grTexTextureMemRequired ||
+        !p_grTexDownloadMipMap || !p_grTexSource || !p_grTexCombine || !p_grTexFilterMode ||
+        !p_grTexMipMapMode || !p_grTexClampMode) {
+        say("RESULT {\"mode\":\"tris\",\"error\":\"a texture entry point is missing\"%s}",
+            tail_json());
+        return 9;
+    }
+    if (p_grGet)
+        p_grGet(GR_NUM_TMU, sizeof ntmu, &ntmu);
+    if (ntmu < g_tris_tex) {
+        say("RESULT {\"mode\":\"tris\",\"error\":\"--tris-tex %d needs %d TMUs and this Glide "
+            "reports %d\"%s}", g_tris_tex, g_tris_tex, (int)ntmu, tail_json());
+        return 9;
+    }
+    for (i = 0; i < 64; i++)
+        tex[i] = (unsigned short)((i ^ (i >> 3)) & 1 ? 0xffff : 0x8410);
+    memset(&info, 0, sizeof info);
+    info.smallLodLog2 = info.largeLodLog2 = GR_LOD_LOG2_8;
+    info.aspectRatioLog2 = GR_ASPECT_LOG2_1x1;
+    info.format = GR_TEXFMT_RGB_565;
+    info.data = tex;
+    for (tmu = 0; tmu < g_tris_tex; tmu++) {
+        FxU32 need = p_grTexTextureMemRequired(GR_MIPMAPLEVELMASK_BOTH, &info);
+        FxU32 lo = p_grTexMinAddress(tmu), hi = p_grTexMaxAddress(tmu), a = 0;
+        if (!tex_slot(lo, hi, need, &a)) {
+            say("RESULT {\"mode\":\"tris\",\"error\":\"no room for an 8x8 texture on TMU %d\"%s}",
+                tmu, tail_json());
+            return 9;
+        }
+        p_grTexDownloadMipMap(tmu, a, GR_MIPMAPLEVELMASK_BOTH, &info);
+        p_grTexSource(tmu, a, GR_MIPMAPLEVELMASK_BOTH, &info);
+        p_grTexFilterMode(tmu, GR_TEXTUREFILTER_POINT_SAMPLED, GR_TEXTUREFILTER_POINT_SAMPLED);
+        p_grTexMipMapMode(tmu, GR_MIPMAP_DISABLE, FXFALSE);
+        p_grTexClampMode(tmu, GR_TEXTURECLAMP_WRAP, GR_TEXTURECLAMP_WRAP);
+    }
+    if (g_tris_tex >= 2) {
+        p_grTexCombine(GR_TMU1, GR_COMBINE_FUNCTION_LOCAL, GR_COMBINE_FACTOR_NONE,
+                       GR_COMBINE_FUNCTION_LOCAL, GR_COMBINE_FACTOR_NONE, FXFALSE, FXFALSE);
+        p_grTexCombine(GR_TMU0, GR_COMBINE_FUNCTION_SCALE_OTHER, GR_COMBINE_FACTOR_LOCAL,
+                       GR_COMBINE_FUNCTION_LOCAL, GR_COMBINE_FACTOR_NONE, FXFALSE, FXFALSE);
+    } else {
+        p_grTexCombine(GR_TMU0, GR_COMBINE_FUNCTION_LOCAL, GR_COMBINE_FACTOR_NONE,
+                       GR_COMBINE_FUNCTION_LOCAL, GR_COMBINE_FACTOR_NONE, FXFALSE, FXFALSE);
+    }
+    /* the texel scaled by the iterated colour: XY + colour + Q + ST per TMU */
+    p_grColorCombine(GR_COMBINE_FUNCTION_SCALE_OTHER, GR_COMBINE_FACTOR_LOCAL,
+                     GR_COMBINE_LOCAL_ITERATED, GR_COMBINE_OTHER_TEXTURE, FXFALSE);
+    return 0;
+}
+
+static int tris_cmp_double(const void *a, const void *b)
+{
+    const double x = *(const double *)a, y = *(const double *)b;
+    return x < y ? -1 : x > y;
+}
+
+static int do_tris(void)
+{
+    static tris_kind_t k[TRIS_MAX_KINDS];
+    static double us[TRIS_MAX_KINDS][32];
+    static char out[8192];
+    const char *bad = NULL;
+    const int nk = tris_parse_kinds(g_tris_kinds, k, TRIS_MAX_KINDS, &bad);
+    const int words = tris_words();
+    int r, i, b, rc, nv, at, full = 0;
+    if (nk < 0 || !p_grDrawVertexArray) {
+        say("RESULT {\"mode\":\"tris\",\"error\":\"%s\"%s}",
+            nk < 0 ? "--tris-kinds: tri, list or strip1..64 dividing 1536, comma-separated"
+                   : "grDrawVertexArray is missing", tail_json());
+        return nk < 0 ? 2 : 9;
+    }
+    if ((rc = tris_state()) != 0)
+        return g_focus_lost ? 12 : rc;
+    say("tris: %d kind(s) x %d round(s), %d batch(es) of %d triangles each, %d words a vertex"
+        " (tex %d, Z %d), cull %s", nk, g_tris_rounds, g_tris_batches, TRIS_BATCH, words,
+        g_tris_tex, g_tris_z, g_tris_cull ? "POSITIVE (none dropped)" : "off");
+    p_grBufferClear(0, 0, 0xffff);
+    for (r = 0; r < g_tris_rounds && !g_focus_lost; r++) {
+        for (i = 0; i < nk && !g_focus_lost; i++) {
+            double t0, t;
+            if (k[i].kind == 2)
+                tris_geometry(k[i].len, &nv);
+            else
+                tris_triples();
+            tris_batch(&k[i]);              /* warm: caches, FIFO, state */
+            p_grFinish();
+            t0 = now_s();
+            for (b = 0; b < g_tris_batches; b++)
+                tris_batch(&k[i]);
+            p_grFinish();
+            t = now_s() - t0;
+            us[i][r] = t * 1e6 / ((double)TRIS_BATCH * g_tris_batches);
+            say("  round %d %-8s %.4f us a triangle", r, k[i].name, us[i][r]);
+            pump();
+        }
+        if (i == nk)
+            full = r + 1;           /* a round cut short (focus lost) is not counted */
+    }
+    r = full;
+    at = _snprintf(out, sizeof out, "RESULT {\"mode\":\"tris\",\"res\":\"%s\",\"cfg\":%d,"
+                   "\"chips\":%d,\"tex\":%d,\"z\":%d,\"cull\":%d,\"words_per_vertex\":%d,"
+                   "\"batch\":%d,\"batches\":%d,\"rounds\":%d,\"rounds_run\":%d,\"kinds\":[",
+                   O.res, O.cfg, chips_in_use(), g_tris_tex, g_tris_z, g_tris_cull, words,
+                   TRIS_BATCH, g_tris_batches, g_tris_rounds, r);
+    for (i = 0; i < nk && at > 0 && at < (int)sizeof out; i++) {
+        double sorted[32], med = 0;
+        const double bytes = tris_bytes(&k[i], words);
+        int j;
+        memcpy(sorted, us[i], sizeof(double) * r);
+        qsort(sorted, r, sizeof(double), tris_cmp_double);
+        if (r)
+            med = r & 1 ? sorted[r / 2] : (sorted[r / 2 - 1] + sorted[r / 2]) / 2;
+        at += _snprintf(out + at, sizeof out - at, "%s{\"kind\":\"%s\",\"tris_per_call\":%d,"
+                        "\"median_us\":%.4f,\"bytes_per_tri\":%.1f,\"mb_s\":%.1f,\"us\":[",
+                        i ? "," : "", k[i].name,
+                        k[i].kind == 0 ? 1 : k[i].kind == 1 ? TRIS_LIST_CHUNK : k[i].len, med,
+                        bytes, med > 0 ? bytes / med : 0.0);
+        for (j = 0; j < r && at > 0 && at < (int)sizeof out; j++)
+            at += _snprintf(out + at, sizeof out - at, "%s%.4f", j ? "," : "", us[i][j]);
+        if (at > 0 && at < (int)sizeof out)
+            at += _snprintf(out + at, sizeof out - at, "]}");
+    }
+    if (at <= 0 || at >= (int)sizeof out) {
+        say("RESULT {\"mode\":\"tris\",\"error\":\"the result did not fit\"%s}", tail_json());
+        return 9;
+    }
+    say("%s]%s}", out, tail_json());
+    return g_focus_lost ? 12 : 0;
+}
+
 int main(int argc, char **argv)
 {
     int i, rescode = -1, hzcode = -1, rc = 0, c, cycles_asked;
@@ -1675,6 +2028,48 @@ int main(int argc, char **argv)
         else if (!strcmp(a, "--leave") && v) { g_leave_arg = v; i++; }
         else if (!strcmp(a, "--close") && v) { g_close_arg = v; i++; }
         else if (!strcmp(a, "--bpp") && v) { g_bpp_arg = v; i++; }
+        /* tris's options: each one marks the run (refused in any other mode),
+         * a value out of range is refused below - never dropped or clamped */
+        else if (!strcmp(a, "--tris-tex")) {
+            g_tris = 1;
+            if (!parse_tex(v, &g_tris_tex))
+                g_tris_bad = "--tris-tex: 0, 1 or 2";
+            if (v)
+                i++;
+        }
+        else if (!strcmp(a, "--tris-z")) {
+            g_tris = 1;
+            if (v && (!strcmp(v, "0") || !strcmp(v, "1")))
+                g_tris_z = v[0] - '0';
+            else
+                g_tris_bad = "--tris-z: 0 or 1";
+            if (v)
+                i++;
+        }
+        else if (!strcmp(a, "--tris-cull")) { g_tris = 1; g_tris_cull = 1; }
+        else if (!strcmp(a, "--tris-rounds")) {
+            g_tris = 1;
+            if (!tris_count(v, 32, &g_tris_rounds))     /* `us` holds 32 rounds */
+                g_tris_bad = "--tris-rounds: 1 to 32";
+            if (v)
+                i++;
+        }
+        else if (!strcmp(a, "--tris-batches")) {
+            g_tris = 1;
+            if (!tris_count(v, 10000, &g_tris_batches))
+                g_tris_bad = "--tris-batches: 1 to 10000";
+            if (v)
+                i++;
+        }
+        else if (!strcmp(a, "--tris-kinds")) {
+            g_tris = 1;
+            if (v)
+                g_tris_kinds = v;
+            else
+                g_tris_bad = "--tris-kinds needs a list";
+            if (v)
+                i++;
+        }
         else if (a[0] != '-') O.mode = a;
     }
     g_log = fopen(g_logpath, "w");
@@ -1723,6 +2118,17 @@ int main(int argc, char **argv)
     if (g_fill_point && !g_fill_tex) {
         say("RESULT {\"mode\":\"%s\",\"error\":\"--point needs --tex 1 or 2: there is no "
             "texture to sample\"}", O.mode);
+        return 2;
+    }
+    /* tris's options: refused in any other mode, and a bad value refused
+     * here, before the DLL loads or anything switches */
+    if (g_tris && strcmp(O.mode, "tris")) {
+        say("RESULT {\"mode\":\"%s\",\"error\":\"--tris-* are tris options, not %s's\"}",
+            O.mode, O.mode);
+        return 2;
+    }
+    if (g_tris_bad) {
+        say("RESULT {\"mode\":\"%s\",\"error\":\"%s\"}", O.mode, g_tris_bad);
         return 2;
     }
     /* a multi-chip AA LFB read froze .124 (cfg 3): opting our Glide back in
@@ -2042,6 +2448,8 @@ int main(int argc, char **argv)
             rc = do_edges();
         } else if (!strcmp(O.mode, "tbuffer")) {
             rc = do_tbuffer();
+        } else if (!strcmp(O.mode, "tris")) {
+            rc = do_tris();
         } else if (!strcmp(O.mode, "residue")) {
             rc = do_residue();          /* G03: leaves its classes; the close below is clean */
         } else if (!strcmp(O.mode, "abandon")) {
