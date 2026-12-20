@@ -1,0 +1,12 @@
+start 00:27:15
+held 192.168.1.124 until 2026-12-20 00:52:15
+still: False still_rows: False 21 e1610d6af4a3b275f7e6f20b676392d9 bed155ed5c7ac6a988f8211d5b37588a
+still: False still_rows: False 19 7cac45bd1f27ab03c3ccb1dd63268c56 09a27b6becae97eb37a4211cb7de6e82
+still: False still_rows: False 16 22a09fce755eab9c1d7740e3675ca932 ff66da54d3705dae7c74d6760322cf61
+still: False still_rows: False 15 d18df2592e4ce9c088d59088e92b0242 4499282f613bec8a56b939afc1f9f4cf
+released
+system ICD before: b28e5e02cb9803d48d20b3faa5ad1b3a
+system ICD now:    b28e5e02cb9803d48d20b3faa5ad1b3a - OK
+C:\Games\Quake3\retrogl.dll: unreadable (Cannot open file: error 3)
+C:\Games\Quake2Complete\retrogl.dll: b28e5e02cb9803d48d20b3faa5ad1b3a
+done 00:30:53

@@ -1,0 +1,53 @@
+start 23:50:58
+held 192.168.1.124 until 2026-12-20 00:30:58
+info: {"cur": "1024x768x32@100", "mode": null, "width": null, "height": null, "bpp": null, "refresh": null, "flags": 44944, "exclusive_pid": 1020}
+still: False b0b6a5bacc26ba3f05a7d44c8e997b1c 1fce63ecde684903e9974252947ee0b7
+info: {"cur": "1024x768x32@100", "mode": null, "width": null, "height": null, "bpp": null, "refresh": null, "flags": 44944, "exclusive_pid": 1272}
+still: False 0d503161663f0103af46ee1ca6021aa9 10cc999917a7deffc6f25d377223bc62
+info: {"cur": "1152x864x32@60", "mode": null, "width": null, "height": null, "bpp": null, "refresh": null, "flags": 44944, "exclusive_pid": 468}
+still: False 4990da0aa16fb063b4d87048e8d960e7 639eba769b0668920c9fbc306f61e43b
+info: {"cur": "1024x768x16@100", "mode": null, "width": null, "height": null, "bpp": null, "refresh": null, "flags": 44944, "exclusive_pid": 384}
+still: False 5e1e692a8f633efd64d6e5a58a8ab5bc 8fd25694afe74a7c630e85cf322de0d6
+info: {"cur": "1024x768x16@100", "mode": null, "width": null, "height": null, "bpp": null, "refresh": null, "flags": 44944, "exclusive_pid": 640}
+still: False 71677d923d44c0ecfffb73dc6fd85474 21fa5ebe1c603f0d0a4f4d0f42eda781
+info: {"cur": "1152x864x16@60", "mode": null, "width": null, "height": null, "bpp": null, "refresh": null, "flags": 44944, "exclusive_pid": 1776}
+still: False ab34ac21e1dd488a392a2181d2e30981 653eb04632a27d3b0d7252d20ab00d72
+released
+[00:00:38]   [1/11] t_warm         rtcw:retrogl    1024x768x16  101.2 fps
+[00:01:23]   [2/11] t_near         rtcw:retrogl    1024x768x16  101.3 fps
+[00:02:08]   [3/11] t_dith         rtcw:retrogl    1024x768x16  101.7 fps
+[00:02:53]   [4/11] t_near_b       rtcw:retrogl    1024x768x16  101.7 fps
+[00:03:38]   [5/11] t_dith_b       rtcw:retrogl    1024x768x16  101.3 fps
+[00:04:24]   [6/11] t_bic          rtcw:retrogl    1024x768x16  101.7 fps
+[00:05:23]   [7/11] t32_near       rtcw:retrogl    1024x768x32  68.2 fps
+[00:06:25]   [8/11] t32_dith       rtcw:retrogl    1024x768x32  69.8 fps
+[00:07:16]   [9/11] q3t_warm       quake3:retrogl  1024x768x32  132.8 fps
+[00:07:57]   [10/11] q3t_near       quake3:retrogl  1024x768x32  133.5 fps
+[00:08:38]   [11/11] q3t_dith       quake3:retrogl  1024x768x32  133.7 fps
+round_trilin/q3t_dith.log:  | 
+round_trilin/q3t_dith/quake3-retrogl_1024x768_32_cfg5.log: texturemode: GL_LINEAR_MIPMAP_LINEAR | 1260 frames, 9.4 seconds: 133.7 fps
+round_trilin/q3t_near.log:  | 
+round_trilin/q3t_near/quake3-retrogl_1024x768_32_cfg5.log: texturemode: GL_LINEAR_MIPMAP_LINEAR | 1260 frames, 9.4 seconds: 133.5 fps
+round_trilin/q3t_warm.log:  | 
+round_trilin/q3t_warm/quake3-retrogl_1024x768_32_cfg5.log: texturemode: GL_LINEAR_MIPMAP_LINEAR | 1260 frames, 9.5 seconds: 132.8 fps
+round_trilin/t32_dith.log:  | 
+round_trilin/t32_dith/rtcw-retrogl_1024x768_32_cfg5.log: texturemode: GL_LINEAR_MIPMAP_LINEAR | 421 frames, 6.0 seconds: 69.8 fps
+round_trilin/t32_near.log:  | 
+round_trilin/t32_near/rtcw-retrogl_1024x768_32_cfg5.log: texturemode: GL_LINEAR_MIPMAP_LINEAR | 421 frames, 6.2 seconds: 68.2 fps
+round_trilin/t_bic.log:  | 
+round_trilin/t_bic/rtcw-retrogl_1024x768_16_cfg5.log: texturemode: GL_LINEAR_MIPMAP_NEAREST | 421 frames, 4.1 seconds: 101.7 fps
+round_trilin/t_dith_b.log:  | 
+round_trilin/t_dith_b/rtcw-retrogl_1024x768_16_cfg5.log: texturemode: GL_LINEAR_MIPMAP_LINEAR | 421 frames, 4.2 seconds: 101.3 fps
+round_trilin/t_dith.log:  | 
+round_trilin/t_dith/rtcw-retrogl_1024x768_16_cfg5.log: texturemode: GL_LINEAR_MIPMAP_LINEAR | 421 frames, 4.1 seconds: 101.7 fps
+round_trilin/t_near_b.log:  | 
+round_trilin/t_near_b/rtcw-retrogl_1024x768_16_cfg5.log: texturemode: GL_LINEAR_MIPMAP_LINEAR | 421 frames, 4.1 seconds: 101.7 fps
+round_trilin/t_near.log:  | 
+round_trilin/t_near/rtcw-retrogl_1024x768_16_cfg5.log: texturemode: GL_LINEAR_MIPMAP_LINEAR | 421 frames, 4.2 seconds: 101.3 fps
+round_trilin/t_warm.log:  | 
+round_trilin/t_warm/rtcw-retrogl_1024x768_16_cfg5.log: texturemode: GL_LINEAR_MIPMAP_LINEAR | 421 frames, 4.2 seconds: 101.2 fps
+system ICD before: 7d7a37e3b94742f6e5d011b89ded4628
+system ICD now:    b28e5e02cb9803d48d20b3faa5ad1b3a - OK
+C:\Games\Quake3\retrogl.dll: unreadable (Cannot open file: error 3)
+C:\Games\Quake2Complete\retrogl.dll: b28e5e02cb9803d48d20b3faa5ad1b3a
+done 00:08:40

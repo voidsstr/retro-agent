@@ -83,3 +83,57 @@ def test_icdprof_names_functions_in_our_modules_and_totals_the_rest():
     assert per_fn["glide3x.dll!_hwcIdleHardwareWithTimeout"] == 3
     assert per_fn["quake2.exe!?"] == 3
     assert "70.0 %" in ip.report(hdr, rows, tables)
+
+
+def test_icdprof_reads_the_frame_gated_header_and_still_reads_the_old_one():
+    """A candidate ICD with RETROGL_PROF_FRAME (0.1.101-cull1, 2026-12-19) adds
+    frame_ms/frames_kept/frames_long to the header line: it keeps only the
+    samples of frames that took at most frame_ms, so RtCW's loading screens no
+    longer count as busy. The old header must keep parsing to the same dict."""
+    ip = _icdprof()
+    hdr, _ = ip.parse_profile("# retrogl fxprof v1 samples=812 idle=4100 dropped=0 frame_ms=30"
+                              " frames_kept=421 frames_long=9\n")
+    assert hdr == {"samples": 812, "idle": 4100, "dropped": 0,
+                   "frame_ms": 30, "frames_kept": 421, "frames_long": 9}
+    hdr, _ = ip.parse_profile("# retrogl fxprof v1 samples=10 idle=5 dropped=0\n")
+    assert hdr == {"samples": 10, "idle": 5, "dropped": 0}
+
+
+def test_icdprof_exports_name_addresses_by_the_dlls_own_export_table():
+    """--exports (2026-12-20): kernel32's TlsGetValue was 3.4% of an RtCW frame
+    on .124 and read as `kernel32.dll!?` until the export table was consulted;
+    on .243 the MiniGL, DirectSound and kernel32 have no symbols either. The
+    reader is checked against nm on a DLL built here: two exports, one of them
+    forwarded (a forward has no code, so it must not become a symbol)."""
+    import shutil
+    import subprocess
+    import tempfile
+    ip = _icdprof()
+    cc = shutil.which("i686-w64-mingw32-gcc")
+    nm = shutil.which("i686-w64-mingw32-nm")
+    if not cc or not nm:
+        import pytest
+        pytest.skip("mingw i686 toolchain absent - --exports NOT checked")
+    with tempfile.TemporaryDirectory() as d:
+        c, defs, dll = Path(d) / "t.c", Path(d) / "t.def", Path(d) / "t.dll"
+        c.write_text("__declspec(dllexport) int alpha(int x) { return x * 3 + 1; }\n"
+                     "__declspec(dllexport) int beta(int x) { return x - 7; }\n"
+                     "int __stdcall DllMain(void *h, unsigned r, void *p) { return 1; }\n")
+        defs.write_text("EXPORTS\n alpha\n beta\n gamma = kernel32.GetTickCount\n")
+        r = subprocess.run([cc, "-shared", "-O1", "-o", str(dll), str(c), str(defs)],
+                           capture_output=True, text=True)
+        assert r.returncode == 0, r.stderr
+        data = dll.read_bytes()
+        nmout = subprocess.run([nm, str(dll)], capture_output=True, text=True).stdout
+    ex = ip.pe_exports(data)
+    names = {n for _, n in ex}
+    assert names == {"export:alpha", "export:beta"}, ex
+    import struct
+    pe = struct.unpack_from("<I", data, 0x3C)[0]
+    base = struct.unpack_from("<I", data, pe + 24 + 28)[0]
+    want = {m.group(2): int(m.group(1), 16) - base
+            for m in re.finditer(r"^([0-9a-f]+) T _(alpha|beta)$", nmout, re.M)}
+    assert {n[7:]: rva for rva, n in ex} == want
+    rows = [(base + want["beta"] + 2, 5, base, "t.dll"), (base + want["alpha"], 1, base, "t.dll")]
+    _, _, per_fn = ip.summarize(rows, {"t.dll": ex})
+    assert per_fn["t.dll!~beta"] == 5 and per_fn["t.dll!~alpha"] == 1

@@ -167,6 +167,12 @@ async def main():
     ap.add_argument("--demo", default="demo1")
     ap.add_argument("--shots", default="", help="FX_V2_SHOT_SWAPS, e.g. 2,30,400")
     ap.add_argument("--no-trace", action="store_true")
+    ap.add_argument("--prof", action="store_true",
+                    help="FX_V2_PROF (fork swlibs/fxmisc/v2prof.h): sample the render thread about "
+                         "once a ms; the profile comes back as prof.txt. The sampler costs a few "
+                         "percent on a P166, so a --prof run is not a timing")
+    ap.add_argument("--prof-swaps", type=int, default=0,
+                    help="FX_V2_PROF_SWAPS: write the profile at that many swaps after the open")
     ap.add_argument("--env", action="append", default=[], type=lambda kv: tuple(kv.split("=", 1)),
                     help="NAME=VALUE set in the batch before the game (repeatable)")
     ap.add_argument("--cvar", action="append", default=[], type=lambda kv: tuple(kv.split("=", 1)),
@@ -235,13 +241,21 @@ async def main():
         trace = None if a.no_trace else WORK + "\\T.LOG"
         if trace:
             await box.cmd("DELETE " + trace)
+        env = list(a.env)
+        prof = WORK + "\\P.TXT" if a.prof else None
+        if prof:
+            await box.cmd("DELETE " + prof)
+            env.append(("FX_V2_PROF", prof))
+            if a.prof_swaps:
+                env.append(("FX_V2_PROF_SWAPS", str(a.prof_swaps)))
+            res["prof_note"] = "FX_V2_PROF was set: the sampler costs a few percent - not a timing"
         log = gd + "\\baseq2\\qconsole.log"
         await box.cmd("DELETE " + log)
         await box.put(gd + "\\baseq2\\bench.cfg", bench_cfg(a.demo))
         await box.put(gd + "\\baseq2\\fleetres.cfg", fleetres_cfg(a.gl_driver, Q2_MODES[(w, h)]))
         args = "+set basedir %s +exec bench.cfg" % gd + "".join(" +set %s %s" % kv for kv in a.cvar)
         await box.put(WORK + "\\RUN.BAT", run_bat(gd, "quake2.exe", args, trace,
-                                                   WORK + "\\S", ",".join(map(str, shot_list)), a.env))
+                                                   WORK + "\\S", ",".join(map(str, shot_list)), env))
         # COMMAND.COM with room for the variables (a default one can run out)
         line = r"LAUNCH C:\WINDOWS\COMMAND.COM /E:4096 /C %s\RUN.BAT" % WORK
         if len(line) - 7 > 127:
@@ -306,6 +320,18 @@ async def main():
                 tt = t.decode("latin-1", "replace")
                 res["trace_lines"] = tt.count("\n")
                 res["wedged"] = [l for l in tt.splitlines() if "WEDGED" in l]
+        if prof:
+            pb = await box.read(prof)
+            if pb is None:
+                res["prof"] = {"error": "no profile at %s (see trace.log)" % prof}
+            else:
+                with open(os.path.join(out, "prof.txt"), "wb") as f:
+                    f.write(pb)
+                import icdprof
+                hdr, rows = icdprof.parse_profile(pb.decode("latin-1", "replace"))
+                total, per_mod, _ = icdprof.summarize(rows, {})
+                res["prof"] = {"header": hdr, "by_address": total,
+                               "by_module": dict(per_mod.most_common())}
         got = []
         for n in shot_list:
             b = await box.read("%s\\S_%d.bmp" % (WORK, n))

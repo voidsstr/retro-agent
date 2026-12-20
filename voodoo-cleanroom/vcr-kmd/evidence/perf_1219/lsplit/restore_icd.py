@@ -19,7 +19,10 @@ from client.retro_protocol import RetroConnection
 
 SYS_ICD = r"C:\WINDOWS\system32\retroicd.dll"
 GAMES = ("doom3.exe", "quake3.exe", "quake2.exe", "ioquake3.x86.exe", "hl.exe", "unrealtournament.exe")
-LOCAL = (r"C:\Games\Quake3\retrogl.dll", r"C:\Games\Quake2Complete\retrogl.dll")
+# Quake III is C:\Games\Quake3-TeamArena on .124 (v56k_bench Quake3.root); C:\Games\Quake3 does not
+# exist there, which read back as "unreadable (error 3)" until 2026-12-20 and left the Quake III
+# copy holding whatever the last round staged
+LOCAL = (r"C:\Games\Quake3-TeamArena\retrogl.dll", r"C:\Games\Quake2Complete\retrogl.dll")
 
 
 def md5(b):

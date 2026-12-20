@@ -1,0 +1,27 @@
+[23:59:46] AA round cfg 5 (4chip-noaa) on 192.168.1.124: 11 timed cell(s), shots none
+[23:59:51]   preflight ok: {'SliAA': 0, 'SliAALive': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0, 'SliAAVendorRecipe': 1, 'PalGuard': 1, 'ClutRead': 1, 'D3DSafe': 19, 'D3DFeat': 3, 'AaFilter': None}
+[00:00:38]   [1/11] t_warm         rtcw:retrogl    1024x768x16  101.2 fps
+[00:01:23]   [2/11] t_near         rtcw:retrogl    1024x768x16  101.3 fps
+[00:02:08]   [3/11] t_dith         rtcw:retrogl    1024x768x16  101.7 fps
+[00:02:53]   [4/11] t_near_b       rtcw:retrogl    1024x768x16  101.7 fps
+[00:03:38]   [5/11] t_dith_b       rtcw:retrogl    1024x768x16  101.3 fps
+[00:04:24]   [6/11] t_bic          rtcw:retrogl    1024x768x16  101.7 fps
+[00:05:23]   [7/11] t32_near       rtcw:retrogl    1024x768x32  68.2 fps
+[00:06:25]   [8/11] t32_dith       rtcw:retrogl    1024x768x32  69.8 fps
+[00:07:16]   [9/11] q3t_warm       quake3:retrogl  1024x768x32  132.8 fps
+[00:07:57]   [10/11] q3t_near       quake3:retrogl  1024x768x32  133.5 fps
+[00:08:38]   [11/11] q3t_dith       quake3:retrogl  1024x768x32  133.7 fps
+[00:08:39]   diag after: {'SliAALive': 0, 'SliAA': 0, 'SliAAAutoOff': 55, 'SliPersistAll': 0}; ring 1444699 bytes
+[00:08:39] round done -> voodoo-cleanroom/vcr-kmd/evidence/perf_1219/trilin/round_trilin/round.json
+[00:08:39]   t_warm         1024x768x16  101.2
+[00:08:39]   t_near         1024x768x16  101.3
+[00:08:39]   t_dith         1024x768x16  101.7
+[00:08:39]   t_near_b       1024x768x16  101.7
+[00:08:39]   t_dith_b       1024x768x16  101.3
+[00:08:39]   t_bic          1024x768x16  101.7
+[00:08:39]   t32_near       1024x768x32  68.2
+[00:08:39]   t32_dith       1024x768x32  69.8
+[00:08:39]   q3t_warm       1024x768x32  132.8
+[00:08:39]   q3t_near       1024x768x32  133.5
+[00:08:39]   q3t_dith       1024x768x32  133.7
+[00:08:39] autodeploy hold released

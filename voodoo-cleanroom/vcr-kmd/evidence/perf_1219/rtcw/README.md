@@ -144,11 +144,34 @@ extension choices.
    `GL_LINEAR_MIPMAP_NEAREST` whenever the combine extension is present (the V5), following dBorca's
    comment that Napalm cannot do single-pass trilinear with its combiners set the way Mesa sets them.
    That is why trilinear is free for us (100.3 stock against 100.7 bilinear) and costs Wicked3D 10 %
-   (106.4 against 118.0). Wicked3D does some form of trilinear. It downloads the same texel bytes with it
-   as without (49.2 against 49.0 MB), so it is not the odd/even level split across two TMUs. Which mode it
-   uses is not yet known. **`.124`'s own RtCW config asks for trilinear, so players there get bilinear.**
-   That is an image-quality gap to close, and the reason the speed comparison above uses `bic` on both
-   sides.
+   (106.4 against 118.0). Its texture downloads do not change with it: 673 mip-map downloads, 2947
+   levels, 49.2 against 49.0 MB. **`.124`'s own RtCW config asks for trilinear, so players there get
+   bilinear.** That is an image-quality gap to close, and the reason the speed comparison above uses
+   `bic` on both sides.
+
+   **What Wicked3D's trilinear is: the chip's LOD dither, not a blend of two levels.** Read from its
+   code (`gl/openglv5.dll`, preferred base 0x10000000):
+   - `glTexParameter(GL_TEXTURE_MIN_FILTER)` (0x10014027) stores a Glide mip-map mode in the texture's
+     record (table 0x100737fc, 372 bytes a texture, field +0x1c). A `*_MIPMAP_LINEAR` filter gets
+     `GR_MIPMAP_NEAREST_DITHER` (2), a `*_MIPMAP_NEAREST` one `GR_MIPMAP_NEAREST` (1).
+   - The state flush (0x100023ed / 0x100024cd) hands that to `grTexMipMapMode(tmu, mode, FXFALSE)` on
+     each TMU. It never sets `lodBlend`.
+   - `grTexSource` is always called with `evenOdd = 3` (both level sets), so there is no odd/even
+     split.
+   - At context creation it calls `grEnable(GR_ALLOW_MIPMAP_DITHER)` (0x10029f1c). Without that call our
+     Glide ignores the dither request (`gtex.c`: `if (gc->state.allowLODdither)`).
+   - `HKLM\Software\Metabyte` `WickedGL_MipMap_Dither` (0x1002a4c9) chooses the mode. Absent or 0
+     dithers trilinear requests only, 1 dithers every mip-mapped filter, and 2 never dithers
+     and skips the `grEnable`.
+
+   So each pixel takes one bilinear sample from a level chosen by a dithered LOD, and the visible line
+   where the mip level changes becomes a stippled band. Our ICD already makes the same `grEnable` call
+   (`fxdd.c`) and would only need the mapping. 3dfx's own SGL ICD did what ours does (`SST_TEX.C`:
+   `GL_LINEAR_MIPMAP_LINEAR: /* XXXshui unsupported by sst */` -> `GR_MIPMAP_NEAREST`). **Under
+   multi-sample AA the question goes away:** our Glide replaces both modes with its sub-sample LOD
+   dither (`FX_GLIDE_LOD_SUBSAMPLE_DITHER`, on by default), which blends two levels in the AA resolve.
+   Candidate `RETROGL_TRILINEAR=dither` (ICD 0.1.101-cull2) gives a non-AA trilinear request
+   Wicked3D's mode. Its pictures and cost are in [`../trilin/`](../trilin/).
 5. **Wicked3D's picture on vcr-kmd is in the corner of a 1152x864 @ 60 Hz screen, and that is
    Wicked3D's own request.** `fbshot/w3d_1024x16/fbshot.png` (`vcrctl fbshot --clut`, 117.8 fps that run)
    shows the game's 1024x768 in the lower-left of a 1152x864 frame. The top 96 rows and the right 128

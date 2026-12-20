@@ -12,6 +12,7 @@ Reads the fork clone under voodoo-cleanroom/build/retro3dfx-glide-v2
 (gitignored) and SKIPS loudly when it is absent.
 """
 import math
+import re
 import shutil
 import subprocess
 import tempfile
@@ -491,3 +492,123 @@ def test_glide2_never_packs_alpha_alone():
     hdr = g.rsplit("_grUpdateTriPacketHdr(FxU32 paramMask,", 1)[1].split("_grRebuildDataList", 1)[0]
     assert hdr.count("paramMask &= ~SSTCP_PKT3_PACKEDCOLOR;") == 2
     assert "gc->cmdTransportInfo.paramMask = paramMask;" in hdr
+
+
+# ======================================================================
+# 2026-12-20: FX_V2_PROF (fork swlibs/fxmisc/v2prof.h) - a sampling profiler
+# inside both cvg Glides. .243 is a P166 and CPU-bound: Quake II runs the same
+# frame rate at 640x480 and 800x600, and Windows 98 has no profiler to say
+# whether the time is the game's, 3dfx's MiniGL's, our Glide's or the
+# kernel's. The file it writes is the MesaFX ICD's fxprof format, so
+# scripts/benchmarks/icdprof.py reads it (v2run.py --prof fetches it).
+# ======================================================================
+
+def _v2prof_h():
+    h = FORK / "swlibs/fxmisc/v2prof.h" if FORK else None
+    if h is None or not h.is_file():
+        pytest.skip("v2prof.h absent in the fork clone - FX_V2_PROF NOT checked")
+    return h
+
+
+def test_v2prof_table_gate_and_number_parse():
+    hdr = _v2prof_h()
+    cc = shutil.which("gcc")
+    if not cc:
+        pytest.skip("gcc absent - FX_V2_PROF helpers NOT checked")
+    drv = r"""
+#include <stdio.h>
+#include <string.h>
+#include "%s"
+static v2prof_table t;
+int main(void){
+  unsigned long k, n = 0, c = 0, want, a, got = 0;
+  v2prof_add(&t, 0x10001234UL); v2prof_add(&t, 0x10001234UL); v2prof_add(&t, 0x10005678UL);
+  for (k = 0; k < V2PROF_SLOTS; k++) if (t.eip[k]) { n++; if (t.eip[k] == 0x10001234UL) c = t.cnt[k]; }
+  printf("%%lu %%lu %%lu\n", n, c, t.dropped);
+  { int r0 = v2prof_add(&t, 0); printf("%%d %%lu\n", r0, t.dropped); }
+  memset(&t, 0, sizeof t);
+  want = v2prof_hash(0x00400000UL);
+  for (a = 0x00400000UL; got < V2PROF_PROBES + 3 && a < 0x80000000UL; a++)
+    if (v2prof_hash(a) == want) { v2prof_add(&t, a); got++; }
+  printf("%%lu %%lu\n", got, t.dropped);
+  printf("%%d %%d %%d %%d %%d\n", v2prof_gate(1100, 1000, 1), v2prof_gate(1101, 1000, 1),
+         v2prof_gate(1050, 1000, 0), v2prof_gate(0x10UL, 0xfffffff0UL, 1), v2prof_gate(1000, 1000, 1));
+  printf("%%lu %%lu %%lu %%lu %%lu\n", v2prof_parse_ulong("1200"), v2prof_parse_ulong(" 42x"),
+         v2prof_parse_ulong(""), v2prof_parse_ulong(NULL), v2prof_parse_ulong("99999999999"));
+  printf("%%lu\n", v2prof_hash(0x1234UL) == v2prof_hash(0x1234UL + 0x100000000ULL * (sizeof(long) > 4)));
+  return 0; }
+""" % hdr
+    with tempfile.TemporaryDirectory() as d:
+        c = Path(d) / "t.c"
+        c.write_text(drv)
+        exe = Path(d) / "t"
+        r = subprocess.run([cc, "-O1", "-Wall", str(c), "-o", str(exe)], capture_output=True, text=True)
+        assert r.returncode == 0, r.stderr
+        out = subprocess.run([str(exe)], capture_output=True, text=True).stdout.splitlines()
+    assert out[0] == "2 2 0"            # one slot per address, counts kept
+    assert out[1] == "0 1"              # EIP 0 is the empty-slot marker: dropped, never stored
+    assert out[2] == "67 3"             # one start slot: 64 probes fit, the next 3 are dropped
+    # 100 ms is inside the gate, 101 is not; nothing counts before the first swap;
+    # the 32-bit tick count wraps
+    assert out[3] == "1 0 0 1 1"
+    assert out[4] == "1200 42 0 0 999999999"
+    assert out[5] == "1"                # the hash sees only the low 32 bits on a 64-bit host
+
+
+def test_v2prof_is_hooked_at_open_swap_close_shutdown_and_detach_in_both_glides():
+    _v2prof_h()
+    for tree in (TREE, TREE3):
+        if tree is None:
+            pytest.skip("a cvg tree is absent - FX_V2_PROF hooks NOT checked")
+        src_dir = tree / ("glide/src" if (tree / "glide/src").is_dir() else "glide3/src")
+        gsst = (src_dir / "gsst.c").read_text(errors="replace")
+        gglide = (src_dir / "gglide.c").read_text(errors="replace")
+        gpci = (src_dir / "gpci.c").read_text(errors="replace")
+        # after the splash: the splash's own swaps are not the game's frames
+        assert ("  _GlideRoot.windowsInit = FXTRUE; /* to avoid race with grSstControl() */\n"
+                "  v2prof_open();" in gsst), src_dir
+        assert gsst.index("v2prof_open();") > gsst.index("grSplash(0.0f, 0.0f,")
+        close = gsst.split("GR_ENTRY(grSstWinClose", 1)[1][:1200]
+        assert 'v2prof_snapshot("close");' in close
+        swap = gglide.split("GR_ENTRY(grBufferSwap", 1)[1][:900]
+        assert "v2prof_swap();" in swap
+        shut = gglide.split("GR_ENTRY(grGlideShutdown", 1)[1][:400]
+        assert 'v2prof_close("shutdown");' in shut
+        det = gpci.split("case DLL_PROCESS_DETACH:", 1)[1][:500]
+        assert det.index('v2prof_close("detach");') < det.index("grGlideShutdown();")
+        # the implementation is compiled in exactly one file per Glide
+        impl = [p.name for p in src_dir.glob("*.c")
+                if "#define V2PROF_IMPL" in p.read_text(errors="replace")]
+        assert impl == ["gglide.c"], (src_dir, impl)
+
+
+def test_v2prof_sampler_holds_nothing_while_the_target_is_suspended():
+    h = _v2prof_h().read_text()
+    loop = h.split("v2prof_main(LPVOID unused)", 1)[1].split("return 0;", 1)[0]
+    held = loop.split("SuspendThread(v2prof_target)", 1)[1].split("ResumeThread(v2prof_target)", 1)[0]
+    called = set(re.findall(r"\b([A-Za-z_]\w*)\s*\(", held))
+    # kernel32's GetThreadContext and a write to a static table: no heap, no CRT,
+    # nothing that can wait on a lock (on Windows 9x, the Win16Mutex) the
+    # suspended thread may hold
+    assert called <= {"if", "GetThreadContext", "v2prof_add"}, called
+    # Windows 95/98 refuse CreateThread with lpThreadId NULL (error 87)
+    assert re.search(r"CreateThread\(NULL, 0, v2prof_main, NULL, 0, &tid\)", h)
+    # winmm is LoadLibrary'd: the Glide gains no import
+    assert 'LoadLibraryA("winmm.dll")' in h
+
+
+def test_v2prof_header_line_is_read_by_icdprof():
+    h = _v2prof_h().read_text()
+    fmt = re.search(r'wsprintfA\(line, "(# retrogl fxprof v1 [^"]*)"\s*"([^"]*)"', h)
+    assert fmt, "the profile's header format string moved"
+    line = (fmt.group(1) + fmt.group(2)).replace("\\r\\n", "")
+    vals = iter(["512", "40", "3", "7", "689", "28000", "shutdown", ""])
+    line = re.sub(r"%(lu|s)", lambda m: next(vals), line)
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(
+        "icdprof", Path(__file__).resolve().parents[2] / "scripts/benchmarks/icdprof.py")
+    ip = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(ip)
+    hdr, rows = ip.parse_profile(line + "\n0040a000 5 00400000 C:\\GAMES\\Q2\\QUAKE2.EXE\n")
+    assert hdr == {"samples": 512, "idle": 40, "dropped": 3, "v16": 7, "swaps": 689, "ms": 28000}
+    assert rows == [(0x40A000, 5, 0x400000, "quake2.exe")]
