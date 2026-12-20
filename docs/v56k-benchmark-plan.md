@@ -201,6 +201,52 @@ The durable host-2 set is `v56k_sweep_192.168.1.124/`.
 | 128 MB vs 256 MB VBIOS switch | untouched under AmigaMerlin | — | physical switch; user action |
 | Other drivers: official 3dfx 1.04.00 (Win2K), SFFT, in-house stacks | not run | — | each is a full re-run of the matrix |
 
+### Resume point (2026-12-19 21:00) - `.124` runs ICD 0.1.99; DOOM 3's light split at revision 4; the 32-bit gap is half texture depth; RtCW's "-27 %" was a 16-bit row
+
+- **`.124` now** (read by tonight's rounds): system ICD `retroicd.dll` = **0.1.99 `b28e5e02`**
+  (since 2026-12-18 11:05; every row's `icd_md5` says so), `system32\glide3x.dll` = Glide 094 C
+  `d2c099dc`, `glide2x.dll` = our g2on3 `2902ff25`, kernel vcr-kmd (`vcrmp.sys` `a47e964c`,
+  `vcrdd.dll` `f8364ee6`). AmigaMerlin's files still in system32 (`3dfxOGL.dll` `8912a138`,
+  `3dfxvs.dll`, the miniport, `glide2x_am31`/`glide3x_am31`) should load in no lane we run;
+  removing them one class per clean boot, with that checked each time, is step 4 of
+  `voodoo-cleanroom/docs/amigamerlin-removal.md` (steps 1-3 and 3b done; the R11
+  rollback package is on the share at `Utility/Drivers/AmigaMerlin-3.1-R11-xp-x86/`).
+- **Released since 12-17:** 0.1.98 (our FXT1 encoder, 12-17) and 0.1.99 (`RETROGL_CUBEMAP`
+  defaults to `doom3`: face mode in DOOM 3, 12-18). **Library, 12-19 (`beb34017`):** no
+  game-local 3dfx splash plugin (Carmageddon 2, Unreal Gold ship `*.game`; the launchers delete a
+  live copy), and DOOM 3's launchers add `+set image_useNormalCompression 1` where vcrmp runs and
+  retroicd is the system ICD. Resynced and checked on `.133` and `.143`; `.184` was off (two queued
+  tasks); `.124`'s resync and launcher/splash checks (queue H4/H5) are still to run.
+- **Rejected 12-19: `RETROGL_TEXREVAL`** (`perf_1219/icd100/`): 0.2 % of DOOM 3's hardware checks
+  were skippable.
+- **B1, `RETROGL_LIGHTSPLIT` (DOOM 3's per-vertex light term cut at edge midpoints,
+  `perf_1219/lsplit/`):** revision 1 cut nothing (DOOM 3's bump pass reads the destination
+  alpha); revision 2 (`725ed4b5`) gives a better picture at **-11.7 %** at 640x480 (12.0 -> 10.6)
+  and -5.3 % at 1024x768; revision 3 (`4178176f`) the same picture and cost. Its profile puts the
+  cost on memory: 1,235 of the light split's 7,014 samples are the edge set's probe load (a 64 KB
+  table, cold on every ~22-triangle set). Revision 4 (`1cb0d68b`, fork `f2d7ec2`) sizes the set
+  to the draw, cuts exactly what revision 3 cut (native test, 0 differences), and **its gate is
+  running** (`run_lsplit4.sh`, started 20:20). The keep rule is still the cost: if revision 4 does
+  not close most of the 1.4 fps, B1 ships opt-in at most.
+- **R2, the 32-bit fill gap (`perf_1219/texbits/`):** Quake III 1024x768x32 with 16-bit textures
+  is +7.3 % (130.0 against 121.2, A-B-A-B) and +12.4 % at 1280x1024 (89.7 / 79.8, 117.6 M frame
+  pixels/s). Half the 32-bit cost is texel reads, so the lever is texture bandwidth, not the ICD.
+  The bench keeps `r_texturebits` = colour depth.
+- **R3, RtCW: the queue's "-27 % at 1024x768x32" (67.2 against Wicked3D's 91.9) is not a
+  like-for-like gap**: Wicked3D renders 16-bit colour at every requested depth, and its September
+  rows very probably stored compressed textures (RtCW's default; `perf_1205/reports/oglglide.md`).
+  At 16-bit ours trailed it by 10-20 % in December, flat across resolution, so per-triangle GPU work
+  is the suspect. **Next on `.124`:** `perf_1219/rtcw/run_rtcw.sh` (16-bit at three resolutions,
+  compressed against not, both depths profiled). A Wicked3D-over-our-Glide cell, the same-stack
+  comparison, has never run and could wedge the box: run it last.
+- **Voodoo 2 (`.243`, off since the afternoon):** the `voodoo2-g3` Glides (our splash in both,
+  COMMAND_TRANSPORT) are level with 3dfx's in the Win98 86Box VM (35.4 against 35.7 fps) and have
+  not run on `.243` yet.
+- **Then, on `.124`, one clean boot each:** H4/H5 (resync, the DOOM 3 launcher at defaults, the
+  splash proof), H9 (AmigaMerlin step 4's first class), H6-H8 (the g2on3 gates), the Wicked3D cell.
+- **Still waiting on the user:** the DOOM 3 asm stage, the Quincunx CRT verdict, AAF rounds D7/D6,
+  the panel's AA tab, publishing panel 2.4.5/2.4.6, the 85 Hz A/B, the RtCW lane question.
+
 ### Resume point (2026-12-17 10:05) - `.124` runs ICD 0.1.97; panel 2.4.5 on master; AmigaMerlin removal planned
 
 - **`.124` now:** system ICD `retroicd.dll` = **0.1.97 `bfe7079f`** (switched 09:57, read back; 0.1.94
