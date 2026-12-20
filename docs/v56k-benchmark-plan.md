@@ -213,10 +213,42 @@ The durable host-2 set is `v56k_sweep_192.168.1.124/`.
 | UT99 436 (D3DDrv -> AmigaMerlin D3D HAL) | **cfg 5: 1024x768 69.1, 800x600 69.5**; dies at 1280x960+ | **cfg 5: 800x600 68.1 — UT99's real 32-bit route**; dies at 1024x768/32 and above (`process-exited`, records kept) | the answer to "UT99 wouldn't go 32-bit": use D3DDrv at 800x600 |
 | RtCW (`rtcw:openglv5`) | **116-127 fps @640x480 cfg 2** | sweeping | loads its bundled Wicked3D `gl/openglv5.dll` on the first launch after an `r_glDriver` change regardless of `+set`/config (mechanism not fully established). Removing the file to force the ICD WEDGED the box — the runner reads back which ICD loaded instead |
 | Serious Sam TFE / TSE (OpenGL) | not yet measured | not yet measured | the first harness bypassed the staged **disc-mount launcher** and got the CD check it exists to prevent — a harness fault. The bench launcher is now generated from the fleet mount template; untested on the box |
-| Unreal Gold / Deus Ex (Glide) | not run | not run | UE1 `-benchmark` never exits; needs the UTbench-style route |
+| Unreal Gold / Deus Ex (Glide) | **H8 running 2026-12-20** (g2on3 against AmigaMerlin's translator, cfg 5) | refused: GlideDrv is Glide 2.x, no 32-bit framebuffer | UE1 `-benchmark` never exits. Both now use the engine's own TimeDemo (`v56k_bench` `UnrealGoldFlyby`, `DeusExIntro`; method in `voodoo-cleanroom/vcr-kmd/evidence/perf_1220/ue1_timedemo/README.md`) |
 | AA settings cfg 1/3/4/6/7/8 | **blocked** — AA never engages via registry/env on AmigaMerlin's Glide; OUR Glide turns cfg 1 into a malformed 4-chip request and AmigaMerlin's kernel deep-wedges on it (2026-09-26 03:23); on vcr-kmd cfg 1/3/7 all wedged (2026-09-26 16:50) | — | supervised only. The safety net is built and its refusals proven on 86Box, not on silicon and not on master (resume point 2026-09-27 07:30: deploy dependency + steps 15-20); vendor golden via §4.1 |
 | 128 MB vs 256 MB VBIOS switch | untouched under AmigaMerlin | — | physical switch; user action |
 | Other drivers: official 3dfx 1.04.00 (Win2K), SFFT, in-house stacks | not run | — | each is a full re-run of the matrix |
+
+### Resume point (2026-12-20 05:00) - `.124` runs ICD 0.1.100; g2on3 holds under 2x/4x/8x AA (H7); UE1 titles are timed by their own TimeDemo; H8 next
+
+- **`.124` now:** system ICD `retroicd.dll` = **0.1.100 `aa5b20e2`**, deployed with every game-local
+  copy since 2026-12-20 02:28 (`d2b6d9f7`). `RETROGL_LIGHTSPLIT` ships opt-in: revision 4 gave no
+  gain (`c630e584`). Glide is unchanged: system32 `glide3x.dll` = 094 C `d2c099dc`, `glide2x.dll` =
+  g2on3 `2902ff25`, kernel vcr-kmd (`vcrmp.sys` `a47e964c`, `vcrdd.dll` `f8364ee6`). Box state: cfg 5,
+  `SliAA` 0, `SliAALive` 0, no autodeploy hold.
+- **Done since 12-19 21:00 (queue `voodoo-cleanroom/docs/research/v5-1219/04-queue.json`):**
+  - **H5:** library fix B3 holds on `.124`. Our splash was photographed on the V5 6000, and Unreal
+    Gold's WM_CLOSE is GlideDrv failing to go windowed (`perf_1219/library_b3`).
+  - **H9:** AmigaMerlin removal step 2. `3dfxSpl2.dll` is retired, and four Glide 2 titles run
+    unchanged without it (`perf_1219/am_cleanup`).
+  - **H6:** not run, by decision: Glide 2 has no 32-bit framebuffer.
+  - **H7:** g2on3 under plain AA, UT 436 1024x768x16, four chips: 2x 59.0-59.2, 4x 43.0 and 8x
+    24.4-24.5 fps, with no wedge. UT's own `Shot` under live AA returned correct frames
+    (`v56k_bench --engine-shot`, `perf_1219/g2on3_gates/aa/README.md`).
+  - **Rejected:** `RETROGL_CULL`. **Stays opt-in:** `RETROGL_TRILINEAR=dither` (1.5-8.6 % in candidate
+    cull3). Our h5 TRILIST pictures match within the frozen frame's own run-to-run spread.
+- **New bench routes:**
+  - `doom3:allours`: DOOM 3 on our ICD over a game-local h5 Glide.
+  - `--engine-shot` for UT 436.
+  - **Unreal Gold and Deus Ex timed by the engine's own TimeDemo.** Unreal Gold runs its castle flyby
+    via `-EXEC=` and quits itself; Deus Ex runs its intro via `open 00_Intro` and quits on F10=Exit,
+    with `User.ini` put back. Both were proven under Wine (`perf_1220/ue1_timedemo/README.md`).
+  - Below 200 fps a flyby cycle is about 52 s and the Deus Ex intro about 134 s.
+- **Next on `.124`, one clean boot each:**
+  - H8: `perf_1220/ue1_timedemo/run_h8.sh`, ours against AmigaMerlin's translator, game-local, interleaved.
+  - The TRILIST gate: `perf_1220/trilist/gate/run_gate.sh`.
+  - H10.
+- **Voodoo 2 (`.243`):** back up 2026-12-20, with another session's Keen testing on it. The A/B batch
+  `voodoo-cleanroom/voodoo2/plans/ab1220.json` is still to run.
 
 ### Resume point (2026-12-19 21:00) - `.124` runs ICD 0.1.99; DOOM 3's light split at revision 4; the 32-bit gap is half texture depth; RtCW's "-27 %" was a 16-bit row
 

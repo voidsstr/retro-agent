@@ -1,0 +1,12 @@
+[02:22:09] batch ab1220 on 192.168.1.243:9898 - 15 cell(s)
+[02:22:09] GAMESYNC done (titles 179/225, failed_files 0)
+[02:22:09] safe-reboot ...
+  192.168.1.243 MACs: 00:a0:24:b9:e9:fb
+  hold armed for 00:a0:24:b9:e9:fb
+  no DOS boxes left open
+  rebooting 192.168.1.243: OK
+  agent gone after 18s - waiting for it to come back
+  192.168.1.243: activation UNKNOWN - could not read LICSTATUS (LICSTATUS only works on Windows NT/2K/XP (not Win9x)); continuing
+192.168.1.243: went down but did NOT come back within 900s - it needs someone at the machine
+[02:37:42] STOPPED: RuntimeError: safe-reboot.py exit 7
+[02:37:42] summary: voodoo-cleanroom/voodoo2/results/batch_20261220-022209_ab1220/summary.md

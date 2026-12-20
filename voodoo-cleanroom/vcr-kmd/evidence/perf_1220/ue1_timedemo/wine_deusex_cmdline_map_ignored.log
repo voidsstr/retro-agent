@@ -1,0 +1,146 @@
+Log: Log file open, 12/20/26 09:04:41
+Init: Name subsystem initialized
+Init: Detected: Microsoft Windows NT 6.1 (Build: 7601)
+Init: Version: 1100
+Init: Compiled: Jan 29 2001 16:45:52
+Init: Command line: 00_Intro -nosound -EXEC=DXTD.TXT
+Init: Base directory: Z:\dx\SYSTEM\
+Init: Character set: Unicode
+Log: Bound to Engine.dll
+Log: Bound to Core.dll
+Log: Bound to Window.dll
+Init: Object subsystem initialized
+Log: Cd Path: Z:\dx\
+Init: Computer: B3264BADEC6E
+Init: User: wine
+Init: Memory total: Phys=2097151K Pagef=4193791K Virt=2097024K
+Init: Working set: 2000000 / 2000000
+Init: CPU Speed=3686.405268 MHz
+Init: CPU Page size=4096, Processors=24
+Init: CPU Detected: PentiumPro-class processor (GenuineIntel)
+Init: CPU Features: CMov FPU RDTSC PAE MMX KNI
+Log: Bound to DeusEx.dll
+Log: Bound to Extension.dll
+Log: Bound to ConSys.dll
+Log: Loading: Package DeusEx
+Log: Loading: Package Core
+Log: Loading: Package Engine
+Log: Loading: Package Extension
+Log: Loading: Package DeusExCharacters
+Log: Loading: Package DeusExUI
+Log: Loading: Package DeusExItems
+Log: Loading: Package Effects
+Log: Bound to Fire.dll
+Log: Loading: Package Fire
+Log: Loading: Package ConSys
+Log: Loading: Package DeusExSounds
+Log: Loading: Package DeusExDeco
+Log: Loading: Package UBrowser
+Log: Loading: Package UWindow
+Log: Bound to IpDrv.dll
+Log: Loading: Package IpDrv
+Log: Bound to DeusExText.dll
+Log: Loading: Package DeusExText
+Log: Loading: Package Ambient
+Log: Loading: Package MoverSFX
+Log: Loading: Package IpServer
+Log: Loading: Package MPCharacters
+Init: Unreal engine initialized
+Log: Bound to WinDrv.dll
+Init: Mouse info: 6 10 1
+Init: Initializing DirectDraw
+Log: DirectDraw drivers:
+Log:    display (DirectDraw HAL)
+Init: DirectDraw initialized successfully
+Init: Client initialized
+Log: Bound to Render.dll
+Log: Loading: Package Render
+Init: Lighting subsystem initialized
+Init: Rendering initialized
+Log: LoadMap: entry.dx
+Log: Loading: Package Entry
+Log: Loading: Package Title_Music
+Log: Game class is 'DeusExGameInfo'
+Log: Bringing Level Entry.MyLevel up for play (0)...
+ScriptLog: InitGame: 
+ScriptLog: Base Mutator is Entry.Mutator0
+Log: Browse: DX.dx?Name=Player?Class=DeusEx.JCDentonMale
+Log: Doing load, not loadgame
+Log: Current mission number is -1, next is -1
+Log: LoadMap: DX.dx?Name=Player?Class=DeusEx.JCDentonMale
+Log: Loading: Package DX
+Log: Collecting garbage
+Log: Purging garbage
+Log: Unloading: Package Render
+Log: Garbage: objects: 33603->33602; refs: 372156
+Log: Game class is 'DeusExGameInfo'
+Log: Bringing Level DX.MyLevel up for play (0)...
+ScriptLog: InitGame: ?Name=Player?Class=DeusEx.JCDentonMale
+ScriptLog: Base Mutator is DX.Mutator1
+Init: Initialized moving brush tracker for Level DX.MyLevel
+ScriptLog: Login: Player
+Init: *** DEUS EX VERSION Mon Mar 19 12:06:14 2001 v1.112fm ***
+Log: Possessed PlayerPawn: JCDentonMale DX.JCDentonMale0
+ScriptLog: All inventory from Player is accepted
+Init: Input system initialized for WindowsViewport0
+Log: Opened viewport
+Log: Bound to SoftDrv.dll
+Init: Game engine initialized
+Log: Startup time: 3.345918 seconds
+Log: FactoryCreateText: TextBuffer with TextBufferFactory (0 1 DXTD.TXT)
+Log: Execing DXTD.TXT
+Log: appRequestExit(0)
+Exit: Preparing to exit.
+Log: Purging garbage
+Log: Unbound to Engine.dll
+Log: Unbound to Core.dll
+Log: Unbound to Window.dll
+Log: Unbound to DeusEx.dll
+Log: Unbound to Extension.dll
+Log: Unbound to ConSys.dll
+Log: Unloading: Package DeusEx
+Log: Unloading: Package Core
+Log: Unloading: Package Engine
+Log: Unloading: Package Extension
+Log: Unloading: Package DeusExCharacters
+Log: Unloading: Package DeusExUI
+Log: Unloading: Package DeusExItems
+Log: Unloading: Package Effects
+Log: Unbound to Fire.dll
+Log: Unloading: Package Fire
+Log: Unloading: Package ConSys
+Log: Unloading: Package DeusExSounds
+Log: Unloading: Package DeusExDeco
+Log: Unloading: Package UBrowser
+Log: Unloading: Package UWindow
+Log: Unbound to IpDrv.dll
+Log: Unloading: Package IpDrv
+Log: Unbound to DeusExText.dll
+Log: Unloading: Package DeusExText
+Log: Unloading: Package Ambient
+Log: Unloading: Package MoverSFX
+Log: Unloading: Package IpServer
+Log: Unloading: Package MPCharacters
+Exit: Game engine shut down
+Log: Unbound to WinDrv.dll
+Log: DirectDraw End Mode
+Log: Flushing cache
+Exit: DirectDraw released
+Exit: Windows client shut down
+Log: Unbound to Render.dll
+Exit: Lighting subsystem shut down
+Exit: Rendering shut down
+Log: Unloading: Package Entry
+Log: Unloading: Package Title_Music
+Log: Unloading: Package DX
+Init: Shut down moving brush tracker for Level DX.MyLevel
+Log: Unbound to SoftDrv.dll
+Log: Garbage: objects: 33971->0; refs: 372156
+Exit: Object subsystem successfully closed.
+Exit: Exiting.
+Uninitialized: Name subsystem shut down
+Uninitialized: Memory Allocation Status
+Uninitialized: Curr Memory  0.069M /  1.996M
+Uninitialized: Peak Memory  55.431M /  57.258M
+Uninitialized: Allocs         152 Current /  16987391 Total
+Uninitialized: Log file closed, 12/20/26 09:10:43

@@ -1,0 +1,105 @@
+{
+ "host": "192.168.1.124",
+ "cfg": 6,
+ "label": "4chip-2xaa",
+ "started": "2026-12-20T03:31:33",
+ "cells": [
+  {
+   "name": "ut_aa_warm",
+   "title": "ut99:glide",
+   "res": "1024x768",
+   "depth": 16,
+   "extra": [],
+   "fps": 59.13,
+   "seconds": 230.7,
+   "bench_rc": 0
+  },
+  {
+   "name": "ut_aa_1024",
+   "title": "ut99:glide",
+   "res": "1024x768",
+   "depth": 16,
+   "extra": [],
+   "fps": 59.18,
+   "seconds": 229.7,
+   "bench_rc": 0
+  },
+  {
+   "name": "ut_aa_1024_b",
+   "title": "ut99:glide",
+   "res": "1024x768",
+   "depth": 16,
+   "extra": [],
+   "fps": 58.98,
+   "seconds": 229.1,
+   "bench_rc": 0
+  },
+  {
+   "name": "ut_aa_shot",
+   "title": "ut99:glide",
+   "res": "1024x768",
+   "depth": 16,
+   "extra": [
+    "--engine-shot",
+    "--env",
+    "RETRO_GLIDE_AA_LFB_READ=1"
+   ],
+   "fps": 58.99,
+   "seconds": 229.2,
+   "bench_rc": 0
+  }
+ ],
+ "shots": null,
+ "stopped": null,
+ "aaf": {},
+ "aaf_env": [],
+ "attended": false,
+ "filter_proven": false,
+ "shots_env": {},
+ "autodeploy_hold": "held until 2026-12-20 04:27:43",
+ "reboot": "activation ok: activated (LICSTATUS/WMI), no activation nag\n  192.168.1.124 MACs: 00:d0:b7:40:96:a9\n  hold armed for 00:d0:b7:40:96:a9\n  rebooting 192.168.1.124: OK\n  agent gone after 10s - waiting for it to come back\n  192.168.1.124 is BACK, agent answering, 93s after going down",
+ "gamesync_before": {
+  "state": "idle",
+  "current_title": "",
+  "elapsed_s": 0,
+  "files_written": 0,
+  "titles_done": 0,
+  "titles_total": 0
+ },
+ "diag_before": {
+  "SliAA": 0,
+  "SliAALive": 0,
+  "SliAAAutoOff": 55,
+  "SliPersistAll": 0,
+  "SliAAVendorRecipe": 1,
+  "PalGuard": 1,
+  "ClutRead": 1,
+  "D3DSafe": 19,
+  "D3DFeat": 3,
+  "AaFilter": null
+ },
+ "aaf_leftovers_before": [],
+ "aaf_unreadable_before": [],
+ "glide_switches_stored_before": [],
+ "arm": {
+  "SliAA": 1,
+  "ok": true
+ },
+ "updated": "2026-12-20T03:51:33",
+ "disarm": {
+  "SliAA": 0,
+  "glide_svc_cfg": "5",
+  "glide_class_cfg": "5",
+  "aaf_removed": [],
+  "aaf_left": [],
+  "aaf_unreadable": [],
+  "ok": true
+ },
+ "diag_after": {
+  "SliAALive": 0,
+  "SliAA": 0,
+  "SliAAAutoOff": 55,
+  "SliPersistAll": 0
+ },
+ "finished": "2026-12-20T03:51:33"
+}

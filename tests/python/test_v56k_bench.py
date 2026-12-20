@@ -3740,3 +3740,159 @@ def test_a_gamesync_during_a_cell_is_said_on_the_row(bench):
     for i in [m for m in range(len(run_one)) if run_one.startswith("add_note(row, close_note)\n", m)]:
         rest = run_one[i + len("add_note(row, close_note)\n"):].lstrip(" ")
         assert rest.startswith("add_note(row, gs_note)"), rest[:60]
+
+
+def test_unreal_gold_is_timed_by_its_own_castle_flyby_and_closes_itself(bench, monkeypatch):
+    """Unreal Gold (queue H8, 2026-12-20): `-benchmark` never exits on UE1, so the title is timed
+    by Engine.TimeDemo's castle flyby, started through -EXEC= and ended by the engine's own `exit`
+    after the last cycle - never a keypress, never WM_CLOSE (which drops GlideDrv into a failing
+    windowed re-open). The row is the WARM cycles: cycle 1 carries the texture uploads. The exec
+    file is the bench's own and is removed again after the cell (_KeptFiles)."""
+    import asyncio
+    _fresh(bench)
+    t = bench.TITLES["unrealgold"]("glide")
+    assert type(t).__name__ == "UnrealGoldFlyby" and t.tid == "unrealgold:glide"
+    assert t.proc == "Unreal.exe" and t.log.endswith(r"System\Unreal.log")
+    bat = t.launch_bat({"FX_GLIDE_SWAPINTERVAL": "0"})
+    assert "set FX_GLIDE_SWAPINTERVAL=0" in bat
+    assert "Unreal.exe Unreal.unr -nosound -EXEC=V56KTD.TXT" in bat
+    assert "-benchmark" not in bat
+    # Glide 2 has no 32-bit framebuffer: the glide lane refuses 32, the others do not
+    assert t.supports(1024, 768, 16) is None
+    assert "no 32-bit" in (t.supports(1024, 768, 32) or "")
+    assert bench.TITLES["unrealgold"]("d3d").supports(1024, 768, 32) is None
+    # ... and UT 436 says the same, from the same helper
+    assert bench.TITLES["ut99"]("glide").supports(1024, 768, 32) == t.supports(1024, 768, 32)
+
+    # the log lines the engine writes (Wine, software renderer, 2026-12-20)
+    raw = ("Log: Execing V56KTD.TXT\nScriptLog: *************************\n"
+           "ScriptLog: Cycle #1: 535.005554 FPS (10381 frames, 19.403538 seconds)\n"
+           "ScriptLog: Cycle #2: 525.882385 FPS (10383 frames, 19.743959 seconds)\n"
+           "ScriptLog: Cycle #3: 530.000000 FPS (10400 frames, 19.622642 seconds)\n"
+           "Log: appRequestExit(0)\n")
+    t3 = bench.UnrealGoldFlyby("glide", cycles=3)
+    p = t3.parse(raw)
+    assert p["frames"] == 10383 + 10400
+    assert abs(p["seconds"] - (19.743959 + 19.622642)) < 0.01
+    assert abs(p["avg_fps"] - (10383 + 10400) / (19.743959 + 19.622642)) < 0.01
+    assert "#1 535.01 (cold)" in p["notes"] and "#3 530.00" in p["notes"]
+    assert "only" not in p["notes"]
+    # a run cut short: one warm cycle still counts and says what is missing; no warm cycle -> None
+    short = t3.parse(raw.split("ScriptLog: Cycle #3")[0])
+    assert short["frames"] == 10383 and "only 2 of 3 cycles" in short["notes"]
+    assert t.parse("ScriptLog: Cycle #1: 500.0 FPS (100 frames, 0.2 seconds)\n") is None
+    assert t.parse("Log: no cycles at all\n") is None
+
+    # prepare: the exec file is kept (it was not there), then written with the cycle count
+    ini = r"C:\Games\UnrealGold\System\Unreal.ini"
+    exe_file = r"C:\Games\UnrealGold\System\V56KTD.TXT"
+    box = _CfgBox({ini: b"[Engine.Engine]\r\nGameRenderDevice=D3DDrv.D3DRenderDevice\r\n"})
+    asyncio.run(t.prepare(box, 1024, 768, 16, {}))
+    assert box.files[exe_file] == f"timedemo 1 0 {t.cycles}\r\n".encode()
+    assert box.files[exe_file + bench.KEEP_SUFFIX].endswith(b"absent\r\n")
+    assert any("Running.ini" in c[1] for c in box.calls if c[0] == "exec")
+    assert b"GameRenderDevice=GlideDrv.GlideRenderDevice" in box.files[ini]
+
+    # start: launch, then wait for the game to close itself - no key, no WM_CLOSE
+    monkeypatch.syspath_prepend(str(REPO / "scripts" / "benchmarks"))
+    import v56k_diag
+    alive = iter([True, True, False])
+    async def fake_alive(b, image):
+        return next(alive)
+    async def no_sleep(s):
+        return None
+    monkeypatch.setattr(v56k_diag, "process_alive", fake_alive)
+    monkeypatch.setattr(bench.asyncio, "sleep", no_sleep)
+    box.calls.clear()
+    asyncio.run(t.start(box))
+    assert [c[1] for c in box.calls if c[0] == "text"] == [r"LAUNCH C:\Games\UnrealGold\System\V56KBENCH.BAT"]
+    assert t.closed_itself is True
+    assert "did not close itself" not in t.parse(raw)["notes"]
+
+    # after the cell the bench's exec file is gone again, and its keep file with it
+    assert asyncio.run(t.cleanup(box))
+    assert exe_file not in box.files and exe_file + bench.KEEP_SUFFIX not in box.files
+
+    # past the budget the game is quit through its console, still never WM_CLOSE, and the row says so
+    async def still_alive(b, image):
+        return True
+    monkeypatch.setattr(v56k_diag, "process_alive", still_alive)
+    clock = iter(range(0, 100000, 400))
+    monkeypatch.setattr(bench.time, "time", lambda: next(clock))
+    box.calls.clear()
+    asyncio.run(t.start(box))
+    assert t.closed_itself is False
+    assert [c[1] for c in box.calls if c[0] == "text"][1:] == ["UIKEY TILDE", "UIKEY TEXT:exit", "UIKEY RETURN"]
+    assert "did not close itself" in t.parse(raw)["notes"]
+
+
+def test_deus_ex_is_timed_over_its_opening_cinematic_and_its_keys_are_put_back(bench, monkeypatch):
+    """Deus Ex (queue H8, 2026-12-20) ignores a map on its command line and starts at DX.dx, so the
+    -EXEC= file starts the timedemo and then opens the intro (`open 00_Intro`); the console logs the
+    intro's summary at the level change that ends it. F10 is bound to Exit for the run only - it is
+    the player's augmentation key - and User.ini is kept and put back byte for byte afterwards
+    (_KeptFiles), from a keep file on the box."""
+    import asyncio
+    _fresh(bench)
+    t = bench.TITLES["deusex"]("glide")
+    assert type(t).__name__ == "DeusExIntro" and t.tid == "deusex:glide"
+    assert t.proc == "DeusEx.exe"
+    bat = t.launch_bat({})
+    assert "DeusEx.exe -nosound -EXEC=V56KTD.TXT" in bat and "-benchmark" not in bat
+    assert "no 32-bit" in (t.supports(1024, 768, 32) or "")
+    # the menu's few frames before the intro, the intro, then the menu again (Wine, 2026-12-20:
+    # `0 frames rendered in 10.04 seconds`, then the intro's `26717 frames rendered in 49.12`).
+    # F10 waits out the whole intro: 133.6 s of real time below 200 fps, plus the loads.
+    assert t.INTRO_WAIT_S >= 240
+    raw = ("ScriptLog: 0 frames rendered in 10.04 seconds. Min 0.00 Max 0.00 Avg 0.00 fps.\n"
+           "ScriptLog: 6512 frames rendered in 101.37 seconds. Min 41.22 Max 88.10 Avg 64.24 fps.\n"
+           "ScriptLog: 300 frames rendered in 5.00 seconds. Min 55.00 Max 66.00 Avg 60.00 fps.\n")
+    p = t.parse(raw)
+    assert p == {"frames": 6512, "seconds": 101.37, "avg_fps": 64.24,
+                 "notes": "00_Intro min 41.22 max 88.10 fps"}
+    assert t.parse("ScriptLog: 12 frames rendered in 0.40 seconds. Min 0.00 Max 0.00 Avg 30.00 fps.\n") is None
+
+    sysdir = r"C:\Games\DeusEx\System"
+    user = b"[Engine.Input]\r\nF9=ActivateAugmentation 6\r\nF10=ActivateAugmentation 7\r\nF11=Shot\r\n"
+    box = _CfgBox({sysdir + r"\User.ini": user,
+                   sysdir + r"\DeusEx.ini": b"[Engine.Engine]\r\nGameRenderDevice=D3DDrv.D3DRenderDevice\r\n"})
+    asyncio.run(t.prepare(box, 1024, 768, 16, {}))
+    assert box.files[sysdir + r"\V56KTD.TXT"] == b"timedemo 1\r\nopen 00_Intro\r\n"
+    run_user = box.files[sysdir + r"\User.ini"]
+    assert b"F10=Exit\r\nF11=Shot\r\n" in run_user and b"F9=ActivateAugmentation 6\r\n" in run_user
+    assert b"ActivateAugmentation 7" not in run_user
+    # the player's own bytes are in the keep file on the box before the run can change them
+    ok, kept = bench.parse_keep_blob(box.files[sysdir + r"\User.ini" + bench.KEEP_SUFFIX])
+    assert ok and kept == user
+    # a second prepare (the runner retries a cell) keeps the player's file, not the bench's bind
+    asyncio.run(t.prepare(box, 1024, 768, 16, {}))
+    ok, kept = bench.parse_keep_blob(box.files[sysdir + r"\User.ini" + bench.KEEP_SUFFIX])
+    assert ok and kept == user
+
+    monkeypatch.syspath_prepend(str(REPO / "scripts" / "benchmarks"))
+    import v56k_diag
+    async def gone(b, image):
+        return False
+    async def no_sleep(s):
+        return None
+    monkeypatch.setattr(v56k_diag, "process_alive", gone)
+    monkeypatch.setattr(bench.asyncio, "sleep", no_sleep)
+    box.calls.clear()
+    asyncio.run(t.start(box))
+    assert [c[1] for c in box.calls if c[0] == "text"] == [rf"LAUNCH {sysdir}\V56KBENCH.BAT", "UIKEY F10"]
+    assert t.closed_itself is True
+    # after the cell: the player's User.ini byte for byte, the exec file and both keep files gone
+    assert asyncio.run(t.cleanup(box))
+    assert box.files[sysdir + r"\User.ini"] == user
+    assert sysdir + r"\V56KTD.TXT" not in box.files
+    assert not [f for f in box.files if f.endswith(bench.KEEP_SUFFIX)]
+
+    # F10 that does not close the game: pressed twice, then the row says so
+    async def alive(b, image):
+        return True
+    monkeypatch.setattr(v56k_diag, "process_alive", alive)
+    box.calls.clear()
+    asyncio.run(t.start(box))
+    assert [c[1] for c in box.calls if c[0] == "text"].count("UIKEY F10") == 2
+    assert t.closed_itself is False
+    assert "F10 (Exit) did not close the game" in t.parse(raw)["notes"]

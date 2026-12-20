@@ -1,0 +1,154 @@
+Log: Log file open, 12/20/26 08:54:10
+Init: Name subsystem initialized
+Init: Detected: Microsoft Windows NT 6.1 (Build: 7601)
+Init: Version: 226
+Init: Compiled: Aug 15 2000 14:16:34
+Init: Command line: -nosound -EXEC=V56KTD.TXT
+Init: Base directory: Z:\ug\System\
+Init: Character set: Unicode
+Log: Bound to Engine.dll
+Log: Bound to Core.dll
+Log: Bound to Window.dll
+Init: Object subsystem initialized
+Init: Computer: 262ED61C90CA
+Init: User: wine
+Init: Memory total: Phys=2097151K Pagef=4193791K Virt=2097024K
+Init: Working set: 2000000 / 2000000
+Init: CPU Speed=3686.406990 MHz
+Init: CPU Page size=4096, Processors=24
+Init: CPU Detected: PentiumPro-class processor (GenuineIntel)
+Init: CPU Features: CMov FPU RDTSC PAE MMX KNI
+Log: Loading: Package Engine
+Log: Loading: Package Core
+Init: Unreal engine initialized
+Log: Bound to WinDrv.dll
+Init: Mouse info: 6 10 1
+Init: Initializing DirectDraw
+Log: DirectDraw drivers:
+Log:    display (DirectDraw HAL)
+Init: DirectDraw initialized successfully
+Init: Client initialized
+Log: Bound to Render.dll
+Log: Loading: Package Render
+Init: Lighting subsystem initialized
+Init: Rendering initialized
+Log: LoadMap: Entry
+Log: Loading: Package Entry
+Log: Loading: Package PlayrShp
+Log: Loading: Package Detail
+Log: Bound to Fire.dll
+Log: Loading: Package Fire
+Log: Loading: Package UnrealI
+Log: Loading: Package UnrealShare
+Log: Game class is 'EntryGameInfo'
+Log: Bringing Level Entry.MyLevel up for play (0)...
+ScriptLog: InitGame: 
+ScriptLog: Difficulty 1
+ScriptLog: Remote Administration with Password 
+ScriptLog: Base Mutator is Entry.Mutator0
+Log: Browse: Unreal.unr?Name=Player?Class=UPak.UPakFemaleOne?Skin=Female1Skins.Gina?Team=255
+Log: LoadMap: Unreal.unr?Name=Player?Class=UPak.UPakFemaleOne?Skin=Female1Skins.Gina?Team=255
+Log: Loading: Package Unreal
+Log: Loading: Package NaliCast
+Log: Loading: Package GenEarth
+Log: Loading: Package GenFluid
+Log: Loading: Package NALIFX
+Log: Loading: Package GenIn
+Log: Loading: Package GenFX
+Log: Loading: Package Ambancient
+Log: Loading: Package Amboutside
+Log: Loading: Package DoorsAnc
+Log: Loading: Package Liquids
+Log: Loading: Package flyby
+Log: Collecting garbage
+Log: Purging garbage
+Log: Unloading: Package Render
+Log: Game class is 'Intro'
+Log: Bringing Level Unreal.MyLevel up for play (0)...
+ScriptLog: InitGame: ?Name=Player?Class=UPak.UPakFemaleOne?Skin=Female1Skins.Gina?Team=255
+ScriptLog: Difficulty 1
+ScriptLog: Remote Administration with Password 
+ScriptLog: Base Mutator is Unreal.Mutator1
+Init: Initialized moving brush tracker for Level Unreal.MyLevel
+Log: Bound to UPak.dll
+Log: Loading: Package UPak
+Log: Loading: Package marine
+Log: Loading: Package UDSDemo
+Log: Loading: Package UPakFonts
+Log: Loading: Package UWindow
+Log: Loading: Package UMenu
+Log: Loading: Package UBrowser
+Log: Bound to IpDrv.dll
+Log: Loading: Package IpDrv
+ScriptLog: Team 255
+ScriptLog: Login: Player
+Log: Loading: Package Female1Skins
+Log: Possessed PlayerPawn: UPakFemaleOne Unreal.UPakFemaleOne0
+ScriptLog: All inventory from Player is accepted
+Init: Input system initialized for WindowsViewport0
+Log: Opened viewport
+Log: Bound to SoftDrv.dll
+Init: Game engine initialized
+Log: Startup time: 6.614874 seconds
+Log: FactoryCreateText: TextBuffer with TextBufferFactory (0 1 V56KTD.TXT)
+Log: Execing V56KTD.TXT
+ScriptLog: *************************
+ScriptLog: Cycle #1: 535.005554 FPS (10381 frames, 19.403538 seconds)
+ScriptLog: Cycle #2: 525.882385 FPS (10383 frames, 19.743959 seconds)
+Log: appRequestExit(0)
+Exit: appPreExit
+Log: Purging garbage
+Log: Unbound to Engine.dll
+Log: Unbound to Core.dll
+Log: Unbound to Window.dll
+Log: Unloading: Package Engine
+Log: Unloading: Package Core
+Exit: Game engine shut down
+Log: Unbound to WinDrv.dll
+Log: DirectDraw End Mode
+Log: Flushing cache
+Exit: DirectDraw released
+Exit: Windows client shut down
+Log: Unbound to Render.dll
+Exit: Lighting subsystem shut down
+Exit: Rendering shut down
+Log: Unloading: Package Entry
+Log: Unloading: Package PlayrShp
+Log: Unloading: Package Detail
+Log: Unbound to Fire.dll
+Log: Unloading: Package Fire
+Log: Unloading: Package UnrealI
+Log: Unloading: Package UnrealShare
+Log: Unloading: Package Unreal
+Log: Unloading: Package NaliCast
+Log: Unloading: Package GenEarth
+Log: Unloading: Package GenFluid
+Log: Unloading: Package NALIFX
+Log: Unloading: Package GenIn
+Log: Unloading: Package GenFX
+Log: Unloading: Package Ambancient
+Log: Unloading: Package Amboutside
+Log: Unloading: Package DoorsAnc
+Log: Unloading: Package Liquids
+Log: Unloading: Package flyby
+Init: Shut down moving brush tracker for Level Unreal.MyLevel
+Log: Unbound to UPak.dll
+Log: Unloading: Package UPak
+Log: Unloading: Package marine
+Log: Unloading: Package UDSDemo
+Log: Unloading: Package UPakFonts
+Log: Unloading: Package UWindow
+Log: Unloading: Package UMenu
+Log: Unloading: Package UBrowser
+Log: Unbound to IpDrv.dll
+Log: Unloading: Package IpDrv
+Log: Unloading: Package Female1Skins
+Log: Unbound to SoftDrv.dll
+Exit: Object subsystem successfully closed.
+Exit: appExit
+Uninitialized: Name subsystem shut down
+Uninitialized: Memory Allocation Status
+Uninitialized: Curr Memory  0.419M /  0.059M
+Uninitialized: Peak Memory  29.692M /  31.379M
+Uninitialized: Allocs           1 Current /  1784840 Total
+Uninitialized: Log file closed, 12/20/26 08:55:01

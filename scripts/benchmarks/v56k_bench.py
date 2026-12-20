@@ -1813,6 +1813,15 @@ class GLQuake:
         return out
 
 
+def glide2_depth_refusal(api, depth):
+    """UE1's GlideDrv is Glide 2.x: it has no 32-bit framebuffer, takes a 32-bit request and renders
+    16-bit. Measured on UT 436: every "32-bit" GlideDrv row matched its 16-bit twin to within noise
+    (57.82 vs 56.01 ...). The reason to refuse such a cell, or None."""
+    if api == "glide" and depth >= 32:
+        return "GlideDrv is Glide 2.x: no 32-bit framebuffer - a 32-bit request renders 16-bit"
+    return None
+
+
 class Unreal1:
     """Unreal Engine 1 (UT99 / Unreal Gold / Deus Ex), `-benchmark -seconds=N`.
 
@@ -2268,6 +2277,242 @@ class SeriousSam:
         return None
 
 
+class _KeptFiles:
+    """The keep-file put-back of the id Tech 3 titles - _IdTech3Bench's own functions, not a copy -
+    for a title that is not id Tech 3. Every file in `kept_cfgs` is kept before the run (in a keep
+    file on the box, read back) and put back byte for byte after it: from cleanup() right after the
+    cell, and from the campaign loop after EVERY cell (put_back_after_cell), so a bench that dies
+    mid-cell leaves the keep file and the next run restores from it. A file that was not there
+    before the run is deleted again."""
+    texcomp_cfg = None        # _say_kept asks for it; no title here has an id Tech 3 config
+    kept_cfgs = ()
+    _key = _IdTech3Bench.__dict__["_key"]
+    _name = _IdTech3Bench.__dict__["_name"]
+    _exists = _IdTech3Bench.__dict__["_exists"]
+    _read = _IdTech3Bench.__dict__["_read"]
+    _say_kept = _IdTech3Bench.__dict__["_say_kept"]
+    _pins_said = _IdTech3Bench.__dict__["_pins_said"]
+    keep_configs = _IdTech3Bench.__dict__["keep_configs"]
+    put_back_configs = _IdTech3Bench.__dict__["put_back_configs"]
+    _put_back_one = _IdTech3Bench.__dict__["_put_back_one"]
+    cleanup = _IdTech3Bench.__dict__["cleanup"]
+
+
+class UnrealGoldFlyby(_KeptFiles, Unreal1):
+    """Unreal Gold 226 (Unreal + Return to Na Pali): the castle flyby, timed by the engine's own
+    TimeDemo - the benchmark Unreal shipped with (2026-12-20, queue H8).
+
+    `-benchmark -seconds=N` never exits on UE1 (see UT99Bench), so this title was never measured.
+    Unreal keeps its 1998 benchmark in Engine.TimeDemo: `timedemo 1 0 <n>` swaps the intro path's
+    first InterpolationPoint (tag Path, Position 0) for a TimeDemoInterpolationPoint, which logs
+    `Cycle #k: F FPS (N frames, S seconds)` each time the camera passes it, and runs `exit` after
+    cycle n. Given at launch through UE1's `-EXEC=<file>` (the launcher execs the file on the
+    viewport once the map is up, before the first tick), the swap happens before the Intro game's
+    0.05 s timer puts the camera on the path, so the flyby starts AT the timing point. No keypress,
+    and the game closes itself cleanly - never WM_CLOSE, which drops UE1's GlideDrv into a
+    windowed re-open that fails (perf_1219/library_b3). Proven under Wine on the software renderer
+    on 2026-12-20 (evidence/perf_1220/ue1_timedemo): at 640x480 `Cycle #1: 535.0 FPS (10381 frames,
+    19.40 seconds)`, `#2: 525.9 (10383, 19.74)`; at 1600x1200 `#1: 124.2 (6448, 51.91)`, `#2: 124.0
+    (6437, 51.91)`; then appRequestExit(0) both times. Below 200 fps a cycle is a fixed 51.9 s of
+    real time. Above it the engine advances game time by 5.0 ms a frame, whatever the real interval
+    (10381 frames x 5.0 ms = 51.9 s; Deus Ex's intro shows the same, DeusExIntro). That last part is
+    inferred from these numbers, which agree to three figures in both titles. Every rate a Voodoo
+    reaches is below 200 fps, so each cycle is a ~52 s A/B sample: the 1998 flyby benchmark,
+    measured as it was then.
+
+    The map is always named on the command line. Started bare, Unreal Gold may open Return to Na
+    Pali's intro (UPack.unr) instead, although the ini says LocalMap=Unreal.unr: its flyby has no
+    `Path` point at Position 0, so TimeDemo never logs a cycle or exits. Measured under Wine on
+    2026-12-20: the same bare command line opened Unreal.unr once and UPack.unr the next time.
+
+    The row is the WARM cycles (2..n), frames over seconds: cycle 1 carries the texture uploads
+    and rides in the notes with every other cycle.
+    """
+
+    # one cold cycle (the texture uploads), then two timed ones, which also repeat each other
+    CYCLES = 3
+    EXEC_FILE = "V56KTD.TXT"
+    # The load, plus three ~52 s cycles: about three minutes. Past this budget the game is quit
+    # through its console, never with WM_CLOSE.
+    WAIT_MAX_S = 600
+    CYCLE_RE = re.compile(r"Cycle #(\d+): ([\d.]+) FPS \((\d+) frames, ([\d.]+) seconds\)")
+
+    def __init__(self, api="glide", cycles=None):
+        super().__init__("unrealgold", "Unreal Gold", r"C:\Games\UnrealGold", "Unreal.exe",
+                         "Unreal.ini", "Unreal.log", "Unreal.unr", api=api)
+        self.cycles = int(cycles or self.CYCLES)
+        self.engine = (f"Unreal.exe 226 ({self.api_devices[api].split('.')[0]}, "
+                       f"castle flyby timedemo x{self.cycles})")
+        self.exec_path = rf"{self.root}\System\{self.EXEC_FILE}"
+        self.kept_cfgs = (self.exec_path,)       # the bench's own file: removed after the run
+        self.closed_itself = None
+
+    def supports(self, w, h, depth):
+        return glide2_depth_refusal(self.api, depth)
+
+    def launch_bat(self, env):
+        lines = ["@echo off"] + [f"set {k}={v}" for k, v in env.items()]
+        lines += [rf'cd /d "{self.root}\System"',
+                  f"{self.exe} {self.mapname} -nosound -EXEC={self.EXEC_FILE}"]
+        return "\r\n".join(lines) + "\r\n"
+
+    async def prepare(self, box, w, h, depth, env):
+        await self.keep_configs(box)
+        await self._patch_ini(box, w, h, depth)
+        await box.upload(self.exec_path, f"timedemo 1 0 {self.cycles}\r\n".encode("ascii"))
+        await box.upload(self.bat, self.launch_bat(env))
+        await box.exec_(f'cmd /c del /f /q "{self.log}"')
+        # a Running.ini left by a killed session makes the next launch stop at the
+        # "Recovery Mode" dialog (Unreal1.prepare)
+        await box.exec_(rf'cmd /c del /f /q "{self.root}\System\Running.ini"')
+
+    async def start(self, box):
+        # The game exits itself after the last cycle. UE1 holds its log open exclusively while it
+        # runs, so the end is read off the process list; the runner's log poll then finds the log
+        # UE1 flushed as it closed. A PROCLIST every 20 s is one small request to the XP agent.
+        await box.text(f"LAUNCH {self.bat}")
+        import v56k_diag
+        t0 = time.time()
+        await asyncio.sleep(30)
+        while time.time() - t0 < self.WAIT_MAX_S:
+            if await v56k_diag.process_alive(box, self.proc) is False:
+                self.closed_itself = True
+                return
+            await asyncio.sleep(20)
+        self.closed_itself = False
+        await box.text("UIKEY TILDE")
+        await asyncio.sleep(1.5)
+        await box.text("UIKEY TEXT:exit")
+        await asyncio.sleep(0.5)
+        await box.text("UIKEY RETURN")
+        await asyncio.sleep(10)
+
+    def parse(self, raw):
+        cyc = [(int(n), float(f), int(fr), float(s)) for n, f, fr, s in self.CYCLE_RE.findall(raw)]
+        warm = [c for c in cyc if c[0] >= 2]
+        if not warm:
+            return None
+        frames = sum(c[2] for c in warm)
+        secs = sum(c[3] for c in warm)
+        if secs <= 0:
+            return None
+        note = "castle flyby cycles " + ", ".join(
+            f"#{n} {f:.2f}" + (" (cold)" if n == 1 else "") for n, f, _, _ in cyc)
+        if len(cyc) < self.cycles:
+            note += f" - only {len(cyc)} of {self.cycles} cycles logged"
+        if self.closed_itself is False:
+            note += (f"; the game did not close itself within {self.WAIT_MAX_S} s - "
+                     f"quit through its console")
+        return {"frames": frames, "seconds": round(secs, 2), "avg_fps": round(frames / secs, 2),
+                "notes": note}
+
+    def attribution(self, raw):
+        return UT99Bench.attribution(self, raw)
+
+
+class DeusExIntro(_KeptFiles, Unreal1):
+    """Deus Ex 1.112fm: the opening cinematic (00_Intro), timed by the engine's own TimeDemo
+    (2026-12-20, queue H8).
+
+    `-benchmark` never exits on UE1, and Deus Ex ignores a map named on its command line - it always
+    starts at DX.dx, the menu (measured under Wine 2026-12-20: `Command line: 00_Intro ...`, then
+    `LoadMap: DX.dx`), and from the exec file (`-EXEC=`, as UnrealGoldFlyby) only an ENGINE command
+    takes effect: `ShowIntro`, the player's own exec function, did nothing there, while `open
+    00_Intro` loaded the intro at once. So the file starts the timedemo and then opens the intro. The
+    console's TimeDemo logs a summary at every level change (`NotifyLevelChange` -> StopTimeDemo,
+    StartTimeDemo), and skips frames over half a second (loading, precaching), so the intro's own
+    summary is written the moment the cinematic hands over to the next map; the row is the summary
+    with the most frames. Then F10, bound to `Exit` for the run only (User.ini is kept and put back
+    byte for byte, _KeptFiles), closes the game through its own quit - never WM_CLOSE. UE1 holds
+    its log open while it runs, so the wait before F10 is sized (INTRO_WAIT_S), not read.
+    """
+
+    EXEC_FILE = "V56KTD.TXT"
+    # Under -nosound (every cell's) the intro is 133.6 s of real time below 200 fps: Wine 2026-12-20,
+    # 1600x1200 `18615 frames rendered in 133.55 seconds` (139 fps). Above 200 fps it runs fast,
+    # 5.0 ms of game time a frame: 640x480 `26717 frames rendered in 49.12 seconds` (544 fps),
+    # and 26717 x 5.0 ms = 133.6 s. F10 goes in INTRO_WAIT_S after the launch. That covers start-up,
+    # the intro's load, the 134 s intro and the menu's load, with margin for .124's disk. A press
+    # before the intro ends loses the summary, so the cell fails loudly: it cannot report a short intro.
+    INTRO_WAIT_S = 300
+    SUM_RE = re.compile(r"(\d+) frames rendered in ([\d.]+) seconds\.\s*Min ([\d.]+) Max ([\d.]+) Avg ([\d.]+) fps")
+
+    def __init__(self, api="glide"):
+        super().__init__("deusex", "Deus Ex", r"C:\Games\DeusEx", "DeusEx.exe",
+                         "DeusEx.ini", "DeusEx.log", "DX.dx", api=api)
+        self.engine = f"DeusEx.exe 1.112fm ({self.api_devices[api].split('.')[0]}, 00_Intro timedemo)"
+        self.exec_path = rf"{self.root}\System\{self.EXEC_FILE}"
+        self.user_ini = rf"{self.root}\System\User.ini"
+        # User.ini carries the run's F10=Exit; the exec file is the bench's own. Both are put back
+        # (_KeptFiles), so F10 is the player's augmentation key again after every cell.
+        self.kept_cfgs = (self.user_ini, self.exec_path)
+        self.closed_itself = None
+
+    def supports(self, w, h, depth):
+        return glide2_depth_refusal(self.api, depth)
+
+    def launch_bat(self, env):
+        lines = ["@echo off"] + [f"set {k}={v}" for k, v in env.items()]
+        lines += [rf'cd /d "{self.root}\System"', f"{self.exe} -nosound -EXEC={self.EXEC_FILE}"]
+        return "\r\n".join(lines) + "\r\n"
+
+    async def prepare(self, box, w, h, depth, env):
+        await self.keep_configs(box)
+        await self._patch_ini(box, w, h, depth)
+        raw = await self._read(box, self.user_ini)
+        if raw is None:
+            raise RetroProtocolError(f"{self.user_ini} is not there - the game makes it at its first "
+                                     f"start; start Deus Ex once on this box, then re-run")
+        txt = raw.decode("latin-1")
+        # [^\r\n]*, not .*$: in a CRLF file .*$ swallows the \r
+        new = re.sub(r"(?m)^F10=[^\r\n]*", "F10=Exit", txt, count=1)
+        if "F10=Exit" not in new:
+            new = new.replace("[Engine.Input]", "[Engine.Input]\r\nF10=Exit", 1)
+        if "F10=Exit" not in new:
+            raise RetroProtocolError(f"{self.user_ini}: no [Engine.Input] section to bind F10 in")
+        if new != txt:
+            await box.upload(self.user_ini, new.encode("latin-1"))
+            if await box.download(self.user_ini) != new.encode("latin-1"):
+                raise RetroProtocolError(f"{self.user_ini}: the F10=Exit bind did not read back")
+        await box.upload(self.exec_path, b"timedemo 1\r\nopen 00_Intro\r\n")
+        await box.upload(self.bat, self.launch_bat(env))
+        await box.exec_(f'cmd /c del /f /q "{self.log}"')
+        await box.exec_(rf'cmd /c del /f /q "{self.root}\System\Running.ini"')
+
+    async def start(self, box):
+        await box.text(f"LAUNCH {self.bat}")
+        await asyncio.sleep(self.INTRO_WAIT_S)
+        # F10 = Exit, the game's own quit (never WM_CLOSE: it drops UE1's GlideDrv into a windowed
+        # re-open that fails). The log is held open while the game runs, so the exit is read off
+        # the process list; a second press covers a first that landed during a load.
+        import v56k_diag
+        for _ in range(2):
+            await box.text("UIKEY F10")
+            for _ in range(6):
+                await asyncio.sleep(10)
+                if await v56k_diag.process_alive(box, self.proc) is False:
+                    self.closed_itself = True
+                    return
+        self.closed_itself = False
+
+    def parse(self, raw):
+        best = None
+        for m in self.SUM_RE.finditer(raw):
+            frames = int(m.group(1))
+            if frames >= 500 and (best is None or frames > best[0]):
+                best = (frames, float(m.group(2)), float(m.group(5)), m.group(3), m.group(4))
+        if not best:
+            return None
+        note = f"00_Intro min {best[3]} max {best[4]} fps"
+        if self.closed_itself is False:
+            note += "; F10 (Exit) did not close the game"
+        return {"frames": best[0], "seconds": best[1], "avg_fps": best[2], "notes": note}
+
+    def attribution(self, raw):
+        return UT99Bench.attribution(self, raw)
+
+
+
 def _ut(api):
     return Unreal1("ut", "Unreal Tournament", r"C:\Games\UnrealTournament436",
                    "UnrealTournament.exe", "UnrealTournament.ini",
@@ -2275,16 +2520,15 @@ def _ut(api):
 
 
 def _ugold(api):
-    return Unreal1("unrealgold", "Unreal Gold", r"C:\Games\UnrealGold",
-                   "Unreal.exe", "Unreal.ini", "Unreal.log",
-                   # Morpheus is a UT map; Unreal Gold's DM set is DmDeck16,
-                   # DmAriza, DmCurse, ... - checked against the staged tree.
-                   "DmDeck16", api=api)
+    # The castle flyby (UnrealGoldFlyby, 2026-12-20). The old cell - DmDeck16 with
+    # `-benchmark -seconds=N` - never exited, so it never produced a row.
+    return UnrealGoldFlyby(api)
 
 
 def _deusex(api):
-    return Unreal1("deusex", "Deus Ex", r"C:\Games\DeusEx", "DeusEx.exe",
-                   "DeusEx.ini", "DeusEx.log", "00_Training", api=api)
+    # The opening cinematic under the console's TimeDemo (DeusExIntro, 2026-12-20). The old cell -
+    # 00_Training with `-benchmark` - never exited, and Deus Ex ignores a map on its command line.
+    return DeusExIntro(api)
 
 
 
@@ -2297,12 +2541,7 @@ class UT99Bench(Unreal1):
         why = base(w, h, depth) if callable(base) else None
         if why:
             return why
-        if self.api == "glide" and depth >= 32:
-            # Glide 2.x has no 32-bit framebuffer; the engine takes the request
-            # and renders 16-bit anyway. Measured: every "32-bit" GlideDrv row
-            # matched its 16-bit twin to within noise (57.82 vs 56.01 ...).
-            return "GlideDrv is Glide 2.x: no 32-bit framebuffer - a 32-bit request renders 16-bit"
-        return None
+        return glide2_depth_refusal(self.api, depth)
 
     """Unreal Tournament 436 through the fleet's proven UTbench.dem route.
 

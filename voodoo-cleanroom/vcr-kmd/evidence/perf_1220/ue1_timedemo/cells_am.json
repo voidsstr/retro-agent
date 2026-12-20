@@ -1,0 +1,37 @@
+[
+ [
+  "ug_am_warm",
+  "unrealgold:glide",
+  "1024x768",
+  16,
+  []
+ ],
+ [
+  "ug_am_1024",
+  "unrealgold:glide",
+  "1024x768",
+  16,
+  []
+ ],
+ [
+  "ug_am_640",
+  "unrealgold:glide",
+  "640x480",
+  16,
+  []
+ ],
+ [
+  "dx_am_warm",
+  "deusex:glide",
+  "1024x768",
+  16,
+  []
+ ],
+ [
+  "dx_am_1024",
+  "deusex:glide",
+  "1024x768",
+  16,
+  []
+ ]
+]

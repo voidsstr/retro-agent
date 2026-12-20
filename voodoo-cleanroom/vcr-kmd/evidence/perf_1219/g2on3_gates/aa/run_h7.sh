@@ -2,9 +2,11 @@
 # Queue H7 (clean-room lane): g2on3 (system32 glide2x.dll 2902ff25) under plain multi-chip AA on .124.
 # Three rounds of v56k_aa_round.py, ONE AA setting per clean safe-reboot boot (2x = cfg 6, 4x = 7,
 # 8x = 8). SliAA is armed and disarmed with cfg 5 by the round itself. Cells: a warm-up, then UT 436
-# GlideDrv 1024x768x16 twice (UTbench.dem; F9 timedemo, F10 Exit, console exit as the fallback).
-# No --aaf, and no shots: v56k_shots has no UT route, and no fbshot may read under live AA. Stops at
-# the first round that does not end cleanly, which leaves the box at cfg 5.
+# GlideDrv 1024x768x16 twice (UTbench.dem; F9 timedemo, F10 Exit, console exit as the fallback), then
+# a fourth cell that takes the engine's own screenshot (--engine-shot: F11=Shot 25 s in, through
+# Glide's LFB read, which our h5 Glide allows under AA only with RETRO_GLIDE_AA_LFB_READ=1).
+# No --aaf, and no v56k_shots/fbshot: v56k_shots has no UT route, and no fbshot may read under live
+# AA. Stops at the first round that does not end cleanly, which leaves the box at cfg 5.
 set -u
 cd "$(git -C "$(dirname "$0")" rev-parse --show-toplevel)"
 E=voodoo-cleanroom/vcr-kmd/evidence/perf_1219/g2on3_gates/aa

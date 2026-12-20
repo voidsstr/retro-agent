@@ -1,0 +1,27 @@
+start 03:31:33
+system32 glide2x 2902ff2532fad724dcc98034139682a8
+[03:40:04]   [1/4] ut_aa_warm     ut99:glide      1024x768x16  59.1 fps
+[03:43:54]   [2/4] ut_aa_1024     ut99:glide      1024x768x16  59.2 fps
+[03:47:43]   [3/4] ut_aa_1024_b   ut99:glide      1024x768x16  59.0 fps
+[03:51:32]   [4/4] ut_aa_shot     ut99:glide      1024x768x16  59.0 fps
+[04:00:11]   [1/4] ut_aa_warm     ut99:glide      1024x768x16  43.0 fps
+[04:04:01]   [2/4] ut_aa_1024     ut99:glide      1024x768x16  43.0 fps
+[04:07:50]   [3/4] ut_aa_1024_b   ut99:glide      1024x768x16  43.0 fps
+[04:11:39]   [4/4] ut_aa_shot     ut99:glide      1024x768x16  42.9 fps
+[04:22:03]   [1/4] ut_aa_warm     ut99:glide      1024x768x16  24.4 fps
+[04:27:37]   [2/4] ut_aa_1024     ut99:glide      1024x768x16  24.4 fps
+[04:33:11]   [3/4] ut_aa_1024_b   ut99:glide      1024x768x16  24.5 fps
+[04:38:45]   [4/4] ut_aa_shot     ut99:glide      1024x768x16  24.4 fps
+round_cfg6/ut_aa_1024_b/ut99-glide_1024x768_16_cfg6.log: Found Glide: 2.60.00.0415 g2on3 0.1 (glide3 3.10.00.40404) | 2937 frames rendered in 49.79 seconds. Min 37.30 Max 91.21 Avg 58.98 fps.
+round_cfg6/ut_aa_1024/ut99-glide_1024x768_16_cfg6.log: Found Glide: 2.60.00.0415 g2on3 0.1 (glide3 3.10.00.40404) | 2937 frames rendered in 49.62 seconds. Min 38.77 Max 91.77 Avg 59.18 fps.
+round_cfg6/ut_aa_shot/ut99-glide_1024x768_16_cfg6.log: Found Glide: 2.60.00.0415 g2on3 0.1 (glide3 3.10.00.40404) | 2936 frames rendered in 49.76 seconds. Min 37.39 Max 91.27 Avg 58.99 fps.
+round_cfg6/ut_aa_warm/ut99-glide_1024x768_16_cfg6.log: Found Glide: 2.60.00.0415 g2on3 0.1 (glide3 3.10.00.40404) | 2937 frames rendered in 49.66 seconds. Min 38.53 Max 90.47 Avg 59.13 fps.
+round_cfg7/ut_aa_1024_b/ut99-glide_1024x768_16_cfg7.log: Found Glide: 2.60.00.0415 g2on3 0.1 (glide3 3.10.00.40404) | 2937 frames rendered in 68.29 seconds. Min 30.66 Max 65.51 Avg 43.00 fps.
+round_cfg7/ut_aa_1024/ut99-glide_1024x768_16_cfg7.log: Found Glide: 2.60.00.0415 g2on3 0.1 (glide3 3.10.00.40404) | 2937 frames rendered in 68.24 seconds. Min 30.72 Max 65.20 Avg 43.03 fps.
+round_cfg7/ut_aa_shot/ut99-glide_1024x768_16_cfg7.log: Found Glide: 2.60.00.0415 g2on3 0.1 (glide3 3.10.00.40404) | 2936 frames rendered in 68.38 seconds. Min 30.41 Max 65.88 Avg 42.93 fps.
+round_cfg7/ut_aa_warm/ut99-glide_1024x768_16_cfg7.log: Found Glide: 2.60.00.0415 g2on3 0.1 (glide3 3.10.00.40404) | 2937 frames rendered in 68.28 seconds. Min 31.14 Max 65.86 Avg 43.00 fps.
+round_cfg8/ut_aa_1024_b/ut99-glide_1024x768_16_cfg8.log: Found Glide: 2.60.00.0415 g2on3 0.1 (glide3 3.10.00.40404) | 2937 frames rendered in 119.98 seconds. Min 17.08 Max 33.58 Avg 24.47 fps.
+round_cfg8/ut_aa_1024/ut99-glide_1024x768_16_cfg8.log: Found Glide: 2.60.00.0415 g2on3 0.1 (glide3 3.10.00.40404) | 2937 frames rendered in 120.26 seconds. Min 16.89 Max 33.61 Avg 24.42 fps.
+round_cfg8/ut_aa_shot/ut99-glide_1024x768_16_cfg8.log: Found Glide: 2.60.00.0415 g2on3 0.1 (glide3 3.10.00.40404) | 2936 frames rendered in 120.18 seconds. Min 16.77 Max 33.58 Avg 24.42 fps.
+round_cfg8/ut_aa_warm/ut99-glide_1024x768_16_cfg8.log: Found Glide: 2.60.00.0415 g2on3 0.1 (glide3 3.10.00.40404) | 2937 frames rendered in 120.48 seconds. Min 15.85 Max 33.60 Avg 24.37 fps.
+done 04:38:46
