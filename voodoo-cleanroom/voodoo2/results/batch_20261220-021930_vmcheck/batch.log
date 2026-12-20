@@ -1,0 +1,5 @@
+[02:19:30] batch vmcheck on 127.0.0.1:19930 - 2 cell(s)
+[02:19:31] GAMESYNC idle (titles 0/0, failed_files 0)
+[02:20:16] [1/2] vmb_s2     fps 34.7   glide2x.dll=stock (SYSTEM)
+[02:21:10] [2/2] vmb_o2     fps 34.5   glide2x.dll=15d2b74a
+[02:21:10] summary: voodoo-cleanroom/voodoo2/results/batch_20261220-021930_vmcheck/summary.md

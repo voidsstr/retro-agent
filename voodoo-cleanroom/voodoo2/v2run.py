@@ -192,8 +192,8 @@ async def main():
                     help="photograph the 86Box display for this many seconds after the launch")
     ap.add_argument("--vmshot-every", type=float, default=0.5)
     ap.add_argument("--nextserver", default=NEXTSERVER_DEFAULT,
-                    help='the commands run when the timedemo ends (default "quit", which hangs 3.20); '
-                         'e.g. "killserver; wait; wait; wait; wait; wait; quit"')
+                    help='the commands run when the timedemo ends (default "quit"); written AFTER '
+                         'demomap, because SV_Map clears nextserver for a map name without a +')
     ap.add_argument("--label", default="run")
     a = ap.parse_args()
 

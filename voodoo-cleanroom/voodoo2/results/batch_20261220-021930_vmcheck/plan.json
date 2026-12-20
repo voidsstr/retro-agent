@@ -1,0 +1,28 @@
+{
+ "name": "vmcheck",
+ "why": "a dry run of v2batch.py in the W98BUILD VM before .243",
+ "common": [
+  "--cvar",
+  "s_khz=22",
+  "--gl-driver",
+  "3dfxgl",
+  "--dll3",
+  "keep"
+ ],
+ "cells": [
+  {
+   "label": "vmb_s2",
+   "args": [
+    "--dll",
+    "stock"
+   ]
+  },
+  {
+   "label": "vmb_o2",
+   "args": [
+    "--dll",
+    "out/glide2x_v2.dll"
+   ]
+  }
+ ]
+}

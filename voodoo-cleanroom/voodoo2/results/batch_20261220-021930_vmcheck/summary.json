@@ -1,0 +1,46 @@
+{
+ "name": "vmcheck",
+ "host": "127.0.0.1",
+ "when": "20261220-021930",
+ "stopped": null,
+ "cells": [
+  {
+   "cell": 1,
+   "label": "vmb_s2",
+   "timing": true,
+   "run": "results/20261220-021931_vmb_s2",
+   "rc": 0,
+   "fps": 34.7,
+   "glide": {
+    "glide2x.dll": "stock (SYSTEM)"
+   },
+   "gl_driver": "3dfxgl",
+   "renderer": null,
+   "mode_ran": null,
+   "note": null,
+   "error": null,
+   "wedged": null,
+   "prof": false,
+   "shots_got": []
+  },
+  {
+   "cell": 2,
+   "label": "vmb_o2",
+   "timing": true,
+   "run": "results/20261220-022017_vmb_o2",
+   "rc": 0,
+   "fps": 34.5,
+   "glide": {
+    "glide2x.dll": "glide2x_v2.dll md5 15d2b74ae36c6e412cbb67bc38a22614"
+   },
+   "gl_driver": "3dfxgl",
+   "renderer": null,
+   "mode_ran": null,
+   "note": null,
+   "error": null,
+   "wedged": [],
+   "prof": false,
+   "shots_got": []
+  }
+ ]
+}
